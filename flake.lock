@@ -58,6 +58,23 @@
         "type": "github"
       }
     },
+    "mm0": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1790798478,
+        "narHash": "sha256-EIzcXTX6bqhq/IRCDRvHcuXDuKashy+a1p7taUsunBw=",
+        "owner": "digama0",
+        "repo": "mm0",
+        "rev": "0d414c0bfdaaeb7fea571895127abc1fa5a3d956",
+        "type": "github"
+      },
+      "original": {
+        "owner": "digama0",
+        "repo": "mm0",
+        "rev": "0d414c0bfdaaeb7fea571895127abc1fa5a3d956",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795234589,
@@ -77,6 +94,7 @@
     "root": {
       "inputs": {
         "git-hooks": "git-hooks",
+        "mm0": "mm0",
         "nixpkgs": "nixpkgs",
         "systems": "systems",
         "yamd": "yamd"

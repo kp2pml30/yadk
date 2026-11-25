@@ -5,6 +5,11 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     systems.url = "github:nix-systems/default";
 
+    mm0 = {
+      url = "github:digama0/mm0/0d414c0bfdaaeb7fea571895127abc1fa5a3d956";
+      flake = false;
+    };
+
     git-hooks = {
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -32,6 +37,32 @@
           yamd = inputs.yamd.packages.${system}.default;
         in
         {
+          mm0-c = pkgs.stdenv.mkDerivation {
+            pname = "mm0-c";
+            version = inputs.mm0.shortRev;
+            src = inputs.mm0 + "/mm0-c";
+            dontConfigure = true;
+            buildPhase = ''
+              $CC main.c -O2 -Wall -o mm0-c
+            '';
+            installPhase = ''
+              install -Dm755 mm0-c $out/bin/mm0-c
+            '';
+          };
+
+          mm0-rs = pkgs.rustPlatform.buildRustPackage {
+            pname = "mm0-rs";
+            version = inputs.mm0.shortRev;
+            src = inputs.mm0;
+            cargoRoot = "mm0-rs";
+            buildAndTestSubdir = "mm0-rs";
+            cargoLock.lockFile = inputs.mm0 + "/mm0-rs/Cargo.lock";
+            cargoBuildFlags = [ "--locked" ];
+            cargoTestFlags = [ "--locked" ];
+            buildNoDefaultFeatures = true;
+            checkNoDefaultFeatures = true;
+          };
+
           # The specification rendered to HTML, 1 page per document
           default = pkgs.runCommand "yadk-spec" { } ''
             ${yamd}/bin/yamd ${./docs/spec}/index.yamd --root ${./docs/spec} --mode multi -o $out
@@ -53,6 +84,18 @@
 
       checks = forEachSystem (system: {
         spec = self.packages.${system}.default;
+
+        mm0-peano =
+          let
+            pkgs = import nixpkgs { inherit system; };
+            inherit (self.packages.${system}) mm0-c mm0-rs;
+            examples = inputs.mm0 + "/examples";
+          in
+          pkgs.runCommand "mm0-peano" { } ''
+            ${mm0-rs}/bin/mm0-rs compile -W ${examples}/peano.mm1 peano.mmb
+            ${mm0-c}/bin/mm0-c peano.mmb < ${examples}/peano.mm0
+            touch $out
+          '';
 
         pre-commit-check = inputs.git-hooks.lib.${system}.run {
           src = ./.;
@@ -120,7 +163,11 @@
         {
           default = pkgs.mkShell {
             inherit shellHook;
-            buildInputs = enabledPackages ++ [ inputs.yamd.packages.${system}.default ];
+            buildInputs = enabledPackages ++ [
+              inputs.yamd.packages.${system}.default
+              self.packages.${system}.mm0-c
+              self.packages.${system}.mm0-rs
+            ];
           };
         }
       );
