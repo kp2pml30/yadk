@@ -1,0 +1,269 @@
+#use(std/code)
+#use(std/xref)
+
+#section{YAIR}::
+
+The core language: frontends compile into it, backends compile it into machine code
+
+#section{Principles}
+	#list(style: "-")
+		#item: #strong{Y0.1} Minimal core; integers, floats, atomics, host calls are dialects
+		#item: #strong{Y0.2} Every obligation is proven explicitly: an op that can go wrong has a proof slot, nothing is inferred
+		#item: #strong{Y0.3} No own logic (P1): a proposition is an MM0 formula, a proof is an MM0 theorem
+		#item: #strong{Y0.4} No hidden state: no call stack, no frames, no pointer kinds, no provenance
+		#item: #strong{Y0.5} Proofs are erased: they never change what the machine does
+
+#section{Layers}
+	#list(style: "-")
+		#item: #strong{Y1.1} Raw program: the code with proof slots removed; its semantics is defined for every program and includes UB
+		#item
+			#strong{Y1.2} Checked program: every slot is filled; checking yields the MM0 theorem #code{safe p}: UB is reached
+			only through a false #code{assume}, and every block keeps its contract
+		#item: #strong{Y1.3} A verified frontend proves #code{safe (compile w)} once for all #code{w} and fills no slots (A2)
+		#item: #strong{Y1.4} Backends consume a raw program plus #code{safe p}
+
+#section{State}
+	#list(style: "-")
+		#item
+			#strong{Y2.1} Values: #code{(bv n)}, a word of #code{n ≥ 1} bits; the only type in the core
+			#list(style: "-")
+				#item: addresses and code addresses are words
+		#item
+			#strong{Y2.2} Memories: declared per module, each with a name and an address width
+			#list(style: "-")
+				#item: state of a memory: a partial map from address to octet; the mapped set is part of the state
+				#item: a pointer is an address used with a memory named in the op, nothing else
+		#item: #strong{Y2.3} Thread: the current block and the values of its parameters
+		#item: #strong{Y2.4} Ghost state: exists only in the logic, erased from the machine (permissions, Y9.2)
+		#item: #strong{Y2.5} Trace: the events emitted so far by dialect ops
+
+#section{Syntax}
+	#list(style: "-")
+		#item: #strong{Y3.1} S-expressions, lexical conventions of MM1: #code{--} comments, formulas between #code{$}
+		#item
+			#strong{Y3.2} Inside a formula
+			#list(style: "-")
+				#item: a parameter or #code{let} name is its value
+				#item: a memory name is the content of that memory at this program point
+				#item: everything else is MM0 notation of the logic library; the notation in this file is illustrative until R0.2
+
+#section{Module}
+	#list(style: "-")
+		#item: #strong{Y4.1} #code{(memory name width)}
+		#item: #strong{Y4.2} #code{(block name ...)}, see Y5
+		#item: #strong{Y4.3} #code{(import name ...)}: a block contract without a body
+		#item: #strong{Y4.4} #code{(export name)}
+		#item: #strong{Y4.5} #code{(dialect name)}: makes the ops #code{name.*} available
+
+#section{Blocks}
+	#code(lang: "plain")
+		(block name
+			((x (bv 64)) ...)
+			(ghost (j nat) ...)
+			(pre $ ... $)
+			op ...
+			terminator)
+
+	#list(style: "-")
+		#item: #strong{Y5.1} The only unit of code: there are no functions and no calls
+		#item: #strong{Y5.2} Parameters are words; ghost parameters are logic variables, erased
+		#item: #strong{Y5.3} #code{pre}: a formula over parameters, ghost parameters and the state at entry
+		#item: #strong{Y5.4} No termination claim: any block may run forever, see Y8.3
+		#item
+			#strong{Y5.5} Body: straight-line ops, then 1 terminator; #code{branch} makes it a tree, there are no joins and no
+			loops inside a block
+		#item: #strong{Y5.6} #code{(let x op)} names a result; no shadowing; operands are names, never nested ops
+		#item: #strong{Y5.7} Contract of a block: entered in a state satisfying #code{pre}, it does not reach UB
+		#item
+			#strong{Y5.8} An obligation is a formula over the entry state: the state at an op is a term built from the entry
+			state and earlier results, so no proof goes stale
+			#list(style: "-")
+				#item
+					hypotheses available: #code{pre}, every earlier #code{assume}, #code{have} and #code{choose} formula, the
+					conditions of enclosing #code{branch} arms
+		#item: #strong{Y5.9} A slot holds the name of an MM0 theorem whose statement is the obligation
+
+#section{Core Ops}
+	#list(style: "-")
+		#item: #strong{Y6.1} #code{(const n v)}: the word #code{v} of #code{n} bits
+		#item
+			#strong{Y6.2} #code{(addr b)}: a code address of block #code{b}
+			#list(style: "-")
+				#item: the only fact about it: #code{code (addr b) Q} where #code{Q} is #code{pre} of #code{b}
+				#item: its value is unspecified and fixed at link time; comparing 2 addresses tells nothing about the blocks
+				#item: a backend may give 1 address to blocks that behave the same
+		#item
+			#strong{Y6.3} #code{(load m a k ord thm)}: #code{k} octets at address #code{a} of memory #code{m}, little endian
+			#list(style: "-")
+				#item: obligation: #code{readable m a k}
+		#item
+			#strong{Y6.4} #code{(store m a k v ord thm)}
+			#list(style: "-")
+				#item: obligation: #code{writable m a k}
+		#item
+			#strong{Y6.5} #code{(assume $ P $)}: no obligation; UB when #code{P} is false; the only source of UB in a checked
+			program
+		#item: #strong{Y6.6} #code{(have $ P $ thm)}: no effect; obligation #code{P}, kept as a hypothesis
+		#item
+			#strong{Y6.7} #code{(choose n $ x => P $ thm)}: any word #code{x} of #code{n} bits satisfying #code{P}; the only
+			source of nondeterminism in the core
+			#list(style: "-")
+				#item: obligation: #code{∃ x, P}
+		#item: #code{ord} is #code{na} in sequential code, see Y9.3
+
+#section{Terminators}
+	#list(style: "-")
+		#item
+			#strong{Y7.1} #code{(jump b (args) (ghost-args) thm)}
+			#list(style: "-")
+				#item: obligation: #code{pre} of #code{b} at the current state
+		#item
+			#strong{Y7.2} #code{(jump-indirect v (args) thm)}
+			#list(style: "-")
+				#item: obligation: #code{code v Q}, and #code{Q} of the arguments and the current state
+				#item
+					#code{code v Q}: #code{v} is the address of a block that, entered with arguments and state in #code{Q}, does
+					not reach UB
+		#item
+			#strong{Y7.3} #code{(branch c body body)}: #code{c} is a #code{(bv 1)}; the 1st body runs under the hypothesis
+			#code{c = 1}, the 2nd under #code{c = 0}
+		#item: #strong{Y7.4} #code{(exit errored)}: ends the thread; #code{errored} is a #code{(bv 1)}
+
+#section{Conventions Built On The Core}
+	#list(style: "-")
+		#item
+			#strong{Y8.1} Call: a jump passing a continuation address; return: #code{jump-indirect} to it
+			#list(style: "-")
+				#item: the callee states #code{code ret Q} in its #code{pre}, see Example
+		#item
+			#strong{Y8.2} Stack: a memory and a word pointing into it, both ordinary
+			#list(style: "-")
+				#item: "needs at most #code{n} octets of stack" is the #code{pre} formula #code{writable stack (sp - n) n}
+				#item: recursion error: compare #code{sp} with the limit, jump to the error path
+				#item: frames are not a concept; a frontend wanting a frame count passes a counter
+				#item: the layout is chosen by the frontend, so the bound and the point of exhaustion are the same on every backend
+		#item
+			#strong{Y8.3} Termination: not a notion of the core
+			#list(style: "-")
+				#item: fuel, when wanted: a counter word decremented on every jump that can close a cycle, error path at 0
+				#item: a termination theorem, when wanted, is stated and proven in the logic about the program; no slot asks for it
+		#item
+			#strong{Y8.4} Errors: the continuation takes #code{errored : (bv 1)} as its 1st argument, details are stored
+			elsewhere
+			#list(style: "-")
+				#item: a frontend may pass a separate handler continuation instead; both are plain jumps
+				#item: a WASM trap is a jump to a block that does #code{(exit 1)}
+		#item
+			#strong{Y8.5} UB of C: the frontend emits #code{assume}; the WASM frontend emits none, so its output has no UB
+			syntactically
+		#item
+			#strong{Y8.6} NaN (Q1): #code{float.*} ops are specified through #code{choose} over the allowed bit patterns; Q1.1
+			canonicalizes right after
+
+#section{Concurrency}
+	#list(style: "-")
+		#item
+			#strong{Y9.1} State becomes a set of threads over shared memories; #code{thread.spawn} is a dialect op taking a
+			code address
+		#item
+			#strong{Y9.2} Permissions are ghost state: per octet, #code{excl t}, #code{shared ts} or #code{atomic}
+			#list(style: "-")
+				#item: #code{readable} and #code{writable} are formulas over it, not kinds of pointer
+				#item: ghost ops move permissions; a thread gives away only what it holds
+		#item
+			#strong{Y9.3} #code{ord}: #code{na}, #code{rlx}, #code{acq}, #code{rel}, #code{sc}
+			#list(style: "-")
+				#item: #code{na} needs a held permission, so it is race free and behaves sequentially
+				#item: the others need #code{atomic} and follow the weak memory model
+		#item
+			#strong{Y9.4} Weak memory model: operational and view-based: a location holds timestamped messages, a thread holds
+			a view
+		#item
+			#strong{Y9.5} Y5.8 holds as written only for state the thread owns; facts about shared state must be stable under
+			steps of other threads
+
+#section{Dialects}
+	#list(style: "-")
+		#item
+			#strong{Y10.1} A dialect is a set of ops; an op declares
+			#list(style: "-")
+				#item: operand and result widths
+				#item: its obligation
+				#item: its transition as an MM0 relation over state and trace; it must take finitely many steps
+		#item
+			#strong{Y10.2} A backend supports a dialect by giving, per op, a lowering and a theorem that the lowering refines
+			the transition
+		#item: #strong{Y10.3} The compiler correctness theorem is parametric over the dialects in use
+		#item: #strong{Y10.4} Planned: #code{int}, #code{float}, #code{thread}, #code{sys} (host and syscalls, the only source of events)
+
+#section{Linking}
+	#list(style: "-")
+		#item
+			#strong{Y11.1} Linking is the union of modules, each #code{import} resolved to a block whose contract implies the
+			imported one
+		#item
+			#strong{Y11.2} Blocks are checked against contracts only, never against bodies, so #code{safe} of the parts gives
+			#code{safe} of the whole (B3)
+
+#section{Example}
+	#code(lang: "plain")
+		(dialect int)
+		(memory heap 64)
+
+		-- acc + sum of n octets at p, returned to ret
+		(block sum
+			((p (bv 64)) (n (bv 64)) (acc (bv 64)) (ret (bv 64)))
+			(ghost)
+			(pre $ readable heap p n /\ code ret (r => true) $)
+			(let zero (const 64 0))
+			(let done (int.eq n zero))
+			(branch done
+				(
+					(jump-indirect ret (acc) sum-done))
+				(
+					(let x (load heap p 1 na sum-load))
+					(let wide (int.zext 64 x))
+					(let acc2 (int.add acc wide))
+					(let one (const 64 1))
+					(let p2 (int.add p one))
+					(let n2 (int.sub n one))
+					(jump sum (p2 n2 acc2 ret) () sum-step))))
+
+	#list(style: "-")
+		#item: #code{sum-load}: #code{pre /\ done = 0 -> readable heap p 1}
+		#item: #code{sum-step}: #code{pre /\ done = 0 -> readable heap p2 n2 /\ code ret (r => true)}
+		#item: #code{sum-done}: #code{pre /\ done = 1 -> code ret (r => true)}
+
+#section{Backends}
+	#list(style: "-")
+		#item
+			#strong{Y13.1} Values live in registers and in a scratch area; a block has no loops, so the area has a static size
+			per thread and is not the stack of Y8.2
+		#item: #strong{Y13.2} Native: #code{jump} is a jump; recognizing Y8.1 and emitting #code{call} / #code{ret} is an optimization
+		#item: #strong{Y13.3} WASM: see #doc-ref("wasm-backend")
+		#item: #strong{Y13.4} Native: each memory is a disjoint address range
+
+#section{Open}
+	#list(style: "-")
+		#item
+			#strong{YD1} Jumps only, or a #code{call} op as well: jumps cost return prediction on native, tail calls on WASM,
+			and put #code{code} contracts into every signature
+		#item
+			#strong{YD2} #code{code} contracts whose #code{Q} mentions #code{code}: circular, needs step indexing or a
+			restriction
+			#list(style: "-")
+				#item
+					candidate restriction: the obligation is #code{v = addr b} for some #code{b} of a listed set of blocks, plus
+					#code{pre} of each; first-order, enough for WF7.3
+		#item: #strong{YD3} Reasoning about shared state (Y9.5): global invariant, rely / guarantee, or protocols
+		#item: #strong{YD4} Which weak memory model exactly, and whether load buffering is allowed
+		#item: #strong{YD5} Ghost ops of Y9.2: their list and obligations
+		#item: #strong{YD6} Memories: static only or created at run time; growth; address space layout on native
+		#item: #strong{YD7} Endianness: little only, or per memory
+		#item: #strong{YD8} Slots: theorem names only, or inline MM1
+		#item: #strong{YD9} Size of the state terms of Y5.8 for long blocks (R0.3)
+		#item: #strong{YD11} Multi-way branch: core terminator or nested #code{branch}
+		#item: #strong{YD12} Width of a code address: #code{(addr b)} does not say; per module, or per backend
+		#item
+			#strong{YD13} #code{choose} over an arbitrary formula has no generic lowering, a backend needs a way to compute a
+			witness: allow it only inside dialect op transitions, or attach an erased realizer
