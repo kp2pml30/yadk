@@ -1,0 +1,42 @@
+#use(std/code)
+#use(std/xref)
+
+#section{ADR4: Memories Are Handles}::
+
+Accepted, 2026-11-26. Concerns #doc-ref("yair"); builds on ADR2
+
+#section{Context}
+	#list(style: "-")
+		#item: #strong{ADR4.1} With memories as values, #code{load} and #code{store} can treat a memory value in 2 ways
+		#item
+			#strong{ADR4.2} Threaded: the value is the content; #code{store} takes a memory and returns a new one, the old
+			one must not be used again
+		#item: #strong{ADR4.3} Handle: the value names a memory whose content is a part of the state
+
+#section{Decision}
+	#list(style: "-")
+		#item: #strong{ADR4.4} A memory value is a handle (Y2.2)
+		#item: #strong{ADR4.5} #code{store} changes the memory through the handle and has no result (Y6.4)
+		#item: #strong{ADR4.6} Copying a handle is aliasing; handles are not linear
+
+#section{Reasons}
+	#list(style: "-")
+		#item
+			#strong{ADR4.7} Threading needs linearity: a stale content value has to be unusable, or a backend has to copy
+			memories. That puts a linear type system into a core meant to be minimal (Y0.1)
+		#item
+			#strong{ADR4.8} A shared memory changes under other threads (Y9.1), so its content is not a function of a value
+			held by 1 thread; threading would cover unshared memories only
+		#item
+			#strong{ADR4.9} There are no calls (Y5.1): every jump and every continuation would pass each live memory, and each
+			#code{code} contract would mention them
+		#item: #strong{ADR4.10} The benefit of threading, stable names for earlier contents, is available in the logic alone (YD16)
+		#item: #strong{ADR4.11} Ownership belongs to permissions, which are ghost state and can be linear without touching machine values (Y9.2)
+
+#section{Consequences}
+	#list(style: "-")
+		#item
+			#strong{ADR4.12} 2 handles may name 1 memory: a proof that a store leaves another memory alone needs a fact that
+			the handles differ (YD16)
+		#item: #strong{ADR4.13} Where handles come from besides declarations is open (YD6)
+		#item: #strong{ADR4.14} A WASM instruction names its memory statically, so the WASM backend needs known handles or a dispatch (WBD7)

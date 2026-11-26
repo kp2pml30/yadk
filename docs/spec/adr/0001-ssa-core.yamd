@@ -1,0 +1,45 @@
+#use(std/code)
+#use(std/xref)
+
+#section{ADR1: SSA Core Without Phi, No Sea Of Nodes}::
+
+Accepted, 2026-11-26. Concerns #doc-ref("yair")
+
+#section{Context}
+	#list(style: "-")
+		#item: #strong{ADR1.1} The core carries proofs: an obligation is a formula over the state at an op (Y3.2, Y5.8)
+		#item: #strong{ADR1.2} Every block entry has a contract, and blocks are checked against contracts only (Y5.7, Y11.2)
+		#item: #strong{ADR1.3} The semantics is an MM0 relation that every backend proof is stated against
+
+#section{Decision}
+	#list(style: "-")
+		#item: #strong{ADR1.4} The core is in SSA form: a block is a tree of straight-line ops and names are never reassigned (Y5.5, Y5.6)
+		#item
+			#strong{ADR1.5} There is no phi: every join and loop header is a block boundary, and values merge through block
+			parameters given by #code{jump} (Y5.2, Y7.1)
+		#item
+			#strong{ADR1.6} The core is not a sea of nodes; an optimizer may use one internally and has to return to this form
+			with a proof
+
+#section{Reasons}
+	#list(style: "-")
+		#item
+			#strong{ADR1.7} A join or a loop header needs an invariant in any case; making it a block puts the invariant into
+			#code{pre} and keeps every obligation a term over the entry state, so no proof goes stale
+		#item
+			#strong{ADR1.8} Proofs need program points: "the content of a memory here" and "the hypotheses collected so far"
+			have no meaning in a graph without a schedule
+		#item
+			#strong{ADR1.9} Little would float: #code{load}, #code{store}, #code{assume}, #code{choose} and #code{have} carry
+			state or hypotheses and stay pinned; only pure dialect ops are free
+		#item: #strong{ADR1.10} Pure ops float already: a block has no joins, so its #code{let}s form a DAG whose order does not matter
+		#item: #strong{ADR1.11} A graph across blocks gains nothing while blocks are checked against contracts only
+		#item: #strong{ADR1.12} A sea of nodes needs scheduling inside the trusted semantics or proven; a tree needs a small-step relation only
+
+#section{Consequences}
+	#list(style: "-")
+		#item: #strong{ADR1.13} Every join costs a block, a #code{pre} and a jump theorem; a diamond takes 2 proven jumps
+		#item
+			#strong{ADR1.14} Optimizations across blocks get no help from the core: they need their own representation and a
+			proof or a validation of the way back
+		#item: #strong{ADR1.15} The size of state terms (YD9) is not addressed by this decision

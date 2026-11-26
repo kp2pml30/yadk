@@ -1,0 +1,32 @@
+#use(std/code)
+#use(std/xref)
+
+#section{ADR3: Code Has No Address}::
+
+Accepted, 2026-11-26. Concerns #doc-ref("yair"); builds on ADR2
+
+#section{Context}
+	#list(style: "-")
+		#item: #strong{ADR3.1} #code{(addr b)} used to yield a word with an unspecified value fixed at link time
+		#item
+			#strong{ADR3.2} A program could compare 2 such words, although the result said nothing about the blocks and
+			depended on the backend
+
+#section{Decision}
+	#list(style: "-")
+		#item: #strong{ADR3.3} A #code{code} value has no address at the level of YAIR: no op and no axiom yields one (Y6.2)
+		#item
+			#strong{ADR3.4} No axiom says that the #code{code} values of 2 blocks differ, so 2 blocks may share an address by
+			default
+		#item: #strong{ADR3.5} The only fact about a #code{code} value is #code{code v Q}
+		#item: #strong{ADR3.6} Addresses exist in backends only
+
+#section{Consequences}
+	#list(style: "-")
+		#item: #strong{ADR3.7} A backend may merge blocks and pick any representation; neither is observable
+		#item
+			#strong{ADR3.8} Equality of #code{code} terms still exists in the logic, as for every MM0 sort; the candidate
+			restriction of YD2 uses such equalities and no distinctness
+		#item: #strong{ADR3.9} A type check of an indirect call cannot inspect the #code{code} value: the type id is kept beside it (WF4.3)
+		#item: #strong{ADR3.10} A continuation cannot be saved into a stack frame (WF5.6); blocked on YD14
+		#item: #strong{ADR3.11} The op keeps the name #code{addr} for now, which no longer describes it

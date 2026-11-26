@@ -7,11 +7,12 @@ Foundation for proven software development: a verified compiler from WASM to nat
 checked by MM0
 
 Ids are stable and referenced across documents: #code{Y*} in YAIR, #code{WF*} in the WASM frontend, #code{WB*} in the
-WASM backend; ids ending in #code{D} plus a number are open decisions. Bare ids of other prefixes (#code{P}, #code{A},
-#code{B}, #code{F}, #code{K}, #code{Q}, #code{R}) point into the project roadmap, which is kept outside this
-specification
+WASM backend, #code{ADR*} in the decision records; ids ending in #code{D} plus a number are open decisions. Bare ids
+of other prefixes (#code{P}, #code{A}, #code{B}, #code{F}, #code{K}, #code{Q}, #code{R}) point into the project
+roadmap, which is kept outside this specification
 
 #toctree(depth: 1)
 	yair.yamd
 	wasm-frontend.yamd
 	wasm-backend.yamd
+	adr/index.yamd

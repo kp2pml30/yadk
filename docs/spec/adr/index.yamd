@@ -1,0 +1,13 @@
+#use(std/code)
+#use(std/toctree)
+
+#section{Architecture Decision Records}::
+
+Decisions that shaped the specification, with their reasons and the alternatives turned down. A record is not edited
+after acceptance except for its status; a later decision that changes it gets a new record
+
+#toctree(depth: 1)
+	0001-ssa-core.yamd
+	0002-opaque-values.yamd
+	0003-code-has-no-address.yamd
+	0004-memory-handles.yamd
