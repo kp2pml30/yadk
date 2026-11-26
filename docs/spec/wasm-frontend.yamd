@@ -29,7 +29,8 @@ WASM to #doc-ref("yair") (F1, R3.1)
 		#item: #strong{WF3.4} #code{v128}: later, #code{(bv 128)} and a #code{simd} dialect
 
 #section{Instance State}
-	YAIR state is block parameters and memories only, so everything else of an instance lives in memories
+	YAIR state is block parameters and memories only, so everything else of an instance lives in memories, except
+	#code{code} values (WF4.3, WF5.6)
 
 	#list(style: "-")
 		#item
@@ -40,7 +41,11 @@ WASM to #doc-ref("yair") (F1, R3.1)
 					access: compare with the size, jump to the trap block or #code{load} / #code{store} with the theorem that the
 					compare gives
 		#item: #strong{WF4.2} #code{instance}: globals, memory sizes, table sizes
-		#item: #strong{WF4.3} #code{tables}: per entry a code address and a type id
+		#item
+			#strong{WF4.3} #code{tables}: per entry a #code{code} value and a type id
+			#list(style: "-")
+				#item: type ids are words in a memory; the #code{code} values are not octets, their storage is blocked on YD14
+				#item: the type check of WF5.7 reads the type id at the same index, never the #code{code} value
 		#item: #strong{WF4.4} #code{stack}: frames, mapped size #code{8 × B} octets
 		#item: #strong{WF4.5} Data and element segments: written by an init block that runs before #code{start}
 
@@ -54,8 +59,10 @@ WASM to #doc-ref("yair") (F1, R3.1)
 		#item: #strong{WF5.4} Operand stack: #code{let} names, and block parameters across a split
 		#item: #strong{WF5.5} Locals: slots of the frame; promoting them to block parameters is an optimization
 		#item
-			#strong{WF5.6} #code{call}: store live values and own #code{ret} into the frame, #code{jump} to the callee entry
+			#strong{WF5.6} #code{call}: store live values into the frame, save own #code{ret}, #code{jump} to the callee entry
 			with #code{ret} set to the continuation block
+			#list(style: "-")
+				#item: #code{ret} is a #code{code} value, so it cannot go into the frame; where it is saved is blocked on YD14
 		#item
 			#strong{WF5.7} #code{call_indirect}: bounds check on the table, compare of the type id, then
 			#code{jump-indirect}; either failure traps
@@ -95,8 +102,8 @@ WASM to #doc-ref("yair") (F1, R3.1)
 			the instance invariant; blocked on YD2
 			#list(style: "-")
 				#item
-					its candidate restriction suffices: table entries and saved #code{ret} values are addresses of blocks from a
-					fixed list
+					its candidate restriction suffices: table entries and saved #code{ret} values are #code{code} values of blocks
+					from a fixed list
 
 #section{Host}
 	#list(style: "-")

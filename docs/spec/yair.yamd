@@ -25,14 +25,20 @@ The core language: frontends compile into it, backends compile it into machine c
 #section{State}
 	#list(style: "-")
 		#item
-			#strong{Y2.1} Values: #code{(bv n)}, a word of #code{n ≥ 1} bits; the only type in the core
+			#strong{Y2.1} Values: words and opaque values
 			#list(style: "-")
-				#item: addresses and code addresses are words
+				#item: #code{(bv n)}: a word of #code{n ≥ 1} bits; addresses are words
+				#item
+					opaque: #code{code}, a block to jump to (Y6.2), and #code{(mem w)}, a handle of a memory of address width
+					#code{w}
+				#item: an opaque value has no equality and no conversion to or from bits
 		#item
-			#strong{Y2.2} Memories: declared per module, each with a name and an address width
+			#strong{Y2.2} Memories: each has an address width
 			#list(style: "-")
 				#item: state of a memory: a partial map from address to octet; the mapped set is part of the state
-				#item: a pointer is an address used with a memory named in the op, nothing else
+				#item: a handle names a memory; the content lives in the state, so copying a handle is aliasing
+				#item: handles are not linear
+				#item: a pointer is an address used with a handle given to the op, nothing else
 		#item: #strong{Y2.3} Thread: the current block and the values of its parameters
 		#item: #strong{Y2.4} Ghost state: exists only in the logic, erased from the machine (permissions, Y9.2)
 		#item: #strong{Y2.5} Trace: the events emitted so far by dialect ops
@@ -44,12 +50,14 @@ The core language: frontends compile into it, backends compile it into machine c
 			#strong{Y3.2} Inside a formula
 			#list(style: "-")
 				#item: a parameter or #code{let} name is its value
-				#item: a memory name is the content of that memory at this program point
+				#item: a name of a memory handle is the content of the memory it names at this program point (YD16)
 				#item: everything else is MM0 notation of the logic library; the notation in this file is illustrative until R0.2
 
 #section{Module}
 	#list(style: "-")
-		#item: #strong{Y4.1} #code{(memory name width)}
+		#item
+			#strong{Y4.1} #code{(memory name width)}: declares a memory; #code{name} is its handle, a #code{(mem width)}
+			value in scope of every block (YD6)
 		#item: #strong{Y4.2} #code{(block name ...)}, see Y5
 		#item: #strong{Y4.3} #code{(import name ...)}: a block contract without a body
 		#item: #strong{Y4.4} #code{(export name)}
@@ -66,7 +74,7 @@ The core language: frontends compile into it, backends compile it into machine c
 
 	#list(style: "-")
 		#item: #strong{Y5.1} The only unit of code: there are no functions and no calls
-		#item: #strong{Y5.2} Parameters are words; ghost parameters are logic variables, erased
+		#item: #strong{Y5.2} Parameters are words or opaque values; ghost parameters are logic variables, erased
 		#item: #strong{Y5.3} #code{pre}: a formula over parameters, ghost parameters and the state at entry
 		#item: #strong{Y5.4} No termination claim: any block may run forever, see Y8.3
 		#item
@@ -87,17 +95,18 @@ The core language: frontends compile into it, backends compile it into machine c
 	#list(style: "-")
 		#item: #strong{Y6.1} #code{(const n v)}: the word #code{v} of #code{n} bits
 		#item
-			#strong{Y6.2} #code{(addr b)}: a code address of block #code{b}
+			#strong{Y6.2} #code{(addr b)}: the #code{code} value of block #code{b}
 			#list(style: "-")
 				#item: the only fact about it: #code{code (addr b) Q} where #code{Q} is #code{pre} of #code{b}
-				#item: its value is unspecified and fixed at link time; comparing 2 addresses tells nothing about the blocks
-				#item: a backend may give 1 address to blocks that behave the same
+				#item: it has no address at this level: no op and no axiom yields one
+				#item: no axiom says that the #code{code} values of 2 blocks differ, so a backend may give them 1 address
 		#item
-			#strong{Y6.3} #code{(load m a k ord thm)}: #code{k} octets at address #code{a} of memory #code{m}, little endian
+			#strong{Y6.3} #code{(load m a k ord thm)}: #code{k} octets at address #code{a} of the memory named by the handle
+			#code{m}, little endian
 			#list(style: "-")
 				#item: obligation: #code{readable m a k}
 		#item
-			#strong{Y6.4} #code{(store m a k v ord thm)}
+			#strong{Y6.4} #code{(store m a k v ord thm)}: changes the memory named by the handle #code{m}; no result
 			#list(style: "-")
 				#item: obligation: #code{writable m a k}
 		#item
@@ -118,12 +127,12 @@ The core language: frontends compile into it, backends compile it into machine c
 			#list(style: "-")
 				#item: obligation: #code{pre} of #code{b} at the current state
 		#item
-			#strong{Y7.2} #code{(jump-indirect v (args) thm)}
+			#strong{Y7.2} #code{(jump-indirect v (args) thm)}: #code{v} is a #code{code} value
 			#list(style: "-")
 				#item: obligation: #code{code v Q}, and #code{Q} of the arguments and the current state
 				#item
-					#code{code v Q}: #code{v} is the address of a block that, entered with arguments and state in #code{Q}, does
-					not reach UB
+					#code{code v Q}: #code{v} is the #code{code} value of a block that, entered with arguments and state in
+					#code{Q}, does not reach UB (YD18)
 		#item
 			#strong{Y7.3} #code{(branch c body body)}: #code{c} is a #code{(bv 1)}; the 1st body runs under the hypothesis
 			#code{c = 1}, the 2nd under #code{c = 0}
@@ -132,12 +141,13 @@ The core language: frontends compile into it, backends compile it into machine c
 #section{Conventions Built On The Core}
 	#list(style: "-")
 		#item
-			#strong{Y8.1} Call: a jump passing a continuation address; return: #code{jump-indirect} to it
+			#strong{Y8.1} Call: a jump passing a continuation, a #code{code} value; return: #code{jump-indirect} to it
 			#list(style: "-")
 				#item: the callee states #code{code ret Q} in its #code{pre}, see Example
 		#item
 			#strong{Y8.2} Stack: a memory and a word pointing into it, both ordinary
 			#list(style: "-")
+				#item: it holds octets only: a saved continuation is a #code{code} value and needs YD14
 				#item: "needs at most #code{n} octets of stack" is the #code{pre} formula #code{writable stack (sp - n) n}
 				#item: recursion error: compare #code{sp} with the limit, jump to the error path
 				#item: frames are not a concept; a frontend wanting a frame count passes a counter
@@ -164,7 +174,7 @@ The core language: frontends compile into it, backends compile it into machine c
 	#list(style: "-")
 		#item
 			#strong{Y9.1} State becomes a set of threads over shared memories; #code{thread.spawn} is a dialect op taking a
-			code address
+			#code{code} value
 		#item
 			#strong{Y9.2} Permissions are ghost state: per octet, #code{excl t}, #code{shared ts} or #code{atomic}
 			#list(style: "-")
@@ -187,7 +197,7 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#strong{Y10.1} A dialect is a set of ops; an op declares
 			#list(style: "-")
-				#item: operand and result widths
+				#item: operand and result types
 				#item: its obligation
 				#item: its transition as an MM0 relation over state and trace; it must take finitely many steps
 		#item
@@ -212,7 +222,7 @@ The core language: frontends compile into it, backends compile it into machine c
 
 		-- acc + sum of n octets at p, returned to ret
 		(block sum
-			((p (bv 64)) (n (bv 64)) (acc (bv 64)) (ret (bv 64)))
+			((p (bv 64)) (n (bv 64)) (acc (bv 64)) (ret code))
 			(ghost)
 			(pre $ readable heap p n /\ code ret (r => true) $)
 			(let zero (const 64 0))
@@ -242,6 +252,9 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item: #strong{Y13.2} Native: #code{jump} is a jump; recognizing Y8.1 and emitting #code{call} / #code{ret} is an optimization
 		#item: #strong{Y13.3} WASM: see #doc-ref("wasm-backend")
 		#item: #strong{Y13.4} Native: each memory is a disjoint address range
+		#item
+			#strong{Y13.5} Opaque values: the representation is chosen by the backend; a #code{code} value is a code address
+			on native and a table index on WASM
 
 #section{Open}
 	#list(style: "-")
@@ -258,12 +271,27 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item: #strong{YD3} Reasoning about shared state (Y9.5): global invariant, rely / guarantee, or protocols
 		#item: #strong{YD4} Which weak memory model exactly, and whether load buffering is allowed
 		#item: #strong{YD5} Ghost ops of Y9.2: their list and obligations
-		#item: #strong{YD6} Memories: static only or created at run time; growth; address space layout on native
+		#item
+			#strong{YD6} Memories: static only or created at run time by an op yielding a handle; growth; address space
+			layout on native
 		#item: #strong{YD7} Endianness: little only, or per memory
 		#item: #strong{YD8} Slots: theorem names only, or inline MM1
 		#item: #strong{YD9} Size of the state terms of Y5.8 for long blocks (R0.3)
 		#item: #strong{YD11} Multi-way branch: core terminator or nested #code{branch}
-		#item: #strong{YD12} Width of a code address: #code{(addr b)} does not say; per module, or per backend
 		#item
 			#strong{YD13} #code{choose} over an arbitrary formula has no generic lowering, a backend needs a way to compute a
 			witness: allow it only inside dialect op transitions, or attach an erased realizer
+		#item
+			#strong{YD14} Storing opaque values: memories hold octets only
+			#list(style: "-")
+				#item: leaning: tables as in WASM, a table being an opaque value that maps a word index to an opaque value
+				#item: needed by Y8.1 for saved continuations and by WF4.3
+		#item: #strong{YD15} Whether table values are linear, and whether a dialect may add opaque types
+		#item
+			#strong{YD16} Formulas about memory contents
+			#list(style: "-")
+				#item: 2 handles may name 1 memory, so a store through one changes what the other reads
+				#item: where a proof gets that 2 handles differ: #code{pre}, permissions (Y9.2), or distinct declarations
+				#item: how a formula names the content at an earlier program point
+		#item: #strong{YD17} Ghost arguments of Y7.1: their syntax
+		#item: #strong{YD18} #code{code v Q} does not state the number and types of the parameters of the block
