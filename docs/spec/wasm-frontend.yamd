@@ -44,7 +44,7 @@ WASM to #doc-ref("yair") (F1, R3.1)
 		#item
 			#strong{WF4.3} #code{tables}: per entry a #code{code} value and a type id
 			#list(style: "-")
-				#item: type ids are words in a memory; the #code{code} values are not octets, their storage is blocked on YD14
+				#item: type ids are words in a memory; the #code{code} values are kept in a YAIR table (Y2.6), see WFD6
 				#item: the type check of WF5.7 reads the type id at the same index, never the #code{code} value
 		#item: #strong{WF4.4} #code{stack}: frames, mapped size #code{8 × B} octets
 		#item: #strong{WF4.5} Data and element segments: written by an init block that runs before #code{start}
@@ -62,7 +62,9 @@ WASM to #doc-ref("yair") (F1, R3.1)
 			#strong{WF5.6} #code{call}: store live values into the frame, save own #code{ret}, #code{jump} to the callee entry
 			with #code{ret} set to the continuation block
 			#list(style: "-")
-				#item: #code{ret} is a #code{code} value, so it cannot go into the frame; where it is saved is blocked on YD14
+				#item
+					#code{ret} is a #code{code} value, so it cannot go into the frame: it is saved in a YAIR table that grows
+					beside the stack, see WFD6
 		#item
 			#strong{WF5.7} #code{call_indirect}: bounds check on the table, compare of the type id, then
 			#code{jump-indirect}; either failure traps
@@ -127,3 +129,7 @@ WASM to #doc-ref("yair") (F1, R3.1)
 		#item: #strong{WFD3} #code{B}: fixed per instance, or supplied by the host at start
 		#item: #strong{WFD4} Multiple instances and linking of WASM modules: 1 #code{instance} memory each, or 1 shared layout
 		#item: #strong{WFD5} Fuel / gas metering: another counter beside #code{used} (Y8.3), or out of scope
+		#item
+			#strong{WFD6} A YAIR table has 1 element type and a #code{code} type lists parameter types, while WASM functions
+			and their continuations differ in signature: 1 table per signature, or 1 uniform signature with arguments and
+			results passed through the stack memory

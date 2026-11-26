@@ -1,0 +1,24 @@
+#use(std/code)
+#use(std/xref)
+
+#section{ADR7: Dialects May Add Opaque Types}::
+
+Accepted, 2026-11-26. Concerns #doc-ref("yair"); builds on ADR2
+
+#section{Context}
+	#list(style: "-")
+		#item: #strong{ADR7.1} ADR2 left open whether the set of opaque types is closed
+		#item
+			#strong{ADR7.2} Values handed out by a host or a runtime, such as an external reference or a thread, have no
+			meaningful bits for the program
+
+#section{Decision}
+	#list(style: "-")
+		#item: #strong{ADR7.3} A dialect declares opaque types next to its ops (Y10.1)
+		#item: #strong{ADR7.4} Such a type obeys Y2.1: no equality and no conversion to or from bits, unless an op of the dialect provides it
+
+#section{Consequences}
+	#list(style: "-")
+		#item: #strong{ADR7.5} A backend that supports the dialect gives a representation for each of its types (Y10.2)
+		#item: #strong{ADR7.6} A table may hold values of such a type (Y2.6)
+		#item: #strong{ADR7.7} The core stays minimal: a new kind of value does not change it (Y0.1)

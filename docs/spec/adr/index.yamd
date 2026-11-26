@@ -11,3 +11,6 @@ after acceptance except for its status; a later decision that changes it gets a 
 	0002-opaque-values.yamd
 	0003-code-has-no-address.yamd
 	0004-memory-handles.yamd
+	0005-typed-code.yamd
+	0006-tables.yamd
+	0007-dialect-opaque-types.yamd

@@ -15,12 +15,16 @@ The core language: frontends compile into it, backends compile it into machine c
 
 #section{Layers}
 	#list(style: "-")
-		#item: #strong{Y1.1} Raw program: the code with proof slots removed; its semantics is defined for every program and includes UB
+		#item: #strong{Y1.1} Raw program: the code with proof slots removed; its semantics is defined for every validated program and includes UB
 		#item
 			#strong{Y1.2} Checked program: every slot is filled; checking yields the MM0 theorem #code{safe p}: UB is reached
 			only through a false #code{assume}, and every block keeps its contract
 		#item: #strong{Y1.3} A verified frontend proves #code{safe (compile w)} once for all #code{w} and fills no slots (A2)
 		#item: #strong{Y1.4} Backends consume a raw program plus #code{safe p}
+		#item
+			#strong{Y1.5} Validation comes before both layers and needs no proofs: every name is defined, every operand
+			and every jump argument has the type its position asks for; a program that fails it is rejected and has no
+			semantics
 
 #section{State}
 	#list(style: "-")
@@ -29,8 +33,9 @@ The core language: frontends compile into it, backends compile it into machine c
 			#list(style: "-")
 				#item: #code{(bv n)}: a word of #code{n ≥ 1} bits; addresses are words
 				#item
-					opaque: #code{code}, a block to jump to (Y6.2), and #code{(mem w)}, a handle of a memory of address width
-					#code{w}
+					opaque: #code{(code t ...)}, a block to jump to whose parameters have the types #code{t ...} (Y6.2);
+					#code{(mem w)}, a handle of a memory of address width #code{w}; #code{(table w t)}, a handle of a table
+					(Y2.6); types added by dialects (Y10.1)
 				#item: an opaque value has no equality and no conversion to or from bits
 		#item
 			#strong{Y2.2} Memories: each has an address width
@@ -42,6 +47,12 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item: #strong{Y2.3} Thread: the current block and the values of its parameters
 		#item: #strong{Y2.4} Ghost state: exists only in the logic, erased from the machine (permissions, Y9.2)
 		#item: #strong{Y2.5} Trace: the events emitted so far by dialect ops
+		#item
+			#strong{Y2.6} Tables: each has an index width #code{w} and an element type #code{t}, which is opaque
+			#list(style: "-")
+				#item: state of a table: a partial map from index to a value of #code{t}
+				#item: a handle names a table exactly as a handle names a memory (Y2.2); it is not linear
+				#item: the only place besides block parameters where an opaque value is kept
 
 #section{Syntax}
 	#list(style: "-")
@@ -51,6 +62,7 @@ The core language: frontends compile into it, backends compile it into machine c
 			#list(style: "-")
 				#item: a parameter or #code{let} name is its value
 				#item: a name of a memory handle is the content of the memory it names at this program point (YD16)
+				#item: a name of a table handle is the content of that table, likewise
 				#item: everything else is MM0 notation of the logic library; the notation in this file is illustrative until R0.2
 
 #section{Module}
@@ -62,6 +74,7 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item: #strong{Y4.3} #code{(import name ...)}: a block contract without a body
 		#item: #strong{Y4.4} #code{(export name)}
 		#item: #strong{Y4.5} #code{(dialect name)}: makes the ops #code{name.*} available
+		#item: #strong{Y4.6} #code{(table name width type)}: declares a table; #code{name} is its handle, as in Y4.1
 
 #section{Blocks}
 	#code(lang: "plain")
@@ -97,6 +110,7 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#strong{Y6.2} #code{(addr b)}: the #code{code} value of block #code{b}
 			#list(style: "-")
+				#item: its type lists the types of the parameters of #code{b}; ghost parameters are not a part of it
 				#item: the only fact about it: #code{code (addr b) Q} where #code{Q} is #code{pre} of #code{b}
 				#item: it has no address at this level: no op and no axiom yields one
 				#item: no axiom says that the #code{code} values of 2 blocks differ, so a backend may give them 1 address
@@ -118,6 +132,14 @@ The core language: frontends compile into it, backends compile it into machine c
 			source of nondeterminism in the core
 			#list(style: "-")
 				#item: obligation: #code{∃ x, P}
+		#item
+			#strong{Y6.8} #code{(table-get t i thm)}: the value at index #code{i} of the table named by the handle #code{t}
+			#list(style: "-")
+				#item: obligation: #code{present t i}, the table has a value there
+		#item
+			#strong{Y6.9} #code{(table-set t i v thm)}: changes the table named by the handle #code{t}; no result
+			#list(style: "-")
+				#item: obligation: #code{settable t i}
 		#item: #code{ord} is #code{na} in sequential code, see Y9.3
 
 #section{Terminators}
@@ -126,17 +148,22 @@ The core language: frontends compile into it, backends compile it into machine c
 			#strong{Y7.1} #code{(jump b (args) (ghost-args) thm)}
 			#list(style: "-")
 				#item: obligation: #code{pre} of #code{b} at the current state
+				#item: the number and types of the arguments match the parameters of #code{b}, by validation (Y1.5)
 		#item
-			#strong{Y7.2} #code{(jump-indirect v (args) thm)}: #code{v} is a #code{code} value
+			#strong{Y7.2} #code{(jump-indirect v (args) thm)}: #code{v} is a #code{code} value whose type matches the
+			arguments, by validation
 			#list(style: "-")
 				#item: obligation: #code{code v Q}, and #code{Q} of the arguments and the current state
 				#item
 					#code{code v Q}: #code{v} is the #code{code} value of a block that, entered with arguments and state in
-					#code{Q}, does not reach UB (YD18)
+					#code{Q}, does not reach UB
 		#item
 			#strong{Y7.3} #code{(branch c body body)}: #code{c} is a #code{(bv 1)}; the 1st body runs under the hypothesis
 			#code{c = 1}, the 2nd under #code{c = 0}
-		#item: #strong{Y7.4} #code{(exit errored)}: ends the thread; #code{errored} is a #code{(bv 1)}
+		#item
+			#strong{Y7.4} #code{(exit errored)}: ends the thread; #code{errored} is a #code{(bv 1)}
+			#list(style: "-")
+				#item: the outcome carries this bit only, no memory and no other value; results leave through events (Y2.5)
 
 #section{Conventions Built On The Core}
 	#list(style: "-")
@@ -147,7 +174,7 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#strong{Y8.2} Stack: a memory and a word pointing into it, both ordinary
 			#list(style: "-")
-				#item: it holds octets only: a saved continuation is a #code{code} value and needs YD14
+				#item: it holds octets only: a saved continuation is a #code{code} value and goes into a table (Y2.6)
 				#item: "needs at most #code{n} octets of stack" is the #code{pre} formula #code{writable stack (sp - n) n}
 				#item: recursion error: compare #code{sp} with the limit, jump to the error path
 				#item: frames are not a concept; a frontend wanting a frame count passes a counter
@@ -195,14 +222,14 @@ The core language: frontends compile into it, backends compile it into machine c
 #section{Dialects}
 	#list(style: "-")
 		#item
-			#strong{Y10.1} A dialect is a set of ops; an op declares
+			#strong{Y10.1} A dialect is a set of ops and of opaque types (Y2.1); an op declares
 			#list(style: "-")
 				#item: operand and result types
 				#item: its obligation
 				#item: its transition as an MM0 relation over state and trace; it must take finitely many steps
 		#item
 			#strong{Y10.2} A backend supports a dialect by giving, per op, a lowering and a theorem that the lowering refines
-			the transition
+			the transition, and per opaque type a representation
 		#item: #strong{Y10.3} The compiler correctness theorem is parametric over the dialects in use
 		#item: #strong{Y10.4} Planned: #code{int}, #code{float}, #code{thread}, #code{sys} (host and syscalls, the only source of events)
 
@@ -222,7 +249,7 @@ The core language: frontends compile into it, backends compile it into machine c
 
 		-- acc + sum of n octets at p, returned to ret
 		(block sum
-			((p (bv 64)) (n (bv 64)) (acc (bv 64)) (ret code))
+			((p (bv 64)) (n (bv 64)) (acc (bv 64)) (ret (code (bv 64))))
 			(ghost)
 			(pre $ readable heap p n /\ code ret (r => true) $)
 			(let zero (const 64 0))
@@ -282,16 +309,12 @@ The core language: frontends compile into it, backends compile it into machine c
 			#strong{YD13} #code{choose} over an arbitrary formula has no generic lowering, a backend needs a way to compute a
 			witness: allow it only inside dialect op transitions, or attach an erased realizer
 		#item
-			#strong{YD14} Storing opaque values: memories hold octets only
-			#list(style: "-")
-				#item: leaning: tables as in WASM, a table being an opaque value that maps a word index to an opaque value
-				#item: needed by Y8.1 for saved continuations and by WF4.3
-		#item: #strong{YD15} Whether table values are linear, and whether a dialect may add opaque types
-		#item
 			#strong{YD16} Formulas about memory contents
 			#list(style: "-")
 				#item: 2 handles may name 1 memory, so a store through one changes what the other reads
 				#item: where a proof gets that 2 handles differ: #code{pre}, permissions (Y9.2), or distinct declarations
 				#item: how a formula names the content at an earlier program point
 		#item: #strong{YD17} Ghost arguments of Y7.1: their syntax
-		#item: #strong{YD18} #code{code v Q} does not state the number and types of the parameters of the block
+		#item
+			#strong{YD19} Tables: created at run time or declared only; growth; the meaning of #code{present} and
+			#code{settable} under permissions (Y9.2); access by several threads

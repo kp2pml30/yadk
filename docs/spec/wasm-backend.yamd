@@ -39,6 +39,7 @@
 		#item: #strong{WB4.2} Wider words: several #code{i64}, or #code{v128}
 		#item: #strong{WB4.3} #code{code}: an #code{i32}, the table index of WB3.6
 		#item: #strong{WB4.4} #code{(mem w)}: see WBD7
+		#item: #strong{WB4.5} #code{(table w t)}: see WBD8
 
 #section{Memories}
 	#list(style: "-")
@@ -80,3 +81,6 @@
 		#item
 			#strong{WBD7} Memory handles: a WASM instruction names its memory by an immediate, so a handle that is not known
 			statically needs a dispatch over the memories, or YAIR input restricted to known handles
+		#item
+			#strong{WBD8} YAIR tables: a WASM table per YAIR table with #code{code} as #code{funcref}, or the indices of
+			WB4.3 kept in a memory; table handles share the problem of WBD7

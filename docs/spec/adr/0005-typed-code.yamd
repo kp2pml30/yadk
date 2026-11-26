@@ -1,0 +1,32 @@
+#use(std/code)
+#use(std/xref)
+
+#section{ADR5: Code Values Carry A Signature, Mismatches Are Rejected}::
+
+Accepted, 2026-11-26. Concerns #doc-ref("yair"); builds on ADR2 and ADR3
+
+#section{Context}
+	#list(style: "-")
+		#item: #strong{ADR5.1} A jump can pass the wrong number of arguments or arguments of the wrong types
+		#item
+			#strong{ADR5.2} With an untyped #code{code} value this cannot be seen statically at #code{jump-indirect}, so the
+			first formalization of the core made such a jump UB at entry
+		#item: #strong{ADR5.3} #code{code v Q} said nothing about the parameters of the block either
+
+#section{Decision}
+	#list(style: "-")
+		#item: #strong{ADR5.4} The type of a #code{code} value lists the types of the parameters of its block: #code{(code t ...)} (Y2.1, Y6.2)
+		#item
+			#strong{ADR5.5} A validation step checks names, operand types and jump arguments before any semantics applies;
+			it needs no proofs (Y1.5)
+		#item: #strong{ADR5.6} A program that fails validation is rejected: it has no raw semantics, so the mismatch is not UB
+
+#section{Consequences}
+	#list(style: "-")
+		#item: #strong{ADR5.7} #code{assume} stays the only source of UB that a checked program has (Y6.5)
+		#item: #strong{ADR5.8} Ghost parameters are not a part of the type; what a jump owes about them stays in #code{code v Q}
+		#item: #strong{ADR5.9} A table of #code{code} values has 1 signature for all its entries (ADR6)
+		#item
+			#strong{ADR5.10} A frontend whose functions differ in signature has to pick a table per signature or a uniform
+			signature (WFD6)
+		#item: #strong{ADR5.11} The validator is outside the proofs but inside the trust: the semantics is stated for validated programs only
