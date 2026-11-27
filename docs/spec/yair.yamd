@@ -65,38 +65,37 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item: a name of a table handle is the content of that table, likewise
 				#item: everything else is MM0 notation of the logic library; the notation in this file is illustrative until R0.2
 		#item
-			#strong{Y3.3} A name is any non-empty string without whitespace, #code{(}, #code{)} and the formula delimiter;
-			#code{.} separates namespaces (ADR8)
+			#strong{Y3.3} A name starts with an ASCII letter and goes on with letters, digits and either #code{_} or the
+			symbols of Y3.5, never both; #code{.} separates namespaces (ADR8, ADR9)
 		#item
-			#strong{Y3.4} A name stands for the MM0 identifier it mangles into: a letter or a digit stays, every other
-			character becomes its name of Y3.5 between 2 #code{_}
+			#strong{Y3.4} A name stands for the MM0 identifier it mangles into
 			#list(style: "-")
-				#item: a character without a name becomes #code{_uHEX_}, its code point in lowercase hex without leading zeros
-				#item: a digit that opens a name is written as #code{_uHEX_} too
 				#item
-					demangling reads from #code{_} up to the next #code{_} and looks the name up; an identifier that is not the
-					mangled form of a name has no YAIR spelling
+					a name without symbols is that identifier itself: #code{le_trans}; it is rejected when it reads as the
+					mangled form of another name, as #code{a_plus_b} does
+				#item: otherwise a letter or a digit stays and a symbol becomes its name of Y3.5 between 2 #code{_}
 				#item
-					#code{int.add} is #code{int__add}, #code{sum-load} is #code{sum_minus_load}, #code{a.+b} is
-					#code{a___plus_b}, #code{2x} is #code{_u32_x}
-		#item: #strong{Y3.5} Names of symbols; a name consists of lowercase letters
+					demangling reads from #code{_} up to the next #code{_} and looks the name up; an identifier that does not
+					decode this way is its own name
+				#item
+					#code{int.add} is #code{int__add}, #code{sum-load} is #code{sum_minus_load}, #code{a+b=b+a} is
+					#code{a_plus_b_eq_b_plus_a}
+		#item: #strong{Y3.5} Symbols and their names
 
 	#code(lang: "plain")
-		.   (empty)       _   underscore
+		.   (empty)
 		+   plus          -   minus
 		*   star          /   slash
 		%   percent       ^   caret
 		=   eq            !   bang
 		<   lt            >   gt
-		?   quest         '   prime
-		"   quote         `   backtick
-		&   amp           |   bar
-		~   tilde         #   hash
-		@   at            \   backslash
-		:   colon         ;   semi
-		,   comma
-		[   lbrack        ]   rbrack
-		{   lbrace        }   rbrace
+		?   quest         &   amp
+		~   tilde
+
+	#list(style: "-")
+		#item
+			#strong{Y3.6} A name that can occur in a formula has no symbol besides #code{.}: a parameter, a #code{let} or
+			ghost name, a memory or a table, a term of the logic library. Names of blocks, slots and theorems are free
 
 #section{Module}
 	#list(style: "-")
@@ -352,9 +351,5 @@ The core language: frontends compile into it, backends compile it into machine c
 			#strong{YD19} Tables: created at run time or declared only; growth; the meaning of #code{present} and
 			#code{settable} under permissions (Y9.2); access by several threads
 		#item
-			#strong{YD20} A symbol that gets a name of Y3.5 later changes its mangled form from #code{_uHEX_}: freeze the
-			table per version of the spec, or let demangling accept both forms
-		#item
-			#strong{YD21} Names inside a formula: MM0 splits tokens on whitespace and on the delimiters of the logic
-			library, so #code{p-2} is a name and #code{p - 2} a subtraction; a name that contains a delimiter or equals a
-			notation token needs a rule
+			#strong{YD20} Characters outside ASCII in names: #code{_uHEX_} with the code point in lowercase hex is reserved
+			for them; a character that gets a name of Y3.5 later would change its mangled form
