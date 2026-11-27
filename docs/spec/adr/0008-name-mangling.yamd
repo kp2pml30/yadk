@@ -3,7 +3,7 @@
 
 #section{ADR8: Names Are Free, Mangled Into MM0 Identifiers}::
 
-Accepted, 2026-11-27. Concerns #doc-ref("yair")
+Superseded by ADR10, 2026-11-27. Concerns #doc-ref("yair")
 
 #section{Context}
 	#list(style: "-")

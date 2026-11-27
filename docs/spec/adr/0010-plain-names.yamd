@@ -1,0 +1,50 @@
+#use(std/code)
+#use(std/xref)
+
+#section{ADR10: Names Are MM0 Identifiers}::
+
+Accepted, 2026-11-27. Concerns #doc-ref("yair"); supersedes ADR8 and ADR9
+
+#section{Context}
+	#list(style: "-")
+		#item
+			#strong{ADR10.1} ADR8 and ADR9 let a YAIR name differ from the MM0 identifier it denotes: #code{int.add} is
+			#code{int__add}, #code{a+b=b+a} is #code{a_plus_b_eq_b_plus_a}
+		#item
+			#strong{ADR10.2} MM1 accepts such names in proofs but not in declarations, so declaring one needs a carried
+			patch to #code{mm0-rs}
+		#item
+			#strong{ADR10.3} The library taken from upstream keeps its own names, about 2100 declarations in
+			#code{peano.mm1} alone
+		#item
+			#strong{ADR10.4} What makes MM1 restrictive is its automation and its untyped tactic language, not its
+			identifiers
+
+#section{Decision}
+	#list(style: "-")
+		#item
+			#strong{ADR10.5} A YAIR name is an MM0 identifier: a letter or #code{_}, then letters, digits and #code{_};
+			#code{_} alone is not a name
+		#item: #strong{ADR10.6} There is no mangling: the name is the identifier
+		#item
+			#strong{ADR10.7} By convention #code{_} separates namespaces and camel case is used inside one:
+			#code{int_add}, #code{int_addZero}
+
+#section{Reasons}
+	#list(style: "-")
+		#item
+			#strong{ADR10.8} 1 spelling in the YAIR source, the MM1 proof, the audited #code{.mm0} and the messages of the
+			checker: a search for a name finds all of them
+		#item: #strong{ADR10.9} The auditor reads the name that was written
+		#item: #strong{ADR10.10} No code in the YAIR checker and no patch against #code{mm0-rs}
+		#item: #strong{ADR10.11} The style matches the upstream library
+
+#section{Consequences}
+	#list(style: "-")
+		#item
+			#strong{ADR10.12} A namespace is not syntax: #code{int_add_zero} does not say where it ends, only the
+			convention of ADR10.7 does, and nothing enforces it
+		#item: #strong{ADR10.13} A theorem cannot be named by its statement
+		#item
+			#strong{ADR10.14} Free names can come back without renaming: under ADR9.6 a name with #code{_} is its own
+			identifier
