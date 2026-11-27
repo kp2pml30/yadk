@@ -64,6 +64,39 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item: a name of a memory handle is the content of the memory it names at this program point (YD16)
 				#item: a name of a table handle is the content of that table, likewise
 				#item: everything else is MM0 notation of the logic library; the notation in this file is illustrative until R0.2
+		#item
+			#strong{Y3.3} A name is any non-empty string without whitespace, #code{(}, #code{)} and the formula delimiter;
+			#code{.} separates namespaces (ADR8)
+		#item
+			#strong{Y3.4} A name stands for the MM0 identifier it mangles into: a letter or a digit stays, every other
+			character becomes its name of Y3.5 between 2 #code{_}
+			#list(style: "-")
+				#item: a character without a name becomes #code{_uHEX_}, its code point in lowercase hex without leading zeros
+				#item: a digit that opens a name is written as #code{_uHEX_} too
+				#item
+					demangling reads from #code{_} up to the next #code{_} and looks the name up; an identifier that is not the
+					mangled form of a name has no YAIR spelling
+				#item
+					#code{int.add} is #code{int__add}, #code{sum-load} is #code{sum_minus_load}, #code{a.+b} is
+					#code{a___plus_b}, #code{2x} is #code{_u32_x}
+		#item: #strong{Y3.5} Names of symbols; a name consists of lowercase letters
+
+	#code(lang: "plain")
+		.   (empty)       _   underscore
+		+   plus          -   minus
+		*   star          /   slash
+		%   percent       ^   caret
+		=   eq            !   bang
+		<   lt            >   gt
+		?   quest         '   prime
+		"   quote         `   backtick
+		&   amp           |   bar
+		~   tilde         #   hash
+		@   at            \   backslash
+		:   colon         ;   semi
+		,   comma
+		[   lbrack        ]   rbrack
+		{   lbrace        }   rbrace
 
 #section{Module}
 	#list(style: "-")
@@ -102,7 +135,7 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item
 					hypotheses available: #code{pre}, every earlier #code{assume}, #code{have} and #code{choose} formula, the
 					conditions of enclosing #code{branch} arms
-		#item: #strong{Y5.9} A slot holds the name of an MM0 theorem whose statement is the obligation
+		#item: #strong{Y5.9} A slot holds the name (Y3.4) of an MM0 theorem whose statement is the obligation
 
 #section{Core Ops}
 	#list(style: "-")
@@ -267,7 +300,7 @@ The core language: frontends compile into it, backends compile it into machine c
 					(jump sum (p2 n2 acc2 ret) () sum-step))))
 
 	#list(style: "-")
-		#item: #code{sum-load}: #code{pre /\ done = 0 -> readable heap p 1}
+		#item: #code{sum-load}, the MM0 theorem #code{sum_minus_load}: #code{pre /\ done = 0 -> readable heap p 1}
 		#item: #code{sum-step}: #code{pre /\ done = 0 -> readable heap p2 n2 /\ code ret (r => true)}
 		#item: #code{sum-done}: #code{pre /\ done = 1 -> code ret (r => true)}
 
@@ -318,3 +351,10 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#strong{YD19} Tables: created at run time or declared only; growth; the meaning of #code{present} and
 			#code{settable} under permissions (Y9.2); access by several threads
+		#item
+			#strong{YD20} A symbol that gets a name of Y3.5 later changes its mangled form from #code{_uHEX_}: freeze the
+			table per version of the spec, or let demangling accept both forms
+		#item
+			#strong{YD21} Names inside a formula: MM0 splits tokens on whitespace and on the delimiters of the logic
+			library, so #code{p-2} is a name and #code{p - 2} a subtraction; a name that contains a delimiter or equals a
+			notation token needs a rule

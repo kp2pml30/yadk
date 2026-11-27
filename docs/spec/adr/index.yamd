@@ -14,3 +14,4 @@ after acceptance except for its status; a later decision that changes it gets a 
 	0005-typed-code.yamd
 	0006-tables.yamd
 	0007-dialect-opaque-types.yamd
+	0008-name-mangling.yamd
