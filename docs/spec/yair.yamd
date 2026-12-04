@@ -36,6 +36,7 @@ The core language: frontends compile into it, backends compile it into machine c
 					opaque: #code{(code t ...)}, a block to jump to whose parameters have the types #code{t ...} (Y6.2);
 					#code{(mem w)}, a handle of a memory of address width #code{w}; #code{(table w t)}, a handle of a table
 					(Y2.6); types added by dialects (Y10.1)
+				#item: #code{any}: every opaque value is also an #code{any} (Y6.10, ADR11); words are not
 				#item: an opaque value has no equality and no conversion to or from bits
 		#item
 			#strong{Y2.2} Memories: each has an address width
@@ -147,6 +148,15 @@ The core language: frontends compile into it, backends compile it into machine c
 			#strong{Y6.9} #code{(table-set t i v thm)}: changes the table named by the handle #code{t}; no result
 			#list(style: "-")
 				#item: obligation: #code{settable t i}
+		#item: #strong{Y6.10} #code{(to-any v)}: the opaque value #code{v} as an #code{any}
+		#item
+			#strong{Y6.11} #code{(is t v)}: a #code{(bv 1)}, 1 iff the #code{any} value #code{v} came from a value of type
+			#code{t}; types are equal structurally, values are never compared
+		#item
+			#strong{Y6.12} #code{(cast t v thm)}: the #code{any} value #code{v} as a value of type #code{t}, nothing checked
+			#list(style: "-")
+				#item: obligation: #code{v} came from a value of type #code{t}
+				#item: checked cast: #code{is}, #code{branch}, then #code{cast} in the arm under #code{c = 1}
 		#item: #code{ord} is #code{na} in sequential code, see Y9.3
 
 #section{Terminators}
