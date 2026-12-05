@@ -99,6 +99,8 @@
 
         pre-commit-check = inputs.git-hooks.lib.${system}.run {
           src = ./.;
+          # work/ holds byte-pinned proof sources: fixers would break their sha256 and cmp checks
+          excludes = [ "^work/" ];
           hooks =
             let
               pkgs = import nixpkgs { inherit system; };

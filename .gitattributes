@@ -25,3 +25,6 @@ third-party/**      linguist-vendored
 
 # Generated files — not counted as project code
 # *.generated.*    linguist-generated   # uncomment and extend as needed
+
+# Byte-pinned proof sources: keep bytes as written
+work/** -text

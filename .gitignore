@@ -58,3 +58,7 @@ core.[0-9]*
 
 # rendered docs
 /out
+
+# linked by tools/link.sh
+/tools/bin
+/third-party/mm0
