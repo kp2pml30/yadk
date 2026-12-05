@@ -154,3 +154,5 @@ Rule slips by agents (content unaffected, reported): heredoc appends to `ty.mm1`
 - fg_sBrIf (sCtlA) and fg_sBlock (sCtlB) PROVED; sCtl.mm1 (imports sCtlB -> sCtlA) 0 diag; temporary axioms left: fg_sEnd, fg_sBr, fg_sRet
 - Draft fg/sCtlC.mm1 (unimported, 0 diag): fg_sEnd root case fgc_endRoot + label case fgc_endLbl done; missing frame case (fgc_frameTop, fgc_endFrm, fgc_okGoS) and the fg_sEnd wrapper
 - STOP (90% weekly): proved steps 12/20 (10 data + br_if + block/loop). Temporary axioms: fg_sEnd, fg_sBr, fg_sRet (sCtl.mm1). Not started: sCall, top, xre, check.sh, report
+- 2026-12-06 sCall (agent SK): skeleton `fg/sCall.mm1` (imports sData) compiles, 0 diag; the 5 targets fg_sCall, fg_okZf, fg_okCpy, fg_okAr, fg_okEntry are temporary axioms. Order: okEntry, okAr, okZf, okCpy, sCall
+- 2026-12-06 SC2: fg_sEnd PROVED (fg/sCtlC.mm1: frame case fgc_endFrm via fgc_frameTop, fgc_arI/arI0 (intro fg_ar), fgc_okGoS). sCtl.mm1 imports sCtlC; 0 diag; temporary axioms left: fg_sBr, fg_sRet

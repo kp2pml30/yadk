@@ -1,0 +1,253 @@
+import "inv.mm1";
+import "sNode.mm1";
+
+--| Congruence generator, copied from agent C2's xiLib with renamed lemmas
+theorem bkLc_celD (G: wff) (A B C D: class) (h1: $ G -> A = C $) (h2: $ G -> B = D $): $ G -> (A e. B <-> C e. D) $ =
+  (fresh '(exeqd @ aneqd (sem_ceqd sem_ceqidd h1) (Lsyl bCEval h2)));
+theorem bkLc_natSet (A: class): $ pNat A -> ir_isSet A $ = '(!! eximi n anr);
+theorem bkLc_welD (G: wff) (a b: set) (B: class) (h: $ G -> b = B $): $ G -> (a es. b <-> a ec. B) $ =
+  '(bitrd (La1i (bicom mMember)) (Lsyl bCEval h));
+do {
+  (def (bkLc-has e vs) (if (atom? e) (if (sem-find e vs) #t #f) (if (pair? e) (sem-hasl e vs) #f)))
+  (def bkLc-tab (atom-map!))
+  (def (bkLc-lemma! f . ls) (insert! bkLc-tab f ls))
+  (def (bkLc-steps f args j vs acc tr)
+    (if (null? args) acc
+      (begin
+        (def step (if (bkLc-has (hd args) vs) (list 'Lsyl (nth j (lookup bkLc-tab f)) (bkLc-c (hd args) vs)) #f))
+        (bkLc-steps f (tl args) {j + 1} vs (if step (if (null? acc) step (list tr acc step)) acc) tr))))
+  (def (bkLc-directl ls args vs) (if (null? args) #t
+    (if (if (bkLc-has (hd args) vs) (def? (hd ls)) #t) (bkLc-directl (tl ls) (tl args) vs) #f)))
+  (def (bkLc-direct? f args vs) (def ls (lookup bkLc-tab f)) (if (def? ls) (bkLc-directl ls args vs) #f))
+  (def (bkLc-w e vs)
+    (if (not (bkLc-has e vs)) 'biidd
+      (match e
+        [('wi a b) (list 'imeqd (bkLc-w a vs) (bkLc-w b vs))]
+        [('wn a) (list 'noteqd (bkLc-w a vs))]
+        [('wa a b) (list 'aneqd (bkLc-w a vs) (bkLc-w b vs))]
+        [('or a b) (list 'oreqd (bkLc-w a vs) (bkLc-w b vs))]
+        [('wb a b) (list 'bieqd (bkLc-w a vs) (bkLc-w b vs))]
+        [('wal _ a) (list 'aleqd (bkLc-w a vs))]
+        [('wex _ a) (list 'exeqd (bkLc-w a vs))]
+        [('wceq a b) (list 'sem_ceqd (bkLc-c a vs) (bkLc-c b vs))]
+        [('wcel a b) (list 'bkLc_celD (bkLc-c a vs) (bkLc-c b vs))]
+        [('welc a b) (if (bkLc-has a vs) (error "xic: variable in a set position") (list 'Lsyl 'bCEval (bkLc-c b vs)))]
+        [('wel a b) (if (bkLc-has a vs) (error "xic: variable in a set position") (list 'bkLc_welD (bkLc-c (list 'cv b) vs)))]
+        [(f . args) (if (bkLc-direct? f args vs) (bkLc-steps f args 0 vs () 'bitrd) (bkLc-w (sem-unfold f args) vs))])))
+  (def (bkLc-c e vs)
+    (if (not (bkLc-has e vs)) 'sem_ceqidd
+      (if (atom? e) (sem-find e vs)
+        (match e
+          [('cv v) (def p (sem-find v vs)) (if p p (error "xic: variable in a set position"))]
+          [('cab _ p) (list 'mAbsCond (bkLc-w p vs))]
+          [(f . args) (if (bkLc-direct? f args vs) (bkLc-steps f args 0 vs () 'mEqTrd) (bkLc-c (sem-unfold f args) vs))]))))
+  --| Congruence of definition `f` in argument `i`: `A = B -> f .. A .. = f .. B ..` (or `<->` for a formula)
+  (def (bkLc-cong f i)
+    (def args (map (fn (bi) (hd bi)) (match (get-decl f) [(_ _ bis . _) bis])))
+    (def body (sem-unfold f args))
+    (def vs (list (list (nth i args) 'Lid)))
+    (fresh (match (get-decl f) [(_ _ _ ('wff . _) . _) (bkLc-w body vs)] [_ (bkLc-c body vs)])))
+};
+
+
+--| Congruences of the definitions in each argument
+do { (bkLc-lemma! 'x_at #undef 'x_atCong) (bkLc-lemma! 'bk_sum #undef 'bkS_ucong) (bkLc-lemma! 'bk_num 'bkS_NnumCong)
+  (bkLc-lemma! 'wr_le64 'wrCode_le64Cong) (bkLc-lemma! 'wr_lo 'wrCode_loCong) (bkLc-lemma! 'wr_hi 'wrCode_hiCong) };
+theorem bkLc_k_ir_pair_0 (B Xc Yc: class): $ Xc = Yc -> ir_pair Xc B = ir_pair Yc B $ = (bkLc-cong 'ir_pair 0);
+theorem bkLc_k_ir_pair_1 (A Xc Yc: class): $ Xc = Yc -> ir_pair A Xc = ir_pair A Yc $ = (bkLc-cong 'ir_pair 1);
+do { (bkLc-lemma! 'ir_pair 'bkLc_k_ir_pair_0 'bkLc_k_ir_pair_1) };
+theorem bkLc_k_pThe_0 (Xc Yc: class): $ Xc = Yc -> pThe Xc = pThe Yc $ = (bkLc-cong 'pThe 0);
+do { (bkLc-lemma! 'pThe 'bkLc_k_pThe_0) };
+theorem bkLc_k_bytes_one_0 (Xc Yc: class): $ Xc = Yc -> bytes_one Xc = bytes_one Yc $ = (bkLc-cong 'bytes_one 0);
+do { (bkLc-lemma! 'bytes_one 'bkLc_k_bytes_one_0) };
+theorem bkLc_k_bytes_cat_0 (N B Xc Yc: class): $ Xc = Yc -> bytes_cat Xc N B = bytes_cat Yc N B $ = (bkLc-cong 'bytes_cat 0);
+theorem bkLc_k_bytes_cat_1 (A B Xc Yc: class): $ Xc = Yc -> bytes_cat A Xc B = bytes_cat A Yc B $ = (bkLc-cong 'bytes_cat 1);
+theorem bkLc_k_bytes_cat_2 (A N Xc Yc: class): $ Xc = Yc -> bytes_cat A N Xc = bytes_cat A N Yc $ = (bkLc-cong 'bytes_cat 2);
+do { (bkLc-lemma! 'bytes_cat 'bkLc_k_bytes_cat_0 'bkLc_k_bytes_cat_1 'bkLc_k_bytes_cat_2) };
+theorem bkLc_k_foldVal_1 (Xc Yc: class) (z n v: set): $ Xc = Yc -> (foldVal z Xc n v <-> foldVal z Yc n v) $ =
+  (bkLc-cong 'foldVal 1);
+do { (bkLc-lemma! 'foldVal #undef 'bkLc_k_foldVal_1 #undef #undef) };
+theorem bkLc_k_bk_sum_0 (N Xc Yc: class): $ Xc = Yc -> bk_sum Xc N = bk_sum Yc N $ = (bkLc-cong 'bk_sum 0);
+do { (bkLc-lemma! 'bk_sum 'bkLc_k_bk_sum_0 'bkS_ucong) };
+theorem bkLc_k_bk_drop_0 (J Xc Yc: class) (l: set): $ Xc = Yc -> (bk_drop Xc J l <-> bk_drop Yc J l) $ = (bkLc-cong 'bk_drop 0);
+theorem bkLc_k_bk_drop_1 (L Xc Yc: class) (l: set): $ Xc = Yc -> (bk_drop L Xc l <-> bk_drop L Yc l) $ = (bkLc-cong 'bk_drop 1);
+do { (bkLc-lemma! 'bk_drop 'bkLc_k_bk_drop_0 'bkLc_k_bk_drop_1 #undef) };
+theorem bkLc_k_bk_nth_0 (J X Xc Yc: class): $ Xc = Yc -> (bk_nth Xc J X <-> bk_nth Yc J X) $ = (bkLc-cong 'bk_nth 0);
+theorem bkLc_k_bk_nth_1 (L X Xc Yc: class): $ Xc = Yc -> (bk_nth L Xc X <-> bk_nth L Yc X) $ = (bkLc-cong 'bk_nth 1);
+theorem bkLc_k_bk_nth_2 (L J Xc Yc: class): $ Xc = Yc -> (bk_nth L J Xc <-> bk_nth L J Yc) $ = (bkLc-cong 'bk_nth 2);
+do { (bkLc-lemma! 'bk_nth 'bkLc_k_bk_nth_0 'bkLc_k_bk_nth_1 'bkLc_k_bk_nth_2) };
+theorem bkLc_k_bk_at_0 (J Xc Yc: class): $ Xc = Yc -> bk_at Xc J = bk_at Yc J $ = (bkLc-cong 'bk_at 0);
+theorem bkLc_k_bk_at_1 (L Xc Yc: class): $ Xc = Yc -> bk_at L Xc = bk_at L Yc $ = (bkLc-cong 'bk_at 1);
+do { (bkLc-lemma! 'bk_at 'bkLc_k_bk_at_0 'bkLc_k_bk_at_1) };
+theorem bkLc_k_bk_fst_0 (Xc Yc: class): $ Xc = Yc -> bk_fst Xc = bk_fst Yc $ = (bkLc-cong 'bk_fst 0);
+do { (bkLc-lemma! 'bk_fst 'bkLc_k_bk_fst_0) };
+theorem bkLc_k_bk_snd_0 (Xc Yc: class): $ Xc = Yc -> bk_snd Xc = bk_snd Yc $ = (bkLc-cong 'bk_snd 0);
+do { (bkLc-lemma! 'bk_snd 'bkLc_k_bk_snd_0) };
+theorem bkLc_k_bk_len_0 (Xc Yc: class): $ Xc = Yc -> bk_len Xc = bk_len Yc $ = (bkLc-cong 'bk_len 0);
+do { (bkLc-lemma! 'bk_len 'bkLc_k_bk_len_0) };
+theorem bkLc_k_bk_bv_1 (L Xc Yc: class): $ Xc = Yc -> bk_bv L Xc = bk_bv L Yc $ = (bkLc-cong 'bk_bv 1);
+do { (bkLc-lemma! 'bk_bv #undef 'bkLc_k_bk_bv_1) };
+theorem bkLc_k_bk_sig_1 (L Xc Yc: class): $ Xc = Yc -> bk_sig L Xc = bk_sig L Yc $ = (bkLc-cong 'bk_sig 1);
+do { (bkLc-lemma! 'bk_sig #undef 'bkLc_k_bk_sig_1) };
+theorem bkLc_k_bk_body_1 (L Xc Yc: class): $ Xc = Yc -> bk_body L Xc = bk_body L Yc $ = (bkLc-cong 'bk_body 1);
+do { (bkLc-lemma! 'bk_body #undef 'bkLc_k_bk_body_1) };
+theorem bkLc_k_bk_k_1 (L Xc Yc: class): $ Xc = Yc -> bk_k L Xc = bk_k L Yc $ = (bkLc-cong 'bk_k 1);
+do { (bkLc-lemma! 'bk_k #undef 'bkLc_k_bk_k_1) };
+theorem bkLc_k_bk_node_1 (L M T Xc Yc: class): $ Xc = Yc -> bk_node L Xc M T = bk_node L Yc M T $ = (bkLc-cong 'bk_node 1);
+theorem bkLc_k_bk_node_2 (L J T Xc Yc: class): $ Xc = Yc -> bk_node L J Xc T = bk_node L J Yc T $ = (bkLc-cong 'bk_node 2);
+theorem bkLc_k_bk_node_3 (L J M Xc Yc: class): $ Xc = Yc -> bk_node L J M Xc = bk_node L J M Yc $ = (bkLc-cong 'bk_node 3);
+do { (bkLc-lemma! 'bk_node #undef 'bkLc_k_bk_node_1 'bkLc_k_bk_node_2 'bkLc_k_bk_node_3) };
+theorem bkLc_k_bk_isOp_0 (Xc Yc: class): $ Xc = Yc -> (bk_isOp Xc <-> bk_isOp Yc) $ = (bkLc-cong 'bk_isOp 0);
+theorem bkLc_k_bk_isEff_0 (Xc Yc: class): $ Xc = Yc -> (bk_isEff Xc <-> bk_isEff Yc) $ = (bkLc-cong 'bk_isEff 0);
+theorem bkLc_k_bk_isBr_0 (Xc Yc: class): $ Xc = Yc -> (bk_isBr Xc <-> bk_isBr Yc) $ = (bkLc-cong 'bk_isBr 0);
+theorem bkLc_k_bk_isEnd_0 (Xc Yc: class): $ Xc = Yc -> (bk_isEnd Xc <-> bk_isEnd Yc) $ = (bkLc-cong 'bk_isEnd 0);
+do { (bkLc-lemma! 'bk_isOp 'bkLc_k_bk_isOp_0) (bkLc-lemma! 'bk_isEff 'bkLc_k_bk_isEff_0) (bkLc-lemma! 'bk_isBr 'bkLc_k_bk_isBr_0)
+  (bkLc-lemma! 'bk_isEnd 'bkLc_k_bk_isEnd_0) };
+theorem bkLc_k_bk_op1_0 (Xc Yc: class): $ Xc = Yc -> bk_op1 Xc = bk_op1 Yc $ = (bkLc-cong 'bk_op1 0);
+do { (bkLc-lemma! 'bk_op1 'bkLc_k_bk_op1_0) };
+theorem bkLc_k_bk_size_1 (L M T Xc Yc: class): $ Xc = Yc -> bk_size L Xc M T = bk_size L Yc M T $ = (bkLc-cong 'bk_size 1);
+theorem bkLc_k_bk_size_2 (L J T Xc Yc: class): $ Xc = Yc -> bk_size L J Xc T = bk_size L J Yc T $ = (bkLc-cong 'bk_size 2);
+theorem bkLc_k_bk_size_3 (L J M Xc Yc: class): $ Xc = Yc -> bk_size L J M Xc = bk_size L J M Yc $ = (bkLc-cong 'bk_size 3);
+do { (bkLc-lemma! 'bk_size #undef 'bkLc_k_bk_size_1 'bkLc_k_bk_size_2 'bkLc_k_bk_size_3) };
+theorem bkLc_k_bk_szG_1 (L M Xc Yc: class): $ Xc = Yc -> bk_szG L Xc M = bk_szG L Yc M $ = (bkLc-cong 'bk_szG 1);
+theorem bkLc_k_bk_szG_2 (L J Xc Yc: class): $ Xc = Yc -> bk_szG L J Xc = bk_szG L J Yc $ = (bkLc-cong 'bk_szG 2);
+do { (bkLc-lemma! 'bk_szG #undef 'bkLc_k_bk_szG_1 'bkLc_k_bk_szG_2) };
+theorem bkLc_k_bk_ns_1 (L M T Xc Yc: class): $ Xc = Yc -> bk_ns L Xc M T = bk_ns L Yc M T $ = (bkLc-cong 'bk_ns 1);
+theorem bkLc_k_bk_ns_2 (L J T Xc Yc: class): $ Xc = Yc -> bk_ns L J Xc T = bk_ns L J Yc T $ = (bkLc-cong 'bk_ns 2);
+theorem bkLc_k_bk_ns_3 (L J M Xc Yc: class): $ Xc = Yc -> bk_ns L J M Xc = bk_ns L J M Yc $ = (bkLc-cong 'bk_ns 3);
+do { (bkLc-lemma! 'bk_ns #undef 'bkLc_k_bk_ns_1 'bkLc_k_bk_ns_2 'bkLc_k_bk_ns_3) };
+theorem bkLc_k_bk_glen_1 (L M G Xc Yc: class): $ Xc = Yc -> (bk_glen L Xc M G <-> bk_glen L Yc M G) $ = (bkLc-cong 'bk_glen 1);
+theorem bkLc_k_bk_glen_2 (L J G Xc Yc: class): $ Xc = Yc -> (bk_glen L J Xc G <-> bk_glen L J Yc G) $ = (bkLc-cong 'bk_glen 2);
+theorem bkLc_k_bk_glen_3 (L J M Xc Yc: class): $ Xc = Yc -> (bk_glen L J M Xc <-> bk_glen L J M Yc) $ = (bkLc-cong 'bk_glen 3);
+do { (bkLc-lemma! 'bk_glen #undef 'bkLc_k_bk_glen_1 'bkLc_k_bk_glen_2 'bkLc_k_bk_glen_3) };
+theorem bkLc_k_bk_gl_1 (L M Xc Yc: class): $ Xc = Yc -> bk_gl L Xc M = bk_gl L Yc M $ = (bkLc-cong 'bk_gl 1);
+theorem bkLc_k_bk_gl_2 (L J Xc Yc: class): $ Xc = Yc -> bk_gl L J Xc = bk_gl L J Yc $ = (bkLc-cong 'bk_gl 2);
+do { (bkLc-lemma! 'bk_gl #undef 'bkLc_k_bk_gl_1 'bkLc_k_bk_gl_2) };
+theorem bkLc_k_bk_gsz_1 (L M Xc Yc: class): $ Xc = Yc -> bk_gsz L Xc M = bk_gsz L Yc M $ = (bkLc-cong 'bk_gsz 1);
+theorem bkLc_k_bk_gsz_2 (L J Xc Yc: class): $ Xc = Yc -> bk_gsz L J Xc = bk_gsz L J Yc $ = (bkLc-cong 'bk_gsz 2);
+do { (bkLc-lemma! 'bk_gsz #undef 'bkLc_k_bk_gsz_1 'bkLc_k_bk_gsz_2) };
+theorem bkLc_k_bk_gszG_1 (L Xc Yc: class): $ Xc = Yc -> bk_gszG L Xc = bk_gszG L Yc $ = (bkLc-cong 'bk_gszG 1);
+do { (bkLc-lemma! 'bk_gszG #undef 'bkLc_k_bk_gszG_1) };
+theorem bkLc_k_bk_chain_1 (L N Xc Yc: class): $ Xc = Yc -> (bk_chain L Xc N <-> bk_chain L Yc N) $ = (bkLc-cong 'bk_chain 1);
+theorem bkLc_k_bk_chain_2 (L J Xc Yc: class): $ Xc = Yc -> (bk_chain L J Xc <-> bk_chain L J Yc) $ = (bkLc-cong 'bk_chain 2);
+do { (bkLc-lemma! 'bk_chain #undef 'bkLc_k_bk_chain_1 'bkLc_k_bk_chain_2) };
+theorem bkLc_k_bk_n_1 (L Xc Yc: class): $ Xc = Yc -> bk_n L Xc = bk_n L Yc $ = (bkLc-cong 'bk_n 1);
+do { (bkLc-lemma! 'bk_n #undef 'bkLc_k_bk_n_1) };
+theorem bkLc_k_bk_gs_1 (L M Xc Yc: class): $ Xc = Yc -> bk_gs L Xc M = bk_gs L Yc M $ = (bkLc-cong 'bk_gs 1);
+theorem bkLc_k_bk_gs_2 (L J Xc Yc: class): $ Xc = Yc -> bk_gs L J Xc = bk_gs L J Yc $ = (bkLc-cong 'bk_gs 2);
+do { (bkLc-lemma! 'bk_gs #undef 'bkLc_k_bk_gs_1 'bkLc_k_bk_gs_2) };
+theorem bkLc_k_bk_sopG_1 (L Xc Yc: class): $ Xc = Yc -> bk_sopG L Xc = bk_sopG L Yc $ = (bkLc-cong 'bk_sopG 1);
+do { (bkLc-lemma! 'bk_sopG #undef 'bkLc_k_bk_sopG_1) };
+theorem bkLc_k_bk_topG_1 (L M Xc Yc: class): $ Xc = Yc -> bk_topG L Xc M = bk_topG L Yc M $ = (bkLc-cong 'bk_topG 1);
+theorem bkLc_k_bk_topG_2 (L J Xc Yc: class): $ Xc = Yc -> bk_topG L J Xc = bk_topG L J Yc $ = (bkLc-cong 'bk_topG 2);
+do { (bkLc-lemma! 'bk_topG #undef 'bkLc_k_bk_topG_1 'bkLc_k_bk_topG_2) };
+theorem bkLc_k_bk_en_1 (L M T Xc Yc: class): $ Xc = Yc -> bk_en L Xc M T = bk_en L Yc M T $ = (bkLc-cong 'bk_en 1);
+theorem bkLc_k_bk_en_2 (L J T Xc Yc: class): $ Xc = Yc -> bk_en L J Xc T = bk_en L J Yc T $ = (bkLc-cong 'bk_en 2);
+theorem bkLc_k_bk_en_3 (L J M Xc Yc: class): $ Xc = Yc -> bk_en L J M Xc = bk_en L J M Yc $ = (bkLc-cong 'bk_en 3);
+do { (bkLc-lemma! 'bk_en #undef 'bkLc_k_bk_en_1 'bkLc_k_bk_en_2 'bkLc_k_bk_en_3) };
+theorem bkLc_k_bk_bsz_1 (L Xc Yc: class): $ Xc = Yc -> bk_bsz L Xc = bk_bsz L Yc $ = (bkLc-cong 'bk_bsz 1);
+do { (bkLc-lemma! 'bk_bsz #undef 'bkLc_k_bk_bsz_1) };
+theorem bkLc_k_bk_bs_1 (L Xc Yc: class): $ Xc = Yc -> bk_bs L Xc = bk_bs L Yc $ = (bkLc-cong 'bk_bs 1);
+do { (bkLc-lemma! 'bk_bs #undef 'bkLc_k_bk_bs_1) };
+
+theorem bkLc_k_bk_idx_1 (L M T Q Xc Yc: class): $ Xc = Yc -> bk_idx L Xc M T Q = bk_idx L Yc M T Q $ = (bkLc-cong 'bk_idx 1);
+theorem bkLc_k_bk_idx_2 (L J T Q Xc Yc: class): $ Xc = Yc -> bk_idx L J Xc T Q = bk_idx L J Yc T Q $ = (bkLc-cong 'bk_idx 2);
+theorem bkLc_k_bk_idx_3 (L J M Q Xc Yc: class): $ Xc = Yc -> bk_idx L J M Xc Q = bk_idx L J M Yc Q $ = (bkLc-cong 'bk_idx 3);
+theorem bkLc_k_bk_idx_4 (L J M T Xc Yc: class): $ Xc = Yc -> bk_idx L J M T Xc = bk_idx L J M T Yc $ = (bkLc-cong 'bk_idx 4);
+do { (bkLc-lemma! 'bk_idx #undef 'bkLc_k_bk_idx_1 'bkLc_k_bk_idx_2 'bkLc_k_bk_idx_3 'bkLc_k_bk_idx_4) };
+theorem bkLc_k_bk_ca_1 (L Xc Yc: class): $ Xc = Yc -> bk_ca L Xc = bk_ca L Yc $ = (bkLc-cong 'bk_ca 1);
+do { (bkLc-lemma! 'bk_ca #undef 'bkLc_k_bk_ca_1) };
+theorem bkLc_k_bk_xa_1 (L X Xc Yc: class): $ Xc = Yc -> bk_xa L Xc X = bk_xa L Yc X $ = (bkLc-cong 'bk_xa 1);
+theorem bkLc_k_bk_xa_2 (L N Xc Yc: class): $ Xc = Yc -> bk_xa L N Xc = bk_xa L N Yc $ = (bkLc-cong 'bk_xa 2);
+do { (bkLc-lemma! 'bk_xa #undef 'bkLc_k_bk_xa_1 'bkLc_k_bk_xa_2) };
+theorem bkLc_k_bk_addr_0 (Xc Yc: class): $ Xc = Yc -> bk_addr Xc = bk_addr Yc $ = (bkLc-cong 'bk_addr 0);
+do { (bkLc-lemma! 'bk_addr 'bkLc_k_bk_addr_0) };
+theorem bkLc_k_bk_eLd_0 (A Xc Yc: class): $ Xc = Yc -> bk_eLd Xc A = bk_eLd Yc A $ = (bkLc-cong 'bk_eLd 0);
+theorem bkLc_k_bk_eLd_1 (G Xc Yc: class): $ Xc = Yc -> bk_eLd G Xc = bk_eLd G Yc $ = (bkLc-cong 'bk_eLd 1);
+do { (bkLc-lemma! 'bk_eLd 'bkLc_k_bk_eLd_0 'bkLc_k_bk_eLd_1) };
+theorem bkLc_k_bk_eSt_0 (A Xc Yc: class): $ Xc = Yc -> bk_eSt Xc A = bk_eSt Yc A $ = (bkLc-cong 'bk_eSt 0);
+theorem bkLc_k_bk_eSt_1 (G Xc Yc: class): $ Xc = Yc -> bk_eSt G Xc = bk_eSt G Yc $ = (bkLc-cong 'bk_eSt 1);
+do { (bkLc-lemma! 'bk_eSt 'bkLc_k_bk_eSt_0 'bkLc_k_bk_eSt_1) };
+theorem bkLc_k_bk_eMovI_0 (X Xc Yc: class): $ Xc = Yc -> bk_eMovI Xc X = bk_eMovI Yc X $ = (bkLc-cong 'bk_eMovI 0);
+theorem bkLc_k_bk_eMovI_1 (G Xc Yc: class): $ Xc = Yc -> bk_eMovI G Xc = bk_eMovI G Yc $ = (bkLc-cong 'bk_eMovI 1);
+do { (bkLc-lemma! 'bk_eMovI 'bkLc_k_bk_eMovI_0 'bkLc_k_bk_eMovI_1) };
+theorem bkLc_k_bk_eShr_0 (Xc Yc: class): $ Xc = Yc -> bk_eShr Xc = bk_eShr Yc $ = (bkLc-cong 'bk_eShr 0);
+do { (bkLc-lemma! 'bk_eShr 'bkLc_k_bk_eShr_0) };
+theorem bkLc_k_bk_cv_1 (L Xc Yc: class): $ Xc = Yc -> bk_cv L Xc = bk_cv L Yc $ = (bkLc-cong 'bk_cv 1);
+do { (bkLc-lemma! 'bk_cv #undef 'bkLc_k_bk_cv_1) };
+theorem bkLc_k_bk_tix_1 (D Xc Yc: class): $ Xc = Yc -> bk_tix D Xc = bk_tix D Yc $ = (bkLc-cong 'bk_tix 1);
+do { (bkLc-lemma! 'bk_tix #undef 'bkLc_k_bk_tix_1) };
+theorem bkLc_k_bk_ta_2 (L D Xc Yc: class): $ Xc = Yc -> bk_ta L D Xc = bk_ta L D Yc $ = (bkLc-cong 'bk_ta 2);
+do { (bkLc-lemma! 'bk_ta #undef #undef 'bkLc_k_bk_ta_2) };
+theorem bkLc_k_bk_mcode_2 (L D X Y Q E Xc Yc: class): $ Xc = Yc -> (bk_mcode L D Xc X Y Q E <-> bk_mcode L D Yc X Y Q E) $ =
+  (bkLc-cong 'bk_mcode 2);
+theorem bkLc_k_bk_mcode_5 (L D N X Y E Xc Yc: class): $ Xc = Yc -> (bk_mcode L D N X Y Xc E <-> bk_mcode L D N X Y Yc E) $ =
+  (bkLc-cong 'bk_mcode 5);
+do { (bkLc-lemma! 'bk_mcode #undef #undef 'bkLc_k_bk_mcode_2 #undef #undef 'bkLc_k_bk_mcode_5 #undef) };
+theorem bkLc_k_bk_jcode_1 (L A Q E Xc Yc: class): $ Xc = Yc -> (bk_jcode L Xc A Q E <-> bk_jcode L Yc A Q E) $ =
+  (bkLc-cong 'bk_jcode 1);
+theorem bkLc_k_bk_jcode_3 (L N A E Xc Yc: class): $ Xc = Yc -> (bk_jcode L N A Xc E <-> bk_jcode L N A Yc E) $ =
+  (bkLc-cong 'bk_jcode 3);
+do { (bkLc-lemma! 'bk_jcode #undef 'bkLc_k_bk_jcode_1 #undef 'bkLc_k_bk_jcode_3 #undef) };
+theorem bkLc_k_bk_ins_2 (L D M T Q E Xc Yc: class): $ Xc = Yc -> (bk_ins L D Xc M T Q E <-> bk_ins L D Yc M T Q E) $ =
+  (bkLc-cong 'bk_ins 2);
+theorem bkLc_k_bk_ins_3 (L D J T Q E Xc Yc: class): $ Xc = Yc -> (bk_ins L D J Xc T Q E <-> bk_ins L D J Yc T Q E) $ =
+  (bkLc-cong 'bk_ins 3);
+theorem bkLc_k_bk_ins_4 (L D J M Q E Xc Yc: class): $ Xc = Yc -> (bk_ins L D J M Xc Q E <-> bk_ins L D J M Yc Q E) $ =
+  (bkLc-cong 'bk_ins 4);
+theorem bkLc_k_bk_ins_5 (L D J M T E Xc Yc: class): $ Xc = Yc -> (bk_ins L D J M T Xc E <-> bk_ins L D J M T Yc E) $ =
+  (bkLc-cong 'bk_ins 5);
+do { (bkLc-lemma! 'bk_ins #undef #undef 'bkLc_k_bk_ins_2 'bkLc_k_bk_ins_3 'bkLc_k_bk_ins_4 'bkLc_k_bk_ins_5 #undef) };
+--| The supported fragment, inner definitions first (unfolding `bk_blockOk` whole exceeds 55 bound variables)
+do { (bkLc-lemma! 'bk_resTy 'bkS_nresCong #undef) };
+theorem bkLc_k_bk_ty_1 (L M T N Y Xc Yc: class): $ Xc = Yc -> (bk_ty L Xc M T N Y <-> bk_ty L Yc M T N Y) $ =
+  (bkLc-cong 'bk_ty 1);
+theorem bkLc_k_bk_ty_2 (L J T N Y Xc Yc: class): $ Xc = Yc -> (bk_ty L J Xc T N Y <-> bk_ty L J Yc T N Y) $ =
+  (bkLc-cong 'bk_ty 2);
+theorem bkLc_k_bk_ty_3 (L J M N Y Xc Yc: class): $ Xc = Yc -> (bk_ty L J M Xc N Y <-> bk_ty L J M Yc N Y) $ =
+  (bkLc-cong 'bk_ty 3);
+do { (bkLc-lemma! 'bk_ty #undef 'bkLc_k_bk_ty_1 'bkLc_k_bk_ty_2 'bkLc_k_bk_ty_3 #undef #undef) };
+theorem bkLc_k_bk_arg_1 (L M T X Y Xc Yc: class): $ Xc = Yc -> (bk_arg L Xc M T X Y <-> bk_arg L Yc M T X Y) $ =
+  (bkLc-cong 'bk_arg 1);
+theorem bkLc_k_bk_arg_2 (L J T X Y Xc Yc: class): $ Xc = Yc -> (bk_arg L J Xc T X Y <-> bk_arg L J Yc T X Y) $ =
+  (bkLc-cong 'bk_arg 2);
+theorem bkLc_k_bk_arg_3 (L J M X Y Xc Yc: class): $ Xc = Yc -> (bk_arg L J M Xc X Y <-> bk_arg L J M Yc X Y) $ =
+  (bkLc-cong 'bk_arg 3);
+do { (bkLc-lemma! 'bk_arg #undef 'bkLc_k_bk_arg_1 'bkLc_k_bk_arg_2 'bkLc_k_bk_arg_3 #undef #undef) };
+theorem bkLc_k_bk_opOk_2 (L D M T Xc Yc: class): $ Xc = Yc -> (bk_opOk L D Xc M T <-> bk_opOk L D Yc M T) $ =
+  (bkLc-cong 'bk_opOk 2);
+theorem bkLc_k_bk_opOk_3 (L D J T Xc Yc: class): $ Xc = Yc -> (bk_opOk L D J Xc T <-> bk_opOk L D J Yc T) $ =
+  (bkLc-cong 'bk_opOk 3);
+theorem bkLc_k_bk_opOk_4 (L D J M Xc Yc: class): $ Xc = Yc -> (bk_opOk L D J M Xc <-> bk_opOk L D J M Yc) $ =
+  (bkLc-cong 'bk_opOk 4);
+do { (bkLc-lemma! 'bk_opOk #undef #undef 'bkLc_k_bk_opOk_2 'bkLc_k_bk_opOk_3 'bkLc_k_bk_opOk_4) };
+theorem bkLc_k_bk_effOk_1 (L M T Xc Yc: class): $ Xc = Yc -> (bk_effOk L Xc M T <-> bk_effOk L Yc M T) $ =
+  (bkLc-cong 'bk_effOk 1);
+theorem bkLc_k_bk_effOk_2 (L J T Xc Yc: class): $ Xc = Yc -> (bk_effOk L J Xc T <-> bk_effOk L J Yc T) $ =
+  (bkLc-cong 'bk_effOk 2);
+theorem bkLc_k_bk_effOk_3 (L J M Xc Yc: class): $ Xc = Yc -> (bk_effOk L J M Xc <-> bk_effOk L J M Yc) $ =
+  (bkLc-cong 'bk_effOk 3);
+do { (bkLc-lemma! 'bk_effOk #undef 'bkLc_k_bk_effOk_1 'bkLc_k_bk_effOk_2 'bkLc_k_bk_effOk_3) };
+theorem bkLc_k_bk_midOk_2 (L D M T Xc Yc: class): $ Xc = Yc -> (bk_midOk L D Xc M T <-> bk_midOk L D Yc M T) $ =
+  (bkLc-cong 'bk_midOk 2);
+theorem bkLc_k_bk_midOk_3 (L D J T Xc Yc: class): $ Xc = Yc -> (bk_midOk L D J Xc T <-> bk_midOk L D J Yc T) $ =
+  (bkLc-cong 'bk_midOk 3);
+theorem bkLc_k_bk_midOk_4 (L D J M Xc Yc: class): $ Xc = Yc -> (bk_midOk L D J M Xc <-> bk_midOk L D J M Yc) $ =
+  (bkLc-cong 'bk_midOk 4);
+do { (bkLc-lemma! 'bk_midOk #undef #undef 'bkLc_k_bk_midOk_2 'bkLc_k_bk_midOk_3 'bkLc_k_bk_midOk_4) };
+theorem bkLc_k_bk_endOk_1 (L M T Xc Yc: class): $ Xc = Yc -> (bk_endOk L Xc M T <-> bk_endOk L Yc M T) $ =
+  (bkLc-cong 'bk_endOk 1);
+theorem bkLc_k_bk_endOk_2 (L J T Xc Yc: class): $ Xc = Yc -> (bk_endOk L J Xc T <-> bk_endOk L J Yc T) $ =
+  (bkLc-cong 'bk_endOk 2);
+theorem bkLc_k_bk_endOk_3 (L J M Xc Yc: class): $ Xc = Yc -> (bk_endOk L J M Xc <-> bk_endOk L J M Yc) $ =
+  (bkLc-cong 'bk_endOk 3);
+do { (bkLc-lemma! 'bk_endOk #undef 'bkLc_k_bk_endOk_1 'bkLc_k_bk_endOk_2 'bkLc_k_bk_endOk_3) };
+theorem bkLc_k_bk_grpOk_2 (L D M Xc Yc: class): $ Xc = Yc -> (bk_grpOk L D Xc M <-> bk_grpOk L D Yc M) $ =
+  (bkLc-cong 'bk_grpOk 2);
+theorem bkLc_k_bk_grpOk_3 (L D J Xc Yc: class): $ Xc = Yc -> (bk_grpOk L D J Xc <-> bk_grpOk L D J Yc) $ =
+  (bkLc-cong 'bk_grpOk 3);
+do { (bkLc-lemma! 'bk_grpOk #undef #undef 'bkLc_k_bk_grpOk_2 'bkLc_k_bk_grpOk_3) };
+theorem bkLc_k_bk_blockOk_2 (L D Xc Yc: class): $ Xc = Yc -> (bk_blockOk L D Xc <-> bk_blockOk L D Yc) $ =
+  (bkLc-cong 'bk_blockOk 2);
+do { (bkLc-lemma! 'bk_blockOk #undef #undef 'bkLc_k_bk_blockOk_2) };
+

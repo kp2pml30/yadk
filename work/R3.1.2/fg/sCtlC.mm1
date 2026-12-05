@@ -155,3 +155,147 @@ theorem fgc_endLbl {c k v ls fs u m sp fp cp w fn cb g z bt a p g2 z2 cp2 bt2 t 
     (have 'hrel (irt-app 'fgc_relIL 'hAfs '(Lsyl fg_stkSet (Lsyl anl (Lsyl fg_segLen hj))) '(La1i ws_setSet)
       '(Lsyl fgr_sndSet (La1i ws_setSet)) 'hnx 'hw 'hrg2 'hact))
     (fresh '(fgc_okGo hhas hrun (sylc fgc_cfgSet hAfs hrg2) (Lsyl orl @ Lsyl orl @ Lsyl orl hrel))));
+
+--| Generic obligation of a block run that jumps to one configuration tracked for the same state
+theorem fgc_okGoS {o: set} (G: wff) (M B D S C: class) (d: set)
+  (hh: $ G -> yHas (ir_dom (fe_prog M)) d $) (hr: $ G -> (yRun (ir_den word_V (fe_prog M)) d o <-> fe_go o C) $)
+  (hc: $ G -> ws_isSet C $) (hS: $ G -> fg_in M B D S C $): $ G -> fg_ok M B D S d $ =
+  (focus
+    (have 'hm $ G -> A. o (yRun (ir_machine word_V (fe_prog M)) d o <-> fe_go o C) $
+      '(iald @ bitrd (La1i @ ax_mp fe_validProg fe_machRun) hr))
+    (fresh '(iand (sem_orN (sem_orN (Lsyl notnot1 hh) (nexd @ sylibr notan2 @ syld (bi1d @ Lsyl eal hm) (La1i fek_goNotU)))
+        (Lsyl notnot1 @ Lmpd (Lsyl fgc_goEx hc) @ eximd @ bi2d @ Lsyl eal hm))
+      (iald @ syld (bi1d @ Lsyl eal hm) @ syl6 (Lsyl orl orl) @ fgc_goJ @ exp @ Lsyl orl @
+        mpbird (Lsyl fgc_inCong anr) (anwl hS)))));
+
+--| The frame record of the top frame sits right below the control base of its activation
+theorem fgc_predI (X Cb: class) (w: set): $ pNat X -> Cb = ms X -> fe_cl w fe_hK X c2 ->
+  pNat (ws_pred Cb) /\ Cb = ms (ws_pred Cb) /\ fe_cl w fe_hK (ws_pred Cb) c2 $ =
+  (let ([e (list 'mEqTrd (list 'Lsyl 'ws_predEq (irt-pj 3 2)) (list 'Lsyl 'ws_predS (irt-pj 3 1)))])
+  (fresh (irt-expn 3 (irt-iands (list 'mpbird (list 'Lsyl 'bNatCong e) (irt-pj 3 1))
+    (list 'mEqTrd (irt-pj 3 2) (list 'Tsuceqd (list 'opsSym e)))
+    (irt-app 'fgl_sClEq (irt-pj 3 3) e '(La1i mEqId))))));
+theorem fgc_frameTop (M B D: class) (w: set) (Fs Fn Fp Cb U: class):
+  $ fg_hyp M B D -> fg_fctx M B D w Fs Fn Fp Cb U -> ~ Fs = mz ->
+    pNat (ws_pred Cb) /\ Cb = ms (ws_pred Cb) /\ fe_cl w fe_hK (ws_pred Cb) c2 $ =
+  (let ([fok '(Lsyl anr anr)] [u3 '(Lsyl anl (Lsyl anl anl))] [pop '(Lsyl anr (Lsyl anl anl))])
+  (fresh (irt-expn 3 (list 'Lmpd (list 'sylc 'fg_fctxPop (irt-pj 3 2) (irt-pj 3 3))
+    (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'exp
+      (list 'Lmpd (list 'Lsyl (irt-pj 8 8) fok) (list 'eord
+        (list 'exp (irt-app 'fgc_predI '(La1i pZeroNat) (list 'Lsyl (irt-pj 10 8) 'anr)
+          (list 'Lsyl (irt-pj 6 1) (list 'Lsyl (irt-pj 10 10) 'anr))))
+        (list 'impd (list 'exp (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd
+          (list 'sem_eexd (list 'sem_eexd (list 'exp
+            (irt-app 'fgc_predI
+              (list 'Lsyl (irt-pj 8 1) (list 'Lsyl 'anr (irt-app 'fgc_num (list 'Lsyl (irt-pj 3 1) u3)
+                (list 'Lsyl (irt-pj 3 2) pop) '(Lsyl anr anl) (list 'Lsyl (irt-pj 9 2) 'anr))))
+              (list 'Lsyl (irt-pj 9 8) 'anr) (list 'Lsyl (irt-pj 6 1) (list 'Lsyl (irt-pj 9 9) 'anr)))))))))))))))))))))));
+theorem fgc_fNOf (M B D: class) (w: set) (Fs Fn Fp Cb U: class):
+  $ fg_fctx M B D w Fs Fn Fp Cb U -> ~ Fs = mz -> ws_fN (ws_fst Fs) = ws_len (ws_results Fn) $ =
+  (fresh '(exp @ Lmpd (sylc fg_fctxPop anl anr) @ La1i @ eex @ eex @ eex @ eex @ Lsyl ,(irt-pj 8 2) anr));
+
+--| Return pending: the activation of a label-free state whose next step returns through its top frame
+theorem fgc_fNC (A B: class): $ A = B -> ws_fN A = ws_fN B $ = (fresh (ws-cc '(ws_fN A) 'A));
+theorem fgc_tysC (A B: class): $ A = B -> (ws_tys A <-> ws_tys B) $ = (fresh (ws-cw '(ws_tys A) 'A));
+theorem fgc_fctxCb (M B D: class) (w: set) (Fs Fn Fp Cb Cb2 U: class):
+  $ Cb = Cb2 -> (fg_fctx M B D w Fs Fn Fp Cb U <-> fg_fctx M B D w Fs Fn Fp Cb2 U) $ =
+  (fresh (ws-cw '(fg_fctx M B D w Fs Fn Fp Cb U) 'Cb));
+theorem fgc_arCong (M B D S C E: class): $ C = E -> (fg_ar M B D S C <-> fg_ar M B D S E) $ =
+  (fresh (ws-cw '(fg_ar M B D S C) 'C));
+theorem fgc_aRetSet: $ ws_isSet fe_aRet $ = (fresh (fgc-pset 'ir_czIsSet 'ir_n3IsSet));
+theorem fgc_arI0 {c k v fs u m sp fp cp w fn x: set} (M B D S d: class):
+  $ S = ws_run c k v mz fs u m -> d = fe_cfg fe_aRet sp fp cp u w -> fe_world word_V (fe_prog M) B w ->
+    fe_regs sp fp cp u -> ~ fs = mz -> fg_fctx M B D w fs fn fp cp u -> fg_locs w (fg_lt fn) v fp ->
+    fg_seg w (ws_app (ws_results fn) x) k (pAdd fp (ws_len (fg_lt fn))) -> ws_tys x ->
+    sp = pAdd (pAdd fp (ws_len (fg_lt fn))) (ws_len k) -> ws_next M B S = ws_return k fs m -> fg_ar M B D S d $ =
+  (fresh (irt-expn 11 (irt-iexs 12 (apply irt-iands (map (fn (i) (irt-pj 11 i)) '(1 2 3 4 5 6 7 8 9 10 11))))));
+theorem fgc_arI {c k v ls fs u m sp fp cp w fn cb g z bt a x: set}
+  (G: wff c k v ls fs u m sp fp cp w fn cb g z bt a x) (M B D S: class)
+  (hS: $ G -> S = ws_run c k v ls fs u m $) (hls: $ G -> ls = mz $)
+  (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hrg: $ G -> fe_regs sp fp cp u $) (hfs: $ G -> ~ fs = mz $)
+  (hF: $ G -> fg_fctx M B D w fs fn fp cb u $) (hL: $ G -> fg_locs w (fg_lt fn) v fp $)
+  (hX: $ G -> fg_lctx M D fn (fg_tb fn fp) (pAdd cb D) w cb (pAdd fp (ws_len (fg_lt fn))) ls g z cp bt $)
+  (hsg: $ G -> fg_seg w a k bt $) (hsp: $ G -> sp = pAdd bt (ws_len k) $)
+  (ha: $ G -> a = ws_app (ws_results fn) x $) (hx: $ G -> ws_tys x $)
+  (hnx: $ G -> ws_next M B S = ws_return k fs m $): $ G -> fg_ar M B D S (fe_cfg fe_aRet sp fp cp u w) $ =
+  (let ([r '(La1i mEqId)])
+  (focus
+    (have 'hnil (list 'Lsyl 'fg_lctxNil (list 'mpbid (irt-app 'fgl_fLctxCong r r r r r 'hls r r r r) 'hX)))
+    (have 'hcp (list 'Lsyl (irt-pj 4 3) 'hnil))
+    (have 'hbt (list 'Lsyl (irt-pj 4 4) 'hnil))
+    (have 'c1 '(mEqTrd hS (Lsyl fgc_runLs hls)))
+    (have 'c6 '(mpbid (Lsyl fgc_fctxCb (opsSym hcp)) hF))
+    (have 'c8 '(mpbid (bitrd (Lsyl fgb_segA ha) (Lsyl fgc_segB hbt)) hsg))
+    (have 'c10 '(mEqTrd hsp (Lsyl fgc_addL hbt)))
+    (fresh (list 'Lmpd '(sylc fgc_cfgSet (La1i fgc_aRetSet) hrg) (list 'sem_eexd (list 'exp
+      (list 'mpbid '(Lsyl fgc_arCong anr) (irt-app 'fgc_arI0 '(anwl c1) 'anr '(anwl hw) '(anwl hrg) '(anwl hfs)
+        '(anwl c6) '(anwl hL) '(anwl c8) '(anwl hx) '(anwl c10) '(anwl hnx)))))))));
+
+--| `end` at a frame: its results are the whole operand stack; return through the frame
+theorem fgc_endFrm {c k v ls fs u m sp fp cp w fn cb g z bt a p: set}
+  (G: wff c k v ls fs u m sp fp cp w fn cb g z bt a p) (M B D S: class) (d: set)
+  (hH: $ G -> fg_hyp M B D $) (hS: $ G -> S = ws_run c k v ls fs u m $) (hd: $ G -> d = fe_cfg c sp fp cp u w $)
+  (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hrg: $ G -> fe_regs sp fp cp u $) (hfs: $ G -> ~ fs = mz $)
+  (hF: $ G -> fg_fctx M B D w fs fn fp cb u $) (hL: $ G -> fg_locs w (fg_lt fn) v fp $)
+  (hX: $ G -> fg_lctx M D fn (fg_tb fn fp) (pAdd cb D) w cb (pAdd fp (ws_len (fg_lt fn))) ls g z cp bt $)
+  (hct: $ G -> fg_ct (ws_funcs M) (fg_lt fn) (ws_results fn) D g c a z p $)
+  (hsg: $ G -> fg_seg w a k bt $) (hsp: $ G -> sp = pAdd bt (ws_len k) $)
+  (hc: $ G -> c = mz $) (hls: $ G -> ls = mz $): $ G -> fg_ok M B D S d $ =
+  (let ([r '(La1i mEqId)])
+  (focus
+    (have 'hnil (list 'Lsyl 'fg_lctxNil (list 'mpbid (irt-app 'fgl_fLctxCong r r r r r 'hls r r r r) 'hX)))
+    (have 'hz (list 'Lsyl (irt-pj 4 2) 'hnil))
+    (have 'hcp (list 'Lsyl (irt-pj 4 3) 'hnil))
+    (have 'ha '(Lsyl anl (Lsyl fg_ctEnd (mpbid (Lsyl fgc_ctC hc) hct))))
+    (have 'hn (irt-app 'fgc_num 'hH 'hF 'hfs 'hX))
+    (have 'hfo (list 'Lsyl (irt-pj 4 1) 'hn))
+    (have 'hval (list 'Lsyl (irt-pj 5 1) 'hH))
+    (have 'htr (list 'Lsyl 'fg_tysSig (list 'Lsyl (irt-pj 5 3) '(sylc fg_validFn hval hfo))))
+    (have 'hft (irt-app 'fgc_frameTop 'hH 'hF 'hfs))
+    (have 'pj (list 'Lsyl (irt-pj 3 1) 'hft))
+    (have 'hcpE $ G -> cp = ms (ws_pred cb) $ (list 'mEqTrd 'hcp (list 'Lsyl (irt-pj 3 2) 'hft)))
+    (have 'hcl (list 'Lsyl (irt-pj 3 3) 'hft))
+    (have 'hcp1 '(mEqTrd (DaddS2 pj (La1i pZeroNat)) (mEqTrd (Tsuceqd (Dadd02 pj)) (opsSym hcpE))))
+    (have 'hjw (list 'iand 'pj (irt-app 'ordTrans 'pj '(mpbid (Lsyl fgc_ltCongR (opsSym hcpE)) (Lsyl ordLtSuccSelf pj))
+      (list 'Lsyl 'anr (list 'Lsyl (irt-pj 4 3) 'hrg)))))
+    (have 'hd2 '(mEqTrd hd (Lsyl fgb_cfgC hc)))
+    (have 'hblk '(mpbid (Lsyl fgc_blkCong (La1i fg_tmplEnd)) (Lsyl anr (sylc fg_blkSub hH (La1i fg_subEnd)))))
+    (have 'hrun (irt-app 'fg_rEndFrm 'hblk '(La1i (ws_natSet pZeroNat)) 'hd2 'hrg '(Lsyl anl hw) 'hcp1 'hjw 'hcl
+      '(La1i fg_hasRet)))
+    (have 'hhas (irt-app 'fgc_hasCfg '(La1i (ax_mp fg_subEnd fg_hasSub)) '(La1i (ws_natSet pZeroNat)) 'hrg 'hd2))
+    (have 'hnx0 '(mEqTrd (Lsyl fgc_nextCong (mEqTrd hS (Lsyl fgc_runC hc))) (La1i (ws_doEnd ws_runLive ws_getCode))))
+    (have 'hl0 $ G -> ws_labels (ws_run mz k v ls fs u m) = mz $ '(mEqTrd (La1i ws_getLabels) hls))
+    (have 'hfne $ G -> ~ ws_frames (ws_run mz k v ls fs u m) = mz $
+      '(mtd hfs (exp (mEqTrd (La1i (ax_mp ws_getFrames Teqcom)) anr))))
+    (have 'hlenk $ G -> ws_len k = ws_len (ws_results fn) $
+      '(mEqTrd (Lsyl anr (Lsyl fg_segLen hsg)) (Lsyl ws_lenEq (mEqTrd ha hz))))
+    (have 'hlen $ G -> ws_len (ws_stack (ws_run mz k v ls fs u m)) = ws_fN (ws_fst (ws_frames (ws_run mz k v ls fs u m))) $
+      '(mEqTrd (La1i (ws_lenEq ws_getStack)) (mEqTrd hlenk
+        (opsSym (mEqTrd (La1i (fgc_fNC (ws_fstEq ws_getFrames))) (sylc fgc_fNOf hF hfs))))))
+    (have 'hnx $ G -> ws_next M B S = ws_return k fs m $
+      '(mEqTrd hnx0 (mEqTrd (Lsyl ws_ifT hl0) (mEqTrd (Lsyl ws_ifF hfne) (mEqTrd (Lsyl ws_ifT hlen)
+        (La1i (ws_returnEq ws_getStack ws_getFrames ws_getMem)))))))
+    (have 'haz '(mEqTrd ha hz))
+    (have 'hre '(Lsyl ws_appEmptyR (Lsyl fg_tysSeq htr)))
+    (fresh '(Lmpd (fgl_fEx1 (La1i (fg_tysSet fg_tysEmpty)) anr) @ sem_eexd @ exp @
+      fgc_okGoS (anwl hhas) (anwl hrun) (anwl (sylc fgc_cfgSet (La1i fgc_aRetSet) hrg)) @ Lsyl orr @
+        fgc_arI (anwl hS) (anwl hls) (anwl hw) (anwl hrg) (anwl hfs) (anwl hF) (anwl hL) (anwl hX) (anwl hsg) (anwl hsp)
+          (mEqTrd (anwl haz) (opsSym (mEqTrd (sylc ws_appEq (La1i mEqId) anr) (anwl hre))))
+          (mpbird (Lsyl fgc_tysC anr) (La1i fg_tysEmpty)) (anwl hnx)))));
+
+--| `end`: the root exits, a frame returns, a label continues after it
+do {
+  (def (fgc-bl u is) (map (fn (i) (nth i (fgc-base u))) is))
+};
+pub theorem fg_sEnd (M B D S: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d -> ws_code S = mz -> fg_ok M B D S d $ =
+  (fresh (fgc-wrap
+    (list 'fgc_endRoot (irt-pj 4 1) (list 'Lsyl (irt-pj 4 1) (irt-pj 4 3)) (list 'Lsyl (irt-pj 4 2) (irt-pj 4 3))
+      (list 'Lsyl (irt-pj 4 4) (irt-pj 4 3)) (irt-pj 4 2) (irt-pj 4 4))
+    (list 'fgc_casesd
+      (fgc-cat '(fgc_endFrm) (fgc-bl 'anl '(0 1 2 3 4 5 6 7 8 9 11 12 14)) '(anr))
+      (list 'Lmpd (list 'sylc 'fg_lctxPop (list 'Lsyl (fgc-in8 3) 'anl) 'anr)
+        (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd
+          (list 'sem_eexd (list 'exp
+            (fgc-cat '(fgc_endLbl) (fgc-bl '(Lsyl anl anl) '(0 1 2 3 4 5 6 7 9 11 12))
+              (list (list 'Lsyl (fgc-c0 2) '(Lsyl anl anl)) '(Lsyl anr anl))
+              (map (fn (i) (list 'Lsyl (irt-pj 6 i) 'anr)) '(3 4 5 6))))))))))))))));

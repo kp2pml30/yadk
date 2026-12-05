@@ -159,3 +159,5 @@ their own prefix (`bkM_`, `bkS_`, `bkL_`, `bkP1_` ...). A false stub is reported
   `bk_midOk`, `bk_endOk`) first. Also a wrong argument order in `bkL_glenEx` calling `bkL_brLt`.
   `wip/T/bk/bkLcong.mm1` (C2's congruence generator, renamed) compiles
 - S stopped: shared `bk/flow.mm1` (8/13) is its last good copy; `wip/S/bk/flow.mm1` adds an uncompiled `bkS_fencCongX` for advGet. No agents running
+- 2026-12-06 S2: `bk_advGet` proved and integrated; `bk/flow.mm1` 9/13 (open advSet, enterPh, hereInit, enterJmp); bk/main compiles. Total stub axioms left: 36
+- 2026-12-06 T2: `bk/table.mm1` 21/24 (bk_idxBlock, bk_idxBr, bk_kind proved; congruences of the supported-fragment defs added to new `bk/bkLcong.mm1`, imported by table); open bk_idxLt, bk_idxNext, bk_EAt; bk/main compiles. Total stub axioms left: 33
