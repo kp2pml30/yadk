@@ -1,0 +1,82 @@
+[
+ [
+  "hello-changed-data",
+  "theorem quote_helloAccepted: $ quote_accepted mz lit_data",
+  "theorem quote_helloAccepted: $ quote_accepted mz lit_changed"
+ ],
+ [
+  "hello-wrong-offset",
+  "E. a (a = mz /\\ E. n (n = Tb0 (Tb0 (Tb1 (Tb1 mz))) /\\",
+  "E. a (a = Tb1 mz /\\ E. n (n = Tb0 (Tb0 (Tb1 (Tb1 mz))) /\\"
+ ],
+ [
+  "hello-wrong-exit",
+  "d = lit_data /\\ sys_mem s h d /\\ b = mz /\\",
+  "d = lit_data /\\ sys_mem s h d /\\ b = Tb1 mz /\\"
+ ],
+ [
+  "swap-reordered",
+  "E. a (a = Tb1 (Tb0 (Tb1 mz)) /\\",
+  "E. a (a = mz /\\"
+ ],
+ [
+  "swap-bad-exit",
+  "quote_swapBody quote_swapExit $;",
+  "quote_swapBody (quote_lit (Tb0 (Tb1 mz))) $;"
+ ],
+ [
+  "bad-width-accepted",
+  "theorem quote_badWidthRejected: $ ~ quote_accepted",
+  "theorem quote_badWidthRejected: $ quote_accepted"
+ ],
+ [
+  "bad-range-accepted",
+  "theorem quote_badRangeRejected: $ ~ quote_accepted",
+  "theorem quote_badRangeRejected: $ quote_accepted"
+ ],
+ [
+  "bad-op-accepted",
+  "theorem quote_badOpRejected: $ ~ quote_accepted",
+  "theorem quote_badOpRejected: $ quote_accepted"
+ ],
+ [
+  "progress-no-host",
+  "$ quote_accepted M D G L X -> quote_host Hc -> quote_world D s h ->",
+  "$ quote_accepted M D G L X -> quote_world D s h ->"
+ ],
+ [
+  "safe-as-ub",
+  "quote_run Hc M D G L X s h tr o -> yGood Pc C Ct o $",
+  "quote_run Hc M D G L X s h tr o -> yU o $"
+ ],
+ [
+  "hello-block-wrong-data",
+  "quote_world lit_data s h /\\ quote_helloBlockRun pc h tr c o",
+  "quote_world quote_swapData s h /\\ quote_helloBlockRun pc h tr c o"
+ ],
+ [
+  "swap-block-as-hello",
+  "quote_world quote_swapData s h /\\ quote_swapBlockRun pc h tr c o",
+  "quote_world quote_swapData s h /\\ quote_helloBlockRun pc h tr c o"
+ ],
+ [
+  "hello-every-other-response",
+  "    fix_oneTrace tr img_hello r l) $;",
+  "    fix_oneTrace tr img_hello l r) $;"
+ ],
+ [
+  "swap-every-swapped-events",
+  "    fix_twoTrace tr img_head r l img_tail r2 l2) $;",
+  "    fix_twoTrace tr img_tail r l img_head r2 l2) $;"
+ ],
+ [
+  "bad-type-accepted",
+  "theorem quote_badTypeRejected: $ ~ quote_accepted",
+  "theorem quote_badTypeRejected: $ quote_accepted"
+ ],
+ [
+  "bv32-accepted",
+  "theorem quote_badBv32Rejected: $ ~ quote_accepted",
+  "theorem quote_badBv32Rejected: $ quote_accepted"
+ ]
+]

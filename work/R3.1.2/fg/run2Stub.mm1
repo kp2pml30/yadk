@@ -1,0 +1,116 @@
+import "defs.mm1";
+--| TEMPORARY axiom stub of `run2.mm1` (frozen statements); the final graph must not import it
+
+--| Blocks (`fg_blk*`, valid modules only) moved to `shapeStub.mm1`; the unconditional forms are false
+axiom fgr_blkSub (M C: class): $ C e. fe_sub M -> C = mz \/ C = ws_pr (ws_fst C) (ws_snd C) ->
+  ws_isSet C /\ fe_blk (fe_prog M) C fe_S0 (fe_tmpl M C) $;
+axiom fgr_blkEntry (M: class): $ ~ fe_aEntry e. fe_sub M ->
+  fe_blk (fe_prog M) fe_aEntry fe_S0 (ws_if (ws_fits M) fe_tInvoke fe_tTrap) $;
+axiom fgr_blkZf (M: class): $ ~ fe_aZf e. fe_sub M -> fe_blk (fe_prog M) fe_aZf fe_sZf fe_tZf $;
+axiom fgr_blkCp (M: class): $ ~ fe_aCp e. fe_sub M -> fe_blk (fe_prog M) fe_aCp fe_sCp fe_tCp $;
+axiom fgr_blkRet (M: class): $ ~ fe_aRet e. fe_sub M -> fe_blk (fe_prog M) fe_aRet fe_S0 fe_tHRet $;
+axiom fg_hasSub (M C: class): $ C e. fe_sub M -> fe_has (fe_prog M) C fe_S0 $;
+axiom fg_hasZf (M: class): $ fe_has (fe_prog M) fe_aZf fe_sZf $;
+axiom fg_hasCp (M: class): $ fe_has (fe_prog M) fe_aCp fe_sCp $;
+axiom fg_hasRet (M: class): $ fe_has (fe_prog M) fe_aRet fe_S0 $;
+--| Reachable code lists
+axiom fg_subInvoke (M: class): $ fe_cInvoke e. fe_sub M $;
+axiom fg_subEnd (M: class): $ mz e. fe_sub M $;
+axiom fg_subRet (M: class): $ fe_cRet e. fe_sub M $;
+axiom fg_subBody (M I: class): $ fe_set (ws_body (fe_fn M I)) e. fe_sub M $;
+axiom fg_subRest (M O I R: class): $ ws_cons (ws_inst O I) R e. fe_sub M -> ws_isSet O /\ ws_isSet I /\ ws_isSet R /\ R e. fe_sub M $;
+axiom fg_subInner (M O I R: class): $ ws_cons (ws_inst O I) R e. fe_sub M -> O = ws_tBlock \/ O = ws_tLoop -> ws_snd I e. fe_sub M $;
+axiom fg_subBrIf (M I R: class): $ ws_cons (ws_inst ws_tBrIf I) R e. fe_sub M -> fe_brCode I R e. fe_sub M $;
+axiom fg_subBrUp (M I R: class): $ ws_cons (ws_inst ws_tBr I) R e. fe_sub M -> ~ I = mz -> fe_brCode (ws_pred I) mz e. fe_sub M $;
+--| Templates by the first instruction (`I`, `R` sets)
+axiom fg_tmplEnd (M: class): $ fe_tmpl M mz = fe_tEnd $;
+axiom fg_tmplC32 (M I R: class): $ ws_isSet I -> ws_isSet R -> fe_tmpl M (ws_cons (ws_inst ws_tC32 I) R) = fe_tConst (fe_set (fe_l32 I)) R $;
+axiom fg_tmplC64 (M I R: class): $ ws_isSet I -> ws_isSet R -> fe_tmpl M (ws_cons (ws_inst ws_tC64 I) R) = fe_tConst I R $;
+axiom fg_tmplAdd (M O I R: class): $ O = ws_tA32 \/ O = ws_tA64 -> ws_isSet I -> ws_isSet R -> fe_tmpl M (ws_cons (ws_inst O I) R) = fe_tAdd R $;
+axiom fg_tmplSub (M O I R: class): $ O = ws_tS32 \/ O = ws_tS64 -> ws_isSet I -> ws_isSet R -> fe_tmpl M (ws_cons (ws_inst O I) R) = fe_tSub R $;
+axiom fg_tmplEq (M O I R: class): $ O = ws_tE32 \/ O = ws_tE64 -> ws_isSet I -> ws_isSet R ->
+  fe_tmpl M (ws_cons (ws_inst O I) R) = fe_tEq u100000000 R $;
+axiom fg_tmplEqz (M O I R: class): $ O = ws_tZ32 \/ O = ws_tZ64 -> ws_isSet I -> ws_isSet R ->
+  fe_tmpl M (ws_cons (ws_inst O I) R) = fe_tEqz u100000000 R $;
+axiom fg_tmplGet (M I R: class): $ ws_isSet I -> ws_isSet R -> fe_tmpl M (ws_cons (ws_inst ws_tGet I) R) = fe_tGet I R $;
+axiom fg_tmplSet (M I R: class): $ ws_isSet I -> ws_isSet R -> fe_tmpl M (ws_cons (ws_inst ws_tSet I) R) = fe_tSet I R $;
+axiom fg_tmplBlock (M O Kd I R: class): $ O = ws_tBlock /\ Kd = cz \/ O = ws_tLoop /\ Kd = c1 -> ws_isSet I -> ws_isSet R ->
+  fe_tmpl M (ws_cons (ws_inst O I) R) = fe_tBlock Kd (fe_set (ws_len (ws_fst I))) (ws_snd I) R $;
+axiom fg_tmplBr0 (M R: class): $ ws_isSet R -> fe_tmpl M (ws_cons (ws_inst ws_tBr mz) R) = fe_tBr0 $;
+axiom fg_tmplBrUp (M I R: class): $ ~ I = mz -> ws_isSet I -> ws_isSet R ->
+  fe_tmpl M (ws_cons (ws_inst ws_tBr I) R) = fe_tBrUp (fe_brCode (ws_pred I) mz) $;
+axiom fg_tmplBrIf (M I R: class): $ ws_isSet I -> ws_isSet R -> fe_tmpl M (ws_cons (ws_inst ws_tBrIf I) R) = fe_tBrIf R (fe_brCode I R) $;
+axiom fg_tmplCall (M I R F: class): $ ws_isSet I -> ws_isSet R -> fe_fn M I = F -> ~ F = mz ->
+  fe_tmpl M (ws_cons (ws_inst ws_tCall I) R) = fe_tCall (fe_set (ws_len (ws_params F))) (fe_set (ws_len (ws_locals F)))
+    (fe_set (ws_len (ws_results F))) (fe_set (ws_cost F)) (fe_set (fe_costM1 F)) (fe_set (ws_body F)) R $;
+axiom fg_tmplRet (M I R: class): $ ws_isSet I -> ws_isSet R -> fe_tmpl M (ws_cons (ws_inst ws_tRet I) R) = fe_tRet $;
+axiom fg_tmplSize (M I R: class): $ ws_isSet I -> ws_isSet R ->
+  fe_tmpl M (ws_cons (ws_inst ws_tSize I) R) = fe_tConst (fe_set (fe_l32 (ws_pages M))) R $;
+
+--| Block runs (as R3.1.1's `fe_r*`): every outcome of one block in `word_V`
+axiom fg_rSet (P Cv SP FP CP U I R SP1 A X: class) (c o w: set) {d: set}:
+  $ fe_blk P Cv fe_S0 (fe_tSet I R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    fe_full word_V P w -> ws_w64 I -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 -> fe_cl w fe_hOS SP1 X -> ws_w64 X ->
+    pAdd FP I = A -> ws_w64 A -> ws_isSet R -> fe_has P R fe_S0 ->
+    (yRun (ir_den word_V P) c o <-> E. d (fe_up w fe_hOS A X d /\ fe_go o (fe_cfg R SP1 FP CP U d))) $;
+axiom fg_rAdd (P Cv SP FP CP U R SP1 SP2 A Bv X: class) (c o w: set) {d: set}:
+  $ fe_blk P Cv fe_S0 (fe_tAdd R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    fe_full word_V P w -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 -> pAdd SP2 (ms mz) = SP1 -> ws_w64 SP2 ->
+    fe_cl w fe_hOS SP2 A -> ws_w64 A -> fe_cl w fe_hOS SP1 Bv -> ws_w64 Bv -> ws_w64 X ->
+    (pAdd A Bv = X \/ pAdd A Bv = pAdd X word_mod64) -> ws_isSet R -> fe_has P R fe_S0 ->
+    (yRun (ir_den word_V P) c o <-> E. d (fe_up w fe_hOS SP2 X d /\ fe_go o (fe_cfg R SP1 FP CP U d))) $;
+axiom fg_rSub (P Cv SP FP CP U R SP1 SP2 A Bv X: class) (c o w: set) {d: set}:
+  $ fe_blk P Cv fe_S0 (fe_tSub R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    fe_full word_V P w -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 -> pAdd SP2 (ms mz) = SP1 -> ws_w64 SP2 ->
+    fe_cl w fe_hOS SP2 A -> ws_w64 A -> fe_cl w fe_hOS SP1 Bv -> ws_w64 Bv -> ws_w64 X ->
+    (pAdd X Bv = A \/ pAdd X Bv = pAdd A word_mod64) -> ws_isSet R -> fe_has P R fe_S0 ->
+    (yRun (ir_den word_V P) c o <-> E. d (fe_up w fe_hOS SP2 X d /\ fe_go o (fe_cfg R SP1 FP CP U d))) $;
+axiom fg_rEqT (P Cv SP FP CP U L R SP1 SP2 A Bv: class) (c o w: set) {d: set}:
+  $ fe_blk P Cv fe_S0 (fe_tEq L R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    fe_full word_V P w -> ws_w64 L -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 -> pAdd SP2 (ms mz) = SP1 -> ws_w64 SP2 ->
+    fe_cl w fe_hOS SP2 A -> ws_w64 A -> fe_cl w fe_hOS SP1 Bv -> ws_w64 Bv -> A = Bv -> ws_isSet R -> fe_has P R fe_S0 ->
+    (yRun (ir_den word_V P) c o <-> E. d (fe_up w fe_hOS SP2 L d /\ fe_go o (fe_cfg R SP1 FP CP U d))) $;
+axiom fg_rEqF (P Cv SP FP CP U L R SP1 SP2 A Bv: class) (c o w: set) {d: set}:
+  $ fe_blk P Cv fe_S0 (fe_tEq L R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    fe_full word_V P w -> ws_w64 L -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 -> pAdd SP2 (ms mz) = SP1 -> ws_w64 SP2 ->
+    fe_cl w fe_hOS SP2 A -> ws_w64 A -> fe_cl w fe_hOS SP1 Bv -> ws_w64 Bv -> ~ A = Bv -> ws_isSet R -> fe_has P R fe_S0 ->
+    (yRun (ir_den word_V P) c o <-> E. d (fe_up w fe_hOS SP2 mz d /\ fe_go o (fe_cfg R SP1 FP CP U d))) $;
+axiom fg_rEqzT (P Cv SP FP CP U L R SP1 A: class) (c o w: set) {d: set}:
+  $ fe_blk P Cv fe_S0 (fe_tEqz L R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    fe_full word_V P w -> ws_w64 L -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 -> fe_cl w fe_hOS SP1 A -> ws_w64 A -> A = mz ->
+    ws_isSet R -> fe_has P R fe_S0 ->
+    (yRun (ir_den word_V P) c o <-> E. d (fe_up w fe_hOS SP1 L d /\ fe_go o (fe_cfg R SP FP CP U d))) $;
+axiom fg_rEqzF (P Cv SP FP CP U L R SP1 A: class) (c o w: set) {d: set}:
+  $ fe_blk P Cv fe_S0 (fe_tEqz L R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    fe_full word_V P w -> ws_w64 L -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 -> fe_cl w fe_hOS SP1 A -> ws_w64 A -> ~ A = mz ->
+    ws_isSet R -> fe_has P R fe_S0 ->
+    (yRun (ir_den word_V P) c o <-> E. d (fe_up w fe_hOS SP1 mz d /\ fe_go o (fe_cfg R SP FP CP U d))) $;
+axiom fg_rBr0Loop (P Cv SP FP CP U Bb BS K: class) (c o w: set):
+  $ fe_blk P Cv fe_S0 fe_tBr0 -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U -> fe_full word_V P w ->
+    pAdd Bb (ms mz) = CP -> ws_w64 Bb -> fe_cl w fe_hK Bb c1 -> fe_cl w fe_hB Bb BS -> ws_w64 BS -> fe_cl w fe_hC1 Bb K ->
+    fe_has P K fe_S0 -> fe_has P fe_aRet fe_S0 -> fe_has P fe_aCp fe_sCp ->
+    (yRun (ir_den word_V P) c o <-> fe_go o (fe_cfg K BS FP CP U w)) $;
+axiom fg_rBr0Frm (P Cv SP FP CP U Bb: class) (c o w: set):
+  $ fe_blk P Cv fe_S0 fe_tBr0 -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U -> fe_full word_V P w ->
+    pAdd Bb (ms mz) = CP -> ws_w64 Bb -> fe_cl w fe_hK Bb c2 -> fe_has P fe_aRet fe_S0 -> fe_has P fe_aCp fe_sCp ->
+    (yRun (ir_den word_V P) c o <-> fe_go o (fe_cfg fe_aRet SP FP CP U w)) $;
+axiom fg_rBrUp (P Cv SP FP CP U Br Bb: class) (c o w: set):
+  $ fe_blk P Cv fe_S0 (fe_tBrUp Br) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    pAdd Bb (ms mz) = CP -> ws_w64 Bb -> ws_isSet Br -> fe_has P Br fe_S0 ->
+    (yRun (ir_den word_V P) c o <-> fe_go o (fe_cfg Br SP FP Bb U w)) $;
+axiom fg_rEndLbl (P Cv SP FP CP U Bb X K: class) (c o w: set):
+  $ fe_blk P Cv fe_S0 fe_tEnd -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U -> fe_full word_V P w ->
+    pAdd Bb (ms mz) = CP -> ws_w64 Bb -> fe_cl w fe_hK Bb X -> ws_w64 X -> ~ X = c2 -> fe_cl w fe_hC2 Bb K ->
+    fe_has P K fe_S0 -> fe_has P fe_aRet fe_S0 ->
+    (yRun (ir_den word_V P) c o <-> fe_go o (fe_cfg K SP FP Bb U w)) $;
+axiom fg_rEndFrm (P Cv SP FP CP U Bb: class) (c o w: set):
+  $ fe_blk P Cv fe_S0 fe_tEnd -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U -> fe_full word_V P w ->
+    pAdd Bb (ms mz) = CP -> ws_w64 Bb -> fe_cl w fe_hK Bb c2 -> fe_has P fe_aRet fe_S0 ->
+    (yRun (ir_den word_V P) c o <-> fe_go o (fe_cfg fe_aRet SP FP CP U w)) $;
+axiom fg_rZf1 (P Cv Q N N1 SP FP CP U K Q1: class) (c o w: set) {d: set}:
+  $ fe_blk P Cv fe_sZf fe_tZf -> ws_isSet Cv -> c = fe_cfgZ Cv Q N SP FP CP U K w -> ws_w64 Q -> ws_w64 N ->
+    fe_regs SP FP CP U -> ws_isSet K -> fe_has P K fe_S0 -> fe_full word_V P w -> pAdd N1 (ms mz) = N -> ws_w64 N1 ->
+    pAdd Q (ms mz) = Q1 -> ws_w64 Q1 -> fe_has P fe_aZf fe_sZf ->
+    (yRun (ir_den word_V P) c o <-> E. d (fe_up w fe_hOS Q mz d /\ fe_go o (fe_cfgZ fe_aZf Q1 N1 SP FP CP U K d))) $;
+axiom fg_rTrap (P Cv SP FP CP U: class) (c o w: set): $ fe_blk P Cv fe_S0 fe_tTrap -> ws_isSet Cv ->
+  c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U -> (yRun (ir_den word_V P) c o <-> fe_exit word_V c1 o) $;

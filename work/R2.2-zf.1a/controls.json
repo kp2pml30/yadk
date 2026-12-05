@@ -1,0 +1,12 @@
+[
+  ["seq-cat-length", "seq_of (bytes_cat A N B) (pAdd N M) V $", "seq_of (bytes_cat A N B) (pAdd N N) V $"],
+  ["seq-revrev", "seq_rev (seq_rev S N) N = S $", "seq_rev S N = S $"],
+  ["seq-write-slice", "bytes_slice (seq_write S A W K) A K = W $", "bytes_slice (seq_write S A W K) mz K = W $"],
+  ["seq-cells-cons", "seq_cells m (seq_cons x S) (ms N) $", "seq_cells m (seq_cons x S) N $"],
+  ["i32-modulus", "def wasm_mod32: class = $ u100000000 $;", "def wasm_mod32: class = $ u10000000 $;"],
+  ["i64-add-range", "i64_add a b c -> wasm_i64 c $", "i64_add a b c -> wasm_i32 c $"],
+  ["i32-sub-unique", "i32_sub a b c -> i32_sub a b d -> c =s d $", "i32_sub a b c -> i32_sub a b d -> c =s a $"],
+  ["lev4-length", "wasm_levOk wasm_lev4 wasm_mod32 u4 $", "wasm_levOk wasm_lev4 wasm_mod32 u8 $"],
+  ["i32-store-load", "i32_store Mem A x Mem2 -> i32_load Mem2 A x $", "i32_store Mem A x Mem2 -> i32_load Mem A x $"],
+  ["i64-load-store", "i64_load Mem A x -> i64_store Mem A x Mem $", "i64_load Mem A x -> i64_store Mem mz x Mem $"]
+]

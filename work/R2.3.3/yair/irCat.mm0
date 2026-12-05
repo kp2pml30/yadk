@@ -1,0 +1,14 @@
+import "irData.mm0";
+theorem ir_tyLtu64 (P: class) (f q r: set): $ f = ir_fLtu64 ->
+  (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w1) $;
+theorem ir_tyTrunc8 (P: class) (f q r: set): $ f = ir_fTrunc8 ->
+  (ir_opTy P f q r <-> q = ir_l1 (ir_tWord ir_w64) /\ r = ir_tWord ir_w8) $;
+--| Run-time semantics of `ltu64`: total on two 64-bit words, the 1-bit word 1 iff `a < b` unsigned, else 0
+theorem ir_semLtu64 (V: class) (f q b a w x: set): $ f = ir_fLtu64 -> q = ir_l3 b a w ->
+  ((ir_opG V f q <-> wW V c64 a /\ wW V c64 b) /\
+   (ir_opR V f q x <-> wLt V c64 a b /\ wNum V c1 c1 x \/ ~ wLt V c64 a b /\ wNum V c1 cz x)) $;
+--| Run-time semantics of `trunc8`: total on a 64-bit word, the result is its octet 0
+theorem ir_semTrunc8 {k: set} (V: class) (f q a w x: set): $ f = ir_fTrunc8 -> q = ir_l2 a w ->
+  ((ir_opG V f q <-> wW V c64 a) /\ (ir_opR V f q x <-> E. k (wNum V c64 cz k /\ wByte V c64 a k x))) $;
+theorem ir_gateLtu64 (V P: class) (f x: set): $ f = ir_fLtu64 -> (ir_gate V P f x <-> wW V c1 x) $;
+theorem ir_gateTrunc8 (V P: class) (f x: set): $ f = ir_fTrunc8 -> (ir_gate V P f x <-> wW V c8 x) $;

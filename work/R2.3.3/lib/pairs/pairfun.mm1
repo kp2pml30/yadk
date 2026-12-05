@@ -1,0 +1,13 @@
+import "injective.mm1";
+
+theorem upUnique (a b u v: set): $ upair a b u -> upair a b v -> u =s v $ =
+  (fresh '(exp @ Lsyl ax_ext @ !! iald i @ bitr4d (Lsyl (!! eal i) anl) (Lsyl (!! eal i) anr)));
+theorem upInL (a b c u: set): $ a =s b -> (upair a c u <-> upair b c u) $ =
+  (fresh '(!! aleqd i @ bieq2d @ oreq1d eqeq2));
+theorem upInR (a b c u: set): $ a =s b -> (upair c a u <-> upair c b u) $ =
+  (fresh '(!! aleqd i @ bieq2d @ oreq2d eqeq2));
+theorem partsUnique (a b s t u v p q: set): $ parts a b s t p -> parts a b u v q -> p =s q $ =
+  '(exp @ sylc upUnique (Lsyl anr anl) (mpbird (bitrd (Lsyl upInL (sylc upUnique (Lsyl anll anl) (Lsyl anll anr)))
+    (Lsyl upInR (sylc upUnique (Lsyl anlr anl) (Lsyl anlr anr)))) (Lsyl anr anr)));
+pub theorem opUnique (a b p q: set): $ zOp a b p -> zOp a b q -> p =s q $ =
+  '(!! eex s @ !! eex t @ Lcom12 @ !! eex u @ !! eex v @ Lcom12 partsUnique);

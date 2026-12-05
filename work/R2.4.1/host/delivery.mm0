@@ -1,0 +1,10 @@
+import "admit.mm0";
+import "../../R1.2.1/sets/sets.mm0";
+theorem sys_atEq (A B:class) (i b:set): $ A = B -> (bytes_at A i b <-> bytes_at B i b) $;
+theorem sys_prefixSeq (B N R:class): $ bytes_seq B N -> sys_count N R -> bytes_seq (bytes_slice B mz R) R $;
+theorem sys_prefixAt (B R:class) (i b:set): $ bytes_at (bytes_slice B mz R) i b <-> word_below R i /\ bytes_at B i b $;
+theorem sys_resultNat (B N R D:class): $ sys_response B N R D -> pNat R $;
+theorem sys_deliverySeq (B N R D:class): $ sys_response B N R D -> (bytes_seq D R \/ bytes_seq D mz) $;
+theorem sys_deliverySet (B N R D:class) {d:set}: $ sys_response B N R D -> E. d d = D $;
+theorem sys_deliveredAt (B N R D:class) (i b:set): $ sys_response B N R D -> bytes_at D i b -> bytes_at B i b $;
+theorem sys_sameByte (B N R D:class) {i b c:set}: $ sys_response B N R D -> bytes_at D i b -> bytes_at B i c -> b =s c $;

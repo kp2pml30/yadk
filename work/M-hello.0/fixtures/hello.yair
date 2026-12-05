@@ -1,0 +1,9 @@
+# R4.1-path section 3 concrete hello fixture
+memory heap = [68 65 6c 6c 6f 20 77 6f 72 6c 64 0a]
+block hello {
+	let off: word = 0
+	let len: word = 12
+	let ok: bit = 0
+	sys_write1(heap, off, len)
+	exit ok
+}

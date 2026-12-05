@@ -1,0 +1,31 @@
+bk_enterJmp (bk/flow.mm1) is false as stated.
+
+Cause: `bk_srcAt` does not tie the environment `g` to the real run (it only says the outcomes of `s` are outcomes of
+the block start `s0`), and the hypotheses carry no typing of `g` (no `bk_frame`, no `bk_val` of `v`, no lookups of
+the arguments). So `x` may hold a block whose signature is not the static `S`, and the memory cells hold the
+arguments encoded at the wrong types.
+
+Counterexample (no tables, K = 0, block 0 without parameters, c0 = <bv 0, <w>>):
+  block 0:  %0 = const1 1; br %0
+              then: addr A; const64 5; jmp (addr A) [const 5]       -- taken: jumps to <A, <5, w>>
+              else: addr B; addr C; jmp (addr B) [addr C]           -- never taken
+  A: sig [word64]           body: const64 5; eq64 arg 5; exit eq    -- exits 1 on 5, 0 otherwise
+  B: sig [code s'] (s' = sig of C), C: any; both unreachable
+Reachable configurations: c0 and <A, <5, w>> only. All of this is `bk_ok`.
+Take J = 0, (M, T) = the else jump node, S = [code s'] (static type of `x` = addr B is code [code s']), and an
+arbitrary environment `g` with `x` -> A, the argument -> u, where u in {5, 6} is chosen with `bk_cv L u ~= u`.
+  - bk_srcAt holds with this `g`: the only outcome of `s` is the jump to <A, <u, w>>; pick u = 5 if `bk_cv L 5 ~= 5`
+    (else u = 6 and the then-arm constant 6); it equals the outcome of `s0` (the then-arm jump), so `out s ⊆ out s0`.
+  - ir_look g x A; bk_arg x (code S) (static); bk_world (no tables).
+  - jarg: X = bk_enc (code s') u = bk_cv L u; choose m with a64_rd m (bk_ca L 0) (bk_cv L u).
+Conclusion needs j2 = A (bk_cv A = block address of j2 forces it) and bk_here A 0 0 0 g2 w s2 m: the frame forces
+nth g2 0 = bk_cv L u (bk_enc word64 = identity, bk_rdFun), the source position forces an entry e reachable at A,
+i.e. e = <u, w>, and `out s2 ⊆ out s0'`; but s2 (arg bk_cv L u ~= u) exits 0 while s0' exits 1. Contradiction.
+(A second counterexample: an argument index missing from `g` makes `s` stuck, `out s` empty, and the memory cell is
+then unconstrained.)
+
+Proposed fix: add the frame at some earlier memory as a hypothesis, e.g. `bk_frame L D J M T g m0` (m0 a new set
+binder), carried by `bk_phJmp` in all phases (it holds at phase 0 and does not mention the current memory).
+With it the statement is provable: v : code S (hereArg at m0) gives the unique block j2 with sig S; the argument
+lookups and their types/values come from the frame; `jumpTyped` is not needed.
+Proved instead (internal): `bkS_enterJmp` = bk_enterJmp + hypothesis `bk_frame L D J M T g m0`.

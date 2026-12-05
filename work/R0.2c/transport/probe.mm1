@@ -1,0 +1,2 @@
+import "../../../third-party/mm0/examples/peano.mm1";
+do (display (->string (list 'p (nth 2 (get-decl 'addb00)) ((nth 6 (get-decl 'addb00))))));

@@ -1,0 +1,47 @@
+import "list.mm1";
+
+theorem ws_consEq2 (X S Y T: class): $ X = Y -> S = T -> seq_cons X S = seq_cons Y T $ =
+  '(exp @ mEqTrd (Lsyl seq_consCongX anl) (Lsyl seq_consCong anr));
+do {
+  -- Congruence proofs `G -> e = e'` / `G -> (p <-> p')` for `G` an equation `v = w`: table lemmas, else unfold
+  (def ws-cong-table (atom-map! '[ws_pr (ws_prEq (0 1))] '[ws_fst (ws_fstEq (0))] '[ws_snd (ws_sndEq (0))]
+    '[seq_cons (ws_consEq2 (0 1))] '[ws_at (ws_atEq (0 1))] '[ws_pop (ws_popEq (0))] '[ws_app (ws_appEq (0 1))]
+    '[ws_rev (ws_revEq (0))] '[ws_len (ws_lenEq (0))] '[seq_take (ws_takeEq (0 1))] '[seq_drop (ws_dropEq (0 1))]
+    '[seq_rep (ws_repEq (1))] '[seq_write (ws_writeEq (0 1 2))] '[bytes_one (seq_oneCong (0))] '[pAdd (pAddEq (0 1))]
+    '[pMul (pMulEq (0 1))] '[opsVal (opsCong (0 1))] '[ws_rem (ws_remEq (0))] '[ws_pred (ws_predEq (0))]
+    '[ws_store1 (ws_store1Eq (0 1 2))] '[ws_ea (ws_eaEq (0 1))] '[ws_cost (ws_costEq (0))] '[ws_return (ws_returnEq (0 1 2))]
+    '[ws_restore (ws_restoreEq (0 1 2 3))] '[ws_run (ws_runEq (0 1 2 3 4 5 6))] '[ms (Tsuceq (0))]
+    '[ws_in (ws_inCong (1))] '[ws_le (ws_leCong (0 1))] '[bytes_at (seq_edgeCong (0))] '[seq_of (seq_ofCong (0))]))
+  (def (ws-any f l) (if (null? l) #f (if (f (hd l)) #t (ws-any f (tl l)))))
+  (def (ws-has e v) (if (atom? e) (== e v) (if (pair? e) (ws-any (fn (x) (ws-has x v)) (tl e)) #f)))
+  (def (ws-look a ns as) (if (null? ns) a (if (== a (hd ns)) (hd as) (ws-look a (tl ns) (tl as)))))
+  (def (ws-subst t ns as) (if (atom? t) (ws-look t ns as)
+    (if (pair? t) (cons (hd t) (map (fn (x) (ws-subst x ns as)) (tl t))) t)))
+  (def (ws-unfold e) (match (get-decl (hd e))
+    [('def _ bis _ _ _ val) (ws-subst val (map hd bis) (tl e))]
+    [_ (error (string-append "ws-cong: no rule for " (->string (hd e))))]))
+  (def (ws-mpd acc ps) (if (null? ps) acc (ws-mpd (list 'Lmpd (hd ps) acc) (tl ps))))
+  (def (ws-chain lem ps) (ws-mpd (list 'Lsyl lem (hd ps)) (tl ps)))
+  -- a table lemma applies only if `v` occurs in no argument outside its index list
+  (def (ws-other as v is i) (if (null? as) #f
+    (if (and (ws-has (hd as) v) (not (ws-any (fn (j) (= i j)) is))) #t (ws-other (tl as) v is {i + 1}))))
+  (def (ws-table e v f) (match (lookup ws-cong-table (hd e))
+    [(lem is) (if (ws-other (tl e) v is 0) (f (ws-unfold e) v)
+      (ws-chain lem (map (fn (i) (ws-cc (nth i (tl e)) v)) is)))]
+    [_ (f (ws-unfold e) v)]))
+  (def (ws-cc e v) (if (not (ws-has e v)) '(La1i mEqId) (if (== e v) 'Lid (match e
+    [('ws_if p a b) (list 'ws_ifEqd (ws-cw p v) (ws-cc a v) (ws-cc b v))]
+    [('cab _ p) (list 'mAbsCond (ws-cw p v))]
+    [_ (ws-table e v ws-cc)]))))
+  (def (ws-cw p v) (if (not (ws-has p v)) 'biidd (match p
+    [('wi a b) (list 'imeqd (ws-cw a v) (ws-cw b v))]
+    [('wn a) (list 'noteqd (ws-cw a v))]
+    [('wa a b) (list 'aneqd (ws-cw a v) (ws-cw b v))]
+    [('or a b) (list 'oreqd (ws-cw a v) (ws-cw b v))]
+    [('wb a b) (list 'bieqd (ws-cw a v) (ws-cw b v))]
+    [('wal _ a) (list 'aleqd (ws-cw a v))]
+    [('wex _ a) (list 'exeqd (ws-cw a v))]
+    [('welc _ a) (list 'Lsyl 'bCEval (ws-cc a v))]
+    [('wceq a b) (list 'Teqeqd (ws-cc a v) (ws-cc b v))]
+    [_ (ws-table p v ws-cw)])))
+};

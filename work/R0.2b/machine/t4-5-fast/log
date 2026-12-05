@@ -1,0 +1,11 @@
+elab m.mm1
+elab core.mm1
+elab logic.mm1
+elab set.mm1
+elabbed set.mm1
+elabbed logic.mm1
+elabbed core.mm1
+
+thread 'main' (1637676) panicked at src/elab/proof.rs:399:20:
+taking a value twice
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

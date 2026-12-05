@@ -1,0 +1,6 @@
+import "valid.mm1";
+import "xcompile.mm1";
+import "xblocks.mm1";
+
+--| The written-out example program passes validation
+pub theorem fe_xValid: $ ir_valid fe_xProg $ = '(fe_valid fe_xCompile);

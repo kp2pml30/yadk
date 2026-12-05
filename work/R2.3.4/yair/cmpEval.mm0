@@ -1,0 +1,10 @@
+import "cmpDen.mm0";
+import "wordCmp.mm0";
+--| Every typed entry of the executed comparison example runs to exactly one outcome: exit with the 1-bit word 1
+theorem word_cmpExit {v: set} (a c o: set): $ c ec. ir_ent word_V (cmp_prog a) ->
+  (yRun (ir_machine word_V (cmp_prog a)) c o <-> E. v (wNum word_V c1 c1 v /\ yExit word_V o v)) $;
+--| The executed comparison example is safe on its typed entries: no UB and no stuck configuration is reachable
+theorem word_cmpSafe (a: set):
+  $ ySafe (ir_machine word_V (cmp_prog a)) (ir_dom (cmp_prog a)) (ir_ent word_V (cmp_prog a)) $;
+--| Non-vacuity: the comparison example admits a typed entry
+theorem word_cmpNonvac {c: set} (a: set): $ E. c c ec. ir_ent word_V (cmp_prog a) $;

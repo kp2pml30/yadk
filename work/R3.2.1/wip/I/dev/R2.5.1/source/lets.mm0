@@ -1,0 +1,16 @@
+import "rawFixtures.mm0";
+
+def lets_bind (N L:class) {v:set} (K:wff v): wff = $ E. v (wNum word_V N L v /\ K) $;
+theorem lets_const (N L:class) (o:set) {v:set} (K:wff v):
+  $ E. v wNum word_V N L v -> (yConst word_V N L o v K <-> lets_bind N L v K) $;
+def lets_hello (s h o tr:set) (B R D:class) (.z .n .b .x .t:set): wff =
+  $ lets_bind c64 cz z (lets_bind c64 img_12 n (lets_bind c1 cz b
+    (src_write s h z n tr B R D x t (src_exit o b t)))) $;
+def lets_two (s h o tr:set) (B R D C S F:class) (.f .n .x .t .z .k .y .q .u:set): wff =
+  $ lets_bind c64 img_5 f (lets_bind c64 img_5 n (src_write s h f n tr B R D x t
+    (lets_bind c64 cz z (lets_bind c64 img_5 k (src_write s h z k t C S F y q
+      (lets_bind c1 c1 u (src_exit o u q))))))) $;
+theorem lets_helloEval (s h z n o tr:set) (B R D:class):
+  $ (z = mz /\ n = img_12) -> (lets_hello s h o tr B R D <-> raw_hello s h z n o tr B R D) $;
+theorem lets_twoEval (s h z f u o tr:set) (B R D C S F:class):
+  $ (z = mz /\ f = img_5 /\ u = c1) -> (lets_two s h o tr B R D C S F <-> raw_two s h z f u o tr B R D C S F) $;

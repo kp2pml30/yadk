@@ -1,0 +1,5 @@
+P2 status: DONE. wip/P2/bk/stepCtl.mm1 compiles with 0 axioms and 0 sorry. All five step statements are
+byte-identical to the shared file. bk/main also compiles with this overlay.
+Helpers use the bkK_ prefix (shared table.mm1 owns bkC_). The fw_slotFin copy was removed; the shared one is used.
+INCIDENT: while bisecting, a python str.replace was run on stepCtl.mm1 once (file restored from copy immediately).
+LESSON: never end an `@` chain with `@ ,X` (becomes `((X))`, "refine: expected an atom").

@@ -1,0 +1,17 @@
+import "arith.mm0";
+theorem ws_pBrIf (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tBrIf /\ ws_nth G V Fl /\ N = seq_cons mz Fl /\ U = Fl) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pCall (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tCall /\ ws_nth (ws_funcs M) V Fl /\ N = ws_rev (ws_params Fl) /\ U = ws_rev (ws_results Fl)) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pTail (M B Root L R G Z W Ls Fs Mem Kr K Bc V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tTail V) Bc) Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem ->
+  ws_nth (ws_funcs M) V Fl -> ws_rev (ws_results Fl) = R -> ws_stk (ws_app (ws_rev (ws_params Fl)) K) Kr -> ws_tys K ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tTail V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pRootCall (M B Root Kr W U0 Mem: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tCall mz) mz) Kr W mz mz U0 Mem) -> ws_valid M ->
+  ws_stk (ws_rev (ws_params (ws_f0 M))) Kr -> Root = ws_rev (ws_results (ws_f0 M)) -> ws_memInv M Mem ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tCall mz) mz) Kr W mz mz U0 Mem)) $;

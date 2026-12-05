@@ -1,0 +1,37 @@
+import "../example/trace.mm0";
+import "example.mm0";
+--| R2.2-slice2 `pdM`: `return; i64.add; i64.add; return`, no parameters, results or locals, peak 0, one page of
+--| at most one. The second `i64.add` pops one known `i64` and one missing slot
+def ws_dRet: class = $ ws_cons (ws_inst ws_tRet mz) mz $;
+def ws_dAdd2: class = $ ws_cons (ws_inst ws_tA64 mz) ws_dRet $;
+def ws_dAdd1: class = $ ws_cons (ws_inst ws_tA64 mz) ws_dAdd2 $;
+def ws_dBody: class = $ ws_cons (ws_inst ws_tRet mz) ws_dAdd1 $;
+def ws_dFunc: class = $ ws_func bytes_empty bytes_empty bytes_empty ws_dBody mz $;
+def ws_dMod: class = $ ws_module (seq_cons ws_dFunc bytes_empty) (ms mz) (ms mz) bytes_empty $;
+--| Typing certificate: rows in premise order under the function label `[]`
+def ws_dFs: class = $ seq_cons ws_dFunc bytes_empty $;
+def ws_dG: class = $ seq_cons bytes_empty bytes_empty $;
+def ws_dI64: class = $ seq_cons (ms mz) bytes_empty $;
+def ws_dI64x2: class = $ seq_cons (ms mz) ws_dI64 $;
+def ws_dE: class = $ ws_pr (ws_jdg ws_dG mz (ms mz) bytes_empty bytes_empty mz) (ws_aux mz mz mz bytes_empty mz mz mz mz mz mz) $;
+def ws_dR1: class = $ ws_pr (ws_jdg ws_dG ws_dRet (ms mz) ws_dI64 bytes_empty mz) (ws_aux ws_tRet mz mz ws_dI64 mz mz mz mz mz mz) $;
+def ws_dR2: class = $ ws_pr (ws_jdg ws_dG ws_dAdd2 (ms mz) ws_dI64 bytes_empty mz)
+  (ws_aux ws_tA64 mz ws_dRet bytes_empty ws_dI64x2 ws_dI64 mz mz mz mz) $;
+def ws_dR3: class = $ ws_pr (ws_jdg ws_dG ws_dAdd1 (ms mz) bytes_empty bytes_empty mz)
+  (ws_aux ws_tA64 mz ws_dAdd2 bytes_empty ws_dI64x2 ws_dI64 mz mz mz mz) $;
+def ws_dR4: class = $ ws_pr (ws_jdg ws_dG ws_dBody mz bytes_empty bytes_empty mz) (ws_aux ws_tRet mz ws_dAdd1 bytes_empty mz mz mz mz mz mz) $;
+def ws_dD: class = $ seq_cons ws_dE (seq_cons ws_dR1 (seq_cons ws_dR2 (seq_cons ws_dR3 (seq_cons ws_dR4 bytes_empty)))) $;
+theorem ws_dValid: $ ws_valid ws_dMod $;
+--| Execution of export 0 with no arguments: the call, the live `return`, the root end
+def ws_dOct: class = $ ws_image bytes_empty (ws_memSize ws_dMod) $;
+def ws_dMem: class = $ ws_memory (ms mz) ws_dOct $;
+def ws_dStart: class = $ ws_run (ws_cons (ws_inst ws_tCall mz) mz) bytes_empty bytes_empty mz mz mz ws_dMem $;
+def ws_dFrame: class = $ ws_cons (ws_frame mz mz bytes_empty bytes_empty mz mz) mz $;
+def ws_d1: class = $ ws_run ws_dBody bytes_empty bytes_empty mz ws_dFrame (ms (ms mz)) ws_dMem $;
+def ws_d2: class = $ ws_run mz bytes_empty bytes_empty mz mz mz ws_dMem $;
+theorem ws_dFits: $ ws_fits ws_dMod $;
+theorem ws_dBoot: $ ws_boot ws_dMod bytes_empty = ws_dStart $;
+--| Three live edges from instantiation to success with no results, for any budget of at least 2 slots
+theorem ws_dSteps (B: class) (hb: $ ws_le (ms (ms mz)) B $):
+  $ ws_steps ws_dMod B (ms (ms (ms mz))) (ws_boot ws_dMod bytes_empty) (ws_ok bytes_empty ws_dMem) $;
+theorem ws_dStepsExact: $ ws_steps ws_dMod (ms (ms mz)) (ms (ms (ms mz))) (ws_boot ws_dMod bytes_empty) (ws_ok bytes_empty ws_dMem) $;

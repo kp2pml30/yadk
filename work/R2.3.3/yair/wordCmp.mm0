@@ -1,0 +1,21 @@
+import "irCat.mm0";
+import "../stage/R1.1.1/laws/laws.mm0";
+--| `ltu64` in the word model: the result is the number 1 when `a < b` unsigned, else 0
+theorem word_ltuVal (f q b a w x: set): $ f = ir_fLtu64 -> q = ir_l3 b a w ->
+  (ir_opR word_V f q x <-> (wLt word_V c64 a b /\ x = c1 \/ ~ wLt word_V c64 a b /\ x = cz)) $;
+--| `ltu64` in the word model yields a 1-bit word
+theorem word_ltuW (f q b a w x: set): $ f = ir_fLtu64 -> q = ir_l3 b a w -> ir_opR word_V f q x -> wW word_V c1 x $;
+--| `ltu64` in the word model has a result on any two 64-bit words
+theorem word_ltuTotal {x: set} (f q b a w: set): $ f = ir_fLtu64 -> q = ir_l3 b a w ->
+  wW word_V c64 a -> wW word_V c64 b -> E. x ir_opR word_V f q x $;
+--| `trunc8` in the word model: the result is the 64-bit input reduced modulo 256
+theorem word_truncVal (f q a w x: set): $ f = ir_fTrunc8 -> q = ir_l2 a w ->
+  (ir_opR word_V f q x <-> wW word_V c64 a /\ wW word_V c8 x /\ paRem a word_mod8 x) $;
+--| `trunc8` in the word model yields an 8-bit word
+theorem word_truncW (f q a w x: set): $ f = ir_fTrunc8 -> q = ir_l2 a w -> ir_opR word_V f q x -> wW word_V c8 x $;
+--| `trunc8` in the word model has a result on any 64-bit word
+theorem word_truncTotal {x: set} (f q a w: set): $ f = ir_fTrunc8 -> q = ir_l2 a w ->
+  wW word_V c64 a -> E. x ir_opR word_V f q x $;
+--| `trunc8 257 = 1` in the word model
+theorem word_trunc257 (f q a w x: set): $ f = ir_fTrunc8 -> q = ir_l2 a w -> a = Tb1 u80 ->
+  (ir_opR word_V f q x <-> x = Tb1 mz) $;

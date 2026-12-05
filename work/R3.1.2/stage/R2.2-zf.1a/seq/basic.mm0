@@ -1,0 +1,12 @@
+import "core.mm0";
+theorem seq_lengthUnique (S N M V W: class): $ seq_of S N V -> seq_of S M W -> N = M $;
+theorem seq_ext (A N V B M W: class) {i b: set}: $ seq_of A N V -> seq_of B M W ->
+  (A. i A. b (bytes_at A i b <-> bytes_at B i b)) -> A = B $;
+theorem seq_emptySeq (V: class): $ seq_of bytes_empty mz V $;
+theorem seq_oneSeq (V: class) (x: set): $ x ec. V -> seq_of (bytes_one x) (ms mz) V $;
+theorem seq_catSeq (A N B M V: class): $ seq_of A N V -> seq_of B M V -> seq_of (bytes_cat A N B) (pAdd N M) V $;
+theorem seq_catLeftAt (A N B M V: class) (i b: set): $ seq_of B M V -> word_below N i -> (bytes_at (bytes_cat A N B) i b <-> bytes_at A i b) $;
+theorem seq_catRightAt (A N B M V W: class) (i j b: set): $ seq_of A N V -> seq_of B M W -> finiteNat j -> pAdd N j = i ->
+  (bytes_at (bytes_cat A N B) i b <-> bytes_at B j b) $;
+theorem seq_sliceSeq (A N S K V: class): $ seq_of A N V -> pNat S -> pNat K -> (pAdd S K = N \/ paLT (pAdd S K) N) -> seq_of (bytes_slice A S K) K V $;
+theorem seq_materialize (S N V: class) {s: set}: $ seq_of S N V -> E. s s = S $;

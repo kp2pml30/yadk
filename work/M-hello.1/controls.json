@@ -1,0 +1,20 @@
+[
+  ["okiff-no-size-bound", "cp_okIff", "lw_ok M D G L X /\\ Y = lw_image D G L X", "quote_accepted M D G L X /\\ Y = lw_image D G L X"],
+  ["erroriff-flipped", "cp_errorIff", "<-> ~ lw_ok M D G L X", "<-> lw_ok M D G L X"],
+  ["errorsize-off-by-one", "cp_errorSize", "(ms u80000000)", "u80000000"],
+  ["unaccepted-compiles", "cp_errorUnaccepted", "= cp_error $", "= cp_ok (lw_image D G L X) $"],
+  ["elf-start-elsewhere", "cp_elf", "x_start Y x_entry", "x_start Y mz"],
+  ["refines-wrong-bit", "cp_refines", "quote_val G X quote_tyBit bit /\\", "quote_val G X quote_tyBit (Tb1 bit) /\\"],
+  ["refines-other-trace", "cp_refines", "quote_run quote_anyHost M D G L X s h tr o", "quote_run quote_anyHost M D G L X s h r o"],
+  ["every-no-answers", "cp_every", "lw_trun Y p r tr bit /\\ lw_answers L Z tr", "lw_trun Y p r tr bit"],
+  ["bound-fallthrough", "cp_bound", "paLT n (lw_N L) $", "paLT n (lw_idx (lw_len L) u2) $"],
+  ["live-fault-allowed", "cp_live", "~ x_faultStep Y q /\\", "x_faultStep Y q /\\"],
+  ["incode-next-rip", "cp_inCode", "q = lw_rip G L X n $", "q = lw_rip G L X (ms n) $"],
+  ["hello-compile-error", "cp_helloCompile", "= cp_ok cp_helloElf", "= cp_error"],
+  ["hello-image-two", "cp_helloImage", "= cp_helloElf", "= cp_twoElf"],
+  ["two-compile-hello", "cp_twoCompile", "= cp_ok cp_twoElf", "= cp_ok cp_helloElf"],
+  ["runs-exit-1", "cp_helloRuns", "bit = mz /\\", "bit = u1 /\\"],
+  ["runs-extra-write", "cp_helloRuns", "zEmpty t) /\\ E. z", "~ zEmpty t) /\\ E. z"],
+  ["runs-short-as-full", "cp_helloRuns", "(z = img_12 -> d = img_hello)", "d = img_hello"],
+  ["full-other-octets", "cp_helloFull", "img_12 img_hello e", "img_12 img_head e"]
+]

@@ -1,0 +1,3 @@
+import "defs.mm1";
+-- Development stub of nat.mm1
+axiom ws_leNat (A B: class): $ ws_le A B -> pNat B -> pNat A $;

@@ -1,0 +1,95 @@
+elab m.mm1
+elab core.mm1
+elab logic.mm1
+elab set.mm1
+elabbed set.mm1
+elabbed logic.mm1
+elabbed core.mm1
+elabbed m.mm1
+[1m[33mwarning[0m: [1mUnused variable[0m
+ [1m[94m-->[0m .local/work/R0.2b/machine/t1-0/m.mm1:4:9
+  [1m[94m|[0m
+[1m[94m4 |[0m def a0 (x y: class): class = $ y $;
+  [1m[94m|[0m         [1m[33m-[0m
+  [1m[94m|[0m
+
+[1m[33mwarning[0m: [1mUnused variable[0m
+ [1m[94m-->[0m .local/work/R0.2b/machine/t1-0/m.mm1:5:11
+  [1m[94m|[0m
+[1m[94m5 |[0m def b0 (x y: class): class = $ ms x $;
+  [1m[94m|[0m           [1m[33m-[0m
+  [1m[94m|[0m
+
+[1m[33mwarning[0m: [1mUnused variable[0m
+ [1m[94m-->[0m .local/work/R0.2b/machine/t1-0/m.mm1:6:9
+  [1m[94m|[0m
+[1m[94m6 |[0m def c0 (x y: wff): wff = $ y $;
+  [1m[94m|[0m         [1m[33m-[0m
+  [1m[94m|[0m
+
+[1m[33mwarning[0m: [1mUnused variable[0m
+ [1m[94m-->[0m .local/work/R0.2b/machine/t1-0/m.mm1:7:11
+  [1m[94m|[0m
+[1m[94m7 |[0m def d0 (x y: wff): wff = $ x $;
+  [1m[94m|[0m           [1m[33m-[0m
+  [1m[94m|[0m
+
+[1m[91merror[0m: [1mfailed to unify: a0 x y = a0 u v =?= y = v
+variable vs term: (a0 x y) != y[0m
+ [1m[94m-->[0m .local/work/R0.2b/machine/t1-0/m.mm1:8:86
+  [1m[94m|[0m
+[1m[94m8 |[0m theorem ac0 (x y u v: class) (hx: $ x = u $) (hy: $ y = v $): $ a0 x y = a0 u v $ = 'hy;
+  [1m[94m|[0m                                                                                      [1m[91m^^[0m
+  [1m[94m|[0m
+
+[1m[33mwarning[0m: [1mproof uses sorry[0m
+ [1m[94m-->[0m .local/work/R0.2b/machine/t1-0/m.mm1:8:9
+  [1m[94m|[0m
+[1m[94m8 |[0m theorem ac0 (x y u v: class) (hx: $ x = u $) (hy: $ y = v $): $ a0 x y = a0 u v $ = 'hy;
+  [1m[94m|[0m         [1m[33m---[0m
+  [1m[94m|[0m
+
+[1m[33mwarning[0m: [1mUnused hypothesis[0m
+ [1m[94m-->[0m .local/work/R0.2b/machine/t1-0/m.mm1:9:46
+  [1m[94m|[0m
+[1m[94m9 |[0m theorem bc0 (x y u v: class) (hx: $ x = u $) (hy: $ y = v $): $ b0 x y = b0 u v $ = '(mSuccEq hx);
+  [1m[94m|[0m                                              [1m[33m---------------[0m
+  [1m[94m|[0m
+
+[1m[91merror[0m: [1mfailed to unify: c0 x y <-> y =?= c0 x y <-> c0 x y
+variable vs term: y != (c0 x y)[0m
+  [1m[94m-->[0m .local/work/R0.2b/machine/t1-0/m.mm1:10:45
+   [1m[94m|[0m
+[1m[94m10 |[0m theorem cs0 (x y: wff): $ c0 x y <-> y $ = 'Lbiid;
+   [1m[94m|[0m                                             [1m[91m^^^^^[0m
+   [1m[94m|[0m
+
+[1m[33mwarning[0m: [1mproof uses sorry[0m
+  [1m[94m-->[0m .local/work/R0.2b/machine/t1-0/m.mm1:10:9
+   [1m[94m|[0m
+[1m[94m10 |[0m theorem cs0 (x y: wff): $ c0 x y <-> y $ = 'Lbiid;
+   [1m[94m|[0m         [1m[33m---[0m
+   [1m[94m|[0m
+
+[1m[91merror[0m: [1mfailed to unify: d0 x y <-> x =?= d0 x y <-> d0 x y
+variable vs term: x != (d0 x y)[0m
+  [1m[94m-->[0m .local/work/R0.2b/machine/t1-0/m.mm1:11:45
+   [1m[94m|[0m
+[1m[94m11 |[0m theorem ds0 (x y: wff): $ d0 x y <-> x $ = 'Lbiid;
+   [1m[94m|[0m                                             [1m[91m^^^^^[0m
+   [1m[94m|[0m
+
+[1m[33mwarning[0m: [1mproof uses sorry[0m
+  [1m[94m-->[0m .local/work/R0.2b/machine/t1-0/m.mm1:11:9
+   [1m[94m|[0m
+[1m[94m11 |[0m theorem ds0 (x y: wff): $ d0 x y <-> x $ = 'Lbiid;
+   [1m[94m|[0m         [1m[33m---[0m
+   [1m[94m|[0m
+
+3 sorts, 28 term/def, 424 ax/thm
+[1m[33mwarning[0m: [1mtheorem ac0 contains sorry[0m
+
+[1m[33mwarning[0m: [1mtheorem cs0 contains sorry[0m
+
+[1m[33mwarning[0m: [1mtheorem ds0 contains sorry[0m
+

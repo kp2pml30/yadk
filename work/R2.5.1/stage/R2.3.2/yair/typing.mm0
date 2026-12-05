@@ -1,0 +1,34 @@
+import "word.mm0";
+--| Nonempty binary node: the two children occupy disjoint tagged paths, even for proper classes
+def tyNode (A B: class) (.p .t .x: set): class =
+  $ {p | zEmpty p \/ E. t E. x (zOp t x p /\ (zEmpty t /\ x ec. A \/ yT1 t /\ x ec. B))} $;
+def tyNil: class = $ cz $;
+def tyCons (A B: class): class = $ tyNode A B $;
+def tyWord (W: class): class = $ tyNode cz W $;
+def tyOpaque (E: class): class = $ tyNode c1 E $;
+def tyMemTag (W: class): class = $ tyNode c1 W $;
+def tyMem (W: class): class = $ tyOpaque (tyMemTag W) $;
+def tyCodeTag (S: class): class = $ tyNode c2 S $;
+def tyCode (S: class): class = $ tyOpaque (tyCodeTag S) $;
+def tyTable (W E: class): class = $ tyOpaque (tyNode c3 (tyNode W E)) $;
+--| A failed producer has no possible type; all legal value types have a root marker
+def tyGate (G: wff) (T: class) (.x: set): class = $ {x | G /\ x ec. T} $;
+def tyConst (W: class): class = $ tyWord W $;
+def tyAddr (S: class): class = $ tyCode S $;
+def tyAdd (W A B: class): class = $ tyGate (A = tyWord W /\ B = tyWord W) (tyWord W) $;
+def tySub (W A B: class): class = $ tyGate (A = tyWord W /\ B = tyWord W) (tyWord W) $;
+def tyEq (W A B: class): class = $ tyGate (A = tyWord W /\ B = tyWord W) (tyWord c1) $;
+def tyZext (W N A: class): class = $ tyGate (A = tyWord W) (tyWord N) $;
+def tyLoad (W N M I: class): class = $ tyGate (M = tyMem W /\ I = tyWord W) (tyWord N) $;
+def tyGet (W E T I: class): class = $ tyGate (T = tyTable W E /\ I = tyWord W) (tyOpaque E) $;
+--| A program term contains the empty marker exactly when its block tree passes validation
+def tyStmt (G: wff) (.x: set): class = $ {x | zEmpty x /\ G} $;
+def tyValidated (P: class) (.x: set): wff = $ A. x (zEmpty x -> x ec. P) $;
+def tyDirect (Target Args: class): class = $ tyStmt (Target = tyCode Args) $;
+def tyIndirect (Target Args: class): class = $ tyStmt (Target = tyCode Args) $;
+def tyExit (A: class): class = $ tyStmt (A = tyWord c1) $;
+def tyBranch (A P Q: class): class = $ tyStmt (A = tyWord c1 /\ tyValidated P /\ tyValidated Q) $;
+def tyBoth (P Q: class): class = $ tyStmt (tyValidated P /\ tyValidated Q) $;
+def tyBind (R P: class): class = $ tyStmt (tyValidated R /\ tyValidated P) $;
+def tyStore (W N M I A P: class): class = $ tyStmt (M = tyMem W /\ I = tyWord W /\ A = tyWord N /\ tyValidated P) $;
+def tySet (W E T I A P: class): class = $ tyStmt (T = tyTable W E /\ I = tyWord W /\ A = tyOpaque E /\ tyValidated P) $;

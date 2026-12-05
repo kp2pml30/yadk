@@ -1,0 +1,34 @@
+import "../../yair/sumDen.mm1";
+import "../../yair/sumValid.mm1";
+import "../../yair/irTyping.mm1";
+import "../../yair/sum.mm1";
+
+theorem tr_hAt {c o: set} (P Q D: class) (a: set) (h: $ yHas D c -> (yRun Q c o <-> yRun P c o) $):
+  $ yHas D a -> (yRun Q a o <-> yRun P a o) $ =
+  '(ax_mp (ax_gen h) (!! get c @ bi1d @ imeqd hasCong (bieqd runCongC runCongC)));
+theorem tr_has (P D: class) (c: set): $ ~ yBad P D c -> yHas D c $ = (fresh '(ax_mp (Lsyl orl orl) Lcon1));
+theorem tr_step {o b: set} (P Q D: class) (a: set) (h: $ yHas D a -> (yRun Q a o <-> yRun P a o) $):
+  $ ySafeAt P D a -> yStep Q a b -> yStep P a b $ =
+  '(Lsyl (!! eximd o @ anim1d @ bi1d h) (Lsyl tr_has safeNotBad));
+theorem tr_mem {y: set} (P D: class) (c: set): $ c ec. {y | ySafeAt P D y} <-> ySafeAt P D c $ = '(clabE safeAtCong);
+theorem tr_inv {o b y: set} (P Q D: class) (a: set) (h: $ yHas D a -> (yRun Q a o <-> yRun P a o) $):
+  $ a ec. {y | ySafeAt P D y} -> yStep Q a b -> b ec. {y | ySafeAt P D y} $ =
+  '(sylbi tr_mem @ syl6 (bi2i tr_mem) @ exp @ sylc safeStep anl (imp (tr_step h)));
+theorem tr_badEq {o v: set} (P Q D E: class) (a: set)
+  (h: $ yHas D a -> (yRun Q a o <-> yRun P a o) $) (hd: $ v ec. D <-> v ec. E $):
+  $ yHas D a -> (yBad Q E a <-> yBad P D a) $ =
+  (fresh '(oreqd (oreqd (La1i @ noteqi @ !! exeqi v @ !! exeqi e @ aneq2i @ ax_mp hd bicom) (!! exeqd o @ aneq1d h))
+    (noteqd @ !! exeqd o h)));
+theorem tr_end {o v: set} (P Q D E: class) (a: set)
+  (h: $ yHas D a -> (yRun Q a o <-> yRun P a o) $) (hd: $ v ec. D <-> v ec. E $):
+  $ ~ yBad P D a -> ~ yBad Q E a $ = '(mtbird (Lsyl (tr_badEq h hd) tr_has) Lid);
+
+--| Safety moves to a program with the same runs at configurations with code
+theorem ir_safeAtTransfer {c o v: set} (P Q D E: class) (x: set)
+  (h: $ yHas D c -> (yRun Q c o <-> yRun P c o) $) (hd: $ v ec. D <-> v ec. E $):
+  $ ySafeAt P D x -> ySafeAt Q E x $ =
+  (fresh '(!! iald d @ exp @ Lsyl (tr_end (tr_hAt h) hd) @ Lsyl safeNotBad @ Lsyl (bi1i tr_mem) @
+    sylc (reachInd (tr_inv (tr_hAt h))) (Lsyl (bi2i tr_mem) anl) anr));
+theorem ir_safeTransfer {c o v x: set} (P Q D E C C2: class)
+  (h: $ yHas D c -> (yRun Q c o <-> yRun P c o) $) (hd: $ v ec. D <-> v ec. E $) (hc: $ x ec. C2 -> x ec. C $):
+  $ ySafe P D C -> ySafe Q E C2 $ = '(!! iald x @ syl5 hc @ syl6 (ir_safeAtTransfer h hd) safeE);

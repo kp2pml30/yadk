@@ -1,0 +1,48 @@
+import "../grow/trace.mm0";
+import "../validation/validation.mm0";
+--| The class `{mz}`: a list over it is its own reversal
+def ws_gvZ (.x: set): class = $ {x | x = mz} $;
+--| Typing certificate of `ws_gcFunc`: type lists `[i32]`, `[i32, i32]`, the function label, the `if` label, the
+--| `else` arm suffixes, rows in premise order
+def ws_gvI1: class = $ seq_cons mz bytes_empty $;
+def ws_gvI2: class = $ seq_cons mz ws_gvI1 $;
+def ws_gvFs: class = $ seq_cons ws_gcFunc bytes_empty $;
+def ws_gvG0: class = $ seq_cons ws_gcRs bytes_empty $;
+def ws_gvG1: class = $ seq_cons ws_gcRs ws_gvG0 $;
+def ws_gvE2: class = $ ws_cons (ws_inst ws_tC32 mz) mz $;
+def ws_gvE1: class = $ ws_cons (ws_inst ws_tC32 mz) ws_gvE2 $;
+def ws_gvRE0: class = $ ws_pr (ws_jdg ws_gvG0 mz mz ws_gcRs ws_gcRs (ms (ms (ms mz))))
+  (ws_aux mz mz mz bytes_empty mz mz mz mz mz mz) $;
+def ws_gvRE1: class = $ ws_pr (ws_jdg ws_gvG1 mz mz ws_gcRs ws_gcRs (ms (ms (ms mz))))
+  (ws_aux mz mz mz bytes_empty mz mz mz mz mz mz) $;
+def ws_gvR2: class = $ ws_pr (ws_jdg ws_gvG1 ws_gcLoad mz ws_gcRs ws_gcRs (ms (ms (ms mz))))
+  (ws_aux ws_tLoad (ws_pr mz mz) mz ws_gvI2 ws_gvI1 ws_gvI1 (ms (ms (ms mz))) mz mz mz) $;
+def ws_gvR3: class = $ ws_pr (ws_jdg ws_gvG1 ws_gcRead mz ws_gvI2 ws_gcRs (ms (ms (ms mz))))
+  (ws_aux ws_tC32 u10000 ws_gcLoad ws_gvI2 bytes_empty ws_gvI1 (ms (ms (ms mz))) mz mz mz) $;
+def ws_gvR4: class = $ ws_pr (ws_jdg ws_gvG1 ws_gcSecond mz ws_gvI2 ws_gcRs (ms (ms (ms mz))))
+  (ws_aux ws_tGrow mz ws_gcRead ws_gvI1 ws_gvI1 ws_gvI1 (ms (ms (ms mz))) mz mz mz) $;
+def ws_gvR5: class = $ ws_pr (ws_jdg ws_gvG1 ws_gcMore mz ws_gvI1 ws_gcRs (ms (ms (ms mz))))
+  (ws_aux ws_tC32 (ms mz) ws_gcSecond ws_gvI1 bytes_empty ws_gvI1 (ms (ms (ms mz))) mz mz mz) $;
+def ws_gvR6: class = $ ws_pr (ws_jdg ws_gvG1 ws_gcFirst mz ws_gvI1 ws_gcRs (ms (ms (ms mz))))
+  (ws_aux ws_tGrow mz ws_gcMore bytes_empty ws_gvI1 ws_gvI1 (ms (ms (ms mz))) mz mz mz) $;
+def ws_gvR7: class = $ ws_pr (ws_jdg ws_gvG1 ws_gcThen mz bytes_empty ws_gcRs (ms (ms (ms mz))))
+  (ws_aux ws_tC32 (ms mz) ws_gcFirst bytes_empty bytes_empty ws_gvI1 (ms (ms (ms mz))) mz mz mz) $;
+def ws_gvR8: class = $ ws_pr (ws_jdg ws_gvG1 ws_gvE2 mz ws_gvI2 ws_gcRs (ms (ms (ms mz))))
+  (ws_aux ws_tC32 mz mz ws_gvI2 bytes_empty ws_gvI1 (ms (ms (ms mz))) mz mz mz) $;
+def ws_gvR9: class = $ ws_pr (ws_jdg ws_gvG1 ws_gvE1 mz ws_gvI1 ws_gcRs (ms (ms (ms mz))))
+  (ws_aux ws_tC32 mz ws_gvE2 ws_gvI1 bytes_empty ws_gvI1 (ms (ms (ms mz))) mz mz mz) $;
+def ws_gvR10: class = $ ws_pr (ws_jdg ws_gvG1 ws_gcElse mz bytes_empty ws_gcRs (ms (ms (ms mz))))
+  (ws_aux ws_tC32 mz ws_gvE1 bytes_empty bytes_empty ws_gvI1 (ms (ms (ms mz))) mz mz mz) $;
+def ws_gvR11: class = $ ws_pr (ws_jdg ws_gvG0 ws_gcCond mz ws_gvI1 ws_gcRs (ms (ms (ms mz))))
+  (ws_aux ws_tIf (ws_pr (ws_pr bytes_empty ws_gcRs) (ws_pr ws_gcThen ws_gcElse)) mz bytes_empty bytes_empty ws_gcRs
+    (ms (ms (ms mz))) (ms (ms (ms mz))) (ms (ms (ms mz))) (ws_pr ws_gcThen ws_gcElse)) $;
+def ws_gvR12: class = $ ws_pr (ws_jdg ws_gvG0 ws_gcBody mz bytes_empty ws_gcRs (ms (ms (ms mz))))
+  (ws_aux ws_tC32 (ms mz) ws_gcCond bytes_empty bytes_empty ws_gvI1 (ms (ms (ms mz))) mz mz mz) $;
+def ws_gvD: class = $ seq_cons ws_gvRE0 (seq_cons ws_gvRE1 (seq_cons ws_gvR2 (seq_cons ws_gvR3 (seq_cons ws_gvR4
+  (seq_cons ws_gvR5 (seq_cons ws_gvR6 (seq_cons ws_gvR7 (seq_cons ws_gvR8 (seq_cons ws_gvR9 (seq_cons ws_gvR10
+  (seq_cons ws_gvR11 (seq_cons ws_gvR12 bytes_empty)))))))))))) $;
+--| The growcase module validates: its one function types with peak 3, pages `1 <= 2 <= 65536`, no data
+theorem ws_gcValid: $ ws_valid ws_gcMod $;
+--| Closed milestone: valid, and budget 5 runs 12 live edges from boot to the results `[0, 2^32 - 1, 1]` in two pages
+theorem ws_gcMilestone: $ ws_valid ws_gcMod /\
+  ws_steps ws_gcMod ws_gcN5 ws_gcN12 (ws_boot ws_gcMod bytes_empty) (ws_ok ws_gcWords ws_gcGrown) $;

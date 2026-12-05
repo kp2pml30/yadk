@@ -1,0 +1,15 @@
+import "sumValid.mm1";
+import "cmpProg.mm1";
+
+theorem cv_litSet: $ ir_isSet cmp_lit $ = (fresh '(eximi anr (gd1 tu80)));
+theorem cv_body (a: set) (hl: $ ir_isSet cmp_lit $): $ sv_gc (cmp_prog a) cmp_body cz $ =
+  (sv-by (sv-op @ sv-kop sv-c64 @
+    sv-op @ sv-arg 0 @ sv-kop '(sv_tyI ir_tyTrunc8) @
+    sv-op @ sv-arg 0 @ sv-kop '(sv_tyI ir_tyZext8) @
+    sv-op @ sv-arg 0 @ sv-arg 2 @ sv-kop '(sv_tyI ir_tyLtu64)
+    '(sv_gExit _ ,(sv-lk 0))));
+theorem cv_valid (a: set) (hl: $ ir_isSet cmp_lit $): $ ir_valid (cmp_prog a) $ =
+  (sv-by (sv-valid 'sv_seteq (sv-case '(cv_body hl))));
+
+--| The program term of the comparison example passes validation; no word structure is involved
+pub theorem cmp_valid (a: set): $ ir_valid (cmp_prog a) $ = '(cv_valid cv_litSet);

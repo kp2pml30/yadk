@@ -1,0 +1,53 @@
+import "int.mm0";
+--| The `sum` example of YAIR.md with its `exit 0` continuation
+def sW (V: class): class = $ wWc V c64 $;
+--| Entries of the continuation: one `(bv 64)` result and the memory
+def qRet (V: class) (.e .r .b1 .h .b2: set): class = $ {e | yDecA e (sW V) r b1 (yDecA b1 yAnyT h b2 (yNilA b2 T.))} $;
+--| `pre` of `sum`: parameters `p n acc ret heap`
+def sumPre (V Pc D: class) (e .p .a1 .n .a2 .acc .a3 .ret .a4 .h .a5: set): wff =
+  $ yDecA e (sW V) p a1 (yDecA a1 (sW V) n a2 (yDecA a2 (sW V) acc a3 (yDecA a3 yAnyT ret a4 (yDecA a4 yAnyT h a5
+    (yNilA a5 (yReadable V c64 h p n /\ yCode Pc D ret (qRet V))))))) $;
+def sumArm1 (o ret acc h .b0 .b1 .e3: set): wff = $ yMk0 b0 (yMk h b0 b1 (yMk acc b1 e3 (yJmp o ret e3))) $;
+def sumArm2 (V: class) (asum o p n acc ret h .x .wide .acc2 .one .p2 .n2 .z0 .m1 .m2 .m3 .m4 .e2: set): wff =
+  $ yLoad V c64 c8 c1 o h p x (iZext V c8 c64 o x wide (iAdd V c64 o acc wide acc2 (yConst V c64 c1 o one
+    (iAdd V c64 o p one p2 (iSub V c64 o n one n2 (yMk0 z0 (yMk h z0 m1 (yMk ret m1 m2 (yMk acc2 m2 m3
+    (yMk n2 m3 m4 (yMk p2 m4 e2 (yJmp o asum e2)))))))))))) $;
+def sumCore (V: class) (asum o p n acc ret h .zero .done: set): wff =
+  $ yConst V c64 cz o zero (iEq V c64 o n zero done (yBr V o done (sumArm1 o ret acc h) (sumArm2 V asum o p n acc ret h))) $;
+def sumBody (V: class) (asum e o .p .a1 .n .a2 .acc .a3 .ret .a4 .h .a5: set): wff =
+  $ yDec o e (sW V) p a1 (yDec o a1 (sW V) n a2 (yDec o a2 (sW V) acc a3 (yDec o a3 yAnyT ret a4 (yDec o a4 yAnyT h a5
+    (yNil o a5 (sumCore V asum o p n acc ret h)))))) $;
+def retBody (V: class) (e o .r .b1 .h .b2 .z: set): wff =
+  $ yDec o e (sW V) r b1 (yDec o b1 yAnyT h b2 (yNil o b2 (yConst V c1 cz o z (yExit o z)))) $;
+def sumPc (V: class) (asum aret .v .e .o: set): class =
+  $ yProg v e o (v =s asum /\ sumBody V asum e o \/ v =s aret /\ retBody V e o) $;
+def sumD (asum aret .z: set): class = $ {z | z =s asum \/ z =s aret} $;
+def yAt1 (a .z: set): class = $ {z | z =s a} $;
+def sumPA (V: class) (asum .v .e .o: set): class = $ yProg v e o (v =s asum /\ sumBody V asum e o) $;
+def sumPB (V: class) (aret .v .e .o: set): class = $ yProg v e o (v =s aret /\ retBody V e o) $;
+def sumCA (V Pc D: class) (asum .v .e: set): class = $ yCtr v e (v =s asum /\ sumPre V Pc D e) $;
+def sumCB (V: class) (aret .v .e: set): class = $ yCtr v e (v =s aret /\ e ec. qRet V) $;
+def sumC (V: class) (asum aret .z: set): class =
+  $ {z | z ec. sumCA V (sumPc V asum aret) (sumD asum aret) asum \/ z ec. sumCB V aret} $;
+--| The word laws the proof uses, for widths 64, 8 and 1
+def sumLaws (V: class): wff = $ wLawAddT V c64 /\ wLawAddW V c64 /\ wLawSubT V c64 /\ wLawSubW V c64 /\
+  wLawNum V c64 cz /\ wLawNum V c64 c1 /\ wLawLtW V c64 /\ wLawSucc V c64 /\ wLawPred V c64 /\ wLawLtOne V c64 /\
+  wLawSelf V c64 /\ wLawZeroLtOne V c64 /\ wLawOff0 V c64 /\ wLawByte0 V c64 c8 /\
+  wLawNum V c1 cz /\ wLawNum V c1 c1 /\ wLawBool V /\ wLawZx V c8 c64 $;
+--| Module `{sum}`, checked against contracts only: for any program and target class containing its contract
+theorem sumCheck {c: set} (V Pc D Ct: class) (asum: set) (hL: $ sumLaws V $)
+  (ht: $ c ec. sumCA V Pc D asum -> c ec. Ct $):
+  $ yChecksL (sumPA V asum) (yAt1 asum) Pc D (sumCA V Pc D asum) Ct $;
+--| Module `{return}` with body `exit 0`
+theorem retCheck (V Pc D Ct: class) (aret: set) (hL: $ sumLaws V $):
+  $ yChecksL (sumPB V aret) (yAt1 aret) Pc D (sumCB V aret) Ct $;
+--| The linked `sum` program is safe: every admitted entry of `sum` or of its continuation reaches no UB
+theorem sumSafe (V: class) (asum aret: set) (hL: $ sumLaws V $) (hne: $ ~ asum =s aret $):
+  $ ySafe (sumPc V asum aret) (sumD asum aret) (sumC V asum aret) $;
+--| Hence the continuation address is a code pointer for one-result entries, as `sum`'s `pre` asks
+theorem sumRetCode (V: class) (asum aret: set) (hL: $ sumLaws V $) (hne: $ ~ asum =s aret $):
+  $ yCode (sumPc V asum aret) (sumD asum aret) aret (qRet V) $;
+--| Non-vacuity: with the further law `~ d < 0`, `sum` has an admitted entry (`p = n = acc = 0`, empty memory)
+def wLawLtZero (V N: class) (.d .z: set): wff = $ A. d A. z (wNum V N cz z -> ~ wLt V N d z) $;
+theorem sumNonvac {c: set} (V: class) (asum aret: set) (hL: $ sumLaws V $) (hne: $ ~ asum =s aret $)
+  (hz: $ wLawLtZero V c64 $): $ E. c c ec. sumCA V (sumPc V asum aret) (sumD asum aret) asum $;

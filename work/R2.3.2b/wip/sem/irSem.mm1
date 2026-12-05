@@ -1,0 +1,433 @@
+import "../../yair/irWalk.mm1";
+
+--| Congruence generator: `(sem-cong e vs)` proves `G -> (e <-> e')` where `e'` changes the variables of `vs`,
+--| a list of `(name proof-of-G->name=s-name')`. Atoms use the lemma table, other definitions are unfolded
+do {
+  (def (sem-find v vs) (if (null? vs) #f (if {(hd (hd vs)) == v} (hd (tl (hd vs))) (sem-find v (tl vs)))))
+  (def (sem-has e vs) (if (atom? e) (if (sem-find e vs) #t #f) (if (pair? e) (sem-hasl e vs) #f)))
+  (def (sem-hasl l vs) (if (null? l) #f (if (sem-has (hd l) vs) #t (sem-hasl (tl l) vs))))
+  (def (sem-var a vs) (match a [('cv v) (sem-find v vs)] [_ (if (atom? a) (sem-find a vs) #f)]))
+  (def sem-tab (atom-map!))
+  (def (sem-lemma! f . ls) (insert! sem-tab f ls))
+  (def (sem-atom f args j vs acc)
+    (if (null? args) acc
+      (begin
+        (def pr (sem-var (hd args) vs))
+        (def step (if pr (list 'Lsyl (nth j (lookup sem-tab f)) pr) #f))
+        (sem-atom f (tl args) {j + 1} vs (if step (if (null? acc) step (list 'bitrd acc step)) acc)))))
+  (def (sem-directl ls args j vs) (if (null? args) #t
+    (if (if (sem-var (hd args) vs) (def? (nth j ls)) (not (sem-has (hd args) vs))) (sem-directl ls (tl args) {j + 1} vs) #f)))
+  (def (sem-direct? f args vs) (def ls (lookup sem-tab f)) (if (def? ls) (sem-directl ls args 0 vs) #f))
+  (def (sem-assq k al) (if (null? al) #undef (if {(hd (hd al)) == k} (hd (tl (hd al))) (sem-assq k (tl al)))))
+  (def (sem-subst e al) (if (atom? e) (begin (def r (sem-assq e al)) (if (def? r) r e))
+    (if (pair? e) (cons (hd e) (map (fn (x) (sem-subst x al)) (tl e))) e)))
+  (def (sem-app a b) (if (null? a) b (cons (hd a) (sem-app (tl a) b))))
+  (def sem-ctr (ref! 0))
+  (def (sem-fresh) (set! sem-ctr {(get! sem-ctr) + 1}) (string->atom (string-append "_sem" (->string (get! sem-ctr)))))
+  (def (sem-unfold f args) (match (get-decl f)
+    [('def _ bis _ _ ds val) (sem-subst val (sem-app (map (fn (bi a) (list (hd bi) a)) bis args)
+      (map (fn (dv) (list (hd dv) (sem-fresh))) ds)))]
+    [_ (error (string-append "cannot unfold " (->string f)))]))
+  (def (sem-cong e vs)
+    (if (not (sem-has e vs)) 'biidd
+      (match e
+        [('wa a b) (list 'aneqd (sem-cong a vs) (sem-cong b vs))]
+        [('or a b) (list 'oreqd (sem-cong a vs) (sem-cong b vs))]
+        [('wi a b) (list 'imeqd (sem-cong a vs) (sem-cong b vs))]
+        [('wb a b) (list 'bieqd (sem-cong a vs) (sem-cong b vs))]
+        [('wn a) (list 'noteqd (sem-cong a vs))]
+        [('wex _ a) (list 'exeqd (sem-cong a vs))]
+        [('wal _ a) (list 'aleqd (sem-cong a vs))]
+        [('wceq a b) (list 'sem_ceqd (sem-ccong a vs) (sem-ccong b vs))]
+        [('wcel a b) (if (sem-has b vs) (error "variable in a membership class") (list 'sem_celA (sem-ccong a vs)))]
+        [(f . args) (if (sem-direct? f args vs) (sem-atom f args 0 vs ()) (sem-cong (sem-unfold f args) vs))])))
+  (def (sem-ccong e vs)
+    (if (not (sem-has e vs)) 'sem_ceqidd
+      (match e
+        [('cv v) (list 'Lsyl 'sem_cvEq (sem-find v vs))]
+        [('ir_pair a b) (list 'sem_pairEqd (sem-ccong a vs) (sem-ccong b vs))]
+        [(f . args) (sem-ccong (sem-unfold f args) vs)])))
+  (def (sem-body x) (nth 6 (get-decl x)))
+  (def (sem-cong1 x v) (fresh (sem-cong (sem-body x) (list (list v 'Lid)))))
+  (sem-lemma! 'zOp 'opCongA 'opCongB 'opCongP)
+  (sem-lemma! 'zEmpty 'emptyCong)
+  (sem-lemma! 'upair #undef #undef 'upCongU)
+  (sem-lemma! 'yT1 'sem_t1C)
+  (sem-lemma! 'ir_state 'sem_stCp 'sem_stCb 'sem_stCg 'sem_stCw 'sem_stCq 'sem_stCs)
+  (sem-lemma! 'ir_look 'sem_lookCg 'sem_lookCi)
+  (sem-lemma! 'yJmp #undef #undef 'sem_jmpCe)
+  (sem-lemma! 'ir_opTy #undef 'sem_opTyCf)
+  (sem-lemma! 'ir_gate #undef #undef 'sem_gateCf)
+  (sem-lemma! 'ir_opG #undef 'sem_opGCf 'sem_opGCq)
+  (sem-lemma! 'ir_opR #undef 'sem_opRCf 'sem_opRCq)
+  (sem-lemma! 'ir_effG #undef #undef 'sem_effGCf 'sem_effGCq)
+  (sem-lemma! 'ir_effR #undef 'sem_effRCf 'sem_effRCq)
+};
+
+theorem sem_cvEq (a b: set): $ a =s b -> a = b $ = '(bi2i mSetEq);
+theorem sem_ceqidd (G: wff) (A: class): $ G -> A = A $ = '(La1i mEqId);
+theorem sem_pairEqd (G: wff) (A B C D: class) (h1: $ G -> A = C $) (h2: $ G -> B = D $): $ G -> ir_pair A B = ir_pair C D $ =
+  '(sylc ir_pairEq h1 h2);
+theorem sem_ceqd (G: wff) (A B C D: class) (h1: $ G -> A = C $) (h2: $ G -> B = D $): $ G -> (A = B <-> C = D) $ =
+  '(ibid (exp @ sylc ir_eqtr (sylc ir_eqtr (Lsyl ir_eqcom (Lsyl h1 anl)) anr) (Lsyl h2 anl))
+    (exp @ sylc ir_eqtr (sylc ir_eqtr (Lsyl h1 anl) anr) (Lsyl ir_eqcom (Lsyl h2 anl))));
+theorem sem_celA (G: wff) (A B C: class) (h: $ G -> A = B $): $ G -> (A e. C <-> B e. C) $ =
+  (fresh '(exeqd @ aneq1d @ sem_ceqd sem_ceqidd h));
+theorem sem_t1C (w w2: set): $ w =s w2 -> (yT1 w <-> yT1 w2) $ = (sem-cong1 'yT1 'w);
+theorem sem_stCp (p b g w q s p2: set): $ p =s p2 -> (ir_state p b g w q s <-> ir_state p2 b g w q s) $ = (sem-cong1 'ir_state 'p);
+theorem sem_stCb (p b g w q s b2: set): $ b =s b2 -> (ir_state p b g w q s <-> ir_state p b2 g w q s) $ = (sem-cong1 'ir_state 'b);
+theorem sem_stCg (p b g w q s g2: set): $ g =s g2 -> (ir_state p b g w q s <-> ir_state p b g2 w q s) $ = (sem-cong1 'ir_state 'g);
+theorem sem_stCw (p b g w q s w2: set): $ w =s w2 -> (ir_state p b g w q s <-> ir_state p b g w2 q s) $ = (sem-cong1 'ir_state 'w);
+theorem sem_stCq (p b g w q s q2: set): $ q =s q2 -> (ir_state p b g w q s <-> ir_state p b g w q2 s) $ = (sem-cong1 'ir_state 'q);
+theorem sem_stCs (p b g w q s s2: set): $ s =s s2 -> (ir_state p b g w q s <-> ir_state p b g w q s2) $ = (sem-cong1 'ir_state 's);
+theorem sem_lookCg (g i x g2: set): $ g =s g2 -> (ir_look g i x <-> ir_look g2 i x) $ = (sem-cong1 'ir_look 'g);
+theorem sem_lookCi (g i x i2: set): $ i =s i2 -> (ir_look g i x <-> ir_look g i2 x) $ = (sem-cong1 'ir_look 'i);
+theorem sem_jmpCe (o v e e2: set): $ e =s e2 -> (yJmp o v e <-> yJmp o v e2) $ = (sem-cong1 'yJmp 'e);
+theorem sem_opTyCf (P: class) (f q r f2: set): $ f =s f2 -> (ir_opTy P f q r <-> ir_opTy P f2 q r) $ = (sem-cong1 'ir_opTy 'f);
+theorem sem_gateCf (V P: class) (f x f2: set): $ f =s f2 -> (ir_gate V P f x <-> ir_gate V P f2 x) $ = (sem-cong1 'ir_gate 'f);
+theorem sem_opGCf (V: class) (f q f2: set): $ f =s f2 -> (ir_opG V f q <-> ir_opG V f2 q) $ = (sem-cong1 'ir_opG 'f);
+theorem sem_opGCq (V: class) (f q q2: set): $ q =s q2 -> (ir_opG V f q <-> ir_opG V f q2) $ = (sem-cong1 'ir_opG 'q);
+theorem sem_opRCf (V: class) (f q x f2: set): $ f =s f2 -> (ir_opR V f q x <-> ir_opR V f2 q x) $ = (sem-cong1 'ir_opR 'f);
+theorem sem_opRCq (V: class) (f q x q2: set): $ q =s q2 -> (ir_opR V f q x <-> ir_opR V f q2 x) $ = (sem-cong1 'ir_opR 'q);
+theorem sem_effGCf (V P: class) (f q f2: set): $ f =s f2 -> (ir_effG V P f q <-> ir_effG V P f2 q) $ = (sem-cong1 'ir_effG 'f);
+theorem sem_effGCq (V P: class) (f q q2: set): $ q =s q2 -> (ir_effG V P f q <-> ir_effG V P f q2) $ = (sem-cong1 'ir_effG 'q);
+theorem sem_effRCf (V: class) (f q d f2: set): $ f =s f2 -> (ir_effR V f q d <-> ir_effR V f2 q d) $ = (sem-cong1 'ir_effR 'f);
+theorem sem_effRCq (V: class) (f q d q2: set): $ q =s q2 -> (ir_effR V f q d <-> ir_effR V f q2 d) $ = (sem-cong1 'ir_effR 'q);
+theorem sem_termCs (V P: class) (s o s2: set): $ s =s s2 -> (ir_term V P s o <-> ir_term V P s2 o) $ = (sem-cong1 'ir_term 's);
+
+theorem sem_eexd {x: set} (G b: wff) (a: wff x) (h: $ G -> a -> b $): $ G -> E. x a -> b $ = '(Lcom12 @ eex @ Lcom12 h);
+theorem sem_getd {y: set} (t: set) (G: wff) (p: wff y) (q: wff) (h: $ y =s t -> G -> p -> q $): $ G -> A. y p -> q $ =
+  '(Lcom12 @ get @ com23 h);
+theorem sem_exK {x: set} (a: wff): $ E. x a <-> a $ = '(ibii (eex Lid) iex);
+theorem sem_orF (G a b: wff) (h: $ G -> ~ b $): $ G -> (a \/ b <-> a) $ = '(ibid (eord idd (Lsyl absurd h)) (La1i orl));
+theorem sem_orFl (G a b: wff) (h: $ G -> ~ a $): $ G -> (a \/ b <-> b) $ = '(ibid (eord (Lsyl absurd h) idd) (La1i orr));
+theorem sem_orN (G a b: wff) (h1: $ G -> ~ a $) (h2: $ G -> ~ b $): $ G -> ~ (a \/ b) $ = '(sylibr notor (iand h1 h2));
+theorem sem_anTl (G a b: wff) (h: $ G -> a $): $ G -> (a /\ b <-> b) $ = '(ibid (La1i anr) (exp @ iand (Lsyl h anl) anr));
+theorem sem_nanl (G a b: wff) (h: $ G -> ~ a $): $ G -> ~ (a /\ b) $ = '(Lsyl (con3 anl) h);
+theorem sem_nanr (G a b: wff) (h: $ G -> ~ b $): $ G -> ~ (a /\ b) $ = '(Lsyl (con3 anr) h);
+theorem sem_refl (G a b c: wff) (h: $ G -> ~ a $): $ G -> a /\ b -> c $ = '(syl5 anl (Lsyl absurd h));
+
+theorem sem_opI (a b c d p q: set): $ zOp a b p -> zOp c d q -> p =s q -> a =s c /\ b =s d $ =
+  '(exp @ exp @ sylc opInject anll (mpbird (Lsyl opCongP anr) anlr));
+do {
+  (def (sem-sr k pf) (list 'Lmpd k (list 'sylc 'sem_opI (list 'Lsyl pf 'anl) (list 'Lsyl pf 'anr))))
+  (def sem-r1 (sem-sr 'eqidd 'anr))
+  (def sem-r2 (sem-sr (list 'Lsyl 'anr sem-r1) 'anlr))
+  (def sem-r3 (sem-sr (list 'Lsyl 'anr sem-r2) 'anllr))
+  (def sem-r4 (sem-sr (list 'Lsyl 'anr sem-r3) 'an3l))
+};
+--| States are determined by their components
+theorem ir_stateInj (p b g w q s p2 b2 g2 w2 q2: set): $ ir_state p b g w q s -> ir_state p2 b2 g2 w2 q2 s ->
+  p =s p2 /\ b =s b2 /\ g =s g2 /\ w =s w2 /\ q =s q2 $ =
+  (fresh '(eex @ eex @ eex @ sem_eexd @ sem_eexd @ sem_eexd @ exp @
+    iand (iand (iand (iand (Lsyl anl ,sem-r1) (Lsyl anl ,sem-r2)) (Lsyl anl ,sem-r3)) (Lsyl anl ,sem-r4)) (Lsyl anr ,sem-r4)));
+theorem ir_stateExists {s: set} (p b g w q: set): $ E. s ir_state p b g w q s $ =
+  (fresh '(eex (mpi orderedPairExists @ sem_eexd @ exp @ mpi orderedPairExists @ sem_eexd @ exp @
+    mpi orderedPairExists @ sem_eexd @ exp @ Lsyl (put @ exp @ mpbird (Lsyl sem_stCs anl) anr) @ Lsyl iex @ Lsyl iex iex)
+    orderedPairExists));
+theorem ir_startState {z w n: set} (b e s: set):
+  $ ir_start b e s <-> E. z E. w E. n (zEmpty z /\ zEmpty n /\ ir_last e w /\ ir_state z b e w n s) $ = 'biid;
+
+--| A formula over the components of a state `s` holds for the components of `s`
+do {
+  (def (sem-rn k e) (if {k = 0} e (list 'Lsyl (sem-rn {k - 1} e) 'anr)))
+  (def sem-ex5vs (list (list 'p2 (sem-rn 4 'anl)) (list 'b2 (sem-rn 3 'anl)) (list 'g2 (sem-rn 2 'anl))
+    (list 'w2 (sem-rn 1 'anl)) (list 'q2 'anl)))
+};
+theorem sem_ex5 {p2 b2 g2 w2 q2: set} (p b g w q s: set) (A: wff p2 b2 g2 w2 q2) (B: wff)
+  (h: $ p2 =s p /\ b2 =s b /\ g2 =s g /\ w2 =s w /\ q2 =s q -> (A <-> B) $):
+  $ ir_state p b g w q s -> (E. p2 E. b2 E. g2 E. w2 E. q2 (ir_state p2 b2 g2 w2 q2 s /\ A) <-> B) $ =
+  '(ibid (sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ exp @ mpbid (Lsyl h @ sylc ir_stateInj anrl anl) anrr)
+    (exp @ !! put p2 @ exp @ !! put b2 @ exp @ !! put g2 @ exp @ !! put w2 @ exp @ !! put q2 @ exp @
+      iand (mpbird ,(sem-cong '(ir_state p2 b2 g2 w2 q2 s) sem-ex5vs) (Lsyl anl ,(sem-rn 4 'anr)))
+        (mpbird (Lsyl h @ iand (iand (iand (iand ,(sem-rn 4 'anl) ,(sem-rn 3 'anl)) ,(sem-rn 2 'anl)) ,(sem-rn 1 'anl)) anl)
+          (Lsyl anr ,(sem-rn 4 'anr)))));
+do {
+  (def (sem-ln k n) (if {k = {n - 1}} 'anr (if {n = 2} 'anl (list 'Lsyl (sem-ln k {n - 1}) 'anl))))
+  (def (sem-strip k e) (if {k = 0} e (sem-strip {k - 1} (nth 2 e))))
+  (def sem-vs5 (list (list 'p (sem-ln 0 5)) (list 'b (sem-ln 1 5)) (list 'g (sem-ln 2 5)) (list 'w (sem-ln 3 5)) (list 'q (sem-ln 4 5))))
+  (def (sem-at x) (fresh (list 'sem_ex5 (sem-cong (nth 2 (sem-strip 5 (sem-body x))) sem-vs5))))
+};
+theorem sem_stepAt {f a k i x y c m n z h u v: set} (V P: class) (s d p b g w q: set): $ ir_state p b g w q s -> (ir_step V P s d <-> (
+    zEmpty p /\ E. f E. a E. k E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ ir_state y c g w m d /\
+      (b = ir_op f a k /\ c = ir_pair a (ir_kOp f k) \/ b = ir_eff f a k /\ c = ir_pair a (ir_kEff f k) \/
+       b = ir_jmp f a /\ c = ir_pair a (ir_kJmp f))) \/
+    yT1 p /\ E. i E. a E. k E. x E. c E. m (b = ir_pair (ir_pair i a) k /\ ir_look g i x /\ c = ir_pair a k /\ zOp x q m /\
+      ir_state p c g w m d) \/
+    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kOp f k) /\ ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x /\
+      E. z E. h E. n (zEmpty z /\ zOp x g h /\ zEmpty n /\ ir_state z k h w n d))) \/
+    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kEff f k) /\ ir_effG V P f q /\ E. u (ir_effR V f q u /\
+      E. z E. n (zEmpty z /\ zEmpty n /\ ir_state z k g u n d))) \/
+    zEmpty p /\ E. i E. a E. k E. v (b = ir_br i a k /\ ir_look g i v /\
+      (wNum V c1 c1 v /\ ir_state p a g w q d \/ wNum V c1 cz v /\ ir_state p k g w q d)))) $ = (sem-at 'ir_step);
+theorem sem_termAt {f k i a v x u: set} (V P: class) (s o p b g w q: set): $ ir_state p b g w q s -> (ir_term V P s o <-> (
+    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kOp f k) /\ ~ (ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x)) /\ yU o) \/
+    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kEff f k) /\ ~ (ir_effG V P f q /\ E. u ir_effR V f q u) /\ yU o) \/
+    zEmpty p /\ E. i E. a E. k E. v (b = ir_br i a k /\ ir_look g i v /\ ~ wNum V c1 c1 v /\ ~ wNum V c1 cz v /\ yU o) \/
+    yT1 p /\ E. i E. v (b = ir_pair cz (ir_kJmp i) /\ ir_look g i v /\ yJmp o v q) \/
+    zEmpty p /\ E. i E. v (b = ir_exit i /\ ir_look g i v /\ yExit V o v))) $ = (sem-at 'ir_term);
+
+theorem ir_intStep (V P: class) (s d: set): $ yStep (ir_int V P) s d <-> ir_step V P s d $ =
+  (fresh (list 'ir_relStep (list 'exp (sem-cong (sem-body 'ir_step) '((s anl) (d anr))))));
+theorem ir_outUnfold {d: set} (V P: class) (s o: set):
+  $ ir_out V P s o <-> ir_term V P s o \/ E. d (ir_step V P s d /\ ir_out V P d o) $ =
+  (fresh '(ibii
+    (eex @ Lmpd (Lsyl ir_reachCases anl) @ eord
+      (exp @ Lsyl orl @ mpbird (Lsyl sem_termCs anr) (Lsyl anr anl))
+      (syl6 orr @ eximd @ exp @ iand (Lsyl (bi1i ir_intStep) anrl) (Lsyl iex (iand anrr (Lsyl anr anl)))))
+    (eor
+      (put @ exp @ iand (mpbird (Lsyl reachCongR anl) (La1i reachRefl)) (mpbird (Lsyl sem_termCs anl) anr))
+      (eex @ imp @ eximd @ exp @ iand (sylc reachCons (Lsyl (bi2i ir_intStep) anl) anrl) anrr))));
+
+theorem sem_graphRun {x y t: set} (c o: set) (F: wff x y) (K: wff) (h: $ x =s c /\ y =s o -> (F <-> K) $):
+  $ yRun {t | A. x A. y (zOp x y t -> F)} c o <-> K $ =
+  (fresh '(ibii
+    (eex @ Lmpd anl @ rsyl (Lsyl (bi1i (clabE @ aleqd @ aleqd @ imeq1d opCongP)) anr) @ get @ sem_getd @ exp @ exp @ exp @
+      mpbid (Lsyl h @ iand (Lsyl anlr anl) (Lsyl anll anl))
+        (Lmpd (mpbird (bitrd (Lsyl opCongA (Lsyl anlr anl)) (Lsyl opCongB (Lsyl anll anl))) anr) (Lsyl anr anl)))
+    (mpi orderedPairExists @ eximd @ exp @ iand anr @ sylibr (clabE @ aleqd @ aleqd @ imeq1d opCongP) @ iald @ iald @ exp @
+      mpbird (Lsyl h @ iand (Lsyl eqcom (Lsyl anl (sylc opInject anlr anr))) (Lsyl eqcom (Lsyl anr (sylc opInject anlr anr))))
+        (Lsyl anl anl))));
+theorem ir_denRun {v e q b s: set} (V P: class) (c o: set):
+  $ yRun (ir_den V P) c o <-> E. v E. e (zOp v e c /\ E. q E. b (ir_block v q b e. P /\ ir_typed V P e q /\
+    E. s (ir_start b e s /\ ir_out V P s o))) $ =
+  (fresh (list 'sem_graphRun (sem-cong (nth 2 (nth 2 (nth 2 (nth 2 (sem-body 'ir_den))))) '((c anl) (o anr)))));
+theorem sem_machMem (V P: class) (t: set): $ t ec. ir_machine V P <-> ir_valid P /\ t ec. ir_den V P $ =
+  (fresh '(clabE @ aneq2d clCong));
+theorem ir_machineRun (V P: class) (c o: set): $ yRun (ir_machine V P) c o <-> ir_valid P /\ yRun (ir_den V P) c o $ =
+  (fresh '(bitr (exeqi @ aneq2i sem_machMem) @ ibii
+    (iand (eex @ Lsyl anl anr) (eximi @ iand anl (Lsyl anr anr)))
+    (imp @ eximd @ exp @ iand anrl (iand anl anrr))));
+theorem ir_entMem {v e q b: set} (V P: class) (c: set):
+  $ c ec. ir_ent V P <-> E. v E. e (zOp v e c /\ E. q E. b (ir_block v q b e. P /\ ir_typed V P e q)) $ =
+  (fresh (list 'clabE (sem-cong (nth 2 (sem-body 'ir_ent)) '((c Lid)))));
+theorem ir_domMem {q b: set} (P: class) (v: set): $ v ec. ir_dom P <-> E. q E. b ir_block v q b e. P $ =
+  (fresh (list 'clabE (sem-cong (nth 2 (sem-body 'ir_dom)) '((v Lid)))));
+
+theorem sem_bInj (b: set) (S T: class): $ b = S -> b = T -> S = T $ = '(exp @ sylc ir_eqtr (Lsyl ir_eqcom anl) anr);
+theorem sem_bNe (b: set) (S T: class) (h: $ ~ S = T $): $ b = S -> ~ b = T $ = '(mtd (La1i h) sem_bInj);
+theorem sem_bNe2 (b: set) (S T: class) (h: $ ~ T = S $): $ b = S -> ~ b = T $ = '(mtd (La1i h) (Lcom12 sem_bInj));
+theorem sem_t1Ne (p: set): $ yT1 p -> ~ zEmpty p $ = (fresh '(eex @ Lsyl (Lcon2 emptyNo) (Lsyl upLeft anr)));
+theorem sem_ph01 (p: set) (X: wff): $ zEmpty p -> ~ (yT1 p /\ X) $ = '(Lcon2 (Lsyl sem_t1Ne anl));
+theorem sem_ph10 (p: set) (X: wff): $ yT1 p -> ~ (zEmpty p /\ X) $ = '(Lsyl (con3 anl) sem_t1Ne);
+
+--| One-point transport of the quantified code components
+theorem sem_exT1 {x: set} (f: set) (G: wff) (B: wff x) (T U: wff) (hi: $ G -> B -> x =s f $)
+  (hc: $ x =s f -> (B <-> U) $) (ht: $ G -> (U <-> T) $): $ G -> (E. x B <-> T) $ =
+  '(ibid (sem_eexd @ exp @ mpbid (Lsyl ht anl) (mpbid (Lsyl hc (sylc hi anl anr)) anr))
+    (exp @ !! put x @ exp @ mpbird (Lsyl hc anl) (mpbird (Lsyl ht anrl) anrr)));
+theorem sem_exT2 {x y: set} (f k: set) (G: wff) (B: wff x y) (T U: wff) (hi: $ G -> B -> x =s f /\ y =s k $)
+  (hc: $ x =s f /\ y =s k -> (B <-> U) $) (ht: $ G -> (U <-> T) $): $ G -> (E. x E. y B <-> T) $ =
+  '(ibid (sem_eexd @ sem_eexd @ exp @ mpbid (Lsyl ht anl) (mpbid (Lsyl hc (sylc hi anl anr)) anr))
+    (exp @ !! put x @ exp @ !! put y @ exp @ mpbird (Lsyl hc (iand (Lsyl anl anr) anl))
+      (mpbird (Lsyl ht (Lsyl anl (Lsyl anr anr))) (Lsyl anr (Lsyl anr anr)))));
+theorem sem_exT3 {x y z: set} (f a k: set) (G: wff) (B: wff x y z) (T U: wff) (hi: $ G -> B -> x =s f /\ y =s a /\ z =s k $)
+  (hc: $ x =s f /\ y =s a /\ z =s k -> (B <-> U) $) (ht: $ G -> (U <-> T) $): $ G -> (E. x E. y E. z B <-> T) $ =
+  '(ibid (sem_eexd @ sem_eexd @ sem_eexd @ exp @ mpbid (Lsyl ht anl) (mpbid (Lsyl hc (sylc hi anl anr)) anr))
+    (exp @ !! put x @ exp @ !! put y @ exp @ !! put z @ exp @
+      mpbird (Lsyl hc (iand (iand (Lsyl anl (Lsyl anr anr)) (Lsyl anl anr)) anl))
+      (mpbird (Lsyl ht (Lsyl anl (Lsyl anr (Lsyl anr anr)))) (Lsyl anr (Lsyl anr (Lsyl anr anr))))));
+
+--| Code data: distinct tags and injectivity
+do {
+  (def (sem-nS k) (if {k = 0} 'ir_czIsSet (list 'ir_pairIsSet 'ir_czIsSet (sem-nS {k - 1}))))
+  (def sem-S2 '(ir_pairIsSet ir_setIsSet ir_setIsSet))
+  (def sem-S3 (list 'ir_pairIsSet 'ir_setIsSet sem-S2))
+  (def sem-tKO (list 'ir_pairIsSet 'ir_czIsSet sem-S2))
+  (def sem-tKE (list 'ir_pairIsSet (sem-nS 1) sem-S2))
+  (def sem-tKJ (list 'ir_pairIsSet (sem-nS 2) 'ir_setIsSet))
+  (def (sem-numne i j) (if {i = 0} '(mt ir_eqcom (ir_pairNeCz ir_czIsSet))
+    (list 'sem_tlNe 'ir_czIsSet (sem-nS {i - 1}) 'ir_czIsSet (sem-nS {j - 1}) (sem-numne {i - 1} {j - 1}))))
+};
+theorem sem_hdNe (A B C D: class) (ha: $ ir_isSet A $) (hb: $ ir_isSet B $) (hc: $ ir_isSet C $) (hd: $ ir_isSet D $)
+  (h: $ ~ A = C $): $ ~ ir_pair A B = ir_pair C D $ = '(mt (Lsyl anl (ir_pairInjC ha hb hc hd)) h);
+theorem sem_tlNe (A B C D: class) (ha: $ ir_isSet A $) (hb: $ ir_isSet B $) (hc: $ ir_isSet C $) (hd: $ ir_isSet D $)
+  (h: $ ~ B = D $): $ ~ ir_pair A B = ir_pair C D $ = '(mt (Lsyl anr (ir_pairInjC ha hb hc hd)) h);
+theorem sem_n01: $ ~ cz = ir_n1 $ = (sem-numne 0 1);
+theorem sem_n02: $ ~ cz = ir_n2 $ = (sem-numne 0 2);
+theorem sem_n03: $ ~ cz = ir_n3 $ = (sem-numne 0 3);
+theorem sem_n04: $ ~ cz = ir_n4 $ = (sem-numne 0 4);
+theorem sem_n12: $ ~ ir_n1 = ir_n2 $ = (sem-numne 1 2);
+theorem sem_n13: $ ~ ir_n1 = ir_n3 $ = (sem-numne 1 3);
+theorem sem_n14: $ ~ ir_n1 = ir_n4 $ = (sem-numne 1 4);
+theorem sem_n23: $ ~ ir_n2 = ir_n3 $ = (sem-numne 2 3);
+theorem sem_n24: $ ~ ir_n2 = ir_n4 $ = (sem-numne 2 4);
+theorem sem_n34: $ ~ ir_n3 = ir_n4 $ = (sem-numne 3 4);
+theorem sem_neOE (f a k x y z: set): $ ~ ir_op f a k = ir_eff x y z $ = (list 'sem_hdNe (sem-nS 0) sem-S3 (sem-nS 1) sem-S3 'sem_n01);
+theorem sem_neOB (f a k x y z: set): $ ~ ir_op f a k = ir_br x y z $ = (list 'sem_hdNe (sem-nS 0) sem-S3 (sem-nS 2) sem-S3 'sem_n02);
+theorem sem_neOJ (f a k x y: set): $ ~ ir_op f a k = ir_jmp x y $ = (list 'sem_hdNe (sem-nS 0) sem-S3 (sem-nS 3) sem-S2 'sem_n03);
+theorem sem_neOX (f a k x: set): $ ~ ir_op f a k = ir_exit x $ = (list 'sem_hdNe (sem-nS 0) sem-S3 (sem-nS 4) 'ir_setIsSet 'sem_n04);
+theorem sem_neEB (f a k x y z: set): $ ~ ir_eff f a k = ir_br x y z $ = (list 'sem_hdNe (sem-nS 1) sem-S3 (sem-nS 2) sem-S3 'sem_n12);
+theorem sem_neEJ (f a k x y: set): $ ~ ir_eff f a k = ir_jmp x y $ = (list 'sem_hdNe (sem-nS 1) sem-S3 (sem-nS 3) sem-S2 'sem_n13);
+theorem sem_neEX (f a k x: set): $ ~ ir_eff f a k = ir_exit x $ = (list 'sem_hdNe (sem-nS 1) sem-S3 (sem-nS 4) 'ir_setIsSet 'sem_n14);
+theorem sem_neBJ (f a k x y: set): $ ~ ir_br f a k = ir_jmp x y $ = (list 'sem_hdNe (sem-nS 2) sem-S3 (sem-nS 3) sem-S2 'sem_n23);
+theorem sem_neBX (f a k x: set): $ ~ ir_br f a k = ir_exit x $ = (list 'sem_hdNe (sem-nS 2) sem-S3 (sem-nS 4) 'ir_setIsSet 'sem_n24);
+theorem sem_neJX (f a x: set): $ ~ ir_jmp f a = ir_exit x $ = (list 'sem_hdNe (sem-nS 3) sem-S2 (sem-nS 4) 'ir_setIsSet 'sem_n34);
+theorem sem_neAKO (i a k f x: set): $ ~ ir_pair (ir_pair i a) k = ir_pair cz (ir_kOp f x) $ =
+  (list 'sem_hdNe sem-S2 'ir_setIsSet (sem-nS 0) sem-tKO '(ir_pairNeCz ir_setIsSet));
+theorem sem_neAKE (i a k f x: set): $ ~ ir_pair (ir_pair i a) k = ir_pair cz (ir_kEff f x) $ =
+  (list 'sem_hdNe sem-S2 'ir_setIsSet (sem-nS 0) sem-tKE '(ir_pairNeCz ir_setIsSet));
+theorem sem_neAKJ (i a k x: set): $ ~ ir_pair (ir_pair i a) k = ir_pair cz (ir_kJmp x) $ =
+  (list 'sem_hdNe sem-S2 'ir_setIsSet (sem-nS 0) sem-tKJ '(ir_pairNeCz ir_setIsSet));
+theorem sem_neKOKE (f k x y: set): $ ~ ir_pair cz (ir_kOp f k) = ir_pair cz (ir_kEff x y) $ =
+  (list 'sem_tlNe (sem-nS 0) sem-tKO (sem-nS 0) sem-tKE (list 'sem_hdNe (sem-nS 0) sem-S2 (sem-nS 1) sem-S2 'sem_n01));
+theorem sem_neKOKJ (f k x: set): $ ~ ir_pair cz (ir_kOp f k) = ir_pair cz (ir_kJmp x) $ =
+  (list 'sem_tlNe (sem-nS 0) sem-tKO (sem-nS 0) sem-tKJ (list 'sem_hdNe (sem-nS 0) sem-S2 (sem-nS 2) 'ir_setIsSet 'sem_n02));
+theorem sem_neKEKJ (f k x: set): $ ~ ir_pair cz (ir_kEff f k) = ir_pair cz (ir_kJmp x) $ =
+  (list 'sem_tlNe (sem-nS 0) sem-tKE (sem-nS 0) sem-tKJ (list 'sem_hdNe (sem-nS 1) sem-S2 (sem-nS 2) 'ir_setIsSet 'sem_n12));
+
+do {
+  (def (sem-flip pf) (list 'Lsyl 'eqcom pf))
+  (def (sem-inj3 tS)
+    (def s2 (list 'Lsyl (list 'ir_pairInjC 'ir_setIsSet sem-S2 'ir_setIsSet sem-S2) (list 'Lsyl 'anr (list 'ir_pairInjC tS sem-S3 tS sem-S3))))
+    (def s3 (list 'Lsyl 'ir_pairInj (list 'Lsyl 'anr s2)))
+    (list 'iand (list 'iand (sem-flip (list 'Lsyl '(bi1i mSetEq) (list 'Lsyl 'anl s2))) (sem-flip (list 'Lsyl 'anl s3)))
+      (sem-flip (list 'Lsyl 'anr s3))))
+  (def (sem-injK tS iS)
+    (def s3 (list 'Lsyl 'ir_pairInj (list 'Lsyl 'anr (list 'Lsyl (list 'ir_pairInjC iS sem-S2 iS sem-S2)
+      (list 'Lsyl 'anr (list 'ir_pairInjC 'ir_czIsSet tS 'ir_czIsSet tS))))))
+    (list 'iand (sem-flip (list 'Lsyl 'anl s3)) (sem-flip (list 'Lsyl 'anr s3))))
+};
+theorem sem_injO (f a k x y z: set): $ ir_op f a k = ir_op x y z -> x =s f /\ y =s a /\ z =s k $ = (sem-inj3 (sem-nS 0));
+theorem sem_injE (f a k x y z: set): $ ir_eff f a k = ir_eff x y z -> x =s f /\ y =s a /\ z =s k $ = (sem-inj3 (sem-nS 1));
+theorem sem_injB (f a k x y z: set): $ ir_br f a k = ir_br x y z -> x =s f /\ y =s a /\ z =s k $ = (sem-inj3 (sem-nS 2));
+theorem sem_injJ (i a x y: set): $ ir_jmp i a = ir_jmp x y -> x =s i /\ y =s a $ =
+  (begin (def s3 (list 'Lsyl 'ir_pairInj (list 'Lsyl 'anr (list 'ir_pairInjC (sem-nS 3) sem-S2 (sem-nS 3) sem-S2))))
+    (list 'iand (sem-flip (list 'Lsyl 'anl s3)) (sem-flip (list 'Lsyl 'anr s3))));
+theorem sem_injX (i x: set): $ ir_exit i = ir_exit x -> x =s i $ =
+  (sem-flip (list 'Lsyl '(bi1i mSetEq) (list 'Lsyl 'anr (list 'ir_pairInjC (sem-nS 4) 'ir_setIsSet (sem-nS 4) 'ir_setIsSet))));
+theorem sem_injA (i a k x y z: set): $ ir_pair (ir_pair i a) k = ir_pair (ir_pair x y) z -> x =s i /\ y =s a /\ z =s k $ =
+  (begin (def s1 (list 'ir_pairInjC sem-S2 'ir_setIsSet sem-S2 'ir_setIsSet)) (def s3 (list 'Lsyl 'ir_pairInj (list 'Lsyl 'anl s1)))
+    (list 'iand (list 'iand (sem-flip (list 'Lsyl 'anl s3)) (sem-flip (list 'Lsyl 'anr s3)))
+      (sem-flip (list 'Lsyl '(bi1i mSetEq) (list 'Lsyl 'anr s1)))));
+theorem sem_injKO (f k x y: set): $ ir_pair cz (ir_kOp f k) = ir_pair cz (ir_kOp x y) -> x =s f /\ y =s k $ = (sem-injK sem-tKO (sem-nS 0));
+theorem sem_injKE (f k x y: set): $ ir_pair cz (ir_kEff f k) = ir_pair cz (ir_kEff x y) -> x =s f /\ y =s k $ = (sem-injK sem-tKE (sem-nS 1));
+theorem sem_injKJ (i x: set): $ ir_pair cz (ir_kJmp i) = ir_pair cz (ir_kJmp x) -> x =s i $ =
+  (sem-flip (list 'Lsyl '(bi1i mSetEq) (list 'Lsyl 'anr (list 'Lsyl (list 'ir_pairInjC (sem-nS 2) 'ir_setIsSet (sem-nS 2) 'ir_setIsSet)
+    (list 'Lsyl 'anr (list 'ir_pairInjC 'ir_czIsSet sem-tKJ 'ir_czIsSet sem-tKJ))))));
+
+--| Shape lemmas. The context is `(state /\ phase) /\ b = shape`; every other disjunct of `sem_stepAt`, `sem_termAt`
+--| dies by the phase or by a tag, a disjunct is `(phase nEx depth shape)`, `d1` the first one of `ir_step`
+do {
+  (def (sem-len l) (if (null? l) 0 {1 + (sem-len (tl l))}))
+  (def (sem-init l) (if (null? (tl l)) () (cons (hd l) (sem-init (tl l)))))
+  (def (sem-last l) (if (null? (tl l)) (hd l) (sem-last (tl l))))
+  (def (sem-wrap n f p) (if {n = 0} p (list f (sem-wrap {n - 1} f p))))
+  (def (sem-none rs) (foldl (tl rs) (hd rs) (fn (acc r) (list 'sem_orN acc r))))
+  (def (sem-pick rs k h)
+    (def n (sem-len rs))
+    (if {n = 1} h
+      (if {k = {n - 1}} (list 'bitrd (list 'sem_orFl (sem-none (sem-init rs))) h)
+        (list 'bitrd (list 'sem_orF (sem-last rs)) (sem-pick (sem-init rs) k h)))))
+  (def sem-order '(O E B J X A KO KE KJ))
+  (def (sem-idx s l) (if {(hd l) == s} 0 {1 + (sem-idx s (tl l))}))
+  (def (sem-ne s t) (string->atom (string-append "sem_ne" (->string s) (->string t))))
+  (def (sem-bne s t) (if {(sem-idx s sem-order) < (sem-idx t sem-order)}
+    (list 'Lsyl (list 'sem_bNe (sem-ne s t)) 'anr) (list 'Lsyl (list 'sem_bNe2 (sem-ne t s)) 'anr)))
+  (def sem-stepD '((0 d1) (1 6 4 A) (1 2 2 KO) (1 2 2 KE) (0 4 2 B)))
+  (def sem-termD '((1 2 2 KO) (1 2 2 KE) (0 4 4 B) (1 2 2 KJ) (0 2 2 X)))
+  (def (sem-ref ph s d)
+    (if (not {(hd d) = ph}) (if {ph = 0} '(Lsyl sem_ph01 anlr) '(Lsyl sem_ph10 anlr))
+      (if {(nth 1 d) == 'd1}
+        (list 'sem_nanr (sem-wrap 7 'nexd (list 'sem_nanr (sem-none (map (fn (t) (list 'sem_nanl (sem-bne s t))) '(O E J))))))
+        (list 'sem_nanr (sem-wrap (nth 1 d) 'nexd (sem-wrap (nth 2 d) 'sem_nanl (sem-bne s (nth 3 d))))))))
+  (def (sem-refs ph s ds) (map (fn (d) (sem-ref ph s d)) ds))
+  (def (sem-dj e n k) (if {n = 1} e (if {k = {n - 1}} (nth 2 e) (sem-dj (nth 1 e) {n - 1} k))))
+  (def (sem-B x k m) (sem-strip m (nth 2 (sem-dj (nth 2 (sem-strip 5 (sem-body x))) 5 k))))
+  (def (sem-vsj names j m) (if (null? names) ()
+    (cons (list (hd names) (if {m = 1} 'Lid (sem-ln j m))) (sem-vsj (tl names) {j + 1} m))))
+  (def (sem-vsm names) (sem-vsj names 0 (sem-len names)))
+  (def (sem-drop d h) (if {d = 1} (list 'sem_anTl h) (list 'aneq1d (sem-drop {d - 1} h))))
+  --| The surviving disjunct `k` of `x`: its code components `names`, `nIn` inner existentials, code atom at `depth`
+  (def (sem-sv x k names nIn depth inj)
+    (def m (sem-len names))
+    (list 'bitrd '(sem_anTl anlr)
+      (list (nth m '(_ sem_exT1 sem_exT2 sem_exT3))
+        (sem-wrap nIn 'sem_eexd (list 'syl5 (sem-ln 0 {depth + 1}) (list 'Lsyl (list 'syl6 inj 'sem_bInj) 'anr)))
+        (sem-cong (sem-B x k m) (sem-vsm names))
+        (sem-wrap nIn 'exeqd (sem-drop depth 'anr)))))
+  (def (sem-d1 s idx inj)
+    (def (br t) (if {t == s} (list 'syl5 'anl (list 'Lsyl (list 'syl6 inj 'sem_bInj) 'anr)) (list 'sem_refl (sem-bne s t))))
+    (def or3 (sem-pick (map (fn (t) (list 'sem_nanl (sem-bne s t))) '(O E J)) idx '(sem_anTl anr)))
+    (list 'bitrd '(sem_anTl anlr) (list 'sem_exT3
+      (sem-wrap 4 'sem_eexd (list 'syl5 'anr (list 'eord (list 'eord (br 'O) (br 'E)) (br 'J))))
+      (sem-cong (sem-B 'ir_step 0 3) (sem-vsm '(f a k)))
+      (sem-wrap 4 'exeqd (list 'bitrd (list 'aneq2d or3) '(La1i anrass))))))
+  --| A jump has no third component: drop the dead branches, then the vacuous quantifier
+  (def (sem-j B) (if {(hd B) == 'wex} (list 'wex (nth 1 B) (sem-j (nth 2 B))) (list 'wa (nth 1 B) (nth 2 (nth 2 B)))))
+  (def sem-d1J
+    (def or3 (sem-pick (list (list 'sem_nanl (sem-bne 'J 'O)) (list 'sem_nanl (sem-bne 'J 'E)) 'biidd) 2 'biidd))
+    (list 'bitrd '(sem_anTl anlr) (list 'bitrd
+      (sem-wrap 2 'exeqd (list 'bitrd (sem-wrap 5 'exeqd (list 'aneq2d or3)) '(La1i sem_exK)))
+      (list 'sem_exT2
+        (sem-wrap 4 'sem_eexd '(syl5 anr (syl5 anl (Lsyl (syl6 sem_injJ sem_bInj) anr))))
+        (sem-cong (sem-j (sem-B 'ir_step 0 3)) (sem-vsm '(f a)))
+        (sem-wrap 4 'exeqd '(bitrd (aneq2d (sem_anTl anr)) (La1i anrass)))))))
+  (def (sem-shape at ds ph s k surv)
+    (fresh (list 'exp (list 'exp (list 'bitrd (list 'Lsyl at 'anll) (sem-pick (sem-refs ph s ds) k surv))))))
+  (def (sem-noshape at ds ph s) (fresh (list 'exp (list 'exp (list 'mtbird (list 'Lsyl at 'anll) (sem-none (sem-refs ph s ds)))))))
+  (def (sem-step ph s k surv) (sem-shape 'sem_stepAt sem-stepD ph s k surv))
+  (def (sem-term ph s k surv) (sem-shape 'sem_termAt sem-termD ph s k surv))
+};
+
+--| Steps and ending outcomes by the shape of the code
+theorem ir_stepOp {y c m n: set} (V P: class) (s d p b g w q f a k: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_op f a k ->
+    (ir_step V P s d <-> E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ c = ir_pair a (ir_kOp f k) /\ ir_state y c g w m d)) $ =
+  (sem-step 0 'O 0 (sem-d1 'O 0 'sem_injO));
+theorem ir_stepEff {y c m n: set} (V P: class) (s d p b g w q f a k: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_eff f a k ->
+    (ir_step V P s d <-> E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ c = ir_pair a (ir_kEff f k) /\ ir_state y c g w m d)) $ =
+  (sem-step 0 'E 0 (sem-d1 'E 1 'sem_injE));
+theorem ir_stepJmp {y c m n: set} (V P: class) (s d p b g w q i a: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_jmp i a ->
+    (ir_step V P s d <-> E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ c = ir_pair a (ir_kJmp i) /\ ir_state y c g w m d)) $ =
+  (sem-step 0 'J 0 sem-d1J);
+theorem ir_stepArg {x c m: set} (V P: class) (s d p b g w q i a k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair (ir_pair i a) k ->
+    (ir_step V P s d <-> E. x E. c E. m (ir_look g i x /\ c = ir_pair a k /\ zOp x q m /\ ir_state p c g w m d)) $ =
+  (sem-step 1 'A 1 (sem-sv 'ir_step 1 '(i a k) 3 4 'sem_injA));
+theorem ir_stepKOp {x z h n: set} (V P: class) (s d p b g w q f k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kOp f k) ->
+    (ir_step V P s d <-> ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x /\
+      E. z E. h E. n (zEmpty z /\ zOp x g h /\ zEmpty n /\ ir_state z k h w n d))) $ =
+  (sem-step 1 'KO 2 (sem-sv 'ir_step 2 '(f k) 0 2 'sem_injKO));
+theorem ir_stepKEff {u z n: set} (V P: class) (s d p b g w q f k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kEff f k) ->
+    (ir_step V P s d <-> ir_effG V P f q /\ E. u (ir_effR V f q u /\ E. z E. n (zEmpty z /\ zEmpty n /\ ir_state z k g u n d))) $ =
+  (sem-step 1 'KE 3 (sem-sv 'ir_step 3 '(f k) 0 2 'sem_injKE));
+theorem ir_stepBr {v: set} (V P: class) (s d p b g w q i k1 k2: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_br i k1 k2 ->
+    (ir_step V P s d <-> E. v (ir_look g i v /\ (wNum V c1 c1 v /\ ir_state p k1 g w q d \/ wNum V c1 cz v /\ ir_state p k2 g w q d))) $ =
+  (sem-step 0 'B 4 (sem-sv 'ir_step 4 '(i a k) 1 2 'sem_injB));
+theorem ir_stepKJmp (V P: class) (s d p b g w q i: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kJmp i) -> ~ ir_step V P s d $ = (sem-noshape 'sem_stepAt sem-stepD 1 'KJ);
+theorem ir_stepExit (V P: class) (s d p b g w q i: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_exit i -> ~ ir_step V P s d $ = (sem-noshape 'sem_stepAt sem-stepD 0 'X);
+
+theorem ir_termOp (V P: class) (s o p b g w q f a k: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_op f a k -> ~ ir_term V P s o $ = (sem-noshape 'sem_termAt sem-termD 0 'O);
+theorem ir_termEff (V P: class) (s o p b g w q f a k: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_eff f a k -> ~ ir_term V P s o $ = (sem-noshape 'sem_termAt sem-termD 0 'E);
+theorem ir_termJmp (V P: class) (s o p b g w q i a: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_jmp i a -> ~ ir_term V P s o $ = (sem-noshape 'sem_termAt sem-termD 0 'J);
+theorem ir_termArg (V P: class) (s o p b g w q i a k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair (ir_pair i a) k -> ~ ir_term V P s o $ = (sem-noshape 'sem_termAt sem-termD 1 'A);
+theorem ir_termKOp {x: set} (V P: class) (s o p b g w q f k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kOp f k) ->
+    (ir_term V P s o <-> ~ (ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x)) /\ yU o) $ =
+  (sem-term 1 'KO 0 (sem-sv 'ir_term 0 '(f k) 0 2 'sem_injKO));
+theorem ir_termKEff {u: set} (V P: class) (s o p b g w q f k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kEff f k) ->
+    (ir_term V P s o <-> ~ (ir_effG V P f q /\ E. u ir_effR V f q u) /\ yU o) $ =
+  (sem-term 1 'KE 1 (sem-sv 'ir_term 1 '(f k) 0 2 'sem_injKE));
+theorem ir_termBr {v: set} (V P: class) (s o p b g w q i k1 k2: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_br i k1 k2 ->
+    (ir_term V P s o <-> E. v (ir_look g i v /\ ~ wNum V c1 c1 v /\ ~ wNum V c1 cz v /\ yU o)) $ =
+  (sem-term 0 'B 2 (sem-sv 'ir_term 2 '(i a k) 1 4 'sem_injB));
+theorem ir_termKJmp {v: set} (V P: class) (s o p b g w q i: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kJmp i) -> (ir_term V P s o <-> E. v (ir_look g i v /\ yJmp o v q)) $ =
+  (sem-term 1 'KJ 3 (sem-sv 'ir_term 3 '(i) 1 2 'sem_injKJ));
+theorem ir_termExit {v: set} (V P: class) (s o p b g w q i: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_exit i -> (ir_term V P s o <-> E. v (ir_look g i v /\ yExit V o v)) $ =
+  (sem-term 0 'X 4 (sem-sv 'ir_term 4 '(i) 1 2 'sem_injX));

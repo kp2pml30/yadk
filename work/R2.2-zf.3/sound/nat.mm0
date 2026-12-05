@@ -1,0 +1,2 @@
+import "blocks.mm0";
+theorem ws_leNat (A B: class): $ ws_le A B -> pNat B -> pNat A $;

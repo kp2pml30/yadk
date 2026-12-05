@@ -1,0 +1,20 @@
+import "code.mm0";
+--| A fold value is the start or one edge after an earlier fold value
+theorem ws_foldInv (z: set) (R: class) (n v: set) {m u: set}:
+  $ foldVal z R n v -> v = z \/ E. m E. u (foldVal z R m u /\ iterEdge u v R) $;
+--| Label contexts
+theorem ws_lctxBase (F L R: class): $ ws_tys R -> ws_lctx F L R mz (seq_cons R bytes_empty) R $;
+theorem ws_lctxNil (F L R G Z: class): $ ws_lctx F L R mz G Z -> G = seq_cons R bytes_empty /\ Z = R $;
+theorem ws_lctxSeq (F L R Ls G Z: class): $ ws_lctx F L R Ls G Z -> ws_isSeq G /\ ws_isSet Ls /\ ws_isSet R $;
+theorem ws_lctxPush (F L R Ls G Z X T Zi O: class): $ ws_lctx F L R Ls G Z -> ws_isSet X -> ws_lok F L R G Z X T Zi O ->
+  ws_lctx F L R (ws_cons X Ls) (seq_cons T G) Zi $;
+theorem ws_lctxPop (F L R Ls G Z: class) {g z t o: set}: $ ws_lctx F L R Ls G Z -> ~ Ls = mz ->
+  E. g E. z E. t E. o (Ls = ws_cons (ws_fst Ls) (ws_snd Ls) /\ G = seq_cons t g /\ ws_isSeq g /\
+    ws_lctx F L R (ws_snd Ls) g z /\ ws_lok F L R g z (ws_fst Ls) t Z o) $;
+--| Frame contexts
+theorem ws_fctxBase (M Root: class): $ ws_isSet Root -> ws_fctx M Root mz Root $;
+theorem ws_fctxSet (M Root Fs R: class): $ ws_fctx M Root Fs R -> ws_isSet Fs /\ ws_isSet R /\ ws_isSet Root $;
+theorem ws_fctxPush (M Root Fs R X Rn: class): $ ws_fctx M Root Fs R -> ws_isSet X -> ws_fok M Root Fs R X Rn ->
+  ws_fctx M Root (ws_cons X Fs) Rn $;
+theorem ws_fctxPop (M Root Fs Rn: class) {r: set}: $ ws_fctx M Root Fs Rn -> ~ Fs = mz ->
+  E. r (Fs = ws_cons (ws_fst Fs) (ws_snd Fs) /\ ws_fctx M Root (ws_snd Fs) r /\ ws_fok M Root (ws_snd Fs) r (ws_fst Fs) Rn) $;

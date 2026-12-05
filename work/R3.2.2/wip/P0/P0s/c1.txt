@@ -1,0 +1,2 @@
+3 sorts, 889 term/def, 5203 ax/thm
+COMPILED bk/flow

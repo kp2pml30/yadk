@@ -1,0 +1,4 @@
+import "../../../lib/machine/bridge.mm0";
+import "../ops/ops.mm0";
+def Tb0 (A:class): class = $ pAdd A A $;
+def Tb1 (A:class): class = $ ms (Tb0 A) $;

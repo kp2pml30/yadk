@@ -1,0 +1,20 @@
+import "defs.mm1";
+
+-- Index arithmetic for `lw_idx J Q = 5 J + Q`. STUBS: replace each axiom by a proof without changing its statement
+axiom lw_fiveNat: $ pNat lw_five $;
+axiom lw_litNat: $ ((pNat mz /\ pNat u1) /\ (pNat u2 /\ pNat (Tb1 u1))) /\ pNat u4 $;
+axiom lw_s0: $ ms mz = u1 $;
+axiom lw_s1: $ ms u1 = u2 $;
+axiom lw_s2: $ ms u2 = Tb1 u1 $;
+axiom lw_s3: $ ms (Tb1 u1) = u4 $;
+axiom lw_s4: $ ms u4 = lw_five $;
+axiom lw_ltSucc (A Q: class): $ pNat A -> pNat Q -> (paLT A (ms Q) <-> paLT A Q \/ A = Q) $;
+axiom lw_lt5 (Q: class): $ pNat Q -> paLT Q lw_five -> ((Q = mz \/ Q = u1) \/ (Q = u2 \/ Q = Tb1 u1)) \/ Q = u4 $;
+axiom lw_lt3 (Q: class): $ pNat Q -> paLT Q (Tb1 u1) -> (Q = mz \/ Q = u1) \/ Q = u2 $;
+axiom lw_idxNat (J Q: class): $ pNat J -> pNat Q -> pNat (lw_idx J Q) $;
+axiom lw_idxInj (J Q K R: class): $ pNat J -> pNat Q -> pNat K -> pNat R -> paLT Q lw_five -> paLT R lw_five ->
+  lw_idx J Q = lw_idx K R -> J = K /\ Q = R $;
+axiom lw_idxSucc (J Q: class): $ pNat J -> pNat Q -> ms (lw_idx J Q) = lw_idx J (ms Q) $;
+axiom lw_idxWrap (J: class): $ pNat J -> ms (lw_idx J u4) = lw_idx (ms J) mz $;
+axiom lw_idxSplit (L I: class) {j q: set}: $ pNat I -> paLT I (lw_N L) -> E. j E. q (I = lw_idx j q /\ lw_seg L j q) $;
+axiom lw_segBound (L J Q: class): $ lw_seg L J Q -> pNat (lw_idx J Q) /\ paLT (lw_idx J Q) (lw_N L) $;

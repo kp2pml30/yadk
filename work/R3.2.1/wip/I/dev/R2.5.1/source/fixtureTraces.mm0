@@ -1,0 +1,6 @@
+import "../../R2.4.1/sys/event.mm0";
+
+def fix_oneTrace (tr:set) (B R D:class) (.e .t:set): wff =
+  $ E. e E. t (sys_writeEvent c1 B R D e /\ zOp e t tr /\ zEmpty t) $;
+def fix_twoTrace (tr:set) (B R D C S F:class) (.e .t:set): wff =
+  $ E. e E. t (sys_writeEvent c1 B R D e /\ zOp e t tr /\ fix_oneTrace t C S F) $;

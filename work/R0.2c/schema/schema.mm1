@@ -1,0 +1,44 @@
+import "../binders/binders.mm1";
+
+local def scAt (a: set) {x: set} (p: wff x): wff = $ pAll x (x = a -> p) $;
+local def scInv {x .a: set} (p: wff x): class = $ {a | finiteNat a /\ scAt a x p} $;
+theorem scMem (a: set) {x: set} (p: wff x): $ a ec. scInv x p <-> finiteNat a /\ scAt a x p $ =
+  '(!! mBeta z @ aneqd bFin @ !! aleqd x @ imeq2d @ imeq1d @ Lsyl bEq2 (bi2i mSetEq));
+theorem scBase {a x: set} (p: wff x): $ pSb mz x p -> zEmpty a -> a ec. scInv x p $ =
+  '(exp @ Lsyl (bi2i scMem) @ iand (Lsyl finiteZero anr)
+    (Lmpd (Lsyl mZeroBridge anr) @ Lmpd (Lsyl finiteZero anr) (Lsyl (!! eal a) anl)));
+
+theorem scDrop {x: set} (r: wff x): $ E. x (A. x r) -> A. x r $ = '(Lcon1 ax_10);
+theorem scClose {x: set} (a: set) (G: wff) (u v r: wff x)
+  (h: $ G -> u -> v -> x =s a -> A. x r $): $ G -> A. x u -> A. x v -> A. x r $ =
+  '(exp @ syl6 (Lsyl scDrop (mpi ax_6 exim)) @ Lsyl ax_4 @ imp @ Lsyl ax_4 @ !! iald x h);
+
+theorem scFiber {a b x: set} (p: wff x):
+  $ (finiteNat a /\ zSucc a b) -> (finiteNat x -> p -> pSb (ms x) x p) ->
+    (finiteNat x -> x = a -> p) -> x =s a -> scAt b x p $ =
+  '(exp @ exp @ exp @
+    Lmpd (mEqTrd (Lsyl mSuccBridge (Lsyl anr an3l)) (mSuccEqd (Lsyl bSym (Lsyl (bi2i mSetEq) anr)))) @
+    Lmpd (Lsyl (imp finiteStep) an3l) @ Lsyl (!! eal b) @
+    Lmpd (Lmpd (Lsyl (bi2i mSetEq) anr) (Lmpd (sylc (bi2d bFin) anr (Lsyl anl an3l)) anlr))
+         (Lmpd (sylc (bi2d bFin) anr (Lsyl anl an3l)) anllr));
+theorem scStep {a b x: set} (p: wff x):
+  $ pAll x (p -> pSb (ms x) x p) -> a ec. scInv x p -> zSucc a b -> b ec. scInv x p $ =
+  '(exp @ exp @ Lsyl (bi2i scMem) @ iand (sylc finiteStep (anld (Lsyl (bi1i scMem) anlr)) anr)
+    (Lmpd (anrd (Lsyl (bi1i scMem) anlr)) @ Lmpd anll @ Lsyl (! scClose x a _ _ _ _ scFiber)
+      (iand (anld (Lsyl (bi1i scMem) anlr)) anr)));
+
+theorem scInd {x: set} (p: wff x):
+  $ pSb mz x p -> pAll x (p -> pSb (ms x) x p) -> zIndC (scInv x p) $ =
+  '(exp @ iand (Lsyl (!! iald z scBase) anl) (Lsyl (!! iald a @ !! iald b scStep) anr));
+theorem scEvery {a x: set} (p: wff x): $ zIndC (scInv x p) -> pAll a (scAt a x p) $ =
+  '(!! iald a @ syl6 (Lsyl anr (bi1i scMem)) finiteInduction);
+theorem scPush {x: set} (g: wff) (r: wff x): $ (g -> A. x r) -> A. x (g -> r) $ =
+  '(casesd (exp @ Lsyl (!! alimi x ax_1) @ Lmpd anr anl) (La1i @ !! iald x absurd));
+theorem scDiagAt {a x: set} (p: wff x):
+  $ A. a (finiteNat a -> finiteNat x -> x = a -> p) -> finiteNat x -> p $ =
+  '(!! get a @ exp @ exp @ Lmpd (Lsyl (bi2i mSetEq) (Lsyl eqcom anll)) @ Lmpd anr @
+    Lmpd (sylc (bi2d bFin) anll anr) anlr);
+theorem scDiag {a x: set} (p: wff x): $ pAll a (scAt a x p) -> pAll x p $ =
+  '(Lsyl (!! alimi x scDiagAt) @ Lsyl alcom @ !! alimi a scPush);
+pub theorem pPeano5 {x: set} (p: wff x): $ pSb mz x p -> pAll x (p -> pSb (ms x) x p) -> pAll x p $ =
+  '(syl6 (Lsyl (!! scDiag a x) (!! scEvery a x)) scInd);

@@ -1,0 +1,6 @@
+import "elf.mm0";
+import "accept.mm0";
+import "../bk/enc.mm0";
+--| The writer accepts the code of `sum`, and its image is the literal `sx_elf`
+theorem sx_wrOk: $ wr_ok bk_T0 bk_Z0 bk_Z0 u1 (bk_code sx_L) $;
+theorem sx_image: $ bk_image sx_L = sx_elf $;

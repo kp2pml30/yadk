@@ -1,0 +1,2 @@
+import "../../lib/library/logic.mm1";
+theorem t3 {b: set} (P: wff b): $ E. b (E. b P) -> E. b P $ = '(!! eex b Lid);

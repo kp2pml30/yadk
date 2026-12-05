@@ -1,0 +1,41 @@
+import "sumDen.mm0";
+import "anyProg.mm0";
+--| The `any` values of a program as a class
+def any_T (P: class) (.x: set): class = $ {x | ir_anyVal P x} $;
+--| Code suffixes of `any_mainBody`
+def any_c12: class = $ ir_op (ir_fCast (ir_tCode any_sig1)) (ir_l1 ir_n1) (ir_jmp cz (ir_l1 ir_n1)) $;
+def any_c11: class = $ ir_br cz any_c12 (ir_exit cz) $;
+def any_c10: class = $ ir_op (ir_fIs (ir_tCode any_sig1)) (ir_l1 cz) any_c11 $;
+def any_c8: class = $ ir_eff (ir_eSet ir_tAny) (ir_l3 ir_n6 cz ir_n1) any_check $;
+def any_c7: class = $ ir_op (ir_fConst64 c1) cz any_c8 $;
+def any_c6: class = $ ir_op (ir_fToAny (ir_tCode any_sig2)) (ir_l1 cz) any_c7 $;
+def any_c5 (a2: set): class = $ ir_op (ir_fAddr a2 any_sig2) cz any_c6 $;
+def any_c4 (a2: set): class = $ ir_eff (ir_eSet ir_tAny) (ir_l3 ir_n3 cz ir_n1) (any_c5 a2) $;
+def any_c3 (a2: set): class = $ ir_op (ir_fConst64 cz) cz (any_c4 a2) $;
+def any_c2 (a2: set): class = $ ir_op (ir_fToAny (ir_tCode any_sig1)) (ir_l1 cz) (any_c3 a2) $;
+def any_c1 (a1 a2: set): class = $ ir_op (ir_fAddr a1 any_sig1) cz (any_c2 a2) $;
+--| The shallow outcomes of `main`, stage by stage: jump with the entry `[c, d]`, the checked cast, `is`, the read
+def any_jmp (o d c k .z .m .e: set): wff = $ yMk0 z (yMk d z m (yMk c m e (yJmp o k e))) $;
+def any_arm (P: class) (o x c d .k .b: set): wff =
+  $ yRes o (E. b x = ir_pair (ir_tCode any_sig1) b) k (x = ir_pair (ir_tCode any_sig1) k /\ E. b ir_block k any_sig1 b e. P)
+    (any_jmp o d c k) $;
+def any_tst (V P: class) (o x d .c .b: set): wff =
+  $ yRes o T. c (E. b x = ir_pair (ir_tCode any_sig1) b /\ wNum V c1 c1 c \/ ~ E. b x = ir_pair (ir_tCode any_sig1) b /\ wNum V c1 cz c)
+    (yBr V o c (any_arm P o x c d) (yExit V o c)) $;
+def any_rd (V P: class) (o i d h .x: set): wff = $ table_get V c64 (any_T P) o d h i x (any_tst V P o x d) $;
+def any_st2 (V P: class) (o i d h a2 .u .n .e: set): wff =
+  $ yRes o T. u (u = ir_pair (ir_tCode any_sig2) a2) (yConst V c64 c1 o n (table_set V c64 (any_T P) o d h n u e (any_rd V P o i e h))) $;
+--| What `main` of the `any` example does on index `i` and world `st`, in any word model
+def any_out (V: class) (th a0 a1 a2 o i st .u .z .d: set): wff =
+  $ yRes o T. u (u = ir_pair (ir_tCode any_sig1) a1) (yConst V c64 cz o z
+    (table_set V c64 (any_T (any_prog th a0 a1 a2)) o st th z u d (any_st2 V (any_prog th a0 a1 a2) o i d th a2))) $;
+--| An entry `<a0, [i, st]>` of `main`
+def any_entry (a0 c i st .e .r .n: set): wff = $ E. e E. r E. n (zOp a0 e c /\ zOp i r e /\ zOp st n r /\ zEmpty n) $;
+def any_body (V: class) (th a0 a1 a2 e o .x .r .st .n: set): wff =
+  $ yDec e (sW V) x r (yDec r yAnyT st n (yNil n (any_out V th a0 a1 a2 o x st))) $;
+--| On an entry `<a0, [i, st]>` of `main` with `i` a 64-bit word, the executed `any` example runs exactly to the
+--| outcomes of `any_out`, provided `a0` is apart from `a1` and `a2`
+theorem any_runEnt (V: class) (th a0 a1 a2 c o i st: set) (hL: $ sumLaws V $)
+  (hv: $ ir_valid (any_prog th a0 a1 a2) $):
+  $ ~ a0 =s a1 -> ~ a0 =s a2 -> any_entry a0 c i st -> wW V c64 i ->
+    (yRun (ir_machine V (any_prog th a0 a1 a2)) c o <-> any_out V th a0 a1 a2 o i st) $;

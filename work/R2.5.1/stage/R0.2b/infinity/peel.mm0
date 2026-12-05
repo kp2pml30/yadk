@@ -1,0 +1,12 @@
+import "bound.mm0";
+def iSerial (X .a .b: set): wff = $ A. a (a es. X -> E. b (a es. b /\ b es. X)) $;
+def iBelow (X u a .i: set): wff = $ A. i (i es. a -> i es. X -> i es. u) $;
+def iPeel (X u v .a: set): wff = $ A. a (a es. v <-> a es. X /\ iBelow X u a) $;
+def iGap (X u .a: set): wff = $ E. a (a es. X /\ ~a es. u) $;
+theorem serialExists (a: set) {X: set}: $ E. X (a es. X /\ iSerial X) $;
+theorem peelExists (X u: set) {v: set}: $ E. v iPeel X u v $;
+theorem peelUnique (X u v w: set): $ iPeel X u v -> iPeel X u w -> v =s w $;
+def iSubset (u w .i: set): wff = $ A. i (i es. u -> i es. w) $;
+theorem peelMonotone (X u v w t: set): $ iPeel X u v -> iPeel X w t -> iSubset u w -> iSubset v t $;
+theorem peelGap (X u v: set): $ iSerial X -> iPeel X u v -> iGap X u -> iGap X v $;
+theorem peelNew (X u v: set): $ iPeel X u v -> iGap X u -> iGap v u $;

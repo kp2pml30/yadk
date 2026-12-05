@@ -1,0 +1,21 @@
+import "succ.mm1";
+
+def zInsert (a k b .i: set): wff = $ A. i (i es. b <-> i es. a \/ i =s k) $;
+theorem insFits (a k t d: set) {i: set}:
+  $ (a es. d /\ t es. d /\ k es. t) -> A. i ((i es. a \/ i =s k) -> zUnionElt i d) $ =
+  '(iald @ eord (exp @ Lsyl zUnionI @ iand anr (anwl anll))
+    (exp @ Lsyl zUnionI @ iand (sylc memberFlip anr anlr) (anwl anlr)));
+theorem boundedInsert (a k D: set) {i b: set}:
+  $ A. i ((i es. a \/ i =s k) -> i es. D) -> E. b zInsert a k b $ =
+  '(mpi (! separate D b i $ i es. a \/ i =s k $) @ !! eximd b @ !! al2imi i @ Lsyl (Lcom12 bitr) bian1a);
+theorem coverInsert (a k t d D: set) {i b: set}:
+  $ (a es. d /\ t es. d /\ k es. t) -> A. i (zUnionElt i d -> i es. D) -> E. b zInsert a k b $ =
+  '(exp @ Lsyl (!! boundedInsert i b) @ sylc (!! al2imi i (Lcom12 imim2)) (Lsyl insFits anl) anr);
+theorem insDomain (a k t d: set) {b: set}: $ (a es. d /\ t es. d /\ k es. t) -> E. b zInsert a k b $ =
+  '(!! eex D (Lcom12 @ !! coverInsert i b) (!! ax_un D i w));
+theorem insTag (a k t: set) {b: set}: $ k es. t -> E. b zInsert a k b $ =
+  '(!! eex d (exp @ Lsyl insDomain @ iand (iand (Lsyl upLeft anl) (Lsyl upRight anl)) anr) (!! pairExists d));
+pub theorem insertExists (a k: set) {b: set}: $ E. b zInsert a k b $ =
+  '(!! eex t (Lsyl insTag anl) (!! ax_inf t y z));
+pub theorem insertAt (a k b i: set): $ zInsert a k b -> (i es. b <-> i es. a \/ i =s k) $ =
+  '(!! get j @ bi1d @ bieqd elemEq (bitrd (oreq1d elemEq) (oreq2d eqeq1)));

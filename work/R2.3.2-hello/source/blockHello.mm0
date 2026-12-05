@@ -1,0 +1,14 @@
+import "block.mm0";
+import "hello.mm0";
+import "lets.mm0";
+
+def block_hello (pc h tr:set) (B R D:class) (.s .o .t:set): class = $ block_code pc tr s o t (lets_hello s h o t B R D) $;
+def block_two (pc h tr:set) (B R D C S F:class) (.s .o .t:set): class = $ block_code pc tr s o t (lets_two s h o t B R D C S F) $;
+def block_helloDone (pc h:set) (R D:class) (.z .n .s .o .tr .c:set): wff = $ E. z E. n (z = mz /\ n = img_12 /\ E. s E. o E. tr E. c (block_config pc s c /\ yRun (block_hello pc h tr img_hello R D) c o /\ yX o z /\ fix_oneTrace tr img_hello R D)) $;
+theorem block_helloLift (pc h:set) (R D:class): $ hello_done h R D -> block_helloDone pc h R D $;
+theorem block_helloFull (pc h:set): $ block_helloDone pc h img_12 img_hello $;
+theorem block_helloShort (pc h:set): $ block_helloDone pc h img_5 (bytes_slice img_hello mz img_5) $;
+theorem block_helloZero (pc h:set): $ block_helloDone pc h mz bytes_empty $;
+theorem block_helloEintr (pc h:set): $ block_helloDone pc h sys_eintr bytes_empty $;
+def block_twoDone (pc h:set) (.z .f .u .s .o .tr .c:set): wff = $ E. z E. f E. u (z = mz /\ f = img_5 /\ u = c1 /\ E. s E. o E. tr E. c (block_config pc s c /\ yRun (block_two pc h tr img_head img_5 img_head img_tail img_5 img_tail) c o /\ yX o u /\ fix_twoTrace tr img_head img_5 img_head img_tail img_5 img_tail)) $;
+theorem block_twoFull (pc h:set): $ block_twoDone pc h $;

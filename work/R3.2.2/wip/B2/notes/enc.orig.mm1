@@ -1,0 +1,45 @@
+import "table.mm1";
+
+--| GPR fields
+axiom bk_hiLo (G: class): $ pNat G -> paLT G u10 -> (a64_bit (bk_hi G) /\ a64_low (bk_lo G)) /\ a64_gpr (bk_hi G) (bk_lo G) = G $;
+
+--| The ten octets of each slot form
+axiom bk_eMovRSeq (S D: class): $ pNat S -> paLT S u10 -> pNat D -> paLT D u10 -> bytes_seq (bk_eMovR S D) bk_ten $;
+axiom bk_eMovRAt (S D: class): $ x_at (bk_eMovR S D) mz = a64_rex (bk_hi S) (bk_hi D) /\
+  (x_at (bk_eMovR S D) u1 = Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u2))))) /\ x_at (bk_eMovR S D) u2 = a64_modrm (bk_lo S) (bk_lo D)) $;
+axiom bk_eAddSeq (S D: class): $ pNat S -> paLT S u10 -> pNat D -> paLT D u10 -> bytes_seq (bk_eAdd S D) bk_ten $;
+axiom bk_eAddAt (S D: class): $ x_at (bk_eAdd S D) mz = a64_rex (bk_hi S) (bk_hi D) /\
+  (x_at (bk_eAdd S D) u1 = u1 /\ x_at (bk_eAdd S D) u2 = a64_modrm (bk_lo S) (bk_lo D)) $;
+axiom bk_eSubSeq (S D: class): $ pNat S -> paLT S u10 -> pNat D -> paLT D u10 -> bytes_seq (bk_eSub S D) bk_ten $;
+axiom bk_eSubAt (S D: class): $ x_at (bk_eSub S D) mz = a64_rex (bk_hi S) (bk_hi D) /\
+  (x_at (bk_eSub S D) u1 = Tb1 (Tb0 (Tb0 (Tb1 u2))) /\ x_at (bk_eSub S D) u2 = a64_modrm (bk_lo S) (bk_lo D)) $;
+axiom bk_e3Pad (B C D J: class): $ pNat J -> paLT (Tb0 u1) J -> paLT J bk_ten -> x_at (bk_e3 B C D) J = bk_nopB $;
+axiom bk_eMovISeq (G X: class): $ pNat G -> paLT G u10 -> pNat X -> paLT X word_mod64 -> bytes_seq (bk_eMovI G X) bk_ten $;
+axiom bk_eMovIAt (G X: class): $ x_at (bk_eMovI G X) mz = a64_rex mz (bk_hi G) /\ x_at (bk_eMovI G X) u1 = pAdd x_movRax (bk_lo G) $;
+axiom bk_e2Seq (B C: class): $ pNat B -> paLT B word_mod8 -> pNat C -> paLT C word_mod8 -> bytes_seq (bk_e2 B C) bk_ten $;
+axiom bk_e2At (B C: class): $ x_at (bk_e2 B C) mz = B /\ x_at (bk_e2 B C) u1 = C $;
+axiom bk_e2Pad (B C J: class): $ pNat J -> paLT u1 J -> paLT J bk_ten -> x_at (bk_e2 B C) J = bk_nopB $;
+axiom bk_eNopSeq: $ bytes_seq bk_eNop bk_ten $;
+axiom bk_eNopAt (J: class): $ pNat J -> paLT J bk_ten -> x_at bk_eNop J = bk_nopB $;
+--| Jump forms are `bk_e2` with octets below 256
+axiom bk_eJrcxzSeq (B: class): $ pNat B -> paLT B word_mod8 -> bytes_seq (bk_eJrcxz B) bk_ten $;
+axiom bk_eJmpSeq: $ bytes_seq bk_eJmp bk_ten $;
+axiom bk_eSysSeq: $ bytes_seq bk_eSys bk_ten $;
+
+--| The image: an ELF, the slot octets at `bk_addr k`, the entry `mov rax, 0`
+axiom bk_imageElf (L: class): $ bk_ok L -> x_elf (bk_image L) $;
+axiom bk_imageAt (L K J: class): $ bk_ok L -> pNat K -> paLT K (bk_total L) -> bytes_seq (x_at (bk_E L) K) bk_ten ->
+  pNat J -> paLT J bk_ten -> a64_at (bk_image L) (pAdd (bk_addr K) J) mz (x_at (x_at (bk_E L) K) J) $;
+axiom bk_imageImm (L K G X: class): $ bk_ok L -> pNat K -> paLT K (bk_total L) -> x_at (bk_E L) K = bk_eMovI G X ->
+  pNat G -> paLT G u10 -> pNat X -> paLT X word_mod64 ->
+  x_fetchImm (bk_image L) (bk_addr K) /\ x_imm (bk_image L) (bk_addr K) = X $;
+axiom bk_imageEntry (L: class): $ bk_ok L -> (a64_at (bk_image L) x_entry mz (a64_rex mz mz) /\
+  a64_at (bk_image L) x_entry u1 (pAdd x_movRax mz)) /\ (x_fetchImm (bk_image L) x_entry /\ x_imm (bk_image L) x_entry = mz) $;
+axiom bk_entryNext: $ pAdd x_entry x_lenMov = bk_addr mz $;
+axiom bk_addrSucc (K: class): $ pNat K -> bk_addr (ms K) = pAdd (bk_addr K) bk_ten $;
+axiom bk_addrNat (K: class): $ pNat K -> pNat (bk_addr K) $;
+axiom bk_addrWord (L K J: class): $ bk_ok L -> pNat K -> paLT K (bk_total L) -> pNat J -> paLT J bk_ten ->
+  x_word (pAdd (bk_addr K) J) $;
+axiom bk_addrInj (K J K2 J2: class): $ pNat K -> pNat J -> paLT J bk_ten -> pNat K2 -> pNat J2 -> paLT J2 bk_ten ->
+  pAdd (bk_addr K) J = pAdd (bk_addr K2) J2 -> K = K2 /\ J = J2 $;
+axiom bk_addrZero (K: class): $ pAdd (bk_addr K) mz = bk_addr K $;

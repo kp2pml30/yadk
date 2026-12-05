@@ -1,0 +1,31 @@
+import "vals.mm0";
+--| Inversion: a derived judgment follows one rule whose premises are derived
+theorem ws_derInv (F L R G C D A Z P: class) {x: set}: $ ws_der F L R (ws_jdg G C D A Z P) -> E. x ws_ruleX F L R G C D A Z P x $;
+--| Live pops are exact splits
+theorem ws_popdLive (A N K: class): $ ws_popd mz A N K -> A = ws_app N K $;
+--| Lookups `ws_nth`
+theorem ws_nthSet (L V X: class): $ ws_nth L V X -> ws_isSet V /\ ws_isSet X $;
+theorem ws_nthNat (L N W V X: class): $ seq_of L N W -> ws_nth L V X -> pNat V $;
+theorem ws_nthAtEq (L N W V X: class): $ seq_of L N W -> ws_nth L V X -> ws_at L V = X $;
+theorem ws_nthOne (X V Y: class): $ ws_isSet X -> ws_nth (seq_cons X bytes_empty) V Y -> V = mz /\ Y = X $;
+theorem ws_nthHead (X S N W Y: class): $ ws_isSet X -> seq_of S N W -> ws_nth (seq_cons X S) mz Y -> Y = X $;
+theorem ws_nthTail (X S N W D Y: class): $ seq_of S N W -> pNat D -> ws_nth (seq_cons X S) (ms D) Y -> ws_nth S D Y $;
+theorem ws_natCases (D: class): $ pNat D -> D = mz \/ (pNat (ws_pred D) /\ D = ms (ws_pred D)) $;
+--| A table entry of a valid module: typed, nonempty, the value of `ws_at`
+theorem ws_validFunc (M I Fn: class): $ ws_valid M -> ws_nth (ws_funcs M) I Fn ->
+  ws_funcOk (ws_funcs M) Fn /\ ws_at (ws_funcs M) I = Fn /\ ws_isSet Fn $;
+theorem ws_validF0 (M: class): $ ws_valid M -> ws_nth (ws_funcs M) mz (ws_f0 M) $;
+theorem ws_validSeq (M: class): $ ws_valid M -> ws_isSeq (ws_funcs M) $;
+theorem ws_validMax (M: class): $ ws_valid M -> ws_le (ws_maxPages M) u10000 $;
+theorem ws_funcOkNe (F Fn: class): $ ws_funcOk F Fn -> ~ Fn = mz $;
+theorem ws_funcOkTys (F Fn: class): $ ws_funcOk F Fn ->
+  ws_tys (ws_params Fn) /\ ws_tys (ws_results Fn) /\ ws_tys (ws_locals Fn) $;
+--| The body of a typed function, from an empty operand stack to its results under the implicit function label
+theorem ws_derBody (F Fn: class): $ ws_funcOk F Fn -> ws_der F (ws_app (ws_params Fn) (ws_locals Fn)) (ws_rev (ws_results Fn))
+  (ws_jdg (seq_cons (ws_rev (ws_results Fn)) bytes_empty) (ws_body Fn) mz bytes_empty (ws_rev (ws_results Fn)) (ws_peak Fn)) $;
+--| Running code typings
+theorem ws_ctypeDer (F L R G C A Z P: class): $ ws_der F L R (ws_jdg G C mz A Z P) -> ws_ctype F L R G C A Z $;
+theorem ws_ctypeBr (F L R G D X Fl K Z: class): $ ws_isSet X -> ws_nth G D Fl -> ws_tys K ->
+  ws_ctype F L R G (ws_cons (ws_inst ws_tBr D) X) (ws_app Fl K) Z $;
+theorem ws_ctypeRet (F L R G X K Z: class): $ ws_isSet X -> ws_tys K ->
+  ws_ctype F L R G (ws_cons (ws_inst ws_tRet mz) X) (ws_app R K) Z $;

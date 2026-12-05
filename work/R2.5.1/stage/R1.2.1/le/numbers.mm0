@@ -1,0 +1,4 @@
+import "le.mm0";
+def bytes_x12: class = $ Tb0 (Tb1 u4) $;
+def bytes_x34: class = $ Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))) $;
+def bytes_x1234: class = $ Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 bytes_x12))))))) $;

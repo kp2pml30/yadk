@@ -1,0 +1,48 @@
+import "bound.mm1";
+
+def iSerial (X .a .b: set): wff = $ A. a (a es. X -> E. b (a es. b /\ b es. X)) $;
+def iBelow (X u a .i: set): wff = $ A. i (i es. a -> i es. X -> i es. u) $;
+def iPeel (X u v .a: set): wff = $ A. a (a es. v <-> a es. X /\ iBelow X u a) $;
+def iGap (X u .a: set): wff = $ E. a (a es. X /\ ~a es. u) $;
+
+pub theorem serialExists (a: set) {X: set}: $ E. X (a es. X /\ iSerial X) $ = (fresh 'ax_inf);
+pub theorem peelExists (X u: set) {v: set}: $ E. v iPeel X u v $ = (fresh 'separate);
+theorem peelAt (X u v: set) {a: set}: $ iPeel X u v -> (a es. v <-> a es. X /\ iBelow X u a) $ = 'eal;
+theorem belowAt (X u a: set) {i: set}: $ iBelow X u a -> i es. a -> i es. X -> i es. u $ = 'eal;
+pub theorem peelUnique (X u v w: set): $ iPeel X u v -> iPeel X u w -> v =s w $ =
+  (fresh '(exp @ Lsyl ax_ext @ !! iald a @ bitr4d (Lsyl peelAt anl) (Lsyl peelAt anr)));
+def iSubset (u w .i: set): wff = $ A. i (i es. u -> i es. w) $;
+pub theorem peelMonotone (X u v w t: set): $ iPeel X u v -> iPeel X w t -> iSubset u w -> iSubset v t $ =
+  (fresh '(exp @ exp @ !! iald a @ exp @ mpbird (Lsyl peelAt anllr) @ iand
+    (anld @ sylc (bi1d peelAt) an3l anr)
+    (!! iald i @ exp @ exp @ Lmpd (Lmpd anr @ Lmpd anlr @ Lsyl belowAt @ anrd @ sylc (bi1d peelAt) an5l anllr)
+      (Lsyl inclAt (anwll anlr)))));
+
+theorem gapNextAt (X u v: set) {a b: set}: $ iPeel X u v -> (a es. X /\ ~a es. u) ->
+  (a es. b /\ b es. X) -> iGap X v $ =
+  (fresh '(exp @ exp @ Lsyl (!! iex b) @ iand anrr @ mtd (Lsyl anr anlr) @ exp @ Lmpd (Lsyl anl anllr)
+    (Lmpd (Lsyl anl anlr) @ Lsyl belowAt @ anrd @ sylc (bi1d peelAt) an3l anr)));
+theorem gapNext (X u v: set) {a: set}: $ iSerial X -> iPeel X u v -> (a es. X /\ ~a es. u) -> iGap X v $ =
+  (fresh '(exp @ exp @ Lmpd (Lmpd anrl (Lsyl (!! eal a) anll)) @ Lcom12 @ !! eex b @ Lcom12 @
+    Lmpd anr (Lsyl gapNextAt anlr)));
+pub theorem peelGap (X u v: set): $ iSerial X -> iPeel X u v -> iGap X u -> iGap X v $ =
+  (fresh '(exp @ Lcom12 @ !! eex a @ Lcom12 @ imp gapNext));
+
+local def iDiff (X u D .a: set): wff = $ A. a (a es. D <-> a es. X /\ ~a es. u) $;
+theorem diffAt (X u D: set) {a: set}: $ iDiff X u D -> (a es. D <-> a es. X /\ ~a es. u) $ = 'eal;
+theorem diffInhabited (X u D: set) {a: set}: $ iDiff X u D -> iGap X u -> E. a a es. D $ =
+  '(eximd @ bi2d diffAt);
+theorem minBelow (X u D a: set) {i: set}:
+  $ iDiff X u D -> A. i (i es. a -> ~i es. D) -> iBelow X u a $ =
+  '(alimd @ exp @ exp @ exp @ Lmpd (Lmpd anlr anllr) @ con1d @ exp @
+     mpbird (Lsyl diffAt an4l) (iand anlr anr));
+theorem minNew (X u v D: set) {a i: set}:
+  $ iDiff X u D -> iPeel X u v -> (a es. D /\ A. i (i es. a -> ~i es. D)) -> iGap v u $ =
+  (fresh '(exp @ exp @ Lsyl (!! iex a) @ iand
+    (mpbird (Lsyl peelAt anlr) (iand (anld @ sylc (bi1d diffAt) anll anrl) (sylc minBelow anll anrr)))
+    (anrd @ sylc (bi1d diffAt) anll anrl)));
+theorem diffNew (X u v D: set): $ iDiff X u D -> iPeel X u v -> iGap X u -> iGap v u $ =
+  (fresh '(exp @ exp @ Lmpd (Lsyl (! ax_reg a i D) @ sylc diffInhabited anll anr) @
+    Lcom12 @ !! eex a @ Lcom12 @ Lmpd anlr (Lsyl minNew anll)));
+pub theorem peelNew (X u v: set): $ iPeel X u v -> iGap X u -> iGap v u $ =
+  (fresh '(!! eex D diffNew (! separate X D a (wn (wel a u)))));

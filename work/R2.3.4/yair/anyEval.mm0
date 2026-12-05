@@ -1,0 +1,26 @@
+import "anyDen.mm0";
+import "anyValid.mm0";
+import "wordCmp.mm0";
+import "frame.mm0";
+--| Cells 0 and 1 of table `th` are present in world `st` and hold `any` values of the program
+def any_ready (V: class) (th a0 a1 a2 st .z .n .u .w: set): wff =
+  $ E. z (wNum V c64 cz z /\ E. u (table_cell st th z u /\ ir_anyVal (any_prog th a0 a1 a2) u)) /\
+    E. n (wNum V c64 c1 n /\ E. w (table_cell st th n w /\ ir_anyVal (any_prog th a0 a1 a2) w)) $;
+--| `d` is a world after the two stores of `main` on world `st`
+def any_stored (V: class) (th a1 a2 st d .u1 .z .d1 .u2 .n: set): wff =
+  $ E. u1 (u1 = ir_pair (ir_tCode any_sig1) a1 /\ E. z (wNum V c64 cz z /\ E. d1 (table_update st th z u1 d1 /\
+    E. u2 (u2 = ir_pair (ir_tCode any_sig2) a2 /\ E. n (wNum V c64 c1 n /\ table_update d1 th n u2 d))))) $;
+--| On an entry `<a0, [0, st]>` of `main` whose world holds `any` values in cells 0 and 1 of `th`, the executed example
+--| stores both `to-any` values and then jumps to `a1` with the entry `[1, d]`, `d` the world after the two stores
+theorem word_anyOk {d v z m e: set} (th a0 a1 a2 c o i st: set):
+  $ ~ a0 =s a1 -> ~ a0 =s a2 -> any_entry a0 c i st -> wNum word_V c64 cz i -> any_ready word_V th a0 a1 a2 st ->
+    (yRun (ir_machine word_V (any_prog th a0 a1 a2)) c o <->
+      E. d (any_stored word_V th a1 a2 st d /\ E. v (wNum word_V c1 c1 v /\ yMk0 z (yMk d z m (yMk v m e (yJmp o a1 e)))))) $;
+--| The same entry with index 1: the stored `any` came from `code any_sig2`, so `is` gives 0 and `main` traps by exit 0
+theorem word_anyTrap {v: set} (th a0 a1 a2 c o i st: set):
+  $ ~ a0 =s a1 -> ~ a0 =s a2 -> any_entry a0 c i st -> wNum word_V c64 c1 i -> any_ready word_V th a0 a1 a2 st ->
+    (yRun (ir_machine word_V (any_prog th a0 a1 a2)) c o <-> E. v (wNum word_V c1 cz v /\ yExit word_V o v)) $;
+--| Neither evaluation is vacuous: entries with index 0 and with index 1 whose worlds are ready exist
+theorem word_anyNonvac {c i st: set} (th a0 a1 a2: set):
+  $ E. c E. i E. st (any_entry a0 c i st /\ wNum word_V c64 cz i /\ any_ready word_V th a0 a1 a2 st) /\
+    E. c E. i E. st (any_entry a0 c i st /\ wNum word_V c64 c1 i /\ any_ready word_V th a0 a1 a2 st) $;

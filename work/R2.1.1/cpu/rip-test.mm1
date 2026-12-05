@@ -1,0 +1,3 @@
+import "rip.mm1";
+theorem ripRxTest (M P:class): $ x_elf M -> x_rx M P -> x_word P $ = 'x_rxWord;
+theorem ripNextTest (M P I V L N:class): $ x_elf M -> x_decode M P I V L N -> x_word N $ = 'x_decodeNextWord;

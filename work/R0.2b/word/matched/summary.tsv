@@ -1,0 +1,11 @@
+case	stripped_B	median_C_ms
+empty-add-PA	640400	3.8031
+empty-add-ZF	9352	0.7687
+dense-add-PA	821493	4.4273
+dense-add-ZF	198929	1.7976
+dense-mul-PA	3326265	11.5812
+dense-mul-ZF	5262074	23.8785
+minus1-add-PA	843458	4.5675
+minus1-add-ZF	194646	1.6727
+minus1-mul-PA	5806108	18.7823
+minus1-mul-ZF	5160373	23.4952

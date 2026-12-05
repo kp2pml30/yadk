@@ -1,0 +1,6 @@
+import "table.mm0";
+theorem table_updateExists {m d: set} (s h i x: set): $ state_table s h m -> E. d table_update s h i x d $;
+theorem table_readAfterSet (s h i x d: set): $ table_update s h i x d -> table_cell d h i x $;
+theorem table_setWp {u d: set} (V N T: class) (o s h i x: set) (C: wff d) (F G: wff)
+  (hg: $ F -> wW V N i /\ x ec. T /\ E. u (table_cell s h i u /\ u ec. T) $)
+  (hc: $ F -> table_update s h i x d -> C -> G $): $ F -> table_set V N T o s h i x d C -> G $;

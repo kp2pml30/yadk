@@ -1,0 +1,296 @@
+--- logs/R2.3.3.flat.mm0	2026-12-05 06:33:11.350675649 +0900
++++ build/verified.flat.mm0	2026-12-05 11:06:17.168038028 +0900
+@@ -94,6 +94,12 @@
+ -- * cmpValid.mm0
+ -- * cmpDen.mm0
+ -- * cmpEval.mm0
++-- * irAny.mm0
++-- * wordAny.mm0
++-- * anyProg.mm0
++-- * anyValid.mm0
++-- * anyDen.mm0
++-- * anyEval.mm0
+ -- * verified.mm0
+ 
+ -----------------------
+@@ -592,6 +598,8 @@
+ def ir_n11: class = $ ir_s ir_n10 $;
+ def ir_n12: class = $ ir_s ir_n11 $;
+ def ir_n13: class = $ ir_s ir_n12 $;
++def ir_n14: class = $ ir_s ir_n13 $;
++def ir_n15: class = $ ir_s ir_n14 $;
+ --| Types. Words exist at the widths of the word model: 1, 8 and 64 bits
+ def ir_w1: class = $ cz $;
+ def ir_w8: class = $ ir_n1 $;
+@@ -601,6 +609,10 @@
+ def ir_tCode (S: class): class = $ ir_pair ir_n1 S $;
+ def ir_tMem (W: class): class = $ ir_pair ir_n2 W $;
+ def ir_tTable (W E: class): class = $ ir_pair ir_n3 (ir_pair W E) $;
++--| `any`: a value is the pair of the static type given to `to-any` and the payload
++def ir_tAny: class = $ ir_pair ir_n4 cz $;
++--| The opaque types an `any` can come from; words and `any` itself are not among them
++def ir_opq (T: class) (.s .w .e: set): wff = $ E. s T = ir_tCode s \/ E. w T = ir_tMem w \/ E. w E. e T = ir_tTable w e $;
+ --| Code. Operands are de Bruijn indices into the environment: the entry, then each result in front
+ def ir_op (F A K: class): class = $ ir_pair cz (ir_pair F (ir_pair A K)) $;
+ def ir_eff (F A K: class): class = $ ir_pair ir_n1 (ir_pair F (ir_pair A K)) $;
+@@ -634,6 +646,12 @@
+ def ir_fLtu64: class = $ ir_pair ir_n11 cz $;
+ --| The low octet of a 64-bit word
+ def ir_fTrunc8: class = $ ir_pair ir_n12 cz $;
++--| `to-any` of a value of the opaque type `T`
++def ir_fToAny (T: class): class = $ ir_pair ir_n13 T $;
++--| `is T`: the 1-bit word 1 iff the `any` came from a value of type `T`
++def ir_fIs (T: class): class = $ ir_pair ir_n14 T $;
++--| `cast T`: the payload of an `any`; the guard, so the obligation, is that it came from type `T`
++def ir_fCast (T: class): class = $ ir_pair ir_n15 T $;
+ --| Effects: arguments memory, address, octet; table, index, element
+ def ir_eStore8: class = $ ir_pair cz cz $;
+ def ir_eSet (E: class): class = $ ir_pair ir_n1 E $;
+@@ -654,14 +672,21 @@
+     E. v (f = ir_fMem v /\ q = cz /\ r = ir_tMem ir_w64) \/
+     E. v E. e (f = ir_fTable v e /\ q = cz /\ r = ir_tTable ir_w64 e) \/
+     (f = ir_fLtu64 /\ q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w1) \/
+-    (f = ir_fTrunc8 /\ q = ir_l1 (ir_tWord ir_w64) /\ r = ir_tWord ir_w8) $;
++    (f = ir_fTrunc8 /\ q = ir_l1 (ir_tWord ir_w64) /\ r = ir_tWord ir_w8) \/
++    E. l (f = ir_fToAny l /\ q = ir_l1 l /\ r = ir_tAny /\ ir_opq l) \/
++    E. l (f = ir_fIs l /\ q = ir_l1 ir_tAny /\ r = ir_tWord ir_w1 /\ ir_opq l) \/
++    E. l (f = ir_fCast l /\ q = ir_l1 ir_tAny /\ r = l /\ ir_opq l) $;
+ def ir_effTy (f q .e: set): wff =
+   $ (f = ir_eStore8 /\ q = ir_l3 (ir_tWord ir_w8) (ir_tWord ir_w64) (ir_tMem ir_w64)) \/
+     E. e (f = ir_eSet e /\ q = ir_l3 e (ir_tWord ir_w64) (ir_tTable ir_w64 e)) $;
++--| Values of `any`: an opaque type paired with a value of that type
++def ir_anyVal (P: class) (x .e .w .s .b: set): wff =
++  $ E. e E. w (x = ir_pair e w /\ ir_opq e /\ A. s (e = ir_tCode s -> E. b ir_block w s b e. P)) $;
+ --| Values of a type; a code value has the type of every signature of a block at that value
+ def ir_val (V P: class) (t x .s .w .e .b: set): wff =
+   $ (t = ir_tWord ir_w1 /\ wW V c1 x) \/ (t = ir_tWord ir_w8 /\ wW V c8 x) \/ (t = ir_tWord ir_w64 /\ wW V c64 x) \/
+-    E. s (t = ir_tCode s /\ E. b ir_block x s b e. P) \/ E. w t = ir_tMem w \/ E. w E. e t = ir_tTable w e $;
++    E. s (t = ir_tCode s /\ E. b ir_block x s b e. P) \/ E. w t = ir_tMem w \/ E. w E. e t = ir_tTable w e \/
++    (t = ir_tAny /\ ir_anyVal P x) $;
+ --| Result typing of an operation, checked at run time: a result outside its declared type is UB
+ def ir_gate (V P: class) (f x .q .r: set): wff = $ A. q A. r (ir_opTy P f q r -> ir_val V P r x) $;
+ --| Operation semantics over the evaluated arguments `q`, which end in the current world
+@@ -674,7 +699,9 @@
+     E. l E. a E. w (f = ir_fAddr l a /\ q = ir_l1 w) \/ E. l E. w (f = ir_fMem l /\ q = ir_l1 w) \/
+     E. l E. a E. w (f = ir_fTable l a /\ q = ir_l1 w) \/
+     E. b E. a E. w (f = ir_fLtu64 /\ q = ir_l3 b a w /\ (wW V c64 a /\ wW V c64 b)) \/
+-    E. a E. w (f = ir_fTrunc8 /\ q = ir_l2 a w /\ wW V c64 a) $;
++    E. a E. w (f = ir_fTrunc8 /\ q = ir_l2 a w /\ wW V c64 a) \/
++    E. l E. a E. w (f = ir_fToAny l /\ q = ir_l2 a w) \/ E. l E. a E. w (f = ir_fIs l /\ q = ir_l2 a w) \/
++    E. l E. a E. w (f = ir_fCast l /\ q = ir_l2 a w /\ E. b a = ir_pair l b) $;
+ def ir_opR (V: class) (f q x .l .a .b .w .k .e: set): wff =
+   $ E. l E. w (f = ir_fConst1 l /\ q = ir_l1 w /\ wNum V c1 l x) \/
+     E. l E. w (f = ir_fConst64 l /\ q = ir_l1 w /\ wNum V c64 l x) \/
+@@ -687,7 +714,11 @@
+     E. l E. a E. w (f = ir_fTable l a /\ q = ir_l1 w /\ x =s l) \/
+     E. b E. a E. w (f = ir_fLtu64 /\ q = ir_l3 b a w /\
+       (wLt V c64 a b /\ wNum V c1 c1 x \/ ~ wLt V c64 a b /\ wNum V c1 cz x)) \/
+-    E. a E. w (f = ir_fTrunc8 /\ q = ir_l2 a w /\ E. k (wNum V c64 cz k /\ wByte V c64 a k x)) $;
++    E. a E. w (f = ir_fTrunc8 /\ q = ir_l2 a w /\ E. k (wNum V c64 cz k /\ wByte V c64 a k x)) \/
++    E. l E. a E. w (f = ir_fToAny l /\ q = ir_l2 a w /\ x = ir_pair l a) \/
++    E. l E. a E. w (f = ir_fIs l /\ q = ir_l2 a w /\
++      (E. b a = ir_pair l b /\ wNum V c1 c1 x \/ ~ E. b a = ir_pair l b /\ wNum V c1 cz x)) \/
++    E. l E. a E. w (f = ir_fCast l /\ q = ir_l2 a w /\ a = ir_pair l x) $;
+ def ir_effG (V P: class) (f q .c .b .a .w .k .e .u: set): wff =
+   $ E. c E. b E. a E. w (f = ir_eStore8 /\ q = ir_pair c (ir_l3 b a w) /\
+       E. k (wNum V c64 c1 k /\ state_readable V c64 w a b k) /\ wW V c8 c) \/
+@@ -809,6 +840,30 @@
+   ((ir_opG V f q <-> wW V c64 a) /\ (ir_opR V f q x <-> E. k (wNum V c64 cz k /\ wByte V c64 a k x))) $;
+ theorem ir_gateLtu64 (V P: class) (f x: set): $ f = ir_fLtu64 -> (ir_gate V P f x <-> wW V c1 x) $;
+ theorem ir_gateTrunc8 (V P: class) (f x: set): $ f = ir_fTrunc8 -> (ir_gate V P f x <-> wW V c8 x) $;
++--| Values of `any`
++theorem ir_valAny (V P: class) (t x: set): $ t = ir_tAny -> (ir_val V P t x <-> ir_anyVal P x) $;
++--| Static signatures of `to-any`, `is` and `cast`: the type operand must be opaque
++theorem ir_tyToAny (P T: class) (f q r: set): $ ir_isSet T -> f = ir_fToAny T ->
++  (ir_opTy P f q r <-> q = ir_l1 T /\ r = ir_tAny /\ ir_opq T) $;
++theorem ir_tyIs (P T: class) (f q r: set): $ ir_isSet T -> f = ir_fIs T ->
++  (ir_opTy P f q r <-> q = ir_l1 ir_tAny /\ r = ir_tWord ir_w1 /\ ir_opq T) $;
++theorem ir_tyCast (P T: class) (f q r: set): $ ir_isSet T -> f = ir_fCast T ->
++  (ir_opTy P f q r <-> q = ir_l1 ir_tAny /\ r = T /\ ir_opq T) $;
++--| Run-time semantics of `to-any`: total, the result pairs the type operand with the argument
++theorem ir_semToAny (V T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 a w ->
++  (ir_opG V f q /\ (ir_opR V f q x <-> x = ir_pair T a)) $;
++--| Run-time semantics of `is`: total, the 1-bit word 1 iff the `any` came from type `T`, else 0
++theorem ir_semIs {b: set} (V T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fIs T -> q = ir_l2 a w ->
++  (ir_opG V f q /\
++   (ir_opR V f q x <-> E. b a = ir_pair T b /\ wNum V c1 c1 x \/ ~ E. b a = ir_pair T b /\ wNum V c1 cz x)) $;
++--| Run-time semantics of `cast`: the guard is that the `any` came from type `T`, the result is its payload
++theorem ir_semCast {b: set} (V T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fCast T -> q = ir_l2 a w ->
++  ((ir_opG V f q <-> E. b a = ir_pair T b) /\ (ir_opR V f q x <-> a = ir_pair T x)) $;
++--| Run-time result typing of `to-any` and `is`
++theorem ir_gateToAny (V P T: class) (f x: set): $ ir_isSet T -> f = ir_fToAny T ->
++  (ir_gate V P f x <-> (ir_opq T -> ir_anyVal P x)) $;
++theorem ir_gateIs (V P T: class) (f x: set): $ ir_isSet T -> f = ir_fIs T ->
++  (ir_gate V P f x <-> (ir_opq T -> wW V c1 x)) $;
+ 
+ 
+ ----------------------
+@@ -1986,6 +2041,168 @@
+ theorem word_cmpNonvac {c: set} (a: set): $ E. c c ec. ir_ent word_V (cmp_prog a) $;
+ 
+ 
++
++--------------------
++-- yair/irAny.mm0 --
++--------------------
++
++--| Run-time result typing of `cast`: the payload has the type operand
++theorem ir_gateCast {t: set} (V P T: class) (f x: set): $ ir_isSet T -> f = ir_fCast T ->
++  (ir_gate V P f x <-> (ir_opq T -> E. t (t = T /\ ir_val V P t x))) $;
++theorem ir_valAnyPair (V P: class) (t x y: set): $ x = ir_pair t y -> (ir_anyVal P x <-> ir_opq t /\ ir_val V P t y) $;
++theorem ir_isOne {x b: set} (V T: class) (f q a w: set) (hb: $ wLawBool V $): $ ir_isSet T -> f = ir_fIs T ->
++  q = ir_l2 a w -> ir_opR V f q x -> (wNum V c1 c1 x <-> E. b a = ir_pair T b) $;
++theorem ir_isWord {x: set} (V T: class) (f q a w: set) (h1: $ wLawNum V c1 c1 $) (h0: $ wLawNum V c1 cz $):
++  $ ir_isSet T -> f = ir_fIs T -> q = ir_l2 a w -> ir_opR V f q x -> wW V c1 x $;
++theorem ir_isTotal {x: set} (V T: class) (f q a w: set) (h1: $ wLawNum V c1 c1 $) (h0: $ wLawNum V c1 cz $):
++  $ ir_isSet T -> f = ir_fIs T -> q = ir_l2 a w -> E. x ir_opR V f q x $;
++--| Checked cast: where `is T` gave 1, the guard of `cast T` on the same `any` holds
++theorem ir_isCast {x: set} (V T: class) (f g q r a w u: set) (hb: $ wLawBool V $): $ ir_isSet T -> f = ir_fIs T ->
++  q = ir_l2 a w -> ir_opR V f q x -> wNum V c1 c1 x -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG V g r $;
++--| `cast T (to-any v) = v`, and the cast guard holds
++theorem ir_castToAny (V T: class) (f g q r v w a u x: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 v w ->
++  ir_opR V f q a -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG V g r /\ (ir_opR V g r x <-> x =s v) $;
++--| `is T (to-any v)` is 1 iff `T` is the type `v` was given to `to-any` with
++theorem ir_isToAny {x: set} (V T U: class) (f g q r v w a u: set) (hb: $ wLawBool V $): $ ir_isSet T -> ir_isSet U ->
++  f = ir_fToAny U -> q = ir_l2 v w -> ir_opR V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR V g r x ->
++  (wNum V c1 c1 x <-> T = U) $;
++--| A cast of an `any` value passes its result gate
++theorem ir_castTyped (V P T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fCast T -> q = ir_l2 a w ->
++  ir_anyVal P a -> ir_opR V f q x -> ir_gate V P f x $;
++--| `to-any` of a value of its type operand passes its result gate
++theorem ir_toAnyTyped {t: set} (V P T: class) (f q v w a: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 v w ->
++  E. t (t = T /\ ir_val V P t v) -> ir_opR V f q a -> ir_gate V P f a $;
++
++
++----------------------
++-- yair/wordAny.mm0 --
++----------------------
++
++--| `is T` in the word model is the 1-bit word 1 exactly when the `any` came from type `T`
++theorem word_isOne {x b: set} (T: class) (f q a w: set): $ ir_isSet T -> f = ir_fIs T ->
++  q = ir_l2 a w -> ir_opR word_V f q x -> (wNum word_V c1 c1 x <-> E. b a = ir_pair T b) $;
++--| `is T` in the word model yields a 1-bit word
++theorem word_isWord {x: set} (T: class) (f q a w: set):
++  $ ir_isSet T -> f = ir_fIs T -> q = ir_l2 a w -> ir_opR word_V f q x -> wW word_V c1 x $;
++--| `is T` in the word model has a result on any argument
++theorem word_isTotal {x: set} (T: class) (f q a w: set):
++  $ ir_isSet T -> f = ir_fIs T -> q = ir_l2 a w -> E. x ir_opR word_V f q x $;
++--| Checked cast in the word model: where `is T` gave 1, the guard of `cast T` holds
++theorem word_isCast {x: set} (T: class) (f g q r a w u: set): $ ir_isSet T -> f = ir_fIs T ->
++  q = ir_l2 a w -> ir_opR word_V f q x -> wNum word_V c1 c1 x -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG word_V g r $;
++--| `is T (to-any v)` in the word model is 1 iff `T` is the type given to `to-any`
++theorem word_isToAny {x: set} (T U: class) (f g q r v w a u: set): $ ir_isSet T -> ir_isSet U ->
++  f = ir_fToAny U -> q = ir_l2 v w -> ir_opR word_V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR word_V g r x ->
++  (wNum word_V c1 c1 x <-> T = U) $;
++
++
++
++----------------------
++-- yair/anyProg.mm0 --
++----------------------
++
++--| `f1` takes one bit and `f2` two bits; both exit with their first argument
++def any_sig1: class = $ ir_l1 (ir_tWord ir_w1) $;
++def any_sig2: class = $ ir_l2 (ir_tWord ir_w1) (ir_tWord ir_w1) $;
++def any_sigMain: class = $ ir_l1 (ir_tWord ir_w64) $;
++def any_exitBody: class = $ ir_exit cz $;
++--| On a table `th` of `any`: store `to-any (addr f1)` at 0 and `to-any (addr f2)` at 1, read the entry at the argument
++--| `i`, then the checked cast: if it came from `code (bv 1)`, cast it and jump there with the bit 1, else trap (exit 0)
++def any_check: class = $ ir_op (ir_fGet ir_tAny) (ir_l2 ir_n6 ir_n7) (ir_op (ir_fIs (ir_tCode any_sig1)) (ir_l1 cz)
++  (ir_br cz (ir_op (ir_fCast (ir_tCode any_sig1)) (ir_l1 ir_n1) (ir_jmp cz (ir_l1 ir_n1))) (ir_exit cz))) $;
++def any_mainBody (th a1 a2: set): class =
++  $ ir_op (ir_fTable th ir_tAny) cz (ir_op (ir_fAddr a1 any_sig1) cz (ir_op (ir_fToAny (ir_tCode any_sig1)) (ir_l1 cz)
++    (ir_op (ir_fConst64 cz) cz (ir_eff (ir_eSet ir_tAny) (ir_l3 ir_n3 cz ir_n1)
++    (ir_op (ir_fAddr a2 any_sig2) cz (ir_op (ir_fToAny (ir_tCode any_sig2)) (ir_l1 cz)
++    (ir_op (ir_fConst64 c1) cz (ir_eff (ir_eSet ir_tAny) (ir_l3 ir_n6 cz ir_n1) any_check)))))))) $;
++def any_prog (th a0 a1 a2 .b: set): class =
++  $ {b | b = ir_block a0 any_sigMain (any_mainBody th a1 a2) \/ b = ir_block a1 any_sig1 any_exitBody \/
++    b = ir_block a2 any_sig2 any_exitBody} $;
++
++-----------------------
++-- yair/anyValid.mm0 --
++-----------------------
++
++--| The `any` example passes validation; no word structure is involved
++theorem any_valid (th a0 a1 a2: set): $ ir_valid (any_prog th a0 a1 a2) $;
++
++
++
++---------------------
++-- yair/anyDen.mm0 --
++---------------------
++
++--| The `any` values of a program as a class
++def any_T (P: class) (.x: set): class = $ {x | ir_anyVal P x} $;
++--| Code suffixes of `any_mainBody`
++def any_c12: class = $ ir_op (ir_fCast (ir_tCode any_sig1)) (ir_l1 ir_n1) (ir_jmp cz (ir_l1 ir_n1)) $;
++def any_c11: class = $ ir_br cz any_c12 (ir_exit cz) $;
++def any_c10: class = $ ir_op (ir_fIs (ir_tCode any_sig1)) (ir_l1 cz) any_c11 $;
++def any_c8: class = $ ir_eff (ir_eSet ir_tAny) (ir_l3 ir_n6 cz ir_n1) any_check $;
++def any_c7: class = $ ir_op (ir_fConst64 c1) cz any_c8 $;
++def any_c6: class = $ ir_op (ir_fToAny (ir_tCode any_sig2)) (ir_l1 cz) any_c7 $;
++def any_c5 (a2: set): class = $ ir_op (ir_fAddr a2 any_sig2) cz any_c6 $;
++def any_c4 (a2: set): class = $ ir_eff (ir_eSet ir_tAny) (ir_l3 ir_n3 cz ir_n1) (any_c5 a2) $;
++def any_c3 (a2: set): class = $ ir_op (ir_fConst64 cz) cz (any_c4 a2) $;
++def any_c2 (a2: set): class = $ ir_op (ir_fToAny (ir_tCode any_sig1)) (ir_l1 cz) (any_c3 a2) $;
++def any_c1 (a1 a2: set): class = $ ir_op (ir_fAddr a1 any_sig1) cz (any_c2 a2) $;
++--| The shallow outcomes of `main`, stage by stage: jump with the entry `[c, d]`, the checked cast, `is`, the read
++def any_jmp (o d c k .z .m .e: set): wff = $ yMk0 z (yMk d z m (yMk c m e (yJmp o k e))) $;
++def any_arm (P: class) (o x c d .k .b: set): wff =
++  $ yRes o (E. b x = ir_pair (ir_tCode any_sig1) b) k (x = ir_pair (ir_tCode any_sig1) k /\ E. b ir_block k any_sig1 b e. P)
++    (any_jmp o d c k) $;
++def any_tst (V P: class) (o x d .c .b: set): wff =
++  $ yRes o T. c (E. b x = ir_pair (ir_tCode any_sig1) b /\ wNum V c1 c1 c \/ ~ E. b x = ir_pair (ir_tCode any_sig1) b /\ wNum V c1 cz c)
++    (yBr V o c (any_arm P o x c d) (yExit V o c)) $;
++def any_rd (V P: class) (o i d h .x: set): wff = $ table_get V c64 (any_T P) o d h i x (any_tst V P o x d) $;
++def any_st2 (V P: class) (o i d h a2 .u .n .e: set): wff =
++  $ yRes o T. u (u = ir_pair (ir_tCode any_sig2) a2) (yConst V c64 c1 o n (table_set V c64 (any_T P) o d h n u e (any_rd V P o i e h))) $;
++--| What `main` of the `any` example does on index `i` and world `st`, in any word model
++def any_out (V: class) (th a0 a1 a2 o i st .u .z .d: set): wff =
++  $ yRes o T. u (u = ir_pair (ir_tCode any_sig1) a1) (yConst V c64 cz o z
++    (table_set V c64 (any_T (any_prog th a0 a1 a2)) o st th z u d (any_st2 V (any_prog th a0 a1 a2) o i d th a2))) $;
++--| An entry `<a0, [i, st]>` of `main`
++def any_entry (a0 c i st .e .r .n: set): wff = $ E. e E. r E. n (zOp a0 e c /\ zOp i r e /\ zOp st n r /\ zEmpty n) $;
++def any_body (V: class) (th a0 a1 a2 e o .x .r .st .n: set): wff =
++  $ yDec e (sW V) x r (yDec r yAnyT st n (yNil n (any_out V th a0 a1 a2 o x st))) $;
++--| On an entry `<a0, [i, st]>` of `main` with `i` a 64-bit word, the executed `any` example runs exactly to the
++--| outcomes of `any_out`, provided `a0` is apart from `a1` and `a2`
++theorem any_runEnt (V: class) (th a0 a1 a2 c o i st: set) (hL: $ sumLaws V $)
++  (hv: $ ir_valid (any_prog th a0 a1 a2) $):
++  $ ~ a0 =s a1 -> ~ a0 =s a2 -> any_entry a0 c i st -> wW V c64 i ->
++    (yRun (ir_machine V (any_prog th a0 a1 a2)) c o <-> any_out V th a0 a1 a2 o i st) $;
++
++
++
++
++----------------------
++-- yair/anyEval.mm0 --
++----------------------
++
++--| Cells 0 and 1 of table `th` are present in world `st` and hold `any` values of the program
++def any_ready (V: class) (th a0 a1 a2 st .z .n .u .w: set): wff =
++  $ E. z (wNum V c64 cz z /\ E. u (table_cell st th z u /\ ir_anyVal (any_prog th a0 a1 a2) u)) /\
++    E. n (wNum V c64 c1 n /\ E. w (table_cell st th n w /\ ir_anyVal (any_prog th a0 a1 a2) w)) $;
++--| `d` is a world after the two stores of `main` on world `st`
++def any_stored (V: class) (th a1 a2 st d .u1 .z .d1 .u2 .n: set): wff =
++  $ E. u1 (u1 = ir_pair (ir_tCode any_sig1) a1 /\ E. z (wNum V c64 cz z /\ E. d1 (table_update st th z u1 d1 /\
++    E. u2 (u2 = ir_pair (ir_tCode any_sig2) a2 /\ E. n (wNum V c64 c1 n /\ table_update d1 th n u2 d))))) $;
++--| On an entry `<a0, [0, st]>` of `main` whose world holds `any` values in cells 0 and 1 of `th`, the executed example
++--| stores both `to-any` values and then jumps to `a1` with the entry `[1, d]`, `d` the world after the two stores
++theorem word_anyOk {d v z m e: set} (th a0 a1 a2 c o i st: set):
++  $ ~ a0 =s a1 -> ~ a0 =s a2 -> any_entry a0 c i st -> wNum word_V c64 cz i -> any_ready word_V th a0 a1 a2 st ->
++    (yRun (ir_machine word_V (any_prog th a0 a1 a2)) c o <->
++      E. d (any_stored word_V th a1 a2 st d /\ E. v (wNum word_V c1 c1 v /\ yMk0 z (yMk d z m (yMk v m e (yJmp o a1 e)))))) $;
++--| The same entry with index 1: the stored `any` came from `code any_sig2`, so `is` gives 0 and `main` traps by exit 0
++theorem word_anyTrap {v: set} (th a0 a1 a2 c o i st: set):
++  $ ~ a0 =s a1 -> ~ a0 =s a2 -> any_entry a0 c i st -> wNum word_V c64 c1 i -> any_ready word_V th a0 a1 a2 st ->
++    (yRun (ir_machine word_V (any_prog th a0 a1 a2)) c o <-> E. v (wNum word_V c1 cz v /\ yExit word_V o v)) $;
++--| Neither evaluation is vacuous: entries with index 0 and with index 1 whose worlds are ready exist
++theorem word_anyNonvac {c i st: set} (th a0 a1 a2: set):
++  $ E. c E. i E. st (any_entry a0 c i st /\ wNum word_V c64 cz i /\ any_ready word_V th a0 a1 a2 st) /\
++    E. c E. i E. st (any_entry a0 c i st /\ wNum word_V c64 c1 i /\ any_ready word_V th a0 a1 a2 st) $;
++
++
+ -----------------------
+ -- yair/verified.mm0 --
+ -----------------------

@@ -1,0 +1,8 @@
+import "elf.mm1";
+import "accept.mm1";
+
+--| FROZEN STUB (agent C2): the closed images and the writer's bounds
+axiom xc_wr8: $ wr_ok bk_T0 bk_Z0 bk_Z0 u1 (bk_code xc_L xc_D8) /\ paLT (bk_ca xc_L (bk_ncells xc_D8)) u80000000 $;
+axiom xc_wr7: $ wr_ok bk_T0 bk_Z0 bk_Z0 u1 (bk_code xc_L xc_D7) /\ paLT (bk_ca xc_L (bk_ncells xc_D7)) u80000000 $;
+axiom xc_image8: $ bk_image xc_L xc_D8 = xc_elf8 $;
+axiom xc_image7: $ bk_image xc_L xc_D7 = xc_elf7 $;

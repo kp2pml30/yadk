@@ -1,0 +1,22 @@
+import "../run/host.mm0";
+--| R2.2-slice2 `cycle/tail.wat`: `$a` is `return_call $b`, `$b` (one i32 local) is `return_call $a`; peak 0
+def ws_cyAcode: class = $ ws_cons (ws_inst ws_tTail (ms mz)) mz $;
+def ws_cyBcode: class = $ ws_cons (ws_inst ws_tTail mz) mz $;
+def ws_cyA: class = $ ws_func bytes_empty bytes_empty bytes_empty ws_cyAcode mz $;
+def ws_cyB: class = $ ws_func bytes_empty bytes_empty (seq_cons mz bytes_empty) ws_cyBcode mz $;
+--| Functions `$a` (export 0) and `$b`, one page of at most one, no data
+def ws_cyM: class = $ ws_module (seq_cons ws_cyA (seq_cons ws_cyB bytes_empty)) (ms mz) (ms mz) bytes_empty $;
+def ws_cyOct: class = $ ws_image bytes_empty (ws_memSize ws_cyM) $;
+def ws_cyMem: class = $ ws_memory (ms mz) ws_cyOct $;
+--| The root caller frame pushed by the invocation `call 0`; every `return_call` keeps it
+def ws_cyFrames: class = $ ws_cons (ws_frame mz mz bytes_empty bytes_empty mz mz) mz $;
+def ws_cyStart: class = $ ws_run (ws_cons (ws_inst ws_tCall mz) mz) bytes_empty bytes_empty mz mz mz ws_cyMem $;
+def ws_cyAtA: class = $ ws_run ws_cyAcode bytes_empty bytes_empty mz ws_cyFrames (ms (ms mz)) ws_cyMem $;
+def ws_cyAtB: class = $ ws_run ws_cyBcode bytes_empty (seq_rep mz (ms mz)) mz ws_cyFrames (ms (ms (ms mz))) ws_cyMem $;
+--| WF6 costs: `0 + 0 + 0 + 2` and `0 + 1 + 0 + 2` slots
+theorem ws_cyCostA: $ ws_cost ws_cyA = ms (ms mz) $;
+theorem ws_cyCostB: $ ws_cost ws_cyB = ms (ms (ms mz)) $;
+theorem ws_cyFuncA: $ ws_at (ws_funcs ws_cyM) mz = ws_cyA $;
+theorem ws_cyFuncB: $ ws_at (ws_funcs ws_cyM) (ms mz) = ws_cyB $;
+theorem ws_cyFits: $ ws_fits ws_cyM $;
+theorem ws_cyBoot: $ ws_boot ws_cyM bytes_empty = ws_cyStart $;

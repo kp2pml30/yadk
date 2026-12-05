@@ -1,0 +1,5 @@
+memory m = [61]
+block b {
+	sys_write1(other, 0, 1)
+	exit 0
+}

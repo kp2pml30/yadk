@@ -1,0 +1,12 @@
+import "ast.mm0";
+--| A first step in front of an `n`-step fold gives an `n + 1`-step fold
+theorem quote_foldCons {z w: set} (R: class) {n m v: set}:
+  $ iterEdge z w R -> finiteNat n -> foldVal w R n v -> zSucc n m -> foldVal z R m v $;
+theorem quote_finPred {n a: set}: $ finiteNat n -> zSucc a n -> finiteNat a $;
+--| The first step of an `n + 1`-step fold
+theorem quote_foldUncons {z: set} (R: class) {n m v w: set}:
+  $ finiteNat n -> zSucc n m -> foldVal z R m v -> E. w (iterEdge z w R /\ foldVal w R n v) $;
+theorem quote_reachRefl {z: set} (R: class): $ quote_reach z R z $;
+theorem quote_reachCons {z w v: set} (R: class): $ iterEdge z w R -> quote_reach w R v -> quote_reach z R v $;
+theorem quote_reachCases {z v: set} (R: class) {w: set}:
+  $ quote_reach z R v -> v =s z \/ E. w (iterEdge z w R /\ quote_reach w R v) $;

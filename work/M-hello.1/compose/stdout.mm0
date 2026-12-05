@@ -1,0 +1,8 @@
+import "main.mm0";
+import "images.mm0";
+--| Every run of the hello ELF from any loaded start makes exactly one write, of the 12 octets `hello world\n` to fd 1, and exits 0; under the full count 12 it delivers exactly those octets
+theorem cp_helloRuns (p r tr bit: set) {e t z d: set}: $ x_start cp_helloElf p -> x_state cp_helloElf p r -> lw_trun cp_helloElf p r tr bit ->
+  bit = mz /\ E. e E. t ((zOp e t tr /\ zEmpty t) /\ E. z E. d (sys_writeEvent c1 img_hello z d e /\ (z = img_12 -> d = img_hello))) $;
+--| From every loaded start the full-response run exists: one write delivering all 12 octets, then exit
+theorem cp_helloFull (p r: set) {tr bit e t: set}: $ x_start cp_helloElf p -> x_state cp_helloElf p r ->
+  E. tr E. bit (lw_trun cp_helloElf p r tr bit /\ E. e E. t ((zOp e t tr /\ zEmpty t) /\ sys_writeEvent c1 img_hello img_12 img_hello e)) $;

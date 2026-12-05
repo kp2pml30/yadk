@@ -1,0 +1,15 @@
+import "../sequence.mm1";
+def x_put (R J V:class) {.i .b:set}: class = $ relationClass i b ((i = J /\ b = V) \/ (~ i = J /\ bytes_at R i b)) $;
+theorem bankEdge (R J V:class) (i b:set): $ bytes_at (x_put R J V) i b <-> ((i = J /\ b = V) \/ (~ i = J /\ bytes_at R i b)) $ =
+  (fresh '(!! relationAt x y @ exp @ oreqd (aneqd (Lsyl bEqSet1 anl) (Lsyl bEqSet1 anr)) (aneqd (noteqd (Lsyl bEqSet1 anl)) (bitrd (Lsyl edgeL anl) (Lsyl edgeR anr)))));
+theorem bankMiss (p q r:wff): $ ~ p -> ((p /\ q) \/ (~ p /\ r) <-> r) $ = '(bitrd (Lsyl bior1 (con3 anl)) bian1);
+theorem bankHit (p q r:wff): $ p -> ((p /\ q) \/ (~ p /\ r) <-> q) $ = '(bitrd (Lsyl bior2 (Lcon2 anl)) bian1);
+theorem x_putFrame (R J V:class) (i:set): $ ~ i = J -> x_at (x_put R J V) i = x_at R i $ =
+  (fresh '(!! iald k @ bitr3g (bicom (!! x_atEdge b)) (bicom (!! x_atEdge b)) (!! exeqd b @ aneq1d @ syl5bb bankEdge bankMiss)));
+theorem bankBit (b:set) {k:set} (V:class): $ b = V -> (k es. b <-> k ec. V) $ = '(syl5bb (bicom mMember) eal);
+theorem bankUnion (V:class) {k b:set}: $ pNat V -> (E. b (b = V /\ k es. b) <-> k ec. V) $ =
+  (fresh '(ibid (La1i @ !! eex b @ mpbid (Lsyl bankBit anl) anr) (Lcom12 @ !! eximd b @ exp @ iand anrr (mpbird (Lsyl bankBit anrr) anl))));
+theorem bankValueAt (R J V:class) (i:set): $ i = J /\ pNat V -> x_at (x_put R J V) i = V $ =
+  (fresh '(!! iald k @ syl5bb (!! x_atEdge b) @ bitrd (!! exeqd b @ aneq1d @ syl5bb bankEdge (Lsyl bankHit anl)) (Lsyl (!! bankUnion k b) anr)));
+theorem bankValue (R J V:class): $ pNat J -> pNat V -> x_at (x_put R J V) J = V $ =
+  (fresh '(exp @ !! opsUseNat i anl @ mEqTrd (opsSym (Lsyl x_atCong anrr)) (Lsyl bankValueAt (iand anrr anlr))));

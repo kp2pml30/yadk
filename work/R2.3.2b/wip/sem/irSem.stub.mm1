@@ -1,0 +1,68 @@
+import "irWalk.mm1";
+
+theorem ir_intStep (V P: class) (s d: set): $ yStep (ir_int V P) s d <-> ir_step V P s d $ = '?;
+theorem ir_outUnfold {d: set} (V P: class) (s o: set):
+  $ ir_out V P s o <-> ir_term V P s o \/ E. d (ir_step V P s d /\ ir_out V P d o) $ = '?;
+theorem ir_denRun {v e q b s: set} (V P: class) (c o: set):
+  $ yRun (ir_den V P) c o <-> E. v E. e (zOp v e c /\ E. q E. b (ir_block v q b e. P /\ ir_typed V P e q /\
+    E. s (ir_start b e s /\ ir_out V P s o))) $ = '?;
+theorem ir_machineRun (V P: class) (c o: set): $ yRun (ir_machine V P) c o <-> ir_valid P /\ yRun (ir_den V P) c o $ = '?;
+theorem ir_entMem {v e q b: set} (V P: class) (c: set):
+  $ c ec. ir_ent V P <-> E. v E. e (zOp v e c /\ E. q E. b (ir_block v q b e. P /\ ir_typed V P e q)) $ = '?;
+theorem ir_domMem {q b: set} (P: class) (v: set): $ v ec. ir_dom P <-> E. q E. b ir_block v q b e. P $ = '?;
+theorem ir_startState {z w n: set} (b e s: set):
+  $ ir_start b e s <-> E. z E. w E. n (zEmpty z /\ zEmpty n /\ ir_last e w /\ ir_state z b e w n s) $ = '?;
+--| States are determined by their components
+theorem ir_stateInj (p b g w q s p2 b2 g2 w2 q2: set): $ ir_state p b g w q s -> ir_state p2 b2 g2 w2 q2 s ->
+  p =s p2 /\ b =s b2 /\ g =s g2 /\ w =s w2 /\ q =s q2 $ = '?;
+theorem ir_stateExists {s: set} (p b g w q: set): $ E. s ir_state p b g w q s $ = '?;
+
+--| Steps and ending outcomes by the shape of the code
+theorem ir_stepOp {y c m n: set} (V P: class) (s d p b g w q f a k: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_op f a k ->
+    (ir_step V P s d <-> E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ c = ir_pair a (ir_kOp f k) /\ ir_state y c g w m d)) $ = '?;
+theorem ir_stepEff {y c m n: set} (V P: class) (s d p b g w q f a k: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_eff f a k ->
+    (ir_step V P s d <-> E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ c = ir_pair a (ir_kEff f k) /\ ir_state y c g w m d)) $ = '?;
+theorem ir_stepJmp {y c m n: set} (V P: class) (s d p b g w q i a: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_jmp i a ->
+    (ir_step V P s d <-> E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ c = ir_pair a (ir_kJmp i) /\ ir_state y c g w m d)) $ = '?;
+theorem ir_stepArg {x c m: set} (V P: class) (s d p b g w q i a k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair (ir_pair i a) k ->
+    (ir_step V P s d <-> E. x E. c E. m (ir_look g i x /\ c = ir_pair a k /\ zOp x q m /\ ir_state p c g w m d)) $ = '?;
+theorem ir_stepKOp {x z h n: set} (V P: class) (s d p b g w q f k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kOp f k) ->
+    (ir_step V P s d <-> ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x /\
+      E. z E. h E. n (zEmpty z /\ zOp x g h /\ zEmpty n /\ ir_state z k h w n d))) $ = '?;
+theorem ir_stepKEff {u z n: set} (V P: class) (s d p b g w q f k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kEff f k) ->
+    (ir_step V P s d <-> ir_effG V P f q /\ E. u (ir_effR V f q u /\ E. z E. n (zEmpty z /\ zEmpty n /\ ir_state z k g u n d))) $ = '?;
+theorem ir_stepBr {v: set} (V P: class) (s d p b g w q i k1 k2: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_br i k1 k2 ->
+    (ir_step V P s d <-> E. v (ir_look g i v /\ (wNum V c1 c1 v /\ ir_state p k1 g w q d \/ wNum V c1 cz v /\ ir_state p k2 g w q d))) $ = '?;
+theorem ir_stepKJmp (V P: class) (s d p b g w q i: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kJmp i) -> ~ ir_step V P s d $ = '?;
+theorem ir_stepExit (V P: class) (s d p b g w q i: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_exit i -> ~ ir_step V P s d $ = '?;
+
+theorem ir_termOp (V P: class) (s o p b g w q f a k: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_op f a k -> ~ ir_term V P s o $ = '?;
+theorem ir_termEff (V P: class) (s o p b g w q f a k: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_eff f a k -> ~ ir_term V P s o $ = '?;
+theorem ir_termJmp (V P: class) (s o p b g w q i a: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_jmp i a -> ~ ir_term V P s o $ = '?;
+theorem ir_termArg (V P: class) (s o p b g w q i a k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair (ir_pair i a) k -> ~ ir_term V P s o $ = '?;
+theorem ir_termKOp {x: set} (V P: class) (s o p b g w q f k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kOp f k) ->
+    (ir_term V P s o <-> ~ (ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x)) /\ yU o) $ = '?;
+theorem ir_termKEff {u: set} (V P: class) (s o p b g w q f k: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kEff f k) ->
+    (ir_term V P s o <-> ~ (ir_effG V P f q /\ E. u ir_effR V f q u) /\ yU o) $ = '?;
+theorem ir_termBr {v: set} (V P: class) (s o p b g w q i k1 k2: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_br i k1 k2 ->
+    (ir_term V P s o <-> E. v (ir_look g i v /\ ~ wNum V c1 c1 v /\ ~ wNum V c1 cz v /\ yU o)) $ = '?;
+theorem ir_termKJmp {v: set} (V P: class) (s o p b g w q i: set):
+  $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kJmp i) -> (ir_term V P s o <-> E. v (ir_look g i v /\ yJmp o v q)) $ = '?;
+theorem ir_termExit {v: set} (V P: class) (s o p b g w q i: set):
+  $ ir_state p b g w q s -> zEmpty p -> b = ir_exit i -> (ir_term V P s o <-> E. v (ir_look g i v /\ yExit V o v)) $ = '?;

@@ -1,0 +1,13 @@
+import "fixtures.mm0";
+import "hosts.mm0";
+import "output.mm0";
+
+def hello_done (h:set) (R D:class) (.z .n .s .o .tr:set): wff = $ E. z E. n (z = mz /\ n = img_12 /\ E. s E. o E. tr (fix_helloRun s h z n o tr R D /\ yX o z /\ fix_oneTrace tr img_hello R D)) $;
+theorem hello_full (h:set): $ hello_done h img_12 img_hello $;
+theorem hello_short (h:set): $ hello_done h img_5 (bytes_slice img_hello mz img_5) $;
+theorem hello_zero (h:set): $ hello_done h mz bytes_empty $;
+theorem hello_eintr (h:set): $ hello_done h sys_eintr bytes_empty $;
+def hello_twoDone (h:set) (.z .f .u .s .o .tr:set): wff = $ E. z E. f E. u (z = mz /\ f = img_5 /\ u = c1 /\ E. s E. o E. tr (fix_twoRun s h z f u o tr img_5 img_head img_5 img_tail /\ yX o u /\ fix_twoTrace tr img_head img_5 img_head img_tail img_5 img_tail)) $;
+theorem hello_twoFull (h:set): $ hello_twoDone h $;
+theorem hello_stdout (s h z n o tr:set) (B R D:class): $ z = mz -> fix_helloRun s h z n o tr img_12 img_hello -> fix_oneTrace tr B R D -> D = img_hello $;
+theorem hello_twoStdout (s h z f u o tr:set) (A R D B S F:class): $ u = c1 -> fix_twoRun s h z f u o tr img_5 img_head img_5 img_tail -> fix_twoTrace tr A R D B S F -> out_join D img_5 F = bytes_cat img_head img_5 img_tail $;

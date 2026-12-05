@@ -1,0 +1,3 @@
+import "../../lib/library/logic.mm1";
+theorem tst1 {r: set} (p: wff r) (u: wff) (h: $ u $): $ E. r p -> (A. r p -> u) $ = '(eex @ a1i @ a1i h);
+theorem tst2 {q r: set} (p: wff q r) (u: wff) (h: $ u $): $ E. r p -> (A. q A. r p -> u) $ = '(eex @ a1i @ a1i h);

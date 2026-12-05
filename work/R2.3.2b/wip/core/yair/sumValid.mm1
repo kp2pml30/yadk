@@ -1,0 +1,5 @@
+import "irTsem.mm1";
+import "sumProg.mm1";
+
+--| Validation of the actual program term, by running the type machine; no word structure is involved
+pub theorem sum_valid (heap asum aret: set): $ ir_valid (sum_prog heap asum aret) $ = '?;

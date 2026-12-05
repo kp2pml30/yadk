@@ -1,0 +1,74 @@
+import "../pairs/succ.mm1";
+
+theorem ordinalAt (a b k: set): $ zSucc a b -> (k es. b <-> k es. a \/ k =s a) $ =
+  '(!! get i @ bi1d @ bieqd elemEq (bitrd (oreq1d elemEq) (oreq2d eqeq1)));
+theorem advanceIn1 (a b: set): $ zSucc a b -> a es. b $ =
+  '(mpbiri (orr eqid) ordinalAt);
+theorem retain1 (a b k: set): $ zSucc a b -> k es. a -> k es. b $ =
+  '(syl5 orl @ bi2d ordinalAt);
+def advance2 (a b .m: set): wff = $ E. m (zSucc a m /\ zSucc m b) $;
+pub theorem total2 (a: set) {b: set}: $ E. b advance2 a b $ =
+  '(!! eex m (mpi (!! successorExists b) @ !! eximd b @ exp @ !! iex m) (!! successorExists m));
+theorem advanceIn2 (a b: set): $ advance2 a b -> a es. b $ =
+  '(!! eex m @ sylc retain1 anr (Lsyl advanceIn1 anl));
+theorem retain2 (a b k: set): $ advance2 a b -> k es. a -> k es. b $ =
+  '(!! eex m @ exp @ Lmpd (sylc retain1 anll anr) (Lsyl retain1 anlr));
+def advance4 (a b .m: set): wff = $ E. m (advance2 a m /\ advance2 m b) $;
+pub theorem total4 (a: set) {b: set}: $ E. b advance4 a b $ =
+  '(!! eex m (mpi (!! total2 b) @ !! eximd b @ exp @ !! iex m) (!! total2 m));
+theorem advanceIn4 (a b: set): $ advance4 a b -> a es. b $ =
+  '(!! eex m @ sylc retain2 anr (Lsyl advanceIn2 anl));
+theorem retain4 (a b k: set): $ advance4 a b -> k es. a -> k es. b $ =
+  '(!! eex m @ exp @ Lmpd (sylc retain2 anll anr) (Lsyl retain2 anlr));
+def advance8 (a b .m: set): wff = $ E. m (advance4 a m /\ advance4 m b) $;
+pub theorem total8 (a: set) {b: set}: $ E. b advance8 a b $ =
+  '(!! eex m (mpi (!! total4 b) @ !! eximd b @ exp @ !! iex m) (!! total4 m));
+theorem advanceIn8 (a b: set): $ advance8 a b -> a es. b $ =
+  '(!! eex m @ sylc retain4 anr (Lsyl advanceIn4 anl));
+theorem retain8 (a b k: set): $ advance8 a b -> k es. a -> k es. b $ =
+  '(!! eex m @ exp @ Lmpd (sylc retain4 anll anr) (Lsyl retain4 anlr));
+def advance16 (a b .m: set): wff = $ E. m (advance8 a m /\ advance8 m b) $;
+pub theorem total16 (a: set) {b: set}: $ E. b advance16 a b $ =
+  '(!! eex m (mpi (!! total8 b) @ !! eximd b @ exp @ !! iex m) (!! total8 m));
+theorem advanceIn16 (a b: set): $ advance16 a b -> a es. b $ =
+  '(!! eex m @ sylc retain8 anr (Lsyl advanceIn8 anl));
+theorem retain16 (a b k: set): $ advance16 a b -> k es. a -> k es. b $ =
+  '(!! eex m @ exp @ Lmpd (sylc retain8 anll anr) (Lsyl retain8 anlr));
+def advance32 (a b .m: set): wff = $ E. m (advance16 a m /\ advance16 m b) $;
+pub theorem total32 (a: set) {b: set}: $ E. b advance32 a b $ =
+  '(!! eex m (mpi (!! total16 b) @ !! eximd b @ exp @ !! iex m) (!! total16 m));
+theorem advanceIn32 (a b: set): $ advance32 a b -> a es. b $ =
+  '(!! eex m @ sylc retain16 anr (Lsyl advanceIn16 anl));
+theorem retain32 (a b k: set): $ advance32 a b -> k es. a -> k es. b $ =
+  '(!! eex m @ exp @ Lmpd (sylc retain16 anll anr) (Lsyl retain16 anlr));
+def advance64 (a b .m: set): wff = $ E. m (advance32 a m /\ advance32 m b) $;
+pub theorem total64 (a: set) {b: set}: $ E. b advance64 a b $ =
+  '(!! eex m (mpi (!! total32 b) @ !! eximd b @ exp @ !! iex m) (!! total32 m));
+theorem advanceIn64 (a b: set): $ advance64 a b -> a es. b $ =
+  '(!! eex m @ sylc retain32 anr (Lsyl advanceIn32 anl));
+theorem retain64 (a b k: set): $ advance64 a b -> k es. a -> k es. b $ =
+  '(!! eex m @ exp @ Lmpd (sylc retain32 anll anr) (Lsyl retain32 anlr));
+def advance128 (a b .m: set): wff = $ E. m (advance64 a m /\ advance64 m b) $;
+pub theorem total128 (a: set) {b: set}: $ E. b advance128 a b $ =
+  '(!! eex m (mpi (!! total64 b) @ !! eximd b @ exp @ !! iex m) (!! total64 m));
+theorem advanceIn128 (a b: set): $ advance128 a b -> a es. b $ =
+  '(!! eex m @ sylc retain64 anr (Lsyl advanceIn64 anl));
+theorem retain128 (a b k: set): $ advance128 a b -> k es. a -> k es. b $ =
+  '(!! eex m @ exp @ Lmpd (sylc retain64 anll anr) (Lsyl retain64 anlr));
+def advance256 (a b .m: set): wff = $ E. m (advance128 a m /\ advance128 m b) $;
+pub theorem total256 (a: set) {b: set}: $ E. b advance256 a b $ =
+  '(!! eex m (mpi (!! total128 b) @ !! eximd b @ exp @ !! iex m) (!! total128 m));
+theorem advanceIn256 (a b: set): $ advance256 a b -> a es. b $ =
+  '(!! eex m @ sylc retain128 anr (Lsyl advanceIn128 anl));
+theorem retain256 (a b k: set): $ advance256 a b -> k es. a -> k es. b $ =
+  '(!! eex m @ exp @ Lmpd (sylc retain128 anll anr) (Lsyl retain128 anlr));
+def ordinal256 (m .e: set): wff = $ E. e (zEmpty e /\ advance256 e m) $;
+def octet (x .m: set): wff = $ E. m (ordinal256 m /\ x es. m) $;
+pub theorem emptyIsOctet {e: set}: $ zEmpty e -> octet e $ =
+  '(mpi (!! total256 m) @ !! eximd m @ exp @ iand (!! iex e) (Lsyl advanceIn256 anr));
+def octetCons (h t l: set): wff = $ octet h /\ zOp h t l $;
+pub theorem consTotal (h t: set) {l: set}: $ octet h -> E. l octetCons h t l $ =
+  '(mpi (!! orderedPairExists l) @ !! eximd l ian);
+def oneZero (l .e: set): wff = $ E. e (zEmpty e /\ octetCons e e l) $;
+pub theorem oneZeroExists {l: set}: $ E. l oneZero l $ =
+  '(!! eex e (Lmpd (Lsyl (!! consTotal l) (!! emptyIsOctet e)) (!! eximd l @ exp @ !! iex e)) (!! emptySet e));

@@ -1,0 +1,7 @@
+import "rows.mm0";
+def word_nested (A B C:class) (.k .t:set): class = $ word_graph k t (word_tagged c1 A k t \/ word_tagged c8 B k t \/ word_tagged c64 C k t) $;
+def word_zPayload (M N:class) (.a .b:set): class = $ word_graph a b (word_zextAt M N a b) $;
+def word_zRow1: class = $ word_row (word_zPayload word_mod1 word_mod1) (word_zPayload word_mod1 word_mod8) (word_zPayload word_mod1 word_mod64) $;
+def word_zRow8: class = $ word_row cz (word_zPayload word_mod8 word_mod8) (word_zPayload word_mod8 word_mod64) $;
+def word_zRow64: class = $ word_row cz cz (word_zPayload word_mod64 word_mod64) $;
+def word_zRows: class = $ word_nested word_zRow1 word_zRow8 word_zRow64 $;

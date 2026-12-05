@@ -1,0 +1,8 @@
+import "sCtlB.mm1";
+
+--| TEMPORARY axioms: the frozen step statements, not yet proved
+axiom fg_sEnd (M B D S: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d -> ws_code S = mz -> fg_ok M B D S d $;
+axiom fg_sBr (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d ->
+  ws_code S = ws_cons (ws_inst ws_tBr I) R -> fg_ok M B D S d $;
+axiom fg_sRet (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d ->
+  ws_code S = ws_cons (ws_inst ws_tRet I) R -> fg_ok M B D S d $;

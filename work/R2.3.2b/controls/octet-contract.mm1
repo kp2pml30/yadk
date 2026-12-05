@@ -1,0 +1,2 @@
+import "../yair/mem.mm1";
+theorem byteReadDeterministic (m q b u: set): $ yOctet m q b -> yOctet m q u -> b =s u $ = 'octet_unique;

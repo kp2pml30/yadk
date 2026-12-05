@@ -1,0 +1,234 @@
+import "../control/ctrl.mm0";
+--| Value types `mz` (i32) and `ms mz` (i64); a type list is a finite sequence of them
+def ws_types (.x: set): class = $ {x | x = mz \/ x = ms mz} $;
+def ws_tys (X: class) (.n: set): wff = $ E. n seq_of X n ws_types $;
+--| `L[V]` is `X`; unlike `ws_at` this separates a missing entry from the value `mz`
+def ws_nth (L V X: class) (.i .b: set): wff = $ E. i E. b (i = V /\ bytes_at L i b /\ b = X) $;
+def ws_max (A B: class): class = $ ws_if (paLT A B) B A $;
+def ws_w32 (V: class): wff = $ pNat V /\ paLT V wasm_mod32 $;
+def ws_w64 (V: class): wff = $ pNat V /\ paLT V word_mod64 $;
+--| Operand stack `A` (top first) pops the types `N` (stack order) and keeps `K`. Under the dead flag `D = ms mz`
+--| (code after an unconditional branch) `A` may be a prefix of `N`: the missing slots are polymorphic, nothing is kept
+def ws_popd (D A N K: class) (.x: set): wff = $ A = ws_app N K \/ (D = ms mz /\ K = bytes_empty /\ E. x N = ws_app A x) $;
+--| Peak contribution of a stack of height `N`: none in dead code
+def ws_height (D N: class): class = $ ws_if (D = mz) N mz $;
+--| Judgment: in label context `G` (innermost first, label types in stack order), code `C` under dead flag `D` maps
+--| operand stack `A` to `Z` (top first) with static peak `P`
+def ws_jdg (G C D A Z P: class): class = $ ws_pr G (ws_pr C (ws_pr D (ws_pr A (ws_pr Z P)))) $;
+--| Row annotation: tag, immediate, tail, kept stack, popped and pushed types (blocktype parameters and results for
+--| `block` / `loop` / `if`), tail peak, nested peaks, indexed type, function or body
+def ws_aux (O V Bc K N U Q H J Fl: class): class =
+  $ ws_pr O (ws_pr V (ws_pr Bc (ws_pr K (ws_pr N (ws_pr U (ws_pr Q (ws_pr H (ws_pr J Fl)))))))) $;
+--| wg-3.0 2.3-validation.instructions: a non-control instruction pops `N` and pushes `U` (stack order)
+def ws_effect (F L G O V N U Fl: class): wff = $
+  (O = ws_tC32 /\ ws_w32 V /\ N = bytes_empty /\ U = seq_cons mz bytes_empty) \/
+  (O = ws_tC64 /\ ws_w64 V /\ N = bytes_empty /\ U = seq_cons (ms mz) bytes_empty) \/
+  (O = ws_tA32 /\ V = mz /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = seq_cons mz bytes_empty) \/
+  (O = ws_tA64 /\ V = mz /\ N = seq_cons (ms mz) (seq_cons (ms mz) bytes_empty) /\ U = seq_cons (ms mz) bytes_empty) \/
+  (O = ws_tS32 /\ V = mz /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = seq_cons mz bytes_empty) \/
+  (O = ws_tS64 /\ V = mz /\ N = seq_cons (ms mz) (seq_cons (ms mz) bytes_empty) /\ U = seq_cons (ms mz) bytes_empty) \/
+  (O = ws_tE32 /\ V = mz /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = seq_cons mz bytes_empty) \/
+  (O = ws_tE64 /\ V = mz /\ N = seq_cons (ms mz) (seq_cons (ms mz) bytes_empty) /\ U = seq_cons mz bytes_empty) \/
+  (O = ws_tZ32 /\ V = mz /\ N = seq_cons mz bytes_empty /\ U = seq_cons mz bytes_empty) \/
+  (O = ws_tZ64 /\ V = mz /\ N = seq_cons (ms mz) bytes_empty /\ U = seq_cons mz bytes_empty) \/
+  (O = ws_tGet /\ ws_nth L V Fl /\ N = bytes_empty /\ U = seq_cons Fl bytes_empty) \/
+  (O = ws_tSet /\ ws_nth L V Fl /\ N = seq_cons Fl bytes_empty /\ U = bytes_empty) \/
+  (O = ws_tBrIf /\ ws_nth G V Fl /\ N = seq_cons mz Fl /\ U = Fl) \/
+  (O = ws_tCall /\ ws_nth F V Fl /\ N = ws_rev (ws_params Fl) /\ U = ws_rev (ws_results Fl)) \/
+  (O = ws_tLoad /\ ws_fst V = mz /\ ws_w32 (ws_snd V) /\ N = seq_cons mz bytes_empty /\ U = seq_cons mz bytes_empty) \/
+  (O = ws_tStore /\ ws_fst V = mz /\ ws_w32 (ws_snd V) /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = bytes_empty) \/
+  (O = ws_tSize /\ V = mz /\ N = bytes_empty /\ U = seq_cons mz bytes_empty) \/
+  (O = ws_tGrow /\ V = mz /\ N = seq_cons mz bytes_empty /\ U = seq_cons mz bytes_empty) $;
+--| `J` is the judgment of a row of certificate `T` at an index below `I`
+def ws_before (T I J: class) (.j .r: set): wff = $ E. j E. r (paLT j I /\ bytes_at T j r /\ ws_fst r = J) $;
+--| R2.2-slice2 `pRule`: end, simple effect, `return`, `br`, `return_call`, `block`, `loop`, `if`; premises from
+--| earlier rows. Branches make the rest dead; a nested body counts on top of the kept stack `K`
+def ws_rule (F L R T I G C D A Z P O V Bc K N U Q H J Fl: class): wff = $ ws_tys A /\ ws_tys Z /\ ws_tys K /\ (
+  (C = mz /\ ws_popd D A Z bytes_empty /\ P = ws_height D (ws_len A)) \/
+  (C = ws_cons (ws_inst O V) Bc /\ ws_effect F L G O V N U Fl /\ ws_popd D A N K /\
+    ws_before T I (ws_jdg G Bc D (ws_app U K) Z Q) /\ P = ws_max (ws_height D (ws_len A)) Q) \/
+  (C = ws_cons (ws_inst O V) Bc /\ O = ws_tRet /\ V = mz /\ ws_popd D A R K /\
+    ws_before T I (ws_jdg G Bc (ms mz) bytes_empty Z Q) /\ P = ws_max (ws_height D (ws_len A)) Q) \/
+  (C = ws_cons (ws_inst O V) Bc /\ O = ws_tBr /\ ws_nth G V Fl /\ ws_popd D A Fl K /\
+    ws_before T I (ws_jdg G Bc (ms mz) bytes_empty Z Q) /\ P = ws_max (ws_height D (ws_len A)) Q) \/
+  (C = ws_cons (ws_inst O V) Bc /\ O = ws_tTail /\ ws_nth F V Fl /\ ws_rev (ws_results Fl) = R /\
+    ws_popd D A (ws_rev (ws_params Fl)) K /\
+    ws_before T I (ws_jdg G Bc (ms mz) bytes_empty Z Q) /\ P = ws_max (ws_height D (ws_len A)) Q) \/
+  (C = ws_cons (ws_inst O V) Bc /\ O = ws_tBlock /\ V = ws_pr (ws_pr N U) Fl /\ ws_tys N /\ ws_tys U /\
+    ws_popd D A (ws_rev N) K /\ ws_before T I (ws_jdg (seq_cons (ws_rev U) G) Fl mz (ws_rev N) (ws_rev U) H) /\
+    ws_before T I (ws_jdg G Bc D (ws_app (ws_rev U) K) Z Q) /\
+    P = ws_max (ws_height D (ws_max (ws_len A) (pAdd (ws_len K) H))) Q) \/
+  (C = ws_cons (ws_inst O V) Bc /\ O = ws_tLoop /\ V = ws_pr (ws_pr N U) Fl /\ ws_tys N /\ ws_tys U /\
+    ws_popd D A (ws_rev N) K /\ ws_before T I (ws_jdg (seq_cons (ws_rev N) G) Fl mz (ws_rev N) (ws_rev U) H) /\
+    ws_before T I (ws_jdg G Bc D (ws_app (ws_rev U) K) Z Q) /\
+    P = ws_max (ws_height D (ws_max (ws_len A) (pAdd (ws_len K) H))) Q) \/
+  (C = ws_cons (ws_inst O V) Bc /\ O = ws_tIf /\ V = ws_pr (ws_pr N U) Fl /\ ws_tys N /\ ws_tys U /\
+    ws_popd D A (seq_cons mz (ws_rev N)) K /\
+    ws_before T I (ws_jdg (seq_cons (ws_rev U) G) (ws_fst Fl) mz (ws_rev N) (ws_rev U) H) /\
+    ws_before T I (ws_jdg (seq_cons (ws_rev U) G) (ws_snd Fl) mz (ws_rev N) (ws_rev U) J) /\
+    ws_before T I (ws_jdg G Bc D (ws_app (ws_rev U) K) Z Q) /\
+    P = ws_max (ws_height D (ws_max (ws_len A) (pAdd (ws_len K) (ws_max H J)))) Q)) $;
+--| Row `Y = ws_pr (ws_jdg ...) (ws_aux ...)` at index `I` follows a rule
+def ws_rowOk (F L R T I Y: class): wff = $ ws_rule F L R T I
+  (ws_fst (ws_fst Y)) (ws_fst (ws_snd (ws_fst Y))) (ws_fst (ws_snd (ws_snd (ws_fst Y))))
+  (ws_fst (ws_snd (ws_snd (ws_snd (ws_fst Y))))) (ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_fst Y))))))
+  (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_fst Y))))))
+  (ws_fst (ws_snd Y)) (ws_fst (ws_snd (ws_snd Y))) (ws_fst (ws_snd (ws_snd (ws_snd Y))))
+  (ws_fst (ws_snd (ws_snd (ws_snd (ws_snd Y))))) (ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd Y))))))
+  (ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd Y)))))))
+  (ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd Y))))))))
+  (ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd Y)))))))))
+  (ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd Y))))))))))
+  (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd Y)))))))))) $;
+--| Typing certificate: a finite sequence of rows, each checked against the earlier ones (no depth cap)
+def ws_cert (F L R T: class) (.n .i .r: set): wff = $ (E. n seq_of T n seq_univ) /\ A. i A. r (bytes_at T i r -> ws_rowOk F L R T i r) $;
+--| Function typing: locals are parameters then declared locals; results return top first (`ws_rev Rs`). The
+--| certificate derives the body, live, under the implicit function label from an empty operand stack to the results,
+--| with exactly the annotated peak
+def ws_typed (F Ps Rs Vs Body P: class) (.d .i .r: set): wff = $ ws_tys Ps /\ ws_tys Rs /\ ws_tys Vs /\
+  E. d (ws_cert F (ws_app Ps Vs) (ws_rev Rs) d /\
+    E. i E. r (bytes_at d i r /\ ws_fst r = ws_jdg (seq_cons (ws_rev Rs) bytes_empty) Body mz bytes_empty (ws_rev Rs) P)) $;
+--| A table entry is a nonempty record (as `ws_cCall` tests `mz` for a missing entry) with a typed body
+def ws_funcOk (F Fn: class): wff = $ ~ Fn = mz /\ ws_typed F (ws_params Fn) (ws_results Fn) (ws_locals Fn) (ws_body Fn) (ws_peak Fn) $;
+--| Module validation: export 0 exists, initial pages at most the maximum, at most 65536, octet data, every function typed
+def ws_valid (M: class) (.n .i .f: set): wff = $ ~ ws_funcs M = bytes_empty /\ ws_le (ws_pages M) (ws_maxPages M) /\
+  ws_le (ws_maxPages M) u10000 /\ (E. n bytes_seq (ws_data M) n) /\ (E. n seq_of (ws_funcs M) n seq_univ) /\
+  A. i A. f (bytes_at (ws_funcs M) i f -> ws_funcOk (ws_funcs M) f) $;
+theorem ws_jdgEq (G C D A Z P G2 C2 D2 A2 Z2 P2: class): $ G = G2 -> C = C2 -> D = D2 -> A = A2 -> Z = Z2 -> P = P2 ->
+  ws_jdg G C D A Z P = ws_jdg G2 C2 D2 A2 Z2 P2 $;
+theorem ws_maxEq (A B C D: class): $ A = C -> B = D -> ws_max A B = ws_max C D $;
+theorem ws_heightEq (D N E M: class): $ D = E -> N = M -> ws_height D N = ws_height E M $;
+--| Rewrite an effect, e.g. a call's `ws_rev (ws_params Fl)` to a literal stack
+theorem ws_effectCong (F L G O V N U Fl F2 L2 G2 O2 V2 N2 U2 Fl2: class): $ F = F2 -> L = L2 -> G = G2 -> O = O2 ->
+  V = V2 -> N = N2 -> U = U2 -> Fl = Fl2 -> (ws_effect F L G O V N U Fl <-> ws_effect F2 L2 G2 O2 V2 N2 U2 Fl2) $;
+--| A row is checked by its rule instance
+theorem ws_rowOkI (F L R T I G C D A Z P O V Bc K N U Q H J Fl: class):
+  $ ws_rule F L R T I G C D A Z P O V Bc K N U Q H J Fl ->
+    ws_rowOk F L R T I (ws_pr (ws_jdg G C D A Z P) (ws_aux O V Bc K N U Q H J Fl)) $;
+--| Rule introductions, one per rule; `ws_rowOkI` turns each into a checked row
+theorem ws_ruleEndI (F L R T I G D A Z P O V Bc K N U Q H J Fl: class) (ha: $ ws_tys A $) (hz: $ ws_tys Z $)
+  (hk: $ ws_tys K $) (hp: $ ws_popd D A Z bytes_empty $) (hq: $ P = ws_height D (ws_len A) $):
+  $ ws_rule F L R T I G mz D A Z P O V Bc K N U Q H J Fl $;
+theorem ws_ruleSimpleI (F L R T I G O V Bc D A Z P K N U Q H J Fl: class) (ha: $ ws_tys A $) (hz: $ ws_tys Z $)
+  (hk: $ ws_tys K $) (he: $ ws_effect F L G O V N U Fl $) (hp: $ ws_popd D A N K $)
+  (hb: $ ws_before T I (ws_jdg G Bc D (ws_app U K) Z Q) $) (hq: $ P = ws_max (ws_height D (ws_len A)) Q $):
+  $ ws_rule F L R T I G (ws_cons (ws_inst O V) Bc) D A Z P O V Bc K N U Q H J Fl $;
+theorem ws_ruleRetI (F L R T I G Bc D A Z P K N U Q H J Fl: class) (ha: $ ws_tys A $) (hz: $ ws_tys Z $)
+  (hk: $ ws_tys K $) (hp: $ ws_popd D A R K $) (hb: $ ws_before T I (ws_jdg G Bc (ms mz) bytes_empty Z Q) $)
+  (hq: $ P = ws_max (ws_height D (ws_len A)) Q $):
+  $ ws_rule F L R T I G (ws_cons (ws_inst ws_tRet mz) Bc) D A Z P ws_tRet mz Bc K N U Q H J Fl $;
+theorem ws_ruleBrI (F L R T I G V Bc D A Z P K N U Q H J Fl: class) (ha: $ ws_tys A $) (hz: $ ws_tys Z $)
+  (hk: $ ws_tys K $) (hl: $ ws_nth G V Fl $) (hp: $ ws_popd D A Fl K $)
+  (hb: $ ws_before T I (ws_jdg G Bc (ms mz) bytes_empty Z Q) $) (hq: $ P = ws_max (ws_height D (ws_len A)) Q $):
+  $ ws_rule F L R T I G (ws_cons (ws_inst ws_tBr V) Bc) D A Z P ws_tBr V Bc K N U Q H J Fl $;
+theorem ws_ruleTailI (F L R T I G V Bc D A Z P K N U Q H J Fl: class) (ha: $ ws_tys A $) (hz: $ ws_tys Z $)
+  (hk: $ ws_tys K $) (hl: $ ws_nth F V Fl $) (hr: $ ws_rev (ws_results Fl) = R $)
+  (hp: $ ws_popd D A (ws_rev (ws_params Fl)) K $) (hb: $ ws_before T I (ws_jdg G Bc (ms mz) bytes_empty Z Q) $)
+  (hq: $ P = ws_max (ws_height D (ws_len A)) Q $):
+  $ ws_rule F L R T I G (ws_cons (ws_inst ws_tTail V) Bc) D A Z P ws_tTail V Bc K N U Q H J Fl $;
+theorem ws_ruleBlockI (F L R T I G Ps Rs Body Bc D A Z P K Q H J: class) (ha: $ ws_tys A $) (hz: $ ws_tys Z $)
+  (hk: $ ws_tys K $) (hn: $ ws_tys Ps $) (hu: $ ws_tys Rs $) (hp: $ ws_popd D A (ws_rev Ps) K $)
+  (hh: $ ws_before T I (ws_jdg (seq_cons (ws_rev Rs) G) Body mz (ws_rev Ps) (ws_rev Rs) H) $)
+  (hb: $ ws_before T I (ws_jdg G Bc D (ws_app (ws_rev Rs) K) Z Q) $)
+  (hq: $ P = ws_max (ws_height D (ws_max (ws_len A) (pAdd (ws_len K) H))) Q $):
+  $ ws_rule F L R T I G (ws_cons (ws_inst ws_tBlock (ws_pr (ws_pr Ps Rs) Body)) Bc) D A Z P
+    ws_tBlock (ws_pr (ws_pr Ps Rs) Body) Bc K Ps Rs Q H J Body $;
+theorem ws_ruleLoopI (F L R T I G Ps Rs Body Bc D A Z P K Q H J: class) (ha: $ ws_tys A $) (hz: $ ws_tys Z $)
+  (hk: $ ws_tys K $) (hn: $ ws_tys Ps $) (hu: $ ws_tys Rs $) (hp: $ ws_popd D A (ws_rev Ps) K $)
+  (hh: $ ws_before T I (ws_jdg (seq_cons (ws_rev Ps) G) Body mz (ws_rev Ps) (ws_rev Rs) H) $)
+  (hb: $ ws_before T I (ws_jdg G Bc D (ws_app (ws_rev Rs) K) Z Q) $)
+  (hq: $ P = ws_max (ws_height D (ws_max (ws_len A) (pAdd (ws_len K) H))) Q $):
+  $ ws_rule F L R T I G (ws_cons (ws_inst ws_tLoop (ws_pr (ws_pr Ps Rs) Body)) Bc) D A Z P
+    ws_tLoop (ws_pr (ws_pr Ps Rs) Body) Bc K Ps Rs Q H J Body $;
+theorem ws_ruleIfI (F L R T I G Ps Rs Th El Bc D A Z P K Q H J: class) (ha: $ ws_tys A $) (hz: $ ws_tys Z $)
+  (hk: $ ws_tys K $) (hn: $ ws_tys Ps $) (hu: $ ws_tys Rs $) (hp: $ ws_popd D A (seq_cons mz (ws_rev Ps)) K $)
+  (hh: $ ws_before T I (ws_jdg (seq_cons (ws_rev Rs) G) Th mz (ws_rev Ps) (ws_rev Rs) H) $)
+  (hj: $ ws_before T I (ws_jdg (seq_cons (ws_rev Rs) G) El mz (ws_rev Ps) (ws_rev Rs) J) $)
+  (hb: $ ws_before T I (ws_jdg G Bc D (ws_app (ws_rev Rs) K) Z Q) $)
+  (hq: $ P = ws_max (ws_height D (ws_max (ws_len A) (pAdd (ws_len K) (ws_max H J)))) Q $):
+  $ ws_rule F L R T I G (ws_cons (ws_inst ws_tIf (ws_pr (ws_pr Ps Rs) (ws_pr Th El))) Bc) D A Z P
+    ws_tIf (ws_pr (ws_pr Ps Rs) (ws_pr Th El)) Bc K Ps Rs Q H J (ws_pr Th El) $;
+--| Effect introductions, one per non-control instruction
+theorem ws_effC32I (F L G V Fl: class) (h: $ ws_w32 V $):
+  $ ws_effect F L G ws_tC32 V bytes_empty (seq_cons mz bytes_empty) Fl $;
+theorem ws_effC64I (F L G V Fl: class) (h: $ ws_w64 V $):
+  $ ws_effect F L G ws_tC64 V bytes_empty (seq_cons (ms mz) bytes_empty) Fl $;
+theorem ws_effA32I (F L G Fl: class):
+  $ ws_effect F L G ws_tA32 mz (seq_cons mz (seq_cons mz bytes_empty)) (seq_cons mz bytes_empty) Fl $;
+theorem ws_effA64I (F L G Fl: class): $ ws_effect F L G ws_tA64 mz (seq_cons (ms mz) (seq_cons (ms mz) bytes_empty))
+  (seq_cons (ms mz) bytes_empty) Fl $;
+theorem ws_effS32I (F L G Fl: class):
+  $ ws_effect F L G ws_tS32 mz (seq_cons mz (seq_cons mz bytes_empty)) (seq_cons mz bytes_empty) Fl $;
+theorem ws_effS64I (F L G Fl: class): $ ws_effect F L G ws_tS64 mz (seq_cons (ms mz) (seq_cons (ms mz) bytes_empty))
+  (seq_cons (ms mz) bytes_empty) Fl $;
+theorem ws_effE32I (F L G Fl: class):
+  $ ws_effect F L G ws_tE32 mz (seq_cons mz (seq_cons mz bytes_empty)) (seq_cons mz bytes_empty) Fl $;
+theorem ws_effE64I (F L G Fl: class): $ ws_effect F L G ws_tE64 mz (seq_cons (ms mz) (seq_cons (ms mz) bytes_empty))
+  (seq_cons mz bytes_empty) Fl $;
+theorem ws_effZ32I (F L G Fl: class):
+  $ ws_effect F L G ws_tZ32 mz (seq_cons mz bytes_empty) (seq_cons mz bytes_empty) Fl $;
+theorem ws_effZ64I (F L G Fl: class):
+  $ ws_effect F L G ws_tZ64 mz (seq_cons (ms mz) bytes_empty) (seq_cons mz bytes_empty) Fl $;
+theorem ws_effGetI (F L G V Fl: class) (h: $ ws_nth L V Fl $):
+  $ ws_effect F L G ws_tGet V bytes_empty (seq_cons Fl bytes_empty) Fl $;
+theorem ws_effSetI (F L G V Fl: class) (h: $ ws_nth L V Fl $):
+  $ ws_effect F L G ws_tSet V (seq_cons Fl bytes_empty) bytes_empty Fl $;
+theorem ws_effBrIfI (F L G V Fl: class) (h: $ ws_nth G V Fl $):
+  $ ws_effect F L G ws_tBrIf V (seq_cons mz Fl) Fl Fl $;
+theorem ws_effCallI (F L G V Fl: class) (h: $ ws_nth F V Fl $):
+  $ ws_effect F L G ws_tCall V (ws_rev (ws_params Fl)) (ws_rev (ws_results Fl)) Fl $;
+theorem ws_effLoadI (F L G V Fl: class) (h1: $ ws_fst V = mz $) (h2: $ ws_w32 (ws_snd V) $):
+  $ ws_effect F L G ws_tLoad V (seq_cons mz bytes_empty) (seq_cons mz bytes_empty) Fl $;
+theorem ws_effStoreI (F L G V Fl: class) (h1: $ ws_fst V = mz $) (h2: $ ws_w32 (ws_snd V) $):
+  $ ws_effect F L G ws_tStore V (seq_cons mz (seq_cons mz bytes_empty)) bytes_empty Fl $;
+theorem ws_effSizeI (F L G Fl: class): $ ws_effect F L G ws_tSize mz bytes_empty (seq_cons mz bytes_empty) Fl $;
+theorem ws_effGrowI (F L G Fl: class):
+  $ ws_effect F L G ws_tGrow mz (seq_cons mz bytes_empty) (seq_cons mz bytes_empty) Fl $;
+--| Pops: an exact split `A = N ++ K`; a dead prefix (`N = A ++ X`); popping nothing; popping everything
+theorem ws_popdI (D A N K: class) (h: $ A = ws_app N K $): $ ws_popd D A N K $;
+theorem ws_popdDead (A N X: class) (h: $ N = ws_app A X $) (hx: $ ws_isSet X $): $ ws_popd (ms mz) A N bytes_empty $;
+theorem ws_popdNone (D A M V: class) (h: $ seq_of A M V $): $ ws_popd D A bytes_empty A $;
+theorem ws_popdAll (D A M V: class) (h: $ seq_of A M V $): $ ws_popd D A A bytes_empty $;
+--| Heights and maxima of closed numerals
+theorem ws_heightLive (N: class): $ ws_height mz N = N $;
+theorem ws_heightDead (N: class): $ ws_height (ms mz) N = mz $;
+theorem ws_maxR (A B: class) (h: $ paLT A B $): $ ws_max A B = B $;
+theorem ws_maxL (A B: class) (h: $ ~ paLT A B $): $ ws_max A B = A $;
+theorem ws_maxSame (A: class) (h: $ pNat A $): $ ws_max A A = A $;
+--| Type lists: the empty reversal, singleton append
+theorem ws_revEmpty: $ ws_rev bytes_empty = bytes_empty $;
+theorem ws_appSingle (X S: class) (h: $ ws_isSet X $): $ ws_app (seq_cons X bytes_empty) S = seq_cons X S $;
+theorem ws_tyI32: $ mz e. ws_types $;
+theorem ws_tyI64: $ ms mz e. ws_types $;
+theorem ws_nthCons0 (X S N V: class): $ ws_isSet X -> seq_of S N V -> ws_nth (seq_cons X S) mz X $;
+theorem ws_nthConsS (Y S N V I X: class): $ seq_of S N V -> ws_nth S I X -> ws_nth (seq_cons Y S) (ms I) X $;
+theorem ws_nthCongL (L L2 V X: class): $ L = L2 -> (ws_nth L V X <-> ws_nth L2 V X) $;
+--| `ws_before` from the row at index `K` below `I`
+theorem ws_beforeI (T I J K Y: class): $ ws_nth T K Y -> paLT K I -> ws_fst Y = J -> ws_before T I J $;
+theorem ws_rowOkAt (F L R T N V K Y: class) (i r: set): $ seq_of T N V -> ws_nth T K Y -> ws_rowOk F L R T K Y ->
+  bytes_at T i r -> i = K -> ws_rowOk F L R T i r $;
+--| Case split on an index below `ms N`
+theorem ws_caseStep (G P: wff) (N: class) (i: set) (n: $ pNat N $) (h1: $ G -> i = N -> P $)
+  (h2: $ G -> word_below N i -> P $): $ G -> word_below (ms N) i -> P $;
+--| Function typing from a certificate `T` over locals `L` and stack-order results `R`, with the body's row at `K`
+theorem ws_typedI (F Ps Rs Vs Body P L R T N V K Y: class) (hp: $ ws_tys Ps $) (hr: $ ws_tys Rs $) (hv: $ ws_tys Vs $)
+  (hl: $ ws_app Ps Vs = L $) (hR: $ ws_rev Rs = R $) (hs: $ seq_of T N V $) (hc: $ ws_cert F L R T $) (hn: $ ws_nth T K Y $)
+  (hy: $ ws_fst Y = ws_jdg (seq_cons R bytes_empty) Body mz bytes_empty R P $): $ ws_typed F Ps Rs Vs Body P $;
+theorem ws_funcOkI (F Ps Rs Vs Body P: class): $ ws_typed F Ps Rs Vs Body P -> ws_funcOk F (ws_func Ps Rs Vs Body P) $;
+--| Module validity from its parts, the function table checked entrywise
+theorem ws_validI (Fs Pg Mx Dt N K: class) {i f: set} (h1: $ ~ Fs = bytes_empty $) (h2: $ ws_le Pg Mx $) (h3: $ ws_le Mx u10000 $)
+  (h4: $ bytes_seq Dt N $) (h5: $ seq_of Fs K seq_univ $) (h6: $ A. i A. f (bytes_at Fs i f -> ws_funcOk Fs f) $):
+  $ ws_valid (ws_module Fs Pg Mx Dt) $;
+--| Table entry `i` is the `K`-th function `X`
+theorem ws_funcAt (Fs N V K X: class) (i f: set): $ seq_of Fs N V -> ws_nth Fs K X -> ws_funcOk Fs X ->
+  bytes_at Fs i f -> i = K -> ws_funcOk Fs f $;
+--| A one-function module is valid when its function is typed
+theorem ws_validOne (X Pg Mx Dt N: class) (hx: $ ws_isSet X $) (hp: $ ws_le Pg Mx $) (hm: $ ws_le Mx u10000 $)
+  (hd: $ bytes_seq Dt N $) (hf: $ ws_funcOk (seq_cons X bytes_empty) X $):
+  $ ws_valid (ws_module (seq_cons X bytes_empty) Pg Mx Dt) $;
+--| A two-function module is valid when both functions are typed
+theorem ws_validTwo (X Y Pg Mx Dt N: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $) (hp: $ ws_le Pg Mx $)
+  (hm: $ ws_le Mx u10000 $) (hd: $ bytes_seq Dt N $) (fx: $ ws_funcOk (seq_cons X (seq_cons Y bytes_empty)) X $)
+  (fy: $ ws_funcOk (seq_cons X (seq_cons Y bytes_empty)) Y $):
+  $ ws_valid (ws_module (seq_cons X (seq_cons Y bytes_empty)) Pg Mx Dt) $;
+theorem ws_ltDbl (A B: class): $ pNat A -> pNat B -> paLT A B -> paLT A (Tb0 B) $;

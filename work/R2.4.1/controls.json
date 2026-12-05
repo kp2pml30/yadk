@@ -1,0 +1,7 @@
+[
+  ["wrong-fd", "s2 =s s /\\ sys_writeEvent c1 B R D e $;", "s2 =s s /\\ sys_writeEvent cz B R D e $;"],
+  ["world-mutated", "sys_write1 s h a n s2 B R D e -> s2 =s s $;", "sys_write1 s h a n s2 B R D e -> ~ s2 =s s $;"],
+  ["wrong-delivery", "bytes_at B i b -> ~ c =s b -> ~ bytes_at D i c $;", "bytes_at B i b -> ~ c =s b -> bytes_at D i c $;"],
+  ["short-as-full", "sys_write1 s h z n s lit_hdr u1 (bytes_slice lit_hdr mz u1) e", "sys_write1 s h z n s lit_hdr u1 lit_hdr e"],
+  ["error-delivers-data", "sys_write1 s h z n s lit_hdr sys_eintr bytes_empty e", "sys_write1 s h z n s lit_hdr sys_eintr lit_hdr e"]
+]

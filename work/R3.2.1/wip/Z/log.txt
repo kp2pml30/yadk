@@ -1,0 +1,2 @@
+3 sorts, 1040 term/def, 5325 ax/thm
+COMPILED size

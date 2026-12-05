@@ -1,0 +1,16 @@
+import "../library/logic.mm1";
+
+def mz {.x: set}: class = $ {x | ~ x =s x} $;
+def ms (A: class) {.x: set}: class = $ {x | x ec. A \/ x = A} $;
+
+theorem mEqId (A: class): $ A = A $ = '(!! ax_gen x Lbiid);
+theorem mEqTr (A B C: class) (h: $ A = B $) (k: $ B = C $): $ A = C $ =
+  '(!! ax_gen x @ bitr (!! eal x h) (!! eal x k));
+theorem mEqShift (A B C: class) (h: $ A = B $): $ C = A <-> C = B $ =
+  '(!! aleqi x @ bieq2 (!! eal x h));
+theorem mSbeq (t: set) {x: set} (p q: wff x) (h: $ p <-> q $):
+  $ [t / x] p <-> [t / x] q $ = '(!! raleqi y @ !! raleqi x h);
+theorem mAbsCong {x: set} (p q: wff x) (h: $ p <-> q $): $ {x | p} = {x | q} $ =
+  '(!! ax_gen y @ bitr4 (bitr ax_clab (mSbeq h)) ax_clab);
+theorem mSuccEq (A B: class) (h: $ A = B $): $ ms A = ms B $ =
+  '(!! mAbsCong x @ oreqi (!! eal x h) (mEqShift h));

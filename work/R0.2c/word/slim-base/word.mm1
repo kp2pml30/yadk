@@ -1,0 +1,4 @@
+import "../../transport/wordops.mm1";
+import "../graph.mm1";
+theorem gd0 (X:class) (h:$ pNat X $): $ pNat (Tb0 X) $ = '(pAddNat h h);
+theorem gd1 (X:class) (h:$ pNat X $): $ pNat (Tb1 X) $ = '(pSuccNat (gd0 h));

@@ -1,0 +1,10 @@
+import "host.mm0";
+theorem sys_fits0: $ sys_fits mz $;
+theorem sys_fits1: $ sys_fits u1 $;
+theorem sys_fits2: $ sys_fits u2 $;
+theorem sys_fits12: $ sys_fits (Tb0 (Tb0 (Tb1 u1))) $;
+theorem sys_capWord: $ paLT (ms sys_linuxMax) word_mod64 $;
+theorem sys_zeroWord: $ paLT mz word_mod64 $;
+theorem sys_eintrAdd: $ pAdd sys_eintr u4 = word_mod64 $;
+theorem sys_eintrNat: $ pNat sys_eintr $;
+theorem sys_eintrWord: $ paLT sys_eintr word_mod64 $;

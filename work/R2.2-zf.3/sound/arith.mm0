@@ -1,0 +1,65 @@
+import "help.mm0";
+theorem ws_pC32 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tC32 /\ ws_w32 V /\ N = bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pC64 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tC64 /\ ws_w64 V /\ N = bytes_empty /\ U = seq_cons (ms mz) bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pA32 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tA32 /\ V = mz /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pA64 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tA64 /\ V = mz /\ N = seq_cons (ms mz) (seq_cons (ms mz) bytes_empty) /\ U = seq_cons (ms mz) bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pS32 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tS32 /\ V = mz /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pS64 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tS64 /\ V = mz /\ N = seq_cons (ms mz) (seq_cons (ms mz) bytes_empty) /\ U = seq_cons (ms mz) bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pE32 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tE32 /\ V = mz /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pE64 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tE64 /\ V = mz /\ N = seq_cons (ms mz) (seq_cons (ms mz) bytes_empty) /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pZ32 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tZ32 /\ V = mz /\ N = seq_cons mz bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pZ64 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tZ64 /\ V = mz /\ N = seq_cons (ms mz) bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pGet (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tGet /\ ws_nth L V Fl /\ N = bytes_empty /\ U = seq_cons Fl bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pSet (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tSet /\ ws_nth L V Fl /\ N = seq_cons Fl bytes_empty /\ U = bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pLoad (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tLoad /\ ws_fst V = mz /\ ws_w32 (ws_snd V) /\ N = seq_cons mz bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pStore (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tStore /\ ws_fst V = mz /\ ws_w32 (ws_snd V) /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pSize (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tSize /\ V = mz /\ N = bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pGrow (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tGrow /\ V = mz /\ N = seq_cons mz bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;

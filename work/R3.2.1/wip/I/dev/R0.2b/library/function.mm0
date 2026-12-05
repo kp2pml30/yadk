@@ -1,0 +1,6 @@
+import "equations.mm0";
+
+def rightUnique (R: class) (.x .u .v: set): wff =
+  $ A. x A. u A. v (iterEdge x u R -> iterEdge x v R -> u =s v) $;
+theorem foldFunction (z: set) (R: class) {n u v: set}:
+  $ rightUnique R -> finiteNat n -> foldVal z R n u -> foldVal z R n v -> u =s v $;

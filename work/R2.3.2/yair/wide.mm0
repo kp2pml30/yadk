@@ -1,0 +1,11 @@
+import "state.mm0";
+import "word2.mm0";
+def wide_octet (V N: class) (m a i b .q: set): wff = $ E. q (wAdd V N a i q /\ yOctet m q b) $;
+theorem wide_loadExists {k a i b x: set} (V N W K: class) (m: set)
+  (hp: $ word_pack V N W K i b (wide_octet V N m a i b) $) (ht: $ wLawAddT V N $) (hl: $ wLawLtW V N $)
+  (hw: $ wLawAddW V N $) (hi: $ word_addInverse V N $):
+  $ wNum V N K k -> wW V N a -> yReadable V N m a k -> E. x yLoadV V N W m a k x $;
+theorem wide_stateLoadExists {m k a i b x: set} (V N W K: class) (s h: set)
+  (hp: $ A. m word_pack V N W K i b (wide_octet V N m a i b) $) (ht: $ wLawAddT V N $) (hl: $ wLawLtW V N $)
+  (hw: $ wLawAddW V N $) (hi: $ word_addInverse V N $):
+  $ wNum V N K k -> wW V N a -> state_readable V N s h a k -> E. x state_loadV V N W s h a k x $;

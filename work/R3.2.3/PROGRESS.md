@@ -1,0 +1,161 @@
+# R3.2.3 Progress
+
+Brief: `.local/roadmap/tasks/R3.2.3.md` (common rules `M-hello-common.md` 1-8). Extend R3.2.2's backend with tables,
+table `get`/`set` of code values, handles, `jump-indirect`, everything `fe_xProg` (R3.1.1) uses; compile `fe_xProg`
+to written-out ELF bytes; compose with `fe_xOut8`/`fe_xOut7`.
+
+## Tools
+
+- `stage.py OUT [--pin]`: one import tree (R3.2.2's set + R3.1.1 / R2.2-zf.1b), pinned in `stage.sha256`
+- `./mc.sh bk/defs` compiles one module strictly in a private copy, pinned to CPU 0 (`taskset -c 0`, mm0-rs races),
+  under `timeout` (`TMO=secs`, default 900), fails on panic; log `logs/last.<overlay>.<module>.log`.
+  `OVERLAY=wip/X ./mc.sh ...` lays agent X's working copy over the shared files
+- `gen/xprog.py`: `fe_xProg` parsed from R3.1.1 sources as Python data; `gen/emit.py OUT8 OUT7`: untrusted reference
+  emitter of the layout below. Its images run: budget 8 exits 0, budget 7 exits 1 (14,534 octets, 1,274 slots)
+- Base compile of R3.1.1 + R3.2.2 imports together: ~53 s. `a64`/`bk` modules do not import R3.1.1 (fast)
+
+## Design (frozen 2026-12-05)
+
+- **Trusted model** `a64/model.mm1`: R3.2.2's instructions; memory is the loaded image with the writes so far (one RWX
+  segment; fetches read memory). Config `<p, <r, <m, t>>>` (`a64_cfg p r m t c`). New instructions (SDM cited):
+  `MOV r64, [disp32]` / `MOV [disp32], r64` (`48 8B|89 (04+8r) 25 d32`, r < 8, disp32 < 2^31), `MOV RAX, [RDX+8RCX]`
+  / `MOV [RDX+8RCX], RAX` (`48 8B|89 04 CA`), `SHR RCX, imm8` (`48 C1 E9 ib`, ib < 64, `a64_pow2`). Loader
+  `a64_elf` = R2.1.1 `x_elf` with `p_flags = 7`. `a64_start`, `a64_reach Y ...`, `a64_run Y p r tr bit`
+- **Input** `bk_compile L D`: block list `L` (as R3.2.2) and data `D = <K, <P, Tb>>`: tables of `2^K` cells, entry
+  values `P` of block 0, table declarations `<handle, <elem type, cells>>`
+- **Fragment** (`bk_src`): bodies are a *spine* of ops / effects / branches ending in `jmp`/`exit`; a spine branch's
+  then-arm is a chain of ops / effects ending in `jmp`/`exit` (no nested branch there), its else-arm continues the
+  spine. Nodes addressed `(J, M, T)`: group `M` = spine node `M` (`T = 0`) and its then-arm (`T >= 1`), `bk_node`.
+  Ops: `const1/64`, `add/sub/eq64`, `addr`, table handle `ir_fTable h e` (declared), `get e`; effect `set e`;
+  `exit` (bit), `jmp x A` through any code-typed `x` (direct or indirect alike). Params and table elements: word1,
+  word64, code. Explicit arg typing via `bk_ty`/`bk_arg`. Env size `bk_en L J M T` (params + op results on the path);
+  frame bound `bk_fs = 64` cells
+- **Machine values** (`bk_enc L D Y X`): word = itself; code value = address of its block's first slot (`bk_cv`);
+  handle = address of its table (`bk_ta`)
+- **Memory layout**: code slots (10 octets each, instruction + NOPs) at `bk_addr k = base + 10 k`; then data cells of
+  8 octets at `bk_ca L C`: frame cells `0..63` (index `X` at env size `N` in cell `N - 1 - X`; initial: block 0 entry),
+  then table `r` cell `i` at cell `64 + r 2^K + i` (initial: declared cells). All in the file (filesz = memsz)
+- **Node code** (slots; `[x]` = frame cell of index x, `[d]` = cell `en`):
+  imm (const/addr/handle) `movI rax,V; st [d],rax` (2); add/sub `ld rax,[x]; ld rcx,[y]; add|sub rax,rcx; st` (4);
+  eq `ld rax,[x]; ld rcx,[y]; sub rcx,rax; movI rax,1; jrcxz +18; movI rax,0; st` (7);
+  get/set prefix `ld rcx,[y]; shr rcx,K; jrcxz +28; movI rcx,0; jmp rcx; ld rcx,[y]; ld rdx,[x]` then get
+  `ldx; st` / set `ld rax,[z]; stx` (9) -- out-of-range index jumps to address 0 (faults; no model step);
+  exit `ld rdi,[x]; movI rax,60; syscall` (3); jmp k args `ld rcx,[x]; (ld rax,[a_t]; st [en+t],rax)*;
+  (ld rax,[en+t]; st [t],rax)*; jmp rcx` (4k+2); br `ld rcx,[x]; jrcxz +28; movI rcx,THEN; jmp rcx; movI rcx,ELSE;
+  jmp rcx` (6). Slot index `bk_idx L J M T Q = bs J + gs J M + ns J M T + Q`
+- **Image** `bk_image = bk_patch (wr_image T0 Z0 Z0 1 (bk_code L D))` (R3.3.1 writer, flags octet 0x44 := 7).
+  `bk_ok` = `bk_src` + `wr_ok` + data below 2^31
+- **Theorem shape**: `bk_refines`: `bk_compile L D = bk_okv Y -> bk_init L D c0 w -> a64_start Y p -> x_state Y p r ->
+  a64_run Y p r tr bit -> zEmpty tr /\ E. c E. o (yReach c0 c /\ yRun c o) /\ yExit word_V o bit` (source machine
+  `ir_machine word_V (bk_prog L)`). `bk_init` = block 0, entry `P`, world tables holding the declared cells
+- **End to end**: `xL` = `fe_xProg` as a list (block 0 = `fe_aEntry`), `D8`/`D7`: K = 4, P = (1,0,0,0), 9 tables in
+  handle order: OS (cell 0 = 2^32), K N B F U zero, C1 C2 = code `mz` (end block), BT = `i < B`. These are the
+  cells of R3.1.1's `fe_xWorld` witness, so its world satisfies `bk_init` and `fe_world`/`fe_entry` at once. The host
+  provides nothing at run time: the budget bits are compiled into the image's data
+
+## Frozen interface (2026-12-05)
+
+Definitions: `a64/model.mm1` (trusted), `bk/defs.mm1` (compiler), `bk/inv.mm1` (invariant: `bk_here` = source
+position + frame + world; phases `bk_phImm/Bin/Mem/Exit/Jmp/Br`; `bk_ph`, `bk_inv`, `bk_next`). Stubs (`axiom`, each
+becomes a `pub theorem` with the same statement; consumers import the module):
+
+| Module | Owner | Exports |
+|---|---|---|
+| `bk/exec.mm1` | M | `bk_stepCases`, `bk_noSys`, `bk_deadNo`, `bk_ex*` (MovI MovR Add Sub Jrcxz Jmp Ld St Ldx Stx Shr Sys Nop), `bk_nopNoSys`, memory `bk_rdFun/rdWord/wrRd/wrSeq/wrOther/wrMem`, `bk_ns*`, `bk_pad*` |
+| `bk/image.mm1` | M | `bk_slotAt`, `bk_imageElf`, `bk_imageMem`, `bk_imageCell`, `bk_entryIns`, `bk_entryNoSys` |
+| `bk/table.mm1` | L | `bk_EAt`, `bk_idxLt/Plus/Next/Block/Br`, `bk_kind`, `bk_size*`, `bk_addr*`, `bk_ca*`, `bk_xaCell` |
+| `bk/flow.mm1` | S | `bk_hereInit`, `bk_enterPh`, `bk_hereArg`, `bk_hereWr`, `bk_worldWr`, `bk_adv{Imm,Bin,Get,Set}`, `bk_br{Then,Else}`, `bk_enterJmp`, `bk_exitSrc` |
+| `bk/stepOp.mm1` | P1 | `bk_stepImm`, `bk_stepBin` |
+| `bk/stepMem.mm1` | P2 | `bk_stepMem` |
+| `bk/stepCtl.mm1` | P3 | `bk_stepExit/Jmp/Br/Entry/Pad/Dead` |
+| `bk/main.mm1` | lead | `bk_okIff`, `bk_errorIff`, `bk_compileTotal`, `bk_elf`, `bk_refines` (via `bk/run.mm1`) |
+| `x/*` | C | `xL`, `D8`/`D7`, `bk_ok`, closed image, end to end |
+
+Agents work in `wip/<X>/` (overlay copies), compile with `OVERLAY=wip/X ./mc.sh <module>`, internal lemma names carry
+their own prefix (`bkM_`, `bkS_`, `bkL_`, `bkP1_` ...). A false stub is reported, not changed.
+
+## Status
+
+- [x] staging, model, `bk/defs.mm1`, `bk/inv.mm1`, all stubs compile
+- [x] `bk/run.mm1`, `bk/main.mm1` proved by the lead on top of the stubs (0 axioms in these two files):
+  `bk_invNext`, `bk_invInit`, `bk_invReach`, `bk_invCfg`, `bk_okIff`, `bk_errorIff`, `bk_compileTotal`, `bk_elf`,
+  `bk_refines`
+- x/ stubs: `x/prog.mm1` (defs `xc_L`, `xc_D8`, `xc_D7`, final), `x/elf.mm1` (placeholder, C2 generates),
+  `x/accept.mm1` (C1: `xc_prog`, `xc_src8/7`), `x/image.mm1` (C2: `xc_wr8/7`, `xc_image8/7`),
+  `x/main.mm1` (C1: `xc_compile8/7`, `xc_e2e8/7`)
+- Agents (2026-12-05): running C2 (closed image), S (flow), M1 (exec; 2 stubs `bk_cfgInj`, `bk_cfgExists` added by
+  message). Queued: M2 (`bk/image.mm1`), L (`bk/table.mm1`, `bk_bsZero` added, `bk_idxBlock` takes a class `j`),
+  C1 (x accept + e2e), P1, P2, P3 (steps)
+- [x] `r323.mm1`, draft `check.sh` (fails at the axiom grep while stubs remain), `controls.json` (12 controls)
+- 2026-12-05 after the usage reset: S, M1, C2 resumed by message (budget tight: weekly 74% of an ~88% cap).
+  Not started: M2 (`bk/image.mm1`), L (`bk/table.mm1`), C1 (`x/accept.mm1`, `x/main.mm1`), P1-P3 (steps)
+- [ ] report
+- 2026-12-05 statement change (S found `bk_enterJmp` false: `bk_srcAt` does not type `g`; counterexample in
+  `wip/S/notes/false.txt`): `bk_enterJmp` gains hypothesis `bk_frame L D J M T g m0` (new set binder `m0` after `m`),
+  and `bk_phJmp` carries `E. m0 bk_frame L D J M T g m0` in every phase (it holds at phase 0 with `m0 = m`)
+- C2 step 1 integrated: `x/elf.mm1` generated by `gen/genelf.py` (written-out octets of both images, equal to
+  `gen/emit.py`, extracted with R3.2.2 `extract.py`); compiles in 33 s / 2.9 GB
+- 2026-12-05 statement change (internal, requested by S): `bk_exitSrc` takes `(c0 J: set)` and the hypothesis
+  `word_below (bk_nb L) J` after `bk_ok L D`; its consumer `bk_stepExit` has the bound from `bk_ph`
+
+## State at the usage stop (2026-12-05, resume here)
+
+- Integrated and proved (0 axioms): `a64/model.mm1` (trusted), `a64/sem.mm1` + `bk/encM.mm1` + `bk/exec.mm1` (M1, all
+  40 exports), `bk/run.mm1`, `bk/main.mm1` (headlines, on top of stubs), `x/elf.mm1` (generated, C2). Defs only:
+  `bk/defs.mm1`, `bk/inv.mm1`, `x/prog.mm1`. The frozen stub of exec is kept in `notes/exec.stub.mm1.txt`
+- Open stubs (axioms) in shared files: `bk/table.mm1` (L, not started), `bk/image.mm1` (M2, not started),
+  `bk/flow.mm1` (S: proved in wip/S so far `bk_worldWr`, `bk_hereWr`, `bk_hereArg`; see wip/S/NOTES.md),
+  `bk/stepOp/stepMem/stepCtl.mm1` (P1-P3, not started), `x/accept.mm1`, `x/main.mm1` (C1, not started),
+  `x/image.mm1` (C2: lib in wip/C2/x/xiLib.mm1, see wip/C2/NOTES.md)
+- Next: resume S and C2 (SendMessage, ids in the lead transcript) or restart from their NOTES.md; then M2, L, C1,
+  P1-P3 (<= 3 at a time; briefs: notes/agent-rules.md plus the per-module goals in "Frozen interface");
+  `check.sh` then runs end to end (it stops at the axiom grep until all stubs are proved)
+- Unverified: whether the steps P1-P3 go through against the stubs (statements were reviewed by hand only); no
+  independent review of stub statements yet
+- C2 checkpoint: `wip/C2/x/xiLib.mm1` (82 KB, compiles ~2 s, 0 sorry: lists, sums, `bk_num`, node folds, kinds,
+  `bk_n`/`bk_gl` uniqueness, `xi_EAt`); `x/image.mm1` still a stub, no `gen.py` yet; ordered next steps in
+  `wip/C2/NOTES.md`
+- S checkpoint: `wip/S/bk/flow.mm1` compiles; proved `bk_worldWr`, `bk_hereWr`, `bk_hereArg`, `bk_exitSrc`,
+  `bk_brThen`, `bk_brElse`, but on temporary axioms in `wip/S/bk/sAx.mm1` (node/en/ty lemmas, table source steps)
+  to be discharged by `wip/S/bk/sNode.mm1` (helper, mid-edit, does NOT compile) and `sTab.mm1` (cells done,
+  srcTable/Get/Set TODO). Open: hereInit, enterPh, adv{Imm,Bin,Get,Set}, enterJmp. Details in `wip/S/NOTES.md`.
+  S's helper agent a6353bd4ae7e08cd7 may still be running: the lead could not stop it; the coordinator must
+- Last full compile of `r323` (stubs in place, 3 agents loading the machine) failed with mm0-rs's elaboration
+  `timeout` inside staged R3.1.1 `fe/runA.mm1:102` (a `fer-by` walk), not in R3.2.3 code; `x/prog.mm1`, which imports
+  all of R3.1.1, compiled earlier on an idle machine (28 s). Rerun `./mc.sh r323` on an idle machine first; if it
+  repeats, raise the elaboration timeout (`set-timeout`) in the importing file rather than editing R3.1.1
+- S addendum: the helper finished (no agent left running); `wip/S/bk/sNode.mm1` compiles with all 23 node/en/ty
+  lemmas proved (3.3 s, 0.86 GB). Temporary axioms left in `wip/S/bk/sAx.mm1`: only the table source steps
+  srcTable/srcGet/srcSet (to be proved in `sTab.mm1`)
+- S stopped. Before switching `wip/S/bk/flow.mm1` to import `sNode.mm1`, delete the 23 node-lemma axioms still in
+  `wip/S/bk/sAx.mm1` (same names, clash); keep only srcTable/srcGet/srcSet there until `sTab.mm1` proves them
+
+## Final state at the stop (2026-12-05)
+
+- Integrated S's work: `bk/flow.mm1` (6 of 13 exports proved: `bk_hereArg`, `bk_hereWr`, `bk_worldWr`, `bk_brThen`,
+  `bk_brElse`, `bk_exitSrc`; statements checked equal to the frozen stub, kept in `notes/flow.stub.mm1.txt`),
+  `bk/sSrc.mm1`, `bk/sNode.mm1` (23 node/en/ty lemmas), `bk/sTab.mm1` (table cells), `bk/sAx.mm1` (now only the 3
+  temporary source-step stubs `bkS_srcTable`, `bkS_srcGet`, `bkS_srcSet`; its 23 duplicate node axioms deleted).
+  `bk/main` compiles strictly with everything integrated
+- Axioms per file (all others 0): `bk/table.mm1` 24, `bk/flow.mm1` 7 (`bk_hereInit`, `bk_enterPh`, `bk_advImm`,
+  `bk_advBin`, `bk_advGet`, `bk_advSet`, `bk_enterJmp`), `bk/image.mm1` 6, `bk/stepCtl.mm1` 6, `x/image.mm1` 4,
+  `x/main.mm1` 4, `bk/sAx.mm1` 3, `x/accept.mm1` 3, `bk/stepOp.mm1` 2, `bk/stepMem.mm1` 1. Total 60
+- Proved with 0 axioms: `a64/sem`, `bk/encM`, `bk/exec`, `bk/run`, `bk/main`, `bk/sSrc`, `bk/sNode`, `bk/sTab`,
+  `x/elf` (generated); C2's `wip/C2/x/xiLib.mm1` compiles but is not integrated
+- No agents running. Next: prove `bkS_src*` in `bk/sTab.mm1`, the 7 flow exports (plan in `wip/S/NOTES.md`), then
+  L, M2, P1-P3, C1, C2 step 2 (see "Status")
+- Continued after 81%: agent T (former S helper) proves `bkS_srcTable/Get/Set` in `wip/T/bk/sTab.mm1`; agent S
+  proves the 7 remaining `bk/flow.mm1` exports in `wip/S`. Integrate on report: copy files, drop the 3 axioms from
+  `bk/sAx.mm1`, recompile `bk/main`
+- T done and integrated: `bkS_srcTable/Get/Set` proved in `bk/sTab.mm1` (1.5 s, 0.85 GB); `bk/sAx.mm1` is now only
+  the two imports (0 axioms). Total stub axioms left: 57
+- Agent T now on `bk/table.mm1` (24 stubs) in `wip/T`; S on the 7 flow exports
+- T partial integrated: `bk/table.mm1` 18/24 proved; open bk_idxBlock, bk_idxBr, bk_idxNext, bk_kind, bk_idxLt, bk_EAt. Total stub axioms left: 51
+- S partial integrated: `bk/flow.mm1` 8/13 (advImm, advBin added); open advGet, advSet, enterPh, hereInit, enterJmp. Total stub axioms left: 49
+- STOP at usage cap: bk/main compiles; stub axioms per file: bk/stepMem.mm1:1 bk/image.mm1:6 bk/stepCtl.mm1:6 x/accept.mm1:3 x/image.mm1:4 x/main.mm1:4 bk/flow.mm1:5 bk/stepOp.mm1:2 bk/table.mm1:6 ; total 37. S and T were sent STOP (lead cannot TaskStop them); their wip copies may be newer than shared
+- T stopped: `wip/T/bk/table.mm1` does NOT compile (unfinished structural layer); shared `bk/table.mm1` is the last good one (18/24)
+- T's unfinished layer (not in its NOTES): congruence proofs of `bk_blockOk`/`bk_grpOk` exceed mm0-rs's 55 bound
+  variables; fix by proving and registering congruences of the inner defs (`bk_ty`, `bk_arg`, `bk_opOk`, `bk_effOk`,
+  `bk_midOk`, `bk_endOk`) first. Also a wrong argument order in `bkL_glenEx` calling `bkL_brLt`.
+  `wip/T/bk/bkLcong.mm1` (C2's congruence generator, renamed) compiles
+- S stopped: shared `bk/flow.mm1` (8/13) is its last good copy; `wip/S/bk/flow.mm1` adds an uncompiled `bkS_fencCongX` for advGet. No agents running

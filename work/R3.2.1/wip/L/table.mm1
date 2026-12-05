@@ -1,0 +1,178 @@
+import "list.mm1";
+
+-- The lowered instruction table
+do {
+  (def (lwT_t5 op f) (list op (list op (list op (f 0) (f 1)) (list op (f 2) (f 3))) (f 4)))
+  (def (lwT_t3 op f) (list op (list op (f 0) (f 1)) (f 2)))
+  (def (lwT_nm p i j) (string->atom (string-append p (->string i) (->string j))))
+  (def lwT_nats '(pZeroNat tu1 tu2 (gd1 tu1) tu4))
+  (def lwT_lt5s '(lwT_l0 lwT_l1 lwT_l2 lwA_lt35 lwT_l4))
+};
+theorem lwT_insCong (P: wff) (G L X J Q T V F K R U W E: class) (ej: $ P -> J = K $) (eq: $ P -> Q = R $)
+  (et: $ P -> T = U $) (ev: $ P -> V = W $) (ef: $ P -> F = E $):
+  $ P -> (lw_ins G L X J Q T V F <-> lw_ins G L X K R U W E) $ =
+  (let ([hd '(aneqd (Lsyl Teqeq1 eq) (Lsyl Teqeq1 et))]
+        [rc '(aneqd ,hd (aneqd (Lsyl Teqeq1 ev) (Lsyl Teqeq1 ef)))]
+        [ro '(aneqd ,hd (aneqd (Teqeqd ev (Lsyl lw_offsetCong ej)) (Lsyl Teqeq1 ef)))]
+        [rk '(aneqd ,hd (aneqd (Teqeqd ev (Lsyl lw_countCong ej)) (Lsyl Teqeq1 ef)))])
+    '(oreqd (aneqd (aneqd (Lsyl bNatCong ej) (Lsyl word_ltCongL ej)) (oreqd (oreqd (oreqd ,rc ,rc) (oreqd ,ro ,rk)) ,rc))
+      (aneqd (Lsyl Teqeq1 ej) (oreqd (oreqd ,rc ,rc) ,rc))));
+
+theorem lwT_lt (A B C: class) (na: $ pNat A $) (h1: $ paLT A B $) (h2: $ paLT B C $): $ paLT A C $ =
+  '(ax_mp h2 @ ax_mp h1 @ ax_mp na ordTrans);
+theorem lwT_neOf (A B: class) (na: $ pNat A $) (lt: $ paLT A B $): $ ~ A = B $ =
+  '(mt (mpbird (Lsyl ordLtCongR Lid) (La1i lt)) (ordIrrefl na));
+theorem lwT_s01: $ paLT mz u1 $ = '(mpbi (ordLtCongR lw_s0) (ordLtSuccSelf pZeroNat));
+theorem lwT_s12: $ paLT u1 u2 $ = '(mpbi (ordLtCongR lw_s1) (ordLtSuccSelf tu1));
+theorem lwT_s23: $ paLT u2 (Tb1 u1) $ = '(mpbi (ordLtCongR lw_s2) (ordLtSuccSelf tu2));
+theorem lwT_s34: $ paLT (Tb1 u1) u4 $ = '(mpbi (ordLtCongR lw_s3) (ordLtSuccSelf (gd1 tu1)));
+theorem lwT_l4: $ paLT u4 lw_five $ = '(mpbi (ordLtCongR lw_s4) (ordLtSuccSelf tu4));
+theorem lwT_l2: $ paLT u2 lw_five $ = '(lwT_lt tu2 lwT_s23 lwA_lt35);
+theorem lwT_l1: $ paLT u1 lw_five $ = '(lwT_lt tu1 lwT_s12 lwT_l2);
+theorem lwT_l0: $ paLT mz lw_five $ = '(lwT_lt pZeroNat lwT_s01 lwT_l1);
+theorem lwT_ne01: $ ~ mz = u1 $ = '(lwT_neOf pZeroNat lwT_s01);
+theorem lwT_ne12: $ ~ u1 = u2 $ = '(lwT_neOf tu1 lwT_s12);
+theorem lwT_ne23: $ ~ u2 = Tb1 u1 $ = '(lwT_neOf tu2 lwT_s23);
+theorem lwT_ne34: $ ~ Tb1 u1 = u4 $ = '(lwT_neOf (gd1 tu1) lwT_s34);
+theorem lwT_lt02: $ paLT mz u2 $ = '(lwT_lt pZeroNat lwT_s01 lwT_s12);
+theorem lwT_lt13: $ paLT u1 (Tb1 u1) $ = '(lwT_lt tu1 lwT_s12 lwT_s23);
+theorem lwT_lt24: $ paLT u2 u4 $ = '(lwT_lt tu2 lwT_s23 lwT_s34);
+theorem lwT_lt03: $ paLT mz (Tb1 u1) $ = '(lwT_lt pZeroNat lwT_s01 lwT_lt13);
+theorem lwT_lt14: $ paLT u1 u4 $ = '(lwT_lt tu1 lwT_s12 lwT_lt24);
+theorem lwT_lt04: $ paLT mz u4 $ = '(lwT_lt pZeroNat lwT_s01 lwT_lt14);
+theorem lwT_ne02: $ ~ mz = u2 $ = '(lwT_neOf pZeroNat lwT_lt02);
+theorem lwT_ne13: $ ~ u1 = Tb1 u1 $ = '(lwT_neOf tu1 lwT_lt13);
+theorem lwT_ne24: $ ~ u2 = u4 $ = '(lwT_neOf tu2 lwT_lt24);
+theorem lwT_ne03: $ ~ mz = Tb1 u1 $ = '(lwT_neOf pZeroNat lwT_lt03);
+theorem lwT_ne14: $ ~ u1 = u4 $ = '(lwT_neOf tu1 lwT_lt14);
+theorem lwT_ne04: $ ~ mz = u4 $ = '(lwT_neOf pZeroNat lwT_lt04);
+
+do {
+  -- Two rows of one segment: equal phases give equal outputs, distinct phases are absurd
+  (def (lwT_row i j)
+    (if {i = j}
+      '(iand (iand (mEqTrd (Lsyl anlr anl) (opsSym (Lsyl anlr anr))) (mEqTrd (Lsyl anrl anl) (opsSym (Lsyl anrl anr))))
+        (mEqTrd (Lsyl anrr anl) (opsSym (Lsyl anrr anr))))
+      (if {i < j}
+        '(sylc absurd (La1i ,(lwT_nm "lwT_ne" i j)) (mEqTrd (opsSym (Lsyl anll anl)) (Lsyl anll anr)))
+        '(sylc absurd (La1i ,(lwT_nm "lwT_ne" j i)) (mEqTrd (opsSym (Lsyl anll anr)) (Lsyl anll anl))))))
+  (def (lwT_seg tr) (tr 'eori (fn (i) (tr 'eord (fn (j) (list 'exp (lwT_row i j)))))))
+  (def (lwT_phase i) '(iand (mpbird (Lsyl bNatCong anll) (La1i ,(nth i lwT_nats)))
+    (mpbird (Lsyl word_ltCongL anll) (La1i ,(nth i lwT_lt5s)))))
+};
+theorem lwT_fun5 (G L J Q T V F T2 V2 F2: class):
+  $ ((((Q = mz /\ T = x_movRax) /\ (V = u1 /\ F = mz)) \/ ((Q = u1 /\ T = x_movRdi) /\ (V = u1 /\ F = mz))) \/
+       (((Q = u2 /\ T = x_movRsi) /\ (V = lw_offset G L J /\ F = u1)) \/
+        ((Q = Tb1 u1 /\ T = x_movRdx) /\ (V = lw_count G L J /\ F = mz))) \/
+       ((Q = u4 /\ T = x_syscall) /\ (V = mz /\ F = mz))) ->
+    ((((Q = mz /\ T2 = x_movRax) /\ (V2 = u1 /\ F2 = mz)) \/ ((Q = u1 /\ T2 = x_movRdi) /\ (V2 = u1 /\ F2 = mz))) \/
+       (((Q = u2 /\ T2 = x_movRsi) /\ (V2 = lw_offset G L J /\ F2 = u1)) \/
+        ((Q = Tb1 u1 /\ T2 = x_movRdx) /\ (V2 = lw_count G L J /\ F2 = mz))) \/
+       ((Q = u4 /\ T2 = x_syscall) /\ (V2 = mz /\ F2 = mz))) ->
+    (T = T2 /\ V = V2) /\ F = F2 $ = (lwT_seg lwT_t5);
+theorem lwT_fun3 (G X Q T V F T2 V2 F2: class):
+  $ ((((Q = mz /\ T = x_movRax) /\ (V = x_exitNr /\ F = mz)) \/ ((Q = u1 /\ T = x_movRdi) /\ (V = lw_bit G X /\ F = mz))) \/
+       ((Q = u2 /\ T = x_syscall) /\ (V = mz /\ F = mz))) ->
+    ((((Q = mz /\ T2 = x_movRax) /\ (V2 = x_exitNr /\ F2 = mz)) \/ ((Q = u1 /\ T2 = x_movRdi) /\ (V2 = lw_bit G X /\ F2 = mz))) \/
+       ((Q = u2 /\ T2 = x_syscall) /\ (V2 = mz /\ F2 = mz))) ->
+    (T = T2 /\ V = V2) /\ F = F2 $ = (lwT_seg lwT_t3);
+theorem lwT_insFun (G L X J Q T V F T2 V2 F2: class):
+  $ lw_ins G L X J Q T V F -> lw_ins G L X J Q T2 V2 F2 -> (T = T2 /\ V = V2) /\ F = F2 $ =
+  '(eori
+    (eord (exp @ sylc lwT_fun5 (Lsyl anr anl) (Lsyl anr anr))
+      (exp @ sylc absurd (La1i (ordIrrefl lwA_lenNat)) (mpbid (Lsyl word_ltCongL (Lsyl anl anr)) (Lsyl anlr anl))))
+    (eord (exp @ sylc absurd (La1i (ordIrrefl lwA_lenNat)) (mpbid (Lsyl word_ltCongL (Lsyl anl anl)) (Lsyl anlr anr)))
+      (exp @ sylc lwT_fun3 (Lsyl anr anl) (Lsyl anr anr))));
+theorem lwT_insSeg (G L X J Q T V F: class): $ lw_ins G L X J Q T V F -> (pNat J /\ pNat Q) /\ paLT Q lw_five $ =
+  (let ([q5 (lwT_t5 'eori lwT_phase)] [q3 (lwT_t3 'eori lwT_phase)])
+    '(eori (iand (iand anll (Lsyl anl (Lsyl ,q5 anr))) (Lsyl anr (Lsyl ,q5 anr)))
+      (iand (iand (mpbird (Lsyl bNatCong anl) (La1i lwA_lenNat)) (Lsyl anl (Lsyl ,q3 anr))) (Lsyl anr (Lsyl ,q3 anr)))));
+theorem lwT_out (G L X J Q T V F I J2 Q2 T2 V2 F2: class): $ lw_ins G L X J Q T V F -> I = lw_idx J Q -> I = lw_idx J2 Q2 ->
+  lw_ins G L X J2 Q2 T2 V2 F2 -> (J2 = J /\ Q2 = Q) /\ ((T2 = T /\ V2 = V) /\ F2 = F) $ =
+  (let ([s1 '(Lsyl lwT_insSeg an3l)] [s2 '(Lsyl lwT_insSeg anr)]
+        [jq '(lwA_injD (Lsyl anll ,s2) (Lsyl anlr ,s2) (Lsyl anll ,s1) (Lsyl anlr ,s1) (Lsyl anr ,s2) (Lsyl anr ,s1)
+          (mEqTrd (opsSym anlr) anllr))])
+    '(exp @ exp @ exp @ iand ,jq @ sylc lwT_insFun
+      (mpbid (lwT_insCong (Lsyl anl ,jq) (Lsyl anr ,jq) (La1i mEqId) (La1i mEqId) (La1i mEqId)) anr) an3l));
+theorem lwT_in (P: wff) (G L X J Q T V F I J2 Q2 T2 V2 F2: class) (ins: $ P -> lw_ins G L X J Q T V F $)
+  (e: $ P -> I = lw_idx J Q $) (ej: $ P -> J2 = J $) (eq: $ P -> Q2 = Q $) (et: $ P -> T2 = T $)
+  (ev: $ P -> V2 = V $) (ef: $ P -> F2 = F $): $ P -> I = lw_idx J2 Q2 /\ lw_ins G L X J2 Q2 T2 V2 F2 $ =
+  '(iand (mEqTrd e @ mEqTrd (Lsyl Taddeq1 @ Lsyl Tmuleq1 @ opsSym ej) (Lsyl Taddeq2 @ opsSym eq))
+    (mpbid (lwT_insCong (opsSym ej) (opsSym eq) (opsSym et) (opsSym ev) (opsSym ef)) ins));
+theorem lwT_ex (P: wff) {x: set} (A: class) (R: wff x) (s: $ P -> quote_isSet A $) (h: $ P /\ x = A -> R $): $ P -> E. x R $ =
+  '(Lmpd s @ !! eximd x @ exp h);
+theorem lwT_natSet (A: class): $ pNat A -> quote_isSet A $ = (fresh '(eximi anr));
+theorem lwT_atEq (P: wff) (M V: class) (i: set) {b: set} (h: $ P -> (bytes_at M i b <-> b = V) $)
+  (hs: $ P -> quote_isSet V $): $ P -> x_at M i = V $ =
+  (fresh '(!! iald k @ syl5bb (!! x_atEdge b) @ bitrd (!! exeqd b @ aneq1d h) (!! quote_onePtD b (Lsyl bankBit anr) hs)));
+theorem lwT_gT (G L X: class) (i t: set) {j q v f: set}:
+  $ bytes_at (lw_T G L X) i t <-> E. j E. q E. v E. f (i = lw_idx j q /\ lw_ins G L X j q t v f) $ =
+  (fresh '(!! relationAt a b @ exp @ !! exeqd j @ !! exeqd q @ !! exeqd v @ !! exeqd f @ aneqd (Lsyl bEqSet1 anl)
+    (lwT_insCong (La1i mEqId) (La1i mEqId) (Lsyl (bi2i mSetEq) anr) (La1i mEqId) (La1i mEqId))));
+theorem lwT_gV (G L X: class) (i v: set) {j q t f: set}:
+  $ bytes_at (lw_V G L X) i v <-> E. j E. q E. t E. f (i = lw_idx j q /\ lw_ins G L X j q t v f) $ =
+  (fresh '(!! relationAt a b @ exp @ !! exeqd j @ !! exeqd q @ !! exeqd t @ !! exeqd f @ aneqd (Lsyl bEqSet1 anl)
+    (lwT_insCong (La1i mEqId) (La1i mEqId) (La1i mEqId) (Lsyl (bi2i mSetEq) anr) (La1i mEqId))));
+theorem lwT_gF (G L X: class) (i f: set) {j q t v: set}:
+  $ bytes_at (lw_F G L X) i f <-> E. j E. q E. t E. v (i = lw_idx j q /\ lw_ins G L X j q t v f) $ =
+  (fresh '(!! relationAt a b @ exp @ !! exeqd j @ !! exeqd q @ !! exeqd t @ !! exeqd v @ aneqd (Lsyl bEqSet1 anl)
+    (lwT_insCong (La1i mEqId) (La1i mEqId) (La1i mEqId) (La1i mEqId) (Lsyl (bi2i mSetEq) anr))));
+do {
+  -- Graph read-off under `((ins /\ i = idx) /\ ((set T /\ set V) /\ set F))`; `sk` are the set-ness proofs of the
+  -- two quantified outputs, `eqs` the equations at depth 4, `pick` extracts the output from `lwT_out`
+  (def (lwT_graph gr s2 s3 et ev ef pick)
+    (fresh '(ibid
+      (exp @ !! quote_use4 j q v f (Lsyl (bi1i ,gr) anr) @ Lsyl ,pick @
+        Lmpd anrr @ Lmpd anrl @ sylc lwT_out (Lsyl anll anll) (Lsyl anlr anll))
+      (exp @ Lsyl (bi2i ,gr) @
+        lwT_ex (Lsyl lwT_natSet @ Lsyl anll @ Lsyl lwT_insSeg @ Lsyl anll anl) @
+        lwT_ex (Lsyl lwT_natSet @ Lsyl anlr @ Lsyl lwT_insSeg @ Lsyl anll anll) @
+        lwT_ex ,s2 @ lwT_ex ,s3 @
+        lwT_in (Lsyl anll an5l) (Lsyl anlr an5l) an3lr anllr ,et ,ev ,ef))))
+};
+theorem lwT_bT (G L X J Q T V F: class) (i b: set):
+  $ (lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) ->
+    (bytes_at (lw_T G L X) i b <-> b = T) $ =
+  (lwT_graph 'lwT_gT '(Lsyl anlr @ Lsyl anr an3l) '(Lsyl anr @ Lsyl anr an4l) 'an4lr 'anlr 'anr '(Lsyl anll anr));
+theorem lwT_bV (G L X J Q T V F: class) (i b: set):
+  $ (lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) ->
+    (bytes_at (lw_V G L X) i b <-> b = V) $ =
+  (lwT_graph 'lwT_gV '(Lsyl anll @ Lsyl anr an3l) '(Lsyl anr @ Lsyl anr an4l) 'anlr 'an4lr 'anr '(Lsyl anlr anr));
+theorem lwT_bF (G L X J Q T V F: class) (i b: set):
+  $ (lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) ->
+    (bytes_at (lw_F G L X) i b <-> b = F) $ =
+  (lwT_graph 'lwT_gF '(Lsyl anll @ Lsyl anr an3l) '(Lsyl anlr @ Lsyl anr an4l) 'anlr 'anr 'an4lr 'anrr);
+theorem lwT_xT (G L X J Q T V F: class) (i: set):
+  $ (lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) ->
+    x_at (lw_T G L X) i = T $ = (fresh '(lwT_atEq lwT_bT (Lsyl anll anr)));
+theorem lwT_xV (G L X J Q T V F: class) (i: set):
+  $ (lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) ->
+    x_at (lw_V G L X) i = V $ = (fresh '(lwT_atEq lwT_bV (Lsyl anlr anr)));
+theorem lwT_xF (G L X J Q T V F: class) (i: set):
+  $ (lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) ->
+    x_at (lw_F G L X) i = F $ = (fresh '(lwT_atEq lwT_bF (Lsyl anr anr)));
+theorem lw_tableAt (G L X J Q T V F: class): $ lw_ins G L X J Q T V F -> pNat Q -> quote_isSet T -> quote_isSet V -> quote_isSet F ->
+  (x_at (lw_T G L X) (lw_idx J Q) = T /\ x_at (lw_V G L X) (lw_idx J Q) = V) /\ x_at (lw_F G L X) (lw_idx J Q) = F $ =
+  (let ([pb '(iand (iand (anwl an4l) anrr) (iand (iand (anwl anllr) (anwl anlr)) (anwl anr)))])
+  (fresh '(exp @ exp @ exp @ exp @ !! opsUseNat i (sylc lw_idxNat (Lsyl anll (Lsyl lwT_insSeg an4l)) an3lr) @
+    iand (iand (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xT ,pb)) (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xV ,pb)))
+      (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xF ,pb)))));
+theorem lwT_nNat (L: class): $ pNat (lw_N L) $ = '(ax_mp (gd1 tu1) @ ax_mp lwA_lenNat lw_idxNat);
+theorem lwT_ripNat (G L X: class): $ pNat (lw_rip G L X (lw_N L)) $ = '(ax_mp lwT_nNat wr_ripNat);
+-- The three table reads of a lowered instruction whose value is a natural
+theorem lwT_tab (G L X J Q T V F: class): $ lw_ins G L X J Q T V F -> pNat Q -> quote_isSet T -> pNat V -> pNat F ->
+  (x_at (lw_T G L X) (lw_idx J Q) = T /\ x_at (lw_V G L X) (lw_idx J Q) = V) /\ x_at (lw_F G L X) (lw_idx J Q) = F $ =
+  '(exp @ exp @ exp @ exp @ Lmpd (Lsyl lwT_natSet anr) @ Lmpd (Lsyl lwT_natSet anlr) @ Lmpd anllr @
+    sylc lw_tableAt an4l an3lr);
+theorem lw_immFlat (G L X J Q T V: class): $ lw_ins G L X J Q T V mz -> pNat Q -> quote_isSet T -> pNat V ->
+  lw_imm G L X (lw_idx J Q) = V $ =
+  (let ([tab '(Lmpd (La1i pZeroNat) @ Lmpd anr @ Lmpd anlr @ sylc lwT_tab an3l anllr)])
+  '(exp @ exp @ exp @ mEqTrd (Lsyl Taddeq1 (Lsyl anlr ,tab)) @ mEqTrd (Lsyl Taddeq2 @ Lsyl Tmuleq1 (Lsyl anr ,tab)) @
+    mEqTrd (Lsyl Taddeq2 @ Dmul01 (La1i lwT_ripNat)) (Dadd02 anr)));
+theorem lw_immReloc (G L X J Q T V: class): $ lw_ins G L X J Q T V u1 -> pNat Q -> quote_isSet T -> pNat V ->
+  lw_imm G L X (lw_idx J Q) = pAdd V (lw_rip G L X (lw_N L)) $ =
+  (let ([tab '(Lmpd (La1i tu1) @ Lmpd anr @ Lmpd anlr @ sylc lwT_tab an3l anllr)])
+  '(exp @ exp @ exp @ mEqTrd (Lsyl Taddeq1 (Lsyl anlr ,tab)) @ mEqTrd (Lsyl Taddeq2 @ Lsyl Tmuleq1 (Lsyl anr ,tab))
+    (Lsyl Taddeq2 @ La1i @ ax_mp lwT_ripNat wrLe_scaleOne)));
+--| Every supported block lowers to a supported writer input
+axiom lw_wrOk (M D G L X: class): $ lw_ok M D G L X -> wr_ok (lw_T G L X) (lw_V G L X) (lw_F G L X) (lw_N L) D $;

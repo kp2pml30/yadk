@@ -1,0 +1,35 @@
+import "defs.mm1";
+-- Frozen statements of safety.mm1 (top-level results), as axioms for reference
+
+--| Any non-control instruction: the 18 `ws_effect` cases
+axiom ws_pSimple (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  ws_effect (ws_funcs M) L G O V N U Fl ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+--| Preservation: a step from a well-typed state of a validated module gives a well-typed state
+axiom ws_preservation (M B Root S: class): $ ws_isSet S -> ws_sty M Root S -> ws_sty M Root (ws_next M B S) $;
+axiom ws_preserveStep (M B Root S T: class): $ ws_isSet S -> ws_sty M Root S -> ws_step M B S T -> ws_sty M Root T $;
+--| A well-typed state is never the malformed outcome
+axiom ws_notBad (M Root S X: class): $ ws_sty M Root S -> ~ S = ws_bad X $;
+--| Progress: a well-typed state steps, or is a success with `Root`-typed results, or a trap
+axiom ws_progress (M B Root S: class) {k m: set}: $ ws_sty M Root S -> ws_step M B S (ws_next M B S) \/
+  (E. k E. m (S = ws_ok k m /\ ws_stk Root k)) \/ (E. m (S = ws_budget m \/ S = ws_bounds m)) $;
+--| Booting a validated module whose data fits, on arguments typed by function 0's parameters
+axiom ws_bootTyped (M Args: class): $ ws_valid M -> ws_fits M -> ws_stk (ws_rev (ws_params (ws_f0 M))) Args ->
+  ws_sty M (ws_rev (ws_results (ws_f0 M))) (ws_boot M Args) $;
+--| Type safety: every state of every finite run is well typed, never malformed, and steps or is final
+axiom ws_runTyped (M B Args N S: class): $ ws_valid M -> ws_fits M -> ws_stk (ws_rev (ws_params (ws_f0 M))) Args ->
+  ws_steps M B N (ws_boot M Args) S -> ws_sty M (ws_rev (ws_results (ws_f0 M))) S $;
+axiom ws_typeSafety (M B Args N S X: class) {k m: set}: $ ws_valid M -> ws_fits M -> ws_stk (ws_rev (ws_params (ws_f0 M))) Args ->
+  ws_steps M B N (ws_boot M Args) S -> ~ S = ws_bad X /\ (ws_step M B S (ws_next M B S) \/
+    (E. k E. m (S = ws_ok k m /\ ws_stk (ws_rev (ws_results (ws_f0 M))) k)) \/ (E. m (S = ws_budget m \/ S = ws_bounds m))) $;
+--| The memory instance keeps exactly `pages * 65536` octets on every run, with pages within the maximum
+axiom ws_runMem (M B Args N S: class): $ ws_valid M -> ws_fits M -> ws_stk (ws_rev (ws_params (ws_f0 M))) Args ->
+  ws_steps M B N (ws_boot M Args) S -> ws_live S -> ws_memInv M (ws_mem S) $;
+axiom ws_runMemEnd (M B Args N K Mem: class): $ ws_valid M -> ws_fits M -> ws_stk (ws_rev (ws_params (ws_f0 M))) Args ->
+  ws_steps M B N (ws_boot M Args) (ws_ok K Mem) -> ws_memInv M Mem $;
+--| Zero fill on every run: after a successful `memory.grow` of `D` pages the `D * 65536` new octets read 0
+axiom ws_runGrowZero (M B Args N S I Rc D K J: class): $ ws_valid M -> ws_fits M -> ws_stk (ws_rev (ws_params (ws_f0 M))) Args ->
+  ws_steps M B N (ws_boot M Args) S -> ws_code S = ws_cons (ws_inst ws_tGrow I) Rc -> ws_stack S = seq_cons D K ->
+  ws_le (pAdd (ws_mPages (ws_mem S)) D) (ws_maxPages M) -> pNat J -> paLT J (pMul D ws_page) ->
+  ws_at (ws_mBytes (ws_mem (ws_next M B S))) (pAdd (pMul (ws_mPages (ws_mem S)) ws_page) J) = mz $;

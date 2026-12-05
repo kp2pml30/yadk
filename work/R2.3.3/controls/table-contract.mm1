@@ -1,0 +1,3 @@
+import "../yair/tableCall.mm1";
+
+theorem mappedCallLive {o: set} (V T: class) (s h i acc: set): $ E. o table_call V T o s h i acc $ = 'table_callTotal;

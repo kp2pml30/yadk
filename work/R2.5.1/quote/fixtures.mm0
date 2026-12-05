@@ -1,0 +1,42 @@
+import "env.mm0";
+import "../stage/R1.2.1/length/length.mm0";
+--| `let ok: bit = 0`, `sys_write1(heap, off, len)`, `exit ok`
+def quote_helloG1: class = $ quote_let quote_noLets (quote_bind mz quote_tyWord mz) $;
+def quote_helloG2: class = $ quote_let quote_helloG1 (quote_bind (Tb1 mz) quote_tyWord (Tb0 (Tb0 (Tb1 (Tb1 mz))))) $;
+def quote_helloLets: class = $ quote_let quote_helloG2 (quote_bind (Tb0 (Tb1 mz)) quote_tyBit mz) $;
+def quote_helloWrite: class = $ quote_write1 mz (quote_ref mz) (quote_ref (Tb1 mz)) $;
+def quote_helloBody: class = $ quote_cons quote_helloWrite quote_nil $;
+def quote_helloExit: class = $ quote_ref (Tb0 (Tb1 mz)) $;
+--| Gate: the quote of `hello.yair` is accepted
+theorem quote_helloAccepted: $ quote_accepted mz lit_data quote_helloLets quote_helloBody quote_helloExit $;
+--| Gate: the quoted hello block is one returning write of `lit_data[0, 12)` to fd 1, then `exit 0`
+theorem quote_helloRun (s h: set) {tr o d b a n r l x t: set}:
+  $ quote_run quote_anyHost mz lit_data quote_helloLets quote_helloBody quote_helloExit s h tr o <->
+    E. d E. b (d = lit_data /\ sys_mem s h d /\ b = mz /\ E. a (a = mz /\ E. n (n = Tb0 (Tb0 (Tb1 (Tb1 mz))) /\
+      E. r E. l src_write s h a n tr (bytes_slice d a n) r l x t (src_exit o b t)))) $;
+--| `sys_write1(buf, head, 0x5)`, `sys_write1(buf, 0, 5)`, `exit 1`
+def quote_swapLets: class = $ quote_let quote_noLets (quote_bind mz quote_tyWord (Tb1 (Tb0 (Tb1 mz)))) $;
+def quote_swapHead: class = $ quote_write1 mz (quote_ref mz) (quote_lit (Tb1 (Tb0 (Tb1 mz)))) $;
+def quote_swapTail: class = $ quote_write1 mz (quote_lit mz) (quote_lit (Tb1 (Tb0 (Tb1 mz)))) $;
+def quote_swapBody: class = $ quote_cons quote_swapHead (quote_cons quote_swapTail quote_nil) $;
+def quote_swapExit: class = $ quote_lit (Tb1 mz) $;
+--| Gate: the quote of `two-writes.yair` is accepted
+theorem quote_swapAccepted: $ quote_accepted mz quote_swapData quote_swapLets quote_swapBody quote_swapExit $;
+--| Gate: the quoted two-writes block writes `[5, 10)` then `[0, 5)` of its memory, in that order, then `exit 1`
+theorem quote_swapRun (s h: set) {tr o d b a n r l x t a2 n2 r2 l2 y q: set}:
+  $ quote_run quote_anyHost mz quote_swapData quote_swapLets quote_swapBody quote_swapExit s h tr o <->
+    E. d E. b (d = quote_swapData /\ sys_mem s h d /\ b = Tb1 mz /\
+      E. a (a = Tb1 (Tb0 (Tb1 mz)) /\ E. n (n = Tb1 (Tb0 (Tb1 mz)) /\ E. r E. l src_write s h a n tr (bytes_slice d a n) r l x t
+        (E. a2 (a2 = mz /\ E. n2 (n2 = Tb1 (Tb0 (Tb1 mz)) /\
+          E. r2 E. l2 src_write s h a2 n2 t (bytes_slice d a2 n2) r2 l2 y q (src_exit o b q))))))) $;
+--| Rejected: `sys_write1(heap, 0, 13)` reads past the 12-octet `heap`
+def quote_badRangeWrite: class = $ quote_write1 mz (quote_lit mz) (quote_lit (Tb1 (Tb0 (Tb1 (Tb1 mz))))) $;
+def quote_badRangeBody: class = $ quote_cons quote_badRangeWrite quote_nil $;
+theorem quote_badRangeRejected: $ ~ quote_accepted mz lit_data quote_noLets quote_badRangeBody (quote_lit mz) $;
+--| Rejected: op tag 1 (any op but `sys_write1`) is unsupported
+def quote_badOpWrite: class = $ quote_stmt (Tb1 mz) mz (quote_lit mz) (quote_lit (Tb0 (Tb0 (Tb1 (Tb1 mz))))) $;
+def quote_badOpBody: class = $ quote_cons quote_badOpWrite quote_nil $;
+theorem quote_badOpRejected: $ ~ quote_accepted mz lit_data quote_noLets quote_badOpBody (quote_lit mz) $;
+--| Rejected: `let ok: bit = 2` in `hello.yair` is not a `(bv 1)` literal
+def quote_badWidthLets: class = $ quote_let quote_helloG2 (quote_bind (Tb0 (Tb1 mz)) quote_tyBit (Tb0 (Tb1 mz))) $;
+theorem quote_badWidthRejected: $ ~ quote_accepted mz lit_data quote_badWidthLets quote_helloBody quote_helloExit $;

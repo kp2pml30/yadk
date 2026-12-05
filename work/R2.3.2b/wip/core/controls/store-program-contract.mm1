@@ -1,0 +1,2 @@
+import "../yair/storeProgram.mm1";
+theorem roundTripHasOutcome {o: set} (V N: class) (s h a v flag: set): $ E. o store_program V N o s h a v flag $ = 'store_programTotal;

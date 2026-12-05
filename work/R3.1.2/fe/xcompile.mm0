@@ -1,0 +1,10 @@
+import "xprog.mm0";
+--| The 10 code lists that `fe_sub ws_xMod` is made of
+def fex_isK (A: class): wff = $ A = fe_cInvoke \/ A = mz \/ A = ws_xRet \/ A = ws_xBody \/ A = ws_xTail \/ A = ws_xCall \/
+  A = ws_xArm \/ A = ws_xCond \/ A = ws_xSeven \/ A = fe_brCode mz ws_xSeven $;
+def fex_KC (.t: set): class = $ {t | fex_isK t} $;
+--| Class `A` has an element of set `x` equal to it
+def fex_in (A: class) (x .a: set): wff = $ E. a (a = A /\ a es. x) $;
+theorem fe_xProgEq: $ fe_prog ws_xMod = fe_xProg $;
+theorem fe_xNoMem: $ fe_noMem ws_xMod $;
+theorem fe_xCompile: $ fe_compile ws_xMod = fe_ok fe_xProg $;

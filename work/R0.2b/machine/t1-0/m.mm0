@@ -1,0 +1,11 @@
+import "../core.mm0";
+def w0 (a: class): class = $ ms a $;
+def a0 (x y: class): class = $ y $;
+def b0 (x y: class): class = $ ms x $;
+def c0 (x y: wff): wff = $ y $;
+def d0 (x y: wff): wff = $ x $;
+def eA0 : class = $ mz $;
+def eB0 : class = $ mz $;
+def eC0 : wff = $ T. $;
+def eD0 : wff = $ ~T. $;
+theorem endpoint : $ (eC0 <-> T.) /\ ((eC0 -> eA0 = mz) /\ (~eC0 -> eB0 = mz)) $;

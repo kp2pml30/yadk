@@ -1,0 +1,45 @@
+import "word.mm0";
+--| Opaque value types (code values, memories): the core sees no structure, equality or width on them
+def yAnyT (.x: set): class = $ {x | T.} $;
+--| Block parameters: an entry is a list `<x, r>`, nil is empty; a missing or ill-typed parameter is UB
+def yDec (o e: set) (W: class) {x r: set} (K: wff x r): wff =
+  $ E. x E. r (zOp x r e /\ x ec. W /\ K) \/ ~ E. x E. r (zOp x r e /\ x ec. W) /\ yU o $;
+def yNil (o e: set) (K: wff): wff = $ zEmpty e /\ K \/ ~ zEmpty e /\ yU o $;
+--| The same decoding on the contract side, read through every decoding
+def yDecA (e: set) (W: class) {x r: set} (K: wff x r): wff =
+  $ E. x E. r (zOp x r e /\ x ec. W) /\ A. x A. r (zOp x r e -> x ec. W -> K) $;
+def yNilA (e: set) (K: wff): wff = $ zEmpty e /\ K $;
+--| Op declaration form (Y10.1): obligation `G`, transition `R`; UB when `G` fails or no result exists
+def yRes (o: set) (G: wff) {x: set} (R K: wff x): wff = $ G /\ E. x (R /\ K) \/ ~ (G /\ E. x R) /\ yU o $;
+def yConst (V N L: class) (o: set) {x: set} (K: wff x): wff = $ yRes o T. x (wNum V N L x) K $;
+--| `addr b`: the link-time code value `a`
+def yAddr (o a: set) {x: set} (K: wff x): wff = $ yRes o T. x (x =s a) K $;
+def yChoose (V N: class) (o: set) {x: set} (P K: wff x): wff = $ yRes o T. x (wW V N x /\ P) K $;
+def yAssume (o: set) (P K: wff): wff = $ P /\ K \/ ~ P /\ yA o $;
+def yHave (K: wff): wff = $ K /\ T. $;
+def yBr (V: class) (o c: set) (K1 K2: wff): wff =
+  $ wNum V c1 c1 c /\ K1 \/ wNum V c1 cz c /\ K2 \/ ~ wNum V c1 c1 c /\ ~ wNum V c1 cz c /\ yU o $;
+--| Building an entry for a jump
+def yMk0 {z: set} (K: wff z): wff = $ E. z (zEmpty z /\ K) $;
+def yMk (a r: set) {e: set} (K: wff e): wff = $ E. e (zOp a r e /\ K) $;
+--| `jump` and `jump-indirect` have the same raw semantics: go to the code value `v`
+def yJmp (o v e .c: set): wff = $ E. c (zOp v e c /\ yJc o c) $;
+def yExit (o r .z: set): wff = $ E. z (zEmpty z /\ yX o r z) $;
+--| Byte memories: a memory value holds pairs `<address, octet>`; unmapped means no pair
+def yByte (h q b .t: set): wff = $ E. t (zOp q b t /\ t es. h) $;
+def yMapped (V: class) (h q .b: set): wff = $ E. b (yByte h q b /\ wW V c8 b) $;
+def yInSpan (V N: class) (p n q .d: set): wff = $ wW V N q /\ E. d (wSub V N q p d /\ wLt V N d n) $;
+--| `n` octets from `p`, modulo the address width; sequential model: writable = readable
+def yReadable (V N: class) (h p n .q: set): wff = $ A. q (yInSpan V N p n q -> yMapped V h q) $;
+--| Little endian: octet `i` of the result is the byte at `a + i`
+def yLoadV (V N W: class) (h a k x .i .q .b: set): wff =
+  $ wW V W x /\ A. i (wLt V N i k -> E. q E. b (wAdd V N a i q /\ yByte h q b /\ wByte V W x i b)) $;
+def yStoreV (V N W: class) (h a k v h2 .q .b .i: set): wff =
+  $ A. q A. b (yByte h2 q b <-> (E. i (wLt V N i k /\ wAdd V N a i q /\ wByte V W v i b)) \/
+    ~ E. i (wLt V N i k /\ wAdd V N a i q) /\ yByte h q b) $;
+def yLoad (V N W K: class) (o h a: set) {x: set} (Kc: wff x) (.k: set): wff =
+  $ yRes o (E. k (wNum V N K k /\ yReadable V N h a k)) x (E. k (wNum V N K k /\ yLoadV V N W h a k x)) Kc $;
+def yStore (V N W K: class) (o h a v: set) {h2: set} (Kc: wff h2) (.k: set): wff =
+  $ yRes o (E. k (wNum V N K k /\ yReadable V N h a k) /\ wW V W v) h2 (E. k (wNum V N K k /\ yStoreV V N W h a k v h2)) Kc $;
+--| What a block outcome must satisfy
+def yGood (Pc D Ct: class) (o .x: set): wff = $ ~ yU o /\ A. x (yJc o x -> yOK Pc D Ct x) $;

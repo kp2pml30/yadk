@@ -1,0 +1,4 @@
+memory m = [6]
+block b {
+	exit 0
+}

@@ -1,0 +1,308 @@
+import "../a64/model.mm1";
+import "../../R2.3.2b/yair/irTyping.mm1";
+import "../../R1.1.1/laws/laws.mm1";
+import "../../R3.3.1/writer/writer.mm1";
+
+--| Lists are `zOp` chains ending in an empty set (`ir_pair` of sets is `zOp`); `bk_tl` drops the head
+def bk_tl (.u .v .w: set): class = $ relationClass u v (E. w zOp w v u) $;
+def bk_drop (L J: class) (l .z .j: set): wff = $ E. z E. j ((z = L /\ j = J) /\ foldVal z bk_tl j l) $;
+def bk_nth (L J X: class) (.l .r .x: set): wff = $ E. l E. r E. x ((bk_drop L J l /\ x = X) /\ zOp x r l) $;
+def bk_len (L: class) (.n .l: set): class = $ pThe (pAb n (E. l (bk_drop L n l /\ zEmpty l))) $;
+--| `L` is a list of `N` elements
+def bk_list (L N: class) (.l: set): wff = $ pNat N /\ E. l (bk_drop L N l /\ zEmpty l) $;
+def bk_at (L J: class) (.z .j .x: set): class = $ {z | E. j E. x ((j = J /\ bk_nth L j x) /\ z es. x)} $;
+def bk_fst (X: class) (.z .x .a .b: set): class = $ {z | E. x E. a E. b ((x = X /\ zOp a b x) /\ z es. a)} $;
+def bk_snd (X: class) (.z .x .a .b: set): class = $ {z | E. x E. a E. b ((x = X /\ zOp a b x) /\ z es. b)} $;
+
+--| Block `J` of the block list `L`: code value, signature, body; the program is the class of the listed blocks
+def bk_bv (L J: class): class = $ bk_fst (bk_at L J) $;
+def bk_sig (L J: class): class = $ bk_fst (bk_snd (bk_at L J)) $;
+def bk_body (L J: class): class = $ bk_snd (bk_snd (bk_at L J)) $;
+def bk_nb (L: class): class = $ bk_len L $;
+def bk_k (L J: class): class = $ bk_len (bk_sig L J) $;
+def bk_prog (L: class) (.b .j: set): class = $ {b | E. j (word_below (bk_nb L) j /\ bk_nth L j b)} $;
+
+--| `q` is the entry a jump with argument indices `A` builds from environment `g` and world `w`: argument `t` of `k`
+--| becomes entry cell `k - 1 - t`, then the world
+def bk_argv (g A w q .t .y .u .i .l .n: set): wff =
+  $ A. t (word_below (bk_len A) t -> E. y E. u ((bk_nth A t y /\ ir_look g y u) /\
+      E. i (pAdd (pAdd i t) u1 = bk_len A /\ bk_nth q i u))) /\
+    E. l E. n (bk_drop q (bk_len A) l /\ (zOp w n l /\ zEmpty n)) $;
+--| De Bruijn index `N` as an `ir_s` numeral
+def bk_irs (.u .v: set): class = $ relationClass u v (v = ir_s u) $;
+def bk_num (N: class) (.y .z .n .v: set): class = $ {y | E. z E. n E. v ((z = cz /\ n = N) /\ (foldVal z bk_irs n v /\ y es. v))} $;
+
+--| Node kinds
+def bk_isOp (T: class) (.f .a .k: set): wff = $ E. f E. a E. k T = ir_op f a k $;
+def bk_isEff (T: class) (.f .a .k: set): wff = $ E. f E. a E. k T = ir_eff f a k $;
+def bk_isBr (T: class) (.i .b .c: set): wff = $ E. i E. b E. c T = ir_br i b c $;
+def bk_isEnd (T: class) (.x .a: set): wff = $ E. x E. a T = ir_jmp x a \/ E. x T = ir_exit x $;
+--| Bodies: a spine of operations, effects and branches ending in a jump or `exit`. The then-arm of a spine branch is a
+--| chain of operations and effects ending in a jump or `exit`; the else-arm continues the spine
+def bk_sx (.u .v .f .a .i .b: set): class = $ relationClass u v (E. f E. a (u = ir_op f a v \/ u = ir_eff f a v) \/
+  E. i E. b u = ir_br i b v) $;
+def bk_tx (.u .v .f .a .i .c: set): class = $ relationClass u v (E. f E. a (u = ir_op f a v \/ u = ir_eff f a v) \/
+  E. i E. c u = ir_br i v c) $;
+--| Node `T` of group `M` of block `J`: node 0 is spine node `M`; node `T + 1` of a branch group is node `T` of its then-arm
+def bk_node (L J M T: class) (.z .b .m .s .t .u: set): class =
+  $ {z | E. b E. m E. s E. t E. u ((b = bk_body L J /\ m = M) /\ ((foldVal b bk_sx m s /\ t = T) /\ (foldVal s bk_tx t u /\ z es. u)))} $;
+--| `N` is the position of the spine terminator of block `J`
+def bk_chain (L J N: class) (.i: set): wff =
+  $ pNat N /\ (bk_isEnd (bk_node L J N mz) /\ A. i (word_below N i ->
+    bk_isOp (bk_node L J i mz) \/ bk_isEff (bk_node L J i mz) \/ bk_isBr (bk_node L J i mz))) $;
+def bk_n (L J: class) (.m: set): class = $ pThe (pAb m (bk_chain L J m)) $;
+--| Group `M` of block `J` has `G` nodes: one, or a branch and its then-arm up to the terminator
+def bk_glen (L J M G: class) (.t: set): wff =
+  $ (~ bk_isBr (bk_node L J M mz) /\ G = u1) \/ (bk_isBr (bk_node L J M mz) /\ ((pNat G /\ paLT u1 G) /\
+    (E. t (ms t = G /\ bk_isEnd (bk_node L J M t)) /\ A. t (word_below G t -> paLT mz t -> ms t = G \/
+      bk_isOp (bk_node L J M t) \/ bk_isEff (bk_node L J M t))))) $;
+def bk_gl (L J M: class) (.g: set): class = $ pThe (pAb g (bk_glen L J M g)) $;
+
+--| Prefix sums `F 0 + ... + F (N - 1)` of a graph `F` over the naturals
+def bk_sumStep (F: class) (.s .t .j .o .m .p: set): class = $ relationClass s t
+  (E. j E. o E. m E. p ((zOp j o s /\ zOp m p t) /\ (zSucc j m /\ p = pAdd o (x_at F j)))) $;
+def bk_sum (F N: class) (.z .e .n .v .o .i: set): class = $ {i | E. z E. e E. n E. v E. o
+  (((zEmpty e /\ zOp e e z) /\ (n = N /\ foldVal z (bk_sumStep F) n v)) /\ (zOp n o v /\ i es. o))} $;
+
+--| Environment size at node `(M, T)`: the parameters, the results of the spine operations before `M`, the results of
+--| the group nodes before `T`
+def bk_op1 (T: class): class = $ wr_ite (bk_isOp T) u1 mz $;
+def bk_sopG (L J: class) (.m .s: set): class = $ relationClass m s (s = bk_op1 (bk_node L J m mz)) $;
+def bk_topG (L J M: class) (.t .s: set): class = $ relationClass t s (s = bk_op1 (bk_node L J M t)) $;
+def bk_en (L J M T: class): class = $ pAdd (pAdd (bk_k L J) (bk_sum (bk_sopG L J) M)) (bk_sum (bk_topG L J M) T) $;
+
+--| Value types: words and code; static result type of an operation node
+def bk_valTy (T: class) (.s: set): wff = $ T = ir_tWord ir_w1 \/ T = ir_tWord ir_w64 \/ E. s T = ir_tCode s $;
+def bk_resTy (X T: class) (.f .a .k .l .v .s .h .e: set): wff =
+  $ E. f E. a E. k (X = ir_op f a k /\ ((E. l f = ir_fConst1 l /\ T = ir_tWord ir_w1) \/
+    (E. l f = ir_fConst64 l /\ T = ir_tWord ir_w64) \/ (f = ir_fEq64 /\ T = ir_tWord ir_w1) \/
+    ((f = ir_fAdd64 \/ f = ir_fSub64) /\ T = ir_tWord ir_w64) \/ E. v E. s (f = ir_fAddr v s /\ T = ir_tCode s) \/
+    E. h E. e (f = ir_fTable h e /\ T = ir_tTable ir_w64 e) \/ E. e (f = ir_fGet e /\ T = e))) $;
+--| Static type `Y` of index `N` at node `(M, T)`: a spine result, a group result, or a parameter
+def bk_ty (L J M T N Y: class) (.m .t .i: set): wff =
+  $ E. m ((word_below M m /\ bk_isOp (bk_node L J m mz)) /\
+      (pAdd (pAdd (bk_en L J m mz) N) u1 = bk_en L J M T /\ bk_resTy (bk_node L J m mz) Y)) \/
+    E. t ((word_below T t /\ bk_isOp (bk_node L J M t)) /\
+      (pAdd (pAdd (bk_en L J M t) N) u1 = bk_en L J M T /\ bk_resTy (bk_node L J M t) Y)) \/
+    E. i ((word_below (bk_k L J) i /\ pAdd (bk_en L J M T) i = pAdd N (bk_k L J)) /\ bk_nth (bk_sig L J) i Y) $;
+--| `X` is an index below the environment size, of static type `Y`
+def bk_arg (L J M T X Y: class) (.n: set): wff =
+  $ E. n (X = bk_num n /\ (paLT n (bk_en L J M T) /\ bk_ty L J M T n Y)) $;
+
+--| Data `D = <K, <P, Tb>>`: tables of `2^K` cells, the entry values `P` of block 0, the table declarations, each
+--| `<handle, <element type, cells>>`
+def bk_dk (D: class): class = $ bk_fst D $;
+def bk_dp (D: class): class = $ bk_fst (bk_snd D) $;
+def bk_dt (D: class): class = $ bk_snd (bk_snd D) $;
+def bk_nt (D: class): class = $ bk_len (bk_dt D) $;
+def bk_th (D R: class): class = $ bk_fst (bk_at (bk_dt D) R) $;
+def bk_te (D R: class): class = $ bk_fst (bk_snd (bk_at (bk_dt D) R)) $;
+def bk_tc (D R: class): class = $ bk_snd (bk_snd (bk_at (bk_dt D) R)) $;
+def bk_ncell (D: class): class = $ a64_pow2 (bk_dk D) $;
+--| The table declared at handle `H`
+def bk_tix (D H: class) (.r: set): class = $ pThe (pAb r (word_below (bk_nt D) r /\ bk_th D r = H)) $;
+--| Frame cells; index `X` at environment size `N` is in frame cell `S` with `S + X + 1 = N`
+def bk_fs: class = $ u40 $;
+def bk_slotOf (N X: class) (.s .n: set): class = $ pThe (pAb s (E. n (finiteNat n /\ (X = bk_num n /\ pAdd (pAdd s n) u1 = N)))) $;
+
+--| Supported operation, effect, terminator at node `(M, T)`
+def bk_opOk (L D J M T: class) (.f .a .k .l .x .y .v .s .j .b .r .h .e: set): wff =
+  $ E. f E. a E. k (bk_node L J M T = ir_op f a k /\ (paLT (bk_en L J M T) bk_fs /\ (
+    E. l ((f = ir_fConst1 l /\ a = cz) /\ word_below word_mod1 l) \/
+    E. l ((f = ir_fConst64 l /\ a = cz) /\ word_below word_mod64 l) \/
+    ((f = ir_fEq64 \/ f = ir_fAdd64 \/ f = ir_fSub64) /\ E. x E. y (a = ir_l2 x y /\
+      (bk_arg L J M T x (ir_tWord ir_w64) /\ bk_arg L J M T y (ir_tWord ir_w64)))) \/
+    E. v E. s ((f = ir_fAddr v s /\ a = cz) /\ E. j E. b (word_below (bk_nb L) j /\ bk_at L j = ir_block v s b)) \/
+    E. h E. e ((f = ir_fTable h e /\ a = cz) /\ E. r (word_below (bk_nt D) r /\ (bk_th D r = h /\ bk_te D r = e))) \/
+    E. e (f = ir_fGet e /\ E. x E. y (a = ir_l2 x y /\
+      (bk_arg L J M T x (ir_tTable ir_w64 e) /\ bk_arg L J M T y (ir_tWord ir_w64))))))) $;
+def bk_effOk (L J M T: class) (.f .a .k .e .x .y .z: set): wff =
+  $ E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ E. e (f = ir_eSet e /\ E. x E. y E. z (a = ir_l3 x y z /\
+    (bk_arg L J M T x (ir_tTable ir_w64 e) /\ (bk_arg L J M T y (ir_tWord ir_w64) /\ bk_arg L J M T z e))))) $;
+def bk_midOk (L D J M T: class): wff = $ bk_opOk L D J M T \/ bk_effOk L J M T $;
+--| `exit` of a bit, or a jump through a code value of signature `S` with arguments of the types of `S`: argument `t`
+--| of `k` becomes entry cell `k - 1 - t`
+def bk_endOk (L J M T: class) (.x .a .s .t .i .y .u: set): wff =
+  $ E. x (bk_node L J M T = ir_exit x /\ bk_arg L J M T x (ir_tWord ir_w1)) \/
+    E. x E. a (bk_node L J M T = ir_jmp x a /\ E. s (bk_arg L J M T x (ir_tCode s) /\
+      ((bk_list a (bk_len s) /\ ~ paLT bk_fs (pAdd (bk_en L J M T) (bk_len s))) /\
+       A. t A. i (word_below (bk_len s) t -> pAdd (pAdd i t) u1 = bk_len s ->
+         E. y E. u ((bk_nth a t y /\ bk_nth s i u) /\ bk_arg L J M T y u))))) $;
+--| Group `M` of block `J` is supported: a supported operation or effect, or a branch on a bit whose then-arm is
+--| supported up to its terminator
+def bk_grpOk (L D J M: class) (.x .b .c .g .t: set): wff =
+  $ bk_midOk L D J M mz \/ E. x E. b E. c ((bk_node L J M mz = ir_br x b c /\ bk_arg L J M mz x (ir_tWord ir_w1)) /\
+    E. g (bk_glen L J M g /\ A. t (word_below g t -> paLT mz t ->
+      (ms t = g /\ bk_endOk L J M t) \/ (paLT (ms t) g /\ bk_midOk L D J M t)))) $;
+--| Block `J` is supported: value-typed parameters, a spine of supported groups ending in a supported terminator
+def bk_blockOk (L D J: class) (.v .s .b .i .t .m .n: set): wff =
+  $ (E. v E. s E. b (bk_at L J = ir_block v s b) /\
+      (bk_list (bk_sig L J) (bk_k L J) /\ A. i (word_below (bk_k L J) i -> E. t (bk_nth (bk_sig L J) i t /\ bk_valTy t)))) /\
+    (E. n bk_chain L J n /\ (bk_endOk L J (bk_n L J) mz /\ A. m (word_below (bk_n L J) m -> bk_grpOk L D J m))) $;
+--| Supported data: tables of at most `2^31` cells, typed entry values of block 0, distinct handles, value-typed
+--| element types and typed cells
+def bk_dataOk (L D: class) (.i .t .x .r .s: set): wff =
+  $ (pNat (bk_dk D) /\ paLT (bk_dk D) u20) /\
+    ((bk_list (bk_dp D) (bk_k L mz) /\ A. i (word_below (bk_k L mz) i -> E. t E. x ((bk_nth (bk_sig L mz) i t /\
+        bk_nth (bk_dp D) i x) /\ ir_val word_V (bk_prog L) t x))) /\
+     (bk_list (bk_dt D) (bk_nt D) /\ A. r (word_below (bk_nt D) r -> ((bk_valTy (bk_te D r) /\ bk_list (bk_tc D r) (bk_ncell D)) /\
+       (A. s (word_below (bk_nt D) s -> bk_th D r = bk_th D s -> r = s) /\
+        A. i (word_below (bk_ncell D) i -> E. x E. t ((bk_nth (bk_tc D r) i x /\ t = bk_te D r) /\
+          ir_val word_V (bk_prog L) t x))))))) $;
+--| The source fragment: a nonempty list of supported blocks with distinct code values, supported data, validated
+def bk_src (L D: class) (.j .i: set): wff =
+  $ (bk_list L (bk_nb L) /\ paLT mz (bk_nb L)) /\ (A. j (word_below (bk_nb L) j -> bk_blockOk L D j) /\
+    ((A. i A. j (word_below (bk_nb L) i -> word_below (bk_nb L) j -> bk_bv L i = bk_bv L j -> i = j) /\
+      bk_dataOk L D) /\ ir_valid (bk_prog L))) $;
+
+--| Slot counts: constants, `addr`, handles 2; `add`, `sub` 4; `eq` 7; table `get` and `set` 9; `exit` 3; a jump with
+--| `k` arguments `4 k + 2`; a branch 6
+def bk_size (L J M T: class) (.n .f .a .k .l .v .s .h .e .x: set): class = $ pThe (pAb n (
+  E. f E. a E. k (bk_node L J M T = ir_op f a k /\ (
+    ((E. l f = ir_fConst1 l \/ E. l f = ir_fConst64 l) \/ (E. v E. s f = ir_fAddr v s \/ E. h E. e f = ir_fTable h e)) /\ n = u2 \/
+    (f = ir_fAdd64 \/ f = ir_fSub64) /\ n = u4 \/ f = ir_fEq64 /\ n = Tb1 (Tb1 u1) \/ E. e f = ir_fGet e /\ n = Tb1 u4)) \/
+  bk_isEff (bk_node L J M T) /\ n = Tb1 u4 \/
+  E. x (bk_node L J M T = ir_exit x /\ n = Tb1 u1) \/
+  E. x E. a (bk_node L J M T = ir_jmp x a /\ n = pAdd (pMul u4 (bk_len a)) u2) \/
+  bk_isBr (bk_node L J M T) /\ n = Tb0 (Tb1 u1))) $;
+--| Slot `bk_idx L J M T Q`: phase `Q` of node `(M, T)` of block `J`, after the blocks before `J`, the groups before `M`,
+--| the group nodes before `T`
+def bk_szG (L J M: class) (.t .s: set): class = $ relationClass t s (s = bk_size L J M t) $;
+def bk_ns (L J M T: class): class = $ bk_sum (bk_szG L J M) T $;
+def bk_gsz (L J M: class): class = $ bk_ns L J M (bk_gl L J M) $;
+def bk_gszG (L J: class) (.m .s: set): class = $ relationClass m s (s = bk_gsz L J m) $;
+def bk_gs (L J M: class): class = $ bk_sum (bk_gszG L J) M $;
+def bk_bsz (L J: class): class = $ bk_gs L J (ms (bk_n L J)) $;
+def bk_bszG (L: class) (.j .s: set): class = $ relationClass j s (s = bk_bsz L j) $;
+def bk_bs (L J: class): class = $ bk_sum (bk_bszG L) J $;
+def bk_total (L: class): class = $ bk_bs L (bk_nb L) $;
+def bk_idx (L J M T Q: class): class = $ pAdd (bk_bs L J) (pAdd (bk_gs L J M) (pAdd (bk_ns L J M T) Q)) $;
+--| Slot `K` is at `bk_addr K`, after the entry `mov rax, 0`; the data follow the code: cell `C` at `bk_ca L C`
+def bk_T0 (.i .t: set): class = $ relationClass i t (i = mz /\ t = x_movRax) $;
+def bk_Z0 (.i .t: set): class = $ relationClass i t (i = mz /\ t = mz) $;
+def bk_ten: class = $ x_lenMov $;
+def bk_base: class = $ wr_rip bk_T0 u1 $;
+def bk_addr (K: class): class = $ pAdd bk_base (pMul bk_ten K) $;
+def bk_ca (L C: class): class = $ pAdd (bk_addr (bk_total L)) (pMul u8 C) $;
+--| Data cells: the frame, then table `R` at `bk_fs + R 2^K`
+def bk_ncells (D: class): class = $ pAdd bk_fs (pMul (bk_nt D) (bk_ncell D)) $;
+def bk_xa (L N X: class): class = $ bk_ca L (bk_slotOf N X) $;
+def bk_ta (L D R: class): class = $ bk_ca L (pAdd bk_fs (pMul R (bk_ncell D))) $;
+--| Machine values: a code value is the address of its block, a handle the address of its table, a word itself
+def bk_blk (L V: class) (.j: set): class = $ pThe (pAb j (word_below (bk_nb L) j /\ bk_bv L j = V)) $;
+def bk_cv (L V: class): class = $ bk_addr (bk_bs L (bk_blk L V)) $;
+def bk_enc (L D Y X: class) (.s .w .e: set): class =
+  $ wr_ite (E. s Y = ir_tCode s) (bk_cv L X) (wr_ite (E. w E. e Y = ir_tTable w e) (bk_ta L D (bk_tix D X)) X) $;
+
+--| Ten-octet slots: an instruction followed by `NOP`s
+def bk_nopB: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 u2))))) $;
+def bk_pad (N: class) (.i .b: set): class = $ relationClass i b (word_below N i /\ b = bk_nopB) $;
+def bk_hi (G: class): class = $ wr_ite (paLT G u8) mz u1 $;
+def bk_lo (G: class) (.l: set): class = $ pThe (pAb l (pAdd (pMul u8 (bk_hi G)) l = G)) $;
+def bk_e2 (B C: class): class = $ bytes_cat (bytes_cat (bytes_one B) u1 (bytes_one C)) u2 (bk_pad u8) $;
+def bk_e3 (B C D: class): class =
+  $ bytes_cat (bytes_cat (bytes_cat (bytes_one B) u1 (bytes_one C)) u2 (bytes_one D)) (Tb1 u1) (bk_pad (Tb1 (Tb1 u1))) $;
+def bk_4 (B C D E: class): class =
+  $ bytes_cat (bytes_cat (bytes_one B) u1 (bytes_one C)) u2 (bytes_cat (bytes_one D) u1 (bytes_one E)) $;
+def bk_e4 (B C D E: class): class = $ bytes_cat (bk_4 B C D E) u4 (bk_pad (Tb0 (Tb1 u1))) $;
+def bk_eMovI (G X: class): class =
+  $ bytes_cat (bytes_cat (bytes_one (a64_rex mz (bk_hi G))) u1 (bytes_one (pAdd x_movRax (bk_lo G)))) u2 (wr_le64 X) $;
+def bk_eMovR (S D: class): class =
+  $ bk_e3 (a64_rex (bk_hi S) (bk_hi D)) (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u2)))))) (a64_modrm (bk_lo S) (bk_lo D)) $;
+def bk_eAdd (S D: class): class = $ bk_e3 (a64_rex (bk_hi S) (bk_hi D)) u1 (a64_modrm (bk_lo S) (bk_lo D)) $;
+def bk_eSub (S D: class): class = $ bk_e3 (a64_rex (bk_hi S) (bk_hi D)) (Tb1 (Tb0 (Tb0 (Tb1 u2)))) (a64_modrm (bk_lo S) (bk_lo D)) $;
+def bk_eJrcxz (B: class): class = $ bk_e2 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) B $;
+def bk_eJmp: class = $ bk_e2 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))) (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))))) $;
+def bk_eSys: class = $ bk_e2 x_escape x_syscall $;
+def bk_eNop: class = $ bk_pad bk_ten $;
+--| Four little-endian octets of `A`
+def bk_le32 (A: class): class = $ bk_4 (wr_lo A) (wr_lo (wr_hi A)) (wr_lo (wr_hi (wr_hi A))) (wr_lo (wr_hi (wr_hi (wr_hi A)))) $;
+--| `MOV r64, [disp32]` (`8B`) and `MOV [disp32], r64` (`89`) for GPR `G` below 8
+def bk_oLd: class = $ Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 u2))))) $;
+def bk_oSt: class = $ Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u2))))) $;
+def bk_eAbs (O G A: class): class =
+  $ bytes_cat (bytes_cat (bk_4 x_rexW O (pAdd (pMul u8 G) u4) (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 u1)))))) u4 (bk_le32 A)) u8 (bk_pad u2) $;
+def bk_eLd (G A: class): class = $ bk_eAbs bk_oLd G A $;
+def bk_eSt (G A: class): class = $ bk_eAbs bk_oSt G A $;
+--| `MOV RAX, [RDX + 8 RCX]`, `MOV [RDX + 8 RCX], RAX`, `SHR RCX, K`
+def bk_eLdx: class = $ bk_e4 x_rexW bk_oLd u4 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))) $;
+def bk_eStx: class = $ bk_e4 x_rexW bk_oSt u4 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))) $;
+def bk_eShr (K: class): class =
+  $ bk_e4 x_rexW (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1))))))) K $;
+
+--| Table access prefix, phases 0 to 6: bounds check of index `Y` (out of range jumps to address 0, which faults), then
+--| rcx the index, rdx the table address of `X`
+def bk_mcode (L D N X Y Q E: class): wff =
+  $ (Q = mz /\ E = bk_eLd x_rcx (bk_xa L N Y)) \/ (Q = u1 /\ E = bk_eShr (bk_dk D)) \/
+    (Q = u2 /\ E = bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ (Q = Tb1 u1 /\ E = bk_eMovI x_rcx mz) \/ (Q = u4 /\ E = bk_eJmp) \/
+    (Q = Tb1 u2 /\ E = bk_eLd x_rcx (bk_xa L N Y)) \/ (Q = Tb0 (Tb1 u1) /\ E = bk_eLd x_rdx (bk_xa L N X)) $;
+--| Jump argument copies at environment size `N`: argument `t` to frame cell `N + t`, then to frame cell `t`
+def bk_jcode (L N A Q E: class) (.t: set): wff =
+  $ E. t (word_below (bk_len A) t /\ (
+    (Q = pAdd (pMul u2 t) u1 /\ E = bk_eLd x_rax (bk_xa L N (bk_at A t))) \/
+    (Q = pAdd (pMul u2 t) u2 /\ E = bk_eSt x_rax (bk_ca L (pAdd N t))) \/
+    (Q = pAdd (pMul u2 (pAdd (bk_len A) t)) u1 /\ E = bk_eLd x_rax (bk_ca L (pAdd N t))) \/
+    (Q = pAdd (pMul u2 (pAdd (bk_len A) t)) u2 /\ E = bk_eSt x_rax (bk_ca L t)))) $;
+--| Phase `Q` of node `(M, T)` of block `J` is the slot `E`
+def bk_ins (L D J M T Q E: class) (.f .a .k .l .v .s .h .e .x .y .z .b .c: set): wff =
+  $ E. f E. a E. k (bk_node L J M T = ir_op f a k /\ (
+    E. l ((f = ir_fConst1 l \/ f = ir_fConst64 l) /\ (Q = mz /\ E = bk_eMovI x_rax l)) \/
+    E. v E. s (f = ir_fAddr v s /\ (Q = mz /\ E = bk_eMovI x_rax (bk_cv L v))) \/
+    E. h E. e (f = ir_fTable h e /\ (Q = mz /\ E = bk_eMovI x_rax (bk_ta L D (bk_tix D h)))) \/
+    ((E. l (f = ir_fConst1 l \/ f = ir_fConst64 l) \/ (E. v E. s f = ir_fAddr v s \/ E. h E. e f = ir_fTable h e)) /\
+      (Q = u1 /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T)))) \/
+    E. x E. y (a = ir_l2 x y /\ (
+      (f = ir_fAdd64 \/ f = ir_fSub64 \/ f = ir_fEq64) /\ ((Q = mz /\ E = bk_eLd x_rax (bk_xa L (bk_en L J M T) x)) \/
+        (Q = u1 /\ E = bk_eLd x_rcx (bk_xa L (bk_en L J M T) y))) \/
+      f = ir_fAdd64 /\ (Q = u2 /\ E = bk_eAdd x_rcx x_rax) \/
+      f = ir_fSub64 /\ (Q = u2 /\ E = bk_eSub x_rcx x_rax) \/
+      (f = ir_fAdd64 \/ f = ir_fSub64) /\ (Q = Tb1 u1 /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T))) \/
+      f = ir_fEq64 /\ ((Q = u2 /\ E = bk_eSub x_rax x_rcx) \/ (Q = Tb1 u1 /\ E = bk_eMovI x_rax u1) \/
+        (Q = u4 /\ E = bk_eJrcxz (Tb0 (Tb1 u4))) \/ (Q = Tb1 u2 /\ E = bk_eMovI x_rax mz) \/
+        (Q = Tb0 (Tb1 u1) /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T)))) \/
+      E. e (f = ir_fGet e /\ (bk_mcode L D (bk_en L J M T) x y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLdx) \/
+        (Q = u8 /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T))))))))) \/
+  E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ E. e (f = ir_eSet e /\ E. x E. y E. z (a = ir_l3 x y z /\
+    (bk_mcode L D (bk_en L J M T) x y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLd x_rax (bk_xa L (bk_en L J M T) z)) \/
+     (Q = u8 /\ E = bk_eStx))))) \/
+  E. x (bk_node L J M T = ir_exit x /\ ((Q = mz /\ E = bk_eLd x_rdi (bk_xa L (bk_en L J M T) x)) \/
+    (Q = u1 /\ E = bk_eMovI x_rax x_exitNr) \/ (Q = u2 /\ E = bk_eSys))) \/
+  E. x E. a (bk_node L J M T = ir_jmp x a /\ ((Q = mz /\ E = bk_eLd x_rcx (bk_xa L (bk_en L J M T) x)) \/
+    bk_jcode L (bk_en L J M T) a Q E \/ (Q = pAdd (pMul u4 (bk_len a)) u1 /\ E = bk_eJmp))) \/
+  E. x E. b E. c (bk_node L J M T = ir_br x b c /\ ((Q = mz /\ E = bk_eLd x_rcx (bk_xa L (bk_en L J M T) x)) \/
+    (Q = u1 /\ E = bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ (Q = u2 /\ E = bk_eMovI x_rcx (bk_addr (bk_idx L J M u1 mz))) \/
+    (Q = Tb1 u1 /\ E = bk_eJmp) \/ (Q = u4 /\ E = bk_eMovI x_rcx (bk_addr (bk_idx L J (ms M) mz mz))) \/
+    (Q = Tb1 u2 /\ E = bk_eJmp))) $;
+--| The slot table and the code: slot `k` holds `x_at (bk_E L D) k`, at octets `10 k .. 10 k + 9`
+def bk_E (L D: class) (.i .e .j .m .t .q: set): class = $ relationClass i e (E. j E. m E. t E. q ((i = bk_idx L j m t q /\
+  ((word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) m) /\ (word_below (bk_gl L j m) t /\ word_below (bk_size L j m t) q))) /\
+  bk_ins L D j m t q e)) $;
+--| Data cell values: frame cell `C` below the parameter count of block 0 holds its entry index `K - 1 - C`, the other
+--| frame cells 0; table cells hold their declared values
+def bk_dcell (L D C V: class) (.i .r: set): wff =
+  $ (paLT C bk_fs /\ (E. i ((word_below (bk_k L mz) i /\ pAdd (pAdd C i) u1 = bk_k L mz) /\
+      V = bk_enc L D (bk_at (bk_sig L mz) i) (bk_at (bk_dp D) i)) \/ (~ paLT C (bk_k L mz) /\ V = mz))) \/
+    E. r E. i ((word_below (bk_nt D) r /\ word_below (bk_ncell D) i) /\
+      (C = pAdd bk_fs (pAdd (pMul r (bk_ncell D)) i) /\ V = bk_enc L D (bk_te D r) (bk_at (bk_tc D r) i))) $;
+def bk_DV (L D: class) (.c .v: set): class = $ relationClass c v (bk_dcell L D c v) $;
+def bk_code (L D: class) (.i .b .k .j .c: set): class = $ relationClass i b (
+  E. k E. j ((word_below (bk_total L) k /\ word_below bk_ten j) /\ (pAdd (pMul bk_ten k) j = i /\ bytes_at (x_at (bk_E L D) k) j b)) \/
+  E. c E. j ((word_below (bk_ncells D) c /\ word_below u8 j) /\
+    (pAdd (pMul bk_ten (bk_total L)) (pAdd (pMul u8 c) j) = i /\ bytes_at (wr_le64 (x_at (bk_DV L D) c)) j b))) $;
+--| The ELF: R3.3.1's writer with one `mov rax, 0` at the entry, followed by the code and the data, its segment flags
+--| (octet `0x44`) set to RWX
+def bk_patch (M: class) (.i .b: set): class =
+  $ relationClass i b ((i = Tb0 (Tb0 (Tb1 u8)) /\ b = Tb1 (Tb1 u1)) \/ (~ i = Tb0 (Tb0 (Tb1 u8)) /\ bytes_at M i b)) $;
+def bk_image (L D: class): class = $ bk_patch (wr_image bk_T0 bk_Z0 bk_Z0 u1 (bk_code L D)) $;
+--| Accepted: the fragment, the writer's bounds, and every data address below `2^31` (disp32 operands)
+def bk_ok (L D: class): wff = $ bk_src L D /\ (wr_ok bk_T0 bk_Z0 bk_Z0 u1 (bk_code L D) /\ paLT (bk_ca L (bk_ncells D)) u80000000) $;
+def bk_error (.z: set): class = $ {z | z = ir_pair mz mz} $;
+def bk_okv (Y: class) (.z .y: set): class = $ {z | E. y (y ec. Y /\ z = ir_pair u1 y)} $;
+def bk_compile (L D: class): class = $ wr_ite (bk_ok L D) (bk_okv (bk_image L D)) bk_error $;
+--| The source start: block 0 at its code value with entry `bk_dp D` followed by the world `w`, whose declared tables hold
+--| the declared cells
+def bk_init (L D: class) (c w .v .e .i .x .l .n .r .h: set): wff =
+  $ E. v E. e ((zOp v e c /\ v = bk_bv L mz) /\ (A. i (word_below (bk_k L mz) i -> E. x (bk_nth (bk_dp D) i x /\ bk_nth e i x)) /\
+      E. l E. n (bk_drop e (bk_k L mz) l /\ (zOp w n l /\ zEmpty n)))) /\
+    A. r A. i A. h A. x (word_below (bk_nt D) r -> word_below (bk_ncell D) i -> h = bk_th D r -> bk_nth (bk_tc D r) i x ->
+      table_cell w h i x) $;

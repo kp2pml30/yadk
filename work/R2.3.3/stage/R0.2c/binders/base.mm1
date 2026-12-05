@@ -1,0 +1,10 @@
+import "../../../lib/library/finite.mm1";
+import "../../../lib/machine/bridge.mm1";
+
+def pNat (A: class) {.n: set}: wff = $ E. n (finiteNat n /\ n = A) $;
+def pAll {x: set} (P: wff x): wff = $ A. x (finiteNat x -> P) $;
+def pEx {x: set} (P: wff x): wff = $ ~(pAll x (~P)) $;
+def pSb (A: class) {x .y: set} (P: wff x): wff = $ pAll y (y = A -> pAll x (x = y -> P)) $;
+def pAb {x: set} (P: wff x): class = $ {x | finiteNat x /\ P} $;
+def pEl (A C: class): wff = $ A e. C $;
+def pEqs (A B: class) {.x: set}: wff = $ pAll x (pEl x A <-> pEl x B) $;

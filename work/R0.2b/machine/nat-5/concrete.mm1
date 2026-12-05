@@ -1,0 +1,5 @@
+import "../results/fast-5/m.mm1";
+import "../bridge.mm1";
+theorem nw0 (A: class): $ mNZ A -> mNZ (w0 A) $ = 'mNZSucc;
+theorem nw1 (A: class): $ mNZ A -> mNZ (w1 A) $ = '(rsyl (nw0) (nw0));
+pub theorem concrete : $ ((eC2 <-> ~T.) /\ ((eC2 -> eA2 = w0 (w1 (mz))) /\ (~eC2 -> eB2 = w0 (w1 (mz))))) /\ mNZ (w0 (w1 (mz))) $ = '(iani endpoint (nw0 (nw1 mNZZero)));

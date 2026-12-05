@@ -1,0 +1,3 @@
+import "sumJumps.mm0";
+theorem sum_replayTyped (V: class) (heap asum aret: set) (hL: $ sumLaws V $):
+  $ yTypedJump (sumPc V heap asum aret) (sumTyped V asum aret) $;

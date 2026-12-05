@@ -1,0 +1,25 @@
+import "../pairs/succ.mm0";
+
+def advance2 (a b .m: set): wff = $ E. m (zSucc a m /\ zSucc m b) $;
+theorem total2 (a: set) {b: set}: $ E. b advance2 a b $;
+def advance4 (a b .m: set): wff = $ E. m (advance2 a m /\ advance2 m b) $;
+theorem total4 (a: set) {b: set}: $ E. b advance4 a b $;
+def advance8 (a b .m: set): wff = $ E. m (advance4 a m /\ advance4 m b) $;
+theorem total8 (a: set) {b: set}: $ E. b advance8 a b $;
+def advance16 (a b .m: set): wff = $ E. m (advance8 a m /\ advance8 m b) $;
+theorem total16 (a: set) {b: set}: $ E. b advance16 a b $;
+def advance32 (a b .m: set): wff = $ E. m (advance16 a m /\ advance16 m b) $;
+theorem total32 (a: set) {b: set}: $ E. b advance32 a b $;
+def advance64 (a b .m: set): wff = $ E. m (advance32 a m /\ advance32 m b) $;
+theorem total64 (a: set) {b: set}: $ E. b advance64 a b $;
+def advance128 (a b .m: set): wff = $ E. m (advance64 a m /\ advance64 m b) $;
+theorem total128 (a: set) {b: set}: $ E. b advance128 a b $;
+def advance256 (a b .m: set): wff = $ E. m (advance128 a m /\ advance128 m b) $;
+theorem total256 (a: set) {b: set}: $ E. b advance256 a b $;
+def ordinal256 (m .e: set): wff = $ E. e (zEmpty e /\ advance256 e m) $;
+def octet (x .m: set): wff = $ E. m (ordinal256 m /\ x es. m) $;
+theorem emptyIsOctet {e: set}: $ zEmpty e -> octet e $;
+def octetCons (h t l: set): wff = $ octet h /\ zOp h t l $;
+theorem consTotal (h t: set) {l: set}: $ octet h -> E. l octetCons h t l $;
+def oneZero (l .e: set): wff = $ E. e (zEmpty e /\ octetCons e e l) $;
+theorem oneZeroExists {l: set}: $ E. l oneZero l $;

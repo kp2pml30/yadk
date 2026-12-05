@@ -1,0 +1,62 @@
+import "table.mm1";
+import "image.mm1";
+
+--| FROZEN STUB (agent S): source transitions at the node level. Each `axiom` becomes a `pub theorem` with the same
+--| statement
+
+--| The start: block 0, node 0 with the loaded image
+axiom bk_hereInit (L D: class) (c0 w m: set) {g s: set}: $ bk_ok L D -> bk_init L D c0 w -> m = bk_image L D ->
+  E. g E. s bk_here L D c0 mz mz mz g w s m $;
+--| At a node, every bank is in its phase 0
+axiom bk_enterPh (L D: class) (c0: set) (J M T: class) (g w s m r: set): $ bk_ok L D -> pNat J -> paLT J (bk_nb L) ->
+  pNat M -> paLT M (ms (bk_n L J)) -> pNat T -> paLT T (bk_gl L J M) -> bk_here L D c0 J M T g w s m ->
+  bk_ph L D c0 (bk_idx L J M T mz) r m $;
+--| An argument of static type `Y`: its value and the encoded value in its frame cell
+axiom bk_hereArg (L D: class) (c0: set) (J M T: class) (g w s m x: set) (Y: class) {v: set}: $ bk_here L D c0 J M T g w s m ->
+  bk_arg L J M T x Y -> E. v (ir_look g x v /\ (bk_val L D Y v /\ a64_rd m (bk_xa L (bk_en L J M T) x) (bk_enc L D Y v))) $;
+--| Writes outside the environment's frame cells and the tables keep the position
+axiom bk_hereWr (L D: class) (c0: set) (J M T: class) (g w s m m2: set) (C X: class): $ bk_ok L D -> bk_here L D c0 J M T g w s m ->
+  a64_wr m (bk_ca L C) X m2 -> pNat C -> ~ paLT C (bk_en L J M T) -> paLT C bk_fs -> bk_here L D c0 J M T g w s m2 $;
+axiom bk_worldWr (L D: class) (w m m2: set) (C X: class): $ bk_ok L D -> bk_world L D w m -> a64_wr m (bk_ca L C) X m2 ->
+  pNat C -> paLT C bk_fs -> bk_world L D w m2 $;
+--| Straight-line nodes: the result stored in frame cell `en` gives the position at the next node
+axiom bk_advImm (L D: class) (c0 J M T: set) (g w s m f a k: set) (V: class) (m2: set) {g2 s2: set}: $ bk_ok L D ->
+  word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T -> bk_here L D c0 J M T g w s m ->
+  bk_node L J M T = ir_op f a k -> bk_immV L D f V -> a64_wr m (bk_ca L (bk_en L J M T)) V m2 ->
+  E. g2 E. s2 bk_here L D c0 J (bk_fwM M T) (bk_fwT T) g2 w s2 m2 $;
+axiom bk_advBin (L D: class) (c0 J M T: set) (g w s m f x y k va vb: set) (R: class) (m2: set) {g2 s2: set}: $ bk_ok L D ->
+  word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T -> bk_here L D c0 J M T g w s m ->
+  bk_node L J M T = ir_op f (ir_l2 x y) k -> ir_look g x va -> ir_look g y vb ->
+  (f = ir_fAdd64 /\ R = a64_wrap (pAdd va vb) \/ f = ir_fSub64 /\ (x_word R /\ a64_wrap (pAdd vb R) = va) \/
+    f = ir_fEq64 /\ (va = vb /\ R = u1 \/ ~ va = vb /\ R = mz)) ->
+  a64_wr m (bk_ca L (bk_en L J M T)) R m2 -> E. g2 E. s2 bk_here L D c0 J (bk_fwM M T) (bk_fwT T) g2 w s2 m2 $;
+axiom bk_advGet (L D: class) (c0 J M T: set) (g w s m e x y k vt vi u m2: set) {g2 s2: set}: $ bk_ok L D ->
+  word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T -> bk_here L D c0 J M T g w s m ->
+  bk_node L J M T = ir_op (ir_fGet e) (ir_l2 x y) k -> ir_look g x vt -> ir_look g y vi -> paLT vi (bk_ncell D) ->
+  table_cell w vt vi u -> a64_wr m (bk_ca L (bk_en L J M T)) (bk_enc L D e u) m2 ->
+  E. g2 E. s2 bk_here L D c0 J (bk_fwM M T) (bk_fwT T) g2 w s2 m2 $;
+axiom bk_advSet (L D: class) (c0 J M T: set) (g w s m e x y z k vt vi vz m2: set) {w2 s2: set}: $ bk_ok L D ->
+  word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T -> bk_here L D c0 J M T g w s m ->
+  bk_node L J M T = ir_eff (ir_eSet e) (ir_l3 x y z) k -> ir_look g x vt -> ir_look g y vi -> ir_look g z vz ->
+  paLT vi (bk_ncell D) -> a64_wr m (bk_ca L (pAdd bk_fs (pAdd (pMul (bk_tix D vt) (bk_ncell D)) vi))) (bk_enc L D e vz) m2 ->
+  E. w2 E. s2 bk_here L D c0 J (bk_fwM M T) (bk_fwT T) g w2 s2 m2 $;
+--| A spine branch on the bit `c`
+axiom bk_brThen (L D: class) (c0 J M T: set) (g w s m x b d c: set) {s2: set}: $ bk_ok L D ->
+  word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> T = mz -> bk_here L D c0 J M T g w s m ->
+  bk_node L J M T = ir_br x b d -> ir_look g x c -> c = c1 -> E. s2 bk_here L D c0 J M u1 g w s2 m $;
+axiom bk_brElse (L D: class) (c0 J M T: set) (g w s m x b d c: set) {s2: set}: $ bk_ok L D ->
+  word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> T = mz -> bk_here L D c0 J M T g w s m ->
+  bk_node L J M T = ir_br x b d -> ir_look g x c -> c = cz -> E. s2 bk_here L D c0 J (ms M) mz g w s2 m $;
+--| A jump whose encoded arguments are in frame cells `0 .. k - 1` enters its target block
+axiom bk_enterJmp (L D: class) (c0 J M T: set) (g w s m m0 x a S v: set) {t X j2 g2 s2: set}: $ bk_ok L D ->
+  word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T ->
+  bk_node L J M T = ir_jmp x a -> bk_arg L J M T x (ir_tCode S) -> bk_srcAt L c0 J (bk_node L J M T) g w s ->
+  bk_frame L D J M T g m0 ->
+  bk_world L D w m -> ir_look g x v ->
+  A. t A. X (word_below (bk_len a) t -> bk_jarg L D S a g t X -> a64_rd m (bk_ca L t) X) ->
+  E. j2 E. g2 E. s2 ((word_below (bk_nb L) j2 /\ bk_cv L v = bk_addr (bk_idx L j2 mz mz mz)) /\
+    bk_here L D c0 j2 mz mz g2 w s2 m) $;
+--| `exit` of the bit `c`
+axiom bk_exitSrc (L D: class) (c0 J: set) (M T: class) (g w s x c: set): $ bk_ok L D -> word_below (bk_nb L) J ->
+  bk_node L J M T = ir_exit x ->
+  bk_srcAt L c0 J (bk_node L J M T) g w s -> ir_look g x c -> bk_exits L c0 c $;

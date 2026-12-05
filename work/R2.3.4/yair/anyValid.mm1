@@ -1,0 +1,26 @@
+import "sumValid.mm1";
+import "anyProg.mm1";
+
+theorem av_opqCode (S: class) (h: $ ir_isSet S $): $ ir_opq (ir_tCode S) $ =
+  (fresh '(orl @ orl @ eximi (Lsyl (ir_pairEq mEqId) ir_eqcom) h));
+theorem av_main (th a0 a1 a2: set): $ sv_gc (any_prog th a0 a1 a2) (any_mainBody th a1 a2) any_sigMain $ =
+  (sv-by (sv-op @ sv-kop '(sv_tyI (ax_mp _ ir_tyTable)) @
+    sv-op @ sv-kop (sv-addr sv-cong3 '(Lsyl orl orr)) @
+    sv-op @ sv-arg 0 @ sv-kop '(sv_tyI3 (ax_mp _ ir_tyToAny) (av_opqCode _)) @
+    sv-op @ sv-kop sv-c64 @
+    sv-eff @ sv-arg 3 @ sv-arg 0 @ sv-arg 1 @ sv-keff '(sv_etyI (ax_mp _ ir_tySet)) @
+    sv-op @ sv-kop (sv-addr sv-cong3 'orr) @
+    sv-op @ sv-arg 0 @ sv-kop '(sv_tyI3 (ax_mp _ ir_tyToAny) (av_opqCode _)) @
+    sv-op @ sv-kop sv-c64 @
+    sv-eff @ sv-arg 6 @ sv-arg 0 @ sv-arg 1 @ sv-keff '(sv_etyI (ax_mp _ ir_tySet)) @
+    sv-op @ sv-arg 6 @ sv-arg 7 @ sv-kop '(sv_tyI (ax_mp _ ir_tyGet)) @
+    sv-op @ sv-arg 0 @ sv-kop '(sv_tyI3 (ax_mp _ ir_tyIs) (av_opqCode _))
+    '(sv_gBr _ _ _ ,(sv-lk 0)
+      ,(sv-op @ sv-arg 1 @ sv-kop '(sv_tyI3 (ax_mp _ ir_tyCast) (av_opqCode _)) @ sv-jmp @ sv-arg 1 @ sv-kjmp 0)
+      (sv_gExit _ ,(sv-lk 0)))));
+theorem av_exit1 (P: class): $ sv_gc P any_exitBody any_sig1 $ = (sv-by '(sv_gExit _ ,(sv-lk 0)));
+theorem av_exit2 (P: class): $ sv_gc P any_exitBody any_sig2 $ = (sv-by '(sv_gExit _ ,(sv-lk 0)));
+
+--| The `any` example passes validation; no word structure is involved
+pub theorem any_valid (th a0 a1 a2: set): $ ir_valid (any_prog th a0 a1 a2) $ =
+  (sv-by (sv-valid sv-cong3 '(eord (eord ,(sv-case 'av_main) ,(sv-case 'av_exit1)) ,(sv-case 'av_exit2))));

@@ -1,0 +1,3 @@
+import "decode.mm1";
+theorem decoder_movConsumer (M P I A B C D E F G H: class): $
+ x_movPrefix M P I /\ x_immBytes M P A B C D E F G H -> x_decode M P I (x_le64 A B C D E F G H) x_lenMov (pAdd P x_lenMov) $ = 'x_literalMov;

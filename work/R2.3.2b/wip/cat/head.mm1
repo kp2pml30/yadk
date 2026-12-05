@@ -1,0 +1,42 @@
+import "../../yair/irData.mm1";
+
+theorem ir_catS1: $ ir_isSet ir_n1 $ = '(ax_mp ir_czIsSet @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS2: $ ir_isSet ir_n2 $ = '(ax_mp ir_catS1 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS3: $ ir_isSet ir_n3 $ = '(ax_mp ir_catS2 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS4: $ ir_isSet ir_n4 $ = '(ax_mp ir_catS3 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS5: $ ir_isSet ir_n5 $ = '(ax_mp ir_catS4 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS6: $ ir_isSet ir_n6 $ = '(ax_mp ir_catS5 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS7: $ ir_isSet ir_n7 $ = '(ax_mp ir_catS6 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS8: $ ir_isSet ir_n8 $ = '(ax_mp ir_catS7 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS9: $ ir_isSet ir_n9 $ = '(ax_mp ir_catS8 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS10: $ ir_isSet ir_n10 $ = '(ax_mp ir_catS9 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catPS (a b: set): $ ir_isSet (ir_pair a b) $ = '(ax_mp ir_setIsSet @ ax_mp ir_setIsSet ir_pairIsSet);
+
+theorem ir_catZNe (A: class): $ ~ cz = ir_s A $ = '(mt ir_eqcom @ ax_mp ir_czIsSet ir_pairNeCz);
+theorem ir_catSNe (A B: class) (h: $ ~ A = B $) (hA: $ ir_isSet A $) (hB: $ ir_isSet B $): $ ~ ir_s A = ir_s B $ =
+  '(mt (Lsyl anr @ ax_mp hB @ ax_mp ir_czIsSet @ ax_mp hA @ ax_mp ir_czIsSet ir_pairInjC) h);
+theorem ir_catEqR (A B C: class): $ A = B -> (C = A <-> C = B) $ =
+  '(ibid (Lcom12 ir_eqtr) (exp @ sylc ir_eqtr anr (Lsyl ir_eqcom anl)));
+theorem ir_catElCong (A B P: class): $ A = B -> (A e. P <-> B e. P) $ = (fresh '(exeqd @ aneq1d ir_catEqR));
+theorem ir_catRe (f: set) (T B D: class): $ f = ir_pair T B -> D = B -> f = ir_pair T D $ =
+  '(exp @ sylc ir_eqtr anl @ sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr));
+--| Two pairs with distinct heads
+theorem ir_catNe (A B C D: class) (f: set) (h: $ ~ A = C $) (hA: $ ir_isSet A $) (hC: $ ir_isSet C $):
+  $ ir_isSet B -> ir_isSet D -> f = ir_pair A B -> ~ f = ir_pair C D $ =
+  '(exp @ exp @ mtd (La1i h) @ exp @ Lsyl anl @
+    Lmpd (sylc ir_eqtr (Lsyl ir_eqcom anlr) anr) @ Lmpd (Lsyl anlr anl) @ Lmpd (La1i hC) @
+    Lmpd (Lsyl anll anl) @ La1i @ ax_mp hA ir_pairInjC);
+--| Two pairs with distinct tails
+theorem ir_catNe2 (A B C D: class) (f: set) (h: $ ~ B = D $) (hB: $ ir_isSet B $) (hD: $ ir_isSet D $):
+  $ ir_isSet A -> ir_isSet C -> f = ir_pair A B -> ~ f = ir_pair C D $ =
+  '(exp @ exp @ mtd (La1i h) @ exp @ Lsyl anr @
+    Lmpd (sylc ir_eqtr (Lsyl ir_eqcom anlr) anr) @ Lmpd (La1i hD) @ Lmpd (Lsyl anlr anl) @
+    Lmpd (La1i hB) @ Lmpd (Lsyl anll anl) @ La1i ir_pairInjC);
+theorem ir_catArg (T B D: class) (f: set) (hT: $ ir_isSet T $):
+  $ ir_isSet B -> ir_isSet D -> f = ir_pair T B -> f = ir_pair T D -> D = B $ =
+  '(exp @ exp @ exp @ Lsyl anr @ Lmpd (sylc ir_eqtr (Lsyl ir_eqcom anr) anlr) @ Lmpd (Lsyl anll anl) @
+    Lmpd (La1i hT) @ Lmpd (Lsyl anlr anl) @ La1i @ ax_mp hT ir_pairInjC);
+theorem ir_catExd {x: set} (G: wff) (A: class) (p: wff x) (t: wff)
+  (h1: $ G -> ir_isSet A $) (h2: $ G -> p -> x = A $) (h3: $ G /\ x = A -> (p <-> t) $): $ G -> (E. x p <-> t) $ =
+  '(ibid (Lcom12 @ eex @ Lcom12 @ exp @ mpbid (Lsyl h3 @ iand anl (imp h2)) anr)
+    (exp @ Lmpd (Lsyl h1 anl) @ eximd @ exp @ mpbird (Lsyl h3 @ iand anll anr) anlr));

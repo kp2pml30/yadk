@@ -1,0 +1,8 @@
+import "imageLiterals.mm0";
+import "../stage/R2.4.1/sysmem/examples.mm0";
+
+def img_two: class = $ bytes_cat img_tail img_5 img_head $;
+theorem img_helloHeap (h z n:set) {m s:set}: $ z = mz -> n = img_12 -> E. m E. s (m = img_hello /\ sys_mem s h m /\ sys_request s h z n img_hello) $;
+theorem img_twoHeap (h z f:set) {m s:set}: $ z = mz -> f = img_5 -> E. m E. s (m = img_two /\ sys_mem s h m /\ (sys_request s h f f img_head /\ sys_request s h z f img_tail)) $;
+theorem img_helloWorld (h z n:set) {s:set}: $ z = mz -> n = img_12 -> E. s sys_request s h z n img_hello $;
+theorem img_twoWorld (h z f:set) {s:set}: $ z = mz -> f = img_5 -> E. s (sys_request s h f f img_head /\ sys_request s h z f img_tail) $;

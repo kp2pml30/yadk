@@ -1,0 +1,49 @@
+import "fixtures.mm0";
+import "../source/closure.mm0";
+--| hello.yair's memory is R2.3.2-hello's `img_hello` and two-writes' is `img_two` (same balanced literal trees)
+theorem quote_helloImg: $ lit_data = img_hello $;
+theorem quote_swapImg: $ quote_swapData = img_two $;
+--| R2.3.2-hello's labelled hello block body with some response
+def quote_helloLetsRun (s h o tr .r .l: set): wff = $ E. r E. l lets_hello s h o tr img_hello r l $;
+--| Gate (R2.5.1b): the quoted hello block denotes R2.3.2-hello's `lets_hello` from its initial world
+theorem quote_helloIsLets (s h: set) {tr o: set}:
+  $ quote_run quote_anyHost mz lit_data quote_helloLets quote_helloBody quote_helloExit s h tr o <->
+    quote_world lit_data s h /\ quote_helloLetsRun s h o tr $;
+--| R2.3.2-hello's hello block run (`yRun` of `block_hello`) with some response
+def quote_helloBlockRun (pc h tr c o .r .l: set): wff = $ E. r E. l yRun (block_hello pc h tr img_hello r l) c o $;
+--| Gate (R2.5.1b): from any entry `c` of world `s`, the quoted hello block runs exactly as R2.3.2-hello's `block_hello`
+theorem quote_helloIsBlock (pc h: set) {s c tr o: set}: $ block_config pc s c ->
+  (quote_run quote_anyHost mz lit_data quote_helloLets quote_helloBody quote_helloExit s h tr o <->
+    quote_world lit_data s h /\ quote_helloBlockRun pc h tr c o) $;
+--| a run from its initial world whose one event carries exactly that response
+theorem quote_helloEvery (s h z n: set) {r l tr o: set}: $ z = mz -> n = Tb0 (Tb0 (Tb1 (Tb1 mz))) ->
+  quote_world lit_data s h -> sys_response img_hello n r l ->
+  E. tr E. o (quote_run quote_anyHost mz lit_data quote_helloLets quote_helloBody quote_helloExit s h tr o /\
+    fix_oneTrace tr img_hello r l) $;
+--| R2.3.2-hello's labelled two-writes block body with some responses
+def quote_swapLetsRun (s h o tr .r .l .r2 .l2: set): wff =
+  $ E. r E. l E. r2 E. l2 lets_two s h o tr img_head r l img_tail r2 l2 $;
+--| Gate (R2.5.1b): the quoted two-writes block denotes R2.3.2-hello's `lets_two` from its initial world
+theorem quote_swapIsLets (s h: set) {tr o: set}:
+  $ quote_run quote_anyHost mz quote_swapData quote_swapLets quote_swapBody quote_swapExit s h tr o <->
+    quote_world quote_swapData s h /\ quote_swapLetsRun s h o tr $;
+--| world whose two events carry exactly those responses, in order
+theorem quote_swapEvery (s h z f u: set) {r l r2 l2 tr o: set}: $ z = mz -> f = img_5 -> u = c1 ->
+  quote_world quote_swapData s h -> sys_response img_head f r l -> sys_response img_tail f r2 l2 ->
+  E. tr E. o (quote_run quote_anyHost mz quote_swapData quote_swapLets quote_swapBody quote_swapExit s h tr o /\
+    fix_twoTrace tr img_head r l img_tail r2 l2) $;
+--| R2.3.2-hello's two-writes block run (`yRun` of `block_two`) with some responses
+def quote_swapBlockRun (pc h tr c o .r .l .r2 .l2: set): wff =
+  $ E. r E. l E. r2 E. l2 yRun (block_two pc h tr img_head r l img_tail r2 l2) c o $;
+--| Gate (R2.5.1b): from any entry `c` of world `s`, the quoted two-writes block runs exactly as `block_two`
+theorem quote_swapIsBlock (pc h: set) {s c tr o: set}: $ block_config pc s c ->
+  (quote_run quote_anyHost mz quote_swapData quote_swapLets quote_swapBody quote_swapExit s h tr o <->
+    quote_world quote_swapData s h /\ quote_swapBlockRun pc h tr c o) $;
+--| Rejected: `let len: bit = 1` used as the `(bv 64)` count of `sys_write1(heap, 0, len)`
+def quote_badTypeLets: class = $ quote_let quote_noLets (quote_bind mz quote_tyBit (Tb1 mz)) $;
+def quote_badTypeWrite: class = $ quote_write1 mz (quote_lit mz) (quote_ref mz) $;
+def quote_badTypeBody: class = $ quote_cons quote_badTypeWrite quote_nil $;
+theorem quote_badTypeRejected: $ ~ quote_accepted mz lit_data quote_badTypeLets quote_badTypeBody (quote_lit mz) $;
+--| Rejected: `let x: (bv 32) = 0`; only widths 1 and 64 are in the fragment
+def quote_badBv32Lets: class = $ quote_let quote_noLets (quote_bind mz (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))) mz) $;
+theorem quote_badBv32Rejected: $ ~ quote_accepted mz lit_data quote_badBv32Lets quote_nil (quote_lit mz) $;

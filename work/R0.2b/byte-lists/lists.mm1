@@ -1,0 +1,69 @@
+import "../library/induction.mm1";
+import "../pairs/insert.mm1";
+import "../octets/octets.mm1";
+def listEdge (a b .h: set): wff = $ E. h octetCons h a b $;
+def listInd (P: class) (.z .a .b: set): wff = $ (A. z (zEmpty z -> z ec. P)) /\
+  A. a A. b (a ec. P -> listEdge a b -> b ec. P) $;
+theorem listICBase {z: set} (P: class): $ listInd P -> zEmpty z -> z ec. P $ = (fresh '(Lsyl (!! eal z) anl));
+theorem listICStep {a b: set} (P: class): $ listInd P -> a ec. P -> listEdge a b -> b ec. P $ = (fresh '(Lsyl (!! eal b) @ Lsyl (!! eal a) anr));
+def list_locallyInd (C I .z .a .b: set): wff =
+  $ (A. z (z es. C -> zEmpty z -> z es. I)) /\
+    A. a A. b (a es. I -> b es. C -> listEdge a b -> b es. I) $;
+def list_finInside (C n .I: set): wff = $ n es. C /\ A. I (list_locallyInd C I -> n es. I) $;
+def octetList (n .C: set): wff = $ E. C list_finInside C n $;
+local def list_incl (C D .i: set): wff = $ A. i (i es. C -> i es. D) $;
+
+theorem list_localBase (C I: set) {z: set}: $ list_locallyInd C I -> z es. C -> zEmpty z -> z es. I $ =
+  (fresh '(Lsyl (!! eal z) anl));
+theorem list_localStep (C I: set) {a b: set}: $ list_locallyInd C I -> a es. I -> b es. C -> listEdge a b -> b es. I $ =
+  (fresh '(Lsyl (!! eal b) @ Lsyl (!! eal a) anr));
+theorem list_finLeast (C n: set) {I: set}: $ list_finInside C n -> list_locallyInd C I -> n es. I $ = '(Lsyl eal anr);
+theorem list_finBase (C: set) {z: set}: $ z es. C -> zEmpty z -> list_finInside C z $ =
+  (fresh '(exp @ iand anl (!! iald I @ exp @ Lmpd anlr @ Lmpd anll (Lsyl list_localBase anr))));
+theorem list_finStep (C: set) {a b: set}: $ list_finInside C a -> b es. C -> listEdge a b -> list_finInside C b $ =
+  (fresh '(exp @ exp @ iand anlr @ !! iald I @ exp @ Lmpd anlr @ Lmpd anllr @
+    Lmpd (Lmpd anr (Lsyl list_finLeast an3l)) (Lsyl list_localStep anr)));
+
+theorem list_finIntro {C: set} (n: set): $ list_finInside C n -> octetList n $ = 'iex;
+pub theorem listNil {z: set}: $ zEmpty z -> octetList z $ =
+  (fresh '(!! eex C (Lsyl (syl6 (!! list_finIntro C) list_finBase) upLeft) (! pairExists z z C)));
+theorem list_inclAt (C D: set) {i: set}: $ list_incl C D -> i es. C -> i es. D $ = 'eal;
+theorem list_closedDown (C D I: set): $ list_incl C D -> list_locallyInd D I -> list_locallyInd C I $ =
+  (fresh '(exp @ iand
+    (!! iald z @ exp @ Lmpd (sylc list_inclAt anll anr) (Lsyl list_localBase anlr))
+    (!! iald a @ !! iald b @ exp @ exp @ Lmpd (sylc list_inclAt an3l anr) (Lmpd anlr (Lsyl list_localStep anllr)))));
+theorem list_finWiden {C D n: set}: $ list_incl C D -> list_finInside C n -> list_finInside D n $ =
+  (fresh '(exp @ iand (sylc list_inclAt anl (Lsyl anl anr)) @ !! iald I @ exp @
+    Lmpd (sylc list_closedDown anll anr) (Lsyl list_finLeast anlr)));
+
+theorem list_hullExists (C b: set) {U: set}: $ E. U (list_incl C U /\ b es. U) $ =
+  (fresh '(eximi (iand (!! iald i @ syl5 orl @ bi2d insertAt) (mpbiri (orr eqid) insertAt)) (! insertExists C b U)));
+
+theorem list_stepWiden {C D a b: set}:
+  $ (list_incl C D /\ b es. D) -> list_finInside C a -> listEdge a b -> octetList b $ =
+  (fresh '(exp @ exp @ Lsyl (!! iex D) @ Lmpd anr @ Lmpd anllr (Lsyl list_finStep (sylc list_finWiden an3l anlr))));
+pub theorem listPrepend {a b: set}: $ octetList a -> listEdge a b -> octetList b $ =
+  (fresh '(!! eex C @ !! eex D list_stepWiden (!! list_hullExists D)));
+
+theorem list_boundedBase (C U: set) (P: class) {z: set}:
+  $ (meet C U P /\ listInd P) -> z es. C -> zEmpty z -> z es. U $ =
+  '(exp @ exp @ mpbird (Lsyl meetAt an3l) @ iand anlr (Lmpd anr (Lsyl listICBase anllr)));
+theorem list_boundedStep (C U: set) (P: class) {a b: set}:
+  $ (meet C U P /\ listInd P) -> a es. U -> b es. C -> listEdge a b -> b es. U $ =
+  '(exp @ exp @ exp @ mpbird (Lsyl meetAt an4l) @ iand anlr @ Lmpd anr @
+    Lmpd (anrd @ mpbid (Lsyl meetAt an4l) anllr) (Lsyl listICStep an3lr));
+theorem list_boundedInd (C U: set) (P: class): $ (meet C U P /\ listInd P) -> list_locallyInd C U $ =
+  (fresh '(iand (!! iald z @ list_boundedBase) (!! iald a @ !! iald b @ list_boundedStep)));
+theorem list_localInduction {C U n: set} (P: class): $ meet C U P -> listInd P -> list_finInside C n -> n ec. P $ =
+  '(exp @ exp @ anrd @ mpbid (Lsyl meetAt anll) (Lmpd (Lsyl list_boundedInd anl) (Lsyl list_finLeast anr)));
+pub theorem listInduction {n: set} (P: class): $ listInd P -> octetList n -> n ec. P $ =
+  (fresh '(Lcom12 @ !! eex C @ Lcom12 @ !! eex U list_localInduction (! separate C U i (welc i P))));
+
+
+theorem upArg (x y a u: set): $ x =s y -> (upair x a u <-> upair y a u) $ = '(!! aleqd i @ bieq2d @ oreq1d eqeq2);
+theorem upBoth (x y u: set): $ x =s y -> (upair x x u <-> upair y y u) $ = '(!! aleqd i @ bieq2d @ bitrd (oreq1d eqeq2) (oreq2d eqeq2));
+theorem opArg (x y a u: set): $ x =s y -> (zOp x a u <-> zOp y a u) $ = '(!! exeqd s @ !! exeqd t @ aneq1d @ aneqd upBoth upArg);
+theorem byteArg (x y: set): $ x =s y -> (octet x <-> octet y) $ = '(!! exeqd m @ aneq2d elemEq);
+theorem edgeI (h t l: set): $ octetCons h t l -> listEdge t l $ = '(!! put j @ bi2d @ aneqd byteArg opArg);
+pub theorem listCons {t l: set} (h: set t l): $ octetList t -> octetCons h t l -> octetList l $ = '(syl5 edgeI listPrepend);
+pub theorem nilConsExists {l: set}: $ E. l (oneZero l /\ octetList l) $ = '(!! eximi l (iand Lid (!! eex e @ sylc listCons (Lsyl listNil anl) anr)) (!! oneZeroExists l));

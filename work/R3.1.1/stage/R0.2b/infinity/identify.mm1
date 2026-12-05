@@ -1,0 +1,24 @@
+import "diagonal.mm1";
+
+local def finiteC (.n: set): class = $ {n | finiteNat n} $;
+local def natC (.n: set): class = $ {n | zNat n} $;
+theorem finiteCEq (n m: set): $ n =s m -> (finiteNat n <-> finiteNat m) $ =
+ (fresh '(!! exeqd C @ aneqd elemEq (!! aleqd I @ imeq2d elemEq)));
+theorem natCEq (n m: set): $ n =s m -> (zNat n <-> zNat m) $ =
+ (fresh '(!! aleqd D @ imeq2d elemEq));
+theorem finiteCAt (n: set): $ n ec. finiteC <-> finiteNat n $ = (fresh '(!! foldBeta m finiteCEq));
+theorem natCAt (n: set): $ n ec. natC <-> zNat n $ = (fresh '(!! foldBeta m natCEq));
+theorem finiteCInd: $ zIndC finiteC $ =
+ (fresh '(iani (!! ax_gen z @ Lsyl (bi2i finiteCAt) finiteZero)
+   (!! ax_gen a @ !! ax_gen b @ syl6 (bi2i finiteCAt) @ Lsyl finiteStep (bi1i finiteCAt))));
+theorem natCInd: $ zIndC natC $ =
+ (fresh '(iani (!! ax_gen z @ Lsyl (bi2i natCAt) naturalZero)
+   (!! ax_gen a @ !! ax_gen b @ syl6 (bi2i natCAt) @ Lsyl (Lcom12 naturalStep) (bi1i natCAt))));
+theorem omegaIndSet (O: set): $ zOmega O -> zInd O $ =
+ (fresh '(iand (!! iald z @ syl5 naturalZero (bi2d (!! eal z)))
+   (!! iald a @ !! iald b @ exp @ exp @ mpbird (Lsyl (!! eal b) anll) @ Lmpd (sylc (bi1d (!! eal a)) anll anlr) (Lsyl naturalStep anr))));
+pub theorem finiteIffNatural {n: set}: $ finiteNat n <-> zNat n $ =
+ (fresh '(ibii (Lsyl (bi1i natCAt) (finiteInduction natCInd))
+    (!! eex O (syl6 (bi1i finiteCAt) @ Lsyl (mpi finiteCInd omegaInduction) omegaIndSet) omegaExists)));
+pub theorem omegaFinite (O: set) {n: set}: $ zOmega O -> (n es. O <-> finiteNat n) $ =
+  '(syl6bbr finiteIffNatural eal);

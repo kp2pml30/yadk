@@ -1,0 +1,13 @@
+import "../sys/write.mm0";
+import "../sysmem/examples.mm0";
+import "../../R1.2.1/bytes/closure.mm0";
+import "../../R1.2.1/literals/sample.mm0";
+
+def sys_hdrRuns (s h z n .e: set): wff = $
+  sys_request s h z n lit_hdr /\ paLT mz u1 /\ paLT u1 n /\
+  (E. e sys_write1 s h z n s lit_hdr n lit_hdr e) /\
+  (E. e sys_write1 s h z n s lit_hdr u1 (bytes_slice lit_hdr mz u1) e) /\
+  (E. e sys_write1 s h z n s lit_hdr mz bytes_empty e) /\
+  E. e sys_write1 s h z n s lit_hdr sys_eintr bytes_empty e $;
+theorem sys_hdrAdmissions (h: set) {z n s: set}: $
+  E. z E. n E. s (z = mz /\ n = u2 /\ sys_hdrRuns s h z n) $;

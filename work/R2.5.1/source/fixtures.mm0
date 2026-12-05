@@ -1,0 +1,20 @@
+import "fixtureRules.mm0";
+import "images.mm0";
+import "fixtureTraces.mm0";
+
+def fix_helloRun (s h z n o tr:set) (R D:class) (.x .t:set): wff =
+  $ src_write s h z n tr img_hello R D x t (src_exit o z t) $;
+def fix_twoRun (s h z f u o tr:set) (R D S F:class) (.x .t .y .q:set): wff =
+  $ src_write s h f f tr img_head R D x t (src_write s h z f t img_tail S F y q (src_exit o u q)) $;
+theorem fix_helloProgress (s h z n:set) (R D:class) {o tr:set}:
+  $ sys_request s h z n img_hello -> sys_response img_hello n R D -> E. o E. tr fix_helloRun s h z n o tr R D $;
+theorem fix_twoProgress (s h z f u:set) (R D S F:class) {o tr:set}:
+  $ (sys_request s h f f img_head /\ sys_request s h z f img_tail) -> (sys_response img_head f R D /\ sys_response img_tail f S F) -> E. o E. tr fix_twoRun s h z f u o tr R D S F $;
+theorem fix_helloInv (s h z n o tr:set) (R D:class):
+  $ z = mz -> fix_helloRun s h z n o tr R D -> (yX o z /\ fix_oneTrace tr img_hello R D) $;
+theorem fix_twoInv (s h z f u o tr:set) (R D S F:class):
+  $ u = c1 -> fix_twoRun s h z f u o tr R D S F -> (yX o u /\ fix_twoTrace tr img_head R D img_tail S F) $;
+theorem fix_helloWorldRun (h z n:set) (R D:class) {s o tr:set}:
+  $ (z = mz /\ n = img_12) -> sys_response img_hello n R D -> E. s E. o E. tr fix_helloRun s h z n o tr R D $;
+theorem fix_twoWorldRun (h z f u:set) (R D S F:class) {s o tr:set}:
+  $ (z = mz /\ f = img_5 /\ u = c1) -> (sys_response img_head f R D /\ sys_response img_tail f S F) -> E. s E. o E. tr fix_twoRun s h z f u o tr R D S F $;

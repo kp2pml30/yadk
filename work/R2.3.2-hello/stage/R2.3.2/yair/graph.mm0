@@ -1,0 +1,6 @@
+import "state.mm0";
+--| Functional override, removing all old pairs at the key before inserting the new entry.
+def graph_cut (g h f .t .v: set): wff = $ A. t (t es. f <-> t es. g /\ ~ E. v zOp h v t) $;
+def graph_put (g h v d .f .p: set): wff = $ E. f E. p (graph_cut g h f /\ zOp h v p /\ zInsert f p d) $;
+theorem graph_putExists (g h v: set) {d: set}: $ E. d graph_put g h v d $;
+theorem graph_putAt (g h v d: set): $ graph_put g h v d -> state_at d h v $;

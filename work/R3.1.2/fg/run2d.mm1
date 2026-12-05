@@ -1,0 +1,97 @@
+import "run2c.mm1";
+import "../fe/xblocks.mm1";
+
+--| Blocks of `fe_prog M`
+theorem fgr_bTrap: $ ir_isSet fe_tTrap $ = (fex-iset 'fe_tTrap);
+theorem fgr_bEntry (M: class): $ ir_isSet (ws_if (ws_fits M) fe_tInvoke fe_tTrap) $ = '(fev_ifS fex_bEntry fgr_bTrap);
+do {
+  (set-stack-limit 100000)
+  --| `fresh` with set dummies cycling through a pool: MMB allows 55 bound variables, the binders here are local
+  (def (fgr-pfresh pf) (refine pf) (def pool (fer-mkpool 24)) (def n (ref! 0))
+    (map (fn (v) (set! n {n + 1}) (set! v (match v @ (mvar s _)
+      (if {s == 'set} (nth {(get! n) % 24} pool) (dummy! (string->atom (string-append "auz" (->string (get! n)))) s)))))
+      (get-mvars)))
+};
+theorem fgr_tmplEq (M A B: class): $ A = B -> fe_tmpl M A = fe_tmpl M B $ = (fgr-pfresh (ws-cc '(fe_tmpl M A) 'A));
+theorem fgr_blkEqI (V1 Q1 B1 V2 Q2 B2: class): $ ir_isSet V1 -> ir_isSet Q1 -> ir_isSet B1 -> ir_isSet V2 -> ir_isSet Q2 ->
+  ir_isSet B2 -> ir_block V1 Q1 B1 = ir_block V2 Q2 B2 -> V1 = V2 /\ (Q1 = Q2 /\ B1 = B2) $ =
+  (begin
+    (def p1 '(Lmpd anr @ Lmpd (sylc ir_pairIsSet (Lsyl anr anll) (Lsyl anr anl)) @ Lmpd (Lsyl anr an3l) @
+      Lmpd (sylc ir_pairIsSet (Lsyl anr an5l) (Lsyl anr an4l)) @ Lsyl ir_pairInjC an6l))
+    (list 'exp (list 'exp (list 'exp (list 'exp (list 'exp (list 'exp (list 'iand (list 'Lsyl 'anl p1)
+      (list 'Lmpd (list 'Lsyl 'anr p1) '(Lmpd (Lsyl anr anl) @ Lmpd (Lsyl anr anll) @ Lmpd (Lsyl anr an4l) @
+        Lsyl ir_pairInjC (Lsyl anr an5l)))))))))));
+--| A code list (empty or a pair) is no helper code value
+theorem fgr_notPair (C D: class): $ C = mz \/ C = ws_pr (ws_fst C) (ws_snd C) -> ~ C = ir_pair cz D $ =
+  (fresh '(Lmpd Lid @ eord
+    (exp @ mtd (La1i (ir_pairNeCz ir_czIsSet)) @ exp @ sylc Teqtr3 anr (Lsyl anr anl))
+    (exp @ mtd (La1i (fex_prNeIr ir_czIsSet)) @ exp @ sylc Teqtr3 (Lsyl anr anl) anr)));
+
+do {
+  --| Helper blocks: code value, its setness, signature, body, and the position in `fev_progAt`
+  (def fgr-helpers (list
+    (list 'fe_aEntry 'ir_n1IsSet 'fex_gS0 'fgr_bEntry '(Lsyl orl (Lsyl orl (Lsyl orl orr))))
+    (list 'fe_aZf 'ir_n2IsSet 'fex_gZf 'fex_bZf '(Lsyl orl (Lsyl orl orr)))
+    (list 'fe_aCp 'ir_n3IsSet 'fex_gCp 'fex_bCp '(Lsyl orl orr))
+    (list 'fe_aRet 'ir_n4IsSet 'fex_gS0 'fex_bHRet 'orr)))
+  (def (fgr-hs j) (nth 1 (nth {j - 1} fgr-helpers)))
+  (def (fgr-hg j) (nth 2 (nth {j - 1} fgr-helpers)))
+  (def (fgr-hb j) (nth 3 (nth {j - 1} fgr-helpers)))
+  (def (fgr-hpos j) (nth 4 (nth {j - 1} fgr-helpers)))
+  (def (fgr-ne j k) (ir_numNe j k))
+  --| The four helper cases of `fev_progAt` (context `K /\ y = block`), each by `(f j eq)` with `eq` the block equation
+  (def (fgr-cases acc f j) (if {j > 4} acc
+    (fgr-cases (list 'eord acc (list 'exp (f j '(sylc Teqtr3 (Lsyl anrl anl) anr)))) f {j + 1})))
+};
+
+--| The block of a helper `i`, when its code value is not reachable
+do {
+  (def (fgr-blkH i) (begin
+    (def (inj j eq) (list 'Lsyl (list 'fex_blkEq (fgr-hs i) 'ir_setIsSet 'ir_setIsSet (fgr-hs j) (fgr-hg j) (fgr-hb j)) eq))
+    (def caseA (list 'Lcom12 (list '!! 'eex 'c (list 'Lcom12 (list 'exp (list 'sylc 'absurd '(Lsyl anll anl)
+      (list 'Lsyl '(!! iex c) (list 'iand (list 'Lsyl 'ir_eqcom (list 'Lsyl 'anl
+        (list 'Lsyl (list 'fex_blkEq (fgr-hs i) 'ir_setIsSet 'ir_setIsSet 'ir_setIsSet 'fex_gS0 'fev_tmplS)
+          '(sylc Teqtr3 (Lsyl anrl anl) anrr)))) 'anrl))))))))
+    (def (caseH j eq) (if {j = i} (list 'Lsyl 'anr (inj j eq))
+      (list 'Lsyl (list 'ax_mp (fgr-ne i j) 'absurd) (list 'Lsyl 'anl (inj j eq)))))
+    (fresh (list '!! 'iald 'q (list '!! 'iald 'b (list 'ibid
+      (list 'exp (list '!! 'opsUse 'y 'anr (list 'Lmpd '(Lsyl (bi1i fev_progAt) anrr) (fgr-cases caseA caseH 1))))
+      (list 'exp (list '!! 'fgr_elI 'x (list 'La1i (list 'ir_pairIsSet (fgr-hs i) '(ir_pairIsSet ir_setIsSet ir_setIsSet)))
+        (list 'exp (list 'Lsyl '(bi2i fev_progAt) (list 'Lsyl (fgr-hpos i)
+          '(mEqTrd anr (sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq (Lsyl anrl anl) (Lsyl anrr anl)))))))))))))))
+};
+theorem fgr_blkEntry (M: class): $ ~ fe_aEntry e. fe_sub M ->
+  fe_blk (fe_prog M) fe_aEntry fe_S0 (ws_if (ws_fits M) fe_tInvoke fe_tTrap) $ = (fgr-blkH 1);
+theorem fgr_blkZf (M: class): $ ~ fe_aZf e. fe_sub M -> fe_blk (fe_prog M) fe_aZf fe_sZf fe_tZf $ = (fgr-blkH 2);
+theorem fgr_blkCp (M: class): $ ~ fe_aCp e. fe_sub M -> fe_blk (fe_prog M) fe_aCp fe_sCp fe_tCp $ = (fgr-blkH 3);
+theorem fgr_blkRet (M: class): $ ~ fe_aRet e. fe_sub M -> fe_blk (fe_prog M) fe_aRet fe_S0 fe_tHRet $ = (fgr-blkH 4);
+
+theorem fg_hasSub (M C: class): $ C e. fe_sub M -> fe_has (fe_prog M) C fe_S0 $ =
+  (fresh '(!! opsUse c Lid @ Lmpd (Lsyl fev_blkSub anrr) @ !! eximd b @ exp @
+    mpbid (Lsyl ir_catElCong (sylc ir_pairEq (Lsyl anrl anl) (La1i mEqId))) anr));
+theorem fg_hasZf (M: class): $ fe_has (fe_prog M) fe_aZf fe_sZf $ = (fresh '(!! fev_bZf b));
+theorem fg_hasCp (M: class): $ fe_has (fe_prog M) fe_aCp fe_sCp $ = (fresh '(!! fev_bCp b));
+theorem fg_hasRet (M: class): $ fe_has (fe_prog M) fe_aRet fe_S0 $ = (fresh '(!! fev_bARet b));
+
+--| The block of a reachable code list (empty or a pair, so no helper code value)
+do {
+  --| `V1 = V2 /\ (Q1 = Q2 /\ B1 = B2)` from the block equation `eq`, `sC` the setness of `C` and the other setness proofs
+  (def (fgr-inj sC s2 s3 s4 eq) (list 'Lmpd eq (list 'Lmpd (list 'La1i s4) (list 'Lmpd (list 'La1i s3) (list 'Lmpd (list 'La1i s2)
+    (list 'Lmpd '(La1i ir_setIsSet) (list 'Lmpd '(La1i ir_setIsSet) (list 'Lsyl 'fgr_blkEqI sC))))))))
+  (def (fgr-subA) (begin
+    (def e (fgr-inj '(Lsyl fgr_elSet (Lsyl anl (Lsyl anll anl))) 'ir_setIsSet 'fex_gS0 'fev_tmplS
+      '(sylc Teqtr3 (Lsyl anrl anl) anrr)))
+    (list 'Lcom12 (list '!! 'eex 'c (list 'Lcom12 (list 'exp (list 'iand (list 'Lsyl 'anl (list 'Lsyl 'anr e))
+      (list 'mEqTrd (list 'Lsyl 'anr (list 'Lsyl 'anr e)) (list 'Lsyl 'fgr_tmplEq (list 'Lsyl 'ir_eqcom (list 'Lsyl 'anl e)))))))))))
+  (def (fgr-subH j eq) (list 'sylc 'absurd '(Lsyl fgr_notPair (Lsyl anr (Lsyl anll anl)))
+    (list 'Lsyl 'anl (fgr-inj '(Lsyl fgr_elSet (Lsyl anl (Lsyl anll anl))) (fgr-hs j) (fgr-hg j) (fgr-hb j) eq))))
+};
+theorem fgr_blkSub (M C: class): $ C e. fe_sub M -> C = mz \/ C = ws_pr (ws_fst C) (ws_snd C) ->
+  ws_isSet C /\ fe_blk (fe_prog M) C fe_S0 (fe_tmpl M C) $ =
+  (fresh (list 'exp (list 'iand '(Lsyl fgr_elSet anl) (list '!! 'iald 'q (list '!! 'iald 'b (list 'ibid
+    (list 'exp (list '!! 'opsUse 'y 'anr (list 'Lmpd '(Lsyl (bi1i fev_progAt) anrr) (fgr-cases (fgr-subA) fgr-subH 1))))
+    (list 'exp (list '!! 'opsUse 'c '(Lsyl anl anl) (list '!! 'fgr_elI 'x
+      '(sylc ir_pairIsSet (Lsyl fgr_elSet an3l) (La1i (ir_pairIsSet ir_setIsSet ir_setIsSet)))
+      '(exp @ Lsyl (bi2i fev_progAt) @ Lsyl (Lsyl orl (Lsyl orl (Lsyl orl orl))) @ Lsyl (!! iex c) @ iand (Lsyl anrr anl) @
+        mEqTrd anr @ sylc ir_pairEq (Lsyl ir_eqcom (Lsyl anrl anl)) @ sylc ir_pairEq (Lsyl anrl anll) @
+          mEqTrd (Lsyl anrr anll) (Lsyl fgr_tmplEq (Lsyl ir_eqcom (Lsyl anrl anl)))))))))))));

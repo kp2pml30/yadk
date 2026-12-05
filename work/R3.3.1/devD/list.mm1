@@ -1,0 +1,22 @@
+import "le.mm1";
+
+-- An instruction list is tags T, values V, relocation flags F, read with x_at at indexes below N
+def wr_ite (p: wff) (A B: class) {.x: set}: class = $ {x | (p /\ x ec. A) \/ (~ p /\ x ec. B)} $;
+def wr_sys (T K: class): wff = $ x_at T K = x_syscall $;
+def wr_insLen (T K: class): class = $ wr_ite (wr_sys T K) u2 x_lenMov $;
+-- Fold state <j, o>: o is the code offset of instruction j
+def wr_offStep (T: class) (.s .t .j .o .m .p: set): class = $ relationClass s t
+  (E. j E. o E. m E. p ((zOp j o s /\ zOp m p t) /\ (zSucc j m /\ p = pAdd o (wr_insLen T j)))) $;
+def wr_off (T K: class) (.z .e .n .v .o .i: set): class = $ {i | E. z E. e E. n E. v E. o
+  (((zEmpty e /\ zOp e e z) /\ (n = K /\ foldVal z (wr_offStep T) n v)) /\ (zOp n o v /\ i es. o))} $;
+
+axiom wr_iteT (p: wff) (A B: class): $ p -> wr_ite p A B = A $;
+axiom wr_iteF (p: wff) (A B: class): $ ~ p -> wr_ite p A B = B $;
+axiom wr_insLenSys (T K: class): $ wr_sys T K -> wr_insLen T K = u2 $;
+axiom wr_insLenMov (T K: class): $ ~ wr_sys T K -> wr_insLen T K = x_lenMov $;
+axiom wr_insLenNat (T K: class): $ pNat (wr_insLen T K) $;
+axiom wr_insLenPos (T K: class): $ paLT u1 (wr_insLen T K) $;
+axiom wr_offZero (T: class): $ wr_off T mz = mz $;
+axiom wr_offSucc (T K: class): $ pNat K -> wr_off T (ms K) = pAdd (wr_off T K) (wr_insLen T K) $;
+axiom wr_offNat (T K: class): $ pNat K -> pNat (wr_off T K) $;
+axiom wr_offMono (T K D: class) {d: set}: $ pNat K -> pNat D -> E. d (finiteNat d /\ pAdd (wr_off T K) d = wr_off T (pAdd K D)) $;

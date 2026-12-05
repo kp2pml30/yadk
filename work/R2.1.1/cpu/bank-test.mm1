@@ -1,0 +1,3 @@
+import "bank-core.mm1";
+theorem bankTest (R J V:class) (i:set): $ ~ i = J -> x_at (x_put R J V) i = x_at R i $ = 'x_putFrame;
+theorem bankValueTest (R J V:class): $ pNat J -> pNat V -> x_at (x_put R J V) J = V $ = 'bankValue;

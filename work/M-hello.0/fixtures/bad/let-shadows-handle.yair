@@ -1,0 +1,5 @@
+memory m = [61]
+block b {
+	let m: word = 0
+	exit 0
+}

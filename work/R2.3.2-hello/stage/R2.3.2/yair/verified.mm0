@@ -1,0 +1,13 @@
+import "sumLive.mm0";
+import "sumTyping.mm0";
+import "typingNegative.mm0";
+import "typingExamples.mm0";
+import "tableCall.mm0";
+import "storeProgram.mm0";
+import "pack16.mm0";
+import "frame.mm0";
+--| Jump typing, no stuck raw bodies, and finite-run safety for the same declared program
+theorem sumVerified (V: class) (heap asum aret: set) (hl: $ sumLaws V $) (hne: $ ~ asum =s aret $):
+  $ yTypedJump (sumPc V heap asum aret) (sumTyped V asum aret) /\
+    yBodiesTotal (sumPc V heap asum aret) (sumD asum aret) (sumTyped V asum aret) /\
+    ySafe (yMachine (sumPc V heap asum aret) (sumD asum aret) (sumTyped V asum aret)) (sumD asum aret) (sumC V heap asum aret) $;

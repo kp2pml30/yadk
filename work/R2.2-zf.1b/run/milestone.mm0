@@ -1,0 +1,6 @@
+import "../example/trace.mm0";
+import "../validation/example.mm0";
+--| initialized memory takes 15 genuine edges to `i32(7)` at budget 8 and 7 edges to the budget trap at budget 7
+theorem ws_sliceMilestone: $ ws_valid ws_xMod /\
+  ws_steps ws_xMod ws_n8 ws_n15 (ws_boot ws_xMod ws_xArgs) (ws_ok ws_xSevenS ws_xMem) /\
+  ws_steps ws_xMod ws_n7 ws_n7 (ws_boot ws_xMod ws_xArgs) (ws_budget ws_xMem) $;

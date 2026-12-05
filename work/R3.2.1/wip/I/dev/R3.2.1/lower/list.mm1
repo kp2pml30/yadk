@@ -1,0 +1,20 @@
+import "arith.mm1";
+
+-- Statement lists of accepted blocks. STUBS: replace each axiom by a proof without changing its statement
+axiom lw_lenNat (L: class): $ pNat (lw_len L) $;
+axiom lw_restZero (L: class) (e l: set): $ zEmpty e -> l = L -> lw_rest L e l $;
+axiom lw_restFun (L: class) (j l m: set): $ lw_rest L j l -> lw_rest L j m -> l =s m $;
+axiom lw_restStep (L: class) (j k l w r: set): $ lw_rest L j l -> zSucc j k -> zOp w r l -> lw_rest L k r $;
+axiom lw_restExists (M D G L X: class) (j: set) {l: set}: $ quote_accepted M D G L X -> finiteNat j ->
+  (j = lw_len L \/ paLT j (lw_len L)) -> E. l lw_rest L j l $;
+axiom lw_restEnd (M D G L X: class) (j l: set): $ quote_accepted M D G L X -> j = lw_len L -> lw_rest L j l -> zEmpty l $;
+--| Statement `j` of an accepted block: its operands, values and the slice they denote
+axiom lw_stmtAt (M D G L X: class) (j l: set) {w r x y a n: set}:
+  $ quote_accepted M D G L X -> finiteNat j -> paLT j (lw_len L) -> lw_rest L j l ->
+    E. w E. r E. x E. y E. a E. n (((zOp w r l /\ w = quote_write1 M x y) /\
+      (quote_val G x quote_tyWord a /\ quote_val G y quote_tyWord n)) /\
+      ((quote_span D a n /\ lw_offset G L j = a) /\ lw_count G L j = n)) $;
+axiom lw_offsetCong (G L J K: class): $ J = K -> lw_offset G L J = lw_offset G L K $;
+axiom lw_countCong (G L J K: class): $ J = K -> lw_count G L J = lw_count G L K $;
+axiom lw_bitVal (M D G L X: class) {b: set}: $ quote_accepted M D G L X -> E. b (quote_val G X quote_tyBit b /\ lw_bit G X = b) $;
+axiom lw_bitUnique (M D G L X: class) (b: set): $ quote_accepted M D G L X -> quote_val G X quote_tyBit b -> lw_bit G X = b $;

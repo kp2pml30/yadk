@@ -1,0 +1,7 @@
+import "widths.mm0";
+import "arith/rem.mm0";
+def word_div (X K Q: class) (.r: set): wff = $ E. r (finiteNat r /\ paLT r K /\ pAdd (pMul Q K) r = X) $;
+def word_octet (x i b .k .q: set): wff = $ finiteNat x /\ finiteNat i /\ finiteNat b /\
+  ((zEmpty i /\ paRem x word_mod8 b) \/ (~ zEmpty i /\ E. k E. q (finiteNat k /\ finiteNat q /\
+    word_power word_mod8 i k /\ word_div x k q /\ paRem q word_mod8 b))) $;
+theorem word_octetZero (x: set) {i: set}: $ zEmpty i -> word_below word_mod8 x -> word_octet x i x $;

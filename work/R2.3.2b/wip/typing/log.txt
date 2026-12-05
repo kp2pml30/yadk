@@ -1,0 +1,302 @@
+elab irTyping.mm1
+elab irSem.mm1
+elab irTsem.mm1
+elab irWalk.mm1
+elab irData.mm1
+elab irDefs.mm1
+elab table.mm1
+elab store.mm1
+elab progress.mm1
+elab bridge.mm1
+elab graph.mm1
+elab word2.mm1
+elab state.mm1
+elab core.mm1
+elab ops.mm1
+elab succ.mm1
+elab omega.mm1
+elab pairs.mm1
+elab word.mm1
+elab mem.mm1
+elab sets.mm1
+elab bridge.mm1
+elab core.mm1
+elab logic.mm1
+elab base.mm1
+elab pairfun.mm1
+elab insert.mm1
+elab set.mm1
+elab injective.mm1
+elabbed set.mm1
+elabbed logic.mm1
+elabbed sets.mm1
+elabbed core.mm1
+elabbed omega.mm1
+elabbed pairs.mm1
+elabbed succ.mm1
+elabbed bridge.mm1
+elabbed insert.mm1
+elabbed injective.mm1
+elabbed pairfun.mm1
+elabbed base.mm1
+elabbed core.mm1
+elabbed bridge.mm1
+elabbed word.mm1
+elabbed word2.mm1
+elabbed ops.mm1
+elabbed progress.mm1
+elabbed mem.mm1
+elabbed state.mm1
+elabbed graph.mm1
+elabbed table.mm1
+elabbed store.mm1
+elabbed irDefs.mm1
+elabbed irData.mm1
+elabbed irWalk.mm1
+elabbed irSem.mm1
+error: |- (wb (yStep (ir_int V P) s d) (ir_step V P s d))
+ --> yair/irSem.mm1:3:95
+  |
+3 | theorem ir_intStep (V P: class) (s d: set): $ yStep (ir_int V P) s d <-> ir_step V P s d $ = '?;
+  |                                                                                               ^
+  |
+
+error: |- (wb (ir_out V P s o) (or (ir_term V P s o) (wex d (wa (ir_step V P s d) (ir_out V P d o)))))
+ --> yair/irSem.mm1:5:89
+  |
+5 |   $ ir_out V P s o <-> ir_term V P s o \/ E. d (ir_step V P s d /\ ir_out V P d o) $ = '?;
+  |                                                                                         ^
+  |
+
+error: |- (wb (yRun (ir_den V P) c o) (wex v (wex e (wa (zOp v e c) (wex q (wex b (wa (wa (wcel (ir_block (cv v) (cv q) (cv b)) P) (ir_typed V P e q)) (wex s (wa (ir_start b e s) (ir_out V P s o))))))))))
+ --> yair/irSem.mm1:8:52
+  |
+8 |     E. s (ir_start b e s /\ ir_out V P s o))) $ = '?;
+  |                                                    ^
+  |
+
+error: |- (wb (yRun (ir_machine V P) c o) (wa (ir_valid P) (yRun (ir_den V P) c o)))
+ --> yair/irSem.mm1:9:121
+  |
+9 | theorem ir_machineRun (V P: class) (c o: set): $ yRun (ir_machine V P) c o <-> ir_valid P /\ yRun (ir_den V P) c o $ = '?;
+  |                                                                                                                         ^
+  |
+
+error: |- (wb (welc c (ir_ent V P)) (wex v (wex e (wa (zOp v e c) (wex q (wex b (wa (wcel (ir_block (cv v) (cv q) (cv b)) P) (ir_typed V P e q))))))))
+  --> yair/irSem.mm1:11:108
+   |
+11 |   $ c ec. ir_ent V P <-> E. v E. e (zOp v e c /\ E. q E. b (ir_block v q b e. P /\ ir_typed V P e q)) $ = '?;
+   |                                                                                                            ^
+   |
+
+error: |- (wb (welc v (ir_dom P)) (wex q (wex b (wcel (ir_block (cv v) (cv q) (cv b)) P))))
+  --> yair/irSem.mm1:12:107
+   |
+12 | theorem ir_domMem {q b: set} (P: class) (v: set): $ v ec. ir_dom P <-> E. q E. b ir_block v q b e. P $ = '?;
+   |                                                                                                           ^
+   |
+
+error: |- (wb (ir_start b e s) (wex z (wex w (wex n (wa (wa (wa (zEmpty z) (zEmpty n)) (ir_last e w)) (ir_state z b e w n s))))))
+  --> yair/irSem.mm1:14:106
+   |
+14 |   $ ir_start b e s <-> E. z E. w E. n (zEmpty z /\ zEmpty n /\ ir_last e w /\ ir_state z b e w n s) $ = '?;
+   |                                                                                                          ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (ir_state p2 b2 g2 w2 q2 s) (wa (wa (wa (wa (weq p p2) (weq b b2)) (weq g g2)) (weq w w2)) (weq q q2))))
+  --> yair/irSem.mm1:17:60
+   |
+17 |   p =s p2 /\ b =s b2 /\ g =s g2 /\ w =s w2 /\ q =s q2 $ = '?;
+   |                                                            ^
+   |
+
+error: |- (wex s (ir_state p b g w q s))
+  --> yair/irSem.mm1:18:84
+   |
+18 | theorem ir_stateExists {s: set} (p b g w q: set): $ E. s ir_state p b g w q s $ = '?;
+   |                                                                                    ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (zEmpty p) (wi (wceq (cv b) (ir_op (cv f) (cv a) (cv k))) (wb (ir_step V P s d) (wex y (wex c (wex m (wex n (wa (wa (wa (wa (yT1 y) (zEmpty n)) (zOp w n m)) (wceq (cv c) (ir_pair (cv a) (ir_kOp (cv f) (cv k))))) (ir_state y c g w m d))))))))))
+  --> yair/irSem.mm1:23:139
+   |
+23 | ... m /\ c = ir_pair a (ir_kOp f k) /\ ir_state y c g w m d)) $ = '?;
+   |                                                                    ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (zEmpty p) (wi (wceq (cv b) (ir_eff (cv f) (cv a) (cv k))) (wb (ir_step V P s d) (wex y (wex c (wex m (wex n (wa (wa (wa (wa (yT1 y) (zEmpty n)) (zOp w n m)) (wceq (cv c) (ir_pair (cv a) (ir_kEff (cv f) (cv k))))) (ir_state y c g w m d))))))))))
+  --> yair/irSem.mm1:26:140
+   |
+26 | ...m /\ c = ir_pair a (ir_kEff f k) /\ ir_state y c g w m d)) $ = '?;
+   |                                                                    ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (zEmpty p) (wi (wceq (cv b) (ir_jmp (cv i) (cv a))) (wb (ir_step V P s d) (wex y (wex c (wex m (wex n (wa (wa (wa (wa (yT1 y) (zEmpty n)) (zOp w n m)) (wceq (cv c) (ir_pair (cv a) (ir_kJmp (cv i))))) (ir_state y c g w m d))))))))))
+  --> yair/irSem.mm1:29:138
+   |
+29 | ...n m /\ c = ir_pair a (ir_kJmp i) /\ ir_state y c g w m d)) $ = '?;
+   |                                                                    ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (yT1 p) (wi (wceq (cv b) (ir_pair (ir_pair (cv i) (cv a)) (cv k))) (wb (ir_step V P s d) (wex x (wex c (wex m (wa (wa (wa (ir_look g i x) (wceq (cv c) (ir_pair (cv a) (cv k)))) (zOp x q m)) (ir_state p c g w m d)))))))))
+  --> yair/irSem.mm1:32:119
+   |
+32 |     (ir_step V P s d <-> E. x E. c E. m (ir_look g i x /\ c = ir_pair a k /\ zOp x q m /\ ir_state p c g w m d)) $ = '?;
+   |                                                                                                                       ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (yT1 p) (wi (wceq (cv b) (ir_pair (cz) (ir_kOp (cv f) (cv k)))) (wb (ir_step V P s d) (wa (ir_opG V f q) (wex x (wa (wa (ir_opR V f q x) (ir_gate V P f x)) (wex z (wex h (wex n (wa (wa (wa (zEmpty z) (zOp x g h)) (zEmpty n)) (ir_state z k h w n d))))))))))))
+  --> yair/irSem.mm1:36:89
+   |
+36 |       E. z E. h E. n (zEmpty z /\ zOp x g h /\ zEmpty n /\ ir_state z k h w n d))) $ = '?;
+   |                                                                                         ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (yT1 p) (wi (wceq (cv b) (ir_pair (cz) (ir_kEff (cv f) (cv k)))) (wb (ir_step V P s d) (wa (ir_effG V P f q) (wex u (wa (ir_effR V f q u) (wex z (wex n (wa (wa (zEmpty z) (zEmpty n)) (ir_state z k g u n d)))))))))))
+  --> yair/irSem.mm1:39:134
+   |
+39 |     (ir_step V P s d <-> ir_effG V P f q /\ E. u (ir_effR V f q u /\ E. z E. n (zEmpty z /\ zEmpty n /\ ir_state z k g u n d))) $ = '?;
+   |                                                                                                                                      ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (zEmpty p) (wi (wceq (cv b) (ir_br (cv i) (cv k1) (cv k2))) (wb (ir_step V P s d) (wex v (wa (ir_look g i v) (or (wa (wNum V (c1) (c1) v) (ir_state p k1 g w q d)) (wa (wNum V (c1) (cz) v) (ir_state p k2 g w q d)))))))))
+  --> yair/irSem.mm1:42:141
+   |
+42 | ...p k1 g w q d \/ wNum V c1 cz v /\ ir_state p k2 g w q d))) $ = '?;
+   |                                                                    ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (yT1 p) (wi (wceq (cv b) (ir_pair (cz) (ir_kJmp (cv i)))) (wn (ir_step V P s d)))))
+  --> yair/irSem.mm1:44:91
+   |
+44 |   $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kJmp i) -> ~ ir_step V P s d $ = '?;
+   |                                                                                           ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (zEmpty p) (wi (wceq (cv b) (ir_exit (cv i))) (wn (ir_step V P s d)))))
+  --> yair/irSem.mm1:46:81
+   |
+46 |   $ ir_state p b g w q s -> zEmpty p -> b = ir_exit i -> ~ ir_step V P s d $ = '?;
+   |                                                                                 ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (zEmpty p) (wi (wceq (cv b) (ir_op (cv f) (cv a) (cv k))) (wn (ir_term V P s o)))))
+  --> yair/irSem.mm1:49:83
+   |
+49 |   $ ir_state p b g w q s -> zEmpty p -> b = ir_op f a k -> ~ ir_term V P s o $ = '?;
+   |                                                                                   ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (zEmpty p) (wi (wceq (cv b) (ir_eff (cv f) (cv a) (cv k))) (wn (ir_term V P s o)))))
+  --> yair/irSem.mm1:51:84
+   |
+51 |   $ ir_state p b g w q s -> zEmpty p -> b = ir_eff f a k -> ~ ir_term V P s o $ = '?;
+   |                                                                                    ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (zEmpty p) (wi (wceq (cv b) (ir_jmp (cv i) (cv a))) (wn (ir_term V P s o)))))
+  --> yair/irSem.mm1:53:82
+   |
+53 |   $ ir_state p b g w q s -> zEmpty p -> b = ir_jmp i a -> ~ ir_term V P s o $ = '?;
+   |                                                                                  ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (yT1 p) (wi (wceq (cv b) (ir_pair (ir_pair (cv i) (cv a)) (cv k))) (wn (ir_term V P s o)))))
+  --> yair/irSem.mm1:55:92
+   |
+55 |   $ ir_state p b g w q s -> yT1 p -> b = ir_pair (ir_pair i a) k -> ~ ir_term V P s o $ = '?;
+   |                                                                                            ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (yT1 p) (wi (wceq (cv b) (ir_pair (cz) (ir_kOp (cv f) (cv k)))) (wb (ir_term V P s o) (wa (wn (wa (ir_opG V f q) (wex x (wa (ir_opR V f q x) (ir_gate V P f x))))) (yU o))))))
+  --> yair/irSem.mm1:58:101
+   |
+58 |     (ir_term V P s o <-> ~ (ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x)) /\ yU o) $ = '?;
+   |                                                                                                     ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (yT1 p) (wi (wceq (cv b) (ir_pair (cz) (ir_kEff (cv f) (cv k)))) (wb (ir_term V P s o) (wa (wn (wa (ir_effG V P f q) (wex u (ir_effR V f q u)))) (yU o))))))
+  --> yair/irSem.mm1:61:84
+   |
+61 |     (ir_term V P s o <-> ~ (ir_effG V P f q /\ E. u ir_effR V f q u) /\ yU o) $ = '?;
+   |                                                                                    ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (zEmpty p) (wi (wceq (cv b) (ir_br (cv i) (cv k1) (cv k2))) (wb (ir_term V P s o) (wex v (wa (wa (wa (ir_look g i v) (wn (wNum V (c1) (c1) v))) (wn (wNum V (c1) (cz) v))) (yU o)))))))
+  --> yair/irSem.mm1:64:101
+   |
+64 |     (ir_term V P s o <-> E. v (ir_look g i v /\ ~ wNum V c1 c1 v /\ ~ wNum V c1 cz v /\ yU o)) $ = '?;
+   |                                                                                                     ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (yT1 p) (wi (wceq (cv b) (ir_pair (cz) (ir_kJmp (cv i)))) (wb (ir_term V P s o) (wex v (wa (ir_look g i v) (yJmp o v q)))))))
+  --> yair/irSem.mm1:66:130
+   |
+66 |   $ ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kJmp i) -> (ir_term V P s o <-> E. v (ir_look g i v /\ yJmp o v q)) $ = '?;
+   |                                                                                                                                  ^
+   |
+
+error: |- (wi (ir_state p b g w q s) (wi (zEmpty p) (wi (wceq (cv b) (ir_exit (cv i))) (wb (ir_term V P s o) (wex v (wa (ir_look g i v) (yExit V o v)))))))
+  --> yair/irSem.mm1:68:121
+   |
+68 |   $ ir_state p b g w q s -> zEmpty p -> b = ir_exit i -> (ir_term V P s o <-> E. v (ir_look g i v /\ yExit V o v)) $ = '?;
+   |                                                                                                                         ^
+   |
+
+elabbed irTsem.mm1
+elabbed irTyping.mm1
+3 sorts, 223 term/def, 904 ax/thm
+warning: theorem ir_intStep contains sorry
+
+warning: theorem ir_outUnfold contains sorry
+
+warning: theorem ir_denRun contains sorry
+
+warning: theorem ir_machineRun contains sorry
+
+warning: theorem ir_entMem contains sorry
+
+warning: theorem ir_domMem contains sorry
+
+warning: theorem ir_startState contains sorry
+
+warning: theorem ir_stateInj contains sorry
+
+warning: theorem ir_stateExists contains sorry
+
+warning: theorem ir_stepOp contains sorry
+
+warning: theorem ir_stepEff contains sorry
+
+warning: theorem ir_stepJmp contains sorry
+
+warning: theorem ir_stepArg contains sorry
+
+warning: theorem ir_stepKOp contains sorry
+
+warning: theorem ir_stepKEff contains sorry
+
+warning: theorem ir_stepBr contains sorry
+
+warning: theorem ir_stepKJmp contains sorry
+
+warning: theorem ir_stepExit contains sorry
+
+warning: theorem ir_termOp contains sorry
+
+warning: theorem ir_termEff contains sorry
+
+warning: theorem ir_termJmp contains sorry
+
+warning: theorem ir_termArg contains sorry
+
+warning: theorem ir_termKOp contains sorry
+
+warning: theorem ir_termKEff contains sorry
+
+warning: theorem ir_termBr contains sorry
+
+warning: theorem ir_termKJmp contains sorry
+
+warning: theorem ir_termExit contains sorry
+

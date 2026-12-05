@@ -1,0 +1,10 @@
+import "defs.mm1";
+--| TEMPORARY axiom stub of `top.mm1` (frozen statements); the final graph must not import it
+
+--| Dispatcher: every configuration running the code of `S` meets its obligation
+axiom fg_okRel (M B D S: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d -> fg_ok M B D S d $;
+--| Headline: for every module validating at label depth `D` with 64-bit room under budget `B`, and typed arguments,
+--| every run of the compiled program from the host entry is safe and ends as some WASM run of the same input does
+axiom fe_simGen (M B D Args: class) (c w: set): $ ws_valid M -> fe_noMem M -> fg_deep M D -> fg_room M B D -> fg_bnd M ->
+  fg_stk (ws_params (fe_fn M mz)) Args -> fe_world word_V (fe_prog M) B w -> fe_entry M Args c w ->
+  fe_simAll word_V M (fe_prog M) B Args c $;

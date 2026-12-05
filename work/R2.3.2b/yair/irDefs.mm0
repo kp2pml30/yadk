@@ -1,0 +1,192 @@
+import "store.mm0";
+import "table.mm0";
+import "progress.mm0";
+import "../lib/machine/bridge.mm0";
+--| Program terms as data. `ir_pair` is the Kuratowski pair as a class term; for set components it is `zOp`
+def ir_pair (A B: class) (.x .y: set): class =
+  $ {x | A. y (y es. x <-> y = A) \/ A. y (y es. x <-> (y = A \/ y = B))} $;
+def ir_isSet (A: class) (.a: set): wff = $ E. a a = A $;
+--| Unary numerals for tags, width codes and de Bruijn indices; lists are `ir_pair` chains ending in `cz`
+def ir_s (A: class): class = $ ir_pair cz A $;
+def ir_n1: class = $ ir_s cz $;
+def ir_n2: class = $ ir_s ir_n1 $;
+def ir_n3: class = $ ir_s ir_n2 $;
+def ir_n4: class = $ ir_s ir_n3 $;
+def ir_n5: class = $ ir_s ir_n4 $;
+def ir_n6: class = $ ir_s ir_n5 $;
+def ir_n7: class = $ ir_s ir_n6 $;
+def ir_n8: class = $ ir_s ir_n7 $;
+def ir_n9: class = $ ir_s ir_n8 $;
+def ir_n10: class = $ ir_s ir_n9 $;
+def ir_n11: class = $ ir_s ir_n10 $;
+def ir_n12: class = $ ir_s ir_n11 $;
+def ir_n13: class = $ ir_s ir_n12 $;
+--| Types. Words exist at the widths of the word model: 1, 8 and 64 bits
+def ir_w1: class = $ cz $;
+def ir_w8: class = $ ir_n1 $;
+def ir_w64: class = $ ir_n2 $;
+def ir_tWord (W: class): class = $ ir_pair cz W $;
+--| `code` of signature `S`, a list of types; the world cell of an entry is not part of `S`
+def ir_tCode (S: class): class = $ ir_pair ir_n1 S $;
+def ir_tMem (W: class): class = $ ir_pair ir_n2 W $;
+def ir_tTable (W E: class): class = $ ir_pair ir_n3 (ir_pair W E) $;
+--| Code. Operands are de Bruijn indices into the environment: the entry, then each result in front
+def ir_op (F A K: class): class = $ ir_pair cz (ir_pair F (ir_pair A K)) $;
+def ir_eff (F A K: class): class = $ ir_pair ir_n1 (ir_pair F (ir_pair A K)) $;
+def ir_br (I B C: class): class = $ ir_pair ir_n2 (ir_pair I (ir_pair B C)) $;
+--| `jump-indirect` and `jump` through an `addr` result; arguments are listed last first
+def ir_jmp (I A: class): class = $ ir_pair ir_n3 (ir_pair I A) $;
+def ir_exit (I: class): class = $ ir_pair ir_n4 I $;
+--| Consumers of an evaluated argument list, used only in the argument phase of the machines
+def ir_kOp (F K: class): class = $ ir_pair cz (ir_pair F K) $;
+def ir_kEff (F K: class): class = $ ir_pair ir_n1 (ir_pair F K) $;
+def ir_kJmp (I: class): class = $ ir_pair ir_n2 I $;
+--| A block: code value, signature, body. A program is a class of blocks
+def ir_block (v S B: class): class = $ ir_pair v (ir_pair S B) $;
+--| Operation catalog. Arguments are pushed in order, so the list holds the last argument first
+def ir_fConst1 (L: class): class = $ ir_pair cz L $;
+def ir_fConst64 (L: class): class = $ ir_pair ir_n1 L $;
+def ir_fEq64: class = $ ir_pair ir_n2 cz $;
+def ir_fAdd64: class = $ ir_pair ir_n3 cz $;
+def ir_fSub64: class = $ ir_pair ir_n4 cz $;
+def ir_fZext8: class = $ ir_pair ir_n5 cz $;
+--| One octet through a memory with 64-bit addresses: arguments memory, address
+def ir_fLoad8: class = $ ir_pair ir_n6 cz $;
+--| Table read with a 64-bit index: arguments table, index; the element type is `E`
+def ir_fGet (E: class): class = $ ir_pair ir_n7 E $;
+--| `addr b`: the code value `v` of a block with signature `S`
+def ir_fAddr (v S: class): class = $ ir_pair ir_n8 (ir_pair v S) $;
+--| Declared handles of the module
+def ir_fMem (h: class): class = $ ir_pair ir_n9 h $;
+def ir_fTable (h E: class): class = $ ir_pair ir_n10 (ir_pair h E) $;
+--| Effects: arguments memory, address, octet; table, index, element
+def ir_eStore8: class = $ ir_pair cz cz $;
+def ir_eSet (E: class): class = $ ir_pair ir_n1 E $;
+def ir_l1 (A: class): class = $ ir_pair A cz $;
+def ir_l2 (A B: class): class = $ ir_pair A (ir_pair B cz) $;
+def ir_l3 (A B C: class): class = $ ir_pair A (ir_pair B (ir_pair C cz)) $;
+--| Static signature of an operation: argument types `q` (last first) and result type `r`
+def ir_opTy (P: class) (f q r .l .v .s .e .b: set): wff =
+  $ E. l (f = ir_fConst1 l /\ q = cz /\ r = ir_tWord ir_w1) \/
+    E. l (f = ir_fConst64 l /\ q = cz /\ r = ir_tWord ir_w64) \/
+    (f = ir_fEq64 /\ q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w1) \/
+    (f = ir_fAdd64 /\ q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w64) \/
+    (f = ir_fSub64 /\ q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w64) \/
+    (f = ir_fZext8 /\ q = ir_l1 (ir_tWord ir_w8) /\ r = ir_tWord ir_w64) \/
+    (f = ir_fLoad8 /\ q = ir_l2 (ir_tWord ir_w64) (ir_tMem ir_w64) /\ r = ir_tWord ir_w8) \/
+    E. e (f = ir_fGet e /\ q = ir_l2 (ir_tWord ir_w64) (ir_tTable ir_w64 e) /\ r = e) \/
+    E. v E. s (f = ir_fAddr v s /\ q = cz /\ r = ir_tCode s /\ E. b ir_block v s b e. P) \/
+    E. v (f = ir_fMem v /\ q = cz /\ r = ir_tMem ir_w64) \/
+    E. v E. e (f = ir_fTable v e /\ q = cz /\ r = ir_tTable ir_w64 e) $;
+def ir_effTy (f q .e: set): wff =
+  $ (f = ir_eStore8 /\ q = ir_l3 (ir_tWord ir_w8) (ir_tWord ir_w64) (ir_tMem ir_w64)) \/
+    E. e (f = ir_eSet e /\ q = ir_l3 e (ir_tWord ir_w64) (ir_tTable ir_w64 e)) $;
+--| Values of a type; a code value has the type of every signature of a block at that value
+def ir_val (V P: class) (t x .s .w .e .b: set): wff =
+  $ (t = ir_tWord ir_w1 /\ wW V c1 x) \/ (t = ir_tWord ir_w8 /\ wW V c8 x) \/ (t = ir_tWord ir_w64 /\ wW V c64 x) \/
+    E. s (t = ir_tCode s /\ E. b ir_block x s b e. P) \/ E. w t = ir_tMem w \/ E. w E. e t = ir_tTable w e $;
+--| Result typing of an operation, checked at run time: a result outside its declared type is UB
+def ir_gate (V P: class) (f x .q .r: set): wff = $ A. q A. r (ir_opTy P f q r -> ir_val V P r x) $;
+--| Operation semantics over the evaluated arguments `q`, which end in the current world
+def ir_opG (V: class) (f q .l .a .b .w .k: set): wff =
+  $ E. l E. w (f = ir_fConst1 l /\ q = ir_l1 w) \/ E. l E. w (f = ir_fConst64 l /\ q = ir_l1 w) \/
+    E. b E. a E. w (q = ir_l3 b a w /\ (f = ir_fEq64 \/ f = ir_fAdd64 \/ f = ir_fSub64) /\ wW V c64 a /\ wW V c64 b) \/
+    E. a E. w (f = ir_fZext8 /\ q = ir_l2 a w /\ wW V c8 a) \/
+    E. b E. a E. w (f = ir_fLoad8 /\ q = ir_l3 b a w /\ E. k (wNum V c64 c1 k /\ state_readable V c64 w a b k)) \/
+    E. l E. b E. a E. w (f = ir_fGet l /\ q = ir_l3 b a w /\ wW V c64 b) \/
+    E. l E. a E. w (f = ir_fAddr l a /\ q = ir_l1 w) \/ E. l E. w (f = ir_fMem l /\ q = ir_l1 w) \/
+    E. l E. a E. w (f = ir_fTable l a /\ q = ir_l1 w) $;
+def ir_opR (V: class) (f q x .l .a .b .w .k .e: set): wff =
+  $ E. l E. w (f = ir_fConst1 l /\ q = ir_l1 w /\ wNum V c1 l x) \/
+    E. l E. w (f = ir_fConst64 l /\ q = ir_l1 w /\ wNum V c64 l x) \/
+    E. b E. a E. w (q = ir_l3 b a w /\ (f = ir_fEq64 /\ (a =s b /\ wNum V c1 c1 x \/ ~ a =s b /\ wNum V c1 cz x) \/
+      f = ir_fAdd64 /\ wAdd V c64 a b x \/ f = ir_fSub64 /\ wSub V c64 a b x)) \/
+    E. a E. w (f = ir_fZext8 /\ q = ir_l2 a w /\ wZext V c8 c64 a x) \/
+    E. b E. a E. w (f = ir_fLoad8 /\ q = ir_l3 b a w /\ E. k (wNum V c64 c1 k /\ state_loadV V c64 c8 w a b k x)) \/
+    E. e E. b E. a E. w (f = ir_fGet e /\ q = ir_l3 b a w /\ table_cell w a b x) \/
+    E. l E. a E. w (f = ir_fAddr l a /\ q = ir_l1 w /\ x =s l) \/ E. l E. w (f = ir_fMem l /\ q = ir_l1 w /\ x =s l) \/
+    E. l E. a E. w (f = ir_fTable l a /\ q = ir_l1 w /\ x =s l) $;
+def ir_effG (V P: class) (f q .c .b .a .w .k .e .u: set): wff =
+  $ E. c E. b E. a E. w (f = ir_eStore8 /\ q = ir_pair c (ir_l3 b a w) /\
+      E. k (wNum V c64 c1 k /\ state_readable V c64 w a b k) /\ wW V c8 c) \/
+    E. e E. c E. b E. a E. w (f = ir_eSet e /\ q = ir_pair c (ir_l3 b a w) /\ wW V c64 b /\ ir_val V P e c /\
+      E. u (table_cell w a b u /\ ir_val V P e u)) $;
+def ir_effR (V: class) (f q d .c .b .a .w .k .e: set): wff =
+  $ E. c E. b E. a E. w (f = ir_eStore8 /\ q = ir_pair c (ir_l3 b a w) /\
+      E. k (wNum V c64 c1 k /\ store_update V c64 c8 w a b k c d)) \/
+    E. e E. c E. b E. a E. w (f = ir_eSet e /\ q = ir_pair c (ir_l3 b a w) /\ table_update w a b c d) $;
+--| Walks: a step formula as a program whose jumps are the steps, so that `yReach` is its reachability
+def ir_rel {c d: set} (R: wff c d) (.t .o: set): class = $ {t | A. c A. o (zOp c o t -> E. d (yJc o d /\ R))} $;
+--| Lookup of index `i` in the list `g`
+def ir_lkStep (c d .i .g .j .h .x: set): wff =
+  $ E. i E. g E. j E. h E. x (zOp i g c /\ zOp j h d /\ i = ir_s j /\ zOp x h g) $;
+def ir_lkW (.c .d: set): class = $ ir_rel c d (ir_lkStep c d) $;
+def ir_look (g i x .c .d .z .h .y: set): wff =
+  $ E. c E. d E. z E. h E. y (zOp i g c /\ zEmpty z /\ zOp x h y /\ zOp z y d /\ yReach ir_lkW c d) $;
+--| `l` lists values of the types in `L`, followed by exactly one world cell
+def ir_tyStep (V P: class) (c d .a .b .x .l .t .m: set): wff =
+  $ E. a E. b E. x E. l E. t E. m (zOp a b c /\ zOp x l a /\ zOp t m b /\ ir_val V P t x /\ zOp l m d) $;
+def ir_tyW (V P: class) (.c .d: set): class = $ ir_rel c d (ir_tyStep V P c d) $;
+def ir_typed (V P: class) (l L .c .d .s .n .y .z: set): wff =
+  $ E. c E. d E. s E. n E. y E. z (zOp l L c /\ zOp s n y /\ zEmpty n /\ zEmpty z /\ zOp y z d /\ yReach (ir_tyW V P) c d) $;
+--| The last cell of an entry is its world
+def ir_tailStep (c d .x: set): wff = $ E. x zOp x d c /\ ~ zEmpty d $;
+def ir_tailW (.c .d: set): class = $ ir_rel c d (ir_tailStep c d) $;
+def ir_last (e w .d .n: set): wff = $ E. d E. n (zOp w n d /\ zEmpty n /\ yReach ir_tailW e d) $;
+--| Machine state: phase (empty: code, singleton: argument phase), code, environment, world, argument list
+def ir_state (p b g w q s .x .y .z: set): wff = $ E. x E. y E. z (zOp w q x /\ zOp g x y /\ zOp b y z /\ zOp p z s) $;
+def ir_step (V P: class) (s d .p .b .g .w .q .f .a .k .i .x .y .c .m .n .z .h .u .v: set): wff =
+  $ E. p E. b E. g E. w E. q (ir_state p b g w q s /\ (
+    zEmpty p /\ E. f E. a E. k E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ ir_state y c g w m d /\
+      (b = ir_op f a k /\ c = ir_pair a (ir_kOp f k) \/ b = ir_eff f a k /\ c = ir_pair a (ir_kEff f k) \/
+       b = ir_jmp f a /\ c = ir_pair a (ir_kJmp f))) \/
+    yT1 p /\ E. i E. a E. k E. x E. c E. m (b = ir_pair (ir_pair i a) k /\ ir_look g i x /\ c = ir_pair a k /\ zOp x q m /\
+      ir_state p c g w m d) \/
+    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kOp f k) /\ ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x /\
+      E. z E. h E. n (zEmpty z /\ zOp x g h /\ zEmpty n /\ ir_state z k h w n d))) \/
+    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kEff f k) /\ ir_effG V P f q /\ E. u (ir_effR V f q u /\
+      E. z E. n (zEmpty z /\ zEmpty n /\ ir_state z k g u n d))) \/
+    zEmpty p /\ E. i E. a E. k E. v (b = ir_br i a k /\ ir_look g i v /\
+      (wNum V c1 c1 v /\ ir_state p a g w q d \/ wNum V c1 cz v /\ ir_state p k g w q d)))) $;
+--| Outcomes that end the block: UB of an operation or branch, a jump, an exit
+def ir_term (V P: class) (s o .p .b .g .w .q .f .k .i .a .v .x .u: set): wff =
+  $ E. p E. b E. g E. w E. q (ir_state p b g w q s /\ (
+    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kOp f k) /\ ~ (ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x)) /\ yU o) \/
+    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kEff f k) /\ ~ (ir_effG V P f q /\ E. u ir_effR V f q u) /\ yU o) \/
+    zEmpty p /\ E. i E. a E. k E. v (b = ir_br i a k /\ ir_look g i v /\ ~ wNum V c1 c1 v /\ ~ wNum V c1 cz v /\ yU o) \/
+    yT1 p /\ E. i E. v (b = ir_pair cz (ir_kJmp i) /\ ir_look g i v /\ yJmp o v q) \/
+    zEmpty p /\ E. i E. v (b = ir_exit i /\ ir_look g i v /\ yExit V o v))) $;
+def ir_int (V P: class) (.t .s .o .d: set): class = $ ir_rel s d (ir_step V P s d) $;
+def ir_out (V P: class) (s o .d: set): wff = $ E. d (yReach (ir_int V P) s d /\ ir_term V P d o) $;
+--| A block runs on the entries of its signature, with the entry as environment and its last cell as world
+def ir_start (b e s .z .w .n: set): wff = $ E. z E. w E. n (zEmpty z /\ zEmpty n /\ ir_last e w /\ ir_state z b e w n s) $;
+def ir_den (V P: class) (.t .c .o .v .e .q .b .s: set): class =
+  $ {t | A. c A. o (zOp c o t -> E. v E. e (zOp v e c /\ E. q E. b (ir_block v q b e. P /\ ir_typed V P e q /\
+    E. s (ir_start b e s /\ ir_out V P s o))))} $;
+def ir_ent (V P: class) (.c .v .e .q .b: set): class =
+  $ {c | E. v E. e (zOp v e c /\ E. q E. b (ir_block v q b e. P /\ ir_typed V P e q))} $;
+def ir_dom (P: class) (.v .q .b: set): class = $ {v | E. q E. b ir_block v q b e. P} $;
+--| Validation: the type machine runs every block on its signature and never gets stuck. It uses no word structure
+def ir_tstate (p b g q s .x .y: set): wff = $ E. x E. y (zOp g q x /\ zOp b x y /\ zOp p y s) $;
+def ir_tstep (P: class) (s d .p .b .g .q .f .a .k .i .t .y .c .n .z .h .r: set): wff =
+  $ E. p E. b E. g E. q (ir_tstate p b g q s /\ (
+    zEmpty p /\ E. f E. a E. k E. y E. c E. n (yT1 y /\ zEmpty n /\ ir_tstate y c g n d /\
+      (b = ir_op f a k /\ c = ir_pair a (ir_kOp f k) \/ b = ir_eff f a k /\ c = ir_pair a (ir_kEff f k) \/
+       b = ir_jmp f a /\ c = ir_pair a (ir_kJmp f))) \/
+    yT1 p /\ E. i E. a E. k E. t E. c E. n (b = ir_pair (ir_pair i a) k /\ ir_look g i t /\ c = ir_pair a k /\ zOp t q n /\
+      ir_tstate p c g n d) \/
+    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kOp f k) /\ E. r (ir_opTy P f q r /\
+      E. z E. h E. n (zEmpty z /\ zOp r g h /\ zEmpty n /\ ir_tstate z k h n d))) \/
+    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kEff f k) /\ ir_effTy f q /\ E. z E. n (zEmpty z /\ zEmpty n /\ ir_tstate z k g n d)) \/
+    zEmpty p /\ E. i E. a E. k E. t (b = ir_br i a k /\ t = ir_tWord ir_w1 /\ ir_look g i t /\
+      (ir_tstate p a g q d \/ ir_tstate p k g q d)))) $;
+def ir_tdone (s .p .b .g .q .i .t: set): wff =
+  $ E. p E. b E. g E. q (ir_tstate p b g q s /\ (
+    yT1 p /\ E. i E. t (b = ir_pair cz (ir_kJmp i) /\ t = ir_tCode q /\ ir_look g i t) \/
+    zEmpty p /\ E. i E. t (b = ir_exit i /\ t = ir_tWord ir_w1 /\ ir_look g i t))) $;
+def ir_tW (P: class) (.s .d: set): class = $ ir_rel s d (ir_tstep P s d) $;
+def ir_valid (P: class) (.v .q .b .s .z .n .d .y: set): wff =
+  $ A. v A. q A. b (ir_block v q b e. P -> A. s A. z A. n (zEmpty z -> zEmpty n -> ir_tstate z b q n s ->
+    A. d (yReach (ir_tW P) s d -> E. y ir_tstep P d y \/ ir_tdone d))) $;
+--| The executed program: the denotation of a validated program; a rejected program has no execution
+def ir_machine (V P: class) (.t: set): class = $ {t | ir_valid P /\ t ec. ir_den V P} $;

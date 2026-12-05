@@ -1,0 +1,28 @@
+import "program.mm0";
+--| The boot memory is one zero page
+theorem ws_mvMemZero: $ ws_mvMem = ws_memory (ms mz) (seq_rep mz (ws_memSize ws_mvMod)) $;
+theorem ws_mvFits: $ ws_fits ws_mvMod $;
+theorem ws_mvBoot (X Y: class): $ ws_boot ws_mvMod (ws_mvArgs X Y) = ws_mv0 X Y $;
+--| WF6 costs `2 + 0 + 2 + 2`
+theorem ws_mvCostF: $ ws_cost ws_mvF = ws_mvSix $;
+theorem ws_mvCostG: $ ws_cost ws_mvG = ws_mvSix $;
+theorem ws_mvBudgetCost: $ ws_mvBudget = pAdd (ws_cost ws_mvF) (ws_cost ws_mvG) $;
+theorem ws_mvModF: $ ws_at (ws_funcs ws_mvMod) mz = ws_mvF $;
+theorem ws_mvModG: $ ws_at (ws_funcs ws_mvMod) (ms mz) = ws_mvG $;
+--| f(X, Y) from `ws_boot` on host stack `[Y, X]`: 12 edges to results `(X, Y)` (top-first stack `[Y, X]`) / `(0, 0)`
+theorem ws_mvThen (X Y: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $) (hn: $ ~ X = mz $):
+  $ ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_boot ws_mvMod (seq_cons Y (seq_cons X bytes_empty)))
+    (ws_ok (seq_cons Y (seq_cons X bytes_empty)) ws_mvMem) $;
+theorem ws_mvElse (Y: class) (hy: $ ws_isSet Y $):
+  $ ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_boot ws_mvMod (seq_cons Y (seq_cons mz bytes_empty)))
+    (ws_ok (seq_cons mz (seq_cons mz bytes_empty)) ws_mvMem) $;
+--| One slot below, the entry of g traps after 4 edges
+theorem ws_mvLow (X Y: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $):
+  $ ws_steps ws_mvMod ws_mvEleven (ms (ms (ms (ms mz)))) (ws_boot ws_mvMod (seq_cons Y (seq_cons X bytes_empty))) (ws_budget ws_mvMem) $;
+--| `mvTrueExample` / `mvFalseExample`: `f(5, 9) = (5, 9)`, `f(0, 9) = (0, 0)` (Peano: 13 edges at budget 13, the extra edge and slot being the table index)
+theorem ws_mvTrueExample: $ ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_boot ws_mvMod (seq_cons ws_mvNine (seq_cons ws_mvFive bytes_empty)))
+    (ws_ok (seq_cons ws_mvNine (seq_cons ws_mvFive bytes_empty)) ws_mvMem) $;
+theorem ws_mvFalseExample: $ ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_boot ws_mvMod (seq_cons ws_mvNine (seq_cons mz bytes_empty)))
+    (ws_ok (seq_cons mz (seq_cons mz bytes_empty)) ws_mvMem) $;
+theorem ws_mvLowExample: $ ws_steps ws_mvMod ws_mvEleven (ms (ms (ms (ms mz))))
+    (ws_boot ws_mvMod (seq_cons ws_mvNine (seq_cons ws_mvFive bytes_empty))) (ws_budget ws_mvMem) $;

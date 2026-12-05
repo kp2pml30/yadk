@@ -1,0 +1,16 @@
+import "seq.mm1";
+
+pub theorem bytes_nat (B N:class): $ bytes_seq B N -> pNat N $ = (fresh '(Lsyl an3l anl));
+pub theorem bytes_total (B N:class) {i b:set}: $ bytes_seq B N -> word_below N i -> E. b bytes_at B i b $ = (fresh '(Lsyl (!! eal i) anllr));
+pub theorem bytes_bound (B N:class) {i b:set}: $ bytes_seq B N -> bytes_at B i b -> word_below N i /\ word_below word_mod8 b $ = (fresh '(Lsyl (!! eal b) @ Lsyl (!! eal i) anlr));
+pub theorem bytes_unique (B N:class) {i b c:set}: $ bytes_seq B N -> bytes_at B i b -> bytes_at B i c -> b =s c $ = (fresh '(Lsyl (!! eal c) @ Lsyl (!! eal b) @ Lsyl (!! eal i) anr));
+pub theorem bytes_cleanRel {x y:set} (P:wff x y) (t:set): $ t ec. relationClass x y P -> E. x E. y zOp x y t $ =
+  '(Lsyl (!! eximi x @ !! eximi y anl) (bi1i relationBit));
+pub theorem bytes_oneAt (L:class) (i b:set): $ bytes_at (bytes_one L) i b <-> i = mz /\ b = L $ =
+  (fresh '(!! relationAt x y @ exp @ aneqd (Lsyl bEqSet1 anl) (Lsyl bEqSet1 anr)));
+pub theorem bytes_catAt (A N B:class) (i b:set) {j:set}:
+  $ bytes_at (bytes_cat A N B) i b <-> bytes_at A i b \/ E. j (bytes_at B j b /\ pAdd N j = i) $ =
+  (fresh '(!! relationAt x y @ exp @ oreqd (bitrd (Lsyl edgeL anl) (Lsyl edgeR anr)) @ !! exeqd j @ aneqd (Lsyl edgeR anr) (Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl))));
+pub theorem bytes_sliceAt (A S K:class) (i b:set) {j:set}:
+  $ bytes_at (bytes_slice A S K) i b <-> word_below K i /\ E. j (pAdd S i = j /\ bytes_at A j b) $ =
+  (fresh '(!! relationAt x y @ exp @ aneqd (aneqd (Lsyl bFin anl) (Lsyl word_ltCongL (Lsyl (bi2i mSetEq) anl))) @ !! exeqd j @ aneqd (Teqeq1d (Lsyl Taddeq2 (Lsyl (bi2i mSetEq) anl))) (Lsyl edgeR anr)));

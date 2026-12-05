@@ -1,0 +1,59 @@
+import "bridge.mm0";
+--| von Neumann numerals as classes. Nothing below the laws depends on how `V` encodes a relation
+def cz (.x: set): class = $ {x | ~ x =s x} $;
+def cS (A: class) (.x: set): class = $ {x | x ec. A \/ x = A} $;
+def c1: class = $ cS cz $;
+def c2: class = $ cS c1 $;
+def c3: class = $ cS c2 $;
+def c4: class = $ cS c3 $;
+def c5: class = $ cS c4 $;
+def c6: class = $ cS c5 $;
+def c7: class = $ cS c6 $;
+def c8: class = $ (cS (cS (cS (cS (cS (cS (cS (cS cz)))))))) $;
+def c64: class = $ (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS (cS cz)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) $;
+--| Key of a relation of `V`: the class holding the pair of a tag and a width
+def wKey (T N: class) (.a .b .z: set): class = $ {z | E. a E. b (a = T /\ b = N /\ zOp a b z)} $;
+def wR (V K: class) (t .k .p: set): wff = $ E. k (k = K /\ E. p (zOp k t p /\ p ec. V)) $;
+--| `x` is a word of width `N`
+def wW (V N: class) (x: set): wff = $ wR V (wKey cz N) x $;
+--| `x` is the word of width `N` with value `L`
+def wNum (V N L: class) (x .l .t: set): wff = $ E. l (l = L /\ E. t (zOp l x t /\ wR V (wKey c1 N) t)) $;
+def wAdd (V N: class) (a b c .s .t: set): wff = $ E. s (zOp b c s /\ E. t (zOp a s t /\ wR V (wKey c2 N) t)) $;
+def wSub (V N: class) (a b c .s .t: set): wff = $ E. s (zOp b c s /\ E. t (zOp a s t /\ wR V (wKey c3 N) t)) $;
+--| Unsigned order
+def wLt (V N: class) (a b .t: set): wff = $ E. t (zOp a b t /\ wR V (wKey c4 N) t) $;
+def wZext (V W N: class) (a b .t: set): wff = $ E. t (zOp a b t /\ wR V (wKey c5 (wKey W N)) t) $;
+--| Octet `i` of the width-`N` word `x` is `b`
+def wByte (V N: class) (x i b .s .t: set): wff = $ E. s (zOp i b s /\ E. t (zOp x s t /\ wR V (wKey c6 N) t)) $;
+--| Any further binary operation of the int dialect, named by the tag `K`
+def wOp (V N K: class) (a b c .s .t: set): wff = $ E. s (zOp b c s /\ E. t (zOp a s t /\ wR V (wKey c7 (wKey K N)) t)) $;
+def wWc (V N: class) (.x: set): class = $ {x | wW V N x} $;
+--| Laws, each a closed statement about `V`; they hold for arithmetic modulo `2^N` with unsigned order
+def wLawAddT (V N: class) (.a .b .c: set): wff = $ A. a A. b (wW V N a -> wW V N b -> E. c wAdd V N a b c) $;
+def wLawAddW (V N: class) (.a .b .c: set): wff = $ A. a A. b A. c (wAdd V N a b c -> wW V N c) $;
+def wLawSubT (V N: class) (.a .b .c: set): wff = $ A. a A. b (wW V N a -> wW V N b -> E. c wSub V N a b c) $;
+def wLawSubW (V N: class) (.a .b .c: set): wff = $ A. a A. b A. c (wSub V N a b c -> wW V N c) $;
+def wLawNum (V N L: class) (.x: set): wff = $ E. x wNum V N L x /\ A. x (wNum V N L x -> wW V N x) $;
+def wLawLtW (V N: class) (.a .b: set): wff = $ A. a A. b (wLt V N a b -> wW V N a) $;
+--| `(q - (p + 1)) + 1 = q - p`
+def wLawSucc (V N: class) (.u .p .p2 .q .d .d2: set): wff =
+  $ A. u A. p A. p2 A. q A. d A. d2 (wNum V N c1 u -> wAdd V N p u p2 -> wSub V N q p2 d -> wAdd V N d u d2 -> wSub V N q p d2) $;
+--| `n /= 0 /\ d < n - 1 -> d + 1 < n`
+def wLawPred (V N: class) (.u .z .n .n2 .d .d2: set): wff =
+  $ A. u A. z A. n A. n2 A. d A. d2 (wNum V N c1 u -> wNum V N cz z -> ~ n =s z -> wSub V N n u n2 ->
+    wLt V N d n2 -> wAdd V N d u d2 -> wLt V N d2 n) $;
+--| `n /= 0 /\ d < 1 -> d < n`
+def wLawLtOne (V N: class) (.u .z .n .d: set): wff =
+  $ A. u A. z A. n A. d (wNum V N c1 u -> wNum V N cz z -> wW V N n -> ~ n =s z -> wLt V N d u -> wLt V N d n) $;
+--| Width 1: the literals 0 and 1 differ
+def wLawBool (V: class) (.x: set): wff = $ A. x ~ (wNum V c1 c1 x /\ wNum V c1 cz x) $;
+--| Address `a + i = a` for `i < 1`
+def wLawOff0 (V A: class) (.u .i .a .q: set): wff =
+  $ A. u A. i A. a A. q (wNum V A c1 u -> wLt V A i u -> wAdd V A a i q -> q =s a) $;
+--| An octet is its own octet 0
+def wLawByte0 (V A W: class) (.u .i .b: set): wff =
+  $ A. u A. i A. b (wNum V A c1 u -> wLt V A i u -> wW V W b -> wByte V W b i b) $;
+def wLawZx (V W N: class) (.a .b: set): wff =
+  $ A. a (wW V W a -> E. b wZext V W N a b) /\ A. a A. b (wZext V W N a b -> wW V N b) $;
+def wLawSelf (V N: class) (.p .z: set): wff = $ A. p A. z (wW V N p -> wNum V N cz z -> wSub V N p p z) $;
+def wLawZeroLtOne (V N: class) (.z .u: set): wff = $ A. z A. u (wNum V N cz z -> wNum V N c1 u -> wLt V N z u) $;

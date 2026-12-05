@@ -1,0 +1,92 @@
+import "trace.mm1";
+import "../validation/validation.mm1";
+
+do {
+  -- `pNat k`, `paLT a b` of unary numerals; `ws_nth` of a closed sequence; doubled bounds (as `validation/example`)
+  (def (ws-cvnk k) (if {k = 0} 'pZeroNat (list 'pSuccNat (ws-cvnk {k - 1}))))
+  (def (ws-cvseq s) (match s [('bytes_empty) '(! seq_emptySeq seq_univ)] [_ (ws-cy-seqp s)]))
+  (def (ws-cvnth e k) (match e
+    [('seq_cons x s) (if {k = 0} (list 'ws_nthCons0 (ws-cy-setp x) (ws-cvseq s))
+      (list 'ws_nthConsS (ws-cvseq s) (ws-cvnth s {k - 1})))]
+    [_ (ws-cvnth (ws-unfold e) k)]))
+  (def (ws-cvdbl n p ts) (if (null? ts) p (ws-cvdbl n (list 'ws_ltDbl n (hd ts) p) (tl ts))))
+  (def (ws-cvcases sq nths oks k) (if {k < 0} '(La1i (absurd bytes_noZeroIndex))
+    (list 'ws_caseStep (ws-cvnk k) (list 'ws_rowOkAt sq (nth k nths) (nth k oks)) (ws-cvcases sq nths oks {k - 1}))))
+};
+
+--| Typing certificates: under the function label `[]`, row 0 is the dead end, row 1 the `return_call`
+def ws_cvFs: class = $ seq_cons ws_cyA (seq_cons ws_cyB bytes_empty) $;
+def ws_cvG: class = $ seq_cons bytes_empty bytes_empty $;
+def ws_cvLA: class = $ ws_app bytes_empty bytes_empty $;
+def ws_cvLB: class = $ ws_app bytes_empty (seq_cons mz bytes_empty) $;
+def ws_cvE: class = $ ws_pr (ws_jdg ws_cvG mz (ms mz) bytes_empty bytes_empty mz) (ws_aux mz mz mz bytes_empty mz mz mz mz mz mz) $;
+def ws_cvRA: class = $ ws_pr (ws_jdg ws_cvG ws_cyAcode mz bytes_empty bytes_empty mz)
+  (ws_aux ws_tTail (ms mz) mz bytes_empty mz mz mz mz mz ws_cyB) $;
+def ws_cvRB: class = $ ws_pr (ws_jdg ws_cvG ws_cyBcode mz bytes_empty bytes_empty mz)
+  (ws_aux ws_tTail mz mz bytes_empty mz mz mz mz mz ws_cyA) $;
+def ws_cvDA: class = $ seq_cons ws_cvE (seq_cons ws_cvRA bytes_empty) $;
+def ws_cvDB: class = $ seq_cons ws_cvE (seq_cons ws_cvRB bytes_empty) $;
+
+theorem ws_cvSeqE: $ seq_of bytes_empty mz seq_univ $ = '(! seq_emptySeq seq_univ);
+theorem ws_cvTys0: $ ws_tys bytes_empty $ = (fresh '(ws_seqEx (! seq_emptySeq ws_types)));
+theorem ws_cvTysI: $ ws_tys (seq_cons mz bytes_empty) $ = (fresh '(ws_seqEx (ws_consSeq ws_tyI32 (! seq_emptySeq ws_types))));
+theorem ws_cvLe: $ ws_le (ms mz) u10000 $ = (list 'ordTrans (ws-cvnk 1)
+  (ws-cvdbl (ws-cvnk 1) 'word_bound1w1 '(tu2 tu4 tu8 tu10 tu20 tu40 tu80 tu100 tu200 tu400 tu800 tu1000 tu2000 tu4000 tu8000))
+  '(ordLtSuccSelf tu10000));
+--| Peaks: dead `0`, live `max 0 0`
+theorem ws_cvPkD: $ mz = ws_height (ms mz) (ws_len bytes_empty) $ = '(Teqcom ws_heightDead);
+theorem ws_cvPkL: $ mz = ws_max (ws_height mz (ws_len bytes_empty)) mz $ =
+  '(Teqcom @ mEqTr (ws_maxEq (mEqTr ws_heightLive ws_lenEmpty) mEqId) (ws_maxSame pZeroNat));
+--| Both callees take and return nothing
+theorem ws_cvNoParams (Ps Rs Vs Body Pk: class) (h: $ Ps = bytes_empty $):
+  $ bytes_empty = ws_app (ws_rev (ws_params (ws_func Ps Rs Vs Body Pk))) bytes_empty $ =
+  '(Teqcom @ mEqTr (ws_appEq (mEqTr (ws_revEq (mEqTr ws_getParams h)) ws_revEmpty) mEqId) (ws_appEmptyL ws_cvSeqE));
+theorem ws_cvNoResults (Ps Rs Vs Body Pk: class) (h: $ Rs = bytes_empty $):
+  $ ws_rev (ws_results (ws_func Ps Rs Vs Body Pk)) = bytes_empty $ = '(mEqTr (ws_revEq (mEqTr ws_getResults h)) ws_revEmpty);
+theorem ws_cvNthA: $ ws_nth ws_cvFs mz ws_cyA $ = (ws-cvnth '(ws_cvFs) 0);
+theorem ws_cvNthB: $ ws_nth ws_cvFs (ms mz) ws_cyB $ = (ws-cvnth '(ws_cvFs) 1);
+theorem ws_cvSeqDA: $ seq_of ws_cvDA (ms (ms mz)) seq_univ $ = (focus (refine (ws-cy-seqp '(ws_cvDA))));
+theorem ws_cvSeqDB: $ seq_of ws_cvDB (ms (ms mz)) seq_univ $ = (focus (refine (ws-cy-seqp '(ws_cvDB))));
+theorem ws_cvNthA0: $ ws_nth ws_cvDA mz ws_cvE $ = (ws-cvnth '(ws_cvDA) 0);
+theorem ws_cvNthA1: $ ws_nth ws_cvDA (ms mz) ws_cvRA $ = (ws-cvnth '(ws_cvDA) 1);
+theorem ws_cvNthB0: $ ws_nth ws_cvDB mz ws_cvE $ = (ws-cvnth '(ws_cvDB) 0);
+theorem ws_cvNthB1: $ ws_nth ws_cvDB (ms mz) ws_cvRB $ = (ws-cvnth '(ws_cvDB) 1);
+
+--| Dead end of `$a` after its `return_call`
+theorem ws_cvOkA0: $ ws_rowOk ws_cvFs ws_cvLA bytes_empty ws_cvDA mz ws_cvE $ =
+  '(ws_rowOkI @ ws_ruleEndI ws_cvTys0 ws_cvTys0 ws_cvTys0 (ws_popdAll ws_cvSeqE) ws_cvPkD);
+--| `$a`: `return_call 1` on an empty stack; the rest is dead
+theorem ws_cvOkA1: $ ws_rowOk ws_cvFs ws_cvLA bytes_empty ws_cvDA (ms mz) ws_cvRA $ =
+  '(ws_rowOkI @ ws_ruleTailI ws_cvTys0 ws_cvTys0 ws_cvTys0 ws_cvNthB (ws_cvNoResults mEqId) (ws_popdI @ ws_cvNoParams mEqId)
+    (ws_beforeI ws_cvNthA0 (ordLtSuccSelf pZeroNat) ws_fstPr) ws_cvPkL);
+--| Dead end of `$b` after its `return_call`
+theorem ws_cvOkB0: $ ws_rowOk ws_cvFs ws_cvLB bytes_empty ws_cvDB mz ws_cvE $ =
+  '(ws_rowOkI @ ws_ruleEndI ws_cvTys0 ws_cvTys0 ws_cvTys0 (ws_popdAll ws_cvSeqE) ws_cvPkD);
+--| `$b`: `return_call 0` on an empty stack; the rest is dead
+theorem ws_cvOkB1: $ ws_rowOk ws_cvFs ws_cvLB bytes_empty ws_cvDB (ms mz) ws_cvRB $ =
+  '(ws_rowOkI @ ws_ruleTailI ws_cvTys0 ws_cvTys0 ws_cvTys0 ws_cvNthA (ws_cvNoResults mEqId) (ws_popdI @ ws_cvNoParams mEqId)
+    (ws_beforeI ws_cvNthB0 (ordLtSuccSelf pZeroNat) ws_fstPr) ws_cvPkL);
+
+theorem ws_cvRowsA (i r: set): $ bytes_at ws_cvDA i r -> ws_rowOk ws_cvFs ws_cvLA bytes_empty ws_cvDA i r $ =
+  '(Lmpd (Lsyl anl (seq_bound ws_cvSeqDA)) ,(ws-cvcases 'ws_cvSeqDA '(ws_cvNthA0 ws_cvNthA1) '(ws_cvOkA0 ws_cvOkA1) 1));
+theorem ws_cvRowsB (i r: set): $ bytes_at ws_cvDB i r -> ws_rowOk ws_cvFs ws_cvLB bytes_empty ws_cvDB i r $ =
+  '(Lmpd (Lsyl anl (seq_bound ws_cvSeqDB)) ,(ws-cvcases 'ws_cvSeqDB '(ws_cvNthB0 ws_cvNthB1) '(ws_cvOkB0 ws_cvOkB1) 1));
+theorem ws_cvCertA: $ ws_cert ws_cvFs ws_cvLA bytes_empty ws_cvDA $ =
+  (fresh '(ian (ws_seqEx ws_cvSeqDA) (!! ax_gen i @ !! ax_gen r ws_cvRowsA)));
+theorem ws_cvCertB: $ ws_cert ws_cvFs ws_cvLB bytes_empty ws_cvDB $ =
+  (fresh '(ian (ws_seqEx ws_cvSeqDB) (!! ax_gen i @ !! ax_gen r ws_cvRowsB)));
+theorem ws_cvTypedA: $ ws_typed ws_cvFs bytes_empty bytes_empty bytes_empty ws_cyAcode mz $ =
+  '(ws_typedI ws_cvTys0 ws_cvTys0 ws_cvTys0 mEqId ws_revEmpty ws_cvSeqDA ws_cvCertA ws_cvNthA1 ws_fstPr);
+theorem ws_cvTypedB: $ ws_typed ws_cvFs bytes_empty bytes_empty (seq_cons mz bytes_empty) ws_cyBcode mz $ =
+  '(ws_typedI ws_cvTys0 ws_cvTys0 ws_cvTysI mEqId ws_revEmpty ws_cvSeqDB ws_cvCertB ws_cvNthB1 ws_fstPr);
+
+--| The return_call cycle module validates: both bodies are typed with peak 0, one page of at most one
+pub theorem ws_cyValid: $ ws_valid ws_cyM $ =
+  '(ws_validTwo ws_cyASet ws_cyBSet (ordLtSuccSelf (pSuccNat pZeroNat)) ws_cvLe bytes_emptySeq
+    (ws_funcOkI ws_cvTypedA) (ws_funcOkI ws_cvTypedB));
+--| The module validates, traps at budget 2 on its first `return_call`, and at budget 3 runs `1 + 2 * k` edges
+--| from boot back to `ws_cyAtA` for every natural `k`
+pub theorem ws_cyMilestone {k: set}: $ ws_valid ws_cyM /\
+  ws_steps ws_cyM (ms (ms mz)) (ms (ms mz)) (ws_boot ws_cyM bytes_empty) (ws_budget ws_cyMem) /\
+  A. k (pNat k -> ws_steps ws_cyM (ms (ms (ms mz))) (pAdd (ms mz) (pMul (ms (ms mz)) k)) (ws_boot ws_cyM bytes_empty) ws_cyAtA) $ =
+  '(ian (ian ws_cyValid ws_cyLow) (ax_gen ws_cyBootLaps));

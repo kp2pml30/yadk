@@ -1,0 +1,27 @@
+
+import "../yair/typing.mm1";
+
+def asum_zero: class = $ (tyConst c64) $;
+theorem asum_zeroType: $ asum_zero = (tyWord c64) $ = 'eqcid;
+def asum_done: class = $ (tyEq c64 (tyWord c64) asum_zero) $;
+theorem asum_doneType: $ asum_done = (tyWord c1) $ = '(tyGateI (iani eqcid asum_zeroType));
+def asum_x: class = $ (tyLoad c64 c8 (tyMem c64) (tyWord c64)) $;
+theorem asum_xType: $ asum_x = (tyWord c8) $ = '(tyGateI (iani eqcid eqcid));
+def asum_wide: class = $ (tyZext c8 c64 asum_x) $;
+theorem asum_wideType: $ asum_wide = (tyWord c64) $ = '(tyGateI asum_xType);
+def asum_acc2: class = $ (tyAdd c64 (tyWord c64) asum_wide) $;
+theorem asum_acc2Type: $ asum_acc2 = (tyWord c64) $ = '(tyGateI (iani eqcid asum_wideType));
+def asum_one: class = $ (tyConst c64) $;
+theorem asum_oneType: $ asum_one = (tyWord c64) $ = 'eqcid;
+def asum_p2: class = $ (tyAdd c64 (tyWord c64) asum_one) $;
+theorem asum_p2Type: $ asum_p2 = (tyWord c64) $ = '(tyGateI (iani eqcid asum_oneType));
+def asum_n2: class = $ (tySub c64 (tyWord c64) asum_one) $;
+theorem asum_n2Type: $ asum_n2 = (tyWord c64) $ = '(tyGateI (iani eqcid asum_oneType));
+def asum_syntax: class = $ (tyBind asum_zero (tyBind asum_done (tyBranch asum_done (tyIndirect (tyCode (tyCons (tyWord c64) tyNil)) (tyCons (tyCode (tyCons (tyWord c64) tyNil)) tyNil)) (tyBind asum_x (tyBind asum_wide (tyBind asum_acc2 (tyBind asum_one (tyBind asum_p2 (tyBind asum_n2 (tyDirect (tyAddr (tyCons (tyWord c64) (tyCons (tyWord c64) (tyCons (tyWord c64) (tyCons (tyCode (tyCons (tyWord c64) tyNil)) tyNil))))) (tyCons asum_p2 (tyCons asum_n2 (tyCons asum_acc2 (tyCons (tyCode (tyCons (tyWord c64) tyNil)) tyNil)))))))))))))) $;
+theorem asum_checks: $ tyValidated asum_syntax $ = '(tyValidI (iani (tyProduced asum_zeroType) (tyValidI (iani (tyProduced asum_doneType) (tyValidI (iani (iani asum_doneType (tyJumpI eqcid (tyNodes eqcid eqcid))) (tyValidI (iani (tyProduced asum_xType) (tyValidI (iani (tyProduced asum_wideType) (tyValidI (iani (tyProduced asum_acc2Type) (tyValidI (iani (tyProduced asum_oneType) (tyValidI (iani (tyProduced asum_p2Type) (tyValidI (iani (tyProduced asum_n2Type) (tyJumpI eqcid (tyNodes asum_p2Type (tyNodes asum_n2Type (tyNodes asum_acc2Type (tyNodes eqcid eqcid)))))))))))))))))))))));
+
+def aret_z: class = $ (tyConst c1) $;
+theorem aret_zType: $ aret_z = (tyWord c1) $ = 'eqcid;
+def aret_syntax: class = $ (tyBind aret_z (tyExit aret_z)) $;
+theorem aret_checks: $ tyValidated aret_syntax $ = '(tyValidI (iani (tyProduced aret_zType) (tyValidI aret_zType)));
+

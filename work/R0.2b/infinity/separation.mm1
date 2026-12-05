@@ -1,0 +1,39 @@
+import "stages.mm1";
+
+def iAhead (X u v .s: set): wff = $ E. s (iPeel X u s /\ iSubset s v) $;
+def iSep (X .u .v: set): class = $ relationClass u v (iAhead X u v) $;
+theorem subsetR (v w X: set): $ v =s w -> (iSubset X v <-> iSubset X w) $ =
+  (fresh '(!! aleqd a @ imeq2d memREq));
+theorem aheadEdge (X u v: set): $ iterEdge u v (iSep X) <-> iAhead X u v $ =
+  (fresh '(!! relationAt a b @ exp @ !! exeqd s @ aneqd (Lsyl peelL anl) (Lsyl subsetR anr)));
+theorem aheadMake (X a b c: set) {s: set}: $ iSubset a b -> iPeel X b c -> iPeel X a s -> iAhead X a c $ =
+  (fresh '(exp @ exp @ Lsyl (!! iex s) @ iand anr @ Lmpd anll @ Lmpd anlr (Lsyl peelMonotone anr)));
+theorem aheadSub (X a b c: set): $ iSubset a b -> iPeel X b c -> iAhead X a c $ =
+  (fresh '(!! eex s (Lcom12 @ com23 aheadMake) (!! peelExists s)));
+pub theorem aheadRoot (X z: set) {a b: set}: $ zEmpty z -> iterEdge a b (iEdge X) -> iterEdge z b (iSep X) $ =
+  '(syl5 (bi1i peelEdge) @ syl6 (bi2i aheadEdge) (Lsyl aheadSub emptySub));
+theorem aheadUnpack (X a b c: set) {s: set}: $ iPeel X a b -> (iPeel X a s /\ iSubset s c) -> iSubset b c $ =
+  '(exp @ mpbid (Lsyl subsetL (sylc peelUnique anrl anl)) anrr);
+theorem aheadBound (X a b c: set): $ iAhead X a c -> iPeel X a b -> iSubset b c $ =
+  (fresh '(!! eex s @ Lcom12 aheadUnpack));
+pub theorem aheadSync (X: set) {a b c d: set}:
+  $ iterEdge a c (iSep X) -> iterEdge a b (iEdge X) -> iterEdge c d (iEdge X) -> iterEdge b d (iSep X) $ =
+  '(exp @ syl5 (bi1i peelEdge) @ syl6 (bi2i aheadEdge) @ Lsyl aheadSub @ sylc aheadBound (Lsyl (bi1i aheadEdge) anl) (Lsyl (bi1i peelEdge) anr));
+
+theorem gapSubFalse (v u: set): $ iGap v u -> ~iSubset v u $ =
+  (fresh '(!! eex a @ mtd anr @ Lcom12 @ syl5 anl (!! inclAt a)));
+theorem gapNoAhead (X u: set): $ iGap X u -> ~iAhead X u u $ =
+  (fresh '(!! nexd s @ sylibr notan2 @ exp @ Lsyl gapSubFalse (sylc peelNew anr anl)));
+
+local def gapRel (X .n .v: set): class = $ relationClass n v (iGap X v) $;
+theorem gapEdge (X n v: set): $ iterEdge n v (gapRel X) <-> iGap X v $ =
+  (fresh '(!! relationAt a b @ La1i @ !! exeqd i @ aneq2d @ noteqd memREq));
+theorem gapStable (X z: set): $ iSerial X -> iGap X z -> foldStable z (iEdge X) (gapRel X) $ =
+  (fresh '(exp @ iand
+    (!! iald e @ a1d @ Lsyl (bi2i gapEdge) anr)
+    (!! iald n @ !! iald m @ !! iald v @ !! iald w @ exp @ exp @ exp @
+      Lsyl (bi2i gapEdge) @ Lmpd (Lsyl (bi1i gapEdge) anllr) @ Lmpd (Lsyl (bi1i peelEdge) anr) (Lsyl peelGap an4l))));
+pub theorem stageGap (X z n v: set): $ iSerial X -> iGap X z -> iStage X z n v -> iGap X v $ =
+  '(exp @ syl6 (bi1i gapEdge) (Lsyl foldInduction (imp gapStable)));
+pub theorem stageNoLoop (X z n v: set): $ iSerial X -> iGap X z -> iStage X z n v -> ~ iterEdge v v (iSep X) $ =
+  '(exp @ syl6 (con3 (bi1i aheadEdge)) @ syl6 gapNoAhead (imp stageGap));

@@ -1,0 +1,47 @@
+import "../multi/trace.mm0";
+import "../validation/validation.mm0";
+--| Typing certificates of `ws_mvF` and `ws_mvG`: function table, stack-order results `[i64, i32]`, label contexts
+def ws_mvcFs: class = $ seq_cons ws_mvF (seq_cons ws_mvG bytes_empty) $;
+def ws_mvcR: class = $ seq_cons (ms mz) (seq_cons mz bytes_empty) $;
+def ws_mvcI32: class = $ seq_cons mz bytes_empty $;
+def ws_mvcI64: class = $ seq_cons (ms mz) bytes_empty $;
+def ws_mvcTwo: class = $ ms (ms mz) $;
+def ws_mvcG0: class = $ seq_cons ws_mvcR bytes_empty $;
+def ws_mvcG1: class = $ seq_cons ws_mvcR ws_mvcG0 $;
+def ws_mvcCall: class = $ ws_cons (ws_inst ws_tCall (ms mz)) mz $;
+def ws_mvcNone: class = $ ws_aux mz mz mz bytes_empty mz mz mz mz mz mz $;
+--| f: function end, `call 1`, `local.get 1`, `local.get 0` (the body)
+def ws_mvcF0: class = $ ws_pr (ws_jdg ws_mvcG0 mz mz ws_mvcR ws_mvcR ws_mvcTwo) ws_mvcNone $;
+def ws_mvcF1: class = $ ws_pr (ws_jdg ws_mvcG0 ws_mvcCall mz ws_mvcR ws_mvcR ws_mvcTwo)
+  (ws_aux ws_tCall (ms mz) mz bytes_empty ws_mvcR ws_mvcR ws_mvcTwo mz mz ws_mvG) $;
+def ws_mvcF2: class = $ ws_pr (ws_jdg ws_mvcG0 (ws_cons ws_mvGet1 ws_mvcCall) mz ws_mvcI32 ws_mvcR ws_mvcTwo)
+  (ws_aux ws_tGet (ms mz) ws_mvcCall ws_mvcI32 bytes_empty ws_mvcI64 ws_mvcTwo mz mz (ms mz)) $;
+def ws_mvcF3: class = $ ws_pr (ws_jdg ws_mvcG0 ws_mvFBody mz bytes_empty ws_mvcR ws_mvcTwo)
+  (ws_aux ws_tGet mz (ws_cons ws_mvGet1 ws_mvcCall) bytes_empty bytes_empty ws_mvcI32 ws_mvcTwo mz mz mz) $;
+def ws_mvcDF: class = $ seq_cons ws_mvcF0 (seq_cons ws_mvcF1 (seq_cons ws_mvcF2 (seq_cons ws_mvcF3 bytes_empty))) $;
+--| g: function end, arm end, then arm, else arm, the `if`, `local.get 0` (the body)
+def ws_mvcG0r: class = $ ws_pr (ws_jdg ws_mvcG0 mz mz ws_mvcR ws_mvcR ws_mvcTwo) ws_mvcNone $;
+def ws_mvcG1r: class = $ ws_pr (ws_jdg ws_mvcG1 mz mz ws_mvcR ws_mvcR ws_mvcTwo) ws_mvcNone $;
+def ws_mvcG2r: class = $ ws_pr (ws_jdg ws_mvcG1 (ws_cons ws_mvGet1 mz) mz ws_mvcI32 ws_mvcR ws_mvcTwo)
+  (ws_aux ws_tGet (ms mz) mz ws_mvcI32 bytes_empty ws_mvcI64 ws_mvcTwo mz mz (ms mz)) $;
+def ws_mvcG3r: class = $ ws_pr (ws_jdg ws_mvcG1 ws_mvYes mz bytes_empty ws_mvcR ws_mvcTwo)
+  (ws_aux ws_tGet mz (ws_cons ws_mvGet1 mz) bytes_empty bytes_empty ws_mvcI32 ws_mvcTwo mz mz mz) $;
+def ws_mvcG4r: class = $ ws_pr (ws_jdg ws_mvcG1 (ws_cons (ws_inst ws_tC64 mz) mz) mz ws_mvcI32 ws_mvcR ws_mvcTwo)
+  (ws_aux ws_tC64 mz mz ws_mvcI32 bytes_empty ws_mvcI64 ws_mvcTwo mz mz mz) $;
+def ws_mvcG5r: class = $ ws_pr (ws_jdg ws_mvcG1 ws_mvNo mz bytes_empty ws_mvcR ws_mvcTwo)
+  (ws_aux ws_tC32 mz (ws_cons (ws_inst ws_tC64 mz) mz) bytes_empty bytes_empty ws_mvcI32 ws_mvcTwo mz mz mz) $;
+def ws_mvcG6r: class = $ ws_pr (ws_jdg ws_mvcG0 (ws_cons ws_mvIf mz) mz ws_mvcI32 ws_mvcR ws_mvcTwo)
+  (ws_aux ws_tIf (ws_pr (ws_pr bytes_empty ws_mPair) (ws_pr ws_mvYes ws_mvNo)) mz bytes_empty bytes_empty ws_mPair
+    ws_mvcTwo ws_mvcTwo ws_mvcTwo (ws_pr ws_mvYes ws_mvNo)) $;
+def ws_mvcG7r: class = $ ws_pr (ws_jdg ws_mvcG0 ws_mvGBody mz bytes_empty ws_mvcR ws_mvcTwo)
+  (ws_aux ws_tGet mz (ws_cons ws_mvIf mz) bytes_empty bytes_empty ws_mvcI32 ws_mvcTwo mz mz mz) $;
+def ws_mvcDG: class = $ seq_cons ws_mvcG0r (seq_cons ws_mvcG1r (seq_cons ws_mvcG2r (seq_cons ws_mvcG3r
+  (seq_cons ws_mvcG4r (seq_cons ws_mvcG5r (seq_cons ws_mvcG6r (seq_cons ws_mvcG7r bytes_empty))))))) $;
+--| Both functions check at their annotated peak 2
+theorem ws_mvValid: $ ws_valid ws_mvMod $;
+--| Validity and the two observable runs `f(5, 9) = (5, 9)`, `f(0, 9) = (0, 0)`
+theorem ws_mvMilestone: $ ws_valid ws_mvMod /\
+  ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_boot ws_mvMod (seq_cons ws_mvNine (seq_cons ws_mvFive bytes_empty)))
+    (ws_ok (seq_cons ws_mvNine (seq_cons ws_mvFive bytes_empty)) ws_mvMem) /\
+  ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_boot ws_mvMod (seq_cons ws_mvNine (seq_cons mz bytes_empty)))
+    (ws_ok (seq_cons mz (seq_cons mz bytes_empty)) ws_mvMem) $;

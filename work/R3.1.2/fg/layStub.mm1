@@ -1,0 +1,91 @@
+import "defs.mm1";
+--| TEMPORARY axiom stub of `lay.mm1` (frozen statements); the final graph must not import it
+
+--| Agreement of worlds on stack cells `[Lo, Hi)` and control cells `[Clo, Chi)`
+axiom fg_agrRefl (w: set) (Lo Hi Clo Chi: class): $ fg_agr w w Lo Hi Clo Chi $;
+axiom fg_agrTrans (w e f: set) (Lo Hi Clo Chi: class): $ fg_agr w e Lo Hi Clo Chi -> fg_agr e f Lo Hi Clo Chi ->
+  fg_agr w f Lo Hi Clo Chi $;
+axiom fg_agrSub (w e: set) (Lo Hi Clo Chi Lo2 Hi2 Clo2 Chi2: class): $ fg_agr w e Lo Hi Clo Chi ->
+  pNat Lo -> pNat Hi -> pNat Clo -> pNat Chi -> pNat Lo2 -> pNat Hi2 -> pNat Clo2 -> pNat Chi2 ->
+  ws_le Lo Lo2 -> ws_le Hi2 Hi -> ws_le Clo Clo2 -> ws_le Chi2 Chi -> fg_agr w e Lo2 Hi2 Clo2 Chi2 $;
+axiom fg_agrUp (w e: set) (H I X Lo Hi Clo Chi: class): $ fe_up w H I X e -> pNat I -> pNat Lo -> pNat Hi -> pNat Clo -> pNat Chi ->
+  (H = fe_hOS -> paLT I Lo \/ ws_le Hi I) -> (fg_ctl H -> paLT I Clo \/ ws_le Chi I) -> fg_agr w e Lo Hi Clo Chi $;
+axiom fg_agrSame (w e: set) (P N Lo Hi Clo Chi: class): $ fg_same w e P N -> pNat P -> pNat N -> pNat Lo -> pNat Hi ->
+  (ws_le Hi P \/ ws_le (pAdd P N) Lo) -> fg_agr w e Lo Hi Clo Chi $;
+--| Transfer: each part of the layout only reads the cells it is given
+axiom fg_lctxAgr (M D Fn Tb Cm: class) (w e: set) (Cpb B0 Ls G Z Cp Bt: class):
+  $ fg_lctx M D Fn Tb Cm w Cpb B0 Ls G Z Cp Bt -> fg_agr w e B0 Bt Cpb Cp -> pNat Cpb -> pNat B0 ->
+    fg_lctx M D Fn Tb Cm e Cpb B0 Ls G Z Cp Bt $;
+axiom fg_fctxAgr (M B D: class) (w e: set) (Fs Fn Fp Cpb U: class):
+  $ fg_fctx M B D w Fs Fn Fp Cpb U -> fg_agr w e mz Fp mz Cpb -> fg_fctx M B D e Fs Fn Fp Cpb U $;
+axiom fg_locsAgr (w e: set) (L V Fp: class): $ fg_locs w L V Fp -> pNat Fp -> fg_agr w e Fp (pAdd Fp (ws_len V)) mz mz ->
+  fg_locs e L V Fp $;
+axiom fg_segAgr (w e: set) (A K Bs: class): $ fg_seg w A K Bs -> pNat Bs -> fg_agr w e Bs (pAdd Bs (ws_len K)) mz mz ->
+  fg_seg e A K Bs $;
+--| The instance world survives typed writes
+axiom fg_worldUp (M B: class) (w e: set) (H I X: class): $ fe_world word_V (fe_prog M) B w -> fe_up w H I X e -> ws_w64 I ->
+  fe_wv (fe_prog M) H X -> fe_world word_V (fe_prog M) B e $;
+
+--| Operand segments
+axiom fg_segNil (w: set) (Bs: class): $ fg_seg w bytes_empty bytes_empty Bs $;
+axiom fg_segLen (w: set) (A K Bs: class): $ fg_seg w A K Bs -> fg_stk A K /\ ws_len K = ws_len A $;
+axiom fg_segPush (w e: set) (A K Bs T X: class): $ fg_seg w A K Bs -> fg_vt T X -> pNat Bs ->
+  fe_up w fe_hOS (pAdd Bs (ws_len K)) (fg_word T X) e -> fg_seg e (seq_cons T A) (seq_cons X K) Bs $;
+axiom fg_segPop (w: set) (T A K Bs: class): $ fg_seg w (seq_cons T A) K Bs -> ws_isSet T -> fg_isSeq A -> pNat Bs ->
+  K = seq_cons (ws_at K mz) (ws_pop K) /\ fg_vt T (ws_at K mz) /\ ws_len K = ms (ws_len (ws_pop K)) /\
+  fe_cl w fe_hOS (pAdd Bs (ws_len (ws_pop K))) (fg_word T (ws_at K mz)) /\ fg_seg w A (ws_pop K) Bs $;
+axiom fg_segSplit (w: set) (A1 A2 K Bs: class): $ fg_seg w (ws_app A1 A2) K Bs -> ws_tys A1 -> ws_tys A2 -> pNat Bs ->
+  K = ws_app (seq_take K (ws_len A1)) (seq_drop K (ws_len A1)) /\ fg_seg w A2 (seq_drop K (ws_len A1)) Bs /\
+  fg_seg w A1 (seq_take K (ws_len A1)) (pAdd Bs (ws_len A2)) $;
+axiom fg_segJoin (w: set) (A1 A2 K1 K2 Bs: class): $ fg_seg w A2 K2 Bs -> fg_seg w A1 K1 (pAdd Bs (ws_len K2)) -> pNat Bs ->
+  fg_seg w (ws_app A1 A2) (ws_app K1 K2) Bs $;
+axiom fg_segCopy (w e: set) (A K S T: class) {j x: set}: $ fg_seg w A K S -> pNat S -> pNat T ->
+  A. j A. x (word_below (ws_len K) j -> fe_cl w fe_hOS (pAdd S j) x -> fe_cl e fe_hOS (pAdd T j) x) -> fg_seg e A K T $;
+--| Locals
+axiom fg_locsLen (w: set) (L V Fp: class): $ fg_locs w L V Fp -> fg_stk L V /\ ws_len V = ws_len L $;
+axiom fg_locsRead (w: set) (L V Fp I T: class): $ fg_locs w L V Fp -> ws_nth L I T ->
+  fg_vt T (ws_at V I) /\ paLT I (ws_len V) /\ fe_cl w fe_hOS (pAdd Fp I) (fg_word T (ws_at V I)) $;
+axiom fg_locsWrite (w e: set) (L V Fp I T X: class): $ fg_locs w L V Fp -> ws_nth L I T -> fg_vt T X -> pNat Fp ->
+  fe_up w fe_hOS (pAdd Fp I) (fg_word T X) e -> fg_locs e L (seq_write V I (bytes_one X) (ms mz)) Fp $;
+--| Locals of a callee: its arguments `Ka` (stack order, at most one) where the caller left them, then zeros
+axiom fg_locsCall (w: set) (P Lc Ka Ob: class) {j: set}: $ ws_sig P -> ws_tys Lc -> fg_seg w P Ka Ob -> pNat Ob ->
+  A. j (word_below (ws_len Lc) j -> fe_cl w fe_hOS (pAdd (pAdd Ob (ws_len P)) j) mz) ->
+  fg_locs w (ws_app P Lc) (ws_app (ws_rev Ka) (seq_rep mz (ws_len Lc))) Ob $;
+
+--| Label contexts
+axiom fg_lctxBase (M D Fn Tb Cm: class) (w: set) (Cpb B0: class): $ pNat Cpb -> pNat B0 -> ws_tys (ws_results Fn) ->
+  fg_lctx M D Fn Tb Cm w Cpb B0 mz (seq_cons (ws_results Fn) bytes_empty) (ws_results Fn) Cpb B0 $;
+axiom fg_lctxNil (M D Fn Tb Cm: class) (w: set) (Cpb B0 G Z Cp Bt: class): $ fg_lctx M D Fn Tb Cm w Cpb B0 mz G Z Cp Bt ->
+  G = seq_cons (ws_results Fn) bytes_empty /\ Z = ws_results Fn /\ Cp = Cpb /\ Bt = B0 $;
+axiom fg_lctxPush (M D Fn Tb Cm: class) (w: set) (Cpb B0 Ls G Z Cp Bt X T Zi O H Q: class):
+  $ fg_lctx M D Fn Tb Cm w Cpb B0 Ls G Z Cp Bt -> ws_isSet X -> ws_isSet T -> ws_isSet Zi -> ws_isSet O -> ws_isSet H ->
+    ws_isSet Q -> fg_lok M D Fn Tb Cm w G Z Cp Bt X T Zi O H Q ->
+    fg_lctx M D Fn Tb Cm w Cpb B0 (ws_cons X Ls) (seq_cons T G) Zi (ms Cp) (pAdd Bt (ws_len (ws_lOuter X))) $;
+axiom fg_lctxPop (M D Fn Tb Cm: class) (w: set) (Cpb B0 Ls G Z Cp Bt: class) {g z cp bt t o h q: set}:
+  $ fg_lctx M D Fn Tb Cm w Cpb B0 Ls G Z Cp Bt -> ~ Ls = mz -> E. g E. z E. cp E. bt E. t E. o E. h E. q (
+    Ls = ws_cons (ws_fst Ls) (ws_snd Ls) /\ G = seq_cons t g /\ Cp = ms cp /\ Bt = pAdd bt (ws_len (ws_lOuter (ws_fst Ls))) /\
+    fg_lctx M D Fn Tb Cm w Cpb B0 (ws_snd Ls) g z cp bt /\ fg_lok M D Fn Tb Cm w g z cp bt (ws_fst Ls) t Z o h q) $;
+axiom fg_lctxNum (M D Fn Tb Cm: class) (w: set) (Cpb B0 Ls G Z Cp Bt: class): $ fg_lctx M D Fn Tb Cm w Cpb B0 Ls G Z Cp Bt ->
+  pNat Cpb -> pNat B0 -> ws_tys (ws_results Fn) -> pNat Cp /\ pNat Bt /\ ws_le Cpb Cp /\ ws_le B0 Bt /\ fg_isSeq G /\ ws_tys Z /\
+  pAdd Cp (ms mz) = pAdd Cpb (ws_len G) /\ (~ Ls = mz -> ws_le Cp Cm) $;
+
+--| Frame contexts
+axiom fg_fctxBase (M B D: class) (w: set): $ fg_fctx M B D w mz mz mz mz mz $;
+axiom fg_fctxNil (M B D: class) (w: set) (Fn Fp Cpb U: class): $ fg_fctx M B D w mz Fn Fp Cpb U ->
+  Fn = mz /\ Fp = mz /\ Cpb = mz /\ U = mz $;
+axiom fg_fctxPush (M B D: class) (w: set) (Fs Fn Fp Cpb U X Gn Gp Gc Gu: class): $ fg_fctx M B D w Fs Fn Fp Cpb U ->
+  ws_isSet X -> ws_isSet Gn -> ws_isSet Gp -> ws_isSet Gc -> ws_isSet Gu -> fg_fok M B D w Fs Fn Fp Cpb U X Gn Gp Gc Gu ->
+  fg_fctx M B D w (ws_cons X Fs) Gn Gp Gc Gu $;
+axiom fg_fctxPop (M B D: class) (w: set) (Fs Gn Gp Gc Gu: class) {fn fp cb u: set}: $ fg_fctx M B D w Fs Gn Gp Gc Gu ->
+  ~ Fs = mz -> E. fn E. fp E. cb E. u (Fs = ws_cons (ws_fst Fs) (ws_snd Fs) /\ fg_fctx M B D w (ws_snd Fs) fn fp cb u /\
+    fg_fok M B D w (ws_snd Fs) fn fp cb u (ws_fst Fs) Gn Gp Gc Gu) $;
+axiom fg_fctxNum (M B D: class) (w: set) (Fs Fn Fp Cpb U: class): $ fg_fctx M B D w Fs Fn Fp Cpb U -> pNat B ->
+  pNat Fp /\ pNat Cpb /\ pNat U /\ ws_le U B $;
+
+--| Numbers
+axiom fg_roomW64 (M B D X: class): $ fg_room M B D -> pNat X -> ws_le X B -> ws_w64 X $;
+axiom fg_roomCp (M B D X U: class): $ fg_room M B D -> pNat X -> pNat U -> ws_le X (pMul (ms D) U) -> ws_le U B -> ws_w64 X $;
+axiom fg_roomCost (M B D U F: class): $ fg_room M B D -> fg_fnOf M F -> pNat U -> ws_le U B ->
+  ws_w64 (ws_cost F) /\ ws_w64 (fe_costM1 F) /\ ws_w64 (pAdd U (fe_costM1 F)) /\ pAdd (fe_costM1 F) (ms mz) = ws_cost F $;
+axiom fg_tbCost (Fn Fp: class): $ pNat Fp -> fg_isSeq (ws_params Fn) -> fg_isSeq (ws_locals Fn) -> pNat (ws_peak Fn) ->
+  pAdd (fg_tb Fn Fp) c2 = pAdd Fp (ws_cost Fn) $;

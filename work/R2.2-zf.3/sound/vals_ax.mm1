@@ -1,0 +1,63 @@
+import "defs.mm1";
+-- Development stub of vals.mm1: the frozen statements as axioms
+
+--| Components of a set pair are sets
+axiom ws_fstSet (P: class): $ ws_isSet P -> ws_isSet (ws_fst P) $;
+axiom ws_sndSet (P: class): $ ws_isSet P -> ws_isSet (ws_snd P) $;
+axiom ws_prSetL (A B: class): $ ws_isSet (ws_pr A B) -> ws_isSet A $;
+axiom ws_prSetR (A B: class): $ ws_isSet (ws_pr A B) -> ws_isSet B $;
+--| Value typing
+axiom ws_vrelAt (t x: set): $ iterEdge t x ws_vrel <-> ws_vt t x $;
+axiom ws_vtNat (T X: class): $ ws_vt T X -> pNat X $;
+axiom ws_vtSet (T X: class): $ ws_vt T X -> ws_isSet X $;
+axiom ws_vtTy (T X: class): $ ws_vt T X -> T e. ws_types $;
+axiom ws_vt32 (X: class): $ ws_w32 X -> ws_vt mz X $;
+axiom ws_vt64 (X: class): $ ws_w64 X -> ws_vt (ms mz) X $;
+axiom ws_vtI32 (X: class): $ ws_vt mz X -> ws_w32 X $;
+axiom ws_vtI64 (X: class): $ ws_vt (ms mz) X -> ws_w64 X $;
+axiom ws_vtZero (T: class): $ T e. ws_types -> ws_vt T mz $;
+--| Type lists
+axiom ws_tysEmpty: $ ws_tys bytes_empty $;
+axiom ws_tysSeq (A: class): $ ws_tys A -> seq_of A (ws_len A) seq_univ $;
+axiom ws_tysSet (A: class): $ ws_tys A -> ws_isSet A $;
+axiom ws_tysCons (T A: class): $ T e. ws_types -> ws_tys A -> ws_tys (seq_cons T A) $;
+axiom ws_tysApp (A B: class): $ ws_tys A -> ws_tys B -> ws_tys (ws_app A B) $;
+axiom ws_tysRev (A: class): $ ws_tys A -> ws_tys (ws_rev A) $;
+axiom ws_lenRev (A: class): $ ws_tys A -> ws_len (ws_rev A) = ws_len A $;
+axiom ws_revRev (A: class): $ ws_tys A -> ws_rev (ws_rev A) = A $;
+axiom ws_appCons (X A B N V: class): $ ws_isSet X -> ws_tys A -> seq_of B N V ->
+  ws_app (seq_cons X A) B = seq_cons X (ws_app A B) $;
+axiom ws_appAssoc (A B C N V: class): $ ws_tys A -> ws_tys B -> seq_of C N V ->
+  ws_app (ws_app A B) C = ws_app A (ws_app B C) $;
+--| Typed stacks
+axiom ws_stkSeq (A K: class): $ ws_stk A K -> seq_of K (ws_len A) seq_univ $;
+axiom ws_stkTys (A K: class): $ ws_stk A K -> ws_tys A $;
+axiom ws_stkLen (A K: class): $ ws_stk A K -> ws_len K = ws_len A $;
+axiom ws_stkSet (A K: class): $ ws_stk A K -> ws_isSet K $;
+axiom ws_stkEmpty: $ ws_stk bytes_empty bytes_empty $;
+axiom ws_stkCons (T X A K: class): $ ws_vt T X -> ws_stk A K -> ws_stk (seq_cons T A) (seq_cons X K) $;
+axiom ws_stkUncons (T A K: class): $ ws_stk (seq_cons T A) K -> ws_isSet T -> ws_tys A ->
+  K = seq_cons (ws_at K mz) (ws_pop K) /\ ws_vt T (ws_at K mz) /\ ws_stk A (ws_pop K) $;
+axiom ws_stkApp (A K B J: class): $ ws_stk A K -> ws_stk B J -> ws_stk (ws_app A B) (ws_app K J) $;
+axiom ws_stkSplit (A B K: class): $ ws_tys A -> ws_tys B -> ws_stk (ws_app A B) K ->
+  ws_stk A (seq_take K (ws_len A)) /\ ws_stk B (seq_drop K (ws_len A)) /\
+  K = ws_app (seq_take K (ws_len A)) (seq_drop K (ws_len A)) $;
+axiom ws_stkRev (A K: class): $ ws_stk A K -> ws_stk (ws_rev A) (ws_rev K) $;
+axiom ws_stkAt (A K I T: class): $ ws_stk A K -> ws_nth A I T -> ws_vt T (ws_at K I) $;
+axiom ws_stkWrite (A K I T X: class): $ ws_stk A K -> ws_nth A I T -> ws_vt T X ->
+  ws_stk A (seq_write K I (bytes_one X) (ms mz)) $;
+axiom ws_stkRep (A: class): $ ws_tys A -> ws_stk A (seq_rep mz (ws_len A)) $;
+--| Instruction results are values
+axiom ws_w32Add (A B: class): $ ws_w32 A -> ws_w32 B -> ws_w32 (ws_add32 A B) $;
+axiom ws_w32Sub (A B: class): $ ws_w32 A -> ws_w32 B -> ws_w32 (ws_sub32 A B) $;
+axiom ws_w64Add (A B: class): $ ws_w64 A -> ws_w64 B -> ws_w64 (ws_add64 A B) $;
+axiom ws_w64Sub (A B: class): $ ws_w64 A -> ws_w64 B -> ws_w64 (ws_sub64 A B) $;
+axiom ws_w32Eq (A B: class): $ ws_w32 A -> ws_w32 B -> ws_w32 (ws_eq32 A B) $;
+axiom ws_w32Eq64 (A B: class): $ ws_w64 A -> ws_w64 B -> ws_w32 (ws_eq64 A B) $;
+axiom ws_w32Eqz (A: class): $ ws_w32 A -> ws_w32 (ws_eqz32 A) $;
+axiom ws_w32Eqz64 (A: class): $ ws_w64 A -> ws_w32 (ws_eqz64 A) $;
+axiom ws_w32Zero: $ ws_w32 mz $;
+axiom ws_w64Zero: $ ws_w64 mz $;
+axiom ws_w32M32: $ ws_w32 ws_m32 $;
+axiom ws_w32Octet (S N I: class): $ bytes_seq S N -> pNat I -> paLT I N -> ws_w32 (ws_at S I) $;
+axiom ws_w32Pages (P: class): $ pNat P -> ws_le P u10000 -> ws_w32 P $;

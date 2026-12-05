@@ -1,0 +1,15 @@
+import "calls.mm0";
+theorem ws_pRet (M B Root L R G Z W Ls Fs Mem Kr K Bc V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tRet V) Bc) Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem ->
+  ws_stk (ws_app R K) Kr -> ws_tys K ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tRet V) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pEnd (M B Root L R G Z W Ls Fs Mem Kr U0: class):
+  $ ws_isSet (ws_run mz Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem -> ws_stk Z Kr ->
+  ws_sty M Root (ws_next M B (ws_run mz Kr W Ls Fs U0 Mem)) $;
+theorem ws_pRootEnd (M B Root Kr W U0 Mem: class):
+  $ ws_isSet (ws_run mz Kr W mz mz U0 Mem) -> ws_stk Root Kr -> ws_memInv M Mem ->
+  ws_sty M Root (ws_next M B (ws_run mz Kr W mz mz U0 Mem)) $;
+theorem ws_pBr (M B Root L R G Z W Ls Fs Mem Kr K Bc V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tBr V) Bc) Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem ->
+  ws_nth G V Fl -> ws_stk (ws_app Fl K) Kr -> ws_tys K ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tBr V) Bc) Kr W Ls Fs U0 Mem)) $;

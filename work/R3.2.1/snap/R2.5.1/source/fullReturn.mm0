@@ -1,0 +1,8 @@
+import "hosts.mm0";
+
+theorem out_fitsNotErrno (R:class): $ sys_fits R -> ~ sys_errno R $;
+theorem out_countNotErrno (N R:class): $ sys_fits N -> sys_count N R -> ~ sys_errno R $;
+theorem out_fullReturn (B N D:class): $ sys_response B N N D -> D = B $;
+theorem out_helloFullReturn (n:set) (D:class): $ n = img_12 -> sys_response img_hello n img_12 D -> D = img_hello $;
+theorem out_headFullReturn (n:set) (D:class): $ n = img_5 -> sys_response img_head n img_5 D -> D = img_head $;
+theorem out_tailFullReturn (n:set) (D:class): $ n = img_5 -> sys_response img_tail n img_5 D -> D = img_tail $;

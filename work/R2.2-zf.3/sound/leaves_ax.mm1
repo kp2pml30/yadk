@@ -1,0 +1,121 @@
+import "defs.mm1";
+-- Development stub of the leaf modules (arith.mm1, calls.mm1, branch.mm1, blocks.mm1): frozen statements as axioms
+-- Non-control instructions (arith.mm1 unless noted): one leaf per `ws_effect` disjunct
+
+axiom ws_pC32 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tC32 /\ ws_w32 V /\ N = bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pC64 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tC64 /\ ws_w64 V /\ N = bytes_empty /\ U = seq_cons (ms mz) bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pA32 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tA32 /\ V = mz /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pA64 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tA64 /\ V = mz /\ N = seq_cons (ms mz) (seq_cons (ms mz) bytes_empty) /\ U = seq_cons (ms mz) bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pS32 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tS32 /\ V = mz /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pS64 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tS64 /\ V = mz /\ N = seq_cons (ms mz) (seq_cons (ms mz) bytes_empty) /\ U = seq_cons (ms mz) bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pE32 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tE32 /\ V = mz /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pE64 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tE64 /\ V = mz /\ N = seq_cons (ms mz) (seq_cons (ms mz) bytes_empty) /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pZ32 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tZ32 /\ V = mz /\ N = seq_cons mz bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pZ64 (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tZ64 /\ V = mz /\ N = seq_cons (ms mz) bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pGet (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tGet /\ ws_nth L V Fl /\ N = bytes_empty /\ U = seq_cons Fl bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pSet (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tSet /\ ws_nth L V Fl /\ N = seq_cons Fl bytes_empty /\ U = bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pLoad (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tLoad /\ ws_fst V = mz /\ ws_w32 (ws_snd V) /\ N = seq_cons mz bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pStore (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tStore /\ ws_fst V = mz /\ ws_w32 (ws_snd V) /\ N = seq_cons mz (seq_cons mz bytes_empty) /\ U = bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pSize (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tSize /\ V = mz /\ N = bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pGrow (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tGrow /\ V = mz /\ N = seq_cons mz bytes_empty /\ U = seq_cons mz bytes_empty) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+-- calls.mm1
+axiom ws_pBrIf (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tBrIf /\ ws_nth G V Fl /\ N = seq_cons mz Fl /\ U = Fl) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pCall (M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc ->
+  (O = ws_tCall /\ ws_nth (ws_funcs M) V Fl /\ N = ws_rev (ws_params Fl) /\ U = ws_rev (ws_results Fl)) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pTail (M B Root L R G Z W Ls Fs Mem Kr K Bc V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tTail V) Bc) Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem ->
+  ws_nth (ws_funcs M) V Fl -> ws_rev (ws_results Fl) = R -> ws_stk (ws_app (ws_rev (ws_params Fl)) K) Kr -> ws_tys K ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tTail V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pRootCall (M B Root Kr W U0 Mem: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tCall mz) mz) Kr W mz mz U0 Mem) -> ws_valid M ->
+  ws_stk (ws_rev (ws_params (ws_f0 M))) Kr -> Root = ws_rev (ws_results (ws_f0 M)) -> ws_memInv M Mem ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tCall mz) mz) Kr W mz mz U0 Mem)) $;
+-- branch.mm1: label pops and returns
+axiom ws_pRet (M B Root L R G Z W Ls Fs Mem Kr K Bc V U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tRet V) Bc) Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem ->
+  ws_stk (ws_app R K) Kr -> ws_tys K ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tRet V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pBr (M B Root L R G Z W Ls Fs Mem Kr K Bc V Fl U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tBr V) Bc) Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem ->
+  ws_nth G V Fl -> ws_stk (ws_app Fl K) Kr -> ws_tys K ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tBr V) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pEnd (M B Root L R G Z W Ls Fs Mem Kr U0: class):
+  $ ws_isSet (ws_run mz Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem -> ws_stk Z Kr ->
+  ws_sty M Root (ws_next M B (ws_run mz Kr W Ls Fs U0 Mem)) $;
+axiom ws_pRootEnd (M B Root Kr W U0 Mem: class):
+  $ ws_isSet (ws_run mz Kr W mz mz U0 Mem) -> ws_stk Root Kr -> ws_memInv M Mem ->
+  ws_sty M Root (ws_next M B (ws_run mz Kr W mz mz U0 Mem)) $;
+-- blocks.mm1: label pushes
+axiom ws_pBlock (M B Root L R G Z W Ls Fs Mem Kr K Bc Ps Rs Body H Q U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tBlock (ws_pr (ws_pr Ps Rs) Body)) Bc) Kr W Ls Fs U0 Mem) ->
+  ws_guest M Root L R G Z W Ls Fs Mem -> ws_tys Ps -> ws_tys Rs -> ws_stk (ws_app (ws_rev Ps) K) Kr -> ws_tys K ->
+  ws_der (ws_funcs M) L R (ws_jdg (seq_cons (ws_rev Rs) G) Body mz (ws_rev Ps) (ws_rev Rs) H) ->
+  ws_der (ws_funcs M) L R (ws_jdg G Bc mz (ws_app (ws_rev Rs) K) Z Q) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tBlock (ws_pr (ws_pr Ps Rs) Body)) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pLoop (M B Root L R G Z W Ls Fs Mem Kr K Bc Ps Rs Body H Q U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tLoop (ws_pr (ws_pr Ps Rs) Body)) Bc) Kr W Ls Fs U0 Mem) ->
+  ws_guest M Root L R G Z W Ls Fs Mem -> ws_tys Ps -> ws_tys Rs -> ws_stk (ws_app (ws_rev Ps) K) Kr -> ws_tys K ->
+  ws_der (ws_funcs M) L R (ws_jdg (seq_cons (ws_rev Ps) G) Body mz (ws_rev Ps) (ws_rev Rs) H) ->
+  ws_der (ws_funcs M) L R (ws_jdg G Bc mz (ws_app (ws_rev Rs) K) Z Q) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tLoop (ws_pr (ws_pr Ps Rs) Body)) Bc) Kr W Ls Fs U0 Mem)) $;
+axiom ws_pIf (M B Root L R G Z W Ls Fs Mem Kr K Bc Ps Rs Fl H J Q U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tIf (ws_pr (ws_pr Ps Rs) Fl)) Bc) Kr W Ls Fs U0 Mem) ->
+  ws_guest M Root L R G Z W Ls Fs Mem -> ws_tys Ps -> ws_tys Rs ->
+  ws_stk (ws_app (seq_cons mz (ws_rev Ps)) K) Kr -> ws_tys K ->
+  ws_der (ws_funcs M) L R (ws_jdg (seq_cons (ws_rev Rs) G) (ws_fst Fl) mz (ws_rev Ps) (ws_rev Rs) H) ->
+  ws_der (ws_funcs M) L R (ws_jdg (seq_cons (ws_rev Rs) G) (ws_snd Fl) mz (ws_rev Ps) (ws_rev Rs) J) ->
+  ws_der (ws_funcs M) L R (ws_jdg G Bc mz (ws_app (ws_rev Rs) K) Z Q) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tIf (ws_pr (ws_pr Ps Rs) Fl)) Bc) Kr W Ls Fs U0 Mem)) $;

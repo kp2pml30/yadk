@@ -1,0 +1,21 @@
+import "branch.mm0";
+theorem ws_pBlock (M B Root L R G Z W Ls Fs Mem Kr K Bc Ps Rs Body H Q U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tBlock (ws_pr (ws_pr Ps Rs) Body)) Bc) Kr W Ls Fs U0 Mem) ->
+  ws_guest M Root L R G Z W Ls Fs Mem -> ws_tys Ps -> ws_tys Rs -> ws_stk (ws_app (ws_rev Ps) K) Kr -> ws_tys K ->
+  ws_der (ws_funcs M) L R (ws_jdg (seq_cons (ws_rev Rs) G) Body mz (ws_rev Ps) (ws_rev Rs) H) ->
+  ws_der (ws_funcs M) L R (ws_jdg G Bc mz (ws_app (ws_rev Rs) K) Z Q) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tBlock (ws_pr (ws_pr Ps Rs) Body)) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pLoop (M B Root L R G Z W Ls Fs Mem Kr K Bc Ps Rs Body H Q U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tLoop (ws_pr (ws_pr Ps Rs) Body)) Bc) Kr W Ls Fs U0 Mem) ->
+  ws_guest M Root L R G Z W Ls Fs Mem -> ws_tys Ps -> ws_tys Rs -> ws_stk (ws_app (ws_rev Ps) K) Kr -> ws_tys K ->
+  ws_der (ws_funcs M) L R (ws_jdg (seq_cons (ws_rev Ps) G) Body mz (ws_rev Ps) (ws_rev Rs) H) ->
+  ws_der (ws_funcs M) L R (ws_jdg G Bc mz (ws_app (ws_rev Rs) K) Z Q) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tLoop (ws_pr (ws_pr Ps Rs) Body)) Bc) Kr W Ls Fs U0 Mem)) $;
+theorem ws_pIf (M B Root L R G Z W Ls Fs Mem Kr K Bc Ps Rs Fl H J Q U0: class):
+  $ ws_isSet (ws_run (ws_cons (ws_inst ws_tIf (ws_pr (ws_pr Ps Rs) Fl)) Bc) Kr W Ls Fs U0 Mem) ->
+  ws_guest M Root L R G Z W Ls Fs Mem -> ws_tys Ps -> ws_tys Rs ->
+  ws_stk (ws_app (seq_cons mz (ws_rev Ps)) K) Kr -> ws_tys K ->
+  ws_der (ws_funcs M) L R (ws_jdg (seq_cons (ws_rev Rs) G) (ws_fst Fl) mz (ws_rev Ps) (ws_rev Rs) H) ->
+  ws_der (ws_funcs M) L R (ws_jdg (seq_cons (ws_rev Rs) G) (ws_snd Fl) mz (ws_rev Ps) (ws_rev Rs) J) ->
+  ws_der (ws_funcs M) L R (ws_jdg G Bc mz (ws_app (ws_rev Rs) K) Z Q) ->
+  ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tIf (ws_pr (ws_pr Ps Rs) Fl)) Bc) Kr W Ls Fs U0 Mem)) $;

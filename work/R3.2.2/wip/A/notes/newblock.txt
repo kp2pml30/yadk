@@ -1,0 +1,94 @@
+do {
+  -- `~ X = Y` for the first octet of a REX form with bits `bh`, `ch` and a one-octet opcode `y`
+  (def (a64-rexNe bh ch y) (list 'a64o_geNe (a64-nat {y - 80}) (a64-nat y) (a64-add 80 {y - 80}) (list 'a64o_rexLt bh ch)))
+  -- `~ a64_rex R B = x_escape`
+  (def (a64-rexEsc bh ch) (list 'a64o_belowNe (a64-nat 15) (a64-lt 15 72) (list 'Lsyl 'anl (list 'a64o_rexV bh ch))))
+  -- the body of a branch `E. v1 ... (body)`, given a proof `pf` of `G /\ body -> Q`
+  (def (a64-eexs vs e) (if (null? vs) e (list '!! 'eex (hd vs) (a64-eexs (tl vs) e))))
+  (def (a64-under vs pf) (if (null? vs) (list 'exp pf)
+    (list 'Lcom12 (a64-eexs vs (list 'Lcom12 (list 'exp pf))))))
+  -- Branches of `a64_ins` in order: variables, first octet (`(rex bh ch)` or a number) and its projection, second octet
+  -- (`(mi nl)`, a number or `()`) and its projection; projections act on `G /\ body`
+  (def a64-rx4 (list 'rex '(Lsyl anll (Lsyl anl anr)) '(Lsyl anrl (Lsyl anl anr))))
+  (def a64-o0r '(Lsyl anll (Lsyl anr anr)))
+  (def a64-o1r '(Lsyl anlr (Lsyl anr anr)))
+  (def (a64-br j) (match j
+    [0 (list '(h l) (list 'rex '(La1i (orl mEqId)) '(Lsyl anl (Lsyl anl anr))) a64-o0r
+      (list 'mi '(Lsyl anl (Lsyl anr (Lsyl anl anr)))) a64-o1r)]
+    [1 (list '(a b c d) a64-rx4 a64-o0r 137 a64-o1r)]
+    [2 (list '(a b c d) a64-rx4 a64-o0r 1 a64-o1r)]
+    [3 (list '(a b c d) a64-rx4 a64-o0r 41 a64-o1r)]
+    [4 (list () 227 '(Lsyl anll anr) () ())]
+    [5 (list () 255 '(Lsyl anll anr) 225 '(Lsyl anlr anr))]
+    [6 (list () 144 '(Lsyl anl anr) () ())]))
+  (def (a64-isrex x) (not (number? x)))
+  -- `G /\ body -> Z` for a branch `br` whose octets differ from the target `tg` = (first, its proof, second, its proof)
+  (def (a64-clashPf br tg) (match br [(vs b0 p0 b1 p1) (match tg [(t0 q0 t1 q1)
+    (let ([q0 (list 'anwl q0)] [q1 (list 'anwl q1)]
+          [cl (fn (hx hy ne) (list 'a64o_clash hx hy ne))]
+          [below (fn (x nv) (list 'a64o_belowNe (a64-nat x) (a64-lt x 184) nv))])
+      (if (and (a64-isrex b0) (a64-isrex t0))
+        (if (number? b1)
+          (if (number? t1) (cl p1 q1 (list 'La1i (a64-ne b1 t1)))
+            (match t1 [('mi nl) (cl q1 p1 (below b1 (list 'anwl nl)))]))
+          (match b1 [('mi nl) (cl p1 q1 (below t1 nl))]))
+        (if (a64-isrex b0) (match b0 [('rex bh ch) (cl p0 q0 (a64-rexNe bh ch t0))])
+          (if (a64-isrex t0) (match t0 [('rex bh ch) (cl q0 p0 (a64-rexNe (list 'anwl bh) (list 'anwl ch) b0))])
+            (cl p0 q0 (list 'La1i (a64-ne b0 t0)))))))])]))
+  (def (a64-path k pf) (match k
+    [0 (list 'orld (list 'orld pf))] [1 (list 'orld (list 'orrd pf))]
+    [2 (list 'orrd (list 'orld (list 'orld pf)))] [3 (list 'orrd (list 'orld (list 'orrd pf)))]
+    [4 (list 'orrd (list 'orrd (list 'orld pf)))] [5 (list 'orrd (list 'orrd (list 'orrd (list 'orld pf))))]
+    [6 (list 'orrd (list 'orrd (list 'orrd (list 'orrd pf))))]))
+  -- `a64_ins <-> spec` for target form `k` with `n` hypotheses: `hit` proves the spec from the body, `intro` the converse
+  (def (a64-insPf k n tg hit intro)
+    (let ([b (fn (j) (match (a64-br j) [(vs b0 p0 b1 p1) (a64-under vs (if {j = k} hit (a64-clashPf (a64-br j) tg)))]))])
+      (fresh (a64-exp n (list 'ibid
+        (list 'eord (list 'eord (b 0) (b 1)) (list 'eord (list 'eord (b 2) (b 3)) (list 'eord (b 4) (list 'eord (b 5) (b 6)))))
+        (list 'exp (a64-path k intro)))))))
+  -- REX forms `MOV r/m64, r64`, `ADD`, `SUB` (`k` = 1, 2, 3; second octet `y`) with spec tail congruence `tc`
+  (def (a64-rexIns k y tc)
+    (let ([g (fn (i) (a64-pj i 7))] [gu (fn (i) (list 'anwl (a64-pj i 7)))]
+          [rx '(a64o_rexInj (Lsyl anll (Lsyl anl anr)) (Lsyl anrl (Lsyl anl anr)) ,(gu 1) ,(gu 3)
+            (a64o_atFun (Lsyl anll (Lsyl anr anr)) ,(gu 5)))]
+          [mx '(a64o_modrmInj (Lsyl anlr (Lsyl anl anr)) (Lsyl anrr (Lsyl anl anr)) ,(gu 2) ,(gu 4)
+            (a64o_atFun (Lsyl anrl (Lsyl anr anr)) ,(gu 7)))]
+          [hit '(iand (Lsyl anl (Lsyl anrr (Lsyl anr anr)))
+            (mpbid ,(tc '(a64c_gprD (Lsyl anr ,rx) (Lsyl anr ,mx)) '(a64c_gprD (Lsyl anl ,rx) (Lsyl anl ,mx)))
+              (Lsyl anr (Lsyl anrr (Lsyl anr anr)))))]
+          [L (fn (i) (a64-up (g i) 5))] [eq (fn (j) (list 'Lsyl 'anr (a64-up 'anr j)))]
+          [ea (eq 3)] [eb (eq 2)] [ec (eq 1)] [ed (eq 0)] [spec (a64-up 'anr 4)]
+          [body '(iand (iand (iand (mpbird (a64c_bitD ,ea) ,(L 1)) (mpbird (a64c_lowD ,eb) ,(L 2)))
+              (iand (mpbird (a64c_bitD ,ec) ,(L 3)) (mpbird (a64c_lowD ,ed) ,(L 4))))
+            (iand (iand (mpbird (a64c_atBD (a64c_rexD ,ea ,ec)) ,(L 5)) ,(L 6))
+              (iand (mpbird (a64c_atBD (a64c_modrmD ,eb ,ed)) ,(L 7)) (iand (Lsyl anl ,spec)
+                (mpbird ,(tc '(a64c_gprD ,ec ,ed) '(a64c_gprD ,ea ,eb)) (Lsyl anr ,spec))))))]
+          [nat (fn (i) (list 'Lsyl 'anl (list 'a64o_bit (g i))))]
+          [intro '(!! opsUseNat a ,(a64-up (nat 1) 1) @ !! opsUseNat b ,(a64-up '(Lsyl anl ,(g 2)) 2) @
+            !! opsUseNat c ,(a64-up (nat 3) 3) @ !! opsUseNat d ,(a64-up '(Lsyl anl ,(g 4)) 4) @
+            Lsyl (!! iex a) @ Lsyl (!! iex b) @ Lsyl (!! iex c) @ Lsyl (!! iex d) ,body)])
+      (a64-insPf k 7 (list (list 'rex (g 1) (g 3)) (g 5) y (g 6)) hit intro)))
+  (def a64-id '(La1i mEqId))
+};
+--| `MOV r/m64, r64` at `P` steps exactly as `a64_movR` with these fields
+theorem a64i_movR (M A B C D P R N S: class): $ a64_bit A -> a64_low B -> a64_bit C -> a64_low D ->
+  a64_at M P mz (a64_rex A C) -> a64_at M P u1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u2)))))) -> a64_at M P u2 (a64_modrm B D) ->
+  (a64_ins M P R N S <-> (N = pAdd P (Tb1 u1) /\ x_movEffect R S (a64_gpr C D) (x_reg R (a64_gpr A B)))) $ =
+  (a64-rexIns 1 137 (fn (x y) '(a64c_effD ,a64-id ,a64-id ,x (Lsyl x_atCong ,y))));
+--| `ADD r/m64, r64` at `P` steps exactly as `a64_add` with these fields
+theorem a64i_add (M A B C D P R N S: class): $ a64_bit A -> a64_low B -> a64_bit C -> a64_low D ->
+  a64_at M P mz (a64_rex A C) -> a64_at M P u1 u1 -> a64_at M P u2 (a64_modrm B D) ->
+  (a64_ins M P R N S <-> (N = pAdd P (Tb1 u1) /\
+    a64_arith R S (a64_gpr C D) (a64_wrap (pAdd (x_reg R (a64_gpr C D)) (x_reg R (a64_gpr A B)))))) $ =
+  (a64-rexIns 2 1 (fn (x y) '(a64c_arithD ,a64-id ,a64-id ,x
+    (Lsyl a64_wrapCong (Taddeqd (Lsyl x_atCong ,x) (Lsyl x_atCong ,y))))));
+--| `SUB r/m64, r64` at `P` steps exactly as `a64_sub` with these fields
+theorem a64i_sub (M A B C D P R N S: class): $ a64_bit A -> a64_low B -> a64_bit C -> a64_low D ->
+  a64_at M P mz (a64_rex A C) -> a64_at M P u1 (Tb1 (Tb0 (Tb0 (Tb1 u2)))) -> a64_at M P u2 (a64_modrm B D) ->
+  (a64_ins M P R N S <-> (N = pAdd P (Tb1 u1) /\
+    (a64_arith R S (a64_gpr C D) (x_reg S (a64_gpr C D)) /\ (x_word (x_reg S (a64_gpr C D)) /\
+     a64_wrap (pAdd (x_reg R (a64_gpr A B)) (x_reg S (a64_gpr C D))) = a64_wrap (x_reg R (a64_gpr C D)))))) $ =
+  (a64-rexIns 3 41 (fn (x y) '(aneqd (a64c_arithD ,a64-id ,a64-id ,x (Lsyl x_atCong ,x))
+    (aneqd (Lsyl hWordCong (Lsyl x_atCong ,x))
+      (Teqeqd (Lsyl a64_wrapCong (Taddeqd (Lsyl x_atCong ,y) (Lsyl x_atCong ,x))) (Lsyl a64_wrapCong (Lsyl x_atCong ,x)))))));
+

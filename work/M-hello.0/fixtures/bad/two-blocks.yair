@@ -1,0 +1,7 @@
+memory m = [61]
+block b {
+	exit 0
+}
+block c {
+	exit 0
+}

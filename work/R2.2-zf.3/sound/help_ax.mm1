@@ -1,0 +1,22 @@
+import "defs.mm1";
+-- Development stub of help.mm1: the frozen statements as axioms
+
+--| Introductions of the five forms of `ws_sty`
+axiom ws_styRootCall (M Root K W U Mem: class): $ ws_isSet (ws_run (ws_cons (ws_inst ws_tCall mz) mz) K W mz mz U Mem) ->
+  ws_valid M -> ws_stk (ws_rev (ws_params (ws_f0 M))) K -> Root = ws_rev (ws_results (ws_f0 M)) -> ws_memInv M Mem ->
+  ws_sty M Root (ws_run (ws_cons (ws_inst ws_tCall mz) mz) K W mz mz U Mem) $;
+axiom ws_styRootEnd (M Root K W U Mem: class): $ ws_isSet (ws_run mz K W mz mz U Mem) -> ws_stk Root K -> ws_memInv M Mem ->
+  ws_sty M Root (ws_run mz K W mz mz U Mem) $;
+axiom ws_styGuest (M Root L R G Z W Ls Fs Mem C A K U: class): $ ws_isSet (ws_run C K W Ls Fs U Mem) ->
+  ws_guest M Root L R G Z W Ls Fs Mem -> ws_ctype (ws_funcs M) L R G C A Z -> ws_stk A K -> ws_sty M Root (ws_run C K W Ls Fs U Mem) $;
+axiom ws_styOk (M Root K Mem: class): $ ws_isSet (ws_ok K Mem) -> ws_stk Root K -> ws_memInv M Mem -> ws_sty M Root (ws_ok K Mem) $;
+axiom ws_styBudget (M Root Mem: class): $ ws_isSet Mem -> ws_memInv M Mem -> ws_sty M Root (ws_budget Mem) $;
+axiom ws_styBounds (M Root Mem: class): $ ws_isSet Mem -> ws_memInv M Mem -> ws_sty M Root (ws_bounds Mem) $;
+--| Returning `R ++ K` operands to the top frame gives a typed state
+axiom ws_hReturn (M Root R K Kr Fs Mem: class): $ ws_isSet Kr -> ws_isSet Mem -> ws_valid M -> ~ Fs = mz ->
+  ws_fctx M Root Fs R -> ws_stk (ws_app R K) Kr -> ws_tys K -> ws_memInv M Mem -> ws_sty M Root (ws_return Kr Fs Mem) $;
+--| Entering function `Fn` (table entry `I`) on frames `Fs` typed for its results, with arguments `Ka` (stack order)
+axiom ws_hEntry (M Root I Fn Fs Ka U Mem: class): $ ws_isSet Fs -> ws_isSet U -> ws_isSet Mem -> ws_valid M ->
+  ws_nth (ws_funcs M) I Fn -> ~ Fs = mz -> ws_fctx M Root Fs (ws_rev (ws_results Fn)) ->
+  ws_stk (ws_rev (ws_params Fn)) Ka -> ws_memInv M Mem ->
+  ws_sty M Root (ws_run (ws_body Fn) bytes_empty (ws_app (ws_rev Ka) (seq_rep mz (ws_len (ws_locals Fn)))) mz Fs U Mem) $;

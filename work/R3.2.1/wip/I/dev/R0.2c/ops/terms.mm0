@@ -1,0 +1,11 @@
+import "closure.mm0";
+def opsVal (A B: class) {a b c .i: set} (R: wff a b c): class =
+  $ {i | E. a E. b E. c (((a = A /\ b = B) /\ R) /\ i es. c)} $;
+def pAdd (A B: class) {.a .b .c: set}: class = $ opsVal A B a b c (zPlus a b c) $;
+def pMul (A B: class) {.a .b .c: set}: class = $ opsVal A B a b c (zTimes a b c) $;
+theorem pAddEq (A B C D: class): $ A = B -> C = D -> pAdd A C = pAdd B D $;
+theorem pMulEq (A B C D: class): $ A = B -> C = D -> pMul A C = pMul B D $;
+theorem pAddRead {a b c: set} (A B: class):
+  $ a = A -> b = B -> finiteNat a -> finiteNat b -> zPlus a b c -> c = pAdd A B $;
+theorem pMulRead {a b c: set} (A B: class):
+  $ a = A -> b = B -> finiteNat a -> finiteNat b -> zTimes a b c -> c = pMul A B $;

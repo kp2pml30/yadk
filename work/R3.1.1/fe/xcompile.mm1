@@ -1,0 +1,314 @@
+import "xprog.mm1";
+
+do {
+  -- Congruence `G -> e = e'` / `G -> (p <-> p')` for `G` a conjunction of equations `v = w`: `vs` pairs each
+  -- variable with the projection of its equation; lemmas of `fex-tab`, then of `ws-cc`, else unfold
+  (def fex-tab (atom-map! '[ir_pair (ir_pairEq (0 1))] '[pNat (bNatCong (0))] '[ws_isSet (ws_isSetCong (0))]))
+  (def (fex-look h) (match (lookup fex-tab h) [(lem is) (list lem is)] [_ (lookup ws-cong-table h)]))
+  (def (fex-hasl e vs) (ws-any (fn (v) (ws-has e (hd v))) vs))
+  (def (fex-find e vs) (if (null? vs) #f (if (and (atom? e) (== e (hd (hd vs)))) (hd (tl (hd vs))) (fex-find e (tl vs)))))
+  (def (fex-other as vs is i) (if (null? as) #f
+    (if (and (fex-hasl (hd as) vs) (not (ws-any (fn (j) (= i j)) is))) #t (fex-other (tl as) vs is {i + 1}))))
+  (def (fex-table e vs f) (match (fex-look (hd e))
+    [(lem is) (if (fex-other (tl e) vs is 0) (f (ws-unfold e) vs)
+      (ws-chain lem (map (fn (i) (fex-cc (nth i (tl e)) vs)) is)))]
+    [_ (f (ws-unfold e) vs)]))
+  (def (fex-cc e vs) (if (not (fex-hasl e vs)) '(La1i mEqId) (begin (def r (fex-find e vs)) (if r r (match e
+    [('ws_if p a b) (list 'ws_ifEqd (fex-cw p vs) (fex-cc a vs) (fex-cc b vs))]
+    [('cab _ p) (list 'mAbsCond (fex-cw p vs))]
+    [_ (fex-table e vs fex-cc)])))))
+  (def (fex-cw p vs) (if (not (fex-hasl p vs)) 'biidd (match p
+    [('wi a b) (list 'imeqd (fex-cw a vs) (fex-cw b vs))]
+    [('wn a) (list 'noteqd (fex-cw a vs))]
+    [('wa a b) (list 'aneqd (fex-cw a vs) (fex-cw b vs))]
+    [('or a b) (list 'oreqd (fex-cw a vs) (fex-cw b vs))]
+    [('wb a b) (list 'bieqd (fex-cw a vs) (fex-cw b vs))]
+    [('wal _ a) (list 'aleqd (fex-cw a vs))]
+    [('wex _ a) (list 'exeqd (fex-cw a vs))]
+    [('welc _ a) (list 'Lsyl 'bCEval (fex-cc a vs))]
+    [('wceq a b) (list 'Teqeqd (fex-cc a vs) (fex-cc b vs))]
+    [_ (fex-table p vs fex-cw)])))
+  -- conjunct `k` of a left-nested conjunction of `n`
+  (def (fex-pj k n) (if {n = 1} 'Lid (if {k = n} 'anr (list 'Lsyl (fex-pj k {n - 1}) 'anl))))
+  (def (fex-range a b) (if {a > b} () (cons a (fex-range {a + 1} b))))
+  (def (fex-len xs) (if (null? xs) 0 {1 + (fex-len (tl xs))}))
+  (def (fex-vars xs) (begin (def n (fex-len xs)) (map (fn (k) (list (nth {k - 1} xs) (fex-pj k n))) (fex-range 1 n))))
+  (def (fex-and ps) (foldl (tl ps) (hd ps) (fn (acc p) (list 'iani acc p))))
+};
+
+theorem fex_tCallE (A B C D E F G A2 B2 C2 D2 E2 F2 G2: class):
+  $ A = A2 /\ B = B2 /\ C = C2 /\ D = D2 /\ E = E2 /\ F = F2 /\ G = G2 ->
+    fe_tCall A B C D E F G = fe_tCall A2 B2 C2 D2 E2 F2 G2 $ =
+  (fresh (fex-cc '(fe_tCall A B C D E F G) (fex-vars '(A B C D E F G))));
+theorem fex_tConstE (L R L2 R2: class): $ L = L2 /\ R = R2 -> fe_tConst L R = fe_tConst L2 R2 $ =
+  (fresh (fex-cc '(fe_tConst L R) (fex-vars '(L R))));
+theorem fex_tGetE (I R I2 R2: class): $ I = I2 /\ R = R2 -> fe_tGet I R = fe_tGet I2 R2 $ =
+  (fresh (fex-cc '(fe_tGet I R) (fex-vars '(I R))));
+theorem fex_tBlockE (K N B R K2 N2 B2 R2: class): $ K = K2 /\ N = N2 /\ B = B2 /\ R = R2 ->
+  fe_tBlock K N B R = fe_tBlock K2 N2 B2 R2 $ = (fresh (fex-cc '(fe_tBlock K N B R) (fex-vars '(K N B R))));
+theorem fex_tBrIfE (R B R2 B2: class): $ R = R2 /\ B = B2 -> fe_tBrIf R B = fe_tBrIf R2 B2 $ =
+  (fresh (fex-cc '(fe_tBrIf R B) (fex-vars '(R B))));
+theorem fex_callOfE (M I R I2 R2: class): $ I = I2 /\ R = R2 -> fe_tCallOf M I R = fe_tCallOf M I2 R2 $ =
+  (fresh (fex-cc '(fe_tCallOf M I R) (fex-vars '(I R))));
+theorem fex_setEq (A B: class): $ A = B -> fe_set A = fe_set B $ = (fresh (fex-cc '(fe_set A) '((A Lid))));
+theorem fex_set (A B: class) (h: $ A = B $) (s: $ ws_isSet B $): $ fe_set A = B $ = '(mEqTr (fex_setEq h) (ws_ifT s));
+do { (insert! fex-tab 'fe_set '(fex_setEq (0))) };
+theorem fex_l32Eq (A B: class): $ A = B -> fe_l32 A = fe_l32 B $ = (fresh (fex-cc '(fe_l32 A) '((A Lid))));
+theorem fex_opEq (A B: class): $ A = B -> fe_op A = fe_op B $ = (fresh (fex-cc '(fe_op A) '((A Lid))));
+theorem fex_tmplEq (M A B: class): $ A = B -> fe_tmpl M A = fe_tmpl M B $ = (fresh (fex-cc '(fe_tmpl M A) '((A Lid))));
+theorem fex_succCong (A B: class) (d: set): $ A = B -> (fe_succ A d <-> fe_succ B d) $ =
+  (fresh (fex-cw '(fe_succ A d) '((A Lid))));
+theorem fex_bodyEq (I J: class): $ I = J -> fe_set (ws_body (fe_fn ws_xMod I)) = fe_set (ws_body (fe_fn ws_xMod J)) $ =
+  (fresh (fex-cc '(fe_set (ws_body (fe_fn ws_xMod I))) '((I Lid))));
+
+--| Fields of a code list, and of the empty code `mz`
+theorem fex_op (T I R: class): $ fe_op (ws_cons (ws_inst T I) R) = T $ = '(mEqTr (ws_fstEq ws_fstPr) ws_fstPr);
+theorem fex_imm (T I R: class): $ fe_imm (ws_cons (ws_inst T I) R) = I $ = '(mEqTr (ws_sndEq ws_fstPr) ws_sndPr);
+theorem fex_rest (X R: class): $ fe_rest (ws_cons X R) = R $ = 'ws_sndPr;
+theorem fex_fstMz: $ ws_fst mz = mz $ =
+  (fresh '(!! ax_gen x @ ibii (Lsyl (!! eex t @ !! eex p @ Lsyl (absurd mNoBits) anr) (bi1i ws_fstAt)) (absurd mNoBits)));
+theorem fex_sndMz: $ ws_snd mz = mz $ =
+  (fresh '(!! ax_gen x @ ibii (Lsyl (!! eex t @ !! eex p @ Lsyl (absurd mNoBits) anr) (bi1i ws_sndAt)) (absurd mNoBits)));
+theorem fex_opMz: $ fe_op mz = mz $ = '(mEqTr (ws_fstEq fex_fstMz) fex_fstMz);
+
+--| The code lists of `fe_xProg` are sets
+theorem fex_sMz: $ ws_isSet mz $ = '(ws_natSet pZeroNat);
+theorem fex_sInvoke: $ ws_isSet fe_cInvoke $ = (ws-xset 'fe_cInvoke);
+theorem fex_sRet: $ ws_isSet ws_xRet $ = (ws-xset 'ws_xRet);
+theorem fex_sBody: $ ws_isSet ws_xBody $ = (ws-xset 'ws_xBody);
+theorem fex_sTail: $ ws_isSet ws_xTail $ = (ws-xset 'ws_xTail);
+theorem fex_sCall: $ ws_isSet ws_xCall $ = (ws-xset 'ws_xCall);
+theorem fex_sArm: $ ws_isSet ws_xArm $ = (ws-xset 'ws_xArm);
+theorem fex_sCond: $ ws_isSet ws_xCond $ = (ws-xset 'ws_xCond);
+theorem fex_sSeven: $ ws_isSet ws_xSeven $ = (ws-xset 'ws_xSeven);
+theorem fex_sBr: $ ws_isSet (fe_brCode mz ws_xSeven) $ = (ws-xset '(fe_brCode (mz) (ws_xSeven)));
+
+do {
+  -- `fe_tmpl M K = <branch of tag k>` for a code `K = ws_cons (ws_inst t_k I) R`: skip the earlier tests
+  (def fex-groups '((0) (1) (2 3) (4 5) (6) (7) (8) (9) (10) (11) (12) (13) (14) (15) (16) (17) (20)))
+  (def (fex-ne k j) (if {k > j} (ws-ne k j) (list 'mt 'Teqcom (ws-ne j k))))
+  (def (fex-neg1 k j) (list 'mtbir '(Teqeq1 fex_op) (fex-ne k j)))
+  (def (fex-neg k g) (if (null? (tl g)) (fex-neg1 k (hd g))
+    (list 'mpbir 'notor (list 'iani (fex-neg1 k (hd g)) (fex-neg1 k (hd (tl g)))))))
+  (def (fex-mem k g) (ws-any (fn (j) (= j k)) g))
+  (def (fex-skip k gs) (if (fex-mem k (hd gs)) '(ws_ifT fex_op)
+    (list 'mEqTr (list 'ws_ifF (fex-neg k (hd gs))) (fex-skip k (tl gs)))))
+  (def (fex-tm k) (list 'mEqTr '(ws_ifF ws_prNe) (fex-skip k fex-groups)))
+};
+
+--| Callee `f` of `call 0`: 1 parameter, no locals, 1 result, cost 4, body `ws_xBody`
+theorem fex_bodyOf: $ ws_body (fe_fn ws_xMod mz) = ws_xBody $ =
+  '(mEqTr (ws_fstEq @ ws_sndEq @ ws_sndEq @ ws_sndEq ws_xModF) ws_getBody);
+theorem fex_lenPs: $ ws_len (ws_params (fe_fn ws_xMod mz)) = ms mz $ =
+  '(mEqTr (ws_lenEq @ mEqTr (ws_fstEq ws_xModF) ws_getParams) (ws_lenOf ws_xI32Seq));
+theorem fex_lenVs: $ ws_len (ws_locals (fe_fn ws_xMod mz)) = mz $ =
+  '(mEqTr (ws_lenEq @ mEqTr (ws_fstEq @ ws_sndEq @ ws_sndEq ws_xModF) ws_getLocals) ws_lenEmpty);
+theorem fex_lenRs: $ ws_len (ws_results (fe_fn ws_xMod mz)) = ms mz $ =
+  '(mEqTr (ws_lenEq @ mEqTr (ws_fstEq @ ws_sndEq ws_xModF) ws_getResults) (ws_lenOf ws_xI32Seq));
+theorem fex_peak: $ ws_peak (fe_fn ws_xMod mz) = ms mz $ =
+  '(mEqTr (ws_sndEq @ ws_sndEq @ ws_sndEq @ ws_sndEq ws_xModF) ws_getPeak);
+theorem fex_costM1: $ fe_costM1 (fe_fn ws_xMod mz) = ms (ms (ms mz)) $ =
+  '(mEqTr (pAddEq (pAddEq (pAddEq fex_lenPs fex_lenVs) fex_peak) mEqId) @
+    mEqTr (pAddEq (mEqTr (pAddEq (pAdd0 (pSuccNat pZeroNat)) mEqId)
+      (mEqTr (pAddS (pSuccNat pZeroNat) pZeroNat) (Tsuceq (pAdd0 (pSuccNat pZeroNat))))) mEqId)
+    (mEqTr (pAddS (pSuccNat @ pSuccNat pZeroNat) pZeroNat) (Tsuceq (pAdd0 (pSuccNat @ pSuccNat pZeroNat)))));
+theorem fex_callOf (R: class): $ fe_tCallOf ws_xMod mz R = fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody R $ =
+  '(mEqTr (ws_ifF (mtbir (Teqeq1 ws_xModF) ws_prNe)) @ fex_tCallE @
+    iani (iani (iani (iani (iani (iani
+      (fex_set fex_lenPs (ws_natSet (pSuccNat pZeroNat))) (fex_set fex_lenVs fex_sMz))
+      (fex_set fex_lenRs (ws_natSet (pSuccNat pZeroNat)))) (fex_set (mEqTr (ws_costEq ws_xModF) ws_xCost) (ws_natSet ws_n4Nat)))
+      (fex_set fex_costM1 (ws_natSet (pSuccNat @ pSuccNat @ pSuccNat pZeroNat)))) (fex_set fex_bodyOf fex_sBody)) mEqId);
+
+--| The block body of each of the 10 code lists
+theorem fex_tInvoke: $ fe_tmpl ws_xMod fe_cInvoke = fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody mz $ =
+  (list 'mEqTr (fex-tm 16) '(mEqTr (fex_callOfE @ iani (fex_set fex_imm fex_sMz) (fex_set fex_rest fex_sMz)) fex_callOf));
+theorem fex_tEnd: $ fe_tmpl ws_xMod mz = fe_tEnd $ = '(ws_ifT mEqId);
+theorem fex_tRet: $ fe_tmpl ws_xMod ws_xRet = fe_tRet $ = (fex-tm 17);
+theorem fex_tBody: $ fe_tmpl ws_xMod ws_xBody = fe_tBlock cz mz ws_xArm ws_xTail $ =
+  (list 'mEqTr (fex-tm 12) '(fex_tBlockE @ iani (iani (iani mEqId
+    (fex_set (mEqTr (ws_lenEq @ mEqTr (ws_fstEq fex_imm) ws_fstPr) ws_lenEmpty) fex_sMz))
+    (fex_set (mEqTr (ws_sndEq fex_imm) ws_sndPr) fex_sArm)) (fex_set fex_rest fex_sTail)));
+theorem fex_tTail: $ fe_tmpl ws_xMod ws_xTail = fe_tConst mz ws_xCall $ =
+  (list 'mEqTr (fex-tm 0) '(fex_tConstE @ iani
+    (fex_set (mEqTr (fex_l32Eq fex_imm) (mEqTr (ws_ifT pZeroNat) (Tmul01 tu100000000))) fex_sMz) (fex_set fex_rest fex_sCall)));
+theorem fex_tCall: $ fe_tmpl ws_xMod ws_xCall = fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody ws_xRet $ =
+  (list 'mEqTr (fex-tm 16) '(mEqTr (fex_callOfE @ iani (fex_set fex_imm fex_sMz) (fex_set fex_rest fex_sRet)) fex_callOf));
+theorem fex_tArm: $ fe_tmpl ws_xMod ws_xArm = fe_tGet mz ws_xCond $ =
+  (list 'mEqTr (fex-tm 10) '(fex_tGetE @ iani (fex_set fex_imm fex_sMz) (fex_set fex_rest fex_sCond)));
+theorem fex_tCond: $ fe_tmpl ws_xMod ws_xCond = fe_tBrIf ws_xSeven (fe_brCode mz ws_xSeven) $ =
+  (list 'mEqTr (fex-tm 15) '(fex_tBrIfE @ iani (fex_set fex_rest fex_sSeven)
+    (fex_set (ws_prEq (ws_prEq mEqId fex_imm) fex_rest) fex_sBr)));
+theorem fex_tSeven: $ fe_tmpl ws_xMod ws_xSeven = fe_tConst (pMul ws_n7 u100000000) ws_xRet $ =
+  (list 'mEqTr (fex-tm 0) '(fex_tConstE @ iani
+    (fex_set (mEqTr (fex_l32Eq fex_imm) (ws_ifT ws_n7Nat)) (ws_natSet (pMulNat ws_n7Nat tu100000000))) (fex_set fex_rest fex_sRet)));
+theorem fex_tBr: $ fe_tmpl ws_xMod (fe_brCode mz ws_xSeven) = fe_tBr0 $ = (list 'mEqTr (fex-tm 14) '(ws_ifT fex_imm));
+
+--| The 10 code lists that `fe_sub ws_xMod` is made of
+def fex_isK (A: class): wff = $ A = fe_cInvoke \/ A = mz \/ A = ws_xRet \/ A = ws_xBody \/ A = ws_xTail \/ A = ws_xCall \/
+  A = ws_xArm \/ A = ws_xCond \/ A = ws_xSeven \/ A = fe_brCode mz ws_xSeven $;
+def fex_KC (.t: set): class = $ {t | fex_isK t} $;
+--| Class `A` has an element of set `x` equal to it
+def fex_in (A: class) (x .a: set): wff = $ E. a (a = A /\ a es. x) $;
+
+do {
+  -- disjunct `p` of a left-nested disjunction of `n`; case split of a left-nested disjunction
+  (def (fex-inj p n) (if {n = p} (if {p = 1} 'Lid 'orr) (list 'Lsyl 'orl (fex-inj p {n - 1}))))
+  (def (fex-or ps) (foldl (tl ps) (hd ps) (fn (acc p) (list 'eori acc p))))
+  (def (fex-ord ps) (foldl (tl ps) (hd ps) (fn (acc p) (list 'eord acc p))))
+  (def (fex-neg1X op k j) (list 'mtbir (list 'Teqeq1 op) (fex-ne k j)))
+  (def (fex-negX op k g) (if (null? (tl g)) (fex-neg1X op k (hd g))
+    (list 'mpbir 'notor (list 'iani (fex-neg1X op k (hd g)) (fex-neg1X op k (hd (tl g)))))))
+  -- `fe_succ K d -> fex_isK d` for code `K` of tag `k` and rest at position `r`; `blk`, `brif`, `br` replace the
+  -- refutation of that disjunct
+  (def (fex-sc op k r rest blk brif br) (list 'eori (list 'eori (list 'eori
+    (list 'Lsyl (fex-inj r 10) (list 'mEqTrd 'Lid (list 'La1i rest)))
+    (if blk blk (list 'Lsyl (list 'absurd (fex-negX op k '(12 13))) 'anl)))
+    (if brif brif (list 'Lsyl (list 'absurd (fex-negX op k '(15))) 'anl)))
+    (if br br (list 'Lsyl (list 'absurd (fex-negX op k '(14))) 'anll))))
+};
+
+theorem fex_isKCong (A B: class): $ A = B -> (fex_isK A <-> fex_isK B) $ = (fresh (fex-cw '(fex_isK A) '((A Lid))));
+theorem fex_inKC (d: set): $ d ec. fex_KC <-> fex_isK d $ = (fresh '(clabE (Lsyl fex_isKCong (bi2i mSetEq))));
+theorem fex_memS (s d: set): $ s = fex_KC -> (d es. s <-> fex_isK d) $ = '(syl5bbr mMember (bitrd bCEval (La1i fex_inKC)));
+
+--| A set holding the 10 code lists: hulls, then separation
+theorem fex_hBase {t U: set} (A: class): $ ws_isSet A -> E. U A. t (t = A -> t es. U) $ =
+  (fresh '(!! eex a @ mpi (! hullExists a a U) @ !! eximd U @ exp @ !! iald t @ exp @
+    sylc ax_8 (Lsyl (bi1i mSetEq) (sylc Teqtr4 anll anr)) (Lsyl anr anlr)));
+theorem fex_hGrow {t U V: set} (p: wff t) (A: class):
+  $ E. U A. t (p -> t es. U) -> ws_isSet A -> E. V A. t (p \/ t = A -> t es. V) $ =
+  (fresh '(!! eex U @ Lcom12 @ !! eex a @ exp @ mpi (! hullExists U a V) @ !! eximd V @ exp @
+    Lmpd anlr @ Lsyl (!! alimd t @ exp @ eord
+      (exp @ sylc inclAt (Lsyl anl (Lsyl anr anll)) (Lmpd anr anlr))
+      (exp @ sylc ax_8 (Lsyl (bi1i mSetEq) (sylc Teqtr4 (Lsyl anl anll) anr)) (Lsyl anr (Lsyl anr anll))))
+    (iand anll anr)));
+theorem fex_hull {t U: set}: $ E. U A. t (fex_isK t -> t es. U) $ =
+  (fresh '(fex_hGrow (fex_hGrow (fex_hGrow (fex_hGrow (fex_hGrow (fex_hGrow (fex_hGrow (fex_hGrow (fex_hGrow
+    (fex_hBase fex_sInvoke) fex_sMz) fex_sRet) fex_sBody) fex_sTail) fex_sCall) fex_sArm) fex_sCond) fex_sSeven) fex_sBr));
+theorem fex_kcSet {s: set}: $ E. s s = fex_KC $ =
+  (fresh '(!! eex U (Lsyl (! bsSep fex_KC U s t) (!! alimi t (imim1i (bi1i fex_inKC)))) fex_hull));
+
+--| The roots are among the 10
+theorem fex_atOne (i: set): $ ~ i = mz -> ws_at (seq_cons ws_xFunc bytes_empty) i = mz $ =
+  (fresh '(!! iald x @ ibid
+    (Lcom12 @ Lsyl (!! eex j @ !! eex b @ exp @ sylc absurd anr @ sylc Teqtr3 (Lsyl anll anl) @
+      Lsyl lit_zeroIndex @ Lsyl anl @ Lsyl (seq_bound (ws_xOneSeq ws_xFuncSet)) (Lsyl anlr anl)) (bi1i ws_atAt))
+    (La1i (absurd mNoBits))));
+theorem fex_bodyMz: $ ws_body mz = mz $ =
+  '(mEqTr (ws_fstEq @ mEqTr (ws_sndEq @ mEqTr (ws_sndEq fex_sndMz) fex_sndMz) fex_sndMz) fex_fstMz);
+theorem fex_bodyVal: $ fe_set (ws_body (fe_fn ws_xMod mz)) = ws_xBody $ = '(fex_set fex_bodyOf fex_sBody);
+theorem fex_bodyNz (i: set): $ ~ i = mz -> fe_set (ws_body (fe_fn ws_xMod i)) = mz $ =
+  '(mEqTrd (Lsyl fex_setEq @ mEqTrd (Lsyl ws_fstEq @ Lsyl ws_sndEq @ Lsyl ws_sndEq @ Lsyl ws_sndEq @
+      mEqTrd (La1i (ws_atEq ws_getFuncs mEqId)) fex_atOne) (La1i fex_bodyMz)) (La1i (fex_set mEqId fex_sMz)));
+theorem fex_bodyCases (i: set):
+  $ fe_set (ws_body (fe_fn ws_xMod i)) = ws_xBody \/ fe_set (ws_body (fe_fn ws_xMod i)) = mz $ =
+  '(cases (Lsyl orl (mEqTrd fex_bodyEq (La1i fex_bodyVal))) (Lsyl orr fex_bodyNz));
+theorem fex_rootK (d: set): $ fe_root ws_xMod d -> fex_isK d $ =
+  (fresh '(eori (eori (eori ,(fex-inj 1 10) ,(fex-inj 2 10)) ,(fex-inj 3 10)) @ !! eex i @ Lmpd (La1i fex_bodyCases) @
+    eord (exp @ Lsyl ,(fex-inj 4 10) (sylc Teqtr anl anr)) (exp @ Lsyl ,(fex-inj 2 10) (sylc Teqtr anl anr))));
+
+--| Successors of each of the 10 are among the 10
+theorem fex_scInvoke (d: set): $ fe_succ fe_cInvoke d -> fex_isK d $ = (fex-sc 'fex_op 16 2 '(fex_set fex_rest fex_sMz) #f #f #f);
+theorem fex_scMz (d: set): $ fe_succ mz d -> fex_isK d $ = (fex-sc 'fex_opMz 0 2 '(fex_set fex_sndMz fex_sMz) #f #f #f);
+theorem fex_scRet (d: set): $ fe_succ ws_xRet d -> fex_isK d $ = (fex-sc 'fex_op 17 2 '(fex_set fex_rest fex_sMz) #f #f #f);
+theorem fex_scBody (d: set): $ fe_succ ws_xBody d -> fex_isK d $ = (fex-sc 'fex_op 12 5 '(fex_set fex_rest fex_sTail)
+  (list 'Lsyl (fex-inj 7 10) '(Lsyl (mEqTrd Lid (La1i (fex_set (mEqTr (ws_sndEq fex_imm) ws_sndPr) fex_sArm))) anr)) #f #f);
+theorem fex_scTail (d: set): $ fe_succ ws_xTail d -> fex_isK d $ = (fex-sc 'fex_op 0 6 '(fex_set fex_rest fex_sCall) #f #f #f);
+theorem fex_scCall (d: set): $ fe_succ ws_xCall d -> fex_isK d $ = (fex-sc 'fex_op 16 3 '(fex_set fex_rest fex_sRet) #f #f #f);
+theorem fex_scArm (d: set): $ fe_succ ws_xArm d -> fex_isK d $ = (fex-sc 'fex_op 10 8 '(fex_set fex_rest fex_sCond) #f #f #f);
+theorem fex_scCond (d: set): $ fe_succ ws_xCond d -> fex_isK d $ = (fex-sc 'fex_op 15 9 '(fex_set fex_rest fex_sSeven) #f
+  (list 'Lsyl (fex-inj 10 10) '(Lsyl (mEqTrd Lid (La1i (fex_set (ws_prEq (ws_prEq mEqId fex_imm) fex_rest) fex_sBr))) anr)) #f);
+theorem fex_scSeven (d: set): $ fe_succ ws_xSeven d -> fex_isK d $ = (fex-sc 'fex_op 0 3 '(fex_set fex_rest fex_sRet) #f #f #f);
+theorem fex_scBr (d: set): $ fe_succ (fe_brCode mz ws_xSeven) d -> fex_isK d $ =
+  (fex-sc 'fex_op 14 9 '(fex_set fex_rest fex_sSeven) #f #f '(Lsyl (absurd (notnot1 fex_imm)) anlr));
+theorem fex_succK (c d: set): $ fex_isK c -> fe_succ c d -> fex_isK d $ =
+  (fex-or (map (fn (s) (list 'exp (list 'Lsyl s '(mpbid (Lsyl fex_succCong anl) anr))))
+    '(fex_scInvoke fex_scMz fex_scRet fex_scBody fex_scTail fex_scCall fex_scArm fex_scCond fex_scSeven fex_scBr)));
+
+--| `fe_sub ws_xMod` is contained in the 10: the separated set is closed
+theorem fex_closedS (s: set): $ s = fex_KC -> fe_closed ws_xMod s $ =
+  (fresh '(iand (!! iald d @ exp @ mpbird (Lsyl fex_memS anl) (Lsyl fex_rootK anr))
+    (!! iald c @ !! iald d @ exp @ exp @ mpbird (Lsyl fex_memS anll) (sylc fex_succK (mpbid (Lsyl fex_memS anll) anlr) anr))));
+theorem fex_closedCong (M: class) (x y: set): $ x =s y -> (fe_closed M x <-> fe_closed M y) $ =
+  (fresh '(aneqd (!! aleqd d (imeq2d elemEq2)) (!! aleqd c (!! aleqd d (imeqd elemEq2 (imeq2d elemEq2))))));
+theorem fex_inst (M: class) (s t: set) {x: set}: $ A. x (fe_closed M x -> t es. x) -> fe_closed M s -> t es. s $ =
+  '(!! get x (bi1d (imeqd fex_closedCong elemEq2)));
+theorem fex_subAt (t: set) {x: set}: $ t ec. fe_sub ws_xMod <-> A. x (fe_closed ws_xMod x -> t es. x) $ =
+  (fresh '(clabE (!! aleqd x (imeq2d elemEq))));
+theorem fex_subK (t: set) {x: set}: $ A. x (fe_closed ws_xMod x -> t es. x) -> fex_isK t $ =
+  (fresh '(ax_mp fex_kcSet (!! eex s @ exp @ mpbid (Lsyl fex_memS anl) (Lmpd (Lsyl fex_closedS anl) (Lsyl fex_inst anr)))));
+
+--| The 10 are in every closed set: roots, then successors
+theorem fex_rootIn {d: set} (M: class) (x: set): $ fe_closed M x -> fe_root M d -> d es. x $ = (fresh '(Lsyl (!! eal d) anl));
+theorem fex_succIn {c d: set} (M: class) (x: set): $ fe_closed M x -> c es. x -> fe_succ c d -> d es. x $ =
+  '(Lsyl (!! eal d) (Lsyl (!! eal c) anr));
+theorem fex_inRoot {d: set} (A: class) (x: set) (h: $ d = A -> fe_root ws_xMod d $) (s: $ ws_isSet A $):
+  $ fe_closed ws_xMod x -> fex_in A x $ = '(Lmpd (La1i s) (!! eximd d (exp (iand anr (sylc fex_rootIn anl (Lsyl h anr))))));
+theorem fex_inSucc {a d: set} (A B: class) (x: set) (h: $ a = A -> d = B -> fe_succ a d $) (s: $ ws_isSet B $):
+  $ fe_closed ws_xMod x -> fex_in A x -> fex_in B x $ =
+  '(Lcom12 @ !! eex a @ exp @ Lmpd (La1i s) @ !! eximd d @ exp @ iand anr @
+    Lmpd (sylc h (Lsyl anl anll) anr) (sylc fex_succIn anlr (Lsyl anr anll)));
+theorem fex_inUse (A: class) (x t: set): $ fex_in A x -> t = A -> t es. x $ =
+  (fresh '(!! eex a @ exp @ sylc ax_8 (Lsyl (bi1i mSetEq) (sylc Teqtr4 anll anr)) anlr));
+theorem fex_scOf {a d: set} (A B: class) (h: $ d = B -> fe_succ A d $): $ a = A -> d = B -> fe_succ a d $ =
+  '(exp @ mpbird (Lsyl fex_succCong anl) (Lsyl h anr));
+theorem fex_iInvoke (x: set): $ fe_closed ws_xMod x -> fex_in fe_cInvoke x $ =
+  (fresh (list 'fex_inRoot (fex-inj 1 4) 'fex_sInvoke));
+theorem fex_iMz (x: set): $ fe_closed ws_xMod x -> fex_in mz x $ = (fresh (list 'fex_inRoot (fex-inj 2 4) 'fex_sMz));
+theorem fex_iRet (x: set): $ fe_closed ws_xMod x -> fex_in ws_xRet x $ = (fresh (list 'fex_inRoot (fex-inj 3 4) 'fex_sRet));
+theorem fex_iBody (x: set): $ fe_closed ws_xMod x -> fex_in ws_xBody x $ =
+  (fresh '(fex_inRoot (Lsyl orr @ mpi emptySet @ !! eximd i @ exp @
+    mEqTrd anl (Lsyl Teqcom (mEqTrd (Lsyl fex_bodyEq (Lsyl mZeroBridge anr)) (La1i fex_bodyVal)))) fex_sBody));
+theorem fex_iTail (x: set): $ fe_closed ws_xMod x -> fex_in ws_xTail x $ =
+  (fresh (list 'Lmpd 'fex_iBody (list 'fex_inSucc (list 'fex_scOf (list 'Lsyl (fex-inj 1 4)
+    '(mEqTrd Lid (La1i (Teqcom (fex_set fex_rest fex_sTail)))))) 'fex_sTail)));
+theorem fex_iCall (x: set): $ fe_closed ws_xMod x -> fex_in ws_xCall x $ =
+  (fresh (list 'Lmpd 'fex_iTail (list 'fex_inSucc (list 'fex_scOf (list 'Lsyl (fex-inj 1 4)
+    '(mEqTrd Lid (La1i (Teqcom (fex_set fex_rest fex_sCall)))))) 'fex_sCall)));
+theorem fex_iArm (x: set): $ fe_closed ws_xMod x -> fex_in ws_xArm x $ =
+  (fresh (list 'Lmpd 'fex_iBody (list 'fex_inSucc (list 'fex_scOf (list 'Lsyl (fex-inj 2 4)
+    '(iand (La1i (orl fex_op)) (mEqTrd Lid (La1i (Teqcom (fex_set (mEqTr (ws_sndEq fex_imm) ws_sndPr) fex_sArm))))))) 'fex_sArm)));
+theorem fex_iCond (x: set): $ fe_closed ws_xMod x -> fex_in ws_xCond x $ =
+  (fresh (list 'Lmpd 'fex_iArm (list 'fex_inSucc (list 'fex_scOf (list 'Lsyl (fex-inj 1 4)
+    '(mEqTrd Lid (La1i (Teqcom (fex_set fex_rest fex_sCond)))))) 'fex_sCond)));
+theorem fex_iSeven (x: set): $ fe_closed ws_xMod x -> fex_in ws_xSeven x $ =
+  (fresh (list 'Lmpd 'fex_iCond (list 'fex_inSucc (list 'fex_scOf (list 'Lsyl (fex-inj 1 4)
+    '(mEqTrd Lid (La1i (Teqcom (fex_set fex_rest fex_sSeven)))))) 'fex_sSeven)));
+theorem fex_iBr (x: set): $ fe_closed ws_xMod x -> fex_in (fe_brCode mz ws_xSeven) x $ =
+  (fresh (list 'Lmpd 'fex_iCond (list 'fex_inSucc (list 'fex_scOf (list 'Lsyl (fex-inj 3 4)
+    '(iand (La1i fex_op) (mEqTrd Lid (La1i (Teqcom (fex_set (ws_prEq (ws_prEq mEqId fex_imm) fex_rest) fex_sBr))))))) 'fex_sBr)));
+theorem fex_supK (t x: set): $ fex_isK t -> fe_closed ws_xMod x -> t es. x $ =
+  (fex-or (map (fn (i) (list 'Lcom12 (list 'Lsyl 'fex_inUse i)))
+    '(fex_iInvoke fex_iMz fex_iRet fex_iBody fex_iTail fex_iCall fex_iArm fex_iCond fex_iSeven fex_iBr)));
+theorem fex_subEq (t: set): $ t ec. fe_sub ws_xMod <-> fex_isK t $ =
+  (fresh '(ibii (Lsyl fex_subK (bi1i fex_subAt)) (Lsyl (bi2i fex_subAt) (!! iald x fex_supK))));
+
+theorem fex_blkOf (A B: class): $ A = B -> ir_block A fe_S0 (fe_tmpl ws_xMod A) = ir_block B fe_S0 (fe_tmpl ws_xMod B) $ =
+  '(sylc ir_pairEq Lid (sylc ir_pairEq (La1i mEqId) fex_tmplEq));
+do {
+  -- per code list: position, sethood, body lemma, tag (`#f` for `mz`)
+  (def fex-codes '((1 fex_sInvoke fex_tInvoke 16) (2 fex_sMz fex_tEnd #f) (3 fex_sRet fex_tRet 17) (4 fex_sBody fex_tBody 12)
+    (5 fex_sTail fex_tTail 0) (6 fex_sCall fex_tCall 16) (7 fex_sArm fex_tArm 10) (8 fex_sCond fex_tCond 15)
+    (9 fex_sSeven fex_tSeven 0) (10 fex_sBr fex_tBr 14)))
+  (def (fex-bv t) (list 'ir_pairEq 'mEqId (list 'ir_pairEq 'mEqId t)))
+  (def (fex-blkFwd k) (match k [(i s t _) (list 'exp (list 'Lsyl (fex-inj i 10)
+    (list 'mEqTrd '(Lsyl anr anl) (list 'mEqTrd '(Lsyl fex_blkOf anr) (list 'La1i (fex-bv t))))))]))
+  (def (fex-blkBwd k) (match k [(i s t _) (list 'mpi s (list '!! 'eximd 'c (list 'exp (list 'iand
+    (list 'Lsyl '(bi2i fex_subEq) (list 'Lsyl (fex-inj i 10) 'anr))
+    (list 'mEqTrd 'anl (list 'Lsyl 'Teqcom (list 'mEqTrd '(Lsyl fex_blkOf anr) (list 'La1i (fex-bv t)))))))))]))
+  (def fex-opc '(Teqeq1d (mEqTrd fex_opEq (La1i fex_op))))
+  (def (fex-noMem k) (match k [(_ _ _ g) (if g
+    (list 'a1d (list 'iand (list 'mtbird fex-opc (list 'La1i (fex-ne g 18))) (list 'mtbird fex-opc (list 'La1i (fex-ne g 19)))))
+    'absurdr)]))
+};
+
+pub theorem fe_xProgEq: $ fe_prog ws_xMod = fe_xProg $ =
+  (fresh (list '!! 'mAbsCong 'b (list 'oreqi (list 'oreqi (list 'oreqi (list 'oreqi
+    (list 'ibii
+      (list '!! 'eex 'c (list 'Lmpd '(Lsyl (bi1i fex_subEq) anl) (fex-ord (map fex-blkFwd fex-codes))))
+      (fex-or (map fex-blkBwd fex-codes)))
+    '(Teqeq2 (ir_pairEq mEqId (ir_pairEq mEqId (ws_ifT ws_xFits))))) 'Lbiid) 'Lbiid) 'Lbiid)));
+pub theorem fe_xNoMem: $ fe_noMem ws_xMod $ =
+  (fresh (list '!! 'ax_gen 'c (list 'Lsyl (fex-or (map fex-noMem fex-codes)) '(bi1i fex_subEq))));
+pub theorem fe_xCompile: $ fe_compile ws_xMod = fe_ok fe_xProg $ =
+  '(mEqTr (ws_ifT (iani ws_xValid fe_xNoMem)) (ws_prEq mEqId fe_xProgEq));

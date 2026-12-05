@@ -1,0 +1,4 @@
+import "sumValid.mm0";
+import "anyProg.mm0";
+--| The `any` example passes validation; no word structure is involved
+theorem any_valid (th a0 a1 a2: set): $ ir_valid (any_prog th a0 a1 a2) $;

@@ -1,0 +1,22 @@
+import "divmod.mm1";
+
+-- Eight little-endian octets of X; the last one is the whole rest, an octet when X < 2^64
+def wr_le64 (X: class): class = $ bytes_cat
+  (bytes_cat (bytes_cat (bytes_one (wr_lo X)) u1 (bytes_one (wr_lo (wr_hi X)))) u2
+    (bytes_cat (bytes_one (wr_lo (wr_hi (wr_hi X)))) u1 (bytes_one (wr_lo (wr_hi (wr_hi (wr_hi X)))))))
+  u4
+  (bytes_cat (bytes_cat (bytes_one (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi X)))))) u1 (bytes_one (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))))) u2
+    (bytes_cat (bytes_one (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))))) u1 (bytes_one (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))))))) $;
+
+axiom wr_le64Value (X: class): $ pNat X -> x_le64 (wr_lo X) (wr_lo (wr_hi X)) (wr_lo (wr_hi (wr_hi X))) (wr_lo (wr_hi (wr_hi (wr_hi X)))) (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi X))))) (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))) (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X))))))) (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X))))))) = X $;
+axiom wr_le64Bytes (X: class): $ pNat X -> paLT X word_mod64 ->
+  ((pNat (wr_lo X) /\ paLT (wr_lo X) word_mod8) /\ (pNat (wr_lo (wr_hi X)) /\ paLT (wr_lo (wr_hi X)) word_mod8)) /\
+  ((pNat (wr_lo (wr_hi (wr_hi X))) /\ paLT (wr_lo (wr_hi (wr_hi X))) word_mod8) /\ (pNat (wr_lo (wr_hi (wr_hi (wr_hi X)))) /\ paLT (wr_lo (wr_hi (wr_hi (wr_hi X)))) word_mod8)) /\
+  (((pNat (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi X))))) /\ paLT (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi X))))) word_mod8) /\ (pNat (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))) /\ paLT (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))) word_mod8)) /\
+  ((pNat (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X))))))) /\ paLT (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X))))))) word_mod8) /\ (pNat (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X))))))) /\ paLT (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X))))))) word_mod8))) $;
+axiom wr_le64Seq (X: class): $ pNat X -> paLT X word_mod64 -> bytes_seq (wr_le64 X) u8 $;
+-- The ELF reader groups the same octets as half, word and quad
+axiom wr_quad (A B C D E F G H: class): $ pNat A $ > $ pNat B $ > $ pNat C $ > $ pNat D $ >
+  $ pNat E $ > $ pNat F $ > $ pNat G $ > $ pNat H $ >
+  $ pAdd (pAdd (pAdd A (pMul u100 B)) (pMul u10000 (pAdd C (pMul u100 D))))
+      (pMul u100000000 (pAdd (pAdd E (pMul u100 F)) (pMul u10000 (pAdd G (pMul u100 H))))) = x_le64 A B C D E F G H $;

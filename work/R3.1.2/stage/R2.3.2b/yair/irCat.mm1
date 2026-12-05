@@ -1,0 +1,370 @@
+import "irData.mm1";
+
+theorem ir_catS1: $ ir_isSet ir_n1 $ = '(ax_mp ir_czIsSet @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS2: $ ir_isSet ir_n2 $ = '(ax_mp ir_catS1 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS3: $ ir_isSet ir_n3 $ = '(ax_mp ir_catS2 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS4: $ ir_isSet ir_n4 $ = '(ax_mp ir_catS3 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS5: $ ir_isSet ir_n5 $ = '(ax_mp ir_catS4 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS6: $ ir_isSet ir_n6 $ = '(ax_mp ir_catS5 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS7: $ ir_isSet ir_n7 $ = '(ax_mp ir_catS6 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS8: $ ir_isSet ir_n8 $ = '(ax_mp ir_catS7 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS9: $ ir_isSet ir_n9 $ = '(ax_mp ir_catS8 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catS10: $ ir_isSet ir_n10 $ = '(ax_mp ir_catS9 @ ax_mp ir_czIsSet ir_pairIsSet);
+theorem ir_catPS (a b: set): $ ir_isSet (ir_pair a b) $ = '(ax_mp ir_setIsSet @ ax_mp ir_setIsSet ir_pairIsSet);
+
+theorem ir_catZNe (A: class): $ ~ cz = ir_s A $ = '(mt ir_eqcom @ ax_mp ir_czIsSet ir_pairNeCz);
+theorem ir_catSNe (A B: class) (h: $ ~ A = B $) (hA: $ ir_isSet A $) (hB: $ ir_isSet B $): $ ~ ir_s A = ir_s B $ =
+  '(mt (Lsyl anr @ ax_mp hB @ ax_mp ir_czIsSet @ ax_mp hA @ ax_mp ir_czIsSet ir_pairInjC) h);
+theorem ir_catEqR (A B C: class): $ A = B -> (C = A <-> C = B) $ =
+  '(ibid (Lcom12 ir_eqtr) (exp @ sylc ir_eqtr anr (Lsyl ir_eqcom anl)));
+theorem ir_catElCong (A B P: class): $ A = B -> (A e. P <-> B e. P) $ = (fresh '(exeqd @ aneq1d ir_catEqR));
+theorem ir_catRe (f: set) (T B D: class): $ f = ir_pair T B -> D = B -> f = ir_pair T D $ =
+  '(exp @ sylc ir_eqtr anl @ sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr));
+--| Two pairs with distinct heads
+theorem ir_catNe (A B C D: class) (f: set) (h: $ ~ A = C $) (hA: $ ir_isSet A $) (hC: $ ir_isSet C $):
+  $ ir_isSet B -> ir_isSet D -> f = ir_pair A B -> ~ f = ir_pair C D $ =
+  '(exp @ exp @ mtd (La1i h) @ exp @ Lsyl anl @
+    Lmpd (sylc ir_eqtr (Lsyl ir_eqcom anlr) anr) @ Lmpd (Lsyl anlr anl) @ Lmpd (La1i hC) @
+    Lmpd (Lsyl anll anl) @ La1i @ ax_mp hA ir_pairInjC);
+--| Two pairs with distinct tails
+theorem ir_catNe2 (A B C D: class) (f: set) (h: $ ~ B = D $) (hB: $ ir_isSet B $) (hD: $ ir_isSet D $):
+  $ ir_isSet A -> ir_isSet C -> f = ir_pair A B -> ~ f = ir_pair C D $ =
+  '(exp @ exp @ mtd (La1i h) @ exp @ Lsyl anr @
+    Lmpd (sylc ir_eqtr (Lsyl ir_eqcom anlr) anr) @ Lmpd (La1i hD) @ Lmpd (Lsyl anlr anl) @
+    Lmpd (La1i hB) @ Lmpd (Lsyl anll anl) @ La1i ir_pairInjC);
+theorem ir_catArg (T B D: class) (f: set) (hT: $ ir_isSet T $):
+  $ ir_isSet B -> ir_isSet D -> f = ir_pair T B -> f = ir_pair T D -> D = B $ =
+  '(exp @ exp @ exp @ Lsyl anr @ Lmpd (sylc ir_eqtr (Lsyl ir_eqcom anr) anlr) @ Lmpd (Lsyl anll anl) @
+    Lmpd (La1i hT) @ Lmpd (Lsyl anlr anl) @ La1i @ ax_mp hT ir_pairInjC);
+theorem ir_catExd {x: set} (G: wff) (A: class) (p: wff x) (t: wff)
+  (h1: $ G -> ir_isSet A $) (h2: $ G -> p -> x = A $) (h3: $ G /\ x = A -> (p <-> t) $): $ G -> (E. x p <-> t) $ =
+  '(ibid (Lcom12 @ eex @ Lcom12 @ exp @ mpbid (Lsyl h3 @ iand anl (imp h2)) anr)
+    (exp @ Lmpd (Lsyl h1 anl) @ eximd @ exp @ mpbird (Lsyl h3 @ iand anll anr) anlr));
+do {
+  (def (catS k) (nth k '(ir_czIsSet ir_catS1 ir_catS2 ir_catS3 ir_catS4 ir_catS5 ir_catS6 ir_catS7 ir_catS8 ir_catS9 ir_catS10)))
+  --| proof of `~ n_i = n_j`, with `n_0 = cz`
+  (def (catNe i j) (if {i < j}
+    (if {i = 0} 'ir_catZNe '(ir_catSNe ,(catNe {i - 1} {j - 1}) ,(catS {i - 1}) ,(catS {j - 1})))
+    '(mt ir_eqcom ,(catNe j i))))
+  (def (nexN k p) (if {k = 0} p '(nexd ,(nexN {k - 1} p))))
+  --| `G -> ~ f = ir_pair n_j D` from `gF: G -> f = ir_pair n_i B`, `gB: G -> ir_isSet B`
+  (def (catNegF gF gB i j sD)
+    '(Lmpd ,gF @ Lmpd (La1i ,sD) @ Lmpd ,gB @ La1i (ir_catNe ,(catNe i j) ,(catS i) ,(catS j))))
+  --| the same for a tail mismatch under the head `n_a`, tails `n_i`, `n_j`
+  (def (catNegF2 gF a i j)
+    '(Lmpd ,gF @ Lmpd (La1i ,(catS a)) @ Lmpd (La1i ,(catS a)) @ La1i (ir_catNe2 ,(catNe i j) ,(catS i) ,(catS j))))
+  --| a disjunct `E. x1 .. xk C` whose projection `C -> f = ..` is `proj` (or none)
+  (def (catNegD k proj negF) (nexN k (if proj '(mtd ,negF (La1i ,proj)) negF)))
+  (def (catNegAll neg k) (if {k = 1} (neg 1) '(sylibr notor (iand ,(catNegAll neg {k - 1}) ,(neg k)))))
+  --| `G -> (D1 \/ .. \/ Dn <-> R)` from `G -> ~ Dj` (j /= i) and `pos: G -> (Di <-> R)`
+  (def (catSel neg n i pos) (if {n = i}
+    (if {n = 1} pos '(bitrd (Lsyl bior1 ,(catNegAll neg {n - 1})) ,pos))
+    '(bitrd (Lsyl bior2 ,(neg n)) ,(catSel neg {n - 1} i pos))))
+  (def ei '(La1i mEqId))
+  (def (pq a b) '(sylc ir_pairEq ,a ,b))
+  --| opTy rows: tag, binders, projection to the `f` equation, setness of the tail
+  (def tyTab '((0 1 anll ir_setIsSet) (1 1 anll ir_setIsSet) (2 0 anll ir_czIsSet) (3 0 anll ir_czIsSet)
+    (4 0 anll ir_czIsSet) (5 0 anll ir_czIsSet) (6 0 anll ir_czIsSet) (7 1 anll ir_setIsSet) (8 2 an3l ir_catPS)
+    (9 1 anll ir_setIsSet) (10 2 anll ir_catPS)))
+  (def (tyNeg gF gB i) (fn (j) (match (nth {j - 1} tyTab) [(t k p s) (catNegD k p (catNegF gF gB i t s))])))
+  (def (tyProof gF gB i pos) (catSel (tyNeg gF gB i) 11 {i + 1} pos))
+  --| `G -> C -> x = B` for a disjunct conjunction `C` with `f` projection `p`
+  (def (catH2 gF gB p t sD) '(exp @ Lmpd (Lsyl ,p anr) @ Lmpd (Lsyl ,gF anl) @ Lmpd (La1i ,sD) @ Lmpd (Lsyl ,gB anl) @
+    La1i (ir_catArg ,(catS t))))
+};
+theorem ir_catArg2 (T B C D E: class) (f: set) (hT: $ ir_isSet T $):
+  $ ir_isSet B -> ir_isSet C -> ir_isSet D -> ir_isSet E ->
+    f = ir_pair T (ir_pair B C) -> f = ir_pair T (ir_pair D E) -> D = B /\ E = C $ =
+  '(exp @ exp @ exp @ exp @ exp @
+    Lmpd (Lmpd anr @ Lmpd anlr @ Lmpd (sylc ir_pairIsSet (Lsyl anllr anl) (Lsyl anlr anl)) @
+      Lmpd (sylc ir_pairIsSet (Lsyl an4l anl) (Lsyl an3lr anl)) @ La1i (ir_catArg hT)) @
+    Lmpd (Lsyl an3lr anl) @ Lmpd (Lsyl an4l anl) @ Lmpd (Lsyl anlr anl) @ Lmpd (Lsyl anllr anl) @ La1i ir_pairInjC);
+do {
+  --| `G -> v' = v /\ s' = S` for a pair tail, from the two `f` equations and setness of `S`
+  (def (catDec f1 f2 sC t) '(Lmpd ,f2 @ Lmpd ,f1 @ Lmpd (La1i ir_setIsSet) @ Lmpd (La1i ir_setIsSet) @ Lmpd ,sC @
+    Lmpd (La1i ir_setIsSet) @ La1i (ir_catArg2 ,(catS t))))
+  (def (catH3f fG) '(sylc ir_catRe (Lsyl ,fG anl) anr))
+};
+
+--| Static signatures of the catalog entries
+theorem ir_tyConst1 (P L: class) (f q r: set): $ ir_isSet L -> f = ir_fConst1 L ->
+  (ir_opTy P f q r <-> q = cz /\ r = ir_tWord ir_w1) $ =
+  (fresh '(exp ,(tyProof 'anr 'anl 0 '(ir_catExd anl ,(catH2 'anr 'anl 'anll 0 'ir_setIsSet)
+    (bitrd (La1i anass) (Lsyl bian1 ,(catH3f 'anr)))))));
+theorem ir_tyConst64 (P L: class) (f q r: set): $ ir_isSet L -> f = ir_fConst64 L ->
+  (ir_opTy P f q r <-> q = cz /\ r = ir_tWord ir_w64) $ =
+  (fresh '(exp ,(tyProof 'anr 'anl 1 '(ir_catExd anl ,(catH2 'anr 'anl 'anll 1 'ir_setIsSet)
+    (bitrd (La1i anass) (Lsyl bian1 ,(catH3f 'anr)))))));
+theorem ir_tyEq64 (P: class) (f q r: set): $ f = ir_fEq64 ->
+  (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w1) $ =
+  (fresh (tyProof 'Lid '(La1i ir_czIsSet) 2 '(bitrd (La1i anass) bian1)));
+theorem ir_tyAdd64 (P: class) (f q r: set): $ f = ir_fAdd64 ->
+  (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w64) $ =
+  (fresh (tyProof 'Lid '(La1i ir_czIsSet) 3 '(bitrd (La1i anass) bian1)));
+theorem ir_tySub64 (P: class) (f q r: set): $ f = ir_fSub64 ->
+  (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w64) $ =
+  (fresh (tyProof 'Lid '(La1i ir_czIsSet) 4 '(bitrd (La1i anass) bian1)));
+theorem ir_tyZext8 (P: class) (f q r: set): $ f = ir_fZext8 ->
+  (ir_opTy P f q r <-> q = ir_l1 (ir_tWord ir_w8) /\ r = ir_tWord ir_w64) $ =
+  (fresh (tyProof 'Lid '(La1i ir_czIsSet) 5 '(bitrd (La1i anass) bian1)));
+theorem ir_tyLoad8 (P: class) (f q r: set): $ f = ir_fLoad8 ->
+  (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tMem ir_w64) /\ r = ir_tWord ir_w8) $ =
+  (fresh (tyProof 'Lid '(La1i ir_czIsSet) 6 '(bitrd (La1i anass) bian1)));
+theorem ir_tyGet (P E: class) (f q r: set): $ ir_isSet E -> f = ir_fGet E ->
+  (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tTable ir_w64 E) /\ r = E) $ =
+  (fresh '(exp ,(tyProof 'anr 'anl 7 '(ir_catExd anl ,(catH2 'anr 'anl 'anll 7 'ir_setIsSet)
+    (bitrd (La1i anass) @ bitrd (Lsyl bian1 ,(catH3f 'anr)) @
+      aneqd (Lsyl ir_catEqR ,(pq ei (pq (pq ei (pq ei 'anr)) ei))) (Lsyl ir_catEqR anr))))));
+theorem ir_tyAddr {b: set} (P S: class) (f q r v: set): $ ir_isSet S -> f = ir_fAddr v S ->
+  (ir_opTy P f q r <-> q = cz /\ r = ir_tCode S /\ E. b ir_block v S b e. P) $ =
+  (fresh '(exp ,(tyProof 'anr '(Lsyl (ax_mp ir_setIsSet ir_pairIsSet) anl) 8 '(ir_catExd (La1i ir_setIsSet)
+    (Lcom12 @ eex @ Lcom12 @ exp @ Lsyl anl ,(catDec '(Lsyl anr anl) '(Lsyl an3l anr) '(Lsyl anl anl) 8))
+    (ir_catExd (Lsyl anl anl) (exp @ Lsyl anr ,(catDec '(Lsyl anr anll) '(Lsyl an3l anr) '(Lsyl anl anll) 8))
+      (bitrd (La1i @ bitr (aneq1i anass) anass) @ bitrd (Lsyl bian1 (sylc ir_catRe (Lsyl anr anll) ,(pq 'anlr 'anr))) @
+        aneqd (aneq2d @ Lsyl ir_catEqR ,(pq ei 'anr)) (exeqd @ Lsyl ir_catElCong ,(pq 'anlr (pq 'anr ei)))))))));
+theorem ir_tyMem (P: class) (f q r h: set): $ f = ir_fMem h -> (ir_opTy P f q r <-> q = cz /\ r = ir_tMem ir_w64) $ =
+  (fresh (tyProof 'Lid '(La1i ir_setIsSet) 9 '(ir_catExd (La1i ir_setIsSet) ,(catH2 'Lid '(La1i ir_setIsSet) 'anll 9 'ir_setIsSet)
+    (bitrd (La1i anass) (Lsyl bian1 ,(catH3f 'Lid))))));
+theorem ir_tyTable (P E: class) (f q r h: set): $ ir_isSet E -> f = ir_fTable h E ->
+  (ir_opTy P f q r <-> q = cz /\ r = ir_tTable ir_w64 E) $ =
+  (fresh '(exp ,(tyProof 'anr '(Lsyl (ax_mp ir_setIsSet ir_pairIsSet) anl) 10 '(ir_catExd (La1i ir_setIsSet)
+    (Lcom12 @ eex @ Lcom12 @ exp @ Lsyl anl ,(catDec '(Lsyl anr anl) '(Lsyl anll anr) '(Lsyl anl anl) 10))
+    (ir_catExd (Lsyl anl anl) (exp @ Lsyl anr ,(catDec '(Lsyl anr anll) '(Lsyl anll anr) '(Lsyl anl anll) 10))
+      (bitrd (La1i anass) @ bitrd (Lsyl bian1 (sylc ir_catRe (Lsyl anr anll) ,(pq 'anlr 'anr))) @
+        aneq2d @ Lsyl ir_catEqR ,(pq ei (pq ei 'anr))))))));
+theorem ir_tyStore8 (f q: set): $ f = ir_eStore8 ->
+  (ir_effTy f q <-> q = ir_l3 (ir_tWord ir_w8) (ir_tWord ir_w64) (ir_tMem ir_w64)) $ =
+  (fresh (catSel (fn (j) (catNegD 1 'anl (catNegF 'Lid '(La1i ir_czIsSet) 0 1 'ir_setIsSet))) 2 1 'bian1));
+theorem ir_tySet (E: class) (f q: set): $ ir_isSet E -> f = ir_eSet E ->
+  (ir_effTy f q <-> q = ir_l3 E (ir_tWord ir_w64) (ir_tTable ir_w64 E)) $ =
+  (fresh '(exp ,(catSel (fn (j) (catNegD 0 'anl (catNegF 'anr 'anl 1 0 'ir_czIsSet))) 2 2
+    '(ir_catExd anl ,(catH2 'anr 'anl 'anl 1 'ir_setIsSet)
+      (bitrd (Lsyl bian1 ,(catH3f 'anr)) (Lsyl ir_catEqR ,(pq 'anr (pq ei (pq (pq ei (pq ei 'anr)) ei)))))))));
+
+do {
+  --| ir_val rows: head, word tail (or none), binders, projection, setness of the tail
+  (def vTab '((0 0 0 anl ir_czIsSet) (0 1 0 anl ir_catS1) (0 2 0 anl ir_catS2) (1 #f 1 anl ir_setIsSet) (2 #f 1 #f ir_setIsSet)
+    (3 #f 2 #f ir_catPS)))
+  (def (valNeg gF gB hi ti) (fn (j) (match (nth {j - 1} vTab)
+    [(h t k p s) (catNegD k p (if {h = hi} (catNegF2 gF h ti t) (catNegF gF gB hi h s)))])))
+};
+
+--| Types denote
+theorem ir_valW1 (V P: class) (t x: set): $ t = ir_tWord ir_w1 -> (ir_val V P t x <-> wW V c1 x) $ =
+  (fresh (catSel (valNeg 'Lid '(La1i ir_czIsSet) 0 0) 6 1 'bian1));
+theorem ir_valW8 (V P: class) (t x: set): $ t = ir_tWord ir_w8 -> (ir_val V P t x <-> wW V c8 x) $ =
+  (fresh (catSel (valNeg 'Lid '(La1i ir_catS1) 0 1) 6 2 'bian1));
+theorem ir_valW64 (V P: class) (t x: set): $ t = ir_tWord ir_w64 -> (ir_val V P t x <-> wW V c64 x) $ =
+  (fresh (catSel (valNeg 'Lid '(La1i ir_catS2) 0 2) 6 3 'bian1));
+theorem ir_valCode {b: set} (V P S: class) (t x: set): $ ir_isSet S -> t = ir_tCode S ->
+  (ir_val V P t x <-> E. b ir_block x S b e. P) $ =
+  (fresh '(exp ,(catSel (valNeg 'anr 'anl 1 #f) 6 4 '(ir_catExd anl ,(catH2 'anr 'anl 'anl 1 'ir_setIsSet)
+    (bitrd (Lsyl bian1 ,(catH3f 'anr)) (exeqd @ Lsyl ir_catElCong ,(pq ei (pq 'anr ei))))))));
+theorem ir_valMem (V P W: class) (t x: set): $ ir_isSet W -> t = ir_tMem W -> ir_val V P t x $ =
+  (fresh '(exp @ orld @ orrd @ Lmpd anl @ eximd @ exp @ sylc ir_catRe (Lsyl anr anl) anr));
+theorem ir_valTable (V P W E: class) (t x: set): $ ir_isSet W -> ir_isSet E -> t = ir_tTable W E -> ir_val V P t x $ =
+  (fresh '(exp @ exp @ orrd @ Lmpd anll @ eximd @ exp @ Lmpd (Lsyl anlr anl) @ eximd @ exp @
+    sylc ir_catRe (Lsyl anr anll) ,(pq 'anlr 'anr)));
+
+theorem ir_catL1S (w: set): $ ir_isSet (ir_l1 w) $ = '(ax_mp ir_czIsSet @ ax_mp ir_setIsSet ir_pairIsSet);
+theorem ir_catL2S (a w: set): $ ir_isSet (ir_l2 a w) $ = '(ax_mp ir_catL1S @ ax_mp ir_setIsSet ir_pairIsSet);
+theorem ir_catL1E (w w2: set): $ ir_l1 w2 = ir_l1 w -> w2 = w $ =
+  '(Lsyl anl @ ax_mp ir_czIsSet @ ax_mp ir_setIsSet @ ax_mp ir_czIsSet @ ax_mp ir_setIsSet ir_pairInjC);
+theorem ir_catL2E (a a2 w w2: set): $ ir_l2 a2 w2 = ir_l2 a w -> a2 = a /\ w2 = w $ =
+  '(iand (Lsyl anl @ ax_mp ir_catL1S @ ax_mp ir_setIsSet @ ax_mp ir_catL1S @ ax_mp ir_setIsSet ir_pairInjC)
+    (Lsyl ir_catL1E @ Lsyl anr @ ax_mp ir_catL1S @ ax_mp ir_setIsSet @ ax_mp ir_catL1S @ ax_mp ir_setIsSet ir_pairInjC));
+theorem ir_catL3E (b b2 a a2 w w2: set): $ ir_l3 b2 a2 w2 = ir_l3 b a w -> b2 = b /\ a2 = a /\ w2 = w $ =
+  '(iand (iand (Lsyl anl @ ax_mp ir_catL2S @ ax_mp ir_setIsSet @ ax_mp ir_catL2S @ ax_mp ir_setIsSet ir_pairInjC)
+      (Lsyl anl @ Lsyl ir_catL2E @ Lsyl anr @ ax_mp ir_catL2S @ ax_mp ir_setIsSet @ ax_mp ir_catL2S @ ax_mp ir_setIsSet ir_pairInjC))
+    (Lsyl anr @ Lsyl ir_catL2E @ Lsyl anr @ ax_mp ir_catL2S @ ax_mp ir_setIsSet @ ax_mp ir_catL2S @ ax_mp ir_setIsSet ir_pairInjC));
+theorem ir_catL1 (q w w2: set): $ q = ir_l1 w -> q = ir_l1 w2 -> w2 = w $ =
+  '(exp @ Lsyl ir_catL1E @ sylc ir_eqtr (Lsyl ir_eqcom anr) anl);
+theorem ir_catL2 (q a w a2 w2: set): $ q = ir_l2 a w -> q = ir_l2 a2 w2 -> a2 = a /\ w2 = w $ =
+  '(exp @ Lsyl ir_catL2E @ sylc ir_eqtr (Lsyl ir_eqcom anr) anl);
+theorem ir_catL3 (q b a w b2 a2 w2: set): $ q = ir_l3 b a w -> q = ir_l3 b2 a2 w2 -> b2 = b /\ a2 = a /\ w2 = w $ =
+  '(exp @ Lsyl ir_catL3E @ sylc ir_eqtr (Lsyl ir_eqcom anr) anl);
+
+theorem ir_catNumL (V N A B: class) (x: set): $ A = B -> (wNum V N A x <-> wNum V N B x) $ = (fresh '(exeqd @ aneq1d ir_catEqR));
+theorem ir_catAddCong1 (V N: class) (a a2 b c: set): $ a =s a2 -> (wAdd V N a b c <-> wAdd V N a2 b c) $ =
+  (fresh '(exeqd @ aneq2d @ exeqd @ aneq1d opCongA));
+theorem ir_catZextCong (V W N: class) (a a2 b: set): $ a =s a2 -> (wZext V W N a b <-> wZext V W N a2 b) $ =
+  (fresh '(exeqd @ aneq1d opCongA));
+theorem ir_catRdCong (V N: class) (s s2 h h2 a a2 k: set): $ s =s s2 -> h =s h2 -> a =s a2 ->
+  (state_readable V N s h a k <-> state_readable V N s2 h2 a2 k) $ =
+  (fresh '(exp @ exp @ exeqd @ aneqd (bitrd (Lsyl state_memCongS anll) (Lsyl state_memCongH anlr))
+    (Lmpd (La1i eqid) @ Lmpd anr @ Lmpd (La1i eqid) @ La1i readCong)));
+theorem ir_catLdCong (V N W: class) (s s2 h h2 a a2 k x: set): $ s =s s2 -> h =s h2 -> a =s a2 ->
+  (state_loadV V N W s h a k x <-> state_loadV V N W s2 h2 a2 k x) $ =
+  (fresh '(exp @ exp @ exeqd @ aneqd (bitrd (Lsyl state_memCongS anll) (Lsyl state_memCongH anlr))
+    (Lsyl (aneq2d @ aleqd @ imeq2d @ exeqd @ exeqd @ aneq1d @ aneq1d ir_catAddCong1) anr)));
+theorem ir_catCellCong (s s2 h h2 i i2 x: set): $ s =s s2 -> h =s h2 -> i =s i2 ->
+  (table_cell s h i x <-> table_cell s2 h2 i2 x) $ =
+  (fresh '(exp @ exp @ exeqd @ aneqd
+    (Lsyl (exeqd @ exeqd @ aneqd (Lsyl opCongP anl) (Lsyl state_atCongH anr)) anl) (Lsyl state_atCongH anr)));
+
+do {
+  (def (anlN k) (if {k = 0} 'Lid (if {k = 1} 'anl '(Lsyl anl ,(anlN {k - 1})))))
+  (def (gAt k p) (if {k = 0} p '(Lsyl ,p ,(anlN k))))
+  --| the equation of binder `m` in the context of depth `k`, as a class and as a set equation
+  (def (eqAt k m) (if {k = m} 'anr '(Lsyl anr ,(anlN {k - m}))))
+  (def (seqAt k m) '(Lsyl (bi1i mSetEq) ,(eqAt k m)))
+  (def (eexN k p) (if {k = 0} p '(eex ,(eexN {k - 1} p))))
+  (def (catLen l) (if (null? l) 0 {1 + (catLen (tl l))}))
+  --| nested `ir_catExd`; each binder is `(fn (m) (list h1 d))`, `d` decoding it in `ctx_(m-1) /\ C`
+  (def (catExN bs m final) (if (null? bs) final
+    (match ((hd bs) m) [(h1 d)
+      '(ir_catExd ,h1 (Lcom12 ,(eexN {(catLen bs) - 1} '(Lcom12 (exp ,d)))) ,(catExN (tl bs) {m + 1} final))])))
+  (def (catEiN hs final) (if (null? hs) final '(Lmpd ,(hd hs) (eximd (exp ,(catEiN (tl hs) final))))))
+  (def (orIn n i p) (if {n = i} (if {n = 1} p '(orrd ,p)) '(orld ,(orIn {n - 1} i p))))
+  --| decoders at depth `m`: an `f` tail, a pair `f` tail, an argument list
+  (def (dF m gF gB pF t) '(Lmpd (Lsyl ,pF anr) @ Lmpd ,(gAt m gF) @ Lmpd (La1i ir_setIsSet) @ Lmpd ,(gAt m gB) @
+    La1i (ir_catArg ,(catS t))))
+  (def (dF2 m gF gS pF t sel) '(Lsyl ,sel ,(catDec (gAt m gF) '(Lsyl ,pF anr) (gAt m gS) t)))
+  (def (dQ m gQ pQ lem sel) '(Lsyl ,sel (sylc ,lem ,(gAt m gQ) (Lsyl ,pQ anr))))
+  (def (lcong k ms) (if (null? ms) ei (pq '(Lsyl ir_eqcom ,(eqAt k (hd ms))) (lcong k (tl ms)))))
+  (def (qP k gQ ms) '(sylc ir_eqtr ,(gAt k gQ) ,(lcong k ms)))
+  (def (fP k gF m) '(sylc ir_catRe ,(gAt k gF) ,(eqAt k m)))
+  (def (fP2 k gF m) '(sylc ir_catRe ,(gAt k gF) ,(pq (eqAt k m) (eqAt k {m + 1}))))
+  (def bS '(La1i ir_setIsSet))
+  --| opG and opR rows: tag, binders, projection to the `f` equation, setness of the tail; row 3 is the arithmetic one
+  (def gTab '((0 2 anl ir_setIsSet) (1 2 anl ir_setIsSet) #f (5 2 anll ir_czIsSet) (6 3 anll ir_czIsSet)
+    (7 4 anll ir_setIsSet) (8 3 anl ir_catPS) (9 2 anl ir_setIsSet) (10 3 anl ir_catPS)))
+  (def rTab '((0 2 anll ir_setIsSet) (1 2 anll ir_setIsSet) #f (5 2 anll ir_czIsSet) (6 3 anll ir_czIsSet)
+    (7 4 anll ir_setIsSet) (8 3 anll ir_catPS) (9 2 anll ir_setIsSet) (10 3 anll ir_catPS)))
+  (def (semNeg tab wrap p3 gF gB i) (fn (j) (def row (nth {j - 1} tab)) (if row
+    (match row [(t k p s) (catNegD k p (catNegF gF gB i t s))])
+    (nexN 3 '(mtd ,(catNegAll (fn (n) (wrap (catNegF gF gB i {n + 1} 'ir_czIsSet))) 3) (La1i ,p3))))))
+  (def (gNeg gF gB i) (semNeg gTab (fn (n) n) '(Lsyl anr anll) gF gB i))
+  (def (rNeg gF gB i) (semNeg rTab (fn (n) '(mtd ,n (La1i anl))) 'anr gF gB i))
+};
+do {
+  (def (semSingle gF gB gQ i row h1l congR) (list
+    (orIn 9 row (catEiN (list h1l bS) '(iand ,(fP 2 gF 1) ,(qP 2 gQ '(2)))))
+    (catSel (rNeg gF gB i) 9 row (catExN (list (fn (m) (list h1l (dF m gF gB 'anll i)))
+      (fn (m) (list bS (dQ m gQ 'anlr 'ir_catL1 'Lid)))) 1
+      '(bitrd (Lsyl bian1 (iand ,(fP 2 gF 1) ,(qP 2 gQ '(2)))) ,congR)))))
+  (def (semPair i row) (list
+    (orIn 9 row (catEiN (list bS (gAt 1 'anll) bS) '(iand ,(fP2 3 'anlr 1) ,(qP 3 'anr '(3)))))
+    (catSel (rNeg 'anlr '(Lsyl (ax_mp ir_setIsSet ir_pairIsSet) anll) i) 9 row
+      (catExN (list (fn (m) (list bS (dF2 m 'anlr 'anll 'anll i 'anl)))
+        (fn (m) (list (gAt {m - 1} 'anll) (dF2 m 'anlr 'anll 'anll i 'anr)))
+        (fn (m) (list bS (dQ m 'anr 'anlr 'ir_catL1 'Lid)))) 1
+        '(bitrd (Lsyl bian1 (iand ,(fP2 3 'anlr 1) ,(qP 3 'anr '(3)))) (Lsyl eqeq2 ,(seqAt 3 1)))))))
+  (def (bsL3 m0 gQ p) (list (fn (m) (list bS (dQ m gQ p 'ir_catL3 'anll))) (fn (m) (list bS (dQ m gQ p 'ir_catL3 'anlr)))
+    (fn (m) (list bS (dQ m gQ p 'ir_catL3 'anr)))))
+  (def (semArith i oP congX) (list
+    (catSel (gNeg 'anl '(La1i ir_czIsSet) i) 9 3 (catExN (bsL3 1 'anr 'an3l) 1
+      '(bitrd (La1i anass) @ bitrd (Lsyl bian1 (iand ,(qP 3 'anr '(1 2 3)) ,oP)) @
+        aneqd (Lsyl wWCong ,(seqAt 3 2)) (Lsyl wWCong ,(seqAt 3 1)))))
+    (catSel (rNeg 'anl '(La1i ir_czIsSet) i) 9 3 (catExN (bsL3 1 'anr 'anl) 1
+      '(bitrd (Lsyl bian1 ,(qP 3 'anr '(1 2 3))) @ bitrd
+        ,(catSel (fn (j) '(mtd ,(catNegF (gAt 3 'anl) (gAt 3 '(La1i ir_czIsSet)) i {j + 1} 'ir_czIsSet) (La1i anl)))
+          3 {i - 1} '(Lsyl bian1 ,(gAt 3 'anl)))
+        ,congX)))))
+  (def (semFin pair) (match pair [(g r) '(iand ,g ,r)]))
+};
+
+--| Run-time semantics of the catalog entries on a decoded argument list
+theorem ir_semConst1 (V L: class) (f q w x: set): $ ir_isSet L -> f = ir_fConst1 L -> q = ir_l1 w ->
+  (ir_opG V f q /\ (ir_opR V f q x <-> wNum V c1 L x)) $ =
+  (fresh '(exp @ exp ,(semFin (semSingle 'anlr 'anll 'anr 0 1 'anll '(Lsyl ir_catNumL ,(eqAt 2 1))))));
+theorem ir_semConst64 (V L: class) (f q w x: set): $ ir_isSet L -> f = ir_fConst64 L -> q = ir_l1 w ->
+  (ir_opG V f q /\ (ir_opR V f q x <-> wNum V c64 L x)) $ =
+  (fresh '(exp @ exp ,(semFin (semSingle 'anlr 'anll 'anr 1 2 'anll '(Lsyl ir_catNumL ,(eqAt 2 1))))));
+theorem ir_semEq64 (V: class) (f q b a w x: set): $ f = ir_fEq64 -> q = ir_l3 b a w ->
+  ((ir_opG V f q <-> wW V c64 a /\ wW V c64 b) /\
+   (ir_opR V f q x <-> a =s b /\ wNum V c1 c1 x \/ ~ a =s b /\ wNum V c1 cz x)) $ =
+  (fresh '(exp ,(semFin (semArith 2 '(orld (orld ,(gAt 3 'anl)))
+    '(oreqd (aneq1d (sylc eqeq ,(seqAt 3 2) ,(seqAt 3 1))) (aneq1d (noteqd (sylc eqeq ,(seqAt 3 2) ,(seqAt 3 1)))))))));
+theorem ir_semAdd64 (V: class) (f q b a w x: set): $ f = ir_fAdd64 -> q = ir_l3 b a w ->
+  ((ir_opG V f q <-> wW V c64 a /\ wW V c64 b) /\ (ir_opR V f q x <-> wAdd V c64 a b x)) $ =
+  (fresh '(exp ,(semFin (semArith 3 '(orld (orrd ,(gAt 3 'anl)))
+    '(bitrd (Lsyl ir_catAddCong1 ,(seqAt 3 2)) (Lsyl wAddCong2 ,(seqAt 3 1)))))));
+theorem ir_semSub64 (V: class) (f q b a w x: set): $ f = ir_fSub64 -> q = ir_l3 b a w ->
+  ((ir_opG V f q <-> wW V c64 a /\ wW V c64 b) /\ (ir_opR V f q x <-> wSub V c64 a b x)) $ =
+  (fresh '(exp ,(semFin (semArith 4 '(orrd ,(gAt 3 'anl))
+    '(bitrd (Lsyl wSubCong1 ,(seqAt 3 2)) (Lsyl wSubCong2 ,(seqAt 3 1)))))));
+theorem ir_semZext8 (V: class) (f q a w x: set): $ f = ir_fZext8 -> q = ir_l2 a w ->
+  ((ir_opG V f q <-> wW V c8 a) /\ (ir_opR V f q x <-> wZext V c8 c64 a x)) $ =
+  (fresh '(exp @ iand
+    ,(catSel (gNeg 'anl '(La1i ir_czIsSet) 5) 9 4 (catExN (list (fn (m) (list bS (dQ m 'anr 'anlr 'ir_catL2 'anl)))
+      (fn (m) (list bS (dQ m 'anr 'anlr 'ir_catL2 'anr)))) 1
+      '(bitrd (Lsyl bian1 (iand ,(gAt 2 'anl) ,(qP 2 'anr '(1 2)))) (Lsyl wWCong ,(seqAt 2 1)))))
+    ,(catSel (rNeg 'anl '(La1i ir_czIsSet) 5) 9 4 (catExN (list (fn (m) (list bS (dQ m 'anr 'anlr 'ir_catL2 'anl)))
+      (fn (m) (list bS (dQ m 'anr 'anlr 'ir_catL2 'anr)))) 1
+      '(bitrd (Lsyl bian1 (iand ,(gAt 2 'anl) ,(qP 2 'anr '(1 2)))) (Lsyl ir_catZextCong ,(seqAt 2 1)))))));
+theorem ir_semLoad8 {k: set} (V: class) (f q b a w x: set): $ f = ir_fLoad8 -> q = ir_l3 b a w ->
+  ((ir_opG V f q <-> E. k (wNum V c64 c1 k /\ state_readable V c64 w a b k)) /\
+   (ir_opR V f q x <-> E. k (wNum V c64 c1 k /\ state_loadV V c64 c8 w a b k x))) $ =
+  (fresh '(exp @ iand
+    ,(catSel (gNeg 'anl '(La1i ir_czIsSet) 6) 9 5 (catExN (bsL3 1 'anr 'anlr) 1
+      '(bitrd (Lsyl bian1 (iand ,(gAt 3 'anl) ,(qP 3 'anr '(1 2 3)))) @ exeqd @ aneq2d @
+        Lmpd ,(seqAt 3 1) @ Lmpd ,(seqAt 3 2) @ Lmpd ,(seqAt 3 3) @ La1i ir_catRdCong)))
+    ,(catSel (rNeg 'anl '(La1i ir_czIsSet) 6) 9 5 (catExN (bsL3 1 'anr 'anlr) 1
+      '(bitrd (Lsyl bian1 (iand ,(gAt 3 'anl) ,(qP 3 'anr '(1 2 3)))) @ exeqd @ aneq2d @
+        Lmpd ,(seqAt 3 1) @ Lmpd ,(seqAt 3 2) @ Lmpd ,(seqAt 3 3) @ La1i ir_catLdCong)))));
+theorem ir_semGet (V E: class) (f q b a w x: set): $ ir_isSet E -> f = ir_fGet E -> q = ir_l3 b a w ->
+  ((ir_opG V f q <-> wW V c64 b) /\ (ir_opR V f q x <-> table_cell w a b x)) $ =
+  (fresh '(exp @ exp @ iand
+    ,(catSel (gNeg 'anlr 'anll 7) 9 6 (catExN (cons (fn (m) (list (gAt {m - 1} 'anll) (dF m 'anlr 'anll 'anll 7)))
+        (bsL3 2 'anr 'anlr)) 1
+      '(bitrd (Lsyl bian1 (iand ,(fP 4 'anlr 1) ,(qP 4 'anr '(2 3 4)))) (Lsyl wWCong ,(seqAt 4 2)))))
+    ,(catSel (rNeg 'anlr 'anll 7) 9 6 (catExN (cons (fn (m) (list (gAt {m - 1} 'anll) (dF m 'anlr 'anll 'anll 7)))
+        (bsL3 2 'anr 'anlr)) 1
+      '(bitrd (Lsyl bian1 (iand ,(fP 4 'anlr 1) ,(qP 4 'anr '(2 3 4)))) @
+        Lmpd ,(seqAt 4 2) @ Lmpd ,(seqAt 4 3) @ Lmpd ,(seqAt 4 4) @ La1i ir_catCellCong)))));
+theorem ir_semAddr (V S: class) (f q v w x: set): $ ir_isSet S -> f = ir_fAddr v S -> q = ir_l1 w ->
+  (ir_opG V f q /\ (ir_opR V f q x <-> x =s v)) $ =
+  (fresh '(exp @ exp ,(semFin (semPair 8 7))));
+theorem ir_semMem (V: class) (f q h w x: set): $ f = ir_fMem h -> q = ir_l1 w -> (ir_opG V f q /\ (ir_opR V f q x <-> x =s h)) $ =
+  (fresh '(exp ,(semFin (semSingle 'anl bS 'anr 9 8 bS '(Lsyl eqeq2 ,(seqAt 2 1))))));
+theorem ir_semTable (V E: class) (f q h w x: set): $ ir_isSet E -> f = ir_fTable h E -> q = ir_l1 w ->
+  (ir_opG V f q /\ (ir_opR V f q x <-> x =s h)) $ =
+  (fresh '(exp @ exp ,(semFin (semPair 10 9))));
+
+theorem ir_catEx2 {q r: set} (a b: wff q r) (u: wff): $ E. q E. r a -> A. q A. r (a -> b -> u) -> A. q A. r b -> u $ =
+  '(exp @ exp @ Lsyl (Lsyl (bi1i exbi) (eximi (bi1i exbi))) @
+    sylc (Lsyl exim (alimi exim)) (sylc (al2imi (al2imi (com23 Lid))) anlr anr) anll);
+theorem ir_catGateC {q r: set} (G c u: wff) (Q R: class) (p: wff q r) (s: wff r)
+  (hQ: $ G -> ir_isSet Q $) (hR: $ G -> ir_isSet R $) (h1: $ G -> (p <-> q = Q /\ r = R /\ c) $)
+  (h2: $ G /\ r = R -> (s <-> u) $): $ G -> (A. q A. r (p -> s) <-> (c -> u)) $ =
+  '(ibid
+    (com23 @ exp @
+      Lmpd (iald @ iald @ exp @ exp @ mpbid (Lsyl h2 @ iand (Lsyl anl anll) (Lsyl anr anlr)) @
+        Lmpd (mpbird (Lsyl h1 @ Lsyl anl anll) @ iand anlr (Lsyl anr anll)) anr) @
+      Lmpd (Lmpd (Lsyl hQ anl) @ eximd @ exp @ Lmpd (Lsyl hR @ Lsyl anl anl) @ eximd @ exp @ iand anlr anr) @
+      La1i ir_catEx2)
+    (exp @ iald @ iald @ exp @
+      mpbird (Lsyl h2 @ iand anll @ Lsyl anlr @ mpbid (Lsyl h1 anll) anr) @
+      Lmpd (Lsyl anr @ mpbid (Lsyl h1 anll) anr) anlr));
+theorem ir_catGate {q r: set} (G u: wff) (Q R: class) (p: wff q r) (s: wff r)
+  (hQ: $ G -> ir_isSet Q $) (hR: $ G -> ir_isSet R $) (h1: $ G -> (p <-> q = Q /\ r = R) $)
+  (h2: $ G /\ r = R -> (s <-> u) $): $ G -> (A. q A. r (p -> s) <-> u) $ =
+  '(bitrd (ir_catGateC hQ hR (bitrd h1 @ La1i @ bicom @ bian2 tru) h2) (La1i @ biim1 tru));
+
+do {
+  (def (psS a b) '(ax_mp ,b (ax_mp ,a ir_pairIsSet)))
+  (def (gW Q R ty val) '(ir_catGate (La1i ,Q) (La1i ,R) ,ty (Lsyl ,val anr)))
+};
+
+--| Run-time result typing of the catalog entries
+theorem ir_gateConst1 (V P L: class) (f x: set): $ ir_isSet L -> f = ir_fConst1 L -> (ir_gate V P f x <-> wW V c1 x) $ =
+  (fresh '(exp ,(gW 'ir_czIsSet 'ir_catS1 '(imp ir_tyConst1) 'ir_valW1)));
+theorem ir_gateConst64 (V P L: class) (f x: set): $ ir_isSet L -> f = ir_fConst64 L -> (ir_gate V P f x <-> wW V c64 x) $ =
+  (fresh '(exp ,(gW 'ir_czIsSet 'ir_catS3 '(imp ir_tyConst64) 'ir_valW64)));
+theorem ir_gateEq64 (V P: class) (f x: set): $ f = ir_fEq64 -> (ir_gate V P f x <-> wW V c1 x) $ =
+  (fresh (gW (psS 'ir_catS3 (psS 'ir_catS3 'ir_czIsSet)) 'ir_catS1 'ir_tyEq64 'ir_valW1));
+theorem ir_gateAdd64 (V P: class) (f x: set): $ f = ir_fAdd64 -> (ir_gate V P f x <-> wW V c64 x) $ =
+  (fresh (gW (psS 'ir_catS3 (psS 'ir_catS3 'ir_czIsSet)) 'ir_catS3 'ir_tyAdd64 'ir_valW64));
+theorem ir_gateSub64 (V P: class) (f x: set): $ f = ir_fSub64 -> (ir_gate V P f x <-> wW V c64 x) $ =
+  (fresh (gW (psS 'ir_catS3 (psS 'ir_catS3 'ir_czIsSet)) 'ir_catS3 'ir_tySub64 'ir_valW64));
+theorem ir_gateZext8 (V P: class) (f x: set): $ f = ir_fZext8 -> (ir_gate V P f x <-> wW V c64 x) $ =
+  (fresh (gW (psS 'ir_catS2 'ir_czIsSet) 'ir_catS3 'ir_tyZext8 'ir_valW64));
+theorem ir_gateLoad8 (V P: class) (f x: set): $ f = ir_fLoad8 -> (ir_gate V P f x <-> wW V c8 x) $ =
+  (fresh (gW (psS 'ir_catS3 (psS (psS 'ir_catS2 'ir_catS2) 'ir_czIsSet)) 'ir_catS2 'ir_tyLoad8 'ir_valW8));
+theorem ir_gateAddr {b: set} (V P S: class) (f v x: set): $ ir_isSet S -> f = ir_fAddr v S ->
+  (ir_gate V P f x <-> (E. b ir_block v S b e. P -> E. b ir_block x S b e. P)) $ =
+  (fresh '(exp @ ir_catGateC (La1i ir_czIsSet) (Lsyl (ax_mp ir_catS1 ir_pairIsSet) anl) (imp ir_tyAddr)
+    (sylc ir_valCode (Lsyl anl anl) anr)));
+theorem ir_gateMem (V P: class) (f h x: set): $ f = ir_fMem h -> ir_gate V P f x $ =
+  (fresh '(iald @ iald @ exp @ Lsyl (ax_mp ir_catS2 ir_valMem) @ Lsyl anr @ mpbid (Lsyl ir_tyMem anl) anr));

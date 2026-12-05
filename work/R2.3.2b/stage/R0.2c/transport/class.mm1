@@ -1,0 +1,16 @@
+import "../../../lib/machine/bridge.mm1";
+theorem Teqcom (A B:class): $ A = B -> B = A $ = (fresh '(!! iald i @ bicomd @ !! eal i));
+theorem Teqtr (A B C:class): $ A = B -> B = C -> A = C $ = '(exp (mEqTrd anl anr));
+theorem Teqtr2 (A B C:class): $ A = B -> B = C -> C = A $ = '(syl6 Teqcom Teqtr);
+theorem Teqtr3 (A B C:class): $ B = A -> B = C -> A = C $ = '(Lsyl Teqtr Teqcom);
+theorem Teqtr4 (A B C:class): $ A = B -> C = B -> A = C $ = '(syl5 Teqcom Teqtr);
+theorem Teqeq1 (A B C:class): $ A = B -> (A = C <-> B = C) $ = '(ibid Teqtr3 Teqtr);
+theorem Teqeq2 (A B C:class): $ B = C -> (A = B <-> A = C) $ = '(ibid (Lcom12 Teqtr) (Lcom12 Teqtr4));
+theorem Teqeq1d (G:wff) (A B C:class) (h:$ G -> A = B $): $ G -> (A = C <-> B = C) $ = '(Lsyl Teqeq1 h);
+theorem Teqeqd (G:wff) (A B C D:class) (h:$ G -> A = B $) (k:$ G -> C = D $): $ G -> (A = C <-> B = D) $ = '(bitrd (Lsyl Teqeq1 h) (Lsyl Teqeq2 k));
+theorem Tsuceq (A B:class): $ A = B -> ms A = ms B $ = '(mSuccEqd Lid);
+theorem Tsuceqd (G:wff) (A B:class) (h:$ G -> A = B $): $ G -> ms A = ms B $ = '(Lsyl Tsuceq h);
+theorem Hsuceqd (Q G:wff) (A B:class) (h:$ Q -> G -> A = B $): $ Q -> G -> ms A = ms B $ = '(exp @ Lsyl Tsuceq (imp h));
+theorem Hsyl5eq (Q G:wff) (A B C:class) (h:$ Q -> A = B $) (k:$ Q -> G -> B = C $): $ Q -> G -> A = C $ = '(exp @ mEqTrd (anwl h) (imp k));
+theorem Hsyl6eqr (Q G:wff) (A B C:class) (h:$ Q -> C = B $) (k:$ Q -> G -> A = B $): $ Q -> G -> A = C $ = '(exp @ sylc Teqtr4 (imp k) (anwl h));
+theorem Heqtr4g (Q G:wff) (A B C D:class) (h:$ Q -> C = A $) (k:$ Q -> D = B $) (l:$ Q -> G -> A = B $): $ Q -> G -> C = D $ = '(Hsyl5eq h @ Hsyl6eqr k l);

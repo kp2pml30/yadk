@@ -1,0 +1,6 @@
+import "sumJumps.mm0";
+import "sumProgress.mm0";
+theorem sum_admittedTyped (V: class) (heap asum aret c: set):
+  $ c ec. sumC V heap asum aret -> c ec. sumTyped V asum aret $;
+theorem sum_admittedLive (V: class) (heap asum aret c: set) (hL: $ sumLaws V $):
+  $ c ec. sumC V heap asum aret -> yLive (yMachine (sumPc V heap asum aret) (sumD asum aret) (sumTyped V asum aret)) c $;

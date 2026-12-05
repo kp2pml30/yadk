@@ -1,0 +1,3 @@
+import "yair/word.mm1";
+
+theorem wordAuditLeak (V N: class) (x: set): $ wW V N x -> wR V (wKey cz N) x $ = 'id;

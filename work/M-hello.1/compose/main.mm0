@@ -1,0 +1,20 @@
+import "cong.mm0";
+--| The compiled image is an ELF accepted by the R2.1.1 loader, and a loaded start exists
+theorem cp_elf (M D G L X Y: class): $ cp_compile M D G L X = cp_ok Y -> x_elf Y /\ (x_start Y x_entry /\ x_state Y x_entry mz) $;
+--| Refinement: every run of the compiled ELF from any loaded start, under any host responses, emits exactly the trace of a source run of the block from any world holding `D`, and exits with the block's exit bit
+theorem cp_refines (M D G L X Y: class) (s h p r tr bit: set) {o: set}: $ cp_compile M D G L X = cp_ok Y -> quote_world D s h ->
+  x_start Y p -> x_state Y p r -> lw_trun Y p r tr bit ->
+  quote_val G X quote_tyBit bit /\ E. o (quote_run quote_anyHost M D G L X s h tr o /\ yExit word_V o bit) $;
+--| Every host has a run: from every loaded start the compiled ELF emits one event per statement carrying that host's answer, and exits
+theorem cp_every (M D G L X Y Z: class) (p r: set) {tr bit: set}: $ cp_compile M D G L X = cp_ok Y -> x_start Y p -> x_state Y p r ->
+  lw_hostOk G L Z -> E. tr E. bit (lw_trun Y p r tr bit /\ lw_answers L Z tr) $;
+--| Termination: fewer than `lw_N L` steps from any loaded start
+theorem cp_bound (M D G L X Y: class) (p r tr n w: set): $ cp_compile M D G L X = cp_ok Y -> x_start Y p -> x_state Y p r ->
+  lw_reach Y p r tr n w -> paLT n (lw_N L) $;
+--| Progress: every reachable configuration is no fault, and is the exit with the block's bit, a move, or a write request with a step for every admissible host response
+theorem cp_live (M D G L X Y: class) (p r tr n w q s t: set): $ cp_compile M D G L X = cp_ok Y -> x_start Y p -> x_state Y p r ->
+  lw_reach Y p r tr n w -> w = quote_pair q (quote_pair s t) ->
+  ~ x_faultStep Y q /\ ((x_exitStep Y q s (lw_bit G X) \/ lw_movable Y q s) \/ lw_writable Y q s) $;
+--| No data execution: the rip after `n` steps is the address of lowered instruction `n < lw_N L` (`cp_bound`)
+theorem cp_inCode (M D G L X Y: class) (p r tr n w q s t: set): $ cp_compile M D G L X = cp_ok Y -> x_start Y p -> x_state Y p r ->
+  lw_reach Y p r tr n w -> w = quote_pair q (quote_pair s t) -> q = lw_rip G L X n $;

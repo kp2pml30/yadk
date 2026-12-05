@@ -1,0 +1,49 @@
+do {
+  -- `~ X = Y` for the first octet of a REX form (`r`) and the one-octet opcodes
+  (def (a64-rexNe bh ch y) (list 'a64o_geNe (a64-nat {y - 80}) (a64-nat y) (a64-add 80 {y - 80}) (list 'a64o_rexLt bh ch)))
+  -- `~ a64_rex R B = x_escape`
+  (def (a64-rexEsc bh ch) (list 'a64o_belowNe (a64-nat 15) (a64-lt 15 72) (list 'Lsyl 'anl (list 'a64o_rexV bh ch))))
+  -- clash of a REX form's octets with a branch whose matching octet is at projection `hx` of the branch body
+  (def (a64-clash hx hy ne) (list 'a64o_clash (list 'Lsyl hx 'anr) (list 'anwl hy) ne))
+  -- the body of a branch `E. v1 ... (body)`, given a proof `pf` of `G /\ body -> Q`
+  (def (a64-eexs vs e) (if (null? vs) e (list '!! 'eex (hd vs) (a64-eexs (tl vs) e))))
+  (def (a64-under vs pf) (if (null? vs) (list 'exp pf)
+    (list 'Lcom12 (a64-eexs vs (list 'Lcom12 (list 'exp pf))))))
+};
+--| `MOV r/m64, r64` at `P` steps exactly as `a64_movR` with these fields
+theorem a64i_movR (M A B C D P R N S: class): $ a64_bit A -> a64_low B -> a64_bit C -> a64_low D ->
+  a64_at M P mz (a64_rex A C) -> a64_at M P u1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u2)))))) -> a64_at M P u2 (a64_modrm B D) ->
+  (a64_ins M P R N S <-> (N = pAdd P (Tb1 u1) /\ x_movEffect R S (a64_gpr C D) (x_reg R (a64_gpr A B)))) $ =
+  (let ([g (fn (i) (a64-pj i 7))] [gu (fn (i) (list 'anwl (g i)))]
+         [rx '(a64o_rexInj (Lsyl anll (Lsyl anl anr)) (Lsyl anrl (Lsyl anl anr)) ,(gu 1) ,(gu 3)
+           (a64o_atFun (Lsyl anll (Lsyl anr anr)) ,(gu 5)))]
+         [mx '(a64o_modrmInj (Lsyl anlr (Lsyl anl anr)) (Lsyl anrr (Lsyl anl anr)) ,(gu 2) ,(gu 4)
+           (a64o_atFun (Lsyl anrl (Lsyl anr anr)) ,(gu 7)))]
+         [gCD '(a64c_gprD (Lsyl anr ,rx) (Lsyl anr ,mx))] [gAB '(a64c_gprD (Lsyl anl ,rx) (Lsyl anl ,mx))]
+         [hit '(iand (Lsyl anl (Lsyl anrr (Lsyl anr anr)))
+           (mpbid (a64c_effD (La1i mEqId) (La1i mEqId) ,gCD (Lsyl x_atCong ,gAB)) (Lsyl anr (Lsyl anrr (Lsyl anr anr)))))]
+         [o1 '(Lsyl anr (Lsyl anl (Lsyl anr anr)))]
+         [rexNe (fn (y) (a64-rexNe (gu 1) (gu 3) y))]
+         [bMovI (a64-under '(h l) (list 'a64o_clash o1 (gu 6)
+           (list 'a64o_belowNe (a64-nat 137) (a64-lt 137 184) '(Lsyl anl (Lsyl anr (Lsyl anl anr))))))]
+         [bMovR (a64-under '(a b c d) hit)]
+         [bAdd (a64-under '(a b c d) (list 'a64o_clash o1 (gu 6) (list 'La1i (a64-ne 1 137))))]
+         [bSub (a64-under '(a b c d) (list 'a64o_clash o1 (gu 6) (list 'La1i (a64-ne 41 137))))]
+         [bJr (a64-under () (list 'a64o_clash (gu 5) '(Lsyl anll anr) (rexNe 227)))]
+         [bJmp (a64-under () (list 'a64o_clash (gu 5) '(Lsyl anll anr) (rexNe 255)))]
+         [bNop (a64-under () (list 'a64o_clash (gu 5) '(Lsyl anl anr) (rexNe 144)))]
+         [L (fn (i) (a64-up (g i) 5))] [eq (fn (k) (list 'Lsyl 'anr (a64-up 'anr k)))]
+         [ea (eq 3)] [eb (eq 2)] [ec (eq 1)] [ed (eq 0)] [spec (a64-up 'anr 4)]
+         [body '(iand (iand (iand (mpbird (a64c_bitD ,ea) ,(L 1)) (mpbird (a64c_lowD ,eb) ,(L 2)))
+             (iand (mpbird (a64c_bitD ,ec) ,(L 3)) (mpbird (a64c_lowD ,ed) ,(L 4))))
+           (iand (iand (mpbird (a64c_atBD (a64c_rexD ,ea ,ec)) ,(L 5)) ,(L 6))
+             (iand (mpbird (a64c_atBD (a64c_modrmD ,eb ,ed)) ,(L 7)) (iand (Lsyl anl ,spec)
+               (mpbird (a64c_effD (La1i mEqId) (La1i mEqId) (a64c_gprD ,ec ,ed) (Lsyl x_atCong (a64c_gprD ,ea ,eb)))
+                 (Lsyl anr ,spec))))))]
+         [nat (fn (i) (list 'Lsyl 'anl (list 'a64o_bit (g i))))]
+         [intro '(exp @ orld @ orrd @ !! opsUseNat a ,(a64-up (nat 1) 1) @ !! opsUseNat b ,(a64-up '(Lsyl anl ,(g 2)) 2) @
+           !! opsUseNat c ,(a64-up (nat 3) 3) @ !! opsUseNat d ,(a64-up '(Lsyl anl ,(g 4)) 4) @
+           Lsyl (!! iex a) @ Lsyl (!! iex b) @ Lsyl (!! iex c) @ Lsyl (!! iex d) ,body)])
+    (fresh (a64-exp 7 (list 'ibid (list 'eord (list 'eord bMovI bMovR)
+      (list 'eord (list 'eord bAdd bSub) (list 'eord bJr (list 'eord bJmp bNop)))) intro))));
+

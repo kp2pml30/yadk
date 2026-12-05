@@ -1,0 +1,23 @@
+import "../run/host.mm0";
+--| R2.2-slice `control/check/witness`: crossing a label, landing on a block label, loop re-entry, implicit refund
+def ws_ctInner: class = $ ws_label mz mz mz (seq_cons (ms mz) bytes_empty) mz $;
+def ws_ctOuter: class = $ ws_label mz (ms mz) mz (seq_cons mz bytes_empty) mz $;
+def ws_ctNested: class = $ ws_run (ws_cons (ws_inst ws_tBr (ms mz)) mz) bytes_empty mz (ws_cons ws_ctInner (ws_cons ws_ctOuter mz)) mz mz mz $;
+def ws_ctExposed: class = $ ws_run (ws_cons (ws_inst ws_tBr mz) mz) (seq_cons (ms mz) bytes_empty) mz (ws_cons ws_ctOuter mz) mz mz mz $;
+def ws_ctPopped: class = $ ws_run mz (seq_cons (ms mz) (seq_cons mz bytes_empty)) mz mz mz mz mz $;
+def ws_ctLooper: class = $ ws_cons (ws_inst ws_tBr mz) mz $;
+def ws_ctLooping: class = $ ws_run ws_ctLooper bytes_empty mz
+  (ws_cons (ws_label (ms mz) mz ws_ctLooper (seq_cons mz bytes_empty) mz) mz) mz mz mz $;
+theorem ws_ctCrossInner (M B: class): $ ws_next M B ws_ctNested = ws_ctExposed $;
+theorem ws_ctLandOuter (M B: class): $ ws_next M B ws_ctExposed = ws_ctPopped $;
+theorem ws_ctNestedResult (M B: class): $ ws_next M B (ws_next M B ws_ctNested) = ws_ctPopped $;
+theorem ws_ctLoopStart (M B: class):
+  $ ws_next M B (ws_run (ws_cons (ws_inst ws_tLoop (ws_pr bytes_empty ws_ctLooper)) mz) (seq_cons mz bytes_empty) mz mz mz mz mz) = ws_ctLooping $;
+theorem ws_ctLoopRestart (M B: class): $ ws_next M B ws_ctLooping = ws_ctLooping $;
+theorem ws_ctImplicitRefund (M B R Ou Vs Ls Fs U U2 Mem: class):
+  $ ws_next M B (ws_run mz (seq_cons (ms mz) bytes_empty) bytes_empty mz (ws_cons (ws_frame (ms mz) R Ou Vs Ls U2) Fs) U Mem) =
+    ws_run R (ws_app (seq_cons (ms mz) bytes_empty) Ou) Vs Ls Fs U2 Mem $;
+theorem ws_ctImplicitLabel (M B R Ou Vs Ls Fs U U2 Mem: class):
+  $ ws_next M B (ws_run (ws_cons (ws_inst ws_tBr mz) mz) (seq_cons (ms mz) bytes_empty) bytes_empty mz
+      (ws_cons (ws_frame (ms mz) R Ou Vs Ls U2) Fs) U Mem) = ws_run R (ws_app (seq_cons (ms mz) bytes_empty) Ou) Vs Ls Fs U2 Mem $;
+theorem ws_ctBadDepth (M B R K V F U Mem: class): $ ws_next M B (ws_run (ws_cons (ws_inst ws_tBr (ms mz)) R) K V mz F U Mem) = ws_bad Mem $;

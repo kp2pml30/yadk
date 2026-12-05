@@ -1,0 +1,35 @@
+import "sumDefs.mm0";
+import "stateCore.mm0";
+import "progress.mm0";
+theorem sum_done {o ret acc st: set} (V Pc D Ct: class):
+  $ yCode Pc D ret (qRet V) /\ wW V c64 acc -> sumArm1 o ret acc st -> yGood Pc D Ct o $;
+--| Slot `sum_step`: the recursive jump enters an admitted configuration of `sum`
+theorem sum_step {p2 n2 acc2 ret st z0 m1 m2 m3 m4 e2 c: set} (V Pc D R: class) (heap asum: set):
+  $ wW V c64 p2 /\ wW V c64 n2 /\ wW V c64 acc2 /\ state_readable V c64 st heap p2 n2 /\ (ret ec. R /\ yCode Pc D ret (qRet V)) /\
+    zEmpty z0 /\ zOp st z0 m1 /\ zOp ret m1 m2 /\ zOp acc2 m2 m3 /\ zOp n2 m3 m4 /\ zOp p2 m4 e2 /\ zOp asum e2 c ->
+    c ec. sumCA V Pc D R heap asum $;
+--| Module `{sum}`, checked against contracts only: for any program and target class containing its contract
+theorem sumCheck {c: set} (V Pc D Ct R: class) (heap asum: set) (hL: $ sumLaws V $)
+  (ht: $ c ec. sumCA V Pc D R heap asum -> c ec. Ct $):
+  $ yChecksL (sumPA V R heap asum) (yAt1 asum) Pc D (sumCA V Pc D R heap asum) Ct $;
+--| Module `{return}` with body `exit 0`
+theorem retCheck (V Pc D Ct: class) (aret: set) (hL: $ sumLaws V $):
+  $ yChecksL (sumPB V aret) (yAt1 aret) Pc D (sumCB V aret) Ct $;
+--| The two actual jump frame layouts: four visible arguments or one, followed by exactly the world w
+def sum_worldArgs (w .e: set): class = $ {e | e ec. state_arg (state_arg (state_arg (state_arg (state_tail w)))) \/ e ec. state_arg (state_tail w)} $;
+def sum_world (w .v .e: set): class = $ yCtr v e (e ec. sum_worldArgs w) $;
+theorem sum_hasWorld {w: set} (V: class) (heap asum aret c: set):
+  $ c ec. sumC V heap asum aret -> E. w c ec. sum_world w $;
+--| Every jump reachable from a frame with world w still carries that very world
+theorem sum_stateSafe (V: class) (w heap asum aret: set) (hL: $ sumLaws V $):
+  $ state_safe (sumPc V heap asum aret) (sumD asum aret) (sumC V heap asum aret) (sum_world w) $;
+--| The linked `sum` program is safe: every admitted entry of `sum` or of its continuation reaches no UB
+theorem sumSafe (V: class) (heap asum aret: set) (hL: $ sumLaws V $):
+  $ ySafe (sumPc V heap asum aret) (sumD asum aret) (sumC V heap asum aret) $;
+--| Hence the continuation address is a code pointer for one-result entries, as `sum`'s `pre` asks
+theorem sumRetCode (V: class) (heap asum aret: set) (hL: $ sumLaws V $):
+  $ yCode (sumPc V heap asum aret) (sumD asum aret) aret (qRet V) $;
+--| Non-vacuity: with the further law `~ d < 0`, `sum` has an admitted entry (`p = n = acc = 0`, zero-length span)
+def wLawLtZero (V N: class) (.d .z: set): wff = $ A. d A. z (wNum V N cz z -> ~ wLt V N d z) $;
+theorem sumNonvac {c: set} (V: class) (heap asum aret: set) (hL: $ sumLaws V $)
+  (hz: $ wLawLtZero V c64 $): $ E. c c ec. sumCA V (sumPc V heap asum aret) (sumD asum aret) (yAt1 aret) heap asum $;

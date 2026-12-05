@@ -1,0 +1,40 @@
+import "int.mm1";
+import "sumLaws.mm1";
+
+--| The `sum` example of YAIR.md with its `exit 0` continuation
+def sW (V: class): class = $ wWc V c64 $;
+--| Entries of the continuation: one `(bv 64)` argument followed by the implicit world-state trailer
+def qRet (V: class) (.e .r .b1 .st .b2: set): class = $ {e | yDecA e (sW V) r b1 (yDecA b1 yAnyT st b2 (yNilA b2 T.))} $;
+--| `pre` of `sum`: parameters `p n acc ret`, module handle `heap`, and implicit state `st`
+def sumPre (V Pc D R: class) (heap e .p .a1 .n .a2 .acc .a3 .ret .a4 .st .a5: set): wff =
+  $ yDecA e (sW V) p a1 (yDecA a1 (sW V) n a2 (yDecA a2 (sW V) acc a3 (yDecA a3 R ret a4 (yDecA a4 yAnyT st a5
+    (yNilA a5 (state_readable V c64 st heap p n /\ yCode Pc D ret (qRet V))))))) $;
+def sumArm1 (o ret acc st .b0 .b1 .e3: set): wff = $ yMk0 b0 (yMk st b0 b1 (yMk acc b1 e3 (yJmp o ret e3))) $;
+def sumArm2 (V: class) (heap asum o p n acc ret st .x .wide .acc2 .one .p2 .n2 .z0 .m1 .m2 .m3 .m4 .e2: set): wff =
+  $ state_load V c64 c8 c1 o st heap p x (int_zext V c8 c64 o x wide (int_add V c64 o acc wide acc2 (yConst V c64 c1 o one
+    (int_add V c64 o p one p2 (int_sub V c64 o n one n2 (yMk0 z0 (yMk st z0 m1 (yMk ret m1 m2 (yMk acc2 m2 m3
+    (yMk n2 m3 m4 (yMk p2 m4 e2 (yJmp o asum e2)))))))))))) $;
+def sumCore (V: class) (heap asum o p n acc ret st .zero .done: set): wff =
+  $ yConst V c64 cz o zero (int_eq V c64 o n zero done (yBr V o done (sumArm1 o ret acc st) (sumArm2 V heap asum o p n acc ret st))) $;
+def sumBody (V R: class) (heap asum e o .p .a1 .n .a2 .acc .a3 .ret .a4 .st .a5: set): wff =
+  $ yDec e (sW V) p a1 (yDec a1 (sW V) n a2 (yDec a2 (sW V) acc a3 (yDec a3 R ret a4 (yDec a4 yAnyT st a5
+    (yNil a5 (sumCore V heap asum o p n acc ret st)))))) $;
+def retBody (V: class) (e o .r .b1 .st .b2 .z: set): wff =
+  $ yDec e (sW V) r b1 (yDec b1 yAnyT st b2 (yNil b2 (yConst V c1 cz o z (yExit V o z)))) $;
+
+def yAt1 (a .z: set): class = $ {z | z =s a} $;
+def sumPc (V: class) (heap asum aret .v .e .o: set): class =
+  $ yProg v e o (v =s asum /\ sumBody V (yAt1 aret) heap asum e o \/ v =s aret /\ retBody V e o) $;
+def sumD (asum aret .z: set): class = $ {z | z =s asum \/ z =s aret} $;
+def sumPA (V R: class) (heap asum .v .e .o: set): class = $ yProg v e o (v =s asum /\ sumBody V R heap asum e o) $;
+def sumPB (V: class) (aret .v .e .o: set): class = $ yProg v e o (v =s aret /\ retBody V e o) $;
+def sumCA (V Pc D R: class) (heap asum .v .e: set): class = $ yCtr v e (v =s asum /\ sumPre V Pc D R heap e) $;
+def sumCB (V: class) (aret .v .e: set): class = $ yCtr v e (v =s aret /\ e ec. qRet V) $;
+def sumC (V: class) (heap asum aret .z: set): class =
+  $ {z | z ec. sumCA V (sumPc V heap asum aret) (sumD asum aret) (yAt1 aret) heap asum \/ z ec. sumCB V aret} $;
+--| Static entry layout alone: the last cell is the state, not a YAIR argument
+def sumArgs (V R: class) (e .p .a1 .n .a2 .acc .a3 .ret .a4 .st .a5: set): wff =
+  $ yDecA e (sW V) p a1 (yDecA a1 (sW V) n a2 (yDecA a2 (sW V) acc a3 (yDecA a3 R ret a4
+    (yDecA a4 yAnyT st a5 (yNilA a5 T.))))) $;
+def sumTA (V R: class) (asum .v .e: set): class = $ yCtr v e (v =s asum /\ sumArgs V R e) $;
+def sumTyped (V: class) (asum aret .c: set): class = $ {c | c ec. sumTA V (yAt1 aret) asum \/ c ec. sumCB V aret} $;

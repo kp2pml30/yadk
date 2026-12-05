@@ -1,0 +1,203 @@
+import "program.mm1";
+
+do {
+  -- `pNat` / `ws_isSet` / `seq_of` proofs for records over numerals and the value variables `X`, `Y` (hypotheses `hx`, `hy`)
+  (def (ws-mvnat e) (match e
+    [('mz) 'pZeroNat]
+    [('ms a) (list 'pSuccNat (ws-mvnat a))]
+    [_ (ws-mvnat (ws-unfold e))]))
+  (def (ws-mvseq e) (match e
+    [('bytes_empty) '(seq_emptySeq)]
+    [('seq_cons x s) (list 'ws_consSeq (list 'ws_univ (ws-mvset x)) (ws-mvseq s))]
+    [_ (ws-mvseq (ws-unfold e))]))
+  (def (ws-mvset e) (if (atom? e) (if (== e 'X) 'hx 'hy) (match e
+    [('mz) '(ws_natSet pZeroNat)]
+    [('bytes_empty) '(ws_natSet pZeroNat)]
+    [('ms _) (list 'ws_natSet (ws-mvnat e))]
+    [('ws_pr a b) (list 'ws_prSet (ws-mvset a) (ws-mvset b))]
+    [('seq_cons _ _) (list 'ws_seqSet (ws-mvseq e))]
+    [('ws_mvMem) 'ws_mvMemSet]
+    [_ (ws-mvset (ws-unfold e))])))
+  -- extend `ws_steps` proof `acc` by the edge equations `es` with targets `ts`
+  (def (ws-mvpath acc es ts) (if (null? es) acc
+    (ws-mvpath (list 'ws_stepsNext acc (list 'ws_runEdge (hd es)) (ws-mvset (hd ts))) (tl es) (tl ts))))
+  -- `pAdd a (ms^k mz) = ms^k a`
+  (def (ws-mvadd a k) (if {k = 0} (list 'pAdd0 (ws-mvnat a))
+    (list 'mEqTr (list 'pAddS (ws-mvnat a) (ws-mvnat (ws-mvnum {k - 1}))) (list 'Tsuceq (ws-mvadd a {k - 1})))))
+  (def (ws-mvnum k) (if {k = 0} '(mz) (list 'ms (ws-mvnum {k - 1}))))
+};
+
+theorem ws_mvSizeNat: $ pNat (ws_memSize ws_mvMod) $ = '(pMulNat (mpbir (bNatCong ws_getPages) (pSuccNat pZeroNat)) tu10000);
+--| The boot memory is one zero page
+pub theorem ws_mvMemZero: $ ws_mvMem = ws_memory (ms mz) (seq_rep mz (ws_memSize ws_mvMod)) $ =
+  '(ws_memoryEq ws_getPages @ mEqTr (ws_appEq ws_getData (ws_repEq (mEqTr (ws_minusEqN (mEqTr (ws_lenEq ws_getData) ws_lenEmpty))
+    (ws_minusOf pZeroNat ws_mvSizeNat (Tadd01 ws_mvSizeNat))))) (ws_appEmptyL (ws_repSeqZ ws_mvSizeNat)));
+theorem ws_mvMemSet: $ ws_isSet ws_mvMem $ =
+  '(mpbir (ws_isSetCong ws_mvMemZero) (ws_prSet (ws_natSet (pSuccNat pZeroNat)) (ws_seqSet (ws_repSeqZ ws_mvSizeNat))));
+pub theorem ws_mvFits: $ ws_fits ws_mvMod $ =
+  '(mpbir (ws_leCong (mEqTr (ws_lenEq ws_getData) ws_lenEmpty) mEqId) (ordNonzero (pSuccNat ws_mvSizeNat) (pPeano1 ws_mvSizeNat)));
+pub theorem ws_mvBoot (X Y: class): $ ws_boot ws_mvMod (ws_mvArgs X Y) = ws_mv0 X Y $ = '(ws_bootAccept ws_mvFits);
+
+theorem ws_mvSixNat: $ pNat ws_mvSix $ = (focus (refine (ws-mvnat '(ws_mvSix))));
+theorem ws_mvTwelveNat: $ pNat ws_mvTwelve $ = (focus (refine (ws-mvnat '(ws_mvTwelve))));
+theorem ws_mvSixSix: $ pAdd ws_mvSix ws_mvSix = ws_mvTwelve $ = (focus (refine (ws-mvadd '(ws_mvSix) 6)));
+--| WF6 costs `2 + 0 + 2 + 2`
+pub theorem ws_mvCostF: $ ws_cost ws_mvF = ws_mvSix $ =
+  '(mEqTr ws_costFunc @ mEqTr (pAddEq (pAddEq (pAddEq ws_mPairLen ws_lenEmpty) mEqId) mEqId) @
+    mEqTr (pAddEq (pAddEq (pAdd0 (pSuccNat (pSuccNat pZeroNat))) mEqId) mEqId) @
+    mEqTr (pAddEq (Tadd22 (pSuccNat (pSuccNat pZeroNat))) mEqId) (Tadd22 (pSuccNat (pSuccNat (pSuccNat (pSuccNat pZeroNat))))));
+pub theorem ws_mvCostG: $ ws_cost ws_mvG = ws_mvSix $ =
+  '(mEqTr ws_costFunc @ mEqTr (pAddEq (pAddEq (pAddEq ws_mPairLen ws_lenEmpty) mEqId) mEqId) @
+    mEqTr (pAddEq (pAddEq (pAdd0 (pSuccNat (pSuccNat pZeroNat))) mEqId) mEqId) @
+    mEqTr (pAddEq (Tadd22 (pSuccNat (pSuccNat pZeroNat))) mEqId) (Tadd22 (pSuccNat (pSuccNat (pSuccNat (pSuccNat pZeroNat))))));
+pub theorem ws_mvBudgetCost: $ ws_mvBudget = pAdd (ws_cost ws_mvF) (ws_cost ws_mvG) $ =
+  '(Teqcom (mEqTr (pAddEq ws_mvCostF ws_mvCostG) ws_mvSixSix));
+theorem ws_mvFSet: $ ws_isSet ws_mvF $ = (focus (refine (ws-mvset '(ws_mvF))));
+theorem ws_mvGSet: $ ws_isSet ws_mvG $ = (focus (refine (ws-mvset '(ws_mvG))));
+theorem ws_mvGSeq: $ seq_of (seq_cons ws_mvG bytes_empty) (ms mz) seq_univ $ = (focus (refine (ws-mvseq '(seq_cons (ws_mvG) (bytes_empty)))));
+pub theorem ws_mvModF: $ ws_at (ws_funcs ws_mvMod) mz = ws_mvF $ = '(mEqTr (ws_atEq ws_getFuncs mEqId) (ws_atCons0 ws_mvFSet ws_mvGSeq));
+pub theorem ws_mvModG: $ ws_at (ws_funcs ws_mvMod) (ms mz) = ws_mvG $ =
+  '(mEqTr (ws_atEq ws_getFuncs mEqId) @ mEqTr (ws_atConsS pZeroNat ws_mvGSeq) (ws_atCons0 ws_mvGSet (! seq_emptySeq seq_univ)));
+theorem ws_mvSixLe12: $ ws_le ws_mvSix ws_mvTwelve $ = '(word_ltI (La1i ws_mvSixNat) (La1i ,(ws-mvadd '(ms (ws_mvSix)) 6)) tru);
+theorem ws_mvSixLe11: $ ws_le ws_mvSix ws_mvEleven $ =
+  '(word_ltI (La1i ,(ws-mvnat '(ms (ms (ms (ms (ms (mz)))))))) (La1i ,(ws-mvadd '(ms (ws_mvSix)) 5)) tru);
+
+--| Locals and caller operands of a call of `(param i32 i64)` on `[Y, X]`
+theorem ws_mvLocalsOf (X Y: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $):
+  $ ws_app (ws_rev (seq_take (ws_mvArgs X Y) (ws_len ws_mPair))) (seq_rep mz (ws_len bytes_empty)) = ws_mvLocals X Y $ =
+  '(mEqTr (ws_appEq (mEqTr (ws_revEq (mEqTr (ws_takeEq mEqId ws_mPairLen) (ws_takeTwo hy hx (! seq_emptySeq seq_univ))))
+      (ws_revTwo hy hx)) (mEqTr (ws_repEq ws_lenEmpty) ws_repZero)) (ws_appEmptyR (ws_mPair2 hx hy)));
+theorem ws_mvDropOf (X Y: class) (hx: $ ws_isSet X $): $ seq_drop (ws_mvArgs X Y) (ws_len ws_mPair) = bytes_empty $ =
+  '(mEqTr (ws_dropEq mEqId ws_mPairLen) (ws_dropTwo hx (! seq_emptySeq seq_univ)));
+
+--| The live edges of f(X, Y): entry of f, two gets, entry of g (budget dependent), get, `if`
+theorem ws_mvE1 (X Y B: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $) (hb: $ ws_le ws_mvSix B $):
+  $ ws_next ws_mvMod B (ws_mv0 X Y) = ws_mv1 X Y $ =
+  '(mEqTr (ws_doCall ws_runLive ws_getCode) @ mEqTr (ws_ruleCall ws_mvModF
+      (mpbir (ws_leCong ws_mPairLen mEqId) (ws_mLen2 hy hx (! seq_emptySeq seq_univ)))
+      (mpbir (ws_leCong (mEqTr (pAddEq mEqId ws_mvCostF) (Tadd01 ws_mvSixNat)) mEqId) hb)) @
+    ws_runEq mEqId mEqId (ws_mvLocalsOf hx hy) mEqId
+      (ws_prEq (ws_frameEq ws_mPairLen mEqId (ws_mvDropOf hx) mEqId mEqId mEqId) mEqId)
+      (mEqTr (pAddEq mEqId ws_mvCostF) (Tadd01 ws_mvSixNat)) mEqId);
+theorem ws_mvE2 (X Y B: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $): $ ws_next ws_mvMod B (ws_mv1 X Y) = ws_mv2 X Y $ =
+  '(mEqTr (ws_doGet ws_runLive ws_getCode) @ mEqTr ws_ruleGet @
+    ws_runEq mEqId (seq_consCongX (ws_atCons0 hx (ws_consSeq (ws_univ hy) (! seq_emptySeq seq_univ)))) mEqId mEqId mEqId mEqId mEqId);
+theorem ws_mvE3 (X Y B: class) (hy: $ ws_isSet Y $): $ ws_next ws_mvMod B (ws_mv2 X Y) = ws_mv3 X Y $ =
+  '(mEqTr (ws_doGet ws_runLive ws_getCode) @ mEqTr ws_ruleGet @
+    ws_runEq mEqId (seq_consCongX (mEqTr (ws_atConsS pZeroNat (ws_consSeq (ws_univ hy) (! seq_emptySeq seq_univ)))
+      (ws_atCons0 hy (! seq_emptySeq seq_univ)))) mEqId mEqId mEqId mEqId mEqId);
+theorem ws_mvE4 (X Y B: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $) (hb: $ ws_le ws_mvTwelve B $):
+  $ ws_next ws_mvMod B (ws_mv3 X Y) = ws_mv4 X Y $ =
+  '(mEqTr (ws_doCall ws_runLive ws_getCode) @ mEqTr (ws_ruleCall ws_mvModG
+      (mpbir (ws_leCong ws_mPairLen mEqId) (ws_mLen2 hy hx (! seq_emptySeq seq_univ)))
+      (mpbir (ws_leCong (mEqTr (pAddEq mEqId ws_mvCostG) ws_mvSixSix) mEqId) hb)) @
+    ws_runEq mEqId mEqId (ws_mvLocalsOf hx hy) mEqId
+      (ws_prEq (ws_frameEq ws_mPairLen mEqId (ws_mvDropOf hx) mEqId mEqId mEqId) mEqId)
+      (mEqTr (pAddEq mEqId ws_mvCostG) ws_mvSixSix) mEqId);
+theorem ws_mvE4Trap (X Y B: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $) (hb: $ ~ ws_le ws_mvTwelve B $):
+  $ ws_next ws_mvMod B (ws_mv3 X Y) = ws_budget ws_mvMem $ =
+  '(mEqTr (ws_doCall ws_runLive ws_getCode) (ws_ruleCallBudget ws_mvModG
+      (mpbir (ws_leCong ws_mPairLen mEqId) (ws_mLen2 hy hx (! seq_emptySeq seq_univ)))
+      (mtbir (ws_leCong (mEqTr (pAddEq mEqId ws_mvCostG) ws_mvSixSix) mEqId) hb)));
+theorem ws_mvE5 (X Y B: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $): $ ws_next ws_mvMod B (ws_mv4 X Y) = ws_mv5 X Y $ =
+  '(mEqTr (ws_doGet ws_runLive ws_getCode) @ mEqTr ws_ruleGet @
+    ws_runEq mEqId (seq_consCongX (ws_atCons0 hx (ws_consSeq (ws_univ hy) (! seq_emptySeq seq_univ)))) mEqId mEqId mEqId mEqId mEqId);
+do {
+  (def ws-mvarm '(ws_runEq mEqId (mEqTr (ws_takeEq mEqId ws_lenEmpty) ws_takeZero) mEqId
+    (ws_prEq (ws_labelEq mEqId ws_mPairLen mEqId (mEqTr (ws_dropEq mEqId ws_lenEmpty) (ws_dropZero (! seq_emptySeq seq_univ))) mEqId) mEqId)
+    mEqId mEqId mEqId))
+};
+theorem ws_mvE6Then (X Y B: class) (hx: $ ws_isSet X $) (hn: $ ~ X = mz $):
+  $ ws_next ws_mvMod B (ws_mv5 X Y) = ws_mvArm X Y ws_mvYes bytes_empty ws_mvYes $ =
+  '(mEqTr (ws_doIf ws_runLive ws_getCode) @
+    mEqTr (ws_ruleIfThen hx hn (! seq_emptySeq seq_univ) (ws_leZero (! seq_emptySeq seq_univ))) ,ws-mvarm);
+theorem ws_mvE6Else (Y B: class): $ ws_next ws_mvMod B (ws_mv5 mz Y) = ws_mvArm mz Y ws_mvNo bytes_empty ws_mvNo $ =
+  '(mEqTr (ws_doIf ws_runLive ws_getCode) @
+    mEqTr (ws_ruleIfElse (! seq_emptySeq seq_univ) (ws_leZero (! seq_emptySeq seq_univ))) ,ws-mvarm);
+--| The arms: both locals, or the constants `0`, `0`
+theorem ws_mvE7Then (X Y B: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $):
+  $ ws_next ws_mvMod B (ws_mvArm X Y ws_mvYes bytes_empty ws_mvYes) =
+    ws_mvArm X Y (ws_cons ws_mvGet1 mz) (seq_cons X bytes_empty) ws_mvYes $ =
+  '(mEqTr (ws_doGet ws_runLive ws_getCode) @ mEqTr ws_ruleGet @
+    ws_runEq mEqId (seq_consCongX (ws_atCons0 hx (ws_consSeq (ws_univ hy) (! seq_emptySeq seq_univ)))) mEqId mEqId mEqId mEqId mEqId);
+theorem ws_mvE8Then (X Y B: class) (hy: $ ws_isSet Y $):
+  $ ws_next ws_mvMod B (ws_mvArm X Y (ws_cons ws_mvGet1 mz) (seq_cons X bytes_empty) ws_mvYes) =
+    ws_mvArm X Y mz (ws_mvArgs X Y) ws_mvYes $ =
+  '(mEqTr (ws_doGet ws_runLive ws_getCode) @ mEqTr ws_ruleGet @
+    ws_runEq mEqId (seq_consCongX (mEqTr (ws_atConsS pZeroNat (ws_consSeq (ws_univ hy) (! seq_emptySeq seq_univ)))
+      (ws_atCons0 hy (! seq_emptySeq seq_univ)))) mEqId mEqId mEqId mEqId mEqId);
+theorem ws_mvE7Else (Y B: class): $ ws_next ws_mvMod B (ws_mvArm mz Y ws_mvNo bytes_empty ws_mvNo) =
+    ws_mvArm mz Y (ws_cons (ws_inst ws_tC64 mz) mz) (seq_cons mz bytes_empty) ws_mvNo $ =
+  '(mEqTr (ws_doC32 ws_runLive ws_getCode) ws_ruleConst);
+theorem ws_mvE8Else (Y B: class): $ ws_next ws_mvMod B (ws_mvArm mz Y (ws_cons (ws_inst ws_tC64 mz) mz) (seq_cons mz bytes_empty) ws_mvNo) =
+    ws_mvArm mz Y mz (seq_cons mz (seq_cons mz bytes_empty)) ws_mvNo $ =
+  '(mEqTr (ws_doC64 ws_runLive ws_getCode) ws_ruleConst);
+--| The exits with results `[P, Q]`: the arm's label, g's frame, f's frame, the root
+theorem ws_mvE9 (X Y P Q A B: class) (hp: $ ws_isSet P $) (hq: $ ws_isSet Q $):
+  $ ws_next ws_mvMod B (ws_mvArm X Y mz (seq_cons P (seq_cons Q bytes_empty)) A) = ws_mv9 X Y (seq_cons P (seq_cons Q bytes_empty)) $ =
+  '(mEqTr (ws_doEnd ws_runLive ws_getCode) @ mEqTr (ws_ruleEndBlock (ws_lenOf (ws_mPair2 hp hq))) @
+    ws_runEq mEqId (ws_appEmptyR (ws_mPair2 hp hq)) mEqId mEqId mEqId mEqId mEqId);
+theorem ws_mvE10 (X Y P Q B: class) (hp: $ ws_isSet P $) (hq: $ ws_isSet Q $):
+  $ ws_next ws_mvMod B (ws_mv9 X Y (seq_cons P (seq_cons Q bytes_empty))) = ws_mv10 X Y (seq_cons P (seq_cons Q bytes_empty)) $ =
+  '(mEqTr (ws_doEnd ws_runLive ws_getCode) @ mEqTr (ws_ruleEndFrame (ws_lenOf (ws_mPair2 hp hq))) @
+    mEqTr (ws_ruleReturnFrame (ws_mLen2 hp hq (! seq_emptySeq seq_univ))) @
+    ws_runEq mEqId (mEqTr (ws_appEq (ws_takeAll (ws_mPair2 hp hq)) mEqId) (ws_appEmptyR (ws_mPair2 hp hq))) mEqId mEqId mEqId mEqId mEqId);
+theorem ws_mvE11 (X Y P Q B: class) (hp: $ ws_isSet P $) (hq: $ ws_isSet Q $):
+  $ ws_next ws_mvMod B (ws_mv10 X Y (seq_cons P (seq_cons Q bytes_empty))) = ws_mv11 (seq_cons P (seq_cons Q bytes_empty)) $ =
+  '(mEqTr (ws_doEnd ws_runLive ws_getCode) @ mEqTr (ws_ruleEndFrame (ws_lenOf (ws_mPair2 hp hq))) @
+    mEqTr (ws_ruleReturnFrame (ws_mLen2 hp hq (! seq_emptySeq seq_univ))) @
+    ws_runEq mEqId (mEqTr (ws_appEq (ws_takeAll (ws_mPair2 hp hq)) mEqId) (ws_appEmptyR (ws_mPair2 hp hq))) mEqId mEqId mEqId mEqId mEqId);
+theorem ws_mvE12 (K B: class): $ ws_next ws_mvMod B (ws_mv11 K) = ws_ok K ws_mvMem $ = '(mEqTr (ws_doEnd ws_runLive ws_getCode) ws_ruleEndRoot);
+
+theorem ws_mvPrefix (X Y B: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $) (hb: $ ws_le ws_mvSix B $):
+  $ ws_steps ws_mvMod B (ms (ms (ms mz))) (ws_mv0 X Y) (ws_mv3 X Y) $ =
+  (focus (refine (ws-mvpath (list 'ws_stepsRefl (ws-mvset '(ws_mv0 X Y))) '((ws_mvE1 hx hy hb) (ws_mvE2 hx hy) (ws_mvE3 hy))
+    '((ws_mv1 X Y) (ws_mv2 X Y) (ws_mv3 X Y)))));
+theorem ws_mvThenSteps (X Y: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $) (hn: $ ~ X = mz $):
+  $ ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_mv0 X Y) (ws_ok (ws_mvArgs X Y) ws_mvMem) $ =
+  (focus (refine (ws-mvpath '(ws_mvPrefix hx hy ws_mvSixLe12)
+    '((ws_mvE4 hx hy (ordLtSuccSelf ws_mvTwelveNat)) (ws_mvE5 hx hy) (ws_mvE6Then hx hn) (ws_mvE7Then hx hy) (ws_mvE8Then hy)
+      (ws_mvE9 hy hx) (ws_mvE10 hy hx) (ws_mvE11 hy hx) ws_mvE12)
+    '((ws_mv4 X Y) (ws_mv5 X Y) (ws_mvArm X Y (ws_mvYes) (bytes_empty) (ws_mvYes))
+      (ws_mvArm X Y (ws_cons (ws_mvGet1) (mz)) (seq_cons X (bytes_empty)) (ws_mvYes)) (ws_mvArm X Y (mz) (ws_mvArgs X Y) (ws_mvYes))
+      (ws_mv9 X Y (ws_mvArgs X Y)) (ws_mv10 X Y (ws_mvArgs X Y)) (ws_mv11 (ws_mvArgs X Y)) (ws_ok (ws_mvArgs X Y) (ws_mvMem))))));
+theorem ws_mvElseSteps (Y: class) (hy: $ ws_isSet Y $):
+  $ ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_mv0 mz Y) (ws_ok (seq_cons mz (seq_cons mz bytes_empty)) ws_mvMem) $ =
+  (focus (refine (ws-mvpath '(ws_mvPrefix (ws_natSet pZeroNat) hy ws_mvSixLe12)
+    '((ws_mvE4 (ws_natSet pZeroNat) hy (ordLtSuccSelf ws_mvTwelveNat)) (ws_mvE5 (ws_natSet pZeroNat) hy) ws_mvE6Else ws_mvE7Else ws_mvE8Else
+      (ws_mvE9 (ws_natSet pZeroNat) (ws_natSet pZeroNat)) (ws_mvE10 (ws_natSet pZeroNat) (ws_natSet pZeroNat))
+      (ws_mvE11 (ws_natSet pZeroNat) (ws_natSet pZeroNat)) ws_mvE12)
+    '((ws_mv4 (mz) Y) (ws_mv5 (mz) Y) (ws_mvArm (mz) Y (ws_mvNo) (bytes_empty) (ws_mvNo))
+      (ws_mvArm (mz) Y (ws_cons (ws_inst (ws_tC64) (mz)) (mz)) (seq_cons (mz) (bytes_empty)) (ws_mvNo))
+      (ws_mvArm (mz) Y (mz) (seq_cons (mz) (seq_cons (mz) (bytes_empty))) (ws_mvNo))
+      (ws_mv9 (mz) Y (seq_cons (mz) (seq_cons (mz) (bytes_empty)))) (ws_mv10 (mz) Y (seq_cons (mz) (seq_cons (mz) (bytes_empty))))
+      (ws_mv11 (seq_cons (mz) (seq_cons (mz) (bytes_empty)))) (ws_ok (seq_cons (mz) (seq_cons (mz) (bytes_empty))) (ws_mvMem))))));
+theorem ws_mvLowSteps (X Y: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $):
+  $ ws_steps ws_mvMod ws_mvEleven (ms (ms (ms (ms mz)))) (ws_mv0 X Y) (ws_budget ws_mvMem) $ =
+  (focus (refine (ws-mvpath '(ws_mvPrefix hx hy ws_mvSixLe11) '((ws_mvE4Trap hx hy (ordIrrefl ws_mvTwelveNat))) '((ws_budget (ws_mvMem))))));
+
+theorem ws_mvStepsS (M B K S S2 T: class): $ S = S2 -> (ws_steps M B K S T <-> ws_steps M B K S2 T) $ =
+  (fresh (ws-cw '(ws_steps M B K S T) 'S));
+--| f(X, Y) from `ws_boot` on host stack `[Y, X]`: 12 edges to results `(X, Y)` (top-first stack `[Y, X]`) / `(0, 0)`
+pub theorem ws_mvThen (X Y: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $) (hn: $ ~ X = mz $):
+  $ ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_boot ws_mvMod (seq_cons Y (seq_cons X bytes_empty)))
+    (ws_ok (seq_cons Y (seq_cons X bytes_empty)) ws_mvMem) $ =
+  '(mpbir (ws_mvStepsS ws_mvBoot) (ws_mvThenSteps hx hy hn));
+pub theorem ws_mvElse (Y: class) (hy: $ ws_isSet Y $):
+  $ ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_boot ws_mvMod (seq_cons Y (seq_cons mz bytes_empty)))
+    (ws_ok (seq_cons mz (seq_cons mz bytes_empty)) ws_mvMem) $ =
+  '(mpbir (ws_mvStepsS ws_mvBoot) (ws_mvElseSteps hy));
+--| One slot below, the entry of g traps after 4 edges
+pub theorem ws_mvLow (X Y: class) (hx: $ ws_isSet X $) (hy: $ ws_isSet Y $):
+  $ ws_steps ws_mvMod ws_mvEleven (ms (ms (ms (ms mz)))) (ws_boot ws_mvMod (seq_cons Y (seq_cons X bytes_empty))) (ws_budget ws_mvMem) $ =
+  '(mpbir (ws_mvStepsS ws_mvBoot) (ws_mvLowSteps hx hy));
+--| `mvTrueExample` / `mvFalseExample`: `f(5, 9) = (5, 9)`, `f(0, 9) = (0, 0)` (Peano: 13 edges at budget 13, the extra edge and slot being the table index)
+pub theorem ws_mvTrueExample: $ ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_boot ws_mvMod (seq_cons ws_mvNine (seq_cons ws_mvFive bytes_empty)))
+    (ws_ok (seq_cons ws_mvNine (seq_cons ws_mvFive bytes_empty)) ws_mvMem) $ =
+  (focus (refine (list 'ws_mvThen (ws-mvset '(ws_mvFive)) (ws-mvset '(ws_mvNine)) (list 'pPeano1 (ws-mvnat '(ms (ms (ms (ms (mz))))))))));
+pub theorem ws_mvFalseExample: $ ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_boot ws_mvMod (seq_cons ws_mvNine (seq_cons mz bytes_empty)))
+    (ws_ok (seq_cons mz (seq_cons mz bytes_empty)) ws_mvMem) $ =
+  (focus (refine (list 'ws_mvElse (ws-mvset '(ws_mvNine)))));
+pub theorem ws_mvLowExample: $ ws_steps ws_mvMod ws_mvEleven (ms (ms (ms (ms mz))))
+    (ws_boot ws_mvMod (seq_cons ws_mvNine (seq_cons ws_mvFive bytes_empty))) (ws_budget ws_mvMem) $ =
+  (focus (refine (list 'ws_mvLow (ws-mvset '(ws_mvFive)) (ws-mvset '(ws_mvNine)))));

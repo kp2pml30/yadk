@@ -1,0 +1,19 @@
+import "host.mm0";
+--| Memory invariant: exactly `pages * 65536` octets
+def ws_memOk (Mem: class): wff = $ bytes_seq (ws_mBytes Mem) (pMul (ws_mPages Mem) ws_page) $;
+theorem ws_inMemBridge (Mem E: class): $ ws_memOk Mem -> pNat E -> ws_in (ws_mPages Mem) E ->
+  wasm_inMem (ws_mBytes Mem) (pMul (ws_mPages Mem) ws_page) E u1 $;
+theorem ws_loadBridge (Mem E: class) (x: set): $ ws_memOk Mem -> pNat E -> ws_in (ws_mPages Mem) E ->
+  (wasm_load wasm_lev1 u1 (ws_mBytes Mem) E x <-> x = ws_at (ws_mBytes Mem) E) $;
+--| `store8` writes the one-octet encoding of the low octet
+theorem ws_storeBridge (Mem E X: class) (x: set): $ pNat X -> x = ws_rem X word_mod8 ->
+  wasm_store wasm_lev1 u1 (ws_mBytes Mem) E x (ws_store1 (ws_mBytes Mem) E X) $;
+theorem ws_memOkStore (Mem E X: class): $ ws_memOk Mem -> pNat E -> ws_in (ws_mPages Mem) E -> pNat X ->
+  ws_memOk (ws_memory (ws_mPages Mem) (ws_store1 (ws_mBytes Mem) E X)) $;
+theorem ws_memOkGrow (Mem D: class): $ ws_memOk Mem -> pNat (ws_mPages Mem) -> pNat D -> ws_memOk (ws_grown Mem D) $;
+theorem ws_memOkBoot (M N: class): $ bytes_seq (ws_data M) N -> pNat (ws_pages M) -> ws_fits M ->
+  ws_memOk (ws_memory (ws_pages M) (ws_image (ws_data M) (ws_memSize M))) $;
+--| An in-bounds `load8_u` pushes the `wasm_load` value
+theorem ws_ruleLoadVal (O I R B K V L F U Mem N: class) (x: set) (hb: $ ws_isSet B $) (hk: $ seq_of K N seq_univ $)
+  (h: $ ws_in (ws_mPages Mem) (ws_ea B I) $): $ ws_memOk Mem -> pNat (ws_ea B I) -> wasm_load wasm_lev1 u1 (ws_mBytes Mem) (ws_ea B I) x ->
+  ws_cLoad (ws_run (ws_cons (ws_inst O I) R) (seq_cons B K) V L F U Mem) = ws_run R (seq_cons x K) V L F U Mem $;

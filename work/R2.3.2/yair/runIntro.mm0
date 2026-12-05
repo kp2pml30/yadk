@@ -1,0 +1,5 @@
+import "bridge.mm0";
+def readCopies {v e o: set} (P: wff v e o) (a b q: set): wff =
+  $ A. o (o =s q -> A. v (v =s a -> A. e (e =s b -> P))) $;
+theorem yRunIntro {v e o: set} (P: wff v e o) (c: set):
+  $ zOp v e c -> P -> yRun (yProg v e o P) c o $;

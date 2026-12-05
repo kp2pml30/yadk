@@ -1,0 +1,12 @@
+import "typing.mm0";
+--| A table element carries the destination signature, not just a generic code tag
+theorem typing_tableCall (W: class):
+  $ tyValidated (tyIndirect (tyGet W (tyCodeTag (tyCons (tyWord W) tyNil))
+    (tyTable W (tyCodeTag (tyCons (tyWord W) tyNil))) (tyWord W)) (tyCons (tyWord W) tyNil)) $;
+theorem typing_boundAdd (W: class):
+  $ tyValidated (tyBind (tyAdd W (tyWord W) (tyWord W)) (tyExit (tyConst c1))) $;
+theorem typing_setAndCall (W: class):
+  $ tyValidated (tySet W (tyCodeTag (tyCons (tyWord W) tyNil))
+    (tyTable W (tyCodeTag (tyCons (tyWord W) tyNil))) (tyWord W) (tyAddr (tyCons (tyWord W) tyNil))
+    (tyIndirect (tyGet W (tyCodeTag (tyCons (tyWord W) tyNil))
+    (tyTable W (tyCodeTag (tyCons (tyWord W) tyNil))) (tyWord W)) (tyCons (tyWord W) tyNil))) $;

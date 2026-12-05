@@ -1,0 +1,13 @@
+import "table.mm1";
+
+-- File size in source terms and supported fixtures. STUBS: replace each axiom by a proof without changing its statement
+def lw_42: class = $ Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz))))) $;
+def lw_22: class = $ Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz)))) $;
+axiom lw_offSeg (G L X J Q: class): $ lw_seg L J Q -> wr_off (lw_T G L X) (lw_idx J Q) = pAdd (pMul J lw_42) (pMul Q x_lenMov) $;
+axiom lw_offN (G L X: class): $ wr_off (lw_T G L X) (lw_N L) = pAdd (pMul (lw_len L) lw_42) lw_22 $;
+--| An accepted block is supported exactly when 120 + 42 k + 22 + |D| <= 2^31 for its k statements
+axiom lw_okIff (M D G L X: class): $ quote_accepted M D G L X ->
+  (lw_ok M D G L X <-> paLT (pAdd x_elf78 (pAdd (pAdd (pMul (lw_len L) lw_42) lw_22) (x_len D))) (ms u80000000)) $;
+--| The hello and two-writes quotes of R2.5.1 are supported
+axiom lw_helloOk: $ lw_ok mz lit_data quote_helloLets quote_helloBody quote_helloExit $;
+axiom lw_swapOk: $ lw_ok mz quote_swapData quote_swapLets quote_swapBody quote_swapExit $;

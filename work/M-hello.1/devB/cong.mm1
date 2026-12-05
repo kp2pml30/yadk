@@ -1,0 +1,12 @@
+import "result.mm1";
+
+-- Congruence of the R2.1.1 machine and R3.2.1 run predicates in the image argument (stubs: statements final)
+axiom cpC_elf (M N: class): $ M = N -> (x_elf M <-> x_elf N) $;
+axiom cpC_start (M N P: class): $ M = N -> (x_start M P <-> x_start N P) $;
+axiom cpC_state (M N P R: class): $ M = N -> (x_state M P R <-> x_state N P R) $;
+axiom cpC_fault (M N P: class): $ M = N -> (x_faultStep M P <-> x_faultStep N P) $;
+axiom cpC_exit (M N P R B: class): $ M = N -> (x_exitStep M P R B <-> x_exitStep N P R B) $;
+axiom cpC_movable (M N: class) (P R: set): $ M = N -> (lw_movable M P R <-> lw_movable N P R) $;
+axiom cpC_writable (M N: class) (P R: set): $ M = N -> (lw_writable M P R <-> lw_writable N P R) $;
+axiom cpC_reach (M N: class) (p r tr n w: set): $ M = N -> (lw_reach M p r tr n w <-> lw_reach N p r tr n w) $;
+axiom cpC_trun (M N: class) (p r tr bit: set): $ M = N -> (lw_trun M p r tr bit <-> lw_trun N p r tr bit) $;

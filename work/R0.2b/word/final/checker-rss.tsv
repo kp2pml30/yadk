@@ -1,0 +1,6 @@
+case	peak_KiB_1	peak_KiB_2	peak_KiB_3
+dense-add	2180	2180	2244
+dense-mul	12180	12564	12564
+empty-add	1612	1676	1676
+minus1-add	2176	2176	2176
+minus1-mul	12304	12204	12464

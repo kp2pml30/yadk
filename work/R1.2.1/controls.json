@@ -1,0 +1,6 @@
+[
+  ["drop-right-length", "bytes_seq (bytes_cat A N B) (pAdd N M) $;", "bytes_seq (bytes_cat A N B) N $;"],
+  ["include-end-index", "bytes_seq A N -> i = N -> ~ bytes_at A i b $;", "bytes_seq A N -> i = N -> bytes_at A i b $;"],
+  ["wrong-endian", "(bytes_at (bytes_le u2 x) z l /\\ bytes_at (bytes_le u2 x) o h) $;", "(bytes_at (bytes_le u2 x) z h /\\ bytes_at (bytes_le u2 x) o l) $;"],
+  ["stale-leaf", "$ > $ ~ bytes_at lit_changed i b $;", "$ > $ bytes_at lit_changed i b $;"]
+]

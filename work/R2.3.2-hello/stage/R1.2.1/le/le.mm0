@@ -1,0 +1,14 @@
+import "../bytes/lookup.mm0";
+import "../../R1.1.1/powproof/proof.mm0";
+import "../../R1.1.1/arith/laws.mm0";
+
+def bytes_le (N: class) (x .i .b: set): class = $ relationClass i b (word_below N i /\ word_octet x i b) $;
+def bytes_fitsLE (n x .v: set): wff = $ finiteNat n /\ E. v (word_power word_mod8 n v /\ word_below v x) $;
+theorem bytes_leAt (N: class) (x i b: set): $ bytes_at (bytes_le N x) i b <-> (word_below N i /\ word_octet x i b) $;
+theorem bytes_leByte (N: class) (x i b: set): $ bytes_at (bytes_le N x) i b -> word_below word_mod8 b $;
+theorem bytes_leFitsBound {n v: set} (x: set): $ bytes_fitsLE n x -> word_power word_mod8 n v -> word_below v x $;
+theorem bytes_leSeq (N: class) (x: set): $ pNat N -> finiteNat x -> bytes_seq (bytes_le N x) N $;
+theorem bytes_lePair {x z o l h:set}: $ zEmpty z -> zSucc z o -> finiteNat x -> word_below word_mod8 l -> word_below word_mod8 h -> pAdd (pMul h word_mod8) l = x -> (bytes_at (bytes_le u2 x) z l /\ bytes_at (bytes_le u2 x) o h) $;
+theorem bytes_leFitsIff {n v:set} (x:set): $ finiteNat n -> word_power word_mod8 n v -> (bytes_fitsLE n x <-> word_below v x) $;
+theorem bytes_leLow (N:class) {i:set} (x b:set): $ finiteNat x -> finiteNat b -> zEmpty i -> (bytes_at (bytes_le N x) i b <-> (word_below N i /\ paRem x word_mod8 b)) $;
+theorem bytes_leHigh (N:class) {i k q:set} (x b:set): $ finiteNat x -> finiteNat b -> ~ zEmpty i -> word_power word_mod8 i k -> finiteNat q -> word_div x k q -> (bytes_at (bytes_le N x) i b <-> (word_below N i /\ paRem q word_mod8 b)) $;

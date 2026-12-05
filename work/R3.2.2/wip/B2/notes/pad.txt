@@ -1,0 +1,7 @@
+theorem bkE_padSeq (N: class): $ pNat N -> bytes_seq (bk_pad N) N $ =
+  (fresh '(iand (iand (iand (iand Lid (La1i (!! ax_gen t bytes_cleanRel)))
+    (!! iald i @ exp @ !! opsUseNat c (La1i bkE_nopNat) @ !! put b
+      (exp @ Lsyl (bi2i bkE_padAt) @ iand (Lsyl anr (Lsyl anl anr)) (sylc Teqtr (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)))))
+    (La1i (!! ax_gen i @ !! ax_gen b @ Lsyl (iand anl @ iand (bytes_catFin (La1i bkE_nopNat) (Lsyl Teqcom anr))
+        (mpbird (Lsyl word_ltCongL anr) (La1i bkE_nopLt))) (bi1i bkE_padAt))))
+    (La1i (!! ax_gen i @ !! ax_gen b @ !! ax_gen c @ exp @ sylc labelUnique (Lsyl anr (Lsyl (bi1i bkE_padAt) anl)) (Lsyl anr (Lsyl (bi1i bkE_padAt) anr))))));

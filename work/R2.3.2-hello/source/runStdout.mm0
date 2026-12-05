@@ -1,0 +1,6 @@
+import "fullReturn.mm0";
+import "hello.mm0";
+
+theorem out_callResponse {x t:set} (s h a n tr:set) (B R D:class) (K:wff x t): $ src_write s h a n tr B R D x t K -> sys_response B n R D $;
+theorem out_helloCountStdout (s h z n o tr:set) (D:class): $ n = img_12 -> fix_helloRun s h z n o tr img_12 D -> D = img_hello $;
+theorem out_twoCountsStdout (s h z f u o tr:set) (D F:class): $ f = img_5 -> fix_twoRun s h z f u o tr img_5 D img_5 F -> (D = img_head /\ F = img_tail /\ out_join D img_5 F = bytes_cat img_head img_5 img_tail) $;

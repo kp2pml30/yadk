@@ -1,0 +1,2 @@
+import "../../../third-party/mm0/examples/peano.mm1";
+do { (on-decls (fn (n) (if (atom? n) ((fn (d) (display (->string d))) (get-decl n)) ()))) };

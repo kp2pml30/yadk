@@ -1,0 +1,11 @@
+import "sets.mm0";
+
+def zSucc (a b .i: set): wff = $ A. i (i es. b <-> i es. a \/ i =s a) $;
+def zInd (D .z .a .b: set): wff = $ (A. z (zEmpty z -> z es. D)) /\
+  A. a A. b (a es. D -> zSucc a b -> b es. D) $;
+def zNat (n .D: set): wff = $ A. D (zInd D -> n es. D) $;
+def zOmega (O .n: set): wff = $ A. n (n es. O <-> zNat n) $;
+theorem naturalZero {z: set}: $ zEmpty z -> zNat z $;
+theorem naturalStep {a b: set}: $ zSucc a b -> zNat a -> zNat b $;
+theorem naturalMinimal {D: set} (n: set): $ zInd D -> zNat n -> n es. D $;
+theorem omegaFromInductive {D O: set}: $ zInd D -> E. O zOmega O $;

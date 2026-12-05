@@ -1,0 +1,11 @@
+import "fixtures.mm0";
+
+theorem raw_requestUnique (s h a n:set) (B C:class): $ sys_request s h a n B -> sys_request s h a n C -> B = C $;
+def raw_hello (s h z n o tr:set) (B R D:class) (.x .t:set): wff =
+  $ src_write s h z n tr B R D x t (src_exit o z t) $;
+def raw_two (s h z f u o tr:set) (B R D C S F:class) (.x .t .y .q:set): wff =
+  $ src_write s h f f tr B R D x t (src_write s h z f t C S F y q (src_exit o u q)) $;
+theorem raw_helloInv (s h z n o tr:set) (B R D:class):
+  $ z = mz -> sys_request s h z n img_hello -> raw_hello s h z n o tr B R D -> (B = img_hello /\ yX o z /\ fix_oneTrace tr img_hello R D) $;
+theorem raw_twoInv (s h z f u o tr:set) (B R D C S F:class):
+  $ u = c1 -> (sys_request s h f f img_head /\ sys_request s h z f img_tail) -> raw_two s h z f u o tr B R D C S F -> (B = img_head /\ C = img_tail /\ yX o u /\ fix_twoTrace tr img_head R D img_tail S F) $;

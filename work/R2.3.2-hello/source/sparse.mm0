@@ -1,0 +1,12 @@
+import "span.mm0";
+
+def src_sparseSpan (s h m a n .i .b:set): wff = $ sys_mem s h m /\ word_below word_mod64 a /\ word_below word_mod64 n /\ A. i (word_below n i -> E. b (word_below word_mod8 b /\ sys_read m a i b)) $;
+def src_sparseBytes (m a n .i .b:set): class = $ relationClass i b (word_below n i /\ word_below word_mod8 b /\ sys_read m a i b) $;
+theorem src_sparseZero (s h m a n:set): $ sys_mem s h m -> word_below word_mod64 a -> n = mz -> src_sparseSpan s h m a n $;
+theorem src_sparseAt (m a n i b:set): $ bytes_at (src_sparseBytes m a n) i b <-> word_below n i /\ word_below word_mod8 b /\ sys_read m a i b $;
+theorem src_sparseSeq (s h m a n:set): $ src_sparseSpan s h m a n -> bytes_seq (src_sparseBytes m a n) n $;
+theorem src_sparseRequest (s h m a n:set): $ src_sparseSpan s h m a n -> sys_request s h a n (src_sparseBytes m a n) $;
+theorem src_sparseProgress (s h m a n:set) (R D:class) {tr x t:set} (K:wff x t)
+  (hk:$ wW word_V c64 x -> x = R -> E. t K $): $ src_sparseSpan s h m a n -> sys_response (src_sparseBytes m a n) n R D -> E. tr src_write s h a n tr (src_sparseBytes m a n) R D x t K $;
+theorem src_sparseSafe (s h m a n tr o:set) (R D Pc C Ct:class) {x t:set} (K:wff x t)
+  (hk:$ wW word_V c64 x -> K -> yGood Pc C Ct o $): $ src_write s h a n tr (src_sparseBytes m a n) R D x t K -> yGood Pc C Ct o $;

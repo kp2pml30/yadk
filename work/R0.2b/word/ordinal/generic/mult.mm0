@@ -1,0 +1,7 @@
+import "lift.mm0";
+import "../../../arithmetic/laws.mm0";
+def runT (a .b .c: set) (B C: class): wff = $ E. b E. c ((b = B /\ c = C) /\ zTimes a b c) $;
+def liftTimes (A B C: class) (.a: set): wff = $ E. a (a = A /\ runT a B C) $;
+theorem prodZero (A: class): $ mNZ A -> liftTimes A mz mz $;
+theorem prodNext {c: set} (A B C D: class) (h: $ c = C -> runP c A D $): $ liftTimes A B C -> liftTimes A (ms B) D $;
+theorem prodCong (A B C D: class) (h: $ C = D $): $ liftTimes A B C -> liftTimes A B D $;

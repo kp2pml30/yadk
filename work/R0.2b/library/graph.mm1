@@ -1,0 +1,75 @@
+import "function.mm1";
+import "../pairs/pairfun.mm1";
+import "../infinity/identify.mm1";
+
+def foldRecord (z: set) (R: class) (n p .v: set): wff =
+  $ E. v (foldVal z R n v /\ zOp n v p) $;
+local def imgKey (z: set) (R: class) (n p: set): wff = $ finiteNat n /\ foldRecord z R n p $;
+local def graphImage (G O z: set) (R: class) (.n .p: set): wff =
+  $ A. p (p es. G <-> E. n (n es. O /\ imgKey z R n p)) $;
+theorem graphAt (G O z: set) (R: class) {p n: set}:
+  $ graphImage G O z R -> (p es. G <-> E. n (n es. O /\ imgKey z R n p)) $ = 'eal;
+local def outPair (n z p: set) (R: class) (v: set): wff = $ foldVal z R n v /\ zOp n v p $;
+theorem compat (z: set) (R: class) {n u v: set} (p q: set):
+  $ (rightUnique R /\ finiteNat n) -> outPair n z p R u -> outPair n z q R v -> p =s q $ =
+  (fresh '(exp @ exp @ sylc opUnique (anwl anrr)
+    (mpbird (Lsyl fOpR (Lmpd anrl @ Lmpd (anwl anrl) (Lmpd anllr (Lsyl foldFunction an3l)))) anrr)));
+theorem uniqueRecord (z: set) (R: class) {n: set} (p q: set):
+  $ (rightUnique R /\ finiteNat n) -> foldRecord z R n p -> foldRecord z R n q -> p =s q $ =
+  (fresh '(!! mergeEx u v compat));
+theorem uniqueKey (z: set) (R: class) {n: set} (p q: set):
+  $ rightUnique R -> imgKey z R n q -> imgKey z R n p -> p =s q $ =
+  '(exp @ exp @ Lmpd (anwl anrr) @ Lmpd anrr @ Lsyl uniqueRecord @ iand anll (anwr anl));
+theorem keyCong (z: set) (R: class) (n p q: set): $ p =s q -> (imgKey z R n p <-> imgKey z R n q) $ =
+  (fresh '(aneq2d @ !! exeqd v @ aneq2d pairEqOut));
+theorem repHit (z: set) (R: class) {n p t: set} (q: set):
+  $ imgKey z R n q -> rightUnique R -> E. t A. p (imgKey z R n p -> p =s t) $ =
+  (fresh '(exp @ !! put t @ exp @ !! iald p @ exp @ eqtr4d (Lmpd anr (Lmpd (anwl anrl) (Lsyl uniqueKey (anwl anrr)))) anll));
+theorem repCondition (z: set) (R: class) {n p t: set}:
+  $ rightUnique R -> A. n E. t A. p (imgKey z R n p -> p =s t) $ =
+  (fresh '(!! iald n @ casesd
+    (Lcom12 @ !! eex q repHit)
+    (La1i @ Lsyl (!! iex t) @ !! iald p @ Lsyl absurd @ con3 @ !! put q @ bi2d keyCong)));
+theorem foldImageExists (O z: set) (R: class) {G: set}:
+  $ rightUnique R -> E. G graphImage G O z R $ =
+  (fresh '(Lsyl (! ax_rep G n p O (imgKey z R n p)) (!! repCondition n p G)));
+
+def fullFold (G z: set) (R: class) (.p .n: set): wff =
+  $ A. p (p es. G <-> E. n (finiteNat n /\ foldRecord z R n p)) $;
+theorem cleanImage (O G z: set) (R: class):
+  $ zOmega O -> graphImage G O z R -> fullFold G z R $ =
+  (fresh '(exp @ !! iald p @ bitrd (Lsyl (!! graphAt p n) anr) @ !! exeqd n @
+    Lsyl bian1a @ Lsyl (syl5 anl @ bi2d (!! omegaFinite n)) anl));
+theorem graphFromOmega {O G: set} (z: set) (R: class):
+  $ zOmega O -> rightUnique R -> E. G fullFold G z R $ =
+  (fresh '(exp @ Lmpd (Lsyl (!! foldImageExists G) anr) @ !! eximd G @
+    Lsyl (!! cleanImage) anl));
+pub theorem omegaFoldExists (z: set) (R: class) {G: set}:
+  $ rightUnique R -> E. G fullFold G z R $ =
+  (fresh '(!! eex O (!! graphFromOmega O G) (!! omegaExists O)));
+
+theorem fullAt (G z: set) (R: class) {p n: set}:
+  $ fullFold G z R -> (p es. G <-> E. n (finiteNat n /\ foldRecord z R n p)) $ = 'eal;
+pub theorem omegaFoldUnique (G H z: set) (R: class): $ fullFold G z R -> fullFold H z R -> G =s H $ =
+  (fresh '(exp @ Lsyl ax_ext @ !! iald p @ bitr4d (Lsyl (!! fullAt p n) anl) (Lsyl (!! fullAt p n) anr)));
+theorem finEq (n m: set): $ n =s m -> (finiteNat n <-> finiteNat m) $ =
+  (fresh '(!! exeqd C @ aneqd elemEq (!! aleqd I @ imeq2d elemEq)));
+theorem recordCond (z: set) (R: class) (n v a b: set):
+  $ a =s n -> b =s v -> (finiteNat a /\ foldVal z R a b <-> finiteNat n /\ foldVal z R n v) $ =
+  '(exp @ aneqd (Lsyl finEq anl) (bitrd (Lsyl foldL anl) (Lsyl foldR anr)));
+theorem keySwap (z: set) (R: class) {a b: set} (p: set):
+  $ (E. a (finiteNat a /\ foldRecord z R a p)) <-> E. a E. b (zOp a b p /\ (finiteNat a /\ foldVal z R a b)) $ =
+  (fresh '(!! exeqi a @ ibii
+      (imp @ !! eximd b @ exp @ iand anrr (iand anl anrl))
+      (!! eex b @ iand anrl (Lsyl (!! iex b) (iand anrr anl)))));
+theorem encodingLookup (z: set) (R: class) (p n v: set) {a: set}:
+  $ zOp n v p -> ((E. a (finiteNat a /\ foldRecord z R a p)) <-> finiteNat n /\ foldVal z R n v) $ =
+  (fresh '(syl5bb (!! keySwap a b) (!! relBody a b recordCond)));
+pub theorem omegaFoldLookup (z: set) (R: class) (G n v: set):
+  $ fullFold G z R -> (cell n v G <-> finiteNat n /\ foldVal z R n v) $ =
+  (fresh '(ibid
+    (Lcom12 @ !! eex p @ Lcom12 @ exp @ mpbid (Lsyl (!! encodingLookup a) anrl) (mpbid (Lsyl (!! fullAt p a) anl) anrr))
+    (exp @ mpi (! orderedPairExists n v p) @ !! eximd p @ exp @ iand anr
+      (mpbird (Lsyl (!! fullAt p a) anll) (mpbird (Lsyl (!! encodingLookup a) anr) anlr)))));
+
+

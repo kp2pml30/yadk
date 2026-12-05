@@ -1,0 +1,4 @@
+import "sum.mm0";
+theorem sum_replay (V: class) (heap asum aret: set)
+  (hL: $ sumLaws V $) (hne: $ ~ asum =s aret $):
+  $ ySafe (sumPc V heap asum aret) (sumD asum aret) (sumC V heap asum aret) $;

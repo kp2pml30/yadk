@@ -1,0 +1,27 @@
+import "lift.mm1";
+import "../../../arithmetic/laws.mm1";
+def runT (a .b .c: set) (B C: class): wff = $ E. b E. c ((b = B /\ c = C) /\ zTimes a b c) $;
+def liftTimes (A B C: class) (.a: set): wff = $ E. a (a = A /\ runT a B C) $;
+theorem tIntro {b c: set} (a: set) (B C: class): $ ((b = B /\ c = C) /\ zTimes a b c) -> runT a B C $ = '(Lsyl (!! iex b) (!! iex c));
+theorem tZPick {b c: set} (a: set): $ zEmpty b -> zEmpty c -> runT a mz mz $ =
+ '(exp @ Lsyl (!! tIntro b c) @ iand (iand (Lsyl mZeroBridge anl) (Lsyl mZeroBridge anr)) (sylc (bi2d timesZero) anl anr));
+theorem tZeroRun (a: set): $ runT a mz mz $ = (fresh '(!! eex c (!! eex b (!! tZPick b c) (!! emptySet b)) (!! emptySet c)));
+pub theorem prodZero (A: class): $ mNZ A -> liftTimes A mz mz $ = (fresh '(!! eex a @ Lsyl (!! iex a) @ iand anr (La1i tZeroRun)));
+theorem tNext {a b c d v: set}: $ zSucc b d -> (zTimes a b c /\ zPlus c a v) -> zTimes a d v $ =
+ '(exp @ sylc (bi2d @ !! timesSucc a b d v c) anl (Lsyl (!! iex c) anr));
+theorem revEqd (h: $ G -> A = B $): $ G -> B = A $ = (fresh '(!! iald i @ bicomd @ Lsyl (!! eal i) h));
+theorem tMotion {a b c d e v: set} (A B D: class) (g: wff a b c d e v) (ha: $ g -> a = A $) (hb: $ g -> b = B $) (ht: $ g -> zTimes a b c $) (hs: $ g -> zSucc b d $) (he: $ g -> e = A $) (hv: $ g -> v = D $) (hp: $ g -> zPlus c e v $): $ g -> runT a (ms B) D $ =
+ '(Lsyl (!! tIntro d v) @ iand (iand (mEqTrd (Lsyl mSuccBridge hs) (mSuccEqd hb)) hv) (sylc (!! tNext a b c d v) hs (iand ht (Lmpd hp (bi1d @ Lsyl foldL @ Lsyl (bi1i mSetEq) @ mEqTrd he (revEqd ha))))));
+theorem tForward {a b c d e v: set} (A B D: class): $ zSucc b d -> ((e = A /\ v = D) /\ zPlus c e v) -> ((a = A /\ b = B) /\ zTimes a b c) -> runT a (ms B) D $ =
+ '(exp @ Lcom12 @ exp @ !! tMotion a b c d e v (anld anll) (anrd anll) anlr anrl (anld (anld anrr)) (anrd (anld anrr)) (anrd anrr));
+theorem tPlus {a b c: set} (A B D: class): $ runP c A D -> ((a = A /\ b = B) /\ zTimes a b c) -> runT a (ms B) D $ =
+ (fresh '(!! eex e @ !! eex v @ !! eex d (!! tForward a b c d e v) (!! successorExists d)));
+theorem tStepOld {a b c: set} (A B C D: class) (h: $ c = C -> runP c A D $): $ a = A /\ ((b = B /\ c = C) /\ zTimes a b c) -> runT a (ms B) D $ =
+ '(sylc (!! tPlus a b c) (Lsyl h (anrd anrl)) (iand (iand anl (anld anrl)) anrr));
+theorem tRunNext {c a: set} (A B C D: class) (h: $ c = C -> runP c A D $): $ a = A -> runT a B C -> runT a (ms B) D $ =
+ (fresh '(Lcom12 @ !! eex b @ !! eex c @ Lcom12 @ exp @ !! tStepOld a b c h));
+pub theorem prodNext {c: set} (A B C D: class) (h: $ c = C -> runP c A D $): $ liftTimes A B C -> liftTimes A (ms B) D $ =
+ (fresh '(!! eex a @ Lsyl (!! iex a) @ iand anl (imp @ !! tRunNext c a h)));
+theorem tCong (a: set) (B C D: class) (h: $ C = D $): $ runT a B C -> runT a B D $ =
+ (fresh '(!! eex b @ !! eex c @ Lsyl (!! tIntro b c) @ iand (iand anll (mEqTrd anlr (La1i h))) anr));
+pub theorem prodCong (A B C D: class) (h: $ C = D $): $ liftTimes A B C -> liftTimes A B D $ = (fresh '(!! eex a @ Lsyl (!! iex a) @ iand anl (Lsyl (tCong h) anr)));
