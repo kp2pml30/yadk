@@ -14,7 +14,7 @@ mkdir -p "$d/R3.2.3"; for x in a64 bk x; do [[ -d $x ]] && cp -r "$x" "$d/R3.2.3
 [[ -z ${OVERLAY:-} ]] || cp -r "$OVERLAY/." "$d/R3.2.3/"
 m=$1; shift
 log=logs/last.$(basename "${OVERLAY:-main}").$(echo "$m" | tr / _).log
-rc=0; timeout "${TMO:-900}" taskset -c 0 ../../tools/bin/mm0-rs compile -W "$@" "$d/R3.2.3/$m.mm1" "$d/out.mmb" > "$log" 2>&1 || rc=$?
+rc=0; timeout "${TMO:-900}" taskset -c "${MC_CPU:-0}" ../../tools/bin/mm0-rs compile -W "$@" "$d/R3.2.3/$m.mm1" "$d/out.mmb" > "$log" 2>&1 || rc=$?
 grep -v "^elab" "$log" | tail -40 || true
 if grep -qi panic "$log"; then echo "PANIC in $m, log $log"; exit 1; fi
 [[ $rc == 0 && -s $d/out.mmb ]] && echo "COMPILED $m" || { echo "FAILED $m (rc $rc), log $log"; exit 1; }
