@@ -1,5 +1,4 @@
-import "xsLib.mm1";
-import "../bk/main.mm1";
+import "xsImgLib.mm1";
 
 --| Congruences for the slot terms
 do {

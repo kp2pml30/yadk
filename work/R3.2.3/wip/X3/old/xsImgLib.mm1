@@ -1,5 +1,4 @@
-import "xsLib.mm1";
-import "../bk/main.mm1";
+import "xiImg.mm1";
 
 --| `(xg-pf e)`: `xs-pf` with the tags `(MUL a b)` `a * b = ..` and `(EV e)` `e = v` for a closed numeral expression
 do { (def (xg-pf e) (xs-pf (xg-pre e))) };

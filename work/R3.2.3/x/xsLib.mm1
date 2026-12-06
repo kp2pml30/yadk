@@ -416,7 +416,10 @@ do {
     (if (== h 'BALL) (xs-ballFrom 'xs_b0 0 (nth 1 e) (nth 2 e) (map xs-pf-1 (tl (tl (tl e)))))
     (if (== h 'CALL) (xs-ballFrom 'xs_c0 1 (nth 1 e) (nth 2 e) (map xs-pf-1 (tl (tl (tl e)))))
       (map xs-pf-1 e)))))))))))))))))))))
-  (def (xs-pf e) (fresh (xs-pf-2 e)))
+  -- the source spans of `e` move here, out of the theorem: the elaborator keeps hover data (whole elaborated
+  -- subproofs) for every step whose span lies inside the theorem being proved
+  (def (xs-ns e) (if (pair? e) (map xs-ns e) (if (atom? e) (copy-span 'xs-ns e) e)))
+  (def (xs-pf e) (fresh (xs-pf-2 (xs-ns e))))
   -- `(xs-ev e)`: `(v p)` with `p` proving `e = v` for the binary numeral `v`
   (def (xs-ev e) (let ([e (if (atom? e) (list e) e)]) (let ([f (hd e)])
     (if (== f 'mz) (list 0 'mEqId)

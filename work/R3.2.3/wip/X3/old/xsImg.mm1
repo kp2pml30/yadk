@@ -1,7 +1,5 @@
-import "xsImgLib.mm1";
-import "xsGen.mm1";
 import "xsIns.mm1";
-import "xiImg.mm1";
+import "xsGen.mm1";
 
 --| Slot counts, prefix sums and block offsets
 theorem xs_z0_0_0: $ bk_size xs_L mz mz mz = (Tb0 (Tb1 mz)) $ = (xg-pf '(xs_szAd (ISS (fe_cInvoke)) (ISS (fe_S0)) xs_s0_1_0 xs_d0_0_0));
