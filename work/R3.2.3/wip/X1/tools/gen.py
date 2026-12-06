@@ -155,6 +155,88 @@ def data_section(w, prog):
         w(f"theorem xs_te{r} {H}: $ bk_te (xs_D BT) {num(r)} = {show(e)} $ = "
           f"(xs-pf '(Teqtr (xi_k_bk_fst_0 (Teqtr (xi_k_bk_snd_0 (xs_tat{r} sBT)) (xi_snd (ISS {sx(hh)}) "
           f"(ir_pairIsSet (ISS {sx(e)}) {sc})))) (xi_fst (ISS {sx(e)}) {sc})));")
+        w(f"theorem xs_tc{r} {H}: $ bk_tc (xs_D BT) {num(r)} = {show(c)} $ = "
+          f"(xs-pf '(Teqtr (xi_k_bk_snd_0 (Teqtr (xi_k_bk_snd_0 (xs_tat{r} sBT)) (xi_snd (ISS {sx(hh)}) "
+          f"(ir_pairIsSet (ISS {sx(e)}) {sc})))) (xi_snd (ISS {sx(e)}) {sc})));")
+    w('')
+
+
+def cells16(c):
+    if c == ('xs_z16',):
+        return [('mz',)] * 16
+    assert c[0] == 'xs_c16' and len(c) == 17, c
+    return list(c[1:])
+
+
+def data_variant(w, prog, V):
+    d, P, tbl, tabs = dtables(prog)
+    nt = len(tabs)
+    m = re.search(r'def xc_D' + str(V) + r': class = \$(.*?)\$;', prog, re.S)
+    bt = mmterm.parse(m[1].replace('xc_', 'xs_'))[1]
+    DV = f'xs_D{V}'
+    sBT = f'(ISS {sx(bt)})'
+    w(f'--| Data `{DV}`')
+    w(f"theorem xs_dk{V}: $ bk_dk {DV} = u4 $ = (xs-pf '(xi_fst (ISS (u4)) (ir_pairIsSet (ISS {sx(P)}) (xs_dts0 {sBT}))));")
+    w(f"theorem xs_dp{V}: $ bk_dp {DV} = {show(P)} $ = (xs-pf '(Teqtr (xi_k_bk_fst_0 (xi_snd (ISS (u4)) "
+      f"(ir_pairIsSet (ISS {sx(P)}) (xs_dts0 {sBT})))) (xi_fst (ISS {sx(P)}) (xs_dts0 {sBT}))));")
+    w(f"theorem xs_nc{V}: $ bk_ncell {DV} = {num(16)} $ = '(Teqtr (ax_mp tru (bkM_pow2D (La1i xs_dk{V}))) xs_pw16);")
+    pl = irlist(P)
+    pels = ' '.join(sx(x) for x in pl)
+    qs = []
+    for i, x in enumerate(pl):
+        qs.append(f"(xs_valW (mpbir (xi_k_bk_nth_0 xs_sig0) xs_sn_fe_S0_{i}) (mpbir (xi_k_bk_nth_0 xs_dp{V}) (NTH ({pels}) {i})) "
+                  f"(ISS (ir_tWord (ir_w64))) (ISS {sx(x)}) (xs_vW64 (CNAT {sx(x)}) (CLT {sx(x)} {2 ** 64})))")
+    PE = (f"(wex t (wex x (wa (wa (bk_nth (bk_sig xs_L (mz)) (cv i) (cv t)) (bk_nth (bk_dp ({DV})) (cv i) (cv x))) "
+          f"(ir_val (word_V) (bk_prog xs_L) t x))))")
+    w(f"theorem xs_ent{V}: $ A. i (word_below (bk_k xs_L mz) i -> E. t E. x ((bk_nth (bk_sig xs_L mz) i t /\\ bk_nth (bk_dp {DV}) i x) /\\ "
+      f"ir_val word_V (bk_prog xs_L) t x)) $ = (xs-pf '(xs_ballK (Teqcom xs_k0) (BALL i {PE} {' '.join(qs)})));")
+    tqs = []
+    for r, tb in enumerate(tabs):
+        e = tb[2][1]
+        cells = cells16(bt if r == nt - 1 else tb[2][2])
+        cels = ' '.join(sx(x) for x in cells)
+        vty = ('(ax_mp (ax_mp mEqId orr) orl)' if show(e) == show(W64) else '(ax_mp (ax_mp mEqId orl) orl)' if show(e) == show(W1)
+               else "(ax_mp (xs_ex1 (ISS (fe_S0)) ,(xic-w '(wceq (ir_tCode (fe_S0)) (ir_tCode (cv s))) '((s Lid))) mEqId) orr)")
+        VTY = f'(mpbir (xs_vtyC (xs_te{r} {sBT})) {vty})'
+        LIST = f'(mpbir (bitr (xs_listC0 (xs_tc{r} {sBT})) (xs_listC1 xs_nc{V})) (LST ({cels})))'
+        ds = []
+        for s2 in range(nt):
+            if s2 == r:
+                ds.append('(La1i mEqId)')
+            else:
+                ds.append(f'(ax_mp (mt (bi1i (bitr (Teqeq1 (xs_th{r} {sBT})) (Teqeq2 (xs_th{s2} {sBT})))) (IRNE {r} {s2})) absurd)')
+        PS = f'(wi (wceq (bk_th ({DV}) {snum(r)}) (bk_th ({DV}) (cv s))) (wceq {snum(r)} (cv s)))'
+        DIST = f"(xs_ballK (Teqcom (xs_nt {sBT})) (BALL s {PS} {' '.join(ds)}))"
+        cq = []
+        for i, x in enumerate(cells):
+            if show(e) == show(W64):
+                val = f'(xs_vW64 (CNAT {sx(x)}) (CLT {sx(x)} {2 ** 64}))'
+            elif show(e) == show(W1):
+                val = f'(xs_vW1 (CNAT {sx(x)}) (CLT {sx(x)} 2))'
+            else:
+                assert show(x) == 'mz', x
+                val = 'xs_vEnd'
+            cq.append(f'(xs_cellV (mpbir (xi_k_bk_nth_0 (xs_tc{r} {sBT})) (NTH ({cels}) {i})) (ISS {sx(x)}) (ISS {sx(e)}) '
+                      f'(xs_te{r} {sBT}) {val})')
+        PC = (f"(wex x (wex t (wa (wa (bk_nth (bk_tc ({DV}) {snum(r)}) (cv i) (cv x)) (wceq (cv t) (bk_te ({DV}) {snum(r)}))) "
+              f"(ir_val (word_V) (bk_prog xs_L) t x))))")
+        CELLS = f"(xs_ballK (Teqcom xs_nc{V}) (BALL i {PC} {' '.join(cq)}))"
+        stmt = (f"(bk_valTy (bk_te {DV} {num(r)}) /\\ bk_list (bk_tc {DV} {num(r)}) (bk_ncell {DV})) /\\ "
+                f"(A. s (word_below (bk_nt {DV}) s -> bk_th {DV} {num(r)} = bk_th {DV} s -> {num(r)} = s) /\\ "
+                f"A. i (word_below (bk_ncell {DV}) i -> E. x E. t ((bk_nth (bk_tc {DV} {num(r)}) i x /\\ t = bk_te {DV} {num(r)}) /\\ "
+                f"ir_val word_V (bk_prog xs_L) t x)))")
+        w(f"theorem xs_tb{V}_{r}: $ {stmt} $ = (xs-pf '(iani (iani {VTY} {LIST}) (iani {DIST} {CELLS})));")
+        tqs.append(f'xs_tb{V}_{r}')
+    PR = (f"(wa (wa (bk_valTy (bk_te ({DV}) (cv r))) (bk_list (bk_tc ({DV}) (cv r)) (bk_ncell ({DV})))) "
+          f"(wa (wal s (wi (word_below (bk_nt ({DV})) s) (wi (wceq (bk_th ({DV}) (cv r)) (bk_th ({DV}) (cv s))) (wceq (cv r) (cv s))))) "
+          f"(wal i (wi (word_below (bk_ncell ({DV})) i) (wex x (wex t (wa (wa (bk_nth (bk_tc ({DV}) (cv r)) (cv i) (cv x)) "
+          f"(wceq (cv t) (bk_te ({DV}) (cv r)))) (ir_val (word_V) (bk_prog xs_L) t x))))))))")
+    TABLES = f"(xs_ballK (Teqcom (xs_nt {sBT})) (BALL r {PR} {' '.join(tqs)}))"
+    w(f"theorem xs_data{V}: $ bk_dataOk xs_L {DV} $ = (xs-pf '(iani (iani (mpbir (bNatCong xs_dk{V}) (NAT 4)) "
+      f"(mpbir (word_ltCongL xs_dk{V}) (LT 4 32))) (iani (iani (iani (mpbir (bitr (xs_listC0 xs_dp{V}) (xs_listC1 xs_k0)) (LST ({pels}))) "
+      f"(mt (bi1i (ordLtCongR xs_k0)) (ax_mp (LT 4 64) (ax_mp (NAT 4) xs_asym)))) xs_ent{V}) "
+      f"(iani (mpbir (bitr (xs_listC0 (xs_dt {sBT})) (xs_listC1 (xs_nt {sBT}))) (xs_dlist {sBT})) {TABLES}))));")
+    w(f"theorem xs_src{V} (hv: $ ir_valid (bk_prog xs_L) $): $ bk_src xs_L {DV} $ = (xs-pf '(xs_srcI (xs_Ball {sBT}) xs_data{V} hv));")
     w('')
 
 
@@ -559,6 +641,17 @@ def top_section(w, blocks, fe_idx):
     w(f"theorem xs_progIn (b: set): $ (E. j (word_below (bk_nb xs_L) j /\\ bk_nth xs_L j b)) <-> b ec. fe_xProg $ = "
       f"(xs-pf '(bitr4 (ibii (!! eex j (Lmpd anr (Lsyl (ax_mp (xs_ballK (Teqcom xs_nb) (BALL j (wi (bk_nth xs_L (cv j) (cv b)) ,xs-fdisj) "
       f"{' '.join(f'(Lsyl (FINJ {fe_idx[j]}) {fwd[j]})' for j in range(n))})) eal) anl))) (FORD {' '.join(bwd)})) (FMEM)));")
+    PX = '(wex j (wa (word_below (bk_nb xs_L) j) (bk_nth xs_L (cv j) (cv x))))'
+    w(f"theorem xs_prog: $ bk_prog xs_L = fe_xProg $ = "
+      f"(xs-pf '(ax_gen (bitr (clabE (Lsyl ,(xic-w '{PX} '((x Lid))) (bi2i mSetEq))) xs_progIn)));")
+    w("theorem xs_hasC (X S Xc Yc: class): $ Xc = Yc -> (fe_has Xc X S <-> fe_has Yc X S) $ = (xic-cong 'fe_has 0);")
+    w("theorem xs_vEnd: $ A. t A. x (t = ir_tCode fe_S0 -> x = mz -> ir_val word_V (bk_prog xs_L) t x) $ = "
+      "'(ax_mp (mpbir (xs_hasC xs_prog) fe_xhEnd) fek_vCode);")
+    w(f"theorem xs_pw16: $ a64_pow2 u4 = {num(16)} $ = (xs-pf '(xs_pwV (NAT 16) (PW 4)));")
+    w("theorem xs_srcI (D: class) (hb: $ A. j (word_below (bk_nb xs_L) j -> bk_blockOk xs_L D j) $) (hd: $ bk_dataOk xs_L D $)\n"
+      "  (hv: $ ir_valid (bk_prog xs_L) $): $ bk_src xs_L D $ =\n"
+      f"  (xs-pf '(iani (iani (mpbir (xs_listC1 xs_nb) xs_Llist) (mpbir (ordLtCongR xs_nb) (LT 0 {n}))) "
+      f"(iani hb (iani (iani xs_injAll hd) hv))));")
     w('')
 
 
@@ -575,10 +668,11 @@ def main():
     w = L.append
     w('import "xsLib.mm1";')
     w('import "../../R3.1.1/fe/xblocks.mm1";')
+    w('import "../../R3.1.1/fe/kit.mm1";')
     w('')
     w('--| Copies of `xc_L`, `xc_D` (x/prog.mm1), definitionally equal')
     prog = (R323 / 'x' / 'prog.mm1').read_text()
-    for name in ('xc_L', 'xc_c16', 'xc_z16', 'xc_D'):
+    for name in ('xc_L', 'xc_c16', 'xc_z16', 'xc_D', 'xc_D8', 'xc_D7'):
         m = re.search(r'(def ' + name + r'\b.*?\$;)', prog, re.S)
         w(m[1].replace('xc_', 'xs_'))
     w('')
@@ -627,6 +721,8 @@ def main():
             block_section(w, j, blocks[j], defs, codekey, fe_idx[j])
     if only is None:
         top_section(w, blocks, fe_idx)
+        for V in (8, 7):
+            data_variant(w, prog, V)
     upto = int(__import__('os').environ.get('XS_UPTO', '0'))
     if upto:
         L = L[:upto]

@@ -275,6 +275,75 @@ theorem xs_jT (L J M T A S T0 I0 K Y0 U0: class) {i: set} (nT: $ pNat T0 $) (nI:
     'i eqI cl))))));
 theorem xs_al2 {i j: set} (P: wff i) (Q: wff i j) (h: $ A. i (P -> A. j Q) $): $ A. i A. j (P -> Q) $ =
   '(ax_mp h @ alimi @ cases (exp @ Lsyl (alimi ax_1) (Lmpd anl anr)) (Lsyl ax_1 (iald absurd)));
+--| Powers of two at numerals: `xs_pwF K V`, the doubling fold from 1 reaches `V` after `K` steps
+theorem xs_dblAt (v w: set): $ iterEdge v w a64_dbl <-> w = pAdd v v $ =
+  (fresh '(relationAt @ exp @ Teqeqd (Lsyl (bi2i mSetEq) anr) (sylc pAddEq (Lsyl (bi2i mSetEq) anl) (Lsyl (bi2i mSetEq) anl))));
+theorem xs_dblFun: $ rightUnique a64_dbl $ =
+  (fresh '(ax_gen @ ax_gen @ ax_gen @ exp @ Lsyl (bi1i mSetEq) @
+    sylc ir_eqtr4 (Lsyl (bi1i xs_dblAt) anl) (Lsyl (bi1i xs_dblAt) anr)));
+def xs_pwF (K V: class) (.z .n .v: set): wff = $ E. z E. n E. v (((z = u1 /\ n = K) /\ foldVal z a64_dbl n v) /\ v = V) $;
+theorem xs_pwFC0 (V Xc Yc: class): $ Xc = Yc -> (xs_pwF Xc V <-> xs_pwF Yc V) $ = (xic-cong 'xs_pwF 0);
+theorem xs_pwFC1 (K Xc Yc: class): $ Xc = Yc -> (xs_pwF K Xc <-> xs_pwF K Yc) $ = (xic-cong 'xs_pwF 1);
+theorem xs_pwZ: $ xs_pwF mz u1 $ =
+  (fresh '(ax_mp tru @ !! opsUse z (La1i (xi_natSet (gd1 pZeroNat))) @ !! opsUse e (La1i emptySet) @ Lsyl (!! iex z) @ Lsyl (!! iex e) @
+    !! put v @ exp @ iand (iand (iand (Lsyl anlr anr) (Lsyl mZeroBridge (Lsyl anr anr)))
+      (mpbird (Lsyl foldZeroEq (Lsyl anr anr)) anl)) (mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anlr anr))));
+theorem xs_pwS (K V: class) (nV: $ pNat V $) (h: $ xs_pwF K V $): $ xs_pwF (ms K) (pAdd V V) $ =
+  (let ([pP '(Lsyl anl anl)])
+  (let ([zU (list 'Lsyl 'anl (list 'Lsyl 'anl (list 'Lsyl 'anl pP)))] [nK (list 'Lsyl 'anr (list 'Lsyl 'anl (list 'Lsyl 'anl pP)))]
+        [fz (list 'Lsyl 'anr (list 'Lsyl 'anl pP))] [vV (list 'Lsyl 'anr pP)])
+  (fresh (list 'ax_mp 'h (list 'eex (list 'eex (list 'eex (list '!! 'opsUseSucc 'm
+    (list '!! 'opsUse 'w '(La1i (xi_natSet (pAddNat nV nV)))
+      (list 'Lsyl '(!! iex z) (list 'Lsyl '(!! iex m) (list 'Lsyl '(!! iex w)
+        (list 'iand (list 'iand (list 'iand zU (list 'mEqTrd '(Lsyl mSuccBridge (Lsyl anr anl)) (list 'Lsyl 'Tsuceq nK)))
+          (list 'Lmpd (list 'Lsyl '(bi2i xs_dblAt) (list 'mEqTrd 'anr (list 'opsSym (list 'sylc 'pAddEq vV vV))))
+            (list 'Lmpd '(Lsyl anr anl) (list 'Lsyl 'xi_foldSuccR fz))))
+          'anr)))))))))))));
+theorem xs_pwV (K V: class) (nV: $ pNat V $) (h: $ xs_pwF K V $): $ a64_pow2 K = V $ =
+  (let ([pE '(Lsyl anl (Lsyl anl (Lsyl anr anr)))] [pD '(Lsyl anl anl)])
+  (let ([zU (fn (p) (list 'Lsyl 'anl (list 'Lsyl 'anl (list 'Lsyl 'anl p))))]
+        [nK (fn (p) (list 'Lsyl 'anr (list 'Lsyl 'anl (list 'Lsyl 'anl p))))]
+        [fz (fn (p) (list 'Lsyl 'anr (list 'Lsyl 'anl p)))] [vV (fn (p) (list 'Lsyl 'anr p))])
+  (let ([fwd (list 'opsElim (list 'opsElim (list 'exp
+          (list 'mEqTrd (list 'Lsyl '(bi2i mSetEq) (list 'sylc '(ax_mp xs_dblFun xi_funR)
+              (list 'mpbid (list 'Lsyl 'xi_foldBase (list 'Lsyl '(bi1i mSetEq) (list 'sylc 'ir_eqtr4 '(Lsyl anll anr) (zU pD))))
+                (list 'mpbid (list 'Lsyl 'foldL (list 'Lsyl '(bi1i mSetEq) (list 'sylc 'ir_eqtr4 '(Lsyl anlr anr) (nK pD))))
+                  '(Lsyl anr anr)))
+              (fz pD)))
+            (vV pD)))))]
+        [bwd (list 'exp (list '!! 'put 'z3 (list 'exp (list '!! 'put 'n3 (list 'exp
+          (list 'iand (list 'iand (list 'mEqTrd '(Lsyl (bi2i mSetEq) (Lsyl anl anr)) (zU pE))
+              (list 'mEqTrd '(Lsyl (bi2i mSetEq) anl) (nK pE)))
+            (list 'mpbird '(Lsyl xi_foldBase (Lsyl anl anr)) (list 'mpbird '(Lsyl foldL anl)
+              (list 'mpbird (list 'Lsyl 'foldR (list 'Lsyl '(bi1i mSetEq) (list 'sylc 'ir_eqtr4 '(Lsyl anr (Lsyl anr anr)) (vV pE))))
+                (fz pE))))))))))])
+  (fresh (list 'ax_mp 'h (list 'eex (list 'eex (list 'eex (list 'Lmpd (list 'iald (list 'exp (list 'ibid fwd bwd)))
+    '(La1i (ax_mp nV (xi_the (exeqd (exeqd (aneq2d foldR)))))))))))))));
+--| Data values: typed entries and cells
+theorem xs_valW (S Dp I Y X Pg: class) {t x: set} (hs: $ bk_nth S I Y $) (hd: $ bk_nth Dp I X $) (sY: $ ir_isSet Y $)
+  (sX: $ ir_isSet X $) (hv: $ A. t A. x (t = Y -> x = X -> ir_val word_V Pg t x) $):
+  $ E. t E. x ((bk_nth S I t /\ bk_nth Dp I x) /\ ir_val word_V Pg t x) $ =
+  '(ax_mp sY @ eximi @ Lmpd (La1i sX) @ eximd @ exp @ iand (iand (mpbird (Lsyl xi_k_bk_nth_2 anl) (La1i hs))
+    (mpbird (Lsyl xi_k_bk_nth_2 anr) (La1i hd))) (Lmpd anr (Lmpd anl (La1i (ax_mp (ax_mp hv eal) eal)))));
+theorem xs_cellV (C I X Te Y Pg: class) {x t: set} (hc: $ bk_nth C I X $) (sX: $ ir_isSet X $) (sY: $ ir_isSet Y $)
+  (he: $ Te = Y $) (hv: $ A. t A. x (t = Y -> x = X -> ir_val word_V Pg t x) $):
+  $ E. x E. t ((bk_nth C I x /\ t = Te) /\ ir_val word_V Pg t x) $ =
+  '(ax_mp sX @ eximi @ Lmpd (La1i sY) @ eximd @ exp @ iand (iand (mpbird (Lsyl xi_k_bk_nth_2 anl) (La1i hc))
+    (mEqTrd anr (La1i (Teqcom he)))) (Lmpd anl (Lmpd anr (La1i (ax_mp (ax_mp hv eal) eal)))));
+theorem xs_vW64 (Pg X: class) {t x: set} (nX: $ pNat X $) (lX: $ paLT X word_mod64 $):
+  $ A. t A. x (t = ir_tWord ir_w64 -> x = X -> ir_val word_V Pg t x) $ =
+  '(ax_gen @ ax_gen @ exp @ mpbird (Lsyl bkS_valW64 anl) @ iand (Lsyl xi_fin @ mpbird (Lsyl bNatCong anr) (La1i nX))
+    (mpbird (Lsyl word_ltCongL anr) (La1i lX)));
+theorem xs_vW1 (Pg X: class) {t x: set} (nX: $ pNat X $) (lX: $ paLT X word_mod1 $):
+  $ A. t A. x (t = ir_tWord ir_w1 -> x = X -> ir_val word_V Pg t x) $ =
+  '(ax_gen @ ax_gen @ exp @ mpbird (Lsyl bkS_valW1 anl) @ iand (Lsyl xi_fin @ mpbird (Lsyl bNatCong anr) (La1i nX))
+    (mpbird (Lsyl word_ltCongL anr) (La1i lX)));
+theorem xs_vtyC (Xc Yc: class): $ Xc = Yc -> (bk_valTy Xc <-> bk_valTy Yc) $ = (xic-cong 'bk_valTy 0);
+theorem xs_thC (D Xc Yc: class): $ Xc = Yc -> bk_th D Xc = bk_th D Yc $ = (xic-cong 'bk_th 1);
+theorem xs_teC (D Xc Yc: class): $ Xc = Yc -> bk_te D Xc = bk_te D Yc $ = (xic-cong 'bk_te 1);
+theorem xs_tcC (D Xc Yc: class): $ Xc = Yc -> bk_tc D Xc = bk_tc D Yc $ = (xic-cong 'bk_tc 1);
+do { (xic-lemma! 'bk_valTy 'xs_vtyC) (xic-lemma! 'bk_th #undef 'xs_thC) (xic-lemma! 'bk_te #undef 'xs_teC)
+  (xic-lemma! 'bk_tc #undef 'xs_tcC) };
 theorem xs_asym (A B: class): $ pNat A -> paLT A B -> ~ paLT B A $ =
   '(exp @ mtd (Lsyl ordIrrefl anl) (exp @ bkS_Tsyl3 ordTrans anll anlr anr));
 theorem xs_ltFs (E B: class) (hb: $ E = B $) (lt: $ paLT B bk_fs $): $ paLT E bk_fs $ = '(mpbir (word_ltCongL hb) lt);
@@ -366,11 +435,18 @@ do {
     (if (== h 'CS) (fex-cs (nth 1 e))
     (if (== h 'GS) (fex-gs (nth 1 e))
     (if (== h 'BS) (fex-bs (nth 1 e))
+    (if (== h 'IRNE) (ir_numNe (nth 1 e) (nth 2 e))
+    (if (== h 'PW) (xs-pw (nth 1 e))
     (if (== h 'FINJ) (fex-inj (nth 1 e) 14)
     (if (== h 'FMEM) fex-mem
     (if (== h 'FDNE) (fex-dne (nth 1 e) (nth 2 e))
     (if (== h 'FORD) (list 'ax_mp 'tru (fex-ord (map xs-pf-2 (tl e))))
     (if (== h 'XTR) (xs-tr (nth 1 e) (nth 2 e) (xs-pf-2 (nth 3 e)) (xs-pf-2 (nth 4 e)))
     (if (or (== h 'BALL) (== h 'CALL)) (xs-pf-1 (cons h (cons (nth 1 e) (cons (nth 2 e) (map xs-pf-2 (tl (tl (tl e))))))))
-      (xs-pf-1 (map xs-pf-2 e)))))))))))))))))
+      (xs-pf-1 (map xs-pf-2 e)))))))))))))))))))
+  -- `xs_pwF k 2^k`
+  (def (xs-pw k) (if {k = 0} 'xs_pwZ (let ([v (xs-pw2 {k - 1})])
+    (list 'mpbi (list 'bitr (list 'xs_pwFC0 (bkM-suc {k - 1})) (list 'xs_pwFC1 (bkM-add v v)))
+      (list 'xs_pwS (bkM-nat v) (xs-pw {k - 1}))))))
+  (def (xs-pw2 k) (if {k = 0} 1 {2 * (xs-pw2 {k - 1})}))
 };

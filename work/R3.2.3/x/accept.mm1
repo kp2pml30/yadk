@@ -1,6 +1,7 @@
 import "prog.mm1";
+import "xsGen.mm1";
 
---| FROZEN STUB (agent C1): `xc_L` is `fe_xProg`, and it is in the fragment with both data
-axiom xc_prog: $ bk_prog xc_L = fe_xProg $;
+--| `xc_L` is `fe_xProg`, and it is in the fragment with both data
+pub theorem xc_prog: $ bk_prog xc_L = fe_xProg $ = 'xs_prog;
 axiom xc_src8: $ bk_src xc_L xc_D8 $;
 axiom xc_src7: $ bk_src xc_L xc_D7 $;
