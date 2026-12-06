@@ -107,6 +107,401 @@ def tree(e):
     raise ValueError(e)
 
 
+def dtables(prog):
+    m = re.search(r'def xc_D \(BT: class\): class = \$(.*?)\$;', prog, re.S)
+    d = mmterm.parse(m[1])
+    assert d[0] == 'ir_pair'
+    rest = d[2]
+    P, tbl = rest[1], rest[2]
+    tabs = []
+    t = tbl
+    while t != ('cz',):
+        tabs.append(t[1])
+        t = t[2]
+    return d, P, tbl, tabs
+
+
+def data_section(w, prog):
+    d, P, tbl, tabs = dtables(prog)
+    nt = len(tabs)
+    H = '(BT: class) (sBT: $ ir_isSet BT $)'
+    w('--| Data: the table declarations of `xs_D BT`')
+    for r, tb in enumerate(tabs):
+        if r == nt - 1:
+            hh, rest = tb[1], tb[2]
+            w(f"theorem xs_dis{r} {H}: $ ir_isSet {show(tb)} $ = (xs-pf '(ir_pairIsSet (ISS {sx(hh)}) (ir_pairIsSet (ISS {sx(rest[1])}) sBT)));")
+        else:
+            w(f"theorem xs_dis{r}: $ ir_isSet {show(tb)} $ = (xs-pf '(ISS {sx(tb)}));")
+    w(f"theorem xs_dts{nt} {H}: $ ir_isSet cz $ = 'ir_czIsSet;")
+    for r in range(nt - 1, -1, -1):
+        tail = ' '.join(f'(ir_pair {show(tabs[i])}' for i in range(r, nt)) + ' cz' + ')' * (nt - r)
+        el = f'(xs_dis{r} sBT)' if r == nt - 1 else f'xs_dis{r}'
+        w(f"theorem xs_dts{r} {H}: $ ir_isSet {tail} $ = '(ir_pairIsSet {el} (xs_dts{r + 1} sBT));")
+    eps = ' '.join(f'(xs_dis{r} sBT)' if r == nt - 1 else f'xs_dis{r}' for r in range(nt))
+    tps = ' '.join(f'(xs_dts{r} sBT)' for r in range(nt + 1))
+    w(f"do {{ (def xs-Dp '(({eps}) ({tps}))) }};")
+    w(f"theorem xs_dt {H}: $ bk_dt (xs_D BT) = {show(tbl)} $ = (xs-pf '(Teqtr (xi_k_bk_snd_0 (xi_snd (ISS {sx(d[1])}) "
+      f"(ir_pairIsSet (ISS {sx(P)}) (xs_dts0 sBT)))) (xi_snd (ISS {sx(P)}) (xs_dts0 sBT))));")
+    w(f"theorem xs_dlist {H}: $ bk_list {show(tbl)} {num(nt)} $ = (xs-pf '(LSTP ,xs-Dp {nt}));")
+    w(f"theorem xs_nt {H}: $ bk_nt (xs_D BT) = {num(nt)} $ = '(Teqtr (xi_k_bk_len_0 (xs_dt sBT)) (xi_listLen (xs_dlist sBT)));")
+    for r, tb in enumerate(tabs):
+        hh, e, c = tb[1], tb[2][1], tb[2][2]
+        sc = 'sBT' if r == nt - 1 else f'(ISS {sx(c)})'
+        w(f"theorem xs_tat{r} {H}: $ bk_at (bk_dt (xs_D BT)) {num(r)} = {show(tb)} $ = "
+          f"(xs-pf '(Teqtr (xi_k_bk_at_0 (xs_dt sBT)) (ATP ,xs-Dp {r})));")
+        w(f"theorem xs_th{r} {H}: $ bk_th (xs_D BT) {num(r)} = {show(hh)} $ = "
+          f"(xs-pf '(Teqtr (xi_k_bk_fst_0 (xs_tat{r} sBT)) (xi_fst (ISS {sx(hh)}) (ir_pairIsSet (ISS {sx(e)}) {sc}))));")
+        w(f"theorem xs_te{r} {H}: $ bk_te (xs_D BT) {num(r)} = {show(e)} $ = "
+          f"(xs-pf '(Teqtr (xi_k_bk_fst_0 (Teqtr (xi_k_bk_snd_0 (xs_tat{r} sBT)) (xi_snd (ISS {sx(hh)}) "
+          f"(ir_pairIsSet (ISS {sx(e)}) {sc})))) (xi_fst (ISS {sx(e)}) {sc})));")
+    w('')
+
+
+def restype(f, S_unused=None):
+    h = f[0]
+    if h == 'ir_fConst1' or h == 'ir_fEq64':
+        return W1
+    if h in ('ir_fConst64', 'ir_fAdd64', 'ir_fSub64'):
+        return W64
+    if h == 'ir_fAddr':
+        return ('ir_tCode', f[2])
+    if h == 'ir_fTable':
+        return ('ir_tTable', ('ir_w64',), f[2])
+    if h == 'ir_fGet':
+        return f[1]
+    raise ValueError(f)
+
+
+def block_section(w, j, blk, defs, codekey, fek):
+    v, s, b = blk
+    S = show(s)
+    k = SIGS[S]
+    body = tree(mmterm.expand(b, defs, TEMPLATES))
+    # nodes: (m, t) -> Node; spine length
+    nodes = {}
+    m, x = 0, body
+    while True:
+        nodes[(m, 0)] = x
+        if x.kind == 'br':
+            t, y = 1, x.then
+            while True:
+                nodes[(m, t)] = y
+                if y.kind in ('jmp', 'exit'):
+                    break
+                assert y.kind in ('op', 'eff'), 'nested branch in a then-arm'
+                t, y = t + 1, y.next
+            x = x.els
+        elif x.kind in ('op', 'eff'):
+            x = x.next
+        else:
+            break
+        m += 1
+    nsp = m
+    gl = {mm: max(t for (m2, t) in nodes if m2 == mm) + 1 for mm in range(nsp + 1)}
+
+    def nm(p):
+        return f'{j}_{p[0]}_{p[1]}'
+
+    def succ(p):
+        """continuation position(s) of node p"""
+        nd = nodes[p]
+        if nd.kind in ('op', 'eff'):
+            return (p[0], p[1] + 1) if p[1] > 0 else (p[0] + 1, 0)
+        return None
+
+    w(f'--| Block {j}: `{show(v)}`')
+    # defs bottom-up
+    done = set()
+
+    def emit_def(p):
+        if p in done:
+            return
+        nd = nodes[p]
+        if nd.kind in ('op', 'eff'):
+            q = succ(p)
+            emit_def(q)
+            hd = 'ir_op' if nd.kind == 'op' else 'ir_eff'
+            w(f'def xs_n{nm(p)}: class = $ {hd} {show(nd.f)} {show(nd.a)} xs_n{nm(q)} $;')
+            w(f"theorem xs_s{nm(p)}: $ ir_isSet xs_n{nm(p)} $ = (xs-pf '(ir_pairIsSet {'ir_czIsSet' if nd.kind == 'op' else 'ir_n1IsSet'} "
+              f"(ir_pairIsSet (ISS {sx(nd.f)}) (ir_pairIsSet (ISS {sx(nd.a)}) xs_s{nm(q)}))));")
+        elif nd.kind == 'br':
+            th, el = (p[0], 1), (p[0] + 1, 0)
+            emit_def(th)
+            emit_def(el)
+            w(f'def xs_n{nm(p)}: class = $ ir_br {show(nd.i)} xs_n{nm(th)} xs_n{nm(el)} $;')
+            w(f"theorem xs_s{nm(p)}: $ ir_isSet xs_n{nm(p)} $ = (xs-pf '(ir_pairIsSet ir_n2IsSet "
+              f"(ir_pairIsSet (ISS {sx(nd.i)}) (ir_pairIsSet xs_s{nm(th)} xs_s{nm(el)}))));")
+        elif nd.kind == 'jmp':
+            w(f'def xs_n{nm(p)}: class = $ ir_jmp {show(nd.i)} {show(nd.a)} $;')
+            w(f"theorem xs_s{nm(p)}: $ ir_isSet xs_n{nm(p)} $ = (xs-pf '(ir_pairIsSet ir_n3IsSet "
+              f"(ir_pairIsSet (ISS {sx(nd.i)}) (ISS {sx(nd.a)}))));")
+        else:
+            w(f'def xs_n{nm(p)}: class = $ ir_exit {show(nd.i)} $;')
+            w(f"theorem xs_s{nm(p)}: $ ir_isSet xs_n{nm(p)} $ = (xs-pf '(ir_pairIsSet ir_n4IsSet (ISS {sx(nd.i)})));")
+        done.add(p)
+
+    emit_def((0, 0))
+    J = num(j)
+    SV, SS, SB = f'(CS {fek})', f'(GS {fek})', f'(BS {fek})'
+    w(f"theorem xs_sig{j}: $ bk_sig xs_L {J} = {S} $ = (xs-pf '(xs_sig {SV} {SS} {SB} xs_at{j}));")
+    w(f"theorem xs_k{j}: $ bk_k xs_L {J} = {num(k)} $ = '(xs_k xs_sig{j} xs_sl_{S});")
+
+    def node_stmt(p):
+        return f'bk_node xs_L {J} {num(p[0])} {num(p[1])}'
+
+    def sets(nd):
+        """ISS of the three node components (op/eff/br)"""
+        if nd.kind in ('op', 'eff'):
+            return f'(ISS {sx(nd.f)})', f'(ISS {sx(nd.a)})'
+        raise ValueError
+
+    # node facts in order: spine and arms
+    order = sorted(nodes, key=lambda p: (p[0], p[1]))
+    for p in order:
+        nd = nodes[p]
+        if p == (0, 0):
+            pf = f"(xi_node0 (xs_body {SV} {SS} xs_s{nm(p)} xs_at{j}) xs_s{nm(p)})"
+        elif p[1] == 0:
+            q = (p[0] - 1, 0)
+            pn = nodes[q]
+            mm = q[0]
+            if pn.kind == 'br':
+                pf = f"(xi_nodeSB (NAT {mm}) (SUC {mm}) (ISS {sx(pn.i)}) xs_s{nm((mm, 1))} xs_s{nm(p)} xs_d{nm(q)})"
+            else:
+                lem = 'xi_nodeSO' if pn.kind == 'op' else 'xi_nodeSE'
+                a, bb = sets(pn)
+                pf = f"({lem} (NAT {mm}) (SUC {mm}) {a} {bb} xs_s{nm(p)} xs_d{nm(q)})"
+        elif p[1] == 1:
+            q = (p[0], 0)
+            pn = nodes[q]
+            pf = f"(xi_nodeTB (NAT 0) (SUC 0) (ISS {sx(pn.i)}) xs_s{nm((p[0] + 1, 0))} xs_s{nm(p)} xs_d{nm(q)})"
+        else:
+            q = (p[0], p[1] - 1)
+            pn = nodes[q]
+            lem = 'xi_nodeTO' if pn.kind == 'op' else 'xi_nodeTE'
+            a, bb = sets(pn)
+            pf = f"({lem} (NAT {q[1]}) (SUC {q[1]}) {a} {bb} xs_s{nm(p)} xs_d{nm(q)})"
+        w(f"theorem xs_d{nm(p)}: $ {node_stmt(p)} = xs_n{nm(p)} $ = (xs-pf '{pf});")
+        # kind facts
+        if nd.kind in ('op', 'eff'):
+            a, bb = sets(nd)
+            q = succ(p)
+            K = f'xs_s{nm(q)}'
+            if nd.kind == 'op':
+                w(f"theorem xs_iop{nm(p)}: $ bk_isOp ({node_stmt(p)}) $ = (xs-pf '(mpbir (xi_k_bk_isOp_0 xs_d{nm(p)}) (xi_isOpI {a} {bb} {K})));")
+            else:
+                w(f"theorem xs_ieff{nm(p)}: $ bk_isEff ({node_stmt(p)}) $ = (xs-pf '(mpbir (xi_k_bk_isEff_0 xs_d{nm(p)}) (xi_isEffI {a} {bb} {K})));")
+                w(f"theorem xs_nop{nm(p)}: $ ~ bk_isOp ({node_stmt(p)}) $ = (xs-pf '(mt (bi1i (xi_k_bk_isOp_0 xs_d{nm(p)})) (xi_nOpE {a} {bb} {K})));")
+        elif nd.kind == 'br':
+            sI, sT, sE = f'(ISS {sx(nd.i)})', f'xs_s{nm((p[0], 1))}', f'xs_s{nm((p[0] + 1, 0))}'
+            w(f"theorem xs_ibr{nm(p)}: $ bk_isBr ({node_stmt(p)}) $ = (xs-pf '(mpbir (xi_k_bk_isBr_0 xs_d{nm(p)}) (xi_isBrI {sI} {sT} {sE})));")
+            w(f"theorem xs_nop{nm(p)}: $ ~ bk_isOp ({node_stmt(p)}) $ = (xs-pf '(mt (bi1i (xi_k_bk_isOp_0 xs_d{nm(p)})) (xi_nOpB {sI} {sT} {sE})));")
+        elif nd.kind == 'jmp':
+            w(f"theorem xs_iend{nm(p)}: $ bk_isEnd ({node_stmt(p)}) $ = (xs-pf '(mpbir (xi_k_bk_isEnd_0 xs_d{nm(p)}) (xi_isJmpI (ISS {sx(nd.i)}) (ISS {sx(nd.a)}))));")
+        else:
+            w(f"theorem xs_iend{nm(p)}: $ bk_isEnd ({node_stmt(p)}) $ = (xs-pf '(mpbir (xi_k_bk_isEnd_0 xs_d{nm(p)}) (xi_isExitI (ISS {sx(nd.i)}))));")
+
+    # environment sizes and types
+    env = {}   # p -> list of entries
+    params = [('param', i, SIGTYPES[S][i]) for i in range(k)]
+
+    def walk(p, cur):
+        env[p] = cur
+        nd = nodes[p]
+        if nd.kind == 'op':
+            nxt = cur + [('op', p, len(cur), restype(nd.f))]
+            walk(succ(p), nxt)
+        elif nd.kind == 'eff':
+            walk(succ(p), cur)
+        elif nd.kind == 'br':
+            walk((p[0], 1), cur)
+            walk((p[0] + 1, 0), cur)
+
+    walk((0, 0), params)
+    for p in order:
+        nd = nodes[p]
+        en = len(env[p])
+        if p == (0, 0):
+            pf = f"(Teqtr bkS_enStart xs_k{j})"
+        elif p[1] == 0:
+            q = (p[0] - 1, 0)
+            pn = nodes[q]
+            mm = q[0]
+            if pn.kind == 'op':
+                pf = (f"(Teqtr (xi_k_bk_en_2 (Teqcom (SUC {mm}))) (Teqtr (ax_mp xs_iop{nm(q)} (ax_mp (NAT {mm}) bkS_enOpS)) "
+                      f"(Teqtr (Tsuceq xs_e{nm(q)}) (SUC {en - 1}))))")
+            else:
+                pf = (f"(Teqtr (xi_k_bk_en_2 (Teqcom (SUC {mm}))) (Teqtr (ax_mp xs_nop{nm(q)} (ax_mp (NAT {mm}) bkS_enKeepS)) "
+                      f"xs_e{nm(q)}))")
+        else:
+            q = (p[0], p[1] - 1)
+            pn = nodes[q]
+            tt = q[1]
+            if pn.kind == 'op':
+                pf = (f"(Teqtr (xi_k_bk_en_3 (Teqcom (SUC {tt}))) (Teqtr (ax_mp xs_iop{nm(q)} (ax_mp (NAT {tt}) (ax_mp (NAT {p[0]}) bkS_enOpT))) "
+                      f"(Teqtr (Tsuceq xs_e{nm(q)}) (SUC {en - 1}))))")
+            else:
+                pf = (f"(Teqtr (xi_k_bk_en_3 (Teqcom (SUC {tt}))) (Teqtr (ax_mp xs_nop{nm(q)} (ax_mp (NAT {tt}) (ax_mp (NAT {p[0]}) bkS_enKeepT))) "
+                      f"xs_e{nm(q)}))")
+        w(f"theorem xs_e{nm(p)}: $ bk_en xs_L {J} {num(p[0])} {num(p[1])} = {num(en)} $ = (xs-pf '{pf});")
+        if nd.kind == 'op':
+            f = nd.f
+            h = f[0]
+            K = f'xs_s{nm(succ(p))}'
+            sA = f'(ISS {sx(nd.a)})'
+            if h in ('ir_fConst1', 'ir_fConst64'):
+                lem = 'xs_resC1' if h == 'ir_fConst1' else 'xs_resC64'
+                pf = f"({lem} (ISS {sx(f[1])}) {sA} {K} xs_d{nm(p)})"
+            elif h in ('ir_fEq64', 'ir_fAdd64', 'ir_fSub64'):
+                lem = {'ir_fEq64': 'xs_resEq', 'ir_fAdd64': 'xs_resAdd', 'ir_fSub64': 'xs_resSub'}[h]
+                pf = f"({lem} {sA} {K} xs_d{nm(p)})"
+            elif h == 'ir_fAddr':
+                pf = f"(xs_resAddr (ISS {sx(f[1])}) (ISS {sx(f[2])}) {sA} {K} xs_d{nm(p)})"
+            elif h == 'ir_fTable':
+                pf = f"(xs_resTab (ISS {sx(f[1])}) (ISS {sx(f[2])}) {sA} {K} xs_d{nm(p)})"
+            else:
+                pf = f"(xs_resGet (ISS {sx(f[1])}) {sA} {K} xs_d{nm(p)})"
+            w(f"theorem xs_r{nm(p)}: $ bk_resTy ({node_stmt(p)}) {show(restype(f))} $ = (xs-pf '{pf});")
+
+    def arg(p, xterm):
+        n = idx(xterm)
+        B = len(env[p])
+        pp = B - 1 - n
+        assert 0 <= pp < B, (j, p, n, B)
+        ent = env[p][pp]
+        eN = f'xs_e{nm(p)}'
+        if ent[0] == 'param':
+            i = ent[1]
+            assert i == k - 1 - pp
+            ty = (f"(xs_tyP (NAT {i}) (LT {i} {k}) xs_k{j} {eN} (Teqtr (ADD {B} {i}) (Teqcom (ADD {n} {k}))) xs_sn_{S}_{i})")
+            yty = ent[2]
+        else:
+            q, A, yty = ent[1], ent[2], ent[3]
+            assert A == pp
+            if q[1] == 0:
+                ty = f"(xs_tyS (NAT {q[0]}) (LT {q[0]} {p[0]}) xs_r{nm(q)} xs_e{nm(q)} {eN} (ADD1 {A} {n}))"
+            else:
+                assert q[0] == p[0]
+                ty = f"(xs_tyT (NAT {q[1]}) (LT {q[1]} {p[1]}) xs_r{nm(q)} xs_e{nm(q)} {eN} (ADD1 {A} {n}))"
+        return f"(xs_argI (NAT {n}) (Teqcom xs_num{n}) {eN} (LT {n} {B}) {ty})", yty
+
+    DT = '(BT: class) (sBT: $ ir_isSet BT $)'
+    D = '(xs_D BT)'
+    for p in order:
+        nd = nodes[p]
+        en = len(env[p])
+        eN = f'xs_e{nm(p)}'
+        HL = f'(xs_ltFs {eN} (LT {en} {FS}))'
+        if nd.kind in ('op', 'eff'):
+            K = f'xs_s{nm(succ(p))}'
+            f = nd.f
+            h = f[0]
+            args = [x for x in irlist(nd.a)]
+            if nd.kind == 'eff':
+                ax, _ = arg(p, args[0])
+                ay, _ = arg(p, args[1])
+                az, _ = arg(p, args[2])
+                pf = (f"(ax_mp (xs_effSet (ISS {sx(f[1])}) (ISS {sx(args[0])}) (ISS {sx(args[1])}) (ISS {sx(args[2])}) {K} "
+                      f"xs_d{nm(p)} {ax} {ay} {az}) orr)")
+            elif h in ('ir_fConst1', 'ir_fConst64'):
+                lem, bound = ('xs_opC1', 2) if h == 'ir_fConst1' else ('xs_opC64', 2 ** 64)
+                pf = f"(ax_mp ({lem} (CNAT {sx(f[1])}) {K} xs_d{nm(p)} {HL} (CLT {sx(f[1])} {bound})) orl)"
+            elif h in ('ir_fEq64', 'ir_fAdd64', 'ir_fSub64'):
+                hf = {'ir_fEq64': '(ax_mp (ax_mp mEqId orl) orl)', 'ir_fAdd64': '(ax_mp (ax_mp mEqId orr) orl)',
+                      'ir_fSub64': '(ax_mp mEqId orr)'}[h]
+                ax, _ = arg(p, args[0])
+                ay, _ = arg(p, args[1])
+                pf = (f"(ax_mp (xs_opBin (ISS {sx(f)}) (ISS {sx(args[0])}) (ISS {sx(args[1])}) {K} {hf} xs_d{nm(p)} {HL} {ax} {ay}) orl)")
+            elif h == 'ir_fAddr':
+                j2 = codekey[CODEKEY.get(show(f[1]), show(f[1]))]
+                fk2 = ([11] + list(range(1, 11)) + [12, 13, 14])[j2]
+                pf = (f"(ax_mp (xs_opAddr (ISS {sx(f[1])}) (ISS {sx(f[2])}) {K} (BS {fk2}) (NAT {j2}) "
+                      f"(mpbir (ordLtCongR xs_nb) (LT {j2} 14)) xs_at{j2} xs_d{nm(p)} {HL}) orl)")
+            elif h == 'ir_fTable':
+                r = HANDLES[f[1][0]]
+                pf = (f"(ax_mp (xs_opTab (ISS {sx(f[1])}) (ISS {sx(f[2])}) {K} (NAT {r}) (mpbir (ordLtCongR (xs_nt sBT)) (LT {r} 9)) "
+                      f"(xs_th{r} sBT) (xs_te{r} sBT) xs_d{nm(p)} {HL}) orl)")
+            else:
+                ax, _ = arg(p, args[0])
+                ay, _ = arg(p, args[1])
+                pf = (f"(ax_mp (xs_opGet (ISS {sx(f[1])}) (ISS {sx(args[0])}) (ISS {sx(args[1])}) {K} xs_d{nm(p)} {HL} {ax} {ay}) orl)")
+            w(f"theorem xs_o{nm(p)} {DT}: $ bk_midOk xs_L {D} {J} {num(p[0])} {num(p[1])} $ = (xs-pf '{pf});")
+        elif nd.kind == 'exit':
+            ax, _ = arg(p, nd.i)
+            w(f"theorem xs_o{nm(p)}: $ bk_endOk xs_L {J} {num(p[0])} {num(p[1])} $ = "
+              f"(xs-pf '(xs_endExit (ISS {sx(nd.i)}) xs_d{nm(p)} {ax}));")
+        elif nd.kind == 'jmp':
+            ax, xty = arg(p, nd.i)
+            assert xty[0] == 'ir_tCode', xty
+            Sx = show(xty[1])
+            KK = SIGS[Sx]
+            alist = irlist(nd.a)
+            assert len(alist) == KK
+            els = ' '.join(sx(x) for x in alist)
+            HF = f"(xs_nfs {eN} xs_slen_{Sx} (ADD {en} {KK}) (NAT {en + KK}) (LT {en + KK} {FS}))"
+            qs = []
+            for t in range(KK):
+                i = KK - 1 - t
+                fin = 'xs_finZ'
+                for u in range(t):
+                    fin = f'(xs_finStep (NAT {u}) (SUC {u}) {fin})'
+                at, aty = arg(p, alist[t])
+                assert show(aty) == show(SIGTYPES[Sx][i]), (j, p, t, aty)
+                qs.append(f"(xs_jT (NAT {t}) (NAT {i}) (NAT {KK}) xs_slen_{Sx} (ADD1 {i} {t}) {fin} (ISS {sx(alist[t])}) "
+                          f"(ISS {sx(SIGTYPES[Sx][i])}) (NTH ({els}) {t}) xs_sn_{Sx}_{i} {at})")
+            P = f"(xs_jP xs_L {snum(j)} {snum(p[0])} {snum(p[1])} {sx(nd.a)} ({Sx}) (cv t))"
+            HALL = f"(xs_jall (xs_ballK (Teqcom xs_slen_{Sx}) (BALL t {P} {' '.join(qs)})))"
+            w(f"theorem xs_o{nm(p)}: $ bk_endOk xs_L {J} {num(p[0])} {num(p[1])} $ = "
+              f"(xs-pf '(xs_endJmp (ISS {sx(nd.i)}) (ISS {sx(nd.a)}) (ISS ({Sx})) xs_d{nm(p)} {ax} "
+              f"(mpbir (xs_listC1 xs_slen_{Sx}) (LST ({els}))) {HF} {HALL}));")
+    # groups
+    for mm in range(nsp):
+        p = (mm, 0)
+        nd = nodes[p]
+        if nd.kind != 'br':
+            w(f"theorem xs_g{j}_{mm} {DT}: $ bk_grpOk xs_L {D} {J} {num(mm)} $ = '(xs_grpMid (xs_o{nm(p)} sBT));")
+            continue
+        g = gl[mm]
+        ax, _ = arg(p, nd.i)
+        sI, sT, sE = f'(ISS {sx(nd.i)})', f'xs_s{nm((mm, 1))}', f'xs_s{nm((mm + 1, 0))}'
+        q1, q2 = [], []
+        for t in range(1, g):
+            pt = (mm, t)
+            ndt = nodes[pt]
+            if t == g - 1:
+                q1.append(f'(La1i (ax_mp (ax_mp (SUC {t}) orl) orl))')
+                q2.append(f'(La1i (ax_mp (iani (SUC {t}) xs_o{nm(pt)}) orl))')
+            else:
+                q1.append(f'(La1i (ax_mp (ax_mp xs_iop{nm(pt)} orr) orl))' if ndt.kind == 'op' else f'(La1i (ax_mp xs_ieff{nm(pt)} orr))')
+                q2.append(f'(La1i (ax_mp (iani (mpbir (word_ltCongL (SUC {t})) (LT {t + 1} {g})) (xs_o{nm(pt)} sBT)) orr))')
+        G = snum(g)
+        nodeT = f'(bk_node xs_L {snum(j)} {snum(mm)} (cv t))'
+        P1 = f"(wi (paLT (mz) (cv t)) (or (or (wceq (ms (cv t)) {G}) (bk_isOp {nodeT})) (bk_isEff {nodeT})))"
+        P2 = (f"(wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) {G}) (bk_endOk xs_L {snum(j)} {snum(mm)} (cv t))) "
+              f"(wa (paLT (ms (cv t)) {G}) (bk_midOk xs_L (xs_D BT) {snum(j)} {snum(mm)} (cv t)))))")
+        GLEN = (f"(xs_glenI xs_ibr{nm(p)} (NAT {g}) (LT 1 {g}) (NAT {g - 1}) (SUC {g - 1}) xs_iend{nm((mm, g - 1))} "
+                f"(CALL t {P1} {' '.join(q1)}))")
+        w(f"theorem xs_g{j}_{mm} {DT}: $ bk_grpOk xs_L {D} {J} {num(mm)} $ = (xs-pf '(xs_grpBr {sI} {sT} {sE} (NAT {g}) xs_d{nm(p)} {ax} "
+          f"{GLEN} (CALL t {P2} {' '.join(q2)})));")
+    # chain, groups, block
+    qs = []
+    for mm in range(nsp):
+        nd = nodes[(mm, 0)]
+        p = nm((mm, 0))
+        qs.append({'op': f'(ax_mp (ax_mp xs_iop{p} orl) orl)', 'eff': f'(ax_mp (ax_mp xs_ieff{p} orr) orl)',
+                   'br': f'(ax_mp xs_ibr{p} orr)'}[nd.kind])
+    nodeI = f'(bk_node xs_L {snum(j)} (cv i) (mz))'
+    P = f'(or (or (bk_isOp {nodeI}) (bk_isEff {nodeI})) (bk_isBr {nodeI}))'
+    w(f"theorem xs_c{j}: $ bk_chain xs_L {J} {num(nsp)} $ = (xs-pf '(iani (NAT {nsp}) (iani xs_iend{nm((nsp, 0))} "
+      f"(BALL i {P} {' '.join(qs)}))));")
+    gs = ' '.join(f'(xs_g{j}_{mm} sBT)' for mm in range(nsp))
+    w(f"theorem xs_G{j} {DT}: $ A. m (word_below {num(nsp)} m -> bk_grpOk xs_L {D} {J} m) $ = "
+      f"(xs-pf '(BALL m (bk_grpOk xs_L (xs_D BT) {snum(j)} (cv m)) {gs}));")
+    w(f"theorem xs_B{j} {DT}: $ bk_blockOk xs_L {D} {J} $ = (xs-pf '(xs_blockOkI {SV} {SS} xs_s{nm((0, 0))} xs_at{j} xs_sl_{S} "
+      f"xs_sok_{S} xs_c{j} xs_o{nm((nsp, 0))} (xs_G{j} sBT)));")
+    w('')
+
+
 def main():
     out = Path(sys.argv[1])
     only = [int(x) for x in sys.argv[2:]] or None
@@ -141,7 +536,7 @@ def main():
     fe_idx = [11] + list(range(1, 11)) + [12, 13, 14]
     for j, (v, s, b) in enumerate(blocks):
         w(f"theorem xs_bis{j}: $ ir_isSet (ir_block {show(v)} {show(s)} {show(b)}) $ = "
-          f"(let ([k {fe_idx[j]}]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));")
+          f"(let ([k {fe_idx[j]}]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));")
     w(f"theorem xs_tis{n}: $ ir_isSet cz $ = 'ir_czIsSet;")
     for j in range(n - 1, -1, -1):
         tail = ' '.join(f"(ir_pair (ir_block {' '.join(show(x) for x in blocks[i])})" for i in range(j, n)) + ' cz' + ')' * (n - j)
@@ -165,6 +560,14 @@ def main():
             w(f"theorem xs_sn_{sname}_{i}: $ bk_nth {sname} {num(i)} {show(t)} $ = (xs-pf '(NTH ,xs-sig-{sname} {i}));")
         w(f"theorem xs_sok_{sname}: $ xs_sigOk {sname} {num(len(tys))} $ = (xs-pf '(SIGOK {sname} ,xs-sig-{sname}));")
     w('')
+    # data: table handles and element types
+    data_section(w, prog)
+    for j in range(n):
+        if only is None or j in only:
+            block_section(w, j, blocks[j], defs, codekey, fe_idx[j])
+    upto = int(__import__('os').environ.get('XS_UPTO', '0'))
+    if upto:
+        L = L[:upto]
     out.write_text('\n'.join(L) + '\n')
     print('wrote', out, len(L), 'lines')
 

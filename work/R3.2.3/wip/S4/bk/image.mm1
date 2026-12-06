@@ -260,7 +260,7 @@ pub theorem bk_imageCell (L D C: class): $ bk_ok L D -> pNat C -> paLT C (bk_nce
           (list 'Lsyl 'bkI_le64Rd (list 'Lsyl 'anl XW))))])
   (fresh (iExps 3 (list '!! 'opsUseNat 'c9 'anlr (list 'mpbid
     '(bkM_rdD (La1i mEqId) (Lsyl bkL_caCong anrr) (Lsyl x_atCong anrr))
-    (list 'iand FETCH VAL)))))))))));
+    (list 'iand FETCH VAL))))))))));
 --| The entry `mov rax, 0` falls into slot 0
 pub theorem bk_entryIns (L D: class) (m: set) (r N S m2: class): $ bk_ok L D -> bk_mem L D m -> a64_ins m x_entry r N S m2 ->
   (N = bk_addr mz /\ m2 = m) /\ x_movEffect r S x_rax mz $ =

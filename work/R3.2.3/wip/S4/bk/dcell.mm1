@@ -292,6 +292,61 @@ theorem bkS_lePS (F I: class) (y: set): $ pNat I /\ pNat y -> bkS_leP F I y -> b
 theorem bkS_sumLe (F N I: class) {i: set}: $ pNat I -> pNat N -> A. i (word_below N i -> pNat (x_at F i)) ->
   (paLT I N \/ I = N) -> (paLT (bk_sum F I) (bk_sum F N) \/ bk_sum F I = bk_sum F N) $ =
   '(!! interpIndD x y bkS_lePCong bkS_lePCong bkS_lePCong bkS_lePCong bkS_leP0 bkS_lePS);
+--| An index below a prefix sum splits into a term index and an offset below that term
+local def bkS_spP (F K X: class) (.i .j .a: set): wff = $ A. i (word_below X i -> pNat (x_at F i)) -> paLT K (bk_sum F X) ->
+  E. j E. a ((word_below X j /\ word_below (x_at F j) a) /\ K = pAdd (bk_sum F j) a) $;
+theorem bkS_spPCong (F K X Y: class): $ X = Y -> (bkS_spP F K X <-> bkS_spP F K Y) $ =
+  (fresh '(imeqd (!! aleqd i @ imeq1d xBelowBound) @ imeqd (Lsyl ordLtCongR bkS_ucong) @
+    !! exeqd j @ !! exeqd a @ aneq1d @ aneq1d xBelowBound));
+theorem bkS_spP0 (F K: class): $ pNat K -> bkS_spP F K mz $ =
+  (fresh '(a1d @ exp @ sylc absurd (Lsyl ordZeroLeast anl) (mpbid (Lsyl ordLtCongR (La1i bkS_sumZero)) anr)));
+theorem bkS_spCa (F X K: class) (y a b: set): $ a =s b ->
+  ((word_below X y /\ word_below (x_at F y) a) /\ K = pAdd (bk_sum F y) a <->
+   (word_below X y /\ word_below (x_at F y) b) /\ K = pAdd (bk_sum F y) b) $ =
+  '(aneqd (aneq2d xBelowIdx) (Lsyl Teqeq2 (Lsyl Taddeq2 (bi2i mSetEq))));
+theorem bkS_spCj (F X K: class) (j y: set) {a: set}: $ j =s y ->
+  (E. a ((word_below X j /\ word_below (x_at F j) a) /\ K = pAdd (bk_sum F j) a) <->
+   E. a ((word_below X y /\ word_below (x_at F y) a) /\ K = pAdd (bk_sum F y) a)) $ =
+  '(!! exeqd a @ aneqd (aneqd xBelowIdx (Lsyl xBelowBound (Lsyl x_atCong (bi2i mSetEq))))
+    (Lsyl Teqeq2 (Lsyl Taddeq1 (Lsyl bkS_ucong (bi2i mSetEq)))));
+theorem bkS_spPS (F K: class) (y: set): $ pNat K /\ pNat y -> bkS_spP F K y -> bkS_spP F K (ms y) $ =
+  (let ([nK '(Lsyl anl (Lsyl anll anl))] [ny '(Lsyl anr (Lsyl anll anl))] [Py '(Lsyl anlr anl)] [H '(Lsyl anr anl)] [LT 'anr])
+  (let ([nS (list 'Lsyl 'bkS_unat ny)] [wy (list 'iand (list 'Lsyl 'bkS_Tfin ny) (list 'Lsyl 'ordLtSuccSelf ny))])
+  (let ([nF (list 'sylc 'bkS_uhypAt H wy)] [(u n p) (sUp n p)])
+  (let ([C1 (list 'Lmpd (list 'Lmpd 'anr (list 'Lmpd (list 'sylc 'bkS_uhypLt (u 1 H) (list 'Lsyl 'ordLtSuccSelf (u 1 ny))) (u 1 Py)))
+          (list '!! 'eximd 'j (list '!! 'eximd 'a (list 'exp (list 'iand
+            (list 'iand (list 'Lmpd '(Lsyl anll anr) (list 'bkS_nwbS (u 2 ny))) '(Lsyl anlr anr)) '(Lsyl anr anr))))))]
+        [S1 (list 'opsSym (list 'Lsyl 'bkS_sumSucc ny))])
+  (let ([nd '(Lsyl indNatCv (Lsyl anl anr))] [ed '(Lsyl anr anr)])
+  (let ([KK (list 'mEqTrd (list 'Lsyl 'Taddeq1 (u 4 (list 'opsSym S1)))
+          (list 'mEqTrd (list 'Daddass (u 4 nS) (u 4 nF) nd) (list 'mEqTrd (list 'Taddeq2d ed) '(Lsyl anrr (Lsyl anl anl)))))])
+  (let ([ABS (list '!! 'opsUse 'd (list 'bkM_nlt '(Lsyl indNatCv (Lsyl anrl anl)) (u 3 nF) 'anr)
+          (list 'sylc 'absurd (list 'Lsyl 'ordIrrefl (u 4 nK))
+            (sApp 'wrW_ltLe (u 4 nK) (u 4 LT) (list 'word_leI nd KK))))])
+  (let ([LTA (list 'casesd '(exp anr) (list 'exp ABS))])
+  (let ([P9 (list 'iand (list 'iand (u 2 wy) (list 'iand 'anrl LTA)) '(opsSym anrr))])
+  (let ([C2 (list '!! 'opsUse 'a9 (list 'bkM_nlt (u 1 nK) (u 1 nS) 'anr)
+          (list 'Lmpd (list 'Lmpd P9 '(La1i (!! put a (exp (mpbird (Lsyl bkS_spCa anl) anr)))))
+            '(La1i (!! put j (exp (mpbird (Lsyl bkS_spCj anl) anr))))))])
+  (fresh (list 'exp (list 'exp (list 'exp (list 'casesd (list 'exp C1) (list 'exp C2))))))))))))))));
+theorem bkS_sumSplit (F N K: class) {i j a: set}: $ pNat K -> pNat N -> A. i (word_below N i -> pNat (x_at F i)) ->
+  paLT K (bk_sum F N) -> E. j E. a ((word_below N j /\ word_below (x_at F j) a) /\ K = pAdd (bk_sum F j) a) $ =
+  '(!! interpIndD x y bkS_spPCong bkS_spPCong bkS_spPCong bkS_spPCong bkS_spP0 bkS_spPS);
+--| Every slot number below the total is a slot position `bk_idx L j m t q`
+theorem bkS_idxCases {j m t q: set} (G P: wff) (L K: class) (nK: $ G -> pNat K $) (lt: $ G -> paLT K (bk_total L) $)
+  (h: $ G /\ (K = bk_idx L j m t q /\ ((word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) m) /\
+    (word_below (bk_gl L j m) t /\ word_below (bk_size L j m t) q))) -> P $): $ G -> P $ =
+  (let ([(nat p) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl p))])
+  (let ([BOUNDS (list 'iand '(iand (Lsyl anll (Lsyl anr (Lsyl anl anl))) (Lsyl anll (Lsyl anr anl)))
+          (list 'iand '(Lsyl anll anr) (list 'mpbid (list 'Lsyl 'xBelowBound (list 'Lsyl 'bkL_szAt (nat '(Lsyl anll anr)))) '(Lsyl anlr anr))))]
+        [EQ '(mEqTrd (Lsyl anr (Lsyl anr (Lsyl anl anl))) (Taddeq2d (mEqTrd (Lsyl anr (Lsyl anr anl)) (Taddeq2d (Lsyl anr anr)))))])
+  (let ([B3 (list 'Lsyl 'h (list 'iand '(Lsyl anl (Lsyl anl anl)) (list 'iand EQ BOUNDS)))])
+  (let ([S3 (sApp '(!! bkS_sumSplit i8 t q) (nat '(Lsyl anlr anr)) '(La1i pTheNat) '(La1i bkL_szH)
+          (list 'mpbid (list 'Lsyl 'ordLtCongR (list 'Lsyl 'bkL_gszAt (nat '(Lsyl anll anr)))) '(Lsyl anr (Lsyl anlr anr))))])
+  (let ([S2 (sApp '(!! bkS_sumSplit i8 m b) (nat '(Lsyl anlr anr)) '(Lsyl pSuccNat (La1i pTheNat)) '(La1i bkL_gszH)
+          (list 'mpbid (list 'Lsyl 'ordLtCongR (list 'Lsyl 'bkL_bszAt (nat '(Lsyl anll anr)))) '(Lsyl anr (Lsyl anlr anr))))])
+  (fresh (list 'Lmpd (sApp '(!! bkS_sumSplit i8 j a) 'nK '(La1i bkL_lenNat) '(La1i bkL_bszH) 'lt)
+    (sElim '(j a) (list 'Lmpd S2 (sElim '(m b) (list 'Lmpd S3 (sElim '(t q) B3))))))))))));
 theorem bkS_leW (A B: class): $ pNat A -> (paLT A B \/ A = B) -> word_le A B $ =
   '(eord (exp @ word_ltLe anl anr) (exp @ word_leI (La1i pZeroNat) (mEqTrd (Dadd02 anl) anr)));
 theorem bkS_bsLe (L D: class) (r: set): $ bk_src L D -> word_below (bk_nb L) r -> word_le (bk_bs L r) (bk_total L) $ =

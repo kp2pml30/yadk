@@ -252,6 +252,7 @@ theorem xs_finTop (i: set) (T K: class): $ pNat T -> pNat K -> pAdd (pAdd i T) u
 def xs_jP (L J M T A S Tt: class) (.i .y .u: set): wff = $ A. i (pAdd (pAdd i Tt) u1 = bk_len S ->
   E. y E. u ((bk_nth A Tt y /\ bk_nth S i u) /\ bk_arg L J M T y u)) $;
 theorem xs_jPC6 (L J M T A S Xc Yc: class): $ Xc = Yc -> (xs_jP L J M T A S Xc <-> xs_jP L J M T A S Yc) $ = (xic-cong 'xs_jP 6);
+do { (xic-lemma! 'xs_jP #undef #undef #undef #undef #undef #undef 'xs_jPC6) };
 theorem xs_jall (L J M T A S: class) (h: $ A. t (word_below (bk_len S) t -> xs_jP L J M T A S t) $):
   $ A. t A. i (word_below (bk_len S) t -> pAdd (pAdd i t) u1 = bk_len S ->
     E. y E. u ((bk_nth A t y /\ bk_nth S i u) /\ bk_arg L J M T y u)) $ =
@@ -298,16 +299,17 @@ do {
   (def (xs-nthP ps k) (list 'xi_nth (xs-dropP ps k) (nth k (hd ps)) (nth {k + 1} (nth 1 ps))))
   (def (xs-listP ps n) (list 'xi_list (bkM-nat n) (xs-dropP ps n)))
   (def (xs-list els) (list 'xi_list (bkM-nat (xs-len els)) (xs-drop els (xs-len els))))
-  (def (xs-ballFrom base k0 v P qs) (def acc (ref! base)) (def k (ref! k0))
-    (map (fn (q) (set! acc (list 'xs_bS (bkM-nat k) (bkM-suc k) (xic-w P (list (list v 'Lid))) acc q)) (set! k {k + 1})) qs)
-    acc)
+  (def (xs-ballFrom base k v P qs) (if (null? qs) base
+    (xs-ballFrom (list 'xs_bS (bkM-nat k) (bkM-suc k) (xic-w P (list (list v 'Lid))) base (hd qs)) {k + 1} v P (tl qs))))
+  (def (xs-range a b) (if {a >= b} () (cons a (xs-range {a + 1} b))))
   (def (xs-vty t) (if (== (hd t) 'ir_tCode) (list 'ax_mp (list 'xs_ex1 (fex-is (nth 1 t))
       (xic-w (list 'wceq t '(ir_tCode (cv s))) '((s Lid))) 'mEqId) 'orr)
     (if (== (hd (nth 1 t)) 'ir_w1) '(ax_mp (ax_mp mEqId orl) orl) '(ax_mp (ax_mp mEqId orr) orl))))
-  (def (xs-sigok S els) (def k (ref! 0))
+  (def (xs-sigok S els)
     (xs-ballFrom 'xs_b0 0 'i (list 'wex 't (list 'wa (list 'bk_nth S '(cv i) '(cv t)) '(bk_valTy (cv t))))
-      (map (fn (t) (def q (list 'xs_ex1 (fex-is t) (xic-w (list 'wa (list 'bk_nth S (snum-x k) '(cv t)) '(bk_valTy (cv t))) '((t Lid)))
-          (list 'iani (xs-nth els k) (xs-vty t)))) (set! k {k + 1}) q) els)))
+      (map (fn (k) (let ([t (nth k els)])
+          (list 'xs_ex1 (fex-is t) (xic-w (list 'wa (list 'bk_nth S (snum-x k) '(cv t)) '(bk_valTy (cv t))) '((t Lid)))
+            (list 'iani (xs-nth els k) (xs-vty t))))) (xs-range 0 (xs-len els)))))
   (def (snum-x k) (if {k = 0} '(mz) (list (if {{k % 2} = 0} 'Tb0 'Tb1) (snum-x {k // 2}))))
   (def (xs-pf-1 e) (if (atom? e) e (if (null? e) e (let ([h (hd e)])
     (if (== h 'NAT) (bkM-nat (nth 1 e))
@@ -327,5 +329,28 @@ do {
     (if (== h 'BALL) (xs-ballFrom 'xs_b0 0 (nth 1 e) (nth 2 e) (map xs-pf-1 (tl (tl (tl e)))))
     (if (== h 'CALL) (xs-ballFrom 'xs_c0 1 (nth 1 e) (nth 2 e) (map xs-pf-1 (tl (tl (tl e)))))
       (map xs-pf-1 e)))))))))))))))))))))
-  (def (xs-pf e) (fresh (xs-pf-1 e)))
+  (def (xs-pf e) (fresh (xs-pf-2 e)))
+  -- `(xs-ev e)`: `(v p)` with `p` proving `e = v` for the binary numeral `v`
+  (def (xs-ev e) (let ([e (if (atom? e) (list e) e)]) (let ([f (hd e)])
+    (if (== f 'mz) (list 0 'mEqId)
+    (if (== f 'cz) (list 0 '(Teqcom xi_mzCz))
+    (if (== f 'Tb0) (let ([r (xs-ev (nth 1 e))]) (list {2 * (hd r)} (list 'Tb0eq (nth 1 r))))
+    (if (== f 'Tb1) (let ([r (xs-ev (nth 1 e))]) (list {{2 * (hd r)} + 1} (list 'Tb1eq (nth 1 r))))
+    (if (or (== f 'ms) (== f 'cS)) (let ([r (xs-ev (nth 1 e))])
+        (list {(hd r) + 1} (list 'Teqtr (list 'Tsuceq (nth 1 r)) (bkM-suc (hd r)))))
+    (if (== f 'pAdd) (let ([a (xs-ev (nth 1 e))] [b (xs-ev (nth 2 e))])
+        (list {(hd a) + (hd b)} (list 'Teqtr (list 'pAddEq (nth 1 a) (nth 1 b)) (bkM-add (hd a) (hd b)))))
+    (if (== f 'pMul) (let ([a (xs-ev (nth 1 e))] [b (xs-ev (nth 2 e))])
+        (list {(hd a) * (hd b)} (list 'Teqtr (list 'pMulEq (nth 1 a) (nth 1 b)) (bkM-mul (hd a) (hd b)))))
+      (xs-ev (sem-unfold f (tl e)))))))))))))
+  (def (xs-cnat e) (let ([r (xs-ev e)]) (list 'mpbir (list 'bNatCong (nth 1 r)) (bkM-nat (hd r)))))
+  (def (xs-clt e b) (let ([r (xs-ev e)]) (list 'mpbir (list 'word_ltCongL (nth 1 r)) (bkM-lt (hd r) b))))
+  (def (xs-pf-2 e) (if (atom? e) e (if (null? e) e (let ([h (hd e)])
+    (if (== h 'CNAT) (xs-cnat (nth 1 e))
+    (if (== h 'CLT) (xs-clt (nth 1 e) (nth 2 e))
+    (if (== h 'CS) (fex-cs (nth 1 e))
+    (if (== h 'GS) (fex-gs (nth 1 e))
+    (if (== h 'BS) (fex-bs (nth 1 e))
+    (if (or (== h 'BALL) (== h 'CALL)) (xs-pf-1 (cons h (cons (nth 1 e) (cons (nth 2 e) (map xs-pf-2 (tl (tl (tl e))))))))
+      (xs-pf-1 (map xs-pf-2 e)))))))))))))
 };

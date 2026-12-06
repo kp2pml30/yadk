@@ -58,20 +58,20 @@ theorem xs_num22: $ bk_num (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))) = fe_i22 $ = (xs-pf 
 theorem xs_num23: $ bk_num (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))) = fe_i23 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 22))) (Teqtr (xi_numSucc (NAT 22)) (xi_k_ir_pair_1 xs_num22))));
 
 --| The block list
-theorem xs_bis0: $ ir_isSet (ir_block fe_aEntry fe_S0 fe_tInvoke) $ = (let ([k 11]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis1: $ ir_isSet (ir_block fe_cInvoke fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody mz)) $ = (let ([k 1]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis2: $ ir_isSet (ir_block mz fe_S0 fe_tEnd) $ = (let ([k 2]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis3: $ ir_isSet (ir_block ws_xRet fe_S0 fe_tRet) $ = (let ([k 3]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis4: $ ir_isSet (ir_block ws_xBody fe_S0 (fe_tBlock cz mz ws_xArm ws_xTail)) $ = (let ([k 4]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis5: $ ir_isSet (ir_block ws_xTail fe_S0 (fe_tConst mz ws_xCall)) $ = (let ([k 5]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis6: $ ir_isSet (ir_block ws_xCall fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody ws_xRet)) $ = (let ([k 6]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis7: $ ir_isSet (ir_block ws_xArm fe_S0 (fe_tGet mz ws_xCond)) $ = (let ([k 7]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis8: $ ir_isSet (ir_block ws_xCond fe_S0 (fe_tBrIf ws_xSeven (fe_brCode mz ws_xSeven))) $ = (let ([k 8]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis9: $ ir_isSet (ir_block ws_xSeven fe_S0 (fe_tConst (pMul ws_n7 u100000000) ws_xRet)) $ = (let ([k 9]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis10: $ ir_isSet (ir_block (fe_brCode mz ws_xSeven) fe_S0 fe_tBr0) $ = (let ([k 10]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis11: $ ir_isSet (ir_block fe_aZf fe_sZf fe_tZf) $ = (let ([k 12]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis12: $ ir_isSet (ir_block fe_aCp fe_sCp fe_tCp) $ = (let ([k 13]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
-theorem xs_bis13: $ ir_isSet (ir_block fe_aRet fe_S0 fe_tHRet) $ = (let ([k 14]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));
+theorem xs_bis0: $ ir_isSet (ir_block fe_aEntry fe_S0 fe_tInvoke) $ = (let ([k 11]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis1: $ ir_isSet (ir_block fe_cInvoke fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody mz)) $ = (let ([k 1]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis2: $ ir_isSet (ir_block mz fe_S0 fe_tEnd) $ = (let ([k 2]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis3: $ ir_isSet (ir_block ws_xRet fe_S0 fe_tRet) $ = (let ([k 3]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis4: $ ir_isSet (ir_block ws_xBody fe_S0 (fe_tBlock cz mz ws_xArm ws_xTail)) $ = (let ([k 4]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis5: $ ir_isSet (ir_block ws_xTail fe_S0 (fe_tConst mz ws_xCall)) $ = (let ([k 5]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis6: $ ir_isSet (ir_block ws_xCall fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody ws_xRet)) $ = (let ([k 6]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis7: $ ir_isSet (ir_block ws_xArm fe_S0 (fe_tGet mz ws_xCond)) $ = (let ([k 7]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis8: $ ir_isSet (ir_block ws_xCond fe_S0 (fe_tBrIf ws_xSeven (fe_brCode mz ws_xSeven))) $ = (let ([k 8]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis9: $ ir_isSet (ir_block ws_xSeven fe_S0 (fe_tConst (pMul ws_n7 u100000000) ws_xRet)) $ = (let ([k 9]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis10: $ ir_isSet (ir_block (fe_brCode mz ws_xSeven) fe_S0 fe_tBr0) $ = (let ([k 10]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis11: $ ir_isSet (ir_block fe_aZf fe_sZf fe_tZf) $ = (let ([k 12]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis12: $ ir_isSet (ir_block fe_aCp fe_sCp fe_tCp) $ = (let ([k 13]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
+theorem xs_bis13: $ ir_isSet (ir_block fe_aRet fe_S0 fe_tHRet) $ = (let ([k 14]) (fresh (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k)))));
 theorem xs_tis14: $ ir_isSet cz $ = 'ir_czIsSet;
 theorem xs_tis13: $ ir_isSet (ir_pair (ir_block fe_aRet fe_S0 fe_tHRet) cz) $ = '(ir_pairIsSet xs_bis13 xs_tis14);
 theorem xs_tis12: $ ir_isSet (ir_pair (ir_block fe_aCp fe_sCp fe_tCp) (ir_pair (ir_block fe_aRet fe_S0 fe_tHRet) cz)) $ = '(ir_pairIsSet xs_bis12 xs_tis13);
