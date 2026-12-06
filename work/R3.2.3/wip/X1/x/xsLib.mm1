@@ -255,7 +255,8 @@ theorem xs_jPC6 (L J M T A S Xc Yc: class): $ Xc = Yc -> (xs_jP L J M T A S Xc <
 do { (xic-lemma! 'paLT 'word_ltCongL 'ordLtCongR) (xic-lemma! 'ms 'Tsuceq) (xic-lemma! 'pAdd 'Taddeq1 'Taddeq2) };
 do { (xic-lemma! 'bk_grpOk #undef #undef 'bkLc_k_bk_grpOk_2 'bkLc_k_bk_grpOk_3)
   (xic-lemma! 'bk_endOk #undef 'bkLc_k_bk_endOk_1 'bkLc_k_bk_endOk_2 'bkLc_k_bk_endOk_3)
-  (xic-lemma! 'bk_midOk #undef #undef 'bkLc_k_bk_midOk_2 'bkLc_k_bk_midOk_3 'bkLc_k_bk_midOk_4) };
+  (xic-lemma! 'bk_midOk #undef #undef 'bkLc_k_bk_midOk_2 'bkLc_k_bk_midOk_3 'bkLc_k_bk_midOk_4)
+  (xic-lemma! 'bk_blockOk #undef #undef 'bkLc_k_bk_blockOk_2) };
 do { (xic-lemma! 'xs_jP #undef #undef #undef #undef #undef #undef 'xs_jPC6) };
 theorem xs_jall (L J M T A S: class) (h: $ A. t (word_below (bk_len S) t -> xs_jP L J M T A S t) $):
   $ A. t A. i (word_below (bk_len S) t -> pAdd (pAdd i t) u1 = bk_len S ->
@@ -272,6 +273,8 @@ theorem xs_jT (L J M T A S T0 I0 K Y0 U0: class) {i: set} (nT: $ pNat T0 $) (nI:
           '(Y0 U0) '(sY sU) '(iani (iani ha hs) harg))])
   (fresh (list 'ax_gen (xs-tr '(wex y (wex u (wa (wa (bk_nth A T0 (cv y)) (bk_nth S (cv i) (cv u))) (bk_arg L J M T (cv y) (cv u)))))
     'i eqI cl))))));
+theorem xs_al2 {i j: set} (P: wff i) (Q: wff i j) (h: $ A. i (P -> A. j Q) $): $ A. i A. j (P -> Q) $ =
+  '(ax_mp h @ alimi @ cases (exp @ Lsyl (alimi ax_1) (Lmpd anl anr)) (Lsyl ax_1 (iald absurd)));
 theorem xs_asym (A B: class): $ pNat A -> paLT A B -> ~ paLT B A $ =
   '(exp @ mtd (Lsyl ordIrrefl anl) (exp @ bkS_Tsyl3 ordTrans anll anlr anr));
 theorem xs_ltFs (E B: class) (hb: $ E = B $) (lt: $ paLT B bk_fs $): $ paLT E bk_fs $ = '(mpbir (word_ltCongL hb) lt);
@@ -363,6 +366,11 @@ do {
     (if (== h 'CS) (fex-cs (nth 1 e))
     (if (== h 'GS) (fex-gs (nth 1 e))
     (if (== h 'BS) (fex-bs (nth 1 e))
+    (if (== h 'FINJ) (fex-inj (nth 1 e) 14)
+    (if (== h 'FMEM) fex-mem
+    (if (== h 'FDNE) (fex-dne (nth 1 e) (nth 2 e))
+    (if (== h 'FORD) (list 'ax_mp 'tru (fex-ord (map xs-pf-2 (tl e))))
+    (if (== h 'XTR) (xs-tr (nth 1 e) (nth 2 e) (xs-pf-2 (nth 3 e)) (xs-pf-2 (nth 4 e)))
     (if (or (== h 'BALL) (== h 'CALL)) (xs-pf-1 (cons h (cons (nth 1 e) (cons (nth 2 e) (map xs-pf-2 (tl (tl (tl e))))))))
-      (xs-pf-1 (map xs-pf-2 e))))))))))))
+      (xs-pf-1 (map xs-pf-2 e)))))))))))))))))
 };

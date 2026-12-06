@@ -555,9 +555,10 @@ def top_section(w, blocks, fe_idx):
         closed = (f"(xs_exN (NAT {j}) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR xs_nb) (LT {j} 14))))) "
                   f"(XTR (bk_nth xs_L (cv j) {B}) j anr xs_nth{j})))")
         bwd.append(f"(exp (XTR {PJ} b anr {closed}))")
+    w("do { (def xs-fdisj (nth 2 (xs-dbody 'fe_xProg))) };")
     w(f"theorem xs_progIn (b: set): $ (E. j (word_below (bk_nb xs_L) j /\\ bk_nth xs_L j b)) <-> b ec. fe_xProg $ = "
-      f"(xs-pf '(bitr4 (ibii (!! eex j (Lmpd anr (Lsyl (ax_mp (xs_ballK (Teqcom xs_nb) (BALL j (wi (bk_nth xs_L (cv j) (cv b)) (FDISJ b)) "
-      f"{' '.join(f'(Lsyl (FINJ {fe_idx[j]}) {fwd[j]})' for j in range(n))})) eal) anl))) (FORD {' '.join(bwd)})) FMEM));")
+      f"(xs-pf '(bitr4 (ibii (!! eex j (Lmpd anr (Lsyl (ax_mp (xs_ballK (Teqcom xs_nb) (BALL j (wi (bk_nth xs_L (cv j) (cv b)) ,xs-fdisj) "
+      f"{' '.join(f'(Lsyl (FINJ {fe_idx[j]}) {fwd[j]})' for j in range(n))})) eal) anl))) (FORD {' '.join(bwd)})) (FMEM)));")
     w('')
 
 
