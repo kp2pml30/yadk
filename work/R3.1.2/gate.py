@@ -1,8 +1,9 @@
-"""Replay gates over a fresh output directory: import closure, basis, and altered statements rejected by mm0-c."""
+"""Replay gates over a fresh output directory: import closure, basis, and altered statements rejected by mm0-c.
+
+gate.py --closure ROOT prints the own .mm1 files of the import closure of ROOT, one per line."""
 import json, re, subprocess, sys
 from pathlib import Path
 
-out = Path(sys.argv[1])
 here = Path(__file__).resolve().parent
 work = here.parent
 tools = work.parent / 'tools/bin'
@@ -20,10 +21,30 @@ def closure(top):
     return seen
 
 
-for top in ('r311.mm1', 'r311.mm0'):
+if sys.argv[1] == '--iface':
+    # R2.3's mkmm0.py, plus temporary `axiom` statements so that mm0-c sees them until they are proved
+    src = Path(sys.argv[2]).read_text()
+    out = []
+    for m in re.finditer(r'(?ms)^(import "[^"]*\.mm1";|--\|[^\n]*\n(?=(?:def|pub theorem|axiom))|def .*?\$;|'
+                         r'axiom .*?\$;|pub theorem .*?\$ =|delimiter[^\n]*)', src):
+        t = m.group(0)
+        if t.startswith('import'): t = t.replace('.mm1"', '.mm0"')
+        elif t.startswith('pub theorem'): t = t[4:-2].rstrip() + ';'
+        out.append(t.rstrip('\n'))
+    Path(sys.argv[3]).write_text('\n'.join(out) + '\n')
+    sys.exit(0)
+
+if sys.argv[1] == '--closure':
+    for f in sorted(closure(here / sys.argv[2])):
+        if not f.is_relative_to(here / 'stage'):
+            print(f.relative_to(here))
+    sys.exit(0)
+
+out = Path(sys.argv[1])
+for top in ('r312.mm1', 'r312.mm0'):
     files = closure(here / top)
     own = [f for f in files if not f.is_relative_to(here / 'stage')]
-    assert all(f.parent in (here, here / 'fe') for f in own), own
+    assert all(f.parent in (here, here / 'fe', here / 'fg') for f in own), own
     assert not [f for f in files if 'Stub' in f.name], 'a stub is in the import closure'
     r02b = [f for f in files if f.is_relative_to(here / 'stage/R0.2b')]
     for f in r02b:
@@ -40,11 +61,20 @@ def decls(text, kw):
 
 flat = (out / 'joined.mm0').read_text()
 base = (work.parent / 'third-party/mm0/examples/set.mm0').read_text()
-for kw in ('axiom', 'term', r'(?:strict |pure )?(?:provable )?sort'):
-    assert decls(flat, kw) == [d for d in decls(base, kw) if not d.startswith('axiom ax_ac ')], kw
-assert len(decls(flat, 'axiom')) == 23
+for kw in (r'(?:strict |pure )?(?:provable )?sort', 'term'):
+    assert decls(flat, kw) == decls(base, kw), kw
+basis = [d for d in decls(base, 'axiom') if not d.startswith('axiom ax_ac ')]
+axioms = decls(flat, 'axiom')
+extra = [a for a in axioms if a not in basis]
+assert [a for a in axioms if a in basis] == basis
 assert not re.search(r'\b(ax_ac|sorry)\b', flat)
-print('Basis: 23 axioms, primitive sorts/terms/axioms equal upstream set.mm0 minus ax_ac, no sorry')
+if extra:
+    print(f'Basis: {len(basis)} axioms of upstream set.mm0 minus ax_ac, plus {len(extra)} TEMPORARY axioms:')
+    for a in extra:
+        print('  ' + a.split(':')[0])
+else:
+    print('Basis: 23 axioms, primitive sorts/terms/axioms equal upstream set.mm0 minus ax_ac, no sorry')
+    assert len(axioms) == 23
 
 controls = json.loads((here / 'controls.json').read_text())
 for name, before, after in controls:
@@ -62,3 +92,4 @@ for name, before, after in controls:
             rc = subprocess.run([tools / 'mm0-c', out / f'{mode}.mmb'], stdin=spec, stdout=log, stderr=subprocess.STDOUT).returncode
         assert rc == 255, (name, mode, rc)
     print(f'control {name}: rejected (255, normal and stripped)')
+sys.exit(1 if extra else 0)

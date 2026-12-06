@@ -24,24 +24,56 @@ theorem fgx_ret8 (k: set): $ fe_wRet ws_xMod ws_n8 ws_xArgs k -> k = ws_xSevenS 
 theorem fgx_noRet7 (k: set): $ ~ fe_wRet ws_xMod ws_n7 ws_xArgs k $ =
   (fresh (list '!! 'nexi 'n (list '!! 'nexi 'm (list 'mt
     (irt-app 'fgx_det 'Lid '(La1i (ax_mp pZeroNat fgx_nlPr)) '(La1i fgx_lo7) '(La1i (ax_mp (pSuccNat pZeroNat) fgx_nlPr)))
-    '(ax_mp (ax_mp fgx_ne21 fgc_neSym) fgx_prNe))))));
+    '(ax_mp (ax_mp fgx_ne21 fgc_neSym) fgx_prNe)))));
 
 --| The general simulation on `f(1)`, read in the program `fe_xProg`
 do {
-  (def (fgx-sim B room) (irt-app 'fe_simGen '(La1i ws_xValid) '(La1i fe_xNoMem) '(La1i fgx_deep) (list 'La1i room)
-    '(La1i fgx_bnd) '(La1i fgx_stk) (list 'mpbird '(La1i (ax_mp fe_xProgEq fgx_worldP)) (irt-pj 4 1)) (irt-pj 4 2)))
-  (def (fgx-out room) (let ([meq '(ax_mp fe_xProgEq fgx_machP)])
-    (list 'Lmpd (list 'mpbird (list 'La1i (list 'ax_mp meq 'fgx_runPc)) (irt-pj 4 4))
-      (list 'Lmpd (list 'mpbird (list 'La1i (list 'ax_mp meq 'fgx_reachPc)) (irt-pj 4 3))
-        (list 'Lsyl '(!! eal o) (list 'Lsyl '(!! eal d) (list 'Lsyl 'anr (fgx-sim 0 room))))))))
+  (def (fgx-sim room) (irt-app 'fe_simGen '(La1i ws_xValid) '(La1i fe_xNoMem) '(La1i fgx_deep) (list 'La1i room)
+    '(La1i fgx_bnd) '(La1i fgx_stk) (list 'mpbird '(La1i (ax_mp fe_xProgEq fgx_worldP)) 'anl) 'anr))
+  --| In context `((f /\ reach) /\ run)`, `f` read in `fe_prog ws_xMod`: its conclusion
+  (def fgx-S (let ([meq '(ax_mp fe_xProgEq fgx_machP)])
+    (list 'Lmpd (list 'mpbird (list 'La1i (list 'ax_mp meq 'fgx_runPc)) 'anr)
+      (list 'Lmpd (list 'mpbird (list 'La1i (list 'ax_mp meq 'fgx_reachPc)) '(Lsyl anr anl)) '(Lsyl anl anl)))))
 };
+theorem fgx_resD (M K: class) (d d2: set): $ d =s d2 -> (fe_res M K d <-> fe_res M K d2) $ =
+  (fresh '(exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq1d bEqSet1));
+theorem fgx_all8 (c w: set) {d o: set}: $ fe_world word_V fe_xProg ws_n8 w -> fe_entry ws_xMod ws_xArgs c w ->
+  A. d A. o (yReach (ir_machine word_V fe_xProg) c d -> yRun (ir_machine word_V fe_xProg) d o ->
+    ~ fe_exit word_V c1 o /\ (fe_exit word_V cz o -> fe_res ws_xMod ws_xSevenS d)) $ =
+  (fresh (list 'exp (list 'Lsyl (list 'alimi (list 'alimi (list 'exp (list 'exp (list 'iand
+      (list 'mtd '(La1i fgx_noTrap8) (list 'Lsyl 'anl fgx-S))
+      (list 'syl6 '(!! eex k (mpbid (Lsyl fgc_resK (Lsyl fgx_ret8 anr)) anl)) (list 'Lsyl 'anr fgx-S)))))))
+    (list 'Lsyl 'anr (fgx-sim 'fgx_room8)))));
+theorem fgx_all7 (c w: set) {d o: set}: $ fe_world word_V fe_xProg ws_n7 w -> fe_entry ws_xMod ws_xArgs c w ->
+  A. d A. o (yReach (ir_machine word_V fe_xProg) c d -> yRun (ir_machine word_V fe_xProg) d o -> ~ fe_exit word_V cz o) $ =
+  (fresh (list 'exp (list 'Lsyl (list 'alimi (list 'alimi (list 'exp (list 'exp
+      (list 'mtd '(La1i (!! nexi k (mt anr fgx_noRet7))) (list 'Lsyl 'anr fgx-S))))))
+    (list 'Lsyl 'anr (fgx-sim 'fgx_room7)))));
+--| Instances at given configurations and outcomes
+theorem fgx_specD8 {d o: set} (c d2: set): $ A. d A. o (yReach (ir_machine word_V fe_xProg) c d ->
+    yRun (ir_machine word_V fe_xProg) d o -> ~ fe_exit word_V c1 o /\ (fe_exit word_V cz o -> fe_res ws_xMod ws_xSevenS d)) ->
+  A. o (yReach (ir_machine word_V fe_xProg) c d2 ->
+    yRun (ir_machine word_V fe_xProg) d2 o -> ~ fe_exit word_V c1 o /\ (fe_exit word_V cz o -> fe_res ws_xMod ws_xSevenS d2)) $ =
+  '(get @ bi1d @ aleqd @ imeqd reachCongR @ imeqd fgo_runC @ aneqd biidd @ imeqd biidd fgx_resD);
+theorem fgx_spec8 {o: set} (c a o2: set): $ A. o (yReach (ir_machine word_V fe_xProg) c a ->
+    yRun (ir_machine word_V fe_xProg) a o -> ~ fe_exit word_V c1 o /\ (fe_exit word_V cz o -> fe_res ws_xMod ws_xSevenS a)) ->
+  yReach (ir_machine word_V fe_xProg) c a -> yRun (ir_machine word_V fe_xProg) a o2 ->
+    ~ fe_exit word_V c1 o2 /\ (fe_exit word_V cz o2 -> fe_res ws_xMod ws_xSevenS a) $ =
+  '(get @ bi1d @ imeqd biidd @ imeqd runCongO @ aneqd (noteqd fes_exitCongO) (imeqd fes_exitCongO biidd));
+theorem fgx_specD7 {d o: set} (c d2: set): $ A. d A. o (yReach (ir_machine word_V fe_xProg) c d ->
+    yRun (ir_machine word_V fe_xProg) d o -> ~ fe_exit word_V cz o) ->
+  A. o (yReach (ir_machine word_V fe_xProg) c d2 -> yRun (ir_machine word_V fe_xProg) d2 o -> ~ fe_exit word_V cz o) $ =
+  '(get @ bi1d @ aleqd @ imeqd reachCongR @ imeqd fgo_runC biidd);
+theorem fgx_spec7 {o: set} (c a o2: set): $ A. o (yReach (ir_machine word_V fe_xProg) c a ->
+    yRun (ir_machine word_V fe_xProg) a o -> ~ fe_exit word_V cz o) ->
+  yReach (ir_machine word_V fe_xProg) c a -> yRun (ir_machine word_V fe_xProg) a o2 -> ~ fe_exit word_V cz o2 $ =
+  '(get @ bi1d @ imeqd biidd @ imeqd runCongO @ noteqd fes_exitCongO);
+
+--| R3.1.1's `fe_xOut8` / `fe_xOut7`, now from the general simulation
 pub theorem fe_xOut8Gen (c w d o: set): $ fe_world word_V fe_xProg ws_n8 w -> fe_entry ws_xMod ws_xArgs c w ->
   yReach (ir_machine word_V fe_xProg) c d -> yRun (ir_machine word_V fe_xProg) d o ->
   ~ fe_exit word_V c1 o /\ (fe_exit word_V cz o -> fe_res ws_xMod ws_xSevenS d) $ =
-  (let ([out (fgx-out 'fgx_room8)])
-  (fresh (irt-expn 4 (list 'iand (list 'mtd '(La1i fgx_noTrap8) (list 'Lsyl 'anl out))
-    (list 'syl6 '(!! eex k (mpbid (Lsyl fgc_resK (Lsyl fgx_ret8 anr)) anl)) (list 'Lsyl 'anr out))))));
+  '(syl6 (Lsyl (!! fgx_spec8 y) (!! fgx_specD8 x y)) (!! fgx_all8 x y));
 pub theorem fe_xOut7Gen (c w d o: set): $ fe_world word_V fe_xProg ws_n7 w -> fe_entry ws_xMod ws_xArgs c w ->
   yReach (ir_machine word_V fe_xProg) c d -> yRun (ir_machine word_V fe_xProg) d o -> ~ fe_exit word_V cz o $ =
-  (let ([out (fgx-out 'fgx_room7)])
-  (fresh (irt-expn 4 (list 'mtd '(La1i (!! nexi k (mt anr fgx_noRet7))) (list 'Lsyl 'anr out)))));
+  '(syl6 (Lsyl (!! fgx_spec7 y) (!! fgx_specD7 x y)) (!! fgx_all7 x y));

@@ -1,38 +1,28 @@
 [
  [
-  "out7_returns",
-  "yRun (ir_machine word_V fe_xProg) d o -> ~ fe_exit word_V cz o $;",
-  "yRun (ir_machine word_V fe_xProg) d o -> ~ fe_exit word_V c1 o $;"
+  "out8gen_under_budget7",
+  "theorem fe_xOut8Gen (c w d o: set): $ fe_world word_V fe_xProg ws_n8 w",
+  "theorem fe_xOut8Gen (c w d o: set): $ fe_world word_V fe_xProg ws_n7 w"
  ],
  [
-  "out8_traps",
-  "~ fe_exit word_V c1 o /\\ (fe_exit word_V cz o -> fe_res ws_xMod ws_xSevenS d) $;",
-  "~ fe_exit word_V cz o /\\ (fe_exit word_V c1 o -> fe_res ws_xMod ws_xSevenS d) $;"
+  "out7gen_under_budget8",
+  "theorem fe_xOut7Gen (c w d o: set): $ fe_world word_V fe_xProg ws_n7 w",
+  "theorem fe_xOut7Gen (c w d o: set): $ fe_world word_V fe_xProg ws_n8 w"
  ],
  [
-  "sim7_under_budget8",
-  "fe_entry ws_xMod ws_xArgs c w ->\n  fe_sim word_V ws_xMod fe_xProg ws_n7 ws_xArgs c $;",
-  "fe_entry ws_xMod ws_xArgs c w ->\n  fe_sim word_V ws_xMod fe_xProg ws_n8 ws_xArgs c $;"
+  "simGen_drops_room",
+  "fe_noMem M -> fg_deep M D -> fg_room M B D -> fg_bnd M ->\n  fg_stk (ws_params (fe_fn M mz)) Args -> fe_world word_V (fe_prog M) B w -> fe_entry M Args c w ->\n  fe_simAll",
+  "fe_noMem M -> fg_deep M D -> fg_bnd M ->\n  fg_stk (ws_params (fe_fn M mz)) Args -> fe_world word_V (fe_prog M) B w -> fe_entry M Args c w ->\n  fe_simAll"
  ],
  [
-  "compile_error",
-  "theorem fe_xCompile: $ fe_compile ws_xMod = fe_ok fe_xProg $;",
-  "theorem fe_xCompile: $ fe_compile ws_xMod = fe_error $;"
+  "okRel_drops_hyp",
+  "theorem fg_okRel (M B D S: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d -> fg_ok M B D S d $;",
+  "theorem fg_okRel (M B D S: class) (d: set): $ fg_rel M B D S d -> fg_ok M B D S d $;"
  ],
  [
-  "okIff_drops_noMem",
-  "<-> (ws_valid M /\\ fe_noMem M) /\\ P = fe_prog M $;",
-  "<-> ws_valid M /\\ P = fe_prog M $;"
- ],
- [
-  "valid_unconditional",
-  "theorem fe_valid (M P: class): $ fe_compile M = fe_ok P -> ir_valid P $;",
-  "theorem fe_valid (M P: class): $ ir_valid P $;"
- ],
- [
-  "callNoFit_on_bit1",
-  "fe_cl w fe_hBT A cz ->",
-  "fe_cl w fe_hBT A c1 ->"
+  "eq64_reverted",
+  "ws_if (fe_op C = ws_tE64) (fe_tEq u100000000 (fe_set (fe_rest C))) (",
+  "ws_if (fe_op C = ws_tE64) (fe_tEq c1 (fe_set (fe_rest C))) ("
  ],
  [
   "extra_axiom",

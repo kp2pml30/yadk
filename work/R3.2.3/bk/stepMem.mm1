@@ -4,16 +4,88 @@ import "stepK.mm1";
 
 --| Table `get` / `set` slots, helper prefix `bkP2_`
 --| The slot of a phase of a `get` or a `set` node
-theorem bkP2_insG (L D J M T Q E: class) {f a k e x y: set}: $ bk_node L J M T = ir_op f a k -> f = ir_fGet e ->
+theorem bkP2_mcX (L D N Y Q E Xc Yc: class): $ Xc = Yc -> (bk_mcode L D N Xc Y Q E <-> bk_mcode L D N Yc Y Q E) $ =
+  (bkLc-cong 'bk_mcode 3);
+theorem bkP2_mcY (L D N X Q E Xc Yc: class): $ Xc = Yc -> (bk_mcode L D N X Xc Q E <-> bk_mcode L D N X Yc Q E) $ =
+  (bkLc-cong 'bk_mcode 4);
+theorem bkP2_insG (L D J M T Q: class) {f a k e x y: set} (E: class x y): $ bk_node L J M T = ir_op f a k -> f = ir_fGet e ->
   a = ir_l2 x y -> (bk_mcode L D (bk_en L J M T) x y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLdx)) \/
     (Q = u8 /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T))) -> bk_ins L D J M T Q E $ =
-  (fresh (bkE 4 '(Lsyl orl @ Lsyl orl @ Lsyl orl @ Lsyl orl @ Lsyl (!! iex f) @ Lsyl (!! iex a) @ Lsyl (!! iex k) @
-    iand an3l @ orrd @ Lsyl (!! iex x) @ Lsyl (!! iex y) @ iand anlr @ orrd @ Lsyl (!! iex e) @ iand anllr anr)));
-theorem bkP2_insS (L D J M T Q E: class) {f a k e x y z: set}: $ bk_node L J M T = ir_eff f a k -> f = ir_eSet e ->
+  (let ([(G p) (list 'Lsyl p '(Lsyl anr anr))] [X8 '(Lsyl (bi2i mSetEq) (Lsyl anl anr))] [Y8 '(Lsyl (bi2i mSetEq) anl)])
+  (let ([BODY (list 'iand (list 'mEqTrd (G (bkA 4 3)) (list 'opsSym (list 'sylc 'ir_pairEq X8 (list 'sylc 'ir_pairEq Y8 '(La1i mEqId)))))
+          (list 'orrd (list 'Lsyl '(!! iex e) (list 'iand (G (bkA 4 2))
+            (list 'mpbird (list 'oreqd (list 'oreqd (list 'bitrd (list 'Lsyl 'bkP2_mcX X8) (list 'Lsyl 'bkP2_mcY Y8)) 'biidd) 'biidd)
+              (G (bkA 4 4)))))))])
+  (fresh (bkE 4 (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl '(!! iex f) (list 'Lsyl '(!! iex a)
+    (list 'Lsyl '(!! iex k) (list 'iand (bkA 4 1) (list 'orrd (list '!! 'put 'x8 (list 'exp (list '!! 'put 'y8 (list 'exp BODY)))))))))))))))));
+theorem bkP2_insS (L D J M T Q: class) {f a k e x y z: set} (E: class x y z): $ bk_node L J M T = ir_eff f a k -> f = ir_eSet e ->
   a = ir_l3 x y z -> (bk_mcode L D (bk_en L J M T) x y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLd x_rax (bk_xa L (bk_en L J M T) z))) \/
     (Q = u8 /\ E = bk_eStx) -> bk_ins L D J M T Q E $ =
-  (fresh (bkE 4 '(Lsyl orl @ Lsyl orl @ Lsyl orl @ Lsyl orr @ Lsyl (!! iex f) @ Lsyl (!! iex a) @ Lsyl (!! iex k) @
-    iand an3l @ Lsyl (!! iex e) @ iand anllr @ Lsyl (!! iex x) @ Lsyl (!! iex y) @ Lsyl (!! iex z) @ iand anlr anr)));
+  (let ([(G p) (list 'Lsyl p '(Lsyl anr (Lsyl anr anr)))] [X8 '(Lsyl (bi2i mSetEq) (Lsyl anl (Lsyl anr anr)))]
+        [Y8 '(Lsyl (bi2i mSetEq) (Lsyl anl anr))] [Z8 '(Lsyl (bi2i mSetEq) anl)])
+  (let ([BODY (list 'iand (list 'mEqTrd (G (bkA 4 3)) (list 'opsSym (list 'sylc 'ir_pairEq X8 (list 'sylc 'ir_pairEq Y8
+            (list 'sylc 'ir_pairEq Z8 '(La1i mEqId))))))
+          (list 'mpbird (list 'oreqd (list 'oreqd (list 'bitrd (list 'Lsyl 'bkP2_mcX X8) (list 'Lsyl 'bkP2_mcY Y8))
+              (list 'aneq2d (list 'Lsyl 'Teqeq2 (list 'Lsyl 'bkLc_k_bk_eLd_1 (list 'Lsyl 'bkLc_k_bk_xa_2 Z8))))) 'biidd)
+            (G (bkA 4 4))))])
+  (fresh (bkE 4 (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orr (list 'Lsyl '(!! iex f) (list 'Lsyl '(!! iex a)
+    (list 'Lsyl '(!! iex k) (list 'iand (bkA 4 1) (list 'Lsyl '(!! iex e) (list 'iand (bkA 4 2)
+      (list '!! 'put 'x8 (list 'exp (list '!! 'put 'y8 (list 'exp (list '!! 'put 'z8 (list 'exp BODY))))))))))))))))))));
+--| The arguments of a table `get` node
+theorem bkP2_argY (L J M T X Y Y2: class): $ Y = Y2 -> (bk_arg L J M T X Y <-> bk_arg L J M T X Y2) $ = (bkLc-cong 'bk_arg 5);
+theorem bkP2_getA (L D: class) (J M T f a k e x y: set): $ bk_src L D -> word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M ->
+  word_below (bk_gl L J M) T -> bk_node L J M T = ir_op f a k -> f = ir_fGet e -> a = ir_l2 x y ->
+  paLT (bk_en L J M T) bk_fs /\ (bk_arg L J M T x (ir_tTable ir_w64 e) /\ bk_arg L J M T y (ir_tWord ir_w64)) $ =
+  (let ([(h n) (bkA 7 n)])
+  (let ([FE (bkS_nApp 'bkS_fokE (list (bkS_nApp 'bkS_fopOk (list (h 1) (h 2) (h 3) (h 4) (h 5))) (h 5)))])
+  (let ([(U x) (list 'Lsyl x 'anl)] [E9 '(Lsyl anr anl)] [A9 '(Lsyl anl anr)] [AR '(Lsyl anr anr)])
+  (let ([ee (list 'sylc '(bkS_fhdEq ir_n7IsSet ir_setIsSet ir_setIsSet) E9 (U (U (h 6))))]
+        [xy (list 'Lsyl 'ir_catL2E (list 'sylc 'ir_eqtr3 A9 (U (U (h 7)))))])
+  (fresh (bkE 7 (list 'iand (list 'Lsyl 'anl FE) (list 'Lmpd (bkS_nApp 'bkS_fokSGet (list (h 6) (list 'Lsyl 'anr FE)))
+    (list '!! 'opsElim 'e9 (list 'bkL_cd (list 'exp (list '!! 'opsElim 'x9 (list '!! 'opsElim 'y9 (list 'exp
+      (list 'iand
+        (list 'mpbid (list 'bitrd (list 'Lsyl 'bkS_fargCong (list 'Lsyl 'anl xy))
+            (list 'Lsyl 'bkP2_argY (bkLc-c '(ir_tTable (ir_w64) (cv e9)) (list (list 'e9 ee)))))
+          (list 'Lsyl 'anl AR))
+        (list 'mpbid (list 'Lsyl 'bkS_fargCong (list 'Lsyl 'anr xy)) (list 'Lsyl 'anr AR)))))))))))))))));
+--| The node shape of a table-access phase: the slot of a check phase, the size, the argument types, a phase from parts
+theorem bkP2_insM (L D J M T Q: class) {f a k e x y z: set} (E: class x y): $ bk_mcode L D (bk_en L J M T) x y Q E ->
+  (bk_node L J M T = ir_op f a k /\ (f = ir_fGet e /\ a = ir_l2 x y) \/
+    E. z (bk_node L J M T = ir_eff f a k /\ (f = ir_eSet e /\ a = ir_l3 x y z))) -> bk_ins L D J M T Q E $ =
+  (fresh (list 'eord (list 'exp (bkS_nApp 'bkP2_insG (list '(Lsyl anl anr) '(Lsyl anrl anr) '(Lsyl anrr anr) '(Lsyl orl (Lsyl orl anl)))))
+    (list '!! 'opsElim 'z (list 'exp (bkS_nApp 'bkP2_insS (list '(Lsyl anl anr) '(Lsyl anrl anr) '(Lsyl anrr anr) '(Lsyl orl (Lsyl orl anl))))))));
+theorem bkP2_size (L J M T: class) {f a k e x y z: set}: $ (bk_node L J M T = ir_op f a k /\ (f = ir_fGet e /\ a = ir_l2 x y) \/
+    E. z (bk_node L J M T = ir_eff f a k /\ (f = ir_eSet e /\ a = ir_l3 x y z))) -> bk_size L J M T = Tb1 u4 $ =
+  (fresh '(eori (Lsyl bk_sizeGet @ mEqTrd anl (bkS_n3Eq (Lsyl anl anr) (La1i mEqId) (La1i mEqId)))
+    (!! eex z @ Lsyl bk_sizeSet anl)));
+theorem bkP2_args (L D: class) (J M T: set) {f a k e x y z: set}: $ bk_src L D -> word_below (bk_nb L) J ->
+  word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T ->
+  (bk_node L J M T = ir_op f a k /\ (f = ir_fGet e /\ a = ir_l2 x y) \/
+    E. z (bk_node L J M T = ir_eff f a k /\ (f = ir_eSet e /\ a = ir_l3 x y z))) ->
+  ~ paLT bk_fs (bk_en L J M T) /\ (bk_arg L J M T x (ir_tTable ir_w64 e) /\ bk_arg L J M T y (ir_tWord ir_w64)) $ =
+  (let ([(h n) (list 'Lsyl (bkA 4 n) 'anl)])
+  (let ([GA (bkS_nApp 'bkP2_getA (list (h 1) (h 2) (h 3) (h 4) '(Lsyl anl anr) '(Lsyl anrl anr) '(Lsyl anrr anr)))]
+        [SA (bkS_nApp 'bkS_fsetA (list (h 1) (h 2) (h 3) (h 4)
+          '(mEqTrd (Lsyl anl anr) (bkS_n3Eq (Lsyl anrl anr) (Lsyl anrr anr) (La1i mEqId)))))])
+  (fresh (bkE 4 (list 'eord
+    (list 'exp (list 'iand (list 'sylc 'bkK_asym '(La1i bkS_enNat) (list 'Lsyl 'anl GA)) (list 'Lsyl 'anr GA)))
+    (list '!! 'opsElim 'z (list 'exp (list 'iand (bkS_nApp 'bkS_fenTab (list (h 1) (h 2) (h 3) (h 4) (list 'Lsyl 'anl SA)))
+      (list 'iand (list 'Lsyl 'anl SA) (list 'Lsyl 'anrl SA))))))))));
+theorem bkP2_mk (L D: class) (c0: set) (J M T Q: class) (r m: set) {f a k e x y z g w s vt vi q t u: set}:
+  $ (bk_node L J M T = ir_op f a k /\ (f = ir_fGet e /\ a = ir_l2 x y) \/
+      E. z (bk_node L J M T = ir_eff f a k /\ (f = ir_eSet e /\ a = ir_l3 x y z))) -> bk_here L D c0 J M T g w s m ->
+    ir_look g x vt -> ir_look g y vi -> (Q = mz \/ (Q = u1 /\ x_reg r x_rcx = vi) \/
+      (Q = u2 /\ E. q E. t ((pNat q /\ (pNat t /\ paLT t (bk_ncell D))) /\ (vi = pAdd (pMul q (bk_ncell D)) t /\ x_reg r x_rcx = q))) \/
+      Q = Tb1 u1 \/ (Q = u4 /\ x_reg r x_rcx = mz) \/
+      (paLT vi (bk_ncell D) /\ (Q = Tb1 u2 \/ (Q = Tb0 (Tb1 u1) /\ x_reg r x_rcx = vi) \/
+        ((x_reg r x_rcx = vi /\ x_reg r x_rdx = bk_ta L D (bk_tix D vt)) /\ (Q = Tb1 (Tb1 u1) \/
+          (Q = u8 /\ (f = ir_fGet e /\ E. u (table_cell w vt vi u /\ x_reg r x_rax = bk_enc L D e u) \/
+            E. z E. u ((a = ir_l3 x y z /\ ir_look g z u) /\ x_reg r x_rax = bk_enc L D e u)))))))) ->
+    bk_phMem L D c0 J M T Q r m $ =
+  (fresh (bkE 5 (list 'Lsyl '(!! iex f) (list 'Lsyl '(!! iex a) (list 'Lsyl '(!! iex k) (list 'Lsyl '(!! iex e)
+    (list 'Lsyl '(!! iex x) (list 'Lsyl '(!! iex y) (list 'Lsyl '(!! iex g) (list 'Lsyl '(!! iex w) (list 'Lsyl '(!! iex s)
+    (list 'Lsyl '(!! iex vt) (list 'Lsyl '(!! iex vi)
+      (list 'iand (list 'iand (bkA 5 1) (bkA 5 2)) (list 'iand (list 'iand (bkA 5 3) (bkA 5 4)) (bkA 5 5))))))))))))))));
 --| The next phase `C + 1` of the node is the phase of the next slot
 theorem bkP2_next (L D: class) (c0 r m k j M T q: set) (C C1: class): $ bk_src L D -> k = bk_idx L j M T q ->
   (word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) -> word_below (bk_gl L j M) T -> q = C -> pNat C ->
@@ -29,6 +101,38 @@ theorem bkP2_next (L D: class) (c0 r m k j M T q: set) (C C1: class): $ bk_src L
     (bkS_nApp 'bkK_phMemI (list KE (list 'iand (h 3) (list 'iand (h 4) (list 'iand 'anrl
         (list 'mpbird (list 'Lsyl 'word_ltCongL qe) (h 8)))))
       (list 'mpbird (list 'Lsyl 'bkK_k_bk_phMem_6 qe) (h 9)))))))))));
+
+--| The phases. Hypotheses: 1 ok, 2 configuration, 3 state, 4 memory, 5 rip, 6 slot index, 7-8 position, 9 node shape,
+--| 10 here, 11-12 argument values, then the phase
+do {
+  (def (bkP2-h n k) (bkA n k))
+  (def bkP2-ph1 '(Lsyl orl @ Lsyl orl @ Lsyl orl @ Lsyl orl orr))
+  --| `(bkP2-nx n C C1 ph)`: the next slot's phase `C1` from the phase-`C` equation (hypothesis 13) and `ph: phMem C1`
+  (def (bkP2-nx n c c1 ph) (bkS_nApp 'bkP2_next (list (list 'Lsyl 'anl (bkA n 1)) (bkA n 6) (bkA n 7) (list 'Lsyl 'anl (bkA n 8))
+    (bkA n 13) (list 'La1i (bkM-nat c)) (list 'La1i (bkM-add c 1))
+    (list 'mpbird (list 'Lsyl 'ordLtCongR (list 'Lsyl 'bkP2_size (bkA n 9))) (list 'La1i (bkM-lt {c + 1} 9))) ph)))
+};
+theorem bkP2_q0 (L D: class) (c0 tr p r m t k j M T q: set) {f a k1 e x y z g w s vt vi: set}: $ bk_ok L D ->
+  a64_cfg p r m tr t -> x_state m p r -> bk_mem L D m -> p = bk_addr k -> k = bk_idx L j M T q ->
+  (word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) -> (word_below (bk_gl L j M) T /\ word_below (bk_size L j M T) q) ->
+  (bk_node L j M T = ir_op f a k1 /\ (f = ir_fGet e /\ a = ir_l2 x y) \/
+    E. z (bk_node L j M T = ir_eff f a k1 /\ (f = ir_eSet e /\ a = ir_l3 x y z))) -> bk_here L D c0 j M T g w s m ->
+  ir_look g x vt -> ir_look g y vi -> q = mz -> bk_next L D c0 tr t $ =
+  (let ([(h k) (bkA 13 k)])
+  (let ([AR (bkS_nApp 'bkP2_args (list (list 'Lsyl 'anl (h 1)) (list 'Lsyl 'anl (h 7)) (list 'Lsyl 'anr (h 7)) (list 'Lsyl 'anl (h 8)) (h 9)))])
+  (let ([XA (bkS_nApp 'bkK_xaLt (list (h 1) (list 'Lsyl 'anrr AR) (list 'Lsyl 'anl AR)))]
+        [INS (bkS_nApp 'bkP2_insM (list (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl
+          (list 'Lsyl 'orl (list 'iand (h 13) '(La1i mEqId)))))))) (h 9)))])
+  (let ([(U x) (list 'Lsyl x '(Lsyl anl anl))])
+  (let ([XV (bkS_nApp 'bkK_argW (list (U (h 10)) (U (list 'Lsyl 'anrr AR)) (U (h 12)) 'anlr))])
+  (let ([PH (bkS_nApp 'bkP2_mk (list (U (h 9)) (U (h 10)) (U (h 11)) (U (h 12))
+          (list 'Lsyl bkP2-ph1 (list 'iand '(La1i mEqId) (list 'mEqTrd '(Lsyl anl anr) XV)))))])
+  (let ([NX (bkS_nApp 'bkP2_next (list (U (list 'Lsyl 'anl (h 1))) (U (h 6)) (U (h 7)) (U (list 'Lsyl 'anl (h 8))) (U (h 13))
+          (list 'La1i (bkM-nat 0)) (list 'La1i (bkM-add 0 1))
+          (U (list 'mpbird (list 'Lsyl 'ordLtCongR (list 'Lsyl 'bkP2_size (h 9))) (list 'La1i (bkM-lt 1 9)))) PH))])
+  (fresh (bkE 13 (bkS_nApp 'bkK_ld (list (h 1) (h 2) (h 3) (h 5) (h 6) (h 7) (h 8) INS (h 4)
+    (list 'La1i (list 'iani 'tu1 (bkM-lt 1 8))) (list 'Lsyl 'anl XA) (list 'Lsyl 'anr XA)
+    (list '!! 'iald 'r2 (list '!! 'iald 'x2 (list 'exp (list 'exp NX)))))))))))))));
 
 --| FROZEN STUB (agent P2): steps of table `get` and `set`
 axiom bk_stepMem (L D: class) (c0 w tr p r m t k j M T q: set): $ bk_ok L D -> bk_init L D c0 w -> a64_cfg p r m tr t ->

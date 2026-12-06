@@ -94,7 +94,7 @@ theorem fgk_ctLR (F L R D G C A Z P L2 R2: class): $ L = L2 -> R = R2 ->
   (fg_ct F L R D G C A Z P <-> fg_ct F L2 R2 D G C A Z P) $ =
   (fresh (irt-expn 2 (fgk-cw-chain '(fg_ct F L R D G C A Z P) '(L R) '(L2 R2) 2 1)));
 --| The callee activation in a world `e` where the frame is pushed, the arguments sit at `OB` and the locals are zero
-theorem fgk_callAct {f j e: set} (G: wff f e) (M B D S X Fs OB CP1 U1 SP1 Ka: class) (m: set)
+theorem fgk_callAct {f j e: set} (G: wff f e j) (M B D S X Fs OB CP1 U1 SP1 Ka: class) (m: set)
   (hy: $ G -> fg_hyp M B D $) (hfn: $ G -> fg_fnOf M f $) (he: $ G -> fe_world word_V (fe_prog M) B e $)
   (hF: $ G -> fg_fctx M B D e (ws_cons X Fs) f OB CP1 U1 $) (hX: $ G -> ws_isSet (ws_cons X Fs) $)
   (hsP: $ G -> fg_seg e (ws_params f) Ka OB $)
@@ -158,3 +158,122 @@ theorem fgk_frecE (w d1 d2 d3 d4 d5 d6 e: set) (J Nr OB FP U R P N: class):
   (let ([agr (irt-app '(! fg_agrSame d6 e P N mz mz J (ms J)) (irt-pj 10 7) (irt-pj 10 8) (irt-pj 10 9) '(La1i pZeroNat)
           '(La1i pZeroNat) (list 'Lsyl 'orl (list 'fgc_le0 (irt-pj 10 8))))])
   (fresh (irt-expn 10 (apply irt-iands (map (fn (k) (fgk-cellk k agr)) '(1 2 3 4 5 6))))));
+
+theorem fgk_derF (M F F2 D: class): $ F = F2 ->
+  (fg_der (ws_funcs M) (fg_lt F) (ws_results F) D
+    (ws_jdg (seq_cons (ws_results F) bytes_empty) (ws_body F) bytes_empty (ws_results F) (ws_peak F)) <->
+   fg_der (ws_funcs M) (fg_lt F2) (ws_results F2) D
+    (ws_jdg (seq_cons (ws_results F2) bytes_empty) (ws_body F2) bytes_empty (ws_results F2) (ws_peak F2))) $ =
+  (fresh (ws-cw '(fg_der (ws_funcs M) (fg_lt F) (ws_results F) D
+    (ws_jdg (seq_cons (ws_results F) bytes_empty) (ws_body F) bytes_empty (ws_results F) (ws_peak F))) 'F));
+theorem fgk_deepFn (M D F: class): $ fg_deep M D -> fg_fnOf M F -> fg_der (ws_funcs M) (fg_lt F) (ws_results F) D
+  (ws_jdg (seq_cons (ws_results F) bytes_empty) (ws_body F) bytes_empty (ws_results F) (ws_peak F)) $ =
+  (fresh '(exp @ Lmpd anr @ sem_eexd @ sem_eexd @ exp @ mpbid (Lsyl fgk_derF (Lsyl anr anr))
+    (Lmpd (Lsyl anl anr) (Lsyl eal (Lsyl eal (Lsyl anl anl))))));
+theorem fgk_zerosEq {j: set} (T T2 N N2: class) (e: set): $ T = T2 -> N = N2 ->
+  (A. j (word_below N j -> fe_cl e fe_hOS (pAdd T j) mz) <-> A. j (word_below N2 j -> fe_cl e fe_hOS (pAdd T2 j) mz)) $ =
+  (fresh (irt-expn 2 (fgk-cw-chain '(wal j (wi (word_below N j) (fe_cl e fe_hOS (pAdd T j) mz))) '(T N) '(T2 N2) 2 1)));
+
+--| A call that fits the budget: the frame record is written, the locals are zero filled, the callee runs
+theorem fgk_fitCore {f d1 d2 d3 d4 d5 d6 e: set} (G: wff f)
+  (M B D S X Fs Ka R C0 SP FP CP U OB SP1 CP1 U1 Np Nl Nr Cst Cm Bd: class) (d w m: set)
+  (hy: $ G -> fg_hyp M B D $) (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hrg: $ G -> fe_regs SP FP CP U $)
+  (hd: $ G -> d = fe_cfg C0 SP FP CP U w $) (hc0: $ G -> ws_isSet C0 $) (hhc: $ G -> fe_has (fe_prog M) C0 fe_S0 $)
+  (blk: $ G -> fe_blk (fe_prog M) C0 fe_S0 (fe_tCall Np Nl Nr Cst Cm Bd R) $)
+  (hfn: $ G -> fg_fnOf M f $) (hR: $ G -> R e. fe_sub M $) (hBd: $ G -> Bd e. fe_sub M $)
+  (eNp: $ G -> Np = ws_len (ws_params f) $) (eNl: $ G -> Nl = ws_len (ws_locals f) $) (eBd: $ G -> Bd = ws_body f $)
+  (w1: $ G -> ws_w64 Np $) (w2: $ G -> ws_w64 Nl $) (w3: $ G -> ws_w64 Nr $) (w4: $ G -> ws_w64 Cst $) (w5: $ G -> ws_w64 Cm $)
+  (hA: $ G -> ws_w64 (pAdd U Cm) $) (bit: $ G -> fe_cl w fe_hBT (pAdd U Cm) c1 $)
+  (hOB: $ G -> pAdd OB Np = SP $) (wOB: $ G -> ws_w64 OB $)
+  (hSP1: $ G -> pAdd SP Nl = SP1 $) (wSP1: $ G -> ws_w64 SP1 $)
+  (hCP1: $ G -> pAdd CP (ms mz) = CP1 $) (wCP1: $ G -> ws_w64 CP1 $)
+  (hU1: $ G -> pAdd U Cst = U1 $) (wU1: $ G -> ws_w64 U1 $)
+  (hX: $ G -> ws_isSet (ws_cons X Fs) $) (hV: $ G -> ws_isSet (ws_app (ws_rev Ka) (seq_rep mz (ws_len (ws_locals f)))) $)
+  (hnx: $ G -> ws_next M B S = ws_run (ws_body f) bytes_empty (ws_app (ws_rev Ka) (seq_rep mz (ws_len (ws_locals f)))) mz
+    (ws_cons X Fs) U1 m $)
+  (hpush: $ G -> (fe_up w fe_hK CP c2 d1 /\ fe_up d1 fe_hN CP Nr d2 /\ fe_up d2 fe_hB CP OB d3 /\
+    fe_up d3 fe_hF CP FP d4 /\ fe_up d4 fe_hU CP U d5 /\ fe_up d5 fe_hC1 CP R d6) /\
+    (fe_world word_V (fe_prog M) B e /\ fg_same d6 e SP Nl) ->
+    fg_fctx M B D e (ws_cons X Fs) f OB CP1 U1 /\ fg_seg e (ws_params f) Ka OB $): $ G -> fg_ok M B D S d $ =
+  (focus
+    (have 'nOB '(Lsyl anl wOB)) (have 'nCP1 '(Lsyl anl wCP1))
+    (have 'wSP (list 'Lsyl (irt-pj 4 1) 'hrg))
+    (have 'regs1 '(iand (iand (iand wSP1 wOB) wCP1) wU1))
+    (have 'hder (list 'sylc 'fgk_deepFn (list 'Lsyl (irt-pj 5 3) 'hy) 'hfn))
+    (have 'hBf '(mpbid (Lsyl fek_elEq eBd) hBd))
+    (have 'eSP $ G -> SP = pAdd OB (ws_len (ws_params f)) $ '(mEqTrd (opsSym hOB) (sylc pAddEq (La1i mEqId) eNp)))
+    (have 'hsp '(mEqTrd (opsSym hSP1) (sylc pAddEq eSP eNl)))
+    (def (L k p) (irt-up k p))
+    (def (A p) (list 'anwl p))
+    (def PP (list 'Lmpd '(iand (Lsyl anr anl) (Lsyl anl anr)) (L 2 'hpush)))
+    (def POST (list 'mpbird (list 'Lsyl 'fgc_relCong (list 'Lsyl 'fgb_cfgC (L 2 'eBd)))
+      (list 'fgk_callAct (L 2 'hy) (L 2 'hfn) '(Lsyl anll anr) (list 'Lsyl 'anl PP) (L 2 'hX) (list 'Lsyl 'anr PP)
+        (list 'mpbid (irt-app 'fgk_zerosEq (L 2 'eSP) (L 2 'eNl)) '(Lsyl anr anr))
+        (L 2 'nOB) (L 2 'nCP1) (L 2 'hBf) (L 2 'hder) (L 2 'regs1) (L 2 'hsp) (L 2 'hnx))))
+    (def ZF (irt-app 'fgk_zfI
+      (A '(mpbird (Lsyl ws_isSetCong hnx) (sylc ws_prSet (La1i (ws_natSet pZeroNat)) (sylc ws_prSet (Lsyl fgt_tySet hBf)
+        (sylc ws_prSet (La1i (ax_mp fg_stkEmpty fg_stkSet)) (sylc ws_prSet hV (sylc ws_prSet (La1i (ws_natSet pZeroNat))
+          (sylc ws_prSet hX (sylc ws_prSet (Lsyl fgc_w64Set wU1) (La1i ws_setSet))))))))))
+      (A '(mpbird (Lsyl fgk_liveCong hnx) (La1i ws_runLive)))
+      (A '(Lsyl fgc_w64Set wSP)) (A '(Lsyl fgc_w64Set w2)) (A '(Lsyl fgt_tySet hBd))
+      (irt-app 'fgk_wUp6 (A 'hw) (A (list 'Lsyl (irt-pj 4 3) 'hrg)) '(La1i fer_w64two) (A 'w3) (A 'wOB)
+        (A (list 'Lsyl (irt-pj 4 2) 'hrg)) (A (list 'Lsyl (irt-pj 4 4) 'hrg)) (A '(Lsyl fg_hasSub hR)) 'anr)
+      (A 'regs1) (A 'wSP) (A 'w2) (A '(mpbird (Lsyl fgc_w64Cong hSP1) wSP1))
+      (list 'iald (list 'exp POST))))
+    (fresh (list 'fgk_okUp6
+      (irt-app 'fgd_hasCfg 'hhc 'hc0 'hrg 'hd)
+      (irt-app 'fe_rCallFit 'blk 'hc0 'hd 'hrg '(Lsyl anl hw) 'w1 'w2 'w3 'w4 'w5 '(La1i mEqId) 'hA 'bit 'hOB 'wOB 'hSP1
+        'wSP1 'hCP1 'wCP1 'hU1 'wU1 '(Lsyl fgt_tySet hBd) '(Lsyl fgt_tySet hR) '(Lsyl fg_hasSub hR) '(Lsyl fg_hasSub hBd)
+        '(La1i fg_hasZf))
+      'hw (list 'Lsyl (irt-pj 4 3) 'hrg) '(La1i fer_w64two) 'w3 'wOB (list 'Lsyl (irt-pj 4 2) 'hrg)
+      (list 'Lsyl (irt-pj 4 4) 'hrg) '(Lsyl fg_hasSub hR) '(Lsyl fgt_tySet hR)
+      (irt-app 'fgk_cfgZSet '(La1i fgk_aZfSet) '(Lsyl fgc_w64Set wSP) '(Lsyl fgc_w64Set w2) '(Lsyl fgc_w64Set wSP1)
+        '(Lsyl fgc_w64Set wOB) '(Lsyl fgc_w64Set wCP1) '(Lsyl fgc_w64Set wU1) '(Lsyl fgt_tySet hBd))
+      (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orr ZF))))));
+
+--| The block of `call I` before `R` and the numbers of the callee `F`
+do { (set-stack-limit 100000) };
+theorem fgk_fnSet (M F: class): $ fg_fnOf M F -> ws_isSet F $ = (fresh '(eex @ eex @ Lsyl iex anr));
+theorem fgk_bodySetEq (F F2: class): $ F = F2 -> fe_set (ws_body F) = fe_set (ws_body F2) $ =
+  (fresh (ws-cc '(fe_set (ws_body F)) 'F));
+theorem fgk_callee (G: wff) (M B D I R F U: class) (hy: $ G -> fg_hyp M B D $) (hfn: $ G -> fg_fnOf M F $)
+  (hfe: $ G -> fe_fn M I = F $) (hsub: $ G -> ws_cons (ws_inst ws_tCall I) R e. fe_sub M $) (nU: $ G -> pNat U $)
+  (uB: $ G -> ws_le U B $):
+  $ G -> fe_blk (fe_prog M) (ws_cons (ws_inst ws_tCall I) R) fe_S0
+      (fe_tCall (fe_set (ws_len (ws_params F))) (fe_set (ws_len (ws_locals F))) (fe_set (ws_len (ws_results F)))
+        (fe_set (ws_cost F)) (fe_set (fe_costM1 F)) (fe_set (ws_body F)) R) /\
+    ws_isSet (ws_cons (ws_inst ws_tCall I) R) /\
+    fe_set (ws_len (ws_params F)) = ws_len (ws_params F) /\ fe_set (ws_len (ws_locals F)) = ws_len (ws_locals F) /\
+    fe_set (ws_len (ws_results F)) = ws_len (ws_results F) /\ fe_set (ws_cost F) = ws_cost F /\
+    fe_set (fe_costM1 F) = fe_costM1 F /\ fe_set (ws_body F) = ws_body F /\
+    ws_w64 (ws_len (ws_params F)) /\ ws_w64 (ws_len (ws_locals F)) /\
+    ws_w64 (ws_len (ws_results F)) /\ ws_w64 (ws_cost F) /\ ws_w64 (fe_costM1 F) /\ ws_w64 (pAdd U (fe_costM1 F)) /\
+    pAdd (fe_costM1 F) (ms mz) = ws_cost F /\ ws_body F e. fe_sub M /\ R e. fe_sub M $ =
+  (focus
+    (have 'vf '(sylc fg_validFn (Lsyl ,(irt-pj 5 1) hy) hfn))
+    (have 'sr '(Lsyl fg_subRest hsub))
+    (have 'bs '(sylc fg_blkSub hy hsub))
+    (have 'sF '(Lsyl fgk_fnSet hfn))
+    (have 'sBd (fgk-proj '(f s s s) 'sF))
+    (have 'rc (irt-app 'fg_roomCost (list 'Lsyl (irt-pj 5 4) 'hy) 'hfn 'nU 'uB))
+    (have 'npk (list 'Lsyl (irt-pj 5 5) 'vf))
+    (have 'nNp '(La1i fgl_nLenNat)) (have 'nNl '(La1i fgl_nLenNat))
+    (have 'nPL '(sylc pAddNat nNp nNl)) (have 'nX '(sylc pAddNat nPL npk))
+    (have 'lX $ G -> ws_le (pAdd (pAdd (ws_len (ws_params F)) (ws_len (ws_locals F))) (ws_peak F)) (fe_costM1 F) $
+      '(fgl_leAdd nX (La1i (pSuccNat pZeroNat))))
+    (have 'lPL '(fgl_leTr nPL nX (fgl_leAdd nPL npk) lX))
+    (have 'wcm (list 'Lsyl (irt-pj 4 2) 'rc))
+    (def (S p) (list 'Lsyl 'fg_setId p))
+    (refine (irt-iands
+      (list 'mpbid (list 'Lsyl 'fgc_blkCong
+          (irt-app 'fg_tmplCall (list 'Lsyl (irt-pj 4 2) 'sr) (list 'Lsyl (irt-pj 4 3) 'sr) 'hfe (list 'Lsyl (irt-pj 5 1) 'vf)))
+        '(Lsyl anr bs))
+      '(Lsyl anl bs)
+      (S '(La1i (ws_natSet fgl_nLenNat))) (S '(La1i (ws_natSet fgl_nLenNat))) (S '(La1i (ws_natSet fgl_nLenNat)))
+      (S '(La1i (ws_natSet fgl_nCostNat))) (S '(La1i (ws_natSet fgl_nCostM1Nat))) (S 'sBd)
+      '(fgk_w64Le nNp (fgl_leTr nNp nPL (fgl_leAdd nNp nNl) lPL) wcm)
+      '(fgk_w64Le nNl (fgl_leTr nNl nPL (fgl_nLeAddL nNp nNl) lPL) wcm)
+      (list 'fgk_w64Le '(La1i fgl_nLenNat) (list 'Lsyl 'fg_sigLen (list 'Lsyl (irt-pj 5 3) 'vf)) '(La1i fgk_w64one))
+      (list 'Lsyl (irt-pj 4 1) 'rc) 'wcm (list 'Lsyl (irt-pj 4 3) 'rc) (list 'Lsyl (irt-pj 4 4) 'rc)
+      (list 'mpbid '(Lsyl fek_elEq (mEqTrd (Lsyl fgk_bodySetEq hfe) (Lsyl fg_setId sBd))) '(La1i fg_subBody))
+      (list 'Lsyl (irt-pj 4 4) 'sr))));

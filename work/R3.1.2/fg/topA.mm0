@@ -1,0 +1,3 @@
+import "sCall.mm0";
+import "sCtl.mm0";
+theorem fg_okRel (M B D S: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d -> fg_ok M B D S d $;

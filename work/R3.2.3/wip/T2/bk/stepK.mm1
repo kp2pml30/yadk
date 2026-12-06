@@ -201,7 +201,14 @@ theorem bkK_caLt (L D C: class): $ bk_ok L D -> pNat C -> paLT C (bk_ncells D) -
   (bkE 3 '(iand ,nca @ bkS_Tsyl3 ordTrans ,nca
     (mpbid (Lsyl word_ltCongL (Dadd02 ,nca)) (bkS_Tsyl3 wrW_ltAddL (La1i pZeroNat) ,nca (La1i ,(bkM-lt 0 8))))
     (bkS_Tsyl3 bk_caLt anll anlr anr))));
-theorem bkK_xaLt (L D J M T Y: class) (x: set): $ bk_ok L D -> bk_arg L J M T x Y -> paLT (bk_en L J M T) bk_fs ->
+theorem bkK_ltNle (A B C: class): $ pNat A -> paLT A B -> ~ paLT C B -> pNat B -> pNat C -> paLT A C $ =
+  (bkE 5 '(Lmpd (sylc bkS_Ttri anr anlr) @ eord (eord
+    (exp @ mpbird (Lsyl ordLtCongR (Lsyl Teqcom anr)) (anwl ,(bkA 5 2)))
+    (exp @ bkS_Tsyl3 ordTrans (anwl ,(bkA 5 1)) (anwl ,(bkA 5 2)) anr))
+    (exp @ sylc absurd (anwl ,(bkA 5 3)) anr)));
+theorem bkK_asym (A B: class): $ pNat A -> paLT A B -> ~ paLT B A $ =
+  '(exp @ mtd (Lsyl ordIrrefl anl) (exp @ bkS_Tsyl3 ordTrans anll anlr anr));
+theorem bkK_xaLt (L D J M T Y: class) (x: set): $ bk_ok L D -> bk_arg L J M T x Y -> ~ paLT bk_fs (bk_en L J M T) ->
   pNat (bk_xa L (bk_en L J M T) x) /\ paLT (bk_xa L (bk_en L J M T) x) u80000000 $ =
   (let ([ok '(Lsyl anll (Lsyl anl anl))] [lfs '(Lsyl anr (Lsyl anl anl))] [xe '(Lsyl anl (Lsyl anr anl))]
         [lt '(Lsyl anrl (Lsyl anr anl))] [nd '(Lsyl indNatCv (Lsyl anl anr))] [eq '(Lsyl anr anr)])
@@ -212,7 +219,8 @@ theorem bkK_xaLt (L D J M T Y: class) (x: set): $ bk_ok L D -> bk_arg L J M T x 
   (let ([dlt (list 'bkS_Tsyl3 'bkL_leLt nd (list 'sylc 'bkL_addLe nd nn)
           (list 'mpbid (list 'Lsyl 'ordLtCongR (list 'mEqTrd (list 'opsSym (list 'bkS_nadd1 ndn)) ceq))
             (list 'Lsyl 'ordLtSuccSelf ndn)))])
-  (let ([dc (list 'bkS_Tsyl3 'wrW_ltAddR nd '(La1i (ax_mp bkL_lenNat bkMe_mulNat)) (list 'bkS_Tsyl3 'ordTrans nd dlt lfs))])
+  (let ([dc (list 'bkS_Tsyl3 'wrW_ltAddR nd '(La1i (ax_mp bkL_lenNat bkMe_mulNat))
+          (bkS_nApp 'bkK_ltNle (list nd dlt lfs '(La1i bkS_enNat) (list 'La1i (bkM-nat 64)))))])
   (let ([xa (list 'mEqTrd (list 'Lsyl 'bkS_fxaCong xe) (list 'bkS_Tsyl3 'bk_xaCell nn nd ceq))])
   (let ([cl (list 'bkS_Tsyl3 'bkK_caLt ok nd dc)])
   (fresh (bkE 3 (list 'Lmpd (bkA 3 2) (list '!! 'opsElim 'n (list 'exp (list 'Lmpd '(Lsyl anrl anr) (list '!! 'opsElim 'd (list 'exp
@@ -610,6 +618,19 @@ theorem bkK_stx (L D: class) (c0 tr p r m t k j M T q: set) {m2: set}: $ bk_ok L
       (list 'anwl (h 5)) (list 'anwl (h 6)) (list 'anwl (h 7)) (list 'anwl (h 8)) (list 'anwl (h 9)) '(La1i bk_nsStx)
       '(La1i tu4) (list 'La1i (bkM-lt 4 10)) '(La1i (!! ax_gen i bk_padE4))
       (list 'Lsyl '(alimi alcom) (list 'Lsyl 'alcom (list 'Lmpd 'anr (list 'anwl T1))))))))))))))))))));
+--| A word is stored as itself
+theorem bkK_encW (L D X: class): $ bk_enc L D (ir_tWord ir_w64) X = X $ =
+  (let ([c1 (hd (tl (bkL-tu (sem-unfold 'ir_tWord '((ir_n2))) (sem-unfold 'ir_tCode '((cv s))) 'Lid)))]
+        [c2 (hd (tl (bkL-tu (sem-unfold 'ir_tWord '((ir_n2))) (sem-unfold 'ir_tTable '((cv w) (cv e))) 'Lid)))])
+  (fresh (list 'Teqtr (list 'ax_mp (list 'ax_mp 'tru (list '!! 'nexd 's (list 'La1i (list 'ax_mp c1 'inot)))) 'wr_iteF)
+    (list 'ax_mp (list 'ax_mp 'tru (list '!! 'nexd 'w (list '!! 'nexd 'e (list 'La1i (list 'ax_mp c2 'inot))))) 'wr_iteF))));
+--| A word argument's value is read from its frame cell
+theorem bkK_argW (L D: class) (c0: set) (J M T: class) (g w s m y v x: set): $ bk_here L D c0 J M T g w s m ->
+  bk_arg L J M T y (ir_tWord ir_w64) -> ir_look g y v -> a64_rd m (bk_xa L (bk_en L J M T) y) x -> x = v $ =
+  (fresh (bkE 4 (list 'Lmpd (list 'sylc 'bk_hereArg (bkA 4 1) (bkA 4 2)) (list '!! 'opsElim 'v2 (list 'exp
+    (list 'mEqTrd (list 'sylc 'bk_rdFun (list 'anwl (bkA 4 4)) '(Lsyl anrr anr))
+      (list 'mEqTrd '(La1i bkK_encW)
+        (list 'Lsyl '(bi2i mSetEq) (list 'sylc 'ir_lookFun '(Lsyl anl anr) (list 'anwl (bkA 4 3)))))))))));
 theorem bkK_al2exx {x y: set} (a: wff x y) (c: wff): $ A. x A. y (a -> c) -> E. x E. y a -> c $ =
   '(Lsyl (!! bkK_al2ex x) (alimi (!! bkK_al2ex y)));
 theorem bkK_shr (L D: class) (c0 tr p r m t k j M T q: set) (K: class) {r2 q2 t2: set}: $ bk_ok L D ->

@@ -1,0 +1,17 @@
+import "sCallG.mm1";
+
+--| The caller's layout below the new frame survives the frame record writes and the zero fill
+do {
+  (def (fgk-tabn k) (nth {k - 1} '(1 2 3 4 5 6)))
+  (def (fgk-agrU k) (irt-app 'fg_agrUp (irt-pj 15 k) (irt-pj 15 8) (irt-pj 15 11) (irt-pj 15 12) (irt-pj 15 13) (irt-pj 15 14)
+    (list 'La1i (list 'ax_mp (ir_numNe (fgk-tabn k) 0) 'absurd)) (list 'a1d (list 'Lsyl 'orr (list 'Lsyl 'anr (irt-pj 15 15))))))
+  (def (fgk-agrT k acc) (if {k > 6} acc
+    (fgk-agrT {k + 1} (irt-app 'fg_agrTrans acc (fgk-agrU k)))))
+};
+theorem fgk_agr6 (w d1 d2 d3 d4 d5 d6 e: set) (J X1 X2 X3 X4 X5 X6 P N Lo Hi Clo Chi: class):
+  $ fe_up w fe_hK J X1 d1 -> fe_up d1 fe_hN J X2 d2 -> fe_up d2 fe_hB J X3 d3 -> fe_up d3 fe_hF J X4 d4 ->
+    fe_up d4 fe_hU J X5 d5 -> fe_up d5 fe_hC1 J X6 d6 -> fg_same d6 e P N -> pNat J -> pNat P -> pNat N ->
+    pNat Lo -> pNat Hi -> pNat Clo -> pNat Chi -> ws_le Hi P /\ ws_le Chi J -> fg_agr w e Lo Hi Clo Chi $ =
+  (fresh (irt-expn 15 (irt-app 'fg_agrTrans (fgk-agrT 2 (fgk-agrU 1))
+    (irt-app 'fg_agrSame (irt-pj 15 7) (irt-pj 15 9) (irt-pj 15 10) (irt-pj 15 11) (irt-pj 15 12)
+      (list 'Lsyl 'orl (list 'Lsyl 'anl (irt-pj 15 15)))))));
