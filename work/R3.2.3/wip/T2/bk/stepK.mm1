@@ -218,6 +218,65 @@ theorem bkK_xaLt (L D J M T Y: class) (x: set): $ bk_ok L D -> bk_arg L J M T x 
   (fresh (bkE 3 (list 'Lmpd (bkA 3 2) (list '!! 'opsElim 'n (list 'exp (list 'Lmpd '(Lsyl anrl anr) (list '!! 'opsElim 'd (list 'exp
     (list 'iand (list 'mpbird (list 'Lsyl 'bNatCong xa) (list 'Lsyl 'anl cl))
       (list 'mpbird (list 'Lsyl 'word_ltCongL xa) (list 'Lsyl 'anr cl)))))))))))))))))));
+--| The invariant parts follow the memory `m` (a set variable)
+theorem bkK_k_a64_rd_0 (A X Xc Yc: class): $ Xc = Yc -> (a64_rd Xc A X <-> a64_rd Yc A X) $ = (bkLc-cong 'a64_rd 0);
+do { (bkLc-lemma! 'a64_rd 'bkK_k_a64_rd_0 #undef #undef) };
+theorem bkK_k_x_seq_0 (Xc Yc: class): $ Xc = Yc -> (x_seq Xc <-> x_seq Yc) $ = (bkLc-cong 'x_seq 0);
+do { (bkLc-lemma! 'x_seq 'bkK_k_x_seq_0) };
+theorem bkK_mM (L D: class) (m m2: set): $ m = m2 -> (bk_mem L D m <-> bk_mem L D m2) $ = (bkLc-cong 'bk_mem 2);
+theorem bkK_frM (L D J M T: class) (g m m2: set): $ m = m2 -> (bk_frame L D J M T g m <-> bk_frame L D J M T g m2) $ =
+  (bkLc-cong 'bk_frame 6);
+do { (bkLc-lemma! 'bk_frame #undef #undef #undef #undef #undef #undef 'bkK_frM) };
+theorem bkK_woM (L D: class) (w m m2: set): $ m = m2 -> (bk_world L D w m <-> bk_world L D w m2) $ = (bkLc-cong 'bk_world 3);
+do { (bkLc-lemma! 'bk_world #undef #undef #undef 'bkK_woM) };
+theorem bkK_heM (L D: class) (c0: set) (J M T: class) (g w s m m2: set): $ m = m2 ->
+  (bk_here L D c0 J M T g w s m <-> bk_here L D c0 J M T g w s m2) $ = (bkLc-cong 'bk_here 9);
+do { (bkLc-lemma! 'bk_here #undef #undef #undef #undef #undef #undef #undef #undef #undef 'bkK_heM) };
+theorem bkK_pMem (L D: class) (c0: set) (J M T Q: class) (r m m2: set): $ m = m2 ->
+  (bk_phMem L D c0 J M T Q r m <-> bk_phMem L D c0 J M T Q r m2) $ = (bkLc-cong 'bk_phMem 8);
+theorem bkK_pImm (L D: class) (c0: set) (J M T Q: class) (r m m2: set): $ m = m2 ->
+  (bk_phImm L D c0 J M T Q r m <-> bk_phImm L D c0 J M T Q r m2) $ = (bkLc-cong 'bk_phImm 8);
+theorem bkK_pBin (L D: class) (c0: set) (J M T Q: class) (r m m2: set): $ m = m2 ->
+  (bk_phBin L D c0 J M T Q r m <-> bk_phBin L D c0 J M T Q r m2) $ = (bkLc-cong 'bk_phBin 8);
+theorem bkK_pExit (L D: class) (c0: set) (J M T Q: class) (r m m2: set): $ m = m2 ->
+  (bk_phExit L D c0 J M T Q r m <-> bk_phExit L D c0 J M T Q r m2) $ = (bkLc-cong 'bk_phExit 8);
+theorem bkK_pJmp (L D: class) (c0: set) (J M T Q: class) (r m m2: set): $ m = m2 ->
+  (bk_phJmp L D c0 J M T Q r m <-> bk_phJmp L D c0 J M T Q r m2) $ = (bkLc-cong 'bk_phJmp 8);
+theorem bkK_pBr (L D: class) (c0: set) (J M T Q: class) (r m m2: set): $ m = m2 ->
+  (bk_phBr L D c0 J M T Q r m <-> bk_phBr L D c0 J M T Q r m2) $ = (bkLc-cong 'bk_phBr 8);
+do { (bkLc-lemma! 'bk_phImm #undef #undef #undef #undef #undef #undef #undef #undef 'bkK_pImm)
+  (bkLc-lemma! 'bk_phBin #undef #undef #undef #undef #undef #undef #undef #undef 'bkK_pBin)
+  (bkLc-lemma! 'bk_phMem #undef #undef #undef #undef #undef #undef #undef #undef 'bkK_pMem)
+  (bkLc-lemma! 'bk_phExit #undef #undef #undef #undef #undef #undef #undef #undef 'bkK_pExit)
+  (bkLc-lemma! 'bk_phJmp #undef #undef #undef #undef #undef #undef #undef #undef 'bkK_pJmp)
+  (bkLc-lemma! 'bk_phBr #undef #undef #undef #undef #undef #undef #undef #undef 'bkK_pBr) };
+theorem bkK_phM (L D: class) (c0: set) (K: class) (r m m2: set): $ m = m2 ->
+  (bk_ph L D c0 K r m <-> bk_ph L D c0 K r m2) $ = (bkLc-cong 'bk_ph 5);
+--| A rip inside the code is a word below `2^31`
+theorem bkK_31w (X: class): $ pNat X -> paLT X u80000000 -> x_word X $ =
+  '(exp @ iand anl @ bkS_Tsyl3 ordTrans anl anr (La1i ,(bkM-lt 2147483648 18446744073709551616)));
+theorem bkK_ripLt (L D K J: class): $ bk_ok L D -> pNat K -> paLT K (bk_total L) -> pNat J -> paLT J bk_ten ->
+  pNat (pAdd (bk_addr K) J) /\ paLT (pAdd (bk_addr K) J) u80000000 $ =
+  (let ([(h n) (bkA 5 n)])
+  (let ([na (list 'Lsyl 'bk_addrNat (h 2))])
+  (let ([ca0 (list 'bkS_Tsyl3 'bkK_caLt (h 1) '(La1i pZeroNat)
+          (list 'La1i (bkMp 'wrW_ltAddR 'pZeroNat '(ax_mp bkL_lenNat bkMe_mulNat) (bkM-lt 0 64))))]
+        [nx (list 'sylc 'pAddNat na (h 4))] [xy (list 'bkS_Tsyl3 'wrW_ltAddL (h 4) na (h 5))])
+  (bkE 5 (list 'iand nx
+    (list 'bkS_Tsyl3 'ordTrans nx
+      (list 'Lmpd (bkS_nApp 'bk_addrLt (list (h 1) (h 2) (h 3))) (list 'eord
+        (list 'exp (list 'bkS_Tsyl3 'ordTrans (list 'anwl nx) (list 'anwl xy) 'anr))
+        (list 'exp (list 'mpbid (list 'Lsyl 'ordLtCongR 'anr) (list 'anwl xy)))))
+      (list 'Lsyl 'anr ca0)))))));
+--| A load slot `MOV G, [A]`: the phase after it holds for every loaded value
+theorem bkK_k_x_state_0 (P R Xc Yc: class): $ Xc = Yc -> (x_state Xc P R <-> x_state Yc P R) $ = (bkLc-cong 'x_state 0);
+theorem bkK_impc (a b c: wff): $ (a -> b -> c) -> a /\ b -> c $ = '(exp @ Lmpd (Lsyl anr anr) @ Lmpd (Lsyl anl anr) anl);
+theorem bkK_al2ex2 {x: set} (a b: wff x) (c: wff): $ A. x (a -> b -> c) -> E. x (a /\ b) -> c $ =
+  '(Lsyl (!! bkK_al2ex x) (alimi bkK_impc));
+theorem bkK_ldSt (M N R S G A: class) {x j: set}: $ x_seq M -> x_word N -> A. j (word_below (ms u10) j -> x_word (x_reg R j)) ->
+  E. x (a64_rd M A x /\ x_movEffect R S G x) -> x_state M N S $ =
+  (fresh (bkE 3 (list '!! 'opsElim 'x (list 'exp (bkS_nApp 'bkK_stMov (list (list 'anwl (bkA 3 1)) (list 'anwl (bkA 3 2))
+    (list 'anwl (bkA 3 3)) '(Lsyl bk_rdWord (Lsyl anl anr)) '(Lsyl anr anr)))))));
 theorem bkK_stSame (M N R S: class) {j: set}: $ x_seq M -> x_word N -> A. j (word_below (ms u10) j -> x_word (x_reg R j)) ->
   S = R -> x_state M N S $ =
   (let ([(h k) (bkA 4 k)])
