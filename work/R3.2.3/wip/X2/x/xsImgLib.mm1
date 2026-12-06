@@ -2,13 +2,7 @@ import "xsLib.mm1";
 import "../bk/main.mm1";
 
 --| `(xg-pf e)`: `xs-pf` with the tags `(MUL a b)` `a * b = ..` and `(EV e)` `e = v` for a closed numeral expression
-do {
-  (def (xg-pre e) (if (not (pair? e)) e (if (null? e) e
-    (if (== (hd e) 'MUL) (bkM-mul (nth 1 e) (nth 2 e))
-    (if (== (hd e) 'EV) (nth 1 (xs-ev (nth 1 e)))
-      (map xg-pre e))))))
-  (def (xg-pf e) (xs-pf (xg-pre e)))
-};
+do { (def (xg-pf e) (xs-pf (xg-pre e))) };
 
 --| Slot counts at node terms built from sets: `(xz-pf specs mk)` takes sets `v = V` (`specs` = `((v sV) ..)`) and
 --| `(mk h)` the proof in the context, `(h i)` proving `v_i = V_i` there
@@ -72,3 +66,69 @@ theorem xs_szBr (L J M T X B C: class) (sX: $ ir_isSet X $) (sB: $ ir_isSet B $)
   (hn: $ bk_node L J M T = ir_br X B C $): $ bk_size L J M T = Tb0 (Tb1 u1) $ =
   (xz-pf '((x sX) (b sB) (c sC)) (fn (h)
     (list 'Lsyl 'bk_sizeBr (xz-node '(ir_br (cv x) (cv b) (cv c)) (list (list 'x (h 1)) (list 'b (h 2)) (list 'c (h 3)))))));
+
+--| Registers below 8: no REX bit, the low three bits are the register
+theorem xs_k_bk_hi (A B: class): $ A = B -> bk_hi A = bk_hi B $ = (xic-cong 'bk_hi 0);
+theorem xs_k_bk_lo (A B: class): $ A = B -> bk_lo A = bk_lo B $ = (xic-cong 'bk_lo 0);
+theorem xs_hiLt (G: class) (l: $ paLT G u8 $): $ bk_hi G = mz $ = '(ax_mp l wr_iteT);
+theorem xs_loLt (G: class) (n: $ pNat G $) (h: $ bk_hi G = mz $): $ bk_lo G = G $ =
+  '(ax_mp (iani n (Teqtr (Taddeq1 (Teqtr (Tmuleq2 h) (Tmul0 tu8))) (Tadd01 n))) bkMe_loEq);
+--| `(xg-ev e)`: `(v p)` with `p` proving `e = v` for the binary numeral `v`, through `pAdd`, `pMul`, `ms`, `wr_lo`,
+--| `wr_hi`, `bk_hi`, `bk_lo` (registers below 8) and unfolded definitions
+do {
+  (def (xg-ev e) (let ([e (if (atom? e) (list e) e)]) (let ([f (hd e)])
+    (if (== f 'mz) (list 0 'mEqId)
+    (if (== f 'cz) (list 0 '(Teqcom xi_mzCz))
+    (if (== f 'Tb0) (let ([r (xg-ev (nth 1 e))]) (list {2 * (hd r)} (list 'Tb0eq (nth 1 r))))
+    (if (== f 'Tb1) (let ([r (xg-ev (nth 1 e))]) (list {{2 * (hd r)} + 1} (list 'Tb1eq (nth 1 r))))
+    (if (or (== f 'ms) (== f 'cS)) (let ([r (xg-ev (nth 1 e))])
+        (list {(hd r) + 1} (list 'Teqtr (list 'Tsuceq (nth 1 r)) (bkM-suc (hd r)))))
+    (if (== f 'pAdd) (let ([a (xg-ev (nth 1 e))] [b (xg-ev (nth 2 e))])
+        (list {(hd a) + (hd b)} (list 'Teqtr (list 'pAddEq (nth 1 a) (nth 1 b)) (bkM-add (hd a) (hd b)))))
+    (if (== f 'pMul) (let ([a (xg-ev (nth 1 e))] [b (xg-ev (nth 2 e))])
+        (list {(hd a) * (hd b)} (list 'Teqtr (list 'pMulEq (nth 1 a) (nth 1 b)) (bkM-mul (hd a) (hd b)))))
+    (if (or (== f 'wr_lo) (== f 'wr_hi)) (let ([r (xg-ev (nth 1 e))]) (let ([n (hd r)])
+        (let ([lo {n % 256}] [hi {n // 256}])
+        (let ([dm (list 'wr_divmodEq (bkM-nat lo) (bkM-lt lo 256) (bkM-nat hi)
+                  (list 'Teqtr (list 'Taddeq2 (bkM-mul 256 hi)) (bkM-add lo {256 * hi})))])
+        (if (== f 'wr_lo) (list lo (list 'Teqtr (list 'wrCode_loCong (nth 1 r)) (list 'ax_mp dm 'anl)))
+          (list hi (list 'Teqtr (list 'wrCode_hiCong (nth 1 r)) (list 'ax_mp dm 'anr))))))))
+    (if (== f 'bk_hi) (let ([r (xg-ev (nth 1 e))])
+        (list 0 (list 'Teqtr (list 'xs_k_bk_hi (nth 1 r)) (list 'xs_hiLt (bkM-lt (hd r) 8)))))
+    (if (== f 'bk_lo) (let ([r (xg-ev (nth 1 e))])
+        (list (hd r) (list 'Teqtr (list 'xs_k_bk_lo (nth 1 r))
+          (list 'xs_loLt (bkM-nat (hd r)) (list 'xs_hiLt (bkM-lt (hd r) 8))))))
+      (xg-ev (sem-unfold f (tl e))))))))))))))))
+  (def (xg-pre e) (if (not (pair? e)) e (if (null? e) e
+    (if (== (hd e) 'MUL) (bkM-mul (nth 1 e) (nth 2 e))
+    (if (== (hd e) 'EV) (nth 1 (xg-ev (nth 1 e)))
+      (map xg-pre e))))))
+};
+--| Slot encodings as octet trees, given their octets
+theorem xs_k4_0 (B C D A1 A2: class): $ A1 = A2 -> bk_4 A1 B C D = bk_4 A2 B C D $ = (xic-cong 'bk_4 0);
+theorem xs_k4_1 (B C D A1 A2: class): $ A1 = A2 -> bk_4 B A1 C D = bk_4 B A2 C D $ = (xic-cong 'bk_4 1);
+theorem xs_k4_2 (B C D A1 A2: class): $ A1 = A2 -> bk_4 B C A1 D = bk_4 B C A2 D $ = (xic-cong 'bk_4 2);
+theorem xs_k4_3 (B C D A1 A2: class): $ A1 = A2 -> bk_4 B C D A1 = bk_4 B C D A2 $ = (xic-cong 'bk_4 3);
+theorem xs_b4 (A B C D A2 B2 C2 D2: class) (ha: $ A = A2 $) (hb: $ B = B2 $) (hc: $ C = C2 $) (hd: $ D = D2 $):
+  $ bk_4 A B C D = bk_4 A2 B2 C2 D2 $ = '(Teqtr (xs_k4_0 ha) (Teqtr (xs_k4_1 hb) (Teqtr (xs_k4_2 hc) (xs_k4_3 hd))));
+theorem xs_eAbsI (O G A M B0 B1 B2 B3: class) (hm: $ pAdd (pMul u8 G) u4 = M $) (h0: $ wr_lo A = B0 $)
+  (h1: $ wr_lo (wr_hi A) = B1 $) (h2: $ wr_lo (wr_hi (wr_hi A)) = B2 $) (h3: $ wr_lo (wr_hi (wr_hi (wr_hi A))) = B3 $):
+  $ bk_eAbs O G A = bytes_cat (bytes_cat (bk_4 x_rexW O M (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 u1)))))) u4 (bk_4 B0 B1 B2 B3)) u8 (bk_pad u2) $ =
+  '(xi_k_bytes_cat_0 (Teqtr (xi_k_bytes_cat_0 (xs_k4_2 hm)) (xi_k_bytes_cat_2 (xs_b4 h0 h1 h2 h3))));
+theorem xs_le64I (X B0 B1 B2 B3 B4 B5 B6 B7: class) (h0: $ wr_lo X = B0 $) (h1: $ wr_lo (wr_hi X) = B1 $)
+  (h2: $ wr_lo (wr_hi (wr_hi X)) = B2 $) (h3: $ wr_lo (wr_hi (wr_hi (wr_hi X))) = B3 $)
+  (h4: $ wr_lo (wr_hi (wr_hi (wr_hi (wr_hi X)))) = B4 $) (h5: $ wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X))))) = B5 $)
+  (h6: $ wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))) = B6 $)
+  (h7: $ wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))) = B7 $):
+  $ wr_le64 X = bytes_cat (bk_4 B0 B1 B2 B3) u4 (bk_4 B4 B5 B6 B7) $ =
+  '(Teqtr (xi_k_bytes_cat_0 (xs_b4 h0 h1 h2 h3)) (xi_k_bytes_cat_2 (xs_b4 h4 h5 h6 h7)));
+theorem xs_eMovII (G X B0 B1 W: class) (h0: $ a64_rex mz (bk_hi G) = B0 $) (h1: $ pAdd x_movRax (bk_lo G) = B1 $)
+  (hw: $ wr_le64 X = W $): $ bk_eMovI G X = bytes_cat (bytes_cat (bytes_one B0) u1 (bytes_one B1)) u2 W $ =
+  '(Teqtr (xi_k_bytes_cat_0 (Teqtr (xi_k_bytes_cat_0 (xi_k_bytes_one_0 h0)) (xi_k_bytes_cat_2 (xi_k_bytes_one_0 h1))))
+    (xi_k_bytes_cat_2 hw));
+theorem xs_e3I (B C D B2 D2: class) (hb: $ B = B2 $) (hd: $ D = D2 $): $ bk_e3 B C D =
+  bytes_cat (bytes_cat (bytes_cat (bytes_one B2) u1 (bytes_one C)) u2 (bytes_one D2)) (Tb1 u1) (bk_pad (Tb1 (Tb1 u1))) $ =
+  '(xi_k_bytes_cat_0 (Teqtr (xi_k_bytes_cat_0 (xi_k_bytes_cat_0 (xi_k_bytes_one_0 hb))) (xi_k_bytes_cat_2 (xi_k_bytes_one_0 hd))));
+--| A numeral evaluation test
+theorem xs_evTest: $ wr_lo (wr_hi (pAdd (pMul u8 x_rdi) (a64_rex mz (bk_hi x_rcx)))) = mz $ =
+  (xs-pf (xg-pre '(EV (wr_lo (wr_hi (pAdd (pMul (u8) (x_rdi)) (a64_rex (mz) (bk_hi (x_rcx)))))))));

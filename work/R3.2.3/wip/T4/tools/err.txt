@@ -1,0 +1,75 @@
+error: expecting ';'
+   --> build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:454:126
+    |
+454 |     (list '!! 'iald 'p2 (list '!! 'iald 'r2 (list '!! 'iald 'm2 (list 'exp (list '!! 'iald 't3 (list 'exp INV)))))))))))))))));
+    |                                                                                                                              ^
+    |
+error: Reference to unbound variable 'foldr'
+   --> build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:402:67
+    |
+402 |   bk_phImm L D c0 J M T Q r m -> bk_phImm L D c0 J M T Q r2 m $ = (bkP4-z0 '(f a k g w s v) '(orl));
+    |                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:398:34: error occurred here
+
+error: Reference to unbound variable 'foldr'
+   --> build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:404:67
+    |
+404 |   bk_phBin L D c0 J M T Q r m -> bk_phBin L D c0 J M T Q r2 m $ = (bkP4-z0 '(f x y k g w s va vb) '(orl orl orl orl));
+    |                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:398:34: error occurred here
+
+error: Reference to unbound variable 'foldr'
+   --> build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:406:67
+    |
+406 |   bk_phMem L D c0 J M T Q r m -> bk_phMem L D c0 J M T Q r2 m $ = (bkP4-z0 '(f a k e x y g w s vt vi) '(orl orl orl orl orl));
+    |                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:398:34: error occurred here
+
+error: Reference to unbound variable 'foldr'
+   --> build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:408:69
+    |
+408 |   bk_phExit L D c0 J M T Q r m -> bk_phExit L D c0 J M T Q r2 m $ = (bkP4-z0 '(x g w s c) '(orl orl));
+    |                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:398:34: error occurred here
+
+error: Reference to unbound variable 'foldr'
+   --> build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:410:65
+    |
+410 |   bk_phBr L D c0 J M T Q r m -> bk_phBr L D c0 J M T Q r2 m $ = (bkP4-z0 '(x b d g w s c) '(orl orl orl orl orl));
+    |                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:398:34: error occurred here
+
+error: Reference to unbound variable 'foldr'
+   --> build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:419:11
+    |
+419 |   (fresh (foldr '(x a S g w s v) (list 'exp (list 'iand '(Lsyl anl anr) (list 'iand '(Lsyl anrl anr) (list 'Lsyl 'orl
+    |           ^^^^^
+    |
+
+error: Reference to unbound variable 'foldr'
+   --> build/dev.XrWH8y/R3.2.3/bk/stepCtl.mm1:430:11
+    |
+430 |   (fresh (foldr '(j M T q) (list 'iand 'anl (list 'Lmpd 'anr (list 'orimd (list 'orimd (Z 'bkP4_z0Imm) (Z 'bkP4_z0Bin))
+    |           ^^^^^
+    |
+
+3 sorts, 989 term/def, 6048 ax/thm
+warning: theorem bkP4_z0Imm contains sorry
+
+warning: theorem bkP4_z0Bin contains sorry
+
+warning: theorem bkP4_z0Mem contains sorry
+
+warning: theorem bkP4_z0Exit contains sorry
+
+warning: theorem bkP4_z0Br contains sorry
+
+warning: theorem bkP4_z0Jmp contains sorry
+
+warning: theorem bkP4_ph0 contains sorry
+

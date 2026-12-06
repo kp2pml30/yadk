@@ -1,9 +1,3 @@
-error: expecting ';'
-   --> build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:114:99
-    |
-114 |     (iand (bytes_catFin (La1i pZeroNat) Teqcom) (mpbird word_ltCongL (La1i ,(xiLt 0 1))))))))))))));
-    |                                                                                                   ^
-    |
 elab xiImg.mm1
 elab xsLib.mm1
 elab elf.mm1
@@ -428,84 +422,13 @@ elabbed r311.mm1
 elabbed prog.mm1
 elabbed elf.mm1
 elabbed xiImg.mm1
-error: unknown theorem/hypothesis 'xg_padOne'
-   --> build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:121:44
+error: ?a: {set}
+   --> build/dev.BvUgFm/R3.2.3/x/xiImg.mm1:229:80
     |
-121 | theorem xg_pad2: $ bk_pad u2 = xc_pad2 $ = (xg-pad 2);
-    |                                            ^^^^^^^^^^
+229 | theorem xg_ehdr: $ bk_patch wr_ehdr = xc_ehdr $ = '(xg_ext xg_sEhdrP xg_sEhdrC xg_ehdrAg);
+    |                                                                                ^^^^^^^^^
     |
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: error occurred here
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:121:44: (refine-extra-args)
-    = note: build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:121:44: (refine-extra-args)
 
-error: unknown theorem/hypothesis 'xg_padOne'
-   --> build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:122:56
-    |
-122 | theorem xg_pad6: $ bk_pad (Tb0 (Tb1 u1)) = xc_pad6 $ = (xg-pad 6);
-    |                                                        ^^^^^^^^^^
-    |
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: error occurred here
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:122:56: (refine-extra-args)
-    = note: build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:122:56: (refine-extra-args)
-
-error: unknown theorem/hypothesis 'xg_padOne'
-   --> build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:123:56
-    |
-123 | theorem xg_pad7: $ bk_pad (Tb1 (Tb1 u1)) = xc_pad7 $ = (xg-pad 7);
-    |                                                        ^^^^^^^^^^
-    |
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: error occurred here
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:123:56: (refine-extra-args)
-    = note: build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:123:56: (refine-extra-args)
-
-error: unknown theorem/hypothesis 'xg_padOne'
-   --> build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:124:44
-    |
-124 | theorem xg_pad8: $ bk_pad u8 = xc_pad8 $ = (xg-pad 8);
-    |                                            ^^^^^^^^^^
-    |
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: error occurred here
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
-    = note: build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:124:44: (refine-extra-args)
-    = note: build/dev.1AfgJk/R3.2.3/x/xiImg.mm1:124:44: (refine-extra-args)
-
-3 sorts, 3124 term/def, 8056 ax/thm
-warning: theorem xg_pad2 contains sorry
-
-warning: theorem xg_pad6 contains sorry
-
-warning: theorem xg_pad7 contains sorry
-
-warning: theorem xg_pad8 contains sorry
+3 sorts, 3133 term/def, 8186 ax/thm
+warning: theorem xg_ehdr contains sorry
 
