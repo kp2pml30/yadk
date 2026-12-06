@@ -100,8 +100,8 @@ theorem xs_effSet (L J M T E X Y Z K: class) (sE: $ ir_isSet E $) (sX: $ ir_isSe
     (list 'iani 'hn (xs-ex b3 '(E) '(sE) (list 'iani 'mEqId
       (xs-ex (nth 2 (xs-under b3 '(e) '(E))) '(X Y Z) '(sX sY sZ) '(iani mEqId (iani ax (iani ay az))))))))));
 theorem xs_endExit (L J M T X: class) (sX: $ ir_isSet X $) (hn: $ bk_node L J M T = ir_exit X $)
-  (ax: $ bk_arg L J M T X (ir_tWord ir_w1) $): $ bk_endOk L J M T $ =
-  (fresh (list 'ax_mp (xs-ex (nth 1 (xs-dbody 'bk_endOk)) '(X) '(sX) '(iani hn ax)) 'orl));
+  (ax: $ bk_arg L J M T X (ir_tWord ir_w1) $) (hf: $ ~ paLT bk_fs (bk_en L J M T) $): $ bk_endOk L J M T $ =
+  (fresh (list 'ax_mp (xs-ex (nth 1 (xs-dbody 'bk_endOk)) '(X) '(sX) '(iani hn (iani ax hf))) 'orl));
 theorem xs_endJmp (L J M T X A S: class) (sX: $ ir_isSet X $) (sA: $ ir_isSet A $) (sS: $ ir_isSet S $)
   (hn: $ bk_node L J M T = ir_jmp X A $) (ax: $ bk_arg L J M T X (ir_tCode S) $) (hl: $ bk_list A (bk_len S) $)
   (hf: $ ~ paLT bk_fs (pAdd (bk_en L J M T) (bk_len S)) $)
@@ -112,12 +112,13 @@ theorem xs_endJmp (L J M T X A S: class) (sX: $ ir_isSet X $) (sA: $ ir_isSet A 
     (xs-ex (nth 2 (xs-under b '(x a) '(X A))) '(S) '(sS) '(iani ax (iani (iani hl hf) hall))))) 'orr)));
 theorem xs_grpMid (L D J M: class) (h: $ bk_midOk L D J M mz $): $ bk_grpOk L D J M $ = (fresh '(ax_mp h orl));
 theorem xs_grpBr (L D J M X B C G: class) (sX: $ ir_isSet X $) (sB: $ ir_isSet B $) (sC: $ ir_isSet C $) (nG: $ pNat G $)
-  (hn: $ bk_node L J M mz = ir_br X B C $) (ax: $ bk_arg L J M mz X (ir_tWord ir_w1) $) (hg: $ bk_glen L J M G $)
+  (hn: $ bk_node L J M mz = ir_br X B C $) (ax: $ bk_arg L J M mz X (ir_tWord ir_w1) $)
+  (hf: $ ~ paLT bk_fs (bk_en L J M mz) $) (hg: $ bk_glen L J M G $)
   (ht: $ A. t (word_below G t -> paLT mz t -> (ms t = G /\ bk_endOk L J M t) \/ (paLT (ms t) G /\ bk_midOk L D J M t)) $):
   $ bk_grpOk L D J M $ =
   (let ([b (nth 2 (xs-dbody 'bk_grpOk))])
-  (fresh (list 'ax_mp (xs-ex b '(X B C) '(sX sB sC) (list 'iani '(iani hn ax)
-    (xs-ex (nth 2 (xs-under b '(x b c) '(X B C))) '(G) '((xi_natSet nG)) '(iani hg ht)))) 'orr)));
+  (fresh (list 'ax_mp (xs-ex b '(X B C) '(sX sB sC) (list 'iani '(iani hn ax) (list 'iani 'hf
+    (xs-ex (nth 2 (nth 2 (xs-under b '(x b c) '(X B C)))) '(G) '((xi_natSet nG)) '(iani hg ht))))) 'orr)));
 theorem xs_glenI (L J M G Tl: class) (hb: $ bk_isBr (bk_node L J M mz) $) (nG: $ pNat G $) (lt: $ paLT u1 G $)
   (nT: $ pNat Tl $) (eT: $ ms Tl = G $) (he: $ bk_isEnd (bk_node L J M Tl) $)
   (hall: $ A. t (word_below G t -> paLT mz t -> ms t = G \/ bk_isOp (bk_node L J M t) \/ bk_isEff (bk_node L J M t)) $):
@@ -350,6 +351,8 @@ theorem xs_ltFs (E B: class) (hb: $ E = B $) (lt: $ paLT B bk_fs $): $ paLT E bk
 theorem xs_nfs (E1 E2 B K X: class) (hb: $ E1 = B $) (hk: $ E2 = K $) (h: $ pAdd B K = X $) (nX: $ pNat X $)
   (lt: $ paLT X bk_fs $): $ ~ paLT bk_fs (pAdd E1 E2) $ =
   '(mt (bi1i (ordLtCongR (Teqtr (pAddEq hb hk) h))) (ax_mp lt (ax_mp nX xs_asym)));
+theorem xs_nfs1 (E B: class) (hb: $ E = B $) (nB: $ pNat B $) (lt: $ paLT B bk_fs $): $ ~ paLT bk_fs E $ =
+  '(mt (bi1i (ordLtCongR hb)) (ax_mp lt (ax_mp nB xs_asym)));
 theorem xs_ballK {t: set} (K K2: class) (P: wff t) (e: $ K = K2 $) (h: $ A. t (word_below K t -> P) $):
   $ A. t (word_below K2 t -> P) $ =
   '(ax_mp h @ alimi @ exp @ Lmpd (Lsyl (iand anl (mpbird (La1i (ordLtCongR e)) anr)) anr) anl);

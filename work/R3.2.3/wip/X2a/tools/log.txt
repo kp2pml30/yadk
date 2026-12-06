@@ -1,0 +1,521 @@
+error: expecting ';'
+   --> build/dev.9bow8O/R3.2.3/x/xiImg.mm1:114:118
+    |
+114 |     (list 'iand '(bytes_catFin (La1i pZeroNat) Teqcom) (list 'mpbird 'word_ltCongL (list 'La1i (xiLt 0 1))))))))))))));
+    |                                                                                                                      ^
+    |
+elab xiImg.mm1
+elab xsLib.mm1
+elab elf.mm1
+elab xiLib.mm1
+elab prog.mm1
+elab table.mm1
+elab main.mm1
+elab r311.mm1
+elab inv.mm1
+elab sNode.mm1
+elab bkLcong.mm1
+elab encM.mm1
+elab run.mm1
+elab accept.mm1
+elab xsim.mm1
+elab xworld.mm1
+elab defs.mm1
+elab sSrc.mm1
+elab sem.mm1
+elab stepOp.mm1
+elab stepMem.mm1
+elab stepCtl.mm1
+elab defs.mm1
+elab run.mm1
+elab xfacts.mm1
+elab xprog.mm1
+elab model.mm1
+elab irTyping.mm1
+elab laws.mm1
+elab writer.mm1
+elab irCat.mm1
+elab flow.mm1
+elab exec.mm1
+elab stepK.mm1
+elab zf1b.mm1
+elab verified.mm1
+elab runA.mm1
+elab runB.mm1
+elab runC.mm1
+elab runD.mm1
+elab valid.mm1
+elab xcompile.mm1
+elab xblocks.mm1
+elab sim.mm1
+elab slice.mm1
+elab irSem.mm1
+elab irTsem.mm1
+elab helpers.mm1
+elab concrete.mm1
+elab laws.mm1
+elab pred.mm1
+elab image.mm1
+elab irData.mm1
+elab image.mm1
+elab sAx.mm1
+elab bkScong.mm1
+elab milestone.mm1
+elab tests.mm1
+elab control.mm1
+elab sumTransfer.mm1
+elab irReject.mm1
+elab irNegative.mm1
+elab irTables.mm1
+elab tableCall.mm1
+elab storeProgram.mm1
+elab frame.mm1
+elab runKit.mm1
+elab vocab.mm1
+elab enabled.mm1
+elab entry.mm1
+elab request.mm1
+elab immword.mm1
+elab rip.mm1
+elab run.mm1
+elab irWalk.mm1
+elab elementary.mm1
+elab sumDefs.mm1
+elab zrows.mm1
+elab empty.mm1
+elab order.mm1
+elab code.mm1
+elab irDefs.mm1
+elab dcell.mm1
+elab sTab.mm1
+elab trace.mm1
+elab example.mm1
+elab host.mm1
+elab numbers.mm1
+elab sumDen.mm1
+elab sumValid.mm1
+elab sum.mm1
+elab sumProg.mm1
+elab tableRules.mm1
+elab progress.mm1
+elab storeRead.mm1
+elab store.mm1
+elab kit.mm1
+elab bank.mm1
+elab machine.mm1
+elab loader.mm1
+elab host.mm1
+elab span.mm1
+elab decode.mm1
+elab fixture.mm1
+elab byte.mm1
+elab tags.mm1
+elab int.mm1
+elab sumLaws.mm1
+elab rows.mm1
+elab dispatch.mm1
+elab rem.mm1
+elab list.mm1
+elab table.mm1
+elab bridge.mm1
+elab states.mm1
+elab program.mm1
+elab validation.mm1
+elab path.mm1
+elab pair.mm1
+elab stateCore.mm1
+elab ops.mm1
+elab slots.mm1
+elab graph.mm1
+elab word2.mm1
+elab event.mm1
+elab shared.mm1
+elab host.mm1
+elab slice.mm1
+elab helpers.mm1
+elab widths.mm1
+elab word.mm1
+elab ring.mm1
+elab graph.mm1
+elab payload.mm1
+elab encoding.mm1
+elab le.mm1
+elab core.mm1
+elab succ.mm1
+elab ctrl.mm1
+elab step.mm1
+elab zf1a.mm1
+elab state.mm1
+elab event.mm1
+elab sets.mm1
+elab sequence.mm1
+elab address.mm1
+elab seq.mm1
+elab empty.mm1
+elab closure.mm1
+elab helpers.mm1
+elab power.mm1
+elab bridge.mm1
+elab base.mm1
+elab ind.mm1
+elab ops.mm1
+elab divmod.mm1
+elab logic.mm1
+elab pairs.mm1
+elab omega.mm1
+elab data.mm1
+elab mem.mm1
+elab mem.mm1
+elab model.mm1
+elab identify.mm1
+elab pairfun.mm1
+elab lookup.mm1
+elab one.mm1
+elab core.mm1
+elab class.mm1
+elab rules.mm1
+elab binders.mm1
+elab terms.mm1
+elab set.mm1
+elabbed set.mm1
+elab sets.mm1
+elab syntax.mm1
+elab le.mm1
+elab proof.mm1
+elab diagonal.mm1
+elab injective.mm1
+elab base.mm1
+elab nf.mm1
+elab base.mm1
+elab closure.mm1
+elabbed logic.mm1
+elab cong.mm1
+elab arith.mm1
+elab separation.mm1
+elab compare.mm1
+elab insert.mm1
+elab finite.mm1
+elab transport.mm1
+elabbed core.mm1
+elabbed sets.mm1
+elab list.mm1
+elab numbers.mm1
+elab stages.mm1
+elab function.mm1
+elab induction.mm1
+elab laws.mm1
+elab lift.mm1
+elabbed pairs.mm1
+elab all2.mm1
+elab peel.mm1
+elab equations.mm1
+elab arith.mm1
+elabbed omega.mm1
+elabbed succ.mm1
+elab ops.mm1
+elab bound.mm1
+elab invariant.mm1
+elabbed bridge.mm1
+elab basic.mm1
+elab fold.mm1
+elabbed induction.mm1
+elabbed injective.mm1
+elabbed insert.mm1
+elab core.mm1
+elab noconfusion.mm1
+elab recursion.mm1
+elabbed pairfun.mm1
+elabbed class.mm1
+elab boundary.mm1
+elab length.mm1
+elab unique.mm1
+elabbed finite.mm1
+elabbed recursion.mm1
+elabbed base.mm1
+elabbed base.mm1
+elabbed unique.mm1
+elabbed core.mm1
+elabbed bound.mm1
+elabbed noconfusion.mm1
+elabbed binders.mm1
+elabbed bridge.mm1
+elabbed peel.mm1
+elabbed fold.mm1
+elabbed nf.mm1
+elabbed word.mm1
+elabbed invariant.mm1
+elabbed rules.mm1
+elabbed equations.mm1
+elabbed ind.mm1
+elabbed sumLaws.mm1
+elabbed ops.mm1
+elabbed word2.mm1
+elabbed stages.mm1
+elabbed progress.mm1
+elabbed function.mm1
+elabbed separation.mm1
+elabbed stateCore.mm1
+elabbed mem.mm1
+elabbed compare.mm1
+elabbed diagonal.mm1
+elabbed state.mm1
+elabbed arith.mm1
+elabbed identify.mm1
+elabbed slots.mm1
+elabbed laws.mm1
+elabbed graph.mm1
+elabbed lift.mm1
+elabbed transport.mm1
+elabbed store.mm1
+elabbed int.mm1
+elabbed closure.mm1
+elabbed table.mm1
+elabbed sumDefs.mm1
+elabbed terms.mm1
+elabbed irDefs.mm1
+elabbed storeRead.mm1
+elabbed ops.mm1
+elabbed tableRules.mm1
+elabbed irData.mm1
+elabbed storeProgram.mm1
+elabbed sum.mm1
+elabbed graph.mm1
+elabbed sumProg.mm1
+elabbed irCat.mm1
+elabbed base.mm1
+elabbed frame.mm1
+elabbed irWalk.mm1
+elabbed tableCall.mm1
+elabbed ring.mm1
+elabbed irSem.mm1
+elabbed tags.mm1
+elabbed irTsem.mm1
+elabbed irTyping.mm1
+elabbed rem.mm1
+elabbed power.mm1
+elabbed sumDen.mm1
+elabbed order.mm1
+elabbed widths.mm1
+elabbed encoding.mm1
+elabbed sumValid.mm1
+elabbed sumTransfer.mm1
+elabbed irReject.mm1
+elabbed laws.mm1
+elabbed proof.mm1
+elabbed byte.mm1
+elabbed elementary.mm1
+elabbed dispatch.mm1
+elabbed irNegative.mm1
+elabbed irTables.mm1
+elabbed pred.mm1
+elabbed payload.mm1
+elabbed seq.mm1
+elabbed helpers.mm1
+elabbed empty.mm1
+elabbed rows.mm1
+elabbed host.mm1
+elabbed zrows.mm1
+elabbed sets.mm1
+elabbed lookup.mm1
+elabbed concrete.mm1
+elabbed empty.mm1
+elabbed laws.mm1
+elabbed one.mm1
+elabbed length.mm1
+elabbed slice.mm1
+elabbed verified.mm1
+elabbed model.mm1
+elabbed helpers.mm1
+elabbed closure.mm1
+elabbed event.mm1
+elabbed sequence.mm1
+elabbed address.mm1
+elabbed event.mm1
+elabbed boundary.mm1
+elabbed shared.mm1
+elabbed core.mm1
+elabbed loader.mm1
+elabbed basic.mm1
+elabbed decode.mm1
+elabbed ops.mm1
+elabbed immword.mm1
+elabbed helpers.mm1
+elabbed divmod.mm1
+elabbed all2.mm1
+elabbed host.mm1
+elabbed fixture.mm1
+elabbed le.mm1
+elabbed numbers.mm1
+elabbed entry.mm1
+elabbed list.mm1
+elabbed arith.mm1
+elabbed bank.mm1
+elabbed machine.mm1
+elabbed span.mm1
+elabbed code.mm1
+elabbed le.mm1
+elabbed enabled.mm1
+elabbed request.mm1
+elabbed image.mm1
+elabbed mem.mm1
+elabbed rip.mm1
+elabbed writer.mm1
+elabbed zf1a.mm1
+elabbed run.mm1
+elabbed pair.mm1
+elabbed slice.mm1
+elabbed numbers.mm1
+elabbed model.mm1
+elabbed list.mm1
+elabbed defs.mm1
+elabbed cong.mm1
+elabbed sem.mm1
+elabbed inv.mm1
+elabbed syntax.mm1
+elabbed sSrc.mm1
+elabbed data.mm1
+elabbed sNode.mm1
+elabbed encM.mm1
+elabbed ctrl.mm1
+elabbed sTab.mm1
+elabbed validation.mm1
+elabbed bkLcong.mm1
+elabbed sAx.mm1
+elabbed bkScong.mm1
+elabbed exec.mm1
+elabbed step.mm1
+elabbed table.mm1
+elabbed path.mm1
+elabbed xiLib.mm1
+elabbed host.mm1
+elabbed dcell.mm1
+elabbed xsLib.mm1
+elabbed tests.mm1
+elabbed image.mm1
+elabbed control.mm1
+elabbed program.mm1
+elabbed flow.mm1
+elabbed example.mm1
+elabbed states.mm1
+elabbed stepK.mm1
+elabbed trace.mm1
+elabbed milestone.mm1
+elabbed stepMem.mm1
+elabbed zf1b.mm1
+elabbed defs.mm1
+elabbed stepOp.mm1
+elabbed accept.mm1
+elabbed valid.mm1
+elabbed sim.mm1
+elabbed stepCtl.mm1
+elabbed xprog.mm1
+elabbed run.mm1
+elabbed xworld.mm1
+elabbed main.mm1
+elabbed xcompile.mm1
+elabbed vocab.mm1
+elabbed xblocks.mm1
+elabbed kit.mm1
+elabbed xfacts.mm1
+elabbed runKit.mm1
+elabbed runA.mm1
+elabbed runB.mm1
+elabbed runC.mm1
+elabbed runD.mm1
+elabbed run.mm1
+elabbed xsim.mm1
+elabbed r311.mm1
+elabbed prog.mm1
+elabbed elf.mm1
+elabbed xiImg.mm1
+error: disjoint variable violation at opsUseNat
+  (x, Q) -> (m, E. m (bytes_at (xg_dpre V C) m b /\ pAdd (pMul bk_ten T) m = i))
+  --> build/dev.9bow8O/R3.2.3/x/xiImg.mm1:83:29
+   |
+83 |     (!! eex c (!! eex j (!! opsUseNat m
+   |                             ^^^^^^^^^
+   |
+
+error: unknown theorem/hypothesis 'xg_padOne'
+   --> build/dev.9bow8O/R3.2.3/x/xiImg.mm1:121:44
+    |
+121 | theorem xg_pad2: $ bk_pad u2 = xc_pad2 $ = (xg-pad 2);
+    |                                            ^^^^^^^^^^
+    |
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: error occurred here
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R3.2.3/x/xiImg.mm1:121:44: (refine-extra-args)
+    = note: build/dev.9bow8O/R3.2.3/x/xiImg.mm1:121:44: (refine-extra-args)
+
+error: unknown theorem/hypothesis 'xg_padOne'
+   --> build/dev.9bow8O/R3.2.3/x/xiImg.mm1:122:56
+    |
+122 | theorem xg_pad6: $ bk_pad (Tb0 (Tb1 u1)) = xc_pad6 $ = (xg-pad 6);
+    |                                                        ^^^^^^^^^^
+    |
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: error occurred here
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R3.2.3/x/xiImg.mm1:122:56: (refine-extra-args)
+    = note: build/dev.9bow8O/R3.2.3/x/xiImg.mm1:122:56: (refine-extra-args)
+
+error: unknown theorem/hypothesis 'xg_padOne'
+   --> build/dev.9bow8O/R3.2.3/x/xiImg.mm1:123:56
+    |
+123 | theorem xg_pad7: $ bk_pad (Tb1 (Tb1 u1)) = xc_pad7 $ = (xg-pad 7);
+    |                                                        ^^^^^^^^^^
+    |
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: error occurred here
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R3.2.3/x/xiImg.mm1:123:56: (refine-extra-args)
+    = note: build/dev.9bow8O/R3.2.3/x/xiImg.mm1:123:56: (refine-extra-args)
+
+error: unknown theorem/hypothesis 'xg_padOne'
+   --> build/dev.9bow8O/R3.2.3/x/xiImg.mm1:124:44
+    |
+124 | theorem xg_pad8: $ bk_pad u8 = xc_pad8 $ = (xg-pad 8);
+    |                                            ^^^^^^^^^^
+    |
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: error occurred here
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R0.2b/library/logic.mm1:9:5: (refine-extra-args)
+    = note: build/dev.9bow8O/R3.2.3/x/xiImg.mm1:124:44: (refine-extra-args)
+    = note: build/dev.9bow8O/R3.2.3/x/xiImg.mm1:124:44: (refine-extra-args)
+
+3 sorts, 3124 term/def, 8044 ax/thm
+warning: theorem xg_codeR contains sorry
+
+warning: theorem xg_pad2 contains sorry
+
+warning: theorem xg_pad6 contains sorry
+
+warning: theorem xg_pad7 contains sorry
+
+warning: theorem xg_pad8 contains sorry
+

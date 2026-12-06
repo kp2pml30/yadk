@@ -123,7 +123,7 @@ def bk_midOk (L D J M T: class): wff = $ bk_opOk L D J M T \/ bk_effOk L J M T $
 --| `exit` of a bit, or a jump through a code value of signature `S` with arguments of the types of `S`: argument `t`
 --| of `k` becomes entry cell `k - 1 - t`
 def bk_endOk (L J M T: class) (.x .a .s .t .i .y .u: set): wff =
-  $ E. x (bk_node L J M T = ir_exit x /\ bk_arg L J M T x (ir_tWord ir_w1)) \/
+  $ E. x (bk_node L J M T = ir_exit x /\ (bk_arg L J M T x (ir_tWord ir_w1) /\ ~ paLT bk_fs (bk_en L J M T))) \/
     E. x E. a (bk_node L J M T = ir_jmp x a /\ E. s (bk_arg L J M T x (ir_tCode s) /\
       ((bk_list a (bk_len s) /\ ~ paLT bk_fs (pAdd (bk_en L J M T) (bk_len s))) /\
        A. t A. i (word_below (bk_len s) t -> pAdd (pAdd i t) u1 = bk_len s ->
@@ -132,8 +132,8 @@ def bk_endOk (L J M T: class) (.x .a .s .t .i .y .u: set): wff =
 --| supported up to its terminator
 def bk_grpOk (L D J M: class) (.x .b .c .g .t: set): wff =
   $ bk_midOk L D J M mz \/ E. x E. b E. c ((bk_node L J M mz = ir_br x b c /\ bk_arg L J M mz x (ir_tWord ir_w1)) /\
-    E. g (bk_glen L J M g /\ A. t (word_below g t -> paLT mz t ->
-      (ms t = g /\ bk_endOk L J M t) \/ (paLT (ms t) g /\ bk_midOk L D J M t)))) $;
+    (~ paLT bk_fs (bk_en L J M mz) /\ E. g (bk_glen L J M g /\ A. t (word_below g t -> paLT mz t ->
+      (ms t = g /\ bk_endOk L J M t) \/ (paLT (ms t) g /\ bk_midOk L D J M t))))) $;
 --| Block `J` is supported: value-typed parameters, a spine of supported groups ending in a supported terminator
 def bk_blockOk (L D J: class) (.v .s .b .i .t .m .n: set): wff =
   $ (E. v E. s E. b (bk_at L J = ir_block v s b) /\

@@ -980,7 +980,7 @@ theorem bkS_fgEnd (L D: class) (c0: set) (J M T: class) (r m: set) {q g w s: set
   q = mz -> bk_endOk L J M T -> bkS_fPH L D c0 J M T q r m $ =
   (let ([H (fn (k) (list 'Lsyl (sH 2 k) 'anl))])
   (fresh (sExps 2 (list 'eord
-    (sElim '(x) (list 'Lmpd (sApp 'bk_hereArg (H 1) '(Lsyl anr anr)) (sElim '(c9)
+    (sElim '(x) (list 'Lmpd (sApp 'bk_hereArg (H 1) '(Lsyl anl (Lsyl anr anr))) (sElim '(c9)
       (sApp 'bkS_fkExit '(Lsyl anl (Lsyl anr anl)) (sUp 1 (H 1)) '(Lsyl anl anr) (sUp 1 (H 2))))))
     (sElimC '(x a) '(S9) (list 'Lmpd (sApp 'bk_hereArg (sUp 1 (H 1)) '(Lsyl anl anr)) (sElim '(v9)
       (sApp 'bkS_fkJmp '(Lsyl anr (Lsyl anl anl)) '(Lsyl anl (Lsyl anr anl)) (sUp 2 (H 1)) '(Lsyl anl anr) (sUp 2 (H 2))))))))));

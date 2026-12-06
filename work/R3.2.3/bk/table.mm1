@@ -297,7 +297,7 @@ theorem bkL_glenEx (L D J: class) (M: set) {g: set}: $ bk_blockOk L D J -> word_
   (fresh '(exp @ casesd
     (exp @ Lmpd (sylc bkL_blkGrp anll (iand (Lsyl anl anlr) (bkS_Tsyl3 bkL_brLt anll anlr anr))) @ eord
       (exp @ sylc absurd (Lsyl bkL_midNotBr anr) (Lsyl anr anl))
-      (exp @ Lsyl (!! eex x @ !! eex b @ !! eex c @ Lsyl (!! eximi g anl) anr) anr))
+      (exp @ Lsyl (!! eex x @ !! eex b @ !! eex c @ Lsyl (!! eximi g anl) anrr) anr))
     (exp @ sylc bkL_glenI (La1i tu1) (orld @ iand anr (La1i mEqId)))));
 theorem bkL_glPos (L J M G: class): $ bk_glen L J M G -> paLT mz G /\ (bk_isBr (bk_node L J M mz) -> paLT u1 G) $ =
   (fresh '(eori (iand (mpbird (Lsyl ordLtCongR anr) (La1i bkS_nzLt1)) (exp @ sylc absurd (Lsyl anl anl) anr))
@@ -322,7 +322,8 @@ theorem bkL_grpBr (L D J: class) (M: set) {x b c g t: set}: $ bk_blockOk L D J -
     E. g (bk_glen L J M g /\ A. t (word_below g t -> paLT mz t ->
       (ms t = g /\ bk_endOk L J M t) \/ (paLT (ms t) g /\ bk_midOk L D J M t)))) $ =
   (fresh '(exp @ exp @ Lmpd (sylc bkL_blkGrp anll (iand (Lsyl anl anlr) (bkS_Tsyl3 bkL_brLt anll anlr anr))) @ eord
-    (exp @ sylc absurd (Lsyl bkL_midNotBr anr) (Lsyl anr anl)) (exp anr)));
+    (exp @ sylc absurd (Lsyl bkL_midNotBr anr) (Lsyl anr anl))
+    (exp @ Lsyl (!! eximi x @ !! eximi b @ !! eximi c @ iand anl anrr) anr)));
 theorem bkL_brAt (L D J M G: class) (T: set) {t: set}: $ A. t (word_below G t -> paLT mz t ->
     (ms t = G /\ bk_endOk L J M t) \/ (paLT (ms t) G /\ bk_midOk L D J M t)) -> word_below G T -> paLT mz T ->
   (ms T = G /\ bk_endOk L J M T) \/ (paLT (ms T) G /\ bk_midOk L D J M T) $ =
