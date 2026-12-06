@@ -252,6 +252,10 @@ theorem xs_finTop (i: set) (T K: class): $ pNat T -> pNat K -> pAdd (pAdd i T) u
 def xs_jP (L J M T A S Tt: class) (.i .y .u: set): wff = $ A. i (pAdd (pAdd i Tt) u1 = bk_len S ->
   E. y E. u ((bk_nth A Tt y /\ bk_nth S i u) /\ bk_arg L J M T y u)) $;
 theorem xs_jPC6 (L J M T A S Xc Yc: class): $ Xc = Yc -> (xs_jP L J M T A S Xc <-> xs_jP L J M T A S Yc) $ = (xic-cong 'xs_jP 6);
+do { (xic-lemma! 'paLT 'word_ltCongL 'ordLtCongR) (xic-lemma! 'ms 'Tsuceq) (xic-lemma! 'pAdd 'Taddeq1 'Taddeq2) };
+do { (xic-lemma! 'bk_grpOk #undef #undef 'bkLc_k_bk_grpOk_2 'bkLc_k_bk_grpOk_3)
+  (xic-lemma! 'bk_endOk #undef 'bkLc_k_bk_endOk_1 'bkLc_k_bk_endOk_2 'bkLc_k_bk_endOk_3)
+  (xic-lemma! 'bk_midOk #undef #undef 'bkLc_k_bk_midOk_2 'bkLc_k_bk_midOk_3 'bkLc_k_bk_midOk_4) };
 do { (xic-lemma! 'xs_jP #undef #undef #undef #undef #undef #undef 'xs_jPC6) };
 theorem xs_jall (L J M T A S: class) (h: $ A. t (word_below (bk_len S) t -> xs_jP L J M T A S t) $):
   $ A. t A. i (word_below (bk_len S) t -> pAdd (pAdd i t) u1 = bk_len S ->

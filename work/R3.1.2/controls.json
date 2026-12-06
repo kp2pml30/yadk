@@ -25,6 +25,11 @@
   "ws_if (fe_op C = ws_tE64) (fe_tEq c1 (fe_set (fe_rest C))) ("
  ],
  [
+  "bndAll_drops_valid",
+  "theorem fg_bndAll (M: class): $ ws_valid M -> fg_bnd M $;",
+  "theorem fg_bndAll (M: class): $ fg_bnd M $;"
+ ],
+ [
   "extra_axiom",
   "",
   "\naxiom fe_cheat: $ fe_compile ws_xMod = fe_error $;\n"

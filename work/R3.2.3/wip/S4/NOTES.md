@@ -30,7 +30,14 @@ Compile: `wip/S4/tools/c.sh bk/image` (filtered log in `wip/S4/tools/err.txt`); 
    `sum y + F y <= K`). Apply to `bk_bszG L` (N = nb, `bkL_bszAt`, `bkL_bszH`), `bk_gszG L j` (N = `ms (bk_n L j)`,
    `bkL_gszAt`, `bkL_gszH`), `bk_szG L j m` (N = `bk_gl L j m`, `bkL_szAt`, `bkL_szH`): `K = bk_idx L j m t q` with
    the four `word_below` facts of `bk_E`.
-2. Encoding at every position: `E. e (bk_ins L D j m t q e /\ bytes_seq e bk_ten)` by `bk_kind` cases and phases below
+2. PARTLY DONE (integrated, image.mm1): `bkI_padSeq`, `bkI_e2Seq/e3Seq/e4Seq` (hypotheses: each octet `pNat /\ <
+   word_mod8`), `bkI_absSeq (O G A)` (octets `O`, `8 G + 4`; `pNat A`), `bkI_movISeq (G X)` (the REX and opcode octets
+   as bytes, `x_word X`), via the Lisp generator `iSeq`/`iSeqPf` (leaves `(one)`, `(seq w)`, `(pad n)`). Left for step 2:
+   a lemma per `bk_ins` disjunct discharging those octet facts (REX/ModRM of `x_rax/x_rcx/x_rdx/x_rdi` are constants:
+   `bkM-lt`; `bk_eLd/eSt` need `pNat` of the address: `bkK_caLt`/`bk_caNat`; immediates: `l` from `word_below`, code
+   values `bkS_codeR`+`bkS_jBlkEq`+`bkS_addrW`+`bkS_31w`, handles `bk_ta` below `bk_ca L ncells`, branch targets
+   `bk_addr (bk_idx ..)` via `bk_idxLt`+`bkS_addrW`), then the existence `E. e (bk_ins L D j m t q e /\ bytes_seq e
+   bk_ten)` by `bk_kind` cases and phase `q < bk_size`. Original plan: Encoding at every position: `E. e (bk_ins L D j m t q e /\ bytes_seq e bk_ten)` by `bk_kind` cases and phases below
    `bk_size*` (table.mm1); `bytes_seq` of `bk_e2/e3/e4/eMovI/eAbs` via encM trees (`bkMe-fin/bkMe-bel`,
    `bytes_catSeq`); immediates `< 2^64` (code values: `bkS_codeR` + `bkS_jBlkEq` + `bkS_addrW`; handles:
    `bk_ta` below `bk_ca L ncells`; disp32 `< 2^31` from `bk_ok`, `bkK_caLt`-style).

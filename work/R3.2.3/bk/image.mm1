@@ -181,6 +181,45 @@ do { (def (iElfPf)
         (list 'iand SEG (fix (sem-unfold 'x_elfExtent '(MM)) (list 'Lsyl 'anrr ELF)))))])))))) };
 pub theorem bk_imageElf (L D: class): $ bk_ok L D -> a64_elf (bk_image L D) $ = (iElfPf);
 
+--| Slot encodings are 10-octet sequences
+theorem bkI_padSeq (N: class): $ pNat N -> bytes_seq (bk_pad N) N $ =
+  (fresh (list 'iand (list 'iand (list 'iand '(iand Lid (La1i (!! ax_gen t bytes_cleanRel)))
+    '(!! iald i @ exp @ !! opsUseNat c (La1i bkMe_nopNat) @ !! put b
+      (exp @ Lsyl (bi2i bkMe_padAt) @ iand (Lsyl anr (Lsyl anl anr)) (sylc Teqtr (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)))))
+    (list 'La1i (list '!! 'ax_gen 'i (list '!! 'ax_gen 'b (list 'Lsyl (list 'iand 'anl (list 'iand '(bytes_catFin (La1i bkMe_nopNat) (Lsyl Teqcom anr))
+        (list 'mpbird '(Lsyl word_ltCongL anr) (list 'La1i (bkM-lt 144 256))))) '(bi1i bkMe_padAt))))))
+    '(La1i (!! ax_gen i @ !! ax_gen b @ !! ax_gen c @ exp @ sylc labelUnique (Lsyl anr (Lsyl (bi1i bkMe_padAt) anl))
+      (Lsyl anr (Lsyl (bi1i bkMe_padAt) anr))))));
+do {
+  -- `(iSeq t ps)`: `(p rest)` with `p: G -> bytes_seq E w` for the tree `t`; `ps` are the proofs for the leaves `(one)`
+  -- (`G -> pNat L /\ paLT L word_mod8`) and `(seq w)` (`G -> bytes_seq S w`), left to right
+  (def (iSeqW t) (match t [('one) 1] [('seq w) w] [('pad n) n] [('cat l n r) {n + (iSeqW r)}]))
+  (def (iSeq t ps) (match t
+    [('one) (list (list 'Lsyl 'wrLe_one (hd ps)) (tl ps))]
+    [('seq w) (list (hd ps) (tl ps))]
+    [('pad n) (list (list 'La1i (list 'ax_mp (bkM-nat n) 'bkI_padSeq)) ps)]
+    [('cat l n r) (let ([a (iSeq l ps)]) (let ([b (iSeq r (nth 1 a))])
+      (list (list 'mpbid (list 'La1i (list 'ax_mp (bkM-add n (iSeqW r)) 'xSqCong)) (list 'sylc 'bytes_catSeq (hd a) (hd b)))
+        (nth 1 b))))]))
+  (def (iSeqPf t n ps) (iExps n (hd (iSeq t ps))))
+};
+theorem bkI_e2Seq (B C: class): $ pNat B /\ paLT B word_mod8 -> pNat C /\ paLT C word_mod8 -> bytes_seq (bk_e2 B C) bk_ten $ =
+  (iSeqPf bkMe-e2 2 '(anl anr));
+theorem bkI_e3Seq (B C D: class): $ pNat B /\ paLT B word_mod8 -> pNat C /\ paLT C word_mod8 -> pNat D /\ paLT D word_mod8 ->
+  bytes_seq (bk_e3 B C D) bk_ten $ = (iSeqPf bkMe-e3 3 '(anll anlr anr));
+theorem bkI_e4Seq (B C D E: class): $ pNat B /\ paLT B word_mod8 -> pNat C /\ paLT C word_mod8 -> pNat D /\ paLT D word_mod8 ->
+  pNat E /\ paLT E word_mod8 -> bytes_seq (bk_e4 B C D E) bk_ten $ = (iSeqPf bkMe-e4 4 '((Lsyl anll anl) (Lsyl anlr anl) anlr anr));
+theorem bkI_absSeq (O G A: class): $ pNat O /\ paLT O word_mod8 -> pNat (pAdd (pMul u8 G) u4) /\ paLT (pAdd (pMul u8 G) u4) word_mod8 ->
+  pNat A -> bytes_seq (bk_eAbs O G A) bk_ten $ =
+  (iSeqPf bkMe-abs 3 (list (list 'La1i (list 'iani (bkM-nat 72) (bkM-lt 72 256))) '(Lsyl anl anl) 'anlr
+    (list 'La1i (list 'iani (bkM-nat 37) (bkM-lt 37 256)))
+    '(Lsyl wrLe_byte anr) '(Lsyl wrLe_byte (Lsyl wrLe_hiNat anr)) '(Lsyl wrLe_byte (Lsyl wrLe_hiNat (Lsyl wrLe_hiNat anr)))
+    '(Lsyl wrLe_byte (Lsyl wrLe_hiNat (Lsyl wrLe_hiNat (Lsyl wrLe_hiNat anr))))));
+theorem bkI_movISeq (G X: class): $ pNat (a64_rex mz (bk_hi G)) /\ paLT (a64_rex mz (bk_hi G)) word_mod8 ->
+  pNat (pAdd x_movRax (bk_lo G)) /\ paLT (pAdd x_movRax (bk_lo G)) word_mod8 -> pNat X -> paLT X word_mod64 ->
+  bytes_seq (bk_eMovI G X) bk_ten $ =
+  (iSeqPf '(cat (cat (one) 1 (one)) 2 (seq 8)) 4 '((Lsyl anll anl) (Lsyl anlr anl) (sylc wr_le64Seq anlr anr)));
+
 --| The octets of the code: slot octets, then the little-endian data cells
 theorem bkI_codeAt (L D: class) (i b: set) {k j c: set}: $ bytes_at (bk_code L D) i b <->
   E. k E. j ((word_below (bk_total L) k /\ word_below bk_ten j) /\ (pAdd (pMul bk_ten k) j = i /\ bytes_at (x_at (bk_E L D) k) j b)) \/
