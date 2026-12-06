@@ -87,3 +87,116 @@ theorem fgk_cwAll (G: wff) (M B S T N: class) (w: set) (hw: $ G -> fe_world word
   (fresh '(interpIndD fgk_cwN fgk_cwN fgk_cwN fgk_cwN (a1d (a1d (fgk_cwBase hw)))
     (exp @ exp @ exp @ fgk_cwStep ,(irt-up 4 'hw) ,(irt-up 4 'nS) ,(irt-up 4 'nT) (Lsyl anr (Lsyl anl (Lsyl anl anl)))
       (Lsyl anr (Lsyl anl anl)) (Lsyl anr anl) anr)));
+
+theorem fgk_hasCp (P V S T N Sp Fp Cp U K: class) (a w: set): $ fe_has P V fe_sCp -> ws_isSet V -> ws_isSet S ->
+  ws_isSet T -> ws_isSet N -> fe_regs Sp Fp Cp U -> ws_isSet K -> a = fe_cfgC V S T N Sp Fp Cp U K w -> yHas (ir_dom P) a $ =
+  (fresh (irt-expn 8 (irt-app 'fe_cfgHas '(La1i fgk_sCpSet) (irt-pj 8 2)
+    (list 'sylc 'ir_pairIsSet (irt-pj 8 3) (list 'sylc 'ir_pairIsSet (irt-pj 8 4) (list 'sylc 'ir_pairIsSet (irt-pj 8 5)
+      (list 'sylc 'fgc_regsSet (irt-pj 8 6)
+        (list 'sylc 'ir_pairIsSet (irt-pj 8 7) '(La1i (ir_pairIsSet ir_setIsSet ir_czIsSet)))))))
+    (irt-pj 8 8) (irt-pj 8 1))));
+
+--| Copy done: enter the continuation
+theorem fgk_cp0 {s t n sp fp cp u k w e j x: set} (G: wff s t n sp fp cp u k w e j x) (M B D S: class) (d: set)
+  (hy: $ G -> fg_hyp M B D $) (hd: $ G -> d = fe_cfgC fe_aCp s t n sp fp cp u k w $)
+  (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hrg: $ G -> fe_regs sp fp cp u $) (ws: $ G -> ws_w64 s $)
+  (wt: $ G -> ws_w64 t $) (wn: $ G -> ws_w64 n $)
+  (hall: $ G -> A. e ((fe_world word_V (fe_prog M) B e /\ fg_same w e t n /\
+    A. j A. x (word_below n j -> fe_cl w fe_hOS (pAdd s j) x -> fe_cl e fe_hOS (pAdd t j) x)) ->
+    fg_rel M B D S (fe_cfg k sp fp cp u e)) $)
+  (hasK: $ G -> fe_has (fe_prog M) k fe_S0 $) (hn0: $ G -> n = mz $): $ G -> fg_ok M B D S d $ =
+  (let ([r '(La1i mEqId)])
+  (fresh (list 'fgc_okGoS
+    (irt-app 'fgk_hasCp '(La1i fg_hasCp) '(La1i fgk_aCpSet) '(Lsyl fgc_w64Set ws) '(Lsyl fgc_w64Set wt)
+      '(Lsyl fgc_w64Set wn) 'hrg '(La1i ws_setSet) 'hd)
+    (irt-app 'fe_rCp0 '(Lsyl fg_blkCp hy) '(La1i fgk_aCpSet) (list 'mEqTrd 'hd (irt-app 'fgk_cfgCEq r r 'hn0 r r r r r))
+      'ws 'wt 'hrg '(La1i ws_setSet) 'hasK)
+    '(sylc fgc_cfgSet (La1i ws_setSet) hrg)
+    (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (irt-app 'fgk_cpSpec 'hall
+      '(iand (iand hw (La1i (fgk_sameEq eqid))) (Lsyl fgk_cCbv (iald @ iald @ exp @ Lsyl fgk_below0 @
+        mpbid (Lsyl fgk_belowN (anwl hn0)) anr))))))))));
+--| Copy under way: one value copied, the rest pending
+theorem fgk_cp1 {s t n sp fp cp u k w e j x k1: set} (G: wff s t n sp fp cp u k w e j x k1) (M B D S: class) (d: set)
+  (hy: $ G -> fg_hyp M B D $) (isS: $ G -> ws_isSet S $) (lv: $ G -> ws_live S $)
+  (hd: $ G -> d = fe_cfgC fe_aCp s t n sp fp cp u k w $)
+  (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hrg: $ G -> fe_regs sp fp cp u $) (ws: $ G -> ws_w64 s $)
+  (wt: $ G -> ws_w64 t $) (wn: $ G -> ws_w64 n $) (wsn: $ G -> ws_w64 (pAdd s n) $) (hle: $ G -> ws_le t s $)
+  (hall: $ G -> A. e ((fe_world word_V (fe_prog M) B e /\ fg_same w e t n /\
+    A. j A. x (word_below n j -> fe_cl w fe_hOS (pAdd s j) x -> fe_cl e fe_hOS (pAdd t j) x)) ->
+    fg_rel M B D S (fe_cfg k sp fp cp u e)) $)
+  (hasK: $ G -> fe_has (fe_prog M) k fe_S0 $) (hk1: $ G -> finiteNat k1 $) (hn1: $ G -> n = ms k1 $):
+  $ G -> fg_ok M B D S d $ =
+  (focus
+    (have 'nS '(Lsyl anl ws)) (have 'nT '(Lsyl anl wt)) (have 'nN '(Lsyl anl wn)) (have 'nk1 '(Lsyl indNatCv hk1))
+    (have 'n1 '(La1i (pSuccNat pZeroNat)))
+    (have 'nS1 '(sylc pAddNat nS n1)) (have 'nT1 '(sylc pAddNat nT n1))
+    (have 'wk1 '(fgk_w64Le nk1 (mpbird (sylc ws_leCong (La1i mEqId) hn1) (fgl_leSuc nk1)) wn))
+    (have 'le1n '(mpbird (sylc ws_leCong (La1i mEqId) hn1)
+      (mpbird (sylc ordSucc (La1i pZeroNat) (Lsyl pSuccNat nk1)) (fgc_le0 nk1))))
+    (have 'ls1 '(fgc_leAdd nS n1 nN le1n))
+    (have 'ws1 '(fgk_w64Le nS1 ls1 wsn))
+    (have 'le11 '(fgl_nLeAddR nT nS n1 hle))
+    (have 'wt1 '(fgk_w64Le nT1 (fgl_leTr nT1 nS1 le11 ls1) wsn))
+    (have 'wsum '(mpbird (Lsyl fgc_w64Cong (mEqTrd (fgk_idxS nS nk1) (Taddeq2d (opsSym hn1)))) wsn))
+    (def (L k p) (irt-up k p))
+    (def UP '(Lsyl anr (Lsyl anl anl)))
+    (def SM '(Lsyl anlr anr)) (def CE '(Lsyl anr anr))
+    (def nj '(Lsyl indNatCv (Lsyl anl (Lsyl anr anl))))
+    (def Z0 (let ([cly (irt-app 'fgl_sClEq '(Lsyl anr anl)
+            (list 'opsSym (list 'mEqTrd '(Taddeq2d anr) (list 'Dadd02 (L 8 'nS)))) '(La1i mEqId))])
+      (list 'exp (irt-app 'fgl_sClEq (irt-app 'fgk_cellShift (L 4 UP) (L 3 SM) (L 8 'nT) (L 8 'nk1))
+        (list 'mEqTrd '(Taddeq2d anr) (list 'Dadd02 (L 8 'nT)))
+        (irt-app 'fe_clFun cly (L 7 '(Lsyl anl anr)))))))
+    (def Z1 (let ([nk2 '(Lsyl indNatCv (Lsyl anl anr))] [jk '(Lsyl anr anr)])
+      (let ([IS (list 'mEqTrd (list 'fgk_idxS (L 8 'nS) nk2) (list 'Taddeq2d (list 'opsSym jk)))]
+            [LTC (list 'fgl_ltLe (L 8 'nT) (list 'sylc 'pAddNat (L 8 'nS1) nk2) (L 8 'hle)
+              (list 'mpbid (list 'sylc 'ws_leCong (list 'Lsyl 'fgd_succ1 (L 8 'nS)) '(La1i mEqId)) (list 'fgl_leAdd (L 8 'nS1) nk2)))]
+            [ltk (list 'mpbid (list 'sylc 'ordSucc nk2 (L 8 'nk1))
+              (list 'mpbid (list 'bitrd (list 'Lsyl 'word_ltCongL jk) (list 'Lsyl 'fgc_ltCongR (L 8 'hn1)))
+                '(Lsyl anr (Lsyl anr (Lsyl anl anl)))))])
+      (let ([cld (list 'mpbird (list 'sylc 'fe_upOther (L 4 UP) (list 'Lsyl '(con3 Teqcom) (list 'fgl_sNe (L 8 'nT) LTC)))
+              (irt-app 'fgl_sClEq '(Lsyl anr anl) IS '(La1i mEqId)))])
+      (list 'exp (irt-app 'fgl_sClEq (irt-app 'fgk_cSpec (L 3 CE) '(La1i mEqId) ltk nk2 cld)
+        (list 'opsSym (list 'mEqTrd (list 'fgk_idxS (L 8 'nT) nk2) (list 'Taddeq2d (list 'opsSym jk)))) '(La1i mEqId)))))))
+    (def COPYW (list 'Lsyl 'fgk_cCbv (list 'iald (list 'iald (list 'exp (list 'exp
+      (list 'Lmpd (list 'Lsyl 'word_splitNat nj) (list 'eord Z0 (list 'sem_eexd Z1)))))))))
+    (def REL (irt-app 'fgk_cpSpec (L 5 'hall) (list 'iand (list 'iand '(Lsyl anll anr)
+      (list 'mpbird (list 'Lsyl 'fgk_sameN (L 5 'hn1)) (irt-app 'fgk_sameShift (list 'anwl UP) SM (L 5 'nT) (L 5 'nk1))))
+      COPYW)))
+    (def CPY (irt-app 'fgk_cpyI (L 4 'isS) (L 4 'lv) (L 4 '(Lsyl fgc_w64Set ws1)) (L 4 '(Lsyl fgc_w64Set wt1))
+      '(La1i ws_setSet) '(La1i ws_setSet) '(Lsyl anr anl) (L 4 'hrg) (L 4 'ws1) (L 4 'wt1) (L 4 'wk1) (L 4 'wsum) (L 4 'le11)
+      (list 'iald (list 'exp REL))))
+    (def (A p) (list 'anwl p))
+    (def rg (fn (i) (list 'Lsyl 'fgc_w64Set (list 'Lsyl (irt-pj 4 i) (A 'hrg)))))
+    (fresh (list 'Lmpd '(sylc fgk_readOS hw ws) (list 'sem_eexd (list 'exp (list 'fgk_okUp
+      (irt-app 'fgk_hasCp '(La1i fg_hasCp) '(La1i fgk_aCpSet) (A '(Lsyl fgc_w64Set ws)) (A '(Lsyl fgc_w64Set wt))
+        (A '(Lsyl fgc_w64Set wn)) (A 'hrg) '(La1i ws_setSet) (A 'hd))
+      (irt-app 'fe_rCp1 (A '(Lsyl fg_blkCp hy)) '(La1i fgk_aCpSet) (A 'hd) (A 'ws) (A 'wt) (A 'wn) (A 'hrg) '(La1i ws_setSet)
+        (A 'hasK) (A '(Lsyl anl hw)) (A '(mEqTrd (Lsyl fgd_succ1 nk1) (opsSym hn1))) (A 'wk1) '(Lsyl anl anr) '(Lsyl anr anr)
+        '(La1i mEqId) (A 'ws1) '(La1i mEqId) (A 'wt1) '(La1i fg_hasCp))
+      (A 'hw) (A 'wt) '(Lsyl anr anr)
+      (irt-app 'fgk_cfgCSet '(La1i fgk_aCpSet) (A '(Lsyl fgc_w64Set ws1)) (A '(Lsyl fgc_w64Set wt1)) '(La1i ws_setSet)
+        (rg 1) (rg 2) (rg 3) (rg 4) '(La1i ws_setSet))
+      (list 'exp (list 'exp (list 'exp (list 'mpbird '(Lsyl fgc_inCong anr) (list 'Lsyl 'orl (list 'Lsyl 'orr CPY))))))))))));
+theorem fgk_cpK {s t n sp fp cp u k w e j x: set} (M B D S: class) (d: set):
+  $ (fg_hyp M B D /\ (ws_isSet S /\ ws_live S)) /\ (d = fe_cfgC fe_aCp s t n sp fp cp u k w /\
+    fe_world word_V (fe_prog M) B w /\ fe_regs sp fp cp u /\ ws_w64 s /\ ws_w64 t /\ ws_w64 n /\ ws_w64 (pAdd s n) /\
+    ws_le t s /\ A. e ((fe_world word_V (fe_prog M) B e /\ fg_same w e t n /\
+      A. j A. x (word_below n j -> fe_cl w fe_hOS (pAdd s j) x -> fe_cl e fe_hOS (pAdd t j) x)) ->
+      fg_rel M B D S (fe_cfg k sp fp cp u e))) -> fg_ok M B D S d $ =
+  (let ([b (fn (i) (list 'Lsyl (irt-pj 9 i) 'anr))])
+  (let ([nS (list 'Lsyl 'anl (b 4))] [nT (list 'Lsyl 'anl (b 5))] [nN (list 'Lsyl 'anl (b 6))])
+  (let ([wtn (list 'fgk_w64Le (list 'sylc 'pAddNat nT nN) (list 'fgl_nLeAddR nT nS nN (b 8)) (b 7))])
+  (let ([hasK (list 'Lmpd (list 'Lmpd wtn (list 'Lmpd (b 7) (list 'Lmpd nN (list 'fgk_cwAll (b 2) nS nT))))
+          (list 'sem_eexd (list 'exp (irt-app 'fgk_relCode '(La1i ws_setSet) (list 'anwl (b 3))
+            (irt-app 'fgk_cpSpec (list 'anwl (b 9)) '(iand (Lsyl anl anr) (Lsyl fgk_cCbv (Lsyl anr anr))))))))]
+        [base (fn (n) (map (fn (h) (irt-up n h)) (list '(Lsyl anl anl) (b 1) (b 2) (b 3) (b 4) (b 5) (b 6))))])
+  (fresh (list 'Lmpd (list 'Lsyl 'word_splitNat nN) (list 'eord
+    (list 'exp (cons 'fgk_cp0 (append (base 1) (list (irt-up 1 (b 9)) (irt-up 1 hasK) 'anr))))
+    (list 'sem_eexd (list 'exp (list 'fgk_cp1 '(Lsyl anl (Lsyl anl anl)) '(Lsyl anl (Lsyl anr (Lsyl anl anl)))
+      '(Lsyl anr (Lsyl anr (Lsyl anl anl))) (irt-up 1 (b 1)) (irt-up 1 (b 2)) (irt-up 1 (b 3)) (irt-up 1 (b 4))
+      (irt-up 1 (b 5)) (irt-up 1 (b 6)) (irt-up 1 (b 7)) (irt-up 1 (b 8)) (irt-up 1 (b 9)) (irt-up 1 hasK)
+      '(Lsyl anl anr) '(Lsyl anr anr)))))))))));
+pub theorem fg_okCpy (M B D S: class) (d: set): $ fg_hyp M B D -> fg_cpy M B D S d -> fg_ok M B D S d $ =
+  (fresh '(impd @ exp @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @
+    exp fgk_cpK));

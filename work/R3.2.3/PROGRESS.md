@@ -178,3 +178,6 @@ their own prefix (`bkM_`, `bkS_`, `bkL_`, `bkP1_` ...). A false stub is reported
 - 2026-12-06 T2: `bk/stepK.mm1` + `bkK_xaLt`, `bkK_caLt` (frame and data cell addresses are naturals below `2^31`); compiles. Total stub axioms left: 26
 - 2026-12-06 T2: `bk/stepK.mm1` + memory congruences of the invariant (`bk_mem`, `bk_frame`, `bk_world`, `bk_here`, every phase, `bk_ph`); compiles. Total stub axioms left: 26
 - 2026-12-06 T2: `bk/stepK.mm1` + `bkK_ripLt`, `bkK_31w` (rips inside the code are words below `2^31`); compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepK.mm1` + `bkK_ld` (a load slot `MOV G, [A]` reaching the next phase for the loaded value), `bkK_ldSt`; compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepK.mm1` + node-position congruences of `bk_srcAt`, `bk_frame`, `bk_here`, `bk_phMem`; compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepK.mm1` + `bkK_phMemI` (a table-access phase at a node position is a phase of its slot); compiles. Total stub axioms left: 26
