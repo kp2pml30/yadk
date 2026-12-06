@@ -1,6 +1,5 @@
-import "sCallE.mm1";
+import "sCallF.mm1";
 
---| TEMPORARY axioms (frozen statements of `sStub.mm1`), replaced by proofs one by one
+--| TEMPORARY axiom (frozen statement of `sStub.mm1`), to be replaced by a proof
 axiom fg_sCall (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d ->
   ws_code S = ws_cons (ws_inst ws_tCall I) R -> fg_ok M B D S d $;
-axiom fg_okCpy (M B D S: class) (d: set): $ fg_hyp M B D -> fg_cpy M B D S d -> fg_ok M B D S d $;

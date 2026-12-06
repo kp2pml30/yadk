@@ -1,0 +1,141 @@
+import "sCallF.mm1";
+
+--| The WASM successor of a call whose callee exists and whose arguments are present
+theorem fgk_enterF (B F F2 S: class): $ F = F2 -> ws_enter B F S = ws_enter B F2 S $ = (fresh (ws-cc '(ws_enter B F S) 'F));
+theorem fgk_callNext (G: wff) (M B I R K V L F U Mm Fn: class) (hf: $ G -> fe_fn M I = Fn $) (hnf: $ G -> ~ Fn = mz $)
+  (hp: $ G -> ws_le (ws_len (ws_params Fn)) (ws_len K) $):
+  $ G -> ws_next M B (ws_run (ws_cons (ws_inst ws_tCall I) R) K V L F U Mm) = ws_if (ws_le (pAdd U (ws_cost Fn)) B)
+    (ws_run (ws_body Fn) bytes_empty (ws_app (ws_rev (seq_take K (ws_len (ws_params Fn)))) (seq_rep mz (ws_len (ws_locals Fn))))
+      mz (ws_cons (ws_frame (ws_len (ws_results Fn)) R (seq_drop K (ws_len (ws_params Fn))) V L U) F) (pAdd U (ws_cost Fn)) Mm)
+    (ws_budget Mm) $ =
+  (focus
+    (have 'EQF $ G -> ws_at (ws_funcs M) (ws_imm (ws_run (ws_cons (ws_inst ws_tCall I) R) K V L F U Mm)) = Fn $
+      '(mEqTrd (sylc ws_atEq (La1i mEqId) (La1i ws_getImmR)) hf))
+    (refine '(mEqTrd (La1i (ws_doCall ws_runLive ws_getCode)) @
+      mEqTrd (Lsyl ws_ifF (mtd hnf (exp (mEqTrd (anwl (opsSym EQF)) anr)))) @
+      mEqTrd (Lsyl fgk_enterF EQF) @
+      mEqTrd (Lsyl ws_ifT (mpbird (sylc ws_leCong (La1i mEqId) (La1i (ws_lenEq ws_getStack))) hp))
+      (La1i (ws_ifEq (ws_leCong (pAddEq ws_getUsed mEqId) mEqId)
+        (ws_runEq mEqId mEqId (ws_appEq (ws_revEq (ws_takeEq ws_getStack mEqId)) mEqId) mEqId
+          (ws_prEq (ws_frameEq mEqId ws_getRestR (ws_dropEq ws_getStack mEqId) ws_getVars ws_getLabels ws_getUsed)
+            ws_getFrames) (pAddEq ws_getUsed mEqId) ws_getMem)
+        (ws_prEq mEqId ws_getMem))))));
+
+--| Generic obligation of a block run that exits 1 as WASM runs out of budget
+theorem fgk_okBud {o m: set} (G: wff m) (M B D S: class) (d: set)
+  (hh: $ G -> yHas (ir_dom (fe_prog M)) d $) (hr: $ G -> (yRun (ir_den word_V (fe_prog M)) d o <-> fe_exit word_V c1 o) $)
+  (hS: $ G -> ws_next M B S = ws_budget m $): $ G -> fg_ok M B D S d $ =
+  (focus
+    (have 'hm $ G -> A. o (yRun (ir_machine word_V (fe_prog M)) d o <-> fe_exit word_V c1 o) $
+      '(iald @ bitrd (La1i @ ax_mp fe_validProg fe_machRun) hr))
+    (fresh '(iand (sem_orN (sem_orN (Lsyl notnot1 hh) (nexd @ sylibr notan2 @ syld (bi1d @ Lsyl eal hm) (La1i fgc_exitNotU)))
+        (Lsyl notnot1 @ Lmpd (La1i (ax_mp (ax_mp mEqId orl) fgc_exitEx)) @ eximd @ bi2d @ Lsyl eal hm))
+      (iald @ syld (bi1d @ Lsyl eal hm) @ exp @ Lsyl orl @ Lsyl orr @ iand anr (Lsyl iex @ Lsyl orl @ anwl hS)))));
+
+--| The six writes of a frame record: they exist and keep the instance world
+do {
+  (def (fgk-tab k) (nth {k - 1} '(fera_wvK fera_wvN fera_wvB fera_wvF fera_wvU fera_wvC1)))
+  (def (fgk-wld k) (if {k = 0} (irt-pj 9 1)
+    (irt-app 'fg_worldUp (list 'Lsyl (fgk-wld {k - 1}) 'anl) 'anr (irt-up k (irt-pj 9 2))
+      (list 'Lsyl (fgk-tab k) (irt-up k (irt-pj 9 (+ 2 k)))))))
+  (def (fgk-set k) (irt-up {k - 1} (if {k < 6} (list 'Lsyl 'fgc_w64Set (irt-pj 9 (+ 2 k))) (irt-pj 9 9))))
+  (def (fgk-ex6 k) (if {k = 7}
+    (irt-iands (irt-up 5 'anr) (irt-up 4 'anr) (irt-up 3 'anr) (irt-up 2 'anr) (irt-up 1 'anr) 'anr)
+    (list 'Lmpd (irt-app 'fgc_upEx (list 'Lsyl (irt-pj 9 (+ k 1)) (list 'Lsyl 'anl (fgk-wld {k - 1})))
+        (irt-up {k - 1} (irt-pj 9 2)) (fgk-set k))
+      (list 'eximd (list 'exp (fgk-ex6 {k + 1}))))))
+  (def (fgk-wld9 k) (if {k = 0} (irt-pj 9 1)
+    (irt-app 'fg_worldUp (fgk-wld9 {k - 1}) (list 'Lsyl (irt-pj 6 k) (irt-pj 9 9)) (irt-pj 9 2)
+      (list 'Lsyl (fgk-tab k) (irt-pj 9 (+ 2 k))))))
+};
+theorem fgk_ex6 {d1 d2 d3 d4 d5 d6: set} (M B J X1 X2 X3 X4 X5 X6: class) (w: set):
+  $ fe_world word_V (fe_prog M) B w -> ws_w64 J -> ws_w64 X1 -> ws_w64 X2 -> ws_w64 X3 -> ws_w64 X4 -> ws_w64 X5 ->
+    fe_has (fe_prog M) X6 fe_S0 -> ws_isSet X6 -> E. d1 E. d2 E. d3 E. d4 E. d5 E. d6
+    (fe_up w fe_hK J X1 d1 /\ fe_up d1 fe_hN J X2 d2 /\ fe_up d2 fe_hB J X3 d3 /\ fe_up d3 fe_hF J X4 d4 /\
+      fe_up d4 fe_hU J X5 d5 /\ fe_up d5 fe_hC1 J X6 d6) $ =
+  (fresh (irt-expn 9 (fgk-ex6 1)));
+theorem fgk_wUp6 (M B J X1 X2 X3 X4 X5 X6: class) (w d1 d2 d3 d4 d5 d6: set):
+  $ fe_world word_V (fe_prog M) B w -> ws_w64 J -> ws_w64 X1 -> ws_w64 X2 -> ws_w64 X3 -> ws_w64 X4 -> ws_w64 X5 ->
+    fe_has (fe_prog M) X6 fe_S0 ->
+    (fe_up w fe_hK J X1 d1 /\ fe_up d1 fe_hN J X2 d2 /\ fe_up d2 fe_hB J X3 d3 /\ fe_up d3 fe_hF J X4 d4 /\
+      fe_up d4 fe_hU J X5 d5 /\ fe_up d5 fe_hC1 J X6 d6) -> fe_world word_V (fe_prog M) B d6 $ =
+  (fresh (irt-expn 9 (fgk-wld9 6)));
+--| Generic obligation of a block run that writes a frame record and jumps to one configuration of the successor
+theorem fgk_okUp6 {o d1 d2 d3 d4 d5 d6: set} (G: wff) (M B D S J X1 X2 X3 X4 X5 X6: class) (F: class d6) (d w: set)
+  (hh: $ G -> yHas (ir_dom (fe_prog M)) d $)
+  (hr: $ G -> (yRun (ir_den word_V (fe_prog M)) d o <-> E. d1 E. d2 E. d3 E. d4 E. d5 E. d6 (fe_up w fe_hK J X1 d1 /\
+    fe_up d1 fe_hN J X2 d2 /\ fe_up d2 fe_hB J X3 d3 /\ fe_up d3 fe_hF J X4 d4 /\ fe_up d4 fe_hU J X5 d5 /\
+    fe_up d5 fe_hC1 J X6 d6 /\ fe_go o F)) $)
+  (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hj: $ G -> ws_w64 J $) (h1: $ G -> ws_w64 X1 $) (h2: $ G -> ws_w64 X2 $)
+  (h3: $ G -> ws_w64 X3 $) (h4: $ G -> ws_w64 X4 $) (h5: $ G -> ws_w64 X5 $) (h6: $ G -> fe_has (fe_prog M) X6 fe_S0 $)
+  (s6: $ G -> ws_isSet X6 $) (hf: $ G -> ws_isSet F $)
+  (hS: $ G /\ (fe_up w fe_hK J X1 d1 /\ fe_up d1 fe_hN J X2 d2 /\ fe_up d2 fe_hB J X3 d3 /\ fe_up d3 fe_hF J X4 d4 /\
+    fe_up d4 fe_hU J X5 d5 /\ fe_up d5 fe_hC1 J X6 d6) -> fg_in M B D (ws_next M B S) F $): $ G -> fg_ok M B D S d $ =
+  (focus
+    (have 'hm '(iald @ bitrd (La1i @ ax_mp fe_validProg fe_machRun) hr))
+    (have 'hex (irt-app 'fgk_ex6 'hw 'hj 'h1 'h2 'h3 'h4 'h5 'h6 's6))
+    (fresh '(iand (sem_orN (sem_orN (Lsyl notnot1 hh)
+        (nexd @ sylibr notan2 @ syld (bi1d @ Lsyl eal hm) (La1i @ eex @ eex @ eex @ eex @ eex @ eex @ Lsyl fek_goNotU anr)))
+      (Lsyl notnot1 @ Lmpd hex @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ exp @
+        Lmpd (Lsyl fgc_goEx (anwl hf)) @ eximd @ exp @ mpbird (Lsyl eal @ Lsyl hm anll)
+          ,(irt-iexs 6 '(iand (Lsyl anr anl) anr))))
+      (iald @ syld (bi1d @ Lsyl eal hm) @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ sem_eexd @ exp @
+        Lsyl (Lsyl orl orl) @ Lmpd (Lsyl anr anr) @ fgc_goJ @ exp @ Lsyl orr @
+          mpbird (Lsyl fgc_inCong anr) @ Lsyl hS @ iand anll (Lsyl anl @ Lsyl anr anl)))));
+
+theorem fgk_fctxFn (M B D: class) (w: set) (Fs Fn Fn2 Fp Cb U: class):
+  $ Fn = Fn2 -> (fg_fctx M B D w Fs Fn Fp Cb U <-> fg_fctx M B D w Fs Fn2 Fp Cb U) $ =
+  (fresh (ws-cw '(fg_fctx M B D w Fs Fn Fp Cb U) 'Fn));
+theorem fgk_locsL (w: set) (L L2 V Fp: class): $ L = L2 -> (fg_locs w L V Fp <-> fg_locs w L2 V Fp) $ =
+  (fresh (ws-cw '(fg_locs w L V Fp) 'L));
+theorem fgk_ltEq (F F2: class): $ F = F2 -> fg_lt F = fg_lt F2 $ = (fresh (ws-cc '(fg_lt F) 'F));
+theorem fgk_tbEq (F F2 Fp: class): $ F = F2 -> fg_tb F Fp = fg_tb F2 Fp $ = (fresh (ws-cc '(fg_tb F Fp) 'F));
+theorem fgk_ctLR (F L R D G C A Z P L2 R2: class): $ L = L2 -> R = R2 ->
+  (fg_ct F L R D G C A Z P <-> fg_ct F L2 R2 D G C A Z P) $ =
+  (fresh (irt-expn 2 (fgk-cw-chain '(fg_ct F L R D G C A Z P) '(L R) '(L2 R2) 2 1)));
+--| The callee activation in a world `e` where the frame is pushed, the arguments sit at `OB` and the locals are zero
+theorem fgk_callAct {f cb j: set} (G: wff f) (M B D S X Fs OB CP1 U1 SP1 Ka: class) (m e: set)
+  (hy: $ G -> fg_hyp M B D $) (hfn: $ G -> fg_fnOf M f $) (he: $ G -> fe_world word_V (fe_prog M) B e $)
+  (hF: $ G -> fg_fctx M B D e (ws_cons X Fs) f OB CP1 U1 $) (hX: $ G -> ws_isSet (ws_cons X Fs) $)
+  (hsP: $ G -> fg_seg e (ws_params f) Ka OB $)
+  (hz: $ G -> A. j (word_below (ws_len (ws_locals f)) j -> fe_cl e fe_hOS (pAdd (pAdd OB (ws_len (ws_params f))) j) mz) $)
+  (nOB: $ G -> pNat OB $) (nCP: $ G -> pNat CP1 $) (hsub: $ G -> ws_body f e. fe_sub M $)
+  (hder: $ G -> fg_der (ws_funcs M) (fg_lt f) (ws_results f) D
+    (ws_jdg (seq_cons (ws_results f) bytes_empty) (ws_body f) bytes_empty (ws_results f) (ws_peak f)) $)
+  (hrg: $ G -> fe_regs SP1 OB CP1 U1 $)
+  (hsp: $ G -> SP1 = pAdd (pAdd OB (ws_len (ws_params f))) (ws_len (ws_locals f)) $)
+  (hnx: $ G -> ws_next M B S = ws_run (ws_body f) bytes_empty (ws_app (ws_rev Ka) (seq_rep mz (ws_len (ws_locals f)))) mz
+    (ws_cons X Fs) U1 m $): $ G -> fg_rel M B D (ws_next M B S) (fe_cfg (ws_body f) SP1 OB CP1 U1 e) $ =
+  (focus
+    (have 'vf '(sylc fg_validFn (Lsyl ,(irt-pj 5 1) hy) hfn))
+    (have 'sigP (list 'Lsyl (irt-pj 5 2) 'vf))
+    (have 'tR (list 'Lsyl 'fg_tysSig (list 'Lsyl (irt-pj 5 3) 'vf)))
+    (have 'tL (list 'Lsyl (irt-pj 5 4) 'vf))
+    (have 'npk (list 'Lsyl (irt-pj 5 5) 'vf))
+    (have 'lo (irt-app 'fg_locsCall 'sigP 'tL 'hsP 'nOB 'hz))
+    (have 'nB0 '(sylc pAddNat nOB (La1i fgl_nLenNat)))
+    (have 'lenLt $ G -> ws_len (fg_lt f) = pAdd (ws_len (ws_params f)) (ws_len (ws_locals f)) $
+      '(sylc fg_lenApp (Lsyl fg_tysIsSeq (Lsyl fg_tysSig sigP)) (Lsyl fg_tysIsSeq tL)))
+    (have 'spq $ G -> SP1 = pAdd (pAdd OB (ws_len (fg_lt f))) (ws_len bytes_empty) $
+      '(mEqTrd hsp (opsSym (mEqTrd (Taddeq2d (La1i ws_lenEmpty)) (mEqTrd (Dadd02 nB0) (mEqTrd (Taddeq2d lenLt)
+        (opsSym (Daddass nOB (La1i fgl_nLenNat) (La1i fgl_nLenNat)))))))))
+    (def (A p) (irt-up 2 p))
+    (def EQ '(Lsyl (bi2i mSetEq) (Lsyl eqcom anr)))
+    (def CB '(Lsyl anr anl))
+    (def r '(La1i mEqId))
+    (fresh (list 'Lmpd '(Lsyl ws_natSet nCP) (list 'sem_eexd (list 'exp (list 'Lmpd '(La1i ax_6) (list 'sem_eexd (list 'exp
+      (irt-app 'fgk_relAct (A '(Lsyl fgt_tySet hsub)) '(La1i (ax_mp fg_stkEmpty fg_stkSet))
+        (A '(Lsyl fg_stkSet (Lsyl anl (Lsyl fg_locsLen lo)))) '(La1i (ws_natSet pZeroNat)) (A 'hX) '(La1i ws_setSet)
+        (A 'hnx) (A 'he) (A 'hrg)
+        (list 'Lsyl 'Lid
+          (irt-app 'fgc_actIX '(La1i ws_prNe)
+            (list 'mpbid (list 'Lsyl 'fgk_fctxFn EQ) (list 'mpbird (list 'Lsyl 'fgc_fctxCb CB) (A 'hF)))
+            (list 'mpbid (list 'Lsyl 'fgk_locsL (list 'Lsyl 'fgk_ltEq EQ)) (A 'lo))
+            (list 'mpbid (irt-app 'fgl_fLctxCong EQ (list 'Lsyl 'fgk_tbEq EQ) r r
+                (list 'Taddeq2d (list 'Lsyl 'ws_lenEq (list 'Lsyl 'fgk_ltEq EQ))) r r r CB r)
+              (irt-app 'fg_lctxBase (list 'mpbird '(Lsyl bNatCong (Lsyl anr anl)) (A 'nCP)) (A 'nB0) (A 'tR)))
+            (list 'mpbid (irt-app 'fgk_ctLR (list 'Lsyl 'fgk_ltEq EQ) (list 'Lsyl 'fgk_resEq EQ)) (A '(Lsyl fg_ctDer hder)))
+            (list 'mpbid (list 'sylc 'ws_leCong r (list 'Lsyl 'fgk_tbEq EQ)) (A '(fgl_leId (sylc pAddNat nB0 npk))))
+            '(La1i fg_segNil) (A 'spq) (A 'hsub)
+            '(La1i (ws_natSet pZeroNat)) (A '(Lsyl fgl_fSeqSet (sylc fgl_isSeqCons (Lsyl fg_tysSet tR) (La1i fgl_isSeqNil))))
+            (A '(Lsyl fg_tysSet tR)) '(La1i fgl_fAddSet) (A '(Lsyl ws_natSet npk)))))))))))));

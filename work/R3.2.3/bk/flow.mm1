@@ -933,15 +933,6 @@ pub theorem bk_brElse (L D: class) (c0 J M T: set) (g w s m x b d c: set) {s2: s
   (fresh (sBr 'anr 'bkS_sczBelow (fn (nM nd0) (sApp 'bkS_nodeElse nM nd0))
     (fn (nM notOp) (sApp 'bkS_enKeepS nM notOp))
     (fn (nM notOp) (list 'exp (sApp 'bkS_tyKeepS (list 'Lsyl nM 'anl) (list 'Lsyl notOp 'anl) 'anr)))));
---| A jump whose encoded arguments are in frame cells `0 .. k - 1` enters its target block
-axiom bk_enterJmp (L D: class) (c0 J M T: set) (g w s m m0 x a S v: set) {t X j2 g2 s2: set}: $ bk_ok L D ->
-  word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T ->
-  bk_node L J M T = ir_jmp x a -> bk_arg L J M T x (ir_tCode S) -> bk_srcAt L c0 J (bk_node L J M T) g w s ->
-  bk_frame L D J M T g m0 ->
-  bk_world L D w m -> ir_look g x v ->
-  A. t A. X (word_below (bk_len a) t -> bk_jarg L D S a g t X -> a64_rd m (bk_ca L t) X) ->
-  E. j2 E. g2 E. s2 ((word_below (bk_nb L) j2 /\ bk_cv L v = bk_addr (bk_idx L j2 mz mz mz)) /\
-    bk_here L D c0 j2 mz mz g2 w s2 m) $;
 --| `exit` of the bit `c`
 pub theorem bk_exitSrc (L D: class) (c0 J: set) (M T: class) (g w s x c: set): $ bk_ok L D -> word_below (bk_nb L) J ->
   bk_node L J M T = ir_exit x ->
@@ -1812,3 +1803,286 @@ pub theorem bk_hereInit (L D: class) (c0 w m: set) {g s: set}: $ bk_ok L D -> bk
         (list '!! 'put 'g (list 'exp (list '!! 'put 's (list 'exp
           (list 'mpbird (list 'bitrd '(Lsyl bkSc_hereCg (Lsyl anl anr)) '(Lsyl bkSc_hereCs anl)) (q HERE))))))))))))))))));
 
+--| Jump entry: the argument data of a supported jump, its target block and the source jump step
+local def bkS_jQ (L J M T a s: class) (.t .i .y .u: set): wff =
+  $ (bk_list a (bk_len s) /\ ~ paLT bk_fs (pAdd (bk_en L J M T) (bk_len s))) /\
+    A. t A. i (word_below (bk_len s) t -> pAdd (pAdd i t) u1 = bk_len s ->
+      E. y E. u ((bk_nth a t y /\ bk_nth s i u) /\ bk_arg L J M T y u)) $;
+local def bkS_jP (L J M T x a: class) (.s: set): wff = $ E. s (bk_arg L J M T x (ir_tCode s) /\ bkS_jQ L J M T a s) $;
+local def bkS_jRd (L D S a: class) (g m .t .X: set): wff =
+  $ A. t A. X (word_below (bk_len a) t -> bk_jarg L D S a g t X -> a64_rd m (bk_ca L t) X) $;
+theorem bkS_jPCx (L J M T a Xc Yc: class): $ Xc = Yc -> (bkS_jP L J M T Xc a <-> bkS_jP L J M T Yc a) $ = (bkSc-cong 'bkS_jP 4);
+theorem bkS_jPCa (L J M T x Xc Yc: class): $ Xc = Yc -> (bkS_jP L J M T x Xc <-> bkS_jP L J M T x Yc) $ = (bkSc-cong 'bkS_jP 5);
+theorem bkS_jQCs (L J M T a Xc Yc: class): $ Xc = Yc -> (bkS_jQ L J M T a Xc <-> bkS_jQ L J M T a Yc) $ = (bkSc-cong 'bkS_jQ 5);
+theorem bkS_jValC (L D Y Xc Yc: class): $ Xc = Yc -> (bk_val L D Y Xc <-> bk_val L D Y Yc) $ = (bkSc-cong 'bk_val 3);
+--| `bk_hereArg` from the frame alone
+theorem bkS_jArgF (L D J M T: class) (g m x: set) (Y: class) {v: set}: $ bk_frame L D J M T g m ->
+  bk_arg L J M T x Y -> E. v (ir_look g x v /\ (bk_val L D Y v /\ a64_rd m (bk_xa L (bk_en L J M T) x) (bk_enc L D Y v))) $ =
+  (let ([xe '(Lsyl anrl anl)] [tyY '(Lsyl anr (Lsyl anrr anl))]
+        [nth '(Lsyl anll anr)] [ty2 '(Lsyl anlr anr)] [val '(Lsyl anrl anr)] [rd '(Lsyl anrr anr)])
+  (let ([fin (sApp 'bkS_fltFin '(Lsyl anl (Lsyl anrr anl)) '(La1i bkS_enNat))])
+  (let ([nn (list 'Lsyl 'indNatCv fin)])
+  (let ([ye (sApp 'bkS_tyFun nn ty2 tyY)])
+  (let ([body (list 'iand (list 'mpbird (sApp 'bkS_lookNth nn xe) nth)
+          (list 'iand (list 'mpbid (list 'Lsyl 'bkS_fvalCong ye) val)
+            (list 'mpbid (list 'bkS_frdD (list 'Lsyl 'bkS_fxaCong (list 'opsSym xe)) (list 'Lsyl 'bkS_fencCong ye)) rd)))])
+  (let ([cfin (sApp 'bkS_fltFin '(Lsyl anl anrr) '(La1i bkS_enNat))])
+  (fresh (sExps 2 (list 'Lmpd (sH 2 2) (sElim '(n)
+    (list 'Lmpd (list 'Lmpd (list 'iand cfin '(Lsyl anl anrr)) (list 'Lsyl '(!! eal n) 'anll))
+      (list '!! 'eximd 'v (sElim '(y2) body)))))))))))));
+theorem bkS_jArgFun (L J M T X Y Y2: class): $ bk_arg L J M T X Y -> bk_arg L J M T X Y2 -> Y = Y2 $ =
+  (let ([nn '(Lsyl indNatCv @ sylc bkS_fltFin (Lsyl anrl anlr) (La1i bkS_enNat))]
+        [nn2 '(Lsyl indNatCv @ sylc bkS_fltFin (Lsyl anrl anr) (La1i bkS_enNat))])
+  (let ([NEQ (list 'bkS_Tsyl3 'bkS_numInj nn nn2 '(mEqTrd (opsSym (Lsyl anl anlr)) (Lsyl anl anr)))])
+  (fresh (list 'exp (list 'Lmpd 'anl (sElim '(n) (list 'Lmpd '(Lsyl anr anl) (sElim '(n2)
+    (list 'bkS_Tsyl3 'bkS_tyFun nn '(Lsyl anrr anlr) (list 'mpbird (list 'Lsyl 'bkS_ftyCongN NEQ) '(Lsyl anrr anr)))))))))));
+theorem bkS_jCan (A B C: class): $ pNat A -> pNat B -> pNat C -> pAdd (pAdd A C) u1 = pAdd (pAdd B C) u1 -> A = B $ =
+  (let ([nA (sH 4 1)] [nB (sH 4 2)] [nC (sH 4 3)] [E (sH 4 4)] [t1 '(La1i tu1)])
+  (let ([nAC (list 'sylc 'pAddNat nA nC)] [nBC (list 'sylc 'pAddNat nB nC)])
+  (let ([S1 (list 'wrLe_cancelD nAC nBC t1 (list 'mEqTrd (list 'Daddcom t1 nAC) (list 'mEqTrd E (list 'Daddcom nBC t1))))])
+  (sExps 4 (list 'wrLe_cancelD nA nB nC (list 'mEqTrd (list 'Daddcom nC nA) (list 'mEqTrd S1 (list 'Daddcom nB nC))))))));
+--| A jump node is supported: its arguments and signature
+theorem bkS_jEnd (L D: class) (J M T x0 a0: set): $ bk_src L D -> word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M ->
+  word_below (bk_gl L J M) T -> bk_node L J M T = ir_jmp x0 a0 -> bkS_jP L J M T x0 a0 $ =
+  (let ([h (fn (k) (sH 5 k))])
+  (let ([isEnd (fn (d) (list 'orld (list '!! 'put 'x9 (list 'exp (list '!! 'put 'a9 (list 'exp
+          (list 'mEqTrd (list 'Lsyl (sUp d (h 5)) '(Lsyl anr anr))
+            '(sylc bkS_djmpEq (opsSym (Lsyl (bi2i mSetEq) (Lsyl anl anr))) (opsSym (Lsyl (bi2i mSetEq) anl))))))))))]
+        [N2 (list 'sylc 'ir_eqtr3 (sUp 1 (h 5)) '(Lsyl anl anr))])
+  (let ([MID (list 'exp (list 'sylc 'bkL_endNot (isEnd 1) '(Lsyl orl (Lsyl anr anr))))]
+        [BR (list 'syl5 'anr (sElim '(x7 b7 c7)
+          (list 'sylc 'bkL_endNot (isEnd 1) '(Lsyl orr (Lsyl bkL_isBrI (Lsyl anl anr))))))]
+        [EX (sElim '(x7) (list 'sylc 'absurd (list 'La1i (sNumNe 3 4))
+          (list 'Lsyl 'anl (list 'Lsyl '(ax_mp ir_setIsSet (ax_mp ir_catS4 (ax_mp ir_catPS (ax_mp ir_catS3 ir_pairInjC)))) N2))))]
+        [EQ (list 'Lsyl 'ir_pairInj (list 'Lsyl 'anr
+          (list 'Lsyl '(ax_mp ir_catPS (ax_mp ir_catS3 (ax_mp ir_catPS (ax_mp ir_catS3 ir_pairInjC)))) N2)))])
+  (let ([JM (sElim '(x7 a7) (list 'mpbird (list 'bitrd (list 'Lsyl 'bkS_jPCx (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anl EQ)))
+          (list 'Lsyl 'bkS_jPCa (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anr EQ)))) '(Lsyl anr anr)))])
+  (fresh (sExps 5 (list 'Lmpd (sApp 'bk_kind (h 1) (h 2) (h 3) (h 4))
+    (list 'eord (list 'eord MID BR) (list 'syl5 'anl (list 'eord EX JM))))))))));
+theorem bkS_jQS (L D: class) (J M T x a S: set): $ bk_src L D -> word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M ->
+  word_below (bk_gl L J M) T -> bk_node L J M T = ir_jmp x a -> bk_arg L J M T x (ir_tCode S) -> bkS_jQ L J M T a S $ =
+  (let ([h (fn (k) (sH 6 k))])
+  (fresh (sExps 6 (list 'Lmpd (sApp 'bkS_jEnd (h 1) (h 2) (h 3) (h 4) (h 5)) (sElim '(s9)
+    (list 'mpbid (list 'Lsyl 'bkS_jQCs (list 'Lsyl 'irt_codeInj (sApp 'bkS_jArgFun '(Lsyl anl anr) (sUp 1 (h 6)))))
+      '(Lsyl anr anr)))))));
+--| The block of a code value
+theorem bkS_jBlkP (L V: class) (n y: set): $ n =s y ->
+  (word_below (bk_nb L) n /\ bk_bv L n = V <-> word_below (bk_nb L) y /\ bk_bv L y = V) $ =
+  '(aneqd bkS_sbelowCong (Lsyl Teqeq1 (Lsyl bkS_ffstCong (Lsyl bkS_fatCong (bi2i mSetEq)))));
+theorem bkS_jBlkEq (L D V: class) {r: set}: $ bk_src L D -> word_below (bk_nb L) r -> bk_bv L r = V -> bk_blk L V = r $ =
+  (let ([src '(Lsyl anll (Lsyl anl anl))] [wbr '(Lsyl anlr (Lsyl anl anl))] [thr '(Lsyl anr (Lsyl anl anl))])
+  (let ([INJ (list 'Lsyl 'anll (list 'Lsyl 'anrr src))])
+  (let ([FW (list 'Lmpd (list 'mEqTrd '(Lsyl anr anr) (list 'opsSym thr)) (list 'Lmpd wbr (list 'Lmpd '(Lsyl anl anr)
+          (list 'Lsyl 'eal (list 'Lsyl 'eal INJ)))))]
+        [BW (list 'iand (list 'mpbird '(Lsyl bkS_sbelowCong (Lsyl (bi1i mSetEq) anr)) wbr)
+          (list 'mEqTrd '(Lsyl bkS_ffstCong (Lsyl bkS_fatCong anr)) thr))])
+  (fresh (sExps 3 (list 'sylc '(bkS_Tthe bkS_jBlkP) '(Lsyl indNatCv (Lsyl anl anlr))
+    (list '!! 'iald 'y (list 'exp (list 'ibid (list 'exp FW) (list 'exp BW))))))))));
+local def bkS_jBlkG (L S v: class) (.r .b: set): wff =
+  $ E. r E. b (word_below (bk_nb L) r /\ (bk_bv L r = v /\ (bk_sig L r = S /\ bk_body L r = b))) $;
+theorem bkS_jBlk (L D: class) (S v: set): $ bk_src L D -> bk_val L D (ir_tCode S) v -> bkS_jBlkG L S v $ =
+  (let ([AT '(mEqTrd (Lsyl bkS_nthAt (Lsyl anr anr)) (Lsyl anl (Lsyl anr anl)))])
+  (let ([PARTS (list 'Lsyl 'bkS_fblockParts AT)] [X8V (list 'Lsyl 'anlr (sUp 3 'anr))])
+  (let ([BODY (list 'Lsyl '(!! iex r) (list 'Lsyl '(!! iex b) (list 'iand '(Lsyl anl anr)
+          (list 'iand (list 'mEqTrd (list 'Lsyl 'anl PARTS) X8V) (list 'Lsyl 'anr PARTS)))))])
+  (fresh (sExps 2 (list 'Lmpd (list 'Lsyl 'anl (sH 2 2)) (sElim '(y8 x8)
+    (list 'Lmpd '(sylc irt_codeVal (Lsyl anll anr) (Lsyl anr anr)) (sElim '(b)
+      (list 'Lmpd 'anr (sElim '(y9)
+        (list 'Lmpd '(mpbid (La1i bkS_fprogEl) (Lsyl anr anr)) (sElim '(r) BODY)))))))))))));
+theorem bkS_jValV (L D J M T: class) (g m x v: set) (Y: class): $ bk_frame L D J M T g m ->
+  bk_arg L J M T x Y -> ir_look g x v -> bk_val L D Y v $ =
+  (fresh (sExps 3 (list 'Lmpd (sApp 'bkS_jArgF (sH 3 1) (sH 3 2)) (sElim '(v9)
+    (list 'mpbid (list 'Lsyl 'bkS_jValC (list 'Lsyl '(bi2i mSetEq) (list 'sylc 'ir_lookFun '(Lsyl anl anr) (list 'Lsyl (sH 3 3) 'anl))))
+      '(Lsyl anrl anr))))));
+--| A jump outcome to `<v, q>` exists
+local def bkS_jOutG (v q: set) (.c .o: set): wff = $ E. c E. o (zOp v q c /\ yJmp o v q) $;
+theorem bkS_jOut (v q: set): $ bkS_jOutG v q $ =
+  (let ([JMP (list 'Lsyl '(!! iex c) (list 'iand '(Lsyl anr anll) (list 'Lsyl '(!! iex z) '(iand (Lsyl anr anl) anr))))])
+  (fresh (list 'ax_mp 'tru (list 'Lmpd '(La1i (! orderedPairExists v q c)) (sElim '(c)
+    (list 'Lmpd '(La1i (! emptySet z)) (sElim '(z) (list 'Lmpd '(La1i (! orderedPairExists z c o)) (sElim '(o)
+      (list 'Lsyl '(!! iex c) (list 'Lsyl '(!! iex o) (list 'iand '(Lsyl anr anll) JMP))))))))))));
+--| The source run of block `J` from a configuration entering it
+theorem bkS_jRun (L D: class) (J c o: set) {v e S b s0: set}: $ bk_src L D -> word_below (bk_nb L) J -> v = bk_bv L J ->
+  zOp v e c -> S = bk_sig L J -> ir_typed word_V (bk_prog L) e S -> b = bk_body L J -> ir_start b e s0 ->
+  ir_out word_V (bk_prog L) s0 o -> yRun (bk_mach L) c o $ =
+  (let ([h (fn (k) (sH 9 k))])
+  (let ([blk (list 'mpbird (list 'Lsyl 'irt_elCong (list 'sylc 'ir_pairEq (h 3) (list 'sylc 'ir_pairEq (h 5) (h 7))))
+          (sApp 'bkS_fblockIn (h 1) (h 2)))])
+  (let ([den (list 'Lsyl '(!! iex v) (list 'Lsyl '(!! iex e) (list 'iand (h 4) (list 'Lsyl '(!! iex S) (list 'Lsyl '(!! iex b)
+          (list 'iand (list 'iand blk (h 6)) (list 'Lsyl '(!! iex s0) (list 'iand (h 8) (h 9)))))))))])
+  (fresh (sExps 9 (list 'mpbird '(La1i ir_machineRun) (list 'iand (list 'Lsyl 'anr (list 'Lsyl 'anrr (h 1)))
+    (list 'mpbird '(La1i ir_denRun) den))))))));
+--| Every argument of the jump has a value
+local def bkS_jLk1 (g a i: set) (.y .u: set): wff = $ E. y E. u (bk_nth a i y /\ ir_look g y u) $;
+local def bkS_jLkG (g a: set) (.i: set): wff = $ A. i (word_below (bk_len a) i -> bkS_jLk1 g a i) $;
+theorem bkS_jLooks (L D J M T: class) (g m0 a S: set): $ bk_frame L D J M T g m0 -> bkS_jQ L J M T a S -> bkS_jLkG g a $ =
+  (let ([LEN (list 'Lsyl 'bkS_listLen (list 'Lsyl 'anll (list 'Lsyl (sH 2 2) 'anl)))])
+  (let ([WBS (list 'mpbid (list 'Lsyl 'xBelowBound LEN) 'anr)])
+  (let ([QI (list 'Lmpd '(Lsyl anrl anr) (list 'Lmpd (list 'Lsyl WBS 'anl)
+          (list 'Lsyl 'eal (list 'Lsyl 'eal (list 'Lsyl 'anr (sUp 2 (sH 2 2)))))))])
+  (fresh (sExps 2 (list '!! 'iald 'i (list 'exp
+    (list 'Lmpd (sApp 'bkS_fslot '(La1i bkL_lenNat) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl WBS)) (list 'Lsyl 'anr WBS)) (sElim '(k8)
+      (list 'Lmpd QI (sElim '(y p8)
+        (list 'Lmpd (sApp 'bkS_jArgF (sUp 3 (sH 2 1)) '(Lsyl anr anr)) (sElim '(u)
+          '(Lsyl (!! iex y) @ Lsyl (!! iex u) @ iand (Lsyl anll (Lsyl anr anl)) (Lsyl anl anr)))))))))))))));
+theorem bkS_jListA (L J M T a S: class): $ bkS_jQ L J M T a S -> bk_list a (bk_len a) $ =
+  (fresh '(mpbird (sylc bkS_flistCong (La1i mEqId) (Lsyl bkS_listLen anll)) anll));
+--| Entry cell `i` of the jump: argument `t` with `t + i + 1 = k`, its type and value, read from data cell `t`
+local def bkS_jCellG (L D S q: class) (m i .t .p .u: set): wff =
+  $ E. t E. p E. u (((finiteNat t /\ pAdd (pAdd t i) u1 = bk_len S) /\ (bk_nth S i p /\ bk_nth q i u)) /\
+    (bk_val L D p u /\ a64_rd m (bk_ca L t) (bk_enc L D p u))) $;
+theorem bkS_jCell (L D J M T: class) (g m0 q w m a S: set) {i: set}: $ bk_frame L D J M T g m0 ->
+  bkS_jQ L J M T a S -> bk_argv g a w q -> bkS_jRd L D S a g m -> finiteNat i -> paLT i (bk_len S) ->
+  bkS_jCellG L D S q m i $ =
+  (let ([g (fn (k d) (sUp d (sH 6 k)))] [TT (fn (k c) (sUp {c - k} 'anr))])
+  (let ([nt (fn (c) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (TT 1 c))))] [ni (fn (c) (list 'Lsyl 'indNatCv (g 5 c)))]
+        [WBtS (fn (c) (list 'iand (list 'Lsyl 'anl (TT 1 c)) (list 'Lsyl 'anrr (TT 1 c))))]
+        [LEN (fn (c) (list 'Lsyl 'bkS_listLen (list 'Lsyl 'anll (g 2 c))))])
+  (let ([EQ2 (fn (c) (list 'mEqTrd (list 'Lsyl 'Taddeq1 (list 'Daddcom (ni c) (nt c))) (list 'Lsyl 'anrl (TT 1 c))))]
+        [WBta (fn (c) (list 'mpbird (list 'Lsyl 'xBelowBound (LEN c)) (WBtS c)))])
+  (let ([QI (list 'Lmpd (EQ2 1) (list 'Lmpd (WBtS 1) (list 'Lsyl 'eal (list 'Lsyl 'eal (list 'Lsyl 'anr (g 2 1))))))]
+        [NTH6 (list 'Lsyl 'anl (TT 4 6))] [LOOK6 (list 'Lsyl 'anr (TT 4 6))] [NTH7 (list 'Lsyl 'anll (TT 2 6))]
+        [LOOK7 (list 'Lsyl 'anl (TT 3 6))] [VAL (list 'Lsyl 'anrl (TT 3 6))] [NTHS (list 'Lsyl 'anlr (TT 2 6))]
+        [I6EQ (list 'Lsyl 'anl (TT 5 6))] [NTHQ6 (list 'Lsyl 'anr (TT 5 6))] [X9 (TT 6 6)])
+  (let ([LOOK6b (list 'mpbid (list 'bkS_Tsyl3 'ir_lookCong 'eqidd
+          (list 'Lsyl '(bi1i mSetEq) (list 'sylc 'bkS_nthFun NTH6 NTH7)) 'eqidd) LOOK6)])
+  (let ([U6 (list 'sylc 'ir_lookFun LOOK6b LOOK7)]
+        [I6I (sApp 'bkS_jCan (list 'Lsyl 'bkS_snthNat NTHQ6) (ni 6) (nt 6)
+          (list 'mEqTrd I6EQ (list 'mEqTrd (LEN 6) (list 'opsSym (EQ2 6)))))])
+  (let ([NTHQ (list 'mpbid (list 'bitrd (list 'Lsyl 'bkS_LnthCongJ I6I) (list 'Lsyl 'bkS_LnthCongX (list 'Lsyl '(bi2i mSetEq) U6))) NTHQ6)]
+        [JARG (list 'Lsyl '(!! iex y7) (list 'Lsyl '(!! iex u) (list 'Lsyl '(!! iex i) (list 'Lsyl '(!! iex p)
+          (list 'iand (list 'iand NTH7 LOOK7) (list 'iand (list 'iand (EQ2 6) NTHS) X9))))))])
+  (let ([RD (list 'mpbid (list 'bkS_frdD '(La1i mEqId) X9)
+          (list 'Lmpd JARG (list 'Lmpd (WBta 6) (list 'Lsyl 'eal (list 'Lsyl 'eal (g 4 6))))))])
+  (let ([FINAL (list 'Lsyl '(!! iex t) (list 'Lsyl '(!! iex p) (list 'Lsyl '(!! iex u) (list 'iand
+          (list 'iand (list 'iand (list 'Lsyl 'anl (TT 1 6)) (list 'Lsyl 'anrl (TT 1 6))) (list 'iand NTHS NTHQ))
+          (list 'iand VAL RD)))))])
+  (fresh (sExps 6
+    (list 'Lmpd (sApp 'bkS_fslot '(La1i bkL_lenNat) (ni 0) (g 6 0)) (sElim '(t)
+      (list 'Lmpd QI (sElim '(y7 p)
+        (list 'Lmpd (sApp 'bkS_jArgF (g 1 2) (list 'Lsyl 'anr (TT 2 2))) (sElim '(u)
+          (list 'Lmpd (list 'Lmpd (WBta 3) (list 'Lsyl 'eal (list 'Lsyl 'anl (g 3 3)))) (sElimC '(y6 u6) '(i6)
+            (list 'Lmpd '(La1i bkS_fencSet) (sElim '(x9) FINAL)))))))))))))))))))));
+--| The entry of the jump is typed at `S` and gives the frame of the target block
+local def bkS_jH1P (P: class) (e S i: set) (.x .t: set): wff = $ E. x E. t ((bk_nth e i x /\ bk_nth S i t) /\ ir_val word_V P t x) $;
+do { (def (sJ k) (if {k == 'FIN} '(Lsyl anl (Lsyl anll anr)) (if {k == 'EQ} '(Lsyl anr (Lsyl anll anr))
+  (if {k == 'NTHS} '(Lsyl anl (Lsyl anlr anr)) (if {k == 'NTHQ} '(Lsyl anr (Lsyl anlr anr))
+    (if {k == 'VAL} '(Lsyl anrl anr) '(Lsyl anrr anr))))))) };
+theorem bkS_jH1c (L D J M T: class) (g m0 q w m a S: set) {i: set}: $ bk_frame L D J M T g m0 -> bkS_jQ L J M T a S ->
+  bk_argv g a w q -> bkS_jRd L D S a g m -> word_below (bk_len S) i -> bkS_jH1P (bk_prog L) q S i $ =
+  (let ([h (fn (k) (sH 5 k))])
+  (fresh (sExps 5 (list 'Lmpd (sApp 'bkS_jCell (h 1) (h 2) (h 3) (h 4) (list 'Lsyl 'anl (h 5)) (list 'Lsyl 'anr (h 5)))
+    (sElim '(t5 p5 u5) (list 'Lsyl '(!! iex u5) (list 'Lsyl '(!! iex p5)
+      (list 'iand (list 'iand (sJ 'NTHQ) (sJ 'NTHS)) (list 'Lsyl 'bkS_fvalIr (sJ 'VAL))))))))));
+theorem bkS_jH1 (L D J M T: class) (g m0 q w m a S: set): $ bk_frame L D J M T g m0 -> bkS_jQ L J M T a S ->
+  bk_argv g a w q -> bkS_jRd L D S a g m -> bkS_fTyH1 (bk_prog L) q S (bk_len S) $ =
+  (fresh (sExps 4 (list '!! 'iald 'i (list 'exp (sApp 'bkS_jH1c (sUp 1 (sH 4 1)) (sUp 1 (sH 4 2)) (sUp 1 (sH 4 3)) (sUp 1 (sH 4 4)) 'anr)))));
+theorem bkS_jH2 (L J M T: class) (g q w a S: set): $ bkS_jQ L J M T a S -> bk_argv g a w q -> bkS_fTyH2 q w (bk_len S) $ =
+  (let ([LEN (list 'Lsyl 'bkS_listLen (list 'Lsyl 'anll (sUp 1 (sH 2 1))))])
+  (fresh (sExps 2 (list 'Lmpd (list 'Lsyl 'anr (sH 2 2)) (sElim '(l5 n5) (list 'Lsyl '(!! iex l5) (list 'Lsyl '(!! iex n5)
+    (list 'iand (list 'mpbid (list 'Lsyl 'bkS_LdropCongJ LEN) '(Lsyl anl anr)) '(Lsyl anr anr)))))))));
+theorem bkS_jTyped (L D J M T: class) (j2 g m0 q w m a S: set): $ bk_src L D -> word_below (bk_nb L) j2 -> bk_sig L j2 = S ->
+  bk_frame L D J M T g m0 -> bkS_jQ L J M T a S -> bk_argv g a w q -> bkS_jRd L D S a g m ->
+  ir_typed word_V (bk_prog L) q S $ =
+  (let ([h (fn (k) (sH 7 k))])
+  (let ([BL (list 'Lsyl 'anl (list 'Lsyl 'anr (list 'Lsyl 'anl (sApp 'bkL_srcBlk (h 1) (h 2)))))])
+  (fresh (sExps 7 (sApp 'bkS_ftyped (sApp 'bkS_jH1 (h 4) (h 5) (h 6) (h 7)) (sApp 'bkS_jH2 (h 5) (h 6))
+    (list 'mpbid (list 'sylc 'bkS_flistCong (h 3) (list 'Lsyl 'bkSc_k_bk_len_0 (h 3))) BL))))));
+theorem bkS_jSlot (L D J M T K: class) (g m0 q w m a S: set) {i: set}: $ bk_sig L K = S -> bk_frame L D J M T g m0 ->
+  bkS_jQ L J M T a S -> bk_argv g a w q -> bkS_jRd L D S a g m -> word_below (bk_en L K mz mz) i ->
+  bkS_fslotP L D K mz mz q m i $ =
+  (let ([h (fn (k) (sH 6 k))])
+  (let ([ENS (fn (d) (list 'mEqTrd '(La1i bkS_enStart) (list 'Lsyl 'bkSc_k_bk_len_0 (sUp d (h 1)))))])
+  (let ([WBi (list 'mpbid (list 'Lsyl 'xBelowBound (ENS 0)) (h 6))] [ni (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (sUp 1 (h 6))))])
+  (let ([TY (sApp 'bkS_tyParam ni (list 'mpbid '(Lsyl ordLtCongR (La1i bkS_enStart)) (list 'Lsyl 'anr (sUp 1 (h 6))))
+          (list 'mpbird (list 'Lsyl 'bkS_LnthCongL (sUp 1 (h 1))) (sJ 'NTHS)))]
+        [XA (sApp 'bk_xaCell ni (list 'Lsyl 'indNatCv (sJ 'FIN)) (list 'mEqTrd (sJ 'EQ) (list 'opsSym (ENS 1))))])
+  (fresh (sExps 6 (list 'Lmpd (sApp 'bkS_jCell (h 2) (h 3) (h 4) (h 5) (list 'Lsyl 'anl WBi) (list 'Lsyl 'anr WBi))
+    (sElim '(t5 p5 u5) (list 'Lsyl '(!! iex u5) (list 'Lsyl '(!! iex p5) (list 'iand (list 'iand (sJ 'NTHQ) TY)
+      (list 'iand (sJ 'VAL) (list 'mpbird (list 'Lsyl 'bkSc_k_a64_rd_1 XA) (sJ 'RD))))))))))))));
+theorem bkS_jFrame (L D J M T K: class) (g m0 q w m a S: set): $ bk_sig L K = S -> bk_frame L D J M T g m0 ->
+  bkS_jQ L J M T a S -> bk_argv g a w q -> bkS_jRd L D S a g m -> bk_frame L D K mz mz q m $ =
+  (fresh (sExps 5 (list '!! 'iald 'i (list 'exp (sApp 'bkS_jSlot (sUp 1 (sH 5 1)) (sUp 1 (sH 5 2)) (sUp 1 (sH 5 3))
+    (sUp 1 (sH 5 4)) (sUp 1 (sH 5 5)) 'anr)))));
+--| The source position at the start of block `J`, entered at `c`
+do { (def (sR k p) (if {k = 0} p (list 'Lsyl (sR {k - 1} p) 'anr))) };
+theorem bkS_jSrcAt (L: class) (c0 c w: set) (J: class) (v e S b s: set): $ v = bk_bv L J -> zOp v e c ->
+  yReach (bk_mach L) c0 c -> bk_sig L J = S -> ir_typed word_V (bk_prog L) e S -> bk_body L J = b -> ir_start b e s ->
+  ir_last e w -> bk_srcAt L c0 J (bk_node L J mz mz) e w s $ =
+  (let ([P (fn (k) (sR k 'anl))] [H (fn (k) (sR 6 (sH 8 k)))])
+  (let ([eq (fn (k) (list 'Lsyl '(bi2i mSetEq) (P k)))])
+  (let ([INN (list '!! 'put 't8 (list 'exp (list 'iand '(iand (Lsyl anl (Lsyl anr anr)) (Lsyl anrl (Lsyl anr anr)))
+          (list 'iand (list 'mEqTrd '(Lsyl (bi2i mSetEq) anl) (list 'mEqTrd (list 'opsSym (list 'Lsyl (H 6) '(Lsyl anl anr)))
+              '(opsSym (La1i bkS_nodeStart))))
+            '(mpbird (Lsyl sem_stCb anl) (Lsyl anrr (Lsyl anr anr)))))))])
+  (let ([BODY (list 'iand (list 'iand (list 'iand (list 'mEqTrd (eq 5) (H 1))
+            (list 'mpbird (list 'bitrd (list 'Lsyl 'opCongA (P 5)) (list 'bitrd (list 'Lsyl 'opCongB (P 4)) (list 'Lsyl 'opCongP (P 3)))) (H 2)))
+            (list 'mpbird (list 'Lsyl 'reachCongR (P 3)) (H 3)))
+          (list 'iand (list 'iand (list 'iand (list 'mEqTrd (eq 2) (list 'opsSym (H 4))) (list 'mpbird (list 'sylc 'ir_typedCong (P 4) (P 2)) (H 5)))
+              (list 'iand (list 'mEqTrd (eq 1) (list 'opsSym (H 6)))
+                (list 'mpbird (list 'bitrd (list 'sylc 'bkS_sstartCong (P 1) (P 4)) (list 'Lsyl 'bkS_sstartCongS (P 0))) (H 7))))
+            (list 'iand (list 'Lmpd (sR 6 (sApp 'bkS_startState (sH 8 7) (sH 8 8))) (list '!! 'eximd 'z (list '!! 'eximd 'n (list 'exp INN))))
+              (list '!! 'iald 'o (list 'exp (list 'mpbird '(Lsyl bkS_soutCong (Lsyl anl anl)) 'anr))))))])
+  (fresh (sExps 8 (list '!! 'put 'v8 (list 'exp (list '!! 'put 'e8 (list 'exp (list '!! 'put 'c8 (list 'exp
+    (list '!! 'put 'S8 (list 'exp (list '!! 'put 'b8 (list 'exp (list '!! 'put 's8 (list 'exp BODY))))))))))))))))));
+--| The source jump step from the jump node
+local def bkS_jSJG (P: class) (g a w s v: set) (.q .o: set): wff =
+  $ E. q (bk_argv g a w q /\ A. o (ir_out word_V P s o <-> yJmp o v q)) $;
+theorem bkS_jSrcJ (P: class) (x v a g w s: set) (T: class) {z n t: set}: $ T = ir_jmp x a -> ir_look g x v ->
+  bk_list a (bk_len a) -> bkS_jLkG g a -> E. z E. n E. t ((zEmpty z /\ zEmpty n) /\ (t = T /\ ir_state z t g w n s)) ->
+  bkS_jSJG P g a w s v $ =
+  (fresh (sExps 4 (sElim '(z n t) (sApp 'bkS_srcJmp '(Lsyl anll anr) '(Lsyl anlr anr) (sUp 1 (sH 4 2)) (sUp 1 (sH 4 3))
+    (sUp 1 (sH 4 4)) (list 'mEqTrd '(Lsyl anrl anr) (sUp 1 (sH 4 1))) '(Lsyl anrr anr)))));
+--| The jump outcome is a run of block `J`, so its target configuration is reached
+local def bkS_jRG (L: class) (c0 v q .c: set): wff = $ E. c (zOp v q c /\ yReach (bk_mach L) c0 c) $;
+local def bkS_jIff (P: class) (s v q .o: set): wff = $ A. o (ir_out word_V P s o <-> yJmp o v q) $;
+theorem bkS_jReach (L D: class) (J c0 c1 s v q: set) {v1 e1 S1 b1 s1: set}: $ bk_src L D -> word_below (bk_nb L) J ->
+  v1 = bk_bv L J -> zOp v1 e1 c1 -> S1 = bk_sig L J -> ir_typed word_V (bk_prog L) e1 S1 -> b1 = bk_body L J ->
+  ir_start b1 e1 s1 -> yReach (bk_mach L) c0 c1 -> bkS_foutSub L s s1 -> bkS_jIff (bk_prog L) s v q -> bkS_jOutG v q ->
+  bkS_jRG L c0 v q $ =
+  (let ([h (fn (k) (sUp 1 (sH 11 k)))])
+  (let ([OUT0 (list 'Lmpd (list 'mpbird (list 'Lsyl 'eal (h 11)) '(Lsyl anr anr)) (list 'Lsyl 'eal (h 10)))])
+  (let ([RUN (sApp 'bkS_jRun (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7) (h 8) OUT0)])
+  (fresh (sExps 11 (sElim '(c5 o5) (list 'Lsyl '(!! iex c5) (list 'iand '(Lsyl anl anr)
+    (sApp 'bkS_reachJump (h 9) RUN '(Lsyl anr anr) '(Lsyl anl anr))))))))));
+local def bkS_jGoal (L D: class) (c0 w m v .j2 .g2 .s2: set): wff = $ E. j2 E. g2 E. s2 ((word_below (bk_nb L) j2 /\
+  bk_cv L v = bk_addr (bk_idx L j2 mz mz mz)) /\ bk_here L D c0 j2 mz mz g2 w s2 m) $;
+theorem bkS_jFin (L D: class) (c0 w m v: set) {j2 g2 s2: set}: $ word_below (bk_nb L) j2 ->
+  bk_cv L v = bk_addr (bk_idx L j2 mz mz mz) -> bk_here L D c0 j2 mz mz g2 w s2 m -> bkS_jGoal L D c0 w m v $ =
+  (fresh (sExps 3 '(Lsyl (!! iex j2) @ Lsyl (!! iex g2) @ Lsyl (!! iex s2) @ iand (iand anll anlr) anr)));
+--| A jump whose encoded arguments are in frame cells `0 .. k - 1` enters its target block
+pub theorem bk_enterJmp (L D: class) (c0 J M T: set) (g w s m m0 x a S v: set) {t X j2 g2 s2: set}: $ bk_ok L D ->
+  word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T ->
+  bk_node L J M T = ir_jmp x a -> bk_arg L J M T x (ir_tCode S) -> bk_srcAt L c0 J (bk_node L J M T) g w s ->
+  bk_frame L D J M T g m0 ->
+  bk_world L D w m -> ir_look g x v ->
+  A. t A. X (word_below (bk_len a) t -> bk_jarg L D S a g t X -> a64_rd m (bk_ca L t) X) ->
+  E. j2 E. g2 E. s2 ((word_below (bk_nb L) j2 /\ bk_cv L v = bk_addr (bk_idx L j2 mz mz mz)) /\
+    bk_here L D c0 j2 mz mz g2 w s2 m) $ =
+  (let ([G (fn (k d) (sUp d (sH 11 k)))] [TT (fn (k d) (sUp {d - k} 'anr))])
+  (let ([SRC (fn (d) (list 'Lsyl 'anl (G 1 d)))])
+  (let ([JQ (fn (d) (sApp 'bkS_jQS (SRC d) (G 2 d) (G 3 d) (G 4 d) (G 5 d) (G 6 d)))] [ARGV (fn (d) (list 'Lsyl 'anl (TT 3 d)))])
+  (let ([LAST (fn (d) (sApp 'bkS_fiLast '(La1i bkL_lenNat) (sApp 'bkS_jH2 (JQ d) (ARGV d))))]
+        [SJ (sApp 'bkS_jSrcJ (G 5 2) (G 10 2) (list 'Lsyl 'bkS_jListA (JQ 2)) (sApp 'bkS_jLooks (G 8 2) (JQ 2))
+          '(Lsyl anl (Lsyl anrr anr)))])
+  (let ([T1 (TT 1 5)] [X1 (list 'Lsyl 'anl (TT 2 3))] [X2 (list 'Lsyl 'anr (TT 2 3))] [IFF (list 'Lsyl 'anr (TT 3 3))]
+        [ZC (list 'Lsyl 'anl (TT 4 5))] [REACH (list 'Lsyl 'anr (TT 4 5))])
+  (let ([WB (list 'Lsyl 'anl T1)] [BV (list 'Lsyl 'anrl T1)] [SIG (list 'Lsyl 'anl (list 'Lsyl 'anrr T1))]
+        [BOD (list 'Lsyl 'anr (list 'Lsyl 'anrr T1))] [Sx (list 'Lsyl 'anll X2)] [Bx (list 'Lsyl 'anlr X2)]
+        [OUTSUB (list 'Lsyl 'anr (list 'Lsyl 'anr X2))])
+  (let ([CVEQ (list 'mEqTrd (list 'Lsyl 'bkSc_k_bk_addr_0 (list 'Lsyl 'bkSc_k_bk_bs_1 (sApp 'bkS_jBlkEq (SRC 5) WB BV)))
+          (list 'Lsyl 'bkSc_k_bk_addr_0 (list 'opsSym (list 'Lsyl 'anl
+            (sApp 'bk_idxBlock (SRC 5) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl WB)) (list 'Lsyl 'anr WB))))))])
+  (let ([RG (sApp 'bkS_jReach (SRC 3) (G 2 3) (list 'Lsyl 'anll X1) (list 'Lsyl 'anlr X1) (list 'Lsyl 'anl Sx) (list 'Lsyl 'anr Sx)
+          (list 'Lsyl 'anl Bx) (list 'Lsyl 'anr Bx) (list 'Lsyl 'anr X1) OUTSUB IFF '(La1i (! bkS_jOut v g3)))])
+  (let ([TYPED (sApp 'bkS_jTyped (SRC 5) WB SIG (G 8 5) (JQ 5) (ARGV 5) (G 11 5))])
+  (let ([HERE (list 'iand (sApp 'bkS_jSrcAt (list 'opsSym BV) ZC REACH SIG TYPED BOD (TT 5 5) (LAST 5))
+          (list 'iand (sApp 'bkS_jFrame SIG (G 8 5) (JQ 5) (ARGV 5) (G 11 5)) (G 9 5)))])
+  (fresh (sExps 11
+    (list 'Lmpd (sApp 'bkS_jBlk (SRC 0) (sApp 'bkS_jValV (G 8 0) (G 6 0) (G 10 0))) (sElim '(j3 b3)
+      (list 'Lmpd (G 7 1) (sElim '(v1 e1 c1 S1 b1 s1)
+        (list 'Lmpd SJ (sElim '(g3)
+          (list 'Lmpd RG (sElim '(c2)
+            (list 'Lmpd (list 'Lsyl '(! bkS_startExists s3 b3 g3 w) (LAST 4)) (sElim '(s3)
+              (sApp 'bkS_jFin WB CVEQ HERE)))))))))))))))))))))));

@@ -181,3 +181,10 @@ their own prefix (`bkM_`, `bkS_`, `bkL_`, `bkP1_` ...). A false stub is reported
 - 2026-12-06 T2: `bk/stepK.mm1` + `bkK_ld` (a load slot `MOV G, [A]` reaching the next phase for the loaded value), `bkK_ldSt`; compiles. Total stub axioms left: 26
 - 2026-12-06 T2: `bk/stepK.mm1` + node-position congruences of `bk_srcAt`, `bk_frame`, `bk_here`, `bk_phMem`; compiles. Total stub axioms left: 26
 - 2026-12-06 T2: `bk/stepK.mm1` + `bkK_phMemI` (a table-access phase at a node position is a phase of its slot); compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepMem.mm1` helpers (`bkP2_insG`, `bkP2_insS`, `bkP2_next`), stub still an axiom; bk/main compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepK.mm1` + `bkK_movI` (an immediate slot reaching the next slot), `bkK_ripTen`; compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepK.mm1` + `bkK_jmpDead` (`JMP RCX` to address 0); compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepK.mm1` + register-bank congruences of every phase and `bk_ph`; compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepK.mm1` + `bkK_jrcxz` (the table bounds check `JRCXZ +28`, both outcomes: `bkK_jzZ`, `bkK_jzN`); compiles. Total stub axioms left: 26
+- 2026-12-06 S3: `bk_enterJmp` proved and integrated (helpers `bkS_j*` at the end of `bk/flow.mm1`: jump support from `bk_kind`/`bk_endOk`, frame-only `bk_hereArg`, target block from the `code` value and `bk_blk` uniqueness, source jump step and run of the current block, typed entry and target frame from the `bk_jarg` reads); `bk/flow.mm1` 13/13, 0 axioms, statements equal to `notes/flow.stub.mm1.txt`; bk/main and x/main compile. Total stub axioms left: 24
+- 2026-12-06 T2: `bk/stepK.mm1` + `bkK_shrSt` (state after `SHR RCX`), `bkK_qLe`, `bkK_wLe`; compiles. Total stub axioms left: 26

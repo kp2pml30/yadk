@@ -1,0 +1,60 @@
+import "top.mm1";
+import "../fe/xsim.mm1";
+
+--| Congruences in the program, bottom-up through the YAIR semantics (each registered for the next)
+do {
+  (def (fgx-reg name lem i) (insert! ws-cong-table name (list lem (list i))))
+};
+theorem fgx_reachPc (Pc Pc2: class) (c d: set): $ Pc = Pc2 -> (yReach Pc c d <-> yReach Pc2 c d) $ =
+  (fresh (ws-cw '(yReach Pc c d) 'Pc));
+do { (fgx-reg 'yReach 'fgx_reachPc 0) };
+theorem fgx_runPc (Pc Pc2: class) (c o: set): $ Pc = Pc2 -> (yRun Pc c o <-> yRun Pc2 c o) $ =
+  (fresh (ws-cw '(yRun Pc c o) 'Pc));
+theorem fgx_opTyP (P P2: class) (f q r: set): $ P = P2 -> (ir_opTy P f q r <-> ir_opTy P2 f q r) $ =
+  (fresh (ws-cw '(ir_opTy P f q r) 'P));
+do { (fgx-reg 'ir_opTy 'fgx_opTyP 0) };
+theorem fgx_valP (V P P2: class) (t x: set): $ P = P2 -> (ir_val V P t x <-> ir_val V P2 t x) $ =
+  (fresh (ws-cw '(ir_val V P t x) 'P));
+do { (fgx-reg 'ir_val 'fgx_valP 1) };
+theorem fgx_gateP (V P P2: class) (f x: set): $ P = P2 -> (ir_gate V P f x <-> ir_gate V P2 f x) $ =
+  (fresh (ws-cw '(ir_gate V P f x) 'P));
+do { (fgx-reg 'ir_gate 'fgx_gateP 1) };
+theorem fgx_effGP (V P P2: class) (f q: set): $ P = P2 -> (ir_effG V P f q <-> ir_effG V P2 f q) $ =
+  (fresh (ws-cw '(ir_effG V P f q) 'P));
+do { (fgx-reg 'ir_effG 'fgx_effGP 1) };
+theorem fgx_tyStepP (V P P2: class) (c d: set): $ P = P2 -> (ir_tyStep V P c d <-> ir_tyStep V P2 c d) $ =
+  (fresh (ws-cw '(ir_tyStep V P c d) 'P));
+do { (fgx-reg 'ir_tyStep 'fgx_tyStepP 1) };
+theorem fgx_tyWP (V P P2: class): $ P = P2 -> ir_tyW V P = ir_tyW V P2 $ = (fresh (ws-cc '(ir_tyW V P) 'P));
+do { (fgx-reg 'ir_tyW 'fgx_tyWP 1) };
+theorem fgx_typedP (V P P2: class) (l L: set): $ P = P2 -> (ir_typed V P l L <-> ir_typed V P2 l L) $ =
+  (fresh (ws-cw '(ir_typed V P l L) 'P));
+do { (fgx-reg 'ir_typed 'fgx_typedP 1) };
+theorem fgx_stepP (V P P2: class) (s d: set): $ P = P2 -> (ir_step V P s d <-> ir_step V P2 s d) $ =
+  (fresh (ws-cw '(ir_step V P s d) 'P));
+do { (fgx-reg 'ir_step 'fgx_stepP 1) };
+theorem fgx_termP (V P P2: class) (s o: set): $ P = P2 -> (ir_term V P s o <-> ir_term V P2 s o) $ =
+  (fresh (ws-cw '(ir_term V P s o) 'P));
+do { (fgx-reg 'ir_term 'fgx_termP 1) };
+theorem fgx_intP (V P P2: class): $ P = P2 -> ir_int V P = ir_int V P2 $ = (fresh (ws-cc '(ir_int V P) 'P));
+do { (fgx-reg 'ir_int 'fgx_intP 1) };
+theorem fgx_outP (V P P2: class) (s o: set): $ P = P2 -> (ir_out V P s o <-> ir_out V P2 s o) $ =
+  (fresh (ws-cw '(ir_out V P s o) 'P));
+do { (fgx-reg 'ir_out 'fgx_outP 1) };
+theorem fgx_denP (V P P2: class): $ P = P2 -> ir_den V P = ir_den V P2 $ = (fresh (ws-cc '(ir_den V P) 'P));
+do { (fgx-reg 'ir_den 'fgx_denP 1) };
+theorem fgx_tstepP (P P2: class) (s d: set): $ P = P2 -> (ir_tstep P s d <-> ir_tstep P2 s d) $ =
+  (fresh (ws-cw '(ir_tstep P s d) 'P));
+do { (fgx-reg 'ir_tstep 'fgx_tstepP 0) };
+theorem fgx_tWP (P P2: class): $ P = P2 -> ir_tW P = ir_tW P2 $ = (fresh (ws-cc '(ir_tW P) 'P));
+do { (fgx-reg 'ir_tW 'fgx_tWP 0) };
+theorem fgx_validP (P P2: class): $ P = P2 -> (ir_valid P <-> ir_valid P2) $ = (fresh (ws-cw '(ir_valid P) 'P));
+do { (fgx-reg 'ir_valid 'fgx_validP 0) };
+theorem fgx_machP (V P P2: class): $ P = P2 -> ir_machine V P = ir_machine V P2 $ = (fresh (ws-cc '(ir_machine V P) 'P));
+theorem fgx_cellsP (V P P2 H E: class) (w: set): $ P = P2 -> (fe_cells V P H E w <-> fe_cells V P2 H E w) $ =
+  (fresh (ws-cw '(fe_cells V P H E w) 'P));
+do { (fgx-reg 'fe_cells 'fgx_cellsP 1) };
+theorem fgx_worldP (V P P2 B: class) (w: set): $ P = P2 -> (fe_world V P B w <-> fe_world V P2 B w) $ =
+  (fresh (ws-cw '(fe_world V P B w) 'P));
+theorem fgx_derF (F F2 L R D J: class): $ F = F2 -> (fg_der F L R D J <-> fg_der F2 L R D J) $ =
+  (fresh (ws-cw '(fg_der F L R D J) 'F));
