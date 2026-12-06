@@ -419,13 +419,32 @@ pub theorem ir_valAny (V P: class) (t x: set): $ t = ir_tAny -> (ir_val V P t x 
   (fresh (catSel (valNeg 'Lid '(La1i ir_czIsSet) 4 #f) 7 7 'bian1));
 theorem ir_opqCong (A B: class): $ A = B -> (ir_opq A <-> ir_opq B) $ =
   (fresh '(oreqd (oreqd (exeqd ir_eqeq1) (exeqd ir_eqeq1)) (exeqd @ exeqd ir_eqeq1)));
---| Static signatures of `to-any`, `is` and `cast`: the type operand must be opaque
+theorem ir_tAnyS: $ ir_isSet ir_tAny $ = (psS 'ir_catS4 'ir_czIsSet);
+theorem ir_catPNe (A B C D T: class) (h: $ ~ A = C $) (hA: $ ir_isSet A $) (hC: $ ir_isSet C $) (hD: $ ir_isSet D $):
+  $ ir_isSet B -> T = ir_pair A B -> ~ T = ir_pair C D $ =
+  '(exp @ mtd (La1i h) @ exp @ Lsyl anl @ Lmpd (sylc ir_eqtr (Lsyl ir_eqcom anlr) anr) @ Lmpd (La1i hD) @
+    Lmpd (La1i hC) @ Lmpd anll @ La1i @ ax_mp hA ir_pairInjC);
+pub theorem ir_opqNeAny (T: class): $ ir_opq T -> ~ T = ir_tAny $ =
+  (fresh '(eori (eori
+      (eex @ ax_mp ir_setIsSet (ir_catPNe ,(catNe 1 4) ir_catS1 ir_catS4 ir_czIsSet))
+      (eex @ ax_mp ir_setIsSet (ir_catPNe ,(catNe 2 4) ir_catS2 ir_catS4 ir_czIsSet)))
+    (eex @ eex @ ax_mp ir_catPS (ir_catPNe ,(catNe 3 4) ir_catS3 ir_catS4 ir_czIsSet))));
+theorem ir_wrapCong (A B: class) (a b x: set): $ A = B -> a = b -> (ir_wrap A a x <-> ir_wrap B b x) $ =
+  '(exp @ oreqd (aneqd (Lsyl ir_eqeq1 anl) (Lsyl ir_catEqR anr))
+    (aneqd (noteqd @ Lsyl ir_eqeq1 anl) (Lsyl ir_catEqR @ sylc ir_pairEq anl anr)));
+pub theorem ir_wrapAny (T: class) (a x: set): $ T = ir_tAny -> (ir_wrap T a x <-> x = a) $ =
+  '(bitrd (Lsyl bior2 @ Lsyl (con3 anl) notnot1) bian1);
+pub theorem ir_wrapNe (T: class) (a x: set): $ ~ T = ir_tAny -> (ir_wrap T a x <-> x = ir_pair T a) $ =
+  '(bitrd (Lsyl bior1 @ con3 anl) bian1);
+pub theorem ir_wrapOpq (T: class) (a x: set): $ ir_opq T -> (ir_wrap T a x <-> x = ir_pair T a) $ =
+  '(Lsyl ir_wrapNe ir_opqNeAny);
+--| Static signatures of `to-any`, `is` and `cast`: the type operand must be opaque, or `any` for `to-any`
 pub theorem ir_tyToAny (P T: class) (f q r: set): $ ir_isSet T -> f = ir_fToAny T ->
-  (ir_opTy P f q r <-> q = ir_l1 T /\ r = ir_tAny /\ ir_opq T) $ =
+  (ir_opTy P f q r <-> q = ir_l1 T /\ r = ir_tAny /\ (ir_opq T \/ T = ir_tAny)) $ =
   (fresh '(exp ,(tyProof 'anr 'anl 13 '(ir_catExd anl ,(catH2 'anr 'anl 'an3l 13 'ir_setIsSet)
     (aneqd (bitrd (La1i anass) @ bitrd (Lsyl bian1 ,(catH3f 'anr)) @
         aneqd (Lsyl ir_catEqR ,(pq 'anr ei)) (La1i biid))
-      (Lsyl ir_opqCong anr))))));
+      (oreqd (Lsyl ir_opqCong anr) (Lsyl ir_eqeq1 anr)))))));
 pub theorem ir_tyIs (P T: class) (f q r: set): $ ir_isSet T -> f = ir_fIs T ->
   (ir_opTy P f q r <-> q = ir_l1 ir_tAny /\ r = ir_tWord ir_w1 /\ ir_opq T) $ =
   (fresh '(exp ,(tyProof 'anr 'anl 14 '(ir_catExd anl ,(catH2 'anr 'anl 'an3l 14 'ir_setIsSet)
@@ -447,10 +466,22 @@ do {
   --| `E. b a' = ir_pair l b <-> E. b a = ir_pair T b` at depth 3
   (def anyTag '(exeqd @ bitrd (Lsyl ir_eqeq1 ,(eqAt 3 2)) (Lsyl ir_catEqR ,(pq (eqAt 3 1) ei))))
 };
---| Run-time semantics of `to-any`: total, the result pairs the type operand with the argument
+--| Run-time semantics of `to-any`: total, the result is `ir_wrap` of the type operand and the argument
 pub theorem ir_semToAny (V T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 a w ->
+  (ir_opG V f q /\ (ir_opR V f q x <-> ir_wrap T a x)) $ =
+  (fresh '(exp @ exp @ iand ,(anyG 12) ,(anyR 13 12 '(sylc ir_wrapCong ,(eqAt 3 1) ,(eqAt 3 2)))));
+--| `to-any` of an opaque type operand pairs it with the argument
+pub theorem ir_semToAnyOpq (V T: class) (f q a w x: set): $ ir_isSet T -> ir_opq T -> f = ir_fToAny T -> q = ir_l2 a w ->
   (ir_opG V f q /\ (ir_opR V f q x <-> x = ir_pair T a)) $ =
-  (fresh '(exp @ exp @ iand ,(anyG 12) ,(anyR 13 12 '(Lsyl ir_catEqR ,(pq (eqAt 3 1) (eqAt 3 2))))));
+  '(exp @ exp @ exp @
+    iand (Lsyl anl @ Lmpd anr @ Lmpd anlr @ Lmpd an3l @ La1i (! ir_semToAny V T f q a w x))
+      (bitrd (Lsyl anr @ Lmpd anr @ Lmpd anlr @ Lmpd an3l @ La1i ir_semToAny) (Lsyl ir_wrapOpq anllr)));
+--| `to-any` of an `any` is the identity
+pub theorem ir_semToAnyAny (V: class) (f q a w x: set): $ f = ir_fToAny ir_tAny -> q = ir_l2 a w ->
+  (ir_opG V f q /\ (ir_opR V f q x <-> x =s a)) $ =
+  '(exp @ iand (Lsyl anl @ Lmpd anr @ Lmpd anl @ La1i @ ax_mp ir_tAnyS (! ir_semToAny V ir_tAny f q a w x))
+    (bitrd (Lsyl anr @ Lmpd anr @ Lmpd anl @ La1i @ ax_mp ir_tAnyS ir_semToAny)
+      (La1i @ bitr (ax_mp mEqId ir_wrapAny) mSetEq)));
 --| Run-time semantics of `is`: total, the 1-bit word 1 iff the `any` came from type `T`, else 0
 pub theorem ir_semIs {b: set} (V T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fIs T -> q = ir_l2 a w ->
   (ir_opG V f q /\
@@ -465,7 +496,7 @@ pub theorem ir_semCast {b: set} (V T: class) (f q a w x: set): $ ir_isSet T -> f
     ,(anyR 15 14 '(bitrd (Lsyl ir_eqeq1 ,(eqAt 3 2)) (Lsyl ir_catEqR ,(pq (eqAt 3 1) ei))))));
 --| Run-time result typing of `to-any` and `is`
 pub theorem ir_gateToAny (V P T: class) (f x: set): $ ir_isSet T -> f = ir_fToAny T ->
-  (ir_gate V P f x <-> (ir_opq T -> ir_anyVal P x)) $ =
+  (ir_gate V P f x <-> (ir_opq T \/ T = ir_tAny -> ir_anyVal P x)) $ =
   (fresh '(exp @ ir_catGateC (sylc ir_pairIsSet anl (La1i ir_czIsSet)) (La1i ,(psS 'ir_catS4 'ir_czIsSet))
     (imp ir_tyToAny) (Lsyl ir_valAny anr)));
 pub theorem ir_gateIs (V P T: class) (f x: set): $ ir_isSet T -> f = ir_fIs T ->

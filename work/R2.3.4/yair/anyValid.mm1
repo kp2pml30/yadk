@@ -6,11 +6,11 @@ theorem av_opqCode (S: class) (h: $ ir_isSet S $): $ ir_opq (ir_tCode S) $ =
 theorem av_main (th a0 a1 a2: set): $ sv_gc (any_prog th a0 a1 a2) (any_mainBody th a1 a2) any_sigMain $ =
   (sv-by (sv-op @ sv-kop '(sv_tyI (ax_mp _ ir_tyTable)) @
     sv-op @ sv-kop (sv-addr sv-cong3 '(Lsyl orl orr)) @
-    sv-op @ sv-arg 0 @ sv-kop '(sv_tyI3 (ax_mp _ ir_tyToAny) (av_opqCode _)) @
+    sv-op @ sv-arg 0 @ sv-kop '(sv_tyI3 (ax_mp _ ir_tyToAny) (orl @ av_opqCode _)) @
     sv-op @ sv-kop sv-c64 @
     sv-eff @ sv-arg 3 @ sv-arg 0 @ sv-arg 1 @ sv-keff '(sv_etyI (ax_mp _ ir_tySet)) @
     sv-op @ sv-kop (sv-addr sv-cong3 'orr) @
-    sv-op @ sv-arg 0 @ sv-kop '(sv_tyI3 (ax_mp _ ir_tyToAny) (av_opqCode _)) @
+    sv-op @ sv-arg 0 @ sv-kop '(sv_tyI3 (ax_mp _ ir_tyToAny) (orl @ av_opqCode _)) @
     sv-op @ sv-kop sv-c64 @
     sv-eff @ sv-arg 6 @ sv-arg 0 @ sv-arg 1 @ sv-keff '(sv_etyI (ax_mp _ ir_tySet)) @
     sv-op @ sv-arg 6 @ sv-arg 7 @ sv-kop '(sv_tyI (ax_mp _ ir_tyGet)) @

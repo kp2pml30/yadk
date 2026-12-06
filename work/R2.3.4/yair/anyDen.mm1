@@ -116,6 +116,8 @@ theorem ad_anyValCong (P: class) (x x2: set): $ x =s x2 -> (ir_anyVal P x <-> ir
 theorem ad_TMem (P: class) (x: set): $ x ec. any_T P <-> ir_anyVal P x $ = (fresh '(clabE ad_anyValCong));
 theorem ad_opq1: $ ir_opq (ir_tCode any_sig1) $ =
   (fresh '(ax_mp (!! eximi s (sylc ir_pairEq (La1i mEqId) ir_eqcom) ad_sig1S) (Lsyl orl orl)));
+theorem ad_opq2: $ ir_opq (ir_tCode any_sig2) $ =
+  (fresh '(ax_mp (!! eximi s (sylc ir_pairEq (La1i mEqId) ir_eqcom) ad_sig2S) (Lsyl orl orl)));
 theorem ad_tcArg (S: class) (e s: set) (hS: $ ir_isSet S $): $ e = ir_tCode S -> e = ir_tCode s -> s = S $ =
   '(exp @ Lmpd anr @ Lmpd anl @ Lmpd (La1i ir_setIsSet) @ Lmpd (La1i hS) @ La1i (ir_catArg ir_catS1));
 theorem ad_anyU1 (th a0 a1 a2 x: set): $ x = ir_pair (ir_tCode any_sig1) a1 -> ir_anyVal (any_prog th a0 a1 a2) x $ =
@@ -253,8 +255,8 @@ do {
     (list 'exp (list 'ibid (list 'exp (list 'mpbid S 'anrl))
       (list 'exp (list 'iand (list 'mpbird S 'anr)
         (list 'mpbird (list 'Lsyl (list 'ir_gateAddr sigT) '(Lsyl anr anl)) (list 'a1d (list 'Lsyl gateT 'anr))))))))))
-  (def (ad-hrToAny tcS anyU) (fn (L) (list 'exp (list 'bitrd
-    (list 'aneqd (list 'Lsyl 'anr (semP (list 'ir_semToAny tcS) L 1)) (list 'Lsyl (list 'ir_gateToAny tcS) 'anr))
+  (def (ad-hrToAny tcS opq anyU) (fn (L) (list 'exp (list 'bitrd
+    (list 'aneqd (list 'Lsyl 'anr (semP (list 'ir_semToAnyOpq tcS opq) L 1)) (list 'Lsyl (list 'ir_gateToAny tcS) 'anr))
     (list 'La1i (list 'bian2a (list 'Lsyl 'ax_1 anyU)))))))
   (def ad-hrTab (fn (L) (list 'exp (list 'bitrd '(Lsyl bian2 (Lsyl ad_gateTable anr))
     (list 'Lsyl 'anr (semP '(ir_semTable ad_tAnyS) L 0))))))
@@ -322,7 +324,7 @@ theorem ad_L6 {i y: set} (V: class) (th a0 a1 a2: set) (G: wff) (ph b g st q s o
   (hx: $ G -> i = ir_n5 -> (ir_look g i y <-> y =s iv) $):
   $ G -> zEmpty ph -> b = any_c6 -> ir_state ph b g st q s ->
     (ir_out V (any_prog th a0 a1 a2) s o <-> any_st2 V (any_prog th a0 a1 a2) o iv st th a2) $ =
-  (fresh (lv L6S '((a2 0 ha) (th 4 hh) (iv 5 hx)) '(a2) (hgT '(ir_semToAny ad_tc2S) 1) (ad-hrToAny 'ad_tc2S 'ad_anyU2)
+  (fresh (lv L6S '((a2 0 ha) (th 4 hh) (iv 5 hx)) '(a2) (hgT '(ir_semToAny ad_tc2S) 1) (ad-hrToAny 'ad_tc2S 'ad_opq2 'ad_anyU2)
     '(La1i biid) pushE 'u2 'ad_L7 '(hL u2 th iv)));
 theorem ad_L5 {i y: set} (V: class) (th a0 a1 a2: set) (G: wff) (ph b g st q s o iv: set) (hL: $ sumLaws V $)
   (hh: $ G -> i = ir_n3 -> (ir_look g i y <-> y =s th) $)
@@ -356,7 +358,7 @@ theorem ad_L2 {i y: set} (V: class) (th a0 a1 a2: set) (G: wff) (ph b g st q s o
   (hx: $ G -> i = ir_n2 -> (ir_look g i y <-> y =s iv) $):
   $ G -> zEmpty ph -> b = any_c2 a2 -> ir_state ph b g st q s ->
     (ir_out V (any_prog th a0 a1 a2) s o <-> any_out V th a0 a1 a2 o iv st) $ =
-  (fresh (lv L2S '((a1 0 ha) (th 1 hh) (iv 2 hx)) '(a1) (hgT '(ir_semToAny ad_tc1S) 1) (ad-hrToAny 'ad_tc1S 'ad_anyU1)
+  (fresh (lv L2S '((a1 0 ha) (th 1 hh) (iv 2 hx)) '(a1) (hgT '(ir_semToAny ad_tc1S) 1) (ad-hrToAny 'ad_tc1S 'ad_opq1 'ad_anyU1)
     '(La1i biid) pushE 'u1 'ad_L3 '(hL u1 th iv)));
 theorem ad_L1 {i y: set} (V: class) (th a0 a1 a2: set) (G: wff) (ph b g st q s o iv: set) (hL: $ sumLaws V $)
   (hh: $ G -> i = cz -> (ir_look g i y <-> y =s th) $)

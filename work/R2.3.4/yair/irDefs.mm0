@@ -69,7 +69,7 @@ def ir_fTable (h E: class): class = $ ir_pair ir_n10 (ir_pair h E) $;
 def ir_fLtu64: class = $ ir_pair ir_n11 cz $;
 --| The low octet of a 64-bit word
 def ir_fTrunc8: class = $ ir_pair ir_n12 cz $;
---| `to-any` of a value of the opaque type `T`
+--| `to-any` of a value of the opaque type `T`, or of an `any`
 def ir_fToAny (T: class): class = $ ir_pair ir_n13 T $;
 --| `is T`: the 1-bit word 1 iff the `any` came from a value of type `T`
 def ir_fIs (T: class): class = $ ir_pair ir_n14 T $;
@@ -96,7 +96,7 @@ def ir_opTy (P: class) (f q r .l .v .s .e .b: set): wff =
     E. v E. e (f = ir_fTable v e /\ q = cz /\ r = ir_tTable ir_w64 e) \/
     (f = ir_fLtu64 /\ q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w1) \/
     (f = ir_fTrunc8 /\ q = ir_l1 (ir_tWord ir_w64) /\ r = ir_tWord ir_w8) \/
-    E. l (f = ir_fToAny l /\ q = ir_l1 l /\ r = ir_tAny /\ ir_opq l) \/
+    E. l (f = ir_fToAny l /\ q = ir_l1 l /\ r = ir_tAny /\ (ir_opq l \/ l = ir_tAny)) \/
     E. l (f = ir_fIs l /\ q = ir_l1 ir_tAny /\ r = ir_tWord ir_w1 /\ ir_opq l) \/
     E. l (f = ir_fCast l /\ q = ir_l1 ir_tAny /\ r = l /\ ir_opq l) $;
 def ir_effTy (f q .e: set): wff =
@@ -112,6 +112,8 @@ def ir_val (V P: class) (t x .s .w .e .b: set): wff =
     (t = ir_tAny /\ ir_anyVal P x) $;
 --| Result typing of an operation, checked at run time: a result outside its declared type is UB
 def ir_gate (V P: class) (f x .q .r: set): wff = $ A. q A. r (ir_opTy P f q r -> ir_val V P r x) $;
+--| `x` is `to-any` with type operand `T` of `a`: `a` itself if `T` is `any`, else the pair of `T` and `a`
+def ir_wrap (T: class) (a x: set): wff = $ T = ir_tAny /\ x = a \/ ~ T = ir_tAny /\ x = ir_pair T a $;
 --| Operation semantics over the evaluated arguments `q`, which end in the current world
 def ir_opG (V: class) (f q .l .a .b .w .k: set): wff =
   $ E. l E. w (f = ir_fConst1 l /\ q = ir_l1 w) \/ E. l E. w (f = ir_fConst64 l /\ q = ir_l1 w) \/
@@ -138,7 +140,7 @@ def ir_opR (V: class) (f q x .l .a .b .w .k .e: set): wff =
     E. b E. a E. w (f = ir_fLtu64 /\ q = ir_l3 b a w /\
       (wLt V c64 a b /\ wNum V c1 c1 x \/ ~ wLt V c64 a b /\ wNum V c1 cz x)) \/
     E. a E. w (f = ir_fTrunc8 /\ q = ir_l2 a w /\ E. k (wNum V c64 cz k /\ wByte V c64 a k x)) \/
-    E. l E. a E. w (f = ir_fToAny l /\ q = ir_l2 a w /\ x = ir_pair l a) \/
+    E. l E. a E. w (f = ir_fToAny l /\ q = ir_l2 a w /\ ir_wrap l a x) \/
     E. l E. a E. w (f = ir_fIs l /\ q = ir_l2 a w /\
       (E. b a = ir_pair l b /\ wNum V c1 c1 x \/ ~ E. b a = ir_pair l b /\ wNum V c1 cz x)) \/
     E. l E. a E. w (f = ir_fCast l /\ q = ir_l2 a w /\ a = ir_pair l x) $;

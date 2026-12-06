@@ -68,16 +68,17 @@ theorem ia_pairR (T: class) (a v x: set): $ ir_isSet T -> a = ir_pair T v -> (a 
     (exp @ Lsyl (bi1i mSetEq) @ Lsyl anr @ Lmpd (sylc ir_eqtr (Lsyl ir_eqcom anr) anlr) @ Lmpd (La1i ir_setIsSet) @
       Lmpd anll @ Lmpd (La1i ir_setIsSet) @ Lmpd anll @ La1i ir_pairInjC)
     (exp @ sylc ir_eqtr anlr (sylc ir_pairEq (La1i mEqId) (Lsyl (bi2i mSetEq) @ Lsyl eqcom anr))));
---| `cast T (to-any v) = v`, and the cast guard holds
-pub theorem ir_castToAny (V T: class) (f g q r v w a u x: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 v w ->
-  ir_opR V f q a -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG V g r /\ (ir_opR V g r x <-> x =s v) $ =
-  (fresh '(exp @ exp @ exp @ exp @ exp @
+--| `cast T (to-any v) = v` for an opaque `T`, and the cast guard holds
+pub theorem ir_castToAny (V T: class) (f g q r v w a u x: set): $ ir_isSet T -> ir_opq T -> f = ir_fToAny T ->
+  q = ir_l2 v w -> ir_opR V f q a -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG V g r /\ (ir_opR V g r x <-> x =s v) $ =
+  (fresh '(exp @ exp @ exp @ exp @ exp @ exp @
     iand
-      (mpbird (Lsyl anl @ Lsyl (imp @ imp ir_semCast) (iand (iand an5l anlr) anr)) @
+      (mpbird (Lsyl anl @ Lsyl (imp @ imp ir_semCast) (iand (iand an6l anlr) anr)) @
         Lsyl (put @ exp @ sylc ir_eqtr anr (sylc ir_pairEq (La1i mEqId) (Lsyl (bi2i mSetEq) @ Lsyl eqcom anl)))
-          (mpbid (Lsyl anr @ Lsyl (imp @ imp ir_semToAny) (iand (iand an5l an4lr) an3lr)) anllr))
-      (bitrd (Lsyl anr @ Lsyl (imp @ imp ir_semCast) (iand (iand an5l anlr) anr))
-        (sylc ia_pairR an5l (mpbid (Lsyl anr @ Lsyl (imp @ imp ir_semToAny) (iand (iand an5l an4lr) an3lr)) anllr)))));
+          (mpbid (Lsyl anr @ Lsyl (imp @ imp @ imp ir_semToAnyOpq) (iand (iand (iand an6l an5lr) an4lr) an3lr)) anllr))
+      (bitrd (Lsyl anr @ Lsyl (imp @ imp ir_semCast) (iand (iand an6l anlr) anr))
+        (sylc ia_pairR an6l
+          (mpbid (Lsyl anr @ Lsyl (imp @ imp @ imp ir_semToAnyOpq) (iand (iand (iand an6l an5lr) an4lr) an3lr)) anllr)))));
 
 theorem ia_tagEq {b: set} (T U: class) (a v: set): $ ir_isSet T -> ir_isSet U -> a = ir_pair U v ->
   (E. b a = ir_pair T b <-> T = U) $ =
@@ -87,14 +88,15 @@ theorem ia_tagEq {b: set} (T U: class) (a v: set): $ ir_isSet T -> ir_isSet U ->
         Lmpd (Lsyl anl anll) @ Lmpd (La1i ir_setIsSet) @ Lmpd (Lsyl anr anll) @ La1i ir_pairInjC)
     (exp @ put @ exp @ sylc ir_eqtr (Lsyl anlr anr)
       (sylc ir_pairEq (Lsyl ir_eqcom @ Lsyl anr anr) (Lsyl (bi2i mSetEq) @ Lsyl eqcom anl)))));
---| `is T (to-any v)` is 1 iff `T` is the type `v` was given to `to-any` with
+--| `is T (to-any v)` is 1 iff `T` is the opaque type `v` was given to `to-any` with
 pub theorem ir_isToAny {x: set} (V T U: class) (f g q r v w a u: set) (hb: $ wLawBool V $): $ ir_isSet T -> ir_isSet U ->
-  f = ir_fToAny U -> q = ir_l2 v w -> ir_opR V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR V g r x ->
+  ir_opq U -> f = ir_fToAny U -> q = ir_l2 v w -> ir_opR V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR V g r x ->
   (wNum V c1 c1 x <-> T = U) $ =
-  (fresh '(exp @ exp @ exp @ exp @ exp @ exp @ exp @
-    bitrd (Lsyl (imp @ imp @ imp @ ir_isOne hb) (iand (iand (iand (Lsyl anl an6l) anllr) anlr) anr))
-      (Lsyl (imp @ imp ia_tagEq) (iand (iand (Lsyl anl an6l) an6lr)
-        (mpbid (Lsyl anr @ Lsyl (imp @ imp ir_semToAny) (iand (iand an6lr an5lr) an4lr)) an3lr)))));
+  (fresh '(exp @ exp @ exp @ exp @ exp @ exp @ exp @ exp @
+    bitrd (Lsyl (imp @ imp @ imp @ ir_isOne hb) (iand (iand (iand (Lsyl anl (anwl an6l)) anllr) anlr) anr))
+      (Lsyl (imp @ imp ia_tagEq) (iand (iand (Lsyl anl (anwl an6l)) (Lsyl anr (anwl an6l)))
+        (mpbid (Lsyl anr @ Lsyl (imp @ imp @ imp ir_semToAnyOpq)
+          (iand (iand (iand (Lsyl anr (anwl an6l)) an6lr) an5lr) an4lr)) an3lr)))));
 --| A cast of an `any` value passes its result gate
 pub theorem ir_castTyped (V P T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fCast T -> q = ir_l2 a w ->
   ir_anyVal P a -> ir_opR V f q x -> ir_gate V P f x $ =
@@ -110,8 +112,24 @@ theorem ia_toAnyH {t: set} (V P T: class) (a v: set): $ a = ir_pair T v -> E. t 
   '(Lcom12 @ eex @ Lcom12 @ exp @ exp @
     mpbird (Lsyl ir_valAnyPair @ sylc ir_eqtr anll (sylc ir_pairEq (Lsyl ir_eqcom @ Lsyl anl anlr) (La1i mEqId)))
       (iand (mpbird (Lsyl ir_opqCong @ Lsyl anl anlr) anr) (Lsyl anr anlr)));
+theorem ia_anyCong (P: class) (x x2: set): $ x =s x2 -> (ir_anyVal P x <-> ir_anyVal P x2) $ =
+  (fresh '(exeqd @ exeqd @ aneq1d @ aneq1d @ Lsyl ir_eqeq1 (bi2i mSetEq)));
+theorem ia_toAnyA {t: set} (V P T: class) (a v: set): $ ir_wrap T v a -> E. t (t = T /\ ir_val V P t v) ->
+  T = ir_tAny -> ir_anyVal P a $ =
+  '(Lcom12 @ eex @ Lcom12 @ exp @ exp @
+    mpbird (Lsyl ia_anyCong @ Lsyl (bi1i mSetEq) @ mpbid (Lsyl ir_wrapAny anr) anll)
+      (mpbid (Lsyl ir_valAny @ sylc ir_eqtr (Lsyl anl anlr) anr) (Lsyl anr anlr)));
 --| `to-any` of a value of its type operand passes its result gate
 pub theorem ir_toAnyTyped {t: set} (V P T: class) (f q v w a: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 v w ->
   E. t (t = T /\ ir_val V P t v) -> ir_opR V f q a -> ir_gate V P f a $ =
-  '(exp @ exp @ exp @ exp @ mpbird (sylc ir_gateToAny an4l an3lr) @
-    sylc ia_toAnyH (mpbid (Lsyl anr @ Lsyl (imp @ imp ir_semToAny) (iand (iand an4l an3lr) anllr)) anr) anlr);
+  '(exp @ exp @ exp @ exp @ mpbird (sylc ir_gateToAny an4l an3lr) @ eord
+    (exp @ Lmpd anr @ sylc ia_toAnyH
+      (mpbid (Lsyl anr @ Lsyl (imp @ imp @ imp ir_semToAnyOpq)
+        (iand (iand (iand (Lsyl an4l anl) anr) (Lsyl an3lr anl)) (Lsyl anllr anl))) (Lsyl anr anl))
+      (Lsyl anlr anl))
+    (sylc ia_toAnyA (mpbid (Lsyl anr @ Lsyl (imp @ imp ir_semToAny) (iand (iand an4l an3lr) anllr)) anr) anlr));
+--| `to-any` of an `any` value is that value, so it stays a valid `any`
+pub theorem ir_toAnyAny (V P: class) (f q a w x: set): $ f = ir_fToAny ir_tAny -> q = ir_l2 a w -> ir_anyVal P a ->
+  ir_opG V f q /\ (ir_opR V f q x <-> x =s a) /\ (ir_opR V f q x -> ir_anyVal P x) $ =
+  '(exp @ exp @ iand (Lsyl (imp ir_semToAnyAny) anl) @ exp @
+    mpbird (Lsyl ia_anyCong @ mpbid (Lsyl anr @ Lsyl (Lsyl (imp ir_semToAnyAny) anl) anl) anr) (Lsyl anr anl));

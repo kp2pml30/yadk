@@ -13,12 +13,12 @@ theorem ir_isTotal {x: set} (V T: class) (f q a w: set) (h1: $ wLawNum V c1 c1 $
 --| Checked cast: where `is T` gave 1, the guard of `cast T` on the same `any` holds
 theorem ir_isCast {x: set} (V T: class) (f g q r a w u: set) (hb: $ wLawBool V $): $ ir_isSet T -> f = ir_fIs T ->
   q = ir_l2 a w -> ir_opR V f q x -> wNum V c1 c1 x -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG V g r $;
---| `cast T (to-any v) = v`, and the cast guard holds
-theorem ir_castToAny (V T: class) (f g q r v w a u x: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 v w ->
-  ir_opR V f q a -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG V g r /\ (ir_opR V g r x <-> x =s v) $;
---| `is T (to-any v)` is 1 iff `T` is the type `v` was given to `to-any` with
+--| `cast T (to-any v) = v` for an opaque `T`, and the cast guard holds
+theorem ir_castToAny (V T: class) (f g q r v w a u x: set): $ ir_isSet T -> ir_opq T -> f = ir_fToAny T ->
+  q = ir_l2 v w -> ir_opR V f q a -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG V g r /\ (ir_opR V g r x <-> x =s v) $;
+--| `is T (to-any v)` is 1 iff `T` is the opaque type `v` was given to `to-any` with
 theorem ir_isToAny {x: set} (V T U: class) (f g q r v w a u: set) (hb: $ wLawBool V $): $ ir_isSet T -> ir_isSet U ->
-  f = ir_fToAny U -> q = ir_l2 v w -> ir_opR V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR V g r x ->
+  ir_opq U -> f = ir_fToAny U -> q = ir_l2 v w -> ir_opR V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR V g r x ->
   (wNum V c1 c1 x <-> T = U) $;
 --| A cast of an `any` value passes its result gate
 theorem ir_castTyped (V P T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fCast T -> q = ir_l2 a w ->
@@ -26,3 +26,6 @@ theorem ir_castTyped (V P T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fCa
 --| `to-any` of a value of its type operand passes its result gate
 theorem ir_toAnyTyped {t: set} (V P T: class) (f q v w a: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 v w ->
   E. t (t = T /\ ir_val V P t v) -> ir_opR V f q a -> ir_gate V P f a $;
+--| `to-any` of an `any` value is that value, so it stays a valid `any`
+theorem ir_toAnyAny (V P: class) (f q a w x: set): $ f = ir_fToAny ir_tAny -> q = ir_l2 a w -> ir_anyVal P a ->
+  ir_opG V f q /\ (ir_opR V f q x <-> x =s a) /\ (ir_opR V f q x -> ir_anyVal P x) $;

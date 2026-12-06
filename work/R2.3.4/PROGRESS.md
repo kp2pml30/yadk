@@ -21,7 +21,7 @@ Appended to `yair/irDefs.mm1` (existing text unchanged except trailing `\/` on t
   (`ir_val` takes a set type, so `ir_val V P ir_tAny x` is not a term; this names the `any` values)
 - `ir_val` new last disjunct: `(t = ir_tAny /\ ir_anyVal P x)`
 - `ir_opTy` new disjuncts:
-  - `E. l (f = ir_fToAny l /\ q = ir_l1 l /\ r = ir_tAny /\ ir_opq l)`
+  - `E. l (f = ir_fToAny l /\ q = ir_l1 l /\ r = ir_tAny /\ (ir_opq l \/ l = ir_tAny))` (R2.3.4b: `any` accepted)
   - `E. l (f = ir_fIs l /\ q = ir_l1 ir_tAny /\ r = ir_tWord ir_w1 /\ ir_opq l)`
   - `E. l (f = ir_fCast l /\ q = ir_l1 ir_tAny /\ r = l /\ ir_opq l)`
 - `ir_opG` (to-any, is total; cast guard = the obligation):
@@ -29,7 +29,9 @@ Appended to `yair/irDefs.mm1` (existing text unchanged except trailing `\/` on t
   - `E. l E. a E. w (f = ir_fIs l /\ q = ir_l2 a w)`
   - `E. l E. a E. w (f = ir_fCast l /\ q = ir_l2 a w /\ E. b a = ir_pair l b)`
 - `ir_opR`:
-  - `E. l E. a E. w (f = ir_fToAny l /\ q = ir_l2 a w /\ x = ir_pair l a)`
+  - `E. l E. a E. w (f = ir_fToAny l /\ q = ir_l2 a w /\ ir_wrap l a x)` with
+    `def ir_wrap (T: class) (a x: set): wff = $ T = ir_tAny /\ x = a \/ ~ T = ir_tAny /\ x = ir_pair T a $;`
+    (R2.3.4b: `to-any` of an `any` is the identity)
   - `E. l E. a E. w (f = ir_fIs l /\ q = ir_l2 a w /\ (E. b a = ir_pair l b /\ wNum V c1 c1 x \/ ~ E. b a = ir_pair l b /\ wNum V c1 cz x))`
   - `E. l E. a E. w (f = ir_fCast l /\ q = ir_l2 a w /\ a = ir_pair l x)`
 - Tables of `any`: `ir_tTable W ir_tAny` needs no change (element types were never restricted); `ir_eSet ir_tAny`
@@ -69,4 +71,9 @@ exactly to `a1` with argument the bit 1; `i = 1` exits exactly with 0.
 - [x] independent review: no weakening, 23-axiom basis exact (in report)
 
 **Complete.**
-- [ ] controls, check.sh (taskset, panic check), iface.diff, report, independent review
+
+- 2026-12-07 (R2.3.4b): `to-any` of an `any` is the identity (ADR11.5, Y6.10). `ir_opTy` accepts
+  `ir_opq l \/ l = ir_tAny`, `ir_opR` gives `ir_wrap l a x`. New `ir_opqNeAny`, `ir_wrapAny/Ne/Opq`, `ir_semToAnyOpq`,
+  `ir_semToAnyAny`, `ir_toAnyAny`; `ir_castToAny`, `ir_isToAny`, `word_isToAny` gain `ir_opq`; `ir_toAnyTyped` covers
+  `any`. 56 controls (9 new); check.sh OK (`replay.log`); `iface.diff` regenerated against `../R2.3.3/build/verified.flat.mm0`
+  (`logs/` is gone), 2008 -> 2240 lines, still 4 old lines changed

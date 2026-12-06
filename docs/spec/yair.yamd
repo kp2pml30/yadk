@@ -148,7 +148,9 @@ The core language: frontends compile into it, backends compile it into machine c
 			#strong{Y6.9} #code{(table-set t i v thm)}: changes the table named by the handle #code{t}; no result
 			#list(style: "-")
 				#item: obligation: #code{settable t i}
-		#item: #strong{Y6.10} #code{(to-any v)}: the opaque value #code{v} as an #code{any}
+		#item
+			#strong{Y6.10} #code{(to-any v)}: the opaque value #code{v} as an #code{any}; #code{v} itself if it is an
+			#code{any}
 		#item
 			#strong{Y6.11} #code{(is t v)}: a #code{(bv 1)}, 1 iff the #code{any} value #code{v} came from a value of type
 			#code{t}; types are equal structurally, values are never compared

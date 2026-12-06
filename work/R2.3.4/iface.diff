@@ -1,5 +1,5 @@
---- logs/R2.3.3.flat.mm0	2026-12-05 06:33:11.350675649 +0900
-+++ build/verified.flat.mm0	2026-12-05 11:06:17.168038028 +0900
+--- ../R2.3.3/build/verified.flat.mm0	2026-12-06 05:52:55.292720655 +0900
++++ build/verified.flat.mm0	2026-12-07 04:00:13.780556830 +0900
 @@ -94,6 +94,12 @@
  -- * cmpValid.mm0
  -- * cmpDen.mm0
@@ -37,7 +37,7 @@
  def ir_fLtu64: class = $ ir_pair ir_n11 cz $;
  --| The low octet of a 64-bit word
  def ir_fTrunc8: class = $ ir_pair ir_n12 cz $;
-+--| `to-any` of a value of the opaque type `T`
++--| `to-any` of a value of the opaque type `T`, or of an `any`
 +def ir_fToAny (T: class): class = $ ir_pair ir_n13 T $;
 +--| `is T`: the 1-bit word 1 iff the `any` came from a value of type `T`
 +def ir_fIs (T: class): class = $ ir_pair ir_n14 T $;
@@ -46,13 +46,13 @@
  --| Effects: arguments memory, address, octet; table, index, element
  def ir_eStore8: class = $ ir_pair cz cz $;
  def ir_eSet (E: class): class = $ ir_pair ir_n1 E $;
-@@ -654,14 +672,21 @@
+@@ -654,16 +672,25 @@
      E. v (f = ir_fMem v /\ q = cz /\ r = ir_tMem ir_w64) \/
      E. v E. e (f = ir_fTable v e /\ q = cz /\ r = ir_tTable ir_w64 e) \/
      (f = ir_fLtu64 /\ q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w1) \/
 -    (f = ir_fTrunc8 /\ q = ir_l1 (ir_tWord ir_w64) /\ r = ir_tWord ir_w8) $;
 +    (f = ir_fTrunc8 /\ q = ir_l1 (ir_tWord ir_w64) /\ r = ir_tWord ir_w8) \/
-+    E. l (f = ir_fToAny l /\ q = ir_l1 l /\ r = ir_tAny /\ ir_opq l) \/
++    E. l (f = ir_fToAny l /\ q = ir_l1 l /\ r = ir_tAny /\ (ir_opq l \/ l = ir_tAny)) \/
 +    E. l (f = ir_fIs l /\ q = ir_l1 ir_tAny /\ r = ir_tWord ir_w1 /\ ir_opq l) \/
 +    E. l (f = ir_fCast l /\ q = ir_l1 ir_tAny /\ r = l /\ ir_opq l) $;
  def ir_effTy (f q .e: set): wff =
@@ -69,8 +69,12 @@
 +    (t = ir_tAny /\ ir_anyVal P x) $;
  --| Result typing of an operation, checked at run time: a result outside its declared type is UB
  def ir_gate (V P: class) (f x .q .r: set): wff = $ A. q A. r (ir_opTy P f q r -> ir_val V P r x) $;
++--| `x` is `to-any` with type operand `T` of `a`: `a` itself if `T` is `any`, else the pair of `T` and `a`
++def ir_wrap (T: class) (a x: set): wff = $ T = ir_tAny /\ x = a \/ ~ T = ir_tAny /\ x = ir_pair T a $;
  --| Operation semantics over the evaluated arguments `q`, which end in the current world
-@@ -674,7 +699,9 @@
+ def ir_opG (V: class) (f q .l .a .b .w .k: set): wff =
+   $ E. l E. w (f = ir_fConst1 l /\ q = ir_l1 w) \/ E. l E. w (f = ir_fConst64 l /\ q = ir_l1 w) \/
+@@ -674,7 +701,9 @@
      E. l E. a E. w (f = ir_fAddr l a /\ q = ir_l1 w) \/ E. l E. w (f = ir_fMem l /\ q = ir_l1 w) \/
      E. l E. a E. w (f = ir_fTable l a /\ q = ir_l1 w) \/
      E. b E. a E. w (f = ir_fLtu64 /\ q = ir_l3 b a w /\ (wW V c64 a /\ wW V c64 b)) \/
@@ -81,35 +85,45 @@
  def ir_opR (V: class) (f q x .l .a .b .w .k .e: set): wff =
    $ E. l E. w (f = ir_fConst1 l /\ q = ir_l1 w /\ wNum V c1 l x) \/
      E. l E. w (f = ir_fConst64 l /\ q = ir_l1 w /\ wNum V c64 l x) \/
-@@ -687,7 +714,11 @@
+@@ -687,7 +716,11 @@
      E. l E. a E. w (f = ir_fTable l a /\ q = ir_l1 w /\ x =s l) \/
      E. b E. a E. w (f = ir_fLtu64 /\ q = ir_l3 b a w /\
        (wLt V c64 a b /\ wNum V c1 c1 x \/ ~ wLt V c64 a b /\ wNum V c1 cz x)) \/
 -    E. a E. w (f = ir_fTrunc8 /\ q = ir_l2 a w /\ E. k (wNum V c64 cz k /\ wByte V c64 a k x)) $;
 +    E. a E. w (f = ir_fTrunc8 /\ q = ir_l2 a w /\ E. k (wNum V c64 cz k /\ wByte V c64 a k x)) \/
-+    E. l E. a E. w (f = ir_fToAny l /\ q = ir_l2 a w /\ x = ir_pair l a) \/
++    E. l E. a E. w (f = ir_fToAny l /\ q = ir_l2 a w /\ ir_wrap l a x) \/
 +    E. l E. a E. w (f = ir_fIs l /\ q = ir_l2 a w /\
 +      (E. b a = ir_pair l b /\ wNum V c1 c1 x \/ ~ E. b a = ir_pair l b /\ wNum V c1 cz x)) \/
 +    E. l E. a E. w (f = ir_fCast l /\ q = ir_l2 a w /\ a = ir_pair l x) $;
  def ir_effG (V P: class) (f q .c .b .a .w .k .e .u: set): wff =
    $ E. c E. b E. a E. w (f = ir_eStore8 /\ q = ir_pair c (ir_l3 b a w) /\
        E. k (wNum V c64 c1 k /\ state_readable V c64 w a b k) /\ wW V c8 c) \/
-@@ -809,6 +840,30 @@
+@@ -809,6 +842,40 @@
    ((ir_opG V f q <-> wW V c64 a) /\ (ir_opR V f q x <-> E. k (wNum V c64 cz k /\ wByte V c64 a k x))) $;
  theorem ir_gateLtu64 (V P: class) (f x: set): $ f = ir_fLtu64 -> (ir_gate V P f x <-> wW V c1 x) $;
  theorem ir_gateTrunc8 (V P: class) (f x: set): $ f = ir_fTrunc8 -> (ir_gate V P f x <-> wW V c8 x) $;
 +--| Values of `any`
 +theorem ir_valAny (V P: class) (t x: set): $ t = ir_tAny -> (ir_val V P t x <-> ir_anyVal P x) $;
-+--| Static signatures of `to-any`, `is` and `cast`: the type operand must be opaque
++theorem ir_opqNeAny (T: class): $ ir_opq T -> ~ T = ir_tAny $;
++theorem ir_wrapAny (T: class) (a x: set): $ T = ir_tAny -> (ir_wrap T a x <-> x = a) $;
++theorem ir_wrapNe (T: class) (a x: set): $ ~ T = ir_tAny -> (ir_wrap T a x <-> x = ir_pair T a) $;
++theorem ir_wrapOpq (T: class) (a x: set): $ ir_opq T -> (ir_wrap T a x <-> x = ir_pair T a) $;
++--| Static signatures of `to-any`, `is` and `cast`: the type operand must be opaque, or `any` for `to-any`
 +theorem ir_tyToAny (P T: class) (f q r: set): $ ir_isSet T -> f = ir_fToAny T ->
-+  (ir_opTy P f q r <-> q = ir_l1 T /\ r = ir_tAny /\ ir_opq T) $;
++  (ir_opTy P f q r <-> q = ir_l1 T /\ r = ir_tAny /\ (ir_opq T \/ T = ir_tAny)) $;
 +theorem ir_tyIs (P T: class) (f q r: set): $ ir_isSet T -> f = ir_fIs T ->
 +  (ir_opTy P f q r <-> q = ir_l1 ir_tAny /\ r = ir_tWord ir_w1 /\ ir_opq T) $;
 +theorem ir_tyCast (P T: class) (f q r: set): $ ir_isSet T -> f = ir_fCast T ->
 +  (ir_opTy P f q r <-> q = ir_l1 ir_tAny /\ r = T /\ ir_opq T) $;
-+--| Run-time semantics of `to-any`: total, the result pairs the type operand with the argument
++--| Run-time semantics of `to-any`: total, the result is `ir_wrap` of the type operand and the argument
 +theorem ir_semToAny (V T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 a w ->
++  (ir_opG V f q /\ (ir_opR V f q x <-> ir_wrap T a x)) $;
++--| `to-any` of an opaque type operand pairs it with the argument
++theorem ir_semToAnyOpq (V T: class) (f q a w x: set): $ ir_isSet T -> ir_opq T -> f = ir_fToAny T -> q = ir_l2 a w ->
 +  (ir_opG V f q /\ (ir_opR V f q x <-> x = ir_pair T a)) $;
++--| `to-any` of an `any` is the identity
++theorem ir_semToAnyAny (V: class) (f q a w x: set): $ f = ir_fToAny ir_tAny -> q = ir_l2 a w ->
++  (ir_opG V f q /\ (ir_opR V f q x <-> x =s a)) $;
 +--| Run-time semantics of `is`: total, the 1-bit word 1 iff the `any` came from type `T`, else 0
 +theorem ir_semIs {b: set} (V T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fIs T -> q = ir_l2 a w ->
 +  (ir_opG V f q /\
@@ -119,13 +133,13 @@
 +  ((ir_opG V f q <-> E. b a = ir_pair T b) /\ (ir_opR V f q x <-> a = ir_pair T x)) $;
 +--| Run-time result typing of `to-any` and `is`
 +theorem ir_gateToAny (V P T: class) (f x: set): $ ir_isSet T -> f = ir_fToAny T ->
-+  (ir_gate V P f x <-> (ir_opq T -> ir_anyVal P x)) $;
++  (ir_gate V P f x <-> (ir_opq T \/ T = ir_tAny -> ir_anyVal P x)) $;
 +theorem ir_gateIs (V P T: class) (f x: set): $ ir_isSet T -> f = ir_fIs T ->
 +  (ir_gate V P f x <-> (ir_opq T -> wW V c1 x)) $;
  
  
  ----------------------
-@@ -1986,6 +2041,168 @@
+@@ -1986,6 +2053,171 @@
  theorem word_cmpNonvac {c: set} (a: set): $ E. c c ec. ir_ent word_V (cmp_prog a) $;
  
  
@@ -147,12 +161,12 @@
 +--| Checked cast: where `is T` gave 1, the guard of `cast T` on the same `any` holds
 +theorem ir_isCast {x: set} (V T: class) (f g q r a w u: set) (hb: $ wLawBool V $): $ ir_isSet T -> f = ir_fIs T ->
 +  q = ir_l2 a w -> ir_opR V f q x -> wNum V c1 c1 x -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG V g r $;
-+--| `cast T (to-any v) = v`, and the cast guard holds
-+theorem ir_castToAny (V T: class) (f g q r v w a u x: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 v w ->
-+  ir_opR V f q a -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG V g r /\ (ir_opR V g r x <-> x =s v) $;
-+--| `is T (to-any v)` is 1 iff `T` is the type `v` was given to `to-any` with
++--| `cast T (to-any v) = v` for an opaque `T`, and the cast guard holds
++theorem ir_castToAny (V T: class) (f g q r v w a u x: set): $ ir_isSet T -> ir_opq T -> f = ir_fToAny T ->
++  q = ir_l2 v w -> ir_opR V f q a -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG V g r /\ (ir_opR V g r x <-> x =s v) $;
++--| `is T (to-any v)` is 1 iff `T` is the opaque type `v` was given to `to-any` with
 +theorem ir_isToAny {x: set} (V T U: class) (f g q r v w a u: set) (hb: $ wLawBool V $): $ ir_isSet T -> ir_isSet U ->
-+  f = ir_fToAny U -> q = ir_l2 v w -> ir_opR V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR V g r x ->
++  ir_opq U -> f = ir_fToAny U -> q = ir_l2 v w -> ir_opR V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR V g r x ->
 +  (wNum V c1 c1 x <-> T = U) $;
 +--| A cast of an `any` value passes its result gate
 +theorem ir_castTyped (V P T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fCast T -> q = ir_l2 a w ->
@@ -160,6 +174,9 @@
 +--| `to-any` of a value of its type operand passes its result gate
 +theorem ir_toAnyTyped {t: set} (V P T: class) (f q v w a: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 v w ->
 +  E. t (t = T /\ ir_val V P t v) -> ir_opR V f q a -> ir_gate V P f a $;
++--| `to-any` of an `any` value is that value, so it stays a valid `any`
++theorem ir_toAnyAny (V P: class) (f q a w x: set): $ f = ir_fToAny ir_tAny -> q = ir_l2 a w -> ir_anyVal P a ->
++  ir_opG V f q /\ (ir_opR V f q x <-> x =s a) /\ (ir_opR V f q x -> ir_anyVal P x) $;
 +
 +
 +----------------------
@@ -180,7 +197,7 @@
 +  q = ir_l2 a w -> ir_opR word_V f q x -> wNum word_V c1 c1 x -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG word_V g r $;
 +--| `is T (to-any v)` in the word model is 1 iff `T` is the type given to `to-any`
 +theorem word_isToAny {x: set} (T U: class) (f g q r v w a u: set): $ ir_isSet T -> ir_isSet U ->
-+  f = ir_fToAny U -> q = ir_l2 v w -> ir_opR word_V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR word_V g r x ->
++  ir_opq U -> f = ir_fToAny U -> q = ir_l2 v w -> ir_opR word_V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR word_V g r x ->
 +  (wNum word_V c1 c1 x <-> T = U) $;
 +
 +

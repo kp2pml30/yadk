@@ -20,7 +20,9 @@ Accepted, 2026-12-05. Concerns #doc-ref("yair"); builds on ADR2, ADR5, ADR6 and 
 		#item
 			#strong{ADR11.4} The core has an opaque type #code{any}: every opaque value, of the core or of a dialect, is
 			also an #code{any}; words are not (Y2.1)
-		#item: #strong{ADR11.5} #code{(to-any v)} turns an opaque value into an #code{any}; it is total (Y6.10)
+		#item
+			#strong{ADR11.5} #code{(to-any v)} turns an opaque value into an #code{any}; it is total; on an #code{any} it is
+			the identity (Y6.10)
 		#item
 			#strong{ADR11.6} #code{(is t v)} tests whether the #code{any} value #code{v} came from a value of type
 			#code{t}; it gives a #code{(bv 1)} and compares types, never values (Y6.11)

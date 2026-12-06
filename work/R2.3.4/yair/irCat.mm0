@@ -14,16 +14,26 @@ theorem ir_gateLtu64 (V P: class) (f x: set): $ f = ir_fLtu64 -> (ir_gate V P f 
 theorem ir_gateTrunc8 (V P: class) (f x: set): $ f = ir_fTrunc8 -> (ir_gate V P f x <-> wW V c8 x) $;
 --| Values of `any`
 theorem ir_valAny (V P: class) (t x: set): $ t = ir_tAny -> (ir_val V P t x <-> ir_anyVal P x) $;
---| Static signatures of `to-any`, `is` and `cast`: the type operand must be opaque
+theorem ir_opqNeAny (T: class): $ ir_opq T -> ~ T = ir_tAny $;
+theorem ir_wrapAny (T: class) (a x: set): $ T = ir_tAny -> (ir_wrap T a x <-> x = a) $;
+theorem ir_wrapNe (T: class) (a x: set): $ ~ T = ir_tAny -> (ir_wrap T a x <-> x = ir_pair T a) $;
+theorem ir_wrapOpq (T: class) (a x: set): $ ir_opq T -> (ir_wrap T a x <-> x = ir_pair T a) $;
+--| Static signatures of `to-any`, `is` and `cast`: the type operand must be opaque, or `any` for `to-any`
 theorem ir_tyToAny (P T: class) (f q r: set): $ ir_isSet T -> f = ir_fToAny T ->
-  (ir_opTy P f q r <-> q = ir_l1 T /\ r = ir_tAny /\ ir_opq T) $;
+  (ir_opTy P f q r <-> q = ir_l1 T /\ r = ir_tAny /\ (ir_opq T \/ T = ir_tAny)) $;
 theorem ir_tyIs (P T: class) (f q r: set): $ ir_isSet T -> f = ir_fIs T ->
   (ir_opTy P f q r <-> q = ir_l1 ir_tAny /\ r = ir_tWord ir_w1 /\ ir_opq T) $;
 theorem ir_tyCast (P T: class) (f q r: set): $ ir_isSet T -> f = ir_fCast T ->
   (ir_opTy P f q r <-> q = ir_l1 ir_tAny /\ r = T /\ ir_opq T) $;
---| Run-time semantics of `to-any`: total, the result pairs the type operand with the argument
+--| Run-time semantics of `to-any`: total, the result is `ir_wrap` of the type operand and the argument
 theorem ir_semToAny (V T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fToAny T -> q = ir_l2 a w ->
+  (ir_opG V f q /\ (ir_opR V f q x <-> ir_wrap T a x)) $;
+--| `to-any` of an opaque type operand pairs it with the argument
+theorem ir_semToAnyOpq (V T: class) (f q a w x: set): $ ir_isSet T -> ir_opq T -> f = ir_fToAny T -> q = ir_l2 a w ->
   (ir_opG V f q /\ (ir_opR V f q x <-> x = ir_pair T a)) $;
+--| `to-any` of an `any` is the identity
+theorem ir_semToAnyAny (V: class) (f q a w x: set): $ f = ir_fToAny ir_tAny -> q = ir_l2 a w ->
+  (ir_opG V f q /\ (ir_opR V f q x <-> x =s a)) $;
 --| Run-time semantics of `is`: total, the 1-bit word 1 iff the `any` came from type `T`, else 0
 theorem ir_semIs {b: set} (V T: class) (f q a w x: set): $ ir_isSet T -> f = ir_fIs T -> q = ir_l2 a w ->
   (ir_opG V f q /\
@@ -33,6 +43,6 @@ theorem ir_semCast {b: set} (V T: class) (f q a w x: set): $ ir_isSet T -> f = i
   ((ir_opG V f q <-> E. b a = ir_pair T b) /\ (ir_opR V f q x <-> a = ir_pair T x)) $;
 --| Run-time result typing of `to-any` and `is`
 theorem ir_gateToAny (V P T: class) (f x: set): $ ir_isSet T -> f = ir_fToAny T ->
-  (ir_gate V P f x <-> (ir_opq T -> ir_anyVal P x)) $;
+  (ir_gate V P f x <-> (ir_opq T \/ T = ir_tAny -> ir_anyVal P x)) $;
 theorem ir_gateIs (V P T: class) (f x: set): $ ir_isSet T -> f = ir_fIs T ->
   (ir_gate V P f x <-> (ir_opq T -> wW V c1 x)) $;

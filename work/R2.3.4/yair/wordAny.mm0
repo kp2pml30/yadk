@@ -14,5 +14,5 @@ theorem word_isCast {x: set} (T: class) (f g q r a w u: set): $ ir_isSet T -> f 
   q = ir_l2 a w -> ir_opR word_V f q x -> wNum word_V c1 c1 x -> g = ir_fCast T -> r = ir_l2 a u -> ir_opG word_V g r $;
 --| `is T (to-any v)` in the word model is 1 iff `T` is the type given to `to-any`
 theorem word_isToAny {x: set} (T U: class) (f g q r v w a u: set): $ ir_isSet T -> ir_isSet U ->
-  f = ir_fToAny U -> q = ir_l2 v w -> ir_opR word_V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR word_V g r x ->
+  ir_opq U -> f = ir_fToAny U -> q = ir_l2 v w -> ir_opR word_V f q a -> g = ir_fIs T -> r = ir_l2 a u -> ir_opR word_V g r x ->
   (wNum word_V c1 c1 x <-> T = U) $;
