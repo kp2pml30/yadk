@@ -8,6 +8,35 @@ theorem bkP4_insP (M R N S M2 Xc Yc: class): $ Xc = Yc -> (a64_ins M Xc R N S M2
 theorem bkP4_emitP (M R N S B Z D Xc Yc: class) (e: set): $ Xc = Yc ->
   (x_emitStep M Xc R N S B Z D e <-> x_emitStep M Yc R N S B Z D e) $ = (bkLc-cong 'x_emitStep 1);
 
+--| `exit`: the argument is a bit in its frame cell, the phase intro, the source `exit` follows its status
+theorem bkP4_xEnd (L D: class) (J M T x0: set): $ bk_src L D -> word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M ->
+  word_below (bk_gl L J M) T -> bk_node L J M T = ir_exit x0 -> bk_arg L J M T x0 (ir_tWord ir_w1) $ =
+  (let ([h (fn (k) (sH 5 k))])
+  (let ([isEnd (fn (d) (list 'orrd (list '!! 'put 'x9 (list 'exp (list 'mEqTrd (list 'Lsyl (sUp d (h 5)) 'anr)
+          '(sylc ir_pairEq (La1i mEqId) (opsSym (Lsyl (bi2i mSetEq) anl))))))))]
+        [N2 (list 'sylc 'ir_eqtr3 (sUp 1 (h 5)) '(Lsyl anl anr))])
+  (let ([MID (list 'exp (list 'sylc 'bkL_endNot (isEnd 1) '(Lsyl orl (Lsyl anr anr))))]
+        [BR (list 'syl5 'anr (sElim '(x7 b7 c7)
+          (list 'sylc 'bkL_endNot (isEnd 1) '(Lsyl orr (Lsyl bkL_isBrI (Lsyl anl anr))))))]
+        [EX (sElim '(x7) (list 'mpbid (list 'Lsyl 'bkS_fargCong (list 'opsSym
+            (list 'Lsyl 'anr (list 'Lsyl '(ax_mp ir_setIsSet (ax_mp ir_catS4 (ax_mp ir_setIsSet (ax_mp ir_catS4 ir_pairInjC)))) N2))))
+          '(Lsyl anr anr)))]
+        [JM (sElim '(x7 a7) (list 'sylc 'absurd (list 'La1i (sNumNe 4 3))
+          (list 'Lsyl 'anl (list 'Lsyl '(ax_mp ir_catPS (ax_mp ir_catS3 (ax_mp ir_setIsSet (ax_mp ir_catS4 ir_pairInjC)))) N2))))])
+  (fresh (sExps 5 (list 'Lmpd (sApp 'bk_kind (h 1) (h 2) (h 3) (h 4))
+    (list 'eord (list 'eord MID BR) (list 'syl5 'anl (list 'eord EX JM)))))))));
+theorem bkP4_encW1 (L D X: class): $ bk_enc L D (ir_tWord ir_w1) X = X $ =
+  (let ([c1 (hd (tl (bkL-tu (sem-unfold 'ir_tWord '((cz))) (sem-unfold 'ir_tCode '((cv s))) 'Lid)))]
+        [c2 (hd (tl (bkL-tu (sem-unfold 'ir_tWord '((cz))) (sem-unfold 'ir_tTable '((cv w) (cv e))) 'Lid)))])
+  (fresh (list 'Teqtr (list 'ax_mp (list 'ax_mp 'tru (list '!! 'nexd 's (list 'La1i (list 'ax_mp c1 'inot)))) 'wr_iteF)
+    (list 'ax_mp (list 'ax_mp 'tru (list '!! 'nexd 'w (list '!! 'nexd 'e (list 'La1i (list 'ax_mp c2 'inot))))) 'wr_iteF))));
+theorem bkP4_argW1 (L D: class) (c0: set) (J M T: class) (g w s m y v x: set): $ bk_here L D c0 J M T g w s m ->
+  bk_arg L J M T y (ir_tWord ir_w1) -> ir_look g y v -> a64_rd m (bk_xa L (bk_en L J M T) y) x -> x = v $ =
+  (fresh (bkE 4 (list 'Lmpd (list 'sylc 'bk_hereArg (bkA 4 1) (bkA 4 2)) (list '!! 'opsElim 'v2 (list 'exp
+    (list 'mEqTrd (list 'sylc 'bk_rdFun (list 'anwl (bkA 4 4)) '(Lsyl anrr anr))
+      (list 'mEqTrd '(La1i bkP4_encW1)
+        (list 'Lsyl '(bi2i mSetEq) (list 'sylc 'ir_lookFun '(Lsyl anl anr) (list 'anwl (bkA 4 3)))))))))));
+
 --| FROZEN STUB (agent P3): steps of `exit`, jumps, branches, the entry, NOP padding and address 0
 axiom bk_stepExit (L D: class) (c0 w tr p r m t k j M T q: set): $ bk_ok L D -> bk_init L D c0 w -> a64_cfg p r m tr t ->
   x_state m p r -> bk_mem L D m -> p = bk_addr k -> k = bk_idx L j M T q ->
@@ -24,20 +53,20 @@ axiom bk_stepBr (L D: class) (c0 w tr p r m t k j M T q: set): $ bk_ok L D -> bk
 axiom bk_stepEntry (L D: class) (c0 w tr p r m t: set): $ bk_ok L D -> bk_init L D c0 w -> a64_cfg p r m tr t ->
   x_state m p r -> bk_mem L D m -> p = x_entry -> bk_ph L D c0 mz r m -> bk_next L D c0 tr t $;
 --| The NOP padding from offset `J`: octet `J` is a NOP, and the padding also starts at `J + 1`
-theorem bkP4_nopAt (E J: class) {i: set}: $ pNat J -> A. i (pNat i -> ~ paLT i J -> paLT i bk_ten -> x_at E i = bk_nopB) ->
-  paLT J bk_ten -> x_at E J = bk_nopB $ =
-  (let ([IE 'anrr] [(G k) (list 'Lsyl (bkA 3 k) 'anl)])
-  (fresh (bkE 3 (list '!! 'opsUseNat 'i (bkA 3 1) (list 'mEqTrd (list 'opsSym (list 'Lsyl 'x_atCong IE))
-    (list 'Lmpd (list 'mpbird (list 'Lsyl 'word_ltCongL IE) (G 3))
-      (list 'Lmpd (list 'mpbird (list 'noteqd (list 'Lsyl 'word_ltCongL IE)) (list 'Lsyl 'ordIrrefl (G 1)))
-        (list 'Lmpd (list 'mpbird (list 'Lsyl 'bNatCong IE) (G 1)) (list 'Lsyl '(!! eal i) (G 2))))))))));
+theorem bkP4_nopAt (E: class) (j: set) {i: set}: $ A. i (pNat i -> ~ paLT i j -> paLT i bk_ten -> x_at E i = bk_nopB) ->
+  pNat j -> paLT j bk_ten -> x_at E j = bk_nopB $ =
+  (let ([IE '(Lsyl (bi2i mSetEq) (Lsyl anl anll))])
+  (fresh (list '!! 'get 'i (list 'exp (list 'exp (list 'exp (list 'mEqTrd (list 'opsSym (list 'Lsyl 'x_atCong IE))
+    (list 'Lmpd (list 'mpbird (list 'Lsyl 'word_ltCongL IE) 'anr)
+      (list 'Lmpd (list 'mpbird (list 'noteqd (list 'Lsyl 'word_ltCongL IE)) '(Lsyl ordIrrefl anlr))
+        (list 'Lmpd (list 'mpbird (list 'Lsyl 'bNatCong IE) 'anlr) '(Lsyl anr anll)))))))))));
 theorem bkP4_nopSh (E J: class) {i: set}: $ pNat J -> A. i (pNat i -> ~ paLT i J -> paLT i bk_ten -> x_at E i = bk_nopB) ->
   A. i (pNat i -> ~ paLT i (pAdd J u1) -> paLT i bk_ten -> x_at E i = bk_nopB) $ =
-  (let ([(G k) (list 'Lsyl (bkA 2 k) '(Lsyl anl (Lsyl anl anl)))] [NI '(Lsyl anr anll)])
+  (let ([A '(Lsyl anl (Lsyl anl anll))] [P '(Lsyl anr (Lsyl anl anll))] [NI '(Lsyl anr anll)])
   (let ([LT (list 'exp (list 'bkS_Tsyl3 'ordTrans (list 'Lsyl NI 'anl) 'anr
-          (list 'mpbird (list 'Lsyl 'ordLtCongR (list 'bkS_nadd1 (list 'Lsyl (G 1) 'anl))) (list 'Lsyl 'ordLtSuccSelf (list 'Lsyl (G 1) 'anl)))))])
-  (fresh (bkE 2 (list '!! 'iald 'i (list 'exp (list 'exp (list 'exp
-    (list 'Lmpd 'anr (list 'Lmpd (list 'mtd '(Lsyl anr anl) LT) (list 'Lmpd NI (list 'Lsyl '(!! eal i) (G 2)))))))))))));
+          (list 'mpbird (list 'Lsyl 'ordLtCongR (list 'bkS_nadd1 (list 'Lsyl A 'anl))) (list 'Lsyl 'ordLtSuccSelf (list 'Lsyl A 'anl)))))])
+  (fresh (list '!! 'alimd 'i (list 'exp (list 'exp (list 'exp (list 'exp
+    (list 'Lmpd 'anr (list 'Lmpd (list 'mtd 'anlr LT) (list 'Lmpd NI P)))))))))));
 --| A NOP of the padding
 pub theorem bk_stepPad (L D: class) (c0 w tr p r m t k j: set) {i: set}: $ bk_ok L D -> bk_init L D c0 w -> a64_cfg p r m tr t ->
   x_state m p r -> bk_mem L D m -> word_below (bk_total L) k -> pNat j -> paLT j bk_ten -> p = pAdd (bk_addr k) j ->
@@ -47,8 +76,9 @@ pub theorem bk_stepPad (L D: class) (c0 w tr p r m t k j: set) {i: set}: $ bk_ok
   (let ([(h n) (bkA 12 n)] [(W x) (list 'Lsyl x 'anll)] [(V x) (list 'Lsyl x 'anl)])
   (let ([nk (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (h 6)))] [lk (list 'Lsyl 'anr (h 6))] [nj (h 7)])
   (let ([SLOT (list 'Lsyl 'anl (bkS_nApp 'bk_slotAt (list (h 1) (h 5) nk lk)))] [npa (list 'Lsyl 'bk_addrNat nk)]
-        [NJ (bkS_nApp 'bkP4_nopAt (list (h 7) (h 11) (h 8)))] [nj1 (list 'sylc 'pAddNat nj '(La1i tu1))]
-        [(NS ds) (cons '! (cons 'bk_nopNoSys (bkP2-cat '(m (bk_addr k) (x_at (bk_E L D) k) j r b) ds)))])
+        [NJ (bkS_nApp 'bkP4_nopAt (list (h 11) (h 7) (h 8)))] [nj1 (list 'sylc 'pAddNat nj '(La1i tu1))]
+        [(NS ds) (cons '! (cons 'bk_nopNoSys (bkP2-cat '(m (bk_addr k) (x_at (bk_E L D) k) j r)
+          (list (if (== (hd ds) 'p2) 'mz 'b)) ds)))])
   (let ([(NSY ds) (sApp (NS ds) SLOT npa (h 7) (h 8) NJ)])
   (let ([EXIT (list '!! 'iald 'b (list 'mpbird (list 'noteqd (bkS_nApp 'bkK_exitC (list '(La1i mEqId) (h 9) '(La1i mEqId))))
           (list 'Lsyl 'anl (NSY '(n9 s9 b9 z9 d9 e9)))))]

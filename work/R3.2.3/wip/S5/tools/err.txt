@@ -1,1 +1,1 @@
-3 sorts, 979 term/def, 5731 ax/thm
+3 sorts, 953 term/def, 5543 ax/thm
