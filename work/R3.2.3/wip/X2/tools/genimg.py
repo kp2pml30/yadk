@@ -560,14 +560,20 @@ def code_chain(w, sl):
     E = 'bk_E xs_L (xs_D BT)'
     for d in range(len(sl.distinct)):
         w(f"theorem xs_Q{d}: $ bytes_seq xc_q{d} {num(10)} $ = (xg-seq 'xc_q{d});")
+    kuse = {}
+
+    def kref(k):
+        return 'xs_K0' if k == 0 else (f'(xs_K{k} sBT src)' if kuse[k] else f'(xs_K{k} src)')
     w(f"theorem xs_K0 (BT: class): $ xg_pre ({E}) mz = xc_k0 $ = 'xg_preZero;")
     w("theorem xs_KS0: $ bytes_seq xc_k0 mz $ = 'bytes_emptySeq;")
     for k, uses in sl.out:
         d = sl.distinct[sl.slots[k]]
         S = f'(xs_S{k} sBT src)' if uses else f'(xs_S{k} src)'
         pf = (f"(Teqtr (xg_preCong (Teqcom (SUC {k}))) (Teqtr (xg_preSucc (NAT {k}) (mpbir (wrW_seqCongM {S}) xs_Q{d})) "
-              f"(Teqtr (xi_k_bytes_cat_0 {f'(xs_K{k} sBT src)' if k else 'xs_K0'}) (Teqtr (xi_k_bytes_cat_1 (MUL 10 {k})) (xi_k_bytes_cat_2 {S})))))")
-        w(f"theorem xs_K{k + 1} {H}: $ xg_pre ({E}) {num(k + 1)} = xc_k{k + 1} $ = (xg-pf '{pf});")
+              f"(Teqtr (xi_k_bytes_cat_0 {kref(k)}) (Teqtr (xi_k_bytes_cat_1 (MUL 10 {k})) (xi_k_bytes_cat_2 {S})))))")
+        kuse[k + 1] = 'sBT' in pf
+        hk = '(BT: class)' + (' (sBT: $ ir_isSet BT $)' if kuse[k + 1] else '') + ' (src: $ bk_src xs_L (xs_D BT) $)'
+        w(f"theorem xs_K{k + 1} {hk}: $ xg_pre ({E}) {num(k + 1)} = xc_k{k + 1} $ = (xg-pf '{pf});")
         w(f"theorem xs_KS{k + 1}: $ bytes_seq xc_k{k + 1} {num(10 * k + 10)} $ = (xg-pf '(mpbi (xSqCong (ADD {10 * k} 10)) "
           f"(bytes_catSeq xs_KS{k} xs_Q{d})));")
 

@@ -324,8 +324,8 @@ theorem xe_world (BT B: class) {c w: set} (sBT: $ ir_isSet BT $)
   (hbt: $ A. i (word_below (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))) i -> A. x (bk_nth BT i x -> finiteNat x /\ few_sel (few_lt B) c1 cz i x)) $):
   $ E. c E. w ((bk_init xs_L (xs_D BT) c w /\ fe_world word_V fe_xProg B w) /\ fe_entry ws_xMod ws_xArgs c w) $ =
   '(xe_goalT sBT hnc hdp hbt);
---| The data of the two images
-pub theorem xe_world8 {c w: set}: $ E. c E. w ((bk_init xc_L xc_D8 c w /\ fe_world word_V fe_xProg ws_n8 w) /\
+--| World witnesses for `xc_D8` / `xc_D7`
+theorem xe_world8 {c w: set}: $ E. c E. w ((bk_init xc_L xc_D8 c w /\ fe_world word_V fe_xProg ws_n8 w) /\
   fe_entry ws_xMod ws_xArgs c w) $ = (fresh '(xe_world xs_sBT8 xs_nc8 xs_dp8 xe_hcB8));
-pub theorem xe_world7 {c w: set}: $ E. c E. w ((bk_init xc_L xc_D7 c w /\ fe_world word_V fe_xProg ws_n7 w) /\
+theorem xe_world7 {c w: set}: $ E. c E. w ((bk_init xc_L xc_D7 c w /\ fe_world word_V fe_xProg ws_n7 w) /\
   fe_entry ws_xMod ws_xArgs c w) $ = (fresh '(xe_world xs_sBT7 xs_nc7 xs_dp7 xe_hcB7));
