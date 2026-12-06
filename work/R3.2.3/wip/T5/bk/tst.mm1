@@ -1,5 +1,0 @@
-import "../../R0.2b/library/sets.mm1";
-
-theorem tst1 {X: set} (P Q: wff X): $ A. X P -> A. X (Q -> Q) $ = '(!! iald X (La1i Lid));
-theorem tst2 {X: set} (y: set) (P: wff X) (Q: wff X): $ A. X P -> E. X Q -> E. X Q $ =
-  '(Lcom12 @ !! eex X @ Lcom12 @ exp @ Lsyl (!! iex X) anr);
