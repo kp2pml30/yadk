@@ -14,6 +14,13 @@
 ## Timing
 - `x/xsImg` ~5 min on one CPU, `x/main` similar (dominated by xsImg)
 
+## Open: memory
+- x/main (with E1's x/e2e) peaks ~23 GB RSS and earlyoom kills it; compile only via `flock build/xmain.lock`
+- next: measure `x/xsImg` alone with `/run/current-system/sw/bin/time -v` (under the lock, machine idle); if it is the
+  hog, shrink proofs: share the per-slot index sums (`xs_idx<j>_<m>_<t>` lemmas instead of inline ADD chains),
+  drop the `xs_KS` chain (sequence of `xc_k<n>` follows from `xg_pre` + slot sequences), use fewer `fresh` expansions
+- fallback for the lead: restore the 4 axioms in x/image.mm1 (git version) and drop its `import "xsImg.mm1"`
+
 ## Pitfalls
 - python dict literals with f-strings evaluate eagerly: use lambdas when each branch registers a lemma
 - the elaborator unfolds definitions on both sides (`xc_q<d>`, `bk_eLd`, `u2`, ...), so literal trees need no reshaping
