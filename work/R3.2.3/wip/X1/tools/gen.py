@@ -137,13 +137,22 @@ def main():
     w('')
     # the block list
     w('--| The block list')
-    elems = ['(ir_block ' + ' '.join(sx(x) for x in blk) + ')' for blk in blocks]
-    w(f"do {{ (def xs-Lel '({' '.join(elems)})) }};")
     n = len(blocks)
-    w(f"theorem xs_Llist: $ bk_list xs_L {num(n)} $ = (xs-pf '(LST ,xs-Lel));")
+    fe_idx = [11] + list(range(1, 11)) + [12, 13, 14]
+    for j, (v, s, b) in enumerate(blocks):
+        w(f"theorem xs_bis{j}: $ ir_isSet (ir_block {show(v)} {show(s)} {show(b)}) $ = "
+          f"(let ([k {fe_idx[j]}]) (list 'ir_pairIsSet (fex-cs k) (list 'ir_pairIsSet (fex-gs k) (fex-bs k))));")
+    w(f"theorem xs_tis{n}: $ ir_isSet cz $ = 'ir_czIsSet;")
+    for j in range(n - 1, -1, -1):
+        tail = ' '.join(f"(ir_pair (ir_block {' '.join(show(x) for x in blocks[i])})" for i in range(j, n)) + ' cz' + ')' * (n - j)
+        w(f"theorem xs_tis{j}: $ ir_isSet {tail} $ = '(ir_pairIsSet xs_bis{j} xs_tis{j + 1});")
+    eps = ' '.join(f'xs_bis{j}' for j in range(n))
+    tps = ' '.join(f'xs_tis{j}' for j in range(n + 1))
+    w(f"do {{ (def xs-Lp '(({eps}) ({tps}))) }};")
+    w(f"theorem xs_Llist: $ bk_list xs_L {num(n)} $ = (xs-pf '(LSTP ,xs-Lp {n}));")
     w(f"theorem xs_nb: $ bk_nb xs_L = {num(n)} $ = '(xi_listLen xs_Llist);")
     for j, (v, s, b) in enumerate(blocks):
-        w(f"theorem xs_at{j}: $ bk_at xs_L {num(j)} = ir_block {show(v)} {show(s)} {show(b)} $ = (xs-pf '(AT ,xs-Lel {j}));")
+        w(f"theorem xs_at{j}: $ bk_at xs_L {num(j)} = ir_block {show(v)} {show(s)} {show(b)} $ = (xs-pf '(ATP ,xs-Lp {j}));")
     w('')
     # signatures
     w('--| Signatures')

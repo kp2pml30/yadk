@@ -361,19 +361,19 @@ theorem bkS_dcW (L D C: class) (v: set): $ bk_ok L D -> bk_dcell L D C v -> x_wo
   (let ([(ENT src) (list 'Lsyl 'anr (list 'Lsyl 'anl (list 'Lsyl 'anr (DO src))))]
         [(TABS src) (list 'Lsyl 'anr (list 'Lsyl 'anr (DO src)))])
   (let ([FZ '(exp @ mpbird (Lsyl bkS_xwCong (Lsyl anr anr)) (La1i bkS_x0W))]
-        [FI (sElim '(i9) (list 'Lmpd (list 'Lmpd '(Lsyl anll anr) (list 'Lsyl 'eal (ENT '(Lsyl anl (Lsyl anll anl))))) (sElim '(t9 x9)
+        [FI (sElim '(i9) (list 'Lmpd (list 'Lmpd '(Lsyl anll anr) (list 'Lsyl 'eal (ENT '(Lsyl anl anll)))) (sElim '(t9 x9)
           (list 'mpbird (list 'Lsyl 'bkS_xwCong (list 'mEqTrd '(Lsyl anr (Lsyl anr anl))
               '(mEqTrd (Lsyl bkS_fencCong (Lsyl bkS_nthAt (Lsyl anll anr))) (Lsyl bkS_fencCongX (Lsyl bkS_nthAt (Lsyl anlr anr))))))
-            (sApp 'bkS_encW '(Lsyl anll (Lsyl anl anl))
-              (sApp 'bkS_fsig0VT '(Lsyl anl (Lsyl anll (Lsyl anl anl))) '(Lsyl anll (Lsyl anr anl)) '(Lsyl anll anr))
+            (sApp 'bkS_encW '(Lsyl anll anl)
+              (sApp 'bkS_fsig0VT '(Lsyl anl (Lsyl anll anl)) '(Lsyl anll (Lsyl anr anl)) '(Lsyl anll anr))
               '(Lsyl anr anr))))))]
         [TR (list 'Lmpd '(Lsyl anll anr) (list 'Lsyl 'eal (list 'Lsyl 'anr (TABS '(Lsyl anl anll)))))])
-  (let ([TB (sElim '(r i) (list 'Lmpd (list 'Lmpd '(Lsyl anlr anr) (list 'Lsyl 'eal (list 'Lsyl 'anrr TR))) (sElim '(x t)
+  (let ([TB (sElim '(r9 i9) (list 'Lmpd (list 'Lmpd '(Lsyl anlr anr) (list 'Lsyl 'eal (list 'Lsyl 'anrr TR))) (sElim '(x9 t9)
           (list 'mpbird (list 'Lsyl 'bkS_xwCong (list 'mEqTrd '(Lsyl anrr (Lsyl anr anl))
               '(mEqTrd (Lsyl bkS_fencCongX (Lsyl bkS_nthAt (Lsyl anll anr))) (Lsyl bkS_fencCong (opsSym (Lsyl anlr anr))))))
             (sApp 'bkS_encW '(Lsyl anll anl) (list 'mpbird '(Lsyl bkS_fvalTyCong (Lsyl anlr anr)) (list 'Lsyl 'anll (list 'Lsyl TR 'anl)))
               '(Lsyl anr anr))))))])
-  (fresh (list 'exp (list 'Lmpd 'anr (list 'eord (list 'exp (list 'Lmpd '(Lsyl anr anr) (list 'eord FI FZ))) TB))))))));
+  (fresh (list 'exp (list 'Lmpd 'anr (list 'eord (list 'syl5 'anr (list 'eord FI FZ)) TB))))))));
 
 --| Initial data cells are functional
 theorem bkS_fsNlt (X C: class): $ pNat X -> C = pAdd bk_fs X -> ~ paLT C bk_fs $ =
@@ -400,17 +400,13 @@ theorem bkS_dcFF (L D C: class) (v w: set) {i j: set}: $ pNat C ->
     (~ paLT C (bk_k L mz) /\ v = mz)) ->
   (E. j ((word_below (bk_k L mz) j /\ pAdd (pAdd C j) u1 = bk_k L mz) /\ w = bk_enc L D (bk_at (bk_sig L mz) j) (bk_at (bk_dp D) j)) \/
     (~ paLT C (bk_k L mz) /\ w = mz)) -> v = w $ =
-  (let ([n2 '(Lsyl anll (Lsyl anl anl))])
-  (let ([X11 (sApp 'bkS_dcII n2 '(Lsyl anr anl) 'anr)]
+  (let ([X11 (sApp 'bkS_dcII 'anll 'anlr 'anr)]
         [X12 (list 'exp (list 'sylc 'absurd '(Lsyl anl anr)
-          (sApp 'bkS_ltK n2 '(Lsyl indNatCv (Lsyl anl (Lsyl anll (Lsyl anr anl)))) '(Lsyl anlr (Lsyl anr anl)))))]
-        [X21 (list 'sylc 'absurd '(Lsyl anl (Lsyl anr anl))
-          (sApp 'bkS_ltK n2 '(Lsyl indNatCv (Lsyl anl (Lsyl anll anr))) '(Lsyl anlr anr)))]
-        [X22 '(exp @ mEqTrd (Lsyl anr (Lsyl anr anl)) (opsSym (Lsyl anr anr)))])
-  (fresh (sExps 3 (list 'Lmpd 'anlr (list 'eord
-    (sElim '(i) (list 'Lmpd '(Lsyl anr anl) (list 'eord (sElim '(j) X11) X12)))
-    (list 'exp (list 'Lmpd '(Lsyl anr anl) (list 'eord (sElim '(j) X21) X22)))))))));
-theorem bkS_dcTT (L D C: class) (v w r i r2 i2: set): $ bk_src L D ->
+          (sApp 'bkS_ltK 'anll '(Lsyl indNatCv (Lsyl anl (Lsyl anll anlr))) '(Lsyl anlr anlr))))]
+        [X21 (list 'sylc 'absurd '(Lsyl anl anlr) (sApp 'bkS_ltK 'anll '(Lsyl indNatCv (Lsyl anl (Lsyl anll anr))) '(Lsyl anlr anr)))]
+        [X22 '(exp @ mEqTrd (Lsyl anr anlr) (opsSym (Lsyl anr anr)))])
+  (fresh (list 'eord (sElim '(i) (list 'eord (sElim '(j) X11) X12)) (list 'exp (list 'eord (sElim '(j) X21) X22)))));
+theorem bkS_dcTT (L D C: class) (v w: set) {r i r2 i2: set}: $ bk_src L D ->
   ((word_below (bk_nt D) r /\ word_below (bk_ncell D) i) /\
     (C = pAdd bk_fs (pAdd (pMul r (bk_ncell D)) i) /\ v = bk_enc L D (bk_te D r) (bk_at (bk_tc D r) i))) ->
   ((word_below (bk_nt D) r2 /\ word_below (bk_ncell D) i2) /\
@@ -422,12 +418,12 @@ theorem bkS_dcTT (L D C: class) (v w r i r2 i2: set): $ bk_src L D ->
   (let ([INJ (sApp 'bkS_fcellInj '(La1i pTheNat) (list 'Lsyl 'anl rA) (list 'Lsyl 'anl rB)
           (list 'Lsyl 'indNatCv (list 'Lsyl 'anl iA)) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl iB)) (list 'Lsyl 'anr iA) (list 'Lsyl 'anr iB) XEQ)])
   (let ([R (list 'Lsyl 'anl INJ)] [I (list 'Lsyl 'anr INJ)])
-  (sExps 3 (list 'mEqTrd '(Lsyl anrr anlr) (list 'mEqTrd
+  (fresh (sExps 3 (list 'mEqTrd '(Lsyl anrr anlr) (list 'mEqTrd
     (list 'Lsyl 'bkS_fencCong (list 'Lsyl 'bkS_ffstCong (list 'Lsyl 'bkS_fsndCong (list 'Lsyl 'bkS_fatCong R))))
     (list 'mEqTrd (list 'Lsyl 'bkS_fencCongX (list 'mEqTrd
         (list 'Lsyl 'bkSc_k_bk_at_0 (list 'Lsyl 'bkS_fsndCong (list 'Lsyl 'bkS_fsndCong (list 'Lsyl 'bkS_fatCong R))))
         (list 'Lsyl 'bkS_fatCong I)))
-      '(opsSym (Lsyl anrr anr))))))))));
+      '(opsSym (Lsyl anrr anr)))))))))));
 theorem bkS_dcFun (L D C: class) (v w: set): $ bk_src L D -> pNat C -> bk_dcell L D C v -> bk_dcell L D C w -> v = w $ =
   (let ([(nX rp ip) (list 'sylc 'pAddNat (list 'sylc 'pMulNat (list 'Lsyl 'indNatCv (list 'Lsyl 'anl rp)) '(La1i pTheNat))
           (list 'Lsyl 'indNatCv (list 'Lsyl 'anl ip)))]
@@ -438,22 +434,24 @@ theorem bkS_dcFun (L D C: class) (v w: set): $ bk_src L D -> pNat C -> bk_dcell 
           '(Lsyl anl anr))]
         [TT (sApp 'bkS_dcTT (up (sH 4 1)) '(Lsyl anr anl) 'anr)])
   (fresh (sExps 4 (list 'Lmpd (sH 4 3) (list 'eord
-    (list 'exp (list 'Lmpd (list 'Lsyl (sH 4 4) 'anl) (list 'eord (list 'exp FF) (sElim '(r2 i2) FT))))
-    (sElim '(r i) (list 'Lmpd (list 'Lsyl (sH 4 4) 'anl) (list 'eord (list 'exp TF) (sElim '(r2 i2) TT))))))))));
+    (list 'exp (list 'Lmpd (list 'Lsyl (sH 4 4) 'anl) (list 'eord (list 'exp FF) (sElim '(r8 i8) FT))))
+    (sElim '(r9 i9) (list 'Lmpd (list 'Lsyl (sH 4 4) 'anl) (list 'eord (list 'exp TF) (sElim '(r8 i8) TT))))))))));
 
 --| The initial value of every data cell is a word
-theorem bkS_dvNone (L D C: class) {v: set}: $ pNat C -> ~ E. v bk_dcell L D C v -> x_at (bk_DV L D) C = mz $ =
+theorem bkS_dvEx (L D C: class) (m z: set) {v: set}: $ m = C -> E. v (bytes_at (bk_DV L D) m v /\ z es. v) ->
+  E. v bk_dcell L D C v $ =
   (let ([REL '(La1i (!! relationAt a8 b8 (exp (bitrd (Lsyl bkSc_k_bk_dcell_2 (Lsyl (bi2i mSetEq) anl))
           (Lsyl bkSc_k_bk_dcell_3 (Lsyl (bi2i mSetEq) anr))))))])
-  (let ([NOEX (list 'mtd '(Lsyl anr anl) (list '!! 'eximd 'v (list 'exp (list 'mpbid '(Lsyl bkSc_k_bk_dcell_2 (Lsyl anrr anl))
-          (list 'mpbid REL '(Lsyl anl anr))))))])
+  (fresh (list '!! 'eximd 'v (list 'exp (list 'mpbid '(Lsyl bkSc_k_bk_dcell_2 anl) (list 'mpbid REL '(Lsyl anl anr)))))));
+theorem bkS_dvNone (L D C: class) {v: set}: $ pNat C -> ~ E. v bk_dcell L D C v -> x_at (bk_DV L D) C = mz $ =
   (fresh (list 'exp (list '!! 'opsUseNat 'm 'anl (list 'mEqTrd '(Lsyl x_atCong (opsSym anrr))
-    (list '!! 'iald 'z (list 'binthd (list 'mtbird '(La1i (!! x_atEdge v)) NOEX) '(La1i bkS_TnoMz)))))))));
+    (list '!! 'iald 'z (list 'binthd (list 'mtbird '(La1i (!! x_atEdge v)) '(mtd (Lsyl anr anl) (Lsyl bkS_dvEx anrr)))
+      '(La1i bkS_TnoMz)))))));
 theorem bkS_dvW (L D C: class): $ bk_ok L D -> pNat C -> x_word (x_at (bk_DV L D) C) $ =
   (let ([FDVU (list '!! 'iald 'c (list 'ibid
           (list 'exp (sApp 'bkS_dcFun '(Lsyl anl (Lsyl anll anl)) '(Lsyl anlr anl) 'anr '(Lsyl anr anl)))
           '(exp @ mpbird (Lsyl bkSc_k_bk_dcell_3 anr) (Lsyl anr anl))))])
-  (let ([AT (sApp 'bkS_fdvAt '(La1i (!! put1 e v (bi2i mSetEq))) 'anlr FDVU)])
+  (let ([AT (sApp 'bkS_fdvAt '(La1i (!! put1 e (bi2i mSetEq))) 'anlr FDVU)])
   (fresh (sExps 2 (list 'casesd
     (sElim '(v) (list 'mpbird (list 'Lsyl 'bkS_xwCong AT) (sApp 'bkS_dcW 'anll 'anr)))
     (list 'exp (list 'mpbird (list 'Lsyl 'bkS_xwCong (sApp 'bkS_dvNone '(Lsyl anr anl) 'anr)) '(La1i bkS_x0W))))))));
