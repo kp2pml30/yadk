@@ -125,13 +125,67 @@ theorem bkI_entrySlot (L D: class) (m: set): $ bk_ok L D -> bk_mem L D m -> bk_s
   (fresh (iExps 2 (list '!! 'iald 'j (list 'exp (list 'iand (list 'mpbird (list 'Lsyl 'wrW_fetchCong ADDR) (list 'Lsyl 'anl MB))
     (list 'mEqTrd (list 'Lsyl 'wrW_byteCong ADDR) (list 'mEqTrd (list 'Lsyl 'anr MB) '(La1i (ax_mp bkI_enc0 bkI_atM))))))))))))));
 
+--| ELF fields of the patched image: every field but the flags word reads octets other than `0x44`
+do {
+  (def (iHd e) (if (atom? e) e (hd e)))
+  (def (iArgs e) (if (atom? e) () (tl e)))
+  (def (iHas e) (if (atom? e) {e == 'MM} (if (pair? e) (iHasl e) #f)))
+  (def (iHasl l) (if (null? l) #f (if (iHas (hd l)) #t (iHasl (tl l)))))
+  -- `(iEv e)`: `(v p)` with `p` proving `e = v` for the binary numeral `v`
+  (def (iP r) (nth 1 r))
+  (def (iEv e) (let ([f (iHd e)])
+    (if {f == 'mz} (list 0 'mEqId)
+    (if {f == 'Tb0} (let ([r (iEv (nth 1 e))]) (list {2 * (hd r)} (list 'Tb0eq (iP r))))
+    (if {f == 'Tb1} (let ([r (iEv (nth 1 e))]) (list {{2 * (hd r)} + 1} (list 'Tb1eq (iP r))))
+    (if {f == 'ms} (let ([r (iEv (nth 1 e))]) (list {(hd r) + 1} (list 'Teqtr (list 'Tsuceq (iP r)) (bkM-suc (hd r)))))
+    (if {f == 'pAdd} (let ([a (iEv (nth 1 e))] [b (iEv (nth 2 e))])
+        (list {(hd a) + (hd b)} (list 'Teqtr (list 'pAddEq (iP a) (iP b)) (bkM-add (hd a) (hd b)))))
+      (iEv (sem-unfold f (iArgs e))))))))))
+  (def (iNe e) (let ([r (iEv e)]) (list 'mt (list 'bi1i (list 'ax_mp (iP r) 'Teqeq1)) (bkM-ne (hd r) 68))))
+  (def iLEN '(mEqTrd bkI_len (opsSym (Lsyl wr_imageLen bkI_wok))))
+  (def (iPc e) (if (not (iHas e)) 'sem_ceqidd
+    (match e
+      [('x_at m i) (list 'La1i (list 'ax_mp (iNe i) 'bkI_pX))]
+      [('x_len m) iLEN]
+      [('pAdd a b) (list 'Taddeqd (iPc a) (iPc b))]
+      [('pMul a b) (list 'Tmuleq2d (iPc b))]
+      [(f . args) (iPc (sem-unfold f args))])))
+  (def (iPw e) (if (not (iHas e)) 'biidd
+    (match e
+      [('wa a b) (list 'aneqd (iPw a) (iPw b))]
+      [('wceq a b) (list 'sem_ceqd (iPc a) (iPc b))]
+      [(f . args) (iPw (sem-unfold f args))])))
+};
+do { (def (iElfPf)
+  (let ([ELF '(Lsyl wr_imageElf bkI_wok)] [SEQW '(Lsyl wr_imageSeq bkI_wok)] [N68 '(Tb0 (Tb0 (Tb1 (u8))))])
+  (let ([SW (list 'Lsyl 'anrl ELF)] [fix (fn (e p) (list 'mpbird (iPw e) p))]
+        [Z (fn (lem e) (list 'mEqTrd (list 'La1i (list 'ax_mp (iNe e) 'bkI_pX)) (list 'Lsyl lem SEQW)))])
+  (let ([X (list 'Lsyl 'anl SW)] [n256 (bkM-nat 256)])
+  (let ([W68 (list 'mEqTrd (list 'Taddeqd (list 'Taddeqd '(La1i bkI_p68) (list 'Tmuleq2d (Z 'wrImg_e641 (list 'ms N68))))
+            (list 'Tmuleq2d (list 'Taddeqd (Z 'wrImg_e646 (list 'pAdd N68 '(u2))) (list 'Tmuleq2d (Z 'wrImg_e649 (list 'ms (list 'pAdd N68 '(u2))))))))
+          (list 'La1i (list 'Teqtr (list 'pAddEq (list 'Teqtr (list 'Taddeq2 (list 'Tmul0 n256)) (list 'Tadd0 (bkM-nat 7)))
+              (list 'Teqtr (list 'Tmuleq2 (list 'Teqtr (list 'Taddeq2 (list 'Tmul0 n256)) '(Tadd0 pZeroNat))) (list 'Tmul0 (bkM-nat 65536))))
+            (list 'Tadd0 (bkM-nat 7)))))])
+  (match (sem-unfold 'x_elfSegment '(MM))
+    [('wa ('wa ('wa A B) ('wa C D)) ('wa E F))
+      (let ([SEG (list 'iand (list 'iand (list 'iand (fix A (list 'Lsyl 'anll X)) W68)
+              (list 'iand (fix C (list 'Lsyl 'anrl X)) (fix D (list 'Lsyl 'anrr X))))
+            (list 'iand (fix E (list 'Lsyl 'anrl SW)) (fix F (list 'Lsyl 'anrr SW))))]
+            [RANGE (list 'mpbird (list 'aneqd (list 'Lsyl 'ordLtCongR iLEN)
+                (list 'oreqd (list 'Lsyl 'word_ltCongL (list 'Lsyl 'Taddeq2 iLEN)) (list 'Lsyl 'Teqeq1 (list 'Lsyl 'Taddeq2 iLEN))))
+              (list 'Lsyl 'anlr (list 'Lsyl 'anl ELF)))])
+      (list 'iand (list 'iand (list 'iand '(Lsyl x_seqView bkI_seq) RANGE)
+          (list 'iand (fix (sem-unfold 'x_elfMain '(MM)) (list 'Lsyl 'anrl (list 'Lsyl 'anl ELF)))
+            (fix (sem-unfold 'x_elfTable '(MM)) (list 'Lsyl 'anrr (list 'Lsyl 'anl ELF)))))
+        (list 'iand SEG (fix (sem-unfold 'x_elfExtent '(MM)) (list 'Lsyl 'anrr ELF)))))])))))) };
+pub theorem bk_imageElf (L D: class): $ bk_ok L D -> a64_elf (bk_image L D) $ = (iElfPf);
+
 --| FROZEN STUB (agent M): the image. Each `axiom` becomes a `pub theorem` with the same statement
 
 --| Every slot is a 10-octet sequence, fetchable at its address in every memory that keeps the image's code
 axiom bk_slotAt (L D: class) (m: set) (K: class): $ bk_ok L D -> bk_mem L D m -> pNat K -> paLT K (bk_total L) ->
   bk_slot m (bk_addr K) (x_at (bk_E L D) K) /\ bytes_seq (x_at (bk_E L D) K) bk_ten $;
 --| The image is an ELF with one RWX segment; the loaded memory keeps its code; data cell `C` holds its initial value
-axiom bk_imageElf (L D: class): $ bk_ok L D -> a64_elf (bk_image L D) $;
 pub theorem bk_imageMem (L D: class) (m: set): $ bk_ok L D -> m = bk_image L D -> bk_mem L D m $ =
   (let ([SQ '(mpbird (Lsyl wrW_seqCongM anr) (Lsyl bkI_seq anl))])
   (list 'exp (list 'iand

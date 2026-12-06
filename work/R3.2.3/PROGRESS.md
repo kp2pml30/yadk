@@ -197,3 +197,4 @@ their own prefix (`bkM_`, `bkS_`, `bkL_`, `bkP1_` ...). A false stub is reported
 - 2026-12-06 T2: `bk/stepMem.mm1` + `bkP2_mk` (a table-access phase from its parts); bk/main compiles. Total stub axioms left: 26
 - 2026-12-06 S3: `bk/image.mm1` 3/6: `bk_imageMem`, `bk_entryIns`, `bk_entryNoSys` proved (`bkI_*`: patched-octet lemmas, `bytes_seq` of `bk_patch`, writer bytes transferred to a memory that keeps the code (`bkI_mByte`), entry slot `bk_eMovI x_rax 0` via `wr_fetch`, then `bk_exMovI` / `bk_noSys`); image.mm1 now imports encM and exec; open `bk_slotAt`, `bk_imageElf`, `bk_imageCell`; bk/main and x/main compile. Total stub axioms left: 21
 - 2026-12-06 T2: `bk/stepMem.mm1` + phase 0 `bkP2_q0` (load of the index); bk/main compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepMem.mm1` + phase 1 `bkP2_q1` (shift into quotient/remainder); bk/main compiles. Total stub axioms left: 26
