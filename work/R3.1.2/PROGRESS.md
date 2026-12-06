@@ -172,3 +172,6 @@ Rule slips by agents (content unaffected, reported): heredoc appends to `ty.mm1`
 - 2026-12-06 SC2 (close-out): r312.mm1 (imports fg/top + fg/xre), check.sh/gate.py/controls.json adapted (interfaces regenerated from .mm1 incl. temporary axioms, closure fe+fg, basis lists temporary axioms and fails, 6 mm0-c controls + semantic control: R3.1.1 eq/eqz templates break fg/run2.mm1); stub files deleted (none imported); fe/defs.mm0 + fg/*.mm0 regenerated. Report draft .local/roadmap/reports/R3.1.2.md
 - 2026-12-06 SC2: check.sh replay: all stages pass (compile normal 160 MB / stripped 6 MB, mm0-c accepts, closure 190/54 own no stub, 6 controls + semantic control rejected); ends FAIL listing only axiom fg_sCall (SK). Log: scratchpad check2.log
 - 2026-12-06 SK: fg/sCallH.mm1 (draft, 0 diag): fgk_agr6, fgk_frP, fgk_pushA (frame push for a call from an activation, incl. the caller fok). Next: fgk_pushR (root), number facts, no-fit case, case lemmas, fg_sCall wrapper
+- 2026-12-06 SK: fgk_pushR (root push) done; fg/sCallI.mm1 (0 diag): fgk_fitIff, fgk_cpBound, fgk_cpRoot. Next: act/root case lemmas + fg_sCall wrapper
+- 2026-12-06 SK: fg/sCallI.mm1: fgk_sCallAct PROVED (call from an activation, fit and budget cases). Next: fgk_sCallRoot, fg_sCall wrapper
+- 2026-12-06 SK: fgk_sCallRoot PROVED (sCallI). Next: fg_sCall wrapper (fgc_relE + ctCall unpack)

@@ -200,3 +200,9 @@ their own prefix (`bkM_`, `bkS_`, `bkL_`, `bkP1_` ...). A false stub is reported
 - 2026-12-06 T2: `bk/stepMem.mm1` + phase 1 `bkP2_q1` (shift into quotient/remainder); bk/main compiles. Total stub axioms left: 26
 - 2026-12-06 S3: `bk_imageElf` proved (writer's `x_elf` field by field: a Lisp generator rewrites every header field read away from octet `0x44` by `bkI_pX` with numeral-evaluated `~ I = 0x44`; the flags word from the patched octet and the writer's zero octets `0x45..0x47`); `bk/image.mm1` 4/6 (open `bk_slotAt`, `bk_imageCell`); bk/main and x/main compile. Total stub axioms left: 20
 - 2026-12-06 T2: `bk/stepMem.mm1` + `bkP2_plus`, `bkP2_vi`, phase 2 `bkP2_q2` (range check jump); bk/main compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepK.mm1` + `bkK_encT`, `bkK_argT` (table arguments read as table addresses), `bkK_movO` (moves keep other registers); bk/main compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepMem.mm1` + phases 3-6 `bkP2_q3`..`bkP2_q6` (out-of-range path, index and table loads); bk/main compiles. Total stub axioms left: 26
+- 2026-12-06 S4: new `bk/dcell.mm1` (imports table, bkScong; imported by image): data-cell lemmas `bkS_fdvFr`, `bkS_fdvTb`, `bkS_fdvAt`, `bkS_fencSet`, `bkS_fcellInj`, `bkS_fcellLt`, `bkS_jCan`, `bkS_jBlk`, `bkS_jBlkEq` and their helpers moved out of `bk/flow.mm1` (flow 13/13, statements unchanged); bk/flow, bk/main and x/main compile. Total stub axioms left: 20
+- 2026-12-06 T2: `bk/stepMem.mm1` + `bkP2_cellRd` (a declared cell is in memory), `bkP2_cellAddr` (indexed address = cell address); bk/main compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepMem.mm1` + phase 7 of `get` `bkP2_q7g` (indexed load of the cell); bk/main compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepMem.mm1` + `bkP2_argE`, phase 7 of `set` `bkP2_q7s` (load of the stored value); bk/main compiles. Total stub axioms left: 26

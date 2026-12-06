@@ -94,7 +94,7 @@ theorem fgk_ctLR (F L R D G C A Z P L2 R2: class): $ L = L2 -> R = R2 ->
   (fg_ct F L R D G C A Z P <-> fg_ct F L2 R2 D G C A Z P) $ =
   (fresh (irt-expn 2 (fgk-cw-chain '(fg_ct F L R D G C A Z P) '(L R) '(L2 R2) 2 1)));
 --| The callee activation in a world `e` where the frame is pushed, the arguments sit at `OB` and the locals are zero
-theorem fgk_callAct {f j e: set} (G: wff f e j) (M B D S X Fs OB CP1 U1 SP1 Ka: class) (m: set)
+theorem fgk_callAct {f j e: set} (G: wff f e j) (M B D S Fs OB CP1: class) (X U1 SP1 Ka: class f) (m: set)
   (hy: $ G -> fg_hyp M B D $) (hfn: $ G -> fg_fnOf M f $) (he: $ G -> fe_world word_V (fe_prog M) B e $)
   (hF: $ G -> fg_fctx M B D e (ws_cons X Fs) f OB CP1 U1 $) (hX: $ G -> ws_isSet (ws_cons X Fs) $)
   (hsP: $ G -> fg_seg e (ws_params f) Ka OB $)
@@ -176,7 +176,7 @@ theorem fgk_zerosEq {j: set} (T T2 N N2: class) (e: set): $ T = T2 -> N = N2 ->
 
 --| A call that fits the budget: the frame record is written, the locals are zero filled, the callee runs
 theorem fgk_fitCore {f d1 d2 d3 d4 d5 d6 e: set} (G: wff f)
-  (M B D S X Fs Ka R C0 SP FP CP U OB SP1 CP1 U1 Np Nl Nr Cst Cm Bd: class) (d w m: set)
+  (M B D S Fs R C0 SP FP CP U OB CP1: class) (X Ka SP1 U1 Np Nl Nr Cst Cm Bd: class f) (d w m: set)
   (hy: $ G -> fg_hyp M B D $) (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hrg: $ G -> fe_regs SP FP CP U $)
   (hd: $ G -> d = fe_cfg C0 SP FP CP U w $) (hc0: $ G -> ws_isSet C0 $) (hhc: $ G -> fe_has (fe_prog M) C0 fe_S0 $)
   (blk: $ G -> fe_blk (fe_prog M) C0 fe_S0 (fe_tCall Np Nl Nr Cst Cm Bd R) $)

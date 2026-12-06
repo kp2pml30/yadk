@@ -1,0 +1,63 @@
+import "xiLib.mm1";
+
+--| Bounded quantifiers over numerals, grown one numeral at a time
+theorem xs_b0 {m: set} (P: wff m): $ A. m (word_below mz m -> P) $ =
+  '(ax_gen @ sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr);
+theorem xs_bS {m: set} (N N2: class) (P: wff m) (Q: wff) (n: $ pNat N $) (e: $ ms N = N2 $)
+  (c: $ m = N -> (P <-> Q) $) (h: $ A. m (word_below N m -> P) $) (q: $ Q $): $ A. m (word_below N2 m -> P) $ =
+  '(ax_gen @ Lmpd (mpbid (sylc xi_ltSucc (Lsyl indNatCv anl) (La1i n)) (mpbird (La1i (ordLtCongR e)) anr)) @
+    eord (exp @ Lsyl (ax_mp h eal) (iand anll anr)) (exp @ mpbird (Lsyl c anr) (La1i q)));
+theorem xs_c0 {t: set} (P: wff t): $ A. t (word_below u1 t -> paLT mz t -> P) $ =
+  '(ax_gen @ exp @ Lmpd (mpbid (sylc xi_ltSucc (Lsyl indNatCv anll) (La1i pZeroNat)) (mpbid (La1i (ordLtCongR Tb10)) anlr)) @
+    eord (exp @ sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv (Lsyl anll anl))) anr)
+      (exp @ sylc absurd (La1i (ordZeroLeast pZeroNat)) (mpbid (Lsyl ordLtCongR anr) (Lsyl anr anl))));
+
+do {
+  -- `(xsH k i)`: hypothesis `i` of a left-nested context of `k` conjuncts (1-based, `k` the last)
+  (def (xsH k i) (if {i = k} 'anr (list 'Lsyl (xsH {k - 1} i) 'anl)))
+  -- inject a proof `p` of disjunct `i` into a left-nested disjunction of `n`
+  (def (xs-inj n i p) (if {n = 1} p (if {i = n} (list 'Lsyl 'orr p) (list 'Lsyl 'orl (xs-inj {n - 1} i p)))))
+  -- `(xs-uses '((v sp) ..) body)`: `tru -> Q` from sets `v = V` (proofs `sp` of `ir_isSet V`), context `tru /\ v1 = V1 /\ ..`
+  (def (xs-uses specs body) (if (null? specs) body
+    (list '!! 'ir_use (hd (hd specs)) (list 'La1i (nth 1 (hd specs))) (xs-uses (tl specs) body))))
+  (def (xs-iex vs body) (if (null? vs) body (list 'Lsyl (list '!! 'iex (hd vs)) (xs-iex (tl vs) body))))
+  (def (xs-mp f . xs) (foldl xs f (fn (acc x) (list 'ax_mp x acc))))
+};
+--| Signature entries are value types
+def xs_sigOk (S K: class) (.i .t: set): wff = $ A. i (word_below K i -> E. t (bk_nth S i t /\ bk_valTy t)) $;
+theorem xs_sigOkC0 (K Xc Yc: class): $ Xc = Yc -> (xs_sigOk Xc K <-> xs_sigOk Yc K) $ = (xic-cong 'xs_sigOk 0);
+theorem xs_sigOkC1 (S Xc Yc: class): $ Xc = Yc -> (xs_sigOk S Xc <-> xs_sigOk S Yc) $ = (xic-cong 'xs_sigOk 1);
+theorem xs_listC0 (N Xc Yc: class): $ Xc = Yc -> (bk_list Xc N <-> bk_list Yc N) $ = (xic-cong 'bk_list 0);
+theorem xs_listC1 (L Xc Yc: class): $ Xc = Yc -> (bk_list L Xc <-> bk_list L Yc) $ = (xic-cong 'bk_list 1);
+do { (xic-lemma! 'bk_list 'xs_listC0 'xs_listC1) (xic-lemma! 'xs_sigOk 'xs_sigOkC0 'xs_sigOkC1) };
+--| A class witness that is a set
+theorem xs_ex1 {x: set} (A: class) (P: wff x) (Q: wff) (s: $ ir_isSet A $) (c: $ x = A -> (P <-> Q) $) (q: $ Q $):
+  $ E. x P $ = '(ax_mp s @ eximi @ mpbird c (La1i q));
+theorem xs_ex3 (X V S B: class) {v s b: set} (sv: $ ir_isSet V $) (ss: $ ir_isSet S $) (sb: $ ir_isSet B $)
+  (h: $ X = ir_block V S B $): $ E. v E. s E. b X = ir_block v s b $ =
+  (list 'xs_ex1 'sv (xic-w '(wex s (wex b (wceq X (ir_block (cv v) (cv s) (cv b))))) '((v Lid)))
+    (list 'xs_ex1 'ss (xic-w '(wex b (wceq X (ir_block V (cv s) (cv b)))) '((s Lid)))
+      (list 'xs_ex1 'sb (xic-w '(wceq X (ir_block V S (cv b))) '((b Lid))) 'h)));
+theorem xs_sig (L J V S B: class) (sv: $ ir_isSet V $) (ss: $ ir_isSet S $) (sb: $ ir_isSet B $)
+  (h: $ bk_at L J = ir_block V S B $): $ bk_sig L J = S $ =
+  '(Teqtr (xi_k_bk_fst_0 @ Teqtr (xi_k_bk_snd_0 h) (xi_snd sv (ir_pairIsSet ss sb))) (xi_fst ss sb));
+theorem xs_body (L J V S B: class) (sv: $ ir_isSet V $) (ss: $ ir_isSet S $) (sb: $ ir_isSet B $)
+  (h: $ bk_at L J = ir_block V S B $): $ bk_body L J = B $ =
+  '(Teqtr (xi_k_bk_snd_0 @ Teqtr (xi_k_bk_snd_0 h) (xi_snd sv (ir_pairIsSet ss sb))) (xi_snd ss sb));
+theorem xs_bv (L J V S B: class) (sv: $ ir_isSet V $) (ss: $ ir_isSet S $) (sb: $ ir_isSet B $)
+  (h: $ bk_at L J = ir_block V S B $): $ bk_bv L J = V $ =
+  '(Teqtr (xi_k_bk_fst_0 h) (xi_fst sv (ir_pairIsSet ss sb)));
+theorem xs_k (L J S K: class) (hs: $ bk_sig L J = S $) (hl: $ bk_list S K $): $ bk_k L J = K $ =
+  '(Teqtr (xi_k_bk_len_0 hs) (xi_listLen hl));
+def xs_grps (L D J N: class) (.m: set): wff = $ A. m (word_below N m -> bk_grpOk L D J m) $;
+theorem xs_grpsC3 (L D J Xc Yc: class): $ Xc = Yc -> (xs_grps L D J Xc <-> xs_grps L D J Yc) $ = (xic-cong 'xs_grps 3);
+theorem xs_exChain (L J N: class) {n: set} (h: $ bk_chain L J N $): $ E. n bk_chain L J n $ =
+  (fresh '(xs_ex1 (xi_natSet (anli h)) xi_k_bk_chain_2 h));
+--| A supported block from its parts
+theorem xs_blockOkI (L D J V S B K N: class) (sv: $ ir_isSet V $) (ss: $ ir_isSet S $) (sb: $ ir_isSet B $)
+  (ha: $ bk_at L J = ir_block V S B $) (hl: $ bk_list S K $) (hv: $ xs_sigOk S K $)
+  (hc: $ bk_chain L J N $) (he: $ bk_endOk L J N mz $) (hg: $ A. m (word_below N m -> bk_grpOk L D J m) $):
+  $ bk_blockOk L D J $ =
+  (fresh '(iani (iani (xs_ex3 sv ss sb ha) (iani (mpbir (bitr (xs_listC0 (xs_sig sv ss sb ha)) (xs_listC1 (xs_k (xs_sig sv ss sb ha) hl))) hl)
+      (mpbir (bitr (xs_sigOkC0 (xs_sig sv ss sb ha)) (xs_sigOkC1 (xs_k (xs_sig sv ss sb ha) hl))) hv)))
+    (iani (xs_exChain hc) (iani (mpbir (bkLc_k_bk_endOk_2 (xi_nUniq hc)) he) (mpbir (xs_grpsC3 (xi_nUniq hc)) hg)))));

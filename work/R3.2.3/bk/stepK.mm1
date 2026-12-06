@@ -631,6 +631,30 @@ theorem bkK_argW (L D: class) (c0: set) (J M T: class) (g w s m y v x: set): $ b
     (list 'mEqTrd (list 'sylc 'bk_rdFun (list 'anwl (bkA 4 4)) '(Lsyl anrr anr))
       (list 'mEqTrd '(La1i bkK_encW)
         (list 'Lsyl '(bi2i mSetEq) (list 'sylc 'ir_lookFun '(Lsyl anl anr) (list 'anwl (bkA 4 3)))))))))));
+--| A table is stored as its address
+theorem bkK_encT (L D X: class) (b: set): $ bk_enc L D (ir_tTable ir_w64 b) X = bk_ta L D (bk_tix D X) $ =
+  (let ([c1 (hd (tl (bkL-tu (sem-unfold 'ir_tTable '((ir_n2) (cv b))) (sem-unfold 'ir_tCode '((cv s))) 'Lid)))]
+        [EQ '(sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq (opsSym anl) (opsSym (Lsyl (bi2i mSetEq) anr))))])
+  (fresh (list 'Teqtr (list 'ax_mp (list 'ax_mp 'tru (list '!! 'nexd 's (list 'La1i (list 'ax_mp c1 'inot)))) 'wr_iteF)
+    (list 'ax_mp (list 'ax_mp 'ir_n2IsSet (list 'exim (list '!! 'ax_gen 'w
+      (list 'mpd '(La1i (!! ax_6 e)) (list 'Lsyl 'exim (list '!! 'iald 'e (list 'exp EQ))))))) 'wr_iteT))));
+--| A table argument's value is read from its frame cell as the table's address
+theorem bkK_argT (L D: class) (c0: set) (J M T: class) (g w s m x e v x2: set): $ bk_here L D c0 J M T g w s m ->
+  bk_arg L J M T x (ir_tTable ir_w64 e) -> ir_look g x v -> a64_rd m (bk_xa L (bk_en L J M T) x) x2 ->
+  x2 = bk_ta L D (bk_tix D v) $ =
+  (fresh (bkE 4 (list 'Lmpd (list 'sylc 'bk_hereArg (bkA 4 1) (bkA 4 2)) (list '!! 'opsElim 'v2 (list 'exp
+    (list 'mEqTrd (list 'sylc 'bk_rdFun (list 'anwl (bkA 4 4)) '(Lsyl anrr anr))
+      (list 'mEqTrd (list 'Lsyl 'bkS_fencCongX
+          (list 'Lsyl '(bi2i mSetEq) (list 'sylc 'ir_lookFun '(Lsyl anl anr) (list 'anwl (bkA 4 3)))))
+        '(La1i bkK_encT))))))));
+--| A move keeps the other registers
+theorem bkK_movO (R S J V K: class): $ pNat K -> x_movEffect R S J V -> ~ K = J -> x_reg S K = x_reg R K $ =
+  (let ([KE '(Lsyl anrr anl)])
+  (fresh (bkE 3 (list '!! 'opsUseNat 'k (bkA 3 1)
+    (list 'mEqTrd (list 'opsSym (list 'Lsyl 'x_atCong 'anrr))
+      (list 'mEqTrd (list 'mpd (list 'mtd (list 'Lsyl (bkA 3 3) 'anl) (list 'exp (list 'mEqTrd (list 'opsSym KE) 'anr)))
+          (list 'Lsyl '(!! eal k) (list 'Lsyl 'anr (list 'Lsyl (bkA 3 2) 'anl))))
+        (list 'Lsyl 'x_atCong 'anrr)))))));
 theorem bkK_al2exx {x y: set} (a: wff x y) (c: wff): $ A. x A. y (a -> c) -> E. x E. y a -> c $ =
   '(Lsyl (!! bkK_al2ex x) (alimi (!! bkK_al2ex y)));
 theorem bkK_shr (L D: class) (c0 tr p r m t k j M T q: set) (K: class) {r2 q2 t2: set}: $ bk_ok L D ->

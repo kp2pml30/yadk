@@ -39,7 +39,7 @@ theorem fgk_frecNC (w: set) (J N Bs Fp U C N2 C2: class): $ N = N2 -> C = C2 ->
 
 --| A call from a function activation: the caller is suspended in the pushed frame
 theorem fgk_pushA {fs fn fp cb u g z cp bt j q f ob cp1 d1 d2 d3 d4 d5 d6 e: set}
-  (G: wff fs fn fp cb u g z cp bt j q f ob cp1) (M B D: class) (w: set) (k v ls R SP Nl Nr U1: class)
+  (G: wff fs fn fp cb u g z cp bt j q f ob cp1) (M B D: class) (w: set) (k v ls R SP: class) (Nl Nr: class f) (U1: class u f)
   (hy: $ G -> fg_hyp M B D $) (hF: $ G -> fg_fctx M B D w fs fn fp cb u $) (hfs: $ G -> ~ fs = mz $)
   (hL: $ G -> fg_locs w (fg_lt fn) v fp $)
   (hX: $ G -> fg_lctx M D fn (fg_tb fn fp) (pAdd cb D) w cb (pAdd fp (ws_len (fg_lt fn))) ls g z cp bt $)
@@ -112,18 +112,18 @@ theorem fgk_pushA {fs fn fp cb u g z cp bt j q f ob cp1 d1 d2 d3 d4 d5 d6 e: set
       pE))));
 
 --| The call of the root: the first frame is pushed
-theorem fgk_pushR {f d1 d2 d3 d4 d5 d6 e: set} (G: wff f) (M B D: class) (w: set) (K SP Nl Nr U1: class)
+theorem fgk_pushR {f d1 d2 d3 d4 d5 d6 e: set} (G: wff f) (M B D: class) (w: set) (K SP: class) (Nl Nr U1 Ka: class f)
   (hfn: $ G -> fg_fnOf M f $) (hf0: $ G -> f = fe_fn M mz $)
-  (hsK: $ G -> fg_seg w (ws_params f) K mz $) (hdrop: $ G -> seq_drop K (ws_len (ws_params f)) = bytes_empty $)
+  (hsK: $ G -> fg_seg w (ws_params f) Ka mz $) (hdrop: $ G -> seq_drop K (ws_len (ws_params f)) = bytes_empty $)
   (hU1: $ G -> U1 = pAdd mz (ws_cost f) $) (hUB: $ G -> ws_le U1 B $) (hOBc: $ G -> ws_le (pAdd mz (ws_cost f)) U1 $)
   (hCPc: $ G -> ws_le (pAdd (ms mz) D) (pMul (ms D) U1) $) (hNr: $ G -> Nr = ws_len (ws_results f) $)
   (hsX: $ G -> ws_isSet (ws_frame (ws_len (ws_results f)) mz (seq_drop K (ws_len (ws_params f))) bytes_empty mz mz) $)
   (hsU1: $ G -> ws_isSet U1 $) (nSP: $ G -> pNat SP $) (nNl: $ G -> pNat Nl $)
-  (hSPK: $ G -> ws_le (pAdd mz (ws_len K)) SP $):
+  (hSPK: $ G -> ws_le (pAdd mz (ws_len Ka)) SP $):
   $ G -> (fe_up w fe_hK mz c2 d1 /\ fe_up d1 fe_hN mz Nr d2 /\ fe_up d2 fe_hB mz mz d3 /\ fe_up d3 fe_hF mz mz d4 /\
       fe_up d4 fe_hU mz mz d5 /\ fe_up d5 fe_hC1 mz mz d6) /\ (fe_world word_V (fe_prog M) B e /\ fg_same d6 e SP Nl) ->
     fg_fctx M B D e (ws_cons (ws_frame (ws_len (ws_results f)) mz (seq_drop K (ws_len (ws_params f))) bytes_empty mz mz) mz)
-      f mz (ms mz) U1 /\ fg_seg e (ws_params f) K mz $ =
+      f mz (ms mz) U1 /\ fg_seg e (ws_params f) Ka mz $ =
   (focus
     (def (P i) (list 'Lsyl (irt-pj 6 i) '(La1i fgk_frP)))
     (def (A p) (list 'anwl p))

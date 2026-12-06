@@ -1,0 +1,2 @@
+import "xsLib.mm1";
+do { (map (fn (x) (display (->string (get-decl x)))) '(bk_resTy bk_opOk bk_effOk bk_endOk bk_grpOk bk_glen bk_ty bk_arg bk_dataOk bk_src bk_valTy)) };
