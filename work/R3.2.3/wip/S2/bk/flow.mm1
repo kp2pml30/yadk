@@ -2,6 +2,7 @@ import "table.mm1";
 import "image.mm1";
 import "exec.mm1";
 import "sAx.mm1";
+import "bkScong.mm1";
 
 do {
   -- `(sP 'l 'r ...)`: project a nested conjunction, `l` / `r` from the outside
@@ -282,10 +283,6 @@ theorem bkS_fim2 (a b c d e: wff) (h: $ a /\ b /\ c -> d -> e $): $ a -> (b -> c
 --| The start: block 0, node 0 with the loaded image
 axiom bk_hereInit (L D: class) (c0 w m: set) {g s: set}: $ bk_ok L D -> bk_init L D c0 w -> m = bk_image L D ->
   E. g E. s bk_here L D c0 mz mz mz g w s m $;
---| At a node, every bank is in its phase 0
-axiom bk_enterPh (L D: class) (c0: set) (J M T: class) (g w s m r: set): $ bk_ok L D -> pNat J -> paLT J (bk_nb L) ->
-  pNat M -> paLT M (ms (bk_n L J)) -> pNat T -> paLT T (bk_gl L J M) -> bk_here L D c0 J M T g w s m ->
-  bk_ph L D c0 (bk_idx L J M T mz) r m $;
 --| An argument of static type `Y`: its value and the encoded value in its frame cell
 pub theorem bk_hereArg (L D: class) (c0: set) (J M T: class) (g w s m x: set) (Y: class) {v: set}: $ bk_here L D c0 J M T g w s m ->
   bk_arg L J M T x Y -> E. v (ir_look g x v /\ (bk_val L D Y v /\ a64_rd m (bk_xa L (bk_en L J M T) x) (bk_enc L D Y v))) $ =
@@ -962,3 +959,225 @@ pub theorem bk_exitSrc (L D: class) (c0 J: set) (M T: class) (g w s x c: set): $
   (fresh (sExps 5 (list 'Lmpd (sH 5 4) (sElim '(v e c2 S b s0)
     (sApp 'bkS_fexit (g5 1) (g5 2) (g5 3) (g5 5) (list 'Lsyl 'anll X1) (list 'Lsyl 'anlr X1) (list 'Lsyl 'anr X1)
       (list 'Lsyl 'anl Sx) (list 'Lsyl 'anr Sx) (list 'Lsyl 'anl Bx) (list 'Lsyl 'anr Bx) (list 'Lsyl 'anr Y) (list 'Lsyl 'anl Y)))))))));
+--| Phase 0 of a node: the slot bound and the phase of each kind
+do { (def (sOrL n h) (if {n = 0} h (list 'orld (sOrL {n - 1} h)))) };
+local def bkS_fPH (L D: class) (c0: set) (J M T: class) (q r m: set): wff = $ word_below (bk_size L J M T) q /\
+  ((bk_phImm L D c0 J M T q r m \/ bk_phBin L D c0 J M T q r m) \/ (bk_phMem L D c0 J M T q r m \/
+   (bk_phExit L D c0 J M T q r m \/ (bk_phJmp L D c0 J M T q r m \/ bk_phBr L D c0 J M T q r m)))) $;
+theorem bkS_fwbq (S N: class) {q: set}: $ q = mz -> S = ms N -> pNat N -> word_below S q $ =
+  (let ([pos '(mpbird (Lsyl ordLtCongR anlr) (Lsyl bkS_NzLtS anr))])
+  (let ([pq (list 'mpbird '(Lsyl word_ltCongL anll) pos)])
+  (list 'exp (list 'exp (list 'iand (list 'sylc 'bkS_fltFin pq '(mpbird (Lsyl bNatCong anlr) (Lsyl pSuccNat anr))) pq)))));
+theorem bkS_fkImm (L D: class) (c0: set) (J M T: class) (r m: set) {q f a k g w s v: set}: $ bk_node L J M T = ir_op f a k ->
+  bk_here L D c0 J M T g w s m -> bk_immV L D f v -> q = mz -> bkS_fPH L D c0 J M T q r m $ =
+  (let ([h (fn (k) (sH 4 k))])
+  (fresh (sExps 4 (list 'iand
+    (sApp 'bkS_fwbq (h 4) (list 'mEqTrd (sApp 'bk_sizeImm (h 1) (h 3)) '(La1i (ax_mp wrW_s1 Teqcom))) '(La1i tu1))
+    (list 'orld (list 'orld (sIexs '(f a k g w s v) (list 'iand (list 'iand (h 1) (h 2)) (list 'iand (h 3) (list 'orld (h 4)))))))))));
+theorem bkS_fkBin (L D: class) (c0: set) (J M T: class) (r m: set) {q f a k x y g w s va vb: set}: $ bk_node L J M T = ir_op f a k ->
+  a = ir_l2 x y -> (f = ir_fAdd64 \/ f = ir_fSub64 \/ f = ir_fEq64) -> bk_here L D c0 J M T g w s m -> ir_look g x va ->
+  ir_look g y vb -> q = mz -> bkS_fPH L D c0 J M T q r m $ =
+  (let ([h (fn (k) (sH 7 k))] [up (fn (k) (list 'Lsyl (sH 7 k) 'anl))])
+  (let ([n2 (list 'mEqTrd (h 1) (list 'sylc 'ir_pairEq '(La1i mEqId) (list 'sylc 'ir_pairEq '(La1i mEqId)
+          (list 'sylc 'ir_pairEq (h 2) '(La1i mEqId)))))]
+        [was (sApp 'bkS_fwbq (up 7) (list 'mEqTrd (sApp 'bk_sizeAS (up 1) 'anr) '(La1i (ax_mp wrW_s3 Teqcom))) '(La1i (gd1 tu1)))]
+        [weq (sApp 'bkS_fwbq (up 7) (list 'mEqTrd (list 'Lsyl 'bk_sizeEq (list 'mEqTrd (up 1) (list 'sylc 'ir_pairEq '(La1i mEqId)
+            (list 'sylc 'ir_pairEq 'anr '(La1i mEqId))))) '(La1i (ax_mp wrW_s6 Teqcom))) '(La1i (gd0 (gd1 tu1))))])
+  (fresh (sExps 7 (list 'iand (list 'Lmpd (h 3) (list 'eord (list 'exp was) (list 'exp weq)))
+    (list 'orld (list 'orrd (sIexs '(f x y k g w s va vb) (list 'iand (list 'iand (list 'iand n2 (h 3)) (h 4))
+      (list 'iand (list 'iand (h 5) (h 6)) (sOrL 4 (h 7))))))))))));
+theorem bkS_fkGet (L D: class) (c0: set) (J M T: class) (r m: set) {q f a k e x y g w s vt vi: set}: $ bk_node L J M T = ir_op f a k ->
+  f = ir_fGet e -> a = ir_l2 x y -> bk_here L D c0 J M T g w s m -> ir_look g x vt -> ir_look g y vi -> q = mz ->
+  bkS_fPH L D c0 J M T q r m $ =
+  (let ([h (fn (k) (sH 7 k))])
+  (fresh (sExps 7 (list 'iand
+    (sApp 'bkS_fwbq (h 7) (list 'mEqTrd (list 'Lsyl 'bk_sizeGet (list 'mEqTrd (h 1) (list 'sylc 'ir_pairEq '(La1i mEqId)
+      (list 'sylc 'ir_pairEq (h 2) '(La1i mEqId))))) '(La1i (ax_mp wrW_s8 Teqcom))) '(La1i tu8))
+    (list 'orrd (list 'orld (sIexs '(f a k e x y g w s vt vi) (list 'iand (list 'iand (list 'orld (list 'iand (h 1) (list 'iand (h 2) (h 3))))
+      (h 4)) (list 'iand (list 'iand (h 5) (h 6)) (sOrL 5 (h 7)))))))))));
+theorem bkS_fkSet (L D: class) (c0: set) (J M T: class) (r m: set) {q f a k e x y z g w s vt vi: set}: $ bk_node L J M T = ir_eff f a k ->
+  f = ir_eSet e -> a = ir_l3 x y z -> bk_here L D c0 J M T g w s m -> ir_look g x vt -> ir_look g y vi -> q = mz ->
+  bkS_fPH L D c0 J M T q r m $ =
+  (let ([h (fn (k) (sH 7 k))])
+  (fresh (sExps 7 (list 'iand
+    (sApp 'bkS_fwbq (h 7) (list 'mEqTrd (list 'Lsyl 'bk_sizeSet (h 1)) '(La1i (ax_mp wrW_s8 Teqcom))) '(La1i tu8))
+    (list 'orrd (list 'orld (sIexs '(f a k e x y g w s vt vi) (list 'iand (list 'iand
+      (list 'orrd (list 'Lsyl '(!! iex z) (list 'iand (h 1) (list 'iand (h 2) (h 3))))) (h 4))
+      (list 'iand (list 'iand (h 5) (h 6)) (sOrL 5 (h 7)))))))))));
+theorem bkS_fkExit (L D: class) (c0: set) (J M T: class) (r m: set) {q x g w s c: set}: $ bk_node L J M T = ir_exit x ->
+  bk_here L D c0 J M T g w s m -> ir_look g x c -> q = mz -> bkS_fPH L D c0 J M T q r m $ =
+  (let ([h (fn (k) (sH 4 k))])
+  (fresh (sExps 4 (list 'iand
+    (sApp 'bkS_fwbq (h 4) (list 'mEqTrd (list 'Lsyl 'bk_sizeExit (h 1)) '(La1i (ax_mp wrW_s2 Teqcom))) '(La1i tu2))
+    (list 'orrd (list 'orrd (list 'orld (sIexs '(x g w s c) (list 'iand (list 'iand (h 1) (h 2)) (list 'iand (h 3) (sOrL 2 (h 4))))))))))));
+theorem bkS_fkBr (L D: class) (c0: set) (J M T: class) (r m: set) {q x b d g w s c: set}: $ bk_node L J M T = ir_br x b d ->
+  bk_here L D c0 J M T g w s m -> ir_look g x c -> q = mz -> bkS_fPH L D c0 J M T q r m $ =
+  (let ([h (fn (k) (sH 4 k))])
+  (fresh (sExps 4 (list 'iand
+    (sApp 'bkS_fwbq (h 4) (list 'mEqTrd (list 'Lsyl 'bk_sizeBr (h 1)) '(La1i (ax_mp wrW_s5 Teqcom))) '(La1i (gd1 tu2)))
+    (list 'orrd (list 'orrd (list 'orrd (list 'orrd (sIexs '(x b d g w s c) (list 'iand (list 'iand (h 1) (h 2))
+      (list 'iand (h 3) (sOrL 5 (h 4)))))))))))));
+theorem bkS_fkJmp (L D: class) (c0: set) (J M T: class) (r m: set) {q x a S g w s v: set}: $ bk_node L J M T = ir_jmp x a ->
+  bk_arg L J M T x (ir_tCode S) -> bk_here L D c0 J M T g w s m -> ir_look g x v -> q = mz -> bkS_fPH L D c0 J M T q r m $ =
+  (let ([h (fn (k) (sH 5 k))] [nX '(sylc pMulNat (La1i tu4) (La1i pTheNat))])
+  (let ([sz (list 'mEqTrd (list 'Lsyl 'bk_sizeJmp (h 1)) (list 'mEqTrd '(La1i (ax_mp (ax_mp wrW_s1 Teqcom) Taddeq2))
+          (list 'DaddS2 nX '(La1i tu1))))]
+        [em0 (list '!! 'put 'm0 (list 'exp (list 'mpbird '(Lsyl bkSc_frameCm anl) (list 'Lsyl 'anrl (list 'Lsyl (h 3) 'anr)))))])
+  (fresh (sExps 5 (list 'iand (sApp 'bkS_fwbq (h 5) sz (list 'sylc 'pAddNat nX '(La1i tu1)))
+    (list 'orrd (list 'orrd (list 'orrd (list 'orld (sIexs '(x a S g w s v) (list 'iand
+      (list 'iand (list 'iand (h 1) (h 2)) (list 'iand (list 'iand (list 'Lsyl 'anl (h 3)) em0) (list 'Lsyl 'anrr (h 3))))
+      (list 'iand (h 4) (list 'orld (list 'iand (h 5) (list 'Lsyl 'anrl (h 3))))))))))))))));
+theorem bkS_for3 (a b c: wff): $ a \/ b \/ c -> b \/ c \/ a $ =
+  '(Lmpd Lid (eord (eord (exp (orrd anr)) (exp (orld (orld anr)))) (exp (orld (orrd anr)))));
+theorem bkS_fimmC (L D: class) (f l: set): $ (f = ir_fConst1 l \/ f = ir_fConst64 l) -> bk_immV L D f l $ =
+  (let ([LL '(opsSym (Lsyl (bi2i mSetEq) anl))])
+  (let ([E1 (list 'sylc 'ir_pairEq '(La1i mEqId) LL)])
+  (fresh (list 'orld (list 'orld (list '!! 'put 'l8 (list 'exp (list 'iand
+    (list 'mpbid (list 'oreqd (list 'Lsyl 'Teqeq2 E1) (list 'Lsyl 'Teqeq2 E1)) 'anr) LL))))))));
+do { (def (sUp n p) (if {n = 0} p (list 'Lsyl (sUp {n - 1} p) 'anl))) };
+--| Phase 0 of an operation node
+theorem bkS_fopIs (L D J M T: class): $ bk_opOk L D J M T -> bk_isOp (bk_node L J M T) $ =
+  (fresh (list 'Lmpd 'Lid (sElim '(f a k) '(Lsyl bkS_isOpI (Lsyl anl anr)))));
+theorem bkS_fgOp (L D: class) (c0: set) (J M T: class) (r m: set) {q g w s: set}: $ bk_src L D -> bk_here L D c0 J M T g w s m ->
+  q = mz -> bk_opOk L D J M T -> bkS_fPH L D c0 J M T q r m $ =
+  (let ([ND 'anr] [H (fn (k) (list 'Lsyl (sH 4 k) 'anl))])
+  (let ([c12 (fn (o) (sElim '(l) (sApp 'bkS_fkImm (sUp 1 ND) (sUp 1 (H 2))
+          (sApp 'bkS_fimmC (list o '(Lsyl anll anr))) (sUp 1 (H 3)))))]
+        [c3 (list 'Lmpd '(Lsyl anr anr) (sElim '(x y) (list 'Lmpd (sApp 'bk_hereArg (sUp 2 (H 2)) '(Lsyl anrl anr)) (sElim '(va)
+          (list 'Lmpd (sApp 'bk_hereArg (sUp 3 (H 2)) '(Lsyl anrr (Lsyl anr anl))) (sElim '(vb)
+            (sApp 'bkS_fkBin (sUp 4 ND) (sUp 2 '(Lsyl anl anr)) (list 'Lsyl 'bkS_for3 (sUp 3 '(Lsyl anl anr))) (sUp 4 (H 2))
+              '(Lsyl anl (Lsyl anr anl)) '(Lsyl anl anr) (sUp 4 (H 3)))))))))]
+        [c4 (sElim '(v1 s1) (list 'Lmpd '(La1i (ax_mp bkS_sumNat bk_addrNat)) (sElim '(n9)
+          (sApp 'bkS_fkImm (sUp 2 ND) (sUp 2 (H 2))
+            (list 'orld (list 'orrd (list 'Lsyl '(!! iex v1) (list 'Lsyl '(!! iex s1) '(iand (Lsyl anll (Lsyl anr anl)) (Lsyl anr anr))))))
+            (sUp 2 (H 3))))))]
+        [c5 (sElim '(h1 e1) (list 'Lmpd (sApp 'bk_caNat (sUp 1 (H 1))
+            '(La1i (ax_mp (ax_mp pTheNat (ax_mp pTheNat pMulNat)) (ax_mp tu40 pAddNat)))) (sElim '(n9)
+          (sApp 'bkS_fkImm (sUp 2 ND) (sUp 2 (H 2))
+            (list 'orrd (list 'Lsyl '(!! iex h1) (list 'Lsyl '(!! iex e1) '(iand (Lsyl anll (Lsyl anr anl)) (Lsyl anr anr)))))
+            (sUp 2 (H 3))))))]
+        [c6 (sElimC '(e1) '(x y) (list 'Lmpd (sApp 'bk_hereArg (sUp 2 (H 2)) '(Lsyl anrl anr)) (sElim '(va)
+          (list 'Lmpd (sApp 'bk_hereArg (sUp 3 (H 2)) '(Lsyl anrr (Lsyl anr anl))) (sElim '(vb)
+            (sApp 'bkS_fkGet (sUp 4 ND) (sUp 3 'anr) (sUp 2 '(Lsyl anl anr)) (sUp 4 (H 2))
+              '(Lsyl anl (Lsyl anr anl)) '(Lsyl anl anr) (sUp 4 (H 3))))))))])
+  (fresh (sExps 4 (list 'Lmpd (list 'Lsyl 'bkS_fopIs (sH 4 4)) (sElim '(f a k)
+    (list 'Lmpd (list 'Lsyl 'anr (sApp 'bkS_fokE (H 4) ND))
+    (list 'eord (list 'eord (list 'eord (list 'eord (list 'eord (c12 'orld) (c12 'orrd)) (list 'exp c3)) c4) c5) c6))))))));
+--| Phase 0 of an effect node
+local def bkS_fkE (L J M T: class) (f a .e .x .y .z: set): wff = $ E. e (f = ir_eSet e /\ E. x E. y E. z (a = ir_l3 x y z /\
+  (bk_arg L J M T x (ir_tTable ir_w64 e) /\ (bk_arg L J M T y (ir_tWord ir_w64) /\ bk_arg L J M T z e)))) $;
+theorem bkS_feffF (L J M T: class) {f a k: set}: $ bk_effOk L J M T ->
+  E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ bkS_fkE L J M T f a) $ = (fresh 'Lid);
+theorem bkS_fgEff (L D: class) (c0: set) (J M T: class) (r m: set) {q g w s: set}: $ bk_here L D c0 J M T g w s m ->
+  q = mz -> bk_effOk L J M T -> bkS_fPH L D c0 J M T q r m $ =
+  (let ([ND '(Lsyl anl anr)] [H (fn (k) (list 'Lsyl (sH 3 k) 'anl))])
+  (fresh (sExps 3 (list 'Lmpd (list 'Lsyl 'bkS_feffF (sH 3 3)) (sElim '(f a k) (list 'Lmpd '(Lsyl anr anr)
+    (sElimC '(e1) '(x y z) (list 'Lmpd (sApp 'bk_hereArg (sUp 2 (H 1)) '(Lsyl anrl anr)) (sElim '(va)
+      (list 'Lmpd (sApp 'bk_hereArg (sUp 3 (H 1)) '(Lsyl anl (Lsyl anrr (Lsyl anr anl)))) (sElim '(vb)
+        (sApp 'bkS_fkSet (sUp 4 ND) (sUp 3 'anr) (sUp 2 '(Lsyl anl anr)) (sUp 4 (H 1))
+          '(Lsyl anl (Lsyl anr anl)) '(Lsyl anl anr) (sUp 4 (H 2))))))))))))));
+--| Phase 0 of a spine branch and of a terminator
+theorem bkS_fgBr (L D: class) (c0: set) (J M T: class) (r m: set) {q g w s x b d: set}: $ bk_here L D c0 J M T g w s m ->
+  q = mz -> bk_node L J M T = ir_br x b d -> bk_arg L J M T x (ir_tWord ir_w1) -> bkS_fPH L D c0 J M T q r m $ =
+  (fresh (sExps 4 (list 'Lmpd (sApp 'bk_hereArg (sH 4 1) (sH 4 4)) (sElim '(c9)
+    (sApp 'bkS_fkBr (list 'Lsyl (sH 4 3) 'anl) (list 'Lsyl (sH 4 1) 'anl) '(Lsyl anl anr) (list 'Lsyl (sH 4 2) 'anl))))));
+theorem bkS_fgEnd (L D: class) (c0: set) (J M T: class) (r m: set) {q g w s: set}: $ bk_here L D c0 J M T g w s m ->
+  q = mz -> bk_endOk L J M T -> bkS_fPH L D c0 J M T q r m $ =
+  (let ([H (fn (k) (list 'Lsyl (sH 2 k) 'anl))])
+  (fresh (sExps 2 (list 'eord
+    (sElim '(x) (list 'Lmpd (sApp 'bk_hereArg (H 1) '(Lsyl anr anr)) (sElim '(c9)
+      (sApp 'bkS_fkExit '(Lsyl anl (Lsyl anr anl)) (sUp 1 (H 1)) '(Lsyl anl anr) (sUp 1 (H 2))))))
+    (sElimC '(x a) '(S9) (list 'Lmpd (sApp 'bk_hereArg (sUp 1 (H 1)) '(Lsyl anl anr)) (sElim '(v9)
+      (sApp 'bkS_fkJmp '(Lsyl anr (Lsyl anl anl)) '(Lsyl anl (Lsyl anr anl)) (sUp 2 (H 1)) '(Lsyl anl anr) (sUp 2 (H 2))))))))));
+--| Phase 0 at a node given by set variables
+theorem bkS_fenterB (L D: class) (c0 r m: set) (K: class) {j M T q g w s: set}: $ bk_ok L D -> word_below (bk_nb L) j ->
+  word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> q = mz -> bk_here L D c0 j M T g w s m ->
+  K = bk_idx L j M T q -> bk_ph L D c0 K r m $ =
+  (let ([h (fn (k) (sH 7 k))] [u (fn (k) (list 'Lsyl (sH 7 k) 'anl))])
+  (let ([PH (list 'Lmpd (sApp 'bk_kind (list 'Lsyl 'anl (h 1)) (h 2) (h 3) (h 4)) (list 'eord (list 'eord
+          (list 'exp (list 'Lmpd '(Lsyl anl anr) (list 'eord
+            (list 'exp (sApp 'bkS_fgOp (list 'Lsyl 'anl (sUp 1 (u 1))) (sUp 1 (u 6)) (sUp 1 (u 5)) 'anr))
+            (list 'exp (sApp 'bkS_fgEff (sUp 1 (u 6)) (sUp 1 (u 5)) 'anr)))))
+          (list 'syl5 'anr (sElim '(x b d) (sApp 'bkS_fgBr (u 6) (u 5) '(Lsyl anl anr) '(Lsyl anr anr)))))
+          (list 'syl5 'anl (sApp 'bkS_fgEnd (h 6) (h 5)))))])
+  (fresh (sExps 7 (sIexs '(j M T q) (list 'iand (list 'iand (h 7)
+    (list 'iand (list 'iand (h 2) (h 3)) (list 'iand (h 4) (list 'Lsyl 'anl PH)))) (list 'Lsyl 'anr PH)))))));
+theorem bkS_fenterC (L D: class) (c0: set) (J M T: class) (g w s m r: set) {j9 M9 T9 q9 g9 w9 s9: set}: $ bk_ok L D ->
+  paLT J (bk_nb L) -> paLT M (ms (bk_n L J)) -> paLT T (bk_gl L J M) -> bk_here L D c0 J M T g w s m ->
+  j9 = J -> M9 = M -> T9 = T -> q9 = mz -> g9 =s g -> w9 =s w -> s9 =s s -> bk_ph L D c0 (bk_idx L J M T mz) r m $ =
+  (let ([h (fn (k) (sH 12 k))])
+  (let ([wb (fn (p n) (list 'iand (sApp 'bkS_fltFin p n) p))]
+        [pj (list 'mpbird (list 'Lsyl 'word_ltCongL (h 6)) (h 2))]
+        [pM (list 'mpbird (list 'Lsyl 'word_ltCongL (h 7)) (list 'mpbird (list 'Lsyl 'ordLtCongR
+          (list 'Lsyl 'Tsuceq (list 'Lsyl 'bkSc_k_bk_n_1 (h 6)))) (h 3)))]
+        [pT (list 'mpbird (list 'Lsyl 'word_ltCongL (h 8)) (list 'mpbird (list 'Lsyl 'ordLtCongR
+          (list 'mEqTrd (list 'Lsyl 'bkSc_k_bk_gl_1 (h 6)) (list 'Lsyl 'bkSc_k_bk_gl_2 (h 7)))) (h 4)))]
+        [here (list 'mpbird (list 'Lsyl 'bkSc_k_bk_here_3 (h 6)) (list 'mpbird (list 'Lsyl 'bkS_fhereCongM (h 7))
+          (list 'mpbird (list 'Lsyl 'bkS_fhereCongT (h 8)) (list 'mpbird (list 'Lsyl 'bkSc_hereCg (h 10))
+            (list 'mpbird (list 'Lsyl 'bkSc_hereCw (h 11)) (list 'mpbird (list 'Lsyl 'bkSc_hereCs (h 12)) (h 5)))))))]
+        [keq (list 'opsSym (list 'mEqTrd (list 'Lsyl 'bkSc_k_bk_idx_1 (h 6)) (list 'mEqTrd (list 'Lsyl 'bkSc_k_bk_idx_2 (h 7))
+          (list 'mEqTrd (list 'Lsyl 'bkSc_k_bk_idx_3 (h 8)) (list 'Lsyl 'bkSc_k_bk_idx_4 (h 9))))))])
+  (fresh (sExps 12 (sApp 'bkS_fenterB (h 1) (wb pj '(La1i pTheNat)) (wb pM '(La1i (ax_mp pTheNat pSuccNat)))
+    (wb pT '(La1i pTheNat)) (h 9) here keq)))));
+--| At a node, every bank is in its phase 0
+pub theorem bk_enterPh (L D: class) (c0: set) (J M T: class) (g w s m r: set): $ bk_ok L D -> pNat J -> paLT J (bk_nb L) ->
+  pNat M -> paLT M (ms (bk_n L J)) -> pNat T -> paLT T (bk_gl L J M) -> bk_here L D c0 J M T g w s m ->
+  bk_ph L D c0 (bk_idx L J M T mz) r m $ =
+  (let ([G (fn (k) (sUp 7 (sH 8 k)))])
+  (fresh (sExps 8 (list 'Lmpd (sH 8 2) (sElim '(j9) (list 'Lmpd (sUp 1 (sH 8 4)) (sElim '(M9)
+    (list 'Lmpd (sUp 2 (sH 8 6)) (sElim '(T9) (list 'Lmpd '(La1i pZeroNat) (sElim '(q9)
+    (list 'Lmpd '(La1i (! bkS_Lcp g g9)) (sElim '(g9) (list 'Lmpd '(La1i (! bkS_Lcp w w9)) (sElim '(w9)
+    (list 'Lmpd '(La1i (! bkS_Lcp s s9)) (sElim '(s9)
+      (sApp 'bkS_fenterC (G 1) (G 3) (G 5) (G 7) (G 8) (sUp 6 '(Lsyl anr anr)) (sUp 5 '(Lsyl anr anr)) (sUp 4 '(Lsyl anr anr))
+        (sUp 3 '(Lsyl anr anr)) (sUp 2 'anr) (sUp 1 'anr) 'anr))))))))))))))))));
+--| After an operation the environment fits the frame: operations have `en < bk_fs`, other nodes keep `en`
+theorem bkS_fopLt (L D J M T: class): $ bk_opOk L D J M T -> paLT (bk_en L J M T) bk_fs $ =
+  (fresh (list 'Lmpd 'Lid (sElim '(f a k) '(Lsyl anl (Lsyl anr anr)))));
+theorem bkS_fmidOp (L D J M T: class): $ bk_midOk L D J M T -> bk_isOp (bk_node L J M T) -> paLT (bk_en L J M T) bk_fs $ =
+  (fresh (list 'exp (list 'Lmpd 'anl (list 'eord '(exp (Lsyl bkS_fopLt anr))
+    (list 'exp (list 'Lmpd '(Lsyl bkS_feffF anr) (sElim '(f a k)
+      '(sylc absurd (Lsyl bkS_notOpEff (Lsyl anl anr)) (Lsyl anr (Lsyl anl anl))))))))));
+theorem bkS_fsucLe (A B: class): $ pNat A -> pNat B -> paLT A B -> ~ paLT B (ms A) $ =
+  (let ([nA 'anll] [nB 'anlr] [lt 'anr])
+  (sExps 3 (list 'mtd '(Lsyl ordIrrefl anll) (list 'exp (list 'Lmpd (list 'mpbid (list 'sylc 'bkS_TltSucc (sUp 1 nB) (sUp 1 nA)) 'anr)
+    (list 'eord (list 'exp (list 'bkS_Tsyl3 'ordTrans (sUp 2 nA) (sUp 2 lt) 'anr))
+      (list 'exp (list 'mpbid '(Lsyl ordLtCongR anr) (sUp 2 lt)))))))));
+theorem bkS_fopEn (L D: class) (j M y: set): $ bk_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M ->
+  word_below (bk_gl L j M) y -> bk_isOp (bk_node L j M y) -> paLT (bk_en L j M y) bk_fs $ =
+  (let ([h (fn (k) (sH 5 k))])
+  (fresh (sExps 5 (list 'Lmpd (sApp 'bk_kind (h 1) (h 2) (h 3) (h 4)) (list 'eord (list 'eord
+    (list 'exp (sApp 'bkS_fmidOp '(Lsyl anl anr) (sUp 1 (h 5))))
+    (list 'syl5 'anr (sElim '(x b c) (list 'sylc 'absurd '(Lsyl bkS_notOpBr (Lsyl anl anr)) (sUp 1 (h 5))))))
+    (list 'exp (sApp 'bkL_endNot '(Lsyl anr anr) (list 'orld (list 'orld (sUp 1 (h 5)))))))))));
+theorem bkS_fopEn0 (L D: class) (j M: set): $ bk_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M ->
+  bk_isOp (bk_node L j M mz) -> paLT (bk_en L j M mz) bk_fs $ =
+  (let ([h (fn (k) (list 'Lsyl (sH 4 k) 'anl))] [Q '(Lsyl anr anr)])
+  (let ([glpos (list 'Lsyl 'anl (sApp 'bkL_glEx (sApp 'bkL_srcBlk (h 1) (h 2)) (h 3)))])
+  (let ([wbq (list 'iand '(Lsyl anl anr) (list 'mpbird (list 'Lsyl 'word_ltCongL Q) glpos))]
+        [opq (list 'mpbird (list 'Lsyl 'bkS_nisOpCong (list 'Lsyl 'bkS_nCongT Q)) (h 4))])
+  (fresh (sExps 4 (list 'Lmpd '(La1i pZeroNat) (sElim '(q)
+    (list 'mpbid (list 'Lsyl 'word_ltCongL (list 'bkS_nenCongT Q)) (sApp 'bkS_fopEn (h 1) (h 2) (h 3) wbq opq)))))))));
+local def bkS_fsP (L J X: class) (.m: set): wff = $ paLT X (ms (ms (bk_n L J))) ->
+  E. m (word_below X m /\ bk_isOp (bk_node L J m mz)) -> ~ paLT bk_fs (bk_en L J X mz) $;
+theorem bkS_fsPCong (L J X Y: class): $ X = Y -> (bkS_fsP L J X <-> bkS_fsP L J Y) $ =
+  (fresh '(imeqd (Lsyl word_ltCongL Lid) @ imeqd (exeqd @ aneq1d @ Lsyl xBelowBound Lid) @ noteqd @ Lsyl ordLtCongR @ bkS_nenCongM Lid));
+theorem bkS_fsP0 (L J: class): $ bkS_fsP L J mz $ =
+  (fresh '(a1i @ !! eex m @ sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anll)) anlr));
+theorem bkS_fsPS (L D: class) (j: set) {y: set}: $ (bk_src L D /\ word_below (bk_nb L) j) /\ pNat y ->
+  bkS_fsP L j y -> bkS_fsP L j (ms y) $ =
+  (let ([src (sUp 3 'anll)] [wbj (sUp 3 'anlr)] [ny (sUp 3 'anr)] [Py (sUp 2 'anr)] [lt1 (sUp 1 'anr)]
+        [wbm '(Lsyl anl anr)] [opm '(Lsyl anr anr)] [u (fn (p) (sUp 1 p))] [u2 (fn (p) (sUp 2 p))])
+  (let ([yM (list 'iand (list 'Lsyl 'bkS_Tfin ny) (list 'ordSuccDown ny '(La1i (ax_mp pTheNat pSuccNat)) lt1))])
+  (let ([OP (list 'mpbird (list 'noteqd (list 'Lsyl 'ordLtCongR (sApp 'bkS_enOpS (u ny) 'anr)))
+          (sApp 'bkS_fsucLe '(La1i bkS_enNat) '(La1i tu40) (sApp 'bkS_fopEn0 (u src) (u wbj) (u yM) 'anr)))]
+        [nm (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (u wbm)))])
+  (let ([EQc (list 'sylc 'absurd '(Lsyl anr anl) (list 'mpbid '(Lsyl bkS_nisOpCong (Lsyl bkS_nCongM anr)) (u2 opm)))]
+        [LTc (list 'mpbird (list 'noteqd (list 'Lsyl 'ordLtCongR (sApp 'bkS_enKeepS (u2 ny) '(Lsyl anr anl))))
+          (list 'Lmpd (list 'Lsyl '(!! iex m) (list 'iand (list 'iand (list 'Lsyl 'anl (u2 wbm)) 'anr) (u2 opm)))
+            (list 'Lmpd (list 'bkS_Tsyl3 'ordTrans (u2 ny) (list 'Lsyl 'ordLtSuccSelf (u2 ny)) (u2 lt1)) (u2 Py))))])
+  (let ([NOP (list 'Lmpd (list 'mpbid (list 'sylc 'bkS_TltSucc nm (u ny)) (list 'Lsyl 'anr (u wbm)))
+          (list 'eord (list 'exp LTc) (list 'exp EQc)))])
+  (fresh (list 'exp (list 'exp (sElim '(m) (list 'casesd (list 'exp OP) (list 'exp NOP))))))))))));
+theorem bkS_fenS (L D: class) (j: set) (X: class): $ bk_src L D -> word_below (bk_nb L) j -> pNat X -> bkS_fsP L j X $ =
+  (fresh '(exp @ !! interpIndD x y bkS_fsPCong bkS_fsPCong bkS_fsPCong bkS_fsPCong (La1i bkS_fsP0) bkS_fsPS));
+

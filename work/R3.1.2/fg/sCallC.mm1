@@ -1,0 +1,93 @@
+import "sCallB.mm1";
+
+--| Small facts
+theorem fgk_w64Le (G: wff) (A B: class) (na: $ G -> pNat A $) (h: $ G -> ws_le A B $) (hb: $ G -> ws_w64 B $):
+  $ G -> ws_w64 A $ = '(iand na (fgl_nLeLt na (Lsyl anl hb) h (Lsyl anr hb)));
+theorem fgk_liveCong (S T: class): $ S = T -> (ws_live S <-> ws_live T) $ = (fresh (ws-cw '(ws_live S) 'S));
+theorem fgk_runSet (C K V L F U Mm: class): $ ws_isSet C -> ws_isSet K -> ws_isSet V -> ws_isSet L -> ws_isSet F ->
+  ws_isSet U -> ws_isSet Mm -> ws_isSet (ws_run C K V L F U Mm) $ =
+  (fresh (irt-expn 7 (list 'sylc 'ws_prSet '(La1i (ws_natSet pZeroNat))
+    (list 'sylc 'ws_prSet (irt-pj 7 1) (list 'sylc 'ws_prSet (irt-pj 7 2) (list 'sylc 'ws_prSet (irt-pj 7 3)
+      (list 'sylc 'ws_prSet (irt-pj 7 4) (list 'sylc 'ws_prSet (irt-pj 7 5) (list 'sylc 'ws_prSet (irt-pj 7 6) (irt-pj 7 7))))))))));
+theorem fgk_cpyN {j x: set} (A A2 S T: class) (w e: set): $ A = A2 ->
+  (A. j A. x (word_below A j -> fe_cl w fe_hOS (pAdd S j) x -> fe_cl e fe_hOS (pAdd T j) x) <->
+    A. j A. x (word_below A2 j -> fe_cl w fe_hOS (pAdd S j) x -> fe_cl e fe_hOS (pAdd T j) x)) $ =
+  (fresh (ws-cw '(wal j (wal x (wi (word_below A j) (wi (fe_cl w fe_hOS (pAdd S j) x) (fe_cl e fe_hOS (pAdd T j) x))))) 'A));
+--| The WASM return through the top frame
+theorem fgk_retNext (G: wff) (M B S K Fs Mm: class) (hnx: $ G -> ws_next M B S = ws_return K Fs Mm $)
+  (hfs: $ G -> ~ Fs = mz $) (hle: $ G -> ws_le (ws_fN (ws_fst Fs)) (ws_len K) $):
+  $ G -> ws_next M B S = ws_run (ws_fResume (ws_fst Fs)) (ws_app (seq_take K (ws_fN (ws_fst Fs))) (ws_fOuter (ws_fst Fs)))
+    (ws_fVars (ws_fst Fs)) (ws_fLabels (ws_fst Fs)) (ws_snd Fs) (ws_fUsed (ws_fst Fs)) Mm $ =
+  '(mEqTrd hnx (mEqTrd (Lsyl ws_ifF hfs) (Lsyl ws_ifT hle)));
+
+--| Operands of a returning activation: `N` results above `x`, the results copied down to `OB`
+theorem fgk_retNum (G: wff) (w: set) (R X K Sp Fp L N: class)
+  (hsg: $ G -> fg_seg w (ws_app R X) K (pAdd Fp L) $) (tR: $ G -> ws_tys R $) (tX: $ G -> ws_tys X $)
+  (nfp: $ G -> pNat Fp $) (nL: $ G -> pNat L $) (hsp: $ G -> Sp = pAdd (pAdd Fp L) (ws_len K) $) (wsp: $ G -> ws_w64 Sp $)
+  (hN: $ G -> N = ws_len R $):
+  $ G -> fg_seg w R (seq_take K (ws_len R)) (pAdd (pAdd Fp L) (ws_len X)) /\ pAdd (pAdd (pAdd Fp L) (ws_len X)) N = Sp /\
+    ws_w64 (pAdd (pAdd Fp L) (ws_len X)) /\ ws_w64 N /\ ws_le N (ws_len K) /\ pNat (pAdd (pAdd Fp L) (ws_len X)) $ =
+  (focus
+    (have 'nb0 '(sylc pAddNat nfp nL))
+    (have 'nx '(La1i fgl_nLenNat)) (have 'nR $ G -> pNat (ws_len R) $ '(La1i fgl_nLenNat))
+    (have 'spl (irt-app 'fg_segSplit 'hsg 'tR 'tX 'nb0))
+    (have 'lenk $ G -> ws_len K = pAdd (ws_len R) (ws_len X) $
+      '(mEqTrd (Lsyl anr (Lsyl fg_segLen hsg)) (sylc fg_lenApp (Lsyl fg_tysIsSeq tR) (Lsyl fg_tysIsSeq tX))))
+    (have 'nS '(sylc pAddNat nb0 nx))
+    (have 'nN $ G -> pNat N $ '(mpbird (Lsyl bNatCong hN) nR))
+    (have 'hs $ G -> pAdd (pAdd (pAdd Fp L) (ws_len X)) N = Sp $
+      '(mEqTrd (Taddeq2d hN) (mEqTrd (Daddass nb0 nx nR) (mEqTrd (Taddeq2d (Daddcom nx nR))
+        (mEqTrd (Taddeq2d (opsSym lenk)) (opsSym hsp))))))
+    (have 'l1 '(mpbid (sylc ws_leCong (La1i mEqId) hs) (fgl_leAdd nS nN)))
+    (have 'l2 '(mpbid (sylc ws_leCong (La1i mEqId) hs) (fgl_nLeAddL nS nN)))
+    (have 'l3 $ G -> ws_le N (ws_len K) $ '(mpbird (sylc ws_leCong hN lenk) (fgl_leAdd nR nx)))
+    (refine (irt-iands '(Lsyl anr spl) 'hs '(fgk_w64Le nS l1 wsp) '(fgk_w64Le nN l2 wsp) 'l3 'nS)));
+
+theorem fgk_resEq (F F2: class): $ F = F2 -> ws_results F = ws_results F2 $ = (fresh (ws-cc '(ws_results F) 'F));
+do {
+  -- sethood of a projection path (`f` fst, `s` snd, innermost last) of the set variable proof `p`
+  (def (fgk-proj path p) (if (null? path) p
+    (list 'Lsyl (if {(hd path) == 'f} 'fgl_fFstSet 'fgl_fSndSet) (fgk-proj (tl path) p))))
+};
+--| `fg_ar` with the root frame on top: the results go to the bottom of the stack table, the root ends
+theorem fgk_arRoot {k fs m sp fp cp u w fn x: set} (G: wff k fs m sp fp cp u w fn x) (M B D S: class) (d: set)
+  (hy: $ G -> fg_hyp M B D $) (hd: $ G -> d = fe_cfg fe_aRet sp fp cp u w $)
+  (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hrg: $ G -> fe_regs sp fp cp u $) (hfs: $ G -> ~ fs = mz $)
+  (hsg: $ G -> fg_seg w (ws_app (ws_results fn) x) k (pAdd fp (ws_len (fg_lt fn))) $) (hx: $ G -> ws_tys x $)
+  (hsp: $ G -> sp = pAdd (pAdd fp (ws_len (fg_lt fn))) (ws_len k) $) (hnx: $ G -> ws_next M B S = ws_return k fs m $)
+  (hfn: $ G -> fg_fnOf M fn $) (hN: $ G -> ws_fN (ws_fst fs) = ws_len (ws_results fn) $)
+  (hF2: $ G -> ws_snd fs = mz $) (hfn0: $ G -> fn = fe_fn M mz $) (hres: $ G -> ws_fResume (ws_fst fs) = mz $)
+  (hout: $ G -> ws_fOuter (ws_fst fs) = bytes_empty $) (hvar: $ G -> ws_fVars (ws_fst fs) = bytes_empty $)
+  (hlab: $ G -> ws_fLabels (ws_fst fs) = mz $) (hcp: $ G -> cp = ms mz $) (hfu: $ G -> ws_fUsed (ws_fst fs) = mz $)
+  (hrec: $ G -> fg_frec w mz (ws_fN (ws_fst fs)) mz mz mz mz $): $ G -> fg_ok M B D S d $ =
+  (let ([z '(La1i fgk_w64z)] [r '(La1i mEqId)] [sfs '(La1i ws_setSet)] [s0 '(La1i (ws_natSet pZeroNat))])
+  (let ([vf '(sylc fg_validFn (Lsyl ,(irt-pj 5 1) hy) hfn)])
+  (let ([rn (list 'fgk_retNum 'hsg (list 'Lsyl 'fg_tysSig (list 'Lsyl (irt-pj 5 3) vf)) 'hx
+          (list 'Lsyl 'anl (list 'Lsyl (irt-pj 4 2) 'hrg)) '(La1i fgl_nLenNat) 'hsp (list 'Lsyl (irt-pj 4 1) 'hrg) 'hN)])
+  (let ([R (fn (i) (list 'Lsyl (irt-pj 6 i) rn))])
+  (let ([stkT (list 'Lsyl 'anl (list 'Lsyl 'fg_segLen (R 1)))] [nN (list 'Lsyl 'anl (R 4))])
+  (let ([Kq (list 'mEqTrd '(sylc ws_appEq (sylc ws_takeEq (La1i mEqId) hN) hout) (list 'Lsyl 'ws_appEmptyR (list 'Lsyl 'fg_stkSeq stkT)))]
+        [lenT (list 'mEqTrd (list 'Lsyl 'fg_stkLen stkT) '(opsSym hN))]
+        [NX (list 'fgk_retNext 'hnx 'hfs (R 5))]
+        [nSP1 (list 'sylc 'pAddNat '(La1i pZeroNat) nN)])
+  (let ([PK (list 'mpbird (list 'Lsyl 'ws_isSetCong Kq) (list 'Lsyl 'fg_stkSet stkT))]
+        [w1 (list 'fgk_w64Le nSP1 (list 'mpbid (list 'sylc 'ws_leCong r (R 2))
+          (list 'fgl_nLeAddR '(La1i pZeroNat) (R 6) nN (list 'fgc_le0 (R 6)))) (list 'Lsyl (irt-pj 4 1) 'hrg))])
+  (let ([hX (list 'iand
+          (list 'mpbird (list 'Lsyl 'ws_isSetCong NX) (irt-app 'fgk_runSet (fgk-proj '(f s f) sfs) PK (fgk-proj '(f s s s f) sfs)
+            (fgk-proj '(f s s s s f) sfs) (fgk-proj '(s) sfs) (fgk-proj '(s s s s s f) sfs) '(La1i ws_setSet)))
+          (list 'mpbird (list 'Lsyl 'fgk_liveCong NX) '(La1i ws_runLive)))]
+        [A (fn (p) (list 'anwl p))])
+  (let ([segE (irt-app 'fg_segCopy (A (R 1)) (A (R 6)) '(La1i pZeroNat)
+          (list 'mpbid (list 'Lsyl 'fgk_cpyN (A (list 'opsSym lenT))) '(Lsyl anr anr)))])
+  (let ([seg0 (list 'mpbid (list 'bitrd '(Lsyl fgb_segA (Lsyl fgk_resEq (anwl hfn0))) (list 'Lsyl 'fgc_segK (A (list 'opsSym Kq))))
+          segE)]
+        [speq (list 'mEqTrd (list 'Dadd01 (A nN)) (list 'mEqTrd (A (list 'opsSym lenT)) (list 'Lsyl 'ws_lenEq (A (list 'opsSym Kq)))))])
+  (let ([post (list 'iald (list 'exp (irt-app 'fgk_relRoot s0 (A PK) '(La1i ws_setSet) (list 'Lsyl 'ws_natSet (A nSP1))
+          (list 'mEqTrd (A NX) '(ws_runEqd (anwl hres) (La1i mEqId) (anwl hvar) (anwl hlab) (anwl hF2) (anwl hfu) (La1i mEqId)))
+          '(Lsyl anll anr) (irt-iands (A w1) z z z)
+          (irt-iands r r r r r r (list 'Lsyl 'orr (list 'iand r seg0)) speq))))])
+  (fresh (list 'fgk_okRet 'hy 'hd 'hw 'hrg '(mEqTrd (Dadd01 (La1i (pSuccNat pZeroNat))) (opsSym hcp)) z
+    (list 'Lsyl (irt-pj 6 2) 'hrec) (R 4) (list 'Lsyl (irt-pj 6 3) 'hrec) z (list 'Lsyl (irt-pj 6 4) 'hrec) z
+    (list 'Lsyl (irt-pj 6 5) 'hrec) z (list 'Lsyl (irt-pj 6 6) 'hrec) '(La1i (ax_mp fg_subEnd fg_hasSub)) s0
+    (R 2) (R 3) r w1 (list 'fgc_le0 (R 6)) hX post)))))))))))));

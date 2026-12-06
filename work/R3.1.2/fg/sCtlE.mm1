@@ -1,0 +1,77 @@
+import "sCtlD.mm1";
+
+--| Label types of a label context are type lists
+def fgc_ltys (G: class) (.i .f: set): wff = $ fg_isSeq G /\ A. i A. f (ws_nth G i f -> ws_tys f) $;
+def fgc_ltysR (.a .b: set): class = $ relationClass a b (fgc_ltys (ws_fst (ws_snd b))) $;
+theorem fgc_ltysCong (A B: class): $ A = B -> (fgc_ltys A <-> fgc_ltys B) $ = (fresh (ws-cw '(fgc_ltys A) 'A));
+theorem fgc_ltysAt (n v: set): $ iterEdge n v fgc_ltysR <-> fgc_ltys (ws_fst (ws_snd v)) $ =
+  (fresh '(relationAt @ La1i @ Lsyl fgc_ltysCong @ Lsyl ws_fstEq @ Lsyl ws_sndEq (bi2i mSetEq)));
+theorem fgc_nthI (G I I2 F: class): $ I = I2 -> (ws_nth G I F <-> ws_nth G I2 F) $ = (fresh (ws-cw '(ws_nth G I F) 'I));
+theorem fgc_ltysNil: $ fgc_ltys bytes_empty $ =
+  (let ([nn '(ax_mp fgl_isSeqNil fg_nthNat)])
+  (fresh (list 'iani 'fgl_isSeqNil (list '!! 'ax_gen 'i (list '!! 'ax_gen 'f
+    (list 'sylc 'absurd (list 'Lsyl 'ordZeroLeast (list 'Lsyl (irt-pj 3 1) nn))
+      (list 'mpbid '(La1i (ax_mp ws_lenEmpty fgc_ltCongR)) (list 'Lsyl (irt-pj 3 2) nn))))))));
+theorem fgc_lt1 (I: class): $ pNat I -> paLT I (ms mz) -> I = mz $ =
+  '(exp @ Lmpd (sylc ordSuccBound anl anr) @ eord (exp @ mpbid (sylc pPeano2 (Lsyl anl anl) (La1i pZeroNat)) anr)
+    (exp @ sylc absurd (Lsyl ordZeroLeast (Lsyl anl anl)) (mpbid (sylc ordSucc (Lsyl anl anl) (La1i pZeroNat)) anr)));
+theorem fgc_ltysCons (T G: class): $ ws_tys T -> fgc_ltys G -> fgc_ltys (seq_cons T G) $ =
+  (let ([sq '(sylc fgl_isSeqCons (Lsyl fg_tysSet anl) (Lsyl anl anr))])
+  (fresh (list 'exp (list 'iand sq (list '!! 'iald 'i (list '!! 'iald 'f (list 'exp
+    (list 'fgc_casesd
+      (list 'mpbird (list 'Lsyl 'fgc_tysC (list 'mEqTrd (list 'opsSym (list 'sylc 'fg_nthAt (list 'Lsyl sq 'anll) '(Lsyl anr anl)))
+          (list 'mEqTrd '(sylc ws_atEq (La1i mEqId) anr) (list 'sylc 'fg_nthAt (list 'Lsyl sq 'anll)
+            '(sylc fg_nthCons0 (Lsyl fg_tysSet (Lsyl anl anll)) (Lsyl anl (Lsyl anr anll)))))))
+        '(Lsyl anl anll))
+      (list 'Lmpd (list 'sylc 'word_compare (list 'Lsyl (irt-pj 3 1) (list 'sylc 'fg_nthNat (list 'Lsyl sq 'anll) '(Lsyl anr anl)))
+          '(La1i (pSuccNat pZeroNat)))
+        (list 'eord
+          (list 'exp (list '!! 'opsUse 'd 'anr
+            (list 'Lmpd (list 'mpbid (list 'sylc 'fg_nthConsS '(Lsyl anl (Lsyl anr (Lsyl anl (Lsyl anll anl)))) '(Lsyl indNatCv (Lsyl anl anr)))
+                (list 'mpbid '(Lsyl fgc_nthI (mEqTrd (opsSym (Lsyl anr anr))
+                    (mEqTrd (DaddS1 (La1i pZeroNat) (Lsyl indNatCv (Lsyl anl anr))) (Tsuceqd (Dadd01 (Lsyl indNatCv (Lsyl anl anr)))))))
+                  '(Lsyl anr (Lsyl anll anl))))
+              '(Lsyl (!! eal f) @ Lsyl (!! eal d) @ Lsyl anr @ Lsyl anr @ Lsyl anl @ Lsyl anll anl))))
+          (list 'exp (list 'sylc 'absurd '(Lsyl anr anl) (list 'sylc 'fgc_lt1
+            (list 'Lsyl (irt-pj 3 1) (list 'sylc 'fg_nthNat (list 'Lsyl sq '(Lsyl anll anl)) '(Lsyl anr (Lsyl anl anl)))) 'anr)))))))))))));
+theorem fgc_ltysStep (M D Fn Tb Cm: class) (w v u: set): $ fgc_ltys (ws_fst (ws_snd v)) -> fg_lstep M D Fn Tb Cm w v u ->
+  fgc_ltys (ws_fst (ws_snd u)) $ =
+  (fresh '(Lcom12 @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ Lcom12 @ exp @
+    mpbird (Lsyl fgc_ltysCong (Lsyl ,(irt-pj 5 2) (Lsyl fgl_lcProj (Lsyl anlr anr)))) @
+    sylc fgc_ltysCons (Lsyl ,(irt-pj 12 2) (Lsyl anr anr))
+      (mpbid (Lsyl fgc_ltysCong (Lsyl ,(irt-pj 5 2) (Lsyl fgl_lcProj (Lsyl anll anr)))) anl)));
+theorem fgc_ltysStable (M D Fn Tb Cm Cpb B0: class) (w s: set):
+  $ s = fg_lc mz (seq_cons (ws_results Fn) bytes_empty) (ws_results Fn) Cpb B0 -> ws_tys (ws_results Fn) ->
+    foldStable s (fg_lrel M D Fn Tb Cm w) fgc_ltysR $ =
+  (fresh '(exp @ iand
+    (!! iald e @ Lsyl ax_1 @ mpbird (La1i fgc_ltysAt) @ mpbird (Lsyl fgc_ltysCong (Lsyl ,(irt-pj 5 2) (Lsyl fgl_lcProj anl))) @
+      sylc fgc_ltysCons anr (La1i fgc_ltysNil))
+    (!! iald n @ !! iald m @ !! iald v @ !! iald u @ exp @ exp @ exp @ mpbird (La1i fgc_ltysAt) @
+      Lmpd (Lsyl (bi1i fgl_fLrelAt) anr) @ Lsyl fgc_ltysStep (Lsyl (bi1i fgc_ltysAt) anllr))));
+theorem fgc_lctxTys (M D Fn Tb Cm: class) (w: set) (Cpb B0 Ls G Z Cp Bt: class):
+  $ fg_lctx M D Fn Tb Cm w Cpb B0 Ls G Z Cp Bt -> ws_tys (ws_results Fn) -> fgc_ltys G $ =
+  (fresh '(eex @ eex @ eex @ exp @
+    mpbid (Lsyl fgc_ltysCong (Lsyl ,(irt-pj 5 2) (Lsyl fgl_lcProj (Lsyl anlr anl)))) @ Lsyl (bi1i fgc_ltysAt) @
+    sylc foldInduction (Lmpd anr @ Lsyl fgc_ltysStable (Lsyl anll anl)) (Lsyl anr anl)));
+theorem fgc_nthOfAt (G: class) (i b: set): $ bytes_at G i b -> ws_nth G i b $ =
+  (fresh '(fgl_fEx2 (La1i ws_setSet) (La1i ws_setSet) @ iand (iand (Lsyl anr anl)
+    (mpbird (bitrd (Lsyl edgeL @ Lsyl (bi1i mSetEq) @ Lsyl anr anl) (Lsyl edgeR @ Lsyl (bi1i mSetEq) anr)) (Lsyl anl anl))) anr));
+theorem fgc_ltysNth (G I F: class): $ fgc_ltys G -> ws_nth G I F -> ws_tys F $ =
+  (fresh '(Lcom12 @ !! eex i @ !! eex b @ Lcom12 @ exp @ mpbid (Lsyl fgc_tysC (Lsyl anr anr)) @
+    Lmpd (Lsyl fgc_nthOfAt (Lsyl anlr anr)) (Lsyl (!! eal b) @ Lsyl (!! eal i) @ Lsyl anr anl)));
+
+--| Small facts
+theorem fgc_predE (I: class): $ pNat I -> ~ I = mz -> I = ms (ws_pred I) /\ pNat (ws_pred I) $ =
+  (let ([nd '(Lsyl indNatCv (Lsyl anl anr))])
+  (let ([eI (list 'mEqTrd '(opsSym (Lsyl anr anr)) (list 'mEqTrd (list 'DaddS1 '(La1i pZeroNat) nd) (list 'Tsuceqd (list 'Dadd01 nd))))])
+  (let ([ep (list 'mEqTrd (list 'Lsyl 'ws_predEq eI) (list 'Lsyl 'ws_predS nd))])
+  (fresh (list 'exp (list 'Lmpd '(sylc word_compare anl (La1i (pSuccNat pZeroNat))) (list 'eord
+    (list 'exp (list '!! 'opsUse 'd 'anr (list 'iand (list 'mEqTrd eI (list 'Tsuceqd (list 'opsSym ep)))
+      (list 'mpbird (list 'Lsyl 'bNatCong ep) nd))))
+    '(exp @ sylc absurd (Lsyl anr anl) (sylc fgc_lt1 (Lsyl anl anl) anr)))))))));
+theorem fgc_w64Le (X Y: class): $ pNat X -> ws_le X Y -> ws_w64 Y -> ws_w64 X $ =
+  (fresh (irt-expn 3 (list 'iand (irt-pj 3 1)
+    (list 'fgl_nLeLt (irt-pj 3 1) (list 'Lsyl 'anl (irt-pj 3 3)) (irt-pj 3 2) (list 'Lsyl 'anr (irt-pj 3 3))))));
+theorem fgc_jdgG (G G2 C A Z P: class): $ G = G2 -> ws_jdg G C A Z P = ws_jdg G2 C A Z P $ =
+  (fresh (ws-cc '(ws_jdg G C A Z P) 'G));
+

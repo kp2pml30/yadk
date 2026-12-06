@@ -1,4 +1,4 @@
-import "sData.mm1";
+import "sCallA.mm1";
 
 --| TEMPORARY axioms (frozen statements of `sStub.mm1`), replaced by proofs one by one
 axiom fg_sCall (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d ->
@@ -6,7 +6,3 @@ axiom fg_sCall (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d
 axiom fg_okZf (M B D S: class) (d: set): $ fg_hyp M B D -> fg_zf M B D S d -> fg_ok M B D S d $;
 axiom fg_okCpy (M B D S: class) (d: set): $ fg_hyp M B D -> fg_cpy M B D S d -> fg_ok M B D S d $;
 axiom fg_okAr (M B D S: class) (d: set): $ fg_hyp M B D -> fg_ar M B D S d -> fg_ok M B D S d $;
-axiom fg_okEntry (M B D Args: class) (c w: set) {o e: set}: $ fg_hyp M B D -> fg_stk (ws_params (fe_fn M mz)) Args ->
-  fe_world word_V (fe_prog M) B w -> fe_entry M Args c w ->
-  ~ yBad (ir_machine word_V (fe_prog M)) (ir_dom (fe_prog M)) c /\ A. o (yRun (ir_machine word_V (fe_prog M)) c o ->
-    E. e (yJc o e /\ fg_rel M B D (ws_boot M Args) e) \/ (fe_exit word_V c1 o /\ ws_boot M Args = ws_bounds mz)) $;
