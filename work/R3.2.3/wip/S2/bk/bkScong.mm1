@@ -210,8 +210,13 @@ theorem bkSc_k_a64_rd_1 (M X Xc Yc: class): $ Xc = Yc -> (a64_rd M Xc X <-> a64_
 do { (bkSc-lemma! 'a64_rd #undef 'bkSc_k_a64_rd_1 #undef) };
 theorem bkSc_k_bk_ty_1 (L M T N Y Xc Yc: class): $ Xc = Yc -> (bk_ty L Xc M T N Y <-> bk_ty L Yc M T N Y) $ = (bkSc-cong 'bk_ty 1);
 do { (bkSc-lemma! 'bk_ty #undef 'bkSc_k_bk_ty_1 #undef #undef #undef #undef) };
+theorem bkSc_k_bk_resTy_1 (X Xc Yc: class): $ Xc = Yc -> (bk_resTy X Xc <-> bk_resTy X Yc) $ = (bkSc-cong 'bk_resTy 1);
+do { (bkSc-lemma! 'bk_resTy #undef 'bkSc_k_bk_resTy_1) };
+theorem bkSc_k_bk_ty_5 (L J M T N Xc Yc: class): $ Xc = Yc -> (bk_ty L J M T N Xc <-> bk_ty L J M T N Yc) $ = (bkSc-cong 'bk_ty 5);
+do { (bkSc-lemma! 'bk_ty #undef 'bkSc_k_bk_ty_1 #undef #undef #undef 'bkSc_k_bk_ty_5) };
 theorem bkSc_k_bk_arg_1 (L M T X Y Xc Yc: class): $ Xc = Yc -> (bk_arg L Xc M T X Y <-> bk_arg L Yc M T X Y) $ = (bkSc-cong 'bk_arg 1);
-do { (bkSc-lemma! 'bk_arg #undef 'bkSc_k_bk_arg_1 #undef #undef #undef #undef) };
+theorem bkSc_k_bk_arg_5 (L J M T X Xc Yc: class): $ Xc = Yc -> (bk_arg L J M T X Xc <-> bk_arg L J M T X Yc) $ = (bkSc-cong 'bk_arg 5);
+do { (bkSc-lemma! 'bk_arg #undef 'bkSc_k_bk_arg_1 #undef #undef #undef 'bkSc_k_bk_arg_5) };
 theorem bkSc_k_bk_frame_2 (L D M T Xc Yc: class) (g m: set): $ Xc = Yc -> (bk_frame L D Xc M T g m <-> bk_frame L D Yc M T g m) $ =
   (bkSc-cong 'bk_frame 2);
 do { (bkSc-lemma! 'bk_frame #undef #undef 'bkSc_k_bk_frame_2 #undef #undef #undef #undef) };

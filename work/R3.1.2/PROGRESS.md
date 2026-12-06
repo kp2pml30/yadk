@@ -158,3 +158,4 @@ Rule slips by agents (content unaffected, reported): heredoc appends to `ty.mm1`
 - 2026-12-06 SC2: fg_sEnd PROVED (fg/sCtlC.mm1: frame case fgc_endFrm via fgc_frameTop, fgc_arI/arI0 (intro fg_ar), fgc_okGoS). sCtl.mm1 imports sCtlC; 0 diag; temporary axioms left: fg_sBr, fg_sRet
 - 2026-12-06 SK: fg_okEntry PROVED (fg/sCallA.mm1: set-var world renaming fgk_worldW/segW via ax_6, root intro fgk_relRoot, fgk_stackSeg, fgk_imgSet). sCall.mm1 imports sCallA; temporary axioms left: fg_sCall, fg_okZf, fg_okCpy, fg_okAr
 - 2026-12-06 SC2: fg_sRet PROVED (fg/sCtlD.mm1: fgc_retFrm, fgc_retLbl; fgc_appAss = ws_app associativity). sCtl.mm1 imports sCtlD; 0 diag; temporary axiom left: fg_sBr
+- 2026-12-06 SC2: fg_sBr partial (fg/sCtlE.mm1, unimported, 0 diag): label-type invariant fgc_lctxTys/fgc_ltysNth, cases fgc_brFrm (frame), fgc_brLoop (br 0 at loop), fgc_brUp (br d+1) proved; missing fgc_brBlk (br 0 at block: copy helper, fg_cpy target) and the fg_sBr wrapper
