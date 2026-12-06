@@ -1,0 +1,111 @@
+import "xsLib.mm1";
+import "../../R3.1.1/fe/xblocks.mm1";
+
+--| Copies of `xc_L`, `xc_D` (x/prog.mm1), definitionally equal
+def xs_L: class = $ ir_pair (ir_block fe_aEntry fe_S0 fe_tInvoke)
+  (ir_pair (ir_block fe_cInvoke fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody mz))
+  (ir_pair (ir_block mz fe_S0 fe_tEnd)
+  (ir_pair (ir_block ws_xRet fe_S0 fe_tRet)
+  (ir_pair (ir_block ws_xBody fe_S0 (fe_tBlock cz mz ws_xArm ws_xTail))
+  (ir_pair (ir_block ws_xTail fe_S0 (fe_tConst mz ws_xCall))
+  (ir_pair (ir_block ws_xCall fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody ws_xRet))
+  (ir_pair (ir_block ws_xArm fe_S0 (fe_tGet mz ws_xCond))
+  (ir_pair (ir_block ws_xCond fe_S0 (fe_tBrIf ws_xSeven (fe_brCode mz ws_xSeven)))
+  (ir_pair (ir_block ws_xSeven fe_S0 (fe_tConst (pMul ws_n7 u100000000) ws_xRet))
+  (ir_pair (ir_block (fe_brCode mz ws_xSeven) fe_S0 fe_tBr0)
+  (ir_pair (ir_block fe_aZf fe_sZf fe_tZf)
+  (ir_pair (ir_block fe_aCp fe_sCp fe_tCp)
+  (ir_pair (ir_block fe_aRet fe_S0 fe_tHRet) cz))))))))))))) $;
+def xs_c16 (A B C D E F G H I J K L M N O P: class): class = $ ir_pair A (ir_pair B (ir_pair C (ir_pair D
+  (ir_pair E (ir_pair F (ir_pair G (ir_pair H (ir_pair I (ir_pair J (ir_pair K (ir_pair L (ir_pair M (ir_pair N
+  (ir_pair O (ir_pair P cz))))))))))))))) $;
+def xs_z16: class = $ xs_c16 mz mz mz mz mz mz mz mz mz mz mz mz mz mz mz mz $;
+def xs_D (BT: class): class = $ ir_pair u4 (ir_pair (ir_pair (ms mz) (ir_pair mz (ir_pair mz (ir_pair mz cz))))
+  (ir_pair (ir_pair fe_hOS (ir_pair (ir_tWord ir_w64) (xs_c16 (pMul (ms mz) u100000000) mz mz mz mz mz mz mz mz mz mz mz mz mz mz mz)))
+  (ir_pair (ir_pair fe_hK (ir_pair (ir_tWord ir_w64) xs_z16))
+  (ir_pair (ir_pair fe_hN (ir_pair (ir_tWord ir_w64) xs_z16))
+  (ir_pair (ir_pair fe_hB (ir_pair (ir_tWord ir_w64) xs_z16))
+  (ir_pair (ir_pair fe_hF (ir_pair (ir_tWord ir_w64) xs_z16))
+  (ir_pair (ir_pair fe_hU (ir_pair (ir_tWord ir_w64) xs_z16))
+  (ir_pair (ir_pair fe_hC1 (ir_pair (ir_tCode fe_S0) xs_z16))
+  (ir_pair (ir_pair fe_hC2 (ir_pair (ir_tCode fe_S0) xs_z16))
+  (ir_pair (ir_pair fe_hBT (ir_pair (ir_tWord ir_w1) BT)) cz)))))))))) $;
+
+--| De Bruijn indices as `bk_num` of binary numerals
+theorem xs_num0: $ bk_num mz = cz $ = 'xi_numZero;
+theorem xs_num1: $ bk_num (Tb1 mz) = ir_n1 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 0))) (Teqtr (xi_numSucc (NAT 0)) (xi_k_ir_pair_1 xs_num0))));
+theorem xs_num2: $ bk_num (Tb0 (Tb1 mz)) = ir_n2 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 1))) (Teqtr (xi_numSucc (NAT 1)) (xi_k_ir_pair_1 xs_num1))));
+theorem xs_num3: $ bk_num (Tb1 (Tb1 mz)) = ir_n3 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 2))) (Teqtr (xi_numSucc (NAT 2)) (xi_k_ir_pair_1 xs_num2))));
+theorem xs_num4: $ bk_num (Tb0 (Tb0 (Tb1 mz))) = ir_n4 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 3))) (Teqtr (xi_numSucc (NAT 3)) (xi_k_ir_pair_1 xs_num3))));
+theorem xs_num5: $ bk_num (Tb1 (Tb0 (Tb1 mz))) = ir_n5 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 4))) (Teqtr (xi_numSucc (NAT 4)) (xi_k_ir_pair_1 xs_num4))));
+theorem xs_num6: $ bk_num (Tb0 (Tb1 (Tb1 mz))) = ir_n6 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 5))) (Teqtr (xi_numSucc (NAT 5)) (xi_k_ir_pair_1 xs_num5))));
+theorem xs_num7: $ bk_num (Tb1 (Tb1 (Tb1 mz))) = ir_n7 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 6))) (Teqtr (xi_numSucc (NAT 6)) (xi_k_ir_pair_1 xs_num6))));
+theorem xs_num8: $ bk_num (Tb0 (Tb0 (Tb0 (Tb1 mz)))) = ir_n8 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 7))) (Teqtr (xi_numSucc (NAT 7)) (xi_k_ir_pair_1 xs_num7))));
+theorem xs_num9: $ bk_num (Tb1 (Tb0 (Tb0 (Tb1 mz)))) = ir_n9 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 8))) (Teqtr (xi_numSucc (NAT 8)) (xi_k_ir_pair_1 xs_num8))));
+theorem xs_num10: $ bk_num (Tb0 (Tb1 (Tb0 (Tb1 mz)))) = ir_n10 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 9))) (Teqtr (xi_numSucc (NAT 9)) (xi_k_ir_pair_1 xs_num9))));
+theorem xs_num11: $ bk_num (Tb1 (Tb1 (Tb0 (Tb1 mz)))) = ir_n11 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 10))) (Teqtr (xi_numSucc (NAT 10)) (xi_k_ir_pair_1 xs_num10))));
+theorem xs_num12: $ bk_num (Tb0 (Tb0 (Tb1 (Tb1 mz)))) = ir_n12 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 11))) (Teqtr (xi_numSucc (NAT 11)) (xi_k_ir_pair_1 xs_num11))));
+theorem xs_num13: $ bk_num (Tb1 (Tb0 (Tb1 (Tb1 mz)))) = ir_n13 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 12))) (Teqtr (xi_numSucc (NAT 12)) (xi_k_ir_pair_1 xs_num12))));
+theorem xs_num14: $ bk_num (Tb0 (Tb1 (Tb1 (Tb1 mz)))) = fe_i14 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 13))) (Teqtr (xi_numSucc (NAT 13)) (xi_k_ir_pair_1 xs_num13))));
+theorem xs_num15: $ bk_num (Tb1 (Tb1 (Tb1 (Tb1 mz)))) = fe_i15 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 14))) (Teqtr (xi_numSucc (NAT 14)) (xi_k_ir_pair_1 xs_num14))));
+theorem xs_num16: $ bk_num (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))) = fe_i16 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 15))) (Teqtr (xi_numSucc (NAT 15)) (xi_k_ir_pair_1 xs_num15))));
+theorem xs_num17: $ bk_num (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 mz))))) = fe_i17 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 16))) (Teqtr (xi_numSucc (NAT 16)) (xi_k_ir_pair_1 xs_num16))));
+theorem xs_num18: $ bk_num (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) = fe_i18 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 17))) (Teqtr (xi_numSucc (NAT 17)) (xi_k_ir_pair_1 xs_num17))));
+theorem xs_num19: $ bk_num (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) = fe_i19 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 18))) (Teqtr (xi_numSucc (NAT 18)) (xi_k_ir_pair_1 xs_num18))));
+theorem xs_num20: $ bk_num (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 mz))))) = fe_i20 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 19))) (Teqtr (xi_numSucc (NAT 19)) (xi_k_ir_pair_1 xs_num19))));
+theorem xs_num21: $ bk_num (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz))))) = fe_i21 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 20))) (Teqtr (xi_numSucc (NAT 20)) (xi_k_ir_pair_1 xs_num20))));
+theorem xs_num22: $ bk_num (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz))))) = fe_i22 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 21))) (Teqtr (xi_numSucc (NAT 21)) (xi_k_ir_pair_1 xs_num21))));
+theorem xs_num23: $ bk_num (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 mz))))) = fe_i23 $ = (xs-pf '(Teqtr (xi_numCong (Teqcom (SUC 22))) (Teqtr (xi_numSucc (NAT 22)) (xi_k_ir_pair_1 xs_num22))));
+
+--| The block list
+do { (def xs-Lel '((ir_block (fe_aEntry) (fe_S0) (fe_tInvoke)) (ir_block (fe_cInvoke) (fe_S0) (fe_tCall (ms (mz)) (mz) (ms (mz)) (ws_n4) (ms (ms (ms (mz)))) (ws_xBody) (mz))) (ir_block (mz) (fe_S0) (fe_tEnd)) (ir_block (ws_xRet) (fe_S0) (fe_tRet)) (ir_block (ws_xBody) (fe_S0) (fe_tBlock (cz) (mz) (ws_xArm) (ws_xTail))) (ir_block (ws_xTail) (fe_S0) (fe_tConst (mz) (ws_xCall))) (ir_block (ws_xCall) (fe_S0) (fe_tCall (ms (mz)) (mz) (ms (mz)) (ws_n4) (ms (ms (ms (mz)))) (ws_xBody) (ws_xRet))) (ir_block (ws_xArm) (fe_S0) (fe_tGet (mz) (ws_xCond))) (ir_block (ws_xCond) (fe_S0) (fe_tBrIf (ws_xSeven) (fe_brCode (mz) (ws_xSeven)))) (ir_block (ws_xSeven) (fe_S0) (fe_tConst (pMul (ws_n7) (u100000000)) (ws_xRet))) (ir_block (fe_brCode (mz) (ws_xSeven)) (fe_S0) (fe_tBr0)) (ir_block (fe_aZf) (fe_sZf) (fe_tZf)) (ir_block (fe_aCp) (fe_sCp) (fe_tCp)) (ir_block (fe_aRet) (fe_S0) (fe_tHRet)))) };
+theorem xs_Llist: $ bk_list xs_L (Tb0 (Tb1 (Tb1 (Tb1 mz)))) $ = (xs-pf '(LST ,xs-Lel));
+theorem xs_nb: $ bk_nb xs_L = (Tb0 (Tb1 (Tb1 (Tb1 mz)))) $ = '(xi_listLen xs_Llist);
+theorem xs_at0: $ bk_at xs_L mz = ir_block fe_aEntry fe_S0 fe_tInvoke $ = (xs-pf '(AT ,xs-Lel 0));
+theorem xs_at1: $ bk_at xs_L (Tb1 mz) = ir_block fe_cInvoke fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody mz) $ = (xs-pf '(AT ,xs-Lel 1));
+theorem xs_at2: $ bk_at xs_L (Tb0 (Tb1 mz)) = ir_block mz fe_S0 fe_tEnd $ = (xs-pf '(AT ,xs-Lel 2));
+theorem xs_at3: $ bk_at xs_L (Tb1 (Tb1 mz)) = ir_block ws_xRet fe_S0 fe_tRet $ = (xs-pf '(AT ,xs-Lel 3));
+theorem xs_at4: $ bk_at xs_L (Tb0 (Tb0 (Tb1 mz))) = ir_block ws_xBody fe_S0 (fe_tBlock cz mz ws_xArm ws_xTail) $ = (xs-pf '(AT ,xs-Lel 4));
+theorem xs_at5: $ bk_at xs_L (Tb1 (Tb0 (Tb1 mz))) = ir_block ws_xTail fe_S0 (fe_tConst mz ws_xCall) $ = (xs-pf '(AT ,xs-Lel 5));
+theorem xs_at6: $ bk_at xs_L (Tb0 (Tb1 (Tb1 mz))) = ir_block ws_xCall fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody ws_xRet) $ = (xs-pf '(AT ,xs-Lel 6));
+theorem xs_at7: $ bk_at xs_L (Tb1 (Tb1 (Tb1 mz))) = ir_block ws_xArm fe_S0 (fe_tGet mz ws_xCond) $ = (xs-pf '(AT ,xs-Lel 7));
+theorem xs_at8: $ bk_at xs_L (Tb0 (Tb0 (Tb0 (Tb1 mz)))) = ir_block ws_xCond fe_S0 (fe_tBrIf ws_xSeven (fe_brCode mz ws_xSeven)) $ = (xs-pf '(AT ,xs-Lel 8));
+theorem xs_at9: $ bk_at xs_L (Tb1 (Tb0 (Tb0 (Tb1 mz)))) = ir_block ws_xSeven fe_S0 (fe_tConst (pMul ws_n7 u100000000) ws_xRet) $ = (xs-pf '(AT ,xs-Lel 9));
+theorem xs_at10: $ bk_at xs_L (Tb0 (Tb1 (Tb0 (Tb1 mz)))) = ir_block (fe_brCode mz ws_xSeven) fe_S0 fe_tBr0 $ = (xs-pf '(AT ,xs-Lel 10));
+theorem xs_at11: $ bk_at xs_L (Tb1 (Tb1 (Tb0 (Tb1 mz)))) = ir_block fe_aZf fe_sZf fe_tZf $ = (xs-pf '(AT ,xs-Lel 11));
+theorem xs_at12: $ bk_at xs_L (Tb0 (Tb0 (Tb1 (Tb1 mz)))) = ir_block fe_aCp fe_sCp fe_tCp $ = (xs-pf '(AT ,xs-Lel 12));
+theorem xs_at13: $ bk_at xs_L (Tb1 (Tb0 (Tb1 (Tb1 mz)))) = ir_block fe_aRet fe_S0 fe_tHRet $ = (xs-pf '(AT ,xs-Lel 13));
+
+--| Signatures
+do { (def xs-sig-fe_S0 '((ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)))) };
+theorem xs_sl_fe_S0: $ bk_list fe_S0 (Tb0 (Tb0 (Tb1 mz))) $ = (xs-pf '(LST ,xs-sig-fe_S0));
+theorem xs_slen_fe_S0: $ bk_len fe_S0 = (Tb0 (Tb0 (Tb1 mz))) $ = '(xi_listLen xs_sl_fe_S0);
+theorem xs_sn_fe_S0_0: $ bk_nth fe_S0 mz (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_S0 0));
+theorem xs_sn_fe_S0_1: $ bk_nth fe_S0 (Tb1 mz) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_S0 1));
+theorem xs_sn_fe_S0_2: $ bk_nth fe_S0 (Tb0 (Tb1 mz)) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_S0 2));
+theorem xs_sn_fe_S0_3: $ bk_nth fe_S0 (Tb1 (Tb1 mz)) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_S0 3));
+theorem xs_sok_fe_S0: $ xs_sigOk fe_S0 (Tb0 (Tb0 (Tb1 mz))) $ = (xs-pf '(SIGOK fe_S0 ,xs-sig-fe_S0));
+do { (def xs-sig-fe_sZf '((ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tCode (fe_S0)))) };
+theorem xs_sl_fe_sZf: $ bk_list fe_sZf (Tb1 (Tb1 (Tb1 mz))) $ = (xs-pf '(LST ,xs-sig-fe_sZf));
+theorem xs_slen_fe_sZf: $ bk_len fe_sZf = (Tb1 (Tb1 (Tb1 mz))) $ = '(xi_listLen xs_sl_fe_sZf);
+theorem xs_sn_fe_sZf_0: $ bk_nth fe_sZf mz (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sZf 0));
+theorem xs_sn_fe_sZf_1: $ bk_nth fe_sZf (Tb1 mz) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sZf 1));
+theorem xs_sn_fe_sZf_2: $ bk_nth fe_sZf (Tb0 (Tb1 mz)) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sZf 2));
+theorem xs_sn_fe_sZf_3: $ bk_nth fe_sZf (Tb1 (Tb1 mz)) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sZf 3));
+theorem xs_sn_fe_sZf_4: $ bk_nth fe_sZf (Tb0 (Tb0 (Tb1 mz))) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sZf 4));
+theorem xs_sn_fe_sZf_5: $ bk_nth fe_sZf (Tb1 (Tb0 (Tb1 mz))) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sZf 5));
+theorem xs_sn_fe_sZf_6: $ bk_nth fe_sZf (Tb0 (Tb1 (Tb1 mz))) (ir_tCode fe_S0) $ = (xs-pf '(NTH ,xs-sig-fe_sZf 6));
+theorem xs_sok_fe_sZf: $ xs_sigOk fe_sZf (Tb1 (Tb1 (Tb1 mz))) $ = (xs-pf '(SIGOK fe_sZf ,xs-sig-fe_sZf));
+do { (def xs-sig-fe_sCp '((ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tCode (fe_S0)))) };
+theorem xs_sl_fe_sCp: $ bk_list fe_sCp (Tb0 (Tb0 (Tb0 (Tb1 mz)))) $ = (xs-pf '(LST ,xs-sig-fe_sCp));
+theorem xs_slen_fe_sCp: $ bk_len fe_sCp = (Tb0 (Tb0 (Tb0 (Tb1 mz)))) $ = '(xi_listLen xs_sl_fe_sCp);
+theorem xs_sn_fe_sCp_0: $ bk_nth fe_sCp mz (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sCp 0));
+theorem xs_sn_fe_sCp_1: $ bk_nth fe_sCp (Tb1 mz) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sCp 1));
+theorem xs_sn_fe_sCp_2: $ bk_nth fe_sCp (Tb0 (Tb1 mz)) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sCp 2));
+theorem xs_sn_fe_sCp_3: $ bk_nth fe_sCp (Tb1 (Tb1 mz)) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sCp 3));
+theorem xs_sn_fe_sCp_4: $ bk_nth fe_sCp (Tb0 (Tb0 (Tb1 mz))) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sCp 4));
+theorem xs_sn_fe_sCp_5: $ bk_nth fe_sCp (Tb1 (Tb0 (Tb1 mz))) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sCp 5));
+theorem xs_sn_fe_sCp_6: $ bk_nth fe_sCp (Tb0 (Tb1 (Tb1 mz))) (ir_tWord ir_w64) $ = (xs-pf '(NTH ,xs-sig-fe_sCp 6));
+theorem xs_sn_fe_sCp_7: $ bk_nth fe_sCp (Tb1 (Tb1 (Tb1 mz))) (ir_tCode fe_S0) $ = (xs-pf '(NTH ,xs-sig-fe_sCp 7));
+theorem xs_sok_fe_sCp: $ xs_sigOk fe_sCp (Tb0 (Tb0 (Tb0 (Tb1 mz)))) $ = (xs-pf '(SIGOK fe_sCp ,xs-sig-fe_sCp));
+

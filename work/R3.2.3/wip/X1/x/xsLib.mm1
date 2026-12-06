@@ -220,3 +220,103 @@ theorem xs_blockOkI (L D J V S B K N: class) (sv: $ ir_isSet V $) (ss: $ ir_isSe
   (fresh '(iani (iani (xs_ex3 sv ss sb ha) (iani (mpbir (bitr (xs_listC0 (xs_sig sv ss sb ha)) (xs_listC1 (xs_k (xs_sig sv ss sb ha) hl))) hl)
       (mpbir (bitr (xs_sigOkC0 (xs_sig sv ss sb ha)) (xs_sigOkC1 (xs_k (xs_sig sv ss sb ha) hl))) hv)))
     (iani (xs_exChain hc) (iani (mpbir (bkLc_k_bk_endOk_2 (xi_nUniq hc)) he) (mpbir (xs_grpsC3 (xi_nUniq hc)) hg)))));
+
+--| Addition on a set and a natural; `i + t + 1 = K` makes `i` natural
+theorem xs_addS (A B: class): $ ir_isSet A -> pNat B -> pAdd A (ms B) = ms (pAdd A B) $ =
+  (fresh '(exp @ !! ir_use x anl @ !! opsUseNat y anlr @ !! opsUseSucc d @ !! opsUsePlus y u (anwl anrl) @ !! opsUseSucc v @
+     !! opsAddStep x y d u v (anw4l anr) (anw3l anrr) (anw3l anrl) anllr anlr anr));
+theorem xs_add0 (A: class): $ ir_isSet A -> pAdd A mz = A $ =
+  (fresh '(!! ir_use x Lid @ !! ir_use x2 anl @ !! opsUse e (La1i emptySet) @ mEqTrd (opsSym @ !! opsAddPick x e x2 (Lsyl anlr anl)
+    (Lsyl mZeroBridge anr) (Lsyl finiteZero anr)
+    (mpbird (Lsyl plusZero anr) (Lsyl (bi1i mSetEq) (mEqTrd (Lsyl anr anl) (opsSym (Lsyl anlr anl)))))) (Lsyl anr anl)));
+theorem xs_addSet (A B: class): $ ir_isSet A -> pNat B -> ir_isSet (pAdd A B) $ =
+  (fresh '(exp @ !! ir_use x anl @ !! opsUseNat y anlr @ !! opsUsePlus y u anrl @ Lsyl (!! iex u) @
+    !! opsAddPick x y u (Lsyl anr anll) (Lsyl anr anlr) (Lsyl anl anlr) anr));
+theorem xs_sucNat (X: class): $ ir_isSet X -> pNat (ms X) -> pNat X $ =
+  (fresh '(exp @ !! ir_use x anl @ !! opsUse n anlr @ !! opsNatI x (sylc xi_finElem (Lsyl anl anr)
+    (mpbird (xi_welD @ mEqTrd (Lsyl anr anr) (Lsyl Tsuceq (opsSym (Lsyl anr anl))))
+      (La1i (mpbir mSuccBit (ax_mp eqid orr))))) (Lsyl anr anl)));
+theorem xs_peel (X B: class): $ ir_isSet X -> pNat B -> pNat (pAdd X (ms B)) -> pNat (pAdd X B) $ =
+  '(exp @ exp @ sylc xs_sucNat (sylc xs_addSet anll anlr) (mpbid (Lsyl bNatCong (sylc xs_addS anll anlr)) anr));
+theorem xs_finZ (i: set): $ pNat (pAdd i mz) -> finiteNat i $ =
+  '(Lsyl xi_fin @ mpbid (Lsyl bNatCong (La1i (ax_mp ir_setIsSet xs_add0))) Lid);
+theorem xs_finStep (i: set) (B B2: class) (n: $ pNat B $) (e: $ ms B = B2 $) (h: $ pNat (pAdd i B) -> finiteNat i $):
+  $ pNat (pAdd i B2) -> finiteNat i $ =
+  '(Lsyl h @ Lsyl (ax_mp n (ax_mp ir_setIsSet xs_peel)) @ mpbird (Lsyl bNatCong (La1i (Taddeq2 e))) Lid);
+theorem xs_finTop (i: set) (T K: class): $ pNat T -> pNat K -> pAdd (pAdd i T) u1 = K -> pNat (pAdd i T) $ =
+  (let ([sx '(sylc xs_addSet (La1i ir_setIsSet) anll)])
+  (let ([np (list 'mpbird '(Lsyl bNatCong (mEqTrd (La1i (Taddeq2 (Teqcom Tb10))) anr)) 'anlr)])
+  (fresh (list 'exp (list 'exp (list 'mpbid (list 'Lsyl 'bNatCong (list 'Lsyl 'xs_add0 sx))
+    (list 'Lmpd np (list 'Lmpd '(La1i pZeroNat) (list 'Lsyl 'xs_peel sx)))))))));
+--| Jump arguments: argument `t` and signature entry `i` with `i + t + 1 = len S`
+def xs_jP (L J M T A S Tt: class) (.i .y .u: set): wff = $ A. i (pAdd (pAdd i Tt) u1 = bk_len S ->
+  E. y E. u ((bk_nth A Tt y /\ bk_nth S i u) /\ bk_arg L J M T y u)) $;
+theorem xs_jPC6 (L J M T A S Xc Yc: class): $ Xc = Yc -> (xs_jP L J M T A S Xc <-> xs_jP L J M T A S Yc) $ = (xic-cong 'xs_jP 6);
+theorem xs_jall (L J M T A S: class) (h: $ A. t (word_below (bk_len S) t -> xs_jP L J M T A S t) $):
+  $ A. t A. i (word_below (bk_len S) t -> pAdd (pAdd i t) u1 = bk_len S ->
+    E. y E. u ((bk_nth A t y /\ bk_nth S i u) /\ bk_arg L J M T y u)) $ =
+  (fresh '(ax_mp h @ alimi @ iald @ exp @ Lsyl eal @ Lmpd anr anl));
+theorem xs_jT (L J M T A S T0 I0 K Y0 U0: class) {i: set} (nT: $ pNat T0 $) (nI: $ pNat I0 $) (nK: $ pNat K $)
+  (hk: $ bk_len S = K $) (hsum: $ pAdd (pAdd I0 T0) u1 = K $) (hf: $ pNat (pAdd i T0) -> finiteNat i $)
+  (sY: $ ir_isSet Y0 $) (sU: $ ir_isSet U0 $) (ha: $ bk_nth A T0 Y0 $) (hs: $ bk_nth S I0 U0 $)
+  (harg: $ bk_arg L J M T Y0 U0 $): $ xs_jP L J M T A S T0 $ =
+  (let ([eqK '(mEqTrd Lid (La1i hk))])
+  (let ([ni (list 'Lsyl 'indNatCv (list 'Lsyl 'hf (list 'Lsyl '(ax_mp nK (ax_mp nT xs_finTop)) eqK)))])
+  (let ([eqI (list 'Lmpd (list 'mEqTrd eqK '(La1i (Teqcom hsum))) (list 'Lmpd '(La1i nT) (list 'Lmpd '(La1i nI) (list 'Lsyl 'bkS_ncan ni))))]
+        [cl (xs-ex '(wex y (wex u (wa (wa (bk_nth A T0 (cv y)) (bk_nth S I0 (cv u))) (bk_arg L J M T (cv y) (cv u)))))
+          '(Y0 U0) '(sY sU) '(iani (iani ha hs) harg))])
+  (fresh (list 'ax_gen (xs-tr '(wex y (wex u (wa (wa (bk_nth A T0 (cv y)) (bk_nth S (cv i) (cv u))) (bk_arg L J M T (cv y) (cv u)))))
+    'i eqI cl))))));
+theorem xs_asym (A B: class): $ pNat A -> paLT A B -> ~ paLT B A $ =
+  '(exp @ mtd (Lsyl ordIrrefl anl) (exp @ bkS_Tsyl3 ordTrans anll anlr anr));
+theorem xs_ltFs (E B: class) (hb: $ E = B $) (lt: $ paLT B bk_fs $): $ paLT E bk_fs $ = '(mpbir (word_ltCongL hb) lt);
+theorem xs_nfs (E1 E2 B K X: class) (hb: $ E1 = B $) (hk: $ E2 = K $) (h: $ pAdd B K = X $) (nX: $ pNat X $)
+  (lt: $ paLT X bk_fs $): $ ~ paLT bk_fs (pAdd E1 E2) $ =
+  '(mt (bi1i (ordLtCongR (Teqtr (pAddEq hb hk) h))) (ax_mp lt (ax_mp nX xs_asym)));
+theorem xs_ballK {t: set} (K K2: class) (P: wff t) (e: $ K = K2 $) (h: $ A. t (word_below K t -> P) $):
+  $ A. t (word_below K2 t -> P) $ =
+  '(ax_mp h @ alimi @ exp @ Lmpd (Lsyl (iand anl (mpbird (La1i (ordLtCongR e)) anr)) anr) anl);
+
+--| Proof-term generators used by the generated files: `(xs-pf e)` expands the tags
+--| `(NAT k)` `pNat k`, `(SUC k)` `ms k = k + 1`, `(ADD a b)`, `(ADD1 a n)` `a + n + 1 = ..`, `(LT a b)`, `(ISS e)` `ir_isSet e`,
+--| `(LST els)` `bk_list`, `(DROP els k)`, `(NTH els k)`, `(AT els k)` for the list of the s-expressions `els`,
+--| `(SIGOK S els)` `xs_sigOk`, `(BALL v P q0 ..)` a bounded quantifier from its instances, `(CALL v P G q1 ..)` the same
+--| over `0 < t < G`
+do {
+  (def (xs-tail els) (if (null? els) '(cz) (list 'ir_pair (hd els) (xs-tail (tl els)))))
+  (def (xs-dropn els k) (if {k = 0} els (xs-dropn (tl els) {k - 1})))
+  (def (xs-drop els k) (if {k = 0} 'xi_drop0
+    (list 'xi_dropS (bkM-nat {k - 1}) (bkM-suc {k - 1}) (fex-is (nth {k - 1} els)) (fex-is (xs-tail (xs-dropn els k)))
+      (xs-drop els {k - 1}))))
+  (def (xs-nth els k) (list 'xi_nth (xs-drop els k) (fex-is (nth k els)) (fex-is (xs-tail (xs-dropn els {k + 1})))))
+  (def (xs-at els k) (list 'xi_at (xs-drop els k) (fex-is (nth k els)) (fex-is (xs-tail (xs-dropn els {k + 1})))))
+  (def (xs-len l) (if (null? l) 0 {1 + (xs-len (tl l))}))
+  (def (xs-list els) (list 'xi_list (bkM-nat (xs-len els)) (xs-drop els (xs-len els))))
+  (def (xs-ballFrom base k0 v P qs) (def acc (ref! base)) (def k (ref! k0))
+    (map (fn (q) (set! acc (list 'xs_bS (bkM-nat k) (bkM-suc k) (xic-w P (list (list v 'Lid))) acc q)) (set! k {k + 1})) qs)
+    acc)
+  (def (xs-vty t) (if (== (hd t) 'ir_tCode) (list 'ax_mp (list 'xs_ex1 (fex-is (nth 1 t))
+      (xic-w (list 'wceq t '(ir_tCode (cv s))) '((s Lid))) 'mEqId) 'orr)
+    (if (== (hd (nth 1 t)) 'ir_w1) '(ax_mp (ax_mp mEqId orl) orl) '(ax_mp (ax_mp mEqId orr) orl))))
+  (def (xs-sigok S els) (def k (ref! 0))
+    (xs-ballFrom 'xs_b0 0 'i (list 'wex 't (list 'wa (list 'bk_nth S '(cv i) '(cv t)) '(bk_valTy (cv t))))
+      (map (fn (t) (def q (list 'xs_ex1 (fex-is t) (xic-w (list 'wa (list 'bk_nth S (snum-x k) '(cv t)) '(bk_valTy (cv t))) '((t Lid)))
+          (list 'iani (xs-nth els k) (xs-vty t)))) (set! k {k + 1}) q) els)))
+  (def (snum-x k) (if {k = 0} '(mz) (list (if {{k % 2} = 0} 'Tb0 'Tb1) (snum-x {k // 2}))))
+  (def (xs-pf-1 e) (if (atom? e) e (if (null? e) e (let ([h (hd e)])
+    (if (== h 'NAT) (bkM-nat (nth 1 e))
+    (if (== h 'SUC) (bkM-suc (nth 1 e))
+    (if (== h 'ADD) (bkM-add (nth 1 e) (nth 2 e))
+    (if (== h 'ADD1) (list 'Teqtr (list 'Taddeq1 (bkM-add (nth 1 e) (nth 2 e))) (bkM-add {(nth 1 e) + (nth 2 e)} 1))
+    (if (== h 'LT) (bkM-lt (nth 1 e) (nth 2 e))
+    (if (== h 'ISS) (fex-is (nth 1 e))
+    (if (== h 'LST) (xs-list (nth 1 e))
+    (if (== h 'DROP) (xs-drop (nth 1 e) (nth 2 e))
+    (if (== h 'NTH) (xs-nth (nth 1 e) (nth 2 e))
+    (if (== h 'AT) (xs-at (nth 1 e) (nth 2 e))
+    (if (== h 'SIGOK) (xs-sigok (nth 1 e) (nth 2 e))
+    (if (== h 'BALL) (xs-ballFrom 'xs_b0 0 (nth 1 e) (nth 2 e) (map xs-pf-1 (tl (tl (tl e)))))
+    (if (== h 'CALL) (xs-ballFrom 'xs_c0 1 (nth 1 e) (nth 2 e) (map xs-pf-1 (tl (tl (tl e)))))
+      (map xs-pf-1 e))))))))))))))))))
+  (def (xs-pf e) (fresh (xs-pf-1 e)))
+};

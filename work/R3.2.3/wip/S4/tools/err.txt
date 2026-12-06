@@ -1,1 +1,225 @@
-3 sorts, 3107 term/def, 7593 ax/thm
+error: disjoint variable violation at eex
+  (x, b) -> (r, bk_src L D /\
+    t = ir_tCode s /\
+    ir_val word_V (bk_prog L) t x /\
+    ir_block x s b e. bk_prog L /\
+    (y9 = ir_block x s b /\ y9 ec. bk_prog L) ->
+  E. r (word_below (bk_nb L) r /\ bk_bv L r = x))
+   --> build/dev.4XaXxf/R3.2.3/bk/dcell.mm1:329:3
+    |
+329 | /   (let ([AT '(mEqTrd (Lsyl bkS_nthAt (Lsyl anr anr)) (Lsyl anl (Lsyl anr anl)))])
+330 | |   (let ([BODY (list 'Lsyl '(!! iex r) (list 'iand '(Lsyl anl anr) (list 'Lsyl 'anl (list 'Lsyl 'bkS_fblockParts AT))))])
+331 | |   (fresh (sExps 3 (list 'Lmpd '(sylc irt_codeVal anlr anr) (sElim '(b)
+332 | |     (list 'Lmpd 'anr (sElim '(y9) (list 'Lmpd '(mpbid (La1i bkS_fprogEl) (Lsyl anr anr)) (sElim '(r) BODY))))))))));
+    | |___________________________________________________________________________________________________________________^
+    |
+
+error: disjoint variable violation at eex
+  (x, b) -> (i, bk_ok L D /\
+    bk_dcell L D C v /\
+    (paLT C bk_fs /\
+      (E. i (word_below (bk_k L mz) i /\
+          pAdd (pAdd C i) u1 = bk_k L mz /\
+          v = bk_enc L D (bk_at (bk_sig L mz) i) (bk_at (bk_dp D) i)) \/
+        ~paLT C (bk_k L mz) /\ v = mz)) ->
+  x_word v)
+   --> build/dev.4XaXxf/R3.2.3/bk/dcell.mm1:359:3
+    |
+359 | /   (let ([(DO src) (list 'Lsyl 'anr (list 'Lsyl 'anl (list 'Lsyl 'anrr src)))])
+360 | |   (let ([(ENT src) (list 'Lsyl 'anr (list 'Lsyl 'anl (list 'Lsyl 'anr (DO src))))]
+...   |
+374 | |               '(Lsyl anr anr))))))])
+375 | |   (fresh (list 'exp (list 'Lmpd 'anr (list 'eord (list 'exp (list 'Lmpd '(Lsyl anr anr) (list 'eord FI FZ))) TB))))))));
+    | |_______________________________________________________________________________________________________________________^
+    |
+
+error: disjoint variable violation at eex
+  (x, b) -> (j, pNat C /\
+    (E. i (word_below (bk_k L mz) i /\
+        pAdd (pAdd C i) u1 = bk_k L mz /\
+        v = bk_enc L D (bk_at (bk_sig L mz) i) (bk_at (bk_dp D) i)) \/
+      ~paLT C (bk_k L mz) /\ v = mz) /\
+    (E. j (word_below (bk_k L mz) j /\
+        pAdd (pAdd C j) u1 = bk_k L mz /\
+        w = bk_enc L D (bk_at (bk_sig L mz) j) (bk_at (bk_dp D) j)) \/
+      ~paLT C (bk_k L mz) /\ w = mz) /\
+    (word_below (bk_k L mz) i /\
+      pAdd (pAdd C i) u1 = bk_k L mz /\
+      v = bk_enc L D (bk_at (bk_sig L mz) i) (bk_at (bk_dp D) i)) ->
+  v = w)
+   --> build/dev.4XaXxf/R3.2.3/bk/dcell.mm1:402:3
+    |
+402 | /   (let ([n2 '(Lsyl anll (Lsyl anl anl))])
+403 | |   (let ([X11 (sApp 'bkS_dcII n2 '(Lsyl anr anl) 'anr)]
+...   |
+410 | |     (sElim '(i) (list 'Lmpd '(Lsyl anr anl) (list 'eord (sElim '(j) X11) X12)))
+411 | |     (list 'exp (list 'Lmpd '(Lsyl anr anl) (list 'eord (sElim '(j) X21) X22)))))))));
+    | |____________________________________________________________________________________^
+    |
+
+error: failed to unify:
+pNat ?kp ->
+  finiteNat r ->
+  finiteNat r2 ->
+  pNat i ->
+  pNat i2 ->
+  paLT i (bk_ncell D) ->
+  paLT i2 (bk_ncell D) ->
+  pAdd
+      (pMul r
+        (pThe
+          (pAb ?fv
+            (E. ?fw E. ?fx (?fw = u1 /\
+              ?fx = bk_dk D /\
+              foldVal ?fw a64_dbl ?fx ?fv)))))
+      i =
+    pAdd
+      (pMul r2
+        (pThe
+          (pAb ?gg
+            (E. ?gh E. ?gi (?gh = u1 /\
+              ?gi = bk_dk D /\
+              foldVal ?gh a64_dbl ?gi ?gg)))))
+      i2 ->
+  r = ?au /\ ?az
+  =?=
+pNat ?kp ->
+  finiteNat ?ks ->
+  finiteNat ?kt ->
+  pNat ?kq ->
+  pNat ?kr ->
+  paLT ?kq ?kp ->
+  paLT ?kr ?kp ->
+  pAdd (pMul ?ks ?kp) ?kq = pAdd (pMul ?kt ?kp) ?kr ->
+  ?ks = ?kt /\ ?kq = ?kr
+type error: expected bound var, got r
+   --> build/dev.4XaXxf/R3.2.3/bk/dcell.mm1:421:21
+    |
+421 |   (let ([INJ (sApp 'bkS_fcellInj '(La1i pTheNat) (list 'Lsyl 'anl rA) (list 'Lsyl 'anl rB)
+    |                     ^^^^^^^^^^^^
+    |
+
+error: failed to unify:
+pNat ?wd ->
+  finiteNat r ->
+  finiteNat r2 ->
+  pNat i ->
+  pNat i2 ->
+  paLT i (bk_ncell D) ->
+  paLT i2 (bk_ncell D) ->
+  pAdd
+      (pMul r
+        (pThe
+          (pAb ?rj
+            (E. ?rk E. ?rl (?rk = u1 /\
+              ?rl = bk_dk D /\
+              foldVal ?rk a64_dbl ?rl ?rj)))))
+      i =
+    pAdd
+      (pMul r2
+        (pThe
+          (pAb ?ru
+            (E. ?rv E. ?rw (?rv = u1 /\
+              ?rw = bk_dk D /\
+              foldVal ?rv a64_dbl ?rw ?ru)))))
+      i2 ->
+  r = ?mi /\ ?mn
+  =?=
+pNat ?wd ->
+  finiteNat ?wg ->
+  finiteNat ?wh ->
+  pNat ?we ->
+  pNat ?wf ->
+  paLT ?we ?wd ->
+  paLT ?wf ?wd ->
+  pAdd (pMul ?wg ?wd) ?we = pAdd (pMul ?wh ?wd) ?wf ->
+  ?wg = ?wh /\ ?we = ?wf
+type error: expected bound var, got r
+   --> build/dev.4XaXxf/R3.2.3/bk/dcell.mm1:421:21
+    |
+421 |   (let ([INJ (sApp 'bkS_fcellInj '(La1i pTheNat) (list 'Lsyl 'anl rA) (list 'Lsyl 'anl rB)
+    |                     ^^^^^^^^^^^^
+    |
+
+error: failed to unify:
+pNat ?agl ->
+  finiteNat r ->
+  finiteNat r2 ->
+  pNat i ->
+  pNat i2 ->
+  paLT i (bk_ncell D) ->
+  paLT i2 (bk_ncell D) ->
+  pAdd
+      (pMul r
+        (pThe
+          (pAb ?abr
+            (E. ?abs E. ?abt (?abs = u1 /\
+              ?abt = bk_dk D /\
+              foldVal ?abs a64_dbl ?abt ?abr)))))
+      i =
+    pAdd
+      (pMul r2
+        (pThe
+          (pAb ?acc
+            (E. ?acd E. ?ace (?acd = u1 /\
+              ?ace = bk_dk D /\
+              foldVal ?acd a64_dbl ?ace ?acc)))))
+      i2 ->
+  ?wu /\ i = ?wq
+  =?=
+pNat ?agl ->
+  finiteNat ?ago ->
+  finiteNat ?agp ->
+  pNat ?agm ->
+  pNat ?agn ->
+  paLT ?agm ?agl ->
+  paLT ?agn ?agl ->
+  pAdd (pMul ?ago ?agl) ?agm = pAdd (pMul ?agp ?agl) ?agn ->
+  ?ago = ?agp /\ ?agm = ?agn
+type error: expected bound var, got r
+   --> build/dev.4XaXxf/R3.2.3/bk/dcell.mm1:421:21
+    |
+421 |   (let ([INJ (sApp 'bkS_fcellInj '(La1i pTheNat) (list 'Lsyl 'anl rA) (list 'Lsyl 'anl rB)
+    |                     ^^^^^^^^^^^^
+    |
+
+error: ?a: wff
+   --> build/dev.4XaXxf/R3.2.3/bk/dcell.mm1:423:25
+    |
+423 |   (let ([R (list 'Lsyl 'anl INJ)] [I (list 'Lsyl 'anr INJ)])
+    |                         ^^^
+    |
+
+error: disjoint variable violation at eximd
+  (x, G) -> (v, pNat C /\ ~E. v bk_dcell L D C v /\ (finiteNat m /\ m = C))
+   --> build/dev.4XaXxf/R3.2.3/bk/dcell.mm1:447:53
+    |
+447 |   (let ([NOEX (list 'mtd '(Lsyl anr anl) (list '!! 'eximd 'v (list 'exp (list 'mpbid '(Lsyl bkSc_k_bk_dcell_2 (Lsyl anrr anl))
+    |                                                     ^^^^^
+    |
+
+error: unknown theorem/hypothesis 'v'
+   --> build/dev.4XaXxf/R3.2.3/bk/dcell.mm1:452:3
+    |
+452 | /   (let ([FDVU (list '!! 'iald 'c (list 'ibid
+453 | |           (list 'exp (sApp 'bkS_dcFun '(Lsyl anl (Lsyl anll anl)) '(Lsyl anlr anl) 'anr '(Lsyl anr anl)))
+...   |
+457 | |     (sElim '(v) (list 'mpbird (list 'Lsyl 'bkS_xwCong AT) (sApp 'bkS_dcW 'anll 'anr)))
+458 | |     (list 'exp (list 'mpbird (list 'Lsyl 'bkS_xwCong (sApp 'bkS_dvNone '(Lsyl anr anl) 'anr)) '(La1i bkS_x0W))))))));
+    | |____________________________________________________________________________________________________________________^
+    |
+    = note: build/dev.4XaXxf/R3.2.3/bk/dcell.mm1:456:3: error occurred here
+
+3 sorts, 939 term/def, 5388 ax/thm
+warning: theorem bkS_codeR contains sorry
+
+warning: theorem bkS_dcW contains sorry
+
+warning: theorem bkS_dcFF contains sorry
+
+warning: theorem bkS_dcTT contains sorry
+
+warning: theorem bkS_dvNone contains sorry
+
+warning: theorem bkS_dvW contains sorry
+

@@ -1,0 +1,2 @@
+import "top.mm1";
+theorem fgn_t: $ T. $ = (fresh (quote tru));
