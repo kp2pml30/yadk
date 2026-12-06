@@ -111,7 +111,7 @@ theorem xg_padSplit (A B: class) (na: $ pNat A $) (nb: $ pNat B $): $ bk_pad (pA
 theorem xg_padOne: $ bk_pad u1 = bytes_one bk_nopB $ =
   (fresh '(ax_mp tru (mAbsCond (exeqd (exeqd (aneq2d (La1i (aneq1i (ibii
     (sylc bkL_lt1 (Lsyl indNatCv anl) anr)
-    (iand (bytes_catFin (La1i pZeroNat) Teqcom) (mpbird word_ltCongL (La1i ,(xiLt 0 1))))))))))))));
+    (iand (bytes_catFin (La1i pZeroNat) Teqcom) (mpbird word_ltCongL (La1i ,(xiLt 0 1)))))))))))));
 theorem xg_padCong (Xc Yc: class): $ Xc = Yc -> bk_pad Xc = bk_pad Yc $ = (xic-cong 'bk_pad 0);
 do {
   (def (xg-pad n) (if {n = 1} 'xg_padOne (let ([h {n // 2}])

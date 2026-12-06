@@ -381,42 +381,6 @@ theorem bkS_fadvW (L D: class) (c0 J M T: set) (g w s m f a k g2 m2: set) {x y0 
             (h 7) (h 8) (h 9) (h 10) (h 11))
           '(opsSym (Lsyl wr_iteF anr)) '(opsSym (Lsyl wr_iteF anr)))])
   (fresh (sExps 11 (list 'casesd (list 'exp cz) (list 'exp cn)))))))));
---| An operation node is a supported operation
-theorem bkS_fopOk (L D: class) (j M T f a k: set): $ bk_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M ->
-  word_below (bk_gl L j M) T -> bk_node L j M T = ir_op f a k -> bk_opOk L D j M T $ =
-  (let ([no (fn (ne n . p) (list 'sylc 'absurd (list 'La1i ne) (list 'mEqTrd (list 'opsSym (list 'Lsyl (sH 5 5) n))
-          (if (null? p) '(Lsyl anl anr) 'anr))))])
-  (fresh (sExps 5 (list 'Lmpd (sApp 'bk_kind (sH 5 1) (sH 5 2) (sH 5 3) (sH 5 4)) (list 'eord (list 'eord
-    (list 'syl5 'anl (list 'eord 'idd (sElim '(f2 a2 k2) (no 'sem_neOE 'anl))))
-    (list 'syl5 'anr (sElim '(x9 b9 d9) (no 'sem_neOB 'anl))))
-    (list 'syl5 'anr (list 'eord (sElim '(x9 a9) (no 'sem_neOJ 'anl 'r)) (sElim '(x9) (no 'sem_neOX 'anl 'r)))))))));
---| The cases of `bk_opOk` for the operation `f` with arguments `a` at the node
-local def bkS_fk1 (f a .l: set): wff = $ E. l ((f = ir_fConst1 l /\ a = cz) /\ word_below word_mod1 l) $;
-local def bkS_fk2 (f a .l: set): wff = $ E. l ((f = ir_fConst64 l /\ a = cz) /\ word_below word_mod64 l) $;
-local def bkS_fk3 (L J M T: class) (f a .x .y: set): wff = $ (f = ir_fEq64 \/ f = ir_fAdd64 \/ f = ir_fSub64) /\
-  E. x E. y (a = ir_l2 x y /\ (bk_arg L J M T x (ir_tWord ir_w64) /\ bk_arg L J M T y (ir_tWord ir_w64))) $;
-local def bkS_fk4 (L: class) (f a .v .s .j .b: set): wff =
-  $ E. v E. s ((f = ir_fAddr v s /\ a = cz) /\ E. j E. b (word_below (bk_nb L) j /\ bk_at L j = ir_block v s b)) $;
-local def bkS_fk5 (D: class) (f a .h .e .r: set): wff =
-  $ E. h E. e ((f = ir_fTable h e /\ a = cz) /\ E. r (word_below (bk_nt D) r /\ (bk_th D r = h /\ bk_te D r = e))) $;
-local def bkS_fk6 (L J M T: class) (f a .e .x .y: set): wff = $ E. e (f = ir_fGet e /\ E. x E. y (a = ir_l2 x y /\
-  (bk_arg L J M T x (ir_tTable ir_w64 e) /\ bk_arg L J M T y (ir_tWord ir_w64)))) $;
-local def bkS_fokC (L D J M T: class) (f a: set): wff =
-  $ bkS_fk1 f a \/ bkS_fk2 f a \/ bkS_fk3 L J M T f a \/ bkS_fk4 L f a \/ bkS_fk5 D f a \/ bkS_fk6 L J M T f a $;
-theorem bkS_fokT (L D J M T: class) (f a f1 a1: set): $ f1 = f -> a1 = a -> bkS_fokC L D J M T f1 a1 ->
-  bkS_fokC L D J M T f a $ =
-  (let ([F '(Lsyl Teqeq1 anl)] [A '(Lsyl Teqeq1 anr)])
-  (let ([c1 (list 'exeqd (list 'aneq1d (list 'aneqd F A)))]
-        [c3 (list 'aneqd (list 'oreqd (list 'oreqd F F) F) (list 'exeqd (list 'exeqd (list 'aneq1d A))))]
-        [c4 (list 'exeqd (list 'exeqd (list 'aneq1d (list 'aneqd F A))))]
-        [c6 (list 'exeqd (list 'aneqd F (list 'exeqd (list 'exeqd (list 'aneq1d A)))))])
-  (fresh (list 'exp (list 'bi1d (list 'oreqd (list 'oreqd (list 'oreqd (list 'oreqd (list 'oreqd c1 c1) c3) c4) c4) c6))))));
-theorem bkS_fokE (L D: class) (J M T: class) (f a k: set): $ bk_opOk L D J M T -> bk_node L J M T = ir_op f a k ->
-  paLT (bk_en L J M T) bk_fs /\ bkS_fokC L D J M T f a $ =
-  (let ([inj '(Lsyl sem_injO (mEqTrd (opsSym (Lsyl anr anl)) anrl))])
-  (fresh (sExps 2 (list 'Lmpd (sH 2 1) (sElim '(f1 a1 k1) (list 'iand '(Lsyl anl anrr)
-    (sApp 'bkS_fokT (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anll inj)) (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anlr inj))
-      '(Lsyl anr anrr))))))));
 --| Operations with different head tags differ
 theorem bkS_fhd (A B X Y: class) (f: set) (hA: $ ir_isSet A $) (hB: $ ir_isSet B $) (hX: $ ir_isSet X $)
   (hY: $ ir_isSet Y $) (ne: $ ~ A = B $): $ f = ir_pair A X -> ~ f = ir_pair B Y $ =
@@ -1194,19 +1158,6 @@ theorem bkS_fsetA (L D: class) (J M T x y z e k: set): $ bk_src L D -> word_belo
   (fresh (sExps 5 (list 'Lmpd '(La1i (ir_pairIsSet ir_catS1 ir_setIsSet)) (sElim '(f9)
     (list 'Lmpd '(La1i (ir_pairIsSet ir_setIsSet (ir_pairIsSet ir_setIsSet (ir_pairIsSet ir_setIsSet ir_czIsSet)))) (sElim '(a9)
       (list 'Lmpd (sApp 'bk_kind (h 1) (h 2) (h 3) (h 4)) (list 'eord (list 'eord K1 K2) K3)))))))))))))));
---| The table of a declared handle
-theorem bkS_ftixP (D H: class) (n y: set): $ n =s y ->
-  (word_below (bk_nt D) n /\ bk_th D n = H <-> word_below (bk_nt D) y /\ bk_th D y = H) $ =
-  '(aneqd bkS_sbelowCong (Lsyl Teqeq1 (Lsyl bkS_ffstCong (Lsyl bkS_fatCong (bi2i mSetEq)))));
-theorem bkS_ftix (L D H: class) {r: set}: $ bk_src L D -> word_below (bk_nt D) r -> bk_th D r = H -> bk_tix D H = r $ =
-  (let ([src '(Lsyl anll (Lsyl anl anl))] [wbr '(Lsyl anlr (Lsyl anl anl))] [thr '(Lsyl anr (Lsyl anl anl))])
-  (let ([TB (list 'Lsyl 'anr (list 'Lsyl 'anr (list 'Lsyl 'anr (list 'Lsyl 'anr (list 'Lsyl 'anl (list 'Lsyl 'anrr src))))))])
-  (let ([FW (list 'Lmpd (list 'mEqTrd '(Lsyl anr anr) (list 'opsSym thr)) (list 'Lmpd wbr (list 'Lsyl 'eal
-          (list 'Lsyl 'anrl (list 'Lmpd '(Lsyl anl anr) (list 'Lsyl 'eal TB))))))]
-        [BW (list 'iand (list 'mpbird '(Lsyl bkS_sbelowCong (Lsyl (bi1i mSetEq) anr)) wbr)
-          (list 'mEqTrd '(Lsyl bkS_ffstCong (Lsyl bkS_fatCong anr)) thr))])
-  (fresh (sExps 3 (list 'sylc '(bkS_Tthe bkS_ftixP) '(Lsyl indNatCv (Lsyl anl anlr))
-    (list '!! 'iald 'y (list 'exp (list 'ibid (list 'exp FW) (list 'exp BW))))))))));
 --| The cell overwritten by a `set` holds a value of the element type
 theorem bkS_fsetCell (L D: class) (w m e vt vi: set) {r u: set}: $ bk_src L D -> bk_world L D w m ->
   word_below (bk_nt D) r -> bk_th D r = vt -> bk_te D r = e -> paLT vi (bk_ncell D) ->
