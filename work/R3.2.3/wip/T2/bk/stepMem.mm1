@@ -176,6 +176,17 @@ theorem bkP2_q1 (L D: class) (c0 tr p r m t k j M T q: set) {f a k1 e x y z g w 
     (bkP2-ins 14 '(orl orl orl orl orl orr) (list 'iand (h 13) '(La1i mEqId))) (h 4)
     (list 'Lsyl 'anll OKD) (list 'bkS_Tsyl3 'ordTrans (list 'Lsyl 'anll OKD) (list 'Lsyl 'anlr OKD) (list 'La1i (bkM-lt 32 64)))
     (list '!! 'iald 'r2 (list '!! 'iald 'q2 (list '!! 'iald 't2 (list 'exp (bkP2-NX 14 U 1 PH))))))))))));
+theorem bkP2_vi (D: class) (r vi: set) {q3 t3: set}: $ x_reg r x_rcx = mz ->
+  E. q3 E. t3 ((pNat q3 /\ (pNat t3 /\ paLT t3 (bk_ncell D))) /\ (vi = pAdd (pMul q3 (bk_ncell D)) t3 /\ x_reg r x_rcx = q3)) ->
+  paLT vi (bk_ncell D) $ =
+  (let ([P 'anr] [B 'anl])
+  (let ([T3N (list 'Lsyl 'anl (list 'Lsyl 'anr (list 'Lsyl 'anl P)))] [T3L (list 'Lsyl 'anr (list 'Lsyl 'anr (list 'Lsyl 'anl P)))])
+  (let ([Q30 (list 'mEqTrd (list 'opsSym (list 'Lsyl 'anr (list 'Lsyl 'anr P))) B)])
+  (let ([VIEQ (list 'mEqTrd (list 'Lsyl 'anl (list 'Lsyl 'anr P))
+          (list 'mEqTrd (list 'Lsyl 'Taddeq1 (list 'Lsyl 'Tmuleq1 Q30))
+            (list 'mEqTrd (list 'Lsyl 'Taddeq1 (list 'Dmul01 (list 'sylc 'bkS_nltNat T3N T3L))) (list 'Dadd01 T3N))))])
+  (fresh (list 'Lsyl 'bkK_al2exx (list '!! 'iald 'q3 (list '!! 'iald 't3 (list 'exp
+    (list 'mpbird (list 'Lsyl 'word_ltCongL VIEQ) T3L))))))))));
 theorem bkP2_q2 (L D: class) (c0 tr p r m t k j M T q: set) {f a k1 e x y z g w s vt vi q3 t3: set}: $ bk_ok L D ->
   a64_cfg p r m tr t -> x_state m p r -> bk_mem L D m -> p = bk_addr k -> k = bk_idx L j M T q ->
   (word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) -> (word_below (bk_gl L j M) T /\ word_below (bk_size L j M T) q) ->
@@ -188,20 +199,13 @@ theorem bkP2_q2 (L D: class) (c0 tr p r m t k j M T q: set) {f a k1 e x y z g w 
   (let ([PL (bkS_nApp 'bkP2_plus (list (list 'Lsyl 'anl (h 1)) (h 6) (h 7) (list 'Lsyl 'anl (h 8)) (h 13)
           (list 'La1i (bkM-nat 2)) (list 'La1i (bkM-nat 3)) (list 'La1i (bkM-add 2 3))
           (list 'mpbird (list 'Lsyl 'ordLtCongR (list 'Lsyl 'bkP2_size (h 9))) (list 'La1i (bkM-lt 5 9)))))])
-  (let ([P 'anr] [B '(Lsyl anl (Lsyl anl anl))])
-  (let ([T3N (list 'Lsyl 'anl (list 'Lsyl 'anr (list 'Lsyl 'anl P)))] [T3L (list 'Lsyl 'anr (list 'Lsyl 'anr (list 'Lsyl 'anl P)))])
-  (let ([Q30 (list 'mEqTrd (list 'opsSym (list 'Lsyl 'anr (list 'Lsyl 'anr P))) (list 'Lsyl 'anr B))])
-  (let ([VIEQ (list 'mEqTrd (list 'Lsyl 'anl (list 'Lsyl 'anr P))
-          (list 'mEqTrd (list 'Lsyl 'Taddeq1 (list 'Lsyl 'Tmuleq1 Q30))
-            (list 'mEqTrd (list 'Lsyl 'Taddeq1 (list 'Dmul01 (list 'sylc 'bkS_nltNat T3N T3L))) (list 'Dadd01 T3N))))])
-  (let ([VI (list 'Lmpd (U (h 14)) (list '!! 'opsElim 'q3 (list 'exp (list 'Lmpd 'anr (list '!! 'opsElim 't3 (list 'exp
-          (list 'mpbird (list 'Lsyl 'word_ltCongL VIEQ) T3L)))))))])
+  (let ([VI (list 'sylc 'bkP2_vi 'anr (U (h 14)))])
   (let ([PH5 (bkP2-MK 14 U (list 'Lsyl 'orr (list 'iand VI '(Lsyl orl (Lsyl orl (La1i mEqId))))))]
         [PH3 (bkP2-MK 14 U (bkP2-or '(orl orl orr) '(La1i mEqId)))])
   (fresh (bkE 14 (bkS_nApp 'bkK_jrcxz (list (h 1) (h 2) (h 3) (h 5) (h 6) (h 7) (h 8)
     (bkP2-ins 14 '(orl orl orl orl orr) (list 'iand (h 13) '(La1i mEqId))) (h 4) (list 'Lsyl 'anl PL)
     (list 'exp (list 'mpd PH5 (U (list 'Lsyl 'anr PL))))
-    (list 'exp (bkP2-NX 14 U 2 PH3))))))))))))));
+    (list 'exp (bkP2-NX 14 U 2 PH3))))))))));
 
 --| FROZEN STUB (agent P2): steps of table `get` and `set`
 axiom bk_stepMem (L D: class) (c0 w tr p r m t k j M T q: set): $ bk_ok L D -> bk_init L D c0 w -> a64_cfg p r m tr t ->

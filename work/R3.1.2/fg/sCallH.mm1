@@ -113,7 +113,7 @@ theorem fgk_pushA {fs fn fp cb u g z cp bt j q f ob cp1 d1 d2 d3 d4 d5 d6 e: set
 
 --| The call of the root: the first frame is pushed
 theorem fgk_pushR {f d1 d2 d3 d4 d5 d6 e: set} (G: wff f) (M B D: class) (w: set) (K SP Nl Nr U1: class)
-  (hy: $ G -> fg_hyp M B D $) (hfn: $ G -> fg_fnOf M f $) (hf0: $ G -> f = fe_fn M mz $)
+  (hfn: $ G -> fg_fnOf M f $) (hf0: $ G -> f = fe_fn M mz $)
   (hsK: $ G -> fg_seg w (ws_params f) K mz $) (hdrop: $ G -> seq_drop K (ws_len (ws_params f)) = bytes_empty $)
   (hU1: $ G -> U1 = pAdd mz (ws_cost f) $) (hUB: $ G -> ws_le U1 B $) (hOBc: $ G -> ws_le (pAdd mz (ws_cost f)) U1 $)
   (hCPc: $ G -> ws_le (pAdd (ms mz) D) (pMul (ms D) U1) $) (hNr: $ G -> Nr = ws_len (ws_results f) $)

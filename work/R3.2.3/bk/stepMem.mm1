@@ -101,6 +101,24 @@ theorem bkP2_next (L D: class) (c0 r m k j M T q: set) (C C1: class): $ bk_src L
     (bkS_nApp 'bkK_phMemI (list KE (list 'iand (h 3) (list 'iand (h 4) (list 'iand 'anrl
         (list 'mpbird (list 'Lsyl 'word_ltCongL qe) (h 8)))))
       (list 'mpbird (list 'Lsyl 'bkK_k_bk_phMem_6 qe) (h 9)))))))))));
+--| The phase `C + N` of the node is that of the slot `N` later
+theorem bkP2_plus (L D: class) (c0 r m k j M T q: set) (C N C1: class): $ bk_src L D -> k = bk_idx L j M T q ->
+  (word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) -> word_below (bk_gl L j M) T -> q = C -> pNat C -> pNat N ->
+  pAdd C N = C1 -> paLT C1 (bk_size L j M T) ->
+  paLT (pAdd k N) (bk_total L) /\ (bk_phMem L D c0 j M T C1 r m -> bk_ph L D c0 (pAdd k N) r m) $ =
+  (let ([(h n) (list 'Lsyl (bkA 9 n) 'anl)] [qe 'anrr])
+  (let ([nq (list 'mpbird (list 'Lsyl 'bNatCong (h 5)) (h 6))])
+  (let ([IP (bkS_nApp 'bk_idxPlus (list (h 1) (list 'Lsyl 'anl (h 3)) (list 'Lsyl 'anr (h 3)) (h 4) nq (h 7)))])
+  (let ([KE (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 2)) (list 'mEqTrd (list 'opsSym IP)
+          (list 'mEqTrd (list 'Lsyl 'bkLc_k_bk_idx_4 (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 5)) (h 8)))
+            (list 'Lsyl 'bkLc_k_bk_idx_4 (list 'opsSym qe)))))]
+        [WQ (list 'iand 'anrl (list 'mpbird (list 'Lsyl 'word_ltCongL qe) (h 9)))])
+  (let ([IL (bkS_nApp 'bk_idxLt (list (h 1) (list 'Lsyl 'anl (h 3)) (list 'Lsyl 'anr (h 3)) (h 4) WQ))])
+  (fresh (bkE 9 (list '!! 'opsUseNat 'q2 (list 'mpbid (list 'Lsyl 'bNatCong (bkA 9 8)) (list 'sylc 'pAddNat (bkA 9 6) (bkA 9 7)))
+    (list 'iand (list 'mpbird (list 'Lsyl 'word_ltCongL KE) (list 'Lsyl 'anr IL))
+      (list 'exp (bkS_nApp 'bkK_phMemI (list (list 'Lsyl KE 'anl)
+        (list 'Lsyl (list 'iand (h 3) (list 'iand (h 4) WQ)) 'anl)
+        (list 'mpbird (list 'Lsyl 'bkK_k_bk_phMem_6 (list 'Lsyl qe 'anl)) 'anr)))))))))))));
 
 --| The phases. Hypotheses: 1 ok, 2 configuration, 3 state, 4 memory, 5 rip, 6 slot index, 7-8 position, 9 node shape,
 --| 10 here, 11-12 argument values, then the phase
@@ -158,6 +176,36 @@ theorem bkP2_q1 (L D: class) (c0 tr p r m t k j M T q: set) {f a k1 e x y z g w 
     (bkP2-ins 14 '(orl orl orl orl orl orr) (list 'iand (h 13) '(La1i mEqId))) (h 4)
     (list 'Lsyl 'anll OKD) (list 'bkS_Tsyl3 'ordTrans (list 'Lsyl 'anll OKD) (list 'Lsyl 'anlr OKD) (list 'La1i (bkM-lt 32 64)))
     (list '!! 'iald 'r2 (list '!! 'iald 'q2 (list '!! 'iald 't2 (list 'exp (bkP2-NX 14 U 1 PH))))))))))));
+theorem bkP2_vi (D: class) (r vi: set) {q3 t3: set}: $ x_reg r x_rcx = mz ->
+  E. q3 E. t3 ((pNat q3 /\ (pNat t3 /\ paLT t3 (bk_ncell D))) /\ (vi = pAdd (pMul q3 (bk_ncell D)) t3 /\ x_reg r x_rcx = q3)) ->
+  paLT vi (bk_ncell D) $ =
+  (let ([P 'anr] [B 'anl])
+  (let ([T3N (list 'Lsyl 'anl (list 'Lsyl 'anr (list 'Lsyl 'anl P)))] [T3L (list 'Lsyl 'anr (list 'Lsyl 'anr (list 'Lsyl 'anl P)))])
+  (let ([Q30 (list 'mEqTrd (list 'opsSym (list 'Lsyl 'anr (list 'Lsyl 'anr P))) B)])
+  (let ([VIEQ (list 'mEqTrd (list 'Lsyl 'anl (list 'Lsyl 'anr P))
+          (list 'mEqTrd (list 'Lsyl 'Taddeq1 (list 'Lsyl 'Tmuleq1 Q30))
+            (list 'mEqTrd (list 'Lsyl 'Taddeq1 (list 'Dmul01 (list 'sylc 'bkS_nltNat T3N T3L))) (list 'Dadd01 T3N))))])
+  (fresh (list 'Lsyl 'bkK_al2exx (list '!! 'iald 'q3 (list '!! 'iald 't3 (list 'exp
+    (list 'mpbird (list 'Lsyl 'word_ltCongL VIEQ) T3L))))))))));
+theorem bkP2_q2 (L D: class) (c0 tr p r m t k j M T q: set) {f a k1 e x y z g w s vt vi q3 t3: set}: $ bk_ok L D ->
+  a64_cfg p r m tr t -> x_state m p r -> bk_mem L D m -> p = bk_addr k -> k = bk_idx L j M T q ->
+  (word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) -> (word_below (bk_gl L j M) T /\ word_below (bk_size L j M T) q) ->
+  (bk_node L j M T = ir_op f a k1 /\ (f = ir_fGet e /\ a = ir_l2 x y) \/
+    E. z (bk_node L j M T = ir_eff f a k1 /\ (f = ir_eSet e /\ a = ir_l3 x y z))) -> bk_here L D c0 j M T g w s m ->
+  ir_look g x vt -> ir_look g y vi -> q = u2 ->
+  E. q3 E. t3 ((pNat q3 /\ (pNat t3 /\ paLT t3 (bk_ncell D))) /\ (vi = pAdd (pMul q3 (bk_ncell D)) t3 /\ x_reg r x_rcx = q3)) ->
+  bk_next L D c0 tr t $ =
+  (let ([(h k) (bkA 14 k)] [U (fn (x) (list 'Lsyl x 'anl))])
+  (let ([PL (bkS_nApp 'bkP2_plus (list (list 'Lsyl 'anl (h 1)) (h 6) (h 7) (list 'Lsyl 'anl (h 8)) (h 13)
+          (list 'La1i (bkM-nat 2)) (list 'La1i (bkM-nat 3)) (list 'La1i (bkM-add 2 3))
+          (list 'mpbird (list 'Lsyl 'ordLtCongR (list 'Lsyl 'bkP2_size (h 9))) (list 'La1i (bkM-lt 5 9)))))])
+  (let ([VI (list 'sylc 'bkP2_vi 'anr (U (h 14)))])
+  (let ([PH5 (bkP2-MK 14 U (list 'Lsyl 'orr (list 'iand VI '(Lsyl orl (Lsyl orl (La1i mEqId))))))]
+        [PH3 (bkP2-MK 14 U (bkP2-or '(orl orl orr) '(La1i mEqId)))])
+  (fresh (bkE 14 (bkS_nApp 'bkK_jrcxz (list (h 1) (h 2) (h 3) (h 5) (h 6) (h 7) (h 8)
+    (bkP2-ins 14 '(orl orl orl orl orr) (list 'iand (h 13) '(La1i mEqId))) (h 4) (list 'Lsyl 'anl PL)
+    (list 'exp (list 'mpd PH5 (U (list 'Lsyl 'anr PL))))
+    (list 'exp (bkP2-NX 14 U 2 PH3))))))))));
 
 --| FROZEN STUB (agent P2): steps of table `get` and `set`
 axiom bk_stepMem (L D: class) (c0 w tr p r m t k j M T q: set): $ bk_ok L D -> bk_init L D c0 w -> a64_cfg p r m tr t ->
