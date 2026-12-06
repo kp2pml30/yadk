@@ -56,6 +56,14 @@ theorem fgk_zfI {w e j: set} (M B D X P N Sp Fp Cp U K: class):
         (list 'mpbid (irt-app 'fgk_zfAll (Q 2) (Q 3) (Q 4) (Q 5) (Q 6) (Q 7) (Q 8)) (H 11))))
     1)))));
 
+--| Specialization of a zero window at a cell `J` below its count
+theorem fgk_zSpec {j: set} (a e: set) (T Y J: class): $ A. j (word_below Y j -> fe_cl e fe_hOS (pAdd T j) mz) ->
+  a = J -> paLT J Y -> pNat J -> fe_cl e fe_hOS (pAdd T J) mz $ =
+  (let ([jJ (list 'mEqTrd (list 'Lsyl '(bi2i mSetEq) (irt-pj 5 1)) (irt-pj 5 3))])
+  (fresh (list 'get (irt-expn 5 (irt-app 'fgl_sClEq
+    (list 'Lmpd (list 'mpbird (list 'Lsyl 'fer_belowEq jJ) (list 'iand (irt-pj 5 5) (irt-pj 5 4))) (irt-pj 5 2))
+    (list 'Taddeq2d (list 'opsSym jJ)) '(La1i mEqId))))));
+
 --| A zero-filled world exists (induction on the count)
 def fgk_zw (M B T N: class) (w: set) (.e .j: set): wff = $ E. e (fe_world word_V (fe_prog M) B e /\ fg_same w e T N /\
   A. j (word_below N j -> fe_cl e fe_hOS (pAdd T j) mz)) $;
@@ -81,9 +89,8 @@ theorem fgk_zwStep (G: wff) (M B T Y: class) (w: set) (nT: $ G -> pNat T $) (nY:
     (def LT (list 'exp (list 'mpbird
       (list 'sylc 'fe_upOther (list 'anwl UP) (list 'fgl_sOffNe (list 'anwl nT3) (list 'anwl nj) (list 'anwl nY3)
         (list 'mpbid (list 'sylc 'ordSucc (list 'anwl nj) (list 'anwl nY3)) 'anr)))
-      (list 'Lmpd (list 'iand '(Lsyl anl (Lsyl anr anl))
-          (list 'mpbid (list 'sylc 'ordSucc (list 'anwl nj) (list 'anwl nY3)) 'anr))
-        (list 'Lsyl 'eal (list 'anwl ZE))))))
+      (irt-app 'fgk_zSpec (list 'anwl ZE) '(La1i mEqId)
+        (list 'mpbid (list 'sylc 'ordSucc (list 'anwl nj) (list 'anwl nY3)) 'anr) (list 'anwl nj)))))
     (fresh (list 'Lmpd '(Lmpd wTY hP) (list 'sem_eexd (list 'exp
       (list 'Lmpd (irt-app 'fgd_upEx '(Lsyl (Lsyl an6l (Lsyl anl anl)) (Lsyl anl (Lsyl anll anr))) '(anwl wTY)
           '(La1i (ws_natSet pZeroNat)))
@@ -95,3 +102,116 @@ theorem fgk_zwAll (G: wff) (M B T N: class) (w: set) (hw: $ G -> fe_world word_V
   $ G -> pNat N -> ws_w64 (pAdd T N) -> fgk_zw M B T N w $ =
   (fresh '(interpIndD fgk_zwN fgk_zwN fgk_zwN fgk_zwN (a1d (fgk_zwBase hw))
     (exp @ exp @ fgk_zwStep ,(irt-up 3 'nT) (Lsyl anr (Lsyl anl anl)) (Lsyl anr anl) anr)));
+
+--| Renaming the window variable; instantiating the pending continuation at another world
+theorem fgk_zCbv {j j2: set} (e: set) (T N: class): $ A. j2 (word_below N j2 -> fe_cl e fe_hOS (pAdd T j2) mz) ->
+  A. j (word_below N j -> fe_cl e fe_hOS (pAdd T j) mz) $ =
+  (fresh (list 'iald (list 'exp (irt-app 'fgk_zSpec 'anl '(La1i mEqId) '(Lsyl anr anr) '(Lsyl indNatCv (Lsyl anl anr))))));
+theorem fgk_sameW2 (w e e2: set) (P N: class): $ e =s e2 -> (fg_same w e P N <-> fg_same w e2 P N) $ =
+  (fresh '(!! aleqd h @ !! aleqd i @ !! aleqd x @ imeq2d @ bieq2d fgk_tcW));
+theorem fgk_zPhiW {j: set} (w e e2: set) (M B P N: class): $ e =s e2 ->
+  (fe_world word_V (fe_prog M) B e /\ fg_same w e P N /\ A. j (word_below N j -> fe_cl e fe_hOS (pAdd P j) mz) <->
+    fe_world word_V (fe_prog M) B e2 /\ fg_same w e2 P N /\ A. j (word_below N j -> fe_cl e2 fe_hOS (pAdd P j) mz)) $ =
+  (fresh '(aneqd (aneqd fgk_worldW fgk_sameW2) (aleqd (imeq2d fgk_clW))));
+theorem fgk_zfSpec {e j: set} (e2 w: set) (M B D X P N Sp Fp Cp U K: class):
+  $ A. e ((fe_world word_V (fe_prog M) B e /\ fg_same w e P N /\ A. j (word_below N j -> fe_cl e fe_hOS (pAdd P j) mz)) ->
+      fg_rel M B D X (fe_cfg K Sp Fp Cp U e)) ->
+    (fe_world word_V (fe_prog M) B e2 /\ fg_same w e2 P N /\ A. j (word_below N j -> fe_cl e2 fe_hOS (pAdd P j) mz)) ->
+    fg_rel M B D X (fe_cfg K Sp Fp Cp U e2) $ =
+  (fresh (list 'get (irt-expn 3 (list 'mpbid (list 'Lsyl 'fgc_relCong (list 'Lsyl 'fgk_cfgW (list 'Lsyl '(bi2i mSetEq) (irt-pj 3 1))))
+    (list 'Lmpd (list 'mpbird (list 'Lsyl 'fgk_zPhiW (irt-pj 3 1)) (irt-pj 3 3)) (irt-pj 3 2))))));
+
+--| Generic obligation: the block writes one stack cell and jumps to a configuration tracked for the same state
+theorem fgk_okUp {o e b: set} (G: wff) (M B D S I X: class) (F: class e) (d w: set)
+  (hh: $ G -> yHas (ir_dom (fe_prog M)) d $)
+  (hr: $ G -> (yRun (ir_den word_V (fe_prog M)) d o <-> E. e (fe_up w fe_hOS I X e /\ fe_go o F)) $)
+  (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hi: $ G -> ws_w64 I $) (hx: $ G -> ws_w64 X $)
+  (hf: $ G -> ws_isSet F $)
+  (hS: $ G -> fe_up w fe_hOS I X e -> fe_world word_V (fe_prog M) B e -> b = F -> fg_in M B D S b $):
+  $ G -> fg_ok M B D S d $ =
+  (focus
+    (have 'hr2 $ G -> (yRun (ir_machine word_V (fe_prog M)) d o <-> E. e (fe_up w fe_hOS I X e /\ fe_go o F)) $
+      '(syl5bb (ax_mp fe_validProg fe_machRun) hr))
+    (have 'he $ G -> E. o E. e (fe_up w fe_hOS I X e /\ fe_go o F) $
+      '(Lsyl excom @ Lmpd (Lmpd (Lsyl ws_natSet (Lsyl anl hx)) @ Lmpd hi @ Lsyl fgd_upEx @ Lsyl ,(irt-pj 9 1) @ Lsyl anl hw)
+        (eximd @ exp @ Lmpd (Lsyl fgd_goEx (anwl hf)) (eximd @ exp @ iand anlr anr))))
+    (fresh '(iand (sem_orN (sem_orN (Lsyl notnot1 hh)
+        (nexd @ sylibr notan2 @ syld (bi1d hr2) @ La1i @ eex @ Lsyl fek_goNotU anr))
+      (Lsyl notnot1 @ Lmpd he @ eximd @ bi2d hr2))
+      (iald @ syld (bi1d hr2) @ sem_eexd @ exp @ Lsyl (Lsyl orl orl) @ Lmpd anrr @ fgd_goJ @ syl6 orl @
+        Lmpd (Lmpd (Lsyl fgd_wvOS (anwl hx)) @ Lmpd (anwl hi) @ Lmpd anrl @ Lsyl fg_worldUp (anwl hw)) @
+        Lmpd anrl (anwl hS)))));
+theorem fgk_hasZ (P V Q N Sp Fp Cp U K: class) (a w: set): $ fe_has P V fe_sZf -> ws_isSet V -> ws_isSet Q -> ws_isSet N ->
+  fe_regs Sp Fp Cp U -> ws_isSet K -> a = fe_cfgZ V Q N Sp Fp Cp U K w -> yHas (ir_dom P) a $ =
+  (fresh (irt-expn 7 (irt-app 'fe_cfgHas '(La1i fgk_sZfSet) (irt-pj 7 2)
+    (list 'sylc 'ir_pairIsSet (irt-pj 7 3) (list 'sylc 'ir_pairIsSet (irt-pj 7 4) (list 'sylc 'fgc_regsSet (irt-pj 7 5)
+      (list 'sylc 'ir_pairIsSet (irt-pj 7 6) '(La1i (ir_pairIsSet ir_setIsSet ir_czIsSet))))))
+    (irt-pj 7 7) (irt-pj 7 1))));
+theorem fgk_sameN (w e: set) (P N N2: class): $ N = N2 -> (fg_same w e P N <-> fg_same w e P N2) $ =
+  (fresh (ws-cw '(fg_same w e P N) 'N));
+theorem fgk_belowN (N N2: class) (j: set): $ N = N2 -> (word_below N j <-> word_below N2 j) $ =
+  (fresh (ws-cw '(word_below N j) 'N));
+
+--| Zero fill done: enter the continuation
+theorem fgk_zf0 {p n sp fp cp u k w e j: set} (G: wff p n sp fp cp u k w) (M B D S: class) (d: set)
+  (hy: $ G -> fg_hyp M B D $) (hd: $ G -> d = fe_cfgZ fe_aZf p n sp fp cp u k w $)
+  (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hrg: $ G -> fe_regs sp fp cp u $) (wp: $ G -> ws_w64 p $)
+  (wn: $ G -> ws_w64 n $)
+  (hall: $ G -> A. e ((fe_world word_V (fe_prog M) B e /\ fg_same w e p n /\
+    A. j (word_below n j -> fe_cl e fe_hOS (pAdd p j) mz)) -> fg_rel M B D S (fe_cfg k sp fp cp u e)) $)
+  (hasK: $ G -> fe_has (fe_prog M) k fe_S0 $) (hn0: $ G -> n = mz $): $ G -> fg_ok M B D S d $ =
+  (let ([r '(La1i mEqId)])
+  (fresh (list 'fgc_okGoS
+    (irt-app 'fgk_hasZ '(La1i fg_hasZf) '(La1i fgk_aZfSet) '(Lsyl fgc_w64Set wp) '(Lsyl fgc_w64Set wn) 'hrg '(La1i ws_setSet) 'hd)
+    (irt-app 'fe_rZf0 '(Lsyl fg_blkZf hy) '(La1i fgk_aZfSet) (list 'mEqTrd 'hd (irt-app 'fgk_cfgZEq r 'hn0 r r r r r))
+      'wp 'hrg '(La1i ws_setSet) 'hasK)
+    '(sylc fgc_cfgSet (La1i ws_setSet) hrg)
+    (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (irt-app 'fgk_zfSpec 'hall
+      '(iand (iand hw (La1i (fgk_sameEq eqid))) (Lsyl fgk_zCbv (iald @ exp @ Lsyl fgk_below0 @
+        mpbid (Lsyl fgk_belowN (anwl hn0)) anr))))))))));
+--| Zero fill under way: one cell zeroed, the rest pending
+theorem fgk_zf1 {p n sp fp cp u k w e j k1: set} (G: wff p n sp fp cp u k w k1) (M B D S: class) (d: set)
+  (hy: $ G -> fg_hyp M B D $) (isS: $ G -> ws_isSet S $) (lv: $ G -> ws_live S $)
+  (hd: $ G -> d = fe_cfgZ fe_aZf p n sp fp cp u k w $)
+  (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hrg: $ G -> fe_regs sp fp cp u $) (wp: $ G -> ws_w64 p $)
+  (wn: $ G -> ws_w64 n $) (wpn: $ G -> ws_w64 (pAdd p n) $)
+  (hall: $ G -> A. e ((fe_world word_V (fe_prog M) B e /\ fg_same w e p n /\
+    A. j (word_below n j -> fe_cl e fe_hOS (pAdd p j) mz)) -> fg_rel M B D S (fe_cfg k sp fp cp u e)) $)
+  (hasK: $ G -> fe_has (fe_prog M) k fe_S0 $) (hk1: $ G -> finiteNat k1 $) (hn1: $ G -> n = ms k1 $):
+  $ G -> fg_ok M B D S d $ =
+  (focus
+    (have 'nP '(Lsyl anl wp)) (have 'nN '(Lsyl anl wn)) (have 'nk1 '(Lsyl indNatCv hk1))
+    (have 'n1 '(La1i (pSuccNat pZeroNat)))
+    (have 'wk1 '(fgk_w64Le nk1 (mpbird (sylc ws_leCong (La1i mEqId) hn1) (fgl_leSuc nk1)) wn))
+    (have 'le1n '(mpbird (sylc ws_leCong (La1i mEqId) hn1)
+      (mpbird (sylc ordSucc (La1i pZeroNat) (Lsyl pSuccNat nk1)) (fgc_le0 nk1))))
+    (have 'wp1 '(fgk_w64Le (sylc pAddNat nP n1) (fgc_leAdd nP n1 nN le1n) wpn))
+    (have 'wsum '(mpbird (Lsyl fgc_w64Cong (mEqTrd (fgk_idxS nP nk1) (Taddeq2d (opsSym hn1)))) wpn))
+    (def (L k p) (irt-up k p))
+    (def UP '(Lsyl anr (Lsyl anl anl)))
+    (def nj '(Lsyl indNatCv (Lsyl anl anr)))
+    (def Z0 (list 'exp (irt-app 'fgl_sClEq
+      (irt-app 'fgk_cellShift (L 3 UP) (L 2 '(Lsyl anlr anr)) (L 6 'nP) (L 6 'nk1))
+      (list 'mEqTrd '(Taddeq2d anr) (list 'Dadd02 (L 6 'nP))) '(La1i mEqId))))
+    (def Z1 (let ([nk2 '(Lsyl indNatCv (Lsyl anl anr))] [jk '(Lsyl anr anr)])
+      (list 'exp (irt-app 'fgl_sClEq
+        (irt-app 'fgk_zSpec (L 2 '(Lsyl anr anr)) '(La1i mEqId)
+          (list 'mpbid (list 'sylc 'ordSucc nk2 (L 6 'nk1))
+            (list 'mpbid (list 'bitrd (list 'Lsyl 'word_ltCongL jk) (list 'Lsyl 'fgc_ltCongR (L 6 'hn1))) '(Lsyl anr (Lsyl anr anl))))
+          nk2)
+        (list 'opsSym (list 'mEqTrd (list 'fgk_idxS (L 6 'nP) nk2) (list 'Taddeq2d (list 'opsSym jk)))) '(La1i mEqId)))))
+    (def ZEROS (list 'Lsyl 'fgk_zCbv (list 'iald (list 'exp
+      (list 'Lmpd (list 'Lsyl 'word_splitNat nj) (list 'eord Z0 (list 'sem_eexd Z1)))))))
+    (def REL (irt-app 'fgk_zfSpec (L 4 'hall) (list 'iand (list 'iand '(Lsyl anll anr)
+      (list 'mpbird (list 'Lsyl 'fgk_sameN (L 4 'hn1)) (irt-app 'fgk_sameShift (list 'anwl UP) '(Lsyl anlr anr) (L 4 'nP) (L 4 'nk1))))
+      ZEROS)))
+    (def ZF (irt-app 'fgk_zfI (L 3 'isS) (L 3 'lv) (L 3 '(Lsyl fgc_w64Set wp1)) '(La1i ws_setSet) '(La1i ws_setSet)
+      '(Lsyl anr anl) (L 3 'hrg) (L 3 'wp1) (L 3 'wk1) (L 3 'wsum) (list 'iald (list 'exp REL))))
+    (def rg (fn (i) (list 'Lsyl 'fgc_w64Set (list 'Lsyl (irt-pj 4 i) 'hrg))))
+    (fresh (list 'fgk_okUp
+      (irt-app 'fgk_hasZ '(La1i fg_hasZf) '(La1i fgk_aZfSet) '(Lsyl fgc_w64Set wp) '(Lsyl fgc_w64Set wn) 'hrg '(La1i ws_setSet) 'hd)
+      (irt-app 'fg_rZf1 '(Lsyl fg_blkZf hy) '(La1i fgk_aZfSet) 'hd 'wp 'wn 'hrg '(La1i ws_setSet) 'hasK '(Lsyl anl hw)
+        '(mEqTrd (Lsyl fgd_succ1 nk1) (opsSym hn1)) 'wk1 '(La1i mEqId) 'wp1 '(La1i fg_hasZf))
+      'hw 'wp '(La1i fgk_w64z)
+      (irt-app 'fgk_cfgZSet '(La1i fgk_aZfSet) '(Lsyl fgc_w64Set wp1) '(La1i ws_setSet) (rg 1) (rg 2) (rg 3) (rg 4) '(La1i ws_setSet))
+      (list 'exp (list 'exp (list 'exp (list 'mpbird '(Lsyl fgc_inCong anr) (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orr ZF))))))))));

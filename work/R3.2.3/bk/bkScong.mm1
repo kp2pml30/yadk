@@ -264,6 +264,8 @@ theorem bkSc_k_a64_rd_0 (A X Xc Yc: class): $ Xc = Yc -> (a64_rd Xc A X <-> a64_
         (list 'x_digitEq c (list 'x_digitEq c (list 'x_digitEq c c))))))))))));
 theorem bkSc_rdCm (A X: class) (m m2: set): $ m =s m2 -> (a64_rd m A X <-> a64_rd m2 A X) $ = '(Lsyl bkSc_k_a64_rd_0 (bi2i mSetEq));
 do { (sem-lemma! 'a64_rd 'bkSc_rdCm #undef #undef) };
+theorem bkSc_k_bk_dcell_2 (L D V Xc Yc: class): $ Xc = Yc -> (bk_dcell L D Xc V <-> bk_dcell L D Yc V) $ = (bkSc-cong 'bk_dcell 2);
+theorem bkSc_k_bk_dcell_3 (L D C Xc Yc: class): $ Xc = Yc -> (bk_dcell L D C Xc <-> bk_dcell L D C Yc) $ = (bkSc-cong 'bk_dcell 3);
 theorem bkSc_frameCm (L D J M T: class) (g m m2: set): $ m =s m2 -> (bk_frame L D J M T g m <-> bk_frame L D J M T g m2) $ =
   (sem-cong1 'bk_frame 'm);
 theorem bkSc_hereCg (L D J M T: class) (c0 g w s m g2: set): $ g =s g2 ->
