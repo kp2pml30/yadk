@@ -65,6 +65,9 @@ theorem fgo_invCl (M B D Args: class) (c w: set) {a b: set}: $ A. a A. b (a ec. 
                   (La1i mEqId)) (Lsyl ws_reachNext (Lsyl anl (Lsyl anr anl)))))))
               (mpbird (Lsyl fgo_inS anr) (Lsyl anr anl)))))))))))))))))));
 
+theorem fgo_wRetK (M B Args K K2: class): $ K = K2 -> (fe_wRet M B Args K <-> fe_wRet M B Args K2) $ =
+  (fresh (ws-cw '(fe_wRet M B Args K) 'K));
+
 --| Headline
 do {
   (def fgo-h8 (fn (i) (irt-pj 8 i)))
@@ -99,14 +102,15 @@ theorem fgo_sim (M B D Args: class) (c w: set): $ ws_valid M -> fe_noMem M -> fg
               (list 'exp (list 'Lmpd (list 'anwl (list 'Lmpd '(Lsyl anr anl)
                   (list 'Lsyl '(!! eal o) (list 'Lsyl 'anr (list 'sylc 'fgo_okIn (list 'Lsyl fgo-hyp '(Lsyl anll anl)) '(Lsyl anr anr))))))
                 (list 'eord (list 'eord fgo-jcAbs
-                  (list 'exp (list 'Lmpd '(Lsyl anr anr) (list 'sem_eexd (list 'exp (irt-app 'fgo_trap
+                  (list 'impd (list 'exp (list 'sem_eexd (list 'exp (irt-app 'fgo_trap
                     (u3 '(Lsyl anl anr)) (u3 '(Lsyl anr (Lsyl fgo_inLive (Lsyl anr anr)))) 'anr))))))
                   '(exp (sylc absurd (Lsyl fe_exitBits (Lsyl anr anl)) (Lsyl anl anr))))))
               (list 'exp (list 'Lmpd (list 'anwl (list 'Lmpd '(Lsyl anr anl)
                   (list 'Lsyl '(!! eal o) (list 'Lsyl 'anr (list 'sylc 'fgo_okIn (list 'Lsyl fgo-hyp '(Lsyl anll anl)) '(Lsyl anr anr))))))
                 (list 'eord (list 'eord fgo-jcAbs
                   '(exp (sylc absurd (Lsyl fe_exitBits (Lsyl anl anr)) (Lsyl anr anl))))
-                  (list 'exp (list 'Lmpd '(Lsyl anr anr) (list 'sem_eexd (list 'sem_eexd (list 'exp
-                    (list 'Lsyl 'iex (list 'iand '(Lsyl anr anr) (irt-app 'fgo_ret
-                      (u3 '(Lsyl anl anr)) (u3 '(Lsyl anr (Lsyl fgo_inLive (Lsyl anr anr))))
-                      '(Lsyl anl anr)))))))))))))))))))))))));
+                  (list 'impd (list 'exp (list '!! 'sem_eexd 'k0 (list '!! 'sem_eexd 'm0 (list 'exp
+                    (list 'fgl_fEx1 '(La1i ws_setSet) (list 'iand '(mpbird (Lsyl fgc_resK anr) (Lsyl anr (Lsyl anr anl)))
+                      (list 'mpbird '(Lsyl fgo_wRetK anr) (list 'anwl (irt-app 'fgo_ret
+                        (u3 '(Lsyl anl anr)) (u3 '(Lsyl anr (Lsyl fgo_inLive (Lsyl anr anr))))
+                        '(Lsyl anl anr)))))))))))))))))))))))))));

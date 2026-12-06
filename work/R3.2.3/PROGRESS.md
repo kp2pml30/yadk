@@ -175,3 +175,4 @@ their own prefix (`bkM_`, `bkS_`, `bkL_`, `bkP1_` ...). A false stub is reported
 - 2026-12-06 T2: `bk/stepK.mm1` + `bkK_step` (any slot instruction reaching an invariant position), position lemmas `bkK_invI`, `bkK_posDead`, `bkK_posSlot`; compiles. Total stub axioms left: 26
 - 2026-12-06 S2: `bk_hereInit` proved against the strengthened `bk_dataOk` and integrated (typed-entry builder by induction, initial data cell values via `bk_imageCell`, frame and world of the image); `bk/flow.mm1` 12/13 (open `bk_enterJmp`); bk/main and x/main compile. Total stub axioms left: 25
 - 2026-12-06 T2: `bk/stepK.mm1` + `bkK_posPad` (padding position); compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepK.mm1` + `bkK_xaLt`, `bkK_caLt` (frame and data cell addresses are naturals below `2^31`); compiles. Total stub axioms left: 26

@@ -195,6 +195,29 @@ theorem bkK_step (L D: class) (c0 tr p r m t k j M T q: set) (E: class) {p2 r2 m
     (fresh (bkE 9 (list 'exp (list 'Lmpd (list 'Lmpd 'anr (list 'anwl TRANS))
       (list 'Lmpd (list 'anwl (bkS_nApp 'bkK_noEmit (list SLOT np (h 9))))
       (list 'Lmpd (list 'anwl (list '!! 'iald 'b (list 'Lsyl 'anl NS))) (list 'Lsyl 'bkK_next (list 'anwl (h 2))))))))))))))))))));
+--| The frame cell of an argument is a natural address below `2^31`
+theorem bkK_caLt (L D C: class): $ bk_ok L D -> pNat C -> paLT C (bk_ncells D) -> pNat (bk_ca L C) /\ paLT (bk_ca L C) u80000000 $ =
+  (let ([nca '(sylc bk_caNat (Lsyl anl anll) anlr)])
+  (bkE 3 '(iand ,nca @ bkS_Tsyl3 ordTrans ,nca
+    (mpbid (Lsyl word_ltCongL (Dadd02 ,nca)) (bkS_Tsyl3 wrW_ltAddL (La1i pZeroNat) ,nca (La1i ,(bkM-lt 0 8))))
+    (bkS_Tsyl3 bk_caLt anll anlr anr))));
+theorem bkK_xaLt (L D J M T Y: class) (x: set): $ bk_ok L D -> bk_arg L J M T x Y -> paLT (bk_en L J M T) bk_fs ->
+  pNat (bk_xa L (bk_en L J M T) x) /\ paLT (bk_xa L (bk_en L J M T) x) u80000000 $ =
+  (let ([ok '(Lsyl anll (Lsyl anl anl))] [lfs '(Lsyl anr (Lsyl anl anl))] [xe '(Lsyl anl (Lsyl anr anl))]
+        [lt '(Lsyl anrl (Lsyl anr anl))] [nd '(Lsyl indNatCv (Lsyl anl anr))] [eq '(Lsyl anr anr)])
+  (let ([nn (list 'Lsyl 'indNatCv (list 'sylc 'bkS_fltFin lt '(La1i bkS_enNat)))])
+  (let ([ndn (list 'sylc 'pAddNat nd nn)])
+  (let ([ceq (list 'mEqTrd (list 'bkS_nadd1 ndn) (list 'mEqTrd (list 'opsSym (list 'sylc 'pAddS nd nn))
+          (list 'mEqTrd (list 'Daddcom nd (list 'Lsyl 'pSuccNat nn)) eq)))])
+  (let ([dlt (list 'bkS_Tsyl3 'bkL_leLt nd (list 'sylc 'bkL_addLe nd nn)
+          (list 'mpbid (list 'Lsyl 'ordLtCongR (list 'mEqTrd (list 'opsSym (list 'bkS_nadd1 ndn)) ceq))
+            (list 'Lsyl 'ordLtSuccSelf ndn)))])
+  (let ([dc (list 'bkS_Tsyl3 'wrW_ltAddR nd '(La1i (ax_mp bkL_lenNat bkMe_mulNat)) (list 'bkS_Tsyl3 'ordTrans nd dlt lfs))])
+  (let ([xa (list 'mEqTrd (list 'Lsyl 'bkS_fxaCong xe) (list 'bkS_Tsyl3 'bk_xaCell nn nd ceq))])
+  (let ([cl (list 'bkS_Tsyl3 'bkK_caLt ok nd dc)])
+  (fresh (bkE 3 (list 'Lmpd (bkA 3 2) (list '!! 'opsElim 'n (list 'exp (list 'Lmpd '(Lsyl anrl anr) (list '!! 'opsElim 'd (list 'exp
+    (list 'iand (list 'mpbird (list 'Lsyl 'bNatCong xa) (list 'Lsyl 'anl cl))
+      (list 'mpbird (list 'Lsyl 'word_ltCongL xa) (list 'Lsyl 'anr cl)))))))))))))))))));
 theorem bkK_stSame (M N R S: class) {j: set}: $ x_seq M -> x_word N -> A. j (word_below (ms u10) j -> x_word (x_reg R j)) ->
   S = R -> x_state M N S $ =
   (let ([(h k) (bkA 4 k)])
