@@ -589,8 +589,25 @@ def block_section(w, j, blk, defs, codekey, fek):
               f"(wa (paLT (ms (cv t)) {G}) (bk_midOk xs_L (xs_D BT) {snum(j)} {snum(mm)} (cv t)))))")
         GLEN = (f"(xs_glenI xs_ibr{nm(p)} (NAT {g}) (LT 1 {g}) (NAT {g - 1}) (SUC {g - 1}) xs_iend{nm((mm, g - 1))} "
                 f"(CALL t {P1} {' '.join(q1)}))")
+        w(f"theorem xs_glen{j}_{mm}: $ bk_glen xs_L {J} {num(mm)} {num(g)} $ = (xs-pf '{GLEN});")
         w(f"theorem xs_g{j}_{mm} {hyp(guse[mm])}: $ bk_grpOk xs_L {D} {J} {num(mm)} $ = (xs-pf '(xs_grpBr {sI} {sT} {sE} (NAT {g}) xs_d{nm(p)} {ax} "
-          f"{GLEN} (CALL t {P2} {' '.join(q2)})));")
+          f"xs_glen{j}_{mm} (CALL t {P2} {' '.join(q2)})));")
+    # group lengths and the spine length, for the slot layout
+    for mm in range(nsp + 1):
+        p = (mm, 0)
+        nd = nodes[p]
+        if nd.kind == 'br':
+            w(f"theorem xs_gl{j}_{mm}: $ bk_gl xs_L {J} {num(mm)} = {num(gl[mm])} $ = '(xi_glUniq xs_glen{j}_{mm});")
+            continue
+        if nd.kind in ('op', 'eff'):
+            a, bb = sets(nd)
+            lem = 'xi_nBrO' if nd.kind == 'op' else 'xi_nBrE'
+            nbr = f"(mt (bi1i (xi_k_bk_isBr_0 xs_d{nm(p)})) ({lem} {a} {bb} xs_s{nm(succ(p))}))"
+        elif nd.kind == 'jmp':
+            nbr = f"(mt (bi1i (xi_k_bk_isBr_0 xs_d{nm(p)})) (xi_nBrJ (ISS {sx(nd.i)}) (ISS {sx(nd.a)})))"
+        else:
+            nbr = f"(mt (bi1i (xi_k_bk_isBr_0 xs_d{nm(p)})) (xi_nBrX (ISS {sx(nd.i)})))"
+        w(f"theorem xs_gl{j}_{mm}: $ bk_gl xs_L {J} {num(mm)} = {num(1)} $ = (xs-pf '(xi_glUniq (ax_mp (iani {nbr} mEqId) orl)));")
     # chain, groups, block
     qs = []
     for mm in range(nsp):
@@ -602,6 +619,7 @@ def block_section(w, j, blk, defs, codekey, fek):
     P = f'(or (or (bk_isOp {nodeI}) (bk_isEff {nodeI})) (bk_isBr {nodeI}))'
     w(f"theorem xs_ch{j}: $ bk_chain xs_L {J} {num(nsp)} $ = (xs-pf '(iani (NAT {nsp}) (iani xs_iend{nm((nsp, 0))} "
       f"(BALL i {P} {' '.join(qs)}))));")
+    w(f"theorem xs_nsp{j}: $ bk_n xs_L {J} = {num(nsp)} $ = '(xi_nUniq xs_ch{j});")
     gs = ' '.join(ref(f'xs_g{j}_{mm}', guse[mm]) for mm in range(nsp))
     w(f"theorem xs_G{j} {hyp(buse)}: $ A. m (word_below {num(nsp)} m -> bk_grpOk xs_L {D} {J} m) $ = "
       f"(xs-pf '(BALL m (bk_grpOk xs_L (xs_D BT) {snum(j)} (cv m)) {gs}));")
