@@ -1,0 +1,42 @@
+import "sCallH.mm1";
+
+--| Budget arithmetic of a call
+theorem fgk_fitIff (G: wff) (U B F: class) (nU: $ G -> pNat U $) (nB: $ G -> pNat B $)
+  (hc1: $ G -> pAdd (fe_costM1 F) (ms mz) = ws_cost F $):
+  $ G -> (ws_le (pAdd U (ws_cost F)) B <-> paLT (pAdd U (fe_costM1 F)) B) $ =
+  '(bitrd (Lsyl word_ltCongL (mEqTrd (Taddeq2d (opsSym (mEqTrd (opsSym (Lsyl fgd_succ1 (La1i fgl_nCostM1Nat))) hc1)))
+      (sylc pAddS nU (La1i fgl_nCostM1Nat))))
+    (sylc ordSucc (sylc pAddNat nU (La1i fgl_nCostM1Nat)) nB));
+theorem fgk_leS (G: wff) (A B: class) (na: $ G -> pNat A $) (nb: $ G -> pNat B $) (h: $ G -> ws_le A B $):
+  $ G -> ws_le (ms A) (ms B) $ =
+  '(mpbid (sylc ws_leCong (Lsyl fgd_succ1 na) (Lsyl fgd_succ1 nb)) (fgl_nLeAddR na nb (La1i (pSuccNat pZeroNat)) h));
+--| The control top of a pushed frame stays within `D + 1` slots per used slot
+theorem fgk_cpBound (G: wff) (Cp Cb D U Lg Cst: class) (ncp: $ G -> pNat Cp $) (ncb: $ G -> pNat Cb $)
+  (nD: $ G -> pNat D $) (nU: $ G -> pNat U $) (nCst: $ G -> pNat Cst $) (nLg: $ G -> pNat Lg $)
+  (hcp: $ G -> pAdd Cp (ms mz) = pAdd Cb Lg $) (hLg: $ G -> ws_le Lg (ms D) $)
+  (hcb: $ G -> ws_le (pAdd Cb D) (pMul (ms D) U) $) (h1: $ G -> ws_le (ms mz) Cst $):
+  $ G -> ws_le (pAdd (pAdd Cp (ms mz)) D) (pMul (ms D) (pAdd U Cst)) $ =
+  (focus
+    (have 'n1 '(La1i (pSuccNat pZeroNat)))
+    (have 'nCbD '(sylc pAddNat ncb nD))
+    (have 'nmD '(Lsyl pSuccNat nD))
+    (have 'nMU '(sylc pMulNat nmD nU))
+    (have 'nCp1 '(sylc pAddNat ncp n1))
+    (have 's1 $ G -> ws_le (pAdd Cp (ms mz)) (ms (pAdd Cb D)) $
+      '(mpbird (sylc ws_leCong hcp (opsSym (DaddS2 ncb nD))) (fgc_leAdd ncb nLg nmD hLg)))
+    (have 's2 $ G -> ws_le (ms (pAdd Cb D)) (ms (pMul (ms D) U)) $ '(fgk_leS nCbD nMU hcb))
+    (have 's3 $ G -> ws_le (pAdd (pAdd Cp (ms mz)) D) (pAdd (ms (pMul (ms D) U)) D) $
+      '(fgl_nLeAddR nCp1 (Lsyl pSuccNat nMU) nD (fgl_leTr nCp1 (Lsyl pSuccNat nCbD) s1 s2)))
+    (have 'e4 $ G -> pAdd (ms (pMul (ms D) U)) D = pMul (ms D) (ms U) $
+      '(mEqTrd (DaddS1 nMU nD) (mEqTrd (opsSym (DaddS2 nMU nD)) (opsSym (DmulS2 nmD nU)))))
+    (have 's5 $ G -> ws_le (pMul (ms D) (ms U)) (pMul (ms D) (pAdd U Cst)) $
+      '(fgl_nLeMul (Lsyl pSuccNat nU) (sylc pAddNat nU nCst) nmD
+        (mpbird (sylc ws_leCong (opsSym (Lsyl fgd_succ1 nU)) (La1i mEqId)) (fgc_leAdd nU n1 nCst h1))))
+    (refine '(fgl_leTr (sylc pAddNat nCp1 nD) (sylc pMulNat nmD (Lsyl pSuccNat nU))
+      (mpbid (sylc ws_leCong (La1i mEqId) e4) s3) s5)));
+theorem fgk_cpRoot (G: wff) (D Cst: class) (nD: $ G -> pNat D $) (nCst: $ G -> pNat Cst $) (h1: $ G -> ws_le (ms mz) Cst $):
+  $ G -> ws_le (pAdd (ms mz) D) (pMul (ms D) (pAdd mz Cst)) $ =
+  '(mpbird (sylc ws_leCong (mEqTrd (DaddS1 (La1i pZeroNat) nD) (mEqTrd (Tsuceqd (Dadd01 nD)) (opsSym (Dmul12 (Lsyl pSuccNat nD)))))
+      (La1i mEqId))
+    (fgl_nLeMul (La1i (pSuccNat pZeroNat)) (sylc pAddNat (La1i pZeroNat) nCst) (Lsyl pSuccNat nD)
+      (mpbird (sylc ws_leCong (La1i mEqId) (Dadd01 nCst)) h1)));
