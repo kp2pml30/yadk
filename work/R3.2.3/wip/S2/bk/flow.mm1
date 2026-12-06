@@ -1479,4 +1479,67 @@ pub theorem bk_advSet (L D: class) (c0 J M T: set) (g w s m e x y z k vt vi vz m
         (list 'Lmpd (list 'Lsyl '(! table_updateExists t9 d9 w vt vi vz) '(Lsyl anl anr)) (sElim '(d9)
           (list '!! 'put 'w2 (list 'exp (list 'Lmpd (list 'Lsyl FSETB 'anr) (list '!! 'eximd 's2 (list 'exp
             '(mpbird (Lsyl bkSc_hereCw (Lsyl anl anl)) anr))))))))))))))))))))))));
+--| An entry whose first `K` cells are values of the types in `S`, followed by the world cell, is typed by `S`
+local def bkS_fTyH1 (P: class) (e S: set) (K: class) (.i .x .t: set): wff =
+  $ A. i (word_below K i -> E. x E. t ((bk_nth e i x /\ bk_nth S i t) /\ ir_val word_V P t x)) $;
+local def bkS_fTyH2 (e w: set) (K: class) (.l .n: set): wff = $ E. l E. n (bk_drop e K l /\ (zOp w n l /\ zEmpty n)) $;
+local def bkS_fTyP (P: class) (e S: set) (K N: class) (.j .l .m: set): wff =
+  $ A. j (finiteNat j -> pAdd j N = K -> A. l A. m (bk_drop e j l -> bk_drop S j m -> ir_typed word_V P l m)) $;
+theorem bkS_fTyPCong (P: class) (e S: set) (K N N2: class): $ N = N2 -> (bkS_fTyP P e S K N <-> bkS_fTyP P e S K N2) $ =
+  (fresh '(aleqd @ imeq2d @ imeq1d @ Lsyl Teqeq1 @ Lsyl Taddeq2 Lid));
+theorem bkS_fTyP0 (P: class) (e S w: set) (K: class): $ (bkS_fTyH1 P e S K /\ bkS_fTyH2 e w K) /\ bk_list S K ->
+  bkS_fTyP P e S K mz $ =
+  (let ([fj (sUp 3 'anr)] [jeq (sUp 2 'anr)] [dl (sUp 1 'anr)] [dm 'anr])
+  (let ([JK (list 'mEqTrd (list 'opsSym (list 'Dadd02 (list 'Lsyl 'indNatCv fj))) jeq)])
+  (let ([dlK (list 'mpbid (list 'Lsyl 'bkS_LdropCongJ (sUp 2 JK)) (sUp 2 dl))]
+        [dmK (list 'mpbid (list 'Lsyl 'bkS_LdropCongJ (sUp 2 JK)) (sUp 2 dm))] [q2 (fn (p) (list 'Lsyl p '(Lsyl anr anr)))])
+  (let ([ll0 (list 'sylc 'bkS_dropFun dlK '(Lsyl anl (Lsyl anr anl)))] [mm1 (list 'sylc 'bkS_dropFun dmK '(Lsyl anl anr))])
+  (let ([FIN (list 'mpbird (list 'Lsyl 'ir_typedEnd (list 'mpbird (list 'Lsyl 'emptyCong (list 'Lsyl '(bi1i mSetEq) mm1)) '(Lsyl anr anr)))
+          (list '!! 'put 's8 (list 'exp (list '!! 'put 'n8 (list 'exp (list 'iand
+            (list 'mpbird '(Lsyl emptyCong anl) (q2 '(Lsyl anrr (Lsyl anr anl))))
+            (list 'mpbird (list 'bitrd '(Lsyl opCongA (Lsyl anl anr)) (list 'bitrd '(Lsyl opCongB anl)
+                (list 'Lsyl 'opCongP (q2 (list 'Lsyl '(bi1i mSetEq) ll0)))))
+              (q2 '(Lsyl anrl (Lsyl anr anl))))))))))])
+  (fresh (list '!! 'iald 'j (list 'exp (list 'exp (list '!! 'iald 'l (list '!! 'iald 'm (list 'exp (list 'exp
+    (list 'Lmpd (sUp 4 'anlr) (sElim '(l0 n0) (list 'Lmpd (list 'Lsyl 'anr (sUp 5 'anr)) (sElim '(l1) FIN)))))))))))))))));
+theorem bkS_fTyPS (P: class) (e S w: set) (K: class) {y: set}: $ ((bkS_fTyH1 P e S K /\ bkS_fTyH2 e w K) /\ bk_list S K) /\ pNat y ->
+  bkS_fTyP P e S K y -> bkS_fTyP P e S K (ms y) $ =
+  (let ([dm 'anr] [dl (sUp 1 'anr)] [jeq (sUp 2 'anr)] [fj (sUp 3 'anr)] [Py (sUp 4 'anr)] [ny (sUp 5 'anr)] [H1 (sUp 6 'anll)]
+        [u (fn (p) (sUp 1 p))])
+  (let ([nj (list 'Lsyl 'indNatCv fj)])
+  (let ([A (list 'Lmpd (list 'sylc 'bkL_addLe nj ny) (list 'eord
+          (list 'exp (list 'bkS_Tsyl3 'ordTrans (u nj) 'anr (list 'Lsyl 'ordLtSuccSelf (list 'sylc 'pAddNat (u nj) (u ny)))))
+          (list 'exp (list 'mpbird '(Lsyl ordLtCongR (Lsyl Tsuceq (opsSym anr))) (list 'Lsyl 'ordLtSuccSelf (u nj))))))])
+  (let ([WBj (list 'iand fj (list 'mpbird (list 'Lsyl 'ordLtCongR (list 'mEqTrd (list 'opsSym jeq) (list 'DaddS2 nj ny))) A))]
+        [B1 (sUp 3 'anr)] [B2 (sUp 2 'anr)] [B3 (sUp 1 'anr)] [zs 'anr] [v4 (fn (p) (sUp 4 p))])
+  (let ([ll2 (list 'sylc 'bkS_dropFun (v4 dl) (list 'Lsyl 'anll B2))] [mm2 (list 'sylc 'bkS_dropFun (v4 dm) (list 'Lsyl 'anll B3))]
+        [dr2 (list 'mpbird (list 'Lsyl 'bkS_LdropSuccS zs) (list 'Lsyl '(!! iex l2) (list 'iand (list 'Lsyl 'anll B2)
+          (list 'Lsyl '(!! iex x2) (list 'Lsyl 'anr B2)))))]
+        [dq2 (list 'mpbird (list 'Lsyl 'bkS_LdropSuccS zs) (list 'Lsyl '(!! iex m2) (list 'iand (list 'Lsyl 'anll B3)
+          (list 'Lsyl '(!! iex t2) (list 'Lsyl 'anr B3)))))]
+        [seq (list 'mEqTrd (list 'Lsyl 'Taddeq1 (list 'Lsyl 'mSuccBridge zs)) (list 'mEqTrd (list 'DaddS1 (v4 nj) (v4 ny))
+          (list 'mEqTrd (list 'opsSym (list 'DaddS2 (v4 nj) (v4 ny))) (v4 jeq))))])
+  (let ([IH (list 'Lmpd dq2 (list 'Lmpd dr2 (list 'Lsyl 'eal (list 'Lsyl 'eal (list 'Lmpd seq
+          (list 'Lmpd (list 'sylc 'finiteStep (v4 fj) zs) (list 'Lsyl 'eal (v4 Py))))))))]
+        [ZX (list 'mpbird (list 'Lsyl 'opCongP (list 'Lsyl '(bi1i mSetEq) ll2)) (list 'Lsyl 'anr B2))]
+        [ZT (list 'mpbird (list 'Lsyl 'opCongP (list 'Lsyl '(bi1i mSetEq) mm2)) (list 'Lsyl 'anr B3))]
+        [VAL (list 'mpbird (list 'sylc 'ir_valCong (list 'Lsyl '(bi1i mSetEq) (list 'Lsyl 'anlr B3)) (list 'Lsyl '(bi1i mSetEq) (list 'Lsyl 'anlr B2)))
+          (list 'Lsyl 'anr B1))])
+  (let ([S4 (list 'mpbird (list 'sylc 'ir_typedCons ZX ZT) (list 'iand VAL IH))])
+  (fresh (list 'exp (list '!! 'iald 'j (list 'exp (list 'exp (list '!! 'iald 'l (list '!! 'iald 'm (list 'exp (list 'exp
+    (list 'Lmpd (list 'Lmpd WBj (list 'Lsyl 'eal H1)) (sElim '(x1 t1)
+      (list 'Lmpd '(Lsyl anll anr) (sElim '(l2 r2 x2)
+        (list 'Lmpd (list 'Lsyl 'anlr (sUp 1 'anr)) (sElim '(m2 q2 t2)
+          (list 'Lmpd '(La1i (! successorExists j s9)) (sElim '(s9) S4))))))))))))))))))))))));
+theorem bkS_ftyped (P: class) (e S w: set) (K: class): $ bkS_fTyH1 P e S K -> bkS_fTyH2 e w K -> bk_list S K ->
+  ir_typed word_V P e S $ =
+  (let ([zb (sUp 2 'anr)] [G '(Lsyl anl (Lsyl anl anl))] [nK (sUp 3 '(Lsyl anl anr))])
+  (let ([z0eq (list 'Lsyl 'anr zb)])
+  (let ([IND (list 'Lmpd nK (list 'Lsyl '(!! interpIndD x y bkS_fTyPCong bkS_fTyPCong bkS_fTyPCong bkS_fTyPCong bkS_fTyP0 bkS_fTyPS) G))]
+        [D (fn (c) (list 'mpbird (list 'Lsyl 'bkS_LdropCong c)
+          (list 'mpbird (list 'Lsyl 'bkS_LdropCongJ z0eq) '(mpbird (La1i bkS_dropZero) (La1i mEqId)))))])
+  (fresh (sExps 3 (list 'Lmpd '(La1i pZeroNat) (sElim '(z0) (list 'Lmpd '(La1i (! bkS_Lcp e e8)) (sElim '(e8)
+    (list 'Lmpd '(La1i (! bkS_Lcp S s8)) (sElim '(s8) (list 'mpbid '(sylc ir_typedCong (Lsyl anr anl) anr)
+      (list 'Lmpd (D 'anr) (list 'Lmpd (D '(Lsyl anr anl)) (list 'Lsyl 'eal (list 'Lsyl 'eal
+        (list 'Lmpd (list 'mEqTrd (list 'Lsyl 'Taddeq1 z0eq) (list 'Dadd01 nK)) (list 'Lmpd (list 'Lsyl 'anl zb) (list 'Lsyl 'eal IND)))))))))))))))))));
 

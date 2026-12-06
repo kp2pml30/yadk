@@ -197,7 +197,9 @@ theorem bkLc_k_bk_ins_4 (L D J M Q E Xc Yc: class): $ Xc = Yc -> (bk_ins L D J M
   (bkLc-cong 'bk_ins 4);
 theorem bkLc_k_bk_ins_5 (L D J M T E Xc Yc: class): $ Xc = Yc -> (bk_ins L D J M T Xc E <-> bk_ins L D J M T Yc E) $ =
   (bkLc-cong 'bk_ins 5);
-do { (bkLc-lemma! 'bk_ins #undef #undef 'bkLc_k_bk_ins_2 'bkLc_k_bk_ins_3 'bkLc_k_bk_ins_4 'bkLc_k_bk_ins_5 #undef) };
+theorem bkLc_k_bk_ins_6 (L D J M T Q Xc Yc: class): $ Xc = Yc -> (bk_ins L D J M T Q Xc <-> bk_ins L D J M T Q Yc) $ =
+  (bkLc-cong 'bk_ins 6);
+do { (bkLc-lemma! 'bk_ins #undef #undef 'bkLc_k_bk_ins_2 'bkLc_k_bk_ins_3 'bkLc_k_bk_ins_4 'bkLc_k_bk_ins_5 'bkLc_k_bk_ins_6) };
 --| The supported fragment, inner definitions first (unfolding `bk_blockOk` whole exceeds 55 bound variables)
 do { (bkLc-lemma! 'bk_resTy 'bkS_nresCong #undef) };
 theorem bkLc_k_bk_ty_1 (L M T N Y Xc Yc: class): $ Xc = Yc -> (bk_ty L Xc M T N Y <-> bk_ty L Yc M T N Y) $ =

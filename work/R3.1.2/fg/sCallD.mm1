@@ -1,0 +1,29 @@
+import "sCallC.mm1";
+
+--| Windows and worlds of the zero-fill and copy helpers
+theorem fgk_below0 (X: wff) (j: set): $ word_below mz j -> X $ =
+  '(sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr);
+theorem fgk_readOS {x: set} (w: set) (P B I: class): $ fe_world word_V P B w -> ws_w64 I ->
+  E. x (fe_cl w fe_hOS I x /\ ws_w64 x) $ =
+  (fresh '(exp @ !! ir_use n (Lsyl fgc_w64Set anr) @
+    !! fek_use2 h t (Lsyl (Lsyl an6l (Lsyl anl anl)) (Lsyl anl (Lsyl anl anl))) @
+    !! ir_use y (Lmpd (sylc fek_w64At (Lsyl anr (Lsyl anl anl)) (Lsyl anr anl)) (Lsyl fek_cellsInst (Lsyl anr anr))) @
+    Lsyl (!! iex y) @ iand
+      (sylc fer_clMk (Lsyl anll (Lsyl anr anl)) (Lsyl anr (Lsyl anl anl)) (Lsyl anl anr))
+      (Lsyl (bi1i (ax_mp mEqId fer_w64W)) (mpbid (Lsyl ir_valW64 (Lsyl anlr (Lsyl anr anl))) (Lsyl anr anr)))));
+theorem fgk_winMono (T Y: class) (i: set): $ pNat Y -> seq_win T Y i -> seq_win T (ms Y) i $ =
+  (fresh '(eximd @ exp @ iand (iand (Lsyl anll anr)
+    (Lmpd (Lsyl ordLtSuccSelf anl) (Lmpd (Lsyl anlr anr) (Lsyl ordTrans (Lsyl indNatCv (Lsyl anll anr))))))
+    (Lsyl anr anr)));
+theorem fgk_winTop {j: set} (T Y: class) (i: set): $ pNat Y -> i = pAdd T Y -> seq_win T (ms Y) i $ =
+  (fresh '(exp @ Lmpd (Lsyl ws_natSet anl) @ sem_eexd @ exp @ Lsyl iex @
+    iand (mpbird (Lsyl fer_belowEq anr) (iand (Lsyl anl anl) (Lsyl ordLtSuccSelf (Lsyl anl anl))))
+      (mEqTrd (Taddeq2d anr) (Lsyl Teqcom (Lsyl anr anl)))));
+theorem fgk_sameEq (w e: set) (T N: class): $ w =s e -> fg_same w e T N $ = (fresh '(iald @ iald @ iald @ a1d fgk_tcW));
+theorem fgk_sameStep (w e e2: set) (T Y X: class): $ fg_same w e T Y -> fe_up e fe_hOS (pAdd T Y) X e2 -> pNat Y ->
+  fg_same w e2 T (ms Y) $ =
+  (fresh '(exp @ exp @ iald @ iald @ iald @ exp @ bitrd
+    (Lmpd (mtd anr @ exp @ iand (Lsyl anl anr) (sylc fgk_winMono (Lsyl anr (Lsyl anl anl)) (Lsyl anr anr)))
+      (Lsyl eal @ Lsyl eal @ Lsyl eal @ Lsyl anll anl))
+    (sylc fgl_nUpCell (Lsyl anlr anl)
+      (mtd anr @ exp @ iand (Lsyl anl anr) (sylc fgk_winTop (Lsyl anr (Lsyl anl anl)) (Lsyl anr anr))))));

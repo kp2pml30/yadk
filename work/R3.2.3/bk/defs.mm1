@@ -139,11 +139,11 @@ def bk_blockOk (L D J: class) (.v .s .b .i .t .m .n: set): wff =
   $ (E. v E. s E. b (bk_at L J = ir_block v s b) /\
       (bk_list (bk_sig L J) (bk_k L J) /\ A. i (word_below (bk_k L J) i -> E. t (bk_nth (bk_sig L J) i t /\ bk_valTy t)))) /\
     (E. n bk_chain L J n /\ (bk_endOk L J (bk_n L J) mz /\ A. m (word_below (bk_n L J) m -> bk_grpOk L D J m))) $;
---| Supported data: tables of at most `2^31` cells, typed entry values of block 0, distinct handles, value-typed
+--| Supported data: tables of at most `2^31` cells, typed entry values of block 0 (at most `bk_fs`), distinct handles, value-typed
 --| element types and typed cells
 def bk_dataOk (L D: class) (.i .t .x .r .s: set): wff =
   $ (pNat (bk_dk D) /\ paLT (bk_dk D) u20) /\
-    ((bk_list (bk_dp D) (bk_k L mz) /\ A. i (word_below (bk_k L mz) i -> E. t E. x ((bk_nth (bk_sig L mz) i t /\
+    (((bk_list (bk_dp D) (bk_k L mz) /\ ~ paLT bk_fs (bk_k L mz)) /\ A. i (word_below (bk_k L mz) i -> E. t E. x ((bk_nth (bk_sig L mz) i t /\
         bk_nth (bk_dp D) i x) /\ ir_val word_V (bk_prog L) t x))) /\
      (bk_list (bk_dt D) (bk_nt D) /\ A. r (word_below (bk_nt D) r -> ((bk_valTy (bk_te D r) /\ bk_list (bk_tc D r) (bk_ncell D)) /\
        (A. s (word_below (bk_nt D) s -> bk_th D r = bk_th D s -> r = s) /\
