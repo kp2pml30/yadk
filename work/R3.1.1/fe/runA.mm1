@@ -16,6 +16,8 @@ theorem fera_pre6 {d1 d2 d3 d4 d5 d6: set} (A1: wff d1) (A2: wff d1 d2) (A3: wff
   '(exeqi @ fera_st @ fera_st @ fera_st @ fera_st @ fera_st biid);
 do {
   (set-stack-limit 100000)
+  --| The `fer-by` walks (`fera_rCallFit`) run close to the default 5 s, so a loaded machine times them out
+  (set-timeout 60000)
   --| `n`-antecedent lemma `th` with its right side rewritten by `conv`
   (def (fera-ap n k th) (if {k < 0} (list 'La1i th) (list 'Lmpd (fer-h k n) (fera-ap n {k - 1} th))))
   (def (fera-conv n th conv) (fer-exps n (list 'bitrd (fera-ap n {n - 1} th) (list 'La1i conv))))

@@ -1,6 +1,9 @@
 import "xiImg.mm1";
 import "xsGen.mm1";
 
+-- The generated `xg-pf` walks run close to the default 5 s, so a loaded machine times them out
+do { (set-timeout 60000) };
+
 --| Slot counts, prefix sums and block offsets
 theorem xs_z0_0_0: $ bk_size xs_L mz mz mz = (Tb0 (Tb1 mz)) $ = (xg-pf '(xs_szAd (ISS (fe_cInvoke)) (ISS (fe_S0)) xs_s0_1_0 xs_d0_0_0));
 theorem xs_z0_1_0: $ bk_size xs_L mz (Tb1 mz) mz = (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) $ = (xg-pf '(Teqtr (xs_szJmp (ISS (cz)) (ISS (ir_pair (ir_n4) (ir_pair (ir_n3) (ir_pair (ir_n2) (ir_pair (ir_n1) (cz)))))) (xi_listLen (LST ((ir_n4) (ir_n3) (ir_n2) (ir_n1)))) xs_d0_1_0) (Teqtr (Taddeq1 (MUL 4 4)) (ADD 16 2))));
