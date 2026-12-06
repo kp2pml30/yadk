@@ -188,3 +188,5 @@ their own prefix (`bkM_`, `bkS_`, `bkL_`, `bkP1_` ...). A false stub is reported
 - 2026-12-06 T2: `bk/stepK.mm1` + `bkK_jrcxz` (the table bounds check `JRCXZ +28`, both outcomes: `bkK_jzZ`, `bkK_jzN`); compiles. Total stub axioms left: 26
 - 2026-12-06 S3: `bk_enterJmp` proved and integrated (helpers `bkS_j*` at the end of `bk/flow.mm1`: jump support from `bk_kind`/`bk_endOk`, frame-only `bk_hereArg`, target block from the `code` value and `bk_blk` uniqueness, source jump step and run of the current block, typed entry and target frame from the `bk_jarg` reads); `bk/flow.mm1` 13/13, 0 axioms, statements equal to `notes/flow.stub.mm1.txt`; bk/main and x/main compile. Total stub axioms left: 24
 - 2026-12-06 T2: `bk/stepK.mm1` + `bkK_shrSt` (state after `SHR RCX`), `bkK_qLe`, `bkK_wLe`; compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepK.mm1` + `bkK_shr` (`SHR RCX, K` slot); compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepK.mm1` + `bkK_ldx`, `bkK_st`, `bkK_stx` (indexed load, stores); compiles. Total stub axioms left: 26

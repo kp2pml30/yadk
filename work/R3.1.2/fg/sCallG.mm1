@@ -94,7 +94,7 @@ theorem fgk_ctLR (F L R D G C A Z P L2 R2: class): $ L = L2 -> R = R2 ->
   (fg_ct F L R D G C A Z P <-> fg_ct F L2 R2 D G C A Z P) $ =
   (fresh (irt-expn 2 (fgk-cw-chain '(fg_ct F L R D G C A Z P) '(L R) '(L2 R2) 2 1)));
 --| The callee activation in a world `e` where the frame is pushed, the arguments sit at `OB` and the locals are zero
-theorem fgk_callAct {f cb j: set} (G: wff f) (M B D S X Fs OB CP1 U1 SP1 Ka: class) (m e: set)
+theorem fgk_callAct {f j e: set} (G: wff f e) (M B D S X Fs OB CP1 U1 SP1 Ka: class) (m: set)
   (hy: $ G -> fg_hyp M B D $) (hfn: $ G -> fg_fnOf M f $) (he: $ G -> fe_world word_V (fe_prog M) B e $)
   (hF: $ G -> fg_fctx M B D e (ws_cons X Fs) f OB CP1 U1 $) (hX: $ G -> ws_isSet (ws_cons X Fs) $)
   (hsP: $ G -> fg_seg e (ws_params f) Ka OB $)
@@ -139,3 +139,22 @@ theorem fgk_callAct {f cb j: set} (G: wff f) (M B D S X Fs OB CP1 U1 SP1 Ka: cla
             '(La1i fg_segNil) (A 'spq) (A 'hsub)
             '(La1i (ws_natSet pZeroNat)) (A '(Lsyl fgl_fSeqSet (sylc fgl_isSeqCons (Lsyl fg_tysSet tR) (La1i fgl_isSeqNil))))
             (A '(Lsyl fg_tysSet tR)) '(La1i fgl_fAddSet) (A '(Lsyl ws_natSet npk)))))))))))));
+
+--| The written frame record survives in a world that differs only in stack cells
+do {
+  (def (fgk-ctl k) (let ([base (if {k = 1} '(ax_mp mEqId orl) '(ax_mp mEqId orr))])
+    (fgk-orl base {7 - (if {k = 1} 2 k)})))
+  (def (fgk-orl p n) (if {n = 0} p (fgk-orl (list 'ax_mp p 'orl) {n - 1})))
+  (def (fgk-keep k i p) (if {i > 6} p
+    (fgk-keep k {i + 1} (irt-app 'fgc_keep (irt-pj 10 i) (list 'La1i (ir_numNe k i)) p))))
+  (def (fgk-cellk k agr) (irt-app 'fgl_nClAgrC agr (list 'La1i (fgk-ctl k)) (list 'fgl_leId (irt-pj 10 10))
+    (list 'Lsyl 'ordLtSuccSelf (irt-pj 10 10))
+    (fgk-keep k {k + 1} (list 'mpbird (list 'Lsyl 'fe_upSame (irt-pj 10 k)) '(La1i mEqId)))))
+};
+theorem fgk_frecE (w d1 d2 d3 d4 d5 d6 e: set) (J Nr OB FP U R P N: class):
+  $ fe_up w fe_hK J c2 d1 -> fe_up d1 fe_hN J Nr d2 -> fe_up d2 fe_hB J OB d3 -> fe_up d3 fe_hF J FP d4 ->
+    fe_up d4 fe_hU J U d5 -> fe_up d5 fe_hC1 J R d6 -> fg_same d6 e P N -> pNat P -> pNat N -> pNat J ->
+    fg_frec e J Nr OB FP U R $ =
+  (let ([agr (irt-app '(! fg_agrSame d6 e P N mz mz J (ms J)) (irt-pj 10 7) (irt-pj 10 8) (irt-pj 10 9) '(La1i pZeroNat)
+          '(La1i pZeroNat) (list 'Lsyl 'orl (list 'fgc_le0 (irt-pj 10 8))))])
+  (fresh (irt-expn 10 (apply irt-iands (map (fn (k) (fgk-cellk k agr)) '(1 2 3 4 5 6))))));

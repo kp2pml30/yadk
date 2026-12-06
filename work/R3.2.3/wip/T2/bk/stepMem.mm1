@@ -14,6 +14,23 @@ theorem bkP2_insS (L D J M T Q E: class) {f a k e x y z: set}: $ bk_node L J M T
     (Q = u8 /\ E = bk_eStx) -> bk_ins L D J M T Q E $ =
   (fresh (bkE 4 '(Lsyl orl @ Lsyl orl @ Lsyl orl @ Lsyl orr @ Lsyl (!! iex f) @ Lsyl (!! iex a) @ Lsyl (!! iex k) @
     iand an3l @ Lsyl (!! iex e) @ iand anllr @ Lsyl (!! iex x) @ Lsyl (!! iex y) @ Lsyl (!! iex z) @ iand anlr anr)));
+--| The arguments of a table `get` node
+theorem bkP2_argY (L J M T X Y Y2: class): $ Y = Y2 -> (bk_arg L J M T X Y <-> bk_arg L J M T X Y2) $ = (bkLc-cong 'bk_arg 5);
+theorem bkP2_getA (L D: class) (J M T f a k e x y: set): $ bk_src L D -> word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M ->
+  word_below (bk_gl L J M) T -> bk_node L J M T = ir_op f a k -> f = ir_fGet e -> a = ir_l2 x y ->
+  paLT (bk_en L J M T) bk_fs /\ (bk_arg L J M T x (ir_tTable ir_w64 e) /\ bk_arg L J M T y (ir_tWord ir_w64)) $ =
+  (let ([(h n) (bkA 7 n)])
+  (let ([FE (bkS_nApp 'bkS_fokE (list (bkS_nApp 'bkS_fopOk (list (h 1) (h 2) (h 3) (h 4) (h 5))) (h 5)))])
+  (let ([(U x) (list 'Lsyl x 'anl)] [E9 '(Lsyl anl (Lsyl anr anl))] [A9 '(Lsyl anl anr)] [AR '(Lsyl anr anr)])
+  (let ([ee (list 'sylc '(bkS_fhdEq ir_n7IsSet ir_setIsSet ir_setIsSet) E9 (U (U (h 6))))]
+        [xy (list 'Lsyl 'ir_catL2E (list 'sylc 'ir_eqtr3 A9 (U (U (h 7)))))])
+  (fresh (bkE 7 (list 'iand (list 'Lsyl 'anl FE) (list 'Lmpd (bkS_nApp 'bkS_fokSGet (list (h 6) (list 'Lsyl 'anr FE)))
+    (list '!! 'opsElim 'e9 (list 'exp (list 'Lmpd '(Lsyl anr anr) (list '!! 'opsElim 'x9 (list '!! 'opsElim 'y9 (list 'exp
+      (list 'iand
+        (list 'mpbid (list 'bitrd (list 'Lsyl 'bkS_fargCong (list 'Lsyl 'anl xy))
+            (list 'Lsyl 'bkP2_argY (bkLc-c '(ir_tTable (ir_w64) (cv e9)) (list (list 'e9 ee)))))
+          (list 'Lsyl 'anl AR))
+        (list 'mpbid (list 'Lsyl 'bkS_fargCong (list 'Lsyl 'anr xy)) (list 'Lsyl 'anr AR))))))))))))))))));
 --| The next phase `C + 1` of the node is the phase of the next slot
 theorem bkP2_next (L D: class) (c0 r m k j M T q: set) (C C1: class): $ bk_src L D -> k = bk_idx L j M T q ->
   (word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) -> word_below (bk_gl L j M) T -> q = C -> pNat C ->
