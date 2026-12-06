@@ -139,7 +139,7 @@ def bk_blockOk (L D J: class) (.v .s .b .i .t .m .n: set): wff =
   $ (E. v E. s E. b (bk_at L J = ir_block v s b) /\
       (bk_list (bk_sig L J) (bk_k L J) /\ A. i (word_below (bk_k L J) i -> E. t (bk_nth (bk_sig L J) i t /\ bk_valTy t)))) /\
     (E. n bk_chain L J n /\ (bk_endOk L J (bk_n L J) mz /\ A. m (word_below (bk_n L J) m -> bk_grpOk L D J m))) $;
---| Supported data: tables of at most `2^31` cells, typed entry values of block 0 (at most `bk_fs`), distinct handles, value-typed
+--| Supported data: tables of `2^K` cells, `K < 32` (`bk_ok` bounds all data below `2^31` octets), typed entry values of block 0 (at most `bk_fs`), distinct handles, value-typed
 --| element types and typed cells
 def bk_dataOk (L D: class) (.i .t .x .r .s: set): wff =
   $ (pNat (bk_dk D) /\ paLT (bk_dk D) u20) /\

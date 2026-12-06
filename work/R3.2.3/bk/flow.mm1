@@ -232,8 +232,7 @@ theorem bkS_frameKeep (L D J M T M2 T2: class) (g m: set): $ bk_en L J M2 T2 = b
 theorem bkS_fim2 (a b c d e: wff) (h: $ a /\ b /\ c -> d -> e $): $ a -> (b -> c -> d) -> b -> c -> e $ =
   '(exp @ exp @ exp @ Lmpd (Lmpd anr (Lmpd anlr anllr)) (Lsyl h (iand (iand an3l anlr) anr)));
 
---| FROZEN STUB (agent S): source transitions at the node level. Each `axiom` becomes a `pub theorem` with the same
---| statement
+--| Frozen interface: source transitions at the node level
 
 --| The start: block 0, node 0 with the loaded image
 --| An argument of static type `Y`: its value and the encoded value in its frame cell

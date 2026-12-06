@@ -1,0 +1,261 @@
+import "xsLib.mm0";
+import "../../R3.1.1/fe/xblocks.mm0";
+import "../../R3.1.1/fe/kit.mm0";
+--| Copies of `xc_L`, `xc_D` (x/prog.mm1), definitionally equal
+def xs_L: class = $ ir_pair (ir_block fe_aEntry fe_S0 fe_tInvoke)
+  (ir_pair (ir_block fe_cInvoke fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody mz))
+  (ir_pair (ir_block mz fe_S0 fe_tEnd)
+  (ir_pair (ir_block ws_xRet fe_S0 fe_tRet)
+  (ir_pair (ir_block ws_xBody fe_S0 (fe_tBlock cz mz ws_xArm ws_xTail))
+  (ir_pair (ir_block ws_xTail fe_S0 (fe_tConst mz ws_xCall))
+  (ir_pair (ir_block ws_xCall fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody ws_xRet))
+  (ir_pair (ir_block ws_xArm fe_S0 (fe_tGet mz ws_xCond))
+  (ir_pair (ir_block ws_xCond fe_S0 (fe_tBrIf ws_xSeven (fe_brCode mz ws_xSeven)))
+  (ir_pair (ir_block ws_xSeven fe_S0 (fe_tConst (pMul ws_n7 u100000000) ws_xRet))
+  (ir_pair (ir_block (fe_brCode mz ws_xSeven) fe_S0 fe_tBr0)
+  (ir_pair (ir_block fe_aZf fe_sZf fe_tZf)
+  (ir_pair (ir_block fe_aCp fe_sCp fe_tCp)
+  (ir_pair (ir_block fe_aRet fe_S0 fe_tHRet) cz))))))))))))) $;
+def xs_c16 (A B C D E F G H I J K L M N O P: class): class = $ ir_pair A (ir_pair B (ir_pair C (ir_pair D
+  (ir_pair E (ir_pair F (ir_pair G (ir_pair H (ir_pair I (ir_pair J (ir_pair K (ir_pair L (ir_pair M (ir_pair N
+  (ir_pair O (ir_pair P cz))))))))))))))) $;
+def xs_z16: class = $ xs_c16 mz mz mz mz mz mz mz mz mz mz mz mz mz mz mz mz $;
+def xs_D (BT: class): class = $ ir_pair u4 (ir_pair (ir_pair (ms mz) (ir_pair mz (ir_pair mz (ir_pair mz cz))))
+  (ir_pair (ir_pair fe_hOS (ir_pair (ir_tWord ir_w64) (xs_c16 (pMul (ms mz) u100000000) mz mz mz mz mz mz mz mz mz mz mz mz mz mz mz)))
+  (ir_pair (ir_pair fe_hK (ir_pair (ir_tWord ir_w64) xs_z16))
+  (ir_pair (ir_pair fe_hN (ir_pair (ir_tWord ir_w64) xs_z16))
+  (ir_pair (ir_pair fe_hB (ir_pair (ir_tWord ir_w64) xs_z16))
+  (ir_pair (ir_pair fe_hF (ir_pair (ir_tWord ir_w64) xs_z16))
+  (ir_pair (ir_pair fe_hU (ir_pair (ir_tWord ir_w64) xs_z16))
+  (ir_pair (ir_pair fe_hC1 (ir_pair (ir_tCode fe_S0) xs_z16))
+  (ir_pair (ir_pair fe_hC2 (ir_pair (ir_tCode fe_S0) xs_z16))
+  (ir_pair (ir_pair fe_hBT (ir_pair (ir_tWord ir_w1) BT)) cz)))))))))) $;
+def xs_D8: class = $ xs_D (xs_c16 c1 c1 c1 c1 c1 c1 c1 c1 cz cz cz cz cz cz cz cz) $;
+def xs_D7: class = $ xs_D (xs_c16 c1 c1 c1 c1 c1 c1 c1 cz cz cz cz cz cz cz cz cz) $;
+--| Block 0: `fe_aEntry`
+def xs_n0_1_0: class = $ ir_jmp cz (ir_pair ir_n4 (ir_pair ir_n3 (ir_pair ir_n2 (ir_pair ir_n1 cz)))) $;
+def xs_n0_0_0: class = $ ir_op (ir_fAddr fe_cInvoke fe_S0) cz xs_n0_1_0 $;
+--| Block 1: `fe_cInvoke`
+def xs_n1_4_26: class = $ ir_jmp cz (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n4 (ir_pair ir_n12 (ir_pair ir_n6 (ir_pair ir_n7 (ir_pair fe_i23 cz))))))) $;
+def xs_n1_4_25: class = $ ir_op (ir_fAddr fe_aZf fe_sZf) cz xs_n1_4_26 $;
+def xs_n1_4_24: class = $ ir_op (ir_fAddr ws_xBody fe_S0) cz xs_n1_4_25 $;
+def xs_n1_4_23: class = $ ir_op ir_fAdd64 (ir_pair fe_i23 (ir_pair cz cz)) xs_n1_4_24 $;
+def xs_n1_4_22: class = $ ir_op (ir_fConst64 ws_n4) cz xs_n1_4_23 $;
+def xs_n1_4_21: class = $ ir_op ir_fAdd64 (ir_pair fe_i20 (ir_pair cz cz)) xs_n1_4_22 $;
+def xs_n1_4_20: class = $ ir_op (ir_fConst64 c1) cz xs_n1_4_21 $;
+def xs_n1_4_19: class = $ ir_op ir_fAdd64 (ir_pair fe_i16 (ir_pair cz cz)) xs_n1_4_20 $;
+def xs_n1_4_18: class = $ ir_op (ir_fConst64 mz) cz xs_n1_4_19 $;
+def xs_n1_4_17: class = $ ir_eff (ir_eSet (ir_tCode fe_S0)) (ir_pair ir_n1 (ir_pair fe_i17 (ir_pair cz cz))) xs_n1_4_18 $;
+def xs_n1_4_16: class = $ ir_op (ir_fAddr mz fe_S0) cz xs_n1_4_17 $;
+def xs_n1_4_15: class = $ ir_op (ir_fTable fe_hC1 (ir_tCode fe_S0)) cz xs_n1_4_16 $;
+def xs_n1_4_14: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair fe_i15 (ir_pair fe_i16 cz))) xs_n1_4_15 $;
+def xs_n1_4_13: class = $ ir_op (ir_fTable fe_hU (ir_tWord ir_w64)) cz xs_n1_4_14 $;
+def xs_n1_4_12: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair fe_i14 (ir_pair ir_n13 cz))) xs_n1_4_13 $;
+def xs_n1_4_11: class = $ ir_op (ir_fTable fe_hF (ir_tWord ir_w64)) cz xs_n1_4_12 $;
+def xs_n1_4_10: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n2 (ir_pair ir_n13 (ir_pair cz cz))) xs_n1_4_11 $;
+def xs_n1_4_9: class = $ ir_op ir_fSub64 (ir_pair ir_n10 (ir_pair cz cz)) xs_n1_4_10 $;
+def xs_n1_4_8: class = $ ir_op (ir_fConst64 (ms mz)) cz xs_n1_4_9 $;
+def xs_n1_4_7: class = $ ir_op (ir_fTable fe_hB (ir_tWord ir_w64)) cz xs_n1_4_8 $;
+def xs_n1_4_6: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n10 (ir_pair cz cz))) xs_n1_4_7 $;
+def xs_n1_4_5: class = $ ir_op (ir_fConst64 (ms mz)) cz xs_n1_4_6 $;
+def xs_n1_4_4: class = $ ir_op (ir_fTable fe_hN (ir_tWord ir_w64)) cz xs_n1_4_5 $;
+def xs_n1_4_3: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n8 (ir_pair cz cz))) xs_n1_4_4 $;
+def xs_n1_4_2: class = $ ir_op (ir_fConst64 c2) cz xs_n1_4_3 $;
+def xs_n1_4_1: class = $ ir_op (ir_fTable fe_hK (ir_tWord ir_w64)) cz xs_n1_4_2 $;
+def xs_n1_6_0: class = $ ir_exit cz $;
+def xs_n1_5_0: class = $ ir_op (ir_fConst1 c1) cz xs_n1_6_0 $;
+def xs_n1_4_0: class = $ ir_br cz xs_n1_4_1 xs_n1_5_0 $;
+def xs_n1_3_0: class = $ ir_op (ir_fGet (ir_tWord ir_w1)) (ir_pair ir_n2 (ir_pair cz cz)) xs_n1_4_0 $;
+def xs_n1_2_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n5 (ir_pair cz cz)) xs_n1_3_0 $;
+def xs_n1_1_0: class = $ ir_op (ir_fConst64 (ms (ms (ms mz)))) cz xs_n1_2_0 $;
+def xs_n1_0_0: class = $ ir_op (ir_fTable fe_hBT (ir_tWord ir_w1)) cz xs_n1_1_0 $;
+--| Block 2: `mz`
+def xs_n2_2_2: class = $ ir_exit cz $;
+def xs_n2_2_1: class = $ ir_op (ir_fConst1 cz) cz xs_n2_2_2 $;
+def xs_n2_9_2: class = $ ir_jmp cz (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 cz)))) $;
+def xs_n2_9_1: class = $ ir_op (ir_fAddr fe_aRet fe_S0) cz xs_n2_9_2 $;
+def xs_n2_12_0: class = $ ir_jmp cz (ir_pair ir_n13 (ir_pair ir_n6 (ir_pair ir_n11 (ir_pair ir_n10 cz)))) $;
+def xs_n2_11_0: class = $ ir_op (ir_fGet (ir_tCode fe_S0)) (ir_pair cz (ir_pair ir_n5 cz)) xs_n2_12_0 $;
+def xs_n2_10_0: class = $ ir_op (ir_fTable fe_hC2 (ir_tCode fe_S0)) cz xs_n2_11_0 $;
+def xs_n2_9_0: class = $ ir_br cz xs_n2_9_1 xs_n2_10_0 $;
+def xs_n2_8_0: class = $ ir_op ir_fEq64 (ir_pair ir_n1 (ir_pair cz cz)) xs_n2_9_0 $;
+def xs_n2_7_0: class = $ ir_op (ir_fConst64 c2) cz xs_n2_8_0 $;
+def xs_n2_6_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n1 cz)) xs_n2_7_0 $;
+def xs_n2_5_0: class = $ ir_op (ir_fTable fe_hK (ir_tWord ir_w64)) cz xs_n2_6_0 $;
+def xs_n2_4_0: class = $ ir_op ir_fSub64 (ir_pair ir_n5 (ir_pair cz cz)) xs_n2_5_0 $;
+def xs_n2_3_0: class = $ ir_op (ir_fConst64 c1) cz xs_n2_4_0 $;
+def xs_n2_2_0: class = $ ir_br cz xs_n2_2_1 xs_n2_3_0 $;
+def xs_n2_1_0: class = $ ir_op ir_fEq64 (ir_pair ir_n3 (ir_pair cz cz)) xs_n2_2_0 $;
+def xs_n2_0_0: class = $ ir_op (ir_fConst64 cz) cz xs_n2_1_0 $;
+--| Block 3: `ws_xRet`
+def xs_n3_6_2: class = $ ir_jmp cz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) $;
+def xs_n3_6_1: class = $ ir_op (ir_fAddr fe_aRet fe_S0) cz xs_n3_6_2 $;
+def xs_n3_8_0: class = $ ir_jmp cz (ir_pair ir_n10 (ir_pair ir_n5 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) $;
+def xs_n3_7_0: class = $ ir_op (ir_fAddr fe_cRet fe_S0) cz xs_n3_8_0 $;
+def xs_n3_6_0: class = $ ir_br cz xs_n3_6_1 xs_n3_7_0 $;
+def xs_n3_5_0: class = $ ir_op ir_fEq64 (ir_pair ir_n1 (ir_pair cz cz)) xs_n3_6_0 $;
+def xs_n3_4_0: class = $ ir_op (ir_fConst64 c2) cz xs_n3_5_0 $;
+def xs_n3_3_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n1 cz)) xs_n3_4_0 $;
+def xs_n3_2_0: class = $ ir_op (ir_fTable fe_hK (ir_tWord ir_w64)) cz xs_n3_3_0 $;
+def xs_n3_1_0: class = $ ir_op ir_fSub64 (ir_pair ir_n3 (ir_pair cz cz)) xs_n3_2_0 $;
+def xs_n3_0_0: class = $ ir_op (ir_fConst64 c1) cz xs_n3_1_0 $;
+--| Block 4: `ws_xBody`
+def xs_n4_16_0: class = $ ir_jmp ir_n4 (ir_pair fe_i14 (ir_pair cz (ir_pair ir_n12 (ir_pair ir_n11 cz)))) $;
+def xs_n4_15_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n12 (ir_pair cz cz)) xs_n4_16_0 $;
+def xs_n4_14_0: class = $ ir_op (ir_fConst64 c1) cz xs_n4_15_0 $;
+def xs_n4_13_0: class = $ ir_eff (ir_eSet (ir_tCode fe_S0)) (ir_pair ir_n1 (ir_pair ir_n11 (ir_pair cz cz))) xs_n4_14_0 $;
+def xs_n4_12_0: class = $ ir_op (ir_fAddr ws_xTail fe_S0) cz xs_n4_13_0 $;
+def xs_n4_11_0: class = $ ir_op (ir_fTable fe_hC2 (ir_tCode fe_S0)) cz xs_n4_12_0 $;
+def xs_n4_10_0: class = $ ir_eff (ir_eSet (ir_tCode fe_S0)) (ir_pair ir_n1 (ir_pair ir_n9 (ir_pair cz cz))) xs_n4_11_0 $;
+def xs_n4_9_0: class = $ ir_op (ir_fAddr ws_xArm fe_S0) cz xs_n4_10_0 $;
+def xs_n4_8_0: class = $ ir_op (ir_fTable fe_hC1 (ir_tCode fe_S0)) cz xs_n4_9_0 $;
+def xs_n4_7_0: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n7 (ir_pair ir_n5 cz))) xs_n4_8_0 $;
+def xs_n4_6_0: class = $ ir_op (ir_fTable fe_hB (ir_tWord ir_w64)) cz xs_n4_7_0 $;
+def xs_n4_5_0: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n6 (ir_pair cz cz))) xs_n4_6_0 $;
+def xs_n4_4_0: class = $ ir_op (ir_fConst64 mz) cz xs_n4_5_0 $;
+def xs_n4_3_0: class = $ ir_op (ir_fTable fe_hN (ir_tWord ir_w64)) cz xs_n4_4_0 $;
+def xs_n4_2_0: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n4 (ir_pair cz cz))) xs_n4_3_0 $;
+def xs_n4_1_0: class = $ ir_op (ir_fConst64 cz) cz xs_n4_2_0 $;
+def xs_n4_0_0: class = $ ir_op (ir_fTable fe_hK (ir_tWord ir_w64)) cz xs_n4_1_0 $;
+--| Block 5: `ws_xTail`
+def xs_n5_6_0: class = $ ir_jmp cz (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n1 cz)))) $;
+def xs_n5_5_0: class = $ ir_op (ir_fAddr ws_xCall fe_S0) cz xs_n5_6_0 $;
+def xs_n5_4_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n3 (ir_pair cz cz)) xs_n5_5_0 $;
+def xs_n5_3_0: class = $ ir_op (ir_fConst64 c1) cz xs_n5_4_0 $;
+def xs_n5_2_0: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair cz cz))) xs_n5_3_0 $;
+def xs_n5_1_0: class = $ ir_op (ir_fConst64 mz) cz xs_n5_2_0 $;
+def xs_n5_0_0: class = $ ir_op (ir_fTable fe_hOS (ir_tWord ir_w64)) cz xs_n5_1_0 $;
+--| Block 6: `ws_xCall`
+def xs_n6_4_26: class = $ ir_jmp cz (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n4 (ir_pair ir_n12 (ir_pair ir_n6 (ir_pair ir_n7 (ir_pair fe_i23 cz))))))) $;
+def xs_n6_4_25: class = $ ir_op (ir_fAddr fe_aZf fe_sZf) cz xs_n6_4_26 $;
+def xs_n6_4_24: class = $ ir_op (ir_fAddr ws_xBody fe_S0) cz xs_n6_4_25 $;
+def xs_n6_4_23: class = $ ir_op ir_fAdd64 (ir_pair fe_i23 (ir_pair cz cz)) xs_n6_4_24 $;
+def xs_n6_4_22: class = $ ir_op (ir_fConst64 ws_n4) cz xs_n6_4_23 $;
+def xs_n6_4_21: class = $ ir_op ir_fAdd64 (ir_pair fe_i20 (ir_pair cz cz)) xs_n6_4_22 $;
+def xs_n6_4_20: class = $ ir_op (ir_fConst64 c1) cz xs_n6_4_21 $;
+def xs_n6_4_19: class = $ ir_op ir_fAdd64 (ir_pair fe_i16 (ir_pair cz cz)) xs_n6_4_20 $;
+def xs_n6_4_18: class = $ ir_op (ir_fConst64 mz) cz xs_n6_4_19 $;
+def xs_n6_4_17: class = $ ir_eff (ir_eSet (ir_tCode fe_S0)) (ir_pair ir_n1 (ir_pair fe_i17 (ir_pair cz cz))) xs_n6_4_18 $;
+def xs_n6_4_16: class = $ ir_op (ir_fAddr ws_xRet fe_S0) cz xs_n6_4_17 $;
+def xs_n6_4_15: class = $ ir_op (ir_fTable fe_hC1 (ir_tCode fe_S0)) cz xs_n6_4_16 $;
+def xs_n6_4_14: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair fe_i15 (ir_pair fe_i16 cz))) xs_n6_4_15 $;
+def xs_n6_4_13: class = $ ir_op (ir_fTable fe_hU (ir_tWord ir_w64)) cz xs_n6_4_14 $;
+def xs_n6_4_12: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair fe_i14 (ir_pair ir_n13 cz))) xs_n6_4_13 $;
+def xs_n6_4_11: class = $ ir_op (ir_fTable fe_hF (ir_tWord ir_w64)) cz xs_n6_4_12 $;
+def xs_n6_4_10: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n2 (ir_pair ir_n13 (ir_pair cz cz))) xs_n6_4_11 $;
+def xs_n6_4_9: class = $ ir_op ir_fSub64 (ir_pair ir_n10 (ir_pair cz cz)) xs_n6_4_10 $;
+def xs_n6_4_8: class = $ ir_op (ir_fConst64 (ms mz)) cz xs_n6_4_9 $;
+def xs_n6_4_7: class = $ ir_op (ir_fTable fe_hB (ir_tWord ir_w64)) cz xs_n6_4_8 $;
+def xs_n6_4_6: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n10 (ir_pair cz cz))) xs_n6_4_7 $;
+def xs_n6_4_5: class = $ ir_op (ir_fConst64 (ms mz)) cz xs_n6_4_6 $;
+def xs_n6_4_4: class = $ ir_op (ir_fTable fe_hN (ir_tWord ir_w64)) cz xs_n6_4_5 $;
+def xs_n6_4_3: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n8 (ir_pair cz cz))) xs_n6_4_4 $;
+def xs_n6_4_2: class = $ ir_op (ir_fConst64 c2) cz xs_n6_4_3 $;
+def xs_n6_4_1: class = $ ir_op (ir_fTable fe_hK (ir_tWord ir_w64)) cz xs_n6_4_2 $;
+def xs_n6_6_0: class = $ ir_exit cz $;
+def xs_n6_5_0: class = $ ir_op (ir_fConst1 c1) cz xs_n6_6_0 $;
+def xs_n6_4_0: class = $ ir_br cz xs_n6_4_1 xs_n6_5_0 $;
+def xs_n6_3_0: class = $ ir_op (ir_fGet (ir_tWord ir_w1)) (ir_pair ir_n2 (ir_pair cz cz)) xs_n6_4_0 $;
+def xs_n6_2_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n5 (ir_pair cz cz)) xs_n6_3_0 $;
+def xs_n6_1_0: class = $ ir_op (ir_fConst64 (ms (ms (ms mz)))) cz xs_n6_2_0 $;
+def xs_n6_0_0: class = $ ir_op (ir_fTable fe_hBT (ir_tWord ir_w1)) cz xs_n6_1_0 $;
+--| Block 7: `ws_xArm`
+def xs_n7_8_0: class = $ ir_jmp cz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n1 cz)))) $;
+def xs_n7_7_0: class = $ ir_op (ir_fAddr ws_xCond fe_S0) cz xs_n7_8_0 $;
+def xs_n7_6_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n5 (ir_pair cz cz)) xs_n7_7_0 $;
+def xs_n7_5_0: class = $ ir_op (ir_fConst64 c1) cz xs_n7_6_0 $;
+def xs_n7_4_0: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n3 (ir_pair ir_n4 (ir_pair cz cz))) xs_n7_5_0 $;
+def xs_n7_3_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair ir_n2 (ir_pair cz cz)) xs_n7_4_0 $;
+def xs_n7_2_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n3 (ir_pair cz cz)) xs_n7_3_0 $;
+def xs_n7_1_0: class = $ ir_op (ir_fConst64 mz) cz xs_n7_2_0 $;
+def xs_n7_0_0: class = $ ir_op (ir_fTable fe_hOS (ir_tWord ir_w64)) cz xs_n7_1_0 $;
+--| Block 8: `ws_xCond`
+def xs_n8_6_2: class = $ ir_jmp cz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) $;
+def xs_n8_6_1: class = $ ir_op (ir_fAddr ws_xSeven fe_S0) cz xs_n8_6_2 $;
+def xs_n8_8_0: class = $ ir_jmp cz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) $;
+def xs_n8_7_0: class = $ ir_op (ir_fAddr (fe_brCode mz ws_xSeven) fe_S0) cz xs_n8_8_0 $;
+def xs_n8_6_0: class = $ ir_br cz xs_n8_6_1 xs_n8_7_0 $;
+def xs_n8_5_0: class = $ ir_op ir_fEq64 (ir_pair ir_n1 (ir_pair cz cz)) xs_n8_6_0 $;
+def xs_n8_4_0: class = $ ir_op (ir_fConst64 cz) cz xs_n8_5_0 $;
+def xs_n8_3_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair ir_n2 (ir_pair cz cz)) xs_n8_4_0 $;
+def xs_n8_2_0: class = $ ir_op ir_fSub64 (ir_pair ir_n2 (ir_pair cz cz)) xs_n8_3_0 $;
+def xs_n8_1_0: class = $ ir_op (ir_fConst64 c1) cz xs_n8_2_0 $;
+def xs_n8_0_0: class = $ ir_op (ir_fTable fe_hOS (ir_tWord ir_w64)) cz xs_n8_1_0 $;
+--| Block 9: `ws_xSeven`
+def xs_n9_6_0: class = $ ir_jmp cz (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n1 cz)))) $;
+def xs_n9_5_0: class = $ ir_op (ir_fAddr ws_xRet fe_S0) cz xs_n9_6_0 $;
+def xs_n9_4_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n3 (ir_pair cz cz)) xs_n9_5_0 $;
+def xs_n9_3_0: class = $ ir_op (ir_fConst64 c1) cz xs_n9_4_0 $;
+def xs_n9_2_0: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair cz cz))) xs_n9_3_0 $;
+def xs_n9_1_0: class = $ ir_op (ir_fConst64 (pMul ws_n7 u100000000)) cz xs_n9_2_0 $;
+def xs_n9_0_0: class = $ ir_op (ir_fTable fe_hOS (ir_tWord ir_w64)) cz xs_n9_1_0 $;
+--| Block 10: `(fe_brCode mz ws_xSeven)`
+def xs_n10_6_2: class = $ ir_jmp cz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) $;
+def xs_n10_6_1: class = $ ir_op (ir_fAddr fe_aRet fe_S0) cz xs_n10_6_2 $;
+def xs_n10_8_5: class = $ ir_jmp cz (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n2 cz)))) $;
+def xs_n10_8_4: class = $ ir_op (ir_fGet (ir_tCode fe_S0)) (ir_pair cz (ir_pair ir_n8 cz)) xs_n10_8_5 $;
+def xs_n10_8_3: class = $ ir_op (ir_fTable fe_hC1 (ir_tCode fe_S0)) cz xs_n10_8_4 $;
+def xs_n10_8_2: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n6 cz)) xs_n10_8_3 $;
+def xs_n10_8_1: class = $ ir_op (ir_fTable fe_hB (ir_tWord ir_w64)) cz xs_n10_8_2 $;
+def xs_n10_18_0: class = $ ir_jmp cz (ir_pair ir_n3 (ir_pair fe_i19 (ir_pair fe_i14 (ir_pair fe_i17 (ir_pair ir_n1 (ir_pair ir_n7 (ir_pair ir_n5 (ir_pair ir_n2 cz)))))))) $;
+def xs_n10_17_0: class = $ ir_op (ir_fAddr fe_aCp fe_sCp) cz xs_n10_18_0 $;
+def xs_n10_16_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n3 (ir_pair ir_n5 cz)) xs_n10_17_0 $;
+def xs_n10_15_0: class = $ ir_op ir_fSub64 (ir_pair ir_n13 (ir_pair ir_n4 cz)) xs_n10_16_0 $;
+def xs_n10_14_0: class = $ ir_op (ir_fGet (ir_tCode fe_S0)) (ir_pair cz (ir_pair ir_n10 cz)) xs_n10_15_0 $;
+def xs_n10_13_0: class = $ ir_op (ir_fTable fe_hC2 (ir_tCode fe_S0)) cz xs_n10_14_0 $;
+def xs_n10_12_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n8 cz)) xs_n10_13_0 $;
+def xs_n10_11_0: class = $ ir_op (ir_fTable fe_hB (ir_tWord ir_w64)) cz xs_n10_12_0 $;
+def xs_n10_10_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n6 cz)) xs_n10_11_0 $;
+def xs_n10_9_0: class = $ ir_op (ir_fTable fe_hN (ir_tWord ir_w64)) cz xs_n10_10_0 $;
+def xs_n10_8_0: class = $ ir_br cz xs_n10_8_1 xs_n10_9_0 $;
+def xs_n10_7_0: class = $ ir_op ir_fEq64 (ir_pair ir_n2 (ir_pair ir_n5 cz)) xs_n10_8_0 $;
+def xs_n10_6_0: class = $ ir_br cz xs_n10_6_1 xs_n10_7_0 $;
+def xs_n10_5_0: class = $ ir_op ir_fEq64 (ir_pair ir_n1 (ir_pair cz cz)) xs_n10_6_0 $;
+def xs_n10_4_0: class = $ ir_op (ir_fConst64 c2) cz xs_n10_5_0 $;
+def xs_n10_3_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n1 cz)) xs_n10_4_0 $;
+def xs_n10_2_0: class = $ ir_op (ir_fTable fe_hK (ir_tWord ir_w64)) cz xs_n10_3_0 $;
+def xs_n10_1_0: class = $ ir_op ir_fSub64 (ir_pair ir_n3 (ir_pair cz cz)) xs_n10_2_0 $;
+def xs_n10_0_0: class = $ ir_op (ir_fConst64 c1) cz xs_n10_1_0 $;
+--| Block 11: `fe_aZf`
+def xs_n11_2_1: class = $ ir_jmp ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 (ir_pair ir_n4 cz)))) $;
+def xs_n11_9_0: class = $ ir_jmp cz (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n1 (ir_pair ir_n2 cz))))))) $;
+def xs_n11_8_0: class = $ ir_op (ir_fAddr fe_aZf fe_sZf) cz xs_n11_9_0 $;
+def xs_n11_7_0: class = $ ir_op ir_fSub64 (ir_pair ir_n6 (ir_pair ir_n1 cz)) xs_n11_8_0 $;
+def xs_n11_6_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n4 (ir_pair cz cz)) xs_n11_7_0 $;
+def xs_n11_5_0: class = $ ir_op (ir_fConst64 c1) cz xs_n11_6_0 $;
+def xs_n11_4_0: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n3 (ir_pair ir_n2 cz))) xs_n11_5_0 $;
+def xs_n11_3_0: class = $ ir_op (ir_fTable fe_hOS (ir_tWord ir_w64)) cz xs_n11_4_0 $;
+def xs_n11_2_0: class = $ ir_br cz xs_n11_2_1 xs_n11_3_0 $;
+def xs_n11_1_0: class = $ ir_op ir_fEq64 (ir_pair ir_n2 (ir_pair cz cz)) xs_n11_2_0 $;
+def xs_n11_0_0: class = $ ir_op (ir_fConst64 cz) cz xs_n11_1_0 $;
+--| Block 12: `fe_aCp`
+def xs_n12_2_1: class = $ ir_jmp ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 cz)))) $;
+def xs_n12_11_0: class = $ ir_jmp cz (ir_pair fe_i16 (ir_pair fe_i15 (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n3 cz)))))))) $;
+def xs_n12_10_0: class = $ ir_op (ir_fAddr fe_aCp fe_sCp) cz xs_n12_11_0 $;
+def xs_n12_9_0: class = $ ir_op ir_fSub64 (ir_pair ir_n9 (ir_pair ir_n2 cz)) xs_n12_10_0 $;
+def xs_n12_8_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n7 (ir_pair ir_n1 cz)) xs_n12_9_0 $;
+def xs_n12_7_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n5 (ir_pair cz cz)) xs_n12_8_0 $;
+def xs_n12_6_0: class = $ ir_op (ir_fConst64 c1) cz xs_n12_7_0 $;
+def xs_n12_5_0: class = $ ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n5 (ir_pair cz cz))) xs_n12_6_0 $;
+def xs_n12_4_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n3 cz)) xs_n12_5_0 $;
+def xs_n12_3_0: class = $ ir_op (ir_fTable fe_hOS (ir_tWord ir_w64)) cz xs_n12_4_0 $;
+def xs_n12_2_0: class = $ ir_br cz xs_n12_2_1 xs_n12_3_0 $;
+def xs_n12_1_0: class = $ ir_op ir_fEq64 (ir_pair ir_n3 (ir_pair cz cz)) xs_n12_2_0 $;
+def xs_n12_0_0: class = $ ir_op (ir_fConst64 cz) cz xs_n12_1_0 $;
+--| Block 13: `fe_aRet`
+def xs_n13_15_0: class = $ ir_jmp cz (ir_pair ir_n3 (ir_pair ir_n5 (ir_pair ir_n13 (ir_pair ir_n7 (ir_pair ir_n1 (ir_pair ir_n11 (ir_pair ir_n9 (ir_pair ir_n2 cz)))))))) $;
+def xs_n13_14_0: class = $ ir_op (ir_fAddr fe_aCp fe_sCp) cz xs_n13_15_0 $;
+def xs_n13_13_0: class = $ ir_op ir_fAdd64 (ir_pair ir_n7 (ir_pair ir_n9 cz)) xs_n13_14_0 $;
+def xs_n13_12_0: class = $ ir_op ir_fSub64 (ir_pair ir_n12 (ir_pair ir_n8 cz)) xs_n13_13_0 $;
+def xs_n13_11_0: class = $ ir_op (ir_fGet (ir_tCode fe_S0)) (ir_pair cz (ir_pair ir_n9 cz)) xs_n13_12_0 $;
+def xs_n13_10_0: class = $ ir_op (ir_fTable fe_hC1 (ir_tCode fe_S0)) cz xs_n13_11_0 $;
+def xs_n13_9_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n7 cz)) xs_n13_10_0 $;
+def xs_n13_8_0: class = $ ir_op (ir_fTable fe_hU (ir_tWord ir_w64)) cz xs_n13_9_0 $;
+def xs_n13_7_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n5 cz)) xs_n13_8_0 $;
+def xs_n13_6_0: class = $ ir_op (ir_fTable fe_hF (ir_tWord ir_w64)) cz xs_n13_7_0 $;
+def xs_n13_5_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n3 cz)) xs_n13_6_0 $;
+def xs_n13_4_0: class = $ ir_op (ir_fTable fe_hB (ir_tWord ir_w64)) cz xs_n13_5_0 $;
+def xs_n13_3_0: class = $ ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n1 cz)) xs_n13_4_0 $;
+def xs_n13_2_0: class = $ ir_op (ir_fTable fe_hN (ir_tWord ir_w64)) cz xs_n13_3_0 $;
+def xs_n13_1_0: class = $ ir_op ir_fSub64 (ir_pair ir_n3 (ir_pair cz cz)) xs_n13_2_0 $;
+def xs_n13_0_0: class = $ ir_op (ir_fConst64 c1) cz xs_n13_1_0 $;

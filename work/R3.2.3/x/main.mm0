@@ -1,0 +1,10 @@
+import "image.mm0";
+import "e2e.mm0";
+--| `fe_xProg` compiles to the two written-out images
+theorem xc_compile8: $ bk_compile xc_L xc_D8 = bk_okv xc_elf8 $;
+theorem xc_compile7: $ bk_compile xc_L xc_D7 = bk_okv xc_elf7 $;
+--| Every run of the budget-8 image exits 0 as WASM `f(1)` returns under budget 8, of the budget-7 image exits 1 as it traps
+theorem xc_e2e8 (p r tr bit: set) {k: set}: $ a64_start xc_elf8 p -> x_state xc_elf8 p r -> a64_run xc_elf8 p r tr bit ->
+  zEmpty tr /\ (bit = mz /\ E. k fe_wRet ws_xMod ws_n8 ws_xArgs k) $;
+theorem xc_e2e7 (p r tr bit: set): $ a64_start xc_elf7 p -> x_state xc_elf7 p r -> a64_run xc_elf7 p r tr bit ->
+  zEmpty tr /\ (bit = u1 /\ fe_wTrap ws_xMod ws_n7 ws_xArgs) $;

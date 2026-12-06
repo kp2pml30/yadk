@@ -772,7 +772,7 @@ theorem bkI_insEx (L D: class) (j M T q: set) {e: set}: $ bk_ok L D -> word_belo
   (fresh (iExps 5 (list 'Lmpd (iApp 'bk_kind (list 'Lsyl 'anl (h 1)) (h 2) (h 3) (h 4))
     (list 'eord (list 'eord (list 'syl5 'anl (list 'eord OPK EFK)) CB) CC)))))))));
 
---| FROZEN STUB (agent M): the image. Each `axiom` becomes a `pub theorem` with the same statement
+--| Frozen interface: the image
 
 --| Every slot is a 10-octet sequence, fetchable at its address in every memory that keeps the image's code
 pub theorem bk_slotAt (L D: class) (m: set) (K: class): $ bk_ok L D -> bk_mem L D m -> pNat K -> paLT K (bk_total L) ->

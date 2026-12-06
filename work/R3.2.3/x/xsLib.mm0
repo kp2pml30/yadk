@@ -1,0 +1,8 @@
+import "xiLib.mm0";
+--| Signature entries are value types
+def xs_sigOk (S K: class) (.i .t: set): wff = $ A. i (word_below K i -> E. t (bk_nth S i t /\ bk_valTy t)) $;
+def xs_grps (L D J N: class) (.m: set): wff = $ A. m (word_below N m -> bk_grpOk L D J m) $;
+--| Jump arguments: argument `t` and signature entry `i` with `i + t + 1 = len S`
+def xs_jP (L J M T A S Tt: class) (.i .y .u: set): wff = $ A. i (pAdd (pAdd i Tt) u1 = bk_len S ->
+  E. y E. u ((bk_nth A Tt y /\ bk_nth S i u) /\ bk_arg L J M T y u)) $;
+def xs_pwF (K V: class) (.z .n .v: set): wff = $ E. z E. n E. v (((z = u1 /\ n = K) /\ foldVal z a64_dbl n v) /\ v = V) $;
