@@ -1,0 +1,62 @@
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2492:27
+2492 | theorem xs_V4 (BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $): $ x_at (bk_DV xs_L (xs_D BT)) (Tb0 (Tb0 (Tb1 mz...
+     |                           ----------------------
+
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2493:27
+2493 | theorem xs_V5 (BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $): $ x_at (bk_DV xs_L (xs_D BT)) (Tb1 (Tb0 (Tb1 mz...
+     |                           ----------------------
+
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2494:27
+2494 | theorem xs_V6 (BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $): $ x_at (bk_DV xs_L (xs_D BT)) (Tb0 (Tb1 (Tb1 mz...
+     |                           ----------------------
+
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2495:27
+2495 | theorem xs_V7 (BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $): $ x_at (bk_DV xs_L (xs_D BT)) (Tb1 (Tb1 (Tb1 mz...
+     |                           ----------------------
+
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2496:27
+2496 | theorem xs_V8 (BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $): $ x_at (bk_DV xs_L (xs_D BT)) (Tb0 (Tb0 (Tb0 (T...
+     |                           ----------------------
+
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2497:27
+2497 | theorem xs_V9 (BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $): $ x_at (bk_DV xs_L (xs_D BT)) (Tb1 (Tb0 (Tb0 (T...
+     |                           ----------------------
+
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2498:28
+2498 | theorem xs_V10 (BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $): $ x_at (bk_DV xs_L (xs_D BT)) (Tb0 (Tb1 (Tb0 (...
+     |                            ----------------------
+
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2499:28
+2499 | theorem xs_V11 (BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $): $ x_at (bk_DV xs_L (xs_D BT)) (Tb1 (Tb1 (Tb0 (...
+     |                            ----------------------
+
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2500:28
+2500 | theorem xs_V12 (BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $): $ x_at (bk_DV xs_L (xs_D BT)) (Tb0 (Tb0 (Tb1 (...
+     |                            ----------------------
+
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2501:28
+2501 | theorem xs_V13 (BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $): $ x_at (bk_DV xs_L (xs_D BT)) (Tb1 (Tb0 (Tb1 (...
+     |                            ----------------------
+
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2502:28
+2502 | theorem xs_V14 (BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $): $ x_at (bk_DV xs_L (xs_D BT)) (Tb0 (Tb1 (Tb1 (...
+     |                            ----------------------
+
+warning: Unused hypothesis
+    --> build/dev.ExLnjy/R3.2.3/x/xsImg.mm1:2503:28
+3 sorts, 3351 term/def, 13465 ax/thm
+
+real	6m59.565s
+user	3m47.535s
+sys	0m12.949s

@@ -122,4 +122,147 @@ theorem xg_pad2: $ bk_pad u2 = xc_pad2 $ = (xg-pad 2);
 theorem xg_pad6: $ bk_pad (Tb0 (Tb1 u1)) = xc_pad6 $ = (xg-pad 6);
 theorem xg_pad7: $ bk_pad (Tb1 (Tb1 u1)) = xc_pad7 $ = (xg-pad 7);
 theorem xg_pad8: $ bk_pad u8 = xc_pad8 $ = (xg-pad 8);
-do { (print (nth 6 (get-decl 'xc_pad2))) (print (get-decl 'wr_align)) (print (get-decl 'lit_lessNe)) (print (get-decl 'bytes_catEmptyL)) };
+
+--| Literal octet trees: `(xg-seq e)` proves `bytes_seq e n`; `(xg-hit e k)` is `(p v)`, `p` a proof of `lit_hit e k v`
+do {
+  (def (xg-hd e) (if (atom? e) e (hd e)))
+  (def (xg-body h) (nth 6 (get-decl h)))
+  (def (xg-num e) (let ([h (xg-hd e)])
+    (if (== h 'mz) 0 (if (== h 'Tb0) {2 * (xg-num (nth 1 e))} (if (== h 'Tb1) {{2 * (xg-num (nth 1 e))} + 1}
+      (xg-num (xg-body h)))))))
+  (def xg-seqtab (atom-map!))
+  (def (xg-sq e) (let ([h (xg-hd e)])
+    (if (== h 'bytes_cat)
+      (let ([a (xg-sq (nth 1 e))] [n (xg-num (nth 2 e))] [b (xg-sq (nth 3 e))])
+        (if {n = (nth 1 a)}
+          (list (list 'mpbi (list 'xSqCong (xiAdd n (nth 1 b))) (list 'bytes_catSeq (hd a) (hd b))) {n + (nth 1 b)})
+          (error "xg-seq: left part length mismatch")))
+    (if (== h 'bytes_one) (let ([v (xg-num (nth 1 e))]) (list (list 'ax_mp (list 'iani (xiNat v) (xiLt v 256)) 'wrLe_one) 1))
+    (if (== h 'bytes_empty) '(bytes_emptySeq 0)
+      (let ([r (lookup xg-seqtab h)]) (if (def? r) r (xg-sq (xg-body h)))))))))
+  (def (xg-seq e) (hd (xg-sq e)))
+  (def (xg-hit e k) (let ([h (xg-hd e)])
+    (if (== h 'bytes_cat)
+      (let ([n (xg-num (nth 2 e))])
+        (if {k < n} (let ([r (xg-hit (nth 1 e) k)]) (list (list 'lit_left (hd r)) (nth 1 r)))
+          (let ([r (xg-hit (nth 3 e) {k - n})]) (list (list 'lit_right (xiNat {k - n}) (xiAdd n {k - n}) (hd r)) (nth 1 r)))))
+    (if (== h 'bytes_one) (if {k = 0} (list 'lit_hitOne (xg-num (nth 1 e))) (error "xg-hit: index out of range"))
+      (xg-hit (xg-body h) k)))))
+};
+theorem xg_sPad2: $ bytes_seq xc_pad2 (Tb0 (Tb1 mz)) $ = (xg-seq 'xc_pad2);
+theorem xg_sPad6: $ bytes_seq xc_pad6 (Tb0 (Tb1 (Tb1 mz))) $ = (xg-seq 'xc_pad6);
+theorem xg_sPad7: $ bytes_seq xc_pad7 (Tb1 (Tb1 (Tb1 mz))) $ = (xg-seq 'xc_pad7);
+theorem xg_sPad8: $ bytes_seq xc_pad8 (Tb0 (Tb0 (Tb0 (Tb1 mz)))) $ = (xg-seq 'xc_pad8);
+theorem xg_sAlign: $ bytes_seq wr_align (Tb0 (Tb0 (Tb0 (Tb1 mz)))) $ = (xg-seq 'wr_align);
+do {
+  (insert! xg-seqtab 'xc_pad2 '(xg_sPad2 2)) (insert! xg-seqtab 'xc_pad6 '(xg_sPad6 6))
+  (insert! xg-seqtab 'xc_pad7 '(xg_sPad7 7)) (insert! xg-seqtab 'xc_pad8 '(xg_sPad8 8))
+  (insert! xg-seqtab 'wr_align '(xg_sAlign 8))
+};
+theorem xg_sEntry: $ bytes_seq xc_entry (Tb0 (Tb1 (Tb0 (Tb1 mz)))) $ = (xg-seq (xg-body 'xc_entry));
+
+--| The patch at octet `0x44`: past a left part of more octets it patches the left part
+theorem xg_addZ (A B: class): $ ~ pNat B -> pAdd A B = mz $ =
+  (fresh '(!! iald i @ binthd (ax_mp (Lsyl (!! eex a @ !! eex b @ !! eex c @ mpbid (Lsyl bNatCong (Lsyl anr anll))
+    (Lsyl bNatCv (Lsyl xi_foldFin anlr))) (bi1i (!! opsBit a b c))) con3) (La1i (mtbir mEmptyBit (notnot1 tru)))));
+theorem xg_rNe (N I J: class) (ni: $ pNat I $) (lt: $ paLT I N $) (nz: $ ~ I = mz $): $ ~ pAdd N J = I $ =
+  '(ax_mp tru (casesd
+    (La1i (mtd (La1i (ordIrrefl ni)) (exp (mpbid (Lsyl ordLtCongR anr) (Lmpd (La1i lt) (sylc wrW_ltAddR (La1i ni) anl))))))
+    (La1i (mtd (La1i nz) (exp (mEqTrd (Lsyl Teqcom anr) (Lsyl xg_addZ anl)))))));
+theorem xg_prop (x p a r: wff) (h: $ r -> ~ p $): $ x \/ (~ p /\ (a \/ r)) <-> (x \/ (~ p /\ a)) \/ r $ =
+  '(ibii
+    (ax_mp tru (eord (La1i (Lsyl orl orl)) (La1i (Lmpd anr (eord (exp (orld (orrd (iand anll anr)))) (exp (orrd anr)))))))
+    (ax_mp tru (eord (La1i (ax_mp tru (eord (La1i orl) (La1i (Lsyl orr (iand anl (Lsyl orl anr)))))))
+      (La1i (Lsyl orr (iand h orr))))));
+theorem xg_ptCatBit (A N B: class) (i b: set) {j: set} (lt: $ paLT (Tb0 (Tb0 (Tb1 u8))) N $):
+  $ (i = Tb0 (Tb0 (Tb1 u8)) /\ b = Tb1 (Tb1 u1)) \/ (~ i = Tb0 (Tb0 (Tb1 u8)) /\ bytes_at (bytes_cat A N B) i b) <->
+    bytes_at (bk_patch A) i b \/ E. j (bytes_at B j b /\ pAdd N j = i) $ =
+  (fresh '(bitr (ax_mp tru (oreqd biidd (aneqd biidd (La1i bytes_catAt))))
+    (bitr (xg_prop (!! eex j (Lsyl (mtd (La1i (xg_rNe ,(xiNat 68) lt (mt Teqcom (lit_lessNe pZeroNat ,(xiLt 0 68)))))
+        (exp (mEqTrd anl anr))) anr)))
+      (ax_mp tru (oreqd (La1i (bicom bkI_pAt)) biidd)))));
+theorem xg_ptCat (A N B: class) (lt: $ paLT (Tb0 (Tb0 (Tb1 u8))) N $):
+  $ bk_patch (bytes_cat A N B) = bytes_cat (bk_patch A) N B $ =
+  (fresh '(ax_mp tru (mAbsCond (exeqd (exeqd (aneq2d (La1i (xg_ptCatBit lt))))))));
+--| Octet reads of the patched header
+theorem xg_hitP0 (M: class): $ lit_hit (bk_patch M) (Tb0 (Tb0 (Tb1 u8))) (Tb1 (Tb1 u1)) $ =
+  (fresh '(!! ax_gen i (!! ax_gen b (exp (Lsyl (bi2i bkI_pAt) orl)))));
+theorem xg_hitP (M K W: class) (ne: $ ~ K = Tb0 (Tb0 (Tb1 u8)) $) (h: $ lit_hit M K W $): $ lit_hit (bk_patch M) K W $ =
+  (fresh '(!! ax_gen i (!! ax_gen b (exp (Lsyl (bi2i bkI_pAt) (orrd (iand
+    (mtd (La1i ne) (exp (mEqTrd (Lsyl Teqcom anll) anr))) (sylc (!! lit_get i b h) anl anr))))))));
+theorem xg_rdIff (A N K V: class) {i b: set} (s: $ bytes_seq A N $) (n: $ pNat V $) (h: $ lit_hit A K V $):
+  $ i = K -> (bytes_at A i b <-> b = V) $ =
+  (fresh '(ibid
+    (exp (!! opsUseNat c (La1i n) (mEqTrd (Lsyl (bi2i mSetEq)
+      (sylc (ax_mp s bytes_unique) (Lsyl anr anl) (sylc (!! lit_get i c h) (Lsyl anl anl) anrr))) anrr)))
+    (exp (sylc (!! lit_get i b h) anl anr))));
+--| Two octet sequences agree at index `K`; agreeing below their common length they are equal
+def xg_ag (A B K: class) (.i .b: set): wff = $ A. i A. b (i = K -> (bytes_at A i b <-> bytes_at B i b)) $;
+theorem xg_agCong (A B Xc Yc: class): $ Xc = Yc -> (xg_ag A B Xc <-> xg_ag A B Yc) $ = (xic-cong 'xg_ag 2);
+theorem xg_agI (A N B M K V: class) (sa: $ bytes_seq A N $) (sb: $ bytes_seq B M $) (nv: $ pNat V $)
+  (ha: $ lit_hit A K V $) (hb: $ lit_hit B K V $): $ xg_ag A B K $ =
+  (fresh '(!! ax_gen i (!! ax_gen b (bitrd (xg_rdIff sa nv ha) (bicomd (xg_rdIff sb nv hb))))));
+theorem xg_ext (A B N: class) {i: set} (sa: $ bytes_seq A N $) (sb: $ bytes_seq B N $)
+  (h: $ A. i (word_below N i -> xg_ag A B i) $): $ A = B $ =
+  (let ([at '(!! lit_pick x y (exp (exp (bitrd (bicomd (bitrd (Lsyl edgeL anll) (Lsyl edgeR anlr)))
+          (bitrd (Lmpd (Lsyl (bi2i mSetEq) anll) anr) (bitrd (Lsyl edgeL anll) (Lsyl edgeR anlr)))))))])
+  (fresh '(ax_mp (!! ax_gen i (!! ax_gen b (ibii
+      (mpbid (Lsyl ,at (Lsyl (ax_mp h (!! eal i)) (Lsyl anl (ax_mp sa bytes_bound)))) Lid)
+      (mpbird (Lsyl ,at (Lsyl (ax_mp h (!! eal i)) (Lsyl anl (ax_mp sb bytes_bound)))) Lid))))
+    (ax_mp sb (ax_mp sa bytes_ext)))));
+theorem xg_sEhdrW: $ bytes_seq wr_ehdr (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz))))))) $ = (xg-seq 'wr_ehdr);
+theorem xg_sEhdrC: $ bytes_seq xc_ehdr (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz))))))) $ = (xg-seq 'xc_ehdr);
+theorem xg_sEhdrP: $ bytes_seq (bk_patch wr_ehdr) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz))))))) $ =
+  (list 'ax_mp (xiLt 68 96) '(ax_mp xg_sEhdrW bkI_pSeq));
+do {
+  (def xg-wb (xg-body 'wr_ehdr)) (def xg-cb (xg-body 'xc_ehdr))
+  (def (xg-ne68 k) (if {k < 68} (list 'lit_lessNe (xiNat k) (xiLt k 68))
+    (list 'mt 'Teqcom (list 'lit_lessNe (xiNat 68) (xiLt 68 k)))))
+  (def (xg-agq k) (let ([c (xg-hit xg-cb k)])
+    (list 'xg_agI 'xg_sEhdrP 'xg_sEhdrC (xiNat (nth 1 c))
+      (if {k = 68} 'xg_hitP0 (list 'xg_hitP (xg-ne68 k) (hd (xg-hit xg-wb k)))) (hd c))))
+  (def (xg-agchain n) (if {n = 0} 'xs_b0
+    (let ([k {n - 1}]) (list 'xs_bS (xiNat k) (xiSuc k) 'xg_agCong (xg-agchain k) (xg-agq k)))))
+};
+theorem xg_ehdrAg: $ A. i (word_below (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz))))))) i -> xg_ag (bk_patch wr_ehdr) xc_ehdr i) $ =
+  (xg-agchain 96);
+theorem xg_ehdr: $ bk_patch wr_ehdr = xc_ehdr $ = (fresh '(xg_ext xg_sEhdrP xg_sEhdrC xg_ehdrAg));
+theorem xg_patch (S W R: class) (hw: $ wr_le64 S = W $): $ bk_patch (bytes_cat (wr_header S) x_elf78 R) =
+  bytes_cat (bytes_cat (bytes_cat xc_ehdr (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz))))))) W) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))
+    (bytes_cat W (Tb0 (Tb0 (Tb0 (Tb1 mz)))) wr_align)) x_elf78 R $ =
+  '(Teqtr (xg_ptCat ,(xiLt 68 120)) (xi_k_bytes_cat_0 (Teqtr (xg_ptCat ,(xiLt 68 104))
+    (Teqtr (xi_k_bytes_cat_0 (Teqtr (xg_ptCat ,(xiLt 68 96)) (Teqtr (xi_k_bytes_cat_0 xg_ehdr) (xi_k_bytes_cat_2 hw))))
+      (xi_k_bytes_cat_2 (xi_k_bytes_cat_0 hw))))));
+
+--| Literal little-endian octets: `(xg-le64 v)` proves `wr_le64 v = ` its eight octets (the last one the rest)
+do {
+  (def (xg-dm x) (let ([d {x % 256}] [q {x // 256}])
+    (list 'ax_mp (list 'Teqtr (list 'Taddeq2 (xiMul 256 q)) (xiAdd d {256 * q}))
+      (list 'ax_mp (xiNat q) (list 'ax_mp (xiLt d 256) (list 'ax_mp (xiNat d) 'wr_divmodEq))))))
+  (def (xg-pow k) (if {k = 0} 1 {256 * (xg-pow {k - 1})}))
+  (def (xg-hiE v k) (if {k = 1} (list 'anri (xg-dm v))
+    (list 'Teqtr (list 'wrCode_hiCong (xg-hiE v {k - 1})) (list 'anri (xg-dm {v // (xg-pow {k - 1})})))))
+  (def (xg-loE v k) (if {k = 0} (list 'anli (xg-dm v))
+    (list 'Teqtr (list 'wrCode_loCong (xg-hiE v k)) (list 'anli (xg-dm {v // (xg-pow k)})))))
+  (def (xg-o p) (list 'xi_k_bytes_one_0 p))
+  (def (xg-c p q) (list 'Teqtr (list 'xi_k_bytes_cat_0 p) (list 'xi_k_bytes_cat_2 q)))
+  (def (xg-le64 v)
+    (xg-c (xg-c (xg-c (xg-o (xg-loE v 0)) (xg-o (xg-loE v 1))) (xg-c (xg-o (xg-loE v 2)) (xg-o (xg-loE v 3))))
+      (xg-c (xg-c (xg-o (xg-loE v 4)) (xg-o (xg-loE v 5))) (xg-c (xg-o (xg-loE v 6)) (xg-o (xg-hiE v 7))))))
+};
+--| The writer's entry instruction `mov rax, 0` and its list
+theorem xg_ne1: $ ~ u1 = mz $ = (list 'mt 'Teqcom (list 'lit_lessNe 'pZeroNat (xiLt 0 1)));
+theorem xg_off: $ wr_off bk_T0 u1 = (Tb0 (Tb1 (Tb0 (Tb1 mz)))) $ =
+  '(Teqtr (wrCode_offCong Tb10) (Teqtr (wr_offSucc pZeroNat) (Teqtr (pAddEq wr_offZero (wr_insLenMov bkI_notSys)) ,(xiAdd 0 10))));
+theorem xg_entry: $ wr_code bk_T0 bk_Z0 bk_Z0 u1 u1 = xc_entry $ =
+  (fresh '(Teqtr (wrCode_codeCong Tb10) (Teqtr (wr_codeSucc pZeroNat) (Teqtr (xi_k_bytes_cat_0 wr_codeZero)
+    (Teqtr (xi_k_bytes_cat_1 wr_offZero) (Teqtr (bytes_catEmptyL (mpbir (wrCode_seqCongL (wr_encMovEq bkI_notSys))
+        (wrCode_movSeq (ax_mp bkI_T0 (Lsyl orl orl)) (mpbir (bNatCong bkI_wimm) pZeroNat)
+          (mpbir (word_ltCongL bkI_wimm) word_m64Positive))))
+      (Teqtr (wr_encMovEq bkI_notSys) (Teqtr (ax_mp tru (wrCode_movCong (La1i bkI_T0) (La1i bkI_wimm)))
+        (xi_k_bytes_cat_2 ,(xg-le64 0))))))))));
+theorem xg_list: $ wr_list bk_T0 bk_Z0 bk_Z0 u1 $ =
+  (fresh '(iani tu1 (!! ax_gen k (mpbird (Lsyl wrCode_insOkCong (sylc bkL_lt1 (Lsyl indNatCv anl) anr))
+    (La1i (iani (iani (ax_mp bkI_T0 (Lsyl orl (Lsyl orl orl))) (ax_mp bkI_Z0 orl))
+      (iani (iani (mpbir (bNatCong bkI_Z0) pZeroNat) (mpbir (word_ltCongL bkI_wimm) word_m64Positive))
+        (La1i (iani bkI_Z0 bkI_Z0)))))))));

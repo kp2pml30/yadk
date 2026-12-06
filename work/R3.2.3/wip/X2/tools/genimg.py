@@ -455,6 +455,7 @@ def data_pre(w):
       "'(Teqtr (ax_mp tru (bkM_pow2D (La1i (xs_dkB sBT)))) xs_pw16);")
 
 
+VUSE = {}
 BITS = {8: ['c1'] * 8 + ['cz'] * 8, 7: ['c1'] * 7 + ['cz'] * 9}
 W64 = '(ir_tWord (ir_w64))'
 
@@ -528,7 +529,9 @@ def data_section(w, sl, lay):
                 pf = pf.replace('sBT', f'xs_sBT{V}').replace('src', f'xs_srcB{V}')
                 w(f"theorem xs_V{tag}{c}: $ x_at (bk_DV xs_L {Dt}) {num(c)} = {num(v)} $ = (xg-pf '{pf});")
             else:
-                w(f"theorem xs_V{c} {hyp}: $ x_at (bk_DV xs_L {Dt}) {num(c)} = {num(v)} $ = (xg-pf '{pf});")
+                hs = '(BT: class)' + (' (sBT: $ ir_isSet BT $)' if 'sBT' in pf else '') + ' (src: $ bk_src xs_L (xs_D BT) $)'
+                VUSE[c] = 'sBT' in pf
+                w(f"theorem xs_V{c} {hs}: $ x_at (bk_DV xs_L {Dt}) {num(c)} = {num(v)} $ = (xg-pf '{pf});")
         # the prefix chain
         start = 0 if V is None else 192
         if V is None:
@@ -536,7 +539,7 @@ def data_section(w, sl, lay):
         for n in range(start, 192 if V is None else 208):
             v = cells[n][1]
             prev = f'(xs_DP{n} sBT src)' if n < 192 else (f'xs_DP{V}_{n}' if n > 192 else f'(xs_DP{n} xs_sBT{V} xs_srcB{V})')
-            val = f'(xs_V{n} sBT src)' if n < 192 else f'xs_V{V}_{n}'
+            val = (f'(xs_V{n} sBT src)' if VUSE[n] else f'(xs_V{n} src)') if n < 192 else f'xs_V{V}_{n}'
             tgt = f'xc_d{n + 1}' if n + 1 <= 199 else f'xc_d{V}_{n + 1}'
             pf = (f"(Teqtr (xg_dpreCong (Teqcom (SUC {n}))) (Teqtr (xg_dpreSucc (NAT {n}) (mpbir (bNatCong {val}) (NAT {v})) "
                   f"(mpbir (word_ltCongL {val}) (LT {v} {2 ** 64}))) (Teqtr (xi_k_bytes_cat_0 {prev}) (Teqtr (xi_k_bytes_cat_1 "
@@ -556,7 +559,7 @@ def code_chain(w, sl):
     H = '(BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $)'
     E = 'bk_E xs_L (xs_D BT)'
     for d in range(len(sl.distinct)):
-        w(f"theorem xs_Q{d}: $ bytes_seq xc_q{d} {num(10)} $ = (xg-seqd 'xc_q{d});")
+        w(f"theorem xs_Q{d}: $ bytes_seq xc_q{d} {num(10)} $ = (xg-seq 'xc_q{d});")
     w(f"theorem xs_K0 {H}: $ xg_pre ({E}) mz = xc_k0 $ = 'xg_preZero;")
     w("theorem xs_KS0: $ bytes_seq xc_k0 mz $ = 'bytes_emptySeq;")
     for k, uses in sl.out:
@@ -642,7 +645,6 @@ def main():
     if os.environ.get('XS_DATA'):
         for V in (8, 7):
             w(f"theorem xs_srcB{V}: $ bk_src xs_L xs_D{V} $ = '(xs_src{V} (mpbir (fev_validP xs_prog) fe_xValid));")
-        w("do { (def (xg-seqd n) (xg-seq (nth 6 (get-decl n)))) };")
         data_section(w, sl, lay)
     if os.environ.get('XS_CHAIN'):
         code_chain(w, sl)
