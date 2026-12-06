@@ -327,9 +327,10 @@ theorem bkS_x0W: $ x_word mz $ = (list 'iani 'pZeroNat (bkM-lt 0 184467440737095
 theorem bkS_codeR (L D: class) (t s x: set) {r: set}: $ bk_src L D -> t = ir_tCode s -> ir_val word_V (bk_prog L) t x ->
   E. r (word_below (bk_nb L) r /\ bk_bv L r = x) $ =
   (let ([AT '(mEqTrd (Lsyl bkS_nthAt (Lsyl anr anr)) (Lsyl anl (Lsyl anr anl)))])
-  (let ([BODY (list 'Lsyl '(!! iex r) (list 'iand '(Lsyl anl anr) (list 'Lsyl 'anl (list 'Lsyl 'bkS_fblockParts AT))))])
+  (let ([BODY (list 'Lmpd (list 'iand '(Lsyl anl anr) (list 'Lsyl 'anl (list 'Lsyl 'bkS_fblockParts AT)))
+          '(La1i (!! put r (exp (mpbird (Lsyl bkS_jBlkP anl) anr)))))])
   (fresh (sExps 3 (list 'Lmpd '(sylc irt_codeVal anlr anr) (sElim '(b)
-    (list 'Lmpd 'anr (sElim '(y9) (list 'Lmpd '(mpbid (La1i bkS_fprogEl) (Lsyl anr anr)) (sElim '(r) BODY))))))))));
+    (list 'Lmpd 'anr (sElim '(y9) (list 'Lmpd '(mpbid (La1i bkS_fprogEl) (Lsyl anr anr)) (sElim '(r9) BODY))))))))));
 
 --| Encoded values of value types are words
 do {
@@ -360,7 +361,7 @@ theorem bkS_dcW (L D C: class) (v: set): $ bk_ok L D -> bk_dcell L D C v -> x_wo
   (let ([(ENT src) (list 'Lsyl 'anr (list 'Lsyl 'anl (list 'Lsyl 'anr (DO src))))]
         [(TABS src) (list 'Lsyl 'anr (list 'Lsyl 'anr (DO src)))])
   (let ([FZ '(exp @ mpbird (Lsyl bkS_xwCong (Lsyl anr anr)) (La1i bkS_x0W))]
-        [FI (sElim '(i) (list 'Lmpd (list 'Lmpd '(Lsyl anll anr) (list 'Lsyl 'eal (ENT '(Lsyl anl (Lsyl anll anl))))) (sElim '(t x)
+        [FI (sElim '(i9) (list 'Lmpd (list 'Lmpd '(Lsyl anll anr) (list 'Lsyl 'eal (ENT '(Lsyl anl (Lsyl anll anl))))) (sElim '(t9 x9)
           (list 'mpbird (list 'Lsyl 'bkS_xwCong (list 'mEqTrd '(Lsyl anr (Lsyl anr anl))
               '(mEqTrd (Lsyl bkS_fencCong (Lsyl bkS_nthAt (Lsyl anll anr))) (Lsyl bkS_fencCongX (Lsyl bkS_nthAt (Lsyl anlr anr))))))
             (sApp 'bkS_encW '(Lsyl anll (Lsyl anl anl))
