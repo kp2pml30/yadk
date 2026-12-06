@@ -62,9 +62,12 @@ theorem fgn_fn (z: set) {n x v: set}: $ E. x A. v (finiteNat n /\ foldVal z fgn_
     (Lmpd (ax_mp fgn_total foldTotal) @ !! eximd x @ exp @ !! iald v @ exp @
       Lmpd anlr (Lmpd (Lsyl anr anr) (Lsyl (ax_mp fgn_uniq foldFunction) anll)))
     (mpi (! ax_6 x n) (!! eximd x (a1d (!! iald v (syl5 anl absurd))))));
-theorem fgn_phCong (z O: set) {n v k m: set}: $ n =s k -> v =s m ->
-  (n es. O /\ (finiteNat n /\ foldVal z fgn_R n v) <-> k es. O /\ (finiteNat k /\ foldVal z fgn_R k m)) $ =
-  '(exp @ aneqd (Lsyl elemEq anl) (aneqd (Lsyl opsFiniteEq anl) (bitrd (Lsyl foldL anl) (Lsyl foldR anr))));
+theorem fgn_phN (z O v: set) {n k: set}: $ n =s k ->
+  (n es. O /\ (finiteNat n /\ foldVal z fgn_R n v) <-> k es. O /\ (finiteNat k /\ foldVal z fgn_R k v)) $ =
+  '(aneqd elemEq (aneqd opsFiniteEq foldL));
+theorem fgn_phV (z O n: set) {v m: set}: $ v =s m ->
+  (n es. O /\ (finiteNat n /\ foldVal z fgn_R n v) <-> n es. O /\ (finiteNat n /\ foldVal z fgn_R n m)) $ =
+  '(aneq2d (aneq2d foldR));
 theorem fgn_qCong (z: set) {a b: set}: $ a =s b -> (fgn_q z a <-> fgn_q z b) $ =
   (fresh '(!! exeqd n @ !! exeqd v @ aneq2d elemEq));
 theorem fgn_qRoot (z: set) {d: set}: $ d es. z -> fgn_q z d $ =
@@ -78,16 +81,16 @@ theorem fgn_qSucc (z: set) {c d: set}: $ fgn_q z c -> fe_succ c d -> fgn_q z d $
         (Lmpd (Lsyl (bi2i fgn_edge) anr) (sylc foldSucc (Lsyl anlr an3l) anlr)))
       (mpbird (Lsyl eal anr) (Lsyl orr (Lsyl (!! iex c) (iand (Lsyl anr an3l) anllr))))));
 theorem fgn_sAt (z X: set) {a d: set}: $ A. a (a es. X <-> fgn_q z a) -> (d es. X <-> fgn_q z d) $ =
-  '(!! get a d (bi1d (bieqd elemEq fgn_qCong)));
-theorem fgn_inW (z O Y W: set) {c n v n2 v2 y t: set}: $ zOmega O ->
+  '(! get a d _ _ (bi1d (bieqd elemEq fgn_qCong)));
+theorem fgn_inW (z O Y W: set) {c n2 v2 y t: set}: $ zOmega O ->
   A. v2 (v2 es. Y <-> E. n2 (n2 es. O /\ (finiteNat n2 /\ foldVal z fgn_R n2 v2))) ->
   A. y (E. t (y es. t /\ t es. Y) -> y es. W) -> fgn_q z c -> c es. W $ =
-  '(exp @ exp @ exp @ !! opsElim n @ !! opsElim v @ exp @
-    Lmpd (mpbird (Lsyl (!! get v2 v (bi1d (bieqd elemEq (!! exeqd n2 (ax_mp eqid fgn_phCong))))) anllr)
-      (Lsyl (!! put n2 n (bi2d (mpi eqid fgn_phCong))) (iand (mpbird (Lsyl omegaFinite an3l) (Lsyl anll anr))
+  (fresh '(exp @ exp @ !! opsElim n @ !! opsElim v @ exp @
+    Lmpd (mpbird (Lsyl (! get v2 v _ _ (bi1d (bieqd elemEq (!! exeqd n2 fgn_phV)))) anllr)
+      (Lsyl (! put n2 n _ _ (bi2d fgn_phN)) (iand (mpbird (Lsyl omegaFinite an3l) (Lsyl anll anr))
         (Lsyl anl anr))))
-    (Lmpd (Lsyl anr anr) (Lsyl fgl_fUnAt anlr)));
-theorem fgn_closedQ (M: class) (z X: set) {a c d: set}: $ A. d (fe_root M d -> d es. z) -> A. a (a es. X <-> fgn_q z a) ->
+    (Lmpd (Lsyl anr anr) (Lsyl fgl_fUnAt anlr))));
+theorem fgn_closedQ (M: class) (z X: set) {a d: set}: $ A. d (fe_root M d -> d es. z) -> A. a (a es. X <-> fgn_q z a) ->
   fe_closed M X $ =
   '(exp @ iand
     (Lmpd anl (Lsyl (!! alimd d @ exp @ exp @ mpbird (Lsyl fgn_sAt anll) (Lsyl fgn_qRoot (Lmpd anr anlr))) anr))

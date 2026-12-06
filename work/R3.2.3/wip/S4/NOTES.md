@@ -21,7 +21,9 @@ Compile: `wip/S4/tools/c.sh bk/image` (filtered log in `wip/S4/tools/err.txt`); 
 
 ## Plan for `bk_slotAt` (statement frozen; T2's stepK uses it)
 
-1. `bkS_sumSplit (F N K) {i j a}: pNat K -> pNat N -> A. i (word_below N i -> pNat (x_at F i)) -> paLT K (bk_sum F N)
+1. DONE (integrated): `bkS_sumSplit` and `bkS_idxCases {j m t q} (G P) (L K) (nK) (lt) (h: G /\ (K = bk_idx .. /\
+   bounds) -> P): G -> P` (cases form, so no binder renaming at the call site). Original plan:
+   `bkS_sumSplit (F N K) {i j a}: pNat K -> pNat N -> A. i (word_below N i -> pNat (x_at F i)) -> paLT K (bk_sum F N)
    -> E. j E. a ((word_below N j /\ word_below (x_at F j) a) /\ K = pAdd (bk_sum F j) a)`, by `interpIndD` on `N`
    like `bkS_sumLe`: step `K < sum y + F y`: if `K < sum y` use the hypothesis (lift `j < y` to `j < ms y`), else
    `bkM_nlt` gives `word_le (sum y) K`, i.e. `K = sum y + a`, and `a < F y` by contradiction (`F y <= a` makes

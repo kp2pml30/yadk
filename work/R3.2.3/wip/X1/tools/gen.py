@@ -109,7 +109,7 @@ def tree(e):
 
 def dtables(prog):
     m = re.search(r'def xc_D \(BT: class\): class = \$(.*?)\$;', prog, re.S)
-    d = mmterm.parse(m[1])
+    d = mmterm.parse(m[1].replace('xc_', 'xs_'))
     assert d[0] == 'ir_pair'
     rest = d[2]
     P, tbl = rest[1], rest[2]
@@ -303,7 +303,7 @@ def block_section(w, j, blk, defs, codekey, fek):
 
     # environment sizes and types
     env = {}   # p -> list of entries
-    params = [('param', i, SIGTYPES[S][i]) for i in range(k)]
+    params = [('param', k - 1 - pp, SIGTYPES[S][k - 1 - pp]) for pp in range(k)]
 
     def walk(p, cur):
         env[p] = cur
@@ -373,7 +373,7 @@ def block_section(w, j, blk, defs, codekey, fek):
         if ent[0] == 'param':
             i = ent[1]
             assert i == k - 1 - pp
-            ty = (f"(xs_tyP (NAT {i}) (LT {i} {k}) xs_k{j} {eN} (Teqtr (ADD {B} {i}) (Teqcom (ADD {n} {k}))) xs_sn_{S}_{i})")
+            ty = (f"(xs_tyP (NAT {i}) (LT {i} {k}) xs_k{j} {eN} (Teqtr (ADD {B} {i}) (Teqcom (ADD {n} {k}))) (mpbir (xi_k_bk_nth_0 xs_sig{j}) xs_sn_{S}_{i}))")
             yty = ent[2]
         else:
             q, A, yty = ent[1], ent[2], ent[3]
