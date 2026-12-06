@@ -222,4 +222,34 @@ theorem bkSc_k_bk_srcAt_3 (L J Xc Yc: class) (c0 g w s: set): $ Xc = Yc -> (bk_s
 do { (bkSc-lemma! 'bk_srcAt #undef #undef 'bkSc_k_bk_srcAt_2 'bkSc_k_bk_srcAt_3 #undef #undef #undef) };
 theorem bkSc_k_bk_here_3 (L D M T Xc Yc: class) (c0 g w s m: set): $ Xc = Yc ->
   (bk_here L D c0 Xc M T g w s m <-> bk_here L D c0 Yc M T g w s m) $ = (bkSc-cong 'bk_here 3);
+--| The source position in its set arguments
+theorem bkSc_nthCg (J X: class) (g g2: set): $ g =s g2 -> (bk_nth g J X <-> bk_nth g2 J X) $ = '(Lsyl bkS_LnthCongL (bi2i mSetEq));
+do { (sem-lemma! 'bk_nth 'bkSc_nthCg) (sem-lemma! 'ir_out #undef #undef 'bkS_soutCong #undef) };
+theorem bkSc_tabCs (h m s s2: set): $ s =s s2 -> (state_table s h m <-> state_table s2 h m) $ =
+  (fresh '(exeqd @ exeqd @ aneq1d opCongP));
+do { (sem-lemma! 'state_table 'bkSc_tabCs) };
+theorem bkSc_cellCs (h i x s s2: set): $ s =s s2 -> (table_cell s h i x <-> table_cell s2 h i x) $ = (sem-cong1 'table_cell 's);
+do { (sem-lemma! 'table_cell 'bkSc_cellCs) };
+theorem bkSc_srcCg (L J T: class) (c0 g w s g2: set): $ g =s g2 -> (bk_srcAt L c0 J T g w s <-> bk_srcAt L c0 J T g2 w s) $ =
+  (fresh '(exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq2d @ aneq2d @ aneq1d @ exeqd @ exeqd @ exeqd @
+    aneq2d @ aneq2d sem_stCg));
+theorem bkSc_srcCw (L J T: class) (c0 g w s w2: set): $ w =s w2 -> (bk_srcAt L c0 J T g w s <-> bk_srcAt L c0 J T g w2 s) $ =
+  (fresh '(exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq2d @ aneq2d @ aneq1d @ exeqd @ exeqd @ exeqd @
+    aneq2d @ aneq2d sem_stCw));
+theorem bkSc_srcCs (L J T: class) (c0 g w s s2: set): $ s =s s2 -> (bk_srcAt L c0 J T g w s <-> bk_srcAt L c0 J T g w s2) $ =
+  (fresh '(exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq2d @ aneq2d @ aneqd
+    (exeqd @ exeqd @ exeqd @ aneq2d @ aneq2d sem_stCs) (aleqd @ imeq1d bkS_soutCong)));
+theorem bkSc_frameCg (L D J M T: class) (g m g2: set): $ g =s g2 -> (bk_frame L D J M T g m <-> bk_frame L D J M T g2 m) $ =
+  (sem-cong1 'bk_frame 'g);
+theorem bkSc_worldCw (L D: class) (w m w2: set): $ w =s w2 -> (bk_world L D w m <-> bk_world L D w2 m) $ =
+  (sem-cong1 'bk_world 'w);
+do { (sem-lemma! 'bk_srcAt #undef #undef #undef #undef 'bkSc_srcCg 'bkSc_srcCw 'bkSc_srcCs)
+  (sem-lemma! 'bk_frame #undef #undef #undef #undef #undef 'bkSc_frameCg #undef)
+  (sem-lemma! 'bk_world #undef #undef 'bkSc_worldCw #undef) };
+theorem bkSc_hereCg (L D J M T: class) (c0 g w s m g2: set): $ g =s g2 ->
+  (bk_here L D c0 J M T g w s m <-> bk_here L D c0 J M T g2 w s m) $ = (sem-cong1 'bk_here 'g);
+theorem bkSc_hereCw (L D J M T: class) (c0 g w s m w2: set): $ w =s w2 ->
+  (bk_here L D c0 J M T g w s m <-> bk_here L D c0 J M T g w2 s m) $ = (sem-cong1 'bk_here 'w);
+theorem bkSc_hereCs (L D J M T: class) (c0 g w s m s2: set): $ s =s s2 ->
+  (bk_here L D c0 J M T g w s m <-> bk_here L D c0 J M T g w s2 m) $ = (sem-cong1 'bk_here 's);
 

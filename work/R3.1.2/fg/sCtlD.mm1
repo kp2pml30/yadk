@@ -1,0 +1,61 @@
+import "sCtlC.mm1";
+
+--| Append is associative on sequences
+theorem fgc_assLo (G: wff) (A B C: class) (i x: set) (sA: $ G -> fg_isSeq A $) (sB: $ G -> fg_isSeq B $)
+  (sC: $ G -> fg_isSeq C $) (fi: $ G -> finiteNat i $) (lt: $ G -> paLT i (ws_len A) $):
+  $ G -> (bytes_at (ws_app (ws_app A B) C) i x <-> bytes_at (ws_app A (ws_app B C)) i x) $ =
+  (focus
+    (have 'qB '(Lsyl fgl_sSeqLen sB)) (have 'qC '(Lsyl fgl_sSeqLen sC))
+    (have 'qBC '(Lsyl fgl_sSeqLen (Lsyl fgl_sIsSeqI (sylc seq_catSeq qB qC))))
+    (have 'nA '(Lsyl fgl_isSeqLen sA)) (have 'nB '(Lsyl fgl_isSeqLen sB))
+    (have 'eAB '(sylc fg_lenApp sA sB))
+    (have 'lt2 '(fgl_ltLe (Lsyl indNatCv fi) (sylc pAddNat nA nB) lt (fgl_leAdd nA nB)))
+    (have 'lt3 '(mpbid (Lsyl fgc_ltCongR (opsSym eAB)) lt2))
+    (fresh '(bitr4d (bitrd (sylc seq_catLeftAt qC (iand fi lt3)) (sylc seq_catLeftAt qB (iand fi lt)))
+      (sylc seq_catLeftAt qBC (iand fi lt)))));
+theorem fgc_assMid (G: wff) (A B C: class) (i k x: set) (sA: $ G -> fg_isSeq A $) (sB: $ G -> fg_isSeq B $)
+  (sC: $ G -> fg_isSeq C $) (fk: $ G -> finiteNat k $) (e: $ G -> pAdd (ws_len A) k = i $) (lt: $ G -> paLT k (ws_len B) $):
+  $ G -> (bytes_at (ws_app (ws_app A B) C) i x <-> bytes_at (ws_app A (ws_app B C)) i x) $ =
+  (focus
+    (have 'qA '(Lsyl fgl_sSeqLen sA)) (have 'qB '(Lsyl fgl_sSeqLen sB)) (have 'qC '(Lsyl fgl_sSeqLen sC))
+    (have 'qBC '(Lsyl fgl_sSeqLen (Lsyl fgl_sIsSeqI (sylc seq_catSeq qB qC))))
+    (have 'nA '(Lsyl fgl_isSeqLen sA)) (have 'nk '(Lsyl indNatCv fk))
+    (have 'eAB '(sylc fg_lenApp sA sB))
+    (have 'fi '(mpbird (Lsyl fer_finEq (opsSym e)) (sylc pAddNat nA nk)))
+    (have 'lt1 '(mpbid (bitrd (Lsyl fgc_ltCongL e) (Lsyl fgc_ltCongR (opsSym eAB))) (fgl_ltAdd nA nk lt)))
+    (fresh '(bitr4d (bitrd (sylc seq_catLeftAt qC (iand fi lt1)) (Lmpd e @ Lmpd fk @ sylc seq_catRightAt qA qB))
+      (bitrd (Lmpd e @ Lmpd fk @ sylc seq_catRightAt qA qBC) (sylc seq_catLeftAt qC (iand fk lt))))));
+theorem fgc_assHi (G: wff) (A B C: class) (i k l x: set) (sA: $ G -> fg_isSeq A $) (sB: $ G -> fg_isSeq B $)
+  (sC: $ G -> fg_isSeq C $) (fk: $ G -> finiteNat k $) (e: $ G -> pAdd (ws_len A) k = i $) (fl: $ G -> finiteNat l $)
+  (e2: $ G -> pAdd (ws_len B) l = k $):
+  $ G -> (bytes_at (ws_app (ws_app A B) C) i x <-> bytes_at (ws_app A (ws_app B C)) i x) $ =
+  (focus
+    (have 'qA '(Lsyl fgl_sSeqLen sA)) (have 'qB '(Lsyl fgl_sSeqLen sB)) (have 'qC '(Lsyl fgl_sSeqLen sC))
+    (have 'qAB '(Lsyl fgl_sSeqLen (Lsyl fgl_sIsSeqI (sylc seq_catSeq qA qB))))
+    (have 'qBC '(Lsyl fgl_sSeqLen (Lsyl fgl_sIsSeqI (sylc seq_catSeq qB qC))))
+    (have 'nA '(Lsyl fgl_isSeqLen sA)) (have 'nB '(Lsyl fgl_isSeqLen sB)) (have 'nl '(Lsyl indNatCv fl))
+    (have 'e3 '(mEqTrd (Lsyl Taddeq1 (sylc fg_lenApp sA sB)) (mEqTrd (Daddass nA nB nl) (mEqTrd (Taddeq2d e2) e))))
+    (fresh '(bitr4d (Lmpd e3 @ Lmpd fl @ sylc seq_catRightAt qAB qC)
+      (bitrd (Lmpd e @ Lmpd fk @ sylc seq_catRightAt qA qBC) (Lmpd e2 @ Lmpd fl @ sylc seq_catRightAt qB qC)))));
+theorem fgc_assAt (G: wff) (A B C: class) (i x: set) (sA: $ G -> fg_isSeq A $) (sB: $ G -> fg_isSeq B $)
+  (sC: $ G -> fg_isSeq C $) (fi: $ G -> finiteNat i $):
+  $ G -> (bytes_at (ws_app (ws_app A B) C) i x <-> bytes_at (ws_app A (ws_app B C)) i x) $ =
+  (fresh '(Lmpd (sylc word_compare (Lsyl indNatCv fi) (Lsyl fgl_isSeqLen sA)) @ eord
+    (exp @ !! opsUse k anr @ Lmpd (sylc word_compare (Lsyl indNatCv @ Lsyl anl anr) (Lsyl fgl_isSeqLen @ Lsyl sB anll)) @ eord
+      (exp @ !! opsUse l anr @ fgc_assHi (Lsyl sA @ Lsyl anll anll) (Lsyl sB @ Lsyl anll anll) (Lsyl sC @ Lsyl anll anll)
+        (Lsyl anl @ Lsyl anr anll) (Lsyl anr @ Lsyl anr anll) (Lsyl anl anr) (Lsyl anr anr))
+      (exp @ fgc_assMid (Lsyl sA @ Lsyl anll anl) (Lsyl sB @ Lsyl anll anl) (Lsyl sC @ Lsyl anll anl)
+        (Lsyl anl @ Lsyl anr anl) (Lsyl anr @ Lsyl anr anl) anr))
+    (exp @ fgc_assLo (anwl sA) (anwl sB) (anwl sC) (anwl fi) anr)));
+theorem fgc_appAss (A B C: class): $ fg_isSeq A -> fg_isSeq B -> fg_isSeq C ->
+  ws_app (ws_app A B) C = ws_app A (ws_app B C) $ =
+  (let ([sA (irt-pj 3 1)] [sB (irt-pj 3 2)] [sC (irt-pj 3 3)])
+  (let ([qA (list 'Lsyl 'fgl_sSeqLen sA)] [qB (list 'Lsyl 'fgl_sSeqLen sB)] [qC (list 'Lsyl 'fgl_sSeqLen sC)])
+  (let ([qL (list 'sylc 'seq_catSeq (list 'Lsyl 'fgl_sSeqLen (list 'Lsyl 'fgl_sIsSeqI (list 'sylc 'seq_catSeq qA qB))) qC)]
+        [qR (list 'sylc 'seq_catSeq qA (list 'Lsyl 'fgl_sSeqLen (list 'Lsyl 'fgl_sIsSeqI (list 'sylc 'seq_catSeq qB qC))))])
+  (fresh (irt-expn 3 (list 'Lmpd (list '!! 'iald 'i (list '!! 'iald 'b (list 'ibid
+      (list 'exp (list 'mpbid (list 'fgc_assAt (list 'anwl sA) (list 'anwl sB) (list 'anwl sC)
+        (list 'Lsyl 'anl (list 'Lsyl 'anl (list 'sylc 'seq_bound (list 'anwl qL) 'anr)))) 'anr))
+      (list 'exp (list 'mpbird (list 'fgc_assAt (list 'anwl sA) (list 'anwl sB) (list 'anwl sC)
+        (list 'Lsyl 'anl (list 'Lsyl 'anl (list 'sylc 'seq_bound (list 'anwl qR) 'anr)))) 'anr)))))
+    (list 'sylc 'seq_ext qL qR)))))));

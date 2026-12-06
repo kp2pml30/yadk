@@ -1,0 +1,146 @@
+import "sData.mm1";
+import "sCtlC.mm1";
+
+do {
+  -- `n` hypotheses: a chain of single-variable congruences, the `i`-th rewriting `vs[i]` to `vs2[i]`
+  (def (fgk-cw-chain e vs vs2 n i) (let ([p (list 'Lsyl (ws-cw e (hd vs)) (irt-pj n i))])
+    (if (null? (tl vs)) p
+      (list 'bitrd p (fgk-cw-chain (ws-subst e (list (hd vs)) (list (hd vs2))) (tl vs) (tl vs2) n {i + 1})))))
+  (def (fgk-cc-chain e vs vs2 n i) (let ([p (list 'Lsyl (ws-cc e (hd vs)) (irt-pj n i))])
+    (if (null? (tl vs)) p
+      (list 'mEqTrd p (fgk-cc-chain (ws-subst e (list (hd vs)) (list (hd vs2))) (tl vs) (tl vs2) n {i + 1})))))
+  -- introduce one set variable per `ws_isSet` proof `ps[k]` (a proof at depth 0, lifted to depth `k - 1`)
+  (def (fgk-intro ps body k) (if (null? ps) body
+    (list 'Lmpd (irt-up {k - 1} (hd ps)) (list 'sem_eexd (list 'exp (fgk-intro (tl ps) body {k + 1}))))))
+};
+
+--| A world given by a set variable may be renamed
+theorem fgk_stW (s s2 h m: set): $ s =s s2 -> (state_table s h m <-> state_table s2 h m) $ =
+  (fresh '(!! exeqd g @ !! exeqd t @ aneq1d opOut));
+theorem fgk_tcW (s s2 h i x: set): $ s =s s2 -> (table_cell s h i x <-> table_cell s2 h i x) $ =
+  (fresh '(!! exeqd t @ aneq1d fgk_stW));
+theorem fgk_clW (w w2: set) (H I X: class): $ w =s w2 -> (fe_cl w H I X <-> fe_cl w2 H I X) $ =
+  (fresh '(!! exeqd h @ !! exeqd i @ !! exeqd x @ aneq2d fgk_tcW));
+theorem fgk_cellsW (V P H E: class) (w w2: set): $ w =s w2 -> (fe_cells V P H E w <-> fe_cells V P H E w2) $ =
+  (fresh '(!! exeqd h @ !! exeqd t @ aneq2d @ !! aleqd i @ imeq2d @ !! exeqd x @ aneq1d fgk_tcW));
+theorem fgk_bitsW (V B: class) (w w2: set): $ w =s w2 -> (fe_bits V B w <-> fe_bits V B w2) $ =
+  (fresh '(!! exeqd h @ aneq2d @ !! aleqd i @ !! aleqd x @ imeq2d @ imeq1d fgk_tcW));
+theorem fgk_worldW (V P B: class) (w w2: set): $ w =s w2 -> (fe_world V P B w <-> fe_world V P B w2) $ =
+  (fresh '(aneqd (aneqd (aneqd (aneqd (aneqd (aneqd (aneqd (aneqd (aneqd fgk_cellsW fgk_cellsW) fgk_cellsW) fgk_cellsW)
+    fgk_cellsW) fgk_cellsW) fgk_cellsW) fgk_cellsW) fgk_cellsW) fgk_bitsW);
+theorem fgk_segW (A K Bs: class) (w w2: set): $ w =s w2 -> (fg_seg w A K Bs <-> fg_seg w2 A K Bs) $ =
+  (fresh '(aneq2d @ !! aleqd i @ !! aleqd j @ imeq2d @ imeq2d @ imeq2d fgk_clW));
+
+--| Congruences
+theorem fgk_cfgEq (C Sp Fp Cp U C2 Sp2 Fp2 Cp2 U2 W: class): $ C = C2 -> Sp = Sp2 -> Fp = Fp2 -> Cp = Cp2 -> U = U2 ->
+  fe_cfg C Sp Fp Cp U W = fe_cfg C2 Sp2 Fp2 Cp2 U2 W $ =
+  (fresh (irt-expn 5 (fgk-cc-chain '(fe_cfg C Sp Fp Cp U W) '(C Sp Fp Cp U) '(C2 Sp2 Fp2 Cp2 U2) 5 1)));
+theorem fgk_cfgW (C Sp Fp Cp U W W2: class): $ W = W2 -> fe_cfg C Sp Fp Cp U W = fe_cfg C Sp Fp Cp U W2 $ =
+  (fresh (ws-cc '(fe_cfg C Sp Fp Cp U W) 'W));
+theorem fgk_regsEq (A B C D A2 B2 C2 D2: class): $ A = A2 -> B = B2 -> C = C2 -> D = D2 ->
+  (fe_regs A B C D <-> fe_regs A2 B2 C2 D2) $ =
+  (fresh (irt-expn 4 (fgk-cw-chain '(fe_regs A B C D) '(A B C D) '(A2 B2 C2 D2) 4 1)));
+theorem fgk_rootEq (M C K Sp V Ls Fs U Fp Cp C2 K2 Sp2 V2 Ls2 Fs2 U2 Fp2 Cp2: class) (w: set):
+  $ C = C2 -> K = K2 -> Sp = Sp2 -> V = V2 -> Ls = Ls2 -> Fs = Fs2 -> U = U2 -> Fp = Fp2 -> Cp = Cp2 ->
+    (fg_root M w C K V Ls Fs U Sp Fp Cp <-> fg_root M w C2 K2 V2 Ls2 Fs2 U2 Sp2 Fp2 Cp2) $ =
+  (fresh (irt-expn 9 (fgk-cw-chain '(fg_root M w C K V Ls Fs U Sp Fp Cp) '(C K Sp V Ls Fs U Fp Cp)
+    '(C2 K2 Sp2 V2 Ls2 Fs2 U2 Fp2 Cp2) 9 1)));
+
+--| Root introduction
+theorem fgk_relR0 {c k v ls fs u m sp fp cp w: set} (M B D S d: class):
+  $ S = ws_run c k v ls fs u m -> d = fe_cfg c sp fp cp u w -> fe_world word_V (fe_prog M) B w -> fe_regs sp fp cp u ->
+    fg_root M w c k v ls fs u sp fp cp -> fg_rel M B D S d $ =
+  (fresh '(exp @ exp @ exp @ exp ,(irt-iexs 11 '(iand anl (Lsyl orl anr)))));
+theorem fgk_relRoot {w: set} (M B D S C K Mm Sp: class):
+  $ ws_isSet C -> ws_isSet K -> ws_isSet Mm -> ws_isSet Sp -> S = ws_run C K bytes_empty mz mz mz Mm ->
+    fe_world word_V (fe_prog M) B w -> fe_regs Sp mz mz mz -> fg_root M w C K bytes_empty mz mz mz Sp mz mz ->
+    fg_rel M B D S (fe_cfg C Sp mz mz mz w) $ =
+  (let ([H (fn (j) (irt-up 11 (irt-pj 8 j)))] [E (fn (l) (irt-up {11 - l} 'anr))])
+  (let ([S (fn (l) (list 'Lsyl 'Teqcom (E l)))] [z '(La1i (ws_natSet pZeroNat))])
+  (fresh (irt-expn 8 (fgk-intro
+    (list (list 'sylc 'fgc_cfgSet (irt-pj 8 1) (irt-pj 8 7)) (irt-pj 8 1) (irt-pj 8 2) (irt-pj 8 3) (irt-pj 8 4) z z z z z z)
+    (list 'mpbid (list 'Lsyl 'fgc_relCong (E 1))
+      (irt-app 'fgk_relR0
+        (list 'mEqTrd (H 5) (list 'ws_runEqd (S 2) (S 3) (S 6) (S 7) (S 8) (S 9) (S 4)))
+        (list 'mEqTrd (E 1) (irt-app 'fgk_cfgEq (S 2) (S 5) (S 10) (S 11) (S 9)))
+        (H 6)
+        (list 'mpbid (irt-app 'fgk_regsEq (S 5) (S 10) (S 11) (S 9)) (H 7))
+        (list 'mpbid (irt-app 'fgk_rootEq (S 2) (S 3) (S 5) (S 6) (S 7) (S 8) (S 9) (S 10) (S 11)) (H 8))))
+    1)))));
+
+--| Host arguments in the stack table as an operand segment
+theorem fgk_w64z: $ ws_w64 mz $ = '(mpbi (ax_mp fe_czMz fgc_w64Cong) fer_w64z);
+theorem fgk_w64one: $ ws_w64 (ms mz) $ = '(mpbi (ax_mp fe_c1Ms fgc_w64Cong) fer_w64u);
+theorem fgk_repWord (T K X: class): $ fe_rep T K X -> X = fg_word T K $ =
+  '(eori (mEqTrd anr (opsSym (mEqTrd (Lsyl fgl_sWordT anl) (La1i fg_word32))))
+    (mEqTrd anr (opsSym (mEqTrd (Lsyl fgl_sWordT anl) (La1i fg_word64)))));
+theorem fgk_repTy (T K X: class): $ fe_rep T K X -> T = mz \/ T = ms mz $ = '(eori (Lsyl orl anl) (Lsyl orr anl));
+theorem fgk_segOne (G: wff) (w: set) (T K: class) (hst: $ G -> fg_stk T K $)
+  (hT: $ G -> T = seq_cons (ws_at T mz) bytes_empty $) (hts: $ G -> ws_isSet (ws_at T mz) $)
+  (hcl: $ G -> fe_cl w fe_hOS mz (fg_word (ws_at T mz) (ws_at K mz)) $): $ G -> fg_seg w T K mz $ =
+  (let ([ni '(Lsyl indNatCv (Lsyl anll anr))] [nj '(Lsyl indNatCv (Lsyl anlr anr))]
+        [len '(mEqTrd (Lsyl fg_stkLen hst) (mEqTrd (Lsyl ws_lenEq hT)
+          (Lsyl ws_lenOf (sylc ws_consSeq (Lsyl ws_univ hts) (La1i (! seq_emptySeq seq_univ))))))])
+  (let ([s2 '(mpbid (sylc pPeano2 (sylc pAddNat ,ni ,nj) (La1i pZeroNat))
+          (mEqTrd (opsSym (DaddS1 ,ni ,nj)) (mEqTrd (Lsyl anr anr) (anwl ,len))))])
+  (let ([i0 '(fgl_sAddZeroL ,ni ,nj ,s2)] [j0 '(fgl_sAddZeroL ,nj ,ni (mEqTrd (Daddcom ,nj ,ni) ,s2))])
+  (fresh '(fgl_sSegI hst ,(irt-app 'fgl_sClEq '(anwl hcl) '(mEqTrd (Taddeq2d ,j0) (Dadd02 (La1i pZeroNat)))
+    '(sylc fgl_sWordEq (sylc ws_atEq (La1i mEqId) ,i0) (sylc ws_atEq (La1i mEqId) ,i0))))))));
+theorem fgk_stackSeg (G: wff) (T K: class) (sp w: set) (hst: $ G -> fg_stk T K $) (hs: $ G -> fe_stack T K sp w $):
+  $ G -> fg_seg w T K mz /\ sp = ws_len K /\ ws_w64 sp $ =
+  (let ([b (fn (i) (list 'Lsyl (irt-pj 7 i) 'anr))])
+  (let ([hts (list 'Lsyl 'fgl_sTySet (list 'Lsyl 'fgk_repTy (b 7)))])
+  (let ([cellx (irt-iexs 3 (irt-iands (b 1) (b 2) '(La1i mEqId) (b 6)))]
+        [len (list 'mEqTrd '(Lsyl fg_stkLen (anwl hst)) (list 'mEqTrd (list 'Lsyl 'ws_lenEq (b 3))
+          (list 'Lsyl 'ws_lenOf (list 'sylc 'ws_consSeq (list 'Lsyl 'ws_univ hts) '(La1i (! seq_emptySeq seq_univ))))))])
+  (fresh (list 'Lmpd 'hs (list 'eord
+    '(exp @ iand (iand (mpbird (bitrd (Lsyl fgb_segA (Lsyl anll anr)) (Lsyl fgc_segK (Lsyl anlr anr))) (La1i fg_segNil))
+        (mEqTrd (Lsyl anr anr) (opsSym (mEqTrd (Lsyl ws_lenEq (Lsyl anlr anr)) (La1i ws_lenEmpty)))))
+      (mpbird (Lsyl fgc_w64Cong (Lsyl anr anr)) (La1i fgk_w64z)))
+    (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'exp (irt-iands
+      (list 'fgk_segOne '(anwl hst) (b 3) hts
+        (irt-app 'fgl_sClEq cellx '(La1i mEqId) (list 'opsSym (list 'Lsyl 'fgk_repWord (b 7)))))
+      (list 'mEqTrd (b 5) (list 'opsSym len))
+      (list 'mpbird (list 'Lsyl 'fgc_w64Cong (b 5)) '(La1i fgk_w64one)))))))))))));
+
+--| The initial memory of a valid module that fits is a set
+theorem fgk_imgSet (M: class): $ ws_valid M -> ws_fits M -> ws_isSet (ws_image (ws_data M) (ws_memSize M)) $ =
+  (let ([ds '(sylc seq_widen (Lsyl (bi1i seq_bytes) anr) (iald (La1i (La1i seq_univAt))))])
+  (let ([nn (list 'Lsyl 'seq_nat ds)] [ln (list 'Lsyl 'ws_lenOf ds)])
+  (let ([fits (list 'mpbid (list 'sylc 'ws_leCong ln '(La1i mEqId)) '(Lsyl anr anl))])
+  (let ([nZ (list 'sylc 'fgl_leNatR nn fits)] [nd '(Lsyl indNatCv (Lsyl anl anr))])
+  (let ([e2 (list 'mpbid (list 'sylc 'pPeano2 (list 'sylc 'pAddNat (list 'anwl nn) nd) (list 'anwl nZ))
+          (list 'mEqTrd (list 'opsSym (list 'DaddS1 (list 'anwl nn) nd)) '(Lsyl anr anr)))])
+  (let ([mi (list 'opsSym (list 'mEqTrd (list 'Lsyl 'ws_minusEqN (list 'anwl ln))
+          (irt-app 'ws_minusOf (list 'anwl nn) nd e2)))])
+  (fresh (list 'exp (list 'Lmpd (list 'Lsyl (irt-pj 5 3) 'anl) (list 'sem_eexd (list 'exp
+    (list 'Lmpd fits (list 'sem_eexd (list 'exp
+      (list 'Lsyl 'ws_seqSet (list 'sylc 'ws_appSeq (list 'anwl ds)
+        (list 'mpbid (list 'Lsyl 'seq_ofCong (list 'Lsyl 'ws_repEq mi)) (list 'Lsyl 'ws_repSeqZ nd))))))))))))))))));
+
+--| The entry block
+theorem fgk_hasEntry (M: class): $ fe_has (fe_prog M) fe_aEntry fe_S0 $ =
+  (fev-by '(sv_blkIn _ _ _ (Lsyl (bi2i fev_progAt) (Lsyl orl (Lsyl orl (Lsyl orl orr))))));
+theorem fgk_aeSet: $ ws_isSet fe_aEntry $ = (fresh '(ax_mp ir_czIsSet (ax_mp ir_czIsSet ir_pairIsSet)));
+theorem fgk_entGo {o e: set} (G: wff) (M B D X C: class) (c: set)
+  (hh: $ G -> yHas (ir_dom (fe_prog M)) c $) (hr: $ G -> (yRun (ir_den word_V (fe_prog M)) c o <-> fe_go o C) $)
+  (hc: $ G -> ws_isSet C $) (hS: $ G -> fg_rel M B D X C $):
+  $ G -> ~ yBad (ir_machine word_V (fe_prog M)) (ir_dom (fe_prog M)) c /\ A. o (yRun (ir_machine word_V (fe_prog M)) c o ->
+    E. e (yJc o e /\ fg_rel M B D X e) \/ (fe_exit word_V c1 o /\ X = ws_bounds mz)) $ =
+  (focus
+    (have 'hm $ G -> A. o (yRun (ir_machine word_V (fe_prog M)) c o <-> fe_go o C) $
+      '(iald @ bitrd (La1i @ ax_mp fe_validProg fe_machRun) hr))
+    (fresh '(iand (sem_orN (sem_orN (Lsyl notnot1 hh) (nexd @ sylibr notan2 @ syld (bi1d @ Lsyl eal hm) (La1i fek_goNotU)))
+        (Lsyl notnot1 @ Lmpd (Lsyl fgc_goEx hc) @ eximd @ bi2d @ Lsyl eal hm))
+      (iald @ syld (bi1d @ Lsyl eal hm) @ syl6 orl @ fgc_goJ @ exp @ mpbird (Lsyl fgc_relCong anr) (anwl hS)))))
+theorem fgk_entTrap {o e: set} (G: wff) (M B D X: class) (c: set)
+  (hh: $ G -> yHas (ir_dom (fe_prog M)) c $) (hr: $ G -> (yRun (ir_den word_V (fe_prog M)) c o <-> fe_exit word_V c1 o) $)
+  (hS: $ G -> X = ws_bounds mz $):
+  $ G -> ~ yBad (ir_machine word_V (fe_prog M)) (ir_dom (fe_prog M)) c /\ A. o (yRun (ir_machine word_V (fe_prog M)) c o ->
+    E. e (yJc o e /\ fg_rel M B D X e) \/ (fe_exit word_V c1 o /\ X = ws_bounds mz)) $ =
+  (focus
+    (have 'hm $ G -> A. o (yRun (ir_machine word_V (fe_prog M)) c o <-> fe_exit word_V c1 o) $
+      '(iald @ bitrd (La1i @ ax_mp fe_validProg fe_machRun) hr))
+    (fresh '(iand (sem_orN (sem_orN (Lsyl notnot1 hh) (nexd @ sylibr notan2 @ syld (bi1d @ Lsyl eal hm) (La1i fgc_exitNotU)))
+        (Lsyl notnot1 @ Lmpd (La1i (ax_mp (ax_mp mEqId orl) fgc_exitEx)) @ eximd @ bi2d @ Lsyl eal hm))
+      (iald @ syld (bi1d @ Lsyl eal hm) @ exp @ Lsyl orr @ iand anr (anwl hS)))));
