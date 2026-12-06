@@ -535,10 +535,10 @@ def data_section(w, sl, lay):
         # the prefix chain
         start = 0 if V is None else 192
         if V is None:
-            w(f"theorem xs_DP0 {H}: $ xg_dpre (bk_DV xs_L {D}) mz = xc_d0 $ = 'xg_dpreZero;")
+            w(f"theorem xs_DP0 (BT: class): $ xg_dpre (bk_DV xs_L {D}) mz = xc_d0 $ = 'xg_dpreZero;")
         for n in range(start, 192 if V is None else 208):
             v = cells[n][1]
-            prev = f'(xs_DP{n} sBT src)' if n < 192 else (f'xs_DP{V}_{n}' if n > 192 else f'(xs_DP{n} xs_sBT{V} xs_srcB{V})')
+            prev = (f'(xs_DP{n} sBT src)' if n else 'xs_DP0') if n < 192 else (f'xs_DP{V}_{n}' if n > 192 else f'(xs_DP{n} xs_sBT{V} xs_srcB{V})')
             val = (f'(xs_V{n} sBT src)' if VUSE[n] else f'(xs_V{n} src)') if n < 192 else f'xs_V{V}_{n}'
             tgt = f'xc_d{n + 1}' if n + 1 <= 199 else f'xc_d{V}_{n + 1}'
             pf = (f"(Teqtr (xg_dpreCong (Teqcom (SUC {n}))) (Teqtr (xg_dpreSucc (NAT {n}) (mpbir (bNatCong {val}) (NAT {v})) "
@@ -560,13 +560,13 @@ def code_chain(w, sl):
     E = 'bk_E xs_L (xs_D BT)'
     for d in range(len(sl.distinct)):
         w(f"theorem xs_Q{d}: $ bytes_seq xc_q{d} {num(10)} $ = (xg-seq 'xc_q{d});")
-    w(f"theorem xs_K0 {H}: $ xg_pre ({E}) mz = xc_k0 $ = 'xg_preZero;")
+    w(f"theorem xs_K0 (BT: class): $ xg_pre ({E}) mz = xc_k0 $ = 'xg_preZero;")
     w("theorem xs_KS0: $ bytes_seq xc_k0 mz $ = 'bytes_emptySeq;")
     for k, uses in sl.out:
         d = sl.distinct[sl.slots[k]]
         S = f'(xs_S{k} sBT src)' if uses else f'(xs_S{k} src)'
         pf = (f"(Teqtr (xg_preCong (Teqcom (SUC {k}))) (Teqtr (xg_preSucc (NAT {k}) (mpbir (wrW_seqCongM {S}) xs_Q{d})) "
-              f"(Teqtr (xi_k_bytes_cat_0 (xs_K{k} sBT src)) (Teqtr (xi_k_bytes_cat_1 (MUL 10 {k})) (xi_k_bytes_cat_2 {S})))))")
+              f"(Teqtr (xi_k_bytes_cat_0 {f'(xs_K{k} sBT src)' if k else 'xs_K0'}) (Teqtr (xi_k_bytes_cat_1 (MUL 10 {k})) (xi_k_bytes_cat_2 {S})))))")
         w(f"theorem xs_K{k + 1} {H}: $ xg_pre ({E}) {num(k + 1)} = xc_k{k + 1} $ = (xg-pf '{pf});")
         w(f"theorem xs_KS{k + 1}: $ bytes_seq xc_k{k + 1} {num(10 * k + 10)} $ = (xg-pf '(mpbi (xSqCong (ADD {10 * k} 10)) "
           f"(bytes_catSeq xs_KS{k} xs_Q{d})));")

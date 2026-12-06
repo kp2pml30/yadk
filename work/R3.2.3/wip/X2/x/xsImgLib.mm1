@@ -129,6 +129,3 @@ theorem xs_eMovII (G X B0 B1 W: class) (h0: $ a64_rex mz (bk_hi G) = B0 $) (h1: 
 theorem xs_e3I (B C D B2 D2: class) (hb: $ B = B2 $) (hd: $ D = D2 $): $ bk_e3 B C D =
   bytes_cat (bytes_cat (bytes_cat (bytes_one B2) u1 (bytes_one C)) u2 (bytes_one D2)) (Tb1 u1) (bk_pad (Tb1 (Tb1 u1))) $ =
   '(xi_k_bytes_cat_0 (Teqtr (xi_k_bytes_cat_0 (xi_k_bytes_cat_0 (xi_k_bytes_one_0 hb))) (xi_k_bytes_cat_2 (xi_k_bytes_one_0 hd))));
---| A numeral evaluation test
-theorem xs_evTest: $ wr_lo (wr_hi (pAdd (pMul u8 x_rdi) (a64_rex mz (bk_hi x_rcx)))) = mz $ =
-  (xs-pf (xg-pre '(EV (wr_lo (wr_hi (pAdd (pMul (u8) (x_rdi)) (a64_rex (mz) (bk_hi (x_rcx)))))))));

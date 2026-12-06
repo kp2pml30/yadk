@@ -654,6 +654,30 @@ theorem bkP4_jc (L N A Q E: class) (i: set): $ word_below (bk_len A) i ->
           (list 'aneqd (QC AN) (EC 'bkLc_k_bk_eSt_1 (list 'Lsyl 'bkLc_k_bk_ca_1 TI))))])
   (fresh (bkE 2 (list '!! 'put 't (list 'exp (list 'iand (list 'mpbird '(Lsyl xBelowIdx anl) (H 1))
     (list 'mpbird CONG (H 2))))))))));
+--| Argument `i` of a supported jump: its frame cell is below `2^31`, and the value read there is its `bk_jarg`
+theorem bkP4_k_rd1 (M X Xc Yc: class): $ Xc = Yc -> (a64_rd M Xc X <-> a64_rd M Yc X) $ = (bkLc-cong 'a64_rd 1);
+do {
+  -- context `(hyps /\ i + 1 + k8 = len S ..) /\ (nth a i y /\ nth S k8 p8) /\ arg y p8` from `bkS_jQ` (hyp 1), `i < len a` (hyp 2)
+  (def (bkP4-jI n body) (let ([jq (sH n 1)] [wb (sH n 2)])
+    (let ([WBS (list 'mpbid (list 'Lsyl 'xBelowBound (list 'Lsyl 'bkS_listLen (list 'Lsyl 'anll jq))) wb)])
+    (list 'Lmpd (sApp 'bkS_fslot '(La1i bkL_lenNat) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl WBS)) (list 'Lsyl 'anr WBS)) (sElim '(k8)
+      (list 'Lmpd (list 'Lmpd '(Lsyl anrl anr) (list 'Lmpd (list 'Lsyl WBS 'anl) (list 'Lsyl 'eal (list 'Lsyl 'eal (list 'Lsyl 'anr (sUp 1 jq))))))
+        (sElim '(y p8) body)))))))
+  (def bkP4-jXE '(Lsyl bkLc_k_bk_xa_2 (Lsyl bkS_nthAt (Lsyl anll anr))))
+};
+theorem bkP4_jXa (L D J M T: class) (a S: set) {i: set}: $ bkS_jQ L J M T a S -> word_below (bk_len a) i -> bk_ok L D ->
+  ~ paLT bk_fs (bk_en L J M T) ->
+  pNat (bk_xa L (bk_en L J M T) (bk_at a i)) /\ paLT (bk_xa L (bk_en L J M T) (bk_at a i)) u80000000 $ =
+  (let ([XY (bkS_nApp 'bkK_xaLt (list (sUp 2 (sH 4 3)) '(Lsyl anr anr) (sUp 2 (sH 4 4))))])
+  (fresh (sExps 4 (bkP4-jI 4 (list 'iand (list 'mpbird (list 'Lsyl 'bNatCong bkP4-jXE) (list 'Lsyl 'anl XY))
+    (list 'mpbird (list 'Lsyl 'word_ltCongL bkP4-jXE) (list 'Lsyl 'anr XY)))))));
+theorem bkP4_jArgX (L D J M T: class) (a S g m x2: set) {i: set}: $ bkS_jQ L J M T a S -> word_below (bk_len a) i ->
+  bk_frame L D J M T g m -> a64_rd m (bk_xa L (bk_en L J M T) (bk_at a i)) x2 -> bk_jarg L D S a g i x2 $ =
+  (let ([RD (list 'mpbid (list 'Lsyl 'bkP4_k_rd1 (list 'anwl bkP4-jXE)) (sUp 3 (sH 4 4)))])
+  (fresh (sExps 4 (bkP4-jI 4 (list 'Lmpd (sApp 'bkS_jArgF (sUp 2 (sH 4 3)) '(Lsyl anr anr)) (sElim '(u9)
+    (bkP4-iexs '(y u9 k8 p8) (list 'iand (list 'iand '(Lsyl anll (Lsyl anr anl)) '(Lsyl anl anr))
+      (list 'iand (list 'iand '(Lsyl anrl (Lsyl anr (Lsyl anl anl))) '(Lsyl anlr (Lsyl anr anl)))
+        (list 'sylc 'bk_rdFun RD '(Lsyl anrr anr)))))))))));
 --| The phases of a jump. Hypotheses: 1 ok, 2 configuration, 3 state, 4 memory, 5 rip, 6 slot index, 7-8 position,
 --| 9 node, 10 target argument, 11 source, 12 some frame, 13 world, 14 target value, 15 the phase, then the phase facts
 do {
