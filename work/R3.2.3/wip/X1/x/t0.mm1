@@ -1,2 +1,0 @@
-import "xsLib.mm1";
-do { (display (->string (xs-ballFrom 'xs_b0 0 'i '(wceq (cv i) (cv i)) '(q0 q1 q2 q3)))) };

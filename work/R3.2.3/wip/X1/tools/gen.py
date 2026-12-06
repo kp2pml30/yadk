@@ -174,8 +174,9 @@ def data_variant(w, prog, V):
     m = re.search(r'def xc_D' + str(V) + r': class = \$(.*?)\$;', prog, re.S)
     bt = mmterm.parse(m[1].replace('xc_', 'xs_'))[1]
     DV = f'xs_D{V}'
-    sBT = f'(ISS {sx(bt)})'
     w(f'--| Data `{DV}`')
+    w(f"theorem xs_sBT{V}: $ ir_isSet {show(bt)} $ = (xs-pf '(ISS {sx(bt)}));")
+    sBT = f'xs_sBT{V}'
     w(f"theorem xs_dk{V}: $ bk_dk {DV} = u4 $ = (xs-pf '(xi_fst (ISS (u4)) (ir_pairIsSet (ISS {sx(P)}) (xs_dts0 {sBT}))));")
     w(f"theorem xs_dp{V}: $ bk_dp {DV} = {show(P)} $ = (xs-pf '(Teqtr (xi_k_bk_fst_0 (xi_snd (ISS (u4)) "
       f"(ir_pairIsSet (ISS {sx(P)}) (xs_dts0 {sBT})))) (xi_fst (ISS {sx(P)}) (xs_dts0 {sBT}))));")
@@ -216,8 +217,10 @@ def data_variant(w, prog, V):
             else:
                 assert show(x) == 'mz', x
                 val = 'xs_vEnd'
-            cq.append(f'(xs_cellV (mpbir (xi_k_bk_nth_0 (xs_tc{r} {sBT})) (NTH ({cels}) {i})) (ISS {sx(x)}) (ISS {sx(e)}) '
-                      f'(xs_te{r} {sBT}) {val})')
+            w(f"theorem xs_ce{V}_{r}_{i}: $ E. x E. t ((bk_nth (bk_tc {DV} {num(r)}) {num(i)} x /\\ t = bk_te {DV} {num(r)}) /\\ "
+              f"ir_val word_V (bk_prog xs_L) t x) $ = (xs-pf '(xs_cellV (mpbir (xi_k_bk_nth_0 (xs_tc{r} {sBT})) (NTH ({cels}) {i})) "
+              f"(ISS {sx(x)}) (ISS {sx(e)}) (xs_te{r} {sBT}) {val}));")
+            cq.append(f'xs_ce{V}_{r}_{i}')
         PC = (f"(wex x (wex t (wa (wa (bk_nth (bk_tc ({DV}) {snum(r)}) (cv i) (cv x)) (wceq (cv t) (bk_te ({DV}) {snum(r)}))) "
               f"(ir_val (word_V) (bk_prog xs_L) t x))))")
         CELLS = f"(xs_ballK (Teqcom xs_nc{V}) (BALL i {PC} {' '.join(cq)}))"
@@ -225,7 +228,14 @@ def data_variant(w, prog, V):
                 f"(A. s (word_below (bk_nt {DV}) s -> bk_th {DV} {num(r)} = bk_th {DV} s -> {num(r)} = s) /\\ "
                 f"A. i (word_below (bk_ncell {DV}) i -> E. x E. t ((bk_nth (bk_tc {DV} {num(r)}) i x /\\ t = bk_te {DV} {num(r)}) /\\ "
                 f"ir_val word_V (bk_prog xs_L) t x)))")
-        w(f"theorem xs_tb{V}_{r}: $ {stmt} $ = (xs-pf '(iani (iani {VTY} {LIST}) (iani {DIST} {CELLS})));")
+        s1, rest = stmt.split(' /\\ (A. s', 1)
+        s2, s3 = ('(A. s' + rest).split(' /\\\nA. i', 1) if '\n' in rest else ('(A. s' + rest).split(' /\\ A. i', 1)
+        s2 = s2[1:]
+        s3 = 'A. i' + s3[:-1]
+        w(f"theorem xs_tv{V}_{r}: $ {s1} $ = (xs-pf '(iani {VTY} {LIST}));")
+        w(f"theorem xs_td{V}_{r}: $ {s2} $ = (xs-pf '{DIST});")
+        w(f"theorem xs_tc{V}_{r}: $ {s3} $ = (xs-pf '{CELLS});")
+        w(f"theorem xs_tb{V}_{r}: $ {stmt} $ = '(iani xs_tv{V}_{r} (iani xs_td{V}_{r} xs_tc{V}_{r}));")
         tqs.append(f'xs_tb{V}_{r}')
     PR = (f"(wa (wa (bk_valTy (bk_te ({DV}) (cv r))) (bk_list (bk_tc ({DV}) (cv r)) (bk_ncell ({DV})))) "
           f"(wa (wal s (wi (word_below (bk_nt ({DV})) s) (wi (wceq (bk_th ({DV}) (cv r)) (bk_th ({DV}) (cv s))) (wceq (cv r) (cv s))))) "

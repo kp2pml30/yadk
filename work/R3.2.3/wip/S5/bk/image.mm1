@@ -275,11 +275,81 @@ theorem bkI_cellByte (L D: class) {c: set} (J: class): $ bk_ok L D -> word_below
     (list 'aneqd (list 'Lsyl 'wrW_fetchCong AJ) (list 'Teqeqd (list 'Lsyl 'wrW_byteCong AJ) '(Lsyl x_atCong (opsSym anrr))))
     INNER))))))))))))));
 
+--| The octets of the slots: octet `i` of the code is at `bk_base + i` in every memory that keeps the code
+theorem bkI_caOff2 (L D: class): $ bk_ok L D ->
+  x_offset (bk_ca L mz) = pAdd (pAdd x_elf78 (wr_off bk_T0 u1)) (pMul bk_ten (bk_total L)) $ =
+  (let ([nE '(sylc pAddNat (La1i x_elf78Nat) (Lsyl wrW_offNNat bkI_wok))] [nT '(sylc pMulNat (La1i bkL_tenNat) (La1i bkL_totalNat))])
+  (let ([CA0 (list 'mEqTrd '(La1i (Taddeq2 (Tmul0 tu8))) (list 'Dadd02 (list 'sylc 'pAddNat (list 'sylc 'pAddNat '(La1i tu400000) nE) nT)))])
+  (list 'mEqTrd (list 'Lsyl 'wrW_offsetCong (list 'mEqTrd CA0 (list 'Daddass '(La1i tu400000) nE nT)))
+    (list 'Lsyl 'x_offsetAddr (list 'sylc 'pAddNat nE nT)))));
+theorem bkI_tenLt (K N J: class): $ pNat K -> paLT K N -> pNat J -> paLT J bk_ten ->
+  paLT (pAdd (pMul bk_ten K) J) (pMul bk_ten N) $ =
+  (let ([(u p) (list 'Lsyl p 'anl)] [n10 '(La1i bkL_tenNat)])
+  (let ([nK (u (iH 4 1))] [nJ (u (iH 4 3))] [ltJ (u (iH 4 4))] [nd '(Lsyl indNatCv anrl)])
+  (let ([n10K (list 'sylc 'pMulNat n10 nK)])
+  (let ([S1 (list 'bkS_Tsyl3 'wrW_ltAddL nJ n10K ltJ)] [E (list 'opsSym (list 'DmulS2 n10 nK))]
+        [EQ (list 'mEqTrd (list 'opsSym (list 'Dmuladd n10 (list 'Lsyl 'pSuccNat nK) nd)) '(Tmuleq2d anrr))])
+  (fresh (iExps 4 (list 'Lmpd (iH 4 2) (sElim '(d) (list 'bkS_Tsyl3 'wrW_ltLe (list 'sylc 'pAddNat n10K nJ)
+    (list 'mpbid (list 'Lsyl 'ordLtCongR E) S1) (list 'word_leI (list 'sylc 'pMulNat n10 nd) EQ))))))))));
+theorem bkI_codeOct (L D: class) (m: set) {i b: set}: $ bk_ok L D -> bk_mem L D m -> paLT i (pMul bk_ten (bk_total L)) ->
+  bytes_at (bk_code L D) i b -> x_fetch m (pAdd bk_base i) /\ x_byte m (pAdd bk_base i) = b $ =
+  (let ([(h k) (iH 4 k)])
+  (let ([wok (list 'Lsyl 'bkI_wok (h 1))])
+  (let ([XSEQ (list 'Lsyl 'anrl wok)] [nOff (list 'Lsyl 'wrW_offNNat wok)])
+  (let ([BB (list 'sylc 'bytes_bound XSEQ (h 4))])
+  (let ([ni (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (list 'Lsyl 'anl BB)))] [LT (list 'Lsyl 'anr (list 'Lsyl 'anl BB))])
+  (let ([nOI (list 'sylc 'pAddNat nOff ni)] [nEO (list 'sylc 'pAddNat '(La1i x_elf78Nat) nOff)])
+  (let ([nQ (list 'sylc 'pAddNat '(La1i x_elf78Nat) nOI)] [WD (iApp 'wr_data wok ni LT)]
+        [E4 (list 'mEqTrd (list 'Daddass '(La1i tu400000) nEO ni) (list 'Taddeq2d (list 'Daddass '(La1i x_elf78Nat) nOff ni)))])
+  (let ([XQ (list 'mEqTrd (list 'opsSym (list 'Lsyl 'x_atMapped nQ)) (list 'mEqTrd (list 'Lsyl 'wrW_byteCong (list 'opsSym E4))
+          (list 'mEqTrd (list 'Lsyl 'anr WD) (list 'sylc 'x_atRead XSEQ (h 4)))))]
+        [QLT (iApp 'wrW_ltAddL nOI '(La1i x_elf78Nat) (iApp 'wrW_ltAddL ni nOff LT))]
+        [QOFF (list 'mpbird (list 'Lsyl 'ordLtCongR (list 'Lsyl 'bkI_caOff2 (h 1)))
+          (list 'mpbird (list 'Lsyl 'word_ltCongL (list 'opsSym (list 'Daddass '(La1i x_elf78Nat) nOff ni)))
+            (iApp 'wrW_ltAddL ni nEO (h 3))))]
+        [NE (list 'Lsyl 'bkI_ne68 (list 'Lmpd (list 'La1i (bkM-lt 68 120)) (list 'sylc 'wrW_ltAddR (list 'La1i (bkM-nat 68)) nOI)))])
+  (let ([R (iApp 'wrW_fetchAt (list 'Lsyl 'wr_imageSeq wok) nQ QLT '(La1i mEqId) XQ)])
+  (let ([MB (iApp 'bkI_mByte (h 1) (h 2) nQ QOFF NE (list 'Lsyl 'anl R) (list 'Lsyl 'anr R))])
+  (iExps 4 (list 'mpbird (list 'aneqd (list 'Lsyl 'wrW_fetchCong E4) (list 'Teqeqd (list 'Lsyl 'wrW_byteCong E4) '(La1i mEqId)))
+    MB))))))))))));
+--| A slot whose table entry is a 10-octet sequence is fetchable at its address
+theorem bkI_slotOct (L D: class) (m: set) {k: set}: $ bk_ok L D -> bk_mem L D m -> word_below (bk_total L) k ->
+  bytes_seq (x_at (bk_E L D) k) bk_ten -> bk_slot m (bk_addr k) (x_at (bk_E L D) k) $ =
+  (let ([(g n) (list 'Lsyl (iH 4 n) 'anl)] [(u p) (list 'Lsyl p 'anl)] [(u2 p) (list 'Lsyl p '(Lsyl anl anl))])
+  (let ([nk (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (g 3)))] [ltk (list 'Lsyl 'anr (g 3))]
+        [nj '(Lsyl indNatCv (Lsyl anl anr))] [ltj '(Lsyl anr anr)] [SEQ (g 4)])
+  (let ([n10k (list 'sylc 'pMulNat '(La1i bkL_tenNat) nk)])
+  (let ([nI (list 'sylc 'pAddNat n10k nj)])
+  (let ([CA (list 'mpbird '(La1i (!! bkI_codeAt k j c8)) (list 'orld (list 'Lsyl '(!! iex k) (list 'Lsyl '(!! iex j)
+          (list 'iand (list 'iand (u2 (g 3)) (u2 'anr)) (list 'iand '(opsSym anrr) '(Lsyl anr anl)))))))]
+        [LT10 (list 'mpbird '(Lsyl word_ltCongL anrr) (u2 (iApp 'bkI_tenLt nk ltk nj ltj)))]
+        [AE (list 'mEqTrd (u2 (list 'Daddass '(La1i bkL_baseNat) n10k nj)) '(Taddeq2d (opsSym anrr)))]
+        [XA (list 'sylc 'x_atRead (u2 SEQ) '(Lsyl anr anl))])
+  (let ([OCT (iApp 'bkI_codeOct (u2 (g 1)) (u2 (g 2)) LT10 CA)])
+  (let ([BODY (list '!! 'opsUseNat 'i9 (u nI) (list 'mpbird
+          (list 'aneqd (list 'Lsyl 'wrW_fetchCong AE) (list 'Teqeqd (list 'Lsyl 'wrW_byteCong AE) XA)) OCT))])
+  (fresh (iExps 4 (list '!! 'iald 'j (list 'exp (list 'Lmpd (list 'sylc '(!! bytes_total j b9) SEQ 'anr) (sElim '(b9) BODY)))))))))))));
+theorem bkI_slotP (m E Xc Yc: class): $ Xc = Yc -> (bk_slot m Xc E <-> bk_slot m Yc E) $ = (bkLc-cong 'bk_slot 1);
+theorem bkI_slotE (m P Xc Yc: class): $ Xc = Yc -> (bk_slot m P Xc <-> bk_slot m P Yc) $ = (bkLc-cong 'bk_slot 2);
+axiom bkI_insEx (L D: class) (j M T q: set) {e: set}: $ bk_ok L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M ->
+  word_below (bk_gl L j M) T -> word_below (bk_size L j M T) q -> E. e (bk_ins L D j M T q e /\ bytes_seq e bk_ten) $;
+
 --| FROZEN STUB (agent M): the image. Each `axiom` becomes a `pub theorem` with the same statement
 
 --| Every slot is a 10-octet sequence, fetchable at its address in every memory that keeps the image's code
-axiom bk_slotAt (L D: class) (m: set) (K: class): $ bk_ok L D -> bk_mem L D m -> pNat K -> paLT K (bk_total L) ->
-  bk_slot m (bk_addr K) (x_at (bk_E L D) K) /\ bytes_seq (x_at (bk_E L D) K) bk_ten $;
+pub theorem bk_slotAt (L D: class) (m: set) (K: class): $ bk_ok L D -> bk_mem L D m -> pNat K -> paLT K (bk_total L) ->
+  bk_slot m (bk_addr K) (x_at (bk_E L D) K) /\ bytes_seq (x_at (bk_E L D) K) bk_ten $ =
+  (let ([(c k) (list 'Lsyl (iH 4 k) 'anl)] [(p x) (list 'Lsyl x '(Lsyl anr anr))] [(u x) (list 'Lsyl x 'anl)])
+  (let ([wj (p 'anll)] [wM (p 'anlr)] [wT (p 'anrl)] [wq (p 'anrr)] [Keq '(Lsyl anl anr)] [src (list 'Lsyl 'anl (c 1))])
+  (let ([KE (list 'mEqTrd (list 'Lsyl 'x_atCong (u Keq)) (iApp 'bk_EAt (u src) (u wj) (u wM) (u wT) (u wq) '(Lsyl anl anr)))])
+  (let ([SEQK (list 'mpbird (list 'Lsyl 'wrW_seqCongM KE) '(Lsyl anr anr))])
+  (let ([S9 (iApp 'bkI_slotOct (u (u (c 1))) (u (u (c 2))) (list 'iand 'anrl (list 'mpbird '(Lsyl word_ltCongL anrr) (u (u (c 4)))))
+          (list 'mpbird '(Lsyl wrW_seqCongM (Lsyl x_atCong anrr)) (u SEQK)))])
+  (let ([B2 (list 'iand (list 'mpbid (list 'bitrd '(Lsyl bkI_slotP (Lsyl bkL_addrCong anrr)) '(Lsyl bkI_slotE (Lsyl x_atCong anrr))) S9)
+          (u SEQK))])
+  (let ([B1 (list '!! 'opsUseNat 'k9 (u (c 3)) B2)])
+  (fresh (iExps 4 (list '!! 'bkS_idxCases 'j9 'm9 't9 'q9 (iH 4 3) (iH 4 4)
+    (list 'Lmpd (iApp 'bkI_insEx (c 1) wj wM wT wq) (sElim '(e9) B1))))))))))));
 --| The image is an ELF with one RWX segment; the loaded memory keeps its code; data cell `C` holds its initial value
 pub theorem bk_imageMem (L D: class) (m: set): $ bk_ok L D -> m = bk_image L D -> bk_mem L D m $ =
   (let ([SQ '(mpbird (Lsyl wrW_seqCongM anr) (Lsyl bkI_seq anl))])

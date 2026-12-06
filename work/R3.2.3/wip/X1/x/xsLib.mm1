@@ -365,9 +365,9 @@ do {
   (def (xs-mem x l) (if (null? l) #f (if (== x (hd l)) #t (xs-mem x (tl l)))))
   (def (xs-is e) (let ([e (if (atom? e) (list e) e)]) (let ([f (hd e)])
     (if (== f 'ir_pair) (list 'ir_pairIsSet (xs-is (nth 1 e)) (xs-is (nth 2 e)))
-    (if (xs-mem f xs-isFex) (fex-is e)
-    (if (xs-mem f xs-isNum) (list 'xi_natSet (xs-cnat e)) (xs-is (sem-unfold f (tl e)))))))))
-  (def xs-isNum '(Tb0 Tb1 pAdd u1 u2 u4 u8 u10 u20 u40 u80 u100 u100000000))
+    (if (xs-mem f xs-isNum) (list 'xi_natSet (xs-cnat e))
+    (if (xs-mem f xs-isFex) (fex-is e) (xs-is (sem-unfold f (tl e)))))))))
+  (def xs-isNum '(mz cz ms cS c1 c2 pMul ws_n4 ws_n7 Tb0 Tb1 pAdd u1 u2 u4 u8 u10 u20 u40 u80 u100 u100000000))
   (def (xs-tail els) (if (null? els) '(cz) (list 'ir_pair (hd els) (xs-tail (tl els)))))
   (def (xs-dropn els k) (if {k = 0} els (xs-dropn (tl els) {k - 1})))
   (def (xs-drop els k) (if {k = 0} 'xi_drop0
