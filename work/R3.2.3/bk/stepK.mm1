@@ -1,0 +1,56 @@
+import "flow.mm1";
+
+--| Shared step lemmas for `stepMem`, `stepOp`, `stepCtl`, helper prefix `bkK_`
+
+--| Congruences of the fetch and `exit` definitions
+theorem bkK_k_x_at_0 (I Xc Yc: class): $ Xc = Yc -> x_at Xc I = x_at Yc I $ = (bkLc-cong 'x_at 0);
+do { (bkLc-lemma! 'x_at 'bkK_k_x_at_0 'x_atCong) };
+theorem bkK_k_x_offset_0 (Xc Yc: class): $ Xc = Yc -> x_offset Xc = x_offset Yc $ = (bkLc-cong 'x_offset 0);
+do { (bkLc-lemma! 'x_offset 'bkK_k_x_offset_0) };
+theorem bkK_k_x_len_0 (Xc Yc: class): $ Xc = Yc -> x_len Xc = x_len Yc $ = (bkLc-cong 'x_len 0);
+do { (bkLc-lemma! 'x_len 'bkK_k_x_len_0) };
+theorem bkK_k_x_byte_0 (A Xc Yc: class): $ Xc = Yc -> x_byte Xc A = x_byte Yc A $ = (bkLc-cong 'x_byte 0);
+theorem bkK_k_x_byte_1 (M Xc Yc: class): $ Xc = Yc -> x_byte M Xc = x_byte M Yc $ = (bkLc-cong 'x_byte 1);
+do { (bkLc-lemma! 'x_byte 'bkK_k_x_byte_0 'bkK_k_x_byte_1) };
+theorem bkK_k_x_rx_0 (A Xc Yc: class): $ Xc = Yc -> (x_rx Xc A <-> x_rx Yc A) $ = (bkLc-cong 'x_rx 0);
+theorem bkK_k_x_rx_1 (M Xc Yc: class): $ Xc = Yc -> (x_rx M Xc <-> x_rx M Yc) $ = (bkLc-cong 'x_rx 1);
+do { (bkLc-lemma! 'x_rx 'bkK_k_x_rx_0 'bkK_k_x_rx_1) };
+theorem bkK_k_x_fetch_0 (A Xc Yc: class): $ Xc = Yc -> (x_fetch Xc A <-> x_fetch Yc A) $ = (bkLc-cong 'x_fetch 0);
+theorem bkK_k_x_fetch_1 (M Xc Yc: class): $ Xc = Yc -> (x_fetch M Xc <-> x_fetch M Yc) $ = (bkLc-cong 'x_fetch 1);
+do { (bkLc-lemma! 'x_fetch 'bkK_k_x_fetch_0 'bkK_k_x_fetch_1) };
+theorem bkK_k_x_sysPrefix_0 (P Xc Yc: class): $ Xc = Yc -> (x_sysPrefix Xc P <-> x_sysPrefix Yc P) $ = (bkLc-cong 'x_sysPrefix 0);
+theorem bkK_k_x_sysPrefix_1 (M Xc Yc: class): $ Xc = Yc -> (x_sysPrefix M Xc <-> x_sysPrefix M Yc) $ = (bkLc-cong 'x_sysPrefix 1);
+do { (bkLc-lemma! 'x_sysPrefix 'bkK_k_x_sysPrefix_0 'bkK_k_x_sysPrefix_1) };
+--| `x_exitStep` follows the configuration
+theorem bkK_exitC (M M2 P P2 R R2 B: class): $ M = M2 -> P = P2 -> R = R2 -> (x_exitStep M P R B <-> x_exitStep M2 P2 R2 B) $ =
+  (let ([vs '((M (Lsyl anl anl)) (P (Lsyl anr anl)) (R anr))])
+  (fresh (bkE 3 (bkLc-w (sem-unfold 'x_exitStep '(M P R B)) vs))));
+
+theorem bkK_exitB (M P R: class) (a b: set): $ a =s b -> (x_exitStep M P R a <-> x_exitStep M P R b) $ =
+  '(Lsyl (aneq2d @ aneqd Teqeq2 (oreqd Teqeq1 Teqeq1)) (bi2i mSetEq));
+theorem bkK_al2ex {x: set} (a: wff x) (b: wff): $ A. x (a -> b) -> E. x a -> b $ =
+  '(exp @ Lsyl (!! eex x Lid) @ sylc exim anl anr);
+theorem bkK_cfgC (p r m tr a b: set): $ a =s b -> (a64_cfg p r m tr a <-> a64_cfg p r m tr b) $ =
+  (fresh '(!! exeqd x @ !! exeqd y @ aneq2d @ aneq2d pairEqOut));
+theorem bkK_invC (L D: class) (c0 tr a b: set): $ a =s b -> (bk_inv L D c0 tr a <-> bk_inv L D c0 tr b) $ =
+  (fresh '(!! exeqd p @ !! exeqd r @ !! exeqd m @ aneq1d bkK_cfgC));
+theorem bkK_okU (L D: class) (c0 tr p r m p2 r2 m2 t2: set) {t3: set}:
+  $ (a64_ins m p r p2 r2 m2 -> A. t3 (a64_cfg p2 r2 m2 tr t3 -> bk_inv L D c0 tr t3)) ->
+    a64_cfg p2 r2 m2 tr t2 /\ a64_ins m p r p2 r2 m2 -> bk_inv L D c0 tr t2 $ =
+  '(exp @ Lmpd (Lsyl anl anr) @ Lsyl (!! get t3 @ bi1d @ imeqd bkK_cfgC bkK_invC) @ Lmpd (Lsyl anr anr) anl);
+--| A configuration whose instruction is silent and keeps the invariant, and which is neither an `exit` nor a write
+theorem bkK_next (L D: class) (c0 tr p r m t: set) {t3 p2 r2 m2 b z d e: set}: $ a64_cfg p r m tr t ->
+  A. b ~ x_exitStep m p r b -> ~ E. p2 E. r2 E. b E. z E. d E. e x_emitStep m p r p2 r2 b z d e ->
+  A. p2 A. r2 A. m2 (a64_ins m p r p2 r2 m2 -> A. t3 (a64_cfg p2 r2 m2 tr t3 -> bk_inv L D c0 tr t3)) ->
+  bk_next L D c0 tr t $ =
+  (let ([cf (bkA 4 1)] [nx (bkA 4 2)] [ne (bkA 4 3)] [ok (bkA 4 4)])
+  (fresh (bkE 4 '(iand
+    (!! iald t2 @ exp @ Lmpd (sylc bk_stepCases (anwl ,cf) anr) @ eord
+      (exp @ Lmpd anr @ Lsyl (Lsyl (!! bkK_al2ex p2) @ alimi @ Lsyl (!! bkK_al2ex r2) @ alimi @
+        Lsyl (!! bkK_al2ex m2) @ alimi bkK_okU) (anwll ,ok))
+      (exp @ sylc absurd (anwll ,ne) anr))
+    (!! iald p3 @ !! iald r3 @ !! iald m3 @ !! iald u @ !! iald bit @ exp @ exp @ sylc absurd
+      (Lsyl (!! get b @ bi1d @ noteqd bkK_exitB) (anwll ,nx))
+      (mpbird (bkS_Tsyl3 bkK_exitC (Lsyl anrl (Lsyl anr (sylc bk_cfgInj (anwll ,cf) anlr)))
+          (Lsyl anl (sylc bk_cfgInj (anwll ,cf) anlr)) (Lsyl anl (Lsyl anr (sylc bk_cfgInj (anwll ,cf) anlr))))
+        anr))))));
