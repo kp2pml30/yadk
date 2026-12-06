@@ -1,5 +1,1 @@
-import "sCtlD.mm1";
-
---| TEMPORARY axiom: the frozen step statement, not yet proved
-axiom fg_sBr (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d ->
-  ws_code S = ws_cons (ws_inst ws_tBr I) R -> fg_ok M B D S d $;
+import "sCtlE.mm1";
