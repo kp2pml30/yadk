@@ -52,7 +52,7 @@ def fe_tAdd (R: class): class =
   $ ir_op (ir_fTable fe_hOS (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 c1) cz (ir_op ir_fSub64 (ir_pair ir_n2 (ir_pair cz cz)) (ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair ir_n2 (ir_pair cz cz)) (ir_op ir_fSub64 (ir_pair ir_n1 (ir_pair ir_n2 cz)) (ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair ir_n4 (ir_pair cz cz)) (ir_op ir_fAdd64 (ir_pair cz (ir_pair ir_n2 cz)) (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n6 (ir_pair ir_n2 (ir_pair cz cz))) (ir_op (ir_fAddr R fe_S0) cz (ir_jmp cz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz))))))))))))) $;
 def fe_tSub (R: class): class =
   $ ir_op (ir_fTable fe_hOS (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 c1) cz (ir_op ir_fSub64 (ir_pair ir_n2 (ir_pair cz cz)) (ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair ir_n2 (ir_pair cz cz)) (ir_op ir_fSub64 (ir_pair ir_n1 (ir_pair ir_n2 cz)) (ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair ir_n4 (ir_pair cz cz)) (ir_op ir_fSub64 (ir_pair cz (ir_pair ir_n2 cz)) (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n6 (ir_pair ir_n2 (ir_pair cz cz))) (ir_op (ir_fAddr R fe_S0) cz (ir_jmp cz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz))))))))))))) $;
---| `eq` and `eqz` push `L` (the boolean 1 of their result type) or 0
+--| `eq` and `eqz` push `L` (the i32 boolean 1, `2^32`, for both widths: the result is i32) or 0
 def fe_tEq (L R: class): class =
   $ ir_op (ir_fTable fe_hOS (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 c1) cz (ir_op ir_fSub64 (ir_pair ir_n2 (ir_pair cz cz)) (ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair ir_n2 (ir_pair cz cz)) (ir_op ir_fSub64 (ir_pair ir_n1 (ir_pair ir_n2 cz)) (ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair ir_n4 (ir_pair cz cz)) (ir_op ir_fEq64 (ir_pair cz (ir_pair ir_n2 cz)) (ir_br cz (ir_op (ir_fConst64 L) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n7 (ir_pair ir_n3 (ir_pair cz cz))) (ir_op (ir_fAddr R fe_S0) cz (ir_jmp cz (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n6 cz)))))))) (ir_op (ir_fConst64 cz) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n7 (ir_pair ir_n3 (ir_pair cz cz))) (ir_op (ir_fAddr R fe_S0) cz (ir_jmp cz (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n6 cz))))))))))))))) $;
 def fe_tEqz (L R: class): class =
@@ -106,9 +106,9 @@ def fe_tmpl (M C: class): class = $
   ws_if (fe_op C = ws_tA32 \/ fe_op C = ws_tA64) (fe_tAdd (fe_set (fe_rest C))) (
   ws_if (fe_op C = ws_tS32 \/ fe_op C = ws_tS64) (fe_tSub (fe_set (fe_rest C))) (
   ws_if (fe_op C = ws_tE32) (fe_tEq u100000000 (fe_set (fe_rest C))) (
-  ws_if (fe_op C = ws_tE64) (fe_tEq c1 (fe_set (fe_rest C))) (
+  ws_if (fe_op C = ws_tE64) (fe_tEq u100000000 (fe_set (fe_rest C))) (
   ws_if (fe_op C = ws_tZ32) (fe_tEqz u100000000 (fe_set (fe_rest C))) (
-  ws_if (fe_op C = ws_tZ64) (fe_tEqz c1 (fe_set (fe_rest C))) (
+  ws_if (fe_op C = ws_tZ64) (fe_tEqz u100000000 (fe_set (fe_rest C))) (
   ws_if (fe_op C = ws_tGet) (fe_tGet (fe_set (fe_imm C)) (fe_set (fe_rest C))) (
   ws_if (fe_op C = ws_tSet) (fe_tSet (fe_set (fe_imm C)) (fe_set (fe_rest C))) (
   ws_if (fe_op C = ws_tBlock) (fe_tBlock cz (fe_set (ws_len (ws_fst (fe_imm C)))) (fe_set (ws_snd (fe_imm C))) (fe_set (fe_rest C))) (

@@ -103,3 +103,4 @@ R1.1.1 `yair/sum` is R2.3.2b `yair/sumDefs`. One R0.2b, one R1.1.1, one yair. St
 - Tools: `build/resume/c.sh MOD` compiles fe/MOD.mm1 (log build/resume/MOD.log), `build/resume/v.sh MOD` runs mm0-c
 
 Compile one module: `cd .local/work/R3.1.1 && RUST_MIN_STACK=67108864 ../../tools/bin/mm0-rs compile -W fe/X.mm1 build/X.mmb`
+- 2026-12-07: `fe_tmpl` fix ported from R3.1.2: `i64.eq` / `i64.eqz` push the i32 boolean `2^32` (was `c1`); `fe_xProg` unaffected; check.sh OK
