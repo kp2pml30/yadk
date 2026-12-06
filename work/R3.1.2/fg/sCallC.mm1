@@ -298,6 +298,10 @@ theorem fgk_arF3 {k fs m sp fp cp u w fn x fn2 fp2 cb2 u2: set} (G: wff k fs m s
   (fresh (list 'impd (list 'exp (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd
     (list 'sem_eexd (list 'exp (cons 'fgk_arFrm (append (map (fn (h) (irt-up 2 h)) '(hy hd hw hrg hfs hsg hx hsp hnx hfn hN hu))
       (list '(Lsyl anr anl) (irt-up 2 'hF) (q 1) (q 2) (q 3) (q 4) (q 5) (q 6) (q 7) (q 8) (irt-up 2 'hfu) (q 9)))))))))))))));
+theorem fgk_fok4 (M B D: class) (w: set) (Fs Fn Fp Cpb U X Gn Gp Gc Gu: class):
+  $ fg_fok M B D w Fs Fn Fp Cpb U X Gn Gp Gc Gu ->
+    fg_fnOf M Gn /\ ws_fN X = ws_len (ws_results Gn) /\ ws_fUsed X = U /\ Gu = pAdd U (ws_cost Gn) $ =
+  (fresh (irt-iands (irt-pj 8 1) (irt-pj 8 2) (irt-pj 8 3) (irt-pj 8 4)));
 theorem fgk_arK2 {k fs m sp fp cp u w fn x fn2 fp2 cb2 u2: set} (G: wff k fs m sp fp cp u w fn x fn2 fp2 cb2 u2)
   (M B D S: class) (d: set)
   (hy: $ G -> fg_hyp M B D $) (hd: $ G -> d = fe_cfg fe_aRet sp fp cp u w $)
@@ -306,9 +310,9 @@ theorem fgk_arK2 {k fs m sp fp cp u w fn x fn2 fp2 cb2 u2: set} (G: wff k fs m s
   (hsp: $ G -> sp = pAdd (pAdd fp (ws_len (fg_lt fn))) (ws_len k) $) (hnx: $ G -> ws_next M B S = ws_return k fs m $)
   (hF: $ G -> fg_fctx M B D w (ws_snd fs) fn2 fp2 cb2 u2 $)
   (hfok: $ G -> fg_fok M B D w (ws_snd fs) fn2 fp2 cb2 u2 (ws_fst fs) fn fp cp u $): $ G -> fg_ok M B D S d $ =
-  (let ([F (fn (i) (list 'Lsyl (irt-pj 8 i) 'hfok))] [base (fn (n) (map (fn (h) (irt-up n h))
+  (let ([F (fn (i) (list 'Lsyl (irt-pj 4 i) '(Lsyl fgk_fok4 hfok)))] [base (fn (n) (map (fn (h) (irt-up n h))
           '(hy hd hw hrg hfs hsg hx hsp hnx)))])
-  (fresh (list 'Lmpd (F 8) (list 'eord
+  (fresh (list 'Lmpd (list 'Lsyl (irt-pj 8 8) 'hfok) (list 'eord
     (list 'exp (cons 'fgk_arR3 (append (base 1) (list (irt-up 1 (F 1)) (irt-up 1 (F 2)) (irt-up 1 (F 3)) 'anr))))
     (cons 'fgk_arF3 (append (base 0) (list (F 1) (F 2) (F 3) (F 4) 'hF)))))));
 theorem fgk_arK {c k v fs u m sp fp cp w fn x: set} (M B D S: class) (d: set): $ fg_hyp M B D /\

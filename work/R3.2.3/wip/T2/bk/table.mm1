@@ -683,7 +683,7 @@ do {
             (bkL-tu Y Y2 (list 'mEqTrd (list 'opsSym p) (list 'mEqTrd (bkL-eqv v w eqs) (nth 2 o)))))])
           '(ok ())))]
     [('wceq 'Q Y)
-      (begin (def o (bkL-other atoms s (fn (g) (match g [('wceq 'Q _) #t] [_ #f]))))
+      (begin (def o (if (get! bkL-test) #f (bkL-other atoms s (fn (g) (match g [('wceq 'Q _) #t] [_ #f])))))
         (if o (match (hd o) [('wceq _ Y2)
           (begin (def y1 (if {s == 2} Y2 Y)) (def y2 (if {s == 2} Y Y2))
             (def v1 (bkL-val y1)) (def v2 (bkL-val y2))
@@ -805,9 +805,9 @@ theorem bkL_tst (Q: class) (P: wff): $ Q = u1 -> Q = u2 -> P $ =
   (begin
     (refine '(exp @ sylc absurd (La1i ,(bkM-ne 1 2)) (sylc ir_eqtr3 anl anr)))
     (error (->string (list (get-mvars)))));
-theorem bkL_tst3 (T: class) (f a k: set): $ T = ir_op f a k -> T = ir_eff f a k -> f = a $ =
+theorem bkL_tst3 (T: class) (f a k: set): $ T = ir_jmp f a -> T = ir_exit k -> f = a $ =
   (begin
-    (refine (list 'exp (hd (tl (bkL-tu '(ir_op (cv f) (cv a) (cv k)) '(ir_eff (cv f) (cv a) (cv k)) '(sylc ir_eqtr3 anl anr))))))
+    (refine (list 'exp (hd (tl (bkL-tu '(ir_jmp (cv f) (cv a)) '(ir_exit (cv k)) '(sylc ir_eqtr3 anl anr))))))
     (error (->string (list (get-mvars)))));
 theorem bkL_tst2 (L D: class) (h h2: set): $ h = h2 -> bk_eMovI x_rax (bk_ta L D (bk_tix D h)) = bk_eMovI x_rax (bk_ta L D (bk_tix D h2)) $ =
   (begin

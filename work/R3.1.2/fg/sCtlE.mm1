@@ -502,7 +502,7 @@ do {
   (def fgc-brLoopP (fgc-cat '(fgc_brLoop) (fgc-bl (fgc-anl 5) '(0 1 2 3 4 5 6 7 8 12 13 14))
     (list (list 'Lsyl 'anr (fgc-anl 3))) (fgc-pops (fgc-anl 2) '(3 4 2 5 6)) '((Lsyl anr anl) anr)))
   (def fgc-brBlkP (list 'Lmpd (list 'Lsyl (irt-pj 12 6) (fgc-pop 6 (fgc-anl 2)))
-    (list 'eord '(exp (Lsyl anl (Lsyl anl anr)))
+    (list 'eord '(exp (Lsyl anl anr))
       '(exp (sylc absurd (Lsyl anr anl) (Lsyl anl (Lsyl anl (Lsyl anl (Lsyl anl anr)))))))))
   (def fgc-brBlkC (fgc-cat '(fgc_brBlk) (fgc-bl (fgc-anl 5) '(0 1 2 3 4 5 6 7 8 11 12 13 14))
     (list (list 'Lsyl 'anr (fgc-anl 3))) (fgc-pops (fgc-anl 2) '(3 4 2 5 6)) (fgc-exs (fgc-anl 4))
@@ -516,5 +516,5 @@ pub theorem fg_sBr (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D
         (list 'Lmpd (list 'sylc 'fg_lctxPop (list 'Lsyl (fgc-in8 3) (fgc-anl 2)) 'anr)
           (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd
             (list 'sem_eexd (list 'exp
-              (list 'fgc_casesd (list 'fgc_casesd fgc-brLoopP fgc-brBlkC) fgc-brUpP))))))))))))))))))));
+              (list 'fgc_casesd (list 'fgc_casesd fgc-brLoopP fgc-brBlkC) fgc-brUpP))))))))))))))))));
 

@@ -2,8 +2,10 @@ import "image.mm1";
 
 --| FROZEN STUB (agent C1): `fe_xProg` compiles to the two written-out images; every run of the budget-8 image exits 0
 --| as WASM `f(1)` returns under budget 8, every run of the budget-7 image exits 1 as WASM traps under budget 7
-axiom xc_compile8: $ bk_compile xc_L xc_D8 = bk_okv xc_elf8 $;
-axiom xc_compile7: $ bk_compile xc_L xc_D7 = bk_okv xc_elf7 $;
+pub theorem xc_compile8: $ bk_compile xc_L xc_D8 = bk_okv xc_elf8 $ =
+  '(ax_mp (ax_mp xc_image8 bkM_okCong) (ax_mp (ax_mp (iani xc_src8 xc_wr8) wr_iteT) Teqtr));
+pub theorem xc_compile7: $ bk_compile xc_L xc_D7 = bk_okv xc_elf7 $ =
+  '(ax_mp (ax_mp xc_image7 bkM_okCong) (ax_mp (ax_mp (iani xc_src7 xc_wr7) wr_iteT) Teqtr));
 axiom xc_e2e8 (p r tr bit: set) {k: set}: $ a64_start xc_elf8 p -> x_state xc_elf8 p r -> a64_run xc_elf8 p r tr bit ->
   zEmpty tr /\ (bit = mz /\ E. k fe_wRet ws_xMod ws_n8 ws_xArgs k) $;
 axiom xc_e2e7 (p r tr bit: set): $ a64_start xc_elf7 p -> x_state xc_elf7 p r -> a64_run xc_elf7 p r tr bit ->
