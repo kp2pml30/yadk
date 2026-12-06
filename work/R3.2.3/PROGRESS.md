@@ -206,3 +206,5 @@ their own prefix (`bkM_`, `bkS_`, `bkL_`, `bkP1_` ...). A false stub is reported
 - 2026-12-06 T2: `bk/stepMem.mm1` + `bkP2_cellRd` (a declared cell is in memory), `bkP2_cellAddr` (indexed address = cell address); bk/main compiles. Total stub axioms left: 26
 - 2026-12-06 T2: `bk/stepMem.mm1` + phase 7 of `get` `bkP2_q7g` (indexed load of the cell); bk/main compiles. Total stub axioms left: 26
 - 2026-12-06 T2: `bk/stepMem.mm1` + `bkP2_argE`, phase 7 of `set` `bkP2_q7s` (load of the stored value); bk/main compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepMem.mm1` + `bkP2_fin` (end of a table node enters the next node), `bkP2_caNlt`, `bkP2_l23`, `bkP2_gs`; bk/main compiles. Total stub axioms left: 26
+- 2026-12-06 T2: `bk/stepMem.mm1` + phase 8 of `get` `bkP2_q8g` (store of the result, next node); bk/main compiles. Total stub axioms left: 26

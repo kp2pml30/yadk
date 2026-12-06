@@ -23,6 +23,168 @@ do {
   (def (xs-iex vs body) (if (null? vs) body (list 'Lsyl (list '!! 'iex (hd vs)) (xs-iex (tl vs) body))))
   (def (xs-mp f . xs) (foldl xs f (fn (acc x) (list 'ax_mp x acc))))
 };
+--| A class witness that is a set; a natural witness
+theorem xs_ex1 {x: set} (A: class) (P: wff x) (Q: wff) (s: $ ir_isSet A $) (c: $ x = A -> (P <-> Q) $) (q: $ Q $):
+  $ E. x P $ = '(ax_mp s @ eximi @ mpbird c (La1i q));
+theorem xs_exN {x: set} (A: class) (P: wff x) (n: $ pNat A $) (h: $ finiteNat x /\ x = A -> P $): $ E. x P $ =
+  '(ax_mp n (eximi h));
+do {
+  (def (xs-dbody f) (nth 6 (get-decl f)))
+  (def (xs-sub e v r) (if (atom? e) e (if (and (== (hd e) 'cv) (== (nth 1 e) v)) r (map (fn (x) (xs-sub x v r)) e))))
+  -- `E. v1 .. E. vn X` from sets: `vals` the class terms (s-expressions), `sets` their `ir_isSet` proofs
+  (def (xs-ex body vals sets inner) (if (null? vals) inner
+    (let ([v (nth 1 body)] [X (nth 2 body)])
+      (list 'xs_ex1 (hd sets) (xic-w X (list (list v 'Lid))) (xs-ex (xs-sub X v (hd vals)) (tl vals) (tl sets) inner)))))
+  -- closed injection into a left-nested disjunction of `n`
+  (def (xs-injc n i p) (if {n = 1} p (if {i = n} (list 'ax_mp p 'orr) (list 'ax_mp (xs-injc {n - 1} i p) 'orl))))
+  -- the body of the `i`-th left-nested disjunct of `n` in `e`
+  (def (xs-disj e n i) (if {n = 1} e (if {i = n} (nth 2 e) (xs-disj (nth 1 e) {n - 1} i))))
+  -- a natural witness `l = X` for `E. l ((F = C l /\ A = cz) /\ word_below W l)`
+  (def (xs-immW c lt) (list 'xs_exN 'nX (list 'iand (list 'iand (list 'opsSym (xic-c (list c '(cv l)) '((l anr)))) '(La1i mEqId))
+    (list 'iand 'anl (list 'mpbird '(Lsyl word_ltCongL anr) (list 'La1i lt))))))
+  -- the body under `E. v1 .. E. vn` with the witnesses substituted
+  (def (xs-under body vs vals) (if (null? vs) body (xs-under (xs-sub (nth 2 body) (hd vs) (hd vals)) (tl vs) (tl vals))))
+  -- replace the class variable atom `v` by `r`
+  (def (xs-suba e v r) (if (atom? e) (if (== e v) r e) (map (fn (x) (xs-suba x v r)) e)))
+  (def (xs-opDisj F A i) (xs-disj (nth 2 (nth 2 (xs-under (xs-dbody 'bk_opOk) '(f a k) (list F A 'K)))) 6 i))
+  (def (xs-opOk F A sF sA i pf) (fresh (xs-ex (xs-dbody 'bk_opOk) (list F A 'K) (list sF sA 'sK)
+    (list 'iani 'hn (list 'iani 'hl (xs-injc 6 i (if (fn? pf) (pf (xs-opDisj F A i)) pf)))))))
+  -- transport `G -> P[A]` to `P[v]` for the set `v` with `G -> v = A` (proof `pv`), `e` the expression of `P[v]`
+  (def (xs-tr e v pv pf) (list 'mpbird (xic-w e (list (list v pv))) (list 'La1i pf)))
+  (def (xs-wb lt) (list 'iand 'anl (list 'mpbird '(Lsyl word_ltCongL anr) (list 'La1i lt))))
+};
+--| Supported operations
+theorem xs_opC1 (L D J M T X K: class) (nX: $ pNat X $) (sK: $ ir_isSet K $)
+  (hn: $ bk_node L J M T = ir_op (ir_fConst1 X) cz K $) (hl: $ paLT (bk_en L J M T) bk_fs $) (lx: $ paLT X word_mod1 $):
+  $ bk_opOk L D J M T $ =
+  (xs-opOk '(ir_fConst1 X) '(cz) '(ir_pairIsSet ir_czIsSet (xi_natSet nX)) 'ir_czIsSet 1 (xs-immW 'ir_fConst1 'lx));
+theorem xs_opC64 (L D J M T X K: class) (nX: $ pNat X $) (sK: $ ir_isSet K $)
+  (hn: $ bk_node L J M T = ir_op (ir_fConst64 X) cz K $) (hl: $ paLT (bk_en L J M T) bk_fs $) (lx: $ paLT X word_mod64 $):
+  $ bk_opOk L D J M T $ =
+  (xs-opOk '(ir_fConst64 X) '(cz) '(ir_pairIsSet ir_n1IsSet (xi_natSet nX)) 'ir_czIsSet 2 (xs-immW 'ir_fConst64 'lx));
+theorem xs_opBin (L D J M T F X Y K: class) (sF: $ ir_isSet F $) (sX: $ ir_isSet X $) (sY: $ ir_isSet Y $) (sK: $ ir_isSet K $)
+  (hf: $ F = ir_fEq64 \/ F = ir_fAdd64 \/ F = ir_fSub64 $)
+  (hn: $ bk_node L J M T = ir_op F (ir_l2 X Y) K $) (hl: $ paLT (bk_en L J M T) bk_fs $)
+  (ax: $ bk_arg L J M T X (ir_tWord ir_w64) $) (ay: $ bk_arg L J M T Y (ir_tWord ir_w64) $): $ bk_opOk L D J M T $ =
+  (xs-opOk 'F '(ir_l2 X Y) 'sF '(ir_pairIsSet sX (ir_pairIsSet sY ir_czIsSet)) 3
+    (fn (d) (list 'iani 'hf (xs-ex (nth 2 d) '(X Y) '(sX sY) '(iani mEqId (iani ax ay))))));
+theorem xs_opAddr (L D J M T V S K J2 B2: class) (sV: $ ir_isSet V $) (sS: $ ir_isSet S $) (sK: $ ir_isSet K $)
+  (sB: $ ir_isSet B2 $) (nJ: $ pNat J2 $) (lJ: $ paLT J2 (bk_nb L) $) (hat: $ bk_at L J2 = ir_block V S B2 $)
+  (hn: $ bk_node L J M T = ir_op (ir_fAddr V S) cz K $) (hl: $ paLT (bk_en L J M T) bk_fs $): $ bk_opOk L D J M T $ =
+  (let ([eb (list 'xs_ex1 'sB (xic-w '(wceq (bk_at L J2) (ir_block V S (cv b))) '((b Lid))) 'hat)])
+  (xs-opOk '(ir_fAddr V S) '(cz) '(ir_pairIsSet ir_n8IsSet (ir_pairIsSet sV sS)) 'ir_czIsSet 4
+    (fn (d) (xs-ex d '(V S) '(sV sS) (list 'iani '(iani mEqId mEqId) (list 'xs_exN 'nJ
+      (list 'Lmpd (list 'La1i eb) (list 'eximd (list 'exp (list 'iand (list 'Lsyl (xs-wb 'lJ) 'anl)
+        (list 'mEqTrd (list 'Lsyl (xic-c '(bk_at L (cv j)) '((j anr))) 'anl) 'anr)))))))))));
+theorem xs_opTab (L D J M T H E K R: class) (sH: $ ir_isSet H $) (sE: $ ir_isSet E $) (sK: $ ir_isSet K $)
+  (nR: $ pNat R $) (lR: $ paLT R (bk_nt D) $) (hh: $ bk_th D R = H $) (he: $ bk_te D R = E $)
+  (hn: $ bk_node L J M T = ir_op (ir_fTable H E) cz K $) (hl: $ paLT (bk_en L J M T) bk_fs $): $ bk_opOk L D J M T $ =
+  (xs-opOk '(ir_fTable H E) '(cz) '(ir_pairIsSet ir_n10IsSet (ir_pairIsSet sH sE)) 'ir_czIsSet 5
+    (fn (d) (xs-ex d '(H E) '(sH sE) (list 'iani '(iani mEqId mEqId) (list 'xs_exN 'nR (list 'iand (xs-wb 'lR)
+      (list 'iand (list 'mEqTrd (xic-c '(bk_th D (cv r)) '((r anr))) '(La1i hh))
+        (list 'mEqTrd (xic-c '(bk_te D (cv r)) '((r anr))) '(La1i he)))))))));
+theorem xs_opGet (L D J M T E X Y K: class) (sE: $ ir_isSet E $) (sX: $ ir_isSet X $) (sY: $ ir_isSet Y $) (sK: $ ir_isSet K $)
+  (hn: $ bk_node L J M T = ir_op (ir_fGet E) (ir_l2 X Y) K $) (hl: $ paLT (bk_en L J M T) bk_fs $)
+  (ax: $ bk_arg L J M T X (ir_tTable ir_w64 E) $) (ay: $ bk_arg L J M T Y (ir_tWord ir_w64) $): $ bk_opOk L D J M T $ =
+  (xs-opOk '(ir_fGet E) '(ir_l2 X Y) '(ir_pairIsSet ir_n7IsSet sE) '(ir_pairIsSet sX (ir_pairIsSet sY ir_czIsSet)) 6
+    (fn (d) (xs-ex d '(E) '(sE) (list 'iani 'mEqId
+      (xs-ex (nth 2 (xs-under d '(e) '(E))) '(X Y) '(sX sY) '(iani mEqId (iani ax ay)))))));
+--| Supported effect, terminators, groups
+theorem xs_effSet (L J M T E X Y Z K: class) (sE: $ ir_isSet E $) (sX: $ ir_isSet X $) (sY: $ ir_isSet Y $)
+  (sZ: $ ir_isSet Z $) (sK: $ ir_isSet K $) (hn: $ bk_node L J M T = ir_eff (ir_eSet E) (ir_l3 X Y Z) K $)
+  (ax: $ bk_arg L J M T X (ir_tTable ir_w64 E) $) (ay: $ bk_arg L J M T Y (ir_tWord ir_w64) $) (az: $ bk_arg L J M T Z E $):
+  $ bk_effOk L J M T $ =
+  (let ([b3 (nth 2 (xs-under (xs-dbody 'bk_effOk) '(f a k) '((ir_eSet E) (ir_l3 X Y Z) K)))])
+  (fresh (xs-ex (xs-dbody 'bk_effOk) '((ir_eSet E) (ir_l3 X Y Z) K)
+    '((ir_pairIsSet ir_n1IsSet sE) (ir_pairIsSet sX (ir_pairIsSet sY (ir_pairIsSet sZ ir_czIsSet))) sK)
+    (list 'iani 'hn (xs-ex b3 '(E) '(sE) (list 'iani 'mEqId
+      (xs-ex (nth 2 (xs-under b3 '(e) '(E))) '(X Y Z) '(sX sY sZ) '(iani mEqId (iani ax (iani ay az))))))))));
+theorem xs_endExit (L J M T X: class) (sX: $ ir_isSet X $) (hn: $ bk_node L J M T = ir_exit X $)
+  (ax: $ bk_arg L J M T X (ir_tWord ir_w1) $): $ bk_endOk L J M T $ =
+  (fresh (list 'ax_mp (xs-ex (nth 1 (xs-dbody 'bk_endOk)) '(X) '(sX) '(iani hn ax)) 'orl));
+theorem xs_endJmp (L J M T X A S: class) (sX: $ ir_isSet X $) (sA: $ ir_isSet A $) (sS: $ ir_isSet S $)
+  (hn: $ bk_node L J M T = ir_jmp X A $) (ax: $ bk_arg L J M T X (ir_tCode S) $) (hl: $ bk_list A (bk_len S) $)
+  (hf: $ ~ paLT bk_fs (pAdd (bk_en L J M T) (bk_len S)) $)
+  (hall: $ A. t A. i (word_below (bk_len S) t -> pAdd (pAdd i t) u1 = bk_len S ->
+    E. y E. u ((bk_nth A t y /\ bk_nth S i u) /\ bk_arg L J M T y u)) $): $ bk_endOk L J M T $ =
+  (let ([b (nth 2 (xs-dbody 'bk_endOk))])
+  (fresh (list 'ax_mp (xs-ex b '(X A) '(sX sA) (list 'iani 'hn
+    (xs-ex (nth 2 (xs-under b '(x a) '(X A))) '(S) '(sS) '(iani ax (iani (iani hl hf) hall))))) 'orr)));
+theorem xs_grpMid (L D J M: class) (h: $ bk_midOk L D J M mz $): $ bk_grpOk L D J M $ = (fresh '(ax_mp h orl));
+theorem xs_grpBr (L D J M X B C G: class) (sX: $ ir_isSet X $) (sB: $ ir_isSet B $) (sC: $ ir_isSet C $) (nG: $ pNat G $)
+  (hn: $ bk_node L J M mz = ir_br X B C $) (ax: $ bk_arg L J M mz X (ir_tWord ir_w1) $) (hg: $ bk_glen L J M G $)
+  (ht: $ A. t (word_below G t -> paLT mz t -> (ms t = G /\ bk_endOk L J M t) \/ (paLT (ms t) G /\ bk_midOk L D J M t)) $):
+  $ bk_grpOk L D J M $ =
+  (let ([b (nth 2 (xs-dbody 'bk_grpOk))])
+  (fresh (list 'ax_mp (xs-ex b '(X B C) '(sX sB sC) (list 'iani '(iani hn ax)
+    (xs-ex (nth 2 (xs-under b '(x b c) '(X B C))) '(G) '((xi_natSet nG)) '(iani hg ht)))) 'orr)));
+theorem xs_glenI (L J M G Tl: class) (hb: $ bk_isBr (bk_node L J M mz) $) (nG: $ pNat G $) (lt: $ paLT u1 G $)
+  (nT: $ pNat Tl $) (eT: $ ms Tl = G $) (he: $ bk_isEnd (bk_node L J M Tl) $)
+  (hall: $ A. t (word_below G t -> paLT mz t -> ms t = G \/ bk_isOp (bk_node L J M t) \/ bk_isEff (bk_node L J M t)) $):
+  $ bk_glen L J M G $ =
+  (fresh (list 'ax_mp (list 'iani 'hb (list 'iani '(iani nG lt) (list 'iani
+    (xs-ex '(wex t (wa (wceq (ms (cv t)) G) (bk_isEnd (bk_node L J M (cv t))))) '(Tl) '((xi_natSet nT)) '(iani eT he))
+    'hall))) 'orr));
+--| Static types of indices and typed arguments
+theorem xs_tyS (L J M T N Y Mp A B: class) (nM: $ pNat Mp $) (lt: $ paLT Mp M $) (hr: $ bk_resTy (bk_node L J Mp mz) Y $)
+  (ha: $ bk_en L J Mp mz = A $) (hb: $ bk_en L J M T = B $) (q: $ pAdd (pAdd A N) u1 = B $): $ bk_ty L J M T N Y $ =
+  (fresh (list 'ax_mp (list 'ax_mp (list 'xs_exN 'nM (list 'iand (list 'iand (xs-wb 'lt)
+      (xs-tr '(bk_isOp (bk_node L J (cv m) (mz))) 'm 'anr '(bkS_nresOp hr)))
+    (list 'iand (xs-tr '(wceq (pAdd (pAdd (bk_en L J (cv m) (mz)) N) (u1)) (bk_en L J M T)) 'm 'anr
+        '(Teqtr (Taddeq1 (Taddeq1 ha)) (Teqtr q (Teqcom hb))))
+      (xs-tr '(bk_resTy (bk_node L J (cv m) (mz)) Y) 'm 'anr 'hr)))) 'orl) 'orl));
+theorem xs_tyT (L J M T N Y Tp A B: class) (nT: $ pNat Tp $) (lt: $ paLT Tp T $) (hr: $ bk_resTy (bk_node L J M Tp) Y $)
+  (ha: $ bk_en L J M Tp = A $) (hb: $ bk_en L J M T = B $) (q: $ pAdd (pAdd A N) u1 = B $): $ bk_ty L J M T N Y $ =
+  (fresh (list 'ax_mp (list 'ax_mp (list 'xs_exN 'nT (list 'iand (list 'iand (xs-wb 'lt)
+      (xs-tr '(bk_isOp (bk_node L J M (cv t))) 't 'anr '(bkS_nresOp hr)))
+    (list 'iand (xs-tr '(wceq (pAdd (pAdd (bk_en L J M (cv t)) N) (u1)) (bk_en L J M T)) 't 'anr
+        '(Teqtr (Taddeq1 (Taddeq1 ha)) (Teqtr q (Teqcom hb))))
+      (xs-tr '(bk_resTy (bk_node L J M (cv t)) Y) 't 'anr 'hr)))) 'orr) 'orl));
+theorem xs_tyP (L J M T N Y I K B: class) (nI: $ pNat I $) (lI: $ paLT I K $) (hk: $ bk_k L J = K $)
+  (hb: $ bk_en L J M T = B $) (q: $ pAdd B I = pAdd N K $) (hy: $ bk_nth (bk_sig L J) I Y $): $ bk_ty L J M T N Y $ =
+  (fresh (list 'ax_mp (list 'xs_exN 'nI (list 'iand (list 'iand (xs-wb '(mpbir (ordLtCongR hk) lI))
+      (xs-tr '(wceq (pAdd (bk_en L J M T) (cv i)) (pAdd N (bk_k L J))) 'i 'anr
+        '(Teqtr (Taddeq1 hb) (Teqtr q (Teqcom (Taddeq2 hk))))))
+    (xs-tr '(bk_nth (bk_sig L J) (cv i) Y) 'i 'anr 'hy))) 'orr));
+theorem xs_argI (L J M T X Y N B: class) (nN: $ pNat N $) (hx: $ X = bk_num N $) (hb: $ bk_en L J M T = B $)
+  (lt: $ paLT N B $) (ht: $ bk_ty L J M T N Y $): $ bk_arg L J M T X Y $ =
+  (fresh (xs-ex (xs-dbody 'bk_arg) '(N) '((xi_natSet nN)) '(iani hx (iani (mpbir (ordLtCongR hb) lt) ht))));
+--| Result types of operations
+do {
+  (def (xs-res Ty F sF i pf) (fresh (xs-ex (xs-suba (xs-dbody 'bk_resTy) 'T Ty) (list F 'A 'K) (list sF 'sA 'sK)
+    (list 'iani 'hx (xs-injc 7 i pf)))))
+};
+theorem xs_resC1 (X V A K: class) (sV: $ ir_isSet V $) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hx: $ X = ir_op (ir_fConst1 V) A K $): $ bk_resTy X (ir_tWord ir_w1) $ =
+  (xs-res '(ir_tWord (ir_w1)) '(ir_fConst1 V) '(ir_pairIsSet ir_czIsSet sV) 1
+    (list 'iani (xs-ex '(wex l (wceq (ir_fConst1 V) (ir_fConst1 (cv l)))) '(V) '(sV) 'mEqId) 'mEqId));
+theorem xs_resC64 (X V A K: class) (sV: $ ir_isSet V $) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hx: $ X = ir_op (ir_fConst64 V) A K $): $ bk_resTy X (ir_tWord ir_w64) $ =
+  (xs-res '(ir_tWord (ir_w64)) '(ir_fConst64 V) '(ir_pairIsSet ir_n1IsSet sV) 2
+    (list 'iani (xs-ex '(wex l (wceq (ir_fConst64 V) (ir_fConst64 (cv l)))) '(V) '(sV) 'mEqId) 'mEqId));
+theorem xs_resEq (X A K: class) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hx: $ X = ir_op ir_fEq64 A K $): $ bk_resTy X (ir_tWord ir_w1) $ =
+  (xs-res '(ir_tWord (ir_w1)) '(ir_fEq64) '(ir_pairIsSet ir_n2IsSet ir_czIsSet) 3 '(iani mEqId mEqId));
+theorem xs_resAdd (X A K: class) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hx: $ X = ir_op ir_fAdd64 A K $): $ bk_resTy X (ir_tWord ir_w64) $ =
+  (xs-res '(ir_tWord (ir_w64)) '(ir_fAdd64) '(ir_pairIsSet ir_n3IsSet ir_czIsSet) 4 '(iani (ax_mp mEqId orl) mEqId));
+theorem xs_resSub (X A K: class) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hx: $ X = ir_op ir_fSub64 A K $): $ bk_resTy X (ir_tWord ir_w64) $ =
+  (xs-res '(ir_tWord (ir_w64)) '(ir_fSub64) '(ir_pairIsSet ir_n4IsSet ir_czIsSet) 4 '(iani (ax_mp mEqId orr) mEqId));
+theorem xs_resAddr (X V S A K: class) (sV: $ ir_isSet V $) (sS: $ ir_isSet S $) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hx: $ X = ir_op (ir_fAddr V S) A K $): $ bk_resTy X (ir_tCode S) $ =
+  (xs-res '(ir_tCode S) '(ir_fAddr V S) '(ir_pairIsSet ir_n8IsSet (ir_pairIsSet sV sS)) 5
+    (xs-ex '(wex v (wex s (wa (wceq (ir_fAddr V S) (ir_fAddr (cv v) (cv s))) (wceq (ir_tCode S) (ir_tCode (cv s))))))
+      '(V S) '(sV sS) '(iani mEqId mEqId)));
+theorem xs_resTab (X H E A K: class) (sH: $ ir_isSet H $) (sE: $ ir_isSet E $) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hx: $ X = ir_op (ir_fTable H E) A K $): $ bk_resTy X (ir_tTable ir_w64 E) $ =
+  (xs-res '(ir_tTable (ir_w64) E) '(ir_fTable H E) '(ir_pairIsSet ir_n10IsSet (ir_pairIsSet sH sE)) 6
+    (xs-ex '(wex h (wex e (wa (wceq (ir_fTable H E) (ir_fTable (cv h) (cv e))) (wceq (ir_tTable (ir_w64) E) (ir_tTable (ir_w64) (cv e))))))
+      '(H E) '(sH sE) '(iani mEqId mEqId)));
+theorem xs_resGet (X E A K: class) (sE: $ ir_isSet E $) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hx: $ X = ir_op (ir_fGet E) A K $): $ bk_resTy X E $ =
+  (xs-res 'E '(ir_fGet E) '(ir_pairIsSet ir_n7IsSet sE) 7
+    (xs-ex '(wex e (wa (wceq (ir_fGet E) (ir_fGet (cv e))) (wceq E (cv e)))) '(E) '(sE) '(iani mEqId mEqId)));
 --| Signature entries are value types
 def xs_sigOk (S K: class) (.i .t: set): wff = $ A. i (word_below K i -> E. t (bk_nth S i t /\ bk_valTy t)) $;
 theorem xs_sigOkC0 (K Xc Yc: class): $ Xc = Yc -> (xs_sigOk Xc K <-> xs_sigOk Yc K) $ = (xic-cong 'xs_sigOk 0);
@@ -30,9 +192,6 @@ theorem xs_sigOkC1 (S Xc Yc: class): $ Xc = Yc -> (xs_sigOk S Xc <-> xs_sigOk S 
 theorem xs_listC0 (N Xc Yc: class): $ Xc = Yc -> (bk_list Xc N <-> bk_list Yc N) $ = (xic-cong 'bk_list 0);
 theorem xs_listC1 (L Xc Yc: class): $ Xc = Yc -> (bk_list L Xc <-> bk_list L Yc) $ = (xic-cong 'bk_list 1);
 do { (xic-lemma! 'bk_list 'xs_listC0 'xs_listC1) (xic-lemma! 'xs_sigOk 'xs_sigOkC0 'xs_sigOkC1) };
---| A class witness that is a set
-theorem xs_ex1 {x: set} (A: class) (P: wff x) (Q: wff) (s: $ ir_isSet A $) (c: $ x = A -> (P <-> Q) $) (q: $ Q $):
-  $ E. x P $ = '(ax_mp s @ eximi @ mpbird c (La1i q));
 theorem xs_ex3 (X V S B: class) {v s b: set} (sv: $ ir_isSet V $) (ss: $ ir_isSet S $) (sb: $ ir_isSet B $)
   (h: $ X = ir_block V S B $): $ E. v E. s E. b X = ir_block v s b $ =
   (list 'xs_ex1 'sv (xic-w '(wex s (wex b (wceq X (ir_block (cv v) (cv s) (cv b))))) '((v Lid)))
