@@ -19,6 +19,9 @@ for f in "${mods[@]}"; do
   cmp "${f%.mm1}.mm0" "$b/gen.mm0"
 done
 printf 'The %s public .mm0 interfaces match their sources\n' "${#mods[@]}"
+python3 -I tmplgen.py "$b/tmplGen.mm1" > /dev/null
+cmp tmplGen.mm1 "$b/tmplGen.mm1"
+echo 'tmplGen.mm1 matches its generator'
 
 w=$b/work/R3.4a
 mkdir -p "$w"
@@ -33,7 +36,8 @@ for flavor in normal stripped; do
   if grep -q '^0 sorts' "$b/$flavor.compile.log"; then echo "Empty certificate: $b/$flavor.compile.log"; exit 1; fi
 done
 "$T/mm0-rs" join "$w/r34a.mm0" "$b/joined.mm0"
-for t in r34_halt r34_sep r34_prog r34_lookup; do grep -q "^theorem $t\b" "$b/joined.mm0" || { echo "Missing $t"; exit 1; }; done
+for t in r34_halt r34_sep r34_prog r34_lookup r34_templateOk r34_srcOk r34_tOkCall r34_tOkBr0 r34_dataOk r34_start \
+  r34_deep r34_room r34_progV r34_simGen; do grep -q "^theorem $t\b" "$b/joined.mm0" || { echo "Missing $t"; exit 1; }; done
 python3 -I ../R3.2.1/audit.py "$b"
 for flavor in normal stripped; do
   /run/current-system/sw/bin/time -f "mm0-c $flavor: %e s, %M KiB" "$T/mm0-c" "$b/$flavor.mmb" < "$b/joined.mm0"

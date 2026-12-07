@@ -1,0 +1,109 @@
+import "../R3.2.3/x/xsLib.mm1";
+import "../R3.1.2/fe/valid.mm1";
+
+--| `X` is a word literal: a natural below `2^64`
+def tm_lit (X: class): wff = $ pNat X /\ paLT X word_mod64 $;
+--| Some block of the list `L` has code value `R` and signature `S`: the `ir_fAddr` clause of `bk_opOk`
+def tm_look (L R S: class) (.j .b: set): wff = $ E. j E. b (word_below (bk_nb L) j /\ bk_at L j = ir_block R S b) $;
+--| The data `D` declare handle `H` with element type `E`: the `ir_fTable` clause of `bk_opOk`
+def tm_decl (D H E: class) (.r: set): wff = $ E. r (word_below (bk_nt D) r /\ (bk_th D r = H /\ bk_te D r = E)) $;
+--| The data `D` declare the 9 tables of the frontend instance with their element types
+def r34_decls (D: class): wff = $ ((((((((tm_decl D fe_hOS (ir_tWord ir_w64) /\ tm_decl D fe_hK (ir_tWord ir_w64)) /\
+  tm_decl D fe_hN (ir_tWord ir_w64)) /\ tm_decl D fe_hB (ir_tWord ir_w64)) /\ tm_decl D fe_hF (ir_tWord ir_w64)) /\
+  tm_decl D fe_hU (ir_tWord ir_w64)) /\ tm_decl D fe_hC1 (ir_tCode fe_S0)) /\ tm_decl D fe_hC2 (ir_tCode fe_S0)) /\
+  tm_decl D fe_hBT (ir_tWord ir_w1)) $;
+
+do {
+  -- conjunct `i` of a left-nested conjunction of `n`
+  (def (tm-proj n i) (if {n = 1} 'Lid (if {i = n} 'anr (list 'Lsyl (tm-proj {n - 1} i) 'anl))))
+};
+theorem tm_litN (X: class): $ tm_lit X -> pNat X $ = 'anl;
+theorem tm_litL (X: class): $ tm_lit X -> paLT X word_mod64 $ = 'anr;
+theorem tm_dOS (D: class): $ r34_decls D -> tm_decl D fe_hOS (ir_tWord ir_w64) $ = (tm-proj 9 1);
+theorem tm_dK (D: class): $ r34_decls D -> tm_decl D fe_hK (ir_tWord ir_w64) $ = (tm-proj 9 2);
+theorem tm_dN (D: class): $ r34_decls D -> tm_decl D fe_hN (ir_tWord ir_w64) $ = (tm-proj 9 3);
+theorem tm_dB (D: class): $ r34_decls D -> tm_decl D fe_hB (ir_tWord ir_w64) $ = (tm-proj 9 4);
+theorem tm_dF (D: class): $ r34_decls D -> tm_decl D fe_hF (ir_tWord ir_w64) $ = (tm-proj 9 5);
+theorem tm_dU (D: class): $ r34_decls D -> tm_decl D fe_hU (ir_tWord ir_w64) $ = (tm-proj 9 6);
+theorem tm_dC1 (D: class): $ r34_decls D -> tm_decl D fe_hC1 (ir_tCode fe_S0) $ = (tm-proj 9 7);
+theorem tm_dC2 (D: class): $ r34_decls D -> tm_decl D fe_hC2 (ir_tCode fe_S0) $ = (tm-proj 9 8);
+theorem tm_dBT (D: class): $ r34_decls D -> tm_decl D fe_hBT (ir_tWord ir_w1) $ = (tm-proj 9 9);
+
+--| Supported `addr` and `table` operations from a lookup and a declaration
+theorem tm_opAddr (L D J M T V S K: class) (sV: $ ir_isSet V $) (sS: $ ir_isSet S $) (sK: $ ir_isSet K $)
+  (hk: $ tm_look L V S $) (hn: $ bk_node L J M T = ir_op (ir_fAddr V S) cz K $) (hl: $ paLT (bk_en L J M T) bk_fs $):
+  $ bk_opOk L D J M T $ =
+  (xs-opOk '(ir_fAddr V S) '(cz) '(ir_pairIsSet ir_n8IsSet (ir_pairIsSet sV sS)) 'ir_czIsSet 4
+    (fn (d) (xs-ex d '(V S) '(sV sS) '(iani (iani mEqId mEqId) hk))));
+theorem tm_opTab (L D J M T H E K: class) (sH: $ ir_isSet H $) (sE: $ ir_isSet E $) (sK: $ ir_isSet K $)
+  (hd: $ tm_decl D H E $) (hn: $ bk_node L J M T = ir_op (ir_fTable H E) cz K $) (hl: $ paLT (bk_en L J M T) bk_fs $):
+  $ bk_opOk L D J M T $ =
+  (xs-opOk '(ir_fTable H E) '(cz) '(ir_pairIsSet ir_n10IsSet (ir_pairIsSet sH sE)) 'ir_czIsSet 5
+    (fn (d) (xs-ex d '(H E) '(sH sE) '(iani (iani mEqId mEqId) hd))));
+--| A lookup from a listed block
+theorem tm_lookI (L J V S B: class) (nJ: $ pNat J $) (lJ: $ paLT J (bk_nb L) $) (sB: $ ir_isSet B $)
+  (h: $ bk_at L J = ir_block V S B $): $ tm_look L V S $ =
+  (let ([eb (list 'xs_ex1 'sB (xic-w '(wceq (bk_at L J) (ir_block V S (cv b))) '((b Lid))) 'h)])
+  (fresh (list 'xs_exN 'nJ
+    (list 'Lmpd (list 'La1i eb) (list 'eximd (list 'exp (list 'iand (list 'Lsyl (xs-wb 'lJ) 'anl)
+      (list 'mEqTrd (list 'Lsyl (xic-c '(bk_at L (cv j)) '((j anr))) 'anl) 'anr))))))));
+theorem tm_lit0: $ tm_lit mz $ = (xs-pf '(iani (NAT 0) (LT 0 18446744073709551616)));
+
+--| Congruences used to move the template theorems between the actual and the default instance
+theorem tm_litC (Xc Yc: class): $ Xc = Yc -> (tm_lit Xc <-> tm_lit Yc) $ = (xic-cong 'tm_lit 0);
+theorem tm_lookC (R S Xc Yc: class): $ Xc = Yc -> (tm_look Xc R S <-> tm_look Yc R S) $ = (xic-cong 'tm_look 0);
+theorem tm_declsC (Xc Yc: class): $ Xc = Yc -> (r34_decls Xc <-> r34_decls Yc) $ = (xic-cong 'r34_decls 0);
+do { (xic-lemma! 'tm_lit 'tm_litC) (xic-lemma! 'tm_look 'tm_lookC #undef #undef) (xic-lemma! 'r34_decls 'tm_declsC) };
+--| Congruence of `bk_blockOk` in the list and the data, inner definitions first (`bk_blockOk` whole exceeds 55 binders)
+theorem tm_kBody0 (J Xc Yc: class): $ Xc = Yc -> bk_body Xc J = bk_body Yc J $ = (xic-cong 'bk_body 0);
+theorem tm_kSig0 (J Xc Yc: class): $ Xc = Yc -> bk_sig Xc J = bk_sig Yc J $ = (xic-cong 'bk_sig 0);
+do { (xic-lemma! 'bk_body 'tm_kBody0 'xi_k_bk_body_1) (xic-lemma! 'bk_sig 'tm_kSig0 'xi_k_bk_sig_1) };
+theorem tm_kK0 (J Xc Yc: class): $ Xc = Yc -> bk_k Xc J = bk_k Yc J $ = (xic-cong 'bk_k 0);
+theorem tm_kNode0 (J M T Xc Yc: class): $ Xc = Yc -> bk_node Xc J M T = bk_node Yc J M T $ = (xic-cong 'bk_node 0);
+do { (xic-lemma! 'bk_k 'tm_kK0 'xi_k_bk_k_1) (xic-lemma! 'bk_node 'tm_kNode0 'xi_k_bk_node_1 'xi_k_bk_node_2 'xi_k_bk_node_3) };
+theorem tm_kSop0 (J Xc Yc: class): $ Xc = Yc -> bk_sopG Xc J = bk_sopG Yc J $ = (xic-cong 'bk_sopG 0);
+theorem tm_kTop0 (J M Xc Yc: class): $ Xc = Yc -> bk_topG Xc J M = bk_topG Yc J M $ = (xic-cong 'bk_topG 0);
+do { (xic-lemma! 'bk_sopG 'tm_kSop0 'xi_k_bk_sopG_1) (xic-lemma! 'bk_topG 'tm_kTop0 'xi_k_bk_topG_1 'xi_k_bk_topG_2) };
+theorem tm_kEn0 (J M T Xc Yc: class): $ Xc = Yc -> bk_en Xc J M T = bk_en Yc J M T $ = (xic-cong 'bk_en 0);
+do { (xic-lemma! 'bk_en 'tm_kEn0 'xi_k_bk_en_1 'xi_k_bk_en_2 'xi_k_bk_en_3) };
+theorem tm_kTy0 (J M T N Y Xc Yc: class): $ Xc = Yc -> (bk_ty Xc J M T N Y <-> bk_ty Yc J M T N Y) $ = (xic-cong 'bk_ty 0);
+do { (xic-lemma! 'bk_ty 'tm_kTy0 #undef #undef #undef #undef #undef) };
+theorem tm_kArg0 (J M T X Y Xc Yc: class): $ Xc = Yc -> (bk_arg Xc J M T X Y <-> bk_arg Yc J M T X Y) $ = (xic-cong 'bk_arg 0);
+do { (xic-lemma! 'bk_arg 'tm_kArg0 #undef #undef #undef #undef #undef) };
+theorem tm_kTh0 (R Xc Yc: class): $ Xc = Yc -> bk_th Xc R = bk_th Yc R $ = (xic-cong 'bk_th 0);
+theorem tm_kTe0 (R Xc Yc: class): $ Xc = Yc -> bk_te Xc R = bk_te Yc R $ = (xic-cong 'bk_te 0);
+do { (xic-lemma! 'bk_th 'tm_kTh0 'xs_thC) (xic-lemma! 'bk_te 'tm_kTe0 'xs_teC) };
+theorem tm_kOp0 (D J M T Xc Yc: class): $ Xc = Yc -> (bk_opOk Xc D J M T <-> bk_opOk Yc D J M T) $ = (xic-cong 'bk_opOk 0);
+theorem tm_kOp1 (L J M T Xc Yc: class): $ Xc = Yc -> (bk_opOk L Xc J M T <-> bk_opOk L Yc J M T) $ = (xic-cong 'bk_opOk 1);
+theorem tm_kEff0 (J M T Xc Yc: class): $ Xc = Yc -> (bk_effOk Xc J M T <-> bk_effOk Yc J M T) $ = (xic-cong 'bk_effOk 0);
+theorem tm_kEnd0 (J M T Xc Yc: class): $ Xc = Yc -> (bk_endOk Xc J M T <-> bk_endOk Yc J M T) $ = (xic-cong 'bk_endOk 0);
+do { (xic-lemma! 'bk_opOk 'tm_kOp0 'tm_kOp1 'bkLc_k_bk_opOk_2 'bkLc_k_bk_opOk_3 'bkLc_k_bk_opOk_4)
+  (xic-lemma! 'bk_effOk 'tm_kEff0 'bkLc_k_bk_effOk_1 'bkLc_k_bk_effOk_2 'bkLc_k_bk_effOk_3)
+  (xic-lemma! 'bk_endOk 'tm_kEnd0 'bkLc_k_bk_endOk_1 'bkLc_k_bk_endOk_2 'bkLc_k_bk_endOk_3) };
+theorem tm_kMid0 (D J M T Xc Yc: class): $ Xc = Yc -> (bk_midOk Xc D J M T <-> bk_midOk Yc D J M T) $ = (xic-cong 'bk_midOk 0);
+theorem tm_kMid1 (L J M T Xc Yc: class): $ Xc = Yc -> (bk_midOk L Xc J M T <-> bk_midOk L Yc J M T) $ = (xic-cong 'bk_midOk 1);
+theorem tm_kGlen0 (J M G Xc Yc: class): $ Xc = Yc -> (bk_glen Xc J M G <-> bk_glen Yc J M G) $ = (xic-cong 'bk_glen 0);
+theorem tm_kChain0 (J N Xc Yc: class): $ Xc = Yc -> (bk_chain Xc J N <-> bk_chain Yc J N) $ = (xic-cong 'bk_chain 0);
+do { (xic-lemma! 'bk_midOk 'tm_kMid0 'tm_kMid1 'bkLc_k_bk_midOk_2 'bkLc_k_bk_midOk_3 'bkLc_k_bk_midOk_4)
+  (xic-lemma! 'bk_glen 'tm_kGlen0 'xi_k_bk_glen_1 'xi_k_bk_glen_2 'xi_k_bk_glen_3)
+  (xic-lemma! 'bk_chain 'tm_kChain0 'xi_k_bk_chain_1 'xi_k_bk_chain_2) };
+theorem tm_kN0 (J Xc Yc: class): $ Xc = Yc -> bk_n Xc J = bk_n Yc J $ = (xic-cong 'bk_n 0);
+theorem tm_kGrp0 (D J M Xc Yc: class): $ Xc = Yc -> (bk_grpOk Xc D J M <-> bk_grpOk Yc D J M) $ = (xic-cong 'bk_grpOk 0);
+theorem tm_kGrp1 (L J M Xc Yc: class): $ Xc = Yc -> (bk_grpOk L Xc J M <-> bk_grpOk L Yc J M) $ = (xic-cong 'bk_grpOk 1);
+do { (xic-lemma! 'bk_n 'tm_kN0 'xi_k_bk_n_1)
+  (xic-lemma! 'bk_grpOk 'tm_kGrp0 'tm_kGrp1 'bkLc_k_bk_grpOk_2 'bkLc_k_bk_grpOk_3) };
+theorem tm_blockOkC0 (D J Xc Yc: class): $ Xc = Yc -> (bk_blockOk Xc D J <-> bk_blockOk Yc D J) $ = (xic-cong 'bk_blockOk 0);
+theorem tm_blockOkC1 (L J Xc Yc: class): $ Xc = Yc -> (bk_blockOk L Xc J <-> bk_blockOk L Yc J) $ = (xic-cong 'bk_blockOk 1);
+do { (xic-lemma! 'bk_blockOk 'tm_blockOkC0 'tm_blockOkC1 'bkLc_k_bk_blockOk_2) };
+
+do {
+  -- `ir_isSet` of template parameters (their hypotheses) and of the two code-list constants, before `xs-is`
+  (def tm-par (atom-map!))
+  (insert! tm-par 'fe_cRet 'fev_cRetS)
+  (insert! tm-par 'fe_cInvoke 'fev_cInvS)
+  -- `xs-is` (R3.2.3 `x/xsLib.mm1`) with the parameters as leaves
+  (def (tm-is e) (let ([e (if (atom? e) (list e) e)]) (let ([f (hd e)] [p (lookup tm-par (hd e))])
+    (if (def? p) p
+    (if (== f 'ir_pair) (list 'ir_pairIsSet (tm-is (nth 1 e)) (tm-is (nth 2 e)))
+    (if (xs-mem f xs-isNum) (list 'xi_natSet (xs-cnat e)) (tm-is (sem-unfold f (tl e)))))))))
+};

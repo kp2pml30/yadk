@@ -1,0 +1,6 @@
+import "dataD.mm0";
+import "dataA.mm0";
+--| The data of an invocation is supported
+theorem r34_dataOk (M D Args B K: class): $ ws_valid M -> fg_deep M D -> fg_stk (ws_params (fe_fn M mz)) Args ->
+  ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) -> pNat K -> paLT K u20 ->
+  bk_dataOk (r34_blocks M) (r34_data M Args B K) $;

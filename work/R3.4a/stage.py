@@ -16,7 +16,7 @@ import sys
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 WORK = HERE.parent
-ROOTS = ('R3.2.3/bk/main', 'R3.1.2/r312')
+ROOTS = ('R3.2.3/bk/main', 'R3.1.2/r312', 'R3.2.3/x/xsLib')
 TASKS = {'R2.3.2b', 'R2.1.1', 'R3.3.1', 'R1.2.1', 'R2.4.1', 'R1.1.1', 'R0.2b', 'R0.2c', 'R3.1.2', 'R3.2.3',
          'R2.2-zf.1b', 'R2.2-zf.1a'}
 IMPORT = re.compile(rb'(?m)^import "([^"]+)";')

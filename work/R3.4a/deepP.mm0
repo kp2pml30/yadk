@@ -1,0 +1,10 @@
+import "main.mm0";
+import "deep.mm0";
+--| `r34_prog` without the depth premise
+theorem r34_progV (M: class): $ ws_valid M -> bk_prog (r34_blocks M) = fe_prog M $;
+--| `r34_halt` without the depth premise
+theorem r34_haltV (M: class): $ ws_valid M -> r34_halts M $;
+--| `fe_simGen2` at the least depth: the resource premise is the only depth-dependent one left
+theorem r34_simGen (M B Args: class) (c w: set): $ ws_valid M -> fe_noMem M -> fg_room M B (r34_depth M) ->
+  fg_stk (ws_params (fe_fn M mz)) Args -> fe_world word_V (fe_prog M) B w -> fe_entry M Args c w ->
+  fe_simAll word_V M (fe_prog M) B Args c $;

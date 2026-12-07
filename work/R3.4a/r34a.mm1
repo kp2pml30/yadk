@@ -1,2 +1,7 @@
--- R3.4a P1: the deterministic finite block list `r34_blocks M` of a valid module, equal to `fe_prog M` as a program
+-- R3.4a: the deterministic finite block list `r34_blocks M` of a valid module, equal to `fe_prog M` as a program (P1),
+-- template acceptance (P2), the backend data and the shared start state (P3), and a depth bound for every valid module
 import "main.mm1";
+import "tmpl.mm1";
+import "dataOk.mm1";
+import "dataW.mm1";
+import "deepP.mm1";

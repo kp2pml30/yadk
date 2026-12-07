@@ -1,1 +1,5 @@
 import "main.mm0";
+import "tmpl.mm0";
+import "dataOk.mm0";
+import "dataW.mm0";
+import "deepP.mm0";

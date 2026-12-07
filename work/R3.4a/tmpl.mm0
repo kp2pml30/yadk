@@ -1,0 +1,23 @@
+import "tmplGen.mm0";
+import "main.mm0";
+--| Word literals of the 5 call constants of function `F`
+def tm_fnLit (F: class): wff = $ (((tm_lit (fe_set (ws_len (ws_params F))) /\ tm_lit (fe_set (ws_len (ws_locals F)))) /\
+  tm_lit (fe_set (ws_len (ws_results F)))) /\ tm_lit (fe_set (ws_cost F))) /\ tm_lit (fe_set (fe_costM1 F)) $;
+--| The literal operands the template of a nonempty code `C` of `M` emits are words
+def r34_cimm (M C: class): wff = $ ((((((
+  (fe_op C = ws_tC32 -> tm_lit (fe_set (fe_l32 (fe_imm C)))) /\
+  (fe_op C = ws_tC64 -> tm_lit (fe_set (fe_imm C)))) /\
+  (fe_op C = ws_tGet -> tm_lit (fe_set (fe_imm C)))) /\
+  (fe_op C = ws_tSet -> tm_lit (fe_set (fe_imm C)))) /\
+  (fe_op C = ws_tBlock -> tm_lit (fe_set (ws_len (ws_fst (fe_imm C)))))) /\
+  (fe_op C = ws_tLoop -> tm_lit (fe_set (ws_len (ws_fst (fe_imm C)))))) /\
+  (fe_op C = ws_tCall -> ~ fe_fn M (fe_set (fe_imm C)) = mz -> tm_fnLit (fe_fn M (fe_set (fe_imm C))))) /\
+  (fe_op C = ws_tSize -> tm_lit (fe_set (fe_l32 (ws_pages M)))) $;
+--| Resource premise: every reachable nonempty code of `M` emits word literals only
+def r34_imms (M: class) (.c: set): wff = $ A. c (c ec. fe_sub M -> ~ c = mz -> r34_cimm M c) $;
+--| Template acceptance: every block of `r34_blocks M` is supported, for data declaring the 9 frontend tables
+theorem r34_templateOk (M H D: class) {j: set}: $ ws_valid M -> fg_deep M H -> r34_imms M -> r34_decls D ->
+  A. j (word_below (bk_nb (r34_blocks M)) j -> bk_blockOk (r34_blocks M) D j) $;
+--| The source fragment of `r34_blocks M` is accepted once the data are: P1's list facts, the templates, `fe_validProg`
+theorem r34_srcOk (M H D: class): $ ws_valid M -> fg_deep M H -> r34_imms M -> bk_dataOk (r34_blocks M) D ->
+  r34_decls D -> bk_src (r34_blocks M) D $;
