@@ -1,2 +1,2 @@
-import "top.mm0";
+import "progCong.mm0";
 import "../fe/xsim.mm0";

@@ -1,4 +1,5 @@
 import "accept.mm1";
+import "exit.mm1";
 
 --| Source side: the machine of `xc_L` is the one of `fe_xProg`; a safe exit is a bit exit
 do { (def (xe-reg name lem i) (insert! ws-cong-table name (list lem (list i)))) };
@@ -48,17 +49,6 @@ theorem xe_reach (c d: set): $ yReach (ir_machine word_V (bk_prog xs_L)) c d -> 
   '(bi1i (ax_mp xe_mach fev_reachP));
 theorem xe_run (c o: set): $ yRun (ir_machine word_V (bk_prog xs_L)) c o -> yRun (ir_machine word_V fe_xProg) c o $ =
   '(bi1i (ax_mp xe_mach fev_runP));
-theorem xe_safeU (Pc D: class) (c: set) {d o: set}: $ ySafeAt Pc D c -> yReach Pc c d -> yRun Pc d o -> ~ yU o $ =
-  '(exp @ exp @ mtd (Lmpd (Lsyl anr anl) (Lsyl (!! eal d) (Lsyl anl anl))) (exp @ orld @ orrd @ Lsyl (!! iex o) @ iand (Lsyl anr anl) anr));
-theorem xe_exI (X: class) (o bit: set): $ wNum word_V c1 X bit /\ yX o bit -> fe_exit word_V X o $ =
-  (fresh '(Lmpd (La1i (! xi_cp bit r)) @ !! eximd r @ exp @ mpbird (aneqd (Lsyl bkM_wNumR anr) (Lsyl bkM_yX anr)) anl));
-theorem xe_exit (o bit: set): $ ~ yU o -> yExit word_V o bit ->
-  (bit = mz /\ fe_exit word_V cz o) \/ (bit = u1 /\ fe_exit word_V c1 o) $ =
-  '(Lcom12 @ Lsyl (eori (Lcom12 absurd) @ a1d @ imp @ eori
-      (exp @ orrd @ iand (mEqTrd (Lsyl anr (Lsyl (bi1i word_Num1) anl)) (La1i (Teqcom bkM_u1c1))) xe_exI)
-      (exp @ orld @ iand (mEqTrd (Lsyl anr (Lsyl (bi1i word_Num1) anl)) (La1i (Teqcom bkM_mzcz))) xe_exI))
-    exit_onlyBit);
-
 --| The WASM side: a run of `fe_xProg` from R3.1.1's start that exits does so with bit 0 under budget 8, 1 under 7
 theorem xe_wRetC (M B Args K K2: class): $ K = K2 -> (fe_wRet M B Args K <-> fe_wRet M B Args K2) $ =
   (fresh (ws-cw '(fe_wRet M B Args K) 'K));

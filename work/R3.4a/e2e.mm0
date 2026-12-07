@@ -2,6 +2,8 @@ import "wrAcc.mm0";
 import "dataW.mm0";
 import "deepP.mm0";
 import "imms.mm0";
+import "../R3.1.2/fg/progCong.mm0";
+import "../R3.2.3/x/exit.mm0";
 --| Composition at one start `c0`: a YAIR exit of `bk_prog L = fe_prog M` from a start where the frontend simulation holds
 --| is safe and is an outcome of WASM: bit 0 a return with results `k` held at the exiting configuration, bit 1 a trap
 theorem r34e_fin (M B Args L: class) (c0 tr bit: set) {c o k: set}:

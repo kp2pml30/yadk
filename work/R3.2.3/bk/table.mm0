@@ -39,4 +39,6 @@ theorem bk_idxNext (L D: class) (j M T: set): $ bk_src L D -> word_below (bk_nb 
   ((pNat (bk_fwM M T) /\ paLT (bk_fwM M T) (ms (bk_n L j))) /\ (pNat (bk_fwT T) /\ paLT (bk_fwT T) (bk_gl L j (bk_fwM M T)))) $;
 theorem bk_addrLt (L D K: class): $ bk_ok L D -> pNat K -> paLT K (bk_total L) ->
   paLT (pAdd (bk_addr K) bk_ten) (bk_ca L mz) \/ pAdd (bk_addr K) bk_ten = bk_ca L mz $;
-theorem bk_caLt (L D C: class): $ bk_ok L D -> pNat C -> paLT C (bk_ncells D) -> paLT (pAdd (bk_ca L C) u8) u80000000 $;
+--| Supported source whose one-past-end data address fits a disp32 operand
+def bk_layout (L D: class): wff = $ bk_src L D /\ paLT (bk_ca L (bk_ncells D)) u80000000 $;
+theorem bk_caLt (L D C: class): $ bk_layout L D -> pNat C -> paLT C (bk_ncells D) -> paLT (pAdd (bk_ca L C) u8) u80000000 $;

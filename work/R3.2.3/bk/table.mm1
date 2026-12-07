@@ -910,9 +910,12 @@ pub theorem bk_addrLt (L D K: class): $ bk_ok L D -> pNat K -> paLT K (bk_total 
     (list 'mpbird (list 'oreqd (list 'bitrd (list 'Lsyl 'word_ltCongL E1) (list 'Lsyl 'ordLtCongR (list 'opsSym E2)))
         (list 'Teqeqd E1 (list 'opsSym E2)))
       (list 'sylc 'bkL_addLe (list 'Lsyl 'bk_addrNat nmK) (list 'sylc 'pMulNat '(La1i bkL_tenNat) nd)))))))))))));
-pub theorem bk_caLt (L D C: class): $ bk_ok L D -> pNat C -> paLT C (bk_ncells D) -> paLT (pAdd (bk_ca L C) u8) u80000000 $ =
+--| Supported source whose one-past-end data address fits a disp32 operand
+def bk_layout (L D: class): wff = $ bk_src L D /\ paLT (bk_ca L (bk_ncells D)) u80000000 $;
+theorem bk_okLayout (L D: class): $ bk_ok L D -> bk_layout L D $ = '(iand anl anrr);
+pub theorem bk_caLt (L D C: class): $ bk_layout L D -> pNat C -> paLT C (bk_ncells D) -> paLT (pAdd (bk_ca L C) u8) u80000000 $ =
   (let ([nC (list 'Lsyl (bkA 3 2) 'anl)] [src (list 'Lsyl 'anl (list 'Lsyl (bkA 3 1) 'anl))]
-        [bnd (list 'Lsyl 'anr (list 'Lsyl 'anr (list 'Lsyl (bkA 3 1) 'anl)))]
+        [bnd (list 'Lsyl 'anr (list 'Lsyl (bkA 3 1) 'anl))]
         [nd '(Lsyl indNatCv (Lsyl anl anr))] [eqd '(Lsyl anr anr)])
   (let ([nmC (list 'Lsyl 'pSuccNat nC)])
   (let ([E1 (list 'mEqTrd '(Taddeq2d (opsSym (mEqTrd (Tmuleq2d (La1i (Teqcom wrW_s0))) (Dmul12 (La1i tu8)))))

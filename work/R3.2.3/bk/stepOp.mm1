@@ -44,7 +44,7 @@ theorem bkP3_ca0Lt (L D: class): $ bk_ok L D -> paLT (bk_ca L mz) u80000000 $ =
   (let ([nca '(sylc bk_caNat anl (La1i pZeroNat))])
   (list 'bkS_Tsyl3 'ordTrans nca
     (list 'mpbid (list 'Lsyl 'word_ltCongL (list 'Dadd02 nca)) (list 'bkS_Tsyl3 'wrW_ltAddL '(La1i pZeroNat) nca (list 'La1i (bkM-lt 0 8))))
-    (list 'bkS_Tsyl3 'bk_caLt 'Lid '(La1i pZeroNat) (list 'La1i (bkMp 'wrW_ltAddR 'pZeroNat '(ax_mp bkL_lenNat bkMe_mulNat) (bkM-lt 0 64))))));
+    (list 'bkS_Tsyl3 'bk_caLt 'bk_okLayout '(La1i pZeroNat) (list 'La1i (bkMp 'wrW_ltAddR 'pZeroNat '(ax_mp bkL_lenNat bkMe_mulNat) (bkM-lt 0 64))))));
 theorem bkP3_addrW (L D K: class): $ bk_ok L D -> pNat K -> word_le K (bk_total L) ->
   pNat (bk_addr K) /\ paLT (bk_addr K) u80000000 $ =
   (let ([nA '(Lsyl bk_addrNat anlr)]

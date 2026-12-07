@@ -200,7 +200,7 @@ theorem bkK_caLt (L D C: class): $ bk_ok L D -> pNat C -> paLT C (bk_ncells D) -
   (let ([nca '(sylc bk_caNat (Lsyl anl anll) anlr)])
   (bkE 3 '(iand ,nca @ bkS_Tsyl3 ordTrans ,nca
     (mpbid (Lsyl word_ltCongL (Dadd02 ,nca)) (bkS_Tsyl3 wrW_ltAddL (La1i pZeroNat) ,nca (La1i ,(bkM-lt 0 8))))
-    (bkS_Tsyl3 bk_caLt anll anlr anr))));
+    (bkS_Tsyl3 bk_caLt (Lsyl bk_okLayout anll) anlr anr))));
 theorem bkK_ltNle (A B C: class): $ pNat A -> paLT A B -> ~ paLT C B -> pNat B -> pNat C -> paLT A C $ =
   (bkE 5 '(Lmpd (sylc bkS_Ttri anr anlr) @ eord (eord
     (exp @ mpbird (Lsyl ordLtCongR (Lsyl Teqcom anr)) (anwl ,(bkA 5 2)))

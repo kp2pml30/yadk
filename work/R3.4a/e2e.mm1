@@ -2,70 +2,17 @@ import "wrAcc.mm1";
 import "dataW.mm1";
 import "deepP.mm1";
 import "imms.mm1";
+import "../R3.1.2/fg/progCong.mm1";
+import "../R3.2.3/x/exit.mm1";
 
---| Congruences in the program, bottom-up through the YAIR semantics (each registered for the next)
 do {
-  (def (r34e-reg name lem i) (insert! ws-cong-table name (list lem (list i))))
   -- projection `i` (1-based) of a context of `n` left-nested premises
   (def (r34p n i) (if {i = n} (if {n = 1} 'Lid 'anr) (list 'Lsyl (r34p {n - 1} i) 'anl)))
 };
-theorem r34e_opTyP (P P2: class) (f q r: set): $ P = P2 -> (ir_opTy P f q r <-> ir_opTy P2 f q r) $ =
-  (fresh (ws-cw '(ir_opTy P f q r) 'P));
-do { (r34e-reg 'ir_opTy 'r34e_opTyP 0) };
-theorem r34e_valP (V P P2: class) (t x: set): $ P = P2 -> (ir_val V P t x <-> ir_val V P2 t x) $ =
-  (fresh (ws-cw '(ir_val V P t x) 'P));
-do { (r34e-reg 'ir_val 'r34e_valP 1) };
-theorem r34e_gateP (V P P2: class) (f x: set): $ P = P2 -> (ir_gate V P f x <-> ir_gate V P2 f x) $ =
-  (fresh (ws-cw '(ir_gate V P f x) 'P));
-do { (r34e-reg 'ir_gate 'r34e_gateP 1) };
-theorem r34e_effGP (V P P2: class) (f q: set): $ P = P2 -> (ir_effG V P f q <-> ir_effG V P2 f q) $ =
-  (fresh (ws-cw '(ir_effG V P f q) 'P));
-do { (r34e-reg 'ir_effG 'r34e_effGP 1) };
-theorem r34e_tyStepP (V P P2: class) (c d: set): $ P = P2 -> (ir_tyStep V P c d <-> ir_tyStep V P2 c d) $ =
-  (fresh (ws-cw '(ir_tyStep V P c d) 'P));
-do { (r34e-reg 'ir_tyStep 'r34e_tyStepP 1) };
-theorem r34e_tyWP (V P P2: class): $ P = P2 -> ir_tyW V P = ir_tyW V P2 $ = (fresh (ws-cc '(ir_tyW V P) 'P));
-do { (r34e-reg 'ir_tyW 'r34e_tyWP 1) };
-theorem r34e_typedP (V P P2: class) (l L: set): $ P = P2 -> (ir_typed V P l L <-> ir_typed V P2 l L) $ =
-  (fresh (ws-cw '(ir_typed V P l L) 'P));
-do { (r34e-reg 'ir_typed 'r34e_typedP 1) };
-theorem r34e_stepP (V P P2: class) (s d: set): $ P = P2 -> (ir_step V P s d <-> ir_step V P2 s d) $ =
-  (fresh (ws-cw '(ir_step V P s d) 'P));
-do { (r34e-reg 'ir_step 'r34e_stepP 1) };
-theorem r34e_termP (V P P2: class) (s o: set): $ P = P2 -> (ir_term V P s o <-> ir_term V P2 s o) $ =
-  (fresh (ws-cw '(ir_term V P s o) 'P));
-do { (r34e-reg 'ir_term 'r34e_termP 1) };
-theorem r34e_intP (V P P2: class): $ P = P2 -> ir_int V P = ir_int V P2 $ = (fresh (ws-cc '(ir_int V P) 'P));
-do { (r34e-reg 'ir_int 'r34e_intP 1) };
-theorem r34e_outP (V P P2: class) (s o: set): $ P = P2 -> (ir_out V P s o <-> ir_out V P2 s o) $ =
-  (fresh (ws-cw '(ir_out V P s o) 'P));
-do { (r34e-reg 'ir_out 'r34e_outP 1) };
-theorem r34e_denP (V P P2: class): $ P = P2 -> ir_den V P = ir_den V P2 $ = (fresh (ws-cc '(ir_den V P) 'P));
-do { (r34e-reg 'ir_den 'r34e_denP 1) };
-theorem r34e_tstepP (P P2: class) (s d: set): $ P = P2 -> (ir_tstep P s d <-> ir_tstep P2 s d) $ =
-  (fresh (ws-cw '(ir_tstep P s d) 'P));
-do { (r34e-reg 'ir_tstep 'r34e_tstepP 0) };
-theorem r34e_tWP (P P2: class): $ P = P2 -> ir_tW P = ir_tW P2 $ = (fresh (ws-cc '(ir_tW P) 'P));
-do { (r34e-reg 'ir_tW 'r34e_tWP 0) };
-theorem r34e_validP (P P2: class): $ P = P2 -> (ir_valid P <-> ir_valid P2) $ = (fresh (ws-cw '(ir_valid P) 'P));
-do { (r34e-reg 'ir_valid 'r34e_validP 0) };
-theorem r34e_machP (V P P2: class): $ P = P2 -> ir_machine V P = ir_machine V P2 $ = (fresh (ws-cc '(ir_machine V P) 'P));
 theorem r34e_reach (P P2: class) (c d: set): $ P = P2 -> yReach (ir_machine word_V P) c d -> yReach (ir_machine word_V P2) c d $ =
-  '(bi1d @ Lsyl fev_reachP r34e_machP);
+  '(bi1d @ Lsyl fev_reachP fgx_machP);
 theorem r34e_run (P P2: class) (c o: set): $ P = P2 -> yRun (ir_machine word_V P) c o -> yRun (ir_machine word_V P2) c o $ =
-  '(bi1d @ Lsyl fev_runP r34e_machP);
-
---| A safe start reaches no UB outcome; a defined exit is a bit exit (R3.2.3's `xe_safeU`, `xe_exit`)
-theorem r34e_safeU (Pc D: class) (c: set) {d o: set}: $ ySafeAt Pc D c -> yReach Pc c d -> yRun Pc d o -> ~ yU o $ =
-  '(exp @ exp @ mtd (Lmpd (Lsyl anr anl) (Lsyl (!! eal d) (Lsyl anl anl))) (exp @ orld @ orrd @ Lsyl (!! iex o) @ iand (Lsyl anr anl) anr));
-theorem r34e_exI (X: class) (o bit: set): $ wNum word_V c1 X bit /\ yX o bit -> fe_exit word_V X o $ =
-  (fresh '(Lmpd (La1i (! xi_cp bit r)) @ !! eximd r @ exp @ mpbird (aneqd (Lsyl bkM_wNumR anr) (Lsyl bkM_yX anr)) anl));
-theorem r34e_exit (o bit: set): $ ~ yU o -> yExit word_V o bit ->
-  (bit = mz /\ fe_exit word_V cz o) \/ (bit = u1 /\ fe_exit word_V c1 o) $ =
-  '(Lcom12 @ Lsyl (eori (Lcom12 absurd) @ a1d @ imp @ eori
-      (exp @ orrd @ iand (mEqTrd (Lsyl anr (Lsyl (bi1i word_Num1) anl)) (La1i (Teqcom bkM_u1c1))) r34e_exI)
-      (exp @ orld @ iand (mEqTrd (Lsyl anr (Lsyl (bi1i word_Num1) anl)) (La1i (Teqcom bkM_mzcz))) r34e_exI))
-    exit_onlyBit);
+  '(bi1d @ Lsyl fev_runP fgx_machP);
 
 --| One exiting YAIR run from `c0` of `bk_prog L = fe_prog M`, where the frontend simulation holds
 theorem r34e_one (M B Args L: class) (c0 bit: set) {c o k: set}:
@@ -75,8 +22,8 @@ theorem r34e_one (M B Args L: class) (c0 bit: set) {c o k: set}:
       ((bit = mz /\ E. k (fe_res M k c /\ fe_wRet M B Args k)) \/ (bit = u1 /\ fe_wTrap M B Args)) $ =
   (let ([REACH '(sylc r34e_reach anlr (Lsyl anl (Lsyl anl anr)))]
         [RUN '(sylc r34e_run anlr (Lsyl anr (Lsyl anl anr)))]
-        [NU (list 'Lmpd RUN (list 'Lmpd REACH '(Lsyl r34e_safeU (Lsyl anl anll))))]
-        [EX (list 'sylc 'r34e_exit NU '(Lsyl anr anr))]
+        [NU (list 'Lmpd RUN (list 'Lmpd REACH '(Lsyl xe_safeU (Lsyl anl anll))))]
+        [EX (list 'sylc 'xe_exit NU '(Lsyl anr anr))]
         [CONJ (list 'Lmpd RUN (list 'Lmpd REACH '(Lsyl (!! eal o) (Lsyl (!! eal c) (Lsyl anr anll)))))]
         [H1 (list 'exp (list 'orld (list 'iand '(Lsyl anl anr)
           (list 'Lmpd '(Lsyl anr anr) (list 'Lsyl 'anr (list 'Lsyl CONJ 'anl))))))]

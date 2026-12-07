@@ -1,10 +1,4 @@
-import "../R3.2.3/x/xiLib.mm0";
---| The code as a fold over the slots: the first `N` slots
-def r34w_pre (E N: class) (.i .b .k .j: set): class = $ relationClass i b (E. k E. j ((word_below N k /\ word_below bk_ten j) /\
-  (pAdd (pMul bk_ten k) j = i /\ bytes_at (x_at E k) j b))) $;
---| The data as a fold over the cells: the first `N` cells, eight octets each
-def r34w_dpre (V N: class) (.i .b .c .j: set): class = $ relationClass i b (E. c E. j ((word_below N c /\ word_below u8 j) /\
-  (pAdd (pMul u8 c) j = i /\ bytes_at (wr_le64 (x_at V c)) j b))) $;
+import "../R3.2.3/x/folds.mm0";
 --| Entries `0 .. N - 1` of `E` are 10-octet slots; of `V` words, and their 8 octets
 def r34w_slotsOk (E N: class) (.y: set): wff = $ A. y (word_below N y -> bytes_seq (x_at E y) bk_ten) $;
 def r34w_cellsW (V N: class) (.y: set): wff = $ A. y (word_below N y -> x_word (x_at V y)) $;
