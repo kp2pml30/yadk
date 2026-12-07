@@ -765,8 +765,10 @@ theorem bkL_insFun (L D J M T Q E E2: class): $ bk_ins L D J M T Q E -> bk_ins L
     (def f1 (bkL-pre (sem-unfold 'bk_ins '(L D J M T Q E)) (atom-map!)))
     (def f2 (bkL-pre (sem-unfold 'bk_ins '(L D J M T Q E2)) (atom-map!)))
     (map (fn (x) (dummy! x 'set)) (bkL-bvs f1 (bkL-bvs f2 '())))
+    (set-timeout 60000)
     (have 'bkL_h (list 'wi '(wtru) (list 'wi f1 (list 'wi f2 '(wceq E E2))))
       (bkL-dc (list (list f1 1) (list f2 2)) '() '()))
+    (set-timeout 5000)
     (refine '(ax_mp tru bkL_h)));
 theorem bkL_idx0 (L J: class): $ bk_idx L J mz mz mz = bk_bs L J $ =
   '(ax_mp tru @ mEqTrd (Taddeq2d @ mEqTrd (Taddeq2d @ mEqTrd (Dadd02 (La1i bkS_sumNat)) (La1i bkS_sumZero)) @

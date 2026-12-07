@@ -99,6 +99,7 @@ theorem fera_rCallFit (P Cv SP FP CP U Np Nl Nr C Cm Bd R A OB SP1 CP1 U1: class
     (def wvs (list '(La1i (fera_wvK fer_w64two)) (list 'Lsyl 'fera_wvN (h 7)) (list 'Lsyl 'fera_wvB (h 14))
       (list 'Lsyl 'fera_wvF (rg 'anllr)) (list 'Lsyl 'fera_wvU (rg 'anr))))
     (def (ok k th rest) (fera-ok k (h 4) (rg 'anlr) wvs th rest))
+    (set-timeout 60000)
     (fer-by 26
       (list (list 'Cv 's (h 1)) (list 'SP 'w (rg 'an3l)) (list 'FP 'w (rg 'anllr)) (list 'CP 'w (rg 'anlr))
         (list 'U 'w (rg 'anr)) (list 'Np 'w (h 5)) (list 'Nl 'w (h 6)) (list 'Nr 'w (h 7)) (list 'C 'w (h 8))
@@ -127,7 +128,8 @@ theorem fera_rCallFit (P Cv SP FP CP U Np Nl Nr C Cm Bd R A OB SP1 CP1 U1: class
         (list 'Lmpd (h 18) (list 'Lmpd (h 17) (list 'Lmpd '(La1i fer_w64u) (list 'Lsyl 'fer_opAdd (rg 'anlr)))))
         (list 'Lsyl 'fer_opConst64 (h 8))
         (list 'Lmpd (h 20) (list 'Lmpd (h 19) (list 'Lmpd (h 8) (list 'Lsyl 'fer_opAdd (rg 'anr)))))
-        '(sylc fer_opAddr _ _) '(sylc fer_opAddr _ _))));
+        '(sylc fer_opAddr _ _) '(sylc fer_opAddr _ _)))
+    (set-timeout 5000));
 pub theorem fe_rCallFit (P Cv SP FP CP U Np Nl Nr C Cm Bd R A OB SP1 CP1 U1: class) (c o w: set) {d1 d2 d3 d4 d5 d6: set}:
   $ fe_blk P Cv fe_S0 (fe_tCall Np Nl Nr C Cm Bd R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
     fe_full word_V P w -> ws_w64 Np -> ws_w64 Nl -> ws_w64 Nr -> ws_w64 C -> ws_w64 Cm ->
