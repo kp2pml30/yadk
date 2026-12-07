@@ -1,0 +1,4 @@
+import "a64fwdBank.mm0";
+def a64f_seen (I: class) (p r tr: set) (P S M: class) (.n .w .q .s .m: set): wff =
+  $ E. n E. w E. q E. s E. m (a64_reach I p r tr n w /\ a64_cfg q s m tr w /\ q = P /\ s = S /\ m = M) $;
+theorem a64f_start (I P S: class) (p r tr: set) (si: $ ir_isSet I $) (ep: $ p = P $) (er: $ r = S $): $ a64f_seen I p r tr P S I $;

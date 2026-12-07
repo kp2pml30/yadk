@@ -1,0 +1,9 @@
+import "fixL.mm0";
+import "a64fwdWrite.mm0";
+def r34fr_len: class = $ pAdd x_elf78 (pAdd bk_ten (pAdd (pMul bk_ten r34f_slots) (pMul u8 r34f_cells))) $;
+def r34fr_offset: class = $ pAdd (pAdd (pAdd x_elf78 bk_ten) (pMul bk_ten r34f_slots)) (pMul u8 u4) $;
+def r34fr_tail: class = $ pMul u8 (pAdd u40 u4) $;
+def r34fr_A: class = $ x_addr r34fr_offset $;
+def r34fr_mem: class = $ seq_write r34f_image r34fr_offset (wr_le64 u1) u8 $;
+theorem r34fr_write: $ a64_wr r34f_image r34fr_A u1 r34fr_mem $;
+theorem r34fr_read: $ a64_rd r34fr_mem r34fr_A u1 $;

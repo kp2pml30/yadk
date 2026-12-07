@@ -1,0 +1,19 @@
+import "a64fwdISA.mm1";
+import "../R3.2.3/bk/main.mm1";
+
+theorem a64f_wrLast (M A X W Z: class): $ W = Z -> (a64_wr M A X W <-> a64_wr M A X Z) $ =
+  (fresh '(aneqd (aneqd (aneqd bkR_seq (Lsyl Teqeq1 bkR_len)) (bkM_rdD Lid sem_ceqidd sem_ceqidd)) @
+    aleqd @ imeq2d @ imeq2d @ Lsyl Teqeq1 bkR_atCongM));
+theorem a64f_effS (R S T J V: class): $ S = T -> (x_movEffect R S J V <-> x_movEffect R T J V) $ = '(bkM_effD sem_ceqidd Lid sem_ceqidd sem_ceqidd);
+theorem a64f_arS (R S T J V: class): $ S = T -> (a64_arith R S J V <-> a64_arith R T J V) $ = '(bkM_arithD sem_ceqidd Lid sem_ceqidd sem_ceqidd);
+do {
+  (xic-lemma! 'x_movEffect #undef 'a64f_effS 'a64f_effJ 'a64f_effV)
+  (xic-lemma! 'a64_arith #undef 'a64f_arS #undef #undef)
+  (xic-lemma! 'a64_wr #undef #undef 'a64f_wrV 'a64f_wrLast)
+  (xic-lemma! 'x_reg 'bkR_atCongM 'x_atCong)
+};
+theorem a64f_insN (M P R S W Xc Yc: class): $ Xc = Yc -> (a64_ins M P R Xc S W <-> a64_ins M P R Yc S W) $ = (xic-cong 'a64_ins 3);
+theorem a64f_insS (M P R N W Xc Yc: class): $ Xc = Yc -> (a64_ins M P R N Xc W <-> a64_ins M P R N Yc W) $ = (xic-cong 'a64_ins 4);
+theorem a64f_insW (M P R N S Xc Yc: class): $ Xc = Yc -> (a64_ins M P R N S Xc <-> a64_ins M P R N S Yc) $ = (xic-cong 'a64_ins 5);
+theorem a64f_slotM (M M2 P E: class): $ M = M2 -> (bk_slot M P E <-> bk_slot M2 P E) $ =
+  (fresh '(aleqd @ imeq2d @ aneqd (bkM_fetchD Lid sem_ceqidd) (Lsyl Teqeq1 (bkM_byteD Lid sem_ceqidd))));

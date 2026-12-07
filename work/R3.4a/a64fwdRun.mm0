@@ -1,0 +1,9 @@
+import "a64fwdPath.mm0";
+import "a64fwdCong.mm0";
+theorem a64f_advance (I P R M N S W: class) (p r: set) {tr: set}
+  (ns: $ ir_isSet N $) (ss: $ ir_isSet S $) (ws: $ ir_isSet W $) (ins: $ a64_ins M P R N S W $): $ a64f_seen I p r tr P R M -> a64f_seen I p r tr N S W $;
+theorem a64f_startG (I P S: class) (p r tr: set) (si: $ ir_isSet I $): $ (p = P /\ r = S) -> a64f_seen I p r tr P S I $;
+theorem a64f_endG (I P R M B: class) (p r bit: set) {tr: set} (ex: $ x_exitStep M P R B $):
+  $ a64f_seen I p r tr P R M -> (zEmpty tr /\ bit = B) -> a64_run I p r tr bit $;
+theorem a64f_finish (I P R M B: class) (p r bit: set) {tr: set} (start: $ a64f_seen I p r tr P R M $) (z: $ zEmpty tr $)
+  (eb: $ bit = B $) (ex: $ x_exitStep M P R B $): $ a64_run I p r tr bit $;

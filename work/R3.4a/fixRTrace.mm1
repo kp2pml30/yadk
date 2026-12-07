@@ -1,0 +1,42 @@
+import "fixRFetch.mm1";
+
+def r34fr_r0: class = $ x_put mz x_rax mz $;
+def r34fr_r1: class = $ x_put r34fr_r0 x_rax u1 $;
+def r34fr_r2: class = $ x_put r34fr_r1 x_rdi u1 $;
+def r34fr_r3: class = $ x_put r34fr_r2 x_rax x_exitNr $;
+theorem r34fr_v1: $ x_reg r34fr_r1 x_rax = u1 $ = '(bankValue pZeroNat tu1);
+theorem r34fr_v2: $ x_reg r34fr_r2 x_rdi = u1 $ = '(bankValue ,(bkM-nat 7) tu1);
+theorem r34fr_v3: $ x_reg r34fr_r3 x_rdi = u1 $ = '(Teqtr (bkK_movO ,(bkM-nat 7) (x_putMove pZeroNat ,(bkM-nat 60)) ,(bkM-ne 7 0)) r34fr_v2);
+theorem r34fr_sys: $ x_exitStep r34fr_mem (r34fr_pc (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) r34fr_r3 u1 $ =
+  '(a64f_sys r34fr_f4 ,(xs-cnat (fr-pc 50)) (bankValue pZeroNat ,(bkM-nat 60)) r34fr_v3 (orr mEqId));
+do {
+  (def fr-offsets '(0 10 20 28 29 30 38 39 40 50))
+  (def (fr-p j) (if {j = 0} '(x_entry) (fr-pc (nth j fr-offsets))))
+  (def (fr-bank j) (nth j '((mz) (r34fr_r0) (r34fr_r1) (r34fr_r1) (r34fr_r1) (r34fr_r1) (r34fr_r2) (r34fr_r2) (r34fr_r2) (r34fr_r3))))
+  (def (fr-mem j) (if {j < 3} '(r34f_image) '(r34fr_mem)))
+  (def (fr-add a k) (list 'pAdd a (snum-x k)))
+  (def (fr-effect j) (match j
+    [0 (list 'a64f_move 'r34fr_entry 'pZeroNat (bkM-lt 0 16) 'pZeroNat)]
+    [1 (list 'a64f_move 'r34fr_f0 'pZeroNat (bkM-lt 0 16) 'tu1)]
+    [2 (list 'a64f_store 'r34fr_f1 (list 'iani 'pZeroNat (bkM-lt 0 8)) (xs-cnat '(r34fr_A))
+      (list 'mpbir (list 'word_ltCongL (nth 1 (xs-ev '(r34fr_A)))) (bkM-lt 4200766 2147483648)) '(mpbir (ax_mp r34fr_v1 a64f_wrV) r34fr_write))]
+    [5 (list 'a64f_load 'r34fr_f2 (list 'iani (bkM-nat 7) (bkM-lt 7 8)) (xs-cnat '(r34fr_A))
+      (list 'mpbir (list 'word_ltCongL (nth 1 (xs-ev '(r34fr_A)))) (bkM-lt 4200766 2147483648)) 'tu1 'r34fr_read)]
+    [8 (list 'a64f_move 'r34fr_f3 'pZeroNat (bkM-lt 0 16) (bkM-nat 60))]
+    [_ (def o (if {j < 5} 20 30)) (def k {(nth j fr-offsets) - o})
+      (list 'mpbi (list 'bkP4_insP (fr-eq (fr-add (fr-pc o) k) (fr-p j))) (list 'a64f_nop (if {j < 5} 'r34fr_f1post 'r34fr_f2)
+        (xs-cnat (fr-pc o)) (bkM-nat k) (bkM-lt k 10) (list 'bkMe_padAbs (bkM-nat k) (if {k = 8} '(ordIrrefl tu8)
+          (list 'mt (list 'Lmpd (list 'La1i (bkM-lt 8 9)) (list 'ax_mp (bkM-nat 9) 'ordTrans)) (list 'ordIrrefl (bkM-nat 9)))) (bkM-lt k 10))))]))
+  (def (fr-edge j) (def from (fr-p j)) (def to (fr-p {j + 1})) (def sz {(nth {j + 1} fr-offsets) - (nth j fr-offsets)})
+    (def p (if {sz = 1} (let ([k (if {j < 5} 20 30)]) (fr-add (fr-pc k) {(nth j fr-offsets) - k})) from))
+    (fresh (list 'mpbi (list 'a64f_insN (fr-eq (fr-add p sz) to)) (fr-effect j))))
+};
+theorem r34fr_e0: $ a64_ins r34f_image x_entry mz (r34fr_pc bk_ten) r34fr_r0 r34f_image $ = (fr-edge 0);
+theorem r34fr_e1: $ a64_ins r34f_image (r34fr_pc bk_ten) r34fr_r0 (r34fr_pc (Tb0 bk_ten)) r34fr_r1 r34f_image $ = (fr-edge 1);
+theorem r34fr_e2: $ a64_ins r34f_image (r34fr_pc (Tb0 bk_ten)) r34fr_r1 (r34fr_pc (Tb0 (Tb0 (Tb1 (Tb1 u1))))) r34fr_r1 r34fr_mem $ = (fr-edge 2);
+theorem r34fr_e3: $ a64_ins r34fr_mem (r34fr_pc (Tb0 (Tb0 (Tb1 (Tb1 u1))))) r34fr_r1 (r34fr_pc (Tb1 (Tb0 (Tb1 (Tb1 u1))))) r34fr_r1 r34fr_mem $ = (fr-edge 3);
+theorem r34fr_e4: $ a64_ins r34fr_mem (r34fr_pc (Tb1 (Tb0 (Tb1 (Tb1 u1))))) r34fr_r1 (r34fr_pc (Tb0 (Tb1 (Tb1 (Tb1 u1))))) r34fr_r1 r34fr_mem $ = (fr-edge 4);
+theorem r34fr_e5: $ a64_ins r34fr_mem (r34fr_pc (Tb0 (Tb1 (Tb1 (Tb1 u1))))) r34fr_r1 (r34fr_pc (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 u1)))))) r34fr_r2 r34fr_mem $ = (fr-edge 5);
+theorem r34fr_e6: $ a64_ins r34fr_mem (r34fr_pc (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 u1)))))) r34fr_r2 (r34fr_pc (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 u1)))))) r34fr_r2 r34fr_mem $ = (fr-edge 6);
+theorem r34fr_e7: $ a64_ins r34fr_mem (r34fr_pc (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 u1)))))) r34fr_r2 (r34fr_pc (Tb0 (Tb0 bk_ten))) r34fr_r2 r34fr_mem $ = (fr-edge 7);
+theorem r34fr_e8: $ a64_ins r34fr_mem (r34fr_pc (Tb0 (Tb0 bk_ten))) r34fr_r2 (r34fr_pc (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))) r34fr_r3 r34fr_mem $ = (fr-edge 8);

@@ -1,0 +1,15 @@
+import "a64fwdISA.mm1";
+
+theorem a64f_putElt (R J V: class) (z: set) {i b: set}: $ z ec. x_put R J V <-> E. i E. b (zOp i b z /\ ((i = J /\ b = V) \/ (~ i = J /\ bytes_at R i b))) $ =
+  (fresh '(mBeta @ !! exeqd i @ !! exeqd b @ aneq1d opCongP));
+theorem a64f_pairHit (i b j v z p: set): $ zOp i b z -> (i = j /\ b = v) -> zOp j v p -> z =s p $ =
+  '(exp @ exp @ sylc opUnique (mpbid (Lsyl opCongB (Lsyl (bi1i mSetEq) (Lsyl anr anlr))) (mpbid (Lsyl opCongA (Lsyl (bi1i mSetEq) (Lsyl anl anlr))) anll)) anr);
+theorem a64f_inside (r j v p q: set) {z: set}: $ zOp j v p -> zInsert r p q -> A. z (z ec. x_put r j v -> z es. q) $ =
+  (fresh '(exp @ !! iald z @ syl5 (bi1i (!! a64f_putElt i b)) @ Lcom12 @ !! eex i @ !! eex b @ Lcom12 @ exp @ mpbird (Lsyl insertAt anlr) @
+    Lmpd anrr @ eord (exp @ orrd @ Lmpd (Lsyl anll anl) (Lmpd anr (Lsyl a64f_pairHit (Lsyl anrl anl))))
+      (exp @ orld @ mpbid (La1i mMember) @ sylc bsAtMember (Lsyl anrl anl) anrr)));
+theorem a64f_putS (r j v: set): $ ir_isSet (x_put r j v) $ =
+  (fresh '(!! eex p (!! eex q (Lcom12 @ exp @ Lsyl bsSep (sylc a64f_inside anl anr)) (!! insertExists q)) (!! orderedPairExists p)));
+pub theorem a64f_bankSet (R J V: class): $ ir_isSet R -> ir_isSet J -> ir_isSet V -> ir_isSet (x_put R J V) $ =
+  (fresh '(!! eex r @ Lcom12 @ !! eex j @ Lcom12 @ exp @ Lcom12 @ !! eex v @ Lcom12 @ exp @
+    mpbid ,(xic-w '(ir_isSet (x_put (cv r) (cv j) (cv v))) '((r anll) (j anlr) (v anr))) (La1i a64f_putS)));
