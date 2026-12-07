@@ -81,7 +81,7 @@ do {
 theorem ir_tsOpTyC (P: class) (f q r f2 q2: set): $ f =s f2 /\ q =s q2 -> (ir_opTy P f q r <-> ir_opTy P f2 q2 r) $ =
   (fresh (orsd (list (ex 1 '(aneq1d ,ts-fq)) (ex 1 '(aneq1d ,ts-fq))
     '(aneq1d ,ts-fq) '(aneq1d ,ts-fq) '(aneq1d ,ts-fq) '(aneq1d ,ts-fq) '(aneq1d ,ts-fq)
-    (ex 1 '(aneq1d ,ts-fq)) (ex 2 '(aneq1d @ aneq1d ,ts-fq)) (ex 1 '(aneq1d ,ts-fq)) (ex 2 '(aneq1d ,ts-fq)))));
+    (ex 1 '(aneq1d ,ts-fq)) '(aneq1d ,ts-fq) (ex 2 '(aneq1d @ aneq1d ,ts-fq)) (ex 1 '(aneq1d ,ts-fq)) (ex 2 '(aneq1d ,ts-fq)))));
 theorem ir_tsEffTyC (f q f2 q2: set): $ f =s f2 /\ q =s q2 -> (ir_effTy f q <-> ir_effTy f2 q2) $ =
   (fresh '(oreqd ,ts-fq ,(ex 1 ts-fq)));
 theorem ir_tsAll (p b g q p2 b2 g2 q2 s: set): $ p =s p2 /\ b =s b2 /\ g =s g2 /\ q =s q2 ->

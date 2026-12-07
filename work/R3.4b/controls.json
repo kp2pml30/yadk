@@ -1,0 +1,4 @@
+[
+  ["signed-or-swapped", "r34b_deny", "paLT B (pAdd U (ws_cost F))", "paLT (pAdd U (ws_cost F)) B"],
+  ["sum-loses-cost", "r34b_addExact", "x = pAdd U (ws_cost F)", "x = U"]
+]

@@ -1,0 +1,17 @@
+import "../R3.4a/deep.mm0";
+import "../R3.1.2/fg/layN.mm0";
+import "../R3.2.3/a64/model.mm0";
+--| Control-row high water at the least validating depth
+def r34b_high (M B: class): class = $ pMul (ms (r34_depth M)) B $;
+def r34b_cap (M B K: class): wff = $ paLT B (a64_pow2 K) /\ paLT (r34b_high M B) (a64_pow2 K) $;
+theorem r34b_budgetWord (M B D: class): $ fg_room M B D -> ws_w64 B $;
+--| Word bounds for the *full* mathematical sum even when the call is denied
+theorem r34b_sumWord (M B D U F: class): $ fg_room M B D -> fg_fnOf M F -> pNat U -> ws_le U B ->
+  ws_w64 (pAdd U (ws_cost F)) $;
+--| The modeled word addition computes that exact sum, not just a congruent residue
+theorem r34b_addExact (M B D U F: class) (a b x: set): $ fg_room M B D -> fg_fnOf M F -> pNat U -> ws_le U B ->
+  a = U -> b = ws_cost F -> (wAdd word_V c64 a b x <-> x = pAdd U (ws_cost F)) $;
+--| Result bit 1 denotes denial. YAIR's collected list stores the right operand first
+theorem r34b_deny (B U F: class) (f q b s w: set) {x: set}: $ f = ir_fLtU64 -> q = ir_l3 s b w ->
+  wNum word_V c64 B b -> wNum word_V c64 (pAdd U (ws_cost F)) s -> ir_opR word_V f q x ->
+  (wNum word_V c1 c1 x <-> paLT B (pAdd U (ws_cost F))) $;

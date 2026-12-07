@@ -59,6 +59,8 @@ def ir_fAddr (v S: class): class = $ ir_pair ir_n8 (ir_pair v S) $;
 --| Declared handles of the module
 def ir_fMem (h: class): class = $ ir_pair ir_n9 h $;
 def ir_fTable (h E: class): class = $ ir_pair ir_n10 (ir_pair h E) $;
+--| Unsigned `a < b` of two 64-bit words as the 1-bit word 1 or 0: arguments `a`, `b`
+def ir_fLtU64: class = $ ir_pair ir_n11 cz $;
 --| Effects: arguments memory, address, octet; table, index, element
 def ir_eStore8: class = $ ir_pair cz cz $;
 def ir_eSet (E: class): class = $ ir_pair ir_n1 E $;
@@ -75,6 +77,7 @@ def ir_opTy (P: class) (f q r .l .v .s .e .b: set): wff =
     (f = ir_fZext8 /\ q = ir_l1 (ir_tWord ir_w8) /\ r = ir_tWord ir_w64) \/
     (f = ir_fLoad8 /\ q = ir_l2 (ir_tWord ir_w64) (ir_tMem ir_w64) /\ r = ir_tWord ir_w8) \/
     E. e (f = ir_fGet e /\ q = ir_l2 (ir_tWord ir_w64) (ir_tTable ir_w64 e) /\ r = e) \/
+    (f = ir_fLtU64 /\ q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w1) \/
     E. v E. s (f = ir_fAddr v s /\ q = cz /\ r = ir_tCode s /\ E. b ir_block v s b e. P) \/
     E. v (f = ir_fMem v /\ q = cz /\ r = ir_tMem ir_w64) \/
     E. v E. e (f = ir_fTable v e /\ q = cz /\ r = ir_tTable ir_w64 e) $;
@@ -95,7 +98,8 @@ def ir_opG (V: class) (f q .l .a .b .w .k: set): wff =
     E. b E. a E. w (f = ir_fLoad8 /\ q = ir_l3 b a w /\ E. k (wNum V c64 c1 k /\ state_readable V c64 w a b k)) \/
     E. l E. b E. a E. w (f = ir_fGet l /\ q = ir_l3 b a w /\ wW V c64 b) \/
     E. l E. a E. w (f = ir_fAddr l a /\ q = ir_l1 w) \/ E. l E. w (f = ir_fMem l /\ q = ir_l1 w) \/
-    E. l E. a E. w (f = ir_fTable l a /\ q = ir_l1 w) $;
+    E. l E. a E. w (f = ir_fTable l a /\ q = ir_l1 w) \/
+    E. b E. a E. w (f = ir_fLtU64 /\ q = ir_l3 b a w /\ (wW V c64 a /\ wW V c64 b)) $;
 def ir_opR (V: class) (f q x .l .a .b .w .k .e: set): wff =
   $ E. l E. w (f = ir_fConst1 l /\ q = ir_l1 w /\ wNum V c1 l x) \/
     E. l E. w (f = ir_fConst64 l /\ q = ir_l1 w /\ wNum V c64 l x) \/
@@ -105,7 +109,9 @@ def ir_opR (V: class) (f q x .l .a .b .w .k .e: set): wff =
     E. b E. a E. w (f = ir_fLoad8 /\ q = ir_l3 b a w /\ E. k (wNum V c64 c1 k /\ state_loadV V c64 c8 w a b k x)) \/
     E. e E. b E. a E. w (f = ir_fGet e /\ q = ir_l3 b a w /\ table_cell w a b x) \/
     E. l E. a E. w (f = ir_fAddr l a /\ q = ir_l1 w /\ x =s l) \/ E. l E. w (f = ir_fMem l /\ q = ir_l1 w /\ x =s l) \/
-    E. l E. a E. w (f = ir_fTable l a /\ q = ir_l1 w /\ x =s l) $;
+    E. l E. a E. w (f = ir_fTable l a /\ q = ir_l1 w /\ x =s l) \/
+    E. b E. a E. w (f = ir_fLtU64 /\ q = ir_l3 b a w /\
+      (wLt V c64 a b /\ wNum V c1 c1 x \/ ~ wLt V c64 a b /\ wNum V c1 cz x)) $;
 def ir_effG (V P: class) (f q .c .b .a .w .k .e .u: set): wff =
   $ E. c E. b E. a E. w (f = ir_eStore8 /\ q = ir_pair c (ir_l3 b a w) /\
       E. k (wNum V c64 c1 k /\ state_readable V c64 w a b k) /\ wW V c8 c) \/
