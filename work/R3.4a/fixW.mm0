@@ -1,0 +1,11 @@
+import "../R2.2-zf.1b/validation/example.mm0";
+import "../R3.1.2/fg/ty.mm0";
+--| The empty function, in a zero-page module with a one-octet active segment
+def r34f_fn: class = $ ws_func bytes_empty bytes_empty bytes_empty mz mz $;
+def r34f_fs: class = $ seq_cons r34f_fn bytes_empty $;
+def r34f_mod: class = $ ws_module r34f_fs mz (seq_cons mz bytes_empty) $;
+def r34f_row: class = $ ws_pr (ws_jdg (seq_cons bytes_empty bytes_empty) mz bytes_empty bytes_empty mz)
+  (ws_aux mz mz mz bytes_empty mz mz mz mz) $;
+def r34f_cert: class = $ seq_cons r34f_row bytes_empty $;
+theorem r34f_valid: $ ws_valid r34f_mod $;
+theorem r34f_boot: $ ws_boot r34f_mod bytes_empty = ws_bounds mz $;

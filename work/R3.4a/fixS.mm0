@@ -1,0 +1,3 @@
+import "../R3.2.3/a64/model.mm0";
+import "../R2.1.1/entry.mm0";
+theorem r34f_entryState (Y: class): $ a64_start Y x_entry -> x_state Y x_entry mz $;

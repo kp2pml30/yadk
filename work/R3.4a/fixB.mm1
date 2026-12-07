@@ -1,0 +1,63 @@
+import "fixZ.mm1";
+import "dataD.mm1";
+
+--| Read the template nodes and sum their slot proofs, first along each group then along the spine
+do {
+  (set-timeout 120000)
+  (def (r34f-name tag kind i j) (string->atom (string-append "tm" tag "_" kind (->string i) "_" (->string j))))
+  (def (r34f-formals f) (map hd (match (get-decl f) [(_ _ bs . _) bs])))
+  (def (r34f-shape tag i j) (def f (r34f-name tag "n" i j)) (sem-unfold f (r34f-formals f)))
+  (def (r34f-vec e) (if (== (hd e) 'cz) () (cons (nth 1 e) (r34f-vec (nth 2 e)))))
+  (def (r34f-leaf shape d)
+    (match shape
+      [('ir_op f a k) (match f
+        [('ir_fConst64 x) (list 2 (list 'r34f_sz64 (tm-is x) (tm-is k) d))]
+        [('ir_fConst1 x) (list 2 (list 'r34f_sz1 (tm-is x) (tm-is k) d))]
+        [('ir_fAddr v s) (list 2 (list 'r34f_szAd (tm-is v) (tm-is s) (tm-is k) d))]
+        [('ir_fTable h e) (list 2 (list 'r34f_szTb (tm-is h) (tm-is e) (tm-is k) d))]
+        [('ir_fGet e) (list 9 (list 'r34f_szGet (tm-is e) (tm-is a) (tm-is k) d))]
+        [('ir_fEq64) (list 7 (list 'r34f_szEq (tm-is a) (tm-is k) d))]
+        [_ (list 4 (list 'r34f_szAS (tm-is f) (tm-is a) (tm-is k) (if (== (hd f) 'ir_fAdd64) '(orl mEqId) '(orr mEqId)) d))])]
+      [('ir_eff f a k) (list 9 (list 'r34f_szSet (tm-is f) (tm-is a) (tm-is k) d))]
+      [('ir_exit x) (list 3 (list 'r34f_szExit (tm-is x) d))]
+      [('ir_br x b c) (list 6 (list 'r34f_szBr (tm-is x) (tm-is b) (tm-is c) d))]
+      [('ir_jmp x a) (def v (r34f-vec a)) (def n (xs-len v)) (list {{4 * n} + 2}
+        (list 'Teqtr (list 'r34f_szJmp (tm-is x) (tm-is a) (list 'xi_listLen (xs-list v)) d)
+          (list 'Teqtr (list 'Taddeq1 (bkM-mul 4 n)) (bkM-add {4 * n} 2))))]))
+  (def (r34f-sum i kind prev term) (def s (hd prev)) (def n (hd term))
+    (list {s + n} (list 'xi_sumS (bkM-nat i) (bkM-suc i) (nth 1 prev)
+      (list kind (bkM-nat i) (bkM-nat n) (nth 1 term)) (bkM-add s n))))
+  (def (r34f-tail tag hs i j acc)
+    (def e (r34f-shape tag i j)) (def d (cons (r34f-name tag "d" i j) hs))
+    (def r (r34f-sum j 'xi_gSz acc (r34f-leaf e d)))
+    (if (or (== (hd e) 'ir_exit) (== (hd e) 'ir_jmp)) r (r34f-tail tag hs i {j + 1} r)))
+  (def (r34f-spine tag hs i acc)
+    (def e (r34f-shape tag i 0)) (def d (cons (r34f-name tag "d" i 0) hs))
+    (def zero '(0 xi_sumZero)) (def root (r34f-sum 0 'xi_gSz zero (r34f-leaf e d)))
+    (def br (== (hd e) 'ir_br)) (def r (if br (r34f-tail tag hs i 1 root) root))
+    (def gl (if br (cons (string->atom (string-append "tm" tag "_glen" (->string i))) hs)
+      (list 'orl (list 'iani (list 'mt (list 'bi1i (list 'xi_k_bk_isBr_0 d))
+        (cons (match (hd e) ['ir_op 'xi_nBrO] ['ir_eff 'xi_nBrE] ['ir_jmp 'xi_nBrJ] ['ir_exit 'xi_nBrX]) (map tm-is (tl e)))) 'mEqId))))
+    (def grp (list (hd r) (list 'Teqtr (list 'xi_k_bk_ns_3 (list 'xi_glUniq gl)) (nth 1 r))))
+    (def s (r34f-sum i 'xi_gGsz acc grp))
+    (if (or (== (hd e) 'ir_exit) (== (hd e) 'ir_jmp))
+      (list 'Teqtr (list 'xi_k_bk_gs_2 (list 'Teqtr (list 'Tsuceq (cons (string->atom (string-append "tm" tag "_nsp")) hs)) (bkM-suc i))) (nth 1 s))
+      (r34f-spine tag hs {i + 1} s)))
+};
+theorem r34f_bszTrap (L J V: class) (sV: $ ir_isSet V $) (ha: $ bk_at L J = ir_block V fe_S0 fe_tTrap $):
+  $ bk_bsz L J = Tb1 u2 $ = (r34d-by (r34f-spine "Trap" '(sV ha) 0 '(0 xi_sumZero)));
+theorem r34f_bszRet (L J V: class) (sV: $ ir_isSet V $) (ha: $ bk_at L J = ir_block V fe_S0 fe_tRet $):
+  $ bk_bsz L J = Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u1))))) $ = (r34d-by (r34f-spine "Ret" '(sV ha) 0 '(0 xi_sumZero)));
+theorem r34f_bszEnd (L J V: class) (sV: $ ir_isSet V $) (ha: $ bk_at L J = ir_block V fe_S0 fe_tEnd $):
+  $ bk_bsz L J = Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) $ = (r34d-by (r34f-spine "End" '(sV ha) 0 '(0 xi_sumZero)));
+theorem r34f_bszCall (L J V Np Nl Nr Cc Cm Bd R: class) (sV: $ ir_isSet V $) (sNp: $ ir_isSet Np $) (sNl: $ ir_isSet Nl $)
+  (sNr: $ ir_isSet Nr $) (sCc: $ ir_isSet Cc $) (sCm: $ ir_isSet Cm $) (sBd: $ ir_isSet Bd $) (sR: $ ir_isSet R $)
+  (ha: $ bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Cm Bd R) $):
+  $ bk_bsz L J = Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 u1)))))) $ = (r34d-by (r34f-spine "Call" '(sV sNp sNl sNr sCc sCm sBd sR ha) 0 '(0 xi_sumZero)));
+theorem r34f_bszZf (L J V: class) (sV: $ ir_isSet V $) (ha: $ bk_at L J = ir_block V fe_sZf fe_tZf $):
+  $ bk_bsz L J = Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 u1))))) $ = (r34d-by (r34f-spine "Zf" '(sV ha) 0 '(0 xi_sumZero)));
+theorem r34f_bszCp (L J V: class) (sV: $ ir_isSet V $) (ha: $ bk_at L J = ir_block V fe_sCp fe_tCp $):
+  $ bk_bsz L J = Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) $ = (r34d-by (r34f-spine "Cp" '(sV ha) 0 '(0 xi_sumZero)));
+theorem r34f_bszHRet (L J V: class) (sV: $ ir_isSet V $) (ha: $ bk_at L J = ir_block V fe_S0 fe_tHRet $):
+  $ bk_bsz L J = Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))) $ = (r34d-by (r34f-spine "HRet" '(sV ha) 0 '(0 xi_sumZero)));
+do { (set-timeout 5000) };

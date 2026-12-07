@@ -1,0 +1,2 @@
+import "fixH.mm0";
+def r34f_push0 (W: class): class = $ ir_pair mz (ir_pair mz (ir_pair mz (ir_pair mz W))) $;

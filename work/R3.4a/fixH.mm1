@@ -1,0 +1,43 @@
+import "fixW.mm1";
+import "main.mm1";
+import "../R3.1.2/fg/xreC.mm1";
+import "../R3.2.3/x/xsLib.mm1";
+
+theorem r34f_fnS: $ ws_isSet r34f_fn $ = (ws-xset 'r34f_fn);
+theorem r34f_f0: $ fe_fn r34f_mod mz = r34f_fn $ =
+  '(mEqTr (ws_atEq ws_getFuncs mEqId) (ws_atCons0 r34f_fnS (! seq_emptySeq seq_univ)));
+pub theorem r34f_args: $ fg_stk (ws_params (fe_fn r34f_mod mz)) bytes_empty $ =
+  '(mpbir (fgx_stkA (mEqTr (ws_fstEq r34f_f0) ws_getParams)) fg_stkEmpty);
+theorem r34f_fsSeq: $ seq_of (ws_funcs r34f_mod) (ms mz) seq_univ $ =
+  '(mpbir (seq_ofCong ws_getFuncs) (ws_xOneSeq r34f_fnS));
+theorem r34f_one (i f: set): $ bytes_at (ws_funcs r34f_mod) i f -> f = r34f_fn $ =
+  (let ([sq '(ws_xOneSeq r34f_fnS)] [at '(mpbid (La1i (ax_mp ws_getFuncs seq_edgeCong)) Lid)])
+  (fresh (list 'mpbid (list 'Lsyl (list 'ax_mp '(! seq_emptySeq seq_univ) 'seq_consHead)
+      (list 'sylc 'fgc_lt1 (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (list 'Lsyl 'anl (list 'Lsyl (list 'seq_bound sq) at))))
+        (list 'Lsyl 'anr (list 'Lsyl 'anl (list 'Lsyl (list 'seq_bound sq) at))))) at)));
+theorem r34f_cost: $ ws_cost r34f_fn = ms (ms mz) $ =
+  '(mEqTr ws_costFunc @ mEqTr (pAddEq (mEqTr (pAddEq (mEqTr (pAddEq ws_lenEmpty ws_lenEmpty) (Tadd02 pZeroNat)) mEqId) (Tadd02 pZeroNat)) mEqId)
+    (Tadd01 (pSuccNat (pSuccNat pZeroNat))));
+pub theorem r34f_room (H: class) (h: $ pNat H $): $ fg_room r34f_mod mz H $ =
+  (fresh (xs-pf '(iani (iani (iani pZeroNat h) (mpbir (fes_ltCongL (Tmul02 (pSuccNat h))) (CLT (mz) 18446744073709551616))) @
+    !! ax_gen i @ !! ax_gen f @ mpbird (Lsyl fes_ltCongL (Taddeq2d (mEqTrd (Lsyl ws_costEq r34f_one) (La1i r34f_cost)))) @
+    La1i @ mpbir (fes_ltCongL (Tadd01 (pSuccNat (pSuccNat pZeroNat)))) (CLT (ms (ms mz)) 18446744073709551616))));
+
+-- Every function body in this module is empty, including the out-of-range default
+theorem r34f_atI (S I J: class): $ I = J -> ws_at S I = ws_at S J $ = '(ws_atEq mEqId);
+theorem r34f_low (i: set): $ word_below (ws_len (ws_funcs r34f_mod)) i -> i = mz $ =
+  '(Lsyl lit_zeroIndex (mpbid (La1i (aneq2i (ordLtCongR (ws_lenOf r34f_fsSeq)))) Lid));
+theorem r34f_body (i: set): $ fe_set (ws_body (fe_fn r34f_mod i)) = mz $ =
+  (fresh '(cases
+    (mEqTrd (Lsyl r34t_setBodyEq (mEqTrd r34f_atI (La1i r34f_f0))) (La1i (fex_set ws_getBody fex_sMz)))
+    (Lsyl (r34t_rootI r34f_valid) (con3 r34f_low))));
+theorem r34f_rootK (d: set): $ fe_root r34f_mod d -> fex_isK d $ =
+  (fresh '(eori (eori (eori ,(fex-inj 1 10) ,(fex-inj 2 10)) ,(fex-inj 3 10)) @ !! eex i @
+    Lsyl ,(fex-inj 2 10) (mEqTrd Lid (La1i r34f_body))));
+theorem r34f_closed (s: set): $ s = fex_KC -> fe_closed r34f_mod s $ =
+  (fresh '(iand (!! iald d @ exp @ mpbird (Lsyl fex_memS anl) (Lsyl r34f_rootK anr))
+    (!! iald c @ !! iald d @ exp @ exp @ mpbird (Lsyl fex_memS anll) (sylc fex_succK (mpbid (Lsyl fex_memS anll) anlr) anr))));
+theorem r34f_subK (t: set) {x: set}: $ A. x (fe_closed r34f_mod x -> t es. x) -> fex_isK t $ =
+  (fresh '(ax_mp fex_kcSet (!! eex s @ exp @ mpbid (Lsyl fex_memS anl) (Lmpd (Lsyl r34f_closed anl) (Lsyl fex_inst anr)))));
+pub theorem r34f_noMem: $ fe_noMem r34f_mod $ =
+  (fresh (list '!! 'ax_gen 'c (list 'Lsyl (fex-or (map fex-noMem fex-codes)) '(Lsyl r34f_subK (bi1i fev_subAt)))));

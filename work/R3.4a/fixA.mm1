@@ -1,0 +1,16 @@
+import "fixH.mm1";
+import "fixS.mm1";
+import "r34.mm1";
+
+def r34f_blocks: class = $ r34_blocks r34f_mod $;
+def r34f_data: class = $ r34_data r34f_mod bytes_empty mz mz $;
+def r34f_image: class = $ bk_image r34f_blocks r34f_data $;
+def r34f_fits: wff = $ paLT (bk_ca r34f_blocks (bk_ncells r34f_data)) u80000000 $;
+pub theorem r34f_depthRoom: $ fg_room r34f_mod mz (r34_depth r34f_mod) $ =
+  '(r34f_room (ax_mp (ax_mp r34f_valid r34_deep) anl));
+pub theorem r34f_exponent: $ paLT mz u20 $ = (xs-pf '(CLT (mz) 32));
+pub theorem r34f_acceptIf: $ r34f_fits -> bk_compile r34f_blocks r34f_data = bk_okv r34f_image /\
+  (a64_elf r34f_image /\ a64_start r34f_image x_entry) $ =
+  '(ax_mp r34f_exponent @ ax_mp r34f_args @ ax_mp r34f_depthRoom @ ax_mp r34f_valid r34_acceptR);
+pub theorem r34f_stateIf: $ r34f_fits -> x_state r34f_image x_entry mz $ =
+  '(Lsyl r34f_entryState (Lsyl anrr r34f_acceptIf));
