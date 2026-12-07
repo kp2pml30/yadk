@@ -3,6 +3,7 @@ import "encM.mm0";
 import "exec.mm0";
 import "dcell.mm0";
 theorem bk_imageElf (L D: class): $ bk_ok L D -> a64_elf (bk_image L D) $;
+--| Frozen interface: the image
 --| Every slot is a 10-octet sequence, fetchable at its address in every memory that keeps the image's code
 theorem bk_slotAt (L D: class) (m: set) (K: class): $ bk_ok L D -> bk_mem L D m -> pNat K -> paLT K (bk_total L) ->
   bk_slot m (bk_addr K) (x_at (bk_E L D) K) /\ bytes_seq (x_at (bk_E L D) K) bk_ten $;

@@ -5,6 +5,7 @@ theorem bk_errorIff (L: class): $ bk_compile L = bk_error <-> ~ bk_ok L $;
 theorem bk_compileTotal (L: class): $ bk_compile L = bk_error \/ bk_compile L = bk_okv (bk_image L) $;
 --| The output is an ELF the R2.1.1 loader accepts, with a loaded start
 theorem bk_elf (L Y: class): $ bk_compile L = bk_okv Y -> x_elf Y /\ (x_start Y x_entry /\ x_state Y x_entry mz) $;
+--| Refinement: every run of the output from a loaded start (any registers) that ends in the Linux `exit` emits no event
 --| and has a source run from block 0 (any world `w`) that exits with the same status
 theorem bk_refines (L Y: class) (c0 w p r tr bit: set) {c o: set}: $ bk_compile L = bk_okv Y -> bk_init L c0 w ->
   x_start Y p -> x_state Y p r -> a64_run Y p r tr bit ->

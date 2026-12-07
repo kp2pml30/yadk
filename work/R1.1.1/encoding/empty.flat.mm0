@@ -284,6 +284,7 @@ theorem yRunAgree {v e o: set} (P P1: wff v e o) (D1: class) (c q: set) (h: $ v 
 -- ../yair/word.mm0 --
 ----------------------
 
+--| Word layer interface: words are read through a word structure `V` (any class); widths and literals are
 --| von Neumann numerals as classes. Nothing below the laws depends on how `V` encodes a relation
 def cz (.x: set): class = $ {x | ~ x =s x} $;
 def cS (A: class) (.x: set): class = $ {x | x ec. A \/ x = A} $;

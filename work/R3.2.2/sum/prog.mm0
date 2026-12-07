@@ -1,4 +1,5 @@
 import "../bk/defs.mm0";
+--| `sum` (namespace `sx_`): `main` jumps to `loop(3, 0)`; `loop(n, acc)` goes to `done(acc)` if `n = 0`, else to
 --| `step(n, acc)`; `step(n, acc)` jumps to `loop(n - 1, acc + n)`; `done(acc)` exits with `acc = 6`. Code values 0..3
 def sx_w: class = $ ir_tWord ir_w64 $;
 def sx_sigL: class = $ ir_l2 sx_w sx_w $;

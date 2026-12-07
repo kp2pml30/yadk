@@ -5,6 +5,7 @@ def bk_mach (L: class): class = $ ir_machine word_V (bk_prog L) $;
 --| The source, started at `c0`, reaches an `exit` with status `bit`
 def bk_exits (L: class) (c0 bit .c .o: set): wff =
   $ E. c E. o ((yReach (bk_mach L) c0 c /\ yRun (bk_mach L) c o) /\ yExit word_V o bit) $;
+--| Source position: block `J`, entered at configuration `c` reached from `c0`, runs at state `s` on term `T` with
 --| environment `g`; every outcome from `s` is an outcome of the block
 def bk_srcAt (L: class) (c0: set) (J T: class) (g s .v .e .c .S .b .s0 .w .z .n .t .o: set): wff =
   $ E. v E. e E. c E. S E. b E. s0 E. w (((v = bk_bv L J /\ zOp v e c) /\ yReach (bk_mach L) c0 c) /\
@@ -39,6 +40,7 @@ def bk_phExit (L: class) (c0: set) (J M Q: class) (r .x .g .s .c: set): wff =
   $ E. x E. g E. s E. c ((bk_node L J M = ir_exit x /\ bk_env L c0 J M (bk_node L J M) g s) /\ (ir_look g x c /\ (
     (Q = mz /\ bk_regEnv L J M g r) \/ (Q = u1 /\ x_reg r x_rdi = c) \/
     (Q = u2 /\ (x_reg r x_rdi = c /\ x_reg r x_rax = x_exitNr))))) $;
+--| Phases of the jump `T` laid out at phase offset `O` of node `M`: arguments to temporaries, temporaries to the
 --| parameter slots, then rcx holds the target address
 def bk_phJmp (L: class) (c0: set) (J M T O Q: class) (r .x .a .g .s .i .i2 .y .u: set): wff =
   $ E. x E. a E. g E. s ((T = ir_jmp x a /\ bk_env L c0 J M T g s) /\ (
@@ -61,6 +63,7 @@ def bk_ph (L: class) (c0: set) (K: class) (r .j .m .q .x .x1 .a1 .x2 .a2: set): 
     ((bk_phOp L c0 j m q r \/ bk_phExit L c0 j m q r) \/ (bk_phJmp L c0 j m (bk_node L j m) mz q r \/ (bk_phBr L c0 j m q r \/
       E. x E. x1 E. a1 E. x2 E. a2 (bk_node L j m = ir_br x (ir_jmp x1 a1) (ir_jmp x2 a2) /\
         (bk_phJmp L c0 j m (ir_jmp x1 a1) u2 q r \/ bk_phJmp L c0 j m (ir_jmp x2 a2) (pAdd u2 (bk_jsz a1)) q r)))))) $;
+--| The simulation invariant: before the entry `mov`, at a slot start in a phase, or in the NOP padding of slot `k`
 --| with the bank already in the phase of slot `k + 1`; the remaining trace is the initial `tr`
 def bk_inv (L: class) (c0 tr t .p .r .k .j .i: set): wff =
   $ E. p E. r (a64_cfg p r tr t /\ (x_state (bk_image L) p r /\ (p = x_entry \/
@@ -68,6 +71,7 @@ def bk_inv (L: class) (c0 tr t .p .r .k .j .i: set): wff =
     E. k E. j ((pNat k /\ paLT k (bk_total L)) /\ ((pNat j /\ paLT j bk_ten) /\ (p = pAdd (bk_addr k) j /\
       (bytes_seq (x_at (bk_E L) k) bk_ten /\ (A. i (pNat i -> ~ paLT i j -> paLT i bk_ten -> x_at (x_at (bk_E L) k) i = bk_nopB) /\
         bk_ph L c0 (ms k) r)))))))) $;
+--| What every invariant configuration satisfies: successors keep the invariant, it steps or exits, and an `exit`
 --| there is a source `exit` with the same status
 def bk_next (L: class) (c0 tr t .t2 .p .r .u .bit: set): wff =
   $ (A. t2 (iterEdge t t2 (a64_step (bk_image L)) -> bk_inv L c0 tr t2) /\

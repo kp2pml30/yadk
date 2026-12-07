@@ -56,6 +56,7 @@ def a64_ins (M P R N S: class): wff =
     (a64_jrcxz M P R N S \/ (a64_jmpRcx M P R N S \/ a64_nop M P R N S))) $;
 --| Configuration `<p, <r, t>>`: rip, bank, remaining trace
 def a64_cfg (p r t c .x: set): wff = $ E. x (zOp r t x /\ zOp p x c) $;
+--| One step: a silent instruction with the trace unchanged, or an R2.1.1 write whose event heads the remaining trace.
 --| R2.1.1's `exit` is terminal and has no step
 def a64_step (M: class) (.u .w .p .r .t .p2 .r2 .t2 .b .z .d .e: set): class =
   $ relationClass u w (E. p E. r E. t E. p2 E. r2 E. t2 ((a64_cfg p r t u /\ a64_cfg p2 r2 t2 w) /\

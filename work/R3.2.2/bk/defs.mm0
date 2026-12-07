@@ -19,6 +19,7 @@ def bk_body (L J: class): class = $ bk_snd (bk_snd (bk_at L J)) $;
 def bk_nb (L: class): class = $ bk_len L $;
 def bk_k (L J: class): class = $ bk_len (bk_sig L J) $;
 def bk_prog (L: class) (.b .j: set): class = $ {b | E. j (word_below (bk_nb L) j /\ bk_nth L j b)} $;
+--| `q` is the entry a jump with argument indices `A` builds from environment `g` and world `w`: argument `t` of `k`
 --| becomes entry cell `k - 1 - t`, then the world
 def bk_argv (g A w q .t .y .u .i .l .n: set): wff =
   $ A. t (word_below (bk_len A) t -> E. y E. u ((bk_nth A t y /\ ir_look g y u) /\

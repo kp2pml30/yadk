@@ -20,6 +20,8 @@ def xc_c16 (A B C D E F G H I J K L M N O P: class): class = $ ir_pair A (ir_pai
   (ir_pair E (ir_pair F (ir_pair G (ir_pair H (ir_pair I (ir_pair J (ir_pair K (ir_pair L (ir_pair M (ir_pair N
   (ir_pair O (ir_pair P cz))))))))))))))) $;
 def xc_z16: class = $ xc_c16 mz mz mz mz mz mz mz mz mz mz mz mz mz mz mz mz $;
+--| Data under budget `B` given as the 16 budget bits `BT`: tables of 2^4 cells, entry `sp fp cp u = 1 0 0 0`, the
+--| instance tables of R3.1.1's `fe_xWorld` witness: the stack holds the argument 1 as an i32, the budget bits,
 --| all other cells 0 (code 0 is the end block)
 def xc_D (BT: class): class = $ ir_pair u4 (ir_pair (ir_pair (ms mz) (ir_pair mz (ir_pair mz (ir_pair mz cz))))
   (ir_pair (ir_pair fe_hOS (ir_pair (ir_tWord ir_w64) (xc_c16 (pMul (ms mz) u100000000) mz mz mz mz mz mz mz mz mz mz mz mz mz mz mz)))

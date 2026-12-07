@@ -11,12 +11,14 @@ def fe_i20: class = $ ir_s fe_i19 $;
 def fe_i21: class = $ ir_s fe_i20 $;
 def fe_i22: class = $ ir_s fe_i21 $;
 def fe_i23: class = $ ir_s fe_i22 $;
+--| Every WASM value is a `(bv 64)`: an i64 as itself, an i32 `v` as `v * 2^32`, so 64-bit add, sub and eq act as
 --| the i32 ones. Block signature `sp fp cp u`: operand stack top, locals base, control stack top, used slots
 def fe_S0: class = $ ir_pair (ir_tWord ir_w64) (ir_pair (ir_tWord ir_w64) (ir_pair (ir_tWord ir_w64) (ir_pair (ir_tWord ir_w64) cz))) $;
 --| Zero fill `p n` then enter `k` with `sp fp cp u`; copy `n` values `src` to `dst` then enter `k`
 def fe_sZf: class = $ ir_pair (ir_tWord ir_w64) (ir_pair (ir_tWord ir_w64) (ir_pair (ir_tWord ir_w64) (ir_pair (ir_tWord ir_w64)
   (ir_pair (ir_tWord ir_w64) (ir_pair (ir_tWord ir_w64) (ir_pair (ir_tCode fe_S0) cz)))))) $;
 def fe_sCp: class = $ ir_pair (ir_tWord ir_w64) fe_sZf $;
+--| Tables of the instance: operand stack and locals; control records (kind 0 block, 1 loop, 2 frame; arity;
 --| operand base; caller locals base; caller used slots; body or resume code; code after); budget bits
 def fe_hOS: class = $ cz $;
 def fe_hK: class = $ ir_n1 $;
@@ -75,6 +77,7 @@ def fe_tBrUp (Br: class): class =
 --| End of code: an empty control stack exits 0 (the root returns), a frame returns, a label continues after it
 def fe_tEnd: class =
   $ ir_op (ir_fConst64 cz) cz (ir_op ir_fEq64 (ir_pair ir_n3 (ir_pair cz cz)) (ir_br cz (ir_op (ir_fConst1 cz) cz (ir_exit cz)) (ir_op (ir_fConst64 c1) cz (ir_op ir_fSub64 (ir_pair ir_n5 (ir_pair cz cz)) (ir_op (ir_fTable fe_hK (ir_tWord ir_w64)) cz (ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n1 cz)) (ir_op (ir_fConst64 c2) cz (ir_op ir_fEq64 (ir_pair ir_n1 (ir_pair cz cz)) (ir_br cz (ir_op (ir_fAddr fe_aRet fe_S0) cz (ir_jmp cz (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 cz)))))) (ir_op (ir_fTable fe_hC2 (ir_tCode fe_S0)) cz (ir_op (ir_fGet (ir_tCode fe_S0)) (ir_pair cz (ir_pair ir_n5 cz)) (ir_jmp cz (ir_pair ir_n13 (ir_pair ir_n6 (ir_pair ir_n11 (ir_pair ir_n10 cz)))))))))))))))) $;
+--| `call`: budget bit at `u + C - 1` (WF6: `u + C <= B`; the host's table stands in for a missing compare op),
 --| else exit 1; push the frame `2 Nr (sp - Np) fp u R`, zero `Nl` locals, enter `Bd` with `u + C` used
 def fe_tCall (Np Nl Nr C Cm Bd R: class): class =
   $ ir_op (ir_fTable fe_hBT (ir_tWord ir_w1)) cz (ir_op (ir_fConst64 Cm) cz (ir_op ir_fAdd64 (ir_pair ir_n5 (ir_pair cz cz)) (ir_op (ir_fGet (ir_tWord ir_w1)) (ir_pair ir_n2 (ir_pair cz cz)) (ir_br cz (ir_op (ir_fTable fe_hK (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 c2) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n8 (ir_pair cz cz))) (ir_op (ir_fTable fe_hN (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 Nr) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n10 (ir_pair cz cz))) (ir_op (ir_fTable fe_hB (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 Np) cz (ir_op ir_fSub64 (ir_pair ir_n10 (ir_pair cz cz)) (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n2 (ir_pair ir_n13 (ir_pair cz cz))) (ir_op (ir_fTable fe_hF (ir_tWord ir_w64)) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair fe_i14 (ir_pair ir_n13 cz))) (ir_op (ir_fTable fe_hU (ir_tWord ir_w64)) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair fe_i15 (ir_pair fe_i16 cz))) (ir_op (ir_fTable fe_hC1 (ir_tCode fe_S0)) cz (ir_op (ir_fAddr R fe_S0) cz (ir_eff (ir_eSet (ir_tCode fe_S0)) (ir_pair ir_n1 (ir_pair fe_i17 (ir_pair cz cz))) (ir_op (ir_fConst64 Nl) cz (ir_op ir_fAdd64 (ir_pair fe_i16 (ir_pair cz cz)) (ir_op (ir_fConst64 c1) cz (ir_op ir_fAdd64 (ir_pair fe_i20 (ir_pair cz cz)) (ir_op (ir_fConst64 C) cz (ir_op ir_fAdd64 (ir_pair fe_i23 (ir_pair cz cz)) (ir_op (ir_fAddr Bd fe_S0) cz (ir_op (ir_fAddr fe_aZf fe_sZf) cz (ir_jmp cz (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n4 (ir_pair ir_n12 (ir_pair ir_n6 (ir_pair ir_n7 (ir_pair fe_i23 cz))))))))))))))))))))))))))))))))) (ir_op (ir_fConst1 c1) cz (ir_exit cz)))))) $;
@@ -118,6 +121,7 @@ def fe_tmpl (M C: class): class = $
   ws_if (fe_op C = ws_tCall) (fe_tCallOf M (fe_set (fe_imm C)) (fe_set (fe_rest C))) (
   ws_if (fe_op C = ws_tRet) fe_tRet (
   ws_if (fe_op C = ws_tSize) (fe_tConst (fe_set (fe_l32 (ws_pages M))) (fe_set (fe_rest C))) fe_tTrap))))))))))))))))) $;
+--| Code lists the run can reach: the invocation, empty code, `return` alone and every function body; then the
 --| rest of a code, the body of a block or loop, `br d` before the rest of a `br_if d`, `br d` for a `br (d + 1)`
 def fe_root (M: class) (d .i: set): wff =
   $ d = fe_cInvoke \/ d = mz \/ d = fe_cRet \/ E. i d = fe_set (ws_body (fe_fn M i)) $;

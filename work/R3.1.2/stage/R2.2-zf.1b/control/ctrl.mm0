@@ -29,6 +29,7 @@ def ws_restore (K Fr Fs Mem: class): class = $ ws_if (ws_le (ws_fN Fr) (ws_len K
   (ws_run (ws_fResume Fr) (ws_app (seq_take K (ws_fN Fr)) (ws_fOuter Fr)) (ws_fVars Fr) (ws_fLabels Fr) Fs (ws_fUsed Fr) Mem)
   (ws_bad Mem) $;
 def ws_return (K F Mem: class): class = $ ws_if (F = mz) (ws_bad Mem) (ws_restore K (ws_fst F) (ws_snd F) Mem) $;
+--| `br d`: depth 0 uses the innermost label (a loop re-enters its body, a block keeps its result arity);
 --| deeper targets cross one label per step; with no label, depth 0 is the implicit function label
 def ws_useLabel (S: class): class = $ ws_if (ws_lKind (ws_fst (ws_labels S)) = ms mz)
   (ws_run (ws_lBody (ws_fst (ws_labels S))) bytes_empty (ws_vars S) (ws_labels S) (ws_frames S) (ws_used S) (ws_mem S))

@@ -31,6 +31,7 @@ def fe_res (M K: class) (d .v .sp .fp .cp .u .w: set): wff =
 def fe_wTrap (M B Args: class) (.n .m: set): wff =
   $ E. n E. m (ws_steps M B n (ws_boot M Args) (ws_budget m) \/ ws_steps M B n (ws_boot M Args) (ws_bounds m)) $;
 def fe_wRet (M B Args K: class) (.n .m: set): wff = $ E. n E. m ws_steps M B n (ws_boot M Args) (ws_ok K m) $;
+--| Simulation from `c`: no UB or stuck configuration is reachable, some run exits, and every exit is a WASM
 --| outcome of the same input: bit 1 a trap, bit 0 a return whose results are in the stack table
 def fe_sim (V M P B Args: class) (c .d .o .k: set): wff = $ ySafeAt (ir_machine V P) (ir_dom P) c /\
   E. d E. o (yReach (ir_machine V P) c d /\ yRun (ir_machine V P) d o /\ (fe_exit V c1 o \/ fe_exit V cz o)) /\

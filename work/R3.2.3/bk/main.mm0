@@ -5,6 +5,8 @@ theorem bk_errorIff (L D: class): $ bk_compile L D = bk_error <-> ~ bk_ok L D $;
 theorem bk_compileTotal (L D: class): $ bk_compile L D = bk_error \/ bk_compile L D = bk_okv (bk_image L D) $;
 --| The output is an ELF with one RWX segment the loader accepts, started at its entry
 theorem bk_elf (L D Y: class): $ bk_compile L D = bk_okv Y -> a64_elf Y /\ a64_start Y x_entry $;
+--| Refinement: every run of the output from a loaded start (any registers) that ends in the Linux `exit` emits no event
+--| and has a source run from block 0, at the configuration `c0` of a world `w` holding the declared table cells, that
 --| exits with the same status
 theorem bk_refines (L D Y: class) (c0 w p r tr bit: set) {c o: set}: $ bk_compile L D = bk_okv Y -> bk_init L D c0 w ->
   a64_start Y p -> x_state Y p r -> a64_run Y p r tr bit ->

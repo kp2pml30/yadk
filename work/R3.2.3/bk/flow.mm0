@@ -3,6 +3,8 @@ import "image.mm0";
 import "exec.mm0";
 import "sAx.mm0";
 import "bkScong.mm0";
+--| Frozen interface: source transitions at the node level
+--| The start: block 0, node 0 with the loaded image
 --| An argument of static type `Y`: its value and the encoded value in its frame cell
 theorem bk_hereArg (L D: class) (c0: set) (J M T: class) (g w s m x: set) (Y: class) {v: set}: $ bk_here L D c0 J M T g w s m ->
   bk_arg L J M T x Y -> E. v (ir_look g x v /\ (bk_val L D Y v /\ a64_rd m (bk_xa L (bk_en L J M T) x) (bk_enc L D Y v))) $;

@@ -6,6 +6,7 @@ theorem seq_all2At (R A B N: class) (i a b: set): $ seq_all2 R A B N -> bytes_at
 theorem seq_all2Nil (R: class): $ seq_all2 R bytes_empty bytes_empty mz $;
 theorem seq_all2Cons (R A B N: class) (a b: set): $ seq_all2 R A B N -> iterEdge a b R -> seq_all2 R (seq_cons a A) (seq_cons b B) (ms N) $;
 theorem seq_all2Cat (R A B N C D M: class): $ seq_all2 R A B N -> seq_all2 R C D M -> seq_all2 R (bytes_cat A N C) (bytes_cat B N D) (pAdd N M) $;
+--| `L` is a cons-cell list of the items of `S`: R2.5.1's `quote_cons` / `quote_nil` on sets are `zOp` / `mz`.
 --| `T[i]` is the tail at `i`; `T[0] = L`, `T[N] = mz`, `T[i] = (S[i], T[i + 1])`
 def seq_cellsA (T L: class) (.i .t: set): wff = $ A. i A. t (i = mz -> bytes_at T i t -> t = L) $;
 def seq_cellsB (T N: class) (.i .t: set): wff = $ A. i A. t (i = N -> bytes_at T i t -> t = mz) $;

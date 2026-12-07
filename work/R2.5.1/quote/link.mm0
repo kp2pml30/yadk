@@ -15,6 +15,7 @@ def quote_helloBlockRun (pc h tr c o .r .l: set): wff = $ E. r E. l yRun (block_
 theorem quote_helloIsBlock (pc h: set) {s c tr o: set}: $ block_config pc s c ->
   (quote_run quote_anyHost mz lit_data quote_helloLets quote_helloBody quote_helloExit s h tr o <->
     quote_world lit_data s h /\ quote_helloBlockRun pc h tr c o) $;
+--| Gate (R2.5.1b): for every admissible response `(r, l)` (full, short, zero or error), the quoted hello block has
 --| a run from its initial world whose one event carries exactly that response
 theorem quote_helloEvery (s h z n: set) {r l tr o: set}: $ z = mz -> n = Tb0 (Tb0 (Tb1 (Tb1 mz))) ->
   quote_world lit_data s h -> sys_response img_hello n r l ->
@@ -27,6 +28,7 @@ def quote_swapLetsRun (s h o tr .r .l .r2 .l2: set): wff =
 theorem quote_swapIsLets (s h: set) {tr o: set}:
   $ quote_run quote_anyHost mz quote_swapData quote_swapLets quote_swapBody quote_swapExit s h tr o <->
     quote_world quote_swapData s h /\ quote_swapLetsRun s h o tr $;
+--| Gate (R2.5.1b): for every admissible pair of responses, the quoted two-writes block has a run from its initial
 --| world whose two events carry exactly those responses, in order
 theorem quote_swapEvery (s h z f u: set) {r l r2 l2 tr o: set}: $ z = mz -> f = img_5 -> u = c1 ->
   quote_world quote_swapData s h -> sys_response img_head f r l -> sys_response img_tail f r2 l2 ->

@@ -1,4 +1,5 @@
 import "encM.mm0";
+--| Instruction execution at a slot, memory reads and writes
 --| A step is a silent instruction with the trace kept, or a write
 theorem bk_stepCases (p r m tr t t2: set) {p2 r2 m2 b z d e: set}: $ a64_cfg p r m tr t -> iterEdge t t2 a64_step ->
   E. p2 E. r2 E. m2 (a64_cfg p2 r2 m2 tr t2 /\ a64_ins m p r p2 r2 m2) \/

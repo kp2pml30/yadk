@@ -40,10 +40,12 @@ def quote_reach (z: set) (R: class) (v .n: set): wff = $ E. n (finiteNat n /\ fo
 --| Every statement of list `L` is accepted, and `L` ends in `quote_nil`
 def quote_listAccepted (M D G L: class) (.l .v: set): wff =
   $ E. l E. v (l = L /\ quote_reach l (quote_accStep M D G) v /\ zEmpty v) $;
+--| Validation of block `(M, D, G, L, X)`: memory name `M` with initial octets `D` below 2^64 in length,
 --| bindings `G`, statements `L` and exit operand `X` of type `(bv 1)`
 def quote_accepted (M D G L X: class) (.k .b: set): wff =
   $ quote_isSet M /\ E. k (bytes_seq D k /\ paLT k word_mod64) /\ quote_letsOk G /\
     quote_listAccepted M D G L /\ E. b quote_val G X quote_tyBit b $;
+--| One returning `sys_write1` of statement `w` on world `s`, handle `h`, memory `d`: trace `t` starts
 --| with its event, which host `Hc` admits, and continues with `t2`
 def quote_exec (Hc M G: class) (s h d w t t2 .k .x .y .a .n .r .l .e: set): wff =
   $ E. k E. x E. y (w = quote_write1 k x y /\ (k = M /\ E. a (quote_val G x quote_tyWord a /\
@@ -51,6 +53,7 @@ def quote_exec (Hc M G: class) (s h d w t t2 .k .x .y .a .n .r .l .e: set): wff 
 def quote_runStep (Hc M G: class) (s h d: set) (.u .v .l .t .l2 .t2 .w: set): class =
   $ relationClass u v (E. l E. t E. l2 E. t2 E. w
     (zOp l t u /\ zOp l2 t2 v /\ zOp w l2 l /\ quote_exec Hc M G s h d w t t2)) $;
+--| Statement list `l` consumes trace `tr` in order, leaving no statement and no event (`z` empty), then
 --| the block exits with bit `b` as outcome `o`
 def quote_runList (Hc M G: class) (s h d l tr o b .u .v .z: set): wff =
   $ E. u E. v E. z (zOp l tr u /\ quote_reach u (quote_runStep Hc M G s h d) v /\ zOp z z v /\ src_exit o b z) $;

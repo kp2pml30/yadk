@@ -4,6 +4,7 @@ import "../stage/R2.4.1/sysmem/examples.mm0";
 theorem quote_listRuns (Hc M D G: class) (s h: set) {d l a v z tr u: set}:
   $ quote_host Hc /\ d = D /\ sys_mem s h d -> quote_reach l (quote_accStep M D G) a -> zEmpty a ->
     E. v E. z E. tr E. u (zOp l tr u /\ quote_reach u (quote_runStep Hc M G s h d) v /\ zOp z z v /\ zEmpty z) $;
+--| Progress: an accepted block from its initial world has a run through all its writes to its exit, with events from
 --| `Hc` (some admissible response per call; not every response sequence)
 theorem quote_progress (Hc M D G L X: class) (s h: set) {tr o: set}:
   $ quote_accepted M D G L X -> quote_host Hc -> quote_world D s h -> E. tr E. o quote_run Hc M D G L X s h tr o $;

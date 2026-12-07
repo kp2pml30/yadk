@@ -58,6 +58,7 @@ def ws_rowOk (F L R D I Y: class): wff = $ ws_rule F L R D I
   (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd Y)))))))) $;
 --| Typing certificate: a finite sequence of rows, each checked against the earlier ones (no depth cap)
 def ws_cert (F L R D: class) (.n .i .r: set): wff = $ (E. n seq_of D n seq_univ) /\ A. i A. r (bytes_at D i r -> ws_rowOk F L R D i r) $;
+--| Function typing: locals are parameters then declared locals; the certificate derives the body under the implicit
 --| function label from an empty operand stack to the results, with exactly the annotated peak
 def ws_typed (F Ps Rs Vs Body P: class) (.d .i .r: set): wff = $ ws_sig Ps /\ ws_sig Rs /\ ws_tys Vs /\
   E. d (ws_cert F (ws_app Ps Vs) Rs d /\ E. i E. r (bytes_at d i r /\ ws_fst r = ws_jdg (seq_cons Rs bytes_empty) Body bytes_empty Rs P)) $;

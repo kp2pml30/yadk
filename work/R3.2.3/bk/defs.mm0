@@ -19,6 +19,7 @@ def bk_body (L J: class): class = $ bk_snd (bk_snd (bk_at L J)) $;
 def bk_nb (L: class): class = $ bk_len L $;
 def bk_k (L J: class): class = $ bk_len (bk_sig L J) $;
 def bk_prog (L: class) (.b .j: set): class = $ {b | E. j (word_below (bk_nb L) j /\ bk_nth L j b)} $;
+--| `q` is the entry a jump with argument indices `A` builds from environment `g` and world `w`: argument `t` of `k`
 --| becomes entry cell `k - 1 - t`, then the world
 def bk_argv (g A w q .t .y .u .i .l .n: set): wff =
   $ A. t (word_below (bk_len A) t -> E. y E. u ((bk_nth A t y /\ ir_look g y u) /\
@@ -32,6 +33,7 @@ def bk_isOp (T: class) (.f .a .k: set): wff = $ E. f E. a E. k T = ir_op f a k $
 def bk_isEff (T: class) (.f .a .k: set): wff = $ E. f E. a E. k T = ir_eff f a k $;
 def bk_isBr (T: class) (.i .b .c: set): wff = $ E. i E. b E. c T = ir_br i b c $;
 def bk_isEnd (T: class) (.x .a: set): wff = $ E. x E. a T = ir_jmp x a \/ E. x T = ir_exit x $;
+--| Bodies: a spine of operations, effects and branches ending in a jump or `exit`. The then-arm of a spine branch is a
 --| chain of operations and effects ending in a jump or `exit`; the else-arm continues the spine
 def bk_sx (.u .v .f .a .i .b: set): class = $ relationClass u v (E. f E. a (u = ir_op f a v \/ u = ir_eff f a v) \/
   E. i E. b u = ir_br i b v) $;
@@ -56,6 +58,7 @@ def bk_sumStep (F: class) (.s .t .j .o .m .p: set): class = $ relationClass s t
   (E. j E. o E. m E. p ((zOp j o s /\ zOp m p t) /\ (zSucc j m /\ p = pAdd o (x_at F j)))) $;
 def bk_sum (F N: class) (.z .e .n .v .o .i: set): class = $ {i | E. z E. e E. n E. v E. o
   (((zEmpty e /\ zOp e e z) /\ (n = N /\ foldVal z (bk_sumStep F) n v)) /\ (zOp n o v /\ i es. o))} $;
+--| Environment size at node `(M, T)`: the parameters, the results of the spine operations before `M`, the results of
 --| the group nodes before `T`
 def bk_op1 (T: class): class = $ wr_ite (bk_isOp T) u1 mz $;
 def bk_sopG (L J: class) (.m .s: set): class = $ relationClass m s (s = bk_op1 (bk_node L J m mz)) $;
@@ -78,6 +81,7 @@ def bk_ty (L J M T N Y: class) (.m .t .i: set): wff =
 --| `X` is an index below the environment size, of static type `Y`
 def bk_arg (L J M T X Y: class) (.n: set): wff =
   $ E. n (X = bk_num n /\ (paLT n (bk_en L J M T) /\ bk_ty L J M T n Y)) $;
+--| Data `D = <K, <P, Tb>>`: tables of `2^K` cells, the entry values `P` of block 0, the table declarations, each
 --| `<handle, <element type, cells>>`
 def bk_dk (D: class): class = $ bk_fst D $;
 def bk_dp (D: class): class = $ bk_fst (bk_snd D) $;
@@ -107,6 +111,7 @@ def bk_effOk (L J M T: class) (.f .a .k .e .x .y .z: set): wff =
   $ E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ E. e (f = ir_eSet e /\ E. x E. y E. z (a = ir_l3 x y z /\
     (bk_arg L J M T x (ir_tTable ir_w64 e) /\ (bk_arg L J M T y (ir_tWord ir_w64) /\ bk_arg L J M T z e))))) $;
 def bk_midOk (L D J M T: class): wff = $ bk_opOk L D J M T \/ bk_effOk L J M T $;
+--| `exit` of a bit, or a jump through a code value of signature `S` with arguments of the types of `S`: argument `t`
 --| of `k` becomes entry cell `k - 1 - t`
 def bk_endOk (L J M T: class) (.x .a .s .t .i .y .u: set): wff =
   $ E. x (bk_node L J M T = ir_exit x /\ (bk_arg L J M T x (ir_tWord ir_w1) /\ ~ paLT bk_fs (bk_en L J M T))) \/
@@ -114,6 +119,7 @@ def bk_endOk (L J M T: class) (.x .a .s .t .i .y .u: set): wff =
       ((bk_list a (bk_len s) /\ ~ paLT bk_fs (pAdd (bk_en L J M T) (bk_len s))) /\
        A. t A. i (word_below (bk_len s) t -> pAdd (pAdd i t) u1 = bk_len s ->
          E. y E. u ((bk_nth a t y /\ bk_nth s i u) /\ bk_arg L J M T y u))))) $;
+--| Group `M` of block `J` is supported: a supported operation or effect, or a branch on a bit whose then-arm is
 --| supported up to its terminator
 def bk_grpOk (L D J M: class) (.x .b .c .g .t: set): wff =
   $ bk_midOk L D J M mz \/ E. x E. b E. c ((bk_node L J M mz = ir_br x b c /\ bk_arg L J M mz x (ir_tWord ir_w1)) /\
@@ -124,6 +130,7 @@ def bk_blockOk (L D J: class) (.v .s .b .i .t .m .n: set): wff =
   $ (E. v E. s E. b (bk_at L J = ir_block v s b) /\
       (bk_list (bk_sig L J) (bk_k L J) /\ A. i (word_below (bk_k L J) i -> E. t (bk_nth (bk_sig L J) i t /\ bk_valTy t)))) /\
     (E. n bk_chain L J n /\ (bk_endOk L J (bk_n L J) mz /\ A. m (word_below (bk_n L J) m -> bk_grpOk L D J m))) $;
+--| Supported data: tables of `2^K` cells, `K < 32` (`bk_ok` bounds all data below `2^31` octets), typed entry values of block 0 (at most `bk_fs`), distinct handles, value-typed
 --| element types and typed cells
 def bk_dataOk (L D: class) (.i .t .x .r .s: set): wff =
   $ (pNat (bk_dk D) /\ paLT (bk_dk D) u20) /\
@@ -138,6 +145,7 @@ def bk_src (L D: class) (.j .i: set): wff =
   $ (bk_list L (bk_nb L) /\ paLT mz (bk_nb L)) /\ (A. j (word_below (bk_nb L) j -> bk_blockOk L D j) /\
     ((A. i A. j (word_below (bk_nb L) i -> word_below (bk_nb L) j -> bk_bv L i = bk_bv L j -> i = j) /\
       bk_dataOk L D) /\ ir_valid (bk_prog L))) $;
+--| Slot counts: constants, `addr`, handles 2; `add`, `sub` 4; `eq` 7; table `get` and `set` 9; `exit` 3; a jump with
 --| `k` arguments `4 k + 2`; a branch 6
 def bk_size (L J M T: class) (.n .f .a .k .l .v .s .h .e .x: set): class = $ pThe (pAb n (
   E. f E. a E. k (bk_node L J M T = ir_op f a k /\ (
@@ -147,6 +155,7 @@ def bk_size (L J M T: class) (.n .f .a .k .l .v .s .h .e .x: set): class = $ pTh
   E. x (bk_node L J M T = ir_exit x /\ n = Tb1 u1) \/
   E. x E. a (bk_node L J M T = ir_jmp x a /\ n = pAdd (pMul u4 (bk_len a)) u2) \/
   bk_isBr (bk_node L J M T) /\ n = Tb0 (Tb1 u1))) $;
+--| Slot `bk_idx L J M T Q`: phase `Q` of node `(M, T)` of block `J`, after the blocks before `J`, the groups before `M`,
 --| the group nodes before `T`
 def bk_szG (L J M: class) (.t .s: set): class = $ relationClass t s (s = bk_size L J M t) $;
 def bk_ns (L J M T: class): class = $ bk_sum (bk_szG L J M) T $;
@@ -209,6 +218,7 @@ def bk_eLdx: class = $ bk_e4 x_rexW bk_oLd u4 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1
 def bk_eStx: class = $ bk_e4 x_rexW bk_oSt u4 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))) $;
 def bk_eShr (K: class): class =
   $ bk_e4 x_rexW (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1))))))) K $;
+--| Table access prefix, phases 0 to 6: bounds check of index `Y` (out of range jumps to address 0, which faults), then
 --| rcx the index, rdx the table address of `X`
 def bk_mcode (L D N X Y Q E: class): wff =
   $ (Q = mz /\ E = bk_eLd x_rcx (bk_xa L N Y)) \/ (Q = u1 /\ E = bk_eShr (bk_dk D)) \/
@@ -255,6 +265,7 @@ def bk_ins (L D J M T Q E: class) (.f .a .k .l .v .s .h .e .x .y .z .b .c: set):
 def bk_E (L D: class) (.i .e .j .m .t .q: set): class = $ relationClass i e (E. j E. m E. t E. q ((i = bk_idx L j m t q /\
   ((word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) m) /\ (word_below (bk_gl L j m) t /\ word_below (bk_size L j m t) q))) /\
   bk_ins L D j m t q e)) $;
+--| Data cell values: frame cell `C` below the parameter count of block 0 holds its entry index `K - 1 - C`, the other
 --| frame cells 0; table cells hold their declared values
 def bk_dcell (L D C V: class) (.i .r: set): wff =
   $ (paLT C bk_fs /\ (E. i ((word_below (bk_k L mz) i /\ pAdd (pAdd C i) u1 = bk_k L mz) /\
@@ -266,6 +277,7 @@ def bk_code (L D: class) (.i .b .k .j .c: set): class = $ relationClass i b (
   E. k E. j ((word_below (bk_total L) k /\ word_below bk_ten j) /\ (pAdd (pMul bk_ten k) j = i /\ bytes_at (x_at (bk_E L D) k) j b)) \/
   E. c E. j ((word_below (bk_ncells D) c /\ word_below u8 j) /\
     (pAdd (pMul bk_ten (bk_total L)) (pAdd (pMul u8 c) j) = i /\ bytes_at (wr_le64 (x_at (bk_DV L D) c)) j b))) $;
+--| The ELF: R3.3.1's writer with one `mov rax, 0` at the entry, followed by the code and the data, its segment flags
 --| (octet `0x44`) set to RWX
 def bk_patch (M: class) (.i .b: set): class =
   $ relationClass i b ((i = Tb0 (Tb0 (Tb1 u8)) /\ b = Tb1 (Tb1 u1)) \/ (~ i = Tb0 (Tb0 (Tb1 u8)) /\ bytes_at M i b)) $;
@@ -275,6 +287,7 @@ def bk_ok (L D: class): wff = $ bk_src L D /\ (wr_ok bk_T0 bk_Z0 bk_Z0 u1 (bk_co
 def bk_error (.z: set): class = $ {z | z = ir_pair mz mz} $;
 def bk_okv (Y: class) (.z .y: set): class = $ {z | E. y (y ec. Y /\ z = ir_pair u1 y)} $;
 def bk_compile (L D: class): class = $ wr_ite (bk_ok L D) (bk_okv (bk_image L D)) bk_error $;
+--| The source start: block 0 at its code value with entry `bk_dp D` followed by the world `w`, whose declared tables hold
 --| the declared cells
 def bk_init (L D: class) (c w .v .e .i .x .l .n .r .h: set): wff =
   $ E. v E. e ((zOp v e c /\ v = bk_bv L mz) /\ (A. i (word_below (bk_k L mz) i -> E. x (bk_nth (bk_dp D) i x /\ bk_nth e i x)) /\
