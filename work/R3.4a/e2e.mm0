@@ -1,0 +1,13 @@
+import "wrAcc.mm0";
+import "dataW.mm0";
+import "deepP.mm0";
+import "imms.mm0";
+--| Composition at one start `c0`: a YAIR exit of `bk_prog L = fe_prog M` from a start where the frontend simulation holds
+--| is safe and is an outcome of WASM: bit 0 a return with results `k` held at the exiting configuration, bit 1 a trap
+theorem r34e_fin (M B Args L: class) (c0 tr bit: set) {c o k: set}:
+  $ fe_simAll word_V M (fe_prog M) B Args c0 -> bk_prog L = fe_prog M ->
+    zEmpty tr /\ E. c E. o ((yReach (ir_machine word_V (bk_prog L)) c0 c /\ yRun (ir_machine word_V (bk_prog L)) c o) /\
+      yExit word_V o bit) ->
+    ySafeAt (ir_machine word_V (fe_prog M)) (ir_dom (fe_prog M)) c0 /\
+    E. c E. o ((yReach (ir_machine word_V (fe_prog M)) c0 c /\ yRun (ir_machine word_V (fe_prog M)) c o) /\
+      ((bit = mz /\ E. k (fe_res M k c /\ fe_wRet M B Args k)) \/ (bit = u1 /\ fe_wTrap M B Args))) $;

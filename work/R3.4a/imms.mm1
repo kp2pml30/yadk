@@ -1,0 +1,113 @@
+import "tmpl.mm1";
+import "deep.mm1";
+
+theorem r34i_setLit (X: class): $ ws_w64 X -> tm_lit (fe_set X) $ =
+  '(mpbird (Lsyl fgc_w64Cong (Lsyl fg_setId (Lsyl ws_natSet anl))) Lid);
+theorem r34i_sigLit (X: class): $ ws_sig X -> tm_lit (fe_set (ws_len X)) $ =
+  '(Lsyl r34i_setLit (fgk_w64Le (La1i fgl_nLenNat) fg_sigLen (La1i fgk_w64one)));
+-- The frame cost bounds the concatenated locals, even for functions that are never called
+theorem r34i_frame (G: wff) (M B H F: class) (v: $ G -> ws_valid M $) (rm: $ G -> fg_room M B H $)
+  (hfn: $ G -> fg_fnOf M F $): $ G -> tm_fnLit F /\ (fg_isSeq (fg_lt F) /\ ws_w64 (ws_len (fg_lt F))) $ =
+  (focus
+    (have 'vf '(sylc fg_validFn v hfn))
+    (have 'ps '(Lsyl an3lr vf)) (have 'vs '(Lsyl anlr vf))
+    (have 'sp '(Lsyl fg_tysIsSeq (Lsyl fg_tysSig ps))) (have 'sv '(Lsyl fg_tysIsSeq vs))
+    (have 'rc (irt-app 'fg_roomCost 'rm 'hfn '(La1i pZeroNat) '(fgc_le0 (Lsyl fgl_nRoomB rm))))
+    (have 'npk '(Lsyl anr vf)) (have 'np '(La1i fgl_nLenNat)) (have 'nl '(La1i fgl_nLenNat))
+    (have 'npl '(sylc pAddNat np nl)) (have 'nx '(sylc pAddNat npl npk))
+    (have 'lx $ G -> ws_le (pAdd (pAdd (ws_len (ws_params F)) (ws_len (ws_locals F))) (ws_peak F)) (fe_costM1 F) $
+      '(fgl_leAdd nx (La1i (pSuccNat pZeroNat))))
+    (have 'lpl '(fgl_leTr npl nx (fgl_leAdd npl npk) lx))
+    (have 'cm '(Lsyl anllr rc))
+    (refine '(iand (iand (iand (iand (iand (Lsyl r34i_sigLit ps)
+      (Lsyl r34i_setLit (fgk_w64Le nl (fgl_leTr nl npl (fgl_nLeAddL np nl) lpl) cm)))
+      (Lsyl r34i_sigLit (Lsyl anllr vf))) (Lsyl r34i_setLit (Lsyl an3l rc))) (Lsyl r34i_setLit cm))
+      (iand (Lsyl fg_tysIsSeq (sylc fg_tysApp (Lsyl fg_tysSig ps) vs))
+        (mpbird (Lsyl fgc_w64Cong (sylc fgl_nLenApp sp sv)) (fgk_w64Le npl lpl cm))))));
+
+-- A nonmissing function lookup has word-sized template literals, for any index
+local def r34i_call (M I: class): wff = $ ~ fe_fn M I = mz -> tm_fnLit (fe_fn M I) $;
+theorem r34i_callSet (M B H X: class): $ ws_valid M -> fg_room M B H -> r34i_call M (fe_set X) $ =
+  (fresh '(exp @ !! opsUse i (La1i fev_setS) @ casesd
+    (!! opsElim f @ exp @ a1d @ Lsyl anl (r34i_frame an3l anllr
+      (Lsyl (!! iex i) @ Lsyl (!! iex f) @ iand anr (opsSym (Lmpd anlr @ sylc ws_atVal
+        (Lsyl fgt_isSeqLen (Lsyl anlr an3l)) anr)))))
+    (exp @ exp @ sylc absurd anr (mEqTrd (sylc ws_atEq (La1i mEqId) (opsSym (Lsyl anlr anl))) (Lsyl r34c_atNone anlr)))));
+
+-- The six operands depending on instruction typing (call and pages are module-wide)
+local def r34i_args (O V: class): wff = $ (((((O = ws_tC32 -> ws_w32 V) /\
+  (O = ws_tC64 -> ws_w64 V)) /\ (O = ws_tGet -> ws_w64 V)) /\ (O = ws_tSet -> ws_w64 V)) /\
+  (O = ws_tBlock -> ws_sig (ws_fst V))) /\ (O = ws_tLoop -> ws_sig (ws_fst V)) $;
+theorem r34i_argsCong (O O2 V V2: class): $ O = O2 -> V = V2 -> (r34i_args O V <-> r34i_args O2 V2) $ =
+  (fresh (fgt-ccw '(r34i_args O V) '(O V) '(O2 V2) 2));
+theorem r34i_codeCong (C C2: class): $ C = C2 -> (r34i_args (fe_op C) (fe_imm C) <-> r34i_args (fe_op C2) (fe_imm C2)) $ =
+  '(sylc r34i_argsCong (Lsyl ws_fstEq ws_fstEq) (Lsyl ws_sndEq ws_fstEq));
+do {
+  -- Given the actual tag equality, only its own literal obligation can be nonvacuous
+  (def (r34i-tag k eq fact) (apply irt-iands (map (fn (j) (if {k = j} (list 'a1d fact)
+    (list 'Lsyl 'absurd (list 'sylc 'fgt_neqTr (list 'La1i (fgt-ne k j)) eq)))) '(0 1 10 11 12 13))))
+};
+theorem r34i_zero: $ r34i_args (fe_op mz) (fe_imm mz) $ =
+  (list 'ax_mp 'tru (r34i-tag 0 '(La1i r34c_op0) '(mpbird (Lsyl fgt_w32Cong (La1i
+    (mEqTr (ws_sndEq r34c_fst0) r34c_snd0))) (La1i fg_w32Zero))));
+theorem r34i_cons (O V R: class): $ fe_op (ws_cons (ws_inst O V) R) = O $ = '(mEqTr (ws_fstEq ws_fstPr) ws_fstPr);
+theorem r34i_invoke: $ r34i_args (fe_op fe_cInvoke) (fe_imm fe_cInvoke) $ =
+  (list 'ax_mp 'tru (r34i-tag 16 '(La1i r34i_cons) #undef));
+theorem r34i_ret: $ r34i_args (fe_op fe_cRet) (fe_imm fe_cRet) $ =
+  (list 'ax_mp 'tru (r34i-tag 17 '(La1i r34i_cons) #undef));
+theorem r34i_br (V R: class): $ r34i_args (fe_op (fe_brCode V R)) (fe_imm (fe_brCode V R)) $ =
+  (list 'ax_mp 'tru (r34i-tag 14 '(La1i r34i_cons) #undef));
+theorem r34i_local (L I T: class): $ fg_isSeq L /\ ws_w64 (ws_len L) -> ws_nth L I T -> ws_w64 I $ =
+  (let ([nn '(sylc fg_nthNat anll anr)])
+    '(exp @ iand (Lsyl anll ,nn) (Lmpd (Lsyl anr anlr) (sylc ordTrans (Lsyl anll ,nn) (Lsyl anlr ,nn)))));
+theorem r34i_simple (F L G O V K A U Fl: class): $ fg_isSeq L /\ ws_w64 (ws_len L) ->
+  ws_simple F L G O V K A U Fl -> r34i_args O V $ =
+  (let ([branch (fn (d) (match d [(k eq) (list 'exp (r34i-tag k (list 'Lsyl eq 'anr)
+    (if (or {k = 10} {k = 11}) '(sylc r34i_local anl (Lsyl anllr anr)) '(Lsyl anllr anr))))]))])
+    (foldl (tl fgt-sdis) (branch (hd fgt-sdis)) (fn (acc d) (list 'eord acc (branch d)))));
+
+theorem r34i_rule (F L R S I G C A Z P O V Bc K U Q H Fl: class): $ fg_isSeq L /\ ws_w64 (ws_len L) ->
+  ws_rule F L R S I G C A Z P O V Bc K U Q H Fl -> r34i_args (fe_op C) (fe_imm C) $ =
+  (let ([lift (fn (ce p) (list 'mpbird (list 'sylc 'r34i_argsCong (r34c-op ce) (r34c-imm ce)) p))]
+        [c5 '(Lsyl an5l anr)] [sg '(Lsyl anr (Lsyl an3l anr))])
+    '(exp @ Lmpd (Lsyl anr anr) @ eord (eord (eord (eord (eord
+      (exp @ mpbird (Lsyl r34i_codeCong (Lsyl anll anr)) (La1i r34i_zero))
+      (exp ,(lift c5 (r34i-tag 17 sg #undef))))
+      (exp ,(lift c5 (r34i-tag 14 sg #undef))))
+      (exp ,(lift '(Lsyl an3l anr) '(sylc r34i_simple anll (Lsyl anllr anr)))))
+      (exp ,(lift c5 (r34i-tag 12 '(Lsyl anr (Lsyl an4l anr)) sg))))
+      (exp ,(lift c5 (r34i-tag 13 '(Lsyl anr (Lsyl an4l anr)) sg)))));
+
+-- Instantiate the row rule in the certificate selected for this function
+theorem r34i_row (M B H J T: class) {i r: set}: $ ws_valid M -> fg_room M B H -> r34_fam M J T ->
+  word_below (ws_len (ws_funcs M)) i -> word_below (ws_len (ws_at T i)) r ->
+  r34i_args (fe_op (r34c_code (r34c_row T i r))) (fe_imm (r34c_code (r34c_row T i r))) $ =
+  (let ([good '(Lmpd anr (Lsyl eal (Lsyl eal (Lsyl an3lr Lid))))])
+  (fresh '(exp @ exp @ exp @ exp @ !! opsUse f (sylc seq_total (Lsyl fgt_isSeqLen (Lsyl anlr an4l)) anlr) @
+    !! opsUse y (sylc seq_total (Lsyl fgt_isSeqLen (Lsyl anl (Lsyl anll ,good))) (Lsyl anr anl)) @
+    mpbird (Lsyl r34i_codeCong (Lsyl r34c_codeCong (Lmpd (La1i mEqId) @ sylc ws_atVal
+      (Lsyl fgt_isSeqLen (Lsyl anl (Lsyl anll (Lsyl ,good anl)))) anr))) @
+    sylc r34i_rule
+      (Lsyl anr (r34i_frame (Lsyl an4l anll) (Lsyl an3lr anll)
+        (Lsyl fgs_fnOfI anlr)))
+      (sylc r34c_certRow (Lsyl anll (Lsyl ,good anl)) anr))));
+
+-- The finite syntactic cover includes invocation, return, and both forms of synthetic branch
+theorem r34i_pos (M B H J T X: class): $ ws_valid M -> fg_room M B H -> r34_fam M J T -> r34c_pos M J T X ->
+  r34i_args (fe_op X) (fe_imm X) $ =
+  (let ([at (fn (p) (list 'exp (list 'mpbird '(Lsyl r34i_codeCong anr) (list 'La1i p))))]
+        [row (irt-app 'r34i_row 'an3l 'anllr 'anlr '(Lsyl anll anr) '(Lsyl anlr anr))])
+    (fresh '(exp @ exp @ eord (eord (eord (eord ,(at 'r34i_invoke) ,(at 'r34i_zero)) ,(at 'r34i_ret))
+      (!! opsElim k @ exp @ mpbird (Lsyl r34i_codeCong (Lsyl anr anr)) (La1i r34i_br)))
+      (!! opsElim i @ !! opsElim r @ exp @ Lmpd (Lsyl anr anr) @ eord
+        (exp @ mpbird (Lsyl r34i_codeCong anr) (anwl ,row)) ,(at 'r34i_br)))));
+theorem r34i_finish (M B H C: class): $ ws_valid M -> fg_room M B H -> r34i_args (fe_op C) (fe_imm C) -> r34_cimm M C $ =
+  (let ([case (fn (k th) (list 'syl6 th (list 'Lsyl (irt-pj 6 k) 'anr)))])
+    (irt-expn 3 (irt-iands (case 1 'fgd_l32W) (case 2 'r34i_setLit) (case 3 'r34i_setLit) (case 4 'r34i_setLit)
+      (case 5 'r34i_sigLit) (case 6 'r34i_sigLit) '(a1d (sylc r34i_callSet anll anlr))
+      '(a1d (Lsyl fgd_l32W (Lsyl fg_validPages anll))))));
+--| Validation and per-function frame room bound every literal in the syntactic code closure
+pub theorem r34_immsValid (M B H: class): $ ws_valid M -> fg_room M B H -> r34_imms M $ =
+  (fresh '(exp @ !! opsUse t (sylc r34_famEx anl (Lsyl anr (Lsyl r34_deep anl))) @ !! iald c @ exp @ a1d @
+    Lmpd (Lmpd (Lsyl r34c_covPos (Lmpd anr @ sylc r34c_subCov an3l anlr)) @ Lmpd anlr @ sylc r34i_pos an3l anllr) @
+    sylc r34i_finish an3l anllr));
