@@ -54,6 +54,9 @@
             pname = "mm0-rs";
             version = inputs.mm0.shortRev;
             src = inputs.mm0;
+            # Shares repeated Lisp globals across import paths: roughly halves peak memory on the large proofs.
+            # Its caches are unreadable by stock mm0-rs
+            patches = [ ./support/patches/mm0-rs-dedupe-globals.patch ];
             cargoRoot = "mm0-rs";
             buildAndTestSubdir = "mm0-rs";
             cargoLock.lockFile = inputs.mm0 + "/mm0-rs/Cargo.lock";
@@ -100,7 +103,11 @@
         pre-commit-check = inputs.git-hooks.lib.${system}.run {
           src = ./.;
           # work/ holds byte-pinned proof sources: fixers would break their sha256 and cmp checks
-          excludes = [ "^work/" ];
+          excludes = [
+            "^work/"
+            # Whitespace fixers would corrupt blank context lines
+            "^support/patches/"
+          ];
           hooks =
             let
               pkgs = import nixpkgs { inherit system; };

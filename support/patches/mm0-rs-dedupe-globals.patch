@@ -1,0 +1,625 @@
+diff --git a/mm0-rs/mmb-lisp.md b/mm0-rs/mmb-lisp.md
+index 5fed24dd..fb38202e 100644
+--- a/mm0-rs/mmb-lisp.md
++++ b/mm0-rs/mmb-lisp.md
+@@ -8,11 +8,20 @@ The table is a single stream, read once to rebuild the environment. A recursive-
+ 
+ ## Versioning
+ 
+-The table versions independently of the rest of the file. Its [`index_entry`](../mm0-c/mmb.md#debugging-index) uses the `data` field as a format version. This document describes version `0`. A reader must check the version before trusting anything below and ignore a table whose version it does not recognize.
++The table versions independently of the rest of the file. Its [`index_entry`](../mm0-c/mmb.md#debugging-index) uses the `data` field as a format version. Version `0` ends at `END`. Version `1` has the same stream followed by the replay suffix below. Readers must not use an unsupported version to reconstruct an environment.
+ 
+ | `type`                | `data`        | `ptr`             | Description
+ | --------------------- | ------------- | ----------------- | -----------
+-| `"Lisp" = 0x7073694C` | `version = 0` | `p64<val_stream>` | Serialized global lisp definitions
++| `"Lisp" = 0x7073694C` | `version` | `p64<val_stream>` | Serialized global lisp definitions
++
++### Version 1: Duplicate Global Replay
++
++After the canonical stream's `END`, read the following little-endian `u32` words:
++
++1. A node count, then the nodes in index order, starting at 0. Each node starts with an arity. Arity 0 is followed by the canonical statement index of a global; positive arity is followed by that many **earlier node indices**, in order. Repeated indices share the same run.
++2. A root count, then `(position, node index)` pairs in nondecreasing position order. Insert the named runs before canonical statement `position`, or after the last statement if `position` equals the statement count. Equal-position roots retain their order. Every global referenced by a root must have a canonical statement index strictly less than its position.
++
++Indices count individual declarations and globals actually emitted in `Lisp`, not commands or source statements. Output strings and globals without a current Lisp definition are omitted, including their replay occurrences. Writers use version 0 if no replay occurrences remain.
+ 
+ ## Additional encoders
+ 
+diff --git a/mm0-rs/src/elab/environment.rs b/mm0-rs/src/elab/environment.rs
+index 3dd06b09..8e0b0f20 100644
+--- a/mm0-rs/src/elab/environment.rs
++++ b/mm0-rs/src/elab/environment.rs
+@@ -1,10 +1,11 @@
+ //! The [`Environment`] contains all elaborated proof data, as well as the lisp global context.
+ 
++use std::borrow::Cow;
+ use std::ops::Deref;
+ use std::rc::Rc;
+ use std::sync::Arc;
+ use std::fmt::Write;
+-use std::collections::HashMap;
++use std::collections::{HashMap, HashSet};
+ use debug_derive::EnvDebug;
+ #[cfg(feature = "memory")] use mm0_deepsize_derive::DeepSizeOf;
+ use mm0b_parser::MAX_BOUND_VARS;
+@@ -665,6 +666,8 @@ pub struct Environment {
+   pub data: AtomVec<AtomData>,
+   /// The global statement order.
+   pub stmts: Vec<StmtTrace>,
++  /// Duplicate default assignments, before the statement at the given index.
++  pub(crate) replay: Vec<(usize, GlobalRun)>,
+   /// The list of spans that have been collected in the current statement.
+   pub spans: Vec<Spans<ObjectKind>>,
+ }
+@@ -689,6 +692,7 @@ impl Environment {
+       terms: Default::default(),
+       thms: Default::default(),
+       stmts: Default::default(),
++      replay: Default::default(),
+       spans: Default::default(),
+     }
+   }
+@@ -1466,6 +1470,57 @@ impl Environment {
+   }
+ }
+ 
++#[cfg(test)]
++mod tests {
++  use super::*;
++
++  #[test]
++  fn diamond_has_one_global_trace() {
++    let mut base = Environment::new();
++    let a = base.get_atom(b"shared");
++    base.stmts.push(StmtTrace::Global(a));
++    let base = FrozenEnv::new(base);
++    let mut env = Environment::new();
++    for _ in 0..2 {
++      let mut it = EnvMergeIter::new(&mut env, &base, (0..0).into());
++      assert!(it.next(&mut env, &mut vec![]).unwrap().is_none());
++    }
++    assert_eq!(env.stmts.len(), 1);
++  }
++}
++
++/// A shared sequence of repeated assignments. Names are independent of file-local atom IDs.
++#[derive(Clone, Debug)]
++#[cfg_attr(feature = "memory", derive(DeepSizeOf))]
++pub(crate) enum GlobalRun {
++  Atom(ArcString),
++  Seq(Arc<RunChildren>),
++}
++
++impl GlobalRun {
++  pub(crate) fn seq(runs: Vec<Self>) -> Self { Self::Seq(Arc::new(RunChildren(runs))) }
++}
++
++#[derive(Debug)]
++#[cfg_attr(feature = "memory", derive(DeepSizeOf))]
++pub(crate) struct RunChildren(Vec<GlobalRun>);
++
++impl std::ops::Deref for RunChildren {
++  type Target = [GlobalRun];
++  fn deref(&self) -> &[GlobalRun] { &self.0 }
++}
++
++impl Drop for RunChildren {
++  fn drop(&mut self) {
++    let mut pending = std::mem::take(&mut self.0);
++    while let Some(run) = pending.pop() {
++      if let GlobalRun::Seq(seq) = run {
++        if let Some(mut children) = Arc::into_inner(seq) { pending.append(&mut children.0) }
++      }
++    }
++  }
++}
++
+ /// An iterator-like interface to environment merging.
+ ///
+ /// This is required because merging can involve calls into lisp when a custom
+@@ -1479,7 +1534,21 @@ pub struct EnvMergeIter<'a> {
+   remap: Remapper,
+   other: &'a FrozenEnv,
+   sp: Span,
+-  it: std::slice::Iter<'a, StmtTrace>,
++  pos: usize,
++  runs: std::iter::Peekable<std::slice::Iter<'a, (usize, GlobalRun)>>,
++  stack: Vec<ReplayFrame<'a>>,
++  callbacks: bool,
++  seen: HashSet<AtomId>,
++  pending: Vec<GlobalRun>,
++  boundary: usize,
++}
++
++#[derive(Debug)]
++struct ReplayFrame<'a> {
++  run: &'a GlobalRun,
++  children: std::slice::Iter<'a, GlobalRun>,
++  boundary: usize,
++  start: usize,
+ }
+ 
+ /// A lisp merge request.
+@@ -1510,7 +1579,61 @@ impl<'a> EnvMergeIter<'a> {
+       atom: other.data().iter().map(|d| env.get_atom_arc(d.name().clone())).collect(),
+       ..Default::default()
+     };
+-    Self {remap, other, sp, it: other.stmts().iter()}
++    let callbacks = other.stmts().iter().any(|s| match *s {
++      StmtTrace::Global(a) => other.data()[a].lisp().as_ref().is_some_and(|v|
++        !matches!(v.merge().view(), super::frozen::FrozenMergeStrategyView::None)) ||
++        env.data[remap.atom[a]].lisp.as_ref().is_some_and(|v| v.merge.is_some()),
++      _ => false,
++    });
++    let seen = env.stmts.iter().filter_map(|s| match *s {
++      StmtTrace::Global(a) => Some(a), _ => None,
++    }).collect();
++    Self {remap, other, sp, pos: 0, runs: other.replay().iter().peekable(), stack: vec![],
++      callbacks, seen, pending: vec![], boundary: env.stmts.len()}
++  }
++
++  fn flush(&mut self, env: &mut Environment) {
++    let run = match self.pending.len() {
++      0 => return,
++      1 => self.pending.pop().expect("one run"),
++      _ => GlobalRun::seq(std::mem::take(&mut self.pending)),
++    };
++    env.replay.push((self.boundary, run));
++  }
++
++  fn next_stmt(&mut self) -> Option<Cow<'a, StmtTrace>> {
++    loop {
++      let run = if let Some(frame) = self.stack.last_mut() {
++        if let Some(child) = frame.children.next() { child } else {
++          // Reuse the whole run unless a callback inserted an intervening statement.
++          if self.boundary == frame.boundary {
++            self.pending.truncate(frame.start);
++            self.pending.push(frame.run.clone());
++          }
++          self.stack.pop();
++          continue
++        }
++      } else if self.runs.peek().is_some_and(|(pos, _)| *pos == self.pos) {
++        &self.runs.next().expect("peeked").1
++      } else {
++        let s = self.other.stmts().get(self.pos)?;
++        self.pos += 1;
++        return Some(Cow::Borrowed(s))
++      };
++      if !self.callbacks {
++        // An earlier canonical entry already installed the same remapped value.
++        self.pending.push(run.clone());
++      } else {
++        match run {
++          GlobalRun::Atom(name) => {
++            let a = self.other.get_atom(name).expect("known global");
++            return Some(Cow::Owned(StmtTrace::Global(a)))
++          }
++          GlobalRun::Seq(seq) => self.stack.push(ReplayFrame {run, children: seq.iter(),
++            boundary: self.boundary, start: self.pending.len()}),
++        }
++      }
++    }
+   }
+ 
+   /// Poll the environment merge iterator for a result.
+@@ -1518,11 +1641,20 @@ impl<'a> EnvMergeIter<'a> {
+   /// * `Ok(None)` means that merging is complete. Non-fatal errors will be accumulated into `errors`.
+   /// * `Ok(Some(req))` means that we need to handle a merge request `req`, see [`AwaitingMerge`].
+   pub fn next(&mut self, env: &mut Environment, errors: &mut Vec<ElabError>) -> Result<Option<AwaitingMerge<'a>>, ElabError> {
+-    while let Some(s) = self.it.next() {
++    loop {
++      if self.boundary != env.stmts.len() {
++        self.flush(env);
++        self.boundary = env.stmts.len();
++      }
++      let Some(s) = self.next_stmt() else { break };
+       if let StmtTrace::Global(a_old) = *s {
+         let d = &self.other.data()[a_old];
+         let a = self.remap.atom[a_old];
+-        env.stmts.push(StmtTrace::Global(a));
++        if !self.seen.insert(a) {
++          self.pending.push(GlobalRun::Atom(d.name().clone()));
++        } else {
++          env.stmts.push(StmtTrace::Global(a));
++        }
+         let data = &mut env.data[a];
+         let newlisp = d.lisp().as_ref().map(|v| v.remap(&mut self.remap));
+         if let Some(LispData {merge: strat @ Some(_), val, ..}) = &mut data.lisp {
+@@ -1535,10 +1667,12 @@ impl<'a> EnvMergeIter<'a> {
+             data.graveyard.clone_from(d.graveyard());
+           }
+         }
+-      } else {
+-        env.merge_no_lisp(&mut self.remap, self.other, s, self.sp, errors)?;
++      } else if let Err(e) = env.merge_no_lisp(&mut self.remap, self.other, &s, self.sp, errors) {
++        self.flush(env);
++        return Err(e)
+       }
+     }
++    self.flush(env);
+     env.pe.merge(self.other.pe(), &mut self.remap, self.sp, &env.sorts, errors);
+     Ok(None)
+   }
+diff --git a/mm0-rs/src/elab/frozen.rs b/mm0-rs/src/elab/frozen.rs
+index 6a05a810..da4ec876 100644
+--- a/mm0-rs/src/elab/frozen.rs
++++ b/mm0-rs/src/elab/frozen.rs
+@@ -119,6 +119,10 @@ impl FrozenEnv {
+     // Safety: `StmtTrace` does not have any `LispVal`s
+     &unsafe { self.thaw() }.stmts
+   }
++  pub(crate) fn replay(&self) -> &[(usize, super::environment::GlobalRun)] {
++    // Safety: replay contains only immutable names and sequences.
++    &unsafe { self.thaw() }.replay
++  }
+   /// Parse a string into an atom.
+   #[must_use] pub fn get_atom(&self, s: &[u8]) -> Option<AtomId> {
+     // Safety: we don't read any `LispVal`s
+diff --git a/mm0-rs/src/mmb/export.rs b/mm0-rs/src/mmb/export.rs
+index ce563a11..a5fedfda 100644
+--- a/mm0-rs/src/mmb/export.rs
++++ b/mm0-rs/src/mmb/export.rs
+@@ -828,6 +828,10 @@ impl<'a, W: Write + Seek> Exporter<'a, W> {
+       let p_lisp = self.pos;
+       let lisp = crate::mmb::lisp::export::serialize(self.env, &base);
+       self.write_all(&lisp)?;
++      let replay = crate::mmb::lisp::replay::encode(self.env)?;
++      self.write_all(&replay)?;
++      let version = if replay.is_empty() { crate::mmb::lisp::VERSION }
++        else { crate::mmb::lisp::REPLAY_VERSION };
+ 
+       // The `Deps` table (only under `--cache`): a `u64` count then that many
+       // NUL-terminated source paths (relative to `base`), the transitive dependencies.
+@@ -852,7 +856,7 @@ impl<'a, W: Write + Seek> Exporter<'a, W> {
+       let mut index = vec![
+         (INDEX_NAME, 0, p_names), (INDEX_VAR_NAME, 0, p_vars), (INDEX_HYP_NAME, 0, p_hyps),
+         (INDEX_DELIMITER, 0, p_delm), (INDEX_NOTATION, 0, p_nota),
+-        (INDEX_LISP, crate::mmb::lisp::VERSION, p_lisp),
++        (INDEX_LISP, version, p_lisp),
+       ];
+       if deps.is_some() { index.push((INDEX_DEP, 0, p_deps)) }
+       self.write_u64(index.len() as u64)?;
+diff --git a/mm0-rs/src/mmb/lisp/import.rs b/mm0-rs/src/mmb/lisp/import.rs
+index caeffc18..ad7f578a 100644
+--- a/mm0-rs/src/mmb/lisp/import.rs
++++ b/mm0-rs/src/mmb/lisp/import.rs
+@@ -25,7 +25,7 @@ use crate::DocComment;
+ use mm0_util::{ArcString, AtomId, FileRef, FileSpan, Modifiers, Span};
+ use mm0b_parser::{parse_cmd, BasicMmbFile, ParseError};
+ 
+-use super::{custom, infer, ir, op, pat_mvar, spec, LAMBDA_NAMED, VERSION};
++use super::{custom, infer, ir, op, pat_mvar, spec, LAMBDA_NAMED, REPLAY_VERSION};
+ 
+ /// Reconstruct the global lisp definitions from a `.mmb`'s `Lisp` table into `env`.
+ ///
+@@ -34,8 +34,8 @@ use super::{custom, infer, ir, op, pat_mvar, spec, LAMBDA_NAMED, VERSION};
+ pub fn deserialize(
+   env: &mut Environment, file: &BasicMmbFile<'_>, base: &Path
+ ) -> Result<bool, ParseError> {
+-  let Some((version, ptr)) = find_lisp_table(file)? else { return Ok(false) };
+-  if version != VERSION {
++  let Some((version, ptr, end)) = find_lisp_table(file)? else { return Ok(false) };
++  if version > REPLAY_VERSION {
+     return Err(ParseError::StrError("unsupported Lisp table version", ptr))
+   }
+   // The proof-stream walk pushed one trace entry per declaration, in order. The table
+@@ -43,7 +43,7 @@ pub fn deserialize(
+   // back the trace it rebuilds.
+   let decls = std::mem::take(&mut env.stmts).into_iter();
+   let mut r = Reader {
+-    env, buf: file.buf, pos: ptr, heap: Vec::new(), base, decls, stmts: Vec::new()
++    env, buf: &file.buf[..end], pos: ptr, heap: Vec::new(), base, decls, stmts: Vec::new()
+   };
+   let res = r.read_stmts();
+   // Whatever happened, the queue's tail goes back on the end. On the success path there is none.
+@@ -54,6 +54,10 @@ pub fn deserialize(
+   if left != 0 {
+     return Err(ParseError::StrError("fewer declaration entries than declarations", ptr))
+   }
++  if version == REPLAY_VERSION {
++    super::replay::decode(r.env, &r.buf[r.pos..])
++      .map_err(|_| ParseError::StrError("malformed global replay", r.pos))?;
++  }
+   Ok(true)
+ }
+ 
+@@ -70,23 +74,24 @@ fn deserialize_stream(env: &mut Environment, buf: &[u8], base: &Path) -> Result<
+ }
+ 
+ /// Find the `Lisp` [`index_entry`](../../../mm0-c/mmb.md), returning its
+-/// `(version, stream offset)`.
+-fn find_lisp_table(file: &BasicMmbFile<'_>) -> Result<Option<(u32, usize)>, ParseError> {
+-  let buf = file.buf;
++/// `(version, stream offset, next table offset)`.
++fn find_lisp_table(file: &BasicMmbFile<'_>) -> Result<Option<(u32, usize, usize)>, ParseError> {
+   let Some(p_index) = file.p_index() else { return Ok(None) };
+   let bad = || ParseError::StrError("malformed Lisp index", p_index);
+-  let word = |o: usize| buf.get(o..o + 8).and_then(|b| b.try_into().ok()).map(u64::from_le_bytes);
+-  let count = word(p_index).ok_or_else(bad)?;
+-  for i in 0..usize::try_from(count).unwrap_or(0) {
+-    let off = p_index + 8 + 16 * i;
+-    let id = buf.get(off..off + 4).ok_or_else(bad)?;
+-    if id == mm0b_parser::cmd::INDEX_LISP {
+-      let version = u32::from_le_bytes(buf[off + 4..off + 8].try_into().expect("checked"));
+-      let ptr = word(off + 8).ok_or_else(bad)?;
+-      return Ok(Some((version, usize::try_from(ptr).unwrap_or(usize::MAX))));
+-    }
+-  }
+-  Ok(None)
++  let buf = file.buf.get(p_index..).ok_or_else(bad)?;
++  let (count, entries) = buf.split_first_chunk::<8>().ok_or_else(bad)?;
++  let count = usize::try_from(u64::from_le_bytes(*count)).map_err(|_| bad())?;
++  let entries = entries.get(..count.checked_mul(16).ok_or_else(bad)?).ok_or_else(bad)?;
++  let records = entries.chunks_exact(16);
++  let Some(e) = records.clone().find(|e| e[..4] == mm0b_parser::cmd::INDEX_LISP)
++    else { return Ok(None) };
++  let offset = |e: &[u8]| u64::from_le_bytes(e[8..16].try_into().expect("entry"));
++  let version = u32::from_le_bytes(e[4..8].try_into().expect("entry"));
++  let ptr = usize::try_from(offset(e)).map_err(|_| bad())?;
++  if ptr >= file.buf.len() { return Err(bad()) }
++  let end = records.map(offset).chain([p_index as u64, file.buf.len() as u64])
++    .filter(|&end| end > ptr as u64).min().expect("file end") as usize;
++  Ok(Some((version, ptr, end)))
+ }
+ 
+ /// A completed sub-result flowing up the reader's work stack. Most are `value`-space
+@@ -932,6 +937,62 @@ mod test {
+     if env.data[a].lisp.is_none() { env.stmts.push(StmtTrace::Global(a)) }
+     env.data[a].lisp = Some(LispData { src: None, doc: None, val, merge: None });
+   }
++  #[test]
++  fn roundtrip_replay() {
++    use crate::GlobalRun::{Atom, Seq};
++    use super::super::replay;
++    let mut env = Environment::new();
++    put(&mut env, b"x", num(1));
++    let missing = env.get_atom(b"missing");
++    env.stmts.push(StmtTrace::Global(missing));
++    let pair = crate::GlobalRun::seq(vec![Atom(ArcString::from(&b"x"[..]))]);
++    env.replay.push((2, crate::GlobalRun::seq(vec![pair.clone(), Atom(env.data[missing].name.clone()), pair])));
++    let frozen = FrozenEnv::new(env);
++    let bytes = replay::encode(&frozen).unwrap();
++    let mut env = Environment::new();
++    put(&mut env, b"x", num(1));
++    replay::decode(&mut env, &bytes).unwrap();
++    let [(1, Seq(run))] = &env.replay[..] else { panic!("wrong replay boundary") };
++    let [Seq(x), Seq(y)] = &run[..] else { panic!("wrong replay sequence") };
++    assert!(Arc::ptr_eq(x, y));
++    assert!(matches!(&x[..], [Atom(a)] if &a[..] == b"x"));
++    for i in 0..bytes.len() { assert!(replay::decode(&mut env, &bytes[..i]).is_err()) }
++  }
++
++  #[test]
++  fn invalid_replay() {
++    use super::super::replay;
++    let mut env = Environment::new();
++    put(&mut env, b"x", num(1));
++    put(&mut env, b"y", num(2));
++    for &words in &[
++      &[1_u32, 1, 0, 1, 2, 0][..], // self-reference
++      &[1, 0, 2, 1, 2, 0], // unknown canonical statement
++      &[1, 0, 1, 1, 1, 0], // name not yet defined at insertion
++      &[1, 0, 0, 1, 3, 0], // position past the end
++      &[1, 0, 0, 1, 2, 1], // unknown root
++      &[1, 0, 0, 2, 2, 0, 1, 0], // positions out of order
++    ] {
++      let bytes: Vec<_> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
++      assert!(replay::decode(&mut env, &bytes).is_err(), "{words:?}");
++    }
++  }
++
++  #[test]
++  fn deep_replay() {
++    use super::super::replay;
++    use crate::GlobalRun;
++    let mut env = Environment::new();
++    put(&mut env, b"x", num(1));
++    let mut run = GlobalRun::Atom(ArcString::from(&b"x"[..]));
++    for _ in 0..10_000 { run = GlobalRun::seq(vec![run]) }
++    env.replay.push((1, run));
++    let bytes = replay::encode(&FrozenEnv::new(env)).expect("deep replay");
++    let mut env = Environment::new();
++    put(&mut env, b"x", num(1));
++    replay::decode(&mut env, &bytes).expect("deep replay");
++  }
++
+   fn get(env: &mut Environment, name: &[u8]) -> LispVal {
+     let a = env.get_atom(name);
+     env.data[a].lisp.as_ref().expect("global missing").val.clone()
+diff --git a/mm0-rs/src/mmb/lisp/mod.rs b/mm0-rs/src/mmb/lisp/mod.rs
+index b014cb6a..89a0f19b 100644
+--- a/mm0-rs/src/mmb/lisp/mod.rs
++++ b/mm0-rs/src/mmb/lisp/mod.rs
+@@ -4,10 +4,14 @@
+ pub mod export;
+ pub mod import;
+ 
+-/// The `Lisp` table format version, written into the index entry's `data` field.
+-/// This crate implements version `0`.
++pub(crate) mod replay;
++
++/// The version of the bare value stream produced by [`export::serialize`].
+ pub const VERSION: u32 = 0;
+ 
++/// The `Lisp` table version with a global replay suffix.
++pub(crate) const REPLAY_VERSION: u32 = 1;
++
+ /// Value-stream opcodes (see `mmb-lisp.md`).
+ mod op {
+   pub(super) const END: u8 = 0x00;
+diff --git a/mm0-rs/src/mmb/lisp/replay.rs b/mm0-rs/src/mmb/lisp/replay.rs
+new file mode 100644
+index 00000000..72b28667
+--- /dev/null
++++ b/mm0-rs/src/mmb/lisp/replay.rs
+@@ -0,0 +1,126 @@
++use std::{collections::HashMap, io};
++
++use mm0_util::ArcString;
++use mm0b_parser::ParseError;
++
++use crate::{Environment, FrozenEnv, GlobalRun, StmtTrace};
++
++fn invalid() -> io::Error { io::Error::new(io::ErrorKind::InvalidData, "invalid global replay") }
++
++fn word(buf: &mut Vec<u8>, n: usize) -> io::Result<()> {
++  buf.extend(u32::try_from(n).map_err(|_| invalid())?.to_le_bytes());
++  Ok(())
++}
++
++#[derive(Default)]
++struct Encoder<'a> {
++  globals: HashMap<&'a ArcString, usize>,
++  atoms: HashMap<usize, usize>,
++  seqs: HashMap<*const GlobalRun, Option<usize>>,
++  nodes: usize,
++  bytes: Vec<u8>,
++}
++
++impl Encoder<'_> {
++  fn emit(&mut self, run: &GlobalRun) -> io::Result<Option<usize>> {
++    enum Task<'a> { Visit(&'a GlobalRun), Finish(*const GlobalRun, usize) }
++    let mut stack = vec![Task::Visit(run)];
++    let mut ids = Vec::new();
++    while let Some(task) = stack.pop() {
++      match task {
++        Task::Visit(GlobalRun::Atom(a)) => {
++          let Some(&pos) = self.globals.get(a) else { continue };
++          if let Some(&id) = self.atoms.get(&pos) { ids.push(id); continue }
++          self.atoms.insert(pos, self.nodes);
++          word(&mut self.bytes, 0)?;
++          word(&mut self.bytes, pos)?;
++        }
++        Task::Visit(GlobalRun::Seq(seq)) => {
++          if let Some(&id) = self.seqs.get(&seq.as_ptr()) { ids.extend(id); continue }
++          stack.push(Task::Finish(seq.as_ptr(), ids.len()));
++          stack.extend(seq.iter().rev().map(Task::Visit));
++          continue
++        }
++        Task::Finish(ptr, start) => {
++          if start == ids.len() { self.seqs.insert(ptr, None); continue }
++          self.seqs.insert(ptr, Some(self.nodes));
++          word(&mut self.bytes, ids.len() - start)?;
++          for id in ids.drain(start..) { word(&mut self.bytes, id)? }
++        }
++      }
++      ids.push(self.nodes);
++      self.nodes += 1;
++    }
++    Ok(ids.pop())
++  }
++}
++
++pub(crate) fn encode(env: &FrozenEnv) -> io::Result<Vec<u8>> {
++  if env.replay().is_empty() { return Ok(Vec::new()) }
++  let mut enc = Encoder::default();
++  let mut positions = Vec::new();
++  let mut emitted = 0;
++  for stmt in env.stmts() {
++    positions.push(emitted);
++    match *stmt {
++      StmtTrace::OutputString(_) => continue,
++      StmtTrace::Global(a) => {
++        if env.data()[a].lisp().is_none() { continue }
++        enc.globals.entry(env.data()[a].name()).or_insert(emitted);
++      }
++      StmtTrace::Sort(_) | StmtTrace::Decl(_) => {}
++    }
++    emitted += 1;
++  }
++  positions.push(emitted);
++  let mut roots = Vec::new();
++  for (pos, run) in env.replay() {
++    if let Some(id) = enc.emit(run)? {
++      roots.push((*positions.get(*pos).ok_or_else(invalid)?, id));
++    }
++  }
++  if roots.is_empty() { return Ok(Vec::new()) }
++  let mut buf = Vec::new();
++  word(&mut buf, enc.nodes)?;
++  buf.append(&mut enc.bytes);
++  word(&mut buf, roots.len())?;
++  for (pos, id) in roots { word(&mut buf, pos)?; word(&mut buf, id)? }
++  Ok(buf)
++}
++
++pub(super) fn decode(env: &mut Environment, bytes: &[u8]) -> Result<(), ParseError> {
++  let mut words = bytes.chunks_exact(4);
++  let bad = || ParseError::StrError("malformed global replay", 0);
++  let mut read = || words.next().map(|w| u32::from_le_bytes(w.try_into().expect("4 bytes")) as usize)
++    .ok_or_else(bad);
++  let mut nodes: Vec<(GlobalRun, usize)> = Vec::new();
++  for _ in 0..read()? {
++    let arity = read()?;
++    let node = if arity == 0 {
++      let pos = read()?;
++      let Some(&StmtTrace::Global(a)) = env.stmts.get(pos) else { return Err(bad()) };
++      (GlobalRun::Atom(env.data[a].name.clone()), pos)
++    } else {
++      let mut last = 0;
++      let mut children = Vec::new();
++      for _ in 0..arity {
++        let (child, pos) = nodes.get(read()?).ok_or_else(bad)?;
++        children.push(child.clone());
++        last = last.max(*pos);
++      }
++      (GlobalRun::seq(children), last)
++    };
++    nodes.push(node);
++  }
++  let mut replay = Vec::new();
++  let mut prev = 0;
++  for _ in 0..read()? {
++    let pos = read()?;
++    let (node, last) = nodes.get(read()?).ok_or_else(bad)?;
++    if pos < prev || pos > env.stmts.len() || pos <= *last { return Err(bad()) }
++    replay.push((pos, node.clone()));
++    prev = pos;
++  }
++  env.replay = replay;
++  Ok(())
++}
+diff --git a/tests/mm1/pass/global-diamond.mm1 b/tests/mm1/pass/global-diamond.mm1
+new file mode 100644
+index 00000000..22e86389
+--- /dev/null
++++ b/tests/mm1/pass/global-diamond.mm1
+@@ -0,0 +1,5 @@
++do (def tally 10);
++do (set-merge-strategy tally (fn (a b) {a + b}));
++import "global-diamond/diamond.mm1";
++-- Both paths contribute the final value from the right branch: 10 + 3 + 3.
++do (if {tally = 16} () (error "wrong merge count"));
+diff --git a/tests/mm1/pass/global-diamond/base.mm1 b/tests/mm1/pass/global-diamond/base.mm1
+new file mode 100644
+index 00000000..c663a556
+--- /dev/null
++++ b/tests/mm1/pass/global-diamond/base.mm1
+@@ -0,0 +1 @@
++do (def tally 1);
+diff --git a/tests/mm1/pass/global-diamond/diamond.mm1 b/tests/mm1/pass/global-diamond/diamond.mm1
+new file mode 100644
+index 00000000..b25f29dd
+--- /dev/null
++++ b/tests/mm1/pass/global-diamond/diamond.mm1
+@@ -0,0 +1,3 @@
++import "left.mm1";
++import "right.mm1";
++do (if {tally = 3} () (error "wrong default winner"));
+diff --git a/tests/mm1/pass/global-diamond/left.mm1 b/tests/mm1/pass/global-diamond/left.mm1
+new file mode 100644
+index 00000000..79b11144
+--- /dev/null
++++ b/tests/mm1/pass/global-diamond/left.mm1
+@@ -0,0 +1,2 @@
++import "base.mm1";
++do (def tally 2);
+diff --git a/tests/mm1/pass/global-diamond/right.mm1 b/tests/mm1/pass/global-diamond/right.mm1
+new file mode 100644
+index 00000000..52b30272
+--- /dev/null
++++ b/tests/mm1/pass/global-diamond/right.mm1
+@@ -0,0 +1,2 @@
++import "base.mm1";
++do (def tally 3);
