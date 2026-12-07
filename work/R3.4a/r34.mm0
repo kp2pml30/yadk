@@ -1,8 +1,10 @@
 import "e2e.mm0";
+--| Below 32 is at most 31: inversion at this successor gives a natural exponent
+theorem r34_expNat (K: class): $ paLT K u20 -> pNat K $;
 --| Acceptance at the least depth: a valid module, typed arguments, budget room, a table exponent below 32 and the layout
 --| bound; the word-literal and depth premises of `r34_accept` follow from validity and room
 theorem r34_acceptR (M Args B K: class): $ ws_valid M -> fg_room M B (r34_depth M) ->
-  fg_stk (ws_params (fe_fn M mz)) Args -> pNat K -> paLT K u20 ->
+  fg_stk (ws_params (fe_fn M mz)) Args -> paLT K u20 ->
   paLT (bk_ca (r34_blocks M) (bk_ncells (r34_data M Args B K))) u80000000 ->
   bk_compile (r34_blocks M) (r34_data M Args B K) = bk_okv (bk_image (r34_blocks M) (r34_data M Args B K)) /\
     (a64_elf (bk_image (r34_blocks M) (r34_data M Args B K)) /\
@@ -10,21 +12,21 @@ theorem r34_acceptR (M Args B K: class): $ ws_valid M -> fg_room M B (r34_depth 
 --| R3.4a: a valid memory-free module, typed arguments, budget room, a table exponent below 32 and the layout bound.
 --| Every run of the emitted ELF from a loaded start that ends in the Linux `exit` emits no event, and its start
 --| configuration `c0` (the backend's initial state, the frontend's host entry) is safe in YAIR. From `c0` the program
---| reaches a configuration `c` that exits with the same bit: 0 when WASM returns results `k` held at `c`, 1 when it traps
+--| reaches `c` with an outcome that exits with that bit: 0 only when WASM returns results `k` held at `c`, 1 only when it traps
 theorem r34_refines (M Args B K: class) (p r tr bit: set) {c0 w c o k: set}: $ ws_valid M -> fe_noMem M ->
-  fg_room M B (r34_depth M) -> fg_stk (ws_params (fe_fn M mz)) Args -> pNat K -> paLT K u20 ->
+  fg_room M B (r34_depth M) -> fg_stk (ws_params (fe_fn M mz)) Args -> paLT K u20 ->
   paLT (bk_ca (r34_blocks M) (bk_ncells (r34_data M Args B K))) u80000000 ->
   a64_start (bk_image (r34_blocks M) (r34_data M Args B K)) p ->
   x_state (bk_image (r34_blocks M) (r34_data M Args B K)) p r ->
   a64_run (bk_image (r34_blocks M) (r34_data M Args B K)) p r tr bit ->
   zEmpty tr /\ E. c0 E. w ((bk_init (r34_blocks M) (r34_data M Args B K) c0 w /\ fe_entry M Args c0 w) /\
     (ySafeAt (ir_machine word_V (fe_prog M)) (ir_dom (fe_prog M)) c0 /\
-     E. c E. o ((yReach (ir_machine word_V (fe_prog M)) c0 c /\ yRun (ir_machine word_V (fe_prog M)) c o) /\
+     E. c E. o ((yReach (ir_machine word_V (fe_prog M)) c0 c /\ yRun (ir_machine word_V (fe_prog M)) c o /\ yExit word_V o bit) /\
        ((bit = mz /\ E. k (fe_res M k c /\ fe_wRet M B Args k)) \/ (bit = u1 /\ fe_wTrap M B Args))))) $;
 --| R3.4a, observable form: an exiting run of the emitted ELF emits no event and exits 0 only when WASM returns, 1 only
 --| when it traps, under the same budget and arguments
 theorem r34_e2e (M Args B K: class) (p r tr bit: set) {k: set}: $ ws_valid M -> fe_noMem M ->
-  fg_room M B (r34_depth M) -> fg_stk (ws_params (fe_fn M mz)) Args -> pNat K -> paLT K u20 ->
+  fg_room M B (r34_depth M) -> fg_stk (ws_params (fe_fn M mz)) Args -> paLT K u20 ->
   paLT (bk_ca (r34_blocks M) (bk_ncells (r34_data M Args B K))) u80000000 ->
   a64_start (bk_image (r34_blocks M) (r34_data M Args B K)) p ->
   x_state (bk_image (r34_blocks M) (r34_data M Args B K)) p r ->
