@@ -1,0 +1,22 @@
+import "defs.mm0";
+import "../R3.2.3/bk/dcell.mm0";
+import "../R3.1.2/fe/valid.mm0";
+--| Projections of a state
+theorem r34_stB (B W I: class): $ ir_isSet B -> ir_isSet W -> ir_isSet I -> r34_B (r34_st B W I) = B $;
+theorem r34_stW (B W I: class): $ ir_isSet B -> ir_isSet W -> ir_isSet I -> r34_W (r34_st B W I) = W $;
+theorem r34_stI (B W I: class): $ ir_isSet B -> ir_isSet W -> ir_isSet I -> r34_I (r34_st B W I) = I $;
+--| The step relation
+theorem r34_RAt (M: class) (u v: set): $ iterEdge u v (r34_R M) <-> v = r34_next M u $;
+theorem r34_Rfun (M: class): $ rightUnique (r34_R M) $;
+theorem r34_Rtot (M: class): $ totalEdge (r34_R M) $;
+theorem r34_nextP (M U: class): $ r34_W U = cz -> paLT (r34_I U) (ws_len (ws_funcs M)) ->
+  r34_next M U = r34_st (r34_B U) (ir_pair (fe_set (ws_body (fe_fn M (r34_I U)))) cz) (ms (r34_I U)) $;
+theorem r34_nextS (M U: class): $ r34_done M U -> r34_next M U = U $;
+theorem r34_nextD (M U: class): $ ~ r34_W U = cz -> r34_seen (r34_B U) (bk_fst (r34_W U)) ->
+  r34_next M U = r34_st (r34_B U) (bk_snd (r34_W U)) (r34_I U) $;
+theorem r34_nextA (M U: class): $ ~ r34_W U = cz -> ~ r34_seen (r34_B U) (bk_fst (r34_W U)) ->
+  r34_next M U = r34_st (ir_pair (r34_blk M (bk_fst (r34_W U))) (r34_B U))
+    (r34_push (bk_fst (r34_W U)) (bk_snd (r34_W U))) (r34_I U) $;
+theorem r34_seenMono (X B C: class): $ ir_isSet X -> ir_isSet B -> r34_seen B C -> r34_seen (ir_pair X B) C $;
+theorem r34_seenNew (M B C: class): $ ir_isSet C -> ir_isSet B -> r34_seen (ir_pair (r34_blk M C) B) C $;
+theorem r34_succIff (c d: set): $ fe_succ c d <-> d = r34_s1 c \/ d = r34_s2 c \/ d = r34_s3 c \/ d = r34_s4 c $;

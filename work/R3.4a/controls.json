@@ -1,0 +1,7 @@
+[
+  ["block0-second", "r34_block0", "bk_at (r34_blocks M) mz", "bk_at (r34_blocks M) u1"],
+  ["prog-other-module", "r34_prog", "= fe_prog M", "= fe_prog mz"],
+  ["distinct-unguarded", "r34_distinct", "bk_bv (r34_blocks M) i = bk_bv (r34_blocks M) j -> ", ""],
+  ["halt-without-depth", "r34_halt", "fg_deep M D -> ", ""],
+  ["entry-reachable", "r34_sep", "~ fe_aEntry e. fe_sub M", "fe_aEntry e. fe_sub M"]
+]

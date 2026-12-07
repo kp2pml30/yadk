@@ -1,0 +1,2 @@
+-- R3.4a P1: the deterministic finite block list `r34_blocks M` of a valid module, equal to `fe_prog M` as a program
+import "main.mm1";
