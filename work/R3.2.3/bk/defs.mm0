@@ -68,7 +68,7 @@ def bk_en (L J M T: class): class = $ pAdd (pAdd (bk_k L J) (bk_sum (bk_sopG L J
 def bk_valTy (T: class) (.s: set): wff = $ T = ir_tWord ir_w1 \/ T = ir_tWord ir_w64 \/ E. s T = ir_tCode s $;
 def bk_resTy (X T: class) (.f .a .k .l .v .s .h .e: set): wff =
   $ E. f E. a E. k (X = ir_op f a k /\ ((E. l f = ir_fConst1 l /\ T = ir_tWord ir_w1) \/
-    (E. l f = ir_fConst64 l /\ T = ir_tWord ir_w64) \/ (f = ir_fEq64 /\ T = ir_tWord ir_w1) \/
+    (E. l f = ir_fConst64 l /\ T = ir_tWord ir_w64) \/ ((f = ir_fEq64 \/ f = ir_fLtU64) /\ T = ir_tWord ir_w1) \/
     ((f = ir_fAdd64 \/ f = ir_fSub64) /\ T = ir_tWord ir_w64) \/ E. v E. s (f = ir_fAddr v s /\ T = ir_tCode s) \/
     E. h E. e (f = ir_fTable h e /\ T = ir_tTable ir_w64 e) \/ E. e (f = ir_fGet e /\ T = e))) $;
 --| Static type `Y` of index `N` at node `(M, T)`: a spine result, a group result, or a parameter
@@ -101,7 +101,7 @@ def bk_opOk (L D J M T: class) (.f .a .k .l .x .y .v .s .j .b .r .h .e: set): wf
   $ E. f E. a E. k (bk_node L J M T = ir_op f a k /\ (paLT (bk_en L J M T) bk_fs /\ (
     E. l ((f = ir_fConst1 l /\ a = cz) /\ word_below word_mod1 l) \/
     E. l ((f = ir_fConst64 l /\ a = cz) /\ word_below word_mod64 l) \/
-    ((f = ir_fEq64 \/ f = ir_fAdd64 \/ f = ir_fSub64) /\ E. x E. y (a = ir_l2 x y /\
+    ((f = ir_fEq64 \/ f = ir_fAdd64 \/ f = ir_fSub64 \/ f = ir_fLtU64) /\ E. x E. y (a = ir_l2 x y /\
       (bk_arg L J M T x (ir_tWord ir_w64) /\ bk_arg L J M T y (ir_tWord ir_w64)))) \/
     E. v E. s ((f = ir_fAddr v s /\ a = cz) /\ E. j E. b (word_below (bk_nb L) j /\ bk_at L j = ir_block v s b)) \/
     E. h E. e ((f = ir_fTable h e /\ a = cz) /\ E. r (word_below (bk_nt D) r /\ (bk_th D r = h /\ bk_te D r = e))) \/
@@ -145,12 +145,13 @@ def bk_src (L D: class) (.j .i: set): wff =
   $ (bk_list L (bk_nb L) /\ paLT mz (bk_nb L)) /\ (A. j (word_below (bk_nb L) j -> bk_blockOk L D j) /\
     ((A. i A. j (word_below (bk_nb L) i -> word_below (bk_nb L) j -> bk_bv L i = bk_bv L j -> i = j) /\
       bk_dataOk L D) /\ ir_valid (bk_prog L))) $;
---| Slot counts: constants, `addr`, handles 2; `add`, `sub` 4; `eq` 7; table `get` and `set` 9; `exit` 3; a jump with
+def bk_ltN: class = $ Tb0 (Tb1 (Tb1 u1)) $;
+--| Slot counts: constants, `addr`, handles 2; `add`, `sub` 4; `eq` 7; `ltu` 14; table `get` and `set` 9; `exit` 3; a jump with
 --| `k` arguments `4 k + 2`; a branch 6
 def bk_size (L J M T: class) (.n .f .a .k .l .v .s .h .e .x: set): class = $ pThe (pAb n (
   E. f E. a E. k (bk_node L J M T = ir_op f a k /\ (
     ((E. l f = ir_fConst1 l \/ E. l f = ir_fConst64 l) \/ (E. v E. s f = ir_fAddr v s \/ E. h E. e f = ir_fTable h e)) /\ n = u2 \/
-    (f = ir_fAdd64 \/ f = ir_fSub64) /\ n = u4 \/ f = ir_fEq64 /\ n = Tb1 (Tb1 u1) \/ E. e f = ir_fGet e /\ n = Tb1 u4)) \/
+    (f = ir_fAdd64 \/ f = ir_fSub64) /\ n = u4 \/ f = ir_fEq64 /\ n = Tb1 (Tb1 u1) \/ E. e f = ir_fGet e /\ n = Tb1 u4 \/ (f = ir_fLtU64 /\ n = bk_ltN))) \/
   bk_isEff (bk_node L J M T) /\ n = Tb1 u4 \/
   E. x (bk_node L J M T = ir_exit x /\ n = Tb1 u1) \/
   E. x E. a (bk_node L J M T = ir_jmp x a /\ n = pAdd (pMul u4 (bk_len a)) u2) \/
@@ -218,6 +219,15 @@ def bk_eLdx: class = $ bk_e4 x_rexW bk_oLd u4 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1
 def bk_eStx: class = $ bk_e4 x_rexW bk_oSt u4 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))))) $;
 def bk_eShr (K: class): class =
   $ bk_e4 x_rexW (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 u1))))))) K $;
+--| Unsigned compare, two frame operand addresses and one fresh result address. All branches test RCX, not flags.
+def bk_sh63: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1)))) $;
+def bk_ltCode (X Y Z Q E: class): wff =
+  $ (Q = mz /\ E = bk_eLd x_rcx X) \/ (Q = u1 /\ E = bk_eLd x_rax Y) \/ (Q = u2 /\ E = bk_eSub x_rax x_rcx) \/
+    (Q = Tb1 u1 /\ E = bk_eShr bk_sh63) \/ (Q = u4 /\ E = bk_eMovR x_rcx x_rdx) \/ (Q = Tb1 u2 /\ E = bk_eMovR x_rax x_rcx) \/
+    (Q = Tb0 (Tb1 u1) /\ E = bk_eShr bk_sh63) \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eMovR x_rcx x_rax) \/
+    (Q = u8 /\ E = bk_eLd x_rcx X) \/ (Q = Tb1 u4 /\ E = bk_eShr bk_sh63) \/ (Q = Tb0 (Tb1 u2) /\ E = bk_eSub x_rax x_rcx) \/
+    (Q = Tb1 (Tb1 u2) /\ E = bk_eJrcxz (Tb0 (Tb1 u4))) \/ (Q = Tb0 (Tb0 (Tb1 u1)) /\ E = bk_eMovR x_rax x_rdx) \/
+    (Q = Tb1 (Tb0 (Tb1 u1)) /\ E = bk_eSt x_rdx Z) $;
 --| Table access prefix, phases 0 to 6: bounds check of index `Y` (out of range jumps to address 0, which faults), then
 --| rcx the index, rdx the table address of `X`
 def bk_mcode (L D N X Y Q E: class): wff =
@@ -248,8 +258,9 @@ def bk_ins (L D J M T Q E: class) (.f .a .k .l .v .s .h .e .x .y .z .b .c: set):
       f = ir_fEq64 /\ ((Q = u2 /\ E = bk_eSub x_rax x_rcx) \/ (Q = Tb1 u1 /\ E = bk_eMovI x_rax u1) \/
         (Q = u4 /\ E = bk_eJrcxz (Tb0 (Tb1 u4))) \/ (Q = Tb1 u2 /\ E = bk_eMovI x_rax mz) \/
         (Q = Tb0 (Tb1 u1) /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T)))) \/
-      E. e (f = ir_fGet e /\ (bk_mcode L D (bk_en L J M T) x y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLdx) \/
-        (Q = u8 /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T))))))))) \/
+      (E. e (f = ir_fGet e /\ (bk_mcode L D (bk_en L J M T) x y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLdx) \/
+        (Q = u8 /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T))))) \/
+       (f = ir_fLtU64 /\ bk_ltCode (bk_xa L (bk_en L J M T) x) (bk_xa L (bk_en L J M T) y) (bk_ca L (bk_en L J M T)) Q E)))))) \/
   E. f E. a E. k (bk_node L J M T = ir_eff f a k /\ E. e (f = ir_eSet e /\ E. x E. y E. z (a = ir_l3 x y z /\
     (bk_mcode L D (bk_en L J M T) x y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLd x_rax (bk_xa L (bk_en L J M T) z)) \/
      (Q = u8 /\ E = bk_eStx))))) \/

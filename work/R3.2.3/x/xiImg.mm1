@@ -224,6 +224,10 @@ theorem xs_szEq (L J M T A K: class) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
   (hn: $ bk_node L J M T = ir_op ir_fEq64 A K $): $ bk_size L J M T = Tb1 (Tb1 u1) $ =
   (xz-pf '((a sA) (k sK)) (fn (h)
     (list 'Lsyl 'bk_sizeEq (xz-node '(ir_op (ir_fEq64) (cv a) (cv k)) (list (list 'a (h 1)) (list 'k (h 2)))))));
+theorem xs_szLt (L J M T A K: class) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hn: $ bk_node L J M T = ir_op ir_fLtU64 A K $): $ bk_size L J M T = bk_ltN $ =
+  (xz-pf '((a sA) (k sK)) (fn (h)
+    (list 'Lsyl 'bk_sizeLt (xz-node '(ir_op (ir_fLtU64) (cv a) (cv k)) (list (list 'a (h 1)) (list 'k (h 2)))))));
 theorem xs_szGet (L J M T E A K: class) (sE: $ ir_isSet E $) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
   (hn: $ bk_node L J M T = ir_op (ir_fGet E) A K $): $ bk_size L J M T = Tb1 u4 $ =
   (xz-pf '((e sE) (a sA) (k sK)) (fn (h)
@@ -335,7 +339,7 @@ do {
   (def (xs-bin F sF j s) (xs-op F sF '(ir_l2 X Y) '(ir_pairIsSet sX (ir_pairIsSet sY ir_czIsSet)) 5
     (list 'EX '(X Y) '(sX sY) (list 'AND '(PF mEqId) (list 'OR 6 j s)))))
   (def (xs-get j s) (xs-bin '(ir_fGet Et) '(ir_pairIsSet ir_n7IsSet sEt) 6
-    (list 'EX '(Et) '(sEt) (list 'AND '(PF mEqId) (list 'OR 3 j s)))))
+    (list 'OR 2 1 (list 'EX '(Et) '(sEt) (list 'AND '(PF mEqId) (list 'OR 3 j s))))))
   (def (xs-set j s) (list 'OR 5 2 (list 'EX '((ir_eSet Et) (ir_l3 X Y Z) K)
     '((ir_pairIsSet ir_n1IsSet sEt) (ir_pairIsSet sX (ir_pairIsSet sY (ir_pairIsSet sZ ir_czIsSet))) sK)
     (list 'AND '(PF hn) (list 'EX '(Et) '(sEt) (list 'AND '(PF mEqId)
@@ -423,6 +427,10 @@ theorem xs_iEq6 (L D J M T X Y K E: class) (sX: $ ir_isSet X $) (sY: $ ir_isSet 
   (xs-ins '(Tb0 (Tb1 (u1))) (xs-eq 5));
 
 --| Table `get` and `set`
+theorem xs_iLt (L D J M T X Y K Q E: class) (sX: $ ir_isSet X $) (sY: $ ir_isSet Y $) (sK: $ ir_isSet K $)
+  (hn: $ bk_node L J M T = ir_op ir_fLtU64 (ir_l2 X Y) K $)
+  (h: $ bk_ltCode (bk_xa L (bk_en L J M T) X) (bk_xa L (bk_en L J M T) Y) (bk_ca L (bk_en L J M T)) Q E $): $ bk_ins L D J M T Q E $ =
+  (xs-ins 'Q (xs-bin '(ir_fLtU64) '(ir_pairIsSet ir_n11IsSet ir_czIsSet) 6 '(OR 2 2 (AND (PF mEqId) (PF h)))));
 theorem xs_iGm (L D J M T Et X Y K Q E: class) (sEt: $ ir_isSet Et $) (sX: $ ir_isSet X $) (sY: $ ir_isSet Y $)
   (sK: $ ir_isSet K $) (hn: $ bk_node L J M T = ir_op (ir_fGet Et) (ir_l2 X Y) K $)
   (h: $ bk_mcode L D (bk_en L J M T) X Y Q E $): $ bk_ins L D J M T Q E $ =

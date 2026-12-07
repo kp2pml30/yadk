@@ -468,7 +468,7 @@ theorem bkS_nresCong (X X2 Y: class): $ X = X2 -> (bk_resTy X Y <-> bk_resTy X2 
 theorem bkS_nresOp (X Y: class): $ bk_resTy X Y -> bk_isOp X $ = (fresh '(!! eex f @ !! eex a @ !! eex k @ Lsyl bkS_isOpI anl));
 
 --| Result types are functional: operation kinds by head tag
-local def bkS_nK1 (F: class) (.l: set): wff = $ E. l F = ir_fConst1 l \/ F = ir_fEq64 $;
+local def bkS_nK1 (F: class) (.l: set): wff = $ E. l F = ir_fConst1 l \/ (F = ir_fEq64 \/ F = ir_fLtU64) $;
 local def bkS_nK2 (F: class) (.l: set): wff = $ E. l F = ir_fConst64 l \/ (F = ir_fAdd64 \/ F = ir_fSub64) $;
 local def bkS_nK3 (F T: class) (.v .s: set): wff = $ E. v E. s (F = ir_fAddr v s /\ T = ir_tCode s) $;
 local def bkS_nK4 (F T: class) (.h .e: set): wff = $ E. h E. e (F = ir_fTable h e /\ T = ir_tTable ir_w64 e) $;
@@ -480,7 +480,7 @@ do {
   (def (bkS_nTree p s) (begin
     (def (v x) (string->atom (string-append x s)))
     (def PS '(ir_pairIsSet ir_setIsSet ir_setIsSet))
-    (if {p = 1} (list 'or (list 'ex (v "l") '(atom 0 ir_setIsSet)) '(atom 2 ir_czIsSet))
+    (if {p = 1} (list 'or (list 'ex (v "l") '(atom 0 ir_setIsSet)) '(or (atom 2 ir_czIsSet) (atom 11 ir_czIsSet)))
     (if {p = 2} (list 'or (list 'ex (v "l") '(atom 1 ir_setIsSet)) '(or (atom 3 ir_czIsSet) (atom 4 ir_czIsSet)))
     (if {p = 3} (list 'ex (v "v") (list 'ex (v "s") (list 'and (list 'atom 8 PS))))
     (if {p = 4} (list 'ex (v "h") (list 'ex (v "e") (list 'and (list 'atom 10 PS))))
@@ -527,7 +527,7 @@ theorem bkS_nI5 (F1 F2 T U: class): $ bkS_nK5 F1 T -> bkS_nK5 F2 U -> F1 = F2 ->
   (fresh '(!! eex e @ Lcom12 @ !! eex e2 @ Lcom12 @ exp @ exp @
     mEqTrd (Lsyl anr anll) @ mEqTrd ,(bkS_nPay 'ir_n7IsSet 'ir_setIsSet) (opsSym @ Lsyl anr anlr)));
 theorem bkS_nKind (F T: class) {l v s h e: set}: $ (E. l F = ir_fConst1 l /\ T = ir_tWord ir_w1) \/
-    (E. l F = ir_fConst64 l /\ T = ir_tWord ir_w64) \/ (F = ir_fEq64 /\ T = ir_tWord ir_w1) \/
+    (E. l F = ir_fConst64 l /\ T = ir_tWord ir_w64) \/ ((F = ir_fEq64 \/ F = ir_fLtU64) /\ T = ir_tWord ir_w1) \/
     ((F = ir_fAdd64 \/ F = ir_fSub64) /\ T = ir_tWord ir_w64) \/ E. v E. s (F = ir_fAddr v s /\ T = ir_tCode s) \/
     E. h E. e (F = ir_fTable h e /\ T = ir_tTable ir_w64 e) \/ E. e (F = ir_fGet e /\ T = e) ->
   ((((bkS_nK1 F /\ T = ir_tWord ir_w1) \/ (bkS_nK2 F /\ T = ir_tWord ir_w64)) \/ bkS_nK3 F T) \/ bkS_nK4 F T) \/ bkS_nK5 F T $ =

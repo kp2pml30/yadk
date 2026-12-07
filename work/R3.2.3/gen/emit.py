@@ -93,7 +93,7 @@ def size(node):
     k = node[0]
     if k == 'op':
         f = node[1][0]
-        return {'c1': 2, 'c64': 2, 'addr': 2, 'tab': 2, 'add': 4, 'sub': 4, 'eq': 7, 'get': 9}[f]
+        return {'c1': 2, 'c64': 2, 'addr': 2, 'tab': 2, 'add': 4, 'sub': 4, 'eq': 7, 'ltu': 14, 'get': 9}[f]
     if k == 'eff':
         return 9
     if k == 'exit':
@@ -155,6 +155,11 @@ def compile_blocks(blocks, tables):
                 out = [movI(RAX, v), st(RAX, fa(n))]
             elif f[0] in ('add', 'sub'):
                 out = [ld(RAX, x(a[0])), ld(RCX, x(a[1])), (add if f[0] == 'add' else sub)(RCX, RAX), st(RAX, fa(n))]
+            elif f[0] == 'ltu':
+                # Equal top bits: top(x-y) decides. Unequal: top(y) decides.
+                out = [ld(RCX, x(a[0])), ld(RAX, x(a[1])), sub(RAX, RCX), shr(63), movR(RCX, RDX),
+                       movR(RAX, RCX), shr(63), movR(RCX, RAX), ld(RCX, x(a[0])), shr(63), sub(RAX, RCX),
+                       jrcxz(18), movR(RAX, RDX), st(RDX, fa(n))]
             elif f[0] == 'eq':
                 out = [ld(RAX, x(a[0])), ld(RCX, x(a[1])), sub(RAX, RCX), movI(RAX, 1), jrcxz(18), movI(RAX, 0),
                        st(RAX, fa(n))]

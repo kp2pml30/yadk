@@ -1,4 +1,9 @@
 import "xiLib.mm0";
+theorem bk_acceptLt (L D J M T X Y K: class) (sX: $ ir_isSet X $) (sY: $ ir_isSet Y $) (sK: $ ir_isSet K $)
+  (hn: $ bk_node L J M T = ir_op ir_fLtU64 (ir_l2 X Y) K $) (hl: $ paLT (bk_en L J M T) bk_fs $)
+  (ax: $ bk_arg L J M T X (ir_tWord ir_w64) $) (ay: $ bk_arg L J M T Y (ir_tWord ir_w64) $): $ bk_opOk L D J M T $;
+theorem bk_typeLt (X A K: class) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hx: $ X = ir_op ir_fLtU64 A K $): $ bk_resTy X (ir_tWord ir_w1) $;
 --| Signature entries are value types
 def xs_sigOk (S K: class) (.i .t: set): wff = $ A. i (word_below K i -> E. t (bk_nth S i t /\ bk_valTy t)) $;
 def xs_grps (L D J N: class) (.m: set): wff = $ A. m (word_below N m -> bk_grpOk L D J m) $;

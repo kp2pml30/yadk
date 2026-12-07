@@ -251,7 +251,7 @@ def data_variant(w, prog, V):
 
 def restype(f, S_unused=None):
     h = f[0]
-    if h == 'ir_fConst1' or h == 'ir_fEq64':
+    if h in ('ir_fConst1', 'ir_fEq64', 'ir_fLtU64'):
         return W1
     if h in ('ir_fConst64', 'ir_fAdd64', 'ir_fSub64'):
         return W64
@@ -444,8 +444,8 @@ def block_section(w, j, blk, defs, codekey, fek):
             if h in ('ir_fConst1', 'ir_fConst64'):
                 lem = 'xs_resC1' if h == 'ir_fConst1' else 'xs_resC64'
                 pf = f"({lem} (ISS {sx(f[1])}) {sA} {K} xs_d{nm(p)})"
-            elif h in ('ir_fEq64', 'ir_fAdd64', 'ir_fSub64'):
-                lem = {'ir_fEq64': 'xs_resEq', 'ir_fAdd64': 'xs_resAdd', 'ir_fSub64': 'xs_resSub'}[h]
+            elif h in ('ir_fLtU64', 'ir_fEq64', 'ir_fAdd64', 'ir_fSub64'):
+                lem = {'ir_fLtU64': 'bk_typeLt', 'ir_fEq64': 'xs_resEq', 'ir_fAdd64': 'xs_resAdd', 'ir_fSub64': 'xs_resSub'}[h]
                 pf = f"({lem} {sA} {K} xs_d{nm(p)})"
             elif h == 'ir_fAddr':
                 pf = f"(xs_resAddr (ISS {sx(f[1])}) (ISS {sx(f[2])}) {sA} {K} xs_d{nm(p)})"
@@ -510,6 +510,10 @@ def block_section(w, j, blk, defs, codekey, fek):
             elif h in ('ir_fConst1', 'ir_fConst64'):
                 lem, bound = ('xs_opC1', 2) if h == 'ir_fConst1' else ('xs_opC64', 2 ** 64)
                 pf = f"(ax_mp ({lem} (CNAT {sx(f[1])}) {K} xs_d{nm(p)} {HL} (CLT {sx(f[1])} {bound})) orl)"
+            elif h == 'ir_fLtU64':
+                ax, _ = arg(p, args[0])
+                ay, _ = arg(p, args[1])
+                pf = f"(ax_mp (bk_acceptLt (ISS {sx(args[0])}) (ISS {sx(args[1])}) {K} xs_d{nm(p)} {HL} {ax} {ay}) orl)"
             elif h in ('ir_fEq64', 'ir_fAdd64', 'ir_fSub64'):
                 hf = {'ir_fEq64': '(ax_mp (ax_mp mEqId orl) orl)', 'ir_fAdd64': '(ax_mp (ax_mp mEqId orr) orl)',
                       'ir_fSub64': '(ax_mp mEqId orr)'}[h]

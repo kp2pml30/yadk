@@ -49,7 +49,7 @@ pub theorem bk_idxPlus (L D: class) (j M T: set) (Q N: class): $ bk_src L D -> w
 --| Slot counts: `bk_size` by the kind of the node
 local def bkL_szf (f n .l .v .s .h .e: set): wff =
   $ ((((E. l f = ir_fConst1 l \/ E. l f = ir_fConst64 l) \/ (E. v E. s f = ir_fAddr v s \/ E. h E. e f = ir_fTable h e)) /\ n = u2 \/
-    (f = ir_fAdd64 \/ f = ir_fSub64) /\ n = u4) \/ f = ir_fEq64 /\ n = Tb1 (Tb1 u1)) \/ E. e f = ir_fGet e /\ n = Tb1 u4 $;
+    (f = ir_fAdd64 \/ f = ir_fSub64) /\ n = u4) \/ f = ir_fEq64 /\ n = Tb1 (Tb1 u1)) \/ E. e f = ir_fGet e /\ n = Tb1 u4 \/ (f = ir_fLtU64 /\ n = bk_ltN) $;
 local def bkL_szB (L J M T: class) (n .f .a .k .x: set): wff =
   $ E. f E. a E. k (bk_node L J M T = ir_op f a k /\ bkL_szf f n) \/ bk_isEff (bk_node L J M T) /\ n = Tb1 u4 \/
     E. x (bk_node L J M T = ir_exit x /\ n = Tb1 u1) \/
@@ -57,11 +57,11 @@ local def bkL_szB (L J M T: class) (n .f .a .k .x: set): wff =
     bk_isBr (bk_node L J M T) /\ n = Tb0 (Tb1 u1) $;
 do { (def bkL-T '(Lsyl Teqeq1 (bi2i mSetEq))) };
 theorem bkL_szfCf (f g n: set): $ f =s g -> (bkL_szf f n <-> bkL_szf g n) $ =
-  (fresh '(oreqd (oreqd (oreqd
+  (fresh '(oreqd (oreqd (oreqd (oreqd
     (aneq1d @ oreqd (oreqd (exeqd ,bkL-T) (exeqd ,bkL-T)) (oreqd (exeqd @ exeqd ,bkL-T) (exeqd @ exeqd ,bkL-T)))
-    (aneq1d @ oreqd ,bkL-T ,bkL-T)) (aneq1d ,bkL-T)) (aneq1d @ exeqd ,bkL-T)));
+    (aneq1d @ oreqd ,bkL-T ,bkL-T)) (aneq1d ,bkL-T)) (aneq1d @ exeqd ,bkL-T)) (aneq1d ,bkL-T)));
 theorem bkL_szfCn (f n y: set): $ n =s y -> (bkL_szf f n <-> bkL_szf f y) $ =
-  (fresh '(oreqd (oreqd (oreqd (aneq2d ,bkL-T) (aneq2d ,bkL-T)) (aneq2d ,bkL-T)) (aneq2d ,bkL-T)));
+  (fresh '(oreqd (oreqd (oreqd (oreqd (aneq2d ,bkL-T) (aneq2d ,bkL-T)) (aneq2d ,bkL-T)) (aneq2d ,bkL-T)) (aneq2d ,bkL-T)));
 theorem bkL_szBc (L J M T: class) (n y: set): $ n =s y -> (bkL_szB L J M T n <-> bkL_szB L J M T y) $ =
   (fresh '(oreqd (oreqd (oreqd (oreqd (!! exeqd f @ !! exeqd a @ !! exeqd k @ aneq2d bkL_szfCn) (aneq2d ,bkL-T))
     (!! exeqd x @ aneq2d ,bkL-T)) (!! exeqd x @ !! exeqd a @ aneq2d ,bkL-T)) (aneq2d ,bkL-T)));
@@ -142,6 +142,8 @@ do {
     (list 'or (list 'ex (bkL-v "v" s) (list 'ex (bkL-v "s" s) (list 'atom 8 bkL-PS)))
       (list 'ex (bkL-v "h" s) (list 'ex (bkL-v "e" s) (list 'atom 10 bkL-PS))))))
   (def bkL-tAS '(or (atom 3 ir_czIsSet) (atom 4 ir_czIsSet)))
+  (def bkL-tLT '(atom 11 ir_czIsSet))
+  (def (bkL-noLt t) (list 'sem_orF (list 'sem_nanl (bkL-neg t bkL-tLT))))
   (def bkL-tEQ '(atom 2 ir_czIsSet))
   (def (bkL-tGET s) (list 'ex (bkL-v "e" s) '(atom 7 ir_setIsSet)))
   (def bkL-tGETa '(atom 7 ir_setIsSet))
@@ -162,20 +164,20 @@ theorem bkL_immG2 (L D V: class) (f: set) {l v s h e: set}: $ bk_immV L D f V ->
       (!! eex v0 @ !! eex s0 @ Lsyl (Lsyl orr orl) @ Lsyl (!! put v @ exp @ !! put s ,P2) anl))
     (!! eex h0 @ !! eex e0 @ Lsyl (Lsyl orr orr) @ Lsyl (!! put h @ exp @ !! put e ,P2) anl)))));
 theorem bkL_fImm (L D V: class) (f y: set): $ bk_immV L D f V -> (bkL_szf f y <-> y = u2) $ =
-  (fresh (list 'bitrd (list 'sem_orF (list 'sem_nanl (bkL-neg bkL-tImm (bkL-tGET "2")))) (list 'bitrd
+  (fresh (list 'bitrd (bkL-noLt bkL-tImm) @ list 'bitrd (list 'sem_orF (list 'sem_nanl (bkL-neg bkL-tImm (bkL-tGET "2")))) (list 'bitrd
     (list 'sem_orF (list 'sem_nanl (bkL-neg bkL-tImm bkL-tEQ))) (list 'bitrd
     (list 'sem_orF (list 'sem_nanl (bkL-neg bkL-tImm bkL-tAS)))
     '(sem_anTl bkL_immG2)))));
 theorem bkL_fAS (f y: set): $ (f = ir_fAdd64 \/ f = ir_fSub64) -> (bkL_szf f y <-> y = u4) $ =
-  (fresh (list 'bitrd (list 'sem_orF (list 'sem_nanl (bkL-neg bkL-tAS (bkL-tGET "2")))) (list 'bitrd
+  (fresh (list 'bitrd (bkL-noLt bkL-tAS) @ list 'bitrd (list 'sem_orF (list 'sem_nanl (bkL-neg bkL-tAS (bkL-tGET "2")))) (list 'bitrd
     (list 'sem_orF (list 'sem_nanl (bkL-neg bkL-tAS bkL-tEQ)))
     (list 'bitrd (list 'sem_orFl (list 'sem_nanl (bkL-neg bkL-tAS (bkL-tG2 "2")))) '(sem_anTl Lid)))));
 theorem bkL_fEq (f y: set): $ f = ir_fEq64 -> (bkL_szf f y <-> y = Tb1 (Tb1 u1)) $ =
-  (fresh (list 'bitrd (list 'sem_orF (list 'sem_nanl (bkL-neg bkL-tEQ (bkL-tGET "2"))))
+  (fresh (list 'bitrd (bkL-noLt bkL-tEQ) @ list 'bitrd (list 'sem_orF (list 'sem_nanl (bkL-neg bkL-tEQ (bkL-tGET "2"))))
     (list 'bitrd (list 'sem_orFl (list 'sem_orN (list 'sem_nanl (bkL-neg bkL-tEQ (bkL-tG2 "2")))
       (list 'sem_nanl (bkL-neg bkL-tEQ bkL-tAS)))) '(sem_anTl Lid))));
 theorem bkL_fGet (e f y: set): $ f = ir_fGet e -> (bkL_szf f y <-> y = Tb1 u4) $ =
-  (fresh (list 'bitrd (list 'sem_orFl (list 'sem_orN (list 'sem_orN (list 'sem_nanl (bkL-neg bkL-tGETa (bkL-tG2 "2")))
+  (fresh (list 'bitrd (bkL-noLt bkL-tGETa) @ list 'bitrd (list 'sem_orFl (list 'sem_orN (list 'sem_orN (list 'sem_nanl (bkL-neg bkL-tGETa (bkL-tG2 "2")))
       (list 'sem_nanl (bkL-neg bkL-tGETa bkL-tAS))) (list 'sem_nanl (bkL-neg bkL-tGETa bkL-tEQ))))
     '(sem_anTl (!! put e2 @ exp @ mEqTrd anr (sylc ir_pairEq (La1i mEqId) (Lsyl (bi2i mSetEq) (Lsyl eqcom anl)))))));
 pub theorem bk_sizeImm (L D J M T V: class) (f a k: set): $ bk_node L J M T = ir_op f a k -> bk_immV L D f V -> bk_size L J M T = u2 $ =
@@ -186,6 +188,12 @@ pub theorem bk_sizeAS (L J M T: class) (f a k: set): $ bk_node L J M T = ir_op f
 pub theorem bk_sizeEq (L J M T: class) (a k: set): $ bk_node L J M T = ir_op ir_fEq64 a k -> bk_size L J M T = Tb1 (Tb1 u1) $ =
   (fresh '(bkS_duse (ir_pairIsSet ir_n2IsSet ir_czIsSet) @ exp @ sylc bkL_szThe (La1i (gd1 (gd1 tu1))) @ !! iald y @ a1d @
     bitrd (Lsyl bkL_szO @ mEqTrd anl (bkS_n3Eq (opsSym anr) (La1i mEqId) (La1i mEqId))) (Lsyl bkL_fEq anr)));
+theorem bkL_fLt (f y: set): $ f = ir_fLtU64 -> (bkL_szf f y <-> y = bk_ltN) $ =
+  (let ([(no t) (list 'sem_nanl (bkL-neg bkL-tLT t))])
+    (fresh '(bitrd (sem_orFl (sem_orN (sem_orN (sem_orN ,(no (bkL-tG2 "2")) ,(no bkL-tAS)) ,(no bkL-tEQ)) ,(no (bkL-tGET "2")))) (sem_anTl Lid))));
+pub theorem bk_sizeLt (L J M T: class) (a k: set): $ bk_node L J M T = ir_op ir_fLtU64 a k -> bk_size L J M T = bk_ltN $ =
+  (fresh '(bkS_duse (ir_pairIsSet ir_n11IsSet ir_czIsSet) @ exp @ sylc bkL_szThe (La1i ,(bkM-nat 14)) @ !! iald y @ a1d @
+    bitrd (Lsyl bkL_szO @ mEqTrd anl (bkS_n3Eq (opsSym anr) (La1i mEqId) (La1i mEqId))) (Lsyl bkL_fLt anr)));
 pub theorem bk_sizeGet (L J M T: class) (e a k: set): $ bk_node L J M T = ir_op (ir_fGet e) a k -> bk_size L J M T = Tb1 u4 $ =
   (fresh '(bkS_duse (ir_pairIsSet ir_n7IsSet ir_setIsSet) @ exp @ sylc bkL_szThe (La1i (gd1 tu4)) @ !! iald y @ a1d @
     bitrd (Lsyl bkL_szO @ mEqTrd anl (bkS_n3Eq (opsSym anr) (La1i mEqId) (La1i mEqId))) (Lsyl bkL_fGet anr)));
@@ -546,7 +554,7 @@ theorem bkL_okCong (A B: class): $ A = B -> (bkL_ok A <-> bkL_ok B) $ = (bkLc-co
 do {
   --| `(bkL-ow e)` proves `e -> bkL_ok E` for a formula whose disjuncts each fix `E` to a slot encoding, else `#f`
   (def (bkL-encOk x) (match x [('bk_eLd . _) 'bkL_okAbs] [('bk_eSt . _) 'bkL_okAbs] [('bk_eMovI . _) 'bkL_okMovI]
-    [('bk_eAdd . _) 'bkL_okE3] [('bk_eSub . _) 'bkL_okE3] [('bk_eJrcxz . _) 'bkL_okE2] [('bk_eJmp) 'bkL_okE2]
+    [('bk_eMovR . _) 'bkL_okE3] [('bk_eAdd . _) 'bkL_okE3] [('bk_eSub . _) 'bkL_okE3] [('bk_eJrcxz . _) 'bkL_okE2] [('bk_eJmp) 'bkL_okE2]
     [('bk_eSys) 'bkL_okE2] [('bk_eLdx) 'bkL_okE4] [('bk_eStx) 'bkL_okE4] [('bk_eShr . _) 'bkL_okE4] [_ #f]))
   (def (bkL-ow e) (match e
     [('or a b) (begin (def pa (bkL-ow a)) (def pb (bkL-ow b)) (if pa (if pb (list 'eori pa pb) #f) #f))]
@@ -554,6 +562,7 @@ do {
     [('wa a b) (begin (def pb (bkL-ow b))
       (if pb (list 'Lsyl pb 'anr) (begin (def pa (bkL-ow a)) (if pa (list 'Lsyl pa 'anl) #f))))]
     [('wceq 'E x) (begin (def l (bkL-encOk x)) (if l (list 'mpbird '(Lsyl bkL_okCong Lid) (list 'La1i l)) #f))]
+    [('bk_ltCode . args) (bkL-ow (sem-unfold 'bk_ltCode args))]
     [('bk_mcode . args) (bkL-ow (sem-unfold 'bk_mcode args))]
     [('bk_jcode . args) (bkL-ow (sem-unfold 'bk_jcode args))]
     [_ #f]))
@@ -637,7 +646,7 @@ do { (bkLc-lemma! 'pAdd 'Taddeq1 'Taddeq2) };
 do {
   (def (bkL-mem x l) (if (null? l) #f (if {x == (hd l)} #t (bkL-mem x (tl l)))))
   (def bkL-irs '(ir_op ir_eff ir_br ir_jmp ir_exit ir_l1 ir_l2 ir_l3 ir_s ir_n1 ir_n2 ir_n3 ir_n4 ir_n5 ir_n6 ir_n7 ir_n8
-    ir_n9 ir_n10 ir_n11 ir_n12 ir_n13 ir_fConst1 ir_fConst64 ir_fEq64 ir_fAdd64 ir_fSub64 ir_fGet ir_fAddr ir_fTable ir_eSet
+    ir_n9 ir_n10 ir_n11 ir_n12 ir_n13 ir_fConst1 ir_fConst64 ir_fEq64 ir_fLtU64 ir_fAdd64 ir_fSub64 ir_fGet ir_fAddr ir_fTable ir_eSet
     ir_tWord ir_kOp ir_kJmp))
   (def (bkL-nm e) (match e [(h . args) (if (bkL-mem h bkL-irs) (bkL-nm (sem-unfold h args)) e)] [_ e]))
   (def (bkL-set e) (match (bkL-nm e) [('cv _) 'ir_setIsSet] [('cz) 'ir_czIsSet]
@@ -753,7 +762,7 @@ do {
     [(_ . args) (foldl args acc (fn (ac y) (bkL-bvs y ac)))]
     [_ acc]))
   (def (bkL-pre e c) (match e
-    [(h . args) (if (bkL-mem h '(bk_mcode bk_jcode))
+    [(h . args) (if (bkL-mem h '(bk_mcode bk_jcode bk_ltCode))
       (begin (def r (lookup c h)) (if (def? r) r (begin (def u (bkL-pre (sem-unfold h args) c)) (insert! c h u) u)))
       (cons h (map (fn (x) (bkL-pre x c)) args)))]
     [_ e]))

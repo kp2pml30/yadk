@@ -399,6 +399,9 @@ theorem bkP4_z0Imm (L D: class) (c0: set) (J M T Q: class) (r r2 m: set): $ Q = 
   bk_phImm L D c0 J M T Q r m -> bk_phImm L D c0 J M T Q r2 m $ = (bkP4-z0 '(f a k g w s v) '(orl));
 theorem bkP4_z0Bin (L D: class) (c0: set) (J M T Q: class) (r r2 m: set): $ Q = mz ->
   bk_phBin L D c0 J M T Q r m -> bk_phBin L D c0 J M T Q r2 m $ = (bkP4-z0 '(f x y k g w s va vb) '(orl orl orl orl));
+theorem bkU_z0Lt (L D: class) (c0: set) (J M T Q: class) (r r2 m: set): $ Q = mz ->
+  bk_phLt L D c0 J M T Q r m -> bk_phLt L D c0 J M T Q r2 m $ =
+  (bkP4-z0 '(f x y k g w s va vb) '(orl orl orl orl orl orl orl orl orl orl orl orl orl));
 theorem bkP4_z0Mem (L D: class) (c0: set) (J M T Q: class) (r r2 m: set): $ Q = mz ->
   bk_phMem L D c0 J M T Q r m -> bk_phMem L D c0 J M T Q r2 m $ = (bkP4-z0 '(f a k e x y g w s vt vi) '(orl orl orl orl orl));
 theorem bkP4_z0Exit (L D: class) (c0: set) (J M T Q: class) (r r2 m: set): $ Q = mz ->
@@ -423,7 +426,7 @@ theorem bkP4_ph0 (L D: class) (c0 r r2 m: set): $ bk_ph L D c0 mz r m -> bk_ph L
   (let ([S1 (bkS_nApp 'bkP4_add0 (list S (list 'sylc 'pAddNat S (list 'sylc 'pAddNat S nq)) '(opsSym anll)))])
   (let ([S2 (bkS_nApp 'bkP4_add0 (list S (list 'sylc 'pAddNat S nq) S1))])
   (let ([QZ (bkS_nApp 'bkP4_add0 (list S nq S2))] [(Z th) (list 'Lsyl th QZ)])
-  (fresh (bkP4-wrap 'eximi '(j M T q) (list 'iand 'anl (list 'Lmpd 'anr (list 'orimd (list 'orimd (Z 'bkP4_z0Imm) (Z 'bkP4_z0Bin))
+  (fresh (bkP4-wrap 'eximi '(j M T q) (list 'iand 'anl (list 'Lmpd 'anr (list 'orimd (list 'orimd (Z 'bkP4_z0Imm) (list 'orimd (Z 'bkP4_z0Bin) (Z 'bkU_z0Lt)))
       (list 'orimd (Z 'bkP4_z0Mem) (list 'orimd (Z 'bkP4_z0Exit) (list 'orimd (Z 'bkP4_z0Jmp) (Z 'bkP4_z0Br)))))))))))));
 --| The entry `mov rax, 0`
 pub theorem bk_stepEntry (L D: class) (c0 w tr p r m t: set): $ bk_ok L D -> bk_init L D c0 w -> a64_cfg p r m tr t ->

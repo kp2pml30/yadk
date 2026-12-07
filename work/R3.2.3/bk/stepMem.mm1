@@ -13,7 +13,7 @@ theorem bkP2_insG (L D J M T Q: class) {f a k e x y: set} (E: class x y): $ bk_n
     (Q = u8 /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T))) -> bk_ins L D J M T Q E $ =
   (let ([(G p) (list 'Lsyl p '(Lsyl anr anr))] [X8 '(Lsyl (bi2i mSetEq) (Lsyl anl anr))] [Y8 '(Lsyl (bi2i mSetEq) anl)])
   (let ([BODY (list 'iand (list 'mEqTrd (G (bkA 4 3)) (list 'opsSym (list 'sylc 'ir_pairEq X8 (list 'sylc 'ir_pairEq Y8 '(La1i mEqId)))))
-          (list 'orrd (list 'Lsyl '(!! iex e) (list 'iand (G (bkA 4 2))
+          (list 'orrd (list 'Lsyl '(Lsyl orl (!! iex e)) (list 'iand (G (bkA 4 2))
             (list 'mpbird (list 'oreqd (list 'oreqd (list 'bitrd (list 'Lsyl 'bkP2_mcX X8) (list 'Lsyl 'bkP2_mcY Y8)) 'biidd) 'biidd)
               (G (bkA 4 4)))))))])
   (fresh (bkE 4 (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl '(!! iex f) (list 'Lsyl '(!! iex a)

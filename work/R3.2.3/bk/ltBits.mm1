@@ -1,0 +1,42 @@
+import "ltPred.mm1";
+import "../x/xsLib.mm1";
+
+theorem bkU_pw63: $ a64_pow2 bk_sh63 = bk_half64 $ = (begin (set-timeout 60000) (fresh (list 'xs_pwV 'tu8000000000000000 (xs-pw 63))));
+theorem bkU_topW (G: wff) (H X B: class) (top: $ G -> bk_topBit H X B $): $ G -> x_word B $ =
+  '(Lmpd top @ eord (exp @ mpbird (Lsyl hWordCong anrl) (La1i (iani pZeroNat word_m64Positive)))
+    (exp @ mpbird (Lsyl hWordCong anrl) (La1i (iani tu1 ,(bkM-lt 1 18446744073709551616)))));
+-- JRCXZ reads only the modular difference, never an arithmetic flag.
+theorem bkU_guard (G: wff) (A B C: class) (a: $ G -> x_word A $) (b: $ G -> x_word B $) (d: $ G -> bk_ltDiff A B C $):
+  $ G -> (C = mz <-> A = B) $ =
+  (let ([na '(Lsyl anl a)] [nb '(Lsyl anl b)] [nc '(Lsyl anll d)] [lc '(Lsyl anlr d)]
+        [ca '(sylc bkM_wrapId (Lsyl anl a) (Lsyl anr a))] [cb '(sylc bkM_wrapId (Lsyl anl b) (Lsyl anr b))])
+    (def (cancel nn e) (list 'Lmpd e (list 'Lmpd (list 'anwll nb) (list 'sylc 'word_cancel (list 'anwll nc) nn))))
+    '(ibid (exp @ opsSym @ mEqTrd (opsSym (anwl ,cb)) @ mEqTrd (Lsyl bkM_wrapCong (opsSym (mEqTrd (Lsyl Taddeq2 anr) (Dadd02 (anwl ,nb)))))
+        (mEqTrd (anwl (Lsyl anr d)) (anwl ,ca)))
+      (exp @ Lmpd (anwl (bkU_subC a b (Lsyl anl d) (Lsyl anr d))) @ eord
+        (exp ,(cancel '(La1i pZeroNat) '(mEqTrd anr (mEqTrd (anwl anr) (opsSym (Dadd02 (anwll ,nb)))))))
+        (exp @ sylc absurd (La1i (ordIrrefl word_mod64Nat))
+          (mpbid (Lsyl word_ltCongL ,(cancel '(La1i word_mod64Nat) '(mEqTrd anr (Lsyl Taddeq1 (anwl anr))))) (anwll ,lc))))));
+theorem bkU_topIff (G: wff) (H X B: class) (t: $ G -> bk_topBit H X B $): $ G -> (paLT X H <-> B = mz) $ =
+  '(ibid (exp @ bkU_topLo (anwl t) anr) (exp @ Lmpd (anwl t) @ eord (La1i anr)
+    (exp @ sylc absurd (La1i ,(bkM-ne 0 1)) (mEqTrd (opsSym (anwl anr)) anrl))));
+theorem bkU_select (G: wff) (X Y A B C D: class) (wx: $ G -> x_word X $) (wy: $ G -> x_word Y $)
+  (x: $ G -> bk_topBit bk_half64 X B $) (y: $ G -> bk_topBit bk_half64 Y A $) (p: $ G -> bk_ltCandidate X Y D $)
+  (diff: $ G -> bk_ltDiff B A C $): $ G -> bk_ltSelect X Y A C D $ =
+  (let ([guard '(bkU_guard (bkU_topW x) (bkU_topW y) diff)])
+    '(iand (exp @ Lmpd (bitrd (anwl (bkU_topIff x)) (bitrd (Lsyl Teqeq1 (mpbid (anwl ,guard) anr)) (Lsyl bicom (anwl (bkU_topIff y))))) (anwl p))
+      (exp @ bkU_different (anwl (Lsyl anl wx)) (anwl (Lsyl anl wy)) (La1i tu8000000000000000) (anwl x) (anwl y) (mpbid (noteqd (anwl ,guard)) anr))));
+theorem bkU_hiDiff (G: wff) (X Y D Q T: class) (wx: $ G -> x_word X $) (wy: $ G -> x_word Y $) (d: $ G -> bk_ltDiff X Y D $)
+  (q: $ G -> bk_quot63 D Q T $): $ G -> bk_ltCandidate X Y Q $ =
+  (let ([nx '(Lsyl anl wx)] [ny '(Lsyl anl wy)] [nh '(La1i tu8000000000000000)] [nd '(Lsyl anll d)]
+        [sum '(bkU_subC wx wy (Lsyl anl d) (Lsyl anr d))] [dq '(bkU_qTop (Lsyl anl d) q)])
+    (def (arm up nc nu nv lu lv x y) (list 'bkU_same nc nu nv (up nh) (up nd) '(La1i word_mod64Nat) '(La1i bkU_half) lu lv (up '(Lsyl anlr d)) x y (up sum) (up dq)))
+    (def (up2 p) (list 'anwll p)) (def (up4 p) (list 'anwll (list 'anwll p)))
+    (def (low n) (list 'opsSym (list 'Dadd01 (up2 n))))
+    (def (small n k e w) (list 'bkU_cancelL (up4 nh) k (up4 nh) (list 'mpbird (list 'Lsyl 'word_ltCongL e) (up4 (list 'Lsyl 'anr w)))))
+    (def k '(Lsyl indNatCv (Lsyl anrl anl))) (def j '(Lsyl indNatCv anrl))
+    (fresh '(exp @ Lmpd (sylc word_compare (anwl ,nx) (anwl ,nh)) @ eord
+      (exp @ !! opsUse k anr @ !! opsUse j (bkM_nlt (anwl (anwll ,ny)) (anwl (anwll ,nh))
+        (mtd (anwl (bkU_leNot (anwll ,nx) anr)) (Lsyl bi2 (Lsyl anr anll))))
+        ,(arm up4 (up4 nh) k j (small nx k '(Lsyl anrr anl) 'wx) (small ny j 'anrr 'wy) '(opsSym (Lsyl anrr anl)) '(opsSym anrr)))
+      (exp ,(arm up2 '(La1i pZeroNat) (up2 nx) (up2 ny) 'anr '(mpbid (Lsyl anr anl) anr) (low nx) (low ny))))));

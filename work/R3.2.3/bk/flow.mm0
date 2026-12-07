@@ -22,7 +22,7 @@ theorem bk_advBin (L D: class) (c0 J M T: set) (g w s m f x y k va vb: set) (R: 
   word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T -> bk_here L D c0 J M T g w s m ->
   bk_node L J M T = ir_op f (ir_l2 x y) k -> ir_look g x va -> ir_look g y vb ->
   (f = ir_fAdd64 /\ R = a64_wrap (pAdd va vb) \/ f = ir_fSub64 /\ (x_word R /\ a64_wrap (pAdd vb R) = va) \/
-    f = ir_fEq64 /\ (va = vb /\ R = u1 \/ ~ va = vb /\ R = mz)) ->
+    f = ir_fEq64 /\ (va = vb /\ R = u1 \/ ~ va = vb /\ R = mz) \/ f = ir_fLtU64 /\ bk_ltResult va vb R) ->
   a64_wr m (bk_ca L (bk_en L J M T)) R m2 -> E. g2 E. s2 bk_here L D c0 J (bk_fwM M T) (bk_fwT T) g2 w s2 m2 $;
 theorem bk_advGet (L D: class) (c0 J M T: set) (g w s m e x y k vt vi u m2: set) {g2 s2: set}: $ bk_ok L D ->
   word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T -> bk_here L D c0 J M T g w s m ->

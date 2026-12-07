@@ -67,7 +67,12 @@ theorem xs_opBin (L D J M T F X Y K: class) (sF: $ ir_isSet F $) (sX: $ ir_isSet
   (hn: $ bk_node L J M T = ir_op F (ir_l2 X Y) K $) (hl: $ paLT (bk_en L J M T) bk_fs $)
   (ax: $ bk_arg L J M T X (ir_tWord ir_w64) $) (ay: $ bk_arg L J M T Y (ir_tWord ir_w64) $): $ bk_opOk L D J M T $ =
   (xs-opOk 'F '(ir_l2 X Y) 'sF '(ir_pairIsSet sX (ir_pairIsSet sY ir_czIsSet)) 3
-    (fn (d) (list 'iani 'hf (xs-ex (nth 2 d) '(X Y) '(sX sY) '(iani mEqId (iani ax ay))))));
+    (fn (d) (list 'iani '(orl hf) (xs-ex (nth 2 d) '(X Y) '(sX sY) '(iani mEqId (iani ax ay))))));
+pub theorem bk_acceptLt (L D J M T X Y K: class) (sX: $ ir_isSet X $) (sY: $ ir_isSet Y $) (sK: $ ir_isSet K $)
+  (hn: $ bk_node L J M T = ir_op ir_fLtU64 (ir_l2 X Y) K $) (hl: $ paLT (bk_en L J M T) bk_fs $)
+  (ax: $ bk_arg L J M T X (ir_tWord ir_w64) $) (ay: $ bk_arg L J M T Y (ir_tWord ir_w64) $): $ bk_opOk L D J M T $ =
+  (xs-opOk '(ir_fLtU64) '(ir_l2 X Y) '(ir_pairIsSet ir_n11IsSet ir_czIsSet) '(ir_pairIsSet sX (ir_pairIsSet sY ir_czIsSet)) 3
+    (fn (d) (list 'iani '(orr mEqId) (xs-ex (nth 2 d) '(X Y) '(sX sY) '(iani mEqId (iani ax ay))))));
 theorem xs_opAddr (L D J M T V S K J2 B2: class) (sV: $ ir_isSet V $) (sS: $ ir_isSet S $) (sK: $ ir_isSet K $)
   (sB: $ ir_isSet B2 $) (nJ: $ pNat J2 $) (lJ: $ paLT J2 (bk_nb L) $) (hat: $ bk_at L J2 = ir_block V S B2 $)
   (hn: $ bk_node L J M T = ir_op (ir_fAddr V S) cz K $) (hl: $ paLT (bk_en L J M T) bk_fs $): $ bk_opOk L D J M T $ =
@@ -165,7 +170,10 @@ theorem xs_resC64 (X V A K: class) (sV: $ ir_isSet V $) (sA: $ ir_isSet A $) (sK
     (list 'iani (xs-ex '(wex l (wceq (ir_fConst64 V) (ir_fConst64 (cv l)))) '(V) '(sV) 'mEqId) 'mEqId));
 theorem xs_resEq (X A K: class) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
   (hx: $ X = ir_op ir_fEq64 A K $): $ bk_resTy X (ir_tWord ir_w1) $ =
-  (xs-res '(ir_tWord (ir_w1)) '(ir_fEq64) '(ir_pairIsSet ir_n2IsSet ir_czIsSet) 3 '(iani mEqId mEqId));
+  (xs-res '(ir_tWord (ir_w1)) '(ir_fEq64) '(ir_pairIsSet ir_n2IsSet ir_czIsSet) 3 '(iani (orl mEqId) mEqId));
+pub theorem bk_typeLt (X A K: class) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hx: $ X = ir_op ir_fLtU64 A K $): $ bk_resTy X (ir_tWord ir_w1) $ =
+  (xs-res '(ir_tWord (ir_w1)) '(ir_fLtU64) '(ir_pairIsSet ir_n11IsSet ir_czIsSet) 3 '(iani (orr mEqId) mEqId));
 theorem xs_resAdd (X A K: class) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
   (hx: $ X = ir_op ir_fAdd64 A K $): $ bk_resTy X (ir_tWord ir_w64) $ =
   (xs-res '(ir_tWord (ir_w64)) '(ir_fAdd64) '(ir_pairIsSet ir_n3IsSet ir_czIsSet) 4 '(iani (ax_mp mEqId orl) mEqId));

@@ -757,7 +757,7 @@ theorem bkS_shcAdd {c: set} (a b: set): $ word_below word_mod64 a /\ word_below 
   '(imp (ax_mp word_m64Positive (ax_mp word_mod64Nat word_addTotal)));
 theorem bkS_shcSub {c: set} (a b: set): $ word_below word_mod64 a /\ word_below word_mod64 b -> E. c word_subAt word_mod64 a b c $ =
   '(imp (ax_mp word_mod64Nat word_subTotal));
-theorem bkS_shcEq {c: set} (a b: set) (G: wff): $ G -> E. c (a = b /\ c = c1 \/ ~ a = b /\ c = cz) $ =
+theorem bkS_shcEq {c: set} (P G: wff): $ G -> E. c (P /\ c = c1 \/ ~ P /\ c = cz) $ =
   '(Lmpd (La1i Lid) (eord (exp @ mpi word_tag1Set @ !! eximd c @ exp @ orld @ iand (Lsyl anr anl) anr)
     (exp @ mpi word_tag0Set @ !! eximd c @ exp @ orrd @ iand (Lsyl anr anl) anr)));
 do {
@@ -803,6 +803,29 @@ theorem bkS_shsEq {f m x: set} (P: class) (a b c w: set): $ (word_below word_mod
       (bitrd (aneqd (bitrd (Lsyl anr ,SEM) (La1i (oreqi (aneq2i word_Num1) (aneq2i word_Num1))))
           (bitrd (Lsyl ir_gateEq64 anlr) (La1i word_W1)))
         (Lmpd (Lsyl anr anll) (eord ,K1 ,K2))))));
+theorem bkU_shsLt {f m x: set} (P: class) (a b c w: set): $ (word_below word_mod64 a /\ word_below word_mod64 b) /\
+  (paLT a b /\ c = c1 \/ ~ paLT a b /\ c = cz) -> f = ir_fLtU64 -> m = ir_l3 b a w ->
+  ir_opG word_V f m /\ (ir_opR word_V f m x /\ ir_gate word_V P f x <-> x =s c) $ =
+  (fresh (begin
+    (def sem '(sylc ir_semLtU64 anlr anr))
+    (def lt '(bitrd (La1i word_Lt64) (Lsyl bian1 (Lsyl anl anll))))
+    (def (arm yes) (let ([sel (if yes 'anl 'anr)] [bel (if yes 'bkS_sc1Below 'bkS_sczBelow)])
+      (def cond (if yes '(Lsyl anl anr) '(Lsyl anl anr)))
+      (def cases (if yes (list 'bitrd (list 'sem_orF (list 'sem_nanl (list 'Lsyl 'notnot1 cond))) (list 'sem_anTl cond))
+        (list 'bitrd (list 'sem_orFl (list 'sem_nanl cond)) (list 'sem_anTl cond))))
+      (list 'exp (list 'bitrd (list 'aneq1d cases)
+        (list 'ibid '(exp @ Lsyl (bi1i mSetEq) (mEqTrd (Lsyl anr anrl) (opsSym (Lsyl anr anlr))))
+          (list 'exp (list 'iand (list 'iand (list 'Lsyl bel '(mEqTrd (Lsyl (bi2i mSetEq) anr) (Lsyl anr anlr)))
+            '(mEqTrd (Lsyl (bi2i mSetEq) anr) (Lsyl anr anlr))) (list 'Lsyl bel '(mEqTrd (Lsyl (bi2i mSetEq) anr) (Lsyl anr anlr))))))))))
+    '(exp @ exp @ iand (mpbird (Lsyl anl ,sem) ,bks-W2) (bitrd (aneqd (bitrd (Lsyl anr ,sem)
+      (oreqd (aneqd ,lt (La1i word_Num1)) (aneqd (noteqd ,lt) (La1i word_Num1)))) (bitrd (Lsyl ir_gateLtU64 anlr) (La1i word_W1)))
+      (Lmpd (Lsyl anr anll) (eord ,(arm #t) ,(arm #f)))))));
+theorem bkU_srcLt (P: class) (x y a b k t g w s z n: set) {c g2 s2 o: set}: $ zEmpty z -> zEmpty n ->
+  ir_look g x a -> ir_look g y b -> word_below word_mod64 a -> word_below word_mod64 b ->
+  t = ir_op ir_fLtU64 (ir_l2 x y) k -> ir_state z t g w n s ->
+  E. c E. g2 E. s2 (((paLT a b /\ c = c1 \/ ~ paLT a b /\ c = cz) /\ zOp c g g2) /\ (ir_state z k g2 w n s2 /\
+    A. o (ir_out word_V P s o <-> ir_out word_V P s2 o))) $ =
+  (fresh '(bkS_snode2 (ir_pairIsSet ir_n11IsSet ir_czIsSet) bkS_shcEq bkU_shsLt));
 theorem bkS_srcAdd (P: class) (x y a b k t g w s z n: set) {c g2 s2 o: set}: $ zEmpty z -> zEmpty n ->
   ir_look g x a -> ir_look g y b -> word_below word_mod64 a -> word_below word_mod64 b ->
   t = ir_op ir_fAdd64 (ir_l2 x y) k -> ir_state z t g w n s ->

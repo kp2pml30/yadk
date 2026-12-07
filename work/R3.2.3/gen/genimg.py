@@ -48,7 +48,7 @@ def succ(p, nd):
 def size(nd):
     if nd.kind == 'op':
         return {'ir_fConst1': 2, 'ir_fConst64': 2, 'ir_fAddr': 2, 'ir_fTable': 2, 'ir_fAdd64': 4, 'ir_fSub64': 4,
-                'ir_fEq64': 7, 'ir_fGet': 9}[nd.f[0]]
+                'ir_fEq64': 7, 'ir_fLtU64': 14, 'ir_fGet': 9}[nd.f[0]]
     if nd.kind == 'eff':
         return 9
     if nd.kind == 'exit':
@@ -105,8 +105,9 @@ def layout_section(w, lay):
                 elif h in ('ir_fAdd64', 'ir_fSub64'):
                     hf = '(ax_mp mEqId orl)' if h == 'ir_fAdd64' else '(ax_mp mEqId orr)'
                     pf = f"(xs_szAS (ISS {sx(nd.f)}) (ISS {sx(nd.a)}) {K} {hf} {d})"
-                elif h == 'ir_fEq64':
-                    pf = f"(xs_szEq (ISS {sx(nd.a)}) {K} {d})"
+                elif h in ('ir_fEq64', 'ir_fLtU64'):
+                    lemma = 'xs_szEq' if h == 'ir_fEq64' else 'xs_szLt'
+                    pf = f"({lemma} (ISS {sx(nd.a)}) {K} {d})"
                 else:
                     pf = f"(xs_szGet (ISS {sx(nd.f[1])}) (ISS {sx(nd.a)}) {K} {d})"
             elif nd.kind == 'eff':
@@ -222,8 +223,9 @@ class Slots:
             R = f'({REG[g]})'
             stmt = f'bk_eMovI {REG[g]} {num(v)} = {q}'
             pf = f"(xs_eMovII (EV (a64_rex (mz) (bk_hi {R}))) (EV (pAdd (x_movRax) (bk_lo {R}))) {self.le(v)})"
-        elif h in ('add', 'subca', 'subac'):
-            f, s, dd = {'add': ('bk_eAdd', 1, 0), 'subca': ('bk_eSub', 1, 0), 'subac': ('bk_eSub', 0, 1)}[h]
+        elif h in ('add', 'subca', 'subac', 'movr'):
+            f, s, dd = (('bk_eMovR', *key[1:]) if h == 'movr' else
+                        {'add': ('bk_eAdd', 1, 0), 'subca': ('bk_eSub', 1, 0), 'subac': ('bk_eSub', 0, 1)}[h])
             S, D = f'({REG[s]})', f'({REG[dd]})'
             stmt = f'{f} {REG[s]} {REG[dd]} = {q}'
             pf = (f"(Teqtr (xs_e3I (EV (a64_rex (bk_hi {S}) (bk_hi {D}))) (EV (a64_modrm (bk_lo {S}) (bk_lo {D})))) "
@@ -232,7 +234,7 @@ class Slots:
             stmt = {'jrcxz': f'bk_eJrcxz {num(key[1] if len(key) > 1 else 0)}', 'jmp': 'bk_eJmp', 'sys': 'bk_eSys'}[h] + f' = {q}'
             pf = '(xi_k_bytes_cat_2 xg_pad8)'
         else:
-            stmt = {'ldx': 'bk_eLdx', 'stx': 'bk_eStx', 'shr': 'bk_eShr u4'}[h] + f' = {q}'
+            stmt = {'ldx': 'bk_eLdx', 'stx': 'bk_eStx', 'shr': 'bk_eShr u4', 'shr63': 'bk_eShr bk_sh63'}[h] + f' = {q}'
             pf = '(xi_k_bytes_cat_2 xg_pad6)'
         self.w(f"theorem {name}: $ {stmt} $ = (xg-pf '{pf});")
         return name
@@ -288,8 +290,8 @@ class Slots:
                 pf, s = xa(x, viaat)
                 return f"(Teqtr (xi_k_bk_eLd_1 {pf}) {self.can(('ld', g, s), dd(q))})"
 
-            def sten(q):
-                return f"(Teqtr (xi_k_bk_eSt_1 (xi_k_bk_ca_1 {eN})) {self.can(('st', 0, n_en), dd(q))})"
+            def sten(q, reg=0):
+                return f"(Teqtr (xi_k_bk_eSt_1 (xi_k_bk_ca_1 {eN})) {self.can(('st', reg, n_en), dd(q))})"
 
             def mi(g, valpf, v, q):
                 return f"(Teqtr (xi_k_bk_eMovI_1 {valpf}) {self.can(('mi', g, v), dd(q))})"
@@ -326,6 +328,20 @@ class Slots:
                           f"(xs_taB{r} sBT))")
                     ins.append(f"(xs_iTba (ISS {sx(nd.f[1])}) (ISS {sx(nd.f[2])}) {K} {d} {mi(0, ta, self.db + 8 * c, 0)})")
                     ins.append(f"(xs_iTbb (ISS {sx(nd.f[1])}) (ISS {sx(nd.f[2])}) {K} {d} {sten(1)})")
+                elif h == 'ir_fLtU64':
+                    X, Y = irlist(nd.a)
+                    shape = [('ld', 1, X), ('ld', 0, Y), ('subac',), ('shr63',), ('movr', 1, 2),
+                             ('movr', 0, 1), ('shr63',), ('movr', 1, 0), ('ld', 1, X), ('shr63',),
+                             ('subac',), ('jrcxz', 18), ('movr', 0, 2), ('st', 2)]
+                    for q, key in enumerate(shape):
+                        enc = (ldx(*key[1:], q) if key[0] == 'ld' else sten(q, key[1]) if key[0] == 'st'
+                               else self.can(key, dd(q)))
+                        arm = f'(iani mEqId (Teqcom {enc}))'
+                        if q:
+                            arm = f'(ax_mp {arm} orr)'
+                        for _ in range(q + 1, len(shape)):
+                            arm = f'(ax_mp {arm} orl)'
+                        ins.append(f'(xs_iLt (ISS {sx(X)}) (ISS {sx(Y)}) {K} {d} {arm})')
                 elif h in ('ir_fAdd64', 'ir_fSub64', 'ir_fEq64'):
                     X, Y = irlist(nd.a)
                     hf = {'ir_fAdd64': '(ax_mp (ax_mp mEqId orl) orl)', 'ir_fSub64': '(ax_mp (ax_mp mEqId orr) orl)',

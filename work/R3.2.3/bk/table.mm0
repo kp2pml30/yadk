@@ -19,6 +19,7 @@ theorem bk_sizeImm (L D J M T V: class) (f a k: set): $ bk_node L J M T = ir_op 
 theorem bk_sizeAS (L J M T: class) (f a k: set): $ bk_node L J M T = ir_op f a k -> (f = ir_fAdd64 \/ f = ir_fSub64) ->
   bk_size L J M T = u4 $;
 theorem bk_sizeEq (L J M T: class) (a k: set): $ bk_node L J M T = ir_op ir_fEq64 a k -> bk_size L J M T = Tb1 (Tb1 u1) $;
+theorem bk_sizeLt (L J M T: class) (a k: set): $ bk_node L J M T = ir_op ir_fLtU64 a k -> bk_size L J M T = bk_ltN $;
 theorem bk_sizeGet (L J M T: class) (e a k: set): $ bk_node L J M T = ir_op (ir_fGet e) a k -> bk_size L J M T = Tb1 u4 $;
 theorem bk_kind (L D: class) (j M T: set) {x b c: set}: $ bk_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M ->
   word_below (bk_gl L j M) T ->

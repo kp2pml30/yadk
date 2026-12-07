@@ -471,8 +471,9 @@ local def bkI_xyI (L D J M T Q E X Y: class) (f .e: set): wff =
     f = ir_fEq64 /\ ((Q = u2 /\ E = bk_eSub x_rax x_rcx) \/ (Q = Tb1 u1 /\ E = bk_eMovI x_rax u1) \/
       (Q = u4 /\ E = bk_eJrcxz (Tb0 (Tb1 u4))) \/ (Q = Tb1 u2 /\ E = bk_eMovI x_rax mz) \/
       (Q = Tb0 (Tb1 u1) /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T)))) \/
-    E. e (f = ir_fGet e /\ (bk_mcode L D (bk_en L J M T) X Y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLdx) \/
-      (Q = u8 /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T))))) $;
+    (E. e (f = ir_fGet e /\ (bk_mcode L D (bk_en L J M T) X Y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLdx) \/
+      (Q = u8 /\ E = bk_eSt x_rax (bk_ca L (bk_en L J M T))))) \/
+       (f = ir_fLtU64 /\ bk_ltCode (bk_xa L (bk_en L J M T) X) (bk_xa L (bk_en L J M T) Y) (bk_ca L (bk_en L J M T)) Q E)) $;
 local def bkI_xI (L J M T Q E X: class): wff = $ (Q = mz /\ E = bk_eLd x_rdi (bk_xa L (bk_en L J M T) X)) \/
   (Q = u1 /\ E = bk_eMovI x_rax x_exitNr) \/ (Q = u2 /\ E = bk_eSys) $;
 local def bkI_jI (L J M T Q E X A: class): wff = $ (Q = mz /\ E = bk_eLd x_rcx (bk_xa L (bk_en L J M T) X)) \/
@@ -592,11 +593,32 @@ theorem bkI_wSub (L D J M T: class) {f a k x y: set} (q: set): $ bk_layout L D -
   f = ir_fSub64 -> word_below (bk_size L J M T) q -> bkI_W L D J M T q $ = (iBinPf 1);
 theorem bkI_wEq (L D J M T: class) {f a k x y: set} (q: set): $ bk_layout L D -> bk_node L J M T = ir_op f a k -> a = ir_l2 x y ->
   f = ir_fEq64 -> word_below (bk_size L J M T) q -> bkI_W L D J M T q $ = (iBinPf 2);
+theorem bkI_stD (A: class): $ pNat A -> bytes_seq (bk_eSt x_rdx A) bk_ten $ = (iLdS 137 2);
+do {
+  (def (iMoveR s d) (iE3 (iBe 72 (iRex2 s d)) (iB 137) (iBe {192 + {8 * s} + d} (iMod s d))))
+};
+theorem bkI_moveCD: $ bytes_seq (bk_eMovR x_rcx x_rdx) bk_ten $ = (iMoveR 1 2);
+theorem bkI_moveAC: $ bytes_seq (bk_eMovR x_rax x_rcx) bk_ten $ = (iMoveR 0 1);
+theorem bkI_moveCA: $ bytes_seq (bk_eMovR x_rcx x_rax) bk_ten $ = (iMoveR 1 0);
+theorem bkI_moveAD: $ bytes_seq (bk_eMovR x_rax x_rdx) bk_ten $ = (iMoveR 0 2);
+theorem bkI_s63: $ bytes_seq (bk_eShr bk_sh63) bk_ten $ = '(bkI_sShr (iani ,(bkM-nat 63) ,(bkM-lt 63 256)));
+theorem bkI_ltI (L D J M T Q: class) {f a k x y: set} (E: class x y): $ bk_node L J M T = ir_op f a k -> a = ir_l2 x y -> f = ir_fLtU64 ->
+  bk_ltCode (bk_xa L (bk_en L J M T) x) (bk_xa L (bk_en L J M T) y) (bk_ca L (bk_en L J M T)) Q E -> bk_ins L D J M T Q E $ =
+  (fresh (bkE 4 (iApp 'bkI_insXY (bkA 4 1) (bkA 4 2) (list 'orrd (list 'orrd (list 'iand (bkA 4 3) (bkA 4 4)))))));
+theorem bkI_wLt (L D J M T: class) {f a k x y: set} (q: set): $ bk_layout L D -> bk_node L J M T = ir_op f a k -> a = ir_l2 x y ->
+  f = ir_fLtU64 -> word_below (bk_size L J M T) q -> bkI_W L D J M T q $ =
+  (let ([(h k) (iU (iH 5 k))])
+    (def xa (iCaN (h 1) '(La1i pTheNat)))
+    (def sz (list 'Lsyl 'bk_sizeLt (list 'mEqTrd (iH 5 2) (list 'bkS_n3Eq (iH 5 4) '(La1i mEqId) '(La1i mEqId)))))
+    (def seq (list (list 'Lsyl 'bkI_sLdC xa) (list 'Lsyl 'bkI_sLdA xa) '(La1i bkI_sSubAC) '(La1i bkI_s63) '(La1i bkI_moveCD)
+      '(La1i bkI_moveAC) '(La1i bkI_s63) '(La1i bkI_moveCA) (list 'Lsyl 'bkI_sLdC xa) '(La1i bkI_s63) '(La1i bkI_sSubAC)
+      '(La1i bkI_sJz18) '(La1i bkI_moveAD) (list 'Lsyl 'bkI_stD (iCaN (h 1) '(La1i bkI_enNat)))))
+    (fresh (iExps 5 (iShape 14 (iH 5 5) sz (map (fn (j) (iPh (iApp 'bkI_ltI (h 2) (h 3) (h 4) (iOr 14 {j + 1} iQE)) (nth j seq))) '(0 1 2 3 4 5 6 7 8 9 10 11 12 13))))));
 theorem bkI_wGet (L D J M T: class) {f a k e x y: set} (q: set): $ bk_layout L D -> bk_node L J M T = ir_op f a k -> a = ir_l2 x y ->
   f = ir_fGet e -> word_below (bk_size L J M T) q -> bkI_W L D J M T q $ =
   (let ([(h k) (iU (iH 5 k))])
   (let ([XA (iCaN (h 1) '(La1i pTheNat))] [(P inner sq) (iPh (iApp 'bkI_insXY (h 2) (h 3)
-          (iOr 6 6 (list 'Lsyl '(!! iex e) (list 'iand (h 4) inner)))) sq)])
+          (iOr 6 6 (list 'orld (list 'Lsyl '(!! iex e) (list 'iand (h 4) inner))))) sq)])
   (fresh (iExps 5 (iShape 9 (iH 5 5) (list 'Lsyl 'bk_sizeGet (list 'mEqTrd (iH 5 2) (list 'bkS_n3Eq (iH 5 4) '(La1i mEqId) '(La1i mEqId))))
     (sCat (map (fn (i) (P (iMc i) (iMcSeq i (h 1) XA))) '(0 1 2 3 4 5 6))
       (list (P (iOr 3 2 iQE) '(La1i bkI_sLdx)) (P (iOr 3 3 iQE) (list 'Lsyl 'bkI_sStA (iCaN (h 1) '(La1i bkI_enNat)))))))))));
@@ -760,7 +782,7 @@ theorem bkI_insEx (L D: class) (j M T q: set) {e: set}: $ bk_layout L D -> word_
         [K5 (sElim '(h9 e9) (iApp 'bkI_wImm (g 3 1) (up 1 NODE4) '(Lsyl bkI_immT (Lsyl anll anr)) (sApp 'bkI_tixW (g 3 1) '(Lsyl anr anr)) (g 3 5)))]
         [K6 (iElimN '((e9) (x9 y9)) (iApp 'bkI_wGet (g 4 1) (up 2 NODE4) '(Lsyl anl anr) '(Lsyl anr anl) (g 4 5)))])
   (let ([K3 (list 'bkL_cd (list 'exp (sElim '(x9 y9) (list 'Lmpd '(Lsyl anr anl)
-          (list 'eord (list 'eord (list 'exp (BIN 'bkI_wEq)) (list 'exp (BIN 'bkI_wAdd))) (list 'exp (BIN 'bkI_wSub)))))))])
+          (list 'eord (list 'eord (list 'eord (list 'exp (BIN 'bkI_wEq)) (list 'exp (BIN 'bkI_wAdd))) (list 'exp (BIN 'bkI_wSub))) (list 'exp (BIN 'bkI_wLt)))))))])
   (let ([OPK (list 'Lcom12 (sEexs '(f9 a9 k9) (list 'Lcom12 (list 'bkL_cd (list 'exp (list 'bkL_cd (list 'exp
           (list 'eord (list 'eord (list 'eord (list 'eord (list 'eord K1 K2) K3) K4) K5) K6))))))))]
         [EFK (iElimN '((f9 a9 k9) (e9) (x9 y9 z9))

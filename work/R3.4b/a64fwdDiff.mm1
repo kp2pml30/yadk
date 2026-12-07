@@ -1,0 +1,28 @@
+import "a64fwdShift.mm1";
+
+theorem n1f_subQ (M P R G H V: class) (slot: $ bk_slot M P (bk_eSub G H) $) (ng: $ pNat G $) (lg: $ paLT G u10 $)
+  (nh: $ pNat H $) (lh: $ paLT H u10 $): $ (x_word V /\ a64_wrap (pAdd (x_reg R G) V) = a64_wrap (x_reg R H)) ->
+    a64_ins M P R (pAdd P (Tb1 u1)) (n1f_bank R H V) M $ =
+  (let ([out '(mEqTrd (Lsyl x_atCong ,(n1f-h)) (Lsyl (ax_mp nh bankValue) anll))]
+        [g '(bkMe_hiLo ng lg)] [h '(bkMe_hiLo nh lh)])
+    (def value (list 'iand (list 'mpbird (list 'bkM_arithD 'sem_ceqidd 'sem_ceqidd (n1f-h) out) '(Lsyl (n1f_arithV nh lh) anll))
+      (list 'iand (list 'mpbird (list 'Lsyl 'hWordCong out) 'anl) (list 'mEqTrd (list 'Lsyl 'bkM_wrapCong (list 'Taddeqd (list 'Lsyl 'x_atCong (n1f-g)) out))
+        (list 'mEqTrd 'anr (list 'opsSym (list 'Lsyl 'bkM_wrapCong (list 'Lsyl 'x_atCong (n1f-h)))))))))
+    (def rr (list 'iand (list 'La1i (list 'iani (list 'ax_mp g 'anl) (list 'ax_mp h 'anl)))
+      (list 'iand (list 'La1i (list 'iani (n1f-oct 0 'bkMe_e3At0 '(bkMe_rexNat bkMe_hiNat bkMe_hiNat)) (n1f-oct 1 'bkMe_e3At1 (bkM-nat 41))))
+        (list 'iand (list 'La1i (n1f-oct 2 'bkMe_e3At2 '(bkMe_modrmNat bkMe_loNat bkMe_loNat))) (list 'iand '(La1i mEqId) value)))))
+    (def form (n1f-dex (xs-dbody 'a64_sub) '((bk_hi G) (bk_lo G) (bk_hi H) (bk_lo H))
+      (map (fn (t) (list 'La1i (list 'xi_natSet t))) '(bkMe_hiNat bkMe_loNat bkMe_hiNat bkMe_loNat)) rr))
+    (fresh (list 'Lsyl 'orl (list 'iand '(La1i mEqId) (list 'Lsyl 'orr (list 'Lsyl 'orl (list 'Lsyl 'orr form)))))));
+theorem n1f_subEx (X Y: class) {v: set} (x: $ x_word X $) (y: $ x_word Y $):
+  $ E. v (x_word v /\ a64_wrap (pAdd Y v) = a64_wrap X) $ =
+  (fresh '(ax_mp tru @ !! opsUseNat a (La1i (ax_mp x anl)) @ !! opsUseNat b (La1i (ax_mp y anl)) @
+    Lmpd (sylc (word_subTotal word_mod64Nat) (iand (Lsyl anl anlr) (mpbird (Lsyl word_ltCongL (Lsyl anr anlr)) (La1i (ax_mp x anr))))
+      (iand anrl (mpbird (Lsyl word_ltCongL anrr) (La1i (ax_mp y anr))))) @ !! eximd v @ exp @ iand
+    (iand (Lsyl indNatCv (Lsyl anl (Lsyl anlr (Lsyl anl anr)))) (Lsyl anr (Lsyl anlr (Lsyl anl anr))))
+    (mEqTrd (Lsyl bkM_wrapCong (Lsyl Taddeq1 (opsSym (Lsyl anrr anl)))) (mEqTrd
+      (Lsyl bkM_wrapEq (iand (Lsyl indNatCv (Lsyl anl (Lsyl anlr anr))) anrr)) (mEqTrd (Lsyl anr (Lsyl anlr anl)) (La1i (Teqcom (bkM_wrapId (ax_mp x anl) (ax_mp x anr)))))))));
+pub theorem n1f_sub (M P R G H: class) {v: set} (slot: $ bk_slot M P (bk_eSub G H) $) (ng: $ pNat G $) (lg: $ paLT G u10 $)
+  (nh: $ pNat H $) (lh: $ paLT H u10 $) (x: $ x_word (x_reg R H) $) (y: $ x_word (x_reg R G) $):
+  $ E. v (x_word v /\ a64_ins M P R (pAdd P (Tb1 u1)) (n1f_bank R H v) M) $ =
+  (fresh '(ax_mp (n1f_subEx x y) @ !! eximi v @ iand anl (n1f_subQ slot ng lg nh lh)));

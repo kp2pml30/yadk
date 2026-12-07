@@ -1,4 +1,4 @@
-import "defs.mm1";
+import "ltPred.mm1";
 
 --| The node after a straight-line node `(M, T)`: the next spine node, or the next node of the then-arm
 def bk_fwM (M T: class): class = $ wr_ite (T = mz) (ms M) M $;
@@ -57,6 +57,9 @@ def bk_phBin (L D: class) (c0: set) (J M T Q: class) (r m .f .x .y .k .g .w .s .
       (f = ir_fEq64 /\ ((Q = u4 /\ (x_reg r x_rax = u1 /\ (x_word (x_reg r x_rcx) /\ a64_wrap (pAdd va (x_reg r x_rcx)) = vb))) \/
         (Q = Tb1 u2 /\ ~ va = vb) \/
         (Q = Tb0 (Tb1 u1) /\ (va = vb /\ x_reg r x_rax = u1 \/ ~ va = vb /\ x_reg r x_rax = mz))))))) $;
+def bk_phLt (L D: class) (c0: set) (J M T Q: class) (r m .f .x .y .k .g .w .s .va .vb: set): wff =
+  $ E. f E. x E. y E. k E. g E. w E. s E. va E. vb (((bk_node L J M T = ir_op f (ir_l2 x y) k /\ f = ir_fLtU64) /\
+    bk_here L D c0 J M T g w s m) /\ ((ir_look g x va /\ ir_look g y vb) /\ bk_ltState va vb Q (x_reg r x_rcx) (x_reg r x_rax) (x_reg r x_rdx))) $;
 --| Table `get` / `set` with table value `vt` (argument `x`) and index `vi` (argument `y`); a `set` stores `vz`
 --| (argument `z`). Phases 3 and 4 are the out-of-range path to address 0
 def bk_phMem (L D: class) (c0: set) (J M T Q: class) (r m .f .a .k .e .x .y .z .g .w .s .vt .vi .vz .q .t .u: set): wff =
@@ -100,7 +103,7 @@ def bk_phBr (L D: class) (c0: set) (J M T Q: class) (r m .x .b .d .g .w .s .c: s
 def bk_ph (L D: class) (c0: set) (K: class) (r m .j .M .T .q: set): wff =
   $ E. j E. M E. T E. q ((K = bk_idx L j M T q /\ ((word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) /\
       (word_below (bk_gl L j M) T /\ word_below (bk_size L j M T) q))) /\
-    ((bk_phImm L D c0 j M T q r m \/ bk_phBin L D c0 j M T q r m) \/ (bk_phMem L D c0 j M T q r m \/
+    ((bk_phImm L D c0 j M T q r m \/ (bk_phBin L D c0 j M T q r m \/ bk_phLt L D c0 j M T q r m)) \/ (bk_phMem L D c0 j M T q r m \/
      (bk_phExit L D c0 j M T q r m \/ (bk_phJmp L D c0 j M T q r m \/ bk_phBr L D c0 j M T q r m))))) $;
 --| The simulation invariant: at the entry, at address 0 (after an out-of-range table index; no instruction there), at a
 --| slot start in a phase, or in the NOP padding of slot `k` with the next slot's phase; the remaining trace is `tr`

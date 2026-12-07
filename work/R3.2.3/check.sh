@@ -18,6 +18,9 @@ printf '%s R0.2b files byte-identical to the single library copy\n' "${#libs[@]}
 mods=(a64/*.mm1 bk/*.mm1 x/*.mm1 r323.mm1)
 if grep -nwE 'sorry|axiom' "${mods[@]}"; then echo 'Unfinished proof or extra axiom'; exit 1; fi
 
+# Exercise the compare slots absent from the unchanged fe_xProg fixture.
+python3 -IB gen/test_ltu.py
+
 # Generated and public files reproduce from their sources
 python3 -I gen/genelf.py "$b/elf.mm1"
 cmp x/elf.mm1 "$b/elf.mm1"

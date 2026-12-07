@@ -523,7 +523,7 @@ theorem bkS_fopOk (L D: class) (j M T f a k: set): $ bk_src L D -> word_below (b
 --| The cases of `bk_opOk` for the operation `f` with arguments `a` at the node
 local def bkS_fk1 (f a .l: set): wff = $ E. l ((f = ir_fConst1 l /\ a = cz) /\ word_below word_mod1 l) $;
 local def bkS_fk2 (f a .l: set): wff = $ E. l ((f = ir_fConst64 l /\ a = cz) /\ word_below word_mod64 l) $;
-local def bkS_fk3 (L J M T: class) (f a .x .y: set): wff = $ (f = ir_fEq64 \/ f = ir_fAdd64 \/ f = ir_fSub64) /\
+local def bkS_fk3 (L J M T: class) (f a .x .y: set): wff = $ (f = ir_fEq64 \/ f = ir_fAdd64 \/ f = ir_fSub64 \/ f = ir_fLtU64) /\
   E. x E. y (a = ir_l2 x y /\ (bk_arg L J M T x (ir_tWord ir_w64) /\ bk_arg L J M T y (ir_tWord ir_w64))) $;
 local def bkS_fk4 (L: class) (f a .v .s .j .b: set): wff =
   $ E. v E. s ((f = ir_fAddr v s /\ a = cz) /\ E. j E. b (word_below (bk_nb L) j /\ bk_at L j = ir_block v s b)) $;
@@ -537,7 +537,7 @@ theorem bkS_fokT (L D J M T: class) (f a f1 a1: set): $ f1 = f -> a1 = a -> bkS_
   bkS_fokC L D J M T f a $ =
   (let ([F '(Lsyl Teqeq1 anl)] [A '(Lsyl Teqeq1 anr)])
   (let ([c1 (list 'exeqd (list 'aneq1d (list 'aneqd F A)))]
-        [c3 (list 'aneqd (list 'oreqd (list 'oreqd F F) F) (list 'exeqd (list 'exeqd (list 'aneq1d A))))]
+        [c3 (list 'aneqd (list 'oreqd (list 'oreqd (list 'oreqd F F) F) F) (list 'exeqd (list 'exeqd (list 'aneq1d A))))]
         [c4 (list 'exeqd (list 'exeqd (list 'aneq1d (list 'aneqd F A))))]
         [c6 (list 'exeqd (list 'aneqd F (list 'exeqd (list 'exeqd (list 'aneq1d A)))))])
   (fresh (list 'exp (list 'bi1d (list 'oreqd (list 'oreqd (list 'oreqd (list 'oreqd (list 'oreqd c1 c1) c3) c4) c4) c6))))));

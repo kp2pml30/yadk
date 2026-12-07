@@ -63,8 +63,8 @@ def fn(e, defs):
         return ('c1', mmterm.num(arg, defs))
     if tag == 1:
         return ('c64', mmterm.num(arg, defs))
-    if tag in (2, 3, 4):
-        return {2: 'eq', 3: 'add', 4: 'sub'}[tag], None
+    if tag in (2, 3, 4, 11):
+        return {2: 'eq', 3: 'add', 4: 'sub', 11: 'ltu'}[tag], None
     if tag == 7:
         return ('get', typ(arg))
     if tag == 8:
@@ -110,7 +110,7 @@ def blocks():
         v, s, b = t[1:]
         e = mmterm.expand(('ir_block', v, s, b), defs, UNFOLD | {'ir_block', 'ir_op', 'ir_eff', 'ir_br', 'ir_jmp',
                                                                     'ir_exit', 'ir_fConst1', 'ir_fConst64', 'ir_fEq64',
-                                                                    'ir_fAdd64', 'ir_fSub64', 'ir_fGet', 'ir_fAddr',
+                                                                    'ir_fAdd64', 'ir_fSub64', 'ir_fLtU64', 'ir_fGet', 'ir_fAddr',
                                                                     'ir_fTable', 'ir_eSet', 'ir_tWord', 'ir_tCode',
                                                                     'ir_w1', 'ir_w64', 'ir_w8'})
         # ir_block v S B = ir_pair v (ir_pair S B)
