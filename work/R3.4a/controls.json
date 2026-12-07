@@ -15,5 +15,11 @@
   ["dataOk-any-width", "r34_dataOk", "paLT K u20 ->", ""],
   ["tab-swapped", "r34_tabNth", "r34_sel T K L I X", "r34_sel T L K I X"],
   ["deep-without-valid", "r34_deep", "ws_valid M -> ", ""],
-  ["room-any-depth", "r34_room", "fg_deep M D -> ", ""]
+  ["room-any-depth", "r34_room", "fg_deep M D -> ", ""],
+  ["decls-any-exponent", "r34_declsOk", "pNat K -> ", ""],
+  ["arity-zero", "r34_arity", "(ms mz)", "mz"],
+  ["okI-without-layout", "r34_okI", "paLT (bk_ca L (bk_ncells D)) u80000000 -> ", ""],
+  ["okI-without-src", "r34_okI", "bk_src L D -> ", ""],
+  ["accept-without-layout", "r34_accept", "paLT (bk_ca (r34_blocks M) (bk_ncells (r34_data M Args B K))) u80000000 ->", ""],
+  ["accept-without-literals", "r34_accept", "r34_imms M ->", ""]
 ]

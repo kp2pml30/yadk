@@ -1,0 +1,10 @@
+import "decls.mm0";
+import "wrOk.mm0";
+--| Acceptance of an invocation: a valid module within the compiler's resource checks (word literals, table exponent below
+--| 32, the image's one-past-end data address below `2^31`) compiles to its image, an ELF the loader starts at its entry
+theorem r34_accept (M H Args B K: class): $ ws_valid M -> fg_deep M H -> r34_imms M ->
+  fg_stk (ws_params (fe_fn M mz)) Args -> pNat K -> paLT K u20 ->
+  paLT (bk_ca (r34_blocks M) (bk_ncells (r34_data M Args B K))) u80000000 ->
+  bk_compile (r34_blocks M) (r34_data M Args B K) = bk_okv (bk_image (r34_blocks M) (r34_data M Args B K)) /\
+    (a64_elf (bk_image (r34_blocks M) (r34_data M Args B K)) /\
+     a64_start (bk_image (r34_blocks M) (r34_data M Args B K)) x_entry) $;

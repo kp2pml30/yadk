@@ -1,0 +1,128 @@
+import "../R3.2.3/x/xiLib.mm1";
+
+--| The code as a fold over the slots: the first `N` slots
+def r34w_pre (E N: class) (.i .b .k .j: set): class = $ relationClass i b (E. k E. j ((word_below N k /\ word_below bk_ten j) /\
+  (pAdd (pMul bk_ten k) j = i /\ bytes_at (x_at E k) j b))) $;
+--| The data as a fold over the cells: the first `N` cells, eight octets each
+def r34w_dpre (V N: class) (.i .b .c .j: set): class = $ relationClass i b (E. c E. j ((word_below N c /\ word_below u8 j) /\
+  (pAdd (pMul u8 c) j = i /\ bytes_at (wr_le64 (x_at V c)) j b))) $;
+
+theorem r34w_preCong (E N N2: class): $ N = N2 -> r34w_pre E N = r34w_pre E N2 $ = (xic-cong 'r34w_pre 1);
+theorem r34w_dpreCong (V N N2: class): $ N = N2 -> r34w_dpre V N = r34w_dpre V N2 $ = (xic-cong 'r34w_dpre 1);
+theorem r34w_preBit (E N: class) (i b: set) {k j: set}: $ bytes_at (r34w_pre E N) i b <-> E. k E. j ((word_below N k /\
+  word_below bk_ten j) /\ (pAdd (pMul bk_ten k) j = i /\ bytes_at (x_at E k) j b)) $ =
+  (fresh '(!! relationAt x y @ exp @ !! exeqd k @ !! exeqd j @ aneq2d @ aneqd (Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr)));
+theorem r34w_dpreBit (V N: class) (i b: set) {c j: set}: $ bytes_at (r34w_dpre V N) i b <-> E. c E. j ((word_below N c /\
+  word_below u8 j) /\ (pAdd (pMul u8 c) j = i /\ bytes_at (wr_le64 (x_at V c)) j b)) $ =
+  (fresh '(!! relationAt x y @ exp @ !! exeqd c @ !! exeqd j @ aneq2d @ aneqd (Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr)));
+
+do {
+  -- One more slot (cell) of width `w`, `at` the slot congruence in its index, in context `G` with `nn: G -> pNat N` and
+  -- `s: G -> bytes_seq slot w`
+  (def (r34w-body at)
+    (let ([ls '(sylc xi_ltSucc (Lsyl indNatCv (Lsyl anl (Lsyl anll anr))) (Lsyl nn anl))])
+    (let ([split (list 'exp (list 'Lmpd (list 'mpbid ls '(Lsyl (Lsyl anr anll) anr)) (list 'eord
+            '(Lsyl (exp (orld (iand (iand (iand (Lsyl anl (Lsyl anll anl)) anr) (Lsyl anlr anl)) (Lsyl anr anl)))) anr)
+            (list 'Lsyl (list 'exp (list 'orrd (list 'iand 'anr (list 'iand (list 'mpbid at '(Lsyl anrr anl))
+              '(mEqTrd (opsSym (Lsyl Taddeq1 (Lsyl Tmuleq2 anr))) (Lsyl anrl anl)))))) 'anr))))]
+          [low '(ax_mp tru (eord (La1i orl) (La1i (Lsyl orr (!! eex k (!! eximi j anr))))))]
+          [H (list 'iand
+            '(iand (iand (bytes_catFin (Lsyl nn anll) (Lsyl Teqcom anr))
+                (mpbird (Lsyl word_ltCongL anr) (Lsyl ordLtSuccSelf (Lsyl nn anll))))
+              (Lsyl anl (sylc bytes_bound (Lsyl s anll) (Lsyl anl (Lsyl anr anl)))))
+            (list 'iand '(mEqTrd (Lsyl Taddeq1 (Lsyl Tmuleq2 anr)) (Lsyl anr (Lsyl anr anl)))
+              (list 'mpbird at '(Lsyl anl (Lsyl anr anl)))))])
+    (list 'ibid
+      (list 'syl6 low (list 'syl6 '(bi1i exor) (list 'syl6 '(!! eximi k (bi1i exor)) (list '!! 'eximd 'k (list '!! 'eximd 'j split)))))
+      (list 'eord
+        '(!! eximd k (!! eximd j (exp (iand (iand (iand (Lsyl anl (Lsyl anll anr))
+          (mpbird (sylc xi_ltSucc (Lsyl indNatCv (Lsyl anl (Lsyl anll anr))) (Lsyl nn anl)) (orld (Lsyl anr (Lsyl anll anr)))))
+          (Lsyl anlr anr)) (Lsyl anr anr)))))
+        (list 'syl6 'excom (list '!! 'eximd 'j (list 'exp (list 'Lmpd '(Lsyl xi_natSet (Lsyl nn anl))
+          (list '!! 'eximd 'k (list 'exp H)))))))))))
+};
+
+theorem r34w_preBody (G: wff) (E N: class) {i b k j: set} (nn: $ G -> pNat N $) (s: $ G -> bytes_seq (x_at E N) bk_ten $):
+  $ G -> (E. k E. j ((word_below (ms N) k /\ word_below bk_ten j) /\ (pAdd (pMul bk_ten k) j = i /\ bytes_at (x_at E k) j b)) <->
+    (E. k E. j ((word_below N k /\ word_below bk_ten j) /\ (pAdd (pMul bk_ten k) j = i /\ bytes_at (x_at E k) j b)) \/
+     E. j (bytes_at (x_at E N) j b /\ pAdd (pMul bk_ten N) j = i))) $ =
+  (r34w-body '(Lsyl wrW_atCongM (Lsyl x_atCong anr)));
+theorem r34w_dpreBody (G: wff) (V N: class) {i b k j: set} (nn: $ G -> pNat N $) (s: $ G -> bytes_seq (wr_le64 (x_at V N)) u8 $):
+  $ G -> (E. k E. j ((word_below (ms N) k /\ word_below u8 j) /\ (pAdd (pMul u8 k) j = i /\ bytes_at (wr_le64 (x_at V k)) j b)) <->
+    (E. k E. j ((word_below N k /\ word_below u8 j) /\ (pAdd (pMul u8 k) j = i /\ bytes_at (wr_le64 (x_at V k)) j b)) \/
+     E. j (bytes_at (wr_le64 (x_at V N)) j b /\ pAdd (pMul u8 N) j = i))) $ =
+  (r34w-body '(Lsyl wrW_atCongM (Lsyl wrCode_le64Cong (Lsyl x_atCong anr))));
+theorem r34w_preSucc (G: wff) (E N: class) (n: $ G -> pNat N $) (s: $ G -> bytes_seq (x_at E N) bk_ten $):
+  $ G -> r34w_pre E (ms N) = bytes_cat (r34w_pre E N) (pMul bk_ten N) (x_at E N) $ =
+  (fresh '(mAbsCond (exeqd (exeqd (aneq2d (bitrd (r34w_preBody n s) (oreqd (La1i (bicom r34w_preBit)) biidd)))))));
+theorem r34w_dpreSucc (G: wff) (V N: class) (n: $ G -> pNat N $) (s: $ G -> bytes_seq (wr_le64 (x_at V N)) u8 $):
+  $ G -> r34w_dpre V (ms N) = bytes_cat (r34w_dpre V N) (pMul u8 N) (wr_le64 (x_at V N)) $ =
+  (fresh '(mAbsCond (exeqd (exeqd (aneq2d (bitrd (r34w_dpreBody n s) (oreqd (La1i (bicom r34w_dpreBit)) biidd)))))));
+theorem r34w_preZero (E: class): $ r34w_pre E mz = bytes_empty $ =
+  (fresh '(!! ax_gen z (ibii
+    (Lsyl (!! eex a (!! eex b (Lsyl (!! eex k (!! eex j (Lsyl (sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr)
+      (Lsyl anl anl)))) anr))) (bi1i relationBit))
+    (sylc absurd (La1i mNoBits) Lid))));
+theorem r34w_dpreZero (V: class): $ r34w_dpre V mz = bytes_empty $ =
+  (fresh '(!! ax_gen z (ibii
+    (Lsyl (!! eex a (!! eex b (Lsyl (!! eex c (!! eex j (Lsyl (sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr)
+      (Lsyl anl anl)))) anr))) (bi1i relationBit))
+    (sylc absurd (La1i mNoBits) Lid))));
+
+--| The code: the slots, then the data cells at octet `10 T`
+theorem r34w_codeR (V T C: class) (i b: set) {c j m: set}:
+  $ E. c E. j ((word_below C c /\ word_below u8 j) /\
+      (pAdd (pMul bk_ten T) (pAdd (pMul u8 c) j) = i /\ bytes_at (wr_le64 (x_at V c)) j b)) <->
+    E. m (bytes_at (r34w_dpre V C) m b /\ pAdd (pMul bk_ten T) m = i) $ =
+  (fresh '(ibii
+    (!! eex c (!! eex j (Lmpd
+      (Lsyl xi_natSet (sylc pAddNat (sylc pMulNat (La1i tu8) (Lsyl indNatCv (Lsyl anl anll))) (Lsyl indNatCv (Lsyl anl anlr))))
+      (!! eximd m (exp (iand
+        (Lsyl (bi2i r34w_dpreBit) (Lsyl (!! iex c) (Lsyl (!! iex j)
+          (iand (Lsyl anl anl) (iand (Lsyl Teqcom anr) (Lsyl anrr anl))))))
+        (mEqTrd (Lsyl Taddeq2 anr) (Lsyl anrl anl))))))))
+    (!! eex m (Lmpd (Lsyl (bi1i r34w_dpreBit) anl) (!! eximd c (!! eximd j (exp
+      (iand (Lsyl anl anr) (iand (mEqTrd (Lsyl Taddeq2 (Lsyl anrl anr)) (Lsyl anr anl)) (Lsyl anrr anr))))))))));
+theorem r34w_code (L D: class): $ bk_code L D =
+  bytes_cat (r34w_pre (bk_E L D) (bk_total L)) (pMul bk_ten (bk_total L)) (r34w_dpre (bk_DV L D) (bk_ncells D)) $ =
+  (fresh '(ax_mp tru (mAbsCond (exeqd (exeqd (aneq2d (La1i (ax_mp tru (oreqd (La1i (bicom r34w_preBit)) (La1i r34w_codeR))))))))));
+
+--| Folds of `N` slots (cells) whose entries are 10 (8) octets are `10 N` (`8 N`) octets, by induction on `N`
+do {
+  -- `pre`, its congruence, zero, successor, width `w` (and its naturality proof), the entry sequence of `y` from `h`
+  (def (r34w-ind cong zero succ w nw sy)
+    (let ([CONG (list 'imeqd '(oreqd word_ltCongL Teqeq1) (list 'bitrd (list 'Lsyl 'wrW_seqCongM cong) '(Lsyl xSqCong Tmuleq2)))]
+          [Gp '(Lsyl anl anll)] [ny '(Lsyl anr anll)])
+    (let ([YLT (list 'Lmpd 'anr (list 'eord
+            (list 'exp (list 'bkS_Tsyl3 'ordTrans (list 'Lsyl ny 'anl) (list 'Lsyl 'ordLtSuccSelf (list 'Lsyl ny 'anl)) 'anr))
+            (list 'exp (list 'mpbid '(Lsyl ordLtCongR anr) (list 'Lsyl 'ordLtSuccSelf (list 'Lsyl ny 'anl))))))])
+    (let ([IH (list 'Lmpd (list 'orld YLT) 'anlr)]
+          [SY (sy YLT Gp)])
+    (let ([BODY (list 'mpbird (list 'Lsyl 'wrW_seqCongM (list succ ny SY))
+            (list 'mpbid (list 'Lsyl 'xSqCong (list 'opsSym (list 'DmulS2 (list 'La1i nw) ny))) (list 'sylc 'bytes_catSeq IH SY)))]
+          [BASE (list 'La1i (list 'La1i (list 'mpbir (list 'wrW_seqCongM zero)
+            (list 'mpbir (list 'xSqCong (list 'Tmul0 nw)) 'bytes_emptySeq))))])
+    (fresh (list 'Lmpd '(orrd (La1i mEqId)) (list 'Lmpd 'n (list '!! 'interpIndD 'x9 'y9 CONG CONG CONG CONG BASE
+      (list 'exp (list 'exp BODY)))))))))))
+};
+--| Entries `0 .. N - 1` of `E` are 10-octet slots; of `V` words, and their 8 octets
+def r34w_slotsOk (E N: class) (.y: set): wff = $ A. y (word_below N y -> bytes_seq (x_at E y) bk_ten) $;
+def r34w_cellsW (V N: class) (.y: set): wff = $ A. y (word_below N y -> x_word (x_at V y)) $;
+def r34w_cellsOk (V N: class) (.y: set): wff = $ A. y (word_below N y -> bytes_seq (wr_le64 (x_at V y)) u8) $;
+theorem r34w_preSeq (G: wff) (E N: class) (h: $ G -> r34w_slotsOk E N $)
+  (n: $ G -> pNat N $): $ G -> bytes_seq (r34w_pre E N) (pMul bk_ten N) $ =
+  (r34w-ind 'r34w_preCong 'r34w_preZero 'r34w_preSucc 'bk_ten 'bkL_tenNat
+    (fn (YLT Gp) (list 'Lmpd (list 'iand '(Lsyl bkS_Tfin (Lsyl anr anll)) YLT) (list 'Lsyl '(!! eal y9) (list 'Lsyl 'h Gp)))));
+theorem r34w_dpreSeq (G: wff) (V N: class) (h: $ G -> r34w_cellsOk V N $)
+  (n: $ G -> pNat N $): $ G -> bytes_seq (r34w_dpre V N) (pMul u8 N) $ =
+  (r34w-ind 'r34w_dpreCong 'r34w_dpreZero 'r34w_dpreSucc 'u8 'tu8
+    (fn (YLT Gp) (list 'Lmpd (list 'iand '(Lsyl bkS_Tfin (Lsyl anr anll)) YLT) (list 'Lsyl '(!! eal y9) (list 'Lsyl 'h Gp)))));
+
+--| The code is `10 T + 8 C` octets once every slot is 10 octets and every data cell value a word
+theorem r34w_codeSeq (L D: class): $ r34w_slotsOk (bk_E L D) (bk_total L) -> r34w_cellsW (bk_DV L D) (bk_ncells D) ->
+    bytes_seq (bk_code L D) (pAdd (pMul bk_ten (bk_total L)) (pMul u8 (bk_ncells D))) $ =
+  (fresh '(exp @ mpbird (La1i (wrW_seqCongM r34w_code)) @ sylc bytes_catSeq
+    (r34w_preSeq anl (La1i bkL_totalNat))
+    (r34w_dpreSeq (!! iald y9 @ exp @ Lmpd (Lmpd anr (Lsyl (!! eal y9) (Lsyl anr anl)))
+      (exp @ sylc wr_le64Seq (Lsyl anl anr) (Lsyl anr anr)))
+      (sylc pAddNat (La1i tu40) (sylc pMulNat (La1i bkL_lenNat) (La1i pTheNat))))));

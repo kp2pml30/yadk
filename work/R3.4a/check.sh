@@ -37,7 +37,7 @@ for flavor in normal stripped; do
 done
 "$T/mm0-rs" join "$w/r34a.mm0" "$b/joined.mm0"
 for t in r34_halt r34_sep r34_prog r34_lookup r34_templateOk r34_srcOk r34_tOkCall r34_tOkBr0 r34_dataOk r34_start \
-  r34_deep r34_room r34_progV r34_simGen; do grep -q "^theorem $t\b" "$b/joined.mm0" || { echo "Missing $t"; exit 1; }; done
+  r34_deep r34_room r34_progV r34_simGen r34_declsOk r34_arity r34_src r34_okI r34_wr r34_accept; do grep -q "^theorem $t\b" "$b/joined.mm0" || { echo "Missing $t"; exit 1; }; done
 python3 -I ../R3.2.1/audit.py "$b"
 for flavor in normal stripped; do
   /run/current-system/sw/bin/time -f "mm0-c $flavor: %e s, %M KiB" "$T/mm0-c" "$b/$flavor.mmb" < "$b/joined.mm0"

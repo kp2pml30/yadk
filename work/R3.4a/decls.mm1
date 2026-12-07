@@ -1,0 +1,31 @@
+import "tmpl.mm1";
+import "dataOk.mm1";
+
+do {
+  -- `ms^k mz` below `ms^9 mz`
+  (def (r34c-lt9 k) (list 'mpbir (list 'word_ltCongL (r34o-ev k)) (list 'mpbir (list 'ordLtCongR (r34o-ev 9)) (bkM-lt k 9))))
+  -- row `k` declares its handle and type, in context `(pNat K /\ pNat (ws_len Args)) /\ (finiteNat r9 /\ r9 = ms^k mz)`
+  (def (r34c-decl k) (list '!! 'opsUseNat 'r9 (list 'La1i (r34d-nat k)) (list 'Lsyl '(!! iex r9) (list 'iand
+    (list 'iand 'anrl (list 'mpbird '(Lsyl word_ltCongL anrr)
+      (list 'mpbird '(Lsyl ordLtCongR (sylc r34_nt anll anlr)) (list 'La1i (r34c-lt9 k)))))
+    (list 'Lsyl 'anl (list 'bkS_Tsyl3 (r34o-row k) 'anll 'anlr 'anrr))))))
+  (def (r34c-all k) (if {k = 0} (r34c-decl 0) (list 'iand (r34c-all {k - 1}) (r34c-decl k))))
+  -- `G -> c` from `f: a -> .. -> c` and the proofs `G -> a` ..
+  (def (r34c-app f h . hs) (foldl hs (list 'Lsyl f h) (fn (acc x) (list 'Lmpd x acc))))
+  (def (r34c-exps n h) (if {n < 2} h (r34c-exps {n - 1} (list 'exp h))))
+};
+
+--| The invocation data declare the 9 frontend tables with their element types
+pub theorem r34_declsOk (M Args B K: class): $ pNat K -> pNat (ws_len Args) -> r34_decls (r34_data M Args B K) $ =
+  (list 'exp (r34c-all 8));
+
+--| Function 0 of a valid module has at most one parameter
+pub theorem r34_arity (M: class): $ ws_valid M -> ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) $ =
+  '(Lsyl fg_sigLen @ Lsyl anr @ Lsyl anl @ Lsyl anl @ Lsyl anl @ sylc fg_validFn Lid fg_validF0);
+
+--| The source fragment of an invocation is accepted: blocks, data and declarations together
+pub theorem r34_src (M H Args B K: class): $ ws_valid M -> fg_deep M H -> r34_imms M ->
+  fg_stk (ws_params (fe_fn M mz)) Args -> pNat K -> paLT K u20 -> bk_src (r34_blocks M) (r34_data M Args B K) $ =
+  (r34c-exps 6 (r34c-app 'r34_srcOk 'an5l '(Lsyl anr an4l) '(Lsyl anr an3l)
+    (r34c-app 'r34_dataOk 'an5l '(Lsyl anr an4l) '(Lsyl anr anll) '(Lsyl r34_arity an5l) 'anlr 'anr)
+    '(sylc r34_declsOk anlr (Lsyl r34_spNat (Lsyl anr anll)))));
