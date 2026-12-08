@@ -12,5 +12,17 @@
   ["get-range-on-table-arg", "bkt_getIdx", "word_below (bk_ncell D) b $", "word_below (bk_ncell D) a $"],
   ["addr-without-block", "bkt_stepAddr", "-> E. vb ir_block v q vb e. bk_prog L ->", "->"],
   ["eq-taken-stores-zero", "bkt_segEqT", "a64_wr m (bk_ca L (bk_en L j M T)) u1", "a64_wr m (bk_ca L (bk_en L j M T)) mz"],
-  ["branch-then-arm-forgotten", "bkt_stepBr", "bkt_q L D c0 Y p r tr (bk_idx L j M u1 mz) ->", "bkt_q L D c0 Y p r tr (bk_idx L j (ms M) mz mz) ->"]
+  ["branch-then-arm-forgotten", "bkt_stepBr", "bkt_q L D c0 Y p r tr (bk_idx L j M u1 mz) ->", "bkt_q L D c0 Y p r tr (bk_idx L j (ms M) mz mz) ->"],
+  ["get-range-dropped", "bkt_stepGet", "-> bkB_range L D c0 -> bkt_q", "-> bkt_q"],
+  ["set-writes-index-cell", "bkt_segSet", "a64_wr m (bk_ca L C) (bk_enc L D e vz)", "a64_wr m (bk_ca L vi) (bk_enc L D e vz)"],
+  ["ltu-stores-own-top-bit", "bkt_segLtF", "a64_wr m (bk_ca L (bk_en L j M T)) Qb", "a64_wr m (bk_ca L (bk_en L j M T)) Qa"],
+  ["term-drops-compile", "bk_term", "bk_compile L D = bk_okv Y -> ", ""],
+  ["term-drops-init", "bk_term", "bk_init L D c0 w -> ", ""],
+  ["term-drops-start", "bk_term", "a64_start Y p ->", ""],
+  ["term-drops-state", "bk_term", "x_state Y p r -> ", ""],
+  ["term-drops-safety", "bk_term", "ySafeAt (bk_mach L) (ir_dom (bk_prog L)) c0 -> ", ""],
+  ["term-drops-range", "bk_term", "bkB_range L D c0 -> ", ""],
+  ["term-drops-exits", "bk_term", "bk_exits L c0 bit ->", ""],
+  ["term-other-status", "bk_term", "bkB_nativeExit Y p r bit", "bkB_nativeExit Y p r mz"],
+  ["jump-goal-of-other-outcome", "bkt_stepJmp", "bkt_goal L D c0 Y p r tr o", "bkt_goal L D c0 Y p r tr s"]
 ]

@@ -3,3 +3,7 @@ import "budget.mm1";
 import "a64fwdDiff.mm1";
 import "bkt.mm1";
 import "bktSrc.mm1";
+import "bktMem.mm1";
+import "bktLt.mm1";
+import "bktTerm.mm1";
+import "bktJmp.mm1";

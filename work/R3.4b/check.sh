@@ -15,6 +15,7 @@ done
 cp ./*.mm1 "$w/"
 T=$(realpath ../../tools/bin)
 "$T/mm0-rs" join "$w/r34b.mm0" "$b/joined.mm0"
+for t in bk_term bkt_termOf bkt_stepJmp; do grep -q "^theorem $t\b" "$b/joined.mm0" || { echo "Missing $t"; exit 1; }; done
 python3 -I ../R3.2.1/audit.py "$b"
 for flavor in normal stripped; do
     opts=(-W); [[ $flavor == normal ]] || opts+=(-s)
