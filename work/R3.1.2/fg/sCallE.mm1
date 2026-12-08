@@ -126,7 +126,7 @@ theorem fgk_okUp {o e b: set} (G: wff) (M B D S I X: class) (F: class e) (d w: s
   (hh: $ G -> yHas (ir_dom (fe_prog M)) d $)
   (hr: $ G -> (yRun (ir_den word_V (fe_prog M)) d o <-> E. e (fe_up w fe_hOS I X e /\ fe_go o F)) $)
   (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hi: $ G -> ws_w64 I $) (hx: $ G -> ws_w64 X $)
-  (hf: $ G -> ws_isSet F $)
+  (hf: $ G -> ws_isSet F $) (hdn: $ G -> fg_dn F d $)
   (hS: $ G -> fe_up w fe_hOS I X e -> fe_world word_V (fe_prog M) B e -> b = F -> fg_in M B D S b $):
   $ G -> fg_ok M B D S d $ =
   (focus
@@ -138,9 +138,10 @@ theorem fgk_okUp {o e b: set} (G: wff) (M B D S I X: class) (F: class e) (d w: s
     (fresh '(iand (sem_orN (sem_orN (Lsyl notnot1 hh)
         (nexd @ sylibr notan2 @ syld (bi1d hr2) @ La1i @ eex @ Lsyl fek_goNotU anr))
       (Lsyl notnot1 @ Lmpd he @ eximd @ bi2d hr2))
-      (iald @ syld (bi1d hr2) @ sem_eexd @ exp @ Lsyl (Lsyl orl orl) @ Lmpd anrr @ fgd_goJ @ syl6 orl @
-        Lmpd (Lmpd (Lsyl fgd_wvOS (anwl hx)) @ Lmpd (anwl hi) @ Lmpd anrl @ Lsyl fg_worldUp (anwl hw)) @
-        Lmpd anrl (anwl hS)))));
+      (iald @ syld (bi1d hr2) @ sem_eexd @ exp @ Lsyl (Lsyl orl orl) @ Lmpd anrr @ fgd_goJ @ syl6 orl @ exp @
+        iand (imp @ Lmpd (Lmpd (Lsyl fgd_wvOS (anwl hx)) @ Lmpd (anwl hi) @ Lmpd anrl @ Lsyl fg_worldUp (anwl hw)) @
+          Lmpd anrl (anwl hS))
+        (mpbird (Lsyl fgt_dnCong anr) (Lsyl (anwl hdn) anl))))));
 theorem fgk_hasZ (P V Q N Sp Fp Cp U K: class) (a w: set): $ fe_has P V fe_sZf -> ws_isSet V -> ws_isSet Q -> ws_isSet N ->
   fe_regs Sp Fp Cp U -> ws_isSet K -> a = fe_cfgZ V Q N Sp Fp Cp U K w -> yHas (ir_dom P) a $ =
   (fresh (irt-expn 7 (irt-app 'fe_cfgHas '(La1i fgk_sZfSet) (irt-pj 7 2)
@@ -160,15 +161,17 @@ theorem fgk_zf0 {p n sp fp cp u k w e j: set} (G: wff p n sp fp cp u k w e j) (M
   (hall: $ G -> A. e ((fe_world word_V (fe_prog M) B e /\ fg_same w e p n /\
     A. j (word_below n j -> fe_cl e fe_hOS (pAdd p j) mz)) -> fg_rel M B D S (fe_cfg k sp fp cp u e)) $)
   (hasK: $ G -> fe_has (fe_prog M) k fe_S0 $) (hn0: $ G -> n = mz $): $ G -> fg_ok M B D S d $ =
-  (let ([r '(La1i mEqId)])
+  (let ([r '(La1i mEqId)] [s '(La1i ws_setSet)]
+        [rel (irt-app 'fgk_zfSpec 'hall
+          '(iand (iand hw (La1i (fgk_sameEq eqid))) (Lsyl fgk_zCbv (iald @ exp @ Lsyl fgk_below0 @
+            mpbid (Lsyl fgk_belowN (anwl hn0)) anr))))])
   (fresh (list 'fgc_okGoS
     (irt-app 'fgk_hasZ '(La1i fg_hasZf) '(La1i fgk_aZfSet) '(Lsyl fgc_w64Set wp) '(Lsyl fgc_w64Set wn) 'hrg '(La1i ws_setSet) 'hd)
     (irt-app 'fe_rZf0 '(Lsyl fg_blkZf hy) '(La1i fgk_aZfSet) (list 'mEqTrd 'hd (irt-app 'fgk_cfgZEq r 'hn0 r r r r r))
       'wp 'hrg '(La1i ws_setSet) 'hasK)
     '(sylc fgc_cfgSet (La1i ws_setSet) hrg)
-    (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (irt-app 'fgk_zfSpec 'hall
-      '(iand (iand hw (La1i (fgk_sameEq eqid))) (Lsyl fgk_zCbv (iald @ exp @ Lsyl fgk_below0 @
-        mpbid (Lsyl fgk_belowN (anwl hn0)) anr))))))))));
+    (irt-app 'fgt_dnZf0 'hy rel 'hd s s 'hn0 'hrg s)
+    (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl rel))))));
 --| Zero fill under way: one cell zeroed, the rest pending
 theorem fgk_zf1 {p n sp fp cp u k w e j k1: set} (G: wff p n sp fp cp u k w e j k1) (M B D S: class) (d: set)
   (hy: $ G -> fg_hyp M B D $) (isS: $ G -> ws_isSet S $) (lv: $ G -> ws_live S $)
@@ -214,6 +217,7 @@ theorem fgk_zf1 {p n sp fp cp u k w e j k1: set} (G: wff p n sp fp cp u k w e j 
         '(mEqTrd (Lsyl fgd_succ1 nk1) (opsSym hn1)) 'wk1 '(La1i mEqId) 'wp1 '(La1i fg_hasZf))
       'hw 'wp '(La1i fgk_w64z)
       (irt-app 'fgk_cfgZSet '(La1i fgk_aZfSet) '(Lsyl fgc_w64Set wp1) '(La1i ws_setSet) (rg 1) (rg 2) (rg 3) (rg 4) '(La1i ws_setSet))
+      (irt-app 'fgt_dnZf1 'hd '(La1i ws_setSet) '(La1i ws_setSet) 'hrg '(La1i ws_setSet) '(Lsyl fgc_w64Set wp1) 'nk1 'hn1)
       (list 'exp (list 'exp (list 'exp (list 'mpbird '(Lsyl fgc_inCong anr) (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orr ZF))))))))));
 theorem fgk_zfK {p n sp fp cp u k w e j: set} (M B D S: class) (d: set):
   $ (fg_hyp M B D /\ (ws_isSet S /\ ws_live S)) /\ (d = fe_cfgZ fe_aZf p n sp fp cp u k w /\

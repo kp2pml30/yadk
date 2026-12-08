@@ -1,4 +1,5 @@
 import "sCallI.mm0";
+--| `call`: a missing callee is impossible in a valid module; the budget compare decides between the WASM budget trap
 --| and the callee activation behind its zero-filled locals
 theorem fg_sCall (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d ->
   ws_code S = ws_cons (ws_inst ws_tCall I) R -> fg_ok M B D S d $;

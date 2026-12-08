@@ -24,9 +24,16 @@ def closure(top):
 if sys.argv[1] == '--iface':
     # R2.3's mkmm0.py, plus temporary `axiom` statements so that mm0-c sees them until they are proved
     src = Path(sys.argv[2]).read_text()
+    gap = r'(?: *(?:--[^\n]*)?\n)*'
+    import_after = re.compile(gap + r' *import\b')
+    # Skip strings and formulas: --| can be literal text there
+    for m in re.finditer(r'"(?:\\.|[^"\\])*"|\$[^$]*\$|--[^\n]*', src):
+        if m[0].startswith('--|') and import_after.match(src, m.end()):
+            line = src.count('\n', 0, m.start()) + 1
+            sys.exit(f'{sys.argv[2]}:{line}: mm0-rs ignores this import; use -- instead of --|')
     out = []
-    for m in re.finditer(r'(?ms)^(import "[^"]*\.mm1";|--\|[^\n]*\n(?=(?:def|pub theorem|axiom))|def .*?\$;|'
-                         r'axiom .*?\$;|pub theorem .*?\$ =|delimiter[^\n]*)', src):
+    for m in re.finditer(rf'(?ms)^(import "[^"]*\.mm1";|(?: *--\|[^\n]*\n)+(?={gap}(?:def |pub theorem |axiom ))|'
+                         r'def .*?\$;|axiom .*?\$;|pub theorem .*?\$ =|delimiter[^\n]*)', src):
         t = m.group(0)
         if t.startswith('import'): t = t.replace('.mm1"', '.mm0"')
         elif t.startswith('pub theorem'): t = t[4:-2].rstrip() + ';'

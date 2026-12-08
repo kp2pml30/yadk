@@ -1,4 +1,5 @@
 import "sim.mm0";
+--| The compiled slice-1 example `f` (R2.2-zf.1b `ws_xMod`): one block per reachable code list, then the helpers.
 --| `f` has 1 parameter, no locals, 1 result, frame cost 4; `br_if 0` continues with `br 0` before `i32.const 7`
 def fe_xProg (.b: set): class = $ {b |
   b = ir_block fe_cInvoke fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 ws_xBody mz) \/

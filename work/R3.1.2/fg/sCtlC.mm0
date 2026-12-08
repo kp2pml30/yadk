@@ -1,2 +1,2 @@
-import "sCtlB.mm0";
+import "termRk.mm0";
 theorem fg_sEnd (M B D S: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d -> ws_code S = mz -> fg_ok M B D S d $;

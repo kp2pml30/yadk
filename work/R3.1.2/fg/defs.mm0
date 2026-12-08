@@ -10,6 +10,7 @@ def fg_capped (D T: class) (.i .r: set): wff = $ A. i A. r (bytes_at T i r -> ws
 --| `J` is a row of a certificate of label depth at most `D` over functions `F`, locals `L` and results `R`
 def fg_der (F L R D J: class) (.t .i .r: set): wff =
   $ E. t (ws_cert F L R t /\ fg_capped D t /\ E. i E. r (bytes_at t i r /\ ws_fst r = J)) $;
+--| Running code `C` maps operands `A` to `Z` with peak `P`: a derived judgment, or the `br` / `return` that a taken
 --| `br_if` or bubbling leaves behind (its continuation never runs)
 def fg_ct (F L R D G C A Z P: class) (.d .x .f .k: set): wff = $ fg_der F L R D (ws_jdg G C A Z P) \/
   (E. d E. x E. f E. k (C = fe_brCode d x /\ ws_nth G d f /\ A = ws_app f k /\ ws_tys k) /\ P = ws_len A) \/
@@ -41,8 +42,11 @@ def fg_lrec (w: set) (J Kd N Bs C1 C2: class): wff = $ fe_cl w fe_hK J Kd /\ fe_
   fe_cl w fe_hC1 J C1 /\ fe_cl w fe_hC2 J C2 $;
 def fg_frec (w: set) (J N Bs Fp U C1: class): wff = $ fe_cl w fe_hK J c2 /\ fe_cl w fe_hN J N /\ fe_cl w fe_hB J Bs /\
   fe_cl w fe_hF J Fp /\ fe_cl w fe_hU J U /\ fe_cl w fe_hC1 J C1 $;
+--| Label context: labels, label types (innermost first), end type of the innermost code, control top, base of the
 --| innermost operands
 def fg_lc (Ls G Z Cp Bt: class): class = $ ws_pr Ls (ws_pr G (ws_pr Z (ws_pr Cp Bt))) $;
+--| Label `X` (kind 0 block, 1 loop) may sit on context `G Z Cp Bt` of function `Fn` with frame top `Tb`, control
+--| slots below `Cm`: types as zf.3 `ws_lok` (a loop body re-entered with peak `H`), the outer operands of types `O`
 --| at the old base, the continuation typed with peak `Q`, the record at the old control top
 def fg_lok (M D Fn Tb Cm: class) (w: set) (G Z Cp Bt X T Zi O H Q: class): wff = $ fg_isSeq G /\
   ws_tys T /\ ws_tys Zi /\ ws_sig Zi /\ ws_lN X = ws_len Zi /\
@@ -64,6 +68,9 @@ def fg_lctx (M D Fn Tb Cm: class) (w: set) (Cpb B0 Ls G Z Cp Bt: class) (.s .t .
     t = fg_lc Ls G Z Cp Bt /\ foldVal s (fg_lrel M D Fn Tb Cm w) k t) $;
 --| Frame context: frames, and the function, locals base, control base and used slots of the activation above them
 def fg_fr (Fs Fn Fp Cpb U: class): class = $ ws_pr Fs (ws_pr Fn (ws_pr Fp (ws_pr Cpb U))) $;
+--| Frame `X` may sit on frames `Fs` (activation of `Fn` at `Fp Cpb`, `U` used) for a call of `Gn` whose activation
+--| is at `Gp Gc` with `Gu` used: budget and 64-bit room, and either the root caller (no frames) or a suspended caller
+--| activation: locals, labels, the outer operands of types `o`, the resume code typed for the results of `Gn` above
 --| them, the frame record at its control top
 def fg_fok (M B D: class) (w: set) (Fs Fn Fp Cpb U X Gn Gp Gc Gu: class) (.g .z .cp .bt .o .q: set): wff = $
   fg_fnOf M Gn /\ ws_fN X = ws_len (ws_results Gn) /\ ws_fUsed X = U /\ Gu = pAdd U (ws_cost Gn) /\ ws_le Gu B /\
@@ -82,6 +89,7 @@ def fg_fstep (M B D: class) (w a b .fs .fn .fp .cb .u .x .gn .gp .gc .gu: set): 
 def fg_frel (M B D: class) (w .a .b: set): class = $ relationClass a b (fg_fstep M B D w a b) $;
 def fg_fctx (M B D: class) (w: set) (Fs Fn Fp Cpb U: class) (.s .t .k: set): wff =
   $ E. s E. t E. k (s = fg_fr mz mz mz mz mz /\ t = fg_fr Fs Fn Fp Cpb U /\ foldVal s (fg_frel M B D w) k t) $;
+--| A function activation: frames, locals, labels, and the operands `K` of the running code `C`, typed with its
 --| peak within the frame top; registers `Sp Fp Cp`, used slots `U`
 def fg_act (M B D: class) (w: set) (C K V Ls Fs U Sp Fp Cp: class) (.fn .cb .g .z .bt .a .p: set): wff =
   $ ~ Fs = mz /\ E. fn E. cb E. g E. z E. bt E. a E. p (fg_fctx M B D w Fs fn Fp cb U /\ fg_locs w (fg_lt fn) V Fp /\
@@ -119,6 +127,7 @@ def fg_cpy (M B D S d: class) (.s .t .n .sp .fp .cp .u .k .w .e .j .x: set): wff
     A. e ((fe_world word_V (fe_prog M) B e /\ fg_same w e t n /\
       A. j A. x (word_below n j -> fe_cl w fe_hOS (pAdd s j) x -> fe_cl e fe_hOS (pAdd t j) x)) ->
       fg_rel M B D S (fe_cfg k sp fp cp u e))) $;
+--| Return pending: `d` is the return helper on the activation of `S` (no labels), whose operands start with the
 --| results of its function, and `S` returns through its top frame
 def fg_ar (M B D S d: class) (.c .k .v .fs .u .m .sp .fp .cp .w .fn .x: set): wff =
   $ E. c E. k E. v E. fs E. u E. m E. sp E. fp E. cp E. w E. fn E. x (S = ws_run c k v mz fs u m /\
@@ -128,11 +137,25 @@ def fg_ar (M B D S d: class) (.c .k .v .fs .u .m .sp .fp .cp .w .fn .x: set): wf
     sp = pAdd (pAdd fp (ws_len (fg_lt fn))) (ws_len k) /\ ws_next M B S = ws_return k fs m) $;
 --| Configurations the simulation tracks for WASM state `S`
 def fg_in (M B D S d: class): wff = $ fg_rel M B D S d \/ fg_zf M B D S d \/ fg_cpy M B D S d \/ fg_ar M B D S d $;
---| its successor, or exits as the successor ends: bit 1 on a trap, bit 0 on a return of results held at `d`
+--| Rank `N` of a configuration with code value `V` and entry `R`: 0 at the return helper, 1 at any other code but the
+--| zero-fill and copy helpers, `n + 2` at those with `n` cells pending
+def fg_rkAt (V R N: class) (.a .b .n .q: set): wff =
+  $ (V = fe_aRet /\ N = mz) \/ (~ V = fe_aRet /\ ~ V = fe_aZf /\ ~ V = fe_aCp /\ N = ms mz) \/
+    (V = fe_aZf /\ E. a E. n E. q (R = ir_pair a (ir_pair n q) /\ N = ms (ms n))) \/
+    (V = fe_aCp /\ E. a E. b E. n E. q (R = ir_pair a (ir_pair b (ir_pair n q)) /\ N = ms (ms n))) $;
+--| Phase rank of configuration `D` inside one WASM step
+def fg_rk (D N: class) (.v .r: set): wff = $ E. v E. r (D = ir_pair v r /\ fg_rkAt v r N) $;
+--| `E` is one phase rank below `D`
+def fg_dn (E D: class) (.r: set): wff = $ E. r (fg_rk E r /\ fg_rk D (ms r)) $;
+--| Obligation of `d` tracked for `S`: no UB and an outcome; each outcome jumps to a configuration tracked for `S` one
+--| phase rank lower or for its successor, or exits as the successor ends: bit 1 on a trap, bit 0 on a return of results
+--| held at `d`
 def fg_ok (M B D S: class) (d .o .e .m .k: set): wff = $ ~ yBad (ir_machine word_V (fe_prog M)) (ir_dom (fe_prog M)) d /\
-  A. o (yRun (ir_machine word_V (fe_prog M)) d o -> (E. e (yJc o e /\ (fg_in M B D S e \/ fg_in M B D (ws_next M B S) e))) \/
+  A. o (yRun (ir_machine word_V (fe_prog M)) d o ->
+    (E. e (yJc o e /\ ((fg_in M B D S e /\ fg_dn e d) \/ fg_in M B D (ws_next M B S) e))) \/
     (fe_exit word_V c1 o /\ E. m (ws_next M B S = ws_budget m \/ ws_next M B S = ws_bounds m)) \/
     (fe_exit word_V cz o /\ E. k E. m (ws_next M B S = ws_ok k m /\ fe_res M k d))) $;
+--| The general simulation from `c`: no UB or stuck configuration is reachable, and every exit is a WASM outcome of
 --| the same input (bit 1 a trap, bit 0 a return whose results are in the stack table)
 def fe_simAll (V M P B Args: class) (c .d .o .k: set): wff = $ ySafeAt (ir_machine V P) (ir_dom P) c /\
   A. d A. o (yReach (ir_machine V P) c d -> yRun (ir_machine V P) d o ->

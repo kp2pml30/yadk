@@ -6,8 +6,7 @@ import "../R3.2.3/a64/model.mm1";
 def r34b_high (M B: class): class = $ pMul (ms (r34_depth M)) B $;
 def r34b_cap (M B K: class): wff = $ paLT B (a64_pow2 K) /\ paLT (r34b_high M B) (a64_pow2 K) $;
 
-pub theorem r34b_budgetWord (M B D: class): $ fg_room M B D -> ws_w64 B $ =
-  '(Lmpd (Lsyl ordLtSuccSelf fgl_nRoomB) (sylc fg_roomW64 Lid fgl_nRoomB));
+pub theorem r34b_budgetWord (M B D: class): $ fg_room M B D -> ws_w64 B $ = 'fg_roomB64;
 --| Word bounds for the *full* mathematical sum even when the call is denied
 pub theorem r34b_sumWord (M B D U F: class): $ fg_room M B D -> fg_fnOf M F -> pNat U -> ws_le U B ->
   ws_w64 (pAdd U (ws_cost F)) $ =

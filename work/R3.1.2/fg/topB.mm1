@@ -51,7 +51,7 @@ theorem fgo_stepIn (M B D S: class) (a b: set): $ fg_hyp M B D -> fg_in M B D S 
       (list 'eord (list 'eord
         (list 'sem_eexd (list 'exp (list 'Lmpd '(Lsyl anr anr) (list 'eord
           (list 'exp (list 'Lsyl 'orl (list 'mpbid (list 'Lsyl 'fgc_inCong (list 'anwl (list 'Lsyl '(bi2i mSetEq)
-            (list 'sylc 'yJcInj '(Lsyl anl anr) jcb)))) 'anr)))
+            (list 'sylc 'yJcInj '(Lsyl anl anr) jcb)))) '(Lsyl anl anr))))
           (list 'exp (list 'Lsyl 'orr (list 'mpbid (list 'Lsyl 'fgc_inCong (list 'anwl (list 'Lsyl '(bi2i mSetEq)
             (list 'sylc 'yJcInj '(Lsyl anl anr) jcb)))) 'anr)))))))
         (list 'exp (list 'sylc 'absurd '(Lsyl fgo_exJ (Lsyl anl anr)) jcb)))

@@ -147,10 +147,22 @@ def fg_ar (M B D S d: class) (.c .k .v .fs .u .m .sp .fp .cp .w .fn .x: set): wf
 
 --| Configurations the simulation tracks for WASM state `S`
 def fg_in (M B D S d: class): wff = $ fg_rel M B D S d \/ fg_zf M B D S d \/ fg_cpy M B D S d \/ fg_ar M B D S d $;
---| Obligation of `d` tracked for `S`: no UB and an outcome; each outcome jumps to a configuration tracked for `S` or
---| its successor, or exits as the successor ends: bit 1 on a trap, bit 0 on a return of results held at `d`
+--| Rank `N` of a configuration with code value `V` and entry `R`: 0 at the return helper, 1 at any other code but the
+--| zero-fill and copy helpers, `n + 2` at those with `n` cells pending
+def fg_rkAt (V R N: class) (.a .b .n .q: set): wff =
+  $ (V = fe_aRet /\ N = mz) \/ (~ V = fe_aRet /\ ~ V = fe_aZf /\ ~ V = fe_aCp /\ N = ms mz) \/
+    (V = fe_aZf /\ E. a E. n E. q (R = ir_pair a (ir_pair n q) /\ N = ms (ms n))) \/
+    (V = fe_aCp /\ E. a E. b E. n E. q (R = ir_pair a (ir_pair b (ir_pair n q)) /\ N = ms (ms n))) $;
+--| Phase rank of configuration `D` inside one WASM step
+def fg_rk (D N: class) (.v .r: set): wff = $ E. v E. r (D = ir_pair v r /\ fg_rkAt v r N) $;
+--| `E` is one phase rank below `D`
+def fg_dn (E D: class) (.r: set): wff = $ E. r (fg_rk E r /\ fg_rk D (ms r)) $;
+--| Obligation of `d` tracked for `S`: no UB and an outcome; each outcome jumps to a configuration tracked for `S` one
+--| phase rank lower or for its successor, or exits as the successor ends: bit 1 on a trap, bit 0 on a return of results
+--| held at `d`
 def fg_ok (M B D S: class) (d .o .e .m .k: set): wff = $ ~ yBad (ir_machine word_V (fe_prog M)) (ir_dom (fe_prog M)) d /\
-  A. o (yRun (ir_machine word_V (fe_prog M)) d o -> (E. e (yJc o e /\ (fg_in M B D S e \/ fg_in M B D (ws_next M B S) e))) \/
+  A. o (yRun (ir_machine word_V (fe_prog M)) d o ->
+    (E. e (yJc o e /\ ((fg_in M B D S e /\ fg_dn e d) \/ fg_in M B D (ws_next M B S) e))) \/
     (fe_exit word_V c1 o /\ E. m (ws_next M B S = ws_budget m \/ ws_next M B S = ws_bounds m)) \/
     (fe_exit word_V cz o /\ E. k E. m (ws_next M B S = ws_ok k m /\ fe_res M k d))) $;
 

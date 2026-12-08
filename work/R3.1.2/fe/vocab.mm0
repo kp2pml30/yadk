@@ -1,4 +1,5 @@
 import "xprog.mm0";
+--| Vocabulary of the block-run lemmas: class-level cells, updates and jumps
 --| The blocks of `P` at code `C` are exactly one, of signature `S` and body `B`
 def fe_blk (P C S B: class) (.q .b: set): wff = $ A. q A. b (ir_block C q b e. P <-> q = S /\ b = B) $;
 def fe_has (P C S: class) (.b: set): wff = $ E. b ir_block C S b e. P $;

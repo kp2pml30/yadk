@@ -30,6 +30,21 @@
   "theorem fg_bndAll (M: class): $ fg_bnd M $;"
  ],
  [
+  "termGen_bits_swapped",
+  "(bit = mz /\\ fe_wRet M B Args R) \\/ (bit = u1 /\\ fe_wTrap M B Args)",
+  "(bit = u1 /\\ fe_wRet M B Args R) \\/ (bit = mz /\\ fe_wTrap M B Args)"
+ ],
+ [
+  "termGen_drops_room",
+  "fg_deep M H -> fg_room M B H ->\n    fg_stk",
+  "fg_deep M H ->\n    fg_stk"
+ ],
+ [
+  "termGen_drops_result",
+  "yExit word_V o bit) /\\ (bit = mz -> fe_res M R c)) $;",
+  "yExit word_V o bit) /\\ (bit = mz -> fe_res M R c0)) $;"
+ ],
+ [
   "extra_axiom",
   "",
   "\naxiom fe_cheat: $ fe_compile ws_xMod = fe_error $;\n"

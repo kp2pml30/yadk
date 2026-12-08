@@ -14,8 +14,9 @@ python3 -B stage.py stage
 # Template bodies equal their named SSA forms
 python3 -B asm.py fe/defs.mm1
 echo "Templates: fe/defs.mm1 bodies equal asm.py output"
-# Own modules of the final graph; sorry is never allowed, axioms are listed and fail the replay at the end
-mapfile -t own < <(python3 -B gate.py --closure r312.mm1)
+# Own modules of the final graph and of r311.mm1 (`f(1)` milestone on an explicit instance world); sorry is never
+# allowed, axioms are listed and fail the replay at the end
+mapfile -t own < <({ python3 -B gate.py --closure r312.mm1; python3 -B gate.py --closure r311.mm1; } | sort -u)
 if grep -nw sorry "${own[@]}"; then exit 1; fi
 tmp=$(grep -nw '^axiom' "${own[@]}" || true)
 [[ -z $tmp ]] || { echo "Temporary axioms in the graph:"; echo "$tmp"; }
@@ -35,6 +36,11 @@ for mode in normal stripped; do
   if grep -E 'warning|error|panicked' "$b/$mode.log"; then exit 1; fi
   awk -v m="$mode" -v n="$(stat -c %s "$b/$mode.mmb")" -v s="$start" -v e="$end" 'BEGIN { printf "%s: %d bytes, compile %.3f s\n", m, n, e - s }'
 done
+start=$EPOCHREALTIME
+taskset -c "${MC_CPU:-0}" "$T/mm0-rs" compile -W r311.mm1 "$b/r311.mmb" > "$b/r311.log" 2>&1
+end=$EPOCHREALTIME
+if grep -E 'warning|error|panicked' "$b/r311.log"; then exit 1; fi
+awk -v s="$start" -v e="$end" 'BEGIN { printf "r311.mm1 (f(1) milestone, instance world): compile %.3f s\n", e - s }'
 "$T/mm0-rs" join r312.mm0 "$b/joined.mm0"
 for mode in normal stripped; do
   start=$EPOCHREALTIME

@@ -1,4 +1,5 @@
 import "kit.mm0";
+--| States of a block run given by class literals: code phase (body `B`, environment `G`, world `w`) and argument
 --| phase (also the argument list `Q`, last first, ending in the world). The code phase ignores its argument list
 def fer_c (B G: class) (w s .p .b .g .q: set): wff = $ E. p E. b E. g E. q (ir_state p b g w q s /\ zEmpty p /\ b = B /\ g = G) $;
 def fer_a (B G Q: class) (w s .p .b .g .q: set): wff =

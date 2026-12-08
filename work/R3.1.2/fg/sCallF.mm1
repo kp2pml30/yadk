@@ -105,16 +105,18 @@ theorem fgk_cp0 {s t n sp fp cp u k w e j x: set} (G: wff s t n sp fp cp u k w e
     A. j A. x (word_below n j -> fe_cl w fe_hOS (pAdd s j) x -> fe_cl e fe_hOS (pAdd t j) x)) ->
     fg_rel M B D S (fe_cfg k sp fp cp u e)) $)
   (hasK: $ G -> fe_has (fe_prog M) k fe_S0 $) (hn0: $ G -> n = mz $): $ G -> fg_ok M B D S d $ =
-  (let ([r '(La1i mEqId)])
+  (let ([r '(La1i mEqId)] [s '(La1i ws_setSet)]
+        [rel (irt-app 'fgk_cpSpec 'hall
+          '(iand (iand hw (La1i (fgk_sameEq eqid))) (Lsyl fgk_cCbv (iald @ iald @ exp @ Lsyl fgk_below0 @
+            mpbid (Lsyl fgk_belowN (anwl hn0)) anr))))])
   (fresh (list 'fgc_okGoS
     (irt-app 'fgk_hasCp '(La1i fg_hasCp) '(La1i fgk_aCpSet) '(Lsyl fgc_w64Set ws) '(Lsyl fgc_w64Set wt)
       '(Lsyl fgc_w64Set wn) 'hrg '(La1i ws_setSet) 'hd)
     (irt-app 'fe_rCp0 '(Lsyl fg_blkCp hy) '(La1i fgk_aCpSet) (list 'mEqTrd 'hd (irt-app 'fgk_cfgCEq r r 'hn0 r r r r r))
       'ws 'wt 'hrg '(La1i ws_setSet) 'hasK)
     '(sylc fgc_cfgSet (La1i ws_setSet) hrg)
-    (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (irt-app 'fgk_cpSpec 'hall
-      '(iand (iand hw (La1i (fgk_sameEq eqid))) (Lsyl fgk_cCbv (iald @ iald @ exp @ Lsyl fgk_below0 @
-        mpbid (Lsyl fgk_belowN (anwl hn0)) anr))))))))));
+    (irt-app 'fgt_dnCp0 'hy rel 'hd s s s 'hn0 'hrg s)
+    (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl rel))))));
 --| Copy under way: one value copied, the rest pending
 theorem fgk_cp1 {s t n sp fp cp u k w e j x k1: set} (G: wff s t n sp fp cp u k w e j x k1) (M B D S: class) (d: set)
   (hy: $ G -> fg_hyp M B D $) (isS: $ G -> ws_isSet S $) (lv: $ G -> ws_live S $)
@@ -177,6 +179,8 @@ theorem fgk_cp1 {s t n sp fp cp u k w e j x k1: set} (G: wff s t n sp fp cp u k 
       (A 'hw) (A 'wt) '(Lsyl anr anr)
       (irt-app 'fgk_cfgCSet '(La1i fgk_aCpSet) (A '(Lsyl fgc_w64Set ws1)) (A '(Lsyl fgc_w64Set wt1)) '(La1i ws_setSet)
         (rg 1) (rg 2) (rg 3) (rg 4) '(La1i ws_setSet))
+      (A (irt-app 'fgt_dnCp1 'hd '(La1i ws_setSet) '(La1i ws_setSet) '(La1i ws_setSet) 'hrg '(La1i ws_setSet)
+        '(Lsyl fgc_w64Set ws1) '(Lsyl fgc_w64Set wt1) 'nk1 'hn1))
       (list 'exp (list 'exp (list 'exp (list 'mpbird '(Lsyl fgc_inCong anr) (list 'Lsyl 'orl (list 'Lsyl 'orr CPY))))))))))));
 theorem fgk_cpK {s t n sp fp cp u k w e j x: set} (M B D S: class) (d: set):
   $ (fg_hyp M B D /\ (ws_isSet S /\ ws_live S)) /\ (d = fe_cfgC fe_aCp s t n sp fp cp u k w /\

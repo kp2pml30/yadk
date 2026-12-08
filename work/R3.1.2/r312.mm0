@@ -1,3 +1,4 @@
 import "fg/top.mm0";
 import "fg/bnd.mm0";
 import "fg/xre.mm0";
+import "fg/term.mm0";

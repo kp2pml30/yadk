@@ -98,7 +98,8 @@ theorem fgc_retFrm {c k v ls fs u m sp fp cp w fn cb g z bt a j: set}
       '(mEqTrd (La1i ws_getLabels) hls))
     (have 'hnx $ G -> ws_next M B S = ws_return k fs m $
       '(mEqTrd hnx0 (mEqTrd (Lsyl ws_ifT hl0) (La1i (ws_returnEq ws_getStack ws_getFrames ws_getMem)))))
-    (fresh '(fgc_okGoS hhas hrun (sylc fgc_cfgSet (La1i fgc_aRetSet) hrg) @ Lsyl orr @
+    (fresh '(fgc_okGoS hhas hrun (sylc fgc_cfgSet (La1i fgc_aRetSet) hrg)
+      (Lmpd hrg @ Lmpd hd @ Lmpd hsub @ Lsyl fgt_dnRet hH) @ Lsyl orr @
       fgc_arI hS hls hw hrg hfs hF hL hX hsg hsp ha hj hnx))));
 
 --| `return` at a label: pop it, `return` again with the operands above the outer ones

@@ -1,4 +1,4 @@
-import "sCtlB.mm1";
+import "termRk.mm1";
 
 --| Generic obligation of a block run that exits 0 with the results of a WASM return
 theorem fgc_exitNotU (X: class) (o: set): $ fe_exit word_V X o -> ~ yU o $ =
@@ -156,17 +156,17 @@ theorem fgc_endLbl {c k v ls fs u m sp fp cp w fn cb g z bt a p g2 z2 cp2 bt2 t 
       '(Lsyl fgr_sndSet (La1i ws_setSet)) 'hnx 'hw 'hrg2 'hact))
     (fresh '(fgc_okGo hhas hrun (sylc fgc_cfgSet hAfs hrg2) (Lsyl orl @ Lsyl orl @ Lsyl orl hrel))));
 
---| Generic obligation of a block run that jumps to one configuration tracked for the same state
+--| Generic obligation of a block run that jumps to one configuration tracked for the same state, one rank lower
 theorem fgc_okGoS {o: set} (G: wff) (M B D S C: class) (d: set)
   (hh: $ G -> yHas (ir_dom (fe_prog M)) d $) (hr: $ G -> (yRun (ir_den word_V (fe_prog M)) d o <-> fe_go o C) $)
-  (hc: $ G -> ws_isSet C $) (hS: $ G -> fg_in M B D S C $): $ G -> fg_ok M B D S d $ =
+  (hc: $ G -> ws_isSet C $) (hdn: $ G -> fg_dn C d $) (hS: $ G -> fg_in M B D S C $): $ G -> fg_ok M B D S d $ =
   (focus
     (have 'hm $ G -> A. o (yRun (ir_machine word_V (fe_prog M)) d o <-> fe_go o C) $
       '(iald @ bitrd (La1i @ ax_mp fe_validProg fe_machRun) hr))
     (fresh '(iand (sem_orN (sem_orN (Lsyl notnot1 hh) (nexd @ sylibr notan2 @ syld (bi1d @ Lsyl eal hm) (La1i fek_goNotU)))
         (Lsyl notnot1 @ Lmpd (Lsyl fgc_goEx hc) @ eximd @ bi2d @ Lsyl eal hm))
       (iald @ syld (bi1d @ Lsyl eal hm) @ syl6 (Lsyl orl orl) @ fgc_goJ @ exp @ Lsyl orl @
-        mpbird (Lsyl fgc_inCong anr) (anwl hS)))));
+        iand (mpbird (Lsyl fgc_inCong anr) (anwl hS)) (mpbird (Lsyl fgt_dnCong anr) (anwl hdn))))));
 
 --| The frame record of the top frame sits right below the control base of its activation
 theorem fgc_predI (X Cb: class) (w: set): $ pNat X -> Cb = ms X -> fe_cl w fe_hK X c2 ->
@@ -278,7 +278,8 @@ theorem fgc_endFrm {c k v ls fs u m sp fp cp w fn cb g z bt a p: set}
     (have 'haz '(mEqTrd ha hz))
     (have 'hre '(Lsyl ws_appEmptyR (Lsyl fg_tysSeq htr)))
     (fresh '(Lmpd (fgl_fEx1 (La1i (fg_tysSet fg_tysEmpty)) anr) @ sem_eexd @ exp @
-      fgc_okGoS (anwl hhas) (anwl hrun) (anwl (sylc fgc_cfgSet (La1i fgc_aRetSet) hrg)) @ Lsyl orr @
+      fgc_okGoS (anwl hhas) (anwl hrun) (anwl (sylc fgc_cfgSet (La1i fgc_aRetSet) hrg))
+        (anwl (Lmpd hrg @ Lmpd hd2 @ Lmpd (La1i fg_subEnd) @ Lsyl fgt_dnRet hH)) @ Lsyl orr @
         fgc_arI (anwl hS) (anwl hls) (anwl hw) (anwl hrg) (anwl hfs) (anwl hF) (anwl hL) (anwl hX) (anwl hsg) (anwl hsp)
           (mEqTrd (anwl haz) (opsSym (mEqTrd (sylc ws_appEq (La1i mEqId) anr) (anwl hre))))
           (mpbird (Lsyl fgc_tysC anr) (La1i fg_tysEmpty)) (anwl hnx)))));
