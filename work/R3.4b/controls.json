@@ -1,4 +1,8 @@
 [
   ["signed-or-swapped", "r34b_deny", "paLT B (pAdd U (ws_cost F))", "paLT (pAdd U (ws_cost F)) B"],
-  ["sum-loses-cost", "r34b_addExact", "x = pAdd U (ws_cost F)", "x = U"]
+  ["sum-loses-cost", "r34b_addExact", "x = pAdd U (ws_cost F)", "x = U"],
+  ["exit-status-forgotten", "bkt_termOf", "bkB_nativeExit Y p r bit", "bkB_nativeExit Y p r mz"],
+  ["range-premise-dropped", "bkt_termOf", "-> bkB_range L D c0 ->", "->"],
+  ["start-reaches-later-block", "bkt_start", "bkt_ent L D c0 Y p r tr c0", "bkt_ent L D c0 Y p r tr w"],
+  ["exit-node-of-other-arg", "bkt_stepExit", "bk_node L j M T = ir_exit x", "bk_node L j M T = ir_exit o"]
 ]

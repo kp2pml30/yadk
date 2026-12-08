@@ -1,0 +1,92 @@
+import "../R3.4a/a64fwdRun.mm0";
+import "a64fwdDiff.mm0";
+--| `s` is reachable inside the block entered at its actual typed entry `c`
+def bkB_ready (P: class) (c s .v .e .sig .b .s0: set): wff =
+  $ E. v E. e E. sig E. b E. s0 ((zOp v e c /\ ir_block v sig b e. P /\ ir_typed word_V P e sig) /\
+    (ir_start b e s0 /\ yReach (ir_int word_V P) s0 s)) $;
+--| `s` is ready to apply a table `get` or `set` with index `i`; the collected list holds the last operand first
+def bkB_index (s i .p .b .g .w .q .k .t .h .v: set): wff =
+  $ E. p E. b E. g E. w E. q E. k E. t E. h (ir_state p b g w q s /\ yT1 p /\
+    ((b = ir_pair cz (ir_kOp (ir_fGet t) k) /\ q = ir_l3 i h w) \/
+     (b = ir_pair cz (ir_kEff (ir_eSet t) k) /\ E. v q = ir_pair v (ir_l3 i h w)))) $;
+--| Every table index the source applies after `c0` is in the finite prefix of `2^K` cells
+def bkB_range (L D: class) (c0 .c .s .i: set): wff =
+  $ A. c A. s A. i (yReach (bk_mach L) c0 c -> bkB_ready (bk_prog L) c s ->
+    bkB_index s i -> word_below (bk_ncell D) i) $;
+--| The image, started at rip `p` and bank `r`, makes the Linux `exit` call with status `bit` and emits nothing
+def bkB_nativeExit (Y: class) (p r bit .tr: set): wff = $ E. tr (zEmpty tr /\ a64_run Y p r tr bit) $;
+--| Native position at the entry of block `J`, configuration `c`, with entry `g`, world `w`, start state `s`, memory `m`
+def bkt_at (L D: class) (c0 c J g w s m .v .b: set): wff =
+  $ (word_below (bk_nb L) J /\ E. v (v = bk_bv L J /\ zOp v g c)) /\
+    (E. b (b = bk_body L J /\ ir_start b g s) /\ (bk_mem L D m /\ bk_here L D c0 J mz mz g w s m)) $;
+--| The run from rip `p`, bank `r`, trace `tr` reaches the native entry of the source configuration `c`
+def bkt_ent (L D: class) (c0: set) (Y: class) (p r tr c .j .g .w .s .k .m: set): wff =
+  $ E. j E. g E. w E. s E. k E. m (a64f_seen Y p r tr (bk_addr (bk_bs L j)) k m /\ bkt_at L D c0 c j g w s m) $;
+--| Native position at slot `K`: node `(j, M, T)` in phase 0 with source state `s`, reached in the block entered at `c`
+def bkt_node (L D: class) (c0: set) (Y: class) (p r tr c s: set) (K: class) (.j .M .T .g .w .b .m: set): wff =
+  $ E. j E. M E. T E. g E. w E. b E. m ((((word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) /\
+      word_below (bk_gl L j M) T) /\ (K = bk_idx L j M T mz /\ ((pNat K /\ pNat (bk_total L)) /\ paLT K (bk_total L)))) /\
+    (a64f_seen Y p r tr (bk_addr K) b m /\ ((bk_mem L D m /\ bk_here L D c0 j M T g w s m) /\ bkB_ready (bk_prog L) c s))) $;
+--| What a run reaching outcome `o` of the current block owes: the native entry of a jump target, the native `exit`
+def bkt_goal (L D: class) (c0: set) (Y: class) (p r tr o .d .bit: set): wff =
+  $ A. d (yJc o d -> bkt_ent L D c0 Y p r tr d) /\ A. bit (yExit word_V o bit -> zEmpty tr -> a64_run Y p r tr bit) $;
+def bkt_q (L D: class) (c0: set) (Y: class) (p r tr: set) (K: class) (.c .s .o: set): wff =
+  $ A. c A. s A. o (yReach (bk_mach L) c0 c -> bkt_node L D c0 Y p r tr c s K -> ir_out word_V (bk_prog L) s o ->
+    bkt_goal L D c0 Y p r tr o) $;
+theorem bkt_mkNode (L D: class) (c0: set) (Y: class) (p r tr c s j: set) (M T: class) {g w b m: set}:
+  $ bk_ok L D -> word_below (bk_nb L) j -> pNat M /\ paLT M (ms (bk_n L j)) -> pNat T /\ paLT T (bk_gl L j M) ->
+    a64f_seen Y p r tr (bk_addr (bk_idx L j M T mz)) b m -> bk_mem L D m -> bk_here L D c0 j M T g w s m ->
+    bkB_ready (bk_prog L) c s -> bkt_node L D c0 Y p r tr c s (bk_idx L j M T mz) $;
+theorem bkt_entNode (L D: class) (c0: set) (Y: class) (p r tr c o: set) {s k: set}: $ bk_ok L D ->
+  bkt_ent L D c0 Y p r tr c -> yRun (bk_mach L) c o ->
+  E. s E. k (bkt_node L D c0 Y p r tr c s k /\ ir_out word_V (bk_prog L) s o) $;
+theorem bkt_close (G: wff) (L D: class) (c0: set) (Y: class) (p r tr bit: set) {o k k2 c s: set}
+  (ok: $ G -> bk_ok L D $) (start: $ G -> bkt_ent L D c0 Y p r tr c0 $)
+  (step: $ G -> yReach (bk_mach L) c0 c -> bkt_node L D c0 Y p r tr c s k -> ir_out word_V (bk_prog L) s o ->
+    A. k2 (paLT k k2 -> bkt_q L D c0 Y p r tr k2) -> bkt_goal L D c0 Y p r tr o $):
+  $ G -> bk_exits L c0 bit -> zEmpty tr -> a64_run Y p r tr bit $;
+--| Instruction steps in deduction form, from the slot octets of the image
+theorem bkt_moveD (M P R G V: class): $ bk_slot M P (bk_eMovI G V) -> pNat G -> paLT G u10 -> pNat V ->
+  a64_ins M P R (pAdd P bk_ten) (x_put R G V) M $;
+theorem bkt_adv (I P R M N S W: class) (p r: set) {tr: set}: $ a64_ins M P R N S W -> ir_isSet N -> ir_isSet S -> ir_isSet W ->
+  a64f_seen I p r tr P R M -> a64f_seen I p r tr N S W $;
+--| The loaded image runs its entry `mov rax, 0` and stands at the native entry of the source start
+theorem bkt_start (L D Y: class) (c0 w p r: set) {tr: set}: $ bk_compile L D = bk_okv Y -> bk_init L D c0 w -> a64_start Y p ->
+  bkt_ent L D c0 Y p r tr c0 $;
+--| The premises of `bk_term` used by the native construction
+def bkt_pre (L D Y: class) (c0 w p: set): wff = $ ((bk_compile L D = bk_okv Y /\ bk_init L D c0 w) /\ a64_start Y p) /\
+  (ySafeAt (bk_mach L) (ir_dom (bk_prog L)) c0 /\ bkB_range L D c0) $;
+--| `bk_term` from the step of one node: the remaining obligation is `step`, one case per backend template
+theorem bkt_termOf (L D Y: class) (c0 w p r bit: set) {tr o k k2 c s: set}
+  (step: $ bkt_pre L D Y c0 w p -> yReach (bk_mach L) c0 c -> bkt_node L D c0 Y p r tr c s k ->
+    ir_out word_V (bk_prog L) s o -> A. k2 (paLT k k2 -> bkt_q L D c0 Y p r tr k2) -> bkt_goal L D c0 Y p r tr o $):
+  $ bk_compile L D = bk_okv Y -> bk_init L D c0 w -> a64_start Y p -> x_state Y p r ->
+    ySafeAt (bk_mach L) (ir_dom (bk_prog L)) c0 -> bkB_range L D c0 -> bk_exits L c0 bit -> bkB_nativeExit Y p r bit $;
+theorem bkt_slotQ (L D: class) (m j M T: set) (Q E: class): $ bk_ok L D -> bk_mem L D m ->
+  word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> pNat Q ->
+  paLT Q (bk_size L j M T) -> bk_ins L D j M T Q E -> bk_slot m (bk_addr (bk_idx L j M T Q)) E $;
+theorem bkt_nopD (M P E J R: class): $ bk_slot M P E -> pNat P -> pNat J -> paLT J bk_ten -> x_at E J = bk_nopB ->
+  a64_ins M (pAdd P J) R (pAdd (pAdd P J) u1) R M $;
+theorem bkt_sysD (M P R B: class): $ bk_slot M P bk_eSys -> pNat P -> x_reg R x_rax = x_exitNr -> x_reg R x_rdi = B ->
+  B = mz \/ B = u1 -> x_exitStep M P R B $;
+theorem bkt_endD (I P R M B: class) (p r bit: set) {tr: set}: $ x_exitStep M P R B -> a64f_seen I p r tr P R M ->
+  zEmpty tr -> bit = B -> a64_run I p r tr bit $;
+theorem bkt_dispD (M P O G A: class): $ bk_slot M P (bk_eAbs O G A) -> pNat A -> paLT A u80000000 -> a64_d32 M P = A $;
+theorem bkt_absD (M P O G A: class): $ bk_slot M P (bk_eAbs O G A) -> pNat O -> a64_low G -> pNat A -> paLT A u80000000 ->
+  a64_absOp M P O G $;
+theorem bkt_loadD (M P R G A V: class): $ bk_slot M P (bk_eLd G A) -> a64_low G -> pNat A -> paLT A u80000000 -> pNat V ->
+  a64_rd M A V -> a64_ins M P R (pAdd P u8) (x_put R G V) M $;
+theorem bkt_storeD (M P R G A W: class): $ bk_slot M P (bk_eSt G A) -> a64_low G -> pNat A -> paLT A u80000000 ->
+  a64_wr M A (x_reg R G) W -> a64_ins M P R (pAdd P u8) R W $;
+def bkt_nops (E J: class) (.a: set): wff = $ A. a (pNat a -> ~ paLT a J -> paLT a bk_ten -> x_at E a = bk_nopB) $;
+theorem bkt_pads (I: class) (p r: set) {tr: set} (M P E R J N: class): $ bk_slot M P E -> pNat P -> ir_isSet R ->
+  ir_isSet M -> pNat J -> pNat N -> pAdd J N = bk_ten -> bkt_nops E J -> a64f_seen I p r tr (pAdd P J) R M ->
+  a64f_seen I p r tr (pAdd P bk_ten) R M $;
+theorem bkt_nextSlot (L D: class) (j M T: set) (Q: class): $ bk_src L D -> word_below (bk_nb L) j ->
+  word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> pNat Q -> pNat (bk_idx L j M T Q) ->
+  pAdd (bk_addr (bk_idx L j M T Q)) bk_ten = bk_addr (bk_idx L j M T (ms Q)) $;
+--| Template `exit`: load the bit into rdi, `mov rax, 60`, `syscall`; every outcome of the source state is that exit
+theorem bkt_stepExit (L D: class) (c0: set) (Y: class) (p r: set) {tr: set} (j M T g w s b m: set) {x: set} (o: set):
+  $ bk_ok L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T ->
+    a64f_seen Y p r tr (bk_addr (bk_idx L j M T mz)) b m -> bk_mem L D m -> bk_here L D c0 j M T g w s m ->
+    bk_node L j M T = ir_exit x -> ir_out word_V (bk_prog L) s o -> bkt_goal L D c0 Y p r tr o $;
