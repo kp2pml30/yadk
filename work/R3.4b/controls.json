@@ -4,5 +4,13 @@
   ["exit-status-forgotten", "bkt_termOf", "bkB_nativeExit Y p r bit", "bkB_nativeExit Y p r mz"],
   ["range-premise-dropped", "bkt_termOf", "-> bkB_range L D c0 ->", "->"],
   ["start-reaches-later-block", "bkt_start", "bkt_ent L D c0 Y p r tr c0", "bkt_ent L D c0 Y p r tr w"],
-  ["exit-node-of-other-arg", "bkt_stepExit", "bk_node L j M T = ir_exit x", "bk_node L j M T = ir_exit o"]
+  ["exit-node-of-other-arg", "bkt_stepExit", "bk_node L j M T = ir_exit x", "bk_node L j M T = ir_exit o"],
+  ["add-next-node-too-early", "bkt_stepAdd", "bkt_q L D c0 Y p r tr (bk_idx L j M T u4)", "bkt_q L D c0 Y p r tr (bk_idx L j M T u2)"],
+  ["store-into-cell-zero", "bkt_storeW", "a64_wr m (bk_ca L C) V", "a64_wr m (bk_ca L mz) V"],
+  ["binary-walk-skips-args", "bkt_rOp2", "q = ir_l3 b a w", "q = ir_l3 a b w"],
+  ["sub-stores-sum", "bkt_segSub", "a64_wrap (pAdd vb V) = va ->", "a64_wrap (pAdd va vb) = V ->"],
+  ["get-range-on-table-arg", "bkt_getIdx", "word_below (bk_ncell D) b $", "word_below (bk_ncell D) a $"],
+  ["addr-without-block", "bkt_stepAddr", "-> E. vb ir_block v q vb e. bk_prog L ->", "->"],
+  ["eq-taken-stores-zero", "bkt_segEqT", "a64_wr m (bk_ca L (bk_en L j M T)) u1", "a64_wr m (bk_ca L (bk_en L j M T)) mz"],
+  ["branch-then-arm-forgotten", "bkt_stepBr", "bkt_q L D c0 Y p r tr (bk_idx L j M u1 mz) ->", "bkt_q L D c0 Y p r tr (bk_idx L j (ms M) mz mz) ->"]
 ]
