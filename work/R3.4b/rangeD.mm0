@@ -1,0 +1,5 @@
+import "rangeA.mm0";
+--| The range (B1.C `r34b_range`): the source run of an accepted invocation applies only indices below `2^K`
+theorem r34b_range (M Args B K: class) (c0 w: set): $ r34b_input M Args B K -> r34b_cap M B K ->
+  bk_init (r34_blocks M) (r34_data M Args B K) c0 w -> fe_world word_V (fe_prog M) B w -> fe_entry M Args c0 w ->
+  bkB_range (r34_blocks M) (r34_data M Args B K) c0 $;

@@ -24,5 +24,11 @@
   ["term-drops-range", "bk_term", "bkB_range L D c0 -> ", ""],
   ["term-drops-exits", "bk_term", "bk_exits L c0 bit ->", ""],
   ["term-other-status", "bk_term", "bkB_nativeExit Y p r bit", "bkB_nativeExit Y p r mz"],
-  ["jump-goal-of-other-outcome", "bkt_stepJmp", "bkt_goal L D c0 Y p r tr o", "bkt_goal L D c0 Y p r tr s"]
+  ["jump-goal-of-other-outcome", "bkt_stepJmp", "bkt_goal L D c0 Y p r tr o", "bkt_goal L D c0 Y p r tr s"],
+  ["range-drops-input", "r34b_range", "r34b_input M Args B K -> ", ""],
+  ["range-drops-cap", "r34b_range", "r34b_cap M B K ->", ""],
+  ["range-drops-init", "r34b_range", "bk_init (r34_blocks M) (r34_data M Args B K) c0 w -> ", ""],
+  ["range-drops-world", "r34b_range", "fe_world word_V (fe_prog M) B w -> ", ""],
+  ["range-drops-entry", "r34b_range", "fe_entry M Args c0 w ->", ""],
+  ["range-cap-for-larger-K", "r34b_range", "r34b_cap M B K", "r34b_cap M B (ms K)"]
 ]

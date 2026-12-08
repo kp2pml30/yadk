@@ -1,4 +1,4 @@
--- R3.4b: budget comparison facts, forward native instruction steps and backend progress
+-- R3.4b: budget comparison facts, forward native instruction steps, backend progress and template table ranges
 import "budget.mm1";
 import "a64fwdDiff.mm1";
 import "bkt.mm1";
@@ -7,3 +7,4 @@ import "bktMem.mm1";
 import "bktLt.mm1";
 import "bktTerm.mm1";
 import "bktJmp.mm1";
+import "rangeD.mm1";

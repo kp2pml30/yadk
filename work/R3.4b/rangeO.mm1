@@ -1,0 +1,233 @@
+import "range.mm1";
+
+--| The per-configuration obligation, by the kind of tracked configuration
+do {
+  --| `fer_last` of a literal of `n` set variables ending in `cz`, the last one the world
+  (def (rgLastL n) (if {n = 1} '(La1i fer_lastOne)
+    (list 'fer_lastCons '(La1i ir_setIsSet) '(La1i ir_setIsSet) (list 'La1i (hd (rgSetL {n - 2}))) (rgLastL {n - 1}))))
+  (def (rgo-pj n i) (irt-pj n i))
+};
+--| Window facts of a tracked helper configuration
+theorem rg_winZfOf (B V: class) (a: set) {p1 n1 x1 y1 z1 u1 k1 w1: set}: $ ir_isSet V ->
+  a = fe_cfgZ V p1 n1 x1 y1 z1 u1 k1 w1 -> rg_win B a -> ws_le (pAdd p1 n1) B /\ ~ k1 = fe_aRet $ =
+  (fresh '(exp @ exp @ !! ir_use v1 (Lsyl anl anl) @
+    Lmpd (sylc ir_eqtr (Lsyl anlr anl) (sylc ir_pairEq (Lsyl ir_eqcom anr) (La1i mEqId))) @
+    Lsyl (!! eal w1) @ Lsyl (!! eal k1) @ Lsyl (!! eal u1) @ Lsyl (!! eal z1) @ Lsyl (!! eal y1) @ Lsyl (!! eal x1) @
+    Lsyl (!! eal n1) @ Lsyl (!! eal p1) @ Lsyl (!! eal v1) @ Lsyl anll @ Lsyl anr anl));
+theorem rg_winCpOf (B V: class) (a: set) {s1 t1 n1 x1 y1 z1 u1 k1 w1: set}: $ ir_isSet V ->
+  a = fe_cfgC V s1 t1 n1 x1 y1 z1 u1 k1 w1 -> rg_win B a -> ws_le (pAdd s1 n1) B /\ ~ k1 = fe_aRet $ =
+  (fresh '(exp @ exp @ !! ir_use v1 (Lsyl anl anl) @
+    Lmpd (sylc ir_eqtr (Lsyl anlr anl) (sylc ir_pairEq (Lsyl ir_eqcom anr) (La1i mEqId))) @
+    Lsyl (!! eal w1) @ Lsyl (!! eal k1) @ Lsyl (!! eal u1) @ Lsyl (!! eal z1) @ Lsyl (!! eal y1) @ Lsyl (!! eal x1) @
+    Lsyl (!! eal n1) @ Lsyl (!! eal t1) @ Lsyl (!! eal s1) @ Lsyl (!! eal v1) @ Lsyl anlr @ Lsyl anr anl));
+theorem rg_winRetOf (B: class) (a: set) {p1 x1 y1 z1 w1: set}: $ a = fe_cfg fe_aRet p1 x1 y1 z1 w1 -> rg_win B a ->
+  ws_le p1 B $ =
+  (fresh '(exp @ Lmpd anl @ Lsyl (!! eal w1) @ Lsyl (!! eal z1) @ Lsyl (!! eal y1) @ Lsyl (!! eal x1) @
+    Lsyl (!! eal p1) @ Lsyl anr anr));
+--| One step of a helper loop: `p + 1`, `n - 1` keep `p + n`; `p` is below `M2`
+theorem rga_arith (G: wff) (P Nn B M2: class) (nP: $ G -> pNat P $) (nN: $ G -> pNat Nn $) (ne: $ G -> ~ Nn = mz $)
+  (le: $ G -> ws_le (pAdd P Nn) B $) (lt: $ G -> paLT B M2 $) (wpn: $ G -> ws_w64 (pAdd P Nn) $):
+  $ G -> ws_w64 (pAdd P c1) /\ pAdd (ws_pred Nn) c1 = Nn /\ ws_w64 (ws_pred Nn) /\ paLT P M2 /\
+    ws_le (pAdd (pAdd P c1) (ws_pred Nn)) B $ =
+  (focus
+    (have 'pe $ G -> Nn = ms (ws_pred Nn) /\ pNat (ws_pred Nn) $ '(sylc fgc_predE nN ne))
+    (have 'nm $ G -> pNat (ws_pred Nn) $ '(Lsyl anr pe))
+    (have 's1 $ G -> pAdd (ws_pred Nn) c1 = Nn $
+      '(mEqTrd (sylc pAddS nm (La1i pZeroNat)) @ mEqTrd (Tsuceqd (Lsyl pAdd0 nm)) (opsSym (Lsyl anl pe))))
+    (have 'p1 $ G -> pAdd P c1 = ms P $ '(mEqTrd (sylc pAddS nP (La1i pZeroNat)) (Tsuceqd (Lsyl pAdd0 nP))))
+    (have 'sm $ G -> ms (pAdd P (ws_pred Nn)) = pAdd P Nn $
+      '(opsSym @ mEqTrd (Taddeq2d (Lsyl anl pe)) (sylc pAddS nP nm)))
+    (have 'eq $ G -> pAdd (pAdd P c1) (ws_pred Nn) = pAdd P Nn $
+      '(mEqTrd (Lsyl Taddeq1 p1) @ mEqTrd (DaddS1 nP nm) sm))
+    (have 'nPN $ G -> pNat (pAdd P Nn) $ '(sylc pAddNat nP nN))
+    (have 'ltP $ G -> paLT P (pAdd P Nn) $ '(mpbid (Lsyl ordLtCongR sm) (fgl_nLeAdd nP nm)))
+    (have 'w1 $ G -> ws_w64 (pAdd P c1) $
+      '(mpbird (Lsyl fga_w64Cong p1) @ Lmpd wpn @ Lmpd (mpbird (sylc ordSucc nP nPN) ltP) @
+        Lsyl fgc_w64Le (Lsyl pSuccNat nP)))
+    (have 'wN $ G -> ws_w64 Nn $ '(Lmpd wpn @ Lmpd (fgl_nLeAddL nP nN) @ Lsyl fgc_w64Le nN))
+    (have 'wm $ G -> ws_w64 (ws_pred Nn) $
+      '(Lmpd wN @ Lmpd (Lmpd (Lsyl ordLtSuccSelf nN) @
+          Lmpd (mpbid (Lsyl ordLtCongR (opsSym (Lsyl anl pe))) (Lsyl ordLtSuccSelf nm)) @ Lsyl ordTrans nm) @
+        Lsyl fgc_w64Le nm))
+    (have 'ltM $ G -> paLT P M2 $
+      '(Lmpd lt @ Lmpd (fgl_nLtLe nP (sylc fgl_leNatR nPN le) ltP le) @ Lsyl ordTrans nP))
+    (fresh '(iand (iand (iand (iand w1 s1) wm) ltM) (mpbird (Lsyl rg_leCong eq) le))));
+do {
+  (def rgoSZf '(ir_pairIsSet ir_czIsSet ir_n1IsSet))
+  (def rgoSCp '(ir_pairIsSet ir_czIsSet ir_n2IsSet))
+};
+--| Zero fill: from its registers and window
+theorem rgo_zfIn (G: wff) (M B N: class) (a p n sp fp cp u k w: set)
+  (hb: $ G -> fe_blk (fe_prog M) fe_aZf fe_sZf fe_tZf $) (hn: $ G -> paLT B N $)
+  (he: $ G -> a = fe_cfgZ fe_aZf p n sp fp cp u k w $) (hr: $ G -> fe_regs sp fp cp u $) (hp: $ G -> ws_w64 p $)
+  (hq: $ G -> ws_w64 n $) (hpn: $ G -> ws_w64 (pAdd p n) $) (hle: $ G -> ws_le (pAdd p n) B $)
+  (hk: $ G -> ~ k = fe_aRet $): $ G -> rgo_blk word_V (fe_prog M) N B a $ =
+  (begin
+    (def (g x) (list 'Lsyl x 'anll))
+    (def AR (list 'rga_arith (list 'Lsyl 'anl (g 'hp)) (list 'Lsyl 'anl (g 'hq)) 'anr (g 'hle) (g 'hn) (g 'hpn)))
+    (def (ar i) (list 'Lsyl (irt-pj 5 i) AR))
+    (def C0 (rgApp 'rgt_zf0 (g 'hp) (g 'hq) 'anr (g 'hr) '(La1i ir_setIsSet) (g 'hk) 'anlr))
+    (def C1 (rgApp 'rgt_zf1 (g 'hp) (g 'hq) 'anr (g 'hr) '(La1i ir_setIsSet) '(La1i mEqId) (ar 1) (ar 2) (ar 3) (ar 4)
+      (ar 5) (g 'hk) 'anlr))
+    (fresh (list 'rgo_blkOf 'hb 'he (list 'La1i rgoSZf) (list 'La1i (hd (rgSetL 8))) (rgLastL 8)
+      (list 'exp (list 'casesda C0 C1)))));
+theorem rgo_zf (M B D N S: class) (a: set): $ fe_blk (fe_prog M) fe_aZf fe_sZf fe_tZf -> paLT B N -> fg_zf M B D S a ->
+  rg_win B a -> rgo_blk word_V (fe_prog M) N B a $ =
+  (begin
+    (def (b i) (list 'Lsyl (irt-pj 7 i) 'anr)) (def (c x) (list 'Lsyl x 'anl))
+    (def ZW (rgApp 'rg_winZfOf (list 'La1i rgoSZf) (b 1) (c 'anr)))
+    (fresh (list 'exp (list 'exp (list 'exp (list 'Lmpd '(Lsyl anr anlr) (rgEexs '(zp zn zsp zfp zcp zu zk zw) (list 'exp
+      (list 'rgo_zfIn (c 'an3l) (c 'anllr) (b 1) (b 3) (b 4) (b 5) (b 6) (list 'Lsyl 'anl ZW) (list 'Lsyl 'anr ZW))))))))));
+--| Copy: from its registers and window
+theorem rgo_cpIn (G: wff) (M B N: class) (a s t n sp fp cp u k w: set)
+  (hb: $ G -> fe_blk (fe_prog M) fe_aCp fe_sCp fe_tCp $) (hn: $ G -> paLT B N $)
+  (he: $ G -> a = fe_cfgC fe_aCp s t n sp fp cp u k w $) (hr: $ G -> fe_regs sp fp cp u $) (hs: $ G -> ws_w64 s $)
+  (ht: $ G -> ws_w64 t $) (hq: $ G -> ws_w64 n $) (hsn: $ G -> ws_w64 (pAdd s n) $) (hts: $ G -> ws_le t s $)
+  (hle: $ G -> ws_le (pAdd s n) B $) (hk: $ G -> ~ k = fe_aRet $): $ G -> rgo_blk word_V (fe_prog M) N B a $ =
+  (begin
+    (def (g x) (list 'Lsyl x 'anll))
+    (def AR (list 'rga_arith (list 'Lsyl 'anl (g 'hs)) (list 'Lsyl 'anl (g 'hq)) 'anr (g 'hle) (g 'hn) (g 'hsn)))
+    (def (ar i) (list 'Lsyl (irt-pj 5 i) AR))
+    (def TLT (list 'fgl_nLeLt (list 'Lsyl 'anl (g 'ht)) (list 'Lsyl 'anl (g 'hs)) (g 'hts) (ar 4)))
+    (def C0 (rgApp 'rgt_cp0 (g 'hs) (g 'ht) (g 'hq) 'anr (g 'hr) '(La1i ir_setIsSet) (g 'hk) 'anlr))
+    (def C1 (rgApp 'rgt_cp1 (g 'hs) (g 'ht) (g 'hq) 'anr (g 'hr) '(La1i ir_setIsSet) '(La1i mEqId) (ar 1) (ar 2) (ar 3)
+      (ar 4) TLT (ar 5) (g 'hk) 'anlr))
+    (fresh (list 'rgo_blkOf 'hb 'he (list 'La1i rgoSCp) (list 'La1i (hd (rgSetL 9))) (rgLastL 9)
+      (list 'exp (list 'casesda C0 C1)))));
+theorem rgo_cp (M B D N S: class) (a: set): $ fe_blk (fe_prog M) fe_aCp fe_sCp fe_tCp -> paLT B N -> fg_cpy M B D S a ->
+  rg_win B a -> rgo_blk word_V (fe_prog M) N B a $ =
+  (begin
+    (def (b i) (list 'Lsyl (irt-pj 9 i) 'anr)) (def (c x) (list 'Lsyl x 'anl))
+    (def ZW (rgApp 'rg_winCpOf (list 'La1i rgoSCp) (b 1) (c 'anr)))
+    (fresh (list 'exp (list 'exp (list 'exp (list 'Lmpd '(Lsyl anr anlr) (rgEexs '(cs ct cn csp cfp ccp cu ck cw) (list 'exp
+      (list 'rgo_cpIn (c 'an3l) (c 'anllr) (b 1) (b 3) (b 4) (b 5) (b 6) (b 7) (b 8) (list 'Lsyl 'anl ZW)
+        (list 'Lsyl 'anr ZW))))))))));
+--| A reachable code is not the return helper
+theorem rgo_neRet (M B D C: class): $ fg_hyp M B D -> C e. fe_sub M -> ~ C = fe_aRet $ =
+  '(exp @ mtd (Lsyl anr (Lsyl fg_helperOut anl)) (exp @ mpbid (Lsyl ir_elCong anr) (Lsyl anr anl)));
+theorem rgo_fercC (B B2 G: class) (w s: set): $ B = B2 -> (fer_c B G w s <-> fer_c B2 G w s) $ =
+  (fresh (ws-cw '(fer_c B G w s) 'B));
+theorem rgo_stackW (T K: class) (sp w: set): $ fe_stack T K sp w -> ws_w64 sp $ =
+  (fresh '(eori (Lsyl (mpbird (Lsyl fga_w64Cong anr) (La1i fer_w64z)) Lid)
+    (!! eex h @ !! eex z @ !! eex x @ mpbird (Lsyl fga_w64Cong anllr) (La1i fer_w64u))));
+do {
+  (def rgoS0 '(ir_pairIsSet ir_setIsSet (ir_pairIsSet ir_czIsSet (ir_pairIsSet ir_czIsSet (ir_pairIsSet ir_czIsSet
+    (ir_pairIsSet ir_setIsSet ir_czIsSet))))))
+  (def rgoL0 (list 'fer_lastCons '(La1i ir_setIsSet) '(La1i ir_czIsSet)
+    '(La1i (ir_pairIsSet ir_czIsSet (ir_pairIsSet ir_czIsSet (ir_pairIsSet ir_setIsSet ir_czIsSet))))
+    (list 'fer_lastCons '(La1i ir_czIsSet) '(La1i ir_czIsSet) '(La1i (ir_pairIsSet ir_czIsSet (ir_pairIsSet ir_setIsSet ir_czIsSet)))
+      (list 'fer_lastCons '(La1i ir_czIsSet) '(La1i ir_czIsSet) '(La1i (ir_pairIsSet ir_setIsSet ir_czIsSet))
+        (list 'fer_lastCons '(La1i ir_czIsSet) '(La1i ir_setIsSet) '(La1i ir_czIsSet) '(La1i fer_lastOne))))))
+};
+--| The host entry: `invoke` or the trap
+theorem rgo_entry (M B D Args N: class) (a c w0: set): $ fg_hyp M B D -> a = c -> fe_entry M Args c w0 ->
+  rgo_blk word_V (fe_prog M) N B a $ =
+  (begin
+    (def HYP 'an3l)
+    (def Z '(La1i fer_w64z))
+    (def REGS (list 'iand (list 'iand (list 'iand '(Lsyl rgo_stackW (Lsyl anr anr)) Z) Z) Z))
+    (def (g x) (list 'Lsyl x 'anll))
+    (def (fc th) (list 'mpbid (list 'Lsyl 'rgo_fercC (list 'Lsyl th 'anr)) '(Lsyl anr anl)))
+    (def C1 (list 'Lmpd (fc 'ws_ifT) (list 'Lmpd (rgApp 'rgo_neRet (g HYP) '(La1i fg_subInvoke))
+      (list 'Lsyl 'rgt_invoke (g REGS)))))
+    (def C2 (list 'Lmpd (fc 'ws_ifF) (list 'Lsyl 'rgt_trap (g REGS))))
+    (fresh (list 'exp (list 'exp (list 'Lmpd 'anr (list '!! 'sem_eexd 'esp (list 'exp
+      (list 'rgo_blkOf (list 'Lsyl 'fg_blkEntry HYP) '(sylc Teqtr (Lsyl anlr anl) (Lsyl anl anr))
+        '(La1i (ir_pairIsSet ir_czIsSet ir_czIsSet)) (list 'La1i rgoS0) rgoL0 (list 'exp (list 'casesda C1 C2))))))))));
+--| The frame record of the top frame: its result count and resume code, and the control room of its activation
+theorem rgo_frRec (M B D: class) (w: set) (Fs Fn Fp Cb U: class): $ fg_hyp M B D -> fg_fctx M B D w Fs Fn Fp Cb U ->
+  ~ Fs = mz -> fe_cl w fe_hN (ws_pred Cb) (ws_fN (ws_fst Fs)) /\ fe_cl w fe_hC1 (ws_pred Cb) (ws_fResume (ws_fst Fs)) /\
+    ws_fResume (ws_fst Fs) e. fe_sub M /\ ws_le (pAdd Cb D) (pMul (ms D) U) $ =
+  (let ([fok '(Lsyl anr anr)] [u3 '(Lsyl anl (Lsyl anl anl))] [pop '(Lsyl anr (Lsyl anl anl))])
+  (let ([cb (list 'Lsyl (irt-pj 8 7) (list 'Lsyl fok 'anl))]
+        [pe (fn (ce np) (list 'mEqTrd (list 'Lsyl 'ws_predEq ce) (list 'Lsyl 'ws_predS np)))])
+  (let ([rt (fn (i) (list 'Lsyl (irt-pj 10 i) 'anr))] [rf (fn (i) (list 'Lsyl (irt-pj 6 i) (list 'Lsyl (irt-pj 10 10) 'anr)))])
+  (let ([nt (fn (i) (list 'Lsyl (irt-pj 9 i) 'anr))] [nf (fn (i) (list 'Lsyl (irt-pj 6 i) (list 'Lsyl (irt-pj 9 9) 'anr)))]
+        [ncp (list 'Lsyl (irt-pj 8 1) (list 'Lsyl 'anr (irt-app 'fgc_num (list 'Lsyl (irt-pj 3 1) u3)
+          (list 'Lsyl (irt-pj 3 2) pop) '(Lsyl anr anl) (list 'Lsyl (irt-pj 9 2) 'anr))))])
+  (fresh (irt-expn 3 (list 'Lmpd (list 'sylc 'fg_fctxPop (irt-pj 3 2) (irt-pj 3 3))
+    (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'exp
+      (list 'Lmpd (list 'Lsyl (irt-pj 8 8) fok) (list 'eord
+        (list 'exp (irt-iands
+          (irt-app 'fgl_sClEq (rf 2) (pe (rt 8) '(La1i pZeroNat)) '(La1i mEqId))
+          (irt-app 'fgl_sClEq (rf 6) (pe (rt 8) '(La1i pZeroNat)) (rt 3))
+          (irt-app 'fgt_elEq (list 'Lsyl 'ir_eqcom (rt 3)) '(La1i fg_subEnd))
+          cb))
+        (list 'impd (list 'exp (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd
+          (list 'sem_eexd (list 'sem_eexd (list 'exp (irt-iands
+            (irt-app 'fgl_sClEq (nf 2) (pe (nt 8) ncp) '(La1i mEqId))
+            (irt-app 'fgl_sClEq (nf 6) (pe (nt 8) ncp) '(La1i mEqId))
+            (nt 6)
+            (list 'Lsyl cb 'anl)))))))))))))))))))))))));
+do {
+  --| `(have-c name stmt pf)` with the proof as a Lisp value
+  (def rgoSRet '(ir_pairIsSet ir_czIsSet ir_n3IsSet))
+};
+--| Return helper: the frame record below `cp` and the operands `sp` at most `B` (the window) give its accesses
+theorem rgo_arIn (G: wff) (M B D N: class) (a sp fp cp u w fs fn k xs: set) (hH: $ G -> fg_hyp M B D $)
+  (hN: $ G -> paLT (pMul (ms D) B) N $) (he: $ G -> a = fe_cfg fe_aRet sp fp cp u w $) (hr: $ G -> fe_regs sp fp cp u $)
+  (hfs: $ G -> ~ fs = mz $) (hF: $ G -> fg_fctx M B D w fs fn fp cp u $)
+  (hsg: $ G -> fg_seg w (ws_app (ws_results fn) xs) k (pAdd fp (ws_len (fg_lt fn))) $) (hx: $ G -> ws_tys xs $)
+  (hsp: $ G -> sp = pAdd (pAdd fp (ws_len (fg_lt fn))) (ws_len k) $) (hle: $ G -> ws_le sp B $):
+  $ G -> rgo_blk word_V (fe_prog M) N B a $ =
+  (focus
+    (have 'ft $ G -> pNat (ws_pred cp) /\ cp = ms (ws_pred cp) /\ fe_cl w fe_hK (ws_pred cp) c2 $
+      '(Lmpd hfs @ Lmpd hF @ Lsyl fgc_frameTop hH))
+    (have 'fr $ G -> fe_cl w fe_hN (ws_pred cp) (ws_fN (ws_fst fs)) /\ fe_cl w fe_hC1 (ws_pred cp) (ws_fResume (ws_fst fs)) /\
+      ws_fResume (ws_fst fs) e. fe_sub M /\ ws_le (pAdd cp D) (pMul (ms D) u) $ '(Lmpd hfs @ Lmpd hF @ Lsyl rgo_frRec hH))
+    (have 'fm $ G -> fg_fnOf M fn /\ ws_le (pAdd fp (ws_cost fn)) u /\ ws_le u B $ '(fgd_frame hF hfs))
+    (have 'room $ G -> fg_room M B D $ (list 'Lsyl (irt-pj 5 4) 'hH))
+    (have 'vf $ G -> ~ fn = mz /\ ws_sig (ws_params fn) /\ ws_sig (ws_results fn) /\ ws_tys (ws_locals fn) /\
+      pNat (ws_peak fn) $ (list 'sylc 'fg_validFn (list 'Lsyl (irt-pj 5 1) 'hH) '(Lsyl anll fm)))
+    (have 'pT $ G -> pNat (ws_pred cp) $ '(Lsyl anll ft))
+    (have 'cpE $ G -> cp = ms (ws_pred cp) $ '(Lsyl anlr ft))
+    (have 'wcp $ G -> ws_w64 cp $ '(Lsyl anlr hr))
+    (have 'wsp $ G -> ws_w64 sp $ '(Lsyl an3l hr))
+    (have 'ncp $ G -> pNat cp $ '(Lsyl anl wcp))
+    (have 'nu $ G -> pNat u $ '(Lsyl anl (Lsyl anr hr)))
+    (have 'nB $ G -> pNat B $ '(Lsyl fgl_nRoomB room))
+    (have 'nD $ G -> pNat D $ '(Lsyl fgl_nRoomD room))
+    (have 'tw $ G -> ws_w64 (ws_pred cp) $
+      '(Lmpd wcp @ Lmpd (mpbid (sylc ws_leCong (La1i mEqId) (opsSym cpE)) (fgl_leSuc pT)) @ Lsyl fgc_w64Le pT))
+    (have 'tc $ G -> pAdd (ws_pred cp) c1 = cp $
+      '(mEqTrd (sylc pAddS pT (La1i pZeroNat)) @ mEqTrd (Tsuceqd (Lsyl pAdd0 pT)) (opsSym cpE)))
+    (have 'tN $ G -> paLT (ws_pred cp) N $
+      '(Lmpd hN @ Lmpd (fgl_nLtLe pT (sylc pMulNat (Lsyl pSuccNat nD) nB)
+          (fgl_nLtLe pT (sylc pMulNat (Lsyl pSuccNat nD) nu)
+            (fgl_nLtLe pT (sylc pAddNat ncp nD) (mpbid (Lsyl ordLtCongR (opsSym cpE)) (Lsyl ordLtSuccSelf pT))
+              (fgl_nLeAdd ncp nD))
+            (Lsyl anr fr))
+          (fgl_nLeMul nu nB (Lsyl pSuccNat nD) (Lsyl anr fm))) @
+        Lsyl ordTrans pT))
+    (have 'sR $ G -> fg_isSeq (ws_results fn) $ '(Lsyl fg_tysIsSeq @ Lsyl fg_tysSig @ Lsyl anllr vf))
+    (have 'sX $ G -> fg_isSeq xs $ '(Lsyl fg_tysIsSeq hx))
+    (have 'nR $ G -> pNat (ws_len (ws_results fn)) $ '(La1i fgl_nLenNat))
+    (have 'nX $ G -> pNat (ws_len xs) $ '(La1i fgl_nLenNat))
+    (have 'nL $ G -> pNat (pAdd fp (ws_len (fg_lt fn))) $ '(sylc pAddNat (Lsyl anl (Lsyl anllr hr)) (La1i fgl_nLenNat)))
+    (have 'kL $ G -> ws_len k = pAdd (ws_len (ws_results fn)) (ws_len xs) $
+      '(mEqTrd (Lsyl fg_stkLen (Lsyl anl hsg)) (sylc fgl_nLenApp sR sX)))
+    (have 'srcE $ G -> pAdd (pAdd (pAdd fp (ws_len (fg_lt fn))) (ws_len xs)) (ws_len (ws_results fn)) = sp $
+      '(mEqTrd (Daddass nL nX nR) @ mEqTrd (Taddeq2d @ mEqTrd (Daddcom nX nR) (opsSym kL)) (opsSym hsp)))
+    (have 'srcW $ G -> ws_w64 (pAdd (pAdd fp (ws_len (fg_lt fn))) (ws_len xs)) $
+      '(Lmpd wsp @ Lmpd (mpbid (sylc ws_leCong (La1i mEqId) srcE) (fgl_nLeAdd (sylc pAddNat nL nX) nR)) @
+        Lsyl fgc_w64Le (sylc pAddNat nL nX)))
+    (have 'nvW $ G -> ws_w64 (ws_len (ws_results fn)) $
+      '(Lmpd wsp @ Lmpd (mpbid (sylc ws_leCong (La1i mEqId) srcE) (fgl_nLeAddL (sylc pAddNat nL nX) nR)) @
+        Lsyl fgc_w64Le nR))
+    (have 'fN $ G -> ws_fN (ws_fst fs) = ws_len (ws_results fn) $ '(Lmpd hfs @ Lsyl fgc_fNOf hF))
+    (have 'cN $ G -> fe_cl w fe_hN (ws_pred cp) (ws_len (ws_results fn)) $
+      '(Lmpd (opsSym fN) @ Lmpd (La1i mEqId) @ Lsyl fgl_sClEq (Lsyl an3l fr)))
+    (have 'rs $ G -> ws_fResume (ws_fst fs) e. fe_sub M $ '(Lsyl anlr fr))
+    (fresh (list 'rgo_blkOf (list 'Lsyl 'fg_blkRet 'hH) 'he (list 'La1i rgoSRet) (list 'La1i (hd (rgSetL 5))) (rgLastL 5)
+      (list 'exp (rgApp 'rgt_hret '(Lsyl hr anl) '(Lsyl tw anl) '(Lsyl tc anl) '(Lsyl tN anl) '(Lsyl cN anl)
+        '(Lsyl nvW anl) '(Lsyl srcE anl) '(Lsyl srcW anl) '(Lsyl hle anl) '(Lsyl fgt_tySet (Lsyl rs anl))
+        '(Lsyl fg_hasSub (Lsyl rs anl)) '(Lsyl anllr (Lsyl fr anl)) '(Lmpd (Lsyl rs anl) (Lsyl rgo_neRet (Lsyl hH anl)))
+        'anr)))));
+--| Return helper: unpack the tracking, take `sp` from the window
+theorem rgo_ar (M B D N S: class) (a: set): $ fg_hyp M B D -> paLT (pMul (ms D) B) N -> fg_ar M B D S a -> rg_win B a ->
+  rgo_blk word_V (fe_prog M) N B a $ =
+  (begin
+    (def (b i) (list 'Lsyl (irt-pj 11 i) 'anr)) (def (c x) (list 'Lsyl x 'anl))
+    (fresh (list 'exp (list 'exp (list 'exp (list 'Lmpd '(Lsyl anr anl) (rgEexs '(ac ak av afs au am asp afp acp aw afn axs)
+      (list 'exp (list 'rgo_arIn (c 'an3l) (c 'anllr) (b 2) (b 4) (b 5) (b 6) (b 8) (b 9) (b 10)
+        (rgApp 'rg_winRetOf (b 2) (c 'anr)))))))))));
