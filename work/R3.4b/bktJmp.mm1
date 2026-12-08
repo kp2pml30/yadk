@@ -350,9 +350,8 @@ theorem bkt_jstepI (L D: class) (c0: set) (Y: class) (p r: set) {tr: set}: $ bk_
   (fresh (foldl '(o a x m b s w g T M j) (sExps 9 (apply sApp 'bkt_stepJmp (map (fn (i) (sH 9 i)) '(1 2 3 4 5 6 7 8 9))))
     (fn (acc v) (list '!! 'iald v acc))));
 
---| B1.B `bk_term`: a UB-free source run that exits with `bit` is matched by a native run that makes the Linux `exit` call
+--| B1.B `bk_term`: a source run that exits with `bit` is matched by a native run that makes the Linux `exit` call
 --| with status `bit` and emits nothing
 pub theorem bk_term (L D Y: class) (c0 w p r bit: set): $ bk_compile L D = bk_okv Y -> bk_init L D c0 w -> a64_start Y p ->
-  x_state Y p r -> ySafeAt (bk_mach L) (ir_dom (bk_prog L)) c0 -> bkB_range L D c0 -> bk_exits L c0 bit ->
-  bkB_nativeExit Y p r bit $ =
+  bkB_range L D c0 -> bk_exits L c0 bit -> bkB_nativeExit Y p r bit $ =
   '(!! bkt_termJ tr (Lsyl bkt_jstepI @ Lsyl anl @ Lsyl (bi1i bk_okIff) @ Lsyl anl anll));

@@ -5,7 +5,8 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOTS = ('R3.4a/deep', 'R3.4a/deepP', 'R3.4a/dataD', 'R3.1.2/fg/progCong', 'R3.1.2/fg/bnd', 'R3.1.2/fg/layN',
-         'R3.2.3/a64/model', 'R3.4a/a64fwdCong', 'R3.4a/a64fwdWrite', 'R3.4a/a64fwdBank', 'R3.4a/a64fwdRun', 'R3.4a/wrOk')
+         'R3.2.3/a64/model', 'R3.4a/a64fwdCong', 'R3.4a/a64fwdWrite', 'R3.4a/a64fwdBank', 'R3.4a/a64fwdRun', 'R3.4a/wrOk',
+         'R3.1.2/fg/term', 'R3.4a/r34')
 
 if __name__ == '__main__':
     sys.dont_write_bytecode = True

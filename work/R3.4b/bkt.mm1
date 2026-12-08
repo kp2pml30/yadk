@@ -318,18 +318,18 @@ pub theorem bkt_start (L D Y: class) (c0 w p r: set) {tr: set}: $ bk_compile L D
 
 --| The premises of `bk_term` used by the native construction
 def bkt_pre (L D Y: class) (c0 w p: set): wff = $ ((bk_compile L D = bk_okv Y /\ bk_init L D c0 w) /\ a64_start Y p) /\
-  (ySafeAt (bk_mach L) (ir_dom (bk_prog L)) c0 /\ bkB_range L D c0) $;
+  bkB_range L D c0 $;
 --| `bk_term` from the step of one node: the remaining obligation is `step`, one case per backend template
 pub theorem bkt_termOf (L D Y: class) (c0 w p r bit: set) {tr o k k2 c s: set}
   (step: $ bkt_pre L D Y c0 w p -> yReach (bk_mach L) c0 c -> bkt_node L D c0 Y p r tr c s k ->
     ir_out word_V (bk_prog L) s o -> A. k2 (paLT k k2 -> bkt_q L D c0 Y p r tr k2) -> bkt_goal L D c0 Y p r tr o $):
-  $ bk_compile L D = bk_okv Y -> bk_init L D c0 w -> a64_start Y p -> x_state Y p r ->
-    ySafeAt (bk_mach L) (ir_dom (bk_prog L)) c0 -> bkB_range L D c0 -> bk_exits L c0 bit -> bkB_nativeExit Y p r bit $ =
+  $ bk_compile L D = bk_okv Y -> bk_init L D c0 w -> a64_start Y p -> bkB_range L D c0 -> bk_exits L c0 bit ->
+    bkB_nativeExit Y p r bit $ =
   (let ([ok '(Lsyl anl (Lsyl (bi1i bk_okIff) (Lsyl anl anll)))]
         [st (sApp 'bkt_start '(Lsyl anl anll) '(Lsyl anr anll) '(Lsyl anr anl))])
-    (def pre (list 'iand (list 'iand (list 'iand (sH 8 1) (sH 8 2)) (sH 8 3)) (list 'iand (sH 8 5) (sH 8 6))))
-    (def run (list 'Lmpd (sH 8 8) (list 'Lmpd (sH 8 7) (list 'Lsyl (list 'bkt_close ok st 'step) pre))))
-    (fresh (sExps 7 (list 'Lmpd '(La1i emptySet) (sElim '(tr) (list 'Lsyl '(!! iex tr) (list 'iand (sH 8 8) run)))))));
+    (def pre (list 'iand (list 'iand (list 'iand (sH 6 1) (sH 6 2)) (sH 6 3)) (sH 6 4)))
+    (def run (list 'Lmpd (sH 6 6) (list 'Lmpd (sH 6 5) (list 'Lsyl (list 'bkt_close ok st 'step) pre))))
+    (fresh (sExps 5 (list 'Lmpd '(La1i emptySet) (sElim '(tr) (list 'Lsyl '(!! iex tr) (list 'iand (sH 6 6) run)))))));
 
 --| Slot octets of phase `Q` of a node, and the padding, exit and final-run steps in deduction form
 theorem bkt_slotE (M P E E2: class): $ E = E2 -> (bk_slot M P E <-> bk_slot M P E2) $ =

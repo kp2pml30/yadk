@@ -171,11 +171,11 @@ theorem bkt_stepAll (L D Y: class) (c0 w p r: set) {tr o k k2 c s: set}
     (def SEEN (list 'mpbid (list 'Lsyl 'bkt_seenCongP (list 'Lsyl 'bkL_addrCong KEQ)) (N 'anr 'anl)))
     (def IH (list 'mpbid (list 'Lsyl 'bkt_ihEq KEQ) (h 1 5)))
     (fresh (sExps 5 (list 'Lmpd (h 0 3) (sElim '(j M T g w2 b m)
-      (sApp 'bkt_nodeStep OK (list 'Lsyl 'anrr (h 1 1)) (N 'anl 'anl 'anl 'anl) (N 'anl 'anl 'anl 'anr) (N 'anl 'anl 'anr) SEEN
+      (sApp 'bkt_nodeStep OK (list 'Lsyl 'anr (h 1 1)) (N 'anl 'anl 'anl 'anl) (N 'anl 'anl 'anl 'anr) (N 'anl 'anl 'anr) SEEN
         (N 'anr 'anr 'anl 'anl) (N 'anr 'anr 'anl 'anr) (N 'anr 'anr 'anr) (h 1 2) (h 1 4) IH (list 'Lsyl 'hj (h 1 1))))))));
 --| `bk_term` from the jump step
 theorem bkt_termJ (L D Y: class) (c0 w p r bit: set) {tr: set}
   (hj: $ bkt_pre L D Y c0 w p -> bkt_jstep L D c0 Y p r tr $):
-  $ bk_compile L D = bk_okv Y -> bk_init L D c0 w -> a64_start Y p -> x_state Y p r ->
-    ySafeAt (bk_mach L) (ir_dom (bk_prog L)) c0 -> bkB_range L D c0 -> bk_exits L c0 bit -> bkB_nativeExit Y p r bit $ =
+  $ bk_compile L D = bk_okv Y -> bk_init L D c0 w -> a64_start Y p -> bkB_range L D c0 -> bk_exits L c0 bit ->
+    bkB_nativeExit Y p r bit $ =
   '(!! bkt_termOf tr o k k2 c s (bkt_stepAll hj));

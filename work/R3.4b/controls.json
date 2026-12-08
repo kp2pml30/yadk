@@ -19,8 +19,6 @@
   ["term-drops-compile", "bk_term", "bk_compile L D = bk_okv Y -> ", ""],
   ["term-drops-init", "bk_term", "bk_init L D c0 w -> ", ""],
   ["term-drops-start", "bk_term", "a64_start Y p ->", ""],
-  ["term-drops-state", "bk_term", "x_state Y p r -> ", ""],
-  ["term-drops-safety", "bk_term", "ySafeAt (bk_mach L) (ir_dom (bk_prog L)) c0 -> ", ""],
   ["term-drops-range", "bk_term", "bkB_range L D c0 -> ", ""],
   ["term-drops-exits", "bk_term", "bk_exits L c0 bit ->", ""],
   ["term-other-status", "bk_term", "bkB_nativeExit Y p r bit", "bkB_nativeExit Y p r mz"],
@@ -30,5 +28,12 @@
   ["range-drops-init", "r34b_range", "bk_init (r34_blocks M) (r34_data M Args B K) c0 w -> ", ""],
   ["range-drops-world", "r34b_range", "fe_world word_V (fe_prog M) B w -> ", ""],
   ["range-drops-entry", "r34b_range", "fe_entry M Args c0 w ->", ""],
-  ["range-cap-for-larger-K", "r34b_range", "r34b_cap M B K", "r34b_cap M B (ms K)"]
+  ["range-cap-for-larger-K", "r34b_range", "r34b_cap M B K", "r34b_cap M B (ms K)"],
+  ["terminates-drops-input", "r34b_terminates", "r34b_input M Args B K -> ", ""],
+  ["terminates-drops-cap", "r34b_terminates", "r34b_cap M B K ->", ""],
+  ["terminates-drops-start", "r34b_terminates", "a64_start (r34b_y M Args B K) p -> ", ""],
+  ["terminates-drops-state", "r34b_terminates", "x_state (r34b_y M Args B K) p r ->", ""],
+  ["terminates-native-other-status", "r34b_terminates", "p r bit)", "p r r)"],
+  ["terminates-source-other-status", "r34b_terminates", "r34b_srcExit M B Args bit", "r34b_srcExit M B Args p"],
+  ["terminatesE-drops-cap", "r34b_terminatesE", "r34b_cap M B K ->", ""]
 ]

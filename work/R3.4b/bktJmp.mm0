@@ -5,8 +5,7 @@ theorem bkt_stepJmp (L D: class) (c0: set) (Y: class) (p r: set) {tr: set} {j M 
   $ bk_ok L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T ->
     a64f_seen Y p r tr (bk_addr (bk_idx L j M T mz)) b m -> bk_mem L D m -> bk_here L D c0 j M T g w s m ->
     bk_node L j M T = ir_jmp x a -> ir_out word_V (bk_prog L) s o -> bkt_goal L D c0 Y p r tr o $;
---| B1.B `bk_term`: a UB-free source run that exits with `bit` is matched by a native run that makes the Linux `exit` call
+--| B1.B `bk_term`: a source run that exits with `bit` is matched by a native run that makes the Linux `exit` call
 --| with status `bit` and emits nothing
 theorem bk_term (L D Y: class) (c0 w p r bit: set): $ bk_compile L D = bk_okv Y -> bk_init L D c0 w -> a64_start Y p ->
-  x_state Y p r -> ySafeAt (bk_mach L) (ir_dom (bk_prog L)) c0 -> bkB_range L D c0 -> bk_exits L c0 bit ->
-  bkB_nativeExit Y p r bit $;
+  bkB_range L D c0 -> bk_exits L c0 bit -> bkB_nativeExit Y p r bit $;
