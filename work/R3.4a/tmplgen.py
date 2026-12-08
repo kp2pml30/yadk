@@ -22,7 +22,7 @@ IDX = {'cz': 0, **{f'ir_n{k}': k for k in range(1, 14)}, **{f'fe_i{k}': k for k 
 HANDLES = {'fe_hOS': 'OS', 'fe_hK': 'K', 'fe_hN': 'N', 'fe_hB': 'B', 'fe_hF': 'F', 'fe_hU': 'U', 'fe_hC1': 'C1',
            'fe_hC2': 'C2', 'fe_hBT': 'BT'}
 DECLS = [('fe_hOS', 'W64'), ('fe_hK', 'W64'), ('fe_hN', 'W64'), ('fe_hB', 'W64'), ('fe_hF', 'W64'), ('fe_hU', 'W64'),
-         ('fe_hC1', 'CODE0'), ('fe_hC2', 'CODE0'), ('fe_hBT', 'W1')]
+         ('fe_hC1', 'CODE0'), ('fe_hC2', 'CODE0'), ('fe_hBT', 'W64')]
 SIGS = {'fe_S0': 4, 'fe_sZf': 7, 'fe_sCp': 8}
 W64 = ('ir_tWord', ('ir_w64',))
 W1 = ('ir_tWord', ('ir_w1',))
@@ -45,7 +45,7 @@ SHAPES = [
     ('Br0', 'fe_tBr0', [], [], 'fe_S0'),
     ('BrUp', 'fe_tBrUp', ['Br'], [], 'fe_S0'),
     ('BrIf', 'fe_tBrIf', ['R', 'Br'], [], 'fe_S0'),
-    ('Call', 'fe_tCall', ['Np', 'Nl', 'Nr', 'Cc', 'Cm', 'Bd', 'R'], ['Np', 'Nl', 'Nr', 'Cc', 'Cm'], 'fe_S0'),
+    ('Call', 'fe_tCall', ['Np', 'Nl', 'Nr', 'Cc', 'Bd', 'R'], ['Np', 'Nl', 'Nr', 'Cc'], 'fe_S0'),
     ('Ret', 'fe_tRet', [], [], 'fe_S0'),
     ('Trap', 'fe_tTrap', [], [], 'fe_S0'),
     ('Zf', 'fe_tZf', [], [], 'fe_sZf'),
@@ -53,7 +53,7 @@ SHAPES = [
     ('HRet', 'fe_tHRet', [], [], 'fe_S0'),
     ('Invoke', 'fe_tInvoke', [], [], 'fe_S0'),
 ]
-ORDER = ['L', 'D', 'J', 'V', 'X', 'I', 'Kd', 'N', 'Np', 'Nl', 'Nr', 'Cc', 'Cm', 'Bd', 'R', 'Br']
+ORDER = ['L', 'D', 'J', 'V', 'X', 'I', 'Kd', 'N', 'Np', 'Nl', 'Nr', 'Cc', 'Bd', 'R', 'Br']
 VARS = set(ORDER)
 
 
@@ -130,7 +130,7 @@ def tree(e):
 
 def restype(f):
     h = f[0]
-    if h in ('ir_fConst1', 'ir_fEq64'):
+    if h in ('ir_fConst1', 'ir_fEq64', 'ir_fLtU64'):
         return W1
     if h in ('ir_fConst64', 'ir_fAdd64', 'ir_fSub64'):
         return W64
@@ -486,8 +486,9 @@ def shape(g, S, tname, params, lits, sig, defs):
                 if h in ('ir_fConst1', 'ir_fConst64'):
                     lem = 'xs_resC1' if h == 'ir_fConst1' else 'xs_resC64'
                     return f"({lem} {g.iss(f[1])} {sA} {K} {d_(p)})"
-                if h in ('ir_fEq64', 'ir_fAdd64', 'ir_fSub64'):
-                    lem = {'ir_fEq64': 'xs_resEq', 'ir_fAdd64': 'xs_resAdd', 'ir_fSub64': 'xs_resSub'}[h]
+                if h in ('ir_fLtU64', 'ir_fEq64', 'ir_fAdd64', 'ir_fSub64'):
+                    lem = {'ir_fLtU64': 'bk_typeLt', 'ir_fEq64': 'xs_resEq', 'ir_fAdd64': 'xs_resAdd',
+                           'ir_fSub64': 'xs_resSub'}[h]
                     return f"({lem} {sA} {K} {d_(p)})"
                 if h == 'ir_fAddr':
                     return f"(xs_resAddr {g.iss(f[1])} {g.iss(f[2])} {sA} {K} {d_(p)})"
@@ -539,6 +540,11 @@ def shape(g, S, tname, params, lits, sig, defs):
                         t = g.hyp('t' + lit[0])
                         return f"(ax_mp ({lem} (tm_litN {t}) {K} {d_(p)} {HL} (tm_litL {t})) orl)"
                     return f"(ax_mp ({lem} (CNAT {sx(lit)}) {K} {d_(p)} {HL} (CLT {sx(lit)} {bound})) orl)"
+                if h == 'ir_fLtU64':
+                    ax, _ = arg(p, args[0])
+                    ay, _ = arg(p, args[1])
+                    return (f"(ax_mp (bk_acceptLt {g.iss(args[0])} {g.iss(args[1])} {K} {d_(p)} {HL} {ax} {ay}) "
+                            f"orl)")
                 if h in ('ir_fEq64', 'ir_fAdd64', 'ir_fSub64'):
                     hf = {'ir_fEq64': '(ax_mp (ax_mp mEqId orl) orl)', 'ir_fAdd64': '(ax_mp (ax_mp mEqId orr) orl)',
                           'ir_fSub64': '(ax_mp mEqId orr)'}[h]

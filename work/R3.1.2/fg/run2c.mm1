@@ -25,11 +25,11 @@ theorem fgr_callOf2 (A C M R: class): $ A = C -> fe_tCallOf M A R = fe_tCallOf M
 theorem fgr_callOf3 (R D M A: class): $ R = D -> fe_tCallOf M A R = fe_tCallOf M A D $ = (fresh (ws-cc '(fe_tCallOf M A R) 'R));
 theorem fgr_callFn (G F R: class): $ G = F ->
   fe_tCall (fe_set (ws_len (ws_params G))) (fe_set (ws_len (ws_locals G))) (fe_set (ws_len (ws_results G)))
-    (fe_set (ws_cost G)) (fe_set (fe_costM1 G)) (fe_set (ws_body G)) R =
+    (fe_set (ws_cost G)) (fe_set (ws_body G)) R =
   fe_tCall (fe_set (ws_len (ws_params F))) (fe_set (ws_len (ws_locals F))) (fe_set (ws_len (ws_results F)))
-    (fe_set (ws_cost F)) (fe_set (fe_costM1 F)) (fe_set (ws_body F)) R $ =
+    (fe_set (ws_cost F)) (fe_set (ws_body F)) R $ =
   (fresh (ws-cc '(fe_tCall (fe_set (ws_len (ws_params G))) (fe_set (ws_len (ws_locals G))) (fe_set (ws_len (ws_results G)))
-    (fe_set (ws_cost G)) (fe_set (fe_costM1 G)) (fe_set (ws_body G)) R) 'G));
+    (fe_set (ws_cost G)) (fe_set (ws_body G)) R) 'G));
 theorem fgr_setL32Eq (A B: class): $ A = B -> fe_set (fe_l32 A) = fe_set (fe_l32 B) $ = (fresh (ws-cc '(fe_set (fe_l32 A)) 'A));
 theorem fgr_setLenEq (A B: class): $ A = B -> fe_set (ws_len (ws_fst A)) = fe_set (ws_len (ws_fst B)) $ =
   (fresh (ws-cc '(fe_set (ws_len (ws_fst A))) 'A));
@@ -110,7 +110,7 @@ theorem fg_tmplBrIf (M I R: class): $ ws_isSet I -> ws_isSet R -> fe_tmpl M (ws_
         (list 'Lsyl 'fgr_tBrIf2 (list 'mEqTrd '(La1i (fgr_setEq (fgr_brEq fgr_immC fgr_restC))) (list 'Lsyl 'fgr_setT s)))))));
 theorem fg_tmplCall (M I R F: class): $ ws_isSet I -> ws_isSet R -> fe_fn M I = F -> ~ F = mz ->
   fe_tmpl M (ws_cons (ws_inst ws_tCall I) R) = fe_tCall (fe_set (ws_len (ws_params F))) (fe_set (ws_len (ws_locals F)))
-    (fe_set (ws_len (ws_results F))) (fe_set (ws_cost F)) (fe_set (fe_costM1 F)) (fe_set (ws_body F)) R $ =
+    (fe_set (ws_len (ws_results F))) (fe_set (ws_cost F)) (fe_set (ws_body F)) R $ =
   (list 'exp (list 'exp (list 'exp (list 'mEqTrd (fgr-chain 16 15 fgr-op)
     (list 'mEqTrd (list 'Lsyl 'fgr_callOf2 (fgr-imm 'an3l))
       (list 'mEqTrd (list 'Lsyl 'fgr_callOf3 (fgr-rest '(Lsyl anr anll)))

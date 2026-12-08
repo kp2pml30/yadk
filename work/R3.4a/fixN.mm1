@@ -1,7 +1,7 @@
 import "fixA.mm1";
 
 --| Numeric layout after summing the seven block sizes
-def r34f_slots: class = $ Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 mz))))))))) $;
+def r34f_slots: class = $ Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 mz))))))))) $;
 def r34f_cells: class = $ Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))) $;
 theorem r34f_argLenNat: $ pNat (ws_len bytes_empty) $ = '(mpbir (bNatCong ws_lenEmpty) pZeroNat);
 theorem r34f_dk: $ bk_dk r34f_data = mz $ = '(r34_dk pZeroNat r34f_argLenNat);

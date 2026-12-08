@@ -6,9 +6,7 @@ def few_tab (A K L: class) (.t .i .v: set): class =
   $ {t | E. i E. v (zOp i v t /\ finiteNat i /\ finiteNat v /\ few_sel A K L i v)} $;
 --| Bank `d` holds table `m` at handle `H`
 def few_at (d: set) (H: class) (m: set) (.h: set): wff = $ E. h (h = H /\ state_at d h m) $;
---| Indices below `B`
-def few_lt (B: class) (.y: set): class = $ {y | paLT y B} $;
---| The instance tables at their handles: stack `o`, budget bits `b`, all others `z`
+--| The instance tables at their handles: stack `o`, budget `b`, all others `z`
 def few_bankP (d z o b: set): wff = $ few_at d fe_hOS o /\ few_at d fe_hK z /\ few_at d fe_hN z /\ few_at d fe_hB z /\
   few_at d fe_hF z /\ few_at d fe_hU z /\ few_at d fe_hC1 z /\ few_at d fe_hC2 z /\ few_at d fe_hBT b $;
 def few_bankE (z o b: set) (.d: set): wff = $ E. d few_bankP d z o b $;
@@ -16,4 +14,6 @@ def few_bankE (z o b: set) (.d: set): wff = $ E. d few_bankP d z o b $;
 def few_entE (w: set) (.c: set): wff = $ E. c fe_entry ws_xMod ws_xArgs c w $;
 --| The goal with its witnesses as dummies
 def few_goal (B: class) (.c .w: set): wff = $ E. c E. w (fe_world word_V fe_xProg B w /\ fe_entry ws_xMod ws_xArgs c w) $;
-theorem fe_xWorld {c w: set} (B: class): $ E. c E. w (fe_world word_V fe_xProg B w /\ fe_entry ws_xMod ws_xArgs c w) $;
+--| Some typed world of budget `B` and an entry exist when `B` is a 64-bit word
+theorem fe_xWorld {c w: set} (B: class) (hB: $ ws_w64 B $):
+  $ E. c E. w (fe_world word_V fe_xProg B w /\ fe_entry ws_xMod ws_xArgs c w) $;

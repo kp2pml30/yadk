@@ -1,9 +1,9 @@
 import "tmplGen.mm1";
 import "main.mm1";
 
---| Word literals of the 5 call constants of function `F`
-def tm_fnLit (F: class): wff = $ (((tm_lit (fe_set (ws_len (ws_params F))) /\ tm_lit (fe_set (ws_len (ws_locals F)))) /\
-  tm_lit (fe_set (ws_len (ws_results F)))) /\ tm_lit (fe_set (ws_cost F))) /\ tm_lit (fe_set (fe_costM1 F)) $;
+--| Word literals of the 4 call constants of function `F`
+def tm_fnLit (F: class): wff = $ ((tm_lit (fe_set (ws_len (ws_params F))) /\ tm_lit (fe_set (ws_len (ws_locals F)))) /\
+  tm_lit (fe_set (ws_len (ws_results F)))) /\ tm_lit (fe_set (ws_cost F)) $;
 --| The literal operands the template of a nonempty code `C` of `M` emits are words
 def r34_cimm (M C: class): wff = $ ((((((
   (fe_op C = ws_tC32 -> tm_lit (fe_set (fe_l32 (fe_imm C)))) /\
@@ -86,11 +86,10 @@ do {
   (def (tmd-fn g1 op q) (list 'Lmpd q (list 'Lmpd op (list 'Lsyl (tm-proj 8 7) (tmd-cimm g1)))))
   (def tmd-call (list 'exp (list 'tm_ifD
     (tmd-in '(r34_tOkTrap ir_setIsSet) (fn (g1 g op q) ()))
-    (tmd-in '(r34_tOkCall ir_setIsSet fev_setS fev_setS fev_setS fev_setS fev_setS fev_setS fev_setS)
+    (tmd-in '(r34_tOkCall ir_setIsSet fev_setS fev_setS fev_setS fev_setS fev_setS fev_setS)
       (fn (g1 g op q) (list
-        (list 'Lsyl (tm-proj 5 1) (tmd-fn g1 op q)) (list 'Lsyl (tm-proj 5 2) (tmd-fn g1 op q))
-        (list 'Lsyl (tm-proj 5 3) (tmd-fn g1 op q)) (list 'Lsyl (tm-proj 5 4) (tmd-fn g1 op q))
-        (list 'Lsyl (tm-proj 5 5) (tmd-fn g1 op q))
+        (list 'Lsyl (tm-proj 4 1) (tmd-fn g1 op q)) (list 'Lsyl (tm-proj 4 2) (tmd-fn g1 op q))
+        (list 'Lsyl (tm-proj 4 3) (tmd-fn g1 op q)) (list 'Lsyl (tm-proj 4 4) (tmd-fn g1 op q))
         (tmd-R g)
         (tmd-look g '(!! fev_bRoot b d fev_setS (La1i (!! fev_rootCall d fev_setS))) 'fev_setS 'tm_sS0)
         (tmd-look g '(La1i fev_bZf) 'tm_sAZf 'tm_sZf)

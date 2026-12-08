@@ -56,9 +56,6 @@ theorem few_inAb (y: set) {z: set} (p: wff z): $ y ec. {z | p} <-> A. z (z =s y 
 theorem few_v64 (P K: class) {t x: set} (h: $ paLT K word_mod64 $):
   $ t = ir_tWord ir_w64 -> finiteNat x -> x = K -> ir_val word_V P t x $ =
   (fresh '(exp @ exp @ orld @ orld @ orld @ orrd @ iand anll @ sylibr word_W64 @ iand anlr @ mpbird (Lsyl word_ltCongL anr) (La1i h)));
-theorem few_v1 (P K: class) {t x: set} (h: $ paLT K word_mod1 $):
-  $ t = ir_tWord ir_w1 -> finiteNat x -> x = K -> ir_val word_V P t x $ =
-  (fresh '(exp @ exp @ orld @ orld @ orld @ orld @ orld @ iand anll @ sylibr word_W1 @ iand anlr @ mpbird (Lsyl word_ltCongL anr) (La1i h)));
 theorem few_endIn {x s b: set}: $ x = mz -> s = fe_S0 -> b = fe_tEnd -> ir_block x s b e. fe_xProg $ =
   (fresh '(exp @ exp @ !! opsUse y (La1i ,(few-set '(ir_block (mz) (fe_S0) (fe_tEnd)))) @
     Lsyl (!! iex y) @ iand
@@ -99,29 +96,25 @@ theorem few_hvZC {t i x: set}:
 theorem few_hvOS {t i x: set}: $ t = ir_tWord ir_w64 -> finiteNat i ->
   E. x (finiteNat x /\ few_sel (ms mz) (pMul (ms mz) u100000000) mz i x /\ ir_val word_V fe_xProg t x) $ =
   '(few_hv few_x32Nat pZeroNat (few_v64 few_x32Lt) (few_v64 wasm_zeroLt64));
---| Indices below `B`
-def few_lt (B: class) (.y: set): class = $ {y | paLT y B} $;
-theorem few_hvBT (B: class) {t i x: set}:
-  $ t = ir_tWord ir_w1 -> finiteNat i -> E. x (finiteNat x /\ few_sel (few_lt B) c1 cz i x /\ ir_val word_V fe_xProg t x) $ =
-  (fresh '(few_hv word_tag1Nat word_tag0Nat (few_v1 word_bound1w1) (few_v1 word_bound0w1)));
-theorem few_ltAt (B: class) (i: set): $ i ec. few_lt B <-> paLT i B $ = (fresh '(mBeta @ Lsyl word_ltCongL (bi2i mSetEq)));
-theorem few_bitVal (B: class) (i x: set): $ finiteNat x /\ few_sel (few_lt B) c1 cz i x ->
-  (paLT i B -> wNum word_V c1 c1 x) /\ (~ paLT i B -> wNum word_V c1 cz x) $ =
-  (fresh '(iand
-    (exp @ Lmpd (Lsyl anr anl) @ eord
-      (exp @ sylibr word_Num1 @ iand (iand (Lsyl anl anll) (mpbird (Lsyl word_ltCongL anrr) (La1i word_bound1w1))) anrr)
-      (exp @ sylc absurd anrl (sylibr few_ltAt anlr)))
-    (exp @ Lmpd (Lsyl anr anl) @ eord
-      (exp @ sylc absurd anlr (sylib few_ltAt anrl))
-      (exp @ sylibr word_Num1 @ iand (iand (Lsyl anl anll) (mpbird (Lsyl word_ltCongL anrr) (La1i word_bound0w1))) anrr))));
-theorem few_bits (B: class) {b: set} (g d w: set):
-  $ zOp g d w -> few_at d fe_hBT b -> b = few_tab (few_lt B) c1 cz -> fe_bits word_V B w $ =
-  (fresh '(exp @ exp @ Lmpd anlr @ Lcom12 @ !! eex h @ Lcom12 @ exp @ Lsyl (!! iex h) @ iand anrl @
-    !! iald i @ !! iald x @ exp @ exp @ Lmpd anr @ Lcom12 @ !! eex u @ Lcom12 @ exp @
+theorem few_hvBT (B: class) {t i x: set} (hB: $ ws_w64 B $):
+  $ t = ir_tWord ir_w64 -> finiteNat i -> E. x (finiteNat x /\ few_sel (ms mz) B mz i x /\ ir_val word_V fe_xProg t x) $ =
+  '(few_hv (ax_mp hB anl) pZeroNat (few_v64 (ax_mp hB anr)) (few_v64 wasm_zeroLt64));
+theorem few_inOne (z: set): $ z = mz -> z ec. ms mz $ = (fresh '(Lsyl (bi2i few_inAb) @ iald @ exp @ orrd @ mEqTrd (sylibr mSetEq anr) anl));
+theorem few_budVal (B: class) (i x: set) (hB: $ ws_w64 B $): $ finiteNat x /\ few_sel (ms mz) B mz i x -> i = cz ->
+  wNum word_V c64 B x $ =
+  (fresh '(exp @ Lmpd (Lsyl anr anl) @ eord
+    (exp @ sylibr word_Num64 @ iand (iand (Lsyl anl anll) (mpbird (Lsyl word_ltCongL anrr) (La1i (ax_mp hB anr)))) anrr)
+    (exp @ sylc absurd anrl (Lsyl few_inOne anlr))));
+theorem few_budget (B: class) {b: set} (g d w: set) (hB: $ ws_w64 B $):
+  $ zOp g d w -> few_at d fe_hBT b -> b = few_tab (ms mz) B mz -> fe_budget word_V B w $ =
+  (fresh '(exp @ exp @ Lmpd anlr @ Lcom12 @ !! eex h @ Lcom12 @ exp @ !! opsUse i (La1i ir_czIsSet) @
+    Lsyl (!! iex h) @ Lsyl (!! iex i) @ iand (iand (Lsyl anrl anl) anr) @
+    !! iald x @ exp @ Lmpd anr @ Lcom12 @ !! eex u @ Lcom12 @ exp @
     Lmpd (Lsyl anl @ mpbid (Lsyl state_atCongG @ sylc frameAtUnique
         (mpbid (Lsyl frameTabBank (Lsyl anll ,(fl 4))) anrl) (Lsyl anrr ,(fl 3))) anrr) @
-    Lcom12 @ !! eex p @ Lcom12 @ exp @ Lsyl (few_bitVal) @ Lmpd anrr @ sylc few_tabIn (Lsyl anr ,(fl 5)) anrl));
---| The instance tables at their handles: stack `o`, budget bits `b`, all others `z`
+    Lcom12 @ !! eex p @ Lcom12 @ exp @ Lmpd (Lsyl anr ,(fl 3)) @ Lsyl (few_budVal hB) @ Lmpd anrr @
+      sylc few_tabIn (Lsyl anr ,(fl 5)) anrl));
+--| The instance tables at their handles: stack `o`, budget `b`, all others `z`
 def few_bankP (d z o b: set): wff = $ few_at d fe_hOS o /\ few_at d fe_hK z /\ few_at d fe_hN z /\ few_at d fe_hB z /\
   few_at d fe_hF z /\ few_at d fe_hU z /\ few_at d fe_hC1 z /\ few_at d fe_hC2 z /\ few_at d fe_hBT b $;
 def few_bankE (z o b: set) (.d: set): wff = $ E. d few_bankP d z o b $;
@@ -162,8 +155,9 @@ do {
   (def (few-cellPf k hv E m) (list 'Lmpd (list 'La1i (few-set E)) (list 'Lmpd m
     (list 'sylc (list 'few_cells hv) 'an4l (list 'Lsyl (few-cell k) 'an3lr)))))
 };
-theorem few_world (B: class) {z o b: set} (g d w: set): $ zOp g d w -> few_bankP d z o b -> z = few_tab cz mz mz ->
-  o = few_tab (ms mz) (pMul (ms mz) u100000000) mz -> b = few_tab (few_lt B) c1 cz -> fe_world word_V fe_xProg B w $ =
+theorem few_world (B: class) {z o b: set} (g d w: set) (hB: $ ws_w64 B $): $ zOp g d w -> few_bankP d z o b ->
+  z = few_tab cz mz mz -> o = few_tab (ms mz) (pMul (ms mz) u100000000) mz -> b = few_tab (ms mz) B mz ->
+  fe_world word_V fe_xProg B w $ =
   (fresh '(exp @ exp @ exp @ exp @ iand
     (iand (iand (iand (iand (iand (iand (iand (iand
       ,(few-cellPf 0 'few_hvOS '(ir_tWord (ir_w64)) 'anlr)
@@ -174,8 +168,8 @@ theorem few_world (B: class) {z o b: set} (g d w: set): $ zOp g d w -> few_bankP
       ,(few-cellPf 5 'few_hvZ64 '(ir_tWord (ir_w64)) 'anllr))
       ,(few-cellPf 6 'few_hvZC '(ir_tCode (fe_S0)) 'anllr))
       ,(few-cellPf 7 'few_hvZC '(ir_tCode (fe_S0)) 'anllr))
-      ,(few-cellPf 8 'few_hvBT '(ir_tWord (ir_w1)) 'anr))
-    (Lmpd anr @ sylc few_bits an4l (Lsyl ,(few-cell 8) an3lr))));
+      ,(few-cellPf 8 '(few_hvBT hB) '(ir_tWord (ir_w64)) 'anr))
+    (Lmpd anr @ sylc (few_budget hB) an4l (Lsyl ,(few-cell 8) an3lr))));
 theorem few_params: $ ws_params (fe_fn ws_xMod mz) = ws_xI32 $ = '(mEqTr (ws_fstEq ws_xModF) ws_getParams);
 theorem few_atT: $ ws_at (ws_params (fe_fn ws_xMod mz)) mz = mz $ =
   '(mEqTr (ws_atEq few_params mEqId) (ws_atCons0 (ws_natSet pZeroNat) (! seq_emptySeq seq_univ)));
@@ -183,7 +177,6 @@ theorem few_atK: $ ws_at ws_xArgs mz = ms mz $ = '(ws_atCons0 (ws_natSet (pSuccN
 theorem few_eqT: $ ws_params (fe_fn ws_xMod mz) = seq_cons (ws_at (ws_params (fe_fn ws_xMod mz)) mz) bytes_empty $ =
   '(Teqtr few_params (Teqcom (ws_consEq2 few_atT mEqId)));
 theorem few_eqK: $ ws_xArgs = seq_cons (ws_at ws_xArgs mz) bytes_empty $ = '(Teqcom (ws_consEq2 few_atK mEqId));
-theorem few_inOne (z: set): $ z = mz -> z ec. ms mz $ = (fresh '(Lsyl (bi2i few_inAb) @ iald @ exp @ orrd @ mEqTrd (sylibr mSetEq anr) anl));
 --| Some entry configuration of `w`
 def few_entE (w: set) (.c: set): wff = $ E. c fe_entry ws_xMod ws_xArgs c w $;
 theorem few_entry {o: set} (g d w: set):
@@ -199,12 +192,14 @@ theorem few_entry {o: set} (g d w: set):
     (orld @ iand (La1i few_atT) @ mEqTrd (Lsyl anrr anl) (La1i (Teqcom (Tmuleq1 few_atK))))));
 --| The goal with its witnesses as dummies
 def few_goal (B: class) (.c .w: set): wff = $ E. c E. w (fe_world word_V fe_xProg B w /\ fe_entry ws_xMod ws_xArgs c w) $;
-theorem few_goalT (B: class): $ few_goal B $ =
+theorem few_goalT (B: class) (hB: $ ws_w64 B $): $ few_goal B $ =
   (fresh '(ax_mp tru @ !! opsUse z (La1i (! few_tabSet $ cz $ $ mz $ $ mz $ z)) @
     !! opsUse o (La1i (! few_tabSet $ ms mz $ $ pMul (ms mz) u100000000 $ $ mz $ o)) @
-    !! opsUse b (La1i (! few_tabSet $ few_lt B $ $ c1 $ $ cz $ b)) @
+    !! opsUse b (La1i (! few_tabSet $ ms mz $ $ B $ $ mz $ b)) @
     !! opsUse d (La1i (! few_bank z o b)) @ !! opsUse g (La1i emptySet) @ !! opsUse w (La1i (! orderedPairExists g d w)) @
     Lmpd (Lmpd (Lsyl anr ,(fl 4)) @ sylc few_entry anr (Lsyl ,(few-cell 0) (Lsyl anr anll))) @
     Lcom12 @ !! eex c @ Lcom12 @ exp @ Lsyl (!! iex c) @ Lsyl (!! iex w) @ iand
-      (Lsyl (Lmpd (Lsyl anr ,(fl 3)) @ Lmpd (Lsyl anr ,(fl 4)) @ Lmpd (Lsyl anr ,(fl 5)) @ sylc few_world anr (Lsyl anr anll)) anl) anr));
-pub theorem fe_xWorld {c w: set} (B: class): $ E. c E. w (fe_world word_V fe_xProg B w /\ fe_entry ws_xMod ws_xArgs c w) $ = '(few_goalT);
+      (Lsyl (Lmpd (Lsyl anr ,(fl 3)) @ Lmpd (Lsyl anr ,(fl 4)) @ Lmpd (Lsyl anr ,(fl 5)) @ sylc (few_world hB) anr (Lsyl anr anll)) anl) anr));
+--| Some typed world of budget `B` and an entry exist when `B` is a 64-bit word
+pub theorem fe_xWorld {c w: set} (B: class) (hB: $ ws_w64 B $):
+  $ E. c E. w (fe_world word_V fe_xProg B w /\ fe_entry ws_xMod ws_xArgs c w) $ = '(few_goalT hB);

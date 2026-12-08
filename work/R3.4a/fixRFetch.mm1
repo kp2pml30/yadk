@@ -7,7 +7,7 @@ theorem r34fr_memS: $ ir_isSet r34fr_mem $ = (fresh '(bytes_materialize (ax_mp (
 theorem r34fr_mem0 (m: set): $ m = r34f_image -> bk_mem r34f_blocks r34f_data m $ = '(ax_mp r34fr_ok bk_imageMem);
 theorem r34fr_aligned: $ ~ paLT r34fr_A (bk_ca r34f_blocks mz) $ =
   (let ([expr '(pAdd (pAdd (pAdd (x_entry) (x_lenMov)) (pMul (bk_ten) (r34f_slots))) (pMul (u8) (mz)))])
-    '(mt (Lmpd (La1i (mpbir (ordLtCongR ,(nth 1 (xs-ev '(r34fr_A)))) (mpbir (word_ltCongL (Teqtr (Taddeq1 (pAddEq bkI_base (Tmuleq2 r34f_total))) ,(nth 1 (xs-ev expr)))) ,(bkM-lt 4200734 4200766)))) (ax_mp ,(xs-cnat '(r34fr_A)) ordTrans)) (ordIrrefl ,(xs-cnat '(r34fr_A)))));
+    '(mt (Lmpd (La1i (mpbir (ordLtCongR ,(nth 1 (xs-ev '(r34fr_A)))) (mpbir (word_ltCongL (Teqtr (Taddeq1 (pAddEq bkI_base (Tmuleq2 r34f_total))) ,(nth 1 (xs-ev expr)))) ,(bkM-lt 4200834 4200866)))) (ax_mp ,(xs-cnat '(r34fr_A)) ordTrans)) (ordIrrefl ,(xs-cnat '(r34fr_A)))));
 theorem r34fr_mem1 (w: set): $ w = r34fr_mem -> bk_mem r34f_blocks r34f_data w $ =
   (fresh '(!! opsUse m (La1i r34fr_imS) @ Lmpd (La1i r34fr_aligned) @ Lmpd (La1i ,(xs-cnat '(r34fr_A))) @
     Lmpd (mpbird (bitrd (bkM_wrD anr sem_ceqidd sem_ceqidd) (Lsyl a64f_wrLast anl)) (La1i r34fr_write)) (Lsyl bk_wrMem (Lsyl r34fr_mem0 anr))));
@@ -19,7 +19,7 @@ do {
   (def (fr-addr k) (list 'Teqtr '(Taddeq1 bkI_base) (fr-eq (list 'pAdd '(pAdd (x_entry) (x_lenMov)) (list 'pMul '(bk_ten) (snum-x k))) (fr-pc {10 + {10 * k}}))))
   (def (fr-fetch k post) (def s (string->atom (string-append "r34fr_slot" (->string k))))
     (fresh (list '!! 'eex 'm (list 'mpbid (list 'bitrd '(Lsyl a64f_slotM Lid) (list 'bitrd (list 'La1i (list 'bkI_slotP (fr-addr k))) (list 'La1i (list 'bkI_slotE s))))
-      (list 'Lsyl 'anl (list 'Lmpd (list 'La1i (list 'mpbir '(ordLtCongR r34f_total) (bkM-lt k 630))) (list 'Lmpd (list 'La1i (bkM-nat k))
+      (list 'Lsyl 'anl (list 'Lmpd (list 'La1i (list 'mpbir '(ordLtCongR r34f_total) (bkM-lt k 640))) (list 'Lmpd (list 'La1i (bkM-nat k))
         (list 'Lsyl '(ax_mp r34fr_ok bk_slotAt) (if post 'r34fr_mem1 'r34fr_mem0)))))) (if post 'r34fr_memS 'r34fr_imS))))
 };
 theorem r34fr_f0: $ bk_slot r34f_image (r34fr_pc bk_ten) (bk_eMovI x_rax u1) $ = (fr-fetch 0 #f);

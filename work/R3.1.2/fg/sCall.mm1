@@ -14,7 +14,7 @@ do {
   (def fgk-codeA '(Lsyl anr (Lsyl anl (Lsyl anl anl))))
   (def fgk-CCA (list 'mEqTrd (list 'Lsyl 'Teqcom (list 'Lsyl 'fgc_codeOf (fgk-V 1))) fgk-codeA))
 };
---| `call`: a missing callee is impossible in a valid module; the budget bit decides between the WASM budget trap
+--| `call`: a missing callee is impossible in a valid module; the budget compare decides between the WASM budget trap
 --| and the callee activation behind its zero-filled locals
 pub theorem fg_sCall (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d ->
   ws_code S = ws_cons (ws_inst ws_tCall I) R -> fg_ok M B D S d $ =

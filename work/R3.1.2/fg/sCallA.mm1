@@ -23,11 +23,11 @@ theorem fgk_clW (w w2: set) (H I X: class): $ w =s w2 -> (fe_cl w H I X <-> fe_c
   (fresh '(!! exeqd h @ !! exeqd i @ !! exeqd x @ aneq2d fgk_tcW));
 theorem fgk_cellsW (V P H E: class) (w w2: set): $ w =s w2 -> (fe_cells V P H E w <-> fe_cells V P H E w2) $ =
   (fresh '(!! exeqd h @ !! exeqd t @ aneq2d @ !! aleqd i @ imeq2d @ !! exeqd x @ aneq1d fgk_tcW));
-theorem fgk_bitsW (V B: class) (w w2: set): $ w =s w2 -> (fe_bits V B w <-> fe_bits V B w2) $ =
-  (fresh '(!! exeqd h @ aneq2d @ !! aleqd i @ !! aleqd x @ imeq2d @ imeq1d fgk_tcW));
+theorem fgk_budgetW (V B: class) (w w2: set): $ w =s w2 -> (fe_budget V B w <-> fe_budget V B w2) $ =
+  (fresh '(!! exeqd h @ !! exeqd i @ aneq2d @ !! aleqd x @ imeq1d fgk_tcW));
 theorem fgk_worldW (V P B: class) (w w2: set): $ w =s w2 -> (fe_world V P B w <-> fe_world V P B w2) $ =
   (fresh '(aneqd (aneqd (aneqd (aneqd (aneqd (aneqd (aneqd (aneqd (aneqd fgk_cellsW fgk_cellsW) fgk_cellsW) fgk_cellsW)
-    fgk_cellsW) fgk_cellsW) fgk_cellsW) fgk_cellsW) fgk_cellsW) fgk_bitsW));
+    fgk_cellsW) fgk_cellsW) fgk_cellsW) fgk_cellsW) fgk_cellsW) fgk_budgetW));
 theorem fgk_segW (A K Bs: class) (w w2: set): $ w =s w2 -> (fg_seg w A K Bs <-> fg_seg w2 A K Bs) $ =
   (fresh '(aneq2d @ !! aleqd i @ !! aleqd j @ imeq2d @ imeq2d @ imeq2d fgk_clW));
 

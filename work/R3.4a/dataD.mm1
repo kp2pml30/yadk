@@ -31,7 +31,7 @@ local def r34d_rows (M Args B K: class): class =
   (ir_pair (r34_row fe_hU (ir_tWord ir_w64) mz mz mz K)
   (ir_pair (r34_row fe_hC1 (ir_tCode fe_S0) mz mz mz K)
   (ir_pair (r34_row fe_hC2 (ir_tCode fe_S0) mz mz mz K)
-  (ir_pair (r34_row fe_hBT (ir_tWord ir_w1) B c1 cz K) cz)))))))) $;
+  (ir_pair (r34_row fe_hBT (ir_tWord ir_w64) (ms mz) (fe_set B) mz K) cz)))))))) $;
 theorem r34d_rowsS (M Args B K: class): $ ir_isSet (r34d_rows M Args B K) $ = (r34d-by '(ir_pairIsSet _ _));
 theorem r34d_rowsL (M Args B K: class): $ bk_list (r34d_rows M Args B K) (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))) $ =
   (r34d-by (foldl (r34d-range 0 9) 'r34t_listCz (fn (acc k) (list 'r34t_listCons '_ '_ acc))));
@@ -96,12 +96,6 @@ theorem r34d_rowIs (D R Rs H E T X Y K: class) (sH: $ ir_isSet H $) (sE: $ ir_is
       (mEqTrd (Lsyl bkS_fsndCong (mEqTrd (Lsyl bkS_fsndCong (sylc hA anl anr)) (La1i (bkS_fsnd sH hP))))
         (La1i (bkS_fsnd sE hT))))));
 do {
-  (def r34d-rowSpec '(
-    (fe_hOS (ir_tWord (ir_w64)) (ws_len Args) (r34_arg M Args) (mz))
-    (fe_hK (ir_tWord (ir_w64)) (mz) (mz) (mz)) (fe_hN (ir_tWord (ir_w64)) (mz) (mz) (mz))
-    (fe_hB (ir_tWord (ir_w64)) (mz) (mz) (mz)) (fe_hF (ir_tWord (ir_w64)) (mz) (mz) (mz))
-    (fe_hU (ir_tWord (ir_w64)) (mz) (mz) (mz)) (fe_hC1 (ir_tCode (fe_S0)) (mz) (mz) (mz))
-    (fe_hC2 (ir_tCode (fe_S0)) (mz) (mz) (mz)) (fe_hBT (ir_tWord (ir_w1)) B (c1) (cz))))
   -- row `k`: `pNat K -> pNat (ws_len Args) -> r = k -> r34_rowIs ..`
   (def (r34d-rowPf k)
     (r34d-by (list 'exp (list 'exp (list 'sylc '(r34d_rowIs _ _ _ _) '(Lsyl anr (sylc r34d_D anll anlr))
@@ -124,7 +118,7 @@ pub theorem r34_row6 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args
 pub theorem r34_row7 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args) -> r = ms (ms (ms (ms (ms (ms (ms mz)))))) ->
   r34_rowIs (r34_data M Args B K) r fe_hC2 (ir_tCode fe_S0) mz mz mz K $ = (r34d-rowPf 7);
 pub theorem r34_row8 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args) -> r = ms (ms (ms (ms (ms (ms (ms (ms mz))))))) ->
-  r34_rowIs (r34_data M Args B K) r fe_hBT (ir_tWord ir_w1) B c1 cz K $ = (r34d-rowPf 8);
+  r34_rowIs (r34_data M Args B K) r fe_hBT (ir_tWord ir_w64) (ms mz) (fe_set B) mz K $ = (r34d-rowPf 8);
 
 --| Block 0 of the list: code value, signature `fe_S0` of 4 cells
 pub theorem r34_bv0 (M: class): $ bk_bv (r34_blocks M) mz = fe_aEntry $ =

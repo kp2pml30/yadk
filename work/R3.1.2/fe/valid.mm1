@@ -72,6 +72,7 @@ do {
     [('ir_fAdd64) '(!! sv_tyI f q r ir_tyAdd64)]
     [('ir_fSub64) '(!! sv_tyI f q r ir_tySub64)]
     [('ir_fEq64) '(!! sv_tyI f q r ir_tyEq64)]
+    [('ir_fLtU64) '(!! sv_tyI f q r ir_tyLtU64)]
     [('ir_fGet _) '(!! sv_tyI f q r (ax_mp _ ir_tyGet))]
     [('ir_fAddr v _) (list '!! 'sv_tyI3 'f 'q 'r '(ax_mp _ (ax_mp _ (!! fev_tyAddr b))) (fev-hyp v))]
     [_ (error (string-append "fev-ty: " (pp f)))]))
@@ -133,10 +134,10 @@ theorem fev_gRet {b: set} (P: class) (hbA: $ E. b ir_block fe_aRet fe_S0 b e. P 
 theorem fev_gBr0 {b: set} (P: class) (hbA: $ E. b ir_block fe_aRet fe_S0 b e. P $)
   (hbC: $ E. b ir_block fe_aCp fe_sCp b e. P $): $ sv_gc P fe_tBr0 fe_S0 $ = (fev-tmpl);
 theorem fev_gEnd {b: set} (P: class) (hbA: $ E. b ir_block fe_aRet fe_S0 b e. P $): $ sv_gc P fe_tEnd fe_S0 $ = (fev-tmpl);
-theorem fev_gCall {b: set} (P Np Nl Nr C Cm Bd R: class) (hNp: $ ir_isSet Np $) (hNl: $ ir_isSet Nl $)
-  (hNr: $ ir_isSet Nr $) (hC: $ ir_isSet C $) (hCm: $ ir_isSet Cm $) (hBd: $ ir_isSet Bd $) (hR: $ ir_isSet R $)
+theorem fev_gCall {b: set} (P Np Nl Nr C Bd R: class) (hNp: $ ir_isSet Np $) (hNl: $ ir_isSet Nl $)
+  (hNr: $ ir_isSet Nr $) (hC: $ ir_isSet C $) (hBd: $ ir_isSet Bd $) (hR: $ ir_isSet R $)
   (hbBd: $ E. b ir_block Bd fe_S0 b e. P $) (hbR: $ E. b ir_block R fe_S0 b e. P $)
-  (hbZ: $ E. b ir_block fe_aZf fe_sZf b e. P $): $ sv_gc P (fe_tCall Np Nl Nr C Cm Bd R) fe_S0 $ = (fev-tmpl);
+  (hbZ: $ E. b ir_block fe_aZf fe_sZf b e. P $): $ sv_gc P (fe_tCall Np Nl Nr C Bd R) fe_S0 $ = (fev-tmpl);
 theorem fev_gZf {b: set} (P: class) (hbZ: $ E. b ir_block fe_aZf fe_sZf b e. P $): $ sv_gc P fe_tZf fe_sZf $ = (fev-tmpl);
 theorem fev_gCp {b: set} (P: class) (hbC: $ E. b ir_block fe_aCp fe_sCp b e. P $): $ sv_gc P fe_tCp fe_sCp $ = (fev-tmpl);
 theorem fev_gHRet {b: set} (P: class) (hbC: $ E. b ir_block fe_aCp fe_sCp b e. P $): $ sv_gc P fe_tHRet fe_S0 $ = (fev-tmpl);
@@ -267,7 +268,7 @@ do {
     (fev-lift (list '!! 'fev_gBrIf 'b '_ '_ fev-R
       (fev-L (fev-S '(exp (Lsyl (Lsyl orl orr) (iand (Lsyl anr anl) anr))) 'anl))))
     (list 'exp (list 'fev_gIfD (fev-cl 'fev_gTrap) (list 'a1d (list '!! 'fev_lift 'x
-      (list '!! 'fev_gCall 'b '_ '_ '_ '_ '_ '_ '_
+      (list '!! 'fev_gCall 'b '_ '_ '_ '_ '_ '_
         (fev-L '(!! fev_bRoot b d _ (La1i (!! fev_rootCall d _)))) fev-R (fev-L '(La1i fev_bZf)))))))
     (fev-cl '(!! fev_gRet b fev_bARet fev_bCRet))
     fev-const))

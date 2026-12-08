@@ -185,22 +185,15 @@ theorem fek_cellsInst (V P: class) (w h t n: set): $ A. i (wW V c64 i -> E. x (t
   wW V c64 n -> E. y (table_cell w h n y /\ ir_val V P t y) $ =
   '(syl6 (!! eex x @ !! put y @ bi2d @ aneqd fek_cellCongX (sylc ir_valCong eqidd Lid)) @
     !! get i @ bi1d @ imeqd wWCong (!! exeqd x @ aneq1d (sylc fek_cellCong eqidd Lid)));
-theorem fek_ltS (i n: set) (B: class): $ i =s n -> (paLT i B <-> paLT n B) $ = '(Lsyl word_ltCongL (bi2i mSetEq));
-theorem fek_bitsInst (V B: class) (w g n y: set):
-  $ A. i A. x (wW V c64 i -> table_cell w g i x -> (paLT i B -> wNum V c1 c1 x) /\ (~ paLT i B -> wNum V c1 cz x)) ->
-    wW V c64 n -> table_cell w g n y -> (paLT n B -> wNum V c1 c1 y) /\ (~ paLT n B -> wNum V c1 cz y) $ =
-  '(Lsyl (!! get x @ bi1d @ imeq2d @ imeqd fek_cellCongX (aneqd (imeq2d wNumCong) (imeq2d wNumCong))) @
-    !! get i @ bi1d @ !! aleqd x @ imeqd wWCong @ imeqd (sylc fek_cellCong eqidd Lid) @
-      aneqd (imeq1d fek_ltS) (imeq1d (noteqd fek_ltS)));
-theorem fek_bitsI {g: set} (w: set) (V B: class): $ g = fe_hBT ->
-  A. i A. x (wW V c64 i -> table_cell w g i x -> (paLT i B -> wNum V c1 c1 x) /\ (~ paLT i B -> wNum V c1 cz x)) ->
-  fe_bits V B w $ = '(exp (!! iex g));
-theorem fek_offAll (w h i0 x0 d g: set): $ table_update w h i0 x0 d -> ~ g =s h ->
-  A. i A. x (table_cell d g i x <-> table_cell w g i x) $ = '(exp @ !! iald i @ !! iald x @ imp fek_updT);
-theorem fek_bitsMono (V B: class) (w d g: set): $ A. i A. x (table_cell d g i x <-> table_cell w g i x) ->
-  A. i A. x (wW V c64 i -> table_cell w g i x -> (paLT i B -> wNum V c1 c1 x) /\ (~ paLT i B -> wNum V c1 cz x)) ->
-  A. i A. x (wW V c64 i -> table_cell d g i x -> (paLT i B -> wNum V c1 c1 x) /\ (~ paLT i B -> wNum V c1 cz x)) $ =
-  '(!! al2imi i @ !! al2imi x @ imim2d @ imim1d @ bi1d Lid);
+theorem fek_budInst (V B: class) (w g i y: set): $ A. x (table_cell w g i x -> wNum V c64 B x) ->
+  table_cell w g i y -> wNum V c64 B y $ = '(!! get x @ bi1d @ imeqd fek_cellCongX wNumCong);
+theorem fek_budI {g i: set} (w: set) (V B: class): $ g = fe_hBT /\ i = cz ->
+  A. x (table_cell w g i x -> wNum V c64 B x) -> fe_budget V B w $ = '(exp @ Lsyl (!! iex g) (!! iex i));
+theorem fek_offAll (w h i0 x0 d g i: set): $ table_update w h i0 x0 d -> ~ g =s h ->
+  A. x (table_cell d g i x <-> table_cell w g i x) $ = '(exp @ !! iald x @ imp fek_updT);
+theorem fek_budMono (V B: class) (w d g i: set): $ A. x (table_cell d g i x <-> table_cell w g i x) ->
+  A. x (table_cell w g i x -> wNum V c64 B x) -> A. x (table_cell d g i x -> wNum V c64 B x) $ =
+  '(!! al2imi x @ imim1d @ bi1d Lid);
 do {
   --| Accessor of conjunct `k` of `fe_full`, its nine handles numbered as their tables
   (def (fek_acc k) (nth k '((Lsyl an6l (Lsyl anl anl)) (Lsyl an6lr anl) an6lr an5lr an4lr an3lr anllr anlr anr)))
@@ -211,38 +204,14 @@ do {
     (if {k < 8} (list 'eori (fek_no k fek_n6) '(Lsyl ax_1 (Lsyl fek_vCode anr)))
       (list 'eori (fek_no k fek_n6) (fek_no k fek_n2)))))
   (def (fek_cell k) (list 'Lmpd (list 'Lsyl (fek_case k) 'anr) (list 'sylc 'fek_cellsUpC 'anllr (list 'Lsyl (fek_acc k) 'an3l))))
-  --| `G -> L` for layer `L` of `G = G0 /\ L1 /\ ... /\ Ln`, counted from the right
-  (def (fek_up k) (if {k = 0} 'Lid (list 'Lsyl (fek_up {k - 1}) 'anl)))
-  (def (fek_lay k) (list 'Lsyl 'anr (fek_up k)))
-  --| In `fe_bitsRead`: the budget bit at index `n` read from the cell `x`
-  (def fek_rr (list 'Lmpd
-    (list 'mpbid (list 'sylc 'fek_cellCong (list 'Lsyl '(bi1i mSetEq) (list 'sylc 'ir_eqtr4 (list 'Lsyl 'anll (fek_lay 2))
-      (list 'Lsyl 'anl (fek_lay 0)))) 'eqidd) (list 'Lsyl 'anl (fek_lay 1)))
-    (list 'Lmpd (list 'sylc 'fek_w64At (list 'Lsyl 'anr (fek_up 4)) (list 'Lsyl 'anr (fek_lay 3)))
-      (list 'Lsyl 'fek_bitsInst (list 'Lsyl 'anr (fek_lay 0))))))
 };
 pub theorem fe_upFull (w d: set) (P H I X: class): $ fe_full word_V P w -> fe_up w H I X d -> ws_w64 I -> fe_wv P H X -> fe_full word_V P d $ =
   (fresh (list 'exp (list 'exp (list 'exp
     (foldl '(1 2 3 4 5 6 7 8) (fek_cell 0) (fn (acc k) (list 'iand acc (fek_cell k))))))));
-pub theorem fe_upBits (w d: set) (B H I X: class): $ fe_bits word_V B w -> fe_up w H I X d -> ~ H = fe_hBT -> fe_bits word_V B d $ =
-  (fresh '(!! eex g @ Lcom12 @ !! eex hu @ !! eex iu @ !! eex xu @ exp @ exp @ sylc fek_bitsI (Lsyl anl anlr) @
-    sylc fek_bitsMono (sylc fek_offAll (Lsyl anr anll) @ mtd anr @ exp @ mEqTrd (Lsyl ir_eqcom (Lsyl (Lsyl an3l anll) anl))
-      (mEqTrd (Lsyl (bi2i mSetEq) (Lsyl eqcom anr)) (Lsyl (Lsyl anl anlr) anl))) (Lsyl anr anlr)));
+pub theorem fe_upBudget (w d: set) (B H I X: class): $ fe_budget word_V B w -> fe_up w H I X d -> ~ H = fe_hBT ->
+  fe_budget word_V B d $ =
+  (fresh '(!! eex g @ !! eex i @ Lcom12 @ !! eex hu @ !! eex iu @ !! eex xu @ exp @ exp @ sylc fek_budI (Lsyl anl anlr) @
+    sylc fek_budMono (sylc fek_offAll (Lsyl anr anll) @ mtd anr @ exp @ mEqTrd (Lsyl ir_eqcom (Lsyl (Lsyl an3l anll) anl))
+      (mEqTrd (Lsyl (bi2i mSetEq) (Lsyl eqcom anr)) (Lsyl (Lsyl anll anlr) anl))) (Lsyl anr anlr)));
 theorem fek_use2 {x y: set} (G Q: wff) (P: wff x y) (n: $ G -> E. x E. y P $) (h: $ G /\ P -> Q $): $ G -> Q $ =
   '(Lmpd n @ Lcom12 @ !! eex x @ !! eex y @ Lcom12 @ exp h);
-pub theorem fe_bitsRead (w: set) (P B I: class): $ fe_world word_V P B w -> ws_w64 I ->
-  (paLT I B -> fe_cl w fe_hBT I c1) /\ (~ paLT I B -> fe_cl w fe_hBT I cz) $ =
-  (fresh '(exp @ !! ir_use n (Lsyl anl anr) @ !! fek_use2 h t (Lsyl anr (Lsyl anl (Lsyl anl anl))) @
-    !! ir_use xv (Lmpd (sylc fek_w64At (Lsyl anr (Lsyl anl anl)) (Lsyl anrr anl)) (Lsyl fek_cellsInst (Lsyl anr anr))) @
-    !! ir_use g (Lsyl anr (Lsyl anl (Lsyl anl (Lsyl anl anl)))) @
-    iand
-      (exp @ Lsyl (!! iex h) @ Lsyl (!! iex n) @ Lsyl (!! iex xv) @
-        iand (iand (iand (Lsyl (Lsyl anll ,(fek_lay 2)) anl) (Lsyl (Lsyl anr ,(fek_lay 3)) anl))
-          (Lsyl anr @ Lsyl (bi1i word_Num1) @ Lmpd (mpbird (Lsyl word_ltCongL (Lsyl (Lsyl anr ,(fek_lay 3)) anl)) anr) @
-            Lsyl anl @ Lsyl ,fek_rr anl))
-        (Lsyl (Lsyl anl ,(fek_lay 1)) anl))
-      (exp @ Lsyl (!! iex h) @ Lsyl (!! iex n) @ Lsyl (!! iex xv) @
-        iand (iand (iand (Lsyl (Lsyl anll ,(fek_lay 2)) anl) (Lsyl (Lsyl anr ,(fek_lay 3)) anl))
-          (Lsyl anr @ Lsyl (bi1i word_Num1) @ Lmpd (mtbird (Lsyl word_ltCongL (Lsyl (Lsyl anr ,(fek_lay 3)) anl)) anr) @
-            Lsyl anr @ Lsyl ,fek_rr anl))
-        (Lsyl (Lsyl anl ,(fek_lay 1)) anl))));

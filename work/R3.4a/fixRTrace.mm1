@@ -19,9 +19,9 @@ do {
     [0 (list 'a64f_move 'r34fr_entry 'pZeroNat (bkM-lt 0 16) 'pZeroNat)]
     [1 (list 'a64f_move 'r34fr_f0 'pZeroNat (bkM-lt 0 16) 'tu1)]
     [2 (list 'a64f_store 'r34fr_f1 (list 'iani 'pZeroNat (bkM-lt 0 8)) (xs-cnat '(r34fr_A))
-      (list 'mpbir (list 'word_ltCongL (nth 1 (xs-ev '(r34fr_A)))) (bkM-lt 4200766 2147483648)) '(mpbir (ax_mp r34fr_v1 a64f_wrV) r34fr_write))]
+      (list 'mpbir (list 'word_ltCongL (nth 1 (xs-ev '(r34fr_A)))) (bkM-lt 4200866 2147483648)) '(mpbir (ax_mp r34fr_v1 a64f_wrV) r34fr_write))]
     [5 (list 'a64f_load 'r34fr_f2 (list 'iani (bkM-nat 7) (bkM-lt 7 8)) (xs-cnat '(r34fr_A))
-      (list 'mpbir (list 'word_ltCongL (nth 1 (xs-ev '(r34fr_A)))) (bkM-lt 4200766 2147483648)) 'tu1 'r34fr_read)]
+      (list 'mpbir (list 'word_ltCongL (nth 1 (xs-ev '(r34fr_A)))) (bkM-lt 4200866 2147483648)) 'tu1 'r34fr_read)]
     [8 (list 'a64f_move 'r34fr_f3 'pZeroNat (bkM-lt 0 16) (bkM-nat 60))]
     [_ (def o (if {j < 5} 20 30)) (def k {(nth j fr-offsets) - o})
       (list 'mpbi (list 'bkP4_insP (fr-eq (fr-add (fr-pc o) k) (fr-p j))) (list 'a64f_nop (if {j < 5} 'r34fr_f1post 'r34fr_f2)

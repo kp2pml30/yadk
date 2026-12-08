@@ -19,7 +19,7 @@ pub theorem r34b_addExact (M B D U F: class) (a b x: set): $ fg_room M B D -> fg
   a = U -> b = ws_cost F -> (wAdd word_V c64 a b x <-> x = pAdd U (ws_cost F)) $ =
   (let ([p (fn (i) (fgl-n-p i 6))])
     (fgl-n-exps 6 (irt-app 'fer_add64 (p 5) (p 6) (irt-app 'fg_roomW64 (p 1) (p 3) (p 4))
-      (list 'Lsyl 'an3l (irt-app 'fg_roomCost (p 1) (p 2) (p 3) (p 4))) '(La1i mEqId)
+      (list 'Lsyl 'anl (irt-app 'fg_roomCost (p 1) (p 2) (p 3) (p 4))) '(La1i mEqId)
       (irt-app 'r34b_sumWord (p 1) (p 2) (p 3) (p 4)))));
 --| Result bit 1 denotes denial. YAIR's collected list stores the right operand first
 pub theorem r34b_deny (B U F: class) (f q b s w: set) {x: set}: $ f = ir_fLtU64 -> q = ir_l3 s b w ->

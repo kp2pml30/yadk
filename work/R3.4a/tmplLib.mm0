@@ -10,4 +10,4 @@ def tm_decl (D H E: class) (.r: set): wff = $ E. r (word_below (bk_nt D) r /\ (b
 def r34_decls (D: class): wff = $ ((((((((tm_decl D fe_hOS (ir_tWord ir_w64) /\ tm_decl D fe_hK (ir_tWord ir_w64)) /\
   tm_decl D fe_hN (ir_tWord ir_w64)) /\ tm_decl D fe_hB (ir_tWord ir_w64)) /\ tm_decl D fe_hF (ir_tWord ir_w64)) /\
   tm_decl D fe_hU (ir_tWord ir_w64)) /\ tm_decl D fe_hC1 (ir_tCode fe_S0)) /\ tm_decl D fe_hC2 (ir_tCode fe_S0)) /\
-  tm_decl D fe_hBT (ir_tWord ir_w1)) $;
+  tm_decl D fe_hBT (ir_tWord ir_w64)) $;

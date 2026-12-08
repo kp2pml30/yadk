@@ -17,6 +17,7 @@ do {
         [('ir_fTable h e) (list 2 (list 'r34f_szTb (tm-is h) (tm-is e) (tm-is k) d))]
         [('ir_fGet e) (list 9 (list 'r34f_szGet (tm-is e) (tm-is a) (tm-is k) d))]
         [('ir_fEq64) (list 7 (list 'r34f_szEq (tm-is a) (tm-is k) d))]
+        [('ir_fLtU64) (list 14 (list 'r34f_szLt (tm-is a) (tm-is k) d))]
         [_ (list 4 (list 'r34f_szAS (tm-is f) (tm-is a) (tm-is k) (if (== (hd f) 'ir_fAdd64) '(orl mEqId) '(orr mEqId)) d))])]
       [('ir_eff f a k) (list 9 (list 'r34f_szSet (tm-is f) (tm-is a) (tm-is k) d))]
       [('ir_exit x) (list 3 (list 'r34f_szExit (tm-is x) d))]
@@ -50,10 +51,10 @@ theorem r34f_bszRet (L J V: class) (sV: $ ir_isSet V $) (ha: $ bk_at L J = ir_bl
   $ bk_bsz L J = Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u1))))) $ = (r34d-by (r34f-spine "Ret" '(sV ha) 0 '(0 xi_sumZero)));
 theorem r34f_bszEnd (L J V: class) (sV: $ ir_isSet V $) (ha: $ bk_at L J = ir_block V fe_S0 fe_tEnd $):
   $ bk_bsz L J = Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1))))) $ = (r34d-by (r34f-spine "End" '(sV ha) 0 '(0 xi_sumZero)));
-theorem r34f_bszCall (L J V Np Nl Nr Cc Cm Bd R: class) (sV: $ ir_isSet V $) (sNp: $ ir_isSet Np $) (sNl: $ ir_isSet Nl $)
-  (sNr: $ ir_isSet Nr $) (sCc: $ ir_isSet Cc $) (sCm: $ ir_isSet Cm $) (sBd: $ ir_isSet Bd $) (sR: $ ir_isSet R $)
-  (ha: $ bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Cm Bd R) $):
-  $ bk_bsz L J = Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 u1)))))) $ = (r34d-by (r34f-spine "Call" '(sV sNp sNl sNr sCc sCm sBd sR ha) 0 '(0 xi_sumZero)));
+theorem r34f_bszCall (L J V Np Nl Nr Cc Bd R: class) (sV: $ ir_isSet V $) (sNp: $ ir_isSet Np $) (sNl: $ ir_isSet Nl $)
+  (sNr: $ ir_isSet Nr $) (sCc: $ ir_isSet Cc $) (sBd: $ ir_isSet Bd $) (sR: $ ir_isSet R $)
+  (ha: $ bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R) $):
+  $ bk_bsz L J = Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 u1)))))) $ = (r34d-by (r34f-spine "Call" '(sV sNp sNl sNr sCc sBd sR ha) 0 '(0 xi_sumZero)));
 theorem r34f_bszZf (L J V: class) (sV: $ ir_isSet V $) (ha: $ bk_at L J = ir_block V fe_sZf fe_tZf $):
   $ bk_bsz L J = Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 u1))))) $ = (r34d-by (r34f-spine "Zf" '(sV ha) 0 '(0 xi_sumZero)));
 theorem r34f_bszCp (L J V: class) (sV: $ ir_isSet V $) (ha: $ bk_at L J = ir_block V fe_sCp fe_tCp $):

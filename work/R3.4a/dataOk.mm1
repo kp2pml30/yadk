@@ -26,7 +26,6 @@ theorem r34o_wbEq (A B: class) (x: set): $ A = B -> word_below A x -> word_below
   '(exp @ iand (Lsyl anl anr) (mpbid (Lsyl ordLtCongR anl) (Lsyl anr anr)));
 theorem r34o_vtyC (Xc Yc: class): $ Xc = Yc -> (bk_valTy Xc <-> bk_valTy Yc) $ = (r34t-cong 'bk_valTy 0);
 theorem r34o_vt64: $ bk_valTy (ir_tWord ir_w64) $ = (fresh '(ax_mp (ax_mp mEqId orr) orl));
-theorem r34o_vt1: $ bk_valTy (ir_tWord ir_w1) $ = (fresh '(ax_mp (ax_mp mEqId orl) orl));
 theorem r34o_vtC: $ bk_valTy (ir_tCode fe_S0) $ =
   (fresh '(ax_mp (ax_mp (!! sv_isE s r34t_S0S) (!! eximi s (sylc ir_pairEq (La1i mEqId) ir_eqcom))) orr));
 theorem r34o_neq (G: wff) (A B H1 H2 X Y: class) (ne: $ ~ H1 = H2 $) (h1: $ G -> A = H1 $) (h2: $ G -> B = H2 $):
@@ -42,10 +41,6 @@ theorem r34o_wb64 {y: set} (G: wff y) (X: class) (nX: $ G -> pNat X $) (lX: $ G 
 theorem r34o_v64 {t x: set} (G: wff t x) (P X: class) (nX: $ G -> pNat X $) (lX: $ G -> paLT X word_mod64 $):
   $ G -> x = X -> t = ir_tWord ir_w64 -> ir_val word_V P t x $ =
   '(exp @ exp @ mpbird (Lsyl bkS_valW64 anr) @ iand (Lsyl bkS_Tfin (mpbird (Lsyl bNatCong anlr) (Lsyl nX anll)))
-    (mpbird (Lsyl word_ltCongL anlr) (Lsyl lX anll)));
-theorem r34o_v1 {t x: set} (G: wff t x) (P X: class) (nX: $ G -> pNat X $) (lX: $ G -> paLT X word_mod1 $):
-  $ G -> x = X -> t = ir_tWord ir_w1 -> ir_val word_V P t x $ =
-  '(exp @ exp @ mpbird (Lsyl bkS_valW1 anr) @ iand (Lsyl bkS_Tfin (mpbird (Lsyl bNatCong anlr) (Lsyl nX anll)))
     (mpbird (Lsyl word_ltCongL anlr) (Lsyl lX anll)));
 theorem r34o_vC {t x: set} (G: wff t x) (P: class) {b: set} (h: $ G -> E. b ir_block mz fe_S0 b e. P $):
   $ G -> x = mz -> t = ir_tCode fe_S0 -> ir_val word_V P t x $ =
@@ -146,7 +141,7 @@ theorem r34o_dist (G: wff) (M Args B K: class) {r s: set} (nK: $ G -> pNat K $) 
 --| All table rows
 theorem r34o_tabs (G: wff) (M Args B K: class) {b r s i x t: set} (nK: $ G -> pNat K $) (nA: $ G -> pNat (ws_len Args) $)
   (cA: $ G -> ws_len Args = mz \/ ws_len Args = ms mz $) (aW: $ G -> ws_len Args = ms mz -> ws_w64 (r34_arg M Args) $)
-  (pB: $ G -> E. b ir_block mz fe_S0 b e. bk_prog (r34_blocks M) $):
+  (pB: $ G -> E. b ir_block mz fe_S0 b e. bk_prog (r34_blocks M) $) (wB: $ G -> ws_w64 B $):
   $ G -> bk_list (bk_dt (r34_data M Args B K)) (bk_nt (r34_data M Args B K)) /\
     A. r (word_below (bk_nt (r34_data M Args B K)) r -> ((bk_valTy (bk_te (r34_data M Args B K) r) /\
       bk_list (bk_tc (r34_data M Args B K) r) (bk_ncell (r34_data M Args B K))) /\
@@ -162,6 +157,9 @@ theorem r34o_tabs (G: wff) (M Args B K: class) {b r s i x t: set} (nK: $ G -> pN
         idd)
       (Lsyl aW (Lsyl anrl anll))))
     (def HV0 (list 'exp (list 'exp (list 'r34o_v64 (list 'Lsyl 'anl W) (list 'Lsyl 'anr W)))))
+    -- row 8, cell 0: the budget, a word
+    (def WB '(Lsyl (mpbird (Lsyl r34v_w64Eq (Lsyl fg_setId (Lsyl ws_natSet (Lsyl anl wB)))) wB) anrl))
+    (def HVB (list 'a1d (list 'a1d (list 'r34o_v64 (list 'Lsyl 'anl WB) (list 'Lsyl 'anr WB)))))
     (def W64 '(ir_pairIsSet ir_czIsSet ir_catS2))
     (def ROWS (list
       (list '(La1i fev_setS) '(La1i fev_mzS) W64 'r34o_vt64 HV0 V0)
@@ -172,9 +170,7 @@ theorem r34o_tabs (G: wff) (M Args B K: class) {b r s i x t: set} (nK: $ G -> pN
       (list '(La1i fev_mzS) '(La1i fev_mzS) W64 'r34o_vt64 V0 V0)
       (list '(La1i fev_mzS) '(La1i fev_mzS) '(ir_pairIsSet ir_catS1 r34t_S0S) 'r34o_vtC VC VC)
       (list '(La1i fev_mzS) '(La1i fev_mzS) '(ir_pairIsSet ir_catS1 r34t_S0S) 'r34o_vtC VC VC)
-      (list '(La1i (ws_natSet word_tag1Nat)) '(La1i ir_czIsSet) '(ir_pairIsSet ir_czIsSet ir_czIsSet) 'r34o_vt1
-        '(a1d @ a1d @ r34o_v1 (La1i word_tag1Nat) (La1i word_bound1w1))
-        '(a1d @ a1d @ r34o_v1 (La1i word_tag0Nat) (La1i word_bound0w1)))))
+      (list '(La1i fev_setS) '(La1i fev_mzS) W64 'r34o_vt64 HVB V0)))
     (def (CASE k) (let ([sp (nth k ROWS)])
       (list 'exp (list 'r34o_row
         (list 'bkS_Tsyl3 (r34o-row k) '(Lsyl nK anrl) '(Lsyl nA anrl) 'anl)
@@ -187,16 +183,16 @@ theorem r34o_tabs (G: wff) (M Args B K: class) {b r s i x t: set} (nK: $ G -> pN
 theorem r34o_main (G: wff) (M Args B K: class) {b: set} (nK: $ G -> pNat K $) (lK: $ G -> paLT K u20 $)
   (nA: $ G -> pNat (ws_len Args) $) (cA: $ G -> ws_len Args = mz \/ ws_len Args = ms mz $)
   (aW: $ G -> ws_len Args = ms mz -> ws_w64 (r34_arg M Args) $)
-  (pB: $ G -> E. b ir_block mz fe_S0 b e. bk_prog (r34_blocks M) $):
+  (pB: $ G -> E. b ir_block mz fe_S0 b e. bk_prog (r34_blocks M) $) (wB: $ G -> ws_w64 B $):
   $ G -> bk_dataOk (r34_blocks M) (r34_data M Args B K) $ =
   (fresh '(iand (iand (mpbird (Lsyl bNatCong (sylc r34_dk nK nA)) nK) (mpbird (Lsyl word_ltCongL (sylc r34_dk nK nA)) lK))
-    (iand (r34o_entry nK nA cA) (r34o_tabs nK nA cA aW pB))));
+    (iand (r34o_entry nK nA cA) (r34o_tabs nK nA cA aW pB wB))));
 do { (set-timeout 5000) };
 
---| The data of an invocation is supported
+--| The data of an invocation is supported; the budget cell needs a 64-bit budget
 pub theorem r34_dataOk (M D Args B K: class): $ ws_valid M -> fg_deep M D -> fg_stk (ws_params (fe_fn M mz)) Args ->
-  ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) -> pNat K -> paLT K u20 ->
+  ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) -> pNat K -> paLT K u20 -> ws_w64 B ->
   bk_dataOk (r34_blocks M) (r34_data M Args B K) $ =
-  (fresh '(exp @ exp @ exp @ exp @ exp @ r34o_main (Lsyl anr anl) anr (Lsyl r34_spNat (Lsyl anr an3l))
-    (sylc r34_spCases (Lsyl anr an3l) (Lsyl anr anll)) (sylc r34_argW (Lsyl anr an3l) (Lsyl anr anll))
-    (r34o_root an5l (Lsyl anr an4l))));
+  (fresh '(exp @ exp @ exp @ exp @ exp @ exp @ r34o_main (Lsyl anr anll) anlr (Lsyl r34_spNat (Lsyl anr an4l))
+    (sylc r34_spCases (Lsyl anr an4l) (Lsyl anr an3l)) (sylc r34_argW (Lsyl anr an4l) (Lsyl anr an3l))
+    (r34o_root an6l (Lsyl anr an5l)) anr));

@@ -64,7 +64,7 @@ theorem fes_upEx {d: set} (P H E I X: class) (w: set):
   (fresh '(eex @ eex @ impd @ sem_eexd @ exp @ exp @ sem_eexd @ exp fes_upCore));
 
 do {
-  --| table `k` (0 operand stack .. 7 code after, 8 budget bits) is a set; tables `i` and `j` differ
+  --| table `k` (0 operand stack .. 7 code after, 8 budget) is a set; tables `i` and `j` differ
   (def (fes-tset k) (if {k = 0} 'ir_czIsSet (string->atom (string-append "ir_n" (->string k) "IsSet"))))
   (def (fes-tne i j) (if {i = 0} 'ir_czNeS (if {j = 0} 'ir_sNeCz
     (list 'ir_sNe (fes-tset {i - 1}) (fes-tset {j - 1}) (fes-tne {i - 1} {j - 1})))))
@@ -118,7 +118,7 @@ theorem fes_hasCfgC (P V Sr Ds N SP FP CP U K: class) (a w: set): $ fe_has P V f
 theorem fes_wd (P B H I X: class) (w d: set): $ fe_world word_V P B w -> fe_up w H I X d -> ws_w64 I -> fe_wv P H X ->
   ~ H = fe_hBT -> fe_world word_V P B d $ =
   '(exp @ exp @ exp @ exp @ iand ,(irt-app 'fe_upFull '(Lsyl anl ,(irt-pj 5 1)) (irt-pj 5 2) (irt-pj 5 3) (irt-pj 5 4))
-    ,(irt-app 'fe_upBits '(Lsyl anr ,(irt-pj 5 1)) (irt-pj 5 2) 'anr));
+    ,(irt-app 'fe_upBudget '(Lsyl anr ,(irt-pj 5 1)) (irt-pj 5 2) 'anr));
 theorem fes_wv0 (P X: class): $ ws_w64 X -> fe_wv P fe_hOS X $ = '(Lsyl orl @ iand (La1i ,(fes-orin 6 1 'mEqId)) Lid);
 theorem fes_wv1 (P X: class): $ ws_w64 X -> fe_wv P fe_hK X $ = '(Lsyl orl @ iand (La1i ,(fes-orin 6 2 'mEqId)) Lid);
 theorem fes_wv2 (P X: class): $ ws_w64 X -> fe_wv P fe_hN X $ = '(Lsyl orl @ iand (La1i ,(fes-orin 6 3 'mEqId)) Lid);
@@ -389,16 +389,19 @@ theorem fes_t1 (B: class) (a: set): $ a ec. fes_s1 B -> fes_nx (fes_s2 B) a $ = 
   (irt-app 'fe_rInvoke (fes-L 'fe_xbEntry) (fes-L 'fe_xsEntry) 'anl (fes-L (fes-R 1 0 0 0)) (fes-L 'fe_xhInvoke))
   (fes-L (list 'fes_cfgSet 'fe_xsInvoke (fes-R 1 0 0 0))) '(1 2)));
 do {
-  (def (fes-bt m k) (list 'Lmpd (fes-L 'hb) (list 'Lsyl 'anl (irt-app 'fe_bitsRead (fes-gp m 1) (fes-L k)))))
+  --| the budget cell and its 64-bit proof of the world of a state with `m` cells
+  (def (fes-bud m) (list (list 'Lsyl 'anl (irt-app 'fe_budgetRead (fes-gp m 1)))
+    (list 'Lsyl 'anr (irt-app 'fe_budgetRead (fes-gp m 1)))))
   (def (fes-Ls . xs) (map fes-L xs))
   (def (append . ls) (if (null? ls) () (app2 (hd ls) (apply append (tl ls)))))
 };
-theorem fes_t2 (B: class) (a: set) (hb: $ paLT (ms (ms (ms mz))) B $): $ a ec. fes_s2 B -> fes_nx (fes_s3 B) a $ =
+theorem fes_nlt (A B: class) (na: $ pNat A $) (h: $ paLT B A $): $ ~ paLT A B $ =
+  '(mt (Lmpd (La1i h) (ordTrans na)) (ordIrrefl na));
+theorem fes_t2 (B: class) (a: set) (hb: $ ~ paLT B ws_n4 $): $ a ec. fes_s2 B -> fes_nx (fes_s3 B) a $ =
   (fes-wrap (list 'fes_nxCall
     (irt-app 'fes_hasCfg (fes-L 'fe_xhInvoke) (fes-L 'fe_xsInvoke) (fes-L (fes-R 1 0 0 0)) 'anl)
     (apply irt-app 'fe_rCallFit (fes-L 'fe_xbInvoke) (fes-L 'fe_xsInvoke) 'anl (fes-L (fes-R 1 0 0 0))
-      (list 'Lsyl 'anl (fes-gp 1 1)) (append (fes-Ls 'fes_w1 'fes_w0 'fes_w1 'fes_w4 'fes_w3 (fes-add 0 3) 'fes_w3)
-      (list (fes-bt 1 'fes_w3))
+      (list 'Lsyl 'anl (fes-gp 1 1)) (append (fes-Ls 'fes_w1 'fes_w0 'fes_w1 'fes_w4) (fes-bud 1) (fes-Ls 'hb)
       (fes-Ls (fes-add 0 1) 'fes_w0 (fes-add 1 0) 'fes_w1 (fes-add 0 1) 'fes_w1 (fes-add 0 4) 'fes_w4
         'fe_xsBody '(fes_set fes_w0) 'fe_xhEnd 'fe_xhBody 'fe_xhZf)))
     (fes-gp 1 1) 'fes_w0 'fes_w1 'fes_w0 'fes_w0 'fes_w0 'fe_xhEnd '(fes_set fes_w0)
@@ -455,9 +458,7 @@ theorem fes_t10 (a: set): $ a ec. fes_s10 ws_n8 -> fes_nx (fes_s11 ws_n8) a $ =
   (fes-wrap (list 'fes_nxCall
     (irt-app 'fes_hasCfg (fes-L 'fe_xhCall) (fes-L 'fe_xsCall) (fes-L (fes-R 2 0 1 4)) 'anl)
     (apply irt-app 'fe_rCallFit (fes-L 'fe_xbCall) (fes-L 'fe_xsCall) 'anl (fes-L (fes-R 2 0 1 4))
-      (list 'Lsyl 'anl (fes-gp 2 1)) (append (fes-Ls 'fes_w1 'fes_w0 'fes_w1 'fes_w4 'fes_w3 (fes-add 4 3) 'fes_w7)
-      (list (list 'Lmpd (fes-L '(ordLtSuccSelf ws_n7Nat))
-        (list 'Lsyl 'anl (irt-app 'fe_bitsRead (fes-gp 2 1) (fes-L 'fes_w7)))))
+      (list 'Lsyl 'anl (fes-gp 2 1)) (append (fes-Ls 'fes_w1 'fes_w0 'fes_w1 'fes_w4) (fes-bud 2) (fes-Ls '(ordIrrefl ws_n8Nat))
       (fes-Ls (fes-add 1 1) 'fes_w1 (fes-add 2 0) 'fes_w2 (fes-add 1 1) 'fes_w2 'ws_n4n4 'fes_w8
         'fe_xsBody 'fe_xsRet 'fe_xhRet 'fe_xhBody 'fe_xhZf)))
     (fes-gp 2 1) 'fes_w1 'fes_w1 'fes_w1 'fes_w0 'fes_w4 'fe_xhRet 'fe_xsRet
@@ -590,8 +591,8 @@ theorem fes_t10x (a: set): $ a ec. fes_s10 ws_n7 -> fes_ex c1 a $ = (fes-wrap (l
   (irt-app 'fes_hasCfg (fes-L 'fe_xhCall) (fes-L 'fe_xsCall) (fes-L (fes-R 2 0 1 4)) 'anl)
   (apply irt-app 'fe_rCallNoFit (fes-L 'fe_xbCall) (fes-L 'fe_xsCall) 'anl (fes-L (fes-R 2 0 1 4))
     (list 'Lsyl 'anl (fes-gp 2 1))
-    (append (fes-Ls 'fes_w1 'fes_w0 'fes_w1 'fes_w4 'fes_w3 'fe_xsBody 'fe_xsRet (fes-add 4 3) 'fes_w7)
-      (list (list 'Lmpd (fes-L '(ordIrrefl ws_n7Nat)) (list 'Lsyl 'anr (irt-app 'fe_bitsRead (fes-gp 2 1) (fes-L 'fes_w7)))))))
+    (append (fes-Ls 'fes_w1 'fes_w0 'fes_w1 'fes_w4 'fe_xsBody 'fe_xsRet) (fes-bud 2)
+      (fes-Ls 'ws_n4n4 'fes_w8 '(ordLtSuccSelf ws_n7Nat))))
   'fes_natC1 'fes_lt11));
 
 theorem fes_resEq (A B: class): $ A = B -> ws_results A = ws_results B $ = (fresh (ws-cc '(ws_results A) 'A));
@@ -636,10 +637,10 @@ theorem fes_clCongW (w w2: set) (H I X: class): $ w =s w2 -> (fe_cl w H I X <-> 
   (fresh '(exeqd @ exeqd @ exeqd @ aneqd biidd ,fes-cc));
 theorem fes_cellsCongW (V P H E: class) (w w2: set): $ w =s w2 -> (fe_cells V P H E w <-> fe_cells V P H E w2) $ =
   (fresh '(exeqd @ exeqd @ aneqd biidd @ aleqd @ imeqd biidd @ exeqd @ aneqd ,fes-cc biidd));
-theorem fes_bitsCongW (V B: class) (w w2: set): $ w =s w2 -> (fe_bits V B w <-> fe_bits V B w2) $ =
-  (fresh '(exeqd @ aneqd biidd @ aleqd @ aleqd @ imeqd biidd @ imeqd ,fes-cc biidd));
+theorem fes_budgetCongW (V B: class) (w w2: set): $ w =s w2 -> (fe_budget V B w <-> fe_budget V B w2) $ =
+  (fresh '(exeqd @ exeqd @ aneqd biidd @ aleqd @ imeqd ,fes-cc biidd));
 theorem fes_worldCongW (P B: class) (w w2: set): $ w =s w2 -> (fe_world word_V P B w <-> fe_world word_V P B w2) $ =
-  (list 'aneqd (fes-andeq 9 'fes_cellsCongW) 'fes_bitsCongW);
+  (list 'aneqd (fes-andeq 9 'fes_cellsCongW) 'fes_budgetCongW);
 theorem fes_cfgCongW (V A B C D: class) (w w2: set): $ w =s w2 -> fe_cfg V A B C D w = fe_cfg V A B C D w2 $ =
   '(sem_pairEqd sem_ceqidd @ sem_pairEqd sem_ceqidd @ sem_pairEqd sem_ceqidd @ sem_pairEqd sem_ceqidd @
     sem_pairEqd sem_ceqidd @ sem_pairEqd sem_cvEq sem_ceqidd);
@@ -710,8 +711,10 @@ do {
   (def (fes-in8 k) (list 'Lsyl '(bi2i fes_X8m) (fes-ork 25 k)))
   (def (fes-in7 k) (list 'Lsyl '(bi2i fes_X7m) (fes-ork 10 k)))
   (def (fes-eoris l) (foldl (tl l) (hd l) (fn (acc g) (list 'eori acc g))))
-  --| state `k`'s step lemma, `hb` its budget bit of the first call
+  --| state `k`'s step lemma, `hb` the first call's admission under the budget
   (def (fes-tk k hb) (if {k = 2} (list 'fes_t2 hb) (fes-tn k)))
+  --| `~ paLT B ws_n4` for the budget `B = n`
+  (def (fes-hb n) (list 'fes_nlt (ws-xnk n) (ws-xlt 4 n)))
 };
 theorem fes_X8m (c: set): $ c ec. fes_X8 <-> c ec. fes_s1 ws_n8 \/ c ec. fes_s2 ws_n8 \/ c ec. fes_s3 ws_n8 \/
   c ec. fes_s4 ws_n8 \/ c ec. fes_s5 ws_n8 \/ c ec. fes_s6 ws_n8 \/ c ec. fes_s7 ws_n8 \/ c ec. fes_s8 ws_n8 \/
@@ -743,10 +746,10 @@ theorem fes_g7ex (a: set): $ a ec. fes_s10 ws_n7 -> fes_g7 a $ =
   (fresh '(iand (iand (Lsyl anl fes_t10x) @ iald @ Lsyl absurd @ Lsyl fes_exStep fes_t10x) @
     iald @ syl6 fe_exitBits @ bi1d @ Lsyl eal @ Lsyl anr fes_t10x));
 theorem fes_g8all (a: set): $ a ec. fes_X8 -> fes_g8 a $ = (fresh (list 'sylbi 'fes_X8m (fes-eoris (append
-  (map (fn (k) (list 'Lsyl (list 'fes_g8nx (fes-in8 {k + 1})) (fes-tk k (ws-xlt 3 8)))) (fes-range 1 24))
+  (map (fn (k) (list 'Lsyl (list 'fes_g8nx (fes-in8 {k + 1})) (fes-tk k (fes-hb 8)))) (fes-range 1 24))
   '(fes_g8ex)))));
 theorem fes_g7all (a: set): $ a ec. fes_X7 -> fes_g7 a $ = (fresh (list 'sylbi 'fes_X7m (fes-eoris (append
-  (map (fn (k) (list 'Lsyl (list 'fes_g7nx (fes-in7 {k + 1})) (fes-tk k (ws-xlt 3 7)))) (fes-range 1 9))
+  (map (fn (k) (list 'Lsyl (list 'fes_g7nx (fes-in7 {k + 1})) (fes-tk k (fes-hb 7)))) (fes-range 1 9))
   '(fes_g7ex)))));
 
 theorem fes_start {d: set} (S: class) (c: set): $ c ec. S -> E. d (yReach (ir_machine word_V fe_xProg) c d /\ d ec. S) $ =
@@ -787,7 +790,7 @@ do {
   (def fes-h8 '(Lsyl (Lsyl eal @ Lsyl anr anl) fes_g8all))
   (def fes-h7 '(Lsyl (Lsyl eal @ Lsyl anr anl) fes_g7all))
   (def (fes-chain n s1 fin) (foldl (fes-range 1 {n - 1}) (list 'Lsyl 'fes_start s1)
-    (fn (acc k) (list 'Lsyl (list 'fes_adv (fes-tk k (if {n = 25} (ws-xlt 3 8) (ws-xlt 3 7)))) acc))))
+    (fn (acc k) (list 'Lsyl (list 'fes_adv (fes-tk k (fes-hb (if {n = 25} 8 7)))) acc))))
 };
 pub theorem fe_xOut8 (c w d o: set): $ fe_world word_V fe_xProg ws_n8 w -> fe_entry ws_xMod ws_xArgs c w ->
   yReach (ir_machine word_V fe_xProg) c d -> yRun (ir_machine word_V fe_xProg) d o ->

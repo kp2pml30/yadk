@@ -42,6 +42,9 @@ do {
 theorem r34f_szEq (L J M T A K: class) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
   (hn: $ bk_node L J M T = ir_op ir_fEq64 A K $): $ bk_size L J M T = Tb1 (Tb1 u1) $ =
   (r34f-direct '((a sA) (k sK)) '(ir_op (ir_fEq64) (cv a) (cv k)) 'bk_sizeEq);
+theorem r34f_szLt (L J M T A K: class) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
+  (hn: $ bk_node L J M T = ir_op ir_fLtU64 A K $): $ bk_size L J M T = Tb0 (Tb1 (Tb1 u1)) $ =
+  (r34f-direct '((a sA) (k sK)) '(ir_op (ir_fLtU64) (cv a) (cv k)) 'bk_sizeLt);
 theorem r34f_szGet (L J M T E A K: class) (sE: $ ir_isSet E $) (sA: $ ir_isSet A $) (sK: $ ir_isSet K $)
   (hn: $ bk_node L J M T = ir_op (ir_fGet E) A K $): $ bk_size L J M T = Tb1 u4 $ =
   (r34f-direct '((e sE) (a sA) (k sK)) '(ir_op (ir_fGet (cv e)) (cv a) (cv k)) 'bk_sizeGet);

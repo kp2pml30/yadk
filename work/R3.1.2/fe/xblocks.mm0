@@ -14,12 +14,12 @@ theorem fe_xsZf: $ ws_isSet fe_aZf $;
 theorem fe_xsCp: $ ws_isSet fe_aCp $;
 theorem fe_xsHRet: $ ws_isSet fe_aRet $;
 --| Each code value of `fe_xProg` has exactly one block
-theorem fe_xbInvoke: $ fe_blk fe_xProg fe_cInvoke fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody mz) $;
+theorem fe_xbInvoke: $ fe_blk fe_xProg fe_cInvoke fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 ws_xBody mz) $;
 theorem fe_xbEnd: $ fe_blk fe_xProg mz fe_S0 fe_tEnd $;
 theorem fe_xbRet: $ fe_blk fe_xProg ws_xRet fe_S0 fe_tRet $;
 theorem fe_xbBody: $ fe_blk fe_xProg ws_xBody fe_S0 (fe_tBlock cz mz ws_xArm ws_xTail) $;
 theorem fe_xbTail: $ fe_blk fe_xProg ws_xTail fe_S0 (fe_tConst mz ws_xCall) $;
-theorem fe_xbCall: $ fe_blk fe_xProg ws_xCall fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody ws_xRet) $;
+theorem fe_xbCall: $ fe_blk fe_xProg ws_xCall fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 ws_xBody ws_xRet) $;
 theorem fe_xbArm: $ fe_blk fe_xProg ws_xArm fe_S0 (fe_tGet mz ws_xCond) $;
 theorem fe_xbCond: $ fe_blk fe_xProg ws_xCond fe_S0 (fe_tBrIf ws_xSeven (fe_brCode mz ws_xSeven)) $;
 theorem fe_xbSeven: $ fe_blk fe_xProg ws_xSeven fe_S0 (fe_tConst (pMul ws_n7 u100000000) ws_xRet) $;

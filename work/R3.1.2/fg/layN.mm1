@@ -163,7 +163,7 @@ theorem fgl_nLocsAgr (w e: set) (L V Fp: class): $ fg_locs w L V Fp -> pNat Fp -
 theorem fg_worldUp (M B: class) (w e: set) (H I X: class): $ fe_world word_V (fe_prog M) B w -> fe_up w H I X e -> ws_w64 I ->
   fe_wv (fe_prog M) H X -> fe_world word_V (fe_prog M) B e $ =
   '(exp @ exp @ exp @ iand (Lmpd anr @ Lmpd anlr @ Lmpd anllr @ Lsyl fe_upFull (Lsyl anl an3l))
-    (Lmpd (Lsyl fgl_nWvBT anr) @ Lmpd anllr @ Lsyl fe_upBits (Lsyl anr an3l)));
+    (Lmpd (Lsyl fgl_nWvBT anr) @ Lmpd anllr @ Lsyl fe_upBudget (Lsyl anr an3l)));
 
 --| Numbers
 theorem fgl_nLeLt (G: wff) (X B C: class) (nx: $ G -> pNat X $) (nb: $ G -> pNat B $) (h1: $ G -> ws_le X B $)
@@ -188,6 +188,8 @@ theorem fg_roomW64 (M B D X: class): $ fg_room M B D -> pNat X -> ws_le X B -> w
   '(exp @ exp @ iand anlr @ fgl_nLeLt anlr (Lsyl fgl_nRoomB anll) anr @
     fgl_nLeLt (Lsyl fgl_nRoomB anll) (sylc pMulNat (Lsyl pSuccNat (Lsyl fgl_nRoomD anll)) (Lsyl fgl_nRoomB anll))
       (fgl_nLeMulS (Lsyl fgl_nRoomB anll) (Lsyl fgl_nRoomD anll)) (Lsyl fgl_nRoomMul anll));
+theorem fg_roomB64 (M B D: class): $ fg_room M B D -> ws_w64 B $ =
+  '(Lmpd (Lsyl ordLtSuccSelf fgl_nRoomB) (sylc fg_roomW64 Lid fgl_nRoomB));
 theorem fg_roomCp (M B D X U: class): $ fg_room M B D -> pNat X -> pNat U -> ws_le X (pMul (ms D) U) -> ws_le U B ->
   ws_w64 X $ =
   (let ([r (fn (p) (list 'Lsyl p (fgl-n-p 1 5)))]) (let ([nsd (list 'Lsyl 'pSuccNat (r 'fgl_nRoomD))])
@@ -249,13 +251,7 @@ theorem fgl_nLenNat (S: class): $ pNat (ws_len S) $ =
 --| Frame costs
 theorem fgl_nCostXNat (F: class): $ pNat (pAdd (pAdd (ws_len (ws_params F)) (ws_len (ws_locals F))) (ws_peak F)) $ =
   '(fgl_nAddNat (pAddNat fgl_nLenNat fgl_nLenNat));
-theorem fgl_nOneNat: $ pNat (ms mz) $ = '(pSuccNat pZeroNat);
 theorem fgl_nCostNat (F: class): $ pNat (ws_cost F) $ = '(pAddNat fgl_nCostXNat fgl_nTwoNat);
-theorem fgl_nCostM1Nat (F: class): $ pNat (fe_costM1 F) $ = '(pAddNat fgl_nCostXNat fgl_nOneNat);
-theorem fgl_nCostM1 (G: wff) (F: class): $ G -> pAdd (fe_costM1 F) (ms mz) = ws_cost F $ =
-  '(mEqTrd (Daddass (La1i fgl_nCostXNat) (La1i fgl_nOneNat) (La1i fgl_nOneNat)) (Taddeq2d (Dadd12 (La1i fgl_nOneNat))));
-theorem fgl_nCostLt (G: wff) (F: class): $ G -> paLT (fe_costM1 F) (ws_cost F) $ =
-  '(mpbid (Lsyl ordLtCongR (mEqTrd (opsSym (Dadd12 (La1i fgl_nCostM1Nat))) fgl_nCostM1)) (La1i (ordLtSuccSelf fgl_nCostM1Nat)));
 theorem fgl_nLeAddL (G: wff) (A K: class) (na: $ G -> pNat A $) (nk: $ G -> pNat K $): $ G -> ws_le K (pAdd A K) $ =
   '(mpbid (sylc ws_leCong (La1i mEqId) (Daddcom nk na)) (fgl_nLeAdd nk na));
 theorem fgl_nLeAddR (G: wff) (A B K: class) (na: $ G -> pNat A $) (nb: $ G -> pNat B $) (nk: $ G -> pNat K $)
@@ -266,13 +262,9 @@ theorem fgl_nRoomFn (M B D F: class): $ fg_room M B D -> fg_fnOf M F -> paLT (pA
     mpbid (Lsyl word_ltCongL (Taddeq2d (Lsyl ws_costEq (Lsyl anr anr))))
       (Lmpd (Lsyl anl anr) (Lsyl (!! eal f) @ Lsyl (!! eal i) @ Lsyl anr (Lsyl anl anl)))));
 theorem fg_roomCost (M B D U F: class): $ fg_room M B D -> fg_fnOf M F -> pNat U -> ws_le U B ->
-  ws_w64 (ws_cost F) /\ ws_w64 (fe_costM1 F) /\ ws_w64 (pAdd U (fe_costM1 F)) /\ pAdd (fe_costM1 F) (ms mz) = ws_cost F $ =
-  (let ([p (fn (k) (fgl-n-p k 4))] [nC '(La1i fgl_nCostNat)] [nC1 '(La1i fgl_nCostM1Nat)])
+  ws_w64 (ws_cost F) /\ ws_w64 (pAdd U (ws_cost F)) $ =
+  (let ([p (fn (k) (fgl-n-p k 4))] [nC '(La1i fgl_nCostNat)])
     (let ([nB (list 'Lsyl 'fgl_nRoomB (p 1))] [bc (list 'sylc 'fgl_nRoomFn (p 1) (p 2))])
-      (let ([lt (list 'fgl_nLeLt nC (list 'sylc 'pAddNat nB nC) (list 'fgl_nLeAddL nB nC) bc)])
-        (fgl-n-exps 4 (list 'iand (list 'iand (list 'iand (list 'iand nC lt)
-            (list 'iand nC1 (list 'Lmpd lt (list 'sylc 'ordTrans nC1 'fgl_nCostLt))))
-          (list 'iand (list 'sylc 'pAddNat (p 3) nC1) (list 'fgl_nLeLt (list 'sylc 'pAddNat (p 3) nC1)
-            (list 'sylc 'pAddNat nB nC1) (list 'fgl_nLeAddR (p 3) nB nC1 (p 4))
-            (list 'Lmpd bc (list 'sylc 'ordTrans (list 'sylc 'pAddNat nB nC1) (list 'fgl_nLtAdd nB nC1 'fgl_nCostLt))))))
-          'fgl_nCostM1)))));
+      (fgl-n-exps 4 (list 'iand (list 'iand nC (list 'fgl_nLeLt nC (list 'sylc 'pAddNat nB nC) (list 'fgl_nLeAddL nB nC) bc))
+        (list 'iand (list 'sylc 'pAddNat (p 3) nC) (list 'fgl_nLeLt (list 'sylc 'pAddNat (p 3) nC)
+          (list 'sylc 'pAddNat nB nC) (list 'fgl_nLeAddR (p 3) nB nC (p 4)) bc))))));

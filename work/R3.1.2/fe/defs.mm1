@@ -20,7 +20,7 @@ def fe_sZf: class = $ ir_pair (ir_tWord ir_w64) (ir_pair (ir_tWord ir_w64) (ir_p
   (ir_pair (ir_tWord ir_w64) (ir_pair (ir_tWord ir_w64) (ir_pair (ir_tCode fe_S0) cz)))))) $;
 def fe_sCp: class = $ ir_pair (ir_tWord ir_w64) fe_sZf $;
 --| Tables of the instance: operand stack and locals; control records (kind 0 block, 1 loop, 2 frame; arity;
---| operand base; caller locals base; caller used slots; body or resume code; code after); budget bits
+--| operand base; caller locals base; caller used slots; body or resume code; code after); budget in cell 0
 def fe_hOS: class = $ cz $;
 def fe_hK: class = $ ir_n1 $;
 def fe_hN: class = $ ir_n2 $;
@@ -79,10 +79,10 @@ def fe_tBrUp (Br: class): class =
 --| End of code: an empty control stack exits 0 (the root returns), a frame returns, a label continues after it
 def fe_tEnd: class =
   $ ir_op (ir_fConst64 cz) cz (ir_op ir_fEq64 (ir_pair ir_n3 (ir_pair cz cz)) (ir_br cz (ir_op (ir_fConst1 cz) cz (ir_exit cz)) (ir_op (ir_fConst64 c1) cz (ir_op ir_fSub64 (ir_pair ir_n5 (ir_pair cz cz)) (ir_op (ir_fTable fe_hK (ir_tWord ir_w64)) cz (ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair cz (ir_pair ir_n1 cz)) (ir_op (ir_fConst64 c2) cz (ir_op ir_fEq64 (ir_pair ir_n1 (ir_pair cz cz)) (ir_br cz (ir_op (ir_fAddr fe_aRet fe_S0) cz (ir_jmp cz (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 cz)))))) (ir_op (ir_fTable fe_hC2 (ir_tCode fe_S0)) cz (ir_op (ir_fGet (ir_tCode fe_S0)) (ir_pair cz (ir_pair ir_n5 cz)) (ir_jmp cz (ir_pair ir_n13 (ir_pair ir_n6 (ir_pair ir_n11 (ir_pair ir_n10 cz)))))))))))))))) $;
---| `call`: budget bit at `u + C - 1` (WF6: `u + C <= B`; the host's table stands in for a missing compare op),
---| else exit 1; push the frame `2 Nr (sp - Np) fp u R`, zero `Nl` locals, enter `Bd` with `u + C` used
-def fe_tCall (Np Nl Nr C Cm Bd R: class): class =
-  $ ir_op (ir_fTable fe_hBT (ir_tWord ir_w1)) cz (ir_op (ir_fConst64 Cm) cz (ir_op ir_fAdd64 (ir_pair ir_n5 (ir_pair cz cz)) (ir_op (ir_fGet (ir_tWord ir_w1)) (ir_pair ir_n2 (ir_pair cz cz)) (ir_br cz (ir_op (ir_fTable fe_hK (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 c2) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n8 (ir_pair cz cz))) (ir_op (ir_fTable fe_hN (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 Nr) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n10 (ir_pair cz cz))) (ir_op (ir_fTable fe_hB (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 Np) cz (ir_op ir_fSub64 (ir_pair ir_n10 (ir_pair cz cz)) (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n2 (ir_pair ir_n13 (ir_pair cz cz))) (ir_op (ir_fTable fe_hF (ir_tWord ir_w64)) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair fe_i14 (ir_pair ir_n13 cz))) (ir_op (ir_fTable fe_hU (ir_tWord ir_w64)) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair fe_i15 (ir_pair fe_i16 cz))) (ir_op (ir_fTable fe_hC1 (ir_tCode fe_S0)) cz (ir_op (ir_fAddr R fe_S0) cz (ir_eff (ir_eSet (ir_tCode fe_S0)) (ir_pair ir_n1 (ir_pair fe_i17 (ir_pair cz cz))) (ir_op (ir_fConst64 Nl) cz (ir_op ir_fAdd64 (ir_pair fe_i16 (ir_pair cz cz)) (ir_op (ir_fConst64 c1) cz (ir_op ir_fAdd64 (ir_pair fe_i20 (ir_pair cz cz)) (ir_op (ir_fConst64 C) cz (ir_op ir_fAdd64 (ir_pair fe_i23 (ir_pair cz cz)) (ir_op (ir_fAddr Bd fe_S0) cz (ir_op (ir_fAddr fe_aZf fe_sZf) cz (ir_jmp cz (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n4 (ir_pair ir_n12 (ir_pair ir_n6 (ir_pair ir_n7 (ir_pair fe_i23 cz))))))))))))))))))))))))))))))))) (ir_op (ir_fConst1 c1) cz (ir_exit cz)))))) $;
+--| `call`: exit 1 when `u + C` exceeds the budget `B` in cell 0 (WF6: `u + C <= B`), else push the frame
+--| `2 Nr (sp - Np) fp u R`, zero `Nl` locals, enter `Bd` with `u + C` used
+def fe_tCall (Np Nl Nr C Bd R: class): class =
+  $ ir_op (ir_fTable fe_hBT (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 cz) cz (ir_op (ir_fGet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair cz cz)) (ir_op (ir_fConst64 C) cz (ir_op ir_fAdd64 (ir_pair ir_n7 (ir_pair cz cz)) (ir_op ir_fLtU64 (ir_pair ir_n2 (ir_pair cz cz)) (ir_br cz (ir_op (ir_fConst1 c1) cz (ir_exit cz)) (ir_op (ir_fTable fe_hK (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 c2) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n10 (ir_pair cz cz))) (ir_op (ir_fTable fe_hN (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 Nr) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n1 (ir_pair ir_n12 (ir_pair cz cz))) (ir_op (ir_fTable fe_hB (ir_tWord ir_w64)) cz (ir_op (ir_fConst64 Np) cz (ir_op ir_fSub64 (ir_pair ir_n12 (ir_pair cz cz)) (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair ir_n2 (ir_pair fe_i15 (ir_pair cz cz))) (ir_op (ir_fTable fe_hF (ir_tWord ir_w64)) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair fe_i16 (ir_pair fe_i15 cz))) (ir_op (ir_fTable fe_hU (ir_tWord ir_w64)) cz (ir_eff (ir_eSet (ir_tWord ir_w64)) (ir_pair cz (ir_pair fe_i17 (ir_pair fe_i18 cz))) (ir_op (ir_fTable fe_hC1 (ir_tCode fe_S0)) cz (ir_op (ir_fAddr R fe_S0) cz (ir_eff (ir_eSet (ir_tCode fe_S0)) (ir_pair ir_n1 (ir_pair fe_i19 (ir_pair cz cz))) (ir_op (ir_fConst64 Nl) cz (ir_op ir_fAdd64 (ir_pair fe_i18 (ir_pair cz cz)) (ir_op (ir_fConst64 c1) cz (ir_op ir_fAdd64 (ir_pair fe_i22 (ir_pair cz cz)) (ir_op (ir_fAddr Bd fe_S0) cz (ir_op (ir_fAddr fe_aZf fe_sZf) cz (ir_jmp cz (ir_pair ir_n1 (ir_pair fe_i18 (ir_pair ir_n2 (ir_pair ir_n10 (ir_pair ir_n4 (ir_pair ir_n5 (ir_pair fe_i23 cz))))))))))))))))))))))))))))))))))))) $;
 --| A trap; also a missing callee, a memory access and any malformed code
 def fe_tTrap: class =
   $ ir_op (ir_fConst1 c1) cz (ir_exit cz) $;
@@ -98,12 +98,9 @@ def fe_tInvoke: class =
 
 --| Function `I` of `M`; `mz` if there is none
 def fe_fn (M I: class): class = $ ws_at (ws_funcs M) I $;
---| `C - 1` of the frame cost `C` (`ws_cost`, at least 2)
-def fe_costM1 (Fn: class): class = $ pAdd (pAdd (pAdd (ws_len (ws_params Fn)) (ws_len (ws_locals Fn))) (ws_peak Fn)) (ms mz) $;
 def fe_tCallOf (M I R: class): class = $ ws_if (fe_fn M I = mz) fe_tTrap
   (fe_tCall (fe_set (ws_len (ws_params (fe_fn M I)))) (fe_set (ws_len (ws_locals (fe_fn M I))))
-    (fe_set (ws_len (ws_results (fe_fn M I)))) (fe_set (ws_cost (fe_fn M I))) (fe_set (fe_costM1 (fe_fn M I)))
-    (fe_set (ws_body (fe_fn M I))) R) $;
+    (fe_set (ws_len (ws_results (fe_fn M I)))) (fe_set (ws_cost (fe_fn M I))) (fe_set (ws_body (fe_fn M I))) R) $;
 --| The block of code `C` of module `M`: dispatch on the tag as `ws_exec`; `load` and `store` trap (rejected)
 def fe_tmpl (M C: class): class = $
   ws_if (C = mz) fe_tEnd (

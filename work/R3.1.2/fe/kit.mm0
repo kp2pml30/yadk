@@ -27,6 +27,5 @@ theorem fe_upOther (w d: set) (H I X J Y: class): $ fe_up w H I X d -> ~ J = I -
 theorem fe_upOtherT (w d: set) (H I X G J Y: class): $ fe_up w H I X d -> ~ G = H -> (fe_cl d G J Y <-> fe_cl w G J Y) $;
 theorem fe_clFun (w: set) (H I X Y: class): $ fe_cl w H I X -> fe_cl w H I Y -> X = Y $;
 theorem fe_upFull (w d: set) (P H I X: class): $ fe_full word_V P w -> fe_up w H I X d -> ws_w64 I -> fe_wv P H X -> fe_full word_V P d $;
-theorem fe_upBits (w d: set) (B H I X: class): $ fe_bits word_V B w -> fe_up w H I X d -> ~ H = fe_hBT -> fe_bits word_V B d $;
-theorem fe_bitsRead (w: set) (P B I: class): $ fe_world word_V P B w -> ws_w64 I ->
-  (paLT I B -> fe_cl w fe_hBT I c1) /\ (~ paLT I B -> fe_cl w fe_hBT I cz) $;
+theorem fe_upBudget (w d: set) (B H I X: class): $ fe_budget word_V B w -> fe_up w H I X d -> ~ H = fe_hBT ->
+  fe_budget word_V B d $;

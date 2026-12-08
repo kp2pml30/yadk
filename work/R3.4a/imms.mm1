@@ -15,13 +15,13 @@ theorem r34i_frame (G: wff) (M B H F: class) (v: $ G -> ws_valid M $) (rm: $ G -
     (have 'rc (irt-app 'fg_roomCost 'rm 'hfn '(La1i pZeroNat) '(fgc_le0 (Lsyl fgl_nRoomB rm))))
     (have 'npk '(Lsyl anr vf)) (have 'np '(La1i fgl_nLenNat)) (have 'nl '(La1i fgl_nLenNat))
     (have 'npl '(sylc pAddNat np nl)) (have 'nx '(sylc pAddNat npl npk))
-    (have 'lx $ G -> ws_le (pAdd (pAdd (ws_len (ws_params F)) (ws_len (ws_locals F))) (ws_peak F)) (fe_costM1 F) $
-      '(fgl_leAdd nx (La1i (pSuccNat pZeroNat))))
+    (have 'lx $ G -> ws_le (pAdd (pAdd (ws_len (ws_params F)) (ws_len (ws_locals F))) (ws_peak F)) (ws_cost F) $
+      '(fgl_leAdd nx (La1i fgl_nTwoNat)))
     (have 'lpl '(fgl_leTr npl nx (fgl_leAdd npl npk) lx))
-    (have 'cm '(Lsyl anllr rc))
-    (refine '(iand (iand (iand (iand (iand (Lsyl r34i_sigLit ps)
+    (have 'cm '(Lsyl anl rc))
+    (refine '(iand (iand (iand (iand (Lsyl r34i_sigLit ps)
       (Lsyl r34i_setLit (fgk_w64Le nl (fgl_leTr nl npl (fgl_nLeAddL np nl) lpl) cm)))
-      (Lsyl r34i_sigLit (Lsyl anllr vf))) (Lsyl r34i_setLit (Lsyl an3l rc))) (Lsyl r34i_setLit cm))
+      (Lsyl r34i_sigLit (Lsyl anllr vf))) (Lsyl r34i_setLit cm))
       (iand (Lsyl fg_tysIsSeq (sylc fg_tysApp (Lsyl fg_tysSig ps) vs))
         (mpbird (Lsyl fgc_w64Cong (sylc fgl_nLenApp sp sv)) (fgk_w64Le npl lpl cm))))));
 

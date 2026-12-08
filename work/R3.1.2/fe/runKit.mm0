@@ -3,6 +3,8 @@ import "kit.mm0";
 def fer_c (B G: class) (w s .p .b .g .q: set): wff = $ E. p E. b E. g E. q (ir_state p b g w q s /\ zEmpty p /\ b = B /\ g = G) $;
 def fer_a (B G Q: class) (w s .p .b .g .q: set): wff =
   $ E. p E. b E. g E. q (ir_state p b g w q s /\ yT1 p /\ b = B /\ g = G /\ q = Q) $;
+--| The budget cell of a typed world holds the budget, a 64-bit word
+theorem fe_budgetRead (w: set) (P B: class): $ fe_world word_V P B w -> fe_cl w fe_hBT cz B /\ ws_w64 B $;
 --| The evaluated operation: `F` on `Q` is defined and has exactly the result `X`
 def fer_op (V P F Q X: class) (.f .q .x: set): wff =
   $ A. f A. q (f = F -> q = Q -> ir_opG V f q /\ A. x (ir_opR V f q x /\ ir_gate V P f x <-> x = X)) $;

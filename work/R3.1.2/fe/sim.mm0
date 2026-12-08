@@ -7,12 +7,12 @@ def fe_cells (V P H E: class) (w .h .t .i .x: set): wff =
 def fe_full (V P: class) (w: set): wff = $ fe_cells V P fe_hOS (ir_tWord ir_w64) w /\ fe_cells V P fe_hK (ir_tWord ir_w64) w /\
   fe_cells V P fe_hN (ir_tWord ir_w64) w /\ fe_cells V P fe_hB (ir_tWord ir_w64) w /\ fe_cells V P fe_hF (ir_tWord ir_w64) w /\
   fe_cells V P fe_hU (ir_tWord ir_w64) w /\ fe_cells V P fe_hC1 (ir_tCode fe_S0) w /\ fe_cells V P fe_hC2 (ir_tCode fe_S0) w /\
-  fe_cells V P fe_hBT (ir_tWord ir_w1) w $;
---| Budget `B` as bits: the cell at index `i` is 1 exactly when `i < B`
-def fe_bits (V B: class) (w .h .i .x: set): wff = $ E. h (h = fe_hBT /\
-  A. i A. x (wW V c64 i -> table_cell w h i x -> (paLT i B -> wNum V c1 c1 x) /\ (~ paLT i B -> wNum V c1 cz x))) $;
+  fe_cells V P fe_hBT (ir_tWord ir_w64) w $;
+--| Budget `B` is the 64-bit number in cell 0 of its table
+def fe_budget (V B: class) (w .h .i .x: set): wff = $ E. h E. i (h = fe_hBT /\ i = cz /\
+  A. x (table_cell w h i x -> wNum V c64 B x)) $;
 --| Instance precondition of a run under budget `B`
-def fe_world (V P B: class) (w: set): wff = $ fe_full V P w /\ fe_bits V B w $;
+def fe_world (V P B: class) (w: set): wff = $ fe_full V P w /\ fe_budget V B w $;
 --| Value of WASM type `T`: an i32 `K` is `K * 2^32`, an i64 is itself
 def fe_rep (T K X: class): wff = $ (T = mz /\ X = pMul K u100000000) \/ (T = ms mz /\ X = K) $;
 --| Operand stack `K` (top first) of types `T`, at most one value as in slice 1, at the bottom of the stack table

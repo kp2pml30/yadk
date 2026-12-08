@@ -13,7 +13,8 @@ pub theorem r34_acceptR (M Args B K: class): $ ws_valid M -> fg_room M B (r34_de
     (a64_elf (bk_image (r34_blocks M) (r34_data M Args B K)) /\
      a64_start (bk_image (r34_blocks M) (r34_data M Args B K)) x_entry) $ =
   (r34c-exps 5 (r34c-app 'r34_accept (r34p 5 1) (list 'Lsyl 'anr (list 'Lsyl 'r34_deep (r34p 5 1)))
-    (list 'sylc 'r34_immsValid (r34p 5 1) (r34p 5 2)) (r34p 5 3) (list 'Lsyl 'r34_expNat (r34p 5 4)) (r34p 5 4) (r34p 5 5)));
+    (list 'sylc 'r34_immsValid (r34p 5 1) (r34p 5 2)) (r34p 5 3) (list 'Lsyl 'r34_expNat (r34p 5 4)) (r34p 5 4)
+    (list 'Lsyl 'fg_roomB64 (r34p 5 2)) (r34p 5 5)));
 
 --| R3.4a: a valid memory-free module, typed arguments, budget room, a table exponent below 32 and the layout bound.
 --| Every run of the emitted ELF from a loaded start that ends in the Linux `exit` emits no event, and its start
@@ -34,7 +35,8 @@ pub theorem r34_refines (M Args B K: class) (p r tr bit: set) {c0 w c o k: set}:
         [REF (r34c-app 'bk_refines COMP '(Lsyl anll anr) (G 7) (G 8) (G 9))]
         [SIM (r34c-app 'r34_simGen (G 1) (G 2) (G 3) (G 4) '(Lsyl anlr anr) '(Lsyl anr anr))]
         [FIN (r34c-app 'r34e_fin SIM (list 'Lsyl 'r34_progV (G 1)) REF)]
-        [START (r34c-app 'r34_start (r34p 9 4) (list 'Lsyl 'r34_arity (r34p 9 1)) (list 'Lsyl 'r34_expNat (r34p 9 5)))]
+        [START (r34c-app 'r34_start (r34p 9 4) (list 'Lsyl 'r34_arity (r34p 9 1)) (list 'Lsyl 'r34_expNat (r34p 9 5))
+          (list 'Lsyl 'fg_roomB64 (r34p 9 3)))]
         [ZE (list 'Lmpd START (list 'Lcom12 (list '!! 'eex 'c0 (list '!! 'eex 'w
           (list 'Lcom12 (list 'exp (list 'Lsyl 'anl REF)))))))]
         [EXS (list 'Lmpd START (list '!! 'eximd 'c0 (list '!! 'eximd 'w

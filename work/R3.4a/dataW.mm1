@@ -60,9 +60,6 @@ theorem r34w_inAb (y: set) {z: set} (p: wff z): $ y ec. {z | p} <-> A. z (z =s y
 theorem r34w_v64 (P K: class) {t x: set} (h: $ paLT K word_mod64 $):
   $ t = ir_tWord ir_w64 -> finiteNat x -> x = K -> ir_val word_V P t x $ =
   (fresh '(exp @ exp @ orld @ orld @ orld @ orrd @ iand anll @ sylibr word_W64 @ iand anlr @ mpbird (Lsyl word_ltCongL anr) (La1i h)));
-theorem r34w_v1 (P K: class) {t x: set} (h: $ paLT K word_mod1 $):
-  $ t = ir_tWord ir_w1 -> finiteNat x -> x = K -> ir_val word_V P t x $ =
-  (fresh '(exp @ exp @ orld @ orld @ orld @ orld @ orld @ iand anll @ sylibr word_W1 @ iand anlr @ mpbird (Lsyl word_ltCongL anr) (La1i h)));
 -- The end block `mz` is a block of every program `fe_prog M`
 theorem r34w_vEnd (M: class) {t x: set}: $ t = ir_tCode fe_S0 -> finiteNat x -> x = mz -> ir_val word_V (fe_prog M) t x $ =
   (fresh '(exp @ exp @ !! opsUse s (La1i ,(r34w-set '(fe_S0))) @
@@ -99,27 +96,36 @@ theorem r34w_hvZ64 (P: class) {t i x: set}:
 theorem r34w_hvZC (M: class) {t i x: set}:
   $ t = ir_tCode fe_S0 -> finiteNat i -> E. x (finiteNat x /\ r34w_sel (r34w_lt mz) mz mz i x /\ ir_val word_V (fe_prog M) t x) $ =
   '(r34w_hv pZeroNat pZeroNat r34w_vEnd r34w_vEnd);
-theorem r34w_hvBT (B P: class) {t i x: set}:
-  $ t = ir_tWord ir_w1 -> finiteNat i -> E. x (finiteNat x /\ r34w_sel (r34w_lt B) c1 cz i x /\ ir_val word_V P t x) $ =
-  (fresh '(r34w_hv word_tag1Nat word_tag0Nat (r34w_v1 word_bound1w1) (r34w_v1 word_bound0w1)));
 theorem r34w_ltAt (B: class) (i: set): $ i ec. r34w_lt B <-> paLT i B $ = (fresh '(mBeta @ Lsyl word_ltCongL (bi2i mSetEq)));
-theorem r34w_bitVal (B: class) (i x: set): $ finiteNat x /\ r34w_sel (r34w_lt B) c1 cz i x ->
-  (paLT i B -> wNum word_V c1 c1 x) /\ (~ paLT i B -> wNum word_V c1 cz x) $ =
-  (fresh '(iand
-    (exp @ Lmpd (Lsyl anr anl) @ eord
-      (exp @ sylibr word_Num1 @ iand (iand (Lsyl anl anll) (mpbird (Lsyl word_ltCongL anrr) (La1i word_bound1w1))) anrr)
-      (exp @ sylc absurd anrl (sylibr r34w_ltAt anlr)))
-    (exp @ Lmpd (Lsyl anr anl) @ eord
-      (exp @ sylc absurd anlr (sylib r34w_ltAt anrl))
-      (exp @ sylibr word_Num1 @ iand (iand (Lsyl anl anll) (mpbird (Lsyl word_ltCongL anrr) (La1i word_bound0w1))) anrr))));
-theorem r34w_bits (B: class) {b: set} (g d w: set):
-  $ zOp g d w -> r34w_at d fe_hBT b -> b = r34w_tab (r34w_lt B) c1 cz -> fe_bits word_V B w $ =
-  (fresh '(exp @ exp @ Lmpd anlr @ Lcom12 @ !! eex h @ Lcom12 @ exp @ Lsyl (!! iex h) @ iand anrl @
-    !! iald i @ !! iald x @ exp @ exp @ Lmpd anr @ Lcom12 @ !! eex u @ Lcom12 @ exp @
+--| The budget table: the 64-bit budget at cell 0, zero elsewhere
+theorem r34w_hvBT (M B: class) {t i x: set}: $ ws_w64 B -> t = ir_tWord ir_w64 -> finiteNat i ->
+  E. x (finiteNat x /\ r34w_sel (r34w_lt (ms mz)) (fe_set B) mz i x /\ ir_val word_V (fe_prog M) t x) $ =
+  (let ([W64 '(mpbird (Lsyl r34v_w64Eq (Lsyl fg_setId (Lsyl ws_natSet (Lsyl anl an3l)))) an3l)])
+  (fresh '(exp @ exp @ casesda
+    (Lmpd (Lsyl anl ,W64) @ !! eximd x @ exp @
+      iand (iand (Lsyl anl anr) (orld @ iand (sylibr r34w_ltAt (Lsyl anr anl)) (Lsyl anr anr)))
+        (mpbird (Lsyl bkS_valW64 (Lsyl anllr anl)) @ iand (Lsyl anl anr) @
+          mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (Lsyl anr (Lsyl ,W64 anl))))
+    (Lmpd (La1i pZeroNat) @ !! eximd x @ exp @
+      iand (iand (Lsyl anl anr) (orrd @ iand (mtd (Lsyl anr anl) (La1i (bi1i r34w_ltAt))) (Lsyl anr anr)))
+        (mpbird (Lsyl bkS_valW64 (Lsyl anllr anl)) @ iand (Lsyl anl anr) @
+          mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (La1i wasm_zeroLt64))))));
+theorem r34w_budVal (B: class) (i x: set): $ ws_w64 B -> finiteNat x /\ r34w_sel (r34w_lt (ms mz)) (fe_set B) mz i x ->
+  i = cz -> wNum word_V c64 B x $ =
+  (let ([XB '(mEqTrd anrr (Lsyl fg_setId (Lsyl ws_natSet (Lsyl anl an3l))))])
+  (fresh '(exp @ exp @ Lmpd (Lsyl anr anlr) @ eord
+    (exp @ sylibr word_Num64 @ iand (iand (Lsyl anl anllr) (mpbird (Lsyl word_ltCongL ,XB) (Lsyl anr an3l))) ,XB)
+    (exp @ sylc absurd anrl (sylibr r34w_ltAt (mpbird (Lsyl word_ltCongL anlr) (La1i (ordLtSuccSelf pZeroNat))))))));
+theorem r34w_budget (B: class) {b: set} (g d w: set):
+  $ ws_w64 B -> zOp g d w -> r34w_at d fe_hBT b -> b = r34w_tab (r34w_lt (ms mz)) (fe_set B) mz -> fe_budget word_V B w $ =
+  (fresh '(exp @ exp @ exp @ Lmpd anlr @ Lcom12 @ !! eex h @ Lcom12 @ exp @ !! opsUse i (La1i ir_czIsSet) @
+    Lsyl (!! iex h) @ Lsyl (!! iex i) @ iand (iand (Lsyl anrl anl) anr) @
+    !! iald x @ exp @ Lmpd anr @ Lcom12 @ !! eex u @ Lcom12 @ exp @
     Lmpd (Lsyl anl @ mpbid (Lsyl state_atCongG @ sylc frameAtUnique
-        (mpbid (Lsyl frameTabBank (Lsyl anll ,(r34w-fl 4))) anrl) (Lsyl anrr ,(r34w-fl 3))) anrr) @
-    Lcom12 @ !! eex p @ Lcom12 @ exp @ Lsyl (r34w_bitVal) @ Lmpd anrr @ sylc r34w_tabIn (Lsyl anr ,(r34w-fl 5)) anrl));
---| The instance tables at their handles: stack `o`, budget bits `b`, all others `z`
+        (mpbid (Lsyl frameTabBank (Lsyl anllr ,(r34w-fl 4))) anrl) (Lsyl anrr ,(r34w-fl 3))) anrr) @
+    Lcom12 @ !! eex p @ Lcom12 @ exp @ Lmpd (Lsyl anr ,(r34w-fl 3)) @
+      Lmpd (Lmpd anrr @ sylc r34w_tabIn (Lsyl anr ,(r34w-fl 5)) anrl) @ Lsyl r34w_budVal (Lsyl an3l ,(r34w-fl 5))));
+--| The instance tables at their handles: stack `o`, budget `b`, all others `z`
 def r34w_bankP (d z o b: set): wff = $ r34w_at d fe_hOS o /\ r34w_at d fe_hK z /\ r34w_at d fe_hN z /\ r34w_at d fe_hB z /\
   r34w_at d fe_hF z /\ r34w_at d fe_hU z /\ r34w_at d fe_hC1 z /\ r34w_at d fe_hC2 z /\ r34w_at d fe_hBT b $;
 def r34w_bankE (z o b: set) (.d: set): wff = $ E. d r34w_bankP d z o b $;
@@ -186,9 +192,13 @@ theorem r34w_hvOS (M Args: class) {t i x: set}: $ fg_stk (ws_params (fe_fn M mz)
           mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (La1i wasm_zeroLt64))))));
 theorem r34w_world (G: wff) (M Args B: class) {t i x z o b: set} (g d w: set)
   (hos: $ G -> t = ir_tWord ir_w64 -> finiteNat i ->
-    E. x (finiteNat x /\ r34w_sel (r34w_lt (ws_len Args)) (r34_arg M Args) mz i x /\ ir_val word_V (fe_prog M) t x) $):
+    E. x (finiteNat x /\ r34w_sel (r34w_lt (ws_len Args)) (r34_arg M Args) mz i x /\ ir_val word_V (fe_prog M) t x) $)
+  (hbt: $ G -> t = ir_tWord ir_w64 -> finiteNat i ->
+    E. x (finiteNat x /\ r34w_sel (r34w_lt (ms mz)) (fe_set B) mz i x /\ ir_val word_V (fe_prog M) t x) $)
+  (hb: $ G -> ws_w64 B $):
   $ G -> zOp g d w -> r34w_bankP d z o b -> z = r34w_tab (r34w_lt mz) mz mz ->
-    o = r34w_tab (r34w_lt (ws_len Args)) (r34_arg M Args) mz -> b = r34w_tab (r34w_lt B) c1 cz -> fe_world word_V (fe_prog M) B w $ =
+    o = r34w_tab (r34w_lt (ws_len Args)) (r34_arg M Args) mz -> b = r34w_tab (r34w_lt (ms mz)) (fe_set B) mz ->
+    fe_world word_V (fe_prog M) B w $ =
   (fresh '(exp @ exp @ exp @ exp @ exp @ iand
     (iand (iand (iand (iand (iand (iand (iand (iand
       ,(r34w-cellPf 0 'hos '(ir_tWord (ir_w64)) 'anlr)
@@ -199,8 +209,8 @@ theorem r34w_world (G: wff) (M Args B: class) {t i x z o b: set} (g d w: set)
       ,(r34w-cellPf 5 (r34w-hvZ 'r34w_hvZ64) '(ir_tWord (ir_w64)) 'anllr))
       ,(r34w-cellPf 6 (r34w-hvZ 'r34w_hvZC) '(ir_tCode (fe_S0)) 'anllr))
       ,(r34w-cellPf 7 (r34w-hvZ 'r34w_hvZC) '(ir_tCode (fe_S0)) 'anllr))
-      ,(r34w-cellPf 8 (r34w-hvZ 'r34w_hvBT) '(ir_tWord (ir_w1)) 'anr))
-    (Lmpd anr @ sylc r34w_bits (Lsyl anr an4l) (Lsyl ,(r34w-cell 8) an3lr))));
+      ,(r34w-cellPf 8 'hbt '(ir_tWord (ir_w64)) 'anr))
+    (Lmpd anr @ Lmpd (Lsyl ,(r34w-cell 8) an3lr) @ Lmpd (Lsyl anr an4l) @ Lsyl r34w_budget (Lsyl hb an5l))));
 
 -- A declared cell of a bank table is a cell of the world
 theorem r34w_tc2 (H A K L: class) (g d w h: set) {m i x: set}: $ zOp g d w -> r34w_at d H m -> h = H -> m = r34w_tab A K L ->
@@ -307,18 +317,23 @@ theorem r34w_rowCell (D R H E T X Y K: class) (g d w h: set) {m i x: set}:
 
 --| The world context: hypotheses, `w = <g, d>`, the bank `d` of the tables `z o b`
 local def r34w_G (M Args B K: class) (g d w z o b: set): wff =
-  $ ((fg_stk (ws_params (fe_fn M mz)) Args /\ ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz)) /\ pNat K) /\
+  $ (((fg_stk (ws_params (fe_fn M mz)) Args /\ ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz)) /\ pNat K) /\ ws_w64 B) /\
     zOp g d w /\ r34w_bankP d z o b /\ z = r34w_tab (r34w_lt mz) mz mz /\
-    o = r34w_tab (r34w_lt (ws_len Args)) (r34_arg M Args) mz /\ b = r34w_tab (r34w_lt B) c1 cz $;
+    o = r34w_tab (r34w_lt (ws_len Args)) (r34_arg M Args) mz /\ b = r34w_tab (r34w_lt (ms mz)) (fe_set B) mz $;
 do {
   -- in the context of row case `k`: `r = k`, the world context, `i` below `bk_ncell`, `h`, the cell
   (def (r34w-g j) (list 'Lsyl (r34w-h 6 j) (r34w-h 5 2)))
-  (def r34w-rPK (list 'Lsyl 'anr (r34w-g 1)))
-  (def r34w-rH12 (list 'Lsyl 'anl (r34w-g 1)))
+  (def r34w-rPK (list 'Lsyl 'anlr (r34w-g 1)))
+  (def r34w-rH12 (list 'Lsyl 'anll (r34w-g 1)))
+  (def r34w-rWB (list 'Lsyl 'anr (r34w-g 1)))
   (def r34w-rPN (list 'Lsyl 'r34_spNat (list 'Lsyl 'anl r34w-rH12)))
   (def r34w-rFI (list 'Lsyl 'anl (r34w-h 5 3)))
   (def (r34w-rowPf k th meq px sx sy py)
-    (def PX (if {px == 'stack} (list 'Lmpd r34w-rFI (list 'Lsyl 'r34w_argNat r34w-rH12)) (list 'La1i (list 'La1i px))))
+    (def PX (if {px == 'stack} (list 'Lmpd r34w-rFI (list 'Lsyl 'r34w_argNat r34w-rH12))
+      (if {px == 'budget} (list 'a1d (list 'mpbird
+          (list 'Lsyl 'bNatCong (list 'Lsyl 'fg_setId (list 'Lsyl 'ws_natSet (list 'Lsyl 'anl r34w-rWB))))
+          (list 'Lsyl 'anl r34w-rWB)))
+        (list 'La1i (list 'La1i px)))))
     (def RI (list 'Lmpd (r34w-h 5 1) (list 'sylc th r34w-rPK r34w-rPN)))
     '(exp @ exp @ exp @ exp @
       Lmpd ,(r34w-h 5 5) @ Lmpd ,(r34w-h 5 4) @ Lmpd ,r34w-rFI @ Lmpd ,PX @ Lmpd (La1i ,py) @ Lmpd (La1i ,sy) @
@@ -333,36 +348,36 @@ theorem r34w_tabs (M Args B K: class) (g d w: set) {z o b r i h x: set}:
   (let ([HH '(Lsyl ,(r34w-h 6 1) anl)])
   (fresh '(exp @ Lmpd anl @ Lmpd
       (iand (Lsyl anl anr) (mpbid (Lsyl ordLtCongR
-        (sylc r34_nt (Lsyl anr ,HH) (Lsyl r34_spNat (Lsyl anl (Lsyl anl ,HH))))) (Lsyl anr anr))) @
+        (sylc r34_nt (Lsyl anlr ,HH) (Lsyl r34_spNat (Lsyl anl (Lsyl anll ,HH))))) (Lsyl anr anr))) @
     La1i @ r34_rowsAll
       ,(r34w-rowPf 0 'r34_row0 5 'stack '(fev_setS) 'ir_czIsSet 'pZeroNat)
       ,(r34w-rowZ 1 'r34_row1) ,(r34w-rowZ 2 'r34_row2) ,(r34w-rowZ 3 'r34_row3) ,(r34w-rowZ 4 'r34_row4)
       ,(r34w-rowZ 5 'r34_row5) ,(r34w-rowZ 6 'r34_row6) ,(r34w-rowZ 7 'r34_row7)
-      ,(r34w-rowPf 8 'r34_row8 6 'word_tag1Nat '(ws_natSet word_tag1Nat) 'ir_czIsSet 'word_tag0Nat))));
+      ,(r34w-rowPf 8 'r34_row8 6 'budget 'fev_setS 'ir_czIsSet 'pZeroNat))));
 
 --| The goal with its witnesses as dummies
 local def r34w_goal (M Args B K: class) (.c .w: set): wff =
   $ E. c E. w ((bk_init (r34_blocks M) (r34_data M Args B K) c w /\ fe_world word_V (fe_prog M) B w) /\ fe_entry M Args c w) $;
 theorem r34w_goalT (M Args B K: class): $ fg_stk (ws_params (fe_fn M mz)) Args ->
-  ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) -> pNat K -> r34w_goal M Args B K $ =
+  ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) -> pNat K -> ws_w64 B -> r34w_goal M Args B K $ =
   (let ([F (fn (k) (r34w-h 9 k))])
   (let ([GF '(iand (iand (iand (iand (iand ,(F 1) ,(F 7)) ,(F 5)) ,(F 2)) ,(F 3)) ,(F 4))])
-  (fresh '(exp @ exp @
+  (fresh '(exp @ exp @ exp @
     !! opsUse z (La1i (! r34w_tabSet $ r34w_lt mz $ $ mz $ $ mz $ z)) @
     !! opsUse o (La1i (! r34w_tabSet $ r34w_lt (ws_len Args) $ $ r34_arg M Args $ $ mz $ o)) @
-    !! opsUse b (La1i (! r34w_tabSet $ r34w_lt B $ $ c1 $ $ cz $ b)) @
+    !! opsUse b (La1i (! r34w_tabSet $ r34w_lt (ms mz) $ $ fe_set B $ $ mz $ b)) @
     !! opsUse d (La1i (! r34w_bank z o b)) @ !! opsUse g (La1i emptySet) @ !! opsUse w (La1i (! orderedPairExists g d w)) @
-    !! opsUseNat sp (Lsyl r34_spNat (Lsyl anl (Lsyl anl ,(r34w-fl 6)))) @
+    !! opsUseNat sp (Lsyl r34_spNat (Lsyl anl (Lsyl anll ,(r34w-fl 6)))) @
     !! opsUse c (La1i ,(r34w-set '(fe_cfg (fe_aEntry) sp (mz) (mz) (mz) w))) @
     Lsyl (!! iex c) @ Lsyl (!! iex w) @ iand (iand
-      (iand (Lmpd ,(F 9) @ Lmpd (Lsyl anl ,(F 8)) @ Lmpd (Lsyl anr ,(F 8)) @ Lsyl r34w_ent (Lsyl anr ,(F 1)))
+      (iand (Lmpd ,(F 9) @ Lmpd (Lsyl anl ,(F 8)) @ Lmpd (Lsyl anr ,(F 8)) @ Lsyl r34w_ent (Lsyl anlr ,(F 1)))
         (!! iald r @ !! iald i @ !! iald h @ !! iald x @ Lsyl r34w_tabs ,GF))
       (Lmpd ,(F 4) @ Lmpd ,(F 3) @ Lmpd ,(F 2) @ Lmpd ,(F 5) @ Lmpd ,(F 7) @
-        Lsyl (r34w_world r34w_hvOS) (Lsyl anl ,(F 1))))
+        Lsyl (r34w_world (Lsyl r34w_hvOS anll) (Lsyl r34w_hvBT anr) anr) ,(F 1)))
     (Lmpd ,(F 9) @ Lmpd (Lsyl anr ,(F 8)) @ Lmpd ,(F 3) @ Lmpd (Lsyl ,(r34w-cell 0) ,(F 5)) @ Lmpd ,(F 7) @
-      Lsyl r34w_entry (Lsyl anl ,(F 1)))))));
+      Lsyl r34w_entry (Lsyl anll ,(F 1)))))));
 
 pub theorem r34_start (M Args B K: class) {c w: set}: $ fg_stk (ws_params (fe_fn M mz)) Args ->
-  ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) -> pNat K ->
+  ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) -> pNat K -> ws_w64 B ->
   E. c E. w ((bk_init (r34_blocks M) (r34_data M Args B K) c w /\ fe_world word_V (fe_prog M) B w) /\
     fe_entry M Args c w) $ = '(r34w_goalT);

@@ -25,7 +25,7 @@ pub theorem r34_arity (M: class): $ ws_valid M -> ws_le (ws_len (ws_params (fe_f
 
 --| The source fragment of an invocation is accepted: blocks, data and declarations together
 pub theorem r34_src (M H Args B K: class): $ ws_valid M -> fg_deep M H -> r34_imms M ->
-  fg_stk (ws_params (fe_fn M mz)) Args -> pNat K -> paLT K u20 -> bk_src (r34_blocks M) (r34_data M Args B K) $ =
-  (r34c-exps 6 (r34c-app 'r34_srcOk 'an5l '(Lsyl anr an4l) '(Lsyl anr an3l)
-    (r34c-app 'r34_dataOk 'an5l '(Lsyl anr an4l) '(Lsyl anr anll) '(Lsyl r34_arity an5l) 'anlr 'anr)
-    '(sylc r34_declsOk anlr (Lsyl r34_spNat (Lsyl anr anll)))));
+  fg_stk (ws_params (fe_fn M mz)) Args -> pNat K -> paLT K u20 -> ws_w64 B -> bk_src (r34_blocks M) (r34_data M Args B K) $ =
+  (r34c-exps 7 (r34c-app 'r34_srcOk 'an6l '(Lsyl anr an5l) '(Lsyl anr an4l)
+    (r34c-app 'r34_dataOk 'an6l '(Lsyl anr an5l) '(Lsyl anr an3l) '(Lsyl r34_arity an6l) '(Lsyl anr anll) 'anlr 'anr)
+    '(sylc r34_declsOk (Lsyl anr anll) (Lsyl r34_spNat (Lsyl anr an3l)))));

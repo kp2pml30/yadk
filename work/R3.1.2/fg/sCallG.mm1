@@ -176,14 +176,14 @@ theorem fgk_zerosEq {j: set} (T T2 N N2: class) (e: set): $ T = T2 -> N = N2 ->
 
 --| A call that fits the budget: the frame record is written, the locals are zero filled, the callee runs
 theorem fgk_fitCore {f d1 d2 d3 d4 d5 d6 e: set} (G: wff f)
-  (M B D S Fs R C0 SP FP CP U OB CP1: class) (X Ka SP1 U1 Np Nl Nr Cst Cm Bd: class f) (d w m: set)
+  (M B D S Fs R C0 SP FP CP U OB CP1: class) (X Ka SP1 U1 Np Nl Nr Cst Bd: class f) (d w m: set)
   (hy: $ G -> fg_hyp M B D $) (hw: $ G -> fe_world word_V (fe_prog M) B w $) (hrg: $ G -> fe_regs SP FP CP U $)
   (hd: $ G -> d = fe_cfg C0 SP FP CP U w $) (hc0: $ G -> ws_isSet C0 $) (hhc: $ G -> fe_has (fe_prog M) C0 fe_S0 $)
-  (blk: $ G -> fe_blk (fe_prog M) C0 fe_S0 (fe_tCall Np Nl Nr Cst Cm Bd R) $)
+  (blk: $ G -> fe_blk (fe_prog M) C0 fe_S0 (fe_tCall Np Nl Nr Cst Bd R) $)
   (hfn: $ G -> fg_fnOf M f $) (hR: $ G -> R e. fe_sub M $) (hBd: $ G -> Bd e. fe_sub M $)
   (eNp: $ G -> Np = ws_len (ws_params f) $) (eNl: $ G -> Nl = ws_len (ws_locals f) $) (eBd: $ G -> Bd = ws_body f $)
-  (w1: $ G -> ws_w64 Np $) (w2: $ G -> ws_w64 Nl $) (w3: $ G -> ws_w64 Nr $) (w4: $ G -> ws_w64 Cst $) (w5: $ G -> ws_w64 Cm $)
-  (hA: $ G -> ws_w64 (pAdd U Cm) $) (bit: $ G -> fe_cl w fe_hBT (pAdd U Cm) c1 $)
+  (w1: $ G -> ws_w64 Np $) (w2: $ G -> ws_w64 Nl $) (w3: $ G -> ws_w64 Nr $) (w4: $ G -> ws_w64 Cst $)
+  (fit: $ G -> ~ paLT B U1 $)
   (hOB: $ G -> pAdd OB Np = SP $) (wOB: $ G -> ws_w64 OB $)
   (hSP1: $ G -> pAdd SP Nl = SP1 $) (wSP1: $ G -> ws_w64 SP1 $)
   (hCP1: $ G -> pAdd CP (ms mz) = CP1 $) (wCP1: $ G -> ws_w64 CP1 $)
@@ -222,7 +222,8 @@ theorem fgk_fitCore {f d1 d2 d3 d4 d5 d6 e: set} (G: wff f)
       (list 'iald (list 'exp POST))))
     (fresh (list 'fgk_okUp6
       (irt-app 'fgd_hasCfg 'hhc 'hc0 'hrg 'hd)
-      (irt-app 'fe_rCallFit 'blk 'hc0 'hd 'hrg '(Lsyl anl hw) 'w1 'w2 'w3 'w4 'w5 '(La1i mEqId) 'hA 'bit 'hOB 'wOB 'hSP1
+      (irt-app 'fe_rCallFit 'blk 'hc0 'hd 'hrg '(Lsyl anl hw) 'w1 'w2 'w3 'w4 '(Lsyl anl (Lsyl fe_budgetRead hw))
+        '(Lsyl anr (Lsyl fe_budgetRead hw)) 'fit 'hOB 'wOB 'hSP1
         'wSP1 'hCP1 'wCP1 'hU1 'wU1 '(Lsyl fgt_tySet hBd) '(Lsyl fgt_tySet hR) '(Lsyl fg_hasSub hR) '(Lsyl fg_hasSub hBd)
         '(La1i fg_hasZf))
       'hw (list 'Lsyl (irt-pj 4 3) 'hrg) '(La1i fer_w64two) 'w3 'wOB (list 'Lsyl (irt-pj 4 2) 'hrg)
@@ -241,14 +242,13 @@ theorem fgk_callee (G: wff) (M B D I R F U: class) (hy: $ G -> fg_hyp M B D $) (
   (uB: $ G -> ws_le U B $):
   $ G -> fe_blk (fe_prog M) (ws_cons (ws_inst ws_tCall I) R) fe_S0
       (fe_tCall (fe_set (ws_len (ws_params F))) (fe_set (ws_len (ws_locals F))) (fe_set (ws_len (ws_results F)))
-        (fe_set (ws_cost F)) (fe_set (fe_costM1 F)) (fe_set (ws_body F)) R) /\
+        (fe_set (ws_cost F)) (fe_set (ws_body F)) R) /\
     ws_isSet (ws_cons (ws_inst ws_tCall I) R) /\
     fe_set (ws_len (ws_params F)) = ws_len (ws_params F) /\ fe_set (ws_len (ws_locals F)) = ws_len (ws_locals F) /\
     fe_set (ws_len (ws_results F)) = ws_len (ws_results F) /\ fe_set (ws_cost F) = ws_cost F /\
-    fe_set (fe_costM1 F) = fe_costM1 F /\ fe_set (ws_body F) = ws_body F /\
-    ws_w64 (ws_len (ws_params F)) /\ ws_w64 (ws_len (ws_locals F)) /\
-    ws_w64 (ws_len (ws_results F)) /\ ws_w64 (ws_cost F) /\ ws_w64 (fe_costM1 F) /\ ws_w64 (pAdd U (fe_costM1 F)) /\
-    pAdd (fe_costM1 F) (ms mz) = ws_cost F /\ ws_body F e. fe_sub M /\ R e. fe_sub M $ =
+    fe_set (ws_body F) = ws_body F /\ ws_w64 (ws_len (ws_params F)) /\ ws_w64 (ws_len (ws_locals F)) /\
+    ws_w64 (ws_len (ws_results F)) /\ ws_w64 (ws_cost F) /\ ws_w64 (pAdd U (ws_cost F)) /\
+    ws_body F e. fe_sub M /\ R e. fe_sub M $ =
   (focus
     (have 'vf '(sylc fg_validFn (Lsyl ,(irt-pj 5 1) hy) hfn))
     (have 'sr '(Lsyl fg_subRest hsub))
@@ -259,10 +259,10 @@ theorem fgk_callee (G: wff) (M B D I R F U: class) (hy: $ G -> fg_hyp M B D $) (
     (have 'npk (list 'Lsyl (irt-pj 5 5) 'vf))
     (have 'nNp '(La1i fgl_nLenNat)) (have 'nNl '(La1i fgl_nLenNat))
     (have 'nPL '(sylc pAddNat nNp nNl)) (have 'nX '(sylc pAddNat nPL npk))
-    (have 'lX $ G -> ws_le (pAdd (pAdd (ws_len (ws_params F)) (ws_len (ws_locals F))) (ws_peak F)) (fe_costM1 F) $
-      '(fgl_leAdd nX (La1i (pSuccNat pZeroNat))))
+    (have 'lX $ G -> ws_le (pAdd (pAdd (ws_len (ws_params F)) (ws_len (ws_locals F))) (ws_peak F)) (ws_cost F) $
+      '(fgl_leAdd nX (La1i fgl_nTwoNat)))
     (have 'lPL '(fgl_leTr nPL nX (fgl_leAdd nPL npk) lX))
-    (have 'wcm (list 'Lsyl (irt-pj 4 2) 'rc))
+    (have 'wcm '(Lsyl anl rc))
     (def (S p) (list 'Lsyl 'fg_setId p))
     (refine (irt-iands
       (list 'mpbid (list 'Lsyl 'fgc_blkCong
@@ -270,10 +270,10 @@ theorem fgk_callee (G: wff) (M B D I R F U: class) (hy: $ G -> fg_hyp M B D $) (
         '(Lsyl anr bs))
       '(Lsyl anl bs)
       (S '(La1i (ws_natSet fgl_nLenNat))) (S '(La1i (ws_natSet fgl_nLenNat))) (S '(La1i (ws_natSet fgl_nLenNat)))
-      (S '(La1i (ws_natSet fgl_nCostNat))) (S '(La1i (ws_natSet fgl_nCostM1Nat))) (S 'sBd)
+      (S '(La1i (ws_natSet fgl_nCostNat))) (S 'sBd)
       '(fgk_w64Le nNp (fgl_leTr nNp nPL (fgl_leAdd nNp nNl) lPL) wcm)
       '(fgk_w64Le nNl (fgl_leTr nNl nPL (fgl_nLeAddL nNp nNl) lPL) wcm)
       (list 'fgk_w64Le '(La1i fgl_nLenNat) (list 'Lsyl 'fg_sigLen (list 'Lsyl (irt-pj 5 3) 'vf)) '(La1i fgk_w64one))
-      (list 'Lsyl (irt-pj 4 1) 'rc) 'wcm (list 'Lsyl (irt-pj 4 3) 'rc) (list 'Lsyl (irt-pj 4 4) 'rc)
+      'wcm '(Lsyl anr rc)
       (list 'mpbid '(Lsyl fek_elEq (mEqTrd (Lsyl fgk_bodySetEq hfe) (Lsyl fg_setId sBd))) '(La1i fg_subBody))
       (list 'Lsyl (irt-pj 4 4) 'sr))));

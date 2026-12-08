@@ -1,8 +1,8 @@
 import "tmplGen.mm0";
 import "main.mm0";
---| Word literals of the 5 call constants of function `F`
-def tm_fnLit (F: class): wff = $ (((tm_lit (fe_set (ws_len (ws_params F))) /\ tm_lit (fe_set (ws_len (ws_locals F)))) /\
-  tm_lit (fe_set (ws_len (ws_results F)))) /\ tm_lit (fe_set (ws_cost F))) /\ tm_lit (fe_set (fe_costM1 F)) $;
+--| Word literals of the 4 call constants of function `F`
+def tm_fnLit (F: class): wff = $ ((tm_lit (fe_set (ws_len (ws_params F))) /\ tm_lit (fe_set (ws_len (ws_locals F)))) /\
+  tm_lit (fe_set (ws_len (ws_results F)))) /\ tm_lit (fe_set (ws_cost F)) $;
 --| The literal operands the template of a nonempty code `C` of `M` emits are words
 def r34_cimm (M C: class): wff = $ ((((((
   (fe_op C = ws_tC32 -> tm_lit (fe_set (fe_l32 (fe_imm C)))) /\

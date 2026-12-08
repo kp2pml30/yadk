@@ -67,6 +67,19 @@ theorem fer_w64z: $ ws_w64 cz $ = (fresh '(iani word_tag0Nat word_m64Positive));
 theorem fer_w64u: $ ws_w64 c1 $ = (fresh '(iani word_tag1Nat word_bound1w64));
 theorem fer_w64two: $ ws_w64 c2 $ =
   '(iani word_tag2Nat (mpbir (word_ltCongL fer_twoEq) (ordTrans word_mod1Nat word_bound2w8 word_bound256w64)));
+theorem fer_budCell {h i x: set} (w: set) (B: class): $ table_cell w h i x -> h = fe_hBT -> i = cz -> wNum word_V c64 B x ->
+  fe_cl w fe_hBT cz B /\ ws_w64 B $ =
+  (fresh '(exp @ exp @ exp @ iand
+    (Lsyl (!! iex h) @ Lsyl (!! iex i) @ Lsyl (!! iex x) @
+      iand (iand (iand anllr anlr) (Lsyl anr @ Lsyl (bi1i word_Num64) anr)) an3l)
+    (mpbid (Lsyl fer_belowEq @ Lsyl anr @ Lsyl (bi1i word_Num64) anr) (Lsyl anl @ Lsyl (bi1i word_Num64) anr))));
+--| The budget cell of a typed world holds the budget, a 64-bit word
+pub theorem fe_budgetRead (w: set) (P B: class): $ fe_world word_V P B w -> fe_cl w fe_hBT cz B /\ ws_w64 B $ =
+  (let ([cg '(mpbid (sylc fek_cellCong (Lsyl (bi1i mSetEq) (sylc ir_eqtr4 (Lsyl anll (Lsyl anr anll)) (Lsyl anll anlr))) eqidd)
+      (Lsyl anl anr))])
+    (fresh '(!! fek_use2 h t (Lsyl anr anl) @ !! fek_use2 g i (Lsyl anr anl) @
+      !! ir_use x (Lmpd (sylc fek_w64At (La1i fer_w64z) (Lsyl anlr anr)) (Lsyl fek_cellsInst (Lsyl anr anlr))) @
+      Lmpd (sylc fek_budInst (Lsyl anr anlr) ,cg) @ Lmpd (Lsyl anlr anlr) @ Lmpd (Lsyl anll anlr) @ Lsyl fer_budCell ,cg)));
 theorem fer_add64 (A B C: class) (a b x: set): $ a = A -> b = B -> ws_w64 A -> ws_w64 B -> pAdd A B = C -> ws_w64 C ->
   (wAdd word_V c64 a b x <-> x = C) $ =
   '(exp @ exp @ exp @ exp @ exp @ bitrd (La1i word_Add64) (fer_addD an5l an4lr an3lr anllr anlr anr));
@@ -520,6 +533,30 @@ theorem fer_opEqF (P A B: class) (w: set): $ ws_w64 A -> ws_w64 B -> ~ A = B -> 
           (mpbird (Lsyl fer_w64W anr) ,(fer-g 'anlr))))
         (bitrd (aneqd (bitrd (Lsyl anr ,sem) (bitrd (sem_orFl @ sem_nanl ,nab) (sem_anTl ,nab)))
           (Lsyl ir_gateEq64 ,fer-feq)) (La1i @ bitr (aneq1i fer_num1z) (bian2a fer_w1z))))));
+do {
+  --| In `fer_opLtT` / `fer_opLtF`: the unsigned compare of the sets `a`, `b` is the compare of their classes
+  (def fer-ltIff (list 'bitrd '(La1i word_Lt64) (list 'bitrd
+    (list 'Lsyl 'bian1 (list 'iand (list 'fer_below 'anlr (fer-g 'anll)) (list 'fer_below 'anr (fer-g 'anlr))))
+    '(bitrd (Lsyl word_ltCongL anlr) (Lsyl ordLtCongR anr)))))
+  (def fer-ltG (list 'mpbird (list 'Lsyl 'anl (list 'Lmpd fer-q2 (list 'Lsyl 'ir_semLtU64 fer-feq)))
+    (list 'iand (list 'mpbird '(Lsyl fer_w64W anlr) (fer-g 'anll)) (list 'mpbird '(Lsyl fer_w64W anr) (fer-g 'anlr)))))
+};
+theorem fer_opLtT (P A B: class) (w: set): $ ws_w64 A -> ws_w64 B -> paLT A B -> fer_op word_V P ir_fLtU64 (ir_l3 B A w) c1 $ =
+  (fresh (begin (def sem (list 'Lmpd fer-q2 (list 'Lsyl 'ir_semLtU64 fer-feq)))
+    (def lt (list 'mpbird fer-ltIff (fer-g 'anr)))
+    '(exp @ exp @ fer_opId @ exp @ exp @
+      !! ir_use a (Lsyl fer_w64Set (Lsyl anll anll)) @ !! ir_use b (Lsyl fer_w64Set (Lsyl anlr (Lsyl anll anl))) @
+      iand ,fer-ltG
+        (bitrd (aneqd (bitrd (Lsyl anr ,sem) (bitrd (sem_orF @ sem_nanl @ Lsyl notnot1 ,lt) (sem_anTl ,lt)))
+          (Lsyl ir_gateLtU64 ,fer-feq)) (La1i @ bitr (aneq1i fer_num1u) (bian2a fer_w1u))))));
+theorem fer_opLtF (P A B: class) (w: set): $ ws_w64 A -> ws_w64 B -> ~ paLT A B -> fer_op word_V P ir_fLtU64 (ir_l3 B A w) cz $ =
+  (fresh (begin (def sem (list 'Lmpd fer-q2 (list 'Lsyl 'ir_semLtU64 fer-feq)))
+    (def nlt (list 'mtbird fer-ltIff (fer-g 'anr)))
+    '(exp @ exp @ fer_opId @ exp @ exp @
+      !! ir_use a (Lsyl fer_w64Set (Lsyl anll anll)) @ !! ir_use b (Lsyl fer_w64Set (Lsyl anlr (Lsyl anll anl))) @
+      iand ,fer-ltG
+        (bitrd (aneqd (bitrd (Lsyl anr ,sem) (bitrd (sem_orFl @ sem_nanl ,nlt) (sem_anTl ,nlt)))
+          (Lsyl ir_gateLtU64 ,fer-feq)) (La1i @ bitr (aneq1i fer_num1z) (bian2a fer_w1z))))));
 theorem fer_gateTable (V P E: class) (f h x: set): $ ir_isSet E -> f = ir_fTable h E -> ir_gate V P f x $ =
   (fresh '(exp @ iald @ iald @ exp @ Lmpd (Lsyl anr (mpbid (sylc ir_tyTable anll anlr) anr)) @
     Lmpd anll @ La1i (ir_valTable ir_n2IsSet)));
@@ -676,10 +713,6 @@ theorem fer_valCode (G: wff) (V P S K: class) (hS: $ G -> ir_isSet S $) (h: $ G 
   $ G -> fer_val V P (ir_tCode S) K $ =
   (fresh '(iald @ iald @ exp @ exp @ mpbird (sylc ir_valCode (Lsyl hS anll) anlr)
     (mpbird (exeqd @ Lsyl ir_elCong @ sylc ir_pairEq anr (La1i mEqId)) (Lsyl h anll))));
-theorem fer_valW1u (P: class): $ fer_val word_V P (ir_tWord ir_w1) c1 $ =
-  (fresh '(ax_mp tru @ iald @ iald @ exp @ exp @ mpbird (Lsyl ir_valW1 anlr) (Lsyl fer_w1u anr)));
-theorem fer_valW1z (P: class): $ fer_val word_V P (ir_tWord ir_w1) cz $ =
-  (fresh '(ax_mp tru @ iald @ iald @ exp @ exp @ mpbird (Lsyl ir_valW1 anlr) (Lsyl fer_w1z anr)));
 theorem fer_okT (P Hh T I X: class) (w: set): $ fe_cells word_V P Hh T w -> ws_w64 I -> ir_isSet X ->
   fer_val word_V P T X -> fer_eok word_V P T Hh I X w $ =
   (fresh (begin
@@ -724,12 +757,6 @@ theorem fer_opGetC (P Hh I X: class) (w: set): $ ir_isSet Hh -> ws_w64 I -> fe_h
   fer_op word_V P (ir_fGet (ir_tCode fe_S0)) (ir_l3 I Hh w) X $ =
   '(exp @ exp @ Lmpd (fer_valCode (La1i fer_s0Set) anr) @ Lmpd anlr @ Lmpd anll @
     La1i (fer_opGetT (ir_pairIsSet ir_n1IsSet fer_s0Set)));
-theorem fer_opGet1u (P Hh I: class) (w: set): $ ir_isSet Hh -> ws_w64 I -> fe_cl w Hh I c1 ->
-  fer_op word_V P (ir_fGet (ir_tWord ir_w1)) (ir_l3 I Hh w) c1 $ =
-  '(exp @ Lmpd (La1i fer_valW1u) @ Lmpd anr @ Lmpd anl @ La1i (fer_opGetT (ir_pairIsSet ir_czIsSet ir_czIsSet)));
-theorem fer_opGet1z (P Hh I: class) (w: set): $ ir_isSet Hh -> ws_w64 I -> fe_cl w Hh I cz ->
-  fer_op word_V P (ir_fGet (ir_tWord ir_w1)) (ir_l3 I Hh w) cz $ =
-  '(exp @ Lmpd (La1i fer_valW1z) @ Lmpd anr @ Lmpd anl @ La1i (fer_opGetT (ir_pairIsSet ir_czIsSet ir_czIsSet)));
 
 --| `exit` with the bit 1 or 0: the run ends with exactly that bit
 theorem fer_xEx1 (o r: set): $ r = c1 -> (yExit word_V o r <-> yX o r) $ =

@@ -36,10 +36,9 @@ do {
   (def (fex-and ps) (foldl (tl ps) (hd ps) (fn (acc p) (list 'iani acc p))))
 };
 
-theorem fex_tCallE (A B C D E F G A2 B2 C2 D2 E2 F2 G2: class):
-  $ A = A2 /\ B = B2 /\ C = C2 /\ D = D2 /\ E = E2 /\ F = F2 /\ G = G2 ->
-    fe_tCall A B C D E F G = fe_tCall A2 B2 C2 D2 E2 F2 G2 $ =
-  (fresh (fex-cc '(fe_tCall A B C D E F G) (fex-vars '(A B C D E F G))));
+theorem fex_tCallE (A B C D F G A2 B2 C2 D2 F2 G2: class):
+  $ A = A2 /\ B = B2 /\ C = C2 /\ D = D2 /\ F = F2 /\ G = G2 -> fe_tCall A B C D F G = fe_tCall A2 B2 C2 D2 F2 G2 $ =
+  (fresh (fex-cc '(fe_tCall A B C D F G) (fex-vars '(A B C D F G))));
 theorem fex_tConstE (L R L2 R2: class): $ L = L2 /\ R = R2 -> fe_tConst L R = fe_tConst L2 R2 $ =
   (fresh (fex-cc '(fe_tConst L R) (fex-vars '(L R))));
 theorem fex_tGetE (I R I2 R2: class): $ I = I2 /\ R = R2 -> fe_tGet I R = fe_tGet I2 R2 $ =
@@ -107,20 +106,15 @@ theorem fex_lenRs: $ ws_len (ws_results (fe_fn ws_xMod mz)) = ms mz $ =
   '(mEqTr (ws_lenEq @ mEqTr (ws_fstEq @ ws_sndEq ws_xModF) ws_getResults) (ws_lenOf ws_xI32Seq));
 theorem fex_peak: $ ws_peak (fe_fn ws_xMod mz) = ms mz $ =
   '(mEqTr (ws_sndEq @ ws_sndEq @ ws_sndEq @ ws_sndEq ws_xModF) ws_getPeak);
-theorem fex_costM1: $ fe_costM1 (fe_fn ws_xMod mz) = ms (ms (ms mz)) $ =
-  '(mEqTr (pAddEq (pAddEq (pAddEq fex_lenPs fex_lenVs) fex_peak) mEqId) @
-    mEqTr (pAddEq (mEqTr (pAddEq (pAdd0 (pSuccNat pZeroNat)) mEqId)
-      (mEqTr (pAddS (pSuccNat pZeroNat) pZeroNat) (Tsuceq (pAdd0 (pSuccNat pZeroNat))))) mEqId)
-    (mEqTr (pAddS (pSuccNat @ pSuccNat pZeroNat) pZeroNat) (Tsuceq (pAdd0 (pSuccNat @ pSuccNat pZeroNat)))));
-theorem fex_callOf (R: class): $ fe_tCallOf ws_xMod mz R = fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody R $ =
+theorem fex_callOf (R: class): $ fe_tCallOf ws_xMod mz R = fe_tCall (ms mz) mz (ms mz) ws_n4 ws_xBody R $ =
   '(mEqTr (ws_ifF (mtbir (Teqeq1 ws_xModF) ws_prNe)) @ fex_tCallE @
-    iani (iani (iani (iani (iani (iani
+    iani (iani (iani (iani (iani
       (fex_set fex_lenPs (ws_natSet (pSuccNat pZeroNat))) (fex_set fex_lenVs fex_sMz))
       (fex_set fex_lenRs (ws_natSet (pSuccNat pZeroNat)))) (fex_set (mEqTr (ws_costEq ws_xModF) ws_xCost) (ws_natSet ws_n4Nat)))
-      (fex_set fex_costM1 (ws_natSet (pSuccNat @ pSuccNat @ pSuccNat pZeroNat)))) (fex_set fex_bodyOf fex_sBody)) mEqId);
+      (fex_set fex_bodyOf fex_sBody)) mEqId);
 
 --| The block body of each of the 10 code lists
-theorem fex_tInvoke: $ fe_tmpl ws_xMod fe_cInvoke = fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody mz $ =
+theorem fex_tInvoke: $ fe_tmpl ws_xMod fe_cInvoke = fe_tCall (ms mz) mz (ms mz) ws_n4 ws_xBody mz $ =
   (list 'mEqTr (fex-tm 16) '(mEqTr (fex_callOfE @ iani (fex_set fex_imm fex_sMz) (fex_set fex_rest fex_sMz)) fex_callOf));
 theorem fex_tEnd: $ fe_tmpl ws_xMod mz = fe_tEnd $ = '(ws_ifT mEqId);
 theorem fex_tRet: $ fe_tmpl ws_xMod ws_xRet = fe_tRet $ = (fex-tm 17);
@@ -131,7 +125,7 @@ theorem fex_tBody: $ fe_tmpl ws_xMod ws_xBody = fe_tBlock cz mz ws_xArm ws_xTail
 theorem fex_tTail: $ fe_tmpl ws_xMod ws_xTail = fe_tConst mz ws_xCall $ =
   (list 'mEqTr (fex-tm 0) '(fex_tConstE @ iani
     (fex_set (mEqTr (fex_l32Eq fex_imm) (mEqTr (ws_ifT pZeroNat) (Tmul01 tu100000000))) fex_sMz) (fex_set fex_rest fex_sCall)));
-theorem fex_tCall: $ fe_tmpl ws_xMod ws_xCall = fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody ws_xRet $ =
+theorem fex_tCall: $ fe_tmpl ws_xMod ws_xCall = fe_tCall (ms mz) mz (ms mz) ws_n4 ws_xBody ws_xRet $ =
   (list 'mEqTr (fex-tm 16) '(mEqTr (fex_callOfE @ iani (fex_set fex_imm fex_sMz) (fex_set fex_rest fex_sRet)) fex_callOf));
 theorem fex_tArm: $ fe_tmpl ws_xMod ws_xArm = fe_tGet mz ws_xCond $ =
   (list 'mEqTr (fex-tm 10) '(fex_tGetE @ iani (fex_set fex_imm fex_sMz) (fex_set fex_rest fex_sCond)));

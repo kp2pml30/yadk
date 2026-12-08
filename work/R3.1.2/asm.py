@@ -43,7 +43,6 @@ def body(code, env):
 
 
 W64 = '(ir_tWord ir_w64)'
-W1 = '(ir_tWord ir_w1)'
 CODE = '(ir_tCode fe_S0)'
 REGS = ['sp', 'fp', 'cp', 'u']
 
@@ -141,18 +140,19 @@ T['fe_tBrUp'] = ('(Br: class)', REGS, [c64('one', 'c1'), sub('b', 'cp', 'one'), 
                                        jump('k', ['sp', 'fp', 'b', 'u'])])
 T['fe_tEnd'] = ('', REGS, [c64('z', 'cz'), eq('root', 'cp', 'z'), ('br', 'root', [('op', 'ok', '(ir_fConst1 cz)', []), ('exit', 'ok')], [
     *TOP, ('br', 'isf', RET, [tab('c2', 'fe_hC2', CODE), get('k', 'c2', 'b', CODE), jump('k', ['sp', 'fp', 'b', 'u'])])])])
-T['fe_tCall'] = ('(Np Nl Nr C Cm Bd R: class)', REGS, [
-    tab('bt', 'fe_hBT', W1), c64('cm', 'Cm'), add('a', 'u', 'cm'), get('fit', 'bt', 'a', W1),
-    ('br', 'fit', [
+T['fe_tCall'] = ('(Np Nl Nr C Bd R: class)', REGS, [
+    tab('bt', 'fe_hBT'), c64('z', 'cz'), get('b', 'bt', 'z'), c64('c', 'C'), add('u1', 'u', 'c'),
+    ('op', 'deny', 'ir_fLtU64', ['b', 'u1']),
+    ('br', 'deny', trap(), [
         tab('tk', 'fe_hK'), c64('two', 'c2'), put('tk', 'cp', 'two'),
         tab('tn', 'fe_hN'), c64('nr', 'Nr'), put('tn', 'cp', 'nr'),
         tab('tb', 'fe_hB'), c64('np', 'Np'), sub('ob', 'sp', 'np'), put('tb', 'cp', 'ob'),
         tab('tf', 'fe_hF'), put('tf', 'cp', 'fp'),
         tab('tu', 'fe_hU'), put('tu', 'cp', 'u'),
         tab('c1', 'fe_hC1', CODE), addr('kr', 'R'), put('c1', 'cp', 'kr', CODE),
-        c64('nl', 'Nl'), add('sp1', 'sp', 'nl'), c64('one', 'c1'), add('cp1', 'cp', 'one'), c64('c', 'C'),
-        add('u1', 'u', 'c'), addr('kb', 'Bd'), addr('kz', 'fe_aZf', 'fe_sZf'),
-        jump('kz', ['sp', 'nl', 'sp1', 'ob', 'cp1', 'u1', 'kb'])], trap())])
+        c64('nl', 'Nl'), add('sp1', 'sp', 'nl'), c64('one', 'c1'), add('cp1', 'cp', 'one'),
+        addr('kb', 'Bd'), addr('kz', 'fe_aZf', 'fe_sZf'),
+        jump('kz', ['sp', 'nl', 'sp1', 'ob', 'cp1', 'u1', 'kb'])])])
 T['fe_tTrap'] = ('', REGS, trap())
 ZF = ['p', 'n', 'sp', 'fp', 'cp', 'u', 'k']
 T['fe_tZf'] = ('', ZF, [c64('z', 'cz'), eq('e', 'n', 'z'), ('br', 'e', [jump('k', REGS)], [
