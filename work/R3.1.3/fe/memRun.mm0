@@ -1,0 +1,25 @@
+import "mem.mm0";
+theorem fe_rLoadHit (P Cv SP FP CP U Off Z R SP1 Xw X E B Bw: class) (c o w: set) {d: set}:
+  $ fe_blk P Cv fe_S0 (fe_tLoad Off Z R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    fe_full word_V P w -> ws_isSet R -> fe_has P R fe_S0 -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 ->
+    fe_cl w fe_hOS SP1 Xw -> pMul X u100000000 = Xw -> pNat X -> paLT X u100000000 -> ws_w32 Off -> pAdd X Off = E ->
+    ws_w64 Z -> paLT E Z -> fe_hb w E B -> pMul B u100000000 = Bw ->
+    (yRun (ir_den word_V P) c o <-> E. d (fe_up w fe_hOS SP1 Bw d /\ fe_go o (fe_cfg R SP FP CP U d))) $;
+theorem fe_rLoadMiss (P Cv SP FP CP U Off Z R SP1 Xw X E: class) (c o w: set):
+  $ fe_blk P Cv fe_S0 (fe_tLoad Off Z R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    ws_isSet R -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 ->
+    fe_cl w fe_hOS SP1 Xw -> pMul X u100000000 = Xw -> pNat X -> paLT X u100000000 -> ws_w32 Off -> pAdd X Off = E ->
+    ws_w64 Z -> ~ paLT E Z -> (yRun (ir_den word_V P) c o <-> fe_exit word_V c1 o) $;
+theorem fe_rStoreHit (P Cv SP FP CP U Off Z R SP1 SP2 Vw V Xw X E Bs: class) (c o w: set) {d: set}:
+  $ fe_blk P Cv fe_S0 (fe_tStore Off Z R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    fe_full word_V P w -> ws_isSet R -> fe_has P R fe_S0 -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 ->
+    pAdd SP2 (ms mz) = SP1 -> ws_w64 SP2 -> fe_cl w fe_hOS SP1 Vw -> pMul V u100000000 = Vw -> pNat V ->
+    paLT V u100000000 -> fe_cl w fe_hOS SP2 Xw -> pMul X u100000000 = Xw -> pNat X -> paLT X u100000000 ->
+    ws_w32 Off -> pAdd X Off = E -> ws_w64 Z -> paLT E Z -> fe_heap Z w -> ws_rem V word_mod8 = Bs ->
+    (yRun (ir_den word_V P) c o <-> E. d (fe_st w E Bs d /\ fe_go o (fe_cfg R SP2 FP CP U d))) $;
+theorem fe_rStoreMiss (P Cv SP FP CP U Off Z R SP1 SP2 Vw Xw X E: class) (c o w: set):
+  $ fe_blk P Cv fe_S0 (fe_tStore Off Z R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    ws_isSet R -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 -> pAdd SP2 (ms mz) = SP1 -> ws_w64 SP2 ->
+    fe_cl w fe_hOS SP1 Vw -> ws_w64 Vw -> fe_cl w fe_hOS SP2 Xw -> pMul X u100000000 = Xw -> pNat X ->
+    paLT X u100000000 -> ws_w32 Off -> pAdd X Off = E -> ws_w64 Z -> ~ paLT E Z ->
+    (yRun (ir_den word_V P) c o <-> fe_exit word_V c1 o) $;

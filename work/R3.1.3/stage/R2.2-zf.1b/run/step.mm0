@@ -1,0 +1,49 @@
+import "../control/ctrl.mm0";
+--| 4.3 Step/pure, Step/read, ctxt-instrs/label/frame: the explicit context focuses the current instruction
+def ws_exec (M B S: class): class = $
+  ws_if (ws_op S = ws_tC32) (ws_cConst S) (ws_if (ws_op S = ws_tC64) (ws_cConst S) (
+  ws_if (ws_op S = ws_tA32) (ws_cA32 S) (ws_if (ws_op S = ws_tA64) (ws_cA64 S) (
+  ws_if (ws_op S = ws_tS32) (ws_cS32 S) (ws_if (ws_op S = ws_tS64) (ws_cS64 S) (
+  ws_if (ws_op S = ws_tE32) (ws_cE32 S) (ws_if (ws_op S = ws_tE64) (ws_cE64 S) (
+  ws_if (ws_op S = ws_tZ32) (ws_cZ32 S) (ws_if (ws_op S = ws_tZ64) (ws_cZ64 S) (
+  ws_if (ws_op S = ws_tGet) (ws_cGet S) (ws_if (ws_op S = ws_tSet) (ws_cSet S) (
+  ws_if (ws_op S = ws_tBlock) (ws_cBlock S) (ws_if (ws_op S = ws_tLoop) (ws_cLoop S) (
+  ws_if (ws_op S = ws_tBr) (ws_cBr S) (ws_if (ws_op S = ws_tBrIf) (ws_cBrIf S) (
+  ws_if (ws_op S = ws_tCall) (ws_cCall M B S) (ws_if (ws_op S = ws_tRet) (ws_cRet S) (
+  ws_if (ws_op S = ws_tLoad) (ws_cLoad M S) (ws_if (ws_op S = ws_tStore) (ws_cStore M S) (
+  ws_if (ws_op S = ws_tSize) (ws_cSize M S) (ws_bad (ws_mem S)))))))))))))))))))))) $;
+def ws_work (M B S: class): class = $ ws_if (ws_code S = mz) (ws_cEnd S) (ws_exec M B S) $;
+--| The successor of `S` in module `M` under the fixed budget `B`; terminal states are fixed points
+def ws_next (M B S: class): class = $ ws_if (ws_live S) (ws_work M B S) S $;
+--| One genuine edge: a live source and its unique successor
+def ws_step (M B S T: class): wff = $ ws_live S /\ T = ws_next M B S $;
+theorem ws_stepDet (M B S T V: class): $ ws_step M B S T /\ ws_step M B S V -> T = V $;
+theorem ws_terminalNoStep (M B S T: class): $ ~ ws_live S -> ~ ws_step M B S T $;
+theorem ws_runEdge (M B C K V L F U Mem T: class): $ ws_next M B (ws_run C K V L F U Mem) = T -> ws_step M B (ws_run C K V L F U Mem) T $;
+theorem ws_okNotLive (K Mem: class): $ ~ ws_live (ws_ok K Mem) $;
+theorem ws_budgetNotLive (Mem: class): $ ~ ws_live (ws_budget Mem) $;
+theorem ws_boundsNotLive (Mem: class): $ ~ ws_live (ws_bounds Mem) $;
+theorem ws_badNotLive (Mem: class): $ ~ ws_live (ws_bad Mem) $;
+theorem ws_outcomesDistinct (K Mem V: class): $ ~ ws_ok K Mem = ws_budget V $;
+theorem ws_doEnd (M B S: class) (h1: $ ws_live S $) (h2: $ ws_code S = mz $): $ ws_next M B S = ws_cEnd S $;
+theorem ws_doC32 (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tC32 I) R $): $ ws_next M B S = ws_cConst S $;
+theorem ws_doC64 (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tC64 I) R $): $ ws_next M B S = ws_cConst S $;
+theorem ws_doA32 (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tA32 I) R $): $ ws_next M B S = ws_cA32 S $;
+theorem ws_doA64 (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tA64 I) R $): $ ws_next M B S = ws_cA64 S $;
+theorem ws_doS32 (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tS32 I) R $): $ ws_next M B S = ws_cS32 S $;
+theorem ws_doS64 (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tS64 I) R $): $ ws_next M B S = ws_cS64 S $;
+theorem ws_doE32 (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tE32 I) R $): $ ws_next M B S = ws_cE32 S $;
+theorem ws_doE64 (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tE64 I) R $): $ ws_next M B S = ws_cE64 S $;
+theorem ws_doZ32 (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tZ32 I) R $): $ ws_next M B S = ws_cZ32 S $;
+theorem ws_doZ64 (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tZ64 I) R $): $ ws_next M B S = ws_cZ64 S $;
+theorem ws_doGet (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tGet I) R $): $ ws_next M B S = ws_cGet S $;
+theorem ws_doSet (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tSet I) R $): $ ws_next M B S = ws_cSet S $;
+theorem ws_doBlock (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tBlock I) R $): $ ws_next M B S = ws_cBlock S $;
+theorem ws_doLoop (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tLoop I) R $): $ ws_next M B S = ws_cLoop S $;
+theorem ws_doBr (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tBr I) R $): $ ws_next M B S = ws_cBr S $;
+theorem ws_doBrIf (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tBrIf I) R $): $ ws_next M B S = ws_cBrIf S $;
+theorem ws_doCall (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tCall I) R $): $ ws_next M B S = ws_cCall M B S $;
+theorem ws_doRet (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tRet I) R $): $ ws_next M B S = ws_cRet S $;
+theorem ws_doLoad (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tLoad I) R $): $ ws_next M B S = ws_cLoad M S $;
+theorem ws_doStore (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tStore I) R $): $ ws_next M B S = ws_cStore M S $;
+theorem ws_doSize (M B S I R: class) (h1: $ ws_live S $) (h2: $ ws_code S = ws_cons (ws_inst ws_tSize I) R $): $ ws_next M B S = ws_cSize M S $;

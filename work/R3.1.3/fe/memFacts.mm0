@@ -1,0 +1,38 @@
+import "memRun.mm0";
+--| The world after a store: the stored octet at its address, the other octets, the heap shape and all tables
+def fem_tsame (w d .j .x: set): wff = $ A. j A. x (state_table d j x <-> state_table w j x) $;
+def fem_core (w d: set) (E B: class) (.h .e .b .m .n: set): wff = $ E. h E. e E. b E. m E. n (h = fe_hM /\ e = E /\
+  b = B /\ state_mem w h m /\ state_mem d h n /\ yOctet n e b /\ fem_away e m n /\ fem_new e b m n /\ fem_tsame w d) $;
+--| The stored octet is at its address
+theorem fe_stHb (w d: set) (E B: class): $ fe_st w E B d -> pNat E -> paLT E word_mod64 -> pNat B ->
+  paLT B word_mod8 -> fe_hb d E B $;
+--| Octets away from the stored address are unchanged
+theorem fe_stAway (w d: set) (E B J Y: class): $ fe_st w E B d -> pNat E -> paLT E word_mod64 -> pNat B ->
+  paLT B word_mod8 -> ~ J = E -> (fe_hb d J Y <-> fe_hb w J Y) $;
+--| A store into the prefix keeps the heap an octet graph on exactly the prefix
+theorem fe_stHeap (w d: set) (Z E B: class): $ fe_st w E B d -> fe_heap Z w -> pNat E -> paLT E Z -> ws_w64 Z ->
+  pNat B -> paLT B word_mod8 -> fe_heap Z d $;
+theorem fe_stTables (P B2: class) (w d: set) (E B H I X: class): $ fe_st w E B d -> pNat E -> paLT E word_mod64 ->
+  pNat B -> paLT B word_mod8 -> (fe_full word_V P d <-> fe_full word_V P w) /\
+    (fe_budget word_V B2 d <-> fe_budget word_V B2 w) /\ (fe_cl d H I X <-> fe_cl w H I X) $;
+def fem_msame (w d .j .x: set): wff = $ A. j A. x (state_mem d j x <-> state_mem w j x) $;
+theorem fe_upHeap (w d: set) (H I X Z: class): $ fe_up w H I X d -> (fe_heap Z d <-> fe_heap Z w) $;
+theorem fe_upHb (w d: set) (H I X Q B: class): $ fe_up w H I X d -> (fe_hb d Q B <-> fe_hb w Q B) $;
+theorem fe_stReload (w d: set) (E: class): $ fe_st w E (ws_rem (Tb1 u80) word_mod8) d -> pNat E ->
+  paLT E word_mod64 -> fe_hb d E (Tb1 mz) $;
+theorem fe_rLoadWrap (P Cv SP FP CP U Z R SP1 Xw: class) (c o w: set):
+  $ fe_blk P Cv fe_S0 (fe_tLoad c1 Z R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U ->
+    ws_isSet R -> pAdd SP1 (ms mz) = SP -> ws_w64 SP1 -> fe_cl w fe_hOS SP1 Xw -> pMul conv_i32max u100000000 = Xw ->
+    ws_w64 Z -> paLT Z (ms u100000000) -> (yRun (ir_den word_V P) c o <-> fe_exit word_V c1 o) $;
+--| Store 257, reload: the load at the stored address pushes the i32 1
+theorem fe_rReload (P Cv SP FP CP U Off Z R SP1 Xw X E: class) (c o w d: set) {d2: set}:
+  $ fe_st w E (ws_rem (Tb1 u80) word_mod8) d -> fe_blk P Cv fe_S0 (fe_tLoad Off Z R) -> ws_isSet Cv ->
+    c = fe_cfg Cv SP FP CP U d -> fe_regs SP FP CP U -> fe_full word_V P d -> ws_isSet R -> fe_has P R fe_S0 ->
+    pAdd SP1 (ms mz) = SP -> ws_w64 SP1 -> fe_cl d fe_hOS SP1 Xw -> pMul X u100000000 = Xw -> pNat X ->
+    paLT X u100000000 -> ws_w32 Off -> pAdd X Off = E -> ws_w64 Z -> paLT E Z ->
+    (yRun (ir_den word_V P) c o <-> E. d2 (fe_up d fe_hOS SP1 (pMul (Tb1 mz) u100000000) d2 /\
+      fe_go o (fe_cfg R SP FP CP U d2))) $;
+--| The size literal `Z` is a 64-bit word; for a valid module it is `65536 * pages <= 2^32`
+theorem fe_hzW (M: class): $ ws_w64 (fe_hz M) $;
+theorem fe_hzLe (M: class): $ ws_valid M -> pNat (ws_pages M) ->
+  fe_hz M = ws_memSize M /\ paLT (ws_memSize M) (ms u100000000) $;

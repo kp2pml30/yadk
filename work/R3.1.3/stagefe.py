@@ -1,0 +1,97 @@
+"""Stage the R3.1.2 frontend on the R3.1.3 core, read-only, with the files P2 changes overridden by `fe/`.
+
+Closure of the R2.2-zf.1b WASM semantics and of R3.1.2's `fe/` files, one copy of each producer file under `stage/`:
+- R3.1.2 `stage/X` is `X`, then the mapping of `stage.py` (R2.3.2b `lib/X` is R0.2b `X`, R2.3.2b `stage/X` is `X`);
+- R3.1.2 `fe/X` is `stage/R3.1.2/fe/X`, or `fe/X` here when listed in OVERRIDE; overrides are authored, their imports
+  are checked to exist, their producer bytes are pinned;
+- a file also staged by `stage.py` must come out byte-identical (one copy of each producer).
+The producer bytes of every reached file are pinned in `stagefe.sha256`. Usage: stagefe.py [--pin]."""
+from hashlib import sha256
+from pathlib import Path
+import os
+import re
+import sys
+
+HERE = Path(__file__).resolve().parent
+WORK = HERE.parent
+FE = ('sim', 'xprog', 'vocab', 'kit', 'runKit', 'runA', 'runB', 'runC', 'runD', 'run', 'xblocks', 'xfacts', 'xsim',
+      'xworld')
+OVERRIDE = ('defs', 'accept', 'valid', 'xcompile')
+ROOTS = ('R2.2-zf.1b/zf1b.mm1', 'R2.2-zf.1b/zf1b.mm0',
+         *(f'R3.1.2/fe/{m}.mm{k}' for m in FE + OVERRIDE for k in '01'))
+TASKS = {'R0.2b', 'R0.2c', 'R1.1.1', 'R1.2.1', 'R2.2-zf.1a', 'R2.2-zf.1b', 'R2.3.2b'}
+IMPORT = re.compile(rb'(?m)^import "([^"]+)";')
+MINE = {f'R3.1.2/fe/{m}.mm{k}' for m in OVERRIDE for k in '01'}
+REDIRECT = {f'R1.1.1/yair/{a}.mm{k}': f'R2.3.2b/yair/{b}.mm{k}' for a, b in (('word', 'word'), ('sum', 'sumDefs'))
+            for k in '01'}
+
+
+def canonical(path):
+    if path.as_posix() in REDIRECT:
+        return Path(REDIRECT[path.as_posix()])
+    parts = path.parts
+    if parts[:2] == ('R3.1.2', 'stage'):
+        path, parts = Path(*parts[2:]), parts[2:]
+    if parts[:2] == ('R2.3.2b', 'lib'):
+        return Path('R0.2b', *parts[2:])
+    if parts[:2] == ('R2.3.2b', 'stage'):
+        return Path(*parts[2:])
+    if parts[:2] == ('R2.3.2b', 'yair') and path.stem in ('irDefs', 'irCat', 'irTsem'):
+        raise ValueError(f'unexpected dependency on a core file overridden by stage.py: {path}')
+    if parts[:2] == ('R3.1.2', 'fe') or parts[0] in TASKS:
+        return path
+    raise ValueError(f'unexpected dependency {path}')
+
+
+def dest(path):
+    if path.as_posix() in MINE:
+        return HERE / 'fe' / path.name
+    return HERE / 'stage' / path
+
+
+def main():
+    files, stack = {}, [Path(r) for r in ROOTS]
+    while stack:
+        path = canonical(stack.pop())
+        if path in files:
+            continue
+        data = (WORK / path).read_bytes()
+        if path.as_posix() in MINE:
+            files[path] = (data, None)
+            continue
+
+        def link(match, path=path):
+            target = canonical(Path(os.path.normpath(path.parent / match[1].decode())))
+            stack.append(target)
+            return f'import "{os.path.relpath(dest(target), dest(path).parent)}";'.encode()
+
+        files[path] = (data, IMPORT.sub(link, data))
+    pinned = ''.join(f'{sha256(d).hexdigest()}  {p}\n' for p, (d, _) in sorted(files.items()))
+    pin = HERE / 'stagefe.sha256'
+    if '--pin' in sys.argv:
+        pin.write_text(pinned)
+    elif pinned != pin.read_text():
+        raise ValueError('Producer input set or SHA-256 changed; refusing to stage (re-pin with --pin)')
+    for path, (_, data) in files.items():
+        if data is None:
+            continue
+        out = dest(path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        if not out.exists():
+            out.write_bytes(data)
+        elif out.read_bytes() != data:
+            if path.parts[0] != 'R3.1.2':
+                raise ValueError(f'{out} is staged with other bytes (two copies of one producer)')
+            out.write_bytes(data)
+        if path.parts[0] == 'R0.2b' and out.read_bytes() != (WORK / path).read_bytes():
+            raise ValueError(f'staged {out} differs from its producer')
+    for p in sorted(MINE):
+        out = dest(Path(p))
+        for imp in IMPORT.findall(out.read_bytes()):
+            if not (out.parent / imp.decode()).is_file():
+                raise ValueError(f'override {out} imports missing {imp.decode()}')
+    print(f'Staged {len(files) - len(MINE)} frontend files, {len(MINE)} overridden by fe/')
+
+
+if __name__ == '__main__':
+    main()

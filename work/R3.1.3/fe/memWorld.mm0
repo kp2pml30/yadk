@@ -1,0 +1,13 @@
+import "memFacts.mm0";
+import "../stage/R3.1.2/fe/xworld.mm0";
+--| Constructed worlds: the initial heap of a module whose initial bytes below `Z` are octets
+def fem_oct (M: class) (.i: set): wff =
+  $ A. i (word_below (fe_hz M) i -> pNat (fe_hval M i) /\ paLT (fe_hval M i) word_mod8) $;
+def fem_htab (M: class) (.t .i .v: set): class = $ {t | E. i E. v (zOp i v t /\ word_below (fe_hz M) i /\ v = fe_hval M i)} $;
+def fem_xGoal (B: class) (.c .w: set): wff = $ E. c E. w (fe_mworld word_V fe_xProg B ws_xMod w /\ fe_mentry ws_xMod ws_xArgs c w) $;
+--| A typed world of budget `B` with the initial heap of `ws_xMod`, and an entry, exist
+theorem fe_xMemWorld {c w: set} (B: class) (hB: $ ws_w64 B $):
+  $ E. c E. w (fe_mworld word_V fe_xProg B ws_xMod w /\ fe_mentry ws_xMod ws_xArgs c w) $;
+--| A module whose data does not fit (one octet, no pages): a heap world exists, and instantiation traps
+def fe_nfMod: class = $ ws_module (seq_cons ws_xFunc bytes_empty) mz (seq_cons mz bytes_empty) $;
+theorem fe_nfWorld {w: set} (Args: class): $ E. w fe_hinit fe_nfMod w /\ ws_boot fe_nfMod Args = ws_bounds mz $;

@@ -1,0 +1,106 @@
+import "cong.mm1";
+
+--| Private slice-1 tags (not binary opcodes), as in R2.2-slice `core`: wg-3.0 1.3-syntax.instructions.spectec
+def ws_tC32: class = $ mz $;
+def ws_tC64: class = $ ms ws_tC32 $;
+def ws_tA32: class = $ ms ws_tC64 $;
+def ws_tA64: class = $ ms ws_tA32 $;
+def ws_tS32: class = $ ms ws_tA64 $;
+def ws_tS64: class = $ ms ws_tS32 $;
+def ws_tE32: class = $ ms ws_tS64 $;
+def ws_tE64: class = $ ms ws_tE32 $;
+def ws_tZ32: class = $ ms ws_tE64 $;
+def ws_tZ64: class = $ ms ws_tZ32 $;
+def ws_tGet: class = $ ms ws_tZ64 $;
+def ws_tSet: class = $ ms ws_tGet $;
+def ws_tBlock: class = $ ms ws_tSet $;
+def ws_tLoop: class = $ ms ws_tBlock $;
+def ws_tBr: class = $ ms ws_tLoop $;
+def ws_tBrIf: class = $ ms ws_tBr $;
+def ws_tCall: class = $ ms ws_tBrIf $;
+def ws_tRet: class = $ ms ws_tCall $;
+def ws_tLoad: class = $ ms ws_tRet $;
+def ws_tStore: class = $ ms ws_tLoad $;
+def ws_tSize: class = $ ms ws_tStore $;
+
+--| Instruction `(tag, immediate)`; code is a `ws_cons` list ending in `mz`, in execution order
+def ws_inst (Op Imm: class): class = $ ws_pr Op Imm $;
+def ws_cons (X L: class): class = $ ws_pr X L $;
+--| Function: parameter, result and local type lists (sequences of 0 = i32, 1 = i64), body, annotated operand peak
+def ws_func (Ps Rs Vs Body Peak: class): class = $ ws_pr Ps (ws_pr Rs (ws_pr Vs (ws_pr Body Peak))) $;
+def ws_params (F: class): class = $ ws_fst F $;
+def ws_results (F: class): class = $ ws_fst (ws_snd F) $;
+def ws_locals (F: class): class = $ ws_fst (ws_snd (ws_snd F)) $;
+def ws_body (F: class): class = $ ws_fst (ws_snd (ws_snd (ws_snd F))) $;
+def ws_peak (F: class): class = $ ws_snd (ws_snd (ws_snd (ws_snd F))) $;
+--| Closed module: function table (a sequence of functions), memory pages, data octets placed at offset 0
+def ws_module (Fs Pages Data: class): class = $ ws_pr Fs (ws_pr Pages Data) $;
+def ws_funcs (M: class): class = $ ws_fst M $;
+def ws_pages (M: class): class = $ ws_fst (ws_snd M) $;
+def ws_data (M: class): class = $ ws_snd (ws_snd M) $;
+--| Getters: `ws_sndN` walks `N` pairs to the right
+theorem ws_snd2 (A B C: class): $ ws_snd (ws_snd (ws_pr A (ws_pr B C))) = C $ = '(mEqTr (ws_sndEq ws_sndPr) ws_sndPr);
+theorem ws_snd3 (A B C D: class): $ ws_snd (ws_snd (ws_snd (ws_pr A (ws_pr B (ws_pr C D))))) = D $ =
+  '(mEqTr (ws_sndEq ws_snd2) ws_sndPr);
+theorem ws_snd4 (A B C D E: class): $ ws_snd (ws_snd (ws_snd (ws_snd (ws_pr A (ws_pr B (ws_pr C (ws_pr D E))))))) = E $ =
+  '(mEqTr (ws_sndEq ws_snd3) ws_sndPr);
+theorem ws_snd5 (A B C D E F: class):
+  $ ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_pr A (ws_pr B (ws_pr C (ws_pr D (ws_pr E F))))))))) = F $ =
+  '(mEqTr (ws_sndEq ws_snd4) ws_sndPr);
+theorem ws_snd6 (A B C D E F G: class):
+  $ ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_pr A (ws_pr B (ws_pr C (ws_pr D (ws_pr E (ws_pr F G))))))))))) = G $ =
+  '(mEqTr (ws_sndEq ws_snd5) ws_sndPr);
+theorem ws_snd7 (A B C D E F G H: class):
+  $ ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_pr A (ws_pr B (ws_pr C (ws_pr D (ws_pr E (ws_pr F (ws_pr G H))))))))))))) = H $ =
+  '(mEqTr (ws_sndEq ws_snd6) ws_sndPr);
+theorem ws_fst1 (A B C: class): $ ws_fst (ws_snd (ws_pr A (ws_pr B C))) = B $ = '(mEqTr (ws_fstEq ws_sndPr) ws_fstPr);
+theorem ws_fst2 (A B C D: class): $ ws_fst (ws_snd (ws_snd (ws_pr A (ws_pr B (ws_pr C D))))) = C $ = '(mEqTr (ws_fstEq ws_snd2) ws_fstPr);
+theorem ws_fst3 (A B C D E: class): $ ws_fst (ws_snd (ws_snd (ws_snd (ws_pr A (ws_pr B (ws_pr C (ws_pr D E))))))) = D $ =
+  '(mEqTr (ws_fstEq ws_snd3) ws_fstPr);
+theorem ws_fst4 (A B C D E F: class):
+  $ ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_pr A (ws_pr B (ws_pr C (ws_pr D (ws_pr E F))))))))) = E $ =
+  '(mEqTr (ws_fstEq ws_snd4) ws_fstPr);
+theorem ws_fst5 (A B C D E F G: class):
+  $ ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_pr A (ws_pr B (ws_pr C (ws_pr D (ws_pr E (ws_pr F G))))))))))) = F $ =
+  '(mEqTr (ws_fstEq ws_snd5) ws_fstPr);
+theorem ws_fst6 (A B C D E F G H: class):
+  $ ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_pr A (ws_pr B (ws_pr C (ws_pr D (ws_pr E (ws_pr F (ws_pr G H))))))))))))) = G $ =
+  '(mEqTr (ws_fstEq ws_snd6) ws_fstPr);
+pub theorem ws_getOp (Op Imm: class): $ ws_fst (ws_inst Op Imm) = Op $ = 'ws_fstPr;
+pub theorem ws_getImm (Op Imm: class): $ ws_snd (ws_inst Op Imm) = Imm $ = 'ws_sndPr;
+pub theorem ws_getParams (Ps Rs Vs Body Peak: class): $ ws_params (ws_func Ps Rs Vs Body Peak) = Ps $ = 'ws_fstPr;
+pub theorem ws_getResults (Ps Rs Vs Body Peak: class): $ ws_results (ws_func Ps Rs Vs Body Peak) = Rs $ = 'ws_fst1;
+pub theorem ws_getLocals (Ps Rs Vs Body Peak: class): $ ws_locals (ws_func Ps Rs Vs Body Peak) = Vs $ = 'ws_fst2;
+pub theorem ws_getBody (Ps Rs Vs Body Peak: class): $ ws_body (ws_func Ps Rs Vs Body Peak) = Body $ = 'ws_fst3;
+pub theorem ws_getPeak (Ps Rs Vs Body Peak: class): $ ws_peak (ws_func Ps Rs Vs Body Peak) = Peak $ = 'ws_snd4;
+pub theorem ws_getFuncs (Fs Pages Data: class): $ ws_funcs (ws_module Fs Pages Data) = Fs $ = 'ws_fstPr;
+pub theorem ws_getPages (Fs Pages Data: class): $ ws_pages (ws_module Fs Pages Data) = Pages $ = 'ws_fst1;
+pub theorem ws_getData (Fs Pages Data: class): $ ws_data (ws_module Fs Pages Data) = Data $ = 'ws_snd2;
+
+--| Configuration: tag `mz` and (code, operand stack, locals, labels, caller frames, used slots, memory octets)
+def ws_run (C K V L F U Mem: class): class = $ ws_pr mz (ws_pr C (ws_pr K (ws_pr V (ws_pr L (ws_pr F (ws_pr U Mem)))))) $;
+def ws_code (S: class): class = $ ws_fst (ws_snd S) $;
+def ws_stack (S: class): class = $ ws_fst (ws_snd (ws_snd S)) $;
+def ws_vars (S: class): class = $ ws_fst (ws_snd (ws_snd (ws_snd S))) $;
+def ws_labels (S: class): class = $ ws_fst (ws_snd (ws_snd (ws_snd (ws_snd S)))) $;
+def ws_frames (S: class): class = $ ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd S))))) $;
+def ws_used (S: class): class = $ ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd S)))))) $;
+def ws_mem (S: class): class = $ ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd S)))))) $;
+--| Terminal outcomes: success with results, budget exhaustion, memory bounds trap, malformed state
+def ws_ok (K Mem: class): class = $ ws_pr (ms mz) (ws_pr K Mem) $;
+def ws_budget (Mem: class): class = $ ws_pr (ms (ms mz)) Mem $;
+def ws_bounds (Mem: class): class = $ ws_pr (ms (ms (ms mz))) Mem $;
+def ws_bad (Mem: class): class = $ ws_pr (ms (ms (ms (ms mz)))) Mem $;
+def ws_live (S: class): wff = $ ~ S = mz /\ ws_fst S = mz $;
+pub theorem ws_getCode (C K V L F U Mem: class): $ ws_code (ws_run C K V L F U Mem) = C $ = 'ws_fst1;
+pub theorem ws_getStack (C K V L F U Mem: class): $ ws_stack (ws_run C K V L F U Mem) = K $ = 'ws_fst2;
+pub theorem ws_getVars (C K V L F U Mem: class): $ ws_vars (ws_run C K V L F U Mem) = V $ = 'ws_fst3;
+pub theorem ws_getLabels (C K V L F U Mem: class): $ ws_labels (ws_run C K V L F U Mem) = L $ = 'ws_fst4;
+pub theorem ws_getFrames (C K V L F U Mem: class): $ ws_frames (ws_run C K V L F U Mem) = F $ = 'ws_fst5;
+pub theorem ws_getUsed (C K V L F U Mem: class): $ ws_used (ws_run C K V L F U Mem) = U $ = 'ws_fst6;
+pub theorem ws_getMem (C K V L F U Mem: class): $ ws_mem (ws_run C K V L F U Mem) = Mem $ = 'ws_snd7;
+pub theorem ws_runLive (C K V L F U Mem: class): $ ws_live (ws_run C K V L F U Mem) $ = '(iani ws_prNe ws_fstPr);
+pub theorem ws_runEq (C K V L F U Mem C2 K2 V2 L2 F2 U2 Mem2: class): $ C = C2 -> K = K2 -> V = V2 -> L = L2 -> F = F2 -> U = U2 ->
+  Mem = Mem2 -> ws_run C K V L F U Mem = ws_run C2 K2 V2 L2 F2 U2 Mem2 $ =
+  '(exp @ exp @ exp @ exp @ exp @ exp @ sylc ws_prEq (La1i mEqId) @ sylc ws_prEq an6l @ sylc ws_prEq (Lsyl anr an5l) @
+    sylc ws_prEq (Lsyl anr an4l) @ sylc ws_prEq (Lsyl anr an3l) @ sylc ws_prEq (Lsyl anr anll) @ sylc ws_prEq anlr anr);

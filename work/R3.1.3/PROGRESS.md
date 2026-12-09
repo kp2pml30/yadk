@@ -21,3 +21,22 @@ overridden by `yair/` copies with appended catalog disjuncts.
 - 2026-12-09: `wordConv.mm1`: arithmetic (2^32*2^32=2^64, quotient uniqueness, bounds), shr32/shl32 value + totality laws, decode/trunc/re-encode/exact-add/compare laws with closed instances; compiles clean
 - 2026-12-09: closed example `conv_*` (shr32/trunc8/zext8/shl32/ltu64 on 257*2^32) validated and evaluated in word_V; R2.3.3 `cmp_*` example ported; `verified.mm1` root compiles clean
 - 2026-12-09: review fixes: value laws take `pNat`/bound as antecedents; `word_shl255` through `zext8`; example now `0x201*2^32` with an exact `eq64` check so wrong lane/shift/decode exits 0; stale `.mm0` fails the replay; `check.sh` OK (49 controls)
+
+# R3.1.3-P2 Progress
+
+Brief: `.local/roadmap/tasks/R3.1.3-P2.md`. `stagefe.py` stages R2.2-zf.1b and R3.1.2's `fe/` on the R3.1.3 core;
+`fe/{defs,accept,valid,xcompile}` override R3.1.2's.
+
+- 2026-12-09: `stagefe.py` (221 files pinned in `stagefe.sha256`); legacy `fe/xsim.mm1` compiles on the R3.1.3 core
+  after `fev_opTyP` gains the 3 new catalog disjuncts (37 s)
+- 2026-12-09: templates `fe_tLoad`/`fe_tStore` (asm.py checked), dispatch, `fe_compile` on validity alone; `fe/valid.mm1`
+  types them (unconditional, `fe_lit` default literals); legacy `xsim`/`xworld` replay against the copy
+- 2026-12-09: `fe/mem.mm1`: heap contract defs, word_V one-octet laws (offset 0, byte 0, span), op lemmas
+  shr/shl/zext/trunc/mem/load8, store content/existence/inversion (`fem_effRSt`)
+- 2026-12-09: `fe/memRun.mm1`: walker extended with `store8` (`fem_wStore`, own `fem-step` counting `fe_st`);
+  load hit/miss and store hit/miss block runs proved
+- 2026-12-09: `fe/memFacts.mm1`: after a store the octet is at its address (`fe_stHb`, 257 -> 1 `fe_stReload`), other
+  octets unchanged (`fe_stAway`), heap shape kept (`fe_stHeap`), tables unchanged; table writes keep the heap
+- 2026-12-09: `fe/memWorld.mm1`: initial heap constructor (`fem_initEx`), closed witnesses `fe_xMemWorld` (ws_xMod with
+  tables and entry) and `fe_nfWorld` (non-fitting module, boot traps); root `p2.mm1` with the legacy milestone;
+  `check.sh` extended (P2 strict normal/stripped, mm0-c, basis, 19 controls): OK

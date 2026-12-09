@@ -1,0 +1,8 @@
+import "defs.mm0";
+--| `Ok` and `Error` differ
+theorem fe_okNe (P: class): $ ~ fe_ok P = fe_error $;
+--| Totality: every module compiles to `Error` or to `Ok` of its program
+theorem fe_total (M: class): $ fe_compile M = fe_error \/ fe_compile M = fe_ok (fe_prog M) $;
+--| Acceptance: `Ok` exactly on validated modules, memory access included, with the program `fe_prog M`
+theorem fe_okIff (M P: class): $ fe_compile M = fe_ok P <-> ws_valid M /\ P = fe_prog M $;
+theorem fe_errorIff (M: class): $ fe_compile M = fe_error <-> ~ ws_valid M $;
