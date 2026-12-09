@@ -97,7 +97,9 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 			#strong{L3.9} Ports and the outside world, except the driver procedures of L4: every procedure taking or
 			returning a port; #code{(scheme file)}, #code{(scheme read)}, #code{(scheme write)}, #code{(scheme time)},
 			#code{(scheme process-context)}; Owl's #code{(owl io)}, #code{(owl port)}, #code{(owl sys)},
-			#code{(owl os)}, #code{(owl time)}, #code{(owl readline)}, #code{(owl terminal)}
+			#code{(owl os)}, #code{(owl time)}, #code{(owl readline)}, #code{(owl terminal)}, #code{(owl syscall)} but
+			#code{error}, #code{(owl eval)}, #code{(owl repl)}; the top level's #code{read}, #code{read-ll},
+			#code{suspend}, #code{date} (it reads the clock) and #code{define*} (it prints)
 		#item
 			#strong{L3.10} Procedural macros: Owl's #code{_define-macro}; #code{define-syntax} with anything but
 			#code{syntax-rules}
@@ -114,13 +116,23 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 			driver procedures of L4.2; every other expression of the program, including the procedures #code{main}
 			calls, is pure
 		#item
-			#strong{L4.2} Driver procedures, defined in 1 place in #code{tools/purity.scm}: read a whole file to a string,
-			write a string to a file, print a string to stdout or stderr, the command line arguments, exit with a status
-		#item: #strong{L4.3} The program's last form is #code{main}; Owl calls the last value of a program with the command line (L5.14)
+			#strong{L4.2} Driver procedures, listed in #code{tools/purity.scm} and exported by
+			#code{(tools driver)} (#code{tools/driver.scm})
+			#list(style: "-")
+				#item: #code{(read-file-string path)}: the whole file as a string; #code{#false} when it cannot be read or is not UTF-8
+				#item: #code{(write-file-string path text)}: writes #code{text} to the file; #code{#false} on failure
+				#item: #code{(print x)}: Owl's #code{print}, #code{x} as by #code{display} and a newline on stdout
+				#item: #code{(print-error x)}: the same on stderr
+				#item: #code{(command-line)}: the list #code{(BINARY FILE ARG ...)}
+				#item: #code{(exit status)}: stops the program with that exit status
+		#item: #strong{L4.3} A driver procedure is only called directly, in operator position; it is never passed as a value
+		#item
+			#strong{L4.4} A program is run as #code{ya-lisp FILE ARG ...}, which evaluates the forms of #code{FILE} in
+			order; its last form is #code{(main)}. #code{(import (tools driver))} finds #code{tools/} relative to the
+			working directory, so programs run from the repository root
 		#item
 			#strong{L4.4} Target, for #code{ya-elab}: effects only through the monad of ELABORATOR.md E4.5, where an
-			#code{import} is a monadic action and what it loads is userdata; the driver of L4.2 stands in until then
-			(LD2)
+			#code{import} is a monadic action and what it loads is userdata; L4.1 to L4.4 stand in until then (LD2)
 
 #section{Owl}
 	Where Owl, as vendored, differs from R7RS-small; each item names the file that shows it
@@ -178,17 +190,24 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 			#code{base}, #code{case-lambda}, #code{complex}, #code{cxr}, #code{process-context}, #code{read},
 			#code{time} and #code{write}
 		#item
-			#strong{L5.14} #code{ol -r FILE ARG ...} calls the last value of #code{FILE} with the list
-			#code{("ol" ARG ...)}; its result is the exit status (#code{owl/ol.scm})
+			#strong{L5.14} Owl's own program convention, a last value that is a procedure of the command line run by
+			#code{ya-lisp -r FILE ARG ...} with its result as exit status (#code{owl/ol.scm}), is not the one of L4.4
 
 #section{Check}
 	#list(style: "-")
 		#item
-			#strong{L6.1} #code{tools/purity.scm} reads each file with the reader of L1 and rejects the names of L3 and
-			driver calls outside #code{main}; quoted data is not code
+			#strong{L6.1} #code{ya-lisp tools/purity.scm FILE ...} reads each file with the reader of L1 and reports
+			#code{file:line: form: reason}, exiting nonzero, for
+			#list(style: "-")
+				#item: a name of L3 or any name ending in #code{!}, used or imported
+				#item: an import of a removed library of L3
+				#item: #code{define-syntax} with anything but #code{syntax-rules}
+				#item: a driver procedure outside the body of #code{main}, or not in operator position (L4.3)
+				#item: a top-level name defined twice (L2.6)
+		#item: #strong{L6.2} Quoted data is not code; inside quasiquote only what is unquoted is
 		#item
-			#strong{L6.2} It is syntactic: code produced by a macro and a removed name bound under another name are not
-			seen
+			#strong{L6.3} It is syntactic: code produced by a macro, a removed procedure reached under another name, and
+			a local binding that shadows a removed name are not told apart
 
 #section{Open}
 	#list(style: "-")
