@@ -1,6 +1,8 @@
 /* ya-lisp VM. Built with -DYA_IMAGE='"path.fasl"' it embeds that image, otherwise it loads the image
    named by its first argument */
 
+#define _POSIX_C_SOURCE 200809L
+
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -22,7 +24,7 @@ static const byte heap[] = {
 
 #define SLACK                (1024 * 8) /* words a function body may allocate before the next call */
 #define MEMPAD               ((NR + 2) * 8) /* words after memend, for starting a collection */
-#define MINGEN               (1024 * 32) /* minimum generation size before doing full GC */
+#define MINGEN               (1024 * 32) /* free words below which a collection is a full one */
 #define INITCELLS            100000
 #define allocate(size, to)   (to = fp, fp += size)
 #define A0                   R[*ip]
@@ -137,12 +139,12 @@ static void fix_pointers(word *pos, intptr_t delta) {
    }
 }
 
-/* grow or shrink the heap by cells words, → delta to add to pointers */
-static intptr_t adjust_heap(intptr_t cells) {
+/* grow or shrink the heap by words, the live data ending before regs' end marker, → regs moved */
+static word *adjust_heap(word *regs, intptr_t words) {
    word *old = memstart;
-   word nwords = memend - memstart + MEMPAD; /* MEMPAD is after memend */
-   word new_words = nwords + (cells > 0xffffff ? 0xffffff : cells); /* limit heap growth speed */
+   word new_words = memend - memstart + MEMPAD + words; /* MEMPAD is after memend */
    intptr_t delta;
+   regs[objsize(*regs)] = 0; /* an invalid header marks the end of live data */
    memstart = realloc(memstart, new_words * W);
    if (!memstart)
       oom();
@@ -150,10 +152,10 @@ static intptr_t adjust_heap(intptr_t cells) {
    memend = memstart + new_words - MEMPAD;
    if (delta)
       fix_pointers(memstart, delta);
-   return delta;
+   return (word *)((word)regs + delta);
 }
 
-/* collect, then grow the heap to leave at least size free words: regs is the only root, → where it moved */
+/* collect, then grow the heap to leave more than size free words: regs is the only root, → where it moved */
 static word *gc(word size, word *regs) {
    word *root;
    word *realend = memend;
@@ -166,25 +168,19 @@ static word *gc(word size, word *regs) {
    fp = compact();
    regs = (word *)*root;
    memend = realend;
-   nfree = (word)memend - (word)regs;
+   nfree = memend - regs;
    if (genstart == memstart) {
-      word heapsize = (word)memend - (word)memstart;
-      word nused = heapsize - nfree;
-      nfree -= size * W + MEMPAD; /* how much really could be snipped off */
-      if (nfree < (intptr_t)(heapsize / 3) || nfree < 0) {
-         /* grow by ~10% of the heap when less than a third is free */
-         regs[objsize(*regs)] = 0; /* an invalid header marks the end of live data */
-         regs = (word *)((word)regs + adjust_heap(size * W + nused / 10 + 4096));
-      } else if (nfree > (intptr_t)(heapsize / 2)) {
+      intptr_t heapsize = memend - memstart;
+      intptr_t nused = heapsize - nfree;
+      nfree -= size + MEMPAD; /* what could be cut off */
+      if (nfree < heapsize / 3)
+         /* grow by the request and ~10% of the heap when less than a third is free */
+         regs = adjust_heap(regs, size + nused / 10 + 4096);
+      else if (nfree > heapsize / 2)
          /* shrink by 10% of the free space when more than half is free */
-         intptr_t dec = -(nfree / 10);
-         if (nfree - dec > (intptr_t)(size * W * 2 + MEMPAD)) {
-            regs[objsize(*regs)] = 0;
-            regs = (word *)((word)regs + adjust_heap(dec + MEMPAD * W));
-         }
-      }
+         regs = adjust_heap(regs, -(nfree / 10));
       genstart = regs; /* always start new generation */
-   } else if (nfree < MINGEN || nfree < (intptr_t)(size * W * 2)) {
+   } else if (nfree < MINGEN || nfree < (intptr_t)(size * 2)) {
       genstart = memstart; /* start full generation */
       return gc(size, regs);
    } else {
@@ -201,7 +197,7 @@ static word *collect(word *R, word *ob, word n) {
    fp = gc(n, fp);
    ob = (word *)fp[NR + 1];
    memcpy(R, fp + 1, NR * W);
-   if ((word)(memend - fp) <= n)
+   if (memend - fp <= (intptr_t)n)
       oom();
    return ob;
 }
@@ -269,10 +265,10 @@ static word prim_ref(word ob, word pos) {
    return pos && pos < objsize(hdr) ? G(ob, pos) : IFALSE;
 }
 
-/* a copy of ob with field pos set to val; the space is there */
+/* a copy of ob with field pos set to val, but not of a procedure; the space is there */
 static word prim_set(word ob, word pos, word val) {
    word *new, size;
-   if (immediatep(ob) || !fixnump(pos) || rawp(V(ob)))
+   if (immediatep(ob) || !fixnump(pos) || rawp(V(ob)) || is_type(V(ob), TPROC) || is_type(V(ob), TCLOS))
       return IFALSE;
    size = objsize(V(ob));
    pos = immval(pos);
@@ -376,7 +372,7 @@ static word vm(word *ob, word arg) {
    static const uint16_t load_imms[] = { F(0), INULL, ITRUE, IFALSE };
 
 #define ROOM(n) do { \
-      if ((word)(memend - fp) <= (n) + SLACK) { \
+      if (memend - fp <= (intptr_t)((n) + SLACK)) { \
          size_t at = ip - (byte *)ob; \
          ob = collect(R, ob, (n) + SLACK); \
          ip = (byte *)ob + at; \
@@ -391,17 +387,19 @@ static word vm(word *ob, word arg) {
 
 apply: /* apply something at ob to values in regs */
    if (allocp(ob)) {
-      word hdr = *ob & 4095; /* cut size out, take just header info */
+      word hdr = *ob & HDRINFO;
       if (hdr == make_header(0, TPROC)) {
          R[1] = (word)ob;
          ob = (word *)ob[1];
       } else if (hdr == make_header(0, TCLOS)) {
          R[1] = (word)ob;
          ob = (word *)ob[1];
-         R[2] = (word)ob;
-         ob = (word *)ob[1];
+         if (allocp(ob)) {
+            R[2] = (word)ob;
+            ob = (word *)ob[1];
+         }
       }
-      if (!is_type(*ob, TBYTECODE)) /* not even code */
+      if (immediatep(ob) || (*ob & HDRINFO) != (RAWBIT | make_header(0, TBYTECODE)))
          error(259, ob, INULL);
       ip = (byte *)ob + W;
    } else if ((word)ob == IHALT) {
@@ -538,7 +536,8 @@ apply: /* apply something at ob to values in regs */
       case 32: { /* bind tuple n r1 .. rn */
          word *tuple = (word *)R[*ip++];
          word pos = 1, n = *ip++ + 1;
-         assert(allocp(tuple) && !rawp(*tuple) && objsize(*tuple) == n, tuple, 32);
+         if (!(allocp(tuple) && !rawp(*tuple) && objsize(*tuple) == n))
+            error(32, tuple, F(n - 1));
          while (--n)
             R[*ip++] = tuple[pos++];
          NEXT(0); }
@@ -547,7 +546,7 @@ apply: /* apply something at ob to values in regs */
          NEXT(3);
       case 35: { /* listuple type size lst to */
          word type = immval(A0), size = immval(A1) + 1, *lst, *tuple, p;
-         assert(fixnump(A0) && type < 256, A0, 35);
+         assert(fixnump(A0) && type < 64, A0, 35);
          assert(fixnump(A1) && size < MAXOBJ, A1, 35);
          for (p = 1, lst = (word *)A2; p != size; ++p, lst = (word *)lst[2])
             assert(pairp(lst), A2, 35);
@@ -594,8 +593,15 @@ apply: /* apply something at ob to values in regs */
       case 57: { /* var-args n: collect the arguments past n in a list */
          uint needed = *ip;
          word tail;
-         if (acc < needed)
-            error(57, ob, INULL);
+         if (acc < needed) {
+            word *t;
+            allocate(4, t);
+            t[0] = make_header(4, TTUPLE);
+            t[1] = F(needed);
+            t[2] = F(acc);
+            t[3] = R[1];
+            error(57, ob, t);
+         }
          for (tail = INULL; acc > needed; --acc)
             tail = cons(R[acc + 2], tail);
          R[acc + 3] = tail;
@@ -611,7 +617,7 @@ apply: /* apply something at ob to values in regs */
       case 59: { /* lraw lst type r: a raw object of the bytes in lst */
          word type = immval(A1), len = 0, *lst, raw;
          byte *pos;
-         assert(fixnump(A1) && type < 256, A1, 59);
+         assert(fixnump(A1) && type < 64, A1, 59);
          for (lst = (word *)A0; pairp(lst) && bytep(lst[1]) && len <= MAXPAYL; lst = (word *)lst[2])
             len++;
          if ((word)lst != INULL || len > MAXPAYL) {

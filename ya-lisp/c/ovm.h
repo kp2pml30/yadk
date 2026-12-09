@@ -34,6 +34,7 @@ typedef uint32_t hval;  /* immediate value, wrapping at its 24 bits */
 #define immediatep(x)        ((word)(x) & 2)
 #define allocp(x)            (!immediatep(x))
 #define rawp(hdr)            ((hdr) & RAWBIT)
+#define HDRINFO              4095 /* a header without its sizes */
 #define is_type(x, t)        (((x) & (63 << TPOS | 2)) == ((t) << TPOS | 2))
 #define fixnump(x)           (((x) & 255) == 2) /* nonnegative fixnum */
 #define bytep(x)             (((x) & 0xFFFF00FF) == 2)
