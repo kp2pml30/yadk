@@ -1,18 +1,18 @@
 """Emit the fixture octet trees and their sequence certificates using R1.2.1."""
 import argparse
-import re
 import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(root.parent / 'R1.2.1/literals'))
-from emit import balanced, num, term, Proofs
+sys.path.insert(0, str(root.parent / 'R1.2.1'))
+sys.path.insert(0, str(root.parent / 'M-hello.0'))
+from literals.emit import balanced, num, term, Proofs
+from emit import read_program
 
 
 def heap(name):
-    source = (root.parent / 'M-hello.0/fixtures' / name).read_text()
-    return bytes.fromhex(re.search(r'^memory \w+ = \[([^]]+)\]$', source, re.M)[1])
+    return read_program(root.parent / 'M-hello.0/fixtures' / name).data
 
 
 def generate(spec):

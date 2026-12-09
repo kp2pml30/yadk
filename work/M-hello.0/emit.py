@@ -49,109 +49,203 @@ class Program:
 	exit_bit: int
 
 
-IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
-OPERAND = rf"(?:{IDENT}|0x[0-9A-Fa-f]+|[0-9]+)"
-RE_MEMORY = re.compile(rf"memory\s+({IDENT})\s*=\s*\[([0-9A-Fa-f\s]*)\]")
-RE_BLOCK = re.compile(rf"block\s+({IDENT})\s*\{{")
-RE_LET = re.compile(rf"let\s+({IDENT})\s*:\s*({IDENT})\s*=\s*({OPERAND})")
-RE_WRITE = re.compile(rf"sys_write1\(\s*({IDENT})\s*,\s*({OPERAND})\s*,\s*({OPERAND})\s*\)")
-RE_EXIT = re.compile(rf"exit\s+({OPERAND})")
-RE_OCTET = re.compile(r"[0-9A-Fa-f]{2}")
-TYPES = {"word": WORD_MAX, "bit": 1}
+IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+NAT = re.compile(r"0|[1-9][0-9]*|0x[0-9A-Fa-f]+")
+TOKEN = re.compile(r'--[^\n]*|\s+|"[^"]*"|[A-Za-z0-9_]+|.')
+
+
+class Atom(str):
+	line: int
+
+
+class Form(list):
+	def __init__(self, line: int):
+		super().__init__()
+		self.line = line
+
+
+def covered_ranges(stores):
+	ranges = []
+	for start, end, _ in sorted(stores):
+		if ranges and start <= ranges[-1][1]:
+			ranges[-1] = (ranges[-1][0], max(end, ranges[-1][1]))
+		else:
+			ranges.append((start, end))
+	return ranges
 
 
 class Parser:
 	def __init__(self, path: str, text: str):
 		self.path = path
-		stripped = ((n, line.split("#", 1)[0].strip()) for n, line in enumerate(text.splitlines(), 1))
-		self.lines = [(n, line) for n, line in stripped if line]
-		self.pos = 0
+		self.text = text
+		self.line = 1
 		self.handle: str | None = None
-		self.consts: dict[str, tuple[str, int]] = {}
+		self.consts: dict[str, tuple[int, int]] = {}
+		self.ops: list[Form] = []
 
 	def error(self, msg: str) -> FixtureError:
-		line = self.lines[self.pos][0] if self.pos < len(self.lines) else "eof"
-		return FixtureError(f"{self.path}:{line}: {msg}")
+		return FixtureError(f"{self.path}:{self.line}: {msg}")
 
-	def next_line(self, what: str) -> str:
-		if self.pos >= len(self.lines):
-			raise self.error(f"expected {what}")
-		return self.lines[self.pos][1]
+	def forms(self) -> list:
+		stack = [Form(1)]
+		self.line = 1
+		for match in TOKEN.finditer(self.text):
+			token = match[0]
+			if token == "(":
+				form = Form(self.line)
+				stack[-1].append(form)
+				stack.append(form)
+			elif token == ")":
+				if len(stack) == 1:
+					raise self.error("unexpected `)`")
+				stack.pop()
+			elif not token.isspace() and not token.startswith("--"):
+				if token == '"':
+					raise self.error("unterminated string")
+				if len(stack) == 1:
+					raise self.error("expected a top-level form")
+				atom = Atom(token)
+				atom.line = self.line
+				stack[-1].append(atom)
+			self.line += token.count("\n")
+		if len(stack) != 1:
+			self.line = stack[-1].line
+			raise self.error("unclosed `(`")
+		return stack[0]
 
-	def literal(self, text: str) -> int | None:
-		if text.startswith("0x"):
-			return int(text, 16)
-		if not text.isdigit():
-			return None
-		if len(text) > 1 and text[0] == "0":
-			raise self.error(f"leading zero in decimal literal {text!r}")
-		return int(text)
+	def name(self, token) -> str:
+		if not isinstance(token, str) or not IDENT.fullmatch(token):
+			raise self.error("expected an identifier")
+		return token
 
-	def operand(self, text: str, ty: str) -> int:
-		value = self.literal(text)
-		if value is None:
-			if text not in self.consts:
-				raise self.error(f"unbound name {text!r}")
-			bound_ty, value = self.consts[text]
-			if bound_ty != ty:
-				raise self.error(f"{text!r} has type {bound_ty}, expected {ty}")
-		if value > TYPES[ty]:
-			raise self.error(f"literal {text} does not fit {ty}")
+	def nat(self, token) -> int:
+		if not isinstance(token, str) or not NAT.fullmatch(token):
+			raise self.error("expected a natural literal (decimal without leading zeros, or hex)")
+		try:
+			return int(token, 0)
+		except ValueError:
+			raise self.error("decimal literal too long") from None
+
+	def operand(self, token, width: int) -> int:
+		name = self.name(token)
+		if name not in self.consts:
+			raise self.error(f"unbound bit-vector name {name!r}")
+		bound_width, value = self.consts[name]
+		if bound_width != width:
+			raise self.error(f"wrong bit width for {name!r}")
 		return value
 
+	def memory_op(self, memory, slot):
+		if memory != self.handle:
+			raise self.error("unknown memory handle")
+		self.name(slot)
+
 	def parse(self) -> Program:
-		m = RE_MEMORY.fullmatch(self.next_line("memory declaration"))
-		if not m:
-			raise self.error("expected `memory NAME = [octets]`")
-		self.handle = m[1]
-		octets = m[2].split()
-		if not all(RE_OCTET.fullmatch(o) for o in octets):
-			raise self.error("memory octets must be two hex digits each")
-		data = bytes(int(o, 16) for o in octets)
-		self.pos += 1
+		return self.validate(self.forms())
 
-		if not RE_BLOCK.fullmatch(self.next_line("block")):
-			raise self.error("expected `block NAME {`")
-		self.pos += 1
+	def validate(self, forms) -> Program:
+		self.consts.clear()
+		self.ops = []
+		self.handle = None
+		sys_enabled = bool(forms and forms[0][:1] == ["dialect"])
+		if sys_enabled:
+			dialect, *forms = forms
+			self.line = dialect.line
+			if dialect != ["dialect", "sys"]:
+				raise self.error("expected (dialect sys)")
+		if len(forms) != 1:
+			if len(forms) > 1:
+				self.line = forms[1].line
+			raise self.error("expected exactly one block")
+		block = forms[0]
+		self.line = block.line
+		match block:
+			case ["block", label, params, ghost, pre, *ops]:
+				self.name(label)
+			case _:
+				raise self.error("expected (block name (parameters) (ghost) (pre FORMULA) ...)")
+		self.line = params.line
+		match params:
+			case [[handle, ["mem", "64"]]]:
+				self.handle = self.name(handle)
+			case _:
+				raise self.error("expected one (mem 64) parameter")
+		self.line = ghost.line
+		if ghost != ["ghost"]:
+			raise self.error("expected (ghost)")
+		self.line = pre.line
+		match pre:
+			case ["pre", str(formula)] if formula.startswith('"') and formula[1:-1].strip() and "\\" not in formula:
+				pass
+			case _:
+				raise self.error("expected (pre FORMULA) with a nonempty string without backslashes")
 
+		stores = []
 		writes: list[Write] = []
-		while True:
-			line = self.next_line("statement")
-			if m := RE_LET.fullmatch(line):
-				name, ty, value = m[1], m[2], m[3]
-				if ty not in TYPES:
-					raise self.error(f"unknown type {ty!r}")
-				if name in self.consts or name == self.handle:
-					raise self.error(f"name {name!r} already bound")
-				if self.literal(value) is None:
-					raise self.error("let binds a literal only")
-				self.consts[name] = (ty, self.operand(value, ty))
-			elif m := RE_WRITE.fullmatch(line):
-				if m[1] != self.handle:
-					raise self.error(f"unknown memory handle {m[1]!r}")
-				offset = self.operand(m[2], "word")
-				count = self.operand(m[3], "word")
-				if count > WRITE_COUNT_MAX:
-					raise self.error(f"count {count} exceeds Linux write bound {WRITE_COUNT_MAX}")
-				if offset + count > len(data):
-					raise self.error(f"slice [{offset}, {offset + count}) outside memory of {len(data)} octets")
-				writes.append(Write(offset, count))
-			elif m := RE_EXIT.fullmatch(line):
-				exit_bit = self.operand(m[1], "bit")
-				self.pos += 1
-				break
-			elif line == "}":
-				raise self.error("block must end with exit")
-			else:
-				raise self.error(f"unsupported statement {line!r}")
-			self.pos += 1
+		exit_bit = None
+		size = 0
+		for op in ops:
+			self.line = op.line
+			if not isinstance(op, Form):
+				raise self.error("expected an operation")
+			if exit_bit is not None:
+				raise self.error("unexpected operation after exit")
+			match op:
+				case ["let", name, ["const", n, v]]:
+					name = self.name(name)
+					if name == self.handle or name in self.consts:
+						raise self.error(f"name {name!r} already bound")
+					width, value = self.nat(n), self.nat(v)
+					if not width or value.bit_length() > width:
+						raise self.error("invalid width or value outside bit-vector range")
+					self.consts[name] = (width, value)
+				case ["store", memory, addr, k, v, "na", slot]:
+					if writes:
+						raise self.error("store must precede all writes")
+					self.memory_op(memory, slot)
+					offset, count = self.operand(addr, 64), self.nat(k)
+					if not count:
+						raise self.error("store width must be positive")
+					value = self.operand(v, 8 * count)
+					end = offset + count
+					size = max(size, end)
+					stores.append((offset, end, value))
+				case ["sys_write1", memory, addr, length, slot]:
+					if not sys_enabled:
+						raise self.error("sys_write1 requires (dialect sys)")
+					self.memory_op(memory, slot)
+					offset, count = self.operand(addr, 64), self.operand(length, 64)
+					if count > WRITE_COUNT_MAX:
+						raise self.error(f"count {count} exceeds Linux write bound {WRITE_COUNT_MAX}")
+					if offset + count > size:
+						raise self.error("slice outside data image")
+					if not writes:
+						covered = covered_ranges(stores)
+					if count and not any(a <= offset and offset + count <= b for a, b in covered):
+						raise self.error("slice not covered by stores")
+					writes.append(Write(offset, count))
+				case ["exit", bit]:
+					exit_bit = self.operand(bit, 1)
+				case ["store", *_]:
+					raise self.error("expected (store m addr k value na theorem)")
+				case ["sys_write1", *_]:
+					raise self.error("expected (sys_write1 m addr length theorem)")
+				case _:
+					raise self.error("unsupported or malformed operation")
+		if exit_bit is None:
+			raise self.error("block must end with exit")
+		if EHDR_SIZE + PHDR_SIZE + WRITE_SIZE * len(writes) + EXIT_SIZE + size > IMAGE_SIZE_MAX:
+			raise self.error("data exceeds image size bound")
+		data = bytearray(size)
+		for start, end, value in stores:
+			data[start:end] = value.to_bytes(end - start, "little")
+		self.ops = ops
+		return Program(bytes(data), tuple(writes), exit_bit)
 
-		if self.next_line("`}` after exit") != "}":
-			raise self.error("block must end with `}` right after exit")
-		self.pos += 1
-		if self.pos != len(self.lines):
-			raise self.error("trailing input after block")
-		return Program(data, tuple(writes), exit_bit)
+
+def read_program(path) -> Program:
+	with open(path, encoding="utf-8") as f:
+		return Parser(str(path), f.read()).parse()
 
 
 def mov(reg: str, imm: int) -> bytes:
@@ -213,8 +307,7 @@ def main(argv: list[str]) -> int:
 		return 2
 	src, out = argv[1], argv[2]
 	try:
-		with open(src, encoding="ascii") as f:
-			prog = Parser(src, f.read()).parse()
+		prog = read_program(src)
 		image = elf_image(lower(prog), prog.data)
 		tmp = f"{out}.tmp"
 		with open(tmp, "wb") as f:

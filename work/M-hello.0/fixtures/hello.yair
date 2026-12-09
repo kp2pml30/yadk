@@ -1,9 +1,13 @@
-# R4.1-path section 3 concrete hello fixture
-memory heap = [68 65 6c 6c 6f 20 77 6f 72 6c 64 0a]
-block hello {
-	let off: word = 0
-	let len: word = 12
-	let ok: bit = 0
-	sys_write1(heap, off, len)
-	exit ok
-}
+-- R4.1-path section 3 concrete hello fixture
+(dialect sys)
+(block hello
+	((heap (mem 64)))
+	(ghost)
+	(pre "writable heap 0 12")
+	(let off (const 64 0))
+	(let msg (const 96 0x0a646c726f77206f6c6c6568))
+	(store heap off 12 msg na hello_store)
+	(let len (const 64 12))
+	(let ok (const 1 0))
+	(sys_write1 heap off len hello_write)
+	(exit ok))

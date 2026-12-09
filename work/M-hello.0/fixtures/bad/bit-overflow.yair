@@ -1,0 +1,8 @@
+-- 2 cannot be represented by a 1-bit constant
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "true")
+	(let status (const 1 2))
+	(exit status))

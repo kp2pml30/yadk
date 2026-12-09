@@ -1,0 +1,8 @@
+-- Block lacks its closing parenthesis
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "true")
+	(let ok (const 1 0))
+	(exit ok)

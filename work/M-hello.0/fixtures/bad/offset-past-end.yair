@@ -1,5 +1,13 @@
-memory m = [61]
-block b {
-	sys_write1(m, 2, 0)
-	exit 0
-}
+-- Even an empty slice cannot start past the image end
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "writable m 0 1")
+	(let off (const 64 0))
+	(let msg (const 8 0x61))
+	(store m off 1 msg na b_store)
+	(let past (const 64 2))
+	(sys_write1 m past off b_write)
+	(let ok (const 1 0))
+	(exit ok))

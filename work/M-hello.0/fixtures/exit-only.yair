@@ -1,4 +1,10 @@
-memory heap = [68 65 6c 6c 6f 20 77 6f 72 6c 64 0a]
-block quiet {
-	exit 0
-}
+(dialect sys)
+(block quiet
+	((heap (mem 64)))
+	(ghost)
+	(pre "writable heap 0 12")
+	(let off (const 64 0))
+	(let msg (const 96 0x0a646c726f77206f6c6c6568))
+	(store heap off 12 msg na quiet_store)
+	(let ok (const 1 0))
+	(exit ok))

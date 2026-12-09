@@ -1,6 +1,13 @@
-memory m = [61 62]
-block b {
-	sys_write1(m, 0, 0)
-	sys_write1(m, 2, 0)
-	exit 0
-}
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "writable m 0 2 ∧ readable m 2 0")
+	(let zero (const 64 0))
+	(let msg (const 16 0x6261))
+	(store m zero 2 msg na b_store)
+	(sys_write1 m zero zero b_empty)
+	(let end (const 64 2))
+	(sys_write1 m end zero b_end)
+	(let ok (const 1 0))
+	(exit ok))

@@ -1,20 +1,16 @@
 """Emit `numbers.mm1`: numeral facts and the two-writes octet literal, via the R1.2.1 proof emitter."""
 from pathlib import Path
-import re
 import sys
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / 'R1.2.1/literals'))
-from emit import Proofs, balanced, num, term
+sys.path.insert(0, str(HERE.parents[1] / 'R1.2.1'))
+sys.path.insert(0, str(HERE.parents[1] / 'M-hello.0'))
+from literals.emit import Proofs, balanced, num, term
+from emit import read_program
 
 WORD = 2**64
 FIXTURES = HERE.parents[1] / 'M-hello.0/fixtures'
-
-
-def heap(name):
-    source = (FIXTURES / name).read_text()
-    return bytes.fromhex(re.search(r'^memory \w+ = \[([^]]+)\]$', source, re.M)[1].replace(' ', ''))
 
 
 def generate():
@@ -48,10 +44,10 @@ def generate():
     plus(0, 13, 'quote_add0w13')
     plus(0, 5, 'quote_add0w5')
     plus(5, 5, 'quote_add5w5')
-    swap = balanced(heap('two-writes.yair'))
-    # hello.yair's memory is R1.2.1's `lit_data`, used directly
+    swap = balanced(read_program(FIXTURES / 'two-writes.yair').data)
+    hello = balanced(read_program(FIXTURES / 'hello.yair').data)
     sample = (HERE.parent / 'stage/R1.2.1/literals/sample.mm0').read_text()
-    assert f'def lit_data: class = $ {term(balanced(heap("hello.yair")))} $;' in sample
+    assert f'def lit_data: class = $ {term(hello)} $;' in sample
     out.append(f'def quote_swapData: class = $ {term(swap)} $;')
     seq = e.sequence(swap)
     out += e.lines

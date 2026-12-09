@@ -25,7 +25,7 @@ def exit_(bit):
     return [(RAX, 60, 0), (RDI, bit, 0), (SYSCALL, 0, 0)]
 
 
-# Hand lowering of M-hello.0/fixtures/{hello,two-writes}.yair: (tag, value, flag); flag 1 = value is a data offset
+# Hand lowering: leading stores supply D; each (tag, value, flag) uses a data offset if flag is 1
 FIXTURES = {
     'hello': (write(0, 12) + exit_(0), b'hello world\n'),
     'two': (write(5, 5) + write(0, 5) + exit_(1), bytes.fromhex('74 61 69 6c 0a 68 65 61 64 20')),

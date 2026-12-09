@@ -1,7 +1,14 @@
-memory m = [61]
-block b {
-	exit 0
-}
-block c {
-	exit 0
-}
+-- Profile allows only one block
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "true")
+	(let ok (const 1 0))
+	(exit ok))
+(block c
+	((m (mem 64)))
+	(ghost)
+	(pre "true")
+	(let ok (const 1 0))
+	(exit ok))

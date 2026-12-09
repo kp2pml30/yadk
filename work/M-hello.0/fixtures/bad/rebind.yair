@@ -1,6 +1,10 @@
-memory m = [61]
-block b {
-	let x: word = 1
-	let x: word = 2
-	exit 0
-}
+-- Duplicate let binding
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "true")
+	(let x (const 64 1))
+	(let x (const 64 2))
+	(let ok (const 1 0))
+	(exit ok))

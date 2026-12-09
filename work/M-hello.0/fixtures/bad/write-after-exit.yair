@@ -1,5 +1,13 @@
-memory m = [61]
-block b {
-	exit 0
-	sys_write1(m, 0, 1)
-}
+-- Write follows the terminator
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "writable m 0 1")
+	(let off (const 64 0))
+	(let msg (const 8 0x61))
+	(store m off 1 msg na b_store)
+	(let n (const 64 1))
+	(let ok (const 1 0))
+	(exit ok)
+	(sys_write1 m off n b_write))

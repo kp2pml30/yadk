@@ -1,4 +1,8 @@
-memory m = [61]
-block b {
-	exit 2
-}
+-- Exit operand must be a bit
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "true")
+	(let status (const 64 0))
+	(exit status))

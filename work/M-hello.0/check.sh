@@ -84,6 +84,9 @@ for bad in "$here"/fixtures/bad/*.yair; do
 	fi
 	[ ! -e "$out/bad" ] || fail "$bad left an output file"
 	grep -q "^emit: $bad:[0-9]*: " "$out/bad.err" || fail "$bad: not a located emitter error: $(cat "$out/bad.err")"
+	if [[ $bad == */count-over-linux-bound.yair ]]; then
+		grep -q 'exceeds Linux write bound' "$out/bad.err" || fail "$bad: write limit not checked before slice bounds"
+	fi
 	echo "rejected $(basename "$bad"): $(cat "$out/bad.err")"
 done
 

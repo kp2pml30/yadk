@@ -66,34 +66,35 @@ def check(name, program, literals, terms):
     assert body(terms, spec) == expr, (spec, expr)
 
 
-def check_bindings(name, text, terms):
-    """Keep silent let positions and widths; raw offset substitution alone loses those."""
+def check_bindings(name, parser, terms):
+    """Compare let order and widths after folding the leading stores into the image."""
     one = name == 'hello'
     args = iter('z n b'.split() if one else 'f n z k u'.split())
     writes = iter([('B R D', 'x', 't'), ('C S F', 'y', 'q')])
     env, ops, tr, expr = {}, [], 'tr', None
+    init, live = set(), set()
+    for op in parser.ops:
+        if op[0] == 'store':
+            init.update((op[2], op[4]))
+        elif op[0] == 'sys_write1':
+            live.update(op[2:4])
+        elif op[0] == 'exit':
+            live.add(op[1])
+    store_only = init - live
 
-    def operand(token, width):
-        if token in env:
-            return env[token]
-        literal = {0: 'cz', 1: 'c1', 5: 'img_5', 12: 'img_12'}[int(token, 0)]
-        var = next(args)
-        ops.append(f'lets_bind {width} {literal} {var}')
-        return var
-
-    for line in text.splitlines():
-        line = line.split('#', 1)[0].strip()
-        if line.startswith('let '):
-            m = re.fullmatch(r'let (\w+): (word|bit) = (\w+)', line)
-            env[m[1]] = operand(m[3], 'c64' if m[2] == 'word' else 'c1')
-        elif line.startswith('sys_write1'):
-            m = re.fullmatch(r'sys_write1\(\w+, (\w+), (\w+)\)', line)
-            a, n = operand(m[1], 'c64'), operand(m[2], 'c64')
+    for op in parser.ops:
+        if op[0] == 'let' and op[1] not in store_only:
+            width, value = parser.consts[op[1]]
+            literal = {0: 'cz', 1: 'c1', 5: 'img_5', 12: 'img_12'}[value]
+            var = env[op[1]] = next(args)
+            ops.append(f'lets_bind c{width} {literal} {var}')
+        elif op[0] == 'sys_write1':
+            a, n = env[op[2]], env[op[3]]
             schedule, result, tail = next(writes)
             ops.append(f'src_write s h {a} {n} {tr} {schedule} {result} {tail}')
             tr = tail
-        elif line.startswith('exit '):
-            expr = f'src_exit o {operand(line[5:], "c1")} {tr}'
+        elif op[0] == 'exit':
+            expr = f'src_exit o {env[op[1]]} {tr}'
     assert expr and next(args, None) is None
     for op in reversed(ops):
         expr = f'{op} ({expr})'
@@ -106,11 +107,17 @@ if __name__ == '__main__':
     for name in ['hello', 'two-writes']:
         file = ROOT / 'fixtures' / (name + '.yair')
         text = file.read_text()
-        check(name, Parser(name, text).parse(), literals, terms)
-        check_bindings(name, text, terms)
-        changed = re.sub(r'\bexit (ok|1)', 'exit ' + ('1' if name == 'hello' else '0'), text)
+        parser = Parser(name, text)
+        forms = parser.forms()
+        program = parser.validate(forms)
+        check(name, program, literals, terms)
+        check_bindings(name, parser, terms)
+        exit_name = parser.ops[-1][1]
+        const, = (op[2] for op in parser.ops if op[:2] == ['let', exit_name])
+        const[2] = str(1 - program.exit_bit)
+        changed = parser.validate(forms)
         try:
-            check(name, Parser(name, changed).parse(), literals, terms)
+            check(name, changed, literals, terms)
         except AssertionError:
             pass
         else:

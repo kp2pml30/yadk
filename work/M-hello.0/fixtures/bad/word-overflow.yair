@@ -1,5 +1,9 @@
-memory m = [61]
-block b {
-	sys_write1(m, 0x10000000000000000, 0)
-	exit 0
-}
+-- Constant does not fit 64 bits
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "true")
+	(let x (const 64 0x10000000000000000))
+	(let ok (const 1 0))
+	(exit ok))

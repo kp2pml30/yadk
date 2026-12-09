@@ -1,0 +1,15 @@
+-- Middle byte of written slice was never stored
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "writable m 0 3")
+	(let off (const 64 0))
+	(let msg (const 8 0x61))
+	(store m off 1 msg na b_store)
+	(let last (const 64 2))
+	(store m last 1 msg na b_last)
+	(let n (const 64 3))
+	(sys_write1 m off n b_write)
+	(let ok (const 1 0))
+	(exit ok))

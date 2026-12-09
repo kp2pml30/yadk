@@ -1,0 +1,15 @@
+-- A store after a write cannot be folded into the initial data image
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "writable m 0 1")
+	(let off (const 64 0))
+	(let len (const 64 1))
+	(let a (const 8 0x61))
+	(store m off 1 a na b_first)
+	(sys_write1 m off len b_write)
+	(let b2 (const 8 0x62))
+	(store m off 1 b2 na b_second)
+	(let ok (const 1 0))
+	(exit ok))

@@ -1,5 +1,8 @@
-memory m = [61]
-block b {
-	let x: byte = 0
-	exit 0
-}
+-- Unknown parameter type ram
+(dialect sys)
+(block b
+	((m (ram 64)))
+	(ghost)
+	(pre "true")
+	(let ok (const 1 0))
+	(exit ok))

@@ -1,4 +1,11 @@
-memory m = [6]
-block b {
-	exit 0
-}
+-- Invalid hex digit in the stored byte constant
+(dialect sys)
+(block b
+	((m (mem 64)))
+	(ghost)
+	(pre "writable m 0 1")
+	(let off (const 64 0))
+	(let msg (const 8 0x6g))
+	(store m off 1 msg na b_store)
+	(let ok (const 1 0))
+	(exit ok))

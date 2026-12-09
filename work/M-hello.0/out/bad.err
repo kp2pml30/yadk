@@ -1,1 +1,1 @@
-emit: /home/kp2pml30/work/personal/ya/yadk/work/M-hello.0/fixtures/bad/write-after-exit.yair:4: block must end with `}` right after exit
+emit: /home/kp2pml30/work/personal/ya/yadk/work/M-hello.0/fixtures/bad/write-after-exit.yair:13: unexpected operation after exit
