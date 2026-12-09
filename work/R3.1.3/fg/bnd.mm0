@@ -1,0 +1,9 @@
+import "top.mm0";
+--| The reachable code lists of a module whose function table is a set form a set
+theorem fg_bndSet (M: class): $ ws_isSet M -> fg_bnd M $;
+--| `fg_bnd` holds for every valid module (its function table is a finite sequence, so a set)
+theorem fg_bndAll (M: class): $ ws_valid M -> fg_bnd M $;
+--| `fe_simGen` without the `fg_bnd` hypothesis
+theorem fe_simGen2 (M B D Args: class) (c w: set): $ ws_valid M -> fg_deep M D -> fg_room M B D ->
+  fg_stk (ws_params (fe_fn M mz)) Args -> fe_world word_V (fe_prog M) B w -> fe_mentry M Args c w ->
+  fe_simAll word_V M (fe_prog M) B Args c $;

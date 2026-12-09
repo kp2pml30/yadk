@@ -1,0 +1,5 @@
+import "sCallE.mm0";
+--| A copied world exists (induction on the count)
+def fgk_cw (M B S T N: class) (w: set) (.e .j .x: set): wff = $ E. e (fe_world word_V (fe_prog M) B e /\ fg_same w e T N /\
+  A. j A. x (word_below N j -> fe_cl w fe_hOS (pAdd S j) x -> fe_cl e fe_hOS (pAdd T j) x)) $;
+theorem fg_okCpy (M B D S: class) (d: set): $ fg_hyp M B D -> fg_cpy M B D S d -> fg_ok M B D S d $;

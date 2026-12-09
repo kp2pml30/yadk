@@ -1,0 +1,8 @@
+import "xmemDefs.mm0";
+--| With the old zero byte the same final access would be in bounds, at 65535 rather than 65536
+theorem fgxm_stale: $ ws_at fgxm_mem fgxm_one = mz /\ ws_in (ws_pages fgxm_mod) (ws_ea mz (ws_pr mz fgxm_last)) $;
+--| Ten live edges from host boot: the stored byte survives call and return and causes a bounds trap, not a budget trap
+theorem fgxm_trace: $ ws_steps fgxm_mod fgxm_nine (ms fgxm_nine) (ws_boot fgxm_mod ws_xArgs) (ws_bounds fgxm_post) $;
+--| Replacing only the resumed heap by the original heap would return normally in four edges instead of trapping
+theorem fgxm_staleReturn: $ ws_steps fgxm_mod fgxm_nine ws_n4 (fgxm_c fgxm_load ws_xArgs fgxm_mem) (ws_ok ws_xZero fgxm_mem) $;
+theorem fgxm_trap: $ fe_wTrap fgxm_mod fgxm_nine ws_xArgs $;

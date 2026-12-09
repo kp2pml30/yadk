@@ -1,9 +1,9 @@
-"""Stage the R3.1.2 frontend on the R3.1.3 core, read-only, with the files P2 changes overridden by `fe/`.
+"""Stage the R3.1.2 frontend and general simulation on the R3.1.3 core.
 
-Closure of the R2.2-zf.1b WASM semantics and of R3.1.2's `fe/` files, one copy of each producer file under `stage/`:
+Closure of the R2.2-zf.1b semantics and R3.1.2's `fe/` and `fg/`, one copy of each producer file:
 - R3.1.2 `stage/X` is `X`, then the mapping of `stage.py` (R2.3.2b `lib/X` is R0.2b `X`, R2.3.2b `stage/X` is `X`);
-- R3.1.2 `fe/X` is `stage/R3.1.2/fe/X`, or `fe/X` here when listed in OVERRIDE; overrides are authored, their imports
-  are checked to exist, their producer bytes are pinned;
+- R3.1.2 `fe/X` and `fg/X` retain their paths below `stage/R3.1.2/`, except for authored overrides here;
+  override imports are checked to exist, their producer bytes are pinned;
 - a file also staged by `stage.py` must come out byte-identical (one copy of each producer).
 The producer bytes of every reached file are pinned in `stagefe.sha256`. Usage: stagefe.py [--pin]."""
 from hashlib import sha256
@@ -17,11 +17,17 @@ WORK = HERE.parent
 FE = ('sim', 'xprog', 'vocab', 'kit', 'runKit', 'runA', 'runB', 'runC', 'runD', 'run', 'xblocks', 'xfacts', 'xsim',
       'xworld')
 OVERRIDE = ('defs', 'accept', 'valid', 'xcompile')
+FG = ('arith', 'layB', 'layF', 'lay', 'layS', 'progCong', 'run2a', 'run2b', 'run2d', 'run2',
+      'sCallH', 'sCall', 'sCtl', 'shape', 'termA', 'termRk', 'topA',
+      'topB', 'ty', 'xreA', 'xreB', 'xreC')
+FG_OVERRIDE = ('defs', 'layN', 'run2c', 'rebuild', 'sData', 'sCtlA', 'sCtlB', 'sCtlC', 'sCtlD', 'sCtlE', 'sCallA', 'sCallB',
+               'sCallC', 'sCallD', 'sCallE', 'sCallF', 'sCallG', 'sCallI', 'topC', 'top', 'bnd', 'term', 'termB', 'xre')
 ROOTS = ('R2.2-zf.1b/zf1b.mm1', 'R2.2-zf.1b/zf1b.mm0',
-         *(f'R3.1.2/fe/{m}.mm{k}' for m in FE + OVERRIDE for k in '01'))
+         *(f'R3.1.2/fe/{m}.mm{k}' for m in FE + OVERRIDE for k in '01'),
+         *(f'R3.1.2/fg/{m}.mm{k}' for m in FG + FG_OVERRIDE for k in '01'))
 TASKS = {'R0.2b', 'R0.2c', 'R1.1.1', 'R1.2.1', 'R2.2-zf.1a', 'R2.2-zf.1b', 'R2.3.2b'}
 IMPORT = re.compile(rb'(?m)^import "([^"]+)";')
-MINE = {f'R3.1.2/fe/{m}.mm{k}' for m in OVERRIDE for k in '01'}
+MINE = {f'R3.1.2/{d}/{m}.mm{k}' for d, ms in (('fe', OVERRIDE), ('fg', FG_OVERRIDE)) for m in ms for k in '01'}
 REDIRECT = {f'R1.1.1/yair/{a}.mm{k}': f'R2.3.2b/yair/{b}.mm{k}' for a, b in (('word', 'word'), ('sum', 'sumDefs'))
             for k in '01'}
 
@@ -38,14 +44,14 @@ def canonical(path):
         return Path(*parts[2:])
     if parts[:2] == ('R2.3.2b', 'yair') and path.stem in ('irDefs', 'irCat', 'irTsem'):
         raise ValueError(f'unexpected dependency on a core file overridden by stage.py: {path}')
-    if parts[:2] == ('R3.1.2', 'fe') or parts[0] in TASKS:
+    if parts[:2] in (('R3.1.2', 'fe'), ('R3.1.2', 'fg')) or parts[0] in TASKS:
         return path
     raise ValueError(f'unexpected dependency {path}')
 
 
 def dest(path):
     if path.as_posix() in MINE:
-        return HERE / 'fe' / path.name
+        return HERE / path.parts[1] / path.name
     return HERE / 'stage' / path
 
 
@@ -90,7 +96,7 @@ def main():
         for imp in IMPORT.findall(out.read_bytes()):
             if not (out.parent / imp.decode()).is_file():
                 raise ValueError(f'override {out} imports missing {imp.decode()}')
-    print(f'Staged {len(files) - len(MINE)} frontend files, {len(MINE)} overridden by fe/')
+    print(f'Staged {len(files) - len(MINE)} frontend files, {len(MINE)} overridden by fe/ or fg/')
 
 
 if __name__ == '__main__':

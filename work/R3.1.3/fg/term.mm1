@@ -1,0 +1,34 @@
+import "termB.mm1";
+import "bnd.mm1";
+
+theorem fgt_okMem (K A A2: class): $ A = A2 -> ws_ok K A = ws_ok K A2 $ = (fresh (ws-cc '(ws_ok K A) 'A));
+theorem fgt_budMem (A A2: class): $ A = A2 -> ws_budget A = ws_budget A2 $ = (fresh (ws-cc '(ws_budget A) 'A));
+theorem fgt_bndMem (A A2: class): $ A = A2 -> ws_bounds A = ws_bounds A2 $ = (fresh (ws-cc '(ws_bounds A) 'A));
+theorem fgt_okEx (K X: class) (m: set) {n: set}: $ X = ws_ok K m -> E. n X = ws_ok K n $ =
+  (fresh '(fgl_fEx1 (La1i ws_setSet) @ mEqTrd anl (Lsyl fgt_okMem (Lsyl Teqcom anr))));
+theorem fgt_budEx (X: class) (m: set) {n: set}: $ X = ws_budget m -> E. n (X = ws_budget n \/ X = ws_bounds n) $ =
+  (fresh '(fgl_fEx1 (La1i ws_setSet) @ Lsyl orl @ mEqTrd anl (Lsyl fgt_budMem (Lsyl Teqcom anr))));
+theorem fgt_bndEx (X: class) (m: set) {n: set}: $ X = ws_bounds m -> E. n (X = ws_budget n \/ X = ws_bounds n) $ =
+  (fresh '(fgl_fEx1 (La1i ws_setSet) @ Lsyl orr @ mEqTrd anl (Lsyl fgt_bndMem (Lsyl Teqcom anr))));
+
+--| Source progress (R3.4b B1.F): a valid module with typed arguments and budget room, started at the host
+--| entry, whose WASM run returns `R` (bit 0) or traps (bit 1) under budget `B`, reaches a YAIR configuration `c` with an
+--| outcome `o` exiting with that bit; on a return `c` holds `R`
+pub theorem fe_termGen (M B H Args R: class) (c0 w bit: set) {c o: set}:
+  $ ws_valid M -> fg_deep M H -> fg_room M B H ->
+    fg_stk (ws_params (fe_fn M mz)) Args -> fe_world word_V (fe_prog M) B w -> fe_mentry M Args c0 w ->
+    (bit = mz /\ fe_wRet M B Args R) \/ (bit = u1 /\ fe_wTrap M B Args) ->
+    E. c E. o ((yReach (ir_machine word_V (fe_prog M)) c0 c /\ yRun (ir_machine word_V (fe_prog M)) c o /\
+      yExit word_V o bit) /\ (bit = mz -> fe_res M R c)) $ =
+  (let ([p (fn (i k) (irt-up k (irt-pj 7 i)))])
+  (let ([ent (fn (k end) (irt-app 'fgt_entry
+          (irt-iands (p 1 k) (list 'Lsyl 'fg_hzMem (p 1 k)) (p 2 k) (p 3 k) (list 'Lsyl 'fg_bndAll (p 1 k)))
+          (p 4 k) (p 5 k) (p 6 k) '(Lsyl ws_stepsIter anr) '(Lsyl ws_stepsNat anr) end))])
+  (fresh '(exp @ exp @ exp @ exp @ exp @ exp @ Lmpd ,(irt-pj 7 7) @ eord
+    (exp @ Lmpd (Lsyl anr anr) @ Lsyl (!! sem_eexd n @ !! sem_eexd m @ exp
+      ,(ent 2 '(Lsyl orl (iand (Lsyl anr anl) (Lsyl fgt_okEx (La1i mEqId))))))
+      (iand anl (Lsyl anl anr)))
+    (exp @ Lmpd (Lsyl anr anr) @ Lsyl (!! sem_eexd n @ !! sem_eexd m @ exp @ Lmpd anr @ eord
+      (exp ,(ent 3 '(Lsyl orr (iand (Lsyl anr (Lsyl anl anl)) (Lsyl fgt_budEx (La1i mEqId))))))
+      (exp ,(ent 3 '(Lsyl orr (iand (Lsyl anr (Lsyl anl anl)) (Lsyl fgt_bndEx (La1i mEqId)))))))
+      (iand anl (Lsyl anl anr)))))));

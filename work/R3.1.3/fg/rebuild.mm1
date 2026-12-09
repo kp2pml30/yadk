@@ -1,0 +1,236 @@
+import "defs.mm1";
+import "../stage/R3.1.2/fg/lay.mm1";
+
+--| Congruences of the configuration and the activation in their class arguments
+theorem fgb_cfgC (C C2 Sp Fp Cp U: class) (w: set): $ C = C2 -> fe_cfg C Sp Fp Cp U w = fe_cfg C2 Sp Fp Cp U w $ =
+  (fresh (ws-cc '(fe_cfg C Sp Fp Cp U w) 'C));
+theorem fgb_cfgSp (C Sp Sp2 Fp Cp U: class) (w: set): $ Sp = Sp2 -> fe_cfg C Sp Fp Cp U w = fe_cfg C Sp2 Fp Cp U w $ =
+  (fresh (ws-cc '(fe_cfg C Sp Fp Cp U w) 'Sp));
+theorem fgb_regsCong (A A2 B C D: class): $ A = A2 -> (fe_regs A B C D <-> fe_regs A2 B C D) $ =
+  (fresh (ws-cw '(fe_regs A B C D) 'A));
+theorem fgb_actC (M B D C C2 K V Ls Fs U Sp Fp Cp: class) (w: set):
+  $ C = C2 -> (fg_act M B D w C K V Ls Fs U Sp Fp Cp <-> fg_act M B D w C2 K V Ls Fs U Sp Fp Cp) $ =
+  (fresh (ws-cw '(fg_act M B D w C K V Ls Fs U Sp Fp Cp) 'C));
+theorem fgb_actK (M B D C K K2 V Ls Fs U Sp Fp Cp: class) (w: set):
+  $ K = K2 -> (fg_act M B D w C K V Ls Fs U Sp Fp Cp <-> fg_act M B D w C K2 V Ls Fs U Sp Fp Cp) $ =
+  (fresh (ws-cw '(fg_act M B D w C K V Ls Fs U Sp Fp Cp) 'K));
+theorem fgb_actSp (M B D C K V Ls Fs U Sp Sp2 Fp Cp: class) (w: set):
+  $ Sp = Sp2 -> (fg_act M B D w C K V Ls Fs U Sp Fp Cp <-> fg_act M B D w C K V Ls Fs U Sp2 Fp Cp) $ =
+  (fresh (ws-cw '(fg_act M B D w C K V Ls Fs U Sp Fp Cp) 'Sp));
+theorem fgb_ctA (F L R D G C A A2 Z P: class): $ A = A2 -> (fg_ct F L R D G C A Z P <-> fg_ct F L R D G C A2 Z P) $ =
+  (fresh (ws-cw '(fg_ct F L R D G C A Z P) 'A));
+theorem fgb_segA (A A2 K Bs: class) (w: set): $ A = A2 -> (fg_seg w A K Bs <-> fg_seg w A2 K Bs) $ =
+  (fresh (ws-cw '(fg_seg w A K Bs) 'A));
+
+--| Introductions with set witnesses
+theorem fgb_relI0 {c k v ls fs u m sp fp cp w: set} (M B D S d: class):
+  $ S = ws_run c k v ls fs u m -> d = fe_cfg c sp fp cp u w -> fe_world word_V (fe_prog M) B w /\ fg_hr M m w ->
+    fe_regs sp fp cp u ->
+    fg_act M B D w c k v ls fs u sp fp cp -> fg_rel M B D S d $ =
+  (fresh '(exp @ exp @ exp @ exp ,(irt-iexs 11 '(iand anl (Lsyl orr anr)))));
+theorem fgb_actI0 {fn cb g z bt a p: set} (M B D C K V Ls Fs U Sp Fp Cp: class) (w: set):
+  $ ~ Fs = mz -> fg_fctx M B D w Fs fn Fp cb U -> fg_locs w (fg_lt fn) V Fp ->
+    fg_lctx M D fn (fg_tb fn Fp) (pAdd cb D) w cb (pAdd Fp (ws_len (fg_lt fn))) Ls g z Cp bt ->
+    fg_ct (ws_funcs M) (fg_lt fn) (ws_results fn) D g C a z p -> ws_le (pAdd bt p) (fg_tb fn Fp) ->
+    fg_seg w a K bt -> Sp = pAdd bt (ws_len K) -> C e. fe_sub M -> fg_act M B D w C K V Ls Fs U Sp Fp Cp $ =
+  (fresh '(exp @ exp @ exp @ exp @ exp @ exp @ exp @ exp @ iand ,(irt-pj 9 1)
+    ,(irt-iexs 7 (apply irt-iands (map (fn (i) (irt-pj 9 i)) '(2 3 4 5 6 7 8 9))))));
+
+--| Introductions with class witnesses (code, operands, stack top; operand types). The configuration `d` is named
+--| apart: a world `w` occurring in `d` could not witness the relation's own world
+theorem fg_relI {v ls fs u m fp cp w: set} (M B D S d C K Sp: class):
+  $ ws_isSet C -> ws_isSet K -> ws_isSet Sp -> S = ws_run C K v ls fs u m -> d = fe_cfg C Sp fp cp u w ->
+    fe_world word_V (fe_prog M) B w /\ fg_hr M m w -> fe_regs Sp fp cp u -> fg_act M B D w C K v ls fs u Sp fp cp -> fg_rel M B D S d $ =
+  (fresh '(exp @ exp @ exp @ exp @ exp @ exp @ exp @
+    Lmpd ,(irt-pj 8 1) @ sem_eexd @ exp @ Lmpd (Lsyl ,(irt-pj 8 2) anl) @ sem_eexd @ exp @
+    Lmpd (Lsyl ,(irt-pj 8 3) anll) @ sem_eexd @ exp @
+    Lmpd (mpbid (Lsyl fgb_actSp (Lsyl Teqcom anr)) @ mpbid (Lsyl fgb_actK (Lsyl Teqcom anlr)) @
+      mpbid (Lsyl fgb_actC (Lsyl Teqcom anllr)) (Lsyl ,(irt-pj 8 8) an3l)) @
+    Lmpd (mpbid (Lsyl fgb_regsCong (Lsyl Teqcom anr)) (Lsyl ,(irt-pj 8 7) an3l)) @
+    Lmpd (Lsyl ,(irt-pj 8 6) an3l) @
+    Lmpd (mEqTrd (Lsyl ,(irt-pj 8 5) an3l) @
+      mEqTrd (Lsyl fgb_cfgC (Lsyl Teqcom anllr)) (Lsyl fgb_cfgSp (Lsyl Teqcom anr))) @
+    Lsyl fgb_relI0 @ mEqTrd (Lsyl ,(irt-pj 8 4) an3l) @
+    ws_runEqd (Lsyl Teqcom anllr) (Lsyl Teqcom anlr) (La1i mEqId) (La1i mEqId) (La1i mEqId) (La1i mEqId) (La1i mEqId)));
+theorem fg_actI {fn cb g z bt p: set} (M B D C K V Ls Fs U Sp Fp Cp A: class) (w: set):
+  $ ~ Fs = mz -> fg_fctx M B D w Fs fn Fp cb U -> fg_locs w (fg_lt fn) V Fp ->
+    fg_lctx M D fn (fg_tb fn Fp) (pAdd cb D) w cb (pAdd Fp (ws_len (fg_lt fn))) Ls g z Cp bt ->
+    fg_ct (ws_funcs M) (fg_lt fn) (ws_results fn) D g C A z p -> ws_le (pAdd bt p) (fg_tb fn Fp) ->
+    fg_seg w A K bt -> Sp = pAdd bt (ws_len K) -> C e. fe_sub M -> ws_isSet A ->
+    fg_act M B D w C K V Ls Fs U Sp Fp Cp $ =
+  (fresh '(exp @ exp @ exp @ exp @ exp @ exp @ exp @ exp @ exp @ Lmpd ,(irt-pj 10 10) @ sem_eexd @ exp @
+    Lmpd (Lsyl ,(irt-pj 10 9) anl) @ Lmpd (Lsyl ,(irt-pj 10 8) anl) @
+    Lmpd (mpbid (Lsyl fgb_segA (Lsyl Teqcom anr)) (Lsyl ,(irt-pj 10 7) anl)) @
+    Lmpd (Lsyl ,(irt-pj 10 6) anl) @
+    Lmpd (mpbid (Lsyl fgb_ctA (Lsyl Teqcom anr)) (Lsyl ,(irt-pj 10 5) anl)) @
+    Lmpd (Lsyl ,(irt-pj 10 4) anl) @ Lmpd (Lsyl ,(irt-pj 10 3) anl) @ Lmpd (Lsyl ,(irt-pj 10 2) anl) @
+    Lsyl fgb_actI0 (Lsyl ,(irt-pj 10 1) anl)));
+
+--| A write of the new top operand above the operands `K` keeps frames, locals and labels, and pushes the value
+theorem fgb_ltR (A B C: class): $ B = C -> (paLT A B <-> paLT A C) $ = (fresh (ws-cw '(paLT A B) 'B));
+theorem fgb_noCtl (X: wff): $ fg_ctl fe_hOS -> X $ = '(Lsyl (ax_mp mEqId (Lcom12 absurd)) fgl_nCtlNe);
+theorem fgb_pushW (G: wff) (M B D Fs Fn Fp Cpb U V Ls Gl Z Cp Bt A K T Y: class) (w e: set)
+  (hB: $ G -> pNat B $) (hres: $ G -> ws_tys (ws_results Fn) $)
+  (hfc: $ G -> fg_fctx M B D w Fs Fn Fp Cpb U $) (hlo: $ G -> fg_locs w (fg_lt Fn) V Fp $)
+  (hlc: $ G -> fg_lctx M D Fn (fg_tb Fn Fp) (pAdd Cpb D) w Cpb (pAdd Fp (ws_len (fg_lt Fn))) Ls Gl Z Cp Bt $)
+  (hsg: $ G -> fg_seg w A K Bt $) (hvt: $ G -> fg_vt T Y $)
+  (hup: $ G -> fe_up w fe_hOS (pAdd Bt (ws_len K)) (fg_word T Y) e $):
+  $ G -> fg_fctx M B D e Fs Fn Fp Cpb U /\ fg_locs e (fg_lt Fn) V Fp /\
+    fg_lctx M D Fn (fg_tb Fn Fp) (pAdd Cpb D) e Cpb (pAdd Fp (ws_len (fg_lt Fn))) Ls Gl Z Cp Bt /\
+    fg_seg e (seq_cons T A) (seq_cons Y K) Bt /\ pNat Bt $ =
+  (focus
+    (have 'nfn $ G -> pNat Fp /\ pNat Cpb /\ pNat U /\ ws_le U B $ '(sylc fg_fctxNum hfc hB))
+    (have 'nfp $ G -> pNat Fp $ '(Lsyl an3l nfn))
+    (have 'ncb $ G -> pNat Cpb $ '(Lsyl anllr nfn))
+    (have 'nL $ G -> pNat (ws_len (fg_lt Fn)) $
+      '(Lsyl fgl_isSeqLen @ Lsyl fg_tysIsSeq @ Lsyl fg_stkTys @ Lsyl anl @ Lsyl fg_locsLen hlo))
+    (have 'nB0 $ G -> pNat (pAdd Fp (ws_len (fg_lt Fn))) $ '(sylc pAddNat nfp nL))
+    (have 'ln $ G -> pNat Cp /\ pNat Bt /\ ws_le Cpb Cp /\ ws_le (pAdd Fp (ws_len (fg_lt Fn))) Bt /\ fg_isSeq Gl /\
+      ws_tys Z /\ pAdd Cp (ms mz) = pAdd Cpb (ws_len Gl) /\ (~ Ls = mz -> ws_le Cp (pAdd Cpb D)) $
+      '(Lmpd hres @ Lmpd nB0 @ sylc fg_lctxNum hlc ncb))
+    (have 'ncp $ G -> pNat Cp $ '(Lsyl ,(irt-pj 8 1) ln))
+    (have 'nbt $ G -> pNat Bt $ '(Lsyl ,(irt-pj 8 2) ln))
+    (have 'lb0 $ G -> ws_le (pAdd Fp (ws_len (fg_lt Fn))) Bt $ '(Lsyl ,(irt-pj 8 4) ln))
+    (have 'nK $ G -> pNat (ws_len K) $ '(Lsyl fgl_stkLenNat @ Lsyl anl @ Lsyl fg_segLen hsg))
+    (have 'nI $ G -> pNat (pAdd Bt (ws_len K)) $ '(sylc pAddNat nbt nK))
+    (have 'lbI $ G -> ws_le Bt (pAdd Bt (ws_len K)) $ '(fgl_leAdd nbt nK))
+    (have 'l0I $ G -> ws_le (pAdd Fp (ws_len (fg_lt Fn))) (pAdd Bt (ws_len K)) $ '(fgl_leTr nB0 nbt lb0 lbI))
+    (have 'lfI $ G -> ws_le Fp (pAdd Bt (ws_len K)) $ '(fgl_leTr nfp nB0 (fgl_leAdd nfp nL) l0I))
+    (have 'nV $ G -> pNat (ws_len V) $ '(Lsyl fgl_stkLenNat @ Lsyl anl @ Lsyl fg_locsLen hlo))
+    (have 'lvI $ G -> ws_le (pAdd Fp (ws_len V)) (pAdd Bt (ws_len K)) $
+      '(mpbird (sylc ws_leCong (sylc pAddEq (La1i mEqId) (Lsyl anr @ Lsyl fg_locsLen hlo)) (La1i mEqId)) l0I))
+    (have 'af $ G -> fg_agr w e mz Fp mz Cpb $
+      '(Lmpd (La1i fgb_noCtl) @ Lmpd (a1d @ Lsyl orr lfI) @ Lmpd ncb @ Lmpd (La1i pZeroNat) @ Lmpd nfp @
+        Lmpd (La1i pZeroNat) @ Lmpd nI @ Lsyl fg_agrUp hup))
+    (have 'al $ G -> fg_agr w e Fp (pAdd Fp (ws_len V)) mz mz $
+      '(Lmpd (La1i fgb_noCtl) @ Lmpd (a1d @ Lsyl orr lvI) @ Lmpd (La1i pZeroNat) @ Lmpd (La1i pZeroNat) @
+        Lmpd (sylc pAddNat nfp nV) @ Lmpd nfp @ Lmpd nI @ Lsyl fg_agrUp hup))
+    (have 'ac $ G -> fg_agr w e (pAdd Fp (ws_len (fg_lt Fn))) Bt Cpb Cp $
+      '(Lmpd (La1i fgb_noCtl) @ Lmpd (a1d @ Lsyl orr lbI) @ Lmpd ncp @ Lmpd ncb @ Lmpd nbt @ Lmpd nB0 @ Lmpd nI @
+        Lsyl fg_agrUp hup))
+    (refine '(iand (iand (iand (iand (sylc fg_fctxAgr hfc af) (Lmpd al @ Lmpd nfp @ Lsyl fg_locsAgr hlo))
+      (Lmpd nB0 @ Lmpd ncb @ sylc fg_lctxAgr hlc ac)) (Lmpd hup @ Lmpd nbt @ sylc fg_segPush hsg hvt)) nbt)));
+--| Push one typed value `Y` of type `T` above the operands `K` (types `A`) and continue with code `R`, typed for the
+--| new operands with peak `q` at most the old peak `P`: the successor state `S` runs at configuration `d`
+theorem fgb_push {v ls fs u m fp cp e fn cb g z bt q: set} (G: wff v ls fs u m fp cp e fn cb g z bt q)(M B D S d R A K T Y P SP: class) (w: set)
+  (hB: $ G -> pNat B $) (hres: $ G -> ws_tys (ws_results fn) $) (nfs: $ G -> ~ fs = mz $)
+  (hfc: $ G -> fg_fctx M B D w fs fn fp cb u $) (hlo: $ G -> fg_locs w (fg_lt fn) v fp $)
+  (hlc: $ G -> fg_lctx M D fn (fg_tb fn fp) (pAdd cb D) w cb (pAdd fp (ws_len (fg_lt fn))) ls g z cp bt $)
+  (hsg: $ G -> fg_seg w A K bt $) (hvt: $ G -> fg_vt T Y $)
+  (hup: $ G -> fe_up w fe_hOS (pAdd bt (ws_len K)) (fg_word T Y) e $) (hwe: $ G -> fe_world word_V (fe_prog M) B e /\ fg_hr M m e $)
+  (hder: $ G -> fg_der (ws_funcs M) (fg_lt fn) (ws_results fn) D (ws_jdg g R (seq_cons T A) z q) $)
+  (hq: $ G -> ws_le q P $) (hnP: $ G -> pNat P $) (hp: $ G -> ws_le (pAdd bt P) (fg_tb fn fp) $)
+  (hR: $ G -> R e. fe_sub M $) (hS: $ G -> S = ws_run R (seq_cons Y K) v ls fs u m $)
+  (hd: $ G -> d = fe_cfg R SP fp cp u e $) (hsp: $ G -> SP = pAdd bt (ws_len (seq_cons Y K)) $)
+  (hrg: $ G -> fe_regs SP fp cp u $): $ G -> fg_rel M B D S d $ =
+  (focus
+    (have 'pw $ G -> fg_fctx M B D e fs fn fp cb u /\ fg_locs e (fg_lt fn) v fp /\
+      fg_lctx M D fn (fg_tb fn fp) (pAdd cb D) e cb (pAdd fp (ws_len (fg_lt fn))) ls g z cp bt /\
+      fg_seg e (seq_cons T A) (seq_cons Y K) bt /\ pNat bt $ '(fgb_pushW hB hres hfc hlo hlc hsg hvt hup))
+    (have 'sg2 $ G -> fg_seg e (seq_cons T A) (seq_cons Y K) bt $ '(Lsyl ,(irt-pj 5 4) pw))
+    (have 'st2 $ G -> fg_stk (seq_cons T A) (seq_cons Y K) $ '(Lsyl anl @ Lsyl fg_segLen sg2))
+    (have 'nbt $ G -> pNat bt $ '(Lsyl anr pw))
+    (have 'nq $ G -> pNat q $ '(Lsyl ,(irt-pj 4 3) @ Lsyl fg_derPeak hder))
+    (have 'lq $ G -> ws_le (pAdd bt q) (pAdd bt P) $ '(mpbid (Lsyl fgb_ltR (sylc pAddS nbt hnP)) (fgl_ltAdd nbt nq hq)))
+    (have 'hle $ G -> ws_le (pAdd bt q) (fg_tb fn fp) $ '(fgl_leTr (sylc pAddNat nbt nq) (sylc pAddNat nbt hnP) lq hp))
+    (have 'act $ G -> fg_act M B D e R (seq_cons Y K) v ls fs u SP fp cp $
+      '(Lmpd (Lsyl fg_tysSet @ Lsyl fg_stkTys st2) @ Lmpd hR @ Lmpd hsp @ Lmpd sg2 @ Lmpd hle @ Lmpd (Lsyl fg_ctDer hder) @
+        Lmpd (Lsyl ,(irt-pj 5 3) pw) @ Lmpd (Lsyl ,(irt-pj 5 2) pw) @ Lmpd (Lsyl ,(irt-pj 5 1) pw) @ Lsyl fg_actI nfs))
+    (fresh '(Lmpd act @ Lmpd hrg @ Lmpd hwe @ Lmpd hd @ Lmpd hS @ Lmpd (Lsyl ws_natSet @ Lsyl anl @ Lsyl ,(irt-pj 4 1) hrg) @
+      Lmpd (Lsyl fg_stkSet st2) @ Lsyl fg_relI (Lsyl fgt_tySet hR))));
+
+--| `fg_relI` with the locals a class `V` (a set)
+theorem fgb_actV (M B D C K V V2 Ls Fs U Sp Fp Cp: class) (w: set):
+  $ V = V2 -> (fg_act M B D w C K V Ls Fs U Sp Fp Cp <-> fg_act M B D w C K V2 Ls Fs U Sp Fp Cp) $ =
+  (fresh (ws-cw '(fg_act M B D w C K V Ls Fs U Sp Fp Cp) 'V));
+theorem fg_relIV {ls fs u m fp cp w: set} (M B D S d C K Sp V: class):
+  $ ws_isSet C -> ws_isSet K -> ws_isSet Sp -> ws_isSet V -> S = ws_run C K V ls fs u m -> d = fe_cfg C Sp fp cp u w ->
+    fe_world word_V (fe_prog M) B w /\ fg_hr M m w -> fe_regs Sp fp cp u -> fg_act M B D w C K V ls fs u Sp fp cp -> fg_rel M B D S d $ =
+  (fresh '(exp @ exp @ exp @ exp @ exp @ exp @ exp @ exp @
+    Lmpd ,(irt-pj 9 1) @ sem_eexd @ exp @ Lmpd (Lsyl ,(irt-pj 9 2) anl) @ sem_eexd @ exp @
+    Lmpd (Lsyl ,(irt-pj 9 3) anll) @ sem_eexd @ exp @ Lmpd (Lsyl ,(irt-pj 9 4) an3l) @ sem_eexd @ exp @
+    Lmpd (mpbid (Lsyl fgb_actV (Lsyl Teqcom anr)) @ mpbid (Lsyl fgb_actSp (Lsyl Teqcom anlr)) @
+      mpbid (Lsyl fgb_actK (Lsyl Teqcom anllr)) @ mpbid (Lsyl fgb_actC (Lsyl Teqcom an3lr)) (Lsyl ,(irt-pj 9 9) an4l)) @
+    Lmpd (mpbid (Lsyl fgb_regsCong (Lsyl Teqcom anlr)) (Lsyl ,(irt-pj 9 8) an4l)) @
+    Lmpd (Lsyl ,(irt-pj 9 7) an4l) @
+    Lmpd (mEqTrd (Lsyl ,(irt-pj 9 6) an4l) @
+      mEqTrd (Lsyl fgb_cfgC (Lsyl Teqcom an3lr)) (Lsyl fgb_cfgSp (Lsyl Teqcom anlr))) @
+    Lsyl fgb_relI0 @ mEqTrd (Lsyl ,(irt-pj 9 5) an4l) @
+    ws_runEqd (Lsyl Teqcom an3lr) (Lsyl Teqcom anllr) (Lsyl Teqcom anr) (La1i mEqId) (La1i mEqId) (La1i mEqId) (La1i mEqId)));
+--| Close a step: frames, locals `V`, labels and operands `K` (types `A`) laid out in the new world `e`, the code `R`
+--| typed for `A` with peak `q` at most the old peak `P`: the state `S` runs at configuration `d`
+theorem fgb_close {ls fs u m fp cp e fn cb g z bt q: set} (G: wff ls fs u m fp cp e fn cb g z bt q)
+  (M B D S d R A K V P SP: class) (nfs: $ G -> ~ fs = mz $)
+  (hfc: $ G -> fg_fctx M B D e fs fn fp cb u $) (hlo: $ G -> fg_locs e (fg_lt fn) V fp $)
+  (hlc: $ G -> fg_lctx M D fn (fg_tb fn fp) (pAdd cb D) e cb (pAdd fp (ws_len (fg_lt fn))) ls g z cp bt $)
+  (hsg: $ G -> fg_seg e A K bt $) (nbt: $ G -> pNat bt $) (hwe: $ G -> fe_world word_V (fe_prog M) B e /\ fg_hr M m e $)
+  (hder: $ G -> fg_der (ws_funcs M) (fg_lt fn) (ws_results fn) D (ws_jdg g R A z q) $)
+  (hq: $ G -> ws_le q P $) (hnP: $ G -> pNat P $) (hp: $ G -> ws_le (pAdd bt P) (fg_tb fn fp) $)
+  (hR: $ G -> R e. fe_sub M $) (hS: $ G -> S = ws_run R K V ls fs u m $) (hV: $ G -> ws_isSet V $)
+  (hd: $ G -> d = fe_cfg R SP fp cp u e $) (hsp: $ G -> SP = pAdd bt (ws_len K) $)
+  (hrg: $ G -> fe_regs SP fp cp u $): $ G -> fg_rel M B D S d $ =
+  (focus
+    (have 'st $ G -> fg_stk A K $ '(Lsyl anl @ Lsyl fg_segLen hsg))
+    (have 'nq $ G -> pNat q $ '(Lsyl ,(irt-pj 4 3) @ Lsyl fg_derPeak hder))
+    (have 'lq $ G -> ws_le (pAdd bt q) (pAdd bt P) $ '(mpbid (Lsyl fgb_ltR (sylc pAddS nbt hnP)) (fgl_ltAdd nbt nq hq)))
+    (have 'hle $ G -> ws_le (pAdd bt q) (fg_tb fn fp) $ '(fgl_leTr (sylc pAddNat nbt nq) (sylc pAddNat nbt hnP) lq hp))
+    (have 'act $ G -> fg_act M B D e R K V ls fs u SP fp cp $
+      '(Lmpd (Lsyl fg_tysSet @ Lsyl fg_stkTys st) @ Lmpd hR @ Lmpd hsp @ Lmpd hsg @ Lmpd hle @ Lmpd (Lsyl fg_ctDer hder) @
+        Lmpd hlc @ Lmpd hlo @ Lmpd hfc @ Lsyl fg_actI nfs))
+    (fresh '(Lmpd act @ Lmpd hrg @ Lmpd hwe @ Lmpd hd @ Lmpd hS @ Lmpd hV @
+      Lmpd (Lsyl ws_natSet @ Lsyl anl @ Lsyl ,(irt-pj 4 1) hrg) @
+      Lmpd (Lsyl fg_stkSet st) @ Lsyl fg_relIV (Lsyl fgt_tySet hR))));
+--| `fgb_close` with a stack top `SP` that may mention the activation's variables (it is a 64-bit word)
+theorem fgb_close2 {ls fs u m fp cp e fn cb g z bt q: set} (G: wff ls fs u m fp cp e fn cb g z bt q)
+  (M B D S d R A K V P: class) (SP: class ls fs u m fp cp e fn cb g z bt q) (nfs: $ G -> ~ fs = mz $)
+  (hfc: $ G -> fg_fctx M B D e fs fn fp cb u $) (hlo: $ G -> fg_locs e (fg_lt fn) V fp $)
+  (hlc: $ G -> fg_lctx M D fn (fg_tb fn fp) (pAdd cb D) e cb (pAdd fp (ws_len (fg_lt fn))) ls g z cp bt $)
+  (hsg: $ G -> fg_seg e A K bt $) (nbt: $ G -> pNat bt $) (hwe: $ G -> fe_world word_V (fe_prog M) B e /\ fg_hr M m e $)
+  (hder: $ G -> fg_der (ws_funcs M) (fg_lt fn) (ws_results fn) D (ws_jdg g R A z q) $)
+  (hq: $ G -> ws_le q P $) (hnP: $ G -> pNat P $) (hp: $ G -> ws_le (pAdd bt P) (fg_tb fn fp) $)
+  (hR: $ G -> R e. fe_sub M $) (hS: $ G -> S = ws_run R K V ls fs u m $) (hV: $ G -> ws_isSet V $)
+  (hd: $ G -> d = fe_cfg R SP fp cp u e $) (hsp: $ G -> SP = pAdd bt (ws_len K) $)
+  (hrg: $ G -> fe_regs SP fp cp u $): $ G -> fg_rel M B D S d $ =
+  (fresh '(Lmpd (Lsyl ws_natSet @ Lsyl anl @ Lsyl ,(irt-pj 4 1) hrg) @ sem_eexd @ exp @
+    fgb_close (anwl nfs) (anwl hfc) (anwl hlo) (anwl hlc) (anwl hsg) (anwl nbt) (anwl hwe) (anwl hder) (anwl hq)
+      (anwl hnP) (anwl hp) (anwl hR) (anwl hS) (anwl hV)
+      (mEqTrd (anwl hd) (Lsyl fgb_cfgSp (Lsyl Teqcom anr))) (mEqTrd anr (anwl hsp))
+      (mpbid (Lsyl fgb_regsCong (Lsyl Teqcom anr)) (anwl hrg))));
+--| `fgb_pushV` with a stack top `SP` that may mention the activation's variables
+theorem fgb_pushV2 {ls fs u m fp cp e fn cb g z bt q: set} (G: wff ls fs u m fp cp e fn cb g z bt q)
+  (M B D S d R A K T Y P V: class) (SP: class ls fs u m fp cp e fn cb g z bt q) (w: set)
+  (hB: $ G -> pNat B $) (hres: $ G -> ws_tys (ws_results fn) $) (nfs: $ G -> ~ fs = mz $)
+  (hfc: $ G -> fg_fctx M B D w fs fn fp cb u $) (hlo: $ G -> fg_locs w (fg_lt fn) V fp $)
+  (hlc: $ G -> fg_lctx M D fn (fg_tb fn fp) (pAdd cb D) w cb (pAdd fp (ws_len (fg_lt fn))) ls g z cp bt $)
+  (hsg: $ G -> fg_seg w A K bt $) (hvt: $ G -> fg_vt T Y $)
+  (hup: $ G -> fe_up w fe_hOS (pAdd bt (ws_len K)) (fg_word T Y) e $) (hwe: $ G -> fe_world word_V (fe_prog M) B e /\ fg_hr M m e $)
+  (hder: $ G -> fg_der (ws_funcs M) (fg_lt fn) (ws_results fn) D (ws_jdg g R (seq_cons T A) z q) $)
+  (hq: $ G -> ws_le q P $) (hnP: $ G -> pNat P $) (hp: $ G -> ws_le (pAdd bt P) (fg_tb fn fp) $)
+  (hR: $ G -> R e. fe_sub M $) (hS: $ G -> S = ws_run R (seq_cons Y K) V ls fs u m $) (hV: $ G -> ws_isSet V $)
+  (hd: $ G -> d = fe_cfg R SP fp cp u e $) (hsp: $ G -> SP = pAdd bt (ws_len (seq_cons Y K)) $)
+  (hrg: $ G -> fe_regs SP fp cp u $): $ G -> fg_rel M B D S d $ =
+  (focus
+    (have 'pw $ G -> fg_fctx M B D e fs fn fp cb u /\ fg_locs e (fg_lt fn) V fp /\
+      fg_lctx M D fn (fg_tb fn fp) (pAdd cb D) e cb (pAdd fp (ws_len (fg_lt fn))) ls g z cp bt /\
+      fg_seg e (seq_cons T A) (seq_cons Y K) bt /\ pNat bt $ '(fgb_pushW hB hres hfc hlo hlc hsg hvt hup))
+    (refine '(fgb_close2 nfs (Lsyl ,(irt-pj 5 1) pw) (Lsyl ,(irt-pj 5 2) pw) (Lsyl ,(irt-pj 5 3) pw) (Lsyl ,(irt-pj 5 4) pw)
+      (Lsyl anr pw) hwe hder hq hnP hp hR hS hV hd hsp hrg)));
+--| `fgb_push` with the locals a class `V`
+theorem fgb_pushV {ls fs u m fp cp e fn cb g z bt q: set} (G: wff ls fs u m fp cp e fn cb g z bt q)
+  (M B D S d R A K T Y P SP V: class) (w: set)
+  (hB: $ G -> pNat B $) (hres: $ G -> ws_tys (ws_results fn) $) (nfs: $ G -> ~ fs = mz $)
+  (hfc: $ G -> fg_fctx M B D w fs fn fp cb u $) (hlo: $ G -> fg_locs w (fg_lt fn) V fp $)
+  (hlc: $ G -> fg_lctx M D fn (fg_tb fn fp) (pAdd cb D) w cb (pAdd fp (ws_len (fg_lt fn))) ls g z cp bt $)
+  (hsg: $ G -> fg_seg w A K bt $) (hvt: $ G -> fg_vt T Y $)
+  (hup: $ G -> fe_up w fe_hOS (pAdd bt (ws_len K)) (fg_word T Y) e $) (hwe: $ G -> fe_world word_V (fe_prog M) B e /\ fg_hr M m e $)
+  (hder: $ G -> fg_der (ws_funcs M) (fg_lt fn) (ws_results fn) D (ws_jdg g R (seq_cons T A) z q) $)
+  (hq: $ G -> ws_le q P $) (hnP: $ G -> pNat P $) (hp: $ G -> ws_le (pAdd bt P) (fg_tb fn fp) $)
+  (hR: $ G -> R e. fe_sub M $) (hS: $ G -> S = ws_run R (seq_cons Y K) V ls fs u m $) (hV: $ G -> ws_isSet V $)
+  (hd: $ G -> d = fe_cfg R SP fp cp u e $) (hsp: $ G -> SP = pAdd bt (ws_len (seq_cons Y K)) $)
+  (hrg: $ G -> fe_regs SP fp cp u $): $ G -> fg_rel M B D S d $ =
+  (focus
+    (have 'pw $ G -> fg_fctx M B D e fs fn fp cb u /\ fg_locs e (fg_lt fn) V fp /\
+      fg_lctx M D fn (fg_tb fn fp) (pAdd cb D) e cb (pAdd fp (ws_len (fg_lt fn))) ls g z cp bt /\
+      fg_seg e (seq_cons T A) (seq_cons Y K) bt /\ pNat bt $ '(fgb_pushW hB hres hfc hlo hlc hsg hvt hup))
+    (refine '(fgb_close nfs (Lsyl ,(irt-pj 5 1) pw) (Lsyl ,(irt-pj 5 2) pw) (Lsyl ,(irt-pj 5 3) pw) (Lsyl ,(irt-pj 5 4) pw)
+      (Lsyl anr pw) hwe hder hq hnP hp hR hS hV hd hsp hrg)));

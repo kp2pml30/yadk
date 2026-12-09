@@ -40,3 +40,15 @@ Brief: `.local/roadmap/tasks/R3.1.3-P2.md`. `stagefe.py` stages R2.2-zf.1b and R
 - 2026-12-09: `fe/memWorld.mm1`: initial heap constructor (`fem_initEx`), closed witnesses `fe_xMemWorld` (ws_xMod with
   tables and entry) and `fe_nfWorld` (non-fitting module, boot traps); root `p2.mm1` with the legacy milestone;
   `check.sh` extended (P2 strict normal/stripped, mm0-c, basis, 19 controls): OK
+
+- 2026-12-10 P3a: `fg_pagesNat` derives page-count naturality from the validator's upper bound, without an additional premise. `fg_ctLoad` / `fg_ctStore` recover the typed offset and continuation; `fgm_hrStore` relates the post-store heap to `ws_store1`, including untouched addresses
+- 2026-12-10 P3a: `fgd_cLoad` elaborated without a diagnostic in `logs/a-data2.log`. The hit uses the related byte as a fresh value witness for the stack update; the miss matches exit 1 to `ws_bounds` with the old memory
+- 2026-12-10 P3a: `fgd_cStore` closes both arms and `fgd_cMem` dispatches without an assumption. Strict CPU-6 `p3.mm1` compile exited 0 without warnings or errors (46.147 s; peak RSS 6,734,968 KiB; `logs/a-p3-final.log`)
+
+## P3b Replay
+
+- 2026-12-10 P3b: `logs/b-2.log` elaborates the call/return heap transport, both safety headlines, ranked termination and `fe_xMemOut8Gen` (inhabited budget-8 replay). Strict compile exits 1 solely on `fgd_cMem`; no P3b diagnostics
+- 2026-12-10 P3b: `logs/b-4.log` elaborates `fgxm_valid`, `fgxm_deep`, `fgxm_world`, the 10-edge source trace, and `fgxm_exit` via `fe_termGen`. The exit theorem has no premises. Only P3a's then-missing `fgd_cStore` prevents strict acceptance
+- 2026-12-10 P3b: `logs/b-source.log` verifies `fgxm_trace` and its stale-heap return control independently (`-W -s` and stock `mm0-c`, exit 0)
+- 2026-12-10 P3b: after P3a's store proof landed, `logs/b-6.log` records the full `p3.mm1` strict normal compile, exit 0, no warnings; 3 sorts, 1,211 terms/definitions and 5,581 axioms/theorems
+- 2026-12-10 P3b: full `MC_CPU=7 bash check.sh` prints `OK`; normal/stripped P3 certificates accepted by stock `mm0-c`, all 7 mutations rejected on both. Full P1–P3 gate 167.936 s, 6,735,300 KiB peak RSS (`logs/b-gate-3.log`)

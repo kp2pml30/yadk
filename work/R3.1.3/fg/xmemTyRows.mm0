@@ -1,0 +1,15 @@
+import "xmem.mm0";
+def fgxm_pairI: class = $ seq_cons mz ws_xI32 $;
+def fgxm_row (C A P O V Rc K U Q Fn: class): class = $ ws_pr (ws_jdg ws_xG0 C A ws_xI32 P) (ws_aux O V Rc K U Q mz Fn) $;
+def fgxm_r0: class = $ fgxm_row mz ws_xI32 fgxm_one mz mz mz bytes_empty mz mz mz $;
+def fgxm_r1: class = $ fgxm_row fgxm_check ws_xI32 fgxm_one ws_tLoad (ws_pr mz fgxm_last) mz bytes_empty ws_xI32 fgxm_one mz $;
+def fgxm_r2: class = $ fgxm_row fgxm_load ws_xI32 fgxm_one ws_tLoad ws_dtArg fgxm_check bytes_empty ws_xI32 fgxm_one mz $;
+def fgxm_r3: class = $ fgxm_row fgxm_call ws_xI32 fgxm_one ws_tCall fgxm_one fgxm_load bytes_empty ws_xI32 fgxm_one fgxm_f1 $;
+def fgxm_r4: class = $ fgxm_row fgxm_addr bytes_empty fgxm_one ws_tC32 fgxm_one fgxm_call bytes_empty ws_xI32 fgxm_one mz $;
+def fgxm_r5: class = $ fgxm_row fgxm_store fgxm_pairI fgxm_two ws_tStore ws_dtArg fgxm_addr bytes_empty bytes_empty fgxm_one mz $;
+def fgxm_r6: class = $ fgxm_row fgxm_val ws_xI32 fgxm_two ws_tC32 u1 fgxm_store ws_xI32 fgxm_pairI fgxm_two mz $;
+def fgxm_r7: class = $ fgxm_row fgxm_body bytes_empty fgxm_two ws_tC32 fgxm_one fgxm_val bytes_empty ws_xI32 fgxm_two mz $;
+def fgxm_r8: class = $ fgxm_row ws_xRet ws_xI32 fgxm_one ws_tRet mz mz bytes_empty mz mz mz $;
+def fgxm_r9: class = $ fgxm_row fgxm_helper bytes_empty fgxm_one ws_tGet mz ws_xRet bytes_empty ws_xI32 fgxm_one mz $;
+def fgxm_rows: class = $ seq_cons fgxm_r0 (seq_cons fgxm_r1 (seq_cons fgxm_r2 (seq_cons fgxm_r3 (seq_cons fgxm_r4
+  (seq_cons fgxm_r5 (seq_cons fgxm_r6 (seq_cons fgxm_r7 (seq_cons fgxm_r8 (seq_cons fgxm_r9 bytes_empty))))))))) $;

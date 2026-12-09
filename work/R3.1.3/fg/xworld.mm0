@@ -1,0 +1,4 @@
+import "xmem.mm0";
+import "xre.mm0";
+--| A memory entry and a world for the compiled helper fixture coexist
+theorem fgxm_world {c w: set}: $ E. c E. w (fe_world word_V (fe_prog fgxm_mod) fgxm_nine w /\ fe_mentry fgxm_mod ws_xArgs c w) $;

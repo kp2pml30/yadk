@@ -1,0 +1,19 @@
+import "progCong.mm1";
+import "../fe/xsim.mm1";
+
+--| Congruences in the program, bottom-up through the YAIR semantics (each registered for the next)
+do {
+  (def (fgx-reg name lem i) (insert! ws-cong-table name (list lem (list i))))
+};
+theorem fgx_reachPc (Pc Pc2: class) (c d: set): $ Pc = Pc2 -> (yReach Pc c d <-> yReach Pc2 c d) $ =
+  (fresh (ws-cw '(yReach Pc c d) 'Pc));
+do { (fgx-reg 'yReach 'fgx_reachPc 0) };
+theorem fgx_runPc (Pc Pc2: class) (c o: set): $ Pc = Pc2 -> (yRun Pc c o <-> yRun Pc2 c o) $ =
+  (fresh (ws-cw '(yRun Pc c o) 'Pc));
+theorem fgx_cellsP (V P P2 H E: class) (w: set): $ P = P2 -> (fe_cells V P H E w <-> fe_cells V P2 H E w) $ =
+  (fresh (ws-cw '(fe_cells V P H E w) 'P));
+do { (fgx-reg 'fe_cells 'fgx_cellsP 1) };
+theorem fgx_worldP (V P P2 B: class) (w: set): $ P = P2 -> (fe_world V P B w <-> fe_world V P2 B w) $ =
+  (fresh (ws-cw '(fe_world V P B w) 'P));
+theorem fgx_derF (F F2 L R D J: class): $ F = F2 -> (fg_der F L R D J <-> fg_der F2 L R D J) $ =
+  (fresh (ws-cw '(fg_der F L R D J) 'F));
