@@ -5,30 +5,31 @@
 
 The Lisp of YADK: a small language of our own, started from Owl Lisp at upstream commit
 #code{7ec11329b87c44834f6099ef2ba00a7e7f597ec4} and vendored in #code{ya-lisp/}; upstream is not tracked. The
-language is what this document lists. Paths below are relative to #code{ya-lisp/}. Items marked as pending in LD5 to
-LD8 are the target; the code does not do them yet
+language is what this document lists. Paths below are relative to #code{ya-lisp/}
 
 #section{Principles}
 	#list(style: "-")
 		#item
 			#strong{L0.1} The language is what is left after the cut, not R7RS-small minus removals: a feature that is not
-			listed here does not exist. R7RS-small names are kept where people know them, with the differences of L5
+			listed here does not exist. R7RS-small names are kept where people know them, with the differences of L4
 		#item
-			#strong{L0.2} Code runs literally: evaluation is eager and left to right, and each expression is evaluated
-			where it is written, once per time control reaches it. The compiler does no common subexpression elimination,
-			value numbering, hoisting or similar optimization
+			#strong{L0.2} Code runs literally: evaluation is eager and left to right, the operator of a call before its
+			operands, and each expression is evaluated where it is written, once per time control reaches it. The
+			compiler does no common subexpression elimination, value numbering, hoisting or similar optimization
 		#item
-			#strong{L0.3} Effects are values (L4): a procedure touches the outside world only through a value it
-			receives, ultimately from #code{main}. Code that receives no such value is pure: its result is a function of
-			its arguments
+			#strong{L0.3} Effects are values (L3): by design a procedure touches the outside world only through a value it
+			receives, ultimately from #code{main}, so code that receives no such value is pure. This is a convention the
+			language helps, not a guarantee it enforces (L3.6)
 		#item: #strong{L0.4} The meaning of a program is the meaning of its macro expansion; the only macros are #code{syntax-rules} and quasiquote
 		#item
-			#strong{L0.5} The implementation is a C VM running a bytecode image embedded in the binary; the compiler and
-			runtime are written in #code{ya-lisp} (LD6, LD7)
+			#strong{L0.5} The implementation is a C VM, #code{c/ovm.c} (842 lines) and #code{c/ovm.h}, for 64-bit
+			targets only, running a bytecode image embedded in the binary; the compiler and runtime are written in
+			#code{ya-lisp}. There are no threads and no Lisp-to-C backend
+		#item: #strong{L0.6} #code{ya-lisp} is untrusted (ELABORATOR.md E3.2): a bug in it can make a proof fail to build, never a false theorem
 
 #section{Reader}
 	#list(style: "-")
-		#item: #strong{L1.1} The reader is #code{owl/sexp.scm}
+		#item: #strong{L1.1} The reader is #code{owl/sexp.scm}; source text is UTF-8
 		#item
 			#strong{L1.2} Raw string (ADR16): #code{#"}, then any characters, then #code{"}
 			#list(style: "-")
@@ -53,6 +54,9 @@ LD8 are the target; the code does not do them yet
 			reads as the character #code{x} followed by #code{41}). #code{#!} reads the rest of its line as the datum
 			#code{(quote (hashbang "..."))}; #code{#n} and #code{#null} read as the empty list; a vector literal holding a
 			pair is an error outside quasiquote
+		#item
+			#strong{L1.9} A read error fails the load (L3.2) with #code{syntax error:}, a reason, the text of the
+			offending line and a caret under the position; the line number is not given (LD4)
 
 #section{Language}
 	#list(style: "-")
@@ -61,61 +65,103 @@ LD8 are the target; the code does not do them yet
 			#code{let} (named too), #code{let*}, #code{letrec}, #code{letrec*}, #code{let-values}, #code{let*-values},
 			#code{begin}, #code{cond}, #code{case}, #code{and}, #code{or}, #code{when}, #code{unless}, #code{do},
 			#code{case-lambda}, #code{quasiquote} with #code{unquote} and #code{unquote-splicing},
-			#code{define-syntax} with #code{syntax-rules}, #code{define-record-type} without modifiers (LD8),
-			#code{define-library}, #code{import}
+			#code{define-syntax} with #code{syntax-rules}, #code{define-record-type} without modifiers (at the top
+			level and in bodies), #code{define-library}, #code{import}
 		#item
 			#strong{L2.2} Data, all immutable: booleans, exact integers of any size, exact rationals, characters,
 			strings, symbols, pairs and lists, vectors, bytevectors, procedures, records. Nothing mutates a value: there is
-			no #code{set!}, #code{set-car!}, #code{vector-set!} or any other mutator
+			no working #code{set!}, #code{set-car!}, #code{vector-set!} or any other mutator (LD3)
 		#item
-			#strong{L2.3} The top level of a file is evaluated form by form, in order. A #code{define} binds its name for
-			the forms after it: a procedure cannot call one defined later, so mutually recursive procedures share 1
-			definition (#code{letrec} or internal #code{define}), and a second #code{define} of a name binds it anew for
-			later forms while earlier forms keep the old value
+			#strong{L2.3} The top level of a file is read and evaluated form by form, in order, so a read error after a
+			failing form is not reached. A #code{define} binds its name for the forms after it: a procedure cannot call
+			one defined later, so mutually recursive procedures share 1 definition (#code{letrec} or internal
+			#code{define}), and a second #code{define} of a name binds it anew for later forms while earlier forms keep the
+			old value
 		#item
 			#strong{L2.4} Procedures: the R7RS-small procedures of #code{(scheme base)}, #code{(scheme case-lambda)} and
-			#code{(scheme cxr)} that #code{ya-lisp} has, under their R7RS names; a name Owl only stubbed with a procedure
-			failing with #code{Implementation restriction} does not exist (LD6)
-		#item: #strong{L2.5} #code{call/cc} and #code{call-with-current-continuation}; there is no #code{dynamic-wind}
+			#code{(scheme cxr)} that #code{ya-lisp} implements, under their R7RS names, available without an import
+		#item: #strong{L2.5} #code{call/cc} and #code{call-with-current-continuation}
 		#item
-			#strong{L2.6} #code{(error message irritant ...)} stops the program: the message and irritants go to stderr
-			and the exit status is nonzero (LD5). A program cannot catch it (LD2)
+			#strong{L2.6} #code{(error message irritant ...)} stops the program: stderr gets #code{error: }, the message
+			as by #code{display}, and each irritant after a space as by #code{write} (a list is written as
+			#code{'(...)}); the exit status is 1. Errors of the VM, such as #code{(car 5)}, are reported the same way
+			(#code{error: car on non-pair 5}). A program cannot catch an error (LD2)
 		#item: #strong{L2.7} Proper tail calls
 		#item
-			#strong{L2.8} Libraries: #code{define-library} and #code{import} with the import sets #code{only},
-			#code{except}, #code{prefix} and #code{rename} (LD3). Every importable library is pure; the libraries
-			#code{ya-lisp} ships are those its compiler, runtime and #code{tools/} need (LD6)
+			#strong{L2.8} Libraries: #code{define-library}, and #code{import} with the import sets #code{only},
+			#code{except}, #code{prefix} and #code{rename}, as in R7RS. An import set is checked: naming a name the library
+			does not export, binding a name twice with #code{rename}, or a malformed set is an error. A library
+			#code{(a b)} not yet defined is loaded from #code{a/b.scm} relative to the directory of the program file,
+			whatever the working directory
 		#item
-			#strong{L2.9} Not in #code{ya-lisp}, though R7RS-small or Owl have them: #code{eval} and environments, the
-			REPL, threads and mailboxes, ports and every library that reads or writes the outside world, #code{include},
-			#code{dynamic-wind}, #code{make-parameter} and #code{parameterize}, #code{raise}, #code{guard} and the other
-			exception handlers, procedural macros, inexact numbers, and Owl's Lisp-to-C backend
+			#strong{L2.9} Libraries of the image a program can import: #code{(scheme base)}, #code{(scheme case-lambda)},
+			#code{(scheme complex)}, #code{(scheme cxr)}, #code{(ya sys)}, and #code{(owl alist)}, #code{(owl boolean)},
+			#code{(owl bytevector)}, #code{(owl char)}, #code{(owl core)}, #code{(owl eof)}, #code{(owl equal)},
+			#code{(owl ff)}, #code{(owl function)}, #code{(owl gensym)}, #code{(owl iff)}, #code{(owl lazy)},
+			#code{(owl lcd)}, #code{(owl list)}, #code{(owl list-extra)}, #code{(owl math)}, #code{(owl math complex)},
+			#code{(owl math extra)}, #code{(owl math integer)}, #code{(owl math rational)}, #code{(owl parse)},
+			#code{(owl proof)}, #code{(owl render)}, #code{(owl rlist)}, #code{(owl sexp)}, #code{(owl sort)},
+			#code{(owl string)}, #code{(owl symbol)}, #code{(owl syntax-rules)}, #code{(owl toplevel)},
+			#code{(owl tuple)}, #code{(owl unicode)}, #code{(owl vector)} (#code{user-library-names} in
+			#code{owl/ol.scm}). The default top level (#code{owl/toplevel.scm}) holds most of their names, among them
+			Owl's #code{read}, which parses a string (L4.12)
+		#item
+			#strong{L2.10} Limits: an object holds at most #code{2^24 - 1} words and a raw object, such as a bytevector,
+			at most #code{2^24 - 1} bytes (#code{FMAX} in #code{c/ovm.h}); a vector is a tree of such objects, so
+			it may be longer. Running out of memory prints #code{error: out of memory} and exits with status 1.
+			#code{make-bytevector} past the limit returns #code{#false} (LD5)
+		#item
+			#strong{L2.11} Not in #code{ya-lisp}, though R7RS-small or Owl have them: #code{eval} and environments, the
+			REPL, threads and mailboxes, ports, #code{include}, #code{dynamic-wind}, #code{make-parameter} and
+			#code{parameterize}, #code{raise}, #code{guard} and the other exception handlers, procedural macros,
+			inexact numbers, and Owl's #code{(owl io)}, #code{(owl sys)}, #code{(owl date)}, #code{(owl time)},
+			#code{(owl random)}, #code{(owl json)}, #code{(owl regex)}, #code{(owl digest)}, #code{define*},
+			#code{halt}, #code{set-ticker}, #code{set-memory-limit}. Several of the R7RS names stay bound to a stub that
+			fails (LD3)
 
 #section{Effects}
 	#list(style: "-")
 		#item
-			#strong{L3.1} A program is run as #code{ya-lisp FILE ARG ...}: the binary compiles #code{FILE}, which defines
-			#code{main}, and calls #code{(main sys)}. The exit status is set by #code{main}'s result or by
-			#code{exit} on #code{sys} (LD5)
-		#item
-			#strong{L3.2} #code{sys} is an ordinary value carrying the effectful procedures, like an object with virtual
-			functions; user code cannot build one, it only receives one from its caller and ultimately from
-			#code{main}. It carries (LD5)
+			#strong{L3.1} A program is run as #code{ya-lisp FILE [ARG ...]}: the binary loads #code{FILE}, then calls
+			its #code{main} with a #code{sys} value. #code{main} returns its exit status, an integer from 0 to 255
 			#list(style: "-")
-				#item: #code{fs}: read a whole file and write a whole file, as bytevectors, with string helpers on top that decode and encode strict UTF-8 (overlong forms, surrogates and code points past #code{U+10FFFF} are errors)
-				#item: the command-line arguments
-				#item: exit with a status
-				#item: later, an import resolver for #code{ya-elab} (LD1)
+				#item: no #code{FILE}: #code{usage: ya-lisp FILE [ARG ...]} on stderr, exit status 2
+				#item: #code{FILE} cannot be read: #code{error: cannot read FILE}, exit status 1
+				#item: #code{FILE} fails to load (a read error, a failed macro expansion, an unbound name, an import that fails): #code{error: cannot load FILE:} and the reason, exit status 1
+				#item: a top-level form raises an error: reported as in L2.6
+				#item: no procedure #code{main}: #code{error: FILE does not define a procedure main}, exit status 1
+				#item: any other result of #code{main}: #code{error: main returned a value that is not an exit status 0-255: V}, exit status 1
 		#item
-			#strong{L3.3} No library is effectful, so none can be imported to get an effect: #code{(owl sys)},
-			#code{(owl io)} and their kind do not exist. Code that needs files takes #code{fs}, or #code{sys}, as a
-			parameter
+			#strong{L3.2} #code{ya-lisp --bootstrap FILE [ARG ...]} is the compiler's build mode: #code{FILE} is loaded
+			with the bare kernel and no libraries, and its #code{main} gets the argument list. It is how the image is
+			rebuilt from #code{owl/ol.scm}, not a way to run programs
 		#item
-			#strong{L3.4} The 1 global effect is #code{debug-print}: it writes its argument to stderr, and the program
-			cannot observe that it did (LD5)
+			#strong{L3.3} #code{sys} is an ordinary value carrying the program's effects, like an object with virtual
+			functions; a program receives it from #code{main} and passes it, or the #code{fs} value taken from it, to
+			what needs it. #code{(ya sys)} (#code{ya/sys.scm}), also in the default top level, has
+			#list(style: "-")
+				#item: #code{(sys? x)}, #code{(fs? x)}
+				#item: #code{(command-line sys)}: #code{(FILE ARG ...)}, #code{FILE} as given on the command line
+				#item: #code{(exit sys status)}: ends the process with #code{status}, an integer from 0 to 255; anything else is an error
+				#item: #code{(write-stdout sys data)}, #code{(write-stderr sys data)}: #code{data} is a string (written as UTF-8), a bytevector or a list of bytes; the result is a boolean
+				#item: #code{(sys-fs sys)}: the #code{fs} value
+				#item: #code{(read-file fs path)}: the whole file as a bytevector; #code{#false} when it is missing, unreadable, a directory, longer than #code{2^24 - 1} bytes, or #code{path} holds a NUL
+				#item: #code{(write-file fs path data)}: writes the whole file, #code{data} a bytevector or a list of bytes; a boolean; a new file gets mode 666 minus the umask
+				#item: #code{(read-file-string fs path)}: the file decoded as strict UTF-8 (no overlong forms, surrogates or code points past #code{U+10FFFF}); #code{#false} when #code{read-file} gives #code{#false} or the bytes are not such UTF-8
+				#item: #code{(write-file-string fs path string)}: writes the string as UTF-8
+				#item: passing something other than a #code{sys} or #code{fs} value, a path that is not a string, or data of the wrong kind is an error
 		#item
-			#strong{L3.5} So a run is determined by its arguments and the files it reads: the same inputs give
-			byte-identical outputs, and an old state is just an old value
+			#strong{L3.4} No effectful library can be imported: #code{(owl io)}, #code{(owl sys)} and the other
+			libraries of the runtime are not in the list of L2.9, and the constructor of #code{sys} is not visible to
+			programs. A later import resolver for #code{ya-elab} goes on #code{sys} too (LD1)
+		#item
+			#strong{L3.5} #code{(debug-print x ...)} is the 1 global effect: it writes its arguments as by
+			#code{display}, with no separator, and a newline to stderr, ignores a failed write and returns #code{#true}
+		#item
+			#strong{L3.6} Purity is not enforced (ELABORATOR.md E3.2): programs see Owl's raw object procedures
+			#code{ref}, #code{set}, #code{mkt}, #code{bind}, #code{listuple}, #code{object->list} and the like, as the
+			macros of #code{(owl core)} expand to them, and with them can take a #code{sys} value apart or build one.
+			Hiding the effectful names is the whole protection. There are no threads, so no data races
 
 #section{Owl}
 	Where an R7RS-small name #code{ya-lisp} keeps differs from R7RS-small; each item names the file that shows it
@@ -155,30 +201,27 @@ LD8 are the target; the code does not do them yet
 			#strong{L4.11} #code{define-values} takes a proper list of names; dotted formals such as #code{(a . b)} fail
 			to expand (#code{owl/core.scm})
 		#item
-			#strong{L4.12} #code{(rename LIB (a x))} binds neither #code{x} nor #code{a} nor any other name of
-			#code{LIB}, while R7RS binds #code{x} and keeps the other names: #code{import-set->library} in
-			#code{owl/repl.scm} keeps only renamed names, under the rest of their pair #code{(x)}, which is a list and not
-			a symbol (LD3)
+			#strong{L4.12} #code{read} takes a string, not a port, and returns its first datum; text that does not
+			parse is an error (#code{owl/sexp.scm})
 
 #section{Open}
 	#list(style: "-")
-		#item: #strong{LD1} The import resolver #code{main} passes to #code{ya-elab} (ELABORATOR.md ED2); settled with #code{ya-elab}
+		#item: #strong{LD1} The import resolver #code{sys} is to carry for #code{ya-elab} (ELABORATOR.md ED2); settled with #code{ya-elab}
 		#item
 			#strong{LD2} Whether the language needs a way to catch an error, or every error is a value from the start
 			(ELABORATOR.md E7.1)
-		#item: #strong{LD3} #code{rename} is to get R7RS meaning (L4.12); no stage of E8.2b does it yet
 		#item
-			#strong{LD5} Pending stage 2 of E8.2b: today a program is the forms of #code{FILE} evaluated in order, with
-			no #code{main} called; effects come from Owl's default top level (#code{print}, ports) and importable
-			libraries such as #code{(owl io)} and #code{(owl sys)}, which #code{tools/driver.scm} wraps; there is no
-			#code{sys} and no #code{debug-print}; threads, mailboxes and the REPL exist. #code{error} already writes to
-			stderr and exits with status 126 (L2.6, L3.1 to L3.4). The procedure names of #code{sys} are set there
-		#item
-			#strong{LD6} Pending stage 3 of E8.2b: today the failing #code{(scheme ...)} stubs, the Lisp-to-C backend
-			(#code{owl/eval/cgen.scm}) and libraries such as date, time, random, json, regex and digest are still in the
-			tree (L0.5, L2.4, L2.8)
-		#item: #strong{LD7} Pending stage 4 of E8.2b: the VM, #code{c/_vm.c}, is 1,693 lines against a target of about 1k (L0.5)
-		#item
-			#strong{LD8} Pending stage 3 of E8.2b: the top level binds #code{define-record-type} to a failing stub; the
-			working macro is the one of #code{owl/core.scm}, reached with #code{(import (only (owl core)
-			define-record-type))}
+			#strong{LD3} #code{scheme/base.scm} still binds these names to procedures that fail with
+			#code{Implementation restriction}, so they look defined but are not in the language:
+			#code{with-exception-handler}, #code{vector-set!}, #code{vector-for-each}, #code{vector-fill!},
+			#code{vector-copy!}, #code{vector-copy}, #code{vector-append}, #code{vector->string}, #code{utf8->string},
+			#code{string-set!}, #code{string-fill!}, #code{string-copy!}, #code{string->vector}, #code{string->utf8},
+			#code{set-cdr!}, #code{set-car!}, #code{set!}, #code{raise-continuable}, #code{raise}, #code{parameterize},
+			#code{make-parameter}, #code{list-set!}, #code{letrec-syntax}, #code{let-syntax}, #code{include-ci},
+			#code{include}, #code{guard}, #code{floor/}, #code{floor-quotient}, #code{error-object?},
+			#code{error-object-message}, #code{error-object-irritants}, #code{dynamic-wind}, #code{bytevector-u8-set!},
+			#code{bytevector-copy!}. As procedures, #code{(set! x 2)} evaluates #code{x} and fails at run time, not at
+			load time. To delete; whether #code{vector-copy}, #code{vector-append}, #code{vector-for-each},
+			#code{string->utf8}, #code{utf8->string} and #code{floor/} get real definitions is open
+		#item: #strong{LD4} Syntax errors do not give the line number (L1.9)
+		#item: #strong{LD5} #code{make-bytevector} past the size limit returns #code{#false} instead of failing (L2.10)
