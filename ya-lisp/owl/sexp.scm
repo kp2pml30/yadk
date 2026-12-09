@@ -235,10 +235,6 @@
          (get-one-of!
             (get-byte-if is-space?)
             (get-parses
-               ((skip (get-imm #\;))
-                (skip get-rest-of-line))
-               #\space)
-            (get-parses
                ((skip get-hash)
                 (comment
                   (get-either get-hash-comment

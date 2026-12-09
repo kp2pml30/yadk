@@ -19,5 +19,7 @@ reject() {
 reject $'#\tignored\n42' $'  #\t\n  ^\n'
 reject '#"unclosed' $'  #"unclosed\n    ^\n'
 reject '1 #;2 3' $'  1 #;\n    ^\n'
-# A ; comment needs a newline; a carriage return does not end it
-reject $'1 ; a\rb' $'  1 ; a\rb\n        ^\n'
+# `;` is not a comment and cannot start or continue a symbol
+reject $'1 ; a\n2' $'  1 ;\n    ^\n'
+reject 'a;b' $'  a;\n   ^\n'
+reject ';' $'  ;\n  ^\n'

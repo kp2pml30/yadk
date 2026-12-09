@@ -19,7 +19,10 @@
 # `#` cannot continue a symbol, so it ends one and starts a comment
 (check (read-ll "a# b") '(a))
 (check (read-ll "(a# b\n c)") '((a c)))
-# A # comment ends at a carriage return, a ; comment only at a newline
+# A # comment ends at a carriage return
 (check (read-ll "# a\rb") '(b))
-(check (read-ll "; a\rb\n") '())
+# `;` is not a comment, but it is still data
+(check (list #\; ";" '|;| (read-ll "#\";\"")) (list 59 (list->string '(59)) (string->symbol ";") '(";")))
+(check (read-ll "\"a;b\" # c;d") '("a;b"))
+(check (read-ll "#| ; |# 1") '(1))
 (print "reader OK")

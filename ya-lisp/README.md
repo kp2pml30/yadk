@@ -3,8 +3,10 @@
 This directory vendors the full [Owl Lisp](https://gitlab.com/owl-lisp/owl)
 source tree, tests and bootstrap image at `7ec11329b87c44834f6099ef2ba00a7e7f597ec4`.
 The [MIT notice](../licenses/owl.txt) applies to the upstream code.
-Our changes to upstream files: `owl/sexp.scm` (raw strings, `#` comments) and
-`owl/repl.scm` (loading a missing file fails outside the REPL). Ours alone:
+Our changes to upstream files: `owl/sexp.scm` (raw strings, `#` comments, `;`
+is a read error), `owl/repl.scm` (loading a missing file fails outside the
+REPL), `#` comments instead of `;` in every Lisp file, and `fasl/init.fasl`
+rebuilt from this tree. Ours alone:
 `check.sh`, `regression/` and this header.
 
 Build with `nix build .#ya-lisp` from the repository root. The seed compiles

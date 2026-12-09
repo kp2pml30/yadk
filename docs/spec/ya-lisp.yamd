@@ -5,7 +5,7 @@
 
 The Lisp of YADK: a small language of our own, started from Owl Lisp at upstream commit
 #code{7ec11329b87c44834f6099ef2ba00a7e7f597ec4} and vendored in #code{ya-lisp/}; upstream is not tracked. The
-language is what this document lists. Paths below are relative to #code{ya-lisp/}. Items marked as pending in LD4 to
+language is what this document lists. Paths below are relative to #code{ya-lisp/}. Items marked as pending in LD5 to
 LD8 are the target; the code does not do them yet
 
 #section{Principles}
@@ -41,7 +41,7 @@ LD8 are the target; the code does not do them yet
 			before it: #code{foo# x} reads #code{foo}, then a comment
 		#item: #strong{L1.4} #code{#} followed by a tab does not start a comment and is a read error
 		#item: #strong{L1.5} Block comment: #code{#|} to the next #code{|#}
-		#item: #strong{L1.6} #code{;} is not a comment; outside strings, raw strings and character literals it is a read error (LD4)
+		#item: #strong{L1.6} #code{;} is not a comment; outside strings, raw strings, #code{|symbols|}, character literals and comments it is a read error
 		#item
 			#strong{L1.7} Other syntax: #code{#t}, #code{#f}, #code{#true}, #code{#false}, characters such as
 			#code{#\a} and #code{#\space}, #code{#x10} and the other radix prefixes, #code{#(...)} vectors,
@@ -167,9 +167,6 @@ LD8 are the target; the code does not do them yet
 			#strong{LD2} Whether the language needs a way to catch an error, or every error is a value from the start
 			(ELABORATOR.md E7.1)
 		#item: #strong{LD3} #code{rename} is to get R7RS meaning (L4.12); no stage of E8.2b does it yet
-		#item
-			#strong{LD4} Pending stage 1 of E8.2b: today #code{;} still starts a comment that ends only at a newline,
-			and the sources still use #code{;} comments (L1.6)
 		#item
 			#strong{LD5} Pending stage 2 of E8.2b: today a program is the forms of #code{FILE} evaluated in order, with
 			no #code{main} called; effects come from Owl's default top level (#code{print}, ports) and importable
