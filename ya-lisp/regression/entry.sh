@@ -170,6 +170,35 @@ for shadow in '(define-syntax *kernel* (syntax-rules () ((_) 1)))' '(import (ren
 (define (main sys) (f) 0)"
 done
 
+# Primitives the compiler cannot emit fail at compile time, and the VM checks what it runs
+check lets-mkt 1 "error: The number of names does not match the values of 'mkt" \
+	'(define (main sys) (debug-print (lets ((a b (tuple 1 2))) b)) 0)'
+check lets-cons 1 'error: returning 1 instead of 2 values:*' \
+	'(define (main sys) (debug-print (lets ((a b (cons 1 2))) b)) 0)'
+check lets-values 0 '2' '(define (main sys) (debug-print (lets ((a b (values 1 2))) b)) 0)'
+check lets-call 1 'error: returning 1 instead of 2 values:*' \
+	'(define (main sys) (lets ((a b (car (list 1)))) (debug-print b)) 0)'
+fields() {
+	local n=$1 out=
+	while ((n--)); do out+=' x'; done
+	printf '%s' "$out"
+}
+check mkt-256 0 '257' "(define (f x) (tuple$(fields 256))) (define (main sys) (debug-print (size (f 1))) 0)"
+check mkt-257 1 'error: mkt makes objects of 1-256 fields, not 257' \
+	"(define (f x) (tuple$(fields 257))) (define (main sys) (debug-print (size (f 1))) 0)"
+for type in 300 -1 16 17 18 "'a" 'x'; do
+	check mkt-type 1 'error: mkt needs a literal type 0-63 that is not code or a procedure' \
+		"(define (g x) (mkt $type 1 2)) (define (main sys) (debug-print (g 2)) 0)"
+done
+check mkt-record 0 '#true' "(define (main sys) (debug-print (record? (mkt type-record 'p 1))) 0)"
+check set-procedure 0 '(#false #false)' \
+	'(define (f x) (λ () x)) (define (main sys) (debug-print (list (set (f 1) 2 5) (set car 1 1))) 0)'
+check hidden-listuple 1 "*What is 'listuple'?*" "(define (main sys) (listuple 17 1 (list 1)))"
+check var-args 1 'error: f was called with 1 instead of at least 2 arguments' \
+	'(define (f a b . c) c) (define (main sys) (f 1) 0)'
+check bind-size 1 'error: bind: not a tuple of 2 fields: #\[1 2 3\]' \
+	'(define (g t) (lets ((a b t)) a)) (define (main sys) (debug-print (g (tuple 1 2 3))) 0)'
+
 # Bytevector procedures check their arguments
 for expression in '(bytevector-u8-ref exit 1)' '(bytevector-copy exit 0 1)' '(bytevector->list exit)'; do
 	check bytevector-arg 1 'error: not a *' "(define (main sys) $expression)"

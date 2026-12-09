@@ -67,6 +67,7 @@
       len
 
       opcode-arity-ok?
+      opcode-results-ok?
 
    )
 
@@ -671,6 +672,12 @@
                   ((eq? in 'any) #true)
                   (else #false)))))
 
+      # whether a primop gives n values; bind gives any number
+      (define (opcode-results-ok? op n)
+         (bind (opcode->primop op)
+            (λ (name op in out fn)
+               (or (not out) (eq? out n)))))
+
       (define call/cc
          ('_sans_cps
             (λ (k f) (f k (lambda (_ a) (k a))))))
@@ -707,25 +714,14 @@
       (define (object-size obj)
          (or (size obj) 0))
 
-      # non-primop instructions that can report errors
-      (define (instruction-name op)
-         (cond
-            ((eq? op 32) 'bind)
-            ((eq? op 50) 'run)
-            ((eq? op 60) 'arity-error)
-            ((eq? op 57) 'variable-arity-error)
-            (else #false)))
-
       (define (primop-name pop)
-         (let ((pop (fxand pop 63))) # ignore top bits which sometimes have further data
-            (or (instruction-name pop)
-               (let loop ((primops primops))
-                  (cond
-                     ((null? primops) pop)
-                     ((eq? pop (ref (car primops) 2))
-                        (ref (car primops) 1))
-                     (else
-                        (loop (cdr primops))))))))
+         (let loop ((primops primops))
+            (cond
+               ((null? primops) pop)
+               ((eq? pop (ref (car primops) 2))
+                  (ref (car primops) 1))
+               (else
+                  (loop (cdr primops))))))
 
       (define (read-object obj pos lst)
          (lets ((pos _ (fx- pos 1)))

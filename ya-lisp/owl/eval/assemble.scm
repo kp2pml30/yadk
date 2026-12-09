@@ -121,8 +121,10 @@ friendliness the bytecode is interned, just like we do with symbols.
                      (ilist op a b tl))))
             ((prim op args to more)
                (cond
-                  # fixme: handle mk differently, this was supposed to be a temp hack
+                  # mkt, the type in the low byte: mkt type size-1 field ... to
                   ((> op #xff)
+                     (if (not (and (fixnum? to) (<= 1 (length args) 256)))
+                        (fail (list "Bad mkt: " (length args) "fields to" to)))
                      (output-code op
                         (cons (length (cdr args)) # tuple size
                            (cons (car args) # type
@@ -231,6 +233,8 @@ friendliness the bytecode is interned, just like we do with symbols.
                          (len (length bytes)))
                         (if (> len #xffff)
                            (error "too much bytecode: " len))
+                        (if (not (every (λ (b) (and (fixnum? b) (<= 0 b 255))) bytes))
+                           (fail (list "not a byte in " bytes)))
                         # drop instructions 2 and 25 after conversion
                         (bytes->bytecode
                            (if fixed?

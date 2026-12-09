@@ -222,14 +222,24 @@ after which the number of VM registers could be reduced.
                      (cdr formals)
                      (cons this taken))))))
 
-      # fixme: mkt chugs the type to the instruction
+      # a literal type mkt may give: procedures and code come only from the compiler
+      (define (mkt-type node)
+         (and (eq? (ref node 1) 'value)
+            (let ((type (value-of node)))
+               (and (fixnum? type) (<= 0 type 63) (not (<= type-bytecode type type-clos))
+                  type))))
+
+      # mkt carries its type in the instruction
       (define (rtl-primitive regs op formals args cont)
-         (if (eq? op 23) # generalize this later. mkt is not a safe instruction!
-            (if (null? args)
-               (error "rtl-primitive: no type for mkt" args)
-               (rtl-primitive regs
-                  (fxior (<< op 8) (band (value-of (car args)) #xff))
-                  formals (cdr args) cont))
+         (if (eq? op 23)
+            (cond
+               ((or (null? args) (not (mkt-type (car args))))
+                  (error "mkt needs a literal type 0-63 that is not code or a procedure"))
+               ((not (<= 1 (length (cdr args)) 256))
+                  (error "mkt makes objects of 1-256 fields, not" (length (cdr args))))
+               (else
+                  (rtl-primitive regs (fxior (<< op 8) (mkt-type (car args)))
+                     formals (cdr args) cont)))
             (rtl-args regs args
                (λ (regs args)
                   # args = input registers
@@ -447,12 +457,16 @@ after which the number of VM registers could be reduced.
                   (if op
                      (tuple-case (car rands)
                         ((lambda-var fixed? formals body)
-                           (if (and fixed? (opcode-arity-ok? op (length (cdr rands))))
-                              (rtl-primitive regs op formals (cdr rands)
-                                 (C rtl-any body))
-                              # fixme: should be a way to show just parts of AST nodes, which may look odd
-                              (error "Bad number of arguments for primitive: "
-                                 (list 'op (primop-name op) 'got (length (cdr rands)) 'arguments))))
+                           (cond
+                              ((not (and fixed? (opcode-arity-ok? op (length (cdr rands)))))
+                                 (error "Bad number of arguments for primitive: "
+                                    (list 'op (primop-name op) 'got (length (cdr rands)) 'arguments)))
+                              ((not (opcode-results-ok? op (length formals)))
+                                 (error "The number of names does not match the values of"
+                                    (primop-name op)))
+                              (else
+                                 (rtl-primitive regs op formals (cdr rands)
+                                    (C rtl-any body)))))
                         (else
                            (error "bad primitive args: " rands)))
                      (tuple-case rator

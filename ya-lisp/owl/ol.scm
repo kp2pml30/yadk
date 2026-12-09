@@ -74,10 +74,10 @@ accidental dependencies.
      (ya sys)))
 
 # Names user code does not get: the system primitive, the runtime, the sys constructor and making
-# raw objects of any type. ref, mkt, bind and the like stay, as the macros of (owl core) expand to
-# them by name.
+# raw objects or procedures of any type. ref, mkt, bind and the like stay, as the macros of (owl core)
+# expand to them by name; the compiler refuses mkt of code and procedures.
 (define hidden-names
-   '(primops sys sys-prim run make-sys raw create-type))
+   '(primops sys sys-prim run make-sys raw listuple create-type))
 
 (define (visible env)
    (env-fold

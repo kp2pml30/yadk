@@ -257,6 +257,8 @@ defines operations on the environment structure used by the compiler.
                       (r1 (cadr regs))
                       (args (cdddr regs)))
                      (cond
+                        ((eq? required 0) # see bind and mkt in core
+                           (str (find-name env fn r1) " is an operator, not a value"))
                         ((null? args)
                            "arity error with no arguments")
                         ((function? (car args))
@@ -268,16 +270,32 @@ defines operations on the environment structure used by the compiler.
                         (else
                            (str "returning " given " instead of " required " values:"
                               (render-arguments args)))))))
+            ((57)
+               (lets ((needed given r1 b))
+                  (str (find-name env a r1) " was called with " (- given 1) " instead of at least "
+                     (- needed 1) " arguments")))
             ((0)
                (str "bad call: operator " (bounded-render a)))
+            ((259)
+               (str "bad call: no code in " (bounded-render a)))
             ((105)
                (str "car on non-pair " (bounded-render a)))
             ((169)
                (str "cdr on non-pair " (bounded-render a)))
+            ((32)
+               (str "bind: not a tuple of " b " fields: " (bounded-render a)))
+            ((35)
+               (str "listuple: bad type, size or list: " (bounded-render a)))
+            ((59)
+               (str "raw: bad type " (bounded-render a)))
+            ((26)
+               "fxqr: division by zero")
+            ((58)
+               (str "fx>>: shift by more than 24 bits: " (bounded-render a)))
             ((256)
                (str "unimplemented opcode " a))
             (else
-               (str (primop-name opcode) " failed on " (bounded-render a) " " (bounded-render b)))))
+               (str "VM error " opcode " on " (bounded-render a) " " (bounded-render b)))))
 
       # ff of wrapper-fn → opcode
       (define prim-opcodes
@@ -301,6 +319,8 @@ defines operations on the environment structure used by the compiler.
             ((not (bytecode? val)) #false)
             ((equal? val mkt) 23) # by bytes, see core
             ((equal? val bind) 32)
+            ((equal? val (raw '(60 0 23) type-bytecode)) 23)
+            ((equal? val (raw '(60 0 32) type-bytecode)) 32)
             (else #false)))
 
       # only special forms supported by the compiler, no primops etc
