@@ -99,7 +99,6 @@
 
 		(define (set-assoc name prec rassoc)
 			(lambda (env)
-				# a let, not (eq? old (if ...)): ya-lisp's CPS miscompiles an if operand of eq? in a test
 				(let ((old (field-get env 'assoc prec)) (dir (if rassoc 'right 'left)))
 					(cond
 						((not old) (field-put env 'assoc prec dir))
