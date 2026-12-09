@@ -30,7 +30,8 @@ by fixnums.
       list->bytevector)
 
    (import
-      (owl core))
+      (owl core)
+      (only (owl syscall) error))
 
    (begin
 
@@ -45,13 +46,23 @@ by fixnums.
 
       (define bytevector-length sizeb)
 
-      (define bytevector-u8-ref ref)
+      # the raw primitives also take apart closures and code
+      (define (check vec)
+         (if (bytevector? vec)
+            vec
+            (error "not a bytevector:" vec)))
 
-      (define (bytevector-copy->list vec top end tail)
+      (define (bytevector-u8-ref vec pos)
+         (ref (check vec) pos))
+
+      (define (copy->list vec top end tail)
          (if (lesser? top end)
             (lets ((end _ (fx- end 1)))
-               (bytevector-copy->list vec top end (cons (ref vec end) tail)))
+               (copy->list vec top end (cons (ref vec end) tail)))
             tail))
+
+      (define (bytevector-copy->list vec top end tail)
+         (copy->list (check vec) top end tail))
 
       (define (bytevector-concatenate->list lst)
          (if (null? lst)

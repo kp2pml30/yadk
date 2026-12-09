@@ -58,78 +58,63 @@ accidental dependencies.
    (owl port)
    (prefix (owl io) io-)
    (owl toplevel)
-   (ya sys))
-
+   (ya sys)
+   (ya user))
 (define *features*
    '(ya-lisp owl-lisp r7rs exact-closed ratios exact-complex full-unicode immutable unix))
 
 # Libraries user code can import; the effectful and compiler ones are not among them
 (define user-library-names
-   '((owl alist) (owl boolean) (owl bytevector) (owl char) (owl core) (owl digest) (owl eof)
-     (owl equal) (owl ff) (owl function) (owl gensym) (owl iff) (owl json) (owl lazy) (owl list)
+   '((owl alist) (owl boolean) (owl bytevector) (owl char) (owl core) (owl eof)
+     (owl equal) (owl ff) (owl function) (owl gensym) (owl iff) (owl lazy) (owl lcd) (owl list)
      (owl list-extra) (owl math) (owl math complex) (owl math extra) (owl math integer)
-     (owl math rational) (owl parse) (owl proof) (owl random) (owl regex) (owl render) (owl rlist)
+     (owl math rational) (owl parse) (owl proof) (owl render) (owl rlist)
      (owl sexp) (owl sort) (owl string) (owl symbol) (owl syntax-rules) (owl toplevel) (owl tuple)
      (owl unicode) (owl vector)
      (scheme base) (scheme case-lambda) (scheme complex) (scheme cxr)
      (ya sys)))
 
-# Names hidden from user code in every library and in the kernel: they reach the VM's
-# system primitive, make code, or construct sys
-(define hidden-names
-   '(primops run set-ticker halt set-memory-limit get-memory-limit make-sys
-     sys sys-prim raw))
-
-(define (hide env)
-   (env-keep env (λ (name) (if (memq name hidden-names) #false name))))
-
-(define (env-set-all env bindings)
-   (fold (λ (env pair) (env-set env (car pair) (cdr pair))) env bindings))
-
-(define user-kernel (hide *owl-kernel*))
+(define user-kernel (guard-environment *owl-kernel*))
 
 (define user-libraries
    (fold
       (λ (out lib)
          (if (member (car lib) user-library-names)
-            (cons (cons (car lib) (hide (cdr lib))) out)
+            (cons (cons (car lib) (guard-environment (cdr lib))) out)
             out))
       #n *libraries*))
 
 (define user-environment
    (bind-toplevel
-      (env-set-all
+      (env-set
          (env-fold env-put-raw user-kernel (cdr (assoc '(owl toplevel) user-libraries)))
-         (list
-            (cons '*libraries* user-libraries)
-            (cons '*include-dirs* '("."))
-            (cons '*features* *features*)
-            (cons '*kernel* user-kernel)))))
+         library-key user-libraries)))
 
 # for --bootstrap: no libraries, so they load from source, and the full kernel
 (define system-environment
-   (bind-toplevel
-      (env-set-all *owl-kernel*
-         (list
-            (cons '*libraries* #n)
-            (cons '*include-dirs* '("."))
-            (cons '*features* *features*)))))
+   (bind-toplevel (env-set *owl-kernel* library-key #n)))
 
 (define usage "usage: ya-lisp FILE [ARG ...]")
 
-(define (exit-status? x)
-   (and (fixnum? x) (< -1 x) (< x 256)))
+# "a/b/c.scm" → "a/b", "c.scm" → "."
+(define (directory-of path)
+   (let loop ((cs (reverse (string->list path))))
+      (cond
+         ((null? cs) ".")
+         ((eq? (car cs) #\/)
+            (if (null? (cdr cs)) "/" (list->string (reverse (cdr cs)))))
+         (else (loop (cdr cs))))))
 
-# load path in env and call its main with (main-argument (path . args))
-(define (run-file env path args main-argument)
-   (success (load-file env path)
+# load path with loader in env and call its main with (main-argument (path . args))
+(define (run-file loader env path args main-argument)
+   (success (load-file loader env path)
       ((ok value env)
          (let ((main (env-get env 'main #false)))
             (if (function? main)
                (begin
                   (syscall-names env)
                   (let ((status (main (main-argument (cons path args)))))
-                     (if (exit-status? status)
+                     (if (io-exit-status? status)
                         (io-exit-process status)
                         (exit-on-error "main returned a value that is not an exit status 0-255:" (list status)))))
                (exit-on-error (string-append path " does not define a procedure main") #n))))
@@ -149,9 +134,11 @@ accidental dependencies.
                (begin
                   (io-print-to stderr "usage: ya-lisp --bootstrap FILE [ARG ...]")
                   (io-exit-process 2))
-               (run-file system-environment (cadr args) (cddr args) self)))
+               (run-file (make-loader *owl-kernel* *features* ".")
+                  system-environment (cadr args) (cddr args) self)))
          (else
-            (run-file user-environment (car args) (cdr args) make-sys)))))
+            (run-file (make-loader user-kernel *features* (directory-of (car args)))
+               user-environment (car args) (cdr args) make-sys)))))
 
 (define (heap-entry symbol-list)
    (λ (codes)

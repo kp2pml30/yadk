@@ -3,14 +3,20 @@ Loading
 
 Reads source files, evaluates their forms in order and keeps the library
 machinery: define-library, import with only, except, prefix and rename,
-include, cond-expand, and loading a library from its source file when it is
-first imported.
+cond-expand, and loading a library from its source file when it is first
+imported.
+
+A loader is a kernel, a list of features and a root directory, closed over
+rather than looked up in an environment, as user code can bind any name there.
+A library is defined in an environment made from the kernel and is loaded from
+ROOT/a/b.scm when (a b) is imported and not yet defined.
 |#
 
 (define-library (owl load)
 
    (export
-      load-file           # env path → (ok value env) | (fail reason)
+      make-loader         # kernel features root → loader
+      load-file           # loader env path → (ok value env) | (fail reason)
       print-load-error    # reason → bool, to stderr
       bind-toplevel
       library-key
@@ -33,7 +39,7 @@ first imported.
       (owl symbol)
       (owl math integer)
       (owl syntax-rules)
-      (only (owl parse) report-syntax-error syntax-error?)
+      (only (owl parse) syntax-error-lines syntax-error?)
       (owl function)
       (owl lazy)
       (owl macro)
@@ -55,9 +61,15 @@ first imported.
 
       (define (? x) #true)
 
-      (define library-key '*libraries*)     # list of loaded libraries
-      (define features-key '*features*)     # list of implementation feature symbols
-      (define includes-key '*include-dirs*) # paths where to try to load includes from
+      (define library-key '*libraries*) # ((name . env) ...), the loaded libraries
+
+      # load-exps is defined last, so it is carried along with the settings
+      (define (make-loader kernel features root)
+         (tuple kernel features root))
+
+      (define (loader-kernel ld) (ref ld 1))
+      (define (loader-features ld) (ref ld 2))
+      (define (loader-root ld) (ref ld 3))
 
       (define definition?
          (H match (list '_define symbol? ?)))
@@ -68,7 +80,8 @@ first imported.
       (define multi-definition?
          (H match (list '_define list? ?)))
 
-      # a list ending in a list prints the latter on the next line, indented
+      # a list ending in a list prints the latter on the next line, indented, and so do
+      # the lines of a string after its first
       (define (print-load-error lst)
          (define (nested? lst)
             (and (pair? lst) (null? (cdr lst)) (list? (car lst))))
@@ -79,22 +92,33 @@ first imported.
                      (let ((ind (+ ind 2)))
                         (append (make-list ind 32) (format-error (car lst) ind)))))
                ((pair? lst)
-                  (render (car lst)
+                  (foldr
+                     (λ (b tl) (if (eq? b 10) (cons 10 (append (make-list ind 32) tl)) (cons b tl)))
                      (if (or (null? (cdr lst)) (nested? (cdr lst)))
                         (format-error (cdr lst) ind)
-                        (cons 32 (format-error (cdr lst) ind)))))
+                        (cons 32 (format-error (cdr lst) ind)))
+                     (render (car lst) #n)))
                ((null? lst) '(10))
                (else (render lst '(10)))))
          (write-bytes stderr
             (format-error lst 0)))
 
+      # syntax error → reason, the failing line and a caret under the failure
+      (define (syntax-error-reason e)
+         (let ((lines (syntax-error-lines e)))
+            (list "syntax error:" (car lines)
+               (list (string-append (cadr lines) (string-append "\n" (caddr lines)))))))
+
       # (byte ...) → (sexp ...), syntax errors included as values
       (define (bytes->sexps bytes)
          (force-ll (byte-stream->sexp-stream bytes)))
 
+      (define (loaded-libraries env)
+         (env-get env library-key #n))
+
       # → (exported-name ...) | #false
       (define (exported-names env lib-name)
-         (let ((libp (alget (env-get env library-key #n) lib-name #f)))
+         (let ((libp (alget (loaded-libraries env) lib-name #f)))
             (if libp
                (env-fold (λ (out name value) (cons name out)) #n libp)
                #false)))
@@ -162,8 +186,26 @@ first imported.
          (and (list? exp)
             (every (λ (x) (and (list? x) (= (length x) 2) (every symbol? x))) exp)))
 
-      # → 'ok env | 'needed name | 'circular name, non-ok exists via fail
+      (define (env-has? env name)
+         (env-get-raw env name #false))
+
+      # (name ...) → first name occurring twice | #false
+      (define (duplicate names)
+         (cond
+            ((null? names) #false)
+            ((memq (car names) (cdr names)) (car names))
+            (else (duplicate (cdr names)))))
+
+      (define import-set-operators '(only except prefix rename))
+
+      # → 'ok env | 'needed name | 'circular name | 'error reason, non-ok exits via fail
       (define (import-set->library iset libs fail)
+         # lib (name ...) → lib, or fail on a name lib does not export
+         (define (exported! lib names)
+            (let ((missing (remove (H env-has? lib) names)))
+               (if (null? missing)
+                  lib
+                  (fail 'error (list "Import set" (str iset) "names what the library does not export:" (str missing))))))
          (cond
             ((alget libs iset #f) =>
                (λ (val)
@@ -173,18 +215,25 @@ first imported.
             ((match `(only ,? . ,symbols?) iset)
                (lets ((ok lib (import-set->library (cadr iset) libs fail)))
                   (values 'ok
-                     (env-keep lib (λ (var) (if (memq var (cddr iset)) var #false))))))
+                     (env-keep (exported! lib (cddr iset))
+                        (λ (var) (if (memq var (cddr iset)) var #false))))))
             ((match `(except ,? . ,symbols?) iset)
-               (lets ((ok is (import-set->library (cadr iset) libs fail)))
-                  (values 'ok
-                     (env-keep is (λ (var) (if (memq var (cddr iset)) #false var))))))
-            ((match `(rename ,? . ,pairs?) iset)
                (lets ((ok lib (import-set->library (cadr iset) libs fail)))
                   (values 'ok
-                     (env-keep lib
-                        (λ (var)
-                           (let ((val (assq var (cddr iset))))
-                              (if val (cadr val) var)))))))
+                     (env-keep (exported! lib (cddr iset))
+                        (λ (var) (if (memq var (cddr iset)) #false var))))))
+            ((match `(rename ,? . ,pairs?) iset)
+               (lets
+                  ((ok lib (import-set->library (cadr iset) libs fail))
+                   (lib (exported! lib (map car (cddr iset))))
+                   (rename
+                     (λ (var)
+                        (let ((val (assq var (cddr iset))))
+                           (if val (cadr val) var))))
+                   (twice (duplicate (env-fold (λ (out name value) (cons (rename name) out)) #n lib))))
+                  (if twice
+                     (fail 'error (list "Import set" (str iset) "binds" twice "twice"))
+                     (values 'ok (env-keep lib rename)))))
             ((match `(prefix ,? ,symbol?) iset)
                (lets
                   ((ok lib (import-set->library (cadr iset) libs fail))
@@ -194,6 +243,8 @@ first imported.
                         (λ (var)
                            (string->symbol
                               (string-append prefix (symbol->string var))))))))
+            ((and (pair? iset) (memq (car iset) import-set-operators))
+               (fail 'error (list "Malformed import set:" (str iset))))
             (else
                (fail 'needed iset))))
 
@@ -210,61 +261,44 @@ first imported.
                            (cons #\/ tl))))
                   #n iset))))
 
-      # try to find and parse contents of <path> and wrap to (begin ...) or call fail
-      (define (load-include env path fail)
-         (lets
-            ((include-dirs (env-get env includes-key #n))
-             (paths (map (λ (dir) (string-append dir (string-append "/" path))) include-dirs))
-             (data (find self (map read-file paths))))
-            (if data
-               (let ((exps (list->sexps data "library fail" path)))
-                  (if exps # all of the file parsed to a list of sexps
-                     (cons 'begin exps)
-                     (fail (list "Failed to parse contents of" path))))
-               (fail (list "Couldn't find" path "from any of" include-dirs)))))
-
       # nonempty list of symbols or integers
       (define (valid-library-name? x)
          (and (pair? x) (list? x) (every (λ (x) (or (integer? x) (symbol? x))) x)))
 
-      # try to load a library based on it's name and current include prefixes if
-      # it is required by something being loaded and we don't have it yet
-      # → 'ok x env | 'error x reason | 'not-found x _
-      # load is load-exps, passed down because definitions cannot refer forward
-      (define (try-autoload env iset load)
-         (if (valid-library-name? iset) # (foo bar baz) → try to load "./foo/bar/baz.scm"
-            (let
-               ((exps
-                  (call/cc
-                     (λ (ret)
-                        (load-include env
-                           (library-name->path iset) (λ (why) (ret #false)))))))
-               (if exps
-                  (success (load env (cdr exps)) # drop begin
+      # try to load a library from ROOT/foo/bar.scm when it is required by something
+      # being loaded and we don't have it yet
+      # → 'ok env | 'error reason | 'not-found path
+      (define (try-autoload ld env iset load)
+         (if (valid-library-name? iset)
+            (let*
+               ((path (string-append (loader-root ld) (library-name->path iset)))
+                (bytes (read-file path)))
+               (if bytes
+                  (success (load ld env (bytes->sexps bytes))
                      ((ok value env)
                         # we now have the library if it was defined in the file
                         (values 'ok env))
                      ((fail why)
                         (values 'error why)))
-                  (values 'not-found (library-name->path iset))))
+                  (values 'not-found path)))
             (values 'error (list "Bad library name:" iset))))
 
       (define (any->string obj)
          (list->string (render obj #n)))
 
-      (define (import-iset ret load)
+      (define (import-iset ld ret load)
          (lambda (env iset)
-            (lets ((status lib (call/cc2 (λ (ret) (import-set->library iset (env-get env library-key #n) ret)))))
+            (lets ((status lib (call/cc2 (λ (ret) (import-set->library iset (loaded-libraries env) ret)))))
                (cond
                   ((eq? status 'needed)
-                     (lets ((status env (try-autoload env lib load)))
+                     (lets ((status env (try-autoload ld env lib load)))
                         (cond
                            ((eq? status 'ok)
                               # file loaded, did we get the library?
-                              (lets ((status msg (import-set->library iset (env-get env library-key #n) (lambda (a b) (values a b)))))
+                              (lets ((status msg (call/cc2 (λ (ret) (import-set->library iset (loaded-libraries env) ret)))))
                                  (if (eq? status 'needed)
                                     (ret (fail (list "Found file, but no library definition in it for" (str iset) ".")))
-                                    ((import-iset ret load) env iset))))
+                                    ((import-iset ld ret load) env iset))))
                            ((eq? status 'error)
                               (ret (fail (list "Failed to load" lib "because" env))))
                            (else
@@ -273,13 +307,15 @@ first imported.
                      (env-fold env-put-raw env lib)) # <- TODO env op, should be in (owl env)
                   ((eq? status 'circular)
                      (ret (fail (list "Circular dependency causing reload of" (bytes->string (render lib #n))))))
+                  ((eq? status 'error)
+                     (ret (fail lib)))
                   (else
                      (ret (fail (list "BUG: bad library load status:" status))))))))
 
-      (define (library-import env exps load)
+      (define (library-import ld env exps load)
          (lets/cc ret ()
             (ok "loaded"
-               (fold (import-iset ret load) env exps))))
+               (fold (import-iset ld ret load) env exps))))
 
       (define (match-feature req feats libs fail)
          (cond
@@ -295,107 +331,81 @@ first imported.
             (else
                (fail (list "Weird feature requirement:" req)))))
 
-      (define (choose-branch bs env fail)
+      (define (choose-branch ld bs env fail)
          (cond
             ((null? bs) bs) # nothing matches, no else
             ((match `(else . ,list?) (car bs)) (cdar bs))
             ((pair? (car bs))
-               (if (match-feature
-                        (caar bs)
-                        (env-get env features-key #n)
-                        (env-get env library-key #n)
-                        fail)
+               (if (match-feature (caar bs) (loader-features ld) (loaded-libraries env) fail)
                   (cdar bs)
-                  (choose-branch (cdr bs) env fail)))
+                  (choose-branch ld (cdr bs) env fail)))
             (else
                (fail (list "Funny cond-expand node:" bs)))))
 
       # -> success, fail is a cont to a regular fail
-      (define (load-library exp env fail load)
+      (define (load-library ld exp env fail load)
          (cond
             ((null? exp) (fail "no export?"))
             ((headed? 'import (car exp))
-               (success (library-import env (cdar exp) load)
+               (success (library-import ld env (cdar exp) load)
                   ((ok value env)
-                     (load-library (cdr exp) env fail load))
+                     (load-library ld (cdr exp) env fail load))
                   ((fail why)
                      (fail why))))
             ((headed? 'begin (car exp))
-               (success (load env (cdar exp))
+               (success (load ld env (cdar exp))
                   ((ok value env)
                      # continue on to other defines or export
-                     (load-library (cdr exp) env fail load))
+                     (load-library ld (cdr exp) env fail load))
                   ((fail why)
                      (fail why))))
             ((headed? 'export (car exp))
                # build the export out of current env
                (ok (build-export (cdar exp) env fail) env))
-            ((headed? 'include (car exp))
-               (load-library
-                  (foldr
-                     (λ (path exp) (cons (load-include env path fail) exp))
-                     (cdr exp) (cdar exp))
-                  env fail load))
             ((headed? 'cond-expand (car exp))
-               (load-library
-                  (append (choose-branch (cdar exp) env fail) (cdr exp))
+               (load-library ld
+                  (append (choose-branch ld (cdar exp) env fail) (cdr exp))
                   env fail load))
             (else
                (fail (list "unknown library term:" (car exp))))))
 
-      # the environment libraries start from, *owl-kernel* if not set
-      (define kernel-key '*kernel*)
-
-      # variables which are added to the kernel when evaluating libraries
-      (define library-exports
-         (list
-            library-key     # loaded libraries
-            includes-key    # where to load libraries from
-            features-key))  # implementation features
-
-      # evaluate libraries in a blank kernel env (only primops, specials and define-syntax)
-      # include just loaded *libraries* and *include-paths* from the current one to share them
-      (define (load-define-library name terms env load)
+      # evaluate libraries in the loader's kernel, sharing the loaded libraries
+      (define (load-define-library ld name terms env load)
          (lets/cc ret
             ((terms (append (remove export-term? terms) (filter export-term? terms)))
-             (libs (env-get env library-key #n))
              # mark the current library as being loaded for circular dependency detection
-             (env (env-set env library-key (alset libs name 'loading)))
+             (env (env-set env library-key (alset (loaded-libraries env) name 'loading)))
              (fail
                (λ (reason)
                   (ret (fail (list "Library" name "failed:" reason)))))
-             (kernel (env-get env kernel-key *owl-kernel*))
-             (lib-env
-               (fold
-                  (λ (lib-env key) (env-set lib-env key (env-get env key #n)))
-                  (env-set kernel kernel-key kernel) library-exports))
              (lib-env
                 (bind-toplevel
-                   (env-set lib-env current-library-key name))))
-            (success (load-library terms lib-env fail load) # anything else must be incuded explicitly
+                   (env-set
+                      (env-set (loader-kernel ld) library-key (loaded-libraries env))
+                      current-library-key name))))
+            (success (load-library ld terms lib-env fail load)
                ((ok library lib-env)
                   (ok "library"
                      (env-set env library-key
                         (cons (cons name library)
                            (remove # drop the loading tag for this library
                               (B (C equal? name) car)
-                              (env-get lib-env library-key #n)))))) # <- lib-env may also have just loaded dependency libs
+                              (loaded-libraries lib-env)))))) # <- lib-env may also have just loaded dependency libs
                ((fail why)
                   (fail
                      (list "Library" name "failed to load because" why))))))
 
-      (define (eval-form exp env load)
+      (define (eval-form ld exp env load)
          (if (library-definition? exp)
-            (load-define-library (cadr exp) (cddr exp) env load)
+            (load-define-library ld (cadr exp) (cddr exp) env load)
             (lets/cc ret
                ((abort (λ (why) (ret (fail (list "Macro expansion of" exp "failed:" why)))))
                 (env exp (macro-expand exp env abort)))
                (cond
                   ((syntax-error? exp)
-                     (report-syntax-error exp)
-                     (fail (list "syntax errors")))
+                     (fail (syntax-error-reason exp)))
                   ((import? exp)
-                     (success (library-import env (cdr exp) load)
+                     (success (library-import ld env (cdr exp) load)
                         ((ok value env)
                            (ok value env))
                         ((fail why)
@@ -434,33 +444,32 @@ first imported.
                               (list "Definition of" (cadr exp) "failed because" reason)))))
                   ((headed? '__repl_begin exp)
                      # multiple expressions, likely containing definitions
-                     (load env (cadr (cadr exp))))
+                     (load ld env (cadr (cadr exp))))
                   (else
                      (success (evaluate exp env)
                         ((ok val env) (ok val env))
                         ((fail why)
                            (fail (list "Failed to evaluate" exp "because" why)))))))))
 
-      # env (exp ...) → (ok last-value env) | (fail reason), in order
-      (define (load-exps env exps)
+      # loader env (exp ...) → (ok last-value env) | (fail reason), in order
+      (define (load-exps ld env exps)
          (let loop ((env env) (exps exps) (last 'blank))
             (cond
                ((null? exps)
                   (ok last env))
                ((syntax-error? (car exps))
-                  (report-syntax-error (car exps))
-                  (fail (list "syntax error")))
+                  (fail (syntax-error-reason (car exps))))
                (else
-                  (success (eval-form (car exps) env load-exps)
+                  (success (eval-form ld (car exps) env load-exps)
                      ((ok result env)
                         (loop env (cdr exps) result))
                      ((fail reason)
                         (fail reason)))))))
 
-      (define (load-file env path)
+      (define (load-file ld env path)
          (let ((bytes (read-file path)))
             (if bytes
-               (success (load-exps env (bytes->sexps bytes))
+               (success (load-exps ld env (bytes->sexps bytes))
                   ((ok exp env)
                      (ok exp env))
                   ((fail why)

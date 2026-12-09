@@ -1,3 +1,7 @@
+(define-library (owl unicode-char-folds)
+(export char-folds)
+(import (owl core))
+(begin
 (define char-folds '(
 (#x0041 #x0061)
 (#x0042 #x0062)
@@ -1153,4 +1157,4 @@
 (#x10425 #x1044d)
 (#x10426 #x1044e)
 (#x10427 #x1044f)
-))
+))))

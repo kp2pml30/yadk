@@ -42,7 +42,7 @@ Extra Math Functions
       (only (owl math integer) to-int+ to-fix+ quotient negate integer?)
       (prefix (owl math integer) i)
       (prefix (owl math rational) r)
-      (only (owl math rational) < > gcd rational)
+      (only (owl math rational) < gcd rational)
       (only (owl math integer) << >> band bior ncar ncdr ediv fx-width big-bad-args truncate/ zero?)
       (only (owl syscall) error)
       (owl proof))

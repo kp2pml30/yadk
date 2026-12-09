@@ -57,9 +57,8 @@ Strings
       (owl list-extra)
       (owl tuple)
       (owl lazy)
-      (owl math))
-
-   (include "owl/unicode-char-folds.scm")
+      (owl math)
+      (owl unicode-char-folds))
 
    (begin
 

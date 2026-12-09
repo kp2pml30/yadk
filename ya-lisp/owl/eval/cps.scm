@@ -32,7 +32,7 @@ continuation to thread-scheduler continuation whenever a thread switch occurs.
       (owl math)
       (owl gensym)
       (only (owl syscall) error)
-      (only (owl eval env) primop? primop-of)
+      (only (owl eval env) primop-of)
       (owl eval data))
 
    (begin

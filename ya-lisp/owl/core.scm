@@ -6,7 +6,7 @@
       quasiquote letrec let
       letrec*
       if when unless
-      cond case define define*
+      cond case define
       prod
       lets or and list
       ilist tuple tuple-case
@@ -70,6 +70,7 @@
       object-size
       object->list
       len
+      bind-code mkt-code
 
       opcode-arity-ok?
 
@@ -213,16 +214,6 @@
                (_define name (rlambda (name) ((lambda (var ...) . body)) name)))
             ((define op val)
                (_define op val))))
-
-      # fixme, should use a print-limited variant for debugging
-      (define-syntax define*
-         (syntax-rules (print list)
-            ((define* (op . args) . body)
-               (define (op . args)
-                  (print " * " (list (quote op) . args))
-                  . body))
-            ((define* name (lambda (arg ...) . body))
-               (define* (name arg ...) . body))))
 
       # apply to a function or use (lets ((a b c <- (prod 1 2 3))) ...)
       (define-syntax prod
@@ -598,6 +589,10 @@
          '__mkt__
          # (func '(4 23 3 4 5 6 7 24 7))
          )
+
+      # what bind and mkt become: the compiler knows them by their bytes, which user code cannot forge
+      (define bind-code (func '(2 32 4 5 24 5)))
+      (define mkt-code (func '(4 23 3 4 5 6 7 24 7)))
 
       # these rest are easy
       (define car         (func '(2 105 4 5 24 5)))

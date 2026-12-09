@@ -137,17 +137,6 @@
       (define (test) (debug-print foo))
       (test)))
 
-# file include
-
-(define *include-dirs*  # try to include from the tests directory only
-   (list "tests"))
-
-(define-library (include test)
-   (export test)
-   (import (owl toplevel))
-   (include "included.txt") # load tests/included.txt or fail
-   (begin (test)))          # call it to get output
-
 (debug-print "END OF LINE")
 
 # toplevel import

@@ -22,7 +22,7 @@ UTF-8 encoding and decoding.
 
    (import
       (owl core)
-      (except (owl list) render)
+      (owl list)
       (owl list-extra)
       (owl lazy)
       (owl math)
