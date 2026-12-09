@@ -26,6 +26,16 @@
 (check (read-ll "\"a;b\" # c;d") '("a;b"))
 (check (read-ll "#| ; |# 1") '(1))
 (check (read-ll "1 # comment without a newline") (quote (1)))
+# read takes text, not UTF-8 bytes
+(check (read "(a \"é\" é-λ)") (list 'a "é" (string->symbol "é-λ")))
+(check (read-ll "1 (2) \"three\"") '(1 (2) "three"))
+(check (read "1 2") 1)
+(check (read-ll "") '())
+(check (read-ll "(") #false)
+# write then read gives the string back, for every code point below 256 and some above
+(define (round-trip s) (check (read (str* s)) s))
+(round-trip (list->string (iota 0 1 256)))
+(round-trip (list->string (list 955 #x10000 #x1F600 #xFFFD)))
 
 (define (main sys)
 	(debug-print "reader OK")

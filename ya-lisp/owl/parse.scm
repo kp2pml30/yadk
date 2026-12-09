@@ -28,8 +28,7 @@ operation is traditional top down backtracking parsing.
       byte-between
       parse-head
       backtrack
-      parse                # parser data fail-val → result | fail-val (if no full match)
-      try-parse
+      try-parse            # parser data → result | #false (if no full match)
       first-match          # parser data fail-val → result data'
       word
       maybe
@@ -37,25 +36,20 @@ operation is traditional top down backtracking parsing.
       error-context                # epsilon + leave a syntax error message (parser)
 
       syntax-error?                # val -> bool
-      report-syntax-error          # val -> _ + side-effects
+      syntax-error-lines           # syntax-error → (message line caret)
 
       byte-stream->exp-stream
-      silent-syntax-fail           # stream-val
-      syntax-errors-as-values
-      resuming-syntax-fail # error-msg → _
-      )
+      syntax-errors-as-values)
 
    (import
       (owl core)
       (owl function)
       (owl lazy)
       (owl list)
-      (owl port)
       (owl list-extra)
       (owl string)
       (owl math)
       (owl unicode)
-      (only (owl io) print-to)
       (owl proof)
       (only (owl syscall) error))
 
@@ -352,10 +346,6 @@ operation is traditional top down backtracking parsing.
          (lets ((l r p val (parser #n ll 0 parser-succ)))
             (if l (cons val r) def)))
 
-      # computes rest of parser stream
-      (define (silent-syntax-fail val)
-         (λ (cont ll pos msg) val))
-
       (define (fast-forward ll)
          (if (pair? ll)
             (fast-forward (cdr ll))
@@ -401,29 +391,15 @@ operation is traditional top down backtracking parsing.
 
       (define (syntax-error? x) (and (pair? x) (eq? (car x) *syntax-error-tag*)))
 
-      (define (verbose-error msg data pos val)
-         (lets ((line pos (seek-line data pos)))
-            (print-to stderr (or msg (or val "Syntax error")))
-            (print-to stderr "  " line)
-            (print-to stderr (list->string (map (lambda (x) #\space) (iota 0 1 (+ pos 1)))) "^")))
-
-      (define (report-syntax-error e)
-         (let ((e (cdr e)))
-            (verbose-error #f (car e) (cadr e) (caddr e))))
-
-      # todo: rename to silent-fail-at-trailing-whitespace or something
-      (define (resuming-syntax-fail error-msg thunk)
-         (λ (cont ll pos msg)
-            # this is a bit of a hack
-            # allow common whitespace at end of input, because parsers typically define structure
-            # only up to last byte byte needed for recognition in order to avoid blocking
-            (let ((rest (fast-forward ll)))
-               (if (and (null? rest) (whitespace? ll))
-                  (cont #n)
-                  (begin
-                     (verbose-error error-msg ll pos #f)
-                     (thunk)
-                     (cont rest))))))
+      # syntax error → (message line caret), the caret under the failure in line
+      (define (syntax-error-lines e)
+         (lets
+            ((msg (car (cdddr e)))
+             (line pos (seek-line (cadr e) (caddr e))))
+            (list
+               (if (string? msg) msg "unexpected input")
+               line
+               (list->string (append (make-list (if (eq? pos 0) 0 (- pos 1)) #\space) '(#\^))))))
 
       (define syntax-errors-as-values
          (λ (cont ll pos msg)
@@ -434,22 +410,6 @@ operation is traditional top down backtracking parsing.
                (syntax-error ll pos msg)
                (lambda ()
                   (cont (fast-forward ll))))))
-
-      # computes rest of parser stream
-      (define (silent-syntax-fail-at-end error-msg val)
-         (λ (cont ll pos msg)
-            (if (not (whitespace? ll))
-               (verbose-error error-msg ll pos #f))
-            val))
-
-      # report only if resuming data is not totally whitespace
-      (define (verbose-syntax-fail-sans-eof error-val whitespace-val)
-         (λ (cont ll pos msg)
-            (if (whitespace? ll)
-               whitespace-val
-               (begin
-                  (verbose-error #f ll pos #f)
-                  error-val))))
 
       # ll parser (ll r val → ?) → ll
       (define (byte-stream->exp-stream ll parser fail)
@@ -471,36 +431,16 @@ operation is traditional top down backtracking parsing.
                      # (verbose-error "stream parse error" r p val)
                      #n)))))
 
-      (define (try-parse parser data maybe-path maybe-error-msg fail-fn)
+      # parser data → value | #false, where the parser must consume all of data
+      (define (try-parse parser data)
          (let loop ((try (λ () (parser #n data 0 parser-succ))))
             (lets ((l r p val (try)))
-                (cond
-                  ((not l)
-                     (verbose-error maybe-error-msg r p val)
-                     (if fail-fn
-                        (loop (λ () (fail-fn 0 #n)))
-                        #false))
+               (cond
+                  ((not l) #false)
                   ((lpair? r) =>
                      (λ (r)
                         (loop (λ () (backtrack l r p "trailing garbage")))))
-                  (else
-                     # full match
-                     val)))))
-
-      # error is printed to stderr
-      (define (parse parser data fail-val)
-         (lets ((l r p val (parser #n data 0 parser-succ)))
-             (cond
-               ((not l)
-                  (verbose-error #f r p val)
-                  fail-val)
-               ((lpair? r) =>
-                  (λ (r)
-                     # trailing garbage
-                     fail-val))
-               (else
-                  # full match
-                  val))))
+                  (else val)))))
 
       (define (first-match parser data fail-val)
          (lets ((l r p val (parser #n data 0 parser-succ)))

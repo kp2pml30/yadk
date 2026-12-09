@@ -4,20 +4,17 @@
    (export
       sexp-parser
       sexp-stream-parser
-      list->number
       get-sexps         # greedy* get-sexp
       get-padded-sexps  # whitespace at either end
-      string->sexp
-      vector->sexps
-      list->sexps
-      byte-stream->sexp-stream   # fd -> ll of sexps, and print syntax errors (new)
+      list->number               # (char ...) base → number | #false
+      byte-stream->sexp-stream   # (byte ...) → ll of sexps and syntax error values
       read read-ll)
 
    (import
       (owl core)
       (owl eof)
       (prefix (owl parse) get-)
-      (only (owl parse) syntax-error? syntax-errors-as-values report-syntax-error)
+      (only (owl parse) syntax-errors-as-values)
       (owl math)
       (owl string)
       (owl list)
@@ -454,28 +451,7 @@
             data))
 
       (define (list->number lst base)
-         (get-try-parse (get-number-in-base base) lst #false #false #false))
-
-      (define (string->sexp str fail)
-         (get-try-parse sexp-parser
-            (str-iter str)
-            #false
-            #false
-            #false))
-
-      # parse all contents of vector to a list of sexps, or fail with
-      # fail-val and print error message with further info if errmsg
-      # is non-false
-
-      (define (vector->sexps vec fail errmsg)
-         # try-parse parser data maybe-path maybe-error-msg fail-val
-         (let ((lst (vector->list vec)))
-            (get-try-parse get-padded-sexps lst #false errmsg #false)))
-
-      (define (list->sexps lst fail errmsg)
-         # try-parse parser data maybe-path maybe-error-msg fail-val
-         (get-try-parse get-padded-sexps lst #false errmsg #false))
-
+         (get-try-parse (get-number-in-base base) lst))
 
       (define whitespace-value "ws") # any eq?
 
@@ -499,7 +475,7 @@
       # string → (sexp ...) | #false
       (define (read-ll thing)
          (if (string? thing)
-            (get-try-parse get-padded-sexps (str-iter thing) #false #false #false)
+            (get-try-parse get-padded-sexps (string->bytes thing))
             (error "read needs a string, but got " thing)))
 
       (define (read thing . rest)
