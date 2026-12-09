@@ -1,0 +1,9 @@
+import "fxCall.mm0";
+--| WASM traps on the budget under budget 2
+theorem r34x_dTrap: $ fe_wTrap r34x_cMod u2 bytes_empty $;
+theorem r34x_denyInput: $ r34b_input r34x_cMod bytes_empty u2 (Tb1 u1) $;
+theorem r34x_denyCap: $ r34b_cap r34x_cMod u2 (Tb1 u1) $;
+--| Fixture 4 (budget denial): from the loaded start the image of the calling module under a budget too small for the
+--| inner call exits with status 1 and no event
+theorem r34x_deny {p r bit: set}: $ E. p E. r E. bit ((p = x_entry /\ r = mz /\ bit = u1) /\
+  bkB_nativeExit (r34b_y r34x_cMod bytes_empty u2 (Tb1 u1)) p r bit) $;

@@ -1,0 +1,35 @@
+import "fxRet.mm0";
+--| Fixtures 3 and 4: function 0 calls function 1 (the empty function) and returns; zero pages, no data
+def r34x_cC: class = $ ws_cons (ws_inst ws_tCall (ms mz)) mz $;
+def r34x_g: class = $ ws_func bytes_empty bytes_empty bytes_empty r34x_cC mz $;
+def r34x_cFs: class = $ seq_cons r34x_g (seq_cons r34f_fn bytes_empty) $;
+def r34x_cMod: class = $ ws_module r34x_cFs mz bytes_empty $;
+def r34x_cMem: class = $ ws_image bytes_empty (ws_memSize r34x_cMod) $;
+def r34x_cR1: class = $ ws_pr (ws_jdg (seq_cons bytes_empty bytes_empty) r34x_cC bytes_empty bytes_empty mz)
+  (ws_aux ws_tCall (ms mz) mz bytes_empty bytes_empty mz mz r34f_fn) $;
+def r34x_cD: class = $ seq_cons r34f_row (seq_cons r34x_cR1 bytes_empty) $;
+theorem r34x_cValid: $ ws_valid r34x_cMod $;
+def r34x_isK (A: class): wff = $ A = fe_cInvoke \/ A = mz \/ A = fe_cRet \/ A = r34x_cC $;
+def r34x_KC (.t: set): class = $ {t | r34x_isK t} $;
+def r34x_cb1: class = $ ir_pair (r34_blk r34x_cMod fe_cInvoke) r34f_b0 $;
+def r34x_cb2: class = $ ir_pair (r34_blk r34x_cMod mz) r34x_cb1 $;
+def r34x_cb3: class = $ ir_pair (r34_blk r34x_cMod fe_cRet) r34x_cb2 $;
+def r34x_cb4: class = $ ir_pair (r34_blk r34x_cMod r34x_cC) r34x_cb3 $;
+theorem r34x_cListing: $ r34_blocks r34x_cMod = ir_pair (r34_entry r34x_cMod) r34x_cb4 $;
+--| The input facts at any budget `B` whose frames fit in 64 bits
+theorem r34x_cInput (B: class) (n: $ pNat B $) (h1: $ paLT (pMul (ms mz) B) word_mod64 $)
+  (h2: $ paLT (pAdd B (ms (ms mz))) word_mod64 $): $ r34b_input r34x_cMod bytes_empty B (Tb1 u1) $;
+def r34x_cFr2: class = $ ws_cons (ws_frame mz mz bytes_empty bytes_empty mz (ms (ms mz))) r34x_frame $;
+def r34x_c0: class = $ ws_run fe_cInvoke bytes_empty bytes_empty mz mz mz r34x_cMem $;
+def r34x_c1: class = $ ws_run r34x_cC bytes_empty bytes_empty mz r34x_frame (ms (ms mz)) r34x_cMem $;
+def r34x_c2: class = $ ws_run mz bytes_empty bytes_empty mz r34x_cFr2 (ms (ms (ms (ms mz)))) r34x_cMem $;
+def r34x_c3: class = $ ws_run mz bytes_empty bytes_empty mz r34x_frame (ms (ms mz)) r34x_cMem $;
+def r34x_c4: class = $ ws_run mz bytes_empty bytes_empty mz mz mz r34x_cMem $;
+--| WASM returns with no results under budget 4
+theorem r34x_cRet {k: set}: $ E. k fe_wRet r34x_cMod u4 bytes_empty k $;
+theorem r34x_callInput: $ r34b_input r34x_cMod bytes_empty u4 (Tb1 u1) $;
+theorem r34x_callCap: $ r34b_cap r34x_cMod u4 (Tb1 u1) $;
+--| Fixture 3 (successful call): from the loaded start the image of the calling module exits with status 0 and no
+--| event
+theorem r34x_call {p r bit: set}: $ E. p E. r E. bit ((p = x_entry /\ r = mz /\ bit = mz) /\
+  bkB_nativeExit (r34b_y r34x_cMod bytes_empty u4 (Tb1 u1)) p r bit) $;

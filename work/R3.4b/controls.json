@@ -35,5 +35,13 @@
   ["terminates-drops-state", "r34b_terminates", "x_state (r34b_y M Args B K) p r ->", ""],
   ["terminates-native-other-status", "r34b_terminates", "p r bit)", "p r r)"],
   ["terminates-source-other-status", "r34b_terminates", "r34b_srcExit M B Args bit", "r34b_srcExit M B Args p"],
-  ["terminatesE-drops-cap", "r34b_terminatesE", "r34b_cap M B K ->", ""]
+  ["terminatesE-drops-cap", "r34b_terminatesE", "r34b_cap M B K ->", ""],
+  ["trap-fixture-returns", "r34x_trap", "bit = u1", "bit = mz"],
+  ["trap-fixture-later-start", "r34x_trap", "p = x_entry", "p = u1"],
+  ["ret-fixture-traps", "r34x_ret", "bit = mz", "bit = u1"],
+  ["ret-fixture-zero-budget", "r34x_ret", "bytes_empty u2 (Tb1 u1)", "bytes_empty mz (Tb1 u1)"],
+  ["call-fixture-traps", "r34x_call", "bit = mz", "bit = u1"],
+  ["call-fixture-budget-2", "r34x_call", "bytes_empty u4 (Tb1 u1)", "bytes_empty u2 (Tb1 u1)"],
+  ["deny-fixture-returns", "r34x_deny", "bit = u1", "bit = mz"],
+  ["deny-fixture-budget-4", "r34x_deny", "bytes_empty u2 (Tb1 u1)", "bytes_empty u4 (Tb1 u1)"]
 ]

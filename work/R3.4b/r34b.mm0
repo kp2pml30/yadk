@@ -8,3 +8,7 @@ import "bktTerm.mm0";
 import "bktJmp.mm0";
 import "rangeD.mm0";
 import "r34bTerm.mm0";
+import "fxTrap.mm0";
+import "fxRet.mm0";
+import "fxCall.mm0";
+import "fxDeny.mm0";
