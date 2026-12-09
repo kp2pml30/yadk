@@ -1,0 +1,9 @@
+import "../stage/R2.3.2b/yair/sumDen.mm0";
+import "cmpValid.mm0";
+--| What the body of the comparison example does with its outcome `o`, in any word model
+def cmp_out (V: class) (o .xv .tv .yv .cv .k: set): wff =
+  $ yRes o T. xv (wNum V c64 cmp_lit xv /\ wW V c64 xv)
+    (yRes o (wW V c64 xv) tv (E. k (wNum V c64 cz k /\ wByte V c64 xv k tv) /\ wW V c8 tv)
+    (yRes o (wW V c8 tv) yv (wZext V c8 c64 tv yv /\ wW V c64 yv)
+    (yRes o (wW V c64 yv /\ wW V c64 xv) cv
+      ((wLt V c64 yv xv /\ wNum V c1 c1 cv \/ ~ wLt V c64 yv xv /\ wNum V c1 cz cv) /\ wW V c1 cv) (yExit V o cv)))) $;

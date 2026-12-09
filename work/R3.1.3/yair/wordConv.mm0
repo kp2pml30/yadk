@@ -1,0 +1,55 @@
+import "wordCmp.mm0";
+import "../stage/R2.3.2b/yair/irSem.mm0";
+--| `shr32` in the word model: the result is the 64-bit input divided by `2^32`
+theorem word_shrVal (f q a w x: set): $ f = ir_fShr32 -> q = ir_l2 a w ->
+  (ir_opR word_V f q x <-> wW word_V c64 a /\ wW word_V c64 x /\ word_div a u100000000 x) $;
+--| `shl32` in the word model: the result is the 64-bit input times `2^32`, modulo `2^64`
+theorem word_shlVal (f q a w x: set): $ f = ir_fShl32 -> q = ir_l2 a w ->
+  (ir_opR word_V f q x <-> wW word_V c64 a /\ wW word_V c64 x /\ paRem (pMul a u100000000) word_mod64 x) $;
+--| `shr32` in the word model has a result on any 64-bit word
+theorem word_shrTotal {x: set} (f q a w: set): $ f = ir_fShr32 -> q = ir_l2 a w ->
+  wW word_V c64 a -> E. x ir_opR word_V f q x $;
+--| `shl32` in the word model has a result on any 64-bit word
+theorem word_shlTotal {x: set} (f q a w: set): $ f = ir_fShl32 -> q = ir_l2 a w ->
+  wW word_V c64 a -> E. x ir_opR word_V f q x $;
+--| `2^8 - 1` and `2^32 - 1`
+def conv_byte255: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 mz))))))) $;
+def conv_i32max: class = $ Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1
+  (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 mz))))))))))))))))))))))))))))))) $;
+--| Decode: `shr32` of an i32 `X` on the stack, `X * 2^32`, is `X`
+theorem word_shrEnc (X: class) (f q a w x: set): $ pNat X -> paLT X u100000000 ->
+  f = ir_fShr32 -> q = ir_l2 a w -> a = pMul X u100000000 -> (ir_opR word_V f q x <-> x = X) $;
+--| Truncation after decode: `trunc8 (shr32 (X * 2^32))` is `X` modulo 256
+theorem word_shrTrunc (X: class) (f q a w x g p v z: set): $ pNat X -> paLT X u100000000 ->
+  f = ir_fShr32 -> q = ir_l2 a w -> a = pMul X u100000000 -> ir_opR word_V f q x ->
+  g = ir_fTrunc8 -> p = ir_l2 x v -> (ir_opR word_V g p z <-> wW word_V c8 z /\ paRem X word_mod8 z) $;
+--| Re-encode: `shl32` of a number `B < 2^32` is the stack i32 `B * 2^32`
+theorem word_shlEnc (B: class) (f q a w x: set): $ pNat B -> paLT B u100000000 ->
+  f = ir_fShl32 -> q = ir_l2 a w -> a = B -> (ir_opR word_V f q x <-> x = pMul B u100000000) $;
+--| Re-encode a loaded byte: `shl32 (zext8 b)` is the stack i32 `b * 2^32`
+theorem word_shlZext (f1 p b v a f q w x: set): $ f1 = ir_fZext8 -> p = ir_l2 b v -> ir_opR word_V f1 p a ->
+  f = ir_fShl32 -> q = ir_l2 a w -> (ir_opR word_V f q x <-> x = pMul b u100000000) $;
+--| A loaded 255 re-encodes as `255 * 2^32`
+theorem word_shl255 (f1 p b v a f q w x: set): $ f1 = ir_fZext8 -> p = ir_l2 b v -> ir_opR word_V f1 p a ->
+  b = conv_byte255 -> f = ir_fShl32 -> q = ir_l2 a w -> (ir_opR word_V f q x <-> x = pMul conv_byte255 u100000000) $;
+--| Exact unsigned add: below `2^32` each, `add64` does not wrap
+theorem word_addExact (A B: class) (f q b a w x: set): $ pNat A -> pNat B -> paLT A u100000000 -> paLT B u100000000 ->
+  f = ir_fAdd64 -> q = ir_l3 b a w -> a = A -> b = B -> (ir_opR word_V f q x <-> x = pAdd A B) $;
+--| `(2^32 - 1) + (2^32 - 1) = 2^33 - 2`, without wrap
+theorem word_addMax (f q b a w x: set): $ f = ir_fAdd64 -> q = ir_l3 b a w -> a = conv_i32max -> b = conv_i32max ->
+  (ir_opR word_V f q x <-> x = pAdd conv_i32max conv_i32max) $;
+--| Compare: `ltu64` of the 64-bit words of values `A` and `B` is 1 iff `A < B`, else 0
+theorem word_ltuNum (A B: class) (f q b a w x: set): $ f = ir_fLtU64 -> q = ir_l3 b a w ->
+  wNum word_V c64 A a -> wNum word_V c64 B b -> (ir_opR word_V f q x <-> paLT A B /\ x = c1 \/ ~ paLT A B /\ x = cz) $;
+--| `ltu64 (2^32 - 1) 2^32 = 1`
+theorem word_ltuBelow (f q b a w x: set): $ f = ir_fLtU64 -> q = ir_l3 b a w -> a = conv_i32max -> b = u100000000 ->
+  (ir_opR word_V f q x <-> x = c1) $;
+--| `ltu64 2^32 2^32 = 0`
+theorem word_ltuEq (f q b a w x: set): $ f = ir_fLtU64 -> q = ir_l3 b a w -> a = u100000000 -> b = u100000000 ->
+  (ir_opR word_V f q x <-> x = cz) $;
+--| `ltu64 2^63 2^32 = 0`: the high bit is magnitude, not sign
+theorem word_ltuHigh (f q b a w x: set): $ f = ir_fLtU64 -> q = ir_l3 b a w -> a = u8000000000000000 -> b = u100000000 ->
+  (ir_opR word_V f q x <-> x = cz) $;
+--| `ltu64 2^32 2^63 = 1`
+theorem word_ltuCross (f q b a w x: set): $ f = ir_fLtU64 -> q = ir_l3 b a w -> a = u100000000 -> b = u8000000000000000 ->
+  (ir_opR word_V f q x <-> x = c1) $;

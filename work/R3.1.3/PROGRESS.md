@@ -1,0 +1,23 @@
+# R3.1.3-P1 Progress
+
+Brief: `.local/roadmap/tasks/R3.1.3-P1.md`. Stages the R2.3.2b core read-only; only `irDefs`, `irCat`, `irTsem` are
+overridden by `yair/` copies with appended catalog disjuncts.
+
+## Design
+
+- Tags: `ltu64` stays the R2.3.2b `ir_fLtU64` (tag 11, the only compare); `trunc8` tag 12, `shr32` tag 13, `shl32` tag 14
+- `trunc8`: R2.3.3 semantics (octet 0 through `wByte`)
+- `shr32` / `shl32`: `(bv 64) -> (bv 64)`, total; result by value through `wNum`:
+  `shr32`: `word_div l 2^32 k`; `shl32`: `paRem (l * 2^32) 2^64 k`
+- Stack encoding of an i32 `v` (R3.1.2 `fe_l32`): `pMul v u100000000`
+
+## Log
+
+- 2026-12-09: read brief, plan, R2.3.3/R2.3.2b reports and sources; created work dir
+- 2026-12-09: `stage.py` stages 175 R2.3.2b producer files (pinned), overrides `irDefs`/`irCat`/`irTsem`; baseline
+  compile of the staged closure OK (1.7 s)
+- 2026-12-09: catalog extended (tags 12/13/14), `ir_ty*`, `ir_sem*`, `ir_gate*` for trunc8/shr32/shl32 proved; whole
+  R2.3.2b closure recompiles clean on the overrides
+- 2026-12-09: `wordConv.mm1`: arithmetic (2^32*2^32=2^64, quotient uniqueness, bounds), shr32/shl32 value + totality laws, decode/trunc/re-encode/exact-add/compare laws with closed instances; compiles clean
+- 2026-12-09: closed example `conv_*` (shr32/trunc8/zext8/shl32/ltu64 on 257*2^32) validated and evaluated in word_V; R2.3.3 `cmp_*` example ported; `verified.mm1` root compiles clean
+- 2026-12-09: review fixes: value laws take `pNat`/bound as antecedents; `word_shl255` through `zext8`; example now `0x201*2^32` with an exact `eq64` check so wrong lane/shift/decode exits 0; stale `.mm0` fails the replay; `check.sh` OK (49 controls)

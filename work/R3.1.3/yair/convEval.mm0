@@ -1,0 +1,11 @@
+import "convDen.mm0";
+import "cmpEval.mm0";
+import "wordConv.mm0";
+--| Every typed entry of the executed conversion example runs to exactly one outcome: exit with the 1-bit word 1
+theorem word_convExit {v: set} (a c o: set): $ c ec. ir_ent word_V (conv_prog a) ->
+  (yRun (ir_machine word_V (conv_prog a)) c o <-> E. v (wNum word_V c1 c1 v /\ yExit word_V o v)) $;
+--| The executed conversion example is safe on its typed entries: no UB and no stuck configuration is reachable
+theorem word_convSafe (a: set):
+  $ ySafe (ir_machine word_V (conv_prog a)) (ir_dom (conv_prog a)) (ir_ent word_V (conv_prog a)) $;
+--| Non-vacuity: the conversion example admits a typed entry
+theorem word_convNonvac {c: set} (a: set): $ E. c c ec. ir_ent word_V (conv_prog a) $;

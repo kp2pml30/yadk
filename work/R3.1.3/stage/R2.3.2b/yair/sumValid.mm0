@@ -1,0 +1,19 @@
+import "../../../yair/irTsem.mm0";
+import "../../../yair/irCat.mm0";
+import "sumProg.mm0";
+--| Type states of a code phase (empty argument list) and of an argument phase, given by class literals
+def sv_c (B G: class) (s .p .b .g .q: set): wff =
+  $ E. p E. b E. g E. q (ir_tstate p b g q s /\ zEmpty p /\ b = B /\ g = G /\ zEmpty q) $;
+def sv_a (B G Q: class) (s .p .b .g .q: set): wff =
+  $ E. p E. b E. g E. q (ir_tstate p b g q s /\ yT1 p /\ b = B /\ g = G /\ q = Q) $;
+def sv_pr (P: class) (d .y: set): wff = $ E. y ir_tstep P d y \/ ir_tdone d $;
+--| Every state reachable from `s` steps or is done
+def sv_gd (P: class) (s .d: set): wff = $ A. d (yReach (ir_tW P) s d -> sv_pr P d) $;
+def sv_gc (P B G: class) (.s: set): wff = $ A. s (sv_c B G s -> sv_gd P s) $;
+def sv_ga (P B G Q: class) (.s: set): wff = $ A. s (sv_a B G Q s -> sv_gd P s) $;
+--| Index `I` of the type environment `G` holds `T`
+def sv_lk (G I T: class) (.g .i .t: set): wff = $ A. g A. i A. t (g = G -> i = I -> (ir_look g i t <-> t = T)) $;
+def sv_ty (P F Q R: class) (.f .q .r: set): wff = $ A. f A. q A. r (f = F -> q = Q -> (ir_opTy P f q r <-> r = R)) $;
+def sv_ety (F Q: class) (.f .q: set): wff = $ A. f A. q (f = F -> q = Q -> ir_effTy f q) $;
+--| Validation of the actual program term, by running the type machine; no word structure is involved
+theorem sum_valid (heap asum aret: set): $ ir_valid (sum_prog heap asum aret) $;
