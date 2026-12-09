@@ -215,10 +215,12 @@
       (define (line-end? b)
          (or (eq? b #\newline) (eq? b #\return) (eof-object? b)))
 
+      ;; forces a lazy tail once and passes it on, like byte and peek-byte of (owl parse)
       (define (get-end-of-input l r p ok)
-         (if (lpair? r)
-            (get-backtrack l r p "expected end of input")
-            (ok l #n p #\space)))
+         (cond
+            ((null? r) (ok l r p #\space))
+            ((pair? r) (get-backtrack l r p "expected end of input"))
+            (else (get-end-of-input l (r) p ok))))
 
       (define get-hash-comment
          (get-one-of
