@@ -65,7 +65,7 @@ The core language: frontends compile into it, backends compile it into machine c
 
 #section{Syntax}
 	#list(style: "-")
-		#item: #strong{Y3.1} S-expressions, #code{--} comments; a formula is a raw string #code{#"..."}, which has no escapes and ends at the next #code{"} (ADR16)
+		#item: #strong{Y3.1} S-expressions as read by the Lisp reader (ADR17): a comment starts with #code{#} and a space, a word in hexadecimal is #code{#xff}; a formula is a raw string #code{#"..."}, which has no escapes and ends at the next #code{"} (ADR16)
 		#item
 			#strong{Y3.2} Inside a formula
 			#list(style: "-")
@@ -293,7 +293,7 @@ The core language: frontends compile into it, backends compile it into machine c
 		(dialect int)
 		(memory heap 64)
 
-		-- acc + sum of n octets at p, returned to ret
+		# acc + sum of n octets at p, returned to ret
 		(block sum
 			((p (bv 64)) (n (bv 64)) (acc (bv 64)) (ret (code (bv 64))))
 			(ghost)

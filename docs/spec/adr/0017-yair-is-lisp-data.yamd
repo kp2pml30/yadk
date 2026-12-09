@@ -1,0 +1,39 @@
+#use(std/code)
+#use(std/xref)
+
+#section{ADR17: YAIR Is Read By The Lisp Reader}::
+
+Accepted, 2026-12-10. Concerns #doc-ref("yair"); builds on ADR16
+
+#section{Context}
+	#list(style: "-")
+		#item
+			#strong{ADR17.1} Every tool that handles YAIR is to be written in our Lisp, so a YAIR file should be data that
+			its reader returns, with no reader of its own
+		#item
+			#strong{ADR17.2} 2 pieces of YAIR syntax were not Lisp: #code{--} comments, which a Lisp reader takes for a
+			symbol, and the #code{0x} prefix of the fixtures for words in hexadecimal
+
+#section{Decision}
+	#list(style: "-")
+		#item: #strong{ADR17.3} A YAIR file is a sequence of S-expressions in the syntax of the Lisp reader
+		#item
+			#strong{ADR17.4} A comment starts with #code{#} followed by a space or the end of the line, and runs to the end
+			of the line; this is a rule of the Lisp reader, not of YAIR alone
+		#item: #strong{ADR17.5} A word in hexadecimal is written #code{#x}, as in Scheme: #code{(const 64 #xff)}
+		#item: #strong{ADR17.6} #code{--} is not a comment any more
+
+#section{Reasons}
+	#list(style: "-")
+		#item: #strong{ADR17.7} #code{#x} exists in every Scheme reader; #code{0x} would be a rule of our own
+		#item
+			#strong{ADR17.8} #code{#} followed by a space is free in Scheme: every other use of #code{#} is followed by a
+			character that is not white space
+
+#section{Consequences}
+	#list(style: "-")
+		#item
+			#strong{ADR17.9} The reader has 2 rules beyond the vendored one: the raw string of ADR16 and the comment of
+			ADR17.4
+		#item: #strong{ADR17.10} Open: whether a tab after #code{#} also starts a comment, and whether #code{;} stays a comment
+		#item: #strong{ADR17.11} The M-hello fixtures are rewritten together with ADR16.12
