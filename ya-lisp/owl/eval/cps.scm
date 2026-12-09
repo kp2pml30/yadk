@@ -156,6 +156,10 @@ because the continuation is just a regular lambda.
             (else
                (cps-args cps rands (list cont rator) env free))))
 
+      # branch operands must be values or variables, anything else is computed first
+      (define (simple? exp)
+         (or (var? exp) (eq? (ref exp 1) 'value)))
+
       (define (cps-branch cps kind a b then else env cont free)
          (cond
             ((not (var? cont))
@@ -168,13 +172,13 @@ because the continuation is just a regular lambda.
                         (mklambda (list this) exp)
                         (list cont))
                      free)))
-            ((call? a)
+            ((not (simple? a))
                (lets
                   ((this free (fresh free))
                    (rest free
                      (cps-branch cps kind (mkvar this) b then else env cont free)))
                   (cps a env (mklambda (list this) rest) free)))
-            ((call? b)
+            ((not (simple? b))
                (lets
                   ((this free (fresh free))
                    (rest free
