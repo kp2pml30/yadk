@@ -256,18 +256,28 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
                (foldr
                   (λ (thing tl)
                      (append
-                        (string->list (symbol->string thing))
+                        (string->list (if (symbol? thing) (symbol->string thing) (number->string thing 10)))
                         (if (null? tl)
                            (string->list ".scm")
                            (cons #\/ tl))))
                   #n iset))))
 
-      # nonempty list of symbols or integers
+      # a part of a library name that is one file or directory name under the root
+      (define (path-part? x)
+         (cond
+            ((integer? x) (>= x 0))
+            ((symbol? x)
+               (let ((s (symbol->string x)))
+                  (not (or (member s '("" "." "..")) (memv #\/ (string->list s)) (memv 0 (string->list s))))))
+            (else #false)))
+
+      # nonempty list of path parts
       (define (valid-library-name? x)
-         (and (pair? x) (list? x) (every (λ (x) (or (integer? x) (symbol? x))) x)))
+         (and (pair? x) (list? x) (every path-part? x)))
 
       # try to load a library from ROOT/foo/bar.scm when it is required by something
-      # being loaded and we don't have it yet
+      # being loaded and we don't have it yet. The file is evaluated in the kernel and only
+      # the libraries it defines are kept.
       # → 'ok env | 'error reason | 'not-found path
       (define (try-autoload ld env iset load)
          (if (valid-library-name? iset)
@@ -275,10 +285,10 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
                ((path (string-append (loader-root ld) (library-name->path iset)))
                 (bytes (read-file path)))
                (if bytes
-                  (success (load ld env (bytes->sexps bytes))
-                     ((ok value env)
-                        # we now have the library if it was defined in the file
-                        (values 'ok env))
+                  (success (load ld (bind-toplevel (env-set (loader-kernel ld) library-key (loaded-libraries env)))
+                              (bytes->sexps bytes))
+                     ((ok value file-env)
+                        (values 'ok (env-set env library-key (loaded-libraries file-env))))
                      ((fail why)
                         (values 'error why)))
                   (values 'not-found path)))

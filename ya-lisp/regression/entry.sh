@@ -156,6 +156,23 @@ printf '%s\n' '(import (lib abc2)) (define (main sys) (debug-print (list a b)) 0
 code=0
 (cd elsewhere && "$lisp" ../sub/prog.scm) 2>relative.err || code=$?
 [[ $code == 1 && $(<relative.err) == *"What is 'b'?"* ]] || fail "library from the working directory: $code" "$(<relative.err)"
+# A library file is evaluated in the kernel, and only its libraries reach the importer
+cat >lib/hijack.scm <<'EOF'
+(define-library (lib hijack) (export f) (import (owl core)) (begin (define (f) 1)))
+(define-syntax main (syntax-rules () ((_ . x) 'hijacked)))
+EOF
+check library-file 0 '1' '(import (lib hijack)) (define (main sys) (debug-print (f)) 0)'
+check library-file-main 7 '' '(define (main sys) 7) (import (lib hijack))'
+printf '%s\n' '(define leaked 1)' '(define-library (lib leak) (export f) (import (owl core)) (begin (define (f) 1)))' \
+	>lib/leak.scm
+check library-file-define 1 "*What is 'define'?*" '(import (lib leak)) (define (main sys) 0)'
+# Library names stay under the program's directory; integers are path parts
+mkdir lib/1
+printf '%s\n' '(define-library (lib 1 2) (export g) (import (owl core)) (begin (define (g) 12)))' >lib/1/2.scm
+check library-integer 0 '12' '(import (lib 1 2)) (define (main sys) (debug-print (g)) 0)'
+for name in '(.. lib abc)' '(lib/abc)' '(lib -1)' '(lib "abc")' '(|| abc)'; do
+	check library-name 1 '*Bad library name:*' "(import $name) (define (main sys) 0)"
+done
 printf 'secret\n' >data.txt
 check include 1 '*unknown library term:*include*' \
 	'(define-library (x) (export a) (import (owl toplevel)) (include "data.txt")) (define (main sys) 0)'
