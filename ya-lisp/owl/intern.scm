@@ -53,24 +53,29 @@ Value interning and conversions
                   (else (walk s1 (s2)))))
             (else (walk (s1) s2))))
 
+      # the same order as walk, on 2 byte strings
+      (define (walk-bytes s1 s2 i n1 n2)
+         (cond
+            ((eq? i n1) (if (eq? i n2) equal-val less-val))
+            ((eq? i n2) more-val)
+            (else
+               (let ((a (ref s1 i)) (b (ref s2 i)))
+                  (cond
+                     ((eq? a b) (walk-bytes s1 s2 (lets ((i _ (fx+ i 1))) i) n1 n2))
+                     ((lesser? a b) less-val)
+                     (else more-val))))))
+
       (define (compare s1 s2)
-         (walk (str-iter s1) (str-iter s2)))
+         (if (and (eq? (type s1) type-string) (eq? (type s2) type-string))
+            (walk-bytes s1 s2 0 (sizeb s1) (sizeb s2))
+            (walk (str-iter s1) (str-iter s2))))
 
       (define (string->uninterned-symbol str)
          (mkt type-symbol str))
 
-      # lookup node str sym -> node' sym'
-
-      (define (left node)
-         (if node (ref node 1) node))
-
-      (define (right node)
-         (if node (ref node 3) node))
-
-      (define (weight node)
+      (define (height node)
          (if node (ref node 4) 0))
 
-      # #(l sym r) → #(l sym r weight)
       (define (maybe-lookup-symbol node str)
          (if node
             (lets
@@ -86,42 +91,36 @@ Value interning and conversions
             #false))
 
       (define (cons-tree l s r)
-         (tuple l s r
-            (+ 1 (+ (weight l) (weight r)))))
+         (let ((hl (height l)) (hr (height r)))
+            (tuple l s r (+ 1 (if (lesser? hl hr) hr hl)))))
 
-      # (A x B) y C → A x (B y C)
-      (define (rot-right l y C)
-         (lets ((A x B wl l))
-            (cons-tree A x
-               (cons-tree B y C))))
-
-      # A x (B y C) → (A x B) y C
-      (define (rot-left A x r)
-         (lets ((B y C _ r))
-            (cons-tree
-               (cons-tree A x B)
-               y C)))
-
+      # AVL: subtree heights differ by at most 1
       (define (balance l sym r)
-         (let ((wl (weight left))
-               (wr (weight right)))
+         (let ((hl (height l)) (hr (height r)))
             (cond
-               ((> wl (+ wr 2))
-                  (rot-right l sym r))
-               ((< (+ wl 2) wr)
-                  (rot-left l sym r))
+               ((lesser? (+ hr 1) hl)
+                  (lets ((A x B _ l))
+                     (if (lesser? (height A) (height B))
+                        (lets ((B1 y B2 _ B))
+                           (cons-tree (cons-tree A x B1) y (cons-tree B2 sym r)))
+                        (cons-tree A x (cons-tree B sym r)))))
+               ((lesser? (+ hl 1) hr)
+                  (lets ((B x C _ r))
+                     (if (lesser? (height C) (height B))
+                        (lets ((B1 y B2 _ B))
+                           (cons-tree (cons-tree l sym B1) y (cons-tree B2 x C)))
+                        (cons-tree (cons-tree l sym B) x C))))
                (else
                   (cons-tree l sym r)))))
 
-      # node is a balanced trie of symbols (F | (Tuple L sym R <depth>))
+      # node is a balanced tree of symbols (F | (Tuple L sym R height))
       (define (put-symbol node sym)
          (if node
             (lets
                ((this (ref node 2))
                 (res (compare (symbol->string sym) (symbol->string this))))
                (cond
-                  ((eq? res 0)
-                     (balance #f sym #f))
+                  ((eq? res 0) node)
                   (res
                      (balance
                         (put-symbol (ref node 1) sym)
