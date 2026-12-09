@@ -24,7 +24,7 @@ tools/tests/purity/bad.scm:14: mail: removed from the pure core
 tools/tests/purity/bad.scm:14: check-mail: removed from the pure core
 tools/tests/purity/bad.scm:14: wait-mail: removed from the pure core
 tools/tests/purity/bad.scm:14: thunk->thread: removed from the pure core
-tools/tests/purity/bad.scm:15: (owl variable): removed library
+tools/tests/purity/bad.scm:15: (owl variable): this library is not in the pure core
 tools/tests/purity/bad.scm:16: stdout: removed from the pure core
 tools/tests/purity/bad.scm:17: open-input-file: removed from the pure core
 tools/tests/purity/bad.scm:17: current-output-port: removed from the pure core
@@ -43,10 +43,10 @@ tools/tests/purity/bad.scm:25: eval: removed from the pure core
 tools/tests/purity/bad.scm:25: read: removed from the pure core
 tools/tests/purity/bad.scm:26: eval: removed from the pure core
 tools/tests/purity/bad.scm:27: sleep: removed from the pure core
-tools/tests/purity/bad.scm:28: (scheme write): removed library
-tools/tests/purity/bad.scm:28: (owl io): removed library
+tools/tests/purity/bad.scm:28: (scheme write): this library is not in the pure core
 tools/tests/purity/bad.scm:28: print-to: removed from the pure core
-tools/tests/purity/bad.scm:28: set-car!: removed from the pure core
+tools/tests/purity/bad.scm:28: (owl io): this library is not in the pure core
+tools/tests/purity/bad.scm:28: rename: prefix and rename hide names from this check
 tools/tests/purity/bad.scm:29: print: a driver procedure is only called in the body of main
 tools/tests/purity/bad.scm:30: print-error: a driver procedure is only called in the body of main
 tools/tests/purity/bad.scm:31: command-line: a driver procedure is only called in the body of main
@@ -55,4 +55,30 @@ tools/tests/purity/bad.scm:34: call/cc: removed from the pure core
 tools/tests/purity/bad.scm:35: main: defined twice
 tools/tests/purity/bad.scm:36: main: defined twice
 tools/tests/purity/bad.scm:38: eval: removed from the pure core
-tools/tests/purity/unreadable.scm:2: reader: cannot read this form
+tools/tests/purity/bad.scm:39: eval: removed from the pure core
+tools/tests/purity/bad.scm:40: sleep: removed from the pure core
+tools/tests/purity/bad.scm:41: set-car!: removed from the pure core
+tools/tests/purity/bad.scm:42: raise: removed from the pure core
+tools/tests/purity/bad.scm:43: prefix: prefix and rename hide names from this check
+tools/tests/purity/bad.scm:43: rename: prefix and rename hide names from this check
+tools/tests/purity/bad.scm:44: prefix: prefix and rename hide names from this check
+tools/tests/purity/bad.scm:44: prefix: prefix and rename hide names from this check
+tools/tests/purity/bad.scm:45: (owl compile): this library is not in the pure core
+tools/tests/purity/bad.scm:45: (owl args): this library is not in the pure core
+tools/tests/purity/bad.scm:45: (owl ext): this library is not in the pure core
+tools/tests/purity/bad.scm:45: (srfi 1): this library is not in the pure core
+tools/tests/purity/bad.scm:46: (owl core): this library is in the pure core only as (only (owl core) define-record-type)
+tools/tests/purity/bad.scm:46: halt: removed from the pure core
+tools/tests/purity/bad.scm:46: (owl core): this library is in the pure core only as (only (owl core) define-record-type)
+tools/tests/purity/bad.scm:46: (owl sexp): this library is in the pure core only as (only (owl sexp) sexp-parser)
+tools/tests/purity/bad.scm:47: (owl sys): this library is not in the pure core
+tools/tests/purity/bad.scm:47: mail: removed from the pure core
+tools/tests/purity/bad.scm:47: (owl syscall): this library is in the pure core only as (only (owl syscall) error)
+tools/tests/purity/bad.scm:48: force: removed from the pure core
+tools/tests/purity/bad.scm:50: curried: defined twice
+tools/tests/purity/bad.scm:52: point-x: defined twice
+tools/tests/purity/bad.scm:53: make-point: defined twice
+tools/tests/purity/bad.scm:54: point?: defined twice
+tools/tests/purity/bad.scm:55: point: defined twice
+tools/tests/purity/unreadable.scm:2: reader: cannot read the form starting here
+tools/tests/purity/unclosed-comment.scm:3: reader: cannot read the form starting here

@@ -39,9 +39,17 @@
 	(let loop ((p p) (n 0))
 		(if (eq? p end) n (loop (cdr p) (if (at? p 10) (+ n 1) n)))))
 
-;; Python's \w is Unicode; any code point past ASCII counts as a word character here
+;; Python's \w: _ and what str.isalnum accepts. Owl has no Unicode categories, so this is exact up to
+;; U+00FF and in General Punctuation (U+2000-U+206F, no word characters); any other code point
+;; counts as a word character
 (define (word-char? c)
-	(or (<= 65 c 90) (<= 97 c 122) (<= 48 c 57) (eq? c 95) (> c 127)))
+	(cond
+		((< c #x100)
+			(or (<= 65 c 90) (<= 97 c 122) (<= 48 c 57) (eq? c 95)
+				(memq c '(#xAA #xB2 #xB3 #xB5 #xB9 #xBA #xBC #xBD #xBE))
+				(and (>= c #xC0) (not (memq c '(#xD7 #xF7))))))
+		((<= #x2000 c #x206F) #f)
+		(else #t)))
 
 (define (import-word? p)
 	(let ((q (import-keyword p)))
@@ -103,12 +111,14 @@
 		(cond
 			((null? p)
 				(if (null? out) "\n" (string-concatenate (reverse out))))
-			((and (import-path p) (import-end (import-path p)))
+			((let ((q (import-path p))) (and q (import-end q)))
 				=> (lambda (q)
 					(loop (next-line (mm1-quote-semicolon q)) (cons (text p q (string->list ".mm0\";\n")) out))))
-			((and (def p) (search (def p) def-end))
-				=> (lambda (q) (loop (next-line (def-end q)) (cons (text p (def-end q) '(10)) out))))
-			((and (pub p) (search (pub p) pub-end))
+			((let ((q (def p))) (and q (search q def-end)))
+				=> (lambda (q)
+					(let ((end (def-end q)))
+						(loop (next-line end) (cons (text p end '(10)) out)))))
+			((let ((q (pub p))) (and q (search q pub-end)))
 				=> (lambda (q) (loop (next-line (pub-end q)) (cons (text (list-tail p 4) (cdr q) '(59 10)) out))))
 			((delimiter p)
 				(let ((q (line-end p)))

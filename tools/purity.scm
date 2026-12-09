@@ -41,19 +41,24 @@
 		sys sys-prim run set-ticker next-thread wait halt mkt raw set-memory-limit
 		include include-ci))
 
-(define removed-libraries
-	'((scheme file) (scheme read) (scheme write) (scheme time) (scheme process-context)
-		(scheme eval) (scheme repl) (scheme load)
-		(owl io) (owl port) (owl sys) (owl os) (owl time) (owl readline) (owl terminal)
-		(owl thread) (owl syscall) (owl variable) (owl eval) (owl repl)))
+;; The libraries a program may import: (library) for all of it, (library name ...) for an `only`
+;; of these names. Removed names they export are still caught by name
+(define allowed-libraries
+	'(((scheme base)) ((scheme case-lambda)) ((scheme cxr))
+		((owl list)) ((owl list-extra)) ((owl ff)) ((owl iff)) ((owl alist)) ((owl rlist))
+		((owl string)) ((owl char)) ((owl boolean)) ((owl bytevector)) ((owl function))
+		((owl math)) ((owl sort)) ((owl lazy))
+		((owl core) define-record-type) ((owl syscall) error)
+		((owl parse) first-match) ((owl sexp) sexp-parser)
+		((tools driver))))
 
 (define (removed? sym)
 	(or (memq sym removed-names)
 		(let ((cs (string->list (symbol->string sym))))
 			(and (pair? cs) (eq? (car (reverse cs)) #\!)))))
 
-;; Owl's reader keeps no positions, so forms are read again: a symbol as #(symbol line), any
-;; other atom as #false, #( ... ) as a list headed by vector-tag
+;; Owl's reader keeps no positions, so forms are read again: a symbol as #(symbol line), a number
+;; as itself, any other atom as #false, #( ... ) as a list headed by vector-tag
 (define (mark sym line) (vector sym line))
 (define (name x) (and (vector? x) (vector-ref x 0)))
 (define (head x) (and (pair? x) (name (car x))))
@@ -107,7 +112,8 @@
 					=> (lambda (q) (quoted (cdr q) (cdr p) line)))
 				(else
 					(lets ((v r n (first-match sexp-parser p fail)) (rest (list-tail p n)))
-						(values (and (symbol? v) (mark v line)) rest (count-lines p rest line)))))))
+						(values (cond ((symbol? v) (mark v line)) ((number? v) v) (else #f))
+							rest (count-lines p rest line)))))))
 	(define (quoted sym bs line)
 		(lets ((x rest end (datum bs line)))
 			(values (list (mark sym line) x) rest end)))
@@ -128,21 +134,34 @@
 	(datum bs line))
 
 ;; An issue is (line form reason)
-(define (issue x reason) (list (list (vector-ref x 1) (symbol->string (name x)) reason)))
+(define (issue-at x form reason) (list (list (vector-ref x 1) form reason)))
+(define (issue x reason) (issue-at x (symbol->string (name x)) reason))
 
-;; An import set is a library name, or only, except, prefix or rename of an import set
-(define (import-issues set)
-	(define (names x)
-		(cond
-			((pair? x) (append (names (car x)) (names (cdr x))))
-			((and (name x) (removed? (name x))) (issue x "removed from the pure core"))
-			(else '())))
-	(cond
-		((and (memq (head set) '(only except prefix rename)) (pair? (cdr set)))
-			(append (import-issues (cadr set)) (names (cddr set))))
-		((and (list? set) (pair? set) (member (map name set) removed-libraries))
-			=> (lambda (lib) (list (list (vector-ref (car set) 1) (str (car lib)) "removed library"))))
-		(else '())))
+;; An import set is a library name, or only or except of an import set. prefix and rename are
+;; rejected: the check knows names only as they are exported
+(define (import-issues keyword set)
+	(define (removed-names xs)
+		(apply append
+			(map (lambda (x) (if (and (name x) (removed? (name x))) (issue x "removed from the pure core") '()))
+				xs)))
+	(define (library-issues lib only)
+		(let* ((at (if (and (pair? lib) (name (car lib))) (car lib) keyword))
+				(key (and (list? lib) (map (lambda (x) (or (name x) x)) lib)))
+				(entry (and key (assoc key allowed-libraries))))
+			(cond
+				((not entry) (issue-at at (str key) "this library is not in the pure core"))
+				((or (null? (cdr entry))
+						(and only (all (lambda (x) (memq (name x) (cdr entry))) only)))
+					'())
+				(else
+					(issue-at at (str key)
+						(string-append "this library is in the pure core only as " (str (cons 'only entry))))))))
+	(let loop ((set set) (only #f))
+		(case (and (pair? set) (pair? (cdr set)) (head set))
+			((prefix rename) (issue (car set) "prefix and rename hide names from this check"))
+			((only) (append (removed-names (cddr set)) (loop (cadr set) (or only (cddr set)))))
+			((except) (loop (cadr set) only))
+			(else (library-issues set only)))))
 
 ;; Issues of the elements of xs. Quoted data is not code; inside quasiquote only what is unquoted is
 (define (walk-all xs depth main?)
@@ -157,7 +176,7 @@
 						((> depth 0) (all x depth))
 						((eq? h 'quote) '())
 						((eq? h 'define-syntax) (syntax-issues x))
-						((eq? h 'import) (apply append (map import-issues (cdr x))))
+						((eq? h 'import) (apply append (map (lambda (set) (import-issues (car x) set)) (cdr x))))
 						((and main? (memq h driver-procedures)) (all (cdr x) 0))
 						(else (all x 0))))
 				((or (not s) (> depth 0)) '())
@@ -170,24 +189,42 @@
 				(else '()))))
 	(define (all xs depth)
 		(if (pair? xs)
-			(append (walk (car xs) depth) (all (cdr xs) depth))
+			(append (walk (car xs) depth) (tail (cdr xs) depth))
 			(walk xs depth)))
+	;; `(a . ,x) reads as (a unquote x): a tail headed by a quotation is that form
+	(define (tail xs depth)
+		(if (and (> depth 0) (memq (head xs) '(quasiquote unquote unquote-splicing)))
+			(walk xs depth)
+			(all xs depth)))
+	;; Patterns are not code, templates are
 	(define (syntax-issues x)
 		(let ((rules (and (list? x) (= (length x) 3) (caddr x))))
-			(if (and (eq? (head rules) 'syntax-rules) (pair? (cdr rules)))
-				(all (cddr rules) 0)
+			(if (and (eq? (head rules) 'syntax-rules) (list? rules) (pair? (cdr rules)))
+				(apply append
+					(map (lambda (rule) (if (pair? rule) (all (cdr rule) 0) '())) (cddr rules)))
 				(issue (car x) "define-syntax takes only syntax-rules"))))
 	(all xs depth))
 
 ;; Names a top-level form defines, as marks
 (define (definitions x)
+	;; f in f, (f a), ((f a) b), ...
+	(define (defined target)
+		(cond
+			((name target) (list target))
+			((pair? target) (defined (car target)))
+			(else '())))
 	(let ((target (and (pair? x) (pair? (cdr x)) (cadr x))))
 		(case (head x)
-			((define define-syntax)
-				(cond
-					((name target) (list target))
-					((and (pair? target) (name (car target))) (list (car target)))
-					(else '())))
+			((define define-syntax) (defined target))
+			((define-record-type)
+				;; type, constructor, predicate, then an accessor per field
+				(if (list? x)
+					(append
+						(apply append (map defined (take (cdr x) 3)))
+						(apply append
+							(map (lambda (field) (if (and (pair? field) (pair? (cdr field))) (defined (cadr field)) '()))
+								(drop (cdr x) 3))))
+					'()))
 			((define-values)
 				(let formals ((f target))
 					(cond
@@ -216,7 +253,7 @@
 				(reverse rev)
 				(lets ((v r n (first-match sexp-parser p fail)) (rest (list-tail p n)))
 					(if (eq? v fail)
-						(reverse (cons (list (count-lines p rest line) "reader" "cannot read this form") rev))
+						(reverse (cons (list line "reader" "cannot read the form starting here") rev))
 						(lets ((x unused-rest unused-line (located p line)))
 							(loop rest (count-lines p rest line)
 								(append (map name (definitions x)) defined)

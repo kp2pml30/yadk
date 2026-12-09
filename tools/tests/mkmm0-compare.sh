@@ -19,6 +19,10 @@ compare() {
 	mkdir -p "$dir/python" "$dir/lisp"
 	python3 work/R2.3/mkmm0.py "$input" "$dir/python/out" 2>"$dir/python/err" || echo $? >"$dir/python/status"
 	ya-lisp tools/mkmm0.scm "$input" "$dir/lisp/out" 2>"$dir/lisp/err" || echo $? >"$dir/lisp/status"
+	# Python reports bad UTF-8 with a traceback; the port with 1 line
+	if grep -q '^UnicodeDecodeError: ' "$dir/python/err"; then
+		echo "$input: cannot read the file as UTF-8" >"$dir/python/err"
+	fi
 	if diff -r "$dir/python" "$dir/lisp" >"$dir/diff"; then
 		if [[ -e $dir/python/status ]]; then
 			touch "$scratch/rejected/$n"
@@ -47,6 +51,15 @@ printf -- '--| kept\n--|\n\n  -- note\n\ndef a = $ T $;\n--| dropped indented\n 
 printf -- '--| ∀ doc\ndef é: wff = $ ∀ x $;\ndelimiter $ ∧ $;\nimport "é.mm1";\n' >"$edge/unicode"
 printf -- '--| doc at eof\n--| no newline' >"$edge/doc-eof"
 printf -- 'def a = $ T $;\n--| last line doc\n' >"$edge/trailing-doc"
+# After import: em dash and no-break space are not word characters, ª and superscript 0 are, × is not
+printf -- '--| x\nimport\xe2\x80\x94 y\n' >"$edge/import-em-dash"
+printf -- '--| x\nimport\xc2\xa0y\n' >"$edge/import-no-break-space"
+printf -- '--| x\nimport\xc2\xaa\n--| y\nimport\xc3\x97\n' >"$edge/import-latin-1"
+printf -- '--| x\nimport\xe2\x81\xb0\n' >"$edge/import-superscript"
+printf -- 'def \xed\xa0\x80 = $ T $;\n' >"$edge/surrogate"
+printf -- 'def \xf4\x90\x80\x80 = $ T $;\n' >"$edge/past-unicode"
+printf -- 'def \xc0\x80 = $ T $;\n' >"$edge/overlong"
+printf -- 'def \xe2\x82 = $ T $;\n' >"$edge/truncated"
 
 git ls-files -- 'work/*.mm1' >"$scratch/inputs"
 printf '%s\n' "$edge"/* >>"$scratch/inputs"

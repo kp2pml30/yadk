@@ -1,3 +1,5 @@
+(import (only (owl syscall) error) (except (scheme base) set! call/cc) (only (except (owl list) map) fold))
+# After (scheme base), whose define-record-type is a failing stub
 (import (only (owl core) define-record-type) (tools driver))
 
 # Comments, strings and quoted data mention removed names: set! eval call/cc
@@ -18,6 +20,10 @@
 (define-syntax twice
 	(syntax-rules ()
 		((_ x) (+ x x))))
+
+(define-syntax keyword
+	(syntax-rules (force)
+		((_ force set!) 'set!)))
 
 (define (tail first . rest) rest)
 
