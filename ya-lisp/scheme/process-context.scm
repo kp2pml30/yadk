@@ -17,7 +17,7 @@
 
    (begin
 
-      ;; link to app state variable started at repl startup
+      # link to app state variable started at repl startup
       (define owl-state
          (link-variable '*state*))
 

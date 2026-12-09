@@ -7,13 +7,13 @@
 (define (fork-inf)
    (let ((r (sys-fork)))
       (if (integer? r)
-         r ;; return pid
-         (loop)))) ;; get stuck
+         r # return pid
+         (loop)))) # get stuck
 
 (define a (fork-inf))
 
 (sys-kill a sys-sigkill)
 
-(print sys-sigkill) ;; 9
+(print sys-sigkill) # 9
 
-(print (sys-wait a)) ;; (2 . 9)
+(print (sys-wait a)) # (2 . 9)

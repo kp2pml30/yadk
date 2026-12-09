@@ -20,7 +20,7 @@ usage:
 ```
 |#
 
-;; Originally added by Krzysztof Michałczyk <kpm@krzysckh.org>
+# Originally added by Krzysztof Michałczyk <kpm@krzysckh.org>
 
 (define-library (ext sqlite io)
   (import
@@ -42,16 +42,16 @@ usage:
       (sys-prim 100 (c-string name) #f #f))
 
     (define (close ptr)
-      (type! self ptr) ;; ptr is a bytevector, but it might be an opaque type so idc just check if !#f
+      (type! self ptr) # ptr is a bytevector, but it might be an opaque type so idc just check if !#f
       (sys-prim 101 ptr #f #f))
 
     (define execute
       (case-lambda
-       ((ptr sql)      ;; execute a statement (without binding and returning values)
+       ((ptr sql)      # execute a statement (without binding and returning values)
         (type! self ptr)
         (type! string? sql)
         (sys-prim 102 ptr (c-string sql) #f))
-       ((ptr sql bind) ;; execute an expression (with binding and returning values)
+       ((ptr sql bind) # execute an expression (with binding and returning values)
         (type! self ptr)
         (type! string? sql)
         (type! list? bind)

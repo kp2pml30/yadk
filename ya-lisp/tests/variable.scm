@@ -8,10 +8,10 @@
 (foo "new value")
 (print (foo))
 
-;; many async writes
+# many async writes
 (for-each foo (iota 0 1 100))
 
-;; sync read -> last
+# sync read -> last
 (print (foo))
 
 (foo 0)

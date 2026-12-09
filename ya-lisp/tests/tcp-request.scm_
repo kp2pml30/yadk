@@ -1,6 +1,6 @@
-;;; tcp - read a short request from the client
+# tcp - read a short request from the client
 
-; (socket . port)
+# (socket . port)
 (define sp
    (let loop ((port 1025))
       (if (< port #x10000)
@@ -18,7 +18,7 @@
 (define message (render "hello there" #n))
 
 (thread 'socket-thread
-      (let ((cli (interact sock 'accept))) ; <- blocks the thread
+      (let ((cli (interact sock 'accept))) # <- blocks the thread
          (print "Client connected")
          (show "Client says: " (list->string (vector->list (interact cli 'input))))
          (close-port cli)))

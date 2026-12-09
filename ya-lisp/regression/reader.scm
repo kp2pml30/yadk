@@ -8,7 +8,7 @@
 # second" "first\n# second")
 (check '(1 # ignored ) #t
 	2 #
-	3 ; ignored
+	3 # ignored
 	4) '(1 2 3 4))
 (check (read-ll "(1 #\r\n2) # at EOF") '((1 2)))
 (check (read-ll "1#") '(1))

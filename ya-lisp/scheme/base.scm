@@ -236,7 +236,7 @@
       write-string
       write-u8
       zero?
-      string->integer ;; NOT R7RS but used currently in many places in owl stuff
+      string->integer # NOT R7RS but used currently in many places in owl stuff
       )
 
    (import
@@ -285,7 +285,7 @@
          (let ((owl-state (link-variable '*state*)))
             (λ () (get (owl-state) 'features '()))))
 
-      ;; grr, scheme member functions don't follow the argument conventions of other functions used in owl...
+      # grr, scheme member functions don't follow the argument conventions of other functions used in owl...
 
       (define (member x lst . cmp)
          (find-tail
@@ -303,7 +303,7 @@
       (define (assv k lst)
          (assoc k lst eqv?))
 
-      ;; just for compatibility, as lists are always immutable in owl
+      # just for compatibility, as lists are always immutable in owl
       (define list-copy self)
 
       (define make-bytevector
@@ -317,8 +317,8 @@
       (define truncate-quotient quotient)
       (define truncate-remainder remainder)
 
-      ;; owl doesn't have inexact numbers, so any argument
-      ;; coming in will always be rational differing by 0
+      # owl doesn't have inexact numbers, so any argument
+      # coming in will always be rational differing by 0
       (define rationalize K)
 
       (define (exact? n) #t)
@@ -469,5 +469,5 @@
       (define-missing-bad call-with-port)
       (define-missing-bad bytevector-u8-set!)
       (define-missing-bad bytevector-copy!)
-      (define-missing-bad define-record-type) ;; to be replaced
+      (define-missing-bad define-record-type) # to be replaced
 ))

@@ -56,7 +56,7 @@ add the remaining values at runtime are added to bytecode.
          (let ((op (value-primop rator)))
             (if op
                (begin
-                  ;(print " no clos for " rator)
+                  # (print " no clos for " rator)
                   (tuple-case (car rands)
                      ((lambda-var fixed? formals body)
                         (if fixed?
@@ -68,8 +68,8 @@ add the remaining values at runtime are added to bytecode.
                      ((var name)
                         (let
                            ((dummy-cont
-                              ;;; FIXME, should check arity & gensym
-                              ;;; used only once and called immediately
+                              # FIXME, should check arity & gensym
+                              # used only once and called immediately
                               (mklambda
                                  (list '_foo)
                                  (mkcall (mkvar name) (list (mkvar '_foo))))))
@@ -83,7 +83,7 @@ add the remaining values at runtime are added to bytecode.
                    (rands used (closurize-list closurize rands used)))
                   (values (mkcall rator rands) used)))))
 
-      ;; todo: could close? be removed now?
+      # todo: could close? be removed now?
       (define (closurize exp used close?)
          (tuple-case exp
             ((value val)
@@ -91,7 +91,7 @@ add the remaining values at runtime are added to bytecode.
             ((var sym)
                (values exp (if (memq sym used) used (cons sym used))))
             ((branch kind a b then else)
-               ; type 4 (binding compare) branches do not closurize then-case
+               # type 4 (binding compare) branches do not closurize then-case
                (lets
                   ((a used (closurize a used #true))
                    (b used (closurize b used #true))
@@ -159,11 +159,11 @@ add the remaining values at runtime are added to bytecode.
             ((lambda-var fixed? formals body)
                (lets ((body used (literalize body used)))
                   (values (tuple 'lambda-var fixed? formals body) used)))
-            ((closure-var fixed? formals body clos) ;; clone branch, merge later
-               ;; note, the same closure exp (as in eq?) is stored to both literals
-               ;; and code. the one in code will be used to make instructions
-               ;; for closing it and the one in literals will be the executable
-               ;; part to close against.
+            ((closure-var fixed? formals body clos) # clone branch, merge later
+               # note, the same closure exp (as in eq?) is stored to both literals
+               # and code. the one in code will be used to make instructions
+               # for closing it and the one in literals will be the executable
+               # part to close against.
                (lets
                   ((body bused (literalize body #n))
                    (closure-exp (tuple 'closure-var fixed? formals body clos bused))

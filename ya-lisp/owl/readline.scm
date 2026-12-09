@@ -8,7 +8,7 @@ traditional readline library does.
 
    (export
 
-      readline-default-options                   ;; settings to be passed for readline
+      readline-default-options                   # settings to be passed for readline
       readline-result-stream
       readline
       port->readline-line-stream
@@ -37,8 +37,8 @@ traditional readline library does.
 
    (begin
 
-      ;; show as much of right as fits after cx (cursor x)
-      ;; return cursor to cx
+      # show as much of right as fits after cx (cursor x)
+      # return cursor to cx
       (define (update-line-right right w cx)
          (write-bytes stdout (clear-line-right null))
          (if (pair? right)
@@ -46,7 +46,7 @@ traditional readline library does.
                (display visible-right)
                (write-bytes stdout (cursor-left null (string-length visible-right))))))
 
-      ;; → cx
+      # → cx
       (define (update-line-left x y off left)
          (lets
             ((visible-left
@@ -56,10 +56,10 @@ traditional readline library does.
             (write-bytes stdout (clear-line-right null))
             (display visible-left) cx))
 
-      ;; upgrade a possible string to readline state at end of it
+      # upgrade a possible string to readline state at end of it
       (define (history->state elem off)
          (cond
-            ((string? elem) ;; compute a suitable offset
+            ((string? elem) # compute a suitable offset
                (let ((len (string-length elem)))
                   (values
                      (reverse (string->list elem))
@@ -85,37 +85,37 @@ traditional readline library does.
             (else
                (backspace-over-word (cdr left) (cons bs ll) bs #false))))
 
-      ;; new state things:
-      ;;    - alternate position
-      ;;    - clipboard
-      ;;    - undo buffer
-      ;; todo: ctrl-c = discard line
-      ;; todo: ctrl-i = tab
-      ;; todo: ctrl-j = enter
-      ;; todo: ctrl-t = transpose previous two chars
-      ;; todo: ctrl-u = clear line up to cursor AND COPY
-      ;; todo: ctrl-k add copying
-      ;; todo: ctrl-x ctrl-u = incremental undo (for each line)
-      ;; todo: ctrl-x ctrl-e = edit line in $EDITOR
-      ;; todo: ctrl-x ctrl-v = display readline version
-      ;; todo: ctrl-x ctrl-x = alternate cursor position (initially 0)
-      ;; todo: alt-b = move one word back
-      ;; todo: alt-f = move one word forward
-      ;; todo: ctrl-u = delete beginning of line up to cursor
-      ;; todo: ctrl-y = yank cursor position from clipboard
-      ;; todo: ctrl-r = enter reverse history search
-      ;;       ctrl-r in history search : get next from results
-      ;;       match position highlighted (can be many per line)
-      ;;       ctrl-
-      ;; todo: ctrl-J = end an incremental search
-      ;; todo: ctrl-G = end incremental search, restore current line
+      # new state things:
+      #    - alternate position
+      #    - clipboard
+      #    - undo buffer
+      # todo: ctrl-c = discard line
+      # todo: ctrl-i = tab
+      # todo: ctrl-j = enter
+      # todo: ctrl-t = transpose previous two chars
+      # todo: ctrl-u = clear line up to cursor AND COPY
+      # todo: ctrl-k add copying
+      # todo: ctrl-x ctrl-u = incremental undo (for each line)
+      # todo: ctrl-x ctrl-e = edit line in $EDITOR
+      # todo: ctrl-x ctrl-v = display readline version
+      # todo: ctrl-x ctrl-x = alternate cursor position (initially 0)
+      # todo: alt-b = move one word back
+      # todo: alt-f = move one word forward
+      # todo: ctrl-u = delete beginning of line up to cursor
+      # todo: ctrl-y = yank cursor position from clipboard
+      # todo: ctrl-r = enter reverse history search
+      #       ctrl-r in history search : get next from results
+      #       match position highlighted (can be many per line)
+      #       ctrl-
+      # todo: ctrl-J = end an incremental search
+      # todo: ctrl-G = end incremental search, restore current line
 
       (define readline-default-options
          (list->ff
             (list
-               (cons 'backspace-out #false)     ;; return 'backspace if empty input is erased
+               (cons 'backspace-out #false)     # return 'backspace if empty input is erased
                (cons 'autocomplete
-                  ;; (byte ..) for autocomplete, ((byte ..) ...) for options
+                  # (byte ..) for autocomplete, ((byte ..) ...) for options
                   (λ (rl r) null)))))
 
       (define eof (tuple 'eof))
@@ -127,7 +127,7 @@ traditional readline library does.
                l)))
       
       (define (readline ll history x y w opts)
-         (lets ((history (cons null history))  ; (newer . older)
+         (lets ((history (cons null history))  # (newer . older)
                 (offset-delta (+ 1 (quotient (- w x) 2)))
                 (width (- w x)))
             (let loop ((ll ll) (hi history) (left null) (right null) (cx x) (off 0))
@@ -143,7 +143,7 @@ traditional readline library does.
                            (cond
                               ((null? data)
                                  (loop ll hi left right cx off ))
-                              ((pair? (car data)) ;; options
+                              ((pair? (car data)) # options
                                  (lets
                                     ((data (sort (λ (a b) (< (length a) (length b))) data))
                                      (opts
@@ -179,10 +179,10 @@ traditional readline library does.
                      ((arrow dir)
                         (cond
                            ((eq? dir 'left)
-                              (if (= cx x) ;; beginning
-                                 (if (= off 0) ;; no scroll, nop
+                              (if (= cx x) # beginning
+                                 (if (= off 0) # no scroll, nop
                                     (loop ll hi left right cx off)
-                                    (lets ;; unscroll + recurse, shared
+                                    (lets # unscroll + recurse, shared
                                        ((off (- off offset-delta))
                                         (visible-left (list->string (drop (reverse left) off)))
                                         (cx (+ x (string-length visible-left))))
@@ -196,9 +196,9 @@ traditional readline library does.
                                     (loop ll hi (cdr left) (cons (car left) right) (- cx 1) off))))
                            ((eq? dir 'right)
                               (cond
-                                 ((null? right) ;; no way to go
+                                 ((null? right) # no way to go
                                     (loop ll hi left right cx off))
-                                 ((= cx w) ;; end, scroll + recurse, share
+                                 ((= cx w) # end, scroll + recurse, share
                                     (lets ((off (+ off offset-delta)) (visible-left (list->string (drop (reverse left) off))) (cx (+ x (string-length visible-left))))
                                        (cursor-pos x y)
                                        (write-bytes stdout (clear-line-right null))
@@ -210,7 +210,7 @@ traditional readline library does.
                                     (loop ll hi (cons (car right) left) (cdr right) (+ cx 1) off))))
                            ((eq? dir 'up)
                               (cond
-                                 ((null? (cdr hi)) ;; nothing oldr available
+                                 ((null? (cdr hi)) # nothing oldr available
                                     (loop ll hi left right cx off))
                                  (else
                                     (lets ((new old hi)
@@ -221,7 +221,7 @@ traditional readline library does.
                                        (loop ll (cons (cons current new) (cdr old)) left right cx off)))))
                            ((eq? dir 'down)
                               (cond
-                                 ((null? (car hi)) ;; nothing newer available
+                                 ((null? (car hi)) # nothing newer available
                                     (loop ll hi left right cx off))
                                  (else
                                     (lets
@@ -235,22 +235,22 @@ traditional readline library does.
                               (loop ll hi left right cx off))))
                      ((enter)
                         (values ll (list->string (append (reverse left) right))))
-                     ((home) ;; beginning of line
+                     ((home) # beginning of line
                         (let ((right (append (reverse left) right)))
                                  (cursor-pos x y)
                                  (update-line-right right w x) (loop ll hi null right x 0)))
-                     ((end) ;; end of line
+                     ((end) # end of line
                         (loop (fold (λ (ll x) (cons (tuple 'arrow 'right) ll)) ll (iota 0 1 (length right))) hi left right cx off))
                      ((ctrl key)
                         (case key
-                           ((a) ;; beginning of line
+                           ((a) # beginning of line
                               (let ((right (append (reverse left) right)))
                                  (cursor-pos x y)
                                  (update-line-right right w x) (loop ll hi null right x 0)))
-                           ((e) ;; end of line
+                           ((e) # end of line
                               (loop (fold (λ (ll x) (cons (tuple 'arrow 'right) ll)) ll (iota 0 1 (length right))) hi left right cx off))
-                           ;; ((c) ;; discard line
-                           ;;    #;todo)
+                           # ((c) ;; discard line
+                           #    #;todo)
                            ((w)
                               (let ((bs (tuple 'backspace)))
                                  (loop (backspace-over-word left ll bs #true) hi left right cx off)))
@@ -322,7 +322,7 @@ traditional readline library does.
          (readline-result-stream
             #null #false
             (λ (line ls)
-               ;; enter was pressed so echo it
+               # enter was pressed so echo it
                (write-bytes stdout '(10))
                (append (string->bytes line)
                   (cons #\newline ls)))

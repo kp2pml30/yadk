@@ -1,4 +1,4 @@
-;; macros must preserve bindings
+# macros must preserve bindings
 
 (define foo 42)
 

@@ -52,22 +52,22 @@ operation where desired.
          (system-println "mcp: got bad syscall")
          (values todo done state))
 
-      ; -> state (#false | waked-thread)
+      # -> state (#false | waked-thread)
       (define (deliver-mail state to envelope)
          (let ((st (get state to #false)))
             (cond
-               ((pair? st) ;; currently working, leave a mail to inbox queue
+               ((pair? st) # currently working, leave a mail to inbox queue
                   (values
                      (fupd state to (qsnoc envelope st))
                      #false))
-               ((not st) ;; no current state, message to a new inbox
+               ((not st) # no current state, message to a new inbox
                   (values
                      (put state to (qcons envelope qnull))
                      #false))
-               (else ;; thread was waiting activate it
+               (else # thread was waiting activate it
                   (values
-                     (fupd state to qnull) ;; leave an inbox
-                     (tuple to (λ () (st envelope)))))))) ;; activate it
+                     (fupd state to qnull) # leave an inbox
+                     (tuple to (λ () (st envelope)))))))) # activate it
 
       (define (deliver-messages todo done state subs msg tc)
          (if (null? subs)
@@ -83,20 +83,20 @@ operation where desired.
       (define (subscribers-of state id)
          (get (get state link-tag empty) id #n))
 
-      ; remove the thread and report to any interested parties about the event
+      # remove the thread and report to any interested parties about the event
       (define (drop-delivering todo done state id msg tc)
          (let ((subs (subscribers-of state id)))
             (if (null? subs)
                (begin
-                  ;; no threads were waiting for something that is being removed, so tell stderr about it
-                  ;(print*-to stderr "VM: thread " id " exited")
+                  # no threads were waiting for something that is being removed, so tell stderr about it
+                  # (print*-to stderr "VM: thread " id " exited")
                   (tc tc todo done (del state id)))
                (deliver-messages todo done
                   (del (fupd state link-tag (del (get state link-tag empty) id)) id)
                   subs msg tc))))
 
-      ;; thread dropping, O(n)
-      (define (drop-from-list lst tid) ; -> lst'
+      # thread dropping, O(n)
+      (define (drop-from-list lst tid) # -> lst'
          (cond
             ((null? lst) lst)
             ((eq? (ref (car lst) 1) tid) (cdr lst))
@@ -104,14 +104,14 @@ operation where desired.
                (cons (car lst)
                   (drop-from-list (cdr lst) tid)))))
 
-      ; drop a possibly running thread and notify linked ones with msg
-      (define (drop-thread id todo done state msg tc) ; -> todo' x done' x state'
+      # drop a possibly running thread and notify linked ones with msg
+      (define (drop-thread id todo done state msg tc) # -> todo' x done' x state'
          (drop-delivering
             (drop-from-list todo id)
             (drop-from-list done id)
             state id msg tc))
 
-      ; l id → #false|thread l', O(n) running threads
+      # l id → #false|thread l', O(n) running threads
       (define (catch-thread l id)
          (if (null? l)
             (values #false l)
@@ -121,37 +121,37 @@ operation where desired.
                   (lets ((caught l (catch-thread (cdr l) id)))
                      (values caught (cons this l)))))))
 
-      (define return-value-tag "rval") ; a unique key if thread state ff
+      (define return-value-tag "rval") # a unique key if thread state ff
 
-      ; mcp syscalls grab the functions from here to transform the state
+      # mcp syscalls grab the functions from here to transform the state
 
       (define (signal-handler/halt signals threads state controller)
          (system-println "[signal-halt]")
-         (halt 42)) ;; exit owl with a specific return value
+         (halt 42)) # exit owl with a specific return value
 
       (define mcp-syscalls
          (tuple
 
-            ; 1, runnig and time slice exhausted (the usual suspect, handled directly in scheduler)
+            # 1, runnig and time slice exhausted (the usual suspect, handled directly in scheduler)
             (λ (id a b c todo done state tc)
-               ; (system-println "syscall 1 - switch thread")
+               # (system-println "syscall 1 - switch thread")
                (tc tc todo (cons (tuple id a) done) state))
 
-            ; 2, thread finished, drop
+            # 2, thread finished, drop
             (λ (id a b c todo done state tc)
-               ; (system-println "mcp: syscall 2 -- thread finished")
+               # (system-println "mcp: syscall 2 -- thread finished")
                (drop-delivering todo done state id
                   (tuple id (tuple 'finished a b c)) tc))
 
-            ; 3, vm thrown error
+            # 3, vm thrown error
             (λ (id a b c todo done state tc)
-               ;(system-println "mcp: syscall 3 -- vm error")
-               ;; set crashed exit value proposal
+               # (system-println "mcp: syscall 3 -- vm error")
+               # set crashed exit value proposal
                (let ((state (put state return-value-tag 126)))
                   (drop-delivering todo done state id
                      (tuple id (tuple 'crashed a b c)) tc)))
 
-            ; 4, fork
+            # 4, fork
             (λ (id cont new-id thunk todo done state tc)
                (tc tc
                   (ilist
@@ -160,27 +160,27 @@ operation where desired.
                      todo)
                   done state))
 
-            ; 5, user thrown error
+            # 5, user thrown error
             (λ (id a b c todo done state tc)
-               ; (system-println "mcp: syscall 5 -- user poof")
+               # (system-println "mcp: syscall 5 -- user poof")
                (let ((state (put state return-value-tag 125)))
                   (drop-delivering todo done state id
                      (tuple id (tuple 'error a b c)) tc)))
 
-            ;; return mails to my own inbox (in reverse order, newest on top)
-            ; 6, (return-mails rl)
+            # return mails to my own inbox (in reverse order, newest on top)
+            # 6, (return-mails rl)
             (λ (id cont rmails foo todo done state tc)
                (let ((queue (get state id qnull)))
                   (tc tc (cons (tuple id (λ () (cont 'done))) todo)
                      done (put state id (foldr qsnoc queue rmails)))))
 
-            ; 7, am i the only thread?
+            # 7, am i the only thread?
             (λ (id cont b c todo done state tc)
                (tc tc
                   (cons (tuple id (λ () (cont (and (null? todo) (null? done))))) todo)
                   done state))
 
-            ; 8, get running thread ids (sans self)
+            # 8, get running thread ids (sans self)
             (λ (id cont b c todo done state tc)
                (let
                   ((ids
@@ -193,7 +193,7 @@ operation where desired.
                         todo)
                      done state)))
 
-            ; 9, send mail
+            # 9, send mail
             (λ (id cont to msg todo done state tc)
                (let ((todo (cons (tuple id (λ () (cont 'delivered))) todo)))
                   (lets ((state waked (deliver-mail state to (tuple id msg))))
@@ -201,53 +201,53 @@ operation where desired.
                         (tc tc (ilist (car todo) waked (cdr todo)) done state)
                         (tc tc todo done state)))))
 
-            ; 10, breaked - call signal handler
+            # 10, breaked - call signal handler
             (λ (id a b c todo done state thread-controller)
                (system-println "syscall 10 - caught signals")
                (let ((all-threads (cons (tuple id a) (append todo done))))
-                  ;; tailcall signal handler and pass controller to allow resuming operation
-                  ((get state signal-tag signal-handler/halt) ; default to standard mcp
+                  # tailcall signal handler and pass controller to allow resuming operation
+                  ((get state signal-tag signal-handler/halt) # default to standard mcp
                      b
                      all-threads state thread-controller)))
 
-            ; 11, reset mcp state (usually means exit from mcp repl)
+            # 11, reset mcp state (usually means exit from mcp repl)
             (λ (id cont threads state xtodo xdone xstate tc)
-               ; (system-println "syscall 11 - swapping mcp state")
+               # (system-println "syscall 11 - swapping mcp state")
                (tc tc threads #n state))
 
-            ; 12, set break action
+            # 12, set break action
             (λ (id cont choice x todo done state tc)
                (tc tc
                   (cons (tuple id (λ () (cont #true))) todo)
                   done (put state signal-tag choice)))
 
-            ; 13, look for mail in my inbox at state
+            # 13, look for mail in my inbox at state
             (λ (id cont foo nonblock? todo done state tc)
                (lets ((valp queue (quncons (get state id qnull) #false)))
                   (cond
-                     (valp      ;; envelope popped from inbox
+                     (valp      # envelope popped from inbox
                         (tc tc (cons (tuple id (λ () (cont valp))) todo) done
                            (fupd state id queue)))
-                     (nonblock? ;; just tell there is no mail with #false
+                     (nonblock? # just tell there is no mail with #false
                         (tc tc (cons (tuple id (λ () (cont #false))) todo) done state))
-                     (else      ;; leave thread continuation waiting
+                     (else      # leave thread continuation waiting
                         (tc tc todo done (put state id cont))))))
 
-            ;; todo: switch memory limit to a hard one in ovm.c
-            ; 14, memory limit was exceeded
+            # todo: switch memory limit to a hard one in ovm.c
+            # 14, memory limit was exceeded
             (λ (id a b c todo done state tc)
                (system-println "syscall 14 - memlimit exceeded, dropping a thread")
-               ; for now, kill the currently active thread (a bit dangerous)
+               # for now, kill the currently active thread (a bit dangerous)
                (drop-delivering todo done state id
                   (tuple id (tuple 'crashed 'memory-limit b c)) tc))
 
-            ; 15, drop local thread
+            # 15, drop local thread
             (λ (id cont target c todo done state tc)
                (drop-thread target
                   (cons (tuple id (λ () (cont (tuple 'killing target)))) todo)
                   done state (tuple target (tuple 'killed-by id)) tc))
 
-            ; 16, wrap the whole world to a thunk
+            # 16, wrap the whole world to a thunk
             (λ (id cont path c todo done state tc)
                (let
                   ((resume
@@ -256,7 +256,7 @@ operation where desired.
                            done state))))
                   (tc tc (cons (tuple id (λ () (cont resume))) todo) done state)))
 
-            ; 17, catch or release a running thread (not touching mailbox etc)
+            # 17, catch or release a running thread (not touching mailbox etc)
             (λ (id cont catch? info todo done state tc)
                (if catch?
                   (lets
@@ -269,39 +269,39 @@ operation where desired.
                      (ilist (tuple id (λ () (cont 'released))) info todo)
                      done state)))
 
-            ; 18, get a list of currently running thread ids
+            # 18, get a list of currently running thread ids
             (λ (id cont b c todo done state tc)
                (lets
                   ((grab (λ (l n) (cons (ref n 1) l)))
                    (ids (fold grab (fold grab #n todo) done)))
                   (tc tc (cons (tuple id (λ () (cont (cons id ids)))) todo) done state)))
 
-            ; 19, set return value proposal
+            # 19, set return value proposal
             (λ (id cont b c todo done state tc)
                (tc tc (cons (tuple id (λ () (cont b))) todo) done (put state return-value-tag b)))
 
-            ;;; 20 & 21 change during profiling
+            # 20 & 21 change during profiling
 
-            ; 20, start profiling, no-op during profiling returning 'already-profiling
+            # 20, start profiling, no-op during profiling returning 'already-profiling
             (λ (id cont b c todo done state tc)
                (tc tc (cons (tuple id (λ () (cont 'already-profiling))) todo) done state))
 
-            ; 21, end profiling, resume old ones, pass profiling info
+            # 21, end profiling, resume old ones, pass profiling info
             (λ (id cont b c todo done state tc)
                (lets
-                  ((prof (get state 'prof #false)) ;; ff storing profiling info
-                   (tc (get prof 'tc #false))      ;; normal thread scheduler
-                   (prof (del prof 'tc)))         ;; give just the collected data to thread
+                  ((prof (get state 'prof #false)) # ff storing profiling info
+                   (tc (get prof 'tc #false))      # normal thread scheduler
+                   (prof (del prof 'tc)))         # give just the collected data to thread
                   (tc tc (cons (tuple id (λ () (cont prof))) todo) done
                      (del state 'prof))))
 
-            ; 22, nestable parallel computation
+            # 22, nestable parallel computation
             (λ (id cont opts c todo done state tc)
                (lets
                   ((por-state (tuple cont opts c)))
                   (tc tc (cons (tuple id por-state) todo) done state)))
 
-            ; 23, link thread
+            # 23, link thread
             (λ (id cont target c todo done state tc)
                (lets
                   ((links (get state link-tag empty))
@@ -315,20 +315,20 @@ operation where desired.
                      done
                      (put state link-tag links))))
 
-            ;; 24, exit process saving state
+            # 24, exit process saving state
             (λ (id cont return-value c todo done state tc)
                (values
 
-                  ;; return from thread scheduler
+                  # return from thread scheduler
                   return-value
 
-                  ;; only to be brought back to life later
+                  # only to be brought back to life later
                   (λ (new-input)
                      (tc tc
                         (cons (tuple id (λ () (cont new-input))) todo)
                         done state))))))
 
-      ;; todo: add deadlock detection here (and other bad terminal waits)
+      # todo: add deadlock detection here (and other bad terminal waits)
       (define (halt-thread-controller state)
          (get state return-value-tag 0))
 
@@ -338,29 +338,29 @@ operation where desired.
             ((function? thing) (bytecode-of (ref thing 1) default))
             (else default)))
 
-      ;; store profiling info about this call
-      ;; the exec is either a thunk to be run in a thread as a result of
-      ;; forking or a syscall being answered, or a vm-generated tuple which
-      ;; has arguments for the next function call and the function at the
-      ;; *last* slot of the tuple.
+      # store profiling info about this call
+      # the exec is either a thunk to be run in a thread as a result of
+      # forking or a syscall being answered, or a vm-generated tuple which
+      # has arguments for the next function call and the function at the
+      # *last* slot of the tuple.
 
       (define (update-state state exec)
-         (if (tuple? exec) ;; vm thread suspensions are tuples
+         (if (tuple? exec) # vm thread suspensions are tuples
             (lets
-               ((bcode (bytecode-of (ref exec (tuple-length exec)) 'not-a-function)) ;; identify place based in bytecode which is inert
+               ((bcode (bytecode-of (ref exec (tuple-length exec)) 'not-a-function)) # identify place based in bytecode which is inert
                 (prof (get state 'prof #false))
                 (count (get prof bcode 0))
                 (prof (put prof bcode (+ count 1)))
                 (state (fupd state 'prof prof)))
                state)
-            ;; don't record anything for now for the rare thread starts and resumes with syscall results
+            # don't record anything for now for the rare thread starts and resumes with syscall results
             state))
 
       (define (thread-controller self todo done state)
          (if (null? todo)
             (if (null? done)
-               (halt-thread-controller state)  ;; nothing left to run
-               (self self done #n state))    ;; new scheduler round
+               (halt-thread-controller state)  # nothing left to run
+               (self self done #n state))    # new scheduler round
             (lets
                ((this todo todo)
                 (id st this))
@@ -381,7 +381,7 @@ operation where desired.
                (ref outcome 2)
                (fail-fn outcome))))
 
-      ;; move elsewhere
+      # move elsewhere
       (define (report-failure env retval)
          (λ (outcome)
             (tuple-case outcome
@@ -389,7 +389,7 @@ operation where desired.
                   (print-to stderr (verbose-vm-error env opcode a b))
                   retval)
                ((error cont reason info)
-                  ;; note: these could be restored via cont
+                  # note: these could be restored via cont
                   (print-to stderr
                      (list->string
                         (foldr render '(10) (list "error: " reason info))))
@@ -406,7 +406,7 @@ operation where desired.
             (report-failure (if (null? envp) empty (car envp)) retval) 
             (list 'try)))
 
-      ;; find a thread id that looks like one started via repl
+      # find a thread id that looks like one started via repl
       (define (repl-eval-thread threads)
          (fold
             (lambda (found x)
@@ -417,14 +417,14 @@ operation where desired.
                      found)))
             #f threads))
 
-      ;; signal handler which kills the 'repl-eval thread if there, or repl
-      ;; if not, meaning we are just at toplevel minding our own business.
+      # signal handler which kills the 'repl-eval thread if there, or repl
+      # if not, meaning we are just at toplevel minding our own business.
       (define (signal-handler/repl signals threads state controller)
-         (let ((eval-thread (repl-eval-thread threads))) ;; warning: can be several
+         (let ((eval-thread (repl-eval-thread threads))) # warning: can be several
             (if eval-thread
-               ;; there is a thread evaling user input, linkely gone awry somehow
+               # there is a thread evaling user input, linkely gone awry somehow
                (drop-thread eval-thread threads #n state (eval-break-message eval-thread) controller)
-               ;; nothing evaling atm, exit owl
+               # nothing evaling atm, exit owl
                (begin
                   (system-println "[no eval thread - stopping on signal]")
                   (signal-handler/halt signals threads state controller)))))

@@ -1,7 +1,7 @@
-;;; tcp - read a short request
-;; note: output order may differ, so this sould really print less, sort or something
+# tcp - read a short request
+# note: output order may differ, so this sould really print less, sort or something
 
-; (socket . port)
+# (socket . port)
 (define sp
    (let loop ((port 1025))
       (if (< port #x10000)

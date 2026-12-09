@@ -8,11 +8,11 @@ Extra Math Functions
       abs floor sum product render-number
       log2 log lcm negative? positive?
       number?
-      exact-integer-sqrt ;; n → m r, m^2 + r = n
-      isqrt              ;; n → (floor (sqrt n))
-      sqrt               ;; n → m, m^2 = n
-      sqrt-n             ;; n p → m, where m^p >= n
-      sqrt-approx        ;; n iters → m b where if b then m^2 = n else m^2 ~= n
+      exact-integer-sqrt # n → m r, m^2 + r = n
+      isqrt              # n → (floor (sqrt n))
+      sqrt               # n → m, m^2 = n
+      sqrt-n             # n p → m, where m^p >= n
+      sqrt-approx        # n iters → m b where if b then m^2 = n else m^2 ~= n
       expt expt-mod round
       ncr npr truncate
       modulo remainder
@@ -28,7 +28,7 @@ Extra Math Functions
       < > >= <=
       + - * /
       bisect
-      ; inv-mod mod-solve
+      # inv-mod mod-solve
       )
 
    (import
@@ -46,7 +46,7 @@ Extra Math Functions
       (only (owl math integer) << >> band bior ncar ncdr ediv fx-width big-bad-args truncate/ zero?)
       (only (owl syscall) error)
       (owl proof))
-      ;(owl format) ; debug
+      # (owl format) ; debug
 
    (begin
 
@@ -139,21 +139,21 @@ Extra Math Functions
       (define (>= a b) (<= b a))
 
 
-      ;;;
-      ;;; logarithms, here meaning (log n a) = m, being least natural number such that n^m >= a
-      ;;;
+      #
+      # logarithms, here meaning (log n a) = m, being least natural number such that n^m >= a
+      #
 
-      ;; naive version, multiply successively until >=
+      # naive version, multiply successively until >=
       (define (log-loop n a m i)
          (if (< m a)
             (log-loop n a (* m n) (+ i 1))
             i))
 
-      ;; least m such that n^m >= a
+      # least m such that n^m >= a
       (define (log-naive n a)
          (log-loop n a 1 0))
 
-      ;; same, but double initial steps (could recurse on remaining interval, cache steps etc for further speedup)
+      # same, but double initial steps (could recurse on remaining interval, cache steps etc for further speedup)
       (define (logd-loop n a m i)
          (if (< m a)
             (let ((mm (* m m)))
@@ -168,9 +168,9 @@ Extra Math Functions
             ((< a n) 1)
             (else (logd-loop n a n 1))))
 
-      ;; special case of log2
+      # special case of log2
 
-      ; could do in 8 comparisons with a tree
+      # could do in 8 comparisons with a tree
       (define (log2-fixnum n)
          (let loop ((i 0))
             (if (< (<< 1 i) n)
@@ -208,9 +208,9 @@ Extra Math Functions
             (quotient (abs (* a b)) (gcd a b))))
 
 
-      ;;;
-      ;;; Rendering numbers
-      ;;;
+      #
+      # Rendering numbers
+      #
 
       (define (char-of digit)
          (+ digit (if (< digit 10) 48 87)))
@@ -221,7 +221,7 @@ Extra Math Functions
                (λ (n) (lets ((q r (truncate/ n base))) (values q (char-of r))))
                num zero?)))
 
-      ;; move to math.scm
+      # move to math.scm
 
       (define (render-number num tl base)
          (cond
@@ -231,13 +231,13 @@ Extra Math Functions
                      (render-number (ref num 2) tl base))
                   base))
             ((eq? (type num) type-complex)
-               ;; todo: imaginary number rendering looks silly, written in a hurry
+               # todo: imaginary number rendering looks silly, written in a hurry
                (lets ((real imag num))
                   (render-number real
                      (cond
                         ((eq? imag 1) (ilist #\+ #\i tl))
                         ((eq? imag -1) (ilist #\- #\i tl))
-                        ((< imag 0) ;; already has sign
+                        ((< imag 0) # already has sign
                            (render-number imag (cons #\i tl) base))
                         (else
                            (cons #\+
@@ -254,9 +254,9 @@ Extra Math Functions
 
 
 
-      ;;;
-      ;;; Variable arity versions, maybe move to scheme library?
-      ;;;
+      #
+      # Variable arity versions, maybe move to scheme library?
+      #
 
       (define add +)
 
@@ -278,11 +278,11 @@ Extra Math Functions
 
       (define div /)
 
-      (define / (variate div)) ;; could also do (/ a (product (cons b cs)))
+      (define / (variate div)) # could also do (/ a (product (cons b cs)))
 
 
-      ;; fold but stop on first false
-      ;; fixme: does not belong here
+      # fold but stop on first false
+      # fixme: does not belong here
       (define (each op x xs)
          (cond
             ((null? xs) #true)
@@ -290,7 +290,7 @@ Extra Math Functions
                (each op (car xs) (cdr xs)))
             (else #false)))
 
-      ;; the rest are redefined against the old binary ones
+      # the rest are redefined against the old binary ones
 
       (define (vararg-predicate op)
          (lambda (a b . cs)
@@ -298,9 +298,9 @@ Extra Math Functions
                (op a b)
                (each op a (cons b cs)))))
 
-      ;; todo: move variable arity ones to corresponding (scheme *)
+      # todo: move variable arity ones to corresponding (scheme *)
 
-      (define = (vararg-predicate =)) ;; short this later
+      (define = (vararg-predicate =)) # short this later
       (define < (vararg-predicate <))
       (define > (vararg-predicate >))
 
@@ -331,20 +331,20 @@ Extra Math Functions
             (type-complex #true)
             (else #false)))
 
-      ;; RnRS compat
+      # RnRS compat
       (define real? number?)
       (define complex? number?)
       (define rational? number?)
 
-      ;;;
-      ;;; SQUARE ROOTS (stub)
-      ;;;
+      #
+      # SQUARE ROOTS (stub)
+      #
 
-      ; fixme, did not find a good integer sqrt algorithm which would
-      ; work with these numerals, so i rolled my own as a quick substitute
-      ; bench later
+      # fixme, did not find a good integer sqrt algorithm which would
+      # work with these numerals, so i rolled my own as a quick substitute
+      # bench later
 
-      ; move elsewhere and export, useful for benchmarking
+      # move elsewhere and export, useful for benchmarking
       (define (nbits n f)
          (cond
             ((eq? n 0) f)
@@ -374,7 +374,7 @@ Extra Math Functions
                   (isqrt-fix hi (>> bit 1) n)
                   (isqrt-fix this (>> bit 1) n)))))
 
-      ; largest m where m^2 <= n
+      # largest m where m^2 <= n
       (define (isqrt n)
          (cond
             ((eq? (type n) type-fix-) (- 0 (isqrt (- 0 n))))
@@ -389,8 +389,8 @@ Extra Math Functions
          (let ((sq (isqrt n)))
             (values sq (- n (* sq sq)))))
 
-      ;; sqrt n → m such that m^2 = n
-      ;; fixme: finish sqrt after adding complex numbers
+      # sqrt n → m such that m^2 = n
+      # fixme: finish sqrt after adding complex numbers
       (define (sqrt n)
          (case (type n)
             (type-fix+
@@ -404,12 +404,12 @@ Extra Math Functions
             (else
                (error "sqrt: math too high: " n))))
 
-      ;; approximate square root functions take an iters parameter that controls
-      ;; the number of iterations in Heron's method to approximate the result;
-      ;; they return a second value that is #true for an exact result after iters
-      ;; rounds; rational arguments use iters rounds for both the numerator and
-      ;; denominator; complex arguments use iters rounds for three roots: the
-      ;; norm, the real part, and the immaginary part of the result
+      # approximate square root functions take an iters parameter that controls
+      # the number of iterations in Heron's method to approximate the result;
+      # they return a second value that is #true for an exact result after iters
+      # rounds; rational arguments use iters rounds for both the numerator and
+      # denominator; complex arguments use iters rounds for three roots: the
+      # norm, the real part, and the immaginary part of the result
 
       (define (sqrt-integer-approx x iters)
          (cond
@@ -422,14 +422,14 @@ Extra Math Functions
             (else
                (lets ((g r (exact-integer-sqrt x)))
                   (if (= r 0)
-                     (values g #t) ;; exact answer
+                     (values g #t) # exact answer
                      (let sqrt ((g (+ g 1)) (n iters))
                         (if (< n 1)
-                           (values g #f) ;; approx answer
+                           (values g #f) # approx answer
                            (let ((h (/ (+ g (/ x g)) 2)))
-                              ;(format #t "n: ~4d g: ~0,10f~%" n g)
+                              # (format #t "n: ~4d g: ~0,10f~%" n g)
                               (if (= g h)
-                                 (values g #t) ;; exact answer
+                                 (values g #t) # exact answer
                                  (sqrt h (- n 1)))))))))))
 
       (example
@@ -443,14 +443,14 @@ Extra Math Functions
          (cond
             ((eq? (type x) type-complex)
                (error 'sqrt-rational-approx " complex"))
-            ((negative? x) ;; also errors if non-numeric
+            ((negative? x) # also errors if non-numeric
                (lets ((n nits (sqrt-rational-approx (- 0 x) iters)))
                   (values (complex 0 n) nits)))
             ((eq? (type x) type-rational)
                (lets ((n nits (sqrt-integer-approx (ncar x) iters))
                       (d dits (sqrt-integer-approx (ncdr x) iters)))
                   (values (/ n d) (and nits dits))))
-            ;; integer or fix
+            # integer or fix
             (else
                (sqrt-integer-approx x iters))))
 
@@ -480,7 +480,7 @@ Extra Math Functions
          (sqrt-approx 5+12i 6) = (values 3+2i #t)
       )
 
-      ;;; Bisect
+      # Bisect
 
       (define (bisect-fini op lo hi pos last)
          (cond
@@ -498,7 +498,7 @@ Extra Math Functions
             (else
                (bisect-fini op lo hi (- pos 1) last))))
 
-      ; find the match or it's close neighbour by halving jump to correct direction
+      # find the match or it's close neighbour by halving jump to correct direction
       (define (bisect-seek op lo hi pos step last)
          (if (eq? step 1)
             (bisect-fini op lo hi pos last)
@@ -507,31 +507,31 @@ Extra Math Functions
                (bisect-seek op lo hi (- pos step) (>> step 1) last)
                )))
 
-      ; search the last position in [lo ... hi-1] where op(x) is true
+      # search the last position in [lo ... hi-1] where op(x) is true
       (define (bisect op lo hi)
          (if (< lo hi)
             (lets
                ((range (- hi lo))
                 (step (max 1 (>> range 1))))
                (bisect-seek op lo hi
-                  (+ lo step) ;; move to middle of range
-                  (max 1 (>> step 1)) ;; quarter step
+                  (+ lo step) # move to middle of range
+                  (max 1 (>> step 1)) # quarter step
                   #false))
             #false))
 
       (example
 
-         (bisect (lambda (x) (< x 0))   0 10) = #false  ;; nowhere -> #false
-         (bisect (lambda (x) (< x 4))   0 10) = 3       ;; change in range -> index
-         (bisect (lambda (x) (< x 100)) 0 10) = 9       ;; everywhere -> high
+         (bisect (lambda (x) (< x 0))   0 10) = #false  # nowhere -> #false
+         (bisect (lambda (x) (< x 4))   0 10) = 3       # change in range -> index
+         (bisect (lambda (x) (< x 100)) 0 10) = 9       # everywhere -> high
 
          (bisect (lambda (x) (< (* x 13) 123456789)) 0 123456789)
             = (quotient 123456789 13))
 
 
-      ;;; exponentiation
+      # exponentiation
 
-      ; the usual O(lg n) exponentiation
+      # the usual O(lg n) exponentiation
 
       (define (expt-loop ap p out)
          (cond
@@ -569,11 +569,11 @@ Extra Math Functions
             ((eq? b 2) (* a a))
             ((eq? (type b) type-fix+) (expt-loop a (- b 1) a))
             ((eq? (type b) type-int+) (expt-loop a (- b 1) a))
-            ;; could generate the rational directly
+            # could generate the rational directly
             ((eq? (type b) type-fix-) (/ 1 (expt a (negate b))))
             ((eq? (type b) type-int-) (/ 1 (expt a (negate b))))
             ((eq? (type b) type-rational)
-               ;; inexact if cannot be solved exactly
+               # inexact if cannot be solved exactly
                (expt (sqrt-n a (ref b 2)) (ref b 1)))
             (else (big-bad-args 'expt a b))))
 
@@ -583,7 +583,7 @@ Extra Math Functions
          (expt 27  2/3) = 9
          (expt 1283918464548864 1/2) = 35831808)
 
-      ; (modulo (expt a b) m) = (expt-mod a b m)
+      # (modulo (expt a b) m) = (expt-mod a b m)
 
       (define (expt-mod-loop ap p out m)
          (cond
@@ -601,21 +601,21 @@ Extra Math Functions
             (else
                (expt-mod-loop (remainder a m) (- b 1) a m))))
 
-      ;;;
-      ;;; PRIMES AND FACTORING
-      ;;;
+      #
+      # PRIMES AND FACTORING
+      #
 
-      ;; primality testing - miller-rabin
+      # primality testing - miller-rabin
 
-      ; n < 9,080,191, a = 31 and 73.
-      ; n < 4,759,123,141, a = 2, 7, and 61.
-      ; n < 2,152,302,898,747, a = 2, 3, 5, 7, and 11.
-      ; n < 3,474,749,660,383, a = 2, 3, 5, 7, 11, and 13.
-      ; n < 341,550,071,728,321, a = 2, 3, 5, 7, 11, 13, and 17.
+      # n < 9,080,191, a = 31 and 73.
+      # n < 4,759,123,141, a = 2, 7, and 61.
+      # n < 2,152,302,898,747, a = 2, 3, 5, 7, and 11.
+      # n < 3,474,749,660,383, a = 2, 3, 5, 7, 11, and 13.
+      # n < 341,550,071,728,321, a = 2, 3, 5, 7, 11, 13, and 17.
 
       (define first-primes '(2 3 5 7 11 13 17))
 
-      ; divide by 2 (shift 1) while even and count shifts
+      # divide by 2 (shift 1) while even and count shifts
       (define (miller-qk q k)
          (if (eq? (band q 1) 0)
             (miller-qk (>> q 1) (+ k 1))
@@ -636,15 +636,15 @@ Extra Math Functions
 
       (define assume-riemann-hypothesis? #true)
 
-      ; write n as 2^s*d by factoring out powers of 2 from n-1
-      ; for all a in [2 .. min(n-1, floor(2*(ln n)^2))]
-      ;      if a^d = 1 (mod n)
-      ;         next a
-      ;         loop r in [0, s-1]
-      ;            if (a^(d<<r)) = n-1
-      ;               next a
-      ;             if out of r
-      ;               return composite
+      # write n as 2^s*d by factoring out powers of 2 from n-1
+      # for all a in [2 .. min(n-1, floor(2*(ln n)^2))]
+      #      if a^d = 1 (mod n)
+      #         next a
+      #         loop r in [0, s-1]
+      #            if (a^(d<<r)) = n-1
+      #               next a
+      #             if out of r
+      #               return composite
 
       (define (factor-out-twos n)
          (let loop ((n n) (p 0))
@@ -652,11 +652,11 @@ Extra Math Functions
                (loop (>> n 1) (+ p 1))
                (values n p))))
 
-      ; bound by using a rational approximation e-ish < e
+      # bound by using a rational approximation e-ish < e
 
-      (define e-ish 25946/9545)   ; log e-ish = 0.999999998
+      (define e-ish 25946/9545)   # log e-ish = 0.999999998
 
-      (define (ln+ n)   ; return a number >= floor(ln(n))
+      (define (ln+ n)   # return a number >= floor(ln(n))
          (let loop ((a 1) (b 1) (p 0))
             (if (> (quotient a b) n)
                p
@@ -674,7 +674,7 @@ Extra Math Functions
                   (else
                      (let loopr ((r (- s 1)))
                         (cond
-                           ((= r -1) #false)   ; composite
+                           ((= r -1) #false)   # composite
                            ((= (expt-mod a (<< d r) n) np) (loop (+ a 1)))
                            (else (loopr (- r 1))))))))))
 
@@ -692,12 +692,12 @@ Extra Math Functions
             ((< n 341550071728321) (miller-rabin-cases-ok? n '(2 3 5 7 11 13 17)))
             (else (miller-rabin-det n))))
 
-      ;; Atkin sieve
+      # Atkin sieve
 
       (define (atkin-flip ff num)
          (iput ff num (not (iget ff num #false))))
 
-      ; later apply the knowledge about limits
+      # later apply the knowledge about limits
       (define (atkin-candidates lo max)
          (let ((lim (isqrt max)))
             (let loox ((store iempty) (x 1))
@@ -706,7 +706,7 @@ Extra Math Functions
                   (let looy ((store store) (y 1))
                      (if (> y lim)
                         (loox store (+ x 1))
-                        ; eww, fix later
+                        # eww, fix later
                         (lets
                            ((xx (* x x))
                             (yy (* y y))
@@ -770,7 +770,7 @@ Extra Math Functions
       (define (atkin-primes-between lo hi)
          (cond
             ((> lo hi) #n)
-            ; 2 and 3 are special
+            # 2 and 3 are special
             ((<= lo 2 hi) (cons 2 (atkin-primes-between 3 hi)))
             ((<= lo 3 hi) (cons 3 (atkin-primes-between 5 hi)))
             (else
@@ -803,7 +803,7 @@ Extra Math Functions
       (define (factor n)
          (if (> n 1)
             (or
-               ;; prime check is relatively fast (for deterministic range) so try it first
+               # prime check is relatively fast (for deterministic range) so try it first
                (if (prime? n)
                   (list (cons n 1))
                   #false)
@@ -817,11 +817,11 @@ Extra Math Functions
             #n))
 
 
-      ;;;
-      ;;; UNSORTED
-      ;;;
+      #
+      # UNSORTED
+      #
 
-      ; naive factorial
+      # naive factorial
 
       (define (fact-iter n o)
          (if (eq? n 1)
@@ -833,7 +833,7 @@ Extra Math Functions
             1
             (fact-iter n 1)))
 
-      ;;; npr, number of permutations, naively n!/(n-m)!
+      # npr, number of permutations, naively n!/(n-m)!
 
       (define (npr-loop n m o)
          (if (eq? m 0)
@@ -845,7 +845,7 @@ Extra Math Functions
             0
             (npr-loop (- n 1) (- m 1) n)))
 
-      ;;; ncr, number of combinations, n choose m, simply n!/(m!(n-m)!)
+      # ncr, number of combinations, n choose m, simply n!/(m!(n-m)!)
 
       (define (ncr n m)
          (if (< n m)
@@ -857,11 +857,11 @@ Extra Math Functions
                   ((> m mp) (ncr n mp))
                   (else (/ (npr n m) (! m)))))))
 
-      ; Euler's totient, aka phi
+      # Euler's totient, aka phi
 
-      ; phi(p) = p-1 when p is a prime
-      ; phi(p^n) = (p-1) * p^(n-1)
-      ; phi(ab) = phi(a) * phi(b) when gcd(a,b) = 1
+      # phi(p) = p-1 when p is a prime
+      # phi(p^n) = (p-1) * p^(n-1)
+      # phi(ab) = phi(a) * phi(b) when gcd(a,b) = 1
 
       (define (totient n)
          (if (< n 2)
@@ -872,7 +872,7 @@ Extra Math Functions
 
       (define phi totient)
 
-      ; sum of divisors of n, A000203
+      # sum of divisors of n, A000203
 
       (define (divisor-sum num)
          (if (eq? num 1)
@@ -884,7 +884,7 @@ Extra Math Functions
                         (- (expt (car factor) 1) 1))))
                1 (factor num))))
 
-      ; number of divisors of n, aka tau, sigma0, A000005
+      # number of divisors of n, aka tau, sigma0, A000005
       (define (divisor-count n)
          (if (eq? n 1)
             1
@@ -893,31 +893,31 @@ Extra Math Functions
                1 (factor n))))
 
 
-      ;;;
-      ;;; Discrete Logarithm
-      ;;;
+      #
+      # Discrete Logarithm
+      #
 
-      ;; find ? such that (expt-mod a ? n) = y
+      # find ? such that (expt-mod a ? n) = y
 
       (define (dlp-naive y a n)
          (let loop ((x 0) (seen iempty))
             (let ((this (expt-mod a x n)))
                (cond
                   ((= y this) x)
-                  ((iget seen this #false) #false) ; looped, not solvable
+                  ((iget seen this #false) #false) # looped, not solvable
                   (else (loop (+ x 1) (iput seen this #true)))))))
 
-      ;; like naive, but avoids useless multiplications and remainders
+      # like naive, but avoids useless multiplications and remainders
       (define (dlp-simple y a n)
          (let loop ((x 0) (v 1) (seen iempty))
             (cond
-               ((>= v n) (loop x (remainder v n) seen)) ; overflow
-               ((= v y) x)                             ; solved
-               ((iget seen v #false) #false)             ; looped -> not solvable
-               (else                                   ; try next
+               ((>= v n) (loop x (remainder v n) seen)) # overflow
+               ((= v y) x)                             # solved
+               ((iget seen v #false) #false)             # looped -> not solvable
+               (else                                   # try next
                   (loop (+ x 1) (* v a) (iput seen v v))))))
 
-      ;; like simple, but has O(1) space at the cost of ~1.5x time
+      # like simple, but has O(1) space at the cost of ~1.5x time
       (define (dlp-th-step v a n)
          (let ((v (* a v)))
             (if (>= v n) (remainder v n) v)))
@@ -927,16 +927,16 @@ Extra Math Functions
             0
             (let loop ((x1 0) (v1 1) (x2 1) (v2 a) (step? #false))
                (cond
-                  ((= v2 y) x2)                          ; hare finds carot \o/
-                  ((= v1 v2) #false)                     ; hare finds tortoise o_O
-                  (step?                                 ; fast hare is fast
+                  ((= v2 y) x2)                          # hare finds carot \o/
+                  ((= v1 v2) #false)                     # hare finds tortoise o_O
+                  (step?                                 # fast hare is fast
                      (loop x1 v1 (+ x2 1) (dlp-th-step v2 a n) #false))
-                  (else                                  ; enhance
+                  (else                                  # enhance
                      (loop
                         (+ x1 1) (dlp-th-step v1 a n)
                         (+ x2 1) (dlp-th-step v2 a n) #true))))))
 
-      ;; Shanks' baby-step giant-step algorithm (still not quite working properly)
+      # Shanks' baby-step giant-step algorithm (still not quite working properly)
 
       (define (carless a b) (< (car a) (car b)))
 
@@ -952,12 +952,12 @@ Extra Math Functions
             ((< (caar b) (caar g)) (find-match (cdr b) g pred))
             (else (find-match b (cdr g) pred))))
 
-      ;; a silly mod to avoid some remainders
+      # a silly mod to avoid some remainders
       (define (bound x n)
          (if (< x n) x (modulo x n)))
 
-      ;; this can be done much more efficiently incrementally, but just testing for correctness now
-      ;; todo: use incremental construction and an iff to check for matches
+      # this can be done much more efficiently incrementally, but just testing for correctness now
+      # todo: use incremental construction and an iff to check for matches
 
       (define (sqrt-ceil n)
          (let ((s (isqrt n)))
@@ -965,35 +965,35 @@ Extra Math Functions
                (+ s 1)
                s)))
 
-      ;; y a n → x, such that y = a^x (mod n)
+      # y a n → x, such that y = a^x (mod n)
       (define (dlog-shanks y a n)
          (lets
             ((s (sqrt-ceil n))
              (baby
                (sort carless
-                  (map (λ (r) (cons (remainder (* y (expt-mod a r n)) n) r)) ; (ya^r. r)
+                  (map (λ (r) (cons (remainder (* y (expt-mod a r n)) n) r)) # (ya^r. r)
                      (iota 5 1 s)))
-               ;(sort carless
-               ;   (let loop ((ya (bound y n)) (r 0))
-               ;      (if (= r s)
-               ;         #n
-               ;         (cons (cons ya r) (loop (bound (* ya a) n) (+ r 1))))))
+               # (sort carless
+               #   (let loop ((ya (bound y n)) (r 0))
+               #      (if (= r s)
+               #         #n
+               #         (cons (cons ya r) (loop (bound (* ya a) n) (+ r 1))))))
                )
              (giant
                (sort carless
                   (map (λ (t) (cons (expt-mod a (* s t) n) (bound (* t s) n)))
                      (iota 1 1 (+ s 1))))))
-            ;; i thought the match would be unique, but there seem to be many and some aren't solutions. not sure yet why.
+            # i thought the match would be unique, but there seem to be many and some aren't solutions. not sure yet why.
             (find-match baby giant (λ (x) (= y (expt-mod a x n))))))
 
-      (define dlog-simple dlp-th) ;; a simple reference implementation
+      (define dlog-simple dlp-th) # a simple reference implementation
 
       (define dlog dlog-shanks)
 
 
-      ;;; Fibonacci numbers
+      # Fibonacci numbers
 
-      ;; n → f_n, f_n+1
+      # n → f_n, f_n+1
       (define (fibs n)
          (cond
             ((eq? n 0) (values 1 1))
@@ -1007,13 +1007,13 @@ Extra Math Functions
                      (values (+ aa bb) (- cc aa))
                      (values (- cc aa) (+ bb cc)))))))
 
-      ;; one of the the relatively fast ways to compute fibonacci numbers
+      # one of the the relatively fast ways to compute fibonacci numbers
       (define (fib n)
          (if (< n 2)
             n
             (lets ((n sn (fibs (- n 1)))) n)))
 
-      ;; (num ...) [n-bins] -> ((n-in-bin . bin-limit) ...)
+      # (num ...) [n-bins] -> ((n-in-bin . bin-limit) ...)
       (define (histogram data . bins)
          (if (null? data)
             #n

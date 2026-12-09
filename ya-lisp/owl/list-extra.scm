@@ -7,12 +7,12 @@ defined in a library loaded after math code.
 
 (define-library (owl list-extra)
 
-   ;; A note on naming: There are del, get, set and ref functions for
-   ;; various data structures, where the prefix (or lack of it) denotes
-   ;; the type of data structure being operated on. L is the prefix for
-   ;; regular list operations. Lack of generic functions for these
-   ;; similar operations dispatching by the type of the data structure
-   ;; is a feature.
+   # A note on naming: There are del, get, set and ref functions for
+   # various data structures, where the prefix (or lack of it) denotes
+   # the type of data structure being operated on. L is the prefix for
+   # regular list operations. Lack of generic functions for these
+   # similar operations dispatching by the type of the data structure
+   # is a feature.
 
    (export
       lset ldel lget length
@@ -22,7 +22,7 @@ defined in a library loaded after math code.
       list-tail
       make-list
       split-at
-      has? hasq? ;; <- here temporarily
+      has? hasq? # <- here temporarily
       )
 
    (import
@@ -64,7 +64,7 @@ defined in a library loaded after math code.
             ((eq? pos 0) (cdr lst))
             (else (cons (car lst) (ldel (cdr lst) (- pos 1))))))
 
-      ;; list edit node - apply op to list (not element) at pos pos, allowing last null
+      # list edit node - apply op to list (not element) at pos pos, allowing last null
       (define (ledn lst pos op)
          (cond
             ((eq? pos 0) (op lst))
@@ -73,7 +73,7 @@ defined in a library loaded after math code.
                (lets ((hd tl lst))
                   (cons hd (ledn tl (- pos 1) op))))))
 
-      ;; list edit - apply op to value at given pos
+      # list edit - apply op to value at given pos
       (define (led lst pos op)
          (cond
             ((null? lst) (error "led: out of list, remaining " pos))
@@ -82,7 +82,7 @@ defined in a library loaded after math code.
                (lets ((hd tl lst))
                   (cons hd (led tl (- pos 1) op))))))
 
-      ;; insert value to list at given position
+      # insert value to list at given position
       (define (lins lst pos val)
          (cond
             ((eq? pos 0) (cons val lst))
@@ -102,7 +102,7 @@ defined in a library loaded after math code.
       (define (length lst)
          (fold (λ (n v) (+ n 1)) 0 lst))
 
-      ; take at n (or less) elemts from list l
+      # take at n (or less) elemts from list l
 
       (define (take l n)
          (cond
@@ -147,7 +147,7 @@ defined in a library loaded after math code.
                out
                (loop (- n 1) (cons thing out)))))
 
-      ;; lst n -> head tail, SRFI-1
+      # lst n -> head tail, SRFI-1
       (define (split-at l n)
          (let loop ((l l) (o #n) (n n))
             (cond
@@ -163,7 +163,7 @@ defined in a library loaded after math code.
          (make-list 3 'x) = '(x x x)
          (split-at '(a b c d) 2) = (values '(a b) '(c d)))
 
-      ;; temporary versions
+      # temporary versions
       (define (has? lst elem)
          (cond
             ((null? lst) #f)

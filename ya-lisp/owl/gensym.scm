@@ -31,7 +31,7 @@ original expression.
 
    (begin
 
-      ; return the gensym id of exp (number) or #false
+      # return the gensym id of exp (number) or #false
 
       (define (between? a x b)
          (and (< a x)

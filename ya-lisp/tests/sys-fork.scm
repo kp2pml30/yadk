@@ -2,10 +2,10 @@
    (owl sys)
    (owl date))
 
-;; create a communication channel
+# create a communication channel
 
-(define p1 (pipe)) ;; parent read, child write
-(define p2 (pipe)) ;; child read, parent write
+(define p1 (pipe)) # parent read, child write
+(define p2 (pipe)) # child read, parent write
 
 (if (and p1 p2)
    (print "Pipes check"))

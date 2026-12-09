@@ -1,4 +1,4 @@
-;; read first line, write it back, close port
+# read first line, write it back, close port
 (define (tcp-echo clis)
    (call/cc (lambda (exit)
      (lfold

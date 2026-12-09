@@ -1,20 +1,20 @@
 (define seed (* (time-ms) (expt (time-ms) 4)))
 
-; (print seed)
+# (print seed)
 
 (define (try-perm rst)
 	(lets
 		((rst n (rand-range rst 1 200))
 		 (keys (iota 0 1 n))
 
-		 ;; create a few permutations of numbers
+		 # create a few permutations of numbers
 		 (rst perm-1 (random-permutation rst keys))
 		 (rst perm-2 (random-permutation rst keys))
 
-		 ;; create a read-black tree in random order
+		 # create a read-black tree in random order
 		 (ff (fold (lambda (ff n) (put ff n n)) empty perm-1))
 
-		 ;; delete keys in insertion, reverse, rtl and ltr order
+		 # delete keys in insertion, reverse, rtl and ltr order
 		 (blank-fifo (fold (lambda (ff n) (del ff n)) ff perm-1))
 		 (blank-lifo (fold (lambda (ff n) (del ff n)) ff (reverse perm-1)))
 		 (blank-random (fold (lambda (ff n) (del ff n)) ff perm-2))

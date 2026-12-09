@@ -15,19 +15,19 @@
         (unless (zero? n)
         (sys-prim 103 #f #f #f)
         (loop (- n 1))))
-    (sys-prim 104 #f #f #f) ; report
+    (sys-prim 104 #f #f #f) # report
     )
 
 (define (rat-test-1 p q)
-    ; = compares mkrat numerator and denominator to (/ p q)'s
-    ; so this also tests that mkrat produces the reduced form
-    ;(print "rat-test " p " / " q)
+    # = compares mkrat numerator and denominator to (/ p q)'s
+    # so this also tests that mkrat produces the reduced form
+    # (print "rat-test " p " / " q)
     (if (= (/ p q) (mkrat p q))
         #t
         (begin (print "ng (mkrat " p " " q " -> " (mkrat p q)) #f))
 )
 
-; https://github.com/dcurrie/minstd64e
+# https://github.com/dcurrie/minstd64e
 
 (define A #x21935dc2e417e6615a3a5a07fd848ba1)
 (define C 1)
@@ -35,13 +35,13 @@
 (define word128 #xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF)
 (define (minstd_64e rs)
     (let* ((rs (band (+ (* rs A) C) word128))
-           (u (>> rs 64)) ; unsigned result
-           (v (if (> u word63) (- word63 u) u))) ; random int64_t
+           (u (>> rs 64)) # unsigned result
+           (v (if (> u word63) (- word63 u) u))) # random int64_t
         (values rs v)))
 
 (define (rat-test n)
-    ; special cases
-    ; dbz
+    # special cases
+    # dbz
     (if (eq? (mkrat 1 0) #f)
         (print "ok (mkrat 1 0)")
         (print "ng (mkrat 1 0) " (mkrat 1 0)))
@@ -60,7 +60,7 @@
     (if (eq? (mkrat #x-8000000000000000 0) #f)
         (print "ok (mkrat #x-8000000000000000 0)")
         (print "ng (mkrat #x-8000000000000000 0) " (mkrat #x-8000000000000000 0)))
-    ; zero
+    # zero
     (if (eq? (mkrat 0 0) #f)
         (print "ok (mkrat 0 0)")
         (print "ng (mkrat 0 0) " (mkrat 0 0)))
@@ -82,7 +82,7 @@
     (if (= (mkrat 0 #x8000000000000000) 0)
         (print "ok (mkrat 0 #x8000000000000000)")
         (print "ng (mkrat 0 #x8000000000000000) " (mkrat 0 #x8000000000000000)))
-    ; MIN_INT64
+    # MIN_INT64
     (if (= (/ -9223372036854775808 9223372036854775807) (mkrat -9223372036854775808 9223372036854775807))
         (print "ok (mkrat -9223372036854775808 9223372036854775807)")
         (print "ng (/ -9223372036854775808 9223372036854775807) " (mkrat -9223372036854775808 9223372036854775807)))
@@ -122,7 +122,7 @@
     (if (= (/ #x-8000000000000000 -3) (mkrat #x-8000000000000000 -3))
         (print "ok (mkrat #x-8000000000000000 -3)")
         (print "ng (/ #x-8000000000000000 -3) " (/ #x-8000000000000000 -3) (mkrat #x-8000000000000000 -3)))
-    ; more using Owl random p/q
+    # more using Owl random p/q
     (let loop ((n n) (rs 19510715) (succ 0) (fail 0))
         (lets ((rs p (minstd_64e rs))
                (rs q (minstd_64e rs))
@@ -152,20 +152,20 @@
 
 (λ (_)
   (hello-from-c)
-  ;(print (mkrat -9223372036854775808 9223372036854775807))
+  # (print (mkrat -9223372036854775808 9223372036854775807))
   (print (mkrat-approx 5 10))
   (print (mkrat-approx 10 5))
-  (print (mkrat-approx 0 0))   ;  NaN test
-  (print (mkrat-approx 1 0))   ; +inf test
-  (print (mkrat-approx -1 0))  ; -inf test
-  (print (mkrat-approx 1 word63)) ; min+
-  (print (mkrat-approx word63 1)) ; max+
-  (sys-prim 107 #f #f #f)      ; cdouble(#f)
-  ;(onum-test)
+  (print (mkrat-approx 0 0))   #  NaN test
+  (print (mkrat-approx 1 0))   # +inf test
+  (print (mkrat-approx -1 0))  # -inf test
+  (print (mkrat-approx 1 word63)) # min+
+  (print (mkrat-approx word63 1)) # max+
+  (sys-prim 107 #f #f #f)      # cdouble(#f)
+  # (onum-test)
   (let ((ts (time)))
-    (rat-test 10000) ; about 1214 seconds for 10000000
+    (rat-test 10000) # about 1214 seconds for 10000000
     (print "took " (- (time) ts) " s"))
   (let ((ts (time)))
-    (run-accuracy-check 100000) ; about 980 seconds for 100000000 tests
+    (run-accuracy-check 100000) # about 980 seconds for 100000000 tests
     (print "took " (- (time) ts) " s"))
   0)

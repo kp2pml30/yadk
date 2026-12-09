@@ -23,21 +23,21 @@ OS information
       (define (unix?)    (has? *features* 'unix))
       (define (windows?) (has? *features* 'win32))
 
-      ;; read ext/win32/dispatch.c
+      # read ext/win32/dispatch.c
       (define (system args)
          (if (unix?)
             (let ((pid (sys-fork)))
                (cond
-                  ((eq? pid #false) ;; fork failed
+                  ((eq? pid #false) # fork failed
                      #f)
-                  ((eq? pid #true) ;; we're in child process
+                  ((eq? pid #true) # we're in child process
                      (or (sys-execvp args) (halt 1)))
                   (else
-                     ;; otherwise we're in parent process.
-                     ;; wait and check if the child process terminates
-                     ;; normally with a zero status
+                     # otherwise we're in parent process.
+                     # wait and check if the child process terminates
+                     # normally with a zero status
                      (equal? (sys-wait pid) '(1 . 0)))))
-            ;; hack-ish
+            # hack-ish
             (if (list? args)
                (sys-prim 18 (fold (λ (a b) (string-append a " " b)) "" args) #f #f)
                (sys-prim 18 args #f #f))))

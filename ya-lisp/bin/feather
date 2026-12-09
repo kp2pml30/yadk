@@ -12,7 +12,7 @@
       (str "# " title "\n\n")
    ))
 
-;;; sexp query
+# sexp query
 
 (define (car-eq? exp a)
    (and (pair? exp) (eq? (car exp) a)))
@@ -54,23 +54,23 @@
    (sselect-all '((A) (A (B 1) (B 11)) (A (C 1)) (A (B 2) (B 22))) '(A B))
       = '((B 1) (B 11) (B 2) (B 22)))
 
-;;; Command line
+# Command line
 
 (define command-line-rules
    (cl-rules
      `((help     "-h" "--help")
-;       (source-dir "-d" "--directory" plural has-arg
-;          comment "a directory to find sources form (recursively)")
+#       (source-dir "-d" "--directory" plural has-arg
+#          comment "a directory to find sources form (recursively)")
        (output   "-o" "--output" has-arg default "manual.md"
           comment "output file")
-;       (prelude  "-p" "--prelude" has-arg default "doc/manual.md"
-;          comment "documentation prelude file")
+#       (prelude  "-p" "--prelude" has-arg default "doc/manual.md"
+#          comment "documentation prelude file")
        (title    "-t" "--title" has-arg default ,(str "Owl Lisp " *owl-version*))
        (sig?     "-s" "--signatures" comment "try to find signatures for functions")
        )))
 
 
-;;; Embedded documentation in comments
+# Embedded documentation in comments
 
 (define initial-doc? (string->regex "m/^#\\| doc\\n/"))
 
@@ -82,7 +82,7 @@
       #f))
 
 
-;;; Different kinds of documentation
+# Different kinds of documentation
 
 (define (maybe op arg)
    (if arg (op arg) arg))
@@ -108,7 +108,7 @@
             (bytes->string post)))
       (values #f "No documentation provided.")))
 
-;; txt -> txt in which there should be no accidental markdown formatting
+# txt -> txt in which there should be no accidental markdown formatting
 
 (define quote-hashes
    (string->regex "s/#/\\#/g"))
@@ -123,7 +123,7 @@
       ((scheme-file? path)
          (print "Adding " path " (lisp)")
          (lets ((content (file->list path))
-                (sexps (list->sexps content #false #false)) ;; module is in one sexp
+                (sexps (list->sexps content #false #false)) # module is in one sexp
                 (lib-name (maybe cadr (sselect sexps '(define-library))))
                 (exports (maybe cdr (sselect sexps '(define-library export))))
                 (code (maybe cdr (sselect sexps '(define-library begin))))
@@ -134,7 +134,7 @@
                    (process-initial-doc initial-doc))
                 (doc-title (or doc-title path))
                 (doc-content
-                   (passive-doc-content doc-content)) ;; avoid accidental formatting
+                   (passive-doc-content doc-content)) # avoid accidental formatting
                 (examples
                    (map cdr
                      (sselect-all sexps '(define-library begin example)))))
@@ -165,7 +165,7 @@
             (put empty 'markdown (string->list path))
             others))))
 
-;;; Rendering
+# Rendering
 
 (define (render-unquoted val)
    (let ((bytes (render* val null)))
@@ -224,7 +224,7 @@
             "")
       )))
 
-;;; Entry
+# Entry
 
 (λ (args)
    (process-arguments (cdr args) command-line-rules "you lose"
@@ -255,7 +255,7 @@
                   )))))
    0)
 
-;; Local Variables:
-;; mode: owl
-;; lisp-indent-offset: 3
-;; End:
+# Local Variables:
+# mode: owl
+# lisp-indent-offset: 3
+# End:

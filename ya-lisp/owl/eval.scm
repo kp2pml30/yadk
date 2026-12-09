@@ -31,7 +31,7 @@ is the function typically found at toplevel as eval.
       (owl eval fixedpoint)
       (owl eval alpha)
       (owl eval cps)
-      (only (owl tuple) tuple?) ;; temp
+      (only (owl tuple) tuple?) # temp
       (owl eval closure)
       (owl eval rtl)
       (only (owl io) print)
@@ -50,21 +50,21 @@ is the function typically found at toplevel as eval.
                      (else (cons 'values vals)))
                   env))))
 
-      ; (op exp env) -> #(ok exp' env') | #(fail info) | success
+      # (op exp env) -> #(ok exp' env') | #(fail info) | success
       (define compiler-passes
          (list
-                            ;; macros have already been expanded
-            apply-env       ;; apply previous definitions
-            sexp->ast       ;; safe sane tupled structure
-            fix-points      ;; make recursion explicit <3
-            alpha-convert   ;; assign separate symbols to all bound values
-            cps             ;; convert to continuation passing style
-            build-closures  ;; turn lambdas into closures where necessary
-            compile         ;; translate and flatten to bytecode
-            execute))       ;; call the resulting code
+                            # macros have already been expanded
+            apply-env       # apply previous definitions
+            sexp->ast       # safe sane tupled structure
+            fix-points      # make recursion explicit <3
+            alpha-convert   # assign separate symbols to all bound values
+            cps             # convert to continuation passing style
+            build-closures  # turn lambdas into closures where necessary
+            compile         # translate and flatten to bytecode
+            execute))       # call the resulting code
 
       (define (try-evaluate exp env fail-val)
-         (try-thunk ;; return fail-val in case of error
+         (try-thunk # return fail-val in case of error
             (λ ()
                (call/cc
                   (λ (exit)

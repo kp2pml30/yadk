@@ -9,32 +9,32 @@ up Owl are just fasl-encoded functions.
 
 |#
 
-; protocol
-;	<obj>	= 0 <type> <value>		-- immediate object
-;		= 1 <type> <size> <field> ...	-- allocated
-;		= 2 <type> <size> <byte>  ...	-- allocated, raw data
-; now used
-;		00 - imm
-;		01 - alloc
-;		10 - alloc raw
-;		11 - free -> use as tag for allocs where the type fits 6 bits (not in use atm)
-;
-;	<field>	= 0 <type> <val> -- immediate
-;		= <N> -- pointer to nth last object (see hack warning below)
+# protocol
+# 	<obj>	= 0 <type> <value>		-- immediate object
+# 		= 1 <type> <size> <field> ...	-- allocated
+# 		= 2 <type> <size> <byte>  ...	-- allocated, raw data
+# now used
+# 		00 - imm
+# 		01 - alloc
+# 		10 - alloc raw
+# 		11 - free -> use as tag for allocs where the type fits 6 bits (not in use atm)
+#
+# 	<field>	= 0 <type> <val> -- immediate
+# 		= <N> -- pointer to nth last object (see hack warning below)
 
 (define-library (owl fasl)
 
    (export
-      fasl-encode          ; ; obj -> (byte ... 0)
-      fasl-encode-cooked   ; obj cook -> (byte ... 0), with (cook alloc-obj) -> alloc-obj'
-      fasl-encode-stream   ; obj cook -> (bvec ...) stream
-      fasl-decode          ; (byte ...) -> obj, input can be lazy
-      decode-or            ; (byte ...) fail → object | (fail reason)
-      encode               ; obj -> (byte ... 0), n-alloc-objs (mainly for bootstrapping)
-      objects-below        ; obj -> (obj ...), all allocated objects below obj
-      object-closure       ; any -> ff of allocated objects reachable from it with link counts
-      decode-stream        ; ll failval → (ob ...) | (ob .. failval)
-      sub-objects          ; obj wanted? -> ((obj . n-occurrences) ...)
+      fasl-encode          # ; obj -> (byte ... 0)
+      fasl-encode-cooked   # obj cook -> (byte ... 0), with (cook alloc-obj) -> alloc-obj'
+      fasl-encode-stream   # obj cook -> (bvec ...) stream
+      fasl-decode          # (byte ...) -> obj, input can be lazy
+      decode-or            # (byte ...) fail → object | (fail reason)
+      encode               # obj -> (byte ... 0), n-alloc-objs (mainly for bootstrapping)
+      objects-below        # obj -> (obj ...), all allocated objects below obj
+      object-closure       # any -> ff of allocated objects reachable from it with link counts
+      decode-stream        # ll failval → (ob ...) | (ob .. failval)
+      sub-objects          # obj wanted? -> ((obj . n-occurrences) ...)
       )
 
    (import
@@ -51,11 +51,11 @@ up Owl are just fasl-encoded functions.
 
    (begin
 
-      (define enodata #false) ;; reason to fail if out of data (progressive readers want this)
+      (define enodata #false) # reason to fail if out of data (progressive readers want this)
 
-      ;;;
-      ;;; Encoder
-      ;;;
+      #
+      # Encoder
+      #
 
       (define low7 #b1111111)
 
@@ -72,10 +72,10 @@ up Owl are just fasl-encoded functions.
                (cons (band num #b01111111) tail))))
 
       (define type-byte-of type)
-         ;(type-byte-of val)
+         # (type-byte-of val)
 
       (define (enc-immediate val tail)
-         (ilist 0 (type-byte-of val) (send-number (fxxor 0 val) tail))) ; cast to fix+ via fxxor
+         (ilist 0 (type-byte-of val) (send-number (fxxor 0 val) tail))) # cast to fix+ via fxxor
 
       (define (partial-object-closure seen obj)
          (cond
@@ -101,7 +101,7 @@ up Owl are just fasl-encoded functions.
             (λ (out obj _) (cons obj out))
             #n (object-closure obj)))
 
-      (define (index-closure clos) ; carry (fp . clos)
+      (define (index-closure clos) # carry (fp . clos)
          (cdr
             (ff-fold
                (λ (fc val _)
@@ -114,11 +114,11 @@ up Owl are just fasl-encoded functions.
             (if (immediate? elem)
                (enc-immediate elem out)
                (let ((target (get clos elem "bug")))
-                  ; hack warning: objects cannot refer to themselves and the
-                  ; heap is unidirectional, so pos - target > 0, so a 0 can
-                  ; be safely used as the immediate marker, and pointers can
-                  ; have the delta directly encoded as a natural, which always
-                  ; starts with a nonzero byte when the natural > 0
+                  # hack warning: objects cannot refer to themselves and the
+                  # heap is unidirectional, so pos - target > 0, so a 0 can
+                  # be safely used as the immediate marker, and pointers can
+                  # have the delta directly encoded as a natural, which always
+                  # starts with a nonzero byte when the natural > 0
                   (send-number (- pos target) out)))))
 
       (define (render-fields out lst pos clos)
@@ -129,16 +129,16 @@ up Owl are just fasl-encoded functions.
             out
             (copy-bytes (cons (ref vec p) out) vec (- p 1))))
 
-      ;; todo - pack type to this now that they fit 6 bits
+      # todo - pack type to this now that they fit 6 bits
       (define (encode-allocated clos cook)
          (λ (out val-orig pos)
             (lets
-               (;(val-orig (if (eq? val-orig <OLD>) <NEW> val-orig))  ; <- for heap search/replace
+               ( # (val-orig (if (eq? val-orig <OLD>) <NEW> val-orig))  ; <- for heap search/replace
                 (val (cook val-orig)))
                (if (raw? val)
                   (lets
-                     ;; nuke padding bytes since the vm/decoder must fill these while loading
-                     ;; (because different word size may require more/less padding)
+                     # nuke padding bytes since the vm/decoder must fill these while loading
+                     # (because different word size may require more/less padding)
                      ((t (fxand (type-byte-of val) #b11111))
                       (bs (sizeb val)))
                      (ilist 2 t
@@ -147,18 +147,18 @@ up Owl are just fasl-encoded functions.
                   (lets
                      ((t (type-byte-of val))
                       (s (object-size val)))
-                     ; options for optimization
-                     ; t and s fit in 6 bits -> pack (seems to be only about 1/20 compression)
-                     ; t fits in 6 bits -> (+ (<< t 2) 3) (ditto)
+                     # options for optimization
+                     # t and s fit in 6 bits -> pack (seems to be only about 1/20 compression)
+                     # t fits in 6 bits -> (+ (<< t 2) 3) (ditto)
                      (ilist 1 t
                         (send-number (- s 1)
                            (render-fields out (object->list val) pos clos))))))))
 
-      (define fasl-finale (list 0)) ; stream end marker
+      (define fasl-finale (list 0)) # stream end marker
 
-      ;; produce tail-first eagerly
-      ;(define (encoder-output clos cook)
-      ;   (ff-foldr (encode-allocated clos cook) fasl-finale clos))
+      # produce tail-first eagerly
+      # (define (encoder-output clos cook)
+      #   (ff-foldr (encode-allocated clos cook) fasl-finale clos))
 
       (define (encoder-output clos cook)
          (let ((enc (encode-allocated clos cook)))
@@ -170,26 +170,26 @@ up Owl are just fasl-encoded functions.
                         (enc (λ () (loop (cdr kvs))) (car kv) (cdr kv))))
                   (else (loop (kvs)))))))
 
-      ; root cook-fn -> byte-stream
+      # root cook-fn -> byte-stream
       (define (encoder obj cook)
          (encoder-output
             (index-closure
                (object-closure obj))
             cook))
 
-      ; -> byte stream
+      # -> byte stream
       (define (encode obj cook)
          (if (allocated? obj)
             (encoder obj cook)
             (enc-immediate obj #n)))
 
-      ; dump the data, but cook each allocated value with cook just before dumping
-      ; (to allow for example changing code from functions without causing
-      ;  them to move in the heap, which would break object order)
+      # dump the data, but cook each allocated value with cook just before dumping
+      # (to allow for example changing code from functions without causing
+      #  them to move in the heap, which would break object order)
       (define (fasl-encode-cooked obj cook)
          (force-ll (encode obj cook)))
 
-      ; dump the data as such
+      # dump the data as such
       (define (fasl-encode obj)
          (force-ll (encode obj self)))
 
@@ -214,9 +214,9 @@ up Owl are just fasl-encoded functions.
       (define (fasl-encode-stream obj cook)
          (chunk-stream (encode obj cook) 0 #n))
 
-      ;;;
-      ;;; Decoder
-      ;;;
+      #
+      # Decoder
+      #
 
       (define (grab ll fail)
          (cond
@@ -226,7 +226,7 @@ up Owl are just fasl-encoded functions.
 
       (define (get-nat ll fail top)
          (lets ((ll b (grab ll fail)))
-            (if (eq? 0 (fxand b 128)) ; leaf case
+            (if (eq? 0 (fxand b 128)) # leaf case
                (values ll (bior (<< top 7) b))
                (get-nat ll fail (bior (<< top 7) (band b low7))))))
 
@@ -234,9 +234,9 @@ up Owl are just fasl-encoded functions.
          (lets
             ((ll type (grab ll fail))
              (ll val  (get-nat ll fail 0)))
-            (values ll (fxxor (create-type type) val)))) ; cast via fxxor
+            (values ll (fxxor (create-type type) val)))) # cast via fxxor
 
-      (define nan "not here") ; eq?-unique
+      (define nan "not here") # eq?-unique
 
       (define (get-fields ll got size fail out)
          (if (eq? size 0)
@@ -263,41 +263,41 @@ up Owl are just fasl-encoded functions.
       (define (ff-union a b)
          (ff-fold put b a))
 
-      ; → ll value | (fail reason)
+      # → ll value | (fail reason)
       (define (decoder ll got fail)
          (cond
             ((null? ll)
-               ;; no terminal 0, treat as a bug
+               # no terminal 0, treat as a bug
                (fail "no terminal zero"))
             ((pair? ll)
                (lets ((kind ll ll))
                   (cond
-                     ((eq? kind 1) ; allocated, type SIZE
+                     ((eq? kind 1) # allocated, type SIZE
                         (lets
                            ((ll type (grab ll fail))
                             (ll size (get-nat ll fail 0))
                             (ll fields (get-fields ll got size fail #n))
                             (obj (listuple type size fields)))
-                           ;; could just rcons obj to got, but some thigns are special when
-                           ;; doing just partial heap transfers
+                           # could just rcons obj to got, but some thigns are special when
+                           # doing just partial heap transfers
                            (cond
                               ((symbol? obj)
-                               ;; symbols must be (re)interned. they are only valid up to equalit within the fasl.
+                               # symbols must be (re)interned. they are only valid up to equalit within the fasl.
                                (decoder ll
                                   (rcons
                                      (string->symbol (symbol->string obj))
                                      got)
                                   fail))
-                              ;((ff? obj)
-                              ;   ;; WARNING: not safe if obj is invalid
-                              ;   (ff-bind obj
-                              ;      (λ (l k v r)
-                              ;         (decoder ll
-                              ;            (rcons (ff-union l (put r k v)) got)
-                              ;            fail))))
+                              # ((ff? obj)
+                              #   ;; WARNING: not safe if obj is invalid
+                              #   (ff-bind obj
+                              #      (λ (l k v r)
+                              #         (decoder ll
+                              #            (rcons (ff-union l (put r k v)) got)
+                              #            fail))))
                               (else
                                  (decoder ll (rcons obj got) fail)))))
-                     ((eq? kind 2) ; raw, type SIZE byte ...
+                     ((eq? kind 2) # raw, type SIZE byte ...
                         (lets
                            ((ll type (grab ll fail))
                             (ll size (get-nat ll fail 0))
@@ -305,10 +305,10 @@ up Owl are just fasl-encoded functions.
                             (ll rbytes (get-bytes ll size fail #n))
                             (obj (raw (reverse rbytes) type)))
                            (decoder ll (rcons obj got) fail)))
-                     ((eq? kind 0) ;; fasl stream end marker
-                        ;; object done
+                     ((eq? kind 0) # fasl stream end marker
+                        # object done
                         (values ll (rget got 0 #f)))
-                     ((eq? (band kind 3) 3) ; shortcut allocated
+                     ((eq? (band kind 3) 3) # shortcut allocated
                         (lets
                            ((type (>> kind 2))
                             (ll size (get-nat ll fail 0))
@@ -321,24 +321,24 @@ up Owl are just fasl-encoded functions.
             (else
                (decoder (ll) got fail))))
 
-      (define (decode-or ll err) ; -> ll obj | #n (err why)
-         (call/cc2 ; setjmp2000
+      (define (decode-or ll err) # -> ll obj | #n (err why)
+         (call/cc2 # setjmp2000
             (λ (ret)
                (lets ((fail (B (H ret #n) err)))
                   (cond
                      ((null? ll) (fail enodata))
                      ((pair? ll)
-                        ; a leading 0 is special and means the stream has no allocated objects, just one immediate one
+                        # a leading 0 is special and means the stream has no allocated objects, just one immediate one
                         (if (eq? (car ll) 0)
                            (decode-immediate (cdr ll) fail)
                            (decoder ll rnull fail)))
                      (else (decode-or (ll) err)))))))
 
-      ;; decode a full (possibly lazy) list of data, and succeed only if it exactly matches a fasl-encoded object
+      # decode a full (possibly lazy) list of data, and succeed only if it exactly matches a fasl-encoded object
 
-      (define failed "fail") ;; a unique object
+      (define failed "fail") # a unique object
 
-      ;; ll fail → val | fail
+      # ll fail → val | fail
       (define (decode ll fail-val)
          (lets ((ll ob (decode-or ll (λ (why) failed))))
             (cond
@@ -346,7 +346,7 @@ up Owl are just fasl-encoded functions.
                ((null? (force-ll ll)) ob)
                (else fail-val))))
 
-      ;; byte-stream → (ob ...) | (ob ... err)
+      # byte-stream → (ob ...) | (ob ... err)
       (define (decode-stream ll err)
          (cond
             ((pair? ll)
@@ -367,6 +367,6 @@ up Owl are just fasl-encoded functions.
          (fasl-encode 1/4+i) = '(1 42 2 0 0 1 0 0 4 1 43 2 1 0 0 1 0)
          (fasl-decode '(0 0 0 0) 'bad) = 'bad
          ((fasl-decode (fasl-encode prime?) 'bad) 13337) = #true
-         ; (eq? 'foo (fasl-decode (fasl-encode 'foo) #false)) = #false
+         # (eq? 'foo (fasl-decode (fasl-encode 'foo) #false)) = #false
          )
 ))

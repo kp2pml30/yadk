@@ -1,4 +1,4 @@
-;; a generic finite function (red-black key-value-tree) insertion/deletion test
+# a generic finite function (red-black key-value-tree) insertion/deletion test
 
 (define (lput lst k v)
 	(if (null? lst)
@@ -36,15 +36,15 @@
 			(print "ok"))
 		(lets ((rst n (rand rst 3)))
 			(cond
-				((eq? n 0) ;; insert
+				((eq? n 0) # insert
 					(lets
 						((rst k (rand rst alpha))
 						 (rst v (rand rst alpha)))
 						(work rst (put ff k v) (lput lst k v) end alpha)))
-				((eq? n 1) ;; delete
+				((eq? n 1) # delete
 					(lets ((rs k (rand rst alpha)))
 						(work rst (del ff k) (ldel lst k) end alpha)))
-				((eq? n 2) ;; compare
+				((eq? n 2) # compare
 					(if (check-equal? ff lst alpha)
 						(work rst ff lst end alpha)))))))
 

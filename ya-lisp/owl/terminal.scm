@@ -1,4 +1,4 @@
-;; todo: separate writing and generating functions properly
+# todo: separate writing and generating functions properly
 
 (define-library (owl terminal)
 
@@ -6,12 +6,12 @@
 
       set-terminal-rawness
 
-      font-normal          ;; lst → lst'
-      font-bright          ;; lst → lst'
-      font-dim             ;; lst → lst'
-      font-standard        ;; lst → lst'
-      font-reverse         ;; lst → lst'
-      font-attrs           ;; lst a b c → lst'
+      font-normal          # lst → lst'
+      font-bright          # lst → lst'
+      font-dim             # lst → lst'
+      font-standard        # lst → lst'
+      font-reverse         # lst → lst'
+      font-attrs           # lst a b c → lst'
 
       font-gray
 
@@ -32,30 +32,30 @@
       font-bg-cyan
       font-bg-white
 
-      clear-screen         ;; lst → lst'
-      clear-screen-top     ;; lst → lst'
-      clear-screen-bottom  ;; lst → lst'
-      clear-line           ;; lst → lst'
-      clear-line-left      ;; lst → lst'
-      clear-line-right     ;; lst → lst'
-      set-cursor           ;; lst x y → lst'
+      clear-screen         # lst → lst'
+      clear-screen-top     # lst → lst'
+      clear-screen-bottom  # lst → lst'
+      clear-line           # lst → lst'
+      clear-line-left      # lst → lst'
+      clear-line-right     # lst → lst'
+      set-cursor           # lst x y → lst'
 
-      cursor-hide          ;; lst → lst'
-      cursor-show          ;; lst → lst'
-      cursor-save          ;; lst → lst'
-      cursor-restore       ;; lst → lst'
+      cursor-hide          # lst → lst'
+      cursor-show          # lst → lst'
+      cursor-save          # lst → lst'
+      cursor-restore       # lst → lst'
 
-      cursor-up            ;; lst n → lst'
-      cursor-down          ;; lst n → lst'
-      cursor-left          ;; lst n → lst'
-      cursor-right         ;; lst n → lst'
+      cursor-up            # lst n → lst'
+      cursor-down          # lst n → lst'
+      cursor-left          # lst n → lst'
+      cursor-right         # lst n → lst'
 
-      enable-line-wrap     ;; lst n → lst'
-      disable-line-wrap    ;; lst n → lst'
+      enable-line-wrap     # lst n → lst'
+      disable-line-wrap    # lst n → lst'
 
-      set-scroll-range     ;; lst y1 y2 → lst'
-      scroll-up            ;; lst → lst'
-      scroll-down          ;; lst → lst'
+      set-scroll-range     # lst y1 y2 → lst'
+      scroll-up            # lst → lst'
+      scroll-down          # lst → lst'
 
       cursor-pos
 
@@ -94,7 +94,7 @@
               (print-to stderr "num->bytes: bad pos " n)
               (cons #\0 tl))))
 
-      ;;; ^[[<n><op>
+      # ^[[<n><op>
       (define (unary-op n op)
          (write-bytes stdout
             (ilist esc #\[ (num->bytes n (list op)))))
@@ -102,9 +102,9 @@
       (define (set-terminal-rawness rawp)
          (sys-prim 26 rawp #f #f))
 
-      ;;; Text mode
+      # Text mode
 
-      ;; attributes
+      # attributes
       (define (font-normal lst)    (ilist esc #\[     #\m lst))
       (define (font-bright lst)    (ilist esc #\[ #\1 #\m lst))
       (define (font-dim lst)       (ilist esc #\[ #\2 #\m lst))
@@ -135,7 +135,7 @@
       (define (font-attrs lst a b c)
          (ilist esc #\[ (render a (cons #\; (render b (cons #\; (render c (cons #\m lst))))))))
 
-      ;;; Clearing content
+      # Clearing content
 
       (define (clear-line lst)       (ilist esc #\[ #\2 #\K lst))
       (define (clear-line-right lst) (ilist esc #\[ #\K lst))
@@ -145,12 +145,12 @@
       (define (clear-screen-top lst) (ilist esc #\[ #\1 #\J lst))
       (define (clear-screen-bottom lst) (ilist esc #\[ #\J lst))
 
-      ;;; Wrapping
+      # Wrapping
 
       (define (enable-line-wrap lst)     (ilist esc #\[ #\7 #\h lst))
       (define (disable-line-wrap lst)    (ilist esc #\[ #\7 #\l lst))
 
-      ;;; Scrolling
+      # Scrolling
 
       (define (set-scroll-range lst a b)
          (ilist esc #\[ (render a (cons #\; (render b (cons #\r lst))))))
@@ -158,7 +158,7 @@
       (define (scroll-up   lst) (ilist esc #\[ #\M lst))
       (define (scroll-down lst) (ilist esc #\[ #\D lst))
 
-      ;;; Cursor movement
+      # Cursor movement
 
       (define (cursor-pos x y)
          (write-bytes stdout
@@ -196,19 +196,19 @@
       (define (cursor-top-left n)
          (write-bytes stdout '(27 #\[ #\H)))
 
-      ;;; Terminal input stream
+      # Terminal input stream
 
       (define get-small-char
          (get-parses
             ((cp
                (get-rune-if
-                  (λ (x) (> x 31))))) ;; 127 is also handled specially
+                  (λ (x) (> x 31))))) # 127 is also handled specially
            (tuple 'key cp)))
 
-      ;; esc[X
+      # esc[X
       (define bracket-chars
          (list->ff
-            (list  ;  X
+            (list  #  X
                (cons 65 (tuple 'arrow 'up))
                (cons 66 (tuple 'arrow 'down))
                (cons 67 (tuple 'arrow 'right))
@@ -217,10 +217,10 @@
                (cons #\F (tuple 'end))
                )))
 
-      ;; esc[X~
+      # esc[X~
       (define tilde-chars
          (list->ff
-            (list ;   X
+            (list #   X
                (cons #\1 (tuple 'home))
                (cons #\4 (tuple 'end))
                (cons #\5 (tuple 'page-up))
@@ -234,16 +234,16 @@
                (cons   1 (tuple 'ctrl 'a))
                (cons   2 (tuple 'ctrl 'b))
                (cons   3 (tuple 'ctrl 'c))
-               (cons   4 (tuple 'ctrl 'd)) ;; aka eof
+               (cons   4 (tuple 'ctrl 'd)) # aka eof
                (cons   5 (tuple 'ctrl 'e))
                (cons   6 (tuple 'ctrl 'f))
                (cons   7 (tuple 'ctrl 'g))
                (cons   8 (tuple 'ctrl 'h))
-               (cons   9 (tuple 'tab))     ;; aka C-i
+               (cons   9 (tuple 'tab))     # aka C-i
                (cons  10 (tuple 'ctrl 'j))
                (cons  11 (tuple 'ctrl 'k))
                (cons  12 (tuple 'ctrl 'l))
-               (cons  13 (tuple 'enter))   ;; aka C-m
+               (cons  13 (tuple 'enter))   # aka C-m
                (cons  14 (tuple 'ctrl 'n))
                (cons  15 (tuple 'ctrl 'o))
                (cons  16 (tuple 'ctrl 'p))
@@ -252,7 +252,7 @@
                (cons  19 (tuple 'ctrl 's))
                (cons  20 (tuple 'ctrl 't))
                (cons  21 (tuple 'ctrl 'u))
-               ;; C-v handled specially to quote chars
+               # C-v handled specially to quote chars
                (cons  23 (tuple 'ctrl 'w))
                (cons  24 (tuple 'ctrl 'x))
                (cons  25 (tuple 'ctrl 'y))
@@ -275,7 +275,7 @@
              (is (get-input-ready? stdin))
              (verify
                 (begin
-                   ;(print (list 'input 'ready 'is is))
+                   # (print (list 'input 'ready 'is is))
                     (eq? is #false)) 'foo))
             (tuple 'esc)))
 
@@ -313,8 +313,8 @@
 
       (define get-quoted-key
          (get-parses
-            ((skip (get-imm 22)) ;; ctrl-v
-             (val get-byte)) ;; force it to be treated as a key
+            ((skip (get-imm 22)) # ctrl-v
+             (val get-byte)) # force it to be treated as a key
             (tuple 'key val)))
 
       (define get-logged
@@ -323,11 +323,11 @@
       (define get-terminal-input
          (get-one-of
             get-special-key
-            get-nonblocking-plain-escape    ;; must be before escape sequence to avoid blocking
-            get-escape-sequence ;; esc[ ... stuff
-            get-plain-escape    ;; not an escape sequence, could merge with above      
+            get-nonblocking-plain-escape    # must be before escape sequence to avoid blocking
+            get-escape-sequence # esc[ ... stuff
+            get-plain-escape    # not an escape sequence, could merge with above      
             get-small-char
-            get-quoted-key   ;; ∀ x, ctrl-v <x> → #(key <x>)
+            get-quoted-key   # ∀ x, ctrl-v <x> → #(key <x>)
             ))
 
       (define (terminal-input opts)
@@ -339,18 +339,18 @@
             (λ (cont ll error)
                (cond
                   ((and (= (car ll) 4) (get opts 'eof-exit? #t))
-                     ;; ^d → quit, unless otherwise requested
+                     # ^d → quit, unless otherwise requested
                      null)
                   (else
                      (print-to stderr "ERROR: weird terminal input: " ll)
                      (cont (cdr ll)))))))
 
 
-      ;; Interaction with terminal
+      # Interaction with terminal
 
-      ;; ^[6n = get cursor position ^[<x>;<y>R
-      ;; ^[5n = check terminal status -> ^[0n = ok, ^[3n = not ok
-      ;; ^[[c = get terminal type ->
+      # ^[6n = get cursor position ^[<x>;<y>R
+      # ^[5n = check terminal status -> ^[0n = ok, ^[3n = not ok
+      # ^[[c = get terminal type ->
 
       (define (wait-cursor-position ll)
          (let loop ((head null) (ll ll))
@@ -363,9 +363,9 @@
                    (else
                       (loop (cons this head) ll))))))
 
-      ;; ll → cols rows ll'
+      # ll → cols rows ll'
       (define (get-cursor-position ll)
-         ;; request cursor position
+         # request cursor position
          (write-bytes stdout '(27 91 #\6 #\n))
          (wait-cursor-position ll))
 

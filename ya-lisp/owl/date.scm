@@ -16,9 +16,9 @@ various more and less sensible rules.
     (leap-year? 2018)     → #false
 |#
 
-;; todo: check how far before 1970 these hold
-;; todo: --rfc-2822
-;; todo: date-str timezone offsets
+# todo: check how far before 1970 these hold
+# todo: --rfc-2822
+# todo: date-str timezone offsets
 
 (define-library (owl date)
 
@@ -34,24 +34,24 @@ various more and less sensible rules.
 
    (export
       date
-      leap-year?  ;; y → bool
-      valid-date? ;; d m y → bool
-      next-date   ;; d m y → d' m' y'
-      next-date-with-week   ;; d m y wd wn → d' m' y' wd' wn'
-      week-info   ;; d m y → week weekday
+      leap-year?  # y → bool
+      valid-date? # d m y → bool
+      next-date   # d m y → d' m' y'
+      next-date-with-week   # d m y wd wn → d' m' y' wd' wn'
+      week-info   # d m y → week weekday
       day-names-fi
       day-names-en
-      date-str    ;; secs [tz-offset-hours] -> str
-      date-str-tz ;; secs tz-offset-hours -> str
+      date-str    # secs [tz-offset-hours] -> str
+      date-str-tz # secs tz-offset-hours -> str
       year-start-day
       year-start-week-info
-      timestamp   ;; d m y H M S → timestamp
+      timestamp   # d m y H M S → timestamp
       minute hour day week year leap-year
       )
 
    (begin
 
-      ;; 0 = epoch @ Thu Jan 1 1970
+      # 0 = epoch @ Thu Jan 1 1970
 
       (define minute 60)
       (define hour (* 60 minute))
@@ -60,17 +60,17 @@ various more and less sensible rules.
       (define year (* day 365))
       (define leap-year (+ year day))
 
-      ;;;
-      ;;; D M Y calculations
-      ;;;
+      #
+      # D M Y calculations
+      #
 
       (define (leap-year? n)
          (let ((q (band n #b11)))
             (if (eq? q 0)
-               ;; divisible by 4
+               # divisible by 4
                (let ((n (>> n 2)))
                   (if (eq? 0 (remainder n 25))
-                     ;; divisible by 100
+                     # divisible by 100
                      (eq? 0 (remainder n 100))
                      #true))
                #false)))
@@ -95,17 +95,17 @@ various more and less sensible rules.
                (values (+ day 1) month year))))
 
 
-      ;; date is valid *and* date computations work for it
+      # date is valid *and* date computations work for it
       (define (valid-date? d m y)
          (and
             (and (fixnum? m) (<= 1 m 12))
-            (and (integer? y) (> y 1200)) ;; check prior years also
+            (and (integer? y) (> y 1200)) # check prior years also
             (and (fixnum? d) (>= d 1)
                (<= d (days-in-month m y)))))
 
-      ;;;
-      ;;; Weekish calculations
-      ;;;
+      #
+      # Weekish calculations
+      #
 
       (define (leap-years-before y)
          (cond
@@ -130,22 +130,22 @@ various more and less sensible rules.
       (define day-names-en
          (tuple "Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" "Sunday"))
 
-      ;; compute day of week and ISO-compliant week number
+      # compute day of week and ISO-compliant week number
       (define (year-start-week-info y)
         (let ((d (year-start-day y)))
           (cond
-            ((< d 5) ;; mon-wed, week 1
+            ((< d 5) # mon-wed, week 1
               (values d 1))
-            ((eq? d 5) ;; friday - week 53 of previous
+            ((eq? d 5) # friday - week 53 of previous
                (values d 53))
-            ((eq? d 6) ;; saturday - week 52, or 53 if previous was a leap year
+            ((eq? d 6) # saturday - week 52, or 53 if previous was a leap year
                (values d (+ 52 (if (leap-year? (- y 1)) 1 0))))
-            (else ;; sunday
+            (else # sunday
                (values d 52)))))
 
-      ;; the days during the last week of the year belong instead to week
-      ;; 1 of the subsequent year, if the thursday of the week belongs to
-      ;; the next year
+      # the days during the last week of the year belong instead to week
+      # 1 of the subsequent year, if the thursday of the week belongs to
+      # the next year
 
       (define (days-to-thursday d)
         (if (< d 5)
@@ -159,22 +159,22 @@ various more and less sensible rules.
          (cond
             ((< week 52) (values week day))
             ((> day 3)
-              ;; thursday already contained in this week
+              # thursday already contained in this week
               (values week day))
             ((< (+ md (days-to-sunday day)) 32)
-              ;; whole week fits the year
+              # whole week fits the year
               (values week day))
             ((< (+ md (days-to-thursday day)) 32)
-              ;; partial week, but switch happens before thursday
+              # partial week, but switch happens before thursday
               (values week day))
             (else
-              ;; subsequent thursday falls to next year
+              # subsequent thursday falls to next year
               (values 1 day))))
 
-      ;; naive-ish but corret version, against which to add tests
+      # naive-ish but corret version, against which to add tests
       (define (week-info d m y)
          (lets ((day week (year-start-week-info y))
-                (reset? (not (eq? week 1)))) ;; reset to week 1 on next monday
+                (reset? (not (eq? week 1)))) # reset to week 1 on next monday
            (let loop ((rd 1) (rm 1) (week week) (day day) (reset? reset?))
               (if (and (= rd d) (= rm m))
                  (maybe-swap-year y d week day)
@@ -199,9 +199,9 @@ various more and less sensible rules.
          (next-date-with-week 31 12 1971 5 1) = (values 1 1 1972 6 1)
          (next-date-with-week 27 12 1970 7 52) = (values 28 12 1970 1 53))
 
-      ;;;
-      ;;; UNIXish time
-      ;;;
+      #
+      # UNIXish time
+      #
 
       (define leap-years-since-epoch
          (B (C - (leap-years-before 1970)) leap-years-before))
@@ -259,7 +259,7 @@ various more and less sensible rules.
                (* year years)
                (* leap-year leap-years))))
 
-      ; TZ=GMT date -d @1234567890
+      # TZ=GMT date -d @1234567890
       (example
          (date-str 0)            = "00:00:00 1.1.1970 UTC+00:00"
          (date-str 0 2.5)        = "02:30:00 1.1.1970 UTC+02:30"
@@ -267,6 +267,6 @@ various more and less sensible rules.
 
 ))
 
-;; Local Variables:
-;; lisp-indent-offset: 3
-;; End:
+# Local Variables:
+# lisp-indent-offset: 3
+# End:

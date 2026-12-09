@@ -23,9 +23,9 @@ allow setting and getting a value.
 
       (define (handler id)
          (case-lambda
-            (() (interact id '(get)))                ;; read (sync)
-            ((val) (mail id (cons 'set val)))        ;; write (async, which is efficient but may cause odd bugs if confused with sync 'set)
-            ((op val) (interact id (cons op val))))) ;; any (sync)
+            (() (interact id '(get)))                # read (sync)
+            ((val) (mail id (cons 'set val)))        # write (async, which is efficient but may cause odd bugs if confused with sync 'set)
+            ((op val) (interact id (cons op val))))) # any (sync)
 
       (define (store val env)
          (lets ((envelope (wait-mail))
@@ -52,12 +52,12 @@ allow setting and getting a value.
                               (store val
                                  (fupd env from (cdr msg)))
                               (begin
-                                 (link from) ;; we want to know when it exists
+                                 (link from) # we want to know when it exists
                                  (store val (put env from (cdr msg)))))))
                      (else
-                        ;; spam
+                        # spam
                         (store val env))))
-               ;; a linked thread has finished - drop local env
+               # a linked thread has finished - drop local env
                (store val (del env from)))))
 
       (define (start-variable id val)

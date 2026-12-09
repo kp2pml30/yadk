@@ -1,13 +1,13 @@
-;;;
-;;; Testing the intersection of R5RS and Owl
-;;;
+#
+# Testing the intersection of R5RS and Owl
+#
 
 (define (print thing)
-   ;; silly R5RS & Owl version
+   # silly R5RS & Owl version
    (display thing)
    (newline))
 
-;; print something if bad result
+# print something if bad result
 (define (check name thing wanted)
    (display name)
    (display " ")
@@ -31,7 +31,7 @@
                (print (list (quote term) " evaluates to " val " instead of " (quote wanted))))))
       ((compare-results) 'ok)))
 
-;; definitions used in comparisons
+# definitions used in comparisons
 (define x 28)
 (define reverse-subtract
    (lambda (x y) (- y x)))
@@ -126,9 +126,9 @@
       (case (* 2 3)
          ((2 3 5 7) 'prime)
          ((1 4 6 8 9) 'composite))    ===> composite
-      ;(case (car '(c d))
-      ;   ((a) 'a)
-      ;   ((b) 'b))                   ===> unspecified
+      # (case (car '(c d))
+      #   ((a) 'a)
+      #   ((b) 'b))                   ===> unspecified
       (case (car '(c d))
          ((a e i o u) 'vowel)
          ((w y) 'semivowel)
@@ -193,9 +193,9 @@
                                       ===> (a 3 4 5 6 b)
       `(( foo ,(- 10 3)) ,@(cdr '(c)) . ,(car '(cons)))
                                       ===> ((foo 7) . cons)
-      ; temporary, restore after vector upgrade
-      ;`#(10 5 ,(sqrt 4) ,@(map sqrt '(16 9)) 8) ;; note: will fail unless sqrt preserves exactness
-      ;                                ===> #(10 5 2 4 3 8)
+      # temporary, restore after vector upgrade
+      # `#(10 5 ,(sqrt 4) ,@(map sqrt '(16 9)) 8) ;; note: will fail unless sqrt preserves exactness
+      #                                ===> #(10 5 2 4 3 8)
 
       `(a `(b ,(+ 1 2) ,(foo ,(+ 1 3) d) e) f)
                                       ===> (a `(b ,(+ 1 2) ,(foo 4 d) e) f)
@@ -210,9 +210,9 @@
 
    chapter "4.3.2"
 
-      ;; FIXME no let*-syntax
-      ;(let ((=> #f)) (cond (#t => 'ok)))
-      ;                               ===> ok ;; FIXME behaves wrong
+      # FIXME no let*-syntax
+      # (let ((=> #f)) (cond (#t => 'ok)))
+      #                               ===> ok ;; FIXME behaves wrong
 
    chapter "5.2.2"
 
@@ -276,10 +276,10 @@
       (integer? 8/4)                  ===> #t
 
       (- 3 4)                         ===> -1
-      (- 3 (+ 4 5))                   ===> -6 ;; fixme: switch to (scheme base) math
-      ;(- 3)                           ===> -3 ;; ditto
-      (/ 3 (* 4 5))                   ===> 3/20 ;; ditto
-      ;(/ 3)                           ===> 1/3 ;; ditto
+      (- 3 (+ 4 5))                   ===> -6 # fixme: switch to (scheme base) math
+      # (- 3)                           ===> -3 ;; ditto
+      (/ 3 (* 4 5))                   ===> 3/20 # ditto
+      # (/ 3)                           ===> 1/3 ;; ditto
 
       (abs -7)                        ===> 7
 
@@ -298,14 +298,14 @@
       (remainder -13 -4.0)            ===> -1.0
 
       (gcd 32 -36)                    ===> 4
-      ;(gcd)                           ===> 0 ;; ditto
+      # (gcd)                           ===> 0 ;; ditto
       (lcm 32 -36)                    ===> 288
-      (lcm 32.0 -36)                  ===> 288.0  ; inexact ;; no it's not --owl
-      ;(lcm)                           ===> 1
+      (lcm 32.0 -36)                  ===> 288.0  # inexact ;; no it's not --owl
+      # (lcm)                           ===> 1
 
       (numerator (/ 6 4))             ===> 3
       (denominator (/ 6 4))           ===> 2
-      (denominator (inexact (/ 6 4))) ===> 2.0 ; R7RS obsoletes exact->inexact
+      (denominator (inexact (/ 6 4))) ===> 2.0 # R7RS obsoletes exact->inexact
 
       (floor -4.3)                    ===> -5.0
       (ceiling -4.3)                  ===> -4.0
@@ -314,16 +314,16 @@
       (floor 3.5)                     ===> 3.0
       (ceiling 3.5)                   ===> 4.0
       (truncate 3.5)                  ===> 3.0
-      (round 3.5)                     ===> 4.0  ; inexact ;; no it's not --owl
-      (round 7/2)                     ===> 4    ; exact
+      (round 3.5)                     ===> 4.0  # inexact ;; no it's not --owl
+      (round 7/2)                     ===> 4    # exact
       (round 7)                       ===> 7
 
-      (max 3 4)                       ===> 4    ; exact
-      (max 3.9 4)                     ===> 4.0  ; inexact ;; no it's not --owl
+      (max 3 4)                       ===> 4    # exact
+      (max 3.9 4)                     ===> 4.0  # inexact ;; no it's not --owl
 
-      ;; additions
-      (sqrt (expt 11111111111 2))     ===> 11111111111 ;; note: will fail unless sqrt preserves exactness
-      (sqrt -4)                       ===> 0+2i ;; ditto
+      # additions
+      (sqrt (expt 11111111111 2))     ===> 11111111111 # note: will fail unless sqrt preserves exactness
+      (sqrt -4)                       ===> 0+2i # ditto
       (expt 0 0)                      ===> 1
       (expt 0 1)                      ===> 0
       (number->string 3333333333333333 2)
@@ -335,7 +335,7 @@
       (number->string 3333333333333333 16)
                                       ===> "bd7a625405555"
 
-      ;; FIXME string->number is different from R5RS
+      # FIXME string->number is different from R5RS
 
    chapter "6.3.1"
 
@@ -416,13 +416,13 @@
       (symbol? #f)                    ===> #f
 
       (symbol->string 'flying-fish)   ===> "flying-fish"
-      (symbol->string 'martin)        ===> "martin"     ;; note, not 'Martin
+      (symbol->string 'martin)        ===> "martin"     # note, not 'Martin
       (symbol->string (string->symbol "Malvina"))
                                       ===> "Malvina"
 
-   chapter "6.3.5" ;; strings
+   chapter "6.3.5" # strings
 
-      ; additions
+      # additions
       (string=? "a" "")               ===> #f
       (string-ci=? "Aa" "aA")         ===> #t
       (string<? "a" "b")              ===> #t
@@ -445,19 +445,19 @@
 
    chapter "6.3.6"
 
-      ; temporarily disabled - restore after vector upgrade
-      ;(vector->list '#(dah dah didah))
-      ;                                ===> (dah dah didah)
-      ;(list->vector '(dididit dah))   ===> #(dididit dah)
+      # temporarily disabled - restore after vector upgrade
+      # (vector->list '#(dah dah didah))
+      #                                ===> (dah dah didah)
+      # (list->vector '(dididit dah))   ===> #(dididit dah)
 
-      ;; additions
+      # additions
 
-      ;(make-vector 3 'betelgeuse)     ===> #(betelgeuse betelgeuse betelgeuse)
+      # (make-vector 3 'betelgeuse)     ===> #(betelgeuse betelgeuse betelgeuse)
       (vector? '(foo))                ===> #f
-      ;(vector 'a 'b 'c)               ===> #(a b c)
+      # (vector 'a 'b 'c)               ===> #(a b c)
 
-      ;(vector-ref '#(1 1 2 3 5 8 13 21) 5)
-      ;                                ===> 8
+      # (vector-ref '#(1 1 2 3 5 8 13 21) 5)
+      #                                ===> 8
    chapter "6.4"
 
       (procedure? car)                ===> #t
@@ -473,7 +473,7 @@
       (map (lambda (n) (expt n n)) '(1 2 3 4 5))
                                       ===> (1 4 27 256 3125)
 
-      (apply + (list 3 4))            ===> 7    ;; not a primop though
+      (apply + (list 3 4))            ===> 7    # not a primop though
 
       (map cadr '((a b) (d e) (g h))) ===> (b e h)
 
@@ -483,7 +483,7 @@
       (force (delay (+ 1 2)))         ===> 3
 
       (let ((p (delay (+ 1 2))))
-         (list (force p) (force p)))  ===> (3 3)   ;; note -- NO CACHING there being no side effects
+         (list (force p) (force p)))  ===> (3 3)   # note -- NO CACHING there being no side effects
 
       (head (tail (tail a-stream)))   ===> 2
 
@@ -502,12 +502,12 @@
       (call-with-values (lambda () (values 4 5)) (lambda (a b) b))
                                       ===> 5
 
-      ;; FIXME: environment fetches missing
-      ;(eval '(* 7 3) (scheme-report-environment 5))
-      ;                               ===> 21
+      # FIXME: environment fetches missing
+      # (eval '(* 7 3) (scheme-report-environment 5))
+      #                               ===> 21
 
-      ;(eval 'x (interaction-environment))       ;; defined above
-      ;                               ===> 28
+      # (eval 'x (interaction-environment))       ;; defined above
+      #                               ===> 28
 
-      ;; most of the IO and system interaction don't apply to owl (yet)
+      # most of the IO and system interaction don't apply to owl (yet)
 )

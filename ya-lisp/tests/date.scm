@@ -1,9 +1,9 @@
 
-; $ LC_ALL=C date -u --date @0 +"%s = %V %A, %H:%M:%S, %d.%m.%Y"
-; 0 = 01 Thursday, 00:00:00, 01.01.1970
+# $ LC_ALL=C date -u --date @0 +"%s = %V %A, %H:%M:%S, %d.%m.%Y"
+# 0 = 01 Thursday, 00:00:00, 01.01.1970
 
-; on-line test:
-; (cat owl/date.scm tests/date.scm; while true; do sleep 0.00$RANDOM;  LC_ALL=C date -u --date @$(ol -e '(lets ((rs x (rand (seed->rands (time-ms)) 10000000000))) x)') +"(check-posix->date %s \"%V %A %H:%M:%S %d.%m.%Y\")"; done) | ol | tee /tmp/out
+# on-line test:
+# (cat owl/date.scm tests/date.scm; while true; do sleep 0.00$RANDOM;  LC_ALL=C date -u --date @$(ol -e '(lets ((rs x (rand (seed->rands (time-ms)) 10000000000))) x)') +"(check-posix->date %s \"%V %A %H:%M:%S %d.%m.%Y\")"; done) | ol | tee /tmp/out
 
 
 (import (owl date))
@@ -72,7 +72,7 @@
       (print posix " = " computed " - OK")
       (print posix "\n   wanted: " wanted "\n      got: " computed))))
 
-; $ LC_ALL=C date -u --date @$(ol -e '(lets ((rs x (rand (seed->rands (time-ms)) 10000000000))) x)') +"(check-posix->date %s \"%V %A %H:%M:%S %d.%m.%Y\")"
+# $ LC_ALL=C date -u --date @$(ol -e '(lets ((rs x (rand (seed->rands (time-ms)) 10000000000))) x)') +"(check-posix->date %s \"%V %A %H:%M:%S %d.%m.%Y\")"
 
 (check-posix->date 0 "01 Thursday 00:00:00 01.01.1970")
 (check-posix->date 5241218141 "05 Thursday 05:55:41 02.02.2136")

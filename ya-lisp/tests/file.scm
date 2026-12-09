@@ -1,4 +1,4 @@
-;; check file io, assuming run via makefile
+# check file io, assuming run via makefile
 
 (lets
    ((port (open-output-file "tmp/test")))

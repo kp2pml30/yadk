@@ -1,30 +1,30 @@
-;;;
-;;; Math library unit tests
-;;;
+#
+# Math library unit tests
+#
 
 (import (owl math))
 (import (owl math extra))
 
-; fixme, put abs to math
+# fixme, put abs to math
 
 (define (abs x)
 	(if (< x 0) (- 0 x) x))
 
-;; take a random seed
+# take a random seed
 
 (define seed (expt (time-ms) 3))
 
-;; the rest is deterministic
+# the rest is deterministic
 
-;;;
-;;; Test subject creation
-;;;
+#
+# Test subject creation
+#
 
-; note, karatsuba kicks in when numbers are around 100 digits,
-; and the same will probably hold for faster versions of other
-; algorithms later
+# note, karatsuba kicks in when numbers are around 100 digits,
+# and the same will probably hold for faster versions of other
+# algorithms later
 
-;(define max-bits 2048)
+# (define max-bits 2048)
 (define max-bits 128)
 
 (define (rand-bits rst bits)
@@ -37,10 +37,10 @@
 			((eq? type 1) (rand-bits rst 128))
 			((eq? type 2) (rand-bits rst 64))
 			((eq? type 3) (rand-bits rst 16))
-			; make the usual suspect a small bignum (n > 65536)
+			# make the usual suspect a small bignum (n > 65536)
 			(else (rand-bits rst 32)))))
 
-(define (nat-nz rst) ; nonzero
+(define (nat-nz rst) # nonzero
 	(receive (nat rst)
 		(lambda (rst n)
 			(if (= n 0)
@@ -55,7 +55,7 @@
 					(values rst
 						(if (eq? s 0) n (- 0 n))))))))
 
-(define (int-nz rst) ; nonzero
+(define (int-nz rst) # nonzero
 	(receive (int rst)
 		(lambda (rst n)
 			(if (= n 0)
@@ -69,7 +69,7 @@
 				(lambda (rst b)
 					(values rst (/ a b)))))))
 
-(define (rat-nz rst) ; nonzero
+(define (rat-nz rst) # nonzero
 	(receive (int rst)
 		(lambda (rst n)
 			(if (= n 0)
@@ -113,25 +113,25 @@
          (any rs)
          (values rs n))))
 
-;; all numbers are funny and some more than others
+# all numbers are funny and some more than others
 
 (define funny-numbers
 	(lets
 		((ns (map (H << 1) (map (H expt 2) (iota 0 1 6))))
 		 (ns (append ns (map (C - 1) ns)))
 		 (ns (append ns (map (H - 0) ns))))
-		; positive first
+		# positive first
 		(sort > (cons 0 ns))))
 
 (define simple-numbers
 	(map (H expt 2) (iota 0 1 17)))
 
-;;;
-;;;  Unit tests
-;;;
+#
+#  Unit tests
+#
 
-; approximate a bunch of Forall x,y,... P(x,y,...)
-; by checking several Exists x,y,... P(x,y,...) in the domain
+# approximate a bunch of Forall x,y,... P(x,y,...)
+# by checking several Exists x,y,... P(x,y,...) in the domain
 
 
 (define math-tests
@@ -143,9 +143,9 @@
 		(tuple 'unary any-nz 'div-self-one
 			(lambda (x) (= 1 (/ x x))))
 		(tuple 'unary rat 'succ-greater
-			(lambda (x) (> (+ x 1) x)))	;; FIXME, make rat
+			(lambda (x) (> (+ x 1) x)))	# FIXME, make rat
 		(tuple 'unary rat 'pred-lesser
-			(lambda (x) (< (- x 1) x)))	;; FIXME, ditto
+			(lambda (x) (< (- x 1) x)))	# FIXME, ditto
 		(tuple 'binary any any 'mul-add-1
 			(lambda (a b) (= (* a (+ b 1)) (+ (* a b) a))))
 		(tuple 'binary any any 'add-comm
@@ -200,10 +200,10 @@
 					(and (ediv a gab) (ediv b gab)))))
 		(tuple 'binary nat nat-nz 'mul-ediv-cancel
 			(lambda (a b) (= a (ediv (* a b) b))))
-		;(tuple 'binary nat nat-nz 'invmod-ok ; fixme, ints
-		;	(lambda (a b)
-		;		(let ((ai (inv-mod a b)))
-		;			(if ai (= (remainder (* a ai) b) 1) #true))))
+		# (tuple 'binary nat nat-nz 'invmod-ok ; fixme, ints
+		# 	(lambda (a b)
+		# 		(let ((ai (inv-mod a b)))
+		# 			(if ai (= (remainder (* a ai) b) 1) #true))))
 		(tuple 'unary nat-nz 'isqrt-ok
 			(lambda (a)
 				(if (eq? a 1) #true
@@ -217,30 +217,30 @@
 		(tuple 'trinary any any any 'mul-add
 			(lambda (a b c)
 				(= (* a (+ b c)) (+ (* a b) (* a c)))))
-		;(tuple 'trinary nat nat nat-nz 'discrete-log ; fixme, ints
-		;	(lambda (a b c)
-		;		(lets
-		;			((n (+ 2 (remainder c 1000)))
-		;			 (y (remainder a n))
-		;			 (a (remainder b n))
-		;			 (z (print (list 'dlog y a n)))
-		;			 (x (dlog y a n)))
-		;			(if x
-		;				(if (= y (expt-mod a x n))
-		;					(begin
-		;						(print "dlp ok " (tuple y a x n))
-		;						#true)
-		;					#false)
-		;				#true))))
+		# (tuple 'trinary nat nat nat-nz 'discrete-log ; fixme, ints
+		# 	(lambda (a b c)
+		# 		(lets
+		# 			((n (+ 2 (remainder c 1000)))
+		# 			 (y (remainder a n))
+		# 			 (a (remainder b n))
+		# 			 (z (print (list 'dlog y a n)))
+		# 			 (x (dlog y a n)))
+		# 			(if x
+		# 				(if (= y (expt-mod a x n))
+		# 					(begin
+		# 						(print "dlp ok " (tuple y a x n))
+		# 						#true)
+		# 					#false)
+		# 				#true))))
 ))
 
 (define (run-test rst test)
-	;(mail stdout 42) (flush-port 1)
+	# (mail stdout 42) (flush-port 1)
 	(tuple-case test
 		((unary gen-a name test)
 			(receive (gen-a rst)
 				(lambda (rst a)
-					;(print (list name a))
+					# (print (list name a))
 					(if (test a)
 						#true
 						(error "Math unreliable: " (list 'test name 'a a 'rst rst))))))
@@ -248,7 +248,7 @@
 			(lets
 				((rst a (gen-a rst))
 				 (rst b (gen-b rst)))
-				;(print (list name a b))
+				# (print (list name a b))
 				(if (test a b)
 					#true
 					(error "Math unreliable: "
@@ -258,7 +258,7 @@
 				((rst a (gen-a rst))
 				 (rst b (gen-b rst))
 				 (rst c (gen-c rst)))
-				;(print (list name a b c))
+				# (print (list name a b c))
 				(if (test a b c)
 					#true
 					(error "Math unreliable: "
@@ -274,7 +274,7 @@
          (lets ((rst n (rand rst 10000000)))
             (run-tests rst (- step 1))))))
 
-(define (type-ok? gen n) ; n is an integer from funny numbers
+(define (type-ok? gen n) # n is an integer from funny numbers
 	(cond
 		((eq? gen rat) #true)
 		((eq? gen rat-nz) (not (= n 0)))
@@ -325,16 +325,16 @@
       1 nums))
 
 
-;; run tests until an error occurs
+# run tests until an error occurs
 
 (begin
-	; these often find the stupidest issus when hacking bignums
+	# these often find the stupidest issus when hacking bignums
 	(print "Running simple number tests:")
 	(run-cartesian-test simple-numbers "Testing simple cases")
-	; these often find less trivial issues
+	# these often find less trivial issues
 	(print "Running funny number tests:")
 	(run-cartesian-test funny-numbers "Testing cartesian products of funny numbers")
-	; these occasionally dig out issues
+	# these occasionally dig out issues
 	(print "Running random tests:")
 	(run-tests (seed->rands seed) 50)
 )

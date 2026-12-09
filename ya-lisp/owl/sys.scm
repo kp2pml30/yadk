@@ -72,17 +72,17 @@ standard, or otherwise portable enough to be available in most systems these day
       CLOCK_REALTIME
       clock_gettime
       set-terminal-rawness
-      mem-string      ;; pointer to null terminated string → raw string
-      mem-strings     ;; **string → (raw-string ...)
-      peek-word       ;; these are mainly for internal (owl sys) use
-      peek-byte       ;;
+      mem-string      # pointer to null terminated string → raw string
+      mem-strings     # **string → (raw-string ...)
+      peek-word       # these are mainly for internal (owl sys) use
+      peek-byte       #
       get-environment
       get-heap-bytes-written
       get-heap-max-live
       isatty
 
       resolve-host
-      catch-signals  ;; (signal ...)
+      catch-signals  # (signal ...)
 
       execvp)
 
@@ -109,15 +109,15 @@ standard, or otherwise portable enough to be available in most systems these day
          (syntax-rules (define)
             ((sc name index) (define name (sys-const index)))))
 
-      ;; owl value → value processable in vm (mainly string conversion)
+      # owl value → value processable in vm (mainly string conversion)
       (define (sys-arg x)
          (cond
             ((string? x)
-               ;; strings should generally be null-terminated
+               # strings should generally be null-terminated
                (c-string x))
             (else x)))
 
-      ;; call fixed arity prim-sys instruction with converted arguments
+      # call fixed arity prim-sys instruction with converted arguments
       (define (sys op . args)
          (if (null? args)
             (sys-prim op #f #f #f)
@@ -317,7 +317,7 @@ standard, or otherwise portable enough to be available in most systems these day
       (define (open path flags mode)
          (port->non-blocking (sys 1 path flags mode)))
 
-      ;; → (fixed ? fd == new-fd : fd >= new-fd) | #false
+      # → (fixed ? fd == new-fd : fd >= new-fd) | #false
       (define (dupfd port new-fd fixed?)
          (let ((port
                   (if fixed?
@@ -345,11 +345,11 @@ standard, or otherwise portable enough to be available in most systems these day
                   (or (eq? (EAGAIN) err) (eq? (EWOULDBLOCK) err)))
                0)))
 
-      ;;;
-      ;;; Unsafe operations not to be exported
-      ;;;
+      #
+      # Unsafe operations not to be exported
+      #
 
-      ;; string → #false | unsafe-dirptr
+      # string → #false | unsafe-dirptr
       (define (open-dir path)
          (sys 11 path))
 
@@ -363,7 +363,7 @@ standard, or otherwise portable enough to be available in most systems these day
                      data))
                #false)))
 
-      ;; unsafe-dirfd → #false | eof | raw-string
+      # unsafe-dirfd → #false | eof | raw-string
       (define (read-dir obj)
          (and
             (integer? obj)
@@ -374,12 +374,12 @@ standard, or otherwise portable enough to be available in most systems these day
       (define (close-dir obj)
          (sys 13 obj))
 
-      ;;;
-      ;;; Safe derived operations
-      ;;;
+      #
+      # Safe derived operations
+      #
 
-      ;; dir elements are #false or fake strings, which have the type of small raw ASCII
-      ;; strings, but may in fact contain anything the OS happens to allow in a file name.
+      # dir elements are #false or fake strings, which have the type of small raw ASCII
+      # strings, but may in fact contain anything the OS happens to allow in a file name.
 
       (define (dir-fold op st path)
          (let ((dfd (open-dir path)))
@@ -393,7 +393,7 @@ standard, or otherwise portable enough to be available in most systems these day
                         (loop (op st val)))))
                #false)))
 
-      ;; no dotfiles
+      # no dotfiles
       (define (dir->list path)
          (dir-fold
             (λ (seen this)
@@ -402,25 +402,25 @@ standard, or otherwise portable enough to be available in most systems these day
                   (cons this seen)))
             #n path))
 
-      ;; everything reported by OS
+      # everything reported by OS
       (define (dir->list-all path)
          (dir-fold
             (λ (seen this) (cons this seen))
             #n path))
 
-      ;;;
-      ;;; Processes
-      ;;;
+      #
+      # Processes
+      #
 
-      ;; path (arg0 ...), arg0 customarily being path
-      ;; returns only if exec fails
+      # path (arg0 ...), arg0 customarily being path
+      # returns only if exec fails
 
-      ;; list->tuple + internal conversion might also be worth doing in sys-arg instead
+      # list->tuple + internal conversion might also be worth doing in sys-arg instead
       (define (exec path args)
          (lets ((args (map c-string args)))
             (and (every self args) (sys 17 path args))))
 
-      ;; → #false on failure, else '(read-port . write-port)
+      # → #false on failure, else '(read-port . write-port)
       (define (pipe)
          (let ((ports (sys 31)))
             (if (pair? ports)
@@ -429,7 +429,7 @@ standard, or otherwise portable enough to be available in most systems these day
                   (port->non-blocking (cdr ports))))
             ports))
 
-      ;; → #false = fork failed, #true = ok, we're in child, n = ok, child pid is n
+      # → #false = fork failed, #true = ok, we're in child, n = ok, child pid is n
 
       (define (fork)
          (let ((pid (sys 18)))
@@ -441,12 +441,12 @@ standard, or otherwise portable enough to be available in most systems these day
                (cond
                   ((not res) res)
                   ((eq? res #true)
-                     ;; we can't block all thread doing a blocking waitpid(),
-                     ;; use a gradually slowing down  progression of alarm clocks
+                     # we can't block all thread doing a blocking waitpid(),
+                     # use a gradually slowing down  progression of alarm clocks
                      (interact 'iomux (tuple 'alarm delay))
                      (loop (min (+ delay 1) 100)))
                   (else
-                     ;; pair of (<exittype> . <result>)
+                     # pair of (<exittype> . <result>)
                      res)))))
 
       (define wait waitpid)
@@ -454,25 +454,25 @@ standard, or otherwise portable enough to be available in most systems these day
       (define (getpid)
          (sys 45))
 
-      (define sighup   1)      ; hangup from controlling terminal or proces
-      (define sigint   2)      ; interrupt (keyboard)
-      (define sigquit  3)      ; quit (keyboard)
-      (define sigill   4)      ; illegal instruction
-      (define sigabrt  6)      ; abort(3)
-      (define sigfpe   8)      ; floating point exception
-      (define sigkill  9)      ; kill signal
-      (define sigsegv 11)      ; bad memory access
-      (define sigpipe 13)      ; broken pipe
-      (define sigalrm 14)      ; alarm(2)
-      (define sigterm 15)      ; termination signal
+      (define sighup   1)      # hangup from controlling terminal or proces
+      (define sigint   2)      # interrupt (keyboard)
+      (define sigquit  3)      # quit (keyboard)
+      (define sigill   4)      # illegal instruction
+      (define sigabrt  6)      # abort(3)
+      (define sigfpe   8)      # floating point exception
+      (define sigkill  9)      # kill signal
+      (define sigsegv 11)      # bad memory access
+      (define sigpipe 13)      # broken pipe
+      (define sigalrm 14)      # alarm(2)
+      (define sigterm 15)      # termination signal
 
-      ;; pid signal → success?
+      # pid signal → success?
       (define (kill pid signal)
          (sys 21 pid signal))
 
-      ;;;
-      ;;; Filesystem operation
-      ;;;
+      #
+      # Filesystem operation
+      #
 
       (sc S_IFMT 0)
       (sc S_IFBLK 2)
@@ -556,9 +556,9 @@ standard, or otherwise portable enough to be available in most systems these day
       (define (seek-set port pos)
          (lseek port pos (SEEK_SET)))
 
-      ;;;
-      ;;; Environment variables
-      ;;;
+      #
+      # Environment variables
+      #
 
       (define (getenv str)
          (mem-string (sys 16 str)))
@@ -572,7 +572,7 @@ standard, or otherwise portable enough to be available in most systems these day
       (define (get-environment-pointer)
          (sys 9 1))
 
-      ;; ((keystr . valstr) ...)
+      # ((keystr . valstr) ...)
       (define (get-environment)
          (mem-array-map
             (get-environment-pointer)
@@ -582,9 +582,9 @@ standard, or otherwise portable enough to be available in most systems these day
                      (raw-string k)
                      (if (pair? v) (raw-string (cdr v)) ""))))))
 
-      ;;;
-      ;;; time
-      ;;;
+      #
+      # time
+      #
 
       (sc CLOCK_MONOTONIC 127)
       (sc CLOCK_PROCESS_CPUTIME_ID 128)
@@ -594,16 +594,16 @@ standard, or otherwise portable enough to be available in most systems these day
       (define (clock_gettime clock)
          (sys 0 clock))
 
-      ;;;
-      ;;; terminal control
-      ;;;
+      #
+      # terminal control
+      #
 
       (define (set-terminal-rawness bool)
          (sys 26 bool))
 
-      ;;;
-      ;;; runtime statistics
-      ;;;
+      #
+      # runtime statistics
+      #
 
       (define (get-heap-bytes-written)
          (sys 9 8))
@@ -612,9 +612,9 @@ standard, or otherwise portable enough to be available in most systems these day
          (sys 9 9))
 
 
-      ;;;
-      ;;; Derived utilities
-      ;;;
+      #
+      # Derived utilities
+      #
 
       (define (check-file dir path)
          (let ((full (string-append dir "/" path)))
@@ -633,7 +633,7 @@ standard, or otherwise portable enough to be available in most systems these day
 
       (define (resolve-program p)
          (if (leading-dash? p)
-            p ;; absolute path
+            p # absolute path
             (fold
                (λ (res option)
                   (or res
@@ -648,14 +648,14 @@ standard, or otherwise portable enough to be available in most systems these day
                (exec cmd args)
                #false)))
 
-      ;; prefer ipv4
+      # prefer ipv4
       (define (resolve-host hostname)
          (let loop ((offset 0) (last #false))
             (let ((res (sys 44 hostname offset)))
                (cond
-                  ((or (not res) (null? res)) ;; no result or last one
+                  ((or (not res) (null? res)) # no result or last one
                      last)
-                  ((= (bytevector-length res) 4) ;; ipv4 result
+                  ((= (bytevector-length res) 4) # ipv4 result
                      res)
                   (else
                      (loop (+ offset 1) res))))))

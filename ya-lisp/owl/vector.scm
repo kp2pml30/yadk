@@ -1,5 +1,5 @@
 
-;; new experimental functional vectors with to-be support for assignment and push to end
+# new experimental functional vectors with to-be support for assignment and push to end
 
 
 (define-library (owl vector)
@@ -35,16 +35,16 @@
 
    (begin
 
-      ;; vector is (mkt type-vector rl len)
-      ;;
-      ;; experiment: the values live in an rlist (owl rlist), len is kept
-      ;; for length checks only. all operations map trivially to rlist ops.
-      ;; (benchmark variant vs the binary tree implementation)
+      # vector is (mkt type-vector rl len)
+      #
+      # experiment: the values live in an rlist (owl rlist), len is kept
+      # for length checks only. all operations map trivially to rlist ops.
+      # (benchmark variant vs the binary tree implementation)
 
       (define (vector? x)
          (eq? (type x) type-vector))
 
-      ;; get
+      # get
 
       (define (vref vec pos)
          (cond
@@ -58,7 +58,7 @@
                      (rget rl pos #f)
                      (error "out of vector: " pos))))))
 
-      ;; set
+      # set
 
       (define (vset vec pos val)
          (cond
@@ -72,10 +72,10 @@
                      (mkt type-vector (rset rl pos val) len)
                      (error "vector-set: out of vector: " pos))))))
 
-      ;; snoc
+      # snoc
 
-      ;; rlist has no cheap end-append: this is linear (the point of the
-      ;; benchmark)
+      # rlist has no cheap end-append: this is linear (the point of the
+      # benchmark)
 
       (define (vsnoc vec val)
          (if (eq? (type vec) type-vector)
@@ -83,7 +83,7 @@
                (mkt type-vector (rappend rl (rcons val rnull)) (+ len 1)))
             (error "vector-snoc: not a vector: " vec)))
 
-      ;; construction
+      # construction
 
       (define (vec lst)
          (mkt type-vector (list->rlist lst) (length lst)))
@@ -91,7 +91,7 @@
       (define empty-vector
          (vec '()))
 
-      ;; vector mapping
+      # vector mapping
 
       (define (vector-map fn vec)
          (if (eq? (type vec) type-vector)
@@ -99,14 +99,14 @@
                (mkt type-vector (rmap fn rl) len))
             (error "vector-map: not a vector: " vec)))
 
-      ;; length
+      # length
 
       (define (vector-length vec)
          (if (eq? (type vec) type-vector)
             (ref vec 2)
             (error "vector-length: not a vector: " vec)))
 
-      ;; iterator, left to right
+      # iterator, left to right
 
       (define (rlist-iter rl)
          (if (rnull? rl)
@@ -119,8 +119,8 @@
                (rlist-iter rl))
             (error "vector-iter: not a vector: " vec)))
 
-      ;; iterator, right to left
-      ;; no reverse traversal in rlist → force and reverse
+      # iterator, right to left
+      # no reverse traversal in rlist → force and reverse
 
       (define (vector-iterr vec)
          (if (eq? (type vec) type-vector)
@@ -128,7 +128,7 @@
                (lfold (λ (st x) (cons x st)) null (rlist-iter rl)))
             (error "vector-iterr: not a vector: " vec)))
 
-      ;; folds map directly to rlist folds
+      # folds map directly to rlist folds
 
       (define (vector-fold o s v)
          (lets ((rl len v))
@@ -201,7 +201,7 @@
          (vset (vector 1 2 3) 1 42) = (vector 1 42 3)
          (vset (vector 1 2 3) 2 42) = (vector 1 2 42)
 
-         ;; growth past power-of-2 boundaries
+         # growth past power-of-2 boundaries
          (vector-length (vector-snoc (vector 1 2 3 4) 5)) = 5
          (vref (vector-snoc (vector 1 2 3 4) 5) 4) = 5
          (vector->list (vector-snoc (vector 1 2 3 4) 5)) = '(1 2 3 4 5)
@@ -213,45 +213,45 @@
 
 ))
 
-;(import (owl vector-fun))
-;
-;(import (owl rlist))
+# (import (owl vector-fun))
+#
+# (import (owl rlist))
 
-;(define len 1000000)
-;(define l (iota 0 1 len))
-;(define v (list->vector l))
-;(define r (list->rlist l))
-;
-;(print "LIST FOLD + " len)
-;,time (fold + 0 l)
-;(print "VECTOR FOLD + " len ", fn 200ms , pairs 100ms")
-;,time (vector-fold + 0 v)
-;
+# (define len 1000000)
+# (define l (iota 0 1 len))
+# (define v (list->vector l))
+# (define r (list->rlist l))
+#
+# (print "LIST FOLD + " len)
+# ,time (fold + 0 l)
+# (print "VECTOR FOLD + " len ", fn 200ms , pairs 100ms")
+# ,time (vector-fold + 0 v)
+#
 
-;(print "LIST FOLD lref " len)
-;,time (fold (lambda (last p) (lref l p)) 0 l)
+# (print "LIST FOLD lref " len)
+# ,time (fold (lambda (last p) (lref l p)) 0 l)
 
-;(print "VECTOR FOLD vref " len)
-;,time (fold (lambda (last p) (vref v p)) 0 l)
+# (print "VECTOR FOLD vref " len)
+# ,time (fold (lambda (last p) (vref v p)) 0 l)
 
-;(print "RLIST FOLD vref " len)
-;,time (fold (lambda (last p) (rget r p #f)) 0 l)
+# (print "RLIST FOLD vref " len)
+# ,time (fold (lambda (last p) (rget r p #f)) 0 l)
 
-;
-;;(print "LIST FOLD lset " len)
-;;,time (fold (lambda (last p) (lset l p p)) 0 l)
-;(print "VECTOR FOLD vset " len)
-;,time (fold (lambda (last p) (vector-set last p p)) v l)
+#
+# (print "LIST FOLD lset " len)
+# ,time (fold (lambda (last p) (lset l p p)) 0 l)
+# (print "VECTOR FOLD vset " len)
+# ,time (fold (lambda (last p) (vector-set last p p)) v l)
 
-;;(print "RLIST FOLD vset " len)
-;,time (fold (lambda (last p) (rset last p p)) r l)
+# (print "RLIST FOLD vset " len)
+# ,time (fold (lambda (last p) (rset last p p)) r l)
 
-;
-;(import (owl fasl))
-;
-;(print "list size: " (fold + 0 (map object-size (objects-below l))))
-;(print "vect size: " (fold + 0 (map object-size (objects-below v))))
-;
+#
+# (import (owl fasl))
+#
+# (print "list size: " (fold + 0 (map object-size (objects-below l))))
+# (print "vect size: " (fold + 0 (map object-size (objects-below v))))
+#
 
 
 

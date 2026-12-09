@@ -1,10 +1,10 @@
-;; Based on RFC8259
+# Based on RFC8259
 
-;; value mapping
-;;   true, false = #t, #f
-;;   null = 'null
-;;   [a, b, c] = (vector a b c)
-;;   {"foo": "bar" ...} = ((foo "bar") ...)
+# value mapping
+#   true, false = #t, #f
+#   null = 'null
+#   [a, b, c] = (vector a b c)
+#   {"foo": "bar" ...} = ((foo "bar") ...)
 
 (define-library (owl json)
 
@@ -22,8 +22,8 @@
       (only (owl parse) syntax-error? report-syntax-error))
 
    (export
-      parse-json         ;; (string | byte-list-with-utf8 | byte-stream-with-utf8) → value | 'error
-      parse-json-or      ;; as with parse-json, but retun a given error value instead of 'error on error
+      parse-json         # (string | byte-list-with-utf8 | byte-stream-with-utf8) → value | 'error
+      parse-json-or      # as with parse-json, but retun a given error value instead of 'error on error
       byte-stream->json-stream)
 
    (begin
@@ -91,10 +91,10 @@
       (define (get-list-first get-json)
          (get-parses
             ((skip maybe-whitespace)
-             (vals (get-either! get-list-end   ;; empty list
+             (vals (get-either! get-list-end   # empty list
                       (get-parses
                          ((val (get-json))
-                          (tail (get-either! get-list-end  ;; list with one value
+                          (tail (get-either! get-list-end  # list with one value
                                    (get-parses
                                       ((vals (get-greedy-plus
                                                (get-parses
@@ -171,14 +171,14 @@
                   (get-parses
                      ((char get-rune))
                      (cond
-                        ((eq? char #\") #x22) ;; quotation mark
-                        ((eq? char #\\) #x5c) ;; reverse solidus
-                        ((eq? char #\/) #x2f) ;; solidus
-                        ((eq? char #\b) #x08) ;; backspace
-                        ((eq? char #\f) #x0c) ;; form feed
-                        ((eq? char #\n) #x0a) ;; line feed
-                        ((eq? char #\r) #x0d) ;; carriage return
-                        ((eq? char #\t) #x09) ;; tab
+                        ((eq? char #\") #x22) # quotation mark
+                        ((eq? char #\\) #x5c) # reverse solidus
+                        ((eq? char #\/) #x2f) # solidus
+                        ((eq? char #\b) #x08) # backspace
+                        ((eq? char #\f) #x0c) # form feed
+                        ((eq? char #\n) #x0a) # line feed
+                        ((eq? char #\r) #x0d) # carriage return
+                        ((eq? char #\t) #x09) # tab
                         (else char))))))
                val))
 
@@ -211,7 +211,7 @@
              (v (get-json))
              (skip maybe-whitespace))
             (cons
-               ;(string->symbol k)
+               # (string->symbol k)
                k
                v)))
 
@@ -220,7 +220,7 @@
             ((skip maybe-whitespace)
              (vals
                 (get-either!
-                   get-object-end   ;; {}
+                   get-object-end   # {}
                    (get-parses
                       ((pair (get-key-value get-json))
                        (tail (get-either! get-object-end
@@ -235,7 +235,7 @@
                      (cons pair tail)))))
             vals))
 
-      ;; json object is one of (false, null, true), object, array, number or a string
+      # json object is one of (false, null, true), object, array, number or a string
       (define (get-json)
          (get-parses
             ((skip maybe-whitespace)
@@ -253,14 +253,14 @@
                   (get-parses
                      ((skip (get-imm 123))
                       (vals (get-object-first get-json)))
-                     vals) ;; an association list
+                     vals) # an association list
                   ))
-             ;(skip maybe-whitespace) ;; avoid this to be able to stream expressions
+             # (skip maybe-whitespace) ;; avoid this to be able to stream expressions
              )
             val))
 
 
-      (define whitespace-value "ws") ;; anything eq?
+      (define whitespace-value "ws") # anything eq?
 
       (define get-json-or-whitespace
          (get-either
@@ -287,7 +287,7 @@
             (lambda (result)
                (cond
                   ((eq? result whitespace-value)
-                     ;; drop a plain whitespace value, which is allowed at end of file
+                     # drop a plain whitespace value, which is allowed at end of file
                      #f)
                   ((syntax-error? result)
                      (report-syntax-error result)
@@ -307,7 +307,7 @@
 
       (example
 
-         ;; single expressions
+         # single expressions
          (parse-json "0") = 0
          (parse-json "42") = 42
          (parse-json "-42") = -42
@@ -326,9 +326,9 @@
          (parse-json "{\"foo\": 42, \"bar\": 43}") = '(("foo" . 42) ("bar" . 43))
          (parse-json "\"a\\nb\"") = "a\nb"
          (parse-json "\"\\u03BB\"") = "λ"
-         (parse-json "\"\\uD834\\uDD1E\"") = (list->string (list #x1D11E)) ;;   𝄞
+         (parse-json "\"\\uD834\\uDD1E\"") = (list->string (list #x1D11E)) #   𝄞
 
-         ;; sequences
+         # sequences
          (force-ll (byte-stream->json-stream (string->bytes "1"))) = (list 1)
          (force-ll (byte-stream->json-stream (string->bytes "  1  "))) = (list 1)
          (force-ll (byte-stream->json-stream (string->bytes "  1 \n\t 2 \r\n"))) = (list 1 2)

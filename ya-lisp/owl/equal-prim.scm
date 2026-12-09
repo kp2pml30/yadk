@@ -30,27 +30,27 @@
             #true
             (let ((ta (type a)))
                (if (eq? ta type-symbol)
-                  #false ; would have been eq?, because they are interned
+                  #false # would have been eq?, because they are interned
                   (let ((sa (object-size a)))
                      (cond
-                        ; a is immediate -> would have been eq?
+                        # a is immediate -> would have been eq?
                         ((eq? sa 0) #f)
-                        ; same size
+                        # same size
                         ((eq? sa (object-size b))
-                           ; check equal types
+                           # check equal types
                            (if (eq? ta (type b))
                               (if-lets ((ea (sizeb a)))
-                                 ; equal raw objects, check bytes
+                                 # equal raw objects, check bytes
                                  (and
-                                    (eq? ea (sizeb b)) ; raw objects may have padding bytes, so recheck the sizes
+                                    (eq? ea (sizeb b)) # raw objects may have padding bytes, so recheck the sizes
                                     (eq-bytes a b ea))
-                                 ; equal ntuples, check fields
+                                 # equal ntuples, check fields
                                  (eq-fields a b self sa))
                               #false))
                         (else #false)))))))
 
-      ;; equality (mainly for theorem checks) which does not depend on
-      ;; any libraries one would like to be able to test
+      # equality (mainly for theorem checks) which does not depend on
+      # any libraries one would like to be able to test
       (define (simple-equal? a b)
          (equal-prim? simple-equal? a b))
 ))

@@ -87,14 +87,14 @@ update.
 
    (begin
 
-      ;; note that for now the pattern match must come in the same order
-      ;; as the data type definition
+      # note that for now the pattern match must come in the same order
+      # as the data type definition
 
-      ;; data structure for holding the spine of the rlist, on which the
-      ;; binary trees grow in order
+      # data structure for holding the spine of the rlist, on which the
+      # binary trees grow in order
       (define-sum-type rl-case
-         (snd x t)   ;; possible subsequent node of the same depth
-         (fst x t)   ;; first node of a depth
+         (snd x t)   # possible subsequent node of the same depth
+         (fst x t)   # first node of a depth
          (nil))
 
       (define rnull (nil))
@@ -195,7 +195,7 @@ update.
                         (pick tree pos d))))
                ((nil) def))))
 
-      ;; rset is rget + path copying
+      # rset is rget + path copying
 
       (define (set tree path depth val)
          (if (eq? depth 1)
@@ -223,7 +223,7 @@ update.
                         (fst (set tree pos d val) rl))))
                ((nil) rl))))
 
-      ;;; map
+      # map
 
       (define (dup x)
          (if (eq? x 0)
@@ -258,7 +258,7 @@ update.
          (rmap-at op rl 0))
 
 
-      ;;; fold from left
+      # fold from left
 
       (define (rfold-node op st n d)
          (if (eq? d 1)
@@ -280,7 +280,7 @@ update.
                            depth))))
                ((nil) st))))
 
-      ;;; fold from right
+      # fold from right
 
       (define (rfoldr-node op st n d)
          (if (eq? d 1)
@@ -322,8 +322,8 @@ update.
       (define (rappend ra rb)
          (rfoldr rcons rb ra))
 
-      ;; An asymptotically faster deletion would likely require a tweak to
-      ;; to the data structure.
+      # An asymptotically faster deletion would likely require a tweak to
+      # to the data structure.
 
       (define (rdel rl pos)
          (list->rlist

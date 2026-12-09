@@ -88,7 +88,7 @@ Values exported in this library are available when starting owl interactively. T
       (scheme cxr)
       (scheme write)
 
-      ;; just pull into the fasl
+      # just pull into the fasl
       (owl date)
       (owl os)
       (owl ext)

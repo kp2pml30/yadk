@@ -1,4 +1,4 @@
-;; integer finite functions test
+# integer finite functions test
 
 (import (owl iff))
 
@@ -14,7 +14,7 @@
        (rst nnums (rand rst max-nums))
        (nnums (max 1 nnums))
        (rst nums (random-numbers rst (<< 1 shift) (max 1 nnums)))
-       ;(_ (print nums))
+       # (_ (print nums))
        (pairs (zip cons nums (iota 0 1 nnums)))
        (iff (fold (λ (iff pair) (iput iff (car pair) (cons (cdr pair) (iget iff (car pair) #n)))) iempty pairs))
        (ok

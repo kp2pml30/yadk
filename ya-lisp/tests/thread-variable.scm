@@ -8,9 +8,9 @@
 
 (begin
    (foo 'set-local 22)
-   (print (foo 'get-local 'missing) " = " 22) ;; this runs in the same thread
-   (print (foo) " = " 11)) ;; global is the same
+   (print (foo 'get-local 'missing) " = " 22) # this runs in the same thread
+   (print (foo) " = " 11)) # global is the same
 
-(print (foo) " = 11") ;; global is the same here also
+(print (foo) " = 11") # global is the same here also
 
-(print (foo 'get-local 404) " = " 404) ;; this runs in another thread, previous bindings are no longer there
+(print (foo 'get-local 404) " = " 404) # this runs in another thread, previous bindings are no longer there

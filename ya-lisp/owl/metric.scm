@@ -16,14 +16,14 @@ less accurate form. Mainly used for formatting output of ,time repl command.
       (owl time))
 
    (export
-      format-time            ;; ns -> str
-      format-number          ;; n -> string
-      format-number-base2    ;, n -> string, base 1024
+      format-time            # ns -> str
+      format-number          # n -> string
+      format-number-base2    # , n -> string, base 1024
       )
 
    (begin
 
-      ; 2 digits, for decimal
+      # 2 digits, for decimal
       (define (decimal-pad n base)
          (let ((n (quotient n 10)))
             (cond

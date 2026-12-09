@@ -1,32 +1,32 @@
 #!/usr/bin/ol --run
 
-;; This file will run some tests when loaded, but can also be
-;; used as a program by issuing e.g.
-;;   bin/vm fasl/boot.fasl --run tests/theorem-rand.scm --seed 42
+# This file will run some tests when loaded, but can also be
+# used as a program by issuing e.g.
+#   bin/vm fasl/boot.fasl --run tests/theorem-rand.scm --seed 42
 
-;; DSL
-;
-;  Theorem = (∀ var ... ∊ set)* Term
-;  Term = Term ⇒ Term                    -- implies
-;       | Term ⇔ Term                    -- if and only if
-;       | Exp = Exp                      -- compare exps with equal? to determine outcome
-;       | Exp                            -- return value (as in #f or non-#f) of Exp
-;       | var ∊ (list | number) Term     -- pick one at random  (should use ◅, ⇐, ⇠, or ⇦ instead to avoid confusion?)
-;       | var ← Exp Term                 -- assign within the following
-;       | Term ∧ Term          <- likewise
-;       | Term ∨ Term          <- ditto
-;       | (Term)               <- not there yet
-;       | ∀ var ... ∊ set Term <- -||-
-;
+# DSL
+#
+#  Theorem = (∀ var ... ∊ set)* Term
+#  Term = Term ⇒ Term                    -- implies
+#       | Term ⇔ Term                    -- if and only if
+#       | Exp = Exp                      -- compare exps with equal? to determine outcome
+#       | Exp                            -- return value (as in #f or non-#f) of Exp
+#       | var ∊ (list | number) Term     -- pick one at random  (should use ◅, ⇐, ⇠, or ⇦ instead to avoid confusion?)
+#       | var ← Exp Term                 -- assign within the following
+#       | Term ∧ Term          <- likewise
+#       | Term ∨ Term          <- ditto
+#       | (Term)               <- not there yet
+#       | ∀ var ... ∊ set Term <- -||-
+#
 
-;; Params
+# Params
 
-(define elem-ip 20) ;; inverse probability of stopping element addition for linear random data structures
+(define elem-ip 20) # inverse probability of stopping element addition for linear random data structures
 (define max-bits 256)
 
-;; theorem :: rs → rs' bindings ok?
+# theorem :: rs → rs' bindings ok?
 
-; f :: ? → _, keys
+# f :: ? → _, keys
 (define (domain x)
    (cond
       ((list? x)   (iota 0 1 (length x)))
@@ -34,7 +34,7 @@
       ((vector? x) (iota 0 1 (vector-length x)))
       (else (error "domain: what is " x))))
 
-; f :: _ → ?, values
+# f :: _ → ?, values
 (define (range x)
    (cond
       ((list? x)   x)
@@ -42,7 +42,7 @@
       ((vector? x) (vector->list x))
       (else (error "range: what is " x))))
 
-;; rs (thing_1 ...) def → rs' thing_i | rs def
+# rs (thing_1 ...) def → rs' thing_i | rs def
 (define (choose rs l)
    (cond
       ((eq? l 0)
@@ -55,11 +55,11 @@
          (lets ((rs n (rand rs (length l))))
             (values rs (list-ref l n))))))
 
-;; node :: rs env → rs' env' result
+# node :: rs env → rs' env' result
 
 (define-syntax translate
    (syntax-rules (∀ ∊ → ↔ ← ⇒ ⇔ = ∧ ∨)
-      ((translate rs a ⇒ . b) ;; we want a R b R c to be a R (b R c)
+      ((translate rs a ⇒ . b) # we want a R b R c to be a R (b R c)
          (translate rs a → . b))
       ((translate rs a ⇔ . b)
          (translate rs a ↔ . b))
@@ -109,19 +109,19 @@
 (define-syntax theory
    (syntax-rules (theorem)
       ((theory theorem thing ... theorem . rest)
-         ;; n>1 left
+         # n>1 left
          (cons (theorem . rest) (theory theorem thing ...)))
       ((theory . stuff)
-         ;; last one
+         # last one
          (list stuff))))
 
 
 
-;; Generators
+# Generators
 
 (define (Bool rs)
    (lets ((d rs (uncons rs 0)))
-      ;; get one rand, pick low bit
+      # get one rand, pick low bit
       (values rs (eq? 1 (band d 1)))))
 
 (define (Nibble rs)
@@ -155,7 +155,7 @@
    (lets
       ((rs a (Int rs))
        (rs b (Nat rs))
-       (r (/ a (+ b 1)))) ;; <- to avoid 0
+       (r (/ a (+ b 1)))) # <- to avoid 0
       (values rs r)))
 
 (define (Comp rs)
@@ -167,7 +167,7 @@
             r
             (complex r i)))))
 
-; any number
+# any number
 (define (Num rs)
    (lets ((rs n (rand rs 4)))
       ((cond
@@ -176,16 +176,16 @@
          ((eq? n 2) Rat)
          (else Comp)) rs)))
 
-; pathagorean pair as complex
+# pathagorean pair as complex
 (define (Ppair rs)
    (lets
       ((rs a (Int rs))
        (rs b (Nat rs))
-       (r (/ a (+ b 1))) ;; <- to avoid 0
-       (n (numerator r)) ;; n & m are now relatively prime
+       (r (/ a (+ b 1))) # <- to avoid 0
+       (n (numerator r)) # n & m are now relatively prime
        (m (denominator r)))
       (if (or (= n 0) (= (band (abs n) 1) (band (abs m) 1)))
-         (Ppair rs) ; try again: we need nonzero and one even and one odd
+         (Ppair rs) # try again: we need nonzero and one even and one odd
          (lets ((re (- (* m m) (* n n)))
                 (im (* 2 (* m n))))
             (values rs (complex re im))))))
@@ -238,7 +238,7 @@
             (lets ((rs x (Nat rs)))
                (loop rs (iput out x x)))))))
 
-;; FIXME: have full range and correct holes
+# FIXME: have full range and correct holes
 (define UChar
    (C rand #xffff))
 
@@ -251,14 +251,14 @@
                (loop rs (cons b out)))))))
 
 
-;; Theory
+# Theory
 
 (define (nonzero? a)
    (not (eq? a 0)))
 
 (define (succ x) (+ x 1))
 
-;; sqrt-approx, but assume we can get an exact solution in a bounded number of step
+# sqrt-approx, but assume we can get an exact solution in a bounded number of step
 (define (sqrt-approx-exact a)
    (lets ((a b (sqrt-approx a 20)))
       (if b
@@ -279,17 +279,17 @@
 (define (log2-magnitude x)
    (if (eq? (type x) type-complex)
       (lets ((re im x)
-             (lms (log2r (+ (* re re) (* im im))))) ; log2 of magnitude squared
-         (>> lms 1)) ; floor lms/2 for log2 of magnitude
+             (lms (log2r (+ (* re re) (* im im))))) # log2 of magnitude squared
+         (>> lms 1)) # floor lms/2 for log2 of magnitude
       (log2r (abs x))))
 
 (define (sqrt-approx-relerr x iters)
    (lets ((r i (sqrt-approx x iters)))
       (if (= x (* r r))
-         -999999 ; fudge
+         -999999 # fudge
          (lets
-            ((lea (log2-magnitude (- x (* r r))))   ; log2 of abs error
-             (ler (- lea (log2-magnitude x)))) ; log2 of relative error
+            ((lea (log2-magnitude (- x (* r r))))   # log2 of abs error
+             (ler (- lea (log2-magnitude x)))) # log2 of relative error
          ler))))
 
 (define tests-1
@@ -421,7 +421,7 @@
 
       theorem ff-keys-sorted
          ∀ f ∊ (Ff-of Short)
-            ks ← (keys f) ;; inorder
+            ks ← (keys f) # inorder
                ks = (sort < ks)
 
       theorem ff-fold-foldr
@@ -449,13 +449,13 @@
             S ← (λ (x) (* x x))
             a = (S (sqrt-approx-exact a))
 
-      ;theorem sqrt-approx-nonsq-rat
-      ;   ∀ a ∊ Rat ; Num
-      ;      #true = (< (sqrt-approx-relerr a 5) -64)
+      # theorem sqrt-approx-nonsq-rat
+      #   ∀ a ∊ Rat ; Num
+      #      #true = (< (sqrt-approx-relerr a 5) -64)
 
-      ;theorem sqrt-approx-nonsq-complex
-      ;   ∀ a ∊ Comp
-      ;      #true = (< (sqrt-approx-relerr a 1) -1)
+      # theorem sqrt-approx-nonsq-complex
+      #   ∀ a ∊ Comp
+      #      #true = (< (sqrt-approx-relerr a 1) -1)
 
       theorem sqrt-square-2
          ∀ a ∊ Nat
@@ -502,7 +502,7 @@
 
 ))
 
-(define tests-2 ;; had to split to multiple lists because the register allocator ran out of space (again... fix it!)
+(define tests-2 # had to split to multiple lists because the register allocator ran out of space (again... fix it!)
    (theory
 
       theorem fasl-1
@@ -551,9 +551,9 @@
             (iget (iput i n 'foo) n 'bar) = 'foo
 
       theorem iff-gen
-         ∀ l ∊ (List-of Nat)                                     ; (k_1 k_2 ...)
-            i ← (fold (λ (i k) (iput i k (+ k 1))) iempty l)     ; iff of k_n ⇒ k_n+1
-            (ifold (λ (ok k v) (and ok (= k (- v 1)))) #true i)  ; check all ff[k_n] = k_n+1
+         ∀ l ∊ (List-of Nat)                                     # (k_1 k_2 ...)
+            i ← (fold (λ (i k) (iput i k (+ k 1))) iempty l)     # iff of k_n ⇒ k_n+1
+            (ifold (λ (ok k v) (and ok (= k (- v 1)))) #true i)  # check all ff[k_n] = k_n+1
 
       theorem lazy-1
          ∀ n ∊ Byte
@@ -683,10 +683,10 @@
 (define tests (append tests-1 tests-2 tests-3 tests-vector))
 
 
-;; Practice
+# Practice
 
 (define (random-seed)
-   (let ((fd (open-input-file "/dev/urandom"))) ;; #false if not there
+   (let ((fd (open-input-file "/dev/urandom"))) # #false if not there
       (if fd
          (let ((data (read-bytevector 16 fd)))
             (close-port fd)
@@ -700,21 +700,21 @@
       (if (null? tests)
          (values rs failed)
          (lets
-            (;(start (time-ms))
+            ( # (start (time-ms))
               (rs env ok ((cdar tests) rs))
-             ;(elapsed (- (time-ms) start))
+             # (elapsed (- (time-ms) start))
              )
             (if ok
                (begin
-                  ;; unquote to see successful bindings
-                  ;(print elapsed " " (list (caar tests) 'ok 'with env))
+                  # unquote to see successful bindings
+                  # (print elapsed " " (list (caar tests) 'ok 'with env))
                   (loop rs (cdr tests) failed))
                (begin
-                  ;(print (list (caar tests) 'bad 'with env))
+                  # (print (list (caar tests) 'bad 'with env))
                   (loop rs (cdr tests)
                      (cons (cons (caar tests) env) failed))))))))
 
-;; run a few rounds at load/compile time, like in in $ make random-test
+# run a few rounds at load/compile time, like in in $ make random-test
 (let ((seed (random-seed)))
     (let loop ((n 20) (rs (seed->rands seed)))
       (if (= n 0)
@@ -736,7 +736,7 @@
       (rounds "-n" "--rounds" cook ,string->natural comment "give for finite test")
       (help "-h" "--help"))))
 
-;; for --run
+# for --run
 (λ (args)
    (process-arguments (cdr args) cl-handler "boo"
       (λ (dict unknown)

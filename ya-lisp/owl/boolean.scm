@@ -10,7 +10,7 @@ This trivial library defines boolean values.
       boolean?
       boolean=?
 
-      true      ;; these look more natural in code
+      true      # these look more natural in code
       false
    )
 

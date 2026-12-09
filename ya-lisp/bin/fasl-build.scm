@@ -1,20 +1,20 @@
 
-;; Only if core update is necessary
-;; ,load "owl/core.scm" ;; temporarily for new core
-;; (import (owl core))
+# Only if core update is necessary
+# ,load "owl/core.scm" ;; temporarily for new core
+# (import (owl core))
 
-;; reload ol.scm to get newest feature data
+# reload ol.scm to get newest feature data
 ,load "owl/ol.scm"
 
 (import
    (prefix (owl sys) sys-)
    (owl metric))
 
-;; info -> fasl-size, initial-fasl-size, boot-ms, initial-boot-ms
+# info -> fasl-size, initial-fasl-size, boot-ms, initial-boot-ms
 
 (define (add-info info ms bytes)
    (pipe info
-      ;(put 'boot-ms ms)
+      # (put 'boot-ms ms)
       (put 'fasl-size bytes)
       (put 'round (+ 1 (get info 'round 0)))
       (put
@@ -50,8 +50,8 @@
             (print "Fasl build complete. Selfcompilation fixed point reached.")
             (sys-rename "fasl/bootp.fasl" "fasl/ol.fasl"))
          (and
-            ; check that the compiling image passes tests
-            ; only on unix, as windows builds might not pass tests
+            # check that the compiling image passes tests
+            # only on unix, as windows builds might not pass tests
             (if (unix?)
                (system '("sh" "tests/run" "all" "bin/vm" "fasl/bootp.fasl"))
                #t)
@@ -63,7 +63,7 @@
    (print "Building compiler fixed point to fasl/ol.fasl.")
    (if (not (sys-file? "fasl/boot.fasl"))
       (begin
-         ;; use supplied init.fasl from repository as starting point
+         # use supplied init.fasl from repository as starting point
          (print "Using init.fasl as the initial step.")
          (copy-file "fasl/init.fasl" "fasl/boot.fasl")))
    (let ((args (cdr args)))

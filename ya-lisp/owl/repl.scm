@@ -31,7 +31,7 @@
       (owl symbol)
       (owl math integer)
       (owl syntax-rules)
-      (only (owl sys) get-heap-bytes-written) ;; <- could be moved to some profiling
+      (only (owl sys) get-heap-bytes-written) # <- could be moved to some profiling
       (only (owl readline) port->readline-byte-stream)
       (only (owl parse) report-syntax-error syntax-error? try-parse silent-syntax-fail)
       (prefix (only (owl parse) plus) get-kleene-)
@@ -48,25 +48,25 @@
 
    (begin
 
-      ;; library (just the value of) containing only special forms, primops and
+      # library (just the value of) containing only special forms, primops and
       (define *owl-kernel*
          (fold
             (λ (env op)
                (env-set env (ref op 1) (ref op 5)))
             (env-set-macro
-               *tabula-rasa* ;; from (owl env), env with only special form tags, no primops
+               *tabula-rasa* # from (owl env), env with only special form tags, no primops
                'define-syntax
                new-define-syntax-transformer)
             primops))
 
       (define (? x) #true)
 
-      ;; toplevel variable to which loaded libraries are added
-      (define library-key '*libraries*)     ;; list of loaded libraries
-      (define features-key '*features*)     ;; list of implementation feature symbols
-      (define includes-key '*include-dirs*) ;; paths where to try to load includes from
-      (define libraries-var '*libs*)        ;; toplevel variable which holds currently loaded (r7rs-style) libraries
-      (define loaded-key    '*loaded*)      ;; loaded paths
+      # toplevel variable to which loaded libraries are added
+      (define library-key '*libraries*)     # list of loaded libraries
+      (define features-key '*features*)     # list of implementation feature symbols
+      (define includes-key '*include-dirs*) # paths where to try to load includes from
+      (define libraries-var '*libs*)        # toplevel variable which holds currently loaded (r7rs-style) libraries
+      (define loaded-key    '*loaded*)      # loaded paths
 
       (define definition?
          (H match (list '_define symbol? ?)))
@@ -105,7 +105,7 @@
                (env-set env loaded-key
                   (cons path loaded)))))
 
-      ;; values used by the repl to signal they should be printed as such, not rendered as a value
+      # values used by the repl to signal they should be printed as such, not rendered as a value
       (define repl-message-tag "foo")
       (define (repl-message . args) (cons repl-message-tag args))
       (define (repl-message? foo) (and (pair? foo) (eq? repl-message-tag (car foo))))
@@ -113,10 +113,10 @@
       (define (maybe-prompt env)
          (and (env-get env '*interactive* #f)
               (or (display "> ")
-                  (halt 125)))) ;; stdout in bad shape
+                  (halt 125)))) # stdout in bad shape
 
-      ;; render the value if *interactive*, and print as such (or not at all) if it is a repl-message
-      ;; if interactive mode and output fails, the error is fatal
+      # render the value if *interactive*, and print as such (or not at all) if it is a repl-message
+      # if interactive mode and output fails, the error is fatal
       (define (prompt env val)
          (if (env-get env '*interactive* #false)
             (if (repl-message? val)
@@ -134,7 +134,7 @@
                (lets
                   ((now (time-ns))
                    (alloc-pre (get-heap-bytes-written))
-                   (val (thunk)) ;; <- assumes just one returned value for now
+                   (val (thunk)) # <- assumes just one returned value for now
                    (alloc-post (get-heap-bytes-written))
                    (elapsed-ns (- (time-ns) now)))
                   (print ";; heap " (format-number (- alloc-post alloc-pre)))
@@ -143,7 +143,7 @@
                (print ";; evaluation failed"))
             (list 'repl-eval)))
 
-      ;; regex-fn | string | symbol → regex-fn | #false
+      # regex-fn | string | symbol → regex-fn | #false
       (define (thing->rex thing)
          (cond
             ((function? thing) thing)
@@ -182,19 +182,19 @@
             (and fd
                (fd-sexp-stream fd))))
 
-      ;; repl-cont is env, input -> program-exit, directly or via tail call to repl-cont
+      # repl-cont is env, input -> program-exit, directly or via tail call to repl-cont
       (define (repl-load repl-cont repl-exps path in env)
          (lets
-            ((exps ;; find the file to read
+            ((exps # find the file to read
                (or
                   (file-sexp-stream path)
                   (file-sexp-stream (string-append (env-get env '*owl* "NA") path)))))
             (if exps
                (lets
-                  ((interactive? (env-get env '*interactive* #false)) ; <- switch prompt during loading
+                  ((interactive? (env-get env '*interactive* #false)) # <- switch prompt during loading
                    (load-env
                      (if prompt
-                        (env-set env '*interactive* #false) ;; <- switch prompt during load (if enabled)
+                        (env-set env '*interactive* #false) # <- switch prompt during load (if enabled)
                         env))
                    (outcome (repl-exps load-env exps)))
                   (success outcome
@@ -206,8 +206,8 @@
                         (print-repl-error
                            (list "Could not load" path "because" reason))
                         (maybe-prompt env)
-                        ;; loading results in termination with a non-zero value if
-                        ;; the session is not interactive
+                        # loading results in termination with a non-zero value if
+                        # the session is not interactive
                         (if interactive?
                            (repl-cont env in)
                            10))))
@@ -290,13 +290,13 @@
                   (repl-cont env in)))
             ((time)
                (lets ((exp in (uncons in #false))
-                      (exp (list 'lambda '() exp))) ;; thunk it
+                      (exp (list 'lambda '() exp))) # thunk it
                   (success (evaluate exp env)
                      ((ok val envp)
                         (repl-time val)
                         (prompt env (repl-message))
                         (repl-cont env in))
-                     ((fail why) ;; <- actually goes boom. repl-time should run in a thread.
+                     ((fail why) # <- actually goes boom. repl-time should run in a thread.
                         (print ";; failed to evaluate expression")
                         (prompt env (repl-message))
                         (repl-cont env in)))))
@@ -304,9 +304,9 @@
                (lets ((path in (uncons in #false)))
                   (if (string? path)
                      (begin
-                        ;; this captures a continuation of the whole system and exits with
-                        ;; "saved" to dumping process and "Welcome back" when the serialized
-                        ;; heap is started in the future
+                        # this captures a continuation of the whole system and exits with
+                        # "saved" to dumping process and "Welcome back" when the serialized
+                        # heap is started in the future
                         (prompt env (repl-message (suspend path)))
 
                         (repl-cont env in))
@@ -321,18 +321,18 @@
                      (str ";; unknown repl op: " op ". use ,help for help.")))
                (repl-cont env in))))
 
-      ;; → (name ...) | #false
+      # → (name ...) | #false
       (define (exported-names env lib-name)
          (let ((libp (alget (env-get env library-key #n) lib-name #f)))
             (if libp
                (env-fold (λ (out name value) (cons name out)) #n libp)
                #false)))
 
-      ;; todo: this uses direct environment access - move to lib-env or handle here?
-      ;; <export spec> = <identifier>
-      ;;               | (rename <identifier_1> <identifier_2>)
-      ;;               | (exports <lib)
-      ;; TODO - use env-keep and check bindings from result instead to avoid absraction violation
+      # todo: this uses direct environment access - move to lib-env or handle here?
+      # <export spec> = <identifier>
+      #               | (rename <identifier_1> <identifier_2>)
+      #               | (exports <lib)
+      # TODO - use env-keep and check bindings from result instead to avoid absraction violation
       (define (build-export names env fail)
          (let loop ((names names) (unbound #n) (module empty-env))
             (cond
@@ -346,7 +346,7 @@
                ((env-get-raw env (car names) #false) =>
                   (λ (value)
                      (loop (cdr names) unbound (env-put-raw module (car names) value))))
-               ((and ;; swap name for (rename <local> <exported>)
+               ((and # swap name for (rename <local> <exported>)
                    (match `(rename ,symbol? ,symbol?) (car names))
                    (env-get-raw env (cadar names) #false)) =>
                   (λ (value)
@@ -359,46 +359,46 @@
                (else
                   (loop (cdr names) (cons (car names) unbound) module)))))
 
-      ; fixme, use pattern matching...
+      # fixme, use pattern matching...
 
       (define export?
          (H match `(export . ,symbols?)))
 
       (define (_ x) #true)
 
-      (define import?  ; toplevel import using the new library system
+      (define import?  # toplevel import using the new library system
          (H match `(import . ,(λ (x) #true))))
 
       (define (library-definition? x)
          (and (pair? x) (list? x) (eq? (car x) '_define-library)))
 
-      ;; used to get definiton of *toplevel*, mainly for use with eval
+      # used to get definiton of *toplevel*, mainly for use with eval
       (define (bind-toplevel env)
          (env-set env '*toplevel*
             (env-del env '*toplevel*)))
 
-      ;; list starting with val?
+      # list starting with val?
       (define (headed? val exp)
          (and (pair? exp) (eq? val (car exp)) (list? exp)))
 
-      ;; (import <import set> ...)
-      ;; <import set> = <library name>
-      ;;              | (only <import set> <identifier> ...)
-      ;;              | (except <import set> <identifier> ...)
-      ;;              | (prefix <import set> <identifier>)
-      ;;              | (rename <import set_1> (<identifier_a> <identifier_b>) ..)
+      # (import <import set> ...)
+      # <import set> = <library name>
+      #              | (only <import set> <identifier> ...)
+      #              | (except <import set> <identifier> ...)
+      #              | (prefix <import set> <identifier>)
+      #              | (rename <import set_1> (<identifier_a> <identifier_b>) ..)
 
-      ;; ((a b) ...)
+      # ((a b) ...)
       (define (pairs? exp)
          (and (list? exp)
             (every (λ (x) (and (list? x) (= (length x) 2))) exp)))
 
-      ;; → 'ok env | 'needed name | 'circular name, non-ok exists via fail
+      # → 'ok env | 'needed name | 'circular name, non-ok exists via fail
       (define (import-set->library iset libs fail)
          (cond
             ((alget libs iset #f) =>
                (λ (val)
-                  (if (eq? val 'loading) ;; trying to reload something
+                  (if (eq? val 'loading) # trying to reload something
                      (fail 'circular iset)
                      (values 'ok val))))
             ((match `(only ,? . ,symbols?) iset)
@@ -428,7 +428,7 @@
             (else
                (fail 'needed iset))))
 
-      ;; (foo bar baz) → "/foo/bar/baz.scm"
+      # (foo bar baz) → "/foo/bar/baz.scm"
       (define (library-name->path iset)
          (bytes->string
             (cons #\/
@@ -441,11 +441,11 @@
                            (cons #\/ tl))))
                   #n iset))))
 
-      ;; remove double slashes and dots
+      # remove double slashes and dots
       (define envalidate-path
          (string->regex "s/([/.])\\1+/\\1/g"))
 
-      ;; try to find and parse contents of <path> and wrap to (begin ...) or call fail
+      # try to find and parse contents of <path> and wrap to (begin ...) or call fail
       (define (repl-include env path fail)
          (lets
             ((include-dirs (env-get env includes-key #n))
@@ -455,20 +455,20 @@
              (data (find self contentss)))
             (if data
                (let ((exps (list->sexps data "library fail" path)))
-                  (if exps ;; all of the file parsed to a list of sexps
+                  (if exps # all of the file parsed to a list of sexps
                      (cons 'begin exps)
                      (fail (list "Failed to parse contents of " path))))
                (fail (list "Couldn't find " path "from any of" include-dirs)))))
 
-      ;; nonempty list of symbols or integers
+      # nonempty list of symbols or integers
       (define (valid-library-name? x)
          (and (pair? x) (list? x) (every (λ (x) (or (integer? x) (symbol? x))) x)))
 
-      ;; try to load a library based on it's name and current include prefixes if
-      ;; it is required by something being loaded and we don't have it yet
-      ;; → 'ok x env | 'error x reason | 'not-found x _
+      # try to load a library based on it's name and current include prefixes if
+      # it is required by something being loaded and we don't have it yet
+      # → 'ok x env | 'error x reason | 'not-found x _
       (define (try-autoload env repl iset)
-         (if (valid-library-name? iset) ;; (foo bar baz) → try to load "./foo/bar/baz.scm"
+         (if (valid-library-name? iset) # (foo bar baz) → try to load "./foo/bar/baz.scm"
             (let
                ((exps
                   (call/cc
@@ -476,9 +476,9 @@
                         (repl-include env
                            (library-name->path iset) (λ (why) (ret #false)))))))
                (if exps
-                  (success (repl env (cdr exps)) ; drop begin
+                  (success (repl env (cdr exps)) # drop begin
                      ((ok value env)
-                        ;; we now have the library if it was defined in the file
+                        # we now have the library if it was defined in the file
                         (values 'ok env))
                      ((fail why)
                         (values 'error why)))
@@ -496,7 +496,7 @@
                      (lets ((status env (try-autoload env repl lib)))
                         (cond
                            ((eq? status 'ok)
-                              ;; file loaded, did we get the library?
+                              # file loaded, did we get the library?
                               (lets ((status msg (import-set->library iset (env-get env library-key #n) (lambda (a b) (values a b)))))
                                  (if (eq? status 'needed)
                                     (ret (fail (list "Found file, but no library definition in it for" (str iset) ".")))
@@ -506,20 +506,20 @@
                            (else
                               (ret (fail (list "I didn't have or find library" (any->string lib))))))))
                   ((eq? status 'ok)
-                     (env-fold env-put-raw env lib)) ;; <- TODO env op, should be in (owl env)
+                     (env-fold env-put-raw env lib)) # <- TODO env op, should be in (owl env)
                   ((eq? status 'circular)
                      (ret (fail (list "Circular dependency causing reload of" (bytes->string (render lib #n))))))
                   (else
                      (ret (fail (list "BUG: bad library load status: " status))))))))
 
       (define (library-import env exps fail repl)
-         ;(print "importing " exps)
+         # (print "importing " exps)
          (lets/cc ret ()
             (ok
                (repl-message "loaded")
                (fold (import-iset repl ret) env exps))))
 
-      ;; toplevel import doing what library-import does within libraries
+      # toplevel import doing what library-import does within libraries
       (define (toplevel-library-import env exps repl)
          (lets/cc ret
             ((fail (λ (x) (ret (fail x)))))
@@ -527,9 +527,9 @@
 
       (define (match-feature req feats libs fail)
          (cond
-            ((memv req feats) #true) ;; a supported implementation feature
+            ((memv req feats) #true) # a supported implementation feature
             ((symbol? req) #false)
-            ((assv req libs) #true) ;; an available (loaded) library
+            ((assv req libs) #true) # an available (loaded) library
             ((and (headed? 'not req) (= (length req) 2))
                (not (match-feature (cadr req) feats libs fail)))
             ((headed? 'and req)
@@ -541,7 +541,7 @@
 
       (define (choose-branch bs env fail)
          (cond
-            ((null? bs) bs) ;; nothing matches, no else
+            ((null? bs) bs) # nothing matches, no else
             ((match `(else . ,list?) (car bs)) (cdar bs))
             ((pair? (car bs))
                (if (match-feature
@@ -555,7 +555,7 @@
                (fail (list "Funny cond-expand node: " bs)))))
 
 
-      ;; -> success, fail is a cont to a regular fail
+      # -> success, fail is a cont to a regular fail
       (define (repl-library exp env repl fail)
          (cond
             ((null? exp) (fail "no export?"))
@@ -566,15 +566,15 @@
                   ((fail why)
                      (fail why))))
             ((headed? 'begin (car exp))
-               ;; run basic repl on it
+               # run basic repl on it
                (success (repl env (cdar exp))
                   ((ok value env)
-                     ;; continue on to other defines or export
+                     # continue on to other defines or export
                      (repl-library (cdr exp) env repl fail))
                   ((fail why)
                      (fail why))))
             ((headed? 'export (car exp))
-               ;; build the export out of current env
+               # build the export out of current env
                (ok (build-export (cdar exp) env fail) env))
             ((headed? 'include (car exp))
                (repl-library
@@ -589,14 +589,14 @@
             (else
                (fail (list "unknown library term: " (car exp))))))
 
-      ;; variables which are added to *owl-core* when evaluating libraries
+      # variables which are added to *owl-core* when evaluating libraries
       (define library-exports
          (list
-            library-key     ;; loaded libraries
-            includes-key    ;; where to load libraries from
-            features-key))  ;; implementation features
+            library-key     # loaded libraries
+            includes-key    # where to load libraries from
+            features-key))  # implementation features
 
-      ;; env exps -> env' | #f
+      # env exps -> env' | #f
       (define (repl-exps env exps eval-repl repl)
          (fold
             (lambda (env exp)
@@ -666,24 +666,24 @@
                         (fail
                            (list "Definition of" (cadr exp) "failed because" reason)))))
                ((export? exp)
-                  (lets ((module (build-export (cdr exp) env self))) ; <- to be removed soon, dummy fail cont
+                  (lets ((module (build-export (cdr exp) env self))) # <- to be removed soon, dummy fail cont
                      (ok module env)))
                ((headed? '__repl_begin exp)
-                  ;; multiple expressions, likely containing definitions
-                  ;; could convert multi define to this
+                  # multiple expressions, likely containing definitions
+                  # could convert multi define to this
                   (let ((envp (repl-exps env (cadr (cadr exp)) eval-repl repl)))
                      (if envp
                         (ok "done" envp)
                         (fail
                            "Evaluation of multiple expressions failed"))))
                ((library-definition? exp)
-                  ;; evaluate libraries in a blank *owl-kernel* env (only primops, specials and define-syntax)
-                  ;; include just loaded *libraries* and *include-paths* from the current one to share them
+                  # evaluate libraries in a blank *owl-kernel* env (only primops, specials and define-syntax)
+                  # include just loaded *libraries* and *include-paths* from the current one to share them
                   (lets/cc ret
-                     ((exps (map cadr (cdr exp))) ;; drop the quotes
+                     ((exps (map cadr (cdr exp))) # drop the quotes
                       (name exps (uncons exps #false))
                       (libs (env-get env library-key #n))
-                      ;; mark the current library as being loaded for circular dependency detection
+                      # mark the current library as being loaded for circular dependency detection
                       (env (env-set env library-key (alset libs name 'loading)))
                       (fail
                         (λ (reason)
@@ -695,7 +695,7 @@
                       (lib-env
                          (bind-toplevel
                             (env-set lib-env current-library-key name))))
-                     (success (repl-library exps lib-env repl fail) ;; anything else must be incuded explicitly
+                     (success (repl-library exps lib-env repl fail) # anything else must be incuded explicitly
                         ((ok library lib-env)
                               (ok
                                  (repl-message
@@ -704,9 +704,9 @@
                                           (list ";; Library " name " added" ))))
                                  (env-set env library-key
                                     (cons (cons name library)
-                                       (remove ;; drop the loading tag for this library
+                                       (remove # drop the loading tag for this library
                                           (B (C equal? name) car)
-                                          (env-get lib-env library-key #n)))))) ; <- lib-env may also have just loaded dependency libs
+                                          (env-get lib-env library-key #n)))))) # <- lib-env may also have just loaded dependency libs
                         ((fail why)
                            (fail
                               (list "Library" name "failed to load because" why))))))
@@ -717,7 +717,7 @@
                         (fail (list "Failed to evaluate " exp " because " why))))))))
 
 
-      ;; env exp-ll -> success
+      # env exp-ll -> success
       (define (repl env in)
          (let loop ((env env) (in in) (last 'blank))
             (cond
@@ -744,23 +744,23 @@
                   (loop env (in) last)))))
 
 
-      ;; run the repl on a fresh input stream, report errors and catch exit
+      # run the repl on a fresh input stream, report errors and catch exit
 
 
       (define eof '(eof))
 
-      ;; like repl-port, but bounces back to operation on errors, processes
-      ;; repl commands (,help) and remembers input history and environment after
-      ;; errors
+      # like repl-port, but bounces back to operation on errors, processes
+      # repl commands (,help) and remembers input history and environment after
+      # errors
 
       (define (repl-port env fd)
          (repl env
             (fd-sexp-stream fd)))
 
-      ;; env -> program exit value (unsigned byte)
-      ;; interactive repl. unlike other versions, here this:
-      ;;  - handles interactive line editing if necessary
-      ;;  - parse errors do not stop processing
+      # env -> program exit value (unsigned byte)
+      # interactive repl. unlike other versions, here this:
+      #  - handles interactive line editing if necessary
+      #  - parse errors do not stop processing
       (define (repl-ui env)
          (let loop ((env env) (input (stdin-sexp-stream env)))
             (lets ((exp input (uncons input eof)))

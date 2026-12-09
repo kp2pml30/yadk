@@ -16,11 +16,11 @@ coming from an untrusted source).
 (define-library (owl args)
 
    (export
-      process-arguments    ;; sexp → cl-rules
-      format-rules         ;; cl-rules → str
-      print-rules          ;; cl-rules → _
-      parse-args           ;; cl-rules args -> dict args' | false false
-      cl-rules)            ;; sexp → cl-rules
+      process-arguments    # sexp → cl-rules
+      format-rules         # cl-rules → str
+      print-rules          # cl-rules → _
+      parse-args           # cl-rules args -> dict args' | false false
+      cl-rules)            # sexp → cl-rules
 
    (import
       (owl core)
@@ -45,11 +45,11 @@ coming from an untrusted source).
       )
 
    (begin
-      ;; cl-rules is a ff of
-      ;;   'short -> -x
-      ;;   'long  -> --xylitol
+      # cl-rules is a ff of
+      #   'short -> -x
+      #   'long  -> --xylitol
 
-      ;; str (rule-ff ..) → #false | rule-ff
+      # str (rule-ff ..) → #false | rule-ff
       (define (select-rule string rules)
          (if (null? rules)
             #false
@@ -61,7 +61,7 @@ coming from an untrusted source).
 
       (define explodable? (string->regex "m/^-[^-]{2,}/"))
 
-      ;; "-foo" → ("-f" "-o" "-o") | #false
+      # "-foo" → ("-f" "-o" "-o") | #false
       (define (explode str)
          (if (explodable? str)
             (map
@@ -69,12 +69,12 @@ coming from an untrusted source).
                (cdr (string->bytes str)))
             #false))
 
-      ;; switch to returning these
+      # switch to returning these
       (define (fail fools)
          (write-bytes stderr (foldr render '(10) fools))
          #false)
 
-      (define blank "nan") ; <- unique because allocated here
+      (define blank "nan") # <- unique because allocated here
 
       (define (undefined? ff key)
          (eq? blank (get ff key blank)))
@@ -82,11 +82,11 @@ coming from an untrusted source).
       (define (defined? ff key)
          (not (undefined? ff key)))
 
-      ;; check that all rules which are marked mandatory have the corresponding id defined in dict
+      # check that all rules which are marked mandatory have the corresponding id defined in dict
       (define (mandatory-args-given? dict rules)
          (fold
             (λ (ok? rule)
-               (if (get rule 'mandatory) ;; this is mandatory
+               (if (get rule 'mandatory) # this is mandatory
                   (if (defined? dict (get rule 'id))
                      ok?
                      (begin
@@ -97,7 +97,7 @@ coming from an untrusted source).
                   ok?))
             #true rules))
 
-      ;; set set all default which are not set explicitly
+      # set set all default which are not set explicitly
       (define (fill-defaults dict rules)
          (fold
             (λ (dict rule)
@@ -105,11 +105,11 @@ coming from an untrusted source).
                   (if (and (undefined? dict id) (defined? rule 'default))
                      (put dict id
                         (let ((cookd ((get rule 'cook) (get rule 'default))))
-                           (if (get rule 'plural) (list cookd) cookd))) ; <- a single plural default value needs to be listed
+                           (if (get rule 'plural) (list cookd) cookd))) # <- a single plural default value needs to be listed
                      dict)))
             dict rules))
 
-      ;; a fast /^-/ to shave some startup ms for thousands of arguments, which are getting common for some tools
+      # a fast /^-/ to shave some startup ms for thousands of arguments, which are getting common for some tools
       (define (dashy? str)
          (let ((s (sizeb str)))
             (if (lesser? s 1)
@@ -131,7 +131,7 @@ coming from an untrusted source).
                         (lets
                            ((cook (get rule 'cook))
                             (id (get rule 'id)))
-                           (if cook ;; <- set if this expects an argument
+                           (if cook # <- set if this expects an argument
                               (if (null? (cdr args))
                                  (fail (list "'" (car args) "' requires an argument."))
                                  (lets
@@ -139,32 +139,32 @@ coming from an untrusted source).
                                      (ok? ((get rule 'pred self) value)))
                                     (if ok?
                                        (walk rules
-                                          ;; instert an implicit -- after terminal rules to stop
+                                          # instert an implicit -- after terminal rules to stop
                                           (if (get rule 'terminal) (cons "--" (cddr args)) (cddr args))
                                           (put dict id
                                              (if (get rule 'plural)
-                                                ;; put values to a list if this is a multi argument
+                                                # put values to a list if this is a multi argument
                                                 (append (get dict id #n) (list value))
                                                 value))
                                           others)
                                        (fail
                                           (list "The argument '" (car args) "' did not accept '" (cadr args) "'.")))))
-                              ;; this doesn't have an argument, just count them
+                              # this doesn't have an argument, just count them
                               (walk rules (cdr args)
                                  (put dict id (+ 1 (get dict id 0)))
                                  others)))))
                   ((explode (car args)) =>
-                     (λ (opts) ;; --foo → -f -o -o
+                     (λ (opts) # --foo → -f -o -o
                         (walk rules (append opts (cdr args)) dict others)))
-                  ((string=? (car args) "-") ;; allow a solitary - to be used as an argument (usually to mean stdin/out)
+                  ((string=? (car args) "-") # allow a solitary - to be used as an argument (usually to mean stdin/out)
                      (walk rules (cdr args) dict (cons (car args) others)))
                   (else
                      (fail (list "Unknown argument: " (car args))))))
             (else
-               ;;; add this to other arguments
+               # add this to other arguments
                (walk rules (cdr args) dict (cons (car args) others)))))
 
-      ; + cook, pred, terminal, multi, id
+      # + cook, pred, terminal, multi, id
 
       (define (process-arguments args rules error-msg cont)
          (let ((res (walk rules args empty #n)))
@@ -175,7 +175,7 @@ coming from an untrusted source).
                   (print-to stderr error-msg)
                   #false))))
 
-      ;; a simpler api; rules args -> dict rest | false false on error
+      # a simpler api; rules args -> dict rest | false false on error
       (define (parse-args rules args)
          (let ((res (walk rules args empty null)))
             (if res
@@ -183,7 +183,7 @@ coming from an untrusted source).
                   (values dict others))
                (values false false))))
 
-      ;; and now a friendlier way to define the rules
+      # and now a friendlier way to define the rules
 
       (define (cl-rule node lst)
          (if (null? lst)
@@ -193,7 +193,7 @@ coming from an untrusted source).
                   ((eq? op 'mandatory) (cl-rule (put node op #true) lst))
                   ((eq? op 'plural)    (cl-rule (put node 'plural #true) lst))
                   ((eq? op 'terminal)  (cl-rule (put node op #true) lst))
-                  ((eq? op 'has-arg) ;; short for cook id
+                  ((eq? op 'has-arg) # short for cook id
                      (cl-rule node (ilist 'cook self lst)))
                   ((eq? op 'cook)
                      (if (and (pair? lst) (function? (car lst)))
@@ -214,7 +214,7 @@ coming from an untrusted source).
                   (else
                      (error "cl-rule: i do not get this: " lst))))))
 
-      ; (name short long comment default (cook) (predicate) (mandatory?) (single?) (terminal?))
+      # (name short long comment default (cook) (predicate) (mandatory?) (single?) (terminal?))
       (define (cl-rules lst)
          (map
             (λ (lst)
@@ -225,12 +225,12 @@ coming from an untrusted source).
                   (error "cl-rules: funny option: " lst)))
             lst))
 
-      ;; printing help based on the rules
+      # printing help based on the rules
 
       (define nl (runes->string '(10)))
 
-      ;; format rule descriptions for printing
-      ;; rules → string
+      # format rule descriptions for printing
+      # rules → string
       (define (format-rules rules)
          (runes->string
             (foldr

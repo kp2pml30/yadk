@@ -59,11 +59,11 @@ which makes it possible to build balanced trees by comparison.
 
    (begin
 
-      ;; note: it is possible to define ff? by checking the bytecode
+      # note: it is possible to define ff? by checking the bytecode
 
-      ;;;
-      ;;; Construction
-      ;;;
+      #
+      # Construction
+      #
 
       (define black
          (λ (l k v r)
@@ -85,9 +85,9 @@ which makes it possible to build balanced trees by comparison.
                   (λ (R B) (R #f k v r))
                   (λ (R B) (R  #f k v #f))))))
 
-      ;;;
-      ;;; Utils
-      ;;;
+      #
+      # Utils
+      #
 
       (define empty #f)
 
@@ -106,9 +106,9 @@ which makes it possible to build balanced trees by comparison.
                (λ (l k v r) #f))
             #f))
 
-      ;;;
-      ;;; Insertion
-      ;;;
+      #
+      # Insertion
+      #
 
       (define (black-left left key val right)
          (left
@@ -163,7 +163,7 @@ which makes it possible to build balanced trees by comparison.
       (define (putn node key val)
          (if node
             (node
-               (λ (left this this-val right) ;; red
+               (λ (left this this-val right) # red
                   (cond
                      ((lesser? key this)
                         (red (putn left key val) this this-val right))
@@ -171,7 +171,7 @@ which makes it possible to build balanced trees by comparison.
                         (red left key val right))
                      (else
                         (red left this this-val (putn right key val)))))
-               (λ (left this this-val right) ;; black
+               (λ (left this this-val right) # black
                   (cond
                      ((lesser? key this)
                         (black-left (putn left key val) this this-val right))
@@ -181,10 +181,10 @@ which makes it possible to build balanced trees by comparison.
                         (black-right left this this-val (putn right key val))))))
             (red #f key val #f)))
 
-      ;; key known to occur
+      # key known to occur
       (define (ff-update node key val)
          (node
-            (λ (left this this-val right) ;; red
+            (λ (left this this-val right) # red
                (cond
                   ((lesser? key this)
                      (red (ff-update left key val) this this-val right))
@@ -192,7 +192,7 @@ which makes it possible to build balanced trees by comparison.
                      (red left key val right))
                   (else
                      (red left this this-val (ff-update right key val)))))
-            (λ (left this this-val right) ;; black
+            (λ (left this this-val right) # black
                (cond
                   ((lesser? key this)
                      (black (ff-update left key val) this this-val right))
@@ -204,9 +204,9 @@ which makes it possible to build balanced trees by comparison.
       (define fupd ff-update)
 
 
-      ;;;
-      ;;; Derived Operations
-      ;;;
+      #
+      # Derived Operations
+      #
 
       (define (ff-min ff def)
          (if ff
@@ -222,7 +222,7 @@ which makes it possible to build balanced trees by comparison.
                (λ (l k v r) (ff-max r v)))
             def))
 
-      ;; (k v -> v') ff -> ff'
+      # (k v -> v') ff -> ff'
       (define (ff-map fn ff)
          (if ff
             (ff
@@ -270,7 +270,7 @@ which makes it possible to build balanced trees by comparison.
       (define (put ff k v)
          (color-black (putn ff k v)))
 
-      ;;; utilities
+      # utilities
 
       (define (ff-foldr o s t)
          (if t
@@ -340,7 +340,7 @@ which makes it possible to build balanced trees by comparison.
 
       (define not-there '(x))
 
-      ;; preferably small b
+      # preferably small b
       (define (ff-union a b collide)
          (ff-fold
             (λ (a bk bv)
@@ -351,9 +351,9 @@ which makes it possible to build balanced trees by comparison.
                         (collide x bv)))))
             a b))
 
-      ;;;
-      ;;; Deletion
-      ;;;
+      #
+      # Deletion
+      #
 
       (define (ball-left left key val right)
          (cond
@@ -414,11 +414,11 @@ which makes it possible to build balanced trees by comparison.
       (define (app left right)
          (cond
 
-            ;;; if other branch is empty
+            # if other branch is empty
             ((eq? left  empty) right)
             ((eq? right empty) left)
 
-            ;;; otherwise full nodes
+            # otherwise full nodes
             ((red? left)
                (if (red? right)
                   (let ((middle (app (ffcdr left) (ffcar right))))
@@ -455,7 +455,7 @@ which makes it possible to build balanced trees by comparison.
                      (red (app left rl) rk rv rr))
                   #f))
             (else
-               ;;; both are black
+               # both are black
                (let ((middle (app (ffcdr left) (ffcar right))))
                   (if (red? middle)
                      (middle
@@ -486,7 +486,7 @@ which makes it possible to build balanced trees by comparison.
                      ((lesser? key this-key)
                         (let ((sub (deln left key)))
                            (cond
-                              ((eq? sub left)  ;; ← check usefulness, intended to avoid rebalancing if not there
+                              ((eq? sub left)  # ← check usefulness, intended to avoid rebalancing if not there
                                  ff)
                               ((red? left)
                                  (red sub this-key val right))
@@ -497,7 +497,7 @@ which makes it possible to build balanced trees by comparison.
                      (else
                         (let ((sub (deln right key)))
                            (cond
-                              ((eq? sub right) ;; ← check usefulness
+                              ((eq? sub right) # ← check usefulness
                                  ff)
                               ((red? right)
                                  (red left this-key val sub))

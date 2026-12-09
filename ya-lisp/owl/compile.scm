@@ -9,7 +9,7 @@ of C and FASL when compiling to C.
 (define-library (owl compile)
 
    (export
-      make-compiler    ; ((make-compiler extra-insts) entry path opts native)
+      make-compiler    # ((make-compiler extra-insts) entry path opts native)
       dump-fasl
       load-fasl
       suspend)
@@ -30,7 +30,7 @@ of C and FASL when compiling to C.
       (owl io)
       (owl port)
       (owl math)
-      (owl tuple) ;; for thread manager
+      (owl tuple) # for thread manager
       (owl render)
       (owl lazy)
       (owl regex)
@@ -45,9 +45,9 @@ of C and FASL when compiling to C.
 
    (begin
 
-      ;;;
-      ;;; Symbols must be properly interned in a repl.
-      ;;;
+      #
+      # Symbols must be properly interned in a repl.
+      #
 
 
       (define (symbols-of node)
@@ -70,17 +70,17 @@ of C and FASL when compiling to C.
          (list->bytevector
             (file->list "c/_vm.c")))
 
-      ; str -> str' | #false
+      # str -> str' | #false
       (define (utf8-decode-string str)
          (let ((cps (utf8-decode (lfoldr cons '() (str-iterr str)))))
             (if cps
                (list->string cps)
                (begin
-                  ;; don't use normal IO, since it may not yet be running.
+                  # don't use normal IO, since it may not yet be running.
                   (system-println "warning: bad UTF-8 in command line argument")
-                  ;; return the string although it has broken data. this allows
-                  ;; paths with broken (or intentional) funny encodings to be
-                  ;; passed as command line arguments.
+                  # return the string although it has broken data. this allows
+                  # paths with broken (or intentional) funny encodings to be
+                  # passed as command line arguments.
                   str))))
 
       (define (with-decoded-args prog)
@@ -140,30 +140,30 @@ of C and FASL when compiling to C.
                (ff-fold
                   (λ (tl func info)
                      (lets ((opcode new-func c-code <- info))
-                        ;; render code if there (shared users do not have it)
+                        # render code if there (shared users do not have it)
                         (if c-code
-                           ;; all of these end to an implicit goto apply
+                           # all of these end to an implicit goto apply
                            (ilist "   case " opcode ":\n" c-code "     break;\n" tl)
                            tl)))
                   #n nops))))
 
 
-      ; nodes = ((func . #(opcode warpper src)) ...)
+      # nodes = ((func . #(opcode warpper src)) ...)
 
-      ; obj → (ff of #[bytecode] → #(native-opcode native-using-bytecode c-fragment|#false))
+      # obj → (ff of #[bytecode] → #(native-opcode native-using-bytecode c-fragment|#false))
       (define (choose-native-ops entry extras)
          (let ((all (objects-below entry)))
             (if (null? all)
                (begin
-                  ;(print " - no native instructions selected")
+                  # (print " - no native instructions selected")
                   (list->ff all))
-               (let loop ((code 0) (obs all) (out #n)) ;; <- can start at 0 after cleaning up the old code
+               (let loop ((code 0) (obs all) (out #n)) # <- can start at 0 after cleaning up the old code
                   (cond
                      ((null? obs)
                         (list->ff out))
                      ((= code 65536)
-                        ;; would need a larger wrappers, but will not likely be necessary
-                        ;; could be added as (+ (<< 1 6) 0) -> read 4 bytes
+                        # would need a larger wrappers, but will not likely be necessary
+                        # could be added as (+ (<< 1 6) 0) -> read 4 bytes
                         (error "too many native opcodes."
                            "report this as an issue if this happens for a real program."))
                      ((compile-to-c (car obs) extras) =>
@@ -175,7 +175,7 @@ of C and FASL when compiling to C.
                      (else
                         (loop code (cdr obs) out)))))))
 
-      ; obj -> fixnum|#false
+      # obj -> fixnum|#false
       (define (extended-opcode obj)
          (if (and (bytecode? obj) (eq? 0 (ref obj 0)))
             (+ (<< (ref obj 1) 8) (ref obj 2))
@@ -184,33 +184,33 @@ of C and FASL when compiling to C.
       (define (show-func val)
          (cons 'bytecode (bytevector->list val)))
 
-      ; native-ops → (obj → obj')
+      # native-ops → (obj → obj')
       (define (make-native-cook native-ops extras)
          (λ (obj)
             (cond
-               ;; if chosen to be a macro instruction in the new vm, replace with new bytecode calling it
-               ;; write a reference to the wrapper function instead of the original bytecode
+               # if chosen to be a macro instruction in the new vm, replace with new bytecode calling it
+               # write a reference to the wrapper function instead of the original bytecode
                ((get native-ops obj #false) =>
                   (lambda (info)
                      (lets ((op func c <- info)) func)))
-               ;; if this is a macro instruction in the current system, convert back
-               ;; to vanilla bytecode, or the target machine won't understand this
+               # if this is a macro instruction in the current system, convert back
+               # to vanilla bytecode, or the target machine won't understand this
                ((extended-opcode obj) =>
                   (λ (opcode)
-                     ;(print " * mapping superinstruction back to to bytecode: " opcode)
+                     # (print " * mapping superinstruction back to to bytecode: " opcode)
                      (or (get extras opcode #false)
                         (error "could not find bytecode for opcode " opcode))))
                (else obj))))
 
-      ;; make a ff of opcode → original-bytecode. for example the repl
-      ;; needs to know what the plain bytecode of each compiled version is in
-      ;; order to for example build a new vm with possibly other set of native ops.
+      # make a ff of opcode → original-bytecode. for example the repl
+      # needs to know what the plain bytecode of each compiled version is in
+      # order to for example build a new vm with possibly other set of native ops.
 
-      (define (clone-code bc extras) ;; clone to not be eq? with the ones being compiled
+      (define (clone-code bc extras) # clone to not be eq? with the ones being compiled
          (cond
             ((extended-opcode bc) =>
-               ; the opcodes must be described with vanilla bytecode
-               ; this does not belong here...
+               # the opcodes must be described with vanilla bytecode
+               # this does not belong here...
                (λ (opcode)
                   (let ((original (get extras opcode #false)))
                      (if original
@@ -220,7 +220,7 @@ of C and FASL when compiling to C.
                (let ((bytes (bytevector->list bc)))
                   (if (eq? (cadr bytes) 0)
                      (error "bug: vm speciazation instruction probably referencing code from current vm: " bytes))
-                  (raw bytes type-bytecode))))) ; <- reallocate it
+                  (raw bytes type-bytecode))))) # <- reallocate it
 
       (define (original-sources native-ops extras)
          (ff-fold
@@ -230,7 +230,7 @@ of C and FASL when compiling to C.
                      (clone-code bytecode extras))))
             empty native-ops))
 
-      ;; _ → ((bytecode . bytecode) ...)
+      # _ → ((bytecode . bytecode) ...)
       (define (codes-of obj)
          (map (lambda (x) (cons x x))
             (keep bytecode?
@@ -244,11 +244,11 @@ of C and FASL when compiling to C.
                   (list
                      (tuple 'root
                         (λ ()
-                           (start-io-threads)      ;; get basic io running
-                           (thunk->thread 'intern interner-thunk) ;; start symbol interning (needed by anything using string->symbol)
-                           (exit-owl (ob args))))) ;; exit thread scheduler with exit value of this thread (if it doesn't crash)
+                           (start-io-threads)      # get basic io running
+                           (thunk->thread 'intern interner-thunk) # start symbol interning (needed by anything using string->symbol)
+                           (exit-owl (ob args))))) # exit thread scheduler with exit value of this thread (if it doesn't crash)
                   (list
-                     (cons 'root qnull))))))   ;; the init thread usually needs a mailbox
+                     (cons 'root qnull))))))   # the init thread usually needs a mailbox
 
       (define (cook-format str)
          (cond
@@ -258,7 +258,7 @@ of C and FASL when compiling to C.
 
       (define suffix-only (string->regex "s/^.*\\.([a-z]+)$/\\1/"))
 
-      ; → c | fasl (| s)
+      # → c | fasl (| s)
       (define (choose-output-format opts maybe-path)
          (lets ((path (get opts 'output maybe-path)))
             (if (string? path)
@@ -267,7 +267,7 @@ of C and FASL when compiling to C.
 
       (define owl-ohai-resume "Welcome back.")
 
-      ; path -> 'loaded | 'saved
+      # path -> 'loaded | 'saved
       (define (suspend path)
          (let ((maybe-world (syscall 16 #true #true)))
             (if (eq? maybe-world 'resumed)
@@ -279,59 +279,59 @@ of C and FASL when compiling to C.
       (define with-args
          (C B mem-strings))
 
-      ; obj → (ff of #[bytecode] → #(native-opcode native-using-bytecode c-fragment))
-      ; dump entry object to path, or stdout if path is "-"
+      # obj → (ff of #[bytecode] → #(native-opcode native-using-bytecode c-fragment))
+      # dump entry object to path, or stdout if path is "-"
 
       (define (make-compiler extras)
-         (λ (entry path opts native . custom-runtime) ; <- this is the usual compile-owl
+         (λ (entry path opts native . custom-runtime) # <- this is the usual compile-owl
             (lets
-               ((path (get opts 'output "-")) ; <- path argument deprecated
-                (mode (get opts 'mode 'program)) ;; 'program | 'library | 'plain
+               ((path (get opts 'output "-")) # <- path argument deprecated
+                (mode (get opts 'mode 'program)) # 'program | 'library | 'plain
                 (mode (if (get opts 'bare) 'plain mode))
 
                 (format
-                  ;; use given format (if valid) or choose using output file suffix
+                  # use given format (if valid) or choose using output file suffix
                   (or (cook-format (get opts 'output-format #false))
                      (choose-output-format opts path)))
 
-                (entry ;; all non-plain outputs include thread manager
+                (entry # all non-plain outputs include thread manager
                   (if (eq? mode 'plain)
                      entry
                      (with-threading entry)))
 
-                (entry ;; pass symbols to entry if requested (repls need this)
+                (entry # pass symbols to entry if requested (repls need this)
                   (if (get opts 'want-symbols #false)
                      (entry (symbols-of entry))
                      entry))
 
-                (entry ;; pass code vectors to entry if requested (repls need this)
+                (entry # pass code vectors to entry if requested (repls need this)
                   (if (get opts 'want-codes #false)
-                     (entry (codes-of entry)) ;; <- gets ((code . code) ...), removable?
+                     (entry (codes-of entry)) # <- gets ((code . code) ...), removable?
                      entry))
 
-                (native-ops ;; choose which bytecode vectors to add as extended vm instructions
+                (native-ops # choose which bytecode vectors to add as extended vm instructions
                   (choose-native-ops (if (get opts 'native #false) entry native) extras))
 
-                (entry ;; possibly tell the entry function about extended opcodes
+                (entry # possibly tell the entry function about extended opcodes
                   (if (get opts 'want-native-ops #false)
-                     ;; entry is actually ((ff of extended-opcode → vanilla-bytecode) → entry)
+                     # entry is actually ((ff of extended-opcode → vanilla-bytecode) → entry)
                      (entry (original-sources native-ops extras))
                      entry))
 
-                (entry ;; possibly add code to utf-8 decode command line arguments
+                (entry # possibly add code to utf-8 decode command line arguments
                   (if (eq? mode 'program)
                      (with-decoded-args entry)
-                     entry)) ;; must be pulled
+                     entry)) # must be pulled
 
-                (entry ;; pull command line args to owl from **argv
+                (entry # pull command line args to owl from **argv
                    (if (eq? mode 'program)
                       (with-args entry)
                       entry))
 
-                (native-cook ;; make a function to possibly rewrite bytecode during save (usually to native code wrappers)
+                (native-cook # make a function to possibly rewrite bytecode during save (usually to native code wrappers)
                    (make-native-cook native-ops extras))
 
-                (bytes ;; encode the resulting object for saving in some form
+                (bytes # encode the resulting object for saving in some form
                   (fasl-encode-cooked entry native-cook))
 
                 (runtime
@@ -339,7 +339,7 @@ of C and FASL when compiling to C.
                       (car custom-runtime)
                       rts-source))
 
-                (port ;; where to save the result
+                (port # where to save the result
                   (if (equal? path "-")
                      stdout
                      (open-output-file path))))
@@ -351,18 +351,18 @@ of C and FASL when compiling to C.
                      (print "I do not know how to write that.")
                      (print "Use -o file.c, -o file.fasl, or defined format with -x c or -x fasl")
                      #false)
-                  ((eq? format 'fasl) ;; just save the fasl dump
+                  ((eq? format 'fasl) # just save the fasl dump
                      (if (write-bytes port bytes)
                         (close-port port)
                         #false))
                   ((eq? format 'c)
-                     (write-bytes port ;; output fasl-encoded heap as an array
+                     (write-bytes port # output fasl-encoded heap as an array
                         (append
                            (string->bytes "static const unsigned char heap[] = {")
                            (render-byte-array bytes 24)))
-                     ;; dump also a fasl if requested
+                     # dump also a fasl if requested
                      (write-bytes port (string->bytes "};\n"))
-                     ;; dump ovm.c and replace /*AUTOGENERATED INSTRUCTIONS*/ with new native ops (if any)
+                     # dump ovm.c and replace /*AUTOGENERATED INSTRUCTIONS*/ with new native ops (if any)
                      (write-bytes port
                         (string->bytes
                            (str-replace
@@ -370,6 +370,6 @@ of C and FASL when compiling to C.
                               "/*AUTOGENERATED INSTRUCTIONS*/"
                               (render-native-ops native-ops))))
 
-                     ;; done, now just gcc -O2 -o foo <path>
+                     # done, now just gcc -O2 -o foo <path>
                      (close-port port))))))
 ))

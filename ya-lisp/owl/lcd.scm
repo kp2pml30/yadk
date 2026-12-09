@@ -28,7 +28,7 @@ structures.
 
    (export
       define-sum-type
-      ;prod
+      # prod
       trod)
 
    (begin
@@ -45,8 +45,8 @@ structures.
                          (lambda names (option fresh ...)))
                     ...
                     (define-syntax name
-                         (syntax-rules (arg ... . names) ;; <- not allowed yet, arg ellipsis lifting
-                            ;; valid case
+                         (syntax-rules (arg ... . names) # <- not allowed yet, arg ellipsis lifting
+                            # valid case
                             ((name value ((option fresh ...) . body) ...)
                                (value
                                   (lambda (fresh ...) . body) ...))
@@ -62,11 +62,11 @@ structures.
 
             ))
 
-      ;; prod is now in (owl core), since it is also related to lets
-      ;(define-syntax prod
-      ;   (syntax-rules ()
-      ;      ((prod val ...)
-      ;         (lambda (c) (c val ...)))))
+      # prod is now in (owl core), since it is also related to lets
+      # (define-syntax prod
+      #   (syntax-rules ()
+      #      ((prod val ...)
+      #         (lambda (c) (c val ...)))))
 
 
       (define-syntax trod

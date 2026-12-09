@@ -9,43 +9,43 @@ Strings
    (export
       string?
       string-length
-      runes->string      ; code point list (ints) -> string
-      bytes->string      ; UTF-8 encoded byte list -> string
-      string->bytes      ; string -> list of UTF-8 bytes
-      string->runes      ; string -> list of unicode code points
-      list->string       ; aka runes->string
-      string->list       ; aka string->runes
+      runes->string      # code point list (ints) -> string
+      bytes->string      # UTF-8 encoded byte list -> string
+      string->bytes      # string -> list of UTF-8 bytes
+      string->runes      # string -> list of unicode code points
+      list->string       # aka runes->string
+      string->list       # aka string->runes
       string-append
-      string-concatenate ; list of strings -> string
-      c-string           ; str → #false | UTF-8 encoded null-terminated raw data string
-      null-terminate     ; see ^
-      finish-string      ; useful to construct a string with sharing
+      string-concatenate # list of strings -> string
+      c-string           # str → #false | UTF-8 encoded null-terminated raw data string
+      null-terminate     # see ^
+      finish-string      # useful to construct a string with sharing
       render-string
       render-quoted-string
-      str-iter           ; "a .. n" -> lazy (a .. n) list
-      str-iterr          ; "a .. n" -> lazy (n .. a) list
-      str-fold           ; fold over code points, as in lists
-      str-foldr          ; ditto
-      str-iter-bytes     ; "a .. n" -> lazy list of UTF-8 encoded bytes
-      str-replace        ; str pat value -> str' ;; todo: drop str-replace, we have regexen now
-      string-map         ; op str → str'
+      str-iter           # "a .. n" -> lazy (a .. n) list
+      str-iterr          # "a .. n" -> lazy (n .. a) list
+      str-fold           # fold over code points, as in lists
+      str-foldr          # ditto
+      str-iter-bytes     # "a .. n" -> lazy list of UTF-8 encoded bytes
+      str-replace        # str pat value -> str' ;; todo: drop str-replace, we have regexen now
+      string-map         # op str → str'
       str-rev
-      string             ; (string char ...) → str
-      string-copy        ; id
-      substring          ; str start end → str'
-      string-ref         ; str pos → char | error
-      string=?           ; str str → bool
-      string<?           ; str str → bool
-      string>?           ; str str → bool
-      string<=?          ; str str → bool
-      string>=?          ; str str → bool
-      string-ci=?        ; str str → bool
-      string-ci<?        ; str str → bool
-      string-ci>?        ; str str → bool
-      string-ci<=?       ; str str → bool
-      string-ci>=?       ; str str → bool
-      unicode-fold-char  ; char tail → (char' ... tail)
-      make-string        ; n char → str
+      string             # (string char ...) → str
+      string-copy        # id
+      substring          # str start end → str'
+      string-ref         # str pos → char | error
+      string=?           # str str → bool
+      string<?           # str str → bool
+      string>?           # str str → bool
+      string<=?          # str str → bool
+      string>=?          # str str → bool
+      string-ci=?        # str str → bool
+      string-ci<?        # str str → bool
+      string-ci>?        # str str → bool
+      string-ci<=?       # str str → bool
+      string-ci>=?       # str str → bool
+      unicode-fold-char  # char tail → (char' ... tail)
+      make-string        # n char → str
       )
 
    (import
@@ -77,7 +77,7 @@ Strings
             (type-string-dispatch (ref str 1))
             (else (error "string-length: not a string: " str))))
 
-      ;;; enumerate code points forwards
+      # enumerate code points forwards
 
       (define (str-iter-leaf str tl pos end)
          (if (eq? pos end)
@@ -113,7 +113,7 @@ Strings
 
       (define str-iter (C str-iter-any #n))
 
-      ;;; iterate backwards
+      # iterate backwards
 
       (define (str-iterr-leaf str tl pos)
          (if (eq? pos 0)
@@ -149,12 +149,12 @@ Strings
 
       (define str-iterr (C str-iterr-any #n))
 
-      ;; string folds
+      # string folds
 
       (define (str-fold  op st str) (lfold  op st (str-iter  str)))
       (define (str-foldr op st str) (lfoldr op st (str-iterr str)))
 
-      ;; list conversions
+      # list conversions
 
       (define (hexencode cp tl)
          (ilist #\\ #\x
@@ -170,7 +170,7 @@ Strings
             (else
                #false)))
 
-      ;; quote just ":s for now
+      # quote just ":s for now
       (define (encode-quoted-point p tl)
          (cond
             ((eq? p #\")
@@ -187,7 +187,7 @@ Strings
             (else
                (encode-point p tl))))
 
-      ; note: it is assumed string construction has checked that all code points are valid and thus encodable
+      # note: it is assumed string construction has checked that all code points are valid and thus encodable
       (define (string->bytes str)    (str-foldr encode-point #n str))
       (define (render-string str tl) (str-foldr encode-point tl str))
       (define (string->runes str)    (str-foldr cons #n str))
@@ -195,7 +195,7 @@ Strings
          (str-foldr encode-quoted-point tl str))
 
 
-      ;; making strings (temp)
+      # making strings (temp)
 
       (define (finish-string chunks)
          (let ((n (length chunks)))
@@ -203,7 +203,7 @@ Strings
                ((eq? n 1)
                   (car chunks))
                ((> n 4)
-                  ; use 234-nodes for now
+                  # use 234-nodes for now
                   (lets
                      ((q (>> n 2))
                       (a l (split-at chunks q))
@@ -224,20 +224,20 @@ Strings
                   (error "Failed to make string: " rcps)))
             (listuple type-string-wide len (reverse rcps))))
 
-      ;; ll|list out n ascii? chunk → string | #false
+      # ll|list out n ascii? chunk → string | #false
       (define (stringify runes out n ascii? chu)
          (cond
             ((null? runes)
                (finish-string
                   (reverse (cons (make-chunk out n ascii?) chu))))
-            ; make 4Kb chunks by default
+            # make 4Kb chunks by default
             ((eq? n 4096)
                (stringify runes #n 0 #t
                   (cons (make-chunk out n ascii?) chu)))
             ((pair? runes)
                (cond
                   ((and ascii? (< 128 (car runes)) (> n 256))
-                     ; allow smaller leaf chunks
+                     # allow smaller leaf chunks
                      (stringify runes #n 0 #t
                         (cons (make-chunk out n ascii?) chu)))
                   ((valid-code-point? (car runes))
@@ -248,12 +248,12 @@ Strings
                   (else #false)))
             (else (stringify (runes) out n ascii? chu))))
 
-      ;; (codepoint ..) → string | #false
+      # (codepoint ..) → string | #false
       (define (runes->string lst)
          (stringify lst #n 0 #t #n))
 
-      ;; (byte ...) → string | #False
-      ;; (byyte ...) default → string | default
+      # (byte ...) → string | #False
+      # (byyte ...) default → string | default
       (define (bytes->string lst . def)
          (let ((runes (utf8-decode lst)))
             (cond
@@ -304,15 +304,15 @@ Strings
             ((string . things)
                (list->string (list . things)))))
 
-      (define (c-string str) ; -> bvec | #false
+      (define (c-string str) # -> bvec | #false
          (raw
             (str-foldr
-            ;; do not re-encode raw strings. these are normally ASCII strings
-            ;; which would not need encoding anyway, but explicitly bypass it
-            ;; to allow these strings to contain *invalid string data*. This
-            ;; allows bad non UTF-8 strings coming for example from command
-            ;; line arguments (like paths having invalid encoding) to be used
-            ;; for opening files.
+            # do not re-encode raw strings. these are normally ASCII strings
+            # which would not need encoding anyway, but explicitly bypass it
+            # to allow these strings to contain *invalid string data*. This
+            # allows bad non UTF-8 strings coming for example from command
+            # line arguments (like paths having invalid encoding) to be used
+            # for opening files.
                (if (eq? (type str) type-string)
                   cons
                   encode-point)
@@ -321,15 +321,15 @@ Strings
 
       (define null-terminate c-string)
 
-      ;; a naive string replace. add one of the usual faster versions and
-      ;; basic regex matching later (maybe that one to lib-lazy instead?)
-      ;; but even a slow one will do for now because it is needd for dumping
-      ;; sources.
+      # a naive string replace. add one of the usual faster versions and
+      # basic regex matching later (maybe that one to lib-lazy instead?)
+      # but even a slow one will do for now because it is needd for dumping
+      # sources.
 
-      ;; todo: let l be a lazy list and iterate with it over whatever
-      ;; todo: regex matcher would be fun to write. regular languages ftw.
+      # todo: let l be a lazy list and iterate with it over whatever
+      # todo: regex matcher would be fun to write. regular languages ftw.
 
-      ; -> #false | tail after p
+      # -> #false | tail after p
       (define (grab l p)
          (cond
             ((null? p) l)
@@ -337,7 +337,7 @@ Strings
             ((eq? (car l) (car p)) (grab (cdr l) (cdr p)))
             (else #false)))
 
-      ; O(nm), but irrelevant for current use
+      # O(nm), but irrelevant for current use
       (define (replace-all lst pat val)
          (define rval (reverse val))
          (define (walk rout in)
@@ -366,7 +366,7 @@ Strings
 
       (define string-copy self)
 
-      ;; going as per R5RS
+      # going as per R5RS
       (define (substring str start end)
          (cond
             ((< (string-length str) end)
@@ -378,8 +378,8 @@ Strings
             (else
                (list->string (ltake (ldrop (str-iter str) start) (- end start))))))
 
-      ;; lexicographic comparison with end of string < lowest code point
-      ;; 1 = sa smaller, 2 = equal, 3 = sb smaller
+      # lexicographic comparison with end of string < lowest code point
+      # 1 = sa smaller, 2 = equal, 3 = sb smaller
       (define (str-compare cook sa sb)
          (let loop ((la (cook (str-iter sa))) (lb (cook (str-iter sb))))
             (lets
@@ -388,11 +388,11 @@ Strings
                (cond
                   ((not a) (if b 1 2))
                   ((not b) 3)
-                  ((< a b) 1) ;; todo: lesser? and eq? after they are interned
+                  ((< a b) 1) # todo: lesser? and eq? after they are interned
                   ((= a b) (loop la lb))
                   (else 3)))))
 
-      ;; iff of codepoint → codepoint | (codepoint ...), the first being equal to (codepoint)
+      # iff of codepoint → codepoint | (codepoint ...), the first being equal to (codepoint)
       (define char-fold-iff
          (fold
             (λ (iff node)
@@ -403,12 +403,12 @@ Strings
 
       (define (unicode-fold-char codepoint tail)
          (let ((mapping (iget char-fold-iff codepoint codepoint)))
-            (if (pair? mapping) ;; mapped to a list
+            (if (pair? mapping) # mapped to a list
                (append mapping tail)
-               (cons mapping tail)))) ;; self or changed
+               (cons mapping tail)))) # self or changed
 
 
-      ;; fixme: O(n) temp string-ref! walk the tree later
+      # fixme: O(n) temp string-ref! walk the tree later
       (define (string-ref str p)
          (llref (str-iter str) p))
 

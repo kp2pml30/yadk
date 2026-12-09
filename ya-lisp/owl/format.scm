@@ -96,7 +96,7 @@ the arg is another format-string and the following arg is a list of arguments;
 
 |#
 
-;; format.scm: written by Doug Currie in 2024
+# format.scm: written by Doug Currie in 2024
 
 (define-library (owl format)
   (export
@@ -151,7 +151,7 @@ the arg is another format-string and the following arg is a list of arguments;
                         tl))
                   (tln (render-number q tlr 10)))
               (if (negative? num) (cons #\- tln) tln)))
-          ;; complex as two ~f format nums
+          # complex as two ~f format nums
           ((eq? (type num) type-complex)
            (lets ((nr ni num)
                   (tli (render-f ni digs (cons #\i tl))))
@@ -170,7 +170,7 @@ the arg is another format-string and the following arg is a list of arguments;
             ((and (char=? (car format-list) #\~)
                   (not (null? (cdr format-list)))
                   (char=? (cadr format-list) #\newline))
-                  ; ~<newline> ignores following whitespace
+                  # ~<newline> ignores following whitespace
               (let doop ((format-list (cddr format-list)))
                 (if (or (null? format-list)
                         (not (memq (car format-list) '(#\newline #\space #\return #\tab))))
@@ -178,8 +178,8 @@ the arg is another format-string and the following arg is a list of arguments;
                   (doop (cdr format-list)))))
             ((char=? (car format-list) #\~)
               (let plop ((format-list (cdr format-list))
-                          (d-arg 0) ; for ~[w[,d]]? format parameters
-                          (w-arg 0) ;  or ~[w[,'c]]? format parameters
+                          (d-arg 0) # for ~[w[,d]]? format parameters
+                          (w-arg 0) #  or ~[w[,'c]]? format parameters
                           (in-width? #t))
                 (if (null? format-list)
                     (fmt-error "Incomplete escape sequence")
@@ -261,7 +261,7 @@ the arg is another format-string and the following arg is a list of arguments;
            (write-bytes to (utf8-encode (render-format '() format-string objects))))
           ((or (pair? to) (null? to))
            (render-format to format-string objects))
-          ((string? to) ; assume it's a format string
+          ((string? to) # assume it's a format string
            (runes->string (render-format '() to (cons format-string objects))))
           (else
            (fmt-error "bad destination"))))
@@ -286,10 +286,10 @@ the arg is another format-string and the following arg is a list of arguments;
 
     (format #f "~5,'*d" 12) = "***12"
     (format #f "~5,'0d" 12) = "00012"
-    (format #f "~3d"  1234) = "1234"  ; width param ignored, too small
+    (format #f "~3d"  1234) = "1234"  # width param ignored, too small
 
     (format #f "⦑ ~c ⦒\n" #\⚝)  = "⦑ ⚝ ⦒\n"
-    (format #f "⦑ ~9c ⦒\n" #\⚝) = "⦑ ⚝ ⦒\n" ; width param ignored for ~c
+    (format #f "⦑ ~9c ⦒\n" #\⚝) = "⦑ ⚝ ⦒\n" # width param ignored for ~c
 
     (format (format '() "bar") "foo") = (string->runes "foobar")
 
@@ -298,7 +298,7 @@ the arg is another format-string and the following arg is a list of arguments;
 
     (format #f "abc~
             ~d def~
-            ~d" 1 2)  = "abc1 def2" ; whitespace ignored after ~<newline>
+            ~d" 1 2)  = "abc1 def2" # whitespace ignored after ~<newline>
   )
 
 ))

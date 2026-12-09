@@ -23,20 +23,20 @@ lists do not cache their results.
 (define-library (owl lazy)
 
    (export
-      lfold lfoldr lmap lappend    ; main usage patterns
+      lfold lfoldr lmap lappend    # main usage patterns
       lfor liota liter lnums
       lzip ltake lsplit llast llen
       lcar lcdr
       lkeep lremove
       ldrop llref ledit
       pair tail uncons
-      force-ll                ; ll -> list
-      subsets permutations    ; usual applications
+      force-ll                # ll -> list
+      subsets permutations    # usual applications
       lunfold
       delay force
       avg
       lnull?
-      lpair?                  ; ll → (head . ll-tail) | #false
+      lpair?                  # ll → (head . ll-tail) | #false
       )
 
    (import
@@ -49,20 +49,20 @@ lists do not cache their results.
 
    (begin
 
-      ;; convert an application to a thunk
+      # convert an application to a thunk
       (define-syntax delay
          (syntax-rules ()
             ((delay (op . args))
                (lambda () (op . args)))
             ((delay value) value)))
 
-      ;; force is effectively unnecessary in Owl, so might as well signal a
-      ;; warning if this is used, because the code probably assumes
-      ;; mutable state.
+      # force is effectively unnecessary in Owl, so might as well signal a
+      # warning if this is used, because the code probably assumes
+      # mutable state.
 
       (define (force thunk) (thunk))
 
-      ;; possibly delay construction of tail
+      # possibly delay construction of tail
       (define-syntax pair
          (syntax-rules ()
             ((pair a b) (cons a (delay b)))))
@@ -81,7 +81,7 @@ lists do not cache their results.
             ((null? l) (error "llast: empty list: " l))
             (else (llast (l)))))
 
-      ;; l → hd l' | error
+      # l → hd l' | error
       (define (uncons l d)
          (cond
             ((pair? l) (values (car l) (cdr l)))
@@ -95,7 +95,7 @@ lists do not cache their results.
             ((null? lst) state)
             (else (lfold op state (lst)))))
 
-      ; only swaps argument order, useful for making folds out of iterators
+      # only swaps argument order, useful for making folds out of iterators
       (define (lfoldr op state lst)
          (cond
             ((pair? lst) (lfoldr op (op (car lst) state) (cdr lst)))
@@ -104,11 +104,11 @@ lists do not cache their results.
 
       (define (llen lst) (lfold (λ (n x) (+ n 1)) 0 lst))
 
-      ; much more readable this way...
+      # much more readable this way...
 
       (define (lfor state lst op) (lfold op state lst))
 
-      ;; map, preserves laziness
+      # map, preserves laziness
       (define (lmap fn l)
          (cond
             ((pair? l)
@@ -119,7 +119,7 @@ lists do not cache their results.
             (else
                (λ () (lmap fn (l))))))
 
-      ;; preserves laziness
+      # preserves laziness
       (define (lappend a b)
          (cond
             ((pair? a)
@@ -137,7 +137,7 @@ lists do not cache their results.
 
       (define (ltail) #n)
 
-      ;;; numbers (integers)
+      # numbers (integers)
 
       (define (lnums-other n)
          (pair n (lnums-other (+ n 1))))
@@ -156,7 +156,7 @@ lists do not cache their results.
             (type-fix+ (lnums-fix n))
             (else (lnums-other n))))
 
-      ;;; lazy iota, with some fixnum hacks to make it run at decent speed
+      # lazy iota, with some fixnum hacks to make it run at decent speed
 
       (define (liota-walk st step end)
          (if (= st end)
@@ -174,8 +174,8 @@ lists do not cache their results.
                      #n
                      (pair st (liota-walk-one (+ st 1) end)))))))
 
-      ; fixnum range iota making 2 cells at a time. this is actually a bit
-      ; faster than a corresponding (ugly) local loop.
+      # fixnum range iota making 2 cells at a time. this is actually a bit
+      # faster than a corresponding (ugly) local loop.
 
       (define (liota-fix pos end)
          (if (lesser? pos end)
@@ -190,10 +190,10 @@ lists do not cache their results.
          (if (eq? step 1)
             (if (eq? (type pos) type-fix+)
                (if (eq? (type end) type-fix+)
-                  (liota-fix pos end)         ; positive fixnum range interval
-                  (liota-walk-one pos end))    ; increment iota
+                  (liota-fix pos end)         # positive fixnum range interval
+                  (liota-walk-one pos end))    # increment iota
                (liota-walk-one pos end))
-            (liota-walk pos step end)))      ; general iota
+            (liota-walk pos step end)))      # general iota
 
       (define (ledit op l)
          (cond
@@ -208,7 +208,7 @@ lists do not cache their results.
       (define (liter op st)
          (pair st (liter op (op st))))
 
-      ;; l n → l | Null (if out of list)
+      # l n → l | Null (if out of list)
       (define (ldrop l n)
          (cond
             ((eq? n 0) l)
@@ -216,7 +216,7 @@ lists do not cache their results.
             ((null? l) l)
             (else (ldrop (l) n))))
 
-      ;; l n → l | Null (if out of list)
+      # l n → l | Null (if out of list)
       (define (lfind-tail pred l)
          (cond
             ((null? l) #f)
@@ -276,7 +276,7 @@ lists do not cache their results.
       (define (lremove p l)
          (lkeep (B not p) l))
 
-      ;; zip, preserves laziness of first argument
+      # zip, preserves laziness of first argument
       (define (lzip op a b)
          (cond
             ((null? a) a)
@@ -289,8 +289,8 @@ lists do not cache their results.
             (else
                (λ () (lzip op (a) b)))))
 
-      ; lst -> stream of (lst' ...)
-      ; first == lst, changes mostly on the head of the list
+      # lst -> stream of (lst' ...)
+      # first == lst, changes mostly on the head of the list
 
       (define (lperm-take l out rest)
          (if (null? l)
@@ -309,17 +309,17 @@ lists do not cache their results.
 
       (define permutations lperms)
 
-      ; lst -> stream of (lst' ...)
-      ; first == lst
+      # lst -> stream of (lst' ...)
+      # first == lst
 
-      ;(define (ssubs-take l out more)
-      ;   (if (null? l)
-      ;      (cons out more)
-      ;      (ssubs-take (cdr l) (cons (car l) out)
-      ;         (λ () (ssubs-take (cdr l) out more)))))
-      ;
-      ;(define (ssubs l)
-      ;   (ssubs-take (reverse l) #n ltail))
+      # (define (ssubs-take l out more)
+      #   (if (null? l)
+      #      (cons out more)
+      #      (ssubs-take (cdr l) (cons (car l) out)
+      #         (λ () (ssubs-take (cdr l) out more)))))
+      #
+      # (define (ssubs l)
+      #   (ssubs-take (reverse l) #n ltail))
 
       (define (lpick l out n more)
          (cond
@@ -329,7 +329,7 @@ lists do not cache their results.
                (lpick (cdr l) (cons (car l) out) (- n 1)
                   (λ () (lpick (cdr l) out n more))))))
 
-       ; subsets of growing size
+       # subsets of growing size
       (define (subs l)
          (if (null? l)
             '(())
@@ -343,9 +343,9 @@ lists do not cache their results.
 
       (define subsets subs)
 
-      ; (lfold (λ (n s) (print s) (+ n 1)) 0 (subsets (iota 0 1 5)))
+      # (lfold (λ (n s) (print s) (+ n 1)) 0 (subsets (iota 0 1 5)))
 
-      ; (lfold (λ (n s) (print s) (+ n 1)) 0 (permutations (iota 0 1 5)))
+      # (lfold (λ (n s) (print s) (+ n 1)) 0 (permutations (iota 0 1 5)))
 
       (define (force-ll it)
          (cond

@@ -41,25 +41,25 @@ after which the number of VM registers could be reduced.
 
    (begin
 
-      (define try-n-perms 1000) ;; how many load permutations to try before evicting more registers
+      (define try-n-perms 1000) # how many load permutations to try before evicting more registers
 
-      ; regs = (node ...), biggest id first
-      ; node = #(var <sym> id)                   ;; <- convert to sum type
-      ;      = #(val <value> id)
-      ;      = #(env <regs> id)
-      ;      = #(lit <values> id)
+      # regs = (node ...), biggest id first
+      # node = #(var <sym> id)                   ;; <- convert to sum type
+      #      = #(val <value> id)
+      #      = #(env <regs> id)
+      #      = #(lit <values> id)
 
-      ; [r0 = MCP] [r1 = Clos] [r2 = Env] [r3 = a0, often cont] [r4] ... [rn]
+      # [r0 = MCP] [r1 = Clos] [r2 = Env] [r3 = a0, often cont] [r4] ... [rn]
 
-      (define a0 3) ;;; number of first argument register (may change)
+      (define a0 3) # number of first argument register (may change)
 
       (define (next-free-register regs)
          (if (null? regs)
             a0
             (+ (ref (car regs) 3) 1)))
 
-      ; get index of thing at (future) tuple
-      ; lst = (l0 l1 ... ln) -> #(header <code/proc> l0 ... ln)
+      # get index of thing at (future) tuple
+      # lst = (l0 l1 ... ln) -> #(header <code/proc> l0 ... ln)
       (define (index-of thing lst pos)
          (cond
             ((null? lst) #false)
@@ -80,14 +80,14 @@ after which the number of VM registers could be reduced.
                         (let
                            ((sub
                               (index-of sym (ref this 2) 2)))
-                           ;; FIXME, 2 will not be correct for shared envs
+                           # FIXME, 2 will not be correct for shared envs
                            (if sub
                               (cons (ref this 3) sub)
                               #false))))
                   (else
                      (find-any (cdr regs) sym type subtype))))))
 
-      ;; find which register has the literals-tuple
+      # find which register has the literals-tuple
       (define (find-literals env)
          (if (null? env)
             (error "No literals found: " env)
@@ -97,11 +97,11 @@ after which the number of VM registers could be reduced.
                (else
                   (find-literals (cdr env))))))
 
-      ;; find a register or an env address containing the thing
+      # find a register or an env address containing the thing
       (define (find-variable regs var)
          (find-any regs var 'var 'env))
 
-      ;; find a register or address to literals where it can be found
+      # find a register or address to literals where it can be found
       (define (find-value regs var)
          (find-any regs var 'val 'lit))
 
@@ -142,21 +142,21 @@ after which the number of VM registers could be reduced.
          (let ((this (next-free-register regs)))
             (cond
                ((null? env)
-                  ;; no need to close, just refer the executable procedure
+                  # no need to close, just refer the executable procedure
                   (rtl-refi (find-literals regs) lit-offset this
                      (cont
                         (cons (tuple 'val (list 'a-closure) this) regs)
                         this)))
                ((null? lit)
-                  ;; the function will be of the form
-                  ;; #(closure-header <code> e0 ... en)
+                  # the function will be of the form
+                  # #(closure-header <code> e0 ... en)
                   (rtl-cons-close #false (find-literals regs) lit-offset env this
                      (cont
                         (cons (tuple 'val (list 'a-closure) this) regs)
                         this)))
                (else
-                  ;; the function will be of the form
-                  ;; #(clos-header #(proc-header <code> l0 .. ln) e0 .. em)
+                  # the function will be of the form
+                  # #(clos-header #(proc-header <code> l0 .. ln) e0 .. em)
                   (rtl-cons-close #true (find-literals regs) lit-offset env this
                      (cont
                         (cons (tuple 'val (list 'a-closure) this) regs)
@@ -212,7 +212,7 @@ after which the number of VM registers could be reduced.
 
       (define rtl-args (rtl-arguments #false))
 
-      ; -> [reg] + regs'
+      # -> [reg] + regs'
       (define (rtl-bind regs formals)
          (let loop ((regs regs) (formals formals) (taken #n))
             (if (null? formals)
@@ -223,9 +223,9 @@ after which the number of VM registers could be reduced.
                      (cdr formals)
                      (cons this taken))))))
 
-      ;; fixme: mkt chugs the type to the instruction
+      # fixme: mkt chugs the type to the instruction
       (define (rtl-primitive regs op formals args cont)
-         (if (eq? op 23) ; generalize this later. mkt is not a safe instruction!
+         (if (eq? op 23) # generalize this later. mkt is not a safe instruction!
             (if (null? args)
                (error "rtl-primitive: no type for mkt" args)
                (rtl-primitive regs
@@ -233,9 +233,9 @@ after which the number of VM registers could be reduced.
                   formals (cdr args) cont))
             (rtl-args regs args
                (λ (regs args)
-                  ;; args = input registers
+                  # args = input registers
                   (cond
-                     ;; a run-of-the-mill a0 .. an → rval -primop
+                     # a run-of-the-mill a0 .. an → rval -primop
                      ((and (= (length formals) 1) (not (special-bind-primop? op)))
                         (let ((this (next-free-register regs)))
                            (rtl-prim op args this
@@ -244,7 +244,7 @@ after which the number of VM registers could be reduced.
                                     (tuple 'var (car formals) this)
                                     regs)))))
                      (else
-                        ; bind or ff-bind, or arithmetic
+                        # bind or ff-bind, or arithmetic
                         (bind (rtl-bind regs formals)
                            (λ (selected regs)
                               (rtl-prim op args selected
@@ -267,7 +267,7 @@ after which the number of VM registers could be reduced.
             (else
                (rtl-moves-ok? (cdr moves)))))
 
-      ;;; (from ...) -> ((from . to) ...)
+      # (from ...) -> ((from . to) ...)
       (define (rtl-add-targets args)
          (zip cons args
             (iota a0 1 (+ (length args) a0))))
@@ -285,7 +285,7 @@ after which the number of VM registers could be reduced.
                (else
                   (loop (+ hp 1) (cons hp safe) (- n 1))))))
 
-      ;;; -> replace the to-save registers in call
+      # -> replace the to-save registers in call
       (define (apply-saves to-save safes call)
          (let ((new (zip cons to-save safes)))
             (map
@@ -305,7 +305,7 @@ after which the number of VM registers could be reduced.
                         (else (+ nth 1)))))
                   #false)))
 
-      ;;; find the first set of saves that works
+      # find the first set of saves that works
       (define (rtl-try-saves saves free call rest)
          (lets
             ((call-prime (apply-saves saves free call))
@@ -332,33 +332,33 @@ after which the number of VM registers could be reduced.
                         (cond
                            ((rtl-try-saves subset free call rest) => ret)
                            (else #false))))
-                  ; has never happened in practice
+                  # has never happened in practice
                   (error "failed to compile call: " call)))))
 
       (define (maybe-arity obj)
          (let ((op (ref obj 0)))
-            (if (eq? op 60) ;; fixed arity, new instruction
+            (if (eq? op 60) # fixed arity, new instruction
                (ref obj 1)
-               #false)))    ;; variable or something else
+               #false)))    # variable or something else
 
       (define (validate-arity obj incoming code)
          (let ((arity (maybe-arity obj)))
             (cond
                ((not arity) 
-                  ;; it's like asking what are birds
+                  # it's like asking what are birds
                   #false) 
                ((eq? arity incoming)
                   #true)
                (else
                   (error "invalid call" (list obj " would get " incoming " instead of " arity " arguments"))))))
               
-      ;; fail if definitely error 
+      # fail if definitely error 
       (define (check-arity rator n)
          (tuple-case rator
             ((value obj)
                (let ((t (type obj)))
                   (cond
-                     ((eq? type-bytecode t) ;; raw bytecode
+                     ((eq? type-bytecode t) # raw bytecode
                         (validate-arity obj n obj)) 
                      ((eq? t type-proc)
                         (validate-arity obj n (ref obj 1))) 
@@ -367,22 +367,22 @@ after which the number of VM registers could be reduced.
                      (else
                         (error obj "would end up being called as a function.")))))
             (else 
-               ;; insufficient time for a meaningful answer at compile time
+               # insufficient time for a meaningful answer at compile time
                #t)))
 
       (define (rtl-jump rator rands free inst)
          (let ((nargs (length rands)))
             (check-arity rator nargs)
             (cond
-               ;; cont is usually at 3, and usually there is
-               ;; 1 return value -> special instruction
+               # cont is usually at 3, and usually there is
+               # 1 return value -> special instruction
                ((and (eq? rator a0) (= nargs 1))
                   (rtl-ret (car rands)))
-               ;;; rator is itself in rands, and does not need rescuing
+               # rator is itself in rands, and does not need rescuing
                ((memq rator rands)
                   (rtl-make-jump rands free
                      (inst (index-of rator rands a0) nargs)))
-               ;;; rator is above rands, again no need to rescue
+               # rator is above rands, again no need to rescue
                ((> rator (+ 2 nargs))
                   (rtl-make-jump rands free
                      (if inst
@@ -394,8 +394,8 @@ after which the number of VM registers could be reduced.
 
 
       (define (rtl-call regs rator rands)
-         ; rator is here possibly #(value #<func>) and much of the call can be inlined
-         ; change the flag if can check call here
+         # rator is here possibly #(value #<func>) and much of the call can be inlined
+         # change the flag if can check call here
          (rtl-args regs (cons rator rands)
             (λ (regs all)
                (let ((free (rtl-safe-registers (length all) all)))
@@ -417,14 +417,14 @@ after which the number of VM registers could be reduced.
             (else #false)))
 
 
-      ;; compile any AST node node to RTL
+      # compile any AST node node to RTL
       (define (rtl-any regs exp)
          (tuple-case exp
             ((branch kind a b then else)
                (cond
-                  ((eq? kind 0)      ; branch on equality (jump if equal)
+                  ((eq? kind 0)      # branch on equality (jump if equal)
                      (simple-first a b
-                        ;;; move simple to a, if any
+                        # move simple to a, if any
                         (λ (a b)
                            (if-lets ((i (value-simple? a)))
                               (rtl-simple regs b
@@ -443,7 +443,7 @@ after which the number of VM registers could be reduced.
                   (else
                      (error "rtl-any: unknown branch type: " kind))))
             ((call rator rands)
-               ;; compile as primop call, bind if rator is lambda or a generic call
+               # compile as primop call, bind if rator is lambda or a generic call
                (let ((op (and (eq? (ref rator 1) 'value) (primop-of (ref rator 2)))))
                   (if op
                      (tuple-case (car rands)
@@ -451,18 +451,18 @@ after which the number of VM registers could be reduced.
                            (if (and fixed? (opcode-arity-ok? op (length (cdr rands))))
                               (rtl-primitive regs op formals (cdr rands)
                                  (C rtl-any body))
-                              ;; fixme: should be a way to show just parts of AST nodes, which may look odd
+                              # fixme: should be a way to show just parts of AST nodes, which may look odd
                               (error "Bad number of arguments for primitive: "
                                  (list 'op (primop-name op) 'got (length (cdr rands)) 'arguments))))
                         (else
                            (error "bad primitive args: " rands)))
                      (tuple-case rator
                         ((lambda-var fixed? formals body)
-                           ;; ((lambda (args) ...) ...) => add new aliases for values
+                           # ((lambda (args) ...) ...) => add new aliases for values
                            (if fixed?
                               (rtl-args regs rands
                                  (λ (regs args)
-                                    ;;; note that this is an alias thing...
+                                    # note that this is an alias thing...
                                     (if (= (length formals) (length args))
                                        (rtl-any (create-aliases regs formals args) body)
                                        (error "Bad argument count in lambda call: " (list 'args args 'formals formals)))))
@@ -478,35 +478,35 @@ after which the number of VM registers could be reduced.
             (cons (tuple 'var (car formals) pos)
                (formals->regs (cdr formals) (+ pos 1)))))
 
-      ; r0 = mcp, r1 = clos, r2 = lit, r3 aka a0 = arg0, r4 = arg1, ...
+      # r0 = mcp, r1 = clos, r2 = lit, r3 aka a0 = arg0, r4 = arg1, ...
 
       (define (entry-regs clos literals formals)
          (append
             (reverse (formals->regs formals a0))
             (if (null? clos)
                (list
-                  (tuple 'env #n 2)          ; <- really just empty
-                  (tuple 'lit literals 1))   ; <- may be empty
+                  (tuple 'env #n 2)          # <- really just empty
+                  (tuple 'lit literals 1))   # <- may be empty
                (list
-                  (tuple 'lit literals 2)    ; <- may be empty
+                  (tuple 'lit literals 2)    # <- may be empty
                   (tuple 'env clos 1)))))
 
-      ;;; closure -> executable procedure (closed from elsewhere if not independent)
+      # closure -> executable procedure (closed from elsewhere if not independent)
 
       (define (rtl-literal rtl thing)
          (if (uncompiled-closure? thing)
             (rtl (cdr thing))
             thing))
 
-      ; code .. → code' ...
+      # code .. → code' ...
       (define (rtl-literals rtl-procedure lits)
-         ;;; convert all uncompiled closures to procedures
+         # convert all uncompiled closures to procedures
          (map (H rtl-literal rtl-procedure) lits))
 
       (define (list->proc lst)
          (listuple type-proc (length lst) lst))
 
-      ;; rtl-procedure now passes the intended new form here - replace it later in the AST node also
+      # rtl-procedure now passes the intended new form here - replace it later in the AST node also
       (define (rtl-plain-lambda rtl exp clos literals tail)
          (tuple-case exp
             ((lambda-var fixed? formals body)
@@ -518,13 +518,13 @@ after which the number of VM registers could be reduced.
                            (rtl-any (entry-regs clos literals formals) body))
                         tail)))
                   (if (null? literals)
-                     exec ; #<bytecode>
+                     exec # #<bytecode>
                      (list->proc (cons exec literals)))))
             (else
                (error "rtl-plain-lambda: bad node " exp))))
 
-      ;;; proc = #(procedure-header <code-ptr> l0 ... ln)
-      ; env node → env' owl-func
+      # proc = #(procedure-header <code-ptr> l0 ... ln)
+      # env node → env' owl-func
       (define (rtl-procedure node)
          (tuple-case node
             ((closure-var fixed? formals body clos literals)
@@ -534,7 +534,7 @@ after which the number of VM registers could be reduced.
             (else
                (error "rtl-procedure: bad input: " node))))
 
-      ; exp → exp'
+      # exp → exp'
       (define (rtl-exp exp)
          (tuple-case exp
             ((closure-var fixed? formals body clos literals)
@@ -544,7 +544,7 @@ after which the number of VM registers could be reduced.
             (else
                #false)))
 
-      ;; todo: exit via fail cont on errors
+      # todo: exit via fail cont on errors
       (define (compile exp env)
          (rtl-ok (rtl-exp exp) env))
 ))

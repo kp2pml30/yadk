@@ -2,14 +2,14 @@
 
 (define (editor x ll)
    (cond
-      ((even? x) (cons x ll)) ;; keep evens
-      ((< x 10) ll)    ;; drop small ones
-      (else (ilist x x ll))))  ;; double big odds
+      ((even? x) (cons x ll)) # keep evens
+      ((< x 10) ll)    # drop small ones
+      (else (ilist x x ll))))  # double big odds
 
 (print (force-ll (ltake (ledit editor (lnums 1)) 20)))
 
 
-;; start checking laziness/eagerness preservation
+# start checking laziness/eagerness preservation
 
 (define (boom . tail)
    (lambda ()

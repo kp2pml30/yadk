@@ -1,6 +1,6 @@
 (import (owl sys))
 
-(define p (pipe)) ;; (read . write)
+(define p (pipe)) # (read . write)
 
 (define (listen)
    (let ((res (try-get-block (car p) 1000 #false)))

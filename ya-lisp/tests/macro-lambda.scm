@@ -7,6 +7,6 @@
 
 (define res (mac foo))
 
-(print (car res))         ; -> 42
-(print ((cadr res) 'ok))  ; -> ok
+(print (car res))         # -> 42
+(print ((cadr res) 'ok))  # -> ok
 

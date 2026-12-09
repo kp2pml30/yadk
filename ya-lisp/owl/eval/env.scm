@@ -15,13 +15,13 @@ defines operations on the environment structure used by the compiler.
       poll-tag link-tag buffer-tag signal-tag thread-quantum
       current-library-key
       env-set-macro *tabula-rasa* env-del
-      env-get ;; env key default → val | default
-      env-del ;; env key → env'
-      env-set ;; env-set env key val → env'
-      env-keep ;; env (name → name' | #false) → env'
-      env-get-raw ;; env key → value      -- temporary
-      env-put-raw ;; env key value → env' -- temporary
-      env-keys ;; env → (key ...)
+      env-get # env key default → val | default
+      env-del # env key → env'
+      env-set # env-set env key val → env'
+      env-keep # env (name → name' | #false) → env'
+      env-get-raw # env key → value      -- temporary
+      env-put-raw # env key value → env' -- temporary
+      env-keys # env → (key ...)
       )
 
    (import
@@ -52,16 +52,16 @@ defines operations on the environment structure used by the compiler.
       (define buffer-tag "mcp/buffs")
       (define link-tag "mcp/links")
       (define signal-tag "mcp/break")
-      (define current-library-key '*owl-source*) ; toplevel value storing what is being loaded atm
+      (define current-library-key '*owl-source*) # toplevel value storing what is being loaded atm
 
       (define thread-quantum 10000)
 
-      (define lookup ;; <- to be replaced with env-get
+      (define lookup # <- to be replaced with env-get
          (let ((undefined (tuple 'undefined)))
             (λ (env key)
                (get env key undefined))))
 
-      ;; get a value from env, or return def if not there or not a value
+      # get a value from env, or return def if not there or not a value
       (define (env-get env key def)
          (tuple-case (lookup env key)
             ((defined val)
@@ -93,7 +93,7 @@ defines operations on the environment structure used by the compiler.
                            (list arg ...)))))
                   arg ...))))
 
-      ;; mark an argument list (possibly improper list of symbols) as bound
+      # mark an argument list (possibly improper list of symbols) as bound
       (define env-bind
          (let ((bound (tuple 'bound)))
             (λ (env keys)
@@ -102,28 +102,28 @@ defines operations on the environment structure used by the compiler.
                      ((null? keys) env)
                      ((pair? keys)
                         (loop (put env (car keys) bound) (cdr keys)))
-                     (else ;; improper argument list
+                     (else # improper argument list
                         (put env keys bound)))))))
 
-      ;;;
-      ;;; apply-env
-      ;;;
+      #
+      # apply-env
+      #
 
-      ; this compiler pass maps sexps to sexps where each free
-      ; occurence of a variable is replaced by it's value
+      # this compiler pass maps sexps to sexps where each free
+      # occurence of a variable is replaced by it's value
 
-      ; this is functionally equivalent to making a big
-      ; (((lambda (name ..) exp) value)), but the compiler currently
-      ; handles values occurring in the sexp itself a bit more efficiently
+      # this is functionally equivalent to making a big
+      # (((lambda (name ..) exp) value)), but the compiler currently
+      # handles values occurring in the sexp itself a bit more efficiently
 
       (define (value-exp val)
-         ; represent the literal value val safely as an s-exp
+         # represent the literal value val safely as an s-exp
          (if (or (pair? val) (symbol? val))
             (list 'quote val)
             val))
 
       (define (handle-symbol exp env fail)
-         ;(print (list 'handle-symbol exp 'being (lookup env exp)))
+         # (print (list 'handle-symbol exp 'being (lookup env exp)))
          (tuple-case (lookup env exp)
             ((bound) exp)
             ((defined defn)
@@ -150,10 +150,10 @@ defines operations on the environment structure used by the compiler.
 
       (define (walker env fail)
          (define (walk exp)
-            ; (print (list 'walk exp))
+            # (print (list 'walk exp))
             (cond
                ((null? exp)
-                  ; allow null as a self-evaluating form
+                  # allow null as a self-evaluating form
                   (list 'quote exp))
                ((list? exp)
                   (case (car exp)
@@ -187,8 +187,8 @@ defines operations on the environment structure used by the compiler.
                   (list 'quote exp))))
          walk)
 
-      ; drop definitions from env to unbound occurrences in exp
-      ; after macros have been expanded
+      # drop definitions from env to unbound occurrences in exp
+      # after macros have been expanded
 
       (define (apply-env exp env)
          (call/cc
@@ -202,8 +202,8 @@ defines operations on the environment structure used by the compiler.
          (ff-fold o s ff))
 
 
-      ;; Functions can be bytecode, procedures or closures, where in the latter
-      ;; two cases the first field contains the underlying bytecode/procedure.
+      # Functions can be bytecode, procedures or closures, where in the latter
+      # two cases the first field contains the underlying bytecode/procedure.
       (define (subfunction-of? val sub)
          (cond
             ((eq? val sub) #true)
@@ -214,7 +214,7 @@ defines operations on the environment structure used by the compiler.
       (define (maybe-names env x)
                (ff-fold
                   (lambda (found key val)
-                        (if (eq? (ref val 1) 'defined) ;; otherwise macro
+                        (if (eq? (ref val 1) 'defined) # otherwise macro
                            (let ((value (ref (ref val 2) 2)))
                               (if (subfunction-of? value x)
                                  (cons key found)
@@ -233,7 +233,7 @@ defines operations on the environment structure used by the compiler.
                   res))))
 
       (define (find-name env fn r1)
-         (let ((names ;; can be many, up to nine billion
+         (let ((names # can be many, up to nine billion
             (if (subfunction-of? r1 fn)
                (maybe-names env r1)
                (maybe-names env fn))))
@@ -246,7 +246,7 @@ defines operations on the environment structure used by the compiler.
                   (str "One of the functions " names)))))
 
 
-      ;; fixme: move elsewhere
+      # fixme: move elsewhere
       (define (verbose-vm-error env opcode a b)
          (case opcode
             ((60)
@@ -263,9 +263,9 @@ defines operations on the environment structure used by the compiler.
                         ((null? args)
                            "no arguments")
                         ((function? (car args))
-                           ;; most likely a regular function call with a continuation argument,
-                           ;; but can also be a return with arity error to continuation where the first
-                           ;; argument just happens to be a function
+                           # most likely a regular function call with a continuation argument,
+                           # but can also be a return with arity error to continuation where the first
+                           # argument just happens to be a function
                            (foldr str ""
                               (list
                                  (find-name env fn r1) " was called with " (- given 1) " instead of " (- required 1) " arguments.\n"
@@ -295,47 +295,47 @@ defines operations on the environment structure used by the compiler.
                `("error: " ,(primop-name opcode) "reported error:"
                    ,a ,(maybe-names env a) ,b))))
 
-      ;; ff of wrapper-fn → opcode
+      # ff of wrapper-fn → opcode
       (define prim-opcodes
          (fold
             (λ (ff node)
                (put ff (ref node 5) (ref node 2)))
             empty primops))
 
-      ;; ff of opcode → wrapper
+      # ff of opcode → wrapper
       (define opcode->wrapper
          (fold
             (λ (ff node)
                (put ff (ref node 2) (ref node 5)))
             empty primops))
 
-      ;; later check type, get first opcode and compare to primop wrapper
-      ;; move elsewhere
+      # later check type, get first opcode and compare to primop wrapper
+      # move elsewhere
       (define (primop-of val)
          (cond
             ((get prim-opcodes val #false) => self)
-            ((eq? val '__mkt__) 23) ;; temp hack to work around changing bytecode
-            ((eq? val '__bind__) 32) ;; ditto
+            ((eq? val '__mkt__) 23) # temp hack to work around changing bytecode
+            ((eq? val '__bind__) 32) # ditto
             (else #false)))
 
-      ;; only special forms supported by the compiler, no primops etc
+      # only special forms supported by the compiler, no primops etc
       (define *tabula-rasa*
          (pipe
             (list->ff
                (list
-                  ;; special forms.
+                  # special forms.
                   (cons 'lambda  (tuple 'special 'lambda))
                   (cons 'quote   (tuple 'special 'quote))
-                  (cons 'rlambda (tuple 'special 'rlambda)) ;; letrec etc, removed in compilation
-                  (cons 'receive (tuple 'special 'receive)) ;; generate continuation to receive multiple values during compilation
-                  (cons '_branch (tuple 'special '_branch)) ;; if
-                  (cons '_define (tuple 'special '_define)) ;; handled by repl
-                  (cons 'values   (tuple 'special 'values)) ;; ends up as as regular call to continuation during compilation
+                  (cons 'rlambda (tuple 'special 'rlambda)) # letrec etc, removed in compilation
+                  (cons 'receive (tuple 'special 'receive)) # generate continuation to receive multiple values during compilation
+                  (cons '_branch (tuple 'special '_branch)) # if
+                  (cons '_define (tuple 'special '_define)) # handled by repl
+                  (cons 'values   (tuple 'special 'values)) # ends up as as regular call to continuation during compilation
                   ))
-            ; (env-set 'syntax-transformer syntax-transformer)
+            # (env-set 'syntax-transformer syntax-transformer)
             ))
 
-      ;; take a subset of env
+      # take a subset of env
       (define (env-keep env namer)
          (env-fold
             (λ (out name value)

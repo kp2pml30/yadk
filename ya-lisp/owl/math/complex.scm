@@ -15,16 +15,16 @@ This library defines complex arbitrary precision math functions.
       (owl syscall)
       (owl proof)
 
-      (prefix ;; prefix integer operations with i
+      (prefix # prefix integer operations with i
          (only (owl math integer) + - * = << >> rem mod negate)
          i)
 
-      (prefix ;; prefix some rational operations with r
+      (prefix # prefix some rational operations with r
          (only (owl math rational) + - negate)
          r)
 
       (only (owl math rational)
-         ;; some rational versions are used as such
+         # some rational versions are used as such
          mk-rational-add
          mk-rational-sub
          divide gcd gcdl
@@ -61,7 +61,7 @@ This library defines complex arbitrary precision math functions.
             (type-rational
                (case (type b)
                   (type-rational
-                     ;; todo: add eq-simple to avoid this becoming recursive
+                     # todo: add eq-simple to avoid this becoming recursive
                      (if (= (ncar a) (ncar b))
                         (= (ncdr a) (ncdr b))
                         #false))
@@ -86,9 +86,9 @@ This library defines complex arbitrary precision math functions.
 
       (define +
          (mk-rational-add
-            (λ (a b) ;; a is complex
+            (λ (a b) # a is complex
                (if (eq? (type b) type-complex)
-                  ;; A+ai + B+bi = A+B + (a+b)i
+                  # A+ai + B+bi = A+B + (a+b)i
                   (lets
                      ((ar ai a)
                       (br bi b)
@@ -109,7 +109,7 @@ This library defines complex arbitrary precision math functions.
          (mk-rational-sub
             (λ (a b)
                (if (eq? (type a) type-complex)
-                  ;; ar+ai - ?
+                  # ar+ai - ?
                   (if (eq? (type b) type-complex)
                      (lets ((ar ai a)
                             (br bi b))
@@ -168,7 +168,7 @@ This library defines complex arbitrary precision math functions.
                      (if (eq? i 0) r (complex r i)))
                   (lets
                      ((ar ai a)
-                      (r (mul ar b)) ;; fixme: use r* instead
+                      (r (mul ar b)) # fixme: use r* instead
                       (i (mul ai b)))
                      (if (eq? i 0) r (complex r i)))))
             (else
@@ -202,14 +202,14 @@ This library defines complex arbitrary precision math functions.
                   (if (eq? im 0) re (complex re im))))
             ((eq? (type a) type-rational)
                (if (eq? (type b) type-rational)
-                  ; a'/a" / b'/b" = a'b" / a"b'
+                  # a'/a" / b'/b" = a'b" / a"b'
                   (div
                      (mul (ncar a) (ncdr b))
                      (mul (ncdr a) (ncar b)))
-                  ; a'/a" / b = a'/ba"
+                  # a'/a" / b = a'/ba"
                   (divide (ncar a) (mul (ncdr a) b))))
             ((eq? (type b) type-rational)
-               ; a / b'/b" = ab"/n
+               # a / b'/b" = ab"/n
                (divide (mul a (ncdr b)) (ncar b)))
             (else
                (divide a b))))

@@ -43,7 +43,7 @@ Wrappers for calling the thread scheduler are defined in this library.
       (define (exit-thread value)
          (syscall 2 value value))
 
-      ;; 3 = vm thrown error
+      # 3 = vm thrown error
       (define (fork-named name thunk)
          (syscall 4 name thunk))
 
@@ -75,8 +75,8 @@ Wrappers for calling the thread scheduler are defined in this library.
          (syscall 17 #false thread))
 
       (define (exit-owl value)
-         (syscall 19 value value) ;; set exit value proposal in thread scheduler
-         (exit-thread value))     ;; stop self and leave the rest (io etc) running to completion
+         (syscall 19 value value) # set exit value proposal in thread scheduler
+         (exit-thread value))     # stop self and leave the rest (io etc) running to completion
 
       (define (library-exit rval)
          (syscall 24 rval #f))
@@ -84,7 +84,7 @@ Wrappers for calling the thread scheduler are defined in this library.
       (define (wait-mail)           (syscall 13 #false #false))
       (define (check-mail)          (syscall 13 #false #true))
 
-      ;; returns values, so that it can be used directly with lets
+      # returns values, so that it can be used directly with lets
       (define (next-mail)
          (let ((envelope (wait-mail)))
             (values (ref envelope 1) (ref envelope 2))))
@@ -93,13 +93,13 @@ Wrappers for calling the thread scheduler are defined in this library.
          (let loop ((this (wait-mail)) (rev-spam #n))
             (cond
                ((pred this)
-                  (return-mails rev-spam) ; return the other mails to mailbox as such
+                  (return-mails rev-spam) # return the other mails to mailbox as such
                   this)
                (else
                   (loop (wait-mail) (cons this rev-spam))))))
 
-      ;; wait mail from given thread for a while, giving other threads time (or sleeping) while waiting
-      ;; todo: could interact with the sleeper thread to allow vm go to sleep between rounds
+      # wait mail from given thread for a while, giving other threads time (or sleeping) while waiting
+      # todo: could interact with the sleeper thread to allow vm go to sleep between rounds
 
       (define (return-from-wait value spam)
          (if (null? spam)
@@ -114,17 +114,17 @@ Wrappers for calling the thread scheduler are defined in this library.
                ((not envp)
                   (if (eq? rounds 0)
                      (return-from-wait default spam)
-                     ;; no mail, request a thread switch and recurse, at which point all other threads have moved
+                     # no mail, request a thread switch and recurse, at which point all other threads have moved
                      (begin
-                        ;(set-ticker 0) ;; FIXME restore this when librarized
-                        ;; no bignum math yet at this point
+                        # (set-ticker 0) ;; FIXME restore this when librarized
+                        # no bignum math yet at this point
                         (lets ((rounds _ (fx- rounds 1)))
                            (loop (check-mail) spam rounds)))))
                ((eq? (ref envp 1) id)
-                  ;; got it
+                  # got it
                   (return-from-wait (ref envp 2) spam))
                (else
-                  ;; got spam, keep waiting
+                  # got spam, keep waiting
                   (loop (check-mail) (cons envp spam) rounds)))))
 
       (define thunk->thread
@@ -132,7 +132,7 @@ Wrappers for calling the thread scheduler are defined in this library.
             ((id thunk)
                (fork-named id thunk))
             ((thunk)
-               ;; get a fresh name unless otherwise specified
+               # get a fresh name unless otherwise specified
                (fork-named (tuple 'anonimas) thunk))))
 
       (define-syntax thread
@@ -142,14 +142,14 @@ Wrappers for calling the thread scheduler are defined in this library.
             ((thread val)
                (thunk->thread (λ () val)))))
 
-      ;; (thread (op . args)) → id
-      ;; (wait-thread (thread (op . args)) [default]) → value
-      ;; thread scheduler should keep the exit value
+      # (thread (op . args)) → id
+      # (wait-thread (thread (op . args)) [default]) → value
+      # thread scheduler should keep the exit value
 
-      ; Message passing (aka mailing) is asynchronous, and at least
-      ; in a one-core environment order-preserving. interact is like
-      ; mail, but it blocks the thread until the desired response
-      ; arrives. Messages are of the form #(<sender-id> <message>).
+      # Message passing (aka mailing) is asynchronous, and at least
+      # in a one-core environment order-preserving. interact is like
+      # mail, but it blocks the thread until the desired response
+      # arrives. Messages are of the form #(<sender-id> <message>).
 
       (define (interact whom message)
          (mail whom message)

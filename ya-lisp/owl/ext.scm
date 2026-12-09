@@ -2,7 +2,7 @@
 extension helpers
 |#
 
-;; written by Krzysztof Michałczyk <kpm@krzysckh.org> in 2024
+# written by Krzysztof Michałczyk <kpm@krzysckh.org> in 2024
 
 (define-library (owl ext)
   (export
@@ -35,14 +35,14 @@ extension helpers
 
     (define c-env
       (append
-       (make-binops '(+ - * / & ^ |\|| = == != < > <= >= ! && |\|\||)) ;; todo: check for more
+       (make-binops '(+ - * / & ^ |\|| = == != < > <= >= ! && |\|\||)) # todo: check for more
        (list
         (cons 'set! (λ (a b) (format "(~a = ~a)" a b))))))
 
     (define (maybe-quote-string s)
       (if (string? s) (str* s) s))
 
-    ;; good luck with floats
+    # good luck with floats
     (define (guess-type v)
       (cond
        ((number? v) 'int)
@@ -50,11 +50,11 @@ extension helpers
        (else
         ((error "cannot guess type for " v)))))
 
-    ;; functions are dependant on each-other
-    ;; so i pass f-env around with a list of declared function pointers
-    ;; this kind of sucks
+    # functions are dependant on each-other
+    # so i pass f-env around with a list of declared function pointers
+    # this kind of sucks
 
-    ;; ->c x if x is a list
+    # ->c x if x is a list
     (define (maybe-unwrap x f-env)
       (let ((exp->c (get f-env 'exp->c)))
         (if (list? x) (exp->c x f-env) x)))
@@ -84,25 +84,25 @@ extension helpers
     (define (exp->c exp f-env)
       (let ((f (car exp))
             (exps->c (get f-env 'exps->c)))
-        ;; 1st try to match macros, that don't maybe-unwrap
+        # 1st try to match macros, that don't maybe-unwrap
         (cond
          ((eq? f 'begin)
           (format #f "{~%~a~%}" (exps->c (cdr exp) f-env)))
          ((eq? f 'cast)
           (format #f "((~a)~a)" (cadr exp) (maybe-unwrap (caddr exp) f-env)))
          ((eq? f 'while)
-          ;; (format #f "while (~a) ~a" (exp->c (cadr exp) f-env) (exp->c (caddr exp) f-env)))
+          # (format #f "while (~a) ~a" (exp->c (cadr exp) f-env) (exp->c (caddr exp) f-env)))
           (format #f "while (~a) ~a" (maybe-unwrap (cadr exp) f-env) (exp->c (caddr exp) f-env)))
          ((eq? f '&)
           (format #f "(&~a)" (cadr exp)))
-         ((eq? f 'case*) ;; case without switch, maybe for extensions? (case* x y)
+         ((eq? f 'case*) # case without switch, maybe for extensions? (case* x y)
           (format #f "case (~a): {~%~a~% break;}" (cadr exp) (exps->c (cddr exp) f-env)))
          ((eq? f 'include)
-          (format #f "#include <~a>~%" (cadr exp))) ;; newlines at the end because useless semicolons :3
+          (format #f "#include <~a>~%" (cadr exp))) # newlines at the end because useless semicolons :3
          ((eq? f 'include-local)
           (format #f "#include \"~a\"~%" (cadr exp)))
          ((eq? f 'if)
-          ;; (if exp1 exp2 exp3), exp[23] may be a begin block
+          # (if exp1 exp2 exp3), exp[23] may be a begin block
           (format
            #f
            "if (~a) ~%~a~% else ~%~a~%"
@@ -110,7 +110,7 @@ extension helpers
            (exps->c (list (caddr exp)) f-env)
            (exps->c (list (cadddr exp)) f-env)))
          ((eq? f 'when)
-          ;; (when exp1 exp ...)
+          # (when exp1 exp ...)
           (format
            #f
            "if (~a) { ~%~a~% }~%"
@@ -127,9 +127,9 @@ extension helpers
                 (fold (λ (a b) (f* a b)) (f* (car args) (cadr args)) (cddr args))))
              ((eq? f 'let)
               (let ((narg (len args)))
-                ;; (let x = 10)
-                ;; or (let int x = 10)
-                ;; or (let int x)
+                # (let x = 10)
+                # or (let int x = 10)
+                # or (let int x)
                 (unless (or (= narg 2) (= narg 3) (= narg 4))
                   (error "invalid n of args for let " args))
 
@@ -159,9 +159,9 @@ extension helpers
          (string-append a b "\n"))
        ""
        (map (λ (e) (format (if (eq? (car* e) 'begin) "~a" "~a;") (exp->c e f-env))) lst)))
-    ;; don't add semicolon on the end of begin blocks
+    # don't add semicolon on the end of begin blocks
 
-    ;; args = ((type name) ...)
+    # args = ((type name) ...)
     (define (defun type name args body f-env)
       (format
        #f

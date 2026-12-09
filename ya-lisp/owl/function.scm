@@ -15,7 +15,7 @@
       (define (bytecode? x)
          (eq? type-bytecode (type x)))
 
-      ;; raw bytecode vector, 1-level (proc) or 2-level (clos) function
+      # raw bytecode vector, 1-level (proc) or 2-level (clos) function
       (define (function? x)
          (let ((t (type x)))
             (or (eq? t type-bytecode)

@@ -1,7 +1,7 @@
 (import
  (owl ext))
 
-;; written by Krzysztof Michałczyk <kpm@krzysckh.org> in 2024
+# written by Krzysztof Michałczyk <kpm@krzysckh.org> in 2024
 
 (define-cflags "")
 (define-ldflags "-lsqlite3")

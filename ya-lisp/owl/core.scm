@@ -25,7 +25,7 @@
 
       immediate? allocated? raw? record?
 
-      partial pipe piper if-lets ;; -> would be better as |
+      partial pipe piper if-lets # -> would be better as |
 
       type-bytecode
       type-proc
@@ -33,8 +33,8 @@
       type-fix+
       type-fix-
       type-pair
-      ;type-vector-dispatch
-      ;type-vector-leaf
+      # type-vector-dispatch
+      # type-vector-leaf
       type-vector
       type-bytevector
       type-tuple
@@ -50,9 +50,9 @@
       maybe
 
       primops
-      primop-name ;; primop → symbol | primop
+      primop-name # primop → symbol | primop
       special-bind-primop?
-      ;; primop wrapper functions
+      # primop wrapper functions
       run
       set-ticker
       next-thread
@@ -60,15 +60,15 @@
       mkt
       halt
       wait
-      ;; extra ops
+      # extra ops
       set-memory-limit get-word-size get-memory-limit
 
       apply
       call/cc
       lets/cc
-      call/cc      ;; unary continuation, the usual suspect
-      call/cc2     ;; returning two values
-      call/cc3     ;; return three values
+      call/cc      # unary continuation, the usual suspect
+      call/cc2     # returning two values
+      call/cc3     # return three values
       create-type
       object-size
       object->list
@@ -136,12 +136,12 @@
                ((let keyword ((var init) ...) exp . rest)
                   (letrec ((keyword (lambda (var ...) exp . rest))) (keyword init ...)))))
 
-      ;; warning: some peephole optimizations done here
+      # warning: some peephole optimizations done here
       (define-syntax if
          (syntax-rules (not eq? null? empty?)
             ((if test exp) (if test exp #false))
-            ((if (not test) then else) (if test else then))               ;; optimization
-            ((if (null? test) then else) (if (eq? test '()) then else))   ;; optimization
+            ((if (not test) then else) (if test else then))               # optimization
+            ((if (null? test) then else) (if (eq? test '()) then else))   # optimization
             ((if (eq? a b) then else) (_branch 0 a b then else))
             ((if (a . b) then else) (let ((x (a . b))) (if x then else)))
             ((if #false then else) else)
@@ -199,7 +199,7 @@
                (if (memq thing (quote (a . b)))
                   (begin . body)
                   (case thing . clauses)))
-            ((case thing (atom . then) . clauses) ;; added for (case (type foo) (type-foo thenfoo) (type-bar thenbar) ...)
+            ((case thing (atom . then) . clauses) # added for (case (type foo) (type-foo thenfoo) (type-bar thenbar) ...)
                (if (eq? thing atom)
                   (begin . then)
                   (case thing . clauses)))))
@@ -217,7 +217,7 @@
             ((define op val)
                (_define op val))))
 
-      ;; fixme, should use a print-limited variant for debugging
+      # fixme, should use a print-limited variant for debugging
       (define-syntax define*
          (syntax-rules (print list)
             ((define* (op . args) . body)
@@ -227,24 +227,24 @@
             ((define* name (lambda (arg ...) . body))
                (define* (name arg ...) . body))))
 
-      ;; apply to a function or use (lets ((a b c <- (prod 1 2 3))) ...)
+      # apply to a function or use (lets ((a b c <- (prod 1 2 3))) ...)
       (define-syntax prod
          (syntax-rules ()
             ((prod val ...)
                (lambda (c) (c val ...)))))
 
-      ;; let sequence
+      # let sequence
       (define-syntax lets
          (syntax-rules (<-)
             ((lets ((name val) . bindings) exp . exps)
-               ;; (name val) ≡ ((λ (name) ...) val)
+               # (name val) ≡ ((λ (name) ...) val)
                ((lambda (name) (lets bindings exp . exps)) val))
             ((lets ((name1 name2 ... <- source) . bindings) exp . exps)
-               ;; lcd tuple bind
+               # lcd tuple bind
                (source
                   (lambda (name1 name2 ...) (lets bindings exp . exps))))
             ((lets ((name1 name2 ... (op . args)) . bindings) exp . exps)
-               ;; (v1 v2 .. vn (op a1 .. an)) ≡ call-with-values, this is a generalization of the above
+               # (v1 v2 .. vn (op a1 .. an)) ≡ call-with-values, this is a generalization of the above
                (receive (op . args)
                   (lambda (name1 name2 ...) (lets bindings exp . exps))))
             ((lets ((name1 name2 ... val) . bindings) exp . exps)
@@ -252,7 +252,7 @@
                   (lambda (name1 name2 ...) (lets bindings exp . exps))))
             ((lets () exp . exps) (begin exp . exps))))
 
-      ;; the internal one is handled by begin. this is just for toplevel.
+      # the internal one is handled by begin. this is just for toplevel.
       (define-syntax define-values
          (syntax-rules (list)
             ((define-values (val ...) . body)
@@ -285,8 +285,8 @@
 
       (define-syntax quasiquote
          (syntax-rules (unquote quote unquote-splicing append _work _sharp_vector list->vector)
-                                                   ;          ^         ^
-                                                   ;          '-- mine  '-- added by the parser for #(... (a . b) ...) -> (_sharp_vector ... )
+                                                   #          ^         ^
+                                                   #          '-- mine  '-- added by the parser for #(... (a . b) ...) -> (_sharp_vector ... )
             ((quasiquote _work () (unquote exp)) exp)
             ((quasiquote _work (a . b) (unquote exp))
                (list 'unquote (quasiquote _work b exp)))
@@ -315,37 +315,37 @@
 
       (define-syntax tuple
          (syntax-rules ()
-            ((tuple a . bs) ;; there are no such things as 0-tuples
+            ((tuple a . bs) # there are no such things as 0-tuples
                (mkt 2 a . bs))))
 
-      ; replace this with typed destructuring compare later on
+      # replace this with typed destructuring compare later on
 
       (define-syntax tuple-case
          (syntax-rules (else _ is eq? bind type)
             ((tuple-case (op . args) . rest)
                (let ((foo (op . args)))
                   (tuple-case foo . rest)))
-            ;;; bind if the first value (literal) matches first of pattern
+            # bind if the first value (literal) matches first of pattern
             ((tuple-case 42 tuple type ((this . vars) . body) . others)
                (if (eq? type (quote this))
                   (bind tuple
                      (lambda (ignore . vars) . body))
                   (tuple-case 42 tuple type . others)))
-            ;;; bind to anything
+            # bind to anything
             ((tuple-case 42 tuple type ((_ . vars) . body) . rest)
                (bind tuple
                   (lambda (ignore . vars) . body)))
-            ;;; an else case needing the tuple
+            # an else case needing the tuple
             ((tuple-case 42 tuple type (else is name . body))
                (let ((name tuple))
                   (begin . body)))
-            ;;; a normal else clause
+            # a normal else clause
             ((tuple-case 42 tuple type (else . body))
                (begin . body))
-            ;;; throw an error if nothing matches
+            # throw an error if nothing matches
             ((tuple-case 42 tuple type)
                (syntax-error "weird tuple-case"))
-            ;;; get type and start walking
+            # get type and start walking
             ((tuple-case tuple case ...)
                (let ((type (ref tuple 1)))
                   (tuple-case 42 tuple type case ...)))))
@@ -354,7 +354,7 @@
          (syntax-rules (pair? null? let and walk)
 
             ((case-lambda (formals . body) ...)
-               ;; construct the wrapping lambda
+               # construct the wrapping lambda
                (lambda args
                   (case-lambda walk args (formals . body) ...)))
 
@@ -418,15 +418,15 @@
 
       (define-syntax define-library
          (syntax-rules (export _define-library)
-            ;; push export to the end (should syntax-error on multiple exports before this)
+            # push export to the end (should syntax-error on multiple exports before this)
             ((define-library x ... (export . e) term . tl)
              (define-library x ... term (export . e) . tl))
 
-            ;; accept otherwise in whatever order
+            # accept otherwise in whatever order
             ((define-library thing ...)
              (_define-library (quote thing) ...))
 
-            ;; fail otherwise
+            # fail otherwise
             ((_ . wat)
                (syntax-error "Weird library contents: " (quote . (define-library . wtf))))))
 
@@ -450,38 +450,38 @@
                (lambda (y)
                   (f x ... y)))))
 
-      ;;;
-      ;;; DESCRIPTOR FORMAT
-      ;;;
-      ;                            .------------> 24-bit payload if immediate
-      ;                            |      .-----> type tag if immediate
-      ;                            |      |.----> immediateness
-      ;   .------------------------| .----||.---> mark bit (can only be 1 during gc, removable?)
-      ;  [pppppppp pppppppp pppppppp tttttti0]
-      ;   '-------------------------------|
-      ;                                   '-----> 4- or 8-byte aligned pointer if not immediate
-      ;
-      ; object headers are further
-      ;                                    .----> immediate
-      ;  [ssssssss ssssssss ffffrt?? tttttt10]
-      ;   '---------------| '--|||'| '----|
-      ;                   |    ||| |      '-----> object type
-      ;                   |    ||| '------------> your tags here!
-      ;                   |    ||'--------------> teardown bit - something needs to be done, if freed by gc
-      ;                   |    |'---------------> rawness bit (raw objects have no descriptors in them)
-      ;                   |    '----------------> fractional part of raw object payload size
-      ;                   '---------------------> object size in words
+      #
+      # DESCRIPTOR FORMAT
+      #
+      #                            .------------> 24-bit payload if immediate
+      #                            |      .-----> type tag if immediate
+      #                            |      |.----> immediateness
+      #   .------------------------| .----||.---> mark bit (can only be 1 during gc, removable?)
+      #  [pppppppp pppppppp pppppppp tttttti0]
+      #   '-------------------------------|
+      #                                   '-----> 4- or 8-byte aligned pointer if not immediate
+      #
+      # object headers are further
+      #                                    .----> immediate
+      #  [ssssssss ssssssss ffffrt?? tttttt10]
+      #   '---------------| '--|||'| '----|
+      #                   |    ||| |      '-----> object type
+      #                   |    ||| '------------> your tags here!
+      #                   |    ||'--------------> teardown bit - something needs to be done, if freed by gc
+      #                   |    |'---------------> rawness bit (raw objects have no descriptors in them)
+      #                   |    '----------------> fractional part of raw object payload size
+      #                   '---------------------> object size in words
 
-      ;; these are core data structure type tags which are fixed and some also relied on by the vm
+      # these are core data structure type tags which are fixed and some also relied on by the vm
 
-      ;; ALLOCATED
+      # ALLOCATED
       (define type-bytecode         16)
       (define type-proc             17)
       (define type-clos             18)
       (define type-pair              1)
       (define type-vector-dispatch  15)
       (define type-vector-leaf      11)
-      (define type-bytevector       19) ;; see also TBVEC in c/ovm.c
+      (define type-bytevector       19) # see also TBVEC in c/ovm.c
       (define type-symbol            4)
       (define type-tuple             2)
       (define type-string            3)
@@ -491,27 +491,27 @@
       (define type-record            5)
       (define type-int+             40)
       (define type-int-             41)
-      (define type-vector            6) ;; new functional vector format
+      (define type-vector            6) # new functional vector format
 
-      ;; IMMEDIATE
+      # IMMEDIATE
       (define type-fix+              0)
       (define type-fix-             32)
       (define type-rational         42)
-      (define type-complex          43) ;; 3 free below
-      (define type-const            13) ;; old type-null, moved from 1, clashing with pairs
+      (define type-complex          43) # 3 free below
+      (define type-const            13) # old type-null, moved from 1, clashing with pairs
       (define type-port             12)
 
 
-      ;;           allocated/pointers     allocated/rawdata    immediate
-      ;; (size  x)         n                       n               #false
-      ;; (sizeb x)       #false                    n               #false
+      #           allocated/pointers     allocated/rawdata    immediate
+      # (size  x)         n                       n               #false
+      # (sizeb x)       #false                    n               #false
 
       (define (immediate? obj) (eq? (fxand obj 0) 0))
       (define (allocated? obj) (lesser? (fxior 0 obj) obj))
       (define raw? sizeb)
 
 
-      ;; records could be removed
+      # records could be removed
 
       (define (record? x) (eq? type-record (type x)))
 
@@ -520,7 +520,7 @@
             ((_record-values emit tag mk pred () fields tail)
                (values tag mk pred . tail))
             ((_record-values emit tag mk pred (x ... (field accessor)) fields tail)
-               ;; next must cons accessor of field to tail, so need to lookup its position
+               # next must cons accessor of field to tail, so need to lookup its position
                (_record-values find tag mk pred (x ...) fields tail field fields (2 3 4 5 6 7 8 9 10 11 12 13 14 15 16)))
             ((_record-values find tag mk pred left fields tail key (key . rest) (pos . poss))
                (_record-values emit tag mk pred left fields ((C ref pos) . tail)))
@@ -536,15 +536,15 @@
             ((define-record-type name (constructor fieldname ...) pred (field accessor) ...)
                (define-values
                   (name constructor pred accessor ...)
-                  (let ((tag (quote name))) ; ← note, not unique after redefinition, but atm seems useful to get pattern matching
+                  (let ((tag (quote name))) # ← note, not unique after redefinition, but atm seems useful to get pattern matching
                      (_record-values emit
                         tag
                         (λ (fieldname ...) (mkt type-record tag fieldname ...))
                         (λ (ob) (eq? tag (ref ob 1)))
                         ((field accessor) ...) (fieldname ...) ()))))))
 
-      ;; as with fold, left pipe is the default
-      ;; left pipe: aggregate calls to first argument on the left
+      # as with fold, left pipe is the default
+      # left pipe: aggregate calls to first argument on the left
       (define-syntax pipe
          (syntax-rules ()
             ((_ a) a)
@@ -554,7 +554,7 @@
                (x (pipe a ...)))))
 
 
-      ;; right pipe: aggregate calls to the rightmost argument
+      # right pipe: aggregate calls to the rightmost argument
       (define-syntax piper
          (syntax-rules ()
             ((_ a) a)
@@ -588,7 +588,7 @@
             b
             (cons (car a) (app (cdr a) b))))
 
-      ;; l -> fixnum | #false if too long
+      # l -> fixnum | #false if too long
       (define (len l)
          (let loop ((l l) (n 0))
             (if (eq? l '())
@@ -601,22 +601,22 @@
             (bytes->bytecode
                (ilist 60 arity lst))))
 
-      ;; changing any of the below 3 primops is tricky. they have to be recognized by the primop-of of
-      ;; the repl which builds the one in which the new ones will be used, so any change usually takes
-      ;; 2 rebuilds.
+      # changing any of the below 3 primops is tricky. they have to be recognized by the primop-of of
+      # the repl which builds the one in which the new ones will be used, so any change usually takes
+      # 2 rebuilds.
 
-      ;; consider getting rid of bind later
+      # consider getting rid of bind later
       (define bind
-         ; (func '(2 32 4 5 24 5))
+         # (func '(2 32 4 5 24 5))
          '__bind__
          )
-      ; this primop is the only one with variable input arity
+      # this primop is the only one with variable input arity
       (define mkt
          '__mkt__
-         ;(func '(4 23 3 4 5 6 7 24 7))
+         # (func '(4 23 3 4 5 6 7 24 7))
          )
 
-      ;; these rest are easy
+      # these rest are easy
       (define car         (func '(2 105 4 5 24 5)))
       (define cdr         (func '(2 169 4 5 24 5)))
       (define cons        (func '(3 51 4 5 6 24 6)))
@@ -630,23 +630,23 @@
       (define fxand       (func '(3 18 4 5 6 24 6)))
       (define fxior       (func '(3 29 4 5 6 24 6)))
       (define fxxor       (func '(3 33 4 5 6 24 6)))
-      (define fxbits      (func '(3 17 4 5 6 24 6))) ;; not correct yet
+      (define fxbits      (func '(3 17 4 5 6 24 6))) # not correct yet
       (define type        (func '(2 15 4 5 24 5)))
       (define ref         (func '(3 47 4 5 6 24 6)))
 
-      ;; set thread scheduler runtime to 0, which triggers a thread change
+      # set thread scheduler runtime to 0, which triggers a thread change
       (define next-thread
          (λ () (set-ticker 0)))
 
-      ;; make thread sleep for a few thread scheduler rounds
+      # make thread sleep for a few thread scheduler rounds
       (define (wait n)
          (if (eq? n 0)
             n
             (lets ((n _ (fx- n 1)))
-               (set-ticker 0) ;; allow other threads to run
+               (set-ticker 0) # allow other threads to run
                (wait n))))
 
-      ;; from cps
+      # from cps
       (define (special-bind-primop? op)
          (or (eq? op 32) (eq? op 49)))
 
@@ -674,41 +674,41 @@
 
       (define primops
          (list
-            ;; input arity includes a continuation
+            # input arity includes a continuation
             (tuple 'sys          27 4 1 sys)
-            (tuple 'sizeb        28 1 1 sizeb) ;; raw-obj -> number of bytes (fixnum)
-            (tuple 'raw          59 2 1 raw) ;; make a raw object
+            (tuple 'sizeb        28 1 1 sizeb) # raw-obj -> number of bytes (fixnum)
+            (tuple 'raw          59 2 1 raw) # make a raw object
             (tuple 'cons         51 2 1 cons)
-            (tuple 'car         105 1 1 car) ;; opcode: 1 << 6 | 41
-            (tuple 'cdr         169 1 1 cdr) ;; opcode: 2 << 6 | 41
+            (tuple 'car         105 1 1 car) # opcode: 1 << 6 | 41
+            (tuple 'cdr         169 1 1 cdr) # opcode: 2 << 6 | 41
             (tuple 'eq?           7 2 1 eq?)
             (tuple 'type         15 1 1 type)
             (tuple 'ref          47 2 1 ref)
-            (tuple 'mkt          23 'any 1 mkt) ;; mkt type v0..vn t
-            (tuple 'fxbits       17 3 1 fxbits)   ;; (fx>> a b) -> hi lo, lo are the lost bits
+            (tuple 'mkt          23 'any 1 mkt) # mkt type v0..vn t
+            (tuple 'fxbits       17 3 1 fxbits)   # (fx>> a b) -> hi lo, lo are the lost bits
             (tuple 'fxand        18 2 1 fxand)
             (tuple 'fxior        29 2 1 fxior)
-            (tuple 'bind         32 1 #false bind)  ;; (bind thing (lambda (name ...) body)), fn is at CONT so arity is really 1
+            (tuple 'bind         32 1 #false bind)  # (bind thing (lambda (name ...) body)), fn is at CONT so arity is really 1
             (tuple 'fxxor        33 2 1 fxxor)
-            (tuple 'set          45 3 1 set)   ;; (set tuple pos val) -> tuple'
-            (tuple 'lesser?      44 2 1 lesser?)  ;; (lesser? a b)
-            (tuple 'listuple     35 3 1 listuple)  ;; (listuple type size lst)
-            (tuple 'fx-          21 2 2 fx-) ;; (fx- a b) -> lo u
-            (tuple 'fx+          22 2 2 fx+) ;; (fx+ a b) -> lo hi
-            (tuple 'fxqr         26 3 3 fxqr)  ;; (fxdiv ah al b) -> qh ql r
-            (tuple 'fx*          39 2 2 fx*)   ;; (fx* a b)      ;; 2 out
-            (tuple 'fx>>         58 2 2 fx>>)   ;; (fx>> a b) -> hi lo, lo are the lost bits
+            (tuple 'set          45 3 1 set)   # (set tuple pos val) -> tuple'
+            (tuple 'lesser?      44 2 1 lesser?)  # (lesser? a b)
+            (tuple 'listuple     35 3 1 listuple)  # (listuple type size lst)
+            (tuple 'fx-          21 2 2 fx-) # (fx- a b) -> lo u
+            (tuple 'fx+          22 2 2 fx+) # (fx+ a b) -> lo hi
+            (tuple 'fxqr         26 3 3 fxqr)  # (fxdiv ah al b) -> qh ql r
+            (tuple 'fx*          39 2 2 fx*)   # (fx* a b)      ;; 2 out
+            (tuple 'fx>>         58 2 2 fx>>)   # (fx>> a b) -> hi lo, lo are the lost bits
             (tuple 'sys-prim     63 4 1 sys-prim)
-            (tuple 'ext-unary    52 2 1 'missing-primcall-function-1) ;; add funcs later
+            (tuple 'ext-unary    52 2 1 'missing-primcall-function-1) # add funcs later
             (tuple 'ext-binary   53 3 1 'missing-primcall-function-2)
             (tuple 'ext-trinary  54 4 1 'missing-primcall-function-3)
             ))
 
-      ;; warning: O(n)
+      # warning: O(n)
       (define (opcode->primop op)
          (let loop ((primops primops))
             (cond
-               ((null? primops) (car 1142)) ;; no (error ...) yet here, failing in a unique way to find this if necessary
+               ((null? primops) (car 1142)) # no (error ...) yet here, failing in a unique way to find this if necessary
                ((eq? (ref (car primops) 2) op)
                   (car primops))
                (else
@@ -723,12 +723,12 @@
                   (else #false)))))
 
 
-      ;; special things exposed by the vm
+      # special things exposed by the vm
       (define (set-memory-limit n) (sys-prim 7 n #f #f))
       (define (get-word-size) (sys-prim 8 1 #f #f))
       (define (get-memory-limit) (sys-prim 9 #f #f #f))
 
-      ;; stop the vm *immediately* without flushing input or anything else with return value n
+      # stop the vm *immediately* without flushing input or anything else with return value n
       (define (halt n) (sys-prim 6 n #f #f))
 
       (define call/cc
@@ -757,7 +757,7 @@
             ((lets/cc1 var . body)
                (call/cc1 (λ (var) (lets . body))))))
 
-      ;; unsafe function - not to be exported!
+      # unsafe function - not to be exported!
       (define get-header (bytes->bytecode '(1 4 0 5 24 5)))
 
       (define (create-type type)
@@ -767,9 +767,9 @@
       (define (object-size obj)
          (if (immediate? obj)
             0
-            (lets ((s _ (fx>> (get-header obj) 8))) s))) ; 8 == SPOS - IPOS
+            (lets ((s _ (fx>> (get-header obj) 8))) s))) # 8 == SPOS - IPOS
 
-      ;; non-primop instructions that can report errors
+      # non-primop instructions that can report errors
       (define (instruction-name op)
          (cond
             ((eq? op 32) 'bind)
@@ -780,7 +780,7 @@
             (else #false)))
 
       (define (primop-name pop)
-         (let ((pop (fxand pop 63))) ; ignore top bits which sometimes have further data
+         (let ((pop (fxand pop 63))) # ignore top bits which sometimes have further data
             (or (instruction-name pop)
                (let loop ((primops primops))
                   (cond

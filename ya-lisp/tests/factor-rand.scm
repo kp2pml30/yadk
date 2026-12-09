@@ -1,4 +1,4 @@
-; 1 factors to (), and is thus ok in the test
+# 1 factors to (), and is thus ok in the test
 (define n (max 2 (band (time-ms) #xfffffff)))
 
 (define fs (factor n))

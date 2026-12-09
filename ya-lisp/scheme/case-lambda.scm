@@ -8,5 +8,5 @@
 
    (begin
 
-      ;; defined in (owl core)
+      # defined in (owl core)
       42))

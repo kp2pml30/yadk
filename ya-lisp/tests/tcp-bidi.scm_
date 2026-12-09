@@ -1,6 +1,6 @@
-;;; tcp - read a short request
+# tcp - read a short request
 
-; find a happy port
+# find a happy port
 (define sp
    (let loop ((port 1025))
       (if (< port #x10000)
@@ -21,20 +21,20 @@
 (define (push x tl)
    (append (if (vector? x) (vector->list x) x) tl))
 
-;; separate writes
+# separate writes
 (define elems (list a b c d))
 
-;; all that should be received
+# all that should be received
 (define all-data (foldr push #n elems))
 
-;; read until all-data comes out
+# read until all-data comes out
 (define (reader fd)
    (let loop ((read #n))
       (if (equal? read all-data)
          (print "That's all folks.")
          (loop (append read (vector->list (interact fd 'input)))))))
 
-;; send chunks and drop read requests
+# send chunks and drop read requests
 (define (sender fd)
    (for-each (H mail fd) elems))
 

@@ -37,7 +37,7 @@ continuation to thread-scheduler continuation whenever a thread switch occurs.
       (owl eval data))
 
    (begin
-      ;; fixme: information about cps-special primops could be stored elsewhere
+      # fixme: information about cps-special primops could be stored elsewhere
 
 
       (define (cps-literal exp env cont free)
@@ -86,7 +86,7 @@ continuation to thread-scheduler continuation whenever a thread switch occurs.
       (define (cps-values cps vals env cont free)
          (cps-args cps vals (list cont) env free))
 
-      ;; fixme: check - assuming tuple exp is already cps'd
+      # fixme: check - assuming tuple exp is already cps'd
       (define (cps-bind cps rator rands env cont free)
          (if (= (length rands) 2)
             (tuple-case (cadr rands)
@@ -102,7 +102,7 @@ continuation to thread-scheduler continuation whenever a thread switch occurs.
             (error "bad arguments for tuple bind: " rands)))
 
 
-      ;; (a0 .. an) → (cons a0 (cons .. (cons an #n))), modulo AST
+      # (a0 .. an) → (cons a0 (cons .. (cons an #n))), modulo AST
       (define (enlist-tail args)
          (foldr
             (λ (x tl)
@@ -110,12 +110,12 @@ continuation to thread-scheduler continuation whenever a thread switch occurs.
             (tuple 'value #n)
             args))
 
-      ;; (f0 .. fn) (a0 ... am) → #false | (a0 ... an-1 (cons an (cons ... (cons am #n))))
+      # (f0 .. fn) (a0 ... am) → #false | (a0 ... an-1 (cons an (cons ... (cons am #n))))
       (define (enlist-improper-args formals args)
          (cond
             ((null? (cdr formals))
                (list (enlist-tail args)))
-            ((null? args) #false) ;; too few args
+            ((null? args) #false) # too few args
             ((enlist-improper-args (cdr formals) (cdr args)) =>
                (λ (tail) (cons (car args) tail)))
             (else #false)))
@@ -128,12 +128,12 @@ continuation to thread-scheduler continuation whenever a thread switch occurs.
                      (lets
                         ((body free (cps body env cont free)))
                         (if (null? formals)
-                           ;;; drop lambdas from ((lambda () X))
+                           # drop lambdas from ((lambda () X))
                            (values body free)
                            (cps-args cps rands
                               (list (mklambda formals body))
                               env free))))
-                  ((enlist-improper-args formals rands) => ;; downgrade to a regular lambda converting arguments
+                  ((enlist-improper-args formals rands) => # downgrade to a regular lambda converting arguments
                      (λ (rands)
                         (cps-call cps
                            (mklambda formals body)
@@ -237,7 +237,7 @@ continuation to thread-scheduler continuation whenever a thread switch occurs.
                      (if (and
                            (call? exp)
                            (val-eq? (ref exp 2) '_sans_cps)
-                           ; (= (length (ref exp 3)) 1)
+                           # (= (length (ref exp 3)) 1)
                            )
                         (ok
                            (mklambda (list cont-sym)

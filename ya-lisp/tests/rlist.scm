@@ -2,22 +2,22 @@
    (owl rlist)
    (only (owl sys) get-heap-bytes-written get-heap-max-live))
 
-;; compare against O(n)
-; (define rcons cons)
-; (define rget lget)
-; (define rset lset)
-; (define rlist (lambda x x))
-; (define (rlist->list x) x)
-; (define (list->rlist x) x)
+# compare against O(n)
+# (define rcons cons)
+# (define rget lget)
+# (define rset lset)
+# (define rlist (lambda x x))
+# (define (rlist->list x) x)
+# (define (list->rlist x) x)
 
-; test rl = 0 ... n-1
+# test rl = 0 ... n-1
 (define (make-rlist n)
    (let loop ((rl rnull) (n (- n 1)))
       (if (eq? n -1)
          rl
          (loop (rcons n rl) (- n 1)))))
 
-;; func args → result n-ns n-alloc
+# func args → result n-ns n-alloc
 (define (apply-measured func . args)
    (lets
       ((start (time-ns))
@@ -33,7 +33,7 @@
    (if (eq? n -1)
       rl
       (let ((val (rget rl n #f)))
-         ;(print "rl[" n "] = " val)
+         # (print "rl[" n "] = " val)
          (if (and val (= n val))
             (get-all rl (- n 1))
             (error "rlist value error" (cons n val))))))
@@ -75,8 +75,8 @@
       (if print?
          (begin
             (print "\n-- " size "--")
-            ;(print "generation: " make-ns "ns")
-            ;(print "generation: " make-alloc "Kw")
+            # (print "generation: " make-ns "ns")
+            # (print "generation: " make-alloc "Kw")
             (print size " gen: " (round (/ make-ns 1000000)) "ms")
             (print size " gen: " (quotient make-ns size) "ns/elem")
             (print size " gen: " (quotient make-alloc size) "W/elem")
@@ -104,12 +104,12 @@
 (run-test 100 #f)
 
 (λ (args)
-   ;; bin/vm fasl/boot.fasl --run tests/rlist.scm 100 1000 10000 100000 1000000 10000000
-   ;; note: since the data structure should scale logarithmically, one could by
-   ;; default double the size at each step and run up to a maximum time or heap size
+   # bin/vm fasl/boot.fasl --run tests/rlist.scm 100 1000 10000 100000 1000000 10000000
+   # note: since the data structure should scale logarithmically, one could by
+   # default double the size at each step and run up to a maximum time or heap size
    (if (null? (cdr args))
       (lfold
-         ;; run all ns, print output occasionally
+         # run all ns, print output occasionally
          (λ (_ n) (run-test n (eq? (band n #xff) 0)))
          #f (lnums 1))
       (map

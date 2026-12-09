@@ -18,7 +18,7 @@ The macro expander can be tested from toplevel by using ,expand.
 (define-library (owl macro)
 
    (export
-      macro-expand   ;    (exp env fk) → env' exp' | (fk failure-reason)
+      macro-expand   #    (exp env fk) → env' exp' | (fk failure-reason)
       match)
 
    (import
@@ -39,9 +39,9 @@ The macro expander can be tested from toplevel by using ,expand.
    (begin
 
 
-      ;;;
-      ;;; Basic pattern matching for matching the rule pattern against sexp
-      ;;;
+      #
+      # Basic pattern matching for matching the rule pattern against sexp
+      #
 
       (define (match pattern exp)
 
@@ -63,8 +63,8 @@ The macro expander can be tested from toplevel by using ,expand.
 
 
 
-      ; expand all macros top to bottom
-      ; exp env free -> #(exp' free')
+      # expand all macros top to bottom
+      # exp env free -> #(exp' free')
 
       (define (syntax-error? exp)
          (and
@@ -93,7 +93,7 @@ The macro expander can be tested from toplevel by using ,expand.
                            (case thing
                               ((quote) (values exp free))
                               ((_define)
-                                 ; (print " - expanding define body " (caddr exp))
+                                 # (print " - expanding define body " (caddr exp))
                                  (lets
                                     ((value free
                                        (expand (caddr exp) env free abort)))
@@ -101,7 +101,7 @@ The macro expander can be tested from toplevel by using ,expand.
                                        (list '_define (cadr exp) value)
                                        free)))
                               ((lambda)
-                                 (if (or (null? (cdr exp)) (null? (cddr exp))) ;; todo: use matcher instead
+                                 (if (or (null? (cdr exp)) (null? (cddr exp))) # todo: use matcher instead
                                     (abort (list "Bad lambda: " exp))
                                     (lets
                                        ((formals (cadr exp))
@@ -138,17 +138,17 @@ The macro expander can be tested from toplevel by using ,expand.
                         ((bound)          (expand-list exp env free))
                         ((defined value)  (expand-list exp env free))
                         ((undefined)
-                           ;; Library definitions should be handled before macros. Current approach
-                           ;; allows macros to expand to libraries, but this seems in retrospect useless
-                           ;; and requires macro expander to worry about structure of libraries.
+                           # Library definitions should be handled before macros. Current approach
+                           # allows macros to expand to libraries, but this seems in retrospect useless
+                           # and requires macro expander to worry about structure of libraries.
                            (cond
-                              ((memq (car exp) '(import export)) ;; library definitions
+                              ((memq (car exp) '(import export)) # library definitions
                                  (values exp free))
-                              ;((memq (car exp) '(_define-macro)) ;; definition
-                              ;   ())
+                              # ((memq (car exp) '(_define-macro)) ;; definition
+                              #   ())
                               (else (expand-list exp env free))))
                         ((macro transformer)
-                           ;; this is where the actual macro expansion takes place
+                           # this is where the actual macro expansion takes place
                            (let ((result (transformer exp free)))
                               (cond
                                  ((not result)
@@ -158,16 +158,16 @@ The macro expander can be tested from toplevel by using ,expand.
                                  (else
                                     (expand (ref result 1) env (ref result 2) abort)))))
                         (else is node
-                           ; usually bad module exports, since those are not checked atm
+                           # usually bad module exports, since those are not checked atm
                            (abort (list "expand: rator maps to unknown value " (car exp))))))
                   (else
                      (expand-list exp env free))))
             ((symbol? exp)
                (tuple-case (lookup env exp)
-                  ;((macro transformer)
-                  ;   (abort (list "Macro being used as a value: " exp)))
+                  # ((macro transformer)
+                  #   (abort (list "Macro being used as a value: " exp)))
                   ((undefined)
-                     ;; this can still be a literal used by a macro
+                     # this can still be a literal used by a macro
                      (values exp free))
                   (else
                      (values exp free))))
@@ -175,7 +175,7 @@ The macro expander can be tested from toplevel by using ,expand.
                (values exp free))))
 
       (define (macro-expand exp env fail)
-         (lets/cc exit ;; in case fail is not a continuation
+         (lets/cc exit # in case fail is not a continuation
             ((abort (B exit fail))
              (free (gensym exp))
              (exp free (expand exp env free abort)))

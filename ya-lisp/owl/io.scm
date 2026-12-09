@@ -24,76 +24,76 @@ iomux is running. This may happen when working with code that has not called
 (define-library (owl io)
 
   (export
-      ;; thread-oriented non-blocking io
-      open-output-file        ;; path → fd | #false
-      open-input-file         ;; path → fd | #false
-      open-append-file        ;; path → fd | #false
-      open-socket             ;; port → fd | #false
-      open-tcp-socket         ;; port → fd | #false
-      open-udp-socket         ;; port → fd | #false
-      open-connection         ;; ip port → thread-id | #false
+      # thread-oriented non-blocking io
+      open-output-file        # path → fd | #false
+      open-input-file         # path → fd | #false
+      open-append-file        # path → fd | #false
+      open-socket             # port → fd | #false
+      open-tcp-socket         # port → fd | #false
+      open-udp-socket         # port → fd | #false
+      open-connection         # ip port → thread-id | #false
       file-size
-      port->fd                ;; port → fixnum
-      fd->port                ;; fixnum → port
-      port?                   ;; _ → bool
-      close-port              ;; fd → _
-      start-io-threads      ;; start threads required for basic operation (stdio, timers)
-      wait-write              ;; fd → ? (no failure handling yet)
-      when-readable           ;; fd → fd, block thread until readable
-      readable?               ;; fd → bool
-      writeable?              ;; fd → bool
+      port->fd                # port → fixnum
+      fd->port                # fixnum → port
+      port?                   # _ → bool
+      close-port              # fd → _
+      start-io-threads      # start threads required for basic operation (stdio, timers)
+      wait-write              # fd → ? (no failure handling yet)
+      when-readable           # fd → fd, block thread until readable
+      readable?               # fd → bool
+      writeable?              # fd → bool
 
-      ;; stream-oriented blocking (for the writing thread) io
-      blocks->port            ;; ll fd → ll' n-bytes-written, don't close fd
-      closing-blocks->port    ;; ll fd → ll' n-bytes-written, close fd
-      tcp-client              ;; port → ip tcp-fd | #f #f
-      tcp-clients             ;; port → ((ip . fd) ... . X), X = null → ok, #false → error
-      tcp-send                ;; ip port (bvec ...) → (ok|write-error|connect-error) n-bytes-written
+      # stream-oriented blocking (for the writing thread) io
+      blocks->port            # ll fd → ll' n-bytes-written, don't close fd
+      closing-blocks->port    # ll fd → ll' n-bytes-written, close fd
+      tcp-client              # port → ip tcp-fd | #f #f
+      tcp-clients             # port → ((ip . fd) ... . X), X = null → ok, #false → error
+      tcp-send                # ip port (bvec ...) → (ok|write-error|connect-error) n-bytes-written
 
-      ;; datagram-oriented IO
-      udp-packets             ;; port → null | ((ip . bvec) ...)
-      udp-client-socket       ;; temp
-      wait-udp-packet         ;; port → (ip . bvec), blocks
-      check-udp-packet        ;; port → #false | (ip . bvec), does not block
-      send-udp-packet         ;; sock ip port bvec → bool
+      # datagram-oriented IO
+      udp-packets             # port → null | ((ip . bvec) ...)
+      udp-client-socket       # temp
+      wait-udp-packet         # port → (ip . bvec), blocks
+      check-udp-packet        # port → #false | (ip . bvec), does not block
+      send-udp-packet         # sock ip port bvec → bool
 
-      ;file->vector            ;; vector io, may be moved elsewhere later
-      file->list              ;; list io, may be moved elsewhere later
+      # file->vector            ;; vector io, may be moved elsewhere later
+      file->list              # list io, may be moved elsewhere later
       list->file
-      file->byte-stream       ;; path → #false | (byte ...)
-      port->meta-byte-stream  ;; fd → (byte|'io-error|'block ...) | thunk
-      port->byte-stream       ;; fd → (byte ...) | thunk
-      port->tail-byte-stream  ;; fd → (byte ...) | thunk
-      byte-stream->port       ;; bs fd → bool
-      byte-stream->block-stream ;; bs size -> (bvec ...)
-      port->block-stream      ;; fd → (bvec ...)
-      block-stream->port      ;; (bvec ...) fd → bool
-      copy-port               ;; from-fd to-fd
-      copy-file               ;; from-path to-path
-      display-to        ;; port val → bool
-      print-to          ;; port val → bool
+      file->byte-stream       # path → #false | (byte ...)
+      port->meta-byte-stream  # fd → (byte|'io-error|'block ...) | thunk
+      port->byte-stream       # fd → (byte ...) | thunk
+      port->tail-byte-stream  # fd → (byte ...) | thunk
+      byte-stream->port       # bs fd → bool
+      byte-stream->block-stream # bs size -> (bvec ...)
+      port->block-stream      # fd → (bvec ...)
+      block-stream->port      # (bvec ...) fd → bool
+      copy-port               # from-fd to-fd
+      copy-file               # from-path to-path
+      display-to        # port val → bool
+      print-to          # port val → bool
       print
       print*
-      print*-to         ;; port val → bool
+      print*-to         # port val → bool
       write
-      writer-to         ;; names → (port val → bool + io)
-      write-to          ;; port val → bool
-      write-bytes       ;; port byte-list  → bool
-      write-bytevector  ;; bytevector port → bool
-      read-bytevector   ;; n port → bvec | eof | #false
-      try-get-block     ;; fd n block? → bvec | eof | #false=error | #true=block
+      writer-to         # names → (port val → bool + io)
+      write-to          # port val → bool
+      write-bytes       # port byte-list  → bool
+      write-bytevector  # bytevector port → bool
+      read-bytevector   # n port → bvec | eof | #false
+      try-get-block     # fd n block? → bvec | eof | #false=error | #true=block
       try-write-block
-      byte-stream->lines ;; (byte ...) → null | ll of string, read error is just null, each [\r]\n removed
-      lines              ;; fd → null | ll of string, read error is just null, each [\r]\n removed
+      byte-stream->lines # (byte ...) → null | ll of string, read error is just null, each [\r]\n removed
+      lines              # fd → null | ll of string, read error is just null, each [\r]\n removed
 
       system-print system-println system-stderr
-      fasl-save         ;; obj path → done?
-      fasl-load         ;; path default → done?
+      fasl-save         # obj path → done?
+      fasl-load         # path default → done?
 
-      start-muxer       ;; new io muxer
-      sleep             ;; sleep ms -> sleep at least for ms
+      start-muxer       # new io muxer
+      sleep             # sleep ms -> sleep at least for ms
 
-      popen             ;; lst → (read . write)
+      popen             # lst → (read . write)
    )
 
    (import
@@ -117,12 +117,12 @@ iomux is running. This may happen when working with code that has not called
       (owl port)
       (owl time)
       (owl lazy)
-      ;(only (owl vector) merge-chunks vec-leaves)
+      # (only (owl vector) merge-chunks vec-leaves)
       )
 
    (begin
 
-      ;;; Writing
+      # Writing
 
       (define (blocking-io-op request)
          (mail 'iomux request)
@@ -131,13 +131,13 @@ iomux is running. This may happen when working with code that has not called
                (eq? request (ref envelope 2)))))
 
       (define (try-write-block fd bvec len)
-         ;; stdio ports are in blocking mode, so poll always
-         ;; note: Originally all ports were non-blocking. This caused issues on some platforms. We could switch all to regular blocking if we switch blocking to owl side.
+         # stdio ports are in blocking mode, so poll always
+         # note: Originally all ports were non-blocking. This caused issues on some platforms. We could switch all to regular blocking if we switch blocking to owl side.
          (if (stdio-port? fd)
             (blocking-io-op (tuple 'write fd)))
          (sys-write fd bvec len))
 
-      ;; bvec port → bool
+      # bvec port → bool
       (define (write-really bvec fd)
          (let ((end (sizeb bvec)))
             (if (eq? end 0)
@@ -145,15 +145,15 @@ iomux is running. This may happen when working with code that has not called
                (let loop ()
                   (let ((wrote (try-write-block fd bvec end)))
                      (cond
-                        ((eq? wrote end) #true) ;; ok, wrote the whole chunk
-                        ((eq? wrote 0) ;; 0 = EWOULDBLOCK
+                        ((eq? wrote end) #true) # ok, wrote the whole chunk
+                        ((eq? wrote 0) # 0 = EWOULDBLOCK
                            (blocking-io-op (tuple 'write fd))
                            (loop))
-                        (wrote ;; partial write
+                        (wrote # partial write
                            (write-really (bytevector-copy bvec wrote) fd))
-                        (else #false))))))) ;; write error or other failure
+                        (else #false))))))) # write error or other failure
 
-      ;; how many bytes (max) to add to output buffer before flushing it to the fd
+      # how many bytes (max) to add to output buffer before flushing it to the fd
       (define output-buffer-size 4096)
 
       (define read-mode
@@ -167,28 +167,28 @@ iomux is running. This may happen when working with code that has not called
          (sys-open path (read-mode) 0))
 
       (define (open-output-file path)
-         (sys-open path (output-mode) #o600)) ;; temporarily also applies others
+         (sys-open path (output-mode) #o600)) # temporarily also applies others
 
       (define (open-append-file path)
          (let ((port (sys-open path (append-mode) #o600)))
             (and port (begin (sys-seek-end port) port))))
 
-      ;;; Reading
+      # Reading
 
       (define input-block-size
-         ;*vec-leaf-size*
+         # *vec-leaf-size*
          #x10000
-         ) ;; changing from 256 breaks vector leaf things
+         ) # changing from 256 breaks vector leaf things
 
       (define stream-block-size
          #x8000)
 
-      ;; block until readable (for data, error or eof)
+      # block until readable (for data, error or eof)
       (define (when-readable port)
          (blocking-io-op (tuple 'read port))
          port)
 
-      ;; would a read block
+      # would a read block
       (define (readable? fd)
          (lets
             ((req (tuple 'read-timeout fd 1))
@@ -216,17 +216,17 @@ iomux is running. This may happen when working with code that has not called
             (eq? (ref resp 2) req)))
 
       (define (try-get-block fd block-size block?)
-         ;; stdio ports are in blocking mode, so poll always
+         # stdio ports are in blocking mode, so poll always
          (if (stdio-port? fd)
             (when-readable fd))
          (let ((res (sys-read fd block-size)))
-            (if (eq? res #true) ;; would block
+            (if (eq? res #true) # would block
                (if block?
                   (try-get-block (when-readable fd) block-size #true)
                   res)
-               res))) ;; is #false, eof or bvec
+               res))) # is #false, eof or bvec
 
-      ;; get a block of size up to block size
+      # get a block of size up to block size
       (define (read-bytevector size . fdp)
          (if (null? fdp)
             (try-get-block stdin size #t)
@@ -235,8 +235,8 @@ iomux is running. This may happen when working with code that has not called
       (define (maybe-get-block fd block-size)
          (try-get-block fd block-size #false))
 
-      ;; get a block of size block-size, wait more if less is available and not eof
-      ;; fd n → eof-seen? eof|#false|bvec
+      # get a block of size block-size, wait more if less is available and not eof
+      # fd n → eof-seen? eof|#false|bvec
       (define (get-whole-block fd block-size)
          (let ((this (read-bytevector block-size fd)))
             (cond
@@ -249,21 +249,21 @@ iomux is running. This may happen when working with code that has not called
                         (lets ((eof-seen? tail (get-whole-block fd (- block-size n))))
                            (cond
                               ((eof-object? tail) (values #true this))
-                              ((not tail) (values #false this)) ;; next read will also fail, return last ok data
+                              ((not tail) (values #false this)) # next read will also fail, return last ok data
                               (else
-                                 ;; unnecessarily many conversions if there are many partial
-                                 ;; reads, but block size is tiny in file->vector making this
-                                 ;; irrelevant
+                                 # unnecessarily many conversions if there are many partial
+                                 # reads, but block size is tiny in file->vector making this
+                                 # irrelevant
                                  (values eof-seen?
                                     (bytevector-append this tail)))))))))))
 
-      ;;; TCP sockets
+      # TCP sockets
 
-      ;; needed a bit later for stream interface
+      # needed a bit later for stream interface
       (define (send-next-connection thread fd)
-         (let loop ((rounds 0)) ;; count for temporary sleep workaround
+         (let loop ((rounds 0)) # count for temporary sleep workaround
             (let ((res (sys-prim 4 fd #false #false)))
-               (if res ; did get connection
+               (if res # did get connection
                   (lets ((ip fd res))
                      (mail thread (sys-port->non-blocking fd))
                      #true)
@@ -282,20 +282,20 @@ iomux is running. This may happen when working with code that has not called
 
       (define *max-udp-packet* 65507)
 
-      ;; port → (ip . bvec) | #false, nonblocking
+      # port → (ip . bvec) | #false, nonblocking
       (define (check-udp-packet port)
          (sys-prim 10 port #f #f))
 
       (define (send-udp-packet sock ip port payload)
          (sys-prim 27 sock (cons port ip) payload))
 
-      ;; port → (ip . bvec), blocks thread
+      # port → (ip . bvec), blocks thread
       (define (wait-udp-packet port)
          (let ((res (check-udp-packet port)))
             (or res
                (wait-udp-packet (when-readable port)))))
 
-      ;; port → null | ((ip . bvec) ...)
+      # port → null | ((ip . bvec) ...)
       (define (udp-packets port)
          (let ((sock (open-udp-socket port)))
             (if sock
@@ -308,16 +308,16 @@ iomux is running. This may happen when working with code that has not called
 
       (define open-socket open-tcp-socket)
 
-      ;;; TCP connections
+      # TCP connections
 
       (define (open-connection ip port)
          (cond
             ((not (eq? (type port) type-fix+))
                #false)
-            ((and (bytevector? ip) (eq? (bytevector-length ip) 4)) ;; silly old formats
+            ((and (bytevector? ip) (eq? (bytevector-length ip) 4)) # silly old formats
                (sys-port->non-blocking (sys-prim 29 ip port socket-type-tcp)))
             (else
-               ;; note: could try to autoconvert formats to be a bit more user friendly
+               # note: could try to autoconvert formats to be a bit more user friendly
                #false)))
 
       (define (udp-client-socket)
@@ -328,7 +328,7 @@ iomux is running. This may happen when working with code that has not called
       (define (copy-port in out)
          (let ((data (try-get-block in #x8000 #t)))
             (cond
-               ((not data) ;; read error
+               ((not data) # read error
                   #false)
                ((eof-object? data)
                   #true)
@@ -349,18 +349,18 @@ iomux is running. This may happen when working with code that has not called
                #false)))
 
 
-      ;;;
-      ;;; STREAM BASED IO
-      ;;;
+      #
+      # STREAM BASED IO
+      #
 
       (define socket-read-delay 2)
 
-      ;; In case one doesn't need asynchronous atomic io operations, one can use
-      ;; threadless stream-based blocking (for the one thred) IO.
+      # In case one doesn't need asynchronous atomic io operations, one can use
+      # threadless stream-based blocking (for the one thred) IO.
 
-      ;; write a stream of byte vectors to a fd and
-      ;; (bvec ...) fd → ll' n-written, doesn't close port
-      ;;                  '-> null if all written without errors
+      # write a stream of byte vectors to a fd and
+      # (bvec ...) fd → ll' n-written, doesn't close port
+      #                  '-> null if all written without errors
       (define (blocks->port ll fd)
          (let loop ((ll ll) (n 0))
             (cond
@@ -380,7 +380,7 @@ iomux is running. This may happen when working with code that has not called
             (close-port fd)
             (values r n)))
 
-      ;; sock → #f #f | ip client
+      # sock → #f #f | ip client
       (define (tcp-client sock)
          (let ((res (sys-prim 4 sock #false #false)))
             (if res
@@ -388,21 +388,21 @@ iomux is running. This may happen when working with code that has not called
                   (values ip (sys-port->non-blocking fd)))
                (tcp-client (when-readable sock)))))
 
-      ;; port → ((ip . fd) ... . null|#false), CLOSES SOCKET
+      # port → ((ip . fd) ... . null|#false), CLOSES SOCKET
       (define (socket-clients sock)
          (lets ((ip cli (tcp-client sock)))
             (if ip
                (pair (cons ip cli) (socket-clients sock))
                #n)))
 
-      ;; port → ((ip . fd) ... . null|#false), CLOSES SOCKET
+      # port → ((ip . fd) ... . null|#false), CLOSES SOCKET
       (define (tcp-clients port)
          (let ((sock (open-tcp-socket port)))
             (if sock
                (λ () (socket-clients sock))
                #false)))
 
-      ;; ip port (bvec ...) → #true n-written | #false error-sym
+      # ip port (bvec ...) → #true n-written | #false error-sym
       (define (tcp-send ip port ll)
          (let ((fd (sys-prim 29 ip port socket-type-tcp)))
             (if fd
@@ -413,11 +413,11 @@ iomux is running. This may happen when working with code that has not called
                (values 'connect-error 0))))
 
 
-      ;;;
-      ;;; Rendering and sending
-      ;;;
+      #
+      # Rendering and sending
+      #
 
-      ;; splice lst to bvecs and call write on fd
+      # splice lst to bvecs and call write on fd
       (define (printer lst len out fd)
          (cond
             ((eq? len output-buffer-size)
@@ -427,7 +427,7 @@ iomux is running. This may happen when working with code that has not called
             ((null? lst)
                (write-really (list->bytevector (reverse out)) fd))
             (else
-               ;; avoid dependency on generic math in IO
+               # avoid dependency on generic math in IO
                (lets ((len _ (fx+ len 1)))
                   (printer (cdr lst) len (cons (car lst) out) fd)))))
 
@@ -477,7 +477,7 @@ iomux is running. This may happen when working with code that has not called
             ((output . stuff)
                (print* (list stuff)))))
 
-      ;; fixme: system-X do not belong here
+      # fixme: system-X do not belong here
       (define (system-print str)
          (sys-write stdout str #f))
 
@@ -485,12 +485,12 @@ iomux is running. This may happen when working with code that has not called
          (system-print str)
          (system-print "\n"))
 
-      (define (system-stderr str) ; <- str is a raw or pre-rendered string
+      (define (system-stderr str) # <- str is a raw or pre-rendered string
          (sys-write stderr str #f))
 
-      ;;;
-      ;;; Files <-> vectors
-      ;;;
+      #
+      # Files <-> vectors
+      #
 
       (define (maybe-open-file path)
          (if (equal? path "-")
@@ -514,10 +514,10 @@ iomux is running. This may happen when working with code that has not called
          (C interact 'wait))
 
       (define (stream-chunk buff pos tail)
-         ;(print "stream-chunk " pos)
+         # (print "stream-chunk " pos)
          (if (eq? pos 0)
             (begin
-               ;(print "stream reached end of block")
+               # (print "stream reached end of block")
                (cons (ref buff pos) tail))
             (lets ((next _ (fx- pos 1)))
                (stream-chunk buff next
@@ -528,14 +528,14 @@ iomux is running. This may happen when working with code that has not called
 
       (define (block-stream fd tail?)
          (λ ()
-            ;(print "block-stream: reading block")
+            # (print "block-stream: reading block")
             (let ((block (read-bytevector stream-block-size fd)))
-               ;(print "got block " block)
+               # (print "got block " block)
                (cond
                   ((eof-object? block)
                      (if tail?
                         (begin
-                           ;; read does not block at eof, so wait explicitly
+                           # read does not block at eof, so wait explicitly
                            (sleep 1000)
                            (block-stream fd #true))
                         (begin
@@ -544,19 +544,19 @@ iomux is running. This may happen when working with code that has not called
                   ((not block)
                      #n)
                   (else
-                     ;(print "consing it to stream")
+                     # (print "consing it to stream")
                      (cons block
                         (block-stream fd tail?)))))))
 
-      ;; stream blocks close at eof
+      # stream blocks close at eof
       (define port->block-stream
          (C block-stream #true))
 
-      ;; stream blocks, wait for more at eof
+      # stream blocks, wait for more at eof
       (define port->tail-block-stream
          (C block-stream #false))
 
-      ;; include metadata symbols
+      # include metadata symbols
       (define (port->meta-block-stream fd)
          (let loop ((block? #false))
             (let ((block (try-get-block fd stream-block-size block?)))
@@ -566,7 +566,7 @@ iomux is running. This may happen when working with code that has not called
                      #n)
                   ((not block)
                      (list 'io-error))
-                  ((eq? block #true) ;; will block
+                  ((eq? block #true) # will block
                      (pair 'block
                         (loop #true)))
                   (else
@@ -575,11 +575,11 @@ iomux is running. This may happen when working with code that has not called
       (define (port->byte-stream fd)
          (ledit
             (λ (block ll)
-               ;(print "port->byte-stream got block " block ", streaming it")
+               # (print "port->byte-stream got block " block ", streaming it")
                (stream-chunk block (- (sizeb block) 1) ll))
             (block-stream fd #f)))
 
-      (define (file->list path) ; path -> vec | #false
+      (define (file->list path) # path -> vec | #false
          (let ((port (maybe-open-file path)))
             (if port
                (force-ll (port->byte-stream port))
@@ -666,7 +666,7 @@ iomux is running. This may happen when working with code that has not called
                (port->byte-stream fd)
                #false)))
 
-      ;; resolve dependency otherwise
+      # resolve dependency otherwise
       (define (fasl-save obj path)
          (list->file (fasl-encode obj) path))
 
@@ -676,9 +676,9 @@ iomux is running. This may happen when working with code that has not called
                (fasl-decode bs fail-val)
                fail-val)))
 
-      ;;; new io muxer thread
+      # new io muxer thread
 
-      (define (delelt lst x) ;; lst x →  lst' | #false if not there
+      (define (delelt lst x) # lst x →  lst' | #false if not there
          (let loop ((lst lst) (out #n))
             (if (null? lst)
                out
@@ -687,7 +687,7 @@ iomux is running. This may happen when working with code that has not called
                      (append lst out)
                      (loop lst (cons a out)))))))
 
-      ;; (... (x . foo) ...) x → (... ...) (x . foo)
+      # (... (x . foo) ...) x → (... ...) (x . foo)
       (define (grabelt lst x)
          (let loop ((lst lst) (out #n))
             (if (null? lst)
@@ -697,9 +697,9 @@ iomux is running. This may happen when working with code that has not called
                      (values (append (cdr lst) out) a)
                      (loop (cdr lst) (cons a out)))))))
 
-      ;; rs = ((read-fd . read-request-envelope) ...)
-      ;; ws = ((write-fd . write-request-envelope) ...)
-      ;; as = ((wakeup-time . alarm-envelope) ...), sorted by wakeup-time
+      # rs = ((read-fd . read-request-envelope) ...)
+      # ws = ((write-fd . write-request-envelope) ...)
+      # as = ((wakeup-time . alarm-envelope) ...), sorted by wakeup-time
 
       (define (remove-alarm alarms envelope)
          (if (null? alarms)
@@ -715,7 +715,7 @@ iomux is running. This may happen when working with code that has not called
       (define (remove-alarm-by-fd alarms fd)
          (remove
             (λ (alarm)
-               ;; alarm = (timeout . #(thread #(<read|write>-timeout fd ms)))
+               # alarm = (timeout . #(thread #(<read|write>-timeout fd ms)))
                (lets
                   ((msg (cdr alarm))
                    (from req msg)
@@ -723,12 +723,12 @@ iomux is running. This may happen when working with code that has not called
                   (eq? port fd)))
             alarms))
 
-      ;; read and write operations have versions with a timeout, in which
-      ;; case there is a corresponding alarm in the alarm queue
+      # read and write operations have versions with a timeout, in which
+      # case there is a corresponding alarm in the alarm queue
 
       (define (wakeup rs ws alarms fd reason)
          (cond
-            ((eq? reason 1) ;; data ready to be read
+            ((eq? reason 1) # data ready to be read
                (lets
                   ((rs x (grabelt rs fd))
                    (fd envelope x)
@@ -738,7 +738,7 @@ iomux is running. This may happen when working with code that has not called
                      (if (eq? (ref message 1) 'read-timeout)
                         (remove-alarm alarms envelope)
                         alarms))))
-            ((eq? reason 2) ;; ready to be written to
+            ((eq? reason 2) # ready to be written to
                (lets ((ws x (grabelt ws fd))
                       (fd envelope x)
                       (from message envelope))
@@ -747,7 +747,7 @@ iomux is running. This may happen when working with code that has not called
                      (if (eq? (ref message 1) 'write-timeout)
                         (remove-alarm alarms envelope)
                         alarms))))
-            (else ;; error
+            (else # error
                (lets ((rs x (grabelt rs fd))
                       (ws y (grabelt ws fd)))
                   (if x (mail (cdr x) fd))
@@ -789,7 +789,7 @@ iomux is running. This may happen when working with code that has not called
 
       (define (muxer rs ws alarms)
          (if (null? alarms)
-            ;; No alarms, just maybe IO and messages
+            # No alarms, just maybe IO and messages
             (let ((envelope ((if (and (null? rs) (null? ws)) wait-mail check-mail))))
                (if envelope
                   (lets ((rs ws alarms (muxer-add rs ws alarms envelope)))
@@ -804,7 +804,7 @@ iomux is running. This may happen when working with code that has not called
                            (next-thread)
                            (muxer rs ws alarms))))))
             (let ((now (time-ms)))
-               ;;; alarms and next is not up yet
+               # alarms and next is not up yet
                (if (< now (caar alarms))
                   (let ((envelope (check-mail)))
                      (if envelope
@@ -820,27 +820,27 @@ iomux is running. This may happen when working with code that has not called
                               (begin
                                  (next-thread)
                                  (muxer rs ws alarms))))))
-                  ;; the bell tolls
+                  # the bell tolls
                   (lets
                      ((alarm (car alarms))
                       (time envelope alarm)
                       (id message envelope))
-                     ;; all alarms return a pair with the original request
-                     ;; all i/o thread activations return the original request
+                     # all alarms return a pair with the original request
+                     # all i/o thread activations return the original request
                      (mail id (cons 'timeout message))
                      (tuple-case message
                         ((alarm ms)
                            (muxer rs ws (cdr alarms)))
                         ((read-timeout fd ms)
-                           ;; remove both the alarm and the read request
+                           # remove both the alarm and the read request
                            (lets ((rs _ (grabelt rs fd)))
                               (muxer rs ws (cdr alarms))))
                         ((write-timeout fd ms)
-                           ;; remove both the alarm and the write request
+                           # remove both the alarm and the write request
                            (lets ((ws _ (grabelt ws fd)))
                               (muxer rs ws (cdr alarms))))
                         (else
-                           ;; bug. crash.
+                           # bug. crash.
                            (car 1234))))))))
 
       (define (start-muxer . id)
@@ -848,7 +848,7 @@ iomux is running. This may happen when working with code that has not called
             (if (null? id) 'iomux (car id))
             (muxer #n #n #n)))
 
-      ;; start normally mandatory threads (apart form meta which will be removed later)
+      # start normally mandatory threads (apart form meta which will be removed later)
       (define (start-io-threads)
          (start-muxer)
          (wait 1))
@@ -865,7 +865,7 @@ iomux is running. This may happen when working with code that has not called
          (let ((p (sys-pipe)))
             (values (car p) (cdr p))))
 
-      ; lst → (read . write)
+      # lst → (read . write)
       (define (popen lst)
          (cond
             ((null? lst) #f)
@@ -874,7 +874,7 @@ iomux is running. This may happen when working with code that has not called
                       (stdout-read stdout-write (lpipe))
                       (pid (sys-fork)))
                   (cond
-                     ((eq? pid #t) ;; child proces
+                     ((eq? pid #t) # child proces
                       (sys-dup2 stdin-read stdin)
                       (close-port stdin-write)
                       (sys-dup2 stdout-write stdout)

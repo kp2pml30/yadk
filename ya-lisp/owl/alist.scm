@@ -16,19 +16,19 @@ conventions used also in other data structures.
 
    (export
 
-      ;; shared
+      # shared
       alist
       alkeys
       alvalues
 
-      ;; eq? keys
+      # eq? keys
       setq
       getq
       delq
       edq
       ednq
 
-      ;; equal? keys
+      # equal? keys
       alset
       alget
       aldel
@@ -37,9 +37,9 @@ conventions used also in other data structures.
 
    (begin
 
-      ;; association list operations. same naming conventions as used elsewhere, such as in (owl ff)
+      # association list operations. same naming conventions as used elsewhere, such as in (owl ff)
 
-      ;; edit list spine node at key / end
+      # edit list spine node at key / end
       (define (mk-edn equal?)
          (define (edn lst key op)
             (cond
@@ -109,7 +109,7 @@ conventions used also in other data structures.
          (pipe al (aldel 'a) (aldel 'b) (alset 'x 10)) = '((x . 10)))
 
 
-      ;; equality-independent functions and macros
+      # equality-independent functions and macros
 
       (define-syntax alist
          (syntax-rules ()

@@ -4,8 +4,8 @@ Number Indexed Stores
 Number stores (radix trees with a ff at each node)
 |#
 
-;; todo: extend to work for negative numbers
-;; todo: no unit tests. add a quick lib-compare test asap.
+# todo: extend to work for negative numbers
+# todo: no unit tests. add a quick lib-compare test asap.
 
 
 (define-library (owl iff)
@@ -20,7 +20,7 @@ Number stores (radix trees with a ff at each node)
 
    (begin
 
-      (define tag #false) ;; non-digit special ff key
+      (define tag #false) # non-digit special ff key
 
       (define iempty empty)
 
@@ -50,11 +50,11 @@ Number stores (radix trees with a ff at each node)
             (get (get ff tag empty) num def)
             (igetl ff num def)))
 
-      ; private allocated things are private
+      # private allocated things are private
 
       (define iff-nan '(kansas))
 
-      ; order may change later
+      # order may change later
 
       (define (nrev out in)
          (if (null? in)

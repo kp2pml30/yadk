@@ -13,7 +13,7 @@
    (open-input-file "tests/sexp.scm"))
 
 (print
-   (read foo)) ;; → (quote (foo (bar (baz))))
+   (read foo)) # → (quote (foo (bar (baz))))
 
 (close-port foo)
 

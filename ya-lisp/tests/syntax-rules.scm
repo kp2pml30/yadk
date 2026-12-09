@@ -15,10 +15,10 @@
       (define-syntax foo
          (syntax-rules ()
             ((foo a b)
-               ;; environment reference to non-exported value
+               # environment reference to non-exported value
                value)
             ((foo a)
-               ;; recursion to old name
+               # recursion to old name
                (foo a a))))))
 
 (import 

@@ -1,10 +1,10 @@
-;;;
-;;; Testing
-;;;
+#
+# Testing
+#
 
-; (import (owl regex)) ;; when testing without a heap rebuild
+# (import (owl regex)) ;; when testing without a heap rebuild
 
-;; regex str → did-match-ok?
+# regex str → did-match-ok?
 (define (test regex input should?)
    (cond
       ((string->regex regex) =>
@@ -21,17 +21,17 @@
          (print* (list " - ERROR: failed to even compile '" regex "'"))
          #false)))
 
-;; note that slashes must be quoted in strings. no need to do that in embedded regexps.
+# note that slashes must be quoted in strings. no need to do that in embedded regexps.
 (define regex-tests
-  '(  ;; matching tests: <regex> <str> match?/replace-result
+  '(  # matching tests: <regex> <str> match?/replace-result
       ("m/a/" "axx" #true)
-      ("m/b*/" "" #true) ;; fixme: this fails now
+      ("m/b*/" "" #true) # fixme: this fails now
       ("m/b/" "axx" #false)
-      ("m/./" "" #false) ;; ??
+      ("m/./" "" #false) # ??
       ("m/./" "ax" #true)
       ("m/aa/" "aaxx" #true)
-      ;; fixme: character classes and strings do handle \t and pals at all. also check if it is ok to support \xff and \uffff in both.
-      ("m/\\t/" "	" #true) ;; todo: not entirely sure if this kind of quotations are allowed
+      # fixme: character classes and strings do handle \t and pals at all. also check if it is ok to support \xff and \uffff in both.
+      ("m/\\t/" "	" #true) # todo: not entirely sure if this kind of quotations are allowed
       ("m/(a)\\1/" "aax" #true)
       ("m/a*/" "aaaaaaaaaaaaxx" #true)
       ("m/a*b*/" "aaaaaaaaaaaabbbbbbxx" #true)
@@ -44,7 +44,7 @@
       ("m/(ab)*c/" "abababcx" #true)
       ("m/^(ab)*c$/" "ababac" #false)
       ("m/(a(bc)*)*/" "aabcabcbcabcbcbcx" #true)
-      ("m/a(b*)(c*)x/" "abbcccx" #true) ;; double quote needed since the first one is handled by owl
+      ("m/a(b*)(c*)x/" "abbcccx" #true) # double quote needed since the first one is handled by owl
       ("m/(a*)b\\1/" "aabaax" #true)
       ("m/(a*)b\\1/" "aabaaaxe" #true)
       ("m/a|b/" "abc" #true)
@@ -88,20 +88,20 @@
       ("m/(.*)( \\1){2} tapong/" "eki eki tapongx" #false)
       ("m/^(.*)( \\1){2} tapong$/" "eki eki eki tapong" #true)
       ("m/^(.*)( \\1){2} tapong$/" "eki eki eki eki tapong" #false)
-      ;; primality testing (minor changes to a regexp taken from the internets)
-      ("m/^(11+?)\\1+$/" "111" #false) ;; 3 prime
-      ("m/^(11+?)\\1+$/" "1111" #true) ;; 4 composite
-      ("m/^(11+?)\\1+$/" "11111" #false) ;; 5 prime
-      ("m/^(11+?)\\1+$/" "111111" #true) ;; 6 composite
-      ("m/^(11+?)\\1+$/" "1111111" #false) ;; 7 prime
-      ("m/^(11+?)\\1+$/" "11111111" #true) ;; 8 composite
-      ("m/^(11+?)\\1+$/" "111111111" #true) ;; 9 composite
-      ("m/^(11+?)\\1+$/" "1111111111" #true) ;; 10 composite
-      ("m/^(11+?)\\1+$/" "11111111111" #false) ;; 11 prime
-      ("m/^(11+?)\\1+$/" "111111111111" #true) ;; 12 composite
-      ("m/^(11+?)\\1+$/" "1111111111111111111111111111111" #false) ;; 31 prime
-      ("s/^(11+?)\\1+$/\\1/" "11111111111111111111111111111111111" "11111") ;; 5 is smallest factor of 35
-      ("s/^(11+)\\1+$/\\1/"  "11111111111111111111111111111111111" "1111111") ;; 7 is largest factor of 35
+      # primality testing (minor changes to a regexp taken from the internets)
+      ("m/^(11+?)\\1+$/" "111" #false) # 3 prime
+      ("m/^(11+?)\\1+$/" "1111" #true) # 4 composite
+      ("m/^(11+?)\\1+$/" "11111" #false) # 5 prime
+      ("m/^(11+?)\\1+$/" "111111" #true) # 6 composite
+      ("m/^(11+?)\\1+$/" "1111111" #false) # 7 prime
+      ("m/^(11+?)\\1+$/" "11111111" #true) # 8 composite
+      ("m/^(11+?)\\1+$/" "111111111" #true) # 9 composite
+      ("m/^(11+?)\\1+$/" "1111111111" #true) # 10 composite
+      ("m/^(11+?)\\1+$/" "11111111111" #false) # 11 prime
+      ("m/^(11+?)\\1+$/" "111111111111" #true) # 12 composite
+      ("m/^(11+?)\\1+$/" "1111111111111111111111111111111" #false) # 31 prime
+      ("s/^(11+?)\\1+$/\\1/" "11111111111111111111111111111111111" "11111") # 5 is smallest factor of 35
+      ("s/^(11+)\\1+$/\\1/"  "11111111111111111111111111111111111" "1111111") # 7 is largest factor of 35
       ("m/(.*b(.*)) \\1 \\2/" "abc abc c" #true)
       ("m/(.*b(.*)) \\2 \\1/" "abc abc c" #false)
       ("m/(.(.(.(.))))\\1\\2\\3\\4/" "abcdabcdbcdcddx" #true)
@@ -125,7 +125,7 @@
       ("s/[^a-z]//g" "a0b£!#%cde(((f))_)g" "abcdefg")
       ("m/\\./" "." #true)
       ("m/\\./" "a" #false)
-      ;; ip address (ish)
+      # ip address (ish)
       ("m/<((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])>/" "<128.10.0.255>" #true)
       ("m/<((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])>/" "<1.10.100.0>" #true)
       ("m/<((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])>/" "<12.123.224.256<" #false)
@@ -133,12 +133,12 @@
       ("m/a\\d+b/" "ax0123456789bx" #false)
       ("m/a\\d+b/" "a0123456789xbx" #false)
       ("m/a\\d+b/" "a0123456789λbx" #false)
-      ;; date match
-      ("m/^(19|20)\\d\\d([-/.])(0?[1-9]|1[012])\\2(0?[1-9]|[12][0-9]|3[01])$/" "1999-12-01" #true) ;
+      # date match
+      ("m/^(19|20)\\d\\d([-/.])(0?[1-9]|1[012])\\2(0?[1-9]|[12][0-9]|3[01])$/" "1999-12-01" #true) #
       ("m/^(19|20)\\d\\d([-/.])(0?[1-9]|1[012])\\2(0?[1-9]|[12][0-9]|3[01])$/" "2010/1/13" #true)
       ("m/^(19|20)\\d\\d([-/.])(0?[1-9]|1[012])\\2(0?[1-9]|[12][0-9]|3[01])$/" "2010.13.03" #false)
       ("m/^(19|20)\\d\\d([-/.])(0?[1-9]|1[012])\\2(0?[1-9]|[12][0-9]|3[01])$/" "2010.12/21" #false)
-      ;; is a sequence of 6 letters repeated at least 3 times
+      # is a sequence of 6 letters repeated at least 3 times
       ("m/.*(.{6}).*\\1.*\\1.*/" "axqwertyogclsjgnwmqwertyfjxnsmsnchqwertyqwescd" #true)
       ("m/.*(.{6}).*\\1.*\\1.*/" "axqwertyogclsjgnwmqwertyfjxnsmsnchqwertiqwescd" #false)
       ("m/\\wx/" "ax" #true)
@@ -148,20 +148,20 @@
       ("m/(.)\\1\\1/" "aaax" #true)
       ("m/a*$/" "aaa" #true)
       ("m/a+$/" "aaax" #false)
-      ;;; replace tests: <s/<regex>/pat/> <input> <output>
+      # replace tests: <s/<regex>/pat/> <input> <output>
       ("s/(..)\\1/<\\0>/g" "trololo lalalaa" "tr<olol>o <lala>laa")
       ("s/<.*?>/xxx/g" "<foo> <bar>" "xxx xxx")
       ("s/<.*>/xxx/"  "<foo> <bar>" "xxx")
       ("s/(\\w+) (\\w+)/\\2 \\1/g" "it was a fine day" "was it fine a day")
       ("s/(.)*/\\1/" "abc" "c")
-      ;("s/(.)+/\\1/" "abc" "c")
+      # ("s/(.)+/\\1/" "abc" "c")
       ("s/((\\w+) (\\w+) )*/\\2 \\3 /" "it was a fine day" "a fine day")
       ("s/(..)(?:.*)(.)/\\1\\2/" "quel chance" "que")
       ("c/foo/" "franzfoolisp" ("franz" "lisp"))
       ("c/=/" "foo=" ("foo" ""))
       ("c/(\\d)\\1/" "121121221121221" ("12" "21" "" "21" "1"))
       ("c/λ/" "fooλbarλbaz" ("foo" "bar" "baz"))
-      ;("c/^foo/" "foofoo" ("" "foo")) ; <- does not work yet
+      # ("c/^foo/" "foofoo" ("" "foo")) ; <- does not work yet
       ("m/foo(?=bar)/" "foobarbaz" #true)
       ("m/foo(?=bar)/" "foobaz" #false)
       ("s/foo(?=bar)/X/g" "foo foobar foobarber fooba" "foo Xbar Xbarber fooba")
@@ -173,8 +173,8 @@
       ("m/a+(?<!aa)b/" "ab" #true)
       ("m/^[ae]+(?<!aaa)b/" "aaeaab" #true)
       ("m/^[ae]+(?<!aaa)b/" "aaeaaab" #false)
-      ("g/^fo+/" "foobar" (102 111 111))   ;; exerimental way to grab the matched area for other use
-      ("m/(.)\\1/" (#x31337 #x31337) #true) ;; check that bignum back references match (not using eq? for them)
+      ("g/^fo+/" "foobar" (102 111 111))   # exerimental way to grab the matched area for other use
+      ("m/(.)\\1/" (#x31337 #x31337) #true) # check that bignum back references match (not using eq? for them)
       ("m/^a{0,}/" "b" #true)
       ("m/^a{0,}/" "ab" #true)
       ("m/^a{1,}/" "b" #false)
@@ -195,8 +195,8 @@
       ("m/(^|a)b/" "xab" #true)
       ))
 
-;; run a small battery of tests during load to check for issues
-;; this being pretty experimental code still
+# run a small battery of tests during load to check for issues
+# this being pretty experimental code still
 
 (begin
    (print ".------------------------------------.")
@@ -205,4 +205,4 @@
    (if (fold (λ (a t) (and a (test (car t) (cadr t) (caddr t))))
          #true regex-tests)
    (print " '--> ~~\\o\\ ALL TESTS PASSED /o/~~")
-   (error "ONE OR MORE TEST FAILED" "NNNOOOO000"))) ;; <- aborts heap building
+   (error "ONE OR MORE TEST FAILED" "NNNOOOO000"))) # <- aborts heap building

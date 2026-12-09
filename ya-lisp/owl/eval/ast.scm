@@ -37,29 +37,29 @@ The AST format could switch to using sum types at some point.
       (define (mklambda formals body)
          (tuple 'lambda-var #t formals body))
 
-      ;; formals is a list as usual, but last one will be bound to an arg list
-      ;; having an extra var? field because the fixed one could be merged to this later
+      # formals is a list as usual, but last one will be bound to an arg list
+      # having an extra var? field because the fixed one could be merged to this later
       (define (mkvarlambda formals body)
          (tuple 'lambda-var #false formals body))
 
       (define (mkcall rator rands)
          (tuple 'call rator rands))
 
-      ;;; cps adds a cont + system
+      # cps adds a cont + system
       (define (mkprim op args)
          (tuple 'prim op args))
 
       (define (mkvar sym)
          (tuple 'var sym))
 
-      ;; formals-sexp → (sym ..)|#false fixed-arity?
+      # formals-sexp → (sym ..)|#false fixed-arity?
       (define (check-formals lst)
          (let loop ((lst lst) (out #n))
             (cond
                ((null? lst)
                   (values (reverse out) #true))
-               ((symbol? lst) ;; variable arity
-                  (if (memq lst out) ;; reappearence
+               ((symbol? lst) # variable arity
+                  (if (memq lst out) # reappearence
                      (values #f #f)
                      (values (reverse (cons lst out)) #false)))
                ((symbol? (car lst))
@@ -91,7 +91,7 @@ The AST format could switch to using sum types at some point.
                                   (formals fixed?
                                     (check-formals formals)))
                                  (cond
-                                    ((not formals) ;; non-symbols, duplicate variables, etc
+                                    ((not formals) # non-symbols, duplicate variables, etc
                                        (fail (list "Bad lambda: " exp)))
                                     (fixed?
                                        (mklambda formals
@@ -101,7 +101,7 @@ The AST format could switch to using sum types at some point.
                                           (translate body (env-bind env formals) fail))))))
                            (else
                               (fail (list "Bad lambda: " exp))))))
-                  ((rlambda) ;;; (rlambda formals definitions body)
+                  ((rlambda) # (rlambda formals definitions body)
                      (if (= (length exp) 4)
                         (let
                            ((formals (list-ref exp 1))
@@ -128,13 +128,13 @@ The AST format could switch to using sum types at some point.
                             (then (list-ref exp 4))
                             (else (list-ref exp 5)))
                            (tuple 'branch
-                              (list-ref exp 1) ; type
+                              (list-ref exp 1) # type
                               (translate a env fail)
                               (translate b env fail)
                               (translate then env fail)
                               (translate else env fail)))
                         (fail (list "Bad branch: " exp))))
-                  ((receive) ; (receive <exp> <receiver>)
+                  ((receive) # (receive <exp> <receiver>)
                      (tuple 'receive
                         (translate (list-ref exp 1) env fail)
                         (translate (list-ref exp 2) env fail)))
@@ -159,7 +159,7 @@ The AST format could switch to using sum types at some point.
                   (list
                      "Unknown value type in ast conversion: "
                      (list 'name (car exp) 'value  (lookup env (car exp)))))
-               ;(mkval exp)
+               # (mkval exp)
                )))
 
       (define (translate exp env fail)
@@ -177,7 +177,7 @@ The AST format could switch to using sum types at some point.
                (tuple-case (lookup env exp)
                   ((bound)
                      (mkvar exp))
-                  ;; should be already handled in apply-env
+                  # should be already handled in apply-env
                   ((defined value)
                      value)
                   ((special thing)

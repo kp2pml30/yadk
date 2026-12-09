@@ -39,24 +39,24 @@ or other formats.
       (owl port)
       (only (owl symbol) render-symbol symbol?)
       (only (owl bytevector) bytevector? bytevector->list)
-      ;(prefix (owl vector) old-)
+      # (prefix (owl vector) old-)
       (only (owl vector) vector? vector->list)
       (only (owl math) render-number number?)
       (only (owl string) render-string string?))
 
    (export
-      make-serializer    ;; names → (obj tl → (byte ... . tl))
-      ;serialize         ;; obj tl        → (byte ... . tl), eager, always shared
-      ;serialize-lazy    ;; obj tl share? → (byte ... . tl), lazy, optional sharing
-      render             ;; obj tl        → (byte ... . tl) -- deprecated
-      render*            ;;   as above, as in write
-      str                ;; renderable ... → string
-      str*               ;;   as above, as in write
+      make-serializer    # names → (obj tl → (byte ... . tl))
+      # serialize         ;; obj tl        → (byte ... . tl), eager, always shared
+      # serialize-lazy    ;; obj tl share? → (byte ... . tl), lazy, optional sharing
+      render             # obj tl        → (byte ... . tl) -- deprecated
+      render*            #   as above, as in write
+      str                # renderable ... → string
+      str*               #   as above, as in write
       )
 
    (begin
 
-      ;; used e.g. in print
+      # used e.g. in print
       (define (make-renderer meta)
          (define (render obj tl)
             (cond
@@ -101,11 +101,11 @@ or other formats.
                      (render (vector->list obj) tl)))
 
                ((function? obj)
-                  ;; anonimas
-                  ;(let ((symp (interact 'intern (tuple 'get-name obj))))
-                  ;   (if symp
-                  ;      (ilist #\# #\< (render symp (cons #\> tl)))
-                  ;      (render "#<function>" tl)))
+                  # anonimas
+                  # (let ((symp (interact 'intern (tuple 'get-name obj))))
+                  #   (if symp
+                  #      (ilist #\# #\< (render symp (cons #\> tl)))
+                  #      (render "#<function>" tl)))
                   (render "#<function>" tl)
                )
 
@@ -119,7 +119,7 @@ or other formats.
 
                ((record? obj)
                   (ilist #\# #\{
-                     (render (ref obj 1) ;; type tag object
+                     (render (ref obj 1) # type tag object
                         (fold
                            (λ (tl pos) (cons 32 (render (ref obj pos) tl)))
                            (cons #\} tl)
@@ -132,36 +132,36 @@ or other formats.
                ((eof-object? obj) (ilist #\( #\e #\o #\f #\- #\o #\b #\j #\e #\c #\t #\) tl))
 
                (else
-                  (append (string->list "#<WTF>") tl)))) ;; What This Format?
+                  (append (string->list "#<WTF>") tl)))) # What This Format?
          render)
 
       (define render
          (make-renderer empty))
 
-      ;;; serialize suitably for parsing, not yet sharing preserving
+      # serialize suitably for parsing, not yet sharing preserving
 
-      ;; hack: positive id = not written yet, negative = written, so just output a reference
+      # hack: positive id = not written yet, negative = written, so just output a reference
 
-      ; laziness changes:
-      ;  - use explicit CPS to 'return'
-      ;  - emit definition on first encounter
+      # laziness changes:
+      #  - use explicit CPS to 'return'
+      #  - emit definition on first encounter
 
-      ;; used e.g. in write
+      # used e.g. in write
       (define (make-ser names)
          (define (ser sh obj k)
             (cond
 
-               ;((get sh obj #f) =>
-               ;   (λ (id)
-               ;      (if (< id 0) ;; already written, just refer
-               ;         (ilist #\# (render (abs id) (pair #\# (k sh))))
-               ;         (ilist #\#
-               ;            (render id
-               ;               (ilist #\# #\=
-               ;                  (ser (del sh obj) obj
-               ;                     (λ (sh)
-               ;                        (delay
-               ;                           (k (put sh obj (- 0 id))))))))))))
+               # ((get sh obj #f) =>
+               #   (λ (id)
+               #      (if (< id 0) ;; already written, just refer
+               #         (ilist #\# (render (abs id) (pair #\# (k sh))))
+               #         (ilist #\#
+               #            (render id
+               #               (ilist #\# #\=
+               #                  (ser (del sh obj) obj
+               #                     (λ (sh)
+               #                        (delay
+               #                           (k (put sh obj (- 0 id))))))))))))
 
                ((null? obj)
                   (ilist #\( #\) (k sh)))
@@ -171,7 +171,7 @@ or other formats.
 
                ((string? obj)
                   (cons #\"
-                     (render-quoted-string obj  ;; <- all eager now
+                     (render-quoted-string obj  # <- all eager now
                         (pair #\" (k sh)))))
 
                ((pair? obj)
@@ -184,7 +184,7 @@ or other formats.
                         (let loop ((sh sh) (obj obj))
                            (cond
                               ((null? obj)
-                                 ;; run of the mill list end
+                                 # run of the mill list end
                                  (pair 41 (k sh)))
                               ((get sh obj #f) =>
                                  (λ (id)
@@ -201,7 +201,7 @@ or other formats.
                                                                (put sh obj
                                                                   (- 0 id)))))))))))))
                               ((pair? obj)
-                                 ;; render car, then cdr
+                                 # render car, then cdr
                                  (ser sh (car obj)
                                     (λ (sh)
                                        (delay
@@ -209,7 +209,7 @@ or other formats.
                                              (loop sh (cdr obj))
                                              (cons #\space (loop sh (cdr obj))))))))
                               (else
-                                 ;; improper list
+                                 # improper list
                                  (ilist #\. #\space
                                     (ser sh obj
                                        (λ (sh) (pair 41 (k sh)))))))))))
@@ -227,12 +227,12 @@ or other formats.
 
                ((vector? obj)
                   (cons #\#
-                     (ser sh (vector->list obj) k))) ;; <- should convert incrementally!
+                     (ser sh (vector->list obj) k))) # <- should convert incrementally!
 
                ((function? obj)
                   (let ((name (get names obj #f)))
-                     ;; render name is one is known, just function otherwise
-                     ;; note - could print `(foo ,map ,+ -) instead of '(foo #<map> <+> -) in the future
+                     # render name is one is known, just function otherwise
+                     # note - could print `(foo ,map ,+ -) instead of '(foo #<map> <+> -) in the future
                      (if name
                         (foldr render (delay (k sh)) (list "#<" name ">"))
                         (render "#<function>" (delay (k sh))))))
@@ -252,13 +252,13 @@ or other formats.
       (define (not-self-quoting? val)
          (or (null? val) (pair? val) (symbol? val)))
 
-      ;; could drop val earlier to possibly gc it while rendering
+      # could drop val earlier to possibly gc it while rendering
       (define (maybe-quote val lst)
          (if (not-self-quoting? val)
             (cons #\' lst)
             lst))
 
-      ;; a value worth checking for sharing in datum labeler
+      # a value worth checking for sharing in datum labeler
       (define (shareable? x)
          (not (or (function? x) (symbol? x) (port? x))))
 
@@ -278,7 +278,7 @@ or other formats.
          (ff->list
             (partial-object-closure empty root)))
 
-      ;; val → ff of (ob → node-id)
+      # val → ff of (ob → node-id)
       (define (label-shared-objects val)
          (lets
             ((refs (sub-objects val shareable?))

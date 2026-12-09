@@ -35,8 +35,8 @@ rewrite rule causes all of the matches to be added.
 
    (begin
 
-      ;; copied from (owl env) to avoid a circular dependency for now
-      (define lookup ;; <- to be replaced with env-get
+      # copied from (owl env) to avoid a circular dependency for now
+      (define lookup # <- to be replaced with env-get
          (let ((undefined (tuple 'undefined)))
             (λ (env key)
                (get env key undefined))))
@@ -54,9 +54,9 @@ rewrite rule causes all of the matches to be added.
       (define empty-env
          (put empty 'syntax 'env))
 
-      ;;;
-      ;;; UTILS
-      ;;;
+      #
+      # UTILS
+      #
 
       (define implicit-literals
          (append
@@ -64,13 +64,13 @@ rewrite rule causes all of the matches to be added.
             (map (lambda (x) (ref x 1)) primops)))
 
 
-      ;; env = ff of symbol ->
-      ;;          (literal . value)
-      ;;          (bound . value)
-      ;;          ([depth] . values)
-      ;;          (other . value)    ;; bound, but not value (macro, prim)
+      # env = ff of symbol ->
+      #          (literal . value)
+      #          (bound . value)
+      #          ([depth] . values)
+      #          (other . value)    ;; bound, but not value (macro, prim)
 
-      ;; to be sum values later
+      # to be sum values later
       (define (literal? binding)
          (and (pair? binding) (eq? (car binding) 'literal)))
 
@@ -95,7 +95,7 @@ rewrite rule causes all of the matches to be added.
       (define gensym-key (list 'gensym))
 
       (define get-gensym
-         ;; special key under which a fresh gensym is kept
+         # special key under which a fresh gensym is kept
          (lambda (env)
             (let ((val (get env gensym-key)))
                (if val
@@ -112,11 +112,11 @@ rewrite rule causes all of the matches to be added.
             (get envp gensym-key)))
 
 
-      ;;;
-      ;;; MATCHING: pattern + expression -> environment
-      ;;;
+      #
+      # MATCHING: pattern + expression -> environment
+      #
 
-      ;; start a new list at given depth constructing the path to it if necessary
+      # start a new list at given depth constructing the path to it if necessary
       (define (new-ellipsis lst depth)
          (cond
             ((eq? depth 1)
@@ -156,7 +156,7 @@ rewrite rule causes all of the matches to be added.
                      (env-bind env key val)
                      (error "env-store: depth " ellipsis-depth)))
                ((ellipsis? stored)
-                  (if (= ellipsis-depth (car stored)) ;; matching ellipsis
+                  (if (= ellipsis-depth (car stored)) # matching ellipsis
                      (put env key
                         (cons ellipsis-depth
                            (push-ellipsis (cdr stored) ellipsis-depth val)))
@@ -180,7 +180,7 @@ rewrite rule causes all of the matches to be added.
                (symbols-of exp)
                implicit-literals)))
 
-      ;; -> env | #f (cannot be empty env)
+      # -> env | #f (cannot be empty env)
       (define (new-ellipsis-variables env vars depth)
          (fold
             (lambda (env var)
@@ -189,22 +189,22 @@ rewrite rule causes all of the matches to be added.
                      ((not env)
                         #f)
                      ((not val)
-                        ; (put env var (cons depth (new-ellipsis null depth)))
+                        # (put env var (cons depth (new-ellipsis null depth)))
                         (put env var (list depth))
                         )
                      ((eq? depth (car val))
                         (put env var
                            (cons depth (new-ellipsis (cdr val) (- depth 1)))))
                      ((equal? (car val) (- depth 1))
-                        ;; override with a deeper ellipsis. should also check emptiness.
+                        # override with a deeper ellipsis. should also check emptiness.
                         (put env var
                            (cons depth (new-ellipsis (cdr val) (- depth 1)))))
-                     ;(#t
-                     ;   (put env var
-                     ;      (cons (car val)
-                     ;         (new-ellipsis (cdr val) (- depth 1)))))
+                     # (#t
+                     #   (put env var
+                     #      (cons (car val)
+                     #         (new-ellipsis (cdr val) (- depth 1)))))
                      (else
-                        ; (print "new-ellipsis-vars: failed to make " var " at depth " depth " vs " val)
+                        # (print "new-ellipsis-vars: failed to make " var " at depth " depth " vs " val)
                         #f))))
              env vars))
 
@@ -227,10 +227,10 @@ rewrite rule causes all of the matches to be added.
                   (fail)))
             ((pair? pattern)
                (if (pair? exp)
-                  ;; car and cdr must match, or call fail
+                  # car and cdr must match, or call fail
                   (match (car exp) (car pattern) env depth
                      (lambda (env fail)
-                        ;; fail may backtrack to another interpretation of car, so use it
+                        # fail may backtrack to another interpretation of car, so use it
                         (match (cdr exp) (cdr pattern) env depth ok fail))
                      fail)
                   (fail)))
@@ -252,7 +252,7 @@ rewrite rule causes all of the matches to be added.
                      ((and (pair? val) (equal? depth (car val)))
                         (ok (env-store env pattern depth exp) fail))
                      (else
-                        ; (print "Unknown match to " val)
+                        # (print "Unknown match to " val)
                         (fail)
                         ))))
             ((eq? pattern exp)
@@ -264,11 +264,11 @@ rewrite rule causes all of the matches to be added.
 
 
 
-      ;;;
-      ;;; REWRITING: pattern + environment -> term
-      ;;;
+      #
+      # REWRITING: pattern + environment -> term
+      #
 
-      ;; env = ff of key -> (depth . val), depth=0 = fixed value
+      # env = ff of key -> (depth . val), depth=0 = fixed value
 
       (define (pick-list lst pos ok fail)
          (cond
@@ -289,7 +289,7 @@ rewrite rule causes all of the matches to be added.
                      (pick-ellipsis-value env (cdr path) ok fail))
                   fail))))
 
-      ;; testing
+      # testing
 
       (define (test-ok env x) (list 'ok x))
       (define (test-fail) (list 'fail))
@@ -300,26 +300,26 @@ rewrite rule causes all of the matches to be added.
             (if (= (length path) depth)
                (pick-ellipsis-value env path ok fail)
                (begin
-                  ;; maybe allow later
-                 ;  (print "pick-ellipsis: mismatching depth: path " path ", depth " depth)
+                  # maybe allow later
+                 #  (print "pick-ellipsis: mismatching depth: path " path ", depth " depth)
                   (fail)))))
 
 
 
-      ;; template env path Ok Fail -> (ok env val) | (fail)
-      ;; path = (offset ...)
+      # template env path Ok Fail -> (ok env val) | (fail)
+      # path = (offset ...)
       (define (rewrite pattern env path ok fail)
-         ; (print "rewrite: pat " pattern ", env " env ", path " path)
+         # (print "rewrite: pat " pattern ", env " env ", path " path)
          (cond
-            ((ellipsis-pattern? pattern) ;; (a ... . rest )
-               ;; extend path until rewrite fails
+            ((ellipsis-pattern? pattern) # (a ... . rest )
+               # extend path until rewrite fails
                (let loop ((nth 0) (loop-env env) (vals '()))
-                  ; (print "Rewriting " nth " ellipsis " pattern ", gensym " (get env gensym-key))
+                  # (print "Rewriting " nth " ellipsis " pattern ", gensym " (get env gensym-key))
                   (rewrite (car pattern) loop-env (append path (list nth))
                      (lambda (loop-env done)
-                        ;; env comes back, ignored (holds gensyms), resume original,
-                        ;; but copy gensym
-                        ; (print "Pattern " (car pattern) " + path "  (append path (list nth)) " = " done)
+                        # env comes back, ignored (holds gensyms), resume original,
+                        # but copy gensym
+                        # (print "Pattern " (car pattern) " + path "  (append path (list nth)) " = " done)
                         (loop (+ nth 1)
                            (inherit-gensym env loop-env)
                            (cons done vals))
@@ -354,7 +354,7 @@ rewrite rule causes all of the matches to be added.
                         (ok env (cdr val)))
                      ((other? val)
                         (ok env pattern))
-                     ((not val) ;; unbound, gensym
+                     ((not val) # unbound, gensym
                         (lets ((env val (get-gensym env)))
                            (ok
                               (env-bind env pattern val)
@@ -403,7 +403,7 @@ rewrite rule causes all of the matches to be added.
 
 
 
-      ;;; rewrite + match test
+      # rewrite + match test
 
       (define (test-match exp pat lits rewrite-pat target)
          (lets ((fresh (gensym (list exp pat rewrite)))
@@ -418,7 +418,7 @@ rewrite rule causes all of the matches to be added.
                            fail))
                      test-fail)))
             (if (equal? outcome (list 'ok target))
-               42 ; (print "OK " exp " -> " target)
+               42 # (print "OK " exp " -> " target)
                (error "ERROR " (str exp " -> " outcome)))))
 
 
@@ -475,10 +475,10 @@ rewrite rule causes all of the matches to be added.
       (define (make-transformer lits pats targets toplevel)
          (lets ((lits (append implicit-literals lits))
                 (env (fold (lambda (env x) (put env x (cons 'literal x))) empty-env lits))
-                (fresh (gensym (list lits pats targets))) ;; optimization
+                (fresh (gensym (list lits pats targets))) # optimization
                 (bound (syntax-variables pats env))
                 (used (syntax-variables targets env))
-                (required (diff used bound)) ;; syntax variables not bound within a pattern -> toplevel references or gensyms
+                (required (diff used bound)) # syntax variables not bound within a pattern -> toplevel references or gensyms
                 (env (fold (maybe-add-definition toplevel) env required)))
             (lambda (form free)
                (let ((env (put env gensym-key (gensym (list fresh free)))))
@@ -486,9 +486,9 @@ rewrite rule causes all of the matches to be added.
                      (if (null? pats)
                         #f
                         (match
-                           (cdr form)               ;; do not match the first value, which is whatever the macro name happens
-                           (cdr (car pats))         ;; to be after renaming etc
-                           (env-bind env            ;; bind the name of the original macro to the actual matched value
+                           (cdr form)               # do not match the first value, which is whatever the macro name happens
+                           (cdr (car pats))         # to be after renaming etc
+                           (env-bind env            # bind the name of the original macro to the actual matched value
                               (caar pats)
                               (car form))
                             0
@@ -500,11 +500,11 @@ rewrite rule causes all of the matches to be added.
                            (lambda ()
                               (loop (cdr pats) (cdr targets))))))))))
 
-      ;; new repl macro style
+      # new repl macro style
 
       (_define-macro xlet
          (lambda (form free)
-            ;; -> #(form' free') | #f
+            # -> #(form' free') | #f
             (cons 42 free)
             ))
 
@@ -529,11 +529,11 @@ rewrite rule causes all of the matches to be added.
                      (quote (template ...))
                      *toplevel*))
             )
-            ; empty
-            *toplevel* ;; get make-transformer
+            # empty
+            *toplevel* # get make-transformer
             ))
 
-      ;; definer definition via macro api
+      # definer definition via macro api
       (_define-macro define-syntax new-define-syntax-transformer)
 
       (define-syntax xlet

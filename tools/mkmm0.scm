@@ -1,7 +1,7 @@
 (import (tools driver))
 
-;; Port of work/R2.3/mkmm0.py. The text is a list of code points; a cursor is a tail of it, and a
-;; matcher returns the cursor after its word or #false
+# Port of work/R2.3/mkmm0.py. The text is a list of code points; a cursor is a tail of it, and a
+# matcher returns the cursor after its word or #false
 
 (define (matcher text)
 	(define (after p word)
@@ -30,7 +30,7 @@
 		(if (null? q) q (cdr q))))
 (define (spaces p) (if (at? p 32) (spaces (cdr p)) p))
 
-;; gap = (?: *(?:--[^\n]*)?\n)*: the start of the first line that is not blank or a comment
+# gap = (?: *(?:--[^\n]*)?\n)*: the start of the first line that is not blank or a comment
 (define (after-gap p)
 	(let* ((q (spaces p)) (r (if (comment q) (line-end q) q)))
 		(if (at? r 10) (after-gap (cdr r)) p)))
@@ -39,9 +39,9 @@
 	(let loop ((p p) (n 0))
 		(if (eq? p end) n (loop (cdr p) (if (at? p 10) (+ n 1) n)))))
 
-;; Python's \w: _ and what str.isalnum accepts. Owl has no Unicode categories, so this is exact up to
-;; U+00FF and in General Punctuation (U+2000-U+206F, no word characters); any other code point
-;; counts as a word character
+# Python's \w: _ and what str.isalnum accepts. Owl has no Unicode categories, so this is exact up to
+# U+00FF and in General Punctuation (U+2000-U+206F, no word characters); any other code point
+# counts as a word character
 (define (word-char? c)
 	(cond
 		((< c #x100)
@@ -55,8 +55,8 @@
 	(let ((q (import-keyword p)))
 		(and q (not (and (pair? q) (word-char? (car q)))))))
 
-;; Cursor after the "..." or $...$ literal opening at p, or #false where the regex fails:
-;; "(?:\\.|[^"\\])*" and \$[^$]*\$
+# Cursor after the "..." or $...$ literal opening at p, or #false where the regex fails:
+# "(?:\\.|[^"\\])*" and \$[^$]*\$
 (define (literal-end p)
 	(let ((close (car p)))
 		(let loop ((p (cdr p)))
@@ -67,8 +67,8 @@
 					(and (pair? (cdr p)) (not (at? (cdr p) 10)) (loop (cddr p))))
 				(else (loop (cdr p)))))))
 
-;; Line of the first --| comment followed by an import, scanning strings, formulas and comments
-;; as tokens: "--|" can be literal text inside the first two
+# Line of the first --| comment followed by an import, scanning strings, formulas and comments
+# as tokens: "--|" can be literal text inside the first two
 (define (ignored-import p)
 	(let loop ((p p) (line 1))
 		(cond
@@ -82,11 +82,11 @@
 						(loop q line))))
 			(else (loop (cdr p) (if (at? p 10) (+ line 1) line))))))
 
-;; First cursor from p on where match holds; .*? under (?s)
+# First cursor from p on where match holds; .*? under (?s)
 (define (search p match)
 	(and (pair? p) (if (match p) p (search (cdr p) match))))
 
-;; Cursor at the .mm1"; that closes import "[^"]*\.mm1";
+# Cursor at the .mm1"; that closes import "[^"]*\.mm1";
 (define (import-end p)
 	(cond
 		((or (null? p) (at? p 34)) #f)
@@ -99,13 +99,13 @@
 			(list->string (append (reverse rev) suffix))
 			(loop (cdr p) (cons (car p) rev)))))
 
-;; Cursor at the newline ending a run of (?: *--\|[^\n]*\n)+ from p, or #false
+# Cursor at the newline ending a run of (?: *--\|[^\n]*\n)+ from p, or #false
 (define (docs-end p)
 	(and (doc (spaces p))
 		(let ((e (line-end p)))
 			(and (pair? e) (or (docs-end (cdr e)) e)))))
 
-;; The matches of the extraction regex, each anchored at a line start
+# The matches of the extraction regex, each anchored at a line start
 (define (extract p)
 	(let loop ((p p) (out '()))
 		(cond
@@ -129,7 +129,7 @@
 						(loop (cdr q) (if (or (def r) (pub r)) (cons (text p q '(10)) out) out)))))
 			(else (loop (next-line p) out)))))
 
-;; Python's universal newlines: \r\n and \r read as \n
+# Python's universal newlines: \r\n and \r read as \n
 (define (universal-newlines chars)
 	(if (not (memq 13 chars))
 		chars

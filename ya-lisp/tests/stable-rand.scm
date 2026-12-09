@@ -1,8 +1,8 @@
-;;; check that the default sort is stable
+# check that the default sort is stable
 
 (define rst (seed->rands (time-ms)))
 
-;; (i ...) → ((i . nth-i) ...)
+# (i ...) → ((i . nth-i) ...)
 (define (index lst)
    (let loop ((lst lst) (ff empty))
       (if (null? lst)

@@ -16,8 +16,8 @@ to verify some aspects of use of the data structure at compile time.
 
    (export
       success
-      ok         ;; exp env -> success
-      fail       ;; reason  -> success
+      ok         # exp env -> success
+      fail       # reason  -> success
 
       rtl-case
       ret move prim cons-close ld refi goto jeqi jeq

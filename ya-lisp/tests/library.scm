@@ -1,5 +1,5 @@
 
-;; tests for (beginnings of) R7RS-style library support
+# tests for (beginnings of) R7RS-style library support
 
 (define-library (foo test)
    (export bar)
@@ -20,7 +20,7 @@
       (define (baz x) (cons mine bar))
       (print (baz 42))))
 
-;; test export + renaming
+# test export + renaming
 
 (define-library (rename)
    (import (owl toplevel))
@@ -38,7 +38,7 @@
       (define out 42)
       (print (list foo bar))))
 
-;; test only import
+# test only import
 
 (define-library (foobar)
    (import (owl toplevel))
@@ -76,7 +76,7 @@
          (print (cons foo bar)))
       (foobar)))
 
-;; nested and prefixing
+# nested and prefixing
 
 (define-library (aa)
    (import (owl toplevel))
@@ -103,7 +103,7 @@
          (print (list aa-foo bb-bar)))
       (test)))
 
-;; cond-expand
+# cond-expand
 
 (define-library (cond)
    (export test)
@@ -137,20 +137,20 @@
       (define (test) (print foo))
       (test)))
 
-;; file include
+# file include
 
-(define *include-dirs*  ;; try to include from the tests directory only
+(define *include-dirs*  # try to include from the tests directory only
    (list "tests"))
 
 (define-library (include test)
    (export test)
    (import (owl toplevel))
-   (include "included.txt") ;; load tests/included.txt or fail
-   (begin (test)))          ;; call it to get output
+   (include "included.txt") # load tests/included.txt or fail
+   (begin (test)))          # call it to get output
 
 (print "END OF LINE")
 
-;; toplevel import
+# toplevel import
 
 (define a "o")
 (define b "o")
@@ -166,7 +166,7 @@
 
 (import (only (foo bar) b))
 
-(print (list a '_ b)) ;
+(print (list a '_ b)) #
 
 (import (except (foo bar) b))
 

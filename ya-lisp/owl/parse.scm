@@ -11,13 +11,13 @@ operation is traditional top down backtracking parsing.
    (export
       parses
       byte
-      imm                       ;; byte
-      imm-or                    ;; byte error-msg
-      input-ready?              ;; parser, receives fd
+      imm                       # byte
+      imm-or                    # byte error-msg
+      input-ready?              # parser, receives fd
       seq
       epsilon ε
       byte-if
-      peek-byte                 ;; like byte-if, but do not consume
+      peek-byte                 # like byte-if, but do not consume
       rune
       rune-if
       either either!
@@ -29,23 +29,23 @@ operation is traditional top down backtracking parsing.
       byte-between
       parse-head
       backtrack
-      parse                ;; parser data fail-val → result | fail-val (if no full match)
+      parse                # parser data fail-val → result | fail-val (if no full match)
       try-parse
-      first-match          ;; parser data fail-val → result data'
+      first-match          # parser data fail-val → result data'
       word
       maybe
 
-      error-context                ;; epsilon + leave a syntax error message (parser)
+      error-context                # epsilon + leave a syntax error message (parser)
 
-      syntax-error?                ;; val -> bool
-      report-syntax-error          ;; val -> _ + side-effects
+      syntax-error?                # val -> bool
+      report-syntax-error          # val -> _ + side-effects
 
       byte-stream->exp-stream
       fd->exp-stream
       file->exp-stream
-      silent-syntax-fail           ;; stream-val
+      silent-syntax-fail           # stream-val
       syntax-errors-as-values
-      resuming-syntax-fail ;; error-msg → _
+      resuming-syntax-fail # error-msg → _
       )
 
    (import
@@ -64,19 +64,19 @@ operation is traditional top down backtracking parsing.
 
    (begin
 
-      ;; l = reverse list of left (handled) runes and (pos . error-message) parse error messages
-      ;; r = a list or a ll of unparsed data
-      ;; p = position in input
-      ;; why = error message
-      ;; ok = parser
-      ;; parser = λ (l r p ok) → (ok l' r' p' val)
-      ;;                       → (backtrack l r p why)
-      ;;    backtracking with #f left means parse failure
-      ;;    if r was a ll, it will be forced at least up to the syntax error
+      # l = reverse list of left (handled) runes and (pos . error-message) parse error messages
+      # r = a list or a ll of unparsed data
+      # p = position in input
+      # why = error message
+      # ok = parser
+      # parser = λ (l r p ok) → (ok l' r' p' val)
+      #                       → (backtrack l r p why)
+      #    backtracking with #f left means parse failure
+      #    if r was a ll, it will be forced at least up to the syntax error
 
       (define (backtrack l r p why)
          (if (null? l)
-            (values #f r p why) ;; final outcome if error
+            (values #f r p why) # final outcome if error
             (let ((hd (car l)))
                (cond
                   ((eq? (type hd) type-fix+)
@@ -86,28 +86,28 @@ operation is traditional top down backtracking parsing.
                         ((not (number? (car hd)))
                            (if (eq? (car hd) why)
                               (let ((node (cdr hd)))
-                                 (backtrack (cdr l) r (+ (car node) 1) (cdr node))) ;; advance by 1 to distinquish from subsequent failed parses at the same point (temporary)
+                                 (backtrack (cdr l) r (+ (car node) 1) (cdr node))) # advance by 1 to distinquish from subsequent failed parses at the same point (temporary)
                               (backtrack (cdr l) r p why)))
-                        ((> (car hd) p) ;; a deeper error message
-                           ;; grab a parse error that managed to get deeper
+                        ((> (car hd) p) # a deeper error message
+                           # grab a parse error that managed to get deeper
                            (backtrack (cdr l) r (car hd) (cdr hd)))
                         (else
                            (backtrack (cdr l) r p why))))
                   (else
-                     ;; backtrack point
+                     # backtrack point
                      (hd (cdr l) r p why))))))
 
       (define (input-ready? port)
          (λ (l r p ok)
-            ;; already read tell what happened
-            ;; uncomputed = unread, check if port is ready for reading (without blocking)
-            ;;   - note: may also be readable but will give eof
+            # already read tell what happened
+            # uncomputed = unread, check if port is ready for reading (without blocking)
+            #   - note: may also be readable but will give eof
             (ok l r p
                (cond
                   ((null? r) #false)
                   ((pair? r) #true)
                   ((pair? (interact 'iomux (tuple 'read-timeout port 100)))
-                     ;; returns (timeout . message) on timeout
+                     # returns (timeout . message) on timeout
                      #false)
                   (else #true)))))
 
@@ -168,7 +168,7 @@ operation is traditional top down backtracking parsing.
          (λ (l r p ok)
             (ok l r p val)))
 
-      ;; leave a (error-message . (position . better-error-message)) -error node
+      # leave a (error-message . (position . better-error-message)) -error node
       (define (error-context msg)
          (λ (l r p ok)
             (ok
@@ -182,9 +182,9 @@ operation is traditional top down backtracking parsing.
             (a
                (cons
                   (λ (l r fp why)
-                     ;; leave the error position and reason, so that in
-                     ;; case of backtrack we can chich which unded up
-                     ;; furthest
+                     # leave the error position and reason, so that in
+                     # case of backtrack we can chich which unded up
+                     # furthest
                      (b (cons (cons fp why) l) r p ok))
                   l)
                r p ok)))
@@ -194,7 +194,7 @@ operation is traditional top down backtracking parsing.
             (a
                (cons
                   (λ (l r fp why)
-                     (if (= fp p) ;; nothing matched
+                     (if (= fp p) # nothing matched
                         (b l r p ok)
                         (backtrack l r fp why)))
                   l)
@@ -213,9 +213,9 @@ operation is traditional top down backtracking parsing.
                         (ok l r p (cons av bv))))))))
 
       (define (star-vals a vals)
-         ; (print (list 'star-vals a vals))
+         # (print (list 'star-vals a vals))
          (λ (l r p ok)
-            ; (print (list 'star l r p))
+            # (print (list 'star l r p))
             (a
                (cons
                   (λ (l r fp why)
@@ -224,7 +224,7 @@ operation is traditional top down backtracking parsing.
                r
                p
                (λ (l r p val)
-                  ; (print (list 'star-ok l r p val))
+                  # (print (list 'star-ok l r p val))
                   ((star-vals a (cons val vals)) l r p ok)))))
 
       (define star
@@ -322,7 +322,7 @@ operation is traditional top down backtracking parsing.
              (as (star parser)))
             (cons a as)))
 
-      ; #b10xxxxxx
+      # #b10xxxxxx
       (define extension-byte
          (parses
             ((b byte)
@@ -369,7 +369,7 @@ operation is traditional top down backtracking parsing.
          (lets ((l r p val (parser #n ll 0 parser-succ)))
             (if l (cons val r) def)))
 
-      ;; computes rest of parser stream
+      # computes rest of parser stream
       (define (silent-syntax-fail val)
          (λ (cont ll pos msg) val))
 
@@ -410,8 +410,8 @@ operation is traditional top down backtracking parsing.
                      (- pos 1)
                      (cdr data))))))
 
-      ;; syntax error values
-      (define *syntax-error-tag* "syntax-error") ;; any unique value
+      # syntax error values
+      (define *syntax-error-tag* "syntax-error") # any unique value
 
       (define (syntax-error data pos msg)
          (list *syntax-error-tag* data pos msg))
@@ -428,12 +428,12 @@ operation is traditional top down backtracking parsing.
          (let ((e (cdr e)))
             (verbose-error #f (car e) (cadr e) (caddr e))))
 
-      ;; todo: rename to silent-fail-at-trailing-whitespace or something
+      # todo: rename to silent-fail-at-trailing-whitespace or something
       (define (resuming-syntax-fail error-msg thunk)
          (λ (cont ll pos msg)
-            ;; this is a bit of a hack
-            ;; allow common whitespace at end of input, because parsers typically define structure
-            ;; only up to last byte byte needed for recognition in order to avoid blocking
+            # this is a bit of a hack
+            # allow common whitespace at end of input, because parsers typically define structure
+            # only up to last byte byte needed for recognition in order to avoid blocking
             (let ((rest (fast-forward ll)))
                (if (and (null? rest) (whitespace? ll))
                   (cont #n)
@@ -444,15 +444,15 @@ operation is traditional top down backtracking parsing.
 
       (define syntax-errors-as-values
          (λ (cont ll pos msg)
-            ;; this is a bit of a hack
-            ;; allow common whitespace at end of input, because parsers typically define structure
-            ;; only up to last byte byte needed for recognition in order to avoid blocking
+            # this is a bit of a hack
+            # allow common whitespace at end of input, because parsers typically define structure
+            # only up to last byte byte needed for recognition in order to avoid blocking
             (cons
                (syntax-error ll pos msg)
                (lambda ()
                   (cont (fast-forward ll))))))
 
-      ;; computes rest of parser stream
+      # computes rest of parser stream
       (define (silent-syntax-fail-at-end error-msg val)
          (λ (cont ll pos msg)
             (if (not (whitespace? ll))
@@ -461,7 +461,7 @@ operation is traditional top down backtracking parsing.
                   (verbose-error error-msg ll pos #f)))
             val))
 
-      ;; report only if resuming data is not totally whitespace
+      # report only if resuming data is not totally whitespace
       (define (verbose-syntax-fail-sans-eof error-val whitespace-val)
          (λ (cont ll pos msg)
             (if (whitespace? ll)
@@ -470,33 +470,33 @@ operation is traditional top down backtracking parsing.
                   (verbose-error #f ll pos #f)
                   error-val))))
 
-      ;; ll parser (ll r val → ?) → ll
+      # ll parser (ll r val → ?) → ll
       (define (byte-stream->exp-stream ll parser fail)
          (λ ()
             (lets ((lp r p val (parser #n ll 0 parser-succ)))
                (cond
-                  (lp ;; something parsed successfully
+                  (lp # something parsed successfully
                      (pair val (byte-stream->exp-stream r parser fail)))
-                  ((null? r) ;; end of input, note that may also be
-                     ;; typically there is whitespace, so this does not happen
+                  ((null? r) # end of input, note that may also be
+                     # typically there is whitespace, so this does not happen
                      #n)
                   ((function? fail)
-                     ;(verbose-error "Stream parse error" r p val)
-                     ;(verbose-error #f r p val)
+                     # (verbose-error "Stream parse error" r p val)
+                     # (verbose-error #f r p val)
                      (fail
                         (λ (ll) (byte-stream->exp-stream ll parser fail))
                         r p val))
                   (else
-                     ;(verbose-error "stream parse error" r p val)
+                     # (verbose-error "stream parse error" r p val)
                      #n)))))
 
       (define (fd->exp-stream fd parser fail)
          (byte-stream->exp-stream (port->byte-stream fd) parser fail))
 
       (define (file->exp-stream path parser fail)
-         ;(print "file->exp-stream: trying to open " path)
+         # (print "file->exp-stream: trying to open " path)
          (let ((fd (open-input-file path)))
-            ;(print "file->exp-stream: got fd " fd)
+            # (print "file->exp-stream: got fd " fd)
             (if fd
                (fd->exp-stream fd parser fail)
                #false)))
@@ -514,10 +514,10 @@ operation is traditional top down backtracking parsing.
                      (λ (r)
                         (loop (λ () (backtrack l r p "trailing garbage")))))
                   (else
-                     ;; full match
+                     # full match
                      val)))))
 
-      ;; error is printed to stderr
+      # error is printed to stderr
       (define (parse parser data fail-val)
          (lets ((l r p val (parser #n data 0 parser-succ)))
              (cond
@@ -526,17 +526,17 @@ operation is traditional top down backtracking parsing.
                   fail-val)
                ((lpair? r) =>
                   (λ (r)
-                     ;; trailing garbage
+                     # trailing garbage
                      fail-val))
                (else
-                  ;; full match
+                  # full match
                   val))))
 
       (define (first-match parser data fail-val)
          (lets ((l r p val (parser #n data 0 parser-succ)))
              (cond
                ((not l)
-                  ;; p = point of failure
+                  # p = point of failure
                   (values fail-val r p))
                (else
                   (values val r p)))))
@@ -556,7 +556,7 @@ operation is traditional top down backtracking parsing.
          (first-match (either (seq (imm 1) (imm 2)) (seq (imm 3) (imm 4))) '(1 3 4) 'x) =
             (values 'x '(1 3 4) 1)
          (first-match (either! (seq (imm 1) (imm 1)) (seq (imm 1) (imm 2))) '(1 2 3) 'x) =
-            (values 'x '(1 2 3) 1) ;; first one matched something, so second must not be tried
+            (values 'x '(1 2 3) 1) # first one matched something, so second must not be tried
          (first-match (either! (seq (imm 2) (imm 1)) (seq (imm 1) (imm 2))) '(1 2 3) 'x) =
             (values '(1 . 2) '(3) 2)
          (first-match (either! (seq (imm 2) (imm 1)) (seq (imm 1) (imm 2))) '(2 2 3) 'x) =

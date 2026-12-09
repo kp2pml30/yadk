@@ -2,8 +2,8 @@
 Sorting
 
 |#
-; todo:
-;   - the default sort could be stable
+# todo:
+#   - the default sort could be stable
 
 (define-library (owl sort)
 
@@ -19,9 +19,9 @@ Sorting
 
    (begin
 
-      ;;;
-      ;;; quicksort, never use this, worst case O(n^2) on sorted data
-      ;;;
+      #
+      # quicksort, never use this, worst case O(n^2) on sorted data
+      #
 
       (define (quicksort op lst)
          (let loop ((x lst))
@@ -37,9 +37,9 @@ Sorting
                         (else
                            (diffx (cdr x) left (cons (car x) right)))))))))
 
-      ;;;
-      ;;; insertion sort, a good fallback on small sorts
-      ;;;
+      #
+      # insertion sort, a good fallback on small sorts
+      #
 
       (define (insert lst val op)
          (cond
@@ -53,9 +53,9 @@ Sorting
                out
                (loop (insert out (car lst) op) (cdr lst)))))
 
-      ;;;
-      ;;; bottom up mergesort, a stable O(n log n) worst case sort
-      ;;;
+      #
+      # bottom up mergesort, a stable O(n log n) worst case sort
+      #
 
       (define (merge op a b)
          (cond
@@ -73,8 +73,8 @@ Sorting
                   (let ((b (car l)) (l (cdr l)))
                      (cons (merge op a b) (merger op l)))))))
 
-      ; as an optimization to (map list l), chunk the list
-      ; initially to <chunk-size> lists using insertion sort steps
+      # as an optimization to (map list l), chunk the list
+      # initially to <chunk-size> lists using insertion sort steps
 
       (define chunk-size 10)
 
@@ -102,9 +102,9 @@ Sorting
                   (car l)
                   (merge-pairs op l)))))
 
-      ;;;
-      ;;; the default sort is always fast and stable
-      ;;;
+      #
+      # the default sort is always fast and stable
+      #
 
       (define (sort op lst)
          (cond
@@ -114,7 +114,7 @@ Sorting
 
       (example
          (sort < '(1 4 2)) = '(1 2 4)
-         ;; sort stability test
+         # sort stability test
          (sort (λ (a b) (< (>> a 1) (>> b 1)))
             '(2 8 4 9 0 5 1 6 7 3 5)) = '(0 1 2 3 4 5 5 6 7 8 9))
 ))

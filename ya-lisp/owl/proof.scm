@@ -28,21 +28,21 @@ as simple as possible. The operation is as follows:
 
    (begin
 
-      ;; operation tries to avoid external library dependencies to allow
-      ;; testing of as many libraries as possible
+      # operation tries to avoid external library dependencies to allow
+      # testing of as many libraries as possible
 
       (define (luncons ll)
          (if (eq? type-pair (type ll))
             (values (car ll) (cdr ll))
             (luncons (ll))))
 
-      ;; generator = #(label generator acceptor)
-      ;; (generator RS) -> RS' value
+      # generator = #(label generator acceptor)
+      # (generator RS) -> RS' value
 
       (define (generate-literal val)
          (λ (rs) (values rs val)))
 
-      ;; options are generators
+      # options are generators
       '(define generate-any
          (λ options
             (let ((n (length options)))
@@ -50,7 +50,7 @@ as simple as possible. The operation is as follows:
                   ((eq? n 0)
                      (error "no options given for Any"))
                   ((eq? 0 (type n))
-                     ;; we don't want to depend on bignum math internally
+                     # we don't want to depend on bignum math internally
                      (error "Any has too many options"))
                   (else
                      (λ (rs)
@@ -58,12 +58,12 @@ as simple as possible. The operation is as follows:
                            ((list-ref options (bound-fixnum f n))
                               rs))))))))
 
-      ;; (theorem
-      ;;   ((ℕ a b)
-      ;;    (List l))
-      ;;   (equal?
-      ;;      (cons a l)
-      ;;      (cons b l)))
+      # (theorem
+      #   ((ℕ a b)
+      #    (List l))
+      #   (equal?
+      #      (cons a l)
+      #      (cons b l)))
 
       (define-syntax theorem-body
          (syntax-rules (≡)
@@ -90,7 +90,7 @@ as simple as possible. The operation is as follows:
 
       (define theorem-equal? simple-equal?)
 
-      ;; equal has to be defined in the context where example is used
+      # equal has to be defined in the context where example is used
       (define-syntax example
          (syntax-rules (theorem-equal? = receive let)
             ((example let a = b . rest)

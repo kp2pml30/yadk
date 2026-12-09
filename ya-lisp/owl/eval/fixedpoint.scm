@@ -22,7 +22,7 @@ registers from their environment and a jump.
 
 |#
 
-;; todo: vararg lambdas cannot get self as last parameter!
+# todo: vararg lambdas cannot get self as last parameter!
 
 (define-library (owl eval fixedpoint)
 
@@ -42,7 +42,7 @@ registers from their environment and a jump.
 
    (begin
 
-      ; return the least score by pred
+      # return the least score by pred
       (define (least pred lst)
          (if (null? lst)
             #false
@@ -91,30 +91,30 @@ registers from their environment and a jump.
 
 
       (define (lambda? exp env)
-            (eq? (ref exp 1) 'lambda-var)) ;; new
+            (eq? (ref exp 1) 'lambda-var)) # new
 
       (define (fixed-lambda? exp env)
          (and
             (eq? (ref exp 1) 'lambda-var)
-            (ref exp 2))) ;; fixed?
+            (ref exp 2))) # fixed?
 
       (define (set-deps node deps) (set node 3 deps))
       (define deps-of (C ref 3))
       (define value-of (C ref 2))
       (define name-of (C ref 1))
 
-      ; pick a set of bindings for binding
+      # pick a set of bindings for binding
       (define (pick-binding deps env)
 
          (define (maybe type vals)
             (if (null? vals) #false  (tuple type vals)))
 
          (or
-            ; things which have no dependences
+            # things which have no dependences
             (maybe 'trivial
                (filter (B null? deps-of) deps))
 
-            ; things which only depend on themselvs (simply recursive)
+            # things which only depend on themselvs (simply recursive)
             (maybe 'simple
                (filter
                   (λ (node)
@@ -123,12 +123,12 @@ registers from their environment and a jump.
                         (equal? (deps-of node) (list (name-of node)))))
                   deps))
 
-            ; since the dependencies have been inherited, the smallest
-            ; set of dependencies is always shared by the things. therefore
-            ; they form a partition ready for mutual recursive binding.
+            # since the dependencies have been inherited, the smallest
+            # set of dependencies is always shared by the things. therefore
+            # they form a partition ready for mutual recursive binding.
 
             (maybe 'mutual
-               ; grab the first lambda node with least number of dependencies
+               # grab the first lambda node with least number of dependencies
                (let
                   ((node
                      (least
@@ -146,7 +146,7 @@ registers from their environment and a jump.
 
             (error "unable to resolve dependencies for mutual recursion. remaining bindings are " deps)))
 
-      ;;; remove nodes and associated deps
+      # remove nodes and associated deps
       (define (remove-deps lost deps)
          (map
             (λ (node)
@@ -160,7 +160,7 @@ registers from their environment and a jump.
       (define (make-bindings names values body)
          (mkcall
             (tuple 'lambda-var #t names body)
-            ; (mklambda names body)
+            # (mklambda names body)
             values))
 
       (define (var-eq? node sym)
@@ -168,15 +168,15 @@ registers from their environment and a jump.
             ((var s) (eq? s sym))
             (else #false)))
 
-      ; convert all (name ..) to (name .. name), and make wrappers when name
-      ; is used as a value
+      # convert all (name ..) to (name .. name), and make wrappers when name
+      # is used as a value
 
       (define (carry-simple-recursion exp name deps)
          (define (walk exp)
             (tuple-case exp
                ((call rator rands)
                   (if (var-eq? rator name)
-                     (tuple 'call rator                     ; <- converted call
+                     (tuple 'call rator                     # <- converted call
                         (append (map walk rands) (list rator)))
                      (tuple 'call
                         (walk rator)
@@ -197,8 +197,8 @@ registers from their environment and a jump.
                ((var sym)
                   (if (eq? sym name)
                      (begin
-                        ;(print " making a wrapper for " name)
-                        ;(print "   - with deps " deps)
+                        # (print " making a wrapper for " name)
+                        # (print "   - with deps " deps)
                         (tuple 'lambda-var #t (reverse (cdr (reverse deps))) (tuple 'call exp (map mkvar deps))))
                      exp))
                (else
@@ -208,7 +208,7 @@ registers from their environment and a jump.
 
       (define (carry-bindings exp env)
          (tuple-case exp
-            ((call rator rands)  ;;; have to emulate (call (var sym) rands) for now
+            ((call rator rands)  # have to emulate (call (var sym) rands) for now
                (tuple-case rator
                   ((var sym)
                      (tuple-case (lookup env sym)
@@ -253,7 +253,7 @@ registers from their environment and a jump.
                            (tuple
                               'lambda-var #t formals
                               (mkcall exp (map mkvar (append formals deps))))))
-                        ; (print "carry-bindings: made local closure " lexp)
+                        # (print "carry-bindings: made local closure " lexp)
                         lexp))
                   (else exp)))
             ((value val) exp)
@@ -263,8 +263,8 @@ registers from their environment and a jump.
             (else
                (error "carry-bindings: strage expression: " exp))))
 
-      ;;; ((name (λ (formals) body) deps) ...) env
-      ;;; -> ((lambda (formals+deps) body') ...)
+      # ((name (λ (formals) body) deps) ...) env
+      # -> ((lambda (formals+deps) body') ...)
 
 
       (define (lambda-formals exp)
@@ -282,14 +282,14 @@ registers from their environment and a jump.
             ((lambda-var fixed? formals body) body)))
 
       (define (handle-recursion nodes env)
-         ; convert the lambda and carry bindings in the body
+         # convert the lambda and carry bindings in the body
          (map
             (λ (node)
                (lets
                   ((lexp (value-of node))
                    (formals (lambda-formals lexp))
                    (body (lambda-body lexp)))
-                  (tuple 'lambda-var #t                   ;; warning, was mklambda earlier, so #t implicit
+                  (tuple 'lambda-var #t                   # warning, was mklambda earlier, so #t implicit
                      (append formals (deps-of node))
                      (carry-bindings body env))))
             nodes))
@@ -307,28 +307,28 @@ registers from their environment and a jump.
                   (map mkvar
                      (append formals deps))))))
 
-      ; bind all things from deps using possibly several nested head lambda calls
+      # bind all things from deps using possibly several nested head lambda calls
 
 
       (define (generate-bindings deps body env)
          (define second (C ref 2))
          (define first (C ref 1))
-         ;(print "generate-bindings " deps)
+         # (print "generate-bindings " deps)
          (if (null? deps)
             body
             (tuple-case (pick-binding deps env)
 
-               ; no dependecies, so bind with ((lambda (a ...) X) A ...)
+               # no dependecies, so bind with ((lambda (a ...) X) A ...)
                ((trivial nodes)
-                  ;(print " -> trivial " nodes)
+                  # (print " -> trivial " nodes)
                   (make-bindings (map first nodes) (map second nodes)
                      (generate-bindings
                         (remove-deps (map first nodes) deps)
                         body env)))
 
-               ; bind one or more functions, which only call themselves recursively
+               # bind one or more functions, which only call themselves recursively
                ((simple nodes)
-                  ;(print " -> simple " nodes)
+                  # (print " -> simple " nodes)
                   (let
                      ((env-rec
                         (fold
@@ -339,40 +339,40 @@ registers from their environment and a jump.
                                     (tuple 'recursive formals
                                        (list (name-of node))))))
                            env nodes)))
-                     ; bind all names to extended functions (think (let ((fakt (lambda (fakt x fakt) ...) ...))))
+                     # bind all names to extended functions (think (let ((fakt (lambda (fakt x fakt) ...) ...))))
                      (make-bindings
                         (map first nodes)
                         (handle-recursion nodes env-rec)
-                        ; then in the body bind them to (let ((fakt (lambda (x) (fakt x fakt))) ...) ...)
+                        # then in the body bind them to (let ((fakt (lambda (x) (fakt x fakt))) ...) ...)
                         (let
                            ((body
                               (generate-bindings
                                  (remove-deps (map first nodes) deps)
                                  body
                                  (env-bind env (map first nodes)))))
-                           ; one option is to bind all to wrapper functions. we'll try another alternative now
-                           ; and convert all uses to use the extended functions instead, since they all just
-                           ; require passing the same value as the operator as an arument and thus are quaranteed
-                           ; not to grow the closures (unlike mutual recursive functions)
-                           ; plan A, (original) make the function look like the original
-                           ;(make-bindings
-                           ;   (map first nodes)
-                           ;   (map make-wrapper nodes)
-                           ;   body)
-                           ; plan B, convert to direct calls to the wrapper
-                           ; remember, the change is just to append the function name to the call
-                           ; and make a (lambda (v ...) (self v .. self)) if it is used as a value
+                           # one option is to bind all to wrapper functions. we'll try another alternative now
+                           # and convert all uses to use the extended functions instead, since they all just
+                           # require passing the same value as the operator as an arument and thus are quaranteed
+                           # not to grow the closures (unlike mutual recursive functions)
+                           # plan A, (original) make the function look like the original
+                           # (make-bindings
+                           #   (map first nodes)
+                           #   (map make-wrapper nodes)
+                           #   body)
+                           # plan B, convert to direct calls to the wrapper
+                           # remember, the change is just to append the function name to the call
+                           # and make a (lambda (v ...) (self v .. self)) if it is used as a value
                            (fold
                               (λ (body node)
                                  (lets ((name val deps node))
                                     (carry-simple-recursion body name
-                                       (append (lambda-formals val) deps)))) ; add self to args
+                                       (append (lambda-formals val) deps)))) # add self to args
                               body nodes)
                            ))))
 
                ((mutual nodes)
-                  ;;; variable order must be preserved across functions
-                  ;(print "mutual -> " nodes)
+                  # variable order must be preserved across functions
+                  # (print "mutual -> " nodes)
                   (lets
                      ((partition (deps-of (car nodes)))
                       (nodes
@@ -411,29 +411,29 @@ registers from their environment and a jump.
 
          (define third (C ref 3))
          (define (grow current deps)
-            ;(print " - grow current " current)
+            # (print " - grow current " current)
             (lets
                ((related
                   (filter (λ (x) (memq (name-of x) current)) deps))
                 (new-deps
                   (fold union current
                      (map third related))))
-               ;(print " -> new currnet " new-deps)
+               # (print " -> new currnet " new-deps)
                (if (= (length current) (length new-deps))
                   current
                   (grow new-deps deps))))
 
-         ;(print "dependency-closure " deps)
+         # (print "dependency-closure " deps)
          (map
             (λ (node)
-               ;(print " - of node " node)
+               # (print " - of node " node)
                (set-deps node
                   (grow (deps-of node) deps)))
             deps))
 
       (define (compile-rlambda names values body env)
 
-         ;; -> (name value-exp dependencies)
+         # -> (name value-exp dependencies)
          (define dependencies
             (zip
                (λ (name value)
@@ -442,18 +442,18 @@ registers from their environment and a jump.
                         (free-vars value env))))
                names values))
 
-         ;(print "compile-rlambda " names)
+         # (print "compile-rlambda " names)
          (generate-bindings
             (dependency-closure dependencies)
             body env))
 
 
 
-      ; walk the term and translate all rlambdas to normal lambdas
+      # walk the term and translate all rlambdas to normal lambdas
       (define (unletrec exp env)
          (define (unletrec-list exps)
             (map (C unletrec env) exps))
-         ; (print "unletrec " exp)
+         # (print "unletrec " exp)
          (tuple-case exp
             ((var value) exp)
             ((call rator rands)
@@ -484,10 +484,10 @@ registers from their environment and a jump.
             (else
                (error "Funny AST node in unletrec: " exp))))
 
-      ;; exp env -> #(ok exp' env)
+      # exp env -> #(ok exp' env)
       (define (fix-points exp env)
-         ; (print "fixed point " exp)
+         # (print "fixed point " exp)
          (let ((result (unletrec exp env)))
-            ; (print "fixed point done " result)
+            # (print "fixed point done " result)
             (ok result env)))
 ))

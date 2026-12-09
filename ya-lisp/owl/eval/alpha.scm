@@ -5,9 +5,9 @@ This step renames all variables to fresh symbols. This is not strictly necessary
 it makes some compilation steps easier.
 |#
 
-;;;
-;;; Alpha conversion
-;;;
+#
+# Alpha conversion
+#
 
 (define-library (owl eval alpha)
 
@@ -50,7 +50,7 @@ it makes some compilation steps easier.
                   ((rator free (alpha rator env free))
                    (rands free (alpha-list alpha rands env free)))
                   (values (mkcall rator rands) free)))
-            ((lambda-var fixed? formals body) ;; <- mostly clone branch to be merged later
+            ((lambda-var fixed? formals body) # <- mostly clone branch to be merged later
                (lets
                   ((new-formals free (gensyms free (length formals)))
                    (body free

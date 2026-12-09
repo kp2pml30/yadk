@@ -1,4 +1,4 @@
-;; compute some factorials
+# compute some factorials
 
 (define (fakt x)
    (fold * 1 (iota 1 1 (+ x 1))))

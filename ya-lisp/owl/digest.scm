@@ -17,14 +17,14 @@ return the state words and raw signature bytes correspondingly.
 (define-library (owl digest)
 
    (export
-      sha1            ;; str | vec | list | ll → str
-      sha1-raw        ;; ditto → integer list
-      sha1-bytes      ;; ditto → byte list
+      sha1            # str | vec | list | ll → str
+      sha1-raw        # ditto → integer list
+      sha1-bytes      # ditto → byte list
       sha256
       sha256-raw
       sha256-bytes
-      hmac-sha1       ;; key, data → sha1
-      hmac-sha1-bytes ;; key, data → sha1 bytes
+      hmac-sha1       # key, data → sha1
+      hmac-sha1-bytes # key, data → sha1 bytes
       hmac-sha256
       hmac-sha256-bytes
       )
@@ -58,7 +58,7 @@ return the state words and raw signature bytes correspondingly.
          (cons #x80
             (let loop ((pos (band (+ bits 8) 511)))
                (if (= pos 448)
-                  (lets ((bits (+ bits 0)) ;; +1 for #x80
+                  (lets ((bits (+ bits 0)) # +1 for #x80
                          (a b c d (n->bytes bits))
                          (e f g h (n->bytes (>> bits 32))))
                      (list h g f e d c b a))
@@ -102,7 +102,7 @@ return the state words and raw signature bytes correspondingly.
 
       (define (grab-initial-words ll)
          (lets ((a ll (uncons ll #false)))
-            (if a ;;something in stream
+            (if a # something in stream
                (let loop ((ll (cons a ll)) (ws #n) (n 0))
                   (cond
                      ((= n 16)
@@ -171,7 +171,7 @@ return the state words and raw signature bytes correspondingly.
    (define (ws->bytes ws)
       (foldr uint32->bytes #n ws))
 
-   ;; silly version for now
+   # silly version for now
    (define (hash-bytes->string bs)
       (list->string
          (foldr
@@ -182,7 +182,7 @@ return the state words and raw signature bytes correspondingly.
    (define sha1-format-result
       (B hash-bytes->string ws->bytes))
 
-      ;; i-3 i-8 i-14 i-16
+      # i-3 i-8 i-14 i-16
       (define (sha1-extend-initial-words lst)
          (let loop ((lst lst) (n 16))
             (if (= n 80)
@@ -239,14 +239,14 @@ return the state words and raw signature bytes correspondingly.
          ((vector? x)
             (vector->list x))
          (else
-            ;; may be a lazy list or list
+            # may be a lazy list or list
             x)))
 
    (define (make-hmac hasher blocksize)
       (λ (key msg)
          (lets
-            ((key (any->bytes key)) ;; we want to UTF-8 encode it
-             (msg (any->bytes msg)) ;; ditto
+            ((key (any->bytes key)) # we want to UTF-8 encode it
+             (msg (any->bytes msg)) # ditto
              (key (if (> (length key) blocksize) (hasher key) key))
              (key (append key (make-list (- blocksize (length key)) 0)))
              (o-pad (make-list blocksize #x5c))
@@ -258,17 +258,17 @@ return the state words and raw signature bytes correspondingly.
    (define hmac-sha1-bytes
       (make-hmac sha1-bytes sha1-blocksize))
 
-   ;; (hmac-sha1 key message) → "result", compute SHA1-based message authentication code
+   # (hmac-sha1 key message) → "result", compute SHA1-based message authentication code
    (define (hmac-sha1 k m)
       (hash-bytes->string
          (hmac-sha1-bytes k m)))
 
 
-   ;;;
-   ;;; SHA-2
-   ;;;
+   #
+   # SHA-2
+   #
 
-   ;; 0 .. 63
+   # 0 .. 63
    (define ks
       (list
          #x428a2f98 #x71374491 #xb5c0fbcf #xe9b5dba5 #x3956c25b #x59f111f1 #x923f82a4 #xab1c5ed5
@@ -310,16 +310,16 @@ return the state words and raw signature bytes correspondingly.
             (values a as))
          (pick (cdr lst) (- n 1))))
 
-   ;; i-3 i-8 i-14 i-16
+   # i-3 i-8 i-14 i-16
    (define (sha256-extend-initial-words lst)
       (let loop ((lst lst) (n 16))
          (if (eq? n 64)
             lst
             (lets
-               ((p2 l (pick lst 2)) ;; i-2
-                (p7 l (pick l 5))   ;; i-7
-                (p15 l (pick l 8))  ;; i-15
-                (p16 l (pick l 1))  ;; i-16
+               ((p2 l (pick lst 2)) # i-2
+                (p7 l (pick l 5))   # i-7
+                (p15 l (pick l 8))  # i-15
+                (p16 l (pick l 1))  # i-16
                 (s0 (bxor (bxor (ror p15 7) (ror p15 18)) (>> p15 3)))
                 (s1 (bxor (bxor (ror p2 17) (ror p2 19)) (>> p2 10)))
                 (new (word (+ (+ p16 s0) (+ p7 s1)))))

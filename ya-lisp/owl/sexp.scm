@@ -5,12 +5,12 @@
       sexp-parser
       sexp-stream-parser
       list->number
-      get-sexps         ;; greedy* get-sexp
-      get-padded-sexps  ;; whitespace at either end
+      get-sexps         # greedy* get-sexp
+      get-padded-sexps  # whitespace at either end
       string->sexp
       vector->sexps
       list->sexps
-      byte-stream->sexp-stream   ;; fd -> ll of sexps, and print syntax errors (new)
+      byte-stream->sexp-stream   # fd -> ll of sexps, and print syntax errors (new)
       read read-ll)
 
    (import
@@ -28,7 +28,7 @@
       (owl ff)
       (owl lazy)
       (owl symbol)
-      (owl io) ; testing
+      (owl io) # testing
       (owl port)
       (owl unicode)
       (owl proof)
@@ -37,7 +37,7 @@
 
    (begin
 
-      ;; character classes
+      # character classes
       (define classes
          #u8(0 0 0 0 0 0 0 0 0 8 8 8 8 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 8
              1 16 0 1 1 1 0 0 0 1 3 0 3 2 1 6 6 6 6 6 6 6 6 6 6 1 0 1 1 1 1 1
@@ -48,7 +48,7 @@
          (syntax-rules (x)
             ((is-class? class)
                (λ (x)
-                  ;; out-of-bound access returns #f, which matches 1
+                  # out-of-bound access returns #f, which matches 1
                   (lesser? 0 (fxand (ref classes x) class))))))
 
       (define is-exactness? (is-class? #x40))
@@ -56,7 +56,7 @@
       (define is-escaped? (is-class? #x10))
       (define is-space? (is-class? 8))
       (define is-xdigit? (is-class? 4))
-      ;; set the lowest bit to match high code points, too
+      # set the lowest bit to match high code points, too
       (define is-subsequent? (is-class? 3))
       (define is-initial? (is-class? 1))
 
@@ -81,7 +81,7 @@
       (define bases
          (list->ff '((#\b . 2) (#\o . 8) (#\d . 10) (#\x . 16))))
 
-      ;; the exactness prefixes are ignored in owl
+      # the exactness prefixes are ignored in owl
       (define get-exactness-base
          (get-either
             (get-parses
@@ -108,7 +108,7 @@
                                  char)
                               (get-epsilon #\d))))
                         char))))
-               (get bases (fxior char 32))) ;; switch to lower case
+               (get bases (fxior char 32))) # switch to lower case
             (get-epsilon 10)))
 
       (define (get-natural base)
@@ -118,11 +118,11 @@
 
       (define (get-integer base)
          (get-parses
-            ((sign-char get-sign) ; + / -, default +
+            ((sign-char get-sign) # + / -, default +
              (n (get-natural base)))
             (if (eq? sign-char #\+) n (- 0 n))))
 
-      ;; → n, to multiply with
+      # → n, to multiply with
       (define (get-exponent base)
          (get-either
             (get-parses
@@ -135,12 +135,12 @@
          (get-parses ((char get-sign))
             (if (eq? char #\+) self (H - 0))))
 
-      ;; separate parser with explicitly given base for string->number
+      # separate parser with explicitly given base for string->number
       (define (get-number-in-base base)
          (get-parses
-            ((sign get-signer) ;; default + <- could allow also an optional base here
+            ((sign get-signer) # default + <- could allow also an optional base here
              (num (get-natural base))
-             (tail ;; optional after dot part be added
+             (tail # optional after dot part be added
                (get-either
                   (get-parses
                      ((skip (get-imm #\.))
@@ -151,14 +151,14 @@
              (pow (get-exponent base)))
             (sign (* (+ num tail) pow))))
 
-      ;; a sub-rational (other than as decimal notation) number
+      # a sub-rational (other than as decimal notation) number
       (define get-number-unit
          (get-parses
-            ((base get-exactness-base) ;; default 10
+            ((base get-exactness-base) # default 10
              (val (get-number-in-base base)))
             val))
 
-      ;; anything up to a rational
+      # anything up to a rational
       (define get-rational
          (get-parses
             ((n get-number-unit)
@@ -174,7 +174,7 @@
       (define get-imaginary-part
          (get-parses
             ((sign (get-either (get-imm #\+) (get-imm #\-)))
-             (imag (get-either get-rational (get-epsilon 1))) ; we also want 0+i
+             (imag (get-either get-rational (get-epsilon 1))) # we also want 0+i
              (skip (get-imm #\i)))
             (if (eq? sign #\+)
                imag
@@ -182,7 +182,7 @@
 
       (define get-number
          (get-parses
-            ((real get-rational) ;; typically this is it
+            ((real get-rational) # typically this is it
              (imag (get-either get-imaginary-part (get-epsilon 0))))
             (if (eq? imag 0)
                real
@@ -191,10 +191,10 @@
       (define get-rest-of-line
          (get-parses
             ((chars (get-greedy-star (get-byte-if (B not (C eq? 10)))))
-             (skip (get-imm 10))) ;; <- note that this won't match if line ends to eof
+             (skip (get-imm 10))) # <- note that this won't match if line ends to eof
             chars))
 
-      ;; skip everything up to |#
+      # skip everything up to |#
       (define (get-block-comment parser)
          (get-one-of
             (get-parses
@@ -215,7 +215,7 @@
       (define (line-end? b)
          (or (eq? b #\newline) (eq? b #\return) (eof-object? b)))
 
-      ;; forces a lazy tail once and passes it on, like byte and peek-byte of (owl parse)
+      # forces a lazy tail once and passes it on, like byte and peek-byte of (owl parse)
       (define (get-end-of-input l r p ok)
          (cond
             ((null? r) (ok l r p #\space))
@@ -380,12 +380,12 @@
               (>= x 0)
               (<= x 255)))
 
-      ;(define (list->any-vector lst)
-      ;   (if (all byte? lst)
-      ;      (begin
-      ;         (print-to stderr (list "warning: bytevector" lst))
-      ;         (list->bytevector lst))
-      ;      (list->vector lst)))
+      # (define (list->any-vector lst)
+      #   (if (all byte? lst)
+      #      (begin
+      #         (print-to stderr (list "warning: bytevector" lst))
+      #         (list->bytevector lst))
+      #      (list->vector lst)))
 
       (define (get-hash-prefixed parser)
          (get-parses
@@ -401,18 +401,18 @@
                   (get-letter-word #\f "alse" #false)
                   (get-letter-word #\n "ull" #null)
                   (get-letter-word #\t "rue" #true)
-                  (get-parses ;; character
+                  (get-parses # character
                      ((skip (get-imm #\\))
                       (codepoint (get-either get-named-char get-rune)))
                      codepoint)
-                  (get-parses ;; #(...)
+                  (get-parses # #(...)
                      ((fields (get-list-of parser)))
                      (let ((fields (intern-symbols fields)))
                         (if (any pair? fields)
-                           ;; vector may have unquoted stuff, so convert it to a sexp constructing a vector, which the macro handler can deal with
-                           (cons '_sharp_vector fields) ; <- quasiquote macro expects to see this in vectors
+                           # vector may have unquoted stuff, so convert it to a sexp constructing a vector, which the macro handler can deal with
+                           (cons '_sharp_vector fields) # <- quasiquote macro expects to see this in vectors
                            (list->vector fields))))
-                  (get-parses ;; #u8(...)
+                  (get-parses # #u8(...)
                      ((skip (get-imm #\u))
                       (skip (get-imm #\8))
                       (fields
@@ -436,7 +436,7 @@
              (val
                (get-one-of
                   (get-list-of (get-sexp))
-                  get-number         ;; more than a simple integer
+                  get-number         # more than a simple integer
                   get-identifier
                   (get-hash-prefixed (get-sexp))
                   get-string
@@ -445,14 +445,14 @@
             val))
 
       (define sexp-parser
-         ;; do not read trailing white-space to avoid blocking, when parsing a stream
+         # do not read trailing white-space to avoid blocking, when parsing a stream
          (get-parses ((sexp (get-sexp)))
             (intern-symbols sexp)))
 
       (define get-sexps
          (get-star! sexp-parser))
 
-      ;; whitespace at either end
+      # whitespace at either end
       (define get-padded-sexps
          (get-parses
             ((data get-sexps)
@@ -469,21 +469,21 @@
             #false
             #false))
 
-      ;; parse all contents of vector to a list of sexps, or fail with
-      ;; fail-val and print error message with further info if errmsg
-      ;; is non-false
+      # parse all contents of vector to a list of sexps, or fail with
+      # fail-val and print error message with further info if errmsg
+      # is non-false
 
       (define (vector->sexps vec fail errmsg)
-         ; try-parse parser data maybe-path maybe-error-msg fail-val
+         # try-parse parser data maybe-path maybe-error-msg fail-val
          (let ((lst (vector->list vec)))
             (get-try-parse get-padded-sexps lst #false errmsg #false)))
 
       (define (list->sexps lst fail errmsg)
-         ; try-parse parser data maybe-path maybe-error-msg fail-val
+         # try-parse parser data maybe-path maybe-error-msg fail-val
          (get-try-parse get-padded-sexps lst #false errmsg #false))
 
 
-      (define whitespace-value "ws") ;; any eq?
+      (define whitespace-value "ws") # any eq?
 
       (define sexp-stream-parser
          (get-either sexp-parser
@@ -496,7 +496,7 @@
             (lambda (result)
                (cond
                   ((eq? result whitespace-value)
-                     ;; drop a plain whitespace value, which is allowed at end of file
+                     # drop a plain whitespace value, which is allowed at end of file
                      #f)
                   (else
                      #t)))

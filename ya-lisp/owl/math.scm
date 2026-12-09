@@ -9,30 +9,30 @@ You can also use specific (owl math X) libraries if necessary.
 
    (export
 
-      ;; from (owl math integer)
+      # from (owl math integer)
       quotient << >>
       band bior bxor fx-width
       ncar ncdr fx-greatest
       zero? integer? truncate/
       even? odd? fixnum? ediv
 
-      ;; from (owl math rational)
+      # from (owl math rational)
       numerator denominator gcd
 
-      ;; full ones
+      # full ones
       (exports (owl math complex))
 
-      ;; extra stuff
+      # extra stuff
       (exports (owl math extra))
 
-      ;; local
+      # local
       quotrem
       )
 
    (import
       (owl core)
 
-      ;; integral, exported as such
+      # integral, exported as such
       (only (owl math integer)
          quotient
          << >>
@@ -42,11 +42,11 @@ You can also use specific (owl math X) libraries if necessary.
          zero? integer? truncate/
          even? odd? fixnum? ediv)
 
-      ;; rational, exported as such
+      # rational, exported as such
       (only (owl math rational)
          numerator denominator gcd)
 
-      ;; trailing versions with all cases
+      # trailing versions with all cases
       (owl math complex)
       (owl math extra))
 

@@ -2,25 +2,25 @@
 Queues (double-ended lists)
 |#
 
-;; todo:
-;;   - halve the list instead of full reversal to keep more
-;;     efficient access to both ends of the list.
+# todo:
+#   - halve the list instead of full reversal to keep more
+#     efficient access to both ends of the list.
 
-;; note, the nice name snoc (reverse of cons) comes from Okasaki's book
+# note, the nice name snoc (reverse of cons) comes from Okasaki's book
 
 
 (define-library (owl queue)
 
    (export
       qnull
-      qnull?         ; Q → bool
-      qlen            ; Q → nat
-      qcons          ; a Q → Q' -- cons to head
-      qsnoc          ; a Q → Q' -- cons to tail
-      quncons         ; Q d → a Q'
-      qunsnoc         ; Q d → a Q'
-      qcar           ; Q → a Q' -- return first and Q' with O(1) qcar
-      qrac           ; Q → a Q' -- return last  and Q' with O(1) qrac
+      qnull?         # Q → bool
+      qlen            # Q → nat
+      qcons          # a Q → Q' -- cons to head
+      qsnoc          # a Q → Q' -- cons to tail
+      quncons         # Q d → a Q'
+      qunsnoc         # Q d → a Q'
+      qcar           # Q → a Q' -- return first and Q' with O(1) qcar
+      qrac           # Q → a Q' -- return last  and Q' with O(1) qrac
       list->queue
       queue->list)
 
@@ -32,11 +32,11 @@ Queues (double-ended lists)
       (owl list-extra))
 
    (begin
-      ; cl = (hd . rtl)
-      ;
-      ;     ((a b c d) . ())
-      ;   = ((a b) . (d c))
-      ;   = (() . (d c b a))
+      # cl = (hd . rtl)
+      #
+      #     ((a b c d) . ())
+      #   = ((a b) . (d c))
+      #   = (() . (d c b a))
 
       (define qnull '(() . ()))
 
@@ -44,7 +44,7 @@ Queues (double-ended lists)
          (and (null? (car cl)) (null? (cdr cl))))
 
       (define (half-rev l)
-         (let loop ((l l) (h l) (s #false) (o #n)) ;; todo: check that at least one is always moved, like () (a)
+         (let loop ((l l) (h l) (s #false) (o #n)) # todo: check that at least one is always moved, like () (a)
             (cond
                ((null? h) (values (reverse l) (reverse o)))
                (s (loop l (cdr h) #false o))
@@ -53,17 +53,17 @@ Queues (double-ended lists)
       (define (qlen cl)
          (+ (length (car cl)) (length (cdr cl))))
 
-      ; cons to head
+      # cons to head
       (define (qcons a cl)
          (lets ((hd rtl cl))
             (cons (cons a hd) rtl)))
 
-      ; cons to tail
+      # cons to tail
       (define (qsnoc a cl)
          (lets ((hd rtl cl))
             (cons hd (cons a rtl))))
 
-      ; (quncons (qcons a b)) = (values a b)
+      # (quncons (qcons a b)) = (values a b)
       (define (quncons cl d)
          (lets ((hd rtl cl))
             (if (null? hd)
@@ -77,7 +77,7 @@ Queues (double-ended lists)
                         (values (car hd) (cons (cdr hd) rtl)))))
                (values (car hd) (cons (cdr hd) rtl)))))
 
-      ; Q → a Q'
+      # Q → a Q'
       (define (qcar cl)
          (lets ((hd rtl cl))
             (if (null? hd)
@@ -89,7 +89,7 @@ Queues (double-ended lists)
                         (values (car hd) (cons hd rtl)))))
                (values (car hd) cl))))
 
-      ; Q → a Q'
+      # Q → a Q'
       (define (qrac cl)
          (lets ((hd rtl cl))
             (if (null? rtl)
@@ -101,7 +101,7 @@ Queues (double-ended lists)
                         (values (car rtl) (cons hd rtl)))))
                (values (car rtl) cl))))
 
-      ; (qunsnoc (qsnoc a b)) = (values a b)
+      # (qunsnoc (qsnoc a b)) = (values a b)
       (define (qunsnoc cl d)
          (lets ((hd rtl cl))
             (if (null? rtl)
@@ -123,7 +123,7 @@ Queues (double-ended lists)
                hd
                (append hd (reverse rtl)))))
 
-      ; could add append, map etc here if needed.
+      # could add append, map etc here if needed.
 
 ))
 

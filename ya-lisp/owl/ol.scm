@@ -47,33 +47,33 @@ accidental dependencies.
  | DEALINGS IN THE SOFTWARE.
  |#
 
-;; ------------------------------- 8< -------------------------------
+# ------------------------------- 8< -------------------------------
 
-;; Cleanup phase
+# Cleanup phase
 
-;; reload owl/core.scm to replace (owl core) of the current version
+# reload owl/core.scm to replace (owl core) of the current version
 
 ,load "owl/core.scm"
 
-(mail 'intern (tuple 'flush)) ;; ask symbol interner to forget everything
+(mail 'intern (tuple 'flush)) # ask symbol interner to forget everything
 
-(define *libraries* #n) ;; clear loaded libraries
+(define *libraries* #n) # clear loaded libraries
 
-(import (owl core))   ;; reload default macros needed for defining libraries etc
+(import (owl core))   # reload default macros needed for defining libraries etc
 
-;; forget everything except these and core values (later list also them explicitly)
+# forget everything except these and core values (later list also them explicitly)
 
 ,forget-all-but (quote *libraries* _branch _define rlambda)
 
-;; --------------------------------------------------------------------------------
+# --------------------------------------------------------------------------------
 
-;; Reload phase
+# Reload phase
 
-;; get define, define-library, etc from the new (owl core)
+# get define, define-library, etc from the new (owl core)
 (import (owl core))
 
-(define *interactive* #false)  ;; be silent
-(define *include-dirs* '(".")) ;; now we can (import <libname>) and have them be autoloaded to current repl
+(define *interactive* #false)  # be silent
+(define *include-dirs* '(".")) # now we can (import <libname>) and have them be autoloaded to current repl
 (define *owl-version* "0.2.3")
 
 (import
@@ -101,8 +101,8 @@ accidental dependencies.
       (B string->symbol list->string)
       (filter (B not null?) (split (C = #\newline) (file->list "ext/feature.list")))))
 
-;; implementation features, used by cond-expand
-;; declare features before importing (owl os) (in owl toplevel) as unix? and windows? need them to be right
+# implementation features, used by cond-expand
+# declare features before importing (owl os) (in owl toplevel) as unix? and windows? need them to be right
 (define *features*
    (append
       (list (string->symbol (string-append "owl-lisp-" *owl-version*)))
@@ -120,9 +120,9 @@ accidental dependencies.
 
 (define (choose-mode s)
    (cond
-      ((equal? s "program") 'program) ;; threads and IO, handle command line arguments
-      ((equal? s "library") 'library) ;; threads and IO, nothing else
-      ((equal? s "plain")   'plain)   ;; just the program
+      ((equal? s "program") 'program) # threads and IO, handle command line arguments
+      ((equal? s "library") 'library) # threads and IO, nothing else
+      ((equal? s "plain")   'plain)   # just the program
       (else #false)))
 
 (define command-line-rules
@@ -142,7 +142,7 @@ accidental dependencies.
        (custom-runtime "-C" "--runtime"
           cook ,(λ (p) (list->bytevector (file->list p)))
           comment "use a custom runtime in C compilation")
-       ;(debug    "-d" "--debug" comment "Define *debug* at toplevel verbose compilation")
+       # (debug    "-d" "--debug" comment "Define *debug* at toplevel verbose compilation")
        (mode     "-m" "--mode"    cook ,choose-mode
           default "program"
           comment "output wrapping: program, library, plain")
@@ -162,12 +162,12 @@ accidental dependencies.
          (string-append path ".c")
          new)))
 
-;; outcome args path -> program-exit-value | nonzero-on-error
+# outcome args path -> program-exit-value | nonzero-on-error
 (define (owl-run outcome args path)
    (success outcome
       ((ok val env)
-         ;; be silent when all is ok
-         ;; exit with 126 and have error message go to stderr when the run crashes
+         # be silent when all is ok
+         # exit with 126 and have error message go to stderr when the run crashes
          (try (λ () (val args)) 126))
       ((fail why)
          (print-repl-error
@@ -182,17 +182,17 @@ Check out https://haltp.org/owl for more information.")
 (define usual-suspects
    (list
          put get del ff-fold fupd
-         (fold (λ (ff x) (put ff x x)) empty (iota 0 1 100)) ;; all kinds of nodes
+         (fold (λ (ff x) (put ff x x)) empty (iota 0 1 100)) # all kinds of nodes
          - + * /
          quotient gcd
          << < <= = >= > >>
          equal? memq member
          band bior bxor
-         ; sort
-         ; suffix-array bisect
+         # sort
+         # suffix-array bisect
          fold foldr map reverse length zip append
          list-ref lset iota
-         ;print
+         # print
          mail interact
          take filter remove
          thread-controller
@@ -201,11 +201,11 @@ Check out https://haltp.org/owl for more information.")
          vector-ref vector-set vector-iter vector-fold vector-foldr
          ))
 
-;; handles $ ol -c stuff
+# handles $ ol -c stuff
 (define (repl-compile compiler env path opts)
    (try
       (λ ()
-         ;; evaluate in a thread to catch error messages here
+         # evaluate in a thread to catch error messages here
          (let ((outcome (if (equal? path "-") (repl-port env stdin) (repl-file env path))))
             (success outcome
                ((ok val env)
@@ -213,20 +213,20 @@ Check out https://haltp.org/owl for more information.")
                      (begin
                         (compiler val
 
-                           ;; output path
+                           # output path
                            (cond
-                              ((get opts 'output #false) => self) ; requested with -o
-                              ((equal? path "-") path) ; stdin → stdout
+                              ((get opts 'output #false) => self) # requested with -o
+                              ((equal? path "-") path) # stdin → stdout
                               (else (c-source-name path)))
 
                            opts
 
-                           ;; to be customizable via command line opts
+                           # to be customizable via command line opts
                            (let ((opt (abs (get opts 'optimize 0))))
                               (cond
-                                 ((>= opt 2) val) ;; compile everything to native extended primops for -O2
-                                 ((= opt 1) usual-suspects) ;; compile some if -O1
-                                 (else #false))) ;; otherwise use bytecode and plain vm
+                                 ((>= opt 2) val) # compile everything to native extended primops for -O2
+                                 ((= opt 1) usual-suspects) # compile some if -O1
+                                 (else #false))) # otherwise use bytecode and plain vm
 
                            (get opts 'custom-runtime))
 
@@ -248,7 +248,7 @@ Check out https://haltp.org/owl for more information.")
             (print "failed to load dump from " path)
             1))))
 
-;; -> vm exit with 0 on success, n>0 on error
+# -> vm exit with 0 on success, n>0 on error
 (define (try-repl-string env str)
    (success (repl-string env str)
       ((ok val env)
@@ -259,7 +259,7 @@ Check out https://haltp.org/owl for more information.")
             (list "An error occurred while evaluating:" str ": " why))
          (exit-owl 1))))
 
-;; exit with 0 if value is non-false, 1 if it's false, 126 if error
+# exit with 0 if value is non-false, 1 if it's false, 126 if error
 (define (try-test-string env str)
    (success (repl-string env str)
       ((ok val env)
@@ -271,8 +271,8 @@ Check out https://haltp.org/owl for more information.")
 
 (define owl-ohai "You see a prompt.")
 
-;; say hi if interactive mode and fail if cannot do so (the rest are done using
-;; repl-prompt. this should too, actually)
+# say hi if interactive mode and fail if cannot do so (the rest are done using
+# repl-prompt. this should too, actually)
 (define (greeting env)
    (if (env-get env '*interactive* #f)
       (or
@@ -282,21 +282,21 @@ Check out https://haltp.org/owl for more information.")
          (halt 126))))
 
 
-; ... → program rval going to exit-owl
+# ... → program rval going to exit-owl
 (define (repl-start vm-args repl compiler env)
    (or
       (process-arguments (cdr vm-args) command-line-rules error-usage-text
          (λ (dict others)
             (lets
-               ((env ;; be quiet automatically if any of these are set
+               ((env # be quiet automatically if any of these are set
                   (if (fold (λ (is this) (or is (get dict this #false))) #false '(quiet test evaluate run output output-format))
                      (env-set env '*interactive* #false)
                      (env-set env '*interactive* #true)))
-                (env ;; maybe set debug causing (owl eval) to print intermediate steps
+                (env # maybe set debug causing (owl eval) to print intermediate steps
                   (if (get dict 'debug)
                      (env-set env '*debug* #true)
                      env))
-                (env ;; add -i include directories, if any
+                (env # add -i include directories, if any
                    (env-set env '*include-dirs*
                       (append (get dict 'include #null) (env-get env '*include-dirs* #null)))))
                (cond
@@ -310,7 +310,7 @@ Check out https://haltp.org/owl for more information.")
                   ((get dict 'about) (print about-owl) 0)
                   ((get dict 'load) => (C try-load-state others))
                   ((or (get dict 'output) (get dict 'output-format))
-                     (if (< (length others) 2) ;; can take just one file or stdin
+                     (if (< (length others) 2) # can take just one file or stdin
                         (repl-compile compiler env
                            (if (null? others) "-" (car others)) dict)
                         (begin
@@ -331,7 +331,7 @@ Check out https://haltp.org/owl for more information.")
                               #false
                               (sys-isatty stdin)))))
                   (else
-                     ;; load the given files
+                     # load the given files
                      (define input
                         (foldr (λ (path tail) (ilist ',load path tail)) #n others))
                      (success (repl (env-set env '*interactive* #false) input)
@@ -349,7 +349,7 @@ Check out https://haltp.org/owl for more information.")
             (memq #\/ (reverse (string->runes path)))
             #n))))
 
-(define compiler ; <- to compile things out of the currently running repl using the freshly loaded compiler
+(define compiler # <- to compile things out of the currently running repl using the freshly loaded compiler
    (make-compiler empty))
 
 (define initial-environment
@@ -359,25 +359,25 @@ Check out https://haltp.org/owl for more information.")
          (alget *libraries* '(owl toplevel) #f))))
 
 (define (heap-entry symbol-list)
-   (λ (codes) ;; all my codes are belong to codes
+   (λ (codes) # all my codes are belong to codes
       (lets
          ((interner-thunk (initialize-interner symbol-list codes)))
          (λ (vm-special-ops)
             (let ((compiler (make-compiler vm-special-ops)))
-               ;; still running in the boostrapping system
-               ;; the next value after evaluation will be the new repl heap
+               # still running in the boostrapping system
+               # the next value after evaluation will be the new repl heap
                (λ (vm-args)
-                  ;; now we're running in the new repl
+                  # now we're running in the new repl
                   (start-thread-controller
                      (list
                         (tuple 'init
                            (λ ()
                               (thread 'repl
                                  (let ((state (make-variable '*state* empty)))
-                                    ;; get basic io running
+                                    # get basic io running
                                     (start-io-threads)
 
-                                    ;; store initial state values
+                                    # store initial state values
                                     (state 'call
                                        (λ (st)
                                           (pipe st
@@ -385,12 +385,12 @@ Check out https://haltp.org/owl for more information.")
                                              (put 'features *features*)
                                              )))
 
-                                    ;; repl needs symbol etc interning, which is handled by this thread
+                                    # repl needs symbol etc interning, which is handled by this thread
                                     (thunk->thread 'intern interner-thunk)
 
-                                    ;; set a signal handler, which stops current evaluation thread instead of owl
-                                    ;; if a repl eval thread is running
-                                    (sys-catch-signals (list sys-sigint)) ;; C-c
+                                    # set a signal handler, which stops current evaluation thread instead of owl
+                                    # if a repl eval thread is running
+                                    (sys-catch-signals (list sys-sigint)) # C-c
                                     (set-signal-action signal-handler/repl)
 
                                     (exit-owl

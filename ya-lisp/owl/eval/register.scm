@@ -30,10 +30,10 @@ Old code. Scheduled for a rewrite.
 
       (define highest-register 90)
 
-      (define n-registers (+ highest-register 1)) ;; see also c/ovm.c:/define.NR/
+      (define n-registers (+ highest-register 1)) # see also c/ovm.c:/define.NR/
 
-      ; reg-touch U r -> mark as live -> make sure it has a value
-      ; (must be in some register)
+      # reg-touch U r -> mark as live -> make sure it has a value
+      # (must be in some register)
 
       (define (reg-touch usages reg)
          (let ((val (get usages reg #false)))
@@ -41,13 +41,13 @@ Old code. Scheduled for a rewrite.
                usages
                (put usages reg #n))))
 
-      ; set value to (reg) -> would be cool to have it in reg
+      # set value to (reg) -> would be cool to have it in reg
 
       (define (reg-root usages reg)
          (put usages reg (list reg)))
 
-      ; return a list of registers from uses (where the value has been moved to), or
-      ; some list of low registers if this one is outside the available ones
+      # return a list of registers from uses (where the value has been moved to), or
+      # some list of low registers if this one is outside the available ones
       (define (use-list uses reg)
          (let ((opts (filter (C < highest-register) (get uses reg #n))))
             (cond
@@ -57,7 +57,7 @@ Old code. Scheduled for a rewrite.
                   (iota 4 1 highest-register))
                (else opts))))
 
-      ; union on each register target
+      # union on each register target
       (define (merge-usages a b)
          (ff-fold
             (λ (a reg places)
@@ -70,7 +70,7 @@ Old code. Scheduled for a rewrite.
       (define (bad? to target op)
          (or (eq? to target) (not (eq? to (op to)))))
 
-      ; try to rename the register and exit via fail if the values are disturbed
+      # try to rename the register and exit via fail if the values are disturbed
 
       (define (rtl-rename code op target fail)
          (rtl-case code
@@ -121,12 +121,12 @@ Old code. Scheduled for a rewrite.
                (jeq (op a) (op b) (rtl-rename then op target fail) (rtl-rename else op target fail)))))
 
 
-      ;; try to remap the register to each known good alternative
-      ;; finish with (cont the-register code)
+      # try to remap the register to each known good alternative
+      # finish with (cont the-register code)
 
       (define (retarget-first code old news uses cont)
          (if (or (null? news) (and (memq old news) (< old highest-register)))
-            (cont old code)         ; no remapping happened
+            (cont old code)         # no remapping happened
             (let ((new (car news)))
                (if (or (eq? old new) (get uses new #false))
                   (retarget-first code old (cdr news) uses cont)
@@ -138,7 +138,7 @@ Old code. Scheduled for a rewrite.
                               new
                               (λ () (drop #f)))))))
                      (if new-code
-                        (cont new new-code) ; remapping success
+                        (cont new new-code) # remapping success
                         (retarget-first code old (cdr news) uses cont)))))))
 
       (define (rtl-retard-jump proc op a b then else)
@@ -162,24 +162,24 @@ Old code. Scheduled for a rewrite.
                      (pass)
                      (rtl-retard (cons-close clos-type lpos offset env to-new more-new)))))))
 
-      ; retarget register saves to registers where they are moved
-      ; where possible (register retargeting level 1)
+      # retarget register saves to registers where they are moved
+      # where possible (register retargeting level 1)
 
       (define (rtl-retard code)
          (rtl-case code
             ((ret a)
-               ;; needs R3=cont and Ra
+               # needs R3=cont and Ra
                (if (> a highest-register)
-                  ;; needs to be relocated lower, so return here a wish to put is somewhere lower
+                  # needs to be relocated lower, so return here a wish to put is somewhere lower
                   (values code
-                     (put (reg-root empty 3) a (iota 4 1 highest-register))) ; please move me anywhere lower
+                     (put (reg-root empty 3) a (iota 4 1 highest-register))) # please move me anywhere lower
                   (values code
                      (reg-touch (reg-root empty 3) a))))
 
             ((move a b more)
                (cond
                   ((eq? a b)
-                     (rtl-retard more)) ; drop useless instruction
+                     (rtl-retard more)) # drop useless instruction
                   ((> b highest-register)
                      (error "out of registers in move: " b))
                   (else
@@ -188,9 +188,9 @@ Old code. Scheduled for a rewrite.
                          (uses (del uses b))
                          (targets (use-list uses a)))
                         (if (memq b targets)
-                           ; moved to a useful target
+                           # moved to a useful target
                            (values (move a b more) uses)
-                           ; leave a wish that the value at a could already be in b
+                           # leave a wish that the value at a could already be in b
                            (values (move a b more) (put uses a (cons b targets))))))))
 
             ((prim op args to more)
@@ -202,7 +202,7 @@ Old code. Scheduled for a rewrite.
                         (fold reg-touch (del uses to) args)))))
                   (cond
                      ((fixnum? to)
-                        ; retarget the sole argument if possible
+                        # retarget the sole argument if possible
                         (let ((good (use-list uses to)))
                            (retarget-first more to good uses
                               (λ (to-new more-new)
@@ -210,7 +210,7 @@ Old code. Scheduled for a rewrite.
                                     (pass)
                                     (rtl-retard
                                        (prim op args to-new more-new)))))))
-                     ;; todo: no register retargeting for multiple-return-value primops
+                     # todo: no register retargeting for multiple-return-value primops
                      (else
                         (pass)))))
 
