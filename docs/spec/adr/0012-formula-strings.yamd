@@ -1,0 +1,41 @@
+#use(std/code)
+#use(std/xref)
+
+#section{ADR12: Formulas Are String Literals}::
+
+Accepted, 2026-12-09. Concerns #doc-ref("yair")
+
+#section{Context}
+	#list(style: "-")
+		#item: #strong{ADR12.1} Y3.1 wrote formulas between #code{$}, as MM1 does, so YAIR needed a reader of its own
+		#item
+			#strong{ADR12.2} The planned Owl Lisp front end parses #code{$} only inside #code{.mm0} files; proof files
+			are read by the stock Owl reader
+		#item
+			#strong{ADR12.3} The stock reader rejects the notation as symbols: #code{/\}, #code{\/} and #code{|-} are
+			syntax errors, #code{,} is #code{unquote}, #code{.} makes a pair
+		#item
+			#strong{ADR12.4} In a string, #code{\} starts an escape, so #code{"P /\ Q"} does not read as written
+
+#section{Decision}
+	#list(style: "-")
+		#item: #strong{ADR12.5} A formula is a string literal: #code{(pre "readable heap p n ∧ code ret (r => true)")} (Y3.1)
+		#item: #strong{ADR12.6} Its contents are the math string, unchanged; the position makes a string a formula
+		#item: #strong{ADR12.7} Conjunction is #code{∧} and disjunction #code{∨}; #code{/\} and #code{\/} are not used
+		#item: #strong{ADR12.8} A formula contains neither #code{\} nor #code{"}; no other token is renamed
+
+#section{Reasons}
+	#list(style: "-")
+		#item: #strong{ADR12.9} A stock reader reads a YAIR file, so the toolchain has no reader of its own
+		#item
+			#strong{ADR12.10} A string keeps the notation and its precedence; formulas written as S-expressions would
+			either rename the tokens of ADR12.3 or spell every term by its MM0 constant name
+		#item: #strong{ADR12.11} Without #code{\} and #code{"}, a formula needs no escapes
+
+#section{Consequences}
+	#list(style: "-")
+		#item: #strong{ADR12.12} The logic library declares #code{∧} and #code{∨} as notation, or the checker maps them
+		#item
+			#strong{ADR12.13} A string means a formula by its position only; a string literal of another meaning would
+			need another form
+		#item: #strong{ADR12.14} Comments are still #code{--}; the M-hello fixture syntax has no formulas and does not change
