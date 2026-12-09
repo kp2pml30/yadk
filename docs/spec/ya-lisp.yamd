@@ -1,0 +1,200 @@
+#use(std/code)
+#use(std/xref)
+
+#section{ya-lisp}::
+
+The Lisp of YADK: Owl Lisp vendored in #code{ya-lisp/} at upstream commit
+#code{7ec11329b87c44834f6099ef2ba00a7e7f597ec4}, with 2 reader rules of its own. This document defines its pure core,
+the subset our programs are written in. Paths below are relative to #code{ya-lisp/}
+
+#section{Principles}
+	#list(style: "-")
+		#item
+			#strong{L0.1} The core is R7RS-small with the removals of L3, the reader of L1, and the effects rule of L4;
+			where Owl implements R7RS-small differently, L5 says so
+		#item
+			#strong{L0.2} The core restricts programs, not the implementation: Owl keeps every feature, and
+			#code{tools/purity.scm} rejects programs outside the core (L6)
+		#item
+			#strong{L0.3} The meaning of a program is the meaning of its macro expansion; the only macros are
+			#code{syntax-rules} and quasiquote
+		#item
+			#strong{L0.4} Outside #code{main} (L4) an expression denotes a value: the same expression in the same
+			environment gives the same value, so the output of a program is a function of its arguments and of the files it
+			reads
+
+#section{Reader}
+	#list(style: "-")
+		#item: #strong{L1.1} The reader is Owl's (#code{owl/sexp.scm}) with the 2 rules below; its other differences from R7RS-small are in L5.11
+		#item
+			#strong{L1.2} Raw string (ADR16): #code{#"}, then any characters, then #code{"}
+			#list(style: "-")
+				#item: no escapes: #code{\} is an ordinary character; a newline is an ordinary character
+				#item: the value is an ordinary string, equal to the #code{"..."} literal with the same characters
+				#item: it cannot contain #code{"}; a missing closing #code{"} is a read error
+		#item
+			#strong{L1.3} Comment (ADR17): #code{#} followed by a space or by the end of a line, running to the end of
+			that line; the end of a line is a newline, a carriage return or the end of input
+		#item: #strong{L1.4} #code{;} comments and #code{#| ... |#} block comments stay (LD1)
+		#item: #strong{L1.5} A tab after #code{#} does not start a comment, so #code{#} followed by a tab is a read error (LD1)
+		#item
+			#strong{L1.6} Nothing else changes: #code{#t}, #code{#f}, #code{#true}, #code{#false}, #code{#\a},
+			#code{#x10}, #code{#(}, #code{#u8(}, #code{#!}, #code{#|} read as in Owl. Owl read #code{#"}, #code{#}
+			followed by white space and #code{#} at the end of input as errors, so no text that read before changes its
+			meaning
+
+#section{Kept}
+	#list(style: "-")
+		#item
+			#strong{L2.1} Syntax: #code{quote}, #code{lambda}, #code{if}, #code{define}, #code{define-values},
+			#code{let} (named too), #code{let*}, #code{letrec}, #code{letrec*}, #code{let-values}, #code{let*-values},
+			#code{begin}, #code{cond}, #code{case}, #code{and}, #code{or}, #code{when}, #code{unless}, #code{do},
+			#code{case-lambda}, #code{quasiquote} with #code{unquote} and #code{unquote-splicing},
+			#code{define-syntax} with #code{syntax-rules}, #code{define-record-type} without modifiers,
+			#code{define-library}, #code{import}
+		#item
+			#strong{L2.2} Data, all immutable: booleans, exact integers of any size, exact rationals, characters, strings,
+			symbols, pairs and lists, vectors, bytevectors, procedures, records
+		#item
+			#strong{L2.3} Procedures: those of #code{(scheme base)}, #code{(scheme case-lambda)} and #code{(scheme cxr)}
+			that L3 does not remove and Owl implements (L5.1)
+		#item
+			#strong{L2.4} #code{error} stops the program with its message; the core cannot catch it, so a failing
+			expression has no value
+		#item: #strong{L2.5} Proper tail calls
+		#item: #strong{L2.6} A top-level name is defined once
+		#item
+			#strong{L2.7} Owl libraries whose exports are functions of their arguments, such as #code{(owl list)},
+			#code{(owl list-extra)}, #code{(owl ff)}, #code{(owl string)}, #code{(owl sort)}, #code{(owl lazy)}
+			without #code{delay} and #code{force}; which ones exactly is LD4
+
+#section{Removed}
+	#list(style: "-")
+		#item: #strong{L3.1} Assignment: #code{set!}
+		#item
+			#strong{L3.2} Mutation: #code{set-car!}, #code{set-cdr!}, #code{list-set!}, #code{vector-set!},
+			#code{vector-fill!}, #code{vector-copy!}, #code{string-set!}, #code{string-fill!}, #code{string-copy!},
+			#code{bytevector-u8-set!}, #code{bytevector-copy!}, #code{read-bytevector!}
+		#item
+			#strong{L3.3} Control: #code{call/cc}, #code{call-with-current-continuation}, #code{dynamic-wind}; Owl's
+			#code{call/cc2}, #code{call/cc3}, #code{lets/cc}
+		#item
+			#strong{L3.4} Handlers: #code{raise}, #code{raise-continuable}, #code{with-exception-handler},
+			#code{guard}, #code{error-object?}, #code{error-object-message}, #code{error-object-irritants},
+			#code{file-error?}, #code{read-error?}; Owl's #code{try}, #code{try-thunk}
+		#item: #strong{L3.5} Evaluation: #code{eval}, #code{environment}, #code{(scheme eval)}, #code{(scheme repl)}, #code{(scheme load)}; Owl's #code{*toplevel*}
+		#item: #strong{L3.6} Dynamic state: #code{make-parameter}, #code{parameterize}
+		#item
+			#strong{L3.7} Promises: #code{delay}, #code{delay-force}, #code{force}, #code{make-promise},
+			#code{promise?}; Owl's #code{delay} is not R7RS's (L5.9) and a lazy list is a pair whose tail is a
+			procedure
+		#item
+			#strong{L3.8} Threads: Owl's #code{(owl thread)}, the mailbox procedures of #code{(owl syscall)}
+			(#code{thread}, #code{thunk->thread}, #code{fork-named}, #code{mail}, #code{interact}, #code{wait-mail},
+			#code{accept-mail}, #code{check-mail}, #code{next-mail}, ...), and #code{(owl variable)}, which builds mutable
+			cells out of threads
+		#item
+			#strong{L3.9} Ports and the outside world, except the driver procedures of L4: every procedure taking or
+			returning a port; #code{(scheme file)}, #code{(scheme read)}, #code{(scheme write)}, #code{(scheme time)},
+			#code{(scheme process-context)}; Owl's #code{(owl io)}, #code{(owl port)}, #code{(owl sys)},
+			#code{(owl os)}, #code{(owl time)}, #code{(owl readline)}, #code{(owl terminal)}
+		#item
+			#strong{L3.10} Procedural macros: Owl's #code{_define-macro}; #code{define-syntax} with anything but
+			#code{syntax-rules}
+		#item
+			#strong{L3.11} VM primitives of #code{(owl core)} outside R7RS-small: #code{sys}, #code{sys-prim},
+			#code{run}, #code{set-ticker}, #code{next-thread}, #code{wait}, #code{halt}, #code{mkt}, #code{raw},
+			#code{set-memory-limit}
+		#item: #strong{L3.12} #code{include}, #code{include-ci}: a program is its own files
+
+#section{Effects}
+	#list(style: "-")
+		#item
+			#strong{L4.1} A program has 1 top-level definition #code{main}. Its body, and nothing else, may call the
+			driver procedures of L4.2; every other expression of the program, including the procedures #code{main}
+			calls, is pure
+		#item
+			#strong{L4.2} Driver procedures, defined in 1 place in #code{tools/purity.scm}: read a whole file to a string,
+			write a string to a file, print a string to stdout or stderr, the command line arguments, exit with a status
+		#item: #strong{L4.3} The program's last form is #code{main}; Owl calls the last value of a program with the command line (L5.14)
+		#item
+			#strong{L4.4} Target, for #code{ya-elab}: effects only through the monad of ELABORATOR.md E4.5, where an
+			#code{import} is a monadic action and what it loads is userdata; the driver of L4.2 stands in until then
+			(LD2)
+
+#section{Owl}
+	Where Owl, as vendored, differs from R7RS-small; each item names the file that shows it
+	#list(style: "-")
+		#item
+			#strong{L5.1} #code{scheme/base.scm} exports these names but defines them as procedures that fail with
+			#code{Implementation restriction}; those L3 does not remove are missing from the core in practice:
+			#code{vector-copy}, #code{vector-append}, #code{vector-for-each}, #code{vector->string},
+			#code{string->vector}, #code{string->utf8}, #code{utf8->string}, #code{floor/}, #code{floor-quotient},
+			#code{let-syntax}, #code{letrec-syntax}, #code{define-record-type}, #code{open-input-string} and the other
+			string and bytevector ports, #code{read-char}, #code{read-line}, #code{read-string}, #code{write-char},
+			#code{write-string}, #code{write-u8}
+		#item
+			#strong{L5.2} The R7RS #code{define-record-type} is the macro of #code{owl/core.scm}, shadowed at the top
+			level by the failing stub of L5.1 (#code{scheme/base.scm}, #code{owl/toplevel.scm}); a program imports it with #code{(import (only (owl core)
+			define-record-type))}. A field has an accessor and no modifier
+		#item
+			#strong{L5.3} #code{let-values} is #code{let*-values}: later bindings see earlier ones
+			(#code{scheme/base.scm})
+		#item
+			#strong{L5.4} #code{call-with-values} is a macro whose consumer must be a #code{lambda} expression
+			(#code{scheme/base.scm})
+		#item
+			#strong{L5.5} #code{apply} takes exactly a procedure and a list of at most 5 elements; a longer list is an
+			error (#code{owl/core.scm})
+		#item
+			#strong{L5.6} No inexact numbers: a decimal literal reads as an exact rational (#code{1.5} is #code{3/2}),
+			#code{exact?} is always true, #code{exact} and #code{inexact} are the identity, #code{sqrt} of a non-square
+			is an error (#code{scheme/base.scm}, #code{owl/sexp.scm}, #code{owl/math/extra.scm})
+		#item
+			#strong{L5.7} A character is its code point: #code{char?} holds for every non-negative fixnum, and
+			#code{#\a} is #code{97} (#code{owl/char.scm})
+		#item
+			#strong{L5.8} Strings and lists are immutable, so #code{string-copy} and #code{list-copy} are the identity;
+			#code{string-copy} takes 1 argument (#code{scheme/base.scm}, #code{owl/string.scm})
+		#item
+			#strong{L5.9} #code{delay} does not memoize: #code{(delay (f x))} is #code{(lambda () (f x))}, any other
+			#code{(delay e)} is #code{e}, and #code{force} calls its argument (#code{owl/lazy.scm})
+		#item
+			#strong{L5.10} #code{syntax-rules} has no custom ellipsis and no vector patterns; a template with
+			#code{(... ...)} does not terminate on expansion (#code{owl/syntax-rules.scm})
+		#item
+			#strong{L5.11} Reader (#code{owl/sexp.scm})
+			#list(style: "-")
+				#item: no #code{#;} datum comment and no datum labels #code{#0=}
+				#item: #code{#\x41} reads as the character #code{x} followed by #code{41}; there is no hex character syntax
+				#item: #code{#!} reads the rest of its line as the datum #code{(quote (hashbang "..."))}, not a comment
+				#item: #code{#n} and #code{#null} read as the empty list
+				#item: a vector literal holding a pair is an error outside quasiquote
+				#item: string escapes are #code{\a}, #code{\b}, #code{\t}, #code{\n}, #code{\r}, #code{\xHH;}, #code{\"}, #code{\\}, #code{\|}, and #code{\} followed by white space, which is skipped with that white space
+		#item: #strong{L5.12} A top-level #code{define} may redefine a name (#code{owl/repl.scm}); the core forbids it (L2.6)
+		#item
+			#strong{L5.13} #code{(scheme char)}, #code{(scheme lazy)}, #code{(scheme inexact)}, #code{(scheme file)},
+			#code{(scheme eval)}, #code{(scheme repl)} and #code{(scheme load)} do not exist; #code{scheme/} has
+			#code{base}, #code{case-lambda}, #code{complex}, #code{cxr}, #code{process-context}, #code{read},
+			#code{time} and #code{write}
+		#item
+			#strong{L5.14} #code{ol -r FILE ARG ...} calls the last value of #code{FILE} with the list
+			#code{("ol" ARG ...)}; its result is the exit status (#code{owl/ol.scm})
+
+#section{Check}
+	#list(style: "-")
+		#item
+			#strong{L6.1} #code{tools/purity.scm} reads each file with the reader of L1 and rejects the names of L3 and
+			driver calls outside #code{main}; quoted data is not code
+		#item
+			#strong{L6.2} It is syntactic: code produced by a macro and a removed name bound under another name are not
+			seen
+
+#section{Open}
+	#list(style: "-")
+		#item: #strong{LD1} Whether #code{;} stays a comment and whether a tab after #code{#} starts one (ED7)
+		#item: #strong{LD2} The effect monad of L4.4: its operations and how a driver runs it; settled with #code{ya-elab}
+		#item
+			#strong{LD3} Whether the core needs a way to catch an error, or every error is a value from the start
+			(ELABORATOR.md E7.1)
+		#item: #strong{LD4} The exact list of Owl libraries and names in the core (L2.7)
