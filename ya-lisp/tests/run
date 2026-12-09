@@ -12,6 +12,9 @@ dir=tmp/tests
 rm -rf "$dir" # don't want old files screwing up tests
 mkdir -p "$dir"
 cp -R tests/lib "$dir/lib"
+# a runtime library no program may import, loaded from source by a test of its internals
+mkdir -p "$dir/owl"
+cp owl/intern.scm "$dir/owl/intern.scm"
 LOG=$dir/units.out
 
 printf "Running tests/ against %s: " "$*"
