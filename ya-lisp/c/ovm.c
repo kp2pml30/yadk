@@ -12,7 +12,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "ovm.h"
+#include "ext.h"
 
 _Static_assert(sizeof(word) == 8, "headers keep sizes up to MAXOBJ only in 64 bits");
 
@@ -361,6 +361,67 @@ static word prim_sys(word op, word a, word b) {
    }
 }
 
+/*** Declared C Functions ***/
+
+const char *ext_error;
+word ext_culprit;
+
+word ext_cons(word a, word d) {
+   return cons(a, d);
+}
+
+word ext_string(const char *s) {
+   size_t len = strlen(s);
+   word str = mkraw(TSTRING, len);
+   memcpy((byte *)str + W, s, len);
+   return str;
+}
+
+word ext_fail(const char *error, word culprit) {
+   ext_error = error;
+   ext_culprit = culprit;
+   return 0;
+}
+
+/* entry i → (name arity) | #false */
+word ext_describe(const word *args) {
+   word i = immval(args[0]);
+   return i < nexts ? cons(ext_string(exts[i].name), cons(F(exts[i].arity), INULL)) : IFALSE;
+}
+
+static int ext_kind(byte kind, word x) {
+   if (kind == K_ANY)
+      return 1;
+   if (kind == K_FIX)
+      return fixnump(x);
+   if (kind == K_LIST) {
+      while (pairp(x))
+         x = G(x, 2);
+      return x == INULL;
+   }
+   return udp(x, kind - K_UD);
+}
+
+/* (ext id a b c) → the result, or 0 with msg the error and *culprit its value */
+static word ext_call(word id, const word *args, char *msg, size_t len, word *culprit) {
+   const struct ext *e = exts + immval(id);
+   for (uint i = 0; i < e->arity; i++) {
+      byte k = e->kinds[i];
+      if (!ext_kind(k, args[i])) {
+         snprintf(msg, len, "%s: argument %u is not %s%s", e->name, i + 1, k == K_FIX ? "a fixnum" : k == K_LIST ? "a list" : "a ",
+            k >= K_UD ? ext_tags[k - K_UD] : "");
+         *culprit = args[i];
+         return 0;
+      }
+   }
+   word res = e->fn(args);
+   if (!res) {
+      snprintf(msg, len, "%s: %s", e->name, ext_error);
+      *culprit = ext_culprit;
+   }
+   return res;
+}
+
 /*** The Interpreter ***/
 
 static word vm(word *ob, word arg) {
@@ -643,6 +704,16 @@ apply: /* apply something at ob to values in regs */
             memcpy(t + 3, R, (acc + 3) * W);
             error(60, ob, t);
          }
+      case 62: { /* ext id a b c r: declared C function id, see ext.h */
+         char msg[160];
+         word res, culprit = A0;
+         assert(fixnump(A0) && immval(A0) < nexts, A0, 62);
+         ROOM(exts[immval(A0)].room + sizeof msg / W + 2);
+         res = ext_call(A0, (word[]){ A1, A2, A3 }, msg, sizeof msg, &culprit);
+         if (!res)
+            error(62, ext_string(msg), culprit);
+         A4 = res;
+         NEXT(5); }
       case 63: /* sys-prim op a b c r */
          if (A0 == F(3)) { /* read-file path → bvec | #f | #t when longer than MAXPAYL */
             const char *path = cstring(A1);

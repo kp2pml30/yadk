@@ -1,20 +1,22 @@
 .POSIX:
 
 CFLAGS = -std=c23 -O2
+VM = c/ovm.c c/store.c
+HEADERS = c/ovm.h c/ext.h
 
 all: bin/ya-lisp
 
 # loads the image named by its first argument
-bin/vm: c/ovm.c c/ovm.h
-	$(CC) $(CFLAGS) -o $@ c/ovm.c
+bin/vm: $(VM) $(HEADERS)
+	$(CC) $(CFLAGS) -o $@ $(VM)
 
 # compiles itself until a fixed point
-fasl/ol.fasl: bin/vm bin/fixpoint.sh fasl/init.fasl ol.scm owl/*.scm owl/*/*.scm scheme/*.scm ya/*.scm
+fasl/ol.fasl: bin/vm bin/fixpoint.sh fasl/init.fasl ol.scm owl/*.scm owl/*/*.scm scheme/*.scm ya/*.scm ya/*/*.scm
 	sh bin/fixpoint.sh fasl/init.fasl $@
 
 # the VM with the image embedded; the path is relative to c/
-bin/ya-lisp: c/ovm.c c/ovm.h fasl/ol.fasl
-	$(CC) $(CFLAGS) -DYA_IMAGE='"../fasl/ol.fasl"' -o $@ c/ovm.c
+bin/ya-lisp: $(VM) $(HEADERS) fasl/ol.fasl
+	$(CC) $(CFLAGS) -DYA_IMAGE='"../fasl/ol.fasl"' -o $@ $(VM)
 
 test: bin/ya-lisp
 	sh tests/run bin/ya-lisp

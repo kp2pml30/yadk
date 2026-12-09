@@ -123,6 +123,7 @@ or other formats.
                   (ilist #\# #\[ (render (tuple->list obj) (cons #\] tl))))
 
                ((port? obj) (ilist #\# #\[ #\f #\d #\space (render (port->fd obj) (cons #\] tl))))
+               ((userdata? obj) (render "#<userdata>" tl))
                ((eof-object? obj) (ilist #\( #\e #\o #\f #\- #\o #\b #\j #\e #\c #\t #\) tl))
 
                (else
@@ -237,6 +238,7 @@ or other formats.
                         (λ (sh) (pair #\] (k sh))))))
 
                ((port? obj)   (render obj (λ () (k sh))))
+               ((userdata? obj) (render obj (λ () (k sh))))
                ((eof-object? obj) (render obj (λ () (k sh))))
 
                (else

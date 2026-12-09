@@ -1,0 +1,132 @@
+#| doc
+Term Stores
+
+A term store holds hash-consed terms, metavariables and definitions, and
+unifies terms with definition unfolding. Two stores implement this interface:
+the C store, which `main` gets as `(sys-store sys)`, and the reference of
+`(ya store reference)` in plain ya-lisp, slow but needing no C. Code that takes
+a store as a parameter runs on either.
+
+A store is a record of procedures, called as `((store-unify s) st a b)`. Each
+takes a state `st`; those that change it return a new one, and only the newest
+may be used: the C store rejects an older one, the reference cannot tell.
+
+A term is the same value for the same term (`eq?`, an ff key). It is one of
+
+- `app`: a fixnum head, naming a term constant or a definition, and arguments
+- `lvar` i: a rigid variable, equal only to itself
+- `meta` i: a metavariable, made by `fresh` and bound by `unify`
+- `formal` i: parameter i of a template (a definition body, an axiom statement)
+
+```
+(start) → st                  an empty store; the C store has 1, so earlier states and terms die
+(app st head terms) → t st
+(lvar st i) → t st
+(formal st i) → t st
+(view st t) → kind x terms    kind app, lvar, meta or formal; x the head or the index
+(deref st t) → t              t, or what its metavariable is bound to, repeatedly
+(instance st t terms) → t st  formal i replaced by the i-th of terms
+(resolve st t) → t st         bound metavariables replaced, recursively
+(define st head t) → st       an app of head unfolds to t with its arguments as the formals
+(fresh st) → meta st
+(unify st a b) → result st    #true, or (clash x y), (occurs meta t) or (fuel)
+(checkpoint st) → mark st
+(rollback st mark) → st       what was made since mark is gone, mark and later marks too
+(commit st mark) → st         mark and later marks dropped, the changes kept
+(set-fuel st n) → st          unify may take n more steps
+(stats st) → (steps unfolds metas terms)
+```
+
+`unify` keeps a stack of pairs, starting with `(a b)`. It takes a step per pair
+popped: out of fuel, it fails; it dereferences both sides; equal sides are
+done; a metavariable on the left, else on the right, is bound to the other
+side unless it occurs there; apps with the same head and arity push their
+argument pairs to go left to right; otherwise the side whose head was defined
+later unfolds, or the side that has a definition; otherwise the pair clashes.
+On failure the bindings are as before the call; terms made by unfolding stay,
+the fuel spent stays spent, and `x`, `y` are the pair that failed.
+|#
+
+(define-library (ya store)
+
+	(export
+		make-store store?
+		store-start store-app store-lvar store-formal store-view store-deref store-instance
+		store-resolve store-define store-fresh store-unify store-checkpoint store-rollback
+		store-commit store-set-fuel store-stats
+		c-store)          # ff of the declared C functions → the C store
+
+	(import
+		(owl core)
+		(owl list)
+		(owl list-extra)
+		(owl ff)
+		(owl math)
+		(only (owl syscall) error))
+
+	(begin
+
+		(define-record-type store
+			(make-store start app lvar formal view deref instance resolve def fresh unify
+				checkpoint rollback commit set-fuel stats)
+			store?
+			(start store-start)
+			(app store-app)
+			(lvar store-lvar)
+			(formal store-formal)
+			(view store-view)
+			(deref store-deref)
+			(instance store-instance)
+			(resolve store-resolve)
+			(def store-define)
+			(fresh store-fresh)
+			(unify store-unify)
+			(checkpoint store-checkpoint)
+			(rollback store-rollback)
+			(commit store-commit)
+			(set-fuel store-set-fuel)
+			(stats store-stats))
+
+		(define kinds '(app lvar meta formal))
+		(define failures '(#false clash occurs fuel))
+		(define digit 16777216) # the C store's numbers come as 24-bit halves
+
+		# (hi lo ...) → (number ...)
+		(define (join halves)
+			(if (null? halves)
+				#n
+				(cons (+ (* (car halves) digit) (cadr halves)) (join (cddr halves)))))
+
+		(define (c-store fns)
+			(define (fn name)
+				(or (get fns name #false) (error "no declared function" name)))
+			(lets ((app (fn 'store-app)) (lvar (fn 'store-lvar)) (formal (fn 'store-formal))
+						(view (fn 'store-view)) (instance (fn 'store-instance)) (resolve (fn 'store-resolve))
+						(fresh (fn 'store-fresh)) (unify (fn 'store-unify)) (checkpoint (fn 'store-checkpoint))
+						(set-fuel (fn 'store-set-fuel)) (stats (fn 'store-stats)))
+				(make-store
+					(fn 'store-start)
+					(λ (st head args) (values (app st head args) st))
+					(λ (st i) (values (lvar st i) st))
+					(λ (st i) (values (formal st i) st))
+					(λ (st t)
+						(let ((v (view st t)))
+							(values (list-ref kinds (car v)) (cadr v) (cddr v))))
+					(fn 'store-deref)
+					(λ (st t args) (values (instance st t args) st))
+					(λ (st t) (values (resolve st t) st))
+					(fn 'store-define)
+					(λ (st) (let ((r (fresh st))) (values (car r) (cdr r))))
+					(λ (st a b)
+						(let ((r (unify st a b)))
+							(values
+								(if (eq? (car r) #true) #true (cons (list-ref failures (caar r)) (cdar r)))
+								(cdr r))))
+					(λ (st) (let ((r (checkpoint st))) (values (car r) (cdr r))))
+					(fn 'store-rollback)
+					(fn 'store-commit)
+					(λ (st n)
+						(if (and (integer? n) (<= 0 n) (< n (* digit digit)))
+							(set-fuel st (quotient n digit) (remainder n digit))
+							(error "store-set-fuel: not a fuel amount:" n)))
+					(λ (st) (join (stats st))))))))

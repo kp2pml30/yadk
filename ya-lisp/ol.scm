@@ -58,7 +58,8 @@ accidental dependencies.
    (owl port)
    (prefix (owl io) io-)
    (owl toplevel)
-   (ya sys))
+   (ya sys)
+   (ya store reference))
 (define *features*
    '(ya-lisp owl-lisp r7rs exact-closed ratios exact-complex full-unicode immutable unix))
 
@@ -71,13 +72,13 @@ accidental dependencies.
      (owl sexp) (owl sort) (owl string) (owl symbol) (owl syntax-rules) (owl toplevel) (owl tuple)
      (owl unicode) (owl vector)
      (scheme base) (scheme case-lambda) (scheme complex) (scheme cxr)
-     (ya sys)))
+     (ya sys) (ya store) (ya store reference)))
 
-# Names user code does not get: the system primitive, the runtime, the sys constructor and making
+# Names user code does not get: the system primitive, declared C functions, the runtime, the sys constructor and making
 # raw objects or procedures of any type. ref, mkt, bind and the like stay, as the macros of (owl core)
 # expand to them by name; the compiler refuses mkt of code and procedures.
 (define hidden-names
-   '(primops sys sys-prim run make-sys raw listuple create-type))
+   '(primops sys sys-prim ext run make-sys raw listuple create-type))
 
 (define (visible env)
    (env-fold

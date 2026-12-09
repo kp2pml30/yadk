@@ -22,7 +22,7 @@
       type-int-
       type-record
 
-      immediate? allocated? raw? record?
+      immediate? allocated? raw? record? userdata?
 
       partial pipe piper if-lets # -> would be better as |
 
@@ -40,6 +40,7 @@
       type-symbol
       type-const
       type-port
+      type-userdata
       type-string
       type-string-wide
       type-string-dispatch
@@ -52,6 +53,7 @@
       special-bind-primop?
       # primop wrapper functions
       run
+      ext
       bind
       mkt
 
@@ -474,11 +476,14 @@
       (define type-complex          43) # 3 free below
       (define type-const            13) # old type-null, moved from 1, clashing with pairs
       (define type-port             12)
+      (define type-userdata         14) # see TUSER in c/ext.h
 
 
       # records could be removed
 
       (define (record? x) (eq? type-record (type x)))
+
+      (define (userdata? x) (eq? type-userdata (type x)))
 
       # (_record-values record name (constructor fieldname ...) pred (field accessor) ...) → the values
       # bound by define-record-type
@@ -495,7 +500,7 @@
                (values tag mk pred . tail))
             ((_record-values emit tag mk pred (x ... (field accessor)) fields tail)
                # next must cons accessor of field to tail, so need to lookup its position
-               (_record-values find tag mk pred (x ...) fields tail field fields (2 3 4 5 6 7 8 9 10 11 12 13 14 15 16)))
+               (_record-values find tag mk pred (x ...) fields tail field fields (2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)))
             ((_record-values find tag mk pred left fields tail key (key . rest) (pos . poss))
                (_record-values emit tag mk pred left fields ((C ref pos) . tail)))
             ((_record-values find tag mk pred left fields tail key (x . rest) (pos . poss))
@@ -580,6 +585,7 @@
       (define cdr         (func '(2 169 4 5 24 5)))
       (define cons        (func '(3 51 4 5 6 24 6)))
       (define sys-prim    (func '(5 63 4 5 6 7 8 24 8)))
+      (define ext         (func '(5 62 4 5 6 7 8 24 8)))
       (define sys         (func '(4 27 4 5 6 7 24 7)))
       (define size        (func '(2 36 4 5 24 5)))
       (define sizeb       (func '(2 28 4 5 24 5)))
@@ -652,7 +658,8 @@
             (tuple 'fxqr         26 3 3 fxqr)  # (fxdiv ah al b) -> qh ql r
             (tuple 'fx*          39 2 2 fx*)   # (fx* a b)      ;; 2 out
             (tuple 'fx>>         58 2 2 fx>>)   # (fx>> a b) -> hi lo, lo are the lost bits
-            (tuple 'sys-prim     63 4 1 sys-prim)))
+            (tuple 'sys-prim     63 4 1 sys-prim)
+            (tuple 'ext          62 4 1 ext))) # (ext id a b c): declared C function id, c/ext.h
 
       # warning: O(n)
       (define (opcode->primop op)

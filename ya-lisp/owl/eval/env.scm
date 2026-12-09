@@ -292,6 +292,10 @@ defines operations on the environment structure used by the compiler.
                "fxqr: division by zero")
             ((58)
                (str "fx>>: shift by more than 24 bits: " (bounded-render a)))
+            ((62)
+               (if (string? a)
+                  (str a ": " (bounded-render b))
+                  (str "ext: no declared function " (bounded-render a))))
             ((256)
                (str "unimplemented opcode " a))
             (else
