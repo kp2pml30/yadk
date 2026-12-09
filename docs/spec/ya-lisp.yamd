@@ -34,8 +34,12 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 				#item: it cannot contain #code{"}; a missing closing #code{"} is a read error
 		#item
 			#strong{L1.3} Comment (ADR17): #code{#} followed by a space or by the end of a line, running to the end of
-			that line; the end of a line is a newline, a carriage return or the end of input
-		#item: #strong{L1.4} #code{;} comments and #code{#| ... |#} block comments stay (LD1)
+			that line; the end of a line is a newline, a carriage return or the end of input. It needs no white space
+			before it: #code{foo# x} reads #code{foo}, then a comment
+		#item
+			#strong{L1.4} #code{;} comments and #code{#| ... |#} block comments stay as in Owl (LD1): a #code{;} comment
+			ends only at a newline, so a lone carriage return does not end it, and one at the end of input with no newline
+			is a read error (L5.11)
 		#item: #strong{L1.5} A tab after #code{#} does not start a comment, so #code{#} followed by a tab is a read error (LD1)
 		#item
 			#strong{L1.6} Nothing else changes: #code{#t}, #code{#f}, #code{#true}, #code{#false}, #code{#\a},
@@ -66,7 +70,7 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 		#item
 			#strong{L2.7} Owl libraries whose exports are functions of their arguments, such as #code{(owl list)},
 			#code{(owl list-extra)}, #code{(owl ff)}, #code{(owl string)}, #code{(owl sort)}, #code{(owl lazy)}
-			without #code{delay} and #code{force}; which ones exactly is LD4
+			without #code{delay} and #code{force}; a program imports only the libraries on the allowlist of L6.2 (LD4)
 
 #section{Removed}
 	#list(style: "-")
@@ -95,10 +99,10 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 			cells out of threads
 		#item
 			#strong{L3.9} Ports and the outside world, except the driver procedures of L4: every procedure taking or
-			returning a port; #code{(scheme file)}, #code{(scheme read)}, #code{(scheme write)}, #code{(scheme time)},
-			#code{(scheme process-context)}; Owl's #code{(owl io)}, #code{(owl port)}, #code{(owl sys)},
-			#code{(owl os)}, #code{(owl time)}, #code{(owl readline)}, #code{(owl terminal)}, #code{(owl syscall)} but
-			#code{error}, #code{(owl eval)}, #code{(owl repl)}; the top level's #code{read}, #code{read-ll},
+			returning a port, and every library not on the allowlist of L6.2, among them #code{(scheme file)},
+			#code{(scheme read)}, #code{(scheme write)}, #code{(scheme time)}, #code{(scheme process-context)}, Owl's
+			#code{(owl io)}, #code{(owl port)}, #code{(owl sys)}, #code{(owl os)}, #code{(owl time)}, #code{(owl thread)},
+			#code{(owl syscall)}, #code{(owl variable)}, #code{(owl eval)}; the top level's #code{read}, #code{read-ll},
 			#code{suspend}, #code{date} (it reads the clock) and #code{define*} (it prints)
 		#item
 			#strong{L3.10} Procedural macros: Owl's #code{_define-macro}; #code{define-syntax} with anything but
@@ -112,14 +116,15 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 #section{Effects}
 	#list(style: "-")
 		#item
-			#strong{L4.1} A program has 1 top-level definition #code{main}. Its body, and nothing else, may call the
-			driver procedures of L4.2; every other expression of the program, including the procedures #code{main}
-			calls, is pure
+			#strong{L4.1} A program has 1 top-level definition #code{main}. The rule is lexical: a driver procedure of
+			L4.2 may be called anywhere in the text of #code{main}'s body, including inside a #code{lambda} written there,
+			such as #code{(for-each (lambda (a) (print a)) args)}; it is called nowhere else, so every procedure defined
+			outside #code{main} is pure
 		#item
 			#strong{L4.2} Driver procedures, listed in #code{tools/purity.scm} and exported by
 			#code{(tools driver)} (#code{tools/driver.scm})
 			#list(style: "-")
-				#item: #code{(read-file-string path)}: the whole file as a string; #code{#false} when it cannot be read or is not UTF-8
+				#item: #code{(read-file-string path)}: the whole file as a string; #code{#false} when it cannot be read or is not strict UTF-8
 				#item: #code{(write-file-string path text)}: writes #code{text} to the file; #code{#false} on failure
 				#item: #code{(print x)}: Owl's #code{print}, #code{x} as by #code{display} and a newline on stdout
 				#item: #code{(print-error x)}: the same on stderr
@@ -182,6 +187,7 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 				#item: #code{#!} reads the rest of its line as the datum #code{(quote (hashbang "..."))}, not a comment
 				#item: #code{#n} and #code{#null} read as the empty list
 				#item: a vector literal holding a pair is an error outside quasiquote
+				#item: a #code{;} comment needs a newline after it: #code{1 ; c} at the end of input is a read error
 				#item: string escapes are #code{\a}, #code{\b}, #code{\t}, #code{\n}, #code{\r}, #code{\xHH;}, #code{\"}, #code{\\}, #code{\|}, and #code{\} followed by white space, which is skipped with that white space
 		#item: #strong{L5.12} A top-level #code{define} may redefine a name (#code{owl/repl.scm}); the core forbids it (L2.6)
 		#item
@@ -192,6 +198,15 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 		#item
 			#strong{L5.14} Owl's own program convention, a last value that is a procedure of the command line run by
 			#code{ya-lisp -r FILE ARG ...} with its result as exit status (#code{owl/ol.scm}), is not the one of L4.4
+		#item
+			#strong{L5.15} #code{string->number} takes no prefix: #code{(string->number "#x10")} is #code{#false}, the
+			radix goes in its second argument (#code{scheme/base.scm}, #code{list->number} in #code{owl/sexp.scm})
+		#item
+			#strong{L5.16} #code{string->list} and #code{vector->list} take 1 argument, no start and end
+			(#code{owl/string.scm}, #code{owl/vector.scm})
+		#item
+			#strong{L5.17} #code{define-values} takes a proper list of names; dotted formals such as #code{(a . b)} fail
+			to expand (#code{owl/core.scm})
 
 #section{Check}
 	#list(style: "-")
@@ -200,14 +215,20 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 			#code{file:line: form: reason}, exiting nonzero, for
 			#list(style: "-")
 				#item: a name of L3 or any name ending in #code{!}, used or imported
-				#item: an import of a removed library of L3
+				#item: an import of a library not on the allowlist of L6.2
 				#item: #code{define-syntax} with anything but #code{syntax-rules}
 				#item: a driver procedure outside the body of #code{main}, or not in operator position (L4.3)
 				#item: a top-level name defined twice (L2.6)
-		#item: #strong{L6.2} Quoted data is not code; inside quasiquote only what is unquoted is
 		#item
-			#strong{L6.3} It is syntactic: code produced by a macro, a removed procedure reached under another name, and
-			a local binding that shadows a removed name are not told apart
+			#strong{L6.2} Imports: only libraries on an allowlist in #code{tools/purity.scm} may be imported; names
+			imported through #code{prefix} or #code{rename} are resolved, so a removed name or a driver procedure cannot
+			hide behind them
+		#item
+			#strong{L6.3} Quoted data is not code; inside quasiquote only what is unquoted is; in #code{syntax-rules} the
+			patterns are not code and the templates are
+		#item
+			#strong{L6.4} It is syntactic: code produced by a macro, a removed procedure reached under another name at run
+			time, and a local binding that shadows a removed name are not told apart
 
 #section{Open}
 	#list(style: "-")
@@ -216,4 +237,4 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 		#item
 			#strong{LD3} Whether the core needs a way to catch an error, or every error is a value from the start
 			(ELABORATOR.md E7.1)
-		#item: #strong{LD4} The exact list of Owl libraries and names in the core (L2.7)
+		#item: #strong{LD4} Which libraries the allowlist of L6.2 grows to (L2.7)
