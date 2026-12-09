@@ -71,19 +71,23 @@
 
 (define (nth-term w i) (list-ref (w-pool w) i))
 
+# the result of a step that made term t: the term itself as a DAG, so the stores are compared on it
+(define (made kind w t)
+	(values (cons kind (export w (list t))) (add-term w t)))
+
 # 1 step on a world with the random choices of r; → result world
 (define (step w op r)
 	(lets ((S (w-store w)) (st (w-state w)) (pool (w-pool w)) (n (length pool)))
 		(case op
 			((fresh)
 				(lets ((m st ((store-fresh S) st)))
-					(values 'fresh (add-term (with-state w st) m))))
+					(made 'fresh (with-state w st) m)))
 			((app)
 				(lets ((h r (choose r (map car arities)))
 							(args (let loop ((k (cdr (assq h arities))) (r r) (out #n))
 									(if (eq? k 0) out (lets ((i r (pick r n))) (loop (- k 1) r (cons (nth-term w i) out))))))
 							(t st ((store-app S) st h args)))
-					(values 'app (add-term (with-state w st) t))))
+					(made 'app (with-state w st) t)))
 			((unify)
 				(lets ((i r (pick r n)) (j r (pick r n))
 							(res st ((store-unify S) st (nth-term w i) (nth-term w j)))
@@ -103,7 +107,7 @@
 							(f st ((store-formal S) st 0))
 							(g st ((store-app S) st 3 (list f (nth-term w i))))
 							(t st ((store-instance S) st g (list (nth-term w j)))))
-					(values 'instance (add-term (with-state w st) t))))
+					(made 'instance (with-state w st) t)))
 			((checkpoint)
 				(lets ((k st ((store-checkpoint S) st)))
 					(values 'checkpoint (list S st pool (cons (cons k n) (w-marks w))))))
