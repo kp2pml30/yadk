@@ -52,3 +52,10 @@ Brief: `.local/roadmap/tasks/R3.1.3-P2.md`. `stagefe.py` stages R2.2-zf.1b and R
 - 2026-12-10 P3b: `logs/b-source.log` verifies `fgxm_trace` and its stale-heap return control independently (`-W -s` and stock `mm0-c`, exit 0)
 - 2026-12-10 P3b: after P3a's store proof landed, `logs/b-6.log` records the full `p3.mm1` strict normal compile, exit 0, no warnings; 3 sorts, 1,211 terms/definitions and 5,581 axioms/theorems
 - 2026-12-10 P3b: full `MC_CPU=7 bash check.sh` prints `OK`; normal/stripped P3 certificates accepted by stock `mm0-c`, all 7 mutations rejected on both. Full P1–P3 gate 167.936 s, 6,735,300 KiB peak RSS (`logs/b-gate-3.log`)
+
+## P3c Review Findings
+
+- 2026-12-10 P3c: isolated staging regressions reproduced silent repair in both stages, acceptance of a retired output, and unchecked transitive imports in both root formats (`logs/c-stage-red.log`); the staged-set and closure checks reject all 5 cases (`logs/c-stage-green.log`)
+- 2026-12-10 P3c: `controls3.py` pins the bodies of `fg_hr` and `fe_hinit`; the P3b normal and stripped certificates rejected all 3 new mutations at the intended definitions (exit 255, `logs/c-controls-green.log`). P3b's handoff now records the stronger host premise
+- 2026-12-10 P3c: `fg2_trace` traps on the caller's reload-dependent bounds check; stale and swapped stores give normal returns from the same continuation. `fg2_exit` constructs a compiled bit-1 exit. The integrated strict normal compile passed (47.246 s, peak RSS 7,305,052 KiB) and stock `mm0-c` accepted the joined spec
+- 2026-12-10 P3c: review confirmed 229/226 paths in the actual proof/interface closures and 335 matching staged outputs. Added a regression for trailing import comments; full final CPU-6 `check.sh` printed `OK` in 216.686 s, peak RSS 7,305,124 KiB. Both certificates accepted the original and rejected all 11 P3 mutations (`logs/c-gate-final.log`)

@@ -5,3 +5,4 @@ import "fg/bnd.mm1";
 import "fg/xre.mm1";
 import "fg/term.mm1";
 import "fg/xexit.mm1";
+import "fg/xmem2.mm1";

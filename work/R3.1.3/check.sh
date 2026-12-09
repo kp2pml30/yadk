@@ -6,8 +6,9 @@ export PYTHONDONTWRITEBYTECODE=1
 T=../../tools/bin
 CPU=${MC_CPU:-6}
 rm -rf build && mkdir -p build
-# The R2.3.2b core, staged from pinned producer bytes, with irDefs/irCat/irTsem overridden by yair/
-python3 -B stage.py
+# Stage both producer sets and audit the P3 proof and interface closures before compiling.
+python3 -B test_stagefe.py
+python3 -B stagefe.py
 if grep -rnw 'sorry' --include='*.mm1' stage yair; then exit 1; fi
 if grep -nE '^(axiom|term|sort) ' yair/*.mm1; then exit 1; fi
 for f in yair/*.mm1; do python3 -B mkmm0.py "$f" "build/iface.mm0"; cmp -s build/iface.mm0 "${f%1}0" || { echo "stale interface ${f%1}0" >&2; exit 1; }; done
@@ -33,7 +34,6 @@ for f in build/controls/*.flat.mm0; do
 done
 sha256sum build/verified{.mmb,.s.mmb,.flat.mm0} > build/verified.sha256
 # P2: R2.2-zf.1b and R3.1.2's frontend staged on this core, fe/ overrides and the byte templates, root p2.mm1
-python3 -B stagefe.py
 python3 -B asm.py fe/defs.mm1
 own=(fe/*.mm1 p2.mm1)
 if grep -nw 'sorry' "${own[@]}"; then exit 1; fi
@@ -60,7 +60,7 @@ for f in build/controls2/*.flat.mm0; do
   echo "Rejected $name (mm0-c exit 255, both certificates)"
 done
 sha256sum build/p2{.mmb,.s.mmb,.flat.mm0} > build/p2.sha256
-# P3: general simulation and the store/call/return/load fixture
+# P3: general simulation and both caller- and callee-write fixtures
 own=(fg/*.mm1 p3.mm1)
 if grep -nw 'sorry' "${own[@]}"; then exit 1; fi
 if grep -nE '^(axiom|term|sort) ' "${own[@]}"; then exit 1; fi
@@ -72,8 +72,8 @@ for mode in normal stripped; do
 done
 for f in fg/*.mm1; do python3 -B mkmm0.py "$f" build/iface.mm0; cmp -s build/iface.mm0 "${f%1}0" || { echo "stale interface ${f%1}0" >&2; exit 1; }; done
 python3 -B mkmm0.py p3.mm1 build/iface.mm0
-sed 's|^import "|import "../|' build/iface.mm0 > build/p3.mm0
-"$T/mm0-rs" join build/p3.mm0 build/p3.flat.mm0
+cmp -s build/iface.mm0 p3.mm0 || { echo 'stale interface p3.mm0' >&2; exit 1; }
+"$T/mm0-rs" join p3.mm0 build/p3.flat.mm0
 python3 -B controls3.py
 for c in build/p3{,.s}.mmb; do
   python3 -B rss.py "mm0-c $(basename "$c")" - "$T/mm0-c" "$c" < build/p3.flat.mm0

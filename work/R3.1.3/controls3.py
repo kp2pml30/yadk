@@ -42,7 +42,13 @@ mutate('hit-at-limit', 'fe_rLoadHit', ('ws_w64 Z -> paLT E Z ->', 'ws_w64 Z -> p
 mutate('miss-before-limit', 'fe_rLoadMiss', ('~ paLT E Z', '~ paLT (ms E) Z'))
 mutate('table-write-changes-byte', 'fe_upHb', ('fe_hb d Q B', 'fe_hb d Q (ms B)'))
 mutate('helper-drops-heap-frame', 'fg_same', (' /\\ fem_msame w e', ''), kind='def')
+shape = 'fe_heap (fe_hz M) w'
+for label, name, byte in [('hr', 'fg_hr', '(ws_at Mem i)'), ('hinit', 'fe_hinit', '(fe_hval M i)')]:
+    relation = rf'$ {shape} /\ A. i (word_below (fe_hz M) i -> fe_hb w i {byte}) $'
+    mutate(f'{label}-shape-only', name, (relation, f'$ {shape} $'), kind='def')
+mutate('hr-zero', 'fg_hr', ('(ws_at Mem i)', 'mz'), kind='def')
 mutate('store-operands', 'fe_rStoreHit', ('fe_cl w fe_hOS SP1 Vw', 'fe_cl w fe_hOS SP2 Vw'),
        ('fe_cl w fe_hOS SP2 Xw', 'fe_cl w fe_hOS SP1 Xw'))
 mutate('helper-exits-zero', 'fgxm_exit', ('bit = u1', 'bit = mz'))
+mutate('callee-write-exits-zero', 'fg2_exit', ('bit = u1', 'bit = mz'))
 mutate('wrong-exit-bit', 'fe_termGen', ('bit = u1 /\\ fe_wTrap', 'bit = mz /\\ fe_wTrap'))

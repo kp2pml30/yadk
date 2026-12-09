@@ -1,0 +1,68 @@
+import "xmem2Defs.mm1";
+import "xmemTy.mm1";
+
+def fg2_r3: class = $ fgxm_row fgxm_call ws_xI32 fgxm_one ws_tCall fgxm_one fgxm_load bytes_empty ws_xI32 fgxm_one fg2_help $;
+def fg2_r5: class = $ fgxm_row fg2_ret bytes_empty fgxm_one ws_tC32 mz mz bytes_empty ws_xI32 fgxm_one mz $;
+def fg2_r6: class = $ fgxm_row fg2_store fgxm_pairI fgxm_two ws_tStore ws_dtArg fg2_ret bytes_empty bytes_empty fgxm_one mz $;
+def fg2_r7: class = $ fgxm_row fg2_val ws_xI32 fgxm_two ws_tC32 u1 fg2_store ws_xI32 fgxm_pairI fgxm_two mz $;
+def fg2_r8: class = $ fgxm_row fg2_body bytes_empty fgxm_two ws_tC32 mz fg2_val bytes_empty ws_xI32 fgxm_two mz $;
+def fg2_rows: class = $ seq_cons fgxm_r0 (seq_cons fgxm_r1 (seq_cons fgxm_r2 (seq_cons fg2_r3 (seq_cons fgxm_r4
+  (seq_cons fg2_r5 (seq_cons fg2_r6 (seq_cons fg2_r7 (seq_cons fg2_r8 bytes_empty)))))))) $;
+
+theorem fg2_seqD: $ seq_of fg2_rows fgxm_nine seq_univ $ = (fgxm-seq 'fg2_rows);
+do {
+  (def (fg2-n i) (fgxm-nth 'fg2_rows i))
+  (def (fg2-simple i j ta tk op p peak) (list 'ws_rowOkI (list 'ws_ruleSimpleI ta 'ws_xTys1 tk
+    (fgxm-or 16 op p) (list 'ws_beforeI (fg2-n j) (ws-xlt j i) 'ws_fstPr) peak)))
+  (def fg2-zeroW '(ian pZeroNat wasm_zeroLt32))
+  (def (fg2-okRow i) (match i
+    [0 '(ws_rowOkI (iani (iani (iani ws_xTys1 ws_xTys1) ws_xTys0) (orl @ orl @ orl @ orl @ orl @ ian (ian mEqId mEqId) (Teqcom ws_xLenI))))]
+    [1 (fg2-simple 1 0 'ws_xTys1 'ws_xTys0 14 (fgxm-mem 'fgxm_lastW) 'ws_xPkI)]
+    [2 (fg2-simple 2 1 'ws_xTys1 'ws_xTys0 14 (fgxm-mem fg2-zeroW) 'ws_xPkI)]
+    [3 (fg2-simple 3 2 'ws_xTys1 'ws_xTys0 13 '(ian (ian (ian mEqId ,(fgxm-nth 'fg2_fs 1))
+      (mEqTr (Teqcom ws_xAppI) (ws_appEq (Teqcom ws_getParams) mEqId))) (mEqTr (Teqcom ws_xAppI) (ws_appEq (Teqcom ws_getResults) mEqId))) 'ws_xPkI)]
+    [4 (fg2-simple 4 3 'ws_xTys0 'ws_xTys0 0 (fgxm-const 'fgxm_oneW) 'ws_xPkE)]
+    [5 (fg2-simple 5 0 'ws_xTys0 'ws_xTys0 0 (fgxm-const fg2-zeroW) 'ws_xPkE)]
+    [6 (fg2-simple 6 5 'fgxm_tys2 'ws_xTys0 15 (fgxm-mem fg2-zeroW) 'fgxm_pk21)]
+    [7 (fg2-simple 7 6 'ws_xTys1 'ws_xTys1 0 (fgxm-const '(ian tu1 ws_u1Lt32)) 'fgxm_pk12)]
+    [8 (fg2-simple 8 7 'ws_xTys0 'ws_xTys0 0 (fgxm-const fg2-zeroW) 'fgxm_pk02)]))
+  (def (fg2-rowAt k) (list 'ws_rowOkAt 'fg2_seqD (fg2-n k) (fg2-okRow k)))
+  (def (fg2-capAt k) (list 'exp (list 'mpbird (list 'Lsyl 'fgx_capC (list 'Lmpd 'anr (list 'Lmpd 'anl (list 'La1i
+    (list 'ax_mp 'fg2_seqD (list 'ax_mp (fg2-n k) 'ws_nthAt))))))
+    (list 'La1i (list 'mpbir (list 'ws_leCong
+      (list 'mEqTr '(ws_lenEq (mEqTr (ws_fstEq ws_fstPr) ws_fstPr)) (list 'ws_lenOf (ws-xseq 'ws_xG0))) 'mEqId) (ws-xlt 1 3))))))
+};
+theorem fg2_certRows (i r: set): $ bytes_at fg2_rows i r -> ws_rowOk fg2_fs ws_xL ws_xI32 fg2_rows i r $ =
+  '(Lmpd (Lsyl anl (seq_bound fg2_seqD)) ,(fgxm-cases 8 fg2-rowAt));
+theorem fg2_cert: $ ws_cert fg2_fs ws_xL ws_xI32 fg2_rows $ = (fresh '(ian (ws_seqEx fg2_seqD) (!! ax_gen i @ !! ax_gen r fg2_certRows)));
+theorem fg2_capped: $ fg_capped fgxm_one fg2_rows $ =
+  (fresh '(!! ax_gen i @ !! ax_gen r @ Lmpd (Lsyl anl (seq_bound fg2_seqD)) ,(fgxm-cases 8 fg2-capAt)));
+theorem fg2_okMain: $ ws_funcOk fg2_fs fg2_main $ =
+  '(ws_funcOkI (ws_typedI ws_xSig1 ws_xSig1 ws_xTys0 fg2_seqD fg2_cert ,(fg2-n 4) ws_fstPr));
+theorem fg2_okHelp: $ ws_funcOk fg2_fs fg2_help $ =
+  '(ws_funcOkI (ws_typedI ws_xSig1 ws_xSig1 ws_xTys0 fg2_seqD fg2_cert ,(fg2-n 8) ws_fstPr));
+theorem fg2_seqFs: $ seq_of fg2_fs fgxm_two seq_univ $ = (fgxm-seq 'fg2_fs);
+theorem fg2_fCases (i f: set): $ bytes_at (ws_funcs fg2_mod) i f -> f = fg2_main \/ f = fg2_help $ =
+  (let ([at '(mpbid (La1i (seq_edgeCong ws_getFuncs)) Lid)])
+  (let ([cas (fn (k) (list 'exp (list 'Lsyl (if {k = 0} 'orl 'orr) (list 'Lmpd 'anr (list 'Lmpd (list 'anwl at)
+    (list 'La1i (list 'ax_mp 'fg2_seqFs (list 'ax_mp (fgxm-nth 'fg2_fs k) 'ws_nthAt))))))))])
+    (list 'Lmpd (list 'Lsyl 'anl (list 'Lsyl '(seq_bound fg2_seqFs) at)) (fgxm-cases 1 cas))));
+pub theorem fg2_valid: $ ws_valid fg2_mod $ =
+  (fresh '(iani (iani (iani (iani (mtbir (Teqeq1 ws_getFuncs) (ws_consNe ,(fgxm-set 'fg2_main))) (mpbir (ws_leCong ws_getPages mEqId) ws_xLe))
+    (ws_bytesEx ws_getData bytes_emptySeq)) (ws_seqEx (mpbir (seq_ofCong ws_getFuncs) fg2_seqFs)))
+    (!! ax_gen i @ !! ax_gen f @ Lsyl (eori (mpbird (Lsyl ws_funcOkEq (iand (La1i ws_getFuncs) Lid)) (La1i fg2_okMain))
+      (mpbird (Lsyl ws_funcOkEq (iand (La1i ws_getFuncs) Lid)) (La1i fg2_okHelp))) fg2_fCases)));
+
+do {
+  (def (fg2-der k) (fresh '(ax_mp (iani (iani fg2_cert fg2_capped) (ax_mp ,(fg2-n k) (eximi @ eximi @
+    iand (Lsyl anr anl) (mEqTrd (Lsyl ws_fstEq anr) (La1i ws_fstPr)))))
+    (fgl_fEx1 (La1i (ws_seqSet fg2_seqD)) (mpbird (Lsyl fgx_derB anr) anl)))))
+};
+theorem fg2_derMain: $ fg_der fg2_fs ws_xL ws_xI32 fgxm_one (ws_jdg ws_xG0 fgxm_addr bytes_empty ws_xI32 fgxm_one) $ = (fg2-der 4);
+theorem fg2_derHelp: $ fg_der fg2_fs ws_xL ws_xI32 fgxm_one (ws_jdg ws_xG0 fg2_body bytes_empty ws_xI32 fgxm_two) $ = (fg2-der 8);
+pub theorem fg2_deep: $ fg_deep fg2_mod (ms mz) $ =
+  (let ([one (fn (proof) (list 'mpbird (list 'bitrd (irt-app 'fgl_fDerCong
+    '(mEqTrd fgx_ltC (La1i (ws_appEq ws_getParams ws_getLocals))) '(mEqTrd fgk_resEq (La1i ws_getResults))
+    '(mEqTrd fgx_jC (La1i (ws_jdgEq (seq_consCongX ws_getResults) ws_getBody mEqId ws_getResults ws_getPeak))))
+    '(La1i (fgx_derF ws_getFuncs))) (list 'La1i proof)))])
+    (fresh '(!! ax_gen i @ !! ax_gen f @ Lsyl (eori ,(one 'fg2_derMain) ,(one 'fg2_derHelp)) fg2_fCases)));
