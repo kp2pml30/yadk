@@ -19,3 +19,6 @@ after acceptance except for its status; a later decision that changes it gets a 
 	0010-plain-names.yamd
 	0011-any-and-casts.yamd
 	0012-formula-strings.yamd
+	0013-frontend-tiers.yamd
+	0014-refinements-are-predicates.yamd
+	0015-lowering-levels.yamd

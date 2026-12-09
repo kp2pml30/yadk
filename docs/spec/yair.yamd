@@ -19,7 +19,15 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#strong{Y1.2} Checked program: every slot is filled; checking yields the MM0 theorem #code{safe p}: UB is reached
 			only through a false #code{assume}, and every block keeps its contract
-		#item: #strong{Y1.3} A verified frontend proves #code{safe (compile w)} once for all #code{w} and fills no slots (A2)
+		#item
+			#strong{Y1.3} A frontend is certifying or verified (ADR13, A2)
+			#list(style: "-")
+				#item
+					certifying: emits a checked program per source program, every slot filled; its lowering is the definition
+					of the source language
+				#item
+					verified: the source has its own semantics; #code{safe (compile w)} and refinement are proven once for
+					all #code{w}, and no slot is filled
 		#item: #strong{Y1.4} Backends consume a raw program plus #code{safe p}
 		#item
 			#strong{Y1.5} Validation comes before both layers and needs no proofs: every name is defined, every operand
@@ -216,6 +224,21 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#strong{Y8.6} NaN (Q1): #code{float_*} ops are specified through #code{choose} over the allowed bit patterns; Q1.1
 			canonicalizes right after
+		#item
+			#strong{Y8.7} Refined types: a word plus a named MM0 predicate in #code{pre}, such as #code{aligned4 a}
+			(ADR14)
+			#list(style: "-")
+				#item: alignment is asked by no core op; a language that requires it states the predicate or an #code{assume}
+				#item: address 0 is an ordinary address
+				#item
+					a fact about the value always holds, a fact about the mapped set survives a #code{store}, a fact about
+					the content survives only a #code{store} proven not to overlap (YD22)
+		#item
+			#strong{Y8.8} Backtrace: a walk over the frames the frontend keeps (Y8.2), given their layout; a frame records
+			an id of its function, since a #code{code} value has no address
+		#item
+			#strong{Y8.9} Collected heap: references are opaque values of a dialect; around a call every live reference is
+			in a table, so tables are the root set and no stack map exists (ADR15)
 
 #section{Concurrency}
 	#list(style: "-")
@@ -252,6 +275,9 @@ The core language: frontends compile into it, backends compile it into machine c
 			the transition, and per opaque type a representation
 		#item: #strong{Y10.3} The compiler correctness theorem is parametric over the dialects in use
 		#item: #strong{Y10.4} Planned: #code{int}, #code{float}, #code{thread}, #code{sys} (host and syscalls, the only source of events)
+		#item
+			#strong{Y10.5} Instead of Y10.2, a dialect may come with a proven YAIR to YAIR lowering into other dialects and
+			runtime code; no backend then knows it (ADR15). Planned this way: garbage collection
 
 #section{Linking}
 	#list(style: "-")
@@ -302,6 +328,9 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#strong{Y13.5} Opaque values: the representation is chosen by the backend; a #code{code} value is a code address
 			on native and a table index on WASM
+		#item
+			#strong{Y13.6} Planned: a lower IR before instruction selection, without memories, tables and opaque values:
+			words, pointers and what an assembly language has; a #code{code} value is a pointer there (ADR15, YD24)
 
 #section{Open}
 	#list(style: "-")
@@ -321,6 +350,8 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#strong{YD6} Memories: static only or created at run time by an op yielding a handle; growth; address space
 			layout on native
+			#list(style: "-")
+				#item: leaning: memories and tables are both created at run time
 		#item: #strong{YD7} Endianness: little only, or per memory
 		#item: #strong{YD8} Slots: theorem names only, or inline MM1
 		#item: #strong{YD9} Size of the state terms of Y5.8 for long blocks (R0.3)
@@ -338,3 +369,18 @@ The core language: frontends compile into it, backends compile it into machine c
 		#item
 			#strong{YD19} Tables: created at run time or declared only; growth; the meaning of #code{present} and
 			#code{settable} under permissions (Y9.2); access by several threads
+			#list(style: "-")
+				#item: leaning: created at run time, as memories (YD6)
+				#item
+					a table whose element type mentions the table type itself, or 2 table types mentioning each other, is
+					not settled
+		#item
+			#strong{YD22} Content facts (Y8.7) proven instead of assumed: ownership and framing in contracts, what a block
+			leaves untouched across a jump; needed for a language whose types guarantee memory safety
+		#item: #strong{YD23} Sugar attaching a predicate to a parameter, expanding into #code{pre} (ADR14)
+		#item
+			#strong{YD24} The lower IR of Y13.6: its name, values, semantics, and whether the direct YAIR to amd64 proof is
+			kept, split in 2, or redone through it
+		#item
+			#strong{YD25} Where the lowering templates of a certifying frontend live: they are the specification of its
+			language (ADR13.11), as frontend code or as YAIR-level macros

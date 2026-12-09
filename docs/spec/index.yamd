@@ -3,8 +3,8 @@
 
 #section{YADK Specification}::
 
-Foundation for proven software development: a verified compiler from WASM to native code, with every proof
-checked by MM0
+Foundation for proven software development: a compiler framework around YAIR, verified from YAIR to native code,
+with a verified WASM frontend first and every proof checked by MM0
 
 Ids are stable and referenced across documents: #code{Y*} in YAIR, #code{WF*} in the WASM frontend, #code{WB*} in the
 WASM backend, #code{ADR*} in the decision records; ids ending in #code{D} plus a number are open decisions. Bare ids
