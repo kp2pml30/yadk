@@ -1,0 +1,2 @@
+-- expect: import 2
+import "lib/missing.mm0";

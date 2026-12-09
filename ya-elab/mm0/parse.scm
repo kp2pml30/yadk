@@ -320,6 +320,20 @@
 							(else (sort-modifiers-then ts '() sort-modifiers))))
 					(bad-token ts "a statement"))))
 
+		# The declared name, for errors raised before the statement is understood
+		(define (statement-name stmt)
+			(let ((first (car stmt)) (next (if (pair? (cdr stmt)) (cadr stmt) (car stmt))))
+				(cond
+					((and (id? first 'term 'def 'axiom 'theorem 'prefix 'infixl 'infixr 'notation 'coercion) (id? next))
+						(tok-value next))
+					((id? first 'pure 'strict 'provable 'free 'sort)
+						(let loop ((ts stmt))
+							(cond
+								((or (null? ts) (null? (cdr ts))) #f)
+								((and (id? (car ts) 'sort) (id? (cadr ts))) (tok-value (cadr ts)))
+								(else (loop (cdr ts))))))
+					(else #f))))
+
 		# env atoms bv toks -> fault | (DECL REST ATOMS); DECL #false at the end of the file
 		(define (parse-statement env atoms bv toks)
 			(if (eq? (tok-kind (car toks)) 'eof)
@@ -328,7 +342,8 @@
 						(first (car stmt))
 						(notation? (id? first 'prefix 'infixl 'infixr 'notation 'delimiter))
 						(maths atoms (tokenize-math bv stmt (if notation? delims-empty (env-delims env)) atoms)))
-					(call/cc
-						(lambda (k)
-							(list (statement env bv stmt maths (lambda (kind off name m) (k (make-fault kind off name m))))
-								rest atoms))))))))
+					(let ((r (call/cc
+								(lambda (k)
+									(list (statement env bv stmt maths (lambda (kind off name m) (k (make-fault kind off name m))))
+										rest atoms)))))
+						(if (fault? r) (fault-in r (statement-name stmt)) r)))))))

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Differential check against mm0-rs on every tracked .mm0 file: mm0-rs compiles each to .mmb.
-# A file is accepted by both or rejected by both. Accepted: the counts in scope equal mm0-rs's
-# summary, and the sort, term and theorem names equal those of the .mmb in order (mm0-rs cannot
-# export some accepted files: a def without a value panics its MMB writer; those get counts only).
-# Rejected: our error's file and line is among mm0-rs's error locations
-# Usage: differential.sh YA-LISP SCRATCH-DIR
+# The corpus, every tracked .mm0 file: round trip and differential check against mm0-rs, which
+# compiles each to .mmb. A file is accepted by both or rejected by both. Accepted: it prints back
+# and parses to an equal declaration list, the counts in scope equal mm0-rs's summary, and the
+# sort, term and theorem names equal those of the .mmb in order (mm0-rs cannot export some
+# accepted files: a def without a value panics its MMB writer; those get counts only). Rejected:
+# our error's file and line is among mm0-rs's error locations
+# Usage: corpus.sh YA-LISP SCRATCH-DIR
 set -euo pipefail
 lisp=$1
 out=$2
@@ -14,8 +15,10 @@ rm -rf "$out/mmb"
 mkdir -p "$out/mmb"
 git ls-files -z 'work/*.mm0' >"$out/files"
 xargs -0 -n 1 dirname <"$out/files" | sort -u | (cd "$out/mmb" && xargs mkdir -p)
+start=$SECONDS
 # shellcheck disable=SC2016
 xargs -0 -P "$(nproc)" -I{} sh -c 'mm0-rs compile "$1" "$2/$1.mmb" >"$2/$1.log" 2>&1 || true' _ {} "$out/mmb" <"$out/files"
+echo "corpus: mm0-rs took $((SECONDS - start)) s on $(nproc) threads"
 
 # mm0-rs verdicts: FILE accepted|rejected|unexported S T A, from its log
 : >"$out/rs.txt"
@@ -36,7 +39,9 @@ while IFS= read -r -d '' f; do
 	fi
 done <"$out/files"
 
-xargs -0 "$lisp" ya-elab/mm0-check.scm --mmb-dir "$out/mmb" <"$out/files" >"$out/ours.txt" || true
+start=$SECONDS
+xargs -0 "$lisp" ya-elab/mm0-check.scm --roundtrip --mmb-dir "$out/mmb" <"$out/files" >"$out/ours.txt" || true
+echo "corpus: ya-lisp took $((SECONDS - start)) s"
 
 awk '
 	NR == FNR {
@@ -68,7 +73,7 @@ awk '
 	}
 	END {
 		for (f in verdict) if (!(f in seen)) { bad++; print "no result here: " f }
-		printf "differential: %d accepted with equal names, %d accepted with equal counts (mm0-rs cannot export), %d rejected by both at a common line, %d disagreements\n", named, unexported, rejected, bad
+		printf "corpus: %d accepted and round-tripped (%d with names equal to mm0-rs, %d with counts only: mm0-rs cannot export), %d rejected by both at a common line, %d problems\n", named + unexported, named, unexported, rejected, bad
 		exit bad > 0
 	}
 ' "$out/rs.txt" "$out/ours.txt"

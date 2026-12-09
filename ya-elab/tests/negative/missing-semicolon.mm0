@@ -1,0 +1,3 @@
+-- expect: syntax 3
+sort nat
+sort wff;

@@ -1,0 +1,6 @@
+-- expect: coercion 6
+strict provable sort wff; sort a; sort b;
+term ab (x: a): b; coercion ab: a > b;
+term bw (x: b): wff; coercion bw: b > wff;
+term aw (x: a): wff;
+coercion aw: a > wff;

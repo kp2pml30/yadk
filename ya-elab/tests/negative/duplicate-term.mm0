@@ -1,0 +1,4 @@
+-- expect: duplicate 4
+strict provable sort wff;
+term t: wff;
+term t: wff;

@@ -1,0 +1,2 @@
+-- imported by import-cycle.mm0
+import "../import-cycle.mm0";

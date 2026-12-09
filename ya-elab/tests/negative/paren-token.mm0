@@ -1,0 +1,4 @@
+-- expect: notation 4
+strict provable sort wff;
+term t: wff;
+prefix t: $($ prec max;

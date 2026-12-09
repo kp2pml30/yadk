@@ -1,0 +1,3 @@
+-- expect: undeclared 3
+sort nat;
+term s (a: nat): wff;
