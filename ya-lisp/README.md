@@ -11,7 +11,8 @@ project tool tests. It runs all active `tests/*.scm` and `tests/*.sh` in a
 temporary copy, including tests for Owl features outside the pure subset.
 It follows upstream's `tests/run all`: the 9 files ending in `scm_` or `sh_`
 are disabled upstream; `tests/mkrat/` exercises a separately compiled custom
-C extension, not the packaged runtime. The upstream README follows.
+C extension, not the packaged runtime. The upstream README follows, with its
+code blocks unindented.
 
 # Owl Lisp
 
@@ -23,38 +24,38 @@ Builds:
 Owl Lisp is a functional dialect of the Scheme programming language. It
 is mainly based on the applicative subset of the R7RS standard.
 
-
 ## Requirements
 
 You should have make and gcc or clang installed.
 
-
 ## Installation
 
 To install system-wide to /usr
-```
-   $ make
-   $ sudo make install
+
+```sh
+$ make
+$ sudo make install
 ```
 
 Alternatively you can try it out with
-```
-   $ make
-   $ cp bin/ol /somewhere/convenient
-   $ /somewhere/convenient/ol
-   You see a prompt
-   >
+
+```sh
+$ make
+$ cp bin/ol /somewhere/convenient
+$ /somewhere/convenient/ol
+You see a prompt
+>
 ```
 
 ## Files
 
-```
-   bin/ol      - the owl interpreter/compiler
-   c/ovm.c     - the virtual machine / shared owl lisp runtime
-   owl/*.scm   - implementation of owl repl and compiler
-   fasl/*.fasl - bytecode images for bin/vm used during boot
-   bin/vm      - plain VM used during boot
-   c/ol.c      - combined VM and REPL heap image
+```text
+bin/ol      - the owl interpreter/compiler
+c/ovm.c     - the virtual machine / shared owl lisp runtime
+owl/*.scm   - implementation of owl repl and compiler
+fasl/*.fasl - bytecode images for bin/vm used during boot
+bin/vm      - plain VM used during boot
+c/ol.c      - combined VM and REPL heap image
 ```
 
 ## Usage
@@ -73,18 +74,20 @@ also work on 32- and 64-bit systems, and compile as such at least on
 Linux, OpenBSD, and macOS.
 
 For example, to build a hello world program:
-```
-  $ echo '(lambda (args) (print "Hello, world!"))' > hello.scm
-  $ ol -o hello.c hello.scm
-  $ gcc -o hello hello.c
-  $ ./hello
-  Hello, world!
+
+```sh
+$ echo '(lambda (args) (print "Hello, world!"))' > hello.scm
+$ ol -o hello.c hello.scm
+$ gcc -o hello hello.c
+$ ./hello
+Hello, world!
 ```
 
 Or simply:
-```
-  $ echo '(λ (args) (print "Hello, world!"))' \
-     | ol -x c | gcc -x c -o hello - && ./hello
+
+```sh
+$ echo '(λ (args) (print "Hello, world!"))' \
+| ol -x c | gcc -x c -o hello - && ./hello
 ```
 
 Parts of the compiled programs can be translated to C, instead of being
@@ -92,22 +95,18 @@ simply fasl-encoded, to increase speed. Using the --native flag compiles
 most of the bytecode to C, and --usual-suspects compiles typically used
 functions. To make programs run faster, one can use for example:
 
-```
-  $ ol -O2 -o test.c test.scm && gcc -O2 -o test test.c
+```sh
+$ ol -O2 -o test.c test.scm && gcc -O2 -o test test.c
 ```
 
 ## Updates and Documentation
 
 For further documentation and updates, see:
 
-  https://haltp.org/owl
-
-  https://gitlab.com/owl-lisp/owl
-
-  https://gitlab.com/owl-lisp
-
+- https://haltp.org/owl
+- https://gitlab.com/owl-lisp/owl
+- https://gitlab.com/owl-lisp
 
 ## Links
 
-   Libraries and graphics: https://krzysckh.org/
-
+- Libraries and graphics: https://krzysckh.org/

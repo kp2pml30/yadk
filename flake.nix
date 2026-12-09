@@ -40,7 +40,17 @@
           ya-lisp = pkgs.stdenv.mkDerivation {
             pname = "ya-lisp";
             version = "0.2.3-7ec1132";
-            src = ./ya-lisp;
+            # Our tests and text stay out, so editing them does not rebuild
+            src = lib.fileset.toSource {
+              root = ./ya-lisp;
+              fileset = lib.fileset.difference ./ya-lisp (
+                lib.fileset.unions [
+                  ./ya-lisp/check.sh
+                  ./ya-lisp/regression
+                  ./ya-lisp/README.md
+                ]
+              );
+            };
             buildPhase = ''
               make HOSTCC="$CC" bin/vm
               bin/vm fasl/init.fasl -r owl/ol.scm -s some -o c/ol.c
@@ -127,7 +137,7 @@
               pkgs = import nixpkgs { inherit system; };
               owlSeed = "^ya-lisp/fasl/init\\.fasl$";
               owlUpstream = [
-                "^ya-lisp/(bin/|c/|doc/|ext/|owl/|scheme/|tests/|Makefile$|README\\.md$|\\.gitlab-ci\\.yml$)"
+                "^ya-lisp/(bin/|c/|doc/|ext/|owl/|scheme/|tests/|Makefile$|\\.gitlab-ci\\.yml$)"
               ];
             in
             {
