@@ -191,6 +191,10 @@ for type in 300 -1 16 17 18 "'a" 'x'; do
 		"(define (g x) (mkt $type 1 2)) (define (main sys) (debug-print (g 2)) 0)"
 done
 check mkt-record 0 '#true' "(define (main sys) (debug-print (record? (mkt type-record 'p 1))) 0)"
+check bind-value 1 'error: bind is an operator, not a value' \
+	'(define (call1 g x) (g x)) (define (main sys) (debug-print (call1 bind (tuple 1 2 3 4 5))) 0)'
+check mkt-value 1 'error: mkt is an operator, not a value' \
+	'(define (call3 g a b c) (g a b c)) (define (main sys) (debug-print (call3 mkt 1 2 3)) 0)'
 check set-procedure 0 '(#false #false)' \
 	'(define (f x) (λ () x)) (define (main sys) (debug-print (list (set (f 1) 2 5) (set car 1 1))) 0)'
 check hidden-listuple 1 "*What is 'listuple'?*" "(define (main sys) (listuple 17 1 (list 1)))"

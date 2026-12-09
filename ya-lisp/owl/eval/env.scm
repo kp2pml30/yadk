@@ -319,8 +319,6 @@ defines operations on the environment structure used by the compiler.
             ((not (bytecode? val)) #false)
             ((equal? val mkt) 23) # by bytes, see core
             ((equal? val bind) 32)
-            ((equal? val (raw '(60 0 23) type-bytecode)) 23)
-            ((equal? val (raw '(60 0 32) type-bytecode)) 32)
             (else #false)))
 
       # only special forms supported by the compiler, no primops etc

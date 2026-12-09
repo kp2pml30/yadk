@@ -571,11 +571,11 @@
                (ilist 60 arity lst))))
 
       # bind and mkt take a lambda and any number of fields, which a plain call cannot pass, so
-      # primop-of of (owl eval env) knows them by their bytes, which stay the same from one image to
-      # the next. Changing them takes 2 reseeds: one that knows both the old and the new, then the
-      # change.
-      (define bind        (func '(2 32 4 5 24 5)))
-      (define mkt         (func '(4 23 3 4 5 6 7 24 7)))
+      # they are operators only: as values, their arity 0 fails every call. primop-of of
+      # (owl eval env) knows them by their bytes, which stay the same from one image to the next.
+      # Changing them takes 2 reseeds: one that knows both the old and the new, then the change.
+      (define bind        (func '(0 32)))
+      (define mkt         (func '(0 23)))
       (define car         (func '(2 105 4 5 24 5)))
       (define cdr         (func '(2 169 4 5 24 5)))
       (define cons        (func '(3 51 4 5 6 24 6)))
