@@ -212,9 +212,11 @@
                            (repl-cont env in)
                            10))))
                (begin
-                  (prompt env
-                     (repl-message (str ";; failed to find file " path)))
-                  (repl-cont env in)))))
+                  (print-repl-error (list "Could not find file" path))
+                  (maybe-prompt env)
+                  (if (env-get env '*interactive* #false)
+                     (repl-cont env in)
+                     10)))))
 
       (define (repl-op repl-cont repl op in env)
          (case op
