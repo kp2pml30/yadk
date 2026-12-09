@@ -16,7 +16,9 @@ git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 (
 	cd "$scratch/ya-lisp"
 	make bin/vm
-	sh tests/run all "$package/bin/ya-lisp"
+	# tests/hashbang.sh prefixes the binary path with the working directory
+	ln -s "$package/bin/ya-lisp" bin/ya-lisp
+	sh tests/run all bin/ya-lisp
 )
 
 bash tools/tests/purity.sh

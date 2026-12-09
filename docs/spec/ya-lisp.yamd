@@ -131,7 +131,7 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 			order; its last form is #code{(main)}. #code{(import (tools driver))} finds #code{tools/} relative to the
 			working directory, so programs run from the repository root
 		#item
-			#strong{L4.4} Target, for #code{ya-elab}: effects only through the monad of ELABORATOR.md E4.5, where an
+			#strong{L4.5} Target, for #code{ya-elab}: effects only through the monad of ELABORATOR.md E4.5, where an
 			#code{import} is a monadic action and what it loads is userdata; L4.1 to L4.4 stand in until then (LD2)
 
 #section{Owl}
@@ -212,7 +212,7 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 #section{Open}
 	#list(style: "-")
 		#item: #strong{LD1} Whether #code{;} stays a comment and whether a tab after #code{#} starts one (ED7)
-		#item: #strong{LD2} The effect monad of L4.4: its operations and how a driver runs it; settled with #code{ya-elab}
+		#item: #strong{LD2} The effect monad of L4.5: its operations and how a driver runs it; settled with #code{ya-elab}
 		#item
 			#strong{LD3} Whether the core needs a way to catch an error, or every error is a value from the start
 			(ELABORATOR.md E7.1)
