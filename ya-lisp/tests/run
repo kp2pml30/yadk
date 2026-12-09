@@ -1,7 +1,7 @@
 #!/bin/sh
 # $ tests/run LISP...: run each tests/*.scm and compare its output to the .ok file.
-# The tests are toplevel code: each runs with print bound to debug-print, a random seed (also
-# returned by time-ms) and an empty main.
+# The tests are toplevel code: each runs with print bound to debug-print, the random number
+# library tests/lib/random.scm, a random seed (also returned by time-ms) and an empty main.
 
 test $# -gt 0 || {
    echo '$ run cmd [flags]'
@@ -11,6 +11,7 @@ test $# -gt 0 || {
 dir=tmp/tests
 rm -rf "$dir" # don't want old files screwing up tests
 mkdir -p "$dir"
+cp -R tests/lib "$dir/lib"
 LOG=$dir/units.out
 
 printf "Running tests/ against %s: " "$*"
@@ -20,7 +21,7 @@ do
    name=$(basename "$file")
    seed=$(od -An -N2 -tu2 /dev/urandom | tr -d ' ')
    {
-      printf '(define print debug-print)\n(define seed %s)\n(define (time-ms) seed)\n' "$seed"
+      printf '(import (lib random))\n(define print debug-print)\n(define seed %s)\n(define (time-ms) seed)\n' "$seed"
       cat "$file"
       printf '\n(define (main sys) 0)\n'
    } >"$dir/$name"

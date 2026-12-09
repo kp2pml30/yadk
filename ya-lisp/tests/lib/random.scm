@@ -29,7 +29,7 @@ value.
 
 |#
 
-(define-library (owl random)
+(define-library (lib random)
 
    (export
       # prngs
@@ -64,7 +64,7 @@ value.
       (only (owl math integer) ncar ncdr ncons)
       (owl lazy)
       (owl list)
-      (only (owl syscall) error)
+      (only (owl toplevel) error)
       (owl tuple)
       (owl vector)
       (owl bytevector)
