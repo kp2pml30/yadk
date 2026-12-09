@@ -1,0 +1,9 @@
+import "function.mm0";
+
+def cmpRoot (z: set) (R S: class) (.a .b: set): wff =
+  $ A. a A. b (iterEdge a b R -> iterEdge z b S) $;
+def cmpSync (R S: class) (.a .b .c .d: set): wff =
+  $ A. a A. b A. c A. d (iterEdge a c S -> iterEdge a b R -> iterEdge c d R -> iterEdge b d S) $;
+def cmpOut (S: class) (n u m v: set): wff = $ (n =s m \/ iterEdge u v S) \/ iterEdge v u S $;
+theorem foldCompare (z: set) (R S: class) {n u m v: set}:
+  $ cmpRoot z R S -> cmpSync R S -> foldVal z R n u -> foldVal z R m v -> cmpOut S n u m v $;

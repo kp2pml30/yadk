@@ -1,0 +1,35 @@
+import "separation.mm1";
+import "../library/compare.mm1";
+
+theorem rootReady (X z: set): $ zEmpty z -> cmpRoot z (iEdge X) (iSep X) $ =
+  (fresh '(!! iald a @ !! iald b aheadRoot));
+theorem syncReady (X: set): $ cmpSync (iEdge X) (iSep X) $ =
+  (fresh '(!! ax_gen a @ !! ax_gen b @ !! ax_gen c @ !! ax_gen d aheadSync));
+theorem noDiag: $ ~p -> ((q \/ p) \/ p) -> q $ = '(eord (eord idd absurd) absurd);
+
+local def iComparable (X z .v .m .n: set): wff = $ A. v A. m A. n (iStage X z m v -> iStage X z n v ->
+  cmpOut (iSep X) n v m v) $;
+theorem cmpAt (X z: set) {v m n: set}: $ iComparable X z -> iStage X z m v -> iStage X z n v ->
+  cmpOut (iSep X) n v m v $ =
+  (fresh '(Lsyl (!! eal n) @ Lsyl (!! eal m) (!! eal v)));
+theorem diagUnique (X z: set) {v m n: set}: $ iComparable X z -> iSerial X -> iGap X z ->
+  iStage X z m v -> iStage X z n v -> n =s m $ =
+  '(exp @ exp @ exp @ exp @ Lmpd (Lmpd anr @ Lmpd anlr (Lsyl cmpAt an4l)) @
+    Lsyl noDiag @ Lmpd anlr @ Lmpd anllr (Lsyl stageNoLoop an3lr));
+theorem comparableInv (X z: set): $ iComparable X z -> iSerial X -> iGap X z -> iStageInverse X z $ =
+  (fresh '(exp @ exp @ !! iald v @ !! iald m @ !! iald n @ imp @ imp diagUnique));
+theorem startGap (X z: set): $ zEmpty z -> z es. X -> iGap X z $ =
+  (fresh '(exp @ !! put a @ exp @ iand (sylc memberFlip anl anrr) (Lsyl emptyNo anrl)));
+theorem serialOmega (X z: set) {O: set}: $ iComparable X z -> zEmpty z -> (z es. X /\ iSerial X) -> E. O zOmega O $ =
+  (fresh '(exp @ exp @ Lmpd (Lmpd (sylc startGap anlr anrl) @ Lmpd anrr (Lsyl comparableInv anll))
+    (Lsyl (!! omegaFromStageInverse O) anlr)));
+theorem cmpOutEq (S: class) (n m u v: set): $ u =s v -> (cmpOut S n u m v <-> cmpOut S n v m v) $ =
+  '(bitrd (oreq1d @ oreq2d edgeL) (oreq2d edgeR));
+theorem sameCompare (X z: set) {m n u v: set}: $ u =s v -> zEmpty z -> iStage X z m v -> iStage X z n v -> cmpOut (iSep X) n v m v $ =
+  '(exp @ exp @ exp @ mpbid (Lsyl cmpOutEq an3l) @ Lmpd anlr @ Lmpd (mpbird (Lsyl foldR an3l) anr) @
+    Lsyl (mpi syncReady foldCompare) (Lsyl rootReady anllr));
+theorem diagComparable (X z: set): $ zEmpty z -> iComparable X z $ =
+  (fresh '(!! iald v @ !! iald m @ !! iald n @ !! eex u sameCompare (! ax_6 u v)));
+theorem emptyOmega {z O: set}: $ zEmpty z -> E. O zOmega O $ =
+  (fresh '(!! eex X (Lcom12 @ exp @ Lmpd anr @ Lmpd anl (Lsyl serialOmega (Lsyl diagComparable anl))) (!! serialExists X)));
+pub theorem omegaExists {O: set}: $ E. O zOmega O $ = (fresh '(!! eex z emptyOmega (!! emptySet z)));

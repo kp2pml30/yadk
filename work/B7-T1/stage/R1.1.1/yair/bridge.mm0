@@ -1,0 +1,8 @@
+import "core.mm0";
+--| Bridge: a block obligation stated as a formula over address, entry and outcome gives the class-level check
+theorem yCheckWff {v e o x: set} (P: wff v e o) (C: wff v e) (D1 Pc D Ct: class)
+  (hd: $ C -> v ec. D1 $) (hb: $ C -> P -> ~ yU o /\ A. x (yJc o x -> yOK Pc D Ct x) $):
+  $ yChecksL (yProg v e o P) D1 Pc D (yCtr v e C) Ct $;
+--| A program restricted to the addresses of a module behaves as the module
+theorem yRunAgree {v e o: set} (P P1: wff v e o) (D1: class) (c q: set) (h: $ v ec. D1 -> P -> P1 $):
+  $ yHas D1 c -> yRun (yProg v e o P) c q -> yRun (yProg v e o P1) c q $;

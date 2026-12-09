@@ -1,0 +1,16 @@
+import "stage/R2.4.1/examples/examples.mm0";
+--| Right fold: prepend the head's delivered bytes to the output of the tail
+def b7_outCons (v w .u .t .b .c .e .f .x .r .d .n:set): wff = $
+  E. u E. t E. b E. c E. e E. f E. x E. r E. d E. n
+    (((zOp u b v /\ zOp t c w) /\ zOp e u t) /\ ((sys_record f x r d e /\ f = c1) /\
+      (bytes_seq d n /\ c = bytes_cat d n b))) $;
+def b7_outStep (.v .w:set): class = $ relationClass v w (b7_outCons v w) $;
+def b7_outCfg (t:set) (B:class) (v .b:set): wff = $ E. b (b = B /\ zOp t b v) $;
+def b7_stdout (t:set) (B:class) (.v .n .i .z:set): wff = $ E. i E. z E. n E. v ((zEmpty z /\ zOp z z i) /\ (b7_outCfg t B v /\ foldVal i b7_outStep n v)) $;
+theorem b7_stdoutNil (t:set): $ zEmpty t -> b7_stdout t bytes_empty $;
+theorem b7_stdoutCons (M:class) {u t b e f x r d n:set}: $
+  ((b7_stdout u b /\ bytes_seq b M) /\ (zOp e u t /\ sys_record f x r d e)) ->
+  (f = c1 /\ bytes_seq d n) -> b7_stdout t (bytes_cat d n b) $;
+theorem b7_stdoutEq (t:set) (A B:class): $ A = B -> (b7_stdout t A <-> b7_stdout t B) $;
+theorem b7_stdoutOne {e u t:set} (X R D N:class): $
+  ((sys_writeEvent c1 X R D e /\ zEmpty u) /\ (zOp e u t /\ bytes_seq D N)) -> b7_stdout t D $;
