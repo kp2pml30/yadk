@@ -78,7 +78,7 @@ accidental dependencies.
 # system primitive, make code, or construct sys
 (define hidden-names
    '(primops run set-ticker halt set-memory-limit get-memory-limit make-sys
-     sys sys-prim raw ext-unary ext-binary ext-trinary))
+     sys sys-prim raw))
 
 (define (hide env)
    (env-keep env (λ (name) (if (memq name hidden-names) #false name))))
@@ -138,7 +138,7 @@ accidental dependencies.
          (io-exit-process error-status))))
 
 # --bootstrap gives main the argument list, not a sys value, as its (ya sys) is a fresh copy
-(define (start vm-args system-env)
+(define (start vm-args)
    (let ((args (cdr vm-args)))
       (cond
          ((null? args)
@@ -149,63 +149,21 @@ accidental dependencies.
                (begin
                   (io-print-to stderr "usage: ya-lisp --bootstrap FILE [ARG ...]")
                   (io-exit-process 2))
-               (run-file system-env (cadr args) (cddr args) self)))
+               (run-file system-environment (cadr args) (cddr args) self)))
          (else
             (run-file user-environment (car args) (cdr args) make-sys)))))
 
 (define (heap-entry symbol-list)
    (λ (codes)
       (let ((interner (make-interner symbol-list codes)))
-         (λ (vm-special-ops)
-            (let ((system-env (env-set system-environment '*vm-special-ops* vm-special-ops)))
-               (λ (vm-args)
-                  (start-runtime interner
-                     (λ () (start vm-args system-env)))))))))
+         (λ (vm-args)
+            (start-runtime interner
+               (λ () (start vm-args)))))))
 
-# compiled to native VM instructions with -s some
-(define usual-suspects
-   (list
-         put get del ff-fold fupd
-         (fold (λ (ff x) (put ff x x)) empty (iota 0 1 100)) # all kinds of nodes
-         - + * /
-         quotient gcd
-         << < <= = >= > >>
-         equal? memq member
-         band bior bxor
-         fold foldr map reverse length zip append
-         list-ref lset iota
-         take filter remove
-         uncons lfold lmap
-         rand seed->rands
-         vector-ref vector-set vector-iter vector-fold vector-foldr
-         ))
-
-(define (choose-natives str)
-   (cond
-      ((equal? str "none") #n)
-      ((equal? str "some") usual-suspects)
-      ((equal? str "all") heap-entry)
-      (else #false)))
-
-(define bootstrap-usage "usage: ya-lisp --bootstrap owl/ol.scm [-s none|some|all] -o OUTPUT.fasl|OUTPUT.c")
-
-# --bootstrap owl/ol.scm ARG ...: write this file's heap-entry as the next image
+# --bootstrap owl/ol.scm -o OUTPUT: write this file's heap-entry as the next image
 (define (main args)
-   (let loop ((args (cdr args)) (natives #n) (output #false))
-      (cond
-         ((and (pair? args) (pair? (cdr args)) (equal? (car args) "-s") (choose-natives (cadr args)))
-            (loop (cddr args) (choose-natives (cadr args)) output))
-         ((and (pair? args) (pair? (cdr args)) (equal? (car args) "-o"))
-            (loop (cddr args) natives (cadr args)))
-         ((or (pair? args) (not output))
-            (io-print-to stderr bootstrap-usage)
-            2)
-         (((make-compiler *vm-special-ops*) heap-entry
-             (list->ff
-                `((output . ,output)
-                  (want-symbols . #true)
-                  (want-codes . #true)
-                  (want-native-ops . #true)))
-             natives)
-            0)
-         (else 1))))
+   (if (and (= (length args) 3) (equal? (cadr args) "-o"))
+      (if (write-image heap-entry (caddr args)) 0 1)
+      (begin
+         (io-print-to stderr "usage: ya-lisp --bootstrap owl/ol.scm -o OUTPUT")
+         2)))

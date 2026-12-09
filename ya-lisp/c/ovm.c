@@ -1,4 +1,5 @@
-/* Owl Lisp runtime */
+/* ya-lisp VM. Built with -DYA_IMAGE='"path.fasl"' it embeds that image, otherwise it loads the image
+   named by its first argument */
 
 #include <signal.h>
 #include <stdlib.h>
@@ -9,13 +10,17 @@
 #include <sys/time.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-#include <dirent.h>
 #include <string.h>
 #include <stdio.h>
 
-/* for extensions - _vm.c includes it when compiling */
-#ifndef __OVM_H__
 #include "ovm.h"
+
+#ifdef YA_IMAGE
+static const unsigned char heap[] = {
+#embed YA_IMAGE
+};
+#else
+static void *heap = 0;
 #endif
 
 #ifndef EMULTIHOP
@@ -341,47 +346,7 @@ word mkrat(int64_t p, int64_t q) {
    return (word)ob;
 }
 
-#ifdef PRIM_FP_API
-#include "fp_api.c"
-#endif
-
-// EXTENSION FUNCTIONS HERE
-#ifndef _ADDSOCK
-#error _ADDSOCK not defined. unix/win32 not enabled?
-#endif
-
-#ifndef closesocket
-#define closesocket close
-#endif
-
-/*** Primops called from VM and generated C-code ***/
-
-static hval prim_connect(word *host, word port, word type) {
-   int sock;
-   byte *ip = (byte *)host + W;
-   unsigned long ipfull;
-   struct sockaddr_in addr;
-   char udp = (immval(type) == 1);
-   port = immval(port);
-   if ((sock = socket(PF_INET, (udp ? SOCK_DGRAM : SOCK_STREAM), (udp ? IPPROTO_UDP : 0))) == -1)
-      return IFALSE;
-   if (udp)
-      return make_immediate(sock, TPORT);
-   if (!allocp(host)) /* bad host type */
-      return IFALSE;
-   addr.sin_family = AF_INET;
-   addr.sin_port = htons(port);
-   ipfull = ip[0] << 24 | ip[1] << 16 | ip[2] << 8 | ip[3];
-   addr.sin_addr.s_addr = htonl(ipfull);
-   if (connect(sock, (struct sockaddr *) &addr, sizeof(struct sockaddr_in)) < 0) {
-      closesocket(sock);
-      return IFALSE;
-   }
-
-   _ADDSOCK(sock);
-
-   return make_immediate(sock, TPORT);
-}
+/*** Primops called from VM ***/
 
 static word prim_less(word a, word b) {
    if (immediatep(a))
@@ -455,45 +420,34 @@ static word prim_set(word wptr, hval pos, word val) {
    return (word) new;
 }
 
-word ext_unary(word a) {
-   return onum(cnum(a), 0);
-}
-
-word ext_binary(word a, word b) {
-   return onum(cnum(a) + cnum(b), 0);
-}
-
-word ext_trinary(word a, word b, word c) {
-   return onum(cnum(a) + cnum(b) + cnum(c), 0);
-}
-
-void *ext_functions[] = {
-   (void *) ext_unary,
-   (void *) ext_binary,
-   (void *) ext_trinary
-};
-
-
-static word do_poll(word, word, word);
-
 /* system- and io primops */
 static word prim_sys(word op, word a, word b, word c) {
    switch (immval(op)) {
-      case 4: { /* 4 = accept port -> rval=False|(ip . fd) */
-         int sock = immval(a);
-         struct sockaddr_in addr;
-         socklen_t len = sizeof(addr);
-         int fd;
-         word ipa;
-         fd = accept(sock, (struct sockaddr *)&addr, &len);
-         if (fd < 0) return IFALSE;
-         ipa = mkraw(TBVEC, 4);
-         memcpy((word *)ipa + 1, &addr.sin_addr, 4);
-         _ADDSOCK(fd);
-         return cons(ipa, make_immediate(fd, TPORT));
+      case 1: { /* open path flags mode → port | #f */
+         if (stringp(a)) {
+            int fd = open((const char *)a + W, cnum(b), immval(c));
+            if (fd != -1)
+               return make_immediate(fd, TPORT);
+         }
+         return IFALSE;
+      }
+      case 2: {
+         return BOOL(close(immval(a)) == 0);
+      }
+      case 5: { /* read fd len -> bvec | EOF | #f */
+         if (is_type(a, TPORT)) {
+            size_t len = memend - fp;
+            const size_t max = len > MAXOBJ ? MAXPAYL : (len - 1) * W;
+            len = cnum(b);
+            len = read(immval(a), fp + 1, len < max ? len : max);
+            if (len == 0)
+               return IEOF;
+            if (len != (size_t)-1)
+               return mkraw(TBVEC, len);
+         }
+         return IFALSE;
       }
       case 6:
-         setdown();
          exit(immval(a)); /* stop the press */
       case 7: /* set memory limit (in mb) */
          max_heap_mb = immval(a);
@@ -519,102 +473,14 @@ static word prim_sys(word op, word a, word b, word c) {
             CLOCK_PROCESS_CPUTIME_ID, CLOCK_REALTIME, CLOCK_THREAD_CPUTIME_ID
          };
          return onum(sysconst[immval(a) % (sizeof sysconst / W)], 0); }
-      case 10: { /* receive-udp-packet sock → (ip-bvec . payload-bvec)| #false */
-         struct sockaddr_in si_other;
-         socklen_t slen = sizeof(si_other);
-         word bvec, ipa;
-         int recvd;
-         recvd = recvfrom(immval(a), (void*)(fp + 1), 65528, 0, (struct sockaddr *)&si_other, &slen);
-         if (recvd < 0)
-            return IFALSE;
-         bvec = mkraw(TBVEC, recvd);
-         ipa = mkraw(TBVEC, 4);
-         memcpy((word *)ipa + 1, &si_other.sin_addr, 4);
-         return cons(ipa, bvec); }
-      case 11: /* open-dir path → dirobjptr | #false */
-         if (stringp(a)) {
-            DIR *dirp = opendir((const char *)a + W);
-            if (dirp != NULL)
-               return onum((intptr_t)dirp, 1);
-         }
-         return IFALSE;
-      case 12: { /* read-dir dirp → pointer */
-         struct dirent *ent;
-         errno = 0;
-         ent = readdir((DIR *)(intptr_t)cnum(a));
-         return onum(ent != NULL ? (uintptr_t)&ent->d_name : 0, 0); }
-      case 13: /* close-dir dirp → bool */
-         return BOOL(closedir((DIR *)(intptr_t)cnum(a)) == 0);
-      case 14: /* strerror errnum → pointer */
-         return onum((uintptr_t)strerror(immval(a)), 0);
-      case 15: /* fcntl port cmd arg → integer | #f */
-         if (is_type(a, TPORT)) {
-            int res = fcntl(immval(a), cnum(b), (intptr_t)cnum(c));
-            if (res != -1)
-               return onum(res, 1);
-         }
-         return IFALSE;
-      case 16: /* getenv key → pointer */
-         return onum(stringp(a) ? (uintptr_t)getenv((const char *)a + W) : 0, 0);
-      case 17: { /* exec[v] path argl ret */
-         char *path = (char *)a + W;
-         int nargs = llen((word *)b);
-         char **argp, **args = realloc(NULL, (nargs + 1) * sizeof(char *));
-         if (args == NULL)
-            return IFALSE;
-         for (argp = args; nargs--; ++argp) {
-            *argp = (char *)G(b, 1) + W;
-            b = G(b, 2);
-         }
-         *argp = NULL;
-         execv(path, args); /* may return -1 and set errno */
-         free(args);
-         return IFALSE; }
-      case 20: /* chdir path → bool */
-         return BOOL(stringp(a) && chdir((char *)a + W) == 0);
-      case 22: /* unlink path → bool */
-         return BOOL(stringp(a) && unlink((char *)a + W) == 0);
-      case 23: /* rmdir path → bool */
-         return BOOL(stringp(a) && rmdir((char *)a + W) == 0);
-      case 25: /* lseek port offset whence → offset | #f */
-         if (is_type(a, TPORT)) {
-            off_t o = lseek(immval(a), cnum(b), cnum(c));
-            if (o != -1)
-               return onum(o, 1);
-         }
-         return IFALSE;
-      case 27: { /* sendmsg sock (port . ipv4) bvec */
-         int sock = immval(a);
-         int port;
-         struct sockaddr_in peer;
-         byte *ip, *data = (byte *)c + W;
-         size_t len = payl_len(header(c));
-         port = immval(G(b, 1));
-         ip = (byte *)G(b, 2) + W;
-         peer.sin_family = AF_INET;
-         peer.sin_port = htons(port);
-         peer.sin_addr.s_addr = htonl(ip[0] << 24 | ip[1] << 16 | ip[2] << 8 | ip[3]);
-         return BOOL(sendto(sock, data, len, 0, (struct sockaddr *)&peer, sizeof(peer)) != -1); }
-      case 29:
-         return prim_connect((word *) a, b, c);
-      case 30: /* dup2 old-port new-fd → new-port | #f */
-         if (is_type(a, TPORT)) {
-            int fd = dup2(immval(a), immval(b));
-            if (fd != -1)
-               return make_immediate(fd, TPORT);
-         }
-         return IFALSE;
-      case 36: /* getcwd → raw-sting | #false */
-         {
-            size_t len = memend - fp;
-            size_t max = len > MAXOBJ ? MAXPAYL + 1 : (len - 1) * W;
-            /* the last byte is temporarily used for the terminating '\0' */
-            if (getcwd((char *)fp + W, max) != NULL)
-               return mkraw(TSTRING, strnlen((char *)fp + W, max - 1));
-         }
-         return IFALSE;
-      case 37: /* umask mask → mask */
-         return F(umask(immval(a)));
+      case 9: { /* return process variables */
+         return onum(
+            a == F(0) ? errno :
+            a == F(1) ? (uintptr_t)environ :
+            a == F(8) ? nalloc + fp - memstart : /* total allocated objects so far */
+            a == F(9) ? maxheap : /* maximum heap size in a major gc */
+            max_heap_mb, 0);
+      }
       case 41: { /* peek mem nbytes → num */
          const word p = cnum(a);
          return onum(
@@ -624,43 +490,20 @@ static word prim_sys(word op, word a, word b, word c) {
             b == F(8) ? *(uint64_t *)p :
             V(p), 0);
          }
-      case 44:  {
-         char *host = (char *) (word *) a + W;
-         struct addrinfo *res;
-         int nth = immval(b);
-         int rv = getaddrinfo(host, NULL, NULL, &res);
-         if (rv == 0) {
-            word rv = IFALSE;
-            while (nth--) {
-               if (res)
-                  res = res->ai_next;
-               if (!res)
-                  return INULL;
+      case 42: { /* write fd data len | #f → nbytes | #f */
+         if (is_type(a, TPORT) && allocp(b)) {
+            size_t len, size = payl_len(header(b));
+            len = c != IFALSE ? cnum(c) : size;
+            if (len <= size) {
+               len = write(immval(a), (const word *)b + 1, len);
+               if (len != (size_t)-1)
+                  return onum(len, 0);
             }
-            if (res->ai_addr->sa_family == AF_INET6) {
-               char *n = (char *) &((struct sockaddr_in6*)res->ai_addr)->sin6_addr;
-               rv = mkraw(TBVEC, 6);
-               memcpy((word *)rv + 1, n, 6);
-            } else if (res->ai_addr->sa_family == AF_INET) {
-               char *n = (char *) &((struct sockaddr_in*)res->ai_addr)->sin_addr;
-               rv = mkraw(TBVEC, 4);
-               memcpy((word *)rv + 1, n, 4);
-            }
-            freeaddrinfo(res);
-            return rv;
          }
-         return IFALSE; }
-      case 45: { /* getpid _ _ _*/
-         return(onum(getpid(), 0)); }
-      case 47:
-         return isatty(immval(a)) ? ITRUE : IFALSE;
-// EXTENSION DISPATCH HERE
-      default:
-#ifdef PRIM_CUSTOM
-         return prim_custom(immval(op), a, b, c);
-#else
          return IFALSE;
-#endif
+      }
+      default:
+         return IFALSE;
    }
 }
 
@@ -784,9 +627,6 @@ invoke: /* nargs and regs ready, maybe gc and execute ob */
       op = *ip++;
       /* main dispatch */
       switch (op & 63) {
-      case 0:
-         op = *ip << 8 | ip[1];
-         goto super_dispatch;
       case 1:
          A2 = G(A0, ip[1]);
          NEXT(3);
@@ -994,18 +834,6 @@ invoke: /* nargs and regs ready, maybe gc and execute ob */
       case 51: /* cons a b r */
          A2 = cons(A0, A1);
          NEXT(3);
-      case 52: { /* unary extension call, 1 return value */
-         A2 = ((word (*)(word))ext_functions[cnum(A0)])(A1);
-         NEXT(3);
-      }
-      case 53: { /* binary extension call, 1 return value */
-         A3 = ((word (*)(word, word))ext_functions[cnum(A0)])(A1, A2);
-         NEXT(4);
-      }
-      case 54: { /* trinary extension call, 1 return value */
-         A4 = ((word (*)(word, word, word))ext_functions[cnum(A0)])(A1, A2, A3);
-         NEXT(5);
-      }
       case 57: { /* jmp-var-args a hi lo */
          uint needed = *ip;
          if (acc == needed) {
@@ -1060,14 +888,6 @@ invoke: /* nargs and regs ready, maybe gc and execute ob */
          error(256, F(op), IFALSE); /* report unimplemented opcode */
       }
    }
-
-super_dispatch: /* run macro instructions */
-   switch (op) {
-/*AUTOGENERATED INSTRUCTIONS*/
-      default:
-         error(258, F(op), ITRUE);
-   }
-   goto apply;
 
 invoke_mcp: /* R4-R6 set, set R3=cont and R4=syscall and call mcp */
    ob = (word *) R[0];
@@ -1231,8 +1051,6 @@ static word *load_heap(uint nobjs) {
 }
 
 static void setup(int nwords, int nobjs) {
-   _setup();
-
    state = IFALSE;
    signals = 0;
    max_heap_mb = W == 4 ? 4096 : 65535;
@@ -1251,7 +1069,6 @@ int main(int nargs, char **argv) {
    setup(nwords, nobjs);
    prog = load_heap(nobjs);
    rval = vm(prog, onum((uintptr_t)argv, 0));
-   setdown();
    if (fixnump(rval)) {
       int n = immval(rval);
       if (!(n & ~127))

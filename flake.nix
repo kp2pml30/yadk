@@ -52,9 +52,9 @@
               );
             };
             buildPhase = ''
-              make HOSTCC="$CC" bin/vm
-              bin/vm fasl/init.fasl --bootstrap owl/ol.scm -s some -o c/ol.c
-              $CC -O2 $(<ext/CFLAGS) c/ol.c $(<ext/LDFLAGS) -o bin/ya-lisp
+              make CC="$CC" bin/vm
+              bin/vm fasl/init.fasl --bootstrap owl/ol.scm -o fasl/ol.fasl
+              make CC="$CC" bin/ya-lisp
             '';
             installPhase = ''
               install -Dm755 bin/ya-lisp $out/bin/ya-lisp
@@ -137,7 +137,7 @@
               pkgs = import nixpkgs { inherit system; };
               owlSeed = "^ya-lisp/fasl/init\\.fasl$";
               owlUpstream = [
-                "^ya-lisp/(bin/|c/|doc/|ext/|owl/|scheme/|tests/|Makefile$|\\.gitlab-ci\\.yml$)"
+                "^ya-lisp/(bin/|c/|owl/|scheme/|tests/|Makefile$)"
               ];
             in
             {
@@ -188,7 +188,6 @@
               markdown-local-links = {
                 enable = true;
                 name = "markdown-local-links";
-                excludes = [ "^ya-lisp/doc/faq\\.md$" ];
                 entry = "${pkgs.python3}/bin/python3 ${./support/scripts/md-local-links.py}";
                 types = [ "markdown" ];
               };
