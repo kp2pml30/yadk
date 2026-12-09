@@ -12,6 +12,7 @@
 #include <sys/stat.h>
 #include <string.h>
 #include <stdio.h>
+#include <poll.h>
 
 #include "ovm.h"
 
@@ -420,6 +421,16 @@ static word prim_set(word wptr, hval pos, word val) {
    return (word) new;
 }
 
+/* after a failed read or write: whether to try again, waiting for a non-blocking fd */
+static int io_retry(int fd, short events) {
+   struct pollfd p = { fd, events, 0 };
+   if (errno == EINTR)
+      return 1;
+   if (errno == EAGAIN || errno == EWOULDBLOCK)
+      return poll(&p, 1, -1) != -1 || errno == EINTR;
+   return 0;
+}
+
 /* system- and io primops */
 static word prim_sys(word op, word a, word b, word c) {
    switch (immval(op)) {
@@ -438,12 +449,15 @@ static word prim_sys(word op, word a, word b, word c) {
          if (is_type(a, TPORT)) {
             size_t len = memend - fp;
             const size_t max = len > MAXOBJ ? MAXPAYL : (len - 1) * W;
+            ssize_t n;
             len = cnum(b);
-            len = read(immval(a), fp + 1, len < max ? len : max);
-            if (len == 0)
+            do
+               n = read(immval(a), fp + 1, len < max ? len : max);
+            while (n == -1 && io_retry(immval(a), POLLIN));
+            if (n == 0)
                return IEOF;
-            if (len != (size_t)-1)
-               return mkraw(TBVEC, len);
+            if (n != -1)
+               return mkraw(TBVEC, n);
          }
          return IFALSE;
       }
@@ -495,9 +509,12 @@ static word prim_sys(word op, word a, word b, word c) {
             size_t len, size = payl_len(header(b));
             len = c != IFALSE ? cnum(c) : size;
             if (len <= size) {
-               len = write(immval(a), (const word *)b + 1, len);
-               if (len != (size_t)-1)
-                  return onum(len, 0);
+               ssize_t n;
+               do
+                  n = write(immval(a), (const word *)b + 1, len);
+               while (n == -1 && io_retry(immval(a), POLLOUT));
+               if (n != -1)
+                  return onum(n, 0);
             }
          }
          return IFALSE;
@@ -1065,6 +1082,7 @@ int main(int nargs, char **argv) {
    word *prog;
    int rval, nobjs=0, nwords=0;
 
+   signal(SIGPIPE, SIG_IGN); /* a write to a closed pipe fails instead of ending the process */
    find_heap(&nargs, &argv, &nobjs, &nwords);
    setup(nwords, nobjs);
    prog = load_heap(nobjs);

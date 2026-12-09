@@ -14,6 +14,8 @@ code: `make-sys` is visible only to the runtime.
 		sys?
 		command-line      # sys → (string ...), the program file first
 		exit              # sys status → never returns, status 0-255
+		write-stdout      # sys string|bytevector|(byte ...) → bool, strings as UTF-8
+		write-stderr      # sys string|bytevector|(byte ...) → bool
 		sys-fs            # sys → fs
 		fs?
 		read-file         # fs path → (byte ...) | #false
@@ -70,14 +72,40 @@ code: `make-sys` is visible only to the runtime.
 			(check-sys sys)
 			fs)
 
+		(define (exit sys status)
+			(check-sys sys)
+			(if (io-exit-status? status)
+				(io-exit-process status)
+				(error "not an exit status:" status)))
+
 		(define (byte? x)
 			(and (fixnum? x) (< -1 x) (< x 256)))
 
-		(define (exit sys status)
+		# utf8-decode lets surrogates and code points past U+10FFFF through
+		(define (scalar-value? cp)
+			(and (fixnum? cp) (< -1 cp) (< cp #x110000) (not (and (< #xD7FF cp) (< cp #xE000)))))
+
+		(define (string->utf8 text)
+			(let ((points (string->runes text)))
+				(if (all scalar-value? points)
+					(utf8-encode points)
+					(error "not a Unicode string:" text))))
+
+		# string | bytevector | (byte ...) → (byte ...)
+		(define (output-bytes data)
+			(cond
+				((string? data) (string->utf8 data))
+				((bytevector? data) (bytevector->list data))
+				((and (list? data) (all byte? data)) data)
+				(else (error "not a string, a bytevector or a list of bytes:" data))))
+
+		(define (write-stdout sys data)
 			(check-sys sys)
-			(if (byte? status)
-				(io-exit-process status)
-				(error "not an exit status:" status)))
+			(io-write-bytes stdout (output-bytes data)))
+
+		(define (write-stderr sys data)
+			(check-sys sys)
+			(io-write-bytes stderr (output-bytes data)))
 
 		(define (read-file fs path)
 			(check-fs fs path)
@@ -99,10 +127,6 @@ code: `make-sys` is visible only to the runtime.
 				(else
 					(error "not a bytevector or a list of bytes:" data))))
 
-		# utf8-decode lets surrogates and code points past U+10FFFF through
-		(define (scalar-value? cp)
-			(and (fixnum? cp) (< -1 cp) (< cp #x110000) (not (and (< #xD7FF cp) (< cp #xE000)))))
-
 		(define (read-file-string fs path)
 			(let ((bytes (read-file fs path)))
 				(let ((points (and bytes (utf8-decode bytes))))
@@ -112,11 +136,9 @@ code: `make-sys` is visible only to the runtime.
 			(check-fs fs path)
 			(if (not (string? text))
 				(error "not a string:" text))
-			(let ((points (string->runes text)))
-				(if (not (all scalar-value? points))
-					(error "not a Unicode string:" text))
-				(write-file fs path (utf8-encode points))))
+			(write-file fs path (string->utf8 text)))
 
+		# a failed write, as to a closed stderr, is not the program's concern
 		(define (debug-print . xs)
 			(io-write-bytes stderr (foldr render '(10) xs))
 			#true)))

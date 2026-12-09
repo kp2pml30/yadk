@@ -137,23 +137,27 @@
 				((at? p 13) (loop (if (at? (cdr p) 10) (cddr p) (cdr p)) (cons 10 rev)))
 				(else (loop (cdr p) (cons (car p) rev)))))))
 
+# xs displayed on stderr, with a newline
+(define (report sys . xs)
+	(write-stderr sys (foldr render '(10) xs)))
+
 (define (main sys)
 	(let ((args (cdr (command-line sys))) (fs (sys-fs sys)))
 		(if (not (= (length args) 2))
 			(begin
-				(debug-print "usage: mkmm0.scm INPUT OUTPUT")
+				(report sys "usage: mkmm0.scm INPUT OUTPUT")
 				2)
 			(lets ((input (car args)) (output (cadr args)) (text (read-file-string fs input)))
 				(if (not text)
 					(begin
-						(debug-print input ": cannot read the file as UTF-8")
+						(report sys input ": cannot read the file as UTF-8")
 						1)
 					(lets ((source (universal-newlines (string->list text))) (line (ignored-import source)))
 						(cond
 							(line
-								(debug-print input ":" line ": mm0-rs ignores this import; use -- instead of --|")
+								(report sys input ":" line ": mm0-rs ignores this import; use -- instead of --|")
 								1)
 							((write-file-string fs output (extract source)) 0)
 							(else
-								(debug-print output ": cannot write the file")
+								(report sys output ": cannot write the file")
 								1))))))))

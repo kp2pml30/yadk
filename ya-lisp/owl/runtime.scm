@@ -3,7 +3,8 @@ Runtime
 
 The program runs as a thunk under the VM's `run`, which makes the runtime its
 second continuation. The VM comes back here when a time slice is over, when the
-program finishes or fails, and on system calls from (owl syscall). The runtime
+program fails, and on system calls from (owl syscall); the program ends by
+exiting the process. The runtime
 interns symbols and bytecode, remembers an environment to name functions in
 error messages, and ends the process on errors.
 |#
@@ -68,8 +69,6 @@ error messages, and ends the process on errors.
                      (exit-on-error b c))
                   ((eq? op 3) # VM error: opcode a b
                      (report-and-exit (render (verbose-vm-error names a b c) #n)))
-                  ((eq? op 2) # the program returned a
-                     (exit-process (if (and (fixnum? a) (< -1 a) (< a 256)) a error-status)))
                   ((eq? op 10) # the VM flags only memory trouble
                      (report-and-exit (render "out of memory" #n)))
                   (else

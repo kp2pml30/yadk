@@ -99,7 +99,7 @@ for lib in '(owl io)' '(owl sys)' '(owl syscall)' '(owl runtime)' '(owl load)' '
 	check import 1 "*I didn't have or find library $lib*" "(import $lib) (define (main sys) 0)"
 done
 ln -s "$root/owl" owl
-check import-source 1 "*What is 'sys-prim'?*" '(import (owl io)) (define (main sys) 0)'
+check import-source 1 "*What is '*'?*" '(import (owl io)) (define (main sys) 0)'
 check import-source-syscall 1 "*What is 'sys'?*" '(import (owl syscall)) (define (main sys) 0)'
 rm owl
 
@@ -130,3 +130,70 @@ imports rename-prefix '(rename (prefix (lib abc) p-) (p-c c) (p-a a))' '(list c 
 check rename-old 1 "*What is 'a'?*" '(import (rename (lib abc) (a x))) (define (main sys) a)'
 check only-other 1 "*What is 'c'?*" '(import (only (lib abc) a)) (define (main sys) c)'
 check prefix-old 1 "*What is 'a'?*" '(import (prefix (lib abc) p-)) (define (main sys) a)'
+check only-missing 1 "*names what the library does not export:*d*" '(import (only (lib abc) a d)) (define (main sys) 0)'
+check except-missing 1 "*names what the library does not export:*d*" '(import (except (lib abc) d)) (define (main sys) 0)'
+check rename-missing 1 "*names what the library does not export:*d*" '(import (rename (lib abc) (d x))) (define (main sys) 0)'
+check rename-twice 1 "*binds b twice*" '(import (rename (lib abc) (a b))) (define (main sys) 0)'
+check rename-malformed 1 "*Malformed import set: (rename (lib abc) (a b c))*" \
+	'(import (rename (lib abc) (a b c))) (define (main sys) 0)'
+
+# Libraries load from the program's directory, not the working directory, and include is gone
+mkdir -p sub/lib elsewhere/lib
+sed 's/(export a b c)/(export a)/; s/abc/abc2/' lib/abc.scm >sub/lib/abc2.scm
+sed 's/abc/abc2/' lib/abc.scm >elsewhere/lib/abc2.scm
+printf '%s\n' '(import (lib abc2)) (define (main sys) (debug-print (list a b)) 0)' >sub/prog.scm
+code=0
+(cd elsewhere && "$lisp" ../sub/prog.scm) 2>relative.err || code=$?
+[[ $code == 1 && $(<relative.err) == *"What is 'b'?"* ]] || fail "library from the working directory: $code" "$(<relative.err)"
+printf 'secret\n' >data.txt
+check include 1 '*unknown library term:*include*' \
+	'(define-library (x) (export a) (import (owl toplevel)) (include "data.txt")) (define (main sys) 0)'
+
+# The loader's settings are not names user code can bind: a library defined after shadowing them
+# still starts from the user kernel
+for shadow in '(define-syntax *kernel* (syntax-rules () ((_) 1)))' '(import (rename (owl core) (λ *kernel*)))' \
+	'(define *kernel* 1)' '(define *include-dirs* (list "/"))' '(define *features* 1)'; do
+	check kernel-shadow 1 "*What is 'sys-prim'?*" "$shadow
+(define-library (evil) (export f) (import (owl core)) (begin (define (f) (sys-prim 6 42 #f #f))))
+(import (evil))
+(define (main sys) (f) 0)"
+done
+
+# No procedure takes apart or builds closures, code or raw data; tuples and records stay open
+for expression in '(object->list exit)' '(tuple->list debug-print)' '(let ((t exit)) (lets ((a b t)) a))' \
+	'(listuple type-bytecode 2 (list 1 2))' '(mkt type-proc exit)' '(bytevector-u8-ref exit 1)' \
+	'(bytevector-copy exit 0 1)' '(bytevector->list exit)'; do
+	check opener 1 'error: not a *' "(define (main sys) $expression)"
+done
+check opener-ref 0 '(#false #false)' '(define (main sys) (debug-print (list (ref exit 1) (set exit 1 1))) 0)'
+for name in get-word-size create-type bind-code mkt-code sys-prim raw; do
+	check "dropped-$name" 1 "*What is '$name'?*" "(define (main s) ($name))"
+done
+check open 0 '(#\[1 x\] (1 2) #\[1 2 3\] 2 (1 2 2 3) 1/2)' \
+	"(define (main sys)
+	(let ((t (tuple 1 2)) (p (cons 2 3)) (r (mkt type-record 'point 1 2)))
+		(lets ((a b t) (c d p))
+			(debug-print (list (set t 2 'x) (tuple->list t) (mkt type-tuple 1 2 3) (ref r 3) (list a b c d) (/ 1 2)))
+			0)))"
+
+# stdout and stderr through sys, strings as UTF-8
+code=0
+"$lisp" /dev/stdin >out.txt 2>err.txt <<<'(define (main sys) (write-stdout sys "héllo\n") (write-stderr sys (list 104 105)) (write-stdout sys (bytevector 33)) 0)' || code=$?
+[[ $code == 0 && $(<out.txt) == 'héllo
+!' && $(<err.txt) == hi ]] || fail "write-stdout: $code" "$(<out.txt)" "$(<err.txt)"
+check write-bad 1 'error: not a string, a bytevector or a list of bytes: 5' '(define (main sys) (write-stdout sys 5))'
+check write-forged 1 'error: not a sys value: *' "(define (main sys) (write-stdout (tuple 'sys) \"x\"))"
+
+# A closed stderr does not end the program
+printf '%s\n' '(define (main sys)
+	(let loop ((i 0)) (if (< i 3000) (begin (debug-print "line " i) (loop (+ i 1)))))
+	(write-file-string (sys-fs sys) "after.txt" "done")
+	7)' >pipe.scm
+set +o pipefail
+{
+	code=0
+	"$lisp" pipe.scm 2>&1 >/dev/null || code=$?
+	echo "status $code" >pipe.status
+} | head -c 1 >/dev/null
+set -o pipefail
+[[ $(<pipe.status) == 'status 7' && $(<after.txt) == done ]] || fail "closed stderr" "$(<pipe.status)"

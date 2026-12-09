@@ -14,10 +14,8 @@ handed to main. User code cannot import this library.
       write-bytes             # port (byte ...) → bool
       write-bytevector        # bvec port → bool
       print-to                # port x ... → bool, rendered as by display, with a newline
-      display-to              # port x → bool
-      writer-to               # names → (port x → bool), as by write
-      print                   # x ... → bool, to stdout
       mem-strings             # **char → (raw-string ...)
+      exit-status?            # x → bool, 0-255
       exit-process)           # status → never returns
 
    (import
@@ -74,7 +72,7 @@ handed to main. User code cannot import this library.
                (if (eq? pos end)
                   #true
                   (let ((wrote (sys-prim 42 port (if (eq? pos 0) bvec (bytevector-copy bvec pos end)) #f)))
-                     (and wrote (loop (+ pos wrote))))))))
+                     (and wrote (not (eq? wrote 0)) (loop (+ pos wrote))))))))
 
       (define output-block-size 4096)
 
@@ -90,17 +88,6 @@ handed to main. User code cannot import this library.
 
       (define (print-to port . xs)
          (write-bytes port (foldr render '(10) xs)))
-
-      (define (print . xs)
-         (write-bytes stdout (foldr render '(10) xs)))
-
-      (define (display-to port x)
-         (write-bytes port (render x #n)))
-
-      (define (writer-to names)
-         (let ((serialize (make-serializer names)))
-            (λ (port x)
-               (write-bytes port (serialize x #n)))))
 
       (define (peek-byte ptr)
          (sys-prim 41 ptr 1 #f))
@@ -122,6 +109,9 @@ handed to main. User code cannot import this library.
                   (if (eq? next 0)
                      #n
                      (cons (mem-string next) (loop (+ ptr word-size))))))))
+
+      (define (exit-status? x)
+         (and (fixnum? x) (< -1 x) (< x 256)))
 
       (define (exit-process status)
          (sys-prim 6 status #f #f))))
