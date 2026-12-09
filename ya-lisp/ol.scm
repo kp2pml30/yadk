@@ -2,9 +2,9 @@
 
 This file is the program that ends up being the ya-lisp image: `ya-lisp FILE
 ARG ...` loads FILE in an environment without effects and calls its `main` with
-a sys value. `ya-lisp --bootstrap owl/ol.scm -o OUTPUT` loads this file in an
+a sys value. `ya-lisp --bootstrap ol.scm -o OUTPUT` loads this file in an
 environment with the full kernel and no libraries, so every library is compiled
-from its source, and writes the next image.
+from its source next to it, and writes the next image.
 
 A few complications arise from the fact that we are dealing with a compiler
 intended to compile itself.Most essentially, any regular dependencies left from
@@ -145,7 +145,7 @@ accidental dependencies.
                (begin
                   (io-print-to stderr "usage: ya-lisp --bootstrap FILE [ARG ...]")
                   (io-exit-process 2))
-               (run-file (make-loader *owl-kernel* *features* ".")
+               (run-file (make-loader *owl-kernel* *features* (directory-of (cadr args)))
                   system-environment (cadr args) (cddr args) self)))
          (else
             (run-file (make-loader user-kernel *features* (directory-of (car args)))
@@ -158,10 +158,10 @@ accidental dependencies.
             (start-runtime interner
                (λ () (start vm-args)))))))
 
-# --bootstrap owl/ol.scm -o OUTPUT: write this file's heap-entry as the next image
+# --bootstrap ol.scm -o OUTPUT: write this file's heap-entry as the next image
 (define (main args)
    (if (and (= (length args) 3) (equal? (cadr args) "-o"))
       (if (write-image heap-entry (caddr args)) 0 1)
       (begin
-         (io-print-to stderr "usage: ya-lisp --bootstrap owl/ol.scm -o OUTPUT")
+         (io-print-to stderr "usage: ya-lisp --bootstrap ol.scm -o OUTPUT")
          2)))

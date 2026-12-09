@@ -1,6 +1,6 @@
 .POSIX:
 
-CFLAGS = -O2
+CFLAGS = -std=c23 -O2
 
 all: bin/ya-lisp
 
@@ -9,7 +9,7 @@ bin/vm: c/ovm.c c/ovm.h
 	$(CC) $(CFLAGS) -o $@ c/ovm.c
 
 # compiles itself until a fixed point
-fasl/ol.fasl: bin/vm fasl/init.fasl owl/*.scm owl/*/*.scm scheme/*.scm ya/*.scm
+fasl/ol.fasl: bin/vm bin/fixpoint.sh fasl/init.fasl ol.scm owl/*.scm owl/*/*.scm scheme/*.scm ya/*.scm
 	sh bin/fixpoint.sh fasl/init.fasl $@
 
 # the VM with the image embedded; the path is relative to c/

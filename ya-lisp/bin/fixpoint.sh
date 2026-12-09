@@ -1,5 +1,5 @@
 #!/bin/sh
-# $ bin/fixpoint.sh SEED OUTPUT: compile owl/ol.scm with SEED, then with each new image, until an image
+# $ bin/fixpoint.sh SEED OUTPUT: compile ol.scm with SEED, then with each new image, until an image
 # compiles itself byte for byte; that image goes to OUTPUT. Reseeding is then cp OUTPUT fasl/init.fasl
 set -eu
 
@@ -9,7 +9,7 @@ vm=${VM:-bin/vm}
 cp "$seed" fasl/boot.fasl
 round=1
 while :; do
-   "$vm" fasl/boot.fasl --bootstrap owl/ol.scm -o fasl/bootp.fasl
+   "$vm" fasl/boot.fasl --bootstrap ol.scm -o fasl/bootp.fasl
    if cmp -s fasl/boot.fasl fasl/bootp.fasl; then
       mv fasl/bootp.fasl "$output"
       rm fasl/boot.fasl
