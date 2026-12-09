@@ -37,6 +37,7 @@ operation is traditional top down backtracking parsing.
 
       syntax-error?                # val -> bool
       syntax-error-lines           # syntax-error → (message line caret)
+      syntax-error-place           # syntax-error (byte ...) → (line . column)
 
       byte-stream->exp-stream
       syntax-errors-as-values)
@@ -364,9 +365,9 @@ operation is traditional top down backtracking parsing.
             (cond
                ((= pos 0)
                   (lets
-                     ((prefix (reverse (take rl 80)))
+                     ((prefix (utf8-sloppy-decode (reverse (take rl 80))))
                       (suffix rest (break (lambda (x) (eq? x #\newline)) data))
-                      (suffix (take suffix 80))
+                      (suffix (utf8-sloppy-decode (take suffix 80)))
                       (error-position (length prefix)))
                      (values
                         (list->string (append prefix suffix))
@@ -400,6 +401,23 @@ operation is traditional top down backtracking parsing.
                (if (string? msg) msg "unexpected input")
                line
                (list->string (append (make-list (if (eq? pos 0) 0 (- pos 1)) #\space) '(#\^))))))
+
+      # syntax error, the byte list it was read from → (line . column), from 1, columns in runes
+      (define (syntax-error-place e input)
+         (let loop
+            ((input input)
+             (at (+ (- (length input) (length (cadr e))) (if (eq? (caddr e) 0) 0 (- (caddr e) 1))))
+             (line 1)
+             (column 1))
+            (cond
+               ((or (eq? at 0) (null? input))
+                  (cons line column))
+               ((eq? (car input) #\newline)
+                  (loop (cdr input) (- at 1) (+ line 1) 1))
+               ((eq? (fxand (car input) #b11000000) #b10000000) # inside a rune
+                  (loop (cdr input) (- at 1) line column))
+               (else
+                  (loop (cdr input) (- at 1) line (+ column 1))))))
 
       (define syntax-errors-as-values
          (λ (cont ll pos msg)

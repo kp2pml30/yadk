@@ -39,7 +39,7 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
       (owl symbol)
       (owl math integer)
       (owl syntax-rules)
-      (only (owl parse) syntax-error-lines syntax-error?)
+      (only (owl parse) syntax-error-lines syntax-error-place syntax-error?)
       (only (owl bytevector) bytevector->list)
       (owl function)
       (owl lazy)
@@ -110,9 +110,23 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
             (list "syntax error:" (car lines)
                (list (string-append (cadr lines) (string-append "\n" (caddr lines)))))))
 
-      # bytevector → (sexp ...), syntax errors included as values
-      (define (bytes->sexps bytes)
-         (force-ll (byte-stream->sexp-stream (bytevector->list bytes))))
+      # a syntax error read from a file, which no datum can be
+      (define located-tag (list 'syntax-error))
+
+      (define (located-syntax-error? x)
+         (and (pair? x) (eq? (car x) located-tag)))
+
+      # path bytevector → (sexp ...), a syntax error included as a value with its reason
+      (define (bytes->sexps path bytes)
+         (let ((input (bytevector->list bytes)))
+            (map
+               (λ (x)
+                  (if (syntax-error? x)
+                     (lets ((place (syntax-error-place x input)))
+                        (cons located-tag
+                           (cons (str path ":" (car place) ":" (cdr place) ":") (syntax-error-reason x))))
+                     x))
+               (force-ll (byte-stream->sexp-stream input)))))
 
       (define (loaded-libraries env)
          (env-get env library-key #n))
@@ -286,7 +300,7 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
                 (bytes (read-file path)))
                (if bytes
                   (success (load ld (bind-toplevel (env-set (loader-kernel ld) library-key (loaded-libraries env)))
-                              (bytes->sexps bytes))
+                              (bytes->sexps path bytes))
                      ((ok value file-env)
                         (values 'ok (env-set env library-key (loaded-libraries file-env))))
                      ((fail why)
@@ -413,8 +427,6 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
                ((abort (λ (why) (ret (fail (list "Macro expansion of" exp "failed:" why)))))
                 (env exp (macro-expand exp env abort)))
                (cond
-                  ((syntax-error? exp)
-                     (fail (syntax-error-reason exp)))
                   ((import? exp)
                      (success (library-import ld env (cdr exp) load)
                         ((ok value env)
@@ -468,8 +480,8 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
             (cond
                ((null? exps)
                   (ok last env))
-               ((syntax-error? (car exps))
-                  (fail (syntax-error-reason (car exps))))
+               ((located-syntax-error? (car exps))
+                  (fail (cdar exps)))
                (else
                   (success (eval-form ld (car exps) env load-exps)
                      ((ok result env)
@@ -480,7 +492,7 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
       (define (load-file ld env path)
          (let ((bytes (read-file path)))
             (if bytes
-               (success (load-exps ld env (bytes->sexps bytes))
+               (success (load-exps ld env (bytes->sexps path bytes))
                   ((ok exp env)
                      (ok exp env))
                   ((fail why)
