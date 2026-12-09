@@ -68,9 +68,8 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 		#item: #strong{L2.5} Proper tail calls
 		#item: #strong{L2.6} A top-level name is defined once
 		#item
-			#strong{L2.7} Owl libraries whose exports are functions of their arguments, such as #code{(owl list)},
-			#code{(owl list-extra)}, #code{(owl ff)}, #code{(owl string)}, #code{(owl sort)}, #code{(owl lazy)}
-			without #code{delay} and #code{force}; a program imports only the libraries on the allowlist of L6.2 (LD4)
+			#strong{L2.7} Owl libraries whose exports are functions of their arguments, as listed in the allowlist of
+			L6.2, without the names of L3 (such as #code{delay} and #code{force} of #code{(owl lazy)}) (LD4)
 
 #section{Removed}
 	#list(style: "-")
@@ -124,7 +123,7 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 			#strong{L4.2} Driver procedures, listed in #code{tools/purity.scm} and exported by
 			#code{(tools driver)} (#code{tools/driver.scm})
 			#list(style: "-")
-				#item: #code{(read-file-string path)}: the whole file as a string; #code{#false} when it cannot be read or is not strict UTF-8
+				#item: #code{(read-file-string path)}: the whole file as a string; #code{#false} when it cannot be read or is not UTF-8, overlong forms, surrogates and code points past #code{U+10FFFF} included
 				#item: #code{(write-file-string path text)}: writes #code{text} to the file; #code{#false} on failure
 				#item: #code{(print x)}: Owl's #code{print}, #code{x} as by #code{display} and a newline on stdout
 				#item: #code{(print-error x)}: the same on stderr
@@ -218,17 +217,35 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 				#item: an import of a library not on the allowlist of L6.2
 				#item: #code{define-syntax} with anything but #code{syntax-rules}
 				#item: a driver procedure outside the body of #code{main}, or not in operator position (L4.3)
-				#item: a top-level name defined twice (L2.6)
+				#item
+					a top-level name defined twice (L2.6), counting #code{define} with plain or curried formals,
+					#code{define-syntax}, #code{define-values} and the names of a #code{define-record-type}
+				#item: a form the reader cannot read; checking the file stops there
 		#item
-			#strong{L6.2} Imports: only libraries on an allowlist in #code{tools/purity.scm} may be imported; names
-			imported through #code{prefix} or #code{rename} are resolved, so a removed name or a driver procedure cannot
-			hide behind them
+			#strong{L6.2} Imports: only libraries on the allowlist of #code{tools/purity.scm} may be imported, some of them
+			only as an #code{only} of the names given here
+			#list(style: "-")
+				#item
+					whole: #code{(scheme base)}, #code{(scheme case-lambda)}, #code{(scheme cxr)}, #code{(owl list)},
+					#code{(owl list-extra)}, #code{(owl ff)}, #code{(owl iff)}, #code{(owl alist)}, #code{(owl rlist)},
+					#code{(owl string)}, #code{(owl char)}, #code{(owl boolean)}, #code{(owl bytevector)},
+					#code{(owl function)}, #code{(owl math)}, #code{(owl sort)}, #code{(owl lazy)}, #code{(tools driver)}
+				#item
+					only these names: #code{define-record-type} of #code{(owl core)}, #code{error} of #code{(owl syscall)},
+					#code{first-match} of #code{(owl parse)}, #code{sexp-parser} of #code{(owl sexp)}
+				#item: removed names a library exports are still rejected by name, and so is a removed name listed in an #code{only}
+				#item
+					#code{prefix} and #code{rename} are rejected, since they would hide a removed name or a driver procedure
+					from the check; the names of an #code{except} are not checked
 		#item
 			#strong{L6.3} Quoted data is not code; inside quasiquote only what is unquoted is; in #code{syntax-rules} the
 			patterns are not code and the templates are
 		#item
 			#strong{L6.4} It is syntactic: code produced by a macro, a removed procedure reached under another name at run
 			time, and a local binding that shadows a removed name are not told apart
+		#item
+			#strong{L6.5} The allowlist limits imports only: a name of Owl's default top level (#code{owl/toplevel.scm})
+			is reachable without an import, and only the names of L3 are rejected there
 
 #section{Open}
 	#list(style: "-")
