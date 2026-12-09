@@ -12,7 +12,6 @@ defines operations on the environment structure used by the compiler.
       empty-env
       apply-env env-fold
       verbose-vm-error prim-opcodes opcode->wrapper primop-of primitive?
-      poll-tag link-tag buffer-tag signal-tag thread-quantum
       current-library-key
       env-set-macro *tabula-rasa* env-del
       env-get # env key default → val | default
@@ -36,8 +35,6 @@ defines operations on the environment structure used by the compiler.
       (owl render)
       (owl equal)
       (owl math)
-      (owl io)
-      (owl port)
       (owl eval data)
       (scheme base)
       (scheme cxr))
@@ -48,13 +45,7 @@ defines operations on the environment structure used by the compiler.
 
       (define env-del del)
 
-      (define poll-tag "mcp/polls")
-      (define buffer-tag "mcp/buffs")
-      (define link-tag "mcp/links")
-      (define signal-tag "mcp/break")
       (define current-library-key '*owl-source*) # toplevel value storing what is being loaded atm
-
-      (define thread-quantum 10000)
 
       (define lookup # <- to be replaced with env-get
          (let ((undefined (tuple 'undefined)))
@@ -246,12 +237,18 @@ defines operations on the environment structure used by the compiler.
                   (str "One of the functions " names)))))
 
 
-      # fixme: move elsewhere
+      (define (render-arguments args)
+         (foldr
+            (lambda (a b) (str "\n - " (bounded-render a) b))
+            ""
+            args))
+
+      # VM error → message, functions named as in env
       (define (verbose-vm-error env opcode a b)
          (case opcode
             ((60)
                (if (null? b)
-                  `("arity error")
+                  "arity error"
                   (lets
                      ((fn a)
                       (required (ref b 1))
@@ -261,39 +258,26 @@ defines operations on the environment structure used by the compiler.
                       (args (cdddr regs)))
                      (cond
                         ((null? args)
-                           "no arguments")
+                           "arity error with no arguments")
                         ((function? (car args))
                            # most likely a regular function call with a continuation argument,
                            # but can also be a return with arity error to continuation where the first
                            # argument just happens to be a function
-                           (foldr str ""
-                              (list
-                                 (find-name env fn r1) " was called with " (- given 1) " instead of " (- required 1) " arguments.\n"
-                                 "Arguments:\n"
-                                    (foldr
-                                       (lambda (a b) (str " - " (bounded-render a) "\n" b))
-                                       ""
-                                        (cdr args)))))
+                           (str (find-name env fn r1) " was called with " (- given 1) " instead of " (- required 1) " arguments:"
+                              (render-arguments (cdr args))))
                         (else
-                           (foldr str ""
-                              (list
-                                 "Returning with " given " instead of " required " arguments.\n"
-                                 "Arguments:\n"
-                                    (foldr
-                                       (lambda (a b) (str " - " (bounded-render a) "\n" b))
-                                       ""
-                                        args))))))))
+                           (str "returning " given " instead of " required " values:"
+                              (render-arguments args)))))))
             ((0)
-               `("error: bad call: operator" ,a "- args w/ cont" ,b))
+               (str "bad call: operator " (bounded-render a)))
             ((105)
-               `("error: car on non-pair" ,a))
+               (str "car on non-pair " (bounded-render a)))
             ((169)
-               `("error: cdr on non-pair" ,a))
+               (str "cdr on non-pair " (bounded-render a)))
             ((256)
-               `("error: hit unimplemented opcode" ,a))
+               (str "unimplemented opcode " a))
             (else
-               `("error: " ,(primop-name opcode) "reported error:"
-                   ,a ,(maybe-names env a) ,b))))
+               (str (primop-name opcode) " failed on " (bounded-render a) " " (bounded-render b)))))
 
       # ff of wrapper-fn → opcode
       (define prim-opcodes

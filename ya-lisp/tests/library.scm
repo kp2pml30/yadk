@@ -18,7 +18,7 @@
    (begin
       (define mine "BRAVO")
       (define (baz x) (cons mine bar))
-      (print (baz 42))))
+      (debug-print (baz 42))))
 
 # test export + renaming
 
@@ -36,7 +36,7 @@
    (export out)
    (begin
       (define out 42)
-      (print (list foo bar))))
+      (debug-print (list foo bar))))
 
 # test only import
 
@@ -62,7 +62,7 @@
       (only (barfoo) bar))
    (begin
       (define (foobar)
-         (print (cons foo bar)))
+         (debug-print (cons foo bar)))
       (foobar)))
 
 (define-library (test)
@@ -73,7 +73,7 @@
       (except (barfoo) foo))
    (begin
       (define (foobar)
-         (print (cons foo bar)))
+         (debug-print (cons foo bar)))
       (foobar)))
 
 # nested and prefixing
@@ -100,7 +100,7 @@
       (prefix (only (bb) bar) bb-))
    (begin
       (define (test)
-         (print (list aa-foo bb-bar)))
+         (debug-print (list aa-foo bb-bar)))
       (test)))
 
 # cond-expand
@@ -121,7 +121,7 @@
          (begin
             (define (test x) "feature fail"))))
    (begin
-      (print (test "ok"))))
+      (debug-print (test "ok"))))
 
 (define-library (cond logic)
    (export test)
@@ -134,7 +134,7 @@
       (else
          (begin (define foo "wronger"))))
    (begin
-      (define (test) (print foo))
+      (define (test) (debug-print foo))
       (test)))
 
 # file include
@@ -148,7 +148,7 @@
    (include "included.txt") # load tests/included.txt or fail
    (begin (test)))          # call it to get output
 
-(print "END OF LINE")
+(debug-print "END OF LINE")
 
 # toplevel import
 
@@ -162,14 +162,14 @@
       (define a "O")
       (define b "O")))
 
-(print (list a '_ b))
+(debug-print (list a '_ b))
 
 (import (only (foo bar) b))
 
-(print (list a '_ b)) #
+(debug-print (list a '_ b)) #
 
 (import (except (foo bar) b))
 
-(print (list a '_ b))
+(debug-print (list a '_ b))
 
 

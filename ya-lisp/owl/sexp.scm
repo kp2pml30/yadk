@@ -28,8 +28,6 @@
       (owl ff)
       (owl lazy)
       (owl symbol)
-      (owl io) # testing
-      (owl port)
       (owl unicode)
       (owl proof)
       (only (owl syscall) error)
@@ -498,21 +496,11 @@
                      #t)))
             (get-byte-stream->exp-stream ll sexp-stream-parser syntax-errors-as-values)))
 
-      (define (read-port port)
-         (get-fd->exp-stream port sexp-parser
-            (get-silent-syntax-fail null)))
-
-      (define read-ll
-         (case-lambda
-            (()   (read-port stdin))
-            ((thing)
-               (cond
-                  ((port? thing)
-                     (read-port thing))
-                  ((string? thing)
-                     (get-try-parse get-padded-sexps (str-iter thing) #false #false #false))
-                  (else
-                     (error "read needs a port or a string, but got " thing))))))
+      # string → (sexp ...) | #false
+      (define (read-ll thing)
+         (if (string? thing)
+            (get-try-parse get-padded-sexps (str-iter thing) #false #false #false)
+            (error "read needs a string, but got " thing)))
 
       (define (read thing . rest)
          (let ((ll (read-ll thing)))

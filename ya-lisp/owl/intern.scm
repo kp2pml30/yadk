@@ -9,28 +9,16 @@ Value interning and conversions
 
 (define-library (owl intern)
    (export
-      bytes->symbol
-      initialize-interner
+      make-interner
+      interner-intern
       string->uninterned-symbol
-      string->interned-symbol       # tree string → tree' symbol
-      strings->symbol-tree
-      set-symbol-tree!              # symbol-tree -> updated
-      put-symbol                    # tree sym → tree'
-      empty-symbol-tree
-      intern-symbols
-      start-symbol-interner
-      )
+      intern-symbols)
 
    (import
       (owl core)
       (owl string)
-      (owl syscall)
       (owl list)
       (owl math)
-      (owl io)
-      (owl function)
-      (owl ff)
-      (owl tuple)
       (owl symbol))
 
    (begin
@@ -154,14 +142,6 @@ Value interning and conversions
                (let ((new (string->uninterned-symbol str)))
                   (values (put-symbol root new) new)))))
 
-      # for preconstructing symbol trees
-      (define (strings->symbol-tree strs)
-         (fold
-            (lambda (root s)
-               (put-symbol root (string->uninterned-symbol s)))
-            empty-symbol-tree
-            strs))
-
 
       #
       # BYTECODE INTERNING
@@ -226,15 +206,6 @@ Value interning and conversions
                (values codes res)
                (values (insert-code codes bcode bcode) bcode))))
 
-      # this will be forked as 'interner
-      # to bootstrap, collect all symbols from the entry procedure, intern
-      # them, and then make the intial threads with an up-to-date interner
-
-      (define (bytes->symbol bytes)
-         (string->symbol
-            (runes->string
-               (reverse bytes))))
-
       (define (intern-symbols sexp)
          (cond
             ((symbol? sexp)
@@ -243,66 +214,19 @@ Value interning and conversions
                (cons (intern-symbols (car sexp)) (intern-symbols (cdr sexp))))
             (else sexp)))
 
-      # obj → bytecode | #false
-      (define (bytecode-of func)
-         (cond
-            ((bytecode? func) func)
-            ((function? func) (bytecode-of (ref func 1)))
-            (else #false)))
+      # interner state, kept by the runtime: (symbol-tree . code-tree)
 
-      # thread with string → symbol, ...
-      (define (interner root codes)
-         # (debug "interner: wait")
-         (lets
-            ((env (wait-mail))
-             (sender msg env))
-            (cond
-               ((string? msg) # find an old symbol or make a new one
-                  # (debug "interner: interning " msg)
-                  (lets ((root sym (string->interned-symbol root msg)))
-                     (mail sender sym)
-                     (interner root codes)))
-               ((bytecode? msg) # find an old equal bytecode sequence, extended wrapper, or add a new code fragment
-                  # (debug "interner: interning bytecode")
-                  (lets
-                     ((codes code (intern-code codes msg)))
-                     (mail sender code)
-                     (interner root codes)))    # name after first finding
-               ((tuple? msg)
-                  # (debug "interner: tuple command " (ref (ref msg 1) 1)) ; avoid symbol->string
-                  (tuple-case msg
-                     # ((flush) ;; clear names before boot (deprecated)
-                     #   (interner root codes))
-                     ((set-symbols! root)
-                        (mail sender 'updating-symbols)
-                        (interner root codes))
-                     (else
-                        # (print "unknown interner op: " msg)
-                        (interner root codes))))
-               ((null? msg) # get current info
-                  # (debug "interner: info")
-                  (mail sender (tuple 'interner-state root codes))
-                  (interner root codes))
-               (else
-                  # (debug "interner: bad")
-                  (mail sender 'bad-kitty)
-                  (interner root codes)))))
+      # (sym ...) ((bcode . value) ...) → interner
+      (define (make-interner symbol-list codes)
+         (cons
+            (fold put-symbol empty-symbol-tree symbol-list)
+            (fold (λ (codes pair) (insert-code codes (car pair) (cdr pair))) #false codes)))
 
-      # start using a given symbol tree for interning
-      (define (set-symbol-tree! root)
-         (interact 'intern
-            (tuple 'set-symbols! root)))
-
-      # make a thunk to be forked as the thread
-      # (sym ...)  ((bcode . value) ...) → thunk
-      (define (initialize-interner symbol-list codes)
-         (let
-            ((sym-root (fold put-symbol empty-symbol-tree symbol-list))
-             (code-root (fold (λ (codes pair) (insert-code codes (car pair) (cdr pair))) #false codes)))
-            (λ () (interner sym-root code-root))))
-
-      (define (start-symbol-interner initial-symbols)
-         (thunk->thread 'intern
-            (initialize-interner initial-symbols #n)))
-
-))
+      # interner string|bytecode → interner' symbol|bytecode
+      (define (interner-intern interner x)
+         (lets ((root codes interner))
+            (if (string? x)
+               (lets ((root sym (string->interned-symbol root x)))
+                  (values (cons root codes) sym))
+               (lets ((codes code (intern-code codes x)))
+                  (values (cons root codes) code)))))))

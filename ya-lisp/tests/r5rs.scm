@@ -2,21 +2,6 @@
 # Testing the intersection of R5RS and Owl
 #
 
-(define (print thing)
-   # silly R5RS & Owl version
-   (display thing)
-   (newline))
-
-# print something if bad result
-(define (check name thing wanted)
-   (display name)
-   (display " ")
-   (if (equal? thing wanted)
-      (print "ok")
-      (begin
-         (print " *** WRONG *** ")
-         (print (list 'got thing))
-         (print (list 'not wanted)))))
 
 (define-syntax compare-results
    (syntax-rules (chapter ===>)

@@ -1,3 +1,3 @@
-Could not load tests/macro-error.scm because 
-  Macro expansion of  (let 1)  failed:  
-    let 1 
+error: cannot load tmp/tests/macro-error.scm:
+  Macro expansion of (let 1) failed:
+    let 1

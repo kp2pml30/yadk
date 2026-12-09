@@ -25,4 +25,8 @@
 (check (list #\; ";" '|;| (read-ll "#\";\"")) (list 59 (list->string '(59)) (string->symbol ";") '(";")))
 (check (read-ll "\"a;b\" # c;d") '("a;b"))
 (check (read-ll "#| ; |# 1") '(1))
-(print "reader OK")
+(check (read-ll "1 # comment without a newline") (quote (1)))
+
+(define (main sys)
+	(debug-print "reader OK")
+	0)

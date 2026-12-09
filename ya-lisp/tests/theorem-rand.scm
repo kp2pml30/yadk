@@ -505,10 +505,6 @@
 (define tests-2 # had to split to multiple lists because the register allocator ran out of space (again... fix it!)
    (theory
 
-      theorem fasl-1
-         ∀ f ∊ (List-of Short)
-            f = (fasl-decode (fasl-encode f) 'bad)
-
       theorem rlist-car-cons
          ∀ a ∊ Byte ∀ r ∊ Rlist
             a = (rcar (rcons a r))
@@ -674,26 +670,12 @@
       theorem vec-zip
          ∀ v ∊ (Vector-of Short)
             (vector-zip + v v) = (vector-map (λ (x) (* x 2)) v)
-
-      theorem vec-decode
-         ∀ v ∊ (Vector-of Short)
-            v = (fasl-decode (fasl-encode v) "no")
 ))
 
 (define tests (append tests-1 tests-2 tests-3 tests-vector))
 
 
 # Practice
-
-(define (random-seed)
-   (let ((fd (open-input-file "/dev/urandom"))) # #false if not there
-      (if fd
-         (let ((data (read-bytevector 16 fd)))
-            (close-port fd)
-            (if (vector? data)
-               (fold (λ (n d) (+ d (<< n 8))) 0 (bytevector->list data))
-               (time-ms)))
-         (time-ms))))
 
 (define (failures rs)
    (let loop ((rs rs) (tests tests) (failed #n))
@@ -715,7 +697,7 @@
                      (cons (cons (caar tests) env) failed))))))))
 
 # run a few rounds at load/compile time, like in in $ make random-test
-(let ((seed (random-seed)))
+(let ((seed (expt seed 3)))
     (let loop ((n 20) (rs (seed->rands seed)))
       (if (= n 0)
          (print "All OK!")
@@ -723,54 +705,3 @@
             (if (null? fails)
                (loop (- n 1) rs)
                (print "FAILED: " fails))))))
-
-(import (owl args))
-
-(define (string->natural str)
-   (let ((x (string->integer str)))
-      (if (< x 0) #false x)))
-
-(define cl-handler
-   (cl-rules
-    `((seed "-s" "--seed" cook ,string->natural)
-      (rounds "-n" "--rounds" cook ,string->natural comment "give for finite test")
-      (help "-h" "--help"))))
-
-# for --run
-(λ (args)
-   (process-arguments (cdr args) cl-handler "boo"
-      (λ (dict unknown)
-         (cond
-            ((not (null? unknown))
-               (print "Pray tell what are " unknown)
-               1)
-            ((get dict 'help)
-               (print "Usage:")
-               (print (format-rules cl-handler))
-               0)
-            (else
-               (lets
-                  ((seed (or (get dict 'seed)  (random-seed)))
-                   (end (get dict 'rounds))
-                   (start (time-ms)))
-                  (print "Starting random continuous test, seed " seed)
-                  (if end
-                     (print "Will run up to " end)
-                     (print "Will run forever"))
-                  (let loop ((n 0) (rs (seed->rands seed)))
-                     (if (eq? 0 (band n 31))
-                        (lets
-                           ((elapsed (/ (- (time-ms) start) 1000))
-                            (rounds-per-sec (/ n (max elapsed 1)))
-                            (rounds-per-minute (* rounds-per-sec (* 60 1))))
-                           (print "round " n ", " (round rounds-per-minute) "rpm")))
-                     (lets ((rs fails (failures rs)))
-                        (if (null? fails)
-                           (if (equal? n end)
-                              (begin
-                                 (print "Finished successfully")
-                                 0)
-                              (loop (+ n 1) rs))
-                           (begin
-                              (print "TESTS FAILED: " (list 'fails fails 'seed seed 'n n))
-                              2))))))))))

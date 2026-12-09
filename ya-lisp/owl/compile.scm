@@ -9,17 +9,12 @@ of C and FASL when compiling to C.
 (define-library (owl compile)
 
    (export
-      make-compiler    # ((make-compiler extra-insts) entry path opts native)
-      dump-fasl
-      load-fasl
-      suspend)
+      make-compiler)   # ((make-compiler extra-insts) entry opts native)
 
    (import
       (owl core)
       (owl fasl)
       (owl list)
-      (owl sort)
-      (owl syscall)
       (owl ff)
       (owl symbol)
       (owl bytevector)
@@ -30,25 +25,16 @@ of C and FASL when compiling to C.
       (owl io)
       (owl port)
       (owl math)
-      (owl tuple) # for thread manager
       (owl render)
       (owl lazy)
-      (owl regex)
-      (owl intern)
       (only (owl fasl) objects-below)
       (owl eval cgen)
-      (only (owl sys) mem-strings)
-      (only (owl syscall) error mail exit-owl)
-      (only (owl unicode) utf8-decode)
-      (only (owl thread) start-thread-controller)
-      (only (owl queue) qnull))
+      (only (owl syscall) error)
+      (only (owl unicode) utf8-decode))
 
    (begin
 
-      #
-      # Symbols must be properly interned in a repl.
-      #
-
+      # the entry gets the symbols it holds to intern them
 
       (define (symbols-of node)
          (ff-fold
@@ -59,16 +45,11 @@ of C and FASL when compiling to C.
             '()
             (object-closure node)))
 
-      (define (file->string path)
-         (let ((port (open-input-file path)))
-            (if port
-               (bytes->string
-                  (port->byte-stream port))
-               (error "Unable to load: " path))))
-
       (define rts-source
-         (list->bytevector
-            (file->list "c/_vm.c")))
+         (let ((bytes (read-file "c/_vm.c")))
+            (if bytes
+               (list->bytevector bytes)
+               (error "cannot read c/_vm.c"))))
 
       # str -> str' | #false
       (define (utf8-decode-string str)
@@ -76,8 +57,7 @@ of C and FASL when compiling to C.
             (if cps
                (list->string cps)
                (begin
-                  # don't use normal IO, since it may not yet be running.
-                  (system-println "warning: bad UTF-8 in command line argument")
+                  (print-to stderr "warning: bad UTF-8 in command line argument")
                   # return the string although it has broken data. this allows
                   # paths with broken (or intentional) funny encodings to be
                   # passed as command line arguments.
@@ -106,33 +86,6 @@ of C and FASL when compiling to C.
                   (render this
                      (cons 44
                         (render-byte-array (cdr bytes) (+ pos (width this)))))))))
-
-      (define (dump-data data path)
-         (let ((port (open-output-file path)))
-            (if port
-               (let loop ((data data))
-                  (cond
-                     ((null? data)
-                        (close-port port)
-                        #true)
-                     ((pair? data)
-                        (if (write-bytevector (car data) port)
-                           (loop (cdr data))
-                           #false))
-                     (else
-                        (loop (data)))))
-               #false)))
-
-      (define (dump-fasl obj path)
-         (dump-data (fasl-encode-stream obj self) path))
-
-      (define (load-fasl path fval)
-         (let ((port (open-input-file path)))
-            (if port
-               (let ((val (fasl-decode (port->byte-stream port) fval)))
-                  (close-port port)
-                  val)
-               fval)))
 
       (define (render-native-ops nops)
          (runes->string
@@ -236,68 +189,32 @@ of C and FASL when compiling to C.
             (keep bytecode?
                (objects-below obj))))
 
-      (define (with-threading ob)
-         (lets ((symbols (symbols-of (list start-io-threads ob)))
-                (interner-thunk (initialize-interner symbols null)))
-            (λ (args)
-               (start-thread-controller
-                  (list
-                     (tuple 'root
-                        (λ ()
-                           (start-io-threads)      # get basic io running
-                           (thunk->thread 'intern interner-thunk) # start symbol interning (needed by anything using string->symbol)
-                           (exit-owl (ob args))))) # exit thread scheduler with exit value of this thread (if it doesn't crash)
-                  (list
-                     (cons 'root qnull))))))   # the init thread usually needs a mailbox
+      (define (match-suffix? rev suffix)
+         (let loop ((rev rev) (suf (reverse (string->list suffix))))
+            (cond
+               ((null? suf) #true)
+               ((null? rev) #false)
+               ((eq? (car rev) (car suf)) (loop (cdr rev) (cdr suf)))
+               (else #false))))
 
-      (define (cook-format str)
-         (cond
-            ((equal? str "c") 'c)
-            ((equal? str "fasl") 'fasl)
-            (else #false)))
+      # "x.c" → c, "x.fasl" → fasl, else #false
+      (define (output-format path)
+         (let ((rev (reverse (string->list path))))
+            (cond
+               ((match-suffix? rev ".c") 'c)
+               ((match-suffix? rev ".fasl") 'fasl)
+               (else #false))))
 
-      (define suffix-only (string->regex "s/^.*\\.([a-z]+)$/\\1/"))
+      (define (with-args prog)
+         (λ (argv)
+            (prog (mem-strings argv))))
 
-      # → c | fasl (| s)
-      (define (choose-output-format opts maybe-path)
-         (lets ((path (get opts 'output maybe-path)))
-            (if (string? path)
-               (cook-format (suffix-only path))
-               #false)))
-
-      (define owl-ohai-resume "Welcome back.")
-
-      # path -> 'loaded | 'saved
-      (define (suspend path)
-         (let ((maybe-world (syscall 16 #true #true)))
-            (if (eq? maybe-world 'resumed)
-               owl-ohai-resume
-               (begin
-                  (dump-fasl maybe-world path)
-                  'saved))))
-
-      (define with-args
-         (C B mem-strings))
-
-      # obj → (ff of #[bytecode] → #(native-opcode native-using-bytecode c-fragment))
-      # dump entry object to path, or stdout if path is "-"
-
+      # opts: output path, want-symbols, want-codes, want-native-ops → bool
       (define (make-compiler extras)
-         (λ (entry path opts native . custom-runtime) # <- this is the usual compile-owl
+         (λ (entry opts native)
             (lets
-               ((path (get opts 'output "-")) # <- path argument deprecated
-                (mode (get opts 'mode 'program)) # 'program | 'library | 'plain
-                (mode (if (get opts 'bare) 'plain mode))
-
-                (format
-                  # use given format (if valid) or choose using output file suffix
-                  (or (cook-format (get opts 'output-format #false))
-                     (choose-output-format opts path)))
-
-                (entry # all non-plain outputs include thread manager
-                  (if (eq? mode 'plain)
-                     entry
-                     (with-threading entry)))
+               ((path (get opts 'output #false))
+                (format (and path (output-format path)))
 
                 (entry # pass symbols to entry if requested (repls need this)
                   (if (get opts 'want-symbols #false)
@@ -310,7 +227,7 @@ of C and FASL when compiling to C.
                      entry))
 
                 (native-ops # choose which bytecode vectors to add as extended vm instructions
-                  (choose-native-ops (if (get opts 'native #false) entry native) extras))
+                  (choose-native-ops native extras))
 
                 (entry # possibly tell the entry function about extended opcodes
                   (if (get opts 'want-native-ops #false)
@@ -318,15 +235,7 @@ of C and FASL when compiling to C.
                      (entry (original-sources native-ops extras))
                      entry))
 
-                (entry # possibly add code to utf-8 decode command line arguments
-                  (if (eq? mode 'program)
-                     (with-decoded-args entry)
-                     entry)) # must be pulled
-
-                (entry # pull command line args to owl from **argv
-                   (if (eq? mode 'program)
-                      (with-args entry)
-                      entry))
+                (entry (with-args (with-decoded-args entry)))
 
                 (native-cook # make a function to possibly rewrite bytecode during save (usually to native code wrappers)
                    (make-native-cook native-ops extras))
@@ -334,42 +243,28 @@ of C and FASL when compiling to C.
                 (bytes # encode the resulting object for saving in some form
                   (fasl-encode-cooked entry native-cook))
 
-                (runtime
-                   (if (and (pair? custom-runtime) (car custom-runtime))
-                      (car custom-runtime)
-                      rts-source))
-
-                (port # where to save the result
-                  (if (equal? path "-")
-                     stdout
-                     (open-output-file path))))
+                (port (and format (open-output-file path))))
                (cond
-                  ((not port)
-                     (print "Could not open path for writing")
-                     #false)
                   ((not format)
-                     (print "I do not know how to write that.")
-                     (print "Use -o file.c, -o file.fasl, or defined format with -x c or -x fasl")
+                     (print-to stderr "output must be a .c or a .fasl file, not " path)
                      #false)
-                  ((eq? format 'fasl) # just save the fasl dump
-                     (if (write-bytes port bytes)
-                        (close-port port)
-                        #false))
-                  ((eq? format 'c)
-                     (write-bytes port # output fasl-encoded heap as an array
-                        (append
-                           (string->bytes "static const unsigned char heap[] = {")
-                           (render-byte-array bytes 24)))
-                     # dump also a fasl if requested
-                     (write-bytes port (string->bytes "};\n"))
-                     # dump ovm.c and replace /*AUTOGENERATED INSTRUCTIONS*/ with new native ops (if any)
-                     (write-bytes port
-                        (string->bytes
-                           (str-replace
-                              (list->string (bytevector->list runtime))
-                              "/*AUTOGENERATED INSTRUCTIONS*/"
-                              (render-native-ops native-ops))))
-
-                     # done, now just gcc -O2 -o foo <path>
-                     (close-port port))))))
-))
+                  ((not port)
+                     (print-to stderr "cannot open " path " for writing")
+                     #false)
+                  ((eq? format 'fasl)
+                     (and (write-bytes port bytes) (close-port port)))
+                  (else
+                     (and
+                        (write-bytes port # output fasl-encoded heap as an array
+                           (append
+                              (string->bytes "static const unsigned char heap[] = {")
+                              (render-byte-array bytes 24)))
+                        (write-bytes port (string->bytes "};\n"))
+                        # dump ovm.c and replace /*AUTOGENERATED INSTRUCTIONS*/ with new native ops (if any)
+                        (write-bytes port
+                           (string->bytes
+                              (str-replace
+                                 (list->string (bytevector->list rts-source))
+                                 "/*AUTOGENERATED INSTRUCTIONS*/"
+                                 (render-native-ops native-ops))))
+                        (close-port port)))))))))

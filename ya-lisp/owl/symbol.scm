@@ -16,12 +16,11 @@ Functions for handling symbols.
       (owl list)
       (only (owl list) every)
       (owl string)
-      (only (owl syscall) error interact))
+      (only (owl syscall) error intern))
 
    (begin
 
-      (define string->symbol
-         (H interact 'intern))
+      (define string->symbol intern)
 
       (define (symbol? x)
          (eq? (type x) type-symbol))

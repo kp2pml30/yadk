@@ -20,7 +20,6 @@ it makes some compilation steps easier.
       (owl math)
       (owl list)
       (owl list-extra)
-      (owl io)
       (owl eval data)
       (only (owl syscall) error)
       (owl ff))

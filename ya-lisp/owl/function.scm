@@ -7,8 +7,7 @@
       procedure?)
 
    (import
-      (owl core)
-      (only (owl syscall) interact))
+      (owl core))
 
    (begin
 

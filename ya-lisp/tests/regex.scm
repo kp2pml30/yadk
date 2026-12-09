@@ -4,6 +4,8 @@
 
 # (import (owl regex)) ;; when testing without a heap rebuild
 
+(define (print* lst) (print (fold str "" lst)))
+
 # regex str → did-match-ok?
 (define (test regex input should?)
    (cond

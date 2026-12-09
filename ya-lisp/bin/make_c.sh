@@ -2,11 +2,6 @@
 
 set -e
 
-BASE="$PWD"
-FASL="$PWD/fasl/init.fasl"
-VM="$PWD/bin/vm-simple"
-OL="$PWD/owl/ol.scm"
-
 cd ext
 
 clean() {
@@ -16,7 +11,6 @@ clean() {
 clean functions.c
 clean dispatch.c
 clean feature.list
-clean libraries.scm
 clean CFLAGS
 clean LDFLAGS
 
@@ -35,21 +29,12 @@ for EXT in $possible
 do
    test -f $EXT/enabled || continue
    echo " - enabled $EXT"
-   if [ -f $EXT/build.scm ]; then
-       # owl-only extension, use vm-simple to build it
-       ( cd $EXT && $VM $FASL $OL -i $BASE -e ',load "build.scm"' > build.log )
-   fi;
    [ -f $EXT/main.c ]     && cat $EXT/main.c >> functions.c
    [ -f $EXT/dispatch.c ] && cat $EXT/dispatch.c >> dispatch.c
    [ -f $EXT/CFLAGS ]     && tr '\n' ' ' < $EXT/CFLAGS >> CFLAGS
    [ -f $EXT/LDFLAGS ]    && tr '\n' ' ' < $EXT/LDFLAGS >> LDFLAGS
 
    echo $EXT >> feature.list
-   for scm in $EXT/*.scm; do
-       tr -d '\n' < $scm \
-           | grep -Eo '\(define-library +\([^\)]+)' \
-           | sed 's/define-library\(.*\)/import\1)/' >> libraries.scm
-   done
 done
 
 cd ..

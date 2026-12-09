@@ -53,7 +53,7 @@
             };
             buildPhase = ''
               make HOSTCC="$CC" bin/vm
-              bin/vm fasl/init.fasl -r owl/ol.scm -s some -o c/ol.c
+              bin/vm fasl/init.fasl --bootstrap owl/ol.scm -s some -o c/ol.c
               $CC -O2 $(<ext/CFLAGS) c/ol.c $(<ext/LDFLAGS) -o bin/ya-lisp
             '';
             installPhase = ''

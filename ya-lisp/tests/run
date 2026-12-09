@@ -1,71 +1,41 @@
 #!/bin/sh
+# $ tests/run LISP...: run each tests/*.scm and compare its output to the .ok file.
+# The tests are toplevel code: each runs with print bound to debug-print, a random seed (also
+# returned by time-ms) and an empty main.
 
-CURJOBS=0 MAXJOBS=4
-LOG=tmp/units-$$.out PID=$$
-
-waitnjobs() {
-   while test $CURJOBS -ge $1
-   do
-      wait # until interrupted by SIGUSR1
-   done
+test $# -gt 0 || {
+   echo '$ run cmd [flags]'
+   exit 1
 }
 
-difflog() {
-   if diff "$1.ok" - >>"$LOG"
+dir=tmp/tests
+rm -rf "$dir" # don't want old files screwing up tests
+mkdir -p "$dir"
+LOG=$dir/units.out
+
+printf "Running tests/ against %s: " "$*"
+
+for file in tests/*.scm
+do
+   name=$(basename "$file")
+   seed=$(od -An -N2 -tu2 /dev/urandom | tr -d ' ')
+   {
+      printf '(define print debug-print)\n(define seed %s)\n(define (time-ms) seed)\n' "$seed"
+      cat "$file"
+      printf '\n(define (main sys) 0)\n'
+   } >"$dir/$name"
+   if "$@" "$dir/$name" 2>&1 | grep -v SEED | diff "$file.ok" - >>"$LOG"
    then
       printf '.'
    else
       printf '|'
-      echo "ERROR: $file" >>"$LOG"
+      echo "ERROR: $file (seed $seed)" >>"$LOG"
    fi
-   kill -USR1 $PID # job done
-}
-
-case $1 in
-(random)
-   SUFFIX='-rand'
-   ;;
-(all)
-   SUFFIX=''
-   ;;
-(*)
-   echo '$ run (random|all) cmd [flags]'
-   exit 1
-esac
-
-shift
-
-test -x "$1" || {
-   echo "No executable at '$1'."
-   exit 2
-}
-test -d tmp && rm -rf tmp # don't want old files screwing up tests
-mkdir tmp
-
-printf "Running tests/ against %s: " "$@"
-trap 'CURJOBS=$((CURJOBS - 1))' USR1
-
-for file in tests/*$SUFFIX.scm
-do
-   ("$@" -q "$file" 2>&1 | grep -v SEED | difflog "$file") &
-   CURJOBS=$((CURJOBS + 1))
-   waitnjobs $MAXJOBS
 done
-
-for file in tests/*$SUFFIX.sh
-do
-   ( (sh "$file" "$@" || echo "NONZERO: $file $?") | grep -v SEED | difflog "$file") &
-   CURJOBS=$((CURJOBS + 1))
-   waitnjobs $MAXJOBS
-done
-
-trap '' USR1 # ignore remaining "done" signals
-wait
 
 grep -q ERROR "$LOG" && {
    echo ' FAILED'
    cat "$LOG"
    exit 1
 }
-rm "$LOG"
 echo ' PASSED'

@@ -10,7 +10,6 @@
       prod
       lets or and list
       ilist tuple tuple-case
-      define-library
       case-lambda
       define-values
       define-record-type
@@ -55,11 +54,9 @@
       # primop wrapper functions
       run
       set-ticker
-      next-thread
       bind
       mkt
       halt
-      wait
       # extra ops
       set-memory-limit get-word-size get-memory-limit
 
@@ -416,20 +413,6 @@
             ))
 
 
-      (define-syntax define-library
-         (syntax-rules (export _define-library)
-            # push export to the end (should syntax-error on multiple exports before this)
-            ((define-library x ... (export . e) term . tl)
-             (define-library x ... term (export . e) . tl))
-
-            # accept otherwise in whatever order
-            ((define-library thing ...)
-             (_define-library (quote thing) ...))
-
-            # fail otherwise
-            ((_ . wat)
-               (syntax-error "Weird library contents: " (quote . (define-library . wtf))))))
-
       (define (B f g) (λ (x) (f (g x))))
 
       (define (C f y) (λ (x) (f x y)))
@@ -633,18 +616,6 @@
       (define fxbits      (func '(3 17 4 5 6 24 6))) # not correct yet
       (define type        (func '(2 15 4 5 24 5)))
       (define ref         (func '(3 47 4 5 6 24 6)))
-
-      # set thread scheduler runtime to 0, which triggers a thread change
-      (define next-thread
-         (λ () (set-ticker 0)))
-
-      # make thread sleep for a few thread scheduler rounds
-      (define (wait n)
-         (if (eq? n 0)
-            n
-            (lets ((n _ (fx- n 1)))
-               (set-ticker 0) # allow other threads to run
-               (wait n))))
 
       # from cps
       (define (special-bind-primop? op)

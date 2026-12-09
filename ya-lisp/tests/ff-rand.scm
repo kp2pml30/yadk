@@ -31,7 +31,7 @@
 			#false)))
 
 (define (work rst ff lst end alpha)
-	(if (> (time-ms) end)
+	(if (eq? end 0)
 		(if (check-equal? ff lst alpha)
 			(print "ok"))
 		(lets ((rst n (rand rst 3)))
@@ -40,13 +40,13 @@
 					(lets
 						((rst k (rand rst alpha))
 						 (rst v (rand rst alpha)))
-						(work rst (put ff k v) (lput lst k v) end alpha)))
+						(work rst (put ff k v) (lput lst k v) (- end 1) alpha)))
 				((eq? n 1) # delete
 					(lets ((rs k (rand rst alpha)))
-						(work rst (del ff k) (ldel lst k) end alpha)))
+						(work rst (del ff k) (ldel lst k) (- end 1) alpha)))
 				((eq? n 2) # compare
 					(if (check-equal? ff lst alpha)
-						(work rst ff lst end alpha)))))))
+						(work rst ff lst (- end 1) alpha)))))))
 
 (lets
 	((rst (seed->rands (time-ms)))
@@ -54,4 +54,4 @@
 	 (rst (seed->rands seed))
 	 (rst n (rand-range rst 4 15))
 	 (rst alpha (rand-nbit rst n)))
-	(work rst empty #n (+ (time-ms) 100) alpha))
+	(work rst empty #n 2000 alpha))

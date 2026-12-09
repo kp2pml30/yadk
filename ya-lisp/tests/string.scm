@@ -2,8 +2,7 @@
    (syntax-rules ()
       ((check (op a b) res)
          (unless (eq? res (op a b))
-            (write (list op a b))
-            (print "FAIL")))))
+            (print (list op a b) " FAIL")))))
 
 (check (string<? "" "")      #false)
 (check (string<? "" "a")     #true)

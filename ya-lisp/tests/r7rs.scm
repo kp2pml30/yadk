@@ -1,7 +1,3 @@
-(define (print arg)
-   (display arg)
-   (newline))
-
 #|
 
 Testing block comments. #| They can also be nested. |#

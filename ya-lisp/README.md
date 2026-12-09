@@ -1,23 +1,26 @@
 # ya-lisp
 
-This directory vendors the full [Owl Lisp](https://gitlab.com/owl-lisp/owl)
+This directory started as the [Owl Lisp](https://gitlab.com/owl-lisp/owl)
 source tree, tests and bootstrap image at `7ec11329b87c44834f6099ef2ba00a7e7f597ec4`.
-The [MIT notice](../licenses/owl.txt) applies to the upstream code.
-Our changes to upstream files: `owl/sexp.scm` (raw strings, `#` comments, `;`
-is a read error), `owl/repl.scm` (loading a missing file fails outside the
-REPL), `#` comments instead of `;` in every Lisp file, and `fasl/init.fasl`
-rebuilt from this tree. Ours alone:
-`check.sh`, `regression/` and this header.
+The [MIT notice](../licenses/owl.txt) applies to the upstream code. It is our
+language now: threads, mailboxes, the IO multiplexer, the REPL and the libraries
+only they used are deleted, `#` is the only line comment, and the reader has raw
+strings.
 
-Build with `nix build .#ya-lisp` from the repository root. The seed compiles
-`owl/ol.scm` from source so the executable embeds our reader, not the seed's.
-Run `ya-lisp/check.sh` from the repository root for the reader, upstream and
-project tool tests. It runs all active `tests/*.scm` and `tests/*.sh` in a
-temporary copy, including tests for Owl features outside the pure subset.
-It follows upstream's `tests/run all`: the 9 files ending in `scm_` or `sh_`
-are disabled upstream; `tests/mkrat/` exercises a separately compiled custom
-C extension, not the packaged runtime. The upstream README follows, with its
-code blocks unindented.
+`ya-lisp FILE ARG ...` loads FILE and calls its `main` with a `sys` value, the
+program's only way to files and the process (`ya/sys.scm`); `debug-print` writes
+to stderr. Effectful and compiler libraries cannot be imported. The runtime
+(`owl/runtime.scm`) runs the program under the VM, interns symbols and ends the
+process on errors.
+
+Build with `nix build .#ya-lisp` from the repository root: the seed
+`fasl/init.fasl` compiles `owl/ol.scm` with `--bootstrap`, which loads every
+library from source. `bin/fixpoint.sh fasl/init.fasl fasl/ol.fasl` recompiles
+until an image compiles itself byte for byte; the committed seed is that fixed
+point. Run `ya-lisp/check.sh` from the repository root for the reader, entry,
+fixed point, upstream and project tool tests. `tests/run` runs `tests/*.scm` as
+toplevel code with `print` bound to `debug-print`. The upstream README follows,
+with its code blocks unindented; much of it describes features since deleted.
 
 # Owl Lisp
 

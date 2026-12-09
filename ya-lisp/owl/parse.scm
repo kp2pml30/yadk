@@ -13,7 +13,6 @@ operation is traditional top down backtracking parsing.
       byte
       imm                       # byte
       imm-or                    # byte error-msg
-      input-ready?              # parser, receives fd
       seq
       epsilon ε
       byte-if
@@ -41,8 +40,6 @@ operation is traditional top down backtracking parsing.
       report-syntax-error          # val -> _ + side-effects
 
       byte-stream->exp-stream
-      fd->exp-stream
-      file->exp-stream
       silent-syntax-fail           # stream-val
       syntax-errors-as-values
       resuming-syntax-fail # error-msg → _
@@ -58,9 +55,9 @@ operation is traditional top down backtracking parsing.
       (owl string)
       (owl math)
       (owl unicode)
-      (owl io)
+      (only (owl io) print-to)
       (owl proof)
-      (owl syscall))
+      (only (owl syscall) error))
 
    (begin
 
@@ -96,20 +93,6 @@ operation is traditional top down backtracking parsing.
                   (else
                      # backtrack point
                      (hd (cdr l) r p why))))))
-
-      (define (input-ready? port)
-         (λ (l r p ok)
-            # already read tell what happened
-            # uncomputed = unread, check if port is ready for reading (without blocking)
-            #   - note: may also be readable but will give eof
-            (ok l r p
-               (cond
-                  ((null? r) #false)
-                  ((pair? r) #true)
-                  ((pair? (interact 'iomux (tuple 'read-timeout port 100)))
-                     # returns (timeout . message) on timeout
-                     #false)
-                  (else #true)))))
 
       (define eof-error "end of input")
 
@@ -456,9 +439,7 @@ operation is traditional top down backtracking parsing.
       (define (silent-syntax-fail-at-end error-msg val)
          (λ (cont ll pos msg)
             (if (not (whitespace? ll))
-               (begin
-                  (print "Not whitespace: " ll)
-                  (verbose-error error-msg ll pos #f)))
+               (verbose-error error-msg ll pos #f))
             val))
 
       # report only if resuming data is not totally whitespace
@@ -489,17 +470,6 @@ operation is traditional top down backtracking parsing.
                   (else
                      # (verbose-error "stream parse error" r p val)
                      #n)))))
-
-      (define (fd->exp-stream fd parser fail)
-         (byte-stream->exp-stream (port->byte-stream fd) parser fail))
-
-      (define (file->exp-stream path parser fail)
-         # (print "file->exp-stream: trying to open " path)
-         (let ((fd (open-input-file path)))
-            # (print "file->exp-stream: got fd " fd)
-            (if fd
-               (fd->exp-stream fd parser fail)
-               #false)))
 
       (define (try-parse parser data maybe-path maybe-error-msg fail-fn)
          (let loop ((try (λ () (parser #n data 0 parser-succ))))

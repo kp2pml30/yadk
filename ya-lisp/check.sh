@@ -8,18 +8,19 @@ fi
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 export PATH="$package/bin:$PATH"
 bash ya-lisp/regression/reader.sh "$package/bin/ya-lisp"
-bash ya-lisp/regression/load.sh "$package/bin/ya-lisp"
+bash ya-lisp/regression/entry.sh "$package/bin/ya-lisp"
 
-# Owl's runner writes under its source root. Test a private working copy.
+# Owl's runner and the build write under the source root. Use a private working copy.
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 (
 	cd "$scratch/ya-lisp"
 	make bin/vm
-	# tests/hashbang.sh prefixes the binary path with the working directory
-	ln -s "$package/bin/ya-lisp" bin/ya-lisp
-	sh tests/run all bin/ya-lisp
+	# The seed is the fixed point: it compiles the sources back to itself
+	bin/vm fasl/init.fasl --bootstrap owl/ol.scm -o fasl/fixpoint.fasl
+	cmp fasl/init.fasl fasl/fixpoint.fasl
+	sh tests/run "$package/bin/ya-lisp"
 )
 
 bash tools/tests/mkmm0-compare.sh

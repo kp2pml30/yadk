@@ -19,7 +19,6 @@
       assq
       assv
       begin
-      binary-port?
       boolean=?
       boolean?
       bytevector
@@ -33,7 +32,6 @@
       caar
       cadr
       call-with-current-continuation
-      call-with-port
       call-with-values
       call/cc
       car
@@ -43,24 +41,16 @@
       cdr
       ceiling
       char->integer
-      char-ready?
       char<=?
       char<?
       char=?
       char>=?
       char>?
       char?
-      close-input-port
-      close-output-port
-      close-port
       complex?
       cond
       cons
-      current-error-port
-      current-input-port
-      current-output-port
       define
-      define-library
       define-record-type
       define-syntax
       define-values
@@ -83,25 +73,18 @@
       exact-integer?
       exact?
       expt
-      features
-      file-error?
       floor
       floor-quotient
       floor-remainder
       floor/
-      flush-output-port
       for-each
       gcd
-      get-output-bytevector
-      get-output-string
       guard
       if
       include
       include-ci
       inexact
       inexact?
-      input-port-open?
-      input-port?
       integer->char
       integer?
       lambda
@@ -136,25 +119,15 @@
       min
       modulo
       negative?
-      newline
       not
       null?
       number->string
       number?
       numerator
       odd?
-      open-input-bytevector
-      open-input-string
-      open-output-bytevector
-      open-output-string
       or
-      output-port-open?
-      output-port?
       pair?
       parameterize
-      peek-char
-      peek-u8
-      port?
       positive?
       procedure?
       quasiquote
@@ -164,13 +137,6 @@
       raise-continuable
       rational?
       rationalize
-      read-bytevector
-      read-bytevector!
-      read-char
-      read-error?
-      read-line
-      read-string
-      read-u8
       real?
       remainder
       reverse
@@ -205,12 +171,10 @@
       symbol=?
       symbol?
       syntax-error
-      textual-port?
       truncate
       truncate-quotient
       truncate-remainder
       truncate/
-      u8-ready?
       unless
       unquote
       unquote-splicing
@@ -231,34 +195,25 @@
       vector?
       when
       with-exception-handler
-      write-bytevector
-      write-char
-      write-string
-      write-u8
       zero?
       string->integer # NOT R7RS but used currently in many places in owl stuff
       )
 
    (import
       (owl core)
-      (owl syscall)
       (owl eof)
       (owl equal)
       (owl list)
       (only (owl function) procedure?)
-      (only (owl ff) get)
       (only (owl syscall) error)
-      (only (owl variable) link-variable)
       (owl string)
       (owl math)
       (owl math extra)
       (owl bytevector)
       (owl vector)
-      (owl port)
       (only (owl symbol) string->symbol symbol? symbol=? symbol->string)
       (only (owl sexp) list->number)
       (owl list-extra)
-      (owl io)
       (owl boolean)
       (owl char))
 
@@ -280,10 +235,6 @@
                      (error "Implementation restriction:" (cons (quote name) args)))))))
 
       (define call-with-current-continuation call/cc)
-
-      (define features
-         (let ((owl-state (link-variable '*state*)))
-            (λ () (get (owl-state) 'features '()))))
 
       # grr, scheme member functions don't follow the argument conventions of other functions used in owl...
 
@@ -351,16 +302,6 @@
 
       (define (square x) (* x x))
 
-      (define (current-input-port) stdin)
-      (define (current-output-port) stdout)
-      (define (current-error-port) stderr)
-
-      (define binary-port? port?)
-      (define textual-port? port?)
-
-      (define (newline . port)
-         (write-bytevector (bytevector #\newline) (if (null? port) stdout (car port))))
-
       (define-syntax call-with-values
          (syntax-rules ()
             ((call-with-values (lambda () exp) (lambda (arg ...) body))
@@ -400,16 +341,6 @@
          (syntax-rules ()
             ((let* . stuff) (lets . stuff))))
 
-      (define (char-ready? . port)
-         (lets
-            ((port (if (null? port) stdin (car port)))
-             (req (tuple 'read-timeout port 1))
-             (result (interact 'iomux req)))
-            (eq? result req)))
-
-      (define-missing-bad write-u8)
-      (define-missing-bad write-string)
-      (define-missing-bad write-char)
       (define-missing-bad with-exception-handler)
       (define-missing-bad vector-set!)
       (define-missing-bad vector-for-each)
@@ -419,7 +350,6 @@
       (define-missing-bad vector-append)
       (define-missing-bad vector->string)
       (define-missing-bad utf8->string)
-      (define-missing-bad u8-ready?)
       (define-missing-bad string-set!)
       (define-missing-bad string-fill!)
       (define-missing-bad string-copy!)
@@ -428,45 +358,22 @@
       (define-missing-bad set-cdr!)
       (define-missing-bad set-car!)
       (define-missing-bad set!)
-      (define-missing-bad read-u8)
-      (define-missing-bad read-string)
-      (define-missing-bad read-line)
-      (define-missing-bad read-error?)
-      (define-missing-bad read-char)
-      (define-missing-bad read-bytevector!)
       (define-missing-bad raise-continuable)
       (define-missing-bad raise)
-      (define-missing-bad peek-u8)
-      (define-missing-bad peek-char)
       (define-missing-bad parameterize)
-      (define-missing-bad output-port?)
-      (define-missing-bad output-port-open?)
-      (define-missing-bad open-output-string)
-      (define-missing-bad open-output-bytevector)
-      (define-missing-bad open-input-string)
-      (define-missing-bad open-input-bytevector)
       (define-missing-bad make-parameter)
       (define-missing-bad list-set!)
       (define-missing-bad letrec-syntax)
       (define-missing-bad let-syntax)
-      (define-missing-bad input-port?)
-      (define-missing-bad input-port-open?)
       (define-missing-bad include-ci)
       (define-missing-bad include)
       (define-missing-bad guard)
-      (define-missing-bad get-output-string)
-      (define-missing-bad get-output-bytevector)
-      (define-missing-bad flush-output-port)
       (define-missing-bad floor/)
       (define-missing-bad floor-quotient)
-      (define-missing-bad file-error?)
       (define-missing-bad error-object?)
       (define-missing-bad error-object-message)
       (define-missing-bad error-object-irritants)
       (define-missing-bad dynamic-wind)
-      (define-missing-bad close-output-port)
-      (define-missing-bad close-input-port)
-      (define-missing-bad call-with-port)
       (define-missing-bad bytevector-u8-set!)
       (define-missing-bad bytevector-copy!)
       (define-missing-bad define-record-type) # to be replaced

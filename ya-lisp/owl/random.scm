@@ -70,10 +70,7 @@ value.
       (owl bytevector)
       (owl list-extra)
       (owl rlist)
-      (owl io)
-      (owl syscall)
-      (owl sort)
-      (owl time))
+      (owl sort))
 
    (begin
 
@@ -292,24 +289,6 @@ value.
                (type-int+ (rand-bignum rs max))
                (else (error "bad rand limit: " max)))))
 
-      # a quick skew check. definite doom if delta percent > 0, but please do dieharder later.
-      '(let
-         ((lim #b11111111111111111111111111))
-         # ((lim #b10000000000000000000000000))
-         # ((lim #b1000000000000000000000000))
-         # ((lim #b1111111111111111111111111))
-         # ((lim #b100000000000000000000000))
-         # ((lim #b111111111111111111111111))
-         (let loop ((rs (seed->rands (time-ms))) (n 0) (sum 0))
-            (if (eq? 0 (band 1023 n))
-               (let ((avg (quotient sum (max n 1))))
-                  (print
-                     (list "at " n " sum " sum " avg " avg " delta percent "
-                        (let ((perc (quotient (* 100 (abs (- (>> lim 1) avg))) (>> lim 1))))
-                           perc)))))
-            (lets ((rs val (rand rs lim)))
-               (loop rs (+ n 1) (+ sum val)))))
-
       #
       # Random selection
       #
@@ -420,16 +399,6 @@ value.
                (values rs (+ o lo)))
             (error "rnd-range: bad range: " (list lo hi))))
 
-      # (define data (iota 0 1 10))
-      # (let loop ((rst (expt (time-ms) 3)))
-      #   (print " => " (reservoir-sample rst data 5))
-      #   (loop (rand-succ rst)))
-      '(let loop ((rs (seed->rands (expt (time-ms) (+ 1 (band (time-ms) 7))))))
-         (lets ((rs n (rand rs 100000000)))
-            (print " => " n)
-            (wait 100)
-            (loop rs)))
-
       # shuffling (random permutations)
 
       # give random (fixnum) labels to elements, sort and take values. recurse for ranges with equal keys.
@@ -472,35 +441,6 @@ value.
                (lets ((rs n (rand rs bound)))
                   (loop rs (cons n out) (- count 1))))))
 
-      # grab directly low 8 bits of each rand (same would happend with (rand rs 256))
-      (define (random-bvec rs n)
-         (let loop ((rs rs) (out #n) (n n))
-            (if (eq? n 0)
-               (values rs (list->bytevector (reverse out))) # reverses to keep order
-               (lets
-                  ((d rs (uncons rs 0))
-                   (n _ (fx- n 1)))
-                  (loop rs (cons (fxand d 255) out) n)))))
-
-      (define (random-data-file rs path)
-         (let
-            ((port (open-output-file path))
-             (block (* 1024 32)) # write in 32kb blocks
-             (megs (* 1024 500))) # ~1GB is enough for dieharder and smallcrush, 500 might be enough for crush?
-            (if port
-               (let loop ((rs rs) (n (<< megs 20)))
-                  (print* (list path ": left " n " bytes"))
-                  (if (eq? n 0)
-                     (close-port port)
-                     (lets ((rs bytes (random-bvec rs block)))
-                        (if (write-bytevector bytes port)
-                           (loop rs (- n block))
-                           #false))))
-               (begin
-                  (print "failed to open " path)
-                  #false))))
-
-
       (define (rand-occurs? rs prob)
          (case (type prob)
             (type-rational
@@ -516,67 +456,4 @@ value.
                (if (eq? prob 0)
                   (values rs #false)
                   (values rs #true))))) # <- natural number > 0 -> >= 100%
-
-      # (lets ((rs l (shuffle (seed->rands 42) (iota 0 1 100))))
-      #   (print " xxx " l))
-
-      #
-      # Random stream tests
-      #
-
-      (define (prng-speed str)
-         (let
-            ((start (time-ms))
-             (ndigits (* 1024 64))) # make 1mb
-            (let loop ((str str) (n ndigits))
-               (if (eq? n 0)
-                  (print (floor (/ (* ndigits 16) (- (time-ms) start))) " bits/ms")
-                  (lets ((d rs (uncons str 0)))
-                     (loop rs (- n 1)))))))
-
-      # add basic statistical tests here
-      #  - n-bit repetition frequencies
-      #  - every nth bit bias
-      #  - check that a stream of (rand rs n) stays near n/2
-
-      '(begin
-         (begin
-            (display " * blank    ")
-            (prng-speed (liter self 42)))
-         (begin
-            (display " * default  ")
-            (prng-speed (seed->rands 42)))
-         (begin
-            (display " * bigseed  ")
-            (prng-speed (seed->rands 12412421412948214981249184921841572357239582359723592735019842395723509843698734954735092384239752398573468724981498)))
-         (begin
-            (display " * xors     ")
-            (prng-speed xors))
-      )
-
-
-     # make files to test the prngs
-     # (random-data-file (lcg-rands 0) "/tmp/random.lcg")
-     # (random-data-file xors "/tmp/random.xors")
-     # (random-data-file (seed->rands 12312312313) "/tmp/random.adhoc")
-
 ))
-
-# test program for dieharder stdout test
-#   $ bin/ol -O2 -o rand.c owl/random.scm && gcc -O2 -o rand rand.c && ./rand | dieharder -a -g 200 | tee report.txt)
-
-# (import (owl random))
-
-# (define blocksize 4096)
-
-# (λ (args)
-#   (let loop ((rs (rands->bytes (seed->rands (time-ms)))) (out #n) (n 0))
-#      (cond
-#         ((eq? n blocksize)
-#            (if (write-bytevector (list->byte-vector (reverse out))) ;; keep order
-#               (loop rs #n 0)))
-#         (else
-#            (lets
-#               ((byte rs (uncons rs 0))
-#                (n _ (fx+ n 1)))
-#               (loop rs (cons byte out) n))))))

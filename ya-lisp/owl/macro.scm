@@ -29,7 +29,6 @@ The macro expander can be tested from toplevel by using ,expand.
       (owl equal)
       (owl list-extra)
       (owl math)
-      (owl io)
       (owl sort)
       (owl gensym)
       (owl symbol)

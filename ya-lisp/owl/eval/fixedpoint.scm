@@ -36,7 +36,6 @@ registers from their environment and a jump.
       (owl equal)
       (owl list-extra)
       (only (owl syscall) error)
-      (owl io)
       (owl eval env)
       (owl eval data))
 
@@ -84,8 +83,7 @@ registers from their environment and a jump.
                ((branch kind a b then else)
                   (walk-list (list a b then else) bound found))
                (else
-                  (print "free-vars: unknown node type: " exp)
-                  found)))
+                  (error "free-vars: unknown node type: " exp))))
 
          (walk exp #n #n))
 

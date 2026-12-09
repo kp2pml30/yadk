@@ -24,7 +24,7 @@ friendliness the bytecode is interned, just like we do with symbols.
       (owl list-extra)
       (owl eval data)
       (only (owl eval data) rtl-case)
-      (only (owl syscall) error interact)
+      (only (owl syscall) error intern)
       (only (owl eval register) allocate-registers n-registers))
 
    (begin
@@ -213,7 +213,7 @@ friendliness the bytecode is interned, just like we do with symbols.
 
       # make bytecode and intern it (to improve sharing, not mandatory)
       (define (bytes->bytecode bytes)
-         (interact 'intern (raw bytes type-bytecode)))
+         (intern (raw bytes type-bytecode)))
 
       # code rtl object -> executable code
       (define (assemble-code obj tail)

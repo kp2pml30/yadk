@@ -1,0 +1,122 @@
+#| doc
+The Program's Effects
+
+`main` receives a `sys` value, the only way to the outside world besides
+`debug-print`. Code that does not receive it, or the `fs` value taken from it,
+cannot touch files or the process. Neither value can be constructed by user
+code: `make-sys` is visible only to the runtime.
+|#
+
+(define-library (ya sys)
+
+	(export
+		make-sys          # (string ...) → sys
+		sys?
+		command-line      # sys → (string ...), the program file first
+		exit              # sys status → never returns, status 0-255
+		sys-fs            # sys → fs
+		fs?
+		read-file         # fs path → (byte ...) | #false
+		write-file        # fs path bytevector|(byte ...) → bool
+		read-file-string  # fs path → string | #false, also when the file is not UTF-8
+		write-file-string # fs path string → bool
+		debug-print)      # x ... → #true, displayed to stderr with a newline
+
+	(import
+		(owl core)
+		(owl list)
+		(owl math)
+		(owl string)
+		(owl bytevector)
+		(owl unicode)
+		(owl render)
+		(only (owl syscall) error)
+		(owl port)
+		(prefix (owl io) io-))
+
+	(begin
+
+		# unique, so only make-sys and fs make values these predicates accept
+		(define sys-tag (list 'sys))
+		(define fs-tag (list 'fs))
+
+		(define (tagged? tag x)
+			(and (record? x) (eq? (ref x 1) tag)))
+
+		(define (sys? x) (tagged? sys-tag x))
+		(define (fs? x) (tagged? fs-tag x))
+
+		(define fs (mkt type-record fs-tag))
+
+		(define (make-sys args)
+			(mkt type-record sys-tag args))
+
+		(define (check-sys x)
+			(if (not (sys? x))
+				(error "not a sys value:" x)))
+
+		(define (check-fs x path)
+			(cond
+				((not (fs? x))
+					(error "not an fs value:" x))
+				((not (string? path))
+					(error "not a path:" path))))
+
+		(define (command-line sys)
+			(check-sys sys)
+			(ref sys 2))
+
+		(define (sys-fs sys)
+			(check-sys sys)
+			fs)
+
+		(define (byte? x)
+			(and (fixnum? x) (< -1 x) (< x 256)))
+
+		(define (exit sys status)
+			(check-sys sys)
+			(if (byte? status)
+				(io-exit-process status)
+				(error "not an exit status:" status)))
+
+		(define (read-file fs path)
+			(check-fs fs path)
+			(io-read-file path))
+
+		(define (write-port path write)
+			(let ((port (io-open-output-file path)))
+				(and port
+					(let ((ok (write port)))
+						(and (io-close-port port) ok)))))
+
+		(define (write-file fs path data)
+			(check-fs fs path)
+			(cond
+				((bytevector? data)
+					(write-port path (λ (port) (io-write-bytevector data port))))
+				((and (list? data) (all byte? data))
+					(write-port path (λ (port) (io-write-bytes port data))))
+				(else
+					(error "not a bytevector or a list of bytes:" data))))
+
+		# utf8-decode lets surrogates and code points past U+10FFFF through
+		(define (scalar-value? cp)
+			(and (fixnum? cp) (< -1 cp) (< cp #x110000) (not (and (< #xD7FF cp) (< cp #xE000)))))
+
+		(define (read-file-string fs path)
+			(let ((bytes (read-file fs path)))
+				(let ((points (and bytes (utf8-decode bytes))))
+					(and points (all scalar-value? points) (runes->string points)))))
+
+		(define (write-file-string fs path text)
+			(check-fs fs path)
+			(if (not (string? text))
+				(error "not a string:" text))
+			(let ((points (string->runes text)))
+				(if (not (all scalar-value? points))
+					(error "not a Unicode string:" text))
+				(write-file fs path (utf8-encode points))))
+
+		(define (debug-print . xs)
+			(io-write-bytes stderr (foldr render '(10) xs))
+			#true)))
