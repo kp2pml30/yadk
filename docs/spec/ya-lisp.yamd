@@ -189,10 +189,13 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 		#item
 			#strong{L3.8} #code{(ya store)} (#code{ya/store.scm}) describes a term store: a record of procedures over
 			hash-consed terms, metavariables, definitions, checkpoints and unification with unfolding, each taking a
-			state and the changing ones returning a new state. #code{(sys-store sys)} is the C store
-			(#code{c/store.c}), which rejects an old state and a term a rollback removed; #code{reference-store} of
-			#code{(ya store reference)} is the same interface in plain #code{ya-lisp}, slower, and it cannot tell an old
-			state from the current one
+			state and those that may change it or add a term returning a new state. Definitions are acyclic, a
+			formal is never unified, fuel after #code{store-start} is #code{2^32} steps, and there are at most
+			#code{2^24} metavariables. #code{(sys-store sys)} is the C store (#code{c/store.c}), which rejects an old
+			state and a term a rollback removed, holds at most #code{2^30 - 1} terms and refuses the
+			#code{2^18}th start or truncating rollback, whose epoch would revive dead terms; #code{reference-store}
+			of #code{(ya store reference)} is the same interface in plain #code{ya-lisp}, slower, and it cannot tell
+			an old state from the current one
 
 #section{Owl}
 	Where an R7RS-small name #code{ya-lisp} keeps differs from R7RS-small; each item names the file that shows it
