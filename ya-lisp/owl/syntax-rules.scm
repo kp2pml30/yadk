@@ -500,13 +500,11 @@ rewrite rule causes all of the matches to be added.
                            (lambda ()
                               (loop (cdr pats) (cdr targets))))))))))
 
-      # new repl macro style
+      # a macro is a procedure of the form and the free names → (form' . free') | #f
 
       (_define-macro xlet
          (lambda (form free)
-            # -> #(form' free') | #f
-            (cons 42 free)
-            ))
+            (cons 42 free)))
 
       (example
          (xlet ((foo 100)) foo) = 42)

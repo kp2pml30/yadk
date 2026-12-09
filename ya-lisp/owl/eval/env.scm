@@ -323,20 +323,15 @@ defines operations on the environment structure used by the compiler.
 
       # only special forms supported by the compiler, no primops etc
       (define *tabula-rasa*
-         (pipe
-            (list->ff
-               (list
-                  # special forms.
-                  (cons 'lambda  (tuple 'special 'lambda))
-                  (cons 'quote   (tuple 'special 'quote))
-                  (cons 'rlambda (tuple 'special 'rlambda)) # letrec etc, removed in compilation
-                  (cons 'receive (tuple 'special 'receive)) # generate continuation to receive multiple values during compilation
-                  (cons '_branch (tuple 'special '_branch)) # if
-                  (cons '_define (tuple 'special '_define)) # handled by repl
-                  (cons 'values   (tuple 'special 'values)) # ends up as as regular call to continuation during compilation
-                  ))
-            # (env-set 'syntax-transformer syntax-transformer)
-            ))
+         (list->ff
+            (list
+               (cons 'lambda  (tuple 'special 'lambda))
+               (cons 'quote   (tuple 'special 'quote))
+               (cons 'rlambda (tuple 'special 'rlambda)) # letrec etc, removed in compilation
+               (cons 'receive (tuple 'special 'receive)) # generate continuation to receive multiple values during compilation
+               (cons '_branch (tuple 'special '_branch)) # if
+               (cons '_define (tuple 'special '_define)) # handled by the loader
+               (cons 'values   (tuple 'special 'values))))) # ends up as as regular call to continuation during compilation
 
       # take a subset of env
       (define (env-keep env namer)

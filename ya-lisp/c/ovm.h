@@ -51,7 +51,6 @@ typedef uint32_t hval;  /* immediate value, wrapping at its 24 bits */
 #define TPROC                17
 #define TCLOS                18
 #define TBVEC                19
-#define TNUMN                32
 
 #define PAIRHDR              make_header(3, TPAIR)
 #define pairp(ob)            (allocp(ob) && V(ob) == PAIRHDR)

@@ -220,22 +220,18 @@ friendliness the bytecode is interned, just like we do with symbols.
       # code rtl object -> executable code
       (define (assemble-code obj tail)
          (tuple-case obj
-            # ((code arity insts)
-            #   (assemble-code (tuple 'code-var #true arity insts) tail))
             ((code-var fixed? arity insts)
                (lets ((insts (allocate-registers insts)))
                   (if (not insts)
                      (error "failed to allocate registers" "")
                      (lets/cc ret
                         ((fail (λ (why) (error "Error in bytecode assembly: " why) #false))
-                         # (insts (update-rtl insts))
                          (bytes (assemble insts fail))
                          (len (length bytes)))
                         (if (> len #xffff)
                            (error "too much bytecode: " len))
                         (if (not (every (λ (b) (and (fixnum? b) (<= 0 b 255))) bytes))
                            (fail (list "not a byte in " bytes)))
-                        # drop instructions 2 and 25 after conversion
                         (bytes->bytecode
                            (if fixed?
                               (ilist 60 arity (append bytes tail))

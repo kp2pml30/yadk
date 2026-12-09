@@ -101,13 +101,7 @@ or other formats.
                      (render (vector->list obj) tl)))
 
                ((function? obj)
-                  # anonimas
-                  # (let ((symp (interact 'intern (tuple 'get-name obj))))
-                  #   (if symp
-                  #      (ilist #\# #\< (render symp (cons #\> tl)))
-                  #      (render "#<function>" tl)))
-                  (render "#<function>" tl)
-               )
+                  (render "#<function>" tl))
 
                ((tuple? obj)
                   (ilist #\# #\[

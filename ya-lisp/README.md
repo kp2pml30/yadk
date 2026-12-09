@@ -11,16 +11,18 @@ are deleted, `#` is the only line comment, and the reader has raw strings.
 program's only way to files, stdout, stderr and the process (`ya/sys.scm`);
 `debug-print` writes to stderr. Effectful and compiler libraries cannot be
 imported; other libraries load from the program's directory. User code can take
-apart and build pairs, tuples, records and numbers, but not closures, code or
-raw data (`ya/user.scm`). The runtime (`owl/runtime.scm`) runs the program
-under the VM, interns symbols and ends the process on errors.
+apart and build pairs, tuples, records and numbers; it can read procedures and
+code but not build or change them, as `raw` and `listuple` are hidden from it
+(`ol.scm`), the compiler refuses `mkt` of their types and `set` returns `#false`
+on them. The runtime (`owl/runtime.scm`) runs the program under the VM, interns
+symbols and ends the process on errors.
 
 The binary is the C VM (`c/ovm.c`) with an image embedded through `#embed`;
 without `-DYA_IMAGE` the same source builds `bin/vm`, which loads the image
 named by its first argument. Build with `nix build .#ya-lisp` from the
-repository root: the seed `fasl/init.fasl` compiles `owl/ol.scm` with
-`--bootstrap`, which loads every library from source, and the result is
-embedded. `bin/fixpoint.sh fasl/init.fasl fasl/ol.fasl` recompiles until an
+repository root: the seed `fasl/init.fasl` compiles `ol.scm` with
+`--bootstrap`, which loads every library from the source next to it, and the
+result is embedded. `bin/fixpoint.sh fasl/init.fasl fasl/ol.fasl` recompiles until an
 image compiles itself byte for byte; the committed seed is that fixed point.
 `make` does the same locally. Run `ya-lisp/check.sh` from the repository root
 for the reader, entry, fixed point, upstream and project tool tests.
