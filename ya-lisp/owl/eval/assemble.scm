@@ -212,11 +212,11 @@ friendliness the bytecode is interned, just like we do with symbols.
                      (ilist (inst->op 'jeq) a b (fxand len #xff) (>> len 8) (append else then)))))))
 
       # make bytecode and intern it (to improve sharing, not mandatory)
-      (define (bytes->bytecode bytes)
-         (intern (raw bytes type-bytecode)))
+      (define (bytes->bytecode bytes system?)
+         (intern (raw bytes (if system? type-bytecode type-user-bytecode))))
 
-      # code rtl object -> executable code
-      (define (assemble-code obj tail)
+      # code rtl object, privileged when system? holds -> executable code
+      (define (assemble-code obj tail system?)
          (tuple-case obj
             # ((code arity insts)
             #   (assemble-code (tuple 'code-var #true arity insts) tail))
@@ -236,7 +236,8 @@ friendliness the bytecode is interned, just like we do with symbols.
                            (if fixed?
                               (ilist 60 arity (append bytes tail))
                               (ilist 57 (- arity 1) # last is the optinal one
-                                 (append bytes tail))))))))
+                                 (append bytes tail)))
+                           system?)))))
             (else
                (error "assemble-code: unknown AST node " obj))))
 ))

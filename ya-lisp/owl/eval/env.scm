@@ -293,14 +293,21 @@ defines operations on the environment structure used by the compiler.
                (put ff (ref node 2) (ref node 5)))
             empty primops))
 
-      # later check type, get first opcode and compare to primop wrapper
-      # move elsewhere
+      (define (same-bytes? a b)
+         (let ((n (sizeb a)))
+            (and (eq? n (sizeb b))
+               (let loop ((i 0))
+                  (or (eq? i n)
+                     (and (eq? (ref a i) (ref b i))
+                        (loop (+ i 1))))))))
+
+      # a wrapper is known by its bytes, as one made by another image is not eq?, see core
       (define (primop-of val)
          (cond
             ((get prim-opcodes val #false) => self)
             ((not (bytecode? val)) #false)
-            ((equal? val mkt) 23) # by bytes, see core
-            ((equal? val bind) 32)
+            ((first (λ (node) (same-bytes? val (ref node 5))) primops #false) =>
+               (λ (node) (ref node 2)))
             (else #false)))
 
       # only special forms supported by the compiler, no primops etc

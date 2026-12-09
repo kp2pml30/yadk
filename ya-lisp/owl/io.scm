@@ -2,17 +2,16 @@
 Input and Output
 
 Synchronous IO on the VM's system primitive, for the runtime and the values
-handed to main. User code cannot import this library.
+handed to main. Files are read and written whole. User code cannot import this
+library.
 |#
 
 (define-library (owl io)
 
    (export
-      read-file               # path → (byte ...) | #false
-      open-output-file        # path → port | #false, truncating, mode 666 before umask
-      close-port              # port → bool
+      read-file               # path → bytevector | #false
+      write-file              # path bytevector → bool, truncating, mode 666 before umask
       write-bytes             # port (byte ...) → bool
-      write-bytevector        # bvec port → bool
       print-to                # port x ... → bool, rendered as by display, with a newline
       mem-strings             # **char → (raw-string ...)
       exit-status?            # x → bool, 0-255
@@ -20,7 +19,6 @@ handed to main. User code cannot import this library.
 
    (import
       (owl core)
-      (owl eof)
       (owl list)
       (owl math)
       (owl bytevector)
@@ -30,49 +28,18 @@ handed to main. User code cannot import this library.
 
    (begin
 
-      (define (sys-const i)
-         (sys-prim 8 i #f #f))
-
       # a path with a NUL would name a prefix of itself
-      (define (open path flags mode)
-         (and
-            (not (memq 0 (string->list path)))
-            (sys-prim 1 (c-string path) flags mode)))
-
-      (define (close-port port)
-         (sys-prim 2 port #f #f))
-
-      (define read-block-size #x10000)
-
-      # → (byte ...) | #false, closing the port
-      (define (read-blocks port tail)
-         (let ((block (sys-prim 5 port read-block-size #f)))
-            (cond
-               ((eof-object? block)
-                  (close-port port)
-                  (bytevector-concatenate->list (reverse tail)))
-               ((not block)
-                  (close-port port)
-                  #false)
-               (else
-                  (read-blocks port (cons block tail))))))
+      (define (c-path path)
+         (and (not (memq 0 (string->list path)))
+            (c-string path)))
 
       (define (read-file path)
-         (let ((port (open path (sys-const 94) 0))) # O_RDONLY
-            (and port (read-blocks port #n))))
+         (let ((path (c-path path)))
+            (and path (sys-prim 3 path #f #f))))
 
-      (define (open-output-file path)
-         (open path
-            (bior (sys-const 97) (bior (sys-const 100) (sys-const 109))) # O_WRONLY | O_CREAT | O_TRUNC
-            #o666))
-
-      (define (write-bytevector bvec port)
-         (let ((end (sizeb bvec)))
-            (let loop ((pos 0))
-               (if (eq? pos end)
-                  #true
-                  (let ((wrote (sys-prim 42 port (if (eq? pos 0) bvec (bytevector-copy bvec pos end)) #f)))
-                     (and wrote (not (eq? wrote 0)) (loop (+ pos wrote))))))))
+      (define (write-file path bvec)
+         (let ((path (c-path path)))
+            (and path (sys-prim 4 path bvec #f))))
 
       (define output-block-size 4096)
 
@@ -81,7 +48,7 @@ handed to main. User code cannot import this library.
             (cond
                ((or (null? bytes) (eq? n output-block-size))
                   (and
-                     (write-bytevector (list->bytevector (reverse out)) port)
+                     (sys-prim 7 port (list->bytevector (reverse out)) #f)
                      (or (null? bytes) (loop bytes 0 #n))))
                (else
                   (loop (cdr bytes) (+ n 1) (cons (car bytes) out))))))
@@ -103,7 +70,7 @@ handed to main. User code cannot import this library.
                   (loop (+ ptr 1) (cons byte out))))))
 
       (define (mem-strings ptr)
-         (let ((word-size (sys-const 1)))
+         (let ((word-size (sys-prim 8 1 #f #f)))
             (let loop ((ptr ptr))
                (let ((next (peek-word ptr)))
                   (if (eq? next 0)

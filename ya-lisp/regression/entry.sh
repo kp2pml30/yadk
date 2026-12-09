@@ -63,7 +63,7 @@ EOF
 )"
 
 # fs: whole files, #false when they cannot be read or written, strict UTF-8
-check fs 0 $'#true\n#false\n#false\n(1 2 255)\n#false\n#false' "$(cat <<'EOF'
+check fs 0 $'#true\n#false\n#false\n#u8(1 2 255)\n#false\n#false' "$(cat <<'EOF'
 (define (main sys)
 	(let ((fs (sys-fs sys)))
 		(write-file-string fs "text" "héllo\n")
@@ -82,6 +82,21 @@ check fs-surrogate 1 'error: not a Unicode string:*' \
 	'(define (main sys) (write-file-string (sys-fs sys) "x" (list->string (list 55296))))'
 check fs-not-bytes 1 "error: not a bytevector or a list of bytes: '(256)" \
 	"(define (main sys) (write-file (sys-fs sys) \"x\" '(256)))"
+# A file of several MB is one bytevector
+head -c 3000000 < <(yes 0123456789) >big.in
+check fs-big 0 '3000000 49' "(define (main sys)
+	(let* ((fs (sys-fs sys)) (b (read-file fs \"big.in\")))
+		(debug-print (bytevector-length b) \" \" (bytevector-u8-ref b 2999998))
+		(write-file fs \"big.out\" b)
+		0))"
+cmp big.in big.out || fail "fs-big: the copy differs"
+
+# Records, at the top level and in a body
+check record 0 '(1 #true #false)' '(define-record-type point (make-point x y) point? (x point-x) (y point-y))
+(define (main sys)
+	(define-record-type pair2 (make-pair2 a) pair2? (a pair2-a))
+	(debug-print (list (point-x (make-point 1 2)) (point? (make-point 1 2)) (point? (make-pair2 1))))
+	0)'
 
 # sys cannot be forged: no constructor is reachable, and a lookalike is rejected
 check make-sys 1 "*What is 'make-sys'?" '(define (main sys) (make-sys (list "a")))'

@@ -134,10 +134,10 @@ accidental dependencies.
                (begin
                   (io-print-to stderr "usage: ya-lisp --bootstrap FILE [ARG ...]")
                   (io-exit-process 2))
-               (run-file (make-loader *owl-kernel* *features* ".")
+               (run-file (make-loader *owl-kernel* *features* "." #true)
                   system-environment (cadr args) (cddr args) self)))
          (else
-            (run-file (make-loader user-kernel *features* (directory-of (car args)))
+            (run-file (make-loader user-kernel *features* (directory-of (car args)) #false)
                user-environment (car args) (cdr args) make-sys)))))
 
 (define (heap-entry symbol-list)

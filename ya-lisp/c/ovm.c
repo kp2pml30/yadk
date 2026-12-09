@@ -1,107 +1,64 @@
 /* ya-lisp VM. Built with -DYA_IMAGE='"path.fasl"' it embeds that image, otherwise it loads the image
    named by its first argument */
 
-#include <signal.h>
-#include <stdlib.h>
-#include <unistd.h>
 #include <errno.h>
-#include <time.h>
 #include <fcntl.h>
-#include <sys/time.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <string.h>
-#include <stdio.h>
 #include <poll.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "ovm.h"
 
+_Static_assert(sizeof(word) == 8, "headers keep sizes up to MAXOBJ only in 64 bits");
+
 #ifdef YA_IMAGE
-static const unsigned char heap[] = {
+static const byte heap[] = {
 #embed YA_IMAGE
 };
-#else
-static void *heap = 0;
 #endif
 
-#ifndef EMULTIHOP
-#define EMULTIHOP -1
-#endif
-#ifndef ENODATA
-#define ENODATA -1
-#endif
-#ifndef ENOLINK
-#define ENOLINK -1
-#endif
-#ifndef ENOSR
-#define ENOSR -1
-#endif
-#ifndef ENOSTR
-#define ENOSTR -1
-#endif
-#ifndef ENOTRECOVERABLE
-#define ENOTRECOVERABLE -1
-#endif
-#ifndef EOWNERDEAD
-#define EOWNERDEAD -1
-#endif
-#ifndef ETIME
-#define ETIME -1
-#endif
-#ifndef F_DUPFD_CLOEXEC
-#define F_DUPFD_CLOEXEC -1
-#endif
-#ifndef O_CLOEXEC
-#define O_CLOEXEC 0
-#endif
-#ifndef O_EXEC
-#define O_EXEC 0
-#endif
-#ifndef O_NOFOLLOW
-#define O_NOFOLLOW 0
-#endif
-#ifndef O_RSYNC
-#define O_RSYNC 0
-#endif
-#ifndef O_DSYNC
-#define O_DSYNC 0
-#endif
-#ifndef O_SEARCH
-#define O_SEARCH 0
-#endif
-#ifndef O_TTY_INIT
-#define O_TTY_INIT 0
-#endif
-#ifdef __APPLE__
-#define st_atim st_atimespec
-#define st_mtim st_mtimespec
-#define st_ctim st_ctimespec
-#endif
-
-volatile unsigned int signals; /* caught signals */
-
-static void catch_signal(int signal) {
-   //fprintf(stderr, "[vm: caught signal %d]\n", signal);
-   signals |= (1 << signal);
-}
-
-/*** Globals and Prototypes ***/
-
-extern char **environ;
+#define SLACK                (1024 * 8) /* words a function body may allocate before the next call */
+#define MEMPAD               ((NR + 2) * 8) /* words after memend, for starting a collection */
+#define MINGEN               (1024 * 32) /* minimum generation size before doing full GC */
+#define INITCELLS            100000
+#define allocate(size, to)   (to = fp, fp += size)
+#define A0                   R[*ip]
+#define A1                   R[ip[1]]
+#define A2                   R[ip[2]]
+#define A3                   R[ip[3]]
+#define A4                   R[ip[4]]
+#define A5                   R[ip[5]]
+#define NEXT(n)              ip += n; continue
+/* a and b may name the registers set here */
+#define error(opcode, a, b)  do { word a_ = (word)(a), b_ = (word)(b); R[4] = F(opcode); R[5] = a_; R[6] = b_; goto invoke_mcp; } while (0)
+#define assert(exp, val, code) do { if (!(exp)) error(code, val, ITRUE); } while (0)
+/* fixnum operands: user code passes fixnums, other code may cast between immediate types */
+#define FX(x)                assert(!user || fixp(x), x, op)
 
 /* memstart <= genstart <= memend */
 static word *genstart;
 static word *memstart;
 static word *memend;
-static hval max_heap_mb; /* max heap size in MB */
-static word state;       /* IFALSE | previous program state across runs */
 static const byte *hp;
 static word *fp;
 static byte *file_heap;
-static uint64_t nalloc;
-static size_t maxheap;
+
+static void oom(void) {
+   fputs("error: out of memory\n", stderr);
+   exit(1);
+}
 
 /*** Garbage Collector, based on "Efficient Garbage Compaction Algorithm" by Johannes Martin (1982) ***/
+
+#define FLAG                 1
+#define cont(n)              V((word)(n) & ~FLAG)
+#define flag(n)              ((word)(n) ^ FLAG)
+#define flagged(n)           ((word)(n) & FLAG)
+#define flagged_or_raw(n)    ((word)(n) & (RAWBIT | FLAG))
 
 static __inline__ void rev(word pos) {
    word val = V(pos);
@@ -126,7 +83,7 @@ static void mark(word *pos, word *end) {
          if (flagged(val)) {
             pos = (word *)flag(chase((word *)val));
          } else {
-            word hdr = header(val);
+            word hdr = V(val);
             rev((word) pos);
             if (!flagged_or_raw(hdr))
                pos = (word *)val + objsize(hdr);
@@ -136,14 +93,14 @@ static void mark(word *pos, word *end) {
    }
 }
 
-static word *compact() {
+static word *compact(void) {
    word *new = genstart;
    word *old = new;
    word *end = memend - 1;
    while (old < end) {
       word val = *old;
       if (flagged(val)) {
-         hval h;
+         word h;
          *new = val;
          do { /* unthread */
             rev((word) new);
@@ -159,18 +116,16 @@ static word *compact() {
             new++;
          }
       } else {
-         /* if (teardown_needed(val))
-            printf("gc: would teardown\n"); */
          old += objsize(val);
       }
    }
    return new;
 }
 
-static void fix_pointers(word *pos, wdiff delta) {
+static void fix_pointers(word *pos, intptr_t delta) {
    for (;;) {
       word hdr = *pos;
-      hval n = objsize(hdr);
+      word n = objsize(hdr);
       if (hdr == 0) /* end marker reached. only dragons beyond this point. */
          return;
       if (rawp(hdr)) {
@@ -185,73 +140,54 @@ static void fix_pointers(word *pos, wdiff delta) {
    }
 }
 
-
-/* emulate sbrk with malloc'd memory, because sbrk is no longer properly supported */
-/* n-cells-wanted → heap-delta (to be added to pointers), updates memstart and memend */
-static wdiff adjust_heap(wdiff cells) {
+/* grow or shrink the heap by cells words, → delta to add to pointers */
+static intptr_t adjust_heap(intptr_t cells) {
    word *old = memstart;
-   word oldstart = (word)old;
    word nwords = memend - memstart + MEMPAD; /* MEMPAD is after memend */
    word new_words = nwords + (cells > 0xffffff ? 0xffffff : cells); /* limit heap growth speed */
-   if (((cells > 0) && (new_words*W < nwords*W)) || ((cells < 0) && (new_words*W > nwords*W)))
-      return 0; /* don't try to adjust heap, if the size_t would overflow in realloc */
-   memstart = realloc(memstart, new_words*W);
-   if (!memstart) {
-      catch_signal(SIGGC);
-      return 0;
-   } else {
-      wdiff delta = (word)memstart - oldstart;
-      memend = memstart + new_words - MEMPAD; /* leave MEMPAD words alone */
-      if (delta)
-         fix_pointers(memstart, delta); /* d'oh! we need to O(n) all the pointers... */
-      return delta;
-   }
+   intptr_t delta;
+   memstart = realloc(memstart, new_words * W);
+   if (!memstart)
+      oom();
+   delta = (word)memstart - (word)old;
+   memend = memstart + new_words - MEMPAD;
+   if (delta)
+      fix_pointers(memstart, delta);
+   return delta;
 }
 
-/* input desired allocation size and (the only) pointer to root object
-   return a pointer to the same object after heap compaction, possible heap size change and relocation */
-static word *gc(int size, word *regs) {
+/* collect, then grow the heap to leave at least size free words: regs is the only root, → where it moved */
+static word *gc(word size, word *regs) {
    word *root;
    word *realend = memend;
-   wdiff nfree;
+   intptr_t nfree;
    fp = regs + objsize(*regs);
-   root = fp+1;
-   *root = (word) regs;
+   root = fp + 1;
+   *root = (word)regs;
    memend = fp;
-   nalloc += fp - genstart;
    mark(root, fp);
    fp = compact();
    regs = (word *)*root;
    memend = realend;
    nfree = (word)memend - (word)regs;
    if (genstart == memstart) {
-      word heapsize = (word) memend - (word) memstart;
+      word heapsize = (word)memend - (word)memstart;
       word nused = heapsize - nfree;
-      if (maxheap < nused)
-         maxheap = nused;
-      if (heapsize / (1024 * 1024) > max_heap_mb)
-         catch_signal(SIGGC);
-      nfree -= size*W + MEMPAD; /* how much really could be snipped off */
-      if (nfree < (heapsize / 3) || nfree < 0) {
-         /* increase heap size if less than 33% is free by ~10% of heap size (growth usually implies more growth) */
-         regs[objsize(*regs)] = 0; /* use an invalid descriptor to denote end live heap data */
-         regs = (word *) ((word)regs + adjust_heap(size*W + nused/10 + 4096));
-         nfree = memend - regs;
-         if (nfree <= size)
-            catch_signal(SIGGC);
-      } else if (nfree > (heapsize/2)) {
-         /* decrease heap size if more than 50% is free by 10% of the free space */
-         wdiff dec = -(nfree / 10);
-         wdiff new = nfree - dec;
-         if (new > size*W*2 + MEMPAD) {
-            regs[objsize(*regs)] = 0; /* as above */
-            regs = (word *) ((word)regs + adjust_heap(dec+MEMPAD*W));
-            heapsize = (word)memend - (word)memstart;
-            nfree = (word)memend - (word)regs;
+      nfree -= size * W + MEMPAD; /* how much really could be snipped off */
+      if (nfree < (intptr_t)(heapsize / 3) || nfree < 0) {
+         /* grow by ~10% of the heap when less than a third is free */
+         regs[objsize(*regs)] = 0; /* an invalid header marks the end of live data */
+         regs = (word *)((word)regs + adjust_heap(size * W + nused / 10 + 4096));
+      } else if (nfree > (intptr_t)(heapsize / 2)) {
+         /* shrink by 10% of the free space when more than half is free */
+         intptr_t dec = -(nfree / 10);
+         if (nfree - dec > (intptr_t)(size * W * 2 + MEMPAD)) {
+            regs[objsize(*regs)] = 0;
+            regs = (word *)((word)regs + adjust_heap(dec + MEMPAD * W));
          }
       }
       genstart = regs; /* always start new generation */
-   } else if (nfree < MINGEN || nfree < size*W*2) {
+   } else if (nfree < MINGEN || nfree < (intptr_t)(size * W * 2)) {
       genstart = memstart; /* start full generation */
       return gc(size, regs);
    } else {
@@ -260,21 +196,22 @@ static word *gc(int size, word *regs) {
    return regs;
 }
 
-/*** OS Interaction and Helpers ***/
-
-
-
-/* list length, no overflow or valid termination checks */
-uint llen(word *ptr) {
-   uint len = 0;
-   while (pairp(ptr)) {
-      len++;
-      ptr = (word *) ptr[2];
-   }
-   return len;
+/* collect with the registers and the running code ob as roots, leaving n free words, → ob moved */
+static word *collect(word *R, word *ob, word n) {
+   *fp = make_header(NR + 2, TTUPLE);
+   memcpy(fp + 1, R, NR * W);
+   fp[NR + 1] = (word)ob;
+   fp = gc(n, fp);
+   ob = (word *)fp[NR + 1];
+   memcpy(R, fp + 1, NR * W);
+   if ((word)(memend - fp) <= n)
+      oom();
+   return ob;
 }
 
-word mkpair(word h, word a, word d) {
+/*** Objects ***/
+
+static word mkpair(word h, word a, word d) {
    word *pair;
    allocate(3, pair);
    pair[0] = h;
@@ -283,71 +220,51 @@ word mkpair(word h, word a, word d) {
    return (word)pair;
 }
 
-/* recursion depth does not exceed two */
-word mkint(uint64_t x) {
-   return mkpair(NUMHDR, F(x), x > FMAX ? mkint(x >> FBITS) : INULL);
-}
+#define cons(a, d)           mkpair(PAIRHDR, a, d)
 
-/* make a raw object to hold len bytes (compute size, advance fp, clear padding) */
-word mkraw(uint type, hval len) {
+/* a raw object for len bytes, the padding cleared */
+static word mkraw(uint type, word len) {
    word *ob;
    byte *end;
-   hval hdr = (W + len + W - 1) << FPOS | RAWBIT | make_header(0, type);
+   word hdr = (W + len + W - 1) << FPOS | RAWBIT | make_header(0, type);
    uint pads = -len % W;
    allocate(objsize(hdr), ob);
    *ob = hdr;
    end = (byte *)ob + W + len;
    while (pads--)
-      *end++ = 0; /* clear the padding bytes */
+      *end++ = 0;
    return (word)ob;
 }
 
-word mkseq(uint8_t *v, uint64_t n, uint T) {
-   size_t len = memend - fp,
-      max = len > MAXOBJ ? MAXPAYL + 1 : (len - 1) * W,
-      N = MIN2(max-1, n);
-
-   memcpy((uint8_t*)fp + W, v, N);
-   return mkraw(T, N);
+static word raw_words(word len) {
+   return (W + len + W - 1) / W;
 }
 
-word mkrat(int64_t p, int64_t q) {
-   int s = (p < 0) ^ (q < 0); // sign of result
-   // reduce using gcd-euclid
-   uint64_t a = ABS(p); // use unsigned and abs to avoid
-   uint64_t b = ABS(q); // processor exception INT64_MIN / -1
-   while (b != 0) {
-      uint64_t t = b;
-      b = a % b;
-      a = t;
-   }
-   if (a != 0) {
-      p /= (int64_t )a;
-      q /= (int64_t )a;
-   }
-   if (q < 0) {
-      q = -q; // make the denominator positive (see below for INT64_MIN case)
-      p = -p;
-   }
-   if (q == 0) {
-      return IFALSE; // quotient is zero so undefined rational
-   }
-   word *ob, qo, po;
-   // Using s here handles the case when p is negative but result should be
-   // positive; this only happens for INT64_MIN -> INT64_MAX + 1
-   po = onum(p, s);
-   if (q == 1 || p == 0) {
-      return po; // denominator is one (or arbitrary) so just return numerator
-   }
-   qo = onum(q, 0); // onum(q,0) makes a positive denominator for all cases
-   allocate(3, ob);
-   *ob = make_header(3, TRAT);
-   ob[1] = po;
-   ob[2] = qo;
-   return (word)ob;
+/* functions, which user code can neither open nor build */
+static int user_type(word t) {
+   return t < 64 && t != TBYTECODE && t != TPROC && t != TCLOS && t != TUSERCODE;
 }
 
-/*** Primops called from VM ***/
+static int closed(word x) {
+   return allocp(x) && !user_type(V(x) >> TPOS & 63);
+}
+
+static int codep(word x) {
+   word hdr = allocp(x) ? V(x) : 0;
+   return rawp(hdr) && (is_type(hdr, TBYTECODE) || is_type(hdr, TUSERCODE));
+}
+
+static int bvecp(word x) {
+   return allocp(x) && (V(x) & (RAWBIT | 63 << TPOS)) == (RAWBIT | TBVEC << TPOS);
+}
+
+/* the text of a NUL-terminated raw string, or NULL */
+static const char *cstring(word s) {
+   word hdr = allocp(s) ? V(s) : 0, n = payl_len(hdr);
+   if (!rawp(hdr) || !is_type(hdr, TSTRING) || n == 0 || ((byte *)s)[W + n - 1] != 0)
+      return NULL;
+   return (const char *)s + W;
+}
 
 static word prim_less(word a, word b) {
    if (immediatep(a))
@@ -356,70 +273,34 @@ static word prim_less(word a, word b) {
       return immediatep(b) ? IFALSE : BOOL(a < b); /* alloc > imm */
 }
 
-static word prim_ref(word pword, hval pos) {
-   hval hdr;
-   if (immediatep(pword))
+/* fields count from 1, bytes of raw objects from 0 */
+static word prim_ref(word ob, word pos) {
+   word hdr;
+   if (immediatep(ob) || !fixnump(pos))
       return IFALSE;
-   hdr = header(pword);
+   hdr = V(ob);
    pos = immval(pos);
-   if (rawp(hdr)) { /* raw data is #[hdrbyte{W} b0 .. bn 0{0,W-1}] */
-      if (payl_len(hdr) <= pos)
-         return IFALSE;
-      return F(((byte *)pword)[W + pos]);
-   }
-   if (!pos || objsize(hdr) <= pos) /* tuples are indexed from 1 (probably later 0-255) */
+   if (rawp(hdr))
+      return pos < payl_len(hdr) ? F(((byte *)ob)[W + pos]) : IFALSE;
+   return pos && pos < objsize(hdr) ? G(ob, pos) : IFALSE;
+}
+
+/* a copy of ob with field pos set to val; the space is there */
+static word prim_set(word ob, word pos, word val) {
+   word *new, size;
+   if (immediatep(ob) || !fixnump(pos) || rawp(V(ob)))
       return IFALSE;
-   return G(pword, pos);
-}
-
-int64_t cnum(word a) {
-   uint64_t x;
-   if (allocp(a)) {
-      word *p = (word *)a;
-      uint shift = 0;
-      x = 0;
-      do {
-         x |= (uint64_t)immval(p[1]) << shift;
-         shift += FBITS;
-         p = (word *)p[2];
-      } while (shift < 64 && allocp(p));
-      return header(a) == NUMNHDR ? -x : x;
-   }
-   x = immval(a);
-   return is_type(a, TNUMN) ? -x : x;
-}
-
-word onum(int64_t n, uint s) {
-   word h = NUMHDR, t = TNUM;
-   if (s && n < 0) {
-      h = NUMNHDR;
-      t = TNUMN;
-      n = -n;
-   }
-   uint64_t u = n;
-   if (u > FMAX) {
-      word p = mkint(u);
-      header(p) = h;
-      return p;
-   }
-   return make_immediate(u, t);
-}
-
-static word prim_set(word wptr, hval pos, word val) {
-   word *ob = (word *)wptr;
-   hval hdr, p;
-   word *new;
+   size = objsize(V(ob));
    pos = immval(pos);
-   if (immediatep(ob))
+   if (pos == 0 || pos >= size)
       return IFALSE;
-   hdr = *ob;
-   if (rawp(hdr) || (hdr = objsize(hdr)) < pos)
-      return IFALSE;
-   allocate(hdr, new);
-   for (p = 0; p <= hdr; ++p)
-      new[p] = (pos == p && p) ? val : ob[p];
-   return (word) new;
+   allocate(size, new);
+   memcpy(new, (word *)ob, size * W);
+   new[pos] = val;
+   return (word)new;
 }
+
+/*** System Calls ***/
 
 /* after a failed read or write: whether to try again, waiting for a non-blocking fd */
 static int io_retry(int fd, short events) {
@@ -431,129 +312,139 @@ static int io_retry(int fd, short events) {
    return 0;
 }
 
-/* system- and io primops */
+static int write_all(int fd, const byte *p, size_t n) {
+   while (n) {
+      ssize_t done = write(fd, p, n);
+      if (done <= 0) {
+         if (done == -1 && io_retry(fd, POLLOUT))
+            continue;
+         return 0;
+      }
+      p += done;
+      n -= done;
+   }
+   return 1;
+}
+
+/* the contents of the file at path in malloc'd memory, at most MAXPAYL bytes, or NULL */
+static byte *read_file(const char *path, size_t *len) {
+   size_t cap = 65536, n = 0;
+   byte *buf = malloc(cap);
+   int fd = open(path, O_RDONLY | O_CLOEXEC);
+   ssize_t got = -1;
+   if (fd != -1 && buf) {
+      while ((got = read(fd, buf + n, cap - n)) != 0) {
+         if (got == -1) {
+            if (io_retry(fd, POLLIN))
+               continue;
+            break;
+         }
+         n += got;
+         if (n == cap) {
+            byte *more = cap <= MAXPAYL ? realloc(buf, 2 * cap) : NULL;
+            if (!more) {
+               got = -1;
+               break;
+            }
+            buf = more;
+            cap *= 2;
+         }
+      }
+   }
+   if (fd != -1)
+      close(fd);
+   if (got != 0 || n > MAXPAYL) {
+      free(buf);
+      return NULL;
+   }
+   *len = n;
+   return buf;
+}
+
+static word write_file(const char *path, word bvec) {
+   int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0666);
+   int ok = fd != -1 && write_all(fd, (byte *)bvec + W, payl_len(V(bvec)));
+   return BOOL(fd != -1 && close(fd) == 0 && ok);
+}
+
+/* compatibility with the seed: to be removed */
+static word mkint(uint64_t n) {
+   return mkpair(make_header(3, 40), F(n & FMAX), n > FMAX ? mkint(n >> FBITS) : INULL);
+}
+
+static word onum(uint64_t n) {
+   return n <= FMAX ? F(n) : mkint(n);
+}
+
+static int64_t cnum(word a) {
+   uint64_t x = 0;
+   uint shift = 0;
+   if (immediatep(a))
+      return is_type(a, TNUMN) ? -(int64_t)immval(a) : immval(a);
+   for (word *p = (word *)a; shift < 64 && allocp(p); p = (word *)p[2], shift += FBITS)
+      x |= (uint64_t)immval(p[1]) << shift;
+   return x;
+}
+
+/* the system calls but read-file, → result */
 static word prim_sys(word op, word a, word b, word c) {
+   const char *path;
    switch (immval(op)) {
+      case 4: /* write-file path bvec → bool */
+         return (path = cstring(a)) && bvecp(b) ? write_file(path, b) : IFALSE;
+      case 6: /* exit status */
+         exit(immval(a));
+      case 7: /* write port bvec → bool */
+         return BOOL(is_type(a, TPORT) && bvecp(b) && write_all(immval(a), (byte *)b + W, payl_len(V(b))));
       case 1: { /* open path flags mode → port | #f */
-         if (stringp(a)) {
-            int fd = open((const char *)a + W, cnum(b), immval(c));
-            if (fd != -1)
-               return make_immediate(fd, TPORT);
-         }
-         return IFALSE;
+         int fd = (path = cstring(a)) ? open(path, cnum(b), immval(c)) : -1;
+         return fd == -1 ? IFALSE : make_immediate(fd, TPORT);
       }
-      case 2: {
+      case 2:
          return BOOL(close(immval(a)) == 0);
-      }
       case 5: { /* read fd len -> bvec | EOF | #f */
-         if (is_type(a, TPORT)) {
-            size_t len = memend - fp;
-            const size_t max = len > MAXOBJ ? MAXPAYL : (len - 1) * W;
-            ssize_t n;
-            len = cnum(b);
-            do
-               n = read(immval(a), fp + 1, len < max ? len : max);
-            while (n == -1 && io_retry(immval(a), POLLIN));
-            if (n == 0)
-               return IEOF;
-            if (n != -1)
-               return mkraw(TBVEC, n);
-         }
-         return IFALSE;
+         ssize_t n;
+         size_t room = (memend - fp - 1) * W, max = room < MAXPAYL ? room : MAXPAYL, len = cnum(b);
+         do
+            n = read(immval(a), fp + 1, len < max ? len : max);
+         while (n == -1 && io_retry(immval(a), POLLIN));
+         return n == 0 ? IEOF : n == -1 ? IFALSE : mkraw(TBVEC, n);
       }
-      case 6:
-         exit(immval(a)); /* stop the press */
-      case 7: /* set memory limit (in mb) */
-         max_heap_mb = immval(a);
-         return a;
-      case 8: { /* return system constants */
-         static const word sysconst[] = {
-            S_IFMT, W, S_IFBLK, S_IFCHR, S_IFIFO, S_IFREG, S_IFDIR, S_IFLNK,
-            S_IFSOCK, E2BIG, EACCES, EADDRINUSE, EADDRNOTAVAIL, EAFNOSUPPORT, EAGAIN, EALREADY,
-            EBADF, EBADMSG, EBUSY, ECANCELED, ECHILD, ECONNABORTED, ECONNREFUSED, ECONNRESET,
-            EDEADLK, EDESTADDRREQ, EDOM, EDQUOT, EEXIST, EFAULT, EFBIG, EHOSTUNREACH,
-            EIDRM, EILSEQ, EINPROGRESS, EINTR, EINVAL, EIO, EISCONN, EISDIR,
-            ELOOP, EMFILE, EMLINK, EMSGSIZE, EMULTIHOP, ENAMETOOLONG, ENETDOWN, ENETRESET,
-            ENETUNREACH, ENFILE, ENOBUFS, ENODATA, ENODEV, ENOENT, ENOEXEC, ENOLCK,
-            ENOLINK, ENOMEM, ENOMSG, ENOPROTOOPT, ENOSPC, ENOSR, ENOSTR, ENOSYS,
-            ENOTCONN, ENOTDIR, ENOTEMPTY, ENOTRECOVERABLE, ENOTSOCK, ENOTSUP, ENOTTY, ENXIO,
-            EOPNOTSUPP, EOVERFLOW, EOWNERDEAD, EPERM, EPIPE, EPROTO, EPROTONOSUPPORT, EPROTOTYPE,
-            ERANGE, EROFS, ESPIPE, ESRCH, ESTALE, ETIME, ETIMEDOUT, ETXTBSY,
-            EWOULDBLOCK, EXDEV, SEEK_SET, SEEK_CUR, SEEK_END, O_EXEC, O_RDONLY, O_RDWR,
-            O_SEARCH, O_WRONLY, O_APPEND, O_CLOEXEC, O_CREAT, O_DIRECTORY, O_DSYNC, O_EXCL,
-            O_NOCTTY, O_NOFOLLOW, O_NONBLOCK, O_RSYNC, O_SYNC, O_TRUNC, O_TTY_INIT, O_ACCMODE,
-            FD_CLOEXEC, F_DUPFD, F_DUPFD_CLOEXEC, F_GETFD, F_SETFD, F_GETFL, F_SETFL, F_GETOWN,
-            F_SETOWN, F_GETLK, F_SETLK, F_SETLKW, F_RDLCK, F_UNLCK, F_WRLCK, CLOCK_MONOTONIC,
-            CLOCK_PROCESS_CPUTIME_ID, CLOCK_REALTIME, CLOCK_THREAD_CPUTIME_ID
-         };
-         return onum(sysconst[immval(a) % (sizeof sysconst / W)], 0); }
-      case 9: { /* return process variables */
-         return onum(
-            a == F(0) ? errno :
-            a == F(1) ? (uintptr_t)environ :
-            a == F(8) ? nalloc + fp - memstart : /* total allocated objects so far */
-            a == F(9) ? maxheap : /* maximum heap size in a major gc */
-            max_heap_mb, 0);
+      case 8: { /* O_RDONLY, O_WRONLY, O_CREAT, O_TRUNC and W at the seed's indices */
+         word i = immval(a);
+         return onum(i == 94 ? O_RDONLY : i == 97 ? O_WRONLY : i == 100 ? O_CREAT : i == 109 ? O_TRUNC : W);
       }
       case 41: { /* peek mem nbytes → num */
          const word p = cnum(a);
-         return onum(
-            b == F(1) ? *(uint8_t *)p :
-            b == F(2) ? *(uint16_t *)p :
-            b == F(4) ? *(uint32_t *)p :
-            b == F(8) ? *(uint64_t *)p :
-            V(p), 0);
-         }
-      case 42: { /* write fd data len | #f → nbytes | #f */
-         if (is_type(a, TPORT) && allocp(b)) {
-            size_t len, size = payl_len(header(b));
-            len = c != IFALSE ? cnum(c) : size;
-            if (len <= size) {
-               ssize_t n;
-               do
-                  n = write(immval(a), (const word *)b + 1, len);
-               while (n == -1 && io_retry(immval(a), POLLOUT));
-               if (n != -1)
-                  return onum(n, 0);
-            }
-         }
-         return IFALSE;
+         return onum(b == F(1) ? *(uint8_t *)p : *(uint64_t *)p);
       }
+      case 42: /* write fd data #f → nbytes | #f */
+         return is_type(a, TPORT) && bvecp(b) && write_all(immval(a), (byte *)b + W, payl_len(V(b)))
+            ? onum(payl_len(V(b))) : IFALSE;
       default:
          return IFALSE;
    }
 }
 
-static word prim_lraw(word wptr, word type) {
-   word *lst = (word *)wptr;
-   byte *pos;
-   word *ob, raw;
-   uint len = 0;
-   char nonbytes = 0;
-   for (ob = lst; pairp(ob); ob = (word *)ob[2]) {
-      len++;
-      nonbytes |= !bytep(ob[1]);
-   }
-   if ((word)ob != INULL || len > MAXPAYL || nonbytes)
-      return IFALSE;
-   raw = mkraw(immval(type), len);
-   pos = (byte *)raw + W;
-   for (ob = lst; (word)ob != INULL; ob = (word *)ob[2])
-      *pos++ = immval(ob[1]);
-   return raw;
-}
+/*** The Interpreter ***/
 
+/* user code, made by the compiler from a program, runs unprivileged: it cannot open or build
+   functions, make system calls, or pass other immediates than fixnums to fixnum operations */
 static word vm(word *ob, word arg) {
    byte *ip;
-   uint bank = 0;
-   uint ticker = TICKS;
-   unsigned short acc;
-   uint op;
+   uint acc, op;
+   int user = 0;
    word R[NR];
 
    static const uint16_t load_imms[] = { F(0), INULL, ITRUE, IFALSE };
 
-   /* clear blank regs */
+#define ROOM(n) do { \
+      if ((word)(memend - fp) <= (n) + SLACK) { \
+         size_t at = ip - (byte *)ob; \
+         ob = collect(R, ob, (n) + SLACK); \
+         ip = (byte *)ob + at; \
+      } } while (0)
+
    for (acc = 1; acc != NR; ++acc)
       R[acc] = INULL;
    R[0] = IFALSE;
@@ -561,97 +452,51 @@ static word vm(word *ob, word arg) {
    R[4] = arg;
    acc = 2; /* boot always calls with 2 args */
 
-apply: /* apply something at ob to values in regs, or maybe switch context */
-
+apply: /* apply something at ob to values in regs */
    if (allocp(ob)) {
-      hval hdr = *ob & 4095; /* cut size out, take just header info */
-      if (hdr == make_header(0, TPROC)) { /* proc */
-         R[1] = (word) ob; ob = (word *) ob[1];
-      } else if (hdr == make_header(0, TCLOS)) { /* clos */
-         R[1] = (word) ob; ob = (word *) ob[1];
-         R[2] = (word) ob; ob = (word *) ob[1];
-      } else if (!is_type(hdr, TBYTECODE)) { /* not even code */
-         error(259, ob, INULL);
+      word hdr = *ob & 4095; /* cut size out, take just header info */
+      if (hdr == make_header(0, TPROC)) {
+         R[1] = (word)ob;
+         ob = (word *)ob[1];
+      } else if (hdr == make_header(0, TCLOS)) {
+         R[1] = (word)ob;
+         ob = (word *)ob[1];
+         R[2] = (word)ob;
+         ob = (word *)ob[1];
       }
-      if (!ticker--)
-         goto switch_thread;
+      if (!codep((word)ob))
+         error(259, ob, INULL);
+      user = is_type(*ob, TUSERCODE);
       ip = (byte *)ob + W;
-      goto invoke;
    } else if ((word)ob == IHALT) {
-      /* it's the final continuation */
-      ob = (word *) R[0];
+      /* the final continuation: tell the runtime, if there is one, that the program is done */
+      ob = (word *)R[0];
       if (allocp(ob)) {
          R[0] = IFALSE;
-         signals = 0;
          R[4] = R[3];
          R[3] = F(2);
          R[5] = IFALSE;
          R[6] = IFALSE;
-         ticker = FMAX;
-         bank = 0;
          acc = 4;
          goto apply;
       }
-      if (acc == 2) /* update state when main program exits with 2 values */
-         state = R[4];
       return R[3];
    } else {
-      word *state;
-      allocate(acc+1, state);
-      *state = make_header(acc+1, TTUPLE);
-      memcpy(state + 1, R + 3, acc * W); /* first arg at R3 */
-      error(0, ob, state); /* not callable */
+      word *args;
+      allocate(acc + 1, args);
+      *args = make_header(acc + 1, TTUPLE);
+      memcpy(args + 1, R + 3, acc * W); /* first arg at R3 */
+      error(0, ob, args); /* not callable */
    }
 
-switch_thread: /* enter mcp if present */
-   if (R[0] == IFALSE) { /* no mcp, ignore */
-      ticker = TICKS;
-      goto apply;
-   } else {
-      /* save vm state and enter mcp cont at R0 */
-      word *state;
-      ticker = FMAX;
-      bank = 0;
-      acc = acc + 4;
-      R[acc] = (word) ob;
-      allocate(acc, state);
-      *state = make_header(acc, TTHREAD);
-      state[acc-1] = R[acc];
-      memcpy(state + 1, R + 1, (acc - 2) * W);
-      ob = (word *) R[0];
-      R[0] = IFALSE; /* remove mcp cont */
-      /* R3 marks the syscall to perform */
-      R[3] = signals ? F(10) : F(1);
-      R[4] = (word) state;
-      R[5] = F(signals);
-      R[6] = IFALSE;
-      acc = 4;
-      signals = 0;
-      goto apply;
-   }
-invoke: /* nargs and regs ready, maybe gc and execute ob */
-   if (((word)fp) + 1024*64 >= ((word) memend)) {
-      *fp = make_header(NR + 2, 50); /* hdr r_0 .. r_(NR-1) ob */
-      memcpy(fp + 1, R, NR * W);
-      fp[NR + 1] = (word)ob;
-      fp = gc(1024*64, fp);
-      ob = (word *)fp[NR + 1];
-      memcpy(R, fp + 1, NR * W);
-      ip = (byte *)ob + W;
-   }
-
+   ROOM(0);
    for (;;) {
       op = *ip++;
-      /* main dispatch */
       switch (op & 63) {
-      case 1:
+      case 1: /* refi a p t: Rt = Ra[p], loading from a closure */
          A2 = G(A0, ip[1]);
          NEXT(3);
-      case 2: /* jmp-nargs a hi lo */
-         if (acc != *ip)
-            ip += ip[1] << 8 | ip[2];
-         NEXT(3);
-      case 3: /* goto */
+      case 3: /* goto f nargs */
          ob = (word *)A0;
          acc = ip[1];
          goto apply;
@@ -659,25 +504,25 @@ invoke: /* nargs and regs ready, maybe gc and execute ob */
          A1 = A0;
          A3 = A2;
          NEXT(4);
-      case 6: { /* opcodes 134, 6, 198, 70 */
+      case 6: { /* clos size [r] o e1 .. en t: opcodes 134, 6, 198, 70 */
          word size = *ip++, tmp;
-         word *ob;
+         word *clos;
          tmp = R[op & 64 ? 1 : *ip++];
-         allocate(size, ob);
-         *ob = make_header(size, (op >> 7) + TPROC);
-         ob[1] = G(tmp, *ip++);
+         allocate(size, clos);
+         *clos = make_header(size, (op >> 7) + TPROC);
+         clos[1] = G(tmp, *ip++);
          for (tmp = 2; tmp != size; ++tmp)
-            ob[tmp] = R[*ip++];
-         R[*ip++] = (word)ob;
+            clos[tmp] = R[*ip++];
+         R[*ip++] = (word)clos;
          NEXT(0); }
       case 7: /* eq? a b r */
          A2 = BOOL(A0 == A1);
          NEXT(3);
-      case 8: /* jeq a b o, extended jump */
+      case 8: /* jeq a b lo hi */
          if (A0 == A1)
             ip += ip[3] << 8 | ip[2];
          NEXT(4);
-      case 9:
+      case 9: /* move from to */
          A1 = A0;
          NEXT(2);
       case 10: /* ldfix n to, encoding: nnnnnnnn nsoooooo (num-1/sign/op) */
@@ -687,198 +532,193 @@ invoke: /* nargs and regs ready, maybe gc and execute ob */
          A0 = load_imms[op >> 6];
          NEXT(1);
       case 15: { /* type o r */
-         word ob = A0;
-         if (allocp(ob))
-            ob = V(ob);
-         A1 = F((hval)ob >> TPOS & 63);
+         word x = A0;
+         if (allocp(x))
+            x = V(x);
+         A1 = F(x >> TPOS & 63);
          NEXT(2); }
-      case 16: /* jeqi[which] a lo hi */ /* FIXME: move this to op4 after fasl update, and encode offset in big-endian (like most other jump instructions) */
+      case 16: /* jeqi[which] a lo hi */
          if (A0 == load_imms[op >> 6])
             ip += ip[2] << 8 | ip[1];
          NEXT(3);
-      case 17: { /* fxbits num mask pos r, unsafe */
-         /* r = (num & (mask << pos)) >> pos */
-         int num = immval(A0);
-         int mask = immval(A1);
-         int pos = immval(A2);
-         A3 = F((num & (mask << pos)) >> pos);
-         NEXT(4); }
-      case 18: /* fxand a b r, prechecked */
+      case 18: /* fxand a b r */
+         FX(A0);
+         FX(A1);
          A2 = A0 & A1;
          NEXT(3);
-      case 21: { /* fx- a b r u, types prechecked, signs ignored */
-         hval r = immval(A0) - immval(A1);
+      case 21: { /* fx- a b r u, signs ignored */
+         hval r;
+         FX(A0);
+         FX(A1);
+         r = immval(A0) - immval(A1);
          A3 = F(r >> FBITS & 1);
          A2 = F(r);
          NEXT(4); }
-      case 22: { /* fx+ a b r o, types prechecked, signs ignored */
-         hval r = immval(A0) + immval(A1);
+      case 22: { /* fx+ a b r o, signs ignored */
+         hval r;
+         FX(A0);
+         FX(A1);
+         r = immval(A0) + immval(A1);
          A3 = F(r >> FBITS);
          A2 = F(r);
          NEXT(4); }
       case 23: { /* mkt t s f1 .. fs r */
          word t = *ip++;
          word s = *ip++ + 1; /* the argument is n-1 to allow making a 256-tuple with 255, and avoid 0-tuples */
-         word *ob;
+         word *tuple;
          uint p;
-         allocate(s+1, ob); /* s fields + header */
-         *ob = make_header(s+1, t);
+         assert(!user || user_type(t), F(t), 23);
+         allocate(s + 1, tuple);
+         *tuple = make_header(s + 1, t);
          for (p = 0; p != s; ++p)
-            ob[p + 1] = R[ip[p]];
-         R[ip[p]] = (word)ob;
-         NEXT(s+1); }
+            tuple[p + 1] = R[ip[p]];
+         R[ip[p]] = (word)tuple;
+         NEXT(s + 1); }
       case 24: /* ret val == implicit call r3 with 1 arg */
-         ob = (word *) R[3];
+         ob = (word *)R[3];
          R[3] = A0;
          acc = 1;
          goto apply;
-      case 25: { /* jmp-var-args a hi lo */
-         uint needed = *ip;
-         if (acc == needed) {
-            R[acc + 3] = INULL; /* add empty extra arg list */
-         } else if (acc > needed) {
-            word tail; /* TODO: no call overflow handling yet */
-            for (tail = INULL; acc > needed; --acc)
-               tail = cons(R[acc + 2], tail);
-            R[acc + 3] = tail;
-         } else {
-            ip += ip[1] << 8 | ip[2];
-         }
-         NEXT(3); }
-      case 26: { /* fxqr ah al b qh ql r, b != 0, int32 / int16 -> int32, as fixnums */
-         uint64_t a = (uint64_t)immval(A0) << FBITS | immval(A1);
-         hval b = immval(A2);
-         uint64_t q;
+      case 26: { /* fxqr ah al b qh ql r, int48 / int24 → int48 and the remainder, as fixnums */
+         uint64_t a, q;
+         hval b;
+         FX(A0);
+         FX(A1);
+         FX(A2);
+         a = (uint64_t)immval(A0) << FBITS | immval(A1);
+         b = immval(A2);
+         assert(b != 0, A2, op);
          q = a / b;
          A3 = F(q >> FBITS);
          A4 = F(q);
-         A5 = F(a - q*b);
+         A5 = F(a - q * b);
          NEXT(6); }
-      case 27: /* syscall cont op arg1 arg2 */
-         ob = (word *) R[0];
+      case 27: /* sys cont op arg1 arg2: a request to the runtime */
+         assert(!user, A1, op);
+         ob = (word *)R[0];
          R[0] = IFALSE;
          R[3] = A1;
          R[4] = A0;
          R[5] = A2;
          R[6] = A3;
          acc = 4;
-         if (ticker > 10)
-            bank = ticker; /* deposit remaining ticks for return to thread */
          goto apply;
-      case 28: { /* sizeb obj to */
-         word ob = A0;
-         if (immediatep(ob)) {
-            A1 = IFALSE;
-         } else {
-            word hdr = header(ob);
-            A1 = rawp(hdr) ? F(payl_len(hdr)) : IFALSE;
-         }
+      case 28: { /* sizeb obj to: bytes of a raw object | #f */
+         word x = A0;
+         A1 = allocp(x) && rawp(V(x)) ? F(payl_len(V(x))) : IFALSE;
          NEXT(2); }
-      case 29: /* fxior a b r, prechecked */
+      case 29: /* fxior a b r */
+         FX(A0);
+         FX(A1);
          A2 = A0 | A1;
          NEXT(3);
-      case 32: { /* bind tuple <n> <r0> .. <rn> */
-         word *tuple = (word *) R[*ip++];
-         word hdr, pos = 1, n = *ip++ + 1;
-         assert(allocp(tuple), tuple, 32);
-         hdr = *tuple;
-         assert_not(rawp(hdr) || objsize(hdr) != n, tuple, 32);
+      case 32: { /* bind tuple n r1 .. rn */
+         word *tuple = (word *)R[*ip++];
+         word pos = 1, n = *ip++ + 1;
+         assert(allocp(tuple) && !rawp(*tuple) && objsize(*tuple) == n && !(user && closed((word)tuple)), tuple, 32);
          while (--n)
             R[*ip++] = tuple[pos++];
          NEXT(0); }
-      case 33: /* fxxor a b r, prechecked */
-         A2 = A0 ^ (FMAX << IPOS & A1); /* inherit A0's type info */
+      case 33: /* fxxor a b r, taking the type of a */
+         FX(A0);
+         FX(A1);
+         A2 = A0 ^ (FMAX << IPOS & A1);
          NEXT(3);
       case 35: { /* listuple type size lst to */
-         uint type = immval(A0);
-         hval size = immval(A1) + 1;
-         word *lst = (word *)A2;
-         word *ob;
-         if (size < MAXOBJ) {
-            allocate(size, ob);
-            A3 = (word) ob;
-            *ob++ = make_header(size, type);
-            while (--size) {
-               assert(pairp(lst), lst, 35);
-               *ob++ = lst[1];
-               lst = (word *) lst[2];
-            }
-         } else {
-            A3 = IFALSE;
-         }
+         word type = immval(A0), size = immval(A1) + 1, *lst, *tuple, p;
+         assert(fixnump(A0) && (user ? user_type(type) : type < 256), A0, 35);
+         assert(fixnump(A1) && size < MAXOBJ, A1, 35);
+         for (p = 1, lst = (word *)A2; p != size; ++p, lst = (word *)lst[2])
+            assert(pairp(lst), A2, 35);
+         ROOM(size);
+         allocate(size, tuple);
+         *tuple = make_header(size, type);
+         for (p = 1, lst = (word *)A2; p != size; ++p, lst = (word *)lst[2])
+            tuple[p] = lst[1];
+         A3 = (word)tuple;
          NEXT(4); }
+      case 36: /* size obj to: words with the header | #f for an immediate */
+         A1 = immediatep(A0) ? IFALSE : F(objsize(V(A0)));
+         NEXT(2);
       case 39: { /* fx* a b l h */
-         uint64_t res = (uint64_t)immval(A0) * immval(A1);
+         uint64_t res;
+         FX(A0);
+         FX(A1);
+         res = (uint64_t)immval(A0) * immval(A1);
          A3 = F(res >> FBITS);
          A2 = F(res);
          NEXT(4); }
-      case 41: { /* car a r, or cdr d r */
-         word *ob = (word *)A0;
-         assert(pairp(ob), ob, op);
-         A1 = ob[op >> 6];
-         NEXT(2); }
+      case 41: /* car a r, or cdr d r */
+         assert(pairp(A0), A0, op);
+         A1 = G(A0, op >> 6);
+         NEXT(2);
       case 44: /* less a b r */
          A2 = prim_less(A0, A1);
          NEXT(3);
       case 45: /* set t o v r */
-         A3 = prim_set(A0, A1, A2);
+         if (user && closed(A0)) {
+            A3 = IFALSE;
+         } else {
+            if (allocp(A0))
+               ROOM(objsize(V(A0)));
+            A3 = prim_set(A0, A1, A2);
+         }
          NEXT(4);
       case 47: /* ref t o r */
-         A2 = prim_ref(A0, A1);
+         A2 = user && closed(A0) ? IFALSE : prim_ref(A0, A1);
          NEXT(3);
-      case 50: { /* run thunk quantum */
-         word hdr;
+      case 50: /* run thunk: call it with this continuation as the one system calls and errors go to */
+         assert(!user, A0, op);
          ob = (word *)A0;
          R[0] = R[3];
-         ticker = bank ? bank : immval(A1);
-         bank = 0;
-         assert(allocp(ob), ob, 50);
-         hdr = *ob;
-         if (is_type(hdr, TTHREAD)) {
-            hval pos = objsize(hdr) - 1;
-            word code = ob[pos];
-            acc = pos - 3;
-            while (--pos)
-               R[pos] = ob[pos];
-            ip = (byte *)code + W;
-         } else {
-            /* call a thunk with terminal continuation */
-            R[3] = IHALT; /* exit via R0 when the time comes */
-            acc = 1;
-            goto apply;
-         }
-         NEXT(0); }
+         R[3] = IHALT;
+         acc = 1;
+         goto apply;
       case 51: /* cons a b r */
          A2 = cons(A0, A1);
          NEXT(3);
-      case 57: { /* jmp-var-args a hi lo */
+      case 57: { /* var-args n: collect the arguments past n in a list */
          uint needed = *ip;
-         if (acc == needed) {
-            R[acc + 3] = INULL; /* add empty extra arg list */
-         } else if (acc > needed) {
-            word tail; /* TODO: no call overflow handling yet */
-            for (tail = INULL; acc > needed; --acc)
-               tail = cons(R[acc + 2], tail);
-            R[acc + 3] = tail;
-         } else {
-            error(57,ob,INULL);
-         }
+         word tail;
+         if (acc < needed)
+            error(57, ob, INULL);
+         for (tail = INULL; acc > needed; --acc)
+            tail = cons(R[acc + 2], tail);
+         R[acc + 3] = tail;
          NEXT(1); }
       case 58: { /* fx>> x n hi lo */
-         hval x = immval(A0);
-         uint n = immval(A1);
+         hval x, n;
+         FX(A0);
+         FX(A1);
+         x = immval(A0);
+         n = immval(A1);
+         assert(n <= FBITS, A1, op);
          A2 = F(x >> n);
          A3 = F(x << (FBITS - n));
          NEXT(4); }
-      case 59: /* lraw lst type r (FIXME: alloc amount testing compiler pass not in place yet) */
-         A2 = prim_lraw(A0, A1);
-         NEXT(3);
-      case 60: /* arity a  */
+      case 59: { /* lraw lst type r: a raw object of the bytes in lst */
+         word type = immval(A1), len = 0, *lst, raw;
+         byte *pos;
+         assert(fixnump(A1) && (user ? user_type(type) : type < 256), A1, 59);
+         for (lst = (word *)A0; pairp(lst) && bytep(lst[1]) && len <= MAXPAYL; lst = (word *)lst[2])
+            len++;
+         if ((word)lst != INULL || len > MAXPAYL) {
+            A2 = IFALSE;
+            NEXT(3);
+         }
+         ROOM(raw_words(len));
+         raw = mkraw(type, len);
+         pos = (byte *)raw + W;
+         for (lst = (word *)A0; (word)lst != INULL; lst = (word *)lst[2])
+            *pos++ = immval(lst[1]);
+         A2 = raw;
+         NEXT(3); }
+      case 60: /* arity n */
          if (acc == *ip) {
             NEXT(1);
          } else {
             word *t;
-            // [func desired-arity given-arity a0 .. an]
+            /* [func desired-arity given-arity a0 .. an] */
             allocate(acc + 6, t);
             *t = make_header(acc + 6, TTUPLE);
             t[1] = F(*ip);
@@ -886,20 +726,23 @@ invoke: /* nargs and regs ready, maybe gc and execute ob */
             memcpy(t + 3, R, (acc + 3) * W);
             error(60, ob, t);
          }
-      case 61: { /* arity error */
-            word *t;
-            allocate(acc + 1, t);
-            *t = make_header(acc + 1, TTUPLE);
-            memcpy(t + 1, R + 3, acc * W);
-            error(61, ob, t);
-          }
-      case 62: /* set-ticker <val> <to> -> old ticker value */
-         /* ponder: it should be possible to remove this, if the only use is to yield control */
-         A1 = F(ticker);
-         ticker = immval(A0);
-         NEXT(2);
-      case 63: /* sys-prim op arg1 arg2 arg3 r1 */
-         A4 = prim_sys(A0, A1, A2, A3);
+      case 63: /* sys-prim op a b c r */
+         assert(!user, A0, op);
+         if (A0 == F(3)) { /* read-file path → bvec | #f */
+            const char *path = cstring(A1);
+            size_t len;
+            byte *data = path ? read_file(path, &len) : NULL;
+            if (data) {
+               ROOM(raw_words(len));
+               A4 = mkraw(TBVEC, len);
+               memcpy((byte *)A4 + W, data, len);
+               free(data);
+            } else {
+               A4 = IFALSE;
+            }
+         } else {
+            A4 = prim_sys(A0, A1, A2, A3);
+         }
          NEXT(5);
       default:
          error(256, F(op), IFALSE); /* report unimplemented opcode */
@@ -907,7 +750,7 @@ invoke: /* nargs and regs ready, maybe gc and execute ob */
    }
 
 invoke_mcp: /* R4-R6 set, set R3=cont and R4=syscall and call mcp */
-   ob = (word *) R[0];
+   ob = (word *)R[0];
    R[0] = IFALSE;
    R[3] = F(3);
    if (allocp(ob)) {
@@ -917,9 +760,9 @@ invoke_mcp: /* R4-R6 set, set R3=cont and R4=syscall and call mcp */
    return 1; /* no mcp to handle error (fail in it?), so nonzero exit */
 }
 
-/* Initial FASL image decoding */
+/*** Loading the Image ***/
 
-static word get_nat() {
+static word get_nat(void) {
    word result = 0;
    word new, i;
    do {
@@ -947,14 +790,15 @@ static word *get_field(word *ptrs, int pos) {
 }
 
 static word *get_obj(word *ptrs, int me) {
-   uint type, size;
+   uint type;
+   word size;
    if (ptrs != NULL)
       ptrs[me] = (word)fp;
-   switch (*hp++) { /* TODO: adding type information here would reduce fasl and executable size */
+   switch (*hp++) {
       case 1:
          type = *hp++;
          size = get_nat();
-         *fp++ = make_header(size+1, type); /* +1 to include header in size */
+         *fp++ = make_header(size + 1, type); /* +1 to include header in size */
          while (size--)
             fp = get_field(ptrs, me);
          break;
@@ -972,8 +816,8 @@ static word *get_obj(word *ptrs, int me) {
 }
 
 /* dry run fasl decode - just compute sizes */
-static void get_obj_metrics(int *rwords, int *rnobjs) {
-   int size;
+static void get_obj_metrics(word *rwords, word *rnobjs) {
+   word size;
    switch (*hp++) {
       case 1:
          hp++;
@@ -990,7 +834,7 @@ static void get_obj_metrics(int *rwords, int *rnobjs) {
          hp++;
          size = get_nat();
          *rnobjs += 1;
-         *rwords += (W + size + W - 1) / W;
+         *rwords += raw_words(size);
          hp += size;
          break;
       default:
@@ -999,98 +843,69 @@ static void get_obj_metrics(int *rwords, int *rnobjs) {
 }
 
 /* count number of objects and measure heap size */
-static void heap_metrics(int *rwords, int *rnobjs) {
+static void heap_metrics(word *rwords, word *rnobjs) {
    const byte *hp_start = hp;
    while (*hp != 0)
       get_obj_metrics(rwords, rnobjs);
    hp = hp_start;
 }
 
-static void read_heap(const char *path) {
-   struct stat st;
-   off_t pos = 0;
-   ssize_t n;
-   int fd = open(path, O_RDONLY);
-   if (fd == -1)
+/* point hp at the image, the embedded one or the one named by the first argument, which is then dropped */
+static void find_heap(int *nargs, char ***argv, word *nobjs, word *nwords) {
+#ifdef YA_IMAGE
+   hp = heap;
+#else
+   size_t len;
+   if (*nargs < 2 || (file_heap = read_file(argv[0][1], &len)) == NULL || len == 0)
       exit(1);
-   if (fstat(fd, &st) != 0)
-      exit(2);
-   file_heap = realloc(NULL, st.st_size);
-   if (file_heap == NULL)
-      exit(3);
-   do {
-      n = read(fd, file_heap + pos, st.st_size - pos);
-      if (n == -1)
-         exit(4);
-   } while (n && (pos += n) < st.st_size);
-   close(fd);
-}
-
-/* find a fasl image source to *hp or exit */
-static void find_heap(int *nargs, char ***argv, int *nobjs, int *nwords) {
-   file_heap = NULL;
-   if ((word)heap == 0) {
-      /* if no preloaded heap, try to load it from first vm arg */
-      if (*nargs < 2)
-         exit(1);
-      read_heap(argv[0][1]);
-      ++*argv;
-      --*nargs;
-      hp = file_heap;
-      if (*hp == '#')
-         while (*hp++ != '\n');
-   } else {
-      hp = heap; /* builtin heap */
-   }
+   ++*argv;
+   --*nargs;
+   hp = file_heap;
+   if (*hp == '#')
+      while (*hp++ != '\n');
+#endif
    heap_metrics(nwords, nobjs);
 }
 
-static word *decode_fasl(uint nobjs) {
+static word *decode_fasl(word nobjs) {
    word *ptrs;
    word *entry;
-   uint pos;
+   word pos;
    allocate(nobjs + 1, ptrs);
    for (pos = 0; pos != nobjs; ++pos) {
       if (fp >= memend) /* bug */
          exit(1);
       fp = get_obj(ptrs, pos);
    }
-   entry = (word *) ptrs[pos - 1];
+   entry = (word *)ptrs[pos - 1];
    *ptrs = make_header(nobjs + 1, 0) | RAWBIT;
    return entry;
 }
 
-static word *load_heap(uint nobjs) {
+static word *load_heap(word nobjs) {
    word *entry = decode_fasl(nobjs);
-   if (file_heap != NULL)
-      free(file_heap);
+   free(file_heap);
    return entry;
 }
 
-static void setup(int nwords, int nobjs) {
-   state = IFALSE;
-   signals = 0;
-   max_heap_mb = W == 4 ? 4096 : 65535;
+static void setup(word nwords, word nobjs) {
    nwords += nobjs + INITCELLS;
-   memstart = genstart = fp = realloc(NULL, (nwords + MEMPAD) * W);
+   memstart = genstart = fp = malloc((nwords + MEMPAD) * W);
    if (memstart == NULL)
-      exit(4);
+      oom();
    memend = memstart + nwords - MEMPAD;
 }
 
 int main(int nargs, char **argv) {
    word *prog;
-   int rval, nobjs=0, nwords=0;
+   word rval, nobjs = 0, nwords = 0;
 
    signal(SIGPIPE, SIG_IGN); /* a write to a closed pipe fails instead of ending the process */
    find_heap(&nargs, &argv, &nobjs, &nwords);
    setup(nwords, nobjs);
    prog = load_heap(nobjs);
-   rval = vm(prog, onum((uintptr_t)argv, 0));
-   if (fixnump(rval)) {
-      int n = immval(rval);
-      if (!(n & ~127))
-         return n;
-   }
+   rval = vm(prog, onum((uintptr_t)argv));
+   if (fixnump(rval) && immval(rval) < 128)
+      return immval(rval);
    return 127;
 }

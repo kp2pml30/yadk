@@ -9,6 +9,10 @@
 
    (begin
 
+      # comparing inside would tell what a closure captured
+      (define (function-type? t)
+         (or (eq? t type-bytecode) (eq? t type-user-bytecode) (eq? t type-proc) (eq? t type-clos)))
+
       (define (eq-fields a b cmp end)
          (or
             (eq? end 1)
@@ -29,8 +33,8 @@
          (if (eq? a b)
             #true
             (let ((ta (type a)))
-               (if (eq? ta type-symbol)
-                  #false # would have been eq?, because they are interned
+               (if (or (eq? ta type-symbol) (function-type? ta))
+                  #false # symbols would have been eq?, because they are interned; functions are compared by identity
                   (let ((sa (object-size a)))
                      (cond
                         # a is immediate -> would have been eq?

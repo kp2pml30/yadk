@@ -21,6 +21,7 @@ loads from a file or embeds at build time.
       (owl string)
       (owl io)
       (owl port)
+      (only (owl bytevector) list->bytevector)
       (only (owl unicode) utf8-decode))
 
    (begin
@@ -53,10 +54,10 @@ loads from a file or embeds at build time.
          (lets
             ((entry (entry (symbols-of entry)))
              (entry (entry (codes-of entry)))
-             (entry (λ (argv) (entry (map utf8-decode-string (mem-strings argv)))))
-             (port (open-output-file path)))
-            (if port
-               (and (write-bytes port (fasl-encode entry)) (close-port port))
+             (entry
+               (λ (args)
+                  (entry (map utf8-decode-string (if (list? args) args (mem-strings args)))))))
+            (or (write-file path (list->bytevector (fasl-encode entry)))
                (begin
-                  (print-to stderr "cannot open " path " for writing")
+                  (print-to stderr "cannot write " path)
                   #false))))))

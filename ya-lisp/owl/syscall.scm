@@ -22,7 +22,7 @@ end the program.
 
    (begin
 
-      # VM-generated requests use 1 (time slice over), 2 (done), 3 (VM error) and 10 (signal)
+      # VM-generated requests use 2 (done) and 3 (VM error)
       (define syscall-error 5)
       (define syscall-intern 8)
 

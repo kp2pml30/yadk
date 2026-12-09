@@ -357,7 +357,7 @@ after which the number of VM registers could be reduced.
             ((value obj)
                (let ((t (type obj)))
                   (cond
-                     ((eq? type-bytecode t) # raw bytecode
+                     ((or (eq? type-bytecode t) (eq? type-user-bytecode t)) # raw bytecode
                         (validate-arity obj n obj)) 
                      ((eq? t type-proc)
                         (validate-arity obj n (ref obj 1))) 
@@ -506,7 +506,7 @@ after which the number of VM registers could be reduced.
          (listuple type-proc (length lst) lst))
 
       # rtl-procedure now passes the intended new form here - replace it later in the AST node also
-      (define (rtl-plain-lambda rtl exp clos literals tail)
+      (define (rtl-plain-lambda rtl system? exp clos literals tail)
          (tuple-case exp
             ((lambda-var fixed? formals body)
                (let
@@ -515,7 +515,7 @@ after which the number of VM registers could be reduced.
                         (tuple 'code-var fixed?
                            (length formals)
                            (rtl-any (entry-regs clos literals formals) body))
-                        tail)))
+                        tail system?)))
                   (if (null? literals)
                      exec # #<bytecode>
                      (list->proc (cons exec literals)))))
@@ -523,27 +523,30 @@ after which the number of VM registers could be reduced.
                (error "rtl-plain-lambda: bad node " exp))))
 
       # proc = #(procedure-header <code-ptr> l0 ... ln)
-      # env node → env' owl-func
-      (define (rtl-procedure node)
-         (tuple-case node
-            ((closure-var fixed? formals body clos literals)
-               (rtl-plain-lambda rtl-procedure
-                  (tuple 'lambda-var fixed? formals body)
-                  clos (rtl-literals rtl-procedure literals) #n))
-            (else
-               (error "rtl-procedure: bad input: " node))))
+      # system? → env node → env' owl-func
+      (define (rtl-procedure system?)
+         (define (procedure node)
+            (tuple-case node
+               ((closure-var fixed? formals body clos literals)
+                  (rtl-plain-lambda procedure system?
+                     (tuple 'lambda-var fixed? formals body)
+                     clos (rtl-literals procedure literals) #n))
+               (else
+                  (error "rtl-procedure: bad input: " node))))
+         procedure)
 
-      # exp → exp'
-      (define (rtl-exp exp)
+      # exp system? → exp'
+      (define (rtl-exp exp system?)
          (tuple-case exp
             ((closure-var fixed? formals body clos literals)
                (if (null? clos)
-                  (rtl-procedure exp)
+                  ((rtl-procedure system?) exp)
                   (error "rtl-exp: free variables in entry closure: " clos)))
             (else
                #false)))
 
+      # system? exp env → (ok code env), the code privileged when system? holds
       # todo: exit via fail cont on errors
-      (define (compile exp env)
-         (rtl-ok (rtl-exp exp) env))
+      (define (compile system? exp env)
+         (rtl-ok (rtl-exp exp system?) env))
 ))

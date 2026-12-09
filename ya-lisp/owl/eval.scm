@@ -44,8 +44,8 @@ running the thunk ends the process.
                      (else (cons 'values vals)))
                   env))))
 
-      # (op exp env) -> #(ok exp' env') | #(fail info) | success
-      (define compiler-passes
+      # system? → ((op exp env) → #(ok exp' env') | #(fail info) | success ...)
+      (define (compiler-passes system?)
          (list
                             # macros have already been expanded
             apply-env       # apply previous definitions
@@ -54,10 +54,11 @@ running the thunk ends the process.
             alpha-convert   # assign separate symbols to all bound values
             cps             # convert to continuation passing style
             build-closures  # turn lambdas into closures where necessary
-            compile         # translate and flatten to bytecode
+            (λ (exp env)    # translate and flatten to bytecode, privileged if system?
+               (compile system? exp env))
             execute))       # call the resulting code
 
-      (define (evaluate exp env)
+      (define (evaluate exp env system?)
          (call/cc
             (λ (exit)
                (fold
@@ -68,4 +69,4 @@ running the thunk ends the process.
                         ((fail why)
                            (exit (fail why)))))
                   (ok exp env)
-                  compiler-passes))))))
+                  (compiler-passes system?)))))))

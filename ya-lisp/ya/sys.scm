@@ -18,7 +18,7 @@ code: `make-sys` is visible only to the runtime.
 		write-stderr      # sys string|bytevector|(byte ...) → bool
 		sys-fs            # sys → fs
 		fs?
-		read-file         # fs path → (byte ...) | #false
+		read-file         # fs path → bytevector | #false
 		write-file        # fs path bytevector|(byte ...) → bool
 		read-file-string  # fs path → string | #false, also when the file is not UTF-8
 		write-file-string # fs path string → bool
@@ -111,25 +111,19 @@ code: `make-sys` is visible only to the runtime.
 			(check-fs fs path)
 			(io-read-file path))
 
-		(define (write-port path write)
-			(let ((port (io-open-output-file path)))
-				(and port
-					(let ((ok (write port)))
-						(and (io-close-port port) ok)))))
-
 		(define (write-file fs path data)
 			(check-fs fs path)
 			(cond
 				((bytevector? data)
-					(write-port path (λ (port) (io-write-bytevector data port))))
+					(io-write-file path data))
 				((and (list? data) (all byte? data))
-					(write-port path (λ (port) (io-write-bytes port data))))
+					(io-write-file path (list->bytevector data)))
 				(else
 					(error "not a bytevector or a list of bytes:" data))))
 
 		(define (read-file-string fs path)
 			(let ((bytes (read-file fs path)))
-				(let ((points (and bytes (utf8-decode bytes))))
+				(let ((points (and bytes (utf8-decode (bytevector->list bytes)))))
 					(and points (all scalar-value? points) (runes->string points)))))
 
 		(define (write-file-string fs path text)

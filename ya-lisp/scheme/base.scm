@@ -376,5 +376,4 @@
       (define-missing-bad dynamic-wind)
       (define-missing-bad bytevector-u8-set!)
       (define-missing-bad bytevector-copy!)
-      (define-missing-bad define-record-type) # to be replaced
 ))

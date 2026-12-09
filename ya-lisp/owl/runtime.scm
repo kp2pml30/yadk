@@ -2,11 +2,10 @@
 Runtime
 
 The program runs as a thunk under the VM's `run`, which makes the runtime its
-second continuation. The VM comes back here when a time slice is over, when the
-program fails, and on system calls from (owl syscall); the program ends by
-exiting the process. The runtime
-interns symbols and bytecode, remembers an environment to name functions in
-error messages, and ends the process on errors.
+second continuation. The VM comes back here when the program fails and on
+system calls from (owl syscall); the program ends by exiting the process. The
+runtime interns symbols and bytecode, remembers an environment to name
+functions in error messages, and ends the process on errors.
 |#
 
 (define-library (owl runtime)
@@ -52,14 +51,10 @@ error messages, and ends the process on errors.
                   (λ (x tl) (cons #\space ((make-serializer empty) x tl)))
                   #n irritants))))
 
-      (define quantum #xffffff)
-
       (define (start-runtime interner thunk)
          (let loop ((next thunk) (interner interner) (names empty-env))
-            (lets ((op a b c (run next quantum)))
+            (lets ((op a b c (run next)))
                (cond
-                  ((eq? op 1) # time slice over, a is the suspended program
-                     (loop a interner names))
                   ((eq? op syscall-intern)
                      (lets ((interner value (interner-intern interner b)))
                         (loop (λ () (a value)) interner names)))
@@ -69,7 +64,5 @@ error messages, and ends the process on errors.
                      (exit-on-error b c))
                   ((eq? op 3) # VM error: opcode a b
                      (report-and-exit (render (verbose-vm-error names a b c) #n)))
-                  ((eq? op 10) # the VM flags only memory trouble
-                     (report-and-exit (render "out of memory" #n)))
                   (else
                      (exit-on-error "bad system call" (list op b c)))))))))

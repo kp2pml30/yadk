@@ -27,6 +27,7 @@
       partial pipe piper if-lets # -> would be better as |
 
       type-bytecode
+      type-user-bytecode
       type-proc
       type-clos
       type-fix+
@@ -43,7 +44,6 @@
       type-string
       type-string-wide
       type-string-dispatch
-      type-thread-state
 
       not
       maybe
@@ -53,12 +53,8 @@
       special-bind-primop?
       # primop wrapper functions
       run
-      set-ticker
       bind
       mkt
-      halt
-      # extra ops
-      set-memory-limit get-word-size get-memory-limit
 
       apply
       call/cc
@@ -88,12 +84,18 @@
 
 
       (define-syntax begin
-         (syntax-rules (define letrec define-values lets)
+         # _record-values is defined later, and a literal is left for the use site to resolve
+         (syntax-rules (define letrec define-values define-record-type _record-values record lets)
             ((begin exp) exp)
             ((begin (define . a) (define . b) ... . rest)
                (begin 42 () (define . a) (define . b) ... . rest))
             ((begin (define-values (val ...) . body) . rest)
                (lets ((val ... (begin . body))) (begin . rest)))
+            ((begin (define-record-type name (constructor . fields) pred (field accessor) ...) . rest)
+               (begin
+                  (define-values (name constructor pred accessor ...)
+                     (_record-values record name (constructor . fields) pred (field accessor) ...))
+                  . rest))
             ((begin 42 done (define ((op . args1) . args2) . body) . rest)
                (begin 42 done (define (op . args1) (lambda args2 . body)) . rest))
             ((begin 42 done (define (var . args) . body) . rest)
@@ -448,7 +450,8 @@
       # these are core data structure type tags which are fixed and some also relied on by the vm
 
       # ALLOCATED
-      (define type-bytecode         16)
+      (define type-bytecode         16) # privileged: compiled from the system sources
+      (define type-user-bytecode    20) # compiled from user code, see USER in c/ovm.c
       (define type-proc             17)
       (define type-clos             18)
       (define type-pair              1)
@@ -460,7 +463,6 @@
       (define type-string            3)
       (define type-string-wide      22)
       (define type-string-dispatch  21)
-      (define type-thread-state     31)
       (define type-record            5)
       (define type-int+             40)
       (define type-int-             41)
@@ -475,21 +477,21 @@
       (define type-port             12)
 
 
-      #           allocated/pointers     allocated/rawdata    immediate
-      # (size  x)         n                       n               #false
-      # (sizeb x)       #false                    n               #false
-
-      (define (immediate? obj) (eq? (fxand obj 0) 0))
-      (define (allocated? obj) (lesser? (fxior 0 obj) obj))
-      (define raw? sizeb)
-
-
       # records could be removed
 
       (define (record? x) (eq? type-record (type x)))
 
+      # (_record-values record name (constructor fieldname ...) pred (field accessor) ...) → the values
+      # bound by define-record-type
       (define-syntax _record-values
-         (syntax-rules (emit find)
+         (syntax-rules (record emit find)
+            ((_record-values record name (constructor fieldname ...) pred (field accessor) ...)
+               (let ((tag (quote name))) # ← note, not unique after redefinition, but atm seems useful to get pattern matching
+                  (_record-values emit
+                     tag
+                     (λ (fieldname ...) (mkt type-record tag fieldname ...))
+                     (λ (ob) (eq? tag (ref ob 1)))
+                     ((field accessor) ...) (fieldname ...) ())))
             ((_record-values emit tag mk pred () fields tail)
                (values tag mk pred . tail))
             ((_record-values emit tag mk pred (x ... (field accessor)) fields tail)
@@ -505,16 +507,11 @@
                (syntax-error "Implementation restriction: add more offsets to define-record-type macro" tag))))
 
       (define-syntax define-record-type
-         (syntax-rules (emit)
+         (syntax-rules (record)
             ((define-record-type name (constructor fieldname ...) pred (field accessor) ...)
                (define-values
                   (name constructor pred accessor ...)
-                  (let ((tag (quote name))) # ← note, not unique after redefinition, but atm seems useful to get pattern matching
-                     (_record-values emit
-                        tag
-                        (λ (fieldname ...) (mkt type-record tag fieldname ...))
-                        (λ (ob) (eq? tag (ref ob 1)))
-                        ((field accessor) ...) (fieldname ...) ()))))))
+                  (_record-values record name (constructor fieldname ...) pred (field accessor) ...)))))
 
       # as with fold, left pipe is the default
       # left pipe: aggregate calls to first argument on the left
@@ -553,8 +550,8 @@
 
       (define (not x) (eq? x #f))
 
-      (define bytes->bytecode
-         (C raw type-bytecode))
+      (define (bytes->bytecode bytes)
+         (raw bytes type-bytecode))
 
       (define (app a b)
          (if (eq? a '())
@@ -574,40 +571,45 @@
             (bytes->bytecode
                (ilist 60 arity lst))))
 
-      # bind and mkt take a lambda and any number of fields, which a plain call cannot pass, so
-      # primop-of of (owl eval env) knows them by their bytes, which stay the same from one image to
-      # the next and which user code cannot forge. Changing them takes 2 reseeds: one that knows
-      # both the old and the new, then the change.
-      (define bind (func '(2 32 4 5 24 5)))
-      (define mkt (func '(4 23 3 4 5 6 7 24 7)))
-
-      # these rest are easy
+      # A primitive called by name is inlined. Its function value is called otherwise, and the
+      # compiler knows it by its bytes (primop-of of (owl eval env)), which stay the same from one
+      # image to the next and which user code cannot forge. Changing them takes 2 reseeds: one
+      # that knows both the old and the new, then the change.
+      (define bind        (func '(2 32 4 5 24 5)))
+      (define mkt         (func '(4 23 3 4 5 6 7 24 7)))
       (define car         (func '(2 105 4 5 24 5)))
       (define cdr         (func '(2 169 4 5 24 5)))
       (define cons        (func '(3 51 4 5 6 24 6)))
-      (define run         (func '(3 50 4 5 6 24 6)))
-      (define set-ticker  (func '(2 62 4 5 24 5)))
       (define sys-prim    (func '(5 63 4 5 6 7 8 24 8)))
       (define sys         (func '(4 27 4 5 6 7 24 7)))
+      (define size        (func '(2 36 4 5 24 5)))
       (define sizeb       (func '(2 28 4 5 24 5)))
       (define raw         (func '(3 59 4 5 6 24 6)))
       (define eq?         (func '(3 7 4 5 6 24 6)))
       (define fxand       (func '(3 18 4 5 6 24 6)))
       (define fxior       (func '(3 29 4 5 6 24 6)))
       (define fxxor       (func '(3 33 4 5 6 24 6)))
-      (define fxbits      (func '(3 17 4 5 6 24 6))) # not correct yet
       (define type        (func '(2 15 4 5 24 5)))
       (define ref         (func '(3 47 4 5 6 24 6)))
+      (define set         (func '(4 45 4 5 6 7 24 7)))
+      (define lesser?     (func '(3 44 4 5 6 24 6)))
+      (define listuple    (func '(4 35 4 5 6 7 24 7)))
+
+      # (run thunk): call thunk with this continuation as its second one, where system calls go
+      (define run (bytes->bytecode '(60 2 50 4)))
 
       # from cps
       (define (special-bind-primop? op)
          (or (eq? op 32) (eq? op 49)))
 
-      (define set (func '(4 45 4 5 6 7 24 7)))
-      (define lesser? (func '(3 44 4 5 6 24 6)))
-      (define listuple (func '(4 35 4 5 6 7 24 7)))
-      (define mkblack (func '(5 48 4 5 6 7 8 24 8)))
-      (define mkred (func '(5 176 4 5 6 7 8 24 8)))
+      #           allocated/pointers     allocated/rawdata    immediate
+      # (size  x)         n                       n               #false
+      # (sizeb x)       #false                    n               #false
+      # size counts words with the header, sizeb bytes
+
+      (define (immediate? obj) (not (size obj)))
+      (define (allocated? obj) (if (size obj) #true #false))
+      (define (raw? obj) (sizeb obj))
 
       (define apply-error "implementation restriction: please fold a long list instead of applying a function")
 
@@ -629,6 +631,7 @@
          (list
             # input arity includes a continuation
             (tuple 'sys          27 4 1 sys)
+            (tuple 'size         36 1 1 size)
             (tuple 'sizeb        28 1 1 sizeb) # raw-obj -> number of bytes (fixnum)
             (tuple 'raw          59 2 1 raw) # make a raw object
             (tuple 'cons         51 2 1 cons)
@@ -638,7 +641,6 @@
             (tuple 'type         15 1 1 type)
             (tuple 'ref          47 2 1 ref)
             (tuple 'mkt          23 'any 1 mkt) # mkt type v0..vn t
-            (tuple 'fxbits       17 3 1 fxbits)   # (fx>> a b) -> hi lo, lo are the lost bits
             (tuple 'fxand        18 2 1 fxand)
             (tuple 'fxior        29 2 1 fxior)
             (tuple 'bind         32 1 #false bind)  # (bind thing (lambda (name ...) body)), fn is at CONT so arity is really 1
@@ -670,15 +672,6 @@
                   ((eq? in n) #true)
                   ((eq? in 'any) #true)
                   (else #false)))))
-
-
-      # special things exposed by the vm
-      (define (set-memory-limit n) (sys-prim 7 n #f #f))
-      (define (get-word-size) (sys-prim 8 1 #f #f))
-      (define (get-memory-limit) (sys-prim 9 #f #f #f))
-
-      # stop the vm *immediately* without flushing input or anything else with return value n
-      (define (halt n) (sys-prim 6 n #f #f))
 
       (define call/cc
          ('_sans_cps
@@ -714,16 +707,13 @@
             (fxxor hdr hdr)))
 
       (define (object-size obj)
-         (if (immediate? obj)
-            0
-            (lets ((s _ (fx>> (get-header obj) 8))) s))) # 8 == SPOS - IPOS
+         (or (size obj) 0))
 
       # non-primop instructions that can report errors
       (define (instruction-name op)
          (cond
             ((eq? op 32) 'bind)
             ((eq? op 50) 'run)
-            ((eq? op 61) 'arity-error)
             ((eq? op 60) 'arity-error)
             ((eq? op 57) 'variable-arity-error)
             (else #false)))

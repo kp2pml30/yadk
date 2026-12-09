@@ -6,16 +6,17 @@ machinery: define-library, import with only, except, prefix and rename,
 cond-expand, and loading a library from its source file when it is first
 imported.
 
-A loader is a kernel, a list of features and a root directory, closed over
-rather than looked up in an environment, as user code can bind any name there.
-A library is defined in an environment made from the kernel and is loaded from
-ROOT/a/b.scm when (a b) is imported and not yet defined.
+A loader is a kernel, a list of features, a root directory and whether the code
+it compiles is privileged, closed over rather than looked up in an environment,
+as user code can bind any name there. A library is defined in an environment
+made from the kernel and is loaded from ROOT/a/b.scm when (a b) is imported and
+not yet defined.
 |#
 
 (define-library (owl load)
 
    (export
-      make-loader         # kernel features root → loader
+      make-loader         # kernel features root system? → loader
       load-file           # loader env path → (ok value env) | (fail reason)
       print-load-error    # reason → bool, to stderr
       bind-toplevel
@@ -40,6 +41,7 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
       (owl math integer)
       (owl syntax-rules)
       (only (owl parse) syntax-error-lines syntax-error?)
+      (only (owl bytevector) bytevector->list)
       (owl function)
       (owl lazy)
       (owl macro)
@@ -64,12 +66,13 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
       (define library-key '*libraries*) # ((name . env) ...), the loaded libraries
 
       # load-exps is defined last, so it is carried along with the settings
-      (define (make-loader kernel features root)
-         (tuple kernel features root))
+      (define (make-loader kernel features root system?)
+         (tuple kernel features root system?))
 
       (define (loader-kernel ld) (ref ld 1))
       (define (loader-features ld) (ref ld 2))
       (define (loader-root ld) (ref ld 3))
+      (define (loader-system? ld) (ref ld 4))
 
       (define definition?
          (H match (list '_define symbol? ?)))
@@ -109,9 +112,9 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
             (list "syntax error:" (car lines)
                (list (string-append (cadr lines) (string-append "\n" (caddr lines)))))))
 
-      # (byte ...) → (sexp ...), syntax errors included as values
+      # bytevector → (sexp ...), syntax errors included as values
       (define (bytes->sexps bytes)
-         (force-ll (byte-stream->sexp-stream bytes)))
+         (force-ll (byte-stream->sexp-stream (bytevector->list bytes))))
 
       (define (loaded-libraries env)
          (env-get env library-key #n))
@@ -412,21 +415,21 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
                            (fail
                               (list "Failed to import" exp "because:" why)))))
                   ((definition? exp)
-                     (success (evaluate (caddr exp) env)
+                     (success (evaluate (caddr exp) env (loader-system? ld))
                         ((ok value env2)
                            (ok (cadr exp) (bind-toplevel (env-set env (cadr exp) value))))
                         ((fail reason)
                            (fail
                               (list "Definition of" (cadr exp) "failed because" reason)))))
                   ((macro-definition? exp)
-                     (success (evaluate (caddr exp) env)
+                     (success (evaluate (caddr exp) env (loader-system? ld))
                         ((ok value env2)
                            (ok (cadr exp) (bind-toplevel (env-set-macro env (cadr exp) value))))
                         ((fail reason)
                            (fail
                               (list "Definition of macro" (cadr exp) "failed because" reason)))))
                   ((multi-definition? exp)
-                     (success (evaluate (caddr exp) env)
+                     (success (evaluate (caddr exp) env (loader-system? ld))
                         ((ok value env2)
                            (let ((names (cadr exp)))
                               (if (and (list? value)
@@ -446,7 +449,7 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
                      # multiple expressions, likely containing definitions
                      (load ld env (cadr (cadr exp))))
                   (else
-                     (success (evaluate exp env)
+                     (success (evaluate exp env (loader-system? ld))
                         ((ok val env) (ok val env))
                         ((fail why)
                            (fail (list "Failed to evaluate" exp "because" why)))))))))
