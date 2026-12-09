@@ -64,6 +64,7 @@
       call/cc2     # returning two values
       call/cc3     # return three values
       create-type
+      retype
       object-size
       object->list
       len
@@ -711,12 +712,12 @@
             ((lets/cc1 var . body)
                (call/cc1 (λ (var) (lets . body))))))
 
-      # unsafe function - not to be exported!
-      (define get-header (bytes->bytecode '(1 4 0 5 24 5)))
+      # the value of immediate x as an immediate of type, which is not a userdata, or #false; hidden
+      (define (retype x type)
+         (sys-prim 8 x type #f))
 
       (define (create-type type)
-         (let ((hdr (get-header (raw '() type))))
-            (fxxor hdr hdr)))
+         (retype 0 type))
 
       (define (object-size obj)
          (or (size obj) 0))

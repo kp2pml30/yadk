@@ -37,6 +37,9 @@ static const byte heap[] = {
 /* a and b may name the registers set here */
 #define error(opcode, a, b)  do { word a_ = (word)(a), b_ = (word)(b); R[4] = F(opcode); R[5] = a_; R[6] = b_; goto invoke_mcp; } while (0)
 #define assert(exp, val, code) do { if (!(exp)) error(code, val, ITRUE); } while (0)
+/* the fixnum operands of a fixnum op, so it never makes a pointer or a userdata */
+#define FIX1(a, code)        assert(fixp(a), a, code)
+#define FIX2(a, b, code)     do { FIX1(a, code); FIX1(b, code); } while (0)
 
 /* memstart <= genstart <= memend */
 static word *genstart;
@@ -356,6 +359,9 @@ static word prim_sys(word op, word a, word b) {
          exit(immval(a));
       case 7: /* write port bvec → bool */
          return BOOL(is_type(a, TPORT) && bvecp(b) && write_all(immval(a), (byte *)b + W, payl_len(V(b))));
+      case 8: /* immediate x type → the value of x as an immediate of type, never a userdata */
+         return immediatep(a) && !is_type(a, TUSER) && fixnump(b) && immval(b) < 64 && immval(b) != TUSER
+            ? make_immediate(immval(a), immval(b)) : IFALSE;
       default:
          return IFALSE;
    }
@@ -536,16 +542,19 @@ apply: /* apply something at ob to values in regs */
             ip += ip[2] << 8 | ip[1];
          NEXT(3);
       case 18: /* fxand a b r */
+         FIX2(A0, A1, op);
          A2 = A0 & A1;
          NEXT(3);
       case 21: { /* fx- a b r u, signs ignored */
          hval r;
+         FIX2(A0, A1, op);
          r = immval(A0) - immval(A1);
          A3 = F(r >> FBITS & 1);
          A2 = F(r);
          NEXT(4); }
       case 22: { /* fx+ a b r o, signs ignored */
          hval r;
+         FIX2(A0, A1, op);
          r = immval(A0) + immval(A1);
          A3 = F(r >> FBITS);
          A2 = F(r);
@@ -569,6 +578,8 @@ apply: /* apply something at ob to values in regs */
       case 26: { /* fxqr ah al b qh ql r, int48 / int24 → int48 and the remainder, as fixnums */
          uint64_t a, q;
          hval b;
+         FIX2(A0, A1, op);
+         FIX1(A2, op);
          a = (uint64_t)immval(A0) << FBITS | immval(A1);
          b = immval(A2);
          assert(b != 0, A2, op);
@@ -591,6 +602,7 @@ apply: /* apply something at ob to values in regs */
          A1 = allocp(x) && rawp(V(x)) ? F(payl_len(V(x))) : IFALSE;
          NEXT(2); }
       case 29: /* fxior a b r */
+         FIX2(A0, A1, op);
          A2 = A0 | A1;
          NEXT(3);
       case 32: { /* bind tuple n r1 .. rn */
@@ -601,7 +613,8 @@ apply: /* apply something at ob to values in regs */
          while (--n)
             R[*ip++] = tuple[pos++];
          NEXT(0); }
-      case 33: /* fxxor a b r, taking the type of a */
+      case 33: /* fxxor a b r, taking the sign of a */
+         FIX2(A0, A1, op);
          A2 = A0 ^ (FMAX << IPOS & A1);
          NEXT(3);
       case 35: { /* listuple type size lst to */
@@ -622,6 +635,7 @@ apply: /* apply something at ob to values in regs */
          NEXT(2);
       case 39: { /* fx* a b l h */
          uint64_t res;
+         FIX2(A0, A1, op);
          res = (uint64_t)immval(A0) * immval(A1);
          A3 = F(res >> FBITS);
          A2 = F(res);
@@ -668,6 +682,7 @@ apply: /* apply something at ob to values in regs */
          NEXT(1); }
       case 58: { /* fx>> x n hi lo */
          hval x, n;
+         FIX2(A0, A1, op);
          x = immval(A0);
          n = immval(A1);
          assert(n <= FBITS, A1, op);

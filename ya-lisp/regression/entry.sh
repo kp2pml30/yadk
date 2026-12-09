@@ -135,9 +135,23 @@ check record 0 '(1 #true #false)' '(define-record-type point (make-point x y) po
 # User code does not get the sys constructor, the system primitive or the runtime
 check make-sys 1 "*What is 'make-sys'?" '(define (main sys) (make-sys (list "a")))'
 check make-sys-import 1 '*make-sys*' '(import (only (ya sys) make-sys)) (define (main sys) (make-sys 1))'
-for name in sys-prim sys ext raw primops run create-type; do
+for name in sys-prim sys ext raw primops run create-type retype; do
 	check "hidden-$name" 1 "*What is '$name'?*" "(define (main s) ($name))"
 done
+
+# Fixnum ops take fixnums only, so they make no pointer and no userdata
+for op in fxand fxior fxxor; do
+	check "fixnum-$op" 1 "error: $op: not a fixnum: (1 2)" "(define (main sys) (car ($op (list 1 2) 16777215)))"
+	check "fixnum-$op-2" 1 "error: $op: not a fixnum: #false" "(define (main sys) ($op 1 #false))"
+done
+for op in fx+ fx- fx\* fx\>\>; do
+	check "fixnum-$op" 1 "error: $op: not a fixnum: x" "(define (main sys) (lets ((a b ($op 'x 1))) a))"
+done
+check fixnum-fxqr 1 "error: fxqr: not a fixnum: #true" "(define (main sys) (lets ((a b c (fxqr 0 7 #true))) a))"
+check fixnum-userdata 1 'error: fxxor: not a fixnum: #<userdata>' \
+	'(import (ya store)) (define (main sys) (fxxor ((store-start (sys-store sys))) 256))'
+check fixnum-signs 0 '(-5 6 1 5 0)' \
+	"(define (main sys) (debug-print (list (fxxor -4 1) (fxior 4 2) (fxand -7 1) (lets ((a b (fx+ 2 3))) a) (fxand 1 2))) 0)"
 
 # The C store: the VM checks argument kinds, the store its states, marks and terms
 store() {

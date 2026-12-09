@@ -78,7 +78,7 @@ accidental dependencies.
 # raw objects or procedures of any type. ref, mkt, bind and the like stay, as the macros of (owl core)
 # expand to them by name; the compiler refuses mkt of code and procedures.
 (define hidden-names
-   '(primops sys sys-prim ext run make-sys raw listuple create-type))
+   '(primops sys sys-prim ext run make-sys raw listuple create-type retype))
 
 (define (visible env)
    (env-fold

@@ -73,7 +73,7 @@ up Owl are just fasl-encoded functions.
          # (type-byte-of val)
 
       (define (enc-immediate val tail)
-         (ilist 0 (type-byte-of val) (send-number (fxxor 0 val) tail))) # cast to fix+ via fxxor
+         (ilist 0 (type-byte-of val) (send-number (retype val type-fix+) tail)))
 
       (define (partial-object-closure seen obj)
          (cond
@@ -187,7 +187,7 @@ up Owl are just fasl-encoded functions.
          (lets
             ((ll type (grab ll fail))
              (ll val  (get-nat ll fail 0)))
-            (values ll (fxxor (create-type type) val)))) # cast via fxxor
+            (values ll (retype val type))))
 
       (define nan "not here") # eq?-unique
 

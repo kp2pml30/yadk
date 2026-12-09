@@ -43,8 +43,8 @@
          (syntax-rules (x)
             ((is-class? class)
                (λ (x)
-                  # out-of-bound access returns #f, which matches 1
-                  (lesser? 0 (fxand (ref classes x) class))))))
+                  # past the table, a character is in class 1
+                  (lesser? 0 (fxand (or (ref classes x) 1) class))))))
 
       (define is-exactness? (is-class? #x40))
       (define is-radix? (is-class? #x20))
@@ -289,7 +289,7 @@
                          (skip (get-imm #\;)))
                         (bytes->number hexes 16)))))
                char)
-            (get-rune-if (λ (x) (eq? (fxior (eq? x delimiter) (eq? x #\\)) #f)))))
+            (get-rune-if (λ (x) (not (or (eq? x delimiter) (eq? x #\\)))))))
 
       (define (get-transparent-break parser)
          (get-parses

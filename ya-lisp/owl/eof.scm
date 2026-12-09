@@ -10,7 +10,7 @@
    (begin
 
       (define *eof-object*
-         (fxxor '() 4))
+         (retype 4 type-const))
 
       (define (eof-object)
          *eof-object*)
