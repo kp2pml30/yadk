@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Differential check against mm0-rs on every tracked .mm0 file: mm0-rs compiles each to .mmb.
+# A file is accepted by both or rejected by both. Accepted: the counts in scope equal mm0-rs's
+# summary, and the sort, term and theorem names equal those of the .mmb in order (mm0-rs cannot
+# export some accepted files: a def without a value panics its MMB writer; those get counts only).
+# Rejected: our error's file and line is among mm0-rs's error locations
+# Usage: differential.sh YA-LISP SCRATCH-DIR
+set -euo pipefail
+lisp=$1
+out=$2
+cd "$(dirname "$0")/../.."
+
+rm -rf "$out/mmb"
+mkdir -p "$out/mmb"
+git ls-files -z 'work/*.mm0' >"$out/files"
+xargs -0 -n 1 dirname <"$out/files" | sort -u | (cd "$out/mmb" && xargs mkdir -p)
+# shellcheck disable=SC2016
+xargs -0 -P "$(nproc)" -I{} sh -c 'mm0-rs compile "$1" "$2/$1.mmb" >"$2/$1.log" 2>&1 || true' _ {} "$out/mmb" <"$out/files"
+
+# mm0-rs verdicts: FILE accepted|rejected|unexported S T A, from its log
+: >"$out/rs.txt"
+while IFS= read -r -d '' f; do
+	log=$(sed 's/\x1b\[[0-9;]*m//g' "$out/mmb/$f.log")
+	if grep -q '^error' <<<"$log"; then
+		locations=$(grep -A1 '^error' <<<"$log" | grep -- '-->' | sed 's/.*--> *//; s/:[0-9]*$//' | sort -u | tr '\n' ' ')
+		printf '%s rejected %s\n' "$f" "$locations" >>"$out/rs.txt"
+	else
+		counts=$(grep -E '^[0-9]+ sorts, [0-9]+ term/def, [0-9]+ ax/thm$' <<<"$log" | tail -1 | tr -dc '0-9 ' | tr -s ' ')
+		[[ -n $counts ]] || { echo "differential: no mm0-rs summary for $f" >&2; exit 1; }
+		if grep -q panicked <<<"$log"; then
+			rm -f "$out/mmb/$f.mmb"
+			printf '%s unexported %s\n' "$f" "$counts" >>"$out/rs.txt"
+		else
+			printf '%s accepted %s\n' "$f" "$counts" >>"$out/rs.txt"
+		fi
+	fi
+done <"$out/files"
+
+xargs -0 "$lisp" ya-elab/mm0-check.scm --mmb-dir "$out/mmb" <"$out/files" >"$out/ours.txt" || true
+
+awk '
+	NR == FNR {
+		verdict[$1] = $2
+		if ($2 == "rejected") { for (i = 3; i <= NF; i++) where[$1, $i] = 1 }
+		else counts[$1] = $3 " " $4 " " $5
+		next
+	}
+	/^files / { next }
+	{
+		line = $0
+		f = $1; sub(/:.*/, "", f)
+		seen[f] = 1
+		v = verdict[f]
+		if (line ~ /: ok, /) {
+			match(line, /in scope [0-9]+ sorts, [0-9]+ terms, [0-9]+ theorems/)
+			c = substr(line, RSTART, RLENGTH); gsub(/[^0-9 ]/, "", c); gsub(/ +/, " ", c); sub(/^ /, "", c); sub(/ $/, "", c)
+			if (v == "rejected") { bad++; print "accepted here, rejected by mm0-rs: " line }
+			else if (c != counts[f]) { bad++; print "counts " c " here, " counts[f] " in mm0-rs: " f }
+			else if (v == "accepted" && line !~ /names agree with mm0-rs/) { bad++; print "names not compared: " line }
+			else if (v == "accepted") named++
+			else unexported++
+		} else if (line ~ /error\[/) {
+			loc = line; sub(/.*in an import: /, "", loc); split(loc, p, ":"); loc = p[1] ":" p[2]
+			if (v != "rejected") { bad++; print "rejected here, accepted by mm0-rs: " line }
+			else if (!((f, loc) in where)) { bad++; print "error at " loc ", not among mm0-rs errors: " f }
+			else rejected++
+		} else { bad++; print "differs: " line }
+	}
+	END {
+		for (f in verdict) if (!(f in seen)) { bad++; print "no result here: " f }
+		printf "differential: %d accepted with equal names, %d accepted with equal counts (mm0-rs cannot export), %d rejected by both at a common line, %d disagreements\n", named, unexported, rejected, bad
+		exit bad > 0
+	}
+' "$out/rs.txt" "$out/ours.txt"

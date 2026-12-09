@@ -2,7 +2,7 @@
 # Parses each .mm0 file with its imports and prints 1 line per file: ok with declaration counts,
 # or the first error. --roundtrip prints each file back, parses the text and compares the
 # declaration lists. --mmb-dir compares the sort, term and theorem names in scope with those of
-# DIR/FILE.mmb as compiled by mm0-rs. Exit status 1 when any file fails
+# DIR/FILE.mmb as compiled by mm0-rs, where that file exists. Exit status 1 when any file fails
 
 (import (mm0 error) (mm0 lex) (mm0 env) (mm0 load) (mm0 mmb))
 
@@ -38,16 +38,17 @@
 					(else #f))
 				atoms))))
 
-(define (mmb-problem fs dir path env)
+# #false when there is no DIR/FILE.mmb, agree, or what differs
+(define (mmb-compare fs dir path env)
 	(let ((bv (read-file fs (string-append dir "/" path ".mmb"))))
 		(if (not bv)
-			(string-append "cannot read " dir "/" path ".mmb")
+			#f
 			(let ((theirs (mmb-names bv)))
 				(if (string? theirs)
-					theirs
+					(string-append path ".mmb: " theirs)
 					(let loop ((kinds '("sorts" "terms" "theorems")) (ours (env-names env)) (theirs theirs))
 						(cond
-							((null? kinds) #f)
+							((null? kinds) 'agree)
 							((first-difference (car ours) (car theirs))
 								=> (lambda (d) (string-append (car kinds) " differ at " d)))
 							(else (loop (cdr kinds) (cdr ours) (cdr theirs))))))))))
@@ -71,13 +72,20 @@
 										(loop (cdr todo) cache atoms (+ failed 1) decls))))
 								(cond
 									((eq? r 'unreadable) (bad (string-append path ":1:1: error[io]: cannot read the file") atoms))
-									((mm0-error? r) (bad (format-error r) atoms))
+									((mm0-error? r)
+										(bad
+											(if (equal? (mm0-error-file r) path)
+												(format-error r)
+												(string-append path ": in an import: " (format-error r)))
+											atoms))
 									(else
 										(lets ((problem atoms (if roundtrip (roundtrip-problem fs cache atoms path (cdr r)) (values #f atoms)))
-												(problem (or problem (and mmb-dir (mmb-problem fs mmb-dir path (car r))))))
+												(names (and (not problem) mmb-dir (mmb-compare fs mmb-dir path (car r))))
+												(problem (or problem (and (string? names) names))))
 											(if problem
 												(bad (string-append path ": " problem) atoms)
-												(let ((names (env-names (car r))))
+												(let ((counts (env-names (car r))))
 													(say sys path ": ok, " (length (cdr r)) " statements; in scope "
-														(length (car names)) " sorts, " (length (cadr names)) " terms, " (length (caddr names)) " theorems")
+														(length (car counts)) " sorts, " (length (cadr counts)) " terms, " (length (caddr counts)) " theorems"
+														(if names "; names agree with mm0-rs" ""))
 													(loop (cdr todo) cache atoms failed (+ decls (length (cdr r)))))))))))))))))

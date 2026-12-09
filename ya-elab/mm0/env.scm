@@ -142,11 +142,14 @@
 				(claim-token name tok)
 				(set-assoc name prec rassoc)
 				(lambda (env) (field-put env 'infix tok (list term prec rassoc)))
-				(set-nota term
-					(list prec
-						(list (cons 'var (cons 0 (if rassoc (+ prec 1) prec)))
-							(cons 'const tok)
-							(cons 'var (cons 1 (if rassoc prec (+ prec 1)))))))))
+				# built once prec is known to be a number
+				(lambda (env)
+					((set-nota term
+						(list prec
+							(list (cons 'var (cons 0 (if rassoc (+ prec 1) prec)))
+								(cons 'const tok)
+								(cons 'var (cons 1 (if rassoc prec (+ prec 1)))))))
+						env))))
 
 		# Literals of a general notation with precedences resolved as in mm0-c: a variable before a
 		# constant (c: q) parses at q + 1, before a variable at max, and last at the notation's
