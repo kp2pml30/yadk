@@ -61,6 +61,12 @@
 						((eq? (bytevector-u8-ref bv i) c) i)
 						(else (scan-to (+ i 1) c))))
 				(define (scan-while i ok?) (if (ok? (at i)) (scan-while (+ i 1) ok?) i))
+				(define (utf8? i j)
+					(let ascii ((k i))
+						(cond
+							((= k j) #t)
+							((< (bytevector-u8-ref bv k) 128) (ascii (+ k 1)))
+							(else (bytes->string (bytevector->list (bytevector-copy bv i j)))))))
 				(let loop ((i 0) (out '()) (atoms atoms))
 					(define (done t) (values (reverse (cons t out)) atoms))
 					(define (emit t j) (loop j (cons t out) atoms))
@@ -71,14 +77,16 @@
 							((and (eq? c 45) (eq? (at (+ i 1)) 45)) (loop (skip-line bv i n) out atoms))
 							((eq? c 36)
 								(let ((j (scan-to (+ i 1) 36)))
-									(if j
-										(emit (tok 'math (cons (+ i 1) j) i) (+ j 1))
-										(done (tok 'bad "unclosed math string" i)))))
+									(cond
+										((not j) (done (tok 'bad "unclosed math string" i)))
+										((not (utf8? (+ i 1) j)) (done (tok 'bad "math string is not UTF-8" i)))
+										(else (emit (tok 'math (cons (+ i 1) j) i) (+ j 1))))))
 							((eq? c 34)
 								(let ((j (scan-to (+ i 1) 34)))
-									(if j
-										(emit (tok 'str (bytes->string (bytevector->list (bytevector-copy bv (+ i 1) j))) i) (+ j 1))
-										(done (tok 'bad "unclosed string" i)))))
+									(cond
+										((not j) (done (tok 'bad "unclosed string" i)))
+										((not (utf8? (+ i 1) j)) (done (tok 'bad "string is not UTF-8" i)))
+										(else (emit (tok 'str (bytes->string (bytevector->list (bytevector-copy bv (+ i 1) j))) i) (+ j 1))))))
 							((and (eq? c 95) (not (ident-rest? (at (+ i 1))))) (emit (tok 'sym c i) (+ i 1)))
 							((ident-start? c)
 								(let ((j (scan-while (+ i 1) ident-rest?)))

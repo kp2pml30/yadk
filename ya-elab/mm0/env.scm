@@ -83,8 +83,9 @@
 			(fold (lambda (env step) (if (fault? env) env (step env))) env steps))
 		(define (chain env . steps) (run env steps))
 
+		# Terms and theorems share 1 namespace, as in mm0-rs
 		(define (add-name env name table order what)
-			(if (field-get env table name)
+			(if (or (env-term env name) (env-thm env name))
 				(fail 'duplicate name what " " name " is already declared")
 				(field-cons (field-put env table name #t) order name)))
 

@@ -60,7 +60,11 @@
 			(define (math-end t) (cdr (tok-value t)))
 			(define (prec ts)
 				(cond
-					((eq? (tok-kind (car ts)) 'num) (values (tok-value (car ts)) (cdr ts)))
+					# below 2^16 - 1 as in mm0-c, so that precedences stay fixnums
+					((eq? (tok-kind (car ts)) 'num)
+						(if (< (tok-value (car ts)) 65535)
+							(values (tok-value (car ts)) (cdr ts))
+							(fail 'notation (off ts) "precedence out of range")))
 					((id? (car ts) 'max) (values 'max (cdr ts)))
 					(else (bad-token ts "a precedence"))))
 			# split-statement ends a statement at its ;
