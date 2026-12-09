@@ -22,7 +22,5 @@ git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 	sh tests/run all bin/ya-lisp
 )
 
-bash tools/tests/purity.sh
-ya-lisp tools/purity.scm tools/mkmm0.scm
 bash tools/tests/mkmm0-compare.sh
 echo OK

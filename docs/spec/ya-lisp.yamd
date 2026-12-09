@@ -13,8 +13,8 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 			#strong{L0.1} The core is R7RS-small with the removals of L3, the reader of L1, and the effects rule of L4;
 			where Owl implements R7RS-small differently, L5 says so
 		#item
-			#strong{L0.2} The core restricts programs, not the implementation: Owl keeps every feature, and
-			#code{tools/purity.scm} rejects programs outside the core (L6)
+			#strong{L0.2} The core restricts programs, not the implementation: Owl keeps every feature; no tool
+			rejects programs outside the core now (L6.0)
 		#item
 			#strong{L0.3} The meaning of a program is the meaning of its macro expansion; the only macros are
 			#code{syntax-rules} and quasiquote
@@ -120,7 +120,7 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 			such as #code{(for-each (lambda (a) (print a)) args)}; it is called nowhere else, so every procedure defined
 			outside #code{main} is pure
 		#item
-			#strong{L4.2} Driver procedures, listed in #code{tools/purity.scm} and exported by
+			#strong{L4.2} Driver procedures, exported by
 			#code{(tools driver)} (#code{tools/driver.scm})
 			#list(style: "-")
 				#item: #code{(read-file-string path)}: the whole file as a string; #code{#false} when it cannot be read or is not UTF-8, overlong forms, surrogates and code points past #code{U+10FFFF} included
@@ -209,6 +209,7 @@ the subset our programs are written in. Paths below are relative to #code{ya-lis
 
 #section{Check}
 	#list(style: "-")
+		#item: #strong{L6.0} #code{tools/purity.scm} was removed; nothing checks the rules below until this section is rewritten
 		#item
 			#strong{L6.1} #code{ya-lisp tools/purity.scm FILE ...} reads each file with the reader of L1 and reports
 			#code{file:line: form: reason}, exiting nonzero, for
