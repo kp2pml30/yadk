@@ -1,5 +1,3 @@
-(import (tools driver))
-
 # Port of work/R2.3/mkmm0.py. The text is a list of code points; a cursor is a tail of it, and a
 # matcher returns the cursor after its word or #false
 
@@ -139,27 +137,23 @@
 				((at? p 13) (loop (if (at? (cdr p) 10) (cddr p) (cdr p)) (cons 10 rev)))
 				(else (loop (cdr p) (cons (car p) rev)))))))
 
-(define (main)
-	(let ((args (cddr (command-line))))
+(define (main sys)
+	(let ((args (cdr (command-line sys))) (fs (sys-fs sys)))
 		(if (not (= (length args) 2))
 			(begin
-				(print-error "usage: mkmm0.scm INPUT OUTPUT")
-				(exit 2))
-			(let* ((input (car args)) (output (cadr args)) (text (read-file-string input)))
+				(debug-print "usage: mkmm0.scm INPUT OUTPUT")
+				2)
+			(lets ((input (car args)) (output (cadr args)) (text (read-file-string fs input)))
 				(if (not text)
 					(begin
-						(print-error (string-append input ": cannot read the file as UTF-8"))
-						(exit 1))
-					(let* ((source (universal-newlines (string->list text))) (line (ignored-import source)))
+						(debug-print input ": cannot read the file as UTF-8")
+						1)
+					(lets ((source (universal-newlines (string->list text))) (line (ignored-import source)))
 						(cond
 							(line
-								(print-error
-									(string-append input ":" (number->string line)
-										": mm0-rs ignores this import; use -- instead of --|"))
-								(exit 1))
-							((write-file-string output (extract source)) (exit 0))
+								(debug-print input ":" line ": mm0-rs ignores this import; use -- instead of --|")
+								1)
+							((write-file-string fs output (extract source)) 0)
 							(else
-								(print-error (string-append output ": cannot write the file"))
-								(exit 1)))))))))
-
-(main)
+								(debug-print output ": cannot write the file")
+								1))))))))
