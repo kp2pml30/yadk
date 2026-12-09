@@ -15,9 +15,8 @@
    (begin
 
       (define (port? x) (eq? (type x) type-port))
-      (define port-zero (create-type type-port))
-      (define (fd->port fd) (fxxor port-zero fd))
-      (define (port->fd port) (fxxor 0 port))
+      (define fd->port (H fxxor (create-type type-port)))
+      (define port->fd (H fxxor 0))
 
       (define stdin (fd->port 0))
       (define stdout (fd->port 1))

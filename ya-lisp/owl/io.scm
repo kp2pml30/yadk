@@ -13,7 +13,6 @@ library.
       write-file              # path bytevector → bool, truncating, mode 666 before umask
       write-bytes             # port (byte ...) → bool
       print-to                # port x ... → bool, rendered as by display, with a newline
-      mem-strings             # **char → (raw-string ...)
       exit-status?            # x → bool, 0-255
       exit-process)           # status → never returns
 
@@ -55,27 +54,6 @@ library.
 
       (define (print-to port . xs)
          (write-bytes port (foldr render '(10) xs)))
-
-      (define (peek-byte ptr)
-         (sys-prim 41 ptr 1 #f))
-
-      (define (peek-word ptr)
-         (sys-prim 41 ptr #f #f))
-
-      (define (mem-string ptr)
-         (let loop ((ptr ptr) (out #n))
-            (let ((byte (peek-byte ptr)))
-               (if (eq? byte 0)
-                  (raw (reverse out) type-string)
-                  (loop (+ ptr 1) (cons byte out))))))
-
-      (define (mem-strings ptr)
-         (let ((word-size (sys-prim 8 1 #f #f)))
-            (let loop ((ptr ptr))
-               (let ((next (peek-word ptr)))
-                  (if (eq? next 0)
-                     #n
-                     (cons (mem-string next) (loop (+ ptr word-size))))))))
 
       (define (exit-status? x)
          (and (fixnum? x) (< -1 x) (< x 256)))

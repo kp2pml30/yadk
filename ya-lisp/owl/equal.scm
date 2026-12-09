@@ -9,13 +9,10 @@
       (owl equal-prim)
       (owl string)
       (owl list)
-      (owl math)
-      (only (owl vector) vector? vector->list))
+      (owl math))
 
    (begin
 
-      # functions are equal only to themselves, so ffs and rlists, which are made of closures,
-      # are too; vectors hold an rlist and are compared by their elements
       (define (equal? a b)
          (cond
             ((eq? a b) #true)
@@ -27,8 +24,6 @@
                (if (pair? b)
                   (and (equal? (car a) (car b)) (equal? (cdr a) (cdr b)))
                   #false))
-            ((vector? a)
-               (and (vector? b) (equal? (vector->list a) (vector->list b))))
             (else
                (equal-prim? equal? a b))))
 

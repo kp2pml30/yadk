@@ -8,7 +8,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <unistd.h>
 
 #include "ovm.h"
@@ -36,8 +35,6 @@ static const byte heap[] = {
 /* a and b may name the registers set here */
 #define error(opcode, a, b)  do { word a_ = (word)(a), b_ = (word)(b); R[4] = F(opcode); R[5] = a_; R[6] = b_; goto invoke_mcp; } while (0)
 #define assert(exp, val, code) do { if (!(exp)) error(code, val, ITRUE); } while (0)
-/* fixnum operands: user code passes fixnums, other code may cast between immediate types */
-#define FX(x)                assert(!user || fixp(x), x, op)
 
 /* memstart <= genstart <= memend */
 static word *genstart;
@@ -240,19 +237,6 @@ static word raw_words(word len) {
    return (W + len + W - 1) / W;
 }
 
-/* functions, which user code can neither open nor build */
-static int user_type(word t) {
-   return t < 64 && t != TBYTECODE && t != TPROC && t != TCLOS && t != TUSERCODE;
-}
-
-static int closed(word x) {
-   return allocp(x) && !user_type(V(x) >> TPOS & 63);
-}
-
-static int codep(word x) {
-   word hdr = allocp(x) ? V(x) : 0;
-   return rawp(hdr) && (is_type(hdr, TBYTECODE) || is_type(hdr, TUSERCODE));
-}
 
 static int bvecp(word x) {
    return allocp(x) && (V(x) & (RAWBIT | 63 << TPOS)) == (RAWBIT | TBVEC << TPOS);
@@ -367,27 +351,8 @@ static word write_file(const char *path, word bvec) {
    return BOOL(fd != -1 && close(fd) == 0 && ok);
 }
 
-/* compatibility with the seed: to be removed */
-static word mkint(uint64_t n) {
-   return mkpair(make_header(3, 40), F(n & FMAX), n > FMAX ? mkint(n >> FBITS) : INULL);
-}
-
-static word onum(uint64_t n) {
-   return n <= FMAX ? F(n) : mkint(n);
-}
-
-static int64_t cnum(word a) {
-   uint64_t x = 0;
-   uint shift = 0;
-   if (immediatep(a))
-      return is_type(a, TNUMN) ? -(int64_t)immval(a) : immval(a);
-   for (word *p = (word *)a; shift < 64 && allocp(p); p = (word *)p[2], shift += FBITS)
-      x |= (uint64_t)immval(p[1]) << shift;
-   return x;
-}
-
-/* the system calls but read-file, → result */
-static word prim_sys(word op, word a, word b, word c) {
+/* the system calls but read-file (3), → result */
+static word prim_sys(word op, word a, word b) {
    const char *path;
    switch (immval(op)) {
       case 4: /* write-file path bvec → bool */
@@ -396,31 +361,6 @@ static word prim_sys(word op, word a, word b, word c) {
          exit(immval(a));
       case 7: /* write port bvec → bool */
          return BOOL(is_type(a, TPORT) && bvecp(b) && write_all(immval(a), (byte *)b + W, payl_len(V(b))));
-      case 1: { /* open path flags mode → port | #f */
-         int fd = (path = cstring(a)) ? open(path, cnum(b), immval(c)) : -1;
-         return fd == -1 ? IFALSE : make_immediate(fd, TPORT);
-      }
-      case 2:
-         return BOOL(close(immval(a)) == 0);
-      case 5: { /* read fd len -> bvec | EOF | #f */
-         ssize_t n;
-         size_t room = (memend - fp - 1) * W, max = room < MAXPAYL ? room : MAXPAYL, len = cnum(b);
-         do
-            n = read(immval(a), fp + 1, len < max ? len : max);
-         while (n == -1 && io_retry(immval(a), POLLIN));
-         return n == 0 ? IEOF : n == -1 ? IFALSE : mkraw(TBVEC, n);
-      }
-      case 8: { /* O_RDONLY, O_WRONLY, O_CREAT, O_TRUNC and W at the seed's indices */
-         word i = immval(a);
-         return onum(i == 94 ? O_RDONLY : i == 97 ? O_WRONLY : i == 100 ? O_CREAT : i == 109 ? O_TRUNC : W);
-      }
-      case 41: { /* peek mem nbytes → num */
-         const word p = cnum(a);
-         return onum(b == F(1) ? *(uint8_t *)p : *(uint64_t *)p);
-      }
-      case 42: /* write fd data #f → nbytes | #f */
-         return is_type(a, TPORT) && bvecp(b) && write_all(immval(a), (byte *)b + W, payl_len(V(b)))
-            ? onum(payl_len(V(b))) : IFALSE;
       default:
          return IFALSE;
    }
@@ -428,12 +368,9 @@ static word prim_sys(word op, word a, word b, word c) {
 
 /*** The Interpreter ***/
 
-/* user code, made by the compiler from a program, runs unprivileged: it cannot open or build
-   functions, make system calls, or pass other immediates than fixnums to fixnum operations */
 static word vm(word *ob, word arg) {
    byte *ip;
    uint acc, op;
-   int user = 0;
    word R[NR];
 
    static const uint16_t load_imms[] = { F(0), INULL, ITRUE, IFALSE };
@@ -464,9 +401,8 @@ apply: /* apply something at ob to values in regs */
          R[2] = (word)ob;
          ob = (word *)ob[1];
       }
-      if (!codep((word)ob))
+      if (!is_type(*ob, TBYTECODE)) /* not even code */
          error(259, ob, INULL);
-      user = is_type(*ob, TUSERCODE);
       ip = (byte *)ob + W;
    } else if ((word)ob == IHALT) {
       /* the final continuation: tell the runtime, if there is one, that the program is done */
@@ -542,22 +478,16 @@ apply: /* apply something at ob to values in regs */
             ip += ip[2] << 8 | ip[1];
          NEXT(3);
       case 18: /* fxand a b r */
-         FX(A0);
-         FX(A1);
          A2 = A0 & A1;
          NEXT(3);
       case 21: { /* fx- a b r u, signs ignored */
          hval r;
-         FX(A0);
-         FX(A1);
          r = immval(A0) - immval(A1);
          A3 = F(r >> FBITS & 1);
          A2 = F(r);
          NEXT(4); }
       case 22: { /* fx+ a b r o, signs ignored */
          hval r;
-         FX(A0);
-         FX(A1);
          r = immval(A0) + immval(A1);
          A3 = F(r >> FBITS);
          A2 = F(r);
@@ -567,7 +497,6 @@ apply: /* apply something at ob to values in regs */
          word s = *ip++ + 1; /* the argument is n-1 to allow making a 256-tuple with 255, and avoid 0-tuples */
          word *tuple;
          uint p;
-         assert(!user || user_type(t), F(t), 23);
          allocate(s + 1, tuple);
          *tuple = make_header(s + 1, t);
          for (p = 0; p != s; ++p)
@@ -582,9 +511,6 @@ apply: /* apply something at ob to values in regs */
       case 26: { /* fxqr ah al b qh ql r, int48 / int24 → int48 and the remainder, as fixnums */
          uint64_t a, q;
          hval b;
-         FX(A0);
-         FX(A1);
-         FX(A2);
          a = (uint64_t)immval(A0) << FBITS | immval(A1);
          b = immval(A2);
          assert(b != 0, A2, op);
@@ -594,7 +520,6 @@ apply: /* apply something at ob to values in regs */
          A5 = F(a - q * b);
          NEXT(6); }
       case 27: /* sys cont op arg1 arg2: a request to the runtime */
-         assert(!user, A1, op);
          ob = (word *)R[0];
          R[0] = IFALSE;
          R[3] = A1;
@@ -608,25 +533,21 @@ apply: /* apply something at ob to values in regs */
          A1 = allocp(x) && rawp(V(x)) ? F(payl_len(V(x))) : IFALSE;
          NEXT(2); }
       case 29: /* fxior a b r */
-         FX(A0);
-         FX(A1);
          A2 = A0 | A1;
          NEXT(3);
       case 32: { /* bind tuple n r1 .. rn */
          word *tuple = (word *)R[*ip++];
          word pos = 1, n = *ip++ + 1;
-         assert(allocp(tuple) && !rawp(*tuple) && objsize(*tuple) == n && !(user && closed((word)tuple)), tuple, 32);
+         assert(allocp(tuple) && !rawp(*tuple) && objsize(*tuple) == n, tuple, 32);
          while (--n)
             R[*ip++] = tuple[pos++];
          NEXT(0); }
       case 33: /* fxxor a b r, taking the type of a */
-         FX(A0);
-         FX(A1);
          A2 = A0 ^ (FMAX << IPOS & A1);
          NEXT(3);
       case 35: { /* listuple type size lst to */
          word type = immval(A0), size = immval(A1) + 1, *lst, *tuple, p;
-         assert(fixnump(A0) && (user ? user_type(type) : type < 256), A0, 35);
+         assert(fixnump(A0) && type < 256, A0, 35);
          assert(fixnump(A1) && size < MAXOBJ, A1, 35);
          for (p = 1, lst = (word *)A2; p != size; ++p, lst = (word *)lst[2])
             assert(pairp(lst), A2, 35);
@@ -642,8 +563,6 @@ apply: /* apply something at ob to values in regs */
          NEXT(2);
       case 39: { /* fx* a b l h */
          uint64_t res;
-         FX(A0);
-         FX(A1);
          res = (uint64_t)immval(A0) * immval(A1);
          A3 = F(res >> FBITS);
          A2 = F(res);
@@ -656,19 +575,14 @@ apply: /* apply something at ob to values in regs */
          A2 = prim_less(A0, A1);
          NEXT(3);
       case 45: /* set t o v r */
-         if (user && closed(A0)) {
-            A3 = IFALSE;
-         } else {
-            if (allocp(A0))
-               ROOM(objsize(V(A0)));
-            A3 = prim_set(A0, A1, A2);
-         }
+         if (allocp(A0))
+            ROOM(objsize(V(A0)));
+         A3 = prim_set(A0, A1, A2);
          NEXT(4);
       case 47: /* ref t o r */
-         A2 = user && closed(A0) ? IFALSE : prim_ref(A0, A1);
+         A2 = prim_ref(A0, A1);
          NEXT(3);
       case 50: /* run thunk: call it with this continuation as the one system calls and errors go to */
-         assert(!user, A0, op);
          ob = (word *)A0;
          R[0] = R[3];
          R[3] = IHALT;
@@ -688,8 +602,6 @@ apply: /* apply something at ob to values in regs */
          NEXT(1); }
       case 58: { /* fx>> x n hi lo */
          hval x, n;
-         FX(A0);
-         FX(A1);
          x = immval(A0);
          n = immval(A1);
          assert(n <= FBITS, A1, op);
@@ -699,7 +611,7 @@ apply: /* apply something at ob to values in regs */
       case 59: { /* lraw lst type r: a raw object of the bytes in lst */
          word type = immval(A1), len = 0, *lst, raw;
          byte *pos;
-         assert(fixnump(A1) && (user ? user_type(type) : type < 256), A1, 59);
+         assert(fixnump(A1) && type < 256, A1, 59);
          for (lst = (word *)A0; pairp(lst) && bytep(lst[1]) && len <= MAXPAYL; lst = (word *)lst[2])
             len++;
          if ((word)lst != INULL || len > MAXPAYL) {
@@ -727,7 +639,6 @@ apply: /* apply something at ob to values in regs */
             error(60, ob, t);
          }
       case 63: /* sys-prim op a b c r */
-         assert(!user, A0, op);
          if (A0 == F(3)) { /* read-file path → bvec | #f */
             const char *path = cstring(A1);
             size_t len;
@@ -741,7 +652,7 @@ apply: /* apply something at ob to values in regs */
                A4 = IFALSE;
             }
          } else {
-            A4 = prim_sys(A0, A1, A2, A3);
+            A4 = prim_sys(A0, A1, A2);
          }
          NEXT(5);
       default:
@@ -896,15 +807,35 @@ static void setup(word nwords, word nobjs) {
    memend = memstart + nwords - MEMPAD;
 }
 
+/* the arguments as a list of raw strings, in the room setup left */
+static word args_list(int nargs, char **argv) {
+   word args = INULL;
+   while (nargs--) {
+      size_t len = strlen(argv[nargs]);
+      word s = mkraw(TSTRING, len);
+      memcpy((byte *)s + W, argv[nargs], len);
+      args = cons(s, args);
+   }
+   return args;
+}
+
 int main(int nargs, char **argv) {
    word *prog;
    word rval, nobjs = 0, nwords = 0;
 
    signal(SIGPIPE, SIG_IGN); /* a write to a closed pipe fails instead of ending the process */
    find_heap(&nargs, &argv, &nobjs, &nwords);
+   for (int i = 0; i < nargs; i++) {
+      size_t len = strlen(argv[i]);
+      if (len > MAXPAYL) {
+         fputs("error: argument too long\n", stderr);
+         return 1;
+      }
+      nwords += raw_words(len) + 3;
+   }
    setup(nwords, nobjs);
    prog = load_heap(nobjs);
-   rval = vm(prog, onum((uintptr_t)argv));
+   rval = vm(prog, args_list(nargs, argv));
    if (fixnump(rval) && immval(rval) < 128)
       return immval(rval);
    return 127;

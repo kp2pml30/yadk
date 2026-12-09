@@ -36,7 +36,6 @@ typedef uint32_t hval;  /* immediate value, wrapping at its 24 bits */
 #define rawp(hdr)            ((hdr) & RAWBIT)
 #define is_type(x, t)        (((x) & (63 << TPOS | 2)) == ((t) << TPOS | 2))
 #define fixnump(x)           (((x) & 255) == 2) /* nonnegative fixnum */
-#define fixp(x)              (((x) & 127) == 2) /* fixnum of either sign */
 #define bytep(x)             (((x) & 0xFFFF00FF) == 2)
 #define F(v)                 make_immediate(v, TNUM)
 #define BOOL(c)              ((c) ? ITRUE : IFALSE)
@@ -47,11 +46,10 @@ typedef uint32_t hval;  /* immediate value, wrapping at its 24 bits */
 #define TSTRING              3
 #define TPORT                12
 #define TCONST               13
-#define TBYTECODE            16 /* privileged code */
+#define TBYTECODE            16
 #define TPROC                17
 #define TCLOS                18
 #define TBVEC                19
-#define TUSERCODE            20 /* code compiled from user programs */
 #define TNUMN                32
 
 #define PAIRHDR              make_header(3, TPAIR)
@@ -59,7 +57,6 @@ typedef uint32_t hval;  /* immediate value, wrapping at its 24 bits */
 #define INULL                make_immediate(0, TCONST)
 #define IFALSE               make_immediate(1, TCONST)
 #define ITRUE                make_immediate(2, TCONST)
-#define IEOF                 make_immediate(4, TCONST)
 #define IHALT                make_immediate(5, TCONST)
 
 #endif

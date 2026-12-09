@@ -49,14 +49,13 @@ loads from a file or embeds at build time.
                   (print-to stderr "warning: bad UTF-8 in command line argument")
                   str))))
 
-      # entry: (sym ...) → ((code . code) ...) → (arg ...) → status
+      # entry: (sym ...) → ((code . code) ...) → (arg ...) → status; the VM passes the arguments
+      # as raw strings
       (define (write-image entry path)
          (lets
             ((entry (entry (symbols-of entry)))
              (entry (entry (codes-of entry)))
-             (entry
-               (λ (args)
-                  (entry (map utf8-decode-string (if (list? args) args (mem-strings args)))))))
+             (entry (λ (args) (entry (map utf8-decode-string args)))))
             (or (write-file path (list->bytevector (fasl-encode entry)))
                (begin
                   (print-to stderr "cannot write " path)

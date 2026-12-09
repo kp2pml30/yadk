@@ -179,35 +179,34 @@
          (vector-ref (vector 1 2 3) 2) = 3
          (vector-ref (make-vector 100 42) 99) = 42
 
-         # vectors hold rlists, which are closures, so the examples compare their lists
-         (vector->list (vector-snoc (vector) 42)) = '(42)
-         (vector->list (vector-snoc (vector 42) 43)) = '(42 43)
-         (vector->list (vector-snoc (vector 42 43) 44)) = '(42 43 44)
+         (vector-snoc (vector) 42) = (vector 42)
+         (vector-snoc (vector 42) 43) = (vector 42 43)
+         (vector-snoc (vector 42 43) 44) = (vector 42 43 44)
 
-         (vector->list (vector-append (vector 1 2 3) (vector 4 5 6))) = '(1 2 3 4 5 6)
+         (vector-append (vector 1 2 3) (vector 4 5 6)) = (vector 1 2 3 4 5 6)
 
-         (vector->list (vector-zip + (vector 1 2 3) (vector 10 20 30))) = '(11 22 33)
+         (vector-zip + (vector 1 2 3) (vector 10 20 30)) = (vector 11 22 33)
 
          (vector->list (list->vector '())) = '()
          (vector->list (list->vector '(a))) = '(a)
          (vector->list (list->vector '(a b))) = '(a b)
          (vector->list (list->vector (iota 0 1 100))) = (iota 0 1 100)
 
-         (vector->list (vector-map (λ (x) (+ x 10)) (vector 1 2 3))) = '(11 12 13)
+         (vector-map (λ (x) (+ x 10)) (vector 1 2 3)) = (vector 11 12 13)
 
          (vector-fold  - 0 (vector 1 2 3 4)) = (fold  - 0 (list 1 2 3 4))
          (vector-foldr - 0 (vector 1 2 3 4)) = (foldr - 0 (list 1 2 3 4))
 
-         (vector->list (vset (vector 1 2 3) 0 42)) = '(42 2 3)
-         (vector->list (vset (vector 1 2 3) 1 42)) = '(1 42 3)
-         (vector->list (vset (vector 1 2 3) 2 42)) = '(1 2 42)
+         (vset (vector 1 2 3) 0 42) = (vector 42 2 3)
+         (vset (vector 1 2 3) 1 42) = (vector 1 42 3)
+         (vset (vector 1 2 3) 2 42) = (vector 1 2 42)
 
          # growth past power-of-2 boundaries
          (vector-length (vector-snoc (vector 1 2 3 4) 5)) = 5
          (vref (vector-snoc (vector 1 2 3 4) 5) 4) = 5
          (vector->list (vector-snoc (vector 1 2 3 4) 5)) = '(1 2 3 4 5)
          (vector->list (vector-map (λ (x) x) (vector-snoc (vector 1 2 3 4) 5))) = '(1 2 3 4 5)
-         (vector->list (vector-map (λ (x) (+ x 1)) (vector))) = '()
+         (vector-map (λ (x) (+ x 1)) (vector)) = (vector)
 
 
       )

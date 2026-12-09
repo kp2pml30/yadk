@@ -58,8 +58,7 @@ accidental dependencies.
    (owl port)
    (prefix (owl io) io-)
    (owl toplevel)
-   (ya sys)
-   (ya user))
+   (ya sys))
 (define *features*
    '(ya-lisp owl-lisp r7rs exact-closed ratios exact-complex full-unicode immutable unix))
 
@@ -74,13 +73,25 @@ accidental dependencies.
      (scheme base) (scheme case-lambda) (scheme complex) (scheme cxr)
      (ya sys)))
 
-(define user-kernel (guard-environment *owl-kernel*))
+# Names user code does not get: the system primitive, the runtime, the sys constructor and making
+# raw objects of any type. ref, mkt, bind and the like stay, as the macros of (owl core) expand to
+# them by name.
+(define hidden-names
+   '(primops sys sys-prim run make-sys raw create-type))
+
+(define (visible env)
+   (env-fold
+      (λ (out name entry)
+         (if (memq name hidden-names) out (env-put-raw out name entry)))
+      empty env))
+
+(define user-kernel (visible *owl-kernel*))
 
 (define user-libraries
    (fold
       (λ (out lib)
          (if (member (car lib) user-library-names)
-            (cons (cons (car lib) (guard-environment (cdr lib))) out)
+            (cons (cons (car lib) (visible (cdr lib))) out)
             out))
       #n *libraries*))
 
@@ -134,10 +145,10 @@ accidental dependencies.
                (begin
                   (io-print-to stderr "usage: ya-lisp --bootstrap FILE [ARG ...]")
                   (io-exit-process 2))
-               (run-file (make-loader *owl-kernel* *features* "." #true)
+               (run-file (make-loader *owl-kernel* *features* ".")
                   system-environment (cadr args) (cddr args) self)))
          (else
-            (run-file (make-loader user-kernel *features* (directory-of (car args)) #false)
+            (run-file (make-loader user-kernel *features* (directory-of (car args)))
                user-environment (car args) (cdr args) make-sys)))))
 
 (define (heap-entry symbol-list)

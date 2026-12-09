@@ -98,14 +98,10 @@ check record 0 '(1 #true #false)' '(define-record-type point (make-point x y) po
 	(debug-print (list (point-x (make-point 1 2)) (point? (make-point 1 2)) (point? (make-pair2 1))))
 	0)'
 
-# sys cannot be forged: no constructor is reachable, and a lookalike is rejected
+# User code does not get the sys constructor, the system primitive or the runtime
 check make-sys 1 "*What is 'make-sys'?" '(define (main sys) (make-sys (list "a")))'
 check make-sys-import 1 '*make-sys*' '(import (only (ya sys) make-sys)) (define (main sys) (make-sys 1))'
-check forged 1 'error: not a sys value: *' \
-	"(define (main sys) (command-line (mkt type-record (list 'sys) (list \"forged\"))))"
-check forged-fs 1 'error: not an fs value: *' \
-	"(define (main sys) (read-file (mkt type-record (list 'fs)) \"x\"))"
-for name in sys-prim sys raw primops halt run set-ticker; do
+for name in sys-prim sys raw primops run create-type; do
 	check "hidden-$name" 1 "*What is '$name'?*" "(define (main s) ($name))"
 done
 
@@ -174,27 +170,10 @@ for shadow in '(define-syntax *kernel* (syntax-rules () ((_) 1)))' '(import (ren
 (define (main sys) (f) 0)"
 done
 
-# No procedure takes apart or builds closures, code or raw data; tuples and records stay open
-for expression in '(object->list exit)' '(tuple->list debug-print)' '(let ((t exit)) (lets ((a b t)) a))' \
-	'(listuple type-bytecode 2 (list 1 2))' '(mkt type-proc exit)' '(bytevector-u8-ref exit 1)' \
-	'(bytevector-copy exit 0 1)' '(bytevector->list exit)'; do
-	check opener 1 'error: not a *' "(define (main sys) $expression)"
+# Bytevector procedures check their arguments
+for expression in '(bytevector-u8-ref exit 1)' '(bytevector-copy exit 0 1)' '(bytevector->list exit)'; do
+	check bytevector-arg 1 'error: not a *' "(define (main sys) $expression)"
 done
-check opener-ref 0 '(#false #false)' '(define (main sys) (debug-print (list (ref exit 1) (set exit 1 1))) 0)'
-for name in get-word-size create-type sys-prim raw; do
-	check "dropped-$name" 1 "*What is '$name'?*" "(define (main s) ($name))"
-done
-# The compiler once knew mkt and bind as symbols, which anyone can make
-for forge in "('__mkt__ type-bytecode 1 2)" "('__bind__ exit (λ (a b) a))" \
-	'((string->symbol "__mkt__") type-bytecode 1 2)'; do
-	check forge 1 'error: *' "(define (main sys) (debug-print $forge) 0)"
-done
-check open 0 '(#\[1 x\] (1 2) #\[1 2 3\] 2 (1 2 2 3) 1/2)' \
-	"(define (main sys)
-	(let ((t (tuple 1 2)) (p (cons 2 3)) (r (mkt type-record 'point 1 2)))
-		(lets ((a b t) (c d p))
-			(debug-print (list (set t 2 'x) (tuple->list t) (mkt type-tuple 1 2 3) (ref r 3) (list a b c d) (/ 1 2)))
-			0)))"
 
 # stdout and stderr through sys, strings as UTF-8
 code=0

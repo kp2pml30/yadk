@@ -509,19 +509,18 @@
          ∀ a ∊ Byte ∀ r ∊ Rlist
             a = (rcar (rcons a r))
 
-      # rlists are closures, equal only to themselves: compare their lists
       theorem rlist-rfoldr-copy
          ∀ r ∊ Rlist
-            (rlist->list r) = (rlist->list (rfoldr rcons rnull r))
+            r = (rfoldr rcons rnull r)
 
       theorem rlist-rfold-reverse
          ∀ r ∊ Rlist
-            (rlist->list r) = (rlist->list (rreverse (rfold (λ (o x) (rcons x o)) rnull r)))
+            r = (rreverse (rfold (λ (o x) (rcons x o)) rnull r))
 
       theorem rlist-set-get-map
          ∀ r ∊ Rlist
-            (rlist->list (rmap (λ (x) (+ x 1)) r))
-             = (rlist->list (fold (lambda (rp i) (rset rp i (+ 1 (rget rp i 'bad)))) r (iota 0 1 (rlen r))))
+            (rmap (λ (x) (+ x 1)) r)
+             = (fold (lambda (rp i) (rset rp i (+ 1 (rget rp i 'bad)))) r (iota 0 1 (rlen r)))
 
       theorem rlist-map
           ∀ l ∊ (List-of Short)

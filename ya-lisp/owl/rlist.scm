@@ -339,7 +339,7 @@ update.
          (rnull? (rcdr (rcons 11 rnull))) = #t
          (rlen (rcons 11 rnull)) = 1
          (rlist->list (rlist 11 22 33)) = '(11 22 33)
-         (rlist->list (rmap dup (rlist 10 20 30))) = '(20 40 60)
-         (rlist->list (rappend rla rlb)) = '(1 2 3 4 5)
-         (rlist->list (rdel rlb 0)) = '(4 5)
-         (rlist->list (rdel rlb 2)) = '(3 4))))
+         (rmap dup (rlist 10 20 30)) = (rlist 20 40 60)
+         (rappend rla rlb) = (rlist 1 2 3 4 5)
+         (rdel rlb 0) = (rlist 4 5)
+         (rdel rlb 2) = (rlist 3 4))))

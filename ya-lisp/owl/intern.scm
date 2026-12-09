@@ -160,16 +160,12 @@ Value interning and conversions
                   ((lesser? ab bb) is-less)
                   (else is-greater)))))
 
-      # by type first, so user code never comes back as privileged code; shorter is less,
-      # otherwise lexical comparison from start
+      # shorter is less, otherwase lexical comparison from start
       (define (compare-code a b)
          (lets
-            ((ta (type a))
-             (tb (type b))
-             (as (sizeb a))
+            ((as (sizeb a))
              (bs (sizeb b)))
             (cond
-               ((not (eq? ta tb)) (if (lesser? ta tb) is-less is-greater))
                ((eq? as bs) (compare-bytes a b 0 as))
                ((lesser? as bs) is-less)
                (else is-greater))))

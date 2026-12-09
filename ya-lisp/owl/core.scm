@@ -27,7 +27,6 @@
       partial pipe piper if-lets # -> would be better as |
 
       type-bytecode
-      type-user-bytecode
       type-proc
       type-clos
       type-fix+
@@ -450,8 +449,7 @@
       # these are core data structure type tags which are fixed and some also relied on by the vm
 
       # ALLOCATED
-      (define type-bytecode         16) # privileged: compiled from the system sources
-      (define type-user-bytecode    20) # compiled from user code, see USER in c/ovm.c
+      (define type-bytecode         16)
       (define type-proc             17)
       (define type-clos             18)
       (define type-pair              1)
@@ -571,10 +569,10 @@
             (bytes->bytecode
                (ilist 60 arity lst))))
 
-      # A primitive called by name is inlined. Its function value is called otherwise, and the
-      # compiler knows it by its bytes (primop-of of (owl eval env)), which stay the same from one
-      # image to the next and which user code cannot forge. Changing them takes 2 reseeds: one
-      # that knows both the old and the new, then the change.
+      # bind and mkt take a lambda and any number of fields, which a plain call cannot pass, so
+      # primop-of of (owl eval env) knows them by their bytes, which stay the same from one image to
+      # the next. Changing them takes 2 reseeds: one that knows both the old and the new, then the
+      # change.
       (define bind        (func '(2 32 4 5 24 5)))
       (define mkt         (func '(4 23 3 4 5 6 7 24 7)))
       (define car         (func '(2 105 4 5 24 5)))
