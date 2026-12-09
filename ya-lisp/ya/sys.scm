@@ -32,6 +32,7 @@ code: `make-sys` is visible only to the runtime.
 		(owl bytevector)
 		(owl unicode)
 		(owl render)
+		(only (scheme base) string->utf8)
 		(only (owl syscall) error)
 		(owl port)
 		(prefix (owl io) io-))
@@ -81,20 +82,10 @@ code: `make-sys` is visible only to the runtime.
 		(define (byte? x)
 			(and (fixnum? x) (< -1 x) (< x 256)))
 
-		# utf8-decode lets surrogates and code points past U+10FFFF through
-		(define (scalar-value? cp)
-			(and (fixnum? cp) (< -1 cp) (< cp #x110000) (not (and (< #xD7FF cp) (< cp #xE000)))))
-
-		(define (string->utf8 text)
-			(let ((points (string->runes text)))
-				(if (all scalar-value? points)
-					(utf8-encode points)
-					(error "not a Unicode string:" text))))
-
 		# string | bytevector | (byte ...) → (byte ...)
 		(define (output-bytes data)
 			(cond
-				((string? data) (string->utf8 data))
+				((string? data) (bytevector->list (string->utf8 data)))
 				((bytevector? data) (bytevector->list data))
 				((and (list? data) (all byte? data)) data)
 				(else (error "not a string, a bytevector or a list of bytes:" data))))

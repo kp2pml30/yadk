@@ -18,7 +18,8 @@ UTF-8 encoding and decoding.
       three-byte-point
       four-byte-point
       last-code-point
-      valid-code-point?)
+      valid-code-point?
+      scalar-value?)          # x → bool, a code point UTF-8 may carry: not a surrogate
 
    (import
       (owl core)
@@ -74,6 +75,10 @@ UTF-8 encoding and decoding.
       #         (cons
       #            (bior #b10000000 here) ; add extra byte tag
       #            (extra-encode rout val tag (- n 1))))))
+
+      # utf8-decode lets surrogates and code points past U+10FFFF through
+      (define (scalar-value? cp)
+         (and (fixnum? cp) (< -1 cp) (< cp #x110000) (not (and (< #xD7FF cp) (< cp #xE000)))))
 
       (define (valid-code-point? val)
          (cond

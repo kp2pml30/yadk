@@ -24,10 +24,8 @@
       bytevector
       bytevector-append
       bytevector-copy
-      bytevector-copy!
       bytevector-length
       bytevector-u8-ref
-      bytevector-u8-set!
       bytevector?
       caar
       cadr
@@ -56,7 +54,6 @@
       define-values
       denominator
       do
-      dynamic-wind
       else
       eof-object
       eof-object?
@@ -64,9 +61,6 @@
       equal?
       eqv?
       error
-      error-object-irritants
-      error-object-message
-      error-object?
       even?
       exact
       exact-integer-sqrt
@@ -79,10 +73,7 @@
       floor/
       for-each
       gcd
-      guard
       if
-      include
-      include-ci
       inexact
       inexact?
       integer->char
@@ -93,22 +84,18 @@
       let
       let*
       let*-values
-      let-syntax
       let-values
       letrec
       letrec*
-      letrec-syntax
       list
       list->string
       list->vector
       list-copy
       list-ref
-      list-set!
       list-tail
       list?
       make-bytevector
       make-list
-      make-parameter
       make-string
       make-vector
       map
@@ -127,23 +114,17 @@
       odd?
       or
       pair?
-      parameterize
       positive?
       procedure?
       quasiquote
       quote
       quotient
-      raise
-      raise-continuable
       rational?
       rationalize
       real?
       remainder
       reverse
       round
-      set!
-      set-car!
-      set-cdr!
       square
       string
       string->list
@@ -153,13 +134,10 @@
       string->vector
       string-append
       string-copy
-      string-copy!
-      string-fill!
       string-for-each
       string-length
       string-map
       string-ref
-      string-set!
       string<=?
       string<?
       string=?
@@ -185,16 +163,12 @@
       vector->string
       vector-append
       vector-copy
-      vector-copy!
-      vector-fill!
       vector-for-each
       vector-length
       vector-map
       vector-ref
-      vector-set!
       vector?
       when
-      with-exception-handler
       zero?
       string->integer # NOT R7RS but used currently in many places in owl stuff
       )
@@ -211,6 +185,7 @@
       (owl math extra)
       (owl bytevector)
       (owl vector)
+      (owl unicode)
       (only (owl symbol) string->symbol symbol? symbol=? symbol->string)
       (only (owl sexp) list->number)
       (owl list-extra)
@@ -226,13 +201,6 @@
                   (values (quote x) ...)))))
 
       (define-symbols ... => else unquote unquote-splicing)
-
-      (define-syntax define-missing-bad
-         (syntax-rules ()
-            ((define-missing-bad name)
-               (define name
-                  (lambda args
-                     (error "Implementation restriction:" (cons (quote name) args)))))))
 
       (define call-with-current-continuation call/cc)
 
@@ -257,16 +225,57 @@
       # just for compatibility, as lists are always immutable in owl
       (define list-copy self)
 
-      (define make-bytevector
-         (case-lambda
-            ((n)
-               (list->bytevector (make-list n 0)))
-            ((n val)
-               (list->bytevector (make-list n val)))))
+      # lst (start [end]) → the elements from start to end, R7RS's optional arguments of copies
+      (define (sublist lst range)
+         (lets
+            ((n (length lst))
+             (start (if (pair? range) (car range) 0))
+             (end (if (and (pair? range) (pair? (cdr range))) (cadr range) n)))
+            (if (and (<= (length range) 2) (fixnum? start) (fixnum? end) (<= 0 start end n))
+               (take (drop lst start) (- end start))
+               (error "not a range 0 <= start <= end <=" n range))))
+
+      (define (make-bytevector n . fill)
+         (if (and (fixnum? n) (<= 0 n bytevector-max-length))
+            (list->bytevector (make-list n (if (null? fill) 0 (car fill))))
+            (error "make-bytevector: not a length from 0 to" bytevector-max-length n)))
+
+      (define (vector-copy vec . range)
+         (list->vector (sublist (vector->list vec) range)))
+
+      (define (vector-append . vecs)
+         (list->vector (foldr (λ (vec tail) (append (vector->list vec) tail)) #n vecs)))
+
+      (define (vector-for-each proc vec)
+         (for-each proc (vector->list vec)))
+
+      (define (vector->string vec . range)
+         (list->string (sublist (vector->list vec) range)))
+
+      (define (string->vector str . range)
+         (list->vector (sublist (string->list str) range)))
+
+      (define (string->utf8 str . range)
+         (let ((points (sublist (string->runes str) range)))
+            (if (all scalar-value? points)
+               (list->bytevector (utf8-encode points))
+               (error "not a Unicode string:" str))))
+
+      (define (utf8->string bvec . range)
+         (let ((points (utf8-decode (sublist (bytevector->list bvec) range))))
+            (if (and points (all scalar-value? points))
+               (runes->string points)
+               (error "not UTF-8:" bvec))))
+
+      (define (floor-quotient n d)
+         (floor (/ n d)))
 
       (define floor-remainder modulo)
       (define truncate-quotient quotient)
       (define truncate-remainder remainder)
+
+      (define (floor/ n d)
+         (values (floor-quotient n d) (floor-remainder n d)))
 
       # owl doesn't have inexact numbers, so any argument
       # coming in will always be rational differing by 0
@@ -340,40 +349,4 @@
       (define-syntax let*
          (syntax-rules ()
             ((let* . stuff) (lets . stuff))))
-
-      (define-missing-bad with-exception-handler)
-      (define-missing-bad vector-set!)
-      (define-missing-bad vector-for-each)
-      (define-missing-bad vector-fill!)
-      (define-missing-bad vector-copy!)
-      (define-missing-bad vector-copy)
-      (define-missing-bad vector-append)
-      (define-missing-bad vector->string)
-      (define-missing-bad utf8->string)
-      (define-missing-bad string-set!)
-      (define-missing-bad string-fill!)
-      (define-missing-bad string-copy!)
-      (define-missing-bad string->vector)
-      (define-missing-bad string->utf8)
-      (define-missing-bad set-cdr!)
-      (define-missing-bad set-car!)
-      (define-missing-bad set!)
-      (define-missing-bad raise-continuable)
-      (define-missing-bad raise)
-      (define-missing-bad parameterize)
-      (define-missing-bad make-parameter)
-      (define-missing-bad list-set!)
-      (define-missing-bad letrec-syntax)
-      (define-missing-bad let-syntax)
-      (define-missing-bad include-ci)
-      (define-missing-bad include)
-      (define-missing-bad guard)
-      (define-missing-bad floor/)
-      (define-missing-bad floor-quotient)
-      (define-missing-bad error-object?)
-      (define-missing-bad error-object-message)
-      (define-missing-bad error-object-irritants)
-      (define-missing-bad dynamic-wind)
-      (define-missing-bad bytevector-u8-set!)
-      (define-missing-bad bytevector-copy!)
 ))

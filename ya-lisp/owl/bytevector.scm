@@ -27,7 +27,8 @@ by fixnums.
       bytevector-concatenate->list
       bytevector-copy
       bytevector->list
-      list->bytevector)
+      list->bytevector
+      bytevector-max-length)
 
    (import
       (owl core)
@@ -35,8 +36,11 @@ by fixnums.
 
    (begin
 
-      (define list->bytevector
-         (C raw type-bytevector))
+      (define bytevector-max-length 16777215) # MAXPAYL in c/ovm.h
+
+      (define (list->bytevector lst)
+         (or (raw lst type-bytevector)
+            (error "not a list of at most 16777215 bytes")))
 
       (define (bytevector . lst)
          (list->bytevector lst))

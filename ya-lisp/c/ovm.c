@@ -306,13 +306,16 @@ static int write_all(int fd, const byte *p, size_t n) {
    return 1;
 }
 
-/* the contents of the file at path in malloc'd memory, at most MAXPAYL bytes, or NULL */
+/* the contents of the file at path in malloc'd memory, at most MAXPAYL bytes, or NULL with *len 0
+   when it cannot be read and past MAXPAYL when it is longer */
 static byte *read_file(const char *path, size_t *len) {
    size_t cap = 65536, n = 0;
    byte *buf = malloc(cap);
    int fd = open(path, O_RDONLY | O_CLOEXEC);
    ssize_t got = -1;
-   if (fd != -1 && buf) {
+   if (!buf)
+      oom();
+   if (fd != -1) {
       while ((got = read(fd, buf + n, cap - n)) != 0) {
          if (got == -1) {
             if (io_retry(fd, POLLIN))
@@ -320,24 +323,20 @@ static byte *read_file(const char *path, size_t *len) {
             break;
          }
          n += got;
-         if (n == cap) {
-            byte *more = cap <= MAXPAYL ? realloc(buf, 2 * cap) : NULL;
-            if (!more) {
-               got = -1;
-               break;
-            }
-            buf = more;
-            cap *= 2;
-         }
+         if (n > MAXPAYL)
+            break;
+         if (n == cap && (buf = realloc(buf, cap *= 2)) == NULL)
+            oom();
       }
-   }
-   if (fd != -1)
       close(fd);
-   if (got != 0 || n > MAXPAYL) {
-      free(buf);
-      return NULL;
    }
    *len = n;
+   if (got != 0) {
+      free(buf);
+      if (n <= MAXPAYL)
+         *len = 0;
+      return NULL;
+   }
    return buf;
 }
 
@@ -645,9 +644,9 @@ apply: /* apply something at ob to values in regs */
             error(60, ob, t);
          }
       case 63: /* sys-prim op a b c r */
-         if (A0 == F(3)) { /* read-file path → bvec | #f */
+         if (A0 == F(3)) { /* read-file path → bvec | #f | #t when longer than MAXPAYL */
             const char *path = cstring(A1);
-            size_t len;
+            size_t len = 0;
             byte *data = path ? read_file(path, &len) : NULL;
             if (data) {
                ROOM(raw_words(len));
@@ -655,7 +654,7 @@ apply: /* apply something at ob to values in regs */
                memcpy((byte *)A4 + W, data, len);
                free(data);
             } else {
-               A4 = IFALSE;
+               A4 = BOOL(len);
             }
          } else {
             A4 = prim_sys(A0, A1, A2);

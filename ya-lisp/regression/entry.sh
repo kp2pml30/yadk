@@ -91,6 +91,40 @@ check fs-big 0 '3000000 49' "(define (main sys)
 		0))"
 cmp big.in big.out || fail "fs-big: the copy differs"
 
+# A file over the 16 MiB - 1 bytes of a bytevector is an error, not a missing file
+head -c 16777215 /dev/zero >max.bin
+head -c 16777216 /dev/zero >over.bin
+check fs-max 1 $'16777215\nerror: file longer than 16777215 bytes: "over.bin"' '(define (main sys)
+	(debug-print (bytevector-length (read-file (sys-fs sys) "max.bin")))
+	(read-file (sys-fs sys) "over.bin")
+	0)'
+check make-bytevector 1 $'16777215\nerror: make-bytevector: not a length from 0 to 16777215 16777216' \
+	'(define (main sys) (debug-print (bytevector-length (make-bytevector 16777215 7))) (make-bytevector 16777216))'
+rm max.bin over.bin
+for bytes in "'(-1)" "'(256)" "'(foo)" "'(1 . 2)" 3; do
+	check list-bytevector 1 'error: not a list of at most 16777215 bytes' \
+		"(define (main sys) (list->bytevector $bytes))"
+done
+
+# R7RS names without a meaning for immutable data are unbound, the cheap ones are real
+for name in set! set-car! vector-set! string-set! bytevector-u8-set! list-set! vector-fill! string-fill! \
+	vector-copy! string-copy! bytevector-copy! dynamic-wind make-parameter parameterize raise \
+	raise-continuable with-exception-handler guard error-object? error-object-message \
+	error-object-irritants include include-ci let-syntax letrec-syntax; do
+	check "unbound-$name" 1 "*What is '$name'?*" "(define x 1) (define (main sys) ($name x 2) 0)"
+done
+check r7rs 0 $'#(2 3) #(2) #(1 2 3) ab #(98) #u8(104 195 169) hé é (-4 1) -4\n1\n2' '(define (main sys)
+	(debug-print (vector-copy (vector 1 2 3) 1) " " (vector-copy (vector 1 2 3) 1 2) " "
+		(vector-append (vector 1) (vector 2 3) (vector)) " " (vector->string (vector 97 98)) " "
+		(string->vector "ab" 1) " " (string->utf8 "hé") " " (utf8->string (bytevector 104 195 169)) " "
+		(utf8->string (bytevector 104 195 169) 1) " "
+		(call-with-values (lambda () (floor/ -7 2)) (lambda (q r) (list q r))) " " (floor-quotient 7 -2))
+	(vector-for-each debug-print (vector 1 2))
+	0)'
+check utf8-invalid 1 'error: not UTF-8: #u8(255)' '(define (main sys) (utf8->string (bytevector 255)))'
+check utf8-surrogate 1 'error: not a Unicode string:*' '(define (main sys) (string->utf8 (list->string (list 55296))))'
+check range 1 "error: not a range 0 <= start <= end <= 2 '(3)" '(define (main sys) (vector-copy (vector 1 2) 3))'
+
 # Records, at the top level and in a body
 check record 0 '(1 #true #false)' '(define-record-type point (make-point x y) point? (x point-x) (y point-y))
 (define (main sys)

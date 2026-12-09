@@ -9,7 +9,7 @@ library.
 (define-library (owl io)
 
    (export
-      read-file               # path → bytevector | #false
+      read-file               # path → bytevector | #false, an error when longer than 16 MiB - 1
       write-file              # path bytevector → bool, truncating, mode 666 before umask
       write-bytes             # port (byte ...) → bool
       print-to                # port x ... → bool, rendered as by display, with a newline
@@ -23,7 +23,8 @@ library.
       (owl bytevector)
       (owl string)
       (owl render)
-      (owl port))
+      (owl port)
+      (only (owl syscall) error))
 
    (begin
 
@@ -33,8 +34,10 @@ library.
             (c-string path)))
 
       (define (read-file path)
-         (let ((path (c-path path)))
-            (and path (sys-prim 3 path #f #f))))
+         (lets ((c (c-path path)) (data (and c (sys-prim 3 c #f #f))))
+            (if (eq? data #true)
+               (error "file longer than 16777215 bytes:" path)
+               data)))
 
       (define (write-file path bvec)
          (let ((path (c-path path)))
