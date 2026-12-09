@@ -6,7 +6,12 @@ The [MIT notice](../licenses/owl.txt) applies to the upstream code.
 
 Build with `nix build .#ya-lisp` from the repository root. The seed compiles
 `owl/ol.scm` from source so the executable embeds our reader, not the seed's.
-The upstream README follows.
+Run `ya-lisp/check.sh` from the repository root for the reader, upstream and
+project tool tests. It runs all active `tests/*.scm` and `tests/*.sh` in a
+temporary copy, including tests for Owl features outside the pure subset.
+It follows upstream's `tests/run all`: the 9 files ending in `scm_` or `sh_`
+are disabled upstream; `tests/mkrat/` exercises a separately compiled custom
+C extension, not the packaged runtime. The upstream README follows.
 
 # Owl Lisp
 
