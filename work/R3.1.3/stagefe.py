@@ -66,8 +66,12 @@ def audit(staged):
         raise ValueError(f'unexpected staged set: extra={sorted(actual - staged)}, missing={sorted(staged - actual)}')
     authored = {p for d in ('fg', 'fe', 'yair') for p in (HERE / d).glob('*.mm[01]')}
     allowed = staged | authored | {HERE / f'p{n}.mm{k}' for n in (2, 3) for k in '01'}
-    for root in ('p3.mm1', 'p3.mm0'):
-        seen, stack = set(), [(HERE / root).resolve(strict=True)]
+    audit_roots(HERE, ('p3.mm1', 'p3.mm0'), staged, allowed)
+
+
+def audit_roots(here, roots, staged, allowed):
+    for root in roots:
+        seen, stack = set(), [(here / root).resolve(strict=True)]
         while stack:
             path = stack.pop()
             if path in seen:
@@ -85,7 +89,7 @@ def audit(staged):
         print(f'{root} closure: {len(seen & staged)} staged, {len(seen - staged)} authored')
 
 
-def main():
+def main(repin=False):
     staged = stage.main()
     files, stack = {}, [Path(r) for r in ROOTS]
     while stack:
@@ -105,7 +109,7 @@ def main():
         files[path] = (data, IMPORT.sub(link, data))
     pinned = ''.join(f'{sha256(d).hexdigest()}  {p}\n' for p, (d, _) in sorted(files.items()))
     pin = HERE / 'stagefe.sha256'
-    if '--pin' in sys.argv:
+    if repin:
         pin.write_text(pinned)
     elif pinned != pin.read_text():
         raise ValueError('Producer input set or SHA-256 changed; refusing to stage (re-pin with --pin)')
@@ -124,7 +128,8 @@ def main():
                 raise ValueError(f'override {out} imports missing {imp.decode()}')
     print(f'Staged {len(files) - len(MINE)} frontend files, {len(MINE)} overridden by fe/ or fg/')
     audit(staged)
+    return staged
 
 
 if __name__ == '__main__':
-    main()
+    main('--pin' in sys.argv)

@@ -1,0 +1,10 @@
+import "cpu/host.mm1";
+import "event.mm1";
+
+def x_emitStep (M P R N S B Z D:class) (e:set): wff = $ x_writeStep M P R N S B Z D /\ sys_writeEvent c1 B Z D e $;
+pub theorem x_writeLabel (M P R N S B Z D:class) {e:set}: $ x_writeStep M P R N S B Z D -> E. e x_emitStep M P R N S B Z D e $ =
+  '(Lmpd (Lsyl (!! x_responseEvent e) x_writeProjection) (!! eximd e ian));
+pub theorem x_labelFields (M P R N S B Z D F C U T:class) (e:set): $ x_emitStep M P R N S B Z D e -> sys_writeEvent F C U T e -> (c1 = F /\ B = C /\ Z = U /\ D = T) $ =
+  '(Lsyl sys_eventInject anr);
+pub theorem x_writeFd (M P R N S B Z D:class): $ x_writeStep M P R N S B Z D -> x_reg R x_rdi = c1 $ =
+  (fresh '(mEqTrd (Lsyl anlr x_writeArgs) (La1i Tb10)));

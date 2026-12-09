@@ -1,0 +1,13 @@
+import "refMem.mm0";
+--| Native fetch and byte value at any lane of a window ending at or before a one-byte write
+theorem p4_refLane (M W N A B Q K J: class) (s: $ bytes_seq M N $) (wr: $ p4_wr8 M (x_addr A) B W $)
+  (a: $ pNat A $) (inM: $ paLT A N $) (q: $ pNat Q $) (before: $ p4_fits Q K A $):
+  $ pNat J -> paLT J K -> x_fetch W (pAdd (x_addr Q) J) /\ x_codeAt W (x_addr Q) J = x_codeAt M (x_addr Q) J $;
+--| A heap write preserves a complete native frame or table read, including its highest byte
+theorem p4_refCell (M W N A B Q X: class) (s: $ bytes_seq M N $) (wr: $ p4_wr8 M (x_addr A) B W $)
+  (a: $ pNat A $) (inM: $ paLT A N $) (q: $ pNat Q $) (before: $ p4_fits Q u8 A $)
+  (rd: $ a64_rd M (x_addr Q) X $): $ a64_rd W (x_addr Q) X $;
+--| A heap write preserves every fetch of a ten-octet instruction slot
+theorem p4_refSlot (M W N A B Q E: class) (s: $ bytes_seq M N $) (wr: $ p4_wr8 M (x_addr A) B W $)
+  (a: $ pNat A $) (inM: $ paLT A N $) (q: $ pNat Q $) (before: $ p4_fits Q bk_ten A $)
+  (slot: $ bk_slot M (x_addr Q) E $): $ bk_slot W (x_addr Q) E $;

@@ -1,0 +1,37 @@
+import "src.mm0";
+theorem bk_sumZero (F: class): $ bk_sum F mz = mz $;
+theorem bk_sumSucc (F N: class): $ pNat N -> bk_sum F (ms N) = pAdd (bk_sum F N) (x_at F N) $;
+theorem bk_sumNat (F N: class) {i: set}: $ pNat N -> A. i (word_below N i -> pNat (x_at F i)) -> pNat (bk_sum F N) $;
+theorem bk_sumLt (F N I A: class) {i: set}: $ pNat N -> A. i (word_below N i -> pNat (x_at F i)) ->
+  pNat I -> paLT I N -> pNat A -> paLT A (x_at F I) -> paLT (pAdd (bk_sum F I) A) (bk_sum F N) $;
+theorem bk_sumUniq (F N I J A B: class) {i: set}: $ pNat N -> A. i (word_below N i -> pNat (x_at F i)) ->
+  pNat I -> paLT I N -> pNat J -> paLT J N -> pNat A -> paLT A (x_at F I) -> pNat B -> paLT B (x_at F J) ->
+  pAdd (bk_sum F I) A = pAdd (bk_sum F J) B -> I = J /\ A = B $;
+theorem bk_nUniq (L J N: class): $ bk_chain L J N -> bk_n L J = N $;
+theorem bk_nodeZero (L J: class): $ bk_node L J mz = bk_body L J $;
+theorem bk_nodeSucc (L J M: class) (f a k: set): $ pNat M -> bk_node L J M = ir_op f a k -> bk_node L J (ms M) = k $;
+theorem bk_sizeK1 (L J M: class) (f a k: set) {l v s: set}: $ bk_node L J M = ir_op f a k ->
+  (E. l f = ir_fConst1 l \/ E. l f = ir_fConst64 l \/ E. v E. s f = ir_fAddr v s) -> bk_size L J M = u1 $;
+theorem bk_sizeK3 (L J M: class) (f a k: set): $ bk_node L J M = ir_op f a k -> (f = ir_fAdd64 \/ f = ir_fSub64) ->
+  bk_size L J M = Tb1 u1 $;
+theorem bk_sizeK5 (L J M: class) (a k: set): $ bk_node L J M = ir_op ir_fEq64 a k -> bk_size L J M = Tb1 u2 $;
+theorem bk_sizeExit (L J M: class) (x: set): $ bk_node L J M = ir_exit x -> bk_size L J M = Tb1 u1 $;
+theorem bk_sizeJmp (L J M: class) (x a: set): $ bk_node L J M = ir_jmp x a -> bk_size L J M = bk_jsz a $;
+theorem bk_sizeBr (L J M: class) (x x1 a1 x2 a2: set): $ bk_node L J M = ir_br x (ir_jmp x1 a1) (ir_jmp x2 a2) ->
+  bk_size L J M = pAdd u2 (pAdd (bk_jsz a1) (bk_jsz a2)) $;
+theorem bk_sizePos (L: class) (j m: set): $ bk_src L -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) m ->
+  pNat (bk_size L j m) /\ paLT mz (bk_size L j m) $;
+theorem bk_szAt (L J M: class): $ x_at (bk_szG L J) M = bk_size L J M $;
+theorem bk_bszAt (L J: class): $ x_at (bk_bszG L) J = bk_bsz L J $;
+theorem bk_insFun (L J M Q E F: class): $ bk_ins L J M Q E -> bk_ins L J M Q F -> E = F $;
+theorem bk_EAt (L E: class) (j m q: set): $ bk_src L -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) m ->
+  word_below (bk_size L j m) q -> bk_ins L j m q E -> x_at (bk_E L) (bk_idx L j m q) = E $;
+theorem bk_idxLt (L: class) (j m q: set): $ bk_src L -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) m ->
+  word_below (bk_size L j m) q -> pNat (bk_idx L j m q) /\ paLT (bk_idx L j m q) (bk_total L) $;
+theorem bk_idxStep (L J M Q: class): $ pNat (bk_bs L J) -> pNat (bk_no L J M) -> pNat Q ->
+  bk_idx L J M (ms Q) = ms (bk_idx L J M Q) $;
+theorem bk_idxNode (L: class) (j m q: set): $ bk_src L -> word_below (bk_nb L) j -> word_below (bk_n L j) m ->
+  ms q = bk_size L j m -> ms (bk_idx L j m q) = bk_idx L j (ms m) mz $;
+theorem bk_idxPlus (L: class) (j m q d: set): $ bk_src L -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) m ->
+  pNat q -> pNat d -> bk_idx L j m (pAdd q d) = pAdd (bk_idx L j m q) d $;
+theorem bk_idxStart (L J: class): $ bk_idx L J mz mz = bk_bs L J $;

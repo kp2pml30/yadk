@@ -1,0 +1,39 @@
+import "../R3.4a/a64fwdCong.mm1";
+import "../R3.4a/a64fwdWrite.mm1";
+import "../R3.4a/a64fwdBank.mm1";
+
+-- Choose zero for the unconstrained arithmetic flags, without requiring a particular old RFLAGS.
+def n1f_bank (R J V: class): class = $ x_put (x_put R x_flags mz) J V $;
+pub theorem n1f_bankSet (R J V: class) (r: $ ir_isSet R $) (j: $ pNat J $) (v: $ pNat V $): $ ir_isSet (n1f_bank R J V) $ =
+  '(a64f_bankSet (a64f_bankSet r (xi_natSet tu10) (xi_natSet pZeroNat)) (xi_natSet j) (xi_natSet v));
+theorem n1f_dstNe (J: class) (lt: $ paLT J u10 $): $ ~ x_flags = J $ =
+  '(mt (mpbird (Lsyl word_ltCongL Lid) (La1i lt)) (ordIrrefl tu10));
+theorem n1f_arith (R J V: class) (j: $ pNat J $) (lt: $ paLT J u10 $) (v: $ pNat V $): $ a64_arith R (n1f_bank R J V) J V $ =
+  (let ([jf '(n1f_dstNe lt)] [nf (bkM-nat 16)])
+    (fresh '(iani (iani (bankValue j v) (mpbir (hWordCong (Teqtr (bkK_movO ,nf (x_putMove j v) ,jf) (bankValue ,nf pZeroNat)))
+      (iani pZeroNat word_m64Positive))) (!! ax_gen k @ exp @ mEqTrd (Lsyl x_putFrame anl) (Lsyl x_putFrame anr)))));
+do {
+  (xic-lemma! 'a64_arith #undef 'a64f_arS #undef #undef)
+  (def (n1f-oct k rule np) (a64f-oct k (list rule np)))
+  (def (n1f-rr form op last) (def g '(bkMe_hiLo ng lg)) (def h '(bkMe_hiLo nh lh))
+    (def vals '((bk_hi G) (bk_lo G) (bk_hi H) (bk_lo H)))
+    (def sets '((xi_natSet bkMe_hiNat) (xi_natSet bkMe_loNat) (xi_natSet bkMe_hiNat) (xi_natSet bkMe_loNat)))
+    (a64f-ex form vals sets (list 'iani (list 'iani (list 'ax_mp g 'anl) (list 'ax_mp h 'anl))
+      (list 'iani (list 'iani (n1f-oct 0 'bkMe_e3At0 '(bkMe_rexNat bkMe_hiNat bkMe_hiNat)) (n1f-oct 1 'bkMe_e3At1 (bkM-nat op)))
+        (list 'iani (n1f-oct 2 'bkMe_e3At2 '(bkMe_modrmNat bkMe_loNat bkMe_loNat)) (list 'iani 'mEqId last))))))
+  (def (n1f-g) '(La1i (ax_mp (bkMe_hiLo ng lg) anr)))
+  (def (n1f-h) '(La1i (ax_mp (bkMe_hiLo nh lh) anr)))
+};
+pub theorem n1f_movR (M P R G H: class) (slot: $ bk_slot M P (bk_eMovR G H) $) (ng: $ pNat G $) (lg: $ paLT G u10 $)
+  (nh: $ pNat H $) (lh: $ paLT H u10 $) (nv: $ pNat (x_reg R G) $): $ a64_ins M P R (pAdd P (Tb1 u1)) (x_put R H (x_reg R G)) M $ =
+  (fresh '(orl (iani mEqId (orl (orr ,(n1f-rr 'a64_movR 137 '(mpbir (ax_mp tru (bkM_effD sem_ceqidd sem_ceqidd ,(n1f-h) (Lsyl x_atCong ,(n1f-g)))) (x_putMove nh nv))))))));
+pub theorem n1f_add (M P R G H: class) (slot: $ bk_slot M P (bk_eAdd G H) $) (ng: $ pNat G $) (lg: $ paLT G u10 $)
+  (nh: $ pNat H $) (lh: $ paLT H u10 $): $ a64_ins M P R (pAdd P (Tb1 u1)) (n1f_bank R H (a64_wrap (pAdd (x_reg R H) (x_reg R G)))) M $ =
+  (fresh '(orl (iani mEqId (orr (orl (orl ,(n1f-rr 'a64_add 1 '(mpbir (ax_mp tru (bkM_arithD sem_ceqidd sem_ceqidd ,(n1f-h)
+    (Lsyl bkM_wrapCong (Taddeqd (Lsyl x_atCong ,(n1f-h)) (Lsyl x_atCong ,(n1f-g)))))) (n1f_arith nh lh pTheNat)))))))));
+pub theorem n1f_subValue (M P R G H V: class) (slot: $ bk_slot M P (bk_eSub G H) $) (ng: $ pNat G $) (lg: $ paLT G u10 $)
+  (nh: $ pNat H $) (lh: $ paLT H u10 $) (wv: $ x_word V $) (sum: $ a64_wrap (pAdd (x_reg R G) V) = a64_wrap (x_reg R H) $):
+  $ a64_ins M P R (pAdd P (Tb1 u1)) (n1f_bank R H V) M $ =
+  (let ([out '(mEqTrd (Lsyl x_atCong ,(n1f-h)) (La1i (bankValue nh (ax_mp wv anl))))])
+    (fresh '(orl (iani mEqId (orr (orl (orr ,(n1f-rr 'a64_sub 41 '(iani (mpbir (ax_mp tru (bkM_arithD sem_ceqidd sem_ceqidd ,(n1f-h) ,out)) (n1f_arith nh lh (ax_mp wv anl)))
+      (iani (mpbir (hWordCong (ax_mp tru ,out)) wv) (ax_mp tru (mEqTrd (Lsyl bkM_wrapCong (Taddeqd (Lsyl x_atCong ,(n1f-g)) ,out)) (mEqTrd (La1i sum) (opsSym (Lsyl bkM_wrapCong (Lsyl x_atCong ,(n1f-h)))))))))))))))));
