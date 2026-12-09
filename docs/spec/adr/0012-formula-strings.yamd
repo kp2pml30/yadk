@@ -3,7 +3,7 @@
 
 #section{ADR12: Formulas Are String Literals}::
 
-Accepted, 2026-12-09. Concerns #doc-ref("yair")
+Accepted, 2026-12-09; ADR12.5 to ADR12.8 and ADR12.12 superseded by ADR16. Concerns #doc-ref("yair")
 
 #section{Context}
 	#list(style: "-")

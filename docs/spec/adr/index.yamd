@@ -22,3 +22,4 @@ after acceptance except for its status; a later decision that changes it gets a 
 	0013-frontend-tiers.yamd
 	0014-refinements-are-predicates.yamd
 	0015-lowering-levels.yamd
+	0016-raw-string-formulas.yamd

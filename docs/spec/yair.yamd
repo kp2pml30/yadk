@@ -65,7 +65,7 @@ The core language: frontends compile into it, backends compile it into machine c
 
 #section{Syntax}
 	#list(style: "-")
-		#item: #strong{Y3.1} S-expressions, #code{--} comments, formulas are string literals (ADR12)
+		#item: #strong{Y3.1} S-expressions, #code{--} comments; a formula is a raw string #code{#"..."}, which has no escapes and ends at the next #code{"} (ADR16)
 		#item
 			#strong{Y3.2} Inside a formula
 			#list(style: "-")
@@ -73,7 +73,7 @@ The core language: frontends compile into it, backends compile it into machine c
 				#item: a name of a memory handle is the content of the memory it names at this program point (YD16)
 				#item: a name of a table handle is the content of that table, likewise
 				#item: everything else is MM0 notation of the logic library; the notation in this file is illustrative until R0.2
-				#item: conjunction is #code{∧}, disjunction #code{∨}; a formula contains neither #code{\} nor #code{"}
+				#item: conjunction is #code{/\}, disjunction #code{\/}; a formula does not contain #code{"}
 		#item
 			#strong{Y3.3} A name is an MM0 identifier: a letter or #code{_}, then letters, digits and #code{_}; it is used
 			in MM0 as written (ADR10)
@@ -98,7 +98,7 @@ The core language: frontends compile into it, backends compile it into machine c
 		(block name
 			((x (bv 64)) ...)
 			(ghost (j nat) ...)
-			(pre "...")
+			(pre #"...")
 			op ...
 			terminator)
 
@@ -141,11 +141,11 @@ The core language: frontends compile into it, backends compile it into machine c
 			#list(style: "-")
 				#item: obligation: #code{writable m a k}
 		#item
-			#strong{Y6.5} #code{(assume "P")}: no obligation; UB when #code{P} is false; the only source of UB in a checked
+			#strong{Y6.5} #code{(assume #"P")}: no obligation; UB when #code{P} is false; the only source of UB in a checked
 			program
-		#item: #strong{Y6.6} #code{(have "P" thm)}: no effect; obligation #code{P}, kept as a hypothesis
+		#item: #strong{Y6.6} #code{(have #"P" thm)}: no effect; obligation #code{P}, kept as a hypothesis
 		#item
-			#strong{Y6.7} #code{(choose n "x => P" thm)}: any word #code{x} of #code{n} bits satisfying #code{P}; the only
+			#strong{Y6.7} #code{(choose n #"x => P" thm)}: any word #code{x} of #code{n} bits satisfying #code{P}; the only
 			source of nondeterminism in the core
 			#list(style: "-")
 				#item: obligation: #code{∃ x, P}
@@ -297,7 +297,7 @@ The core language: frontends compile into it, backends compile it into machine c
 		(block sum
 			((p (bv 64)) (n (bv 64)) (acc (bv 64)) (ret (code (bv 64))))
 			(ghost)
-			(pre "readable heap p n ∧ code ret (r => true)")
+			(pre #"readable heap p n /\ code ret (r => true)")
 			(let zero (const 64 0))
 			(let done (int_eq n zero))
 			(branch done
@@ -313,9 +313,9 @@ The core language: frontends compile into it, backends compile it into machine c
 					(jump sum (p2 n2 acc2 ret) () sum_step))))
 
 	#list(style: "-")
-		#item: #code{sum_load}: #code{pre ∧ done = 0 -> readable heap p 1}
-		#item: #code{sum_step}: #code{pre ∧ done = 0 -> readable heap p2 n2 ∧ code ret (r => true)}
-		#item: #code{sum_done}: #code{pre ∧ done = 1 -> code ret (r => true)}
+		#item: #code{sum_load}: #code{pre /\ done = 0 -> readable heap p 1}
+		#item: #code{sum_step}: #code{pre /\ done = 0 -> readable heap p2 n2 /\ code ret (r => true)}
+		#item: #code{sum_done}: #code{pre /\ done = 1 -> code ret (r => true)}
 
 #section{Backends}
 	#list(style: "-")
