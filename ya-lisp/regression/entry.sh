@@ -193,6 +193,63 @@ check store-ref-stale 0 '0' '(import (ya store) (ya store reference))
 		(debug-print (lets ((k x as ((store-view S) st3 n))) x))
 		0))'
 
+# both NAME STATUS PATTERN BODY: the same body and outcome on the C store and the reference
+both() {
+	local name=$1 status=$2 pattern=$3 body=$4 S
+	for S in '(sys-store sys)' reference-store; do
+		check "both-$name" "$status" "$pattern" "(import (ya store) (ya store reference))
+(define (main sys)
+	(lets ((S $S) (st ((store-start S))))
+		$body
+		0))"
+	done
+}
+both kind-fixnum 1 'error: store-lvar: argument 2 is not a fixnum: -1' '((store-lvar S) st -1)'
+both define-twice 1 'error: store-define: a head defined already: 5' \
+	'(lets ((x st ((store-lvar S) st 0)) (st ((store-define S) st 5 x))) ((store-define S) st 5 x))'
+both define-meta 1 'error: store-define: a definition with a metavariable: *' \
+	'(lets ((m st ((store-fresh S) st)) (t st ((store-app S) st 2 (list m)))) ((store-define S) st 5 t))'
+# definitions stay acyclic: 5(x) := 5(x) and 5 := 6, 6 := 5 never reach unify
+both define-self 1 'error: store-define: a definition that mentions its head: 5' \
+	'(lets ((f st ((store-formal S) st 0)) (b st ((store-app S) st 2 (list f))) (b st ((store-app S) st 5 (list b))))
+		((store-define S) st 5 b))'
+both define-cycle 1 'error: store-define: a head an earlier definition mentions: 6' \
+	'(lets ((x st ((store-app S) st 6 #n)) (st ((store-define S) st 5 x)) (y st ((store-app S) st 5 #n)))
+		((store-define S) st 6 y))'
+both define-dag 0 '#true' \
+	'(lets ((c st ((store-app S) st 1 #n)) (st ((store-define S) st 5 c)) (y st ((store-app S) st 5 #n))
+			(st ((store-define S) st 6 y)) (z st ((store-app S) st 6 #n)) (r st ((store-unify S) st z c)))
+		(debug-print r))'
+# a formal anywhere in an argument, also under an app a metavariable would take
+both formal-nested 1 'error: store-unify: a formal outside a template: *' \
+	'(lets ((m st ((store-fresh S) st)) (f st ((store-formal S) st 0)) (t st ((store-app S) st 3 (list f))))
+		((store-unify S) st m t))'
+both dead-mark 1 'error: store-rollback: not a live checkpoint: *' \
+	'(lets ((k st ((store-checkpoint S) st)) (st ((store-commit S) st k))) ((store-rollback S) st k))'
+both default-fuel 0 '(0 0 0 0) 4294967296' \
+	'(debug-print ((store-stats S) st) " " (expt 2 32))'
+
+# app, lvar, formal, instance and resolve return a new state, and the old one is dead in C
+for call in '((store-app S) st 1 #n)' '((store-lvar S) st 0)' '((store-formal S) st 0)' \
+	'((store-instance S) st c #n)' '((store-resolve S) st c)'; do
+	store reuse 1 "error: store-app: a stale or foreign state: #<userdata>" \
+		"(lets ((c st ((store-app S) st 1 #n)) (x st2 $call)) ((store-app S) st 2 #n))"
+done
+
+# Term epochs: a handle stays dead after 65,536 truncating rollbacks, and the store refuses the
+# rollback that would wrap them at 2^18
+store epoch-dead 1 'error: store-view: a term a rollback or start removed: #<userdata>' \
+	'(lets ((k st ((store-checkpoint S) st)) (t st ((store-lvar S) st 0)) (st ((store-rollback S) st k)))
+		(let loop ((i 0) (st st))
+			(if (< i 65536)
+				(lets ((k st ((store-checkpoint S) st)) (x st ((store-lvar S) st 1)))
+					(loop (+ i 1) ((store-rollback S) st k)))
+				(lets ((u st ((store-app S) st 7 #n))) ((store-view S) st t)))))'
+store epoch-limit 1 'error: store-rollback: the epochs of term handles are used up: 262143' \
+	'(let loop ((st st))
+		(lets ((k st ((store-checkpoint S) st)) (x st ((store-lvar S) st 1)))
+			(loop ((store-rollback S) st k))))'
+
 # Effectful and compiler libraries cannot be imported, also with their sources at hand
 for lib in '(owl io)' '(owl sys)' '(owl syscall)' '(owl runtime)' '(owl load)' '(owl eval)' '(owl fasl)' '(owl port)'; do
 	check import 1 "*I didn't have or find library $lib*" "(import $lib) (define (main sys) 0)"

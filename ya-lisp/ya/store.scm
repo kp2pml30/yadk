@@ -8,8 +8,9 @@ the C store, which `main` gets as `(sys-store sys)`, and the reference of
 a store as a parameter runs on either.
 
 A store is a record of procedures, called as `((store-unify s) st a b)`. Each
-takes a state `st`; those that change it return a new one, and only the newest
-may be used: the C store rejects an older one, the reference cannot tell.
+takes a state `st`; those that may change it or add a term return a new one,
+and only the newest may be used: the C store rejects an older one, the
+reference cannot tell, and reusing one there may alias terms.
 
 A term is the same value for the same term (`eq?`, an ff key). It is one of
 
@@ -28,14 +29,18 @@ A term is the same value for the same term (`eq?`, an ff key). It is one of
 (instance st t terms) → t st  formal i replaced by the i-th of terms
 (resolve st t) → t st         bound metavariables replaced, recursively
 (define st head t) → st       an app of head unfolds to t with its arguments as the formals
-(fresh st) → meta st
+(fresh st) → meta st          at most 2^24 metavariables
 (unify st a b) → result st    #true, or (clash x y), (occurs meta t) or (fuel)
 (checkpoint st) → mark st
 (rollback st mark) → st       what was made since mark is gone, mark and later marks too
 (commit st mark) → st         mark and later marks dropped, the changes kept
-(set-fuel st n) → st          unify may take n more steps
+(set-fuel st n) → st          unify may take n more steps; start sets 2^32
 (stats st) → (steps unfolds metas terms)
 ```
+
+Definitions are acyclic, so unfolding ends: `define` rejects a body that
+mentions its own head, and a head that an earlier body mentions. `unify`
+rejects arguments with a formal anywhere in them.
 
 `unify` keeps a stack of pairs, starting with `(a b)`. It takes a step per pair
 popped: out of fuel, it fails; it dereferences both sides; equal sides are
@@ -44,7 +49,9 @@ side unless it occurs there; apps with the same head and arity push their
 argument pairs to go left to right; otherwise the side whose head was defined
 later unfolds, or the side that has a definition; otherwise the pair clashes.
 On failure the bindings are as before the call; terms made by unfolding stay,
-the fuel spent stays spent, and `x`, `y` are the pair that failed.
+the fuel spent stays spent, and `x`, `y` are the pair that failed. Apps with
+the same head never unfold, even when their arguments clash and the head is a
+definition, as in mm0-rs; a caller that wants more unfolds itself.
 |#
 
 (define-library (ya store)
@@ -104,25 +111,26 @@ the fuel spent stays spent, and `x`, `y` are the pair that failed.
 						(view (fn 'store-view)) (instance (fn 'store-instance)) (resolve (fn 'store-resolve))
 						(fresh (fn 'store-fresh)) (unify (fn 'store-unify)) (checkpoint (fn 'store-checkpoint))
 						(set-fuel (fn 'store-set-fuel)) (stats (fn 'store-stats)))
+				(define (split r) (values (car r) (cdr r)))
 				(make-store
 					(fn 'store-start)
-					(λ (st head args) (values (app st head args) st))
-					(λ (st i) (values (lvar st i) st))
-					(λ (st i) (values (formal st i) st))
+					(λ (st head args) (split (app st head args)))
+					(λ (st i) (split (lvar st i)))
+					(λ (st i) (split (formal st i)))
 					(λ (st t)
 						(let ((v (view st t)))
 							(values (list-ref kinds (car v)) (cadr v) (cddr v))))
 					(fn 'store-deref)
-					(λ (st t args) (values (instance st t args) st))
-					(λ (st t) (values (resolve st t) st))
+					(λ (st t args) (split (instance st t args)))
+					(λ (st t) (split (resolve st t)))
 					(fn 'store-define)
-					(λ (st) (let ((r (fresh st))) (values (car r) (cdr r))))
+					(λ (st) (split (fresh st)))
 					(λ (st a b)
 						(let ((r (unify st a b)))
 							(values
 								(if (eq? (car r) #true) #true (cons (list-ref failures (caar r)) (cdar r)))
 								(cdr r))))
-					(λ (st) (let ((r (checkpoint st))) (values (car r) (cdr r))))
+					(λ (st) (split (checkpoint st)))
 					(fn 'store-rollback)
 					(fn 'store-commit)
 					(λ (st n)

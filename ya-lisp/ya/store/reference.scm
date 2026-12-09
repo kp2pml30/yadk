@@ -48,8 +48,10 @@ old value.
 		# as the C store takes heads and indices
 		(define (index? x) (and (fixnum? x) (<= 0 x)))
 
+		(define max-metas 16777216)
+
 		(define (start)
-			(tuple empty 0 empty 0 empty empty 0 #n 0 #false 0 0))
+			(tuple empty 0 empty 0 empty empty 0 #n 0 4294967296 0 0))
 
 		# term → #(kind head-or-index args flags)
 		(define (node st x)
@@ -153,18 +155,35 @@ old value.
 			(lets ((r memo st (res t empty st)))
 				(values r st)))
 
+		# whether head occurs in t
+		(define (mentions? st t h)
+			(let loop ((todo (list t)) (seen empty))
+				(if (null? todo)
+					#false
+					(lets ((x (car todo)) (n (node st x)))
+						(cond
+							((or (not (eq? (kind n) app)) (get seen x #false)) (loop (cdr todo) seen))
+							((eq? (head n) h) #true)
+							(else (loop (append (args n) (cdr todo)) (put seen x #true))))))))
+
 		(define (define-head st h body)
 			(cond
 				((not (index? h)) (error "store-define: argument 2 is not a fixnum:" h))
 				((get (field st 'defs) h #false) (error "store-define: a head defined already:" h))
 				((has? (node st body) has-meta) (error "store-define: a definition with a metavariable:" body))
+				((mentions? st body h) (error "store-define: a definition that mentions its head:" h))
+				((ff-fold (λ (found k d) (or found (mentions? st (cdr d) h))) #false (field st 'defs))
+					(error "store-define: a head an earlier definition mentions:" h))
 				(else
 					(let ((nd (+ (field st 'ndefs) 1)))
 						(put-field (put-field st 'ndefs nd) 'defs (put (field st 'defs) h (cons nd body)))))))
 
 		(define (fresh st)
-			(lets ((i (field st 'metas)) (x st (mknode st meta i #n)))
-				(values x (put-field st 'metas (+ i 1)))))
+			(let ((i (field st 'metas)))
+				(if (= i max-metas)
+					(error "store-fresh: more than 16777216 metavariables:" st)
+					(lets ((x st (mknode st meta i #n)))
+						(values x (put-field st 'metas (+ i 1)))))))
 
 		(define (occurs? st v y)
 			(let loop ((todo (list y)) (seen empty))
@@ -195,12 +214,11 @@ old value.
 				(values r st)))
 
 		(define (spend st)
-			(let ((fuel (field st 'fuel)))
-				(put-field (if fuel (put-field st 'fuel (- fuel 1)) st) 'steps (+ (field st 'steps) 1))))
+			(put-field (put-field st 'fuel (- (field st 'fuel) 1)) 'steps (+ (field st 'steps) 1)))
 
 		(define (unify st0 a b)
-			(node st0 a)
-			(node st0 b)
+			(if (has? (node st0 a) has-formal) (error "store-unify: a formal outside a template:" a))
+			(if (has? (node st0 b) has-formal) (error "store-unify: a formal outside a template:" b))
 			(let loop ((todo (list (cons a b))) (st st0))
 				(define (fail why st) (values why (put-field st 'binds (field st0 'binds))))
 				(cond
@@ -215,8 +233,6 @@ old value.
 								(loop todo st)
 								(lets ((p (node st x)) (q (node st y)))
 									(cond
-										((eq? (kind p) formal) (error "store-unify: a formal outside a template:" x))
-										((eq? (kind q) formal) (error "store-unify: a formal outside a template:" y))
 										((eq? (kind p) meta)
 											(if (occurs? st x y) (fail (list 'occurs x y) st) (loop todo (bind st x y))))
 										((eq? (kind q) meta)

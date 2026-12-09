@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The E8.4 gate: ya-lisp's own gate (VM, entry with the C store's errors, fixed point, tests), the
 # prototype's 120-goal workload on the C store against the prototype's totals, the same goals on
-# the C store and the reference in lockstep, split over processes, and randomized small cases
+# the C store and the reference in lockstep, split over processes, randomized small cases, and
+# the C store's metavariable limit
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -42,4 +43,13 @@ cat "$scratch"/both-*.log | awk -v goals="$goals" '
 echo "store: workload took $((SECONDS - start)) s"
 
 "$lisp" ya-elab/store/cases.scm 2000 20261210
+
+# metavariable indices are fixnums: the 2^24th is the last
+code=0
+"$lisp" ya-elab/store/metas.scm 2>"$scratch/metas.err" || code=$?
+[[ $code == 1 && $(<"$scratch/metas.err") == $'the 2^24th metavariable: (0 0 16777216 16777216)\nerror: store-fresh: more than 16777216 metavariables: #<userdata>' ]] || {
+	echo "metas: $code" >&2
+	cat "$scratch/metas.err" >&2
+	exit 1
+}
 echo OK

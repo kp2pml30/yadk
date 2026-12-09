@@ -1,8 +1,9 @@
 /* The term store: hash-consed terms, metavariables bound with an undo trail, checkpoints, and
    unification with definition unfolding, as (ya store) describes it to Lisp. One store per
    process; store-start empties it. A state token names the store's current state: every call
-   checks it and each call that changes the state returns a new one. A term handle carries its
-   node and the node's epoch, so a handle to a node a rollback removed is rejected */
+   checks it and each call that may change the state, or add a term, returns a new one. A term
+   handle carries its node and the node's epoch, so a handle to a node a rollback removed is
+   rejected */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,13 +20,22 @@ enum { CLASH = 1, OCCURS, FUEL };
 
 #define MAXARGS              255
 #define MAXDEPTH             10000 /* of the recursion in instance and resolve */
-#define MAXNODES             0xFFFFFFF0u
+#define MAXMETAS             ((uint32_t)FMAX + 1) /* their indices are fixnums */
+#define START_FUEL           ((uint64_t)1 << 32)
+/* a term handle's payload: the epoch above the node; the hash table, kept at most half full,
+   then has at most 2^31 entries */
+#define NODE_BITS            30
+#define EPOCH_BITS           (48 - NODE_BITS)
+#ifndef MAXNODES
+#define MAXNODES             (((uint32_t)1 << NODE_BITS) - 1)
+#endif
+_Static_assert(MAXNODES < (uint32_t)1 << NODE_BITS, "a node index fits its bits in a handle");
 
 typedef struct {
    uint32_t head; /* APP: the head, else the index */
    uint32_t args; /* APP: the first argument in args */
-   uint16_t nargs, epoch;
-   byte kind, flags;
+   uint32_t epoch;
+   byte nargs, kind, flags;
 } Node;
 
 typedef struct { Id term, binding; } Meta;
@@ -45,7 +55,7 @@ static uint32_t *memo_at, *memo; /* per call memo: memo[n] holds while memo_at[n
 
 static uint32_t nn, na, nm, nt, nd, nmk, ns, table_mask, stamp;
 static uint32_t cap_nodes, cap_args, cap_metas, cap_trail, cap_defs, cap_def_of, cap_marks, cap_stack, cap_memo;
-static uint16_t epoch;
+static uint32_t epoch; /* below 2^EPOCH_BITS: one more truncation is refused */
 static word generation, serials;
 static uint64_t fuel, steps, unfolds;
 
@@ -143,7 +153,7 @@ static Id mknode(byte kind, uint32_t head, const Id *a, uint32_t n) {
    }
    args = grow(args, &cap_args, (uint64_t)na + n, sizeof *args);
    memcpy(args + na, a, n * sizeof *a);
-   nodes[++nn] = (Node){ head, na, n, epoch, kind, flags };
+   nodes[++nn] = (Node){ head, na, epoch, n, kind, flags };
    na += n;
    if (2 * (uint64_t)nn > table_mask)
       rehash();
@@ -152,27 +162,33 @@ static Id mknode(byte kind, uint32_t head, const Id *a, uint32_t n) {
    return nn;
 }
 
+/* a new epoch, so handles to removed nodes die; 0 when they are used up, as a wrapped epoch
+   would revive old handles */
+static int next_epoch(void) {
+   if (epoch + 1 == (uint32_t)1 << EPOCH_BITS)
+      return ext_fail("the epochs of term handles are used up", F(epoch)), 0;
+   epoch++;
+   return 1;
+}
+
 /* remove the nodes past n, newest first */
 static void truncate_nodes(uint32_t n, uint32_t nargs) {
-   if (nn == n)
-      return;
    while (nn > n)
       table_del(nn--);
    na = nargs;
-   epoch++;
 }
 
 /*** Handles ***/
 
 static word term(Id x) {
-   return make_ud(TAG_TERM, (word)nodes[x].epoch << 32 | x);
+   return make_ud(TAG_TERM, (word)nodes[x].epoch << NODE_BITS | x);
 }
 
 /* the node of a term handle, or 0 */
 static Id node_of(word t) {
    word p = ud_payload(t);
-   Id x = (Id)p;
-   return udp(t, TAG_TERM) && x && x <= nn && nodes[x].epoch == p >> 32 ? x : 0;
+   Id x = p & (((word)1 << NODE_BITS) - 1);
+   return udp(t, TAG_TERM) && x && x <= nn && nodes[x].epoch == p >> NODE_BITS ? x : 0;
 }
 
 static word token(void) {
@@ -330,10 +346,7 @@ static int unify(Id a, Id b, Id *cx, Id *cy) {
       if (x == y)
          continue;
       Node p = nodes[x], q = nodes[y];
-      if (p.kind == FORMAL || q.kind == FORMAL) {
-         ext_fail("a formal outside a template", term(p.kind == FORMAL ? x : y));
-         fail = -1;
-      } else if (p.kind == META) {
+      if (p.kind == META) {
          fail = bind(x, y) ? 0 : OCCURS;
       } else if (q.kind == META) {
          fail = bind(y, x) ? 0 : OCCURS, u = x, x = y, y = u;
@@ -374,6 +387,8 @@ static int unify(Id a, Id b, Id *cx, Id *cy) {
 /* () → state, the store emptied */
 static word f_start(const word *a) {
    (void)a;
+   if (!next_epoch())
+      return 0;
    nn = na = nm = nt = nd = nmk = 0;
    if (table)
       memset(table, 0, (table_mask + 1) * sizeof *table);
@@ -381,13 +396,17 @@ static word f_start(const word *a) {
       rehash();
    if (def_of)
       memset(def_of, 0, cap_def_of * sizeof *def_of);
-   epoch++;
-   fuel = UINT64_MAX;
+   fuel = START_FUEL;
    steps = unfolds = 0;
    return next();
 }
 
-/* state head (term ...) → term */
+/* a call that may add terms returns its result with a new state */
+static word with_state(word x) {
+   return pair(x, next());
+}
+
+/* state head (term ...) → (term . state) */
 static word f_app(const word *a) {
    uint32_t base = ns;
    CHECK_STATE(a[0]);
@@ -396,17 +415,17 @@ static word f_app(const word *a) {
       return ns = base, 0;
    Id x = mknode(APP, immval(a[1]), stack + base, n);
    ns = base;
-   return term(x);
+   return with_state(term(x));
 }
 
 static word f_lvar(const word *a) {
    CHECK_STATE(a[0]);
-   return term(mknode(LVAR, immval(a[1]), NULL, 0));
+   return with_state(term(mknode(LVAR, immval(a[1]), NULL, 0)));
 }
 
 static word f_formal(const word *a) {
    CHECK_STATE(a[0]);
-   return term(mknode(FORMAL, immval(a[1]), NULL, 0));
+   return with_state(term(mknode(FORMAL, immval(a[1]), NULL, 0)));
 }
 
 /* state term → (kind head-or-index term ...) */
@@ -427,7 +446,7 @@ static word f_deref(const word *a) {
    return term(deref(x));
 }
 
-/* state template (term ...) → term */
+/* state template (term ...) → (term . state) */
 static word f_instance(const word *a) {
    Id x, v[MAXARGS];
    uint32_t base = ns;
@@ -439,7 +458,7 @@ static word f_instance(const word *a) {
    memcpy(v, stack + base, n * sizeof *v);
    ns = base;
    x = instance_of(x, v, n);
-   return x ? term(x) : 0;
+   return x ? with_state(term(x)) : 0;
 }
 
 static word f_resolve(const word *a) {
@@ -449,10 +468,30 @@ static word f_resolve(const word *a) {
    if (!++stamp)
       memset(memo_at, 0, cap_nodes * sizeof *memo_at), stamp = 1;
    x = resolve(x, 0);
-   return x ? term(x) : 0;
+   return x ? with_state(term(x)) : 0;
 }
 
-/* state head body → state */
+/* whether head occurs in t */
+static int mentions(Id t, uint32_t head) {
+   uint32_t base = ns;
+   push(t);
+   while (ns > base) {
+      Id x = stack[--ns];
+      if (nodes[x].kind != APP || memo_at[x] == stamp)
+         continue;
+      if (nodes[x].head == head) {
+         ns = base;
+         return 1;
+      }
+      memo_at[x] = stamp;
+      for (uint32_t i = 0; i < nodes[x].nargs; i++)
+         push(args[nodes[x].args + i]);
+   }
+   return 0;
+}
+
+/* state head body → state; definitions stay acyclic, so unfolding ends: a body mentions neither
+   its head nor a head defined later */
 static word f_define(const word *a) {
    Id x;
    uint32_t head = immval(a[1]);
@@ -462,6 +501,13 @@ static word f_define(const word *a) {
       return ext_fail("a head defined already", a[1]);
    if (nodes[x].flags & HAS_META)
       return ext_fail("a definition with a metavariable", a[2]);
+   if (!++stamp)
+      memset(memo_at, 0, cap_nodes * sizeof *memo_at), stamp = 1;
+   if (mentions(x, head))
+      return ext_fail("a definition that mentions its head", a[1]);
+   for (uint32_t i = 0; i < nd; i++)
+      if (mentions(defs[i].body, head))
+         return ext_fail("a head an earlier definition mentions", a[1]);
    if (head >= cap_def_of) {
       uint32_t old = cap_def_of;
       def_of = grow(def_of, &cap_def_of, (uint64_t)head + 1, sizeof *def_of);
@@ -476,6 +522,8 @@ static word f_define(const word *a) {
 /* state → (meta . state) */
 static word f_fresh(const word *a) {
    CHECK_STATE(a[0]);
+   if (nm == MAXMETAS)
+      return ext_fail("more than 16777216 metavariables", a[0]);
    metas = grow(metas, &cap_metas, (uint64_t)nm + 1, sizeof *metas);
    metas[nm] = (Meta){ 0, 0 };
    Id x = mknode(META, nm, NULL, 0);
@@ -489,6 +537,9 @@ static word f_unify(const word *a) {
    CHECK_STATE(a[0]);
    CHECK_TERM(x, a[1]);
    CHECK_TERM(y, a[2]);
+   for (int i = 1; i <= 2; i++)
+      if (nodes[i == 1 ? x : y].flags & HAS_FORMAL)
+         return ext_fail("a formal outside a template", a[i]);
    int fail = unify(x, y, &x, &y);
    if (fail < 0)
       return 0;
@@ -519,6 +570,8 @@ static word f_rollback(const word *a) {
    if (i < 0)
       return ext_fail("not a live checkpoint", a[1]);
    Mark k = marks[i];
+   if (k.nodes < nn && !next_epoch())
+      return 0;
    undo(k.trail);
    while (nd > k.defs)
       def_of[defs[--nd].head] = 0;
@@ -559,13 +612,13 @@ static word f_stats(const word *a) {
 const struct ext exts[] = {
    { "ext-describe", 1, { K_FIX }, 24, ext_describe },
    { "store-start", 0, { 0 }, 0, f_start },
-   { "store-app", 3, { STATE, K_FIX, K_LIST }, 0, f_app },
-   { "store-lvar", 2, { STATE, K_FIX }, 0, f_lvar },
-   { "store-formal", 2, { STATE, K_FIX }, 0, f_formal },
+   { "store-app", 3, { STATE, K_FIX, K_LIST }, 3, f_app },
+   { "store-lvar", 2, { STATE, K_FIX }, 3, f_lvar },
+   { "store-formal", 2, { STATE, K_FIX }, 3, f_formal },
    { "store-view", 2, { STATE, TERM }, VIEW_ROOM, f_view },
    { "store-deref", 2, { STATE, TERM }, 0, f_deref },
-   { "store-instance", 3, { STATE, TERM, K_LIST }, 0, f_instance },
-   { "store-resolve", 2, { STATE, TERM }, 0, f_resolve },
+   { "store-instance", 3, { STATE, TERM, K_LIST }, 3, f_instance },
+   { "store-resolve", 2, { STATE, TERM }, 3, f_resolve },
    { "store-define", 3, { STATE, K_FIX, TERM }, 0, f_define },
    { "store-fresh", 1, { STATE }, 3, f_fresh },
    { "store-unify", 3, { STATE, TERM, TERM }, 15, f_unify },

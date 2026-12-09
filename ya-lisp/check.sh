@@ -21,6 +21,11 @@ git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 	(cd .. && ya-lisp/bin/vm ya-lisp/fasl/init.fasl --bootstrap ya-lisp/ol.scm -o ya-lisp/fasl/fixpoint.fasl)
 	cmp fasl/init.fasl fasl/fixpoint.fasl
 	sh tests/run "$package/bin/ya-lisp"
+	# the store's node limit, made small
+	cc -std=c23 -O2 -DMAXNODES=4095 -o bin/vm-small c/ovm.c c/store.c
+	code=0
+	full=$(bin/vm-small fasl/init.fasl regression/store-full.scm 2>&1) || code=$?
+	[[ $code == 1 && $full == 'error: term store full' ]] || { echo "store-full: $code $full" >&2; exit 1; }
 )
 
 bash tools/tests/mkmm0-compare.sh
