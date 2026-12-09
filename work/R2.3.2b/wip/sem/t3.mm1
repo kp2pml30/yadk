@@ -1,7 +1,0 @@
-import "t1.mm1";
-do {
-  (display (pp (sem-body 'ir_den)))
-  (display (sem-body 'ir_ent))
-  (display (sem-body 'ir_dom))
-  (display (sem-body 'ir_machine))
-};

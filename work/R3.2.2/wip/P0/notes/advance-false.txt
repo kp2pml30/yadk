@@ -1,9 +1,0 @@
-bk_advance is false as stated: bk_addrEnv (inv.mm1) has no finiteness guard on i.
-For infinite i, pAdd n i = mz (zPlus needs finite 2nd arg), so pAdd (pAdd n i) u1 = u1.
-At M = u1, node 0 = addr v s: the premise holds for n = 0 and every infinite i, but bk_nth g i v is false (bk_drop needs a finite index).
-So addrEnv L j u1 g is unsatisfiable, and so is every bk_ph at node 1 of such a block; bk_advance with m = 0 has satisfiable hypotheses.
-Fix: add a `pNat i ->` (or `word_below M i ->`) guard to bk_addrEnv.
-
-Status (P0): bk_regOfSlot, bk_subUniq, bk_enterBlock proven in wip/P0/bk/flow.mm1. fwA_advance = bk_advance with the pNat-guarded addrEnv (fwA_addrG).
-bk_slotSeq: false under bk_src (wr_le64's 8th octet is wr_hi^7 X, unbounded for huge programs); lead approved hypothesis bk_ok L, proof in progress in P0s.
-Incident: the slotSeq fork used one python str.replace on its copy wip/P0/P0s/bk/flow.mm1 (rule 2).

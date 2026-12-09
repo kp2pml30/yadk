@@ -1,8 +1,0 @@
-import "laws/laws.mm0";
-import "powproof/proof.mm0";
-import "encoding/empty.mm0";
-theorem word_sumSafe (heap asum aret: set) (hne: $ ~ asum =s aret $):
-  $ ySafe (sumPc word_V heap asum aret) (sumD asum aret) (sumC word_V heap asum aret) $;
-theorem word_lawLtZero: $ wLawLtZero word_V c64 $;
-theorem word_sumNonvac {c: set} (heap asum aret: set) (hne: $ ~ asum =s aret $):
-  $ E. c c ec. sumCA word_V (sumPc word_V heap asum aret) (sumD asum aret) (yAt1 aret) heap asum $;

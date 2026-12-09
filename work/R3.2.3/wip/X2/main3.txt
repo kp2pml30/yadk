@@ -1,6 +1,0 @@
-Terminated                 timeout "${TMO:-900}" taskset -c "${MC_CPU:-0}" ../../tools/bin/mm0-rs compile -W "$@" "$d/R3.2.3/$m.mm1" "$d/out.mmb" > "$log" 2>&1
-FAILED x/main (rc 143), log logs/last.X2.x_main.log
-
-real	8m13.751s
-user	3m1.092s
-sys	0m10.201s

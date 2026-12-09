@@ -1,7 +1,0 @@
-import "irTsem.mm1";
-import "sumProg.mm1";
-
---| The recursive jump with three of four arguments fails validation
-pub theorem sum_arityRejected (heap asum aret: set): $ ~ ir_valid (sum_progArity heap asum aret) $ = '?;
---| The return jump passing a code value where `(bv 64)` is declared fails validation
-pub theorem sum_typeRejected (heap asum aret: set): $ ~ ir_valid (sum_progType heap asum aret) $ = '?;

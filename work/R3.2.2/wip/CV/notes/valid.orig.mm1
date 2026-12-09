@@ -1,4 +1,0 @@
-import "prog.mm1";
-
---| The listed blocks of `sum` pass the R2.3.2b type machine
-axiom sx_valid: $ ir_valid (bk_prog sx_L) $;

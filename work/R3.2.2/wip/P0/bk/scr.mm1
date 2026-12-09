@@ -1,3 +1,0 @@
-import "inv.mm1";
-theorem t1 (L: class) (j: set) {k: set}: $ word_below (bk_nb L) j -> E. k word_below (bk_nb L) k $ =
-  '(!! iex j);

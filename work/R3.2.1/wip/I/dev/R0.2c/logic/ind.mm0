@@ -1,9 +1,0 @@
-import "rules.mm0";
-import "../binders/binders.mm0";
-
-theorem interpInd {x y: set} (A: class) (P: wff x) (p0 pa: wff) (py ps: wff y)
-  (h0: $ x = mz -> (P <-> p0) $) (ha: $ x = A -> (P <-> pa) $) (hy: $ x = y -> (P <-> py) $) (hs: $ x = ms y -> (P <-> ps) $) (b: $ p0 $) (s: $ pNat y -> py -> ps $):
-  $ pNat A -> pa $;
-theorem interpIndD {x y: set} (G: wff) (A: class) (P: wff x) (p0 pa: wff) (py ps: wff y)
-  (h0: $ x = mz -> (P <-> p0) $) (ha: $ x = A -> (P <-> pa) $) (hy: $ x = y -> (P <-> py) $) (hs: $ x = ms y -> (P <-> ps) $) (b: $ G -> p0 $) (s: $ (G /\ pNat y) -> py -> ps $):
-  $ G -> pNat A -> pa $;
