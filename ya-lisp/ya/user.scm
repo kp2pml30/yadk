@@ -82,13 +82,13 @@ name and by value, so an alias of a primitive under another name goes too.
 
 		(define dropped
 			'(primops run set-ticker halt set-memory-limit get-memory-limit get-word-size
-				make-sys sys sys-prim raw create-type bind-code mkt-code opcode-arity-ok?))
+				make-sys sys sys-prim raw create-type opcode-arity-ok?))
 
 		# replaced or dropped wherever they are bound, under whatever name
 		(define raw-values
 			(list ref set listuple mkt bind object->list
 				run set-ticker halt set-memory-limit get-memory-limit get-word-size
-				make-sys sys sys-prim raw create-type bind-code mkt-code))
+				make-sys sys sys-prim raw create-type))
 
 		(define (guard-environment env)
 			(let ((none (list 'none)))

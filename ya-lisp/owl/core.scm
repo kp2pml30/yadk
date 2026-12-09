@@ -70,7 +70,6 @@
       object-size
       object->list
       len
-      bind-code mkt-code
 
       opcode-arity-ok?
 
@@ -575,24 +574,12 @@
             (bytes->bytecode
                (ilist 60 arity lst))))
 
-      # changing any of the below 3 primops is tricky. they have to be recognized by the primop-of of
-      # the repl which builds the one in which the new ones will be used, so any change usually takes
-      # 2 rebuilds.
-
-      # consider getting rid of bind later
-      (define bind
-         # (func '(2 32 4 5 24 5))
-         '__bind__
-         )
-      # this primop is the only one with variable input arity
-      (define mkt
-         '__mkt__
-         # (func '(4 23 3 4 5 6 7 24 7))
-         )
-
-      # what bind and mkt become: the compiler knows them by their bytes, which user code cannot forge
-      (define bind-code (func '(2 32 4 5 24 5)))
-      (define mkt-code (func '(4 23 3 4 5 6 7 24 7)))
+      # bind and mkt take a lambda and any number of fields, which a plain call cannot pass, so
+      # primop-of of (owl eval env) knows them by their bytes, which stay the same from one image to
+      # the next and which user code cannot forge. Changing them takes 2 reseeds: one that knows
+      # both the old and the new, then the change.
+      (define bind (func '(2 32 4 5 24 5)))
+      (define mkt (func '(4 23 3 4 5 6 7 24 7)))
 
       # these rest are easy
       (define car         (func '(2 105 4 5 24 5)))

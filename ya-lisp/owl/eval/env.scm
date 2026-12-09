@@ -298,11 +298,9 @@ defines operations on the environment structure used by the compiler.
       (define (primop-of val)
          (cond
             ((get prim-opcodes val #false) => self)
-            ((eq? val '__mkt__) 23) # temp hack to work around changing bytecode
-            ((eq? val '__bind__) 32) # ditto
             ((not (bytecode? val)) #false)
-            ((equal? val mkt-code) 23)
-            ((equal? val bind-code) 32)
+            ((equal? val mkt) 23) # by bytes, see core
+            ((equal? val bind) 32)
             (else #false)))
 
       # only special forms supported by the compiler, no primops etc

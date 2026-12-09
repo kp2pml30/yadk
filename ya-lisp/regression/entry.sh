@@ -166,8 +166,13 @@ for expression in '(object->list exit)' '(tuple->list debug-print)' '(let ((t ex
 	check opener 1 'error: not a *' "(define (main sys) $expression)"
 done
 check opener-ref 0 '(#false #false)' '(define (main sys) (debug-print (list (ref exit 1) (set exit 1 1))) 0)'
-for name in get-word-size create-type bind-code mkt-code sys-prim raw; do
+for name in get-word-size create-type sys-prim raw; do
 	check "dropped-$name" 1 "*What is '$name'?*" "(define (main s) ($name))"
+done
+# The compiler once knew mkt and bind as symbols, which anyone can make
+for forge in "('__mkt__ type-bytecode 1 2)" "('__bind__ exit (λ (a b) a))" \
+	'((string->symbol "__mkt__") type-bytecode 1 2)'; do
+	check forge 1 'error: *' "(define (main sys) (debug-print $forge) 0)"
 done
 check open 0 '(#\[1 x\] (1 2) #\[1 2 3\] 2 (1 2 2 3) 1/2)' \
 	"(define (main sys)
