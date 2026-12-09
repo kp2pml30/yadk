@@ -37,6 +37,20 @@
           yamd = inputs.yamd.packages.${system}.default;
         in
         {
+          ya-lisp = pkgs.stdenv.mkDerivation {
+            pname = "ya-lisp";
+            version = "0.2.3-7ec1132";
+            src = ./ya-lisp;
+            buildPhase = ''
+              make HOSTCC="$CC" bin/vm
+              bin/vm fasl/init.fasl -r owl/ol.scm -s some -o c/ol.c
+              $CC -O2 $(<ext/CFLAGS) c/ol.c $(<ext/LDFLAGS) -o bin/ya-lisp
+            '';
+            installPhase = ''
+              install -Dm755 bin/ya-lisp $out/bin/ya-lisp
+            '';
+          };
+
           mm0-c = pkgs.stdenv.mkDerivation {
             pname = "mm0-c";
             version = inputs.mm0.shortRev;
@@ -111,6 +125,10 @@
           hooks =
             let
               pkgs = import nixpkgs { inherit system; };
+              owlSeed = "^ya-lisp/fasl/init\\.fasl$";
+              owlUpstream = [
+                "^ya-lisp/(bin/|c/|doc/|ext/|owl/|scheme/|tests/|Makefile$|README\\.md$|\\.gitlab-ci\\.yml$)"
+              ];
             in
             {
               check-commit-message = {
@@ -122,9 +140,24 @@
                 stages = [ "commit-msg" ];
               };
 
-              trim-trailing-whitespace.enable = true;
-              end-of-file-fixer.enable = true;
-              check-added-large-files.enable = true;
+              trim-trailing-whitespace = {
+                enable = true;
+                excludes = owlUpstream;
+              };
+              end-of-file-fixer = {
+                enable = true;
+                excludes = owlUpstream;
+              };
+              check-added-large-files = {
+                enable = true;
+                excludes = [ owlSeed ];
+              };
+              check-owl-seed-size = {
+                enable = true;
+                name = "check Owl seed size";
+                entry = "${pkgs.python3Packages.pre-commit-hooks}/bin/check-added-large-files --enforce-all --maxkb=607";
+                files = owlSeed;
+              };
               check-json.enable = true;
               check-yaml.enable = true;
               check-toml.enable = true;
@@ -132,7 +165,7 @@
               editorconfig-checker = {
                 enable = true;
                 types = [ "text" ];
-                excludes = [ "^LICENSE$" ];
+                excludes = [ "^LICENSE$" ] ++ owlUpstream;
               };
 
               check-source-text = {
@@ -145,6 +178,7 @@
               markdown-local-links = {
                 enable = true;
                 name = "markdown-local-links";
+                excludes = [ "^ya-lisp/doc/faq\\.md$" ];
                 entry = "${pkgs.python3}/bin/python3 ${./support/scripts/md-local-links.py}";
                 types = [ "markdown" ];
               };
@@ -174,6 +208,7 @@
             inherit shellHook;
             buildInputs = enabledPackages ++ [
               inputs.yamd.packages.${system}.default
+              self.packages.${system}.ya-lisp
               self.packages.${system}.mm0-c
               self.packages.${system}.mm0-rs
             ];
