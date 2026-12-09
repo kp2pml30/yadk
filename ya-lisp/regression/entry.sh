@@ -135,9 +135,49 @@ check record 0 '(1 #true #false)' '(define-record-type point (make-point x y) po
 # User code does not get the sys constructor, the system primitive or the runtime
 check make-sys 1 "*What is 'make-sys'?" '(define (main sys) (make-sys (list "a")))'
 check make-sys-import 1 '*make-sys*' '(import (only (ya sys) make-sys)) (define (main sys) (make-sys 1))'
-for name in sys-prim sys raw primops run create-type; do
+for name in sys-prim sys ext raw primops run create-type; do
 	check "hidden-$name" 1 "*What is '$name'?*" "(define (main s) ($name))"
 done
+
+# The C store: the VM checks argument kinds, the store its states, marks and terms
+store() {
+	local name=$1 status=$2 pattern=$3 body=$4
+	check "store-$name" "$status" "$pattern" "(import (ya store) (ya store reference))
+(define (main sys)
+	(let* ((S (sys-store sys)) (st ((store-start S))))
+		$body
+		0))"
+}
+store kind 1 'error: store-unify: argument 2 is not a term: 1' '((store-unify S) st 1 2)'
+store kind-fixnum 1 'error: store-lvar: argument 2 is not a fixnum: -1' '((store-lvar S) st -1)'
+store kind-list 1 'error: store-app: argument 3 is not a list: 2' '((store-app S) st 1 2)'
+store not-term 1 'error: store-app: not a term: 2' "((store-app S) st 1 '(2))"
+store userdata 0 '#<userdata> #true' '(lets ((m st2 ((store-fresh S) st))) (debug-print m " " (userdata? m)))'
+store stale 1 'error: store-fresh: a stale or foreign state: #<userdata>' \
+	'(lets ((m st2 ((store-fresh S) st))) ((store-fresh S) st))'
+store restart 1 'error: store-view: a term a rollback or start removed: #<userdata>' \
+	'(lets ((m st ((store-fresh S) st)) (st ((store-start S)))) ((store-view S) st m))'
+store dead-term 1 'error: store-view: a term a rollback or start removed: #<userdata>' \
+	'(lets ((k st ((store-checkpoint S) st)) (m st ((store-fresh S) st)) (st ((store-rollback S) st k)))
+		((store-view S) st m))'
+store dead-mark 1 'error: store-rollback: not a live checkpoint: #<userdata>' \
+	'(lets ((k st ((store-checkpoint S) st)) (st ((store-commit S) st k))) ((store-rollback S) st k))'
+store formal 1 'error: store-unify: a formal outside a template: #<userdata>' \
+	'(lets ((f st ((store-formal S) st 0)) (x st ((store-lvar S) st 0))) ((store-unify S) st f x))'
+store define-twice 1 'error: store-define: a head defined already: 5' \
+	'(lets ((x st ((store-lvar S) st 0)) (st ((store-define S) st 5 x))) ((store-define S) st 5 x))'
+store define-meta 1 'error: store-define: a definition with a metavariable: #<userdata>' \
+	'(lets ((m st ((store-fresh S) st))) ((store-define S) st 5 m))'
+store fuel 0 '(fuel) (1 0 0 2)clash' '(lets ((a st ((store-lvar S) st 0)) (b st ((store-lvar S) st 1))
+		(st ((store-set-fuel S) st 0)) (r st ((store-unify S) st a b)) (st ((store-set-fuel S) st 1))
+		(r2 st ((store-unify S) st a b)))
+	(debug-print r " " ((store-stats S) st) (car r2)))'
+# the reference cannot tell an old state from the current one
+check store-ref-stale 0 '0' '(import (ya store) (ya store reference))
+(define (main sys)
+	(lets ((S reference-store) (st ((store-start S))) (m st2 ((store-fresh S) st)) (n st3 ((store-fresh S) st)))
+		(debug-print (lets ((k x as ((store-view S) st3 n))) x))
+		0))'
 
 # Effectful and compiler libraries cannot be imported, also with their sources at hand
 for lib in '(owl io)' '(owl sys)' '(owl syscall)' '(owl runtime)' '(owl load)' '(owl eval)' '(owl fasl)' '(owl port)'; do
