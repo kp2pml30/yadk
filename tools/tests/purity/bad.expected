@@ -1,0 +1,58 @@
+tools/tests/purity/bad.scm:2: set!: removed from the pure core
+tools/tests/purity/bad.scm:3: set-car!: removed from the pure core
+tools/tests/purity/bad.scm:3: set-cdr!: removed from the pure core
+tools/tests/purity/bad.scm:4: vector-set!: removed from the pure core
+tools/tests/purity/bad.scm:4: vector-fill!: removed from the pure core
+tools/tests/purity/bad.scm:5: string-set!: removed from the pure core
+tools/tests/purity/bad.scm:5: string-copy!: removed from the pure core
+tools/tests/purity/bad.scm:6: bytevector-u8-set!: removed from the pure core
+tools/tests/purity/bad.scm:7: list-set!: removed from the pure core
+tools/tests/purity/bad.scm:8: call/cc: removed from the pure core
+tools/tests/purity/bad.scm:8: call-with-current-continuation: removed from the pure core
+tools/tests/purity/bad.scm:8: dynamic-wind: removed from the pure core
+tools/tests/purity/bad.scm:9: lets/cc: removed from the pure core
+tools/tests/purity/bad.scm:10: with-exception-handler: removed from the pure core
+tools/tests/purity/bad.scm:10: raise: removed from the pure core
+tools/tests/purity/bad.scm:10: guard: removed from the pure core
+tools/tests/purity/bad.scm:11: eval: removed from the pure core
+tools/tests/purity/bad.scm:11: environment: removed from the pure core
+tools/tests/purity/bad.scm:12: make-parameter: removed from the pure core
+tools/tests/purity/bad.scm:13: force: removed from the pure core
+tools/tests/purity/bad.scm:13: delay: removed from the pure core
+tools/tests/purity/bad.scm:14: thread: removed from the pure core
+tools/tests/purity/bad.scm:14: mail: removed from the pure core
+tools/tests/purity/bad.scm:14: check-mail: removed from the pure core
+tools/tests/purity/bad.scm:14: wait-mail: removed from the pure core
+tools/tests/purity/bad.scm:14: thunk->thread: removed from the pure core
+tools/tests/purity/bad.scm:15: (owl variable): removed library
+tools/tests/purity/bad.scm:16: stdout: removed from the pure core
+tools/tests/purity/bad.scm:17: open-input-file: removed from the pure core
+tools/tests/purity/bad.scm:17: current-output-port: removed from the pure core
+tools/tests/purity/bad.scm:17: display: removed from the pure core
+tools/tests/purity/bad.scm:17: newline: removed from the pure core
+tools/tests/purity/bad.scm:18: define-syntax: define-syntax takes only syntax-rules
+tools/tests/purity/bad.scm:19: define-syntax: define-syntax takes only syntax-rules
+tools/tests/purity/bad.scm:20: set!: removed from the pure core
+tools/tests/purity/bad.scm:21: halt: removed from the pure core
+tools/tests/purity/bad.scm:21: sys: removed from the pure core
+tools/tests/purity/bad.scm:21: mkt: removed from the pure core
+tools/tests/purity/bad.scm:22: include: removed from the pure core
+tools/tests/purity/bad.scm:23: eval: removed from the pure core
+tools/tests/purity/bad.scm:24: set!: removed from the pure core
+tools/tests/purity/bad.scm:25: eval: removed from the pure core
+tools/tests/purity/bad.scm:25: read: removed from the pure core
+tools/tests/purity/bad.scm:26: eval: removed from the pure core
+tools/tests/purity/bad.scm:27: sleep: removed from the pure core
+tools/tests/purity/bad.scm:28: (scheme write): removed library
+tools/tests/purity/bad.scm:28: (owl io): removed library
+tools/tests/purity/bad.scm:28: print-to: removed from the pure core
+tools/tests/purity/bad.scm:28: set-car!: removed from the pure core
+tools/tests/purity/bad.scm:29: print: a driver procedure is only called in the body of main
+tools/tests/purity/bad.scm:30: print-error: a driver procedure is only called in the body of main
+tools/tests/purity/bad.scm:31: command-line: a driver procedure is only called in the body of main
+tools/tests/purity/bad.scm:33: print: a driver procedure is only called directly
+tools/tests/purity/bad.scm:34: call/cc: removed from the pure core
+tools/tests/purity/bad.scm:35: main: defined twice
+tools/tests/purity/bad.scm:36: main: defined twice
+tools/tests/purity/bad.scm:38: eval: removed from the pure core
+tools/tests/purity/unreadable.scm:2: reader: cannot read this form

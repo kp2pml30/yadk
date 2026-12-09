@@ -19,11 +19,7 @@ git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 	sh tests/run all "$package/bin/ya-lisp"
 )
 
-ya-lisp tools/purity.scm tools/tests/purity/good.scm
-if ya-lisp tools/purity.scm tools/tests/purity/bad.scm; then
-	echo 'purity checker accepted the negative fixture' >&2
-	exit 1
-fi
+bash tools/tests/purity.sh
 ya-lisp tools/purity.scm tools/mkmm0.scm
 bash tools/tests/mkmm0-compare.sh
 echo OK
