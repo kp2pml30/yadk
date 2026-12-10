@@ -32,6 +32,8 @@ prepare() {
 	(($# == 0)) || { shift && args=("$@"); }
 	mkdir -p "$cache" "$new/hit"
 	new=$(realpath "$new")
+	# where ya-elab check --cache NEW keeps what it reads of the .mm0
+	realpath "$cache" >"$new/cache"
 	local store=c fuel=file i
 	for ((i = 0; i < ${#args[@]} - 1; i++)); do
 		case ${args[i]} in
@@ -57,12 +59,15 @@ publish() {
 	sweep "$cache"
 }
 
-# the least recently hit or published entries (by their sums' times) removed, down to 90 % of the
+# over its size, the memos of prepare and ya-elab check (CACHE/prepare, CACHE/mm0) removed, then
+# the least recently hit or published entries (by their sums' times), down to 90 % of the
 # size, while the cache is over it
 sweep() {
 	local cache=$1 max=$((${YA_ELAB_CACHE_MIB:-4096} * 1024)) total k
 	total=$(du -sk "$cache" | cut -f1)
 	((total > max)) || return 0
+	rm -rf -- "$cache/prepare" "$cache/mm0"
+	total=$(du -sk "$cache" | cut -f1)
 	while read -r k; do
 		((total > max * 9 / 10)) || break
 		total=$((total - $(du -ck -- "$cache/$k".{sum,mmu,fasl} 2>/dev/null | tail -1 | cut -f1)))

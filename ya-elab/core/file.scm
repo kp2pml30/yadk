@@ -24,7 +24,8 @@
 (define-library (core file)
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
-		(core error) (core context) (core conv) (core tactic) (core replay) (out mmu) (only (ya fasl) fasl-encode fasl-decode-or))
+		(core error) (core context) (core conv) (core tactic) (core replay) (out mmu)
+		(only (ya fasl) fasl-encode fasl-decode-or) (only (ya hash) blake3 hash32 image-hash))
 	(export
 		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen cached generate
 		proof-main
@@ -517,6 +518,36 @@
 					((not (and (list? steps) (all cached-step? steps))) (decl-error run 'syntax name (msg path ".fasl: not a list of declarations")))
 					(else (cons bv steps)))))
 
+		# p from the directory dir, both normalized, as ../ and names
+		(define (relative-path dir p)
+			(let loop ((ds (if (equal? dir ".") '() (split-char dir #\/))) (ps (split-char p #\/)))
+				(if (and (pair? ds) (pair? (cdr ps)) (equal? (car ds) (car ps)))
+					(loop (cdr ds) (cdr ps))
+					(join "/" (append (map (λ (d) "..") ds) ps)))))
+
+		# the declarations of the .mm0 at path and its imports, flat: (values DECLS #true), or
+		# (values '() PROBLEM) as load-file has it. With a memo directory (the result cache's),
+		# MEMO/mm0/KEY keeps them with the BLAKE3 of every file the load read, named from path's
+		# directory, KEY of path's text: a load whose files are the same is not parsed again
+		(define (load-mm0 fs memo path)
+			(lets ((dir (directory-of path))
+					(bv (and memo (read-file-chunks fs path)))
+					(at (and bv (string-append memo "/mm0/" (hash32 (blake3 (fasl-encode (list "ya-elab mm0 1" (image-hash) (blake3 bv))))))))
+					(old (and at (let ((blob (read-file-chunks fs at))) (and blob (fasl-decode-or blob #f)))))
+					(hash-of (λ (rel) (let ((c (read-file-chunks fs (normalize-path (string-append dir "/" rel))))) (and c (blake3 c))))))
+				(if (and (pair? old) (list? (car old)) (list? (cdr old))
+						(all (λ (x) (and (pair? x) (string? (car x)) (equal? (hash-of (car x)) (cdr x)))) (car old))
+						(all (λ (d) (and (list? d) (pair? d) (pair? (cdr d)) (or (memq (car d) '(input output)) (cached-step? (list 'pub d))))) (cdr old)))
+					(values (cdr old) #t)
+					(lets ((loaded cache atoms (load-file fs empty-cache empty-atoms path)))
+						(if (not (pair? loaded))
+							(values '() loaded)
+							(let ((decls (flat-decls loaded cache)))
+								(if at
+									(write-file-atomic fs at
+										(fasl-encode (cons (map (λ (f) (let ((rel (relative-path dir (symbol->string f)))) (cons rel (hash-of rel)))) (env-files (car loaded))) decls))))
+								(values decls #t)))))))
+
 		# def d, which the environment in scope has, added to ctx with its head: (values ctx st). Its
 		# value, if it has one and is not sealed, is the head's body in the store, the dummies formals
 		# after the arguments, so each unfolding gets fresh metavariables for them; it ranks as in scope
@@ -977,7 +1008,7 @@
 							(cond
 								((opt run 'only) (values '() #f))
 								((mm0-error? loaded) (values (list (make-error 'io (format-error loaded) 'file (opt run 'file))) 0))
-								((not (pair? loaded)) (values (list (make-error 'io (msg "cannot read " mm0-path) 'file (opt run 'file))) 0))
+								((not (eq? loaded #t)) (values (list (make-error 'io (msg "cannot read " mm0-path) 'file (opt run 'file))) 0))
 								(else (compare-mm0 run pubs (opt run 'mm0-flat) (fold (λ (ff o) (if (and (not (error? o)) (error? (cadr o))) (put ff (car o) #t) ff)) empty outs)))))
 						(errors (append (map out-error (filter bad? outs)) mm0-errors))
 						(done (filter (λ (o) (not (bad? o))) outs)))
@@ -1082,8 +1113,8 @@
 						(lets ((file (car cl))
 								(text (or (read-file-string (sys-fs sys) file) ""))
 								(mm0-path (normalize-path (string-append (directory-of file) "/" (get f 'mm0 #f))))
-								(loaded cache atoms (load-file (sys-fs sys) empty-cache empty-atoms mm0-path))
-								(flat (if (pair? loaded) (flat-decls loaded cache) '()))
+								(memo (let ((d (and (opt run 'cache) (read-file-string (sys-fs sys) (string-append (opt run 'cache) "/cache"))))) (and d (car (split-lines d)))))
+								(flat loaded (load-mm0 (sys-fs sys) memo mm0-path))
 								(decls origin (file-decls f))
 								(run (pipe run
 										(put 'fs (sys-fs sys))
