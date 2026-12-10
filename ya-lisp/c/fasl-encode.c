@@ -1,9 +1,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include "fasl.h"
+#include "hash.h"
+#include "blake3/blake3.h"
 
 #define CHUNK (8u << 20)
-enum { SYMBOL = 4, DISPATCH = 21, WIDE = 22, MAX_DEPTH = 128 };
+enum { SYMBOL = 4, DISPATCH = 21, WIDE = 22, BIG = 40, NBIG, RAT, COMPLEX, MAX_DEPTH = 128 };
 
 struct map_entry { word node; uint depth; };
 struct map { struct map_entry *entries; size_t n, cap; };
@@ -16,6 +18,10 @@ struct index {
 
 /* the objects written so far, which order content-tied map entries */
 static const struct index *ranks;
+/* whether a content tie of a map's entries went by key address */
+static int by_address;
+/* the numbered objects of the roots, which encode as externs, procedures among them */
+static const struct index *externs;
 
 /* Only bytes and field indices survive the collection between room_of and fn. */
 static struct {
@@ -139,13 +145,15 @@ static word rank(word x) {
    return e->obj ? e->pos : UINTPTR_MAX;
 }
 
-/* Content ties go by the first DFS position of key, then value, then by key address */
+/* Content ties go by the position written, or numbered, of key, then value, then by key address */
 static int entry_order(const void *a, const void *b) {
    const struct map_entry *x = a, *y = b;
    int c = entry_content(x, y);
    if (!c) c = cmp(rank(G(x->node, 2)), rank(G(y->node, 2)));
    if (!c) c = cmp(rank(G(x->node, 3)), rank(G(y->node, 3)));
-   return c ? c : cmp(G(x->node, 2), G(y->node, 2));
+   if (c) return c;
+   if (!x->depth && x->node != y->node) by_address = 1;
+   return cmp(G(x->node, 2), G(y->node, 2));
 }
 
 static int map_view(struct map *m, word obj, uint depth) {
@@ -210,8 +218,43 @@ static word frame_field(struct frame *f, word i) {
    return f->map.entries ? map_field(&f->map, i) : G(f->obj, i);
 }
 
-static int allocated(struct index *idx, struct frame *f) {
+/* the shape of a walk of roots: each object's header, or a map's count, and its fields as
+   immediates or numbers, or its bytes. Equal shapes number the same objects the same */
+static blake3_hasher shape;
+static struct { word w[512]; size_t n; } staged;
+
+static void shape_flush(void) {
+   blake3_hasher_update(&shape, staged.w, staged.n * sizeof *staged.w);
+   staged.n = 0;
+}
+
+static void shape_word(word x) {
+   if (staged.n == sizeof staged.w / sizeof *staged.w) shape_flush();
+   staged.w[staged.n++] = x;
+}
+
+static void shaped(const struct index *idx, struct frame *f) {
    word obj = f->obj, hdr = V(obj), n = rawp(hdr) ? payl_len(hdr) : objsize(hdr) - 1;
+   if (f->map.entries) {
+      shape_word(3);
+      shape_word(n = 2 * f->map.n);
+   } else shape_word(hdr);
+   if (rawp(hdr)) {
+      shape_flush();
+      blake3_hasher_update(&shape, (word *)obj + 1, n);
+   } else for (word i = 1; i <= n; i++) {
+      word x = frame_field(f, i);
+      /* a userdata's payload is C memory */
+      shape_word(immediatep(x) ? (type(x) == TUSER ? x & 0xFFFF : x) : slot(idx, x)->pos << 2);
+   }
+}
+
+static int allocated(struct index *idx, struct frame *f, int emit) {
+   word obj = f->obj, hdr = V(obj), n = rawp(hdr) ? payl_len(hdr) : objsize(hdr) - 1;
+   if (!emit) {
+      shaped(idx, f);
+      return record(idx, obj);
+   }
    if (f->map.entries) {
       if (!append((byte[]){3}, 1) || !number(f->map.n)) return 0;
       n = 2 * f->map.n;
@@ -230,11 +273,22 @@ static int allocated(struct index *idx, struct frame *f) {
 }
 
 static const char *refusal(word obj) {
-   switch (type(immediatep(obj) ? obj : V(obj))) {
+   uint t = type(immediatep(obj) ? obj : V(obj));
+   if (externs && allocp(obj) && rawp(V(obj)) && t != TSTRING && t != TBVEC && t != TBYTECODE)
+      return "cannot encode a raw object of this type";
+   switch (t) {
       case TUSER: return "cannot encode userdata";
       case TPORT: return "cannot encode port";
-      case TBYTECODE: case TPROC: case TCLOS: return "cannot encode procedure";
+      case TBYTECODE: case TPROC: case TCLOS: return externs ? NULL : "cannot encode procedure";
       default: return NULL;
+   }
+}
+
+/* the decoder needs the content of these objects' fields, which an extern does not give it */
+static int typed(word hdr) {
+   switch (type(hdr)) {
+      case SYMBOL: case DISPATCH: case WIDE: case BIG: case NBIG: case RAT: case COMPLEX: return 1;
+      default: return 0;
    }
 }
 
@@ -270,24 +324,39 @@ oom:
    out.error = "out of memory";
 }
 
-static int encode(word obj) {
-   struct index idx = {0};
-   ranks = &idx;
+static int known(const struct index *idx, word obj) {
+   return idx->cap && slot(idx, obj)->obj;
+}
+
+/* Writes obj's objects not in idx, an extern as 4 <its number>, and numbers them in idx; with emit
+   unset only numbers them */
+static int walk(word obj, struct index *idx, int emit) {
+   ranks = idx;
    struct frame *stack = NULL;
    size_t depth = 0, cap = 0;
    int ok = 0;
    for (;;) {
-      out.error = refusal(obj);
+      out.error = emit ? refusal(obj) : NULL;
+      if (!out.error && emit && externs && depth && allocp(obj) && typed(V(stack[depth - 1].obj)) &&
+          known(externs, obj))
+         out.error = "cannot encode an import's object as a typed field";
       if (out.error) {
          if (depth) save_path(stack, depth);
          break;
       }
       if (immediatep(obj)) {
          if (!depth) {
-            ok = immediate(obj);
+            ok = !emit || immediate(obj);
             break;
          }
-      } else if (!idx.cap || !slot(&idx, obj)->obj) {
+      } else if (known(idx, obj)) {
+      } else if (emit && externs && known(externs, obj)) {
+         if (!append((byte[]){4}, 1) || !number(slot(externs, obj)->pos) || !record(idx, obj)) break;
+      } else if (!emit && V(obj) == make_header(2, SYMBOL)) {
+         /* interned by name; which string interned it first depends on the process */
+         shape_word(V(obj));
+         if (!record(idx, obj)) break;
+      } else {
          if (depth == cap) {
             if (cap > SIZE_MAX / sizeof *stack / 2) break;
             cap = cap ? cap * 2 : 64;
@@ -307,44 +376,83 @@ static int encode(word obj) {
             obj = frame_field(f, f->field);
             break;
          }
-         if (!allocated(&idx, f)) goto done;
+         if (!allocated(idx, f, emit)) goto done;
          free(f->map.entries);
          depth--;
       }
       if (!depth) {
-         ok = append((byte[]){ 0 }, 1);
+         ok = !emit || append((byte[]){ 0 }, 1);
          break;
       }
    }
 done:
    while (depth) free(stack[--depth].map.entries);
    free(stack);
-   free(idx.tab);
    ranks = NULL;
+   if (!ok && !out.error) out.error = "out of memory";
    return ok;
 }
 
-word fasl_encode_room(const word *args) {
+/* The roots' objects numbered in DFS post-order, as an encoding would write them. A content tie
+   that only addresses order would number differently in another process */
+static int number_roots(word roots, struct index *idx, byte print[HASH_BYTES]) {
+   by_address = 0;
+   blake3_hasher_init(&shape);
+   staged.n = 0;
+   for (word p = roots; pairp(p); p = G(p, 2))
+      if (!walk(G(p, 1), idx, 0)) return 0;
+   shape_flush();
+   blake3_hasher_finalize(&shape, print, HASH_BYTES);
+   if (by_address) out.error = "extern roots tie by address";
+   return !by_address;
+}
+
+word *fasl_externs(word roots, size_t *n, byte print[HASH_BYTES]) {
+   struct index idx = {0};
+   word *objs = NULL;
+   if (number_roots(roots, &idx, print) && (objs = malloc((idx.count ? idx.count : 1) * sizeof *objs))) {
+      for (size_t i = 0; i < idx.cap; i++)
+         if (idx.tab[i].obj) objs[idx.tab[i].pos] = idx.tab[i].obj;
+      *n = idx.count;
+   }
+   free(idx.tab);
    clear_output();
-   if (!encode(args[0])) {
+   return objs;
+}
+
+static void encode(word obj, word roots) {
+   struct index idx = {0}, ext = {0};
+   byte print[HASH_BYTES];
+   clear_output();
+   int ok = !roots || number_roots(roots, &ext, print);
+   externs = roots ? &ext : NULL;
+   ok = ok && walk(obj, &idx, 1) && (!roots || append(print, HASH_BYTES));
+   if (ok && roots) {
+      byte hash[HASH_BYTES];
+      blake3_hasher h;
+      blake3_hasher_init(&h);
+      blake3_hasher_update(&h, out.bytes, out.len);
+      blake3_hasher_finalize(&h, hash, HASH_BYTES);
+      ok = append(hash, HASH_BYTES);
+   }
+   externs = NULL;
+   free(idx.tab);
+   free(ext.tab);
+   if (!ok) {
       if (!out.error) out.error = "out of memory";
       free(out.bytes);
       out.bytes = NULL;
-      return 0;
+      out.len = 0;
    }
-   /* One header and a three-word pair per chunk; only the final chunk has padding. */
-   return (out.len - 1) / W + 1 + 4 * ((out.len - 1) / CHUNK + 1);
 }
 
-word fasl_encode(const word *args) {
+static word room(void) {
+   /* One header and a three-word pair per chunk; only the final chunk has padding. */
+   return out.len ? (out.len - 1) / W + 1 + 4 * ((out.len - 1) / CHUNK + 1) : 0;
+}
+
+static word chunks(void) {
    word list = INULL;
-   if (out.error) {
-      word obj = args[0];
-      const char *error = out.error;
-      for (size_t i = 0; i < out.depth; i++) obj = G(obj, out.path[i]);
-      clear_output();
-      return ext_fail(error, obj);
-   }
    while (out.len) {
       size_t n = (out.len - 1) % CHUNK + 1;
       word bv = ext_raw(TBVEC, n);
@@ -354,4 +462,33 @@ word fasl_encode(const word *args) {
    }
    clear_output();
    return list;
+}
+
+word fasl_encode_room(const word *args) {
+   encode(args[0], 0);
+   return room();
+}
+
+word fasl_encode_with_room(const word *args) {
+   encode(args[0], args[1]);
+   return room();
+}
+
+word fasl_encode_with(const word *args) {
+   if (out.error) {
+      clear_output();
+      return IFALSE;
+   }
+   return chunks();
+}
+
+word fasl_encode(const word *args) {
+   if (out.error) {
+      word obj = args[0];
+      const char *error = out.error;
+      for (size_t i = 0; i < out.depth; i++) obj = G(obj, out.path[i]);
+      clear_output();
+      return ext_fail(error, obj);
+   }
+   return chunks();
 }

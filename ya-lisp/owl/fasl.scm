@@ -14,6 +14,13 @@ up Owl are just fasl-encoded functions.
 # 		= 1 <type> <size> <field> ...	-- allocated
 # 		= 2 <type> <size> <byte>  ...	-- allocated, raw data
 # 		= 3 <count> (<key field> <value field>) ... -- logical finite function, C data codec only
+# 		= 4 <index>			-- extern: object index of the roots, C extern codec only
+# The extern codec (fasl-encode-with) numbers the objects of its roots in a DFS post-order of their
+# fields, a map once and walked by its entries in the content order below, a symbol not entered;
+# one that would tie by address is refused. An object of the value so numbered is written as an
+# extern, never copied. It encodes procedures, and after the final 0 writes the BLAKE3 of the
+# walk's shape (headers, fields as immediates or numbers, bytes), which the decoding roots must
+# match, then the BLAKE3 of the bytes before it.
 # A nonempty map is 1 allocated record regardless of tree shape; the empty map is #false.
 # Visit key/value pairs in content order, children before parents; the same map root gets a backref.
 # Immediates sort before allocations, by type then value. Allocations sort by normalized type

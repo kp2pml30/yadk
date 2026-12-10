@@ -1,9 +1,11 @@
 #include "fasl.h"
+#include "hash.h"
+#include "blake3/blake3.h"
 #include <stdlib.h>
 #include <string.h>
 
 enum { SYMBOL = 4, RECORD = 5, DISPATCH = 21, WIDE = 22, NEG = 32,
-   BIG = 40, NBIG, RAT, COMPLEX, MAP = 64 };
+   BIG = 40, NBIG, RAT, COMPLEX, MAP = 64, EXTERN };
 
 struct node {
    size_t pos; /* payload in the copied stream */
@@ -19,12 +21,29 @@ static struct {
    struct node *nodes;
    word root;
    int valid;
+   int externs; /* a stream of fasl-encode-with: kind 4, procedures, the roots' shape, a BLAKE3 */
+   byte shape[HASH_BYTES]; /* of the encoder's roots; another shape numbers other objects */
+   word *objs; /* the externs by number, while building */
+   size_t nobjs;
 } plan;
 
 static void clear(void) {
    free(plan.data);
    free(plan.nodes);
+   free(plan.objs);
    memset(&plan, 0, sizeof plan);
+}
+
+/* the stream without its trailing hash, if that is the hash of the rest */
+static int verified(void) {
+   byte hash[HASH_BYTES];
+   blake3_hasher h;
+   if (plan.size <= HASH_BYTES) return 0;
+   plan.size -= HASH_BYTES;
+   blake3_hasher_init(&h);
+   blake3_hasher_update(&h, plan.data, plan.size);
+   blake3_hasher_finalize(&h, hash, HASH_BYTES);
+   return !memcmp(hash, plan.data + plan.size, HASH_BYTES);
 }
 
 static void *grow(void *p, size_t *cap, size_t width) {
@@ -78,6 +97,8 @@ static word immediate(void) {
    if (!natural(getbyte(), &n) || n > FMAX) return 0;
    if (t == TNUM || (t == NEG && n) || (t == TCONST && (n <= 2 || n == 4)))
       return make_immediate(n, t);
+   if (plan.externs && t > 0 && t < 64 && t != NEG && t != TUSER && t != TPORT)
+      return make_immediate(n, t);
    return 0;
 }
 
@@ -100,11 +121,17 @@ static uint type(word f) {
 
 static int stringtype(uint t) { return t == TSTRING || t == WIDE || t == DISPATCH; }
 static int integer(uint t) { return t == TNUM || t == NEG || t == BIG || t == NBIG; }
-static int raw(uint t) { return t == TSTRING || t == TBVEC; }
+static int raw(uint t) { return t == TSTRING || t == TBVEC || t == TBYTECODE; }
 
 static int shape(int kind, int t, word n) {
-   if (kind == 2) return raw(t) && n <= MAXPAYL;
+   /* bytecode from the cache is trusted, as procedures can come only from there */
+   if (kind == 2) return raw(t) && (t != TBYTECODE || plan.externs) && n <= MAXPAYL;
    if (kind != 1 || n >= MAXOBJ) return 0;
+   if (plan.externs && t != TFFB && t != TFFR && !raw(t) && t >= 0 && t < 64)
+      switch (t) {
+      case SYMBOL: case DISPATCH: case WIDE: case BIG: case NBIG: case RAT: case COMPLEX: break;
+      default: return 1;
+      }
    switch (t) {
    case TTUPLE: return 1;
    case RECORD: case WIDE: return n >= 1;
@@ -131,7 +158,7 @@ static int check(size_t i, struct node *ob) {
       if (!k) first = f;
       switch (t) {
       case RECORD:
-         if (!k && ft != SYMBOL) return 0;
+         if (!k && ft != SYMBOL && !plan.externs) return 0;
          break;
       case SYMBOL:
          if (!stringtype(ft)) return 0;
@@ -179,19 +206,29 @@ static int check(size_t i, struct node *ob) {
 }
 
 static int parse(word chunks) {
-   if (!flatten(chunks)) return 0;
+   if (!flatten(chunks) || (plan.externs && !verified())) return 0;
    for (;;) {
       int kind = getbyte();
       if (!kind) {
          if (!plan.count && !(plan.root = immediate())) return 0;
+         if (plan.externs) {
+            if (plan.size - plan.pos != HASH_BYTES) return 0;
+            memcpy(plan.shape, plan.data + plan.pos, HASH_BYTES);
+            plan.pos += HASH_BYTES;
+         }
          return plan.pos == plan.size;
       }
       int t;
       word len;
+      word ext = 0;
       if (kind == 3) {
          t = MAP;
          if (!natural(getbyte(), &len) || !len || len > UINT32_MAX / 2 || len > (plan.size - plan.pos) / 2) return 0;
          len *= 2;
+      } else if (kind == 4 && plan.externs) {
+         t = EXTERN;
+         len = 0;
+         if (!natural(getbyte(), &ext)) return 0;
       } else {
          t = getbyte();
          if (!natural(getbyte(), &len) || !shape(kind, t, len)) return 0;
@@ -203,18 +240,20 @@ static int parse(word chunks) {
       }
       size_t i = plan.count++;
       struct node *ob = &plan.nodes[i];
-      *ob = (struct node){ .pos = plan.pos, .len = len, .type = t };
+      *ob = (struct node){ .pos = plan.pos, .len = len, .type = t, .value = ext };
       if (!check(i, ob)) return 0;
    }
 }
 
-static word prepare(const word *args, int names) {
+static word prepare(const word *args, int names, int externs) {
    word room = 0, syms = args[1];
    clear();
+   plan.externs = externs;
    if (!parse(args[0])) goto bad;
    for (size_t i = plan.count; i--;) {
       struct node *ob = &plan.nodes[i];
-      if (ob->type == SYMBOL) {
+      if (ob->type == EXTERN) {
+      } else if (ob->type == SYMBOL) {
          if (names) room += 3;
          else {
             if (!pairp(syms)) goto bad;
@@ -346,10 +385,23 @@ done:
 static word build(const word *args, int names) {
    word result = names ? INULL : plan.root, syms = args[1];
    if (!plan.valid) return ext_fail("invalid fasl", args[0]);
+   byte shape[HASH_BYTES];
+   if (!names && plan.externs &&
+       (!(plan.objs = fasl_externs(args[2], &plan.nobjs, shape)) || memcmp(shape, plan.shape, HASH_BYTES))) {
+      clear();
+      return ext_fail("fasl externs not those encoded", args[2]);
+   }
    for (size_t i = 0; i < plan.count; i++) {
       struct node *ob = &plan.nodes[i];
       plan.pos = ob->pos;
-      if (ob->type == SYMBOL) {
+      if (ob->type == EXTERN) {
+         if (names) continue;
+         if (ob->value >= plan.nobjs) {
+            clear();
+            return ext_fail("fasl extern out of range", args[0]);
+         }
+         ob->value = plan.objs[ob->value];
+      } else if (ob->type == SYMBOL) {
          word name = node(field(i))->value;
          if (names) ob->value = name;
          else {
@@ -386,9 +438,14 @@ static word build(const word *args, int names) {
    return result;
 }
 
-word fasl_symbols_room(const word *args) { return prepare(args, 1); }
+word fasl_symbols_room(const word *args) { return prepare(args, 1, 0); }
 word fasl_symbols(const word *args) { return build(args, 1); }
-word fasl_decode_room(const word *args) { return prepare(args, 0); }
+word fasl_decode_room(const word *args) { return prepare(args, 0, 0); }
 word fasl_decode(const word *args) { return build(args, 0); }
 word fasl_symbols_or_false(const word *args) { word r = build(args, 1); return r ? r : IFALSE; }
 word fasl_decode_or(const word *args) { word r = build(args, 0); return r ? r : args[2]; }
+word fasl_symbols_with_room(const word *args) { return prepare(args, 1, 1); }
+word fasl_symbols_with(const word *args) { word r = build(args, 1); return r ? r : IFALSE; }
+word fasl_decode_with_room(const word *args) { return prepare(args, 0, 1); }
+/* → (value) | #false */
+word fasl_decode_with(const word *args) { word r = build(args, 0); return r ? ext_cons(r, INULL) : IFALSE; }
