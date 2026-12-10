@@ -262,10 +262,13 @@ static void undo(uint32_t to) {
       metas[trail[--nt]].binding = 0;
 }
 
-/* a new metavariable, or 0 with ext_error set */
-static Id new_meta(word culprit) {
+/* the state the running declared function was called with (CHECK_STATE) */
+static word state_arg;
+
+/* a new metavariable, or 0 with ext_error set naming the state, as the reference does */
+static Id new_meta(void) {
    if (nm == MAXMETAS)
-      return ext_fail("more than 16777216 metavariables", culprit), 0;
+      return ext_fail("more than 16777216 metavariables", state_arg), 0;
    metas = grow(metas, &cap_metas, (uint64_t)nm + 1, sizeof *metas);
    metas[nm] = (Meta){ 0, 0 };
    Id x = mknode(META, nm, NULL, 0);
@@ -294,7 +297,7 @@ static Id instance(Id t, const Id *a, uint32_t n, int dummies, uint32_t depth) {
    if (memo_at[t] == stamp)
       return memo[t];
    if (x.kind == FORMAL) {
-      Id m = new_meta(term(t));
+      Id m = new_meta();
       if (m)
          memo_at[t] = stamp, memo[t] = m;
       return m;
@@ -401,7 +404,7 @@ static int unify(Id a, Id b, Id *cx, Id *cy) {
 #define TERM                 (K_UD + TAG_TERM)
 #define STATE                (K_UD + TAG_STATE)
 #define MARK                 (K_UD + TAG_MARK)
-#define CHECK_STATE(st)      do { if (stale(st)) return ext_fail("a stale or foreign state", st); } while (0)
+#define CHECK_STATE(st)      do { if (stale(st)) return ext_fail("a stale or foreign state", st); state_arg = st; } while (0)
 #define CHECK_TERM(x, t)     do { if (!(x = node_of(t))) return ext_fail("a term a rollback or start removed", t); } while (0)
 
 /* () → state, the store emptied */
@@ -542,7 +545,7 @@ static word f_define(const word *a) {
 /* state → (meta . state) */
 static word f_fresh(const word *a) {
    CHECK_STATE(a[0]);
-   Id x = new_meta(a[0]);
+   Id x = new_meta();
    return x ? pair(term(x), next()) : 0;
 }
 

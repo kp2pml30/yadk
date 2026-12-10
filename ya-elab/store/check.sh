@@ -52,4 +52,12 @@ code=0
 	cat "$scratch/metas.err" >&2
 	exit 1
 }
+# an unfolding's dummy past the last index: refused by store-unify naming the state, as the reference
+code=0
+"$lisp" ya-elab/store/metas-unfold.scm 2>"$scratch/metas-unfold.err" || code=$?
+[[ $code == 1 && $(<"$scratch/metas-unfold.err") == $'metavariables: (0 0 16777216 16777222)\nerror: store-unify: more than 16777216 metavariables: #<userdata>' ]] || {
+	echo "metas-unfold: $code" >&2
+	cat "$scratch/metas-unfold.err" >&2
+	exit 1
+}
 echo OK
