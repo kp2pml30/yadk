@@ -1,0 +1,25 @@
+# Transpiled from model.mm1 by tools/mm1-transpile (ELABORATOR.md E12): regenerate, do not edit
+(define-library (r111 model)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (r111 laws laws) F) laws/laws:)
+		(prefix (only (r111 powproof proof) F) powproof/proof:)
+		(prefix (only (r111 encoding empty) F) encoding/empty:)
+		(only (r111 laws laws) word_law))
+	(export F)
+	(begin
+		(define F (unit "model.mm1"))
+		(import-unit F laws/laws:F)
+		(import-unit F powproof/proof:F)
+		(import-unit F encoding/empty:F)
+		(theorem F pub word_sumSafe ((asum aret set) (hne #"~ asum =s aret"))
+			#"ySafe (sumPc word_V asum aret) (sumD asum aret) (sumC word_V asum aret)"
+			'(sumSafe word_sumLaws hne))
+		(theorem F pub word_lawLtZero () #"wLawLtZero word_V c64"
+			(word_law '(d z)
+				'(Lsyl inot @ exp @ sylc absurd (Lsyl ordZeroLeast (word_belowNat (Lsyl word_ltBound64 anr)))
+					(mpbid (Lsyl ordLtCongR (Lsyl word_numValue64 anl)) (Lsyl word_ltValue64 anr)))))
+		(theorem F pub word_sumNonvac ((bound c set) (asum aret set) (hne #"~ asum =s aret"))
+			#"E. c c ec. sumCA word_V (sumPc word_V asum aret) (sumD asum aret) asum"
+			'(sumNonvac word_sumLaws hne word_lawLtZero))))
