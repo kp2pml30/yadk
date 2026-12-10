@@ -12,6 +12,7 @@
 
 mod sx;
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -351,22 +352,33 @@ struct Globals {
     body_refs: HashMap<(PathBuf, String), BTreeSet<String>>,
     /// Lisp globals of frozen imports
     external: HashSet<String>,
+    /// resolve's answers: imports share files, so the walk is memoized
+    resolved: RefCell<HashMap<(PathBuf, String), Option<PathBuf>>>,
 }
 
 impl Globals {
     /// the file whose definition of name file sees, if any
-    fn resolve(&self, file: &Path, name: &str) -> Option<&PathBuf> {
+    fn resolve(&self, file: &Path, name: &str) -> Option<PathBuf> {
         let defs = self.defined.get(name)?;
-        if let Some(own) = defs.iter().find(|d| *d == file) {
-            return Some(own);
+        if defs.iter().any(|d| d == file) {
+            return Some(file.to_path_buf());
         }
-        self.imports.get(file)?.iter().rev().find_map(|i| self.resolve(i, name))
+        let key = (file.to_path_buf(), name.to_string());
+        if let Some(r) = self.resolved.borrow().get(&key) {
+            return r.clone();
+        }
+        let r = self.imports.get(file)?.iter().rev().find_map(|i| self.resolve(i, name));
+        self.resolved.borrow_mut().insert(key, r.clone());
+        r
     }
 
     /// why name called from file would run other definitions in MM1 than here, if it would: a global
     /// it reaches, defined differently, that file sees otherwise than the file calling it
     fn late_binding(&self, file: &Path, name: &str) -> Option<String> {
-        let start = self.resolve(file, name)?.clone();
+        if self.unequal.is_empty() {
+            return None;
+        }
+        let start = self.resolve(file, name)?;
         let (mut stack, mut seen) = (vec![(start, name.to_string())], HashSet::new());
         while let Some((at, g)) = stack.pop() {
             if !seen.insert((at.clone(), g.clone())) {
@@ -374,10 +386,11 @@ impl Globals {
             }
             for r in self.body_refs.get(&(at.clone(), g.clone())).into_iter().flatten() {
                 let Some(def) = self.resolve(&at, r) else { continue };
-                if self.unequal.contains(r) && self.resolve(file, r) != Some(def) {
-                    return Some(format!("{name} calls {r} of {}, MM1 that of {}", def.display(), self.resolve(file, r).map_or("none".into(), |d| d.display().to_string())));
+                let theirs = self.resolve(file, r);
+                if self.unequal.contains(r) && theirs.as_ref() != Some(&def) {
+                    return Some(format!("{name} calls {r} of {}, MM1 that of {}", def.display(), theirs.map_or("none".into(), |d| d.display().to_string())));
                 }
-                stack.push((def.clone(), r.clone()));
+                stack.push((def, r.clone()));
             }
         }
         None
@@ -1105,7 +1118,7 @@ impl Out<'_> {
                         let x = tr.eval(e, &mut locals)?;
                         // an import's definition used before this file's own: 2 bindings of 1 name in 1 library
                         for r in &tr.refs {
-                            let own_later = Some(r) != def_name.as_ref() && !own_defs.contains(r) && self.globals.resolve(path, r) == Some(&path.to_path_buf());
+                            let own_later = Some(r) != def_name.as_ref() && !own_defs.contains(r) && self.globals.resolve(path, r).as_deref() == Some(path);
                             if own_later && self.globals.imports[path].iter().any(|i| self.globals.resolve(i, r).is_some()) {
                                 return Err(format!("{}: {r} is used before this file defines it again, not mapped", self.rel(path)));
                             }
@@ -1220,7 +1233,7 @@ impl Out<'_> {
         for g in &tr.used {
             let def = self.globals.resolve(path, g).expect("a used global resolves");
             if def != path {
-                by_file.entry(self.lib_name(def)).or_default().push(ident(g));
+                by_file.entry(self.lib_name(&def)).or_default().push(ident(g));
             }
         }
         // later imports win: (core file)'s sort and (core mm1)'s foldl and exact over Owl's
@@ -1451,6 +1464,7 @@ fn run() -> Res<()> {
         unequal: HashSet::new(),
         body_refs: HashMap::new(),
         external: HashSet::new(),
+        resolved: RefCell::default(),
     };
     // the first definition of each global as norm_lisp writes it
     let mut first: HashMap<String, String> = HashMap::new();
