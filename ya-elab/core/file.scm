@@ -8,6 +8,7 @@
 #   (theorem F [pub|local] a1i ((a b wff) (h #"b")) #"a -> b" '(ax_1 h))
 #   (delimiter F #"( ~" #") ,")  (prefix F not #"~" 41)  (infixl F an #"/\" 34)  (infixr ...)
 #   (coercion F name from to)  (set-option F extra-args PROCEDURE)  (set-option F fuel N)
+#   (notation F cab ((bound x set) (ph (wff x))) class (#"{" max) x (#"|" 0) ph (#"}" 0))
 #   (frozen F "lib.mmu" ["lib.mm0"])     the declarations of an MMU file, proofs as they are
 #   (generate F PROCEDURE)               declarations as values, made from the environment so far
 #   (define main (proof-main F))
@@ -25,7 +26,7 @@
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
 		(core error) (core context) (core conv) (core tactic) (core replay) (out mmu))
 	(export
-		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion set-option frozen generate
+		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen generate
 		proof-main
 		refine by focus have get-goals traced tac-then tac-orelse tac-bind tac-return tac-fail)
 	(begin
@@ -194,6 +195,24 @@
 			(syntax-rules ()
 				((coercion f name from to)
 					(define f (add-decl f 'coercion 'name 'pub (statement "coercion" (string-append (word 'name) ":") (word 'from) ">" (word 'to)) #f)))))
+
+		# notation NAME BINDERS: SORT = LITERAL ...; a literal is a variable or (#"TOKEN" PREC)
+		(define (general-notation-text name binders ret lits)
+			(define (lit x)
+				(cond
+					((symbol? x) (word x))
+					((and (list? x) (= (length x) 2) (string? (car x)))
+						(let ((t (formula-text (car x))))
+							(if (string-prefix? "$ " t) (string-append "($" (car x) "$:" (word (cadr x)) ")") (string-append "!" t))))
+					(else (string-append "!not a notation literal: " (word x)))))
+			(let* ((ls (map lit lits)) (bad (find (λ (l) (string-prefix? "!" l)) ls)))
+				(statement "notation" (word name) (checked (binders-text binders)) (string-append ": " (type-text ret)) "="
+					(or bad (join " " ls)))))
+
+		(define-syntax notation
+			(syntax-rules ()
+				((notation f name binders ret lit ...)
+					(define f (add-decl f 'notation 'name 'pub (general-notation-text 'name 'binders 'ret '(lit ...)) #f)))))
 
 		(define (delimiter-text left right)
 			(statement "delimiter" (string-append "$ " left " $") (if right (string-append "$ " right " $") "")))
