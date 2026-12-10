@@ -95,6 +95,10 @@
 (theorem P dummy_arg_refine ((bound x nat)) #"dx (eq x x) -> eq x x" '(! ax6 x))
 (theorem P dummy_arg_forged ((bound x nat)) #"dx (eq x x) -> eq x x"
 	(forge '(:conv (im (dx (eq x x)) (eq x x)) (im (:unfold dx ((eq x x)) (x) (al x (eq x x))) (eq x x)) (ax6 (x (eq x x))))))
+# nested: dw's dummy meets no variable and becomes a new dummy aux1, which the dx inside then takes
+(def P local dw ((dummy y nat)) wff #"al y (dx (eq y y))")
+(def P local dv ((dummy y nat)) wff #"al y (al y (eq y y))")
+(theorem P dummy_arg_nested ((h #"dv")) #"dw" 'h)
 # hypotheses
 (theorem P hyp_wrong ((a b wff) (h1 #"a -> b") (h2 #"b")) #"b" (forge '(mp (a b) h1 h2)))
 (theorem P hyp_missing ((a b wff) (h1 #"a -> b") (h2 #"a")) #"b" (forge '(mp (a b) h1)))

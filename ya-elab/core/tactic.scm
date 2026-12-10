@@ -564,8 +564,15 @@
 					(call/cc
 						(λ (k)
 							(define ctx (state-get s 'ctx))
-							(define vars (ff-fold (λ (ff name bt) (put ff name (car bt))) empty (state-get s 'vars)))
-							(define (bound-var? x)
+							# the binders by name as they are in s: extract adds dummies as it goes, which
+							# later disjointness checks must see
+							(define (vars-of s)
+								(let ((vs (state-get s 'vars)) (memo (state-get s 'extract-vars)))
+									(if (and memo (eq? (car memo) vs))
+										(values (cdr memo) s)
+										(let ((ff (ff-fold (λ (ff name bt) (put ff name (car bt))) empty vs)))
+											(values ff (state-put s 'extract-vars (cons vs ff)))))))
+							(define (bound-var? vars x)
 								(and (symbol? x) (let ((b (get vars x #f))) (and b (eq? (binder-kind b) 'bound)))))
 							# t resolved as an S-expression; extract binds no metavariable and only adds
 							# names, so 1 memo of unbuild serves the whole proof
@@ -590,7 +597,8 @@
 										(lets ((path (list-ref node 4))
 												(args s (fold-terms (λ (t s) (closed s t path)) (caddr node) s))
 												(binders (thm-args (ctx-thm ctx (cadr node))))
-												(bad (find (λ (bx) (and (eq? (binder-kind (car bx)) 'bound) (not (bound-var? (cdr bx))))) (zip cons binders args)))
+												(vars s (vars-of s))
+												(bad (find (λ (bx) (and (eq? (binder-kind (car bx)) 'bound) (not (bound-var? vars (cdr bx))))) (zip cons binders args)))
 												(dv (dv-violation ctx vars binders args)))
 											(cond
 												(bad (k (fail-at s 'sort (msg "bound variable " (binder-name (car bad)) " of " (cadr node) " := " (math s (cdr bad)) ", not a bound variable") path)))
@@ -611,6 +619,7 @@
 																(values (and (car r) (let rename ((x (car r))) (cond ((symbol? x) (get sub x x)) ((pair? x) (map rename x)) (else x)))) s)
 																(lets ((name (fresh-name s)) (t s (new-dummy s name (cadr (car left)))))
 																	(loop (cdr left) (put sub (car (car left)) name) s)))))
+													(vars s (vars-of s))
 													(clash (and c (conv-dummy-clash c (λ (e) (expr-deps ctx vars e))))))
 												# the store gave a dummy of an unfolding a variable the arguments use
 												(if clash (k (fail-at s 'dv clash path)))
