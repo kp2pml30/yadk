@@ -1,0 +1,127 @@
+file R2.3.2/yair/base.mm1 lines-in 43 lines-out 61 defs 5 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R2.3.2/yair/core.mm1 lines-in 139 lines-out 174 defs 13 theorems 37 lisp-defs 0 source 37 explicit 0 frozen-proof 0
+file R2.3.2/yair/bridge.mm1 lines-in 49 lines-out 67 defs 0 theorems 12 lisp-defs 0 source 12 explicit 0 frozen-proof 0
+file R2.3.2/yair/word.mm1 lines-in 80 lines-out 99 defs 37 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R2.3.2/yair/ops.mm1 lines-in 88 lines-out 118 defs 23 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R2.3.2/yair/mem.mm1 lines-in 33 lines-out 57 defs 0 theorems 18 lisp-defs 0 source 18 explicit 0 frozen-proof 0
+file R2.3.2/yair/state.mm1 lines-in 33 lines-out 50 defs 6 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R2.3.2/yair/slots.mm1 lines-in 89 lines-out 116 defs 0 theorems 11 lisp-defs 4 source 11 explicit 0 frozen-proof 0
+file R2.3.2/yair/int.mm1 lines-in 43 lines-out 55 defs 20 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R2.3.2/yair/stateCore.mm1 lines-in 92 lines-out 150 defs 3 theorems 27 lisp-defs 0 source 27 explicit 0 frozen-proof 0
+file R2.3.2/yair/sum.mm1 lines-in 240 lines-out 314 defs 23 theorems 38 lisp-defs 12 source 38 explicit 0 frozen-proof 0
+file R2.3.2/yair/progress.mm1 lines-in 77 lines-out 116 defs 5 theorems 27 lisp-defs 0 source 27 explicit 0 frozen-proof 0
+file R2.3.2/yair/sumJumps.mm1 lines-in 71 lines-out 108 defs 0 theorems 13 lisp-defs 4 source 13 explicit 0 frozen-proof 0
+file R2.3.2/yair/runIntro.mm1 lines-in 26 lines-out 40 defs 1 theorems 6 lisp-defs 0 source 6 explicit 0 frozen-proof 0
+file R2.3.2/yair/sumProgress.mm1 lines-in 37 lines-out 64 defs 0 theorems 10 lisp-defs 0 source 10 explicit 0 frozen-proof 0
+file R2.3.2/yair/sumLive.mm1 lines-in 18 lines-out 33 defs 0 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
+file R2.3.2/yair/typing.mm1 lines-in 64 lines-out 80 defs 29 theorems 13 lisp-defs 0 source 13 explicit 0 frozen-proof 0
+file R2.3.2/yair/sumTyping.mm1 lines-in 37 lines-out 65 defs 13 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
+file R2.3.2/yair/typingNegative.mm1 lines-in 46 lines-out 67 defs 4 theorems 13 lisp-defs 0 source 13 explicit 0 frozen-proof 0
+file R2.3.2/yair/typingExamples.mm1 lines-in 18 lines-out 20 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R2.3.2/yair/graph.mm1 lines-in 21 lines-out 42 defs 2 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R2.3.2/yair/table.mm1 lines-in 10 lines-out 18 defs 4 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R2.3.2/yair/tableRules.mm1 lines-in 21 lines-out 42 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R2.3.2/yair/tableCall.mm1 lines-in 27 lines-out 46 defs 1 theorems 6 lisp-defs 0 source 6 explicit 0 frozen-proof 0
+file R2.3.2/yair/word2.mm1 lines-in 32 lines-out 40 defs 11 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R2.3.2/yair/store.mm1 lines-in 57 lines-out 91 defs 7 theorems 11 lisp-defs 0 source 11 explicit 0 frozen-proof 0
+file R2.3.2/yair/storeRead.mm1 lines-in 108 lines-out 190 defs 2 theorems 25 lisp-defs 0 source 25 explicit 0 frozen-proof 0
+file R2.3.2/yair/storeProgram.mm1 lines-in 45 lines-out 79 defs 4 theorems 8 lisp-defs 2 source 8 explicit 0 frozen-proof 0
+file R2.3.2/yair/wide.mm1 lines-in 37 lines-out 56 defs 1 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R2.3.2/yair/pack16.mm1 lines-in 52 lines-out 74 defs 0 theorems 11 lisp-defs 0 source 11 explicit 0 frozen-proof 0
+file R2.3.2/yair/frame.mm1 lines-in 48 lines-out 75 defs 0 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
+file R2.3.2/yair/verified.mm1 lines-in 15 lines-out 28 defs 0 theorems 1 lisp-defs 0 source 1 explicit 0 frozen-proof 0
+construct 45 @ as the nested list
+construct 1803 @ kept for refine
+construct 2 builtin *
+construct 2 builtin +
+construct 8 builtin -
+construct 1 builtin <
+construct 16 builtin =
+construct 2 builtin atom?
+construct 2 builtin cons
+construct 3 builtin hd
+construct 60 builtin list
+construct 2 builtin null?
+construct 3 builtin tl
+construct 24 def
+construct 214 def declaration
+construct 6 do block
+construct 1 fn
+construct 3 formula in a quote
+construct 21 if
+construct 52 import of an own file
+construct 2 import of another transpiled tree
+construct 2 lisp global of a transpiled file anlN
+construct 1 lisp global of a transpiled file app2
+construct 1 lisp global of a transpiled file app2s
+construct 1 lisp global of a transpiled file arm2pf
+construct 4 lisp global of a transpiled file conjL
+construct 25 lisp global of a transpiled file ealN
+construct 8 lisp global of a transpiled file ek
+construct 1 lisp global of a transpiled file foldl
+construct 1 lisp global of a transpiled file h5
+construct 1 lisp global of a transpiled file hk
+construct 1 lisp global of a transpiled file hw
+construct 10 lisp global of a transpiled file item
+construct 40 lisp global of a transpiled file law
+construct 2 lisp global of a transpiled file lay
+construct 4 lisp global of a transpiled file one-w
+construct 115 lisp global of a transpiled file pj
+construct 38 lisp global of a transpiled file pjL
+construct 2 lisp global of a transpiled file rdk
+construct 21 lisp global of a transpiled file storeLaw
+construct 1 lisp global of a transpiled file tbody
+construct 4 lisp global of a transpiled file tk
+construct 2 lisp global of a transpiled file tlayer
+construct 1 lisp global of a transpiled file tw
+construct 3 mutually recursive defs as 1 letrec
+construct 267 ported lisp global fresh
+construct 33 quasiquote
+construct 462 quote
+construct 403 theorem declaration
+construct 183 unquote
+construct 29 {x op y} infix
+total files 32 lines-in 1796 lines-out 2635 defs 214 theorems 403 lisp-defs 22 source 403 explicit 0 frozen-proof 0
+top.scm: 852 theorems elaborated and replay-checked, 0 errors; proves the first 378 of 378 declarations of ../tree/work/R2.3.2/yair/verified.mm0
+statements R2.3.2/yair/base.mm1 22 of 22 equal
+statements R2.3.2/yair/core.mm1 50 of 50 equal
+statements R2.3.2/yair/bridge.mm1 12 of 12 equal
+statements R2.3.2/yair/word.mm1 46 of 46 equal
+statements R2.3.2/yair/ops.mm1 40 of 40 equal
+statements R2.3.2/yair/mem.mm1 18 of 18 equal
+statements R2.3.2/yair/state.mm1 15 of 15 equal
+statements R2.3.2/yair/slots.mm1 11 of 11 equal
+statements R2.3.2/yair/int.mm1 23 of 23 equal
+statements R2.3.2/yair/stateCore.mm1 30 of 30 equal
+statements R2.3.2/yair/sum.mm1 61 of 61 equal
+statements R2.3.2/yair/progress.mm1 32 of 32 equal
+statements R2.3.2/yair/sumJumps.mm1 13 of 13 equal
+statements R2.3.2/yair/runIntro.mm1 7 of 7 equal
+statements R2.3.2/yair/sumProgress.mm1 10 of 10 equal
+statements R2.3.2/yair/sumLive.mm1 5 of 5 equal
+statements R2.3.2/yair/typing.mm1 42 of 42 equal
+statements R2.3.2/yair/sumTyping.mm1 28 of 28 equal
+statements R2.3.2/yair/typingNegative.mm1 17 of 17 equal
+statements R2.3.2/yair/typingExamples.mm1 3 of 3 equal
+statements R2.3.2/yair/graph.mm1 9 of 9 equal
+statements R2.3.2/yair/table.mm1 4 of 4 equal
+statements R2.3.2/yair/tableRules.mm1 7 of 7 equal
+statements R2.3.2/yair/tableCall.mm1 7 of 7 equal
+statements R2.3.2/yair/word2.mm1 14 of 14 equal
+statements R2.3.2/yair/store.mm1 18 of 18 equal
+statements R2.3.2/yair/storeRead.mm1 27 of 27 equal
+statements R2.3.2/yair/storeProgram.mm1 12 of 12 equal
+statements R2.3.2/yair/wide.mm1 8 of 8 equal
+statements R2.3.2/yair/pack16.mm1 11 of 11 equal
+statements R2.3.2/yair/frame.mm1 14 of 14 equal
+statements R2.3.2/yair/verified.mm1 1 of 1 equal
+statements R0.2b/basis/set.mm1 66 of 66 equal
+statements R0.2b/library/logic.mm1 359 of 359 equal
+statements R0.2b/library/sets.mm1 9 of 9 equal
+statements R0.2b/pairs/pairs.mm1 24 of 24 equal
+statements R0.2b/library/omega.mm1 9 of 9 equal
+statements R0.2b/pairs/succ.mm1 11 of 11 equal
+statements R0.2b/pairs/injective.mm1 10 of 10 equal
+statements R0.2b/pairs/pairfun.mm1 5 of 5 equal
+statements R0.2b/pairs/insert.mm1 8 of 8 equal
+statements total 1118 of 1118 equal as mm0-c compares, 1118 with the same names and dummy order too

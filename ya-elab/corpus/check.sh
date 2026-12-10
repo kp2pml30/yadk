@@ -104,6 +104,12 @@ for t in "${tasks[@]}"; do
 	snapshot-r331) (cd "$w/$t" && python3 -I snapshot.py r331 "$s/$t.tree" >/dev/null) && tree=$s/$t.tree ;;
 	stage) (cd "$w/$t" && python3 -I -B stage.py >/dev/null) ;;
 	stage-verify) (cd "$w/$t" && python3 -I -B stage.py --verify >/dev/null) ;;
+	stage-out)
+		(cd "$w/$t" && python3 -I stage.py "$s/$t.tree" >/dev/null)
+		(cd "$w" && find "$t" \( -name wip -o -name snap -o -name build -o -name stage \) -prune -o -name '*.mm[01]' -print) |
+			while read -r f; do mkdir -p "$s/$t.tree/$(dirname "$f")" && cp "$w/$f" "$s/$t.tree/$f"; done
+		tree=$s/$t.tree
+		;;
 	*) fail "$t: unknown stage $stage" ;;
 	esac
 	root=$tree/$(field "$t" 4)
