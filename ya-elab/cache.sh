@@ -6,8 +6,9 @@
 #     ya-elab check arguments; ROOT holds its proof file
 #   ya-elab/cache.sh publish LISP NEW CACHE
 #     the entries of NEW/keys in NEW summed and written into CACHE, each file atomically, the sum last; publish
-#     after the verdict. Then the least recently hit or published entries are removed while CACHE
-#     holds more than $YA_ELAB_CACHE_MIB MiB (default 4096): a running gate reads its own copies
+#     after the verdict. Then the least recently hit or published entries are removed while CACHE's
+#     entries and memos hold more than $YA_ELAB_CACHE_MIB MiB (default 4096): a running gate reads
+#     its own copies
 #   ya-elab/cache.sh sum LISP DIR KEY
 #     DIR/KEY.sum made again for DIR/KEY.mmu and DIR/KEY.fasl
 # CACHE is $YA_ELAB_CACHE, else $XDG_CACHE_HOME/ya-elab
@@ -48,20 +49,39 @@ publish() {
 	sweep "$cache"
 }
 
-# over its size, the memos of prepare and ya-elab check (CACHE/prepare, CACHE/mm0) removed, then
-# the least recently hit or published entries (by their sums' times), down to 90 % of the
-# size, while the cache is over it
+# KiB of CACHE's entries with their sums and its memos, not what a publish is writing now; other
+# publishes rename and remove files while it reads
+size() {
+	{
+		find "$1" -ignore_readdir_race -maxdepth 1 -type f \( -name '*.sum' -o -name '*.mmu' -o -name '*.fasl' \) ! -name '.*' -printf '%k %f\n' || true
+		find "$1/prepare" "$1/mm0" -ignore_readdir_race -type f ! -name '.*' -printf '%k memo\n' 2>/dev/null || true
+	} | awk '
+		$2 == "memo" { total += $1; next }
+		{ k = $2; sub(/\.[^.]*$/, "", k); kib[k] += $1 }
+		$2 ~ /\.sum$/ { summed[k] = 1 }
+		END { for (k in kib) if (k in summed) total += kib[k]; print total + 0 }'
+}
+
+# What publishes that died left, temporary files and entry files with no sum, is removed once a
+# day old: no run lasts that long. Over its size, the memos of prepare and ya-elab check
+# (CACHE/prepare, CACHE/mm0) are removed, then the least recently hit or published entries (by
+# their sums' times), down to 90 % of the size, while the cache is over it
 sweep() {
-	local cache=$1 max=$((${YA_ELAB_CACHE_MIB:-4096} * 1024)) total k
-	total=$(du -sk "$cache" | cut -f1)
+	local cache=$1 max=$((${YA_ELAB_CACHE_MIB:-4096} * 1024)) total k f
+	find "$cache" -ignore_readdir_race -type f -name '.*' -mmin +1440 -delete || true
+	for f in "$cache"/*.mmu "$cache"/*.fasl; do
+		[[ -f $f && ! -e ${f%.*}.sum ]] || continue
+		find "$f" -maxdepth 0 -type f -mmin +1440 -delete 2>/dev/null || true
+	done
+	total=$(size "$cache")
 	((total > max)) || return 0
 	rm -rf -- "$cache/prepare" "$cache/mm0"
-	total=$(du -sk "$cache" | cut -f1)
+	total=$(size "$cache")
 	while read -r k; do
 		((total > max * 9 / 10)) || break
-		total=$((total - $(du -ck -- "$cache/$k".{sum,mmu,fasl} 2>/dev/null | tail -1 | cut -f1)))
+		total=$((total - $({ du -ck -- "$cache/$k".{sum,mmu,fasl} 2>/dev/null || true; } | tail -1 | cut -f1)))
 		rm -f -- "$cache/$k".{sum,mmu,fasl}
-	done < <(find "$cache" -maxdepth 1 -name '*.sum' -printf '%T@ %f\n' | sort -n | sed 's/^[^ ]* //; s/\.sum$//')
+	done < <(find "$cache" -ignore_readdir_race -maxdepth 1 -name '*.sum' -printf '%T@ %f\n' | sort -n | sed 's/^[^ ]* //; s/\.sum$//')
 }
 
 cmd=${1:?usage: cache.sh prepare LISP ROOT CACHE NEW DIR... [-- CHECK-ARG...] | publish LISP NEW CACHE | sum LISP DIR KEY}

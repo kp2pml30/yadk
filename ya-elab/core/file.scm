@@ -235,11 +235,10 @@
 
 		# a unit whose items are those of ID in the fasl TREE, ((ID . ITEMS) ...), which
 		# ya-elab/cache.sh writes for hits, an item (external X) of ITEMS the item with-unit makes of
-		# the F of X in exts ((X . F) ...); its options theirs, merged in that order as with-unit does
+		# the F of X in exts ((X . F) ...), whose set-option items come along
 		(define (cached-closure name tree id exts)
-			(pipe (unit name)
-				(put 'decls (list (list 'closure tree #f "" (cons id (map (λ (e) (cons (car e) (car (get (with-unit (unit #f) (cdr e)) 'decls '())))) exts)))))
-				(put 'options (fold (λ (o e) (ff-fold (λ (o k v) (if (get o k #f) o (put o k v))) o (get (cdr e) 'options empty))) empty exts))))
+			(put (unit name) 'decls
+				(list (list 'closure tree #f "" (cons id (map (λ (e) (cons (car e) (car (get (with-unit (unit #f) (cdr e)) 'decls '())))) exts))))))
 
 
 		# MM1 Lisp a file runs between its declarations (ELABORATOR.md E12.4): TACTIC on a state with
