@@ -495,7 +495,7 @@ static word write_file_atomic(const char *path, word chunks) {
    return BOOL(ok);
 }
 
-/* the system calls but read-file (3), → result */
+/* the system calls but read-file (3) and getenv (10), → result */
 static word prim_sys(word op, word a, word b) {
    const char *path;
    switch (immval(op)) {
@@ -955,6 +955,16 @@ apply: /* apply something at ob to values in regs */
                free(data);
             } else {
                A4 = BOOL(len);
+            }
+         } else if (A0 == F(10)) { /* getenv name → string | #f, for the runtime */
+            const char *name = cstring(A1), *value = name ? getenv(name) : NULL;
+            size_t len = value ? strlen(value) : 0;
+            if (value && len <= MAXPAYL) {
+               ROOM(raw_words(len));
+               A4 = mkraw(TSTRING, len);
+               memcpy((byte *)A4 + W, value, len);
+            } else {
+               A4 = IFALSE;
             }
          } else {
             A4 = prim_sys(A0, A1, A2);

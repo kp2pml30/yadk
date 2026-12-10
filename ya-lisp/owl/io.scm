@@ -14,6 +14,7 @@ library.
       write-file              # path bytevector → bool, truncating, mode 666 before umask
       write-file-atomic       # path bytevector|(bytevector ...) → bool, a new file renamed over path, parents made
       delete-file             # path → bool, whether no file is left at path
+      getenv                  # name → string | #false, the process environment's value
       write-bytes             # port (byte ...) → bool
       print-to                # port x ... → bool, rendered as by display, with a newline
       exit-status?            # x → bool, 0-255
@@ -60,6 +61,10 @@ library.
       (define (delete-file path)
          (let ((path (c-path path)))
             (and path (sys-prim 5 path #f #f))))
+
+      (define (getenv name)
+         (let ((name (c-path name)))
+            (and name (sys-prim 10 name #f #f))))
 
       (define output-block-size 4096)
 
