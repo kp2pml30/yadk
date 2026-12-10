@@ -1,0 +1,357 @@
+# MMU, the text proof format mm0-rs reads and writes (mm0-rs/src/mmu/import.rs, export.rs):
+#   (sort NAME [pure] [strict] [provable] [free])
+#   ([local] term|def NAME BINDERS (SORT DEPS) [DUMMIES VALUE])   a def has DUMMIES and VALUE
+#   (axiom NAME BINDERS (HYP ...) CONCL)
+#   ([local] theorem NAME BINDERS ((H HYP) ...) CONCL DUMMIES PROOF)
+# A binder is (x SORT) when bound, (x SORT (DEP ...)) when regular; a dummy (x SORT); an expression
+# a variable or (TERM ARG ...). A proof is a hypothesis H, (THM (ARG ...) P ...), (:conv E C P)
+# or (:let H P BODY); a conversion is a term, (TERM C ...) by congruence, (:sym C) or
+# (:unfold TERM (ARG ...) (DUMMY ...) C). -- starts a comment at the start of a token.
+# The reader makes items (KIND NAME VIS DECL PROOF), DECL as (mm0 env) has declarations and PROOF
+# the byte range (START . END) of a theorem's DUMMIES and PROOF, which is never parsed: frozen proofs
+# are written back as they were read. The writer makes the text of a declaration; a new proof shares
+# every subproof that is a theorem application or a conversion and occurs twice with :let, as
+# mm0-rs does. The interface printer makes the .mm0 statement of a declaration without notations
+
+(define-library (out mmu)
+	(import (owl toplevel) (mm0 lex) (mm0 env))
+	(export
+		mmu-read item-kind item-name item-vis item-decl item-proof
+		decl-mmu theorem-mmu proof-mmu item-chunks decl-end decl-mm0 text-bytes
+		decl-shape logical? shape-match? items-against-mm0)
+	(begin
+		(define (item-kind x) (list-ref x 0))
+		(define (item-name x) (list-ref x 1))
+		(define (item-vis x) (list-ref x 2))
+		(define (item-decl x) (list-ref x 3))
+		(define (item-proof x) (list-ref x 4))
+
+		(define (msg . parts)
+			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
+
+		(define sort-mods '(pure strict provable free))
+
+		# --Reading
+
+		(define (ident-byte? c) (and (> c 32) (< c 127) (not (eq? c 40)) (not (eq? c 41))))
+
+		# bytes bv of an MMU file: (values items atoms) or (values message atoms)
+		(define (mmu-read bv atoms)
+			(define n (bytevector-length bv))
+			(define (at i) (if (< i n) (bytevector-u8-ref bv i) -1))
+			(define (line-end i) (if (or (= i n) (eq? (at i) 10)) i (line-end (+ i 1))))
+			(define (ws i)
+				(let ((c (at i)))
+					(cond
+						((or (eq? c 32) (eq? c 10) (eq? c 9) (eq? c 13)) (ws (+ i 1)))
+						((and (eq? c 45) (eq? (at (+ i 1)) 45)) (ws (line-end i)))
+						(else i))))
+			(define (scan i) (if (ident-byte? (at i)) (scan (+ i 1)) i))
+			(call/cc
+				(λ (k)
+					(define (fail i message) (k (string-append "byte " (number->string i 10) ": " message) atoms))
+					(define (expect c i) (if (eq? (at i) c) (ws (+ i 1)) (fail i (string-append "expected " (list->string (list (integer->char c)))))))
+					(define (ident i atoms)
+						(let ((j (scan i)))
+							(if (= i j)
+								(fail i "expected a name")
+								(lets ((s atoms (intern-range atoms bv i j))) (values s (ws j) atoms)))))
+					# a list or a name
+					(define (sexp i atoms)
+						(if (eq? (at i) 40)
+							(let loop ((i (ws (+ i 1))) (out '()) (atoms atoms))
+								(cond
+									((eq? (at i) 41) (values (reverse out) (ws (+ i 1)) atoms))
+									((= i n) (fail i "a list is not closed"))
+									(else (lets ((x i atoms (sexp i atoms))) (loop i (cons x out) atoms)))))
+							(ident i atoms)))
+					# the position of the ) that closes the list i is in
+					(define (close i depth)
+						(let ((c (at i)))
+							(cond
+								((= i n) (fail i "a declaration is not closed"))
+								((eq? c 40) (close (+ i 1) (+ depth 1)))
+								((eq? c 41) (if (= depth 0) i (close (+ i 1) (- depth 1))))
+								((and (eq? c 45) (eq? (at (+ i 1)) 45) (not (ident-byte? (at (- i 1))))) (close (line-end i) depth))
+								(else (close (+ i 1) depth)))))
+					(define (binders bs i)
+						(if (not (list? bs)) (fail i "not a binder list"))
+						(let loop ((bs bs) (bound '()) (out '()))
+							(if (null? bs)
+								(reverse out)
+								(let ((b (car bs)))
+									(cond
+										((and (list? b) (= (length b) 2) (all symbol? b))
+											(loop (cdr bs) (cons (car b) bound) (cons (list 'bound (car b) (cadr b) '()) out)))
+										((and (list? b) (= (length b) 3) (symbol? (car b)) (symbol? (cadr b)) (list? (caddr b)) (all (λ (d) (memq d bound)) (caddr b)))
+											(loop (cdr bs) bound (cons (list 'reg (car b) (cadr b) (caddr b)) out)))
+										(else (fail i (msg "not a binder: " b))))))))
+					(define (ret x i)
+						(if (and (list? x) (= (length x) 2) (symbol? (car x)) (list? (cadr x))) x (fail i (msg "not a type: " x))))
+					(define (dummies x i)
+						(if (and (list? x) (all (λ (d) (and (list? d) (= (length d) 2) (all symbol? d))) x)) x (fail i (msg "not a dummy list: " x))))
+					(define (decl i atoms)
+						(lets ((start i)
+								(head i atoms (ident (ws (+ i 1)) atoms))
+								(vis (if (eq? head 'local) 'local 'pub))
+								(kind i atoms (if (eq? vis 'local) (ident i atoms) (values head i atoms)))
+								(name i atoms (ident i atoms)))
+							(if (and (eq? vis 'local) (not (memq kind '(def theorem)))) (fail start (msg "a local " kind)))
+							(case kind
+								((sort)
+									(let loop ((i i) (mods '()) (atoms atoms))
+										(if (eq? (at i) 41)
+											(let ((mods (reverse mods)))
+												(if (equal? mods (filter (λ (m) (memq m mods)) sort-mods))
+													(values (list 'sort name vis (list 'sort name mods) #f) (ws (+ i 1)) atoms)
+													(fail start (msg "sort modifiers out of order: " mods))))
+											(lets ((m i atoms (ident i atoms)))
+												(if (memq m sort-mods) (loop i (cons m mods) atoms) (fail i (msg "not a sort modifier: " m)))))))
+								((term def)
+									(lets ((bs i atoms (sexp i atoms)) (args (binders bs i))
+											(r i atoms (sexp i atoms)) (r (ret r i)))
+										(if (eq? kind 'term)
+											(values (list 'term name vis (list 'term name args r) #f) (expect 41 i) atoms)
+											(lets ((ds i atoms (sexp i atoms)) (ds (dummies ds i))
+													(v i atoms (sexp i atoms)))
+												(values (list 'def name vis (list 'def name args r ds v) #f) (expect 41 i) atoms)))))
+								((axiom)
+									(lets ((bs i atoms (sexp i atoms)) (args (binders bs i))
+											(hs i atoms (sexp i atoms))
+											(c i atoms (sexp i atoms)))
+										(if (not (list? hs)) (fail i "not a hypothesis list"))
+										(values (list 'axiom name vis (list 'axiom name args (map (λ (h) (list '_ h)) hs) c) #f) (expect 41 i) atoms)))
+								((theorem)
+									(lets ((bs i atoms (sexp i atoms)) (args (binders bs i))
+											(hs i atoms (sexp i atoms))
+											(c i atoms (sexp i atoms))
+											(end (close i 0)))
+										(if (not (and (list? hs) (all (λ (h) (and (list? h) (= (length h) 2) (symbol? (car h)))) hs)))
+											(fail i "not a hypothesis list"))
+										(values (list 'theorem name vis (list 'theorem name args hs c) (list bv i end)) (ws (+ end 1)) atoms)))
+								(else (fail start (msg "not a declaration: " kind))))))
+					(let loop ((i (ws 0)) (out '()) (atoms atoms))
+						(cond
+							((= i n) (values (reverse out) atoms))
+							((eq? (at i) 40) (lets ((d i atoms (decl i atoms))) (loop i (cons d out) atoms)))
+							(else (fail i "expected ( or the end")))))))
+
+		# --Writing
+
+		(define (text x) (list->string (render x '())))
+
+		(define (text-bytes s) (list->bytevector (string->bytes s)))
+
+		(define (join sep xs)
+			(if (null? xs) "" (fold (λ (acc x) (string-append acc sep x)) (car xs) (cdr xs))))
+
+		(define (binders-mmu args)
+			(text
+				(map (λ (b) (if (eq? (binder-kind b) 'bound) (list (binder-name b) (binder-sort b)) (list (binder-name b) (binder-sort b) (binder-deps b))))
+					args)))
+
+		# the MMU text of a declaration that is not a theorem; vis local or pub
+		(define (decl-mmu d vis)
+			(case (decl-kind d)
+				((sort) (string-append "(sort " (join " " (map text (cons (decl-name d) (caddr d)))) ")\n\n"))
+				((term) (string-append "(term " (text (decl-name d)) " " (binders-mmu (caddr d)) " " (text (cadddr d)) ")\n\n"))
+				((def)
+					(string-append (if (eq? vis 'local) "(local def " "(def ") (text (decl-name d)) " " (binders-mmu (caddr d)) " " (text (cadddr d))
+						"\n" (text (list-ref d 4)) "\n" (text (list-ref d 5)) ")\n\n"))
+				((axiom)
+					(string-append "(axiom " (text (decl-name d)) " " (binders-mmu (caddr d)) "\n  " (text (map cadr (cadddr d)))
+						"\n  " (text (list-ref d 4)) ")\n\n"))
+				(else (error "decl-mmu: not a declaration of MMU:" d))))
+
+		# a theorem up to its conclusion; its DUMMIES PROOF and ")\n\n" follow
+		(define (theorem-mmu d vis)
+			(string-append (if (eq? vis 'local) "(local theorem " "(theorem ") (text (decl-name d)) " " (binders-mmu (caddr d))
+				"\n  " (text (cadddr d)) "\n  " (text (list-ref d 4)) "\n"))
+
+		(define decl-end (text-bytes ")\n\n"))
+
+		# an item read from MMU as bytevectors, its proof as it was read
+		(define (item-chunks x)
+			(if (eq? (item-kind x) 'theorem)
+				(lets ((r (item-proof x)))
+					(list (text-bytes (theorem-mmu (item-decl x) (item-vis x))) (bytevector-copy (car r) (cadr r) (caddr r)) decl-end))
+				(list (text-bytes (decl-mmu (item-decl x) (item-vis x))))))
+
+		# The proof, with sharing. A subproof gets an id from its head, the ids of its terms and the ids
+		# of its subproofs: equal ids are equal subproofs. ids of S-expressions come from a table of
+		# names and of (car-id . cdr-id) pairs
+
+		# st: (NAMES PAIRS NEXT)
+		(define (hc x st)
+			(if (pair? x)
+				(lets ((a st (hc (car x) st)) (d st (hc (cdr x) st))
+						(row (get (cadr st) a empty)) (old (get row d #f)))
+					(if old
+						(values old st)
+						(let ((next (caddr st)))
+							(values next (list (car st) (put (cadr st) a (put row d next)) (+ next 1))))))
+				(let ((old (get (car st) x #f)) (next (caddr st)))
+					(if old (values old st) (values next (list (put (car st) x next) (cadr st) (+ next 1)))))))
+
+		(define hc-empty (list empty empty 1))
+
+		# an annotated subproof: (ID KIND NODE KIDS), KIND hyp app conv
+		(define (annotate p st)
+			(cond
+				((symbol? p) (lets ((id st (hc p st))) (values (list id 'hyp p '()) st)))
+				((eq? (car p) ':conv)
+					(lets ((k st (annotate (cadddr p) st))
+							(id st (hc (list ':conv (cadr p) (caddr p) (car k)) st)))
+						(values (list id 'conv p (list k)) st)))
+				(else
+					(lets ((ks st (let loop ((ps (cddr p)) (st st))
+									(if (null? ps) (values '() st) (lets ((k st (annotate (car ps) st)) (ks st (loop (cdr ps) st))) (values (cons k ks) st)))))
+							(id st (hc (cons (car p) (cons (cadr p) (map car ks))) st)))
+						(values (list id 'app p ks) st)))))
+
+		# uses of each subproof in the DAG, and the subproofs in an order where uses come first
+		(define (dag-uses ann)
+			(let walk ((a ann) (uses empty) (order '()))
+				(let ((id (car a)))
+					(if (get uses id #f)
+						(values (put uses id (+ 1 (get uses id 0))) order)
+						(let kids ((ks (cadddr a)) (uses uses) (order order))
+							(if (null? ks)
+								(values (put uses id 1) (cons a order))
+								(lets ((uses order (walk (car ks) uses order))) (kids (cdr ks) uses order))))))))
+
+		(define (h-number x)
+			(let ((s (symbol->string x)))
+				(and (> (string-length s) 1) (eq? (string-ref s 0) #\H)
+					(string->number (substring s 1 (string-length s)) 10))))
+
+		# the text of proof p of a theorem whose variable and hypothesis names are names: (values TEXT LETS)
+		(define (proof-mmu p names)
+			(lets ((ann st (annotate p hc-empty))
+					(uses order (dag-uses ann))
+					(shared (filter (λ (a) (and (not (eq? (cadr a) 'hyp)) (> (get uses (car a) 0) 1) (not (eq? a ann)))) (reverse order)))
+					(start (+ 1 (fold max 0 (filter number? (map h-number names)))))
+					(hnames (let loop ((as shared) (i start) (out empty))
+							(if (null? as) out (loop (cdr as) (+ i 1) (put out (car (car as)) (string->symbol (string-append "H" (number->string i 10)))))))))
+				(define (out a top tail)
+					(let ((name (and (not top) (get hnames (car a) #f))))
+						(cond
+							(name (render name tail))
+							((eq? (cadr a) 'hyp) (render (caddr a) tail))
+							((eq? (cadr a) 'conv)
+								(let ((p (caddr a)))
+									(append (string->list "(:conv ") (render (cadr p) (cons #\space (render (caddr p) (cons #\newline (out (car (cadddr a)) #f (cons #\) tail)))))))))
+							(else
+								(let ((p (caddr a)))
+									(cons #\( (render (car p) (cons #\space (render (cadr p)
+										(fold (λ (tl k) (cons #\newline (out k #f tl))) (cons #\) tail) (reverse (cadddr a))))))))))))
+				(values
+					(list->string
+						(fold (λ (tl a) (append (string->list "(:let ") (render (get hnames (car a) #f) (cons #\space (out a #t (cons #\newline tl))))))
+							(out ann #t (map (λ (a) #\)) shared))
+							(reverse shared)))
+					(length shared))))
+
+		# --The interface
+
+		(define (math e)
+			(define (arg e) (if (and (pair? e) (pair? (cdr e))) (string-append "(" (math e) ")") (math e)))
+			(cond
+				((symbol? e) (text e))
+				((null? (cdr e)) (text (car e)))
+				(else (join " " (cons (text (car e)) (map arg (cdr e)))))))
+
+		(define (formula e) (string-append "$ " (math e) " $"))
+
+		(define (binder-mm0 b)
+			(if (eq? (binder-kind b) 'bound)
+				(string-append "{" (text (binder-name b)) ": " (text (binder-sort b)) "}")
+				(string-append "(" (text (binder-name b)) ": " (join " " (map text (cons (binder-sort b) (binder-deps b)))) ")")))
+
+		(define (binders-mm0 args) (join "" (map (λ (b) (string-append " " (binder-mm0 b))) args)))
+
+		(define (uses? e p) (and (pair? e) (or (p (car e)) (any (λ (x) (uses? x p)) (cdr e)))))
+
+		(define (decl-mm0* d)
+			(case (decl-kind d)
+				((sort) (string-append (join " " (map text (append (caddr d) (list 'sort (decl-name d))))) ";\n"))
+				((term) (string-append "term " (text (decl-name d)) (binders-mm0 (caddr d)) ": " (join " " (map text (cons (car (cadddr d)) (cadr (cadddr d))))) ";\n"))
+				((def)
+					(string-append "def " (text (decl-name d)) (binders-mm0 (caddr d))
+						(join "" (map (λ (x) (string-append " (." (text (car x)) ": " (text (cadr x)) ")")) (list-ref d 4)))
+						": " (join " " (map text (cons (car (cadddr d)) (cadr (cadddr d)))))
+						(if (list-ref d 5) (string-append " = " (formula (list-ref d 5))) "") ";\n"))
+				((axiom)
+					(string-append "axiom " (text (decl-name d)) (binders-mm0 (caddr d)) ": "
+						(join " > " (map formula (append (map cadr (cadddr d)) (list (list-ref d 4))))) ";\n"))
+				((theorem)
+					(string-append "theorem " (text (decl-name d)) (binders-mm0 (caddr d))
+						(join "" (map (λ (h) (string-append " (" (text (car h)) ": " (formula (cadr h)) ")")) (cadddr d)))
+						": " (formula (list-ref d 4)) ";\n"))
+				(else "")))
+
+		# the MM0 statement of a public declaration, with no notation: terms are applied by name. A
+		# def whose value uses a term local? says is local is given without its value
+		(define (decl-mm0 d local?)
+			(if (and (eq? (decl-kind d) 'def) (list-ref d 5) (uses? (list-ref d 5) local?))
+				(decl-mm0* (append (take d 4) (list '() #f)))
+				(decl-mm0* d)))
+
+		# --Comparing with a .mm0
+
+		# d as mm0-c compares it: names of binders, dummies and hypotheses replaced by their positions,
+		# sort modifiers as a set; #false for what mm0-c does not compare
+		(define (decl-shape d)
+			(define (rename e sub) (if (symbol? e) (get sub e e) (cons (car e) (map (λ (x) (rename x sub)) (cdr e)))))
+			(define (args-sub args)
+				(let loop ((as args) (i 0) (sub empty))
+					(if (null? as) sub (loop (cdr as) (+ i 1) (if (eq? (binder-name (car as)) '_) sub (put sub (binder-name (car as)) i))))))
+			(define (args-shape args sub)
+				(map (λ (b) (list (binder-kind b) (binder-sort b) (map (λ (x) (get sub x x)) (binder-deps b)))) args))
+			(case (decl-kind d)
+				((sort) (list 'sort (decl-name d) (filter (λ (m) (memq m (caddr d))) sort-mods)))
+				((term)
+					(let ((sub (args-sub (caddr d))))
+						(list 'term (decl-name d) (args-shape (caddr d) sub) (car (cadddr d)) (map (λ (x) (get sub x x)) (cadr (cadddr d))))))
+				# dummies are numbered by their first occurrence in the value, as in an MMB
+				((def)
+					(lets ((sub (args-sub (caddr d)))
+							(value (list-ref d 5))
+							(dsub (let walk ((e value) (s sub) (i 0) (k (λ (s i) s)))
+									(cond
+										((not e) (k s i))
+										((symbol? e)
+											(let ((x (assq e (list-ref d 4))))
+												(if (and x (not (get s e #f))) (k (put s e (list 'dummy i (cadr x))) (+ i 1)) (k s i))))
+										(else
+											(let args ((as (cdr e)) (s s) (i i))
+												(if (null? as) (k s i) (walk (car as) s i (λ (s i) (args (cdr as) s i))))))))))
+						(list 'def (decl-name d) (args-shape (caddr d) sub) (car (cadddr d)) (map (λ (x) (get sub x x)) (cadr (cadddr d)))
+							(and value (rename value dsub)))))
+				((axiom theorem)
+					(let ((sub (args-sub (caddr d))))
+						(list (decl-kind d) (decl-name d) (args-shape (caddr d) sub)
+							(map (λ (h) (rename (cadr h) sub)) (cadddr d)) (rename (list-ref d 4) sub))))
+				(else #f)))
+
+		# the declarations mm0-c matches between an MMB and its .mm0, in order
+		(define (logical? d) (memq (decl-kind d) '(sort term def axiom theorem)))
+
+		# ours matches theirs, a declaration of a .mm0: a def the .mm0 gives no value is matched
+		# without its value
+		(define (shape-match? ours theirs)
+			(let ((a (decl-shape ours)) (b (decl-shape theirs)))
+				(or (equal? a b)
+					(and (eq? (car a) 'def) (eq? (car b) 'def) (not (list-ref b 5))
+						(equal? (take a 5) (take b 5))))))
+
+		# public items against all logical declarations of a .mm0: #false, or a message
+		(define (items-against-mm0 items decls)
+			(let loop ((ours (map item-decl (filter (λ (x) (eq? (item-vis x) 'pub)) items))) (theirs (filter logical? decls)))
+				(cond
+					((and (null? ours) (null? theirs)) #f)
+					((null? ours) (msg "the .mm0 declares " (decl-kind (car theirs)) " " (decl-name (car theirs)) ", which the MMU does not"))
+					((null? theirs) (msg (decl-kind (car ours)) " " (decl-name (car ours)) " is not in the .mm0"))
+					((shape-match? (car ours) (car theirs)) (loop (cdr ours) (cdr theirs)))
+					(else (msg (decl-kind (car ours)) " " (decl-name (car ours)) " differs from the .mm0's "
+						(decl-kind (car theirs)) " " (decl-name (car theirs)))))))))
