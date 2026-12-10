@@ -265,13 +265,10 @@ static void undo(uint32_t to) {
       metas[trail[--nt]].binding = 0;
 }
 
-/* the state the running declared function was called with (CHECK_STATE) */
-static word state_arg;
-
-/* a new metavariable, or 0 with ext_error set naming the state, as the reference does */
-static Id new_meta(void) {
+/* a new metavariable in state st, or 0 with ext_error set naming st, as the reference does */
+static Id new_meta(word st) {
    if (nm == MAXMETAS)
-      return ext_fail("more than 16777216 metavariables", state_arg), 0;
+      return ext_fail("more than 16777216 metavariables", st), 0;
    metas = grow(metas, &cap_metas, (uint64_t)nm + 1, sizeof *metas);
    metas[nm] = (Meta){ 0, 0 };
    Id x = mknode(META, nm, NULL, 0);
@@ -279,17 +276,18 @@ static Id new_meta(void) {
    return x;
 }
 
-static Id instance(Id t, const Id *a, uint32_t n, int dummies, uint32_t depth);
+static Id instance(Id t, const Id *a, uint32_t n, word dummies, uint32_t depth);
 
-static Id instance_of(Id t, const Id *a, uint32_t n, int dummies) {
+static Id instance_of(Id t, const Id *a, uint32_t n, word dummies) {
    if (!++stamp)
       memset(memo_at, 0, cap_nodes * sizeof *memo_at), stamp = 1;
    return instance(t, a, n, dummies, 0);
 }
 
 /* t with formal i replaced by a[i], or 0 with ext_error set; a must not point into stack. With
-   dummies, a formal past a is a dummy of a definition: 1 new metavariable each */
-static Id instance(Id t, const Id *a, uint32_t n, int dummies, uint32_t depth) {
+   dummies the state to make them in (else 0), a formal past a is a dummy of a definition: 1 new
+   metavariable each */
+static Id instance(Id t, const Id *a, uint32_t n, word dummies, uint32_t depth) {
    Node x = nodes[t];
    if (!(x.flags & HAS_FORMAL))
       return t;
@@ -300,7 +298,7 @@ static Id instance(Id t, const Id *a, uint32_t n, int dummies, uint32_t depth) {
    if (memo_at[t] == stamp)
       return memo[t];
    if (x.kind == FORMAL) {
-      Id m = new_meta();
+      Id m = new_meta(dummies);
       if (m)
          memo_at[t] = stamp, memo[t] = m;
       return m;
@@ -346,18 +344,19 @@ static uint32_t rank(Id x) {
    return nodes[x].kind == APP && nodes[x].head < cap_def_of ? def_of[nodes[x].head] : 0;
 }
 
-/* x with its definition unfolded, a new metavariable for each dummy, or 0 with ext_error set */
-static Id unfold(Id x) {
+/* x with its definition unfolded, a new metavariable in state st for each dummy, or 0 with
+   ext_error set */
+static Id unfold(Id x, word st) {
    Id a[MAXARGS];
    Node t = nodes[x];
    memcpy(a, args + t.args, t.nargs * sizeof *a);
    unfolds++;
-   return instance_of(defs[def_of[t.head] - 1].body, a, t.nargs, 1);
+   return instance_of(defs[def_of[t.head] - 1].body, a, t.nargs, st);
 }
 
 /* → 0 on success, else CLASH, OCCURS or FUEL with *cx, *cy the failing pair, or -1 with ext_error
    set; the bindings are kept on success and undone otherwise */
-static int unify(Id a, Id b, Id *cx, Id *cy) {
+static int unify(word st, Id a, Id b, Id *cx, Id *cy) {
    uint32_t base = ns, at = nt;
    int fail = 0;
    push(a), push(b);
@@ -382,12 +381,12 @@ static int unify(Id a, Id b, Id *cx, Id *cy) {
          for (uint32_t i = p.nargs; i-- && !fail;)
             push(args[p.args + i]), push(args[q.args + i]);
       } else if (rank(x) > rank(y)) {
-         if ((u = unfold(x)))
+         if ((u = unfold(x, st)))
             push(u), push(y);
          else
             fail = -1;
       } else if (rank(y)) {
-         if ((u = unfold(y)))
+         if ((u = unfold(y, st)))
             push(x), push(u);
          else
             fail = -1;
@@ -407,7 +406,7 @@ static int unify(Id a, Id b, Id *cx, Id *cy) {
 #define TERM                 (K_UD + TAG_TERM)
 #define STATE                (K_UD + TAG_STATE)
 #define MARK                 (K_UD + TAG_MARK)
-#define CHECK_STATE(st)      do { if (stale(st)) return ext_fail("a stale or foreign state", st); state_arg = st; } while (0)
+#define CHECK_STATE(st)      do { if (stale(st)) return ext_fail("a stale or foreign state", st); } while (0)
 #define CHECK_TERM(x, t)     do { if (!(x = node_of(t))) return ext_fail("a term a rollback or start removed", t); } while (0)
 
 /* () → state, the store emptied */
@@ -548,7 +547,7 @@ static word f_define(const word *a) {
 /* state → (meta . state) */
 static word f_fresh(const word *a) {
    CHECK_STATE(a[0]);
-   Id x = new_meta();
+   Id x = new_meta(a[0]);
    return x ? pair(term(x), next()) : 0;
 }
 
@@ -561,7 +560,7 @@ static word f_unify(const word *a) {
    for (int i = 1; i <= 2; i++)
       if (nodes[i == 1 ? x : y].flags & HAS_FORMAL)
          return ext_fail("a formal outside a template", a[i]);
-   int fail = unify(x, y, &x, &y);
+   int fail = unify(a[0], x, y, &x, &y);
    if (fail < 0)
       return 0;
    if (!fail)
