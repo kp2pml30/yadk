@@ -6,7 +6,8 @@
 #   group.mm1, a bound reference into a letrec group that binds the name again, is refused
 # - scope: a unit is elaborated against its imports only: b's proof names a dummy foo, which c, a
 #   sibling b does not import, declares as a term. root.mm1 (c, b) with no cache, on a fresh cache,
-#   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU
+#   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU; also when the
+#   entries it hit are removed from the cache once it is prepared
 # - cache keys: the run's --store and --fuel and the contents of the frozen files a unit reads change
 #   its key
 set -euo pipefail
@@ -30,11 +31,12 @@ fail() {
 	exit 1
 }
 
-# prove OUT DIR ROOT [CACHE]: ROOT.mm1 of DIR transpiled into OUT, proved into OUT/ROOT.mmu by
-# OUT/ROOT.scm, on the result cache CACHE if given, and judged against DIR/ROOT.mm0 joined; the
-# cache's entries are published once the verdict passed
+# prove OUT DIR ROOT [CACHE [COMMAND ...]]: ROOT.mm1 of DIR transpiled into OUT, proved into
+# OUT/ROOT.mmu by OUT/ROOT.scm, on the result cache CACHE if given (COMMAND run once it is prepared),
+# and judged against DIR/ROOT.mm0 joined; the cache's entries are published once the verdict passed
 prove() {
 	local out=$1 dir=$2 root=$3 cache=${4:-} opts=()
+	shift $(($# < 4 ? $# : 4))
 	mkdir -p "$out"
 	ln -sfn "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$out/"
 	"$transpile" --root "$dir/$root.mm1" --own "$dir" --out "$out/t" --name t >"$out/$root.transpile" 2>&1 ||
@@ -44,6 +46,7 @@ prove() {
 	if [[ -n $cache ]]; then
 		bash ya-elab/cache.sh prepare "$lisp" "$out" "$cache" "$out/new" t >"$out/$root.cache"
 		opts=(--cache "$out/new")
+		(($# == 0)) || "$@"
 	fi
 	"$lisp" "$out/$root.scm" check --out "$out/$root.mmu" "${opts[@]}" >"$out/$root.out" 2>&1 || fail "$root: elaboration:" "$(tail -5 "$out/$root.out")"
 	(cd "$dir" && "$rs" join "$root.mm0" "$out/$root.joined.mm0")
@@ -69,6 +72,12 @@ grep -qx 'cache: 0 hits, 4 misses, 0 entries that did not match their sum made a
 	fail "scope: hits" "$(cat "$s"/{fresh,warm}/root.cache)"
 cmp "$s/cold/root.mmu" "$s/fresh/root.mmu" && cmp "$s/cold/root.mmu" "$s/warm/root.mmu" || fail "scope: the MMU differs on the cache"
 echo "scope: root.mm1 accepted with no cache, on a fresh cache and with b's entry from root2.mm1's closure (2 hits), the same MMU"
+# a run reads the links prepare made: the entries it hit removed from the cache before it runs
+cp -r "$s/cache2" "$s/cache3"
+prove "$s/gone" $r/scope root "$s/cache3" find "$s/cache3" -name '*.mm[u0]' -delete
+grep -qx 'cache: 3 hits, 1 misses, 0 entries that did not match their sum made again' "$s/gone/root.cache" && cmp "$s/cold/root.mmu" "$s/gone/root.mmu" ||
+	fail "cache: a run whose entries were removed after prepare" "$(<"$s/gone/root.cache")"
+echo "cache: a run whose hit entries are removed from the cache after prepare reads its own links, the same MMU"
 
 # Cache keys: a unit reading a frozen library, keyed with the run's check arguments
 mkdir -p "$s/keys/t"

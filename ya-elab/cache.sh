@@ -6,12 +6,14 @@
 # KEY.sum their SHA-256. The cache is untrusted: the MMU made from it is judged by mm0-rs and mm0-c
 # as any other
 #   ya-elab/cache.sh prepare LISP ROOT CACHE NEW DIR... [-- CHECK-ARG...]
-#     every library ROOT/DIR/**.scm that is a unit: on a hit its declarations are replaced by
-#     (cached F "CACHE/KEY"), else its unit gets the key, for ya-elab check --cache NEW to write;
-#     an entry whose KEY.sum does not match is removed and made again. CHECK-ARG are the run's
-#     ya-elab check arguments; ROOT holds its proof file
+#     every library ROOT/DIR/**.scm that is a unit: on a hit, the entry is linked into NEW/hit and
+#     checked there, and the unit's declarations are replaced by (cached F "NEW/hit/KEY"); else its
+#     unit gets the key, for ya-elab check --cache NEW to write. An entry that does not match its sum
+#     is a miss, made again. CHECK-ARG are the run's ya-elab check arguments; ROOT holds its proof file
 #   ya-elab/cache.sh publish NEW CACHE
-#     the entries of NEW summed and moved into CACHE, each file by a rename
+#     the entries of NEW summed and moved into CACHE, each file by a rename, the sum last; publish
+#     after the verdict. Nothing removes an entry while gates run; a running gate reads its own
+#     links, which a later rename does not change
 # CACHE is $YA_ELAB_CACHE, else $XDG_CACHE_HOME/ya-elab
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -28,7 +30,8 @@ prepare() {
 		shift
 	done
 	(($# == 0)) || { shift && args=("$@"); }
-	mkdir -p "$cache" "$new"
+	mkdir -p "$cache" "$new/hit"
+	new=$(realpath "$new")
 	local store=c fuel=file i
 	for ((i = 0; i < ${#args[@]} - 1; i++)); do
 		case ${args[i]} in
@@ -74,13 +77,20 @@ prepare() {
 	for f in "${files[@]}"; do
 		k=${key[$f]:-}
 		[[ -n $k ]] || continue
-		if [[ -e $cache/$k.sum ]] && ! (cd "$cache" && sha256sum --quiet --status -c "$k.sum"); then
-			rm -f -- "$cache/$k".{sum,mmu,mm0}
-			bad=$((bad + 1))
+		# this run's links of the entry, checked against the sum: a publish of another run replaces
+		# CACHE's names, never these files
+		local ok=
+		if [[ -e $cache/$k.sum ]] && cp -- "$cache/$k.sum" "$new/hit/$k.sum" 2>/dev/null; then
+			ok=1
+			for x in mmu mm0; do
+				ln -f -- "$cache/$k.$x" "$new/hit/$k.$x" 2>/dev/null || cp -- "$cache/$k.$x" "$new/hit/$k.$x" 2>/dev/null || ok=
+			done
+			[[ -z $ok ]] || (cd "$new/hit" && sha256sum --quiet --status -c "$k.sum") || { ok= && bad=$((bad + 1)); }
 		fi
-		if [[ -e $cache/$k.sum ]]; then
+		if [[ -n $ok ]]; then
 			hits=$((hits + 1))
-			awk -v entry="$cache/$k" -v heads="^\t\t[(]($decls) F[ )]" '
+			touch -c -- "$cache/$k.sum"
+			awk -v entry="$new/hit/$k" -v heads="^\t\t[(]($decls) F[ )]" '
 				{ lines[NR] = $0 }
 				END {
 					sub(/\)\)$/, "", lines[NR])
@@ -96,6 +106,7 @@ prepare() {
 				}' "$f" >"$f.stub"
 			mv -- "$f.stub" "$f"
 		else
+			rm -f -- "$new/hit/$k".{sum,mmu,mm0}
 			misses=$((misses + 1))
 			sed -i "s|^\t\t(define F (unit \"\([^\"]*\)\"))$|\t\t(define F (unit \"\1\" \"$k\"))|" "$f"
 		fi
