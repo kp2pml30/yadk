@@ -1,0 +1,3 @@
+import "lib.mm0";
+
+theorem anl_unfold (a b: wff): $ a /\ b -> ~(a -> ~b) $;
