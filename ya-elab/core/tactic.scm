@@ -567,8 +567,14 @@
 							(define vars (ff-fold (λ (ff name bt) (put ff name (car bt))) empty (state-get s 'vars)))
 							(define (bound-var? x)
 								(and (symbol? x) (let ((b (get vars x #f))) (and b (eq? (binder-kind b) 'bound)))))
+							# t resolved as an S-expression; extract binds no metavariable and only adds
+							# names, so 1 memo of unbuild serves the whole proof
 							(define (closed s t path)
-								(lets ((e s (term-sexp s t)))
+								(lets ((S (state-get s 'S))
+										(r st ((store-resolve S) (state-get s 'st) t))
+										(e memo (unbuild-memo S st ctx r (state-get s 'names) (λ (i) (get (state-get s 'mnames) i #f))
+												(or (state-get s 'extract-memo) empty)))
+										(s (state-put (with-st s st) 'extract-memo memo)))
 									(if (has-meta? e)
 										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path))
 										(values e s))))

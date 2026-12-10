@@ -16,7 +16,7 @@
 		ctx-head ctx-name ctx-add-head
 		ctx-thm ctx-add-thm thm-args thm-hyps thm-concl thm-hyp-templates thm-concl-template
 		ctx-def ctx-add-def
-		build build-list unbuild
+		build build-list unbuild unbuild-memo
 		binder-vars meta-name meta-symbol?)
 	(begin
 		(define ctx-empty
@@ -81,11 +81,12 @@
 				(let ((s (symbol->string x)))
 					(and (> (string-length s) 1) (eq? (string-ref s 0) #\?)))))
 
-		# the S-expression of store term t: lvar and formal i are (list-ref names i), meta i is
-		# (metas i) or ?i; the caller resolves t first if it wants bindings followed
-		(define (unbuild S st c t names metas)
+		# the S-expression of store term t, as unbuild, with a memo of the S-expressions of terms:
+		# (values e memo). Terms are hash-consed, so the memo holds for later terms while names and
+		# metas do not change
+		(define (unbuild-memo S st c t names metas memo)
 			(define view (store-view S))
-			(let walk ((t t) (memo empty) (k (λ (e memo) e)))
+			(let walk ((t t) (memo memo) (k (λ (e memo) (values e memo))))
 				(let ((old (get memo t #f)))
 					(if old
 						(k old memo)
@@ -98,4 +99,9 @@
 												(k e (put memo t e)))
 											(walk (car as) memo (λ (e memo) (loop (cdr as) (cons e out) memo))))))
 								((meta) (k (or (metas x) (meta-name x)) memo))
-								(else (k (list-ref names x) memo))))))))))
+								(else (k (list-ref names x) memo))))))))
+
+		# the S-expression of store term t: lvar and formal i are (list-ref names i), meta i is
+		# (metas i) or ?i; the caller resolves t first if it wants bindings followed
+		(define (unbuild S st c t names metas)
+			(lets ((e memo (unbuild-memo S st c t names metas empty))) e))))
