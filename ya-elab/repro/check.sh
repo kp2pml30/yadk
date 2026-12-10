@@ -10,7 +10,8 @@
 #   entries it hit are removed from the cache once it is prepared. Over its size, a publish removes
 #   the least recently hit entries
 # - cache keys: the run's --store and --fuel, the contents of the frozen files a unit reads and the text
-#   of a library of helpers it imports change its key
+#   of a library of helpers it imports, --param and a library that sets options change its key; a unit
+#   importing after a declaration is no hit
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -117,5 +118,30 @@ echo '(sort b)' >"$s/keys/lib.mmu"
 plain=$(keyof)
 sed -i "s/x 1/x 2/" "$s/keys/t/h.scm"
 [[ $(keyof) != "$plain" ]] || fail "cache keys: the text of a library of helpers it imports does not change the key"
-echo "cache keys: --store, --fuel, a frozen file's contents and a helper library's text change a unit's key, --out and --profile do not"
+# a library that sets options, which apply to every unit, imported or not, and --param
+printf '(define-library (t o)\n\t(import (owl toplevel) (core file))\n\t(export F)\n\t(begin\n\t\t(define F (unit "o.mm1"))\n\t\t(set-option F fuel 5)))\n' >"$s/keys/t/o.scm"
+plain=$(keyof)
+sed -i "s/fuel 5/fuel 6/" "$s/keys/t/o.scm"
+[[ $(keyof) != "$plain" ]] || fail "cache keys: a library that sets options does not change the key"
+[[ $(keyof --param p) != "$(keyof)" ]] || fail "cache keys: --param does not change the key"
+# a unit importing after a declaration is no hit: its stub would put the declaration first
+mkdir -p "$s/late/t"
+printf '(define-library (t w)\n\t(import (owl toplevel) (core file)\n\t\t(prefix (only (t o) F) o:))\n\t(export F)\n\t(begin\n\t\t(define F (unit "w.mm1"))\n\t\t(sort F a)\n\t\t(import-unit F o:F)))\n' >"$s/late/t/w.scm"
+cp "$s/keys/t/o.scm" "$s/late/t/"
+late() {
+	local d
+	d=$(mktemp -d -p "$s")
+	cp -r "$s/late/." "$d"
+	bash ya-elab/cache.sh prepare "$lisp" "$d" "$s/late.cache" "$d/new" t >"$d/out"
+	head -1 "$d/out"
+	grep -oP '\(unit "w.mm1" "\K[0-9a-z]{52}' "$d/t/w.scm" || true
+}
+k=$(late | tail -1)
+[[ -n $k ]] || fail "cache: no key for a unit importing after a declaration"
+: >"$s/late.cache/$k.mmu"
+: >"$s/late.cache/$k.fasl"
+bash ya-elab/cache.sh sum "$lisp" "$s/late.cache" "$k"
+[[ $(late | head -1) == 'cache: 0 hits, 2 misses, 0 entries that did not match their sum made again' ]] ||
+	fail "cache: a unit importing after a declaration is a hit"
+echo "cache keys: --store, --fuel, --param, a frozen file's contents, a helper library's text and a library that sets options change a unit's key, --out and --profile do not; a unit importing after a declaration is no hit"
 echo OK

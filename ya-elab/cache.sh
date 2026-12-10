@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # The result cache of transpiled units (ELABORATOR.md E9.5), its work done by ya-elab/cache.scm
-# (core/cache.scm): a unit's key is the BLAKE3 of the build (the ya-elab image, ya-elab's sources),
-# the ya-elab check options that change what it elaborates (--store, --fuel), its library's text,
-# the contents of the frozen files it names and the keys of the libraries it imports; its entry
-# KEY.mmu, KEY.fasl is what ya-elab check --cache wrote for it, KEY.sum their BLAKE3s. The cache is
-# untrusted: the MMU made from it is judged by mm0-rs and mm0-c as any other
+# (core/cache.scm): a unit's key is the BLAKE3 of the build (the ya-elab image, ya-elab's sources,
+# the ya-elab check options that change what it elaborates: --store, --fuel, --param, and the
+# libraries that set options), its library's text, the contents of the frozen files it names and
+# the keys of the libraries it imports; its entry KEY.mmu, KEY.fasl is what ya-elab check --cache
+# wrote for it, KEY.sum their BLAKE3s. The cache is untrusted: the MMU made from it is judged by
+# mm0-rs and mm0-c as any other
 #   ya-elab/cache.sh prepare LISP ROOT CACHE NEW DIR... [-- CHECK-ARG...]
 #     every library ROOT/DIR/**.scm that is a unit: on a hit, the entry is copied into NEW/hit and
 #     the unit's declarations are replaced by (cached F "NEW/hit/KEY"), and a hit no kept library
@@ -34,18 +35,19 @@ prepare() {
 	new=$(realpath "$new")
 	# where ya-elab check --cache NEW keeps what it reads of the .mm0
 	realpath "$cache" >"$new/cache"
-	local store=c fuel=file i
+	local store=c fuel=file param= i
 	for ((i = 0; i < ${#args[@]} - 1; i++)); do
 		case ${args[i]} in
 		--store) store=${args[i + 1]} ;;
 		--fuel) fuel=${args[i + 1]} ;;
+		--param) param=${args[i + 1]} ;;
 		esac
 	done
 	local build files roots
 	mapfile -t build < <(find ya-elab/core ya-elab/mm0 ya-elab/out -name '*.scm' | sort)
 	mapfile -t files < <(for d in "${dirs[@]}"; do find "$root/$d" -name '*.scm'; done | sort)
 	mapfile -t roots < <(find "$root" -maxdepth 1 -name '*.scm' | sort)
-	"$lisp" ya-elab/cache.scm prepare "$root" "$cache" "$new" "$store" "$fuel" \
+	"$lisp" ya-elab/cache.scm prepare "$root" "$cache" "$new" "$store" "$fuel" "$param" \
 		--build "${build[@]}" --files "${files[@]}" --roots "${roots[@]}"
 }
 

@@ -1,16 +1,18 @@
 # The result cache of transpiled units (ya-elab/cache.sh, ELABORATOR.md E9.5), the work of its
-# commands in 1 process. A unit's key is the BLAKE3 of the build (this image and ya-elab's sources),
-# the check options that change what it elaborates (--store, --fuel), its library's text, the
-# frozen files it names and the keys of the libraries it imports; its entry KEY.mmu, KEY.fasl is
-# what ya-elab check --cache wrote for it, KEY.sum their BLAKE3s. The cache is untrusted: the MMU
-# made from it is judged by mm0-rs and mm0-c as any other
-#   prepare ROOT CACHE NEW STORE FUEL --build F ... --files F ... --roots F ...
+# commands in 1 process. A unit's key is the BLAKE3 of the build (this image, ya-elab's sources,
+# the check options that change what it elaborates: --store, --fuel, --param, and the libraries
+# that set options, which apply to every unit), its library's text, the frozen files it names and
+# the keys of the libraries under ROOT it imports; its entry KEY.mmu, KEY.fasl is what ya-elab check
+# --cache wrote for it, KEY.sum their BLAKE3s. The cache is untrusted: the MMU made from it is
+# judged by mm0-rs and mm0-c as any other
+#   prepare ROOT CACHE NEW STORE FUEL PARAM --build F ... --files F ... --roots F ...
 #     every library of --files that is a unit: on a hit, the entry is copied into NEW/hit and its
 #     declarations are replaced by (cached F "NEW/hit/KEY"); else its unit gets the key, for ya-elab
-#     check --cache NEW to write. An entry that does not match its sum is a miss, made again. A hit
-#     nothing kept whole imports more than F of (no miss, root or library with other forms) is cut
-#     to F: its helpers and their imports go, so the run loads less. --roots are the programs
-#     and other libraries, which are kept whole; --build the sources of the build
+#     check --cache NEW to write. An entry that does not match its sum is a miss, made again, as is
+#     a unit that imports after a declaration. A hit nothing kept whole imports more than F of (a
+#     miss, a root, a library with other forms) is cut to F, 1 library that imports only the F of
+#     the libraries kept whole it reaches: its items go to NEW/hit/tree.fasl. --roots are the
+#     programs, kept whole; --build the sources of the build
 #   publish NEW CACHE KEY ...
 #     the entries KEY of NEW summed and written into CACHE, each file atomically, the sum last
 #   sum DIR KEY ...
@@ -51,8 +53,8 @@
 
 		(define (sum-text mmu fasl) (string-append (hash32 (blake3 mmu)) " " (hash32 (blake3 fasl)) "\n"))
 
-		# the heads of declaration forms, which a hit replaces
-		(define decl-heads '("theorem" "def" "term" "sort" "axiom" "delimiter" "prefix" "infixl" "infixr" "coercion" "notation"))
+		# the heads of the forms a hit replaces: declarations and generate, whose output its entry has
+		(define decl-heads '("theorem" "def" "term" "sort" "axiom" "delimiter" "prefix" "infixl" "infixr" "coercion" "notation" "generate"))
 
 		# --A library's text, as bytes: a line is its range (START . END) of them, END before its newline
 
@@ -154,9 +156,9 @@
 		(define (lib-id name) (string->symbol (string-append (join "/" (split-char name #\space)) ".scm")))
 
 		# the lines of a hit: the declarations replaced by the symbol hole, (cached F "ENTRY") to be,
-		# where the first was; cut, also the forms that define helpers. #false when cut and a form is
-		# not a declaration, (define F (unit ...)), (import-unit F ...) or a helper. A line is a range
-		# of the text or a string
+		# where the first was; cut, also the forms that define helpers. #false when an import-unit
+		# follows a declaration, or cut and a form is not a declaration, (define F (unit ...)),
+		# (import-unit F ...) or a helper. A line is a range of the text or a string
 		(define (hit-lines lib cut)
 			(call/cc
 				(λ (k)
@@ -176,7 +178,9 @@
 										(keep (cond ((not start) keep) (decl? #f) ((and cut helper?) #f) (else #t)))
 										(out (if (and decl? (not done)) (cons 'hole out) out))
 										(done (or done decl?)))
-									(if (and cut h (not (or decl? helper? (member (car h) '("import-unit" "define")))))
+									# an import after a declaration: the stub would put the declarations before it
+									(if (or (and cut h (not (or decl? helper? (member (car h) '("import-unit" "define")))))
+											(and h done (not decl?) (equal? (car h) "import-unit")))
 										(k #f))
 									(let ((out (if (and keep (< (car r) (cdr r)) (not (and cut (eq? (line-byte bv r 0) 9) (eq? (line-byte bv r 1) 40)))) (cons r out) out)))
 										(loop (cdr ls) keep done (if last? (cons "\t\t))" out) out))))))))))
@@ -235,10 +239,20 @@
 									(else (k #f))))
 							'() cut)))))
 
-		# what prepare needs of a library's text: (UNIT NAMES FROZEN MISS HIT CUT ITEMS HEAD), UNIT
-		# whether it is a unit, NAMES and FROZEN as parse has them; MISS the text with a hole for its
-		# key, HIT and CUT with a hole for its entry, CUT #false when it cannot be cut; ITEMS (NAME
-		# ITEMS) as cut-items has them, HEAD its (define-library line, both #false when it cannot be cut
+		# whether a line of bv starts with (set-option after tabs
+		(define (sets-options? bv lines)
+			(any (λ (r)
+					(let skip ((i (car r)))
+						(if (and (< i (cdr r)) (eq? (bytevector-u8-ref bv i) 9))
+							(skip (+ i 1))
+							(line-prefix? bv (cons i (cdr r)) (bytes-of "(set-option ")))))
+				lines))
+
+		# what prepare needs of a library's text: (UNIT NAMES FROZEN MISS HIT CUT ITEMS HEAD OPTIONS),
+		# UNIT whether it is a unit, NAMES and FROZEN as parse has them; MISS the text with a hole for
+		# its key, HIT and CUT with a hole for its entry, #false when it cannot be a hit or cut; ITEMS
+		# (NAME ITEMS) as cut-items has them, HEAD its (define-library line, both #false when it cannot
+		# be cut; OPTIONS whether it sets options
 		(define (analyze chunks)
 			(lets ((bv (bytevector-concatenate chunks))
 					(l (parse bv))
@@ -249,10 +263,11 @@
 					(items (and cut (cut-items l cut))))
 				(list (and unit #t) (list-ref l 4) (list-ref l 5)
 					(and unit (holed bv (map (λ (x) (if (eq? x unit) 'hole x)) (cadr l)) (string-append (substring text 0 (- (string-length text) 2)) " \"") "\"))\n"))
-					(and unit (holed bv (hit-lines l #f) "\t\t(cached F \"" "\")\n"))
+					(let ((h (and unit (hit-lines l #f)))) (and h (holed bv h "\t\t(cached F \"" "\")\n")))
 					(and cut (holed bv (append (cut-header l) cut) "\t\t(cached F \"" "\")\n"))
 					(and items (list name items))
-					(and items (find (λ (x) (string-prefix? "(define-library " x)) (list-ref l 6))))))
+					(and items (find (λ (x) (string-prefix? "(define-library " x)) (list-ref l 6)))
+					(sets-options? bv (cadr l)))))
 
 		# parts with the hole filled by s
 		(define (fill parts s) (if (null? (cdr parts)) (car parts) (append (car parts) (list (text-bytes s)) (cadr parts))))
@@ -263,23 +278,38 @@
 			(let loop ((as (or (and (member flag args) (cdr (member flag args))) '())) (out '()))
 				(if (or (null? as) (string-prefix? "--" (car as))) (reverse out) (loop (cdr as) (cons (car as) out)))))
 
-		(define (prepare sys root cache new store fuel args)
+		(define (prepare sys root cache new store fuel param args)
 			(lets ((fs (sys-fs sys))
 					(read (λ (p) (or (read-file-chunks fs p) '())))
-					(build (key-of (list "ya-elab build 1" (image-hash) (map (λ (p) (cons p (blake3 (read p)))) (args-after "--build" args)) store fuel)))
 					# a library is named by its path from root as a symbol: (lib-id NAME), NAME as an import
 					# has it; whole paths share a long prefix, which makes interning slow
 					(r (string-append root "/"))
 					(id (λ (p) (string->symbol (if (string-prefix? r p) (substring p (string-length r) (string-length p)) p))))
 					(path (λ (s) (string-append r (symbol->string s))))
 					(ids (map id (args-after "--files" args)))
+					(root-ids (map id (args-after "--roots" args)))
 					# by the BLAKE3 of the text
 					(analyzed (λ (text) ((make-cached (make-cache fs cache) "prepare" 1 (λ (h) (analyze text))) (blake3 text))))
-					(texts (fold (λ (ff s) (put ff s (read (path s)))) empty ids))
-					(libs (fold (λ (ff s) (put ff s (analyzed (get texts s '())))) empty ids))
+					# the files, the roots and the libraries under root they import, read and analyzed;
+					# names: id → (ID . F-ONLY) for each library it names
+					(texts libs names
+						(let loop ((todo (append ids root-ids)) (texts empty) (libs empty) (names empty))
+							(cond
+								((null? todo) (values texts libs names))
+								((get names (car todo) #f) (loop (cdr todo) texts libs names))
+								(else
+									(lets ((text (read-file-chunks fs (path (car todo))))
+											(l (and text (analyzed text)))
+											(ns (if l (map (λ (n) (cons (lib-id (car n)) (cdr n))) (cadr l)) '())))
+										(loop (append (map car ns) (cdr todo))
+											(if l (put texts (car todo) text) texts) (if l (put libs (car todo) l) libs) (put names (car todo) ns)))))))
 					(lib (λ (s) (get libs s #f)))
-					# the libraries l names, (ID . F-ONLY)
-					(deps (λ (s l) (filter (λ (i) (and (lib (car i)) (not (eq? (car i) s)))) (map (λ (i) (cons (lib-id (car i)) (cdr i))) (cadr l)))))
+					# the build: the image, ya-elab's sources, the check options that change what a unit
+					# elaborates and the libraries that set options, which apply to every unit
+					(build (key-of (list "ya-elab build 2" (image-hash) (map (λ (p) (cons p (blake3 (read p)))) (args-after "--build" args)) store fuel param
+							(map (λ (p) (cons (symbol->string (car p)) (blake3 (get texts (car p) '())))) (filter (λ (p) (list-ref (cdr p) 8)) (ff->list libs))))))
+					# the libraries s names, (ID . F-ONLY)
+					(deps (λ (s) (filter (λ (i) (and (lib (car i)) (not (eq? (car i) s)))) (get names s '()))))
 					# keys of all libraries, imports first, so a unit's key has the text of a library that is
 					# not a unit it imports helpers of; units have entries
 					(keys (fold
@@ -288,7 +318,7 @@
 									(lets ((l (lib s)))
 										(if (get keys s #f)
 											keys
-											(lets ((ds (map car (deps s l)))
+											(lets ((ds (map car (deps s)))
 													(keys (fold unit keys ds)))
 												(put keys s
 													(key-of (list "ya-elab unit 1" build (blake3 (get texts s '()))
@@ -299,7 +329,7 @@
 					# hits: id → entry
 					(hb (fold
 							(λ (acc s)
-								(lets ((hits (car acc)) (bad (cdr acc)) (k (unit-key s)))
+								(lets ((hits (car acc)) (bad (cdr acc)) (k (and (list-ref (lib s) 4) (unit-key s))))
 									(if (not k)
 										(cons hits bad)
 										(lets ((at (string-append cache "/" k))
@@ -319,15 +349,14 @@
 					(hits (car hb)) (bad (cdr hb))
 					(hit (λ (s) (get hits s #f)))
 					(cut? (λ (s) (and (hit s) (list-ref (lib s) 5))))
-					(roots (fold (λ (ff p) (put ff (id p) (analyzed (read p)))) empty (args-after "--roots" args)))
 					# kept whole: roots, misses, hits that cannot be cut and what they import more than F of
-					(whole (let loop ((todo (append (map car (ff->list roots)) (filter (λ (s) (not (cut? s))) ids))) (whole empty))
+					(whole (let loop ((todo (append root-ids (filter (λ (s) (not (cut? s))) ids))) (whole empty))
 							(cond
 								((null? todo) whole)
 								((get whole (car todo) #f) (loop (cdr todo) whole))
 								(else
-									(let ((l (or (lib (car todo)) (get roots (car todo) #f))))
-										(loop (append (map car (filter (λ (d) (not (cdr d))) (deps (car todo) l))) (cdr todo)) (put whole (car todo) #t)))))))
+									(let ((l (lib (car todo))))
+										(loop (append (if l (map car (filter (λ (d) (not (cdr d))) (deps (car todo)))) '()) (cdr todo)) (put whole (car todo) #t)))))))
 					# the cut hits as their F's items, as file values have them, all in 1 tree: id →
 					# (ITEMS . EXTERNALS), the items shared, the F of another library (external ID),
 					# EXTERNALS those ids in the order their options merge, each once. Its library then
@@ -417,8 +446,8 @@
 		(define (cache-main sys)
 			(let ((args (cdr (command-line sys))))
 				(cond
-					((and (>= (length args) 6) (equal? (car args) "prepare"))
-						(let ((a (cdr args))) (prepare sys (car a) (cadr a) (caddr a) (cadddr a) (list-ref a 4) (drop a 5))))
+					((and (>= (length args) 7) (equal? (car args) "prepare"))
+						(let ((a (cdr args))) (prepare sys (car a) (cadr a) (caddr a) (cadddr a) (list-ref a 4) (list-ref a 5) (drop a 6))))
 					((and (>= (length args) 3) (equal? (car args) "publish")) (publish sys (cadr args) (caddr args) (cdddr args)))
 					((and (>= (length args) 2) (equal? (car args) "sum")) (resum sys (cadr args) (cddr args)))
-					(else (write-stderr sys "usage: cache.scm prepare ROOT CACHE NEW STORE FUEL --build F ... --files F ... --roots F ... | publish NEW CACHE KEY ... | sum DIR KEY ...\n") 2))))))
+					(else (write-stderr sys "usage: cache.scm prepare ROOT CACHE NEW STORE FUEL PARAM --build F ... --files F ... --roots F ... | publish NEW CACHE KEY ... | sum DIR KEY ...\n") 2))))))

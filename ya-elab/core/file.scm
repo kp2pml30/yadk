@@ -592,7 +592,8 @@
 										(rest (list (list 'closure "its externals" #f "" (cadr x))) seen trees))))
 							(else (rest (list x) seen trees))))))
 			(lets ((items seen trees (walk (reverse (get f 'decls '())) empty '() '())))
-				(put f 'decls (reverse items))))
+				# with no closure, f as it was, its unit names untouched
+				(if (null? trees) f (put f 'decls (reverse items)))))
 
 		# def d, which the environment in scope has, added to ctx with its head: (values ctx st). Its
 		# value, if it has one and is not sealed, is the head's body in the store, the dummies formals
@@ -1176,7 +1177,7 @@
 						(lets ((file (car cl))
 								(text (or (read-file-string (sys-fs sys) file) ""))
 								(mm0-path (normalize-path (string-append (directory-of file) "/" (get f 'mm0 #f))))
-								(memo (let ((d (and (opt run 'cache) (read-file-string (sys-fs sys) (string-append (opt run 'cache) "/cache"))))) (and d (car (split-lines d)))))
+								(memo (let ((d (and (opt run 'cache) (read-file-string (sys-fs sys) (string-append (opt run 'cache) "/cache"))))) (and d (let ((l (car (split-lines d)))) (and (> (string-length l) 0) l)))))
 								(flat loaded (load-mm0 (sys-fs sys) memo mm0-path))
 								(decls origin (file-decls (expand-closures (sys-fs sys) f)))
 								(run (pipe run
