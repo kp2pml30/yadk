@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# The E8.6 gate: ya-elab's output is judged by mm0-c, mm0-rs only converting MMU to MMB.
+# The E8.6 gate: ya-elab's output is judged by mm0-c, after mm0-rs converts the MMU to MMB with exit 0
+# (mm0-rs checks the proofs while converting, and may write an MMB even when it fails).
 # - the frozen libraries remade identical to frozen.lock (freeze.sh)
 # - the propositional slice of peano.mm1 written as MMU, accepted against peano.mm0 cut before
 #   sort nat, and token for token the MMU mm0-rs writes for the same lines
-# - that MMU with a broken proof step, a wrong statement and 2 bad unfoldings: rejected by mm0-c
-# - peano.mmu and the frozen M-hello.1 dependencies read and written back, accepted; peano.mmu twice
-#   gives the same file
+# - that MMU with a broken proof step, a wrong statement and 2 bad unfoldings: rejected by mm0-rs, which
+#   checks every proof while converting; the slice against a changed .mm0 statement: rejected by mm0-c
+# - peano.mmu read and written back, accepted; twice gives the same file. The lemmas closure: a
+#   printer and parser consistency check (its interface is printed from its own MMU), not a statement match
 # - a proof file on a frozen library (frozen-demo.scm), accepted; with a .mm0 that differs from the
 #   library, rejected by the reader
 # - times and memory of reading and writing
@@ -103,7 +105,8 @@ cmp -s "$s/peano.mmu" "$s/peano2.mmu" || fail "peano.mmu: written back twice, th
 echo "$(head -1 "$s/peano.out")"
 echo "peano.mmu: written back as $(size "$s/peano.mmu") bytes, accepted by mm0-c against peano.mm0; again, the same file"
 
-# The M-hello.1 dependencies mm0-rs can export: their interface from the MMU itself (no .mm0 exists)
+# The lemmas closure of M-hello.1: no .mm0 exists, so its interface is printed from the MMU itself.
+# This checks the printer and the reader against each other and the round trip, not the statements
 lemmas=ya-elab/out/frozen/lemmas.mmu
 "$lisp" ya-elab/mmu-tool.scm $lemmas --mm0 "$s/lemmas.mm0" >/dev/null
 judge $lemmas "$s/lemmas.mm0" || fail "lemmas: mm0-c does not accept mm0-rs's own MMU against the interface ($?)" "$(cat ya-elab/out/frozen/lemmas.*.log)"
@@ -112,7 +115,7 @@ timed "lemmas.mmu, read and written" "$lisp" ya-elab/mmu-tool.scm $lemmas --chec
 judge "$s/lemmas.mmu" "$s/lemmas.mm0" || fail "lemmas: mm0-c does not accept the output ($?)" "$(cat "$s"/lemmas.*.log)"
 rm -f ya-elab/out/frozen/lemmas.mmb ya-elab/out/frozen/lemmas.*.log
 echo "$(head -1 "$s/lemmas.out")"
-echo "lemmas: written back as $(size "$s/lemmas.mmu") bytes, accepted by mm0-c against the $(size "$s/lemmas.mm0")-byte interface"
+echo "lemmas: written back as $(size "$s/lemmas.mmu") bytes, accepted by mm0-c against the $(size "$s/lemmas.mm0")-byte interface printed from it (consistency, not a statement match)"
 
 # A proof file on a frozen library
 timed "frozen-demo" "$lisp" ya-elab/frozen-demo.scm check --out "$s/demo.mmu" >"$s/demo.out" 2>&1 || fail "frozen-demo:" "$(<"$s/demo.out")"
