@@ -1,0 +1,15 @@
+import "isaDecode.mm0";
+import "frame.mm0";
+theorem p4_alRem (R: class): $ pNat (x_reg R x_rax) -> paRem (x_reg R x_rax) word_mod8 (p4_al R) $;
+theorem p4_alByte (R: class): $ pNat (x_reg R x_rax) -> pNat (p4_al R) /\ paLT (p4_al R) word_mod8 $;
+theorem p4_runLoad8 (M P R: class) (slot: $ bk_slot M P p4_eLoad8 $) (rd: $ x_fetchAt M (p4_idx R) mz $):
+  $ p4_ins M P R (pAdd P u4) (x_put R x_rax (x_codeAt M (p4_idx R) mz)) M $;
+theorem p4_runZx8 (M P R: class) (slot: $ bk_slot M P p4_eZx8 $) (n: $ pNat (x_reg R x_rax) $):
+  $ p4_ins M P R (pAdd P (Tb1 u1)) (x_put R x_rax (p4_al R)) M $;
+theorem p4_runShl32 (M P R: class) (slot: $ bk_slot M P p4_eShl32 $) (f: $ x_word (x_reg R x_flags) $):
+  $ p4_ins M P R (pAdd P u4) (x_put R x_rcx (p4_shl32 R)) M $;
+theorem p4_runStore8 (M P R Q T N: class) (slot: $ bk_slot M P p4_eStore8 $) (addr: $ p4_idx R = x_addr Q $)
+  (s: $ bytes_seq M N $) (r: $ pNat (x_reg R x_rax) $) (q: $ pNat Q $) (t: $ pNat T $) (end: $ pAdd (pAdd Q u1) T = N $):
+  $ p4_ins M P R (pAdd P (Tb1 u1)) R (p4_put8 M Q (p4_al R)) $;
+theorem p4_newNotLegacy (M P R N S W R2 N2 S2 W2: class): $ p4_new M P R N S W -> ~ a64_ins M P R2 N2 S2 W2 $;
+theorem p4_legacyOnly (M P R N S W R2 N2 S2 W2: class): $ a64_ins M P R2 N2 S2 W2 -> (p4_ins M P R N S W <-> a64_ins M P R N S W) $;

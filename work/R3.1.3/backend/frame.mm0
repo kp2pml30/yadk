@@ -1,0 +1,20 @@
+import "wr8.mm0";
+import "../stagebe/R3.4a/a64fwdWrite.mm0";
+--| File offset of the first packed heap byte, after all slots, frame/scratch and table cells
+def p4_codeEnd (L: class): class = $ pAdd (pAdd x_elf78 x_lenMov) (pMul bk_ten (bk_total L)) $;
+def p4_heapOff (L D: class): class = $ pAdd (p4_codeEnd L) (pMul u8 (bk_ncells D)) $;
+def p4_put8 (M Q V: class): class = $ seq_write M Q (bytes_one V) u1 $;
+theorem p4_heapBase (L D: class): $ bk_ca L (bk_ncells D) = x_addr (p4_heapOff L D) $;
+theorem p4_store8 (M N Q V T: class) (s: $ bytes_seq M N $) (v: $ pNat V /\ paLT V word_mod8 $)
+  (q: $ pNat Q $) (t: $ pNat T $) (e: $ pAdd (pAdd Q u1) T = N $): $ p4_wr8 M (x_addr Q) V (p4_put8 M Q V) $;
+--| A heap of J+1 bytes: construct the store at its last byte, with no suffix required
+theorem p4_lastStore (M L D J V: class) (s: $ bytes_seq M (pAdd (pAdd (p4_heapOff L D) J) u1) $)
+  (j: $ pNat J $) (v: $ pNat V /\ paLT V word_mod8 $):
+  $ p4_wr8 M (x_addr (pAdd (p4_heapOff L D) J)) V (p4_put8 M (pAdd (p4_heapOff L D) J) V) $;
+--| Every octet of the entire preceding image, including code and all 8 lanes of all cells, survives
+theorem p4_lastFrame (M L D J V: class) (i: set) (j: $ pNat J $) (iN: $ pNat i $) (lt: $ paLT i (p4_heapOff L D) $):
+  $ x_at (p4_put8 M (pAdd (p4_heapOff L D) J) V) i = x_at M i $;
+theorem p4_lastFetch (M L D J V: class) (i: set) (s: $ bytes_seq M (pAdd (pAdd (p4_heapOff L D) J) u1) $)
+  (j: $ pNat J $) (v: $ pNat V /\ paLT V word_mod8 $) (n: $ pNat i $) (lt: $ paLT i (p4_heapOff L D) $):
+  $ x_fetch (p4_put8 M (pAdd (p4_heapOff L D) J) V) (x_addr i) /\
+    x_byte (p4_put8 M (pAdd (p4_heapOff L D) J) V) (x_addr i) = x_byte M (x_addr i) $;

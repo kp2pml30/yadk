@@ -1,0 +1,17 @@
+import "xmem.mm0";
+def fg2_ret: class = $ ws_cons (ws_inst ws_tC32 mz) mz $;
+def fg2_store: class = $ ws_cons (ws_inst ws_tStore ws_dtArg) fg2_ret $;
+def fg2_val: class = $ ws_cons (ws_inst ws_tC32 u1) fg2_store $;
+def fg2_body: class = $ ws_cons (ws_inst ws_tC32 mz) fg2_val $;
+def fg2_main: class = $ ws_func ws_xI32 ws_xI32 bytes_empty fgxm_addr fgxm_one $;
+def fg2_help: class = $ ws_func ws_xI32 ws_xI32 bytes_empty fg2_body fgxm_two $;
+def fg2_fs: class = $ seq_cons fg2_main (seq_cons fg2_help bytes_empty) $;
+def fg2_mod: class = $ ws_module fg2_fs fgxm_one bytes_empty $;
+--| The helper stores 1 at address 0, then returns 0 as the caller's reload address
+def fg2_post: class = $ ws_store1 fgxm_mem mz u1 $;
+def fg2_swap: class = $ ws_store1 fgxm_mem u1 mz $;
+def fg2_inner: class = $ ws_cons (ws_frame fgxm_one fgxm_load bytes_empty ws_xArgs mz ws_n4) ws_xOuter $;
+def fg2_c (C K M: class): class = $ ws_run C K ws_xArgs mz ws_xOuter ws_n4 M $;
+def fg2_h (C K M: class): class = $ ws_run C K ws_xArgs mz fg2_inner fgxm_nine M $;
+def fg2_loaded: class = $ seq_cons u1 bytes_empty $;
+def fg2_pair: class = $ seq_cons u1 ws_xZero $;

@@ -45,7 +45,17 @@ def dest(path):
     return HERE / 'yair' / path.name if path.as_posix() in OVERRIDE else HERE / 'stage' / path
 
 
-def main():
+def stage_file(out, data):
+    if out.resolve() != out:
+        raise ValueError(f'symlink in staged path: {out}')
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not out.exists():
+        out.write_bytes(data)
+    elif not out.is_file() or out.read_bytes() != data:
+        raise ValueError(f'stale staged copy: {out}')
+
+
+def main(repin=False):
     if (WORK / 'R1.1.1/yair/word.mm1').read_bytes() != (WORK / 'R2.3.2b/yair/word.mm1').read_bytes():
         raise ValueError('R1.1.1 and R2.3.2b YAIR word interfaces differ')
     files, stack = {}, [Path(r) for r in ROOTS]
@@ -63,7 +73,7 @@ def main():
         files[path] = (data, IMPORT.sub(link, data))
     pinned = ''.join(f'{sha256(d).hexdigest()}  {p}\n' for p, (d, _) in sorted(files.items()))
     pin = HERE / 'stage.sha256'
-    if '--pin' in sys.argv:
+    if repin:
         pin.write_text(pinned)
     elif pinned != pin.read_text():
         raise ValueError('Producer input set or SHA-256 changed; refusing to stage (re-pin with --pin)')
@@ -71,9 +81,7 @@ def main():
         out = dest(path)
         if path.as_posix() in OVERRIDE:
             continue
-        out.parent.mkdir(parents=True, exist_ok=True)
-        if not out.exists() or out.read_bytes() != data:
-            out.write_bytes(data)
+        stage_file(out, data)
         if path.parts[0] == 'R0.2b' and out.read_bytes() != (WORK / path).read_bytes():
             raise ValueError(f'staged {out} differs from its producer')
     for p in sorted(OVERRIDE):
@@ -86,7 +94,8 @@ def main():
             if not (out.parent / imp.decode()).is_file():
                 raise ValueError(f'override {out} imports missing {imp.decode()}')
     print(f'Staged {len(files) - len(OVERRIDE)} files, {len(OVERRIDE)} overridden by yair/')
+    return {dest(p) for p in files if p.as_posix() not in OVERRIDE}
 
 
 if __name__ == '__main__':
-    main()
+    main('--pin' in sys.argv)

@@ -1,0 +1,20 @@
+import "../stagebe/R3.4a/wrOk.mm0";
+def p4_old (D: class): class = $ bk_fst D $;
+def p4_heaps (D: class): class = $ bk_snd D $;
+def p4_nh (D: class): class = $ bk_len (p4_heaps D) $;
+def p4_handle (D R: class): class = $ bk_fst (bk_at (p4_heaps D) R) $;
+def p4_hlen (D R: class): class = $ bk_fst (bk_snd (bk_at (p4_heaps D) R)) $;
+def p4_hbytes (D R: class): class = $ bk_snd (bk_snd (bk_at (p4_heaps D) R)) $;
+def p4_lengths (D: class) (.i .n: set): class = $ relationClass i n (n = p4_hlen D i) $;
+def p4_prefix (D R: class): class = $ bk_sum (p4_lengths D) R $;
+def p4_heapOk (D: class) (.i: set): wff = $ bk_list (p4_heaps D) (p4_nh D) /\
+  A. i (word_below (p4_nh D) i -> bytes_seq (p4_hbytes D i) (p4_hlen D i)) $;
+--| First R descriptors, concatenated at their actual byte offsets
+def p4_blob (D R: class) (.i .b .k .j: set): class = $ relationClass i b (E. k E. j ((word_below R k /\ word_below (p4_hlen D k) j) /\
+  (pAdd (p4_prefix D k) j = i /\ bytes_at (p4_hbytes D k) j b))) $;
+theorem p4_prefixZero (D: class): $ p4_prefix D mz = mz $;
+theorem p4_prefixStep (D: class) (i: set) (n: $ pNat i $) (l: $ pNat (p4_hlen D i) $):
+  $ p4_prefix D (ms i) = pAdd (p4_prefix D i) (p4_hlen D i) $;
+theorem p4_blobZero (D: class): $ p4_blob D mz = bytes_empty $;
+theorem p4_blobSucc (G: wff) (D N: class) (n: $ G -> pNat N $) (s: $ G -> bytes_seq (p4_hbytes D N) (p4_hlen D N) $):
+  $ G -> p4_blob D (ms N) = bytes_cat (p4_blob D N) (p4_prefix D N) (p4_hbytes D N) $;

@@ -1,0 +1,13 @@
+import "../R3.2.3/bk/exec.mm0";
+import "../R3.2.3/x/xsLib.mm0";
+theorem a64f_movI (M P R N S: class): $ a64_movI M P R N S -> a64_ins M P R N S M $;
+theorem a64f_ld (M P R N S: class): $ a64_ld M P R N S -> a64_ins M P R N S M $;
+theorem a64f_st (M P R N S W: class): $ a64_st M P R N S W -> a64_ins M P R N S W $;
+theorem a64f_at (M P E J B: class) (slot: $ bk_slot M P E $) (nj: $ pNat J $) (lj: $ paLT J bk_ten $) (b: $ x_at E J = B $):
+  $ a64_at M P J B $;
+theorem a64f_nop (M P E J R: class) (slot: $ bk_slot M P E $) (np: $ pNat P $) (nj: $ pNat J $) (lj: $ paLT J bk_ten $)
+  (b: $ x_at E J = bk_nopB $): $ a64_ins M (pAdd P J) R (pAdd (pAdd P J) u1) R M $;
+theorem a64f_immFetch (M P E: class) (slot: $ bk_slot M P E $): $ x_fetchImm M P $;
+theorem a64f_immValue (M P G V: class) (slot: $ bk_slot M P (bk_eMovI G V) $) (nv: $ pNat V $): $ x_imm M P = V $;
+theorem a64f_sys (M P R B: class) (slot: $ bk_slot M P bk_eSys $) (np: $ pNat P $)
+  (a: $ x_reg R x_rax = x_exitNr $) (d: $ x_reg R x_rdi = B $) (b: $ B = mz \/ B = u1 $): $ x_exitStep M P R B $;

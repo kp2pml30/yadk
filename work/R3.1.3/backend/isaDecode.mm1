@@ -1,0 +1,28 @@
+import "isa.mm1";
+
+do {
+  (def (p4-target xs) (let ([n (p4-len xs)]) (map (fn (i) (let ([b (nth i xs)])
+    (list b 1 (list 'bkM_rgC (bkM-nat b) (bkM-pj {i + 1} n))))) (xs-range 0 n))))
+  (def (p4-noOld k) (fresh (list 'inotda (list 'imp (bkM-tgt (p4-target (nth k p4-ops)) 0 #f)))))
+  (def p4-nos '(p4_noOldLoad8 p4_noOldStore8 p4_noOldZx8 p4_noOldShl32))
+  (def p4-slots '(p4_slotLoad8 p4_slotStore8 p4_slotZx8 p4_slotShl32))
+  (def (p4-diff a b i) (if {(nth i a) = (nth i b)} (p4-diff a b {i + 1}) i))
+  (def (p4-branch k j) (if {k = j} '(ax_1 anr) (let ([a (nth k p4-ops)] [b (nth j p4-ops)])
+    (let ([i (p4-diff a b 0)]) (list 'exp (list 'sylc 'absurd (list 'La1i (bkM-ne (nth i a) (nth i b)))
+      (list 'bkM_atFun (list 'Lsyl (bkM-pj {i + 1} (p4-len a)) 'anl)
+        (list 'Lsyl (bkM-pj {i + 1} (p4-len b)) '(Lsyl anl anr)))))))))
+  (def (p4-project k) (list 'eord (list 'exp (list 'sylc 'absurd (list 'Lsyl (nth k p4-nos) 'anl) 'anr))
+    (list 'eord (p4-branch k 0) (list 'eord (p4-branch k 1) (list 'eord (p4-branch k 2) (p4-branch k 3))))))
+  (def (p4-inject k p) (list 'orrd (if {k = 0} (list 'orld p) (if {k = 1} (list 'orrd (list 'orld p))
+    (if {k = 2} (list 'orrd (list 'orrd (list 'orld p))) (list 'orrd (list 'orrd (list 'orrd p))))))))
+  (def (p4-decode k) (fresh (list 'Lsyl (list 'ibid (p4-project k) (list 'exp (p4-inject k 'Lid))) (nth k p4-slots))))
+};
+theorem p4_noOldLoad8 (M P R N S W: class): $ p4_opLoad8 M P -> ~ a64_ins M P R N S W $ = (p4-noOld 0);
+theorem p4_noOldStore8 (M P R N S W: class): $ p4_opStore8 M P -> ~ a64_ins M P R N S W $ = (p4-noOld 1);
+theorem p4_noOldZx8 (M P R N S W: class): $ p4_opZx8 M P -> ~ a64_ins M P R N S W $ = (p4-noOld 2);
+theorem p4_noOldShl32 (M P R N S W: class): $ p4_opShl32 M P -> ~ a64_ins M P R N S W $ = (p4-noOld 3);
+
+pub theorem p4_decLoad8 (M P R N S W: class): $ bk_slot M P p4_eLoad8 -> (p4_ins M P R N S W <-> p4_fxLoad8 M P R N S W) $ = (p4-decode 0);
+pub theorem p4_decStore8 (M P R N S W: class): $ bk_slot M P p4_eStore8 -> (p4_ins M P R N S W <-> p4_fxStore8 M P R N S W) $ = (p4-decode 1);
+pub theorem p4_decZx8 (M P R N S W: class): $ bk_slot M P p4_eZx8 -> (p4_ins M P R N S W <-> p4_fxZx8 M P R N S W) $ = (p4-decode 2);
+pub theorem p4_decShl32 (M P R N S W: class): $ bk_slot M P p4_eShl32 -> (p4_ins M P R N S W <-> p4_fxShl32 M P R N S W) $ = (p4-decode 3);

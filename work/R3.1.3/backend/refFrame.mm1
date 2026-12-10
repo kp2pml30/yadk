@@ -1,0 +1,27 @@
+import "refMem.mm1";
+
+--| Native fetch and byte value at any lane of a window ending at or before a one-byte write
+pub theorem p4_refLane (M W N A B Q K J: class) (s: $ bytes_seq M N $) (wr: $ p4_wr8 M (x_addr A) B W $)
+  (a: $ pNat A $) (inM: $ paLT A N $) (q: $ pNat Q $) (before: $ p4_fits Q K A $):
+  $ pNat J -> paLT J K -> x_fetch W (pAdd (x_addr Q) J) /\ x_codeAt W (x_addr Q) J = x_codeAt M (x_addr Q) J $ =
+  (let ([n '(sylc pAddNat (La1i q) anl)] [addr '(Daddass (La1i tu400000) (La1i q) anl)])
+  (let ([lt '(bkM_ltLe ,n (bkM_addLtD (La1i q) anl anr) (La1i before))])
+   (fresh '(exp @ ,(fem-app 'wrW_fetchAt (list '(La1i (p4R_seq s wr)) n '(Lmpd (La1i inM) (sylc ordTrans ,n ,lt)) addr
+     '(mEqTrd (Lmpd (Lsyl (bkL_ltNe a) ,lt) (Lsyl (p4R_out a wr) ,n)) (opsSym (mEqTrd (Lsyl wrW_byteCong ,addr) (Lsyl x_atMapped ,n))))))))));
+
+--| A heap write preserves a complete native frame or table read, including its highest byte
+pub theorem p4_refCell (M W N A B Q X: class) (s: $ bytes_seq M N $) (wr: $ p4_wr8 M (x_addr A) B W $)
+  (a: $ pNat A $) (inM: $ paLT A N $) (q: $ pNat Q $) (before: $ p4_fits Q u8 A $)
+  (rd: $ a64_rd M (x_addr Q) X $): $ a64_rd W (x_addr Q) X $ =
+  (let ([(byte k) (list 'p4_refLane 's 'wr 'a 'inM 'q 'before (bkM-nat k) (bkM-lt k 8))])
+  (let ([(f k) (list 'ax_mp (byte k) 'anl)] [(eq k) (list 'La1i (list 'Teqcom (list 'ax_mp (byte k) 'anr)))])
+    (fresh '(iani (iani (iani (iani (iani ,(f 0) ,(f 1)) ,(f 2)) ,(f 3)) (iani (iani (iani ,(f 4) ,(f 5)) ,(f 6)) ,(f 7)))
+      (Teqtr (ax_mp rd anr) (ax_mp tru @ x_digitEq ,(eq 0) @ x_digitEq ,(eq 1) @ x_digitEq ,(eq 2) @ x_digitEq ,(eq 3) @
+        x_digitEq ,(eq 4) @ x_digitEq ,(eq 5) @ x_digitEq ,(eq 6) ,(eq 7)))))));
+
+--| A heap write preserves every fetch of a ten-octet instruction slot
+pub theorem p4_refSlot (M W N A B Q E: class) (s: $ bytes_seq M N $) (wr: $ p4_wr8 M (x_addr A) B W $)
+  (a: $ pNat A $) (inM: $ paLT A N $) (q: $ pNat Q $) (before: $ p4_fits Q bk_ten A $)
+  (slot: $ bk_slot M (x_addr Q) E $): $ bk_slot W (x_addr Q) E $ =
+  (let ([lane '(Lmpd anr (Lsyl (p4_refLane s wr a inM q before) (Lsyl indNatCv anl)))])
+    (fresh '(!! ax_gen j @ iand (Lsyl anl ,lane) (mEqTrd (Lsyl anr ,lane) (Lsyl anr (ax_mp slot (!! eal j)))))));

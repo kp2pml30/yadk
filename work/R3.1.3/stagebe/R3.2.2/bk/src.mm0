@@ -1,0 +1,68 @@
+import "defs.mm0";
+import "../../../yair/irCat.mm0";
+theorem bk_dropZero (L: class) (l: set): $ bk_drop L mz l <-> l = L $;
+theorem bk_dropSucc (L N: class) (l: set) {m x: set}: $ pNat N -> (bk_drop L (ms N) l <-> E. m (bk_drop L N m /\ E. x zOp x l m)) $;
+theorem bk_dropFun (L N: class) (l m: set): $ bk_drop L N l -> bk_drop L N m -> l = m $;
+theorem bk_nthFun (L N X Y: class): $ bk_nth L N X -> bk_nth L N Y -> X = Y $;
+theorem bk_nthZero (x r l: set): $ zOp x r l -> bk_nth l mz x $;
+theorem bk_nthSucc (N X: class) (x r l: set): $ pNat N -> zOp x r l -> (bk_nth l (ms N) X <-> bk_nth r N X) $;
+theorem bk_nthAt (L N: class) (x: set): $ bk_nth L N x -> bk_at L N = x $;
+theorem bk_listLen (L N: class): $ bk_list L N -> bk_len L = N $;
+theorem bk_listNth {x: set} (L N I: class): $ bk_list L N -> pNat I -> paLT I N -> E. x bk_nth L I x $;
+theorem bk_numZero: $ bk_num mz = cz $;
+theorem bk_numSucc (N: class): $ pNat N -> bk_num (ms N) = ir_s (bk_num N) $;
+theorem bk_numSet (N: class): $ pNat N -> ir_isSet (bk_num N) $;
+theorem bk_numInj (M N: class): $ pNat M -> pNat N -> bk_num M = bk_num N -> M = N $;
+theorem bk_lookNth (N: class) (g i x: set): $ pNat N -> i = bk_num N -> (ir_look g i x <-> bk_nth g N x) $;
+--| Word types in the R1.1.1 model
+theorem bk_valW64 (P: class) (t x: set): $ t = ir_tWord ir_w64 -> (ir_val word_V P t x <-> word_below word_mod64 x) $;
+theorem bk_valW1 (P: class) (t x: set): $ t = ir_tWord ir_w1 -> (ir_val word_V P t x <-> word_below word_mod1 x) $;
+theorem bk_srcConst64 (P: class) (l k t g w s z n: set) {g2 s2 o: set}: $ zEmpty z -> zEmpty n -> word_below word_mod64 l ->
+  t = ir_op (ir_fConst64 l) cz k -> ir_state z t g w n s ->
+  E. g2 E. s2 ((zOp l g g2 /\ ir_state z k g2 w n s2) /\ A. o (ir_out word_V P s o <-> ir_out word_V P s2 o)) $;
+theorem bk_srcConst1 (P: class) (l k t g w s z n: set) {g2 s2 o: set}: $ zEmpty z -> zEmpty n -> word_below word_mod1 l ->
+  t = ir_op (ir_fConst1 l) cz k -> ir_state z t g w n s ->
+  E. g2 E. s2 ((zOp l g g2 /\ ir_state z k g2 w n s2) /\ A. o (ir_out word_V P s o <-> ir_out word_V P s2 o)) $;
+theorem bk_srcAddr (P: class) (v S k t g w s z n: set) {b g2 s2 o: set}: $ zEmpty z -> zEmpty n -> E. b (ir_block v S b e. P) ->
+  t = ir_op (ir_fAddr v S) cz k -> ir_state z t g w n s ->
+  E. g2 E. s2 ((zOp v g g2 /\ ir_state z k g2 w n s2) /\ A. o (ir_out word_V P s o <-> ir_out word_V P s2 o)) $;
+theorem bk_srcAdd (P: class) (x y a b k t g w s z n: set) {c g2 s2 o: set}: $ zEmpty z -> zEmpty n ->
+  ir_look g x a -> ir_look g y b -> word_below word_mod64 a -> word_below word_mod64 b ->
+  t = ir_op ir_fAdd64 (ir_l2 x y) k -> ir_state z t g w n s ->
+  E. c E. g2 E. s2 ((word_addAt word_mod64 a b c /\ zOp c g g2) /\ (ir_state z k g2 w n s2 /\
+    A. o (ir_out word_V P s o <-> ir_out word_V P s2 o))) $;
+theorem bk_srcSub (P: class) (x y a b k t g w s z n: set) {c g2 s2 o: set}: $ zEmpty z -> zEmpty n ->
+  ir_look g x a -> ir_look g y b -> word_below word_mod64 a -> word_below word_mod64 b ->
+  t = ir_op ir_fSub64 (ir_l2 x y) k -> ir_state z t g w n s ->
+  E. c E. g2 E. s2 ((word_subAt word_mod64 a b c /\ zOp c g g2) /\ (ir_state z k g2 w n s2 /\
+    A. o (ir_out word_V P s o <-> ir_out word_V P s2 o))) $;
+theorem bk_srcEq (P: class) (x y a b k t g w s z n: set) {c g2 s2 o: set}: $ zEmpty z -> zEmpty n ->
+  ir_look g x a -> ir_look g y b -> word_below word_mod64 a -> word_below word_mod64 b ->
+  t = ir_op ir_fEq64 (ir_l2 x y) k -> ir_state z t g w n s ->
+  E. c E. g2 E. s2 (((a = b /\ c = c1 \/ ~ a = b /\ c = cz) /\ zOp c g g2) /\ (ir_state z k g2 w n s2 /\
+    A. o (ir_out word_V P s o <-> ir_out word_V P s2 o))) $;
+theorem bk_srcBr (P: class) (x c B C t g w s z n: set) {s2 o: set}: $ zEmpty z -> zEmpty n -> ir_look g x c ->
+  word_below word_mod1 c -> t = ir_br x B C -> ir_state z t g w n s ->
+  (c = c1 -> E. s2 (ir_state z B g w n s2 /\ A. o (ir_out word_V P s o <-> ir_out word_V P s2 o))) /\
+  (c = cz -> E. s2 (ir_state z C g w n s2 /\ A. o (ir_out word_V P s o <-> ir_out word_V P s2 o))) $;
+theorem bk_srcExit (P: class) (x c t g w s z n o: set): $ zEmpty z -> zEmpty n -> ir_look g x c ->
+  t = ir_exit x -> ir_state z t g w n s -> (ir_out word_V P s o <-> yExit word_V o c) $;
+theorem bk_argvLast (g A w q: set): $ bk_argv g A w q -> ir_last q w $;
+theorem bk_typedNth {x: set} (P: class) (e S t: set) (I: class): $ ir_typed word_V P e S -> bk_nth S I t ->
+  E. x (bk_nth e I x /\ ir_val word_V P t x) $;
+theorem bk_typedLast (P: class) (e S: set) {w: set}: $ ir_typed word_V P e S -> E. w ir_last e w $;
+theorem bk_startExists {s: set} (b e w: set): $ ir_last e w -> E. s ir_start b e s $;
+theorem bk_startState {z n: set} (b e w s: set): $ ir_start b e s -> ir_last e w ->
+  E. z E. n (zEmpty z /\ (zEmpty n /\ ir_state z b e w n s)) $;
+theorem bk_runIff {S2 b2: set} (P: class) (v e c S b s o: set): $ ir_valid P -> ir_block v S b e. P ->
+  A. S2 A. b2 (ir_block v S2 b2 e. P -> S2 = S /\ b2 = b) -> zOp v e c -> ir_typed word_V P e S -> ir_start b e s ->
+  (yRun (ir_machine word_V P) c o <-> ir_out word_V P s o) $;
+theorem bk_reachRefl (Pc: class) (c: set): $ yReach Pc c c $;
+theorem bk_reachJump (Pc: class) (c0 c o v q c2: set): $ yReach Pc c0 c -> yRun Pc c o -> yJmp o v q -> zOp v q c2 ->
+  yReach Pc c0 c2 $;
+theorem bk_argvLen (P: class) (g A w q S: set): $ bk_list A (bk_len A) -> bk_argv g A w q -> ir_typed word_V P q S ->
+  bk_len S = bk_len A $;
+theorem bk_srcJmp (P: class) (x v A t g w s z n: set) {i y u q o: set}: $ zEmpty z -> zEmpty n -> ir_look g x v ->
+  bk_list A (bk_len A) -> A. i (word_below (bk_len A) i -> E. y E. u (bk_nth A i y /\ ir_look g y u)) ->
+  t = ir_jmp x A -> ir_state z t g w n s ->
+  E. q (bk_argv g A w q /\ A. o (ir_out word_V P s o <-> yJmp o v q)) $;

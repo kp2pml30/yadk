@@ -1,0 +1,11 @@
+import "xmem2Defs.mm0";
+import "xmemTy.mm0";
+def fg2_r3: class = $ fgxm_row fgxm_call ws_xI32 fgxm_one ws_tCall fgxm_one fgxm_load bytes_empty ws_xI32 fgxm_one fg2_help $;
+def fg2_r5: class = $ fgxm_row fg2_ret bytes_empty fgxm_one ws_tC32 mz mz bytes_empty ws_xI32 fgxm_one mz $;
+def fg2_r6: class = $ fgxm_row fg2_store fgxm_pairI fgxm_two ws_tStore ws_dtArg fg2_ret bytes_empty bytes_empty fgxm_one mz $;
+def fg2_r7: class = $ fgxm_row fg2_val ws_xI32 fgxm_two ws_tC32 u1 fg2_store ws_xI32 fgxm_pairI fgxm_two mz $;
+def fg2_r8: class = $ fgxm_row fg2_body bytes_empty fgxm_two ws_tC32 mz fg2_val bytes_empty ws_xI32 fgxm_two mz $;
+def fg2_rows: class = $ seq_cons fgxm_r0 (seq_cons fgxm_r1 (seq_cons fgxm_r2 (seq_cons fg2_r3 (seq_cons fgxm_r4
+  (seq_cons fg2_r5 (seq_cons fg2_r6 (seq_cons fg2_r7 (seq_cons fg2_r8 bytes_empty)))))))) $;
+theorem fg2_valid: $ ws_valid fg2_mod $;
+theorem fg2_deep: $ fg_deep fg2_mod (ms mz) $;

@@ -1,0 +1,7 @@
+import "xmem2Trace.mm0";
+import "xmem2Ty.mm0";
+import "xexit.mm0";
+--| A closed compiled execution exits with bit 1 after the caller reloads the callee's byte
+theorem fg2_exit {c0 w bit c o: set}: $ E. c0 E. w (fe_world word_V (fe_prog fg2_mod) fgxm_nine w /\
+  fe_mentry fg2_mod ws_xArgs c0 w /\ E. bit (bit = u1 /\ E. c E. o (yReach (ir_machine word_V (fe_prog fg2_mod)) c0 c /\
+    yRun (ir_machine word_V (fe_prog fg2_mod)) c o /\ yExit word_V o bit))) $;

@@ -1,0 +1,7 @@
+import "xiLib.mm0";
+--| The code as a fold over the slots: the first `N` slots
+def xg_pre (E N: class) (.i .b .k .j: set): class = $ relationClass i b (E. k E. j ((word_below N k /\ word_below bk_ten j) /\
+  (pAdd (pMul bk_ten k) j = i /\ bytes_at (x_at E k) j b))) $;
+--| The data as a fold over the cells: the first `N` cells, eight octets each
+def xg_dpre (V N: class) (.i .b .c .j: set): class = $ relationClass i b (E. c E. j ((word_below N c /\ word_below u8 j) /\
+  (pAdd (pMul u8 c) j = i /\ bytes_at (wr_le64 (x_at V c)) j b))) $;

@@ -1,0 +1,18 @@
+import "callTrace.mm0";
+import "stdout.mm0";
+--| The graph supplied to Expand for the statically resolved test import
+def b7_writeGraph (.h .a .k .s:set): class = $ b7_graph h a k s (b7_segment h a s k) $;
+theorem b7_writeGraphExact (h a k s:set): $ b7_seg b7_writeGraph h a k s <-> b7_segment h a s k $;
+theorem b7_writeOne (h a t k c:set): $ b7_segment h a t k -> b7_single a c -> b7_expand b7_writeGraph h c t k $;
+theorem b7_twoHeads (H:class) (h k j a b p q c d f t u v:set): $
+  (b7_seg H h a k p /\ zOp a d c /\ b7_append p u t) ->
+  (b7_seg H k b j q /\ zOp b f d /\ b7_append q v u) -> b7_expandPart H h c t j f v $;
+theorem b7_twoNotOne (e f u t:set): $ b7_single e u -> zOp f u t -> ~ b7_single f t $;
+theorem b7_zeroSnapshot (s k t j:set) (A:class) {e:set}: $
+  b7_segment s k t j -> b7_call c1 c1 A b7_bytesA mz bytes_empty k ->
+  E. e (sys_writeEvent c1 b7_bytesA mz bytes_empty e /\ b7_single e t) $;
+theorem b7_singleStdout {e t:set} (B R D N:class): $
+  sys_writeEvent c1 B R D e -> b7_single e t -> bytes_seq D N -> b7_stdout t D $;
+theorem b7_fullStdout {s k t:set}: $ E. s E. k E. t (b7_segment s k t s /\ b7_stdout t b7_bytesA) $;
+theorem b7_fullExpansion {h a c t:set}: $ E. h E. a E. t E. c ((b7_single a c /\ b7_segment h a t h) /\
+  (b7_expand b7_writeGraph h c t h /\ b7_stdout t b7_bytesA)) $;

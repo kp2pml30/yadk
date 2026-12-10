@@ -1,0 +1,66 @@
+import "../stagebe/R3.4a/wrOk.mm1";
+
+def p4_old (D: class): class = $ bk_fst D $;
+def p4_heaps (D: class): class = $ bk_snd D $;
+def p4_nh (D: class): class = $ bk_len (p4_heaps D) $;
+def p4_handle (D R: class): class = $ bk_fst (bk_at (p4_heaps D) R) $;
+def p4_hlen (D R: class): class = $ bk_fst (bk_snd (bk_at (p4_heaps D) R)) $;
+def p4_hbytes (D R: class): class = $ bk_snd (bk_snd (bk_at (p4_heaps D) R)) $;
+def p4_lengths (D: class) (.i .n: set): class = $ relationClass i n (n = p4_hlen D i) $;
+def p4_prefix (D R: class): class = $ bk_sum (p4_lengths D) R $;
+def p4_heapOk (D: class) (.i: set): wff = $ bk_list (p4_heaps D) (p4_nh D) /\
+  A. i (word_below (p4_nh D) i -> bytes_seq (p4_hbytes D i) (p4_hlen D i)) $;
+--| First R descriptors, concatenated at their actual byte offsets
+def p4_blob (D R: class) (.i .b .k .j: set): class = $ relationClass i b (E. k E. j ((word_below R k /\ word_below (p4_hlen D k) j) /\
+  (pAdd (p4_prefix D k) j = i /\ bytes_at (p4_hbytes D k) j b))) $;
+
+theorem p4_hlenCong (D Xc Yc: class): $ Xc = Yc -> p4_hlen D Xc = p4_hlen D Yc $ = (xic-cong 'p4_hlen 1);
+theorem p4_hbytesCong (D Xc Yc: class): $ Xc = Yc -> p4_hbytes D Xc = p4_hbytes D Yc $ = (xic-cong 'p4_hbytes 1);
+theorem p4_prefixCong (D Xc Yc: class): $ Xc = Yc -> p4_prefix D Xc = p4_prefix D Yc $ = 'xi_sCong;
+theorem p4_blobCong (D Xc Yc: class): $ Xc = Yc -> p4_blob D Xc = p4_blob D Yc $ = (xic-cong 'p4_blob 1);
+theorem p4_lenAt (D: class) (i: set) (n: $ pNat (p4_hlen D i) $): $ x_at (p4_lengths D) i = p4_hlen D i $ =
+  (fresh '(xi_xatSet (!! eximi e anr n) @ !! ax_gen c @ !! relationAt r s @ exp @
+    Teqeqd (Lsyl (bi2i mSetEq) anr) (Lsyl p4_hlenCong (Lsyl (bi2i mSetEq) anl))));
+pub theorem p4_prefixZero (D: class): $ p4_prefix D mz = mz $ = 'xi_sumZero;
+pub theorem p4_prefixStep (D: class) (i: set) (n: $ pNat i $) (l: $ pNat (p4_hlen D i) $):
+  $ p4_prefix D (ms i) = pAdd (p4_prefix D i) (p4_hlen D i) $ = '(Teqtr (xi_sumSucc n) (Taddeq2 (p4_lenAt l)));
+theorem p4_lenAtD (G: wff) (D: class) (i: set) (l: $ G -> pNat (p4_hlen D i) $): $ G -> x_at (p4_lengths D) i = p4_hlen D i $ =
+  (fresh '(sylc xi_xatSet (Lsyl (!! eximi e anr) l) (La1i @ !! ax_gen c @ !! relationAt r s @ exp @
+    Teqeqd (Lsyl (bi2i mSetEq) anr) (Lsyl p4_hlenCong (Lsyl (bi2i mSetEq) anl)))));
+theorem p4_blobBit (D R: class) (i b: set) {k j: set}: $ bytes_at (p4_blob D R) i b <-> E. k E. j ((word_below R k /\
+  word_below (p4_hlen D k) j) /\ (pAdd (p4_prefix D k) j = i /\ bytes_at (p4_hbytes D k) j b)) $ =
+  (fresh '(!! relationAt x y @ exp @ !! exeqd k @ !! exeqd j @ aneq2d @ aneqd (Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr)));
+pub theorem p4_blobZero (D: class): $ p4_blob D mz = bytes_empty $ =
+  (fresh '(!! ax_gen z (ibii
+    (Lsyl (!! eex a (!! eex b (Lsyl (!! eex k (!! eex j (Lsyl (sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr)
+      (Lsyl anl anl)))) anr))) (bi1i relationBit))
+    (sylc absurd (La1i mNoBits) Lid))));
+
+theorem p4_blobBody (G: wff) (D N: class) {i b k j: set} (nn: $ G -> pNat N $) (s: $ G -> bytes_seq (p4_hbytes D N) (p4_hlen D N) $):
+  $ G -> (E. k E. j ((word_below (ms N) k /\ word_below (p4_hlen D k) j) /\ (pAdd (p4_prefix D k) j = i /\ bytes_at (p4_hbytes D k) j b)) <->
+     (E. k E. j ((word_below N k /\ word_below (p4_hlen D k) j) /\ (pAdd (p4_prefix D k) j = i /\ bytes_at (p4_hbytes D k) j b)) \/
+      E. j (bytes_at (p4_hbytes D N) j b /\ pAdd (p4_prefix D N) j = i))) $ =
+  (let ([at '(Lsyl wrW_atCongM (Lsyl p4_hbytesCong anr))] [off '(Lsyl Taddeq1 (Lsyl p4_prefixCong anr))]
+        [ls '(sylc xi_ltSucc (Lsyl indNatCv (Lsyl anl (Lsyl anll anr))) (Lsyl nn anl))])
+    (let ([split (list 'exp (list 'Lmpd (list 'mpbid ls '(Lsyl (Lsyl anr anll) anr)) (list 'eord
+            '(Lsyl (exp (orld (iand (iand (iand (Lsyl anl (Lsyl anll anl)) anr) (Lsyl anlr anl)) (Lsyl anr anl)))) anr)
+            (list 'Lsyl (list 'exp (list 'orrd (list 'iand 'anr (list 'iand (list 'mpbid at '(Lsyl anrr anl))
+              (list 'mEqTrd (list 'opsSym off) '(Lsyl anrl anl)))))) 'anr))))]
+          [low '(ax_mp tru (eord (La1i orl) (La1i (Lsyl orr (!! eex k (!! eximi j anr))))))]
+          [H (list 'iand
+            '(iand (iand (bytes_catFin (Lsyl nn anll) (Lsyl Teqcom anr))
+                (mpbird (Lsyl word_ltCongL anr) (Lsyl ordLtSuccSelf (Lsyl nn anll))))
+              (mpbird (aneq2d (Lsyl ordLtCongR (Lsyl p4_hlenCong anr)))
+                (Lsyl anl (sylc bytes_bound (Lsyl s anll) (Lsyl anl (Lsyl anr anl))))))
+            (list 'iand (list 'mEqTrd off '(Lsyl anr (Lsyl anr anl))) (list 'mpbird at '(Lsyl anl (Lsyl anr anl)))))])
+    (list 'ibid
+      (list 'syl6 low (list 'syl6 '(bi1i exor) (list 'syl6 '(!! eximi k (bi1i exor)) (list '!! 'eximd 'k (list '!! 'eximd 'j split)))))
+      (list 'eord
+        '(!! eximd k (!! eximd j (exp (iand (iand (iand (Lsyl anl (Lsyl anll anr))
+          (mpbird (sylc xi_ltSucc (Lsyl indNatCv (Lsyl anl (Lsyl anll anr))) (Lsyl nn anl)) (orld (Lsyl anr (Lsyl anll anr)))))
+          (Lsyl anlr anr)) (Lsyl anr anr)))))
+        (list 'syl6 'excom (list '!! 'eximd 'j (list 'exp (list 'Lmpd '(Lsyl xi_natSet (Lsyl nn anl))
+          (list '!! 'eximd 'k (list 'exp H))))))))));
+pub theorem p4_blobSucc (G: wff) (D N: class) (n: $ G -> pNat N $) (s: $ G -> bytes_seq (p4_hbytes D N) (p4_hlen D N) $):
+  $ G -> p4_blob D (ms N) = bytes_cat (p4_blob D N) (p4_prefix D N) (p4_hbytes D N) $ =
+  (fresh '(mAbsCond (exeqd (exeqd (aneq2d (bitrd (p4_blobBody n s) (oreqd (La1i (bicom p4_blobBit)) biidd)))))));

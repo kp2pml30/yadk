@@ -1,0 +1,22 @@
+import "expand.mm0";
+import "provider.mm0";
+def b7_header (k e .c .o .a .p:set): wff = $ E. c E. o E. a E. p (sys_record c o a p k /\ p = e) $;
+def b7_typedBody (e .f .b .r .d .n .m:set): wff = $ E. f E. b E. r E. d E. n E. m
+  ((sys_record f b r d e /\ f = c1) /\ (bytes_seq b n /\ word_below word_mod64 r /\ bytes_seq d m)) $;
+def b7_typedCall (k .e:set): wff = $ E. e (b7_header k e /\ b7_typedBody e) $;
+theorem b7_typedCallI (C O A B R D N M:class) (k:set): $ b7_call C O A B R D k ->
+  (bytes_seq B N /\ pNat R /\ paLT R word_mod64 /\ bytes_seq D M) -> b7_typedCall k $;
+def b7_traceEdge (x y .k:set): wff = $ E. k (b7_typedCall k /\ zOp k x y) $;
+def b7_prepend (.x .y:set): class = $ relationClass x y (b7_traceEdge x y) $;
+def b7_callPart (s t:set): wff = $ b7_walk b7_prepend s t $;
+def b7_callTrace (t .e:set): wff = $ E. e (zEmpty e /\ b7_callPart e t) $;
+theorem b7_traceNil (t:set): $ zEmpty t -> b7_callTrace t $;
+theorem b7_partCons (s t u:set) {k:set}: $ b7_callPart s t -> b7_typedCall k -> zOp k t u -> b7_callPart s u $;
+theorem b7_traceCons (t u:set) {k:set}: $ b7_callTrace t -> b7_typedCall k -> zOp k t u -> b7_callTrace u $;
+theorem b7_partCat (s t u:set): $ b7_callPart s t -> b7_callPart t u -> b7_callPart s u $;
+theorem b7_partList (s t:set): $ b7_list s -> b7_callPart s t -> b7_list t $;
+theorem b7_traceList (t:set): $ b7_callTrace t -> b7_list t $;
+theorem b7_traceCases (t:set) {p k:set}: $ b7_callTrace t ->
+  (zEmpty t \/ E. p E. k (b7_callTrace p /\ b7_typedCall k /\ zOp k p t)) $;
+theorem b7_traceAppend (p s:set) {t:set}: $ b7_callTrace p -> E. t (b7_append p s t /\ b7_callPart s t) $;
+theorem b7_traceExtend (s t:set): $ b7_callTrace s -> b7_callPart s t -> b7_callTrace t $;

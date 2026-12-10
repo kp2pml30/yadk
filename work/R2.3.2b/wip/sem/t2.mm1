@@ -1,8 +1,0 @@
-import "t1.mm1";
-theorem foo {f k i a v x u: set} (V P: class) (s o p b g w q: set): $ ir_state p b g w q s -> (ir_term V P s o <-> (
-    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kOp f k) /\ ~ (ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x)) /\ yU o) \/
-    yT1 p /\ E. f E. k (b = ir_pair cz (ir_kEff f k) /\ ~ (ir_effG V P f q /\ E. u ir_effR V f q u) /\ yU o) \/
-    zEmpty p /\ E. i E. a E. k E. v (b = ir_br i a k /\ ir_look g i v /\ ~ wNum V c1 c1 v /\ ~ wNum V c1 cz v /\ yU o) \/
-    yT1 p /\ E. i E. v (b = ir_pair cz (ir_kJmp i) /\ ir_look g i v /\ yJmp o v q) \/
-    zEmpty p /\ E. i E. v (b = ir_exit i /\ ir_look g i v /\ yExit V o v))) $ = 
-  (begin (refine (list 'sem_ex5 (sem-cong (nth 2 (sem-strip 5 (sem-body 'ir_term))) sem-vs5))) (display (pp (sem-cong (nth 2 (sem-strip 5 (sem-body 'ir_term))) sem-vs5))) (map (fn (v) (display (pp v))) (get-mvars)) (stat));
