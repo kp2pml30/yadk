@@ -12,12 +12,14 @@
 # as tactics on the state, with the builtins of --Effects below (ELABORATOR.md E12.4)
 
 (define-library (core mm1)
-	(import (owl toplevel) (mm0 env) (core context) (core tactic))
+	(import (owl toplevel) (ya store) (mm0 env) (core error) (core context) (core tactic))
 	(export fresh foldl foldl%m refine-extra-args exact frozen-proof mm1-string mm1-nth mm1-atom? mm1-dummy
-		mm1-undef mm1-def? mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
+		mm1-undef mm1-def? mm1-map-lists mm1-fix-variadic mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
 		mm1-world-empty mm1-enter mm1-leave mm1-world-merge
 		mm1-static-ref mm1-static-map mm1-ref? mm1-ref! mm1-get! mm1-set! mm1-atom-map! mm1-lookup mm1-insert!
-		mm1-refine mm1-refine-value mm1-proof mm1-focus mm1-get-decl mm1-formula)
+		mm1-refine mm1-refine-value mm1-proof mm1-focus mm1-get-decl mm1-formula mm1-have
+		mm1-get-goals mm1-set-goals mm1-goal-type mm1-get-mvars mm1-local-ctx mm1-infer-type mm1-pp
+		mm1-goal? mm1-goal-value-type mm1-mvar? mm1-mvar-sort mm1-copy-span mm1-set-timeout mm1-set-stack-limit)
 	(begin
 		(define (fresh pre) (tac-then (refine pre) metas-to-dummies))
 
@@ -82,6 +84,16 @@
 
 		(define (mm1-def? x) (not (eq? x mm1-undef)))
 
+		# MM1's map of several lists, to the end of the shortest
+		(define (mm1-map-lists f . ls)
+			(let loop ((ls ls))
+				(if (all pair? ls) (cons (apply f (map car ls)) (loop (map cdr ls))) '())))
+
+		# the function of variable arity w makes, given itself as its first argument: ya-lisp compiles
+		# no recursive function of variable arity
+		(define (mm1-fix-variadic w)
+			((λ (h) (h h)) (λ (h) (λ xs (apply w (cons (λ ys (apply (h h) ys)) xs))))))
+
 		# a tactic built only when it runs, so its pure parts evaluate then, in MM1's order
 		(define-syntax mm1-lazy
 			(syntax-rules ()
@@ -109,7 +121,7 @@
 
 		(define-record-type mm1-ref
 			(make-mm1-ref id init)
-			mm1-ref?
+			cell?
 			(id mm1-ref-id)
 			(init mm1-ref-init))
 
@@ -124,6 +136,106 @@
 			(mm1-efn proc)
 			mm1-efn?
 			(proc mm1-efn-proc))
+
+		# --Goals and metavariables, as MM1's refs to them. A goal is (mm1-goal ENTRY), ENTRY its
+		# (ID NAME TARGET PATH) in the goals, open while assigned has no proof of ID; get! gives a goal
+		# value while it is open, else its proof. A metavariable is (mm1-mvar TERM SORT); get! gives
+		# its value, or (mm1-mvar-value SORT) while it has none. Terms are as get-decl gives them,
+		# assigned metavariables followed and open ones their handles
+
+		(define-record-type mm1-goal
+			(make-mm1-goal entry)
+			mm1-goal-handle?
+			(entry mm1-goal-entry))
+
+		(define-record-type mm1-goal-v
+			(make-mm1-goal-value type)
+			mm1-goal?
+			(type mm1-goal-value-type))
+
+		(define-record-type mm1-mvar
+			(make-mm1-mvar term sort)
+			mm1-mvar-handle?
+			(term mm1-mvar-term)
+			(sort mm1-mvar-handle-sort))
+
+		(define-record-type mm1-mvar-v
+			(make-mm1-mvar-value sort)
+			mm1-mvar-value?
+			(sort mm1-mvar-value-sort))
+
+		(define (mm1-mvar? x) (or (mm1-mvar-handle? x) (mm1-mvar-value? x)))
+		(define (mm1-mvar-sort x) (if (mm1-mvar-handle? x) (mm1-mvar-handle-sort x) (mm1-mvar-value-sort x)))
+
+		# MM1's ref?: refs, goals and metavariables
+		(define (mm1-ref? x) (or (cell? x) (mm1-goal-handle? x) (mm1-mvar-handle? x)))
+
+		(define (open? s entry) (not (get (state-get s 'assigned) (car entry) #f)))
+
+		# store term t as MM1 shows it: (values value s)
+		(define (term-value s t)
+			(lets ((S (state-get s 'S)) (r st ((store-resolve S) (state-get s 'st) t))
+					(handle (λ (i) (let ((m (get (or (state-get s 'mterms) empty) i #f))) (and m (make-mm1-mvar m (get (state-get s 'msorts) m #f)))))))
+				(values (unbuild S st (state-get s 'ctx) r (state-get s 'names) handle) (put s 'st st))))
+
+		# get! of a goal or a metavariable: (values value s)
+		(define (handle-get s r)
+			(if (mm1-goal-handle? r)
+				(let ((e (mm1-goal-entry r)))
+					(if (open? s e)
+						(lets ((v s (term-value s (caddr e)))) (values (make-mm1-goal-value v) s))
+						(values (get (state-get s 'assigned) (car e) #f) s)))
+				(lets ((S (state-get s 'S)) (st (state-get s 'st)) (k i as ((store-view S) st ((store-deref S) st (mm1-mvar-term r)))))
+					(if (eq? k 'meta) (values (make-mm1-mvar-value (mm1-mvar-handle-sort r)) s) (term-value s (mm1-mvar-term r))))))
+
+		# metavariable m := the term pre-expression x
+		(define (assign s m x)
+			(let ((r (elab-term x (mm1-mvar-handle-sort m) #f '() s)))
+				(if (not (result-ok? r))
+					r
+					(lets ((s (result-state r)) (S (state-get s 'S)) (u st ((store-unify S) (state-get s 'st) (mm1-mvar-term m) (result-value r))))
+						(if (eq? u #true) (ok mm1-undef (put s 'st st)) (fail-in (put s 'st st) "set!: the metavariable has another value"))))))
+
+		(define (mm1-get-goals) (λ (s) (ok (map make-mm1-goal (state-get s 'goals)) s)))
+
+		# the goals, those still open
+		(define (mm1-set-goals . gs)
+			(λ (s) (ok mm1-undef (put s 'goals (map mm1-goal-entry (filter (λ (g) (and (mm1-goal-handle? g) (open? s (mm1-goal-entry g)))) gs))))))
+
+		(define (mm1-goal-type g)
+			(λ (s)
+				(cond
+					((mm1-goal? g) (ok (mm1-goal-value-type g) s))
+					((and (mm1-goal-handle? g) (open? s (mm1-goal-entry g))) (lets ((v s (term-value s (caddr (mm1-goal-entry g))))) (ok v s)))
+					(else (fail-in s "goal-type: not a goal")))))
+
+		# the metavariables made so far that have no value, oldest first: those refine made and those
+		# unfolding made in the proof; one bound to another has one
+		(define (mm1-get-mvars)
+			(λ (s)
+				(lets ((S (state-get s 'S)) (st (state-get s 'st))
+						(index (λ (m) (lets ((k i as ((store-view S) st m))) i)))
+						(ms (ff-fold
+								(λ (ff m sort) (if (eq? ((store-deref S) st m) m) (put ff (index m) (make-mm1-mvar m sort)) ff))
+								empty (state-get s 'msorts)))
+						(ms (fold (λ (ff ms) (let ((i (index (car ms)))) (if (get ff i #f) ff (put ff i (make-mm1-mvar (car ms) (cdr ms))))))
+								ms (proof-metas s))))
+					(ok (map cdr (ff->list ms)) s))))
+
+		# the hypotheses in order, those of have after the declaration's
+		(define (mm1-local-ctx) (λ (s) (ok (map car (state-get s 'hyps)) s)))
+
+		(define (mm1-infer-type h)
+			(λ (s)
+				(let ((x (assq h (state-get s 'hyps))))
+					(if x (lets ((v s (term-value s (cdr x)))) (ok v s)) (fail-in s "infer-type: not a hypothesis")))))
+
+		(define (mm1-pp e)
+			(λ (s) (ok (math-text (ctx-get (state-get s 'ctx) 'env) e) s)))
+
+		(define (mm1-copy-span from x) x)
+		(define (mm1-set-timeout n) mm1-undef)
+		(define (mm1-set-stack-limit n) mm1-undef)
 
 		# --Calls of a function that may be effectful
 
@@ -174,16 +286,24 @@
 					(ok r (heap-put (put s 'ref-next (+ (state-get s 'ref-next) 1)) r (if (pair? v) (car v) mm1-undef))))))
 
 		(define (mm1-get! r)
-			(λ (s) (if (mm1-ref? r) (ok (heap-get s r) s) (fail-in s "get!: not a ref"))))
+			(λ (s)
+				(cond
+					((cell? r) (ok (heap-get s r) s))
+					((or (mm1-goal-handle? r) (mm1-mvar-handle? r)) (lets ((v s (handle-get s r))) (ok v s)))
+					(else (fail-in s "get!: not a ref")))))
 
 		(define (mm1-set! r v)
-			(λ (s) (if (mm1-ref? r) (ok mm1-undef (heap-put s r v)) (fail-in s "set!: not a ref"))))
+			(λ (s)
+				(cond
+					((cell? r) (ok mm1-undef (heap-put s r v)))
+					((mm1-mvar-handle? r) (assign s r v))
+					(else (fail-in s "set!: not a ref or a metavariable")))))
 
 		(define (mm1-atom-map! . pairs) (mm1-ref! (map-of pairs)))
 
 		# m, a ref or a map, as a map
 		(define (map-value s m)
-			(let ((v (if (mm1-ref? m) (heap-get s m) m)))
+			(let ((v (if (cell? m) (heap-get s m) m)))
 				(and (mm1-map? v) v)))
 
 		# the value at k, else the default, called if it is a procedure, else #undef
@@ -203,7 +323,7 @@
 
 		(define (mm1-insert! m k . v)
 			(λ (s)
-				(let ((old (and (mm1-ref? m) (map-value s m))))
+				(let ((old (and (cell? m) (map-value s m))))
 					(if (not old)
 						(fail-in s "insert!: not a mutable atom map")
 						(ok mm1-undef
@@ -236,6 +356,20 @@
 								((pair? (state-get (result-state r) 'goals))
 									(fail-in (result-state r) "focus: the focused goal is not solved"))
 								(else (ok mm1-undef (put (result-state r) 'goals (cdr goals))))))))))
+
+		# MM1's (have 'h [STMT] PROOF): PROOF refined against the statement STMT, or against a
+		# statement its proof makes known, which is then hypothesis h
+		(define (mm1-have h . args)
+			(λ (s)
+				(let* ((env (ctx-get (state-get s 'ctx) 'env))
+						(sorts (filter (λ (x) (memq 'provable (env-sort env x))) (car (env-names env))))
+						(stmt (if (= (length args) 2) (car args) '_)))
+					(if (not (= (length sorts) 1))
+						(fail-in s "have: not 1 provable sort")
+						(let ((r (elab-term stmt (car sorts) #f '() s)))
+							(if (result-ok? r)
+								((tac-bind (have-term h (result-value r) (mm1-refine (last args #f))) (λ (_) (tac-return mm1-undef))) (result-state r))
+								r))))))
 
 		# --The environment
 
