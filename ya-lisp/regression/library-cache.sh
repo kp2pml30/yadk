@@ -58,20 +58,22 @@ blobs() {
 export YA_LISP_CACHE=$scratch/cache
 cold=$'load c\nload b\nload a\nload d\n'"$result"
 expect "$cold"
-[[ $(blobs cache | wc -l) == 4 ]] || fail "4 blobs:" "$(blobs cache)"
-blobs cache | grep -Eq '^cache/lisp/library/[0-9a-hjkmnp-tv-z]{2}/[0-9a-hjkmnp-tv-z]{2}/[0-9a-hjkmnp-tv-z]{48}$' ||
+[[ $(blobs cache/lisp/library | wc -l) == 4 ]] || fail "4 library blobs:" "$(blobs cache)"
+[[ $(blobs cache/lisp/library-head | wc -l) == 4 ]] || fail "4 head blobs:" "$(blobs cache)"
+! blobs cache | grep -Ev '^cache/lisp/library(-head)?/[0-9a-hjkmnp-tv-z]{2}/[0-9a-hjkmnp-tv-z]{2}/[0-9a-hjkmnp-tv-z]{48}$' ||
 	fail "blob paths:" "$(blobs cache)"
 expect "$result"
 expect "$result"
 
-# c changes: c, b and a miss, d does not
+# c changes: c, b and a miss, d does not; only c's head is new
 before=$(blobs cache)
 printf '\n' >>t/c.scm
 expect $'load c\nload b\nload a\n'"$result"
-[[ $(comm -13 <(echo "$before") <(blobs cache) | wc -l) == 3 ]] || fail "3 new blobs"
+new=$(comm -13 <(echo "$before") <(blobs cache))
+[[ $(grep -c /library/ <<<"$new") == 3 && $(grep -c /library-head/ <<<"$new") == 1 ]] || fail "new blobs:" "$new"
 expect "$result"
 
-# a corrupt blob misses and is written again
+# a corrupt blob misses and is written again: a library's compiles it, a head's reads the file
 rm -r cache
 expect "$cold"
 for blob in $(blobs cache); do
@@ -84,7 +86,10 @@ for blob in $(blobs cache); do
 		esac
 		cp "$blob" corrupt
 		got=$(run)
-		[[ $got == load*"$result" ]] || fail "$broken $blob: not a miss:" "$got"
+		case $blob in
+			*/library/*) [[ $got == load*"$result" ]] || fail "$broken $blob: not a miss:" "$got" ;;
+			*) [[ $got == "$result" ]] || fail "$broken $blob:" "$got" ;;
+		esac
 		! cmp -s corrupt "$blob" || fail "$broken $blob: not written again"
 		expect "$result"
 	done

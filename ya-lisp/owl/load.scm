@@ -15,7 +15,8 @@ With a cache directory, a file that holds just the definition of the library
 imported, with no cond-expand, is compiled once: its exported environment is
 kept in CACHE/lisp/library/ under the BLAKE3 of the image, the fasl format, the
 file, the keys of its imports, which load first, and the shape of the image's
-table. Objects of the kernel, of the
+table. Its name and import sets are kept in CACHE/lisp/library-head/ under the
+file's, so a hit does not read the file as code. Objects of the kernel, of the
 image's libraries and of the imports' environments, transitively, are kept as
 references to them, by extern tables (ya fasl), so they stay eq?. A library
 that imports one loaded otherwise (not from the image, not cached) loads from
@@ -391,6 +392,20 @@ that is run unchecked.
       (define (import-sets terms)
          (foldr (λ (term sets) (if (headed? 'import term) (append (cdr term) sets) sets)) #n terms))
 
+      (define (head-path ld bytes)
+         (cache-path ld "library-head" (cache-key "library-head" bytes)))
+
+      # → the import sets of library name in a file of bytes, as kept by write-head | #false
+      (define (read-head ld name bytes)
+         (lets ((blob (read-file-chunks (head-path ld bytes)))
+                (head (if blob (fasl-decode-with blob #n miss) miss)))
+            (and (pair? head) (equal? (car head) name) (cdr head))))
+
+      # the extern codec, for the BLAKE3 a corrupt blob fails
+      (define (write-head ld name bytes sets)
+         (let ((blob (fasl-encode-with (cons name sets) #n)))
+            (if blob (write-file-atomic (head-path ld bytes) blob))))
+
       # → env table | env #false: the table of the kernel and the libraries of the image, which the
       # image and their names fix, so its walk is not hashed
       (define (image-table-of ld env)
@@ -469,13 +484,20 @@ that is run unchecked.
          (if (valid-library-name? iset)
             (let*
                ((path (string-append (loader-root ld) (library-name->path iset)))
-                (bytes (read-file path)))
-               (if bytes
-                  (let ((exps (bytes->sexps path bytes)))
-                     (if (and (loader-cache ld) (cacheable? iset exps))
-                        (load-cached ld env iset path bytes (import-sets (cddar exps)) exps load import)
-                        (load-source ld env exps load)))
-                  (values 'not-found path)))
+                (bytes (read-file path))
+                (sets (and bytes (loader-cache ld) (read-head ld iset bytes))))
+               (cond
+                  ((not bytes)
+                     (values 'not-found path))
+                  (sets
+                     (load-cached ld env iset path bytes sets #false load import))
+                  (else
+                     (let ((exps (bytes->sexps path bytes)))
+                        (if (and (loader-cache ld) (cacheable? iset exps))
+                           (let ((sets (import-sets (cddar exps))))
+                              (write-head ld iset bytes sets)
+                              (load-cached ld env iset path bytes sets exps load import))
+                           (load-source ld env exps load))))))
             (values 'error (list "Bad library name:" iset))))
 
       (define (any->string obj)
