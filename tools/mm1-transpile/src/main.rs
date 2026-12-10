@@ -464,8 +464,9 @@ const EFF_BUILTINS: &[(&str, &str)] = &[
     ("have", "mm1-have"),
 ];
 
-/// higher-order builtins: (MM1 name, pure form, effectful form, called position)
-const HIGHER: &[(&str, &str, &str, usize)] = &[("map", "map", "mm1-map", 0), ("apply", "apply", "mm1-apply", 0)];
+/// higher-order builtins: (MM1 name, pure form, effectful form, called position); ya-lisp's apply
+/// takes at most 5 arguments (spec L4.3)
+const HIGHER: &[(&str, &str, &str, usize)] = &[("map", "map", "mm1-map", 0), ("apply", "mm1-apply-spread", "mm1-apply", 0)];
 
 impl Globals {
     /// the file whose definition of name file sees, if any
@@ -1318,10 +1319,17 @@ fn analyze(args: &Args, loader: &Loader, globals: &Globals) -> Res<()> {
                     let Some(kind) = tr.top(e, "")?.kind else { continue };
                     let key = (p.clone(), name);
                     let mut kinds = globals.kinds.borrow_mut();
-                    // a global defined twice in 1 file: the union of its defs' kinds
+                    // a global defined twice in 1 file: the join of its defs' kinds, so the loop ends:
+                    // functions by their union, else Cell over Ref over Fn over Value
+                    let rank = |k: &GKind| match k {
+                        GKind::Value => 0,
+                        GKind::Fn(_) => 1,
+                        GKind::Ref => 2,
+                        GKind::Cell => 3,
+                    };
                     let kind = match (kinds.get(&key), kind) {
                         (Some(GKind::Fn(a)), GKind::Fn(b)) => GKind::Fn(Sig { eff: a.eff || b.eff, called: a.called.union(&b.called).cloned().collect() }),
-                        (Some(GKind::Cell), _) | (_, GKind::Cell) => GKind::Cell,
+                        (Some(old), k) if rank(old) > rank(&k) => old.clone(),
                         (_, k) => k,
                     };
                     if kinds.get(&key) != Some(&kind) {

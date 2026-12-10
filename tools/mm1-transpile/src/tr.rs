@@ -210,10 +210,23 @@ impl Tr<'_> {
         }
     }
 
+    /// e, when it names a parameter its function calls as a pure one, is called
+    fn param_called(&mut self, e: Option<&SExpr>, locals: &[Local]) {
+        let Some(e) = e else { return };
+        if !matches!(e.k, SExprKind::Atom(Atom::Ident)) {
+            return;
+        }
+        if let Some(LK::Param { owner, idx, dynamic: false }) = Self::local(locals, self.span(e.span)) {
+            let (owner, idx) = (*owner, *idx);
+            self.fns[owner].insert(idx);
+        }
+    }
+
     /// the kind of a variable bound to code c: a function that may be effectful, a ref, a value
     fn value_kind(c: &Code) -> LK {
         match c {
             Code::P(x) if is_call_of(x, "mm1-efn") => LK::Param { owner: 0, idx: usize::MAX, dynamic: true },
+            Code::P(x) if is_call_of(x, "lambda") => LK::Fn { eff: false },
             Code::E(x) if is_call_of(x, "mm1-ref!") || is_call_of(x, "mm1-atom-map!") => LK::Ref,
             _ => LK::Val,
         }
@@ -227,11 +240,26 @@ impl Tr<'_> {
         }
     }
 
-    /// whether the value x, of expression e, may be an effectful function
-    fn efn(x: &Sx, e: &SExpr, text: &[u8], locals: &[Local]) -> bool {
-        is_call_of(x, "mm1-efn")
-            || matches!(e.k, SExprKind::Atom(Atom::Ident))
-                && matches!(Self::local(locals, &String::from_utf8_lossy(&text[e.span.start..e.span.end])), Some(LK::Param { dynamic: true, .. }))
+    /// whether the value x, of expression e, may be an effectful function: only a lambda written
+    /// there, a pure function's name and data are known not to be
+    fn efn(&self, x: &Sx, e: &SExpr, locals: &[Local]) -> bool {
+        if is_call_of(x, "mm1-efn") {
+            return true;
+        }
+        if is_call_of(x, "lambda") || matches!(x, Sx::Pre(..)) {
+            return false;
+        }
+        match e.k {
+            SExprKind::Atom(Atom::Ident) => {
+                let name = self.span(e.span);
+                match Self::local(locals, name) {
+                    Some(k) => matches!(k, LK::Param { dynamic: true, .. } | LK::Val | LK::Ref),
+                    None => matches!(self.gkind(name), Some(GKind::Value | GKind::Cell | GKind::Ref)),
+                }
+            }
+            SExprKind::List(_) | SExprKind::DottedList(..) => true,
+            _ => false,
+        }
     }
 
     /// e evaluated; locals are the Lisp variables in scope
@@ -329,9 +357,18 @@ impl Tr<'_> {
             SExprKind::Atom(Atom::Ident) => Some(self.span(es[0].span).to_string()),
             _ => None,
         }) else {
-            // a computed function: maybe effectful when computing it is
-            let head = self.eval(&es[0], locals)?;
-            let dynamic = head.is_e();
+            // a computed function: an effectful lambda is called for its tactic, one computed by
+            // effects may be effectful
+            let head = match self.eval(&es[0], locals)? {
+                Code::P(Sx::List(xs, _)) if matches!(xs.first(), Some(Sx::Atom(h)) if h == "mm1-efn") => {
+                    let codes = self.evals(args, locals)?;
+                    let f = xs[1].clone();
+                    return Ok(self.bind(codes, |xs| Code::E(Sx::list([vec![f], xs].concat()))));
+                }
+                head => head,
+            };
+            // only a lambda written there is known to be pure; a call may return an effectful one
+            let dynamic = !matches!(&head, Code::P(x) if is_call_of(x, "lambda"));
             let mut codes = vec![head];
             codes.extend(self.evals(args, locals)?);
             return Ok(self.bind(codes, |xs| {
@@ -348,7 +385,12 @@ impl Tr<'_> {
                 }
                 LK::Param { dynamic: true, .. } => self.bind(codes, |xs| Code::E(call("mm1-call", [vec![f], xs].concat()))),
                 LK::Fn { eff: true } => self.bind(codes, |xs| Code::E(Sx::list([vec![f], xs].concat()))),
-                _ => self.bind(codes, |xs| Code::P(Sx::list([vec![f], xs].concat()))),
+                LK::Fn { eff: false } => self.bind(codes, |xs| Code::P(Sx::list([vec![f], xs].concat()))),
+                // a value of a match, a let or a def: a function from data, which may be effectful
+                LK::Val | LK::Ref => {
+                    self.count("call of a value");
+                    self.bind(codes, |xs| Code::E(call("mm1-call", [vec![f], xs].concat())))
+                }
             });
         }
         if let Some((_, to)) = EFF_BUILTINS.iter().find(|(f, _)| *f == h) {
@@ -356,7 +398,8 @@ impl Tr<'_> {
             return Ok(self.bind(codes, |xs| Code::E(call(to, xs))));
         }
         if let Some(&(_, pure, eff, pos)) = HIGHER.iter().find(|(f, ..)| *f == h) {
-            let e = codes.get(pos).is_some_and(|c| matches!(c, Code::P(x) if Self::efn(x, &args[pos], self.text, locals)));
+            self.param_called(args.get(pos), locals);
+            let e = codes.get(pos).is_some_and(|c| match c { Code::P(x) => self.efn(x, &args[pos], locals), Code::E(_) => true });
             self.count(format!("builtin {h}"));
             // ya-lisp's map takes 1 list
             let pure = if h == "map" && codes.len() > 2 { "mm1-map-lists" } else { pure };
@@ -381,8 +424,12 @@ impl Tr<'_> {
         Ok(match kind {
             Some(GKind::Fn(Sig { eff: true, .. })) => self.bind(codes, |xs| Code::E(Sx::list([vec![g], xs].concat()))),
             Some(GKind::Fn(Sig { called, .. })) if !called.is_empty() => {
+                // a parameter given at a called position is called
+                for &i in &called {
+                    self.param_called(args.get(i), locals);
+                }
                 let e = called.iter().any(|&i| {
-                    codes.get(i).is_some_and(|c| matches!(c, Code::P(x) if Self::efn(x, &args[i], self.text, locals)))
+                    codes.get(i).is_some_and(|c| match c { Code::P(x) => self.efn(x, &args[i], locals), Code::E(_) => true })
                 });
                 if e {
                     self.used_m.insert(h.clone());
@@ -813,6 +860,12 @@ impl Tr<'_> {
                 }
                 Ok(())
             }
+            // (mvar . rest): rest is (s bd)
+            SExprKind::DottedList(xs, tail) if xs.len() == 1 && self.atom_name(&xs[0]).as_deref() == Some("mvar") => {
+                self.count("match pattern mvar");
+                tests.push(call("mm1-mvar?", vec![acc.clone()]));
+                self.pattern(tail, call("list", vec![call("mm1-mvar-sort", vec![acc]), Sx::atom("#false")]), tests, binds)
+            }
             // (goal t): an open goal of type t
             SExprKind::List(xs) if !xs.is_empty() && self.atom_name(&xs[0]).as_deref() == Some("goal") && xs.len() == 2 => {
                 self.count("match pattern goal");
@@ -988,17 +1041,30 @@ impl Tr<'_> {
                     Sx::Dotted(ps, t) => Sx::Dotted([vec![Sx::atom(name)], ps.clone()].concat(), t.clone()),
                     t => Sx::Dotted(vec![Sx::atom(name)], Box::new(t.clone())),
                 };
-                // ya-lisp compiles no recursive function of variable arity: one calling itself gets
-                // itself as its first parameter, from mm1-fix-variadic
-                let mut mentioned = BTreeSet::new();
-                idents_in(self.text, &es[2..], &mut mentioned);
-                let fix = tail.is_some() && mentioned.contains(&f);
+                // a function of variable arity is made by mm1-fix-variadic: ya-lisp compiles no
+                // recursive one, and its apply takes at most 5 arguments, which MM1's apply of
+                // such a function often passes more than
+                let fix = tail.is_some();
                 if fix {
-                    self.count("recursive function of variable arity");
+                    self.count("function of variable arity");
                 }
                 let define = |ps: &Sx, name: String, body: Vec<Sx>| {
                     if fix {
-                        call("define", vec![Sx::atom(&name), call("mm1-fix-variadic", vec![lambda(sig_of(ps, name.clone()), body)])])
+                        // (lambda (f %args) (let* ((x (list-ref %args 0)) ... (rest (list-tail %args N))) body ...))
+                        let (fixed, rest) = match ps {
+                            Sx::Dotted(xs, t) => (xs.clone(), (**t).clone()),
+                            t => (vec![], t.clone()),
+                        };
+                        let args = Sx::atom("%args");
+                        let mut binds: Vec<Sx> = fixed
+                            .iter()
+                            .enumerate()
+                            .map(|(i, x)| Sx::list(vec![x.clone(), call("list-ref", vec![args.clone(), Sx::atom(i.to_string())])]))
+                            .collect();
+                        binds.push(Sx::list(vec![rest, call("list-tail", vec![args.clone(), Sx::atom(fixed.len().to_string())])]));
+                        let body = Sx::list([vec![Sx::atom("let*"), Sx::list(binds)], body].concat());
+                        let w = lambda(Sx::list(vec![Sx::atom(&name), args]), vec![body]);
+                        call("define", vec![Sx::atom(&name), call("mm1-fix-variadic", vec![w])])
                     } else {
                         Sx::list([vec![Sx::atom("define"), sig_of(ps, name)], body].concat())
                     }
@@ -1058,6 +1124,8 @@ impl Tr<'_> {
                     Code::P(Sx::List(xs, _)) if matches!(xs.first(), Some(Sx::Atom(h)) if h == "mm1-efn") => {
                         Top { forms: vec![define(xs[1].clone())], kind: Some(GKind::Fn(Sig { eff: true, called: BTreeSet::new() })) }
                     }
+                    // a pure lambda: a pure function, its parameters called as maybe effectful
+                    Code::P(v) if is_call_of(&v, "lambda") => Top { forms: vec![define(v)], kind: Some(GKind::Fn(Sig::default())) },
                     Code::P(v) => Top { forms: vec![define(v)], kind: Some(GKind::Value) },
                     Code::E(t) => self.cell(&x, id, t),
                 })

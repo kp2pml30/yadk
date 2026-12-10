@@ -203,7 +203,11 @@
 						(Tb1eq (Teqtr (Taddb10 pZeroNat lwI_nat1) (Tb1eq (Tadd01 lwI_nat1))))))))
 		(theorem F lwI_lt6_7 () #"paLT (Tb0 (Tb1 (Tb1 mz))) (Tb1 (Tb1 (Tb1 mz)))"
 			'(gLt pZeroNat (Teqtr (Taddeq1 (Tsucb0 lwI_nat3)) (Tadd0 lwI_nat7))))
-		(define (lwI-ap f h . hs) (foldl hs (list 'Lsyl f h) (lambda (acc x) (list 'Lmpd x acc))))
+		(define lwI-ap
+			(mm1-fix-variadic
+				(lambda (lwI-ap %args)
+					(let* ((f (list-ref %args 0)) (h (list-ref %args 1)) (hs (list-tail %args 2)))
+						(foldl hs (list 'Lsyl f h) (lambda (acc x) (list 'Lmpd x acc)))))))
 		(theorem F lwI_ne07 () #"~ x_rax = x_rdi"
 			'(lit_lessNe pZeroNat lwI_lt0_7))
 		(theorem F lwI_ne06 () #"~ x_rax = x_rsi"
