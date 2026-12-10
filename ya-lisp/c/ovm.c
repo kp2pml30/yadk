@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "ext.h"
@@ -438,34 +439,56 @@ static word write_file(const char *path, word chunks) {
    return BOOL(fd != -1 && write_chunks(fd, chunks));
 }
 
-/* chunks written to a new file beside path, renamed over it; missing parent directories are made.
-   path then holds the whole new contents or what it held before */
+/* the parent directories of path made where missing */
+static int make_parents(char *path) {
+   for (char *s = strchr(path + 1, '/'); s; s = strchr(s + 1, '/')) {
+      *s = 0;
+      int ok = mkdir(path, 0777) == 0 || errno == EEXIST;
+      *s = '/';
+      if (!ok)
+         return 0;
+   }
+   return 1;
+}
+
+/* a new file .tmp.NNNNNNNNNNNNNNNN in tmp's directory, its name written over the X's at name */
+static int create_temp(char *tmp, char *name) {
+   static uint64_t seq;
+   struct timespec t;
+   clock_gettime(CLOCK_REALTIME, &t);
+   for (int tries = 0; tries < 100; tries++) {
+      uint64_t x = ((uint64_t)getpid() << 40 ^ (uint64_t)t.tv_nsec << 8 ^ (uint64_t)t.tv_sec) + ++seq * 0x9e3779b97f4a7c15u;
+      snprintf(name, 17, "%016llx", (unsigned long long)x);
+      int fd = open(tmp, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
+      if (fd != -1 || errno != EEXIST)
+         return fd;
+   }
+   return -1;
+}
+
+/* chunks written to a new file in path's directory, renamed over path; missing parent directories are
+   made. A process dying or a failure leaves path whole, old or new; a power loss may not (no fsync):
+   for a cache, whose readers check what they read */
 static word write_file_atomic(const char *path, word chunks) {
-   size_t len = strlen(path);
+   static const char temp[] = ".tmp.XXXXXXXXXXXXXXXX";
+   size_t len = strlen(path), dir;
    char *tmp;
    int fd, ok;
-   mode_t mask;
-   if (!chunksp(chunks) || len == 0 || path[len - 1] == '/' || (tmp = malloc(len + 8)) == NULL)
+   if (!chunksp(chunks) || len == 0 || path[len - 1] == '/')
       return IFALSE;
-   memcpy(tmp, path, len + 1);
-   for (char *s = strchr(tmp + 1, '/'); s; s = strchr(s + 1, '/')) {
-      *s = 0;
-      if (mkdir(tmp, 0777) != 0 && errno != EEXIST) {
-         free(tmp);
-         return IFALSE;
-      }
-      *s = '/';
-   }
-   memcpy(tmp + len, ".XXXXXX", 8);
-   fd = mkstemp(tmp);
+   for (dir = len; dir && path[dir - 1] != '/'; dir--);
+   if ((tmp = malloc(dir + sizeof temp)) == NULL)
+      return IFALSE;
+   memcpy(tmp, path, dir);
+   memcpy(tmp + dir, temp, sizeof temp);
+   fd = create_temp(tmp, tmp + dir + 5);
+   if (fd == -1 && errno == ENOENT && make_parents(tmp))
+      fd = create_temp(tmp, tmp + dir + 5);
    if (fd == -1) {
       free(tmp);
       return IFALSE;
    }
-   mask = umask(0);
-   umask(mask);
-   ok = fchmod(fd, 0666 & ~mask) == 0;
-   ok = write_chunks(fd, chunks) && ok && rename(tmp, path) == 0;
+   ok = write_chunks(fd, chunks) && rename(tmp, path) == 0;
    if (!ok)
       unlink(tmp);
    free(tmp);
@@ -1055,9 +1078,9 @@ static void find_heap(int *nargs, char ***argv, word *nobjs, word *nwords) {
    ++*argv;
    --*nargs;
    hp = file_heap;
-   image_hash_init(file_heap, len);
    if (*hp == '#')
       while (*hp++ != '\n');
+   image_hash_init(hp, len - (hp - file_heap));
 #endif
    heap_metrics(nwords, nobjs);
 }

@@ -46,15 +46,17 @@ word hash_blake3(const word *args) {
    blake3_hasher h;
    word p, out;
    blake3_hasher_init(&h);
-   for (p = args[0]; pairp(p); p = G(p, 2)) {
-      if (!bvecp(G(p, 1)))
-         return ext_fail("not a bytevector", G(p, 1));
-      blake3_hasher_update(&h, (byte *)G(p, 1) + W, payl_len(V(G(p, 1))));
+   if (bvecp(args[0]))
+      blake3_hasher_update(&h, (byte *)args[0] + W, payl_len(V(args[0])));
+   else {
+      for (p = args[0]; pairp(p); p = G(p, 2)) {
+         if (!bvecp(G(p, 1)))
+            return ext_fail("not a bytevector", G(p, 1));
+         blake3_hasher_update(&h, (byte *)G(p, 1) + W, payl_len(V(G(p, 1))));
+      }
+      if (p != INULL)
+         return ext_fail("not a bytevector or a list of them", args[0]);
    }
-   if (bvecp(p))
-      blake3_hasher_update(&h, (byte *)p + W, payl_len(V(p)));
-   else if (p != INULL)
-      return ext_fail("not a bytevector or a list of them", args[0]);
    out = ext_raw(TBVEC, HASH_BYTES);
    blake3_hasher_finalize(&h, (byte *)out + W, HASH_BYTES);
    return out;

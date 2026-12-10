@@ -34,7 +34,7 @@ got=$(run vectors '(define (main sys)
 	0)')
 [[ $got == "$expected" ]] || fail "vectors:" "$got"
 
-for bad in '(blake3 (list 1))' '(blake3 "abc")' '(hash32 (bytevector 1 2))' '(hash32 (make-list 32 0))'; do
+for bad in '(blake3 (list 1))' '(blake3 "abc")' '(blake3 (cons (bytevector) (bytevector)))' '(hash32 (bytevector 1 2))' '(hash32 (make-list 32 0))'; do
 	printf '(import (owl toplevel) (owl list-extra) (ya hash))\n(define (main sys) %s 0)\n' "$bad" >bad.scm
 	code=0
 	"$lisp" bad.scm 2>bad.err || code=$?
@@ -45,7 +45,6 @@ image='(define (main sys) (debug-print (image-hash)) 0)'
 first=$(run image "$image")
 [[ $first =~ ^[0-9a-hjkmnp-tv-z]{51}[0g]$ ]] || fail "image-hash: $first"
 [[ $(run image "$image") == "$first" ]] || fail "image-hash differs between runs"
-
 # write-file-atomic: parents made, replaced whole, no temporary file left, a failure is #false
 got=$(run atomic '(define (main sys)
 	(define fs (sys-fs sys))
@@ -56,6 +55,7 @@ got=$(run atomic '(define (main sys)
 	(debug-print (write-file-atomic fs "a/b" (string->utf8 "x")))
 	(debug-print (write-file-atomic fs "a/b/c/d" (string->utf8 "x")))
 	(debug-print (write-file-atomic fs "a/b/" (string->utf8 "x")))
+	(debug-print (write-file-atomic fs (string-append "a/" (list->string (make-list 255 #\n))) (list)))
 	(debug-print (write-file-atomic fs "a/e" (list)))
 	(debug-print (read-file fs "a/e"))
 	0)')
@@ -67,6 +67,7 @@ onetwo
 #false
 #false
 #true
+#true
 #u8()' ]] || fail "atomic:" "$got"
-[[ $(find a | sort | tr '\n' ' ') == 'a a/b a/b/c a/e ' ]] || fail "atomic: files left:" "$(find a)"
+[[ $(find a | sort | tr '\n' ' ') == "a a/b a/b/c a/e a/$(printf 'n%.0s' {1..255}) " ]] || fail "atomic: files left:" "$(find a)"
 [[ $(stat -c %a a/b/c) == $(printf '%o' $((0666 & ~$(umask)))) ]] || fail "atomic: mode $(stat -c %a a/b/c)"
