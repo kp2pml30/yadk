@@ -187,14 +187,16 @@
 					((memq (car cs) '(#\space #\tab)) (loop (cdr cs) '() (flush)))
 					(else (loop (cdr cs) (cons (car cs) cur) out)))))
 
-		# line of the first form (KIND F [VIS] NAME ...) per name, from the source text
+		(define declaration-heads '("(sort" "(term" "(def" "(axiom" "(theorem" "(prefix" "(infixl" "(infixr" "(coercion"))
+
+		# line of the first declaration form (KIND F [VIS] NAME ...) per name, from the source text
 		(define (form-lines text)
 			(let loop ((ls (split-lines text)) (i 1) (out empty))
 				(if (null? ls)
 					out
 					(let ((ws (words (car ls))))
 						(loop (cdr ls) (+ i 1)
-							(if (and (>= (length ws) 3) (string-prefix? "(" (car ws)))
+							(if (and (>= (length ws) 3) (member (car ws) declaration-heads))
 								(let* ((rest (cddr ws)) (name (if (and (member (car rest) '("pub" "local" "abstract")) (pair? (cdr rest))) (cadr rest) (car rest)))
 										(key (string->symbol name)))
 									(if (get out key #f) out (put out key i)))

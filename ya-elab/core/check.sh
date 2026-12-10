@@ -49,6 +49,9 @@ sed -n 's/^ya-elab\/core-reject.scm:[0-9]*: error\[\([a-z]*\)\] in \([A-Za-z0-9_
 [[ $code == 1 ]] && diff ya-elab/core/reject.expect "$scratch/reject.got" >&2 &&
 	[[ $(grep -c . "$scratch/reject.got") == $(grep -c ': error\[' "$scratch/reject.out") ]] ||
 	fail "core-reject: exit $code" "$(<"$scratch/reject.out")"
+# an error's line is its declaration form's, not that of a define naming the declaration
+line=$(grep -n '^(theorem P dv_refine ' ya-elab/core-reject.scm | cut -d: -f1)
+grep -q "^ya-elab/core-reject.scm:$line: error\[dv\] in dv_refine " "$scratch/reject.out" || fail "core-reject: dv_refine not at line $line" "$(<"$scratch/reject.out")"
 # only defs and theorems can be local: a proof file cannot add a declaration around the forms
 ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$scratch"
 printf '%s\n' '(import (core file))' '(define P (proof-file "x.mm0"))' \

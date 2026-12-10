@@ -29,6 +29,9 @@
 		(let ((goal (car (state-get s 'goals))))
 			(ok #t (pipe s (state-put 'goals '()) (state-put 'assigned (put (state-get s 'assigned) (car goal) (list 'hyp p))))))))
 
+# not a declaration form: its third word is no declaration's line
+(define (unused dv_refine x) x)
+
 # disjoint variables: ax5's p must not contain x; ax6's may
 (theorem P ok_dv ((bound x y nat)) #"eq y y -> al x (eq y y)" 'ax5)
 (theorem P ok_dv_dep ((bound x y nat)) #"al x (eq x y) -> eq x y" 'ax6)
