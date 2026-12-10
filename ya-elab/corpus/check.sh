@@ -8,8 +8,9 @@
 # - the counts of the transpiler and of ya-elab, and the statement comparison, as ya-elab/corpus/TASK.expect
 # - ya-elab --out on the result cache (ya-elab/cache.sh; none with --cold); copies of 1 file in 2
 #   tasks share a cache entry when their transpiled text and imports are the same
-# - the verdict .mm0 (the task's .mm0 joined by mm0-rs) as ya-elab/corpus/TASK.sha256 pins it, its
-#   primitives those of hello/primitives.allow; mm0-rs (exit 0) and mm0-c (exit 0) accept our MMU
+# - the verdict .mm0 (the task's .mm0 joined by mm0-rs) and our MMU as ya-elab/corpus/TASK.sha256
+#   pins them, the MMU as a run with no cache made it, so a run on the cache gives the same bytes; the
+#   .mm0's primitives those of hello/primitives.allow; mm0-rs (exit 0) and mm0-c (exit 0) accept our MMU
 # - the run's cache entries published once these checks pass
 # - every statement equal to mm0-rs's own elaboration of the same tree
 # - negative controls: the last theorem of the headline file proved by the proof of the theorem
@@ -17,7 +18,7 @@
 #   it, rejected by mm0-c against our MMB
 # A line per task, then OK when all pass
 #   ya-elab/corpus/check.sh [--cold] [--update] [--all | TASK...]    the default: tasks.txt's fast lines;
-#     --update writes TASK.sha256 and TASK.expect from the run instead of checking them
+#     --update (with --cold) writes TASK.sha256 and TASK.expect from the run instead of checking them
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -44,6 +45,10 @@ for a in "$@"; do
 	*) tasks+=("$a") ;;
 	esac
 done
+if [[ -n $update && -n $CACHE ]]; then
+	echo "--update pins the MMU of a run with no cache: give --cold too" >&2
+	exit 2
+fi
 if ((${#tasks[@]} == 0)); then
 	mapfile -t tasks < <(awk -v all="$all" '!/^#/ && NF && (all || $2 == "fast") { print $1 }' $d/tasks.txt)
 fi
@@ -142,10 +147,11 @@ for t in "${tasks[@]}"; do
 	timed ya-elab "$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/elab.out" 2>&1 || code=$?
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
 	summary=$(grep "theorems elaborated" "$o/elab.out" | sed "s|^$o/||")
-	# the verdict .mm0, pinned; its primitives
+	# the verdict .mm0 and our MMU, pinned: the MMU as a run with no cache made it
 	(cd "$(dirname "$mm0")" && "$rs" join "$(basename "$mm0")" "$o/joined.mm0")
-	[[ -z $update ]] || (cd "$o" && sha256sum joined.mm0) >"$d/$t.sha256"
-	(cd "$o" && sha256sum --quiet -c "$OLDPWD/$d/$t.sha256" 2>/dev/null) || fail "$t: the joined .mm0 differs from $d/$t.sha256: $(cd "$o" && sha256sum joined.mm0)"
+	[[ -z $update ]] || (cd "$o" && sha256sum joined.mm0 out.mmu) >"$d/$t.sha256"
+	(cd "$o" && sha256sum --quiet -c "$OLDPWD/$d/$t.sha256" 2>/dev/null) ||
+		fail "$t: the joined .mm0 or our MMU${CACHE:+ on the cache} differs from $d/$t.sha256: $(cd "$o" && sha256sum joined.mm0 out.mmu)"
 	"$lisp" ya-elab/hello-audit.scm "$o/joined.mm0" >"$o/prims" || fail "$t: audit:" "$(tail -3 "$o/prims")"
 	diff -u ya-elab/hello/primitives.allow "$o/prims" >&2 || fail "$t: the joined .mm0 trusts other primitives"
 	code=0
