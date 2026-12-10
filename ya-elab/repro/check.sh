@@ -11,6 +11,8 @@
 #   the least recently hit entries
 # - frozen: 2 sibling units importing 1 frozen library (--frozen), as a diamond over it, with no
 #   cache and on the cache: accepted, the same MMU
+# - options: set-option holds in its unit and the units importing it only: u sets fuel 0, v, its
+#   sibling, proves th1 next to it, w, importing u, runs out of fuel
 # - cache keys: the run's --store and --fuel and the contents of the frozen files a unit reads change
 #   its key
 set -euo pipefail
@@ -112,6 +114,15 @@ YA_ELAB_CACHE_MIB=1 bash ya-elab/cache.sh publish "$s/lru/new" "$s/lru/cache"
 [[ $(cd "$s/lru/cache" && ls) == "$(printf '%s\n' hit.mm0 hit.mmu hit.sum mid.mm0 mid.mmu mid.sum)" ]] ||
 	fail "cache: the sweep kept" "$(ls "$s/lru/cache")"
 echo "cache: over its size, a publish removes the least recently hit entries"
+
+# options: hand-written units, as the transpiler writes them
+cp -r $r/options "$s/options"
+ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$s/options/"
+"$lisp" "$s/options/ok.scm" check >"$s/options/ok.out" 2>&1 || fail "options: a sibling's option holds:" "$(tail -3 "$s/options/ok.out")"
+code=0
+"$lisp" "$s/options/bad.scm" check >"$s/options/bad.out" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q 'error\[fuel\] in th1' "$s/options/bad.out" || fail "options: an imported option does not hold: exit $code" "$(tail -3 "$s/options/bad.out")"
+echo "options: set-option holds in its unit and its importers, not in a sibling"
 
 # Cache keys: a unit reading a frozen library, keyed with the run's check arguments
 mkdir -p "$s/keys/t"

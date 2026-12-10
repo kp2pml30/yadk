@@ -43,13 +43,10 @@
 		# decls, newest first: (KIND NAME VISIBILITY TEXT PROOF), TEXT the MM0 statement or ! and an
 		# error; PROOF of a theorem is (PROOF . BINDER-FORMS)
 		(define (proof-file mm0)
-			(list->ff (list (cons 'mm0 mm0) (cons 'decls '()) (cons 'options empty))))
+			(list->ff (list (cons 'mm0 mm0) (cons 'decls '()))))
 
 		(define (add-decl f kind name vis text proof)
 			(put f 'decls (cons (list kind name vis text proof) (get f 'decls '()))))
-
-		(define (option-set f key value)
-			(put f 'options (put (get f 'options empty) key value)))
 
 		# A unit is the file value of 1 library of a multi-file proof (a transpiled .mm1): its
 		# declarations, and the units it imports as items (unit NAME #f ITEMS KEY). Each unit counts
@@ -60,8 +57,7 @@
 				(if (pair? key) (put f 'key (car key)) f)))
 
 		(define (with-unit f g)
-			(put (add-decl f 'unit (get g 'name #f) #f (reverse (get g 'decls '())) (get g 'key #f))
-				'options (ff-fold (λ (o k v) (if (get o k #f) o (put o k v))) (get f 'options empty) (get g 'options empty))))
+			(add-decl f 'unit (get g 'name #f) #f (reverse (get g 'decls '())) (get g 'key #f)))
 
 		(define-syntax import-unit
 			(syntax-rules ()
@@ -86,9 +82,10 @@
 						(loop (cdr items) unit seen (cons (car items) out)
 							(if (and unit (symbol? (cadr (car items)))) (put origin (cadr (car items)) unit) origin) k)))))
 
+		# an option holds from here on in the unit and in the units importing it, as an MM1 global
 		(define-syntax set-option
 			(syntax-rules ()
-				((set-option f key value) (define f (option-set f 'key value)))))
+				((set-option f key value) (define f (add-decl f 'option #f 'key "" value)))))
 
 		(define (word x) (if (string? x) x (list->string (render x '()))))
 
@@ -383,13 +380,19 @@
 					(list ':proof dummies proof)
 					(decl-error run 'replay (decl-name d) (string-append "the checker rejects the proof: " check)))))
 
-		# the outcome of elaborating 1 theorem: (values proof-or-error steps st)
+		# unification steps per declaration
+		(define default-fuel 1000000)
+
+		# the outcome of elaborating 1 theorem: (values proof-or-error steps st); --fuel over the
+		# options in scope
 		(define (elaborate run S st ctx d proof)
 			(lets ((name (decl-name d)) (args (list-ref d 2)) (hyps (list-ref d 3)) (concl (list-ref d 4))
 					(mark st ((store-checkpoint S) st))
-					(st ((store-set-fuel S) st (opt run 'fuel)))
+					(options (ctx-get ctx 'options))
+					(st ((store-set-fuel S) st (or (opt run 'fuel) (get options 'fuel #f) default-fuel)))
 					(unit (get (opt run 'origin) name #f))
-						(s (start-state S st ctx name (or unit (opt run 'file)) (and (not unit) (get (opt run 'lines) name #f)) args hyps concl (opt run 'extra-args)))
+					(extra (and (not (opt run 'no-extra-args)) (get options 'extra-args #f)))
+					(s (start-state S st ctx name (or unit (opt run 'file)) (and (not unit) (get (opt run 'lines) name #f)) args hyps concl extra))
 					(steps0 (state-get s 'steps0))
 					(tac (if (procedure? proof) proof (refine proof)))
 					(r ((traced (list 'theorem name) tac) s))
@@ -522,10 +525,12 @@
 		#   stack    the scopes of the units that import it, innermost first
 		#   exports  unit → (ENV . ORDER) when it ends, ORDER oldest first and itself last
 		#   own      unit → its steps, oldest first
-		(define scope-fields '(env unit unit-key steps order in fresh))
+		#   options  set-option's options in scope: the unit's own over its imports', a later import's
+		#            over an earlier one's, as MM1 merges globals; unit-options unit → its options at its end
+		(define scope-fields '(env unit unit-key steps order in fresh options))
 
 		(define (scope-start ctx unit key)
-			(pipe ctx (ctx-put 'env env-empty) (ctx-put 'unit unit) (ctx-put 'unit-key key) (ctx-put 'steps '())
+			(pipe ctx (ctx-put 'env env-empty) (ctx-put 'unit unit) (ctx-put 'unit-key key) (ctx-put 'steps '()) (ctx-put 'options empty)
 				(ctx-put 'order '()) (ctx-put 'in empty) (ctx-put 'fresh #t) (ctx-put 'ranked #f)))
 
 		(define (env-step env x)
@@ -562,6 +567,7 @@
 					(ctx (pipe ctx
 							(ctx-put 'exports (put (or (ctx-get ctx 'exports) empty) unit (cons (ctx-get ctx 'env) (reverse (cons unit (ctx-get ctx 'order))))))
 							(ctx-put 'own (put (or (ctx-get ctx 'own) empty) unit (reverse (ctx-get ctx 'steps))))
+							(ctx-put 'unit-options (put (or (ctx-get ctx 'unit-options) empty) unit (ctx-get ctx 'options)))
 							(ctx-put 'stack (cdr (ctx-get ctx 'stack)))
 							(ctx-put 'ranked #f))))
 				(fold (λ (ctx fv) (ctx-put ctx (car fv) (cdr fv))) ctx (zip cons scope-fields saved))))
@@ -569,7 +575,9 @@
 		# the units of unit's closure the scope does not have yet, their own steps added in unit's
 		# order: ctx or a fault
 		(define (scope-merge ctx unit)
-			(lets ((ex (get (ctx-get ctx 'exports) unit #f)) (ctx (ctx-put ctx 'ranked #f)))
+			(lets ((ex (get (ctx-get ctx 'exports) unit #f))
+					(ctx (pipe ctx (ctx-put 'ranked #f)
+							(ctx-put 'options (ff-fold put (ctx-get ctx 'options) (get (ctx-get ctx 'unit-options) unit empty))))))
 				(if (ctx-get ctx 'fresh)
 					(pipe ctx (ctx-put 'env (car ex)) (ctx-put 'order (reverse (cdr ex)))
 						(ctx-put 'in (fold (λ (ff u) (put ff u #t)) empty (cdr ex))) (ctx-put 'fresh #f))
@@ -679,6 +687,7 @@
 																	(else
 																		(lets ((ctx st (add-frozen S (ctx-put c 'frozen (put known (item-name x) d)) st d)))
 																			(walk (cdr xs) ctx st (cons (list (item-vis x) d x (ctx-get ctx 'unit-key)) pubs))))))))))))))
+							((eq? kind 'option) (loop (cdr ds) (ctx-put ctx 'options (put (ctx-get ctx 'options) vis proof)) st outs pubs))
 							((eq? kind 'enter) (loop (cdr ds) (scope-enter ctx name proof) st outs pubs))
 							((eq? kind 'leave) (loop (cdr ds) (scope-leave ctx) st outs pubs))
 							((eq? kind 'merge)
@@ -883,9 +892,6 @@
 						(and (all number? path) (memq field '(expected actual))
 							(list (if (eq? field 'expected) 'expected-term 'actual-term) field path))))))
 
-		# unification steps per declaration
-		(define default-fuel 1000000)
-
 		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--profile] [--emit FILE] [--out FILE.mmu [--cache DIR]] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING] [--negative-control FILE.mmu]")
 
 		# command line → run ff, or a message
@@ -1052,7 +1058,7 @@
 											(put 'binders binders)
 											(put 'fuel (if (o 'fuel) (car (o 'fuel)) (opt run 'fuel)))
 											(put 'sealed (o 'sealed))
-											(put 'extra-args (if (and (o 'extra-args) (not (car (o 'extra-args)))) #f (opt run 'extra-args)))))
+											(put 'no-extra-args (and (o 'extra-args) (not (car (o 'extra-args)))))))
 									(S (if (eq? (opt run 'store) 'c) (sys-store sys) reference-store)))
 								(lets ((outs pubs prof (run-decls run S (opt run 'decls)))
 										(e (and (pair? outs) (let ((o (last outs #f))) (if (error? o) o (and (error? (cadr o)) (cadr o))))))
@@ -1086,7 +1092,5 @@
 										(put 'mm0-flat flat)
 										(put 'mm0-decls
 											(fold (λ (ff d) (if (and (logical? d) (decl-name d)) (put ff (decl-name d) d) ff)) empty flat))
-										(put 'lines (form-lines text))
-										(put 'extra-args (get (get f 'options empty) 'extra-args #f))
-										(put 'fuel (or (opt run 'fuel) (get (get f 'options empty) 'fuel #f) default-fuel)))))
+										(put 'lines (form-lines text)))))
 							(if (opt run 'variants) (check-variants sys f run) (check-file sys f run)))))))))

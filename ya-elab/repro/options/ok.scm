@@ -1,0 +1,5 @@
+(import (core file) (prefix (only (t u) F) u:) (prefix (only (t v) F) v:))
+(define P (proof-file "ok.mm0"))
+(import-unit P u:F)
+(import-unit P v:F)
+(define main (proof-main P))
