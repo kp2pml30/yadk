@@ -26,8 +26,8 @@
 			(opts (and (pair? args) (options (cdr args)))))
 		(if (not opts)
 			(begin (write-stderr sys (string-append usage "\n")) 2)
-			(lets ((fs (sys-fs sys)) (in (car args)) (bv (read-file fs in))
-					(items atoms (if bv (mmu-read bv empty-atoms) (values (string-append "cannot read " in) empty-atoms))))
+			(lets ((fs (sys-fs sys)) (in (car args)) (bv (read-file-chunks fs in))
+					(items atoms (if bv (mmu-read-chunks bv empty-atoms) (values (string-append "cannot read " in) empty-atoms))))
 				(define (fail . parts) (apply say (cons sys parts)) 1)
 				(if (string? items)
 					(fail in ": " items)
@@ -35,7 +35,7 @@
 							(check (get opts 'check #f)))
 						(say sys in ": " (length items) " declarations: " (count 'sort) " sorts, " (count 'term) " terms, " (count 'def) " defs, "
 							(count 'axiom) " axioms, " (count 'theorem) " theorems, " (length (filter (λ (x) (eq? (item-vis x) 'local)) items)) " local; "
-							(bytevector-length bv) " bytes")
+							(fold + 0 (map bytevector-length bv)) " bytes")
 						(lets ((loaded cache atoms (if check (load-file fs empty-cache atoms check) (values #f #f atoms)))
 								(problem (cond
 										((not check) #f)

@@ -288,8 +288,8 @@
 			(lets ((fs (opt run 'fs))
 					(at (λ (p) (normalize-path (string-append (directory-of (opt run 'file)) "/" p))))
 					(name (string->symbol path))
-					(bv (read-file fs (at path)))
-					(items atoms (if bv (mmu-read bv empty-atoms) (values #f empty-atoms))))
+					(bv (read-file-chunks fs (at path)))
+					(items atoms (if bv (mmu-read-chunks bv empty-atoms) (values #f empty-atoms))))
 				(cond
 					((not bv) (decl-error run 'io name (msg "cannot read " (at path))))
 					((string? items) (decl-error run 'syntax name (msg (at path) ": " items)))

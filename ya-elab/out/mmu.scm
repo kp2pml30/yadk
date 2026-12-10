@@ -16,7 +16,7 @@
 (define-library (out mmu)
 	(import (owl toplevel) (mm0 lex) (mm0 env))
 	(export
-		mmu-read item-kind item-name item-vis item-decl item-proof
+		mmu-read mmu-read-chunks item-kind item-name item-vis item-decl item-proof
 		decl-mmu theorem-mmu proof-mmu item-chunks decl-end decl-mm0 text-bytes
 		decl-shape logical? shape-match? items-against-mm0)
 	(begin
@@ -35,9 +35,8 @@
 
 		(define (ident-byte? c) (and (> c 32) (< c 127) (not (eq? c 40)) (not (eq? c 41))))
 
-		# bytes bv of an MMU file: (values items atoms) or (values message atoms)
-		(define (mmu-read bv atoms)
-			(define n (bytevector-length bv))
+		# the declarations in bytes start to n of bv
+		(define (mmu-read-range bv start n atoms)
 			(define (at i) (if (< i n) (bytevector-u8-ref bv i) -1))
 			(define (line-end i) (if (or (= i n) (eq? (at i) 10)) i (line-end (+ i 1))))
 			(define (ws i)
@@ -130,11 +129,41 @@
 											(fail i "not a hypothesis list"))
 										(values (list 'theorem name vis (list 'theorem name args hs c) (list bv i end)) (ws (+ end 1)) atoms)))
 								(else (fail start (msg "not a declaration: " kind))))))
-					(let loop ((i (ws 0)) (out '()) (atoms atoms))
+					(let loop ((i (ws start)) (out '()) (atoms atoms))
 						(cond
 							((= i n) (values (reverse out) atoms))
 							((eq? (at i) 40) (lets ((d i atoms (decl i atoms))) (loop i (cons d out) atoms)))
 							(else (fail i "expected ( or the end")))))))
+
+		# bytes bv of an MMU file: (values items atoms) or (values message atoms)
+		(define (mmu-read bv atoms) (mmu-read-range bv 0 (bytevector-length bv) atoms))
+
+		# the bytes of an MMU file as a list of bytevectors (read-file-chunks), cut where a blank line is
+		# followed by (, as both writers separate declarations; a cut inside a declaration makes a part
+		# that does not parse, so it is an error, not a wrong reading
+		(define (mmu-read-chunks chunks atoms)
+			(define (boundary? bv i) (and (eq? (bytevector-u8-ref bv i) 10) (eq? (bytevector-u8-ref bv (+ i 1)) 10) (eq? (bytevector-u8-ref bv (+ i 2)) 40)))
+			# where the first or last declaration starting after a blank line starts, or #false
+			(define (first-start bv)
+				(let ((n (bytevector-length bv)))
+					(let loop ((i 0)) (cond ((> (+ i 3) n) #f) ((boundary? bv i) (+ i 2)) (else (loop (+ i 1)))))))
+			(define (last-start bv)
+				(let loop ((i (- (bytevector-length bv) 3))) (cond ((< i 0) #f) ((boundary? bv i) (+ i 2)) (else (loop (- i 1))))))
+			# items of the parts read so far, newest first; carry the start of a declaration cut off
+			(let loop ((cs chunks) (carry (bytevector)) (out '()) (atoms atoms))
+				(define (more bv start end out atoms then)
+					(lets ((items atoms (mmu-read-range bv start end atoms)))
+						(if (string? items) (values items atoms) (then (append (reverse items) out) atoms))))
+				(if (null? cs)
+					(more carry 0 (bytevector-length carry) out atoms (λ (out atoms) (values (reverse out) atoms)))
+					(lets ((c (car cs)) (n (bytevector-length c)) (last? (null? (cdr cs))) (f (first-start c)))
+						(cond
+							((not f) (loop (cdr cs) (bytevector-append carry c) out atoms))
+							(else
+								(more (bytevector-append carry (bytevector-copy c 0 f)) 0 (+ (bytevector-length carry) f) out atoms
+									(λ (out atoms)
+										(let ((l (if last? n (last-start c))))
+											(more c f l out atoms (λ (out atoms) (loop (cdr cs) (bytevector-copy c l n) out atoms))))))))))))
 
 		# --Writing
 
