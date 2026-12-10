@@ -10,6 +10,7 @@ export PATH="$package/bin:$PATH"
 bash ya-lisp/regression/reader.sh "$package/bin/ya-lisp"
 bash ya-lisp/regression/entry.sh "$package/bin/ya-lisp"
 bash ya-lisp/regression/hash.sh "$package/bin/ya-lisp"
+bash ya-lisp/regression/library-cache.sh "$package/bin/ya-lisp"
 "$package/bin/ya-lisp" ya-lisp/regression/fasl-properties.scm
 
 # Owl's runner and the build write under the source root. Use a private working copy.

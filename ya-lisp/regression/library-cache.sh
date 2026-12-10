@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# The compilation cache of libraries: hits, keys over imports, eq? across cached libraries, corrupt
+# blobs and where the cache lives
+set -euo pipefail
+
+lisp=$(realpath "${1:-$(command -v ya-lisp)}")
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+cd "$scratch"
+
+fail() {
+	printf '%s\n' "$@" >&2
+	exit 1
+}
+
+# library NAME IMPORTS BODY: t/NAME.scm, which says it loads from source
+library() {
+	printf '(define-library (t %s)\n   (import (owl toplevel) %s)\n   (export %s)\n   (begin\n      (debug-print "load %s")\n%s))\n' \
+		"$1" "$2" "$3" "$1" "$4" >"t/$1.scm"
+}
+
+mkdir t
+# c's tag is private: only eq? on the very object tells a unit
+library c '' 'make-unit unit? unit-value' '
+      (define tag (list (quote unit)))
+      (define (make-unit x) (cons tag x))
+      (define (unit? x) (and (pair? x) (eq? (car x) tag)))
+      (define (unit-value x) (cdr x))'
+library b '(only (t c) make-unit unit?)' 'wrap wrapped?' '
+      (define (wrap x) (make-unit (list (quote b) x)))
+      (define wrapped? unit?)'
+library a '(prefix (t b) b:) (rename (t c) (unit-value value))' 'check made' '
+      (define made (b:wrap 42))
+      (define (check x) (and (b:wrapped? x) (value x)))'
+library d '' 'other' '
+      (define other (string-append "unrelated" "!"))'
+cat >main.scm <<'SCM'
+(import (owl toplevel) (t a) (t c) (t d))
+(define (main sys)
+   (debug-print (check made) " " (check (make-unit 7)) " " (unit? made) " " (check (list 'unit)) " " other)
+   0)
+SCM
+result='(b 42) 7 #true #false unrelated!'
+
+# run → the libraries loaded from source and the result
+run() {
+	"$lisp" main.scm 2>&1 || fail "exit status $?"
+}
+expect() {
+	local got
+	got=$(run)
+	[[ $got == "$1" ]] || fail "expected:" "$1" "got:" "$got"
+}
+blobs() {
+	find "$1" -type f | sort
+}
+
+export YA_LISP_CACHE=$scratch/cache
+cold=$'load c\nload b\nload a\nload d\n'"$result"
+expect "$cold"
+[[ $(blobs cache | wc -l) == 4 ]] || fail "4 blobs:" "$(blobs cache)"
+blobs cache | grep -Eq '^cache/lisp/library/[0-9a-hjkmnp-tv-z]{2}/[0-9a-hjkmnp-tv-z]{2}/[0-9a-hjkmnp-tv-z]{48}$' ||
+	fail "blob paths:" "$(blobs cache)"
+expect "$result"
+expect "$result"
+
+# c changes: c, b and a miss, d does not
+before=$(blobs cache)
+printf '\n' >>t/c.scm
+expect $'load c\nload b\nload a\n'"$result"
+[[ $(comm -13 <(echo "$before") <(blobs cache) | wc -l) == 3 ]] || fail "3 new blobs"
+expect "$result"
+
+# a corrupt blob misses and is written again
+rm -r cache
+expect "$cold"
+for blob in $(blobs cache); do
+	size=$(stat -c %s "$blob")
+	for broken in flip truncate garbage; do
+		case $broken in
+			flip) printf '\x55' | dd of="$blob" bs=1 seek=$((size / 2)) conv=notrunc status=none ;;
+			truncate) truncate -s $((size - 1)) "$blob" ;;
+			garbage) printf 'oops' >"$blob" ;;
+		esac
+		cp "$blob" corrupt
+		got=$(run)
+		[[ $got == load*"$result" ]] || fail "$broken $blob: not a miss:" "$got"
+		! cmp -s corrupt "$blob" || fail "$broken $blob: not written again"
+		expect "$result"
+	done
+done
+
+# imports of a library loaded otherwise: an inline library is not cached, nor what imports it
+cat >inline.scm <<'SCM'
+(define-library (t inline) (import (owl toplevel)) (export n) (begin (define n 5)))
+(import (owl toplevel) (t e))
+(define (main sys) (debug-print m) 0)
+SCM
+library e '(t inline)' 'm' '
+      (define m (+ n 1))'
+for i in 1 2; do
+	[[ $("$lisp" inline.scm 2>&1) == $'load e\n6' ]] || fail "inline run $i"
+done
+
+# a file of 2 libraries loads from source each time
+printf '(define-library (t two) (import (owl toplevel)) (export x) (begin (debug-print "load two") (define x 1)))\n(define-library (t other) (import (owl toplevel)) (export y) (begin (define y 2)))\n' >t/two.scm
+printf '(import (owl toplevel) (t two))\n(define (main sys) (debug-print x) 0)\n' >two.scm
+for i in 1 2; do
+	[[ $("$lisp" two.scm 2>&1) == $'load two\n1' ]] || fail "two run $i"
+done
+
+# a circular import is still an error
+library p '(t q)' 'p' '(define p 1)'
+library q '(t p)' 'q' '(define q 1)'
+printf '(import (owl toplevel) (t p))\n(define (main sys) 0)\n' >circular.scm
+if "$lisp" circular.scm >circular.err 2>&1; then fail "circular import accepted"; fi
+grep -q 'Circular dependency' circular.err || fail "circular:" "$(<circular.err)"
+
+# where the cache lives
+mkdir home xdg
+export HOME=$scratch/home
+unset XDG_CACHE_HOME
+export YA_LISP_CACHE=
+expect "$cold"
+expect "$cold"
+[[ -z $(find home xdg -type f) ]] || fail "YA_LISP_CACHE= wrote files"
+unset YA_LISP_CACHE
+(
+	export XDG_CACHE_HOME=$scratch/xdg
+	expect "$cold"
+	[[ $(blobs xdg/ya-lisp/lisp/library | wc -l) == 4 ]] || fail "no blobs under XDG_CACHE_HOME"
+	expect "$result"
+)
+[[ -z $(find home -type f) ]] || fail "blobs under HOME with XDG_CACHE_HOME set"
+# a relative XDG_CACHE_HOME is ignored
+export XDG_CACHE_HOME=rel
+expect "$cold"
+[[ ! -e rel ]] || fail "a relative XDG_CACHE_HOME used"
+[[ $(blobs home/.cache/ya-lisp/lisp/library | wc -l) == 4 ]] || fail "no blobs under HOME"
+expect "$result"
+unset XDG_CACHE_HOME
+# an unwritable cache is no error
+HOME=/nonexistent
+expect "$cold"
+expect "$cold"
+echo "library cache OK"

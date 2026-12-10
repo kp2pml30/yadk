@@ -10,17 +10,27 @@ A loader is a kernel, a list of features and a root directory, closed over
 rather than looked up in an environment, as user code can bind any name there.
 A library is defined in an environment made from the kernel and is loaded from
 ROOT/a/b.scm when (a b) is imported and not yet defined.
+
+With a cache directory, a file that holds just the definition of the library
+imported, with no cond-expand, is compiled once: its exported environment is
+kept in CACHE/lisp/library/ under the BLAKE3 of the image, the file and the
+keys of its imports, which load first. Objects of the kernel and of the
+imports' environments are kept as references to them, so they stay eq?.
+A library that imports one loaded otherwise (not from the image, not cached)
+loads from source. The cache directory is trusted: its blobs hold bytecode that
+is run unchecked.
 |#
 
 (define-library (owl load)
 
    (export
-      make-loader         # kernel features root → loader
+      make-loader         # kernel features root cache-dir|#false → loader
       load-file           # loader env path → (ok value env) | (fail reason)
       print-load-error    # reason → bool, to stderr
       library-name->path  # (a b) → "/a/b.scm", under a loader's root
       bind-toplevel
       library-key
+      library-keys-key
       *owl-kernel*)
 
    (import
@@ -45,6 +55,8 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
       (owl function)
       (owl lazy)
       (owl macro)
+      (only (ya fasl) fasl-encode fasl-encode-with fasl-decode-with)
+      (ya hash)
       (scheme cxr)
       (scheme base))
 
@@ -65,13 +77,17 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
 
       (define library-key '*libraries*) # ((name . env) ...), the loaded libraries
 
+      # ((name . key) ...): the hash32 of a cached library, #true for one of the image, else #false
+      (define library-keys-key '*library-keys*)
+
       # load-exps is defined last, so it is carried along with the settings
-      (define (make-loader kernel features root)
-         (tuple kernel features root))
+      (define (make-loader kernel features root cache)
+         (tuple kernel features root cache))
 
       (define (loader-kernel ld) (ref ld 1))
       (define (loader-features ld) (ref ld 2))
       (define (loader-root ld) (ref ld 3))
+      (define (loader-cache ld) (ref ld 4))
 
       (define definition?
          (H match (list '_define symbol? ?)))
@@ -131,6 +147,13 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
 
       (define (loaded-libraries env)
          (env-get env library-key #n))
+
+      (define (library-keys env)
+         (env-get env library-keys-key #n))
+
+      # env with the loaded libraries of from and their keys
+      (define (libraries-of env from)
+         (env-set (env-set env library-key (loaded-libraries from)) library-keys-key (library-keys from)))
 
       # → (exported-name ...) | #false
       (define (exported-names env lib-name)
@@ -290,22 +313,94 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
       (define (valid-library-name? x)
          (and (pair? x) (list? x) (every path-part? x)))
 
+      # the kernel with the loaded libraries of env, where a library file is evaluated
+      (define (file-env ld env)
+         (bind-toplevel (libraries-of (loader-kernel ld) env)))
+
+      # → 'ok env | 'error reason, with only the libraries the file defines kept
+      (define (load-source ld env exps load)
+         (success (load ld (file-env ld env) exps)
+            ((ok value file-env)
+               (values 'ok (libraries-of env file-env)))
+            ((fail why)
+               (values 'error why))))
+
+      (define (keyed env name key)
+         (env-set env library-keys-key (cons (cons name key) (library-keys env))))
+
+      # a file of just the definition of library name, with no cond-expand
+      (define (cacheable? name exps)
+         (and (pair? exps) (null? (cdr exps))
+            (library-definition? (car exps))
+            (equal? (cadar exps) name)
+            (not (any (λ (term) (headed? 'cond-expand term)) (cddar exps)))))
+
+      # the library name of an import set
+      (define (import-base libs iset)
+         (if (and (pair? iset) (memq (car iset) import-set-operators) (pair? (cdr iset)) (not (alget libs iset #f)))
+            (import-base libs (cadr iset))
+            iset))
+
+      (define (cache-path ld key)
+         (string-append (loader-cache ld) "/lisp/library/"
+            (substring key 0 2) "/" (substring key 2 4) "/" (substring key 4 52)))
+
+      (define miss (list 'miss))
+
+      # → 'ok env | 'error reason: the library from the cache, else from source and then cached;
+      # (import env sets) → (ok value env) | (fail reason) loads its imports first
+      (define (import-sets terms)
+         (foldr (λ (term sets) (if (headed? 'import term) (append (cdr term) sets) sets)) #n terms))
+
+      # import set → (name . key | #false)
+      (define (dependency libs keys)
+         (λ (iset)
+            (let ((dep (import-base libs iset)))
+               (cons dep (alget keys dep #false)))))
+
+      (define (load-cached ld env name bytes exps load import)
+         (lets ((sets (import-sets (cddar exps)))
+                (loading (env-set env library-key (alset (loaded-libraries env) name 'loading))))
+            (success (import (file-env ld loading) sets)
+               ((ok value deps-env)
+                  (lets ((libs (remove (λ (lib) (equal? (car lib) name)) (loaded-libraries deps-env)))
+                         (env (env-set (env-set env library-key libs) library-keys-key (library-keys deps-env)))
+                         (deps (map (dependency libs (library-keys env)) sets)))
+                     (if (every cdr deps)
+                        (lets ((key (hash32 (blake3 (fasl-encode (list (image-hash) "library" bytes deps)))))
+                               (path (cache-path ld key))
+                               (roots (cons (loader-kernel ld) (map (λ (dep) (alget libs (car dep) #f)) deps)))
+                               (blob (read-file-chunks path))
+                               (lib (if blob (fasl-decode-with blob roots miss) miss)))
+                           (if (eq? lib miss)
+                              (success (load ld (file-env ld env) exps)
+                                 ((ok value file-env)
+                                    (let ((lib (alget (loaded-libraries file-env) name #f)))
+                                       (let ((blob (fasl-encode-with lib roots)))
+                                          (if blob (write-file-atomic path blob))
+                                          (values 'ok (keyed (libraries-of env file-env) name key)))))
+                                 ((fail why)
+                                    (values 'error why)))
+                              (values 'ok
+                                 (keyed (env-set env library-key (cons (cons name lib) libs)) name key))))
+                        (load-source ld env exps load))))
+               ((fail why)
+                  (values 'error (list "Library" name "failed:" why))))))
+
       # try to load a library from ROOT/foo/bar.scm when it is required by something
       # being loaded and we don't have it yet. The file is evaluated in the kernel and only
       # the libraries it defines are kept.
       # → 'ok env | 'error reason | 'not-found path
-      (define (try-autoload ld env iset load)
+      (define (try-autoload ld env iset load import)
          (if (valid-library-name? iset)
             (let*
                ((path (string-append (loader-root ld) (library-name->path iset)))
                 (bytes (read-file path)))
                (if bytes
-                  (success (load ld (bind-toplevel (env-set (loader-kernel ld) library-key (loaded-libraries env)))
-                              (bytes->sexps path bytes))
-                     ((ok value file-env)
-                        (values 'ok (env-set env library-key (loaded-libraries file-env))))
-                     ((fail why)
-                        (values 'error why)))
+                  (let ((exps (bytes->sexps path bytes)))
+                     (if (and (loader-cache ld) (cacheable? iset exps))
+                        (load-cached ld env iset bytes exps load import)
+                        (load-source ld env exps load)))
                   (values 'not-found path)))
             (values 'error (list "Bad library name:" iset))))
 
@@ -317,7 +412,9 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
             (lets ((status lib (call/cc2 (λ (ret) (import-set->library iset (loaded-libraries env) ret)))))
                (cond
                   ((eq? status 'needed)
-                     (lets ((status env (try-autoload ld env lib load)))
+                     (lets ((status env (try-autoload ld env lib load
+                                          (λ (env sets)
+                                             (lets/cc ret () (ok "loaded" (fold (import-iset ld ret load) env sets)))))))
                         (cond
                            ((eq? status 'ok)
                               # file loaded, did we get the library?
@@ -407,12 +504,12 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
              (lib-env
                 (bind-toplevel
                    (env-set
-                      (env-set (loader-kernel ld) library-key (loaded-libraries env))
+                      (libraries-of (loader-kernel ld) env)
                       current-library-key name))))
             (success (load-library ld terms lib-env fail load)
                ((ok library lib-env)
                   (ok "library"
-                     (env-set env library-key
+                     (env-set (env-set env library-keys-key (library-keys lib-env)) library-key
                         (cons (cons name library)
                            (remove # drop the loading tag for this library
                               (B (C equal? name) car)
