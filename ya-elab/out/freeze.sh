@@ -28,7 +28,10 @@ closure() {
 }
 
 new=$(mktemp)
-trap 'rm -f -- "$new"' EXIT
+made=$(mktemp -d)
+trap 'rm -rf -- "$new" "$made"' EXIT
+# M-hello.1's library is staged first: its root is in the staged tree
+bash ya-elab/hello/stage.sh ya-elab/out/frozen/stage >/dev/null
 printf '# out/freeze.sh: per library its root .mm1, the SHA-256 of each .mm1 it imports, the mm0-rs build, the MMU SHA-256 and size\n' >"$new"
 rs=$(readlink -f tools/bin/mm0-rs)
 while read -r name kind root; do
@@ -38,11 +41,12 @@ while read -r name kind root; do
 		echo "$name src $(sha256sum "$f" | cut -d' ' -f1) $f"
 	done >>"$new"
 	echo "$name mm0-rs ${rs#/nix/store/}" >>"$new"
-	out=ya-elab/out/frozen/$name.mmu
+	out=$made/$name.mmu
 	tools/bin/mm0-rs compile -q "$root" "$out" >/dev/null
 	echo "$name mmu $(sha256sum "$out" | cut -d' ' -f1) $(stat -c %s "$out")" >>"$new"
 done <"$lock"
 
+# the MMU files replace the frozen ones only when they are what the lock pins
 if [[ ${1:-} == --update ]]; then
 	cp "$new" "$lock"
 	echo "freeze: $lock updated"
@@ -52,3 +56,4 @@ elif ! diff -u "$lock" "$new" >&2; then
 else
 	echo "freeze: $(grep -c '^[^#][^ ]* root ' "$lock") libraries remade, identical to $lock"
 fi
+mv "$made"/*.mmu ya-elab/out/frozen/
