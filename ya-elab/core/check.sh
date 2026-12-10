@@ -10,7 +10,7 @@ if [[ -z ${IN_NIX_SHELL:-} ]]; then
 	exec nix develop -c bash ya-elab/core/check.sh
 fi
 
-[[ -e third-party/mm0/examples/peano.mm0 ]] || bash tools/link.sh
+[[ -e third-party/mm0/examples/peano.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 lisp=$package/bin/ya-lisp
 scratch=$(mktemp -d)
@@ -56,7 +56,7 @@ sed -n 's/^ya-elab\/core-reject.scm:[0-9]*: error\[\([a-z]*\)\] in \([A-Za-z0-9_
 line=$(grep -n '^(theorem P dv_refine ' ya-elab/core-reject.scm | cut -d: -f1)
 grep -q "^ya-elab/core-reject.scm:$line: error\[dv\] in dv_refine " "$scratch/reject.out" || fail "core-reject: dv_refine not at line $line" "$(<"$scratch/reject.out")"
 # only defs and theorems can be local: a proof file cannot add a declaration around the forms
-ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$scratch"
+ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$scratch"
 printf '%s\n' '(import (core file))' '(define P (proof-file "x.mm0"))' \
 	"(define P (add-decl P 'axiom 'falso 'local \"axiom falso (a: wff): \$ a \$;\" #f))" '(define main (proof-main P))' >"$scratch/local.scm"
 code=0
@@ -64,16 +64,21 @@ code=0
 [[ $code == 1 ]] && grep -q "What is 'add-decl'" "$scratch/local.out" || fail "add-decl: exit $code" "$(<"$scratch/local.out")"
 echo "core-reject: $(grep -c . ya-elab/core/reject.expect) declarations rejected with the expected kinds; $(sed -n 's/.*: \([0-9]*\) theorems elaborated.*/\1/p' "$scratch/reject.out") accepted"
 
-summary='ya-elab/peano-prop.scm: 320 theorems elaborated and replay-checked, 0 errors; proves the first 23 of 256 declarations of ../third-party/mm0/examples/peano.mm0; 7319 unification steps'
-run c --store c --emit "$scratch/c.proofs" --mmu third-party/mm0/examples/peano.mmu || fail "slice on the C store:" "$(<"$scratch/c.out")"
-[[ $(head -1 "$scratch/c.out") == "$summary" ]] || fail "slice on the C store:" "$(<"$scratch/c.out")"
+summary='ya-elab/peano-prop.scm: 320 theorems elaborated and replay-checked, 0 errors; proves the first 16 of 200 declarations of ../third-party/mm0/examples/peano.mm0; 7319 unification steps'
+run c --store c --emit "$scratch/c.proofs" --out "$scratch/c.mmu" --mmu third-party/mm0/examples/peano.mmu || fail "slice on the C store:" "$(<"$scratch/c.out")"
+grep -qxF "$summary" "$scratch/c.out" || fail "slice on the C store:" "$(<"$scratch/c.out")"
+# the verdict: mm0-c accepts the MMU against peano.mm0 up to sort nat (mm0-rs converts it to MMB)
+sed '/^sort nat;/,$d' third-party/mm0/examples/peano.mm0 >"$scratch/cut.mm0"
+tools/bin/mm0-rs compile -q "$scratch/c.mmu" "$scratch/c.mmb" >"$scratch/mmb.out" 2>&1 && tools/bin/mm0-c "$scratch/c.mmb" <"$scratch/cut.mm0" >>"$scratch/mmb.out" 2>&1 ||
+	fail "slice: mm0-c does not accept the output" "$(<"$scratch/mmb.out")"
+echo "slice: accepted by mm0-c against peano.mm0 up to sort nat"
 # 314 of the 320 are in peano.mmu with the same proofs; it predates ifpeq2a and ifptreq as they are
 grep -qx 'mmu: 320 theorems: 314 equal to third-party/mm0/examples/peano.mmu with conversions dropped and sharing expanded, 314 of them with the same conversions, 2 differ, 4 not there' "$scratch/c.out" ||
 	fail "mmu comparison:" "$(<"$scratch/c.out")"
 run ref --store ref --emit "$scratch/ref.proofs" || fail "slice on the reference:" "$(<"$scratch/ref.out")"
 [[ $(<"$scratch/ref.out") == "$summary" ]] || fail "slice on the reference:" "$(<"$scratch/ref.out")"
 cmp "$scratch/c.proofs" "$scratch/ref.proofs" || fail "the C store and the reference give different proofs"
-echo "slice: 320 theorems on both stores, identical proofs; $(sed -n 2p "$scratch/c.out")"
+echo "slice: 320 theorems on both stores, identical proofs; $(grep -m1 '^mmu: ' "$scratch/c.out")"
 echo "slice: C store $(<"$scratch/c.time") s with the peano.mmu comparison, reference $(<"$scratch/ref.time") s"
 
 # broken proofs: kind and path, twice with every field, for the determinism diff
