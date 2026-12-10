@@ -1,0 +1,492 @@
+# Tactics (OWL-frontend.md OF3.3, revised: no monad framework). A tactic is a procedure from a state
+# to a result: (ok VALUE STATE) or (fail ERROR STATE). The state is a value, an ff of
+#   S st          the store and its newest state
+#   ctx           the context of (core context)
+#   decl file line   the declaration being elaborated and where its form is
+#   names vars    the binders: names in order, name → (BINDER . LVAR)
+#   hyps          ((NAME . TERM) ...) in order, the declaration's and those of have
+#   goals         ((ID NAME TARGET PATH) ...), the first is worked on; NAME is #false or ?x's x
+#   pending       goals made by the current refine, newest first
+#   next          the next goal id
+#   assigned      goal id → proof node
+#   haves         hypothesis name → the goal id proving it
+#   msorts named mnames   metavariable term → sort; ?x → its metavariable; index → ?x
+#   trace         tactic frames, innermost first
+#   extra         refine-extra-args, or #false
+#   steps0        the store's unification steps when the declaration began
+#   proof goal    the term refine works on and the goal it is for, for errors
+# A failed result keeps the newest store state, so a caller can roll back to a checkpoint: an old
+# state is a valid value, but the store it names has moved on (E8.4: the C store rejects it).
+# Proof nodes, until extract makes the proof of the declaration: (goal ID), (hyp NAME),
+# (app THM ARGS PROOFS PATH), (conv TARGET TYPE NODE) where NODE proves TYPE and refine unified
+# TYPE with TARGET
+
+(define-library (core tactic)
+	(import (owl toplevel) (ya store) (mm0 env) (mm0 lex) (mm0 math)
+		(core error) (core context) (core conv))
+	(export
+		start-state state-get state-put
+		result-ok? result-value result-state ok fail
+		tac-return tac-bind tac-then tac-orelse tac-fail
+		focus traced get-goals have refine by
+		extract term-sexp)
+	(begin
+		(define (state-get s k) (get s k #f))
+		(define (state-put s k v) (put s k v))
+		(define (with-st s st) (put s 'st st))
+
+		(define-record-type result
+			(make-result ok value state)
+			result?
+			(ok result-ok?)
+			(value result-value)
+			(state result-state))
+
+		(define (ok v s) (make-result #t v s))
+		(define (fail e s) (make-result #f e s))
+
+		(define (msg . parts)
+			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
+
+		# --State
+
+		# a state for proving concl from binders and hyps ((NAME EXPR) ...), all S-expressions
+		(define (start-state S st ctx decl file line binders hyps concl extra)
+			(lets ((vars st (binder-vars S st binders (store-lvar S)))
+					(hterms st (build-list S st ctx (map cadr hyps) vars))
+					(cterm st (build S st ctx concl vars))
+					(steps0 (car ((store-stats S) st))))
+				(list->ff
+					(list
+						(cons 'S S) (cons 'st st) (cons 'ctx ctx) (cons 'decl decl) (cons 'file file) (cons 'line line)
+						(cons 'names (map binder-name binders))
+						(cons 'vars (fold (λ (ff b) (put ff (binder-name b) (cons b (get vars (binder-name b) #f)))) empty binders))
+						(cons 'hyps (zip cons (map car hyps) hterms))
+						(cons 'goals (list (list 0 #f cterm '()))) (cons 'pending '()) (cons 'next 1)
+						(cons 'assigned empty) (cons 'haves empty)
+						(cons 'msorts empty) (cons 'named empty) (cons 'mnames empty)
+						(cons 'trace '()) (cons 'extra extra) (cons 'steps0 steps0)
+						(cons 'proof #f) (cons 'goal cterm)))))
+
+		# term t resolved, as an S-expression
+		(define (term-sexp s t)
+			(lets ((S (state-get s 'S)) (r st ((store-resolve S) (state-get s 'st) t)))
+				(values
+					(unbuild S st (state-get s 'ctx) r (state-get s 'names) (λ (i) (get (state-get s 'mnames) i #f)))
+					(with-st s st))))
+
+		(define (env-of s) (ctx-get (state-get s 'ctx) 'env))
+		(define (math s e) (math-text (env-of s) e))
+
+		(define (steps s) (- (car ((store-stats (state-get s 'S)) (state-get s 'st))) (state-get s 'steps0)))
+
+		# an error with where it happened: the goal, the hypotheses, the trace and the fuel used
+		(define (state-error s kind message path fields)
+			(lets ((goal s (if (state-get s 'goal) (term-sexp s (state-get s 'goal)) (values #f s)))
+					(hyps (map (λ (h) (list (car h) (math s (unbuild (state-get s 'S) (state-get s 'st) (state-get s 'ctx) (cdr h) (state-get s 'names) (λ (i) #f)))))
+							(state-get s 'hyps))))
+				(values
+					(make-error* kind message
+						(append
+							(list
+								'file (state-get s 'file) 'line (state-get s 'line) 'decl (state-get s 'decl)
+								'path path
+								'proof (and (state-get s 'proof) path (marked-proof (state-get s 'proof) path))
+								'goal (and goal (math s (elide 'goal goal)))
+								'hyps (if (null? hyps) #f hyps)
+								'trace (reverse (state-get s 'trace))
+								'fuel (steps s))
+							fields))
+					s)))
+
+		(define (fail-at s kind message path . fields)
+			(lets ((e s (state-error s kind message path fields)))
+				(fail e s)))
+
+		# --Combinators
+
+		(define (tac-return v) (λ (s) (ok v s)))
+
+		(define (tac-bind m f)
+			(λ (s)
+				(let ((r (m s)))
+					(if (result-ok? r) ((f (result-value r)) (result-state r)) r))))
+
+		# each tactic in turn, the value of the last
+		(define (tac-then . ms)
+			(λ (s)
+				(let loop ((ms ms) (r (ok #t s)))
+					(if (or (null? ms) (not (result-ok? r))) r (loop (cdr ms) ((car ms) (result-state r)))))))
+
+		# m, or n from the state before m when m fails: the store rolls back to a checkpoint
+		(define (tac-orelse m n)
+			(λ (s)
+				(lets ((S (state-get s 'S)) (mark st ((store-checkpoint S) (state-get s 'st)))
+						(r (m (with-st s st))))
+					(if (result-ok? r)
+						(let ((s2 (result-state r)))
+							(ok (result-value r) (with-st s2 ((store-commit S) (state-get s2 'st) mark))))
+						(n (with-st s ((store-rollback S) (state-get (result-state r) 'st) mark)))))))
+
+		(define (tac-fail message) (λ (s) (fail-at s 'tactic message #f)))
+
+		# m with frame pushed on the trace
+		(define (traced frame m)
+			(λ (s)
+				(let ((r (m (put s 'trace (cons frame (state-get s 'trace))))))
+					((if (result-ok? r) ok fail) (result-value r) (put (result-state r) 'trace (state-get s 'trace))))))
+
+		# m on the first goal alone; the other goals come back after the goals m leaves
+		(define (focus m)
+			(λ (s)
+				(let ((goals (state-get s 'goals)))
+					(if (null? goals)
+						(fail-at s 'tactic "focus: no goals" #f)
+						(let ((r (m (put s 'goals (list (car goals))))))
+							(if (result-ok? r)
+								(let ((s2 (result-state r)))
+									(ok (result-value r) (put s2 'goals (append (state-get s2 'goals) (cdr goals)))))
+								r))))))
+
+		# the goals as ((NAME-OR-ID . MATH) ...)
+		(define get-goals
+			(λ (s)
+				(let loop ((gs (state-get s 'goals)) (out '()) (s s))
+					(if (null? gs)
+						(ok (reverse out) s)
+						(lets ((e s (term-sexp s (caddr (car gs)))))
+							(loop (cdr gs) (cons (cons (or (cadr (car gs)) (car (car gs))) (math s e)) out) s))))))
+
+		# --Terms
+
+		(define (new-meta s sort name)
+			(lets ((S (state-get s 'S)) (m st ((store-fresh S) (state-get s 'st)))
+					(i (lets ((k x as ((store-view S) st m))) x))
+					(s (pipe (with-st s st) (put 'msorts (put (state-get s 'msorts) m sort)))))
+				(values m
+					(if name
+						(pipe s
+							(put 'named (put (state-get s 'named) name m))
+							(put 'mnames (put (state-get s 'mnames) i name)))
+						s))))
+
+		(define (named-symbol? x) (and (meta-symbol? x) (not (eq? x '?))))
+
+		# math string → (EXPR . SORT) or a message
+		(define (parse-formula s text)
+			(lets ((bv (string->bytes text)) (bv (list->bytevector bv))
+					(toks atoms (math-tokens bv 0 (bytevector-length bv) (env-delims (env-of s)) empty-atoms))
+					(mctx (ff-fold (λ (ff name bt) (put ff name (cons (binder-kind (car bt)) (binder-sort (car bt))))) empty (state-get s 'vars))))
+				(call/cc
+					(λ (k)
+						(lets ((e es (parse-math (env-of s) mctx toks (bytevector-length bv)
+										(λ (kind at message) (k (string-append "formula " text ": " message))))))
+							(cons e es))))))
+
+		# the term pre-expression pre of the given sort at path; ok with a store term
+		(define (elab-term pre sort bound path s)
+			(define ctx (state-get s 'ctx))
+			(define (var-sort x) (let ((v (get (state-get s 'vars) x #f))) (and v (binder-sort (car v)))))
+			(define (sorted e esort s)
+				(let ((path-c (env-coercion (env-of s) esort sort)))
+					(if (not path-c)
+						(fail-at s 'sort (msg "expected sort " sort ", found " esort) path)
+						(lets ((t st (build (state-get s 'S) (state-get s 'st) ctx
+										(fold (λ (e c) (list c e)) e path-c)
+										(ff-fold (λ (ff name bt) (put ff name (cdr bt))) empty (state-get s 'vars)))))
+							(ok t (with-st s st))))))
+			(cond
+				((eq? pre '_)
+					(if bound
+						(fail-at s 'sort "a bound variable cannot be a hole" path)
+						(lets ((m s (new-meta s sort #f))) (ok m s))))
+				((named-symbol? pre)
+					(let ((m (get (state-get s 'named) pre #f)))
+						(cond
+							((not m) (lets ((m s (new-meta s sort pre))) (ok m s)))
+							((eq? (get (state-get s 'msorts) m #f) sort) (ok m s))
+							(else (fail-at s 'sort (msg pre " has sort " (get (state-get s 'msorts) m #f) ", not " sort) path)))))
+				((and bound (not (and (symbol? pre) (let ((v (get (state-get s 'vars) pre #f))) (and v (eq? (binder-kind (car v)) 'bound))))))
+					(fail-at s 'sort (msg "expected a bound variable of sort " sort) path))
+				((symbol? pre)
+					(let ((vs (var-sort pre)))
+						(cond
+							(vs (sorted pre vs s))
+							((and (env-term (env-of s) pre) (null? (term-args (env-term (env-of s) pre)))) (elab-term (list pre) sort bound path s))
+							(else (fail-at s 'unknown (msg "unknown variable or term " pre) path)))))
+				((string? pre)
+					(let ((r (parse-formula s pre)))
+						(if (string? r)
+							(fail-at s 'syntax r path)
+							(sorted (car r) (cdr r) s))))
+				((and (pair? pre) (symbol? (car pre)) (env-term (env-of s) (car pre)))
+					=> (λ (d)
+						(let loop ((bs (term-args d)) (as (cdr pre)) (i 1) (out '()) (s s))
+							(cond
+								((null? bs)
+									(if (pair? as)
+										(fail-at s 'arity (msg "too many arguments to " (car pre)) (append path (list i)))
+										(lets ((t st ((store-app (state-get s 'S)) (state-get s 'st) (ctx-head ctx (car pre)) (reverse out)))
+												(s (with-st s st))
+												(rs (car (term-ret d))))
+											(if (eq? rs sort)
+												(ok t s)
+												(let ((cp (env-coercion (env-of s) rs sort)))
+													(if (not cp)
+														(fail-at s 'sort (msg "expected sort " sort ", found " rs) path)
+														(let coe ((cs cp) (t t) (s s))
+															(if (null? cs)
+																(ok t s)
+																(lets ((t st ((store-app (state-get s 'S)) (state-get s 'st) (ctx-head ctx (car cs)) (list t))))
+																	(coe (cdr cs) t (with-st s st)))))))))))
+								((null? as)
+									(lets ((m s (new-meta s (binder-sort (car bs)) #f)))
+										(loop (cdr bs) '() (+ i 1) (cons m out) s)))
+								(else
+									(let ((r (elab-term (car as) (binder-sort (car bs)) (eq? (binder-kind (car bs)) 'bound) (append path (list i)) s)))
+										(if (result-ok? r)
+											(loop (cdr bs) (cdr as) (+ i 1) (cons (result-value r) out) (result-state r))
+											r)))))))
+				((pair? pre) (fail-at s 'unknown (msg "unknown term " (car pre)) (append path (list 0))))
+				(else (fail-at s 'syntax (msg "not a term: " pre) path))))
+
+		# --Refine
+
+		# expected and actual unify, or a failure at path saying where they part
+		(define (unify-at s expected actual path)
+			(lets ((S (state-get s 'S)) (r st ((store-unify S) (state-get s 'st) expected actual)) (s (with-st s st)))
+				(if (eq? r #true)
+					(ok #t s)
+					(lets ((ee s (term-sexp s expected))
+							(ea s (term-sexp s actual))
+							(kind (case (car r) ((clash) 'unify) ((occurs) 'occurs) (else 'fuel)))
+							(loc (and (not (eq? kind 'fuel)) (locate-clash (state-get s 'ctx) ee ea)))
+							(clash (and loc
+									(list
+										(list (math s (elide 'clash (cadr loc))) (caddr loc))
+										(list (math s (elide 'clash (cadddr loc))) (car (cddddr loc))))))
+							(message
+								(case kind
+									((unify) "the statements do not unify")
+									((occurs) "a metavariable would contain itself")
+									(else (msg "out of fuel after " (steps s) " unification steps")))))
+						(fail-at s kind message path
+							'expected (math s (elide 'expected ee)) 'actual (math s (elide 'actual ea))
+							'clash clash 'expected-term ee 'actual-term ea)))))
+
+		(define (new-goal s tgt name path)
+			(let* ((id (state-get s 'next)) (g (list id name tgt path)))
+				(ok (list 'goal id) (pipe s (put 'next (+ id 1)) (put 'pending (cons g (state-get s 'pending)))))))
+
+		# path of the argument at position i, which is the path itself in a generated term
+		(define (child path virtual i) (if virtual path (append path (list i))))
+
+		(define (node? x) (and (pair? x) (memq (car x) '(goal hyp app conv))))
+
+		# ((POSITION . PRE) ...)
+		(define (args-at xs i)
+			(if (null? xs) '() (cons (cons i (car xs)) (args-at (cdr xs) (+ i 1)))))
+
+		# a node of type ty as a proof of tgt
+		(define (coerce s tgt ty node path)
+			(let ((r (unify-at s tgt ty path)))
+				(if (result-ok? r) (ok (list 'conv tgt ty node) (result-state r)) r)))
+
+		(define (instances S st templates terms)
+			(if (null? templates)
+				(values '() st)
+				(lets ((x st ((store-instance S) st (car templates) terms))
+						(xs st (instances S st (cdr templates) terms)))
+					(values (cons x xs) st))))
+
+		# pre against tgt at path: ok with a proof node. virtual: pre was made by
+		# refine-extra-args, so its parts have no place in the source but where (:at PATH P) says
+		(define (elab-proof pre tgt path virtual s)
+			(define (proof pre tgt path virtual s)
+				(cond
+					((and (pair? pre) (eq? (car pre) ':at)) (proof (caddr pre) tgt (cadr pre) #f s))
+					((and (pair? pre) (eq? (car pre) ':verb)) (coerce s tgt (caddr pre) (cadr pre) path))
+					((eq? pre '_) (new-goal s tgt #f path))
+					((named-symbol? pre) (new-goal s tgt pre path))
+					((symbol? pre) (elab-app pre '() 'regular tgt path virtual path s))
+					((procedure? pre)
+						(let ((r (pre tgt s)))
+							(if (and (result? r) (or (not (result-ok? r)) (node? (result-value r))))
+								r
+								(fail-at s 'tactic "a procedure in a refine term gave no proof node: use (by TACTIC)" path))))
+					((and (pair? pre) (memq (car pre) '(! !!)) (pair? (cdr pre)) (symbol? (cadr pre)))
+						(elab-app (cadr pre) (args-at (cddr pre) 2) (if (eq? (car pre) '!) 'explicit 'bound) tgt path virtual
+							(child path virtual 1) s))
+					((and (pair? pre) (symbol? (car pre)))
+						(elab-app (car pre) (args-at (cdr pre) 1) 'regular tgt path virtual (child path virtual 0) s))
+					(else (fail-at s 'syntax (msg "not a proof term: " pre) path))))
+			(define (elab-app head args mode tgt path virtual hpath s)
+			(let ((h (assq head (state-get s 'hyps))) (t (ctx-thm (state-get s 'ctx) head)))
+				(cond
+					(h
+						(cond
+							((not (eq? mode 'regular)) (fail-at s 'syntax (msg "! or !! before hypothesis " head) hpath))
+							((null? args) (coerce s tgt (cdr h) (list 'hyp head) path))
+							(else (extra-args s (list 'hyp head) (cdr h) args tgt path virtual))))
+					(t (elab-thm head t args mode tgt path virtual s))
+					(else (fail-at s 'unknown (msg "unknown theorem or hypothesis " head) hpath)))))
+			(define (elab-thm head t args mode tgt path virtual s)
+			(define S (state-get s 'S))
+			(let binders ((bs (thm-args t)) (args args) (terms '()) (s s))
+				(if (pair? bs)
+					(let ((b (car bs)))
+						(if (and (pair? args) (or (eq? mode 'explicit) (and (eq? mode 'bound) (eq? (binder-kind b) 'bound))))
+							(let ((r (elab-term (cdar args) (binder-sort b) (eq? (binder-kind b) 'bound) (child path virtual (caar args)) s)))
+								(if (result-ok? r) (binders (cdr bs) (cdr args) (cons (result-value r) terms) (result-state r)) r))
+							(lets ((m s (new-meta s (binder-sort b) #f)))
+								(binders (cdr bs) args (cons m terms) s))))
+					(lets ((terms (reverse terms))
+							(hyps st (instances S (state-get s 'st) (thm-hyp-templates t) terms))
+							(concl st ((store-instance S) st (thm-concl-template t) terms))
+							(s (with-st s st))
+							(extra (> (length args) (length hyps)))
+							(r (if extra (ok #t s) (unify-at s tgt concl path))))
+						(if (not (result-ok? r))
+							r
+							(let loop ((hs hyps) (args args) (proofs '()) (s (result-state r)))
+								(cond
+									((pair? hs)
+										(let ((r (if (pair? args)
+													(proof (cdar args) (car hs) (child path virtual (caar args)) #f s)
+													(new-goal s (car hs) #f path))))
+											(if (result-ok? r)
+												(loop (cdr hs) (if (pair? args) (cdr args) args) (cons (result-value r) proofs) (result-state r))
+												r)))
+									(else
+										(let ((node (list 'app head terms (reverse proofs) path)))
+											(if extra
+												(extra-args s node concl args tgt path virtual)
+												(ok (list 'conv tgt concl node) s)))))))))))
+			# node of type ty applied to more arguments than it has hypotheses: refine-extra-args
+			# makes a new term from (:verb NODE TY) and the arguments, each as (:at PATH PRE)
+			(define (extra-args s node ty args tgt path virtual)
+				(let ((hook (state-get s 'extra)))
+					(if (not hook)
+						(fail-at s 'arity "more arguments than hypotheses, and no refine-extra-args" (child path virtual (caar args)))
+						(let ((pre (hook (list ':verb node ty) (map (λ (a) (list ':at (child path virtual (car a)) (cdr a))) args))))
+							((traced (list 'refine-extra-args (cadr node) (map cdr args)) (λ (s) (proof pre tgt path #t s))) s)))))
+			(proof pre tgt path virtual s))
+
+		# refine pre against the first goal; the goals it leaves come first
+		(define (refine pre)
+			(traced (list 'refine (elide 'term pre))
+				(λ (s)
+					(let ((goals (state-get s 'goals)))
+						(if (null? goals)
+							(fail-at s 'tactic "refine: no goals" #f)
+							(lets ((g (car goals))
+									(s0 s)
+									(s (pipe s (put 'goals (cdr goals)) (put 'pending '()) (put 'proof pre) (put 'goal (caddr g))))
+									(r (elab-proof pre (caddr g) '() #f s)))
+								(if (result-ok? r)
+									(let ((s (result-state r)))
+										(ok #t
+											(pipe s
+												(put 'assigned (put (state-get s 'assigned) (car g) (result-value r)))
+												(put 'goals (append (reverse (state-get s 'pending)) (cdr goals)))
+												(put 'pending '())
+												(put 'proof (state-get s0 'proof))
+												(put 'goal (state-get s0 'goal)))))
+									r)))))))
+
+		# a procedure for a refine term: m proves the part's target as its first goal, and the goals m
+		# leaves join the goals of the refine
+		(define (by m)
+			(λ (tgt s)
+				(let* ((id (state-get s 'next))
+						(goals (state-get s 'goals))
+						(r (m (pipe s (put 'next (+ id 1)) (put 'goals (list (list id #f tgt '())))))))
+					(if (result-ok? r)
+						(let ((s2 (result-state r)))
+							(ok (list 'goal id)
+								(pipe s2
+									(put 'pending (append (reverse (state-get s2 'goals)) (state-get s2 'pending)))
+									(put 'goals goals))))
+						r))))
+
+		# prove stmt, a math string, with m on it as the only goal, then go on with it as hypothesis name
+		(define (have name stmt m)
+			(traced (list 'have name stmt)
+				(λ (s)
+					(let ((r (parse-formula s stmt)))
+						(if (string? r)
+							(fail-at s 'syntax r #f)
+							(lets ((vars (ff-fold (λ (ff name bt) (put ff name (cdr bt))) empty (state-get s 'vars)))
+									(t st (build (state-get s 'S) (state-get s 'st) (state-get s 'ctx) (car r) vars))
+									(id (state-get s 'next))
+									(goals (state-get s 'goals))
+									(r2 (m (pipe (with-st s st) (put 'next (+ id 1)) (put 'goals (list (list id name t '())))))))
+								(if (not (result-ok? r2))
+									r2
+									(let ((s2 (result-state r2)))
+										(ok #t
+											(pipe s2
+												(put 'goals (append (state-get s2 'goals) goals))
+												(put 'hyps (append (state-get s2 'hyps) (list (cons name t))))
+												(put 'haves (put (state-get s2 'haves) name id))))))))))))
+
+		# --The proof
+
+		(define (node-path node)
+			(case (car node)
+				((app) (list-ref node 4))
+				((conv) (node-path (cadddr node)))
+				(else '())))
+
+		(define (fold-terms f xs s)
+			(if (null? xs)
+				(values '() s)
+				(lets ((y s (f (car xs) s)) (ys s (fold-terms f (cdr xs) s)))
+					(values (cons y ys) s))))
+
+		(define (has-meta? e)
+			(if (pair? e) (any has-meta? (cdr e)) (meta-symbol? e)))
+
+		# the proof of the declaration from the root goal, with its conversions: ok with the proof as
+		# an S-expression, or fail when goals or metavariables are left
+		(define (extract s)
+			(let ((goals (state-get s 'goals)))
+				(if (pair? goals)
+					(lets ((g (car goals)) (e s (term-sexp s (caddr g))))
+						(fail-at s 'goals
+							(msg (length goals) " goal" (if (null? (cdr goals)) "" "s") " left, the first "
+								(if (cadr g) (msg (cadr g) ": ") "") (math s e))
+							(cadddr g)))
+					(call/cc
+						(λ (k)
+							(define ctx (state-get s 'ctx))
+							(define (closed s t path)
+								(lets ((e s (term-sexp s t)))
+									(if (has-meta? e)
+										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path))
+										(values e s))))
+							(define (walk node s)
+								(case (car node)
+									((goal)
+										(let ((p (get (state-get s 'assigned) (cadr node) #f)))
+											(if p (walk p s) (k (fail-at s 'goals "a goal has no proof" #f)))))
+									((hyp)
+										(let ((id (get (state-get s 'haves) (cadr node) #f)))
+											(if id (walk (list 'goal id) s) (values (cadr node) s))))
+									((app)
+										(lets ((path (list-ref node 4))
+												(args s (fold-terms (λ (t s) (closed s t path)) (caddr node) s))
+												(ps s (fold-terms walk (cadddr node) s)))
+											(values (cons (cadr node) (cons args ps)) s)))
+									(else
+										(lets ((path (node-path (cadddr node)))
+												(et s (closed s (cadr node) path))
+												(ey s (closed s (caddr node) path))
+												(p s (walk (cadddr node) s))
+												(c (conversion ctx et ey)))
+											(cond
+												((eq? c 'fail)
+													(k (fail-at s 'replay (msg "no conversion from " (math s et) " to " (math s ey)) path)))
+												(c (values (list ':conv et c p) s))
+												(else (values p s)))))))
+							(lets ((p s (walk (list 'goal 0) s))) (ok p s)))))))))

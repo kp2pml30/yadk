@@ -1,0 +1,159 @@
+# Elaboration errors (ELABORATOR.md E7): a record first, text second. An error is an ff of fields:
+#   kind      one of error-kinds
+#   file line decl                      where: the proof file, the line of the form, the declaration
+#   path      child indices into the proof term, from its root
+#   proof     the proof term, printed with the failing subterm between >> <<
+#   message   1 line
+#   expected actual                     statements, as math
+#   goal hyps                           the goal and the hypotheses (name . statement) at the failure
+#   clash     ((x path) (y path)): the pair that did not unify, with paths into expected and actual;
+#             a path step (unfold D) enters the unfolding of definition D
+#   trace     tactic frames, outermost first, each (name arg ...)
+#   fuel      unification steps the declaration took
+# Terms are elided past a depth and width; an elided subterm prints as a handle FIELD@PATH, which
+# --expand FIELD@PATH prints in full. Both prints are deterministic
+
+(define-library (core error)
+	(import (owl toplevel) (mm0 env) (mm0 print))
+	(export
+		error-kinds make-error make-error* error? error-get error-put error-kind
+		math-text marked-proof show-path
+		error-line error-sexp sexp-text
+		elide expand-handle)
+	(begin
+		(define error-kinds
+			'(unify     # 2 statements do not unify
+				occurs    # a metavariable would contain itself
+				fuel      # unification ran out of fuel
+				unknown   # a theorem, hypothesis, variable or term not in scope
+				arity     # too many explicit arguments, or extra arguments without refine-extra-args
+				sort      # a term argument of the wrong sort
+				goals     # goals left at the end of a declaration
+				unsolved  # a metavariable without a value at the end
+				syntax    # a malformed form or proof term
+				statement # a statement that does not parse or differs from the .mm0
+				tactic    # a tactic gave up
+				replay    # the checker rejected an elaborated proof
+				io))      # a file cannot be read
+
+		(define-record-type elab-error
+			(wrap-error fields)
+			error?
+			(fields error-fields))
+
+		# fields: KEY VALUE ..., later ones win
+		(define (make-error* kind message fields)
+			(if (not (memq kind error-kinds))
+				(error "make-error: not an error kind:" kind))
+			(let loop ((fs fields) (e (put (put empty 'kind kind) 'message message)))
+				(if (null? fs) (wrap-error e) (loop (cddr fs) (put e (car fs) (cadr fs))))))
+
+		(define (make-error kind message . fields) (make-error* kind message fields))
+
+		(define (error-get e k) (get (error-fields e) k #f))
+		(define (error-put e k v) (wrap-error (put (error-fields e) k v)))
+		(define (error-kind e) (error-get e 'kind))
+
+		(define max-depth 8)
+		(define max-width 12)
+
+		(define (join sep xs)
+			(if (null? xs) "" (fold (λ (acc x) (string-append acc sep x)) (car xs) (cdr xs))))
+
+		(define (show-step s)
+			(if (pair? s) (string-append "(" (symbol->string (car s)) " " (symbol->string (cadr s)) ")") (number->string s)))
+
+		(define (show-path path)
+			(if (null? path)
+				"root"
+				(fold (λ (acc s) (string-append acc "." (show-step s))) (show-step (car path)) (cdr path))))
+
+		# e with subterms past max-depth or max-width replaced by handles FIELD@PATH
+		(define (elide field e)
+			(let walk ((e e) (path '()) (depth 0))
+				(cond
+					((not (pair? e)) e)
+					((= depth max-depth) (string->symbol (string-append (symbol->string field) "@" (show-path (reverse path)))))
+					(else
+						(let loop ((xs (cdr e)) (i 1) (out (list (car e))))
+							(cond
+								((null? xs) (reverse out))
+								((> i max-width) (reverse (cons '... out)))
+								(else (loop (cdr xs) (+ i 1) (cons (walk (car xs) (cons i path) (+ depth 1)) out)))))))))
+
+		# the subterm of e at path (indices as in elide), or #false
+		(define (expand-handle e path)
+			(cond
+				((null? path) e)
+				((and (pair? e) (< (car path) (length e))) (expand-handle (list-ref e (car path)) (cdr path)))
+				(else #f)))
+
+		# statement as MM0 math, without the $ $
+		(define (math-text env e)
+			(let ((s (print-expr env e)))
+				(substring s 2 (- (string-length s) 2))))
+
+		(define (atom-text x)
+			(cond
+				((symbol? x) (symbol->string x))
+				((number? x) (number->string x))
+				((string? x) (string-append "#\"" x "\""))
+				((null? x) "()")
+				((boolean? x) (if x "#true" "#false"))
+				(else "#<value>")))
+
+		# a proof term as text, the subterm at path between >> <<, wide lists elided
+		(define (marked-proof p path)
+			(let walk ((p p) (path path) (depth 0))
+				(define (body)
+					(cond
+						((and (pair? p) (eq? (car p) 'quote)) (string-append "'" (walk (cadr p) '() depth)))
+						((list? p)
+							(let loop ((xs p) (i 0) (out '()))
+								(cond
+									((null? xs) (string-append "(" (join " " (reverse out)) ")"))
+									((and (> i max-width) (not (and (pair? path) (>= (car path) i)))) (loop '() i (cons "..." out)))
+									(else
+										(loop (cdr xs) (+ i 1)
+											(cons (walk (car xs) (if (and (pair? path) (eq? (car path) i)) (cdr path) #f) (+ depth 1)) out))))))
+						(else (atom-text p))))
+				(if (null? path) (string-append ">>" (body) "<<") (body))))
+
+		(define (field-text e k) (or (error-get e k) "?"))
+
+		# FILE:LINE: error[KIND] in DECL at PATH: MESSAGE
+		(define (error-line e)
+			(string-append
+				(field-text e 'file) ":" (number->string (or (error-get e 'line) 0)) ": error[" (symbol->string (error-kind e)) "]"
+				(if (error-get e 'decl) (string-append " in " (symbol->string (error-get e 'decl))) "")
+				(if (error-get e 'path) (string-append " at " (show-path (error-get e 'path))) "")
+				": " (error-get e 'message)
+				(if (error-get e 'expected)
+					(string-append "; expected " (error-get e 'expected) ", got " (or (error-get e 'actual) "?"))
+					"")))
+
+		# x as an s-expression text: strings quoted with \" and \\ escaped
+		(define (sexp-text x)
+			(cond
+				((string? x)
+					(list->string
+						(append (list #\")
+							(foldr (λ (c acc) (if (memq c '(#\" #\\)) (cons #\\ (cons c acc)) (cons c acc))) (list #\") (string->list x)))))
+				((pair? x)
+					(let loop ((xs x) (out '()))
+						(cond
+							((null? xs) (string-append "(" (join " " (reverse out)) ")"))
+							((pair? xs) (loop (cdr xs) (cons (sexp-text (car xs)) out)))
+							(else (string-append "(" (join " " (reverse out)) " . " (sexp-text xs) ")")))))
+				(else (atom-text x))))
+
+		(define field-order '(kind file line decl path proof message expected actual goal hyps clash trace fuel))
+
+		(define (error-sexp e)
+			(sexp-text
+				(cons 'error
+					(foldr
+						(λ (k acc)
+							(let ((v (error-get e k)))
+								(if v (cons (list k v) acc) acc)))
+						'() field-order))))))

@@ -1,0 +1,71 @@
+# The replay checker: an elaborated proof against its declaration by substitution and conversion
+# only, no unification and no search, as mm0-c will check the MMU. A proof is
+#   H                          a hypothesis of the declaration
+#   (T (ARG ...) P ...)        axiom or theorem T at the arguments, the proofs of its hypotheses
+#   (:conv E C P)              P proves the right side of conversion C, whose left side is E
+# Arguments have the sorts of T's binders; a bound binder takes a bound variable
+
+(define-library (core replay)
+	(import (owl toplevel) (mm0 env) (core context) (core conv))
+	(export replay)
+	(begin
+		(define (msg parts)
+			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
+
+		# #true when proof proves concl from the binders args and hypotheses hyps in context c,
+		# else a message
+		(define (replay c args hyps concl proof)
+			(define vars (fold (λ (ff b) (put ff (binder-name b) b)) empty args))
+			(call/cc
+				(λ (k)
+					(define (fail . parts) (k (msg parts)))
+					# the sort of term e, which is well formed
+					(define (sort-of e)
+						(if (symbol? e)
+							(let ((b (get vars e #f)))
+								(if b (binder-sort b) (fail "unknown variable " e)))
+							(let ((d (env-term (ctx-get c 'env) (car e))))
+								(if (not d) (fail "unknown term " (car e)))
+								(if (not (= (length (cdr e)) (length (term-args d)))) (fail "wrong arity in " e))
+								(for-each
+									(λ (bx)
+										(if (not (eq? (sort-of (cdr bx)) (binder-sort (car bx)))) (fail "argument of the wrong sort in " e))
+										(if (and (eq? (binder-kind (car bx)) 'bound) (not (bound-var? (cdr bx)))) (fail "not a bound variable in " e)))
+									(zip cons (term-args d) (cdr e)))
+								(car (term-ret d)))))
+					(define (bound-var? x)
+						(and (symbol? x) (let ((b (get vars x #f))) (and b (eq? (binder-kind b) 'bound)))))
+					(define (stmt p)
+						(cond
+							((symbol? p)
+								(let ((h (assq p hyps)))
+									(if h (cadr h) (fail "unknown hypothesis " p))))
+							((not (pair? p)) (fail "not a proof: " p))
+							((eq? (car p) ':conv)
+								(lets ((e (list-ref p 1)) (q (list-ref p 3)) (s (conv-sides c (list-ref p 2))))
+									(sort-of e)
+									(cond
+										((string? s) (fail s))
+										((not (equal? (car s) e)) (fail "conversion from " (car s) ", not " e))
+										((not (equal? (cdr s) (stmt q))) (fail "conversion to " (cdr s) ", not the statement of " q))
+										(else e))))
+							(else
+								(let ((t (ctx-thm c (car p))))
+									(if (not t) (fail "unknown theorem " (car p)))
+									(if (not (= (length (cadr p)) (length (thm-args t)))) (fail "wrong number of arguments to " (car p)))
+									(if (not (= (length (cddr p)) (length (thm-hyps t)))) (fail "wrong number of hypotheses to " (car p)))
+									(let ((sub (fold
+												(λ (sub bx)
+													(let ((b (car bx)) (x (cdr bx)))
+														(if (not (eq? (sort-of x) (binder-sort b))) (fail "argument of the wrong sort to " (car p) ": " x))
+														(if (and (eq? (binder-kind b) 'bound) (not (bound-var? x))) (fail "not a bound variable to " (car p) ": " x))
+														(put sub (binder-name b) x)))
+												empty (zip cons (thm-args t) (cadr p)))))
+										(for-each
+											(λ (hq)
+												(if (not (equal? (stmt (cdr hq)) (subst (cadr (car hq)) sub)))
+													(fail "hypothesis " (car (car hq)) " of " (car p) " does not match")))
+											(zip cons (thm-hyps t) (cddr p)))
+										(subst (thm-concl t) sub))))))
+					(let ((s (stmt proof)))
+						(if (equal? s concl) #t (fail "the proof proves " s))))))))
