@@ -10,6 +10,7 @@ export PATH="$package/bin:$PATH"
 bash ya-lisp/regression/reader.sh "$package/bin/ya-lisp"
 bash ya-lisp/regression/entry.sh "$package/bin/ya-lisp"
 bash ya-lisp/regression/hash.sh "$package/bin/ya-lisp"
+"$package/bin/ya-lisp" ya-lisp/regression/fasl-properties.scm
 
 # Owl's runner and the build write under the source root. Use a private working copy.
 scratch=$(mktemp -d)
@@ -21,6 +22,14 @@ git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 	# The seed is the fixed point: it compiles the sources back to itself, wherever it runs from
 	(cd .. && ya-lisp/bin/vm ya-lisp/fasl/init.fasl --bootstrap ya-lisp/ol.scm -o ya-lisp/fasl/fixpoint.fasl)
 	cmp fasl/init.fasl fasl/fixpoint.fasl
+	mkdir map-test
+	(cd map-test
+		lisp="$package/bin/ya-lisp"; maps=../regression/fasl-maps.scm
+		"$lisp" "$maps" root sym-z sym-a sym-q
+		"$lisp" "$maps" other sym-q sym-a sym-z
+		cmp root other
+		"$lisp" "$maps" read unrelated sym-q sym-z sym-a)
+	bash regression/cache.sh "$package/bin/ya-lisp" bin/vm
 	sh tests/run "$package/bin/ya-lisp"
 	# --preload: a library compiled into an image is used while its source is the same, else loaded
 	# from the source
