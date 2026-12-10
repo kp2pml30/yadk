@@ -13,3 +13,4 @@ R2.5.1 fast stage R2.5.1/quote/quote.mm1 R2.5.1/quote/quote.mm0
 R3.3.1 fast snapshot-r331 R3.3.1/r331.mm1 R3.3.1/r331.mm0
 R2.3.2 fast none R2.3.2/yair/verified.mm1 R2.3.2/yair/verified.mm0
 R3.2.1 fast stage-out R3.2.1/r321.mm1 R3.2.1/r321.mm0
+R2.2-zf.1b fast none R2.2-zf.1b/zf1b.mm1 R2.2-zf.1b/zf1b.mm0
