@@ -21,7 +21,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
-	exec nix develop -c bash ya-elab/r111/check.sh
+	exec nix develop -c bash ya-elab/r111/check.sh "$@"
 fi
 
 [[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh

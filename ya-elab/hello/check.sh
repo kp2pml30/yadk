@@ -8,8 +8,9 @@
 # - the transpiler, built by the flake, remakes ya-elab/base and the transpiled tree under
 #   ya-elab/hello byte for byte; its counts are those of hello/expect.txt and base/expect.txt
 # - mm0-rs's MMU export fails with an error, not a panic or a hang, on hello/repro
-# - the generator and the elaboration of the whole closure: hello-images.scm --out; the statements
-#   equal mm0-rs's
+# - the generator and the elaboration of the whole closure: hello-images.scm --out, on the result
+#   cache (ya-elab/cache.sh; none with --cold), the MMU pinned in hello/mmu.sha256 either way; the
+#   statements equal mm0-rs's
 # - the primitives of the joined images.mm0: those of hello/primitives.allow (set.mm0 without ax_ac)
 # - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined images.mm0
 # - the ELFs read back from the joined .mm0 and from our MMU equal work/M-hello.0/out; they run
@@ -19,7 +20,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
-	exec nix develop -c bash ya-elab/hello/check.sh
+	exec nix develop -c bash ya-elab/hello/check.sh "$@"
 fi
 
 [[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
@@ -32,6 +33,9 @@ c=$(readlink -e tools/bin/mm0-c)
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 out0=work/M-hello.0/out
+# --cold: no result cache
+CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
+[[ ${1:-} != --cold ]] || CACHE=
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 stage=$s/stage
@@ -141,17 +145,32 @@ timeout 60 "$rs" compile -q ya-elab/hello/repro/root.mm1 "$s/repro.mmu" >"$s/rep
 echo "repro: mm0-rs refuses the MMU export of a mismatched unfolding: exit 1, no panic or hang"
 
 # images ARG ...: hello-images.scm run next to the staged tree, timed as $TL when it is set
+# on a copy of the transpiled tree, prepared for the result cache unless $CACHE is empty
+runs=0
 images() {
-	local pre=()
+	local pre=() d=$s/run$((++runs)) code=0 opts=()
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
-	(cd "$s/main" && "${pre[@]}" "$lisp" hello-images.scm check "$@")
+	cp -a "$s/main" "$d"
+	if [[ -n $CACHE ]]; then
+		bash ya-elab/cache.sh prepare "$lisp" "$d" "$CACHE" "$d/new" base hello >"$d/cache.out"
+		opts=(--cache "$d/new")
+	fi
+	(cd "$d" && "${pre[@]}" "$lisp" hello-images.scm check "${opts[@]}" "$@") || code=$?
+	[[ $code != 0 || -z $CACHE ]] || bash ya-elab/cache.sh publish "$d/new" "$CACHE"
+	return $code
 }
 
 # The generator and the elaboration of the whole closure
-TL="ya-elab: the closure, the generator and its theorems, hello-images.scm --out" images --out "$s/images.mmu" >"$s/images.out" ||
+TL="ya-elab: the closure, the generator and its theorems, hello-images.scm --out${CACHE:+ on the cache}" images --out "$s/images.mmu" >"$s/images.out" ||
 	fail "hello-images.scm:" "$(tail -5 "$s/images.out")"
-summary=$(grep "theorems elaborated" "$s/images.out")
-echo "$summary" | cut -c1-200
+grep "theorems elaborated" "$s/images.out" | cut -c1-200
+[[ -z $CACHE ]] || cat "$s/run1/cache.out"
+# the counts of a run with no cache: theorems from the cache count as elaborated
+summary=$(grep "theorems elaborated" "$s/images.out" |
+	perl -pe 's/: (\d+) theorems elaborated and replay-checked, (\d+) errors, (\d+) theorems from the cache/": " . ($1 + $3) . " theorems elaborated and replay-checked, $2 errors"/e')
+# the same MMU with the cache and without (hello/mmu.sha256, made by a run with --cold)
+(cd "$s" && sha256sum --quiet -c "$OLDPWD/ya-elab/hello/mmu.sha256") || fail "images.mmu differs from ya-elab/hello/mmu.sha256: $(cd "$s" && sha256sum images.mmu)"
+echo "images.mmu: as ya-elab/hello/mmu.sha256 pins it"
 
 # The verdict .mm0: M-hello.1's images.mm0 joined, its primitives the allowed ones
 # joined in the run directory: mm0-rs join names each file by its path from there
