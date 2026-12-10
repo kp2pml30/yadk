@@ -261,7 +261,7 @@ fn mmu_proofs(env: &FrozenEnv, acc: &mut Proofs) -> Res<()> {
 const BUILTINS: &[(&str, &str)] = &[
     ("hd", "car"),
     ("tl", "cdr"),
-    ("atom?", "symbol?"),
+    ("atom?", "mm1-atom?"),
     ("null?", "null?"),
     ("pair?", "pair?"),
     ("list", "list"),
@@ -1045,7 +1045,11 @@ impl Out<'_> {
                 }
                 StmtKind::Delimiter(dl) => {
                     tr.count("delimiter");
+                    // MM0's delimiters are ASCII characters, 1 byte each
                     let chars = |bs: &[u8]| -> Res<String> {
+                        if let Some(b) = bs.iter().find(|b| !b.is_ascii()) {
+                            return Err(format!("a delimiter that is not ASCII: byte {b:#x}"));
+                        }
                         let s = bs.iter().map(|&b| (b as char).to_string()).collect::<Vec<_>>().join(" ");
                         if s.contains('"') { Err(format!("a delimiter \": {s}")) } else { Ok(format!("#\"{s}\"")) }
                     };

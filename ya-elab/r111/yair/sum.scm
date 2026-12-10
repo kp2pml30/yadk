@@ -46,7 +46,7 @@
 			#"wLawAddT V c64 /\ wLawAddW V c64 /\ wLawSubT V c64 /\ wLawSubW V c64 /\ wLawNum V c64 cz /\ wLawNum V c64 c1 /\ wLawLtW V c64 /\ wLawSucc V c64 /\ wLawPred V c64 /\ wLawLtOne V c64 /\ wLawSelf V c64 /\ wLawZeroLtOne V c64 /\ wLawOff0 V c64 /\ wLawByte0 V c64 c8 /\ wLawNum V c1 cz /\ wLawNum V c1 c1 /\ wLawBool V /\ wLawZx V c8 c64")
 		(define (app2 a b) (if (null? a) b (cons (car a) (app2 (cdr a) b))))
 		(define (law k) (define t (if (= k 17) (pjL 17) (pj k)))
-			(if (symbol? t) (list t 'hL) (app2 t (list 'hL))))
+			(if (mm1-atom? t) (list t 'hL) (app2 t (list 'hL))))
 		(define (item d k) (if (= k 6) (list 'Lsyl (pjL 6) (pjL (- d 2))) (list 'Lsyl (pj k) (pjL (- d 2)))))
 		(define (conjL xs) (foldl (cdr xs) (car xs) (lambda (a x) (list 'iand a x))))
 		(theorem F sWMem ((V class) (x set)) #"x ec. sW V <-> wW V c64 x"

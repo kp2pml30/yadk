@@ -30,6 +30,8 @@ replay dummies_past_55
 dv dummy_arg_refine
 replay dummy_arg_forged
 dv dummy_arg_nested
+sort mm1_dummy_sort
+unknown-name mm1_dummy_var
 replay hyp_wrong
 replay hyp_missing
 replay hyp_unknown

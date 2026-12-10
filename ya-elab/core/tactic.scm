@@ -302,6 +302,19 @@
 							((not m) (lets ((m s (new-meta s sort pre))) (ok m s)))
 							((eq? (get (state-get s 'msorts) m #f) sort) (ok m s))
 							(else (fail-at s 'sort (msg pre " has sort " (get (state-get s 'msorts) m #f) ", not " sort) path)))))
+				# (:dummy NAME DSORT), MM1's dummy!: the dummy NAME of DSORT, made at its first use
+				((and (pair? pre) (eq? (car pre) ':dummy))
+					(let ((name (cadr pre)) (dsort (caddr pre)))
+						(cond
+							((and bound (not (eq? dsort sort)))
+								(fail-at s 'sort (msg "the dummy " name " has sort " dsort ", not " sort) path))
+							((member (list name dsort) (state-get s 'dummies))
+								(sorted name dsort s))
+							((or (get (state-get s 'vars) name #f) (let ((hs (state-get s 'hyps))) (and (pair? hs) (assq name hs))))
+								(fail-at s 'unknown-name (msg "dummy " name ": a variable or hypothesis has this name, which MM1 would shadow") path))
+							((let ((mods (env-sort (env-of s) dsort))) (or (not mods) (memq 'strict mods) (memq 'free mods)))
+								(fail-at s 'unknown-name (msg "dummy " name ": the sort " dsort " has no dummies") path))
+							(else (lets ((t s (new-dummy s name dsort))) (sorted name dsort s))))))
 				# a name that is no variable is a new dummy of the sort asked for, as in mm0-rs, where a
 				# bound position does not look at terms; mm0-c has no dummies of strict or free sorts
 				((and (symbol? pre) (not (var-sort pre)) (or bound (not (env-term (env-of s) pre))))

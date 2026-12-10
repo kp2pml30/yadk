@@ -3,7 +3,7 @@
 # named ok_* must pass
 #   ya-lisp ya-elab/core-reject.scm check
 
-(import (core file) (only (core tactic) state-get state-put ok))
+(import (core file) (only (core tactic) state-get state-put ok) (only (core mm1) mm1-string mm1-nth mm1-atom? mm1-dummy))
 
 (define P (proof-file "core/reject.mm0"))
 
@@ -103,6 +103,16 @@
 (def P local dw ((dummy y nat)) wff #"al y (dx (eq y y))")
 (def P local dv ((dummy y nat)) wff #"al y (al y (eq y y))")
 (theorem P dummy_arg_nested ((h #"dv")) #"dw" 'h)
+# MM1's dummy!: the dummy y of nat, taken where an unfolding needs one; of the wrong sort it fails
+(theorem P ok_mm1_dummy ((a wff)) #"dx a -> a" `(! ax6 ,(mm1-dummy 'y 'nat) a))
+(theorem P mm1_dummy_sort ((a wff)) #"dx a -> a" `(! ax6 ,(mm1-dummy 'y 'wff) a))
+(theorem P mm1_dummy_var ((bound y nat) (a wff)) #"dx a -> a" `(! ax6 ,(mm1-dummy 'y 'nat) a))
+# MM1's ->string prints any value, nth past the end is #undef, atom? holds of a dummy
+(theorem P ok_mm1_lisp ((a b wff)) #"a -> b -> a"
+	(if (and (equal? (mm1-string (list 'a "s" 1 #true '() (mm1-dummy 'y 'nat))) "(a \"s\" 1 #t () y)")
+			(equal? (mm1-string (cons 1 2)) "(1 . 2)") (equal? (mm1-string "s") "s")
+			(eq? (mm1-nth 5 '(1 2)) (mm1-nth 0 '())) (mm1-atom? (mm1-dummy 'y 'nat)) (not (mm1-atom? '(y))))
+		'ax1 'dist))
 # hypotheses
 (theorem P hyp_wrong ((a b wff) (h1 #"a -> b") (h2 #"b")) #"b" (forge '(mp (a b) h1 h2)))
 (theorem P hyp_missing ((a b wff) (h1 #"a -> b") (h2 #"a")) #"b" (forge '(mp (a b) h1)))
