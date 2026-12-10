@@ -602,6 +602,11 @@
       (define listuple    (func '(4 35 4 5 6 7 24 7)))
       (define ffget       (func '(4 11 4 5 6 7 24 7)))
       (define ffput       (func '(4 12 4 5 6 7 24 7)))
+      (define fxadd?      (func '(3 14 4 5 6 24 6)))
+      (define fxsub?      (func '(3 17 4 5 6 24 6)))
+      (define fxlt?       (func '(3 19 4 5 6 24 6)))
+      (define fxeq?       (func '(3 20 4 5 6 24 6)))
+      (define pair?       (func '(2 25 4 5 24 5)))
 
       # (run thunk): call thunk with this continuation as its second one, where system calls go
       (define run (bytes->bytecode '(60 2 50 4)))
@@ -660,6 +665,12 @@
             (tuple 'listuple     35 3 1 listuple)  # (listuple type size lst)
             (tuple 'ffget        11 3 1 ffget)     # (ffget ff key default), see (owl ff)
             (tuple 'ffput        12 3 1 ffput)     # (ffput ff key value)
+            # fast paths of (owl math extra) for 2 fixnums: #false or () when they do not apply
+            (tuple 'fxadd?       14 2 1 fxadd?)
+            (tuple 'fxsub?       17 2 1 fxsub?)
+            (tuple 'fxlt?        19 2 1 fxlt?)
+            (tuple 'fxeq?        20 2 1 fxeq?)
+            (tuple 'pair?        25 1 1 pair?)
             (tuple 'fx-          21 2 2 fx-) # (fx- a b) -> lo u
             (tuple 'fx+          22 2 2 fx+) # (fx+ a b) -> lo hi
             (tuple 'fxqr         26 3 3 fxqr)  # (fxdiv ah al b) -> qh ql r

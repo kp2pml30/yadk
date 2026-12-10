@@ -627,6 +627,26 @@ apply: /* apply something at ob to values in regs */
          V(n) = FFNODE(TFFB); /* a new root */
          A3 = n;
          NEXT(4); }
+      case 14: { /* fxadd? a b r: a + b if both are nonnegative fixnums and it is one, else #false */
+         word a = A0, b = A1;
+         hval s = immval(a) + immval(b);
+         A2 = fixnump(a) && fixnump(b) && s <= FMAX ? F(s) : IFALSE;
+         NEXT(3); }
+      case 17: { /* fxsub? a b r: a - b if both are nonnegative fixnums and a >= b, else #false */
+         word a = A0, b = A1;
+         A2 = fixnump(a) && fixnump(b) && a >= b ? F(immval(a) - immval(b)) : IFALSE;
+         NEXT(3); }
+      case 19: { /* fxlt? a b r: a < b if both are nonnegative fixnums, else () */
+         word a = A0, b = A1;
+         A2 = fixnump(a) && fixnump(b) ? BOOL(a < b) : INULL;
+         NEXT(3); }
+      case 20: { /* fxeq? a b r: a = b if both are fixnums, else () */
+         word a = A0, b = A1;
+         A2 = NONFIX(a) | NONFIX(b) ? INULL : BOOL(a == b);
+         NEXT(3); }
+      case 25: /* pair? a r */
+         A1 = BOOL(pairp(A0));
+         NEXT(2);
       case 13: /* ldi{2bit what} [to] */
          A0 = load_imms[op >> 6];
          NEXT(1);

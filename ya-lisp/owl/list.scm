@@ -46,9 +46,6 @@ implemented in (owl math).
       (define null '())
 
       # any -> bool
-      (define (pair? x) (eq? type-pair (type x)))
-
-      # any -> bool
       (define null? (C eq? #n))
 
       # (a . b) -> a, _ -> _

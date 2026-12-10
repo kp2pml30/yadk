@@ -266,11 +266,18 @@ Extra Math Functions
                (op a b)
                (fold op (op a b) cs))))
 
-      (define + (variate add))
+      # + and - of 2 nonnegative fixnums take a primop, not a call
+      (define (+ a b . cs)
+         (if (eq? cs null)
+            (or (fxadd? a b) (add a b))
+            (fold add (add a b) cs)))
 
       (define sub -)
 
-      (define - (variate sub))
+      (define (- a b . cs)
+         (if (eq? cs null)
+            (or (fxsub? a b) (sub a b))
+            (fold sub (sub a b) cs)))
 
       (define mul *)
 
@@ -292,20 +299,23 @@ Extra Math Functions
 
       # the rest are redefined against the old binary ones
 
-      (define (vararg-predicate op)
-         (lambda (a b . cs)
-            (if (eq? cs null)
-               (op a b)
-               (each op a (cons b cs)))))
+      # op of any number of arguments; of 2, fast first, a primop giving () when it does not apply
+      (define-syntax vararg-predicate
+         (syntax-rules ()
+            ((vararg-predicate op (a b) fast)
+               (lambda (a b . cs)
+                  (if (eq? cs null)
+                     (let ((r fast)) (if (eq? r #n) (op a b) r))
+                     (each op a (cons b cs)))))))
 
       # todo: move variable arity ones to corresponding (scheme *)
 
-      (define = (vararg-predicate =)) # short this later
-      (define < (vararg-predicate <))
-      (define > (vararg-predicate >))
+      (define = (vararg-predicate = (a b) (fxeq? a b)))
+      (define < (vararg-predicate < (a b) (fxlt? a b)))
+      (define > (vararg-predicate > (a b) (fxlt? b a)))
 
-      (define <= (vararg-predicate <=))
-      (define >= (vararg-predicate >=))
+      (define <= (vararg-predicate <= (a b) (let ((r (fxlt? b a))) (if (eq? r #n) r (not r)))))
+      (define >= (vararg-predicate >= (a b) (let ((r (fxlt? a b))) (if (eq? r #n) r (not r)))))
 
       (define (vararg-fold op)
          (lambda (a b . cs)
