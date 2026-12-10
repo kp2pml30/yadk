@@ -514,7 +514,8 @@
 		# the scope of the unit being elaborated:
 		#   env      its environment
 		#   unit     its name, #false for the proof file; unit-key its cache entry
-		#   steps    what it added to env itself, newest first: declarations, (file PATH) of a frozen .mm0
+		#   steps    what it added to env itself, newest first: declarations, (file PATH NOTATION ...) of a
+		#            frozen .mm0 with its notations
 		#   order    the units env has, newest first; in an ff of unit → #true
 		#   fresh    whether env is still empty
 		#   ranked   whether the store's ranks are env's
@@ -527,9 +528,26 @@
 			(pipe ctx (ctx-put 'env env-empty) (ctx-put 'unit unit) (ctx-put 'unit-key key) (ctx-put 'steps '())
 				(ctx-put 'order '()) (ctx-put 'in empty) (ctx-put 'fresh #t) (ctx-put 'ranked #f)))
 
-		(define (env-step env x) (if (eq? (car x) 'file) (env-add-file env (cadr x)) (env-add env x)))
+		(define (env-step env x)
+			(if (eq? (car x) 'file)
+				(let ((env (fold (λ (env d) (if (fault? env) env (env-add env d))) env (cddr x))))
+					(if (fault? env) env (env-add-file env (cadr x))))
+				(env-add env x)))
 
-		# x, a declaration or (file PATH), added to the scope: ctx or a fault
+		(define (in-scope? env d)
+			(case (decl-kind d)
+				((term def) (env-term env (decl-name d)))
+				((axiom theorem) (env-thm env (decl-name d)))
+				((sort) (env-sort env (decl-name d)))
+				(else #f)))
+
+		# x, a step of another unit, is a frozen .mm0 file or declaration env has already
+		(define (frozen-in-scope? ctx env x)
+			(if (eq? (car x) 'file)
+				(env-has-file? env (cadr x))
+				(and (symbol? (decl-name x)) (equal? (get (or (ctx-get ctx 'frozen) empty) (decl-name x) #f) x) (in-scope? env x))))
+
+		# x, a declaration or (file PATH NOTATION ...), added to the scope: ctx or a fault
 		(define (scope-add ctx x)
 			(let ((env (env-step (ctx-get ctx 'env) x)))
 				(if (fault? env)
@@ -561,7 +579,10 @@
 								((fault? ctx) ctx)
 								((get (ctx-get ctx 'in) u #f) ctx)
 								(else
-									(let ((env (fold (λ (env x) (if (fault? env) env (env-step env x))) (ctx-get ctx 'env) (get (ctx-get ctx 'own) u '()))))
+									# a frozen library's declarations and .mm0 files the scope has already are
+									# skipped, as the frozen walk skips them: mm0-rs imports a file once
+									(let ((env (fold (λ (env x) (if (or (fault? env) (frozen-in-scope? ctx env x)) env (env-step env x)))
+												(ctx-get ctx 'env) (get (ctx-get ctx 'own) u '()))))
 										(if (fault? env)
 											env
 											(pipe ctx (ctx-put 'env env) (ctx-put 'order (cons u (ctx-get ctx 'order))) (ctx-put 'in (put (ctx-get ctx 'in) u #t))))))))
@@ -578,13 +599,6 @@
 							(let ((d (ctx-def ctx name)))
 								(if (and d (cadr d)) ((store-rank S) st (ctx-head ctx name) (ctx-rank ctx name)) st)))
 						st (cadr (env-names (ctx-get ctx 'env)))))))
-
-		(define (in-scope? env d)
-			(case (decl-kind d)
-				((term def) (env-term env (decl-name d)))
-				((axiom theorem) (env-thm env (decl-name d)))
-				((sort) (env-sort env (decl-name d)))
-				(else #f)))
 
 		(define (add-frozen S ctx st d)
 			(let ((name (decl-name d)))
@@ -648,7 +662,7 @@
 														((null? fs) (loop (cdr ds) ctx st outs pubs))
 														((env-has-file? (ctx-get ctx 'env) (car (car fs))) (notes (cdr fs) ctx))
 														(else
-															(let ((c (fold (λ (c x) (if (fault? c) c (scope-add c x))) ctx (append (cdr (car fs)) (list (list 'file (car (car fs))))))))
+															(let ((c (scope-add ctx (cons 'file (car fs)))))
 																(if (fault? c)
 																	(stop (decl-error run 'statement (string->symbol name) (msg "a notation of " vis ": " (fault-message c))))
 																	(notes (cdr fs) c))))))
@@ -660,7 +674,8 @@
 															(let ((c (scope-add ctx d)))
 																(cond
 																	((fault? c) (stop (decl-error run 'statement (item-name x) (msg (fault-kind c) ": " (fault-message c)))))
-																	(old (walk (cdr xs) c st pubs))
+																	# its def ranks in this scope now, as scope-rank sets it
+																	(old (walk (cdr xs) (ctx-put c 'ranked #f) st pubs))
 																	(else
 																		(lets ((ctx st (add-frozen S (ctx-put c 'frozen (put known (item-name x) d)) st d)))
 																			(walk (cdr xs) ctx st (cons (list (item-vis x) d x (ctx-get ctx 'unit-key)) pubs))))))))))))))

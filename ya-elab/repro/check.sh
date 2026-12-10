@@ -9,6 +9,8 @@
 #   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU; also when the
 #   entries it hit are removed from the cache once it is prepared. Over its size, a publish removes
 #   the least recently hit entries
+# - frozen: 2 sibling units importing 1 frozen library (--frozen), as a diamond over it, with no
+#   cache and on the cache: accepted, the same MMU
 # - cache keys: the run's --store and --fuel and the contents of the frozen files a unit reads change
 #   its key
 set -euo pipefail
@@ -40,7 +42,7 @@ prove() {
 	shift $(($# < 4 ? $# : 4))
 	mkdir -p "$out"
 	ln -sfn "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$out/"
-	"$transpile" --root "$dir/$root.mm1" --own "$dir" --out "$out/t" --name t >"$out/$root.transpile" 2>&1 ||
+	"$transpile" --root "$dir/$root.mm1" --own "$dir" --out "$out/t" --name t "${targs[@]}" >"$out/$root.transpile" 2>&1 ||
 		fail "$root: transpiler:" "$(<"$out/$root.transpile")"
 	printf '(import (core file) (prefix (only (t %s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$root" "$(realpath --relative-to="$out" "$dir/$root.mm0")" >"$out/$root.scm"
@@ -55,6 +57,9 @@ prove() {
 	"$c" "$out/$root.mmb" <"$out/$root.joined.mm0" >"$out/$root.c.log" 2>&1 || fail "$root: mm0-c:" "$(tail -5 "$out/$root.c.log")"
 	[[ -z $cache ]] || bash ya-elab/cache.sh publish "$out/new" "$cache"
 }
+
+# transpiler arguments of the next prove
+targs=()
 
 prove "$s/redef" $r/redef a
 echo "redef: $(grep -o '[0-9]* theorems elaborated' "$s/redef/a.out"), accepted by mm0-rs and mm0-c"
@@ -73,6 +78,20 @@ grep -qx 'cache: 0 hits, 4 misses, 0 entries that did not match their sum made a
 	fail "scope: hits" "$(cat "$s"/{fresh,warm}/root.cache)"
 cmp "$s/cold/root.mmu" "$s/fresh/root.mmu" && cmp "$s/cold/root.mmu" "$s/warm/root.mmu" || fail "scope: the MMU differs on the cache"
 echo "scope: root.mm1 accepted with no cache, on a fresh cache and with b's entry from root2.mm1's closure (2 hits), the same MMU"
+# frozen: siblings u1 and u2 both import the frozen lib.mm1; root's proof unfolds its def an
+for run in cold fresh warm; do
+	mkdir -p "$s/frozen-$run"
+	"$rs" compile $r/frozen/lib/lib.mm1 "$s/frozen-$run/lib.mmu" >/dev/null 2>&1 || fail "frozen: mm0-rs cannot export lib.mm1"
+	targs=(--frozen $r/frozen/lib/lib.mm1 lib.mmu "$(realpath --relative-to="$s/frozen-$run" $r/frozen/lib/lib.mm0)")
+	case $run in
+	cold) prove "$s/frozen-$run" $r/frozen/src root ;;
+	*) prove "$s/frozen-$run" $r/frozen/src root "$s/frozen.cache" ;;
+	esac
+	cmp "$s/frozen-cold/root.mmu" "$s/frozen-$run/root.mmu" || fail "frozen: the MMU on the $run cache differs"
+done
+targs=()
+echo "frozen: 2 siblings importing 1 frozen library accepted with no cache, on a fresh cache and warm, the same MMU"
+
 # a run reads the links prepare made: the entries it hit removed from the cache before it runs
 cp -r "$s/cache2" "$s/cache3"
 prove "$s/gone" $r/scope root "$s/cache3" find "$s/cache3" -name '*.mm[u0]' -delete
