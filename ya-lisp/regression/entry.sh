@@ -161,6 +161,11 @@ check fixnum-userdata 1 'error: fxxor: not a fixnum: #<userdata>' \
 	'(import (ya store)) (define (main sys) (fxxor ((store-start (sys-store sys))) 256))'
 check fixnum-signs 0 '(-5 6 1 5 0)' \
 	"(define (main sys) (debug-print (list (fxxor -4 1) (fxior 4 2) (fxand -7 1) (lets ((a b (fx+ 2 3))) a) (fxand 1 2))) 0)"
+# only a string becomes a symbol: the runtime's interner would take anything else for bytecode
+for x in 5 "'abc" '(list 1)'; do
+	check string-symbol 1 'error: string->symbol: not a string: *' "(define (main sys) (debug-print (string->symbol $x)) 0)"
+done
+check string-symbol-ok 0 '#true' '(define (main sys) (debug-print (eq? (string->symbol "abc") (quote abc))) 0)'
 # no op makes -0: a zero is 0, not below it
 check fixnum-zero 0 '(0 #true #false 0 #true #false)' \
 	"(define (main sys) (let ((x (fxxor -4 4)) (y (fxand -4 -8))) (debug-print (list x (= x 0) (< x 0) y (eq? y 0) (< y 0)))) 0)"

@@ -20,7 +20,11 @@ Functions for handling symbols.
 
    (begin
 
-      (define string->symbol intern)
+      # the runtime's intern also takes bytecode, which a symbol must not become
+      (define (string->symbol s)
+         (if (string? s)
+            (intern s)
+            (error "string->symbol: not a string:" s)))
 
       (define (symbol? x)
          (eq? (type x) type-symbol))
