@@ -99,10 +99,20 @@ for x in "R2.1.1/fixture/fixture.mm1 generate.py" "R2.4.1/host/ground.mm1 ground
 	(cd "work/$(dirname "$f")" && python3 -I -B "$py") >"$s/gen.mm1"
 	cmp -s "$s/gen.mm1" "$stage/$f" || fail "stage: $f is not $py's output"
 done
-# tags.mm1 is staged with its imports rewritten
+# tags.mm1 is staged with its imports rewritten by R2.3.2-hello's stage.py rule (canonical)
 gen work/R1.1.1 tags generate >"$s/tags.mm1"
 cmp -s <(grep -v '^import ' "$s/tags.mm1") <(grep -v '^import ' "$stage/R1.1.1/tags.mm1") || fail "stage: R1.1.1/tags.mm1 is not tags.py's output"
-echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1, widths.mm1, fixture.mm1, ground.mm1, sample.mm1 and tags.mm1 (imports aside) their generators' output"
+python3 -I -B -c '
+import os, re, sys
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+spec = spec_from_file_location("stage", "work/R2.3.2-hello/stage.py")
+stage = module_from_spec(spec)
+spec.loader.exec_module(stage)
+imports = lambda f, rule: [rule(stage.normalized(Path("R1.1.1") / i)) for i in re.findall(r"(?m)^import \"([^\"]+)\";", Path(f).read_text())]
+gen, staged = imports(sys.argv[1], stage.canonical), imports(sys.argv[2], lambda p: p)
+sys.exit(gen != staged or not gen)' "$s/tags.mm1" "$stage/R1.1.1/tags.mm1" || fail "stage: R1.1.1/tags.mm1 imports other files than tags.py's, as stage.py maps them"
+echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1, widths.mm1, fixture.mm1, ground.mm1, sample.mm1 and tags.mm1 (imports as stage.py maps them) their generators' output"
 
 # The transpiled files: remade byte for byte, with the committed counts
 mkdir "$s/main"
