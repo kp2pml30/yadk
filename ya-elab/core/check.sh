@@ -41,6 +41,15 @@ grep -c 'error\[' "$scratch/unit.out" | grep -qx 2 &&
 	[[ $code == 1 ]] || fail "core-unit: exit $code" "$(<"$scratch/unit.out")"
 echo "core-unit: 7 theorems, the 2 expected errors"
 
+# rejections: each bad declaration fails with its kind (core/reject.expect), the ok_* ones pass
+code=0
+"$lisp" ya-elab/core-reject.scm check >"$scratch/reject.out" 2>&1 || code=$?
+sed -n 's/^ya-elab\/core-reject.scm:[0-9]*: error\[\([a-z]*\)\] in \([A-Za-z0-9_]*\).*/\1 \2/p' "$scratch/reject.out" >"$scratch/reject.got"
+[[ $code == 1 ]] && diff ya-elab/core/reject.expect "$scratch/reject.got" >&2 &&
+	[[ $(grep -c . "$scratch/reject.got") == $(grep -c ': error\[' "$scratch/reject.out") ]] ||
+	fail "core-reject: exit $code" "$(<"$scratch/reject.out")"
+echo "core-reject: $(grep -c . ya-elab/core/reject.expect) declarations rejected with the expected kinds; $(sed -n 's/.*: \([0-9]*\) theorems elaborated.*/\1/p' "$scratch/reject.out") accepted"
+
 summary='ya-elab/peano-prop.scm: 320 theorems elaborated and replay-checked, 0 errors; proves the first 23 of 256 declarations of ../third-party/mm0/examples/peano.mm0; 7319 unification steps'
 run c --store c --emit "$scratch/c.proofs" --mmu third-party/mm0/examples/peano.mmu || fail "slice on the C store:" "$(<"$scratch/c.out")"
 [[ $(head -1 "$scratch/c.out") == "$summary" ]] || fail "slice on the C store:" "$(<"$scratch/c.out")"

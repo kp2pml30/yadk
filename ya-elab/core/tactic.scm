@@ -23,7 +23,7 @@
 
 (define-library (core tactic)
 	(import (owl toplevel) (ya store) (mm0 env) (mm0 lex) (mm0 math)
-		(core error) (core context) (core conv))
+		(core error) (core context) (core conv) (core replay))
 	(export
 		start-state state-get state-put
 		result-ok? result-value result-state ok fail
@@ -460,6 +460,9 @@
 					(call/cc
 						(λ (k)
 							(define ctx (state-get s 'ctx))
+							(define vars (ff-fold (λ (ff name bt) (put ff name (car bt))) empty (state-get s 'vars)))
+							(define (bound-var? x)
+								(and (symbol? x) (let ((b (get vars x #f))) (and b (eq? (binder-kind b) 'bound)))))
 							(define (closed s t path)
 								(lets ((e s (term-sexp s t)))
 									(if (has-meta? e)
@@ -476,8 +479,14 @@
 									((app)
 										(lets ((path (list-ref node 4))
 												(args s (fold-terms (λ (t s) (closed s t path)) (caddr node) s))
-												(ps s (fold-terms walk (cadddr node) s)))
-											(values (cons (cadr node) (cons args ps)) s)))
+												(binders (thm-args (ctx-thm ctx (cadr node))))
+												(bad (find (λ (bx) (and (eq? (binder-kind (car bx)) 'bound) (not (bound-var? (cdr bx))))) (zip cons binders args)))
+												(dv (dv-violation ctx vars binders args)))
+											(cond
+												(bad (k (fail-at s 'sort (msg "bound variable " (binder-name (car bad)) " of " (cadr node) " := " (math s (cdr bad)) ", not a bound variable") path)))
+												(dv (k (fail-at s 'dv (msg dv " in " (cadr node)) path))))
+											(lets ((ps s (fold-terms walk (cadddr node) s)))
+												(values (cons (cadr node) (cons args ps)) s))))
 									(else
 										(lets ((path (node-path (cadddr node)))
 												(et s (closed s (cadr node) path))

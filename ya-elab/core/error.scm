@@ -27,7 +27,8 @@
 				fuel      # unification ran out of fuel
 				unknown   # a theorem, hypothesis, variable or term not in scope
 				arity     # too many explicit arguments, or extra arguments without refine-extra-args
-				sort      # a term argument of the wrong sort
+				sort      # a term argument of the wrong sort, or not a variable for a bound binder
+				dv        # arguments that break a disjoint-variable condition of the theorem applied
 				goals     # goals left at the end of a declaration
 				unsolved  # a metavariable without a value at the end
 				syntax    # a malformed form or proof term

@@ -7,10 +7,45 @@
 
 (define-library (core replay)
 	(import (owl toplevel) (mm0 env) (core context) (core conv))
-	(export replay)
+	(export replay dv-violation)
 	(begin
 		(define (msg parts)
 			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
+
+		# the variables of e as mm0-c counts them in a proof: a bound variable itself, a regular one
+		# its dependencies, an application those of its arguments in regular positions; vars maps
+		# the declaration's variable names to binders
+		(define (expr-deps c vars e)
+			(if (symbol? e)
+				(let ((b (get vars e #f)))
+					(cond
+						((not b) '())
+						((eq? (binder-kind b) 'bound) (list e))
+						(else (binder-deps b))))
+				(let ((d (env-term (ctx-get c 'env) (car e))))
+					(fold
+						(λ (acc bx) (if (eq? (binder-kind (car bx)) 'bound) acc (union acc (expr-deps c vars (cdr bx)))))
+						'() (zip cons (term-args d) (cdr e))))))
+
+		# a message when args for binders break a disjointness condition, as mm0-c checks them: a
+		# bound binder's argument shares no variable with an earlier argument, a regular binder's with
+		# that of an earlier bound binder it does not depend on; else #false
+		(define (dv-violation c vars binders args)
+			(let loop ((bs binders) (as args) (seen '()))
+				(if (null? bs)
+					#f
+					(lets ((b (car bs)) (d (expr-deps c vars (car as)))
+							(clash (find
+									(λ (s)
+										(and
+											(or (eq? (binder-kind b) 'bound)
+												(and (eq? (binder-kind (car s)) 'bound) (not (memq (binder-name (car s)) (binder-deps b)))))
+											(pair? (intersect (caddr s) d))))
+									seen)))
+						(if clash
+							(msg (list "disjoint variables: " (binder-name b) " := " (car as) " and "
+								(binder-name (car clash)) " := " (cadr clash) " share " (car (intersect (caddr clash) d))))
+							(loop (cdr bs) (cdr as) (cons (list b (car as) d) seen)))))))
 
 		# #true when proof proves concl from the binders args and hypotheses hyps in context c,
 		# else a message
@@ -60,7 +95,9 @@
 														(if (not (eq? (sort-of x) (binder-sort b))) (fail "argument of the wrong sort to " (car p) ": " x))
 														(if (and (eq? (binder-kind b) 'bound) (not (bound-var? x))) (fail "not a bound variable to " (car p) ": " x))
 														(put sub (binder-name b) x)))
-												empty (zip cons (thm-args t) (cadr p)))))
+												empty (zip cons (thm-args t) (cadr p))))
+												(dv (dv-violation c vars (thm-args t) (cadr p))))
+										(if dv (fail dv " in " (car p)))
 										(for-each
 											(λ (hq)
 												(if (not (equal? (stmt (cdr hq)) (subst (cadr (car hq)) sub)))
