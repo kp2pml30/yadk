@@ -1,0 +1,12 @@
+# The corpus gates (ya-elab/corpus/check.sh): TASK, fast or all (run by default or with --all only),
+# how the task stages its tree (none: a copy of work/ as it is; snapshot, snapshot-r331: its
+# snapshot.py into a tree of its own; stage, stage-verify: its stage.py in that copy), the headline
+# .mm1 and the .mm0 the verdict joins, both in the staged tree
+R1.2.1 fast none R1.2.1/bytes.mm1 R1.2.1/bytes.mm0
+R2.1.1 fast snapshot R2.1.1/slice.mm1 R2.1.1/slice.mm0
+R2.2-zf.1a fast none R2.2-zf.1a/zf1a.mm1 R2.2-zf.1a/zf1a.mm0
+R2.3 fast none R2.3/yair/sum.mm1 R2.3/yair/sum.mm0
+R2.3.2-hello fast stage-verify R2.3.2-hello/verified.mm1 R2.3.2-hello/verified.mm0
+R2.4.1 fast none R2.4.1/examples/examples.mm1 R2.4.1/examples/examples.mm0
+R2.5.1 fast stage R2.5.1/quote/quote.mm1 R2.5.1/quote/quote.mm0
+R3.3.1 fast snapshot-r331 R3.3.1/r331.mm1 R3.3.1/r331.mm0
