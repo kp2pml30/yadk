@@ -54,11 +54,14 @@
 			(call/cc
 				(λ (k)
 					(define (fail . parts) (k (msg parts)))
-					# the sort of term e, which is well formed
+					# the sort of term e, checking it is well formed
 					(define (sort-of e)
-						(if (symbol? e)
-							(let ((b (get vars e #f)))
-								(if b (binder-sort b) (fail "unknown variable " e)))
+						(cond
+							((symbol? e)
+								(let ((b (get vars e #f)))
+									(if b (binder-sort b) (fail "unknown variable " e))))
+							((not (and (pair? e) (list? e) (symbol? (car e)))) (fail "not a term: " e))
+							(else
 							(let ((d (env-term (ctx-get c 'env) (car e))))
 								(if (not d) (fail "unknown term " (car e)))
 								(if (not (= (length (cdr e)) (length (term-args d)))) (fail "wrong arity in " e))
@@ -67,7 +70,7 @@
 										(if (not (eq? (sort-of (cdr bx)) (binder-sort (car bx)))) (fail "argument of the wrong sort in " e))
 										(if (and (eq? (binder-kind (car bx)) 'bound) (not (bound-var? (cdr bx)))) (fail "not a bound variable in " e)))
 									(zip cons (term-args d) (cdr e)))
-								(car (term-ret d)))))
+								(car (term-ret d))))))
 					(define (bound-var? x)
 						(and (symbol? x) (let ((b (get vars x #f))) (and b (eq? (binder-kind b) 'bound)))))
 					(define (stmt p)
@@ -75,8 +78,9 @@
 							((symbol? p)
 								(let ((h (assq p hyps)))
 									(if h (cadr h) (fail "unknown hypothesis " p))))
-							((not (pair? p)) (fail "not a proof: " p))
+							((not (and (pair? p) (list? p) (symbol? (car p)) (pair? (cdr p)))) (fail "not a proof: " p))
 							((eq? (car p) ':conv)
+								(if (not (= (length p) 4)) (fail "not a conversion proof: " p))
 								(lets ((e (list-ref p 1)) (q (list-ref p 3)) (s (conv-sides c (list-ref p 2))))
 									(sort-of e)
 									(cond
@@ -87,6 +91,7 @@
 							(else
 								(let ((t (ctx-thm c (car p))))
 									(if (not t) (fail "unknown theorem " (car p)))
+									(if (not (list? (cadr p))) (fail "not an argument list: " (cadr p)))
 									(if (not (= (length (cadr p)) (length (thm-args t)))) (fail "wrong number of arguments to " (car p)))
 									(if (not (= (length (cddr p)) (length (thm-hyps t)))) (fail "wrong number of hypotheses to " (car p)))
 									(let ((sub (fold

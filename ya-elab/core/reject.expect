@@ -2,3 +2,10 @@ dv dv_refine
 replay dv_forged
 dv same_refine
 replay same_forged
+replay short_conv
+replay no_arg_list
+replay number_arg
+replay number_proof
+replay improper
+replay short_unfold
+replay long_sym

@@ -37,5 +37,14 @@
 (theorem P ok_distinct ((bound x y nat)) #"~ eq x y" 'dist)
 (theorem P same_refine ((bound x nat)) #"~ eq x x" 'dist)
 (theorem P same_forged ((bound x nat)) #"~ eq x x" (forge '(dist (x x))))
+# malformed proof nodes are errors of their declaration, and the run goes on
+(theorem P short_conv ((a b wff)) #"a -> b -> a" (forge '(:conv a)))
+(theorem P no_arg_list ((a b wff)) #"a -> b -> a" (forge '(ax1 5)))
+(theorem P number_arg ((a b wff)) #"a -> b -> a" (forge '(ax1 (5 b))))
+(theorem P number_proof ((a b wff)) #"a -> b -> a" (forge 5))
+(theorem P improper ((a b wff)) #"a -> b -> a" (forge '(ax1 (a . b))))
+(theorem P short_unfold ((a b wff)) #"a -> b -> a" (forge '(:conv (im a (im b a)) (:unfold) (ax1 (a b)))))
+(theorem P long_sym ((a b wff)) #"a -> b -> a" (forge '(:conv (im a (im b a)) (:sym a b) (ax1 (a b)))))
+(theorem P ok_after ((a b wff)) #"a -> b -> a" (forge '(ax1 (a b))))
 
 (define main (proof-main P))
