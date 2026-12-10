@@ -3,8 +3,11 @@
 #include "fasl.h"
 
 #define CHUNK (8u << 20)
+enum { SYMBOL = 4, DISPATCH = 21, WIDE = 22, MAX_DEPTH = 128 };
 
-struct frame { word obj, field; };
+struct map_entry { word node; size_t order; uint depth; };
+struct map { struct map_entry *entries; size_t n, cap; };
+struct frame { word obj, field; struct map map; };
 struct entry { word obj, pos; };
 struct index {
    struct entry *tab;
@@ -93,14 +96,116 @@ static int record(struct index *idx, word obj) {
    return 1;
 }
 
-static int allocated(struct index *idx, word obj) {
-   word hdr = V(obj), n = rawp(hdr) ? payl_len(hdr) : objsize(hdr) - 1;
-   byte head[] = { rawp(hdr) ? 2 : 1, type(hdr) };
-   if (!append(head, sizeof head) || !number(n)) return 0;
+static int ff(uint t) { return t == TFFR || t == TFFB; }
+
+/* Node shapes are forgeable; a real red-black tree cannot have repeated nodes. */
+static int collect(struct map *m, word obj, word lo, word hi, uint level, uint depth) {
+   if (obj == IFALSE) return 1;
+   if (level > MAX_DEPTH || immediatep(obj) || !ff(type(V(obj))) ||
+       V(obj) != make_header(5, type(V(obj))) ||
+       (lo && prim_less(lo, G(obj, 2)) != ITRUE) || (hi && prim_less(G(obj, 2), hi) != ITRUE)) {
+      out.error = "cannot encode malformed map";
+      return 0;
+   }
+   if (m->n == m->cap) {
+      if (m->cap > SIZE_MAX / sizeof *m->entries / 2) return 0;
+      size_t cap = m->cap ? m->cap * 2 : 8;
+      struct map_entry *p = realloc(m->entries, cap * sizeof *p);
+      if (!p) return 0;
+      m->entries = p;
+      m->cap = cap;
+   }
+   m->entries[m->n] = (struct map_entry){ obj, m->n, depth };
+   m->n++;
+   return collect(m, G(obj, 1), lo, G(obj, 2), level + 1, depth) &&
+          collect(m, G(obj, 4), G(obj, 2), hi, level + 1, depth);
+}
+
+static int cmp(word a, word b) { return (a > b) - (a < b); }
+static int compare(word a, word b, uint depth);
+
+static int entry_order(const void *a, const void *b) {
+   const struct map_entry *x = a, *y = b;
+   int c = compare(G(x->node, 2), G(y->node, 2), x->depth);
+   if (!c) c = compare(G(x->node, 3), G(y->node, 3), x->depth);
+   return c ? c : cmp(x->order, y->order);
+}
+
+static int map_view(struct map *m, word obj, uint depth) {
+   int ok = collect(m, obj, 0, 0, 0, depth);
+   if (!ok && !out.error) out.error = "out of memory";
+   if (ok) qsort(m->entries, m->n, sizeof *m->entries, entry_order);
+   return ok && !out.error;
+}
+
+static word map_field(const struct map *m, word i) {
+   return G(m->entries[(i - 1) / 2].node, 2 + (i - 1) % 2);
+}
+
+static uint keytype(word h) {
+   uint t = type(h);
+   return t == DISPATCH || t == WIDE ? TSTRING : ff(t) ? TFFB : t;
+}
+
+static int compare(word a, word b, uint depth) {
+   if (a == b || out.error) return 0;
+   if (depth >= MAX_DEPTH) { out.error = "map key nesting too deep"; return 0; }
+   if (immediatep(a) || immediatep(b)) {
+      if (allocp(a) || allocp(b)) return allocp(a) ? 1 : -1;
+      int c = cmp(type(a), type(b));
+      return c ? c : cmp(immval(a), immval(b));
+   }
+   word x = V(a), y = V(b);
+   uint t = keytype(x);
+   int c = cmp(t, keytype(y));
+   if (c) return c;
+   if (t == TSTRING || t == SYMBOL) {
+      if (t == SYMBOL) {
+         if (x != make_header(2, SYMBOL) || y != x) { out.error = "malformed symbol"; return 0; }
+         a = G(a, 1); b = G(b, 1);
+      }
+      if (!fasl_string_order(a, b, &c)) out.error = "invalid map key string";
+      return c;
+   }
+   if (t == TFFB) {
+      struct map l = {0}, r = {0};
+      if (map_view(&l, a, depth + 1) && map_view(&r, b, depth + 1)) {
+         c = cmp(l.n, r.n);
+         for (size_t i = 1; !c && !out.error && i <= 2 * l.n; i++)
+            c = compare(map_field(&l, i), map_field(&r, i), depth + 1);
+      }
+      free(l.entries); free(r.entries);
+      return c;
+   }
+   if (rawp(x) != rawp(y)) return cmp(rawp(x), rawp(y));
+   if (rawp(x)) {
+      size_t n = payl_len(x), m = payl_len(y);
+      c = memcmp((word *)a + 1, (word *)b + 1, n < m ? n : m);
+      return c ? c : cmp(n, m);
+   }
+   c = cmp(objsize(x), objsize(y));
+   for (word i = 1; !c && !out.error && i < objsize(x); i++)
+      c = compare(G(a, i), G(b, i), depth + 1);
+   return c;
+}
+
+static word frame_field(struct frame *f, word i) {
+   return f->map.entries ? map_field(&f->map, i) : G(f->obj, i);
+}
+
+static int allocated(struct index *idx, struct frame *f) {
+   word obj = f->obj, hdr = V(obj), n = rawp(hdr) ? payl_len(hdr) : objsize(hdr) - 1;
+   if (f->map.entries) {
+      if (!append((byte[]){3}, 1) || !number(f->map.n)) return 0;
+      n = 2 * f->map.n;
+   } else {
+      byte head[] = { rawp(hdr) ? 2 : 1, type(hdr) };
+      if (!append(head, sizeof head) || !number(n)) return 0;
+   }
    if (rawp(hdr)) {
       if (!append((word *)obj + 1, n)) return 0;
    } else for (word i = 1; i <= n; i++) {
-      word x = G(obj, i);
+      word x = frame_field(f, i);
       if (!(immediatep(x) ? immediate(x) : number(idx->count - slot(idx, x)->pos)))
          return 0;
    }
@@ -116,6 +221,38 @@ static const char *refusal(word obj) {
    }
 }
 
+static size_t branch_path(word obj, word node, word *p) {
+   size_t n = 0;
+   while (obj != node) {
+      word i = prim_less(G(node, 2), G(obj, 2)) == ITRUE ? 1 : 4;
+      p[n++] = i;
+      obj = G(obj, i);
+   }
+   return n;
+}
+
+static void save_path(struct frame *stack, size_t depth) {
+   size_t cap = depth;
+   for (size_t i = 0; i < depth; i++) if (stack[i].map.entries) {
+      if (cap > SIZE_MAX - MAX_DEPTH) goto oom;
+      cap += MAX_DEPTH;
+   }
+   if (cap > SIZE_MAX / sizeof *out.path || !(out.path = malloc(cap * sizeof *out.path))) goto oom;
+   for (size_t i = 0; i < depth; i++) {
+      struct frame *f = stack + i;
+      word k = f->field;
+      if (f->map.entries) {
+         word node = f->map.entries[(k - 1) / 2].node;
+         out.depth += branch_path(f->obj, node, out.path + out.depth);
+         k = 2 + (k - 1) % 2;
+      }
+      out.path[out.depth++] = k;
+   }
+   return;
+oom:
+   out.error = "out of memory";
+}
+
 static int encode(word obj) {
    struct index idx = {0};
    struct frame *stack = NULL;
@@ -124,15 +261,7 @@ static int encode(word obj) {
    for (;;) {
       out.error = refusal(obj);
       if (out.error) {
-         if (depth) {
-            out.path = malloc(depth * sizeof *out.path);
-            if (!out.path) {
-               out.error = "out of memory";
-               break;
-            }
-            for (size_t i = 0; i < depth; i++) out.path[i] = stack[i].field;
-            out.depth = depth;
-         }
+         if (depth) save_path(stack, depth);
          break;
       }
       if (immediatep(obj)) {
@@ -148,16 +277,20 @@ static int encode(word obj) {
             if (!p) break;
             stack = p;
          }
-         stack[depth++] = (struct frame){ obj, 0 };
+         struct frame *f = &stack[depth++];
+         *f = (struct frame){ .obj = obj };
+         if (ff(type(V(obj))) && !map_view(&f->map, obj, 0)) goto done;
       }
       while (depth) {
          struct frame *f = &stack[depth - 1];
          word hdr = V(f->obj);
-         if (!rawp(hdr) && ++f->field < objsize(hdr)) {
-            obj = G(f->obj, f->field);
+         word n = f->map.entries ? 2 * f->map.n : objsize(hdr) - 1;
+         if (!rawp(hdr) && ++f->field <= n) {
+            obj = frame_field(f, f->field);
             break;
          }
-         if (!allocated(&idx, f->obj)) goto done;
+         if (!allocated(&idx, f)) goto done;
+         free(f->map.entries);
          depth--;
       }
       if (!depth) {
@@ -166,6 +299,7 @@ static int encode(word obj) {
       }
    }
 done:
+   while (depth) free(stack[--depth].map.entries);
    free(stack);
    free(idx.tab);
    return ok;
