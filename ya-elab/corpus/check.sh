@@ -197,7 +197,7 @@ for t in "${tasks[@]}"; do
 	((code == 255)) || fail "$t: negative statement: mm0-c exit $code, not 255"
 	printf '%s: OK; %s; %s; transpile %s s, ya-elab %s s, verdict %s s, mm0-rs compile %s s\n' "$t" \
 		"$(grep -oE '[0-9]+ theorems elaborated|[0-9]+ theorems from the cache' "$o/elab.out" | paste -sd, | sed 's/,/, /')" \
-		"$(cat "$o/cache.out" 2>/dev/null || echo 'no cache')" \
+		"$(head -1 "$o/cache.out" 2>/dev/null || echo 'no cache')" \
 		"$(awk '$1 == "transpile" { print $2 }' "$s/T.time")" "$(awk '$1 == "ya-elab" { print $2 }' "$s/T.time")" \
 		"$(awk '$1 == "verdict" { print $2 }' "$s/T.time")" "$(awk '$1 == "mm0-rs" { print $2 }' "$s/T.time")"
 	echo "$t: negative proof $name rejected by ya-elab ($(grep -o "error\[[a-z-]*\] in $name" "$bad/elab.out" | grep -v -m1 statement)), negative statement rejected by mm0-c (exit 255)"
