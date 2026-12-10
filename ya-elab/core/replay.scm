@@ -47,10 +47,12 @@
 								(binder-name (car clash)) " := " (cadr clash) " share " (car (intersect (caddr clash) d))))
 							(loop (cdr bs) (cdr as) (cons (list b (car as) d) seen)))))))
 
-		# #true when proof proves concl from the binders args and hypotheses hyps in context c,
-		# else a message
-		(define (replay c args hyps concl proof)
-			(define vars (fold (λ (ff b) (put ff (binder-name b) b)) empty args))
+		# #true when proof proves concl from the binders args and hypotheses hyps in context c, with
+		# the dummies ((NAME SORT) ...) as more bound variables, else a message
+		(define (replay c args hyps concl dummies proof)
+			(define all-vars (append args (map (λ (x) (list 'bound (car x) (cadr x) '())) dummies)))
+			(define vars (fold (λ (ff b) (put ff (binder-name b) b)) empty all-vars))
+			(define (dummy? v s) (let ((b (get vars v #f))) (and b (eq? (binder-kind b) 'bound) (eq? (binder-sort b) s))))
 			(call/cc
 				(λ (k)
 					(define (fail . parts) (k (msg parts)))
@@ -81,7 +83,7 @@
 							((not (and (pair? p) (list? p) (symbol? (car p)) (pair? (cdr p)))) (fail "not a proof: " p))
 							((eq? (car p) ':conv)
 								(if (not (= (length p) 4)) (fail "not a conversion proof: " p))
-								(lets ((e (list-ref p 1)) (q (list-ref p 3)) (s (conv-sides c (list-ref p 2))))
+								(lets ((e (list-ref p 1)) (q (list-ref p 3)) (s (conv-sides c (list-ref p 2) dummy?)))
 									(sort-of e)
 									(cond
 										((string? s) (fail s))
@@ -109,5 +111,11 @@
 													(fail "hypothesis " (car (car hq)) " of " (car p) " does not match")))
 											(zip cons (thm-hyps t) (cddr p)))
 										(subst (thm-concl t) sub))))))
+					(let loop ((bs all-vars) (seen empty))
+						(cond
+							((null? bs) #t)
+							((get seen (binder-name (car bs)) #f) (fail "2 variables named " (binder-name (car bs))))
+							((not (env-sort (ctx-get c 'env) (binder-sort (car bs)))) (fail "a dummy of an unknown sort: " (binder-name (car bs))))
+							(else (loop (cdr bs) (put seen (binder-name (car bs)) #t)))))
 					(let ((s (stmt proof)))
 						(if (equal? s concl) #t (fail "the proof proves " s))))))))

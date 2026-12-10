@@ -69,6 +69,7 @@
 (theorem P sort_arg ((bound x nat) (a b wff)) #"a -> b -> a" (forge '(ax1 (x b))))
 (theorem P bound_term ((bound y nat)) #"~ eq z y" (forge '(dist ((z) y))))
 (theorem P bound_regular ((n nat) (bound y nat)) #"~ eq n y" (forge '(dist (n y))))
+# at a bound binder a name is a variable, as in mm0-rs: z is a new dummy, not the term z
 (theorem P bound_refine ((bound y nat)) #"~ eq z y" '(! dist z y))
 (theorem P bound_meta ((bound y nat)) #"~ eq z y" 'dist)
 # hypotheses

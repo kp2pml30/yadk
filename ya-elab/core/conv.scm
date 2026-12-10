@@ -1,9 +1,10 @@
 # Conversions on S-expression terms, no store: the store unfolds silently, so the conversions of an
 # elaborated proof are rebuilt here once its metavariables are resolved (ELABORATOR.md ER2).
 # A conversion has MMU's shape: a term (reflexive, or congruence through its arguments),
-# (:sym C), or (:unfold D ARGS () C) where D ARGS unfolds to the left side of C. conversion
-# follows mm0-rs's unify: the later declared side unfolds first, a definition unfolds before a term
-# constant, and an app of a definition unfolds on the right as (:sym (:unfold ...)).
+# (:sym C), or (:unfold D ARGS DUMMIES C) where D ARGS, its dummies named DUMMIES, unfolds to the
+# left side of C. conversion follows mm0-rs's unify: the later declared side unfolds first, a
+# definition unfolds before a term constant, and an app of a definition unfolds on the right as
+# (:sym (:unfold ...)); the dummies of an unfolding are placeholders ?%N until they meet a variable.
 # locate-clash follows the store's unify instead (ya/store.scm), with ?i symbols as metavariables,
 # to say where 2 statements part: paths of argument indices, (unfold D) entering an unfolding
 
@@ -17,60 +18,110 @@
 				(get sub e e)
 				(cons (car e) (map (λ (x) (subst x sub)) (cdr e)))))
 
-		# the value of the definition at the head of app e with its arguments, or #false
+		# the value of definition name at args, its dummies named dums, or #false
+		(define (unfold-at c name args dums)
+			(let ((d (ctx-def c name)))
+				(and d (cadr d) (= (length args) (length (car d))) (= (length dums) (length (caddr d)))
+					(subst (cadr d)
+						(fold (λ (sub nx) (put sub (car nx) (cdr nx)))
+							empty
+							(zip cons (append (map binder-name (car d)) (map car (caddr d))) (append args dums)))))))
+
+		# the value of the definition at the head of app e with its arguments, its dummies ?dN, or #false
 		(define (unfold-app c e)
 			(let ((d (and (pair? e) (ctx-def c (car e)))))
 				(and d (cadr d)
-					(subst (cadr d)
-						(fold (λ (sub bx) (put sub (binder-name (car bx)) (cdr bx))) empty (zip cons (car d) (cdr e)))))))
+					(unfold-at c (car e) (cdr e)
+						(map (λ (x) (string->symbol (string-append "?d" (symbol->string (car x))))) (caddr d))))))
 
 		(define (unfoldable? c e) (and (pair? e) (let ((d (ctx-def c (car e)))) (and d (cadr d)))))
 
-		# a conversion e1 = e2, #false when they are equal, or 'fail
-		(define (conversion c e1 e2)
-			(define (unfold e other)
-				(let* ((u (unfold-app c e)) (inner (conversion c u other)))
-					(if (eq? inner 'fail) 'fail (list ':unfold (car e) (cdr e) '() (or inner u)))))
-			(define (sym x) (if (eq? x 'fail) 'fail (list ':sym x)))
-			(cond
-				((equal? e1 e2) #f)
-				((or (symbol? e1) (symbol? e2)) 'fail)
-				((eq? (car e1) (car e2))
-					(if (not (= (length e1) (length e2)))
-						'fail
-						(let loop ((as (cdr e1)) (bs (cdr e2)) (out '()) (any #f))
-							(if (null? as)
-								(and any (cons (car e1) (reverse out)))
-								(let ((x (conversion c (car as) (car bs))))
-									(if (eq? x 'fail) 'fail (loop (cdr as) (cdr bs) (cons (or x (car as)) out) (or any x))))))))
-				(else
-					(let ((d1 (unfoldable? c e1)) (d2 (unfoldable? c e2)))
-						(cond
-							((and d2 (< (ctx-head c (car e1)) (ctx-head c (car e2)))) (sym (unfold e2 e1)))
-							(d1 (unfold e1 e2))
-							(d2 (sym (unfold e2 e1)))
-							(else 'fail))))))
+		(define (placeholder? x)
+			(and (symbol? x)
+				(let ((s (symbol->string x)))
+					(and (> (string-length s) 2) (eq? (string-ref s 0) #\?) (eq? (string-ref s 1) #\%)))))
 
-		# (lhs . rhs) of conversion x, or a string saying what is wrong
-		(define (conv-sides c x)
+		# a conversion e1 = e2: 'fail, or (CONV . LEFT) with CONV #false when they are equal; the
+		# dummies of unfoldings take the variables they meet, LEFT are those that met none, as
+		# (PLACEHOLDER SORT), still in CONV
+		(define (conversion c e1 e2)
+			# st: (BINDS N SORTS), BINDS placeholder → term
+			(define (deref x st)
+				(let ((b (and (placeholder? x) (get (car st) x #f))))
+					(if b (deref b st) x)))
+			(define (bind p x st) (list (put (car st) p x) (cadr st) (caddr st)))
+			(call/cc
+				(λ (k)
+					(define (walk e1 e2 st)
+						(let ((e1 (deref e1 st)) (e2 (deref e2 st)))
+							(cond
+								((equal? e1 e2) (values #f st))
+								((placeholder? e1) (values #f (bind e1 e2 st)))
+								((placeholder? e2) (values #f (bind e2 e1 st)))
+								((or (symbol? e1) (symbol? e2)) (k 'fail))
+								((eq? (car e1) (car e2))
+									(if (not (= (length e1) (length e2)))
+										(k 'fail)
+										(let loop ((as (cdr e1)) (bs (cdr e2)) (out '()) (any #f) (st st))
+											(if (null? as)
+												(values (and any (cons (car e1) (reverse out))) st)
+												(lets ((x st (walk (car as) (car bs) st)))
+													(loop (cdr as) (cdr bs) (cons (or x (car as)) out) (or any x) st))))))
+								(else
+									(let ((d1 (unfoldable? c e1)) (d2 (unfoldable? c e2)))
+										(cond
+											((and d2 (< (ctx-head c (car e1)) (ctx-head c (car e2))))
+												(lets ((x st (unfold e2 e1 st))) (values (list ':sym x) st)))
+											(d1 (unfold e1 e2 st))
+											(d2 (lets ((x st (unfold e2 e1 st))) (values (list ':sym x) st)))
+											(else (k 'fail))))))))
+					(define (unfold e other st)
+						(lets ((dummies (caddr (ctx-def c (car e))))
+								(n (cadr st))
+								(dums (map (λ (i) (string->symbol (string-append "?%" (number->string (+ n i) 10)))) (iota 0 1 (length dummies))))
+								(st (list (car st) (+ n (length dums))
+										(fold (λ (s px) (put s (car px) (cdr px))) (caddr st) (zip cons dums (map cadr dummies)))))
+								(u (unfold-at c (car e) (cdr e) dums))
+								(inner st (walk u other st)))
+							(values (list ':unfold (car e) (cdr e) dums (or inner u)) st)))
+					(lets ((x st (walk e1 e2 (list empty 0 empty))))
+						(define (zonk x)
+							(cond
+								((placeholder? x) (let ((y (deref x st))) (if (eq? y x) x (zonk y))))
+								((pair? x) (map zonk x))
+								(else x)))
+						(define (left x acc)
+							(cond
+								((placeholder? x) (if (assq x acc) acc (cons (list x (get (caddr st) x #f)) acc)))
+								((pair? x) (fold (λ (acc y) (left y acc)) acc x))
+								(else acc)))
+						(let ((x (zonk x)))
+							(cons x (reverse (left x '()))))))))
+
+		# (lhs . rhs) of conversion x, or a string saying what is wrong; dummy? says whether a
+		# variable may be the dummy of an unfolding at the given sort
+		(define (conv-sides c x dummy?)
 			(cond
 				((symbol? x) (cons x x))
 				((not (and (pair? x) (list? x) (symbol? (car x)))) "not a conversion")
 				((eq? (car x) ':sym)
 					(if (= (length x) 2)
-						(let ((s (conv-sides c (cadr x)))) (if (string? s) s (cons (cdr s) (car s))))
+						(let ((s (conv-sides c (cadr x) dummy?))) (if (string? s) s (cons (cdr s) (car s))))
 						"not a conversion"))
 				((eq? (car x) ':unfold)
-					(lets ((ok (and (= (length x) 5) (symbol? (list-ref x 1)) (list? (list-ref x 2))))
-							(d (and ok (list-ref x 1))) (args (and ok (list-ref x 2)))
+					(lets ((ok (and (= (length x) 5) (symbol? (list-ref x 1)) (list? (list-ref x 2)) (list? (list-ref x 3))))
+							(d (and ok (list-ref x 1))) (args (and ok (list-ref x 2))) (dums (and ok (list-ref x 3)))
 							(def (and ok (ctx-def c d)))
 							(lhs (cons d args))
-							(u (and def (= (length args) (length (car def))) (unfold-app c lhs)))
-							(s (and u (conv-sides c (list-ref x 4)))))
+							(u (and def (unfold-at c d args dums)))
+							(s (and u (conv-sides c (list-ref x 4) dummy?))))
 						(cond
 							((not ok) "not a conversion")
-							((not (null? (list-ref x 3))) "an unfolding with dummies")
-							((not u) (string-append "no definition to unfold at these arguments: " (symbol->string d)))
+							((not u) (string-append "no definition to unfold at these arguments and dummies: " (symbol->string d)))
+							((not (all (λ (vs) (and (symbol? (car vs)) (dummy? (car vs) (cdr vs)))) (zip cons dums (map cadr (caddr def)))))
+								(string-append "a dummy of " (symbol->string d) " that is not a bound variable of its sort"))
+							((not (= (length dums) (length (fold (λ (acc v) (if (memq v acc) acc (cons v acc))) '() dums))))
+								(string-append "the same variable for 2 dummies of " (symbol->string d)))
 							((string? s) s)
 							((not (equal? (car s) u)) (string-append "a wrong unfolding of " (symbol->string d)))
 							(else (cons lhs (cdr s))))))
@@ -78,7 +129,7 @@
 					(let loop ((xs (cdr x)) (ls '()) (rs '()))
 						(if (null? xs)
 							(cons (cons (car x) (reverse ls)) (cons (car x) (reverse rs)))
-							(let ((s (conv-sides c (car xs))))
+							(let ((s (conv-sides c (car xs) dummy?)))
 								(if (string? s) s (loop (cdr xs) (cons (car s) ls) (cons (cdr s) rs)))))))))
 
 		(define (rank c e)

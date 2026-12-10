@@ -17,7 +17,7 @@ replay sym_refl
 replay sort_arg
 replay bound_term
 replay bound_regular
-sort bound_refine
+unify bound_refine
 sort bound_meta
 replay hyp_wrong
 replay hyp_missing

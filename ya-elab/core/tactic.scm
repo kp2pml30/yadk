@@ -28,7 +28,7 @@
 		start-state state-get state-put
 		result-ok? result-value result-state ok fail
 		tac-return tac-bind tac-then tac-orelse tac-fail
-		focus traced get-goals have refine by
+		focus traced get-goals have refine by metas-to-dummies
 		extract term-sexp)
 	(begin
 		(define (state-get s k) (get s k #f))
@@ -66,7 +66,7 @@
 						(cons 'assigned empty) (cons 'haves empty)
 						(cons 'msorts empty) (cons 'named empty) (cons 'mnames empty)
 						(cons 'trace '()) (cons 'extra extra) (cons 'steps0 steps0)
-						(cons 'proof #f) (cons 'goal cterm)))))
+						(cons 'proof #f) (cons 'goal cterm) (cons 'dummies '())))))
 
 		# term t resolved, as an S-expression
 		(define (term-sexp s t)
@@ -172,6 +172,59 @@
 
 		(define (named-symbol? x) (and (meta-symbol? x) (not (eq? x '?))))
 
+		# a new dummy variable of the declaration: (values term s), a bound variable after the binders
+		(define (new-dummy s name sort)
+			(lets ((S (state-get s 'S)) (names (state-get s 'names))
+					(t st ((store-lvar S) (state-get s 'st) (length names)))
+					(b (list 'bound name sort '())))
+				(values t
+					(pipe (with-st s st)
+						(put 'names (append names (list name)))
+						(put 'vars (put (state-get s 'vars) name (cons b t)))
+						(put 'dummies (append (state-get s 'dummies) (list (list name sort))))))))
+
+		# auxN, the first N from 1 that names no variable
+		(define (fresh-name s)
+			(let loop ((n 1))
+				(let ((x (string->symbol (string-append "aux" (number->string n 10)))))
+					(if (get (state-get s 'vars) x #f) (loop (+ n 1)) x))))
+
+		# every metavariable the proof so far mentions and the store has not bound becomes a new
+		# dummy auxN of its sort, in the order they were made (MM1's fresh): ok, or fail when a sort is
+		# not known
+		(define (metas-to-dummies s)
+			(define S (state-get s 'S))
+			(define ctx (state-get s 'ctx))
+			(define env (env-of s))
+			# found: meta index → (META . SORT)
+			(define (term t sort found s)
+				(lets ((t ((store-deref S) (state-get s 'st) t)) (kind x args ((store-view S) (state-get s 'st) t)))
+					(case kind
+						((meta) (if (get found x #f) found (put found x (cons t (or (get (state-get s 'msorts) t #f) sort)))))
+						((app)
+							(let ((d (env-term env (ctx-name ctx x))))
+								(fold (λ (found bx) (term (cdr bx) (binder-sort (car bx)) found s)) found (zip cons (term-args d) args))))
+						(else found))))
+			(define (node n found)
+				(case (car n)
+					((goal) (let ((p (get (state-get s 'assigned) (cadr n) #f))) (if p (node p found) found)))
+					((app)
+						(let ((t (ctx-thm ctx (cadr n))))
+							(fold (λ (found p) (node p found))
+								(fold (λ (found bx) (term (cdr bx) (binder-sort (car bx)) found s)) found (zip cons (thm-args t) (caddr n)))
+								(cadddr n))))
+					((conv) (node (cadddr n) (term (caddr n) #f (term (cadr n) #f found s) s)))
+					((hyp) (let ((id (get (state-get s 'haves) (cadr n) #f))) (if id (node (list 'goal id) found) found)))
+					(else found)))
+			(let loop ((ms (map cdr (sort (λ (a b) (< (car a) (car b))) (ff->list (node (list 'goal 0) empty))))) (s s))
+				(cond
+					((null? ms) (ok #t s))
+					((not (cdr (car ms))) (fail-at s 'unsolved "a metavariable of an unknown sort is left" #f))
+					(else
+						(lets ((t s (new-dummy s (fresh-name s) (cdr (car ms))))
+								(r st ((store-unify S) (state-get s 'st) (car (car ms)) t)))
+							(loop (cdr ms) (with-st s st)))))))
+
 		# math string → (EXPR . SORT) or a message
 		(define (parse-formula s text)
 			(lets ((bv (string->bytes text)) (bv (list->bytevector bv))
@@ -206,14 +259,16 @@
 							((not m) (lets ((m s (new-meta s sort pre))) (ok m s)))
 							((eq? (get (state-get s 'msorts) m #f) sort) (ok m s))
 							(else (fail-at s 'sort (msg pre " has sort " (get (state-get s 'msorts) m #f) ", not " sort) path)))))
+				# a name that is no variable is a new dummy of the sort asked for, as in mm0-rs, where a
+				# bound position does not look at terms
+				((and (symbol? pre) (not (var-sort pre))
+						(or bound (not (and (env-term (env-of s) pre) (null? (term-args (env-term (env-of s) pre)))))))
+					(lets ((t s (new-dummy s pre sort))) (ok t s)))
 				((and bound (not (and (symbol? pre) (let ((v (get (state-get s 'vars) pre #f))) (and v (eq? (binder-kind (car v)) 'bound))))))
 					(fail-at s 'sort (msg "expected a bound variable of sort " sort) path))
 				((symbol? pre)
 					(let ((vs (var-sort pre)))
-						(cond
-							(vs (sorted pre vs s))
-							((and (env-term (env-of s) pre) (null? (term-args (env-term (env-of s) pre)))) (elab-term (list pre) sort bound path s))
-							(else (fail-at s 'unknown (msg "unknown variable or term " pre) path)))))
+						(if vs (sorted pre vs s) (elab-term (list pre) sort bound path s))))
 				((string? pre)
 					(let ((r (parse-formula s pre)))
 						(if (string? r)
@@ -373,7 +428,18 @@
 			(proof pre tgt path virtual s))
 
 		# refine pre against the first goal; the goals it leaves come first
-		(define (refine pre)
+		# MM1's (f x @ g y) is (f x (g y)); transpiled proofs keep the @ their source wrote
+		(define (at-desugar pre)
+			(if (not (and (pair? pre) (list? pre)))
+				pre
+				(let loop ((xs pre) (out '()))
+					(cond
+						((null? xs) (reverse out))
+						((and (eq? (car xs) '@) (pair? (cdr xs))) (reverse (cons (at-desugar (cdr xs)) out)))
+						(else (loop (cdr xs) (cons (at-desugar (car xs)) out)))))))
+
+		(define (refine pre0)
+			(define pre (at-desugar pre0))
 			(traced (list 'refine (elide 'term pre))
 				(λ (s)
 					(let ((goals (state-get s 'goals)))
@@ -492,10 +558,14 @@
 												(et s (closed s (cadr node) path))
 												(ey s (closed s (caddr node) path))
 												(p s (walk (cadddr node) s))
-												(c (conversion ctx et ey)))
-											(cond
-												((eq? c 'fail)
-													(k (fail-at s 'replay (msg "no conversion from " (math s et) " to " (math s ey)) path)))
-												(c (values (list ':conv et c p) s))
-												(else (values p s)))))))
+												(r (conversion ctx et ey)))
+											(if (eq? r 'fail)
+												(k (fail-at s 'replay (msg "no conversion from " (math s et) " to " (math s ey)) path)))
+											# dummies of unfoldings that met no variable become dummies of the declaration
+											(lets ((c s (let loop ((left (cdr r)) (sub empty) (s s))
+															(if (null? left)
+																(values (and (car r) (let rename ((x (car r))) (cond ((symbol? x) (get sub x x)) ((pair? x) (map rename x)) (else x)))) s)
+																(lets ((name (fresh-name s)) (t s (new-dummy s name (cadr (car left)))))
+																	(loop (cdr left) (put sub (car (car left)) name) s))))))
+												(values (if c (list ':conv et c p) p) s))))))
 							(lets ((p s (walk (list 'goal 0) s))) (ok p s)))))))))

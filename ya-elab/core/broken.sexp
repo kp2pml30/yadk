@@ -15,8 +15,8 @@
 (variant extra-argument (theorem mpi) (proof (mpd (a1i h1) h2 h2)) (extra-args #false) (expect arity (3)))
 # no such theorem
 (variant unknown-name (theorem mpi) (proof (mpd (a1x h1) h2)) (expect unknown (1 0)))
-# a variable that is not a binder of the theorem, given to !
-(variant unknown-variable (theorem id) (proof (mpd (! ax_1 _ z) ax_1)) (expect unknown (1 3)))
+# a term the environment does not have, given to !; a bare unknown name would be a new dummy, as in mm0-rs
+(variant unknown-term (theorem id) (proof (mpd (! ax_1 _ (zz a)) ax_1)) (expect unknown (1 3 0)))
 # the statement changed to a -> b: the proof no longer fits, deep inside
 (variant wrong-statement (theorem syl) (statement "a -> b") (expect unify (2 1)))
 # a public theorem whose statement differs from the .mm0
