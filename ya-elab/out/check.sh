@@ -18,6 +18,7 @@ if [[ -z ${IN_NIX_SHELL:-} ]]; then
 fi
 
 [[ -e third-party/mm0/examples/peano.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
+bash tools/pins.sh
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 lisp=$package/bin/ya-lisp
 rs=$PWD/tools/bin/mm0-rs
@@ -59,6 +60,12 @@ mutate() {
 }
 
 size() { stat -c %s "$1"; }
+
+# mm0-c and mm0-rs are pinned: a lock naming another mm0-c build fails
+sed 's|^mm0-c [0-9a-z]\{32\}|mm0-c 00000000000000000000000000000000|' tools/pins.lock >"$s/pins.lock"
+! cmp -s tools/pins.lock "$s/pins.lock" || fail "pins: mm0-c not found in tools/pins.lock"
+! bash tools/pins.sh --lock "$s/pins.lock" 2>/dev/null || fail "pins: a lock with another mm0-c passes"
+echo "pins: mm0-c and mm0-rs as tools/pins.lock pins them; a lock with another mm0-c fails"
 
 bash ya-elab/out/freeze.sh
 
@@ -110,11 +117,12 @@ echo "peano.mmu: written back as $(size "$s/peano.mmu") bytes, accepted by mm0-c
 # This checks the printer and the reader against each other and the round trip, not the statements
 lemmas=ya-elab/out/frozen/lemmas.mmu
 "$lisp" ya-elab/mmu-tool.scm $lemmas --mm0 "$s/lemmas.mm0" >/dev/null
-judge $lemmas "$s/lemmas.mm0" || fail "lemmas: mm0-c does not accept mm0-rs's own MMU against the interface ($?)" "$(cat ya-elab/out/frozen/lemmas.*.log)"
+# judged from a copy: judge writes next to the MMU, and the frozen directory is shared by runs
+cp $lemmas "$s/lemmas-rs.mmu"
+judge "$s/lemmas-rs.mmu" "$s/lemmas.mm0" || fail "lemmas: mm0-c does not accept mm0-rs's own MMU against the interface ($?)" "$(cat "$s"/lemmas-rs.*.log)"
 timed "lemmas.mmu, read" "$lisp" ya-elab/mmu-tool.scm $lemmas --check "$s/lemmas.mm0" >"$s/lemmas.out" || fail "lemmas:" "$(<"$s/lemmas.out")"
 timed "lemmas.mmu, read and written" "$lisp" ya-elab/mmu-tool.scm $lemmas --check "$s/lemmas.mm0" --out "$s/lemmas.mmu" >/dev/null
 judge "$s/lemmas.mmu" "$s/lemmas.mm0" || fail "lemmas: mm0-c does not accept the output ($?)" "$(cat "$s"/lemmas.*.log)"
-rm -f ya-elab/out/frozen/lemmas.mmb ya-elab/out/frozen/lemmas.*.log
 echo "$(head -1 "$s/lemmas.out")"
 echo "lemmas: written back as $(size "$s/lemmas.mmu") bytes, accepted by mm0-c against the $(size "$s/lemmas.mm0")-byte interface printed from it (consistency, not a statement match)"
 

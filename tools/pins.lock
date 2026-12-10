@@ -1,0 +1,3 @@
+# tools/pins.sh: per tool the store path the flake builds it at
+mm0-c vhvw024ma21qcjlxvhchx7pvcr4g4vc2-mm0-c-0d414c0/bin/mm0-c
+mm0-rs 87kc3gmnvlycpad9rhypwbvlmnkib9bf-mm0-rs-0d414c0/bin/mm0-rs

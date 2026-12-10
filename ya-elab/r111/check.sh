@@ -20,6 +20,7 @@ if [[ -z ${IN_NIX_SHELL:-} ]]; then
 fi
 
 [[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
+bash tools/pins.sh
 lisp=$(nix build --no-link --print-out-paths .#ya-lisp)/bin/ya-lisp
 transpile=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
 rs=$PWD/tools/bin/mm0-rs
