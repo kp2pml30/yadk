@@ -7,7 +7,8 @@
 # - scope: a unit is elaborated against its imports only: b's proof names a dummy foo, which c, a
 #   sibling b does not import, declares as a term. root.mm1 (c, b) with no cache, on a fresh cache,
 #   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU; also when the
-#   entries it hit are removed from the cache once it is prepared
+#   entries it hit are removed from the cache once it is prepared. Over its size, a publish removes
+#   the least recently hit entries
 # - cache keys: the run's --store and --fuel and the contents of the frozen files a unit reads change
 #   its key
 set -euo pipefail
@@ -78,6 +79,20 @@ prove "$s/gone" $r/scope root "$s/cache3" find "$s/cache3" -name '*.mm[u0]' -del
 grep -qx 'cache: 3 hits, 1 misses, 0 entries that did not match their sum made again' "$s/gone/root.cache" && cmp "$s/cold/root.mmu" "$s/gone/root.mmu" ||
 	fail "cache: a run whose entries were removed after prepare" "$(<"$s/gone/root.cache")"
 echo "cache: a run whose hit entries are removed from the cache after prepare reads its own links, the same MMU"
+# over its size, a publish removes the least recently hit entries: 3 of 400 KiB in a cache of 1 MiB
+mkdir -p "$s/lru/cache" "$s/lru/new"
+for k in old mid hit; do
+	head -c 409600 /dev/zero >"$s/lru/cache/$k.mmu"
+	: >"$s/lru/cache/$k.mm0"
+	(cd "$s/lru/cache" && sha256sum "$k.mmu" "$k.mm0" >"$k.sum")
+done
+touch -d '3 days ago' "$s/lru/cache/old.sum" "$s/lru/cache/hit.sum"
+touch -d '2 days ago' "$s/lru/cache/mid.sum"
+touch -c "$s/lru/cache/hit.sum"
+YA_ELAB_CACHE_MIB=1 bash ya-elab/cache.sh publish "$s/lru/new" "$s/lru/cache"
+[[ $(cd "$s/lru/cache" && ls) == "$(printf '%s\n' hit.mm0 hit.mmu hit.sum mid.mm0 mid.mmu mid.sum)" ]] ||
+	fail "cache: the sweep kept" "$(ls "$s/lru/cache")"
+echo "cache: over its size, a publish removes the least recently hit entries"
 
 # Cache keys: a unit reading a frozen library, keyed with the run's check arguments
 mkdir -p "$s/keys/t"

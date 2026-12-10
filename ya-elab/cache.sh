@@ -12,8 +12,9 @@
 #     is a miss, made again. CHECK-ARG are the run's ya-elab check arguments; ROOT holds its proof file
 #   ya-elab/cache.sh publish NEW CACHE
 #     the entries of NEW summed and moved into CACHE, each file by a rename, the sum last; publish
-#     after the verdict. Nothing removes an entry while gates run; a running gate reads its own
-#     links, which a later rename does not change
+#     after the verdict. Then the least recently hit or published entries are removed while CACHE
+#     holds more than $YA_ELAB_CACHE_MIB MiB (default 4096): a running gate reads its own links,
+#     which a rename or a removal in CACHE does not change
 # CACHE is $YA_ELAB_CACHE, else $XDG_CACHE_HOME/ya-elab
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -126,6 +127,20 @@ publish() {
 			mv -f -- "$cache/.$k.$x.$$" "$cache/$k.$x"
 		done
 	done
+	sweep "$cache"
+}
+
+# the least recently hit or published entries (by their sums' times) removed, down to 90 % of the
+# size, while the cache is over it
+sweep() {
+	local cache=$1 max=$((${YA_ELAB_CACHE_MIB:-4096} * 1024)) total k
+	total=$(du -sk "$cache" | cut -f1)
+	((total > max)) || return 0
+	while read -r k; do
+		((total > max * 9 / 10)) || break
+		total=$((total - $(du -ck -- "$cache/$k".{sum,mmu,mm0} 2>/dev/null | tail -1 | cut -f1)))
+		rm -f -- "$cache/$k".{sum,mmu,mm0}
+	done < <(find "$cache" -maxdepth 1 -name '*.sum' -printf '%T@ %f\n' | sort -n | sed 's/^[^ ]* //; s/\.sum$//')
 }
 
 cmd=${1:?usage: cache.sh prepare LISP ROOT CACHE NEW DIR... [-- CHECK-ARG...] | publish NEW CACHE}
