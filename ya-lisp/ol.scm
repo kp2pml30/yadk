@@ -120,7 +120,7 @@ accidental dependencies.
 (define usage "usage: ya-lisp FILE [ARG ...]")
 
 # where compiled libraries are cached: $YA_LISP_CACHE, empty for none, else $XDG_CACHE_HOME/ya-lisp
-# if absolute, else $HOME/.cache/ya-lisp
+# if absolute, else $HOME/.cache/ya-lisp; a value that is not UTF-8 counts as unset
 (define (cache-directory)
    (define (set name)
       (let ((value (io-getenv name)))

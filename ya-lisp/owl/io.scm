@@ -14,7 +14,7 @@ library.
       write-file              # path bytevector → bool, truncating, mode 666 before umask
       write-file-atomic       # path bytevector|(bytevector ...) → bool, a new file renamed over path, parents made
       delete-file             # path → bool, whether no file is left at path
-      getenv                  # name → string | #false, the process environment's value
+      getenv                  # name → string | #false, the process environment's value by utf8-decode, #false if it fails
       write-bytes             # port (byte ...) → bool
       print-to                # port x ... → bool, rendered as by display, with a newline
       exit-status?            # x → bool, 0-255
@@ -28,6 +28,7 @@ library.
       (owl string)
       (owl render)
       (owl port)
+      (only (owl unicode) utf8-decode)
       (only (owl syscall) error))
 
    (begin
@@ -62,9 +63,12 @@ library.
          (let ((path (c-path path)))
             (and path (sys-prim 5 path #f #f))))
 
+      # the VM gives the bytes, as for the command line
       (define (getenv name)
-         (let ((name (c-path name)))
-            (and name (sys-prim 10 name #f #f))))
+         (lets ((name (c-path name))
+                (value (and name (sys-prim 10 name #f #f)))
+                (runes (and value (utf8-decode (string->list value)))))
+            (and runes (list->string runes))))
 
       (define output-block-size 4096)
 

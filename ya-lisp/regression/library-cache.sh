@@ -139,6 +139,20 @@ expect "$cold"
 [[ $(blobs home/.cache/ya-lisp/lisp/library | wc -l) == 4 ]] || fail "no blobs under HOME"
 expect "$result"
 unset XDG_CACHE_HOME
+# a directory not ASCII is the one named, as is a home; one not UTF-8 counts as unset
+mkdir utf8
+(
+	cd utf8
+	cp -r ../t ../main.scm .
+	unset YA_LISP_CACHE XDG_CACHE_HOME
+	YA_LISP_CACHE=$PWD/cä expect "$cold"
+	HOME=$PWD/hö expect "$cold"
+	YA_LISP_CACHE=$'\xff' HOME=$PWD/hö expect "$result"
+	[[ $(blobs cä/lisp/library | wc -l) == 4 && $(blobs hö/.cache/ya-lisp/lisp/library | wc -l) == 4 ]] ||
+		fail "blobs not under cä and hö:" "$(find . -path ./t -prune -o -print)"
+	[[ $(find . -mindepth 1 -maxdepth 1 | sort | tr '\n' ' ') == './cä ./hö ./main.scm ./t ' ]] ||
+		fail "other directories:" "$(find . -mindepth 1 -maxdepth 1)"
+)
 # an unwritable cache is no error
 HOME=/nonexistent
 expect "$cold"
