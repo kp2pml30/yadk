@@ -103,6 +103,9 @@ or other formats.
                ((function? obj)
                   (render "#<function>" tl))
 
+               ((memq (type obj) '(24 25)) # an ff node of (owl ff)
+                  (render "#<ff>" tl))
+
                ((tuple? obj)
                   (ilist #\# #\[
                      (render (ref obj 1)

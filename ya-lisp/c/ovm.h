@@ -51,6 +51,8 @@ typedef uint32_t hval;  /* immediate value, wrapping at its 24 bits */
 #define TPROC                17
 #define TCLOS                18
 #define TBVEC                19
+#define TFFB                 24 /* a black node of an ff, see (owl ff) */
+#define TFFR                 25 /* a red one */
 
 #define PAIRHDR              make_header(3, TPAIR)
 #define pairp(ob)            (allocp(ob) && V(ob) == PAIRHDR)

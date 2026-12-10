@@ -286,6 +286,65 @@ static word prim_set(word ob, word pos, word val) {
    return (word)new;
 }
 
+/*** Finite Functions ***/
+
+/* An ff is #false or a node [l k v r] of type TFFB or TFFR, a red-black tree ordered by
+   prim_less, which the collector keeps as it keeps the order of objects. Nodes come from user code
+   too, so each one is checked before it is read */
+#define FFNODE(t)            make_header(5, t)
+#define FFDEPTH              128 /* deeper than any balanced tree that fits in memory */
+#define FFROOM               (5 * 3 * (FFDEPTH + 1))
+
+static int ffp(word x) {
+   return x == IFALSE || (allocp(x) && (V(x) == FFNODE(TFFB) || V(x) == FFNODE(TFFR)));
+}
+
+static int ffred(word x) {
+   return allocp(x) && V(x) == FFNODE(TFFR);
+}
+
+static word ffnode(uint type, word l, word k, word v, word r) {
+   word *n;
+   allocate(5, n);
+   n[0] = FFNODE(type);
+   n[1] = l, n[2] = k, n[3] = v, n[4] = r;
+   return (word)n;
+}
+
+/* a black node, rebalanced when a red child has a red child (Okasaki) */
+static word ffbalance(word l, word k, word v, word r) {
+   word a, b;
+   if (ffred(l) && ffred(a = G(l, 1)))
+      return ffnode(TFFR, ffnode(TFFB, G(a, 1), G(a, 2), G(a, 3), G(a, 4)), G(l, 2), G(l, 3), ffnode(TFFB, G(l, 4), k, v, r));
+   if (ffred(l) && ffred(a = G(l, 4)))
+      return ffnode(TFFR, ffnode(TFFB, G(l, 1), G(l, 2), G(l, 3), G(a, 1)), G(a, 2), G(a, 3), ffnode(TFFB, G(a, 4), k, v, r));
+   if (ffred(r) && ffred(b = G(r, 1)))
+      return ffnode(TFFR, ffnode(TFFB, l, k, v, G(b, 1)), G(b, 2), G(b, 3), ffnode(TFFB, G(b, 4), G(r, 2), G(r, 3), G(r, 4)));
+   if (ffred(r) && ffred(b = G(r, 4)))
+      return ffnode(TFFR, ffnode(TFFB, l, k, v, G(r, 1)), G(r, 2), G(r, 3), ffnode(TFFB, G(b, 1), G(b, 2), G(b, 3), G(b, 4)));
+   return ffnode(TFFB, l, k, v, r);
+}
+
+/* n with k mapped to v, its root maybe red; 0 for a malformed tree */
+static word ffins(word n, word k, word v, uint depth) {
+   word nk, x;
+   if (!ffp(n) || depth > FFDEPTH)
+      return 0;
+   if (n == IFALSE)
+      return ffnode(TFFR, IFALSE, k, v, IFALSE);
+   nk = G(n, 2);
+   if (nk == k)
+      return ffnode(ffred(n) ? TFFR : TFFB, G(n, 1), k, v, G(n, 4));
+   if (prim_less(k, nk) == ITRUE) {
+      if (!(x = ffins(G(n, 1), k, v, depth + 1)))
+         return 0;
+      return ffred(n) ? ffnode(TFFR, x, nk, G(n, 3), G(n, 4)) : ffbalance(x, nk, G(n, 3), G(n, 4));
+   }
+   if (!(x = ffins(G(n, 4), k, v, depth + 1)))
+      return 0;
+   return ffred(n) ? ffnode(TFFR, G(n, 1), nk, G(n, 3), x) : ffbalance(G(n, 1), nk, G(n, 3), x);
+}
+
 /*** System Calls ***/
 
 /* after a failed read or write: whether to try again, waiting for a non-blocking fd */
@@ -549,6 +608,25 @@ apply: /* apply something at ob to values in regs */
       case 10: /* ldfix n to, encoding: nnnnnnnn nsoooooo (num-1/sign/op) */
          A1 = ((hval)*ip << 9) + (op << 1) + F(1) - 20;
          NEXT(2);
+      case 11: { /* ffget ff key default r */
+         word n = A0;
+         for (uint depth = 0; n != IFALSE; depth++) {
+            if (!ffp(n) || depth > FFDEPTH)
+               error(11, A0, A1);
+            if (G(n, 2) == A1)
+               break;
+            n = prim_less(A1, G(n, 2)) == ITRUE ? G(n, 1) : G(n, 4);
+         }
+         A3 = n == IFALSE ? A2 : G(n, 3);
+         NEXT(4); }
+      case 12: { /* ffput ff key value r */
+         word n;
+         ROOM(FFROOM);
+         if (!(n = ffins(A0, A1, A2, 0)))
+            error(12, A0, A1);
+         V(n) = FFNODE(TFFB); /* a new root */
+         A3 = n;
+         NEXT(4); }
       case 13: /* ldi{2bit what} [to] */
          A0 = load_imms[op >> 6];
          NEXT(1);

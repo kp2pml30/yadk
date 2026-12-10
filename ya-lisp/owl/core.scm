@@ -600,6 +600,8 @@
       (define set         (func '(4 45 4 5 6 7 24 7)))
       (define lesser?     (func '(3 44 4 5 6 24 6)))
       (define listuple    (func '(4 35 4 5 6 7 24 7)))
+      (define ffget       (func '(4 11 4 5 6 7 24 7)))
+      (define ffput       (func '(4 12 4 5 6 7 24 7)))
 
       # (run thunk): call thunk with this continuation as its second one, where system calls go
       (define run (bytes->bytecode '(60 2 50 4)))
@@ -656,6 +658,8 @@
             (tuple 'set          45 3 1 set)   # (set tuple pos val) -> tuple'
             (tuple 'lesser?      44 2 1 lesser?)  # (lesser? a b)
             (tuple 'listuple     35 3 1 listuple)  # (listuple type size lst)
+            (tuple 'ffget        11 3 1 ffget)     # (ffget ff key default), see (owl ff)
+            (tuple 'ffput        12 3 1 ffput)     # (ffput ff key value)
             (tuple 'fx-          21 2 2 fx-) # (fx- a b) -> lo u
             (tuple 'fx+          22 2 2 fx+) # (fx+ a b) -> lo hi
             (tuple 'fxqr         26 3 3 fxqr)  # (fxdiv ah al b) -> qh ql r

@@ -59,31 +59,18 @@ which makes it possible to build balanced trees by comparison.
 
    (begin
 
-      # note: it is possible to define ff? by checking the bytecode
+      # A node is [l k v r], black or red by its type (TFFB and TFFR in c/ovm.h); the VM looks
+      # keys up (ffget) and inserts them (ffput), Lisp does the rest
 
-      #
-      # Construction
-      #
+      (define (black l k v r) (mkt 24 l k v r))
 
-      (define black
-         (λ (l k v r)
-            (if l
-               (if r
-                  (λ (R B) (B l k v r))
-                  (λ (R B) (B l k v #f)))
-               (if r
-                  (λ (R B) (B #f k v r))
-                  (λ (R B) (B  #f k v #f))))))
+      (define (red l k v r) (mkt 25 l k v r))
 
-      (define red
-         (λ (l k v r)
-            (if l
-               (if r
-                  (λ (R B) (R l k v r))
-                  (λ (R B) (R l k v #f)))
-               (if r
-                  (λ (R B) (R #f k v r))
-                  (λ (R B) (R  #f k v #f))))))
+      # node is a variable
+      (define-syntax with-node
+         (syntax-rules ()
+            ((with-node node (l k v r) . body)
+               (let ((l (ref node 1)) (k (ref node 2)) (v (ref node 3)) (r (ref node 4))) . body))))
 
       #
       # Utils
@@ -93,217 +80,95 @@ which makes it possible to build balanced trees by comparison.
 
       (define empty? (C eq? empty))
 
+      (define (red? node)
+         (and node (eq? (type node) 25)))
+
       (define (color-black node)
-         (node black black))
+         (with-node node (l k v r) (black l k v r)))
 
       (define (color-red node)
-         (node red red))
-
-      (define (red? node)
-         (if node
-            (node
-               (λ (l k v r) #t)
-               (λ (l k v r) #f))
-            #f))
+         (with-node node (l k v r) (red l k v r)))
 
       #
-      # Insertion
+      # Insertion and lookup
       #
 
-      (define (black-left left key val right)
-         (left
-            (λ (ll lk lv lr)
-               (if (red? right)
-                  (red (color-black left) key val (color-black right))
-                  (cond
-                     ((red? ll)
-                        (ll
-                           (λ (a xk xv b)
-                              (let ((yk lk) (yv lv) (c lr))
-                                 (red (black a xk xv b) yk yv (black c key val right))))
-                           #f))
-                     ((red? lr)
-                        (lr
-                           (λ (b yk yv c)
-                              (let ((a ll) (xk lk) (xv lv))
-                                 (red (black a xk xv b) yk yv (black c key val right))))
-                           #f))
-                     (else
-                        (black left key val right)))))
-            (λ (A B C D)
-               (black left key val right))))
-
-      (define (black-right left key val right)
-         (right
-            (λ (rl rk rv rr)
-               (cond
-                  ((red? rl)
-                     (rl
-                        (λ (b yk yv c)
-                           (lets ((zk rk) (zv rv) (d rr))
-                              (red
-                                 (black left key val b)
-                                 yk yv
-                                 (black c zk zv d))))
-                        #f))
-                  ((red? rr)
-                     (rr
-                        (λ (c zk zv d)
-                           (let ((b rl) (yk rk) (yv rv))
-                              (red
-                                 (black left key val b)
-                                 yk yv
-                                 (black c zk zv d))))
-                        #f))
-                  (else
-                     (black left key val right))))
-            (λ (A B C D)
-               (black left key val right))))
-
-      (define (putn node key val)
-         (if node
-            (node
-               (λ (left this this-val right) # red
-                  (cond
-                     ((lesser? key this)
-                        (red (putn left key val) this this-val right))
-                     ((eq? key this)
-                        (red left key val right))
-                     (else
-                        (red left this this-val (putn right key val)))))
-               (λ (left this this-val right) # black
-                  (cond
-                     ((lesser? key this)
-                        (black-left (putn left key val) this this-val right))
-                     ((eq? key this)
-                        (black left key val right))
-                     (else
-                        (black-right left this this-val (putn right key val))))))
-            (red #f key val #f)))
+      (define put ffput)
 
       # key known to occur
-      (define (ff-update node key val)
-         (node
-            (λ (left this this-val right) # red
-               (cond
-                  ((lesser? key this)
-                     (red (ff-update left key val) this this-val right))
-                  ((eq? key this)
-                     (red left key val right))
-                  (else
-                     (red left this this-val (ff-update right key val)))))
-            (λ (left this this-val right) # black
-               (cond
-                  ((lesser? key this)
-                     (black (ff-update left key val) this this-val right))
-                  ((eq? key this)
-                     (black left key val right))
-                  (else
-                     (black left this this-val (ff-update right key val)))))))
+      (define fupd ffput)
 
-      (define fupd ff-update)
+      (define (get ff key . def)
+         (ffget ff key (if (eq? def #null) #f (car def))))
 
+      (define not-there '(x))
+
+      (define (ff-has? ff key)
+         (not (eq? (ffget ff key not-there) not-there)))
+
+      # a black node, rebalanced; left is not empty
+      (define (black-left left key val right)
+         (if (red? left)
+            (with-node left (ll lk lv lr)
+               (cond
+                  ((red? right)
+                     (red (color-black left) key val (color-black right)))
+                  ((red? ll)
+                     (with-node ll (a xk xv b)
+                        (red (black a xk xv b) lk lv (black lr key val right))))
+                  ((red? lr)
+                     (with-node lr (b yk yv c)
+                        (red (black ll lk lv b) yk yv (black c key val right))))
+                  (else
+                     (black left key val right))))
+            (black left key val right)))
+
+      # a black node, rebalanced; right is not empty
+      (define (black-right left key val right)
+         (if (red? right)
+            (with-node right (rl rk rv rr)
+               (cond
+                  ((red? rl)
+                     (with-node rl (b yk yv c)
+                        (red (black left key val b) yk yv (black c rk rv rr))))
+                  ((red? rr)
+                     (with-node rr (c zk zv d)
+                        (red (black left key val rl) rk rv (black c zk zv d))))
+                  (else
+                     (black left key val right))))
+            (black left key val right)))
 
       #
       # Derived Operations
       #
 
       (define (ff-min ff def)
-         (if ff
-            (ff
-               (λ (l k v r) (ff-min l v))
-               (λ (l k v r) (ff-min l v)))
-            def))
+         (if ff (ff-min (ref ff 1) (ref ff 3)) def))
 
       (define (ff-max ff def)
-         (if ff
-            (ff
-               (λ (l k v r) (ff-max r v))
-               (λ (l k v r) (ff-max r v)))
-            def))
+         (if ff (ff-max (ref ff 4) (ref ff 3)) def))
 
       # (k v -> v') ff -> ff'
       (define (ff-map fn ff)
          (if ff
-            (ff
-               (lambda (l k v r)
-                  (red (ff-map fn l) k (fn k v) (ff-map fn r)))
-               (lambda (l k v r)
+            (with-node ff (l k v r)
+               (if (red? ff)
+                  (red (ff-map fn l) k (fn k v) (ff-map fn r))
                   (black (ff-map fn l) k (fn k v) (ff-map fn r))))
             empty))
-
-      (define (ff-get ff key def self)
-         (if ff
-            (ff
-               (λ (l k v r)
-                  (cond
-                     ((eq? key k) v)
-                     ((lesser? key k) (self l key def self))
-                     (else (self r key def self))))
-                (λ (l k v r)
-                  (cond
-                     ((eq? key k) v)
-                     ((lesser? key k) (self l key def self))
-                     (else (self r key def self)))))
-            def))
-
-      (define (get ff key . def)
-         (if (eq? def #null)
-            (ff-get ff key #f ff-get)
-            (ff-get ff key (car def) ff-get)))
-
-      (define (ff-has? ff key)
-         (if ff
-            (ff
-               (λ (l k v r)
-                  (cond
-                     ((eq? key k) #t)
-                     ((lesser? key k) (ff-has? l key))
-                     (else (ff-has? r key))))
-               (λ (l k v r)
-                  (cond
-                     ((eq? key k) #t)
-                     ((lesser? key k) (ff-has? l key))
-                     (else (ff-has? r key)))))
-            #f))
-
-      (define (put ff k v)
-         (color-black (putn ff k v)))
 
       # utilities
 
       (define (ff-foldr o s t)
          (if t
-            (let
-               ((step
-                  (λ (l k v r)
-                     (if l
-                        (if r
-                           (ff-foldr o
-                              (o (ff-foldr o s r) k v)
-                              l)
-                           (ff-foldr o (o s k v) l))
-                        (if r
-                           (o (ff-foldr o s r) k v)
-                           (o s k v))))))
-               (t step step))
+            (with-node t (l k v r)
+               (ff-foldr o (o (ff-foldr o s r) k v) l))
             s))
 
       (define (ff-fold o s t)
          (if t
-            (let
-               ((step
-                  (λ (l k v r)
-                     (if l
-                        (if r
-                           (ff-fold o
-                              (o (ff-fold o s l) k v)
-                              r)
-                           (o (ff-fold o s l) k v))
-                        (if r
-                           (ff-fold o (o s k v) r)
-                           (o s k v))))))
-               (t step step))
+            (with-node t (l k v r)
+               (ff-fold o (o (ff-fold o s l) k v) r))
             s))
 
       (define (keys ff)
@@ -315,15 +180,10 @@ which makes it possible to build balanced trees by comparison.
       (define (ff-iter ff)
          (let loop ((ff ff) (tail null))
             (if ff
-               (ff
-                  (λ (l k v r)
-                     (loop l
-                        (cons (cons k v)
-                           (λ () (loop r tail)))))
-                  (λ (l k v r)
-                     (loop l
-                        (cons (cons k v)
-                           (λ () (loop r tail))))))
+               (with-node ff (l k v r)
+                  (loop l
+                     (cons (cons k v)
+                        (λ () (loop r tail)))))
                tail)))
 
       (define (list->ff lst)
@@ -337,8 +197,6 @@ which makes it possible to build balanced trees by comparison.
             (λ (out k v)
                (cons (cons k v) out))
             #null ff))
-
-      (define not-there '(x))
 
       # preferably small b
       (define (ff-union a b collide)
@@ -360,20 +218,12 @@ which makes it possible to build balanced trees by comparison.
             ((red? left)
                (red (color-black left) key val right))
             ((red? right)
-               (right
-                  (λ (r zk zv c)
-                     (r
-                        (λ (a yk yv b)
-                           (red
-                              (black left key val a)
-                              yk yv
-                              (black-right b zk zv (color-red c))))
-                        (λ (a yk yv b)
-                           (red
-                              (black left key val a)
-                              yk yv
-                              (black-right b zk zv (color-red c))))))
-                  #f))
+               (with-node right (r zk zv c)
+                  (with-node r (a yk yv b)
+                     (red
+                        (black left key val a)
+                        yk yv
+                        (black-right b zk zv (color-red c))))))
             (else
                (black-right left key val (color-red right)))))
 
@@ -382,127 +232,83 @@ which makes it possible to build balanced trees by comparison.
             ((red? right)
                (red left key val (color-black right)))
             ((red? left)
-               (left
-                  (λ (a xk xv b)
-                     (b
-                        (λ (b yk yv c)
-                           (red
-                              (black-left (color-red a) xk xv b)
-                              yk yv
-                              (black c key val right)))
-                        (λ (b yk yv c)
-                           (red
-                              (black-left (color-red a) xk xv b)
-                              yk yv
-                              (black c key val right)))))
-                  #f))
+               (with-node left (a xk xv b)
+                  (with-node b (b yk yv c)
+                     (red
+                        (black-left (color-red a) xk xv b)
+                        yk yv
+                        (black c key val right)))))
             (else
                (black-left (color-red left) key val right))))
 
-      (define (ffcar node)
-         (node
-            (λ (l k v r) l)
-            (λ (l k v r) l)))
-
-      (define (ffcdr node)
-         (node
-            (λ (l k v r) r)
-            (λ (l k v r) r)))
-
-      (define (either node cont) (node cont cont))
-
       (define (app left right)
          (cond
-
             # if other branch is empty
-            ((eq? left  empty) right)
+            ((eq? left empty) right)
             ((eq? right empty) left)
-
             # otherwise full nodes
             ((red? left)
                (if (red? right)
-                  (let ((middle (app (ffcdr left) (ffcar right))))
+                  (let ((middle (app (ref left 4) (ref right 1))))
                      (if (red? middle)
-                        (middle
-                           (λ (ml mk mv mr)
-                              (left
-                                 (λ (ll lk lv lr)
-                                    (right
-                                       (λ (rl rk rv rr)
-                                          (red
-                                             (red ll lk lv ml)
-                                             mk mv
-                                             (red mr rk rv rr)))
-                                       #f))
-                                 #f))
-                           #f)
-                        (left
-                           (λ (a xk xv b)
-                              (right
-                                 (λ (c yk yv d)
-                                    (red a xk xv
-                                       (red middle yk yv d)))
-                                 #f))
-                           #f)))
-                  (left
-                     (λ (a xk xv b)
-                        (red a xk xv (app b right)))
-                     #f)))
-
+                        (with-node middle (ml mk mv mr)
+                           (with-node left (ll lk lv lr)
+                              (with-node right (rl rk rv rr)
+                                 (red
+                                    (red ll lk lv ml)
+                                    mk mv
+                                    (red mr rk rv rr)))))
+                        (with-node left (a xk xv b)
+                           (with-node right (c yk yv d)
+                              (red a xk xv
+                                 (red middle yk yv d))))))
+                  (with-node left (a xk xv b)
+                     (red a xk xv (app b right)))))
             ((red? right)
-               (right
-                  (λ (rl rk rv rr)
-                     (red (app left rl) rk rv rr))
-                  #f))
+               (with-node right (rl rk rv rr)
+                  (red (app left rl) rk rv rr)))
             (else
                # both are black
-               (let ((middle (app (ffcdr left) (ffcar right))))
+               (let ((middle (app (ref left 4) (ref right 1))))
                   (if (red? middle)
-                     (middle
-                        (λ (ml mk mv mr)
-                           (left #f
-                              (λ (ll lk lv lr)
-                                 (right #f
-                                    (λ (rl rk rv rr)
-                                       (red
-                                          (black ll lk lv ml)
-                                          mk mv
-                                          (black mr rk rv rr)))))))
-                        #f)
-                     (left #f
-                        (λ (ll lk lv lr)
-                           (right #f
-                              (λ (rl rk rv rr)
-                                 (ball-left
-                                    ll lk lv
-                                    (black middle rk rv rr)))))))))))
+                     (with-node middle (ml mk mv mr)
+                        (with-node left (ll lk lv lr)
+                           (with-node right (rl rk rv rr)
+                              (red
+                                 (black ll lk lv ml)
+                                 mk mv
+                                 (black mr rk rv rr)))))
+                     (with-node left (ll lk lv lr)
+                        (with-node right (rl rk rv rr)
+                           (ball-left
+                              ll lk lv
+                              (black middle rk rv rr)))))))))
 
       (define (deln ff key)
          (if (eq? ff empty)
             ff
-            (either ff
-               (λ (left this-key val right)
-                  (cond
-                     ((lesser? key this-key)
-                        (let ((sub (deln left key)))
-                           (cond
-                              ((eq? sub left)  # ← check usefulness, intended to avoid rebalancing if not there
-                                 ff)
-                              ((red? left)
-                                 (red sub this-key val right))
-                              (else
-                                 (ball-left sub this-key val right)))))
-                     ((eq? key this-key)
-                        (app left right))
-                     (else
-                        (let ((sub (deln right key)))
-                           (cond
-                              ((eq? sub right) # ← check usefulness
-                                 ff)
-                              ((red? right)
-                                 (red left this-key val sub))
-                              (else
-                                 (ball-right left this-key val sub))))))))))
+            (with-node ff (left this-key val right)
+               (cond
+                  ((lesser? key this-key)
+                     (let ((sub (deln left key)))
+                        (cond
+                           ((eq? sub left)  # ← check usefulness, intended to avoid rebalancing if not there
+                              ff)
+                           ((red? left)
+                              (red sub this-key val right))
+                           (else
+                              (ball-left sub this-key val right)))))
+                  ((eq? key this-key)
+                     (app left right))
+                  (else
+                     (let ((sub (deln right key)))
+                        (cond
+                           ((eq? sub right) # ← check usefulness
+                              ff)
+                           ((red? right)
+                              (red left this-key val sub))
+                           (else
+                              (ball-right left this-key val sub)))))))))
 
       (define (del ff key)
          (let ((ff (deln ff key)))

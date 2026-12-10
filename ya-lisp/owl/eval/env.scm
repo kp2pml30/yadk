@@ -288,6 +288,8 @@ defines operations on the environment structure used by the compiler.
                (str "listuple: bad type, size or list: " (bounded-render a)))
             ((59)
                (str "raw: bad type " (bounded-render a)))
+            ((11 12)
+               (str (if (eq? opcode 11) "get" "put") ": not a finite function: " (bounded-render a)))
             ((18 21 22 26 29 33 39 58)
                (let ((name (cdr (assq opcode '((18 . "fxand") (21 . "fx-") (22 . "fx+") (26 . "fxqr")
                                                 (29 . "fxior") (33 . "fxxor") (39 . "fx*") (58 . "fx>>"))))))
