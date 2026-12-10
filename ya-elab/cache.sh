@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # The result cache of transpiled units (ELABORATOR.md E9.5): a unit's key is the SHA-256 of the
-# build (ya-lisp, ya-elab's sources), its library's text and the keys of the units it imports; its
-# entry KEY.mmu, KEY.mm0 is what ya-elab check --cache wrote for it, with KEY.sum their SHA-256. The
-# cache is untrusted: the MMU made from it is judged by mm0-rs and mm0-c as any other
-#   ya-elab/cache.sh prepare LISP ROOT CACHE NEW DIR...
+# build (ya-lisp, ya-elab's sources), the ya-elab check options that change what it elaborates
+# (--store, --fuel), its library's text, the contents of the frozen files it names and the keys of
+# the units it imports; its entry KEY.mmu, KEY.mm0 is what ya-elab check --cache wrote for it, with
+# KEY.sum their SHA-256. The cache is untrusted: the MMU made from it is judged by mm0-rs and mm0-c
+# as any other
+#   ya-elab/cache.sh prepare LISP ROOT CACHE NEW DIR... [-- CHECK-ARG...]
 #     every library ROOT/DIR/**.scm that is a unit: on a hit its declarations are replaced by
 #     (cached F "CACHE/KEY"), else its unit gets the key, for ya-elab check --cache NEW to write;
-#     an entry whose KEY.sum does not match is removed and made again
+#     an entry whose KEY.sum does not match is removed and made again. CHECK-ARG are the run's
+#     ya-elab check arguments; ROOT holds its proof file
 #   ya-elab/cache.sh publish NEW CACHE
 #     the entries of NEW summed and moved into CACHE, each file by a rename
 # CACHE is $YA_ELAB_CACHE, else $XDG_CACHE_HOME/ya-elab
@@ -19,28 +22,50 @@ decls='theorem|def|term|sort|axiom|delimiter|prefix|infixl|infixr|coercion|notat
 prepare() {
 	local lisp=$1 root=$2 cache=$3 new=$4
 	shift 4
+	local dirs=() args=()
+	while (($#)) && [[ $1 != -- ]]; do
+		dirs+=("$1")
+		shift
+	done
+	(($# == 0)) || { shift && args=("$@"); }
 	mkdir -p "$cache" "$new"
+	local store=c fuel=file i
+	for ((i = 0; i < ${#args[@]} - 1; i++)); do
+		case ${args[i]} in
+		--store) store=${args[i + 1]} ;;
+		--fuel) fuel=${args[i + 1]} ;;
+		esac
+	done
 	local build
 	build=$({
 		readlink -e "$lisp"
+		echo "store $store fuel $fuel"
 		find ya-elab/core ya-elab/mm0 ya-elab/out -name '*.scm' -print0 | sort -z | xargs -0 sha256sum
 	} | sha256sum | cut -d' ' -f1)
 	declare -A key
 	local hits=0 misses=0 bad=0
 	# unit FILE: its key in key[FILE], its imports' first
 	unit() {
-		local f=$1 deps=() lib
+		local f=$1 deps=() lib p
 		[[ -z ${key[$f]:-} ]] || return 0
 		while read -r lib; do
-			local p="$root/${lib// //}.scm"
+			p="$root/${lib// //}.scm"
 			[[ -e $p ]] || continue
 			unit "$p"
 			deps+=("${key[$p]}")
 		done < <(sed -n '/^\t(export /q; s/.*(only (\([^()]*\)) .*/\1/p' "$f")
-		key[$f]=$({ echo "$build"; sha256sum <"$f"; printf '%s\n' "${deps[@]}"; } | sha256sum | cut -d' ' -f1)
+		key[$f]=$({
+			echo "$build"
+			sha256sum <"$f"
+			# the frozen files it reads, relative to the proof file
+			while read -r p; do
+				[[ -z $p ]] || { sha256sum <"$root/$p" || echo missing; } 2>/dev/null
+			done < <(sed -n 's/^\t\t(frozen F "\([^"]*\)"\( "\([^"]*\)"\)\?.*/\1\n\3/p' "$f")
+			printf '%s\n' "${deps[@]}"
+		} | sha256sum | cut -d' ' -f1)
 	}
-	local f k files=()
-	for d in "$@"; do
+	local f k files=() d
+	for d in "${dirs[@]}"; do
 		mapfile -t -O "${#files[@]}" files < <(find "$root/$d" -name '*.scm' | sort)
 	done
 	for f in "${files[@]}"; do
@@ -92,7 +117,7 @@ publish() {
 	done
 }
 
-cmd=${1:?usage: cache.sh prepare LISP ROOT CACHE NEW DIR... | publish NEW CACHE}
+cmd=${1:?usage: cache.sh prepare LISP ROOT CACHE NEW DIR... [-- CHECK-ARG...] | publish NEW CACHE}
 shift
 case $cmd in
 prepare) prepare "$@" ;;

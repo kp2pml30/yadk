@@ -7,6 +7,8 @@
 # - scope: a unit is elaborated against its imports only: b's proof names a dummy foo, which c, a
 #   sibling b does not import, declares as a term. root.mm1 (c, b) with no cache, on a fresh cache,
 #   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU
+# - cache keys: the run's --store and --fuel and the contents of the frozen files a unit reads change
+#   its key
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -67,4 +69,24 @@ grep -qx 'cache: 0 hits, 4 misses, 0 entries that did not match their sum made a
 	fail "scope: hits" "$(cat "$s"/{fresh,warm}/root.cache)"
 cmp "$s/cold/root.mmu" "$s/fresh/root.mmu" && cmp "$s/cold/root.mmu" "$s/warm/root.mmu" || fail "scope: the MMU differs on the cache"
 echo "scope: root.mm1 accepted with no cache, on a fresh cache and with b's entry from root2.mm1's closure (2 hits), the same MMU"
+
+# Cache keys: a unit reading a frozen library, keyed with the run's check arguments
+mkdir -p "$s/keys/t"
+printf '(define-library (t u)\n\t(import (owl toplevel) (core file))\n\t(export F)\n\t(begin\n\t\t(define F (unit "u.mm1"))\n\t\t(frozen F "lib.mmu" "lib.mm0")))\n' >"$s/keys/t/u.scm"
+echo '(sort a)' >"$s/keys/lib.mmu"
+echo 'sort a;' >"$s/keys/lib.mm0"
+# keyof [CHECK-ARG ...]: the unit's key on a copy of the tree
+keyof() {
+	local d
+	d=$(mktemp -d -p "$s")
+	cp -r "$s/keys/." "$d"
+	bash ya-elab/cache.sh prepare "$lisp" "$d" "$s/keys.cache" "$d/new" t -- "$@" >/dev/null
+	grep -oP '\(unit "u.mm1" "\K[0-9a-f]{64}' "$d/t/u.scm"
+}
+plain=$(keyof)
+[[ $(keyof --out x.mmu --profile) == "$plain" ]] || fail "cache keys: --out or --profile changes the key"
+[[ $(keyof --store ref) != "$plain" && $(keyof --fuel 5) != "$plain" ]] || fail "cache keys: --store or --fuel does not change the key"
+echo '(sort b)' >"$s/keys/lib.mmu"
+[[ $(keyof) != "$plain" ]] || fail "cache keys: the frozen MMU's contents do not change the key"
+echo "cache keys: --store, --fuel and a frozen file's contents change a unit's key, --out and --profile do not"
 echo OK
