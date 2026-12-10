@@ -3,7 +3,8 @@
 # its own check.sh stages it, its headline .mm1 closure transpiled by tools/mm1-transpile, elaborated
 # by ya-elab from the axioms up (no frozen MMU) and judged as the R1.1.1 gate is:
 # - the staged tree: a copy of work/ (tracked files), the task's stage command run in it; every
-#   R0.2b or R0.2c copy byte-identical to work/'s is the shared base, transpiled once (--extern)
+#   R0.2b, R0.2c or lib copy of work/'s R0.2b or R0.2c, the same files importing the same files
+#   (base.py), is the shared base, transpiled once (--extern)
 # - the counts of the transpiler and of ya-elab, and the statement comparison, as ya-elab/corpus/TASK.expect
 # - ya-elab --out on the result cache (ya-elab/cache.sh; none with --cold); copies of 1 file in 2
 #   tasks share a cache entry when their transpiled text and imports are the same
@@ -80,19 +81,20 @@ w=$s/tree/work
 # field TASK N: field N of TASK's line
 field() { awk -v t="$1" -v n="$2" '$1 == t { print $n }' $d/tasks.txt; }
 
-# extern TREE: --extern arguments for every R0.2b or R0.2c copy under TREE byte-identical to work/'s
+# extern TREE: --extern arguments for every R0.2b, R0.2c or lib directory under TREE that is a copy
+# of work/'s R0.2b or R0.2c (base.py: the same files, importing the same files)
 externs() {
-	local dir base f ok
+	local dir base
 	while read -r dir; do
 		base=R0.2b
 		[[ $(basename "$dir") != R0.2c ]] || base=R0.2c
-		ok=1
-		while read -r f; do
-			cmp -s "$dir/$f" "work/$base/$f" || ok=
-		done < <(cd "$dir" && find . -name '*.mm1')
-		[[ -z $ok ]] || printf -- '--extern\n%s\nbase %s\n' "$dir" "$base"
+		! python3 -I -B $d/base.py "$dir" "work/$base" || printf -- '--extern\n%s\nbase %s\n' "$dir" "$base"
 	done < <(find "$1" -type d \( -name R0.2b -o -name R0.2c -o -name lib \) | sort)
 }
+# control: a copy of R0.2c one level deeper, whose imports out of it name other files, is not the base
+mkdir -p "$s/control/x"
+cp -r work/R0.2c "$s/control/x/lib"
+! python3 -I -B $d/base.py "$s/control/x/lib" work/R0.2c || fail "base.py: a copy of R0.2c importing other files is the base"
 
 for t in "${tasks[@]}"; do
 	[[ -n $(field "$t" 1) ]] || fail "$t: not in $d/tasks.txt"
