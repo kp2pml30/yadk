@@ -334,15 +334,115 @@ fn ident(n: &str) -> String {
 /// MM1 match patterns with a head this does not map
 const PATTERN_HEADS: &[&str] = &["and", "or", "not", "?", "mvar", "goal", "quote", "$", ":", "__", "..."];
 
+/// MM1's Lisp globals: 1 namespace, where a later def overwrites, and an import merges the imported
+/// file's globals in, so the last import defining a name wins (mm0-rs EnvMergeIter). A file sees its
+/// own def of a name, else that of its last import whose closure defines it; the transpiled library
+/// imports it from there. MM1 binds globals late: a function of an earlier file, called from a later
+/// one, calls the later definitions. Where those differ (up to how quotes are written) from the ones
+/// the function's own file sees, the call is not mapped
 struct Globals {
-    /// Lisp global → the own or extern file defining it
-    defined: HashMap<String, PathBuf>,
+    /// Lisp global → the own or extern files defining it
+    defined: HashMap<String, Vec<PathBuf>>,
+    /// own or extern file → the own or extern files it imports, in order
+    imports: HashMap<PathBuf, Vec<PathBuf>>,
+    /// globals defined differently in 2 places
+    unequal: HashSet<String>,
+    /// (file, global) → the names its definitions there mention
+    body_refs: HashMap<(PathBuf, String), BTreeSet<String>>,
     /// Lisp globals of frozen imports
     external: HashSet<String>,
 }
 
+impl Globals {
+    /// the file whose definition of name file sees, if any
+    fn resolve(&self, file: &Path, name: &str) -> Option<&PathBuf> {
+        let defs = self.defined.get(name)?;
+        if let Some(own) = defs.iter().find(|d| *d == file) {
+            return Some(own);
+        }
+        self.imports.get(file)?.iter().rev().find_map(|i| self.resolve(i, name))
+    }
+
+    /// why name called from file would run other definitions in MM1 than here, if it would: a global
+    /// it reaches, defined differently, that file sees otherwise than the file calling it
+    fn late_binding(&self, file: &Path, name: &str) -> Option<String> {
+        let start = self.resolve(file, name)?.clone();
+        let (mut stack, mut seen) = (vec![(start, name.to_string())], HashSet::new());
+        while let Some((at, g)) = stack.pop() {
+            if !seen.insert((at.clone(), g.clone())) {
+                continue;
+            }
+            for r in self.body_refs.get(&(at.clone(), g.clone())).into_iter().flatten() {
+                let Some(def) = self.resolve(&at, r) else { continue };
+                if self.unequal.contains(r) && self.resolve(file, r) != Some(def) {
+                    return Some(format!("{name} calls {r} of {}, MM1 that of {}", def.display(), self.resolve(file, r).map_or("none".into(), |d| d.display().to_string())));
+                }
+                stack.push((def.clone(), r.clone()));
+            }
+        }
+        None
+    }
+}
+
+/// the identifiers in es, at any depth
+fn idents_in(text: &[u8], es: &[SExpr], out: &mut BTreeSet<String>) {
+    for e in es {
+        match &e.k {
+            SExprKind::Atom(Atom::Ident) => {
+                out.insert(String::from_utf8_lossy(&text[e.span.start..e.span.end]).into_owned());
+            }
+            SExprKind::List(xs) => idents_in(text, xs, out),
+            SExprKind::DottedList(xs, tail) => {
+                idents_in(text, xs, out);
+                idents_in(text, std::slice::from_ref(&**tail), out);
+            }
+            SExprKind::DocComment(_, x) => idents_in(text, std::slice::from_ref(&**x), out),
+            _ => {}
+        }
+    }
+}
+
+/// an MM1 Lisp expression as text, a quote with unquotes written as the list calls it stands for,
+/// so that `'(a ,x)` and `(list 'a x)` compare equal
+fn norm_lisp(text: &[u8], e: &SExpr, quoted: bool, out: &mut String) {
+    let span = |e: &SExpr| String::from_utf8_lossy(&text[e.span.start..e.span.end]).into_owned();
+    match &e.k {
+        SExprKind::Atom(_) if quoted => {
+            let _ = write!(out, "(quote {})", span(e));
+        }
+        SExprKind::List(es) if quoted && es.len() == 2 && matches!(es[0].k, SExprKind::Atom(Atom::Unquote)) => norm_lisp(text, &es[1], false, out),
+        SExprKind::List(es) if !quoted && es.len() == 2 && matches!(es[0].k, SExprKind::Atom(Atom::Quote)) => norm_lisp(text, &es[1], true, out),
+        SExprKind::List(es) => {
+            out.push_str(if quoted { "(list" } else { "(" });
+            for (i, x) in es.iter().enumerate() {
+                if quoted || i > 0 {
+                    out.push(' ');
+                }
+                norm_lisp(text, x, quoted, out);
+            }
+            out.push(')');
+        }
+        SExprKind::DottedList(es, tail) => {
+            out.push_str(if quoted { "(cons*" } else { "(" });
+            for (i, x) in es.iter().enumerate() {
+                if quoted || i > 0 {
+                    out.push(' ');
+                }
+                norm_lisp(text, x, quoted, out);
+            }
+            out.push_str(if quoted { " " } else { " . " });
+            norm_lisp(text, tail, quoted, out);
+            out.push(')');
+        }
+        SExprKind::DocComment(_, x) => norm_lisp(text, x, quoted, out),
+        _ => out.push_str(&span(e)),
+    }
+}
+
 struct Tr<'a> {
     text: &'a [u8],
+    /// the file translated
+    file: &'a Path,
     globals: &'a Globals,
     constructs: &'a mut BTreeMap<String, usize>,
     /// Lisp globals used, from other files
@@ -393,7 +493,10 @@ impl Tr<'_> {
     }
 
     fn global(&mut self, name: &str) -> Sx {
-        if self.globals.defined.contains_key(name) {
+        if self.globals.resolve(self.file, name).is_some() {
+            if let Some(why) = self.globals.late_binding(self.file, name) {
+                self.count(format!("UNMAPPED late binding: {why}"));
+            }
             self.used.insert(name.to_string());
             self.refs.push(name.to_string());
             self.count(format!("lisp global of a transpiled file {name}"));
@@ -562,7 +665,18 @@ impl Tr<'_> {
                 locals.push(x.clone());
                 Ok(Sx::list(vec![Sx::atom("define"), Sx::atom(ident(&x)), v]))
             }
-            _ => Err(format!("a def that is not mapped: {}", self.span(es[0].span))),
+            // (def x e ...): the value of the body e ..., whose defs are local to it
+            Some(_) if es.len() > 3 => {
+                self.count("def of a body");
+                let x = self.atom_name(&es[1]).ok_or("a def without a name")?;
+                let n = locals.len();
+                let body = self.body(&es[2..], locals)?;
+                locals.truncate(n);
+                locals.push(x.clone());
+                let thunk = Sx::list([vec![Sx::atom("lambda"), Sx::list(vec![])], body].concat());
+                Ok(Sx::list(vec![Sx::atom("define"), Sx::atom(ident(&x)), Sx::list(vec![thunk])]))
+            }
+            _ => Err(format!("a def that is not mapped: ({})", es.iter().map(|e| self.span(e.span)).collect::<Vec<_>>().join(" "))),
         }
     }
 
@@ -891,6 +1005,7 @@ impl Out<'_> {
         counts.lines_in = ast.source.lines().count();
         let mut tr = Tr {
             text,
+            file: path,
             globals: self.globals,
             constructs,
             used: BTreeSet::new(),
@@ -903,6 +1018,7 @@ impl Out<'_> {
         let mut file_imports: Vec<String> = vec![];
         let mut prev_end = 0;
         let mut import_after_decl = false;
+        let mut own_defs: HashSet<String> = HashSet::new();
         let mut seen_decl = false;
         for stmt in &ast.stmts {
             // comments between statements stay
@@ -987,9 +1103,18 @@ impl Out<'_> {
                         let mut locals = vec![];
                         tr.refs.clear();
                         let x = tr.eval(e, &mut locals)?;
+                        // an import's definition used before this file's own: 2 bindings of 1 name in 1 library
+                        for r in &tr.refs {
+                            let own_later = Some(r) != def_name.as_ref() && !own_defs.contains(r) && self.globals.resolve(path, r) == Some(&path.to_path_buf());
+                            if own_later && self.globals.imports[path].iter().any(|i| self.globals.resolve(i, r).is_some()) {
+                                return Err(format!("{}: {r} is used before this file defines it again, not mapped", self.rel(path)));
+                            }
+                        }
                         if let Some(n) = &def_name {
                             counts.lisp_defs += 1;
-                            exports.push(ident(n));
+                            if own_defs.insert(n.clone()) {
+                                exports.push(ident(n));
+                            }
                         }
                         forms.push((doc, x, def_name, std::mem::take(&mut tr.refs)));
                     }
@@ -1093,7 +1218,7 @@ impl Out<'_> {
         // Lisp globals from other transpiled files, by the file defining them
         let mut by_file: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for g in &tr.used {
-            let def = &self.globals.defined[g];
+            let def = self.globals.resolve(path, g).expect("a used global resolves");
             if def != path {
                 by_file.entry(self.lib_name(def)).or_default().push(ident(g));
             }
@@ -1216,9 +1341,16 @@ impl Out<'_> {
                     }
                     _ => return Err(format!("{name}: no def in the MMU")),
                 }
-                let source = d.bis.iter().filter(|b| b.kind == LocalKind::Dummy).count();
-                if source != dummies.len() {
-                    return Err(format!("{name}: {source} dummies in the source, {} elaborated", dummies.len()));
+                // mm0-rs drops the dummies the value does not use
+                let source: HashSet<&str> = d
+                    .bis
+                    .iter()
+                    .filter(|b| b.kind == LocalKind::Dummy)
+                    .filter_map(|b| b.local.map(|sp| std::str::from_utf8(&text[sp.start..sp.end]).unwrap_or("?")))
+                    .map(|s| s.trim_start_matches('.'))
+                    .collect();
+                if let Some((x, _)) = dummies.iter().find(|(x, _)| !source.contains(x.as_str())) {
+                    return Err(format!("{name}: dummy {x} is not in the source"));
                 }
                 let mut i = 0;
                 while i < dummies.len() {
@@ -1313,15 +1445,37 @@ fn run() -> Res<()> {
     }
     let own_files: Vec<PathBuf> = loader.order.iter().filter(|p| args.place(p) == Some(Place::Own)).cloned().collect();
     // Lisp globals of own and extern files by defining file; ported tactics are (core mm1)'s
-    let mut globals = Globals { defined: HashMap::new(), external: HashSet::new() };
+    let mut globals = Globals {
+        defined: HashMap::new(),
+        imports: HashMap::new(),
+        unequal: HashSet::new(),
+        body_refs: HashMap::new(),
+        external: HashSet::new(),
+    };
+    // the first definition of each global as norm_lisp writes it
+    let mut first: HashMap<String, String> = HashMap::new();
     for p in &loader.order {
         if !matches!(args.place(p), Some(Place::Own | Place::Extern(_))) {
             continue;
         }
+        let imports = loader.files[p]
+            .ast
+            .imports
+            .iter()
+            .map(|(_, f)| {
+                let f = std::str::from_utf8(f).map_err(|e| e.to_string())?;
+                fs::canonicalize(p.parent().expect("a directory").join(f)).map_err(|e| e.to_string())
+            })
+            .collect::<Res<Vec<_>>>()?;
+        globals.imports.insert(p.clone(), imports.into_iter().filter(|i| matches!(args.place(i), Some(Place::Own | Place::Extern(_)))).collect());
         let text = loader.files[p].ast.source.as_bytes();
         let name = |x: &SExpr| String::from_utf8_lossy(&text[x.span.start..x.span.end]).into_owned();
         for stmt in &loader.files[p].ast.stmts {
-            let StmtKind::Do(es) = &stmt.k else { continue };
+            let k = match &stmt.k {
+                StmtKind::DocComment(_, s) => &s.k,
+                k => k,
+            };
+            let StmtKind::Do(es) = k else { continue };
             for e in es {
                 let e = match &e.k {
                     SExprKind::DocComment(_, x) => &**x,
@@ -1338,8 +1492,23 @@ fn run() -> Res<()> {
                 if PORTED_DEFS.iter().any(|(d, _)| *d == n) {
                     continue;
                 }
-                if let Some(old) = globals.defined.insert(n.clone(), p.clone()) {
-                    return Err(format!("{n} defined twice: {} and {}", old.display(), p.display()));
+                let mut norm = String::new();
+                norm_lisp(text, e, false, &mut norm);
+                match first.get(&n) {
+                    Some(old) if *old != norm => {
+                        globals.unequal.insert(n.clone());
+                    }
+                    Some(_) => {}
+                    None => {
+                        first.insert(n.clone(), norm);
+                    }
+                }
+                let mut idents = BTreeSet::new();
+                idents_in(text, &xs[2..], &mut idents);
+                globals.body_refs.entry((p.clone(), n.clone())).or_default().extend(idents);
+                let defs = globals.defined.entry(n).or_default();
+                if !defs.contains(p) {
+                    defs.push(p.clone());
                 }
             }
         }
