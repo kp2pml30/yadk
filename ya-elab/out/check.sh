@@ -44,6 +44,7 @@ timed() {
 # mm0-rs cannot convert it
 judge() {
 	local base=${1%.mmu}
+	rm -f -- "$base.mmb"
 	timed "mm0-rs $(basename "$1")" "$rs" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
 	timed "mm0-c $(basename "$1")" "$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
