@@ -225,16 +225,47 @@
 								(r st ((store-unify S) (state-get s 'st) (car (car ms)) t)))
 							(loop (cdr ms) (with-st s st)))))))
 
-		# math string → (EXPR . SORT) or a message
+		# math string → (EXPR SORT NEW) or a message. As in mm0-rs, a name that is no variable, term
+		# or notation is a new dummy, NEW lists them as (NAME SORT): its sort is the 1 sort that can
+		# have dummies and makes the formula parse
 		(define (parse-formula s text)
-			(lets ((bv (string->bytes text)) (bv (list->bytevector bv))
-					(toks atoms (math-tokens bv 0 (bytevector-length bv) (env-delims (env-of s)) empty-atoms))
-					(mctx (ff-fold (λ (ff name bt) (put ff name (cons (binder-kind (car bt)) (binder-sort (car bt))))) empty (state-get s 'vars))))
-				(call/cc
-					(λ (k)
-						(lets ((e es (parse-math (env-of s) mctx toks (bytevector-length bv)
-										(λ (kind at message) (k (string-append "formula " text ": " message))))))
-							(cons e es))))))
+			(lets ((env (env-of s))
+					(bv (list->bytevector (string->bytes text)))
+					(toks atoms (math-tokens bv 0 (bytevector-length bv) (env-delims env) empty-atoms))
+					(mctx (ff-fold (λ (ff name bt) (put ff name (cons (binder-kind (car bt)) (binder-sort (car bt))))) empty (state-get s 'vars)))
+					(sorts (filter (λ (x) (let ((m (env-sort env x))) (not (or (memq 'strict m) (memq 'free m))))) (car (env-names env)))))
+				# (EXPR SORT) or (fail AT MESSAGE)
+				(define (try mctx)
+					(call/cc
+						(λ (k)
+							(lets ((e es (parse-math env mctx toks (bytevector-length bv) (λ (kind at message) (k (list 'fail at message))))))
+								(list e es)))))
+				(define (unknown? r)
+					(let ((m (caddr r)) (p "unknown token "))
+						(and (>= (string-length m) (string-length p)) (equal? (substring m 0 (string-length p)) p))))
+				(define (name-at at)
+					(let ((t (find (λ (t) (eq? (cdr t) at)) toks)))
+						(and t (not (env-prefix env (car t))) (not (env-infix env (car t))) (car t))))
+				# x at offset at as a dummy of sort so parses, or fails only at a later unknown name
+				(define (fits? mctx x at so)
+					(let ((r (try (put mctx x (cons 'dummy so)))))
+						(or (not (eq? (car r) 'fail)) (and (unknown? r) (> (cadr r) at)))))
+				(let loop ((mctx mctx) (new '()))
+					(let ((r (try mctx)))
+						(if (not (eq? (car r) 'fail))
+							(append r (list (reverse new)))
+							(lets ((x (and (unknown? r) (name-at (cadr r))))
+									(fits (if x (filter (λ (so) (fits? mctx x (cadr r) so)) sorts) '())))
+								(cond
+									((not x) (string-append "formula " text ": " (caddr r)))
+									((= (length fits) 1) (loop (put mctx x (cons 'dummy (car fits))) (cons (list x (car fits)) new)))
+									(else
+										(string-append "formula " text ": " (symbol->string x) " is no variable, and "
+											(if (null? fits) "no sort fits it as a dummy" "more than 1 sort fits it as a dummy"))))))))))
+
+		# the dummies of a parsed formula's NEW added to s
+		(define (formula-dummies s new)
+			(fold (λ (s x) (if (get (state-get s 'vars) (car x) #f) s (lets ((t s (new-dummy s (car x) (cadr x)))) s))) s new))
 
 		# the term pre-expression pre of the given sort at path; ok with a store term
 		(define (elab-term pre sort bound path s)
@@ -279,7 +310,7 @@
 					(let ((r (parse-formula s pre)))
 						(if (string? r)
 							(fail-at s 'syntax r path)
-							(sorted (car r) (cdr r) s))))
+							(sorted (car r) (cadr r) (formula-dummies s (caddr r))))))
 				((and (pair? pre) (symbol? (car pre)) (env-term (env-of s) (car pre)))
 					=> (λ (d)
 						(let loop ((bs (term-args d)) (as (cdr pre)) (i 1) (out '()) (s s))
@@ -488,7 +519,8 @@
 					(let ((r (parse-formula s stmt)))
 						(if (string? r)
 							(fail-at s 'syntax r #f)
-							(lets ((vars (ff-fold (λ (ff name bt) (put ff name (cdr bt))) empty (state-get s 'vars)))
+							(lets ((s (formula-dummies s (caddr r)))
+									(vars (ff-fold (λ (ff name bt) (put ff name (cdr bt))) empty (state-get s 'vars)))
 									(t st (build (state-get s 'S) (state-get s 'st) (state-get s 'ctx) (car r) vars))
 									(id (state-get s 'next))
 									(goals (state-get s 'goals))
