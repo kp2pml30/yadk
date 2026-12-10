@@ -24,7 +24,7 @@
 (define-library (core file)
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
-		(core error) (core context) (core conv) (core tactic) (core replay) (out mmu)
+		(core error) (core context) (core conv) (core tactic) (core replay) (core text) (out mmu)
 		(only (ya fasl) fasl-encode fasl-decode-or) (only (ya hash) blake3 hash32 image-hash))
 	(export
 		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen cached cached-closure generate
@@ -35,9 +35,6 @@
 			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
 
 		(define (msg . parts) (msg* parts))
-
-		(define (join sep xs)
-			(if (null? xs) "" (fold (λ (acc x) (string-append acc sep x)) (car xs) (cdr xs))))
 
 		# --The file value
 
@@ -92,8 +89,6 @@
 				((set-option f key value) (define f (option-set f 'key value)))))
 
 		(define (word x) (if (string? x) x (list->string (render x '()))))
-
-		(define (string-prefix? p s) (and (>= (string-length s) (string-length p)) (equal? (substring s 0 (string-length p)) p)))
 
 		(define (formula s k)
 			(cond
@@ -449,13 +444,6 @@
 				((eq? vis 'local) #f)
 				((and (eq? (decl-kind d) 'def) (eq? vis 'abstract)) (append (take d 5) (list #f)))
 				(else d)))
-
-		(define (split-char s c)
-			(let loop ((cs (string->list s)) (cur '()) (out '()))
-				(cond
-					((null? cs) (reverse (cons (list->string (reverse cur)) out)))
-					((eq? (car cs) c) (loop (cdr cs) '() (cons (list->string (reverse cur)) out)))
-					(else (loop (cdr cs) (cons (car cs) cur) out)))))
 
 		(define (directory-of path)
 			(let ((parts (split-char path #\/)))
