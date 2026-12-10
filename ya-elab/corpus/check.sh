@@ -6,6 +6,8 @@
 #   R0.2b, R0.2c or lib copy of work/'s R0.2b or R0.2c, the same files importing the same files
 #   (base.py), is the shared base, transpiled once (--extern)
 # - the counts of the transpiler and of ya-elab, and the statement comparison, as ya-elab/corpus/TASK.expect
+# - the theorems ya-elab/corpus/TASK.explicit lists (ELABORATOR.md E12.8, each with why) get the proof term
+#   mm0-rs found instead of their source, those TASK.frozen-proof lists its MMU proof as it is
 # - ya-elab --out on the result cache (ya-elab/cache.sh; none with --cold); copies of 1 file in 2
 #   tasks share a cache entry when their transpiled text and imports are the same
 # - the verdict .mm0 (the task's .mm0 joined by mm0-rs) and our MMU as ya-elab/corpus/TASK.sha256
@@ -127,7 +129,11 @@ for t in "${tasks[@]}"; do
 	mkdir -p "$o"
 	ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$o/"
 	mapfile -t ext < <(externs "$tree")
-	timed transpile "$transpile" --root "$root" --own "$tree" --out "$o/t" --name t "${ext[@]}" \
+	fallback=()
+	for kind in explicit frozen-proof; do
+		[[ ! -e $d/$t.$kind ]] || fallback+=(--$kind "$d/$t.$kind")
+	done
+	timed transpile "$transpile" --root "$root" --own "$tree" --out "$o/t" --name t "${ext[@]}" "${fallback[@]}" \
 		--report "$o/report.txt" --names "$o/names.txt" >"$o/transpile.log" 2>&1 || fail "$t: transpiler:" "$(tail -3 "$o/transpile.log")"
 	# the base: the R0.2b and R0.2c files it imports, transpiled from work/
 	mapfile -t roots < <(grep -rhoP '\(base \K(R0\.2[bc])( [^() ]+)+(?=\))' "$o/t" | sort -u | awk '{ printf "--root\nwork/%s/", $1; for (i = 2; i < NF; i++) printf "%s/", $i; printf "%s.mm1\n", $NF }')
