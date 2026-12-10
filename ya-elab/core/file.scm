@@ -274,10 +274,10 @@
 				(if (null? (cdr parts)) "." (join "/" (reverse (cdr (reverse parts)))))))
 
 		# the declarations of a loaded .mm0 and of its imports, each file once, in the order mm0-rs join
-		# puts them
+		# puts them; files are named by their cache keys
 		(define (flat-decls loaded cache)
 			(foldr append '()
-				(map (λ (f) (filter (λ (d) (not (eq? (decl-kind d) 'import))) (cdr (get cache (string->symbol f) #f))))
+				(map (λ (f) (filter (λ (d) (not (eq? (decl-kind d) 'import))) (cdr (get cache f #f))))
 					(env-files (car loaded)))))
 
 		(define notation-kinds '(delimiter prefix infixl infixr coercion notation))
