@@ -53,7 +53,7 @@ prove() {
 	(cd "$dir" && "$rs" join "$root.mm0" "$out/$root.joined.mm0")
 	"$rs" compile -q "$out/$root.mmu" "$out/$root.mmb" >"$out/$root.rs.log" 2>&1 || fail "$root: mm0-rs:" "$(tail -5 "$out/$root.rs.log")"
 	"$c" "$out/$root.mmb" <"$out/$root.joined.mm0" >"$out/$root.c.log" 2>&1 || fail "$root: mm0-c:" "$(tail -5 "$out/$root.c.log")"
-	[[ -z $cache ]] || bash ya-elab/cache.sh publish "$out/new" "$cache"
+	[[ -z $cache ]] || bash ya-elab/cache.sh publish "$lisp" "$out/new" "$cache"
 }
 
 prove "$s/redef" $r/redef a
@@ -75,7 +75,7 @@ cmp "$s/cold/root.mmu" "$s/fresh/root.mmu" && cmp "$s/cold/root.mmu" "$s/warm/ro
 echo "scope: root.mm1 accepted with no cache, on a fresh cache and with b's entry from root2.mm1's closure (2 hits), the same MMU"
 # a run reads the links prepare made: the entries it hit removed from the cache before it runs
 cp -r "$s/cache2" "$s/cache3"
-prove "$s/gone" $r/scope root "$s/cache3" find "$s/cache3" -name '*.mm[u0]' -delete
+prove "$s/gone" $r/scope root "$s/cache3" find "$s/cache3" \( -name '*.mmu' -o -name '*.fasl' \) -delete
 grep -qx 'cache: 3 hits, 1 misses, 0 entries that did not match their sum made again' "$s/gone/root.cache" && cmp "$s/cold/root.mmu" "$s/gone/root.mmu" ||
 	fail "cache: a run whose entries were removed after prepare" "$(<"$s/gone/root.cache")"
 echo "cache: a run whose hit entries are removed from the cache after prepare reads its own links, the same MMU"
@@ -83,14 +83,14 @@ echo "cache: a run whose hit entries are removed from the cache after prepare re
 mkdir -p "$s/lru/cache" "$s/lru/new"
 for k in old mid hit; do
 	head -c 409600 /dev/zero >"$s/lru/cache/$k.mmu"
-	: >"$s/lru/cache/$k.mm0"
-	(cd "$s/lru/cache" && sha256sum "$k.mmu" "$k.mm0" >"$k.sum")
+	: >"$s/lru/cache/$k.fasl"
+	bash ya-elab/cache.sh sum "$lisp" "$s/lru/cache" "$k"
 done
 touch -d '3 days ago' "$s/lru/cache/old.sum" "$s/lru/cache/hit.sum"
 touch -d '2 days ago' "$s/lru/cache/mid.sum"
 touch -c "$s/lru/cache/hit.sum"
-YA_ELAB_CACHE_MIB=1 bash ya-elab/cache.sh publish "$s/lru/new" "$s/lru/cache"
-[[ $(cd "$s/lru/cache" && ls) == "$(printf '%s\n' hit.mm0 hit.mmu hit.sum mid.mm0 mid.mmu mid.sum)" ]] ||
+YA_ELAB_CACHE_MIB=1 bash ya-elab/cache.sh publish "$lisp" "$s/lru/new" "$s/lru/cache"
+[[ $(cd "$s/lru/cache" && ls) == "$(printf '%s\n' hit.fasl hit.mmu hit.sum mid.fasl mid.mmu mid.sum)" ]] ||
 	fail "cache: the sweep kept" "$(ls "$s/lru/cache")"
 echo "cache: over its size, a publish removes the least recently hit entries"
 
@@ -105,7 +105,7 @@ keyof() {
 	d=$(mktemp -d -p "$s")
 	cp -r "$s/keys/." "$d"
 	bash ya-elab/cache.sh prepare "$lisp" "$d" "$s/keys.cache" "$d/new" t -- "$@" >/dev/null
-	grep -oP '\(unit "u.mm1" "\K[0-9a-f]{64}' "$d/t/u.scm"
+	grep -oP '\(unit "u.mm1" "\K[0-9a-z]{52}' "$d/t/u.scm"
 }
 plain=$(keyof)
 [[ $(keyof --out x.mmu --profile) == "$plain" ]] || fail "cache keys: --out or --profile changes the key"

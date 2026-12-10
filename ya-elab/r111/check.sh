@@ -94,10 +94,10 @@ elaborate() {
 	return $code
 }
 
-publish() { [[ -z ${CACHE:-} ]] || bash ya-elab/cache.sh publish "$1/new.$2" "$CACHE"; }
+publish() { [[ -z ${CACHE:-} ]] || bash ya-elab/cache.sh publish "$lisp" "$1/new.$2" "$CACHE"; }
 
 # the cache key of the unit in FILE, from its stub or from its unit
-entry() { { grep -oP '\(cached F "\K[^"]*|\(unit "[^"]*" "\K[0-9a-f]{64}' "$1" || true; } | sed 's|.*/||'; }
+entry() { { grep -oP '\(cached F "\K[^"]*|\(unit "[^"]*" "\K[0-9a-z]{52}' "$1" || true; } | sed 's|.*/||'; }
 
 # The generators' output is what the transpiler reads
 python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tags; print(tags.generate(), end="")' $w >"$s/tags.mm1"
@@ -222,7 +222,7 @@ if [[ -n $CACHE ]]; then
 		awk '/^\(theorem word_sumSafe / { hit = 1 } hit && sub(/\(sumSafe \(/, "(sumNonvac (") { hit = 0 } { print }' \
 			"$CACHE/$key.mmu" >"$bad/cache/$key.mmu"
 		! cmp -s "$bad/cache/$key.mmu" "$CACHE/$key.mmu" || fail "cache-$kind: the entry was not changed"
-		[[ $kind == sum ]] || (cd "$bad/cache" && sha256sum "$key.mmu" "$key.fasl" >"$key.sum")
+		[[ $kind == sum ]] || bash ya-elab/cache.sh sum "$lisp" "$bad/cache" "$key"
 		transpile "$bad" --explicit $r/explicit.txt --frozen-proof $r/frozen-proof.txt >/dev/null
 		code=0
 		CACHE=$bad/cache elaborate "$bad" bad || code=$?

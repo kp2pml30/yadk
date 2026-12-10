@@ -1,26 +1,25 @@
 #!/usr/bin/env bash
-# The result cache of transpiled units (ELABORATOR.md E9.5): a unit's key is the SHA-256 of the
-# build (ya-lisp, ya-elab's sources), the ya-elab check options that change what it elaborates
-# (--store, --fuel), its library's text, the contents of the frozen files it names and the keys of
-# the units it imports; its entry KEY.mmu, KEY.fasl is what ya-elab check --cache wrote for it, with
-# KEY.sum their SHA-256. The cache is untrusted: the MMU made from it is judged by mm0-rs and mm0-c
-# as any other
+# The result cache of transpiled units (ELABORATOR.md E9.5), its work done by ya-elab/cache.scm
+# (core/cache.scm): a unit's key is the BLAKE3 of the build (the ya-elab image, ya-elab's sources),
+# the ya-elab check options that change what it elaborates (--store, --fuel), its library's text,
+# the contents of the frozen files it names and the keys of the libraries it imports; its entry
+# KEY.mmu, KEY.fasl is what ya-elab check --cache wrote for it, KEY.sum their BLAKE3s. The cache is
+# untrusted: the MMU made from it is judged by mm0-rs and mm0-c as any other
 #   ya-elab/cache.sh prepare LISP ROOT CACHE NEW DIR... [-- CHECK-ARG...]
-#     every library ROOT/DIR/**.scm that is a unit: on a hit, the entry is linked into NEW/hit and
-#     checked there, and the unit's declarations are replaced by (cached F "NEW/hit/KEY"); else its
-#     unit gets the key, for ya-elab check --cache NEW to write. An entry that does not match its sum
-#     is a miss, made again. CHECK-ARG are the run's ya-elab check arguments; ROOT holds its proof file
-#   ya-elab/cache.sh publish NEW CACHE
-#     the entries of NEW summed and moved into CACHE, each file by a rename, the sum last; publish
+#     every library ROOT/DIR/**.scm that is a unit: on a hit, the entry is copied into NEW/hit and
+#     the unit's declarations are replaced by (cached F "NEW/hit/KEY"), and a hit no kept library
+#     imports helpers of is cut to its F; else its unit gets the key, for ya-elab check --cache NEW
+#     to write. An entry that does not match its sum is a miss, made again. CHECK-ARG are the run's
+#     ya-elab check arguments; ROOT holds its proof file
+#   ya-elab/cache.sh publish LISP NEW CACHE
+#     the entries of NEW summed and written into CACHE, each file atomically, the sum last; publish
 #     after the verdict. Then the least recently hit or published entries are removed while CACHE
-#     holds more than $YA_ELAB_CACHE_MIB MiB (default 4096): a running gate reads its own links,
-#     which a rename or a removal in CACHE does not change
+#     holds more than $YA_ELAB_CACHE_MIB MiB (default 4096): a running gate reads its own copies
+#   ya-elab/cache.sh sum LISP DIR KEY
+#     DIR/KEY.sum made again for DIR/KEY.mmu and DIR/KEY.fasl
 # CACHE is $YA_ELAB_CACHE, else $XDG_CACHE_HOME/ya-elab
 set -euo pipefail
 cd "$(dirname "$0")/.."
-
-# the heads of declaration forms, which a hit replaces
-decls='theorem|def|term|sort|axiom|delimiter|prefix|infixl|infixr|coercion|notation'
 
 prepare() {
 	local lisp=$1 root=$2 cache=$3 new=$4
@@ -40,93 +39,21 @@ prepare() {
 		--fuel) fuel=${args[i + 1]} ;;
 		esac
 	done
-	local build
-	build=$({
-		readlink -e "$lisp"
-		echo "store $store fuel $fuel"
-		find ya-elab/core ya-elab/mm0 ya-elab/out -name '*.scm' -print0 | sort -z | xargs -0 sha256sum
-	} | sha256sum | cut -d' ' -f1)
-	declare -A key
-	local hits=0 misses=0 bad=0
-	# unit FILE: its key in key[FILE], its imports' first
-	unit() {
-		local f=$1 deps=() lib p
-		[[ -z ${key[$f]:-} ]] || return 0
-		while read -r lib; do
-			p="$root/${lib// //}.scm"
-			[[ -e $p ]] || continue
-			unit "$p"
-			deps+=("${key[$p]}")
-		done < <(sed -n '/^\t(export /q; s/.*(only (\([^()]*\)) .*/\1/p' "$f")
-		key[$f]=$({
-			echo "$build"
-			sha256sum <"$f"
-			# the frozen files it reads, relative to the proof file
-			while read -r p; do
-				[[ -z $p ]] || { sha256sum <"$root/$p" || echo missing; } 2>/dev/null
-			done < <(sed -n 's/^\t\t(frozen F "\([^"]*\)"\( "\([^"]*\)"\)\?.*/\1\n\3/p' "$f")
-			printf '%s\n' "${deps[@]}"
-		} | sha256sum | cut -d' ' -f1)
-	}
-	local f k files=() d
-	for d in "${dirs[@]}"; do
-		mapfile -t -O "${#files[@]}" files < <(find "$root/$d" -name '*.scm' | sort)
-	done
-	for f in "${files[@]}"; do
-		if grep -qP '^\t\t\(define F \(unit "[^"]*"\)\)$' "$f"; then unit "$f"; fi
-	done
-	for f in "${files[@]}"; do
-		k=${key[$f]:-}
-		[[ -n $k ]] || continue
-		# this run's links of the entry, checked against the sum: a publish of another run replaces
-		# CACHE's names, never these files
-		local ok=
-		if [[ -e $cache/$k.sum ]] && cp -- "$cache/$k.sum" "$new/hit/$k.sum" 2>/dev/null; then
-			ok=1
-			for x in mmu fasl; do
-				ln -f -- "$cache/$k.$x" "$new/hit/$k.$x" 2>/dev/null || cp -- "$cache/$k.$x" "$new/hit/$k.$x" 2>/dev/null || ok=
-			done
-			[[ -z $ok ]] || (cd "$new/hit" && sha256sum --quiet --status -c "$k.sum") || { ok= && bad=$((bad + 1)); }
-		fi
-		if [[ -n $ok ]]; then
-			hits=$((hits + 1))
-			touch -c -- "$cache/$k.sum"
-			awk -v entry="$new/hit/$k" -v heads="^\t\t[(]($decls) F[ )]" '
-				{ lines[NR] = $0 }
-				END {
-					sub(/\)\)$/, "", lines[NR])
-					keep = 1; done = 0
-					for (i = 1; i <= NR; i++) {
-						if (lines[i] ~ /^\t\t[^\t]/) {
-							keep = lines[i] !~ heads
-							if (!keep && !done) { print "\t\t(cached F \"" entry "\")"; done = 1 }
-						}
-						if (keep && lines[i] != "") print lines[i]
-					}
-					print "\t\t))"
-				}' "$f" >"$f.stub"
-			mv -- "$f.stub" "$f"
-		else
-			rm -f -- "$new/hit/$k".{sum,mmu,fasl}
-			misses=$((misses + 1))
-			sed -i "s|^\t\t(define F (unit \"\([^\"]*\)\"))$|\t\t(define F (unit \"\1\" \"$k\"))|" "$f"
-		fi
-	done
-	echo "cache: $hits hits, $misses misses, $bad entries that did not match their sum made again"
+	local build files roots
+	mapfile -t build < <(find ya-elab/core ya-elab/mm0 ya-elab/out -name '*.scm' | sort)
+	mapfile -t files < <(for d in "${dirs[@]}"; do find "$root/$d" -name '*.scm'; done | sort)
+	mapfile -t roots < <(find "$root" -maxdepth 1 -name '*.scm' | sort)
+	"$lisp" ya-elab/cache.scm prepare "$root" "$cache" "$new" "$store" "$fuel" \
+		--build "${build[@]}" --files "${files[@]}" --roots "${roots[@]}"
 }
 
 publish() {
-	local new=$1 cache=$2 k
+	local lisp=$1 new=$2 cache=$3 keys=() m
 	mkdir -p "$cache"
 	for m in "$new"/*.mmu; do
-		[[ -e $m ]] || continue
-		k=$(basename "$m" .mmu)
-		(cd "$new" && sha256sum "$k.mmu" "$k.fasl" >"$k.sum")
-		for x in mmu fasl sum; do
-			cp -- "$new/$k.$x" "$cache/.$k.$x.$$"
-			mv -f -- "$cache/.$k.$x.$$" "$cache/$k.$x"
-		done
+		[[ -e $m ]] && keys+=("$(basename "$m" .mmu)")
 	done
+	((${#keys[@]} == 0)) || "$lisp" ya-elab/cache.scm publish "$new" "$cache" "${keys[@]}"
 	sweep "$cache"
 }
 
@@ -143,10 +70,11 @@ sweep() {
 	done < <(find "$cache" -maxdepth 1 -name '*.sum' -printf '%T@ %f\n' | sort -n | sed 's/^[^ ]* //; s/\.sum$//')
 }
 
-cmd=${1:?usage: cache.sh prepare LISP ROOT CACHE NEW DIR... [-- CHECK-ARG...] | publish NEW CACHE}
+cmd=${1:?usage: cache.sh prepare LISP ROOT CACHE NEW DIR... [-- CHECK-ARG...] | publish LISP NEW CACHE | sum LISP DIR KEY}
 shift
 case $cmd in
 prepare) prepare "$@" ;;
 publish) publish "$@" ;;
+sum) "$1" ya-elab/cache.scm sum "${@:2}" ;;
 *) echo "cache.sh: unknown command $cmd" >&2 && exit 2 ;;
 esac

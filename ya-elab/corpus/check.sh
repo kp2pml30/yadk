@@ -173,7 +173,7 @@ for t in "${tasks[@]}"; do
 	[[ -z $update ]] || cp "$o/expect" "$d/$t.expect"
 	diff -u "$d/$t.expect" "$o/expect" >&2 || fail "$t: counts differ from $d/$t.expect"
 	# the entries this run wrote, once the verdict and the checks passed
-	[[ -z $CACHE ]] || bash ya-elab/cache.sh publish "$o/new" "$CACHE"
+	[[ -z $CACHE ]] || bash ya-elab/cache.sh publish "$lisp" "$o/new" "$CACHE"
 	# negative: the last theorem of a file proved by the theorem before it
 	bad=$o.bad
 	# the last file of the closure with 2 theorems
