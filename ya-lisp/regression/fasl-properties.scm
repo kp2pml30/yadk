@@ -58,7 +58,6 @@
 			(y (fasl-decode (fasl-encode graph))) (z (fasl-decode (fasl-encode copy))))
 		# Keep the decoded graph live across heap pressure
 		(check (= (length (chain 500000)) 500000) 'allocation 0)
-		(check (any (λ (item) (tuple? (cdr item))) edited) 'accepted-edited-tuple 0)
 		(for-each (λ (item)
 			(check (equal? (fasl-decode-or (car item) 'rejected) (cdr item)) 'edited 0)) edited)
 		(check (equal? graph y) 'deep 0)
@@ -88,9 +87,9 @@
 			(list (list pre (bytevector b b) post) (list pre post) (list pre)))))
 
 # Sample complete small streams too: an edit need not corrupt the file
-(define (edited-samples)
-	(let loop ((i 0) (s 4139) (out #n))
-		(if (= i 16) out
+(define (edited-samples seed count)
+	(let loop ((i 0) (s seed) (out #n))
+		(if (= i count) out
 			(let* ((v (tuple (generate s 2) (leaf (step s))))
 					(bs (bytevector-concatenate (fasl-encode v)))
 					(at (modulo (step s) (bytevector-length bs)))
@@ -103,15 +102,21 @@
 
 (define (main sys)
 	(let* ((args (cdr (command-line sys)))
-			(n (if (null? args) 64 (string->number (car args)))))
-		(unless (and (<= (length args) 1) (exact-integer? n) (>= n 0))
-			(error "expected a nonnegative iteration count" args))
+			(n (if (null? args) 64 (string->number (car args))))
+			(seed (if (< (length args) 2) 72891 (string->number (cadr args)))))
+		(unless (and (<= (length args) 2) (exact-integer? n) (>= n 0)
+			(exact-integer? seed) (> seed 0) (< seed 2147483647))
+			(error "expected an iteration count and optional seed in [1, 2147483646]" args))
 		(rejections)
 		(trial boundaries 55)
-		(after-collection (edited-samples))
+		(let ((edited (edited-samples 4139 16)))
+			(check (any (λ (item) (tuple? (cdr item))) edited) 'accepted-edited-tuple 0)
+			(after-collection edited))
 		(let loop ((i 0)) (when (< i 10) (trial leaf i) (loop (+ i 1))))
-		(let loop ((i 0) (s 72891))
+		(let loop ((i 0) (s seed))
 			(when (< i n)
+				(when (= (modulo i 64) 0)
+					(after-collection (edited-samples s (min 64 (- n i)))))
 				(trial (λ (s) (generate s 4)) s)
 				(edit-payload s)
 				(loop (+ i 1) (step s))))
