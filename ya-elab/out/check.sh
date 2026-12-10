@@ -144,6 +144,20 @@ code=0
 	fail "frozen-demo on a wrong .mm0: $code" "$(<"$s/bad.out")"
 echo "frozen-demo: a lib.mm0 with id changed is rejected by the reader, alone and in the proof file"
 
+# A malformed MMU is a message of the reader, alone and in the proof file
+mkdir "$s/broken"
+ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$s/broken"
+printf '(sort wff)\n\n(theorem t () () (x)\n()\n(x\n' >"$s/broken/lib.mmu"
+code=0
+"$lisp" ya-elab/mmu-tool.scm "$s/broken/lib.mmu" >"$s/broken.out" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q 'lib.mmu: byte 39: a declaration is not closed$' "$s/broken.out" || fail "broken MMU: $code" "$(<"$s/broken.out")"
+sed 's|"out/frozen/lib.mmu" "out/demo/lib.mm0"|"lib.mmu"|' ya-elab/frozen-demo.scm >"$s/broken/demo.scm"
+code=0
+"$lisp" "$s/broken/demo.scm" check >"$s/broken.out" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q 'error\[syntax\] in lib.mmu: .*lib.mmu: byte 39: a declaration is not closed' "$s/broken.out" ||
+	fail "frozen-demo on a broken MMU: $code" "$(<"$s/broken.out")"
+echo "broken MMU: a declaration not closed is reported at its byte, alone and in the proof file"
+
 timed "lib.mmu, read: compiling the tool and its libraries" "$lisp" ya-elab/mmu-tool.scm ya-elab/out/frozen/lib.mmu >/dev/null
 grep -v '^Command exited' "$s/times" | sed 's/^/time: /'
 echo OK

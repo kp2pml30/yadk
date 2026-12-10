@@ -46,9 +46,10 @@
 						((and (eq? c 45) (eq? (at (+ i 1)) 45)) (ws (line-end i)))
 						(else i))))
 			(define (scan i) (if (ident-byte? (at i)) (scan (+ i 1)) i))
-			(call/cc
+			# a continuation takes 1 value: the result is (ITEMS-OR-MESSAGE . ATOMS)
+			(define r (call/cc
 				(λ (k)
-					(define (fail i message) (k (string-append "byte " (number->string i 10) ": " message) atoms))
+					(define (fail i message) (k (cons (string-append "byte " (number->string i 10) ": " message) atoms)))
 					(define (expect c i) (if (eq? (at i) c) (ws (+ i 1)) (fail i (string-append "expected " (list->string (list (integer->char c)))))))
 					(define (ident i atoms)
 						(let ((j (scan i)))
@@ -131,9 +132,10 @@
 								(else (fail start (msg "not a declaration: " kind))))))
 					(let loop ((i (ws start)) (out '()) (atoms atoms))
 						(cond
-							((= i n) (values (reverse out) atoms))
+							((= i n) (cons (reverse out) atoms))
 							((eq? (at i) 40) (lets ((d i atoms (decl i atoms))) (loop i (cons d out) atoms)))
 							(else (fail i "expected ( or the end")))))))
+			(values (car r) (cdr r)))
 
 		# bytes bv of an MMU file: (values items atoms) or (values message atoms)
 		(define (mmu-read bv atoms) (mmu-read-range bv 0 (bytevector-length bv) atoms))
