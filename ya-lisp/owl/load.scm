@@ -340,7 +340,7 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
       (define (library-import ld env exps load)
          (lets/cc ret ()
             (ok "loaded"
-               (fold (import-iset ld ret load) env exps))))
+               (bind-toplevel (fold (import-iset ld ret load) env exps)))))
 
       (define (match-feature req feats libs fail)
          (cond
@@ -455,11 +455,12 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
                               (if (and (list? value)
                                     (= (length value) (length names)))
                                  (ok names
-                                    (fold
-                                       (λ (env pair)
-                                          (env-set env (car pair) (cdr pair)))
-                                       env
-                                       (zip cons names value)))
+                                    (bind-toplevel
+                                       (fold
+                                          (λ (env pair)
+                                             (env-set env (car pair) (cdr pair)))
+                                          env
+                                          (zip cons names value))))
                                  (fail
                                     (list "Didn't get expected values for definition of" names)))))
                         ((fail reason)

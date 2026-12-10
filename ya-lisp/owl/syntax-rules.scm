@@ -66,9 +66,11 @@ rewrite rule causes all of the matches to be added.
 
       # env = ff of symbol ->
       #          (literal . value)
-      #          (bound . value)
+      #          (bound . value)    a pattern variable
       #          ([depth] . values)
-      #          (other . value)    ;; bound, but not value (macro, prim)
+      #          (other . value)    bound, but not value (macro, prim)
+      #          (toplevel . value) the value at definition time, quoted
+      #          (fresh . symbol)   a gensym for a symbol unbound at definition time or bound by the template
 
       # to be sum values later
       (define (literal? binding)
@@ -79,6 +81,12 @@ rewrite rule causes all of the matches to be added.
 
       (define (other? binding)
          (and (pair? binding) (eq? (car binding) 'other)))
+
+      (define (toplevel? binding)
+         (and (pair? binding) (eq? (car binding) 'toplevel)))
+
+      (define (fresh? binding)
+         (and (pair? binding) (eq? (car binding) 'fresh)))
 
       (define (ellipsis? binding)
          (and (pair? binding)
@@ -307,62 +315,62 @@ rewrite rule causes all of the matches to be added.
 
 
       # template env path Ok Fail -> (ok env val) | (fail)
-      # path = (offset ...)
+      # path = (offset ...). In a quoted part of the template only pattern variables are replaced:
+      # other symbols are data and stay as written
       (define (rewrite pattern env path ok fail)
-         # (print "rewrite: pat " pattern ", env " env ", path " path)
-         (cond
-            ((ellipsis-pattern? pattern) # (a ... . rest )
-               # extend path until rewrite fails
-               (let loop ((nth 0) (loop-env env) (vals '()))
-                  # (print "Rewriting " nth " ellipsis " pattern ", gensym " (get env gensym-key))
-                  (rewrite (car pattern) loop-env (append path (list nth))
-                     (lambda (loop-env done)
-                        # env comes back, ignored (holds gensyms), resume original,
-                        # but copy gensym
-                        # (print "Pattern " (car pattern) " + path "  (append path (list nth)) " = " done)
-                        (loop (+ nth 1)
-                           (inherit-gensym env loop-env)
-                           (cons done vals))
-                     )
-                     (lambda ()
-                        (rewrite (cddr pattern) env path
-                           (lambda (env tail)
+         (let rewrite ((pattern pattern) (env env) (path path) (quoted #false) (ok ok) (fail fail))
+            (cond
+               ((ellipsis-pattern? pattern) # (a ... . rest )
+                  # extend path until rewrite fails
+                  (let loop ((nth 0) (loop-env env) (vals '()))
+                     (rewrite (car pattern) loop-env (append path (list nth)) quoted
+                        (lambda (loop-env done)
+                           # env comes back, ignored (holds gensyms), resume original,
+                           # but copy gensym
+                           (loop (+ nth 1)
+                              (inherit-gensym env loop-env)
+                              (cons done vals)))
+                        (lambda ()
+                           (rewrite (cddr pattern) env path quoted
+                              (lambda (env tail)
+                                 (ok
+                                    (inherit-gensym env loop-env)
+                                    (append (reverse vals) tail)))
+                              fail)))))
+               ((pair? pattern)
+                  (let ((quoted (or quoted (and (eq? (car pattern) 'quote) (pair? (cdr pattern))))))
+                     (rewrite (car pattern) env path quoted
+                        (lambda (env hd)
+                           (rewrite (cdr pattern) env path quoted
+                              (lambda (env tl)
+                                 (ok env (cons hd tl)))
+                              fail))
+                        fail)))
+               ((symbol? pattern)
+                  (let ((val (get env pattern)))
+                     (cond
+                        ((literal? val)
+                           (ok env pattern))
+                        ((ellipsis? val)
+                           (pick-ellipsis val path
+                              (lambda (val)
+                                 (ok env val))
+                              fail))
+                        ((bound? val)
+                           (ok env (cdr val)))
+                        ((or (other? val) quoted)
+                           (ok env pattern))
+                        ((or (toplevel? val) (fresh? val))
+                           (ok env (cdr val)))
+                        ((not val) # unbound, gensym
+                           (lets ((env val (get-gensym env)))
                               (ok
-                                 (inherit-gensym env loop-env)
-                                 (append (reverse vals) tail))
-                                 )
-                           fail)))))
-            ((pair? pattern)
-               (rewrite (car pattern) env path
-                  (lambda (env hd)
-                     (rewrite (cdr pattern) env path
-                        (lambda (env tl)
-                           (ok env (cons hd tl)))
-                        fail))
-                  fail))
-            ((symbol? pattern)
-               (let ((val (get env pattern)))
-                  (cond
-                     ((literal? val)
-                        (ok env pattern))
-                     ((ellipsis? val)
-                        (pick-ellipsis val path
-                           (lambda (val)
-                              (ok env val))
-                           fail))
-                     ((bound? val)
-                        (ok env (cdr val)))
-                     ((other? val)
-                        (ok env pattern))
-                     ((not val) # unbound, gensym
-                        (lets ((env val (get-gensym env)))
-                           (ok
-                              (env-bind env pattern val)
-                              val)))
-                     (else
-                        (error "invalid environment node: " val)))))
-            (else
-               (ok env pattern))))
+                                 (put env pattern (cons 'fresh val))
+                                 val)))
+                        (else
+                           (error "invalid environment node: " val)))))
+               (else
+                  (ok env pattern)))))
 
       (define (test-rewrite pat env)
          (rewrite pat (list->ff env)
@@ -470,7 +478,49 @@ rewrite rule causes all of the matches to be added.
                         (put env key
                            (cons 'other val))))
                   (put env key
-                     (cons 'bound (maybe-quote val)))))))
+                     (cons 'toplevel (maybe-quote val)))))))
+
+      (define (formal-symbols x)
+         (cond
+            ((eq? x '...) #n)
+            ((symbol? x) (list x))
+            ((pair? x) (append (formal-symbols (car x)) (formal-symbols (cdr x))))
+            (else #n)))
+
+      (define (binding-names bindings)
+         (if (pair? bindings)
+            (append
+               (if (pair? (car bindings)) (formal-symbols (caar bindings)) #n)
+               (binding-names (cdr bindings)))
+            #n))
+
+      # the symbols the forms of template t bind
+      (define (template-binders t)
+         (define (binders-here head rest)
+            (cond
+               ((memq head '(define _define define-values define-syntax lambda λ rlambda))
+                  (formal-symbols (car rest)))
+               ((memq head '(let let* letrec letrec*))
+                  (if (and (symbol? (car rest)) (pair? (cdr rest)))
+                     (cons (car rest) (binding-names (cadr rest)))
+                     (binding-names (car rest))))
+               ((eq? head 'lets)
+                  (fold
+                     (lambda (out b)
+                        (if (pair? b)
+                           (append (remove (lambda (x) (eq? x '<-)) (formal-symbols (reverse (cdr (reverse b))))) out)
+                           out))
+                     #n
+                     (if (list? (car rest)) (car rest) #n)))
+               (else #n)))
+         (cond
+            ((not (pair? t)) #n)
+            ((eq? (car t) 'quote) #n)
+            (else
+               (append
+                  (if (and (symbol? (car t)) (pair? (cdr t))) (binders-here (car t) (cdr t)) #n)
+                  (let loop ((t t))
+                     (if (pair? t) (append (template-binders (car t)) (loop (cdr t))) #n))))))
 
       (define (make-transformer lits pats targets toplevel)
          (lets ((lits (append implicit-literals lits))
@@ -478,7 +528,9 @@ rewrite rule causes all of the matches to be added.
                 (fresh (gensym (list lits pats targets))) # optimization
                 (bound (syntax-variables pats env))
                 (used (syntax-variables targets env))
-                (required (diff used bound)) # syntax variables not bound within a pattern -> toplevel references or gensyms
+                # syntax variables not bound within a pattern → toplevel references, or gensyms when
+                # unbound at definition time or bound by the template itself
+                (required (diff (diff used bound) (template-binders targets)))
                 (env (fold (maybe-add-definition toplevel) env required)))
             (lambda (form free)
                (let ((env (put env gensym-key (gensym (list fresh free)))))

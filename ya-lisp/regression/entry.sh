@@ -321,6 +321,30 @@ check library-integer 0 '12' '(import (lib 1 2)) (define (main sys) (debug-print
 for name in '(.. lib abc)' '(lib/abc)' '(lib -1)' '(lib "abc")' '(|| abc)'; do
 	check library-name 1 '*Bad library name:*' "(import $name) (define (main sys) 0)"
 done
+# A template binds its own names: a name bound at definition time is not put in a binding position,
+# quoted symbols stay data, and a library's macros see what the library imports and defines
+check macro-define 0 '(0 1)' '(define zz 0)
+(define-syntax setz (syntax-rules () ((_ v) (begin (define zz (+ v 1)) (list v zz)))))
+(define (main sys) (debug-print (list zz (cadr (let () (setz 0))))) 0)'
+check macro-toplevel-define 0 '0' '(define zz 0)
+(define-syntax setz (syntax-rules () ((_ v) (define zz v))))
+(setz 5)
+(define (main sys) (debug-print zz) 0)'
+check macro-lambda 0 '3' '(define x 7)
+(define-syntax k (syntax-rules () ((_ v) ((lambda (x) (+ x v)) 1))))
+(define (main sys) (debug-print (k 2)) 0)'
+check macro-quote 0 '(zz zz)' '(define zz 0)
+(define-syntax q (syntax-rules () ((_) (quote (zz zz)))))
+(define (main sys) (debug-print (q)) 0)'
+printf '%s\n' '(define-library (lib setz) (import (owl toplevel)) (export setz twice)
+	(begin
+		(define (double x) (* 2 x))
+		(define-syntax setz (syntax-rules () ((_ v) (define zz v))))
+		(define-syntax twice (syntax-rules () ((_ v) (double v))))))' >lib/setz.scm
+check macro-library 0 '(5 6)' '(import (lib setz))
+(define zz 5)
+(setz 1)
+(define (main sys) (debug-print (list zz (twice 3))) 0)'
 printf 'secret\n' >data.txt
 check include 1 '*unknown library term:*include*' \
 	'(define-library (x) (export a) (import (owl toplevel)) (include "data.txt")) (define (main sys) 0)'
