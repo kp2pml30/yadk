@@ -14,10 +14,10 @@
 # mm0-rs does. The interface printer makes the .mm0 statement of a declaration without notations
 
 (define-library (out mmu)
-	(import (owl toplevel) (mm0 lex) (mm0 env))
+	(import (owl toplevel) (owl unicode) (mm0 lex) (mm0 env))
 	(export
 		mmu-read mmu-read-chunks item-kind item-name item-vis item-decl item-proof
-		decl-mmu theorem-mmu proof-mmu item-chunks decl-end decl-mm0 text-bytes
+		decl-mmu theorem-mmu proof-mmu chars-bytes item-chunks decl-end decl-mm0 text-bytes
 		decl-shape logical? shape-match? items-against-mm0)
 	(begin
 		(define (item-kind x) (list-ref x 0))
@@ -235,18 +235,41 @@
 
 		(define hc-empty (list empty empty 1))
 
+		# the first n atoms of x in order, list ends included, a cheap part of a key that keeps the
+		# buckets below small
+		(define (atoms x n)
+			(let walk ((x x) (n n) (out '()) (k (λ (n out) (reverse out))))
+				(cond
+					((<= n 0) (k n out))
+					((pair? x) (walk (car x) n out (λ (n out) (walk (cdr x) n out k))))
+					(else (k (- n 1) (cons x out))))))
+
+		# the id of a subproof whose head and kids hash to key and whose terms are data: equal terms
+		# under an equal key are found by equal?, so terms are never hashed node by node.
+		# st: (HC BUCKETS NEXT), BUCKETS key → ((DATA . ID) ...)
+		(define (subproof-id key data st)
+			(lets ((k hst (hc (cons (atoms data 24) key) (car st)))
+					(bucket (get (cadr st) k '()))
+					(old (assoc data bucket)))
+				(if old
+					(values (cdr old) (list hst (cadr st) (caddr st)))
+					(let ((id (caddr st)))
+						(values id (list hst (put (cadr st) k (cons (cons data id) bucket)) (+ id 1)))))))
+
+		(define annotate-empty (list hc-empty empty 1))
+
 		# an annotated subproof: (ID KIND NODE KIDS), KIND hyp app conv
 		(define (annotate p st)
 			(cond
-				((symbol? p) (lets ((id st (hc p st))) (values (list id 'hyp p '()) st)))
+				((symbol? p) (lets ((id st (subproof-id (list ':hyp p) '() st))) (values (list id 'hyp p '()) st)))
 				((eq? (car p) ':conv)
 					(lets ((k st (annotate (cadddr p) st))
-							(id st (hc (list ':conv (cadr p) (caddr p) (car k)) st)))
+							(id st (subproof-id (list ':conv (car k)) (cons (cadr p) (caddr p)) st)))
 						(values (list id 'conv p (list k)) st)))
 				(else
 					(lets ((ks st (let loop ((ps (cddr p)) (st st))
 									(if (null? ps) (values '() st) (lets ((k st (annotate (car ps) st)) (ks st (loop (cdr ps) st))) (values (cons k ks) st)))))
-							(id st (hc (cons (car p) (cons (cadr p) (map car ks))) st)))
+							(id st (subproof-id (cons (car p) (map car ks)) (cadr p) st)))
 						(values (list id 'app p ks) st)))))
 
 		# uses of each subproof in the DAG, and the subproofs in an order where uses come first
@@ -265,9 +288,10 @@
 				(and (> (string-length s) 1) (eq? (string-ref s 0) #\H)
 					(string->number (substring s 1 (string-length s)) 10))))
 
-		# the text of proof p of a theorem whose variable and hypothesis names are names: (values TEXT LETS)
+		# the text of proof p of a theorem whose variable and hypothesis names are names, as a list of
+		# characters, and the number of its shared subproofs: (values CHARS LETS)
 		(define (proof-mmu p names)
-			(lets ((ann st (annotate p hc-empty))
+			(lets ((ann st (annotate p annotate-empty))
 					(uses order (dag-uses ann))
 					(shared (filter (λ (a) (and (not (eq? (cadr a) 'hyp)) (> (get uses (car a) 0) 1) (not (eq? a ann)))) (reverse order)))
 					(start (+ 1 (fold max 0 (filter number? (map h-number names)))))
@@ -286,11 +310,13 @@
 									(cons #\( (render (car p) (cons #\space (render (cadr p)
 										(fold (λ (tl k) (cons #\newline (out k #f tl))) (cons #\) tail) (reverse (cadddr a))))))))))))
 				(values
-					(list->string
-						(fold (λ (tl a) (append (string->list "(:let ") (render (get hnames (car a) #f) (cons #\space (out a #t (cons #\newline tl))))))
-							(out ann #t (map (λ (a) #\)) shared))
-							(reverse shared)))
+					(fold (λ (tl a) (append (string->list "(:let ") (render (get hnames (car a) #f) (cons #\space (out a #t (cons #\newline tl))))))
+						(out ann #t (map (λ (a) #\)) shared))
+						(reverse shared))
 					(length shared))))
+
+		# text and then characters as UTF-8, with no string of them made
+		(define (chars-bytes text chars) (list->bytevector (utf8-encode (append (string->list text) chars))))
 
 		# --The interface
 

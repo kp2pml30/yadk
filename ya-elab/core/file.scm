@@ -654,8 +654,8 @@
 															(add (list (text-bytes (theorem-mmu d mvis)) (bytevector-copy (car r) (cadr r) (caddr r)) decl-end) 0)))
 													(else
 														(lets ((dummies (cadr p))
-																(text n-shared (proof-mmu (caddr p) (append (map binder-name (caddr d)) (map car (cadddr d)) (map car dummies)))))
-															(add (list (text-bytes (string-append (theorem-mmu d mvis) (sexp-text dummies) "\n" text)) decl-end) n-shared))))))
+																(chars n-shared (proof-mmu (caddr p) (append (map binder-name (caddr d)) (map car (cadddr d)) (map car dummies)))))
+															(add (list (chars-bytes (string-append (theorem-mmu d mvis) (sexp-text dummies) "\n") chars) decl-end) n-shared))))))
 										((and (eq? (decl-kind d) 'def) (not (list-ref d 5)))
 											(k (msg "def " (decl-name d) " has no value, which MMU cannot express")))
 										(else (add (list (text-bytes (decl-mmu d mvis))) 0))))))))))
