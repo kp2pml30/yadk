@@ -263,9 +263,9 @@ static void undo(uint32_t to) {
 }
 
 /* a new metavariable, or 0 with ext_error set */
-static Id new_meta(void) {
+static Id new_meta(word culprit) {
    if (nm == MAXMETAS)
-      return ext_fail("more than 16777216 metavariables", F(nm)), 0;
+      return ext_fail("more than 16777216 metavariables", culprit), 0;
    metas = grow(metas, &cap_metas, (uint64_t)nm + 1, sizeof *metas);
    metas[nm] = (Meta){ 0, 0 };
    Id x = mknode(META, nm, NULL, 0);
@@ -294,7 +294,7 @@ static Id instance(Id t, const Id *a, uint32_t n, int dummies, uint32_t depth) {
    if (memo_at[t] == stamp)
       return memo[t];
    if (x.kind == FORMAL) {
-      Id m = new_meta();
+      Id m = new_meta(term(t));
       if (m)
          memo_at[t] = stamp, memo[t] = m;
       return m;
@@ -542,7 +542,7 @@ static word f_define(const word *a) {
 /* state → (meta . state) */
 static word f_fresh(const word *a) {
    CHECK_STATE(a[0]);
-   Id x = new_meta();
+   Id x = new_meta(a[0]);
    return x ? pair(term(x), next()) : 0;
 }
 
