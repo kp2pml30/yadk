@@ -335,13 +335,16 @@
 			(define (args-sub args)
 				(let loop ((as args) (i 0) (sub empty))
 					(if (null? as) sub (loop (cdr as) (+ i 1) (if (eq? (binder-name (car as)) '_) sub (put sub (binder-name (car as)) i))))))
+			# a set: a .mm0 may list dependencies in any order, MMU lists them in binder order
+			(define (deps xs sub)
+				(let ((ys (map (λ (x) (get sub x x)) xs))) (if (all number? ys) (sort < ys) ys)))
 			(define (args-shape args sub)
-				(map (λ (b) (list (binder-kind b) (binder-sort b) (map (λ (x) (get sub x x)) (binder-deps b)))) args))
+				(map (λ (b) (list (binder-kind b) (binder-sort b) (deps (binder-deps b) sub))) args))
 			(case (decl-kind d)
 				((sort) (list 'sort (decl-name d) (filter (λ (m) (memq m (caddr d))) sort-mods)))
 				((term)
 					(let ((sub (args-sub (caddr d))))
-						(list 'term (decl-name d) (args-shape (caddr d) sub) (car (cadddr d)) (map (λ (x) (get sub x x)) (cadr (cadddr d))))))
+						(list 'term (decl-name d) (args-shape (caddr d) sub) (car (cadddr d)) (deps (cadr (cadddr d)) sub))))
 				# dummies are numbered by their first occurrence in the value, as in an MMB
 				((def)
 					(lets ((sub (args-sub (caddr d)))
@@ -355,7 +358,7 @@
 										(else
 											(let args ((as (cdr e)) (s s) (i i))
 												(if (null? as) (k s i) (walk (car as) s i (λ (s i) (args (cdr as) s i))))))))))
-						(list 'def (decl-name d) (args-shape (caddr d) sub) (car (cadddr d)) (map (λ (x) (get sub x x)) (cadr (cadddr d)))
+						(list 'def (decl-name d) (args-shape (caddr d) sub) (car (cadddr d)) (deps (cadr (cadddr d)) sub)
 							(and value (rename value dsub)))))
 				((axiom theorem)
 					(let ((sub (args-sub (caddr d))))
