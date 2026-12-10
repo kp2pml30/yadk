@@ -358,6 +358,8 @@ impl Tr<'_> {
         if let Some(&(_, pure, eff, pos)) = HIGHER.iter().find(|(f, ..)| *f == h) {
             let e = codes.get(pos).is_some_and(|c| matches!(c, Code::P(x) if Self::efn(x, &args[pos], self.text, locals)));
             self.count(format!("builtin {h}"));
+            // ya-lisp's map takes 1 list
+            let pure = if h == "map" && codes.len() > 2 { "mm1-map-lists" } else { pure };
             return Ok(self.bind(codes, |xs| if e { Code::E(call(eff, xs)) } else { Code::P(call(pure, xs)) }));
         }
         let kind = self.gkind(&h);
@@ -981,27 +983,42 @@ impl Tr<'_> {
                     SExprKind::DottedList(_, t) => Some(&**t),
                     _ => None,
                 };
-                let head = |ps: &Sx, name: String| match ps {
+                let sig_of = |ps: &Sx, name: String| match ps {
                     Sx::List(ps, _) => Sx::list([vec![Sx::atom(name)], ps.clone()].concat()),
                     Sx::Dotted(ps, t) => Sx::Dotted([vec![Sx::atom(name)], ps.clone()].concat(), t.clone()),
                     t => Sx::Dotted(vec![Sx::atom(name)], Box::new(t.clone())),
+                };
+                // ya-lisp compiles no recursive function of variable arity: one calling itself gets
+                // itself as its first parameter, from mm1-fix-variadic
+                let mut mentioned = BTreeSet::new();
+                idents_in(self.text, &es[2..], &mut mentioned);
+                let fix = tail.is_some() && mentioned.contains(&f);
+                if fix {
+                    self.count("recursive function of variable arity");
+                }
+                let define = |ps: &Sx, name: String, body: Vec<Sx>| {
+                    if fix {
+                        call("define", vec![Sx::atom(&name), call("mm1-fix-variadic", vec![lambda(sig_of(ps, name.clone()), body)])])
+                    } else {
+                        Sx::list([vec![Sx::atom("define"), sig_of(ps, name)], body].concat())
+                    }
                 };
                 // the pure form, which tells what calls it
                 let (ps, b, called) = self.global_fn(&sig[1..], tail, &es[2..], false)?;
                 match b {
                     Body::P(forms) => {
-                        let mut out = vec![Sx::list([vec![Sx::atom("define"), head(&ps, ident(&f))], forms].concat())];
+                        let mut out = vec![define(&ps, ident(&f), forms)];
                         if !called.is_empty() {
                             self.count("function given functions, with an effectful form");
                             let (ps, b, _) = self.global_fn(&sig[1..], tail, &es[2..], true)?;
-                            out.push(Sx::list(vec![Sx::atom("define"), head(&ps, format!("{}%m", ident(&f))), lazy(b.tac())]));
+                            out.push(define(&ps, format!("{}%m", ident(&f)), vec![lazy(b.tac())]));
                         }
                         Ok(Top { forms: out, kind: Some(GKind::Fn(Sig { eff: false, called })) })
                     }
                     Body::E(_) => {
                         self.count("effectful function");
                         let (ps, b, _) = self.global_fn(&sig[1..], tail, &es[2..], true)?;
-                        let form = Sx::list(vec![Sx::atom("define"), head(&ps, ident(&f)), lazy(b.tac())]);
+                        let form = define(&ps, ident(&f), vec![lazy(b.tac())]);
                         Ok(Top { forms: vec![form], kind: Some(GKind::Fn(Sig { eff: true, called: BTreeSet::new() })) })
                     }
                 }
