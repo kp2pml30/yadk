@@ -21,6 +21,16 @@ git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 	(cd .. && ya-lisp/bin/vm ya-lisp/fasl/init.fasl --bootstrap ya-lisp/ol.scm -o ya-lisp/fasl/fixpoint.fasl)
 	cmp fasl/init.fasl fasl/fixpoint.fasl
 	sh tests/run "$package/bin/ya-lisp"
+	# --preload: a library compiled into an image is used while its source is the same, else loaded
+	# from the source
+	mkdir -p pre/x
+	printf '(define-library (x lib) (import (owl toplevel)) (export v) (begin (define v 1)))\n' >pre/x/lib.scm
+	printf '(import (x lib))\n' >pre/preload.scm
+	printf '(import (owl toplevel) (x lib))\n(define (main sys) (debug-print v) 0)\n' >pre/main.scm
+	"$package/bin/ya-lisp" --preload pre/preload.scm -o pre/image.fasl
+	[[ $(bin/vm pre/image.fasl pre/main.scm 2>&1) == 1 ]] || { echo "preload: the preloaded library" >&2; exit 1; }
+	printf '(define-library (x lib) (import (owl toplevel)) (export v) (begin (define v 2)))\n' >pre/x/lib.scm
+	[[ $(bin/vm pre/image.fasl pre/main.scm 2>&1) == 2 ]] || { echo "preload: a changed source is not loaded" >&2; exit 1; }
 	# the store's node limit, made small
 	cc -std=c23 -O2 -DMAXNODES=4095 -o bin/vm-small c/ovm.c c/store.c
 	code=0

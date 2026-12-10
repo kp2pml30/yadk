@@ -7,8 +7,7 @@ if [[ -z ${IN_NIX_SHELL:-} ]]; then
 	exec nix develop -c bash ya-elab/check.sh
 fi
 
-package=$(nix build --no-link --print-out-paths .#ya-lisp)
-lisp=$package/bin/ya-lisp
+lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 

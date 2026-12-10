@@ -4,7 +4,11 @@ This file is the program that ends up being the ya-lisp image: `ya-lisp FILE
 ARG ...` loads FILE in an environment without effects and calls its `main` with
 a sys value. `ya-lisp --bootstrap ol.scm -o OUTPUT` loads this file in an
 environment with the full kernel and no libraries, so every library is compiled
-from its source next to it, and writes the next image.
+from its source next to it, and writes the next image. `ya-lisp --preload FILE
+-o OUTPUT` loads FILE as a program and writes this image with the libraries it
+loaded from FILE's directory compiled in; a program run by that image gets
+them when the files under its own directory are the same, else it loads them
+from source.
 
 A few complications arise from the fact that we are dealing with a compiler
 intended to compile itself.Most essentially, any regular dependencies left from
@@ -96,11 +100,13 @@ accidental dependencies.
             out))
       #n *libraries*))
 
-(define user-environment
+(define (user-environment-of libraries)
    (bind-toplevel
       (env-set
          (env-fold env-put-raw user-kernel (cdr (assoc '(owl toplevel) user-libraries)))
-         library-key user-libraries)))
+         library-key libraries)))
+
+(define user-environment (user-environment-of user-libraries))
 
 # for --bootstrap: no libraries, so they load from source, and the full kernel
 (define system-environment
@@ -134,8 +140,38 @@ accidental dependencies.
          (print-load-error (cons "error:" why))
          (io-exit-process error-status))))
 
+# An image may preload libraries: ((NAME ENV . SOURCE) ...), SOURCE the bytes of the file under the
+# root it was compiled from. A program gets them when the files under its own directory are the same
+# for all of them; else each loads from its source, as without them
+(define (program-environment preloaded root)
+   (if (and (pair? preloaded)
+         (every
+            (λ (p) (equal? (io-read-file (string-append root (library-name->path (car p)))) (cddr p)))
+            preloaded))
+      (user-environment-of (append (map (λ (p) (cons (car p) (cadr p))) preloaded) user-libraries))
+      user-environment))
+
+# --preload FILE -o OUTPUT: FILE loaded as a program, and this image with the libraries it loaded
+# preloaded written as OUTPUT, by make-entry
+(define (preload path output make-entry)
+   (let ((root (directory-of path)))
+      (success (load-file (make-loader user-kernel *features* root) user-environment path)
+         ((ok value env)
+            (let ((preloaded
+                     (map
+                        (λ (lib) (cons (car lib) (cons (cdr lib) (io-read-file (string-append root (library-name->path (car lib)))))))
+                        (remove (λ (lib) (assoc (car lib) user-libraries)) (env-get env library-key #n)))))
+               (cond
+                  ((find (λ (p) (not (cddr p))) preloaded)
+                     => (λ (p) (exit-on-error "--preload: a library that is not a file under the root:" (list (car p)))))
+                  ((write-image (make-entry preloaded) output) (io-exit-process 0))
+                  (else (io-exit-process error-status)))))
+         ((fail why)
+            (print-load-error (cons "error:" why))
+            (io-exit-process error-status)))))
+
 # --bootstrap gives main the argument list, not a sys value, as its (ya sys) is a fresh copy
-(define (start vm-args)
+(define (start vm-args preloaded make-entry)
    (let ((args (cdr vm-args)))
       (cond
          ((null? args)
@@ -148,21 +184,29 @@ accidental dependencies.
                   (io-exit-process 2))
                (run-file (make-loader *owl-kernel* *features* (directory-of (cadr args)))
                   system-environment (cadr args) (cddr args) self)))
+         ((equal? (car args) "--preload")
+            (if (and (= (length args) 4) (equal? (caddr args) "-o"))
+               (preload (cadr args) (cadddr args) make-entry)
+               (begin
+                  (io-print-to stderr "usage: ya-lisp --preload FILE -o OUTPUT")
+                  (io-exit-process 2))))
          (else
-            (run-file (make-loader user-kernel *features* (directory-of (car args)))
-               user-environment (car args) (cdr args) make-sys)))))
+            (let ((root (directory-of (car args))))
+               (run-file (make-loader user-kernel *features* root)
+                  (program-environment preloaded root) (car args) (cdr args) make-sys))))))
 
-(define (heap-entry symbol-list)
-   (λ (codes)
-      (let ((interner (make-interner symbol-list codes)))
-         (λ (vm-args)
-            (start-runtime interner
-               (λ () (start vm-args)))))))
+(define (heap-entry preloaded)
+   (λ (symbol-list)
+      (λ (codes)
+         (let ((interner (make-interner symbol-list codes)))
+            (λ (vm-args)
+               (start-runtime interner
+                  (λ () (start vm-args preloaded heap-entry))))))))
 
 # --bootstrap ol.scm -o OUTPUT: write this file's heap-entry as the next image
 (define (main args)
    (if (and (= (length args) 3) (equal? (cadr args) "-o"))
-      (if (write-image heap-entry (caddr args)) 0 1)
+      (if (write-image (heap-entry #n) (caddr args)) 0 1)
       (begin
          (io-print-to stderr "usage: ya-lisp --bootstrap ol.scm -o OUTPUT")
          2)))

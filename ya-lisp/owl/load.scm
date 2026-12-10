@@ -18,6 +18,7 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
       make-loader         # kernel features root → loader
       load-file           # loader env path → (ok value env) | (fail reason)
       print-load-error    # reason → bool, to stderr
+      library-name->path  # (a b) → "/a/b.scm", under a loader's root
       bind-toplevel
       library-key
       *owl-kernel*)

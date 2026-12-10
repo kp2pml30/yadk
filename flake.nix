@@ -65,6 +65,30 @@
             '';
           };
 
+          # ya-lisp with ya-elab's libraries preloaded (ya-elab/preload.scm): a proof file run from a tree
+          # whose ya-elab sources are the same does not compile them, one whose sources differ does
+          ya-elab = pkgs.stdenv.mkDerivation {
+            pname = "ya-elab";
+            version = "0.1.0";
+            src = lib.fileset.toSource {
+              root = ./.;
+              fileset = lib.fileset.unions [
+                ./ya-lisp/c
+                ./ya-elab/preload.scm
+                (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/core)
+                (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/mm0)
+                (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/out)
+              ];
+            };
+            buildPhase = ''
+              ${self.packages.${system}.ya-lisp}/bin/ya-lisp --preload ya-elab/preload.scm -o elab.fasl
+              $CC -std=c23 -O2 -DYA_IMAGE="\"$PWD/elab.fasl\"" -o elab ya-lisp/c/ovm.c ya-lisp/c/store.c
+            '';
+            installPhase = ''
+              install -Dm755 elab $out/bin/ya-elab
+            '';
+          };
+
           mm0-c = pkgs.stdenv.mkDerivation {
             pname = "mm0-c";
             version = inputs.mm0.shortRev;

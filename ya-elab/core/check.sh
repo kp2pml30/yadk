@@ -12,8 +12,7 @@ fi
 
 [[ -e third-party/mm0/examples/peano.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
 bash tools/pins.sh
-package=$(nix build --no-link --print-out-paths .#ya-lisp)
-lisp=$package/bin/ya-lisp
+lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
 rs=$(readlink -e tools/bin/mm0-rs)
 c=$(readlink -e tools/bin/mm0-c)
 scratch=$(mktemp -d)

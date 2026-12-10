@@ -27,7 +27,7 @@ fi
 
 [[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
 bash tools/pins.sh
-lisp=$(nix build --no-link --print-out-paths .#ya-lisp)/bin/ya-lisp
+lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
 transpile=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
 rs=$(readlink -e tools/bin/mm0-rs)
 c=$(readlink -e tools/bin/mm0-c)
