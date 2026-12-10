@@ -13,7 +13,8 @@
 (define usage "usage: ya-lisp ya-elab/mmu-tool.scm IN.mmu [--check X.mm0] [--out OUT.mmu] [--mm0 OUT.mm0]")
 
 (define (options args)
-	(let loop ((as args) (opts empty))
+	# never the empty ff, which is #false
+	(let loop ((as args) (opts (put empty 'parsed #t)))
 		(cond
 			((null? as) opts)
 			((and (member (car as) '("--check" "--out" "--mm0")) (pair? (cdr as)))
