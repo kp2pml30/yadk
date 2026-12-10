@@ -7,8 +7,11 @@
 # - the transpiler, built by the flake, remakes ya-elab/r111 byte for byte from the fallback lists
 #   explicit.txt and frozen-proof.txt, and ya-elab/base (base/transpile.sh); its counts are those
 #   of expect.txt and base/expect.txt
-# - ya-elab proves every declaration (r111-model.scm --out), on the C store and the reference with
-#   the same MMU; the statements equal mm0-rs's
+# - ya-elab proves every declaration (r111-model.scm --out) on the result cache (ya-elab/cache.sh,
+#   none with --cold), and on the reference store with no cache, the same MMU byte for byte; the
+#   statements equal mm0-rs's
+# - a cache entry changed without its sum is made again; one changed with its sum is rejected by
+#   the verdict
 # - the verdict .mm0 (model.mm0 joined) as pinned in verdict.sha256; its primitives those of
 #   hello/primitives.allow; R1.1.1's audit.py passes on it
 # - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined model.mm0
@@ -31,6 +34,9 @@ time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 r=ya-elab/r111
 w=work/R1.1.1
+# --cold: no result cache
+CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
+[[ ${1:-} != --cold ]] || CACHE=
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 start=$SECONDS
@@ -72,14 +78,24 @@ transpile() {
 		--extern work/R0.2b "base R0.2b" --extern work/R0.2c "base R0.2c" "$@"
 }
 
-# elaborate DIR NAME [ARG ...]: DIR's proof file with --out DIR/NAME.mmu, its output in DIR/NAME.out
+# elaborate DIR NAME [ARG ...]: DIR's proof file with --out DIR/NAME.mmu, its output in DIR/NAME.out;
+# on the result cache $CACHE (as cache.sh prepare left it in DIR/NAME.cache) unless it is empty.
+# The cache rewrites the tree: a tree is elaborated once
 elaborate() {
-	local code=0 pre=() dir=$1 name=$2
+	local code=0 pre=() dir=$1 name=$2 opts=()
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	shift 2
-	"${pre[@]}" "$lisp" "$dir/r111-model.scm" check --out "$dir/$name.mmu" "$@" >"$dir/$name.out" 2>&1 || code=$?
+	if [[ -n ${CACHE:-} ]]; then
+		bash ya-elab/cache.sh prepare "$lisp" "$dir" "$CACHE" "$dir/new.$name" base r111 >"$dir/$name.cache"
+		opts=(--cache "$dir/new.$name")
+	fi
+	"${pre[@]}" "$lisp" "$dir/r111-model.scm" check --out "$dir/$name.mmu" "${opts[@]}" "$@" >"$dir/$name.out" 2>&1 || code=$?
+	[[ $code != 0 || -z ${CACHE:-} ]] || bash ya-elab/cache.sh publish "$dir/new.$name" "$CACHE"
 	return $code
 }
+
+# the cache key of the unit in FILE, from its stub or from its unit
+entry() { { grep -oP '\(cached F "\K[^"]*|\(unit "[^"]*" "\K[0-9a-f]{64}' "$1" || true; } | sed 's|.*/||'; }
 
 # The generators' output is what the transpiler reads
 python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tags; print(tags.generate(), end="")' $w >"$s/tags.mm1"
@@ -97,13 +113,15 @@ diff -u ya-elab/base/expect.txt "$s/main/base.report" >&2 || fail "the base's co
 echo "transpiler: $(grep -c "^file " "$s/report.txt") files the same as $r, $(grep -c "^file " "$s/main/base.report") the same as ya-elab/base; $(grep -c . "$s/names.txt") declarations in the closure"
 
 # Elaboration: every declaration proved, every public one the .mm0's
-TL="ya-elab: r111-model.scm --out" elaborate "$s/main" main || fail "elaboration:" "$(tail -5 "$s/main/main.out")"
-summary=$(grep "theorems elaborated" "$s/main/main.out" | sed "s|^$s/main/||")
-echo "$summary" | cut -c1-200
-# the reference store, in plain ya-lisp, gives the same MMU byte for byte
-TL="ya-elab: r111-model.scm --out --store ref" elaborate "$s/main" ref --store ref || fail "elaboration on the reference store:" "$(tail -5 "$s/main/ref.out")"
-cmp "$s/main/main.mmu" "$s/main/ref.mmu" || fail "the reference store's MMU differs from the C store's"
-echo "reference store: the same MMU, $(stat -c %s "$s/main/ref.mmu") bytes"
+TL="ya-elab: r111-model.scm --out${CACHE:+ on the cache}" elaborate "$s/main" main || fail "elaboration:" "$(tail -5 "$s/main/main.out")"
+grep "theorems elaborated" "$s/main/main.out" | sed "s|^$s/main/||" | cut -c1-200
+[[ -z $CACHE ]] || cat "$s/main/main.cache"
+# the reference store, in plain ya-lisp and with no cache, gives the same MMU byte for byte
+transpile "$s/cold" --explicit $r/explicit.txt --frozen-proof $r/frozen-proof.txt >/dev/null
+TL="ya-elab: r111-model.scm --out --store ref, no cache" CACHE='' elaborate "$s/cold" ref --store ref || fail "elaboration on the reference store:" "$(tail -5 "$s/cold/ref.out")"
+summary=$(grep "theorems elaborated" "$s/cold/ref.out" | sed "s|^$s/cold/||")
+cmp "$s/main/main.mmu" "$s/cold/ref.mmu" || fail "the MMU on the reference store with no cache differs from the C store's${CACHE:+ on the cache}"
+echo "reference store, no cache: the same MMU, $(stat -c %s "$s/cold/ref.mmu") bytes"
 
 # The verdict .mm0: pinned, its primitives allowed, R1.1.1's own audit
 (cd $w && "$rs" join model.mm0 "$s/model.flat.mm0")
@@ -143,7 +161,7 @@ for kind in explicit frozen-proof; do
 	code=0
 	judge "$s/$kind/all.mmu" "$s/model.flat.mm0" || code=$?
 	((code == 0)) || fail "$kind: judged $code" "$(tail -5 "$s/$kind"/all.*.log)"
-	echo "fallback $kind: $(grep -o '[0-9]* theorems elaborated' "$s/$kind/all.out"), accepted by mm0-rs and mm0-c"
+	echo "fallback $kind: $(grep -oE '[0-9]+ theorems (elaborated|from the cache)' "$s/$kind/all.out" | paste -sd, | sed 's/,/, /'), accepted by mm0-rs and mm0-c"
 done
 
 # Negative controls. A transpiled proof broken by hand: sumSafe's hypothesis replaced
@@ -158,11 +176,11 @@ elaborate "$bad" bad || code=$?
 echo "negative source proof: ya-elab rejects word_sumSafe: $(grep -o 'error\[[a-z]*\] in word_sumSafe[^;]*' "$bad/bad.out" | head -1 | cut -c1-120)"
 # an explicit term and a frozen MMU proof broken: word_sumSafe's proof applies sumNonvac
 for kind in explicit frozen-proof; do
-	cp -r "$s/$kind" "$s/bad-$kind"
-	ln -sfn "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$s/bad-$kind/"
+	transpile "$s/bad-$kind" --$kind "$s/all.txt" >/dev/null
+	cp "$s/bad-$kind/r111/model.scm" "$s/bad-$kind/model.good"
 	awk '/theorem F pub word_sumSafe/ { hit = 1 } hit && sub(/\(sumSafe \(/, "(sumNonvac (") { hit = 0 } { print }' \
-		"$s/$kind/r111/model.scm" >"$s/bad-$kind/r111/model.scm"
-	! cmp -s "$s/bad-$kind/r111/model.scm" "$s/$kind/r111/model.scm" || fail "bad-$kind: the proof was not changed"
+		"$s/bad-$kind/model.good" >"$s/bad-$kind/r111/model.scm"
+	! cmp -s "$s/bad-$kind/r111/model.scm" "$s/bad-$kind/model.good" || fail "bad-$kind: the proof was not changed"
 	code=0
 	elaborate "$s/bad-$kind" bad || code=$?
 	if [[ $kind == explicit ]]; then
@@ -182,6 +200,39 @@ code=0
 "$c" "$s/main/main.mmb" <"$s/build/false-bool.mm0" >"$s/false-bool.log" 2>&1 || code=$?
 ((code == 255)) || fail "false Boolean law: mm0-c exit $code, not 255"
 echo "negative statement: R1.1.1's false Boolean law against our MMB: mm0-c exit 255"
+
+# The result cache, on a copy holding the main run's entries: an entry not matching its sum is
+# made again, the same MMU; one changed with its sum is used and the verdict rejects the output
+if [[ -n $CACHE ]]; then
+	key=$(entry "$s/main/r111/model.scm")
+	[[ -e $CACHE/$key.sum ]] || fail "cache: no entry of model.mm1"
+	for kind in sum consistent; do
+		bad=$s/cache-$kind
+		mkdir -p "$bad/cache"
+		for f in $(find "$s/main/base" "$s/main/r111" -name '*.scm'); do
+			k=$(entry "$f")
+			[[ -z $k || ! -e $CACHE/$k.sum ]] || cp "$CACHE/$k".{mmu,mm0,sum} "$bad/cache/"
+		done
+		awk '/^\(theorem word_sumSafe / { hit = 1 } hit && sub(/\(sumSafe \(/, "(sumNonvac (") { hit = 0 } { print }' \
+			"$CACHE/$key.mmu" >"$bad/cache/$key.mmu"
+		! cmp -s "$bad/cache/$key.mmu" "$CACHE/$key.mmu" || fail "cache-$kind: the entry was not changed"
+		[[ $kind == sum ]] || (cd "$bad/cache" && sha256sum "$key.mmu" "$key.mm0" >"$key.sum")
+		transpile "$bad" --explicit $r/explicit.txt --frozen-proof $r/frozen-proof.txt >/dev/null
+		code=0
+		CACHE=$bad/cache elaborate "$bad" bad || code=$?
+		((code == 0)) || fail "cache-$kind: elaboration exit $code" "$(tail -3 "$bad/bad.out")"
+		code=0
+		judge "$bad/bad.mmu" "$s/model.flat.mm0" || code=$?
+		if [[ $kind == sum ]]; then
+			grep -q '^cache: .* 1 entries that did not match their sum made again$' "$bad/bad.cache" && cmp -s "$bad/bad.mmu" "$s/main/main.mmu" ||
+				fail "cache-sum: $(<"$bad/bad.cache")"
+			echo "cache control: an entry changed without its sum is made again, the same MMU"
+		else
+			((code == 2)) || fail "cache-consistent: judged $code, not rejected by mm0-rs"
+			echo "cache control: an entry changed with its sum is used, mm0-rs rejects the output: $(grep -m1 'error' "$bad/bad.rs.log" | cut -c1-80)"
+		fi
+	done
+fi
 
 grep -v '^Command exited' "$s/times" | sed 's/^/time: /'
 echo "time: $((SECONDS - start)) s"
