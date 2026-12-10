@@ -19,8 +19,10 @@ up Owl are just fasl-encoded functions.
 # Immediates sort before allocations, by type then value. Allocations sort by normalized type
 # (all strings type 3, all maps type 24), then by content: strings by runes, symbols by name,
 # bytevectors by bytes, maps by count and ordered pairs, others by size and fields recursively.
-# Comparison nesting is bounded at 128. Equal-content keys sort by value, then by first tree DFS
-# position. Fully tied entries with different representations or aliases can therefore retain tree order.
+# Comparison nesting is bounded at 128. Equal-content keys sort by value. If both tie, choose
+# the lexicographically smallest complete stream over all tied orders, including later backrefs.
+# Interchangeable private keys need no permutation. In the worst case, groups of sizes k_i
+# require the product of k_i! full traversals; maps without fully tied entries need only one.
 # The C decoder builds a fresh tree ordered by VM keys and rejects physical type-24/25 nodes.
 # Boot images still use the Scheme codec and the original physical representation.
 #

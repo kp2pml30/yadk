@@ -23,3 +23,19 @@
 (print (equal? (bytes m) (bytes (put (put empty 1 'a) 2 'b))))
 (define singleton (put empty 1 2))
 (print (bytes (cons singleton singleton)))
+
+(define (tied a b) (put (put empty a 3) b 3))
+(print (equal? (bytes (cons (tied first second) first)) (bytes (cons (tied second first) first))))
+(define wide (mkt 22 97))
+(print (equal? (bytes (tied wide "a")) (bytes (tied "a" wide))))
+
+# Independent tie groups interact through backrefs in the outer object
+(define (multi a b)
+   (list (put (put (tied a b) wide 4) "a" 4) (tied b a) first wide))
+(print (equal? (bytes (multi first second)) (bytes (multi second first))))
+
+# Exchanging private byte-identical leaves leaves the entire stream unchanged
+(define private-map
+   (let loop ((i 30) (m empty))
+      (if (= i 0) m (loop (- i 1) (put m (fresh i) 8)))))
+(print (length (bytes private-map)))
