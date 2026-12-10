@@ -1,13 +1,14 @@
 //! mm1-transpile: MM1 proof files to ya-lisp proof files (ELABORATOR.md E12). It elaborates the
-//! import closure of a root `.mm1` with mm0-rs, then writes 1 ya-lisp library per `.mm1` under the
-//! own directory: declarations become forms of `(core file)`, `= 'proof` a refine term, `do` blocks
-//! ya-lisp definitions, imports from outside the own directory frozen MMU libraries. A theorem listed
-//! by `--explicit` gets the proof term mm0-rs found, one listed by `--frozen-proof` its MMU proof as
-//! it is (a list is the first word of each line; `*` lists every theorem). Whatever a file uses and
-//! this does not map is counted per construct in the report
+//! import closures of root `.mm1` files with mm0-rs, then writes 1 ya-lisp library per `.mm1` under
+//! the own directory: declarations become forms of `(core file)`, `= 'proof` a refine term, `do`
+//! blocks ya-lisp definitions. An import of a file under an `--extern` directory is the library of
+//! another transpiled tree, named by that directory's prefix; one of a `--frozen` file a frozen MMU
+//! library. A theorem listed by `--explicit` gets the proof term mm0-rs found, one listed by
+//! `--frozen-proof` its MMU proof as it is (a list is the first word of each line; `*` lists every
+//! theorem). Every construct used is counted in the report; one this does not map is an error
 //!
-//!   mm1-transpile --root ROOT.mm1 --own DIR --out OUTDIR --name LIB [--frozen MM1 MMU MM0]...
-//!     [--explicit FILE] [--frozen-proof FILE] [--report FILE] [--names FILE]
+//!   mm1-transpile --root ROOT.mm1... --own DIR --out OUTDIR --name LIB [--extern DIR PREFIX]...
+//!     [--frozen MM1 MMU MM0]... [--explicit FILE] [--frozen-proof FILE] [--report FILE] [--names FILE]
 
 mod sx;
 
@@ -19,19 +20,24 @@ use std::{env, fs, process};
 
 use futures::channel::oneshot;
 use futures::executor::block_on;
-use mm0_rs::ast::{Ast, Atom, Decl, DeclKind, LocalKind, SExpr, SExprKind, StmtKind, Type as AstType};
+use mm0_rs::ast::{
+    Ast, Atom, Decl, DeclKind, Delimiter, GenNota, Literal, LocalKind, SExpr, SExprKind, SimpleNotaKind, StmtKind,
+    Type as AstType,
+};
 use mm0_rs::elab::{ElabResult, ElaborateBuilder};
-use mm0_rs::{DeclKey, ElabOptions, FileRef, FrozenEnv, LinedString, Modifiers, Span, TermKind, Type};
+use mm0_rs::{DeclKey, ElabOptions, FileRef, FrozenEnv, LinedString, Modifiers, Prec, Span, TermKind, Type};
 
 use sx::Sx;
 
 type Res<T> = Result<T, String>;
 
 struct Args {
-    root: PathBuf,
+    roots: Vec<PathBuf>,
     own: PathBuf,
     out: PathBuf,
     name: String,
+    /// a directory of another transpiled tree (canonical) → the words its library names start with
+    externs: Vec<(PathBuf, String)>,
     /// external .mm1 (canonical) → (MMU path, .mm0 path), both as the proof file sees them
     frozen: Vec<(PathBuf, String, String)>,
     explicit: HashSet<String>,
@@ -59,13 +65,14 @@ fn names_in(path: &str) -> Res<HashSet<String>> {
 
 fn parse_args() -> Res<Args> {
     let mut it = env::args().skip(1);
-    let (mut root, mut own, mut out, mut name, mut report, mut names) = (None, None, None, None, None, None);
-    let (mut frozen, mut explicit, mut frozen_proof) = (vec![], HashSet::new(), HashSet::new());
+    let (mut own, mut out, mut name, mut report, mut names) = (None, None, None, None, None);
+    let (mut roots, mut externs, mut frozen, mut explicit, mut frozen_proof) =
+        (vec![], vec![], vec![], HashSet::new(), HashSet::new());
     let canon = |p: &str| fs::canonicalize(p).map_err(|e| format!("{p}: {e}"));
     while let Some(a) = it.next() {
         let mut val = || it.next().ok_or_else(|| format!("{a} takes a value"));
         match a.as_str() {
-            "--root" => root = Some(canon(&val()?)?),
+            "--root" => roots.push(canon(&val()?)?),
             "--own" => own = Some(canon(&val()?)?),
             "--out" => out = Some(PathBuf::from(val()?)),
             "--name" => name = Some(val()?),
@@ -73,6 +80,10 @@ fn parse_args() -> Res<Args> {
             "--names" => names = Some(PathBuf::from(val()?)),
             "--explicit" => explicit = names_in(&val()?)?,
             "--frozen-proof" => frozen_proof = names_in(&val()?)?,
+            "--extern" => {
+                let dir = canon(&val()?)?;
+                externs.push((dir, val()?));
+            }
             "--frozen" => {
                 let mm1 = canon(&val()?)?;
                 let (mmu, mm0) = (val()?, val()?);
@@ -84,11 +95,15 @@ fn parse_args() -> Res<Args> {
     fn need<T>(x: Option<T>, what: &str) -> Res<T> {
         x.ok_or_else(|| format!("missing {what}"))
     }
+    if roots.is_empty() {
+        return Err("missing --root".into());
+    }
     Ok(Args {
-        root: need(root, "--root")?,
+        roots,
         own: need(own, "--own")?,
         out: need(out, "--out")?,
         name: need(name, "--name")?,
+        externs,
         frozen,
         explicit,
         frozen_proof,
@@ -97,11 +112,50 @@ fn parse_args() -> Res<Args> {
     })
 }
 
+/// where an imported file comes from
+#[derive(Clone, Copy, PartialEq)]
+enum Place {
+    Own,
+    /// the index of its --extern
+    Extern(usize),
+    /// the index of its --frozen
+    Frozen(usize),
+}
+
+impl Args {
+    /// the innermost --extern directory holding p, else the own directory, else a --frozen file
+    fn place(&self, p: &Path) -> Option<Place> {
+        let ext = self
+            .externs
+            .iter()
+            .enumerate()
+            .filter(|(_, (d, _))| p.starts_with(d))
+            .max_by_key(|(_, (d, _))| d.components().count());
+        if let Some((i, _)) = ext {
+            return Some(Place::Extern(i));
+        }
+        if p.starts_with(&self.own) {
+            return Some(Place::Own);
+        }
+        self.frozen.iter().position(|(m, _, _)| m == p).map(Place::Frozen)
+    }
+
+    /// the words of the library of an own or extern file: (r111 arith rem) for arith/rem.mm1
+    fn lib_words(&self, p: &Path) -> Vec<String> {
+        let (base, prefix) = match self.place(p) {
+            Some(Place::Extern(i)) => (&self.externs[i].0, self.externs[i].1.clone()),
+            _ => (&self.own, self.name.clone()),
+        };
+        let rel = p.strip_prefix(base).unwrap_or(p).to_string_lossy().into_owned();
+        let stem = rel.strip_suffix(".mm1").unwrap_or(&rel);
+        prefix.split_whitespace().map(str::to_string).chain(stem.split('/').map(str::to_string)).collect()
+    }
+}
+
 // --Elaboration
 
 struct File {
     ast: Arc<Ast>,
-    imports: Vec<PathBuf>,
 }
 
 #[derive(Default)]
@@ -123,13 +177,11 @@ impl Loader {
             return Err(format!("{}: parse error at byte {}: {}", path.display(), e.pos.start, e.msg));
         }
         let ast = Arc::new(ast);
-        let mut imports = vec![];
         for (_, f) in &ast.imports {
             let f = std::str::from_utf8(f).map_err(|e| e.to_string())?;
             let p = path.parent().expect("a file has a directory").join(f);
             let p = fs::canonicalize(&p).map_err(|e| format!("{}: {e}", p.display()))?;
             self.load(&p)?;
-            imports.push(p);
         }
         let envs = &self.envs;
         let builder = ElaborateBuilder {
@@ -157,7 +209,7 @@ impl Loader {
             return Err(format!("{}: {} errors, the first at byte {}: {}", path.display(), errors.len(), e.pos.start, e.kind.msg()));
         }
         self.envs.insert(path.to_path_buf(), env);
-        self.files.insert(path.to_path_buf(), File { ast, imports });
+        self.files.insert(path.to_path_buf(), File { ast });
         self.order.push(path.to_path_buf());
         Ok(())
     }
@@ -167,33 +219,45 @@ impl Loader {
 
 /// theorem name → (dummies, proof), as mm0-rs exports them
 /// and def name → its dummies, in mm0-rs's order, which its unfoldings follow
-fn mmu_proofs(env: &FrozenEnv) -> Res<(HashMap<String, (Sx, Sx)>, HashMap<String, Sx>)> {
+type Proofs = (HashMap<String, (Sx, Sx)>, HashMap<String, Sx>);
+
+/// the proofs of env added to acc; a name 2 roots export differently is an error
+fn mmu_proofs(env: &FrozenEnv, acc: &mut Proofs) -> Res<()> {
     let mut buf = vec![];
     env.export_mmu(&mut buf).map_err(|e| format!("MMU export: {e}"))?;
     let text = String::from_utf8(buf).map_err(|e| e.to_string())?;
-    let (mut thms, mut defs) = (HashMap::new(), HashMap::new());
+    let (thms, defs) = acc;
     for item in sx::read_mmu(&text)? {
         let Sx::List(xs, _) = item else { continue };
         let xs = match xs.first() {
             Some(Sx::Atom(a)) if a == "local" => &xs[1..],
             _ => &xs[..],
         };
+        let differs = |a: &Sx, b: &Sx| a.flat_string() != b.flat_string();
         match xs {
             [Sx::Atom(k), Sx::Atom(name), _, _, _, dummies, proof] if k == "theorem" => {
+                if let Some((d, p)) = thms.get(name) {
+                    if differs(d, dummies) || differs(p, proof) {
+                        return Err(format!("theorem {name}: 2 roots prove it differently"));
+                    }
+                }
                 thms.insert(name.clone(), (dummies.clone(), proof.clone()));
             }
             [Sx::Atom(k), Sx::Atom(name), _, _, dummies, _] if k == "def" => {
+                if defs.get(name).is_some_and(|d| differs(d, dummies)) {
+                    return Err(format!("def {name}: 2 roots give it different dummies"));
+                }
                 defs.insert(name.clone(), dummies.clone());
             }
             _ => {}
         }
     }
-    Ok((thms, defs))
+    Ok(())
 }
 
 // --Translation
 
-/// MM1 builtins and their ya-lisp names
+/// MM1 builtins and their ya-lisp names; mm1-… are (core mm1)'s, refine (core file)'s
 const BUILTINS: &[(&str, &str)] = &[
     ("hd", "car"),
     ("tl", "cdr"),
@@ -208,23 +272,72 @@ const BUILTINS: &[(&str, &str)] = &[
     ("+", "+"),
     ("-", "-"),
     ("*", "*"),
+    ("//", "quotient"),
+    ("%", "modulo"),
+    ("^", "expt"),
     ("=", "="),
     ("<", "<"),
     ("<=", "<="),
     (">", ">"),
     (">=", ">="),
+    ("string-append", "string-append"),
+    ("string->atom", "string->symbol"),
+    ("->string", "mm1-string"),
+    ("nth", "mm1-nth"),
+    ("dummy!", "mm1-dummy"),
+    ("refine", "refine"),
 ];
 
-/// Lisp globals of frozen imports that (core mm1) ports by hand
-const PORTED: &[&str] = &["fresh", "foldl", "verb", "refine-extra-args"];
+/// MM1 tactics of own or extern do blocks that (core mm1) ports by hand, with the source each was
+/// ported from, whitespace collapsed: a changed source is an error, not a stale port. verb is only
+/// used by refine-extra-args
+const PORTED_DEFS: &[(&str, &str)] = &[
+    ("verb", "(def (verb e) (copy-span e (list ':verb e)))"),
+    (
+        "fresh",
+        concat!(
+            "(def (fresh pf) (refine pf) (def n (ref! 0)) (map (fn (v) (set! n {n + 1}) (set! v (dummy! (string->atom ",
+            "(string-append \"aux\" (->string n))) (match v @ (mvar s _) s)))) (get-mvars)))"
+        ),
+    ),
+    (
+        "refine-extra-args",
+        concat!(
+            "(def (refine-extra-args refine tgt e . ps) @ refine tgt (foldl ps (verb e) @ fn (acc p2) @ copy-span e ",
+            "'(ax_mp ,p2 ,acc)))"
+        ),
+    ),
+];
+
+/// the ported tactics (core mm1) exports
+const PROVIDED: &[&str] = &["fresh", "foldl", "refine-extra-args"];
 
 /// special forms and their ya-lisp heads
 const FORMS: &[(&str, &str)] = &[("if", "if"), ("begin", "begin"), ("and", "and"), ("or", "or")];
 
+/// ya-lisp syntax and the names a transpiled file binds itself: an MM1 variable or global of one of
+/// these names is written with a % after it
+const RESERVED: &[&str] = &[
+    "lambda", "λ", "quote", "quasiquote", "unquote", "rlambda", "receive", "values", "_branch", "_define", "define",
+    "define-values", "define-record-type", "define-syntax", "define-library", "import", "export", "let", "let*",
+    "letrec", "letrec*", "lets", "lets/cc", "if", "if-lets", "cond", "case", "case-lambda", "and", "or", "when",
+    "unless", "begin", "do", "delay", "syntax-rules", "tuple-case", "else", "=>", "list", "string", "pair", "tuple",
+    "ff", "F", "theorem", "def", "term", "sort", "axiom", "notation", "prefix", "infixl", "infixr", "coercion",
+    "delimiter", "frozen", "generate", "set-option", "import-unit", "unit", "pipe",
+];
+
+/// an MM1 Lisp name as a ya-lisp variable
+fn ident(n: &str) -> String {
+    if RESERVED.contains(&n) { format!("{n}%") } else { n.to_string() }
+}
+
+/// MM1 match patterns with a head this does not map
+const PATTERN_HEADS: &[&str] = &["and", "or", "not", "?", "mvar", "goal", "quote", "$", ":", "__", "..."];
+
 struct Globals {
-    /// Lisp global → the own file defining it
-    own: HashMap<String, PathBuf>,
-    /// Lisp globals of files outside the own directory
+    /// Lisp global → the own or extern file defining it
+    defined: HashMap<String, PathBuf>,
+    /// Lisp globals of frozen imports
     external: HashSet<String>,
 }
 
@@ -232,11 +345,14 @@ struct Tr<'a> {
     text: &'a [u8],
     globals: &'a Globals,
     constructs: &'a mut BTreeMap<String, usize>,
-    /// own globals used, from other files
+    /// Lisp globals used, from other files
     used: BTreeSet<String>,
-    ported: BTreeSet<String>,
-    /// own globals the current form refers to
+    /// globals the current form refers to
     refs: Vec<String>,
+    /// MM1's @ stays in quoted data only while this holds: data only refine reads
+    keep_at: bool,
+    /// gensym counter of match
+    fresh: usize,
 }
 
 fn formula_text(text: &[u8], sp: Span) -> Res<String> {
@@ -248,6 +364,13 @@ fn formula_text(text: &[u8], sp: Span) -> Res<String> {
         return Err(format!("a formula with \": {s}"));
     }
     Ok(format!("#\"{s}\""))
+}
+
+fn prec_atom(p: Prec) -> Sx {
+    match p {
+        Prec::Prec(n) => Sx::atom(n.to_string()),
+        Prec::Max => Sx::atom("max"),
+    }
 }
 
 impl Tr<'_> {
@@ -270,18 +393,17 @@ impl Tr<'_> {
     }
 
     fn global(&mut self, name: &str) -> Sx {
-        if self.globals.own.contains_key(name) {
+        if self.globals.defined.contains_key(name) {
             self.used.insert(name.to_string());
             self.refs.push(name.to_string());
-            self.count(format!("own lisp global {name}"));
-            return Sx::atom(name);
+            self.count(format!("lisp global of a transpiled file {name}"));
+            return Sx::atom(ident(name));
         }
-        if self.globals.external.contains(name) {
-            if PORTED.contains(&name) {
-                self.ported.insert(name.to_string());
+        if PORTED_DEFS.iter().any(|(n, _)| *n == name) || self.globals.external.contains(name) {
+            if PROVIDED.contains(&name) {
                 self.count(format!("ported lisp global {name}"));
             } else {
-                self.count(format!("UNMAPPED lisp global of a frozen import {name}"));
+                self.count(format!("UNMAPPED lisp global, not ported {name}"));
             }
             return Sx::atom(name);
         }
@@ -314,7 +436,7 @@ impl Tr<'_> {
         match &e.k {
             SExprKind::Atom(Atom::Ident) => {
                 let name = self.span(e.span).to_string();
-                Ok(if locals.contains(&name) { Sx::atom(name) } else { self.global(&name) })
+                Ok(if locals.contains(&name) { Sx::atom(ident(&name)) } else { self.global(&name) })
             }
             SExprKind::List(es) if es.is_empty() => Ok(Sx::atom("'()")),
             SExprKind::List(es) => {
@@ -322,8 +444,17 @@ impl Tr<'_> {
                     self.count("{x op y} infix");
                 }
                 let head = self.atom_name(&es[0]);
+                let local = |h: &str, locals: &Vec<String>| locals.iter().any(|l| l == h);
                 match head.as_deref() {
                     Some("quote") if es.len() == 2 => self.quoted(&es[1], locals),
+                    // ,e outside a quote is e, as a theorem's `= ,(proof-generator ...)`
+                    Some("unquote") if es.len() == 2 => {
+                        self.count("unquote outside a quote");
+                        let keep = std::mem::replace(&mut self.keep_at, false);
+                        let x = self.eval(&es[1], locals);
+                        self.keep_at = keep;
+                        x
+                    }
                     Some("def") => self.def(es, locals),
                     Some("fn") if es.len() >= 3 => {
                         self.count("fn");
@@ -333,7 +464,9 @@ impl Tr<'_> {
                         locals.truncate(n);
                         Ok(Sx::list([vec![Sx::atom("lambda"), formals], body].concat()))
                     }
-                    Some(h) if FORMS.iter().any(|(f, _)| *f == h) && !locals.iter().any(|l| l == h) => {
+                    Some(h @ ("let" | "letrec")) if es.len() >= 3 && !local(h, locals) => self.let_form(h, es, locals),
+                    Some("match") if es.len() >= 2 && !local("match", locals) => self.match_form(es, locals),
+                    Some(h) if FORMS.iter().any(|(f, _)| *f == h) && !local(h, locals) => {
                         self.count(h.to_string());
                         let to = FORMS.iter().find(|(f, _)| *f == h).map(|(_, t)| *t).unwrap_or(h);
                         let mut xs = vec![Sx::atom(to)];
@@ -342,8 +475,10 @@ impl Tr<'_> {
                         }
                         Ok(Sx::list(xs))
                     }
-                    Some(h @ ("unquote" | ":nfx" | "let" | "letrec" | "match" | "focus" | "have" | "refine"
-                    | "set!" | "ref!" | "def!" | "mvar!" | "dummy!" | "get-decl" | "get-mvars" | "get-goals")) => {
+                    Some(h @ ("unquote" | ":nfx" | "let" | "letrec" | "match" | "focus" | "have" | "set!" | "ref!"
+                    | "def!" | "mvar!" | "get-decl" | "get-mvars" | "get-goals" | "copy-span"))
+                        if !local(h, locals) =>
+                    {
                         self.count(format!("UNMAPPED form {h}"));
                         let mut xs = vec![Sx::atom(h)];
                         for x in &es[1..] {
@@ -375,8 +510,9 @@ impl Tr<'_> {
     fn formals(&mut self, e: &SExpr, locals: &mut Vec<String>) -> Res<Sx> {
         let name = |x: &SExpr, locals: &mut Vec<String>| -> Res<Sx> {
             let n = self.atom_name(x).ok_or_else(|| format!("not a formal: {}", self.span(x.span)))?;
-            locals.push(n.clone());
-            Ok(Sx::atom(n))
+            let x = Sx::atom(ident(&n));
+            locals.push(n);
+            Ok(x)
         };
         match &e.k {
             SExprKind::List(xs) => Ok(Sx::list(xs.iter().map(|x| name(x, locals)).collect::<Res<_>>()?)),
@@ -414,8 +550,8 @@ impl Tr<'_> {
                 let body = self.body(&es[2..], locals)?;
                 locals.truncate(n);
                 let sig = match formals {
-                    Sx::List(xs, _) => Sx::list([vec![Sx::atom(&f)], xs].concat()),
-                    Sx::Dotted(xs, t) => Sx::Dotted([vec![Sx::atom(&f)], xs].concat(), t),
+                    Sx::List(xs, _) => Sx::list([vec![Sx::atom(ident(&f))], xs].concat()),
+                    Sx::Dotted(xs, t) => Sx::Dotted([vec![Sx::atom(ident(&f))], xs].concat(), t),
                     _ => unreachable!(),
                 };
                 Ok(Sx::list([vec![Sx::atom("define"), sig], body].concat()))
@@ -424,13 +560,142 @@ impl Tr<'_> {
                 let x = self.atom_name(&es[1]).ok_or("a def without a name")?;
                 let v = self.eval(&es[2], locals)?;
                 locals.push(x.clone());
-                Ok(Sx::list(vec![Sx::atom("define"), Sx::atom(x), v]))
+                Ok(Sx::list(vec![Sx::atom("define"), Sx::atom(ident(&x)), v]))
             }
             _ => Err(format!("a def that is not mapped: {}", self.span(es[0].span))),
         }
     }
 
-    /// 'e: MM1's quote is a quasiquote; a list written with @ keeps it
+    /// MM1's let binds in sequence (let*); letrec binds its names for every value
+    fn let_form(&mut self, head: &str, es: &[SExpr], locals: &mut Vec<String>) -> Res<Sx> {
+        self.count(head.to_string());
+        let SExprKind::List(binds) = &es[1].k else {
+            return Err(format!("{head} without a binding list: {}", self.span(es[0].span)));
+        };
+        let n = locals.len();
+        let mut pairs = vec![];
+        for b in binds {
+            let (x, v) = match &b.k {
+                SExprKind::List(xv) if xv.len() == 2 => (self.atom_name(&xv[0]), &xv[1]),
+                _ => (None, b),
+            };
+            let x = x.ok_or_else(|| format!("{head}: not a binding: {}", self.span(b.span)))?;
+            pairs.push((x, v));
+        }
+        let mut out = vec![];
+        if head == "letrec" {
+            locals.extend(pairs.iter().map(|(x, _)| x.clone()));
+        }
+        for (x, v) in pairs {
+            let v = self.eval(v, locals)?;
+            if head == "let" {
+                locals.push(x.clone());
+            }
+            out.push(Sx::list(vec![Sx::atom(ident(&x)), v]));
+        }
+        let body = self.body(&es[2..], locals)?;
+        locals.truncate(n);
+        let to = if head == "let" { "let*" } else { "letrec" };
+        Ok(Sx::list([vec![Sx::atom(to), Sx::list(out)], body].concat()))
+    }
+
+    /// (match e [PAT BODY ...] ...) as a cond over the value; no arm matching is an error, as in MM1
+    fn match_form(&mut self, es: &[SExpr], locals: &mut Vec<String>) -> Res<Sx> {
+        self.count("match");
+        let v = format!("%m{}", self.fresh);
+        self.fresh += 1;
+        let e = self.eval(&es[1], locals)?;
+        let mut arms = vec![];
+        for arm in &es[2..] {
+            let SExprKind::List(xs) = &arm.k else {
+                return Err(format!("match: not an arm: {}", self.span(arm.span)));
+            };
+            if xs.is_empty() {
+                return Err("match: an empty arm".into());
+            }
+            let (mut tests, mut binds) = (vec![], vec![]);
+            self.pattern(&xs[0], Sx::atom(&v), &mut tests, &mut binds)?;
+            let n = locals.len();
+            locals.extend(binds.iter().map(|(x, _)| x.clone()));
+            let body = self.body(&xs[1..], locals)?;
+            locals.truncate(n);
+            let test = match tests.len() {
+                0 => Sx::atom("#true"),
+                1 => tests.pop().expect("1 test"),
+                _ => Sx::list([vec![Sx::atom("and")], tests].concat()),
+            };
+            let body = if binds.is_empty() {
+                body
+            } else {
+                let bs = binds.into_iter().map(|(x, acc)| Sx::list(vec![Sx::atom(ident(&x)), acc])).collect();
+                vec![Sx::list([vec![Sx::atom("let*"), Sx::list(bs)], body].concat())]
+            };
+            arms.push(Sx::list([vec![test], body].concat()));
+        }
+        arms.push(Sx::list(vec![
+            Sx::atom("else"),
+            Sx::list(vec![Sx::atom("error"), Sx::atom("\"match: no arm matches\""), Sx::atom(&v)]),
+        ]));
+        Ok(Sx::list(vec![
+            Sx::atom("let"),
+            Sx::list(vec![Sx::list(vec![Sx::atom(&v), e])]),
+            Sx::list([vec![Sx::atom("cond")], arms].concat()),
+        ]))
+    }
+
+    /// the tests and bindings of pattern p on the value at acc
+    fn pattern(&mut self, p: &SExpr, acc: Sx, tests: &mut Vec<Sx>, binds: &mut Vec<(String, Sx)>) -> Res<()> {
+        let call = |f: &str, xs: Vec<Sx>| Sx::list([vec![Sx::atom(f)], xs].concat());
+        if let Some(l) = self.literal(p) {
+            tests.push(call("equal?", vec![acc, l]));
+            return Ok(());
+        }
+        match &p.k {
+            SExprKind::Atom(Atom::Ident) => {
+                let x = self.span(p.span).to_string();
+                if x != "_" {
+                    binds.push((x, acc));
+                }
+                Ok(())
+            }
+            SExprKind::List(xs) if xs.len() == 2 && matches!(xs[0].k, SExprKind::Atom(Atom::Quote)) => {
+                let mut unquotes = false;
+                let d = self.data(&xs[1], &mut vec![], &mut unquotes)?;
+                if unquotes {
+                    return Err(format!("match: an unquote in a quoted pattern: {}", self.span(p.span)));
+                }
+                tests.push(call("equal?", vec![acc, Sx::Pre("'", Box::new(d))]));
+                Ok(())
+            }
+            SExprKind::List(xs) | SExprKind::DottedList(xs, _)
+                if xs.first().and_then(|h| self.atom_name(h)).is_some_and(|h| PATTERN_HEADS.contains(&h.as_str())) =>
+            {
+                self.count(format!("UNMAPPED match pattern {}", self.span(xs[0].span)));
+                Ok(())
+            }
+            SExprKind::List(xs) | SExprKind::DottedList(xs, _) => {
+                let mut acc = acc;
+                for x in xs {
+                    tests.push(call("pair?", vec![acc.clone()]));
+                    self.pattern(x, call("car", vec![acc.clone()]), tests, binds)?;
+                    acc = call("cdr", vec![acc]);
+                }
+                match &p.k {
+                    SExprKind::DottedList(_, tail) => self.pattern(tail, acc, tests, binds),
+                    _ => {
+                        tests.push(call("null?", vec![acc]));
+                        Ok(())
+                    }
+                }
+            }
+            _ => {
+                self.count(format!("UNMAPPED match pattern {}", self.span(p.span)));
+                Ok(())
+            }
+        }
+    }
+
+    /// 'e: MM1's quote is a quasiquote
     fn quoted(&mut self, e: &SExpr, locals: &mut Vec<String>) -> Res<Sx> {
         let mut unquotes = false;
         let x = self.data(e, locals, &mut unquotes)?;
@@ -438,6 +703,8 @@ impl Tr<'_> {
         Ok(Sx::Pre(if unquotes { "`" } else { "'" }, Box::new(x)))
     }
 
+    /// quoted data; a list written with MM1's @ is the nested list it reads as, and keeps the @ only
+    /// where refine alone reads the data (keep_at)
     fn data(&mut self, e: &SExpr, locals: &mut Vec<String>, unquotes: &mut bool) -> Res<Sx> {
         if let Some(l) = self.literal(e) {
             return Ok(l);
@@ -447,10 +714,13 @@ impl Tr<'_> {
             SExprKind::List(es) if es.len() == 2 && matches!(es[0].k, SExprKind::Atom(Atom::Unquote)) => {
                 *unquotes = true;
                 self.count("unquote");
-                Ok(Sx::Pre(",", Box::new(self.eval(&es[1], locals)?)))
+                let keep = std::mem::replace(&mut self.keep_at, false);
+                let x = self.eval(&es[1], locals);
+                self.keep_at = keep;
+                Ok(Sx::Pre(",", Box::new(x?)))
             }
             SExprKind::List(es) if es.len() == 2 && matches!(es[0].k, SExprKind::Atom(Atom::Quote)) => {
-                self.count("UNMAPPED quote inside a quote");
+                self.count("quote inside a quote");
                 Ok(Sx::Pre("'", Box::new(self.data(&es[1], locals, unquotes)?)))
             }
             SExprKind::List(es) => {
@@ -458,10 +728,10 @@ impl Tr<'_> {
                     matches!(l.k, SExprKind::List(_)) && self.text.get(l.span.start) == Some(&b'@')
                 });
                 if at {
-                    self.count("@");
+                    self.count(if self.keep_at { "@ kept for refine" } else { "@ as the nested list" });
                 }
                 let xs = es.iter().map(|x| self.data(x, locals, unquotes)).collect::<Res<_>>()?;
-                Ok(Sx::List(xs, at))
+                Ok(Sx::List(xs, at && self.keep_at))
             }
             SExprKind::DottedList(es, tail) => {
                 let xs = es.iter().map(|x| self.data(x, locals, unquotes)).collect::<Res<_>>()?;
@@ -477,6 +747,16 @@ impl Tr<'_> {
                 Ok(Sx::atom(self.span(e.span)))
             }
         }
+    }
+
+    /// a theorem's proof: a quote, or (fresh QUOTE), is data refine alone reads
+    fn proof(&mut self, v: &SExpr) -> Res<Sx> {
+        let is_quote = |e: &SExpr| matches!(&e.k, SExprKind::List(xs) if xs.len() == 2 && matches!(xs[0].k, SExprKind::Atom(Atom::Quote)));
+        self.keep_at = is_quote(v)
+            || matches!(&v.k, SExprKind::List(xs) if xs.len() == 2 && self.atom_name(&xs[0]).as_deref() == Some("fresh") && is_quote(&xs[1]));
+        let x = self.eval(v, &mut vec![]);
+        self.keep_at = false;
+        x
     }
 }
 
@@ -496,8 +776,8 @@ fn letrec(forms: &[DoForm]) -> Res<Sx> {
             }
             _ => xs[2].clone(),
         };
-        binds.push(Sx::list(vec![Sx::atom(&name), value]));
-        names.push(Sx::atom(name));
+        binds.push(Sx::list(vec![Sx::atom(ident(&name)), value]));
+        names.push(Sx::atom(ident(&name)));
     }
     Ok(Sx::list(vec![
         Sx::atom("define-values"),
@@ -548,6 +828,14 @@ fn binder_groups(env: &FrozenEnv, args: &[(Option<mm0_rs::AtomId>, Type)]) -> Re
         .collect())
 }
 
+/// the sort a term or def returns; one with dependencies is not mapped
+fn ret_sort(env: &FrozenEnv, name: &str, ret: (mm0_rs::SortId, u64)) -> Res<Sx> {
+    match ret {
+        (s, 0) => Ok(Sx::atom(env.sort(s).name.to_string())),
+        _ => Err(format!("{name}: a return type with dependencies")),
+    }
+}
+
 #[derive(Default, Clone)]
 struct Counts {
     lines_in: usize,
@@ -563,11 +851,20 @@ struct Counts {
 struct Out<'a> {
     args: &'a Args,
     loader: &'a Loader,
-    env: &'a FrozenEnv,
-    proofs: &'a HashMap<String, (Sx, Sx)>,
-    def_dummies: &'a HashMap<String, Sx>,
+    proofs: &'a Proofs,
     globals: &'a Globals,
-    own_files: &'a [PathBuf],
+}
+
+/// a form head as text, its last element written on the same line when it fits, else on the next
+fn head_line(out: &mut String, head: &Sx, last: &str) {
+    let mut h = head.pretty_string(2);
+    h.pop();
+    let line = format!("\t\t{h} {last})");
+    if !h.contains('\n') && line.len() + 6 <= sx::WIDTH {
+        let _ = writeln!(out, "{line}");
+    } else {
+        let _ = writeln!(out, "\t\t{h}\n\t\t\t{last})");
+    }
 }
 
 impl Out<'_> {
@@ -575,31 +872,37 @@ impl Out<'_> {
         p.strip_prefix(&self.args.own).unwrap_or(p).to_string_lossy().into_owned()
     }
 
-    /// (r111 arith rem) for arith/rem.mm1
     fn lib_name(&self, p: &Path) -> String {
-        let rel = self.rel(p);
-        let stem = rel.strip_suffix(".mm1").unwrap_or(&rel);
-        format!("({} {})", self.args.name, stem.replace('/', " "))
+        format!("({})", self.args.lib_words(p).join(" "))
     }
 
+    /// the prefix an imported file's unit is bound under: R0.2b/library/logic:
     fn prefix(&self, p: &Path) -> String {
-        let rel = self.rel(p);
-        format!("{}:", rel.strip_suffix(".mm1").unwrap_or(&rel))
+        format!("{}:", self.args.lib_words(p)[1..].join("/"))
     }
 
     fn file(
         &self, path: &Path, counts: &mut Counts, constructs: &mut BTreeMap<String, usize>, names: &mut Vec<String>,
     ) -> Res<String> {
         let file = &self.loader.files[path];
+        let env = &self.loader.envs[path];
         let ast = &file.ast;
         let text = ast.source.as_bytes();
         counts.lines_in = ast.source.lines().count();
-        let mut tr = Tr { text, globals: self.globals, constructs, used: BTreeSet::new(), ported: BTreeSet::new(), refs: vec![] };
+        let mut tr = Tr {
+            text,
+            globals: self.globals,
+            constructs,
+            used: BTreeSet::new(),
+            refs: vec![],
+            keep_at: false,
+            fresh: 0,
+        };
         let mut body = String::new();
         let mut exports: Vec<String> = vec![];
         let mut file_imports: Vec<String> = vec![];
         let mut prev_end = 0;
-        let mut own_import_after_decl = false;
+        let mut import_after_decl = false;
         let mut seen_decl = false;
         for stmt in &ast.stmts {
             // comments between statements stay
@@ -624,49 +927,71 @@ impl Out<'_> {
                 StmtKind::Import(_, f) => {
                     let f = std::str::from_utf8(f).map_err(|e| e.to_string())?;
                     let p = fs::canonicalize(path.parent().expect("a directory").join(f)).map_err(|e| e.to_string())?;
-                    if p.starts_with(&self.args.own) {
-                        own_import_after_decl |= seen_decl;
-                        let pre = self.prefix(&p);
-                        file_imports.push(format!("(prefix (only {} F) {pre})", self.lib_name(&p)));
-                        let _ = writeln!(body, "\t\t(import-unit F {pre}F)");
-                        tr.count("import of an own file");
-                    } else {
-                        let (_, mmu, mm0) = self
-                            .args
-                            .frozen
-                            .iter()
-                            .find(|(m, _, _)| *m == p)
-                            .ok_or_else(|| format!("{}: import {f} is neither own nor frozen", self.rel(path)))?;
-                        let _ = writeln!(body, "\t\t(frozen F \"{mmu}\" \"{mm0}\")");
-                        tr.count("import of a frozen library");
-                        // the frozen Lisp's refine hook, ported in (core mm1)
-                        if self.globals.external.contains("refine-extra-args") {
-                            let _ = writeln!(body, "\t\t(set-option F extra-args refine-extra-args)");
+                    match self.args.place(&p) {
+                        Some(place @ (Place::Own | Place::Extern(_))) => {
+                            import_after_decl |= seen_decl;
+                            let pre = self.prefix(&p);
+                            file_imports.push(format!("(prefix (only {} F) {pre})", self.lib_name(&p)));
+                            let _ = writeln!(body, "\t\t(import-unit F {pre}F)");
+                            tr.count(if place == Place::Own { "import of an own file" } else { "import of another transpiled tree" });
                         }
+                        Some(Place::Frozen(i)) => {
+                            let (_, mmu, mm0) = &self.args.frozen[i];
+                            let _ = writeln!(body, "\t\t(frozen F \"{mmu}\" \"{mm0}\")");
+                            tr.count("import of a frozen library");
+                            // the frozen Lisp's refine hook, ported in (core mm1)
+                            if self.globals.external.contains("refine-extra-args") {
+                                let _ = writeln!(body, "\t\t(set-option F extra-args refine-extra-args)");
+                            }
+                        }
+                        None => return Err(format!("{}: import {f} is neither own, extern nor frozen", self.rel(path))),
                     }
                 }
                 StmtKind::Do(es) => {
                     tr.count("do block");
-                    // (doc, form, name defined, own globals it refers to)
+                    // (doc, form, name defined, globals it refers to)
                     let mut forms = vec![];
                     for e in es {
                         let (doc, e) = match &e.k {
                             SExprKind::DocComment(d, x) => (Some(d.to_string()), &**x),
                             _ => (None, e),
                         };
-                        let is_def = matches!(&e.k, SExprKind::List(xs) if xs.first().and_then(|h| tr.atom_name(h)).as_deref() == Some("def"));
-                        if !is_def {
+                        let def_name = match &e.k {
+                            SExprKind::List(xs) if xs.first().and_then(|h| tr.atom_name(h)).as_deref() == Some("def") => {
+                                match xs.get(1).map(|x| &x.k) {
+                                    Some(SExprKind::List(sig) | SExprKind::DottedList(sig, _)) if !sig.is_empty() => tr.atom_name(&sig[0]),
+                                    Some(_) => tr.atom_name(&xs[1]),
+                                    None => None,
+                                }
+                            }
+                            _ => None,
+                        };
+                        if let Some((n, src)) = def_name.as_ref().and_then(|n| PORTED_DEFS.iter().find(|(p, _)| p == n)) {
+                            let have = tr.span(e.span).split_whitespace().collect::<Vec<_>>().join(" ");
+                            if have != *src {
+                                return Err(format!("{}: {n} differs from the source (core mm1) ports: {have}", self.rel(path)));
+                            }
+                            tr.count(format!("MM1 tactic ported in (core mm1) {n}"));
+                            if let Some(d) = &doc {
+                                sx::comment_lines(d, 2, &mut body);
+                            }
+                            sx::comment_lines(&format!("{n}: an MM1 tactic, ported by hand in (core mm1)"), 2, &mut body);
+                            if *n == "refine-extra-args" {
+                                let _ = writeln!(body, "\t\t(set-option F extra-args refine-extra-args)");
+                            }
+                            continue;
+                        }
+                        if def_name.is_none() {
                             tr.count("UNMAPPED top-level expression in do");
                         }
                         let mut locals = vec![];
                         tr.refs.clear();
                         let x = tr.eval(e, &mut locals)?;
-                        let name = if is_def { locals.first().cloned() } else { None };
-                        if let Some(n) = &name {
+                        if let Some(n) = &def_name {
                             counts.lisp_defs += 1;
-                            exports.push(n.clone());
+                            exports.push(ident(n));
                         }
-                        forms.push((doc, x, name, std::mem::take(&mut tr.refs)));
+                        forms.push((doc, x, def_name, std::mem::take(&mut tr.refs)));
                     }
                     // ya-lisp binds a top-level name for the forms after it only: defs that refer to
                     // a later one of the block share 1 letrec
@@ -699,8 +1024,58 @@ impl Out<'_> {
                 StmtKind::Decl(d) => {
                     seen_decl = true;
                     names.push(format!("{} {}", self.rel(path), String::from_utf8_lossy(&text[d.id.start..d.id.end])));
-                    let s = self.decl(d, text, &mut tr, counts)?;
+                    let s = self.decl(env, d, text, &mut tr, counts)?;
                     body.push_str(&s);
+                }
+                StmtKind::Sort(id, mods) => {
+                    seen_decl = true;
+                    tr.count("sort");
+                    let mut xs = vec![Sx::atom("sort"), Sx::atom("F"), Sx::atom(tr.span(*id))];
+                    for (m, w) in [
+                        (Modifiers::PURE, "pure"),
+                        (Modifiers::STRICT, "strict"),
+                        (Modifiers::PROVABLE, "provable"),
+                        (Modifiers::FREE, "free"),
+                    ] {
+                        if mods.contains(m) {
+                            xs.push(Sx::atom(w));
+                        }
+                    }
+                    let _ = writeln!(body, "\t\t{}", Sx::list(xs).flat_string());
+                }
+                StmtKind::Delimiter(dl) => {
+                    tr.count("delimiter");
+                    let chars = |bs: &[u8]| -> Res<String> {
+                        let s = bs.iter().map(|&b| (b as char).to_string()).collect::<Vec<_>>().join(" ");
+                        if s.contains('"') { Err(format!("a delimiter \": {s}")) } else { Ok(format!("#\"{s}\"")) }
+                    };
+                    let xs = match dl {
+                        Delimiter::Both(bs) => vec![chars(bs)?],
+                        Delimiter::LeftRight(l, r) => vec![chars(l)?, chars(r)?],
+                    };
+                    let _ = writeln!(body, "\t\t(delimiter F {})", xs.join(" "));
+                }
+                StmtKind::SimpleNota(n) => {
+                    let kind = match n.k {
+                        SimpleNotaKind::Prefix => "prefix",
+                        SimpleNotaKind::Infix { right: false } => "infixl",
+                        SimpleNotaKind::Infix { right: true } => "infixr",
+                    };
+                    tr.count(kind);
+                    let tok = tr.span(n.c.trim).to_string();
+                    if tok.contains('"') {
+                        return Err(format!("a notation token with \": {tok}"));
+                    }
+                    let x = Sx::list(vec![Sx::atom(kind), Sx::atom("F"), Sx::atom(tr.span(n.id)), Sx::atom(format!("#\"{tok}\"")), prec_atom(n.prec)]);
+                    let _ = writeln!(body, "\t\t{}", x.flat_string());
+                }
+                StmtKind::Coercion { id, from, to } => {
+                    tr.count("coercion");
+                    let _ = writeln!(body, "\t\t(coercion F {} {} {})", tr.span(*id), tr.span(*from), tr.span(*to));
+                }
+                StmtKind::Notation(n) => {
+                    let s = self.notation(env, n, &mut tr)?;
+                    let _ = writeln!(body, "\t\t{s}");
                 }
                 _ => {
                     tr.count("UNMAPPED statement");
@@ -708,15 +1083,15 @@ impl Out<'_> {
                 }
             }
         }
-        if own_import_after_decl {
+        if import_after_decl {
             return Err(format!("{}: an import after a declaration", self.rel(path)));
         }
-        // Lisp globals from other own files, by the file defining them
+        // Lisp globals from other transpiled files, by the file defining them
         let mut by_file: BTreeMap<String, Vec<String>> = BTreeMap::new();
         for g in &tr.used {
-            let def = &self.globals.own[g];
+            let def = &self.globals.defined[g];
             if def != path {
-                by_file.entry(self.lib_name(def)).or_default().push(g.clone());
+                by_file.entry(self.lib_name(def)).or_default().push(ident(g));
             }
         }
         // later imports win: (core file)'s sort and (core mm1)'s foldl and exact over Owl's
@@ -738,12 +1113,80 @@ impl Out<'_> {
         Ok(out)
     }
 
-    fn decl(&self, d: &Decl, text: &[u8], tr: &mut Tr<'_>, counts: &mut Counts) -> Res<String> {
-        let env = self.env;
+    /// (notation F NAME (BINDERS) SORT LITERAL ...), a literal a variable or (#"TOKEN" PREC)
+    fn notation(&self, env: &FrozenEnv, n: &GenNota, tr: &mut Tr<'_>) -> Res<String> {
+        tr.count("notation");
+        let name = tr.span(n.id).to_string();
+        if n.prec.is_some() {
+            return Err(format!("notation {name}: an infix notation precedence, not mapped"));
+        }
+        let a = env.get_atom(name.as_bytes()).ok_or_else(|| format!("notation {name}: no term"))?;
+        let Some(DeclKey::Term(t)) = env.data()[a].decl() else { return Err(format!("notation {name}: no term")) };
+        let term = env.term(t);
+        let mut xs = vec![
+            Sx::atom("notation"),
+            Sx::atom("F"),
+            Sx::atom(&name),
+            Sx::list(binder_groups(env, &term.args)?),
+            ret_sort(env, &name, term.ret)?,
+        ];
+        for l in &n.lits {
+            xs.push(match l {
+                Literal::Const(c, p) => {
+                    let tok = tr.span(c.trim).to_string();
+                    if tok.contains('"') {
+                        return Err(format!("notation {name}: a token with \""));
+                    }
+                    Sx::list(vec![Sx::atom(format!("#\"{tok}\"")), prec_atom(*p)])
+                }
+                Literal::Var(sp) => Sx::atom(tr.span(*sp)),
+            });
+        }
+        Ok(Sx::list(xs).flat_string())
+    }
+
+    /// the binder groups, hypotheses and statement of an axiom or theorem
+    fn assertion(&self, env: &FrozenEnv, name: &str, d: &Decl, text: &[u8], t: mm0_rs::ThmId) -> Res<(Vec<Sx>, String)> {
+        let thm = env.thm(t);
+        let mut groups = binder_groups(env, &thm.args)?;
+        let hyp_texts: Vec<String> = d
+            .bis
+            .iter()
+            .filter_map(|b| match &b.ty {
+                Some(AstType::Formula(f)) => Some(formula_text(text, f.0)),
+                _ => None,
+            })
+            .collect::<Res<_>>()?;
+        if hyp_texts.len() != thm.hyps.len() {
+            return Err(format!("{name}: {} hypotheses in the source, {} elaborated", hyp_texts.len(), thm.hyps.len()));
+        }
+        for ((h, _), f) in thm.hyps.iter().zip(&hyp_texts) {
+            groups.push(Sx::list(vec![Sx::atom(h.map_or_else(|| "_".into(), |h| atom_str(env, h))), Sx::atom(f)]));
+        }
+        let stmt = match &d.ty {
+            Some(AstType::Formula(f)) => formula_text(text, f.0)?,
+            _ => return Err(format!("{name}: an assertion without a formula")),
+        };
+        Ok((groups, stmt))
+    }
+
+    fn decl(&self, env: &FrozenEnv, d: &Decl, text: &[u8], tr: &mut Tr<'_>, counts: &mut Counts) -> Res<String> {
         let name = std::str::from_utf8(&text[d.id.start..d.id.end]).map_err(|e| e.to_string())?.to_string();
         let a = env.get_atom(name.as_bytes()).ok_or_else(|| format!("{name} not in the environment"))?;
         let mut out = String::new();
         match (d.k, env.data()[a].decl()) {
+            (DeclKind::Term, Some(DeclKey::Term(t))) => {
+                tr.count("term declaration");
+                let term = env.term(t);
+                let x = Sx::list(vec![
+                    Sx::atom("term"),
+                    Sx::atom("F"),
+                    Sx::atom(&name),
+                    Sx::list(binder_groups(env, &term.args)?),
+                    ret_sort(env, &name, term.ret)?,
+                ]);
+                let _ = writeln!(out, "\t\t{}", x.pretty_string(2));
+            }
             (DeclKind::Def, Some(DeclKey::Term(t))) => {
                 counts.defs += 1;
                 tr.count("def declaration");
@@ -758,7 +1201,7 @@ impl Out<'_> {
                 let mut groups = binder_groups(env, &term.args)?;
                 // mm0-rs's order, not the source's: an explicit term's unfoldings name them so
                 let mut dummies: Vec<(String, String)> = vec![];
-                match self.def_dummies.get(&name) {
+                match self.proofs.1.get(&name) {
                     Some(Sx::List(xs, _)) => {
                         for x in xs {
                             match x {
@@ -784,12 +1227,7 @@ impl Out<'_> {
                     xs.push(Sx::atom(s));
                     groups.push(Sx::list(xs));
                 }
-                let (rs, rdeps) = term.ret;
-                let ret = if rdeps == 0 {
-                    Sx::atom(env.sort(rs).name.to_string())
-                } else {
-                    return Err(format!("{name}: a def type with dependencies"));
-                };
+                let ret = ret_sort(env, &name, term.ret)?;
                 let value = match (&term.kind, &d.val) {
                     (TermKind::Def(Some(_)), Some(SExpr { k: SExprKind::Formula(f), .. })) => formula_text(text, f.0)?,
                     _ => return Err(format!("{name}: a def without a formula value")),
@@ -811,32 +1249,19 @@ impl Out<'_> {
                     let _ = writeln!(out, "\t\t{h}\n\t\t\t{value})");
                 }
             }
+            (DeclKind::Axiom, Some(DeclKey::Thm(t))) => {
+                tr.count("axiom declaration");
+                let (groups, stmt) = self.assertion(env, &name, d, text, t)?;
+                let head = Sx::list(vec![Sx::atom("axiom"), Sx::atom("F"), Sx::atom(&name), Sx::list(groups)]);
+                head_line(&mut out, &head, &stmt);
+            }
             (DeclKind::Thm, Some(DeclKey::Thm(t))) => {
                 counts.theorems += 1;
                 tr.count("theorem declaration");
-                let thm = env.thm(t);
-                let vis = if thm.vis.contains(Modifiers::PUB) { "pub " } else { "" };
-                let mut groups = binder_groups(env, &thm.args)?;
-                let hyp_texts: Vec<String> = d
-                    .bis
-                    .iter()
-                    .filter_map(|b| match &b.ty {
-                        Some(AstType::Formula(f)) => Some(formula_text(text, f.0)),
-                        _ => None,
-                    })
-                    .collect::<Res<_>>()?;
-                if hyp_texts.len() != thm.hyps.len() {
-                    return Err(format!("{name}: {} hypotheses in the source, {} elaborated", hyp_texts.len(), thm.hyps.len()));
-                }
-                for ((h, _), f) in thm.hyps.iter().zip(&hyp_texts) {
-                    groups.push(Sx::list(vec![Sx::atom(h.map_or_else(|| "_".into(), |h| atom_str(env, h))), Sx::atom(f)]));
-                }
-                let stmt = match &d.ty {
-                    Some(AstType::Formula(f)) => formula_text(text, f.0)?,
-                    _ => return Err(format!("{name}: a theorem without a formula")),
-                };
+                let vis = if env.thm(t).vis.contains(Modifiers::PUB) { "pub " } else { "" };
+                let (groups, stmt) = self.assertion(env, &name, d, text, t)?;
                 let proof = if listed(&self.args.frozen_proof, &name) || listed(&self.args.explicit, &name) {
-                    let (dummies, p) = self.proofs.get(&name).ok_or_else(|| format!("{name}: no MMU proof"))?;
+                    let (dummies, p) = self.proofs.0.get(&name).ok_or_else(|| format!("{name}: no MMU proof"))?;
                     let (f, n) = if listed(&self.args.frozen_proof, &name) {
                         counts.frozen += 1;
                         ("frozen-proof", "frozen MMU proof")
@@ -849,7 +1274,7 @@ impl Out<'_> {
                 } else {
                     counts.source += 1;
                     let v = d.val.as_ref().ok_or_else(|| format!("{name}: a theorem without a proof"))?;
-                    tr.eval(v, &mut vec![])?
+                    tr.proof(v)?
                 };
                 let head = Sx::list(
                     [vec![Sx::atom("theorem"), Sx::atom("F")], vis.split_whitespace().map(Sx::atom).collect(), vec![
@@ -877,47 +1302,56 @@ impl Out<'_> {
 fn run() -> Res<()> {
     let args = parse_args()?;
     let mut loader = Loader::default();
-    loader.load(&args.root)?;
-    let env = loader.envs[&args.root].clone();
-    let (proofs, def_dummies) = mmu_proofs(&env)?;
-    let own_files: Vec<PathBuf> = loader.order.iter().filter(|p| p.starts_with(&args.own)).cloned().collect();
-    // Lisp globals by defining file
-    let mut globals = Globals { own: HashMap::new(), external: HashSet::new() };
-    for p in &own_files {
+    let mut proofs: Proofs = (HashMap::new(), HashMap::new());
+    for root in &args.roots {
+        loader.load(root)?;
+        mmu_proofs(&loader.envs[root], &mut proofs)?;
+    }
+    let own_files: Vec<PathBuf> = loader.order.iter().filter(|p| args.place(p) == Some(Place::Own)).cloned().collect();
+    // Lisp globals of own and extern files by defining file; ported tactics are (core mm1)'s
+    let mut globals = Globals { defined: HashMap::new(), external: HashSet::new() };
+    for p in &loader.order {
+        if !matches!(args.place(p), Some(Place::Own | Place::Extern(_))) {
+            continue;
+        }
+        let text = loader.files[p].ast.source.as_bytes();
+        let name = |x: &SExpr| String::from_utf8_lossy(&text[x.span.start..x.span.end]).into_owned();
         for stmt in &loader.files[p].ast.stmts {
-            if let StmtKind::Do(es) = &stmt.k {
-                for e in es {
-                    let e = match &e.k {
-                        SExprKind::DocComment(_, x) => &**x,
-                        _ => e,
-                    };
-                    if let SExprKind::List(xs) = &e.k {
-                        let text = loader.files[p].ast.source.as_bytes();
-                        let name = |x: &SExpr| String::from_utf8_lossy(&text[x.span.start..x.span.end]).into_owned();
-                        if xs.len() >= 2 && name(&xs[0]) == "def" {
-                            let n = match &xs[1].k {
-                                SExprKind::List(sig) | SExprKind::DottedList(sig, _) if !sig.is_empty() => name(&sig[0]),
-                                _ => name(&xs[1]),
-                            };
-                            if let Some(old) = globals.own.insert(n.clone(), p.clone()) {
-                                return Err(format!("{n} defined twice: {} and {}", old.display(), p.display()));
-                            }
-                        }
+            let StmtKind::Do(es) = &stmt.k else { continue };
+            for e in es {
+                let e = match &e.k {
+                    SExprKind::DocComment(_, x) => &**x,
+                    _ => e,
+                };
+                let SExprKind::List(xs) = &e.k else { continue };
+                if xs.len() < 2 || name(&xs[0]) != "def" {
+                    continue;
+                }
+                let n = match &xs[1].k {
+                    SExprKind::List(sig) | SExprKind::DottedList(sig, _) if !sig.is_empty() => name(&sig[0]),
+                    _ => name(&xs[1]),
+                };
+                if PORTED_DEFS.iter().any(|(d, _)| *d == n) {
+                    continue;
+                }
+                if let Some(old) = globals.defined.insert(n.clone(), p.clone()) {
+                    return Err(format!("{n} defined twice: {} and {}", old.display(), p.display()));
+                }
+            }
+        }
+    }
+    for root in &args.roots {
+        for d in &loader.envs[root].data().0 {
+            if let Some(l) = d.lisp() {
+                if let Some((fsp, _)) = l.src() {
+                    if matches!(args.place(fsp.file.path()), Some(Place::Frozen(_))) {
+                        globals.external.insert(d.name().to_string());
                     }
                 }
             }
         }
     }
-    for d in &env.data().0 {
-        if let Some(l) = d.lisp() {
-            if let Some((fsp, _)) = l.src() {
-                if !fsp.file.path().starts_with(&args.own) {
-                    globals.external.insert(d.name().to_string());
-                }
-            }
-        }
-    }
-    let out = Out { args: &args, loader: &loader, env: &env, proofs: &proofs, def_dummies: &def_dummies, globals: &globals, own_files: &own_files };
+    let out = Out { args: &args, loader: &loader, proofs: &proofs, globals: &globals };
     let mut report = String::new();
     let mut names = vec![];
     let mut total = Counts::default();
@@ -965,17 +1399,35 @@ fn run() -> Res<()> {
         c.explicit,
         c.frozen
     );
+    // the declarations of the other transpiled trees the closure imports, for the statement comparison
+    for p in loader.order.iter().filter(|p| matches!(args.place(p), Some(Place::Extern(_)))) {
+        let ast = &loader.files[p].ast;
+        let file = format!("{}.mm1", args.lib_words(p)[1..].join("/"));
+        for stmt in &ast.stmts {
+            let k = match &stmt.k {
+                StmtKind::DocComment(_, s) => &s.k,
+                k => k,
+            };
+            if let StmtKind::Decl(d) = k {
+                names.push(format!("{file} {}", String::from_utf8_lossy(&ast.source.as_bytes()[d.id.start..d.id.end])));
+            }
+        }
+    }
     if let Some(p) = &args.names {
         fs::write(p, names.iter().map(|n| format!("{n}\n")).collect::<String>()).map_err(|e| format!("{}: {e}", p.display()))?;
     }
     for n in args.explicit.iter().chain(&args.frozen_proof) {
-        if n != "*" && !proofs.contains_key(n) {
+        if n != "*" && !proofs.0.contains_key(n) {
             return Err(format!("{n} is listed for a fallback but is no theorem"));
         }
     }
     match &args.report {
         Some(p) => fs::write(p, &report).map_err(|e| format!("{}: {e}", p.display()))?,
         None => print!("{report}"),
+    }
+    let unmapped: Vec<_> = all_constructs.keys().filter(|k| k.starts_with("UNMAPPED")).cloned().collect();
+    if !unmapped.is_empty() {
+        return Err(format!("constructs not mapped: {}", unmapped.join("; ")));
     }
     Ok(())
 }
