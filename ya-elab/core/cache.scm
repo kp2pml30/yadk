@@ -229,12 +229,13 @@
 					(lib (λ (s) (get libs s #f)))
 					# the libraries l names, (ID . F-ONLY)
 					(deps (λ (s l) (filter (λ (i) (and (lib (car i)) (not (eq? (car i) s)))) (map (λ (i) (cons (lib-id (car i)) (cdr i))) (cadr l)))))
-					# keys, imports first
+					# keys of all libraries, imports first, so a unit's key has the text of a library that is
+					# not a unit it imports helpers of; units have entries
 					(keys (fold
 							(λ (keys s)
 								(let unit ((keys keys) (s s))
 									(lets ((l (lib s)))
-										(if (or (not (car l)) (get keys s #f))
+										(if (get keys s #f)
 											keys
 											(lets ((ds (map car (deps s l)))
 													(keys (fold unit keys ds)))
@@ -243,10 +244,11 @@
 														(map (λ (f) (let ((c (read-file-chunks fs (string-append r f)))) (and c (blake3 c)))) (caddr l))
 														(map (λ (d) (get keys d #f)) ds)))))))))
 							empty ids))
+					(unit-key (λ (s) (and (car (lib s)) (get keys s #f))))
 					# hits: id → entry
 					(hb (fold
 							(λ (acc s)
-								(lets ((hits (car acc)) (bad (cdr acc)) (k (get keys s #f)))
+								(lets ((hits (car acc)) (bad (cdr acc)) (k (unit-key s)))
 									(if (not k)
 										(cons hits bad)
 										(lets ((at (string-append cache "/" k))
@@ -318,7 +320,7 @@
 										")))))\n")))))
 					(n-cut (fold
 							(λ (n s)
-								(lets ((l (lib s)) (k (get keys s #f)) (e (hit s)))
+								(lets ((l (lib s)) (k (unit-key s)) (e (hit s)))
 									(cond
 										((not k) n)
 										((tree? s)
@@ -331,7 +333,7 @@
 										(else (write-file fs (path s) (fill (list-ref l 3) k)) n))))
 							0 ids))
 					(n-hits (length (ff->list hits))))
-				(say sys "cache: " (number->string n-hits 10) " hits, " (number->string (- (length (ff->list keys)) n-hits) 10) " misses, "
+				(say sys "cache: " (number->string n-hits 10) " hits, " (number->string (- (length (filter unit-key ids)) n-hits) 10) " misses, "
 					(number->string bad 10) " entries that did not match their sum made again")
 				(say sys "cache: " (number->string n-cut 10) " hits cut to their F, " (number->string (length (filter tree? ids)) 10) " of them to the run's tree")
 				0))

@@ -9,8 +9,8 @@
 #   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU; also when the
 #   entries it hit are removed from the cache once it is prepared. Over its size, a publish removes
 #   the least recently hit entries
-# - cache keys: the run's --store and --fuel and the contents of the frozen files a unit reads change
-#   its key
+# - cache keys: the run's --store and --fuel, the contents of the frozen files a unit reads and the text
+#   of a library of helpers it imports change its key
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -96,7 +96,9 @@ echo "cache: over its size, a publish removes the least recently hit entries"
 
 # Cache keys: a unit reading a frozen library, keyed with the run's check arguments
 mkdir -p "$s/keys/t"
-printf '(define-library (t u)\n\t(import (owl toplevel) (core file))\n\t(export F)\n\t(begin\n\t\t(define F (unit "u.mm1"))\n\t\t(frozen F "lib.mmu" "lib.mm0")))\n' >"$s/keys/t/u.scm"
+printf '(define-library (t u)\n\t(import (owl toplevel) (core file)\n\t\t(only (t h) x))\n\t(export F)\n\t(begin\n\t\t(define F (unit "u.mm1"))\n\t\t(frozen F "lib.mmu" "lib.mm0")))\n' >"$s/keys/t/u.scm"
+# a library of helpers, not a unit
+printf '(define-library (t h)\n\t(import (owl toplevel))\n\t(export x)\n\t(begin\n\t\t(define x 1)))\n' >"$s/keys/t/h.scm"
 echo '(sort a)' >"$s/keys/lib.mmu"
 echo 'sort a;' >"$s/keys/lib.mm0"
 # keyof [CHECK-ARG ...]: the unit's key on a copy of the tree
@@ -112,5 +114,8 @@ plain=$(keyof)
 [[ $(keyof --store ref) != "$plain" && $(keyof --fuel 5) != "$plain" ]] || fail "cache keys: --store or --fuel does not change the key"
 echo '(sort b)' >"$s/keys/lib.mmu"
 [[ $(keyof) != "$plain" ]] || fail "cache keys: the frozen MMU's contents do not change the key"
-echo "cache keys: --store, --fuel and a frozen file's contents change a unit's key, --out and --profile do not"
+plain=$(keyof)
+sed -i "s/x 1/x 2/" "$s/keys/t/h.scm"
+[[ $(keyof) != "$plain" ]] || fail "cache keys: the text of a library of helpers it imports does not change the key"
+echo "cache keys: --store, --fuel, a frozen file's contents and a helper library's text change a unit's key, --out and --profile do not"
 echo OK
