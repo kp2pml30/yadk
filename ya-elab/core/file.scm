@@ -647,6 +647,8 @@
 					(loaded (opt run 'mm0-loaded))
 					(outs pubs (run-decls run S decls)))
 				(define (bad? o) (or (error? o) (error? (cadr o))))
+				# an output not written leaves no older file at its path (E8.6 review 7)
+				(define (refuse path . parts) (delete-file fs path) (say sys (msg* parts)))
 				(define (out-error o) (if (error? o) o (cadr o)))
 				(lets ((mm0-errors proved
 							(cond
@@ -662,7 +664,7 @@
 						(if (null? errors)
 							(write-file-string fs (opt run 'emit)
 								(string-concatenate (map (λ (o) (string-append (mmu-line (list-ref o 4) (if (list-ref o 3) 'pub 'local) (cadr o)) "\n")) done)))
-							(say sys "emit: " (opt run 'emit) " not written, " (length errors) " errors")))
+							(refuse (opt run 'emit) "emit: " (opt run 'emit) " not written, " (length errors) " errors")))
 					(define written
 						(let ((path (opt run 'out)))
 							(cond
@@ -679,16 +681,16 @@
 															outs)))
 													(r (mmu-chunks pubs (append done subst))))
 												(cond
-													((string? r) (say sys "out: " path " not written: " r) #f)
+													((string? r) (refuse path "out: " path " not written: " r) #f)
 													((write-file fs path (car r))
 														(say sys "out: " path ": a negative control, " (length subst) " failed theorems with the proofs of " (opt run 'control)) #f)
 													(else (say sys "out: cannot write " path) #f))))))
-								((pair? errors) (say sys "out: " path " not written, " (length errors) " errors") #f)
-								((opt run 'only) (say sys "out: " path " not written: --only elaborates 1 theorem") #f)
+								((pair? errors) (refuse path "out: " path " not written, " (length errors) " errors") #f)
+								((opt run 'only) (refuse path "out: " path " not written: --only elaborates 1 theorem") #f)
 								(else
 									(let ((r (mmu-chunks pubs done)))
 										(cond
-											((string? r) (say sys "out: " path " not written: " r) #f)
+											((string? r) (refuse path "out: " path " not written: " r) #f)
 											((write-file fs path (car r))
 												(say sys "out: " path ": " (cadr r) " declarations, " (caddr r) " bytes, " (cadddr r) " shared subproofs") #t)
 											(else (say sys "out: cannot write " path) #f)))))))
