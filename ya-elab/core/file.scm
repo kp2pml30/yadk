@@ -674,7 +674,7 @@
 									(lets ((bvs (read-file-chunks fs (opt run 'control)))
 											(items atoms (if bvs (mmu-read-chunks bvs empty-atoms) (values "cannot read it" empty-atoms))))
 										(if (string? items)
-											(begin (say sys "out: " path " not written: " (opt run 'control) ": " items) #f)
+											(begin (refuse path "out: " path " not written: " (opt run 'control) ": " items) #f)
 											(lets ((theirs (fold (λ (ff x) (if (eq? (item-kind x) 'theorem) (put ff (item-name x) x) ff)) empty items))
 													(subst (filter (λ (x) x) (map (λ (o) (let ((x (and (not (error? o)) (error? (cadr o)) (get theirs (car o) #f))))
 																(and x (list (car o) (list ':raw x) 0 (list-ref o 3) (list-ref o 4)))))
