@@ -700,21 +700,45 @@ impl Tr<'_> {
             return Err(format!("{head} without a binding list: {}", self.span(es[0].span)));
         };
         let n = locals.len();
+        // a binding [x e ...] or, as MM1's def, [(f a ...) e ...] binding f to a function
         let mut pairs = vec![];
         for b in binds {
-            let (x, v) = match &b.k {
-                SExprKind::List(xv) if xv.len() == 2 => (self.atom_name(&xv[0]), &xv[1]),
-                _ => (None, b),
+            let bad = || format!("{head}: not a binding: {}", self.span(b.span));
+            let SExprKind::List(xv) = &b.k else { return Err(bad()) };
+            if xv.len() < 2 {
+                return Err(bad());
+            }
+            let (x, sig) = match &xv[0].k {
+                SExprKind::List(sig) | SExprKind::DottedList(sig, _) if !sig.is_empty() => (self.atom_name(&sig[0]), Some(&xv[0])),
+                _ => (self.atom_name(&xv[0]), None),
             };
-            let x = x.ok_or_else(|| format!("{head}: not a binding: {}", self.span(b.span)))?;
-            pairs.push((x, v));
+            pairs.push((x.ok_or_else(bad)?, sig, &xv[1..]));
         }
         let mut out = vec![];
         if head == "letrec" {
-            locals.extend(pairs.iter().map(|(x, _)| x.clone()));
+            locals.extend(pairs.iter().map(|(x, ..)| x.clone()));
         }
-        for (x, v) in pairs {
-            let v = self.eval(v, locals)?;
+        for (x, sig, body) in pairs {
+            let m = locals.len();
+            let formals = match sig.map(|s| &s.k) {
+                Some(SExprKind::List(s)) => {
+                    self.count("let binding a function");
+                    Some(Sx::list(s[1..].iter().map(|a| self.formals(a, locals)).collect::<Res<_>>()?))
+                }
+                Some(SExprKind::DottedList(s, tail)) => {
+                    self.count("let binding a function");
+                    let xs = s[1..].iter().map(|a| self.formals(a, locals)).collect::<Res<_>>()?;
+                    let tail = self.formals(tail, locals)?;
+                    Some(if s.len() == 1 { tail } else { Sx::Dotted(xs, Box::new(tail)) })
+                }
+                _ => None,
+            };
+            let v = match (formals, body) {
+                (None, [v]) => self.eval(v, locals)?,
+                (None, _) => Sx::list(vec![Sx::list([vec![Sx::atom("lambda"), Sx::list(vec![])], self.body(body, locals)?].concat())]),
+                (Some(f), _) => Sx::list([vec![Sx::atom("lambda"), f], self.body(body, locals)?].concat()),
+            };
+            locals.truncate(m);
             if head == "let" {
                 locals.push(x.clone());
             }
