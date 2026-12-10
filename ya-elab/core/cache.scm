@@ -106,7 +106,8 @@
 								(filter (λ (l) (string-prefix? "\t\t(frozen F \"" l)) lines)))))
 				(list path lines header unit names frozen)))
 
-		(define (lib-path root lib) (string-append root "/" (join "/" (split-char lib #\space)) ".scm"))
+		# a library name as an import has it, as its path
+		(define (lib-id name) (string->symbol (string-append (join "/" (split-char name #\space)) ".scm")))
 
 		# the lines of a hit: the declarations replaced by the symbol hole, (cached F "ENTRY") to be,
 		# where the first was; cut, also the forms that define helpers. #false when cut and a form is
@@ -189,31 +190,37 @@
 			(lets ((fs (sys-fs sys))
 					(read (λ (p) (or (read-file-chunks fs p) '())))
 					(build (key-of (list "ya-elab build 1" (image-hash) (map (λ (p) (cons p (blake3 (read p)))) (args-after "--build" args)) store fuel)))
-					(paths (args-after "--files" args))
-					(analyzed (make-cached (make-cache fs cache) "prepare" 1 analyze))
-					(texts (fold (λ (ff p) (put ff (string->symbol p) (read p))) empty paths))
-					(libs (fold (λ (ff p) (put ff (string->symbol p) (analyzed (get texts (string->symbol p) '())))) empty paths))
-					(lib (λ (p) (get libs (string->symbol p) #f)))
-					# the libraries of paths l names, (PATH . F-ONLY)
-					(deps (λ (p l) (filter (λ (i) (and (lib (car i)) (not (equal? (car i) p)))) (map (λ (i) (cons (lib-path root (car i)) (cdr i))) (cadr l)))))
+					# a library is named by its path from root as a symbol: (lib-id NAME), NAME as an import
+					# has it; whole paths share a long prefix, which makes interning slow
+					(r (string-append root "/"))
+					(id (λ (p) (string->symbol (if (string-prefix? r p) (substring p (string-length r) (string-length p)) p))))
+					(path (λ (s) (string-append r (symbol->string s))))
+					(ids (map id (args-after "--files" args)))
+					# by the BLAKE3 of the text
+					(analyzed (λ (text) ((make-cached (make-cache fs cache) "prepare" 1 (λ (h) (analyze text))) (blake3 text))))
+					(texts (fold (λ (ff s) (put ff s (read (path s)))) empty ids))
+					(libs (fold (λ (ff s) (put ff s (analyzed (get texts s '())))) empty ids))
+					(lib (λ (s) (get libs s #f)))
+					# the libraries l names, (ID . F-ONLY)
+					(deps (λ (s l) (filter (λ (i) (and (lib (car i)) (not (eq? (car i) s)))) (map (λ (i) (cons (lib-id (car i)) (cdr i))) (cadr l)))))
 					# keys, imports first
 					(keys (fold
-							(λ (keys p)
-								(let unit ((keys keys) (p p))
-									(lets ((l (lib p)))
-										(if (or (not (car l)) (get keys (string->symbol p) #f))
+							(λ (keys s)
+								(let unit ((keys keys) (s s))
+									(lets ((l (lib s)))
+										(if (or (not (car l)) (get keys s #f))
 											keys
-											(lets ((ds (map car (deps p l)))
+											(lets ((ds (map car (deps s l)))
 													(keys (fold unit keys ds)))
-												(put keys (string->symbol p)
-													(key-of (list "ya-elab unit 1" build (get texts (string->symbol p) '())
-														(map (λ (f) (read-file-chunks fs (string-append root "/" f))) (caddr l))
-														(map (λ (d) (get keys (string->symbol d) #f)) ds)))))))))
-							empty paths))
-					# hits: path → entry
+												(put keys s
+													(key-of (list "ya-elab unit 1" build (blake3 (get texts s '()))
+														(map (λ (f) (let ((c (read-file-chunks fs (string-append r f)))) (and c (blake3 c)))) (caddr l))
+														(map (λ (d) (get keys d #f)) ds)))))))))
+							empty ids))
+					# hits: id → entry
 					(hb (fold
-							(λ (acc p)
-								(lets ((hits (car acc)) (bad (cdr acc)) (k (get keys (string->symbol p) #f)))
+							(λ (acc s)
+								(lets ((hits (car acc)) (bad (cdr acc)) (k (get keys s #f)))
 									(if (not k)
 										(cons hits bad)
 										(lets ((at (string-append cache "/" k))
@@ -227,31 +234,32 @@
 												((not ok) (cons hits (+ bad 1)))
 												((and (write-file fs (string-append to ".mmu") mmu) (write-file fs (string-append to ".fasl") fasl))
 													(write-file-atomic fs (string-append at ".sum") sum)
-													(cons (put hits (string->symbol p) to) bad))
+													(cons (put hits s to) bad))
 												(else (cons hits bad)))))))
-							(cons empty 0) paths))
+							(cons empty 0) ids))
 					(hits (car hb)) (bad (cdr hb))
-					(hit (λ (p) (get hits (string->symbol p) #f)))
-					(cut? (λ (p) (and (hit p) (list-ref (lib p) 5))))
+					(hit (λ (s) (get hits s #f)))
+					(cut? (λ (s) (and (hit s) (list-ref (lib s) 5))))
+					(roots (fold (λ (ff p) (put ff (id p) (analyzed (read p)))) empty (args-after "--roots" args)))
 					# kept whole: roots, misses, hits that cannot be cut and what they import more than F of
-					(whole (let loop ((todo (append (args-after "--roots" args) (filter (λ (p) (not (cut? p))) paths))) (whole empty))
+					(whole (let loop ((todo (append (map car (ff->list roots)) (filter (λ (s) (not (cut? s))) ids))) (whole empty))
 							(cond
 								((null? todo) whole)
-								((get whole (string->symbol (car todo)) #f) (loop (cdr todo) whole))
+								((get whole (car todo) #f) (loop (cdr todo) whole))
 								(else
-									(let ((l (or (lib (car todo)) (analyzed (read (car todo))))))
-										(loop (append (map car (filter (λ (d) (not (cdr d))) (deps (car todo) l))) (cdr todo)) (put whole (string->symbol (car todo)) #t)))))))
+									(let ((l (or (lib (car todo)) (get roots (car todo) #f))))
+										(loop (append (map car (filter (λ (d) (not (cdr d))) (deps (car todo) l))) (cdr todo)) (put whole (car todo) #t)))))))
 					(n-cut (fold
-							(λ (n p)
-								(lets ((l (lib p)) (k (get keys (string->symbol p) #f)) (e (hit p)))
+							(λ (n s)
+								(lets ((l (lib s)) (k (get keys s #f)) (e (hit s)))
 									(cond
 										((not k) n)
-										((and (cut? p) (not (get whole (string->symbol p) #f)))
-											(write-file fs p (fill (list-ref l 5) e))
+										((and (cut? s) (not (get whole s #f)))
+											(write-file fs (path s) (fill (list-ref l 5) e))
 											(+ n 1))
-										(e (write-file fs p (fill (list-ref l 4) e)) n)
-										(else (write-file fs p (fill (list-ref l 3) k)) n))))
-							0 paths))
+										(e (write-file fs (path s) (fill (list-ref l 4) e)) n)
+										(else (write-file fs (path s) (fill (list-ref l 3) k)) n))))
+							0 ids))
 					(n-hits (length (ff->list hits))))
 				(say sys "cache: " (number->string n-hits 10) " hits, " (number->string (- (length (ff->list keys)) n-hits) 10) " misses, "
 					(number->string bad 10) " entries that did not match their sum made again")

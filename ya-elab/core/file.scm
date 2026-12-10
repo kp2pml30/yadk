@@ -509,13 +509,12 @@
 		# declaration and notation of the unit in order, or an error
 		(define (read-cached run path)
 			(lets ((fs (opt run 'fs))
-					(name (string->symbol path))
 					(bv (read-file-chunks fs (string-append path ".mmu")))
 					(blob (read-file-chunks fs (string-append path ".fasl")))
 					(steps (if blob (fasl-decode-or blob #f) #f)))
 				(cond
-					((not (and bv blob)) (decl-error run 'io name (msg "cannot read the cache entry " path)))
-					((not (and (list? steps) (all cached-step? steps))) (decl-error run 'syntax name (msg path ".fasl: not a list of declarations")))
+					((not (and bv blob)) (decl-error run 'io (string->symbol path) (msg "cannot read the cache entry " path)))
+					((not (and (list? steps) (all cached-step? steps))) (decl-error run 'syntax (string->symbol path) (msg path ".fasl: not a list of declarations")))
 					(else (cons bv steps)))))
 
 		# p from the directory dir, both normalized, as ../ and names
