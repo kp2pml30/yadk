@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# The E8.5 gate: ya-lisp and the MM0 layer's unit tests, the tactic unit file, the propositional
+# slice of peano.mm1 on the C store and on the reference with identical proofs, each proof replay
+# checked and compared with peano.mmu, 14 broken proofs rejected with the expected kind and path,
+# 2 runs that diff clean, and --only. E8.4's store workload stays in ya-elab/store/check.sh
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+if [[ -z ${IN_NIX_SHELL:-} ]]; then
+	exec nix develop -c bash ya-elab/core/check.sh
+fi
+
+[[ -e third-party/mm0/examples/peano.mm0 ]] || bash tools/link.sh
+package=$(nix build --no-link --print-out-paths .#ya-lisp)
+lisp=$package/bin/ya-lisp
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+
+fail() {
+	printf '%s\n' "$@" >&2
+	exit 1
+}
+
+# run NAME ARG ...: the slice's check, output in NAME.out, seconds in NAME.time
+run() {
+	local name=$1 start=$SECONDS code=0
+	shift
+	"$lisp" ya-elab/peano-prop.scm check "$@" >"$scratch/$name.out" 2>&1 || code=$?
+	echo $((SECONDS - start)) >"$scratch/$name.time"
+	return $code
+}
+
+"$lisp" ya-elab/unit.scm
+
+# tactics: 7 theorems, and the 2 errors the file asks for
+code=0
+"$lisp" ya-elab/core-unit.scm check >"$scratch/unit.out" 2>&1 || code=$?
+grep -c 'error\[' "$scratch/unit.out" | grep -qx 2 &&
+	grep -q '^ya-elab/core-unit.scm:[0-9]*: error\[tactic\] in inline_bad at 1: ' "$scratch/unit.out" &&
+	grep -q '^ya-elab/core-unit.scm:[0-9]*: error\[replay\] in forged: ' "$scratch/unit.out" &&
+	grep -q ': 7 theorems elaborated and replay-checked, 2 errors;' "$scratch/unit.out" &&
+	[[ $code == 1 ]] || fail "core-unit: exit $code" "$(<"$scratch/unit.out")"
+echo "core-unit: 7 theorems, the 2 expected errors"
+
+summary='ya-elab/peano-prop.scm: 320 theorems elaborated and replay-checked, 0 errors; proves the first 23 of 256 declarations of ../third-party/mm0/examples/peano.mm0; 7319 unification steps'
+run c --store c --emit "$scratch/c.proofs" --mmu third-party/mm0/examples/peano.mmu || fail "slice on the C store:" "$(<"$scratch/c.out")"
+[[ $(head -1 "$scratch/c.out") == "$summary" ]] || fail "slice on the C store:" "$(<"$scratch/c.out")"
+# 314 of the 320 are in peano.mmu with the same proofs; it predates ifpeq2a and ifptreq as they are
+grep -qx 'mmu: 320 theorems: 314 equal to third-party/mm0/examples/peano.mmu with conversions dropped and sharing expanded, 314 of them with the same conversions, 2 differ, 4 not there' "$scratch/c.out" ||
+	fail "mmu comparison:" "$(<"$scratch/c.out")"
+run ref --store ref --emit "$scratch/ref.proofs" || fail "slice on the reference:" "$(<"$scratch/ref.out")"
+[[ $(<"$scratch/ref.out") == "$summary" ]] || fail "slice on the reference:" "$(<"$scratch/ref.out")"
+cmp "$scratch/c.proofs" "$scratch/ref.proofs" || fail "the C store and the reference give different proofs"
+echo "slice: 320 theorems on both stores, identical proofs; $(sed -n 2p "$scratch/c.out")"
+echo "slice: C store $(<"$scratch/c.time") s with the peano.mmu comparison, reference $(<"$scratch/ref.time") s"
+
+# broken proofs: kind and path, twice with every field, for the determinism diff
+run broken --variants ya-elab/core/broken.sexp --errors sexp || fail "broken proofs:" "$(<"$scratch/broken.out")"
+grep -qx 'variants: 14 broken proofs, 0 not rejected as expected' "$scratch/broken.out" || fail "broken proofs:" "$(<"$scratch/broken.out")"
+grep '^variant ' "$scratch/broken.out"
+
+# determinism: a second run of each diffs clean
+run c2 --store c --emit "$scratch/c2.proofs" || true
+run broken2 --variants ya-elab/core/broken.sexp --errors sexp || true
+cmp "$scratch/c.proofs" "$scratch/c2.proofs" && cmp "$scratch/broken.out" "$scratch/broken2.out" &&
+	[[ $(head -1 "$scratch/c2.out") == "$summary" ]] || fail "2 runs differ"
+echo "determinism: 2 runs of the slice and of the broken proofs are identical"
+
+# the fast loop: 1 theorem in its context gives the proof of the whole run
+run only --only bitrd --emit "$scratch/only.proofs" || fail "--only:" "$(<"$scratch/only.out")"
+grep -q ': 1 theorems elaborated and replay-checked, 0 errors;' "$scratch/only.out" &&
+	[[ $(<"$scratch/only.proofs") == "$(grep '^(local theorem bitrd ' "$scratch/c.proofs")" ]] || fail "--only:" "$(<"$scratch/only.out")"
+echo "only: bitrd alone in $(<"$scratch/only.time") s, the same proof"
+echo OK

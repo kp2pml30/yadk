@@ -299,6 +299,9 @@
 																(stop (decl-error run 'statement name "differs from the .mm0's statement")))
 															(else
 															(lets ((proof (if (and (eq? name only) (opt run 'proof)) (car (opt run 'proof)) (car proof)))
+																	# --repeat N: N more times first, for timing
+																	(st (let again ((k (or (opt run 'repeat) 0)) (st st))
+																			(if (= k 0) st (lets ((o n st (elaborate run S st ctx d proof))) (again (- k 1) st)))))
 																	(out steps st (elaborate run S st ctx d proof))
 																	(info st (thm-info S st ctx d)))
 																(next (ctx-add-thm ctx name info) st (cons (list name out steps (public d vis) d) outs) pubs)))))
@@ -399,7 +402,7 @@
 		# unification steps per declaration
 		(define default-fuel 1000000)
 
-		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME] [--store c|ref] [--errors line|sexp] [--fuel N] [--emit FILE] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH]")
+		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--emit FILE] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH]")
 
 		# command line → run ff, or a message
 		(define (parse-args args)
@@ -417,6 +420,7 @@
 									((equal? k "--store") (if (member v '("c" "ref")) (loop more (put run 'store (string->symbol v))) usage))
 									((equal? k "--errors") (if (member v '("line" "sexp")) (loop more (put run 'errors (string->symbol v))) usage))
 									((equal? k "--fuel") (let ((n (string->number v 10))) (if (and n (>= n 0)) (loop more (put run 'fuel n)) usage)))
+									((equal? k "--repeat") (let ((n (string->number v 10))) (if (and n (>= n 0)) (loop more (put run 'repeat n)) usage)))
 									((equal? k "--emit") (loop more (put run 'emit v)))
 									((equal? k "--mmu") (loop more (put run 'mmu v)))
 									((equal? k "--variants") (loop more (put run 'variants v)))
@@ -448,7 +452,7 @@
 					(for-each (λ (e) (print-error sys run e)) errors)
 					(if (opt run 'emit)
 						(write-file-string fs (opt run 'emit)
-							(fold (λ (acc o) (string-append acc (mmu-line (list-ref o 4) (if (list-ref o 3) 'pub 'local) (cadr o)) "\n")) "" done)))
+							(string-concatenate (map (λ (o) (string-append (mmu-line (list-ref o 4) (if (list-ref o 3) 'pub 'local) (cadr o)) "\n")) done))))
 					(say sys (opt run 'file) ": " (length done) " theorems elaborated and replay-checked, " (length errors) " errors"
 						(if proved (msg "; proves the first " proved " of " (length (filter (λ (d) (not (memq (decl-kind d) '(delimiter import)))) (if (pair? loaded) (cdr loaded) '()))) " declarations of " (get f 'mm0 #f)) "")
 						"; " (fold (λ (n o) (+ n (if (error? o) 0 (caddr o)))) 0 outs) " unification steps")
