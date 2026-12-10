@@ -25,8 +25,8 @@ fi
 bash tools/pins.sh
 lisp=$(nix build --no-link --print-out-paths .#ya-lisp)/bin/ya-lisp
 transpile=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
-rs=$PWD/tools/bin/mm0-rs
-c=$PWD/tools/bin/mm0-c
+rs=$(readlink -e tools/bin/mm0-rs)
+c=$(readlink -e tools/bin/mm0-c)
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 r=ya-elab/r111

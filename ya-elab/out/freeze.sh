@@ -36,7 +36,7 @@ stage=ya-elab/out/frozen/stage
 # M-hello.1's library is staged first: its root is in the staged tree
 bash ya-elab/hello/stage.sh "$made/stage" >/dev/null
 printf '# out/freeze.sh: per library its root .mm1, the SHA-256 of each .mm1 it imports, the mm0-rs build, the MMU SHA-256 and size\n' >"$new"
-rs=$(readlink -f tools/bin/mm0-rs)
+rs=$(readlink -e tools/bin/mm0-rs)
 while read -r name kind root; do
 	[[ $kind == root ]] || continue
 	echo "$name root $root" >>"$new"
@@ -46,7 +46,7 @@ while read -r name kind root; do
 	done >>"$new"
 	echo "$name mm0-rs ${rs#/nix/store/}" >>"$new"
 	out=$made/$name.mmu
-	tools/bin/mm0-rs compile -q "$root" "$out" >/dev/null
+	"$rs" compile -q "$root" "$out" >/dev/null
 	echo "$name mmu $(sha256sum "$out" | cut -d' ' -f1) $(stat -c %s "$out")" >>"$new"
 done <"$lock"
 

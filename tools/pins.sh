@@ -21,6 +21,10 @@ elif ! diff -u "$lock" "$new" >&2; then
 	echo "pins: the flake builds other tools than $lock pins; check, then tools/pins.sh --update" >&2
 	exit 1
 fi
+# a link already right is left alone, another is replaced by a rename: gates running at once never
+# see a link missing; they resolve it once (readlink -e) and run the store path
 while read -r name path; do
-	[[ $name == \#* ]] || ln -sfn "/nix/store/$path" "tools/bin/$name"
+	[[ $name != \#* && $(readlink "tools/bin/$name" || true) != "/nix/store/$path" ]] || continue
+	ln -sfn "/nix/store/$path" "tools/bin/.$name.$$"
+	mv -Tf "tools/bin/.$name.$$" "tools/bin/$name"
 done <"$lock"

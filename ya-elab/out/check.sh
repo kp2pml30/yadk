@@ -21,8 +21,8 @@ fi
 bash tools/pins.sh
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 lisp=$package/bin/ya-lisp
-rs=$PWD/tools/bin/mm0-rs
-c=$PWD/tools/bin/mm0-c
+rs=$(readlink -e tools/bin/mm0-rs)
+c=$(readlink -e tools/bin/mm0-c)
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864
 peano=third-party/mm0/examples
@@ -65,7 +65,13 @@ size() { stat -c %s "$1"; }
 sed 's|^mm0-c [0-9a-z]\{32\}|mm0-c 00000000000000000000000000000000|' tools/pins.lock >"$s/pins.lock"
 ! cmp -s tools/pins.lock "$s/pins.lock" || fail "pins: mm0-c not found in tools/pins.lock"
 ! bash tools/pins.sh --lock "$s/pins.lock" 2>/dev/null || fail "pins: a lock with another mm0-c passes"
-echo "pins: mm0-c and mm0-rs as tools/pins.lock pins them; a lock with another mm0-c fails"
+# a gate running at once never sees a link replaced: right links stay the same inode (a stale one
+# is not made here, that would race those gates)
+links() { stat -c '%i %N' tools/bin/mm0-c tools/bin/mm0-rs; }
+before=$(links)
+bash tools/pins.sh
+[[ $(links) == "$before" ]] || fail "pins: right links were replaced"
+echo "pins: mm0-c and mm0-rs as tools/pins.lock pins them; a lock with another mm0-c fails; right links are left alone"
 
 bash ya-elab/out/freeze.sh
 
