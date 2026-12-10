@@ -246,7 +246,11 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 
 #section{Open}
 	#list(style: "-")
-		#item: #strong{LD1} The import resolver #code{sys} is to carry for #code{ya-elab} (ELABORATOR.md ED2); settled with #code{ya-elab}
+		#item
+			#strong{LD1} Settled minimally with #code{ya-elab} (E8.5): no resolver value yet. A proof file is a
+			program; it names the #code{.mm0} it proves, relative to itself, and #code{ya-elab} reads that file with
+			the #code{fs} of #code{sys} (ELABORATOR.md ED2 revised). Proof files import ya-lisp libraries as
+			programs do (L2.8); a resolver on #code{sys} comes when proof files import each other's declarations
 		#item
 			#strong{LD2} Whether the language needs a way to catch an error, or every error is a value from the start
 			(ELABORATOR.md E7.1)
