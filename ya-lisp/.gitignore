@@ -1,0 +1,7 @@
+fasl/boot.fasl
+fasl/bootp.fasl
+fasl/fixpoint.fasl
+fasl/ol.fasl
+tmp
+bin/vm
+bin/ya-lisp

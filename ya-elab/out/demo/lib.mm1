@@ -1,0 +1,20 @@
+-- A small library frozen as MMU by out/freeze.sh; frozen-demo.scm builds on it
+delimiter $ ( ~ $ $ ) $;
+strict provable sort wff;
+term im (a b: wff): wff;
+infixr im: $->$ prec 25;
+term not (a: wff): wff;
+prefix not: $~$ prec 41;
+
+axiom ax_1 (a b: wff): $ a -> b -> a $;
+axiom ax_2 (a b c: wff): $ (a -> b -> c) -> (a -> b) -> a -> c $;
+axiom ax_3 (a b: wff): $ (~a -> ~b) -> b -> a $;
+axiom ax_mp (a b: wff): $ a -> b $ > $ a $ > $ b $;
+
+def an (a b: wff): wff = $ ~(a -> ~b) $;
+infixl an: $/\$ prec 34;
+
+pub theorem a1i (a b: wff) (h: $ b $): $ a -> b $ = '(ax_mp ax_1 h);
+theorem a2i (a b c: wff) (h: $ a -> b -> c $): $ (a -> b) -> a -> c $ = '(ax_mp ax_2 h);
+pub theorem mpd (a b c: wff) (h1: $ a -> b $) (h2: $ a -> b -> c $): $ a -> c $ = '(ax_mp (a2i h2) h1);
+pub theorem id (a: wff): $ a -> a $ = '(mpd (! ax_1 _ a) ax_1);

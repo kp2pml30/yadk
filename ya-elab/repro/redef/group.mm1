@@ -1,0 +1,15 @@
+delimiter $ ( ) $;
+provable sort wff;
+term imp (x y: wff): wff;
+infixr imp: $->$ prec 25;
+axiom ax_1 (a b: wff): $ a -> b -> a $;
+axiom ax_2 (a b: wff): $ a -> b -> b $;
+-- h, f, k share a letrec, as h and f look up f and k when they run; h takes g as it is before the
+-- second def of g, which the letrec would bind for h too: refused
+do {
+(def g 'ax_1)
+(def (h) (list g (f)))
+(def (f) (k))
+(def g 'ax_2)
+(def (k) g)
+};

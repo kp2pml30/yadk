@@ -1,0 +1,5 @@
+delimiter $ ( ) $;
+strict provable sort wff;
+term im (a b: wff): wff; infixr im: $->$ prec 25;
+term not (a: wff): wff; prefix not: $~$ prec 41;
+axiom ax_1 (a b: wff): $ a -> b -> a $;

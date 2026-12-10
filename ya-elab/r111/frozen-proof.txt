@@ -1,0 +1,2 @@
+# Theorems of R1.1.1 that keep their frozen MMU proof, as even the explicit term fails in ya-elab
+# (ELABORATOR.md E12.6): 1 per line, NAME then why. None

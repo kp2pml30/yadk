@@ -1,0 +1,4 @@
+-- expect: lex 4
+strict provable sort wff;
+term t: wff;
+axiom a: $ t ;

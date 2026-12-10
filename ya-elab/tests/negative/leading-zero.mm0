@@ -1,0 +1,3 @@
+-- expect: lex 3
+sort n01x;
+term a: n01x; prefix a: $a$ prec 007;

@@ -1,0 +1,2 @@
+import "b.mm1";
+pub theorem t8 (a b: wff): $ a -> b -> a $ = (focus (refine (if {(tick) = 3} 'ax_1 'ax_2)));

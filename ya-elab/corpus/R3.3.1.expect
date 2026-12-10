@@ -1,0 +1,191 @@
+file R1.1.1/power.mm1 lines-in 11 lines-out 22 defs 4 theorems 1 lisp-defs 0 source 1 explicit 0 frozen-proof 0
+file R1.1.1/widths.mm1 lines-in 292 lines-out 473 defs 142 theorems 149 lisp-defs 0 source 149 explicit 0 frozen-proof 0
+file R1.1.1/arith/rem.mm1 lines-in 83 lines-out 195 defs 6 theorems 34 lisp-defs 0 source 34 explicit 0 frozen-proof 0
+file R1.1.1/byte.mm1 lines-in 23 lines-out 43 defs 2 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
+file R1.1.1/yair/base.mm1 lines-in 43 lines-out 62 defs 5 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R1.1.1/yair/core.mm1 lines-in 139 lines-out 174 defs 13 theorems 37 lisp-defs 0 source 37 explicit 0 frozen-proof 0
+file R1.1.1/yair/bridge.mm1 lines-in 49 lines-out 67 defs 0 theorems 12 lisp-defs 0 source 12 explicit 0 frozen-proof 0
+file R1.1.1/yair/word.mm1 lines-in 80 lines-out 99 defs 37 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R1.1.1/tags.mm1 lines-in 173 lines-out 377 defs 55 theorems 115 lisp-defs 0 source 115 explicit 0 frozen-proof 0
+file R1.1.1/order/order.mm1 lines-in 37 lines-out 74 defs 0 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
+file R1.1.1/arith/laws.mm1 lines-in 70 lines-out 218 defs 1 theorems 32 lisp-defs 0 source 32 explicit 0 frozen-proof 0
+file R1.1.1/elementary.mm1 lines-in 20 lines-out 53 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R1.1.1/yair/ops.mm1 lines-in 95 lines-out 121 defs 25 theorems 16 lisp-defs 0 source 16 explicit 0 frozen-proof 0
+file R1.1.1/yair/mem.mm1 lines-in 24 lines-out 47 defs 0 theorems 13 lisp-defs 0 source 13 explicit 0 frozen-proof 0
+file R1.1.1/yair/slots.mm1 lines-in 57 lines-out 75 defs 0 theorems 5 lisp-defs 4 source 5 explicit 0 frozen-proof 0
+file R1.1.1/yair/int.mm1 lines-in 37 lines-out 50 defs 16 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R1.1.1/yair/sum.mm1 lines-in 191 lines-out 231 defs 18 theorems 24 lisp-defs 12 source 24 explicit 0 frozen-proof 0
+file R1.1.1/laws/helpers.mm1 lines-in 13 lines-out 27 defs 0 theorems 4 lisp-defs 0 source 4 explicit 0 frozen-proof 0
+file R1.1.1/concrete/payload.mm1 lines-in 23 lines-out 67 defs 5 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
+file R1.1.1/encoding/encoding.mm1 lines-in 83 lines-out 118 defs 4 theorems 27 lisp-defs 0 source 27 explicit 0 frozen-proof 0
+file R1.1.1/concrete/rows.mm1 lines-in 18 lines-out 46 defs 4 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
+file R1.1.1/concrete/zrows.mm1 lines-in 13 lines-out 33 defs 6 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R1.1.1/encoding/dispatch.mm1 lines-in 46 lines-out 107 defs 1 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
+file R1.1.1/encoding/empty.mm1 lines-in 24 lines-out 41 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R1.1.1/concrete/concrete.mm1 lines-in 75 lines-out 189 defs 12 theorems 30 lisp-defs 0 source 30 explicit 0 frozen-proof 0
+file R1.1.1/order/pred.mm1 lines-in 22 lines-out 64 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R1.1.1/laws/laws.mm1 lines-in 65 lines-out 132 defs 0 theorems 24 lisp-defs 2 source 24 explicit 0 frozen-proof 0
+file R1.1.1/powproof/proof.mm1 lines-in 70 lines-out 99 defs 2 theorems 19 lisp-defs 0 source 19 explicit 0 frozen-proof 0
+file R1.1.1/model.mm1 lines-in 15 lines-out 28 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R1.2.1/bytes/seq.mm1 lines-in 14 lines-out 19 defs 6 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R2.1.1/sequence.mm1 lines-in 52 lines-out 101 defs 3 theorems 19 lisp-defs 0 source 19 explicit 0 frozen-proof 0
+file R2.1.1/address.mm1 lines-in 14 lines-out 23 defs 3 theorems 4 lisp-defs 0 source 4 explicit 0 frozen-proof 0
+file R2.1.1/shared.mm1 lines-in 9 lines-out 19 defs 2 theorems 2 lisp-defs 0 source 2 explicit 0 frozen-proof 0
+file R2.1.1/loader/loader.mm1 lines-in 58 lines-out 70 defs 20 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
+file R2.1.1/cpu/decode.mm1 lines-in 70 lines-out 96 defs 22 theorems 13 lisp-defs 0 source 13 explicit 0 frozen-proof 0
+file R1.2.1/bytes/lookup.mm1 lines-in 16 lines-out 37 defs 0 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
+file R1.2.1/bytes/empty.mm1 lines-in 9 lines-out 24 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R1.2.1/bytes/slice.mm1 lines-in 21 lines-out 69 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R1.2.1/literals/one.mm1 lines-in 23 lines-out 50 defs 0 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R1.2.1/bytes/closure.mm1 lines-in 36 lines-out 128 defs 0 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
+file R1.2.1/literals/helpers.mm1 lines-in 27 lines-out 73 defs 1 theorems 12 lisp-defs 0 source 12 explicit 0 frozen-proof 0
+file R3.3.1/writer/divmod.mm1 lines-in 86 lines-out 130 defs 2 theorems 16 lisp-defs 0 source 16 explicit 0 frozen-proof 0
+file R3.3.1/writer/le.mm1 lines-in 60 lines-out 115 defs 1 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R3.3.1/writer/list.mm1 lines-in 154 lines-out 196 defs 10 theorems 31 lisp-defs 0 source 31 explicit 0 frozen-proof 0
+file R3.3.1/writer/code.mm1 lines-in 172 lines-out 330 defs 9 theorems 52 lisp-defs 0 source 52 explicit 0 frozen-proof 0
+file R3.3.1/writer/image.mm1 lines-in 970 lines-out 3578 defs 6 theorems 913 lisp-defs 0 source 913 explicit 0 frozen-proof 0
+file R3.3.1/writer/writer.mm1 lines-in 225 lines-out 338 defs 0 theorems 75 lisp-defs 2 source 75 explicit 0 frozen-proof 0
+file R2.1.1/fixture/helpers.mm1 lines-in 9 lines-out 27 defs 0 theorems 4 lisp-defs 0 source 4 explicit 0 frozen-proof 0
+file R3.3.1/hello/lemmas.mm1 lines-in 56 lines-out 74 defs 0 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
+file R3.3.1/hello/hello.mm1 lines-in 644 lines-out 3224 defs 10 theorems 631 lisp-defs 0 source 631 explicit 0 frozen-proof 0
+file R3.3.1/r331.mm1 lines-in 1 lines-out 10 defs 0 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+construct 279 @ as the nested list
+construct 2022 @ kept for refine
+construct 1 builtin *
+construct 1 builtin +
+construct 6 builtin -
+construct 12 builtin =
+construct 1 builtin atom?
+construct 1 builtin cons
+construct 3 builtin hd
+construct 61 builtin list
+construct 2 builtin null?
+construct 3 builtin tl
+construct 21 def
+construct 453 def declaration
+construct 7 do block
+construct 1 effectful function
+construct 8 fn
+construct 1 formula in a quote
+construct 15 if
+construct 73 import of an own file
+construct 8 import of another transpiled tree
+construct 20 let
+construct 3 lisp global of a transpiled file anlN
+construct 2 lisp global of a transpiled file app2
+construct 1 lisp global of a transpiled file arm2pf
+construct 3 lisp global of a transpiled file conjL
+construct 21 lisp global of a transpiled file ealN
+construct 7 lisp global of a transpiled file ek
+construct 2 lisp global of a transpiled file foldl
+construct 1 lisp global of a transpiled file h5
+construct 1 lisp global of a transpiled file hk
+construct 1 lisp global of a transpiled file hw
+construct 10 lisp global of a transpiled file item
+construct 37 lisp global of a transpiled file law
+construct 2 lisp global of a transpiled file lay
+construct 4 lisp global of a transpiled file one-w
+construct 85 lisp global of a transpiled file pj
+construct 31 lisp global of a transpiled file pjL
+construct 2 lisp global of a transpiled file rdk
+construct 3 lisp global of a transpiled file word_gen
+construct 14 lisp global of a transpiled file word_law
+construct 2 lisp global of a transpiled file wrW_growN
+construct 10 lisp global of a transpiled file wrW_step
+construct 1 mutually recursive defs as 1 letrec
+construct 501 ported lisp global fresh
+construct 18 proof running effects
+construct 49 quasiquote
+construct 2701 quote
+construct 2514 theorem declaration
+construct 240 unquote
+construct 20 {x op y} infix
+total files 51 lines-in 4617 lines-out 12063 defs 453 theorems 2514 lisp-defs 20 source 2514 explicit 0 frozen-proof 0
+top.scm: 3399 theorems elaborated and replay-checked, 0 errors; proves the first 756 of 756 declarations of ../R3.3.1.tree/R3.3.1/r331.mm0
+statements R1.1.1/power.mm1 5 of 5 equal
+statements R1.1.1/widths.mm1 291 of 291 equal
+statements R1.1.1/arith/rem.mm1 40 of 40 equal
+statements R1.1.1/byte.mm1 7 of 7 equal
+statements R1.1.1/yair/base.mm1 22 of 22 equal
+statements R1.1.1/yair/core.mm1 50 of 50 equal
+statements R1.1.1/yair/bridge.mm1 12 of 12 equal
+statements R1.1.1/yair/word.mm1 46 of 46 equal
+statements R1.1.1/tags.mm1 170 of 170 equal
+statements R1.1.1/order/order.mm1 15 of 15 equal
+statements R1.1.1/arith/laws.mm1 33 of 33 equal
+statements R1.1.1/elementary.mm1 7 of 7 equal
+statements R1.1.1/yair/ops.mm1 41 of 41 equal
+statements R1.1.1/yair/mem.mm1 13 of 13 equal
+statements R1.1.1/yair/slots.mm1 5 of 5 equal
+statements R1.1.1/yair/int.mm1 19 of 19 equal
+statements R1.1.1/yair/sum.mm1 42 of 42 equal
+statements R1.1.1/laws/helpers.mm1 4 of 4 equal
+statements R1.1.1/concrete/payload.mm1 19 of 19 equal
+statements R1.1.1/encoding/encoding.mm1 31 of 31 equal
+statements R1.1.1/concrete/rows.mm1 12 of 12 equal
+statements R1.1.1/concrete/zrows.mm1 9 of 9 equal
+statements R1.1.1/encoding/dispatch.mm1 16 of 16 equal
+statements R1.1.1/encoding/empty.mm1 7 of 7 equal
+statements R1.1.1/concrete/concrete.mm1 42 of 42 equal
+statements R1.1.1/order/pred.mm1 7 of 7 equal
+statements R1.1.1/laws/laws.mm1 24 of 24 equal
+statements R1.1.1/powproof/proof.mm1 21 of 21 equal
+statements R1.1.1/model.mm1 3 of 3 equal
+statements R1.2.1/bytes/seq.mm1 6 of 6 equal
+statements R2.1.1/sequence.mm1 22 of 22 equal
+statements R2.1.1/address.mm1 7 of 7 equal
+statements R2.1.1/shared.mm1 4 of 4 equal
+statements R2.1.1/loader/loader.mm1 35 of 35 equal
+statements R2.1.1/cpu/decode.mm1 35 of 35 equal
+statements R1.2.1/bytes/lookup.mm1 8 of 8 equal
+statements R1.2.1/bytes/empty.mm1 3 of 3 equal
+statements R1.2.1/bytes/slice.mm1 7 of 7 equal
+statements R1.2.1/literals/one.mm1 9 of 9 equal
+statements R1.2.1/bytes/closure.mm1 14 of 14 equal
+statements R1.2.1/literals/helpers.mm1 13 of 13 equal
+statements R3.3.1/writer/divmod.mm1 18 of 18 equal
+statements R3.3.1/writer/le.mm1 18 of 18 equal
+statements R3.3.1/writer/list.mm1 41 of 41 equal
+statements R3.3.1/writer/code.mm1 61 of 61 equal
+statements R3.3.1/writer/image.mm1 919 of 919 equal
+statements R3.3.1/writer/writer.mm1 75 of 75 equal
+statements R2.1.1/fixture/helpers.mm1 4 of 4 equal
+statements R3.3.1/hello/lemmas.mm1 14 of 14 equal
+statements R3.3.1/hello/hello.mm1 641 of 641 equal
+statements R0.2b/basis/set.mm1 66 of 66 equal
+statements R0.2b/library/logic.mm1 359 of 359 equal
+statements R0.2b/library/sets.mm1 9 of 9 equal
+statements R0.2b/library/omega.mm1 9 of 9 equal
+statements R0.2b/library/induction.mm1 12 of 12 equal
+statements R0.2b/pairs/pairs.mm1 24 of 24 equal
+statements R0.2b/pairs/succ.mm1 11 of 11 equal
+statements R0.2b/pairs/insert.mm1 8 of 8 equal
+statements R0.2b/library/finite.mm1 22 of 22 equal
+statements R0.2b/library/unique.mm1 2 of 2 equal
+statements R0.2b/library/noconfusion.mm1 17 of 17 equal
+statements R0.2b/library/recursion.mm1 22 of 22 equal
+statements R0.2b/library/fold.mm1 41 of 41 equal
+statements R0.2b/pairs/injective.mm1 10 of 10 equal
+statements R0.2b/library/invariant.mm1 19 of 19 equal
+statements R0.2b/library/equations.mm1 19 of 19 equal
+statements R0.2b/library/function.mm1 12 of 12 equal
+statements R0.2b/arithmetic/arith.mm1 32 of 32 equal
+statements R0.2b/arithmetic/laws.mm1 8 of 8 equal
+statements R0.2b/machine/core.mm1 8 of 8 equal
+statements R0.2b/machine/bridge.mm1 17 of 17 equal
+statements R0.2b/word/ordinal/generic/lift.mm1 14 of 14 equal
+statements R0.2b/arithmetic/transport.mm1 7 of 7 equal
+statements R0.2c/binders/base.mm1 7 of 7 equal
+statements R0.2c/ops/closure.mm1 8 of 8 equal
+statements R0.2c/ops/terms.mm1 20 of 20 equal
+statements R0.2c/ops/ops.mm1 27 of 27 equal
+statements R0.2c/word/graph.mm1 10 of 10 equal
+statements R0.2c/transport/class.mm1 15 of 15 equal
+statements R0.2c/transport/base.mm1 14 of 14 equal
+statements R0.2c/logic/nf.mm1 2 of 2 equal
+statements R0.2c/logic/rules.mm1 11 of 11 equal
+statements R0.2c/binders/binders.mm1 46 of 46 equal
+statements R0.2c/logic/ind.mm1 8 of 8 equal
+statements R0.2c/transport/ring.mm1 76 of 76 equal
+statements R0.2b/pairs/pairfun.mm1 5 of 5 equal
+statements total 3964 of 3964 equal as mm0-c compares, 3964 with the same names and dummy order too

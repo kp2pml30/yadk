@@ -1,0 +1,2 @@
+-- expect: import 2 lib/cycle-b.mm0
+import "lib/cycle-b.mm0";

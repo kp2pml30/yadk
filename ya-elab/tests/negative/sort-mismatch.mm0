@@ -1,0 +1,5 @@
+-- expect: sort 5
+strict provable sort wff; sort nat;
+term eq (a b: nat): wff; infixl eq: $=$ prec 50;
+
+axiom a (p: wff) (n: nat): $ p = n $;

@@ -35,8 +35,60 @@
         let
           pkgs = import nixpkgs { inherit system; };
           yamd = inputs.yamd.packages.${system}.default;
+          mm0Patches = [
+            ./support/patches/mm0-rs-dedupe-globals.patch
+            ./support/patches/mm0-rs-mmu-unfold-mismatch.patch
+          ];
         in
         {
+          ya-lisp = pkgs.stdenv.mkDerivation {
+            pname = "ya-lisp";
+            version = "0.1.0";
+            # Our tests and text stay out, so editing them does not rebuild
+            src = lib.fileset.toSource {
+              root = ./ya-lisp;
+              fileset = lib.fileset.difference ./ya-lisp (
+                lib.fileset.unions [
+                  ./ya-lisp/check.sh
+                  ./ya-lisp/regression
+                  ./ya-lisp/README.md
+                ]
+              );
+            };
+            buildPhase = ''
+              make CC="$CC" bin/vm
+              bin/vm fasl/init.fasl --bootstrap ol.scm -o fasl/ol.fasl
+              make CC="$CC" bin/ya-lisp
+            '';
+            installPhase = ''
+              install -Dm755 bin/ya-lisp $out/bin/ya-lisp
+            '';
+          };
+
+          # ya-lisp with ya-elab's libraries preloaded (ya-elab/preload.scm): a proof file run from a tree
+          # whose ya-elab sources are the same does not compile them, one whose sources differ does
+          ya-elab = pkgs.stdenv.mkDerivation {
+            pname = "ya-elab";
+            version = "0.1.0";
+            src = lib.fileset.toSource {
+              root = ./.;
+              fileset = lib.fileset.unions [
+                ./ya-lisp/c
+                ./ya-elab/preload.scm
+                (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/core)
+                (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/mm0)
+                (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/out)
+              ];
+            };
+            buildPhase = ''
+              ${self.packages.${system}.ya-lisp}/bin/ya-lisp --preload ya-elab/preload.scm -o elab.fasl
+              $CC -std=c23 -O2 -DYA_IMAGE="\"$PWD/elab.fasl\"" -o elab ya-lisp/c/*.c
+            '';
+            installPhase = ''
+              install -Dm755 elab $out/bin/ya-elab
+            '';
+          };
+
           mm0-c = pkgs.stdenv.mkDerivation {
             pname = "mm0-c";
             version = inputs.mm0.shortRev;
@@ -56,7 +108,9 @@
             src = inputs.mm0;
             # Shares repeated Lisp globals across import paths: roughly halves peak memory on the large proofs.
             # Its caches are unreadable by stock mm0-rs
-            patches = [ ./support/patches/mm0-rs-dedupe-globals.patch ];
+            # The MMU exporter fails with an error instead of hanging or panicking on a proof that
+            # unfolds another definition of the same name, which an environment with errors can hold
+            patches = mm0Patches;
             cargoRoot = "mm0-rs";
             buildAndTestSubdir = "mm0-rs";
             cargoLock.lockFile = inputs.mm0 + "/mm0-rs/Cargo.lock";
@@ -64,6 +118,28 @@
             cargoTestFlags = [ "--locked" ];
             buildNoDefaultFeatures = true;
             checkNoDefaultFeatures = true;
+          };
+
+          # MM1 to ya-lisp (ELABORATOR.md E12.5), a crate on the patched mm0-rs library, laid out as
+          # in the repository: tools/mm1-transpile next to third-party/mm0
+          mm1-transpile = pkgs.rustPlatform.buildRustPackage {
+            pname = "mm1-transpile";
+            version = "0.1.0";
+            src = pkgs.runCommand "mm1-transpile-src" { } ''
+              mkdir -p $out/tools $out/third-party
+              cp -r ${./tools/mm1-transpile} $out/tools/mm1-transpile
+              cp -r ${
+                pkgs.applyPatches {
+                  name = "mm0-patched";
+                  src = inputs.mm0;
+                  patches = mm0Patches;
+                }
+              } $out/third-party/mm0
+            '';
+            cargoRoot = "tools/mm1-transpile";
+            buildAndTestSubdir = "tools/mm1-transpile";
+            cargoLock.lockFile = ./tools/mm1-transpile/Cargo.lock;
+            cargoBuildFlags = [ "--locked" ];
           };
 
           # The specification rendered to HTML, 1 page per document
@@ -111,6 +187,10 @@
           hooks =
             let
               pkgs = import nixpkgs { inherit system; };
+              owlSeed = "^ya-lisp/fasl/init\\.fasl$";
+              owlUpstream = [
+                "^ya-lisp/(bin/|c/|owl/|scheme/|tests/|Makefile$|ol\\.scm$)"
+              ];
             in
             {
               check-commit-message = {
@@ -122,9 +202,24 @@
                 stages = [ "commit-msg" ];
               };
 
-              trim-trailing-whitespace.enable = true;
-              end-of-file-fixer.enable = true;
-              check-added-large-files.enable = true;
+              trim-trailing-whitespace = {
+                enable = true;
+                excludes = owlUpstream;
+              };
+              end-of-file-fixer = {
+                enable = true;
+                excludes = owlUpstream;
+              };
+              check-added-large-files = {
+                enable = true;
+                excludes = [ owlSeed ];
+              };
+              check-owl-seed-size = {
+                enable = true;
+                name = "check Owl seed size";
+                entry = "${pkgs.python3Packages.pre-commit-hooks}/bin/check-added-large-files --enforce-all --maxkb=607";
+                files = owlSeed;
+              };
               check-json.enable = true;
               check-yaml.enable = true;
               check-toml.enable = true;
@@ -132,7 +227,7 @@
               editorconfig-checker = {
                 enable = true;
                 types = [ "text" ];
-                excludes = [ "^LICENSE$" ];
+                excludes = [ "^LICENSE$" ] ++ owlUpstream;
               };
 
               check-source-text = {
@@ -174,6 +269,7 @@
             inherit shellHook;
             buildInputs = enabledPackages ++ [
               inputs.yamd.packages.${system}.default
+              self.packages.${system}.ya-lisp
               self.packages.${system}.mm0-c
               self.packages.${system}.mm0-rs
             ];

@@ -7,7 +7,7 @@ Foundation for proven software development: a compiler framework around YAIR, ve
 with a verified WASM frontend first and every proof checked by MM0
 
 Ids are stable and referenced across documents: #code{Y*} in YAIR, #code{WF*} in the WASM frontend, #code{WB*} in the
-WASM backend, #code{ADR*} in the decision records; ids ending in #code{D} plus a number are open decisions. Bare ids
+WASM backend, #code{L*} in ya-lisp, #code{ADR*} in the decision records; ids ending in #code{D} plus a number are open decisions. Bare ids
 of other prefixes (#code{P}, #code{A}, #code{B}, #code{F}, #code{K}, #code{Q}, #code{R}) point into the project
 roadmap, which is kept outside this specification
 
@@ -15,4 +15,5 @@ roadmap, which is kept outside this specification
 	yair.yamd
 	wasm-frontend.yamd
 	wasm-backend.yamd
+	ya-lisp.yamd
 	adr/index.yamd

@@ -1,0 +1,4 @@
+strict provable sort wff;
+term tt: wff;
+axiom ax: $ tt $;
+theorem th1: $ tt $;

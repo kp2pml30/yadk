@@ -1,0 +1,2 @@
+import "base.mm1";
+def d (a b: wff): wff = $ ~ a -> b $;

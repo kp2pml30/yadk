@@ -1,0 +1,2 @@
+import "base.mm1";
+pub theorem tb (a: wff) (h: $ a $): $ a $ = '(ax_k (mp h (! ax_1 a foo)));

@@ -1,0 +1,12 @@
+[package]
+name = "mm1-transpile"
+version = "0.1.0"
+edition = "2024"
+description = "Transpiles MM1 proof files to ya-lisp proof files (ELABORATOR.md E12)"
+license = "GPL-3.0-only"
+publish = false
+
+[dependencies]
+futures = "0.3"
+mm0-rs = { path = "../../third-party/mm0/mm0-rs", default-features = false }
+mm1_parser = { path = "../../third-party/mm0/mm0-rs/components/mm1_parser" }

@@ -1,0 +1,92 @@
+#| doc
+Input and Output
+
+Synchronous IO on the VM's system primitive, for the runtime and the values
+handed to main. Files are read and written whole. User code cannot import this
+library.
+|#
+
+(define-library (owl io)
+
+   (export
+      read-file               # path → bytevector | #false, an error when longer than 16 MiB - 1
+      read-file-chunks        # path → (bytevector ...) | #false, 8 MiB each but the last
+      write-file              # path bytevector → bool, truncating, mode 666 before umask
+      write-file-atomic       # path bytevector|(bytevector ...) → bool, a new file renamed over path, parents made
+      delete-file             # path → bool, whether no file is left at path
+      getenv                  # name → string | #false, the process environment's value by utf8-decode, #false if it fails
+      write-bytes             # port (byte ...) → bool
+      print-to                # port x ... → bool, rendered as by display, with a newline
+      exit-status?            # x → bool, 0-255
+      exit-process)           # status → never returns
+
+   (import
+      (owl core)
+      (owl list)
+      (owl math)
+      (owl bytevector)
+      (owl string)
+      (owl render)
+      (owl port)
+      (only (owl unicode) utf8-decode)
+      (only (owl syscall) error))
+
+   (begin
+
+      # a path with a NUL would name a prefix of itself
+      (define (c-path path)
+         (and (not (memq 0 (string->list path)))
+            (c-string path)))
+
+      (define (read-file path)
+         (lets ((c (c-path path)) (data (and c (sys-prim 3 c #f #f))))
+            (if (eq? data #true)
+               (error "file longer than 16777215 bytes:" path)
+               data)))
+
+      # a stream that is not a regular file is read up to 16777215 bytes, as read-file reads
+      (define (read-file-chunks path)
+         (lets ((c (c-path path)) (data (and c (sys-prim 3 c 8388608 #f))))
+            (if (eq? data #true)
+               (error "not a regular file, longer than 16777215 bytes:" path)
+               data)))
+
+      (define (write-file path bvec)
+         (let ((path (c-path path)))
+            (and path (sys-prim 4 path bvec #f))))
+
+      (define (write-file-atomic path bvec)
+         (let ((path (c-path path)))
+            (and path (sys-prim 9 path bvec #f))))
+
+      (define (delete-file path)
+         (let ((path (c-path path)))
+            (and path (sys-prim 5 path #f #f))))
+
+      # the VM gives the bytes, as for the command line
+      (define (getenv name)
+         (lets ((name (c-path name))
+                (value (and name (sys-prim 10 name #f #f)))
+                (runes (and value (utf8-decode (string->list value)))))
+            (and runes (list->string runes))))
+
+      (define output-block-size 4096)
+
+      (define (write-bytes port bytes)
+         (let loop ((bytes bytes) (n 0) (out #n))
+            (cond
+               ((or (null? bytes) (eq? n output-block-size))
+                  (and
+                     (sys-prim 7 port (list->bytevector (reverse out)) #f)
+                     (or (null? bytes) (loop bytes 0 #n))))
+               (else
+                  (loop (cdr bytes) (+ n 1) (cons (car bytes) out))))))
+
+      (define (print-to port . xs)
+         (write-bytes port (foldr render '(10) xs)))
+
+      (define (exit-status? x)
+         (and (fixnum? x) (< -1 x) (< x 256)))
+
+      (define (exit-process status)
+         (sys-prim 6 status #f #f))))

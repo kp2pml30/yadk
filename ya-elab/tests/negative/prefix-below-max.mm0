@@ -1,0 +1,5 @@
+-- expect: math 5
+strict provable sort wff;
+term wn (a: wff): wff; prefix wn: $~$ prec 41;
+term f (a: wff): wff;
+axiom a (p: wff): $ f ~ p $;

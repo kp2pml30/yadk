@@ -1,0 +1,2 @@
+import "../lib/lib.mm1";
+pub theorem t2 (a: wff): $ a -> a $ = 'id;

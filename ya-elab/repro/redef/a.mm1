@@ -1,0 +1,27 @@
+delimiter $ ( ) $;
+provable sort wff;
+term imp (x y: wff): wff;
+infixr imp: $->$ prec 25;
+axiom ax_1 (a b: wff): $ a -> b -> a $;
+axiom ax_2 (a b: wff): $ a -> b -> b $;
+-- h takes g as it is when h is defined: ax_1
+do {
+(def g 'ax_1)
+};
+do {
+(def (h) g)
+(def g 'ax_2)
+};
+pub theorem t1 (a b: wff): $ a -> b -> a $ = (list (h));
+-- the second pick calls the first one, not itself
+do {
+(def (pick x) (if (null? x) 'ax_2 (pick ())))
+(def (pick x) (if (null? x) 'ax_1 (pick ())))
+};
+pub theorem t2 (a b: wff): $ a -> b -> b $ = (list (pick '(1)));
+-- f looks up k when it runs, k not being bound before f
+do {
+(def (f) (k))
+(def (k) 'ax_1)
+};
+pub theorem t3 (a b: wff): $ a -> b -> a $ = (list (f));

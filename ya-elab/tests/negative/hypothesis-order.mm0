@@ -1,0 +1,3 @@
+-- expect: binder 3
+strict provable sort wff;
+axiom a (p: wff) (h: $ p $) (q: wff): $ q $;

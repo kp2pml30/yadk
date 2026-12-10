@@ -1,0 +1,5 @@
+-- expect: binder 5
+strict provable sort wff; pure sort set;
+term al {x: set} (p: wff x): wff; prefix al: $A.$ prec 41;
+
+axiom a (y: set) (p: wff): $ A. y p $;

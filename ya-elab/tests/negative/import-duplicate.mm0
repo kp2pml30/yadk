@@ -1,0 +1,3 @@
+-- expect: duplicate 3
+import "lib/base.mm0";
+import "lib/base-copy.mm0";

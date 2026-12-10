@@ -1,0 +1,45 @@
+#!/bin/sh
+# $ tests/run LISP...: run each tests/*.scm and compare its output to the .ok file.
+# The tests are toplevel code: each runs with print bound to debug-print, the random number
+# library tests/lib/random.scm, a random seed (also returned by time-ms) and an empty main.
+
+test $# -gt 0 || {
+   echo '$ run cmd [flags]'
+   exit 1
+}
+
+dir=tmp/tests
+rm -rf "$dir" # don't want old files screwing up tests
+mkdir -p "$dir"
+cp -R tests/lib "$dir/lib"
+# a runtime library no program may import, loaded from source by a test of its internals
+mkdir -p "$dir/owl"
+cp owl/intern.scm "$dir/owl/intern.scm"
+LOG=$dir/units.out
+
+printf "Running tests/ against %s: " "$*"
+
+for file in tests/*.scm
+do
+   name=$(basename "$file")
+   seed=$(od -An -N2 -tu2 /dev/urandom | tr -d ' ')
+   {
+      printf '(import (lib random))\n(define print debug-print)\n(define seed %s)\n(define (time-ms) seed)\n' "$seed"
+      cat "$file"
+      printf '\n(define (main sys) 0)\n'
+   } >"$dir/$name"
+   if "$@" "$dir/$name" 2>&1 | grep -v SEED | diff "$file.ok" - >>"$LOG"
+   then
+      printf '.'
+   else
+      printf '|'
+      echo "ERROR: $file (seed $seed)" >>"$LOG"
+   fi
+done
+
+grep -q ERROR "$LOG" && {
+   echo ' FAILED'
+   cat "$LOG"
+   exit 1
+}
+echo ' PASSED'
