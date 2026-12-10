@@ -41,9 +41,12 @@ library.
                (error "file longer than 16777215 bytes:" path)
                data)))
 
+      # a stream that is not a regular file is read up to 16777215 bytes, as read-file reads
       (define (read-file-chunks path)
-         (let ((c (c-path path)))
-            (and c (sys-prim 3 c 8388608 #f))))
+         (lets ((c (c-path path)) (data (and c (sys-prim 3 c 8388608 #f))))
+            (if (eq? data #true)
+               (error "not a regular file, longer than 16777215 bytes:" path)
+               data)))
 
       (define (write-file path bvec)
          (let ((path (c-path path)))

@@ -119,13 +119,22 @@ check fs-read-chunks 0 $'(8388608 8388608 1)\n(8388608 8388608)\n(0)\n#false' '(
 		(write-file fs "chunks.copy" (read-file-chunks fs "chunks.in"))
 		0))'
 cmp chunks.in chunks.copy || fail "fs-read-chunks: the copy differs"
-# delete-file: #true when no file is left, so also for a missing one; #false for a directory
+# of a FIFO or a device, which could feed the reader forever, at most 16777215 bytes are read
+mkfifo pipe.in
+check fs-read-special 1 $'(0)\n#false\nerror: not a regular file, longer than 16777215 bytes: "/dev/zero"' '(define (main sys)
+	(let ((fs (sys-fs sys)))
+		(debug-print (map bytevector-length (read-file-chunks fs "pipe.in")))
+		(debug-print (read-file fs "."))
+		(read-file-chunks fs "/dev/zero")))'
+# delete-file: #true when no file is left, so also for a missing one or one under a file; #false for
+# a directory
 echo x >gone.txt
 mkdir dir.d
-check fs-delete 0 $'#true\n#true\n#false' '(define (main sys)
+check fs-delete 0 $'#true\n#true\n#true\n#false' '(define (main sys)
 	(let ((fs (sys-fs sys)))
 		(debug-print (delete-file fs "gone.txt"))
 		(debug-print (delete-file fs "never.txt"))
+		(debug-print (delete-file fs "chunks.in/x"))
 		(debug-print (delete-file fs "dir.d"))
 		0))'
 [[ ! -e gone.txt && -d dir.d ]] || fail "fs-delete: wrong files left"

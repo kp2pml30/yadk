@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "ext.h"
@@ -311,15 +312,19 @@ static int write_all(int fd, const byte *p, size_t n) {
    return 1;
 }
 
-/* the contents of the file at path in malloc'd memory, at most max bytes, or NULL with *len 0
-   when it cannot be read and past max when it is longer */
+/* the contents of the file at path in malloc'd memory, at most max bytes, or NULL with *len 0 when
+   it cannot be read and past max when it is longer. A FIFO or device could feed it forever: of one
+   that is not a regular file at most MAXPAYL bytes are read */
 static byte *read_file(const char *path, size_t *len, size_t max) {
    size_t cap = 65536, n = 0;
    byte *buf = malloc(cap);
-   int fd = open(path, O_RDONLY | O_CLOEXEC);
+   int fd = open(path, O_RDONLY | O_CLOEXEC | O_NONBLOCK);
    ssize_t got = -1;
+   struct stat st;
    if (!buf)
       oom();
+   if (fd != -1 && (fstat(fd, &st) != 0 || !S_ISREG(st.st_mode)) && max > MAXPAYL)
+      max = MAXPAYL;
    if (fd != -1) {
       while ((got = read(fd, buf + n, cap - n)) != 0) {
          if (got == -1) {
@@ -370,7 +375,7 @@ static word prim_sys(word op, word a, word b) {
       case 4: /* write-file path bvec|(bvec ...) → bool */
          return (path = cstring(a)) ? write_file(path, b) : IFALSE;
       case 5: /* delete-file path → bool, whether no file is left at path */
-         return BOOL((path = cstring(a)) && (unlink(path) == 0 || errno == ENOENT));
+         return BOOL((path = cstring(a)) && (unlink(path) == 0 || errno == ENOENT || errno == ENOTDIR));
       case 6: /* exit status */
          exit(immval(a));
       case 7: /* write port bvec → bool */
