@@ -24,7 +24,7 @@
 (define-library (core file)
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
-		(core error) (core context) (core conv) (core tactic) (core replay) (out mmu))
+		(core error) (core context) (core conv) (core tactic) (core replay) (out mmu) (only (ya fasl) fasl-encode fasl-decode-or))
 	(export
 		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen cached generate
 		proof-main
@@ -231,7 +231,8 @@
 				((frozen f mmu mm0) (define f (add-decl f 'frozen mmu mm0 "" #f)))))
 
 		# a unit's declarations from the result cache (ya-elab/cache.sh): ENTRY.mmu its MMU as an earlier
-		# run wrote it, ENTRY.mm0 its notations; untrusted, as the output is judged by mm0-rs and mm0-c
+		# run wrote it, joined into the output as it is, ENTRY.fasl its declarations and notations;
+		# untrusted, as the output is judged by mm0-rs and mm0-c
 		(define-syntax cached
 			(syntax-rules ()
 				((cached f entry) (define f (add-decl f 'cached entry #f "" #f)))))
@@ -482,18 +483,36 @@
 												(map (λ (f) (cons f (filter (λ (d) (memq (decl-kind d) notation-kinds)) (cdr (get cache f #f)))))
 													(env-files (car loaded)))))))))))))
 
-		# the cache entry at path: (ITEMS . NOTATIONS), NOTATIONS the MM0 texts of the unit's
-		# notations in order, or an error
+		(define step-kinds '(sort term def axiom theorem delimiter prefix infixl infixr coercion notation))
+
+		# a cached step (VIS DECL), as far as scope-add and add-frozen take it apart
+		(define (cached-step? s)
+			(and (list? s) (= (length s) 2) (memq (car s) '(pub local abstract))
+				(let ((d (cadr s)))
+					(define (binders? bs) (and (list? bs) (all (λ (b) (and (list? b) (= (length b) 4) (list? (cadddr b)))) bs)))
+					(and (list? d) (pair? d) (memq (car d) step-kinds) (pair? (cdr d))
+						(case (car d)
+							((sort) (and (= (length d) 3) (symbol? (cadr d)) (list? (caddr d))))
+							((term) (and (= (length d) 4) (symbol? (cadr d)) (binders? (caddr d)) (list? (cadddr d))))
+							((def) (and (= (length d) 6) (symbol? (cadr d)) (binders? (caddr d)) (list? (cadddr d)) (list? (list-ref d 4))))
+							((axiom theorem)
+								(and (= (length d) 5) (symbol? (cadr d)) (binders? (caddr d)) (list? (cadddr d))
+									(all (λ (h) (and (list? h) (= (length h) 2))) (cadddr d))))
+							((delimiter) (and (= (length d) 3) (list? (cadr d)) (or (not (caddr d)) (list? (caddr d)))))
+							(else (symbol? (cadr d))))))))
+
+		# the cache entry at path: (CHUNKS . STEPS), CHUNKS its MMU, STEPS (VIS DECL) for each
+		# declaration and notation of the unit in order, or an error
 		(define (read-cached run path)
 			(lets ((fs (opt run 'fs))
 					(name (string->symbol path))
 					(bv (read-file-chunks fs (string-append path ".mmu")))
-					(notes (read-file-string fs (string-append path ".mm0")))
-					(items atoms (if bv (mmu-read-chunks bv empty-atoms) (values #f empty-atoms))))
+					(blob (read-file-chunks fs (string-append path ".fasl")))
+					(steps (if blob (fasl-decode-or blob #f) #f)))
 				(cond
-					((not (and bv notes)) (decl-error run 'io name (msg "cannot read the cache entry " path)))
-					((string? items) (decl-error run 'syntax name (msg path ".mmu: " items)))
-					(else (cons items (filter (λ (l) (> (string-length l) 0)) (split-lines notes)))))))
+					((not (and bv blob)) (decl-error run 'io name (msg "cannot read the cache entry " path)))
+					((not (and (list? steps) (all cached-step? steps))) (decl-error run 'syntax name (msg path ".fasl: not a list of declarations")))
+					(else (cons bv steps)))))
 
 		# def d, which the environment in scope has, added to ctx with its head: (values ctx st). Its
 		# value, if it has one and is not sealed, is the head's body in the store, the dummies formals
@@ -675,21 +694,26 @@
 								(let ((r (read-cached run name)))
 									(if (error? r)
 										(stop r)
-										(let walk ((xs (car r)) (ctx ctx) (st st) (pubs pubs))
-											(if (null? xs)
-												# then its notations, in order
-												(let notes ((ts (cdr r)) (ctx ctx))
-													(if (null? ts)
-														(loop (cdr ds) ctx st outs pubs)
-														(let* ((d (parse-text (ctx-get ctx 'env) (car ts))) (c (if (fault? d) d (scope-add ctx d))))
-															(if (fault? c)
-																(stop (decl-error run 'statement (string->symbol name) (msg "cached notation " (car ts) ": " (fault-message c))))
-																(notes (cdr ts) c)))))
-												(lets ((x (car xs)) (d (item-decl x)) (c (scope-add ctx d)))
-													(if (fault? c)
-														(stop (decl-error run 'statement (item-name x) (msg "cached: " (fault-kind c) ": " (fault-message c))))
+										# its steps as the run that wrote it took them; its MMU goes out with
+										# its first declaration
+										(let walk ((xs (cdr r)) (ctx ctx) (st st) (pubs pubs) (bytes (list ':bytes (car r))))
+											(lets ((d (and (pair? xs) (cadr (car xs))))
+													(c (cond
+															((null? xs) ctx)
+															((and (memq (decl-kind d) notation-kinds) (not (eq? (decl-kind d) 'delimiter)) (not (env-term (ctx-get ctx 'env) (decl-name d))))
+																(make-fault 'notation #f (decl-name d) "not a term"))
+															(else (scope-add ctx d)))))
+												(cond
+													((null? xs)
+														(if (or (not bytes) (null? (cadr bytes)))
+															(loop (cdr ds) ctx st outs pubs)
+															(stop (decl-error run 'syntax (string->symbol name) "a cache entry with MMU and no declaration"))))
+													((fault? c)
+														(stop (decl-error run 'statement (decl-name d) (msg "cached: " (fault-kind c) ": " (fault-message c)))))
+													((logical? d)
 														(lets ((ctx st (add-frozen S c st d)))
-															(walk (cdr xs) ctx st (cons (list (item-vis x) d x 'cached) pubs))))))))))
+															(walk (cdr xs) ctx st (cons (list (car (car xs)) d (or bytes '(:bytes ())) 'cached) pubs) #f)))
+													(else (walk (cdr xs) c st pubs bytes))))))))
 							((eq? kind 'generate)
 								(let ((r (generated (proof (ctx-get ctx 'env) (opt run 'param)))))
 									(if (string? r)
@@ -707,7 +731,7 @@
 										(if (fault? c)
 											(stop (decl-error run 'statement name (msg (fault-kind c) ": " (fault-message c))))
 											(lets ((ctx c)
-													(pubs (cons (list vis d #f (ctx-get ctx 'unit-key) (and (memq kind notation-kinds) text)) pubs)))
+													(pubs (cons (list vis d #f (ctx-get ctx 'unit-key)) pubs)))
 												(case kind
 													((term) (loop (cdr ds) (ctx-add-head ctx name) st outs pubs))
 													((def)
@@ -766,8 +790,10 @@
 
 		# every declaration of entries as MMU: (CHUNKS DECLARATIONS BYTES SHARED), or a message. Frozen
 		# ones are as they were read; done gives the proofs of the others
-		# UNITS is an ff of cache key → (CHUNKS NOTATIONS), both reversed, for the units --cache writes:
-		# those whose every declaration was elaborated here, not read from a frozen library or the cache
+		# UNITS is an ff of cache key → (CHUNKS STEPS), both reversed, for the units --cache writes: those
+		# whose every declaration was elaborated here, not read from a frozen library or the cache;
+		# STEPS (VIS DECL) for each declaration and notation. An ITEM (:bytes CHUNKS) is a cache
+		# entry's MMU, as it is
 		(define (mmu-chunks entries done)
 			(let ((proofs (fold (λ (ff o) (put ff (car o) (cadr o))) empty done)))
 				(call/cc
@@ -784,15 +810,12 @@
 											(cond
 												((not key) units)
 												((or x (eq? unit 'no)) (put units key 'no))
-												(else (put units key (list (append (reverse chunks) (car unit)) (cadr unit)))))))
+												(else (put units key (list (append (reverse chunks) (car unit)) (cons (list vis d) (cadr unit))))))))
 									(cond
-										(x (add (item-chunks x) 0))
+										(x (add (if (eq? (car x) ':bytes) (cadr x) (item-chunks x)) 0))
 										((not (logical? d))
-											(let ((text (and (= (length (car es)) 5) (list-ref (car es) 4))))
-												(loop (cdr es) out n bytes shared
-													(if (and key (not (eq? unit 'no)))
-														(put units key (if (string? text) (list (car unit) (cons text (cadr unit))) 'no))
-														units))))
+											(loop (cdr es) out n bytes shared
+												(if (and key (not (eq? unit 'no))) (put units key (list (car unit) (cons (list vis d) (cadr unit)))) units)))
 										((eq? (decl-kind d) 'theorem)
 											(let ((p (get proofs (decl-name d) #f)))
 												(cond
@@ -838,15 +861,15 @@
 
 		(define (say sys . parts) (write-stdout sys (string-append (msg* parts) "\n")))
 
-		# --cache DIR: per unit with a key, DIR/KEY.mmu its MMU as written to --out and DIR/KEY.mm0
-		# its notations, 1 per line; ya-elab/cache.sh checks and publishes them. → whether all were written
+		# --cache DIR: per unit with a key, DIR/KEY.mmu its MMU as written to --out and DIR/KEY.fasl
+		# its steps (VIS DECL); ya-elab/cache.sh checks and publishes them. → whether all were written
 		(define (write-cache sys run units)
 			(let ((fs (opt run 'fs)) (dir (opt run 'cache)))
 				(ff-fold
 					(λ (ok key u)
 						(let ((at (string-append dir "/" key)))
 							(if (and (write-file fs (string-append at ".mmu") (reverse (car u)))
-									(write-file-string fs (string-append at ".mm0") (string-concatenate (map (λ (t) (string-append t "\n")) (reverse (cadr u))))))
+									(write-file fs (string-append at ".fasl") (fasl-encode (reverse (cadr u)))))
 								ok
 								(begin (say sys "cache: cannot write " at) #f))))
 					#t units)))

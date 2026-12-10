@@ -217,12 +217,12 @@ if [[ -n $CACHE ]]; then
 		mkdir -p "$bad/cache"
 		for f in $(find "$s/main/base" "$s/main/r111" -name '*.scm'); do
 			k=$(entry "$f")
-			[[ -z $k || ! -e $CACHE/$k.sum ]] || cp "$CACHE/$k".{mmu,mm0,sum} "$bad/cache/"
+			[[ -z $k || ! -e $CACHE/$k.sum ]] || cp "$CACHE/$k".{mmu,fasl,sum} "$bad/cache/"
 		done
 		awk '/^\(theorem word_sumSafe / { hit = 1 } hit && sub(/\(sumSafe \(/, "(sumNonvac (") { hit = 0 } { print }' \
 			"$CACHE/$key.mmu" >"$bad/cache/$key.mmu"
 		! cmp -s "$bad/cache/$key.mmu" "$CACHE/$key.mmu" || fail "cache-$kind: the entry was not changed"
-		[[ $kind == sum ]] || (cd "$bad/cache" && sha256sum "$key.mmu" "$key.mm0" >"$key.sum")
+		[[ $kind == sum ]] || (cd "$bad/cache" && sha256sum "$key.mmu" "$key.fasl" >"$key.sum")
 		transpile "$bad" --explicit $r/explicit.txt --frozen-proof $r/frozen-proof.txt >/dev/null
 		code=0
 		CACHE=$bad/cache elaborate "$bad" bad || code=$?

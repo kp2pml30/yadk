@@ -2,7 +2,7 @@
 # The result cache of transpiled units (ELABORATOR.md E9.5): a unit's key is the SHA-256 of the
 # build (ya-lisp, ya-elab's sources), the ya-elab check options that change what it elaborates
 # (--store, --fuel), its library's text, the contents of the frozen files it names and the keys of
-# the units it imports; its entry KEY.mmu, KEY.mm0 is what ya-elab check --cache wrote for it, with
+# the units it imports; its entry KEY.mmu, KEY.fasl is what ya-elab check --cache wrote for it, with
 # KEY.sum their SHA-256. The cache is untrusted: the MMU made from it is judged by mm0-rs and mm0-c
 # as any other
 #   ya-elab/cache.sh prepare LISP ROOT CACHE NEW DIR... [-- CHECK-ARG...]
@@ -83,7 +83,7 @@ prepare() {
 		local ok=
 		if [[ -e $cache/$k.sum ]] && cp -- "$cache/$k.sum" "$new/hit/$k.sum" 2>/dev/null; then
 			ok=1
-			for x in mmu mm0; do
+			for x in mmu fasl; do
 				ln -f -- "$cache/$k.$x" "$new/hit/$k.$x" 2>/dev/null || cp -- "$cache/$k.$x" "$new/hit/$k.$x" 2>/dev/null || ok=
 			done
 			[[ -z $ok ]] || (cd "$new/hit" && sha256sum --quiet --status -c "$k.sum") || { ok= && bad=$((bad + 1)); }
@@ -107,7 +107,7 @@ prepare() {
 				}' "$f" >"$f.stub"
 			mv -- "$f.stub" "$f"
 		else
-			rm -f -- "$new/hit/$k".{sum,mmu,mm0}
+			rm -f -- "$new/hit/$k".{sum,mmu,fasl}
 			misses=$((misses + 1))
 			sed -i "s|^\t\t(define F (unit \"\([^\"]*\)\"))$|\t\t(define F (unit \"\1\" \"$k\"))|" "$f"
 		fi
@@ -121,8 +121,8 @@ publish() {
 	for m in "$new"/*.mmu; do
 		[[ -e $m ]] || continue
 		k=$(basename "$m" .mmu)
-		(cd "$new" && sha256sum "$k.mmu" "$k.mm0" >"$k.sum")
-		for x in mmu mm0 sum; do
+		(cd "$new" && sha256sum "$k.mmu" "$k.fasl" >"$k.sum")
+		for x in mmu fasl sum; do
 			cp -- "$new/$k.$x" "$cache/.$k.$x.$$"
 			mv -f -- "$cache/.$k.$x.$$" "$cache/$k.$x"
 		done
@@ -138,8 +138,8 @@ sweep() {
 	((total > max)) || return 0
 	while read -r k; do
 		((total > max * 9 / 10)) || break
-		total=$((total - $(du -ck -- "$cache/$k".{sum,mmu,mm0} 2>/dev/null | tail -1 | cut -f1)))
-		rm -f -- "$cache/$k".{sum,mmu,mm0}
+		total=$((total - $(du -ck -- "$cache/$k".{sum,mmu,fasl} 2>/dev/null | tail -1 | cut -f1)))
+		rm -f -- "$cache/$k".{sum,mmu,fasl}
 	done < <(find "$cache" -maxdepth 1 -name '*.sum' -printf '%T@ %f\n' | sort -n | sed 's/^[^ ]* //; s/\.sum$//')
 }
 
