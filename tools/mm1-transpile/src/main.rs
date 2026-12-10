@@ -397,6 +397,17 @@ impl Globals {
     }
 }
 
+/// a statement's doc comments, outermost first, and the statement they document: a doc comment
+/// may document another one
+fn undoc(mut k: &StmtKind) -> (Vec<String>, &StmtKind) {
+    let mut docs = vec![];
+    while let StmtKind::DocComment(d, s) = k {
+        docs.push(d.to_string());
+        k = &s.k;
+    }
+    (docs, k)
+}
+
 /// the identifiers in es, at any depth
 fn idents_in(text: &[u8], es: &[SExpr], out: &mut BTreeSet<String>) {
     for e in es {
@@ -1069,12 +1080,9 @@ impl Out<'_> {
                 }
             }
             prev_end = stmt.span.end;
-            let (doc, k) = match &stmt.k {
-                StmtKind::DocComment(d, s) => (Some(d.clone()), &s.k),
-                k => (None, k),
-            };
-            if let Some(d) = &doc {
-                sx::comment_lines(d, 2, &mut body);
+            let (docs, k) = undoc(&stmt.k);
+            for d in docs {
+                sx::comment_lines(&d, 2, &mut body);
             }
             match k {
                 StmtKind::Import(_, f) => {
@@ -1509,10 +1517,7 @@ fn run() -> Res<()> {
         let text = loader.files[p].ast.source.as_bytes();
         let name = |x: &SExpr| String::from_utf8_lossy(&text[x.span.start..x.span.end]).into_owned();
         for stmt in &loader.files[p].ast.stmts {
-            let k = match &stmt.k {
-                StmtKind::DocComment(_, s) => &s.k,
-                k => k,
-            };
+            let k = undoc(&stmt.k).1;
             let StmtKind::Do(es) = k else { continue };
             for e in es {
                 let e = match &e.k {
@@ -1615,10 +1620,7 @@ fn run() -> Res<()> {
         let ast = &loader.files[p].ast;
         let file = format!("{}.mm1", args.lib_words(p)[1..].join("/"));
         for stmt in &ast.stmts {
-            let k = match &stmt.k {
-                StmtKind::DocComment(_, s) => &s.k,
-                k => k,
-            };
+            let k = undoc(&stmt.k).1;
             if let StmtKind::Decl(d) = k {
                 names.push(format!("{file} {}", String::from_utf8_lossy(&ast.source.as_bytes()[d.id.start..d.id.end])));
             }
