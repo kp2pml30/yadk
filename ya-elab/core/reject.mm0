@@ -13,3 +13,5 @@ axiom ax5 {x: nat} (p: wff): $ p -> al x p $;
 axiom ax6 {x: nat} (p: wff x): $ al x p -> p $;
 axiom dist {x y: nat}: $ ~ eq x y $;
 axiom mp (a b: wff): $ a -> b $ > $ a $ > $ b $;
+theorem pub_bad (a b: wff): $ a -> b -> a $;
+theorem pub_after (a b: wff): $ a -> b -> a $;

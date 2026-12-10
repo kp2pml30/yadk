@@ -76,5 +76,8 @@
 (theorem P hyp_missing ((a b wff) (h1 #"a -> b") (h2 #"a")) #"b" (forge '(mp (a b) h1)))
 (theorem P hyp_unknown ((a b wff) (h1 #"a -> b") (h2 #"a")) #"b" (forge '(mp (a b) h1 h3)))
 (theorem P ok_hyp ((a b wff) (h1 #"a -> b") (h2 #"a")) #"b" (forge '(mp (a b) h1 h2)))
+# a failed public theorem ends the prefix of the .mm0 the file proves: 12, not 14
+(theorem P pub pub_bad ((a b wff)) #"a -> b -> a" 'dist)
+(theorem P pub pub_after ((a b wff)) #"a -> b -> a" 'ax1)
 
 (define main (proof-main P))

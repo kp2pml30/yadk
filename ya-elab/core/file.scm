@@ -491,14 +491,17 @@
 			(fold (λ (out e) (let ((p (public (cadr e) (car e)))) (if (and p (logical? p)) (cons p out) out))) '() (reverse entries)))
 
 		# the public declarations of entries against the .mm0's, as mm0-c compares them: sorts, terms,
-		# defs, axioms and theorems in order, up to names. Errors, and the count proved
-		(define (compare-mm0 run entries theirs)
-			(let loop ((ours (publics entries)) (theirs (filter logical? theirs)) (n 0))
+		# defs, axioms and theorems in order, up to names. Errors, and how many are proved: those before the
+		# first failed theorem
+		(define (compare-mm0 run entries theirs failed)
+			(let loop ((ours (publics entries)) (theirs (filter logical? theirs)) (n 0) (proving #t))
 				(cond
 					((null? ours) (values '() n))
 					((null? theirs)
 						(values (list (decl-error run 'statement (decl-name (car ours)) "a public declaration the .mm0 does not have")) n))
-					((shape-match? (car ours) (car theirs)) (loop (cdr ours) (cdr theirs) (+ n 1)))
+					((shape-match? (car ours) (car theirs))
+						(let ((proving (and proving (not (get failed (decl-name (car ours)) #f)))))
+							(loop (cdr ours) (cdr theirs) (if proving (+ n 1) n) proving)))
 					(else
 						(values
 							(list (decl-error run 'statement (decl-name (car ours))
@@ -650,7 +653,7 @@
 								((opt run 'only) (values '() #f))
 								((mm0-error? loaded) (values (list (make-error 'io (format-error loaded) 'file (opt run 'file))) 0))
 								((not (pair? loaded)) (values (list (make-error 'io (msg "cannot read " mm0-path) 'file (opt run 'file))) 0))
-								(else (compare-mm0 run pubs (opt run 'mm0-flat)))))
+								(else (compare-mm0 run pubs (opt run 'mm0-flat) (fold (λ (ff o) (if (and (not (error? o)) (error? (cadr o))) (put ff (car o) #t) ff)) empty outs)))))
 						(errors (append (map out-error (filter bad? outs)) mm0-errors))
 						(done (filter (λ (o) (not (bad? o))) outs)))
 					(for-each (λ (e) (print-error sys run e)) errors)

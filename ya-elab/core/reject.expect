@@ -22,3 +22,4 @@ sort bound_meta
 replay hyp_wrong
 replay hyp_missing
 replay hyp_unknown
+unify pub_bad

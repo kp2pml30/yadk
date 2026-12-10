@@ -55,6 +55,9 @@ sed -n 's/^ya-elab\/core-reject.scm:[0-9]*: error\[\([a-z]*\)\] in \([A-Za-z0-9_
 # an error's line is its declaration form's, not that of a define naming the declaration
 line=$(grep -n '^(theorem P dv_refine ' ya-elab/core-reject.scm | cut -d: -f1)
 grep -q "^ya-elab/core-reject.scm:$line: error\[dv\] in dv_refine " "$scratch/reject.out" || fail "core-reject: dv_refine not at line $line" "$(<"$scratch/reject.out")"
+# the prefix of the .mm0 a file proves ends at its first failed theorem (E8.6 review 8)
+grep -q '; proves the first 12 of 14 declarations of core/reject.mm0;' "$scratch/reject.out" ||
+	fail "core-reject: the proved prefix counts a failed theorem" "$(tail -1 "$scratch/reject.out")"
 # only defs and theorems can be local: a proof file cannot add a declaration around the forms
 ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$scratch"
 printf '%s\n' '(import (core file))' '(define P (proof-file "x.mm0"))' \
