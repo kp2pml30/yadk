@@ -35,6 +35,10 @@
         let
           pkgs = import nixpkgs { inherit system; };
           yamd = inputs.yamd.packages.${system}.default;
+          mm0Patches = [
+            ./support/patches/mm0-rs-dedupe-globals.patch
+            ./support/patches/mm0-rs-mmu-unfold-mismatch.patch
+          ];
         in
         {
           ya-lisp = pkgs.stdenv.mkDerivation {
@@ -82,10 +86,7 @@
             # Its caches are unreadable by stock mm0-rs
             # The MMU exporter fails with an error instead of hanging or panicking on a proof that
             # unfolds another definition of the same name, which an environment with errors can hold
-            patches = [
-              ./support/patches/mm0-rs-dedupe-globals.patch
-              ./support/patches/mm0-rs-mmu-unfold-mismatch.patch
-            ];
+            patches = mm0Patches;
             cargoRoot = "mm0-rs";
             buildAndTestSubdir = "mm0-rs";
             cargoLock.lockFile = inputs.mm0 + "/mm0-rs/Cargo.lock";
@@ -93,6 +94,28 @@
             cargoTestFlags = [ "--locked" ];
             buildNoDefaultFeatures = true;
             checkNoDefaultFeatures = true;
+          };
+
+          # MM1 to ya-lisp (ELABORATOR.md E12.5), a crate on the patched mm0-rs library, laid out as
+          # in the repository: tools/mm1-transpile next to third-party/mm0
+          mm1-transpile = pkgs.rustPlatform.buildRustPackage {
+            pname = "mm1-transpile";
+            version = "0.1.0";
+            src = pkgs.runCommand "mm1-transpile-src" { } ''
+              mkdir -p $out/tools $out/third-party
+              cp -r ${./tools/mm1-transpile} $out/tools/mm1-transpile
+              cp -r ${
+                pkgs.applyPatches {
+                  name = "mm0-patched";
+                  src = inputs.mm0;
+                  patches = mm0Patches;
+                }
+              } $out/third-party/mm0
+            '';
+            cargoRoot = "tools/mm1-transpile";
+            buildAndTestSubdir = "tools/mm1-transpile";
+            cargoLock.lockFile = ./tools/mm1-transpile/Cargo.lock;
+            cargoBuildFlags = [ "--locked" ];
           };
 
           # The specification rendered to HTML, 1 page per document
