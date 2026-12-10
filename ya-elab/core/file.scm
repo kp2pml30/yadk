@@ -233,9 +233,12 @@
 		# a unit's declarations from the result cache (ya-elab/cache.sh): ENTRY.mmu its MMU as an earlier
 		# run wrote it, joined into the output as it is, ENTRY.fasl its declarations and notations;
 		# untrusted, as the output is judged by mm0-rs and mm0-c
+		(define (add-cached f entry) (add-decl f 'cached entry #f "" #f))
+
 		(define-syntax cached
 			(syntax-rules ()
-				((cached f entry) (define f (add-decl f 'cached entry #f "" #f)))))
+				((cached f entry) (define f (add-cached f entry)))))
+
 
 		# declarations as values (ELABORATOR.md E6.1): (proc ENV PARAM) gets the environment so far and --param (or #false) and returns
 		# ((VIS DECL PROOF) ...), DECL a def or theorem as (mm0 env) has it, terms as S-expressions,
