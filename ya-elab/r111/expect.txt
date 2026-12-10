@@ -14,7 +14,7 @@ file yair/ops.mm1 lines-in 95 lines-out 121 defs 25 theorems 16 lisp-defs 0 sour
 file yair/mem.mm1 lines-in 24 lines-out 47 defs 0 theorems 13 lisp-defs 0 source 13 explicit 0 frozen-proof 0
 file yair/slots.mm1 lines-in 57 lines-out 75 defs 0 theorems 5 lisp-defs 4 source 5 explicit 0 frozen-proof 0
 file yair/int.mm1 lines-in 37 lines-out 50 defs 16 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
-file yair/sum.mm1 lines-in 191 lines-out 239 defs 18 theorems 24 lisp-defs 12 source 24 explicit 0 frozen-proof 0
+file yair/sum.mm1 lines-in 191 lines-out 342 defs 18 theorems 24 lisp-defs 12 source 24 explicit 0 frozen-proof 0
 file laws/helpers.mm1 lines-in 13 lines-out 27 defs 0 theorems 4 lisp-defs 0 source 4 explicit 0 frozen-proof 0
 file concrete/payload.mm1 lines-in 23 lines-out 67 defs 5 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
 file encoding/encoding.mm1 lines-in 83 lines-out 118 defs 4 theorems 27 lisp-defs 0 source 27 explicit 0 frozen-proof 0
@@ -24,10 +24,11 @@ file encoding/dispatch.mm1 lines-in 46 lines-out 128 defs 1 theorems 15 lisp-def
 file encoding/empty.mm1 lines-in 24 lines-out 41 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
 file concrete/concrete.mm1 lines-in 75 lines-out 189 defs 12 theorems 30 lisp-defs 0 source 30 explicit 0 frozen-proof 0
 file order/pred.mm1 lines-in 22 lines-out 64 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
-file laws/laws.mm1 lines-in 65 lines-out 117 defs 0 theorems 24 lisp-defs 2 source 24 explicit 0 frozen-proof 0
+file laws/laws.mm1 lines-in 65 lines-out 151 defs 0 theorems 24 lisp-defs 2 source 24 explicit 0 frozen-proof 0
 file powproof/proof.mm1 lines-in 70 lines-out 99 defs 2 theorems 19 lisp-defs 0 source 19 explicit 0 frozen-proof 0
-file model.mm1 lines-in 15 lines-out 25 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
-construct 1220 @
+file model.mm1 lines-in 15 lines-out 27 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+construct 83 @ as the nested list
+construct 1137 @ kept for refine
 construct 1 builtin *
 construct 1 builtin +
 construct 5 builtin -
@@ -44,36 +45,36 @@ construct 5 do block
 construct 2 fn
 construct 1 formula in a quote
 construct 14 if
-construct 8 import of a frozen library
 construct 38 import of an own file
+construct 8 import of another transpiled tree
+construct 2 lisp global of a transpiled file anlN
+construct 1 lisp global of a transpiled file app2
+construct 1 lisp global of a transpiled file arm2pf
+construct 3 lisp global of a transpiled file conjL
+construct 20 lisp global of a transpiled file ealN
+construct 7 lisp global of a transpiled file ek
+construct 2 lisp global of a transpiled file foldl
+construct 1 lisp global of a transpiled file h5
+construct 1 lisp global of a transpiled file hk
+construct 1 lisp global of a transpiled file hw
+construct 10 lisp global of a transpiled file item
+construct 37 lisp global of a transpiled file law
+construct 2 lisp global of a transpiled file lay
+construct 4 lisp global of a transpiled file one-w
+construct 85 lisp global of a transpiled file pj
+construct 31 lisp global of a transpiled file pjL
+construct 2 lisp global of a transpiled file rdk
+construct 1 lisp global of a transpiled file word_gen
+construct 14 lisp global of a transpiled file word_law
 construct 1 mutually recursive defs as 1 letrec
-construct 2 own lisp global anlN
-construct 1 own lisp global app2
-construct 1 own lisp global arm2pf
-construct 3 own lisp global conjL
-construct 20 own lisp global ealN
-construct 7 own lisp global ek
-construct 1 own lisp global h5
-construct 1 own lisp global hk
-construct 1 own lisp global hw
-construct 10 own lisp global item
-construct 37 own lisp global law
-construct 2 own lisp global lay
-construct 4 own lisp global one-w
-construct 85 own lisp global pj
-construct 31 own lisp global pjL
-construct 2 own lisp global rdk
-construct 1 own lisp global word_gen
-construct 14 own lisp global word_law
-construct 2 ported lisp global foldl
 construct 348 ported lisp global fresh
 construct 21 quasiquote
 construct 725 quote
 construct 655 theorem declaration
 construct 135 unquote
 construct 18 {x op y} infix
-total files 29 lines-in 1891 lines-out 3870 defs 358 theorems 655 lisp-defs 18 source 655 explicit 0 frozen-proof 0
-r111-model.scm: 655 theorems elaborated and replay-checked, 0 errors; proves the first 610 of 610 declarations of ../work/R1.1.1/model.mm0
+total files 29 lines-in 1891 lines-out 4009 defs 358 theorems 655 lisp-defs 18 source 655 explicit 0 frozen-proof 0
+r111-model.scm: 1540 theorems elaborated and replay-checked, 0 errors; proves the first 610 of 610 declarations of ../work/R1.1.1/model.mm0
 statements power.mm1 5 of 5 equal
 statements widths.mm1 291 of 291 equal
 statements arith/rem.mm1 40 of 40 equal
@@ -103,4 +104,40 @@ statements order/pred.mm1 7 of 7 equal
 statements laws/laws.mm1 24 of 24 equal
 statements powproof/proof.mm1 21 of 21 equal
 statements model.mm1 3 of 3 equal
-statements total 1013 of 1013 equal as mm0-c compares, 1013 with the same names and dummy order too
+statements R0.2b/basis/set.mm1 66 of 66 equal
+statements R0.2b/library/logic.mm1 359 of 359 equal
+statements R0.2b/library/sets.mm1 9 of 9 equal
+statements R0.2b/library/omega.mm1 9 of 9 equal
+statements R0.2b/library/induction.mm1 12 of 12 equal
+statements R0.2b/pairs/pairs.mm1 24 of 24 equal
+statements R0.2b/pairs/succ.mm1 11 of 11 equal
+statements R0.2b/pairs/insert.mm1 8 of 8 equal
+statements R0.2b/library/finite.mm1 22 of 22 equal
+statements R0.2b/library/unique.mm1 2 of 2 equal
+statements R0.2b/library/noconfusion.mm1 17 of 17 equal
+statements R0.2b/library/recursion.mm1 22 of 22 equal
+statements R0.2b/library/fold.mm1 41 of 41 equal
+statements R0.2b/pairs/injective.mm1 10 of 10 equal
+statements R0.2b/library/invariant.mm1 19 of 19 equal
+statements R0.2b/library/equations.mm1 19 of 19 equal
+statements R0.2b/library/function.mm1 12 of 12 equal
+statements R0.2b/arithmetic/arith.mm1 32 of 32 equal
+statements R0.2b/arithmetic/laws.mm1 8 of 8 equal
+statements R0.2b/machine/core.mm1 8 of 8 equal
+statements R0.2b/machine/bridge.mm1 17 of 17 equal
+statements R0.2b/word/ordinal/generic/lift.mm1 14 of 14 equal
+statements R0.2b/arithmetic/transport.mm1 7 of 7 equal
+statements R0.2c/binders/base.mm1 7 of 7 equal
+statements R0.2c/ops/closure.mm1 8 of 8 equal
+statements R0.2c/ops/terms.mm1 20 of 20 equal
+statements R0.2c/ops/ops.mm1 27 of 27 equal
+statements R0.2c/word/graph.mm1 10 of 10 equal
+statements R0.2c/transport/class.mm1 15 of 15 equal
+statements R0.2c/transport/base.mm1 14 of 14 equal
+statements R0.2c/logic/nf.mm1 2 of 2 equal
+statements R0.2c/logic/rules.mm1 11 of 11 equal
+statements R0.2c/binders/binders.mm1 46 of 46 equal
+statements R0.2c/logic/ind.mm1 8 of 8 equal
+statements R0.2c/transport/ring.mm1 76 of 76 equal
+statements R0.2b/pairs/pairfun.mm1 5 of 5 equal
+statements total 2010 of 2010 equal as mm0-c compares, 2010 with the same names and dummy order too

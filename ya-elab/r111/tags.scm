@@ -3,15 +3,15 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (r111 yair word) F) yair/word:))
+		(prefix (only (r111 yair word) F) yair/word:)
+		(prefix (only (base R0.2c transport ring) F) R0.2c/transport/ring:)
+		(prefix (only (base R0.2c word graph) F) R0.2c/word/graph:))
 	(export F)
 	(begin
 		(define F (unit "tags.mm1"))
 		(import-unit F yair/word:F)
-		(frozen F "out/frozen/r111-ring.mmu" "../work/R0.2c/transport/ring.mm0")
-		(set-option F extra-args refine-extra-args)
-		(frozen F "out/frozen/r111-graph.mmu" "../work/R0.2c/word/graph.mm0")
-		(set-option F extra-args refine-extra-args)
+		(import-unit F R0.2c/transport/ring:F)
+		(import-unit F R0.2c/word/graph:F)
 		(theorem F word_setOfNat ((A class) (bound x set) (h #"pNat A")) #"E. x x = A"
 			'(!! eximi x anr h))
 		(theorem F word_neSucc ((A B class) (ha #"pNat A") (hb #"pNat B") (ne #"~ A = B")) #"~ ms A = ms B"

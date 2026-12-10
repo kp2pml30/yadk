@@ -2,14 +2,14 @@
 (define-library (r111 yair base)
 	(import (owl toplevel)
 		(core file)
-		(core mm1))
+		(core mm1)
+		(prefix (only (base R0.2b pairs pairfun) F) R0.2b/pairs/pairfun:)
+		(prefix (only (base R0.2b pairs insert) F) R0.2b/pairs/insert:))
 	(export F)
 	(begin
 		(define F (unit "yair/base.mm1"))
-		(frozen F "out/frozen/r111-pairfun.mmu" "../work/R0.2b/pairs/pairfun.mm0")
-		(set-option F extra-args refine-extra-args)
-		(frozen F "out/frozen/r111-insert.mmu" "../work/R0.2b/pairs/insert.mm0")
-		(set-option F extra-args refine-extra-args)
+		(import-unit F R0.2b/pairs/pairfun:F)
+		(import-unit F R0.2b/pairs/insert:F)
 		(theorem F elemEq2 ((a b c set)) #"a =s b -> (c es. a <-> c es. b)"
 			'(ibid ax_9 memberFrom))
 		(theorem F upCongU ((a b u w set)) #"u =s w -> (upair a b u <-> upair a b w)"

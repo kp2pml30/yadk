@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# The E8.8 gate: R1.1.1's .mm1 files transpiled by tools/mm1-transpile (ELABORATOR.md E12) and
-# proved by ya-elab on frozen libraries for its R0.2b and R0.2c imports; mm0-c judges the output
-# against R1.1.1's own model.mm0, joined by mm0-rs, as work/R1.1.1/check.sh judges mm0-rs's.
-# - the frozen libraries remade identical to frozen.lock (out/freeze.sh)
+# The E8.8 gate, no frozen library since E8.9: R1.1.1's .mm1 files and those of R0.2b and R0.2c it
+# imports transpiled by tools/mm1-transpile (ELABORATOR.md E12) and proved by ya-elab from the
+# axioms up; mm0-c judges the output against R1.1.1's own model.mm0, joined by mm0-rs, as
+# work/R1.1.1/check.sh judges mm0-rs's.
 # - tags.mm1 and widths.mm1 are their generators' output (work/R1.1.1/tags.py, widths.py)
 # - the transpiler, built by the flake, remakes ya-elab/r111 byte for byte from the fallback lists
-#   explicit.txt and frozen-proof.txt; its counts are those of expect.txt
-# - ya-elab proves every declaration (r111-model.scm --out); the statements equal mm0-rs's
+#   explicit.txt and frozen-proof.txt, and ya-elab/base (base/transpile.sh); its counts are those
+#   of expect.txt and base/expect.txt
+# - ya-elab proves every declaration (r111-model.scm --out), on the C store and the reference with
+#   the same MMU; the statements equal mm0-rs's
 # - the verdict .mm0 (model.mm0 joined) as pinned in verdict.sha256; its primitives those of
 #   hello/primitives.allow; R1.1.1's audit.py passes on it
 # - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined model.mm0
@@ -55,8 +57,8 @@ judge() {
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 
-# transpile OUT [ARG ...]: R1.1.1 into OUT/r111, a proof file tree next to ya-elab's libraries
-# (judge, transpile and elaborate are timed as $TL when it is set)
+# transpile OUT [ARG ...]: R1.1.1 into OUT/r111, a proof file tree next to ya-elab's libraries, on
+# the base transpiled into OUT/base (judge, transpile and elaborate are timed as $TL when it is set)
 transpile() {
 	local out=$1 pre=()
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
@@ -65,11 +67,9 @@ transpile() {
 	ln -sfn "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$out/"
 	ln -sfn "$PWD/work" "$s/work"
 	cp ya-elab/r111-model.scm "$out/"
+	bash ya-elab/base/transpile.sh "$transpile" "$out/base" --report "$out/base.report"
 	"${pre[@]}" "$transpile" --root $w/model.mm1 --own $w --out "$out/r111" --name r111 \
-		--frozen work/R0.2c/word/graph.mm1 out/frozen/r111-graph.mmu ../work/R0.2c/word/graph.mm0 \
-		--frozen work/R0.2c/transport/ring.mm1 out/frozen/r111-ring.mmu ../work/R0.2c/transport/ring.mm0 \
-		--frozen work/R0.2b/pairs/pairfun.mm1 out/frozen/r111-pairfun.mmu ../work/R0.2b/pairs/pairfun.mm0 \
-		--frozen work/R0.2b/pairs/insert.mm1 out/frozen/r111-insert.mmu ../work/R0.2b/pairs/insert.mm0 "$@"
+		--extern work/R0.2b "base R0.2b" --extern work/R0.2c "base R0.2c" "$@"
 }
 
 # elaborate DIR NAME [ARG ...]: DIR's proof file with --out DIR/NAME.mmu, its output in DIR/NAME.out
@@ -80,8 +80,6 @@ elaborate() {
 	"${pre[@]}" "$lisp" "$dir/r111-model.scm" check --out "$dir/$name.mmu" "$@" >"$dir/$name.out" 2>&1 || code=$?
 	return $code
 }
-
-bash ya-elab/out/freeze.sh
 
 # The generators' output is what the transpiler reads
 python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tags; print(tags.generate(), end="")' $w >"$s/tags.mm1"
@@ -94,7 +92,9 @@ echo "generators: tags.mm1 and widths.mm1 are tags.py's and widths.py's output"
 TL="transpiler (elaboration by mm0-rs included)" transpile "$s/main" --explicit $r/explicit.txt --frozen-proof $r/frozen-proof.txt \
 	--report "$s/report.txt" --names "$s/names.txt"
 diff -r -x check.sh -x '*.txt' -x verdict.sha256 $r "$s/main/r111" >&2 || fail "the transpiled files differ from $r: regenerate them"
-echo "transpiler: $(grep -c . "$s/names.txt") declarations of $(grep -c '^file ' "$s/report.txt") files, the same as $r"
+diff -r -x '*.txt' -x '*.sh' ya-elab/base "$s/main/base" >&2 || fail "the transpiled base differs from ya-elab/base: regenerate it"
+diff -u ya-elab/base/expect.txt "$s/main/base.report" >&2 || fail "the base's counts differ from ya-elab/base/expect.txt"
+echo "transpiler: $(grep -c "^file " "$s/report.txt") files the same as $r, $(grep -c "^file " "$s/main/base.report") the same as ya-elab/base; $(grep -c . "$s/names.txt") declarations in the closure"
 
 # Elaboration: every declaration proved, every public one the .mm0's
 TL="ya-elab: r111-model.scm --out" elaborate "$s/main" main || fail "elaboration:" "$(tail -5 "$s/main/main.out")"

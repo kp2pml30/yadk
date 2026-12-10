@@ -7,6 +7,7 @@
 		(prefix (only (r111 concrete concrete) F) concrete/concrete:)
 		(prefix (only (r111 arith laws) F) arith/laws:)
 		(prefix (only (r111 order pred) F) order/pred:)
+		(only (base R0.2b library logic) foldl)
 		(only (r111 yair slots) pj pjL))
 	(export F word_gen word_law)
 	(begin
@@ -19,16 +20,20 @@
 		(define (word_law xs pf) (fresh (word_gen xs pf)))
 		(theorem F word_lawAddT () #"wLawAddT word_V c64"
 			(word_law '(a b)
-				'(exp @ Lsyl (!! eximi c (bi2i word_Add64)) @ word_addTotalD (La1i word_mod64Nat)
-					(La1i word_m64Positive) (Lsyl (bi1i word_W64) anl) (Lsyl (bi1i word_W64) anr))))
+				'(exp
+					(Lsyl (!! eximi c (bi2i word_Add64))
+						(word_addTotalD (La1i word_mod64Nat) (La1i word_m64Positive)
+							(Lsyl (bi1i word_W64) anl) (Lsyl (bi1i word_W64) anr))))))
 		(theorem F word_lawAddW () #"wLawAddW word_V c64"
-			(word_law '(a b c) '(sylibr word_W64 @ sylbi word_Add64 anlr)))
+			(word_law '(a b c) '(sylibr word_W64 (sylbi word_Add64 anlr))))
 		(theorem F word_lawSubT () #"wLawSubT word_V c64"
 			(word_law '(a b)
-				'(exp @ Lsyl (!! eximi c (bi2i word_Sub64)) @ word_subTotalD (La1i word_mod64Nat)
-					(Lsyl (bi1i word_W64) anl) (Lsyl (bi1i word_W64) anr))))
+				'(exp
+					(Lsyl (!! eximi c (bi2i word_Sub64))
+						(word_subTotalD (La1i word_mod64Nat) (Lsyl (bi1i word_W64) anl)
+							(Lsyl (bi1i word_W64) anr))))))
 		(theorem F word_lawSubW () #"wLawSubW word_V c64"
-			(word_law '(a b c) '(sylibr word_W64 @ sylbi word_Sub64 anllr)))
+			(word_law '(a b c) '(sylibr word_W64 (sylbi word_Sub64 anllr))))
 		(theorem F word_lawNum64Z () #"wLawNum word_V c64 cz"
 			(fresh '(!! word_numLaw x word_tag0Nat word_m64Positive word_Num64 word_W64)))
 		(theorem F word_lawNum64U () #"wLawNum word_V c64 c1"
@@ -38,7 +43,7 @@
 		(theorem F word_lawNum1U () #"wLawNum word_V c1 c1"
 			(fresh '(!! word_numLaw x word_tag1Nat word_bound1w1 word_Num1 word_W1)))
 		(theorem F word_lawLtW () #"wLawLtW word_V c64"
-			(word_law '(a b) '(sylibr word_W64 @ sylbi word_Lt64 anll)))
+			(word_law '(a b) '(sylibr word_W64 (sylbi word_Lt64 anll))))
 		(theorem F word_numBound64 ((L class) (x set)) #"wNum word_V c64 L x -> word_below word_mod64 x"
 			'(sylbi word_Num64 anl))
 		(theorem F word_numValue64 ((L class) (x set)) #"wNum word_V c64 L x -> x = L"
@@ -55,31 +60,46 @@
 					(Lsyl word_numValue64 one))))
 		(theorem F word_lawLtOne () #"wLawLtOne word_V c64"
 			(word_law '(u z n d)
-				`(exp @ exp @ exp @ exp @ sylibr word_Lt64 @ iand
-					(iand (Lsyl word_ltBound64 anr) (Lsyl (bi1i word_W64) anllr))
-					(mpbird (Lsyl word_ltCongL (word_index0 ,(pjL 4) anr)) @ sylc ordNonzero
-						(word_belowNat (Lsyl (bi1i word_W64) anllr))
-						(word_nonzeroD anlr (Lsyl word_numValue64 ,(pj 3)))))))
+				`(exp
+					(exp
+						(exp
+							(exp
+								(sylibr word_Lt64
+									(iand (iand (Lsyl word_ltBound64 anr) (Lsyl (bi1i word_W64) anllr))
+										(mpbird (Lsyl word_ltCongL (word_index0 ,(pjL 4) anr))
+											(sylc ordNonzero (word_belowNat (Lsyl (bi1i word_W64) anllr))
+												(word_nonzeroD anlr (Lsyl word_numValue64 ,(pj 3)))))))))))))
 		(theorem F word_lawSelf () #"wLawSelf word_V c64"
 			(word_law '(p z)
-				'(exp @ sylibr word_Sub64 @ word_minusSelfD (La1i word_mod64Nat) (Lsyl (bi1i word_W64) anl)
-					(Lsyl word_numBound64 anr) (Lsyl word_numValue64 anr))))
+				'(exp
+					(sylibr word_Sub64
+						(word_minusSelfD (La1i word_mod64Nat) (Lsyl (bi1i word_W64) anl)
+							(Lsyl word_numBound64 anr) (Lsyl word_numValue64 anr))))))
 		(theorem F word_lawZeroLtOne () #"wLawZeroLtOne word_V c64"
 			(word_law '(z u)
-				'(exp @ sylibr word_Lt64 @ iand (iand (Lsyl word_numBound64 anl) (Lsyl word_numBound64 anr))
-					(mpbird
-						(bitrd (Lsyl word_ltCongL (Lsyl word_numValue64 anl))
-							(Lsyl ordLtCongR (Lsyl word_numValue64 anr))) (La1i (ordLtSuccSelf pZeroNat))))))
+				'(exp
+					(sylibr word_Lt64
+						(iand (iand (Lsyl word_numBound64 anl) (Lsyl word_numBound64 anr))
+							(mpbird
+								(bitrd (Lsyl word_ltCongL (Lsyl word_numValue64 anl))
+									(Lsyl ordLtCongR (Lsyl word_numValue64 anr)))
+								(La1i (ordLtSuccSelf pZeroNat))))))))
 		(theorem F word_lawOff0 () #"wLawOff0 word_V c64"
 			(word_law '(u i a q)
-				'(exp @ exp @ word_offsetD (La1i word_mod64Nat) (word_index0 anll anlr)
-					(Lsyl (bi1i word_Add64) anr))))
+				'(exp
+					(exp
+						(word_offsetD (La1i word_mod64Nat) (word_index0 anll anlr)
+							(Lsyl (bi1i word_Add64) anr))))))
 		(theorem F word_lawByte0 () #"wLawByte0 word_V c64 c8"
 			(word_law '(u i b)
-				'(exp @ exp @ sylibr word_Byte8 @ iand (Lsyl (bi1i word_W8) anr)
-					(sylc word_octetZero
-						(word_indexEmptyD (Lsyl anl (Lsyl word_ltBound64 anlr)) (Lsyl word_ltValue64 anlr)
-							(Lsyl word_numValue64 anll)) (Lsyl (bi1i word_W8) anr)))))
+				'(exp
+					(exp
+						(sylibr word_Byte8
+							(iand (Lsyl (bi1i word_W8) anr)
+								(sylc word_octetZero
+									(word_indexEmptyD (Lsyl anl (Lsyl word_ltBound64 anlr))
+										(Lsyl word_ltValue64 anlr) (Lsyl word_numValue64 anll))
+									(Lsyl (bi1i word_W8) anr))))))))
 		(theorem F word_lawBool () #"wLawBool word_V"
 			(word_law '(x)
 				'(mt (mEqTrd (opsSym (Lsyl (sylbi word_Num1 anr) anr)) (Lsyl (sylbi word_Num1 anr) anl))
@@ -96,18 +116,32 @@
 					(!! ax_gen a @ !! ax_gen b @ sylibr word_W64 @ sylbi word_Zext8To64 anlr))))
 		(theorem F word_lawSucc () #"wLawSucc word_V c64"
 			(word_law '(u p p2 q d d2)
-				'(La1i @ exp @ exp @ sylibr word_Sub64 @ Lmpd (Lsyl (bi1i word_Add64) anr) @ Lmpd
-					(Lsyl (bi1i word_Sub64) anlr) @ Lsyl (word_addCycle word_mod64Nat)
-					(Lsyl (bi1i word_Add64) anll))))
+				'(La1i
+					(exp
+						(exp
+							(sylibr word_Sub64
+								(Lmpd (Lsyl (bi1i word_Add64) anr)
+									(Lmpd (Lsyl (bi1i word_Sub64) anlr)
+										(Lsyl (word_addCycle word_mod64Nat) (Lsyl (bi1i word_Add64) anll))))))))))
 		(theorem F word_lawPred () #"wLawPred word_V c64"
 			(word_law '(u z n n2 d d2)
-				`(exp @ exp @ exp @ exp @ exp @ sylibr word_Lt64 @ iand
-					(iand (Lsyl anlr (Lsyl (bi1i word_Add64) anr))
-						(Lsyl anlr (Lsyl (bi1i word_Sub64) ,(pj 2))))
-					(Lmpd (Lsyl (bi1i word_Add64) anr) @ Lmpd (Lsyl word_ltValue64 anlr) @ Lmpd
-						(Lsyl (bi1i word_Sub64) ,(pj 2)) @ Lmpd
-						(word_nonzeroD ,(pj 3) (Lsyl word_numValue64 ,(pj 4))) @ Lsyl
-						(word_predAt word_mod64Nat) (Lsyl word_numValue64 ,(pjL 5))))))
+				`(exp
+					(exp
+						(exp
+							(exp
+								(exp
+									(sylibr word_Lt64
+										(iand
+											(iand (Lsyl anlr (Lsyl (bi1i word_Add64) anr))
+												(Lsyl anlr (Lsyl (bi1i word_Sub64) ,(pj 2))))
+											(Lmpd (Lsyl (bi1i word_Add64) anr)
+												(Lmpd (Lsyl word_ltValue64 anlr)
+													(Lmpd (Lsyl (bi1i word_Sub64) ,(pj 2))
+														(Lmpd
+															(word_nonzeroD ,(pj 3)
+																(Lsyl word_numValue64 ,(pj 4)))
+															(Lsyl (word_predAt word_mod64Nat)
+																(Lsyl word_numValue64 ,(pjL 5))))))))))))))))
 		(theorem F pub word_sumLaws () #"sumLaws word_V"
 			(fresh
 				(foldl

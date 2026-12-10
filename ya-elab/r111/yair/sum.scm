@@ -4,6 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (r111 yair int) F) yair/int:)
+		(only (base R0.2b library logic) foldl)
 		(only (r111 yair slots) ealN pj pjL))
 	(export F app2 law item conjL ek hw h5 lay hk one-w rdk arm2pf)
 	(begin
@@ -100,32 +101,134 @@
 					(mpbird (Lsyl decACongE @ Lsyl anr @ sylc opInject anr (Lsyl anr anl)) (Lsyl ,(lay 1) anl)))))
 		(define (one-w k) (list 'Lsyl (list 'eal (list 'anr (law 12))) (pj k)))
 		(define (rdk)
-			`(Lmpd anr @ Lmpd (Lsyl ,(pj 1) anl) @ Lmpd (Lsyl ,(pj 0) anl) @ Lmpd (Lsyl ,(pj 3) anl) @ Lsyl
-				(rdHead ,(law 8)) (Lsyl ,(pj 5) anl)))
+			`(Lmpd anr
+				(Lmpd (Lsyl ,(pj 1) anl)
+					(Lmpd (Lsyl ,(pj 0) anl)
+						(Lmpd (Lsyl ,(pj 3) anl) (Lsyl (rdHead ,(law 8)) (Lsyl ,(pj 5) anl)))))))
 		(define (arm2pf)
-			`(wpRes (mpi (anl ,(law 12)) @ !! eximd k @ exp @ iand anr ,(rdk))
-				(mpi (anl ,(law 12)) @ Lcom12 @ !! eex u @ Lcom12 @ exp @ Lmpd ,(rdk) @ Lmpd anr @ Lmpd
-					(Lsyl ,(pj 1) anl) @ Lmpd (Lsyl ,(pjL 6) anl) @ La1i
-					(ld1Exists ,(law 7) ,(law 6) ,(law 5) ,(law 4) ,(law 17) ,(law 11)))
-				(exp @ wpRes (Lsyl ldOct anr) (Lsyl (eal (anl ,(law 0))) (Lsyl ldOct anr))
-					(exp @ wpRes (iand ,(item 4 4) (Lsyl ,(ealN 2 (list 'anr (law 0))) anr))
-						(sylc ,(ealN 2 (law 17)) ,(item 4 4) (Lsyl ,(ealN 2 (list 'anr (law 0))) anr))
-						(exp @ wpRes (La1i tru) (La1i (anl ,(law 12)))
-							(exp @ wpRes (iand ,(item 6 6) ,(one-w 0))
-								(sylc ,(ealN 2 (law 17)) ,(item 6 6) ,(one-w 0))
-								(exp @ wpRes (iand ,(item 7 5) ,(one-w 1))
-									(sylc ,(ealN 2 (law 15)) ,(item 7 5) ,(one-w 1))
-									(exp @ wpMk0 @ exp @ wpMk @ exp @ wpMk @ exp @ wpMk @ exp @ wpMk @ exp @
-										wpMk @ exp @ !! wpJmp c @ exp @ orld @ Lsyl ht @ Lsyl stepEntry
-										,(conjL
-											(list (list 'Lsyl (ealN 3 (law 16)) (pj 8))
-												(list 'Lsyl (ealN 3 (law 14)) (pj 7))
-												(list 'Lsyl (ealN 3 (law 16)) (pj 10))
-												`(Lmpd ,(pj 7) @ Lmpd ,(pj 8) @ Lmpd ,(pj 9) @ Lmpd
-													,(item 15 1) @ Lmpd ,(item 15 0) @ Lsyl
-													(rdStep ,(law 10) ,(law 9) ,(law 17) ,(law 14) ,(law 12))
-													,(item 15 3)) (item 15 2) (pj 6) (pj 5) (pj 4) (pj 3)
-												(pj 2) (pj 1) (pj 0)))))))))))
+			`(wpRes (mpi (anl ,(law 12)) (!! eximd k (exp (iand anr ,(rdk)))))
+				(mpi (anl ,(law 12))
+					(Lcom12
+						(!! eex u
+							(Lcom12
+								(exp
+									(Lmpd ,(rdk)
+										(Lmpd anr
+											(Lmpd (Lsyl ,(pj 1) anl)
+												(Lmpd (Lsyl ,(pjL 6) anl)
+													(La1i
+														(ld1Exists ,(law 7) ,(law 6) ,(law 5) ,(law 4)
+															,(law 17) ,(law 11))))))))))))
+				(exp
+					(wpRes (Lsyl ldOct anr) (Lsyl (eal (anl ,(law 0))) (Lsyl ldOct anr))
+						(exp
+							(wpRes (iand ,(item 4 4) (Lsyl ,(ealN 2 (list 'anr (law 0))) anr))
+								(sylc ,(ealN 2 (law 17)) ,(item 4 4) (Lsyl ,(ealN 2 (list 'anr (law 0))) anr))
+								(exp
+									(wpRes (La1i tru) (La1i (anl ,(law 12)))
+										(exp
+											(wpRes (iand ,(item 6 6) ,(one-w 0))
+												(sylc ,(ealN 2 (law 17)) ,(item 6 6) ,(one-w 0))
+												(exp
+													(wpRes (iand ,(item 7 5) ,(one-w 1))
+														(sylc ,(ealN 2 (law 15)) ,(item 7 5) ,(one-w 1))
+														(exp
+															(wpMk0
+																(exp
+																	(wpMk
+																		(exp
+																			(wpMk
+																				(exp
+																					(wpMk
+																						(exp
+																							(wpMk
+																								(exp
+																									(wpMk
+																										(exp
+																											(!!
+																												wpJmp
+																												c
+																												(exp
+																													(orld
+																														(Lsyl
+																															ht
+																															(Lsyl
+																																stepEntry
+																																,(conjL
+																																	(list
+																																		(list
+																																			'Lsyl
+																																			(ealN
+																																				3
+																																				(law
+																																					16))
+																																			(pj
+																																				8))
+																																		(list
+																																			'Lsyl
+																																			(ealN
+																																				3
+																																				(law
+																																					14))
+																																			(pj
+																																				7))
+																																		(list
+																																			'Lsyl
+																																			(ealN
+																																				3
+																																				(law
+																																					16))
+																																			(pj
+																																				10))
+																																		`(Lmpd
+																																			,(pj
+																																				7)
+																																			(Lmpd
+																																				,(pj
+																																					8)
+																																				(Lmpd
+																																					,(pj
+																																						9)
+																																					(Lmpd
+																																						,(item
+																																							15
+																																							1)
+																																						(Lmpd
+																																							,(item
+																																								15
+																																								0)
+																																							(Lsyl
+																																								(rdStep
+																																									,(law
+																																										10)
+																																									,(law
+																																										9)
+																																									,(law
+																																										17)
+																																									,(law
+																																										14)
+																																									,(law
+																																										12))
+																																								,(item
+																																									15
+																																									3)))))))
+																																		(item
+																																			15
+																																			2)
+																																		(pj
+																																			6)
+																																		(pj
+																																			5)
+																																		(pj
+																																			4)
+																																		(pj
+																																			3)
+																																		(pj
+																																			2)
+																																		(pj
+																																			1)
+																																		(pj
+																																			0)))))))))))))))))))))))))))))))))
 		# The loop arm: load, accumulate, recurse
 		(theorem F arm2Good
 			((bound p n acc ret h o zero c set) (V Pc D Ct class) (asum set) (hL #"sumLaws V")

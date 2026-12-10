@@ -18,8 +18,10 @@
 			'(sumSafe word_sumLaws hne))
 		(theorem F pub word_lawLtZero () #"wLawLtZero word_V c64"
 			(word_law '(d z)
-				'(Lsyl inot @ exp @ sylc absurd (Lsyl ordZeroLeast (word_belowNat (Lsyl word_ltBound64 anr)))
-					(mpbid (Lsyl ordLtCongR (Lsyl word_numValue64 anl)) (Lsyl word_ltValue64 anr)))))
+				'(Lsyl inot
+					(exp
+						(sylc absurd (Lsyl ordZeroLeast (word_belowNat (Lsyl word_ltBound64 anr)))
+							(mpbid (Lsyl ordLtCongR (Lsyl word_numValue64 anl)) (Lsyl word_ltValue64 anr)))))))
 		(theorem F pub word_sumNonvac ((bound c set) (asum aret set) (hne #"~ asum =s aret"))
 			#"E. c c ec. sumCA word_V (sumPc word_V asum aret) (sumD asum aret) asum"
 			'(sumNonvac word_sumLaws hne word_lawLtZero))))

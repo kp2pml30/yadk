@@ -1,0 +1,6 @@
+# The R0.2b and R0.2c files the transpiled gates import, by the tops of their import closures
+# (ELABORATOR.md E8.9): R1.1.1 imports graph, ring and pairfun, M-hello.1 identify too
+work/R0.2b/infinity/identify.mm1
+work/R0.2b/pairs/pairfun.mm1
+work/R0.2c/transport/ring.mm1
+work/R0.2c/word/graph.mm1

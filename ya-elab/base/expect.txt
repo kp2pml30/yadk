@@ -1,0 +1,74 @@
+file R0.2b/basis/set.mm1 lines-in 114 lines-out 130 defs 9 theorems 26 lisp-defs 0 source 26 explicit 0 frozen-proof 0
+file R0.2b/library/logic.mm1 lines-in 420 lines-out 754 defs 0 theorems 359 lisp-defs 1 source 359 explicit 0 frozen-proof 0
+file R0.2b/library/sets.mm1 lines-in 25 lines-out 29 defs 1 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
+file R0.2b/library/omega.mm1 lines-in 19 lines-out 29 defs 4 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
+file R0.2b/library/induction.mm1 lines-in 28 lines-out 39 defs 3 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R0.2b/pairs/pairs.mm1 lines-in 56 lines-out 66 defs 4 theorems 20 lisp-defs 0 source 20 explicit 0 frozen-proof 0
+file R0.2b/pairs/succ.mm1 lines-in 27 lines-out 39 defs 1 theorems 10 lisp-defs 0 source 10 explicit 0 frozen-proof 0
+file R0.2b/pairs/insert.mm1 lines-in 21 lines-out 32 defs 1 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R0.2b/library/finite.mm1 lines-in 56 lines-out 69 defs 4 theorems 18 lisp-defs 0 source 18 explicit 0 frozen-proof 0
+file R0.2b/infinity/bound.mm1 lines-in 21 lines-out 30 defs 1 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
+file R0.2b/infinity/peel.mm1 lines-in 48 lines-out 67 defs 6 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
+file R0.2b/library/unique.mm1 lines-in 7 lines-out 16 defs 0 theorems 2 lisp-defs 0 source 2 explicit 0 frozen-proof 0
+file R0.2b/library/noconfusion.mm1 lines-in 35 lines-out 45 defs 2 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
+file R0.2b/library/recursion.mm1 lines-in 54 lines-out 70 defs 6 theorems 16 lisp-defs 0 source 16 explicit 0 frozen-proof 0
+file R0.2b/library/fold.mm1 lines-in 106 lines-out 122 defs 7 theorems 34 lisp-defs 0 source 34 explicit 0 frozen-proof 0
+file R0.2b/pairs/injective.mm1 lines-in 27 lines-out 49 defs 1 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R0.2b/library/invariant.mm1 lines-in 71 lines-out 89 defs 3 theorems 16 lisp-defs 0 source 16 explicit 0 frozen-proof 0
+file R0.2b/library/equations.mm1 lines-in 56 lines-out 69 defs 2 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R0.2b/infinity/stages.mm1 lines-in 43 lines-out 65 defs 4 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R0.2b/infinity/separation.mm1 lines-in 39 lines-out 50 defs 3 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
+file R0.2b/library/function.mm1 lines-in 38 lines-out 50 defs 3 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R0.2b/library/compare.mm1 lines-in 68 lines-out 89 defs 8 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R0.2b/infinity/diagonal.mm1 lines-in 35 lines-out 50 defs 1 theorems 13 lisp-defs 0 source 13 explicit 0 frozen-proof 0
+file R0.2b/infinity/identify.mm1 lines-in 24 lines-out 40 defs 2 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R0.2b/pairs/pairfun.mm1 lines-in 13 lines-out 23 defs 0 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
+file R0.2b/machine/core.mm1 lines-in 16 lines-out 24 defs 2 theorems 6 lisp-defs 0 source 6 explicit 0 frozen-proof 0
+file R0.2b/machine/bridge.mm1 lines-in 36 lines-out 51 defs 1 theorems 16 lisp-defs 0 source 16 explicit 0 frozen-proof 0
+file R0.2c/transport/class.mm1 lines-in 16 lines-out 45 defs 0 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
+file R0.2b/arithmetic/arith.mm1 lines-in 59 lines-out 87 defs 6 theorems 26 lisp-defs 0 source 26 explicit 0 frozen-proof 0
+file R0.2b/arithmetic/laws.mm1 lines-in 21 lines-out 42 defs 0 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
+file R0.2b/word/ordinal/generic/lift.mm1 lines-in 23 lines-out 50 defs 2 theorems 12 lisp-defs 0 source 12 explicit 0 frozen-proof 0
+file R0.2b/arithmetic/transport.mm1 lines-in 18 lines-out 33 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R0.2c/binders/base.mm1 lines-in 10 lines-out 20 defs 7 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R0.2c/ops/closure.mm1 lines-in 20 lines-out 39 defs 1 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R0.2c/ops/terms.mm1 lines-in 64 lines-out 104 defs 3 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R0.2c/ops/ops.mm1 lines-in 61 lines-out 133 defs 0 theorems 27 lisp-defs 0 source 27 explicit 0 frozen-proof 0
+file R0.2c/transport/base.mm1 lines-in 16 lines-out 39 defs 2 theorems 12 lisp-defs 0 source 12 explicit 0 frozen-proof 0
+file R0.2c/logic/nf.mm1 lines-in 5 lines-out 14 defs 0 theorems 2 lisp-defs 0 source 2 explicit 0 frozen-proof 0
+file R0.2c/logic/rules.mm1 lines-in 15 lines-out 33 defs 0 theorems 11 lisp-defs 0 source 11 explicit 0 frozen-proof 0
+file R0.2c/binders/binders.mm1 lines-in 92 lines-out 117 defs 3 theorems 43 lisp-defs 0 source 43 explicit 0 frozen-proof 0
+file R0.2c/logic/ind.mm1 lines-in 26 lines-out 51 defs 0 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
+file R0.2c/transport/ring.mm1 lines-in 78 lines-out 669 defs 0 theorems 76 lisp-defs 0 source 76 explicit 0 frozen-proof 0
+file R0.2c/word/graph.mm1 lines-in 11 lines-out 32 defs 3 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+construct 1317 @ kept for refine
+construct 1 MM1 tactic ported in (core mm1) fresh
+construct 1 MM1 tactic ported in (core mm1) refine-extra-args
+construct 1 MM1 tactic ported in (core mm1) verb
+construct 23 axiom declaration
+construct 18 builtin dummy!
+construct 1 builtin hd
+construct 1 builtin null?
+construct 9 builtin refine
+construct 1 builtin tl
+construct 1 coercion
+construct 1 def
+construct 106 def declaration
+construct 1 delimiter
+construct 1 do block
+construct 3 formula in a quote
+construct 1 if
+construct 58 import of an own file
+construct 8 infixl
+construct 1 infixr
+construct 9 let
+construct 2 notation
+construct 242 ported lisp global fresh
+construct 5 prefix
+construct 9 quasiquote
+construct 1002 quote
+construct 3 sort
+construct 8 term declaration
+construct 975 theorem declaration
+construct 590 unquote
+total files 43 lines-in 2038 lines-out 3694 defs 106 theorems 975 lisp-defs 1 source 975 explicit 0 frozen-proof 0
