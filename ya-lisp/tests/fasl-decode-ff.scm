@@ -1,0 +1,31 @@
+(import (only (ya fasl) fasl-decode-or fasl-decode))
+
+# Wire fixtures deliberately place bindings in a different order than the VM
+(define (blob bytes) (list (list->bytevector bytes)))
+(define (soft bytes) (fasl-decode-or (blob bytes) 'invalid))
+(define f (fasl-decode (blob '(3 3 0 0 9 0 0 3 0 13 1 0 0 4 0 0 1 0 0 5 0))))
+(print (equal? (map (λ (k) (get f k #f)) '(1 9 #f)) '(5 3 4)))
+(print (eq? (soft '(0 13 1)) #f))
+(print (eq? (fasl-decode-or 42 'invalid) 'invalid))
+(print (eq? (fasl-decode-or (cons (list->bytevector '(0)) 1) 'invalid) 'invalid))
+(print (every (λ (bytes) (eq? (soft bytes) 'invalid))
+   '((3 0 0) (1 24 4 0 13 1 0 0 1 0 0 2 0 13 1 0)
+     (3 2 0 0 1 0 0 2 0 0 1 0 0 3 0) (3 1 0 0 1 0) (3 1 1 1 0)
+     (2 3 1 97 1 4 1 1 1 4 1 2 3 2 2 0 0 0 1 0 0 1 0))))
+
+# Every root is black, red nodes have no red children, and all paths have the same black height
+(define (black-height t parent-red?)
+   (if (not t) 0
+      (let* ((red? (= (type t) 25)) (l (black-height (ref t 1) red?))
+             (r (black-height (ref t 4) red?)))
+         (and (not (and red? parent-red?)) l r (= l r) (+ l (if red? 0 1))))))
+(define (descending n)
+   (let loop ((i 0) (bytes '(0)))
+      (if (= i n) (fasl-decode (blob (cons 3 (cons n bytes))))
+         (loop (+ i 1) (append (list 0 0 i 0 0 (+ i 1)) bytes)))))
+(print (let loop ((n 1))
+   (or (= n 70)
+       (let ((f (descending n)))
+          (and (= (type f) 24) (black-height f #f)
+               (let keys ((i 0)) (or (= i n) (and (= (get f i 0) (+ i 1)) (keys (+ i 1)))))
+               (loop (+ n 1)))))))

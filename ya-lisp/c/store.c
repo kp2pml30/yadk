@@ -13,6 +13,8 @@
 #include <time.h>
 
 #include "ext.h"
+#include "fasl.h"
+#include "hash.h"
 
 typedef uint32_t Id; /* a node, 0 is none */
 
@@ -674,6 +676,19 @@ const struct ext exts[] = {
    { "store-set-fuel", 3, { STATE, K_FIX, K_FIX }, 0, f_set_fuel },
    { "store-stats", 1, { STATE }, 24, f_stats },
    { "clock", 0, { 0 }, 6, f_clock },
+   { "fasl-encode", 1, { K_ANY }, 0, fasl_encode, fasl_encode_room },
+   { "fasl-symbols", 1, { K_LIST }, 0, fasl_symbols, fasl_symbols_room },
+   { "fasl-decode", 2, { K_LIST, K_LIST }, 0, fasl_decode, fasl_decode_room },
+   { "blake3", 1, { K_ANY }, 8, hash_blake3 },
+   { "hash32", 1, { K_ANY }, 8, hash_hash32 },
+   { "image-hash", 0, { 0 }, 8, hash_image },
+   { "fasl-symbols-or-false", 1, { K_ANY }, 0, fasl_symbols_or_false, fasl_symbols_room },
+   { "fasl-decode-or", 3, { K_ANY, K_LIST, K_ANY }, 0, fasl_decode_or, fasl_decode_room },
+   { "fasl-encode-with", 2, { K_ANY, K_LIST }, 0, fasl_encode_with, fasl_encode_with_room },
+   { "fasl-symbols-with", 1, { K_ANY }, 0, fasl_symbols_with, fasl_symbols_with_room },
+   { "fasl-decode-with", 3, { K_ANY, K_LIST, K_LIST }, 3, fasl_decode_with, fasl_decode_with_room },
+   { "fasl-table", 3, { K_ANY, K_LIST, K_ANY }, 0, fasl_table_new, fasl_table_room },
+   { "fasl-format", 0, { 0 }, 0, fasl_format },
 };
 
 const uint nexts = sizeof exts / sizeof *exts;

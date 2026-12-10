@@ -63,6 +63,9 @@ accidental dependencies.
    (prefix (owl io) io-)
    (owl toplevel)
    (ya sys)
+   (ya fasl)
+   (ya hash)
+   (ya cache)
    (ya store reference))
 (define *features*
    '(ya-lisp owl-lisp r7rs exact-closed ratios exact-complex full-unicode immutable unix))
@@ -76,13 +79,14 @@ accidental dependencies.
      (owl sexp) (owl sort) (owl string) (owl symbol) (owl syntax-rules) (owl toplevel) (owl tuple)
      (owl unicode) (owl vector)
      (scheme base) (scheme case-lambda) (scheme complex) (scheme cxr)
-     (ya sys) (ya store) (ya store reference)))
+     (ya sys) (ya store) (ya store reference) (ya fasl) (ya hash) (ya cache)))
 
 # Names user code does not get: the system primitive, declared C functions, the runtime, the sys constructor and making
 # raw objects or procedures of any type. ref, mkt, bind and the like stay, as the macros of (owl core)
 # expand to them by name; the compiler refuses mkt of code and procedures.
 (define hidden-names
-   '(primops sys sys-prim ext run make-sys raw listuple create-type retype))
+   '(primops sys sys-prim ext run make-sys raw listuple create-type retype fasl-table fasl-encode-with
+     fasl-decode-with))
 
 (define (visible env)
    (env-fold
@@ -102,17 +106,30 @@ accidental dependencies.
 
 (define (user-environment-of libraries)
    (bind-toplevel
-      (env-set
+      (with-image-libraries
          (env-fold env-put-raw user-kernel (cdr (assoc '(owl toplevel) user-libraries)))
-         library-key libraries)))
+         libraries)))
 
 (define user-environment (user-environment-of user-libraries))
 
 # for --bootstrap: no libraries, so they load from source, and the full kernel
 (define system-environment
-   (bind-toplevel (env-set *owl-kernel* library-key #n)))
+   (bind-toplevel (with-image-libraries *owl-kernel* #n)))
 
 (define usage "usage: ya-lisp FILE [ARG ...]")
+
+# where compiled libraries are cached: $YA_LISP_CACHE, empty for none, else $XDG_CACHE_HOME/ya-lisp
+# if absolute, else $HOME/.cache/ya-lisp; a value that is not UTF-8 counts as unset
+(define (cache-directory)
+   (define (set name)
+      (let ((value (io-getenv name)))
+         (and value (not (string=? value "")) value)))
+   (cond
+      ((io-getenv "YA_LISP_CACHE") (set "YA_LISP_CACHE"))
+      ((let ((d (set "XDG_CACHE_HOME"))) (and d (eq? (string-ref d 0) #\/) d))
+         => (λ (d) (string-append d "/ya-lisp")))
+      ((set "HOME") => (λ (d) (string-append d "/.cache/ya-lisp")))
+      (else #false)))
 
 # "a/b/c.scm" → "a/b", "c.scm" → "."
 (define (directory-of path)
@@ -155,12 +172,12 @@ accidental dependencies.
 # preloaded written as OUTPUT, by make-entry
 (define (preload path output make-entry)
    (let ((root (directory-of path)))
-      (success (load-file (make-loader user-kernel *features* root) user-environment path)
+      (success (load-file (make-loader user-kernel *features* root #false) user-environment path)
          ((ok value env)
             (let ((preloaded
                      (map
                         (λ (lib) (cons (car lib) (cons (cdr lib) (io-read-file (string-append root (library-name->path (car lib)))))))
-                        (remove (λ (lib) (assoc (car lib) user-libraries)) (env-get env library-key #n)))))
+                        (remove (λ (lib) (assoc (car lib) user-libraries)) (loaded-libraries env)))))
                (cond
                   ((find (λ (p) (not (cddr p))) preloaded)
                      => (λ (p) (exit-on-error "--preload: a library that is not a file under the root:" (list (car p)))))
@@ -182,7 +199,7 @@ accidental dependencies.
                (begin
                   (io-print-to stderr "usage: ya-lisp --bootstrap FILE [ARG ...]")
                   (io-exit-process 2))
-               (run-file (make-loader *owl-kernel* *features* (directory-of (cadr args)))
+               (run-file (make-loader *owl-kernel* *features* (directory-of (cadr args)) #false)
                   system-environment (cadr args) (cddr args) self)))
          ((equal? (car args) "--preload")
             (if (and (= (length args) 4) (equal? (caddr args) "-o"))
@@ -192,7 +209,7 @@ accidental dependencies.
                   (io-exit-process 2))))
          (else
             (let ((root (directory-of (car args))))
-               (run-file (make-loader user-kernel *features* root)
+               (run-file (make-loader user-kernel *features* root (cache-directory))
                   (program-environment preloaded root) (car args) (cdr args) make-sys))))))
 
 (define (heap-entry preloaded)

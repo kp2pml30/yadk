@@ -9,6 +9,9 @@ package=$(nix build --no-link --print-out-paths .#ya-lisp)
 export PATH="$package/bin:$PATH"
 bash ya-lisp/regression/reader.sh "$package/bin/ya-lisp"
 bash ya-lisp/regression/entry.sh "$package/bin/ya-lisp"
+bash ya-lisp/regression/hash.sh "$package/bin/ya-lisp"
+bash ya-lisp/regression/library-cache.sh "$package/bin/ya-lisp"
+"$package/bin/ya-lisp" ya-lisp/regression/fasl-properties.scm
 
 # Owl's runner and the build write under the source root. Use a private working copy.
 scratch=$(mktemp -d)
@@ -20,6 +23,14 @@ git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 	# The seed is the fixed point: it compiles the sources back to itself, wherever it runs from
 	(cd .. && ya-lisp/bin/vm ya-lisp/fasl/init.fasl --bootstrap ya-lisp/ol.scm -o ya-lisp/fasl/fixpoint.fasl)
 	cmp fasl/init.fasl fasl/fixpoint.fasl
+	mkdir map-test
+	(cd map-test
+		lisp="$package/bin/ya-lisp"; maps=../regression/fasl-maps.scm
+		"$lisp" "$maps" root sym-z sym-a sym-q
+		"$lisp" "$maps" other sym-q sym-a sym-z
+		cmp root other
+		"$lisp" "$maps" read unrelated sym-q sym-z sym-a)
+	bash regression/cache.sh "$package/bin/ya-lisp" bin/vm
 	sh tests/run "$package/bin/ya-lisp"
 	# --preload: a library compiled into an image is used while its source is the same, else loaded
 	# from the source
@@ -32,7 +43,7 @@ git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 	printf '(define-library (x lib) (import (owl toplevel)) (export v) (begin (define v 2)))\n' >pre/x/lib.scm
 	[[ $(bin/vm pre/image.fasl pre/main.scm 2>&1) == 2 ]] || { echo "preload: a changed source is not loaded" >&2; exit 1; }
 	# the store's node limit, made small
-	cc -std=c23 -O2 -DMAXNODES=4095 -o bin/vm-small c/ovm.c c/store.c
+	cc -std=c23 -O2 -DMAXNODES=4095 -o bin/vm-small c/*.c
 	code=0
 	full=$(bin/vm-small fasl/init.fasl regression/store-full.scm 2>&1) || code=$?
 	[[ $code == 1 && $full == 'error: term store full' ]] || { echo "store-full: $code $full" >&2; exit 1; }

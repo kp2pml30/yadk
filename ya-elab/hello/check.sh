@@ -193,7 +193,7 @@ code=0
 judge "$s/images.mmu" "$s/joined.mm0" || code=$?
 ((code == 0)) || fail "images: judged $code" "$(tail -5 "$s/images.rs.log" "$s/images.c.log")"
 # the entries of the main run, once its MMU passed the verdict
-[[ -z $CACHE ]] || bash ya-elab/cache.sh publish "$s/run1/new" "$CACHE"
+[[ -z $CACHE ]] || bash ya-elab/cache.sh publish "$lisp" "$s/run1/new" "$CACHE"
 echo "images: mm0-rs converts our MMU (exit 0), mm0-c accepts it against the joined images.mm0 (exit 0)"
 
 # The octets read back, compared and run

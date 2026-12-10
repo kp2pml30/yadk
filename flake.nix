@@ -82,7 +82,7 @@
             };
             buildPhase = ''
               ${self.packages.${system}.ya-lisp}/bin/ya-lisp --preload ya-elab/preload.scm -o elab.fasl
-              $CC -std=c23 -O2 -DYA_IMAGE="\"$PWD/elab.fasl\"" -o elab ya-lisp/c/ovm.c ya-lisp/c/store.c
+              $CC -std=c23 -O2 -DYA_IMAGE="\"$PWD/elab.fasl\"" -o elab ya-lisp/c/*.c
             '';
             installPhase = ''
               install -Dm755 elab $out/bin/ya-elab

@@ -13,11 +13,27 @@ up Owl are just fasl-encoded functions.
 # 	<obj>	= 0 <type> <value>		-- immediate object
 # 		= 1 <type> <size> <field> ...	-- allocated
 # 		= 2 <type> <size> <byte>  ...	-- allocated, raw data
-# now used
-# 		00 - imm
-# 		01 - alloc
-# 		10 - alloc raw
-# 		11 - free -> use as tag for allocs where the type fits 6 bits (not in use atm)
+# 		= 3 <count> (<key field> <value field>) ... -- logical finite function, C data codec only
+# 		= 4 <table> <index>		-- extern: object of an extern table, C extern codec only
+# An extern table (fasl-table) numbers the objects of a root in a DFS post-order of their fields, a
+# map once and walked by its entries in the content order below, a symbol not entered, and not an
+# object of the tables it is made on; one that would tie by address is refused. It holds the BLAKE3
+# of the walk's shape: headers, fields as immediates or positions (an earlier table's object by its
+# table and number), bytes, symbols' names; or with a pin given, the BLAKE3 of the pin and the
+# object count. The extern codec (fasl-encode-with) writes an object of the value in one of its
+# tables as an extern, never copied, the first table's if several have it. It encodes procedures,
+# and after the final 0 writes the BLAKE3 of the tables' shapes in order, which the decoding
+# tables must match, then the BLAKE3 of the bytes before it.
+# A nonempty map is 1 allocated record regardless of tree shape; the empty map is #false.
+# Visit key/value pairs in content order, children before parents; the same map root gets a backref.
+# Immediates sort before allocations, by type then value. Allocations sort by normalized type
+# (all strings type 3, all maps type 24), then by content: strings by runes, symbols by name,
+# bytevectors by bytes, maps by count and ordered pairs, others by size and fields recursively.
+# Comparison nesting is bounded at 128. Equal-content keys sort by value. If both tie, the
+# entry whose key, else value, was written earlier goes first, else the one with the lower key
+# address: such a stream is still a correct encoding, but can differ between processes.
+# The C decoder builds a fresh tree ordered by VM keys and rejects physical type-24/25 nodes.
+# Boot images still use the Scheme codec and the original physical representation.
 #
 # 	<field>	= 0 <type> <val> -- immediate
 # 		= <N> -- pointer to nth last object (see hack warning below)

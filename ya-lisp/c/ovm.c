@@ -11,9 +11,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "ext.h"
+#include "hash.h"
 
 _Static_assert(sizeof(word) == 8, "headers keep sizes up to MAXOBJ only in 64 bits");
 
@@ -161,11 +163,14 @@ static word *adjust_heap(word *regs, intptr_t words) {
    return (word *)((word)regs + delta);
 }
 
+word ext_collections;
+
 /* collect, then grow the heap to leave more than size free words: regs is the only root, → where it moved */
 static word *gc(word size, word *regs) {
    word *root;
    word *realend = memend;
    intptr_t nfree;
+   ext_collections++;
    fp = regs + objsize(*regs);
    root = fp + 1;
    *root = (word)regs;
@@ -252,7 +257,7 @@ static const char *cstring(word s) {
    return (const char *)s + W;
 }
 
-static word prim_less(word a, word b) {
+word prim_less(word a, word b) {
    if (immediatep(a))
       return immediatep(b) ? BOOL(a < b) : ITRUE;  /* imm < alloc */
    else
@@ -409,30 +414,98 @@ static byte *read_file(const char *path, size_t *len, size_t max) {
    return buf;
 }
 
-/* chunks is a bytevector or a list of them, written one after another */
-static word write_file(const char *path, word chunks) {
-   int fd, ok;
+/* whether chunks is a bytevector or a list of them */
+static int chunksp(word chunks) {
    word p;
    for (p = chunks; pairp(p); p = G(p, 2))
       if (!bvecp(G(p, 1)))
-         return IFALSE;
-   if (p != INULL && !bvecp(p))
-      return IFALSE;
-   fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0666);
-   ok = fd != -1;
+         return 0;
+   return p == INULL || bvecp(p);
+}
+
+/* chunks written one after another, then fd closed */
+static int write_chunks(int fd, word chunks) {
+   int ok = 1;
+   word p;
    for (p = chunks; ok && pairp(p); p = G(p, 2))
       ok = write_all(fd, (byte *)G(p, 1) + W, payl_len(V(G(p, 1))));
    if (ok && bvecp(p))
       ok = write_all(fd, (byte *)p + W, payl_len(V(p)));
-   return BOOL(fd != -1 && close(fd) == 0 && ok);
+   return close(fd) == 0 && ok;
 }
 
-/* the system calls but read-file (3), → result */
+static word write_file(const char *path, word chunks) {
+   int fd;
+   if (!chunksp(chunks))
+      return IFALSE;
+   fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0666);
+   return BOOL(fd != -1 && write_chunks(fd, chunks));
+}
+
+/* the parent directories of path made where missing */
+static int make_parents(char *path) {
+   for (char *s = strchr(path + 1, '/'); s; s = strchr(s + 1, '/')) {
+      *s = 0;
+      int ok = mkdir(path, 0777) == 0 || errno == EEXIST;
+      *s = '/';
+      if (!ok)
+         return 0;
+   }
+   return 1;
+}
+
+/* a new file .tmp.NNNNNNNNNNNNNNNN in tmp's directory, its name written over the X's at name */
+static int create_temp(char *tmp, char *name) {
+   static uint64_t seq;
+   struct timespec t;
+   clock_gettime(CLOCK_REALTIME, &t);
+   for (int tries = 0; tries < 100; tries++) {
+      uint64_t x = ((uint64_t)getpid() << 40 ^ (uint64_t)t.tv_nsec << 8 ^ (uint64_t)t.tv_sec) + ++seq * 0x9e3779b97f4a7c15u;
+      snprintf(name, 17, "%016llx", (unsigned long long)x);
+      int fd = open(tmp, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
+      if (fd != -1 || errno != EEXIST)
+         return fd;
+   }
+   return -1;
+}
+
+/* chunks written to a new file in path's directory, renamed over path; missing parent directories are
+   made. A process dying or a failure leaves path whole, old or new; a power loss may not (no fsync):
+   for a cache, whose readers check what they read */
+static word write_file_atomic(const char *path, word chunks) {
+   static const char temp[] = ".tmp.XXXXXXXXXXXXXXXX";
+   size_t len = strlen(path), dir;
+   char *tmp;
+   int fd, ok;
+   if (!chunksp(chunks) || len == 0 || path[len - 1] == '/')
+      return IFALSE;
+   for (dir = len; dir && path[dir - 1] != '/'; dir--);
+   if ((tmp = malloc(dir + sizeof temp)) == NULL)
+      return IFALSE;
+   memcpy(tmp, path, dir);
+   memcpy(tmp + dir, temp, sizeof temp);
+   fd = create_temp(tmp, tmp + dir + 5);
+   if (fd == -1 && errno == ENOENT && make_parents(tmp))
+      fd = create_temp(tmp, tmp + dir + 5);
+   if (fd == -1) {
+      free(tmp);
+      return IFALSE;
+   }
+   ok = write_chunks(fd, chunks) && rename(tmp, path) == 0;
+   if (!ok)
+      unlink(tmp);
+   free(tmp);
+   return BOOL(ok);
+}
+
+/* the system calls but read-file (3) and getenv (10), → result */
 static word prim_sys(word op, word a, word b) {
    const char *path;
    switch (immval(op)) {
       case 4: /* write-file path bvec|(bvec ...) → bool */
          return (path = cstring(a)) ? write_file(path, b) : IFALSE;
+      case 9: /* write-file-atomic path bvec|(bvec ...) → bool */
+         return (path = cstring(a)) ? write_file_atomic(path, b) : IFALSE;
       case 5: /* delete-file path → bool, whether no file is left at path */
          return BOOL((path = cstring(a)) && (unlink(path) == 0 || errno == ENOENT || errno == ENOTDIR));
       case 6: /* exit status */
@@ -461,6 +534,16 @@ word ext_string(const char *s) {
    word str = mkraw(TSTRING, len);
    memcpy((byte *)str + W, s, len);
    return str;
+}
+
+word ext_raw(uint type, word len) {
+   return mkraw(type, len);
+}
+
+word *ext_alloc(word words) {
+   word *ob;
+   allocate(words, ob);
+   return ob;
 }
 
 word ext_fail(const char *error, word culprit) {
@@ -840,9 +923,12 @@ apply: /* apply something at ob to values in regs */
          }
       case 62: { /* ext id a b c r: declared C function id, see ext.h */
          char msg[160];
-         word res, culprit = A0;
+         word res, culprit = A0, room;
          assert(fixnump(A0) && immval(A0) < nexts, A0, 62);
-         ROOM(exts[immval(A0)].room + sizeof msg / W + 2);
+         room = exts[immval(A0)].room;
+         if (exts[immval(A0)].room_of)
+            room += exts[immval(A0)].room_of((word[]){ A1, A2, A3 });
+         ROOM(room + sizeof msg / W + 2);
          res = ext_call(A0, (word[]){ A1, A2, A3 }, msg, sizeof msg, &culprit);
          if (!res)
             error(62, ext_string(msg), culprit);
@@ -872,6 +958,16 @@ apply: /* apply something at ob to values in regs */
                free(data);
             } else {
                A4 = BOOL(len);
+            }
+         } else if (A0 == F(10)) { /* getenv name → string | #f, for the runtime */
+            const char *name = cstring(A1), *value = name ? getenv(name) : NULL;
+            size_t len = value ? strlen(value) : 0;
+            if (value && len <= MAXPAYL) {
+               ROOM(raw_words(len));
+               A4 = mkraw(TSTRING, len);
+               memcpy((byte *)A4 + W, value, len);
+            } else {
+               A4 = IFALSE;
             }
          } else {
             A4 = prim_sys(A0, A1, A2);
@@ -987,6 +1083,7 @@ static void heap_metrics(word *rwords, word *rnobjs) {
 static void find_heap(int *nargs, char ***argv, word *nobjs, word *nwords) {
 #ifdef YA_IMAGE
    hp = heap;
+   image_hash_init(heap, sizeof heap);
 #else
    size_t len;
    if (*nargs < 2 || (file_heap = read_file(argv[0][1], &len, SIZE_MAX)) == NULL || len == 0)
@@ -996,6 +1093,7 @@ static void find_heap(int *nargs, char ***argv, word *nobjs, word *nwords) {
    hp = file_heap;
    if (*hp == '#')
       while (*hp++ != '\n');
+   image_hash_init(hp, len - (hp - file_heap));
 #endif
    heap_metrics(nwords, nobjs);
 }
