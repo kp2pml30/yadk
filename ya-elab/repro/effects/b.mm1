@@ -1,0 +1,6 @@
+import "a.mm1";
+do { (law! 'k 'ax_1) };
+pub theorem t4 (a b: wff): $ a -> b -> a $ = (focus (refine (lookup tab 'k)));
+pub theorem t5 (a: wff): $ a -> ,(hd '(a)) $ = 'id;
+pub theorem t6 (a b: wff): $ a -> b -> a $ = (focus (have 'h $ a -> b -> a $ 'ax_1) (refine 'h));
+pub theorem t7 (a b: wff): $ a -> b -> a $ = (focus (refine (if {(tick) = 2} 'ax_1 'ax_2)));

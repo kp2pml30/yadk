@@ -11,6 +11,8 @@
 #   the least recently hit entries
 # - frozen: 2 sibling units importing 1 frozen library (--frozen), as a diamond over it, with no
 #   cache and on the cache: accepted, the same MMU
+# - effects: MM1 Lisp on hidden state, translated to tactics (ELABORATOR.md E12.4); the units it
+#   changes the Lisp world of are not cached
 # - options: set-option holds in its unit and the units importing it only: u sets fuel 0, v, its
 #   sibling, proves th1 next to it, w, importing u, runs out of fuel
 # - cache keys: the run's --store and --fuel and the contents of the frozen files a unit reads change
@@ -118,6 +120,19 @@ YA_ELAB_CACHE_MIB=1 bash ya-elab/cache.sh publish "$s/lru/new" "$s/lru/cache"
 [[ $(cd "$s/lru/cache" && ls -A | LC_ALL=C sort) == "$(printf '%s\n' .live.mmu.2 hit.mm0 hit.mmu hit.sum mid.mm0 mid.mmu mid.sum)" ]] ||
 	fail "cache: the sweep kept" "$(ls -A "$s/lru/cache")"
 echo "cache: over its size, a publish removes the least recently hit entries, and what dead publishes left a day later"
+
+# effects: MM1 Lisp on hidden state (get-decl at load time, an atom map a later file inserts into, a
+# ref counting across theorems and files, focus, a goal walk with set! of metavariables, have, a
+# formula as Lisp, an antiquotation in a statement, a recursive function of variable arity); the
+# units whose Lisp changed the world get no cache entry, so on the cache only lib.mm1 hits
+prove "$s/effects-cold" $r/effects root
+prove "$s/effects-fresh" $r/effects root "$s/effects.cache"
+prove "$s/effects-warm" $r/effects root "$s/effects.cache"
+grep -qx 'cache: 1 hits, 3 misses, 0 entries that did not match their sum made again' "$s/effects-warm/root.cache" ||
+	fail "effects: hits on the warm cache" "$(<"$s/effects-warm/root.cache")"
+cmp "$s/effects-cold/root.mmu" "$s/effects-fresh/root.mmu" && cmp "$s/effects-cold/root.mmu" "$s/effects-warm/root.mmu" ||
+	fail "effects: the MMU differs on the cache"
+echo "effects: $(grep -o '[0-9]* theorems elaborated' "$s/effects-cold/root.out"), accepted by mm0-rs and mm0-c; on the cache only the unit with no effects hits, the same MMU"
 
 # options: hand-written units, as the transpiler writes them
 cp -r $r/options "$s/options"
