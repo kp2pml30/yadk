@@ -44,9 +44,9 @@ file R2.3.2-hello/stage/R1.1.1/encoding/dispatch.mm1 lines-in 46 lines-out 107 d
 file R2.3.2-hello/stage/R1.1.1/encoding/empty.mm1 lines-in 24 lines-out 41 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
 file R2.3.2-hello/stage/R1.1.1/concrete/concrete.mm1 lines-in 75 lines-out 189 defs 12 theorems 30 lisp-defs 0 source 30 explicit 0 frozen-proof 0
 file R2.3.2-hello/stage/R1.1.1/order/pred.mm1 lines-in 22 lines-out 64 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
-file R2.3.2-hello/stage/R1.1.1/laws/laws.mm1 lines-in 65 lines-out 128 defs 0 theorems 24 lisp-defs 2 source 24 explicit 0 frozen-proof 0
+file R2.3.2-hello/stage/R1.1.1/laws/laws.mm1 lines-in 65 lines-out 132 defs 0 theorems 24 lisp-defs 2 source 24 explicit 0 frozen-proof 0
 file R2.3.2-hello/stage/R1.1.1/powproof/proof.mm1 lines-in 70 lines-out 99 defs 2 theorems 19 lisp-defs 0 source 19 explicit 0 frozen-proof 0
-file R2.3.2-hello/stage/R1.1.1/model.mm1 lines-in 15 lines-out 27 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R2.3.2-hello/stage/R1.1.1/model.mm1 lines-in 15 lines-out 28 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
 file R2.3.2-hello/stage/R2.4.1/sys/event.mm1 lines-in 43 lines-out 96 defs 4 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
 file R2.3.2-hello/stage/R2.4.1/sysmem/request.mm1 lines-in 62 lines-out 96 defs 4 theorems 18 lisp-defs 0 source 18 explicit 0 frozen-proof 0
 file R2.3.2-hello/stage/R2.4.1/sysmem/physical.mm1 lines-in 14 lines-out 32 defs 0 theorems 6 lisp-defs 0 source 6 explicit 0 frozen-proof 0
@@ -86,17 +86,18 @@ construct 3 builtin tl
 construct 20 def
 construct 722 def declaration
 construct 6 do block
+construct 1 effectful function
 construct 2 fn
 construct 5 formula in a quote
 construct 16 if
 construct 122 import of an own file
 construct 10 import of another transpiled tree
 construct 6 let
-construct 2 lisp global of a transpiled file anlN
-construct 1 lisp global of a transpiled file app2
+construct 3 lisp global of a transpiled file anlN
+construct 2 lisp global of a transpiled file app2
 construct 1 lisp global of a transpiled file arm2pf
 construct 3 lisp global of a transpiled file conjL
-construct 20 lisp global of a transpiled file ealN
+construct 21 lisp global of a transpiled file ealN
 construct 8 lisp global of a transpiled file ek
 construct 2 lisp global of a transpiled file foldl
 construct 1 lisp global of a transpiled file h5
@@ -110,16 +111,17 @@ construct 4 lisp global of a transpiled file one-w
 construct 98 lisp global of a transpiled file pj
 construct 34 lisp global of a transpiled file pjL
 construct 2 lisp global of a transpiled file rdk
-construct 1 lisp global of a transpiled file word_gen
+construct 3 lisp global of a transpiled file word_gen
 construct 14 lisp global of a transpiled file word_law
 construct 1 mutually recursive defs as 1 letrec
-construct 616 ported lisp global fresh
+construct 617 ported lisp global fresh
+construct 14 proof running effects
 construct 32 quasiquote
 construct 1563 quote
 construct 1482 theorem declaration
 construct 172 unquote
 construct 20 {x op y} infix
-total files 73 lines-in 3990 lines-out 7296 defs 722 theorems 1482 lisp-defs 19 source 1482 explicit 0 frozen-proof 0
+total files 73 lines-in 3990 lines-out 7301 defs 722 theorems 1482 lisp-defs 19 source 1482 explicit 0 frozen-proof 0
 top.scm: 2457 theorems elaborated and replay-checked, 0 errors; proves the first 917 of 917 declarations of ../tree/work/R2.3.2-hello/verified.mm0
 statements R2.3.2-hello/stage/R1.1.1/power.mm1 5 of 5 equal
 statements R2.3.2-hello/stage/R1.1.1/widths.mm1 291 of 291 equal

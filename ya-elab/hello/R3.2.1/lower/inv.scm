@@ -6,7 +6,7 @@
 		(prefix (only (hello R3.2.1 lower table) F) R3.2.1/lower/table:)
 		(prefix (only (hello R3.2.1 lower step) F) R3.2.1/lower/step:)
 		(only (base R0.2b library logic) foldl))
-	(export F lwI-ap lwI-path lwI-movCase lwI-offNat lwI-anl lwI-pj lwI-at lwI-tag lwI-tOff lwI-split lwI-up lwI-cond lwI-tagOf lwI-nth lwI-wok lwI-kk lwI-cfg lwI-pq lwI-st lwI-rg lwI-ins4 lwI-liveCase lwI-liveW4 lwI-liveE2)
+	(export F lwI-ap lwI-path lwI-movCase lwI-offNat lwI-anl lwI-pj lwI-at lwI-tag lwI-tOff lwI-split lwI-split%m lwI-up lwI-cond lwI-tagOf lwI-nth lwI-wok lwI-kk lwI-cfg lwI-pq lwI-st lwI-rg lwI-ins4 lwI-liveCase lwI-liveW4 lwI-liveE2)
 	(begin
 		(define F (unit "R3.2.1/lower/inv.mm1"))
 		(import-unit F R3.2.1/lower/table:F)
@@ -418,56 +418,55 @@
 								(iand (iand (Lsyl anll anr) (mEqTrd (Lsyl lwI_cM ,hc2) (mEqTrd ,(lwI-ap 'lw_idxSucc `(Lsyl lwI_cJ ,hc2) `(Lsyl lwI_cQ ,hc2)) (Lsyl Taddeq2 (Lsyl Teqcom (Lsyl mSuccBridge (Lsyl hq anl))))))) (iand (Lsyl hs anl) (mEqTrd (Lsyl anlr anr) (Lsyl lwI_ripCong (Lsyl Teqcom (Lsyl lwI_cM ,hc2))))))
 								(iand (iand (Lsyl anrr anr) (Lmpd (Lsyl anrl anr) (Lsyl hr anl))) (iand (Lsyl lwI_cRest ,hc2) (Lsyl lwI_cSrc ,hc2)))))))))
 		(define (lwI-path ps e) (if (null? ps) e (list 'Lsyl (car ps) (lwI-path (cdr ps) e))))
-		(define (lwI-movCase exit path sK natK2 ltK2 natT hV hF dest regsK) (define hc '(Lsyl anl anl))
-			(define W '(Lsyl anl (Lsyl anr anl))) (define qk '(Lsyl anr (Lsyl anr anl)))
-			(define q2E `(mEqTrd (Lsyl mSuccBridge anr) (mEqTrd (Lsyl Tsuceq ,qk) (La1i ,sK))))
-			(define hi
-				`(Lsyl ,(if exit 'orr 'orl)
-					(iand ,W ,(lwI-path path `(iand (iand ,qk (La1i mEqId)) (La1i (iani mEqId mEqId)))))))
-			(define hs (lwI-ap (if exit 'lwI_segE 'lwI_segW) W q2E `(La1i ,natK2) `(La1i ,ltK2)))
-			(define hr
-				`(exp
-					(mpbird (Lsyl lwI_regsCong (Lsyl ,q2E anl))
-						(Lmpd anr (Lmpd (Lsyl lwI_cRegs (Lsyl ,hc anl)) (Lsyl ,regsK (Lsyl ,qk anl)))))))
-			(fresh
-				`(exp
-					(!! opsUseSucc q2
-						(lwI_mov ,hc ,hi (La1i (quote_natIsSet ,natT)) ,hV ,hF ,dest anr ,hs ,hr)))))
+		(define (lwI-movCase exit path sK natK2 ltK2 natT hV hF dest regsK)
+			(mm1-lazy
+				(let ((hc '(Lsyl anl anl)))
+					(let ((W '(Lsyl anl (Lsyl anr anl))))
+						(let ((qk '(Lsyl anr (Lsyl anr anl))))
+							(let
+								((q2E `(mEqTrd (Lsyl mSuccBridge anr) (mEqTrd (Lsyl Tsuceq ,qk) (La1i ,sK)))))
+								(let ((hi `(Lsyl ,(if exit 'orr 'orl) (iand ,W ,(lwI-path path `(iand (iand ,qk (La1i mEqId)) (La1i (iani mEqId mEqId)))))))) (let ((hs (lwI-ap (if exit 'lwI_segE 'lwI_segW) W q2E `(La1i ,natK2) `(La1i ,ltK2)))) (let ((hr `(exp (mpbird (Lsyl lwI_regsCong (Lsyl ,q2E anl)) (Lmpd anr (Lmpd (Lsyl lwI_cRegs (Lsyl ,hc anl)) (Lsyl ,regsK (Lsyl ,qk anl)))))))) (fresh `(exp (!! opsUseSucc q2 (lwI_mov ,hc ,hi (La1i (quote_natIsSet ,natT)) ,hV ,hF ,dest anr ,hs ,hr)))))))))))))
 		(define (lwI-offNat)
 			(lwI-ap 'lwI_offNat '(Lsyl anl (Lsyl lwI_cOk (Lsyl anl anl)))
 				'(Lsyl anl (Lsyl anl (Lsyl anr anl))) '(Lsyl anr (Lsyl anl (Lsyl anr anl)))
 				'(Lsyl lwI_cRest (Lsyl anl anl))))
 		(theorem F lwI_w0 ((M D G L X class) (s h tr n m c w set) (bound j q p r t l set))
 			#"lwI_ctx M D G L X s h tr n m c w j q p r t l -> (pNat j /\ paLT j (lw_len L)) /\ q = mz -> lw_inv M D G L X s h tr m w"
-			(lwI-movCase #false '(orl orl orl) 'lw_s0 'lwI_nat1 'lwI_lt1_5 'lwI_nat184
-				'(La1i (quote_natIsSet lwI_nat1)) '(La1i quote_zeroIsSet)
-				'(Lsyl orl (Lsyl orl (La1i (iani mEqId mEqId)))) 'lwI_regs0))
+			(mm1-proof
+				(lwI-movCase #false '(orl orl orl) 'lw_s0 'lwI_nat1 'lwI_lt1_5 'lwI_nat184
+					'(La1i (quote_natIsSet lwI_nat1)) '(La1i quote_zeroIsSet)
+					'(Lsyl orl (Lsyl orl (La1i (iani mEqId mEqId)))) 'lwI_regs0)))
 		(theorem F lwI_w1 ((M D G L X class) (s h tr n m c w set) (bound j q p r t l set))
 			#"lwI_ctx M D G L X s h tr n m c w j q p r t l -> (pNat j /\ paLT j (lw_len L)) /\ q = u1 -> lw_inv M D G L X s h tr m w"
-			(lwI-movCase #false '(orl orl orr) 'lw_s1 'lwI_nat2 'lwI_lt2_5 'lwI_nat191
-				'(La1i (quote_natIsSet lwI_nat1)) '(La1i quote_zeroIsSet)
-				'(Lsyl orl (Lsyl orr (La1i (iani mEqId mEqId)))) 'lwI_regs1))
+			(mm1-proof
+				(lwI-movCase #false '(orl orl orr) 'lw_s1 'lwI_nat2 'lwI_lt2_5 'lwI_nat191
+					'(La1i (quote_natIsSet lwI_nat1)) '(La1i quote_zeroIsSet)
+					'(Lsyl orl (Lsyl orr (La1i (iani mEqId mEqId)))) 'lwI_regs1)))
 		(theorem F lwI_w2 ((M D G L X class) (s h tr n m c w set) (bound j q p r t l set))
 			#"lwI_ctx M D G L X s h tr n m c w j q p r t l -> (pNat j /\ paLT j (lw_len L)) /\ q = u2 -> lw_inv M D G L X s h tr m w"
-			(lwI-movCase #false '(orl orr orl) 'lw_s2 'lwI_nat3 'lwI_lt3_5 'lwI_nat190
-				`(Lsyl quote_natIsSet (Lsyl anl ,(lwI-offNat))) '(La1i (quote_natIsSet lwI_nat1))
-				'(Lsyl orr (Lsyl orl (La1i (iani mEqId mEqId)))) 'lwI_regs2))
+			(mm1-proof
+				(lwI-movCase #false '(orl orr orl) 'lw_s2 'lwI_nat3 'lwI_lt3_5 'lwI_nat190
+					`(Lsyl quote_natIsSet (Lsyl anl ,(lwI-offNat))) '(La1i (quote_natIsSet lwI_nat1))
+					'(Lsyl orr (Lsyl orl (La1i (iani mEqId mEqId)))) 'lwI_regs2)))
 		(theorem F lwI_w3 ((M D G L X class) (s h tr n m c w set) (bound j q p r t l set))
 			#"lwI_ctx M D G L X s h tr n m c w j q p r t l -> (pNat j /\ paLT j (lw_len L)) /\ q = Tb1 u1 -> lw_inv M D G L X s h tr m w"
-			(lwI-movCase #false '(orl orr orr) 'lw_s3 'lwI_nat4 'lwI_lt4_5 'lwI_nat186
-				`(Lsyl quote_natIsSet (Lsyl anr ,(lwI-offNat))) '(La1i quote_zeroIsSet)
-				'(Lsyl orr (Lsyl orr (La1i (iani mEqId mEqId)))) 'lwI_regs3))
+			(mm1-proof
+				(lwI-movCase #false '(orl orr orr) 'lw_s3 'lwI_nat4 'lwI_lt4_5 'lwI_nat186
+					`(Lsyl quote_natIsSet (Lsyl anr ,(lwI-offNat))) '(La1i quote_zeroIsSet)
+					'(Lsyl orr (Lsyl orr (La1i (iani mEqId mEqId)))) 'lwI_regs3)))
 		(theorem F lwI_e0 ((M D G L X class) (s h tr n m c w set) (bound j q p r t l set))
 			#"lwI_ctx M D G L X s h tr n m c w j q p r t l -> j = lw_len L /\ q = mz -> lw_inv M D G L X s h tr m w"
-			(lwI-movCase #true '(orl orl) 'lw_s0 'lwI_nat1 'lwI_lt1_3 'lwI_nat184
-				'(La1i (quote_natIsSet lwI_nat60)) '(La1i quote_zeroIsSet)
-				'(Lsyl orl (Lsyl orl (La1i (iani mEqId mEqId)))) 'lwI_regs0))
+			(mm1-proof
+				(lwI-movCase #true '(orl orl) 'lw_s0 'lwI_nat1 'lwI_lt1_3 'lwI_nat184
+					'(La1i (quote_natIsSet lwI_nat60)) '(La1i quote_zeroIsSet)
+					'(Lsyl orl (Lsyl orl (La1i (iani mEqId mEqId)))) 'lwI_regs0)))
 		(theorem F lwI_e1 ((M D G L X class) (s h tr n m c w set) (bound j q p r t l set))
 			#"lwI_ctx M D G L X s h tr n m c w j q p r t l -> j = lw_len L /\ q = u1 -> lw_inv M D G L X s h tr m w"
-			(lwI-movCase #true '(orl orr) 'lw_s1 'lwI_nat2 'lwI_lt2_3 'lwI_nat191
-				'(!! opsUse b (Lsyl lw_bitVal (Lsyl anl (Lsyl lwI_cOk (Lsyl anl anl))))
-					(Lsyl lwI_isSetEq (Lsyl Teqcom (Lsyl anr anr)))) '(La1i quote_zeroIsSet)
-				'(Lsyl orl (Lsyl orr (La1i (iani mEqId mEqId)))) 'lwI_regs1))
+			(mm1-proof
+				(lwI-movCase #true '(orl orr) 'lw_s1 'lwI_nat2 'lwI_lt2_3 'lwI_nat191
+					'(!! opsUse b (Lsyl lw_bitVal (Lsyl anl (Lsyl lwI_cOk (Lsyl anl anl))))
+						(Lsyl lwI_isSetEq (Lsyl Teqcom (Lsyl anr anr)))) '(La1i quote_zeroIsSet)
+					'(Lsyl orl (Lsyl orr (La1i (iani mEqId mEqId)))) 'lwI_regs1)))
 		(define (lwI-anl k) (if (= k 0) 'Lid (if (= k 1) 'anl (list 'Lsyl 'anl (lwI-anl (- k 1))))))
 		(define (lwI-pj k) (if (= k 0) 'anr (list 'Lsyl 'anr (lwI-anl k))))
 		(define (lwI-at k e) (if (= k 0) e (list 'Lsyl e (lwI-anl k))))
@@ -666,47 +665,53 @@
 							(mpbird (bitrd (oreq1d (Lsyl Teqeq1 ,lbE)) (oreq2d (Lsyl Teqeq1 ,lbE)))
 								(Lmpd (Lsyl anr ,ty) (eord (exp (Lsyl anr anr)) (exp (Lsyl (ax_mp quote_bitNe absurd) (Lsyl anl anr))))))
 							(mpbird (Lsyl bNatCong ,lbE) (Lsyl anl ,ty)))))))
-		(define (lwI-tag exit path natT hV hF) (define W '(Lsyl anl anr)) (define qk '(Lsyl anr anr))
-			(fresh
-				`(exp
-					(exp
-						(Lsyl anll
-							,(lwI-ap 'lw_tableAt
-								`(Lsyl ,(if exit 'orr 'orl) (iand ,W ,(lwI-path path `(iand (iand ,qk (La1i mEqId)) (La1i (iani mEqId mEqId))))))
-								'(Lsyl lwI_aQ anlr) `(La1i (quote_natIsSet ,natT)) hV hF))))))
+		(define (lwI-tag exit path natT hV hF)
+			(mm1-lazy
+				(let ((W '(Lsyl anl anr)))
+					(let ((qk '(Lsyl anr anr)))
+						(fresh
+							`(exp
+								(exp (Lsyl anll ,(lwI-ap 'lw_tableAt `(Lsyl ,(if exit 'orr 'orl) (iand ,W ,(lwI-path path `(iand (iand ,qk (La1i mEqId)) (La1i (iani mEqId mEqId)))))) '(Lsyl lwI_aQ anlr) `(La1i (quote_natIsSet ,natT)) hV hF)))))))))
 		(define (lwI-tOff)
 			(lwI-ap 'lwI_offNat '(Lsyl anl anll) '(Lsyl anl (Lsyl anl anr)) '(Lsyl anr (Lsyl anl anr))
 				'(Lsyl lwI_aRest anlr)))
 		(theorem F lwI_tW0 ((M D G L X class) (s h tr n c j q p r t l set))
 			#"lw_ok M D G L X -> lwI_at M D G L X s h tr n c j q p r t l -> (pNat j /\ paLT j (lw_len L)) /\ q = mz -> x_at (lw_T G L X) (lw_idx j q) = x_movRax"
-			(lwI-tag #false '(orl orl orl) 'lwI_nat184 '(La1i (quote_natIsSet lwI_nat1))
-				'(La1i quote_zeroIsSet)))
+			(mm1-proof
+				(lwI-tag #false '(orl orl orl) 'lwI_nat184 '(La1i (quote_natIsSet lwI_nat1))
+					'(La1i quote_zeroIsSet))))
 		(theorem F lwI_tW1 ((M D G L X class) (s h tr n c j q p r t l set))
 			#"lw_ok M D G L X -> lwI_at M D G L X s h tr n c j q p r t l -> (pNat j /\ paLT j (lw_len L)) /\ q = u1 -> x_at (lw_T G L X) (lw_idx j q) = x_movRdi"
-			(lwI-tag #false '(orl orl orr) 'lwI_nat191 '(La1i (quote_natIsSet lwI_nat1))
-				'(La1i quote_zeroIsSet)))
+			(mm1-proof
+				(lwI-tag #false '(orl orl orr) 'lwI_nat191 '(La1i (quote_natIsSet lwI_nat1))
+					'(La1i quote_zeroIsSet))))
 		(theorem F lwI_tW2 ((M D G L X class) (s h tr n c j q p r t l set))
 			#"lw_ok M D G L X -> lwI_at M D G L X s h tr n c j q p r t l -> (pNat j /\ paLT j (lw_len L)) /\ q = u2 -> x_at (lw_T G L X) (lw_idx j q) = x_movRsi"
-			(lwI-tag #false '(orl orr orl) 'lwI_nat190 `(Lsyl quote_natIsSet (Lsyl anl ,(lwI-tOff)))
-				'(La1i (quote_natIsSet lwI_nat1))))
+			(mm1-proof
+				(lwI-tag #false '(orl orr orl) 'lwI_nat190 `(Lsyl quote_natIsSet (Lsyl anl ,(lwI-tOff)))
+					'(La1i (quote_natIsSet lwI_nat1)))))
 		(theorem F lwI_tW3 ((M D G L X class) (s h tr n c j q p r t l set))
 			#"lw_ok M D G L X -> lwI_at M D G L X s h tr n c j q p r t l -> (pNat j /\ paLT j (lw_len L)) /\ q = Tb1 u1 -> x_at (lw_T G L X) (lw_idx j q) = x_movRdx"
-			(lwI-tag #false '(orl orr orr) 'lwI_nat186 `(Lsyl quote_natIsSet (Lsyl anr ,(lwI-tOff)))
-				'(La1i quote_zeroIsSet)))
+			(mm1-proof
+				(lwI-tag #false '(orl orr orr) 'lwI_nat186 `(Lsyl quote_natIsSet (Lsyl anr ,(lwI-tOff)))
+					'(La1i quote_zeroIsSet))))
 		(theorem F lwI_tW4 ((M D G L X class) (s h tr n c j q p r t l set))
 			#"lw_ok M D G L X -> lwI_at M D G L X s h tr n c j q p r t l -> (pNat j /\ paLT j (lw_len L)) /\ q = u4 -> x_at (lw_T G L X) (lw_idx j q) = x_syscall"
-			(lwI-tag #false '(orr) 'lwI_nat5 '(La1i quote_zeroIsSet) '(La1i quote_zeroIsSet)))
+			(mm1-proof (lwI-tag #false '(orr) 'lwI_nat5 '(La1i quote_zeroIsSet) '(La1i quote_zeroIsSet))))
 		(theorem F lwI_tE0 ((M D G L X class) (s h tr n c j q p r t l set))
 			#"lw_ok M D G L X -> lwI_at M D G L X s h tr n c j q p r t l -> j = lw_len L /\ q = mz -> x_at (lw_T G L X) (lw_idx j q) = x_movRax"
-			(lwI-tag #true '(orl orl) 'lwI_nat184 '(La1i (quote_natIsSet lwI_nat60)) '(La1i quote_zeroIsSet)))
+			(mm1-proof
+				(lwI-tag #true '(orl orl) 'lwI_nat184 '(La1i (quote_natIsSet lwI_nat60))
+					'(La1i quote_zeroIsSet))))
 		(theorem F lwI_tE1 ((M D G L X class) (s h tr n c j q p r t l set))
 			#"lw_ok M D G L X -> lwI_at M D G L X s h tr n c j q p r t l -> j = lw_len L /\ q = u1 -> x_at (lw_T G L X) (lw_idx j q) = x_movRdi"
-			(lwI-tag #true '(orl orr) 'lwI_nat191
-				'(!! opsUse b (Lsyl lw_bitVal (Lsyl anl anll)) (Lsyl lwI_isSetEq (Lsyl Teqcom (Lsyl anr anr))))
-				'(La1i quote_zeroIsSet)))
+			(mm1-proof
+				(lwI-tag #true '(orl orr) 'lwI_nat191
+					'(!! opsUse b (Lsyl lw_bitVal (Lsyl anl anll))
+						(Lsyl lwI_isSetEq (Lsyl Teqcom (Lsyl anr anr)))) '(La1i quote_zeroIsSet))))
 		(theorem F lwI_tE2 ((M D G L X class) (s h tr n c j q p r t l set))
 			#"lw_ok M D G L X -> lwI_at M D G L X s h tr n c j q p r t l -> j = lw_len L /\ q = u2 -> x_at (lw_T G L X) (lw_idx j q) = x_syscall"
-			(lwI-tag #true '(orr) 'lwI_nat5 '(La1i quote_zeroIsSet) '(La1i quote_zeroIsSet)))
+			(mm1-proof (lwI-tag #true '(orr) 'lwI_nat5 '(La1i quote_zeroIsSet) '(La1i quote_zeroIsSet))))
 		(define (lwI-split f) (define seg '(Lsyl lwI_aSeg anlr))
 			`(Lmpd ,seg
 				(eord
@@ -718,6 +723,13 @@
 					(exp
 						(Lmpd ,(lwI-ap 'lw_lt3 '(Lsyl anl (Lsyl anr anr)) '(Lsyl anr (Lsyl anr anr)))
 							(eord (eord (exp ,(f #true 0)) (exp ,(f #true 1))) (exp ,(f #true 2))))))))
+		(define (lwI-split%m f)
+			(mm1-lazy
+				(let ((seg '(Lsyl lwI_aSeg anlr)))
+					(tac-bind (mm1-call f #false 0)
+						(lambda (%u1)
+							(tac-bind (mm1-call f #false 1)
+								(lambda (%u2) (tac-bind (mm1-call f #false 2) (lambda (%u3) (tac-bind (mm1-call f #false 3) (lambda (%u4) (tac-bind (mm1-call f #false 4) (lambda (%u5) (tac-bind (mm1-call f #true 0) (lambda (%u6) (tac-bind (mm1-call f #true 1) (lambda (%u7) (tac-bind (mm1-call f #true 2) (lambda (%u8) (tac-return `(Lmpd ,seg (eord (exp (Lmpd ,(lwI-ap 'lw_lt5 '(Lsyl anl (Lsyl anr anr)) '(Lsyl anr (Lsyl anr anr))) (eord (eord (eord (exp ,%u1) (exp ,%u2)) (eord (exp ,%u3) (exp ,%u4))) (exp ,%u5)))) (exp (Lmpd ,(lwI-ap 'lw_lt3 '(Lsyl anl (Lsyl anr anr)) '(Lsyl anr (Lsyl anr anr))) (eord (eord (exp ,%u6) (exp ,%u7)) (exp ,%u8))))))))))))))))))))))))))
 		(define (lwI-up e) (lwI-at 2 e))
 		(define lwI-cond '(iand (Lsyl anl (Lsyl anr anl)) anr))
 		(define (lwI-tagOf exit k) (string->symbol (string-append "lwI_t" (if exit "E" "W") (mm1-string k))))

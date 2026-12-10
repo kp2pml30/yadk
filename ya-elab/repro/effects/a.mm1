@@ -1,0 +1,17 @@
+import "lib.mm1";
+do {
+(def tab (atom-map!))
+(def (law! k v) (insert! tab k v))
+(def ctr (ref! 0))
+(def (tick) (set! ctr {(get! ctr) + 1}) (get! ctr))
+(def (body x) (nth 6 (get-decl x)))
+(def (sum . xs) (if (null? xs) 0 {(hd xs) + (apply sum (tl xs))}))
+(def anv (body 'an))
+(def (auto) (match (get-goals)
+[() #undef]
+[(g . gs) (if (goal? (get! g)) (refine 'ax_1) (apply set-goals gs)) (auto)]))
+(def (close) (map (fn (v) (match v @ (mvar s _) (set! v 'a))) (get-mvars)))
+};
+pub theorem t1 (a b: wff): $ a -> b -> a $ = (focus (refine (if (pair? anv) 'ax_1 'ax_2)));
+pub theorem t2 (a: wff): $ a -> a $ = (focus (refine '(ax_mp (ax_mp ax_2 _) _)) (auto) (close));
+pub theorem t3 (a b: wff): $ a -> b -> a $ = (focus (refine (nth (sum 0 {(tick) - 1}) '(ax_1))));

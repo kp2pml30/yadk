@@ -56,6 +56,9 @@ or other formats.
 
    (begin
 
+      # a node of (owl ff): printed as #<ff>, never walked
+      (define (ff-node? obj) (memq (type obj) '(24 25)))
+
       # used e.g. in print
       (define (make-renderer meta)
          (define (render obj tl)
@@ -103,8 +106,7 @@ or other formats.
                ((function? obj)
                   (render "#<function>" tl))
 
-               ((memq (type obj) '(24 25)) # an ff node of (owl ff)
-                  (render "#<ff>" tl))
+               ((ff-node? obj) (render "#<ff>" tl))
 
                ((tuple? obj)
                   (ilist #\# #\[
@@ -235,6 +237,8 @@ or other formats.
                         (foldr render (delay (k sh)) (list "#<" name ">"))
                         (render "#<function>" (delay (k sh))))))
 
+               ((ff-node? obj) (render "#<ff>" (delay (k sh))))
+
                ((tuple? obj)
                   (ilist #\# #\[
                      (ser sh (tuple->list obj)
@@ -256,44 +260,6 @@ or other formats.
          (if (not-self-quoting? val)
             (cons #\' lst)
             lst))
-
-      # a value worth checking for sharing in datum labeler
-      (define (shareable? x)
-         (not (or (function? x) (symbol? x) (port? x))))
-
-      (define (partial-object-closure seen obj)
-         (cond
-            ((immediate? obj) seen)
-            ((get seen obj #f) =>
-               (λ (n) (fupd seen obj (+ n 1))))
-            (else
-               (let ((seen (put seen obj 1)))
-                  (if (raw? obj)
-                     seen
-                     (fold partial-object-closure seen
-                        (tuple->list obj)))))))
-
-      (define (sub-objects root pred)
-         (ff->list
-            (partial-object-closure empty root)))
-
-      # val → ff of (ob → node-id)
-      (define (label-shared-objects val)
-         (lets
-            ((refs (sub-objects val shareable?))
-             (shares
-               (fold
-                  (λ (shared p)
-                     (lets ((ob refs p))
-                        (cond
-                           ((eq? refs 1) shared)
-                           ((shareable? ob) (cons ob shared))
-                           (else shared))))
-                  #n refs)))
-            (let loop ((out empty) (shares shares) (n 1))
-               (if (null? shares)
-                  out
-                  (loop (put out (car shares) n) (cdr shares) (+ n 1))))))
 
       (define (make-lazy-serializer names)
          (let ((ser (make-ser names)))

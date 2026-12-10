@@ -8,13 +8,19 @@
 #   sibling b does not import, declares as a term. root.mm1 (c, b) with no cache, on a fresh cache,
 #   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU; also when the
 #   entries it hit are removed from the cache once it is prepared. Over its size, a publish removes
-#   the least recently hit entries
+#   the least recently hit entries, and what publishes that died left a day later
+# - frozen: 2 sibling units importing 1 frozen library (--frozen), as a diamond over it, with no
+#   cache and on the cache: accepted, the same MMU
+# - effects: MM1 Lisp on hidden state, translated to tactics (ELABORATOR.md E12.4); the units it
+#   changes the Lisp world of are not cached
+# - options: set-option holds in its unit and the units importing it only: u sets fuel 0, v, its
+#   sibling, proves th1 next to it, w, importing u, runs out of fuel
 # - cache keys: the run's --store and --fuel, the contents of the frozen files a unit reads and the text
-#   of a library of helpers it imports, --param and a library that sets options change its key; a unit
-#   importing after a declaration is no hit
+#   of a library of helpers it imports and --param change its key, a unit setting options it does not
+#   import does not; a unit importing after a declaration is no hit
 # - hand-written trees on the cache: a unit with only a notation, what a whole hit keeps, a tree
-#   prepared already, entries swept or not writable; keys of what sets options and of frozen files,
-#   --only and --variants, the memo of prepare
+#   prepared already, entries swept or not writable; keys of the options a unit imports and of
+#   frozen files, --only and --variants, the memo of prepare
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -44,7 +50,7 @@ prove() {
 	shift $(($# < 4 ? $# : 4))
 	mkdir -p "$out"
 	ln -sfn "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$out/"
-	"$transpile" --root "$dir/$root.mm1" --own "$dir" --out "$out/t" --name t >"$out/$root.transpile" 2>&1 ||
+	"$transpile" --root "$dir/$root.mm1" --own "$dir" --out "$out/t" --name t "${targs[@]}" >"$out/$root.transpile" 2>&1 ||
 		fail "$root: transpiler:" "$(<"$out/$root.transpile")"
 	printf '(import (core file) (prefix (only (t %s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$root" "$(realpath --relative-to="$out" "$dir/$root.mm0")" >"$out/$root.scm"
@@ -59,6 +65,9 @@ prove() {
 	"$c" "$out/$root.mmb" <"$out/$root.joined.mm0" >"$out/$root.c.log" 2>&1 || fail "$root: mm0-c:" "$(tail -5 "$out/$root.c.log")"
 	[[ -z $cache ]] || bash ya-elab/cache.sh publish "$lisp" "$out/new" "$cache"
 }
+
+# transpiler arguments of the next prove
+targs=()
 
 prove "$s/redef" $r/redef a
 echo "redef: $(grep -o '[0-9]* theorems elaborated' "$s/redef/a.out"), accepted by mm0-rs and mm0-c"
@@ -77,6 +86,20 @@ grep -qx 'cache: 0 hits, 4 misses, 0 entries that did not match their sum made a
 	fail "scope: hits" "$(cat "$s"/{fresh,warm}/root.cache)"
 cmp "$s/cold/root.mmu" "$s/fresh/root.mmu" && cmp "$s/cold/root.mmu" "$s/warm/root.mmu" || fail "scope: the MMU differs on the cache"
 echo "scope: root.mm1 accepted with no cache, on a fresh cache and with b's entry from root2.mm1's closure (2 hits), the same MMU"
+# frozen: siblings u1 and u2 both import the frozen lib.mm1; root's proof unfolds its def an
+for run in cold fresh warm; do
+	mkdir -p "$s/frozen-$run"
+	"$rs" compile $r/frozen/lib/lib.mm1 "$s/frozen-$run/lib.mmu" >/dev/null 2>&1 || fail "frozen: mm0-rs cannot export lib.mm1"
+	targs=(--frozen $r/frozen/lib/lib.mm1 lib.mmu "$(realpath --relative-to="$s/frozen-$run" $r/frozen/lib/lib.mm0)")
+	case $run in
+	cold) prove "$s/frozen-$run" $r/frozen/src root ;;
+	*) prove "$s/frozen-$run" $r/frozen/src root "$s/frozen.cache" ;;
+	esac
+	cmp "$s/frozen-cold/root.mmu" "$s/frozen-$run/root.mmu" || fail "frozen: the MMU on the $run cache differs"
+done
+targs=()
+echo "frozen: 2 siblings importing 1 frozen library accepted with no cache, on a fresh cache and warm, the same MMU"
+
 # a run reads the links prepare made: the entries it hit removed from the cache before it runs
 cp -r "$s/cache2" "$s/cache3"
 prove "$s/gone" $r/scope root "$s/cache3" find "$s/cache3" \( -name '*.mmu' -o -name '*.fasl' \) -delete
@@ -93,10 +116,36 @@ done
 touch -d '3 days ago' "$s/lru/cache/old.sum" "$s/lru/cache/hit.sum"
 touch -d '2 days ago' "$s/lru/cache/mid.sum"
 touch -c "$s/lru/cache/hit.sum"
+# left by publishes that died: a temporary file and entry files without their sum, a day old, and a
+# temporary file of a publish running now; only the entries count towards the size
+for f in .tmp.dead dead.mmu dead.fasl .tmp.live; do head -c 409600 /dev/zero >"$s/lru/cache/$f"; done
+touch -d '2 days ago' "$s/lru/cache/.tmp.dead" "$s/lru/cache/dead.mmu" "$s/lru/cache/dead.fasl"
 YA_ELAB_CACHE_MIB=1 bash ya-elab/cache.sh publish "$lisp" "$s/lru/new" "$s/lru/cache"
-[[ $(cd "$s/lru/cache" && ls) == "$(printf '%s\n' hit.fasl hit.mmu hit.sum mid.fasl mid.mmu mid.sum)" ]] ||
-	fail "cache: the sweep kept" "$(ls "$s/lru/cache")"
-echo "cache: over its size, a publish removes the least recently hit entries"
+[[ $(cd "$s/lru/cache" && ls -A | LC_ALL=C sort) == "$(printf '%s\n' .tmp.live hit.fasl hit.mmu hit.sum mid.fasl mid.mmu mid.sum)" ]] ||
+	fail "cache: the sweep kept" "$(ls -A "$s/lru/cache")"
+echo "cache: over its size, a publish removes the least recently hit entries, and what dead publishes left a day later"
+
+# effects: MM1 Lisp on hidden state (get-decl at load time, an atom map a later file inserts into, a
+# ref counting across theorems and files, focus, a goal walk with set! of metavariables, have, a
+# formula as Lisp, an antiquotation in a statement, a recursive function of variable arity); the
+# units whose Lisp changed the world get no cache entry, so on the cache only lib.mm1 hits
+prove "$s/effects-cold" $r/effects root
+prove "$s/effects-fresh" $r/effects root "$s/effects.cache"
+prove "$s/effects-warm" $r/effects root "$s/effects.cache"
+grep -qx 'cache: 1 hits, 3 misses, 0 entries that did not match their sum made again' "$s/effects-warm/root.cache" ||
+	fail "effects: hits on the warm cache" "$(<"$s/effects-warm/root.cache")"
+cmp "$s/effects-cold/root.mmu" "$s/effects-fresh/root.mmu" && cmp "$s/effects-cold/root.mmu" "$s/effects-warm/root.mmu" ||
+	fail "effects: the MMU differs on the cache"
+echo "effects: $(grep -o '[0-9]* theorems elaborated' "$s/effects-cold/root.out"), accepted by mm0-rs and mm0-c; on the cache only the unit with no effects hits, the same MMU"
+
+# options: hand-written units, as the transpiler writes them
+cp -r $r/options "$s/options"
+ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$s/options/"
+"$lisp" "$s/options/ok.scm" check >"$s/options/ok.out" 2>&1 || fail "options: a sibling's option holds:" "$(tail -3 "$s/options/ok.out")"
+code=0
+"$lisp" "$s/options/bad.scm" check >"$s/options/bad.out" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q 'error\[fuel\] in th1' "$s/options/bad.out" || fail "options: an imported option does not hold: exit $code" "$(tail -3 "$s/options/bad.out")"
+echo "options: set-option holds in its unit and its importers, not in a sibling"
 
 # Cache keys: a unit reading a frozen library, keyed with the run's check arguments
 mkdir -p "$s/keys/t"
@@ -121,11 +170,11 @@ echo '(sort b)' >"$s/keys/lib.mmu"
 plain=$(keyof)
 sed -i "s/x 1/x 2/" "$s/keys/t/h.scm"
 [[ $(keyof) != "$plain" ]] || fail "cache keys: the text of a library of helpers it imports does not change the key"
-# a library that sets options, which apply to every unit, imported or not, and --param
+# --param; a unit that sets options, which hold in it and its importers only: u does not import it
 printf '(define-library (t o)\n\t(import (owl toplevel) (core file))\n\t(export F)\n\t(begin\n\t\t(define F (unit "o.mm1"))\n\t\t(set-option F fuel 5)))\n' >"$s/keys/t/o.scm"
 plain=$(keyof)
 sed -i "s/fuel 5/fuel 6/" "$s/keys/t/o.scm"
-[[ $(keyof) != "$plain" ]] || fail "cache keys: a library that sets options does not change the key"
+[[ $(keyof) == "$plain" ]] || fail "cache keys: a unit that sets options and is not imported changes the key"
 [[ $(keyof --param p) != "$(keyof)" ]] || fail "cache keys: --param does not change the key"
 # a unit importing after a declaration is no hit: its stub would put the declaration first
 mkdir -p "$s/late/t"
@@ -146,7 +195,7 @@ k=$(late | tail -1)
 bash ya-elab/cache.sh sum "$lisp" "$s/late.cache" "$k"
 [[ $(late | head -1) == 'cache: 0 hits, 2 misses, 0 entries that did not match their sum made again' ]] ||
 	fail "cache: a unit importing after a declaration is a hit"
-echo "cache keys: --store, --fuel, --param, a frozen file's contents, a helper library's text and a library that sets options change a unit's key, --out and --profile do not; a unit importing after a declaration is no hit"
+echo "cache keys: --store, --fuel, --param, a frozen file's contents and a helper library's text change a unit's key, --out, --profile and a unit setting options it does not import do not; a unit importing after a declaration is no hit"
 
 # Hand-written trees: a sort and a term in a, b importing a with only a notation, c an axiom using it
 nb() {
@@ -249,23 +298,32 @@ key() {
 }
 # unit NAME IMPORTS FORMS DIR: DIR/t/NAME.scm, the unit NAME.mm1, IMPORTS and FORMS with escapes
 unit() { printf '(define-library (t %s)\n\t(import (owl toplevel) (core file)%b)\n\t(export F)\n\t(begin\n\t\t(define F (unit "%s.mm1"))%b))\n' "$1" "$2" "$1" "$3" >"$4/t/$1.scm"; }
-# options: an import of a library that sets them, and the order of their merge, change every key;
-# the program runs w and o
+# options: set-option holds in its unit and the units importing it, directly or not, so only those
+# options are in a unit's key: not those of a unit the program imports and it does not. The program
+# runs u, o, w and z: y imports o, z imports w, w imports o1 and o2 in turn
 mkdir -p "$s/opt/t"
-printf '(import (core file)\n\t(prefix (only (t w) F) w:)\n\t(prefix (only (t o) F) o:))\n(define P (proof-file "x.mm0"))\n(import-unit P w:F)\n(import-unit P o:F)\n(define main (proof-main P))\n' >"$s/opt/top.scm"
+printf '(import (core file)\n\t(prefix (only (t u) F) u:)\n\t(prefix (only (t o) F) o:)\n\t(prefix (only (t w) F) w:)\n\t(prefix (only (t z) F) z:))\n(define P (proof-file "x.mm0"))\n(import-unit P u:F)\n(import-unit P o:F)\n(import-unit P w:F)\n(import-unit P z:F)\n(define main (proof-main P))\n' >"$s/opt/top.scm"
 unit u '' '\n\t\t(sort F a)' "$s/opt"
 unit o '\n\t\t(only (t p) v)' '\n\t\t(set-option F extra-args v)' "$s/opt"
 printf '(define-library (t p)\n\t(import (owl toplevel))\n\t(export v)\n\t(begin\n\t\t(define v #f)))\n' >"$s/opt/t/p.scm"
-plain=$(key "$s/opt" t/u.scm)
-sed -i 's/v #f/v #t/' "$s/opt/t/p.scm"
-[[ $(key "$s/opt" t/u.scm) != "$plain" ]] || fail "cache keys: the import of a library that sets options does not change the key"
+unit y '\n\t\t(prefix (only (t o) F) o:)' '\n\t\t(import-unit F o:F)\n\t\t(sort F b)' "$s/opt"
 unit o1 '' '\n\t\t(set-option F fuel 5)' "$s/opt"
 unit o2 '' '\n\t\t(set-option F fuel 6)' "$s/opt"
 unit w '\n\t\t(prefix (only (t o1) F) o1:)\n\t\t(prefix (only (t o2) F) o2:)' '\n\t\t(import-unit F o1:F)\n\t\t(import-unit F o2:F)' "$s/opt"
-plain=$(key "$s/opt" t/u.scm)
+unit z '\n\t\t(prefix (only (t w) F) w:)' '\n\t\t(import-unit F w:F)\n\t\t(sort F c)' "$s/opt"
+u=$(key "$s/opt" t/u.scm) y=$(key "$s/opt" t/y.scm)
+sed -i 's/v #f/v #t/' "$s/opt/t/p.scm"
+[[ $(key "$s/opt" t/u.scm) == "$u" ]] || fail "cache keys: the options of a unit the program imports and u does not change u's key"
+[[ $(key "$s/opt" t/y.scm) != "$y" ]] || fail "cache keys: the options of an imported unit, by the library it reads them from, do not change the key"
+z=$(key "$s/opt" t/z.scm)
+sed -i 's/fuel 5/fuel 7/' "$s/opt/t/o1.scm"
+[[ $(key "$s/opt" t/u.scm) == "$u" ]] || fail "cache keys: the options of a unit the program imports and u does not change u's key"
+[[ $(key "$s/opt" t/z.scm) != "$z" ]] || fail "cache keys: an option of a unit imported through another does not change the key"
+z=$(key "$s/opt" t/z.scm)
 unit w '\n\t\t(prefix (only (t o1) F) o1:)\n\t\t(prefix (only (t o2) F) o2:)' '\n\t\t(import-unit F o2:F)\n\t\t(import-unit F o1:F)' "$s/opt"
-[[ $(key "$s/opt" t/u.scm) != "$plain" ]] || fail "cache keys: the order options merge in does not change the key"
-# keyed by the options the program runs with: a unit the program does not import is no part of them
+[[ $(key "$s/opt" t/z.scm) != "$z" ]] || fail "cache keys: the order options merge in does not change the key"
+[[ $(key "$s/opt" t/u.scm) == "$u" ]] || fail "cache keys: the order of options u does not import changes its key"
+# a sibling importing the same unit that sets options is no part of the key
 mkdir -p "$s/share/t"
 unit o '' '\n\t\t(set-option F fuel 5)' "$s/share"
 unit u '\n\t\t(prefix (only (t o) F) o:)' '\n\t\t(import-unit F o:F)\n\t\t(sort F a)' "$s/share"
@@ -274,8 +332,8 @@ plain=$(key "$s/share" t/u.scm)
 unit v '\n\t\t(prefix (only (t o) F) o:)' '\n\t\t(import-unit F o:F)\n\t\t(sort F b)' "$s/share"
 [[ $(key "$s/share" t/u.scm) == "$plain" ]] || fail "cache keys: a unit the program does not import changes the key"
 sed -i 's/fuel 5/fuel 6/' "$s/share/t/o.scm"
-[[ $(key "$s/share" t/u.scm) != "$plain" ]] || fail "cache keys: the option the program runs with does not change the key"
-# keys made from the memo are those made from the texts: x1 and x2 name options in a comment
+[[ $(key "$s/share" t/u.scm) != "$plain" ]] || fail "cache keys: an option of an imported unit does not change the key"
+# keys made from the memo are those made from the texts
 mkdir -p "$s/unk/t"
 unit u '' '\n\t\t(sort F a)' "$s/unk"
 unit x1 '' '\n\t\t# options' "$s/unk"
@@ -290,7 +348,7 @@ for a in --only --variants; do
 	bash ya-elab/cache.sh prepare "$lisp" "$d" "$s/key.cache" "$d/new" t -- $a x >"$d/out"
 	diff -r "$s/opt/t" "$d/t" >/dev/null && [[ ! -s $d/new/keys ]] || fail "cache: $a: the tree was prepared" "$(<"$d/out")"
 done
-echo "cache keys: an import of a library that sets options, the order they merge in and --param '' change a unit's key; --only and --variants prepare nothing"
+echo "cache keys: the options of the units a unit imports, directly or not, the order they merge in and --param '' change its key, those of a unit it does not import do not; --only and --variants prepare nothing"
 
 # frozen files: a .mm0's imports change the key; read as file.scm reads them, from the proof file's
 # directory as it is named, with .. taken lexically; a missing one fails prepare

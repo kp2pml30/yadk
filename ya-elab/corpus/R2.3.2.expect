@@ -51,12 +51,12 @@ construct 3 formula in a quote
 construct 21 if
 construct 52 import of an own file
 construct 2 import of another transpiled tree
-construct 2 lisp global of a transpiled file anlN
-construct 1 lisp global of a transpiled file app2
-construct 1 lisp global of a transpiled file app2s
+construct 3 lisp global of a transpiled file anlN
+construct 2 lisp global of a transpiled file app2
+construct 2 lisp global of a transpiled file app2s
 construct 1 lisp global of a transpiled file arm2pf
 construct 4 lisp global of a transpiled file conjL
-construct 25 lisp global of a transpiled file ealN
+construct 26 lisp global of a transpiled file ealN
 construct 8 lisp global of a transpiled file ek
 construct 1 lisp global of a transpiled file foldl
 construct 1 lisp global of a transpiled file h5

@@ -30,22 +30,21 @@
 				(hl #"P -> l = quote_cons (quote_write1 H Xo Yo) R") (sh #"quote_isSet H")
 				(sx #"quote_isSet Xo") (sy #"quote_isSet Yo") (sr #"quote_isSet R"))
 			#"P -> lw_offset G L J = lw_val G Xo quote_tyWord /\ lw_count G L J = lw_val G Yo quote_tyWord"
-			(let*
-				((zop
-						'(Lsyl (bi2i quote_pairOp)
-							(mEqTrd (Lsyl hl an4l) (sylc quote_pairEq (opsSym an3lr) (opsSym anllr)))))
-					(weq
-						'(mEqTrd an3lr
-							(sylc quote_pairEq (La1i mEqId)
-								(sylc quote_pairEq (La1i mEqId) (sylc quote_pairEq (opsSym anlr) (opsSym anr))))))
-					(hFx '(exp (a1d (Lsyl lwL_lwvalCong (mEqTrd anr (Lsyl anlr anl))))))
-					(hFy '(exp (exp (Lsyl lwL_lwvalCong (mEqTrd anr (Lsyl anr anll))))))
-					(ej '(opsSym (Lsyl hj an4l))))
-				(fresh
-					`(!! opsUse w (La1i (ax_mp sy (ax_mp sx (ax_mp sh quote_writeSet))))
-						(!! opsUse r (La1i sr)
-							(!! opsUse x (La1i sx)
-								(!! opsUse y (La1i sy) (iand (mEqTrd (Lsyl lw_offsetCong ,ej) (Lmpd ,weq (Lmpd ,zop (Lmpd (Lsyl hr an4l) (Lmpd (La1i sh) (Lsyl (lwL_selIs ,hFx) Lid)))))) (mEqTrd (Lsyl lw_countCong ,ej) (Lmpd ,weq (Lmpd ,zop (Lmpd (Lsyl hr an4l) (Lmpd (La1i sh) (Lsyl (lwL_selIs ,hFy) Lid))))))))))))))
+			(mm1-proof
+				(let*
+					((zop
+							'(Lsyl (bi2i quote_pairOp)
+								(mEqTrd (Lsyl hl an4l) (sylc quote_pairEq (opsSym an3lr) (opsSym anllr)))))
+						(weq
+							'(mEqTrd an3lr
+								(sylc quote_pairEq (La1i mEqId) (sylc quote_pairEq (La1i mEqId) (sylc quote_pairEq (opsSym anlr) (opsSym anr))))))
+						(hFx '(exp (a1d (Lsyl lwL_lwvalCong (mEqTrd anr (Lsyl anlr anl))))))
+						(hFy '(exp (exp (Lsyl lwL_lwvalCong (mEqTrd anr (Lsyl anr anll))))))
+						(ej '(opsSym (Lsyl hj an4l))))
+					(fresh
+						`(!! opsUse w (La1i (ax_mp sy (ax_mp sx (ax_mp sh quote_writeSet))))
+							(!! opsUse r (La1i sr)
+								(!! opsUse x (La1i sx) (!! opsUse y (La1i sy) (iand (mEqTrd (Lsyl lw_offsetCong ,ej) (Lmpd ,weq (Lmpd ,zop (Lmpd (Lsyl hr an4l) (Lmpd (La1i sh) (Lsyl (lwL_selIs ,hFx) Lid)))))) (mEqTrd (Lsyl lw_countCong ,ej) (Lmpd ,weq (Lmpd ,zop (Lmpd (Lsyl hr an4l) (Lmpd (La1i sh) (Lsyl (lwL_selIs ,hFy) Lid)))))))))))))))
 		# Offset and count of the first statement
 		(theorem F cpV_wr0
 			((G H Xo Yo R class) (sh #"quote_isSet H") (sx #"quote_isSet Xo") (sy #"quote_isSet Yo")
@@ -60,20 +59,19 @@
 			((G W H Xo Yo R class) (sw #"quote_isSet W") (sh #"quote_isSet H") (sx #"quote_isSet Xo")
 				(sy #"quote_isSet Yo") (sr #"quote_isSet R"))
 			#"lw_offset G (quote_cons W (quote_cons (quote_write1 H Xo Yo) R)) u1 = lw_val G Xo quote_tyWord /\ lw_count G (quote_cons W (quote_cons (quote_write1 H Xo Yo) R)) u1 = lw_val G Yo quote_tyWord"
-			(let* ((s1 '(ax_mp sr (ax_mp (ax_mp sy (ax_mp sx (ax_mp sh quote_writeSet))) quote_pairIsSet))))
+			(mm1-proof
 				(let*
-					((s0 `(ax_mp ,s1 (ax_mp sw quote_pairIsSet)))
-						(zop
-							'(Lsyl (bi2i quote_pairOp)
-								(mEqTrd an3lr (sylc quote_pairEq (opsSym anllr) (opsSym anlr)))))
-						(rest0 '(sylc lw_restZero an4lr an3lr))
-						(ej
-							'(mEqTrd (Lsyl mSuccBridge anr)
-								(mEqTrd (Lsyl Tsuceq (Lsyl mZeroBridge an4lr)) (La1i lw_s0)))))
-					(fresh
-						`(ax_mp tru
-							(!! opsUseZero e
-								(!! opsUse l0 (La1i ,s0) (!! opsUse w0 (La1i sw) (!! opsUse l1 (La1i ,s1) (!! opsUse j1 (La1i (! successorExists e j1)) (cpV_rw ,ej (Lmpd ,zop (sylc lw_restStep ,rest0 anr)) anlr sh sx sy sr)))))))))))
+					((s1 '(ax_mp sr (ax_mp (ax_mp sy (ax_mp sx (ax_mp sh quote_writeSet))) quote_pairIsSet))))
+					(let*
+						((s0 `(ax_mp ,s1 (ax_mp sw quote_pairIsSet)))
+							(zop
+								'(Lsyl (bi2i quote_pairOp) (mEqTrd an3lr (sylc quote_pairEq (opsSym anllr) (opsSym anlr)))))
+							(rest0 '(sylc lw_restZero an4lr an3lr))
+							(ej
+								'(mEqTrd (Lsyl mSuccBridge anr) (mEqTrd (Lsyl Tsuceq (Lsyl mZeroBridge an4lr)) (La1i lw_s0)))))
+						(fresh
+							`(ax_mp tru
+								(!! opsUseZero e (!! opsUse l0 (La1i ,s0) (!! opsUse w0 (La1i sw) (!! opsUse l1 (La1i ,s1) (!! opsUse j1 (La1i (! successorExists e j1)) (cpV_rw ,ej (Lmpd ,zop (sylc lw_restStep ,rest0 anr)) anlr sh sx sy sr))))))))))))
 		(theorem F cpV_at
 			((G L X J Q T V F K class) (ins #"lw_ins G L X J Q T V F") (nq #"pNat Q") (nt #"pNat T")
 				(nv #"pNat V") (nf #"pNat F") (e #"lw_idx J Q = K"))

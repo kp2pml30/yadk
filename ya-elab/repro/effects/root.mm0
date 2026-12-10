@@ -1,0 +1,2 @@
+import "b.mm0";
+theorem t8 (a b: wff): $ a -> b -> a $;

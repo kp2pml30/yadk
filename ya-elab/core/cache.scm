@@ -1,12 +1,11 @@
 # The result cache of transpiled units (ELABORATOR.md E9.5): the commands of ya-elab/cache.sh, in
 # 1 process. A unit's key is the BLAKE3 of the build, its library's text, the frozen files it names
 # (a .mm0 with the files it imports) and the keys of the libraries under ROOT it imports. The build
-# is this image, ya-elab's sources, the check arguments that change what a unit elaborates (--store,
-# --fuel, --param) and what sets the options, which apply to every unit: the texts of the libraries
-# that set options with those they import, and how every library on the way to them imports units,
-# which orders their merge. Its entry KEY.mmu, KEY.fasl is what ya-elab check --cache wrote for it,
-# KEY.sum their BLAKE3s. The cache is untrusted: the MMU made from it is judged by mm0-rs and mm0-c
-# as any other
+# is this image, ya-elab's sources and the check arguments that change what a unit elaborates
+# (--store, --fuel, --param). What else a unit runs with, set-option's options and MM1 Lisp's world,
+# comes from itself and the units it imports only, so from those texts. Its entry KEY.mmu, KEY.fasl
+# is what ya-elab check --cache wrote for it, KEY.sum their BLAKE3s. The cache is untrusted: the MMU
+# made from it is judged by mm0-rs and mm0-c as any other
 #   prepare ROOT CACHE NEW --build F ... --files F ... --roots F ... --check ARG ...
 #     every library of --files that is a unit: on a hit, the entry is copied into NEW/hit and its
 #     declarations are replaced by (cached F "NEW/hit/KEY"); else its unit gets the key, for ya-elab
@@ -57,8 +56,9 @@
 
 		(define (sum-text mmu fasl) (string-append (hash32 (blake3 mmu)) " " (hash32 (blake3 fasl)) "\n"))
 
-		# the heads of the forms a hit replaces: declarations and generate, whose output its entry has
-		(define decl-heads '("theorem" "def" "term" "sort" "axiom" "delimiter" "prefix" "infixl" "infixr" "coercion" "notation" "generate"))
+		# the heads of the forms a hit replaces: declarations, generate, whose output its entry has, and
+		# lisp-step, whose world it left as it was: a unit that changed it gets no entry
+		(define decl-heads '("theorem" "def" "term" "sort" "axiom" "delimiter" "prefix" "infixl" "infixr" "coercion" "notation" "generate" "lisp-step"))
 
 		# the heads of the forms that bind a name
 		(define binding-heads '("define" "define-values" "set!"))
@@ -107,12 +107,8 @@
 		(define export-bytes (string->bytes "\t(export"))
 		(define unit-bytes (string->bytes "\t\t(define F (unit \""))
 		(define frozen-bytes (string->bytes "\t\t(frozen F \""))
-		(define import-unit-bytes (string->bytes "(import-unit "))
 		(define import-f-bytes (string->bytes "\t\t(import-unit F "))
 		(define form-bytes (string->bytes "\t\t("))
-		(define define-bytes (string->bytes "(define"))
-		(define set!-bytes (string->bytes "(set! "))
-		(define set-option-bytes (string->bytes "(set-option "))
 		(define cached-bytes (string->bytes "(cached "))
 		(define closure-bytes (string->bytes "(define F (cached-closure "))
 		(define keyed-bytes (string->bytes "(define F (unit \""))
@@ -252,67 +248,6 @@
 									(else (k #f))))
 							'() cut)))))
 
-		# how many times each of ps, lists of bytes, is in bv
-		(define (occurrences bv ps)
-			(let ((n (bytevector-length bv)) (span (cons 0 (bytevector-length bv))) (firsts (map car ps)))
-				(let loop ((i 0) (ks (map (λ (p) 0) ps)))
-					(cond
-						((= i n) ks)
-						((memv (bytevector-u8-ref bv i) firsts) (loop (+ i 1) (zip (λ (p k) (if (bytes-at? bv span i p) (+ k 1) k)) ps ks)))
-						(else (loop (+ i 1) ks))))))
-
-		(define option-words (map string->bytes '("set-option" "options" "with-unit")))
-
-		# what a library does to its F's options, in order: (set KEY), (import NAME) of the F of NAME,
-		# then unknown when it names options otherwise, as in a form that does not start its line
-		(define (option-steps bv lines prefixes)
-			(lets ((steps
-						(foldr
-							(λ (r out)
-								(lets ((i (indent bv r)) (at (cons i (cdr r))))
-									(cond
-										((line-prefix? bv at set-option-bytes)
-											(let ((ws (split-char (line-string bv at) #\space)))
-												(cons (if (>= (length ws) 3) (list 'set (list-ref ws 2)) 'unknown) out)))
-										((line-prefix? bv at import-unit-bytes)
-											(lets ((ws (split-char (line-string bv at) #\space))
-													# PREFIX:F, the )s that close it and the forms around cut
-													(x (and (= (length ws) 3) (let strip ((x (list-ref ws 2))) (if (string-suffix? ")" x) (strip (substring x 0 (- (string-length x) 1))) x))))
-													(p (and x (string-suffix? ":F" x) (assoc (substring x 0 (- (string-length x) 1)) prefixes))))
-												(cons (if p (list 'import (cdr p)) 'unknown) out)))
-										(else out))))
-							'() lines))
-					(ks (occurrences bv option-words))
-					# the file values it sets options of or imports units into, and the names each
-					# line that starts with define or set! binds
-					(words (λ (r) (split-char (line-string bv (cons (indent bv r) (cdr r))) #\space)))
-					(vars
-						(fold (λ (vs r) (let ((at (cons (indent bv r) (cdr r))))
-								(if (or (line-prefix? bv at set-option-bytes) (line-prefix? bv at import-unit-bytes))
-									(let ((ws (words r))) (if (and (pair? (cdr ws)) (not (member (cadr ws) vs))) (cons (cadr ws) vs) vs))
-									vs)))
-							'() lines))
-					(bound
-						(foldr
-							(λ (r out)
-								(let ((at (cons (indent bv r) (cdr r))) (trim (λ (w) (list->string (filter (λ (c) (not (memv c '(#\( #\))))) (string->list w))))))
-									(if (or (line-prefix? bv at define-bytes) (line-prefix? bv at set!-bytes))
-										(let ((ws (words r)))
-											(cond
-												((null? (cdr ws)) out)
-												((equal? (car ws) "(define-values")
-													(let names ((ws (cdr ws)) (out out))
-														(if (null? ws) out
-															(let ((out (cons (trim (car ws)) out))) (if (search (car ws) ")" 0) out (names (cdr ws) out))))))
-												(else (cons (trim (cadr ws)) out))))
-										out)))
-							'() lines)))
-				# a file value bound again, as (define F (tune F)), may have any options
-				(if (or (> (car ks) (length (filter (λ (x) (and (pair? x) (eq? (car x) 'set))) steps))) (> (cadr ks) 0) (> (caddr ks) 0)
-						(any (λ (v) (> (length (filter (λ (b) (equal? b v)) bound)) 1)) vars))
-					(append steps '(unknown))
-					steps)))
-
 		# whether a line is what prepare writes: a unit with its key, a hit's entry or a cut hit
 		(define (prepared? bv lines)
 			(any (λ (r)
@@ -329,7 +264,6 @@
 		#   FROZEN    ((MMU MM0) ...) of its frozen forms, MM0 or #false
 		#   ITEMS     its F's items, as cut-items has them, or #false when it cannot be cut
 		#   HIT       whether it can be a hit
-		#   OPTIONS   as option-steps has them
 		#   PREPARED  whether prepare wrote it
 
 		(define (fact-unit l) (list-ref l 0))
@@ -337,8 +271,7 @@
 		(define (fact-frozen l) (list-ref l 2))
 		(define (fact-items l) (list-ref l 3))
 		(define (fact-hit l) (list-ref l 4))
-		(define (fact-options l) (list-ref l 5))
-		(define (fact-prepared l) (list-ref l 6))
+		(define (fact-prepared l) (list-ref l 5))
 
 		(define (analyze bv)
 			(lets ((t (parse bv))
@@ -366,12 +299,11 @@
 				(list (and unit (list (text-name t) (car unit) (cdr unit))) names frozen
 					(and cut (cut-items t cut ps))
 					(and unit (hit-lines t #f) #t)
-					(option-steps bv lines ps)
 					(prepared? bv lines))))
 
 		# whether l is facts of bv, as analyze makes them
 		(define (facts? l bv)
-			(and (list? l) (= (length l) 7)
+			(and (list? l) (= (length l) 6)
 				(let ((u (fact-unit l)))
 					(or (not u)
 						(and (list? u) (= (length u) 3) (unit-name? (car u)) (fixnum? (cadr u)) (fixnum? (caddr u))
@@ -384,8 +316,6 @@
 				(or (not (fact-items l))
 					(and (list? (fact-items l)) (all (λ (x) (or (eq? x 'cached) (and (list? x) (= (length x) 2) (eq? (car x) 'import) (string? (cadr x))))) (fact-items l))))
 				(boolean? (fact-hit l))
-				(list? (fact-options l))
-				(all (λ (x) (or (eq? x 'unknown) (and (list? x) (= (length x) 2) (memq (car x) '(set import)) (string? (cadr x))))) (fact-options l))
 				(boolean? (fact-prepared l))))
 
 		# a library name as an import has it, as its path
@@ -446,7 +376,7 @@
 							(ids (map id (args-after "--files" args)))
 							(root-ids (map id (args-after "--roots" args)))
 							(sources (map (λ (p) (cons p (let ((c (read-file-chunks fs p))) (if c (blake3 c) (fail "cannot read " p))))) (args-after "--build" args)))
-							(memo (make-cached (make-cache fs cache) "prepare" 2 (λ (build text) (analyze (joined text)))))
+							(memo (make-cached (make-cache fs cache) "prepare" 3 (λ (build text) (analyze (joined text)))))
 							# the files, the roots and the libraries under root they import, read and analyzed,
 							# but for the sources of the build, as ya-elab's linked into root, which the build
 							# has; names: id → (ID . F-ONLY) for each library it names
@@ -482,51 +412,7 @@
 									empty ordered))
 							# the libraries s reaches, in order
 							(closure (λ (s) (let ((r (get reach s empty))) (filter (λ (d) (get r d #f)) ordered))))
-							# the texts of s and of what it reaches, where the value of an option it sets
-							# comes from
-							(closure-texts (λ (s) (map (λ (d) (cons (symbol->string d) (blake3 (get texts d #f)))) (closure s))))
-							# id → its F's options once its forms ran, ((KEY . FROM) ...), FROM the library
-							# whose set-option gave it, as option-set and with-unit of file.scm make them: a
-							# set replaces, an import adds what is not set yet. A step it cannot tell is
-							# the key (unknown ID)
-							(effective
-								(fold
-									(λ (memo s)
-										(lets ((_ memo
-												(let walk ((s s) (stack '()) (memo memo))
-													(cond
-														((not (eq? (get memo s 'none) 'none)) (values (get memo s '()) memo))
-														((memq s stack) (values '() memo))
-														(else
-															# (OPTS . MEMO)
-															(let ((om
-																	(fold
-																		(λ (om x)
-																			(lets ((opts (car om)) (memo (cdr om)))
-																				(cond
-																					((eq? x 'unknown) (cons (append opts (list (cons (list 'unknown (symbol->string s)) s))) memo))
-																					((eq? (car x) 'set) (cons (append (filter (λ (o) (not (equal? (car o) (cadr x)))) opts) (list (cons (cadr x) s))) memo))
-																					((lib (lib-id (cadr x)))
-																						(lets ((more memo (walk (lib-id (cadr x)) (cons s stack) memo)))
-																							(cons (fold (λ (opts o) (if (assoc (car o) opts) opts (append opts (list o)))) opts more) memo)))
-																					(else om))))
-																		(cons '() memo) (fact-options (lib s)))))
-																(values (car om) (put memo s (car om)))))))))
-											memo))
-									empty ordered))
-							(unknown? (λ (s) (memq 'unknown (fact-options (lib s)))))
-							# the options the programs run every unit with, each different set once: each key
-							# and where it comes from (those of the units when there are no programs). A step
-							# it cannot tell may change any of them: what every library that reaches 1 does
-							# to its F's options
-							(options
-								(list
-									(fold (λ (out x) (if (or (null? x) (member x out)) out (append out (list x)))) '()
-										(map (λ (s) (map (λ (o) (list (car o) (symbol->string (cdr o)) (closure-texts (cdr o)))) (get effective s '())))
-											(filter lib (if (null? root-ids) ids root-ids))))
-									(map (λ (s) (list (symbol->string s) (fact-options (lib s)) (and (unknown? s) (closure-texts s))))
-										(filter (λ (s) (ff-fold (λ (y d _) (or y (unknown? d))) #f (get reach s empty))) ordered))))
-							(build (key-of (list "ya-elab build 3" (image-hash) sources check options)))
+							(build (key-of (list "ya-elab build 4" (image-hash) sources check)))
 							# the BLAKE3 of a frozen file, its path from the proof file's directory, root,
 							# as file.scm reads it
 							(frozen-hash
@@ -557,7 +443,7 @@
 							(keys (fold
 									(λ (keys s)
 										(if (fact-unit (lib s))
-											(put keys s (digest (list "ya-elab unit 3" build (symbol->string s) (map (λ (d) (get contents d #f)) (closure s)))))
+											(put keys s (digest (list "ya-elab unit 4" build (symbol->string s) (map (λ (d) (get contents d #f)) (closure s)))))
 											keys))
 									empty (if check ids '())))
 							(unit-key (λ (s) (and (fact-unit (lib s)) (get keys s #f))))
@@ -595,7 +481,7 @@
 												(loop (append (if l (map car (filter (λ (d) (not (cdr d))) (deps (car todo)))) '()) (cdr todo)) (put whole (car todo) #t)))))))
 							# the cut hits as their F's items, as file values have them, all in 1 tree: id →
 							# (ITEMS . EXTERNALS), the items shared, the F of another library (external ID),
-							# EXTERNALS those ids in the order their options merge, each once. Its library then
+							# EXTERNALS those ids in the order the items have them, each once. Its library then
 							# imports only those
 							(trees (fold
 									(λ (trees s)

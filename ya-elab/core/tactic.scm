@@ -11,6 +11,7 @@
 #   assigned      goal id → proof node
 #   haves         hypothesis name → the goal id proving it
 #   msorts named mnames   metavariable term → sort; ?x → its metavariable; index → ?x
+#   mterms        index → metavariable term
 #   trace         tactic frames, innermost first
 #   extra         refine-extra-args, or #false
 #   steps0        the store's unification steps when the declaration began
@@ -25,7 +26,7 @@
 	(import (owl toplevel) (ya store) (mm0 env) (mm0 lex) (mm0 math)
 		(core error) (core context) (core conv) (core replay))
 	(export
-		start-state state-get state-put
+		start-state lisp-state state-get state-put parse-formula elab-term have-term proof-metas
 		result-ok? result-value result-state ok fail
 		tac-return tac-bind tac-then tac-orelse tac-fail
 		focus traced get-goals have refine by metas-to-dummies
@@ -67,6 +68,16 @@
 						(cons 'msorts empty) (cons 'named empty) (cons 'mnames empty)
 						(cons 'trace '()) (cons 'extra extra) (cons 'steps0 steps0)
 						(cons 'proof #f) (cons 'goal cterm) (cons 'dummies '())))))
+
+		# a state with no declaration and no goals, for Lisp a file runs between declarations
+		(define (lisp-state S st ctx file)
+			(list->ff
+				(list
+					(cons 'S S) (cons 'st st) (cons 'ctx ctx) (cons 'decl #f) (cons 'file file) (cons 'line #f)
+					(cons 'names '()) (cons 'vars empty) (cons 'hyps '()) (cons 'goals '()) (cons 'pending '()) (cons 'next 1)
+					(cons 'assigned empty) (cons 'haves empty) (cons 'msorts empty) (cons 'named empty) (cons 'mnames empty)
+					(cons 'trace '()) (cons 'extra #f) (cons 'steps0 (car ((store-stats S) st)))
+					(cons 'proof #f) (cons 'goal #f) (cons 'dummies '()))))
 
 		# term t resolved, as an S-expression
 		(define (term-sexp s t)
@@ -162,7 +173,7 @@
 		(define (new-meta s sort name)
 			(lets ((S (state-get s 'S)) (m st ((store-fresh S) (state-get s 'st)))
 					(i (lets ((k x as ((store-view S) st m))) x))
-					(s (pipe (with-st s st) (put 'msorts (put (state-get s 'msorts) m sort)))))
+					(s (pipe (with-st s st) (put 'msorts (put (state-get s 'msorts) m sort)) (put 'mterms (put (or (state-get s 'mterms) empty) i m)))))
 				(values m
 					(if name
 						(pipe s
@@ -189,10 +200,9 @@
 				(let ((x (string->symbol (string-append "aux" (number->string n 10)))))
 					(if (get (state-get s 'vars) x #f) (loop (+ n 1)) x))))
 
-		# every metavariable the proof so far mentions and the store has not bound becomes a new
-		# dummy auxN of its sort, in the order they were made (MM1's fresh): ok, or fail when a sort is
-		# not known
-		(define (metas-to-dummies s)
+		# the metavariables the proof so far mentions and the store has not bound, in the order they
+		# were made: ((META . SORT) ...), SORT #false when not known
+		(define (proof-metas s)
 			(define S (state-get s 'S))
 			(define ctx (state-get s 'ctx))
 			(define env (env-of s))
@@ -221,7 +231,14 @@
 					((conv) (node (cadddr n) (term (caddr n) #f (term (cadr n) #f acc s) s)))
 					((hyp) (let ((id (get (state-get s 'haves) (cadr n) #f))) (if id (node (list 'goal id) acc) acc)))
 					(else acc)))
-			(let loop ((ms (map cdr (sort (λ (a b) (< (car a) (car b))) (ff->list (car (node (list 'goal 0) (cons empty empty))))))) (s s))
+			(map cdr (sort (λ (a b) (< (car a) (car b))) (ff->list (car (node (list 'goal 0) (cons empty empty)))))))
+
+		# every metavariable the proof so far mentions and the store has not bound becomes a new
+		# dummy auxN of its sort, in the order they were made (MM1's fresh): ok, or fail when a sort is
+		# not known
+		(define (metas-to-dummies s)
+			(define S (state-get s 'S))
+			(let loop ((ms (proof-metas s)) (s s))
 				(cond
 					((null? ms) (ok #t s))
 					((not (cdr (car ms))) (fail-at s 'unsolved "a metavariable of an unknown sort is left" #f))
@@ -296,10 +313,8 @@
 										(ff-fold (λ (ff name bt) (put ff name (cdr bt))) empty (state-get s 'vars)))))
 							(ok t (with-st s st))))))
 			(cond
-				((eq? pre '_)
-					(if bound
-						(fail-at s 'sort "a bound variable cannot be a hole" path)
-						(lets ((m s (new-meta s sort #f))) (ok m s))))
+				# a hole at a bound position, as in MM1, must become a bound variable by the end
+				((eq? pre '_) (lets ((m s (new-meta s sort #f))) (ok m s)))
 				((named-symbol? pre)
 					(let ((m (get (state-get s 'named) pre #f)))
 						(cond
@@ -542,6 +557,21 @@
 									(put 'goals goals))))
 						r))))
 
+		# prove store term t with m on it as the only goal, then go on with it as hypothesis name
+		(define (have-term name t m)
+			(λ (s)
+				(lets ((id (state-get s 'next))
+						(goals (state-get s 'goals))
+						(r2 (m (pipe s (put 'next (+ id 1)) (put 'goals (list (list id name t '())))))))
+					(if (not (result-ok? r2))
+						r2
+						(let ((s2 (result-state r2)))
+							(ok #t
+								(pipe s2
+									(put 'goals (append (state-get s2 'goals) goals))
+									(put 'hyps (append (state-get s2 'hyps) (list (cons name t))))
+									(put 'haves (put (state-get s2 'haves) name id)))))))))
+
 		# prove stmt, a math string, with m on it as the only goal, then go on with it as hypothesis name
 		(define (have name stmt m)
 			(traced (list 'have name stmt)
@@ -552,18 +582,8 @@
 							((string? (cdr r)) (fail-at s (car r) (cdr r) #f))
 							(else (lets ((s (formula-dummies s (caddr r)))
 									(vars (ff-fold (λ (ff name bt) (put ff name (cdr bt))) empty (state-get s 'vars)))
-									(t st (build (state-get s 'S) (state-get s 'st) (state-get s 'ctx) (car r) vars))
-									(id (state-get s 'next))
-									(goals (state-get s 'goals))
-									(r2 (m (pipe (with-st s st) (put 'next (+ id 1)) (put 'goals (list (list id name t '())))))))
-								(if (not (result-ok? r2))
-									r2
-									(let ((s2 (result-state r2)))
-										(ok #t
-											(pipe s2
-												(put 'goals (append (state-get s2 'goals) goals))
-												(put 'hyps (append (state-get s2 'hyps) (list (cons name t))))
-												(put 'haves (put (state-get s2 'haves) name id)))))))))))))
+									(t st (build (state-get s 'S) (state-get s 'st) (state-get s 'ctx) (car r) vars)))
+								((have-term name t m) (with-st s st)))))))))
 
 		# --The proof
 

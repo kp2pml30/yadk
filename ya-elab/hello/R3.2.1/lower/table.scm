@@ -5,13 +5,32 @@
 		(core mm1)
 		(prefix (only (hello R3.2.1 lower list) F) R3.2.1/lower/list:)
 		(only (hello R3.3.1 writer writer) wrW_growN))
-	(export F lwT_t5 lwT_t3 lwT_nm lwT_nats lwT_lt5s lwT_row lwT_seg lwT_phase lwT_graph lwT_p5 lwT_p3 lwT_rowEq lwT_nsys lwT_ysys lwT_okRow)
+	(export F lwT_t5 lwT_t5%m lwT_t3 lwT_t3%m lwT_nm lwT_nats lwT_lt5s lwT_row lwT_seg lwT_seg%m lwT_phase lwT_graph lwT_p5 lwT_p3 lwT_rowEq lwT_nsys lwT_ysys lwT_okRow)
 	(begin
 		(define F (unit "R3.2.1/lower/table.mm1"))
 		(import-unit F R3.2.1/lower/list:F)
 		# The lowered instruction table
 		(define (lwT_t5 op f) (list op (list op (list op (f 0) (f 1)) (list op (f 2) (f 3))) (f 4)))
+		(define (lwT_t5%m op f)
+			(mm1-lazy
+				(tac-bind
+					(tac-bind
+						(tac-bind (mm1-call f 0)
+							(lambda (%v1)
+								(tac-bind (mm1-call f 1) (lambda (%v2) (tac-return (list op %v1 %v2))))))
+						(lambda (%v5)
+							(tac-bind
+								(tac-bind (mm1-call f 2) (lambda (%v3) (tac-bind (mm1-call f 3) (lambda (%v4) (tac-return (list op %v3 %v4))))))
+								(lambda (%v6) (tac-return (list op %v5 %v6))))))
+					(lambda (%v7) (tac-bind (mm1-call f 4) (lambda (%v8) (tac-return (list op %v7 %v8))))))))
 		(define (lwT_t3 op f) (list op (list op (f 0) (f 1)) (f 2)))
+		(define (lwT_t3%m op f)
+			(mm1-lazy
+				(tac-bind
+					(tac-bind (mm1-call f 0)
+						(lambda (%v9)
+							(tac-bind (mm1-call f 1) (lambda (%v10) (tac-return (list op %v9 %v10))))))
+					(lambda (%v11) (tac-bind (mm1-call f 2) (lambda (%v12) (tac-return (list op %v11 %v12))))))))
 		(define (lwT_nm p i j) (string->symbol (string-append p (mm1-string i) (mm1-string j))))
 		(define lwT_nats '(pZeroNat tu1 tu2 (gd1 tu1) tu4))
 		(define lwT_lt5s '(lwT_l0 lwT_l1 lwT_l2 lwA_lt35 lwT_l4))
@@ -92,6 +111,11 @@
 					`(sylc absurd (La1i ,(lwT_nm "lwT_ne" j i))
 						(mEqTrd (opsSym (Lsyl anll anr)) (Lsyl anll anl))))))
 		(define (lwT_seg tr) (tr 'eori (lambda (i) (tr 'eord (lambda (j) (list 'exp (lwT_row i j)))))))
+		(define (lwT_seg%m tr)
+			(mm1-lazy
+				(mm1-call tr 'eori
+					(mm1-efn
+						(lambda (i) (mm1-lazy (mm1-call tr 'eord (lambda (j) (list 'exp (lwT_row i j))))))))))
 		(define (lwT_phase i)
 			`(iand (mpbird (Lsyl bNatCong anll) (La1i ,(mm1-nth i lwT_nats)))
 				(mpbird (Lsyl word_ltCongL anll) (La1i ,(mm1-nth i lwT_lt5s)))))
@@ -168,28 +192,30 @@
 					(Lsyl bEqSet1 anl)
 					(lwT_insCong (La1i mEqId) (La1i mEqId) (La1i mEqId) (La1i mEqId) (Lsyl (bi2i mSetEq) anr)))))
 		(define (lwT_graph gr s2 s3 et ev ef pick)
-			(fresh
-				`(ibid
-					(exp
-						(!! quote_use4 j q v f (Lsyl (bi1i ,gr) anr)
-							(Lsyl ,pick
-								(Lmpd anrr (Lmpd anrl (sylc lwT_out (Lsyl anll anll) (Lsyl anlr anll)))))))
-					(exp
-						(Lsyl (bi2i ,gr)
-							(lwT_ex (Lsyl lwT_natSet (Lsyl anll (Lsyl lwT_insSeg (Lsyl anll anl))))
-								(lwT_ex (Lsyl lwT_natSet (Lsyl anlr (Lsyl lwT_insSeg (Lsyl anll anll)))) (lwT_ex ,s2 (lwT_ex ,s3 (lwT_in (Lsyl anll an5l) (Lsyl anlr an5l) an3lr anllr ,et ,ev ,ef))))))))))
+			(mm1-lazy
+				(fresh
+					`(ibid
+						(exp
+							(!! quote_use4 j q v f (Lsyl (bi1i ,gr) anr)
+								(Lsyl ,pick (Lmpd anrr (Lmpd anrl (sylc lwT_out (Lsyl anll anll) (Lsyl anlr anll)))))))
+						(exp
+							(Lsyl (bi2i ,gr)
+								(lwT_ex (Lsyl lwT_natSet (Lsyl anll (Lsyl lwT_insSeg (Lsyl anll anl)))) (lwT_ex (Lsyl lwT_natSet (Lsyl anlr (Lsyl lwT_insSeg (Lsyl anll anll)))) (lwT_ex ,s2 (lwT_ex ,s3 (lwT_in (Lsyl anll an5l) (Lsyl anlr an5l) an3lr anllr ,et ,ev ,ef)))))))))))
 		(theorem F lwT_bT ((G L X J Q T V F class) (i b set))
 			#"(lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) -> (bytes_at (lw_T G L X) i b <-> b = T)"
-			(lwT_graph 'lwT_gT '(Lsyl anlr (Lsyl anr an3l)) '(Lsyl anr (Lsyl anr an4l)) 'an4lr 'anlr 'anr
-				'(Lsyl anll anr)))
+			(mm1-proof
+				(lwT_graph 'lwT_gT '(Lsyl anlr (Lsyl anr an3l)) '(Lsyl anr (Lsyl anr an4l)) 'an4lr 'anlr 'anr
+					'(Lsyl anll anr))))
 		(theorem F lwT_bV ((G L X J Q T V F class) (i b set))
 			#"(lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) -> (bytes_at (lw_V G L X) i b <-> b = V)"
-			(lwT_graph 'lwT_gV '(Lsyl anll (Lsyl anr an3l)) '(Lsyl anr (Lsyl anr an4l)) 'anlr 'an4lr 'anr
-				'(Lsyl anlr anr)))
+			(mm1-proof
+				(lwT_graph 'lwT_gV '(Lsyl anll (Lsyl anr an3l)) '(Lsyl anr (Lsyl anr an4l)) 'anlr 'an4lr 'anr
+					'(Lsyl anlr anr))))
 		(theorem F lwT_bF ((G L X J Q T V F class) (i b set))
 			#"(lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) -> (bytes_at (lw_F G L X) i b <-> b = F)"
-			(lwT_graph 'lwT_gF '(Lsyl anll (Lsyl anr an3l)) '(Lsyl anlr (Lsyl anr an4l)) 'anlr 'anr 'an4lr
-				'anrr))
+			(mm1-proof
+				(lwT_graph 'lwT_gF '(Lsyl anll (Lsyl anr an3l)) '(Lsyl anlr (Lsyl anr an4l)) 'anlr 'anr 'an4lr
+					'anrr)))
 		(theorem F lwT_xT ((G L X J Q T V F class) (i set))
 			#"(lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) -> x_at (lw_T G L X) i = T"
 			(fresh '(lwT_atEq lwT_bT (Lsyl anll anr))))
@@ -201,12 +227,12 @@
 			(fresh '(lwT_atEq lwT_bF (Lsyl anr anr))))
 		(theorem F lw_tableAt ((G L X J Q T V F class))
 			#"lw_ins G L X J Q T V F -> pNat Q -> quote_isSet T -> quote_isSet V -> quote_isSet F -> (x_at (lw_T G L X) (lw_idx J Q) = T /\ x_at (lw_V G L X) (lw_idx J Q) = V) /\ x_at (lw_F G L X) (lw_idx J Q) = F"
-			(let* ((pb '(iand (iand (anwl an4l) anrr) (iand (iand (anwl anllr) (anwl anlr)) (anwl anr)))))
-				(fresh
-					`(exp
-						(exp
+			(mm1-proof
+				(let* ((pb '(iand (iand (anwl an4l) anrr) (iand (iand (anwl anllr) (anwl anlr)) (anwl anr)))))
+					(fresh
+						`(exp
 							(exp
-								(exp (!! opsUseNat i (sylc lw_idxNat (Lsyl anll (Lsyl lwT_insSeg an4l)) an3lr) (iand (iand (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xT ,pb)) (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xV ,pb))) (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xF ,pb)))))))))))
+								(exp (exp (!! opsUseNat i (sylc lw_idxNat (Lsyl anll (Lsyl lwT_insSeg an4l)) an3lr) (iand (iand (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xT ,pb)) (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xV ,pb))) (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xF ,pb))))))))))))
 		(theorem F lwT_nNat ((L class)) #"pNat (lw_N L)"
 			'(ax_mp (gd1 tu1) @ ax_mp lwA_lenNat lw_idxNat))
 		(theorem F lwT_ripNat ((G L X class)) #"pNat (lw_rip G L X (lw_N L))"
@@ -319,17 +345,17 @@
 					(iand (iand (mpbird (Lsyl bNatCong ,xV) nv) imm)
 						(exp (iand (mEqTrd (anwl ,xV) (Lsyl anl ,s)) (mEqTrd (anwl ,xF) (Lsyl anr ,s))))))))
 		(define (lwT_p5 i x)
-			(let ((%m0 i))
-				(cond ((equal? %m0 0) (list 'orld (list 'orld (list 'orld x))))
-					((equal? %m0 1) (list 'orld (list 'orld (list 'orrd x))))
-					((equal? %m0 2) (list 'orld (list 'orrd (list 'orld x))))
-					((equal? %m0 3) (list 'orld (list 'orrd (list 'orrd x)))) ((equal? %m0 4) (list 'orrd x))
-					(else (error "match: no arm matches" %m0)))))
+			(let ((%m12 i))
+				(cond ((equal? %m12 0) (list 'orld (list 'orld (list 'orld x))))
+					((equal? %m12 1) (list 'orld (list 'orld (list 'orrd x))))
+					((equal? %m12 2) (list 'orld (list 'orrd (list 'orld x))))
+					((equal? %m12 3) (list 'orld (list 'orrd (list 'orrd x))))
+					((equal? %m12 4) (list 'orrd x)) (else (error "match: no arm matches" %m12)))))
 		(define (lwT_p3 i x)
-			(let ((%m1 i))
-				(cond ((equal? %m1 0) (list 'orld (list 'orld x)))
-					((equal? %m1 1) (list 'orld (list 'orrd x))) ((equal? %m1 2) (list 'orrd x))
-					(else (error "match: no arm matches" %m1)))))
+			(let ((%m13 i))
+				(cond ((equal? %m13 0) (list 'orld (list 'orld x)))
+					((equal? %m13 1) (list 'orld (list 'orrd x))) ((equal? %m13 2) (list 'orrd x))
+					(else (error "match: no arm matches" %m13)))))
 		(define lwT_rowEq '(iand (iand anr (La1i mEqId)) (iand (La1i mEqId) (La1i mEqId))))
 		(define (lwT_nsys ne) (list 'La1i (list 'ax_mp ne 'absurd)))
 		(define lwT_ysys '(La1i (La1i (iani mEqId mEqId))))
@@ -352,8 +378,8 @@
 				(list 'Lmpd '(sylc lw_lt5 nq lq)
 					(lwT_t5 'eord
 						(lambda (i)
-							(let ((%m2 i))
-								(cond ((equal? %m2 0) (lwT_okRow (ins 0) '(La1i lwT_tagRax) '(La1i lwT_flZ) '(La1i tu1) '(La1i lwT_w1) #false (lwT_nsys 'lwT_neRax))) ((equal? %m2 1) (lwT_okRow (ins 1) '(La1i lwT_tagRdi) '(La1i lwT_flZ) '(La1i tu1) '(La1i lwT_w1) #false (lwT_nsys 'lwT_neRdi))) ((equal? %m2 2) (lwT_okRow (ins 2) '(La1i lwT_tagRsi) '(La1i lwT_flO) '(mpbird (Lsyl bNatCong (anwl eo)) (anwl na)) '(mpbird (Lsyl word_ltCongL (Lsyl Taddeq1 (anwl eo))) (anwl ba)) #true (lwT_nsys 'lwT_neRsi))) ((equal? %m2 3) (lwT_okRow (ins 3) '(La1i lwT_tagRdx) '(La1i lwT_flZ) '(mpbird (Lsyl bNatCong (anwl ec)) (anwl nn)) '(mpbird (Lsyl word_ltCongL (anwl ec)) (anwl bn)) #false (lwT_nsys 'lwT_neRdx))) ((equal? %m2 4) (lwT_okRow (ins 4) '(La1i lwT_tagSys) '(La1i lwT_flZ) '(La1i pZeroNat) '(La1i lwT_w0) #false lwT_ysys)) (else (error "match: no arm matches" %m2)))))))))
+							(let ((%m14 i))
+								(cond ((equal? %m14 0) (lwT_okRow (ins 0) '(La1i lwT_tagRax) '(La1i lwT_flZ) '(La1i tu1) '(La1i lwT_w1) #false (lwT_nsys 'lwT_neRax))) ((equal? %m14 1) (lwT_okRow (ins 1) '(La1i lwT_tagRdi) '(La1i lwT_flZ) '(La1i tu1) '(La1i lwT_w1) #false (lwT_nsys 'lwT_neRdi))) ((equal? %m14 2) (lwT_okRow (ins 2) '(La1i lwT_tagRsi) '(La1i lwT_flO) '(mpbird (Lsyl bNatCong (anwl eo)) (anwl na)) '(mpbird (Lsyl word_ltCongL (Lsyl Taddeq1 (anwl eo))) (anwl ba)) #true (lwT_nsys 'lwT_neRsi))) ((equal? %m14 3) (lwT_okRow (ins 3) '(La1i lwT_tagRdx) '(La1i lwT_flZ) '(mpbird (Lsyl bNatCong (anwl ec)) (anwl nn)) '(mpbird (Lsyl word_ltCongL (anwl ec)) (anwl bn)) #false (lwT_nsys 'lwT_neRdx))) ((equal? %m14 4) (lwT_okRow (ins 4) '(La1i lwT_tagSys) '(La1i lwT_flZ) '(La1i pZeroNat) '(La1i lwT_w0) #false lwT_ysys)) (else (error "match: no arm matches" %m14)))))))))
 		(theorem F lwT_okB
 			((P wff) (G L X J Q B class) (ej #"P -> J = lw_len L") (nq #"P -> pNat Q")
 				(lq #"P -> paLT Q (Tb1 u1)") (eb #"P -> lw_bit G X = B") (nb #"P -> pNat B")
@@ -363,8 +389,8 @@
 				(list 'Lmpd '(sylc lw_lt3 nq lq)
 					(lwT_t3 'eord
 						(lambda (i)
-							(let ((%m3 i))
-								(cond ((equal? %m3 0) (lwT_okRow (ins 0) '(La1i lwT_tagRax) '(La1i lwT_flZ) '(La1i lwT_exitNat) '(La1i lwT_wExit) #false (lwT_nsys 'lwT_neRax))) ((equal? %m3 1) (lwT_okRow (ins 1) '(La1i lwT_tagRdi) '(La1i lwT_flZ) '(mpbird (Lsyl bNatCong (anwl eb)) (anwl nb)) '(mpbird (Lsyl word_ltCongL (anwl eb)) (anwl bb)) #false (lwT_nsys 'lwT_neRdi))) ((equal? %m3 2) (lwT_okRow (ins 2) '(La1i lwT_tagSys) '(La1i lwT_flZ) '(La1i pZeroNat) '(La1i lwT_w0) #false lwT_ysys)) (else (error "match: no arm matches" %m3)))))))))
+							(let ((%m15 i))
+								(cond ((equal? %m15 0) (lwT_okRow (ins 0) '(La1i lwT_tagRax) '(La1i lwT_flZ) '(La1i lwT_exitNat) '(La1i lwT_wExit) #false (lwT_nsys 'lwT_neRax))) ((equal? %m15 1) (lwT_okRow (ins 1) '(La1i lwT_tagRdi) '(La1i lwT_flZ) '(mpbird (Lsyl bNatCong (anwl eb)) (anwl nb)) '(mpbird (Lsyl word_ltCongL (anwl eb)) (anwl bb)) #false (lwT_nsys 'lwT_neRdi))) ((equal? %m15 2) (lwT_okRow (ins 2) '(La1i lwT_tagSys) '(La1i lwT_flZ) '(La1i pZeroNat) '(La1i lwT_w0) #false lwT_ysys)) (else (error "match: no arm matches" %m15)))))))))
 		(theorem F lwT_leTr
 			((G wff) (A B C class) (na #"G -> pNat A") (l1 #"G -> word_le A B") (l2 #"G -> word_le B C"))
 			#"G -> word_le A C"
@@ -388,33 +414,30 @@
 			((P wff) (G L X D class) (a n set) (span #"P -> quote_span D a n")
 				(sz #"P -> paLT (wr_size (lw_T G L X) (lw_N L) D) (ms u80000000)") (na #"P -> pNat a"))
 			#"P -> paLT (pAdd a (lw_rip G L X (lw_N L))) word_mod64"
-			(let*
-				((nk '(Lsyl xSqNat (Lsyl anll anr))) (nO '(La1i (ax_mp lwT_nNat wr_offNat)))
-					(nE '(La1i x_elf78Nat)) (nU '(La1i tu400000)) (nB '(La1i lwT_ripNat)) (nA '(anwl na))
-					(nn '(Lsyl anl (Lsyl anr (anwl span)))) (nS '(La1i (ax_mp lwT_nNat wr_sizeNat))))
-				(let* ((nan `(sylc pAddNat ,nA ,nn)))
-					(let*
-						((lank
-								`(Lmpd (Lsyl anr anr) (eord (exp (word_leI (La1i pZeroNat) (mEqTrd (Dadd02 (anwl ,nan)) anr))) (exp (word_ltLe (anwl ,nan) anr))))))
-						(let* ((lak `(lwT_leTr ,nA (word_leI ,nn (La1i mEqId)) ,lank)))
-							(let*
-								((le `(!! opsUse d ,lak (word_leI (Lsyl indNatCv anrl) (mEqTrd (Daddrass (anwl ,nA) (anwl ,nB) (Lsyl indNatCv anrl)) (mEqTrd (Lsyl Taddeq1 anrr) (mEqTrd (Daddcom (anwl ,nk) (anwl ,nB)) (mEqTrd (Daddass (anwl ,nU) (sylc pAddNat (anwl ,nE) (anwl ,nO)) (anwl ,nk)) (mEqTrd (Lsyl Taddeq2 (Daddass (anwl ,nE) (anwl ,nO) (anwl ,nk))) (Lsyl Taddeq2 (Lsyl Taddeq2 (Lsyl Taddeq2 (opsSym (Lsyl x_seqLength (anwl (Lsyl anll anr))))))))))))))) (lt `(lwA_syl3 ordTrans (sylc pAddNat ,nU ,nS) (lwA_syl3 wrW_ltAddL ,nS ,nU (anwl sz)) (La1i lwT_wBig))))
-								(fresh `(!! opsUse k (Lsyl anl span) (lwT_leLt (sylc pAddNat ,nA ,nB) ,le ,lt)))))))))
+			(mm1-proof
+				(let*
+					((nk '(Lsyl xSqNat (Lsyl anll anr))) (nO '(La1i (ax_mp lwT_nNat wr_offNat)))
+						(nE '(La1i x_elf78Nat)) (nU '(La1i tu400000)) (nB '(La1i lwT_ripNat)) (nA '(anwl na))
+						(nn '(Lsyl anl (Lsyl anr (anwl span)))) (nS '(La1i (ax_mp lwT_nNat wr_sizeNat))))
+					(let* ((nan `(sylc pAddNat ,nA ,nn)))
+						(let*
+							((lank `(Lmpd (Lsyl anr anr) (eord (exp (word_leI (La1i pZeroNat) (mEqTrd (Dadd02 (anwl ,nan)) anr))) (exp (word_ltLe (anwl ,nan) anr))))))
+							(let* ((lak `(lwT_leTr ,nA (word_leI ,nn (La1i mEqId)) ,lank)))
+								(let* ((le `(!! opsUse d ,lak (word_leI (Lsyl indNatCv anrl) (mEqTrd (Daddrass (anwl ,nA) (anwl ,nB) (Lsyl indNatCv anrl)) (mEqTrd (Lsyl Taddeq1 anrr) (mEqTrd (Daddcom (anwl ,nk) (anwl ,nB)) (mEqTrd (Daddass (anwl ,nU) (sylc pAddNat (anwl ,nE) (anwl ,nO)) (anwl ,nk)) (mEqTrd (Lsyl Taddeq2 (Daddass (anwl ,nE) (anwl ,nO) (anwl ,nk))) (Lsyl Taddeq2 (Lsyl Taddeq2 (Lsyl Taddeq2 (opsSym (Lsyl x_seqLength (anwl (Lsyl anll anr))))))))))))))) (lt `(lwA_syl3 ordTrans (sylc pAddNat ,nU ,nS) (lwA_syl3 wrW_ltAddL ,nS ,nU (anwl sz)) (La1i lwT_wBig)))) (fresh `(!! opsUse k (Lsyl anl span) (lwT_leLt (sylc pAddNat ,nA ,nB) ,le ,lt))))))))))
 		(theorem F lwT_segNat ((L class) (j q set)) #"lw_seg L j q -> pNat j"
 			'(eori (Lsyl anl anl) (mpbird (Lsyl bNatCong anl) (La1i lwA_lenNat))))
 		(theorem F lwT_okSeg ((M D G L X class) (j q set))
 			#"lw_ok M D G L X -> finiteNat j -> lw_seg L j q -> wr_insOk (lw_T G L X) (lw_V G L X) (lw_F G L X) (lw_N L) (lw_idx j q)"
-			(let*
-				((acc '(Lsyl anl (Lsyl anll anl))) (fj '(Lsyl anlr anl)) (lt '(Lsyl anlr anr))
-					(va '(Lsyl anrl (Lsyl anl anr))) (vn '(Lsyl anrr (Lsyl anl anr))))
+			(mm1-proof
 				(let*
-					((ca
-							`(!! opsUse l (lwA_syl3 lw_restExists ,acc ,fj (orrd ,lt))
-								(!! quote_use6 w r x y a n (Lmpd anr (lwA_syl3 lw_stmtAt (anwl ,acc) (anwl ,fj) (anwl ,lt))) (lwT_okA (anwll (Lsyl anll anr)) (anwll ,lt) (anwll (Lsyl anrl anr)) (anwll (Lsyl anrr anr)) (Lsyl anlr (Lsyl anr anr)) (Lsyl anrr anr) (Lsyl anl (Lsyl anl ,va)) (Lsyl anl (Lsyl anl ,vn)) (Lsyl anr (Lsyl quote_typedWord (Lsyl anl ,vn))) (lwT_relocBound (Lsyl anll (Lsyl anr anr)) (anwll (Lsyl anr (Lsyl anll anl))) (Lsyl anl (Lsyl anl ,va)))))))
-						(cb
-							`(!! opsUse b (Lsyl lw_bitVal ,acc)
-								(lwT_okB (anwl (Lsyl anl anr)) (anwl (Lsyl anrl anr)) (anwl (Lsyl anrr anr)) anrr (Lsyl anl (Lsyl anl anrl)) (Lsyl anr (Lsyl quote_typedWord (Lsyl anl anrl)))))))
-					(fresh `(exp (exp (Lmpd anr (eord (exp ,ca) (exp ,cb)))))))))
+					((acc '(Lsyl anl (Lsyl anll anl))) (fj '(Lsyl anlr anl)) (lt '(Lsyl anlr anr))
+						(va '(Lsyl anrl (Lsyl anl anr))) (vn '(Lsyl anrr (Lsyl anl anr))))
+					(let*
+						((ca
+								`(!! opsUse l (lwA_syl3 lw_restExists ,acc ,fj (orrd ,lt)) (!! quote_use6 w r x y a n (Lmpd anr (lwA_syl3 lw_stmtAt (anwl ,acc) (anwl ,fj) (anwl ,lt))) (lwT_okA (anwll (Lsyl anll anr)) (anwll ,lt) (anwll (Lsyl anrl anr)) (anwll (Lsyl anrr anr)) (Lsyl anlr (Lsyl anr anr)) (Lsyl anrr anr) (Lsyl anl (Lsyl anl ,va)) (Lsyl anl (Lsyl anl ,vn)) (Lsyl anr (Lsyl quote_typedWord (Lsyl anl ,vn))) (lwT_relocBound (Lsyl anll (Lsyl anr anr)) (anwll (Lsyl anr (Lsyl anll anl))) (Lsyl anl (Lsyl anl ,va)))))))
+							(cb
+								`(!! opsUse b (Lsyl lw_bitVal ,acc) (lwT_okB (anwl (Lsyl anl anr)) (anwl (Lsyl anrl anr)) (anwl (Lsyl anrr anr)) anrr (Lsyl anl (Lsyl anl anrl)) (Lsyl anr (Lsyl quote_typedWord (Lsyl anl anrl)))))))
+						(fresh `(exp (exp (Lmpd anr (eord (exp ,ca) (exp ,cb))))))))))
 		(theorem F lwT_nNz ((L class)) #"~ lw_N L = mz"
 			(let* ((n5 '(ax_mp lw_fiveNat (ax_mp lwA_lenNat pMulNat))))
 				`(mpbir (noteqi (Teqeq1 (ax_mp tu2 (ax_mp ,n5 pAddS))))

@@ -11,6 +11,7 @@
 //!     [--frozen MM1 MMU MM0]... [--explicit FILE] [--frozen-proof FILE] [--report FILE] [--names FILE]
 
 mod sx;
+mod tr;
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -29,6 +30,7 @@ use mm0_rs::elab::{ElabResult, ElaborateBuilder};
 use mm0_rs::{DeclKey, ElabOptions, FileRef, FrozenEnv, LinedString, Modifiers, Prec, Span, TermKind, Type};
 
 use sx::Sx;
+use tr::Tr;
 
 type Res<T> = Result<T, String>;
 
@@ -286,6 +288,16 @@ const BUILTINS: &[(&str, &str)] = &[
     ("->string", "mm1-string"),
     ("nth", "mm1-nth"),
     ("dummy!", "mm1-dummy"),
+    ("==", "equal?"),
+    ("error", "error"),
+    ("def?", "mm1-def?"),
+    ("ref?", "mm1-ref?"),
+    ("number?", "number?"),
+    ("string?", "string?"),
+    ("goal?", "mm1-goal?"),
+    ("copy-span", "mm1-copy-span"),
+    ("set-timeout", "mm1-set-timeout"),
+    ("set-stack-limit", "mm1-set-stack-limit"),
     ("refine", "refine"),
 ];
 
@@ -356,7 +368,104 @@ struct Globals {
     external: HashSet<String>,
     /// resolve's answers: imports share files, so the walk is memoized
     resolved: RefCell<HashMap<(PathBuf, String), Option<PathBuf>>>,
+    /// (file, global) → what its definition there is, as the effect analysis found it
+    kinds: RefCell<HashMap<(PathBuf, String), GKind>>,
 }
+
+/// how a function is called (ELABORATOR.md E12.4): eff, it returns a tactic; else it is pure while
+/// the functions it is given at the called positions are, and has a second form name%m that calls
+/// them as maybe effectful
+#[derive(Clone, Default, PartialEq, Debug)]
+struct Sig {
+    eff: bool,
+    called: BTreeSet<usize>,
+}
+
+/// a Lisp global as the effect analysis sees it
+#[derive(Clone, PartialEq, Debug)]
+enum GKind {
+    Fn(Sig),
+    /// a value a top-level form computes running effects: a static ref its step writes
+    Cell,
+    /// a pure value
+    Value,
+    /// a static ref of (ref! v) or (atom-map! ...): a builtin reads through it
+    Ref,
+}
+
+/// a translated expression: a value, or a tactic giving it
+#[derive(Clone, Debug)]
+enum Code {
+    P(Sx),
+    E(Sx),
+}
+
+impl Code {
+    fn is_e(&self) -> bool {
+        matches!(self, Code::E(_))
+    }
+
+    /// the tactic: a pure value returned, MM1's error as a tactic failure
+    fn tac(self) -> Sx {
+        match self {
+            Code::E(x) => x,
+            Code::P(Sx::List(xs, at)) if matches!(xs.first(), Some(Sx::Atom(h)) if h == "error") => {
+                Sx::List([vec![Sx::atom("mm1-error")], xs[1..].to_vec()].concat(), at)
+            }
+            Code::P(x) => Sx::list(vec![Sx::atom("tac-return"), x]),
+        }
+    }
+
+    fn pure(self) -> Option<Sx> {
+        match self {
+            Code::P(x) => Some(x),
+            Code::E(_) => None,
+        }
+    }
+}
+
+/// a Lisp variable in scope
+#[derive(Clone, Debug)]
+enum LK {
+    Val,
+    /// parameter idx of the function at depth owner of the function stack; dynamic: a function it
+    /// holds is called as maybe effectful (mm1-call)
+    Param { owner: usize, idx: usize, dynamic: bool },
+    /// a local function; eff: it returns a tactic
+    Fn { eff: bool },
+    /// a ref made by (ref! v) or (atom-map! ...) where it is bound: a builtin reads through it
+    Ref,
+}
+
+#[derive(Clone, Debug)]
+struct Local {
+    name: String,
+    kind: LK,
+}
+
+/// MM1 builtins that read or change hidden state, and the (core mm1) or (core file) functions
+/// returning tactics they become
+const EFF_BUILTINS: &[(&str, &str)] = &[
+    ("refine", "mm1-refine"),
+    ("get-decl", "mm1-get-decl"),
+    ("ref!", "mm1-ref!"),
+    ("get!", "mm1-get!"),
+    ("set!", "mm1-set!"),
+    ("atom-map!", "mm1-atom-map!"),
+    ("lookup", "mm1-lookup"),
+    ("insert!", "mm1-insert!"),
+    ("get-goals", "mm1-get-goals"),
+    ("set-goals", "mm1-set-goals"),
+    ("goal-type", "mm1-goal-type"),
+    ("infer-type", "mm1-infer-type"),
+    ("local-ctx", "mm1-local-ctx"),
+    ("get-mvars", "mm1-get-mvars"),
+    ("pp", "mm1-pp"),
+    ("have", "mm1-have"),
+];
+
+/// higher-order builtins: (MM1 name, pure form, effectful form, called position)
+const HIGHER: &[(&str, &str, &str, usize)] = &[("map", "map", "mm1-map", 0), ("apply", "apply", "mm1-apply", 0)];
 
 impl Globals {
     /// the file whose definition of name file sees, if any
@@ -470,24 +579,6 @@ fn norm_lisp(text: &[u8], e: &SExpr, quoted: bool, out: &mut String) {
     }
 }
 
-struct Tr<'a> {
-    text: &'a [u8],
-    /// the file translated
-    file: &'a Path,
-    globals: &'a Globals,
-    constructs: &'a mut BTreeMap<String, usize>,
-    /// Lisp globals used, from other files
-    used: BTreeSet<String>,
-    /// globals the current form refers to
-    refs: Vec<String>,
-    /// the global the current top-level def defines again: its body refers to the earlier one
-    rebound: Option<String>,
-    /// MM1's @ stays in quoted data only while this holds: data only refine reads
-    keep_at: bool,
-    /// gensym counter of match
-    fresh: usize,
-}
-
 fn formula_text(text: &[u8], sp: Span) -> Res<String> {
     let s = std::str::from_utf8(&text[sp.start..sp.end]).map_err(|e| e.to_string())?;
     let s = s.trim();
@@ -506,438 +597,11 @@ fn prec_atom(p: Prec) -> Sx {
     }
 }
 
-impl Tr<'_> {
-    fn count(&mut self, c: impl Into<String>) {
-        *self.constructs.entry(c.into()).or_default() += 1;
-    }
-
-    fn span(&self, sp: Span) -> &str {
-        std::str::from_utf8(&self.text[sp.start..sp.end]).unwrap_or("?")
-    }
-
-    fn atom_name(&self, e: &SExpr) -> Option<String> {
-        match e.k {
-            SExprKind::Atom(Atom::Ident) => Some(self.span(e.span).to_string()),
-            SExprKind::Atom(Atom::Quote) => Some("quote".into()),
-            SExprKind::Atom(Atom::Unquote) => Some("unquote".into()),
-            SExprKind::Atom(Atom::Nfx) => Some(":nfx".into()),
-            _ => None,
-        }
-    }
-
-    fn global(&mut self, name: &str) -> Sx {
-        if self.globals.resolve(self.file, name).is_some() {
-            if let Some(why) = self.globals.late_binding(self.file, name) {
-                self.count(format!("UNMAPPED late binding: {why}"));
-            }
-            self.used.insert(name.to_string());
-            self.refs.push(name.to_string());
-            self.count(format!("lisp global of a transpiled file {name}"));
-            return Sx::atom(ident(name));
-        }
-        if PORTED_DEFS.iter().any(|(n, _)| *n == name) || self.globals.external.contains(name) {
-            if PROVIDED.contains(&name) {
-                self.count(format!("ported lisp global {name}"));
-            } else {
-                self.count(format!("UNMAPPED lisp global, not ported {name}"));
-            }
-            return Sx::atom(name);
-        }
-        if let Some((_, to)) = BUILTINS.iter().find(|(from, _)| *from == name) {
-            self.count(format!("builtin {name}"));
-            return Sx::atom(*to);
-        }
-        self.count(format!("UNMAPPED name {name}"));
-        Sx::atom(name)
-    }
-
-    fn literal(&mut self, e: &SExpr) -> Option<Sx> {
-        Some(match &e.k {
-            SExprKind::Number(n) => Sx::atom(n.to_string()),
-            SExprKind::String(_) => Sx::atom(self.span(e.span)),
-            SExprKind::Bool(b) => Sx::atom(if *b { "#true" } else { "#false" }),
-            _ => return None,
-        })
-    }
-
-    fn is_curly(&self, e: &SExpr) -> bool {
-        self.text.get(e.span.start) == Some(&b'{')
-    }
-
-    /// e evaluated; locals are the Lisp variables in scope
-    fn eval(&mut self, e: &SExpr, locals: &mut Vec<String>) -> Res<Sx> {
-        if let Some(l) = self.literal(e) {
-            return Ok(l);
-        }
-        match &e.k {
-            SExprKind::Atom(Atom::Ident) => {
-                let name = self.span(e.span).to_string();
-                Ok(if locals.contains(&name) { Sx::atom(ident(&name)) } else { self.global(&name) })
-            }
-            SExprKind::List(es) if es.is_empty() => Ok(Sx::atom("'()")),
-            SExprKind::List(es) => {
-                if self.is_curly(e) {
-                    self.count("{x op y} infix");
-                }
-                let head = self.atom_name(&es[0]);
-                let local = |h: &str, locals: &Vec<String>| locals.iter().any(|l| l == h);
-                match head.as_deref() {
-                    Some("quote") if es.len() == 2 => self.quoted(&es[1], locals),
-                    // ,e outside a quote is e, as a theorem's `= ,(proof-generator ...)`
-                    Some("unquote") if es.len() == 2 => {
-                        self.count("unquote outside a quote");
-                        let keep = std::mem::replace(&mut self.keep_at, false);
-                        let x = self.eval(&es[1], locals);
-                        self.keep_at = keep;
-                        x
-                    }
-                    Some("def") => self.def(es, locals),
-                    Some("fn") if es.len() >= 3 => {
-                        self.count("fn");
-                        let n = locals.len();
-                        let formals = self.formals(&es[1], locals)?;
-                        let body = self.body(&es[2..], locals)?;
-                        locals.truncate(n);
-                        Ok(Sx::list([vec![Sx::atom("lambda"), formals], body].concat()))
-                    }
-                    Some(h @ ("let" | "letrec")) if es.len() >= 3 && !local(h, locals) => self.let_form(h, es, locals),
-                    Some("match") if es.len() >= 2 && !local("match", locals) => self.match_form(es, locals),
-                    Some(h) if FORMS.iter().any(|(f, _)| *f == h) && !local(h, locals) => {
-                        self.count(h.to_string());
-                        let to = FORMS.iter().find(|(f, _)| *f == h).map(|(_, t)| *t).unwrap_or(h);
-                        let mut xs = vec![Sx::atom(to)];
-                        for x in &es[1..] {
-                            xs.push(self.eval(x, locals)?);
-                        }
-                        Ok(Sx::list(xs))
-                    }
-                    Some(h @ ("unquote" | ":nfx" | "let" | "letrec" | "match" | "focus" | "have" | "set!" | "ref!"
-                    | "def!" | "mvar!" | "get-decl" | "get-mvars" | "get-goals" | "copy-span"))
-                        if !local(h, locals) =>
-                    {
-                        self.count(format!("UNMAPPED form {h}"));
-                        let mut xs = vec![Sx::atom(h)];
-                        for x in &es[1..] {
-                            xs.push(self.eval(x, locals)?);
-                        }
-                        Ok(Sx::list(xs))
-                    }
-                    _ => {
-                        let mut xs = vec![];
-                        for x in es {
-                            xs.push(self.eval(x, locals)?);
-                        }
-                        Ok(Sx::list(xs))
-                    }
-                }
-            }
-            SExprKind::Formula(f) => {
-                self.count("UNMAPPED formula evaluated as Lisp");
-                formula_text(self.text, f.0).map(Sx::Atom)
-            }
-            SExprKind::DocComment(_, x) => self.eval(x, locals),
-            _ => {
-                self.count("UNMAPPED expression");
-                Ok(Sx::atom(self.span(e.span)))
-            }
-        }
-    }
-
-    fn formals(&mut self, e: &SExpr, locals: &mut Vec<String>) -> Res<Sx> {
-        let name = |x: &SExpr, locals: &mut Vec<String>| -> Res<Sx> {
-            let n = self.atom_name(x).ok_or_else(|| format!("not a formal: {}", self.span(x.span)))?;
-            let x = Sx::atom(ident(&n));
-            locals.push(n);
-            Ok(x)
-        };
-        match &e.k {
-            SExprKind::List(xs) => Ok(Sx::list(xs.iter().map(|x| name(x, locals)).collect::<Res<_>>()?)),
-            SExprKind::DottedList(xs, tail) => {
-                let xs = xs.iter().map(|x| name(x, locals)).collect::<Res<_>>()?;
-                Ok(Sx::Dotted(xs, Box::new(name(tail, locals)?)))
-            }
-            _ => name(e, locals),
-        }
-    }
-
-    /// a body: its defs bind for what follows them
-    fn body(&mut self, es: &[SExpr], locals: &mut Vec<String>) -> Res<Vec<Sx>> {
-        es.iter().map(|x| self.eval(x, locals)).collect()
-    }
-
-    /// (def x v) or (def (f x ...) body ...); the name joins locals
-    fn def(&mut self, es: &[SExpr], locals: &mut Vec<String>) -> Res<Sx> {
-        self.count("def");
-        match &es.get(1).map(|e| &e.k) {
-            Some(SExprKind::List(sig) | SExprKind::DottedList(sig, _)) if !sig.is_empty() => {
-                let f = self.atom_name(&sig[0]).ok_or("a def without a name")?;
-                let rebinds = locals.is_empty() && self.rebound.as_ref() == Some(&f);
-                if !rebinds {
-                    locals.push(f.clone());
-                }
-                let n = locals.len();
-                let formals = match &es[1].k {
-                    SExprKind::List(_) => Sx::list(
-                        sig[1..].iter().map(|x| self.formals(x, locals)).collect::<Res<_>>()?,
-                    ),
-                    SExprKind::DottedList(_, tail) => Sx::Dotted(
-                        sig[1..].iter().map(|x| self.formals(x, locals)).collect::<Res<_>>()?,
-                        Box::new(self.formals(tail, locals)?),
-                    ),
-                    _ => unreachable!(),
-                };
-                let body = self.body(&es[2..], locals)?;
-                locals.truncate(n);
-                let sig = match formals {
-                    Sx::List(xs, _) => Sx::list([vec![Sx::atom(ident(&f))], xs].concat()),
-                    Sx::Dotted(xs, t) => Sx::Dotted([vec![Sx::atom(ident(&f))], xs].concat(), t),
-                    _ => unreachable!(),
-                };
-                Ok(Sx::list([vec![Sx::atom("define"), sig], body].concat()))
-            }
-            Some(_) if es.len() == 3 => {
-                let x = self.atom_name(&es[1]).ok_or("a def without a name")?;
-                let v = self.eval(&es[2], locals)?;
-                locals.push(x.clone());
-                Ok(Sx::list(vec![Sx::atom("define"), Sx::atom(ident(&x)), v]))
-            }
-            // (def x e ...): the value of the body e ..., whose defs are local to it
-            Some(_) if es.len() > 3 => {
-                self.count("def of a body");
-                let x = self.atom_name(&es[1]).ok_or("a def without a name")?;
-                let n = locals.len();
-                let body = self.body(&es[2..], locals)?;
-                locals.truncate(n);
-                locals.push(x.clone());
-                let thunk = Sx::list([vec![Sx::atom("lambda"), Sx::list(vec![])], body].concat());
-                Ok(Sx::list(vec![Sx::atom("define"), Sx::atom(ident(&x)), Sx::list(vec![thunk])]))
-            }
-            _ => Err(format!("a def that is not mapped: ({})", es.iter().map(|e| self.span(e.span)).collect::<Vec<_>>().join(" "))),
-        }
-    }
-
-    /// MM1's let binds in sequence (let*); letrec binds its names for every value
-    fn let_form(&mut self, head: &str, es: &[SExpr], locals: &mut Vec<String>) -> Res<Sx> {
-        self.count(head.to_string());
-        let SExprKind::List(binds) = &es[1].k else {
-            return Err(format!("{head} without a binding list: {}", self.span(es[0].span)));
-        };
-        let n = locals.len();
-        // a binding [x e ...] or, as MM1's def, [(f a ...) e ...] binding f to a function
-        let mut pairs = vec![];
-        for b in binds {
-            let bad = || format!("{head}: not a binding: {}", self.span(b.span));
-            let SExprKind::List(xv) = &b.k else { return Err(bad()) };
-            if xv.len() < 2 {
-                return Err(bad());
-            }
-            let (x, sig) = match &xv[0].k {
-                SExprKind::List(sig) | SExprKind::DottedList(sig, _) if !sig.is_empty() => (self.atom_name(&sig[0]), Some(&xv[0])),
-                _ => (self.atom_name(&xv[0]), None),
-            };
-            pairs.push((x.ok_or_else(bad)?, sig, &xv[1..]));
-        }
-        let mut out = vec![];
-        if head == "letrec" {
-            locals.extend(pairs.iter().map(|(x, ..)| x.clone()));
-        }
-        for (x, sig, body) in pairs {
-            let m = locals.len();
-            let formals = match sig.map(|s| &s.k) {
-                Some(SExprKind::List(s)) => {
-                    self.count("let binding a function");
-                    Some(Sx::list(s[1..].iter().map(|a| self.formals(a, locals)).collect::<Res<_>>()?))
-                }
-                Some(SExprKind::DottedList(s, tail)) => {
-                    self.count("let binding a function");
-                    let xs = s[1..].iter().map(|a| self.formals(a, locals)).collect::<Res<_>>()?;
-                    let tail = self.formals(tail, locals)?;
-                    Some(if s.len() == 1 { tail } else { Sx::Dotted(xs, Box::new(tail)) })
-                }
-                _ => None,
-            };
-            let v = match (formals, body) {
-                (None, [v]) => self.eval(v, locals)?,
-                (None, _) => Sx::list(vec![Sx::list([vec![Sx::atom("lambda"), Sx::list(vec![])], self.body(body, locals)?].concat())]),
-                (Some(f), _) => Sx::list([vec![Sx::atom("lambda"), f], self.body(body, locals)?].concat()),
-            };
-            locals.truncate(m);
-            if head == "let" {
-                locals.push(x.clone());
-            }
-            out.push(Sx::list(vec![Sx::atom(ident(&x)), v]));
-        }
-        let body = self.body(&es[2..], locals)?;
-        locals.truncate(n);
-        let to = if head == "let" { "let*" } else { "letrec" };
-        Ok(Sx::list([vec![Sx::atom(to), Sx::list(out)], body].concat()))
-    }
-
-    /// (match e [PAT BODY ...] ...) as a cond over the value; no arm matching is an error, as in MM1
-    fn match_form(&mut self, es: &[SExpr], locals: &mut Vec<String>) -> Res<Sx> {
-        self.count("match");
-        let v = format!("%m{}", self.fresh);
-        self.fresh += 1;
-        let e = self.eval(&es[1], locals)?;
-        let mut arms = vec![];
-        for arm in &es[2..] {
-            let SExprKind::List(xs) = &arm.k else {
-                return Err(format!("match: not an arm: {}", self.span(arm.span)));
-            };
-            if xs.is_empty() {
-                return Err("match: an empty arm".into());
-            }
-            let (mut tests, mut binds) = (vec![], vec![]);
-            self.pattern(&xs[0], Sx::atom(&v), &mut tests, &mut binds)?;
-            let n = locals.len();
-            locals.extend(binds.iter().map(|(x, _)| x.clone()));
-            let body = self.body(&xs[1..], locals)?;
-            locals.truncate(n);
-            let test = match tests.len() {
-                0 => Sx::atom("#true"),
-                1 => tests.pop().expect("1 test"),
-                _ => Sx::list([vec![Sx::atom("and")], tests].concat()),
-            };
-            let body = if binds.is_empty() {
-                body
-            } else {
-                let bs = binds.into_iter().map(|(x, acc)| Sx::list(vec![Sx::atom(ident(&x)), acc])).collect();
-                vec![Sx::list([vec![Sx::atom("let*"), Sx::list(bs)], body].concat())]
-            };
-            arms.push(Sx::list([vec![test], body].concat()));
-        }
-        arms.push(Sx::list(vec![
-            Sx::atom("else"),
-            Sx::list(vec![Sx::atom("error"), Sx::atom("\"match: no arm matches\""), Sx::atom(&v)]),
-        ]));
-        Ok(Sx::list(vec![
-            Sx::atom("let"),
-            Sx::list(vec![Sx::list(vec![Sx::atom(&v), e])]),
-            Sx::list([vec![Sx::atom("cond")], arms].concat()),
-        ]))
-    }
-
-    /// the tests and bindings of pattern p on the value at acc
-    fn pattern(&mut self, p: &SExpr, acc: Sx, tests: &mut Vec<Sx>, binds: &mut Vec<(String, Sx)>) -> Res<()> {
-        let call = |f: &str, xs: Vec<Sx>| Sx::list([vec![Sx::atom(f)], xs].concat());
-        if let Some(l) = self.literal(p) {
-            tests.push(call("equal?", vec![acc, l]));
-            return Ok(());
-        }
-        match &p.k {
-            SExprKind::Atom(Atom::Ident) => {
-                let x = self.span(p.span).to_string();
-                if x != "_" {
-                    binds.push((x, acc));
-                }
-                Ok(())
-            }
-            SExprKind::List(xs) if xs.len() == 2 && matches!(xs[0].k, SExprKind::Atom(Atom::Quote)) => {
-                let mut unquotes = false;
-                let d = self.data(&xs[1], &mut vec![], &mut unquotes)?;
-                if unquotes {
-                    return Err(format!("match: an unquote in a quoted pattern: {}", self.span(p.span)));
-                }
-                tests.push(call("equal?", vec![acc, Sx::Pre("'", Box::new(d))]));
-                Ok(())
-            }
-            SExprKind::List(xs) | SExprKind::DottedList(xs, _)
-                if xs.first().and_then(|h| self.atom_name(h)).is_some_and(|h| PATTERN_HEADS.contains(&h.as_str())) =>
-            {
-                self.count(format!("UNMAPPED match pattern {}", self.span(xs[0].span)));
-                Ok(())
-            }
-            SExprKind::List(xs) | SExprKind::DottedList(xs, _) => {
-                let mut acc = acc;
-                for x in xs {
-                    tests.push(call("pair?", vec![acc.clone()]));
-                    self.pattern(x, call("car", vec![acc.clone()]), tests, binds)?;
-                    acc = call("cdr", vec![acc]);
-                }
-                match &p.k {
-                    SExprKind::DottedList(_, tail) => self.pattern(tail, acc, tests, binds),
-                    _ => {
-                        tests.push(call("null?", vec![acc]));
-                        Ok(())
-                    }
-                }
-            }
-            _ => {
-                self.count(format!("UNMAPPED match pattern {}", self.span(p.span)));
-                Ok(())
-            }
-        }
-    }
-
-    /// 'e: MM1's quote is a quasiquote
-    fn quoted(&mut self, e: &SExpr, locals: &mut Vec<String>) -> Res<Sx> {
-        let mut unquotes = false;
-        let x = self.data(e, locals, &mut unquotes)?;
-        self.count(if unquotes { "quasiquote" } else { "quote" });
-        Ok(Sx::Pre(if unquotes { "`" } else { "'" }, Box::new(x)))
-    }
-
-    /// quoted data; a list written with MM1's @ is the nested list it reads as, and keeps the @ only
-    /// where refine alone reads the data (keep_at)
-    fn data(&mut self, e: &SExpr, locals: &mut Vec<String>, unquotes: &mut bool) -> Res<Sx> {
-        if let Some(l) = self.literal(e) {
-            return Ok(l);
-        }
-        match &e.k {
-            SExprKind::Atom(_) => Ok(Sx::atom(self.atom_name(e).expect("an atom"))),
-            SExprKind::List(es) if es.len() == 2 && matches!(es[0].k, SExprKind::Atom(Atom::Unquote)) => {
-                *unquotes = true;
-                self.count("unquote");
-                let keep = std::mem::replace(&mut self.keep_at, false);
-                let x = self.eval(&es[1], locals);
-                self.keep_at = keep;
-                Ok(Sx::Pre(",", Box::new(x?)))
-            }
-            SExprKind::List(es) if es.len() == 2 && matches!(es[0].k, SExprKind::Atom(Atom::Quote)) => {
-                self.count("quote inside a quote");
-                Ok(Sx::Pre("'", Box::new(self.data(&es[1], locals, unquotes)?)))
-            }
-            SExprKind::List(es) => {
-                let at = es.last().is_some_and(|l| {
-                    matches!(l.k, SExprKind::List(_)) && self.text.get(l.span.start) == Some(&b'@')
-                });
-                if at {
-                    self.count(if self.keep_at { "@ kept for refine" } else { "@ as the nested list" });
-                }
-                let xs = es.iter().map(|x| self.data(x, locals, unquotes)).collect::<Res<_>>()?;
-                Ok(Sx::List(xs, at && self.keep_at))
-            }
-            SExprKind::DottedList(es, tail) => {
-                let xs = es.iter().map(|x| self.data(x, locals, unquotes)).collect::<Res<_>>()?;
-                Ok(Sx::Dotted(xs, Box::new(self.data(tail, locals, unquotes)?)))
-            }
-            SExprKind::Formula(f) => {
-                self.count("formula in a quote");
-                formula_text(self.text, f.0).map(Sx::Atom)
-            }
-            SExprKind::DocComment(_, x) => self.data(x, locals, unquotes),
-            _ => {
-                self.count("UNMAPPED datum");
-                Ok(Sx::atom(self.span(e.span)))
-            }
-        }
-    }
-
-    /// a theorem's proof: a quote, or (fresh QUOTE), is data refine alone reads
-    fn proof(&mut self, v: &SExpr) -> Res<Sx> {
-        let is_quote = |e: &SExpr| matches!(&e.k, SExprKind::List(xs) if xs.len() == 2 && matches!(xs[0].k, SExprKind::Atom(Atom::Quote)));
-        self.keep_at = is_quote(v)
-            || matches!(&v.k, SExprKind::List(xs) if xs.len() == 2 && self.atom_name(&xs[0]).as_deref() == Some("fresh") && is_quote(&xs[1]));
-        let x = self.eval(v, &mut vec![]);
-        self.keep_at = false;
-        x
-    }
-}
-
 /// a top-level form of a do block
 struct DoForm {
     doc: Option<String>,
-    form: Sx,
+    /// the defines and steps written for it
+    forms: Vec<Sx>,
     /// the global it defines
     name: Option<String>,
     /// globals it refers to that are not bound yet, which MM1 looks up when it runs
@@ -946,9 +610,24 @@ struct DoForm {
     bound: Vec<String>,
 }
 
+/// the name and value a define form gives
+fn define_parts(x: &Sx) -> Res<(String, Sx)> {
+    let bad = || format!("not a define: {}", x.flat_string());
+    let Sx::List(xs, _) = x else { return Err(bad()) };
+    if !matches!(xs.first(), Some(Sx::Atom(d)) if d == "define") {
+        return Err(bad());
+    }
+    let name = match &xs[1] {
+        Sx::List(sig, _) | Sx::Dotted(sig, _) => sig.first(),
+        x => Some(x),
+    };
+    let Some(Sx::Atom(name)) = name else { return Err(bad()) };
+    Ok((name.clone(), define_value(x)?))
+}
+
 /// the value a define form gives its name
-fn define_value(name: &str, x: &Sx) -> Res<Sx> {
-    let Sx::List(xs, _) = x else { return Err(format!("{name}: not a define")) };
+fn define_value(x: &Sx) -> Res<Sx> {
+    let Sx::List(xs, _) = x else { return Err(format!("not a define: {}", x.flat_string())) };
     Ok(match &xs[1] {
         Sx::List(sig, _) => Sx::list([vec![Sx::atom("lambda"), Sx::list(sig[1..].to_vec())], xs[2..].to_vec()].concat()),
         Sx::Dotted(sig, tail) => {
@@ -972,8 +651,11 @@ fn letrec(forms: &[DoForm]) -> Res<Sx> {
         if let Some(r) = f.bound.iter().find(|r| forms[i..].iter().any(|g| g.name.as_ref() == Some(*r))) {
             return Err(format!("{name} refers to {r} as it is before a def of the same letrec group binds it again, not mapped"));
         }
-        binds.push(Sx::list(vec![Sx::atom(ident(&name)), define_value(&name, &f.form)?]));
-        names.push(Sx::atom(ident(&name)));
+        for x in &f.forms {
+            let (n, v) = define_parts(x).map_err(|e| format!("{name}: {e} among defs that refer to each other, not mapped"))?;
+            binds.push(Sx::list(vec![Sx::atom(&n), v]));
+            names.push(Sx::atom(n));
+        }
     }
     Ok(Sx::list(vec![
         Sx::atom("define-values"),
@@ -1091,11 +773,15 @@ impl Out<'_> {
             globals: self.globals,
             constructs,
             used: BTreeSet::new(),
+            used_m: BTreeSet::new(),
             refs: vec![],
             rebound: None,
             keep_at: false,
             fresh: 0,
+            fns: vec![],
         };
+        // a global's defs in this file so far, for the ids of the refs they make
+        let mut ids: HashMap<String, usize> = HashMap::new();
         let mut body = String::new();
         let mut exports: Vec<String> = vec![];
         let mut file_imports: Vec<String> = vec![];
@@ -1180,15 +866,21 @@ impl Out<'_> {
                             }
                             continue;
                         }
-                        if def_name.is_none() {
-                            tr.count("UNMAPPED top-level expression in do");
-                        }
                         let bound = |r: &String| own_defs.contains(r) || self.globals.bound_by(&imported, r);
-                        let mut locals = vec![];
                         tr.refs.clear();
-                        tr.rebound = def_name.clone().filter(&bound);
-                        let mut x = tr.eval(e, &mut locals)?;
-                        tr.rebound = None;
+                        let id = match &def_name {
+                            Some(n) => {
+                                let k = ids.entry(n.clone()).or_insert(0);
+                                *k += 1;
+                                format!("{}:{n}{}", self.args.lib_words(path).join("/"), if *k > 1 { format!("#{k}") } else { String::new() })
+                            }
+                            None => String::new(),
+                        };
+                        let mut xs = tr.top(e, &id)?.forms;
+                        // a function calling itself, not bound before: recursion, not a late reference
+                        if let Some(n) = def_name.as_ref().filter(|n| !bound(n)) {
+                            tr.refs.retain(|r| r != n);
+                        }
                         let (bound, late): (Vec<String>, Vec<String>) = std::mem::take(&mut tr.refs).into_iter().partition(bound);
                         // an import's definition used before this file's own: 2 bindings of 1 name in 1 library
                         if let Some(r) = bound.iter().find(|r| !own_defs.contains(*r) && self.globals.resolve(path, r).as_deref() == Some(path)) {
@@ -1198,19 +890,27 @@ impl Out<'_> {
                             // a def referring to the definition it replaces
                             if bound.contains(n) {
                                 tr.count("def referring to the definition it replaces");
+                                if xs.len() > 1 {
+                                    return Err(format!("{}: {n} refers to the definition it replaces and has 2 forms, not mapped", self.rel(path)));
+                                }
                                 let value = Sx::list(vec![
                                     Sx::atom("let"),
                                     Sx::list(vec![Sx::list(vec![Sx::atom(ident(n)), Sx::atom(ident(n))])]),
-                                    define_value(n, &x)?,
+                                    define_value(&xs[0])?,
                                 ]);
-                                x = Sx::list(vec![Sx::atom("define"), Sx::atom(ident(n)), value]);
+                                xs[0] = Sx::list(vec![Sx::atom("define"), Sx::atom(ident(n)), value]);
                             }
                             counts.lisp_defs += 1;
-                            if own_defs.insert(n.clone()) {
-                                exports.push(ident(n));
+                            own_defs.insert(n.clone());
+                            for x in &xs {
+                                if let Ok((y, _)) = define_parts(x) {
+                                    if !exports.contains(&y) {
+                                        exports.push(y);
+                                    }
+                                }
                             }
                         }
-                        forms.push(DoForm { doc, form: x, name: def_name, late, bound });
+                        forms.push(DoForm { doc, forms: xs, name: def_name, late, bound });
                     }
                     // ya-lisp binds a top-level name for the forms after it only, as MM1 compiles a
                     // bound one: defs that refer to a later one of the block not bound yet share 1 letrec
@@ -1230,13 +930,15 @@ impl Out<'_> {
                                 sx::comment_lines(d, 2, &mut body);
                             }
                         }
-                        let x = if end == i {
-                            forms[i].form.clone()
+                        let xs = if end == i {
+                            forms[i].forms.clone()
                         } else {
                             tr.count("mutually recursive defs as 1 letrec");
-                            letrec(&forms[i..=end])?
+                            vec![letrec(&forms[i..=end])?]
                         };
-                        let _ = writeln!(body, "\t\t{}", x.pretty_string(2));
+                        for x in xs {
+                            let _ = writeln!(body, "\t\t{}", x.pretty_string(2));
+                        }
                         i = end + 1;
                     }
                 }
@@ -1317,6 +1019,12 @@ impl Out<'_> {
                 by_file.entry(self.lib_name(&def)).or_default().push(ident(g));
             }
         }
+        // the effectful forms of functions given effectful functions; a ported one's is (core mm1)'s
+        for g in &tr.used_m {
+            if let Some(def) = self.globals.resolve(path, g).filter(|d| d != path) {
+                by_file.entry(self.lib_name(&def)).or_default().push(format!("{}%m", ident(g)));
+            }
+        }
         // later imports win: (core file)'s sort and (core mm1)'s foldl and exact over Owl's
         let mut imports = vec!["(owl toplevel)".to_string(), "(core file)".to_string(), "(core mm1)".to_string()];
         imports.extend(file_imports);
@@ -1372,11 +1080,51 @@ impl Out<'_> {
     fn assertion(&self, env: &FrozenEnv, name: &str, d: &Decl, text: &[u8], t: mm0_rs::ThmId) -> Res<(Vec<Sx>, String)> {
         let thm = env.thm(t);
         let mut groups = binder_groups(env, &thm.args)?;
+        // a formula with an antiquotation (,e) is the statement mm0-rs elaborated, its terms applied
+        // in prefix form, as MM1 splices the value of e in where it is
+        let antiquoted = |f: &mm0_rs::ast::Formula| {
+            let s = &text[f.0.start..f.0.end];
+            s.windows(2).any(|w| w[0] == b',' && (w[1] == b'(' || w[1] == b'\'' || w[1].is_ascii_alphabetic()))
+        };
+        fn prefix(env: &FrozenEnv, thm: &mm0_rs::Thm, e: &mm0_rs::ExprNode, out: &mut String) {
+            match *e {
+                mm0_rs::ExprNode::Ref(i) if i < thm.args.len() => out.push_str(&thm.args[i].0.map_or_else(|| "_".into(), |a| atom_str(env, a))),
+                mm0_rs::ExprNode::Ref(i) => prefix(env, thm, &thm.heap[i], out),
+                mm0_rs::ExprNode::Dummy(a, _) => out.push_str(&atom_str(env, a)),
+                mm0_rs::ExprNode::App(t, p) => {
+                    let td = env.term(t);
+                    let es = td.unpack_app(&thm.store[p..]);
+                    let head = atom_str(env, td.atom);
+                    if es.is_empty() {
+                        out.push_str(&head);
+                    } else {
+                        let _ = write!(out, "({head}");
+                        for e in es {
+                            out.push(' ');
+                            prefix(env, thm, e, out);
+                        }
+                        out.push(')');
+                    }
+                }
+            }
+        }
+        let elaborated = |e: &mm0_rs::ExprNode| {
+            let mut s = String::new();
+            prefix(env, thm, e, &mut s);
+            format!("#\"{s}\"")
+        };
+        let mut hyps = thm.hyps.iter();
         let hyp_texts: Vec<String> = d
             .bis
             .iter()
             .filter_map(|b| match &b.ty {
-                Some(AstType::Formula(f)) => Some(formula_text(text, f.0)),
+                Some(AstType::Formula(f)) => {
+                    let h = hyps.next();
+                    Some(match h {
+                        Some((_, e)) if antiquoted(f) => Ok(elaborated(e)),
+                        _ => formula_text(text, f.0),
+                    })
+                }
                 _ => None,
             })
             .collect::<Res<_>>()?;
@@ -1387,6 +1135,7 @@ impl Out<'_> {
             groups.push(Sx::list(vec![Sx::atom(h.map_or_else(|| "_".into(), |h| atom_str(env, h))), Sx::atom(f)]));
         }
         let stmt = match &d.ty {
+            Some(AstType::Formula(f)) if antiquoted(f) => elaborated(&thm.ret),
             Some(AstType::Formula(f)) => formula_text(text, f.0)?,
             _ => return Err(format!("{name}: an assertion without a formula")),
         };
@@ -1529,6 +1278,65 @@ impl Out<'_> {
     }
 }
 
+/// every Lisp global's kind (effectful, or the functions it calls of those it is given), found by
+/// translating every def until no kind changes: a kind only grows, from a pure function
+fn analyze(args: &Args, loader: &Loader, globals: &Globals) -> Res<()> {
+    loop {
+        let mut changed = false;
+        for p in loader.order.iter().filter(|p| matches!(args.place(p), Some(Place::Own | Place::Extern(_)))) {
+            let ast = &loader.files[p].ast;
+            let mut constructs = BTreeMap::new();
+            let mut tr = Tr {
+                text: ast.source.as_bytes(),
+                file: p,
+                globals,
+                constructs: &mut constructs,
+                used: BTreeSet::new(),
+                used_m: BTreeSet::new(),
+                refs: vec![],
+                rebound: None,
+                keep_at: false,
+                fresh: 0,
+                fns: vec![],
+            };
+            for stmt in &ast.stmts {
+                let StmtKind::Do(es) = undoc(&stmt.k).1 else { continue };
+                for e in es {
+                    let e = match &e.k {
+                        SExprKind::DocComment(_, x) => &**x,
+                        _ => e,
+                    };
+                    let name = match &e.k {
+                        SExprKind::List(xs) if xs.first().and_then(|h| tr.atom_name(h)).as_deref() == Some("def") => match xs.get(1).map(|x| &x.k) {
+                            Some(SExprKind::List(sig) | SExprKind::DottedList(sig, _)) if !sig.is_empty() => tr.atom_name(&sig[0]),
+                            Some(_) => tr.atom_name(&xs[1]),
+                            None => None,
+                        },
+                        _ => None,
+                    };
+                    let Some(name) = name.filter(|n| !PORTED_DEFS.iter().any(|(d, _)| d == n)) else { continue };
+                    let Some(kind) = tr.top(e, "")?.kind else { continue };
+                    let key = (p.clone(), name);
+                    let mut kinds = globals.kinds.borrow_mut();
+                    // a global defined twice in 1 file: the union of its defs' kinds
+                    let kind = match (kinds.get(&key), kind) {
+                        (Some(GKind::Fn(a)), GKind::Fn(b)) => GKind::Fn(Sig { eff: a.eff || b.eff, called: a.called.union(&b.called).cloned().collect() }),
+                        (Some(GKind::Cell), _) | (_, GKind::Cell) => GKind::Cell,
+                        (_, k) => k,
+                    };
+                    if kinds.get(&key) != Some(&kind) {
+                        kinds.insert(key, kind);
+                        changed = true;
+                    }
+                }
+            }
+        }
+        if !changed {
+            return Ok(());
+        }
+    }
+}
+
 fn run() -> Res<()> {
     let args = parse_args()?;
     let mut loader = Loader::default();
@@ -1546,6 +1354,7 @@ fn run() -> Res<()> {
         body_refs: HashMap::new(),
         external: HashSet::new(),
         resolved: RefCell::default(),
+        kinds: RefCell::default(),
     };
     // the first definition of each global as norm_lisp writes it
     let mut first: HashMap<String, String> = HashMap::new();
@@ -1630,6 +1439,7 @@ fn run() -> Res<()> {
             }
         }
     }
+    analyze(&args, &loader, &globals)?;
     let out = Out { args: &args, loader: &loader, proofs: &proofs, globals: &globals };
     let mut report = String::new();
     let mut names = vec![];
