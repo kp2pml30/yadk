@@ -110,10 +110,14 @@ done
 touch -d '3 days ago' "$s/lru/cache/old.sum" "$s/lru/cache/hit.sum"
 touch -d '2 days ago' "$s/lru/cache/mid.sum"
 touch -c "$s/lru/cache/hit.sum"
+# left by publishes that died: a temporary file and an entry without its sum, a day old, and a
+# temporary file of a publish running now; only the entries count towards the size
+for f in .dead.mmu.1 dead.mmu .live.mmu.2; do head -c 409600 /dev/zero >"$s/lru/cache/$f"; done
+touch -d '2 days ago' "$s/lru/cache/.dead.mmu.1" "$s/lru/cache/dead.mmu"
 YA_ELAB_CACHE_MIB=1 bash ya-elab/cache.sh publish "$s/lru/new" "$s/lru/cache"
-[[ $(cd "$s/lru/cache" && ls) == "$(printf '%s\n' hit.mm0 hit.mmu hit.sum mid.mm0 mid.mmu mid.sum)" ]] ||
-	fail "cache: the sweep kept" "$(ls "$s/lru/cache")"
-echo "cache: over its size, a publish removes the least recently hit entries"
+[[ $(cd "$s/lru/cache" && ls -A | LC_ALL=C sort) == "$(printf '%s\n' .live.mmu.2 hit.mm0 hit.mmu hit.sum mid.mm0 mid.mmu mid.sum)" ]] ||
+	fail "cache: the sweep kept" "$(ls -A "$s/lru/cache")"
+echo "cache: over its size, a publish removes the least recently hit entries, and what dead publishes left a day later"
 
 # options: hand-written units, as the transpiler writes them
 cp -r $r/options "$s/options"

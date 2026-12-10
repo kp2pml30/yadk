@@ -131,10 +131,17 @@ publish() {
 }
 
 # the least recently hit or published entries (by their sums' times) removed, down to 90 % of the
-# size, while the cache is over it
+# size, while the entries are over it. A publish's temporary files and entry files without a sum,
+# left by a publish that died, are removed once a day old: no run lasts that long
 sweep() {
-	local cache=$1 max=$((${YA_ELAB_CACHE_MIB:-4096} * 1024)) total k
-	total=$(du -sk "$cache" | cut -f1)
+	local cache=$1 max=$((${YA_ELAB_CACHE_MIB:-4096} * 1024)) total k f
+	find "$cache" -maxdepth 1 -type f -name '.*' -mmin +1440 -delete
+	for f in "$cache"/*.mmu "$cache"/*.mm0; do
+		[[ -e $f && ! -e ${f%.*}.sum ]] || continue
+		find "$f" -mmin +1440 -delete
+	done
+	total=$(find "$cache" -maxdepth 1 -name '*.sum' -printf '%f\n' | sed 's/\.sum$//' |
+		while read -r k; do du -k -- "$cache/$k".{sum,mmu,mm0} 2>/dev/null || true; done | awk '{ t += $1 } END { print t + 0 }')
 	((total > max)) || return 0
 	while read -r k; do
 		((total > max * 9 / 10)) || break
