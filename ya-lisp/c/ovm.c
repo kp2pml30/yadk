@@ -369,6 +369,8 @@ static word prim_sys(word op, word a, word b) {
    switch (immval(op)) {
       case 4: /* write-file path bvec|(bvec ...) → bool */
          return (path = cstring(a)) ? write_file(path, b) : IFALSE;
+      case 5: /* delete-file path → bool, whether no file is left at path */
+         return BOOL((path = cstring(a)) && (unlink(path) == 0 || errno == ENOENT));
       case 6: /* exit status */
          exit(immval(a));
       case 7: /* write port bvec → bool */

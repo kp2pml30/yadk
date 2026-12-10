@@ -22,6 +22,7 @@ code: `make-sys` is visible only to the runtime.
 		read-file         # fs path → bytevector | #false
 		read-file-chunks  # fs path → (bytevector ...) | #false, any length, 8 MiB each but the last
 		write-file        # fs path bytevector|(byte ...)|(bytevector ...) → bool, the chunks in order
+		delete-file       # fs path → bool, whether no file is left at path
 		read-file-string  # fs path → string | #false, also when the file is not UTF-8
 		write-file-string # fs path string → bool
 		debug-print)      # x ... → #true, displayed to stderr with a newline
@@ -140,6 +141,10 @@ code: `make-sys` is visible only to the runtime.
 					(io-write-file path (list->bytevector data)))
 				(else
 					(error "not a bytevector, a list of bytes or a list of bytevectors:" data))))
+
+		(define (delete-file fs path)
+			(check-fs fs path)
+			(io-delete-file path))
 
 		(define (read-file-string fs path)
 			(let ((bytes (read-file fs path)))
