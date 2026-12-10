@@ -45,12 +45,24 @@
 	(let loop ((n n) (out #n))
 		(if (= n 0) out (loop (- n 1) (cons n out)))))
 
-(define (after-collection)
+(define-record-type sample (make-sample value) sample? (value sample-value))
+
+# Owl vectors contain procedures, which FASL refuses. Records with data fields are supported
+(define (boundaries s)
+	(make-sample (list -16777217 -16777216 -16777215 16777215 16777216 16777217
+		"ASCII" "" (bytevector) (make-bytevector 65537 s))))
+
+(define (after-collection edited)
 	(let* ((x (chain 2048)) (graph (tuple x x 'λ))
-			(y (fasl-decode (fasl-encode graph))))
+			(copy (tuple (chain 2048) (chain 2048) 'λ))
+			(y (fasl-decode (fasl-encode graph))) (z (fasl-decode (fasl-encode copy))))
 		# Keep the decoded graph live across heap pressure
 		(check (= (length (chain 500000)) 500000) 'allocation 0)
+		(check (any (λ (item) (tuple? (cdr item))) edited) 'accepted-edited-tuple 0)
+		(for-each (λ (item)
+			(check (equal? (fasl-decode-or (car item) 'rejected) (cdr item)) 'edited 0)) edited)
 		(check (equal? graph y) 'deep 0)
+		(check (and (equal? z y) (not (eq? (ref z 1) (ref z 2)))) 'unshared 0)
 		(check (eq? (ref y 1) (ref y 2)) 'sharing 0)
 		(check (eq? (ref y 3) 'λ) 'interning 0)))
 
@@ -75,13 +87,28 @@
 		(for-each (λ (blob) (check (eq? (fasl-decode-or blob 'rejected) 'rejected) 'length s))
 			(list (list pre (bytevector b b) post) (list pre post) (list pre)))))
 
+# Sample complete small streams too: an edit need not corrupt the file
+(define (edited-samples)
+	(let loop ((i 0) (s 4139) (out #n))
+		(if (= i 16) out
+			(let* ((v (tuple (generate s 2) (leaf (step s))))
+					(bs (bytevector-concatenate (fasl-encode v)))
+					(at (modulo (step s) (bytevector-length bs)))
+					(pre (bytevector-copy bs 0 at)) (rest (bytevector-copy bs (+ at 1)))
+					(b (bytevector-u8-ref bs at)) (t (step (step s)))
+					(edits (list (list pre (bytevector (fxxor b (expt 2 (modulo t 8)))) rest)
+						(list pre (bytevector (modulo t 256) b) rest) (list pre rest) (list pre))))
+				(loop (+ i 1) t
+					(append (map (λ (blob) (cons blob (fasl-decode-or blob 'rejected))) edits) out))))))
+
 (define (main sys)
 	(let* ((args (cdr (command-line sys)))
 			(n (if (null? args) 64 (string->number (car args)))))
 		(unless (and (<= (length args) 1) (exact-integer? n) (>= n 0))
 			(error "expected a nonnegative iteration count" args))
 		(rejections)
-		(after-collection)
+		(trial boundaries 55)
+		(after-collection (edited-samples))
 		(let loop ((i 0)) (when (< i 10) (trial leaf i) (loop (+ i 1))))
 		(let loop ((i 0) (s 72891))
 			(when (< i n)
