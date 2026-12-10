@@ -494,18 +494,42 @@
 		# run every declaration in order: (values outcomes entries). outcomes are
 		# (NAME proof-or-error steps PUBLIC DECL) for elaborated theorems and errors of other
 		# declarations; entries (VIS DECL ITEM) for every declaration, ITEM the MMU item of a frozen one
+		# --profile (E9.1): each item's time, from the clock at its start to the next item's, goes to its
+		# kind, its unit and, for a theorem, its name. ctx's prof is (TIME KEY KINDS UNITS THEOREMS),
+		# KEY (KIND UNIT NAME) of the item running since TIME. The clock reports only: nothing
+		# elaborated depends on it
+		(define (tick run ctx item)
+			(let ((clock (opt run 'clock)))
+				(if (not clock)
+					ctx
+					(lets ((now (clock))
+							(p (or (ctx-get ctx 'prof) (list now #f empty empty empty)))
+							(key (cadr p))
+							(dt (- now (car p)))
+							(add (λ (ff k) (put ff k (+ dt (get ff k 0)))))
+							(name (and item (cadr item)))
+							(unit (and item (symbol? name) (get (opt run 'origin) name #f))))
+						(ctx-put ctx 'prof
+							(list now
+								(and item (list (car item) (if unit (string->symbol unit) 'program) name))
+								(if key (add (caddr p) (car key)) (caddr p))
+								(if key (add (cadddr p) (cadr key)) (cadddr p))
+								(if (and key (eq? (car key) 'theorem)) (add (list-ref p 4) (caddr key)) (list-ref p 4))))))))
+
+		# (values outcomes entries prof), prof as tick keeps it or #false
 		(define (run-decls run S decls)
 			(let loop ((ds decls) (ctx ctx-empty) (st ((store-start S))) (outs '()) (pubs '()))
+				(define ctx2 (tick run ctx (and (pair? ds) (car ds))))
 				(if (null? ds)
-					(values (reverse outs) (reverse pubs))
-					(lets ((item (car ds)) (kind (car item)) (name (cadr item)) (vis (caddr item)) (text (cadddr item))
+					(values (reverse outs) (reverse pubs) (ctx-get ctx2 'prof))
+					(lets ((ctx ctx2) (item (car ds)) (kind (car item)) (name (cadr item)) (vis (caddr item)) (text (cadddr item))
 							(proof (list-ref item 4))
 							(only (opt run 'only))
 							(text (if (and (eq? name only) (opt run 'statement) (eq? kind 'theorem))
 									(assert-text "theorem" name (opt run 'binders) (opt run 'statement))
 									text)))
-						(define (stop e) (values (reverse (cons e outs)) (reverse pubs)))
-						(define (next ctx st outs pubs) (if (eq? name only) (values (reverse outs) (reverse pubs)) (loop (cdr ds) ctx st outs pubs)))
+						(define (stop e) (values (reverse (cons e outs)) (reverse pubs) #f))
+						(define (next ctx st outs pubs) (if (eq? name only) (values (reverse outs) (reverse pubs) #f) (loop (cdr ds) ctx st outs pubs)))
 						(cond
 							((eq? kind 'frozen)
 								(let ((r (read-frozen run name vis)))
@@ -685,7 +709,7 @@
 		# unification steps per declaration
 		(define default-fuel 1000000)
 
-		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--emit FILE] [--out FILE.mmu] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING] [--negative-control FILE.mmu]")
+		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--profile] [--emit FILE] [--out FILE.mmu] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING] [--negative-control FILE.mmu]")
 
 		# command line → run ff, or a message
 		(define (parse-args args)
@@ -695,6 +719,7 @@
 					(cond
 						((null? as) run)
 						((equal? (car as) "--steps") (loop (cdr as) (put run 'steps #t)))
+						((equal? (car as) "--profile") (loop (cdr as) (put run 'profile #t)))
 						((null? (cdr as)) usage)
 						(else
 							(let ((k (car as)) (v (cadr as)) (more (cddr as)))
@@ -717,6 +742,34 @@
 			(let ((text (read-file-string fs path)))
 				(and text (force-ll (read-ll text)))))
 
+		(define (clock-of run) (let ((c (opt run 'clock))) (and c (c))))
+
+		(define (ms us) (quotient (+ us 500) 1000))
+
+		# the n largest of an ff of times, as (KEY . TIME), largest first
+		(define (largest ff n)
+			(define (insert x xs)
+				(cond
+					((null? xs) (list x))
+					((> (cdr x) (cdr (car xs))) (cons x xs))
+					(else (cons (car xs) (insert x (cdr xs))))))
+			(ff-fold (λ (top k t) (let ((xs (insert (cons k t) top))) (if (> (length xs) n) (take xs n) xs))) '() ff))
+
+		(define (unit-task u)
+			(let ((parts (split-char (symbol->string u) #\/)))
+				(string->symbol (if (null? (cdr parts)) (symbol->string u) (car parts)))))
+
+		# --profile: where the time of the run went, in ms
+		(define (print-profile sys run prof t1 t2 t3)
+			(lets ((kinds (caddr prof)) (units (cadddr prof)) (thms (list-ref prof 4))
+					(tasks (ff-fold (λ (ff u t) (let ((k (unit-task u))) (put ff k (+ t (get ff k 0))))) empty units)))
+				(say sys "profile: " (ms (- t1 (opt run 't0))) " ms from main to the declarations (the .mm0 read, units flattened), "
+					(ms (- t2 t1)) " ms the declarations, " (ms (- t3 t2)) " ms output and checks after them")
+				(for-each (λ (x) (say sys "profile: kind " (car x) " " (ms (cdr x)) " ms")) (largest kinds 20))
+				(for-each (λ (x) (say sys "profile: task " (car x) " " (ms (cdr x)) " ms")) (largest tasks 30))
+				(for-each (λ (x) (say sys "profile: unit " (car x) " " (ms (cdr x)) " ms")) (largest units 15))
+				(for-each (λ (x) (say sys "profile: theorem " (car x) " " (ms (cdr x)) " ms")) (largest thms 15))))
+
 		# elaborate per run; → exit status
 		(define (check-file sys f run)
 			(lets ((fs (sys-fs sys))
@@ -724,7 +777,9 @@
 					(decls (opt run 'decls))
 					(mm0-path (opt run 'mm0-path))
 					(loaded (opt run 'mm0-loaded))
-					(outs pubs (run-decls run S decls)))
+					(t1 (clock-of run))
+					(outs pubs prof (run-decls run S decls))
+					(t2 (clock-of run)))
 				(define (bad? o) (or (error? o) (error? (cadr o))))
 				# an output not written leaves no older file at its path (E8.6 review 7)
 				(define (refuse path . parts) (delete-file fs path) (say sys (msg* parts)))
@@ -787,6 +842,7 @@
 									(say sys "mmu: " (length done) " theorems: " eq " equal to " (opt run 'mmu) " with conversions dropped and sharing expanded, "
 										same " of them with the same conversions, " df " differ, " missing " not there")
 									(for-each (λ (x) (say sys "mmu: " (car x) " here " (sexp-text (cadr x)) "\nmmu: " (car x) " there " (sexp-text (caddr x)))) ex)))))
+					(if prof (print-profile sys run prof t1 t2 (clock-of run)))
 					(if (and (null? errors) written) 0 1))))
 
 		# a theorem form's binders, for a variant that changes its statement
@@ -817,7 +873,7 @@
 											(put 'sealed (o 'sealed))
 											(put 'extra-args (if (and (o 'extra-args) (not (car (o 'extra-args)))) #f (opt run 'extra-args)))))
 									(S (if (eq? (opt run 'store) 'c) (sys-store sys) reference-store)))
-								(lets ((outs pubs (run-decls run S (opt run 'decls)))
+								(lets ((outs pubs prof (run-decls run S (opt run 'decls)))
 										(e (and (pair? outs) (let ((o (last outs #f))) (if (error? o) o (and (error? (cadr o)) (cadr o))))))
 										(expect (o 'expect))
 										(good (and e (eq? (error-kind e) (car expect)) (equal? (error-get e 'path) (cadr expect)))))
@@ -828,7 +884,7 @@
 		# (define main (proof-main F))
 		(define (proof-main f)
 			(λ (sys)
-				(lets ((cl (command-line sys)) (run (parse-args (cdr cl))))
+				(lets ((t0 (sys-clock sys)) (cl (command-line sys)) (run (parse-args (cdr cl))))
 					(if (string? run)
 						(begin (write-stderr sys (string-append run "\n")) 2)
 						(lets ((file (car cl))
@@ -839,6 +895,8 @@
 								(decls origin (file-decls f))
 								(run (pipe run
 										(put 'fs (sys-fs sys))
+										(put 't0 t0)
+										(put 'clock (and (opt run 'profile) (λ () (sys-clock sys))))
 										(put 'decls decls)
 										(put 'origin origin)
 										(put 'file file)
