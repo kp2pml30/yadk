@@ -23,7 +23,7 @@
 		(core error) (core context) (core conv) (core tactic) (core replay))
 	(export
 		proof-file sort term def axiom theorem delimiter prefix infixl infixr coercion set-option
-		proof-main add-decl
+		proof-main
 		refine by focus have get-goals traced tac-then tac-orelse tac-bind tac-return tac-fail)
 	(begin
 		(define (msg* parts)
@@ -265,8 +265,12 @@
 									text)))
 						(define (stop e) (values (reverse (cons e outs)) (reverse pubs)))
 						(define (next ctx st outs pubs) (if (eq? name only) (values (reverse outs) (reverse pubs)) (loop (cdr ds) ctx st outs pubs)))
-						(if (string-prefix? "!" text)
-							(stop (decl-error run 'syntax name (substring text 1 (string-length text))))
+						(cond
+							((string-prefix? "!" text)
+								(stop (decl-error run 'syntax name (substring text 1 (string-length text)))))
+							((not (memq vis (case kind ((def) '(pub local abstract)) ((theorem) '(pub local)) (else '(pub)))))
+								(stop (decl-error run 'syntax name (msg "a " kind " cannot be " vis))))
+							(else
 							(let* ((env (ctx-get ctx 'env)) (d (parse-text env text)))
 								(if (fault? d)
 									(stop (decl-error run 'statement name (msg (fault-kind d) ": " (fault-message d) ": " text)))
@@ -305,7 +309,7 @@
 																	(out steps st (elaborate run S st ctx d proof))
 																	(info st (thm-info S st ctx d)))
 																(next (ctx-add-thm ctx name info) st (cons (list name out steps (public d vis) d) outs) pubs)))))
-													(else (loop (cdr ds) ctx st outs pubs)))))))))))))
+													(else (loop (cdr ds) ctx st outs pubs))))))))))))))
 
 		# publics against the .mm0's declarations without delimiters: errors, and the count proved
 		(define (compare-mm0 run publics theirs)

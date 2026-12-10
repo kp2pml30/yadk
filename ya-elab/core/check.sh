@@ -48,6 +48,13 @@ sed -n 's/^ya-elab\/core-reject.scm:[0-9]*: error\[\([a-z]*\)\] in \([A-Za-z0-9_
 [[ $code == 1 ]] && diff ya-elab/core/reject.expect "$scratch/reject.got" >&2 &&
 	[[ $(grep -c . "$scratch/reject.got") == $(grep -c ': error\[' "$scratch/reject.out") ]] ||
 	fail "core-reject: exit $code" "$(<"$scratch/reject.out")"
+# only defs and theorems can be local: a proof file cannot add a declaration around the forms
+ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$scratch"
+printf '%s\n' '(import (core file))' '(define P (proof-file "x.mm0"))' \
+	"(define P (add-decl P 'axiom 'falso 'local \"axiom falso (a: wff): \$ a \$;\" #f))" '(define main (proof-main P))' >"$scratch/local.scm"
+code=0
+"$lisp" "$scratch/local.scm" check >"$scratch/local.out" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q "What is 'add-decl'" "$scratch/local.out" || fail "add-decl: exit $code" "$(<"$scratch/local.out")"
 echo "core-reject: $(grep -c . ya-elab/core/reject.expect) declarations rejected with the expected kinds; $(sed -n 's/.*: \([0-9]*\) theorems elaborated.*/\1/p' "$scratch/reject.out") accepted"
 
 summary='ya-elab/peano-prop.scm: 320 theorems elaborated and replay-checked, 0 errors; proves the first 23 of 256 declarations of ../third-party/mm0/examples/peano.mm0; 7319 unification steps'
