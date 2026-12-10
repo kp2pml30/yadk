@@ -8,6 +8,7 @@
 #   (theorem F [pub|local] a1i ((a b wff) (h #"b")) #"a -> b" '(ax_1 h))
 #   (delimiter F #"( ~" #") ,")  (prefix F not #"~" 41)  (infixl F an #"/\" 34)  (infixr ...)
 #   (coercion F name from to)  (set-option F extra-args PROCEDURE)  (set-option F fuel N)
+#   (frozen F "lib.mmu" ["lib.mm0"])     the declarations of an MMU file, proofs as they are
 #   (define main (proof-main F))
 # A binder group is (x ... SORT), (x ... (SORT DEP ...)), (bound x ... SORT) or a hypothesis
 # (NAME #"FORMULA"), _ for no name. Each form becomes the MM0 statement it stands for, parsed and
@@ -21,9 +22,9 @@
 (define-library (core file)
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
-		(core error) (core context) (core conv) (core tactic) (core replay))
+		(core error) (core context) (core conv) (core tactic) (core replay) (out mmu))
 	(export
-		proof-file sort term def axiom theorem delimiter prefix infixl infixr coercion set-option
+		proof-file sort term def axiom theorem delimiter prefix infixl infixr coercion set-option frozen
 		proof-main
 		refine by focus have get-goals traced tac-then tac-orelse tac-bind tac-return tac-fail)
 	(begin
@@ -163,6 +164,13 @@
 		(define (delimiter-text left right)
 			(statement "delimiter" (string-append "$ " left " $") (if right (string-append "$ " right " $") "")))
 
+		# the declarations of an MMU file, frozen: statements read, proofs kept as text; with a .mm0,
+		# their public ones must be its declarations and its notations come along
+		(define-syntax frozen
+			(syntax-rules ()
+				((frozen f mmu) (define f (add-decl f 'frozen mmu #f "" #f)))
+				((frozen f mmu mm0) (define f (add-decl f 'frozen mmu mm0 "" #f)))))
+
 		(define-syntax delimiter
 			(syntax-rules ()
 				((delimiter f left right) (define f (add-decl f 'delimiter #f 'pub (delimiter-text left right) #f)))
@@ -254,8 +262,68 @@
 				((and (eq? (decl-kind d) 'def) (eq? vis 'abstract)) (append (take d 5) (list #f)))
 				(else d)))
 
-		# run every declaration in order: (values outcomes publics) where outcomes are
-		# (NAME proof-or-error steps) for elaborated theorems and errors of other declarations
+		(define (split-char s c)
+			(let loop ((cs (string->list s)) (cur '()) (out '()))
+				(cond
+					((null? cs) (reverse (cons (list->string (reverse cur)) out)))
+					((eq? (car cs) c) (loop (cdr cs) '() (cons (list->string (reverse cur)) out)))
+					(else (loop (cdr cs) (cons (car cs) cur) out)))))
+
+		(define (directory-of path)
+			(let ((parts (split-char path #\/)))
+				(if (null? (cdr parts)) "." (join "/" (reverse (cdr (reverse parts)))))))
+
+		# the declarations of a loaded .mm0 and of its imports, each file once, in the order mm0-rs join
+		# puts them
+		(define (flat-decls loaded cache)
+			(foldr append '()
+				(map (λ (f) (filter (λ (d) (not (eq? (decl-kind d) 'import))) (cdr (get cache (string->symbol f) #f))))
+					(env-files (car loaded)))))
+
+		(define notation-kinds '(delimiter prefix infixl infixr coercion notation))
+
+		# the items of the frozen MMU file at path and the notations of its .mm0, if any:
+		# (ITEMS . NOTATIONS), or an error
+		(define (read-frozen run path mm0)
+			(lets ((fs (opt run 'fs))
+					(at (λ (p) (normalize-path (string-append (directory-of (opt run 'file)) "/" p))))
+					(name (string->symbol path))
+					(bv (read-file fs (at path)))
+					(items atoms (if bv (mmu-read bv empty-atoms) (values #f empty-atoms))))
+				(cond
+					((not bv) (decl-error run 'io name (msg "cannot read " (at path))))
+					((string? items) (decl-error run 'syntax name (msg (at path) ": " items)))
+					((not mm0) (cons items '()))
+					(else
+						(lets ((loaded cache atoms (load-file fs empty-cache atoms (at mm0))))
+							(cond
+								((mm0-error? loaded) (decl-error run 'io name (format-error loaded)))
+								((not (pair? loaded)) (decl-error run 'io name (msg "cannot read " (at mm0))))
+								(else
+									(let* ((decls (flat-decls loaded cache)) (problem (items-against-mm0 items decls)))
+										(if problem
+											(decl-error run 'statement name (msg (at path) ": " problem))
+											(cons items (filter (λ (d) (memq (decl-kind d) notation-kinds)) decls)))))))))))
+
+		# a frozen declaration added to ctx: (values ctx st). A def with dummies does not unfold
+		(define (add-frozen S ctx st d)
+			(let ((name (decl-name d)))
+				(case (decl-kind d)
+					((term) (values (ctx-add-head ctx name) st))
+					((def)
+						(lets ((args (list-ref d 2)) (value (list-ref d 5)) (ctx (ctx-add-head ctx name)))
+							(if (pair? (list-ref d 4))
+								(values (ctx-add-def ctx name (list args #f)) st)
+								(lets ((vars st (binder-vars S st args (store-formal S)))
+										(body st (build S st ctx value vars))
+										(st ((store-define S) st (ctx-head ctx name) body)))
+									(values (ctx-add-def ctx name (list args value)) st)))))
+					((axiom theorem) (lets ((info st (thm-info S st ctx d))) (values (ctx-add-thm ctx name info) st)))
+					(else (values ctx st)))))
+
+		# run every declaration in order: (values outcomes entries). outcomes are
+		# (NAME proof-or-error steps PUBLIC DECL) for elaborated theorems and errors of other
+		# declarations; entries (VIS DECL ITEM) for every declaration, ITEM the MMU item of a frozen one
 		(define (run-decls run S decls)
 			(let loop ((ds decls) (ctx ctx-empty) (st ((store-start S))) (outs '()) (pubs '()))
 				(if (null? ds)
@@ -269,6 +337,21 @@
 						(define (stop e) (values (reverse (cons e outs)) (reverse pubs)))
 						(define (next ctx st outs pubs) (if (eq? name only) (values (reverse outs) (reverse pubs)) (loop (cdr ds) ctx st outs pubs)))
 						(cond
+							((eq? kind 'frozen)
+								(let ((r (read-frozen run name vis)))
+									(if (error? r)
+										(stop r)
+										(let walk ((xs (car r)) (ctx ctx) (st st) (pubs pubs))
+											(if (null? xs)
+												(let ((env (fold (λ (env d) (if (fault? env) env (env-add env d))) (ctx-get ctx 'env) (cdr r))))
+													(if (fault? env)
+														(stop (decl-error run 'statement (string->symbol name) (msg "a notation of " vis ": " (fault-message env))))
+														(loop (cdr ds) (ctx-put ctx 'env env) st outs pubs)))
+												(lets ((x (car xs)) (d (item-decl x)) (env (env-add (ctx-get ctx 'env) d)))
+													(if (fault? env)
+														(stop (decl-error run 'statement (item-name x) (msg (fault-kind env) ": " (fault-message env))))
+														(lets ((ctx st (add-frozen S (ctx-put ctx 'env env) st d)))
+															(walk (cdr xs) ctx st (cons (list (item-vis x) d x) pubs))))))))))
 							((string-prefix? "!" text)
 								(stop (decl-error run 'syntax name (substring text 1 (string-length text)))))
 							((not (memq vis (case kind ((def) '(pub local abstract)) ((theorem) '(pub local)) (else '(pub)))))
@@ -280,7 +363,7 @@
 									(let ((env2 (env-add env d)))
 										(if (fault? env2)
 											(stop (decl-error run 'statement name (msg (fault-kind env2) ": " (fault-message env2))))
-											(lets ((ctx (ctx-put ctx 'env env2)) (pubs (let ((p (public d vis))) (if p (cons p pubs) pubs))))
+											(lets ((ctx (ctx-put ctx 'env env2)) (pubs (cons (list vis d #f) pubs)))
 												(case kind
 													((term) (loop (cdr ds) (ctx-add-head ctx name) st outs pubs))
 													((def)
@@ -302,7 +385,7 @@
 															((and only (not (eq? name only)))
 																(lets ((info st (thm-info S st ctx d))) (loop (cdr ds) (ctx-add-thm ctx name info) st outs pubs)))
 															((let ((theirs (get (opt run 'mm0-decls) name #f)) (ours (public d vis)))
-																	(and only ours theirs (not (equal? ours theirs))))
+																	(and only ours theirs (not (shape-match? ours theirs))))
 																(stop (decl-error run 'statement name "differs from the .mm0's statement")))
 															(else
 															(lets ((proof (if (and (eq? name only) (opt run 'proof)) (car (opt run 'proof)) (car proof)))
@@ -314,16 +397,18 @@
 																(next (ctx-add-thm ctx name info) st (cons (list name out steps (public d vis) d) outs) pubs)))))
 													(else (loop (cdr ds) ctx st outs pubs))))))))))))))
 
-		# publics against the .mm0's declarations without delimiters: errors, and the count proved
-		(define (compare-mm0 run publics theirs)
-			(let loop ((ours (filter (λ (d) (not (eq? (decl-kind d) 'delimiter))) publics))
-					(theirs (filter (λ (d) (not (memq (decl-kind d) '(delimiter import)))) theirs))
-					(n 0))
+		(define (publics entries)
+			(fold (λ (out e) (let ((p (public (cadr e) (car e)))) (if (and p (logical? p)) (cons p out) out))) '() (reverse entries)))
+
+		# the public declarations of entries against the .mm0's, as mm0-c compares them: sorts, terms,
+		# defs, axioms and theorems in order, up to names. Errors, and the count proved
+		(define (compare-mm0 run entries theirs)
+			(let loop ((ours (publics entries)) (theirs (filter logical? theirs)) (n 0))
 				(cond
 					((null? ours) (values '() n))
 					((null? theirs)
 						(values (list (decl-error run 'statement (decl-name (car ours)) "a public declaration the .mm0 does not have")) n))
-					((equal? (car ours) (car theirs)) (loop (cdr ours) (cdr theirs) (+ n 1)))
+					((shape-match? (car ours) (car theirs)) (loop (cdr ours) (cdr theirs) (+ n 1)))
 					(else
 						(values
 							(list (decl-error run 'statement (decl-name (car ours))
@@ -339,6 +424,30 @@
 			(sexp-text
 				(append (if (eq? vis 'pub) (list 'theorem) (list 'local 'theorem))
 					(list (decl-name d) (binders-sexp (list-ref d 2)) (list-ref d 3) (list-ref d 4) '() proof))))
+
+		# every declaration of entries as MMU: (CHUNKS DECLARATIONS BYTES SHARED), or a message. Frozen
+		# ones are as they were read; done gives the proofs of the others
+		(define (mmu-chunks entries done)
+			(let ((proofs (fold (λ (ff o) (put ff (car o) (cadr o))) empty done)))
+				(call/cc
+					(λ (k)
+						(let loop ((es entries) (out '()) (n 0) (bytes 0) (shared 0))
+							(if (null? es)
+								(list (reverse out) n bytes shared)
+								(lets ((vis (car (car es))) (d (cadr (car es))) (x (caddr (car es)))
+										(mvis (if (eq? vis 'local) 'local 'pub)))
+									(define (add chunks k-shared) (loop (cdr es) (append (reverse chunks) out) (+ n 1) (fold + bytes (map bytevector-length chunks)) (+ shared k-shared)))
+									(cond
+										(x (add (item-chunks x) 0))
+										((not (logical? d)) (loop (cdr es) out n bytes shared))
+										((eq? (decl-kind d) 'theorem)
+											(let ((p (get proofs (decl-name d) #f)))
+												(if (not p) (k (msg "no proof of " (decl-name d))))
+												(lets ((text n-shared (proof-mmu p (append (map binder-name (caddr d)) (map car (cadddr d))))))
+													(add (list (text-bytes (string-append (theorem-mmu d mvis) "()\n" text)) decl-end) n-shared))))
+										((and (eq? (decl-kind d) 'def) (not (list-ref d 5)))
+											(k (msg "def " (decl-name d) " has no value, which MMU cannot express")))
+										(else (add (list (text-bytes (decl-mmu d mvis))) 0))))))))))
 
 		# p with MMU's (:let H P BODY) sharing expanded
 		(define (unshare p)
@@ -386,13 +495,6 @@
 						(if full
 							(say sys "  " (symbol->string (cadr x)) "@" (show-path (caddr x)) " = " (sexp-text (expand-handle full (caddr x)))))))))
 
-		(define (split-char s c)
-			(let loop ((cs (string->list s)) (cur '()) (out '()))
-				(cond
-					((null? cs) (reverse (cons (list->string (reverse cur)) out)))
-					((eq? (car cs) c) (loop (cdr cs) '() (cons (list->string (reverse cur)) out)))
-					(else (loop (cdr cs) (cons (car cs) cur) out)))))
-
 		# --expand FIELD@PATH: (TERM-FIELD FIELD PATH)
 		(define (parse-handle s)
 			(let ((parts (split-char s #\@)))
@@ -402,14 +504,10 @@
 						(and (all number? path) (memq field '(expected actual))
 							(list (if (eq? field 'expected) 'expected-term 'actual-term) field path))))))
 
-		(define (directory-of path)
-			(let ((parts (split-char path #\/)))
-				(if (null? (cdr parts)) "." (join "/" (reverse (cdr (reverse parts)))))))
-
 		# unification steps per declaration
 		(define default-fuel 1000000)
 
-		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--emit FILE] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH]")
+		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--emit FILE] [--out FILE.mmu] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH]")
 
 		# command line → run ff, or a message
 		(define (parse-args args)
@@ -429,6 +527,7 @@
 									((equal? k "--fuel") (let ((n (string->number v 10))) (if (and n (>= n 0)) (loop more (put run 'fuel n)) usage)))
 									((equal? k "--repeat") (let ((n (string->number v 10))) (if (and n (>= n 0)) (loop more (put run 'repeat n)) usage)))
 									((equal? k "--emit") (loop more (put run 'emit v)))
+									((equal? k "--out") (loop more (put run 'out v)))
 									((equal? k "--mmu") (loop more (put run 'mmu v)))
 									((equal? k "--variants") (loop more (put run 'variants v)))
 									((equal? k "--expand") (let ((h (parse-handle v))) (if h (loop more (put run 'expand h)) usage)))
@@ -453,7 +552,7 @@
 								((opt run 'only) (values '() #f))
 								((mm0-error? loaded) (values (list (make-error 'io (format-error loaded) 'file (opt run 'file))) 0))
 								((not (pair? loaded)) (values (list (make-error 'io (msg "cannot read " mm0-path) 'file (opt run 'file))) 0))
-								(else (compare-mm0 run pubs (cdr loaded)))))
+								(else (compare-mm0 run pubs (opt run 'mm0-flat)))))
 						(errors (append (map out-error (filter bad? outs)) mm0-errors))
 						(done (filter (λ (o) (not (bad? o))) outs)))
 					(for-each (λ (e) (print-error sys run e)) errors)
@@ -463,8 +562,21 @@
 							(write-file-string fs (opt run 'emit)
 								(string-concatenate (map (λ (o) (string-append (mmu-line (list-ref o 4) (if (list-ref o 3) 'pub 'local) (cadr o)) "\n")) done)))
 							(say sys "emit: " (opt run 'emit) " not written, " (length errors) " errors")))
+					(define written
+						(let ((path (opt run 'out)))
+							(cond
+								((not path) #t)
+								((pair? errors) (say sys "out: " path " not written, " (length errors) " errors") #f)
+								((opt run 'only) (say sys "out: " path " not written: --only elaborates 1 theorem") #f)
+								(else
+									(let ((r (mmu-chunks pubs done)))
+										(cond
+											((string? r) (say sys "out: " path " not written: " r) #f)
+											((write-file fs path (car r))
+												(say sys "out: " path ": " (cadr r) " declarations, " (caddr r) " bytes, " (cadddr r) " shared subproofs") #t)
+											(else (say sys "out: cannot write " path) #f)))))))
 					(say sys (opt run 'file) ": " (length done) " theorems elaborated and replay-checked, " (length errors) " errors"
-						(if proved (msg "; proves the first " proved " of " (length (filter (λ (d) (not (memq (decl-kind d) '(delimiter import)))) (if (pair? loaded) (cdr loaded) '()))) " declarations of " (get f 'mm0 #f)) "")
+						(if proved (msg "; proves the first " proved " of " (length (filter logical? (opt run 'mm0-flat))) " declarations of " (get f 'mm0 #f)) "")
 						"; " (fold (λ (n o) (+ n (if (error? o) 0 (caddr o)))) 0 outs) " unification steps")
 					(if (opt run 'steps)
 						(for-each (λ (o) (if (not (error? o)) (say sys "steps " (car o) " " (caddr o)))) outs))
@@ -477,7 +589,7 @@
 									(say sys "mmu: " (length done) " theorems: " eq " equal to " (opt run 'mmu) " with conversions dropped and sharing expanded, "
 										same " of them with the same conversions, " df " differ, " missing " not there")
 									(for-each (λ (x) (say sys "mmu: " (car x) " here " (sexp-text (cadr x)) "\nmmu: " (car x) " there " (sexp-text (caddr x)))) ex)))))
-					(if (null? errors) 0 1))))
+					(if (and (null? errors) written) 0 1))))
 
 		# a theorem form's binders, for a variant that changes its statement
 		(define (theorem-binders decls name)
@@ -525,12 +637,15 @@
 								(text (or (read-file-string (sys-fs sys) file) ""))
 								(mm0-path (normalize-path (string-append (directory-of file) "/" (get f 'mm0 #f))))
 								(loaded cache atoms (load-file (sys-fs sys) empty-cache empty-atoms mm0-path))
+								(flat (if (pair? loaded) (flat-decls loaded cache) '()))
 								(run (pipe run
+										(put 'fs (sys-fs sys))
 										(put 'file file)
 										(put 'mm0-path mm0-path)
 										(put 'mm0-loaded loaded)
+										(put 'mm0-flat flat)
 										(put 'mm0-decls
-											(if (pair? loaded) (fold (λ (ff d) (if (decl-name d) (put ff (decl-name d) d) ff)) empty (cdr loaded)) empty))
+											(fold (λ (ff d) (if (and (logical? d) (decl-name d)) (put ff (decl-name d) d) ff)) empty flat))
 										(put 'lines (form-lines text))
 										(put 'extra-args (get (get f 'options empty) 'extra-args #f))
 										(put 'fuel (or (opt run 'fuel) (get (get f 'options empty) 'fuel #f) default-fuel)))))
