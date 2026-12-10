@@ -20,7 +20,7 @@ code: `make-sys` is visible only to the runtime.
 		sys-store         # sys → the C term store of (ya store)
 		fs?
 		read-file         # fs path → bytevector | #false
-		write-file        # fs path bytevector|(byte ...) → bool
+		write-file        # fs path bytevector|(byte ...)|(bytevector ...) → bool, the chunks in order
 		read-file-string  # fs path → string | #false, also when the file is not UTF-8
 		write-file-string # fs path string → bool
 		debug-print)      # x ... → #true, displayed to stderr with a newline
@@ -129,12 +129,12 @@ code: `make-sys` is visible only to the runtime.
 		(define (write-file fs path data)
 			(check-fs fs path)
 			(cond
-				((bytevector? data)
+				((or (bytevector? data) (and (list? data) (pair? data) (all bytevector? data)))
 					(io-write-file path data))
 				((and (list? data) (all byte? data))
 					(io-write-file path (list->bytevector data)))
 				(else
-					(error "not a bytevector or a list of bytes:" data))))
+					(error "not a bytevector, a list of bytes or a list of bytevectors:" data))))
 
 		(define (read-file-string fs path)
 			(let ((bytes (read-file fs path)))

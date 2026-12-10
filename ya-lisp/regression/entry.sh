@@ -80,8 +80,17 @@ EOF
 [[ $(<text) == héllo ]] || fail "fs wrote" "$(<text)"
 check fs-surrogate 1 'error: not a Unicode string:*' \
 	'(define (main sys) (write-file-string (sys-fs sys) "x" (list->string (list 55296))))'
-check fs-not-bytes 1 "error: not a bytevector or a list of bytes: '(256)" \
+check fs-not-bytes 1 "error: not a bytevector, a list of bytes or a list of bytevectors: '(256)" \
 	"(define (main sys) (write-file (sys-fs sys) \"x\" '(256)))"
+check fs-not-chunks 1 "error: not a bytevector, a list of bytes or a list of bytevectors: '(#u8(1) 2)" \
+	"(define (main sys) (write-file (sys-fs sys) \"x\" (list (bytevector 1) 2)))"
+# a list of bytevectors is written in order, so a file can pass 16 MiB
+check fs-chunks 0 '#true' "(define (main sys)
+	(let ((b (make-bytevector 9000000 65)))
+		(debug-print (write-file (sys-fs sys) \"chunks.out\" (list b (bytevector 10) (bytevector) b)))
+		0))"
+[[ $(stat -c %s chunks.out) == 18000001 && $(head -c 9000001 chunks.out | tail -c 2 | od -An -tx1) == ' 41 0a' ]] ||
+	fail "fs-chunks: wrong file" "$(stat -c %s chunks.out)"
 # A file of several MB is one bytevector
 head -c 3000000 < <(yes 0123456789) >big.in
 check fs-big 0 '3000000 49' "(define (main sys)

@@ -157,7 +157,7 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 				#item: #code{(sys-fs sys)}: the #code{fs} value
 				#item: #code{(sys-store sys)}: the C term store of L3.8
 				#item: #code{(read-file fs path)}: the whole file as a bytevector; #code{#false} when it is missing, unreadable, a directory, or #code{path} holds a NUL; a file longer than #code{2^24 - 1} bytes is the error #code{file longer than 16777215 bytes: PATH}
-				#item: #code{(write-file fs path data)}: writes the whole file, #code{data} a bytevector or a list of bytes; a boolean; a new file gets mode 666 minus the umask
+				#item: #code{(write-file fs path data)}: writes the whole file, #code{data} a bytevector, a list of bytes or a nonempty list of bytevectors written in order (so a file may be longer than 1 bytevector); a boolean; a new file gets mode 666 minus the umask
 				#item: #code{(read-file-string fs path)}: the file decoded as strict UTF-8 (no overlong forms, surrogates or code points past #code{U+10FFFF}); #code{#false} when #code{read-file} gives #code{#false} or the bytes are not such UTF-8
 				#item: #code{(write-file-string fs path string)}: writes the string as UTF-8
 				#item: passing something other than a #code{sys} or #code{fs} value, a path that is not a string, or data of the wrong kind is an error

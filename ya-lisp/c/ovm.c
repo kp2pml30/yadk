@@ -345,9 +345,21 @@ static byte *read_file(const char *path, size_t *len) {
    return buf;
 }
 
-static word write_file(const char *path, word bvec) {
-   int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0666);
-   int ok = fd != -1 && write_all(fd, (byte *)bvec + W, payl_len(V(bvec)));
+/* chunks is a bytevector or a list of them, written one after another */
+static word write_file(const char *path, word chunks) {
+   int fd, ok;
+   word p;
+   for (p = chunks; pairp(p); p = G(p, 2))
+      if (!bvecp(G(p, 1)))
+         return IFALSE;
+   if (p != INULL && !bvecp(p))
+      return IFALSE;
+   fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0666);
+   ok = fd != -1;
+   for (p = chunks; ok && pairp(p); p = G(p, 2))
+      ok = write_all(fd, (byte *)G(p, 1) + W, payl_len(V(G(p, 1))));
+   if (ok && bvecp(p))
+      ok = write_all(fd, (byte *)p + W, payl_len(V(p)));
    return BOOL(fd != -1 && close(fd) == 0 && ok);
 }
 
@@ -355,8 +367,8 @@ static word write_file(const char *path, word bvec) {
 static word prim_sys(word op, word a, word b) {
    const char *path;
    switch (immval(op)) {
-      case 4: /* write-file path bvec → bool */
-         return (path = cstring(a)) && bvecp(b) ? write_file(path, b) : IFALSE;
+      case 4: /* write-file path bvec|(bvec ...) → bool */
+         return (path = cstring(a)) ? write_file(path, b) : IFALSE;
       case 6: /* exit status */
          exit(immval(a));
       case 7: /* write port bvec → bool */
