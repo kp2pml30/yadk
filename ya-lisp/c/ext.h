@@ -36,6 +36,7 @@ extern const char *const ext_tags[]; /* userdata tag → its name in errors */
 extern const char *ext_error;
 extern word ext_culprit;
 
+word prim_less(word a, word b);
 word ext_cons(word a, word d);
 word ext_string(const char *s);
 word ext_raw(uint type, word len);  /* a raw object for len bytes, its padding cleared */

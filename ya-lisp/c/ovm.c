@@ -253,7 +253,7 @@ static const char *cstring(word s) {
    return (const char *)s + W;
 }
 
-static word prim_less(word a, word b) {
+word prim_less(word a, word b) {
    if (immediatep(a))
       return immediatep(b) ? BOOL(a < b) : ITRUE;  /* imm < alloc */
    else

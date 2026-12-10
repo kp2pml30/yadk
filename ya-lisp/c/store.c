@@ -682,6 +682,8 @@ const struct ext exts[] = {
    { "blake3", 1, { K_ANY }, 8, hash_blake3 },
    { "hash32", 1, { K_ANY }, 8, hash_hash32 },
    { "image-hash", 0, { 0 }, 8, hash_image },
+   { "fasl-symbols-or-false", 1, { K_ANY }, 0, fasl_symbols_or_false, fasl_symbols_room },
+   { "fasl-decode-or", 3, { K_ANY, K_LIST, K_ANY }, 0, fasl_decode_or, fasl_decode_room },
 };
 
 const uint nexts = sizeof exts / sizeof *exts;

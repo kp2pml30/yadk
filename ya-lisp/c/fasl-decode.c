@@ -3,7 +3,7 @@
 #include <string.h>
 
 enum { SYMBOL = 4, RECORD = 5, DISPATCH = 21, WIDE = 22, NEG = 32,
-   BIG = 40, NBIG, RAT, COMPLEX };
+   BIG = 40, NBIG, RAT, COMPLEX, MAP = 64 };
 
 struct node {
    size_t pos; /* payload in the copied stream */
@@ -111,7 +111,6 @@ static int shape(int kind, int t, word n) {
    case DISPATCH: return n >= 3 && n <= 5;
    case SYMBOL: return n == 1;
    case TPAIR: case BIG: case NBIG: case RAT: case COMPLEX: return n == 2;
-   case TFFB: case TFFR: return n == 4;
    default: return 0;
    }
 }
@@ -151,9 +150,6 @@ static int check(size_t i, struct node *ob) {
             length += node(f)->value;
          }
          break;
-      case TFFB: case TFFR:
-         if ((k == 0 || k == 3) && f != IFALSE && ft != TFFB && ft != TFFR) return 0;
-         break;
       case BIG: case NBIG:
          if (!k && ft != TNUM) return 0;
          if (k) {
@@ -190,9 +186,16 @@ static int parse(word chunks) {
          if (!plan.count && !(plan.root = immediate())) return 0;
          return plan.pos == plan.size;
       }
-      int t = getbyte();
+      int t;
       word len;
-      if (!natural(getbyte(), &len) || !shape(kind, t, len)) return 0;
+      if (kind == 3) {
+         t = MAP;
+         if (!natural(getbyte(), &len) || !len || len > UINT32_MAX / 2 || len > (plan.size - plan.pos) / 2) return 0;
+         len *= 2;
+      } else {
+         t = getbyte();
+         if (!natural(getbyte(), &len) || !shape(kind, t, len)) return 0;
+      }
       if (plan.count == plan.cap) {
          struct node *p = grow(plan.nodes, &plan.cap, sizeof *p);
          if (!p) return 0;
@@ -220,7 +223,8 @@ static word prepare(const word *args, int names) {
             syms = G(syms, 2);
          }
       } else if (!names || ob->needed) {
-         room += 1 + (raw(ob->type) ? (ob->len + W - 1) / W : ob->len);
+         if (ob->type == MAP) room += (word)(ob->len / 2) * 5;
+         else room += 1 + (raw(ob->type) ? (ob->len + W - 1) / W : ob->len);
          if (names && !raw(ob->type)) {
             plan.pos = ob->pos;
             for (uint k = 0; k < ob->len; k++) {
@@ -276,20 +280,67 @@ static int rune(struct iter *it) {
    return -1;
 }
 
-static int same_name(word a, word b) {
+int fasl_string_order(word a, word b, int *order) {
    struct iter x = {0}, y = {0};
    int ok = 0;
-   if (immediatep(b)) return 0;
-   if (rawp(V(a)) && rawp(V(b)) && V(a) == V(b))
-      return !memcmp((byte *)a + W, (byte *)b + W, payl_len(V(a)));
+   if (immediatep(a) || immediatep(b)) return 0;
+   if (rawp(V(a)) && is_type(V(a), TSTRING) && rawp(V(b)) && is_type(V(b), TSTRING)) {
+      size_t n = payl_len(V(a)), m = payl_len(V(b));
+      *order = memcmp((byte *)a + W, (byte *)b + W, n < m ? n : m);
+      if (!*order) *order = (n > m) - (n < m);
+      return 1;
+   }
    if (push(&x, a) && push(&y, b)) {
       int c, d;
       do { c = rune(&x); d = rune(&y); } while (c == d && c >= 0);
-      ok = c == -1 && d == -1;
+      ok = c != -2 && d != -2;
+      *order = (c > d) - (c < d);
    }
    free(x.stack);
    free(y.stack);
    return ok;
+}
+
+struct entry { word key, value; };
+
+static int compare_keys(const void *a, const void *b) {
+   word x = ((const struct entry *)a)->key, y = ((const struct entry *)b)->key;
+   return x == y ? 0 : prim_less(x, y) == ITRUE ? -1 : 1;
+}
+
+/* Median splits put leaves on at most two levels. Color the extra level red. */
+static word tree(const struct entry *a, size_t n, unsigned red_level) {
+   if (!n) return IFALSE;
+   size_t m = n / 2;
+   word l = tree(a, m, red_level - 1), r = tree(a + m + 1, n - m - 1, red_level - 1);
+   word *p = ext_alloc(5);
+   p[0] = make_header(5, red_level ? TFFB : TFFR);
+   p[1] = l; p[2] = a[m].key; p[3] = a[m].value; p[4] = r;
+   return (word)p;
+}
+
+static word value(size_t i) {
+   word f = field(i);
+   return immediatep(f) ? f : node(f)->value;
+}
+
+static word build_map(size_t i, size_t n) {
+   struct entry *a = malloc(n * sizeof *a);
+   if (!a) return 0;
+   for (size_t k = 0; k < n; k++) {
+      a[k].key = value(i);
+      a[k].value = value(i);
+   }
+   qsort(a, n, sizeof *a, compare_keys);
+   word map = 0;
+   for (size_t k = 1; k < n; k++)
+      if (a[k - 1].key == a[k].key) goto done;
+   unsigned red_level = 0;
+   for (size_t m = n + 1; m > 1; m >>= 1) red_level++;
+   map = tree(a, n, red_level);
+done:
+   free(a);
+   return map;
 }
 
 static word build(const word *args, int names) {
@@ -303,23 +354,26 @@ static word build(const word *args, int names) {
          if (names) ob->value = name;
          else {
             ob->value = G(syms, 1);
-            if (!same_name(name, G(ob->value, 1))) {
+            int order;
+            if (!fasl_string_order(name, G(ob->value, 1), &order) || order) {
                clear();
                return ext_fail("fasl symbol name mismatch", args[1]);
             }
             syms = G(syms, 2);
          }
       } else if (!names || ob->needed) {
-         if (raw(ob->type)) {
+         if (ob->type == MAP) {
+            if (!(ob->value = build_map(i, ob->len / 2))) {
+               clear();
+               return ext_fail("invalid fasl map", args[0]);
+            }
+         } else if (raw(ob->type)) {
             ob->value = ext_raw(ob->type, ob->len);
             memcpy((byte *)ob->value + W, plan.data + ob->pos, ob->len);
          } else {
             word *p = ext_alloc(ob->len + 1);
             *p = make_header(ob->len + 1, ob->type);
-            for (uint k = 1; k <= ob->len; k++) {
-               word f = field(i);
-               p[k] = immediatep(f) ? f : node(f)->value;
-            }
+            for (uint k = 1; k <= ob->len; k++) p[k] = value(i);
             ob->value = (word)p;
          }
       }
@@ -336,3 +390,5 @@ word fasl_symbols_room(const word *args) { return prepare(args, 1); }
 word fasl_symbols(const word *args) { return build(args, 1); }
 word fasl_decode_room(const word *args) { return prepare(args, 0); }
 word fasl_decode(const word *args) { return build(args, 0); }
+word fasl_symbols_or_false(const word *args) { word r = build(args, 1); return r ? r : IFALSE; }
+word fasl_decode_or(const word *args) { word r = build(args, 0); return r ? r : args[2]; }
