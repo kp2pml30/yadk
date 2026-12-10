@@ -27,18 +27,22 @@ closure() {
 	done
 }
 
+# every run works in its own directory next to the frozen files, so runs at once do not race and
+# the final renames are atomic; the lock names the staged tree ya-elab/out/frozen/stage
 new=$(mktemp)
-made=$(mktemp -d)
+made=$(mktemp -d ya-elab/out/frozen/.run.XXXXXX)
 trap 'rm -rf -- "$new" "$made"' EXIT
+stage=ya-elab/out/frozen/stage
 # M-hello.1's library is staged first: its root is in the staged tree
-bash ya-elab/hello/stage.sh ya-elab/out/frozen/stage >/dev/null
+bash ya-elab/hello/stage.sh "$made/stage" >/dev/null
 printf '# out/freeze.sh: per library its root .mm1, the SHA-256 of each .mm1 it imports, the mm0-rs build, the MMU SHA-256 and size\n' >"$new"
 rs=$(readlink -f tools/bin/mm0-rs)
 while read -r name kind root; do
 	[[ $kind == root ]] || continue
 	echo "$name root $root" >>"$new"
+	root=${root/#$stage\//$made/stage/}
 	closure "$root" | while read -r f; do
-		echo "$name src $(sha256sum "$f" | cut -d' ' -f1) $f"
+		echo "$name src $(sha256sum "$f" | cut -d' ' -f1) ${f/#$made\/stage\//$stage/}"
 	done >>"$new"
 	echo "$name mm0-rs ${rs#/nix/store/}" >>"$new"
 	out=$made/$name.mmu
@@ -56,4 +60,6 @@ elif ! diff -u "$lock" "$new" >&2; then
 else
 	echo "freeze: $(grep -c '^[^#][^ ]* root ' "$lock") libraries remade, identical to $lock"
 fi
-mv "$made"/*.mmu ya-elab/out/frozen/
+for f in "$made"/*.mmu; do
+	mv -- "$f" ya-elab/out/frozen/
+done
