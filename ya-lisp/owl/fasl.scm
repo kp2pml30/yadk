@@ -14,13 +14,16 @@ up Owl are just fasl-encoded functions.
 # 		= 1 <type> <size> <field> ...	-- allocated
 # 		= 2 <type> <size> <byte>  ...	-- allocated, raw data
 # 		= 3 <count> (<key field> <value field>) ... -- logical finite function, C data codec only
-# 		= 4 <index>			-- extern: object index of the roots, C extern codec only
-# The extern codec (fasl-encode-with) numbers the objects of its roots in a DFS post-order of their
-# fields, a map once and walked by its entries in the content order below, a symbol not entered;
-# one that would tie by address is refused. An object of the value so numbered is written as an
-# extern, never copied. It encodes procedures, and after the final 0 writes the BLAKE3 of the
-# walk's shape (headers, fields as immediates or numbers, bytes), which the decoding roots must
-# match, then the BLAKE3 of the bytes before it.
+# 		= 4 <table> <index>		-- extern: object of an extern table, C extern codec only
+# An extern table (fasl-table) numbers the objects of a root in a DFS post-order of their fields, a
+# map once and walked by its entries in the content order below, a symbol not entered, and not an
+# object of the tables it is made on; one that would tie by address is refused. It holds the BLAKE3
+# of the walk's shape: headers, fields as immediates or positions (an earlier table's object by its
+# table and number), bytes, symbols' names; or with a pin given, the BLAKE3 of the pin and the
+# object count. The extern codec (fasl-encode-with) writes an object of the value in one of its
+# tables as an extern, never copied, the first table's if several have it. It encodes procedures,
+# and after the final 0 writes the BLAKE3 of the tables' shapes in order, which the decoding
+# tables must match, then the BLAKE3 of the bytes before it.
 # A nonempty map is 1 allocated record regardless of tree shape; the empty map is #false.
 # Visit key/value pairs in content order, children before parents; the same map root gets a backref.
 # Immediates sort before allocations, by type then value. Allocations sort by normalized type

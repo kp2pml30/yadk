@@ -13,15 +13,21 @@ struct frame { word obj, field; struct map map; };
 struct entry { word obj, pos; };
 struct index {
    struct entry *tab;
-   size_t cap, count;
+   size_t cap, count, used; /* objects numbered, and entered */
 };
 
 /* the objects written so far, which order content-tied map entries */
 static const struct index *ranks;
 /* whether a content tie of a map's entries went by key address */
 static int by_address;
-/* the numbered objects of the roots, which encode as externs, procedures among them */
-static const struct index *externs;
+/* whether the extern codec writes, which encodes procedures */
+static int externs;
+/* the extern tables of an encoding, or those a new table stops at, for one call */
+static struct { word *t; size_t n; } tables;
+/* the position of an object of table t numbered k, after every own number of a table */
+#define FOREIGN(t, k) ((word)1 << 48 | (word)(t) << 24 | (k))
+
+enum mode { NUMBER, SHAPE, EMIT };
 
 /* Only bytes and field indices survive the collection between room_of and fn. */
 static struct {
@@ -86,8 +92,8 @@ static struct entry *slot(const struct index *idx, word obj) {
    return idx->tab + i;
 }
 
-static int record(struct index *idx, word obj) {
-   if (idx->count >= idx->cap - idx->cap / 4) {
+static int enter(struct index *idx, word obj, word pos) {
+   if (idx->used >= idx->cap - idx->cap / 4) {
       size_t old = idx->cap;
       if (old > SIZE_MAX / sizeof(struct entry) / 2) return 0;
       size_t cap = old ? old * 2 : 64;
@@ -101,7 +107,15 @@ static int record(struct index *idx, word obj) {
             *slot(idx, prev[i].obj) = prev[i];
       free(prev);
    }
-   *slot(idx, obj) = (struct entry){ .obj = obj, .pos = idx->count++ };
+   *slot(idx, obj) = (struct entry){ .obj = obj, .pos = pos };
+   idx->used++;
+   return 1;
+}
+
+/* obj numbered next */
+static int record(struct index *idx, word obj) {
+   if (!enter(idx, obj, idx->count)) return 0;
+   idx->count++;
    return 1;
 }
 
@@ -218,8 +232,9 @@ static word frame_field(struct frame *f, word i) {
    return f->map.entries ? map_field(&f->map, i) : G(f->obj, i);
 }
 
-/* the shape of a walk of roots: each object's header, or a map's count, and its fields as
-   immediates or numbers, or its bytes. Equal shapes number the same objects the same */
+/* the shape of a table's walk: each object's header, or a map's count, and its fields as
+   immediates or positions, or its bytes, or a symbol's name. Equal shapes number the same objects
+   the same */
 static blake3_hasher shape;
 static struct { word w[512]; size_t n; } staged;
 
@@ -231,6 +246,11 @@ static void shape_flush(void) {
 static void shape_word(word x) {
    if (staged.n == sizeof staged.w / sizeof *staged.w) shape_flush();
    staged.w[staged.n++] = x;
+}
+
+/* tagged 01, which no header, immediate or position is */
+static void shape_rune(word r) {
+   shape_word(r << 2 | 1);
 }
 
 static void shaped(const struct index *idx, struct frame *f) {
@@ -249,10 +269,10 @@ static void shaped(const struct index *idx, struct frame *f) {
    }
 }
 
-static int allocated(struct index *idx, struct frame *f, int emit) {
+static int allocated(struct index *idx, struct frame *f, enum mode mode) {
    word obj = f->obj, hdr = V(obj), n = rawp(hdr) ? payl_len(hdr) : objsize(hdr) - 1;
-   if (!emit) {
-      shaped(idx, f);
+   if (mode != EMIT) {
+      if (mode == SHAPE) shaped(idx, f);
       return record(idx, obj);
    }
    if (f->map.entries) {
@@ -328,17 +348,43 @@ static int known(const struct index *idx, word obj) {
    return idx->cap && slot(idx, obj)->obj;
 }
 
-/* Writes obj's objects not in idx, an extern as 4 <its number>, and numbers them in idx; with emit
-   unset only numbers them */
-static int walk(word obj, struct index *idx, int emit) {
+static word table_object(word t, word order, size_t i) {
+   return G(t, 3 + immval(G(order, 1 + i)));
+}
+
+/* the number k of obj in table t, the first of the tables that has it, by its address order */
+static int lookup(word obj, word *t, word *k) {
+   for (size_t i = 0; i < tables.n; i++) {
+      word tab = tables.t[i], order = G(tab, 2);
+      size_t lo = 0, hi = objsize(V(order)) - 1;
+      if (!hi || obj < table_object(tab, order, 0) || obj > table_object(tab, order, hi - 1)) continue;
+      while (lo < hi) {
+         size_t mid = lo + (hi - lo) / 2;
+         word x = table_object(tab, order, mid);
+         if (x == obj) {
+            *t = i;
+            *k = immval(G(order, 1 + mid));
+            return 1;
+         }
+         if (x < obj) lo = mid + 1;
+         else hi = mid;
+      }
+   }
+   return 0;
+}
+
+/* Writes obj's objects not in idx, one of the tables as 4 <table> <number>, and numbers them in
+   idx; else only numbers those not in the tables, with SHAPE hashing the walk */
+static int walk(word obj, struct index *idx, enum mode mode) {
    ranks = idx;
    struct frame *stack = NULL;
    size_t depth = 0, cap = 0;
    int ok = 0;
    for (;;) {
-      out.error = emit ? refusal(obj) : NULL;
-      if (!out.error && emit && externs && depth && allocp(obj) && typed(V(stack[depth - 1].obj)) &&
-          known(externs, obj))
+      word t, k;
+      out.error = mode == EMIT ? refusal(obj) : NULL;
+      if (!out.error && mode == EMIT && depth && allocp(obj) && typed(V(stack[depth - 1].obj)) &&
+          lookup(obj, &t, &k))
          out.error = "cannot encode an import's object as a typed field";
       if (out.error) {
          if (depth) save_path(stack, depth);
@@ -346,15 +392,23 @@ static int walk(word obj, struct index *idx, int emit) {
       }
       if (immediatep(obj)) {
          if (!depth) {
-            ok = !emit || immediate(obj);
+            ok = mode != EMIT || immediate(obj);
             break;
          }
       } else if (known(idx, obj)) {
-      } else if (emit && externs && known(externs, obj)) {
-         if (!append((byte[]){4}, 1) || !number(slot(externs, obj)->pos) || !record(idx, obj)) break;
-      } else if (!emit && V(obj) == make_header(2, SYMBOL)) {
+      } else if (lookup(obj, &t, &k)) {
+         if (mode == EMIT ? !append((byte[]){4}, 1) || !number(t) || !number(k) || !record(idx, obj)
+                          : !enter(idx, obj, FOREIGN(t, k)))
+            break;
+      } else if (mode != EMIT && V(obj) == make_header(2, SYMBOL)) {
          /* interned by name; which string interned it first depends on the process */
-         shape_word(V(obj));
+         if (mode == SHAPE) {
+            shape_word(V(obj));
+            if (!fasl_string_runes(G(obj, 1), shape_rune)) {
+               out.error = "malformed symbol";
+               break;
+            }
+         }
          if (!record(idx, obj)) break;
       } else {
          if (depth == cap) {
@@ -376,12 +430,12 @@ static int walk(word obj, struct index *idx, int emit) {
             obj = frame_field(f, f->field);
             break;
          }
-         if (!allocated(idx, f, emit)) goto done;
+         if (!allocated(idx, f, mode)) goto done;
          free(f->map.entries);
          depth--;
       }
       if (!depth) {
-         ok = !emit || append((byte[]){ 0 }, 1);
+         ok = mode != EMIT || append((byte[]){ 0 }, 1);
          break;
       }
    }
@@ -393,51 +447,75 @@ done:
    return ok;
 }
 
-/* The roots' objects numbered in DFS post-order, as an encoding would write them. A content tie
-   that only addresses order would number differently in another process */
-static int number_roots(word roots, struct index *idx, byte print[HASH_BYTES]) {
+int fasl_table(word t) {
+   if (immediatep(t) || rawp(V(t)) || !is_type(V(t), TTUPLE) || objsize(V(t)) < 3) return 0;
+   word s = G(t, 1), order = G(t, 2);
+   return allocp(s) && rawp(V(s)) && is_type(V(s), TBVEC) && payl_len(V(s)) == HASH_BYTES &&
+          allocp(order) && !rawp(V(order)) && is_type(V(order), TTUPLE) && objsize(V(order)) == objsize(V(t)) - 2;
+}
+
+static void drop_tables(void) {
+   free(tables.t);
+   tables.t = NULL;
+   tables.n = 0;
+}
+
+/* the tables of a list of them, for this call */
+static int use_tables(word list) {
+   size_t n = 0;
+   drop_tables();
+   for (word p = list; pairp(p); p = G(p, 2)) n++;
+   if (!(tables.t = malloc((n ? n : 1) * sizeof *tables.t))) return 0;
+   for (word p = list; pairp(p); p = G(p, 2)) {
+      if (!fasl_table(G(p, 1))) return 0;
+      tables.t[tables.n++] = G(p, 1);
+   }
+   return 1;
+}
+
+/* Numbers root's objects but those of the tables in DFS post-order, as an encoding would write
+   them, with print hashing the walk's shape. A content tie that only addresses order would number
+   differently in another process */
+static int number_table(word root, struct index *idx, byte *print) {
    by_address = 0;
-   blake3_hasher_init(&shape);
-   staged.n = 0;
-   for (word p = roots; pairp(p); p = G(p, 2))
-      if (!walk(G(p, 1), idx, 0)) return 0;
-   shape_flush();
-   blake3_hasher_finalize(&shape, print, HASH_BYTES);
-   if (by_address) out.error = "extern roots tie by address";
+   if (print) {
+      blake3_hasher_init(&shape);
+      staged.n = 0;
+   }
+   if (!walk(root, idx, print ? SHAPE : NUMBER)) return 0;
+   if (print) {
+      shape_flush();
+      blake3_hasher_finalize(&shape, print, HASH_BYTES);
+   }
    return !by_address;
 }
 
-word *fasl_externs(word roots, size_t *n, byte print[HASH_BYTES]) {
+static void encode(word obj, word list) {
    struct index idx = {0};
-   word *objs = NULL;
-   if (number_roots(roots, &idx, print) && (objs = malloc((idx.count ? idx.count : 1) * sizeof *objs))) {
-      for (size_t i = 0; i < idx.cap; i++)
-         if (idx.tab[i].obj) objs[idx.tab[i].pos] = idx.tab[i].obj;
-      *n = idx.count;
-   }
-   free(idx.tab);
    clear_output();
-   return objs;
-}
-
-static void encode(word obj, word roots) {
-   struct index idx = {0}, ext = {0};
-   byte print[HASH_BYTES];
-   clear_output();
-   int ok = !roots || number_roots(roots, &ext, print);
-   externs = roots ? &ext : NULL;
-   ok = ok && walk(obj, &idx, 1) && (!roots || append(print, HASH_BYTES));
-   if (ok && roots) {
+   externs = list != 0;
+   int ok = !externs || use_tables(list);
+   if (!ok) out.error = "not a list of extern tables";
+   ok = ok && walk(obj, &idx, EMIT);
+   if (ok && externs) {
+      /* the decoder's tables must have the same shapes */
       byte hash[HASH_BYTES];
       blake3_hasher h;
       blake3_hasher_init(&h);
-      blake3_hasher_update(&h, out.bytes, out.len);
+      for (size_t i = 0; i < tables.n; i++)
+         blake3_hasher_update(&h, (byte *)G(tables.t[i], 1) + W, HASH_BYTES);
       blake3_hasher_finalize(&h, hash, HASH_BYTES);
       ok = append(hash, HASH_BYTES);
+      if (ok) {
+         blake3_hasher_init(&h);
+         blake3_hasher_update(&h, out.bytes, out.len);
+         blake3_hasher_finalize(&h, hash, HASH_BYTES);
+         ok = append(hash, HASH_BYTES);
+      }
    }
-   externs = NULL;
+   externs = 0;
+   drop_tables();
    free(idx.tab);
-   free(ext.tab);
    if (!ok) {
       if (!out.error) out.error = "out of memory";
       free(out.bytes);
@@ -496,4 +574,86 @@ word fasl_encode(const word *args) {
 word fasl_format(const word *args) {
    (void)args;
    return F(FASL_FORMAT);
+}
+
+/* a new table's objects by number and shape, from room_of to fn while no collection moves them */
+static struct { word *objs, n, collections; byte shape[HASH_BYTES]; int ok; } made;
+
+/* the objects numbered in idx, by number */
+static word *objects(const struct index *idx) {
+   word *objs = malloc((idx->count ? idx->count : 1) * sizeof *objs);
+   if (objs)
+      for (size_t i = 0; i < idx->cap; i++)
+         if (idx->tab[i].obj && idx->tab[i].pos < idx->count) objs[idx->tab[i].pos] = idx->tab[i].obj;
+   return objs;
+}
+
+static int bytes32(word x) {
+   return allocp(x) && rawp(V(x)) && is_type(V(x), TBVEC) && payl_len(V(x)) == HASH_BYTES;
+}
+
+/* With a pin, a 32-byte bytevector of what fixes root's objects, the shape is the BLAKE3 of the
+   pin and the count, not of the walk */
+word fasl_table_room(const word *args) {
+   struct index idx = {0};
+   int pinned = bytes32(args[2]);
+   free(made.objs);
+   made.objs = NULL;
+   made.ok = (pinned || args[2] == IFALSE) && use_tables(args[1]) &&
+             number_table(args[0], &idx, pinned ? NULL : made.shape) && idx.count + 3 <= MAXOBJ &&
+             (made.objs = objects(&idx)) != NULL;
+   made.n = idx.count;
+   made.collections = ext_collections;
+   if (made.ok && pinned) {
+      blake3_hasher h;
+      blake3_hasher_init(&h);
+      blake3_hasher_update(&h, (byte *)args[2] + W, HASH_BYTES);
+      blake3_hasher_update(&h, &made.n, sizeof made.n);
+      blake3_hasher_finalize(&h, made.shape, HASH_BYTES);
+   }
+   free(idx.tab);
+   drop_tables();
+   clear_output();
+   return made.ok ? (HASH_BYTES + W - 1) / W + 1 + (made.n + 1) + (made.n + 3) : 0;
+}
+
+struct numbered { word obj, num; };
+
+static int by_address_of(const void *a, const void *b) {
+   return cmp(((const struct numbered *)a)->obj, ((const struct numbered *)b)->obj);
+}
+
+/* the same walk again, if a collection moved the objects */
+word fasl_table_new(const word *args) {
+   struct index idx = {0};
+   struct numbered *nums = NULL;
+   word result = IFALSE, n = made.n;
+   if (made.ok && made.collections != ext_collections) {
+      free(made.objs);
+      made.objs = NULL;
+      made.ok = use_tables(args[1]) && number_table(args[0], &idx, NULL) && idx.count == n &&
+                (made.objs = objects(&idx)) != NULL;
+   }
+   if (made.ok && (nums = malloc((n ? n : 1) * sizeof *nums))) {
+      for (word i = 0; i < n; i++) nums[i] = (struct numbered){ made.objs[i], i };
+      qsort(nums, n, sizeof *nums, by_address_of);
+      word shape = ext_raw(TBVEC, HASH_BYTES);
+      memcpy((byte *)shape + W, made.shape, HASH_BYTES);
+      word *order = ext_alloc(n + 1), *t = ext_alloc(n + 3);
+      order[0] = make_header(n + 1, TTUPLE);
+      for (word i = 0; i < n; i++) order[i + 1] = F(nums[i].num);
+      t[0] = make_header(n + 3, TTUPLE);
+      t[1] = shape;
+      t[2] = (word)order;
+      for (word i = 0; i < n; i++) t[i + 3] = made.objs[i];
+      result = (word)t;
+   }
+   free(made.objs);
+   free(nums);
+   free(idx.tab);
+   drop_tables();
+   clear_output();
+   made.objs = NULL;
+   made.ok = 0;
+   return result;
 }

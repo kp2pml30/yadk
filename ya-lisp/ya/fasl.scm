@@ -11,13 +11,16 @@ key address. Userdata, ports and procedures are refused.
 
 `fasl-format` is the version of these streams, which a cache key holds.
 
-The `-with` pair, for the runtime's compilation cache and hidden from user
-code, takes extern roots: an object of the value reachable from them is written
-as its number in a canonical walk of the roots, so it decodes to the very
-object of the decoding process's roots. Procedures are encoded, and the blob
-ends with a hash of the roots' shape, which must match the decoding roots, and
-the BLAKE3 of the rest, which decoding checks. Decoded bytecode is not checked:
-a blob must come from a trusted place.
+`fasl-table` and the `-with` pair, for the runtime's compilation cache and
+hidden from user code, work with extern tables. A table numbers the objects of a
+root in a canonical walk, but those of the tables it is made on, and holds the
+walk's shape, or with a pin, a hash of what fixes the root, the hash of the pin
+and the count. An object of an encoded value that is in a table is written as
+its table and number, so it decodes to the very object of the decoding process's
+table. Procedures are encoded, and the blob ends with a hash of the tables'
+shapes, which must match the decoding tables, and the BLAKE3 of the rest, which
+decoding checks. Decoded bytecode is not checked: a blob must come from a
+trusted place.
 |#
 
 (define-library (ya fasl)
@@ -27,8 +30,9 @@ a blob must come from a trusted place.
 		fasl-decode-or # blob default → value or default
 		fasl-decode   # (bytevector ...) → value, an error unless it is a whole encoding
 		fasl-format   # → fixnum
-		fasl-encode-with  # value (root ...) → (bytevector ...) | #false
-		fasl-decode-with) # blob (root ...) default → value | default
+		fasl-table    # root (table ...) 32-byte-pin|#false → table | #false, when the walk is not canonical
+		fasl-encode-with  # value (table ...) → (bytevector ...) | #false
+		fasl-decode-with) # blob (table ...) default → value | default
 
 	(import
 		(owl core)
@@ -64,10 +68,13 @@ a blob must come from a trusted place.
 		(define (fasl-format)
 			(ext (declared "fasl-format") #f #f #f))
 
-		(define (fasl-encode-with x roots)
-			(ext (declared "fasl-encode-with") x roots #f))
+		(define (fasl-table root tables pin)
+			(ext (declared "fasl-table") root tables pin))
 
-		(define (fasl-decode-with blob roots default)
+		(define (fasl-encode-with x tables)
+			(ext (declared "fasl-encode-with") x tables #f))
+
+		(define (fasl-decode-with blob tables default)
 			(let ((names (ext (declared "fasl-symbols-with") blob #f #f)))
-				(let ((value (and names (ext (declared "fasl-decode-with") blob (map string->symbol names) roots))))
+				(let ((value (and names (ext (declared "fasl-decode-with") blob (map string->symbol names) tables))))
 					(if value (car value) default))))))

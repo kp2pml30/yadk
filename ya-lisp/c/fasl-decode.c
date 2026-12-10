@@ -9,7 +9,7 @@ enum { SYMBOL = 4, RECORD = 5, DISPATCH = 21, WIDE = 22, NEG = 32,
 
 struct node {
    size_t pos; /* payload in the copied stream */
-   word value; /* magnitude/length while checking, heap value while building */
+   word value; /* magnitude/length while checking, an extern's table << 32 | number, heap value while building */
    uint len;
    byte type, needed;
 };
@@ -21,16 +21,16 @@ static struct {
    struct node *nodes;
    word root;
    int valid;
-   int externs; /* a stream of fasl-encode-with: kind 4, procedures, the roots' shape, a BLAKE3 */
-   byte shape[HASH_BYTES]; /* of the encoder's roots; another shape numbers other objects */
-   word *objs; /* the externs by number, while building */
-   size_t nobjs;
+   int externs; /* a stream of fasl-encode-with: kind 4, procedures, the tables' shape, a BLAKE3 */
+   byte shape[HASH_BYTES]; /* of the encoder's tables; another shape numbers other objects */
+   word *tables; /* the decoding tables, while building */
+   size_t ntables;
 } plan;
 
 static void clear(void) {
    free(plan.data);
    free(plan.nodes);
-   free(plan.objs);
+   free(plan.tables);
    memset(&plan, 0, sizeof plan);
 }
 
@@ -226,9 +226,12 @@ static int parse(word chunks) {
          if (!natural(getbyte(), &len) || !len || len > UINT32_MAX / 2 || len > (plan.size - plan.pos) / 2) return 0;
          len *= 2;
       } else if (kind == 4 && plan.externs) {
+         word table;
          t = EXTERN;
          len = 0;
-         if (!natural(getbyte(), &ext)) return 0;
+         if (!natural(getbyte(), &table) || table > UINT32_MAX || !natural(getbyte(), &ext) || ext > UINT32_MAX)
+            return 0;
+         ext |= table << 32;
       } else {
          t = getbyte();
          if (!natural(getbyte(), &len) || !shape(kind, t, len)) return 0;
@@ -340,6 +343,15 @@ int fasl_string_order(word a, word b, int *order) {
    return ok;
 }
 
+int fasl_string_runes(word s, void (*f)(word)) {
+   struct iter it = {0};
+   int c = -2;
+   if (push(&it, s))
+      while ((c = rune(&it)) >= 0) f(c);
+   free(it.stack);
+   return c == -1;
+}
+
 struct entry { word key, value; };
 
 static int compare_keys(const void *a, const void *b) {
@@ -385,22 +397,41 @@ done:
 static word build(const word *args, int names) {
    word result = names ? INULL : plan.root, syms = args[1];
    if (!plan.valid) return ext_fail("invalid fasl", args[0]);
-   byte shape[HASH_BYTES];
-   if (!names && plan.externs &&
-       (!(plan.objs = fasl_externs(args[2], &plan.nobjs, shape)) || memcmp(shape, plan.shape, HASH_BYTES))) {
-      clear();
-      return ext_fail("fasl externs not those encoded", args[2]);
+   if (!names && plan.externs) {
+      byte shape[HASH_BYTES];
+      size_t n = 0;
+      for (word p = args[2]; pairp(p); p = G(p, 2)) n++;
+      if (!(plan.tables = malloc((n ? n : 1) * sizeof *plan.tables))) {
+         clear();
+         return ext_fail("out of memory", args[2]);
+      }
+      blake3_hasher h;
+      blake3_hasher_init(&h);
+      for (word p = args[2]; pairp(p); p = G(p, 2)) {
+         if (!fasl_table(G(p, 1))) {
+            clear();
+            return ext_fail("not an extern table", G(p, 1));
+         }
+         plan.tables[plan.ntables++] = G(p, 1);
+         blake3_hasher_update(&h, (byte *)G(G(p, 1), 1) + W, HASH_BYTES);
+      }
+      blake3_hasher_finalize(&h, shape, HASH_BYTES);
+      if (memcmp(shape, plan.shape, HASH_BYTES)) {
+         clear();
+         return ext_fail("fasl externs not those encoded", args[2]);
+      }
    }
    for (size_t i = 0; i < plan.count; i++) {
       struct node *ob = &plan.nodes[i];
       plan.pos = ob->pos;
       if (ob->type == EXTERN) {
          if (names) continue;
-         if (ob->value >= plan.nobjs) {
+         word t = ob->value >> 32, k = ob->value & UINT32_MAX;
+         if (t >= plan.ntables || k + 3 >= objsize(V(plan.tables[t]))) {
             clear();
             return ext_fail("fasl extern out of range", args[0]);
          }
-         ob->value = plan.objs[ob->value];
+         ob->value = G(plan.tables[t], k + 3);
       } else if (ob->type == SYMBOL) {
          word name = node(field(i))->value;
          if (names) ob->value = name;

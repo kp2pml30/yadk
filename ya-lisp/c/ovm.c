@@ -163,11 +163,14 @@ static word *adjust_heap(word *regs, intptr_t words) {
    return (word *)((word)regs + delta);
 }
 
+word ext_collections;
+
 /* collect, then grow the heap to leave more than size free words: regs is the only root, → where it moved */
 static word *gc(word size, word *regs) {
    word *root;
    word *realend = memend;
    intptr_t nfree;
+   ext_collections++;
    fp = regs + objsize(*regs);
    root = fp + 1;
    *root = (word)regs;

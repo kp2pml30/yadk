@@ -35,6 +35,7 @@ extern const char *const ext_tags[]; /* userdata tag → its name in errors */
 
 extern const char *ext_error;
 extern word ext_culprit;
+extern word ext_collections; /* collections so far: while it stays, no object has moved */
 
 word prim_less(word a, word b);
 word ext_cons(word a, word d);

@@ -168,6 +168,36 @@ program libs '(t libs)' -- n
 if "$lisp" libs.scm >libs.err 2>&1; then fail "libs: *libraries* bound in a library:" "$(<libs.err)"; fi
 grep -q "\*libraries\*" libs.err || fail "libs:" "$(<libs.err)"
 
+# a library a program defines again: what imports it is keyed by the definition it sees
+library ra '' 'x' '(define x (list 1))'
+library rb '(t ra)' 'y' '(define y x)'
+program plain '(t ra)' '(t rb)' -- '(list x y (eq? x y))'
+cat >redef.scm <<'SCM'
+(import (owl toplevel) (t ra))
+(define-library (t ra) (import (owl toplevel)) (export x) (begin (define x (list 2))))
+(import (t rb))
+(define (main sys) (debug-print (list x y (eq? x y))) 0)
+SCM
+expect-run redef $'load ra\nload rb\n((1) (2) #false)'
+expect-run plain $'load rb\n((1) (1) #true)'
+expect-run redef $'load rb\n((1) (2) #false)'
+expect-run plain '((1) (1) #true)'
+
+# a blob made on a table of other symbols' names misses: sv's blob on s = qwfp put under its key on qwfx
+library sym '' 's' '(define s (quote qwfp))'
+library sv '(t sym)' 'v marker' '
+      (define marker "sv-marker")
+      (define v (string->symbol (string-append (symbol->string s) "!")))'
+program sym '(t sv)' -- v
+expect-run sym $'load sym\nload sv\nqwfp!'
+old=$(grep -rl sv-marker cache/lisp/library)
+library sym '' 's' '(define s (quote qwfx))'
+expect-run sym $'load sym\nload sv\nqwfx!'
+new=$(grep -rl sv-marker cache/lisp/library | grep -vxF "$old")
+[[ -n $old && -n $new ]] || fail "sym: v's blobs"
+cp "$old" "$new"
+expect-run sym $'load sv\nqwfx!'
+
 # where the cache lives
 mkdir home xdg
 export HOME=$scratch/home

@@ -11,10 +11,14 @@
 #define FASL_FORMAT 1
 
 int fasl_string_order(word a, word b, int *order);
+/* calls f with each rune of string s; 0 when s is not a string */
+int fasl_string_runes(word s, void (*f)(word));
+/* an extern table: a tuple of its shape (a 32-byte bytevector), its numbers in the address order of
+   their objects (a tuple of fixnums), then its objects by number */
+int fasl_table(word t);
+word fasl_table_new(const word *args);
+word fasl_table_room(const word *args);
 word fasl_format(const word *args);
-/* the objects of the roots by extern number, malloc'd, and the shape of the walk that numbered them;
-   NULL when the numbering is not canonical */
-word *fasl_externs(word roots, size_t *n, byte print[32]);
 word fasl_encode(const word *args);
 word fasl_encode_room(const word *args);
 word fasl_encode_with(const word *args);

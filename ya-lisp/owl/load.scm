@@ -13,12 +13,17 @@ ROOT/a/b.scm when (a b) is imported and not yet defined.
 
 With a cache directory, a file that holds just the definition of the library
 imported, with no cond-expand, is compiled once: its exported environment is
-kept in CACHE/lisp/library/ under the BLAKE3 of the image, the file and the
-keys of its imports, which load first. Objects of the kernel and of the
-imports' environments are kept as references to them, so they stay eq?.
-A library that imports one loaded otherwise (not from the image, not cached)
-loads from source. The cache directory is trusted: its blobs hold bytecode that
-is run unchecked.
+kept in CACHE/lisp/library/ under the BLAKE3 of the image, the fasl format, the
+file, the keys of its imports, which load first, and the shape of the image's
+table. Objects of the kernel, of the
+image's libraries and of the imports' environments, transitively, are kept as
+references to them, by extern tables (ya fasl), so they stay eq?. A library
+that imports one loaded otherwise (not from the image, not cached) loads from
+source, and so does one whose compilation resolved a library it does not
+import in its import declarations or defined another library: it is not cached.
+As a hit does not evaluate the body, its side effects, such as debug-print,
+happen only on a miss. The cache directory is trusted: its blobs hold bytecode
+that is run unchecked.
 |#
 
 (define-library (owl load)
@@ -55,7 +60,7 @@ is run unchecked.
       (owl function)
       (owl lazy)
       (owl macro)
-      (only (ya fasl) fasl-encode fasl-format fasl-encode-with fasl-decode-with)
+      (only (ya fasl) fasl-encode fasl-format fasl-table fasl-encode-with fasl-decode-with)
       (ya hash)
       (scheme cxr)
       (scheme base))
@@ -78,13 +83,18 @@ is run unchecked.
       # The loader's state is kept in an env under a key no program can name, as it could a symbol,
       # and left out of *toplevel*, so a library's value cannot depend on what else is loaded. It is
       # - the loaded libraries, ((name . env | 'loading) ...)
-      # - their cache keys, ((name . hash32 | 'image) ...): of a library loaded by the cache, else
-      #   'image for one of the image
+      # - their cache entries, ((name . #(key (table ...) env)) ...): of a library of the image, key
+      #   'image and no tables, else of one loaded by the cache, its key, the extern tables of the
+      #   libraries its import sets name and of theirs, but the image's, each after its own, and
+      #   then its own table; an entry holds only while env is the one loaded under name, as a
+      #   program can define a library again
+      # - the extern table of the kernel and the image's libraries, made when first needed, 'none
+      #   when it cannot be, else #false
       # - while a library is compiled to be cached, (resolved . defined), the names of the
       #   libraries its compilation resolved and defined, else #false
       (define state-key 0)
 
-      (define empty-state (tuple #n #n #false))
+      (define empty-state (tuple #n #n #false #false))
 
       (define (state env)
          (env-get env state-key empty-state))
@@ -93,8 +103,9 @@ is run unchecked.
          (env-set env state-key (set (state env) i value)))
 
       (define (loaded-libraries env) (ref (state env) 1))
-      (define (library-keys env) (ref (state env) 2))
-      (define (trace env) (ref (state env) 3))
+      (define (cache-entries env) (ref (state env) 2))
+      (define (image-table env) (ref (state env) 3))
+      (define (trace env) (ref (state env) 4))
 
       (define (with-libraries env libs)
          (state-set env 1 libs))
@@ -104,7 +115,13 @@ is run unchecked.
          (env-set env state-key (state from)))
 
       (define (with-image-libraries env libs)
-         (env-set env state-key (tuple libs (map (λ (lib) (cons (car lib) 'image)) libs) #false)))
+         (env-set env state-key
+            (tuple libs (map (λ (lib) (cons (car lib) (tuple 'image #n (cdr lib)))) libs) #false #false)))
+
+      # → library name's cache entry, if it holds
+      (define (cache-entry env name)
+         (let ((entry (alget (cache-entries env) name #f)))
+            (and entry (eq? (ref entry 3) (alget (loaded-libraries env) name #f)) entry)))
 
       # load-exps is defined last, so it is carried along with the settings
       (define (make-loader kernel features root cache)
@@ -341,16 +358,13 @@ is run unchecked.
             ((fail why)
                (values 'error why))))
 
-      (define (keyed env name key)
-         (state-set env 2 (cons (cons name key) (library-keys env))))
-
       # env, with what a compilation being traced resolved, or defined, the library name
       (define (traced env name defined?)
          (let ((trace (trace env)))
             (cond
                ((not trace) env)
-               (defined? (state-set env 3 (cons (car trace) (cons name (cdr trace)))))
-               (else (state-set env 3 (cons (cons name (car trace)) (cdr trace)))))))
+               (defined? (state-set env 4 (cons (car trace) (cons name (cdr trace)))))
+               (else (state-set env 4 (cons (cons name (car trace)) (cdr trace)))))))
 
       # a file of just the definition of library name, with no cond-expand
       (define (cacheable? name exps)
@@ -365,54 +379,85 @@ is run unchecked.
             (import-base libs (cadr iset))
             iset))
 
-      (define (cache-path ld key)
-         (string-append (loader-cache ld) "/lisp/library/"
+      (define (cache-path ld kind key)
+         (string-append (loader-cache ld) "/lisp/" kind "/"
             (substring key 0 2) "/" (substring key 2 4) "/" (substring key 4 52)))
+
+      (define (cache-key . parts)
+         (hash32 (blake3 (fasl-encode (ilist (image-hash) (fasl-format) parts)))))
 
       (define miss (list 'miss))
 
       (define (import-sets terms)
          (foldr (λ (term sets) (if (headed? 'import term) (append (cdr term) sets) sets)) #n terms))
 
-      # import set → (name . key | #false)
-      (define (dependency libs keys)
-         (λ (iset)
-            (let ((dep (import-base libs iset)))
-               (cons dep (alget keys dep #false)))))
+      # → env table | env #false: the table of the kernel and the libraries of the image, which the
+      # image and their names fix, so its walk is not hashed
+      (define (image-table-of ld env)
+         (let ((table (image-table env)))
+            (cond
+               ((eq? table 'none) (values env #false))
+               (table (values env table))
+               (else
+                  (lets ((image (keep (λ (entry) (eq? (ref (cdr entry) 1) 'image)) (cache-entries env)))
+                         (pin (blake3 (fasl-encode (list (image-hash) (fasl-format) "image-table" (map car image)))))
+                         (table (fasl-table (cons (loader-kernel ld) (map (λ (entry) (ref (cdr entry) 3)) image)) #n pin)))
+                     (values (state-set env 3 (or table 'none)) table))))))
 
-      # → 'ok env | 'error reason: the library from the cache, else from source, then cached when
-      # its compilation resolved only the libraries its import sets name and defined only it;
-      # (import env sets) → (ok value env) | (fail reason) loads its imports first
-      (define (load-cached ld env name bytes exps load import)
-         (lets ((sets (import-sets (cddar exps)))
-                (loading (with-libraries env (alset (loaded-libraries env) name 'loading))))
+      # the image's table, then those of the libraries of the entries and of theirs, each after its own
+      (define (tables-of image entries)
+         (cons image
+            (reverse
+               (fold
+                  (λ (out entry)
+                     (cond
+                        ((null? out) (reverse (ref entry 2)))
+                        (else (fold (λ (out t) (if (memq t out) out (cons t out))) out (ref entry 2)))))
+                  #n entries))))
+
+      # env with library name's cache entry, unless no table of lib can be made on tables
+      (define (entered env name key lib tables)
+         (let ((table (fasl-table lib tables #false)))
+            (if table
+               (state-set env 2 (cons (cons name (tuple key (append (cdr tables) (list table)) lib)) (cache-entries env)))
+               env)))
+
+      # → 'ok env | 'error reason: library name from the cache, else compiled, cached when its
+      # compilation resolved only the libraries its import sets name and defined only it. sets are
+      # its import sets, exps its file's expressions if parsed, (import env sets) → (ok value env) |
+      # (fail reason) loads them
+      (define (load-cached ld env name path bytes sets exps load import)
+         (let ((loading (with-libraries env (alset (loaded-libraries env) name 'loading))))
             (success (import (file-env ld loading) sets)
                ((ok value deps-env)
                   (lets ((libs (remove (λ (lib) (equal? (car lib) name)) (loaded-libraries deps-env)))
                          (env (with-libraries (with-state-of env deps-env) libs))
-                         (deps (map (dependency libs (library-keys env)) sets)))
-                     (if (every cdr deps)
-                        (lets ((key (hash32 (blake3 (fasl-encode (list (image-hash) (fasl-format) "library" bytes deps)))))
-                               (path (cache-path ld key))
-                               (roots (cons (loader-kernel ld) (map (λ (dep) (alget libs (car dep) #f)) deps)))
+                         (deps (map (λ (iset) (import-base libs iset)) sets))
+                         (entries (map (λ (dep) (cache-entry env dep)) deps))
+                         (env image (if (every self entries) (image-table-of ld env) (values env #false)))
+                         (source (λ () (or exps (bytes->sexps path bytes)))))
+                     (if image
+                        (lets ((tables (tables-of image entries))
+                               (key (cache-key "library" bytes (ref image 1)
+                                       (zip (λ (dep entry) (cons dep (ref entry 1))) deps entries)))
+                               (path (cache-path ld "library" key))
                                (blob (read-file-chunks path))
-                               (lib (if blob (fasl-decode-with blob roots miss) miss)))
+                               (lib (if blob (fasl-decode-with blob tables miss) miss)))
                            (if (eq? lib miss)
-                              (success (load ld (file-env ld (state-set env 3 (cons #n #n))) exps)
+                              (success (load ld (file-env ld (state-set env 4 (cons #n #n))) (source))
                                  ((ok value file-env)
                                     (lets ((lib (alget (loaded-libraries file-env) name #f))
                                            (seen (trace file-env))
-                                           (env (state-set (with-state-of env file-env) 3 (trace env))))
-                                       (if (and lib (equal? (cdr seen) (list name)) (every (λ (resolved) (assoc resolved deps)) (car seen)))
-                                          (let ((blob (fasl-encode-with lib roots)))
+                                           (env (state-set (with-state-of env file-env) 4 (trace env))))
+                                       (if (and lib (equal? (cdr seen) (list name)) (every (λ (dep) (member dep deps)) (car seen)))
+                                          (let ((blob (fasl-encode-with lib tables)))
                                              (if blob (write-file-atomic path blob))
-                                             (values 'ok (keyed env name key)))
+                                             (values 'ok (if blob (entered env name key lib tables) env)))
                                           (values 'ok env))))
                                  ((fail why)
                                     (values 'error why)))
-                              (values 'ok
-                                 (keyed (with-libraries env (cons (cons name lib) libs)) name key))))
-                        (load-source ld env exps load))))
+                              (values 'ok (entered (with-libraries env (cons (cons name lib) libs)) name key lib tables))))
+                        (load-source ld env (source) load))))
                ((fail why)
                   (values 'error (list "Library" name "failed:" why))))))
 
@@ -428,7 +473,7 @@ is run unchecked.
                (if bytes
                   (let ((exps (bytes->sexps path bytes)))
                      (if (and (loader-cache ld) (cacheable? iset exps))
-                        (load-cached ld env iset bytes exps load import)
+                        (load-cached ld env iset path bytes (import-sets (cddar exps)) exps load import)
                         (load-source ld env exps load)))
                   (values 'not-found path)))
             (values 'error (list "Bad library name:" iset))))
@@ -436,27 +481,28 @@ is run unchecked.
       (define (any->string obj)
          (list->string (render obj #n)))
 
-      (define (import-iset ld ret load)
+      # with bind? the import set's bindings added to env, else only its library loaded
+      (define (import-iset ld ret load bind?)
          (lambda (env iset)
             (lets ((status lib (call/cc2 (λ (ret) (import-set->library iset (loaded-libraries env) ret)))))
                (cond
                   ((eq? status 'needed)
                      (lets ((status env (try-autoload ld env lib load
                                           (λ (env sets)
-                                             (lets/cc ret () (ok "loaded" (fold (import-iset ld ret load) env sets)))))))
+                                             (lets/cc ret () (ok "loaded" (fold (import-iset ld ret load #false) env sets)))))))
                         (cond
                            ((eq? status 'ok)
                               # file loaded, did we get the library?
                               (lets ((status msg (call/cc2 (λ (ret) (import-set->library iset (loaded-libraries env) ret)))))
                                  (if (eq? status 'needed)
                                     (ret (fail (list "Found file, but no library definition in it for" (str iset) ".")))
-                                    ((import-iset ld ret load) env iset))))
+                                    ((import-iset ld ret load bind?) env iset))))
                            ((eq? status 'error)
                               (ret (fail (list "Failed to load" lib "because" env))))
                            (else
                               (ret (fail (list "I didn't have or find library" (any->string lib))))))))
                   ((eq? status 'ok)
-                     (traced (env-fold env-put-raw env lib) (import-base (loaded-libraries env) iset) #false)) # <- TODO env op, should be in (owl env)
+                     (traced (if bind? (env-fold env-put-raw env lib) env) (import-base (loaded-libraries env) iset) #false)) # <- TODO env op, should be in (owl env)
                   ((eq? status 'circular)
                      (ret (fail (list "Circular dependency causing reload of" (bytes->string (render lib #n))))))
                   ((eq? status 'error)
@@ -473,7 +519,7 @@ is run unchecked.
       (define (library-import ld env exps load)
          (lets/cc ret ()
             (ok "loaded"
-               (bind-toplevel (system-libraries ld (fold (import-iset ld ret load) env exps))))))
+               (bind-toplevel (system-libraries ld (fold (import-iset ld ret load #true) env exps))))))
 
       (define (match-feature req feats libs fail)
          (cond
