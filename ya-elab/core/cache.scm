@@ -395,6 +395,7 @@
 										"\t(import (owl toplevel) (core file)"
 										(string-concatenate (map (λ (p) (string-append "\n\t\t(prefix (only (" (name (car p)) ") F) e" (number->string (cdr p) 10) ":)")) (zip cons ext n)))
 										")\n\t(export F)\n\t(begin\n"
+										"\t\t# its entry among the items of the tree: (cached F \"" (hit s) "\")\n"
 										"\t\t(define F (cached-closure \"" (car (list-ref l 6)) "\" \"" tree-path "\" \"" (symbol->string s) "\"\n"
 										"\t\t\t(list" (string-concatenate (map (λ (p) (string-append " (cons \"" (symbol->string (car p)) "\" e" (number->string (cdr p) 10) ":F)")) (zip cons ext n)))
 										")))))\n")))))
