@@ -25,7 +25,7 @@
 	(import (owl toplevel) (ya store) (mm0 env) (mm0 lex) (mm0 math)
 		(core error) (core context) (core conv) (core replay))
 	(export
-		start-state state-get state-put
+		start-state lisp-state state-get state-put parse-formula elab-term
 		result-ok? result-value result-state ok fail
 		tac-return tac-bind tac-then tac-orelse tac-fail
 		focus traced get-goals have refine by metas-to-dummies
@@ -67,6 +67,16 @@
 						(cons 'msorts empty) (cons 'named empty) (cons 'mnames empty)
 						(cons 'trace '()) (cons 'extra extra) (cons 'steps0 steps0)
 						(cons 'proof #f) (cons 'goal cterm) (cons 'dummies '())))))
+
+		# a state with no declaration and no goals, for Lisp a file runs between declarations
+		(define (lisp-state S st ctx file)
+			(list->ff
+				(list
+					(cons 'S S) (cons 'st st) (cons 'ctx ctx) (cons 'decl #f) (cons 'file file) (cons 'line #f)
+					(cons 'names '()) (cons 'vars empty) (cons 'hyps '()) (cons 'goals '()) (cons 'pending '()) (cons 'next 1)
+					(cons 'assigned empty) (cons 'haves empty) (cons 'msorts empty) (cons 'named empty) (cons 'mnames empty)
+					(cons 'trace '()) (cons 'extra #f) (cons 'steps0 (car ((store-stats S) st)))
+					(cons 'proof #f) (cons 'goal #f) (cons 'dummies '()))))
 
 		# term t resolved, as an S-expression
 		(define (term-sexp s t)

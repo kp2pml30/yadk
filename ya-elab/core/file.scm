@@ -24,9 +24,10 @@
 (define-library (core file)
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
-		(core error) (core context) (core conv) (core tactic) (core replay) (out mmu))
+		(core error) (core context) (core conv) (core tactic) (core replay) (core mm1) (out mmu))
 	(export
 		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen cached generate
+		lisp-step
 		proof-main
 		refine by focus have get-goals traced tac-then tac-orelse tac-bind tac-return tac-fail)
 	(begin
@@ -237,6 +238,12 @@
 		# ((VIS DECL PROOF) ...), DECL a def or theorem as (mm0 env) has it, terms as S-expressions,
 		# PROOF a refine pre-expression or a tactic for a theorem, #false for a def. They are checked
 		# (check-decl) and elaborated as if written at this place; nothing is printed and re-parsed
+		# MM1 Lisp a file runs between its declarations (ELABORATOR.md E12.4): TACTIC on a state with
+		# no goals, its Lisp world the run's from here on
+		(define-syntax lisp-step
+			(syntax-rules ()
+				((lisp-step f tactic) (define f (add-decl f 'lisp #f #f "" tactic)))))
+
 		(define-syntax generate
 			(syntax-rules ()
 				((generate f proc) (define f (add-decl f 'generate #f 'pub "" proc)))))
@@ -383,8 +390,8 @@
 		# unification steps per declaration
 		(define default-fuel 1000000)
 
-		# the outcome of elaborating 1 theorem: (values proof-or-error steps st); --fuel over the
-		# options in scope
+		# the outcome of elaborating 1 theorem: (values proof-or-error steps st world), world the Lisp
+		# world its proof changed, else #false; --fuel over the options in scope
 		(define (elaborate run S st ctx d proof)
 			(lets ((name (decl-name d)) (args (list-ref d 2)) (hyps (list-ref d 3)) (concl (list-ref d 4))
 					(mark st ((store-checkpoint S) st))
@@ -392,17 +399,19 @@
 					(st ((store-set-fuel S) st (or (opt run 'fuel) (get options 'fuel #f) default-fuel)))
 					(unit (get (opt run 'origin) name #f))
 					(extra (and (not (opt run 'no-extra-args)) (get options 'extra-args #f)))
-					(s (start-state S st ctx name (or unit (opt run 'file)) (and (not unit) (get (opt run 'lines) name #f)) args hyps concl extra))
+					(world (ctx-get ctx 'world))
+					(s (mm1-enter (start-state S st ctx name (or unit (opt run 'file)) (and (not unit) (get (opt run 'lines) name #f)) args hyps concl extra) world))
 					(steps0 (state-get s 'steps0))
 					(tac (if (procedure? proof) proof (refine proof)))
 					(r ((traced (list 'theorem name) tac) s))
+					(world dirty (mm1-leave (result-state r) world))
 					(r (if (result-ok? r) (extract (result-state r)) r))
 					(st (state-get (result-state r) 'st))
 					(steps (- (car ((store-stats S) st)) steps0))
 					(st ((store-rollback S) st mark)))
 				(if (not (result-ok? r))
-					(values (result-value r) steps st)
-					(values (checked run ctx d (state-get (result-state r) 'dummies) (result-value r)) steps st))))
+					(values (result-value r) steps st #f)
+					(values (checked run ctx d (state-get (result-state r) 'dummies) (result-value r)) steps st (and dirty world)))))
 
 		# p with MMU's (:let H P BODY) sharing expanded
 		(define (unshare p)
@@ -416,13 +425,14 @@
 
 		# a theorem's proof: a refine term or tactic is elaborated; (:exact DUMMIES PROOF), the
 		# explicit term mm0-rs found, is replay-checked only; (:frozen DUMMIES PROOF) is MMU taken as
-		# it is, for mm0-rs and mm0-c to judge (ELABORATOR.md E12.6, E12.8): (values outcome steps st)
+		# it is, for mm0-rs and mm0-c to judge (ELABORATOR.md E12.6, E12.8): (values outcome steps st
+		# world), as elaborate
 		(define (prove run S st ctx d proof)
 			(cond
 				((and (pair? proof) (eq? (car proof) ':exact) (= (length proof) 3))
-					(values (checked run ctx d (cadr proof) (unshare (caddr proof))) 0 st))
+					(values (checked run ctx d (cadr proof) (unshare (caddr proof))) 0 st #f))
 				((and (pair? proof) (eq? (car proof) ':frozen) (= (length proof) 3))
-					(values (list ':proof (cadr proof) (caddr proof)) 0 st))
+					(values (list ':proof (cadr proof) (caddr proof)) 0 st #f))
 				(else (elaborate run S st ctx d proof))))
 
 		# templates of an axiom or theorem: (values info st)
@@ -527,10 +537,14 @@
 		#   own      unit → its steps, oldest first
 		#   options  set-option's options in scope: the unit's own over its imports', a later import's
 		#            over an earlier one's, as MM1 merges globals; unit-options unit → its options at its end
-		(define scope-fields '(env unit unit-key steps order in fresh options))
+		#   world    the Lisp world of (core mm1), merged as options are; unit-worlds as unit-options
+		#   dirty    whether the unit changed its world: its MM1 Lisp ran effects that later units may
+		#            see, so the result cache cannot stand for it and gets no entry of it
+		(define scope-fields '(env unit unit-key steps order in fresh options world dirty))
 
 		(define (scope-start ctx unit key)
 			(pipe ctx (ctx-put 'env env-empty) (ctx-put 'unit unit) (ctx-put 'unit-key key) (ctx-put 'steps '()) (ctx-put 'options empty)
+				(ctx-put 'world mm1-world-empty) (ctx-put 'dirty #f)
 				(ctx-put 'order '()) (ctx-put 'in empty) (ctx-put 'fresh #t) (ctx-put 'ranked #f)))
 
 		(define (env-step env x)
@@ -568,6 +582,7 @@
 							(ctx-put 'exports (put (or (ctx-get ctx 'exports) empty) unit (cons (ctx-get ctx 'env) (reverse (cons unit (ctx-get ctx 'order))))))
 							(ctx-put 'own (put (or (ctx-get ctx 'own) empty) unit (reverse (ctx-get ctx 'steps))))
 							(ctx-put 'unit-options (put (or (ctx-get ctx 'unit-options) empty) unit (ctx-get ctx 'options)))
+							(ctx-put 'unit-worlds (put (or (ctx-get ctx 'unit-worlds) empty) unit (ctx-get ctx 'world)))
 							(ctx-put 'stack (cdr (ctx-get ctx 'stack)))
 							(ctx-put 'ranked #f))))
 				(fold (λ (ctx fv) (ctx-put ctx (car fv) (cdr fv))) ctx (zip cons scope-fields saved))))
@@ -577,7 +592,8 @@
 		(define (scope-merge ctx unit)
 			(lets ((ex (get (ctx-get ctx 'exports) unit #f))
 					(ctx (pipe ctx (ctx-put 'ranked #f)
-							(ctx-put 'options (ff-fold put (ctx-get ctx 'options) (get (ctx-get ctx 'unit-options) unit empty))))))
+							(ctx-put 'options (ff-fold put (ctx-get ctx 'options) (get (ctx-get ctx 'unit-options) unit empty)))
+							(ctx-put 'world (mm1-world-merge (ctx-get ctx 'world) (get (ctx-get ctx 'unit-worlds) unit mm1-world-empty))))))
 				(if (ctx-get ctx 'fresh)
 					(pipe ctx (ctx-put 'env (car ex)) (ctx-put 'order (reverse (cdr ex)))
 						(ctx-put 'in (fold (λ (ff u) (put ff u #t)) empty (cdr ex))) (ctx-put 'fresh #f))
@@ -689,7 +705,20 @@
 																			(walk (cdr xs) ctx st (cons (list (item-vis x) d x (ctx-get ctx 'unit-key)) pubs))))))))))))))
 							((eq? kind 'option) (loop (cdr ds) (ctx-put ctx 'options (put (ctx-get ctx 'options) vis proof)) st outs pubs))
 							((eq? kind 'enter) (loop (cdr ds) (scope-enter ctx name proof) st outs pubs))
-							((eq? kind 'leave) (loop (cdr ds) (scope-leave ctx) st outs pubs))
+							((eq? kind 'leave)
+								(let ((key (ctx-get ctx 'unit-key)))
+									(loop (cdr ds) (scope-leave ctx) st outs
+										(if (and key (ctx-get ctx 'dirty))
+											(map (λ (p) (if (equal? (cadddr p) key) (append (take p 3) (list #f) (list-tail p 4)) p)) pubs)
+											pubs))))
+							((eq? kind 'lisp)
+								(lets ((s (mm1-enter (lisp-state S st ctx (or (ctx-get ctx 'unit) (opt run 'file))) (ctx-get ctx 'world)))
+										(r (proof s))
+										(world dirty (mm1-leave (result-state r) (ctx-get ctx 'world))))
+									(cond
+										((not (result-ok? r)) (stop (result-value r)))
+										(dirty (loop (cdr ds) (pipe ctx (ctx-put 'world world) (ctx-put 'dirty #t)) (state-get (result-state r) 'st) outs pubs))
+										(else (loop (cdr ds) ctx (state-get (result-state r) 'st) outs pubs)))))
 							((eq? kind 'merge)
 								(let ((c (scope-merge ctx name)))
 									(if (fault? c)
@@ -751,8 +780,9 @@
 																	(proof (if (and (eq? name only) (opt run 'proof)) (car (opt run 'proof)) (car proof)))
 																	# --repeat N: N more times first, for timing
 																	(st (let again ((k (or (opt run 'repeat) 0)) (st st))
-																			(if (= k 0) st (lets ((o n st (prove run S st ctx d proof))) (again (- k 1) st)))))
-																	(out steps st (prove run S st ctx d proof))
+																			(if (= k 0) st (lets ((o n st w (prove run S st ctx d proof))) (again (- k 1) st)))))
+																	(out steps st world (prove run S st ctx d proof))
+																	(ctx (if world (pipe ctx (ctx-put 'world world) (ctx-put 'dirty #t)) ctx))
 																	(info st (thm-info S st ctx d)))
 																(next (ctx-add-thm ctx name info) st (cons (list name out steps (public d vis) d) outs) pubs)))))
 													(else (loop (cdr ds) ctx st outs pubs))))))))))))))
