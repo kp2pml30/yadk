@@ -13,6 +13,7 @@
 #include <time.h>
 
 #include "ext.h"
+#include "fasl.h"
 
 typedef uint32_t Id; /* a node, 0 is none */
 
@@ -674,6 +675,9 @@ const struct ext exts[] = {
    { "store-set-fuel", 3, { STATE, K_FIX, K_FIX }, 0, f_set_fuel },
    { "store-stats", 1, { STATE }, 24, f_stats },
    { "clock", 0, { 0 }, 6, f_clock },
+   { "fasl-encode", 1, { K_ANY }, 0, fasl_encode, fasl_encode_room },
+   { "fasl-symbols", 1, { K_LIST }, 0, fasl_symbols, fasl_symbols_room },
+   { "fasl-decode", 2, { K_LIST, K_LIST }, 0, fasl_decode, fasl_decode_room },
 };
 
 const uint nexts = sizeof exts / sizeof *exts;

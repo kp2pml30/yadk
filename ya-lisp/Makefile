@@ -1,8 +1,8 @@
 .POSIX:
 
 CFLAGS = -std=c23 -O2
-VM = c/ovm.c c/store.c
-HEADERS = c/ovm.h c/ext.h
+VM = c/ovm.c c/store.c c/fasl-encode.c c/fasl-decode.c
+HEADERS = c/ovm.h c/ext.h c/fasl.h
 
 all: bin/ya-lisp
 

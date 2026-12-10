@@ -32,7 +32,7 @@ git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 	printf '(define-library (x lib) (import (owl toplevel)) (export v) (begin (define v 2)))\n' >pre/x/lib.scm
 	[[ $(bin/vm pre/image.fasl pre/main.scm 2>&1) == 2 ]] || { echo "preload: a changed source is not loaded" >&2; exit 1; }
 	# the store's node limit, made small
-	cc -std=c23 -O2 -DMAXNODES=4095 -o bin/vm-small c/ovm.c c/store.c
+	cc -std=c23 -O2 -DMAXNODES=4095 -o bin/vm-small c/*.c
 	code=0
 	full=$(bin/vm-small fasl/init.fasl regression/store-full.scm 2>&1) || code=$?
 	[[ $code == 1 && $full == 'error: term store full' ]] || { echo "store-full: $code $full" >&2; exit 1; }

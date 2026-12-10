@@ -463,6 +463,16 @@ word ext_string(const char *s) {
    return str;
 }
 
+word ext_raw(uint type, word len) {
+   return mkraw(type, len);
+}
+
+word *ext_alloc(word words) {
+   word *ob;
+   allocate(words, ob);
+   return ob;
+}
+
 word ext_fail(const char *error, word culprit) {
    ext_error = error;
    ext_culprit = culprit;
@@ -840,9 +850,12 @@ apply: /* apply something at ob to values in regs */
          }
       case 62: { /* ext id a b c r: declared C function id, see ext.h */
          char msg[160];
-         word res, culprit = A0;
+         word res, culprit = A0, room;
          assert(fixnump(A0) && immval(A0) < nexts, A0, 62);
-         ROOM(exts[immval(A0)].room + sizeof msg / W + 2);
+         room = exts[immval(A0)].room;
+         if (exts[immval(A0)].room_of)
+            room += exts[immval(A0)].room_of((word[]){ A1, A2, A3 });
+         ROOM(room + sizeof msg / W + 2);
          res = ext_call(A0, (word[]){ A1, A2, A3 }, msg, sizeof msg, &culprit);
          if (!res)
             error(62, ext_string(msg), culprit);
