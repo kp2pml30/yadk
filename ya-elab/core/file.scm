@@ -27,7 +27,7 @@
 		(core error) (core context) (core conv) (core tactic) (core replay) (out mmu)
 		(only (ya fasl) fasl-encode fasl-decode-or) (only (ya hash) blake3 hash32 image-hash))
 	(export
-		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen cached generate
+		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen cached cached-closure generate
 		proof-main
 		refine by focus have get-goals traced tac-then tac-orelse tac-bind tac-return tac-fail)
 	(begin
@@ -239,6 +239,14 @@
 		(define-syntax cached
 			(syntax-rules ()
 				((cached f entry) (define f (add-cached f entry)))))
+
+		# a unit whose items are those of ID in the fasl TREE, ((ID . ITEMS) ...), which
+		# ya-elab/cache.sh writes for hits, an item (external X) of ITEMS the item with-unit makes of
+		# the F of X in exts ((X . F) ...); its options theirs, merged in that order as with-unit does
+		(define (cached-closure name tree id exts)
+			(pipe (unit name)
+				(put 'decls (list (list 'closure tree #f "" (cons id (map (λ (e) (cons (car e) (car (get (with-unit (unit #f) (cdr e)) 'decls '())))) exts)))))
+				(put 'options (fold (λ (o e) (ff-fold (λ (o k v) (if (get o k #f) o (put o k v))) o (get (cdr e) 'options empty))) empty exts))))
 
 
 		# declarations as values (ELABORATOR.md E6.1): (proc ENV PARAM) gets the environment so far and --param (or #false) and returns
@@ -547,6 +555,45 @@
 										(fasl-encode (cons (map (λ (f) (let ((rel (relative-path dir (symbol->string f)))) (cons rel (hash-of rel)))) (env-files (car loaded))) decls))))
 								(values decls #t)))))))
 
+		# f with its (closure TREE #f "" (ID . EXTS)) items replaced by the items of ID in TREE, read
+		# once each, and every unit named by the 1st string of its name, as file-decls compares names
+		# by identity; as file-decls goes, a unit is walked where its name is first seen only. An item
+		# that cannot be read or an external not in EXTS stays as (closure TREE #f "" ID), for
+		# run-decls to refuse
+		(define (expand-closures fs f)
+			# (values items seen trees), exts those of the closure items is in
+			(define (walk items seen trees exts)
+				(if (null? items)
+					(values '() seen trees)
+					(lets ((x (car items))
+							(rest (λ (ys seen trees) (lets ((xs seen trees (walk (cdr items) seen trees exts))) (values (append ys xs) seen trees)))))
+						(case (and (list? x) (pair? x) (car x))
+							((unit)
+								(lets ((s (string->symbol (if (string? (cadr x)) (cadr x) "")))
+										(name (get seen s #f)))
+									(if name
+										(rest (list (list 'unit name (caddr x) (cadddr x) (list-ref x 4))) seen trees)
+										(lets ((ys seen trees (walk (cadddr x) (put seen s (cadr x)) trees exts)))
+											(rest (list (list 'unit (cadr x) (caddr x) ys (list-ref x 4))) seen trees)))))
+							((closure)
+								(lets ((tree (or (assoc (cadr x) trees)
+											(let ((blob (read-file-chunks fs (cadr x))))
+												(cons (cadr x) (and blob (fasl-decode-or blob #f))))))
+										(trees (cons tree trees))
+										(id (list-ref x 4))
+										(ys (and (list? (cdr tree)) (let ((p (assoc (car id) (filter pair? (cdr tree))))) (and p (list? (cdr p)) (cdr p))))))
+									(if ys
+										(lets ((ys seen trees (walk ys seen trees (cdr id)))) (rest ys seen trees))
+										(rest (list (list 'closure (cadr x) #f "" (car id))) seen trees))))
+							((external)
+								(let ((u (assoc (cadr x) exts)))
+									(if u
+										(walk (cons (cdr u) (cdr items)) seen trees exts)
+										(rest (list (list 'closure "its externals" #f "" (cadr x))) seen trees))))
+							(else (rest (list x) seen trees))))))
+			(lets ((items seen trees (walk (reverse (get f 'decls '())) empty '() '())))
+				(put f 'decls (reverse items))))
+
 		# def d, which the environment in scope has, added to ctx with its head: (values ctx st). Its
 		# value, if it has one and is not sealed, is the head's body in the store, the dummies formals
 		# after the arguments, so each unfolding gets fresh metavariables for them; it ranks as in scope
@@ -732,6 +779,7 @@
 																	(else
 																		(lets ((ctx st (add-frozen S (ctx-put c 'frozen (put known (item-name x) d)) st d)))
 																			(walk (cdr xs) ctx st (cons (list (item-vis x) d x (ctx-get ctx 'unit-key)) pubs))))))))))))))
+							((eq? kind 'closure) (stop (decl-error run 'io 'closure (msg "cannot read " (list-ref item 4) " of the cache's tree " name))))
 							((eq? kind 'enter) (loop (cdr ds) (scope-enter ctx name proof) st outs pubs))
 							((eq? kind 'leave) (loop (cdr ds) (scope-leave ctx) st outs pubs))
 							((eq? kind 'merge)
@@ -1130,7 +1178,7 @@
 								(mm0-path (normalize-path (string-append (directory-of file) "/" (get f 'mm0 #f))))
 								(memo (let ((d (and (opt run 'cache) (read-file-string (sys-fs sys) (string-append (opt run 'cache) "/cache"))))) (and d (car (split-lines d)))))
 								(flat loaded (load-mm0 (sys-fs sys) memo mm0-path))
-								(decls origin (file-decls f))
+								(decls origin (file-decls (expand-closures (sys-fs sys) f)))
 								(run (pipe run
 										(put 'fs (sys-fs sys))
 										(put 't0 t0)

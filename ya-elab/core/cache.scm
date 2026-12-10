@@ -165,17 +165,43 @@
 							(text-bytes (string-concatenate (cons suffix (map (λ (l) (string-append l "\n")) (cdr ls)))))))
 					(else (loop (cdr ls) (cons (string-append (car ls) "\n") before))))))
 
-		# what prepare needs of a library's text: (UNIT NAMES FROZEN MISS HIT CUT), UNIT whether it is a
-		# unit, NAMES and FROZEN as parse has them; MISS the text with a hole for its key, HIT and CUT
-		# with a hole for its entry, CUT #false when it cannot be cut
+		# the items of a cut hit's F, in order: (import NAME), NAME the library it imports F of, or
+		# cached; #false when a form is not (define F (unit ...)), (import-unit F PREFIX:F) of an import
+		# with a prefix or the declarations
+		(define (cut-items l cut)
+			(call/cc
+				(λ (k)
+					(let ((prefixes
+								(map (λ (i) (let* ((s (prefix-of l (car i))) (j (search s "F) " 0)))
+										(cons (and j (string-suffix? ":)" s) (substring s (+ j 3) (- (string-length s) 2))) (car i))))
+									(filter (λ (i) (any (λ (x) (search x (string-append "(only (" (car i) ") F)") 0)) (take (cadr l) (caddr l)))) (list-ref l 4)))))
+						(foldr
+							(λ (x out)
+								(cond
+									((eq? x 'hole) (cons 'cached out))
+									((string-prefix? "\t\t(import-unit F " x)
+										(let ((p (assoc (substring x 17 (max 17 (- (string-length x) 3))) prefixes)))
+											(if (and p (string-suffix? ":F)" x)) (cons (list 'import (cdr p)) out) (k #f))))
+									((or (eq? x (list-ref l 3)) (not (string-prefix? "\t\t(" x))) out)
+									(else (k #f))))
+							'() cut)))))
+
+		# what prepare needs of a library's text: (UNIT NAMES FROZEN MISS HIT CUT ITEMS HEAD), UNIT
+		# whether it is a unit, NAMES and FROZEN as parse has them; MISS the text with a hole for its
+		# key, HIT and CUT with a hole for its entry, CUT #false when it cannot be cut; ITEMS (NAME
+		# ITEMS) as cut-items has them, HEAD its (define-library line, both #false when it cannot be cut
 		(define (analyze chunks)
 			(lets ((l (parse #f (bytes->string (bytevector->list (bytevector-concatenate chunks)))))
 					(unit (list-ref l 3))
-					(cut (and unit (hit-lines l #t))))
+					(name (and unit (substring unit 19 (- (string-length unit) 3))))
+					(cut (and unit (hit-lines l #t)))
+					(items (and cut (cut-items l cut))))
 				(list (and unit #t) (list-ref l 4) (list-ref l 5)
 					(and unit (holed (map (λ (x) (if (eq? x unit) 'hole x)) (cadr l)) (string-append (substring unit 0 (- (string-length unit) 2)) " \"") "\"))\n"))
 					(and unit (holed (hit-lines l #f) "\t\t(cached F \"" "\")\n"))
-					(and cut (holed (append (cut-header l) cut) "\t\t(cached F \"" "\")\n")))))
+					(and cut (holed (append (cut-header l) cut) "\t\t(cached F \"" "\")\n"))
+					(and items (list name items))
+					(and items (find (λ (x) (string-prefix? "(define-library " x)) (take (cadr l) (caddr l)))))))
 
 		# parts with the hole filled by s
 		(define (fill parts s) (if (null? (cdr parts)) parts (list (car parts) (text-bytes s) (cadr parts))))
@@ -249,11 +275,55 @@
 								(else
 									(let ((l (or (lib (car todo)) (get roots (car todo) #f))))
 										(loop (append (map car (filter (λ (d) (not (cdr d))) (deps (car todo) l))) (cdr todo)) (put whole (car todo) #t)))))))
+					# the cut hits as their F's items, as file values have them, all in 1 tree: id →
+					# (ITEMS . EXTERNALS), the items shared, the F of another library (external ID),
+					# EXTERNALS those ids in the order their options merge, each once. Its library then
+					# imports only those
+					(trees (fold
+							(λ (trees s)
+								(let tree ((trees trees) (s s))
+									(lets ((l (lib s)) (u (and l (cut? s) (not (get whole s #f)) (list-ref l 6))))
+										(if (or (not u) (get trees s #f))
+											trees
+											(lets ((ds (map (λ (x) (if (pair? x) (lib-id (cadr x)) x)) (cadr u)))
+													(trees (fold tree trees (filter (λ (d) (not (eq? d 'cached))) ds)))
+													(t (λ (d) (get trees d #f))))
+												(put trees s
+													(cons
+														(map (λ (d)
+																(cond
+																	((eq? d 'cached) (list 'cached (hit s) #f "" #f))
+																	((t d) (list 'unit (car (list-ref (lib d) 6)) #f (car (t d)) #f))
+																	(else (list 'external (symbol->string d)))))
+															ds)
+														(fold (λ (out d) (if (memq d out) out (append out (list d)))) '()
+															(foldr append '() (map (λ (d) (cond ((eq? d 'cached) '()) ((t d) (cdr (t d))) (else (list d)))) ds))))))))))
+							empty ids))
+					(tree? (λ (s) (get trees s #f)))
+					(tree-path (string-append new "/hit/tree.fasl"))
+					(_ (write-file fs tree-path (fasl-encode (map (λ (s) (cons (symbol->string s) (car (get trees s #f)))) (filter tree? ids)))))
+					# the library of a tree hit: (cached-closure NAME TREE ID ((ID . F) ...)) of its externals
+					(closure-text
+						(λ (s)
+							(lets ((l (lib s)) (ext (cdr (get trees s #f)))
+									(name (λ (e) (let ((x (symbol->string e))) (join " " (split-char (substring x 0 (- (string-length x) 4)) #\/)))))
+									(n (iota 0 1 (length ext))))
+								(text-bytes
+									(string-append (list-ref l 7) "\n"
+										"\t(import (owl toplevel) (core file)"
+										(string-concatenate (map (λ (p) (string-append "\n\t\t(prefix (only (" (name (car p)) ") F) e" (number->string (cdr p) 10) ":)")) (zip cons ext n)))
+										")\n\t(export F)\n\t(begin\n"
+										"\t\t(define F (cached-closure \"" (car (list-ref l 6)) "\" \"" tree-path "\" \"" (symbol->string s) "\"\n"
+										"\t\t\t(list" (string-concatenate (map (λ (p) (string-append " (cons \"" (symbol->string (car p)) "\" e" (number->string (cdr p) 10) ":F)")) (zip cons ext n)))
+										")))))\n")))))
 					(n-cut (fold
 							(λ (n s)
 								(lets ((l (lib s)) (k (get keys s #f)) (e (hit s)))
 									(cond
 										((not k) n)
+										((tree? s)
+											(write-file fs (path s) (closure-text s))
+											(+ n 1))
 										((and (cut? s) (not (get whole s #f)))
 											(write-file fs (path s) (fill (list-ref l 5) e))
 											(+ n 1))
@@ -263,7 +333,7 @@
 					(n-hits (length (ff->list hits))))
 				(say sys "cache: " (number->string n-hits 10) " hits, " (number->string (- (length (ff->list keys)) n-hits) 10) " misses, "
 					(number->string bad 10) " entries that did not match their sum made again")
-				(say sys "cache: " (number->string n-cut 10) " hits cut to their F")
+				(say sys "cache: " (number->string n-cut 10) " hits cut to their F, " (number->string (length (filter tree? ids)) 10) " of them to the run's tree")
 				0))
 
 		(define (publish sys new cache keys)
