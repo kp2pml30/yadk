@@ -233,7 +233,8 @@
 		# math string → (EXPR SORT NEW), a message, or (unknown-name . MESSAGE). As in mm0-rs, a name
 		# that is no variable, term or notation is a new dummy, NEW lists them as (NAME SORT): its sort
 		# is the 1 sort that makes the formula parse, of a result that coerces to want unless want is
-		# #false; a name whose sort cannot have dummies, or a hypothesis' name, is an unknown name
+		# #false; a name whose sort cannot have dummies is an unknown name. A hypothesis' name in a term
+		# is a dummy too, as in mm0-rs (R2.2-zf.1a's seq_indBase)
 		(define (parse-formula s text want)
 			(lets ((env (env-of s))
 					(bv (list->bytevector (string->bytes text)))
@@ -271,8 +272,6 @@
 									(mods (and (= (length fits) 1) (env-sort env (car fits)))))
 								(cond
 									((not x) (string-append "formula " text ": " (caddr r)))
-									((let ((hs (state-get s 'hyps))) (and (pair? hs) (assq x hs)))
-										(unknown x " is a hypothesis, where a term is expected"))
 									((and mods (or (memq 'strict mods) (memq 'free mods)))
 										(unknown x (string-append " is no variable or term, and the sort " (symbol->string (car fits)) " has no dummies")))
 									(mods (loop (put mctx x (cons 'dummy (car fits))) (cons (list x (car fits)) new)))
@@ -315,8 +314,8 @@
 								(fail-at s 'sort (msg "the dummy " name " has sort " dsort ", not " sort) path))
 							((member (list name dsort) (state-get s 'dummies))
 								(sorted name dsort s))
-							((or (get (state-get s 'vars) name #f) (let ((hs (state-get s 'hyps))) (and (pair? hs) (assq name hs))))
-								(fail-at s 'unknown-name (msg "dummy " name ": a variable or hypothesis has this name, which MM1 would shadow") path))
+							((get (state-get s 'vars) name #f)
+								(fail-at s 'unknown-name (msg "dummy " name ": a variable has this name, which MM1 would shadow") path))
 							((let ((mods (env-sort (env-of s) dsort))) (or (not mods) (memq 'strict mods) (memq 'free mods)))
 								(fail-at s 'unknown-name (msg "dummy " name ": the sort " dsort " has no dummies") path))
 							(else (lets ((t s (new-dummy s name dsort))) (sorted name dsort s))))))
@@ -325,8 +324,6 @@
 				((and (symbol? pre) (not (var-sort pre)) (or bound (not (env-term (env-of s) pre))))
 					(let ((mods (env-sort (env-of s) sort)))
 						(cond
-							((let ((hs (state-get s 'hyps))) (and (pair? hs) (assq pre hs)))
-								(fail-at s 'unknown-name (msg pre " is a hypothesis, where a term of sort " sort " is expected") path))
 							((not (or (memq 'strict mods) (memq 'free mods)))
 								(lets ((t s (new-dummy s pre sort))) (ok t s)))
 							((ctx-thm ctx pre)

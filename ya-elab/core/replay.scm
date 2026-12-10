@@ -114,7 +114,8 @@
 											(zip cons (thm-hyps t) (cddr p)))
 										(subst (thm-concl t) sub))))))
 					# as mm0-c's CMD_PROOF_DUMMY: a dummy's sort is neither strict nor free, at most 55
-					# bound variables in all, and no dummy is named as a hypothesis
+					# bound variables in all. A dummy may be named as a hypothesis: mm0-rs makes such
+					# MMU and reads it, a name in a term being a variable
 					(let loop ((bs all-vars) (seen empty))
 						(cond
 							((null? bs) #t)
@@ -124,8 +125,7 @@
 					(for-each
 						(λ (x)
 							(let ((mods (env-sort (ctx-get c 'env) (cadr x))))
-								(if (or (memq 'strict mods) (memq 'free mods)) (fail "dummy " (car x) " of the strict or free sort " (cadr x)))
-								(if (assq (car x) hyps) (fail "dummy " (car x) " is named as a hypothesis"))))
+								(if (or (memq 'strict mods) (memq 'free mods)) (fail "dummy " (car x) " of the strict or free sort " (cadr x)))))
 						dummies)
 					(if (> (length (filter (λ (b) (eq? (binder-kind b) 'bound)) all-vars)) 55)
 						(fail "more than 55 bound variables and dummies, past mm0-c's limit"))

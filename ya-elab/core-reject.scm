@@ -79,16 +79,17 @@
 # 1 of wff, the sort its position asks for, which has no dummies
 (theorem P ok_formula_dummy ((bound x y nat)) #"~ eq x y" '(! mp #"~ eq u v" _ (mp ax1 dist) dist))
 (theorem P formula_unknown ((a b wff)) #"a -> b -> a" '(! ax1 a #"bb"))
-# a hypothesis' name is no dummy, in a term or in a formula
-(theorem P hyp_as_dummy ((a wff) (h #"a")) #"a" '(mp (! ax6 h a) (mp (! ax5 h a) h)))
+# a hypothesis' name in a term is a dummy, as in mm0-rs (R2.2-zf.1a's seq_indBase); in a formula at
+# a wff position it is an unknown name, as any other
+(theorem P ok_hyp_as_dummy ((a wff) (h #"a")) #"a" '(mp (! ax6 h a) (mp (! ax5 h a) h)))
 (theorem P hyp_in_formula ((a b wff) (h #"a")) #"a -> b -> a" '(! ax1 a #"h"))
 # a term name alone is the term with holes for its arguments, never a dummy
 (def P local sc ((n nat)) nat #"n")
 (theorem P ok_bare_term ((a wff)) #"eq (sc z) (sc z) -> a -> eq (sc z) (sc z)" '(! ax1 (eq sc sc)))
-# dummies as mm0-c takes them: of no strict or free sort, not named as a hypothesis, 55 at most
+# dummies as mm0-c takes them: of no strict or free sort, 55 at most; named as a hypothesis too
 (define (forge-dummies ds p) (λ (s) ((forge p) (state-put s 'dummies ds))))
 (theorem P dummy_strict ((a b wff)) #"a -> b -> a" (forge-dummies '((w wff)) '(ax1 (a b))))
-(theorem P dummy_hyp ((a b wff) (h #"a")) #"b -> a" (forge-dummies '((h nat)) '(mp (a (im b a)) (ax1 (a b)) h)))
+(theorem P ok_dummy_hyp ((a b wff) (h #"a")) #"b -> a" (forge-dummies '((h nat)) '(mp (a (im b a)) (ax1 (a b)) h)))
 (theorem P dummies_past_55 ((a b wff)) #"a -> b -> a"
 	(forge-dummies (map (λ (i) (list (string->symbol (string-append "v" (number->string i 10))) 'nat)) (iota 0 1 56)) '(ax1 (a b))))
 (theorem P ok_dummies_55 ((a b wff)) #"a -> b -> a"
