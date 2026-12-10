@@ -9,6 +9,7 @@
 #   (delimiter F #"( ~" #") ,")  (prefix F not #"~" 41)  (infixl F an #"/\" 34)  (infixr ...)
 #   (coercion F name from to)  (set-option F extra-args PROCEDURE)  (set-option F fuel N)
 #   (frozen F "lib.mmu" ["lib.mm0"])     the declarations of an MMU file, proofs as they are
+#   (generate F PROCEDURE)               declarations as values, made from the environment so far
 #   (define main (proof-main F))
 # A binder group is (x ... SORT), (x ... (SORT DEP ...)), (bound x ... SORT) or a hypothesis
 # (NAME #"FORMULA"), _ for no name. Each form becomes the MM0 statement it stands for, parsed and
@@ -24,7 +25,7 @@
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
 		(core error) (core context) (core conv) (core tactic) (core replay) (out mmu))
 	(export
-		proof-file sort term def axiom theorem delimiter prefix infixl infixr coercion set-option frozen
+		proof-file sort term def axiom theorem delimiter prefix infixl infixr coercion set-option frozen generate
 		proof-main
 		refine by focus have get-goals traced tac-then tac-orelse tac-bind tac-return tac-fail)
 	(begin
@@ -171,6 +172,14 @@
 				((frozen f mmu) (define f (add-decl f 'frozen mmu #f "" #f)))
 				((frozen f mmu mm0) (define f (add-decl f 'frozen mmu mm0 "" #f)))))
 
+		# declarations as values (ELABORATOR.md E6.1): (proc ENV PARAM) gets the environment so far and --param (or #false) and returns
+		# ((VIS DECL PROOF) ...), DECL a def or theorem as (mm0 env) has it, terms as S-expressions,
+		# PROOF a refine pre-expression or a tactic for a theorem, #false for a def. They are checked
+		# (check-decl) and elaborated as if written at this place; nothing is printed and re-parsed
+		(define-syntax generate
+			(syntax-rules ()
+				((generate f proc) (define f (add-decl f 'generate #f 'pub "" proc)))))
+
 		(define-syntax delimiter
 			(syntax-rules ()
 				((delimiter f left right) (define f (add-decl f 'delimiter #f 'pub (delimiter-text left right) #f)))
@@ -221,6 +230,82 @@
 					((not (car r)) (make-fault 'syntax 0 #f "no statement"))
 					((not (eq? (tok-kind (car (cadr r))) 'eof)) (make-fault 'syntax 0 #f "more than 1 statement"))
 					(else (car r)))))
+
+		# the sort of expression e, or a message; vars: name → binder
+		(define (expr-sort env vars e)
+			(cond
+				((symbol? e) (let ((b (get vars e #f))) (if b (binder-sort b) (msg "unknown variable " e))))
+				((and (pair? e) (symbol? (car e)) (env-term env (car e)))
+					=> (λ (d)
+						(let loop ((bs (term-args d)) (as (cdr e)))
+							(cond
+								((and (null? bs) (null? as)) (car (term-ret d)))
+								((or (null? bs) (not (pair? as))) (msg (car e) " takes " (length (term-args d)) " arguments: " e))
+								((eq? (binder-kind (car bs)) 'bound)
+									(let ((v (and (symbol? (car as)) (get vars (car as) #f))))
+										(if (and v (eq? (binder-kind v) 'bound) (eq? (binder-sort v) (binder-sort (car bs))))
+											(loop (cdr bs) (cdr as))
+											(msg "not a bound variable of sort " (binder-sort (car bs)) ": " (car as)))))
+								(else
+									(let ((s (expr-sort env vars (car as))))
+										(cond
+											((string? s) s)
+											((eq? s (binder-sort (car bs))) (loop (cdr bs) (cdr as)))
+											(else (msg "expected sort " (binder-sort (car bs)) ", found " s ": " (car as))))))))))
+				(else (msg "not an expression: " e))))
+
+		# a generated def or theorem, checked as the parser checks a statement: decl or a fault
+		(define (check-decl env d)
+			(define (bad . parts) (make-fault 'statement #f (and (pair? d) (pair? (cdr d)) (cadr d)) (msg* parts)))
+			# name → binder, the empty ff (#false) when there are none, or a fault
+			(define (binders-ok bs)
+				(let loop ((bs bs) (vars empty))
+					(cond
+						((null? bs) vars)
+						((not (and (list? (car bs)) (= (length (car bs)) 4) (memq (binder-kind (car bs)) '(bound reg))
+								(symbol? (binder-name (car bs))) (env-sort env (binder-sort (car bs))) (list? (binder-deps (car bs)))
+								(all (λ (x) (let ((v (get vars x #f))) (and v (eq? (binder-kind v) 'bound)))) (binder-deps (car bs)))))
+							(bad "not a binder: " (car bs)))
+						(else (loop (cdr bs) (put vars (binder-name (car bs)) (car bs)))))))
+			(define (provable e vars)
+				(let ((s (expr-sort env vars e)))
+					(cond
+						((string? s) s)
+						((memq 'provable (env-sort env s)) #f)
+						(else (msg "a statement of sort " s ", which is not provable")))))
+			(cond
+				((not (and (list? d) (pair? d) (memq (decl-kind d) '(def theorem)) (symbol? (decl-name d)) (list? (caddr d))))
+					(bad "not a def or theorem: " d))
+				((eq? (decl-kind d) 'def)
+					(let ((vars (if (= (length d) 6) (binders-ok (caddr d)) 'bad)))
+						(cond
+							((eq? vars 'bad) (bad "not a def: " d))
+							((fault? vars) vars)
+							((pair? (list-ref d 4)) (bad "definitions with dummy variables are not supported yet"))
+							((not (and (list? (cadddr d)) (= (length (cadddr d)) 2) (env-sort env (car (cadddr d))))) (bad "not a type: " (cadddr d)))
+							((not (list-ref d 5)) d)
+							(else
+								(let ((s (expr-sort env vars (list-ref d 5))))
+									(cond
+										((string? s) (bad s))
+										((eq? s (car (cadddr d))) d)
+										(else (bad "the value has sort " s ", not " (car (cadddr d))))))))))
+				(else
+					(let ((vars (if (= (length d) 5) (binders-ok (caddr d)) 'bad)))
+						(cond
+							((eq? vars 'bad) (bad "not a theorem: " d))
+							((fault? vars) vars)
+							((not (and (list? (cadddr d)) (all (λ (h) (and (list? h) (= (length h) 2) (symbol? (car h)))) (cadddr d))))
+								(bad "not a hypothesis list: " (cadddr d)))
+							(else
+								(let ((m (any (λ (e) (provable e vars)) (append (map cadr (cadddr d)) (list (list-ref d 4))))))
+									(if m (bad m) d))))))))
+
+		# a generator's result as declaration items, or a message
+		(define (generated r)
+			(if (not (and (list? r) (all (λ (x) (and (list? x) (= (length x) 3) (pair? (cadr x)) (memq (car (cadr x)) '(def theorem)) (pair? (cdr (cadr x))))) r)))
+				(msg "a generator returns ((VIS DECL PROOF) ...), not " (elide 'term r))
+				(map (λ (x) (list (car (cadr x)) (cadr (cadr x)) (car x) (cadr x) (if (eq? (car (cadr x)) 'theorem) (cons (caddr x) '()) #f))) r)))
 
 		(define (decl-error run kind name message . fields)
 			(make-error* kind message (append (list 'file (opt run 'file) 'line (get (opt run 'lines) name #f) 'decl name) fields)))
@@ -352,14 +437,19 @@
 														(stop (decl-error run 'statement (item-name x) (msg (fault-kind env) ": " (fault-message env))))
 														(lets ((ctx st (add-frozen S (ctx-put ctx 'env env) st d)))
 															(walk (cdr xs) ctx st (cons (list (item-vis x) d x) pubs))))))))))
-							((string-prefix? "!" text)
+							((eq? kind 'generate)
+								(let ((r (generated (proof (ctx-get ctx 'env) (opt run 'param)))))
+									(if (string? r)
+										(stop (decl-error run 'syntax 'generate r))
+										(loop (append r (cdr ds)) ctx st outs pubs))))
+							((and (string? text) (string-prefix? "!" text))
 								(stop (decl-error run 'syntax name (substring text 1 (string-length text)))))
 							((not (memq vis (case kind ((def) '(pub local abstract)) ((theorem) '(pub local)) (else '(pub)))))
 								(stop (decl-error run 'syntax name (msg "a " kind " cannot be " vis))))
 							(else
-							(let* ((env (ctx-get ctx 'env)) (d (parse-text env text)))
+							(let* ((env (ctx-get ctx 'env)) (d (if (string? text) (parse-text env text) (check-decl env text))))
 								(if (fault? d)
-									(stop (decl-error run 'statement name (msg (fault-kind d) ": " (fault-message d) ": " text)))
+									(stop (decl-error run 'statement name (msg (fault-kind d) ": " (fault-message d) ": " (if (string? text) text (elide 'term text)))))
 									(let ((env2 (env-add env d)))
 										(if (fault? env2)
 											(stop (decl-error run 'statement name (msg (fault-kind env2) ": " (fault-message env2))))
@@ -507,7 +597,7 @@
 		# unification steps per declaration
 		(define default-fuel 1000000)
 
-		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--emit FILE] [--out FILE.mmu] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH]")
+		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--emit FILE] [--out FILE.mmu] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING]")
 
 		# command line → run ff, or a message
 		(define (parse-args args)
@@ -530,6 +620,7 @@
 									((equal? k "--out") (loop more (put run 'out v)))
 									((equal? k "--mmu") (loop more (put run 'mmu v)))
 									((equal? k "--variants") (loop more (put run 'variants v)))
+									((equal? k "--param") (loop more (put run 'param v)))
 									((equal? k "--expand") (let ((h (parse-handle v))) (if h (loop more (put run 'expand h)) usage)))
 									(else usage))))))))
 
