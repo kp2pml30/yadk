@@ -2,7 +2,7 @@
 
 CFLAGS = -std=c23 -O2
 VM = c/ovm.c c/store.c c/fasl-encode.c c/fasl-decode.c c/hash.c
-HEADERS = c/ovm.h c/ext.h c/fasl.h c/blake3/*.h c/blake3/*.c
+HEADERS = c/ovm.h c/ext.h c/fasl.h c/hash.h c/blake3/*.h c/blake3/*.c
 
 all: bin/ya-lisp
 

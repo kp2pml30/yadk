@@ -12,6 +12,7 @@ library.
       read-file               # path → bytevector | #false, an error when longer than 16 MiB - 1
       read-file-chunks        # path → (bytevector ...) | #false, 8 MiB each but the last
       write-file              # path bytevector → bool, truncating, mode 666 before umask
+      write-file-atomic       # path bytevector|(bytevector ...) → bool, a new file renamed over path, parents made
       delete-file             # path → bool, whether no file is left at path
       write-bytes             # port (byte ...) → bool
       print-to                # port x ... → bool, rendered as by display, with a newline
@@ -51,6 +52,10 @@ library.
       (define (write-file path bvec)
          (let ((path (c-path path)))
             (and path (sys-prim 4 path bvec #f))))
+
+      (define (write-file-atomic path bvec)
+         (let ((path (c-path path)))
+            (and path (sys-prim 9 path bvec #f))))
 
       (define (delete-file path)
          (let ((path (c-path path)))

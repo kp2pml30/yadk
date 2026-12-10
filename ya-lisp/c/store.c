@@ -14,6 +14,7 @@
 
 #include "ext.h"
 #include "fasl.h"
+#include "hash.h"
 
 typedef uint32_t Id; /* a node, 0 is none */
 
@@ -678,6 +679,9 @@ const struct ext exts[] = {
    { "fasl-encode", 1, { K_ANY }, 0, fasl_encode, fasl_encode_room },
    { "fasl-symbols", 1, { K_LIST }, 0, fasl_symbols, fasl_symbols_room },
    { "fasl-decode", 2, { K_LIST, K_LIST }, 0, fasl_decode, fasl_decode_room },
+   { "blake3", 1, { K_ANY }, 8, hash_blake3 },
+   { "hash32", 1, { K_ANY }, 8, hash_hash32 },
+   { "image-hash", 0, { 0 }, 8, hash_image },
 };
 
 const uint nexts = sizeof exts / sizeof *exts;

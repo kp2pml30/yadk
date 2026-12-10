@@ -14,6 +14,7 @@
 #include <unistd.h>
 
 #include "ext.h"
+#include "hash.h"
 
 _Static_assert(sizeof(word) == 8, "headers keep sizes up to MAXOBJ only in 64 bits");
 
@@ -409,22 +410,66 @@ static byte *read_file(const char *path, size_t *len, size_t max) {
    return buf;
 }
 
-/* chunks is a bytevector or a list of them, written one after another */
-static word write_file(const char *path, word chunks) {
-   int fd, ok;
+/* whether chunks is a bytevector or a list of them */
+static int chunksp(word chunks) {
    word p;
    for (p = chunks; pairp(p); p = G(p, 2))
       if (!bvecp(G(p, 1)))
-         return IFALSE;
-   if (p != INULL && !bvecp(p))
-      return IFALSE;
-   fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0666);
-   ok = fd != -1;
+         return 0;
+   return p == INULL || bvecp(p);
+}
+
+/* chunks written one after another, then fd closed */
+static int write_chunks(int fd, word chunks) {
+   int ok = 1;
+   word p;
    for (p = chunks; ok && pairp(p); p = G(p, 2))
       ok = write_all(fd, (byte *)G(p, 1) + W, payl_len(V(G(p, 1))));
    if (ok && bvecp(p))
       ok = write_all(fd, (byte *)p + W, payl_len(V(p)));
-   return BOOL(fd != -1 && close(fd) == 0 && ok);
+   return close(fd) == 0 && ok;
+}
+
+static word write_file(const char *path, word chunks) {
+   int fd;
+   if (!chunksp(chunks))
+      return IFALSE;
+   fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0666);
+   return BOOL(fd != -1 && write_chunks(fd, chunks));
+}
+
+/* chunks written to a new file beside path, renamed over it; missing parent directories are made.
+   path then holds the whole new contents or what it held before */
+static word write_file_atomic(const char *path, word chunks) {
+   size_t len = strlen(path);
+   char *tmp;
+   int fd, ok;
+   mode_t mask;
+   if (!chunksp(chunks) || len == 0 || path[len - 1] == '/' || (tmp = malloc(len + 8)) == NULL)
+      return IFALSE;
+   memcpy(tmp, path, len + 1);
+   for (char *s = strchr(tmp + 1, '/'); s; s = strchr(s + 1, '/')) {
+      *s = 0;
+      if (mkdir(tmp, 0777) != 0 && errno != EEXIST) {
+         free(tmp);
+         return IFALSE;
+      }
+      *s = '/';
+   }
+   memcpy(tmp + len, ".XXXXXX", 8);
+   fd = mkstemp(tmp);
+   if (fd == -1) {
+      free(tmp);
+      return IFALSE;
+   }
+   mask = umask(0);
+   umask(mask);
+   ok = fchmod(fd, 0666 & ~mask) == 0;
+   ok = write_chunks(fd, chunks) && ok && rename(tmp, path) == 0;
+   if (!ok)
+      unlink(tmp);
+   free(tmp);
+   return BOOL(ok);
 }
 
 /* the system calls but read-file (3), → result */
@@ -433,6 +478,8 @@ static word prim_sys(word op, word a, word b) {
    switch (immval(op)) {
       case 4: /* write-file path bvec|(bvec ...) → bool */
          return (path = cstring(a)) ? write_file(path, b) : IFALSE;
+      case 9: /* write-file-atomic path bvec|(bvec ...) → bool */
+         return (path = cstring(a)) ? write_file_atomic(path, b) : IFALSE;
       case 5: /* delete-file path → bool, whether no file is left at path */
          return BOOL((path = cstring(a)) && (unlink(path) == 0 || errno == ENOENT || errno == ENOTDIR));
       case 6: /* exit status */
@@ -1000,6 +1047,7 @@ static void heap_metrics(word *rwords, word *rnobjs) {
 static void find_heap(int *nargs, char ***argv, word *nobjs, word *nwords) {
 #ifdef YA_IMAGE
    hp = heap;
+   image_hash_init(heap, sizeof heap);
 #else
    size_t len;
    if (*nargs < 2 || (file_heap = read_file(argv[0][1], &len, SIZE_MAX)) == NULL || len == 0)
@@ -1007,6 +1055,7 @@ static void find_heap(int *nargs, char ***argv, word *nobjs, word *nwords) {
    ++*argv;
    --*nargs;
    hp = file_heap;
+   image_hash_init(file_heap, len);
    if (*hp == '#')
       while (*hp++ != '\n');
 #endif
