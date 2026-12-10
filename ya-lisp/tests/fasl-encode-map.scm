@@ -29,12 +29,15 @@
 (define wide (mkt 22 97))
 (print (equal? (bytes (tied wide "a")) (bytes (tied "a" wide))))
 
-# Independent tie groups interact through backrefs in the outer object
-(define (multi a b)
-   (list (put (put (tied a b) wide 4) "a" 4) (tied b a) first wide))
-(print (equal? (bytes (multi first second)) (bytes (multi second first))))
+# A content tie puts the key written earlier first, whichever address it has
+(print (equal? (bytes (cons first (tied first second))) (bytes (cons second (tied first second)))))
+(print (bytes (cons first (tied first second))))
+# then the key whose value was written earlier
+(define seven (bytevector 7))
+(print (equal? (bytes (cons seven (put (put empty first seven) second (bytevector 7))))
+               (bytes (cons seven (put (put empty second seven) first (bytevector 7))))))
 
-# Exchanging private byte-identical leaves leaves the entire stream unchanged
+# Many tied entries cost a sort, not a search over their orders
 (define private-map
    (let loop ((i 30) (m empty))
       (if (= i 0) m (loop (- i 1) (put m (fresh i) 8)))))

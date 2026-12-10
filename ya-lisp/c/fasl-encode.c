@@ -5,14 +5,17 @@
 #define CHUNK (8u << 20)
 enum { SYMBOL = 4, DISPATCH = 21, WIDE = 22, MAX_DEPTH = 128 };
 
-struct map_entry { word node; size_t order; uint depth; };
+struct map_entry { word node; uint depth; };
 struct map { struct map_entry *entries; size_t n, cap; };
 struct frame { word obj, field; struct map map; };
-struct entry { word obj, pos; int shared; };
+struct entry { word obj, pos; };
 struct index {
    struct entry *tab;
    size_t cap, count;
 };
+
+/* the objects written so far, which order content-tied map entries */
+static const struct index *ranks;
 
 /* Only bytes and field indices survive the collection between room_of and fn. */
 static struct {
@@ -115,7 +118,7 @@ static int collect(struct map *m, word obj, word lo, word hi, uint level, uint d
       m->entries = p;
       m->cap = cap;
    }
-   m->entries[m->n] = (struct map_entry){ obj, m->n, depth };
+   m->entries[m->n] = (struct map_entry){ obj, depth };
    m->n++;
    return collect(m, G(obj, 1), lo, G(obj, 2), level + 1, depth) &&
           collect(m, G(obj, 4), G(obj, 2), hi, level + 1, depth);
@@ -130,10 +133,19 @@ static int entry_content(const struct map_entry *x, const struct map_entry *y) {
    return c;
 }
 
+static word rank(word x) {
+   if (immediatep(x) || !ranks || !ranks->cap) return UINTPTR_MAX;
+   struct entry *e = slot(ranks, x);
+   return e->obj ? e->pos : UINTPTR_MAX;
+}
+
+/* Content ties go by the first DFS position of key, then value, then by key address */
 static int entry_order(const void *a, const void *b) {
    const struct map_entry *x = a, *y = b;
    int c = entry_content(x, y);
-   return c ? c : cmp(x->order, y->order);
+   if (!c) c = cmp(rank(G(x->node, 2)), rank(G(y->node, 2)));
+   if (!c) c = cmp(rank(G(x->node, 3)), rank(G(y->node, 3)));
+   return c ? c : cmp(G(x->node, 2), G(y->node, 2));
 }
 
 static int map_view(struct map *m, word obj, uint depth) {
@@ -258,109 +270,9 @@ oom:
    out.error = "out of memory";
 }
 
-struct tie {
-   word map;
-   size_t start, n;
-   struct map_entry *entries;
-};
-struct choices {
-   struct index maps;
-   struct tie *ties;
-   size_t n, cap;
-   int replay;
-};
-
-static int arrange(struct choices *cs, word obj, struct map *m) {
-   if (cs->replay) {
-      struct entry *e = slot(&cs->maps, obj);
-      if (e->obj) for (size_t i = e->pos; i < cs->n && cs->ties[i].map == obj; i++) {
-         struct tie *t = &cs->ties[i];
-         memcpy(m->entries + t->start, t->entries, t->n * sizeof *t->entries);
-      }
-      return 1;
-   }
-   size_t first = cs->n;
-   for (size_t i = 0; i < m->n;) {
-      size_t j = i + 1;
-      while (j < m->n && !entry_content(m->entries + i, m->entries + j)) j++;
-      if (out.error) return 0;
-      if (j > i + 1) {
-         if (cs->n == cs->cap) {
-            if (cs->cap > SIZE_MAX / sizeof *cs->ties / 2) return 0;
-            size_t cap = cs->cap ? cs->cap * 2 : 8;
-            struct tie *p = realloc(cs->ties, cap * sizeof *p);
-            if (!p) return 0;
-            cs->ties = p; cs->cap = cap;
-         }
-         struct tie *t = &cs->ties[cs->n++];
-         *t = (struct tie){ .map = obj, .start = i, .n = j - i };
-         size_t bytes = t->n * sizeof *t->entries;
-         if (!(t->entries = malloc(bytes))) return 0;
-         memcpy(t->entries, m->entries + i, bytes);
-      }
-      i = j;
-   }
-   if (cs->n != first) {
-      if (!record(&cs->maps, obj)) return 0;
-      slot(&cs->maps, obj)->pos = first;
-   }
-   return 1;
-}
-
-/* Exchanging private non-map keys with identical outgoing edges (or raw bytes)
-   and the very same value is an automorphism: no other field can tell them apart. */
-static int interchangeable(const struct index *idx, word a, word b) {
-   word k = G(a, 2), l = G(b, 2);
-   if (immediatep(k) || immediatep(l) || G(a, 3) != G(b, 3) || V(k) != V(l) ||
-       ff(type(V(k))) || slot(idx, k)->shared || slot(idx, l)->shared) return 0;
-   word h = V(k);
-   return !memcmp((word *)k + 1, (word *)l + 1, rawp(h) ? payl_len(h) : (objsize(h) - 1) * W);
-}
-
-static int rank_order(const void *a, const void *b) {
-   return cmp(((const struct map_entry *)a)->order, ((const struct map_entry *)b)->order);
-}
-
-static void rank_ties(struct choices *cs, const struct index *idx) {
-   for (size_t g = 0; g < cs->n; g++) {
-      struct tie *t = &cs->ties[g];
-      for (size_t i = 0; i < t->n; i++) {
-         struct map_entry *e = &t->entries[i];
-         e->order = i;
-         if (!slot(idx, G(e->node, 2))->shared) {
-            for (size_t j = 0; j < i; j++) if (interchangeable(idx, e->node, t->entries[j].node)) {
-               e->order = t->entries[j].order;
-               break;
-            }
-         }
-      }
-      qsort(t->entries, t->n, sizeof *t->entries, rank_order);
-   }
-}
-
-static void swap(struct map_entry *a, struct map_entry *b) {
-   struct map_entry x = *a; *a = *b; *b = x;
-}
-
-/* Lexicographic successor of the product of multiset permutations. */
-static int advance(struct choices *cs) {
-   for (size_t g = cs->n; g--;) {
-      struct tie *t = &cs->ties[g];
-      struct map_entry *a = t->entries;
-      size_t i = t->n - 1, j = t->n - 1;
-      while (i && a[i-1].order >= a[i].order) i--;
-      if (i) {
-         while (a[i-1].order >= a[j].order) j--;
-         swap(&a[i-1], &a[j]);
-      }
-      for (size_t l = i, r = t->n - 1; l < r; l++, r--) swap(&a[l], &a[r]);
-      if (i) return 1;
-   }
-   return 0;
-}
-
-static int encode(word obj, struct choices *cs) {
+static int encode(word obj) {
    struct index idx = {0};
+   ranks = &idx;
    struct frame *stack = NULL;
    size_t depth = 0, cap = 0;
    int ok = 0;
@@ -375,9 +287,7 @@ static int encode(word obj, struct choices *cs) {
             ok = immediate(obj);
             break;
          }
-      } else if (idx.cap && slot(&idx, obj)->obj) {
-         if (!cs->replay) slot(&idx, obj)->shared = 1;
-      } else {
+      } else if (!idx.cap || !slot(&idx, obj)->obj) {
          if (depth == cap) {
             if (cap > SIZE_MAX / sizeof *stack / 2) break;
             cap = cap ? cap * 2 : 64;
@@ -387,7 +297,7 @@ static int encode(word obj, struct choices *cs) {
          }
          struct frame *f = &stack[depth++];
          *f = (struct frame){ .obj = obj };
-         if (ff(type(V(obj))) && (!map_view(&f->map, obj, 0) || !arrange(cs, obj, &f->map))) goto done;
+         if (ff(type(V(obj))) && !map_view(&f->map, obj, 0)) goto done;
       }
       while (depth) {
          struct frame *f = &stack[depth - 1];
@@ -409,43 +319,14 @@ static int encode(word obj, struct choices *cs) {
 done:
    while (depth) free(stack[--depth].map.entries);
    free(stack);
-   if (ok && !cs->replay) rank_ties(cs, &idx);
    free(idx.tab);
-   return ok;
-}
-
-static int canonical(word obj) {
-   struct choices cs = {0};
-   int ok = encode(obj, &cs);
-   if (ok) for (size_t g = 0; g < cs.n; g++) {
-      struct tie *t = &cs.ties[g];
-      if (t->entries[0].order != t->entries[t->n - 1].order) cs.replay = 1;
-   }
-   if (cs.replay) {
-      byte *best = NULL;
-      size_t len = 0;
-      do {
-         out.len = 0;
-         if (!(ok = encode(obj, &cs))) break;
-         size_t common = out.len < len ? out.len : len;
-         int c = best ? memcmp(out.bytes, best, common) : -1;
-         if (c < 0 || (!c && out.len < len)) {
-            free(best);
-            best = out.bytes; len = out.len;
-            out.bytes = NULL; out.cap = 0;
-         }
-      } while (advance(&cs));
-      free(out.bytes);
-      out.bytes = best; out.cap = out.len = len;
-   }
-   for (size_t g = 0; g < cs.n; g++) free(cs.ties[g].entries);
-   free(cs.ties); free(cs.maps.tab);
+   ranks = NULL;
    return ok;
 }
 
 word fasl_encode_room(const word *args) {
    clear_output();
-   if (!canonical(args[0])) {
+   if (!encode(args[0])) {
       if (!out.error) out.error = "out of memory";
       free(out.bytes);
       out.bytes = NULL;
