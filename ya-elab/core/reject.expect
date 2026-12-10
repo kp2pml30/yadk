@@ -19,6 +19,8 @@ replay bound_term
 replay bound_regular
 unify bound_refine
 sort bound_meta
+dv dummy_arg_refine
+replay dummy_arg_forged
 replay hyp_wrong
 replay hyp_missing
 replay hyp_unknown

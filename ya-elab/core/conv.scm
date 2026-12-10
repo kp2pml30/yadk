@@ -10,7 +10,7 @@
 
 (define-library (core conv)
 	(import (owl toplevel) (core context) (mm0 env))
-	(export subst unfold-app conversion conv-sides locate-clash)
+	(export subst unfold-app conversion conv-sides conv-dummy-clash locate-clash)
 	(begin
 		# e with variables replaced through sub, an ff
 		(define (subst e sub)
@@ -98,15 +98,33 @@
 						(let ((x (zonk x)))
 							(cons x (reverse (left x '()))))))))
 
+		# a message when a dummy of an unfolding D ARGS DUMMIES is a variable an argument uses, as
+		# mm0-c's CMD_UNIFY_DUMMY refuses it, else #false; deps gives the bound variables of a term
+		(define (dummy-clash d args dums deps)
+			(let ((x (find (λ (v) (any (λ (a) (memq v (deps a))) args)) dums)))
+				(and x
+					(fold (λ (acc y) (string-append acc (if (string? y) y (list->string (render y '())))))
+						"" (list "dummy " x " of " d " is a variable its arguments use: " (cons d args))))))
+
+		# the first dummy-clash of an unfolding in conversion x, or #false
+		(define (conv-dummy-clash x deps)
+			(cond
+				((not (pair? x)) #f)
+				((eq? (car x) ':sym) (conv-dummy-clash (cadr x) deps))
+				((eq? (car x) ':unfold)
+					(or (dummy-clash (list-ref x 1) (list-ref x 2) (list-ref x 3) deps) (conv-dummy-clash (list-ref x 4) deps)))
+				(else (any (λ (y) (conv-dummy-clash y deps)) (cdr x)))))
+
 		# (lhs . rhs) of conversion x, or a string saying what is wrong; dummy? says whether a
-		# variable may be the dummy of an unfolding at the given sort
-		(define (conv-sides c x dummy?)
+		# variable may be the dummy of an unfolding at the given sort, deps gives the bound
+		# variables of a term
+		(define (conv-sides c x dummy? deps)
 			(cond
 				((symbol? x) (cons x x))
 				((not (and (pair? x) (list? x) (symbol? (car x)))) "not a conversion")
 				((eq? (car x) ':sym)
 					(if (= (length x) 2)
-						(let ((s (conv-sides c (cadr x) dummy?))) (if (string? s) s (cons (cdr s) (car s))))
+						(let ((s (conv-sides c (cadr x) dummy? deps))) (if (string? s) s (cons (cdr s) (car s))))
 						"not a conversion"))
 				((eq? (car x) ':unfold)
 					(lets ((ok (and (= (length x) 5) (symbol? (list-ref x 1)) (list? (list-ref x 2)) (list? (list-ref x 3))))
@@ -114,7 +132,7 @@
 							(def (and ok (ctx-def c d)))
 							(lhs (cons d args))
 							(u (and def (unfold-at c d args dums)))
-							(s (and u (conv-sides c (list-ref x 4) dummy?))))
+							(s (and u (conv-sides c (list-ref x 4) dummy? deps))))
 						(cond
 							((not ok) "not a conversion")
 							((not u) (string-append "no definition to unfold at these arguments and dummies: " (symbol->string d)))
@@ -122,6 +140,7 @@
 								(string-append "a dummy of " (symbol->string d) " that is not a bound variable of its sort"))
 							((not (= (length dums) (length (fold (λ (acc v) (if (memq v acc) acc (cons v acc))) '() dums))))
 								(string-append "the same variable for 2 dummies of " (symbol->string d)))
+							((dummy-clash d args dums deps) => (λ (m) m))
 							((string? s) s)
 							((not (equal? (car s) u)) (string-append "a wrong unfolding of " (symbol->string d)))
 							(else (cons lhs (cdr s))))))
@@ -129,7 +148,7 @@
 					(let loop ((xs (cdr x)) (ls '()) (rs '()))
 						(if (null? xs)
 							(cons (cons (car x) (reverse ls)) (cons (car x) (reverse rs)))
-							(let ((s (conv-sides c (car xs) dummy?)))
+							(let ((s (conv-sides c (car xs) dummy? deps)))
 								(if (string? s) s (loop (cdr xs) (cons (car s) ls) (cons (cdr s) rs)))))))))
 
 		(define (rank c e)

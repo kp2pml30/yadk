@@ -7,7 +7,7 @@
 
 (define-library (core replay)
 	(import (owl toplevel) (mm0 env) (core context) (core conv))
-	(export replay dv-violation)
+	(export replay dv-violation expr-deps)
 	(begin
 		(define (msg parts)
 			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
@@ -83,7 +83,7 @@
 							((not (and (pair? p) (list? p) (symbol? (car p)) (pair? (cdr p)))) (fail "not a proof: " p))
 							((eq? (car p) ':conv)
 								(if (not (= (length p) 4)) (fail "not a conversion proof: " p))
-								(lets ((e (list-ref p 1)) (q (list-ref p 3)) (s (conv-sides c (list-ref p 2) dummy?)))
+								(lets ((e (list-ref p 1)) (q (list-ref p 3)) (s (conv-sides c (list-ref p 2) dummy? (λ (e) (expr-deps c vars e)))))
 									(sort-of e)
 									(cond
 										((string? s) (fail s))

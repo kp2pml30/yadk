@@ -566,6 +566,9 @@
 															(if (null? left)
 																(values (and (car r) (let rename ((x (car r))) (cond ((symbol? x) (get sub x x)) ((pair? x) (map rename x)) (else x)))) s)
 																(lets ((name (fresh-name s)) (t s (new-dummy s name (cadr (car left)))))
-																	(loop (cdr left) (put sub (car (car left)) name) s))))))
+																	(loop (cdr left) (put sub (car (car left)) name) s)))))
+													(clash (and c (conv-dummy-clash c (λ (e) (expr-deps ctx vars e))))))
+												# the store gave a dummy of an unfolding a variable the arguments use
+												(if clash (k (fail-at s 'dv clash path)))
 												(values (if c (list ':conv et c p) p) s))))))
 							(lets ((p s (walk (list 'goal 0) s))) (ok p s)))))))))

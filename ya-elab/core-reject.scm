@@ -72,6 +72,12 @@
 # at a bound binder a name is a variable, as in mm0-rs: z is a new dummy, not the term z
 (theorem P bound_refine ((bound y nat)) #"~ eq z y" '(! dist z y))
 (theorem P bound_meta ((bound y nat)) #"~ eq z y" 'dist)
+# the dummy of an unfolding is disjoint from its arguments (mm0-c's CMD_UNIFY_DUMMY): dx p
+# unfolds to al y p for a y that p does not use
+(def P local dx ((p wff) (dummy y nat)) wff #"al y p")
+(theorem P dummy_arg_refine ((bound x nat)) #"dx (eq x x) -> eq x x" '(! ax6 x))
+(theorem P dummy_arg_forged ((bound x nat)) #"dx (eq x x) -> eq x x"
+	(forge '(:conv (im (dx (eq x x)) (eq x x)) (im (:unfold dx ((eq x x)) (x) (al x (eq x x))) (eq x x)) (ax6 (x (eq x x))))))
 # hypotheses
 (theorem P hyp_wrong ((a b wff) (h1 #"a -> b") (h2 #"b")) #"b" (forge '(mp (a b) h1 h2)))
 (theorem P hyp_missing ((a b wff) (h1 #"a -> b") (h2 #"a")) #"b" (forge '(mp (a b) h1)))
