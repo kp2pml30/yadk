@@ -3,8 +3,8 @@ Negative controls of the corpus gates (ya-elab/corpus/check.sh).
 
 proof IN.scm OUT.scm: the last theorem form of a transpiled file proved by 'PREV, PREV the theorem
 before it; prints the last theorem's name. statement IN.mm0 OUT.mm0: the last theorem of a .mm0
-stated as the one before it. Exit status 1 when there are not 2 theorems, or their statements are
-the same."""
+stated as the one before it. Exit status 1 when there are not 2 theorems, their statements are the
+same, or the last is proved by the one before it already."""
 
 import re
 import sys
@@ -62,6 +62,9 @@ def proof(src, dst):
 		names.append(words[3] if words[2] in ('pub', 'local') else words[2])
 	spans, _ = elements(text, starts[-1])
 	a, b = spans[-1]
+	# a last theorem proved by the one before it already is no control
+	if text[a:b].strip() in ("'" + names[0], "'(" + names[0] + ')'):
+		return 1
 	Path(dst).write_text(text[:a] + "'" + names[0] + text[b:])
 	print(names[1])
 	return 0
