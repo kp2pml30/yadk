@@ -72,11 +72,12 @@ transpile() {
 		--frozen work/R0.2b/pairs/insert.mm1 out/frozen/r111-insert.mmu ../work/R0.2b/pairs/insert.mm0 "$@"
 }
 
-# elaborate DIR NAME: DIR's proof file with --out DIR/NAME.mmu, its output in DIR/NAME.out
+# elaborate DIR NAME [ARG ...]: DIR's proof file with --out DIR/NAME.mmu, its output in DIR/NAME.out
 elaborate() {
-	local code=0 pre=()
+	local code=0 pre=() dir=$1 name=$2
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
-	"${pre[@]}" "$lisp" "$1/r111-model.scm" check --out "$1/$2.mmu" >"$1/$2.out" 2>&1 || code=$?
+	shift 2
+	"${pre[@]}" "$lisp" "$dir/r111-model.scm" check --out "$dir/$name.mmu" "$@" >"$dir/$name.out" 2>&1 || code=$?
 	return $code
 }
 
@@ -99,6 +100,10 @@ echo "transpiler: $(grep -c . "$s/names.txt") declarations of $(grep -c '^file '
 TL="ya-elab: r111-model.scm --out" elaborate "$s/main" main || fail "elaboration:" "$(tail -5 "$s/main/main.out")"
 summary=$(grep "theorems elaborated" "$s/main/main.out" | sed "s|^$s/main/||")
 echo "$summary" | cut -c1-200
+# the reference store, in plain ya-lisp, gives the same MMU byte for byte
+TL="ya-elab: r111-model.scm --out --store ref" elaborate "$s/main" ref --store ref || fail "elaboration on the reference store:" "$(tail -5 "$s/main/ref.out")"
+cmp "$s/main/main.mmu" "$s/main/ref.mmu" || fail "the reference store's MMU differs from the C store's"
+echo "reference store: the same MMU, $(stat -c %s "$s/main/ref.mmu") bytes"
 
 # The verdict .mm0: pinned, its primitives allowed, R1.1.1's own audit
 (cd $w && "$rs" join model.mm0 "$s/model.flat.mm0")

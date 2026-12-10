@@ -55,12 +55,13 @@
 							(t st ((store-app S) st h (if (eq? h 2) (list a) (list a b)))))
 					(values t st r))))))
 
-# 2 definitions and 2 rigid variables; the same r gives the same steps on every store
+# 2 definitions and 2 rigid variables; the same r gives the same steps on every store. Each body may
+# use 1 formal past the definition's arguments, a dummy: a new metavariable per unfolding
 (define (setup-world S r)
 	(lets ((st ((store-start S)))
-				(b5 st r (template S st r 1 2))
+				(b5 st r (template S st r 2 2))
 				(st ((store-define S) st 5 b5))
-				(b6 st r (template S st r 2 2))
+				(b6 st r (template S st r 3 2))
 				(f0 st ((store-formal S) st 0))
 				(d5 st ((store-app S) st 5 (list f0)))
 				(b6 st ((store-app S) st 3 (list d5 b6)))  # d6 unfolds to an app of d5
