@@ -75,9 +75,13 @@
 # a name that is no variable or term is a dummy only where mm0-c allows one: wff is strict
 (theorem P typo_name ((a b wff)) #"a -> b -> a" '(! ax1 a bb))
 (theorem P thm_as_term ((a b wff)) #"a -> b -> a" '(! ax1 a ax1))
-# in a formula too, as in mm0-rs: u v are new dummies of nat, the 1 sort that parses; so is bb, not a wff
+# in a formula too, as in mm0-rs: u v are new dummies of nat, the 1 sort that parses; bb would be
+# 1 of wff, the sort its position asks for, which has no dummies
 (theorem P ok_formula_dummy ((bound x y nat)) #"~ eq x y" '(! mp #"~ eq u v" _ (mp ax1 dist) dist))
 (theorem P formula_unknown ((a b wff)) #"a -> b -> a" '(! ax1 a #"bb"))
+# a hypothesis' name is no dummy, in a term or in a formula
+(theorem P hyp_as_dummy ((a wff) (h #"a")) #"a" '(mp (! ax6 h a) (mp (! ax5 h a) h)))
+(theorem P hyp_in_formula ((a b wff) (h #"a")) #"a -> b -> a" '(! ax1 a #"h"))
 # a term name alone is the term with holes for its arguments, never a dummy
 (def P local sc ((n nat)) nat #"n")
 (theorem P ok_bare_term ((a wff)) #"eq (sc z) (sc z) -> a -> eq (sc z) (sc z)" '(! ax1 (eq sc sc)))

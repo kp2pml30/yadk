@@ -21,7 +21,9 @@ unify bound_refine
 sort bound_meta
 unknown-name typo_name
 unknown-name thm_as_term
-sort formula_unknown
+unknown-name formula_unknown
+unknown-name hyp_as_dummy
+unknown-name hyp_in_formula
 replay dummy_strict
 replay dummy_hyp
 replay dummies_past_55

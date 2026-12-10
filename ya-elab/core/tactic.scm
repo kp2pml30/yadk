@@ -225,15 +225,18 @@
 								(r st ((store-unify S) (state-get s 'st) (car (car ms)) t)))
 							(loop (cdr ms) (with-st s st)))))))
 
-		# math string → (EXPR SORT NEW) or a message. As in mm0-rs, a name that is no variable, term
-		# or notation is a new dummy, NEW lists them as (NAME SORT): its sort is the 1 sort that can
-		# have dummies and makes the formula parse
-		(define (parse-formula s text)
+		# math string → (EXPR SORT NEW), a message, or (unknown-name . MESSAGE). As in mm0-rs, a name
+		# that is no variable, term or notation is a new dummy, NEW lists them as (NAME SORT): its sort
+		# is the 1 sort that makes the formula parse, of a result that coerces to want unless want is
+		# #false; a name whose sort cannot have dummies, or a hypothesis' name, is an unknown name
+		(define (parse-formula s text want)
 			(lets ((env (env-of s))
 					(bv (list->bytevector (string->bytes text)))
 					(toks atoms (math-tokens bv 0 (bytevector-length bv) (env-delims env) empty-atoms))
 					(mctx (ff-fold (λ (ff name bt) (put ff name (cons (binder-kind (car bt)) (binder-sort (car bt))))) empty (state-get s 'vars)))
-					(sorts (filter (λ (x) (let ((m (env-sort env x))) (not (or (memq 'strict m) (memq 'free m))))) (car (env-names env)))))
+					(sorts (if want
+							(car (env-names env))
+							(filter (λ (x) (let ((m (env-sort env x))) (not (or (memq 'strict m) (memq 'free m))))) (car (env-names env))))))
 				# (EXPR SORT) or (fail AT MESSAGE)
 				(define (try mctx)
 					(call/cc
@@ -249,16 +252,25 @@
 				# x at offset at as a dummy of sort so parses, or fails only at a later unknown name
 				(define (fits? mctx x at so)
 					(let ((r (try (put mctx x (cons 'dummy so)))))
-						(or (not (eq? (car r) 'fail)) (and (unknown? r) (> (cadr r) at)))))
+						(if (eq? (car r) 'fail)
+							(and (unknown? r) (> (cadr r) at))
+							(or (not want) (env-coercion env (cadr r) want)))))
+				(define (unknown x message)
+					(cons 'unknown-name (string-append "formula " text ": " (symbol->string x) message)))
 				(let loop ((mctx mctx) (new '()))
 					(let ((r (try mctx)))
 						(if (not (eq? (car r) 'fail))
 							(append r (list (reverse new)))
 							(lets ((x (and (unknown? r) (name-at (cadr r))))
-									(fits (if x (filter (λ (so) (fits? mctx x (cadr r) so)) sorts) '())))
+									(fits (if x (filter (λ (so) (fits? mctx x (cadr r) so)) sorts) '()))
+									(mods (and (= (length fits) 1) (env-sort env (car fits)))))
 								(cond
 									((not x) (string-append "formula " text ": " (caddr r)))
-									((= (length fits) 1) (loop (put mctx x (cons 'dummy (car fits))) (cons (list x (car fits)) new)))
+									((let ((hs (state-get s 'hyps))) (and (pair? hs) (assq x hs)))
+										(unknown x " is a hypothesis, where a term is expected"))
+									((and mods (or (memq 'strict mods) (memq 'free mods)))
+										(unknown x (string-append " is no variable or term, and the sort " (symbol->string (car fits)) " has no dummies")))
+									(mods (loop (put mctx x (cons 'dummy (car fits))) (cons (list x (car fits)) new)))
 									(else
 										(string-append "formula " text ": " (symbol->string x) " is no variable, and "
 											(if (null? fits) "no sort fits it as a dummy" "more than 1 sort fits it as a dummy"))))))))))
@@ -295,6 +307,8 @@
 				((and (symbol? pre) (not (var-sort pre)) (or bound (not (env-term (env-of s) pre))))
 					(let ((mods (env-sort (env-of s) sort)))
 						(cond
+							((let ((hs (state-get s 'hyps))) (and (pair? hs) (assq pre hs)))
+								(fail-at s 'unknown-name (msg pre " is a hypothesis, where a term of sort " sort " is expected") path))
 							((not (or (memq 'strict mods) (memq 'free mods)))
 								(lets ((t s (new-dummy s pre sort))) (ok t s)))
 							((ctx-thm ctx pre)
@@ -307,10 +321,11 @@
 					(let ((vs (var-sort pre)))
 						(if vs (sorted pre vs s) (elab-term (list pre) sort bound path s))))
 				((string? pre)
-					(let ((r (parse-formula s pre)))
-						(if (string? r)
-							(fail-at s 'syntax r path)
-							(sorted (car r) (cadr r) (formula-dummies s (caddr r))))))
+					(let ((r (parse-formula s pre sort)))
+						(cond
+							((string? r) (fail-at s 'syntax r path))
+							((string? (cdr r)) (fail-at s (car r) (cdr r) path))
+							(else (sorted (car r) (cadr r) (formula-dummies s (caddr r)))))))
 				((and (pair? pre) (symbol? (car pre)) (env-term (env-of s) (car pre)))
 					=> (λ (d)
 						(let loop ((bs (term-args d)) (as (cdr pre)) (i 1) (out '()) (s s))
@@ -516,10 +531,11 @@
 		(define (have name stmt m)
 			(traced (list 'have name stmt)
 				(λ (s)
-					(let ((r (parse-formula s stmt)))
-						(if (string? r)
-							(fail-at s 'syntax r #f)
-							(lets ((s (formula-dummies s (caddr r)))
+					(let ((r (parse-formula s stmt #f)))
+						(cond
+							((string? r) (fail-at s 'syntax r #f))
+							((string? (cdr r)) (fail-at s (car r) (cdr r) #f))
+							(else (lets ((s (formula-dummies s (caddr r)))
 									(vars (ff-fold (λ (ff name bt) (put ff name (cdr bt))) empty (state-get s 'vars)))
 									(t st (build (state-get s 'S) (state-get s 'st) (state-get s 'ctx) (car r) vars))
 									(id (state-get s 'next))
@@ -532,7 +548,7 @@
 											(pipe s2
 												(put 'goals (append (state-get s2 'goals) goals))
 												(put 'hyps (append (state-get s2 'hyps) (list (cons name t))))
-												(put 'haves (put (state-get s2 'haves) name id))))))))))))
+												(put 'haves (put (state-get s2 'haves) name id)))))))))))))
 
 		# --The proof
 
