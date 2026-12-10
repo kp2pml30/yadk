@@ -108,8 +108,8 @@ file R3.2.1/lower/defs.mm1 lines-in 84 lines-out 77 defs 27 theorems 0 lisp-defs
 file R3.2.1/lower/arith.mm1 lines-in 127 lines-out 168 defs 0 theorems 29 lisp-defs 0 source 29 explicit 0 frozen-proof 0
 file R3.2.1/lower/list.mm1 lines-in 250 lines-out 375 defs 6 theorems 59 lisp-defs 0 source 59 explicit 0 frozen-proof 0
 file R3.2.1/lower/table.mm1 lines-in 319 lines-out 454 defs 0 theorems 84 lisp-defs 15 source 84 explicit 0 frozen-proof 0
-file R3.2.1/lower/step.mm1 lines-in 447 lines-out 663 defs 7 theorems 102 lisp-defs 12 source 102 explicit 0 frozen-proof 0
-file R3.2.1/lower/inv.mm1 lines-in 635 lines-out 917 defs 2 theorems 167 lisp-defs 24 source 167 explicit 0 frozen-proof 0
+file R3.2.1/lower/step.mm1 lines-in 447 lines-out 667 defs 7 theorems 102 lisp-defs 12 source 102 explicit 0 frozen-proof 0
+file R3.2.1/lower/inv.mm1 lines-in 635 lines-out 921 defs 2 theorems 167 lisp-defs 24 source 167 explicit 0 frozen-proof 0
 file R3.2.1/lower/main.mm1 lines-in 31 lines-out 50 defs 0 theorems 6 lisp-defs 0 source 6 explicit 0 frozen-proof 0
 file R3.2.1/lower/size.mm1 lines-in 270 lines-out 374 defs 2 theorems 42 lisp-defs 11 source 42 explicit 0 frozen-proof 0
 file R3.2.1/lower/complete.mm1 lines-in 530 lines-out 571 defs 14 theorems 89 lisp-defs 3 source 89 explicit 0 frozen-proof 0
@@ -141,6 +141,7 @@ construct 4 effectful function
 construct 80 fn
 construct 6 formula in a quote
 construct 6 function given functions, with an effectful form
+construct 2 function of variable arity
 construct 68 if
 construct 191 import of an own file
 construct 10 import of another transpiled tree
@@ -244,7 +245,7 @@ construct 4691 theorem declaration
 construct 1898 unquote
 construct 2 unquote outside a quote
 construct 99 {x op y} infix
-total files 116 lines-in 11119 lines-out 22137 defs 949 theorems 4691 lisp-defs 89 source 4691 explicit 0 frozen-proof 0
+total files 116 lines-in 11119 lines-out 22145 defs 949 theorems 4691 lisp-defs 89 source 4691 explicit 0 frozen-proof 0
 top.scm: 5666 theorems elaborated and replay-checked, 0 errors; proves the first 1242 of 1242 declarations of ../R3.2.1.tree/R3.2.1/r321.mm0
 statements R1.1.1/power.mm1 5 of 5 equal
 statements R1.1.1/widths.mm1 291 of 291 equal
