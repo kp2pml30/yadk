@@ -268,6 +268,15 @@ both define-dag 0 '#true' \
 	'(lets ((c st ((store-app S) st 1 #n)) (st ((store-define S) st 5 c)) (y st ((store-app S) st 5 #n))
 			(st ((store-define S) st 6 y)) (z st ((store-app S) st 6 #n)) (r st ((store-unify S) st z c)))
 		(debug-print r))'
+# a formal past a definition's arguments is a dummy: each unfolding makes its own metavariable
+both define-dummy 0 '#true 2' \
+	'(lets ((c st ((store-app S) st 1 #n)) (f0 st ((store-formal S) st 0)) (f1 st ((store-formal S) st 1))
+			(body st ((store-app S) st 2 (list f0 f1))) (st ((store-define S) st 5 body))
+			(d st ((store-app S) st 5 (list c))) (l0 st ((store-lvar S) st 0)) (l1 st ((store-lvar S) st 1))
+			(a0 st ((store-app S) st 2 (list c l0))) (a1 st ((store-app S) st 2 (list c l1)))
+			(x st ((store-app S) st 3 (list d d))) (y st ((store-app S) st 3 (list a0 a1)))
+			(r st ((store-unify S) st x y)))
+		(debug-print r " " (list-ref ((store-stats S) st) 2)))'
 # a formal anywhere in an argument, also under an app a metavariable would take
 both formal-nested 1 'error: store-unify: a formal outside a template: *' \
 	'(lets ((m st ((store-fresh S) st)) (f st ((store-formal S) st 0)) (t st ((store-app S) st 3 (list f))))

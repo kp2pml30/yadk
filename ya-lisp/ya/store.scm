@@ -40,7 +40,8 @@ A term is the same value for the same term (`eq?`, an ff key). It is one of
 
 Definitions are acyclic, so unfolding ends: `define` rejects a body that
 mentions its own head, and a head that an earlier body mentions. `unify`
-rejects arguments with a formal anywhere in them.
+rejects arguments with a formal anywhere in them. A formal of a body past the
+definition's arguments is a dummy: each unfolding makes a new metavariable for it.
 
 `unify` keeps a stack of pairs, starting with `(a b)`. It takes a step per pair
 popped: out of fuel, it fails; it dereferences both sides; equal sides are

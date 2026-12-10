@@ -262,28 +262,48 @@ static void undo(uint32_t to) {
       metas[trail[--nt]].binding = 0;
 }
 
-static Id instance(Id t, const Id *a, uint32_t n, uint32_t depth);
-
-static Id instance_of(Id t, const Id *a, uint32_t n) {
-   if (!++stamp)
-      memset(memo_at, 0, cap_nodes * sizeof *memo_at), stamp = 1;
-   return instance(t, a, n, 0);
+/* a new metavariable, or 0 with ext_error set */
+static Id new_meta(void) {
+   if (nm == MAXMETAS)
+      return ext_fail("more than 16777216 metavariables", F(nm)), 0;
+   metas = grow(metas, &cap_metas, (uint64_t)nm + 1, sizeof *metas);
+   metas[nm] = (Meta){ 0, 0 };
+   Id x = mknode(META, nm, NULL, 0);
+   metas[nm++].term = x;
+   return x;
 }
 
-/* t with formal i replaced by a[i], or 0 with ext_error set; a must not point into stack */
-static Id instance(Id t, const Id *a, uint32_t n, uint32_t depth) {
+static Id instance(Id t, const Id *a, uint32_t n, int dummies, uint32_t depth);
+
+static Id instance_of(Id t, const Id *a, uint32_t n, int dummies) {
+   if (!++stamp)
+      memset(memo_at, 0, cap_nodes * sizeof *memo_at), stamp = 1;
+   return instance(t, a, n, dummies, 0);
+}
+
+/* t with formal i replaced by a[i], or 0 with ext_error set; a must not point into stack. With
+   dummies, a formal past a is a dummy of a definition: 1 new metavariable each */
+static Id instance(Id t, const Id *a, uint32_t n, int dummies, uint32_t depth) {
    Node x = nodes[t];
    if (!(x.flags & HAS_FORMAL))
       return t;
-   if (x.kind == FORMAL)
-      return x.head < n ? a[x.head] : (ext_fail("a formal without an argument", term(t)), 0);
+   if (x.kind == FORMAL && x.head < n)
+      return a[x.head];
+   if (x.kind == FORMAL && !dummies)
+      return ext_fail("a formal without an argument", term(t)), 0;
    if (memo_at[t] == stamp)
       return memo[t];
+   if (x.kind == FORMAL) {
+      Id m = new_meta();
+      if (m)
+         memo_at[t] = stamp, memo[t] = m;
+      return m;
+   }
    if (depth == MAXDEPTH)
       return ext_fail("a term deeper than 10000", term(t)), 0;
    uint32_t base = ns;
    for (uint32_t i = 0; i < x.nargs; i++) {
-      Id y = instance(args[x.args + i], a, n, depth + 1);
+      Id y = instance(args[x.args + i], a, n, dummies, depth + 1);
       if (!y)
          return ns = base, 0;
       push(y);
@@ -320,13 +340,13 @@ static uint32_t rank(Id x) {
    return nodes[x].kind == APP && nodes[x].head < cap_def_of ? def_of[nodes[x].head] : 0;
 }
 
-/* x with its definition unfolded, or 0 with ext_error set */
+/* x with its definition unfolded, a new metavariable for each dummy, or 0 with ext_error set */
 static Id unfold(Id x) {
    Id a[MAXARGS];
    Node t = nodes[x];
    memcpy(a, args + t.args, t.nargs * sizeof *a);
    unfolds++;
-   return instance_of(defs[def_of[t.head] - 1].body, a, t.nargs);
+   return instance_of(defs[def_of[t.head] - 1].body, a, t.nargs, 1);
 }
 
 /* → 0 on success, else CLASH, OCCURS or FUEL with *cx, *cy the failing pair, or -1 with ext_error
@@ -457,7 +477,7 @@ static word f_instance(const word *a) {
       return ns = base, 0;
    memcpy(v, stack + base, n * sizeof *v);
    ns = base;
-   x = instance_of(x, v, n);
+   x = instance_of(x, v, n, 0);
    return x ? with_state(term(x)) : 0;
 }
 
@@ -522,13 +542,8 @@ static word f_define(const word *a) {
 /* state → (meta . state) */
 static word f_fresh(const word *a) {
    CHECK_STATE(a[0]);
-   if (nm == MAXMETAS)
-      return ext_fail("more than 16777216 metavariables", a[0]);
-   metas = grow(metas, &cap_metas, (uint64_t)nm + 1, sizeof *metas);
-   metas[nm] = (Meta){ 0, 0 };
-   Id x = mknode(META, nm, NULL, 0);
-   metas[nm++].term = x;
-   return pair(term(x), next());
+   Id x = new_meta();
+   return x ? pair(term(x), next()) : 0;
 }
 
 /* state a b → (#true | (failure term term) . state) */

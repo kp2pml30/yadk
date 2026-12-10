@@ -120,25 +120,29 @@ old value.
 							(ys memo st (map-terms f (cdr ts) memo st)))
 					(values (cons y ys) memo st))))
 
-		# t xs memo st → t' memo st, formal i replaced by the i-th of xs
-		(define (inst t xs memo st)
+		# t xs memo st → t' memo st, formal i replaced by the i-th of xs; with dummies, a formal past xs
+		# is a dummy of a definition: 1 new metavariable each
+		(define (inst t xs dummies memo st)
 			(let ((n (node st t)))
 				(cond
 					((not (has? n has-formal)) (values t memo st))
-					((eq? (kind n) formal)
-						(if (< (head n) (length xs))
-							(values (list-ref xs (head n)) memo st)
-							(error "store: a formal without an argument:" t)))
+					((and (eq? (kind n) formal) (< (head n) (length xs))) (values (list-ref xs (head n)) memo st))
+					((and (eq? (kind n) formal) (not dummies)) (error "store: a formal without an argument:" t))
 					((get memo t #false) => (λ (r) (values r memo st)))
+					((eq? (kind n) formal)
+						(lets ((i (field st 'metas)))
+							(if (= i max-metas) (error "store-unify: more than 16777216 metavariables:" st))
+							(lets ((m st (mknode st meta i #n)))
+								(values m (put memo t m) (put-field st 'metas (+ i 1))))))
 					(else
-						(lets ((ys memo st (map-terms (λ (t memo st) (inst t xs memo st)) (args n) memo st))
+						(lets ((ys memo st (map-terms (λ (t memo st) (inst t xs dummies memo st)) (args n) memo st))
 									(r st (mknode st app (head n) ys)))
 							(values r (put memo t r) st))))))
 
 		(define (instance st t xs)
 			(node st t)
 			(check-terms st xs "store-instance")
-			(lets ((r memo st (inst t xs empty st)))
+			(lets ((r memo st (inst t xs #false empty st)))
 				(values r st)))
 
 		(define (res t memo st)
@@ -210,7 +214,7 @@ old value.
 		(define (unfold st x)
 			(lets ((n (node st x))
 						(st (put-field st 'unfolds (+ (field st 'unfolds) 1)))
-						(r memo st (inst (cdr (get (field st 'defs) (head n) #false)) (args n) empty st)))
+						(r memo st (inst (cdr (get (field st 'defs) (head n) #false)) (args n) #true empty st)))
 				(values r st)))
 
 		(define (spend st)
