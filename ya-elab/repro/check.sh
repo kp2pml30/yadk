@@ -336,8 +336,8 @@ sed -i 's/fuel 5/fuel 6/' "$s/share/t/o.scm"
 # keys made from the memo are those made from the texts
 mkdir -p "$s/unk/t"
 unit u '' '\n\t\t(sort F a)' "$s/unk"
-unit x1 '' '\n\t\t# options' "$s/unk"
-unit x2 '' '\n\t\t# options' "$s/unk"
+unit x1 '' '\n\t\t# a comment' "$s/unk"
+unit x2 '' '\n\t\t# a comment' "$s/unk"
 [[ $(key "$s/unk" t/u.scm) == "$(key "$s/unk" t/u.scm)" ]] || fail "cache keys: the memo of prepare changes a key"
 # --param given empty is not --param not given
 [[ $(key "$s/opt" t/u.scm --param '') != "$(key "$s/opt" t/u.scm)" ]] || fail "cache keys: --param '' is no --param"

@@ -49,11 +49,12 @@ publish() {
 	sweep "$cache"
 }
 
-# KiB of CACHE's entries with their sums and its memos, not what a publish is writing now
+# KiB of CACHE's entries with their sums and its memos, not what a publish is writing now; other
+# publishes rename and remove files while it reads
 size() {
 	{
-		find "$1" -maxdepth 1 -type f \( -name '*.sum' -o -name '*.mmu' -o -name '*.fasl' \) ! -name '.*' -printf '%k %f\n'
-		find "$1/prepare" "$1/mm0" -type f ! -name '.*' -printf '%k memo\n' 2>/dev/null || true
+		find "$1" -ignore_readdir_race -maxdepth 1 -type f \( -name '*.sum' -o -name '*.mmu' -o -name '*.fasl' \) ! -name '.*' -printf '%k %f\n' || true
+		find "$1/prepare" "$1/mm0" -ignore_readdir_race -type f ! -name '.*' -printf '%k memo\n' 2>/dev/null || true
 	} | awk '
 		$2 == "memo" { total += $1; next }
 		{ k = $2; sub(/\.[^.]*$/, "", k); kib[k] += $1 }
@@ -67,10 +68,10 @@ size() {
 # their sums' times), down to 90 % of the size, while the cache is over it
 sweep() {
 	local cache=$1 max=$((${YA_ELAB_CACHE_MIB:-4096} * 1024)) total k f
-	find "$cache" -type f -name '.*' -mmin +1440 -delete
+	find "$cache" -ignore_readdir_race -type f -name '.*' -mmin +1440 -delete || true
 	for f in "$cache"/*.mmu "$cache"/*.fasl; do
-		[[ -e $f && ! -e ${f%.*}.sum ]] || continue
-		find "$f" -mmin +1440 -delete
+		[[ -f $f && ! -e ${f%.*}.sum ]] || continue
+		find "$f" -maxdepth 0 -type f -mmin +1440 -delete 2>/dev/null || true
 	done
 	total=$(size "$cache")
 	((total > max)) || return 0
@@ -78,9 +79,9 @@ sweep() {
 	total=$(size "$cache")
 	while read -r k; do
 		((total > max * 9 / 10)) || break
-		total=$((total - $(du -ck -- "$cache/$k".{sum,mmu,fasl} 2>/dev/null | tail -1 | cut -f1)))
+		total=$((total - $({ du -ck -- "$cache/$k".{sum,mmu,fasl} 2>/dev/null || true; } | tail -1 | cut -f1)))
 		rm -f -- "$cache/$k".{sum,mmu,fasl}
-	done < <(find "$cache" -maxdepth 1 -name '*.sum' -printf '%T@ %f\n' | sort -n | sed 's/^[^ ]* //; s/\.sum$//')
+	done < <(find "$cache" -ignore_readdir_race -maxdepth 1 -name '*.sum' -printf '%T@ %f\n' | sort -n | sed 's/^[^ ]* //; s/\.sum$//')
 }
 
 cmd=${1:?usage: cache.sh prepare LISP ROOT CACHE NEW DIR... [-- CHECK-ARG...] | publish LISP NEW CACHE | sum LISP DIR KEY}
