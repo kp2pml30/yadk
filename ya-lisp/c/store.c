@@ -5,9 +5,12 @@
    handle carries its node and the node's epoch, so a handle to a node a rollback removed is
    rejected */
 
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "ext.h"
 
@@ -625,6 +628,16 @@ static word f_stats(const word *a) {
    return lst;
 }
 
+/* () → (hi lo), the microseconds of a monotonic clock as hi · 2^24 + lo: sys-clock, for reports
+   only. Not a store function; the declared functions all live in this table */
+static word f_clock(const word *a) {
+   (void)a;
+   struct timespec t;
+   clock_gettime(CLOCK_MONOTONIC, &t);
+   uint64_t us = (uint64_t)t.tv_sec * 1000000 + (uint64_t)t.tv_nsec / 1000;
+   return pair(F(us >> FBITS & FMAX), pair(F(us & FMAX), INULL));
+}
+
 #define VIEW_ROOM            (3 * (MAXARGS + 2))
 
 const struct ext exts[] = {
@@ -645,6 +658,7 @@ const struct ext exts[] = {
    { "store-commit", 2, { STATE, MARK }, 0, f_commit },
    { "store-set-fuel", 3, { STATE, K_FIX, K_FIX }, 0, f_set_fuel },
    { "store-stats", 1, { STATE }, 24, f_stats },
+   { "clock", 0, { 0 }, 6, f_clock },
 };
 
 const uint nexts = sizeof exts / sizeof *exts;

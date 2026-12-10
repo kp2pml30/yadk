@@ -18,6 +18,7 @@ code: `make-sys` is visible only to the runtime.
 		write-stderr      # sys string|bytevector|(byte ...) → bool
 		sys-fs            # sys → fs
 		sys-store         # sys → the C term store of (ya store)
+		sys-clock         # sys → microseconds of a monotonic clock, for reports, never for results
 		fs?
 		read-file         # fs path → bytevector | #false
 		read-file-chunks  # fs path → (bytevector ...) | #false, any length, 8 MiB each but the last
@@ -74,7 +75,8 @@ code: `make-sys` is visible only to the runtime.
 						out))))
 
 		(define (make-sys args)
-			(mkt type-record sys-tag args (c-store (declared-functions))))
+			(let ((fns (declared-functions)))
+				(mkt type-record sys-tag args (c-store fns) (get fns 'clock #f))))
 
 		(define (check-sys x)
 			(if (not (sys? x))
@@ -98,6 +100,11 @@ code: `make-sys` is visible only to the runtime.
 		(define (sys-store sys)
 			(check-sys sys)
 			(ref sys 3))
+
+		(define (sys-clock sys)
+			(check-sys sys)
+			(let ((t ((ref sys 4))))
+				(+ (* (car t) 16777216) (cadr t))))
 
 		(define (exit sys status)
 			(check-sys sys)
