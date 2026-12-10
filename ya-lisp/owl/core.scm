@@ -617,7 +617,9 @@
       (define (allocated? obj) (if (size obj) #true #false))
       (define (raw? obj) (sizeb obj))
 
-      (define apply-error "implementation restriction: please fold a long list instead of applying a function")
+      # at most 5 arguments (spec L4.3): a call's arity is fixed in its bytecode, and (owl syscall)'s
+      # error comes later, so a longer list fails as the car of this message
+      (define apply-error "apply: a list of more than 5 arguments (spec L4.3)")
 
       (define (apply fn l)
          (if (null? l) (fn)

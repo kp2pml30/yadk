@@ -376,6 +376,10 @@ check macro-quote 0 '(zz zz)' '(define zz 0)
 check macro-quasiquote 0 '(zz 1)' '(define zz 0)
 (define-syntax q (syntax-rules () ((_ v) (quasiquote (zz (unquote v))))))
 (define (main sys) (debug-print (q 1)) 0)'
+# apply: at most 5 arguments, a longer list an error that says so
+check apply-long 1 $'15\nerror: car on non-pair apply: a list of more than 5 arguments (spec L4.3)' '(define (main sys)
+	(debug-print (apply + (list 1 2 3 4 5)))
+	(apply + (list 1 2 3 4 5 6)))'
 # do, case-lambda and let-values bind their variables in a template, not to definition-time values
 check macro-binders 0 '6 5 6' '(define i 9) (define x 9) (define a 9)
 (define-syntax d (syntax-rules () ((_ n) (do ((i 0 (+ i 1)) (acc 0 (+ acc i))) ((= i n) acc)))))
