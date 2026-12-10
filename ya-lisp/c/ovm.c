@@ -40,6 +40,7 @@ static const byte heap[] = {
 /* the fixnum operands of a fixnum op, so it never makes a pointer or a userdata; 1 rare branch */
 #define NONFIX(x)            (((x) ^ 2) & (31 << TPOS | 3)) /* nonzero unless a fixnum of either sign */
 #define FIX1(a, code)        do { if (__builtin_expect(NONFIX(a), 0)) error(code, a, ITRUE); } while (0)
+#define NOZERO(x)            (immval(x) ? (x) : F(0)) /* a fixnum result is never -0 */
 #define FIX2(a, b, code)     do { if (__builtin_expect(NONFIX(a) | NONFIX(b), 0)) error(code, NONFIX(a) ? (a) : (b), ITRUE); } while (0)
 
 /* memstart <= genstart <= memend */
@@ -544,7 +545,7 @@ apply: /* apply something at ob to values in regs */
          NEXT(3);
       case 18: /* fxand a b r */
          FIX2(A0, A1, op);
-         A2 = A0 & A1;
+         A2 = NOZERO(A0 & A1);
          NEXT(3);
       case 21: { /* fx- a b r u, signs ignored */
          hval r;
@@ -616,7 +617,7 @@ apply: /* apply something at ob to values in regs */
          NEXT(0); }
       case 33: /* fxxor a b r, taking the sign of a */
          FIX2(A0, A1, op);
-         A2 = A0 ^ (FMAX << IPOS & A1);
+         A2 = NOZERO(A0 ^ (FMAX << IPOS & A1));
          NEXT(3);
       case 35: { /* listuple type size lst to */
          word type = immval(A0), size = immval(A1) + 1, *lst, *tuple, p;

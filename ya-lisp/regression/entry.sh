@@ -152,6 +152,9 @@ check fixnum-userdata 1 'error: fxxor: not a fixnum: #<userdata>' \
 	'(import (ya store)) (define (main sys) (fxxor ((store-start (sys-store sys))) 256))'
 check fixnum-signs 0 '(-5 6 1 5 0)' \
 	"(define (main sys) (debug-print (list (fxxor -4 1) (fxior 4 2) (fxand -7 1) (lets ((a b (fx+ 2 3))) a) (fxand 1 2))) 0)"
+# no op makes -0: a zero is 0, not below it
+check fixnum-zero 0 '(0 #true #false 0 #true #false)' \
+	"(define (main sys) (let ((x (fxxor -4 4)) (y (fxand -4 -8))) (debug-print (list x (= x 0) (< x 0) y (eq? y 0) (< y 0)))) 0)"
 
 # The C store: the VM checks argument kinds, the store its states, marks and terms
 store() {
