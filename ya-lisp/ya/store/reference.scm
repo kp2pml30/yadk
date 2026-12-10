@@ -182,6 +182,13 @@ old value.
 					(let ((nd (+ (field st 'ndefs) 1)))
 						(put-field (put-field st 'ndefs nd) 'defs (put (field st 'defs) h (cons nd body)))))))
 
+		(define (rank-head st h r)
+			(let ((d (get (field st 'defs) h #false)))
+				(cond
+					((not d) (error "store-rank: not a defined head:" h))
+					((not (and (fixnum? r) (< 0 r))) (error "store-rank: a rank below 1:" r))
+					(else (put-field st 'defs (put (field st 'defs) h (cons r (cdr d))))))))
+
 		(define (fresh st)
 			(let ((i (field st 'metas)))
 				(if (= i max-metas)
@@ -284,4 +291,4 @@ old value.
 		(define reference-store
 			(make-store
 				start mkapp (mkleaf lvar "store-lvar") (mkleaf formal "store-formal") view deref instance
-				resolve define-head fresh unify checkpoint rollback commit set-fuel stats))))
+				resolve define-head rank-head fresh unify checkpoint rollback commit set-fuel stats))))

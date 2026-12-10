@@ -52,12 +52,13 @@ static Meta *metas;
 static uint32_t *trail;  /* bound metas, oldest first */
 static Def *defs;
 static uint32_t *def_of; /* head → its definition + 1 */
+static uint32_t *rank_of; /* head → its rank in unify, while it has a definition */
 static Mark *marks;
 static Id *stack;        /* unify's pairs, occurs' nodes, instance's and resolve's arguments */
 static uint32_t *memo_at, *memo; /* per call memo: memo[n] holds while memo_at[n] == stamp */
 
 static uint32_t nn, na, nm, nt, nd, nmk, ns, table_mask, stamp;
-static uint32_t cap_nodes, cap_args, cap_metas, cap_trail, cap_defs, cap_def_of, cap_marks, cap_stack, cap_memo;
+static uint32_t cap_nodes, cap_args, cap_metas, cap_trail, cap_defs, cap_def_of, cap_rank_of, cap_marks, cap_stack, cap_memo;
 static uint32_t epoch; /* below 2^EPOCH_BITS: one more truncation is refused */
 static word generation, serials;
 static uint64_t fuel, steps, unfolds;
@@ -341,7 +342,7 @@ static Id resolve(Id t, uint32_t depth) {
 }
 
 static uint32_t rank(Id x) {
-   return nodes[x].kind == APP && nodes[x].head < cap_def_of ? def_of[nodes[x].head] : 0;
+   return nodes[x].kind == APP && nodes[x].head < cap_def_of && def_of[nodes[x].head] ? rank_of[nodes[x].head] : 0;
 }
 
 /* x with its definition unfolded, a new metavariable in state st for each dummy, or 0 with
@@ -537,10 +538,24 @@ static word f_define(const word *a) {
       uint32_t old = cap_def_of;
       def_of = grow(def_of, &cap_def_of, (uint64_t)head + 1, sizeof *def_of);
       memset(def_of + old, 0, (cap_def_of - old) * sizeof *def_of);
+      rank_of = grow(rank_of, &cap_rank_of, cap_def_of, sizeof *rank_of);
    }
    defs = grow(defs, &cap_defs, (uint64_t)nd + 1, sizeof *defs);
    defs[nd++] = (Def){ head, x };
-   def_of[head] = nd;
+   def_of[head] = rank_of[head] = nd;
+   return next();
+}
+
+/* state head rank → state: unify unfolds the higher ranked of 2 definitions first; a definition's
+   rank starts as its number in definition order */
+static word f_rank(const word *a) {
+   uint32_t head = immval(a[1]), rank = immval(a[2]);
+   CHECK_STATE(a[0]);
+   if (!(head < cap_def_of && def_of[head]))
+      return ext_fail("not a defined head", a[1]);
+   if (!rank)
+      return ext_fail("a rank below 1", a[2]);
+   rank_of[head] = rank;
    return next();
 }
 
@@ -650,6 +665,7 @@ const struct ext exts[] = {
    { "store-instance", 3, { STATE, TERM, K_LIST }, 3, f_instance },
    { "store-resolve", 2, { STATE, TERM }, 3, f_resolve },
    { "store-define", 3, { STATE, K_FIX, TERM }, 0, f_define },
+   { "store-rank", 3, { STATE, K_FIX, K_FIX }, 0, f_rank },
    { "store-fresh", 1, { STATE }, 3, f_fresh },
    { "store-unify", 3, { STATE, TERM, TERM }, 15, f_unify },
    { "store-checkpoint", 1, { STATE }, 3, f_checkpoint },

@@ -56,7 +56,8 @@
 					(values t st r))))))
 
 # 2 definitions and 2 rigid variables; the same r gives the same steps on every store. Each body may
-# use 1 formal past the definition's arguments, a dummy: a new metavariable per unfolding
+# use 1 formal past the definition's arguments, a dummy: a new metavariable per unfolding. Half the
+# worlds rank d5 above d6, so d5 unfolds first
 (define (setup-world S r)
 	(lets ((st ((store-start S)))
 				(b5 st r (template S st r 2 2))
@@ -66,6 +67,8 @@
 				(d5 st ((store-app S) st 5 (list f0)))
 				(b6 st ((store-app S) st 3 (list d5 b6)))  # d6 unfolds to an app of d5
 				(st ((store-define S) st 6 b6))
+				(swap r (choose r '(#f #t)))
+				(st (if swap ((store-rank S) ((store-rank S) st 5 7) 6 3) st))
 				(u st ((store-lvar S) st 0))
 				(v st ((store-lvar S) st 1)))
 		(values (list S st (list u v) #n) r)))

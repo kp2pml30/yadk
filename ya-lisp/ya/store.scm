@@ -29,6 +29,7 @@ A term is the same value for the same term (`eq?`, an ff key). It is one of
 (instance st t terms) → t st  formal i replaced by the i-th of terms
 (resolve st t) → t st         bound metavariables replaced, recursively
 (define st head t) → st       an app of head unfolds to t with its arguments as the formals
+(rank st head n) → st         defined head ranks n ≥ 1 in unify; a rollback may undo it
 (fresh st) → meta st          at most 2^24 metavariables
 (unify st a b) → result st    #true, or (clash x y), (occurs meta t) or (fuel)
 (checkpoint st) → mark st
@@ -47,8 +48,9 @@ definition's arguments is a dummy: each unfolding makes a new metavariable for i
 popped: out of fuel, it fails; it dereferences both sides; equal sides are
 done; a metavariable on the left, else on the right, is bound to the other
 side unless it occurs there; apps with the same head and arity push their
-argument pairs to go left to right; otherwise the side whose head was defined
-later unfolds, or the side that has a definition; otherwise the pair clashes.
+argument pairs to go left to right; otherwise the side whose head ranks
+higher unfolds, or the side that has a definition; otherwise the pair clashes.
+A definition ranks as its number in definition order until `rank` sets it.
 On failure the bindings are as before the call; terms made by unfolding stay,
 the fuel spent stays spent, and `x`, `y` are the pair that failed. Apps with
 the same head never unfold, even when their arguments clash and the head is a
@@ -60,7 +62,7 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 	(export
 		make-store store?
 		store-start store-app store-lvar store-formal store-view store-deref store-instance
-		store-resolve store-define store-fresh store-unify store-checkpoint store-rollback
+		store-resolve store-define store-rank store-fresh store-unify store-checkpoint store-rollback
 		store-commit store-set-fuel store-stats
 		c-store)          # ff of the declared C functions → the C store
 
@@ -75,7 +77,7 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 	(begin
 
 		(define-record-type store
-			(make-store start app lvar formal view deref instance resolve def fresh unify
+			(make-store start app lvar formal view deref instance resolve def rank fresh unify
 				checkpoint rollback commit set-fuel stats)
 			store?
 			(start store-start)
@@ -87,6 +89,7 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 			(instance store-instance)
 			(resolve store-resolve)
 			(def store-define)
+			(rank store-rank)
 			(fresh store-fresh)
 			(unify store-unify)
 			(checkpoint store-checkpoint)
@@ -125,6 +128,7 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 					(λ (st t args) (split (instance st t args)))
 					(λ (st t) (split (resolve st t)))
 					(fn 'store-define)
+					(fn 'store-rank)
 					(λ (st) (split (fresh st)))
 					(λ (st a b)
 						(let ((r (unify st a b)))
