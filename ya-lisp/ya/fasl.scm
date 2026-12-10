@@ -9,6 +9,8 @@ where it lies in memory, so equal graphs give equal blobs, but for map entries
 equal in content whose keys and values are first written there: these go by
 key address. Userdata, ports and procedures are refused.
 
+`fasl-format` is the version of these streams, which a cache key holds.
+
 The `-with` pair, for the runtime's compilation cache and hidden from user
 code, takes extern roots: an object of the value reachable from them is written
 as its number in a canonical walk of the roots, so it decodes to the very
@@ -24,6 +26,7 @@ a blob must come from a trusted place.
 		fasl-encode   # value → (bytevector ...)
 		fasl-decode-or # blob default → value or default
 		fasl-decode   # (bytevector ...) → value, an error unless it is a whole encoding
+		fasl-format   # → fixnum
 		fasl-encode-with  # value (root ...) → (bytevector ...) | #false
 		fasl-decode-with) # blob (root ...) default → value | default
 
@@ -57,6 +60,9 @@ a blob must come from a trusted place.
 		(define (fasl-decode-or blob default)
 			(let ((names (ext (declared "fasl-symbols-or-false") blob #f #f)))
 				(if names (ext (declared "fasl-decode-or") blob (map string->symbol names) default) default)))
+
+		(define (fasl-format)
+			(ext (declared "fasl-format") #f #f #f))
 
 		(define (fasl-encode-with x roots)
 			(ext (declared "fasl-encode-with") x roots #f))

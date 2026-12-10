@@ -24,7 +24,7 @@ cat >path.scm <<'SCM'
 (import (owl toplevel) (ya hash) (ya fasl))
 (define (main sys)
    (lets ((args (cdr (command-line sys))) (h (hash32 (blake3 (fasl-encode
-           (list (image-hash) (car args) (cadr args) (cddr args)))))))
+           (list (image-hash) (fasl-format) (car args) (cadr args) (cddr args)))))))
       (debug-print (string-append "files/" (car args) "/" (substring h 0 2) "/" (substring h 2 4) "/" (substring h 4 52)))
       0))
 SCM

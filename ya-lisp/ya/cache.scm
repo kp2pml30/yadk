@@ -23,7 +23,7 @@
             (let ((image (image-hash)) (base (string-append (cdr cache) "/" prefix "/"))
                   (fs (car cache)) (miss (list 'miss)))
                (lambda args
-                  (lets ((h (hash32 (blake3 (fasl-encode (list image prefix version args)))))
+                  (lets ((h (hash32 (blake3 (fasl-encode (list image (fasl-format) prefix version args)))))
                          (path (string-append base (substring h 0 2) "/" (substring h 2 4) "/" (substring h 4 52)))
                          (blob (read-file-chunks fs path))
                          (value (if blob (fasl-decode-or blob miss) miss)))

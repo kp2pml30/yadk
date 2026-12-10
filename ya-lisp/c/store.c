@@ -687,6 +687,7 @@ const struct ext exts[] = {
    { "fasl-encode-with", 2, { K_ANY, K_LIST }, 0, fasl_encode_with, fasl_encode_with_room },
    { "fasl-symbols-with", 1, { K_ANY }, 0, fasl_symbols_with, fasl_symbols_with_room },
    { "fasl-decode-with", 3, { K_ANY, K_LIST, K_LIST }, 3, fasl_decode_with, fasl_decode_with_room },
+   { "fasl-format", 0, { 0 }, 0, fasl_format },
 };
 
 const uint nexts = sizeof exts / sizeof *exts;

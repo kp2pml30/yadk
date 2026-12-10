@@ -492,3 +492,8 @@ word fasl_encode(const word *args) {
    }
    return chunks();
 }
+
+word fasl_format(const word *args) {
+   (void)args;
+   return F(FASL_FORMAT);
+}

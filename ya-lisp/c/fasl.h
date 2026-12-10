@@ -6,7 +6,12 @@
 #include <stddef.h>
 #include "ext.h"
 
+/* the version of the streams of fasl-encode and fasl-encode-with, part of every cache key: bump it
+   whenever an encoder writes, or a decoder reads, other bytes for a value */
+#define FASL_FORMAT 1
+
 int fasl_string_order(word a, word b, int *order);
+word fasl_format(const word *args);
 /* the objects of the roots by extern number, malloc'd, and the shape of the walk that numbered them;
    NULL when the numbering is not canonical */
 word *fasl_externs(word roots, size_t *n, byte print[32]);
