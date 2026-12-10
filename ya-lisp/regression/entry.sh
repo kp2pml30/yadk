@@ -119,6 +119,16 @@ check fs-read-chunks 0 $'(8388608 8388608 1)\n(8388608 8388608)\n(0)\n#false' '(
 		(write-file fs "chunks.copy" (read-file-chunks fs "chunks.in"))
 		0))'
 cmp chunks.in chunks.copy || fail "fs-read-chunks: the copy differs"
+# delete-file: #true when no file is left, so also for a missing one; #false for a directory
+echo x >gone.txt
+mkdir dir.d
+check fs-delete 0 $'#true\n#true\n#false' '(define (main sys)
+	(let ((fs (sys-fs sys)))
+		(debug-print (delete-file fs "gone.txt"))
+		(debug-print (delete-file fs "never.txt"))
+		(debug-print (delete-file fs "dir.d"))
+		0))'
+[[ ! -e gone.txt && -d dir.d ]] || fail "fs-delete: wrong files left"
 check make-bytevector 1 $'16777215\nerror: make-bytevector: not a length from 0 to 16777215 16777216' \
 	'(define (main sys) (debug-print (bytevector-length (make-bytevector 16777215 7))) (make-bytevector 16777216))'
 rm max.bin over.bin
@@ -362,6 +372,16 @@ check macro-lambda 0 '3' '(define x 7)
 check macro-quote 0 '(zz zz)' '(define zz 0)
 (define-syntax q (syntax-rules () ((_) (quote (zz zz)))))
 (define (main sys) (debug-print (q)) 0)'
+# a quasiquote is data up to its unquotes (E8.6 review 4)
+check macro-quasiquote 0 '(zz 1)' '(define zz 0)
+(define-syntax q (syntax-rules () ((_ v) (quasiquote (zz (unquote v))))))
+(define (main sys) (debug-print (q 1)) 0)'
+# do, case-lambda and let-values bind their variables in a template, not to definition-time values
+check macro-binders 0 '6 5 6' '(define i 9) (define x 9) (define a 9)
+(define-syntax d (syntax-rules () ((_ n) (do ((i 0 (+ i 1)) (acc 0 (+ acc i))) ((= i n) acc)))))
+(define-syntax c (syntax-rules () ((_ v) ((case-lambda ((x) (+ x 1))) v))))
+(define-syntax l (syntax-rules () ((_ v) (let-values (((a b) (values v 2))) (+ a b)))))
+(define (main sys) (debug-print (d 4) " " (c 4) " " (l 4)) 0)'
 printf '%s\n' '(define-library (lib setz) (import (owl toplevel)) (export setz twice)
 	(begin
 		(define (double x) (* 2 x))

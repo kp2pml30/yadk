@@ -315,7 +315,8 @@ rewrite rule causes all of the matches to be added.
 
 
       # template env path Ok Fail -> (ok env val) | (fail)
-      # path = (offset ...). In a quoted part of the template only pattern variables are replaced:
+      # path = (offset ...). In a quoted part of the template only pattern variables are replaced (in a
+      # quasiquote, up to an unquote; nested quasiquotes are not counted):
       # other symbols are data and stay as written
       (define (rewrite pattern env path ok fail)
          (let rewrite ((pattern pattern) (env env) (path path) (quoted #false) (ok ok) (fail fail))
@@ -337,8 +338,16 @@ rewrite rule causes all of the matches to be added.
                                     (inherit-gensym env loop-env)
                                     (append (reverse vals) tail)))
                               fail)))))
+               # in a quasiquote (quoted is quasi), the argument of an unquote is code again
+               ((and (eq? quoted 'quasi) (pair? pattern) (memq (car pattern) '(unquote unquote-splicing)) (pair? (cdr pattern)))
+                  (rewrite (cdr pattern) env path #false
+                     (lambda (env tl) (ok env (cons (car pattern) tl)))
+                     fail))
                ((pair? pattern)
-                  (let ((quoted (or quoted (and (eq? (car pattern) 'quote) (pair? (cdr pattern))))))
+                  (let ((quoted
+                           (or quoted
+                              (and (eq? (car pattern) 'quote) (pair? (cdr pattern)))
+                              (and (eq? (car pattern) 'quasiquote) (pair? (cdr pattern)) 'quasi))))
                      (rewrite (car pattern) env path quoted
                         (lambda (env hd)
                            (rewrite (cdr pattern) env path quoted
@@ -504,6 +513,10 @@ rewrite rule causes all of the matches to be added.
                   (if (and (symbol? (car rest)) (pair? (cdr rest)))
                      (cons (car rest) (binding-names (cadr rest)))
                      (binding-names (car rest))))
+               ((memq head '(do let-values let*-values))
+                  (binding-names (car rest)))
+               ((eq? head 'case-lambda)
+                  (fold (lambda (out c) (if (pair? c) (append (formal-symbols (car c)) out) out)) #n rest))
                ((eq? head 'lets)
                   (fold
                      (lambda (out b)
