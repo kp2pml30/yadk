@@ -791,7 +791,7 @@
 															(else (scope-add ctx d)))))
 												(cond
 													((null? xs)
-														(if (or (not bytes) (null? (cadr bytes)))
+														(if (or (not bytes) (all (λ (c) (= (bytevector-length c) 0)) (cadr bytes)))
 															(loop (cdr ds) ctx st outs pubs)
 															(stop (decl-error run 'syntax (string->symbol name) "a cache entry with MMU and no declaration"))))
 													((fault? c)

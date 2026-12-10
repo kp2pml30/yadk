@@ -144,4 +144,42 @@ bash ya-elab/cache.sh sum "$lisp" "$s/late.cache" "$k"
 [[ $(late | head -1) == 'cache: 0 hits, 2 misses, 0 entries that did not match their sum made again' ]] ||
 	fail "cache: a unit importing after a declaration is a hit"
 echo "cache keys: --store, --fuel, --param, a frozen file's contents, a helper library's text and a library that sets options change a unit's key, --out and --profile do not; a unit importing after a declaration is no hit"
+
+# Hand-written trees: a sort and a term in a, b importing a with only a notation, c an axiom using it
+nb() {
+	mkdir -p "$1/t"
+	printf '(define-library (t a)\n\t(import (owl toplevel) (core file))\n\t(export F)\n\t(begin\n\t\t(define F (unit "a.mm1"))\n\t\t(sort F wff provable)\n\t\t(term F an ((a b wff)) wff)))\n' >"$1/t/a.scm"
+	printf '(define-library (t b)\n\t(import (owl toplevel) (core file)\n\t\t(prefix (only (t a) F) a:))\n\t(export F)\n\t(begin\n\t\t(define F (unit "b.mm1"))\n\t\t(import-unit F a:F)\n\t\t(infixl F an #"/\\" 34)))\n' >"$1/t/b.scm"
+	printf '(define-library (t c)\n\t(import (owl toplevel) (core file)\n\t\t(prefix (only (t b) F) b:))\n\t(export F)\n\t(begin\n\t\t(define F (unit "c.mm1"))\n\t\t(import-unit F b:F)\n\t\t(axiom F ax ((a b wff)) #"a /\\ b")))\n' >"$1/t/c.scm"
+	printf '(import (core file) (prefix (only (t c) F) top:))\n(define P (proof-file "x.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' >"$1/top.scm"
+	printf 'provable sort wff;\nterm an (a b: wff): wff;\ninfixl an: $/\\$ prec 34;\naxiom ax (a b: wff): $ a /\\ b $;\n' >"$1/x.mm0"
+}
+# hand OUT SRC [CACHE [CHECK-ARG ...]]: a copy of the tree SRC in OUT checked into OUT/out.mmu, on the
+# result cache CACHE if given (what prepare says in OUT/cache.out), its entries then published
+hand() {
+	local out=$1 src=$2 cache=${3:-} opts=()
+	shift $(($# < 3 ? $# : 3))
+	cp -r "$src" "$out"
+	ln -sfn "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$out/"
+	if [[ -n $cache ]]; then
+		bash ya-elab/cache.sh prepare "$lisp" "$out" "$cache" "$out/new" t -- "$@" >"$out/cache.out" 2>&1 || return 1
+		opts=(--cache "$out/new")
+	fi
+	"$lisp" "$out/top.scm" check --out "$out/out.mmu" "${opts[@]}" "$@" >"$out/check.out" 2>&1 || return 1
+	[[ -z $cache ]] || bash ya-elab/cache.sh publish "$lisp" "$out/new" "$cache"
+}
+# warm NAME SRC LINE: SRC checked with no cache, on a fresh cache and on it filled, the same MMU, LINE
+# what prepare says on the filled cache
+warm() {
+	local d=$s/$1
+	mkdir -p "$d"
+	hand "$d/cold" "$2" || fail "$1: no cache:" "$(tail -3 "$d/cold/check.out")"
+	hand "$d/fill" "$2" "$d/cache" || fail "$1: fresh cache:" "$(tail -3 "$d/fill/cache.out" "$d/fill/check.out")"
+	hand "$d/warm" "$2" "$d/cache" || fail "$1: filled cache:" "$(tail -3 "$d/warm/cache.out" "$d/warm/check.out")"
+	[[ $(head -1 "$d/warm/cache.out") == "$3" ]] || fail "$1: on the filled cache: $(head -1 "$d/warm/cache.out")"
+	cmp "$d/cold/out.mmu" "$d/fill/out.mmu" && cmp "$d/cold/out.mmu" "$d/warm/out.mmu" || fail "$1: the MMU differs on the cache"
+}
+nb "$s/nb"
+warm nb "$s/nb" 'cache: 3 hits, 0 misses, 0 entries that did not match their sum made again'
+echo "cache: a unit with only a notation is a hit, the same MMU"
 echo OK
