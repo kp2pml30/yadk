@@ -152,11 +152,10 @@ images() {
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	cp -a "$s/main" "$d"
 	if [[ -n $CACHE ]]; then
-		bash ya-elab/cache.sh prepare "$lisp" "$d" "$CACHE" "$d/new" base hello >"$d/cache.out"
+		bash ya-elab/cache.sh prepare "$lisp" "$d" "$CACHE" "$d/new" base hello -- "$@" >"$d/cache.out"
 		opts=(--cache "$d/new")
 	fi
 	(cd "$d" && "${pre[@]}" "$lisp" hello-images.scm check "${opts[@]}" "$@") || code=$?
-	[[ $code != 0 || -z $CACHE ]] || bash ya-elab/cache.sh publish "$d/new" "$CACHE"
 	return $code
 }
 
@@ -194,6 +193,8 @@ echo "audit control: a .mm0 redefining wa is rejected by the audit"
 code=0
 judge "$s/images.mmu" "$s/joined.mm0" || code=$?
 ((code == 0)) || fail "images: judged $code" "$(tail -5 "$s/images.rs.log" "$s/images.c.log")"
+# the entries of the main run, once its MMU passed the verdict
+[[ -z $CACHE ]] || bash ya-elab/cache.sh publish "$s/run1/new" "$CACHE"
 echo "images: mm0-rs converts our MMU (exit 0), mm0-c accepts it against the joined images.mm0 (exit 0)"
 
 # The octets read back, compared and run

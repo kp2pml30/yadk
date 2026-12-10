@@ -11,7 +11,7 @@
 #   none with --cold), and on the reference store with no cache, the same MMU byte for byte; the
 #   statements equal mm0-rs's
 # - a cache entry changed without its sum is made again; one changed with its sum is rejected by
-#   the verdict
+#   the verdict; a run's entries are published once its MMU passed the verdict
 # - the verdict .mm0 (model.mm0 joined) as pinned in verdict.sha256; its primitives those of
 #   hello/primitives.allow; R1.1.1's audit.py passes on it
 # - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined model.mm0
@@ -80,19 +80,21 @@ transpile() {
 
 # elaborate DIR NAME [ARG ...]: DIR's proof file with --out DIR/NAME.mmu, its output in DIR/NAME.out;
 # on the result cache $CACHE (as cache.sh prepare left it in DIR/NAME.cache) unless it is empty.
-# The cache rewrites the tree: a tree is elaborated once
+# The cache rewrites the tree: a tree is elaborated once. publish DIR NAME publishes the entries
+# the run wrote, once its MMU passed the verdict
 elaborate() {
 	local code=0 pre=() dir=$1 name=$2 opts=()
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	shift 2
 	if [[ -n ${CACHE:-} ]]; then
-		bash ya-elab/cache.sh prepare "$lisp" "$dir" "$CACHE" "$dir/new.$name" base r111 >"$dir/$name.cache"
+		bash ya-elab/cache.sh prepare "$lisp" "$dir" "$CACHE" "$dir/new.$name" base r111 -- "$@" >"$dir/$name.cache"
 		opts=(--cache "$dir/new.$name")
 	fi
 	"${pre[@]}" "$lisp" "$dir/r111-model.scm" check --out "$dir/$name.mmu" "${opts[@]}" "$@" >"$dir/$name.out" 2>&1 || code=$?
-	[[ $code != 0 || -z ${CACHE:-} ]] || bash ya-elab/cache.sh publish "$dir/new.$name" "$CACHE"
 	return $code
 }
+
+publish() { [[ -z ${CACHE:-} ]] || bash ya-elab/cache.sh publish "$1/new.$2" "$CACHE"; }
 
 # the cache key of the unit in FILE, from its stub or from its unit
 entry() { { grep -oP '\(cached F "\K[^"]*|\(unit "[^"]*" "\K[0-9a-f]{64}' "$1" || true; } | sed 's|.*/||'; }
@@ -136,6 +138,7 @@ echo "verdict: model.mm0 joined as pinned; $(grep -c '^axiom' "$s/model.prims") 
 code=0
 TL="mm0-rs: our MMU to MMB" judge "$s/main/main.mmu" "$s/model.flat.mm0" || code=$?
 ((code == 0)) || fail "verdict: judged $code" "$(tail -5 "$s/main/main.rs.log" "$s/main/main.c.log")"
+publish "$s/main" main
 echo "verdict: mm0-rs converts our MMU (exit 0), mm0-c accepts it against the joined model.mm0 (exit 0)"
 
 # Statements against mm0-rs's own elaboration of the same files
@@ -161,6 +164,7 @@ for kind in explicit frozen-proof; do
 	code=0
 	judge "$s/$kind/all.mmu" "$s/model.flat.mm0" || code=$?
 	((code == 0)) || fail "$kind: judged $code" "$(tail -5 "$s/$kind"/all.*.log)"
+	publish "$s/$kind" all
 	echo "fallback $kind: $(grep -oE '[0-9]+ theorems (elaborated|from the cache)' "$s/$kind/all.out" | paste -sd, | sed 's/,/, /'), accepted by mm0-rs and mm0-c"
 done
 
@@ -192,7 +196,9 @@ for kind in explicit frozen-proof; do
 		code=0
 		judge "$s/bad-$kind/bad.mmu" "$s/model.flat.mm0" || code=$?
 		((code == 2)) || fail "bad-frozen-proof: judged $code, not rejected by mm0-rs"
-		echo "negative frozen proof: ya-elab passes it on, mm0-rs rejects it: $(grep -m1 'error' "$s/bad-$kind/bad.rs.log" | cut -c1-100)"
+		# its entry, written by ya-elab, is not published: the verdict rejected the output
+		[[ -z $CACHE || ! -e $CACHE/$(entry "$s/bad-$kind/r111/model.scm").sum ]] || fail "bad-frozen-proof: its cache entry was published"
+		echo "negative frozen proof: ya-elab passes it on, mm0-rs rejects it, its cache entry is not published: $(grep -m1 'error' "$s/bad-$kind/bad.rs.log" | cut -c1-100)"
 	fi
 done
 # a statement changed: R1.1.1's false Boolean law (audit.py) against our MMB

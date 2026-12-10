@@ -9,6 +9,7 @@
 #   tasks share a cache entry when their transpiled text and imports are the same
 # - the verdict .mm0 (the task's .mm0 joined by mm0-rs) as ya-elab/corpus/TASK.sha256 pins it, its
 #   primitives those of hello/primitives.allow; mm0-rs (exit 0) and mm0-c (exit 0) accept our MMU
+# - the run's cache entries published once these checks pass
 # - every statement equal to mm0-rs's own elaboration of the same tree
 # - negative controls: the last theorem of the headline file proved by the proof of the theorem
 #   before it, rejected by ya-elab; the last theorem of the joined .mm0 stated as the one before
@@ -138,7 +139,6 @@ for t in "${tasks[@]}"; do
 	code=0
 	timed ya-elab "$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/elab.out" 2>&1 || code=$?
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
-	[[ -z $CACHE ]] || bash ya-elab/cache.sh publish "$o/new" "$CACHE"
 	summary=$(grep "theorems elaborated" "$o/elab.out" | sed "s|^$o/||")
 	# the verdict .mm0, pinned; its primitives
 	(cd "$(dirname "$mm0")" && "$rs" join "$(basename "$mm0")" "$o/joined.mm0")
@@ -164,6 +164,8 @@ for t in "${tasks[@]}"; do
 	} >"$o/expect"
 	[[ -z $update ]] || cp "$o/expect" "$d/$t.expect"
 	diff -u "$d/$t.expect" "$o/expect" >&2 || fail "$t: counts differ from $d/$t.expect"
+	# the entries this run wrote, once the verdict and the checks passed
+	[[ -z $CACHE ]] || bash ya-elab/cache.sh publish "$o/new" "$CACHE"
 	# negative: the last theorem of a file proved by the theorem before it
 	bad=$o.bad
 	# the last file of the closure with 2 theorems
