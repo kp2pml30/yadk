@@ -532,9 +532,15 @@
 										((not (logical? d)) (loop (cdr es) out n bytes shared))
 										((eq? (decl-kind d) 'theorem)
 											(let ((p (get proofs (decl-name d) #f)))
-												(if (not p) (k (msg "no proof of " (decl-name d))))
-												(lets ((text n-shared (proof-mmu p (append (map binder-name (caddr d)) (map car (cadddr d))))))
-													(add (list (text-bytes (string-append (theorem-mmu d mvis) "()\n" text)) decl-end) n-shared))))
+												(cond
+													((not p) (k (msg "no proof of " (decl-name d))))
+													# --negative-control: another file's proof bytes under this statement
+													((and (pair? p) (eq? (car p) ':raw))
+														(let ((r (item-proof (cadr p))))
+															(add (list (text-bytes (theorem-mmu d mvis)) (bytevector-copy (car r) (cadr r) (caddr r)) decl-end) 0)))
+													(else
+														(lets ((text n-shared (proof-mmu p (append (map binder-name (caddr d)) (map car (cadddr d))))))
+															(add (list (text-bytes (string-append (theorem-mmu d mvis) "()\n" text)) decl-end) n-shared))))))
 										((and (eq? (decl-kind d) 'def) (not (list-ref d 5)))
 											(k (msg "def " (decl-name d) " has no value, which MMU cannot express")))
 										(else (add (list (text-bytes (decl-mmu d mvis))) 0))))))))))
@@ -597,7 +603,7 @@
 		# unification steps per declaration
 		(define default-fuel 1000000)
 
-		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--emit FILE] [--out FILE.mmu] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING]")
+		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--emit FILE] [--out FILE.mmu] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING] [--negative-control FILE.mmu]")
 
 		# command line → run ff, or a message
 		(define (parse-args args)
@@ -621,6 +627,7 @@
 									((equal? k "--mmu") (loop more (put run 'mmu v)))
 									((equal? k "--variants") (loop more (put run 'variants v)))
 									((equal? k "--param") (loop more (put run 'param v)))
+									((equal? k "--negative-control") (loop more (put run 'control v)))
 									((equal? k "--expand") (let ((h (parse-handle v))) (if h (loop more (put run 'expand h)) usage)))
 									(else usage))))))))
 
@@ -657,6 +664,22 @@
 						(let ((path (opt run 'out)))
 							(cond
 								((not path) #t)
+								# a negative control only: the output whatever failed, so that mm0-rs and mm0-c judge it
+								((opt run 'control)
+									(lets ((bvs (read-file-chunks fs (opt run 'control)))
+											(items atoms (if bvs (mmu-read-chunks bvs empty-atoms) (values "cannot read it" empty-atoms))))
+										(if (string? items)
+											(begin (say sys "out: " path " not written: " (opt run 'control) ": " items) #f)
+											(lets ((theirs (fold (λ (ff x) (if (eq? (item-kind x) 'theorem) (put ff (item-name x) x) ff)) empty items))
+													(subst (filter (λ (x) x) (map (λ (o) (let ((x (and (not (error? o)) (error? (cadr o)) (get theirs (car o) #f))))
+																(and x (list (car o) (list ':raw x) 0 (list-ref o 3) (list-ref o 4)))))
+															outs)))
+													(r (mmu-chunks pubs (append done subst))))
+												(cond
+													((string? r) (say sys "out: " path " not written: " r) #f)
+													((write-file fs path (car r))
+														(say sys "out: " path ": a negative control, " (length subst) " failed theorems with the proofs of " (opt run 'control)) #f)
+													(else (say sys "out: cannot write " path) #f))))))
 								((pair? errors) (say sys "out: " path " not written, " (length errors) " errors") #f)
 								((opt run 'only) (say sys "out: " path " not written: --only elaborates 1 theorem") #f)
 								(else
