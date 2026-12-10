@@ -1,0 +1,9 @@
+delimiter $ ( ) $;
+provable sort wff;
+term imp (x y: wff): wff;
+infixr imp: $->$ prec 25;
+axiom ax_1 (a b: wff): $ a -> b -> a $;
+axiom ax_2 (a b: wff): $ a -> b -> b $;
+theorem t1 (a b: wff): $ a -> b -> a $;
+theorem t2 (a b: wff): $ a -> b -> b $;
+theorem t3 (a b: wff): $ a -> b -> a $;

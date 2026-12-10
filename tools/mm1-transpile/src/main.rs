@@ -338,9 +338,11 @@ const PATTERN_HEADS: &[&str] = &["and", "or", "not", "?", "mvar", "goal", "quote
 /// MM1's Lisp globals: 1 namespace, where a later def overwrites, and an import merges the imported
 /// file's globals in, so the last import defining a name wins (mm0-rs EnvMergeIter). A file sees its
 /// own def of a name, else that of its last import whose closure defines it; the transpiled library
-/// imports it from there. MM1 binds globals late: a function of an earlier file, called from a later
-/// one, calls the later definitions. Where those differ (up to how quotes are written) from the ones
-/// the function's own file sees, the call is not mapped
+/// imports it from there. mm0-rs compiles a reference to a global bound at that point as its value
+/// then, as ya-lisp's top-level defines do (`eval_atom`); only a reference to a name not bound yet is
+/// looked up when it runs, so a function of an earlier file, called from a later one, calls the later
+/// definitions of those names. Where those differ (up to how quotes are written) from the ones the
+/// function's own file sees, the call is not mapped
 struct Globals {
     /// Lisp global → the own or extern files defining it
     defined: HashMap<String, Vec<PathBuf>>,
@@ -348,7 +350,7 @@ struct Globals {
     imports: HashMap<PathBuf, Vec<PathBuf>>,
     /// globals defined differently in 2 places
     unequal: HashSet<String>,
-    /// (file, global) → the names its definitions there mention
+    /// (file, global) → the names its definitions there mention that are not bound where they are
     body_refs: HashMap<(PathBuf, String), BTreeSet<String>>,
     /// Lisp globals of frozen imports
     external: HashSet<String>,
@@ -370,6 +372,11 @@ impl Globals {
         let r = self.imports.get(file)?.iter().rev().find_map(|i| self.resolve(i, name));
         self.resolved.borrow_mut().insert(key, r.clone());
         r
+    }
+
+    /// whether one of imports, the imports seen so far, binds name
+    fn bound_by(&self, imports: &[PathBuf], name: &str) -> bool {
+        imports.iter().any(|i| self.resolve(i, name).is_some())
     }
 
     /// why name called from file would run other definitions in MM1 than here, if it would: a global
@@ -473,6 +480,8 @@ struct Tr<'a> {
     used: BTreeSet<String>,
     /// globals the current form refers to
     refs: Vec<String>,
+    /// the global the current top-level def defines again: its body refers to the earlier one
+    rebound: Option<String>,
     /// MM1's @ stays in quoted data only while this holds: data only refine reads
     keep_at: bool,
     /// gensym counter of match
@@ -662,7 +671,10 @@ impl Tr<'_> {
         match &es.get(1).map(|e| &e.k) {
             Some(SExprKind::List(sig) | SExprKind::DottedList(sig, _)) if !sig.is_empty() => {
                 let f = self.atom_name(&sig[0]).ok_or("a def without a name")?;
-                locals.push(f.clone());
+                let rebinds = locals.is_empty() && self.rebound.as_ref() == Some(&f);
+                if !rebinds {
+                    locals.push(f.clone());
+                }
                 let n = locals.len();
                 let formals = match &es[1].k {
                     SExprKind::List(_) => Sx::list(
@@ -922,23 +934,45 @@ impl Tr<'_> {
     }
 }
 
-type DoForm = (Option<String>, Sx, Option<String>, Vec<String>);
+/// a top-level form of a do block
+struct DoForm {
+    doc: Option<String>,
+    form: Sx,
+    /// the global it defines
+    name: Option<String>,
+    /// globals it refers to that are not bound yet, which MM1 looks up when it runs
+    late: Vec<String>,
+    /// globals it refers to that are bound already, which MM1 takes as their values now
+    bound: Vec<String>,
+}
+
+/// the value a define form gives its name
+fn define_value(name: &str, x: &Sx) -> Res<Sx> {
+    let Sx::List(xs, _) = x else { return Err(format!("{name}: not a define")) };
+    Ok(match &xs[1] {
+        Sx::List(sig, _) => Sx::list([vec![Sx::atom("lambda"), Sx::list(sig[1..].to_vec())], xs[2..].to_vec()].concat()),
+        Sx::Dotted(sig, tail) => {
+            let formals = if sig.len() == 1 { (**tail).clone() } else { Sx::Dotted(sig[1..].to_vec(), tail.clone()) };
+            Sx::list([vec![Sx::atom("lambda"), formals], xs[2..].to_vec()].concat())
+        }
+        _ => xs[2].clone(),
+    })
+}
 
 /// defines that refer to each other as (define-values (f ...) (letrec ((f v) ...) (values f ...)))
 fn letrec(forms: &[DoForm]) -> Res<Sx> {
     let (mut binds, mut names) = (vec![], vec![]);
-    for (_, x, name, _) in forms {
-        let name = name.clone().ok_or("an expression among defs that refer to each other")?;
-        let Sx::List(xs, _) = x else { return Err(format!("{name}: not a define")) };
-        let value = match &xs[1] {
-            Sx::List(sig, _) => Sx::list([vec![Sx::atom("lambda"), Sx::list(sig[1..].to_vec())], xs[2..].to_vec()].concat()),
-            Sx::Dotted(sig, tail) => {
-                let formals = if sig.len() == 1 { (**tail).clone() } else { Sx::Dotted(sig[1..].to_vec(), tail.clone()) };
-                Sx::list([vec![Sx::atom("lambda"), formals], xs[2..].to_vec()].concat())
-            }
-            _ => xs[2].clone(),
-        };
-        binds.push(Sx::list(vec![Sx::atom(ident(&name)), value]));
+    for (i, f) in forms.iter().enumerate() {
+        let name = f.name.clone().ok_or("an expression among defs that refer to each other")?;
+        if forms[..i].iter().any(|g| g.name == f.name) {
+            return Err(format!("{name} is defined twice among defs that refer to each other, not mapped"));
+        }
+        // the letrec binds every name of the group for every value: a bound reference must be to
+        // the definition before it in the group
+        if let Some(r) = f.bound.iter().find(|r| forms[i..].iter().any(|g| g.name.as_ref() == Some(*r))) {
+            return Err(format!("{name} refers to {r} as it is before a def of the same letrec group binds it again, not mapped"));
+        }
+        binds.push(Sx::list(vec![Sx::atom(ident(&name)), define_value(&name, &f.form)?]));
         names.push(Sx::atom(ident(&name)));
     }
     Ok(Sx::list(vec![
@@ -1058,6 +1092,7 @@ impl Out<'_> {
             constructs,
             used: BTreeSet::new(),
             refs: vec![],
+            rebound: None,
             keep_at: false,
             fresh: 0,
         };
@@ -1067,6 +1102,8 @@ impl Out<'_> {
         let mut prev_end = 0;
         let mut import_after_decl = false;
         let mut own_defs: HashSet<String> = HashSet::new();
+        // the own or extern imports so far, whose globals are bound from there on
+        let mut imported: Vec<PathBuf> = vec![];
         let mut seen_decl = false;
         for stmt in &ast.stmts {
             // comments between statements stay
@@ -1092,6 +1129,7 @@ impl Out<'_> {
                         Some(place @ (Place::Own | Place::Extern(_))) => {
                             import_after_decl |= seen_decl;
                             let pre = self.prefix(&p);
+                            imported.push(p.clone());
                             file_imports.push(format!("(prefix (only {} F) {pre})", self.lib_name(&p)));
                             let _ = writeln!(body, "\t\t(import-unit F {pre}F)");
                             tr.count(if place == Place::Own { "import of an own file" } else { "import of another transpiled tree" });
@@ -1145,30 +1183,41 @@ impl Out<'_> {
                         if def_name.is_none() {
                             tr.count("UNMAPPED top-level expression in do");
                         }
+                        let bound = |r: &String| own_defs.contains(r) || self.globals.bound_by(&imported, r);
                         let mut locals = vec![];
                         tr.refs.clear();
-                        let x = tr.eval(e, &mut locals)?;
+                        tr.rebound = def_name.clone().filter(&bound);
+                        let mut x = tr.eval(e, &mut locals)?;
+                        tr.rebound = None;
+                        let (bound, late): (Vec<String>, Vec<String>) = std::mem::take(&mut tr.refs).into_iter().partition(bound);
                         // an import's definition used before this file's own: 2 bindings of 1 name in 1 library
-                        for r in &tr.refs {
-                            let own_later = Some(r) != def_name.as_ref() && !own_defs.contains(r) && self.globals.resolve(path, r).as_deref() == Some(path);
-                            if own_later && self.globals.imports[path].iter().any(|i| self.globals.resolve(i, r).is_some()) {
-                                return Err(format!("{}: {r} is used before this file defines it again, not mapped", self.rel(path)));
-                            }
+                        if let Some(r) = bound.iter().find(|r| !own_defs.contains(*r) && self.globals.resolve(path, r).as_deref() == Some(path)) {
+                            return Err(format!("{}: {r} is used before this file defines it again, not mapped", self.rel(path)));
                         }
                         if let Some(n) = &def_name {
+                            // a def referring to the definition it replaces
+                            if bound.contains(n) {
+                                tr.count("def referring to the definition it replaces");
+                                let value = Sx::list(vec![
+                                    Sx::atom("let"),
+                                    Sx::list(vec![Sx::list(vec![Sx::atom(ident(n)), Sx::atom(ident(n))])]),
+                                    define_value(n, &x)?,
+                                ]);
+                                x = Sx::list(vec![Sx::atom("define"), Sx::atom(ident(n)), value]);
+                            }
                             counts.lisp_defs += 1;
                             if own_defs.insert(n.clone()) {
                                 exports.push(ident(n));
                             }
                         }
-                        forms.push((doc, x, def_name, std::mem::take(&mut tr.refs)));
+                        forms.push(DoForm { doc, form: x, name: def_name, late, bound });
                     }
-                    // ya-lisp binds a top-level name for the forms after it only: defs that refer to
-                    // a later one of the block share 1 letrec
+                    // ya-lisp binds a top-level name for the forms after it only, as MM1 compiles a
+                    // bound one: defs that refer to a later one of the block not bound yet share 1 letrec
                     let mut i = 0;
                     while i < forms.len() {
                         let later = |k: usize, forms: &[DoForm]| {
-                            forms[k].3.iter().filter_map(|r| forms.iter().rposition(|f| f.2.as_ref() == Some(r))).max().unwrap_or(0)
+                            forms[k].late.iter().filter_map(|r| forms.iter().rposition(|f| f.name.as_ref() == Some(r))).max().unwrap_or(0)
                         };
                         let mut end = i;
                         let mut k = i;
@@ -1176,13 +1225,13 @@ impl Out<'_> {
                             end = end.max(later(k, &forms));
                             k += 1;
                         }
-                        for (doc, ..) in &forms[i..=end] {
-                            if let Some(d) = doc {
+                        for f in &forms[i..=end] {
+                            if let Some(d) = &f.doc {
                                 sx::comment_lines(d, 2, &mut body);
                             }
                         }
                         let x = if end == i {
-                            forms[i].1.clone()
+                            forms[i].form.clone()
                         } else {
                             tr.count("mutually recursive defs as 1 letrec");
                             letrec(&forms[i..=end])?
@@ -1516,9 +1565,21 @@ fn run() -> Res<()> {
         globals.imports.insert(p.clone(), imports.into_iter().filter(|i| matches!(args.place(i), Some(Place::Own | Place::Extern(_)))).collect());
         let text = loader.files[p].ast.source.as_bytes();
         let name = |x: &SExpr| String::from_utf8_lossy(&text[x.span.start..x.span.end]).into_owned();
+        // the globals bound so far: own defs, and the imports met so far
+        let (mut own, mut seen) = (HashSet::new(), vec![]);
         for stmt in &loader.files[p].ast.stmts {
-            let k = undoc(&stmt.k).1;
-            let StmtKind::Do(es) = k else { continue };
+            let es = match undoc(&stmt.k).1 {
+                StmtKind::Do(es) => es,
+                StmtKind::Import(_, f) => {
+                    let f = std::str::from_utf8(f).map_err(|e| e.to_string())?;
+                    let i = fs::canonicalize(p.parent().expect("a directory").join(f)).map_err(|e| e.to_string())?;
+                    if globals.imports[p].contains(&i) {
+                        seen.push(i);
+                    }
+                    continue;
+                }
+                _ => continue,
+            };
             for e in es {
                 let e = match &e.k {
                     SExprKind::DocComment(_, x) => &**x,
@@ -1548,6 +1609,8 @@ fn run() -> Res<()> {
                 }
                 let mut idents = BTreeSet::new();
                 idents_in(text, &xs[2..], &mut idents);
+                idents.retain(|r| !own.contains(r) && !globals.bound_by(&seen, r));
+                own.insert(n.clone());
                 globals.body_refs.entry((p.clone(), n.clone())).or_default().extend(idents);
                 let defs = globals.defined.entry(n).or_default();
                 if !defs.contains(p) {
