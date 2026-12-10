@@ -353,34 +353,25 @@
 					(word_neSucc word_tag4Nat word_tag5Nat
 						(word_neSucc word_tag3Nat word_tag4Nat
 							(word_neSucc word_tag2Nat word_tag3Nat
-								(word_neSucc word_tag1Nat word_tag2Nat
-									(word_neSucc word_tag0Nat word_tag1Nat (mt gSym (pPeano1 word_tag0Nat))))))))))
+								(word_neSucc word_tag1Nat word_tag2Nat (word_neSucc word_tag0Nat word_tag1Nat (mt gSym (pPeano1 word_tag0Nat))))))))))
 		(theorem F pub word_width6Ne8 () #"~ c6 = c8"
 			(fresh
 				'(word_neSucc word_tag5Nat word_tag7Nat
 					(word_neSucc word_tag4Nat word_tag6Nat
 						(word_neSucc word_tag3Nat word_tag5Nat
 							(word_neSucc word_tag2Nat word_tag4Nat
-								(word_neSucc word_tag1Nat word_tag3Nat
-									(word_neSucc word_tag0Nat word_tag2Nat (mt gSym (pPeano1 word_tag1Nat))))))))))
+								(word_neSucc word_tag1Nat word_tag3Nat (word_neSucc word_tag0Nat word_tag2Nat (mt gSym (pPeano1 word_tag1Nat))))))))))
 		(theorem F pub word_width7Ne8 () #"~ c7 = c8"
 			(fresh
 				'(word_neSucc word_tag6Nat word_tag7Nat
 					(word_neSucc word_tag5Nat word_tag6Nat
 						(word_neSucc word_tag4Nat word_tag5Nat
 							(word_neSucc word_tag3Nat word_tag4Nat
-								(word_neSucc word_tag2Nat word_tag3Nat
-									(word_neSucc word_tag1Nat word_tag2Nat
-										(word_neSucc word_tag0Nat word_tag1Nat
-											(mt gSym (pPeano1 word_tag0Nat)))))))))))
+								(word_neSucc word_tag2Nat word_tag3Nat (word_neSucc word_tag1Nat word_tag2Nat (word_neSucc word_tag0Nat word_tag1Nat (mt gSym (pPeano1 word_tag0Nat)))))))))))
 		(theorem F pub word_width8Ne64 () #"~ c8 = c64"
 			(fresh
 				'(word_neSucc word_tag7Nat word_tag63Nat
 					(word_neSucc word_tag6Nat word_tag62Nat
 						(word_neSucc word_tag5Nat word_tag61Nat
 							(word_neSucc word_tag4Nat word_tag60Nat
-								(word_neSucc word_tag3Nat word_tag59Nat
-									(word_neSucc word_tag2Nat word_tag58Nat
-										(word_neSucc word_tag1Nat word_tag57Nat
-											(word_neSucc word_tag0Nat word_tag56Nat
-												(mt gSym (pPeano1 word_tag55Nat))))))))))))))
+								(word_neSucc word_tag3Nat word_tag59Nat (word_neSucc word_tag2Nat word_tag58Nat (word_neSucc word_tag1Nat word_tag57Nat (word_neSucc word_tag0Nat word_tag56Nat (mt gSym (pPeano1 word_tag55Nat))))))))))))))

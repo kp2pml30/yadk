@@ -4,6 +4,7 @@ use std::fmt::Write as _;
 
 pub const WIDTH: usize = 110;
 const TAB: usize = 4;
+const MAX_INDENT: usize = 8;
 
 #[derive(Clone, Debug)]
 pub enum Sx {
@@ -91,7 +92,8 @@ impl Sx {
 
     /// printed at column col, continuation lines indented by indent tabs
     pub fn pretty(&self, indent: usize, col: usize, out: &mut String) {
-        if col + self.flat_len() <= WIDTH {
+        // past MAX_INDENT a term stays on 1 line: deep generated proofs would be mostly tabs
+        if col + self.flat_len() <= WIDTH || indent >= MAX_INDENT {
             return self.flat(out);
         }
         match self {

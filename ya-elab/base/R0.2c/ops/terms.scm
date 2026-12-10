@@ -96,8 +96,7 @@
 							(iand (mEqTrd (Lsyl (bi2i mSetEq) (anwr anrl)) (Lsyl lx (anwr anrr)))
 								(mEqTrd (Lsyl (bi2i mSetEq) anrl) (Lsyl ly (anwr anrr))))
 							(mpbird
-								(bitrd (Lsyl tFirstArg (anwr anrl))
-									(bitrd (Lsyl opsTimesSecond anrl) (Lsyl opsTimesLast anl)))
+								(bitrd (Lsyl tFirstArg (anwr anrl)) (bitrd (Lsyl opsTimesSecond anrl) (Lsyl opsTimesLast anl)))
 								(Lsyl t (anwr anrr)))) anl))))
 		(theorem F pub pMulRead ((bound a b c set) (A B class))
 			#"a = A -> b = B -> finiteNat a -> finiteNat b -> zTimes a b c -> c = pMul A B"

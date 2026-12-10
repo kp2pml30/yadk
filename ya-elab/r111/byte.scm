@@ -30,8 +30,7 @@
 								(Lsyl word_remCongR (Lsyl (bi2i mSetEq) hb))))
 						(aneqd (noteqd (Lsyl emptyArg hi))
 							(!! exeqd k @ !! exeqd q @ aneqd
-								(aneqd (aneq2d (Lsyl word_powerIndex hi))
-									(Lsyl word_divCong (Lsyl (bi2i mSetEq) hx)))
+								(aneqd (aneq2d (Lsyl word_powerIndex hi)) (Lsyl word_divCong (Lsyl (bi2i mSetEq) hx)))
 								(Lsyl word_remCongR (Lsyl (bi2i mSetEq) hb))))))))
 		(theorem F word_remSelfD
 			((G wff) (X M class) (nx #"G -> pNat X") (nm #"G -> pNat M") (lt #"G -> paLT X M"))

@@ -32,14 +32,14 @@ file R0.2b/word/ordinal/generic/lift.mm1 lines-in 23 lines-out 50 defs 2 theorem
 file R0.2b/arithmetic/transport.mm1 lines-in 18 lines-out 33 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
 file R0.2c/binders/base.mm1 lines-in 10 lines-out 20 defs 7 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 file R0.2c/ops/closure.mm1 lines-in 20 lines-out 39 defs 1 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
-file R0.2c/ops/terms.mm1 lines-in 64 lines-out 104 defs 3 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R0.2c/ops/terms.mm1 lines-in 64 lines-out 103 defs 3 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
 file R0.2c/ops/ops.mm1 lines-in 61 lines-out 133 defs 0 theorems 27 lisp-defs 0 source 27 explicit 0 frozen-proof 0
 file R0.2c/transport/base.mm1 lines-in 16 lines-out 39 defs 2 theorems 12 lisp-defs 0 source 12 explicit 0 frozen-proof 0
 file R0.2c/logic/nf.mm1 lines-in 5 lines-out 14 defs 0 theorems 2 lisp-defs 0 source 2 explicit 0 frozen-proof 0
 file R0.2c/logic/rules.mm1 lines-in 15 lines-out 33 defs 0 theorems 11 lisp-defs 0 source 11 explicit 0 frozen-proof 0
 file R0.2c/binders/binders.mm1 lines-in 92 lines-out 117 defs 3 theorems 43 lisp-defs 0 source 43 explicit 0 frozen-proof 0
 file R0.2c/logic/ind.mm1 lines-in 26 lines-out 51 defs 0 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
-file R0.2c/transport/ring.mm1 lines-in 78 lines-out 669 defs 0 theorems 76 lisp-defs 0 source 76 explicit 0 frozen-proof 0
+file R0.2c/transport/ring.mm1 lines-in 78 lines-out 541 defs 0 theorems 76 lisp-defs 0 source 76 explicit 0 frozen-proof 0
 file R0.2c/word/graph.mm1 lines-in 11 lines-out 32 defs 3 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
 construct 1317 @ kept for refine
 construct 1 MM1 tactic ported in (core mm1) fresh
@@ -71,4 +71,4 @@ construct 3 sort
 construct 8 term declaration
 construct 975 theorem declaration
 construct 590 unquote
-total files 43 lines-in 2038 lines-out 3694 defs 106 theorems 975 lisp-defs 1 source 975 explicit 0 frozen-proof 0
+total files 43 lines-in 2038 lines-out 3565 defs 106 theorems 975 lisp-defs 1 source 975 explicit 0 frozen-proof 0

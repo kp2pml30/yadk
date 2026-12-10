@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# The E8.7 gate: the hello compiler's theorems (M-hello.1's images) made by a ya-lisp generator and
-# elaborated by ya-elab on the frozen M-hello.1 library; mm0-c judges them against M-hello.1's own
-# images.mm0, joined by mm0-rs, and mm0-rs's conversion must succeed too.
-# - the frozen libraries remade identical to frozen.lock (out/freeze.sh, staging included)
+# The E8.7 gate, no frozen library since E8.9: the hello compiler's theorems (M-hello.1's images)
+# made by a ya-lisp generator and elaborated by ya-elab on M-hello.1's library, whose .mm1 files are
+# transpiled by tools/mm1-transpile and elaborated from the axioms up; mm0-c judges the output
+# against M-hello.1's own images.mm0, joined by mm0-rs, and mm0-rs's conversion must succeed too.
+# - M-hello.1's tree staged (hello/stage.sh) into a directory of this run; its R0.2b and R0.2c files
+#   are work/'s, the generated .mm1 files their generators' output
+# - the transpiler, built by the flake, remakes ya-elab/base and the transpiled tree under
+#   ya-elab/hello byte for byte; its counts are those of hello/expect.txt and base/expect.txt
 # - mm0-rs's MMU export fails with an error, not a panic or a hang, on hello/repro
-# - the generator and the elaboration: hello-images.scm --out
+# - the generator and the elaboration of the whole closure: hello-images.scm --out; the statements
+#   equal mm0-rs's
 # - the primitives of the joined images.mm0: those of hello/primitives.allow (set.mm0 without ax_ac)
 # - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined images.mm0
 # - the ELFs read back from the joined .mm0 and from our MMU equal work/M-hello.0/out; they run
@@ -21,14 +26,15 @@ fi
 bash tools/pins.sh
 package=$(nix build --no-link --print-out-paths .#ya-lisp)
 lisp=$package/bin/ya-lisp
+transpile=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
 rs=$PWD/tools/bin/mm0-rs
 c=$PWD/tools/bin/mm0-c
 time=${TIME:-/run/current-system/sw/bin/time}
-export RUST_MIN_STACK=67108864
-stage=ya-elab/out/frozen/stage
+export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 out0=work/M-hello.0/out
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
+stage=$s/stage
 start=$SECONDS
 
 fail() {
@@ -73,7 +79,43 @@ num() { if (($1 == 0)); then printf mz; else printf '(Tb%d %s)' $(($1 % 2)) "$(n
 hello_ast='mz lit_data quote_helloLets quote_helloBody quote_helloExit'
 two_ast='mz quote_swapData quote_swapLets quote_swapBody quote_swapExit'
 
-bash ya-elab/out/freeze.sh
+# M-hello.1's tree, staged for this run: its R0.2b and R0.2c files are work/'s, which ya-elab/base
+# is transpiled from, and the generated .mm1 files are their generators' output
+bash ya-elab/hello/stage.sh "$stage" >/dev/null
+for f in $(cd "$stage" && find R0.2b R0.2c -name '*.mm1' | sort); do
+	cmp -s "$stage/$f" "work/$f" || fail "stage: $f is not work/$f"
+done
+gen() { python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import importlib; print(getattr(importlib.import_module(sys.argv[2]), sys.argv[3])(), end="")' "$@"; }
+gen work/R2.5.1/quote numbers generate >"$s/numbers.mm1"
+cmp -s "$s/numbers.mm1" "$stage/R2.5.1/quote/numbers.mm1" || fail "stage: R2.5.1/quote/numbers.mm1 is not numbers.py's output"
+cp "$stage/R3.3.1/writer/image.mm1" "$s/image.mm1"
+(cd work/R3.3.1/writer && python3 -I -B gen_image.py "$s/image.mm1")
+cmp -s "$s/image.mm1" "$stage/R3.3.1/writer/image.mm1" || fail "stage: R3.3.1/writer/image.mm1 is not gen_image.py's output"
+gen work/R1.1.1 widths emit >"$s/widths.mm1"
+cmp -s "$s/widths.mm1" "$stage/R1.1.1/widths.mm1" || fail "stage: R1.1.1/widths.mm1 is not widths.py's output"
+# tags.mm1 is staged with its imports rewritten
+gen work/R1.1.1 tags generate >"$s/tags.mm1"
+cmp -s <(grep -v '^import ' "$s/tags.mm1") <(grep -v '^import ' "$stage/R1.1.1/tags.mm1") || fail "stage: R1.1.1/tags.mm1 is not tags.py's output"
+echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1, widths.mm1 and tags.mm1 (imports aside) their generators' output"
+
+# The transpiled files: remade byte for byte, with the committed counts
+mkdir "$s/main"
+ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$s/main/"
+ln -s "$stage" "$s/main/stage"
+cp ya-elab/hello-images.scm "$s/main/"
+timed "transpiler: the base" bash ya-elab/base/transpile.sh "$transpile" "$s/main/base" --report "$s/base.report"
+diff -r -x '*.txt' -x '*.sh' ya-elab/base "$s/main/base" >&2 || fail "the transpiled base differs from ya-elab/base: regenerate it"
+diff -u ya-elab/base/expect.txt "$s/base.report" >&2 || fail "the base's counts differ from ya-elab/base/expect.txt"
+timed "transpiler: M-hello.1's tree (elaboration by mm0-rs included)" "$transpile" --root "$stage/M-hello.1/compose/twoVals.mm1" \
+	--own "$stage" --out "$s/main/hello" --name hello --extern "$stage/R0.2b" "base R0.2b" --extern "$stage/R0.2c" "base R0.2c" \
+	--report "$s/report.txt" --names "$s/names.txt"
+cp ya-elab/hello/gen.scm "$s/main/hello/"
+for d in "$s"/main/hello/*/; do
+	diff -r "ya-elab/hello/$(basename "$d")" "$d" >&2 || fail "the transpiled files differ from ya-elab/hello: regenerate them"
+done
+[[ $(cd ya-elab/hello && find . -name '*.scm' ! -name gen.scm | sort) == $(cd "$s/main/hello" && find . -name '*.scm' ! -name gen.scm | sort) ]] ||
+	fail "ya-elab/hello has transpiled files the tree does not"
+echo "transpiler: $(grep -c '^file ' "$s/report.txt") files the same as ya-elab/hello, $(grep -c '^file ' "$s/base.report") the same as ya-elab/base; $(grep -c . "$s/names.txt") declarations in the closure"
 
 # The exporter fix: an environment whose proof unfolds another def of the same name
 code=0
@@ -82,15 +124,22 @@ timeout 60 "$rs" compile -q ya-elab/hello/repro/root.mm1 "$s/repro.mmu" >"$s/rep
 	fail "repro: mm0-rs exit $code, not the export error" "$(tail -3 "$s/repro.log")"
 echo "repro: mm0-rs refuses the MMU export of a mismatched unfolding: exit 1, no panic or hang"
 
-# The generator and the elaboration
-timed "generator and elaboration, hello-images.scm" "$lisp" ya-elab/hello-images.scm check --out "$s/images.mmu" >"$s/images.out" ||
+# images ARG ...: hello-images.scm run next to the staged tree, timed as $TL when it is set
+images() {
+	local pre=()
+	[[ -z ${TL:-} ]] || pre=(timed "$TL")
+	(cd "$s/main" && "${pre[@]}" "$lisp" hello-images.scm check "$@")
+}
+
+# The generator and the elaboration of the whole closure
+TL="ya-elab: the closure, the generator and its theorems, hello-images.scm --out" images --out "$s/images.mmu" >"$s/images.out" ||
 	fail "hello-images.scm:" "$(tail -5 "$s/images.out")"
-grep -q '^ya-elab/hello-images.scm: 342 theorems elaborated and replay-checked, 0 errors; proves the first 1256 of 1256 declarations' "$s/images.out" ||
-	fail "hello-images.scm: unexpected summary" "$(tail -3 "$s/images.out")"
-tail -1 "$s/images.out" | cut -c1-160
+summary=$(grep "theorems elaborated" "$s/images.out")
+echo "$summary" | cut -c1-200
 
 # The verdict .mm0: M-hello.1's images.mm0 joined, its primitives the allowed ones
-"$rs" join "$stage/M-hello.1/compose/images.mm0" "$s/joined.mm0"
+# joined in the run directory: mm0-rs join names each file by its path from there
+(cd "$s" && "$rs" join stage/M-hello.1/compose/images.mm0 joined.mm0)
 # pinned: the .mm0 files of the verdict as staged and the joined result (hello/verdict.sha256)
 cp "$stage"/M-hello.1/compose/{images,helloVals,twoVals}.mm0 "$s/"
 (cd "$s" && sha256sum --quiet -c "$OLDPWD/ya-elab/hello/verdict.sha256") || fail "verdict: the .mm0 files differ from ya-elab/hello/verdict.sha256"
@@ -132,12 +181,12 @@ done
 # output, failed theorems with the honest proofs, for mm0-rs and mm0-c to judge
 for m in octet table swap; do
 	code=0
-	"$lisp" ya-elab/hello-images.scm check --param $m --negative-control "$s/images.mmu" --out "$s/neg-$m.mmu" >"$s/neg-$m.out" || code=$?
+	images --param $m --negative-control "$s/images.mmu" --out "$s/neg-$m.mmu" >"$s/neg-$m.out" || code=$?
 	[[ $code == 1 && -s $s/neg-$m.mmu ]] || fail "mutation $m: ya-elab exit $code" "$(tail -3 "$s/neg-$m.out")"
 	code=0
 	judge "$s/neg-$m.mmu" "$s/joined.mm0" || code=$?
 	case $code in
-	2) echo "mutation $m: ya-elab rejects $(grep -c '^ya-elab/hello-images.scm:0: error' "$s/neg-$m.out") declarations; mm0-rs rejects: $(sed 's/\x1b\[[0-9;]*m//g' "$s/neg-$m.rs.log" | grep -m1 '^error' | cut -c1-110)" ;;
+	2) echo "mutation $m: ya-elab rejects $(grep -c ': error' "$s/neg-$m.out") declarations; mm0-rs rejects: $(sed 's/\x1b\[[0-9;]*m//g' "$s/neg-$m.rs.log" | grep -m1 '^error' | cut -c1-110)" ;;
 	1) echo "mutation $m: ya-elab rejects it; mm0-rs converts it, mm0-c rejects it" ;;
 	*) fail "mutation $m: accepted by mm0-rs and mm0-c" ;;
 	esac
@@ -185,7 +234,19 @@ timed "ours: mm0-rs MMU to MMB" "$rs" compile -q "$s/images.mmu" "$s/images2.mmb
 timed "ours: mm0-c" "$c" "$s/images.mmb" <"$s/joined.mm0"
 same=differs
 cmp -s <(tr -s ' \n' '  ' <"$s/images.mmu") <(tr -s ' \n' '  ' <"$s/rs.mmu") && same="the same tokens as"
-echo "sizes: our MMU $(stat -c %s "$s/images.mmu") B ($same mm0-rs's $(stat -c %s "$s/rs.mmu") B), our MMB $(stat -c %s "$s/images.mmb") B, mm0-rs's $(stat -c %s "$s/rs.mmb") B, frozen library MMU $(stat -c %s ya-elab/out/frozen/hello.mmu) B"
+echo "sizes: our MMU $(stat -c %s "$s/images.mmu") B ($same mm0-rs's $(stat -c %s "$s/rs.mmu") B), our MMB $(stat -c %s "$s/images.mmb") B, mm0-rs's $(stat -c %s "$s/rs.mmb") B"
+
+# Statements against mm0-rs's own elaboration of the same tree; counts against the expectation
+"$lisp" ya-elab/mmu-compare.scm "$s/images.mmu" "$s/rs.mmu" "$s/names.txt" >"$s/compare.txt" ||
+	fail "statements differ from mm0-rs's:" "$(grep differs "$s/compare.txt" | head -5)"
+tail -1 "$s/compare.txt"
+{
+	cat "$s/report.txt"
+	echo "$summary" | sed 's/; [0-9]* unification steps$//'
+	grep '^statements ' "$s/compare.txt"
+} >"$s/expect.txt"
+diff -u ya-elab/hello/expect.txt "$s/expect.txt" >&2 || fail "counts differ from ya-elab/hello/expect.txt"
+echo "counts: as ya-elab/hello/expect.txt: $(grep '^total' "$s/report.txt")"
 cat "$s/times"
 echo "time: $((SECONDS - start)) s"
 echo OK
