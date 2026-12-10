@@ -80,7 +80,12 @@
             src = inputs.mm0;
             # Shares repeated Lisp globals across import paths: roughly halves peak memory on the large proofs.
             # Its caches are unreadable by stock mm0-rs
-            patches = [ ./support/patches/mm0-rs-dedupe-globals.patch ];
+            # The MMU exporter fails with an error instead of hanging or panicking on a proof that
+            # unfolds another definition of the same name, which an environment with errors can hold
+            patches = [
+              ./support/patches/mm0-rs-dedupe-globals.patch
+              ./support/patches/mm0-rs-mmu-unfold-mismatch.patch
+            ];
             cargoRoot = "mm0-rs";
             buildAndTestSubdir = "mm0-rs";
             cargoLock.lockFile = inputs.mm0 + "/mm0-rs/Cargo.lock";

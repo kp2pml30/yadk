@@ -1,0 +1,3 @@
+import "base.mm1";
+def d (a b: wff): wff = $ a -> b $;
+theorem t (a b: wff): $ d a (b -> a) $ = 'ax_1;

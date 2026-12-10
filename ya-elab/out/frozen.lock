@@ -1,7 +1,7 @@
 # out/freeze.sh: per library its root .mm1, the SHA-256 of each .mm1 it imports, the mm0-rs build, the MMU SHA-256 and size
 lib root ya-elab/out/demo/lib.mm1
 lib src 4162f8c444bb289ef5f5c1a50f6db87be0932f29ba37d5ed3c063dcdecbfe26c ya-elab/out/demo/lib.mm1
-lib mm0-rs hf7szjr77j0dljx4cs3ziljry8ih595h-mm0-rs-0d414c0/bin/mm0-rs
+lib mm0-rs 87kc3gmnvlycpad9rhypwbvlmnkib9bf-mm0-rs-0d414c0/bin/mm0-rs
 lib mmu daecbe700adbe3f3ddac1434dd04f8e4bbc62c67dc8210a68b351a325134850e 1014
 lemmas root work/R3.3.1/hello/lemmas.mm1
 lemmas src 0d9e7c086f8be10fb56e0b05a158238796081c03598a3751983dd269ae5f0dcf work/R3.3.1/hello/lemmas.mm1
@@ -89,5 +89,5 @@ lemmas src 83b530fd588d04b868d3e86f7d33aff95cfbd75333f0e79310b2bfc4c75526ed work
 lemmas src b49f22ccb3f5b2de38240a0e14040a53bc98aa44540f478f9902c102b4991969 work/R0.2b/library/noconfusion.mm1
 lemmas src e66366ca76b0966d628cf2bb20f5b196223ab0e6ea0d05b24cfd0e4529f81c1b work/R0.2b/library/recursion.mm1
 lemmas src 9ac03e77e0780147418db7cf038d86d2f4f353096be9edd7bf0e7a88b5d1d7c4 work/R0.2b/library/unique.mm1
-lemmas mm0-rs hf7szjr77j0dljx4cs3ziljry8ih595h-mm0-rs-0d414c0/bin/mm0-rs
+lemmas mm0-rs 87kc3gmnvlycpad9rhypwbvlmnkib9bf-mm0-rs-0d414c0/bin/mm0-rs
 lemmas mmu 10e10cb6e6d2a17704eb945c2eb984753d2fafdf1bc6697c7677b3cd54b5c318 9620137

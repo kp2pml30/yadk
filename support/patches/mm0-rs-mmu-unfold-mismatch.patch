@@ -1,0 +1,63 @@
+diff --git a/mm0-rs/src/mmu/export.rs b/mm0-rs/src/mmu/export.rs
+index ce910f3..e94afd9 100644
+--- a/mm0-rs/src/mmu/export.rs
++++ b/mm0-rs/src/mmu/export.rs
+@@ -28,30 +28,35 @@ fn build_unfold_map<'a>(env: &FrozenEnv,
+   m: &mut HashMap<AtomId, &'a ProofNode>, checked: &mut [bool],
+   heap: &[ExprNode], store: &[ExprNode], node: &ExprNode,
+   t_heap: &'a [ProofNode], t_store: &'a [ProofNode], mut tgt: &'a ProofNode
+-) {
++) -> Result<(), ()> {
+   match *node {
+     ExprNode::Ref(i) => if !mem::replace(&mut checked[i], true) {
+-      build_unfold_map(env, m, checked, heap, store, &heap[i], t_heap, t_store, tgt)
++      build_unfold_map(env, m, checked, heap, store, &heap[i], t_heap, t_store, tgt)?
+     },
+     ExprNode::Dummy(a, _) => {m.insert(a, tgt);}
+     ExprNode::App(t, p) => {
+       let td = env.term(t);
+       loop {
+         match *tgt {
+-          ProofNode::Ref(j) => tgt = &t_heap[j],
++          // a variable of the theorem is its own heap entry
++          ProofNode::Ref(j) if !matches!(t_heap[j], ProofNode::Ref(k) if k == j) => tgt = &t_heap[j],
+           ProofNode::Term(t2, p2) if t == t2 => {
+             for (e1, e2) in td.unpack_app(&store[p..]).iter().zip(td.unpack_term(&t_store[p2..])) {
+-              build_unfold_map(env, m, checked, heap, store, e1, t_heap, t_store, e2)
++              build_unfold_map(env, m, checked, heap, store, e1, t_heap, t_store, e2)?
+             }
+             break
+           }
+-          _ => unreachable!()
++          // the proof was elaborated against another definition of the same name
++          _ => return Err(())
+         }
+       }
+     }
+   }
++  Ok(())
+ }
+ 
++fn invalid(msg: String) -> io::Error { io::Error::new(io::ErrorKind::InvalidData, msg) }
++
+ type Line = (usize, Vec<u8>);
+ 
+ impl FrozenEnv {
+@@ -218,6 +223,8 @@ impl FrozenEnv {
+             if let TermKind::Def(Some(expr)) = &td.kind {
+               build_unfold_map(self.env, &mut m, &mut vec![false; expr.heap.len()],
+                 &expr.heap, &expr.store, expr.head(), self.heap, self.store, sub_lhs)
++                .map_err(|()| invalid(format!("an unfolding of {} does not match its definition",
++                  self.env.data()[td.atom].name())))?
+             }
+             self.l.push(b' ');
+             let mut ds = m.into_iter().collect::<Vec<_>>();
+@@ -333,7 +340,7 @@ impl FrozenEnv {
+               w.write_all(&self.write_expr_node(&mut dummies, &strs, &td.store, &td.ret)?)?;
+               match &td.kind {
+                 ThmKind::Axiom => {},
+-                ThmKind::Thm(None) => panic!("proof {} missing", self.data()[td.atom].name()),
++                ThmKind::Thm(None) => return Err(invalid(format!("proof {} missing", self.data()[td.atom].name()))),
+                 ThmKind::Thm(Some(pf)) => {
+                   fn write_lines(w: &mut impl Write, (mut ls, nv): (Vec<Line>, Line)) -> io::Result<()> {
+                     ls.push(nv);
