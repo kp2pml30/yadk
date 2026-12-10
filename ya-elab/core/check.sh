@@ -44,7 +44,10 @@ echo "core-unit: 7 theorems, the 2 expected errors"
 
 # rejections: each bad declaration fails with its kind (core/reject.expect), the ok_* ones pass
 code=0
-"$lisp" ya-elab/core-reject.scm check >"$scratch/reject.out" 2>&1 || code=$?
+"$lisp" ya-elab/core-reject.scm check --emit "$scratch/reject.proofs" >"$scratch/reject.out" 2>&1 || code=$?
+# --emit writes nothing when a declaration failed
+[[ ! -e $scratch/reject.proofs ]] && grep -q "^emit: $scratch/reject.proofs not written, [0-9]* errors$" "$scratch/reject.out" ||
+	fail "core-reject: --emit wrote a file with failed declarations" "$(<"$scratch/reject.out")"
 sed -n 's/^ya-elab\/core-reject.scm:[0-9]*: error\[\([a-z]*\)\] in \([A-Za-z0-9_]*\).*/\1 \2/p' "$scratch/reject.out" >"$scratch/reject.got"
 [[ $code == 1 ]] && diff ya-elab/core/reject.expect "$scratch/reject.got" >&2 &&
 	[[ $(grep -c . "$scratch/reject.got") == $(grep -c ': error\[' "$scratch/reject.out") ]] ||

@@ -14,7 +14,8 @@
 # checked by (mm0 parse) against the environment so far. A proof is a refine pre-expression or a
 # tactic, a procedure from a state to a result (core tactic).
 # proof-main checks the public declarations against the .mm0's, in order: a proof file may prove a
-# prefix of it. The .mm0 and nothing else is read: the program gets sys from main and passes its fs
+# prefix of it. --only NAME elaborates NAME in its context without the declarations after it or the
+# .mm0 comparison: a fast loop, not a verdict. The .mm0 and nothing else is read: the program gets sys from main and passes its fs
 # to the loader (ED2 revised, LD1)
 
 (define-library (core file)
@@ -456,9 +457,12 @@
 						(errors (append (map out-error (filter bad? outs)) mm0-errors))
 						(done (filter (λ (o) (not (bad? o))) outs)))
 					(for-each (λ (e) (print-error sys run e)) errors)
+					# a later theorem may use a failed one, so a partial file would be wrong
 					(if (opt run 'emit)
-						(write-file-string fs (opt run 'emit)
-							(string-concatenate (map (λ (o) (string-append (mmu-line (list-ref o 4) (if (list-ref o 3) 'pub 'local) (cadr o)) "\n")) done))))
+						(if (null? errors)
+							(write-file-string fs (opt run 'emit)
+								(string-concatenate (map (λ (o) (string-append (mmu-line (list-ref o 4) (if (list-ref o 3) 'pub 'local) (cadr o)) "\n")) done)))
+							(say sys "emit: " (opt run 'emit) " not written, " (length errors) " errors")))
 					(say sys (opt run 'file) ": " (length done) " theorems elaborated and replay-checked, " (length errors) " errors"
 						(if proved (msg "; proves the first " proved " of " (length (filter (λ (d) (not (memq (decl-kind d) '(delimiter import)))) (if (pair? loaded) (cdr loaded) '()))) " declarations of " (get f 'mm0 #f)) "")
 						"; " (fold (λ (n o) (+ n (if (error? o) 0 (caddr o)))) 0 outs) " unification steps")
