@@ -1080,11 +1080,51 @@ impl Out<'_> {
     fn assertion(&self, env: &FrozenEnv, name: &str, d: &Decl, text: &[u8], t: mm0_rs::ThmId) -> Res<(Vec<Sx>, String)> {
         let thm = env.thm(t);
         let mut groups = binder_groups(env, &thm.args)?;
+        // a formula with an antiquotation (,e) is the statement mm0-rs elaborated, its terms applied
+        // in prefix form, as MM1 splices the value of e in where it is
+        let antiquoted = |f: &mm0_rs::ast::Formula| {
+            let s = &text[f.0.start..f.0.end];
+            s.windows(2).any(|w| w[0] == b',' && (w[1] == b'(' || w[1] == b'\'' || w[1].is_ascii_alphabetic()))
+        };
+        fn prefix(env: &FrozenEnv, thm: &mm0_rs::Thm, e: &mm0_rs::ExprNode, out: &mut String) {
+            match *e {
+                mm0_rs::ExprNode::Ref(i) if i < thm.args.len() => out.push_str(&thm.args[i].0.map_or_else(|| "_".into(), |a| atom_str(env, a))),
+                mm0_rs::ExprNode::Ref(i) => prefix(env, thm, &thm.heap[i], out),
+                mm0_rs::ExprNode::Dummy(a, _) => out.push_str(&atom_str(env, a)),
+                mm0_rs::ExprNode::App(t, p) => {
+                    let td = env.term(t);
+                    let es = td.unpack_app(&thm.store[p..]);
+                    let head = atom_str(env, td.atom);
+                    if es.is_empty() {
+                        out.push_str(&head);
+                    } else {
+                        let _ = write!(out, "({head}");
+                        for e in es {
+                            out.push(' ');
+                            prefix(env, thm, e, out);
+                        }
+                        out.push(')');
+                    }
+                }
+            }
+        }
+        let elaborated = |e: &mm0_rs::ExprNode| {
+            let mut s = String::new();
+            prefix(env, thm, e, &mut s);
+            format!("#\"{s}\"")
+        };
+        let mut hyps = thm.hyps.iter();
         let hyp_texts: Vec<String> = d
             .bis
             .iter()
             .filter_map(|b| match &b.ty {
-                Some(AstType::Formula(f)) => Some(formula_text(text, f.0)),
+                Some(AstType::Formula(f)) => {
+                    let h = hyps.next();
+                    Some(match h {
+                        Some((_, e)) if antiquoted(f) => Ok(elaborated(e)),
+                        _ => formula_text(text, f.0),
+                    })
+                }
                 _ => None,
             })
             .collect::<Res<_>>()?;
@@ -1095,6 +1135,7 @@ impl Out<'_> {
             groups.push(Sx::list(vec![Sx::atom(h.map_or_else(|| "_".into(), |h| atom_str(env, h))), Sx::atom(f)]));
         }
         let stmt = match &d.ty {
+            Some(AstType::Formula(f)) if antiquoted(f) => elaborated(&thm.ret),
             Some(AstType::Formula(f)) => formula_text(text, f.0)?,
             _ => return Err(format!("{name}: an assertion without a formula")),
         };
