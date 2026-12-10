@@ -94,7 +94,13 @@ tail -1 "$s/images.out" | cut -c1-160
 diff -u ya-elab/hello/primitives.allow "$s/joined.prims" >&2 || fail "audit: the joined images.mm0 trusts other primitives"
 "$lisp" ya-elab/hello-audit.scm third-party/mm0/examples/set.mm0 --without ax_ac >"$s/set.prims"
 cmp -s ya-elab/hello/primitives.allow "$s/set.prims" || fail "audit: primitives.allow is not set.mm0's without ax_ac"
-echo "audit: the joined images.mm0 trusts $(grep -c '^axiom' "$s/joined.prims") axioms and the sorts and terms of set.mm0 without ax_ac, no sorry"
+echo "audit: the joined images.mm0 trusts $(grep -c '^axiom' "$s/joined.prims") axioms and the sorts, terms and axiom defs of set.mm0 without ax_ac, no sorry"
+# an axiom's text is unchanged when a def it is stated with is redefined: the defs are audited too
+sed -e 's/^def wa (ph ps: wff): wff = \$ ~(ph -> ~ps) \$;$/def wa (ph ps: wff): wff = $ ~(ph -> ph) $;/' "$s/joined.mm0" >"$s/evil.mm0"
+! cmp -s "$s/joined.mm0" "$s/evil.mm0" || fail "audit control: wa not found in the joined .mm0"
+"$lisp" ya-elab/hello-audit.scm "$s/evil.mm0" >"$s/evil.prims" || fail "audit control:" "$(tail -3 "$s/evil.prims")"
+! cmp -s ya-elab/hello/primitives.allow "$s/evil.prims" || fail "audit control: a redefined wa passes the audit"
+echo "audit control: a .mm0 redefining wa is rejected by the audit"
 
 code=0
 judge "$s/images.mmu" "$s/joined.mm0" || code=$?
