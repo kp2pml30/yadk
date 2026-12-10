@@ -56,7 +56,7 @@ echo stale >"$scratch/control.mmu"
 "$lisp" ya-elab/core-reject.scm check --negative-control "$scratch/missing.mmu" --out "$scratch/control.mmu" >"$scratch/control.out" 2>&1 || true
 [[ ! -e $scratch/control.mmu ]] && grep -q "^out: $scratch/control.mmu not written: $scratch/missing.mmu: cannot read it$" "$scratch/control.out" ||
 	fail "core-reject: an unreadable negative control left an output" "$(<"$scratch/control.out")"
-sed -n 's/^ya-elab\/core-reject.scm:[0-9]*: error\[\([a-z]*\)\] in \([A-Za-z0-9_]*\).*/\1 \2/p' "$scratch/reject.out" >"$scratch/reject.got"
+sed -n 's/^ya-elab\/core-reject.scm:[0-9]*: error\[\([a-z-]*\)\] in \([A-Za-z0-9_]*\).*/\1 \2/p' "$scratch/reject.out" >"$scratch/reject.got"
 [[ $code == 1 ]] && diff ya-elab/core/reject.expect "$scratch/reject.got" >&2 &&
 	[[ $(grep -c . "$scratch/reject.got") == $(grep -c ': error\[' "$scratch/reject.out") ]] ||
 	fail "core-reject: exit $code" "$(<"$scratch/reject.out")"

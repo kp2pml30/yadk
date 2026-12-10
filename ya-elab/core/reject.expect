@@ -19,6 +19,11 @@ replay bound_term
 replay bound_regular
 unify bound_refine
 sort bound_meta
+unknown-name typo_name
+unknown-name thm_as_term
+replay dummy_strict
+replay dummy_hyp
+replay dummies_past_55
 dv dummy_arg_refine
 replay dummy_arg_forged
 replay hyp_wrong

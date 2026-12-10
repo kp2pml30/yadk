@@ -260,10 +260,16 @@
 							((eq? (get (state-get s 'msorts) m #f) sort) (ok m s))
 							(else (fail-at s 'sort (msg pre " has sort " (get (state-get s 'msorts) m #f) ", not " sort) path)))))
 				# a name that is no variable is a new dummy of the sort asked for, as in mm0-rs, where a
-				# bound position does not look at terms
-				((and (symbol? pre) (not (var-sort pre))
-						(or bound (not (and (env-term (env-of s) pre) (null? (term-args (env-term (env-of s) pre)))))))
-					(lets ((t s (new-dummy s pre sort))) (ok t s)))
+				# bound position does not look at terms; mm0-c has no dummies of strict or free sorts
+				((and (symbol? pre) (not (var-sort pre)) (or bound (not (env-term (env-of s) pre))))
+					(let ((mods (env-sort (env-of s) sort)))
+						(cond
+							((not (or (memq 'strict mods) (memq 'free mods)))
+								(lets ((t s (new-dummy s pre sort))) (ok t s)))
+							((ctx-thm ctx pre)
+								(fail-at s 'unknown-name (msg pre " is a theorem, where a term of sort " sort " is expected") path))
+							(else
+								(fail-at s 'unknown-name (msg "unknown name " pre ": no variable or term, and the sort " sort " has no dummies") path)))))
 				((and bound (not (and (symbol? pre) (let ((v (get (state-get s 'vars) pre #f))) (and v (eq? (binder-kind (car v)) 'bound))))))
 					(fail-at s 'sort (msg "expected a bound variable of sort " sort) path))
 				((symbol? pre)

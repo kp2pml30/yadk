@@ -111,11 +111,21 @@
 													(fail "hypothesis " (car (car hq)) " of " (car p) " does not match")))
 											(zip cons (thm-hyps t) (cddr p)))
 										(subst (thm-concl t) sub))))))
+					# as mm0-c's CMD_PROOF_DUMMY: a dummy's sort is neither strict nor free, at most 55
+					# bound variables in all, and no dummy is named as a hypothesis
 					(let loop ((bs all-vars) (seen empty))
 						(cond
 							((null? bs) #t)
 							((get seen (binder-name (car bs)) #f) (fail "2 variables named " (binder-name (car bs))))
 							((not (env-sort (ctx-get c 'env) (binder-sort (car bs)))) (fail "a dummy of an unknown sort: " (binder-name (car bs))))
 							(else (loop (cdr bs) (put seen (binder-name (car bs)) #t)))))
+					(for-each
+						(λ (x)
+							(let ((mods (env-sort (ctx-get c 'env) (cadr x))))
+								(if (or (memq 'strict mods) (memq 'free mods)) (fail "dummy " (car x) " of the strict or free sort " (cadr x)))
+								(if (assq (car x) hyps) (fail "dummy " (car x) " is named as a hypothesis"))))
+						dummies)
+					(if (> (length (filter (λ (b) (eq? (binder-kind b) 'bound)) all-vars)) 55)
+						(fail "more than 55 bound variables and dummies, past mm0-c's limit"))
 					(let ((s (stmt proof)))
 						(if (equal? s concl) #t (fail "the proof proves " s))))))))

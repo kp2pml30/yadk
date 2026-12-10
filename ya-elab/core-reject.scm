@@ -72,6 +72,20 @@
 # at a bound binder a name is a variable, as in mm0-rs: z is a new dummy, not the term z
 (theorem P bound_refine ((bound y nat)) #"~ eq z y" '(! dist z y))
 (theorem P bound_meta ((bound y nat)) #"~ eq z y" 'dist)
+# a name that is no variable or term is a dummy only where mm0-c allows one: wff is strict
+(theorem P typo_name ((a b wff)) #"a -> b -> a" '(! ax1 a bb))
+(theorem P thm_as_term ((a b wff)) #"a -> b -> a" '(! ax1 a ax1))
+# a term name alone is the term with holes for its arguments, never a dummy
+(def P local sc ((n nat)) nat #"n")
+(theorem P ok_bare_term ((a wff)) #"eq (sc z) (sc z) -> a -> eq (sc z) (sc z)" '(! ax1 (eq sc sc)))
+# dummies as mm0-c takes them: of no strict or free sort, not named as a hypothesis, 55 at most
+(define (forge-dummies ds p) (λ (s) ((forge p) (state-put s 'dummies ds))))
+(theorem P dummy_strict ((a b wff)) #"a -> b -> a" (forge-dummies '((w wff)) '(ax1 (a b))))
+(theorem P dummy_hyp ((a b wff) (h #"a")) #"b -> a" (forge-dummies '((h nat)) '(mp (a (im b a)) (ax1 (a b)) h)))
+(theorem P dummies_past_55 ((a b wff)) #"a -> b -> a"
+	(forge-dummies (map (λ (i) (list (string->symbol (string-append "v" (number->string i 10))) 'nat)) (iota 0 1 56)) '(ax1 (a b))))
+(theorem P ok_dummies_55 ((a b wff)) #"a -> b -> a"
+	(forge-dummies (map (λ (i) (list (string->symbol (string-append "v" (number->string i 10))) 'nat)) (iota 0 1 55)) '(ax1 (a b))))
 # the dummy of an unfolding is disjoint from its arguments (mm0-c's CMD_UNIFY_DUMMY): dx p
 # unfolds to al y p for a y that p does not use
 (def P local dx ((p wff) (dummy y nat)) wff #"al y p")

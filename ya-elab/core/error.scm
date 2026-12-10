@@ -26,6 +26,7 @@
 				occurs    # a metavariable would contain itself
 				fuel      # unification ran out of fuel
 				unknown   # a theorem, hypothesis, variable or term not in scope
+				unknown-name # a name in a term that is no variable or term, where no dummy can be
 				arity     # too many explicit arguments, or extra arguments without refine-extra-args
 				sort      # a term argument of the wrong sort, or not a variable for a bound binder
 				dv        # arguments that break a disjoint-variable condition of the theorem applied
