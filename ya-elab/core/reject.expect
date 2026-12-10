@@ -9,3 +9,16 @@ replay number_proof
 replay improper
 replay short_unfold
 replay long_sym
+replay unfold_body
+replay unfold_args
+replay unfold_term
+replay sym_side
+replay sym_refl
+replay sort_arg
+replay bound_term
+replay bound_regular
+sort bound_refine
+sort bound_meta
+replay hyp_wrong
+replay hyp_missing
+replay hyp_unknown

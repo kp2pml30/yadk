@@ -2,7 +2,8 @@
 # The E8.5 gate: ya-lisp and the MM0 layer's unit tests, the tactic unit file, the propositional
 # slice of peano.mm1 on the C store and on the reference with identical proofs, each proof replay
 # checked and compared with peano.mmu, 14 broken proofs rejected with the expected kind and path,
-# 2 runs that diff clean, and --only. E8.4's store workload stays in ya-elab/store/check.sh
+# 2 runs that diff clean, and --only; forged and refined proofs the checker must reject
+# (core-reject.scm). E8.4's store workload stays in ya-elab/store/check.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then

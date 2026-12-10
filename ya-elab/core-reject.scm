@@ -16,6 +16,7 @@
 (prefix P not #"~" 41)
 (term P al ((bound x nat) (p (wff x))) wff)
 (term P eq ((a b nat)) wff)
+(term P z () nat)
 (axiom P ax1 ((a b wff)) #"a -> b -> a")
 (axiom P ax5 ((bound x nat) (p wff)) #"p -> al x p")
 (axiom P ax6 ((bound x nat) (p (wff x))) #"al x p -> p")
@@ -46,5 +47,31 @@
 (theorem P short_unfold ((a b wff)) #"a -> b -> a" (forge '(:conv (im a (im b a)) (:unfold) (ax1 (a b)))))
 (theorem P long_sym ((a b wff)) #"a -> b -> a" (forge '(:conv (im a (im b a)) (:sym a b) (ax1 (a b)))))
 (theorem P ok_after ((a b wff)) #"a -> b -> a" (forge '(ax1 (a b))))
+
+# conversions: nn unfolds to its body at its arguments, and :sym turns a conversion around
+(def P local nn ((p wff)) wff #"~ ~ p")
+(theorem P ok_conv ((a b wff)) #"nn a -> b -> nn a"
+	(forge '(:conv (im (nn a) (im b (nn a))) (im (:unfold nn (a) () (not (not a))) (im b (:unfold nn (a) () (not (not a))))) (ax1 ((not (not a)) b)))))
+(theorem P ok_conv_refine ((a b wff)) #"nn a -> b -> nn a" 'ax1)
+(theorem P unfold_body ((a b wff)) #"nn a -> b -> nn a"
+	(forge '(:conv (im (nn a) (im b (nn a))) (im (:unfold nn (a) () (not a)) (im b (:unfold nn (a) () (not a)))) (ax1 ((not a) b)))))
+(theorem P unfold_args ((a b wff)) #"nn a -> b -> nn a"
+	(forge '(:conv (im (nn a) (im b (nn a))) (im (:unfold nn () () (not (not a))) (im b (nn a))) (ax1 ((not (not a)) b)))))
+(theorem P unfold_term ((a b wff)) #"a -> b -> a"
+	(forge '(:conv (im a (im b a)) (:unfold im (a (im b a)) () (im a (im b a))) (ax1 (a b)))))
+(theorem P sym_side ((a b wff)) #"nn a -> b -> nn a"
+	(forge '(:conv (im (nn a) (im b (nn a))) (im (:sym (:unfold nn (a) () (not (not a)))) (im b (nn a))) (ax1 ((not (not a)) b)))))
+(theorem P sym_refl ((a b wff)) #"a -> b -> a" (forge '(:conv (im a (im b a)) (:sym (im a (im b a))) (ax1 (b a)))))
+# sorts and bound arguments
+(theorem P sort_arg ((bound x nat) (a b wff)) #"a -> b -> a" (forge '(ax1 (x b))))
+(theorem P bound_term ((bound y nat)) #"~ eq z y" (forge '(dist ((z) y))))
+(theorem P bound_regular ((n nat) (bound y nat)) #"~ eq n y" (forge '(dist (n y))))
+(theorem P bound_refine ((bound y nat)) #"~ eq z y" '(! dist z y))
+(theorem P bound_meta ((bound y nat)) #"~ eq z y" 'dist)
+# hypotheses
+(theorem P hyp_wrong ((a b wff) (h1 #"a -> b") (h2 #"b")) #"b" (forge '(mp (a b) h1 h2)))
+(theorem P hyp_missing ((a b wff) (h1 #"a -> b") (h2 #"a")) #"b" (forge '(mp (a b) h1)))
+(theorem P hyp_unknown ((a b wff) (h1 #"a -> b") (h2 #"a")) #"b" (forge '(mp (a b) h1 h3)))
+(theorem P ok_hyp ((a b wff) (h1 #"a -> b") (h2 #"a")) #"b" (forge '(mp (a b) h1 h2)))
 
 (define main (proof-main P))
