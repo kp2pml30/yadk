@@ -1,4 +1,4 @@
-# Strings as (core file) and (core cache) take them apart
+# Strings, as file.scm and cache.scm take them apart
 
 (define-library (core text)
 	(import (owl toplevel))

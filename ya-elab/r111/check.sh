@@ -96,8 +96,9 @@ elaborate() {
 
 publish() { [[ -z ${CACHE:-} ]] || bash ya-elab/cache.sh publish "$lisp" "$1/new.$2" "$CACHE"; }
 
-# the cache key of the unit in FILE, from its stub or from its unit
-entry() { { grep -oP '\(cached F "\K[^"]*|\(unit "[^"]*" "\K[0-9a-z]{52}' "$1" || true; } | sed 's|.*/||'; }
+# entry DIR NAME ID: the cache key of the unit ID (its path from DIR), as the prepare of elaborate
+# DIR NAME wrote it
+entry() { awk -v id="$3" '$1 == id { print $2 }' "$1/new.$2/keys"; }
 
 # The generators' output is what the transpiler reads
 python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import tags; print(tags.generate(), end="")' $w >"$s/tags.mm1"
@@ -197,7 +198,7 @@ for kind in explicit frozen-proof; do
 		judge "$s/bad-$kind/bad.mmu" "$s/model.flat.mm0" || code=$?
 		((code == 2)) || fail "bad-frozen-proof: judged $code, not rejected by mm0-rs"
 		# its entry, written by ya-elab, is not published: the verdict rejected the output
-		[[ -z $CACHE || ! -e $CACHE/$(entry "$s/bad-$kind/r111/model.scm").sum ]] || fail "bad-frozen-proof: its cache entry was published"
+		[[ -z $CACHE || ! -e $CACHE/$(entry "$s/bad-$kind" bad r111/model.scm).sum ]] || fail "bad-frozen-proof: its cache entry was published"
 		echo "negative frozen proof: ya-elab passes it on, mm0-rs rejects it, its cache entry is not published: $(grep -m1 'error' "$s/bad-$kind/bad.rs.log" | cut -c1-100)"
 	fi
 done
@@ -210,15 +211,14 @@ echo "negative statement: R1.1.1's false Boolean law against our MMB: mm0-c exit
 # The result cache, on a copy holding the main run's entries: an entry not matching its sum is
 # made again, the same MMU; one changed with its sum is used and the verdict rejects the output
 if [[ -n $CACHE ]]; then
-	key=$(entry "$s/main/r111/model.scm")
+	key=$(entry "$s/main" main r111/model.scm)
 	[[ -e $CACHE/$key.sum ]] || fail "cache: no entry of model.mm1"
 	for kind in sum consistent; do
 		bad=$s/cache-$kind
 		mkdir -p "$bad/cache"
-		for f in $(find "$s/main/base" "$s/main/r111" -name '*.scm'); do
-			k=$(entry "$f")
-			[[ -z $k || ! -e $CACHE/$k.sum ]] || cp "$CACHE/$k".{mmu,fasl,sum} "$bad/cache/"
-		done
+		while read -r _ k; do
+			[[ ! -e $CACHE/$k.sum ]] || cp "$CACHE/$k".{mmu,fasl,sum} "$bad/cache/"
+		done <"$s/main/new.main/keys"
 		awk '/^\(theorem word_sumSafe / { hit = 1 } hit && sub(/\(sumSafe \(/, "(sumNonvac (") { hit = 0 } { print }' \
 			"$CACHE/$key.mmu" >"$bad/cache/$key.mmu"
 		! cmp -s "$bad/cache/$key.mmu" "$CACHE/$key.mmu" || fail "cache-$kind: the entry was not changed"
