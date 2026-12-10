@@ -90,6 +90,10 @@ tail -1 "$s/images.out" | cut -c1-160
 
 # The verdict .mm0: M-hello.1's images.mm0 joined, its primitives the allowed ones
 "$rs" join "$stage/M-hello.1/compose/images.mm0" "$s/joined.mm0"
+# pinned: the .mm0 files of the verdict as staged and the joined result (hello/verdict.sha256)
+cp "$stage"/M-hello.1/compose/{images,helloVals,twoVals}.mm0 "$s/"
+(cd "$s" && sha256sum --quiet -c "$OLDPWD/ya-elab/hello/verdict.sha256") || fail "verdict: the .mm0 files differ from ya-elab/hello/verdict.sha256"
+echo "verdict: images.mm0, helloVals.mm0, twoVals.mm0 and the joined .mm0 as pinned"
 "$lisp" ya-elab/hello-audit.scm "$s/joined.mm0" >"$s/joined.prims" || fail "audit:" "$(tail -3 "$s/joined.prims")"
 diff -u ya-elab/hello/primitives.allow "$s/joined.prims" >&2 || fail "audit: the joined images.mm0 trusts other primitives"
 "$lisp" ya-elab/hello-audit.scm third-party/mm0/examples/set.mm0 --without ax_ac >"$s/set.prims"
