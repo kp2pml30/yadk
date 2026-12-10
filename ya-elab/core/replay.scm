@@ -29,23 +29,25 @@
 
 		# a message when args for binders break a disjointness condition, as mm0-c checks them: a
 		# bound binder's argument shares no variable with an earlier argument, a regular binder's with
-		# that of an earlier bound binder it does not depend on; else #false
+		# that of an earlier bound binder it does not depend on; else #false. With no bound binder,
+		# there is no condition
 		(define (dv-violation c vars binders args)
-			(let loop ((bs binders) (as args) (seen '()))
-				(if (null? bs)
-					#f
-					(lets ((b (car bs)) (d (expr-deps c vars (car as)))
-							(clash (find
-									(λ (s)
-										(and
-											(or (eq? (binder-kind b) 'bound)
-												(and (eq? (binder-kind (car s)) 'bound) (not (memq (binder-name (car s)) (binder-deps b)))))
-											(pair? (intersect (caddr s) d))))
-									seen)))
-						(if clash
-							(msg (list "disjoint variables: " (binder-name b) " := " (car as) " and "
-								(binder-name (car clash)) " := " (cadr clash) " share " (car (intersect (caddr clash) d))))
-							(loop (cdr bs) (cdr as) (cons (list b (car as) d) seen)))))))
+			(and (any (λ (b) (eq? (binder-kind b) 'bound)) binders)
+				(let loop ((bs binders) (as args) (seen '()))
+					(if (null? bs)
+						#f
+						(lets ((b (car bs)) (d (expr-deps c vars (car as)))
+								(clash (find
+										(λ (s)
+											(and
+												(or (eq? (binder-kind b) 'bound)
+													(and (eq? (binder-kind (car s)) 'bound) (not (memq (binder-name (car s)) (binder-deps b)))))
+												(pair? (intersect (caddr s) d))))
+										seen)))
+							(if clash
+								(msg (list "disjoint variables: " (binder-name b) " := " (car as) " and "
+									(binder-name (car clash)) " := " (cadr clash) " share " (car (intersect (caddr clash) d))))
+								(loop (cdr bs) (cdr as) (cons (list b (car as) d) seen))))))))
 
 		# #true when proof proves concl from the binders args and hypotheses hyps in context c, with
 		# the dummies ((NAME SORT) ...) as more bound variables, else a message
