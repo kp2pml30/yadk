@@ -1,5 +1,5 @@
 file R0.2b/basis/set.mm1 lines-in 114 lines-out 130 defs 9 theorems 26 lisp-defs 0 source 26 explicit 0 frozen-proof 0
-file R0.2b/library/logic.mm1 lines-in 420 lines-out 754 defs 0 theorems 359 lisp-defs 1 source 359 explicit 0 frozen-proof 0
+file R0.2b/library/logic.mm1 lines-in 420 lines-out 758 defs 0 theorems 359 lisp-defs 1 source 359 explicit 0 frozen-proof 0
 file R0.2b/library/sets.mm1 lines-in 25 lines-out 29 defs 1 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
 file R0.2b/library/omega.mm1 lines-in 19 lines-out 29 defs 4 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
 file R0.2b/library/induction.mm1 lines-in 28 lines-out 39 defs 3 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
@@ -39,7 +39,7 @@ file R0.2c/logic/nf.mm1 lines-in 5 lines-out 14 defs 0 theorems 2 lisp-defs 0 so
 file R0.2c/logic/rules.mm1 lines-in 15 lines-out 33 defs 0 theorems 11 lisp-defs 0 source 11 explicit 0 frozen-proof 0
 file R0.2c/binders/binders.mm1 lines-in 92 lines-out 117 defs 3 theorems 43 lisp-defs 0 source 43 explicit 0 frozen-proof 0
 file R0.2c/logic/ind.mm1 lines-in 26 lines-out 51 defs 0 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
-file R0.2c/transport/ring.mm1 lines-in 78 lines-out 541 defs 0 theorems 76 lisp-defs 0 source 76 explicit 0 frozen-proof 0
+file R0.2c/transport/ring.mm1 lines-in 78 lines-out 413 defs 0 theorems 76 lisp-defs 0 source 76 explicit 0 frozen-proof 0
 file R0.2c/word/graph.mm1 lines-in 11 lines-out 32 defs 3 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
 construct 1317 @ kept for refine
 construct 1 MM1 tactic ported in (core mm1) fresh
@@ -47,28 +47,31 @@ construct 1 MM1 tactic ported in (core mm1) refine-extra-args
 construct 1 MM1 tactic ported in (core mm1) verb
 construct 23 axiom declaration
 construct 18 builtin dummy!
-construct 1 builtin hd
-construct 1 builtin null?
-construct 9 builtin refine
-construct 1 builtin tl
+construct 2 builtin hd
+construct 2 builtin null?
+construct 2 builtin tl
 construct 1 coercion
 construct 1 def
 construct 106 def declaration
 construct 1 delimiter
 construct 1 do block
+construct 9 effectful builtin refine
 construct 3 formula in a quote
-construct 1 if
+construct 1 function given functions, with an effectful form
+construct 2 if
 construct 58 import of an own file
 construct 8 infixl
 construct 1 infixr
 construct 9 let
+construct 2 lisp global of a transpiled file foldl
 construct 2 notation
 construct 242 ported lisp global fresh
 construct 5 prefix
+construct 9 proof running effects
 construct 9 quasiquote
 construct 1002 quote
 construct 3 sort
 construct 8 term declaration
 construct 975 theorem declaration
 construct 590 unquote
-total files 43 lines-in 2038 lines-out 3565 defs 106 theorems 975 lisp-defs 1 source 975 explicit 0 frozen-proof 0
+total files 43 lines-in 2038 lines-out 3441 defs 106 theorems 975 lisp-defs 1 source 975 explicit 0 frozen-proof 0

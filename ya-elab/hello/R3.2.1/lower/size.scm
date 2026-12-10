@@ -76,21 +76,19 @@
 						(eord (eord ,(b 184) ,(b 191)) (exp (orrd (iand (Lsyl anl anl) (Lsyl anll anr)))))))))
 		(theorem F lwZ_tagInv ((G L X K class) (bound j q v f set))
 			#"wr_sys (lw_T G L X) K -> E. j E. q E. v E. f (K = lw_idx j q /\ lw_ins G L X j q x_syscall v f)"
-			(let*
-				((mem '(mpbir mSuccBit (ax_mp eqid orr)))
-					(h
-						'(exp
-							(!! exeqd j
-								(!! exeqd q (!! exeqd v (!! exeqd f (aneqd (Lsyl bEqSet1 anl) (Lsyl lwZ_insCongT (Lsyl (bi2i mSetEq) anr)))))))))
-					(jk '(Lsyl anll (Lsyl anr anl))))
-				(let* ((keq (list 'sylc 'Teqtr3 jk 'anrl)))
-					(let*
-						((tab
-								(list 'Lmpd '(La1i quote_setIsSet) (list 'Lmpd '(La1i quote_setIsSet) (list 'Lmpd '(La1i quote_setIsSet) (list 'Lmpd '(Lsyl lwZ_insQNat anrr) '(Lsyl lw_tableAt anrr)))))))
+			(mm1-proof
+				(let*
+					((mem '(mpbir mSuccBit (ax_mp eqid orr)))
+						(h
+							'(exp
+								(!! exeqd j (!! exeqd q (!! exeqd v (!! exeqd f (aneqd (Lsyl bEqSet1 anl) (Lsyl lwZ_insCongT (Lsyl (bi2i mSetEq) anr)))))))))
+						(jk '(Lsyl anll (Lsyl anr anl))))
+					(let* ((keq (list 'sylc 'Teqtr3 jk 'anrl)))
 						(let*
-							((beq (list 'sylc 'Teqtr3 (list 'Lsyl 'anll tab) (list 'mEqTrd (list 'Lsyl 'x_atCong (list 'opsSym keq)) 'an3l))))
-							(fresh
-								`(!! opsUseNat n (La1i ,(lwZ_nat 4)) (Lmpd (Lsyl (bi1i (!! xAtBit j0 b0)) (mpbid (Lsyl bCEval (Lsyl Teqcom anl)) (mpbid (Lsyl bCEval (Lsyl Tsuceq anrr)) (La1i ,mem)))) (Lcom12 (!! eex j0 (!! eex b0 (Lcom12 (exp (Lmpd (Lsyl (bi1i (relationAt ,h)) (Lsyl anlr anr)) (!! eximd j (!! eximd q (!! eximd v (!! eximd f (exp (iand ,keq (mpbid (Lsyl lwZ_insCongT ,beq) anrr)))))))))))))))))))))
+							((tab (list 'Lmpd '(La1i quote_setIsSet) (list 'Lmpd '(La1i quote_setIsSet) (list 'Lmpd '(La1i quote_setIsSet) (list 'Lmpd '(Lsyl lwZ_insQNat anrr) '(Lsyl lw_tableAt anrr)))))))
+							(let*
+								((beq (list 'sylc 'Teqtr3 (list 'Lsyl 'anll tab) (list 'mEqTrd (list 'Lsyl 'x_atCong (list 'opsSym keq)) 'an3l))))
+								(fresh `(!! opsUseNat n (La1i ,(lwZ_nat 4)) (Lmpd (Lsyl (bi1i (!! xAtBit j0 b0)) (mpbid (Lsyl bCEval (Lsyl Teqcom anl)) (mpbid (Lsyl bCEval (Lsyl Tsuceq anrr)) (La1i ,mem)))) (Lcom12 (!! eex j0 (!! eex b0 (Lcom12 (exp (Lmpd (Lsyl (bi1i (relationAt ,h)) (Lsyl anlr anr)) (!! eximd j (!! eximd q (!! eximd v (!! eximd f (exp (iand ,keq (mpbid (Lsyl lwZ_insCongT ,beq) anrr))))))))))))))))))))))
 		(theorem F lwZ_posCong ((L A B C D class))
 			#"A = C -> B = D -> ((pNat A /\ paLT A (lw_len L)) /\ B = u4 \/ A = lw_len L /\ B = u2 <-> (pNat C /\ paLT C (lw_len L)) /\ D = u4 \/ C = lw_len L /\ D = u2)"
 			'(exp @ oreqd (aneqd (aneqd (Lsyl bNatCong anl) (Lsyl word_ltCongL anl)) (Lsyl Teqeq1 anr))

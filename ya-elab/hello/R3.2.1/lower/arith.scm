@@ -71,16 +71,15 @@
 				(nk #"G -> pNat K") (la #"G -> paLT A M") (e #"G -> pAdd (pMul K M) A = pAdd (pMul L M) B")
 				(le #"G -> word_le K L"))
 			#"G -> K = L"
-			(let*
-				((red
-						'(word_canonReduce (anwl nm) (anwl na) (anwl nb) (anwl nk) (Lsyl indNatCv anrl)
-							(anwl e) anrr)))
-				(fresh
-					`(!! opsUse d le
-						(mEqTrd (opsSym (Dadd02 (anwl nk)))
-							(mEqTrd
-								(Lsyl Taddeq2 (opsSym (Lmpd (Lsyl word_splitNat (Lsyl indNatCv anrl)) (eord (La1i Lid) (!! opsElim c (exp (lwA_quoGap (anwll na) (anwll nm) (anwll nb) (Lsyl indNatCv anrl) (anwll la) (mEqTrd (anwl ,red) (Lsyl Taddeq1 (Lsyl Tmuleq1 anrr))))))))))
-								anrr))))))
+			(mm1-proof
+				(let*
+					((red
+							'(word_canonReduce (anwl nm) (anwl na) (anwl nb) (anwl nk) (Lsyl indNatCv anrl)
+								(anwl e) anrr)))
+					(fresh
+						`(!! opsUse d le
+							(mEqTrd (opsSym (Dadd02 (anwl nk)))
+								(mEqTrd (Lsyl Taddeq2 (opsSym (Lmpd (Lsyl word_splitNat (Lsyl indNatCv anrl)) (eord (La1i Lid) (!! opsElim c (exp (lwA_quoGap (anwll na) (anwll nm) (anwll nb) (Lsyl indNatCv anrl) (anwll la) (mEqTrd (anwl ,red) (Lsyl Taddeq1 (Lsyl Tmuleq1 anrr)))))))))) anrr)))))))
 		(theorem F lwA_quoW
 			((G wff) (M A B K L class) (nm #"G -> pNat M") (na #"G -> pNat A") (nb #"G -> pNat B")
 				(nk #"G -> pNat K") (nl #"G -> pNat L") (la #"G -> paLT A M") (lb #"G -> paLT B M")
@@ -133,13 +132,13 @@
 			((G wff) (J Q K R class) (nj #"G -> pNat J") (nq #"G -> pNat Q") (nk #"G -> pNat K")
 				(nr #"G -> pNat R") (lr #"G -> paLT R lw_five") (lt #"G -> paLT (lw_idx J Q) (lw_idx K R)"))
 			#"G -> paLT J (ms K)"
-			(let* ((nA '(sylc pAddNat (sylc pMulNat nj (La1i lw_fiveNat)) nq)))
-				(fresh
-					`(Lmpd (sylc word_compare nj (Lsyl pSuccNat nk))
-						(eord
-							(exp
-								(!! opsUse d anr (sylc absurd (Lsyl ordIrrefl (anwll ,nA)) (lwA_syl3 wrW_ltLe (anwll ,nA) (lwA_syl3 ordTrans (anwll ,nA) (anwll lt) (mpbird (Lsyl ordLtCongR (DmulS1 (anwll nk) (La1i lw_fiveNat))) (lwA_syl3 wrW_ltAddL (anwll nr) (sylc pMulNat (anwll nk) (La1i lw_fiveNat)) (anwll lr)))) (word_leI (sylc pAddNat (sylc pMulNat (Lsyl indNatCv anrl) (La1i lw_fiveNat)) (anwll nq)) (lwA_mulGap (Lsyl pSuccNat (anwll nk)) (Lsyl indNatCv anrl) (anwll nq) anrr))))))
-							idd)))))
+			(mm1-proof
+				(let* ((nA '(sylc pAddNat (sylc pMulNat nj (La1i lw_fiveNat)) nq)))
+					(fresh
+						`(Lmpd (sylc word_compare nj (Lsyl pSuccNat nk))
+							(eord
+								(exp (!! opsUse d anr (sylc absurd (Lsyl ordIrrefl (anwll ,nA)) (lwA_syl3 wrW_ltLe (anwll ,nA) (lwA_syl3 ordTrans (anwll ,nA) (anwll lt) (mpbird (Lsyl ordLtCongR (DmulS1 (anwll nk) (La1i lw_fiveNat))) (lwA_syl3 wrW_ltAddL (anwll nr) (sylc pMulNat (anwll nk) (La1i lw_fiveNat)) (anwll lr)))) (word_leI (sylc pAddNat (sylc pMulNat (Lsyl indNatCv anrl) (La1i lw_fiveNat)) (anwll nq)) (lwA_mulGap (Lsyl pSuccNat (anwll nk)) (Lsyl indNatCv anrl) (anwll nq) anrr))))))
+								idd))))))
 		(theorem F lwA_segOf
 			((G wff) (L J Q class) (nj #"G -> pNat J") (nq #"G -> pNat Q") (lq #"G -> paLT Q lw_five")
 				(lt #"G -> paLT (lw_idx J Q) (lw_N L)"))
@@ -159,12 +158,11 @@
 				(mpbird (Lsyl word_ltCongL anrr) (Lsyl anr anll))))
 		(theorem F lw_segBound ((L J Q class))
 			#"lw_seg L J Q -> pNat (lw_idx J Q) /\ paLT (lw_idx J Q) (lw_N L)"
-			(let* ((nA '(sylc pAddNat (sylc pMulNat anll (La1i lw_fiveNat)) anrl)))
-				(fresh
-					`(eori
-						(!! opsUse d anlr
-							(iand (anwl (sylc lw_idxNat anll anrl))
-								(lwA_syl3 wrW_ltLe (anwl ,nA) (anwl (mpbird (Lsyl ordLtCongR (DmulS1 anll (La1i lw_fiveNat))) (lwA_syl3 wrW_ltAddL anrl (sylc pMulNat anll (La1i lw_fiveNat)) anrr))) (word_leI (sylc pAddNat (sylc pMulNat (Lsyl indNatCv anrl) (La1i lw_fiveNat)) (La1i (gd1 tu1))) (lwA_mulGap (Lsyl pSuccNat (anwl anll)) (Lsyl indNatCv anrl) (La1i (gd1 tu1)) anrr)))))
-						(iand (sylc lw_idxNat (mpbird (Lsyl bNatCong anl) (La1i lwA_lenNat)) anrl)
-							(mpbird (Lsyl word_ltCongL (Lsyl Taddeq1 (Lsyl Tmuleq1 anl)))
-								(lwA_syl3 wrW_ltAddL anrl (sylc pMulNat (La1i lwA_lenNat) (La1i lw_fiveNat)) anrr)))))))))
+			(mm1-proof
+				(let* ((nA '(sylc pAddNat (sylc pMulNat anll (La1i lw_fiveNat)) anrl)))
+					(fresh
+						`(eori
+							(!! opsUse d anlr
+								(iand (anwl (sylc lw_idxNat anll anrl)) (lwA_syl3 wrW_ltLe (anwl ,nA) (anwl (mpbird (Lsyl ordLtCongR (DmulS1 anll (La1i lw_fiveNat))) (lwA_syl3 wrW_ltAddL anrl (sylc pMulNat anll (La1i lw_fiveNat)) anrr))) (word_leI (sylc pAddNat (sylc pMulNat (Lsyl indNatCv anrl) (La1i lw_fiveNat)) (La1i (gd1 tu1))) (lwA_mulGap (Lsyl pSuccNat (anwl anll)) (Lsyl indNatCv anrl) (La1i (gd1 tu1)) anrr)))))
+							(iand (sylc lw_idxNat (mpbird (Lsyl bNatCong anl) (La1i lwA_lenNat)) anrl)
+								(mpbird (Lsyl word_ltCongL (Lsyl Taddeq1 (Lsyl Tmuleq1 anl))) (lwA_syl3 wrW_ltAddL anrl (sylc pMulNat (La1i lwA_lenNat) (La1i lw_fiveNat)) anrr))))))))))

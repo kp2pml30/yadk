@@ -77,24 +77,24 @@
 		# A fold value <n, o> from <e, e> pins down wr_off T n
 		(theorem F wrOff_val ((T K class) (bound z e n v o set))
 			#"((zEmpty e /\ zOp e e z) /\ (finiteNat n /\ n = K)) /\ ((finiteNat o /\ foldVal z (wr_offStep T) n v) /\ zOp n o v) -> wr_off T K = o"
-			(let*
-				((ee '(sylc zEmptyUnique (anwr (Lsyl anl anll)) (anwl (Lsyl anl anll))))
-					(zz
-						`(sylc opUnique (mpbid (bitrd (Lsyl fOpL ,ee) (Lsyl fOpR ,ee)) (anwr (Lsyl anr anll)))
-							(anwl (Lsyl anr anll))))
-					(nn '(opsSame (anwr (Lsyl anl anlr)) (anwl (Lsyl anr anlr)) (La1i mEqId)))
-					(fv `(mpbid (bitrd (Lsyl wrOff_foldZ ,zz) (Lsyl foldL ,nn)) (anwr (Lsyl anr anlr))))
-					(vv
-						`(Lmpd (anwl (Lsyl anlr anr))
-							(Lmpd ,fv (Lsyl (foldFunction wrOff_fun) (anwl (Lsyl anl anlr))))))
-					(on `(mpbid (bitrd (Lsyl fOpL ,nn) (Lsyl opOut ,vv)) (anwr (Lsyl anl anr))))
-					(oo `(anrd (sylc opInject ,on (anwl (Lsyl anr anr))))))
-				(fresh
-					`(!! iald i
-						(syl6bbr mMember
-							(ibid
-								(syl5 (bi1i (!! mBeta x (!! exeqd z2 (!! exeqd e2 (!! exeqd n2 (!! exeqd v2 (!! exeqd o2 (aneq2d (aneq2d elemEq))))))))) (Lcom12 (!! eex z2 (!! eex e2 (!! eex n2 (!! eex v2 (!! eex o2 (Lcom12 (exp (mpbid (Lsyl memREq ,oo) (anwr (Lsyl anr anr))))))))))))
-								(syl6 (bi2i (!! mBeta x (!! exeqd z (!! exeqd e (!! exeqd n (!! exeqd v (!! exeqd o (aneq2d (aneq2d elemEq))))))))) (exp (Lsyl (!! iex z) (Lsyl (!! iex e) (Lsyl (!! iex n) (Lsyl (!! iex v) (Lsyl (!! iex o) (iand (iand (anwl anll) (iand (anwl (Lsyl anr anlr)) (anwl (Lsyl anlr anr)))) (iand (anwl (Lsyl anr anr)) anr)))))))))))))))
+			(mm1-proof
+				(let*
+					((ee '(sylc zEmptyUnique (anwr (Lsyl anl anll)) (anwl (Lsyl anl anll))))
+						(zz
+							`(sylc opUnique
+								(mpbid (bitrd (Lsyl fOpL ,ee) (Lsyl fOpR ,ee)) (anwr (Lsyl anr anll)))
+								(anwl (Lsyl anr anll))))
+						(nn '(opsSame (anwr (Lsyl anl anlr)) (anwl (Lsyl anr anlr)) (La1i mEqId)))
+						(fv `(mpbid (bitrd (Lsyl wrOff_foldZ ,zz) (Lsyl foldL ,nn)) (anwr (Lsyl anr anlr))))
+						(vv
+							`(Lmpd (anwl (Lsyl anlr anr))
+								(Lmpd ,fv (Lsyl (foldFunction wrOff_fun) (anwl (Lsyl anl anlr))))))
+						(on `(mpbid (bitrd (Lsyl fOpL ,nn) (Lsyl opOut ,vv)) (anwr (Lsyl anl anr))))
+						(oo `(anrd (sylc opInject ,on (anwl (Lsyl anr anr))))))
+					(fresh
+						`(!! iald i
+							(syl6bbr mMember
+								(ibid (syl5 (bi1i (!! mBeta x (!! exeqd z2 (!! exeqd e2 (!! exeqd n2 (!! exeqd v2 (!! exeqd o2 (aneq2d (aneq2d elemEq))))))))) (Lcom12 (!! eex z2 (!! eex e2 (!! eex n2 (!! eex v2 (!! eex o2 (Lcom12 (exp (mpbid (Lsyl memREq ,oo) (anwr (Lsyl anr anr)))))))))))) (syl6 (bi2i (!! mBeta x (!! exeqd z (!! exeqd e (!! exeqd n (!! exeqd v (!! exeqd o (aneq2d (aneq2d elemEq))))))))) (exp (Lsyl (!! iex z) (Lsyl (!! iex e) (Lsyl (!! iex n) (Lsyl (!! iex v) (Lsyl (!! iex o) (iand (iand (anwl anll) (iand (anwl (Lsyl anr anlr)) (anwl (Lsyl anlr anr)))) (iand (anwl (Lsyl anr anr)) anr))))))))))))))))
 		# Every finite n has a fold value <n, o> with o finite
 		(def F local wrOff_reach ((z set) (T class) (n set) (dummy o v set)) wff
 			#"E. v E. o ((finiteNat o /\ foldVal z (wr_offStep T) n v) /\ zOp n o v)")
@@ -103,12 +103,12 @@
 			(fresh '(!! mBeta x @ !! exeqd v @ !! exeqd o @ aneqd (aneq2d foldL) fOpL)))
 		(theorem F wrOff_reachBase ((T class) (z e set) (bound a set))
 			#"(zOp e e z /\ zEmpty e) /\ zEmpty a -> wrOff_reach z T a"
-			(let* ((ze '(anwr (anwr anlr))) (za '(anwr (anwr anr))))
-				(fresh
-					`(!! put v
-						(exp
-							(!! put o
-								(exp (iand (iand (Lsyl finiteZero (mpbird (Lsyl emptyEq anl) ,ze)) (mpbird (Lsyl foldR anrl) (Lsyl foldZero ,za))) (mpbird (bitrd (Lsyl fOpL (sylc zEmptyUnique ,za ,ze)) (bitrd (Lsyl fOpR anl) (Lsyl opOut anrl))) (anwr (anwr anll)))))))))))
+			(mm1-proof
+				(let* ((ze '(anwr (anwr anlr))) (za '(anwr (anwr anr))))
+					(fresh
+						`(!! put v
+							(exp
+								(!! put o (exp (iand (iand (Lsyl finiteZero (mpbird (Lsyl emptyEq anl) ,ze)) (mpbird (Lsyl foldR anrl) (Lsyl foldZero ,za))) (mpbird (bitrd (Lsyl fOpL (sylc zEmptyUnique ,za ,ze)) (bitrd (Lsyl fOpR anl) (Lsyl opOut anrl))) (anwr (anwr anll))))))))))))
 		(def F local wrOff_after ((z set) (T class) (m o n set) (dummy p w set)) wff
 			#"E. w E. p (((finiteNat p /\ foldVal z (wr_offStep T) m w) /\ zOp m p w) /\ p = pAdd o (wr_insLen T n))")
 		(theorem F wrOff_next ((T class) (z set) (bound n m v o set))
@@ -150,15 +150,15 @@
 				mEqTrd (anwr anrr) @ sylc pAddEq (opsSym @ Lsyl wrOff_val anl)
 				(Lsyl wrOff_lenCong @ Lsyl anr @ Lsyl anlr anl)))
 		(theorem F pub wr_offZero ((T class)) #"wr_off T mz = mz"
-			(let*
-				((vz '(mpbid (Lsyl foldZeroEq anlr) (Lsyl anlr anr)))
-					(oe `(anrd (sylc opInject (mpbid (Lsyl opOut ,vz) (Lsyl anr anr)) anllr))))
-				(fresh
-					`(!! eex e
-						(!! opsUse z (La1i (! orderedPairExists e e z))
-							(!! opsUseZero n
-								(!! wrOff_useTwo v o (sylc wrOff_exist (iand anlr anll) (Lsyl finiteZero anr)) (mEqTrd (Lsyl wrOff_val (iand (iand (iand an3l anllr) (iand (Lsyl finiteZero anlr) (Lsyl mZeroBridge anlr))) anr)) (Lsyl mZeroBridge (mpbird (Lsyl emptyEq ,oe) an3l))))))
-						emptySet))))
+			(mm1-proof
+				(let*
+					((vz '(mpbid (Lsyl foldZeroEq anlr) (Lsyl anlr anr)))
+						(oe `(anrd (sylc opInject (mpbid (Lsyl opOut ,vz) (Lsyl anr anr)) anllr))))
+					(fresh
+						`(!! eex e
+							(!! opsUse z (La1i (! orderedPairExists e e z))
+								(!! opsUseZero n (!! wrOff_useTwo v o (sylc wrOff_exist (iand anlr anll) (Lsyl finiteZero anr)) (mEqTrd (Lsyl wrOff_val (iand (iand (iand an3l anllr) (iand (Lsyl finiteZero anlr) (Lsyl mZeroBridge anlr))) anr)) (Lsyl mZeroBridge (mpbird (Lsyl emptyEq ,oe) an3l))))))
+							emptySet)))))
 		(theorem F pub wr_offSucc ((T K class))
 			#"pNat K -> wr_off T (ms K) = pAdd (wr_off T K) (wr_insLen T K)"
 			(fresh

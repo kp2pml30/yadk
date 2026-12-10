@@ -88,16 +88,17 @@
 					(bicomd (Lsyl bSingleAt anr)))))
 		(theorem F wr_divmod ((X class))
 			#"pNat X -> (pNat (wr_lo X) /\ paLT (wr_lo X) word_mod8) /\ (pNat (wr_hi X) /\ x_digit (wr_lo X) (wr_hi X) = X)"
-			(let*
-				((qn '(Lsyl bNatCv anrl))
-					(eq
-						`(mEqTrd (Daddcom (Lsyl (Lsyl anl wrLe_lo) anl) (wrLe_radix ,qn))
-							(mEqTrd (Lsyl Taddeq1 (Dmulcom (La1i word_mod8Nat) ,qn)) anrr)))
-					(hq `(Lsyl wrLe_hiEq (iand anl (iand ,qn ,eq)))))
-				(fresh
-					`(iand (iand (Lsyl anl wrLe_lo) (Lsyl anl (Lsyl anr wrLe_lo)))
-						(!! opsUse q (Lsyl anr (Lsyl anr wrLe_lo))
-							(iand (mpbird (Lsyl bNatCong ,hq) ,qn) (mEqTrd (Lsyl Taddeq2 (Tmuleq2d ,hq)) ,eq)))))))
+			(mm1-proof
+				(let*
+					((qn '(Lsyl bNatCv anrl))
+						(eq
+							`(mEqTrd (Daddcom (Lsyl (Lsyl anl wrLe_lo) anl) (wrLe_radix ,qn))
+								(mEqTrd (Lsyl Taddeq1 (Dmulcom (La1i word_mod8Nat) ,qn)) anrr)))
+						(hq `(Lsyl wrLe_hiEq (iand anl (iand ,qn ,eq)))))
+					(fresh
+						`(iand (iand (Lsyl anl wrLe_lo) (Lsyl anl (Lsyl anr wrLe_lo)))
+							(!! opsUse q (Lsyl anr (Lsyl anr wrLe_lo))
+								(iand (mpbird (Lsyl bNatCong ,hq) ,qn) (mEqTrd (Lsyl Taddeq2 (Tmuleq2d ,hq)) ,eq))))))))
 		(theorem F wr_divmodEq ((X R Q class))
 			#"pNat R -> paLT R word_mod8 -> pNat Q -> x_digit R Q = X -> wr_lo X = R /\ wr_hi X = Q"
 			(let*

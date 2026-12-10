@@ -4,7 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (base R0.2b basis set) F) R0.2b/basis/set:))
-	(export F foldl)
+	(export F foldl foldl%m)
 	(begin
 		(define F (unit "R0.2b/library/logic.mm1"))
 		(import-unit F R0.2b/basis/set:F)
@@ -13,6 +13,10 @@
 		# refine-extra-args: an MM1 tactic, ported by hand in (core mm1)
 		(set-option F extra-args refine-extra-args)
 		(define (foldl l z s) (if (null? l) z (foldl (cdr l) (s z (car l)) s)))
+		(define (foldl%m l z s)
+			(mm1-lazy
+				(if (null? l) (tac-return z)
+					(tac-bind (mm1-call s z (car l)) (lambda (%v1) (foldl%m (cdr l) %v1 s))))))
 		(theorem F La1i ((a b wff) (h #"b")) #"a -> b"
 			'(ax_1 h))
 		(theorem F La2i ((a b c wff) (h #"a -> b -> c")) #"(a -> b) -> (a -> c)"

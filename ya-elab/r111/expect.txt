@@ -24,9 +24,9 @@ file encoding/dispatch.mm1 lines-in 46 lines-out 107 defs 1 theorems 15 lisp-def
 file encoding/empty.mm1 lines-in 24 lines-out 41 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
 file concrete/concrete.mm1 lines-in 75 lines-out 189 defs 12 theorems 30 lisp-defs 0 source 30 explicit 0 frozen-proof 0
 file order/pred.mm1 lines-in 22 lines-out 64 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
-file laws/laws.mm1 lines-in 65 lines-out 128 defs 0 theorems 24 lisp-defs 2 source 24 explicit 0 frozen-proof 0
+file laws/laws.mm1 lines-in 65 lines-out 132 defs 0 theorems 24 lisp-defs 2 source 24 explicit 0 frozen-proof 0
 file powproof/proof.mm1 lines-in 70 lines-out 99 defs 2 theorems 19 lisp-defs 0 source 19 explicit 0 frozen-proof 0
-file model.mm1 lines-in 15 lines-out 27 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file model.mm1 lines-in 15 lines-out 28 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
 construct 83 @ as the nested list
 construct 1137 @ kept for refine
 construct 1 builtin *
@@ -42,16 +42,17 @@ construct 3 builtin tl
 construct 19 def
 construct 358 def declaration
 construct 5 do block
+construct 1 effectful function
 construct 2 fn
 construct 1 formula in a quote
 construct 14 if
 construct 38 import of an own file
 construct 8 import of another transpiled tree
-construct 2 lisp global of a transpiled file anlN
-construct 1 lisp global of a transpiled file app2
+construct 3 lisp global of a transpiled file anlN
+construct 2 lisp global of a transpiled file app2
 construct 1 lisp global of a transpiled file arm2pf
 construct 3 lisp global of a transpiled file conjL
-construct 20 lisp global of a transpiled file ealN
+construct 21 lisp global of a transpiled file ealN
 construct 7 lisp global of a transpiled file ek
 construct 2 lisp global of a transpiled file foldl
 construct 1 lisp global of a transpiled file h5
@@ -64,16 +65,17 @@ construct 4 lisp global of a transpiled file one-w
 construct 85 lisp global of a transpiled file pj
 construct 31 lisp global of a transpiled file pjL
 construct 2 lisp global of a transpiled file rdk
-construct 1 lisp global of a transpiled file word_gen
+construct 3 lisp global of a transpiled file word_gen
 construct 14 lisp global of a transpiled file word_law
 construct 1 mutually recursive defs as 1 letrec
-construct 348 ported lisp global fresh
+construct 349 ported lisp global fresh
+construct 14 proof running effects
 construct 21 quasiquote
 construct 725 quote
 construct 655 theorem declaration
 construct 135 unquote
 construct 18 {x op y} infix
-total files 29 lines-in 1891 lines-out 3327 defs 358 theorems 655 lisp-defs 18 source 655 explicit 0 frozen-proof 0
+total files 29 lines-in 1891 lines-out 3332 defs 358 theorems 655 lisp-defs 18 source 655 explicit 0 frozen-proof 0
 r111-model.scm: 1540 theorems elaborated and replay-checked, 0 errors; proves the first 610 of 610 declarations of ../work/R1.1.1/model.mm0
 statements power.mm1 5 of 5 equal
 statements widths.mm1 291 of 291 equal

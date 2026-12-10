@@ -24,9 +24,9 @@ file R1.1.1/encoding/dispatch.mm1 lines-in 46 lines-out 107 defs 1 theorems 15 l
 file R1.1.1/encoding/empty.mm1 lines-in 24 lines-out 41 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
 file R1.1.1/concrete/concrete.mm1 lines-in 75 lines-out 189 defs 12 theorems 30 lisp-defs 0 source 30 explicit 0 frozen-proof 0
 file R1.1.1/order/pred.mm1 lines-in 22 lines-out 64 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
-file R1.1.1/laws/laws.mm1 lines-in 65 lines-out 128 defs 0 theorems 24 lisp-defs 2 source 24 explicit 0 frozen-proof 0
+file R1.1.1/laws/laws.mm1 lines-in 65 lines-out 132 defs 0 theorems 24 lisp-defs 2 source 24 explicit 0 frozen-proof 0
 file R1.1.1/powproof/proof.mm1 lines-in 70 lines-out 99 defs 2 theorems 19 lisp-defs 0 source 19 explicit 0 frozen-proof 0
-file R1.1.1/model.mm1 lines-in 15 lines-out 27 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R1.1.1/model.mm1 lines-in 15 lines-out 28 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
 file R1.2.1/bytes/seq.mm1 lines-in 14 lines-out 19 defs 6 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 file R2.1.1/sequence.mm1 lines-in 52 lines-out 101 defs 3 theorems 19 lisp-defs 0 source 19 explicit 0 frozen-proof 0
 file R2.1.1/address.mm1 lines-in 14 lines-out 23 defs 3 theorems 4 lisp-defs 0 source 4 explicit 0 frozen-proof 0
@@ -39,7 +39,7 @@ file R1.2.1/bytes/slice.mm1 lines-in 21 lines-out 69 defs 0 theorems 7 lisp-defs
 file R1.2.1/literals/one.mm1 lines-in 23 lines-out 50 defs 0 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
 file R1.2.1/bytes/closure.mm1 lines-in 36 lines-out 128 defs 0 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
 file R1.2.1/literals/helpers.mm1 lines-in 27 lines-out 73 defs 1 theorems 12 lisp-defs 0 source 12 explicit 0 frozen-proof 0
-file R3.3.1/writer/divmod.mm1 lines-in 86 lines-out 129 defs 2 theorems 16 lisp-defs 0 source 16 explicit 0 frozen-proof 0
+file R3.3.1/writer/divmod.mm1 lines-in 86 lines-out 130 defs 2 theorems 16 lisp-defs 0 source 16 explicit 0 frozen-proof 0
 file R3.3.1/writer/le.mm1 lines-in 60 lines-out 115 defs 1 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
 file R3.3.1/writer/list.mm1 lines-in 154 lines-out 196 defs 10 theorems 31 lisp-defs 0 source 31 explicit 0 frozen-proof 0
 file R3.3.1/writer/code.mm1 lines-in 172 lines-out 330 defs 9 theorems 52 lisp-defs 0 source 52 explicit 0 frozen-proof 0
@@ -64,17 +64,18 @@ construct 3 builtin tl
 construct 21 def
 construct 453 def declaration
 construct 7 do block
+construct 1 effectful function
 construct 8 fn
 construct 1 formula in a quote
 construct 15 if
 construct 73 import of an own file
 construct 8 import of another transpiled tree
 construct 20 let
-construct 2 lisp global of a transpiled file anlN
-construct 1 lisp global of a transpiled file app2
+construct 3 lisp global of a transpiled file anlN
+construct 2 lisp global of a transpiled file app2
 construct 1 lisp global of a transpiled file arm2pf
 construct 3 lisp global of a transpiled file conjL
-construct 20 lisp global of a transpiled file ealN
+construct 21 lisp global of a transpiled file ealN
 construct 7 lisp global of a transpiled file ek
 construct 2 lisp global of a transpiled file foldl
 construct 1 lisp global of a transpiled file h5
@@ -87,18 +88,19 @@ construct 4 lisp global of a transpiled file one-w
 construct 85 lisp global of a transpiled file pj
 construct 31 lisp global of a transpiled file pjL
 construct 2 lisp global of a transpiled file rdk
-construct 1 lisp global of a transpiled file word_gen
+construct 3 lisp global of a transpiled file word_gen
 construct 14 lisp global of a transpiled file word_law
-construct 1 lisp global of a transpiled file wrW_growN
+construct 2 lisp global of a transpiled file wrW_growN
 construct 10 lisp global of a transpiled file wrW_step
 construct 1 mutually recursive defs as 1 letrec
-construct 500 ported lisp global fresh
+construct 501 ported lisp global fresh
+construct 18 proof running effects
 construct 49 quasiquote
 construct 2701 quote
 construct 2514 theorem declaration
 construct 240 unquote
 construct 20 {x op y} infix
-total files 51 lines-in 4617 lines-out 12057 defs 453 theorems 2514 lisp-defs 20 source 2514 explicit 0 frozen-proof 0
+total files 51 lines-in 4617 lines-out 12063 defs 453 theorems 2514 lisp-defs 20 source 2514 explicit 0 frozen-proof 0
 top.scm: 3399 theorems elaborated and replay-checked, 0 errors; proves the first 756 of 756 declarations of ../R3.3.1.tree/R3.3.1/r331.mm0
 statements R1.1.1/power.mm1 5 of 5 equal
 statements R1.1.1/widths.mm1 291 of 291 equal
