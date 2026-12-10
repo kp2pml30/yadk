@@ -130,6 +130,33 @@ expect-run() {
 	[[ $got == "$2" ]] || fail "$1: expected:" "$2" "got:" "$got"
 }
 
+# an import in a library's body: the library loads from source, as its key does not cover it
+library i1 '' 'iv' '(define iv 1)'
+library ib '' 'bv' '
+      (import (t i1))
+      (define bv iv)'
+program body '(t ib)' -- bv
+expect-run body $'load ib\nload i1\n1'
+expect-run body $'load ib\n1'
+library i1 '' 'iv' '(define iv 2)'
+expect-run body $'load ib\nload i1\n2'
+# also when what it imports there is loaded already: it is not copied
+library tag '' 'tag' '(define tag (list (quote tag)))'
+library it '' 'tagged' '
+      (import (t tag))
+      (define tagged tag)'
+program body-eq '(t tag)' '(t it)' -- '(eq? tag tagged)'
+expect-run body-eq $'load tag\nload it\n#true'
+expect-run body-eq $'load it\n#true'
+# a library defined in a library's body: neither is cached
+library in '' 'outer' '
+      (define-library (t nested) (import (owl toplevel)) (export inner) (begin (define inner 3)))
+      (import (t nested))
+      (define outer inner)'
+program nested '(t in)' -- outer
+expect-run nested $'load in\n3'
+expect-run nested $'load in\n3'
+
 # the loader's state is not in a library body's environment, nor in its *toplevel*
 library state '(owl ff)' 'n' '
       (define n (ff-fold (λ (n k v) (if (and (symbol? k) (not (memq k (quote (*libraries* *library-keys*))))) n (+ n 1))) 0 *toplevel*))'

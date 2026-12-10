@@ -80,9 +80,11 @@ is run unchecked.
       # - the loaded libraries, ((name . env | 'loading) ...)
       # - their cache keys, ((name . hash32 | 'image) ...): of a library loaded by the cache, else
       #   'image for one of the image
+      # - while a library is compiled to be cached, (resolved . defined), the names of the
+      #   libraries its compilation resolved and defined, else #false
       (define state-key 0)
 
-      (define empty-state (tuple #n #n))
+      (define empty-state (tuple #n #n #false))
 
       (define (state env)
          (env-get env state-key empty-state))
@@ -92,6 +94,7 @@ is run unchecked.
 
       (define (loaded-libraries env) (ref (state env) 1))
       (define (library-keys env) (ref (state env) 2))
+      (define (trace env) (ref (state env) 3))
 
       (define (with-libraries env libs)
          (state-set env 1 libs))
@@ -101,7 +104,7 @@ is run unchecked.
          (env-set env state-key (state from)))
 
       (define (with-image-libraries env libs)
-         (env-set env state-key (tuple libs (map (λ (lib) (cons (car lib) 'image)) libs))))
+         (env-set env state-key (tuple libs (map (λ (lib) (cons (car lib) 'image)) libs) #false)))
 
       # load-exps is defined last, so it is carried along with the settings
       (define (make-loader kernel features root cache)
@@ -341,6 +344,14 @@ is run unchecked.
       (define (keyed env name key)
          (state-set env 2 (cons (cons name key) (library-keys env))))
 
+      # env, with what a compilation being traced resolved, or defined, the library name
+      (define (traced env name defined?)
+         (let ((trace (trace env)))
+            (cond
+               ((not trace) env)
+               (defined? (state-set env 3 (cons (car trace) (cons name (cdr trace)))))
+               (else (state-set env 3 (cons (cons name (car trace)) (cdr trace)))))))
+
       # a file of just the definition of library name, with no cond-expand
       (define (cacheable? name exps)
          (and (pair? exps) (null? (cdr exps))
@@ -369,7 +380,8 @@ is run unchecked.
             (let ((dep (import-base libs iset)))
                (cons dep (alget keys dep #false)))))
 
-      # → 'ok env | 'error reason: the library from the cache, else from source and then cached;
+      # → 'ok env | 'error reason: the library from the cache, else from source, then cached when
+      # its compilation resolved only the libraries its import sets name and defined only it;
       # (import env sets) → (ok value env) | (fail reason) loads its imports first
       (define (load-cached ld env name bytes exps load import)
          (lets ((sets (import-sets (cddar exps)))
@@ -386,12 +398,16 @@ is run unchecked.
                                (blob (read-file-chunks path))
                                (lib (if blob (fasl-decode-with blob roots miss) miss)))
                            (if (eq? lib miss)
-                              (success (load ld (file-env ld env) exps)
+                              (success (load ld (file-env ld (state-set env 3 (cons #n #n))) exps)
                                  ((ok value file-env)
-                                    (let ((lib (alget (loaded-libraries file-env) name #f)))
-                                       (let ((blob (fasl-encode-with lib roots)))
-                                          (if blob (write-file-atomic path blob))
-                                          (values 'ok (keyed (with-state-of env file-env) name key)))))
+                                    (lets ((lib (alget (loaded-libraries file-env) name #f))
+                                           (seen (trace file-env))
+                                           (env (state-set (with-state-of env file-env) 3 (trace env))))
+                                       (if (and lib (equal? (cdr seen) (list name)) (every (λ (resolved) (assoc resolved deps)) (car seen)))
+                                          (let ((blob (fasl-encode-with lib roots)))
+                                             (if blob (write-file-atomic path blob))
+                                             (values 'ok (keyed env name key)))
+                                          (values 'ok env))))
                                  ((fail why)
                                     (values 'error why)))
                               (values 'ok
@@ -440,7 +456,7 @@ is run unchecked.
                            (else
                               (ret (fail (list "I didn't have or find library" (any->string lib))))))))
                   ((eq? status 'ok)
-                     (env-fold env-put-raw env lib)) # <- TODO env op, should be in (owl env)
+                     (traced (env-fold env-put-raw env lib) (import-base (loaded-libraries env) iset) #false)) # <- TODO env op, should be in (owl env)
                   ((eq? status 'circular)
                      (ret (fail (list "Circular dependency causing reload of" (bytes->string (render lib #n))))))
                   ((eq? status 'error)
@@ -528,11 +544,13 @@ is run unchecked.
             (success (load-library ld terms lib-env fail load)
                ((ok library lib-env)
                   (ok "library"
-                     (with-libraries (with-state-of env lib-env)
-                        (cons (cons name library)
-                           (remove # drop the loading tag for this library
-                              (B (C equal? name) car)
-                              (loaded-libraries lib-env)))))) # <- lib-env may also have just loaded dependency libs
+                     (traced
+                        (with-libraries (with-state-of env lib-env)
+                           (cons (cons name library)
+                              (remove # drop the loading tag for this library
+                                 (B (C equal? name) car)
+                                 (loaded-libraries lib-env)))) # <- lib-env may also have just loaded dependency libs
+                        name #true)))
                ((fail why)
                   (fail
                      (list "Library" name "failed to load because" why))))))
