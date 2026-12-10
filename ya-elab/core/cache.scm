@@ -41,7 +41,7 @@
 				(let loop ((i i))
 					(cond
 						((> (+ i m) n) #f)
-						((equal? (substring s i (+ i m)) p) i)
+						((let match ((j 0)) (or (= j m) (and (eq? (string-ref s (+ i j)) (string-ref p j)) (match (+ j 1))))) i)
 						(else (loop (+ i 1)))))))
 
 		(define (join sep xs)
@@ -54,15 +54,46 @@
 		# the heads of declaration forms, which a hit replaces
 		(define decl-heads '("theorem" "def" "term" "sort" "axiom" "delimiter" "prefix" "infixl" "infixr" "coercion" "notation"))
 
-		# a line that starts a form of the library's body: its head and whether F is its first
-		# argument, else #false
-		(define (form-head l)
-			(and (string-prefix? "\t\t(" l) (> (string-length l) 3)
-				(let* ((ws (split-char (substring l 3 (string-length l)) #\space)))
+		# --A library's text, as bytes: a line is its range (START . END) of them, END before its newline
+
+		(define (bytes-of s) (string->bytes s))
+
+		(define (text-bytes s) (list->bytevector (string->bytes s)))
+
+		(define newline-bytes (text-bytes "\n"))
+
+		# the lines of bv, with no last empty line
+		(define (bv-lines bv)
+			(let ((n (bytevector-length bv)))
+				(let loop ((i 0) (start 0) (out '()))
+					(cond
+						((= i n) (reverse (if (< start n) (cons (cons start n) out) out)))
+						((eq? (bytevector-u8-ref bv i) 10) (loop (+ i 1) (+ i 1) (cons (cons start i) out)))
+						(else (loop (+ i 1) start out))))))
+
+		# the text of line r, empty when it is not UTF-8, as no text the checks look for is
+		(define (line-string bv r) (bytes->string (bytevector->list (bytevector-copy bv (car r) (cdr r))) ""))
+
+		# whether line r of bv starts with the bytes p
+		(define (line-prefix? bv r p)
+			(let loop ((i (car r)) (p p))
+				(cond
+					((null? p) #t)
+					((>= i (cdr r)) #f)
+					((eq? (bytevector-u8-ref bv i) (car p)) (loop (+ i 1) (cdr p)))
+					(else #f))))
+
+		(define (line-byte bv r k) (let ((i (+ (car r) k))) (and (< i (cdr r)) (bytevector-u8-ref bv i))))
+
+		# a line that starts a form of the library's body: 2 tabs and not a third
+		(define (form-start? bv r) (and (eq? (line-byte bv r 0) 9) (eq? (line-byte bv r 1) 9) (line-byte bv r 2) (not (eq? (line-byte bv r 2) 9))))
+
+		# a form's head and whether F is its first argument, or #false when it is not a list
+		(define (form-head bv r)
+			(and (eq? (line-byte bv r 2) 40)
+				(let ((ws (split-char (line-string bv (cons (+ (car r) 3) (min (cdr r) (+ (car r) 83)))) #\space)))
 					(cons (car ws)
 						(and (pair? (cdr ws)) (or (equal? (cadr ws) "F") (string-prefix? "F)" (cadr ws))))))))
-
-		(define (form-start? l) (and (string-prefix? "\t\t" l) (> (string-length l) 2) (not (eq? (string-ref l 2) #\tab))))
 
 		# the texts in s between a ( and the next ) with no ( between, in order
 		(define (groups s)
@@ -74,14 +105,15 @@
 					(cur (loop (cdr cs) (cons (car cs) cur) out))
 					(else (loop (cdr cs) #f out)))))
 
-		# a library file: (PATH LINES HEADER-END UNIT NAMES FROZEN). LINES has no last empty line,
-		# HEADER-END is the line of (export, NAMES the (NAME ...) groups of the lines before it as
-		# (NAME . F-ONLY), F-ONLY when every 1 is (only (NAME) F), UNIT the line of (define F (unit
-		# "NAME")) or #false
-		(define (parse path text)
-			(let* ((lines (split-char text #\newline))
-					(lines (if (and (pair? lines) (equal? (last lines #f) "")) (take lines (- (length lines) 1)) lines))
-					(header (let loop ((ls lines) (i 0)) (cond ((null? ls) i) ((string-prefix? "\t(export" (car ls)) i) (else (loop (cdr ls) (+ i 1))))))
+		# a library's text bv: (BV LINES HEADER-END UNIT NAMES FROZEN HEADER UNIT-TEXT F-IMPORTS).
+		# HEADER-END is the index of the line of (export, HEADER the lines before it as text, NAMES the
+		# (NAME ...) groups of HEADER as (NAME . F-ONLY), F-ONLY when every 1 is (only (NAME) F), UNIT
+		# the line of (define F (unit "NAME")) or #false, F-IMPORTS (NAME . IMPORT) for each (only (NAME)
+		# F), IMPORT as HEADER has it, with no closing ) of the import list
+		(define (parse bv)
+			(let* ((lines (bv-lines bv))
+					(header (let loop ((ls lines) (i 0)) (cond ((null? ls) i) ((line-prefix? bv (car ls) (bytes-of "\t(export")) i) (else (loop (cdr ls) (+ i 1))))))
+					(hdr (map (λ (r) (line-string bv r)) (take lines header)))
 					(names
 						(fold
 							(λ (acc l)
@@ -92,78 +124,94 @@
 												(map (λ (x) (if (eq? x old) (cons g (and f (cdr old))) x)) acc)
 												(append acc (list (cons g f))))))
 									acc (groups l)))
-							'() (take lines header)))
+							'() hdr))
 					(unit (find
-							(λ (l)
-								(and (string-prefix? "\t\t(define F (unit \"" l) (string-suffix? "\"))" l) (>= (string-length l) 22)
-									(not (memv #\" (string->list (substring l 19 (- (string-length l) 3)))))))
+							(λ (r)
+								(and (line-prefix? bv r (bytes-of "\t\t(define F (unit \""))
+									(let ((l (line-string bv r)))
+										(and (string-suffix? "\"))" l) (>= (string-length l) 22) (not (memv #\" (string->list (substring l 19 (- (string-length l) 3)))))))))
 							lines))
 					(frozen
 						(foldr append '()
-							(map (λ (l)
-									(let ((ws (split-char l #\")))
+							(map (λ (r)
+									(let ((ws (split-char (line-string bv r) #\")))
 										(if (and (>= (length ws) 5) (equal? (list-ref ws 2) " ")) (list (cadr ws) (list-ref ws 3)) (list (cadr ws)))))
-								(filter (λ (l) (string-prefix? "\t\t(frozen F \"" l)) lines)))))
-				(list path lines header unit names frozen)))
+								(filter (λ (r) (line-prefix? bv r (bytes-of "\t\t(frozen F \""))) lines))))
+					(fimports
+						(fold
+							(λ (acc l)
+								(lets ((i (search l "(only (" 0)) (j (and i (search l ")" (+ i 7)))) (n (string-length l))
+										(name (and j (<= (+ j 4) n) (equal? (substring l j (+ j 4)) ") F)") (substring l (+ i 7) j)))
+										(start (and name (if (and (>= i 8) (equal? (substring l (- i 8) i) "(prefix ")) (- i 8) i))))
+									(if (or (not name) (assoc name acc))
+										acc
+										(append acc
+											(list (cons name (let loop ((s (substring l start n))) (if (string-suffix? "))" s) (loop (substring s 0 (- (string-length s) 1))) s))))))))
+							'() hdr)))
+				(list bv lines header unit names frozen hdr (and unit (line-string bv unit)) fimports)))
 
 		# a library name as an import has it, as its path
 		(define (lib-id name) (string->symbol (string-append (join "/" (split-char name #\space)) ".scm")))
 
 		# the lines of a hit: the declarations replaced by the symbol hole, (cached F "ENTRY") to be,
 		# where the first was; cut, also the forms that define helpers. #false when cut and a form is
-		# not a declaration, (define F (unit ...)), (import-unit F ...) or a helper
+		# not a declaration, (define F (unit ...)), (import-unit F ...) or a helper. A line is a range
+		# of the text or a string
 		(define (hit-lines lib cut)
 			(call/cc
 				(λ (k)
-					(let ((ls (cadr lib)) (header (caddr lib)))
-						(let loop ((ls (drop ls header)) (keep #t) (done #f) (out (if cut '() (reverse (filter (λ (l) (not (equal? l ""))) (take (cadr lib) header))))))
+					(let ((bv (car lib)) (header (caddr lib)))
+						(let loop ((ls (drop (cadr lib) header)) (keep #t) (done #f)
+								(out (if cut '() (reverse (filter (λ (r) (< (car r) (cdr r))) (take (cadr lib) header))))))
 							(if (null? ls)
 								(reverse out)
-								(lets ((l (car ls))
-										(last? (and (null? (cdr ls)) (string-suffix? "))" l)))
-										(l (if last? (substring l 0 (- (string-length l) 2)) l))
-										(h (and (form-start? l) (form-head l)))
+								(lets ((r (car ls))
+										(last? (and (null? (cdr ls)) (>= (- (cdr r) (car r)) 2)
+											(eq? (bytevector-u8-ref bv (- (cdr r) 1)) 41) (eq? (bytevector-u8-ref bv (- (cdr r) 2)) 41)))
+										(r (if last? (cons (car r) (- (cdr r) 2)) r))
+										(start (form-start? bv r))
+										(h (and start (form-head bv r)))
 										(decl? (and h (cdr h) (member (car h) decl-heads)))
 										(helper? (and h (member (car h) '("define" "define-values")) (not (cdr h))))
-										(keep (cond ((not (form-start? l)) keep) (decl? #f) ((and cut helper?) #f) (else #t)))
-										(out (if (and decl? (not done)) (cons (quote hole) out) out))
+										(keep (cond ((not start) keep) (decl? #f) ((and cut helper?) #f) (else #t)))
+										(out (if (and decl? (not done)) (cons 'hole out) out))
 										(done (or done decl?)))
 									(if (and cut h (not (or decl? helper? (member (car h) '("import-unit" "define")))))
 										(k #f))
-									(let ((out (if (and keep (not (equal? l "")) (not (and cut (string-prefix? "\t(" l)))) (cons l out) out)))
+									(let ((out (if (and keep (< (car r) (cdr r)) (not (and cut (eq? (line-byte bv r 0) 9) (eq? (line-byte bv r 1) 40)))) (cons r out) out)))
 										(loop (cdr ls) keep done (if last? (cons "\t\t))" out) out))))))))))
-
-		# the import line of lib's F, as the library has it, without a closing )
-		(define (prefix-of lib name)
-			(let* ((only (string-append "(only (" name ") F)"))
-					(l (find (λ (l) (search l only 0)) (take (cadr lib) (caddr lib)))))
-				(let loop ((l (let ((i (or (search l (string-append "(prefix " only) 0) (search l only 0)))) (substring l i (string-length l)))))
-					(if (string-suffix? "))" l) (loop (substring l 0 (- (string-length l) 1))) l))))
 
 		# the header of a cut hit: (owl toplevel), (core file) and its imports of F
 		(define (cut-header lib)
-			(let* ((ls (cadr lib)) (header (take ls (caddr lib)))
-					(imports (filter (λ (i) (any (λ (l) (search l (string-append "(only (" (car i) ") F)") 0)) header)) (list-ref lib 4))))
-				(append
-					(filter (λ (l) (string-prefix? "(define-library " l)) (take ls (caddr lib)))
-					(list (string-append "\t(import (owl toplevel) (core file)"
-						(join "" (map (λ (i) (string-append "\n\t\t" (prefix-of lib (car i)))) imports))
-						")")
-						"\t(export F)"
-						"\t(begin"))))
+			(append
+				(filter (λ (l) (string-prefix? "(define-library " l)) (list-ref lib 6))
+				(list (string-append "\t(import (owl toplevel) (core file)"
+					(join "" (map (λ (i) (string-append "\n\t\t" (cdr i))) (list-ref lib 8)))
+					")")
+					"\t(export F)"
+					"\t(begin")))
 
-		(define (text-bytes s) (list->bytevector (string->bytes s)))
+		# the bytes of lines, each with its newline, as a list of bytevectors: lines next to each other
+		# in bv as 1 copy
+		(define (lines-bytes bv lines)
+			(let loop ((ls lines) (run #f) (out '()))
+				(define (flush) (if run (cons newline-bytes (cons (bytevector-copy bv (car run) (cdr run)) out)) out))
+				(cond
+					((null? ls) (reverse (flush)))
+					((string? (car ls)) (loop (cdr ls) #f (cons (text-bytes (string-append (car ls) "\n")) (flush))))
+					((and run (= (car (car ls)) (+ (cdr run) 1))) (loop (cdr ls) (cons (car run) (cdr (car ls))) out))
+					(else (loop (cdr ls) (car ls) (flush))))))
 
-		# lines with a hole as (BEFORE AFTER), the text before and after what fills it, prefix and
-		# suffix around it; (TEXT) when lines have no hole
-		(define (holed lines prefix suffix)
+		# lines of bv with a hole as (BEFORE AFTER), lists of bytevectors before and after what fills
+		# it, prefix and suffix around it; (TEXT) when lines have no hole
+		(define (holed bv lines prefix suffix)
 			(let loop ((ls lines) (before '()))
 				(cond
-					((null? ls) (list (text-bytes (string-concatenate (reverse before)))))
+					((null? ls) (list (lines-bytes bv (reverse before))))
 					((eq? (car ls) 'hole)
-						(list (text-bytes (string-concatenate (reverse (cons prefix before))))
-							(text-bytes (string-concatenate (cons suffix (map (λ (l) (string-append l "\n")) (cdr ls)))))))
-					(else (loop (cdr ls) (cons (string-append (car ls) "\n") before))))))
+						(list (append (lines-bytes bv (reverse before)) (list (text-bytes prefix)))
+							(cons (text-bytes suffix) (lines-bytes bv (cdr ls)))))
+					(else (loop (cdr ls) (cons (car ls) before))))))
 
 		# the items of a cut hit's F, in order: (import NAME), NAME the library it imports F of, or
 		# cached; #false when a form is not (define F (unit ...)), (import-unit F PREFIX:F) of an import
@@ -171,18 +219,19 @@
 		(define (cut-items l cut)
 			(call/cc
 				(λ (k)
-					(let ((prefixes
-								(map (λ (i) (let* ((s (prefix-of l (car i))) (j (search s "F) " 0)))
+					(let ((bv (car l))
+							(prefixes
+								(map (λ (i) (let* ((s (cdr i)) (j (search s "F) " 0)))
 										(cons (and j (string-suffix? ":)" s) (substring s (+ j 3) (- (string-length s) 2))) (car i))))
-									(filter (λ (i) (any (λ (x) (search x (string-append "(only (" (car i) ") F)") 0)) (take (cadr l) (caddr l)))) (list-ref l 4)))))
+									(list-ref l 8))))
 						(foldr
-							(λ (x out)
+							(λ (r out)
 								(cond
-									((eq? x 'hole) (cons 'cached out))
-									((string-prefix? "\t\t(import-unit F " x)
-										(let ((p (assoc (substring x 17 (max 17 (- (string-length x) 3))) prefixes)))
+									((eq? r 'hole) (cons 'cached out))
+									((or (string? r) (eq? r (list-ref l 3)) (not (line-prefix? bv r (bytes-of "\t\t(")))) out)
+									((line-prefix? bv r (bytes-of "\t\t(import-unit F "))
+										(let* ((x (line-string bv r)) (p (assoc (substring x 17 (max 17 (- (string-length x) 3))) prefixes)))
 											(if (and p (string-suffix? ":F)" x)) (cons (list 'import (cdr p)) out) (k #f))))
-									((or (eq? x (list-ref l 3)) (not (string-prefix? "\t\t(" x))) out)
 									(else (k #f))))
 							'() cut)))))
 
@@ -191,20 +240,22 @@
 		# key, HIT and CUT with a hole for its entry, CUT #false when it cannot be cut; ITEMS (NAME
 		# ITEMS) as cut-items has them, HEAD its (define-library line, both #false when it cannot be cut
 		(define (analyze chunks)
-			(lets ((l (parse #f (bytes->string (bytevector->list (bytevector-concatenate chunks)))))
+			(lets ((bv (bytevector-concatenate chunks))
+					(l (parse bv))
 					(unit (list-ref l 3))
-					(name (and unit (substring unit 19 (- (string-length unit) 3))))
+					(text (list-ref l 7))
+					(name (and unit (substring text 19 (- (string-length text) 3))))
 					(cut (and unit (hit-lines l #t)))
 					(items (and cut (cut-items l cut))))
 				(list (and unit #t) (list-ref l 4) (list-ref l 5)
-					(and unit (holed (map (λ (x) (if (eq? x unit) 'hole x)) (cadr l)) (string-append (substring unit 0 (- (string-length unit) 2)) " \"") "\"))\n"))
-					(and unit (holed (hit-lines l #f) "\t\t(cached F \"" "\")\n"))
-					(and cut (holed (append (cut-header l) cut) "\t\t(cached F \"" "\")\n"))
+					(and unit (holed bv (map (λ (x) (if (eq? x unit) 'hole x)) (cadr l)) (string-append (substring text 0 (- (string-length text) 2)) " \"") "\"))\n"))
+					(and unit (holed bv (hit-lines l #f) "\t\t(cached F \"" "\")\n"))
+					(and cut (holed bv (append (cut-header l) cut) "\t\t(cached F \"" "\")\n"))
 					(and items (list name items))
-					(and items (find (λ (x) (string-prefix? "(define-library " x)) (take (cadr l) (caddr l)))))))
+					(and items (find (λ (x) (string-prefix? "(define-library " x)) (list-ref l 6))))))
 
 		# parts with the hole filled by s
-		(define (fill parts s) (if (null? (cdr parts)) parts (list (car parts) (text-bytes s) (cadr parts))))
+		(define (fill parts s) (if (null? (cdr parts)) (car parts) (append (car parts) (list (text-bytes s)) (cadr parts))))
 
 		(define (say sys . parts) (write-stdout sys (string-append (string-concatenate parts) "\n")))
 
