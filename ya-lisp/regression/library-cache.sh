@@ -116,6 +116,31 @@ printf '(import (owl toplevel) (t p))\n(define (main sys) 0)\n' >circular.scm
 if "$lisp" circular.scm >circular.err 2>&1; then fail "circular import accepted"; fi
 grep -q 'Circular dependency' circular.err || fail "circular:" "$(<circular.err)"
 
+# program FILE IMPORT ... -- EXPR: FILE.scm, which prints EXPR
+program() {
+	local file=$1 imports=()
+	shift
+	while [[ $1 != -- ]]; do imports+=("$1"); shift; done
+	printf '(import (owl toplevel) %s)\n(define (main sys) (debug-print %s) 0)\n' "${imports[*]}" "$2" >"$file.scm"
+}
+# run FILE EXPECTED
+expect-run() {
+	local got
+	got=$("$lisp" "$1.scm" 2>&1) || fail "$1: exit status $?" "$got"
+	[[ $got == "$2" ]] || fail "$1: expected:" "$2" "got:" "$got"
+}
+
+# the loader's state is not in a library body's environment, nor in its *toplevel*
+library state '(owl ff)' 'n' '
+      (define n (ff-fold (λ (n k v) (if (and (symbol? k) (not (memq k (quote (*libraries* *library-keys*))))) n (+ n 1))) 0 *toplevel*))'
+program state '(t state)' -- n
+expect-run state $'load state\n0'
+expect-run state 0
+library libs '' 'n' '(define n (length *libraries*))'
+program libs '(t libs)' -- n
+if "$lisp" libs.scm >libs.err 2>&1; then fail "libs: *libraries* bound in a library:" "$(<libs.err)"; fi
+grep -q "\*libraries\*" libs.err || fail "libs:" "$(<libs.err)"
+
 # where the cache lives
 mkdir home xdg
 export HOME=$scratch/home

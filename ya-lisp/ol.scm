@@ -105,17 +105,15 @@ accidental dependencies.
 
 (define (user-environment-of libraries)
    (bind-toplevel
-      (env-set
-         (env-set
-            (env-fold env-put-raw user-kernel (cdr (assoc '(owl toplevel) user-libraries)))
-            library-key libraries)
-         library-keys-key (map (λ (lib) (cons (car lib) #true)) libraries))))
+      (with-image-libraries
+         (env-fold env-put-raw user-kernel (cdr (assoc '(owl toplevel) user-libraries)))
+         libraries)))
 
 (define user-environment (user-environment-of user-libraries))
 
 # for --bootstrap: no libraries, so they load from source, and the full kernel
 (define system-environment
-   (bind-toplevel (env-set *owl-kernel* library-key #n)))
+   (bind-toplevel (with-image-libraries *owl-kernel* #n)))
 
 (define usage "usage: ya-lisp FILE [ARG ...]")
 
@@ -178,7 +176,7 @@ accidental dependencies.
             (let ((preloaded
                      (map
                         (λ (lib) (cons (car lib) (cons (cdr lib) (io-read-file (string-append root (library-name->path (car lib)))))))
-                        (remove (λ (lib) (assoc (car lib) user-libraries)) (env-get env library-key #n)))))
+                        (remove (λ (lib) (assoc (car lib) user-libraries)) (loaded-libraries env)))))
                (cond
                   ((find (λ (p) (not (cddr p))) preloaded)
                      => (λ (p) (exit-on-error "--preload: a library that is not a file under the root:" (list (car p)))))

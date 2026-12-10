@@ -29,8 +29,8 @@ is run unchecked.
       print-load-error    # reason → bool, to stderr
       library-name->path  # (a b) → "/a/b.scm", under a loader's root
       bind-toplevel
-      library-key
-      library-keys-key
+      loaded-libraries    # env → ((name . env) ...)
+      with-image-libraries # env ((name . env) ...) → env, with those libraries of the image loaded
       *owl-kernel*)
 
    (import
@@ -75,10 +75,33 @@ is run unchecked.
 
       (define (? x) #true)
 
-      (define library-key '*libraries*) # ((name . env) ...), the loaded libraries
+      # The loader's state is kept in an env under a key no program can name, as it could a symbol,
+      # and left out of *toplevel*, so a library's value cannot depend on what else is loaded. It is
+      # - the loaded libraries, ((name . env | 'loading) ...)
+      # - their cache keys, ((name . hash32 | 'image) ...): of a library loaded by the cache, else
+      #   'image for one of the image
+      (define state-key 0)
 
-      # ((name . key) ...): the hash32 of a cached library, #true for one of the image, else #false
-      (define library-keys-key '*library-keys*)
+      (define empty-state (tuple #n #n))
+
+      (define (state env)
+         (env-get env state-key empty-state))
+
+      (define (state-set env i value)
+         (env-set env state-key (set (state env) i value)))
+
+      (define (loaded-libraries env) (ref (state env) 1))
+      (define (library-keys env) (ref (state env) 2))
+
+      (define (with-libraries env libs)
+         (state-set env 1 libs))
+
+      # env with the state of from
+      (define (with-state-of env from)
+         (env-set env state-key (state from)))
+
+      (define (with-image-libraries env libs)
+         (env-set env state-key (tuple libs (map (λ (lib) (cons (car lib) 'image)) libs))))
 
       # load-exps is defined last, so it is carried along with the settings
       (define (make-loader kernel features root cache)
@@ -145,16 +168,6 @@ is run unchecked.
                      x))
                (force-ll (byte-stream->sexp-stream input)))))
 
-      (define (loaded-libraries env)
-         (env-get env library-key #n))
-
-      (define (library-keys env)
-         (env-get env library-keys-key #n))
-
-      # env with the loaded libraries of from and their keys
-      (define (libraries-of env from)
-         (env-set (env-set env library-key (loaded-libraries from)) library-keys-key (library-keys from)))
-
       # → (exported-name ...) | #false
       (define (exported-names env lib-name)
          (let ((libp (alget (loaded-libraries env) lib-name #f)))
@@ -194,10 +207,10 @@ is run unchecked.
       (define import?
          (H match `(import . ,(λ (x) #true))))
 
-      # used to get definiton of *toplevel*, which define-syntax needs
+      # used to get definiton of *toplevel*, which define-syntax needs, without the loader's state
       (define (bind-toplevel env)
          (env-set env '*toplevel*
-            (env-del env '*toplevel*)))
+            (env-del (env-del env '*toplevel*) state-key)))
 
       # list starting with val?
       (define (headed? val exp)
@@ -315,18 +328,18 @@ is run unchecked.
 
       # the kernel with the loaded libraries of env, where a library file is evaluated
       (define (file-env ld env)
-         (bind-toplevel (libraries-of (loader-kernel ld) env)))
+         (bind-toplevel (with-state-of (loader-kernel ld) env)))
 
       # → 'ok env | 'error reason, with only the libraries the file defines kept
       (define (load-source ld env exps load)
          (success (load ld (file-env ld env) exps)
             ((ok value file-env)
-               (values 'ok (libraries-of env file-env)))
+               (values 'ok (with-state-of env file-env)))
             ((fail why)
                (values 'error why))))
 
       (define (keyed env name key)
-         (env-set env library-keys-key (cons (cons name key) (library-keys env))))
+         (state-set env 2 (cons (cons name key) (library-keys env))))
 
       # a file of just the definition of library name, with no cond-expand
       (define (cacheable? name exps)
@@ -347,8 +360,6 @@ is run unchecked.
 
       (define miss (list 'miss))
 
-      # → 'ok env | 'error reason: the library from the cache, else from source and then cached;
-      # (import env sets) → (ok value env) | (fail reason) loads its imports first
       (define (import-sets terms)
          (foldr (λ (term sets) (if (headed? 'import term) (append (cdr term) sets) sets)) #n terms))
 
@@ -358,13 +369,15 @@ is run unchecked.
             (let ((dep (import-base libs iset)))
                (cons dep (alget keys dep #false)))))
 
+      # → 'ok env | 'error reason: the library from the cache, else from source and then cached;
+      # (import env sets) → (ok value env) | (fail reason) loads its imports first
       (define (load-cached ld env name bytes exps load import)
          (lets ((sets (import-sets (cddar exps)))
-                (loading (env-set env library-key (alset (loaded-libraries env) name 'loading))))
+                (loading (with-libraries env (alset (loaded-libraries env) name 'loading))))
             (success (import (file-env ld loading) sets)
                ((ok value deps-env)
                   (lets ((libs (remove (λ (lib) (equal? (car lib) name)) (loaded-libraries deps-env)))
-                         (env (env-set (env-set env library-key libs) library-keys-key (library-keys deps-env)))
+                         (env (with-libraries (with-state-of env deps-env) libs))
                          (deps (map (dependency libs (library-keys env)) sets)))
                      (if (every cdr deps)
                         (lets ((key (hash32 (blake3 (fasl-encode (list (image-hash) (fasl-format) "library" bytes deps)))))
@@ -378,11 +391,11 @@ is run unchecked.
                                     (let ((lib (alget (loaded-libraries file-env) name #f)))
                                        (let ((blob (fasl-encode-with lib roots)))
                                           (if blob (write-file-atomic path blob))
-                                          (values 'ok (keyed (libraries-of env file-env) name key)))))
+                                          (values 'ok (keyed (with-state-of env file-env) name key)))))
                                  ((fail why)
                                     (values 'error why)))
                               (values 'ok
-                                 (keyed (env-set env library-key (cons (cons name lib) libs)) name key))))
+                                 (keyed (with-libraries env (cons (cons name lib) libs)) name key))))
                         (load-source ld env exps load))))
                ((fail why)
                   (values 'error (list "Library" name "failed:" why))))))
@@ -435,10 +448,16 @@ is run unchecked.
                   (else
                      (ret (fail (list "BUG: bad library load status:" status))))))))
 
+      # the loader of the full kernel, which compiles the system, binds *libraries* for ol.scm
+      (define (system-libraries ld env)
+         (if (eq? (loader-kernel ld) *owl-kernel*)
+            (env-set env '*libraries* (loaded-libraries env))
+            env))
+
       (define (library-import ld env exps load)
          (lets/cc ret ()
             (ok "loaded"
-               (bind-toplevel (fold (import-iset ld ret load) env exps)))))
+               (bind-toplevel (system-libraries ld (fold (import-iset ld ret load) env exps))))))
 
       (define (match-feature req feats libs fail)
          (cond
@@ -497,19 +516,19 @@ is run unchecked.
          (lets/cc ret
             ((terms (append (remove export-term? terms) (filter export-term? terms)))
              # mark the current library as being loaded for circular dependency detection
-             (env (env-set env library-key (alset (loaded-libraries env) name 'loading)))
+             (env (with-libraries env (alset (loaded-libraries env) name 'loading)))
              (fail
                (λ (reason)
                   (ret (fail (list "Library" name "failed:" reason)))))
              (lib-env
                 (bind-toplevel
                    (env-set
-                      (libraries-of (loader-kernel ld) env)
+                      (with-state-of (loader-kernel ld) env)
                       current-library-key name))))
             (success (load-library ld terms lib-env fail load)
                ((ok library lib-env)
                   (ok "library"
-                     (env-set (env-set env library-keys-key (library-keys lib-env)) library-key
+                     (with-libraries (with-state-of env lib-env)
                         (cons (cons name library)
                            (remove # drop the loading tag for this library
                               (B (C equal? name) car)
