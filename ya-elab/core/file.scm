@@ -671,13 +671,29 @@
 								(if key (add (cadddr p) (cadr key)) (cadddr p))
 								(if (and key (eq? (car key) 'theorem)) (add (list-ref p 4) (caddr key)) (list-ref p 4))))))))
 
+		# the store's part of the cached declarations, which waits in ctx's pending (DECL . ENV), ENV
+		# the environment it was added to, newest first: done before any item that may build in the
+		# store, in their order, so the store is as if each was added when it was read; a run whose
+		# items are all cached never does it. → (values ctx st)
+		(define (flush-pending S ctx st)
+			(let loop ((ps (reverse (or (ctx-get ctx 'pending) '()))) (c ctx) (st st))
+				(if (null? ps)
+					(values (pipe c (ctx-put 'env (ctx-get ctx 'env)) (ctx-put 'pending '())) st)
+					(lets ((c st (add-frozen S (ctx-put c 'env (cdr (car ps))) st (car (car ps)))))
+						(loop (cdr ps) c st)))))
+
 		# (values outcomes entries prof), prof as tick keeps it or #false
 		(define (run-decls run S decls)
 			(let loop ((ds decls) (ctx (scope-start ctx-empty #f #f)) (st ((store-start S))) (outs '()) (pubs '()))
-				(define ctx2 (tick run ctx (and (pair? ds) (car ds))))
+				(define flushed
+					(if (and (pair? ds) (pair? (or (ctx-get ctx 'pending) '())) (not (memq (car (car ds)) '(cached enter leave merge))))
+						(lets ((ctx st (flush-pending S ctx st))) (cons ctx st))
+						(cons ctx st)))
+				(define ctx2 (tick run (car flushed) (and (pair? ds) (car ds))))
+				(define st2 (cdr flushed))
 				(if (null? ds)
 					(values (reverse outs) (reverse pubs) (ctx-get ctx2 'prof))
-					(lets ((ctx ctx2) (item (car ds)) (kind (car item)) (name (cadr item)) (vis (caddr item)) (text (cadddr item))
+					(lets ((ctx ctx2) (st st2) (item (car ds)) (kind (car item)) (name (cadr item)) (vis (caddr item)) (text (cadddr item))
 							(proof (list-ref item 4))
 							(only (opt run 'only))
 							(text (if (and (eq? name only) (opt run 'statement) (eq? kind 'theorem))
@@ -744,7 +760,7 @@
 													((fault? c)
 														(stop (decl-error run 'statement (decl-name d) (msg "cached: " (fault-kind c) ": " (fault-message c)))))
 													((logical? d)
-														(lets ((ctx st (add-frozen S c st d)))
+														(let ((ctx (ctx-put c 'pending (cons (cons d (ctx-get c 'env)) (or (ctx-get c 'pending) '())))))
 															(walk (cdr xs) ctx st (cons (list (car (car xs)) d (or bytes '(:bytes ())) 'cached) pubs) #f)))
 													(else (walk (cdr xs) c st pubs bytes))))))))
 							((eq? kind 'generate)
