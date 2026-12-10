@@ -599,6 +599,14 @@
 				(lets ((y s (f (car xs) s)) (ys s (fold-terms f (cdr xs) s)))
 					(values (cons y ys) s))))
 
+		# the bound variables and dummies of the declaration
+		(define (bound-count s)
+			(ff-fold (λ (n name bt) (if (eq? (binder-kind (car bt)) 'bound) (+ n 1) n)) 0 (state-get s 'vars)))
+
+		(define (ff-any? p ff) (ff-fold (λ (acc k v) (or acc (p k v))) #f ff))
+
+		(define (mentions? e x) (if (pair? e) (any (λ (y) (mentions? y x)) e) (eq? e x)))
+
 		(define (has-meta? e)
 			(if (pair? e) (any has-meta? (cdr e)) (meta-symbol? e)))
 
@@ -664,12 +672,21 @@
 												(r (conversion ctx et ey)))
 											(if (eq? r 'fail)
 												(k (fail-at s 'replay (msg "no conversion from " (math s et) " to " (math s ey)) path)))
-											# dummies of unfoldings that met no variable become dummies of the declaration
+											# dummies of unfoldings that met no variable become dummies of the declaration;
+											# at mm0-c's limit of 55 an earlier one of the sort that the conversion does
+											# not mention is used again, as MM1 tactics name them from a pool
 											(lets ((c s (let loop ((left (cdr r)) (sub empty) (s s))
-															(if (null? left)
-																(values (and (car r) (let rename ((x (car r))) (cond ((symbol? x) (get sub x x)) ((pair? x) (map rename x)) (else x)))) s)
-																(lets ((name (fresh-name s)) (t s (new-dummy s name (cadr (car left)))))
-																	(loop (cdr left) (put sub (car (car left)) name) s)))))
+															(define (spare sort)
+																(and (>= (bound-count s) 55)
+																	(find (λ (d) (and (eq? (cadr d) sort) (not (ff-any? (λ (k v) (eq? v (car d))) sub)) (not (mentions? (car r) (car d)))))
+																		(state-get s 'dummies))))
+															(cond
+																((null? left)
+																	(values (and (car r) (let rename ((x (car r))) (cond ((symbol? x) (get sub x x)) ((pair? x) (map rename x)) (else x)))) s))
+																((spare (cadr (car left))) => (λ (d) (loop (cdr left) (put sub (car (car left)) (car d)) s)))
+																(else
+																	(lets ((name (fresh-name s)) (t s (new-dummy s name (cadr (car left)))))
+																		(loop (cdr left) (put sub (car (car left)) name) s))))))
 													(vars s (vars-of s))
 													(clash (and c (conv-dummy-clash c (λ (e) (expr-deps ctx vars e))))))
 												# the store gave a dummy of an unfolding a variable the arguments use
