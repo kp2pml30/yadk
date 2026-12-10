@@ -1,0 +1,8 @@
+delimiter $ ( ) $;
+provable sort wff;
+sort nat;
+term imp (x y: wff): wff;
+infixr imp: $->$ prec 25;
+axiom ax_1 (a b: wff): $ a -> b -> a $;
+axiom mp (a b: wff): $ a $ > $ a -> b $ > $ b $;
+axiom ax_k (a b: wff): $ b -> a $ > $ a $;

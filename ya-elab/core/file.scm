@@ -67,23 +67,23 @@
 			(syntax-rules ()
 				((import-unit f g) (define f (with-unit f g)))))
 
-		# the declarations of f in order, imported units flattened, and an ff of declaration name →
-		# the unit it is in. (mark KEY #f "" #f) before a unit's own declarations names its cache entry, or
-		# #false for none; a unit's declarations follow its imports, so they are contiguous
+		# the declarations of f in order, imported units inlined, and an ff of declaration name → the
+		# unit it is in. Where a unit is first imported, its items are (enter NAME #f "" KEY) ...
+		# (leave NAME #f "" #f), KEY its cache entry or #false; every import of it is then
+		# (merge NAME #f "" #f) in the importing unit, which is elaborated against its imports only
 		(define (file-decls f)
-			(let loop ((items (reverse (get f 'decls '()))) (unit (get f 'name #f)) (key (get f 'key #f)) (marked #f)
-					(seen empty) (out '()) (origin empty) (k (λ (seen out origin) (values (reverse out) origin))))
+			(let loop ((items (reverse (get f 'decls '()))) (unit (get f 'name #f)) (seen empty) (out '()) (origin empty)
+					(k (λ (seen out origin) (values (reverse out) origin))))
 				(cond
 					((null? items) (k seen out origin))
 					((eq? (car (car items)) 'unit)
-						(let ((name (cadr (car items))))
+						(lets ((item (car items)) (name (cadr item)) (merge (list 'merge name #f "" #f)))
 							(if (get seen name #f)
-								(loop (cdr items) unit key marked seen out origin k)
-								(loop (cadddr (car items)) name (list-ref (car items) 4) #f (put seen name #t) out origin
-									(λ (seen out origin) (loop (cdr items) unit key #f seen out origin k))))))
+								(loop (cdr items) unit seen (cons merge out) origin k)
+								(loop (cadddr item) name (put seen name #t) (cons (list 'enter name #f "" (list-ref item 4)) out) origin
+									(λ (seen out origin) (loop (cdr items) unit seen (cons merge (cons (list 'leave name #f "" #f) out)) origin k))))))
 					(else
-						(loop (cdr items) unit key #t seen
-							(cons (car items) (if marked out (cons (list 'mark key #f "" #f) out)))
+						(loop (cdr items) unit seen (cons (car items) out)
 							(if (and unit (symbol? (cadr (car items)))) (put origin (cadr (car items)) unit) origin) k)))))
 
 		(define-syntax set-option
@@ -495,9 +495,9 @@
 					((string? items) (decl-error run 'syntax name (msg path ".mmu: " items)))
 					(else (cons items (filter (λ (l) (> (string-length l) 0)) (split-lines notes)))))))
 
-		# def d added to ctx with its head: (values ctx st). Its value, if it has one and is not
-		# sealed, is the head's body in the store, the dummies formals after the arguments, so each
-		# unfolding gets fresh metavariables for them
+		# def d, which the environment in scope has, added to ctx with its head: (values ctx st). Its
+		# value, if it has one and is not sealed, is the head's body in the store, the dummies formals
+		# after the arguments, so each unfolding gets fresh metavariables for them; it ranks as in scope
 		(define (add-def S ctx st d sealed)
 			(lets ((name (decl-name d)) (args (list-ref d 2)) (dummies (list-ref d 4)) (value (list-ref d 5))
 					(ctx (ctx-add-head ctx name)))
@@ -505,8 +505,86 @@
 					(values (ctx-add-def ctx name (list args #f dummies)) st)
 					(lets ((vars st (binder-vars S st (append args (map (λ (x) (list 'bound (car x) (cadr x) '())) dummies)) (store-formal S)))
 							(body st (build S st ctx value vars))
-							(st ((store-define S) st (ctx-head ctx name) body)))
+							(st ((store-define S) st (ctx-head ctx name) body))
+							(st ((store-rank S) st (ctx-head ctx name) (ctx-rank ctx name))))
 						(values (ctx-add-def ctx name (list args value dummies)) st)))))
+
+		# --Scopes. A unit is elaborated against the declarations of its imports' closure only, as
+		# MM1 elaborates a file against the environments it imports, merged in import order. ctx keeps
+		# the scope of the unit being elaborated:
+		#   env      its environment
+		#   unit     its name, #false for the proof file; unit-key its cache entry
+		#   steps    what it added to env itself, newest first: declarations, (file PATH) of a frozen .mm0
+		#   order    the units env has, newest first; in an ff of unit → #true
+		#   fresh    whether env is still empty
+		#   ranked   whether the store's ranks are env's
+		#   stack    the scopes of the units that import it, innermost first
+		#   exports  unit → (ENV . ORDER) when it ends, ORDER oldest first and itself last
+		#   own      unit → its steps, oldest first
+		(define scope-fields '(env unit unit-key steps order in fresh))
+
+		(define (scope-start ctx unit key)
+			(pipe ctx (ctx-put 'env env-empty) (ctx-put 'unit unit) (ctx-put 'unit-key key) (ctx-put 'steps '())
+				(ctx-put 'order '()) (ctx-put 'in empty) (ctx-put 'fresh #t) (ctx-put 'ranked #f)))
+
+		(define (env-step env x) (if (eq? (car x) 'file) (env-add-file env (cadr x)) (env-add env x)))
+
+		# x, a declaration or (file PATH), added to the scope: ctx or a fault
+		(define (scope-add ctx x)
+			(let ((env (env-step (ctx-get ctx 'env) x)))
+				(if (fault? env)
+					env
+					(pipe ctx (ctx-put 'env env) (ctx-put 'steps (cons x (ctx-get ctx 'steps))) (ctx-put 'fresh #f)))))
+
+		(define (scope-enter ctx unit key)
+			(scope-start (ctx-put ctx 'stack (cons (map (λ (f) (ctx-get ctx f)) scope-fields) (or (ctx-get ctx 'stack) '()))) unit key))
+
+		(define (scope-leave ctx)
+			(lets ((unit (ctx-get ctx 'unit)) (saved (car (ctx-get ctx 'stack)))
+					(ctx (pipe ctx
+							(ctx-put 'exports (put (or (ctx-get ctx 'exports) empty) unit (cons (ctx-get ctx 'env) (reverse (cons unit (ctx-get ctx 'order))))))
+							(ctx-put 'own (put (or (ctx-get ctx 'own) empty) unit (reverse (ctx-get ctx 'steps))))
+							(ctx-put 'stack (cdr (ctx-get ctx 'stack)))
+							(ctx-put 'ranked #f))))
+				(fold (λ (ctx fv) (ctx-put ctx (car fv) (cdr fv))) ctx (zip cons scope-fields saved))))
+
+		# the units of unit's closure the scope does not have yet, their own steps added in unit's
+		# order: ctx or a fault
+		(define (scope-merge ctx unit)
+			(lets ((ex (get (ctx-get ctx 'exports) unit #f)) (ctx (ctx-put ctx 'ranked #f)))
+				(if (ctx-get ctx 'fresh)
+					(pipe ctx (ctx-put 'env (car ex)) (ctx-put 'order (reverse (cdr ex)))
+						(ctx-put 'in (fold (λ (ff u) (put ff u #t)) empty (cdr ex))) (ctx-put 'fresh #f))
+					(fold
+						(λ (ctx u)
+							(cond
+								((fault? ctx) ctx)
+								((get (ctx-get ctx 'in) u #f) ctx)
+								(else
+									(let ((env (fold (λ (env x) (if (fault? env) env (env-step env x))) (ctx-get ctx 'env) (get (ctx-get ctx 'own) u '()))))
+										(if (fault? env)
+											env
+											(pipe ctx (ctx-put 'env env) (ctx-put 'order (cons u (ctx-get ctx 'order))) (ctx-put 'in (put (ctx-get ctx 'in) u #t))))))))
+						ctx (cdr ex)))))
+
+		# the store's ranks of the defs in scope set to their ranks in env, if a scope changed since:
+		# (values ctx st)
+		(define (scope-rank S ctx st)
+			(if (ctx-get ctx 'ranked)
+				(values ctx st)
+				(values (ctx-put ctx 'ranked #t)
+					(fold
+						(λ (st name)
+							(let ((d (ctx-def ctx name)))
+								(if (and d (cadr d)) ((store-rank S) st (ctx-head ctx name) (ctx-rank ctx name)) st)))
+						st (cadr (env-names (ctx-get ctx 'env)))))))
+
+		(define (in-scope? env d)
+			(case (decl-kind d)
+				((term def) (env-term env (decl-name d)))
+				((axiom theorem) (env-thm env (decl-name d)))
+				((sort) (env-sort env (decl-name d)))
+				(else #f)))
 
 		(define (add-frozen S ctx st d)
 			(let ((name (decl-name d)))
@@ -543,7 +621,7 @@
 
 		# (values outcomes entries prof), prof as tick keeps it or #false
 		(define (run-decls run S decls)
-			(let loop ((ds decls) (ctx ctx-empty) (st ((store-start S))) (outs '()) (pubs '()))
+			(let loop ((ds decls) (ctx (scope-start ctx-empty #f #f)) (st ((store-start S))) (outs '()) (pubs '()))
 				(define ctx2 (tick run ctx (and (pair? ds) (car ds))))
 				(if (null? ds)
 					(values (reverse outs) (reverse pubs) (ctx-get ctx2 'prof))
@@ -561,28 +639,38 @@
 									(if (error? r)
 										(stop r)
 										# libraries may share imports, as MM1 files do: a declaration or a
-										# .mm0 file an earlier frozen library brought is skipped
+										# .mm0 file the scope has is skipped, one an earlier frozen library
+										# brought elsewhere only joins the scope
 										(let walk ((xs (car r)) (ctx ctx) (st st) (pubs pubs))
 											(if (null? xs)
-												(lets ((files (or (ctx-get ctx 'mm0-files) empty))
-														(new (filter (λ (fn) (not (get files (car fn) #f))) (cdr r)))
-														(env (fold (λ (env d) (if (fault? env) env (env-add env d))) (ctx-get ctx 'env) (foldr append '() (map cdr new)))))
-													(if (fault? env)
-														(stop (decl-error run 'statement (string->symbol name) (msg "a notation of " vis ": " (fault-message env))))
-														(loop (cdr ds)
-															(pipe ctx (ctx-put 'env env) (ctx-put 'mm0-files (fold (λ (ff fn) (put ff (car fn) #t)) files new)))
-															st outs pubs)))
+												(let notes ((fs (cdr r)) (ctx ctx))
+													(cond
+														((null? fs) (loop (cdr ds) ctx st outs pubs))
+														((env-has-file? (ctx-get ctx 'env) (car (car fs))) (notes (cdr fs) ctx))
+														(else
+															(let ((c (fold (λ (c x) (if (fault? c) c (scope-add c x))) ctx (append (cdr (car fs)) (list (list 'file (car (car fs))))))))
+																(if (fault? c)
+																	(stop (decl-error run 'statement (string->symbol name) (msg "a notation of " vis ": " (fault-message c))))
+																	(notes (cdr fs) c))))))
 												(lets ((x (car xs)) (d (item-decl x)) (known (or (ctx-get ctx 'frozen) empty)) (old (get known (item-name x) #f)))
 													(cond
-														((and old (equal? old d)) (walk (cdr xs) ctx st pubs))
-														(old (stop (decl-error run 'statement (item-name x) "2 frozen libraries declare it differently")))
+														((and old (not (equal? old d))) (stop (decl-error run 'statement (item-name x) "2 frozen libraries declare it differently")))
+														((in-scope? (ctx-get ctx 'env) d) (walk (cdr xs) ctx st pubs))
 														(else
-															(let ((env (env-add (ctx-get ctx 'env) d)))
-																(if (fault? env)
-																	(stop (decl-error run 'statement (item-name x) (msg (fault-kind env) ": " (fault-message env))))
-																	(lets ((ctx st (add-frozen S (pipe ctx (ctx-put 'env env) (ctx-put 'frozen (put known (item-name x) d))) st d)))
-																		(walk (cdr xs) ctx st (cons (list (item-vis x) d x (ctx-get ctx 'unit-key)) pubs)))))))))))))
-							((eq? kind 'mark) (loop (cdr ds) (ctx-put ctx 'unit-key name) st outs pubs))
+															(let ((c (scope-add ctx d)))
+																(cond
+																	((fault? c) (stop (decl-error run 'statement (item-name x) (msg (fault-kind c) ": " (fault-message c)))))
+																	(old (walk (cdr xs) c st pubs))
+																	(else
+																		(lets ((ctx st (add-frozen S (ctx-put c 'frozen (put known (item-name x) d)) st d)))
+																			(walk (cdr xs) ctx st (cons (list (item-vis x) d x (ctx-get ctx 'unit-key)) pubs))))))))))))))
+							((eq? kind 'enter) (loop (cdr ds) (scope-enter ctx name proof) st outs pubs))
+							((eq? kind 'leave) (loop (cdr ds) (scope-leave ctx) st outs pubs))
+							((eq? kind 'merge)
+								(let ((c (scope-merge ctx name)))
+									(if (fault? c)
+										(stop (decl-error run 'statement (string->symbol name) (msg "an import: " (fault-kind c) ": " (fault-message c))))
+										(loop (cdr ds) c st outs pubs))))
 							((eq? kind 'cached)
 								(let ((r (read-cached run name)))
 									(if (error? r)
@@ -590,17 +678,17 @@
 										(let walk ((xs (car r)) (ctx ctx) (st st) (pubs pubs))
 											(if (null? xs)
 												# then its notations, in order
-												(let notes ((ts (cdr r)) (env (ctx-get ctx 'env)))
+												(let notes ((ts (cdr r)) (ctx ctx))
 													(if (null? ts)
-														(loop (cdr ds) (ctx-put ctx 'env env) st outs pubs)
-														(let* ((d (parse-text env (car ts))) (env2 (if (fault? d) d (env-add env d))))
-															(if (fault? env2)
-																(stop (decl-error run 'statement (string->symbol name) (msg "cached notation " (car ts) ": " (fault-message env2))))
-																(notes (cdr ts) env2)))))
-												(lets ((x (car xs)) (d (item-decl x)) (env (env-add (ctx-get ctx 'env) d)))
-													(if (fault? env)
-														(stop (decl-error run 'statement (item-name x) (msg "cached: " (fault-kind env) ": " (fault-message env))))
-														(lets ((ctx st (add-frozen S (ctx-put ctx 'env env) st d)))
+														(loop (cdr ds) ctx st outs pubs)
+														(let* ((d (parse-text (ctx-get ctx 'env) (car ts))) (c (if (fault? d) d (scope-add ctx d))))
+															(if (fault? c)
+																(stop (decl-error run 'statement (string->symbol name) (msg "cached notation " (car ts) ": " (fault-message c))))
+																(notes (cdr ts) c)))))
+												(lets ((x (car xs)) (d (item-decl x)) (c (scope-add ctx d)))
+													(if (fault? c)
+														(stop (decl-error run 'statement (item-name x) (msg "cached: " (fault-kind c) ": " (fault-message c))))
+														(lets ((ctx st (add-frozen S c st d)))
 															(walk (cdr xs) ctx st (cons (list (item-vis x) d x 'cached) pubs))))))))))
 							((eq? kind 'generate)
 								(let ((r (generated (proof (ctx-get ctx 'env) (opt run 'param)))))
@@ -615,10 +703,10 @@
 							(let* ((env (ctx-get ctx 'env)) (d (if (string? text) (parse-text env text) (check-decl env text))))
 								(if (fault? d)
 									(stop (decl-error run 'statement name (msg (fault-kind d) ": " (fault-message d) ": " (if (string? text) text (elide 'term text)))))
-									(let ((env2 (env-add env d)))
-										(if (fault? env2)
-											(stop (decl-error run 'statement name (msg (fault-kind env2) ": " (fault-message env2))))
-											(lets ((ctx (ctx-put ctx 'env env2))
+									(let ((c (scope-add ctx d)))
+										(if (fault? c)
+											(stop (decl-error run 'statement name (msg (fault-kind c) ": " (fault-message c))))
+											(lets ((ctx c)
 													(pubs (cons (list vis d #f (ctx-get ctx 'unit-key) (and (memq kind notation-kinds) text)) pubs)))
 												(case kind
 													((term) (loop (cdr ds) (ctx-add-head ctx name) st outs pubs))
@@ -635,7 +723,8 @@
 																	(and only ours theirs (not (shape-match? ours theirs))))
 																(stop (decl-error run 'statement name "differs from the .mm0's statement")))
 															(else
-															(lets ((proof (if (and (eq? name only) (opt run 'proof)) (car (opt run 'proof)) (car proof)))
+															(lets ((ctx st (scope-rank S ctx st))
+																	(proof (if (and (eq? name only) (opt run 'proof)) (car (opt run 'proof)) (car proof)))
 																	# --repeat N: N more times first, for timing
 																	(st (let again ((k (or (opt run 'repeat) 0)) (st st))
 																			(if (= k 0) st (lets ((o n st (prove run S st ctx d proof))) (again (- k 1) st)))))

@@ -4,6 +4,9 @@
 # - redef: a def takes a global bound before it as its value then, as mm0-rs compiles it (h, and a
 #   def calling the one it replaces); one not bound yet is looked up when it runs (a letrec);
 #   group.mm1, a bound reference into a letrec group that binds the name again, is refused
+# - scope: a unit is elaborated against its imports only: b's proof names a dummy foo, which c, a
+#   sibling b does not import, declares as a term. root.mm1 (c, b) with no cache, on a fresh cache,
+#   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -25,33 +28,43 @@ fail() {
 	exit 1
 }
 
-# tree OUT DIR ROOT MM0: ROOT.mm1 of DIR transpiled into OUT, with a proof file OUT/ROOT.scm proving
-# DIR/MM0
-tree() {
-	local out=$1 dir=$2 root=$3 mm0=$4
+# prove OUT DIR ROOT [CACHE]: ROOT.mm1 of DIR transpiled into OUT, proved into OUT/ROOT.mmu by
+# OUT/ROOT.scm, on the result cache CACHE if given, and judged against DIR/ROOT.mm0 joined; the
+# cache's entries are published once the verdict passed
+prove() {
+	local out=$1 dir=$2 root=$3 cache=${4:-} opts=()
 	mkdir -p "$out"
 	ln -sfn "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$out/"
 	"$transpile" --root "$dir/$root.mm1" --own "$dir" --out "$out/t" --name t >"$out/$root.transpile" 2>&1 ||
 		fail "$root: transpiler:" "$(<"$out/$root.transpile")"
 	printf '(import (core file) (prefix (only (t %s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
-		"$root" "$(realpath --relative-to="$out" "$dir/$mm0")" >"$out/$root.scm"
-}
-
-# prove OUT ROOT MM0 [ARG ...]: OUT/ROOT.scm proved into OUT/ROOT.mmu and judged against MM0
-prove() {
-	local out=$1 root=$2 mm0=$3
-	shift 3
-	"$lisp" "$out/$root.scm" check --out "$out/$root.mmu" "$@" >"$out/$root.out" 2>&1 || fail "$root: elaboration:" "$(tail -5 "$out/$root.out")"
+		"$root" "$(realpath --relative-to="$out" "$dir/$root.mm0")" >"$out/$root.scm"
+	if [[ -n $cache ]]; then
+		bash ya-elab/cache.sh prepare "$lisp" "$out" "$cache" "$out/new" t >"$out/$root.cache"
+		opts=(--cache "$out/new")
+	fi
+	"$lisp" "$out/$root.scm" check --out "$out/$root.mmu" "${opts[@]}" >"$out/$root.out" 2>&1 || fail "$root: elaboration:" "$(tail -5 "$out/$root.out")"
+	(cd "$dir" && "$rs" join "$root.mm0" "$out/$root.joined.mm0")
 	"$rs" compile -q "$out/$root.mmu" "$out/$root.mmb" >"$out/$root.rs.log" 2>&1 || fail "$root: mm0-rs:" "$(tail -5 "$out/$root.rs.log")"
-	"$c" "$out/$root.mmb" <"$mm0" >"$out/$root.c.log" 2>&1 || fail "$root: mm0-c:" "$(tail -5 "$out/$root.c.log")"
+	"$c" "$out/$root.mmb" <"$out/$root.joined.mm0" >"$out/$root.c.log" 2>&1 || fail "$root: mm0-c:" "$(tail -5 "$out/$root.c.log")"
+	[[ -z $cache ]] || bash ya-elab/cache.sh publish "$out/new" "$cache"
 }
 
-tree "$s/redef" $r/redef a a.mm0
-prove "$s/redef" a $r/redef/a.mm0
+prove "$s/redef" $r/redef a
 echo "redef: $(grep -o '[0-9]* theorems elaborated' "$s/redef/a.out"), accepted by mm0-rs and mm0-c"
 code=0
 "$transpile" --root $r/redef/group.mm1 --own $r/redef --out "$s/group" --name t >"$s/group.log" 2>&1 || code=$?
 [[ $code == 1 ]] && grep -q 'h refers to g as it is before a def of the same letrec group binds it again, not mapped' "$s/group.log" ||
 	fail "redef: group.mm1: exit $code" "$(<"$s/group.log")"
 echo "redef: group.mm1 refused: $(<"$s/group.log")"
+
+prove "$s/cold" $r/scope root
+prove "$s/fresh" $r/scope root "$s/cache1"
+prove "$s/other" $r/scope root2 "$s/cache2"
+prove "$s/warm" $r/scope root "$s/cache2"
+grep -qx 'cache: 0 hits, 4 misses, 0 entries that did not match their sum made again' "$s/fresh/root.cache" &&
+	grep -qx 'cache: 2 hits, 2 misses, 0 entries that did not match their sum made again' "$s/warm/root.cache" ||
+	fail "scope: hits" "$(cat "$s"/{fresh,warm}/root.cache)"
+cmp "$s/cold/root.mmu" "$s/fresh/root.mmu" && cmp "$s/cold/root.mmu" "$s/warm/root.mmu" || fail "scope: the MMU differs on the cache"
+echo "scope: root.mm1 accepted with no cache, on a fresh cache and with b's entry from root2.mm1's closure (2 hits), the same MMU"
 echo OK

@@ -1,0 +1,2 @@
+import "base.mm1";
+term foo: nat;

@@ -15,7 +15,7 @@
 		ctx-empty ctx-get ctx-put
 		ctx-head ctx-name ctx-add-head
 		ctx-thm ctx-add-thm thm-args thm-hyps thm-concl thm-hyp-templates thm-concl-template
-		ctx-def ctx-add-def
+		ctx-def ctx-add-def ctx-rank
 		build build-list unbuild unbuild-memo
 		binder-vars meta-name meta-symbol?)
 	(begin
@@ -37,7 +37,8 @@
 					(ctx-put 'heads (put (ctx-get c 'heads) name h))
 					(ctx-put 'names (put (ctx-get c 'names) h name)))))
 
-		(define (ctx-thm c name) (get (ctx-get c 'thms) name #f))
+		# a theorem the environment in scope has
+		(define (ctx-thm c name) (and (env-thm (ctx-get c 'env) name) (get (ctx-get c 'thms) name #f)))
 		(define (ctx-add-thm c name info) (ctx-put c 'thms (put (ctx-get c 'thms) name info)))
 		(define (thm-args t) (list-ref t 0))
 		(define (thm-hyps t) (list-ref t 1))
@@ -46,6 +47,8 @@
 		(define (thm-concl-template t) (list-ref t 4))
 
 		(define (ctx-def c name) (get (ctx-get c 'defs) name #f))
+		# the order of 2 terms or defs: their ranks in the environment in scope
+		(define (ctx-rank c name) (env-term-rank (ctx-get c 'env) name))
 		(define (ctx-add-def c name info) (ctx-put c 'defs (put (ctx-get c 'defs) name info)))
 
 		# binders → ff name → (mk i), mk making the store term of binder i

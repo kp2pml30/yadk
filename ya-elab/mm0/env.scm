@@ -16,7 +16,7 @@
 	(import (owl toplevel) (mm0 error) (mm0 lex))
 	(export
 		env-empty env-add
-		env-sort env-term env-thm env-prefix env-infix env-delims env-nota env-token-prec
+		env-sort env-term env-term-rank env-thm env-prefix env-infix env-delims env-nota env-token-prec
 		env-coercion env-provable-path
 		env-names env-has-file? env-add-file env-files
 		decl-kind decl-name
@@ -44,7 +44,7 @@
 					(cons 'tokens empty) (cons 'prefix empty) (cons 'infix empty) (cons 'assoc empty)
 					(cons 'coe empty) (cons 'prov empty) (cons 'nota empty) (cons 'delims delims-empty)
 					(cons 'sort-order '()) (cons 'term-order '()) (cons 'thm-order '())
-					(cons 'files empty) (cons 'file-order '()))))
+					(cons 'files empty) (cons 'file-order '()) (cons 'term-rank empty) (cons 'nterms 0))))
 
 		(define (field env f) (get env f #f))
 		(define (field-get env f k) (get (get env f #f) k #f))
@@ -53,6 +53,9 @@
 
 		(define (env-sort env name) (field-get env 'sorts name))
 		(define (env-term env name) (field-get env 'terms name))
+		# a term's or def's number in the order this environment added them, from 1, as mm0-rs numbers
+		# the terms of a file's environment
+		(define (env-term-rank env name) (field-get env 'term-rank name))
 		(define (env-thm env name) (field-get env 'thms name))
 		# Parsing information of a token: prefix (TERM PREC LITS), LITS from the first constant on;
 		# infix (TERM PREC RASSOC). A literal is (const . TOKEN) or (var INDEX . PREC)
@@ -251,7 +254,10 @@
 										(if (memq 'provable mods) (field-put env 'prov name '()) env))))))
 					((term def)
 						(let ((env (add-name env name 'terms 'term-order "term")))
-							(if (fault? env) env (field-put env 'terms name d))))
+							(if (fault? env)
+								env
+								(let ((n (+ (field env 'nterms) 1)))
+									(pipe env (field-put 'terms name d) (field-put 'term-rank name n) (put 'nterms n))))))
 					((axiom theorem)
 						(let ((env (add-name env name 'thms 'thm-order "theorem")))
 							(if (fault? env) env (field-put env 'thms name d))))

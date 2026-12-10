@@ -70,7 +70,7 @@
 								(else
 									(let ((d1 (unfoldable? c e1)) (d2 (unfoldable? c e2)))
 										(cond
-											((and d2 (< (ctx-head c (car e1)) (ctx-head c (car e2))))
+											((and d2 (< (ctx-rank c (car e1)) (ctx-rank c (car e2))))
 												(lets ((x st (unfold e2 e1 st))) (values (list ':sym x) st)))
 											(d1 (unfold e1 e2 st))
 											(d2 (lets ((x st (unfold e2 e1 st))) (values (list ':sym x) st)))
@@ -152,7 +152,7 @@
 								(if (string? s) s (loop (cdr xs) (cons (car s) ls) (cons (cdr s) rs)))))))))
 
 		(define (rank c e)
-			(if (unfoldable? c e) (ctx-head c (car e)) 0))
+			(if (unfoldable? c e) (ctx-rank c (car e)) 0))
 
 		# where e1 and e2 part, as the store would find it: #false when they unify, else
 		# (clash X PATH-IN-E1 Y PATH-IN-E2) or (occurs META PATH T PATH)
