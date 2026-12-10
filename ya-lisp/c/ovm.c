@@ -311,9 +311,9 @@ static int write_all(int fd, const byte *p, size_t n) {
    return 1;
 }
 
-/* the contents of the file at path in malloc'd memory, at most MAXPAYL bytes, or NULL with *len 0
-   when it cannot be read and past MAXPAYL when it is longer */
-static byte *read_file(const char *path, size_t *len) {
+/* the contents of the file at path in malloc'd memory, at most max bytes, or NULL with *len 0
+   when it cannot be read and past max when it is longer */
+static byte *read_file(const char *path, size_t *len, size_t max) {
    size_t cap = 65536, n = 0;
    byte *buf = malloc(cap);
    int fd = open(path, O_RDONLY | O_CLOEXEC);
@@ -328,7 +328,7 @@ static byte *read_file(const char *path, size_t *len) {
             break;
          }
          n += got;
-         if (n > MAXPAYL)
+         if (n > max)
             break;
          if (n == cap && (buf = realloc(buf, cap *= 2)) == NULL)
             oom();
@@ -338,7 +338,7 @@ static byte *read_file(const char *path, size_t *len) {
    *len = n;
    if (got != 0) {
       free(buf);
-      if (n <= MAXPAYL)
+      if (n <= max)
          *len = 0;
       return NULL;
    }
@@ -744,11 +744,23 @@ apply: /* apply something at ob to values in regs */
          A4 = res;
          NEXT(5); }
       case 63: /* sys-prim op a b c r */
-         if (A0 == F(3)) { /* read-file path → bvec | #f | #t when longer than MAXPAYL */
+         if (A0 == F(3)) { /* read-file path chunk|#f → bvec | (bvec ...) | #f | #t when longer than MAXPAYL */
             const char *path = cstring(A1);
-            size_t len = 0;
-            byte *data = path ? read_file(path, &len) : NULL;
-            if (data) {
+            size_t len = 0, chunk = fixnump(A2) && immval(A2) > 0 ? immval(A2) : 0;
+            byte *data = path ? read_file(path, &len, chunk ? SIZE_MAX : MAXPAYL) : NULL;
+            if (data && chunk) { /* chunks of chunk bytes but the last, 1 empty chunk for an empty file */
+               size_t k = len ? (len + chunk - 1) / chunk : 1, last = len - (k - 1) * chunk;
+               word res = INULL;
+               ROOM(len / W + k * (3 + 2));
+               while (k--) {
+                  size_t n = res == INULL ? last : chunk;
+                  word bv = mkraw(TBVEC, n);
+                  memcpy((byte *)bv + W, data + k * chunk, n);
+                  res = cons(bv, res);
+               }
+               free(data);
+               A4 = res;
+            } else if (data) {
                ROOM(raw_words(len));
                A4 = mkraw(TBVEC, len);
                memcpy((byte *)A4 + W, data, len);
@@ -872,7 +884,7 @@ static void find_heap(int *nargs, char ***argv, word *nobjs, word *nwords) {
    hp = heap;
 #else
    size_t len;
-   if (*nargs < 2 || (file_heap = read_file(argv[0][1], &len)) == NULL || len == 0)
+   if (*nargs < 2 || (file_heap = read_file(argv[0][1], &len, SIZE_MAX)) == NULL || len == 0)
       exit(1);
    ++*argv;
    --*nargs;

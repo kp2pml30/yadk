@@ -107,6 +107,18 @@ check fs-max 1 $'16777215\nerror: file longer than 16777215 bytes: "over.bin"' '
 	(debug-print (bytevector-length (read-file (sys-fs sys) "max.bin")))
 	(read-file (sys-fs sys) "over.bin")
 	0)'
+# read-file-chunks reads any length in 8 MiB parts, which write-file writes back
+head -c 16777217 < <(yes 0123456789) >chunks.in
+: >empty.bin
+check fs-read-chunks 0 $'(8388608 8388608 1)\n(8388608 8388608)\n(0)\n#false' '(define (main sys)
+	(let ((fs (sys-fs sys)))
+		(debug-print (map bytevector-length (read-file-chunks fs "chunks.in")))
+		(debug-print (map bytevector-length (read-file-chunks fs "over.bin")))
+		(debug-print (map bytevector-length (read-file-chunks fs "empty.bin")))
+		(debug-print (read-file-chunks fs "missing.bin"))
+		(write-file fs "chunks.copy" (read-file-chunks fs "chunks.in"))
+		0))'
+cmp chunks.in chunks.copy || fail "fs-read-chunks: the copy differs"
 check make-bytevector 1 $'16777215\nerror: make-bytevector: not a length from 0 to 16777215 16777216' \
 	'(define (main sys) (debug-print (bytevector-length (make-bytevector 16777215 7))) (make-bytevector 16777216))'
 rm max.bin over.bin

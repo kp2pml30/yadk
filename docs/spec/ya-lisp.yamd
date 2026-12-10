@@ -118,7 +118,9 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 			at most #code{2^24 - 1} bytes (#code{FMAX} in #code{c/ovm.h}); a vector is a tree of such objects, so
 			it may be longer. Running out of memory prints #code{error: out of memory} and exits with status 1.
 			#code{make-bytevector} past the limit, and #code{list->bytevector} of a longer list or of anything but a
-			list of bytes, are errors; so are #code{string->utf8} and #code{bytevector} past it
+			list of bytes, are errors; so are #code{string->utf8} and #code{bytevector} past it. The limit stays:
+			lengths and indices are fixnums, and a longer bytevector would make every index a bignum; a longer file
+			is a list of bytevectors (#code{read-file-chunks}, #code{write-file} of L3.3)
 		#item
 			#strong{L2.11} Not in #code{ya-lisp}, though R7RS-small or Owl have them: #code{eval} and environments, the
 			REPL, threads and mailboxes, ports, #code{include}, #code{dynamic-wind}, #code{make-parameter} and
@@ -157,6 +159,7 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 				#item: #code{(sys-fs sys)}: the #code{fs} value
 				#item: #code{(sys-store sys)}: the C term store of L3.8
 				#item: #code{(read-file fs path)}: the whole file as a bytevector; #code{#false} when it is missing, unreadable, a directory, or #code{path} holds a NUL; a file longer than #code{2^24 - 1} bytes is the error #code{file longer than 16777215 bytes: PATH}
+				#item: #code{(read-file-chunks fs path)}: the whole file, of any length, as a nonempty list of bytevectors of #code{2^23} bytes each but the last, which is at most that long (1 empty bytevector for an empty file); #code{#false} as for #code{read-file}
 				#item: #code{(write-file fs path data)}: writes the whole file, #code{data} a bytevector, a list of bytes or a nonempty list of bytevectors written in order (so a file may be longer than 1 bytevector); a boolean; a new file gets mode 666 minus the umask
 				#item: #code{(read-file-string fs path)}: the file decoded as strict UTF-8 (no overlong forms, surrogates or code points past #code{U+10FFFF}); #code{#false} when #code{read-file} gives #code{#false} or the bytes are not such UTF-8
 				#item: #code{(write-file-string fs path string)}: writes the string as UTF-8

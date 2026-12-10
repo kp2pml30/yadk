@@ -20,6 +20,7 @@ code: `make-sys` is visible only to the runtime.
 		sys-store         # sys → the C term store of (ya store)
 		fs?
 		read-file         # fs path → bytevector | #false
+		read-file-chunks  # fs path → (bytevector ...) | #false, any length, 8 MiB each but the last
 		write-file        # fs path bytevector|(byte ...)|(bytevector ...) → bool, the chunks in order
 		read-file-string  # fs path → string | #false, also when the file is not UTF-8
 		write-file-string # fs path string → bool
@@ -125,6 +126,10 @@ code: `make-sys` is visible only to the runtime.
 		(define (read-file fs path)
 			(check-fs fs path)
 			(io-read-file path))
+
+		(define (read-file-chunks fs path)
+			(check-fs fs path)
+			(io-read-file-chunks path))
 
 		(define (write-file fs path data)
 			(check-fs fs path)

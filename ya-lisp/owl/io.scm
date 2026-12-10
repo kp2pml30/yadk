@@ -10,6 +10,7 @@ library.
 
    (export
       read-file               # path → bytevector | #false, an error when longer than 16 MiB - 1
+      read-file-chunks        # path → (bytevector ...) | #false, 8 MiB each but the last
       write-file              # path bytevector → bool, truncating, mode 666 before umask
       write-bytes             # port (byte ...) → bool
       print-to                # port x ... → bool, rendered as by display, with a newline
@@ -38,6 +39,10 @@ library.
             (if (eq? data #true)
                (error "file longer than 16777215 bytes:" path)
                data)))
+
+      (define (read-file-chunks path)
+         (let ((c (c-path path)))
+            (and c (sys-prim 3 c 8388608 #f))))
 
       (define (write-file path bvec)
          (let ((path (c-path path)))
