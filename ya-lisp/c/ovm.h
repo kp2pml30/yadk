@@ -37,7 +37,6 @@ typedef uint32_t hval;  /* immediate value, wrapping at its 24 bits */
 #define HDRINFO              4095 /* a header without its sizes */
 #define is_type(x, t)        (((x) & (63 << TPOS | 2)) == ((t) << TPOS | 2))
 #define fixnump(x)           (((x) & 255) == 2) /* nonnegative fixnum */
-#define fixp(x)              (((x) & (31 << TPOS | 3)) == 2) /* fixnum of either sign */
 #define bytep(x)             (((x) & 0xFFFF00FF) == 2)
 #define F(v)                 make_immediate(v, TNUM)
 #define BOOL(c)              ((c) ? ITRUE : IFALSE)

@@ -37,9 +37,10 @@ static const byte heap[] = {
 /* a and b may name the registers set here */
 #define error(opcode, a, b)  do { word a_ = (word)(a), b_ = (word)(b); R[4] = F(opcode); R[5] = a_; R[6] = b_; goto invoke_mcp; } while (0)
 #define assert(exp, val, code) do { if (!(exp)) error(code, val, ITRUE); } while (0)
-/* the fixnum operands of a fixnum op, so it never makes a pointer or a userdata */
-#define FIX1(a, code)        assert(fixp(a), a, code)
-#define FIX2(a, b, code)     do { FIX1(a, code); FIX1(b, code); } while (0)
+/* the fixnum operands of a fixnum op, so it never makes a pointer or a userdata; 1 rare branch */
+#define NONFIX(x)            (((x) ^ 2) & (31 << TPOS | 3)) /* nonzero unless a fixnum of either sign */
+#define FIX1(a, code)        do { if (__builtin_expect(NONFIX(a), 0)) error(code, a, ITRUE); } while (0)
+#define FIX2(a, b, code)     do { if (__builtin_expect(NONFIX(a) | NONFIX(b), 0)) error(code, NONFIX(a) ? (a) : (b), ITRUE); } while (0)
 
 /* memstart <= genstart <= memend */
 static word *genstart;
