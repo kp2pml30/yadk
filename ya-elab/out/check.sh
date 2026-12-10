@@ -118,6 +118,12 @@ rm -f ya-elab/out/frozen/lemmas.mmb ya-elab/out/frozen/lemmas.*.log
 echo "$(head -1 "$s/lemmas.out")"
 echo "lemmas: written back as $(size "$s/lemmas.mmu") bytes, accepted by mm0-c against the $(size "$s/lemmas.mm0")-byte interface printed from it (consistency, not a statement match)"
 
+# An unnamed hypothesis gets a fresh name, which mm0-rs reads (E8.6 review 3)
+"$lisp" ya-elab/unnamed-hyp.scm check --out "$s/unnamed.mmu" >"$s/unnamed.out" 2>&1 || fail "unnamed-hyp:" "$(<"$s/unnamed.out")"
+grep -q '^  ((hyp2 a) (hyp1 b))$' "$s/unnamed.mmu" || fail "unnamed-hyp: not named hyp2" "$(<"$s/unnamed.mmu")"
+judge "$s/unnamed.mmu" ya-elab/out/demo/unnamed.mm0 || fail "unnamed-hyp: judged $?" "$(cat "$s"/unnamed.*.log)"
+echo "unnamed-hyp: the unnamed hypothesis written as hyp2, accepted by mm0-rs and mm0-c"
+
 # A proof file on a frozen library
 timed "frozen-demo" "$lisp" ya-elab/frozen-demo.scm check --out "$s/demo.mmu" >"$s/demo.out" 2>&1 || fail "frozen-demo:" "$(<"$s/demo.out")"
 (cd ya-elab/out/demo && "$rs" join demo.mm0 "$s/demo.mm0")

@@ -193,9 +193,18 @@
 				(else (error "decl-mmu: not a declaration of MMU:" d))))
 
 		# a theorem up to its conclusion; its DUMMIES PROOF and ")\n\n" follow
+		# a hypothesis without a name (_), which mm0-rs's MMU reader refuses, gets a fresh one: no proof
+		# can refer to it
 		(define (theorem-mmu d vis)
-			(string-append (if (eq? vis 'local) "(local theorem " "(theorem ") (text (decl-name d)) " " (binders-mmu (caddr d))
-				"\n  " (text (cadddr d)) "\n  " (text (list-ref d 4)) "\n"))
+			(let* ((taken (append (map binder-name (caddr d)) (map car (cadddr d))))
+					(fresh (λ (i) (let loop ((i i)) (let ((x (string->symbol (string-append "hyp" (number->string i 10))))) (if (memq x taken) (loop (+ i 1)) (cons x (+ i 1)))))))
+					(hyps (let loop ((hs (cadddr d)) (i 1) (out '()))
+							(cond
+								((null? hs) (reverse out))
+								((eq? (car (car hs)) '_) (let ((x (fresh i))) (loop (cdr hs) (cdr x) (cons (cons (car x) (cdr (car hs))) out))))
+								(else (loop (cdr hs) i (cons (car hs) out)))))))
+				(string-append (if (eq? vis 'local) "(local theorem " "(theorem ") (text (decl-name d)) " " (binders-mmu (caddr d))
+					"\n  " (text hyps) "\n  " (text (list-ref d 4)) "\n")))
 
 		(define decl-end (text-bytes ")\n\n"))
 

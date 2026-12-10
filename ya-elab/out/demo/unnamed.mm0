@@ -1,0 +1,7 @@
+delimiter $ ( ) $;
+strict provable sort wff;
+term im (p q: wff): wff;
+infixr im: $->$ prec 25;
+axiom ax1 (a b: wff): $ a -> b -> a $;
+axiom mp (a b: wff): $ a -> b $ > $ a $ > $ b $;
+theorem twice (a b: wff) (_: $ a $) (hyp1: $ b $): $ (a -> a) -> b $;
