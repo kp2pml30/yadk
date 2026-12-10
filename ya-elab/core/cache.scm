@@ -123,7 +123,7 @@
 										(l (if last? (substring l 0 (- (string-length l) 2)) l))
 										(h (and (form-start? l) (form-head l)))
 										(decl? (and h (cdr h) (member (car h) decl-heads)))
-										(helper? (and h (equal? (car h) "define") (not (cdr h))))
+										(helper? (and h (member (car h) '("define" "define-values")) (not (cdr h))))
 										(keep (cond ((not (form-start? l)) keep) (decl? #f) ((and cut helper?) #f) (else #t)))
 										(out (if (and decl? (not done)) (cons (quote hole) out) out))
 										(done (or done decl?)))
