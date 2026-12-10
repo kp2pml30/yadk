@@ -93,10 +93,16 @@ cp "$stage/R3.3.1/writer/image.mm1" "$s/image.mm1"
 cmp -s "$s/image.mm1" "$stage/R3.3.1/writer/image.mm1" || fail "stage: R3.3.1/writer/image.mm1 is not gen_image.py's output"
 gen work/R1.1.1 widths emit >"$s/widths.mm1"
 cmp -s "$s/widths.mm1" "$stage/R1.1.1/widths.mm1" || fail "stage: R1.1.1/widths.mm1 is not widths.py's output"
+# generators printing to stdout, run in their own directories
+for x in "R2.1.1/fixture/fixture.mm1 generate.py" "R2.4.1/host/ground.mm1 ground.py" "R1.2.1/literals/sample.mm1 emit.py"; do
+	read -r f py <<<"$x"
+	(cd "work/$(dirname "$f")" && python3 -I -B "$py") >"$s/gen.mm1"
+	cmp -s "$s/gen.mm1" "$stage/$f" || fail "stage: $f is not $py's output"
+done
 # tags.mm1 is staged with its imports rewritten
 gen work/R1.1.1 tags generate >"$s/tags.mm1"
 cmp -s <(grep -v '^import ' "$s/tags.mm1") <(grep -v '^import ' "$stage/R1.1.1/tags.mm1") || fail "stage: R1.1.1/tags.mm1 is not tags.py's output"
-echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1, widths.mm1 and tags.mm1 (imports aside) their generators' output"
+echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1, widths.mm1, fixture.mm1, ground.mm1, sample.mm1 and tags.mm1 (imports aside) their generators' output"
 
 # The transpiled files: remade byte for byte, with the committed counts
 mkdir "$s/main"
