@@ -5,7 +5,7 @@
 #     prepare of the libraries ROOT/DIR/**.scm, the programs ROOT/*.scm. CHECK-ARG are the run's
 #     ya-elab check arguments; ROOT holds its proof file
 #   ya-elab/cache.sh publish LISP NEW CACHE
-#     the entries of NEW summed and written into CACHE, each file atomically, the sum last; publish
+#     the entries of NEW/keys in NEW summed and written into CACHE, each file atomically, the sum last; publish
 #     after the verdict. Then the least recently hit or published entries are removed while CACHE
 #     holds more than $YA_ELAB_CACHE_MIB MiB (default 4096): a running gate reads its own copies
 #   ya-elab/cache.sh sum LISP DIR KEY
@@ -36,11 +36,14 @@ prepare() {
 }
 
 publish() {
-	local lisp=$1 new=$2 cache=$3 keys=() m
+	local lisp=$1 new=$2 cache=$3 keys=() k
 	mkdir -p "$cache"
-	for m in "$new"/*.mmu; do
-		[[ -e $m ]] && keys+=("$(basename "$m" .mmu)")
-	done
+	# the keys this prepare gave, not those of a unit keyed before
+	if [[ -e $new/keys ]]; then
+		while read -r _ k; do
+			[[ ! -e $new/$k.mmu ]] || keys+=("$k")
+		done <"$new/keys"
+	fi
 	((${#keys[@]} == 0)) || "$lisp" ya-elab/cache.scm publish "$new" "$cache" "${keys[@]}"
 	sweep "$cache"
 }

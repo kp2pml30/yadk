@@ -192,6 +192,11 @@ for t in fill warm; do
 	bash ya-elab/cache.sh prepare "$lisp" "$d/$t" "$d/cache" "$d/$t/again" t -- --fuel 6 >"$d/$t/again.out" 2>&1 || code=$?
 	((code == 1)) && grep -q 'was prepared already' "$d/$t/again.out" || fail "cache: a tree prepared already: exit $code" "$(<"$d/$t/again.out")"
 done
+# also when its prepared libraries are not among those prepared again, but reached from them
+mkdir -p "$d/warm/u"
+code=0
+bash ya-elab/cache.sh prepare "$lisp" "$d/warm" "$d/cache" "$d/warm/again2" u >"$d/warm/again2.out" 2>&1 || code=$?
+((code == 1)) && grep -q 'was prepared already' "$d/warm/again2.out" || fail "cache: a tree prepared already, other dirs: exit $code" "$(<"$d/warm/again2.out")"
 echo "cache: a tree prepared already is refused"
 # an entry with its sum and no MMU, as a sweep leaves it, is a miss, not one that did not match its sum
 cp -r "$d/cache" "$d/swept"
@@ -202,7 +207,10 @@ hand "$d/sweep" "$s/nb" "$d/swept" || fail "cache: a swept entry:" "$(tail -n 3 
 # what prepare cannot write fails it: a library, the tree of the cut hits
 nb "$d/ro" && chmod a-w "$d/ro/t/a.scm"
 nb "$d/treeless" && mkdir -p "$d/treeless/new/hit/tree.fasl"
-for t in ro treeless; do
+cannot=(treeless)
+# as root, a file not writable is
+[[ $(id -u) == 0 ]] || cannot+=(ro)
+for t in "${cannot[@]}"; do
 	code=0
 	bash ya-elab/cache.sh prepare "$lisp" "$d/$t" "$d/cache" "$d/$t/new" t >"$d/$t.out" 2>&1 || code=$?
 	((code == 1)) && grep -q '^cache: cannot write' "$d/$t.out" || fail "cache: $t: exit $code" "$(<"$d/$t.out")"
@@ -225,7 +233,11 @@ sed -i "s|^\t\t(term F an ((a b wff)) wff)))\$|\t\t(term F an ((a b wff)) wff)\n
 sed -i 's|^term an (a b: wff): wff;$|&\nsort foo;|' "$s/rebind/x.mm0"
 grep -q define-values "$s/rebind/t/a.scm" && grep -q foo "$s/rebind/x.mm0" || fail "rebind: the tree was not changed"
 warm rebind "$s/rebind" 'cache: 2 hits, 1 misses, 0 entries that did not match their sum made again'
-echo "cache: a whole hit keeps a head cut at a multibyte character and a comment line in a declaration whole; a unit binding F again is no hit"
+nb "$s/blank"
+sed -i 's|^\t\t(define F (unit "a.mm1"))$|&\n\t\t(list 1)|' "$s/blank/t/a.scm"
+printf '\n\t\n' >>"$s/blank/t/a.scm"
+warm blank "$s/blank" 'cache: 3 hits, 0 misses, 0 entries that did not match their sum made again'
+echo "cache: a whole hit keeps a head cut at a multibyte character, a comment line in a declaration and blank lines at the end whole; a unit binding F again is no hit"
 
 # key TREE ID [CHECK-ARG ...]: the key of the unit ID on a copy of TREE
 key() {
@@ -237,8 +249,10 @@ key() {
 }
 # unit NAME IMPORTS FORMS DIR: DIR/t/NAME.scm, the unit NAME.mm1, IMPORTS and FORMS with escapes
 unit() { printf '(define-library (t %s)\n\t(import (owl toplevel) (core file)%b)\n\t(export F)\n\t(begin\n\t\t(define F (unit "%s.mm1"))%b))\n' "$1" "$2" "$1" "$3" >"$4/t/$1.scm"; }
-# options: an import of a library that sets them, and the order of their merge, change every key
+# options: an import of a library that sets them, and the order of their merge, change every key;
+# the program runs w and o
 mkdir -p "$s/opt/t"
+printf '(import (core file)\n\t(prefix (only (t w) F) w:)\n\t(prefix (only (t o) F) o:))\n(define P (proof-file "x.mm0"))\n(import-unit P w:F)\n(import-unit P o:F)\n(define main (proof-main P))\n' >"$s/opt/top.scm"
 unit u '' '\n\t\t(sort F a)' "$s/opt"
 unit o '\n\t\t(only (t p) v)' '\n\t\t(set-option F extra-args v)' "$s/opt"
 printf '(define-library (t p)\n\t(import (owl toplevel))\n\t(export v)\n\t(begin\n\t\t(define v #f)))\n' >"$s/opt/t/p.scm"
@@ -251,6 +265,16 @@ unit w '\n\t\t(prefix (only (t o1) F) o1:)\n\t\t(prefix (only (t o2) F) o2:)' '\
 plain=$(key "$s/opt" t/u.scm)
 unit w '\n\t\t(prefix (only (t o1) F) o1:)\n\t\t(prefix (only (t o2) F) o2:)' '\n\t\t(import-unit F o2:F)\n\t\t(import-unit F o1:F)' "$s/opt"
 [[ $(key "$s/opt" t/u.scm) != "$plain" ]] || fail "cache keys: the order options merge in does not change the key"
+# keyed by the options the program runs with: a unit the program does not import is no part of them
+mkdir -p "$s/share/t"
+unit o '' '\n\t\t(set-option F fuel 5)' "$s/share"
+unit u '\n\t\t(prefix (only (t o) F) o:)' '\n\t\t(import-unit F o:F)\n\t\t(sort F a)' "$s/share"
+printf '(import (core file) (prefix (only (t u) F) top:))\n(define P (proof-file "x.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' >"$s/share/top.scm"
+plain=$(key "$s/share" t/u.scm)
+unit v '\n\t\t(prefix (only (t o) F) o:)' '\n\t\t(import-unit F o:F)\n\t\t(sort F b)' "$s/share"
+[[ $(key "$s/share" t/u.scm) == "$plain" ]] || fail "cache keys: a unit the program does not import changes the key"
+sed -i 's/fuel 5/fuel 6/' "$s/share/t/o.scm"
+[[ $(key "$s/share" t/u.scm) != "$plain" ]] || fail "cache keys: the option the program runs with does not change the key"
 # keys made from the memo are those made from the texts: x1 and x2 name options in a comment
 mkdir -p "$s/unk/t"
 unit u '' '\n\t\t(sort F a)' "$s/unk"
