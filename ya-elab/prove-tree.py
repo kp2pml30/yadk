@@ -3,11 +3,12 @@
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 
-def stage(proof, model, tmp, runtime):
+def stage(proof, model, tmp, runtime, cache=''):
 	work = next(
 		(p for p in proof.parents if p.name == 'work' and (p.parent / 'ya-elab').is_dir()),
 		None,
@@ -21,29 +22,11 @@ def stage(proof, model, tmp, runtime):
 	roots = [source]
 	if source.name == 'ya-elab' and (source.parent / 'work').is_dir():
 		roots.append(source.parent / 'work')
+	if unit or len(roots) == 2:
+		for reserved in ('core', 'mm0', 'out'):
+			if any((roots[-1] / reserved).rglob('*.scm')):
+				raise ValueError(f'library namespace collision: work/{reserved} is reserved')
 	dirs = set()
-	seen = set()
-
-	def copy_imports(text):
-		for name in re.findall(rb'\(only \(([^()]+)\)', text):
-			parts = name.decode().split()
-			if not parts or not all(
-				re.fullmatch(r'[\w.+-]+', p) and p not in ('.', '..') for p in parts
-			):
-				continue
-			rel = Path(*parts[:-1], parts[-1] + '.scm')
-			if rel in seen or parts[0] in ('core', 'mm0', 'out'):
-				continue
-			seen.add(rel)
-			for base in roots:
-				if (base / rel).is_file():
-					target = root / rel
-					target.parent.mkdir(parents=True, exist_ok=True)
-					shutil.copyfile(base / rel, target)
-					if len(parts) > 1:
-						dirs.add(parts[0])
-					copy_imports(target.read_bytes())
-					break
 
 	entry = root / ('[ya-prove].scm' if unit else proof.name)
 	if unit:
@@ -57,24 +40,42 @@ def stage(proof, model, tmp, runtime):
 		entry.write_text(text)
 	else:
 		shutil.copyfile(proof, entry)
-	copy_imports(entry.read_bytes())
+	paths = subprocess.check_output(
+		['ya-elab', runtime / 'library-paths.scm', cache, entry, '--', *roots], text=True
+	)
+	for line in paths.splitlines():
+		rel = Path(line)
+		candidates = [base / rel for base in roots if (base / rel).is_file()]
+		if len(roots) == 2 and all((base / rel.parts[0]).exists() for base in roots):
+			raise ValueError(f'library namespace collision: {rel.parts[0]} in {roots}')
+		if candidates:
+			target = root / rel
+			target.parent.mkdir(parents=True, exist_ok=True)
+			shutil.copyfile(candidates[0], target)
+			dirs.add(rel.parts[0])
 	if (
 		len(roots) == 2 and not (source / 'work').exists() and not (root / 'work').exists()
 	):
 		(root / 'work').symlink_to(roots[-1])
-	for name in ('core', 'mm0', 'out'):
+	(root / 'core').symlink_to(runtime / 'core')
+	for name in ('mm0', 'out'):
 		for lib in (runtime / name).rglob('*.scm'):
 			dest = root / lib.relative_to(runtime)
 			dest.parent.mkdir(parents=True, exist_ok=True)
 			dest.symlink_to(lib)
 
 	# Unchanged data and non-cacheable imports stay at their original relative paths
-	def overlay(original, staged):
+	def overlay(original, staged, data_only=False):
 		for child in original.iterdir():
 			dest = staged / child.name
-			if dest.is_symlink():
+			data = data_only or (staged == root and child.name in ('mm0', 'out'))
+			if dest.is_symlink() or (data and child.suffix == '.scm'):
 				continue
-			if not dest.exists():
+			if data and child.is_dir():
+				if not child.is_symlink() or not data_only:
+					dest.mkdir(exist_ok=True)
+					overlay(child, dest, True)
+			elif not dest.exists():
 				dest.symlink_to(child)
 			elif dest.is_dir() and child.is_dir():
 				overlay(child, dest)
@@ -95,4 +96,4 @@ def stage(proof, model, tmp, runtime):
 
 
 if __name__ == '__main__':
-	stage(*(Path(arg) for arg in sys.argv[1:]))
+	stage(*(Path(arg) for arg in sys.argv[1:5]), sys.argv[5])

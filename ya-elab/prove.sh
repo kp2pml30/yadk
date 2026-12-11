@@ -18,7 +18,7 @@ s=$(mktemp -d)
 s=$(realpath "$s")
 trap 'rm -rf -- "$s"' EXIT
 # Until #13, prepare rewrites the private unit sources, publish only after the verdict
-python3 "$runtime/prove-tree.py" "$proof" "$model" "$s" "$runtime" >"$s/layout"
+python3 "$runtime/prove-tree.py" "$proof" "$model" "$s" "$runtime" "$cache" >"$s/layout"
 mapfile -t layout <"$s/layout"
 entry=${layout[0]}
 root=${entry%/*}

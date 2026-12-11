@@ -28,7 +28,7 @@
 (define-library (core cache)
 	(import (owl toplevel) (ya sys) (only (ya hash) blake3 hash32 image-hash) (only (ya fasl) fasl-encode) (only (ya cache) make-cache make-cached)
 		(only (mm0 error) mm0-error? format-error) (only (mm0 env) env-files) (only (mm0 lex) empty-atoms) (only (mm0 load) empty-cache load-file normalize-path)
-		(core text))
+		(core imports) (core text))
 	(export cache-main)
 	(begin
 		# the index of the first occurrence of p in s from i, or #false
@@ -140,16 +140,6 @@
 												(else (names (+ k 1)))))))
 								(else (f? (+ a 1)))))))))
 
-		# the texts in s between a ( and the next ) with no ( between, in order
-		(define (groups s)
-			(let loop ((cs (string->list s)) (cur #f) (out '()))
-				(cond
-					((null? cs) (reverse out))
-					((eq? (car cs) #\() (loop (cdr cs) '() out))
-					((and cur (eq? (car cs) #\))) (loop (cdr cs) #f (cons (list->string (reverse cur)) out)))
-					(cur (loop (cdr cs) (cons (car cs) cur) out))
-					(else (loop (cdr cs) #f out)))))
-
 		# a library's text, taken apart. HEADER is the index of the line of (export, the lines before
 		# it its header; UNIT the line of (define F (unit "NAME")) after it, or #false; NAME that NAME
 		(define-record-type text
@@ -259,7 +249,7 @@
 
 		# --What prepare reads of a library's text, as the memo keeps it: facts, no text it writes
 		#   UNIT      (NAME START END) of its (define F (unit "NAME")) line, or #false: no unit
-		#   NAMES     ((NAME . F-ONLY) ...) of the (NAME) groups of its header, F-ONLY when every 1 is
+		#   NAMES     ((NAME . F-ONLY) ...) of its imports, F-ONLY when every use is
 		#             (only (NAME) F)
 		#   FROZEN    ((MMU MM0) ...) of its frozen forms, MM0 or #false
 		#   ITEMS     its F's items, as cut-items has them, or #false when it cannot be cut
@@ -279,15 +269,12 @@
 					(hdr (map (λ (r) (line-string bv r)) (take lines (text-header t))))
 					(names
 						(fold
-							(λ (acc l)
-								(fold
-									(λ (acc g)
-										(let ((f (and (search l (string-append "(only (" g ") F)") 0) #t)) (old (assoc g acc)))
-											(if old
-												(map (λ (x) (if (eq? x old) (cons g (and f (cdr old))) x)) acc)
-												(append acc (list (cons g f))))))
-									acc (groups l)))
-							'() hdr))
+							(λ (acc spec)
+								(lets ((g (join " " (car spec))) (f (cdr spec)) (old (assoc g acc)))
+									(if old
+										(map (λ (x) (if (eq? x old) (cons g (and f (cdr old))) x)) acc)
+										(cons (cons g f) acc))))
+							'() (source-imports (bytes->string (bytevector->list bv) ""))))
 					(frozen
 						(map (λ (r)
 								(let ((ws (split-char (line-string bv r) #\")))

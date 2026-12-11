@@ -99,6 +99,7 @@ publish() { [[ -z ${CACHE:-} ]] || bash ya-elab/cache.sh publish "$lisp" "$1/new
 # DIR NAME wrote it
 entry() { awk -v id="$3" '$1 == id { print $2 }' "$1/new.$2/keys"; }
 
+PATH="${lisp%/*}:$PATH" python3 -IB "$r/prove-tree-test.py"
 prove=$(proof_command)
 bash "$r/prove-cli.sh" "$prove" "$s/cli"
 

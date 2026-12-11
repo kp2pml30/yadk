@@ -118,6 +118,7 @@
                     ./ya-elab/cache.scm
                     ./ya-elab/mm0-join.scm
                     ./ya-elab/hello-audit.scm
+                    ./ya-elab/library-paths.scm
                     ./ya-elab/prove-tree.py
                   ];
                 };
