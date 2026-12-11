@@ -14,7 +14,8 @@ Source: the committed `.scm` files, transpiled once from the `.mm1` at `eb542aff
 the base, R1.1.1, R1.2.1, R2.3.2, R2.3.3 and R2.4.1 (`canon.txt`), its other files are this task's own. `sum/elf` and
 `sum/image` are no longer generated (`sum/gen/`, `genelf.py` and the reference emitter `emit.py` deleted); `sum/image`'s
 congruence table is one ordered list, `sxic-cong` reading the entries before its definition's. The `.mm1` of `bk/` and
-`a64/` stay while R3.1.3's `stagebe.py` stages them (it maps `stage/X` to work/'s X); `extract.py` while R3.2.3's
+`a64/` stay, their bytes before the switch (importing work/'s originals, as staging read them), while
+R3.1.3's `stagebe.py` stages them; `extract.py` while R3.2.3's
 `check.sh` runs it. Gate: `ya-elab/corpus/check.sh --test R3.2.2`, with the old `controls.json` and `alter.py`
 endpoints as spec controls and `sx_elf` run (exit 1) in `ya-elab/corpus/R3.2.2.controls`.
 
