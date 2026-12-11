@@ -1,7 +1,0 @@
-import "omega.mm1";
-
-pub theorem zEmptyUnique (u v: set): $ zEmpty u -> zEmpty v -> u =s v $ =
-  (fresh '(exp @ Lsyl ax_ext @ !! iald i @ ibid
-    (Lsyl absurd @ Lsyl (!! eal i) anl) (Lsyl absurd @ Lsyl (!! eal i) anr)));
-pub theorem zSuccUnique (a u v: set): $ zSucc a u -> zSucc a v -> u =s v $ =
-  (fresh '(exp @ Lsyl ax_ext @ !! iald i @ bitr4d (Lsyl (!! eal i) anl) (Lsyl (!! eal i) anr)));

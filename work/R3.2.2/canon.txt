@@ -1,7 +1,7 @@
 # The copies of R3.2.2's stage/ (tools/mm1-transpile --canon): COPY ORIGINAL from this directory.
 # Its R1.1.1/model (its imports only), the R2.1.1, R2.4.1 and R3.3.1 files reaching it, and R2.3.2b's
-# irDefs, irCat (R2.3.3's extend them) and the yair files reaching them are its own. The R2.3.3
-# originals are its .mm1 at 2e9842bb916d
+# irDefs, irCat (R2.3.3's extend them) and the yair files reaching them are its own.
+# Historical: it replays at eb542aff0297, with R2.3.3's .mm1 at 2e9842bb916d, and names files deleted since
 stage/R0.2b ../R0.2b
 stage/R0.2c ../R0.2c
 stage/R1.1.1/arith ../R1.1.1/arith

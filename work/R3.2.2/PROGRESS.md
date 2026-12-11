@@ -10,6 +10,14 @@ R2.4.1, R0.2c, one R0.2b. R1.1.1's yair is R2.3.2b's (`word.mm1`, `sum` -> `sumD
 imports (its 3 theorems are about R1.1.1's own sum; R2.3.2b proves `word_lawLtZero` itself). It is the output of the
 former `stage.py` (deleted); `canon.txt` lists its copies of other tasks' files.
 
+Source: the committed `.scm` files, transpiled once from the `.mm1` at `eb542aff0297`; `stage/` copies are those of
+the base, R1.1.1, R1.2.1, R2.3.2, R2.3.3 and R2.4.1 (`canon.txt`), its other files are this task's own. `sum/elf` and
+`sum/image` are no longer generated (`sum/gen/`, `genelf.py` and the reference emitter `emit.py` deleted); `sum/image`'s
+congruence table is one ordered list, `sxic-cong` reading the entries before its definition's. The `.mm1` of `bk/` and
+`a64/` stay while R3.1.3's `stagebe.py` stages them (it maps `stage/X` to work/'s X); `extract.py` while R3.2.3's
+`check.sh` runs it. Gate: `ya-elab/corpus/check.sh --test R3.2.2`, with the old `controls.json` and `alter.py`
+endpoints as spec controls and `sx_elf` run (exit 1) in `ya-elab/corpus/R3.2.2.controls`.
+
 ## Design (frozen)
 
 - **Input**: a block list `L` (`zOp` chain). Program `bk_prog L`. Block `j` = `ir_block v S B`; body = chain of `ir_op`
