@@ -300,8 +300,9 @@
 		(define (mm1-get-goals) (λ (s) (ok (map make-mm1-goal (state-get s 'goals)) s)))
 
 		# the goals, those still open
-		(define (mm1-set-goals . gs)
-			(λ (s) (ok mm1-undef (put s 'goals (map mm1-goal-entry (filter (λ (g) (and (mm1-goal-handle? g) (open? s (mm1-goal-entry g)))) gs))))))
+		(define mm1-set-goals
+			(mm1-fix-variadic
+				(λ (_ gs) (λ (s) (ok mm1-undef (put s 'goals (map mm1-goal-entry (filter (λ (g) (and (mm1-goal-handle? g) (open? s (mm1-goal-entry g)))) gs))))))))
 
 		(define (mm1-goal-type g)
 			(λ (s)
@@ -449,18 +450,25 @@
 								(heap-put s m
 									(make-mm1-map (if (pair? v) (put (mm1-map-ff old) (key-of k) (car v)) (del (mm1-map-ff old) (key-of k)))))))))))
 
-		# --Tactics
+		# --Tactics. MM1's goals may hold a closed goal (set-goals of 1 goal twice): refine passes
+		# over it, and it counts as solved
 
-		# MM1's (refine e): e against the first goal; #undef
-		(define (mm1-refine e) (tac-bind (refine e) (λ (_) (tac-return mm1-undef))))
+		(define (open-goals s) (filter (λ (e) (open? s e)) (state-get s 'goals)))
+
+		(define (skip-closed s gs) (if (and (pair? gs) (not (open? s (car gs)))) (skip-closed s (cdr gs)) gs))
+
+		# MM1's (refine e): e against the first open goal; #undef
+		(define (mm1-refine e)
+			(λ (s) ((tac-bind (refine e) (λ (_) (tac-return mm1-undef))) (put s 'goals (skip-closed s (state-get s 'goals))))))
 
 		# a value MM1 refines when a proof or a focus step gives it: #undef, or no goals, leave
 		# the goals as they are
 		(define (mm1-refine-value v)
-			(λ (s) (if (or (not (mm1-def? v)) (null? (state-get s 'goals))) (ok mm1-undef s) ((mm1-refine v) s))))
+			(λ (s) (if (or (not (mm1-def? v)) (null? (open-goals s))) (ok mm1-undef s) ((mm1-refine v) s))))
 
 		# a theorem's proof that runs Lisp: m, then its value refined
-		(define (mm1-proof m) (tac-bind m mm1-refine-value))
+		(define (mm1-proof m)
+			(tac-bind (tac-bind m mm1-refine-value) (λ (v) (λ (s) (ok v (put s 'goals (open-goals s)))))))
 
 		# MM1's (focus e ...): m on the first goal alone, which it must close; the other goals come
 		# back after
@@ -472,7 +480,7 @@
 						(let ((r (m (put s 'goals (list (car goals))))))
 							(cond
 								((not (result-ok? r)) r)
-								((pair? (state-get (result-state r) 'goals))
+								((pair? (open-goals (result-state r)))
 									(fail-in (result-state r) "focus: the focused goal is not solved"))
 								(else (ok mm1-undef (put (result-state r) 'goals (cdr goals))))))))))
 

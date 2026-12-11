@@ -30,3 +30,6 @@ do {
 };
 -- letrec functions calling themselves, pure and effectful
 pub theorem t10 (a b: wff): $ a -> b -> a $ = (focus (refine (if {{(len '(a b c)) = 3} and {(bump '(a b c)) = 3}} 'ax_1 'ax_2)));
+-- set-goals applied to more than 24 goals keeps them
+pub theorem t11 (a: wff): $ a -> a $ = (focus (def g (hd (get-goals))) (apply set-goals (map (fn (_) g) (iota 30)))
+  (refine (if {(apply + (map (fn (_) 1) (get-goals))) = 30} 'id 'ax_1)));

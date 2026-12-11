@@ -132,12 +132,15 @@ impl Tr<'_> {
     }
 
     /// what the global name file sees is: a ported tactic, or its def's kind
-    /// whether e names a global function of variable arity
+    /// whether e names a global function of variable arity, or set-goals
     fn variadic(&self, e: &SExpr, locals: &[Local]) -> bool {
         let SExprKind::Atom(Atom::Ident) = e.k else { return false };
         let x = self.span(e.span);
         Self::local(locals, x).is_none()
-            && self.globals.resolve(self.file, x).is_some_and(|def| self.globals.variadic.contains(&(def, x.to_string())))
+            && match self.globals.resolve(self.file, x) {
+                Some(def) => self.globals.variadic.contains(&(def, x.to_string())),
+                None => x == "set-goals",
+            }
     }
 
     pub fn gkind(&self, name: &str) -> Option<GKind> {
