@@ -1,8 +1,9 @@
 # Tests of the lossless reader (fix cst): ya-lisp ya-elab/cst-unit.scm [FILE ...] prints each failure
-# and a summary. Each FILE must read the same through the CST as through read-ll, token bytes and
-# top-level datums, or be rejected by both
+# and a summary. Each FILE must read the same through the CST as through read-ll: its tokens are its
+# bytes, and the reader reads each node's span as the datum at the node's path; files on
+# $YA_LISP_JOBS threads
 
-(import (fix cst))
+(import (fix cst) (ya par))
 
 (define (bytes s) (list->bytevector (string->bytes s)))
 
@@ -89,6 +90,43 @@
 	'("(a . (b c))" "(a . 'b)" "#((a) ,b)" "#(a b)" "(a . #(b))" "(. (b))" "(a . (b . (c)))" "(a . ,@b)"
 		"#(#!x\n)" "'(a b)" "(a #u8(1 2) . c)"))
 
+# (datum) when the reader reads the node's span as exactly 1 datum, else #false
+(define (node-datum c x)
+	(let ((ds (read-ll (cst-text c x))))
+		(and (pair? ds) (null? (cdr ds)) ds)))
+
+(define (first-of f xs)
+	(and (pair? xs) (or (f (car xs)) (first-of f (cdr xs)))))
+
+(define (tail-after d k)
+	(cond
+		((= k 0) d)
+		((pair? d) (tail-after (cdr d) (- k 1)))
+		(else missing)))
+
+# The first node in x, which reads as dx, that the reader does not read as 1 datum over its span equal
+# to the datum at its path, x when its elements miss one of dx, else #false
+(define (bad-node c x dx)
+	(define (check y d)
+		(let ((dy (node-datum c y)))
+			(if (and dy (same? d (car dy))) (bad-node c y (car dy)) y)))
+	(lets ((children (node-children x))
+			(elements (cst-elements c x))
+			(k (if (eq? (node-kind x) 'dotted) (- (length children) 1) (length children)))
+			(items
+				(cond
+					((vector? dx) dx)
+					((bytevector? dx) (list->vector (bytevector->list dx)))
+					(else (list->vector (let loop ((d dx)) (if (pair? d) (cons (car d) (loop (cdr d))) '())))))))
+		(define (item i) (if (< i (vector-length items)) (vector-ref items i) missing))
+		(or
+			# the first k elements are x's children, a dotted tail's are within it
+			(first-of (λ (e) (check (cdr e) (item (car e)))) (take elements k))
+			(and (< k (length children)) (check (last children #f) (tail-after dx k)))
+			(and (not (eq? (node-kind x) 'atom))
+				(< (if (null? elements) 0 (+ 1 (car (last elements #f)))) (vector-length items))
+				x))))
+
 (define every-syntax
 	"#!hashbang\n(a 'b `(c ,d ,@e) #(1 x) #u8(1 #x10) |p q| #\\( #\\) #\\space . \"s\\\"\\n\")\n#\"x | y\" 1/2 -3 1+2i #t #false # c\n#| a #| b |# |# ...")
 
@@ -139,6 +177,12 @@
 		(list "empty root" (cst-root (read-cst "")) '(file 0 0 ()))
 		(list "only trivia" (tree " # a\n#| b |#") '())
 		(list "bytevector input" (lexed (bytes "x")) '((atom "x")))
+		# the round trip's node check finds a node that is not the datum at its path, and a missing one
+		(let ((c (read-cst "(a b) (c)")))
+			(list "node check"
+				(map (λ (d) (let ((x (bad-node c (cst-root c) d))) (and x (cst-text c x))))
+					'(((a b) (c)) ((a x) (c)) ((a b c) (c)) ((a b) (c) d) ((a b) c)))
+				'(#f "(a b)" "(a b)" "(a b) (c)" "(c)")))
 		# malformed input: (message offset line column), the first error in the file, placed where the
 		# loader places it (checked by hand with ya-lisp), but for #( and #u8( with a dot, which crash it
 		(list "unclosed list" (failure "\n (a (b)") '("an unclosed (" 3 2 3))
@@ -212,10 +256,9 @@
 (define (show-value x) (list->string (render x '())))
 
 # → #false when the CST agrees with read-ll, rejected when both reject the file, else a message
-(define (round-trip fs path)
-	(let ((bv (read-file fs path)))
-		(if (not bv)
-			"cannot read"
+(define (round-trip bv)
+	(if (not bv)
+		"cannot read"
 			(let ((c (read-cst bv)) (expected (read-ll (bytes->string (bytevector->list bv)))))
 				(cond
 					((not expected) (if (cst? c) "read-ll rejects, the CST accepts" 'rejected))
@@ -228,7 +271,9 @@
 						"tokens do not concatenate to the file")
 					((not (same? (map (λ (n) (cst-datum c n)) (node-children (cst-root c))) expected))
 						"top-level datums differ from read-ll")
-					(else #f))))))
+					((bad-node c (cst-root c) expected) =>
+						(λ (x) (string-append "the node at " (show-value (node-start x)) " is not the reader's")))
+					(else #f)))))
 
 (define (main sys)
 	(let ((fs (sys-fs sys)))
@@ -237,15 +282,15 @@
 				(lets ((files (cdr (command-line sys)))
 						(bad rejected
 							(fold2
-								(λ (bad rejected path)
-									(let ((r (round-trip fs path)))
+								(λ (bad rejected path-result)
+									(let ((path (car path-result)) (r (cdr path-result)))
 										(cond
 											((not r) (values bad rejected))
 											((eq? r 'rejected) (values bad (+ rejected 1)))
 											(else
 												(write-stdout sys (string-append "FAIL " path ": " r "\n"))
 												(values (+ bad 1) rejected)))))
-								0 0 files)))
+								0 0 (zip cons files (par-map round-trip (map (λ (path) (read-file fs path)) files))))))
 					(write-stdout sys (string-append "cst: " (show-value n) " tests, " (show-value failed) " failed; "
 						(show-value (length files)) " files, " (show-value bad) " failed, " (show-value rejected)
 						" rejected by both\n"))
