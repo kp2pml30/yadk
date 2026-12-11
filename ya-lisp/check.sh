@@ -20,6 +20,8 @@ git ls-files -z -- ya-lisp | tar -cf - --null -T - | tar -xf - -C "$scratch"
 (
 	cd "$scratch/ya-lisp"
 	make bin/vm
+	bash regression/lifecycle.sh "$package/bin/ya-lisp"
+	bash regression/par.sh "$package/bin/ya-lisp"
 	# The seed is the fixed point: it compiles the sources back to itself, wherever it runs from
 	(cd .. && ya-lisp/bin/vm ya-lisp/fasl/init.fasl --bootstrap ya-lisp/ol.scm -o ya-lisp/fasl/fixpoint.fasl)
 	cmp fasl/init.fasl fasl/fixpoint.fasl

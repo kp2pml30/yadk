@@ -25,7 +25,7 @@
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
 		(core error) (core context) (core conv) (core tactic) (core replay) (core mm1) (core text) (out mmu)
-		(only (ya fasl) fasl-encode fasl-decode-or) (only (ya hash) blake3 hash32 image-hash))
+		(only (ya fasl) fasl-encode fasl-decode-or) (only (ya hash) blake3 hash32 image-hash) (only (ya par) par-dag par-jobs))
 	(export
 		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen cached cached-closure generate
 		lisp-step
@@ -762,7 +762,7 @@
 		(define (run-decls run S decls)
 			(let loop ((ds decls) (ctx (scope-start ctx-empty #f #f)) (st ((store-start S))) (outs '()) (pubs '()))
 				(define flushed
-					(if (and (pair? ds) (pair? (or (ctx-get ctx 'pending) '())) (not (memq (car (car ds)) '(cached enter leave merge))))
+					(if (and (pair? ds) (pair? (or (ctx-get ctx 'pending) '())) (not (memq (car (car ds)) '(cached par enter leave merge))))
 						(lets ((ctx st (flush-pending S ctx st))) (cons ctx st))
 						(cons ctx st)))
 				(define ctx2 (tick run (car flushed) (and (pair? ds) (car ds))))
@@ -831,13 +831,18 @@
 									(if (fault? c)
 										(stop (decl-error run 'statement (string->symbol name) (msg "an import: " (fault-kind c) ": " (fault-message c))))
 										(loop (cdr ds) c st outs pubs))))
-							((eq? kind 'cached)
-								(let ((r (read-cached run name)))
+							# a cache entry, read already when the item has it, or a unit a job elaborated
+							# (par-decls): (par UNIT #f "" (CHUNKS STEPS OUTS SHARED KEY)), its outcomes
+							# those of the job
+							((memq kind '(cached par))
+								(lets ((par (eq? kind 'par))
+										(r (cond (par (cons (car proof) (cadr proof))) (proof proof) (else (read-cached run name))))
+										(outs (if par (append (reverse (caddr proof)) outs) outs)))
 									(if (error? r)
 										(stop r)
 										# its steps as the run that wrote it took them; its MMU goes out with
 										# its first declaration
-										(let walk ((xs (cdr r)) (ctx ctx) (st st) (pubs pubs) (bytes (list ':bytes (car r))))
+										(let walk ((xs (cdr r)) (ctx ctx) (st st) (pubs pubs) (bytes (append (list ':bytes (car r)) (if par (list (cadddr proof)) '()))))
 											(lets ((d (and (pair? xs) (cadr (car xs))))
 													(c (cond
 															((null? xs) ctx)
@@ -853,7 +858,7 @@
 														(stop (decl-error run 'statement (decl-name d) (msg "cached: " (fault-kind c) ": " (fault-message c)))))
 													((logical? d)
 														(let ((ctx (ctx-put c 'pending (cons (cons d (ctx-get c 'env)) (or (ctx-get c 'pending) '())))))
-															(walk (cdr xs) ctx st (cons (list (car (car xs)) d (or bytes '(:bytes ())) 'cached) pubs) #f)))
+															(walk (cdr xs) ctx st (cons (list (car (car xs)) d (or bytes '(:bytes ())) kind) pubs) #f)))
 													(else (walk (cdr xs) c st pubs bytes))))))))
 							((eq? kind 'generate)
 								(let ((r (generated (proof (ctx-get ctx 'env) (opt run 'param)))))
@@ -934,8 +939,8 @@
 		# ones are as they were read; done gives the proofs of the others
 		# UNITS is an ff of cache key → (CHUNKS STEPS), both reversed, for the units --cache writes: those
 		# whose every declaration was elaborated here, not read from a frozen library or the cache;
-		# STEPS (VIS DECL) for each declaration and notation. An ITEM (:bytes CHUNKS) is a cache
-		# entry's MMU, as it is
+		# STEPS (VIS DECL) for each declaration and notation. An ITEM (:bytes CHUNKS [SHARED]) is a cache
+		# entry's or a job's MMU, as it is, SHARED its shared subproofs
 		(define (mmu-chunks entries done)
 			(let ((proofs (fold (λ (ff o) (put ff (car o) (cadr o))) empty done)))
 				(call/cc
@@ -954,7 +959,7 @@
 												((or x (eq? unit 'no)) (put units key 'no))
 												(else (put units key (list (append (reverse chunks) (car unit)) (cons (list vis d) (cadr unit))))))))
 									(cond
-										(x (add (if (eq? (car x) ':bytes) (cadr x) (item-chunks x)) 0))
+										(x (add (if (eq? (car x) ':bytes) (cadr x) (item-chunks x)) (if (and (eq? (car x) ':bytes) (pair? (cddr x))) (caddr x) 0)))
 										((not (logical? d))
 											(loop (cdr es) out n bytes shared
 												(if (and key (not (eq? unit 'no))) (put units key (list (car unit) (cons (list vis d) (cadr unit)))) units)))
@@ -1000,6 +1005,134 @@
 									(list (if (equal? ours theirs) (+ same 1) same) (+ eq 1) df missing ex))
 								(else (list same eq (+ df 1) missing (if (< (length ex) 5) (append ex (list (list name (strip-conv ours) (strip-conv theirs)))) ex))))))
 					(list 0 0 0 0 '()) outs)))
+
+		# --Units in parallel (PA6). A unit the cache does not have is elaborated in a job of (ya par)
+		# against the steps of its imports, as a unit importing cache hits is, when it can be: its
+		# declarations after its imports, none frozen, the units of its closure such units or hits, no
+		# error, its MM1 Lisp world unchanged. The run takes the unit as a cached one, its MMU,
+		# outcomes and cache entry those of the job; it elaborates any other unit, as with 1 job
+
+		# the units of decls in the order they are entered: an ff of index → (NAME KEY ITEMS), ITEMS
+		# its own items and (imp INDEX MERGE) for each merge, the units entered inside it left out
+		(define (unit-table decls)
+			(let loop ((ds decls) (stack '()) (n 0) (table empty) (index empty))
+				(if (null? ds)
+					(ff-map (λ (i u) (list (car u) (cadr u) (reverse (caddr u)))) table)
+					(lets ((x (car ds))
+							(add (λ (y) (if (null? stack) table (let ((u (get table (car stack) #f))) (put table (car stack) (list (car u) (cadr u) (cons y (caddr u)))))))))
+						(case (car x)
+							((enter) (loop (cdr ds) (cons n stack) (+ n 1) (put table n (list (cadr x) (list-ref x 4) '())) (put index (cadr x) n)))
+							((leave) (loop (cdr ds) (cdr stack) n table index))
+							((merge) (loop (cdr ds) stack n (add (list 'imp (get index (cadr x) #f) x)) index))
+							(else (loop (cdr ds) stack n (add x) index)))))))
+
+		(define (own-items u) (filter (λ (x) (not (memq (car x) '(imp option)))) (caddr u)))
+
+		# a unit whose declarations are 1 cache entry, read
+		(define (unit-hit? u)
+			(let ((o (own-items u)))
+				(and (pair? o) (null? (cdr o)) (eq? (car (car o)) 'cached) (pair? (list-ref (car o) 4)) (not (error? (list-ref (car o) 4))))))
+
+		(define (unit-eligible? u)
+			(and (not (any (λ (x) (memq (car x) '(frozen closure cached par))) (own-items u)))
+				(let after ((xs (caddr u)) (own #f))
+					(cond
+						((null? xs) #t)
+						((eq? (car (car xs)) 'imp) (and (not own) (after (cdr xs) own)))
+						(else (after (cdr xs) (or own (not (eq? (car (car xs)) 'option)))))))))
+
+		(define (unit-imports u) (map cadr (filter (λ (x) (eq? (car x) 'imp)) (caddr u))))
+
+		# the items a job of unit u runs: the units of its closure, entered as the run enters them, each
+		# but u and hits with its own items replaced by its steps in ifaces ((INDEX . STEPS) ...); u
+		# keyed by key
+		(define (job-decls table u key ifaces)
+			(define (emit v seen out)
+				(lets ((x (get table v #f)) (name (car x)) (hit (unit-hit? x)))
+					(let loop ((items (caddr x)) (seen (put seen v #t)) (out (cons (list 'enter name #f "" (if (eq? v u) key (cadr x))) out)) (placed #f))
+						(cond
+							((null? items) (values seen (cons (list 'leave name #f "" #f) out)))
+							((eq? (car (car items)) 'imp)
+								(lets ((j (cadr (car items)))
+										(seen out (if (get seen j #f) (values seen out) (emit j seen out))))
+									(loop (cdr items) seen (cons (caddr (car items)) out) placed)))
+							((or (eq? v u) hit (eq? (car (car items)) 'option)) (loop (cdr items) seen (cons (car items) out) placed))
+							(placed (loop (cdr items) seen out placed))
+							(else (loop (cdr items) seen (cons (list 'par name #f "" (list '() (cdr (assq v ifaces)) '() 0 #f)) out) #t))))))
+			(lets ((seen out (emit u empty '()))) (reverse out)))
+
+		(define (bad-outcome? o) (or (error? o) (error? (cadr o))))
+
+		# a job: unit i elaborated on the results of the jobs it depends on, rs. → #false, or
+		# (IFACES CHUNKS OUTS SHARED), IFACES the steps of the job units of its closure and its own
+		(define (unit-job run S table i rs)
+			(if (any not rs)
+				#f
+				(lets ((ifaces (fold (λ (acc r) (fold (λ (acc p) (if (assq (car p) acc) acc (cons p acc))) acc (car r))) '() rs))
+						(u (get table i #f))
+						(key (or (cadr u) "par")))
+					(if (null? (own-items u))
+						(list (cons (cons i '()) ifaces) '() '() 0)
+						(lets ((outs pubs prof (run-decls run S (job-decls table i key ifaces)))
+								(r (if (any bad-outcome? outs) "" (mmu-chunks pubs outs)))
+								(entry (and (pair? r) (get (list-ref r 4) key #f))))
+							(and entry
+								(list (cons (cons i (reverse (cadr entry))) ifaces) (reverse (car entry)) outs (cadddr r))))))))
+
+		# decls with the units that can be elaborated in jobs so, their cache entries read: → (values
+		# decls units), units an ff of cache key → (CHUNKS STEPS), both reversed, for write-cache, of
+		# the units of jobs with a key
+		(define (par-decls run S decls)
+			(lets ((decls (map (λ (x) (if (and (eq? (car x) 'cached) (not (list-ref x 4))) (list 'cached (cadr x) #f "" (read-cached run (cadr x))) x)) decls))
+					(table (unit-table decls))
+					(n (ff-fold (λ (n i u) (+ n 1)) 0 table))
+					(is (iota 0 1 n))
+					(hit (fold (λ (ff i) (put ff i (unit-hit? (get table i #f)))) empty is))
+					(ok (fold (λ (ff i) (put ff i (or (get hit i #f) (unit-eligible? (get table i #f))))) empty is))
+					# index → the indices of its closure, as an ff
+					(closure
+						(fold
+							(λ (memo i)
+								(let visit ((i i) (memo memo))
+									(if (get memo i #f)
+										memo
+										(let ((memo (fold (λ (memo j) (visit j memo)) memo (unit-imports (get table i #f)))))
+											(put memo i
+												(fold (λ (c j) (ff-fold (λ (c k v) (put c k #t)) (put c j #t) (get memo j empty))) empty (unit-imports (get table i #f))))))))
+							empty is))
+					(job (fold (λ (ff i) (put ff i (and (not (get hit i #f)) (get ok i #f) (ff-fold (λ (a k v) (and a (get ok k #f))) #t (get closure i empty))))) empty is))
+					# the nearest job units i depends on, through hits
+					(deps (λ (i)
+						(let loop ((js (unit-imports (get table i #f))) (out '()))
+							(cond
+								((null? js) (reverse out))
+								((memq (car js) out) (loop (cdr js) out))
+								((get job (car js) #f) (loop (cdr js) (cons (car js) out)))
+								(else (loop (append (unit-imports (get table (car js) #f)) (cdr js)) out))))))
+					(js (filter (λ (i) (get job i #f)) is))
+					(strip (λ (x) (if (and (eq? (car x) 'cached) (pair? (list-ref x 4))) (list 'cached (cadr x) #f "" (cons '() (cdr (list-ref x 4)))) x)))
+					(jtable (ff-map (λ (i u) (list (car u) (cadr u) (map strip (caddr u)))) table))
+					(jrun (fold del run '(fs clock t0 decls mm0-flat mm0-loaded mm0-decls)))
+					(rs (par-dag (λ (i rs) (unit-job jrun S jtable i rs)) (map (λ (i) (cons i (deps i))) js)))
+					(done (fold (λ (ff ir) (if (cdr ir) (put ff (car ir) (cdr ir)) ff)) empty (zip cons js rs))))
+				# each unit of a job: its first own item the job's outcome, the others dropped
+				(let loop ((ds decls) (stack '()) (k 0) (placed empty) (out '()) (units empty))
+					(if (null? ds)
+						(values (reverse out) units)
+						(lets ((x (car ds)) (i (and (pair? stack) (car stack))) (r (and i (get done i #f))))
+							(case (car x)
+								((enter) (loop (cdr ds) (cons k stack) (+ k 1) placed (cons x out) units))
+								((leave) (loop (cdr ds) (cdr stack) k placed (cons x out) units))
+								((merge option) (loop (cdr ds) stack k placed (cons x out) units))
+								(else
+									(cond
+										((not r) (loop (cdr ds) stack k placed (cons x out) units))
+										((get placed i #f) (loop (cdr ds) stack k placed out units))
+										(else
+											(lets ((u (get table i #f)) (steps (cdr (assq i (car r)))))
+												(loop (cdr ds) stack k (put placed i #t)
+													(cons (list 'par (car u) #f "" (list (cadr r) steps (caddr r) (cadddr r) (cadr u))) out)
+													(if (string? (cadr u)) (put units (cadr u) (list (reverse (cadr r)) (reverse steps))) units))))))))))))
 
 		(define (say sys . parts) (write-stdout sys (string-append (msg* parts) "\n")))
 
@@ -1099,10 +1232,14 @@
 		(define (check-file sys f run)
 			(lets ((fs (sys-fs sys))
 					(S (if (eq? (opt run 'store) 'c) (sys-store sys) reference-store))
-					(decls (opt run 'decls))
 					(mm0-path (opt run 'mm0-path))
 					(loaded (opt run 'mm0-loaded))
 					(t1 (clock-of run))
+					# with more than 1 job, units elaborated in jobs first (par-decls)
+					(decls par-units
+						(if (and (> (par-jobs) 1) (not (opt run 'only)))
+							(par-decls run S (opt run 'decls))
+							(values (opt run 'decls) empty)))
 					(outs pubs prof (run-decls run S decls))
 					(t2 (clock-of run)))
 				(define (bad? o) (or (error? o) (error? (cadr o))))
@@ -1152,7 +1289,7 @@
 											((string? r) (refuse path "out: " path " not written: " r) #f)
 											((write-file fs path (car r))
 												(say sys "out: " path ": " (cadr r) " declarations, " (caddr r) " bytes, " (cadddr r) " shared subproofs")
-												(if (opt run 'cache) (write-cache sys run (list-ref r 4)) #t))
+												(if (opt run 'cache) (write-cache sys run (ff-fold put (list-ref r 4) par-units)) #t))
 											(else (say sys "out: cannot write " path) #f)))))))
 					(say sys (opt run 'file) ": " (length done) " theorems elaborated and replay-checked, " (length errors) " errors"
 						(let ((n (length (filter (λ (e) (and (eq? (cadddr e) 'cached) (eq? (decl-kind (cadr e)) 'theorem))) pubs))))

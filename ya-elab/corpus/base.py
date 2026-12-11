@@ -2,8 +2,10 @@
 Whether a directory of a staged tree is a copy of a directory of work/ with committed libraries (the
 base R0.2b, R0.2c, or a task's): it has .mm1 files, they are byte-identical to the base's at the same
 paths, and so are the files they import, followed through imports that leave the directory, so the
-committed libraries stand for them.
-Usage: python3 -I -B ya-elab/corpus/base.py DIR BASE, exit 0 when it is, 1 when not
+committed libraries stand for them. With --reach, prints the other directories next to DIR that
+those imports reach, one per line: they must be committed copies too, else DIR's committed libraries
+would import other units than the staged tree's
+Usage: python3 -I -B ya-elab/corpus/base.py [--reach] DIR BASE, exit 0 when it is, 1 when not
 """
 
 import re
@@ -13,7 +15,7 @@ from pathlib import Path
 IMPORT = re.compile(r'(?m)^import "([^"]+)";')
 
 
-def same(directory: Path, base: Path) -> bool:
+def same(directory: Path, base: Path, reached: set) -> bool:
 	todo = [
 		(f, base / f.relative_to(directory)) for f in sorted(directory.rglob('*.mm1'))
 	]
@@ -31,6 +33,8 @@ def same(directory: Path, base: Path) -> bool:
 			return False
 		if not a.is_file():
 			continue
+		if not a.is_relative_to(directory) and a.is_relative_to(directory.parent):
+			reached.add(a.relative_to(directory.parent).parts[0])
 		todo.extend(
 			((a.parent / i).resolve(), (b.parent / i).resolve())
 			for i in IMPORT.findall(a.read_text())
@@ -39,4 +43,10 @@ def same(directory: Path, base: Path) -> bool:
 
 
 if __name__ == '__main__':
-	sys.exit(0 if same(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()) else 1)
+	args = sys.argv[1:]
+	reach = args[:1] == ['--reach']
+	reached = set()
+	ok = same(Path(args[reach]).resolve(), Path(args[reach + 1]).resolve(), reached)
+	if ok and reach:
+		print(*sorted(reached), sep='\n')
+	sys.exit(0 if ok else 1)

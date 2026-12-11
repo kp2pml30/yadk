@@ -1,0 +1,6 @@
+import "../../../R2.5.1/stage/R2.4.1/sys/event.mm0";
+import "../../../R2.5.1/stage/R2.4.1/host/host.mm0";
+import "../../../R2.5.1/stage/R1.2.1/sets/sets.mm0";
+import "../../../R2.5.1/stage/R1.2.1/bytes/slice.mm0";
+
+theorem x_responseEvent (B N Z D:class) {e:set}: $ sys_response B N Z D -> E. e sys_writeEvent c1 B Z D e $;

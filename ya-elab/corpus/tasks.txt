@@ -1,21 +1,20 @@
 # The corpus gates (ya-elab/corpus/check.sh): TASK, fast or all (run by default or with --all only),
-# how the task stages its tree (none: a copy of work/ as it is; snapshot, snapshot-r331: its
-# snapshot.py into a tree of its own; stage, stage-verify: its stage.py in that copy; stage-dir: its
-# stage.py into stage/ of the task's directory in that copy; stage-out: its
-# stage.py into a tree of its own, its .mm0 and .mm1 files but wip/, snap/ copied in), the headline
+# how the task stages its tree (none: a copy of work/ as it is; stage: its stage.py in that copy;
+# stage-dir: its stage.py into stage/ of the task's directory in that copy; stage-out: its stage.py
+# into a tree of its own, its .mm0 and .mm1 files but wip/, snap/ copied in), the headline
 # with no extension (work/HEADLINE.scm when committed, else HEADLINE.mm1 in the staged tree) and the
 # .mm0 the verdict joins (in work/ when committed, else in the staged tree)
 R1.1.1 fast none R1.1.1/model R1.1.1/model.mm0
 R1.2.1 fast none R1.2.1/bytes R1.2.1/bytes.mm0
-R2.1.1 fast snapshot R2.1.1/slice R2.1.1/slice.mm0
+R2.1.1 fast none R2.1.1/slice R2.1.1/slice.mm0
 R2.2-zf.1a fast none R2.2-zf.1a/zf1a R2.2-zf.1a/zf1a.mm0
 R2.3 fast none R2.3/yair/sum R2.3/yair/sum.mm0
-R2.3.2-hello fast stage-verify R2.3.2-hello/verified R2.3.2-hello/verified.mm0
+R2.3.2-hello fast none R2.3.2-hello/verified R2.3.2-hello/verified.mm0
 R2.4.1 fast none R2.4.1/examples/examples R2.4.1/examples/examples.mm0
-R2.5.1 fast stage R2.5.1/quote/quote R2.5.1/quote/quote.mm0
-R3.3.1 fast snapshot-r331 R3.3.1/r331 R3.3.1/r331.mm0
+R2.5.1 fast none R2.5.1/quote/quote R2.5.1/quote/quote.mm0
+R3.3.1 fast none R3.3.1/r331 R3.3.1/r331.mm0
 R2.3.2 fast none R2.3.2/yair/verified R2.3.2/yair/verified.mm0
-R3.2.1 fast stage-out R3.2.1/r321 R3.2.1/r321.mm0
+R3.2.1 fast none R3.2.1/r321 R3.2.1/r321.mm0
 R2.2-zf.1b fast none R2.2-zf.1b/zf1b R2.2-zf.1b/zf1b.mm0
 R2.2-zf.2a fast none R2.2-zf.2a/zf2a R2.2-zf.2a/zf2a.mm0
 R2.2-zf.3 fast none R2.2-zf.3/zf3 R2.2-zf.3/zf3.mm0
@@ -23,5 +22,6 @@ R2.3.3 fast stage R2.3.3/yair/verified R2.3.3/yair/verified.mm0
 R2.3.4 fast stage R2.3.4/yair/verified R2.3.4/yair/verified.mm0
 R3.1.3 fast stage R3.1.3/yair/verified R3.1.3/yair/verified.mm0
 R3.2.2 fast stage-out R3.2.2/r322 R3.2.2/r322.mm0
+M-hello.1 fast none M-hello.1/compose/m1 M-hello.1/compose/m1.mm0
 R3.1.1 all stage-dir R3.1.1/r311 R3.1.1/r311.mm0
 R3.1.2 all stage-dir R3.1.2/r312 R3.1.2/r312.mm0
