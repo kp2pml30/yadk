@@ -15,8 +15,9 @@ while (($#)); do
 done
 export RUST_MIN_STACK=67108864
 s=$(mktemp -d)
-s=$(realpath "$s")
 trap 'rm -rf -- "$s"' EXIT
+absolute=$(realpath "$s")
+s=$absolute
 # Until #13, prepare rewrites the private unit sources, publish only after the verdict
 python3 "$runtime/prove-tree.py" "$proof" "$model" "$s" "$runtime" "$cache" >"$s/layout"
 mapfile -t layout <"$s/layout"
