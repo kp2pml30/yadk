@@ -51,11 +51,12 @@
 			(mm1-lazy (tac-bind (fglf-mcw p vs ws n) (lambda (%v56) (tac-return (fglf-exps n %v56))))))
 		(values fglf-cc fglf-cw fglf-mcw fglf-exps fglf-ccw))
 		(define-values (fglf-cc fglf-cw fglf-mcw fglf-exps fglf-ccw) (fglf-with (ws-cong-add ws-cong-table fglf-rules)))
-		(define (prove-rule p vs ws n)
+		(define (rules-before name)
 			(let loop ((t ws-cong-table) (rs fglf-rules))
-				(if (eq? (car p) (caar rs))
-					(let-values (((cc cw mcw exps ccw) (fglf-with t))) (ccw p vs ws n))
-					(loop (put t (caar rs) (cdar rs)) (cdr rs)))))
+				(if (eq? name (caar rs)) t (loop (put t (caar rs) (cdar rs)) (cdr rs)))))
+		(define (prove-rule p vs ws n)
+			(let-values (((cc cw mcw exps ccw) (fglf-with (rules-before (car p))))) (ccw p vs ws n)))
+		(define-values (layout-cc layout-cw layout-mcw layout-exps layout-ccw) (fglf-with (rules-before 'fg_fok)))
 		(define (fglf-conj ps) (foldl (cdr ps) (car ps) (lambda (acc p) (list 'iand acc p))))
 		(define (fglf-nest hs k body)
 			(if (mm1-null? hs) body
@@ -215,7 +216,7 @@
 		(theorem F fgl_fLstepAB ((M D Fn Tb Cm class) (w a b a2 b2 set))
 			#"a = a2 /\ b = b2 -> (fg_lstep M D Fn Tb Cm w a b <-> fg_lstep M D Fn Tb Cm w a2 b2)"
 			(mm1-proof
-				(tac-bind (fglf-mcw '(fg_lstep M D Fn Tb Cm w a b) '(a b) '(a2 b2) 2)
+				(tac-bind (layout-mcw '(fg_lstep M D Fn Tb Cm w a b) '(a b) '(a2 b2) 2)
 					(lambda (%v61) (fresh %v61)))))
 		(theorem F fgl_fLrelAt ((M D Fn Tb Cm class) (w a b set))
 			#"iterEdge a b (fg_lrel M D Fn Tb Cm w) <-> fg_lstep M D Fn Tb Cm w a b"
@@ -228,7 +229,7 @@
 			#"Ls = Ls2 /\ G = G2 /\ Z = Z2 /\ Cp = Cp2 /\ Bt = Bt2 /\ X = X2 /\ T = T2 /\ Zi = Zi2 /\ O = O2 /\ H = H2 /\ Q = Q2 -> ((a = fg_lc Ls G Z Cp Bt /\ b = fg_lc (ws_cons X Ls) (seq_cons T G) Zi (ms Cp) (pAdd Bt (ws_len (ws_lOuter X))) /\ fg_lok M D Fn Tb Cm w G Z Cp Bt X T Zi O H Q) <-> (a = fg_lc Ls2 G2 Z2 Cp2 Bt2 /\ b = fg_lc (ws_cons X2 Ls2) (seq_cons T2 G2) Zi2 (ms Cp2) (pAdd Bt2 (ws_len (ws_lOuter X2))) /\ fg_lok M D Fn Tb Cm w G2 Z2 Cp2 Bt2 X2 T2 Zi2 O2 H2 Q2))"
 			(mm1-proof
 				(tac-bind
-					(fglf-mcw
+					(layout-mcw
 						'(wa
 							(wa (wceq (cv a) (fg_lc Ls G Z Cp Bt))
 								(wceq (cv b) (fg_lc (ws_cons X Ls) (seq_cons T G) Zi (ms Cp) (pAdd Bt (ws_len (ws_lOuter X))))))
@@ -253,11 +254,11 @@
 		(theorem F fgl_fLokXZ ((M D Fn Tb Cm class) (w set) (G Z Cp Bt X T Zi O H Q X2 Zi2 class))
 			#"X = X2 -> Zi = Zi2 -> (fg_lok M D Fn Tb Cm w G Z Cp Bt X T Zi O H Q <-> fg_lok M D Fn Tb Cm w G Z Cp Bt X2 T Zi2 O H Q)"
 			(mm1-proof
-				(tac-bind (fglf-ccw '(fg_lok M D Fn Tb Cm w G Z Cp Bt X T Zi O H Q) '(X Zi) '(X2 Zi2) 2)
+				(tac-bind (layout-ccw '(fg_lok M D Fn Tb Cm w G Z Cp Bt X T Zi O H Q) '(X Zi) '(X2 Zi2) 2)
 					(lambda (%v63) (fresh %v63)))))
 		(theorem F fgl_fAddOuterEq ((B X Y class))
 			#"X = Y -> pAdd B (ws_len (ws_lOuter X)) = pAdd B (ws_len (ws_lOuter Y))"
-			(mm1-proof (tac-bind (fglf-cc '(pAdd B (ws_len (ws_lOuter X))) 'X) (lambda (%v64) (fresh %v64)))))
+			(mm1-proof (tac-bind (layout-cc '(pAdd B (ws_len (ws_lOuter X))) 'X) (lambda (%v64) (fresh %v64)))))
 		(theorem F fgl_fLstepE
 			((M D Fn Tb Cm class) (w a b set) (Ls G Z Cp Bt class) (bound g z cp bt t o h q set))
 			#"b = fg_lc Ls G Z Cp Bt -> fg_lstep M D Fn Tb Cm w a b -> E. g E. z E. cp E. bt E. t E. o E. h E. q ( Ls = ws_cons (ws_fst Ls) (ws_snd Ls) /\ G = seq_cons t g /\ Cp = ms cp /\ Bt = pAdd bt (ws_len (ws_lOuter (ws_fst Ls))) /\ a = fg_lc (ws_snd Ls) g z cp bt /\ fg_lok M D Fn Tb Cm w g z cp bt (ws_fst Ls) t Z o h q)"

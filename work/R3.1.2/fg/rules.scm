@@ -2,10 +2,11 @@
 	(import (owl toplevel) (only (R3.1.1 stage R2.2-zf.1b core cong) ws-cong ws-cong-add ws-cong-table))
 	(export pair-cc call-cc call-cw next-cw top-cc top-cw prog-cc prog-cw reach-cw xre-cc xre-cw)
 	(begin
-		(define-values (pair-cc pair-cw) (ws-cong (put ws-cong-table 'ir_pair '(ir_pairEq (0 1)))))
-		(define-values (call-cc call-cw) (ws-cong (ws-cong-add ws-cong-table
-			'((fg_rel fgc_relCong (4)) (fe_cfg fgk_cfgEq (0 1 2 3 4))))))
-		(define next-tab (put ws-cong-table 'ws_next '(ws_nextCong (2))))
+		(define pair-tab (put ws-cong-table 'ir_pair '(ir_pairEq (0 1))))
+		(define-values (pair-cc pair-cw) (ws-cong pair-tab))
+		(define call-tab (ws-cong-add pair-tab '((fg_rel fgc_relCong (4)) (fe_cfg fgk_cfgEq (0 1 2 3 4)))))
+		(define-values (call-cc call-cw) (ws-cong call-tab))
+		(define next-tab (put call-tab 'ws_next '(ws_nextCong (2))))
 		(define-values (next-cc next-cw) (ws-cong next-tab))
 		(define top-tab (put next-tab 'fg_rel '(fgo_relS (3))))
 		(define-values (top-cc top-cw) (ws-cong top-tab))
@@ -20,6 +21,6 @@
 					(loop (cdr rules) (put table (caar rules) (cdar rules))))))
 		(define (prog-cc e v) (let-values (((cc cw) (ws-cong (before (car e))))) (cc e v)))
 		(define (prog-cw e v) (let-values (((cc cw) (ws-cong (before (car e))))) (cw e v)))
-		(define reach-tab (put ws-cong-table 'yReach '(fgx_reachPc (0))))
+		(define reach-tab (put (ws-cong-add top-tab prog-rules) 'yReach '(fgx_reachPc (0))))
 		(define-values (reach-cc reach-cw) (ws-cong reach-tab))
 		(define-values (xre-cc xre-cw) (ws-cong (put reach-tab 'fe_cells '(fgx_cellsP (1)))))))
