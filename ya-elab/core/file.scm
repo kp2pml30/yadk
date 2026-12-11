@@ -394,8 +394,8 @@
 					(list ':proof dummies proof)
 					(decl-error run 'replay (decl-name d) (string-append "the checker rejects the proof: " check)))))
 
-		# unification steps per declaration
-		(define default-fuel 1000000)
+		# unification steps per declaration: R3.1.1's fera_rCallFit, a whole block run, takes 1.15M
+		(define default-fuel 4000000)
 
 		# the outcome of elaborating 1 theorem: (values proof-or-error steps st world), world the Lisp
 		# world its proof changed, else #false; --fuel over the options in scope
