@@ -112,10 +112,7 @@ stage() {
 	local t=$1 w=$2 out=$4
 	case $3 in
 	none) out=$w ;;
-	snapshot) (cd "$w/$t" && python3 -I snapshot.py "$out" >/dev/null) || return 1 ;;
-	snapshot-r331) (cd "$w/$t" && python3 -I snapshot.py r331 "$out" >/dev/null) || return 1 ;;
 	stage) (cd "$w/$t" && python3 -I -B stage.py >/dev/null) && out=$w || return 1 ;;
-	stage-verify) (cd "$w/$t" && python3 -I -B stage.py --verify >/dev/null) && out=$w || return 1 ;;
 	stage-dir) (cd "$w/$t" && rm -rf stage && python3 -I -B stage.py stage >/dev/null) && out=$w || return 1 ;;
 	stage-out)
 		(cd "$w/$t" && python3 -I stage.py "$out" >/dev/null) || return 1
