@@ -57,5 +57,9 @@ word par_run_room(const word *args);
 word par_take(const word *args);
 word par_take_room(const word *args);
 word par_put(const word *args);
+word image_encode(const word *args);
+word image_encode_room(const word *args);
+word image_symbols(const word *args);
+word image_symbols_room(const word *args);
 
 #endif

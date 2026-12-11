@@ -44,6 +44,9 @@ check() {
 		expect "$lisp" $jobs dag-cycle 1 "error: par-dag: a cycle through 'a"
 		expect "$lisp" $jobs dag-unknown 1 "error: par-dag: an unknown dependency 'z"
 		expect "$lisp" $jobs dag-twice 1 "error: par-dag: a key twice 'a"
+		for _ in 1 2 3; do
+			expect "$lisp" $jobs dag-error 1 "error: node failed: '(\"w\" 3)"
+		done
 	done
 	for mode in map nested dag-diamond dag-chain dag-wide dag-all; do
 		cmp "$out/$mode.1" "$out/$mode.2"

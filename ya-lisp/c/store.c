@@ -684,9 +684,11 @@ const struct ext exts[] = {
    { "fasl-table", 3, { K_ANY, K_LIST, K_ANY }, 0, fasl_table_new, fasl_table_room },
    { "fasl-format", 0, { 0 }, 0, fasl_format },
    { "par-jobs", 0, { 0 }, 0, par_jobs },
-   { "par-run", 2, { K_ANY, K_ANY }, 0, par_run, par_run_room },
+   { "par-run", 3, { K_ANY, K_ANY, K_ANY }, 0, par_run, par_run_room },
    { "par-take", 0, { 0 }, 0, par_take, par_take_room },
    { "par-put", 2, { K_ANY, K_ANY }, 0, par_put },
+   { "image-encode", 1, { K_ANY }, 0, image_encode, image_encode_room },
+   { "image-symbols", 1, { K_ANY }, 0, image_symbols, image_symbols_room },
 };
 
 const uint nexts = sizeof exts / sizeof *exts;

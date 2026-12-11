@@ -13,9 +13,11 @@ but writing to stdout and stderr, others fail it.
 
 `(par-dag f nodes)`, nodes `((KEY DEP ...) ...)`, KEYs distinct under `equal?` and DEPs among them,
 is the list of `(f KEY DEP-RESULTS)` in the order of nodes, DEP-RESULTS the results of the node's
-DEPs in their order. It runs a level of the DAG at a time, a node's level 1 above its deepest
-dependency, each level of more than 1 node a `par-map` on 1 worker image made for the whole call; a
-cycle or an unknown dependency is an error.
+DEPs in their order. The nodes are jobs on the threads of 1 worker image, in the order of their
+levels, a node's level 1 above its deepest dependency; a job starts once its dependencies' results
+are there, which go to it as the bytes their jobs gave. With 1 job or 1 node it runs in the caller.
+An error is that of the lowest failing node in that order; a cycle, an unknown dependency or a key
+twice is an error.
 |#
 
 (define-library (ya par)
@@ -38,7 +40,6 @@ cycle or an unknown dependency is an error.
 		(owl syscall)
 		(only (owl intern) make-interner interner-intern)
 		(only (owl eval env) verbose-vm-error empty-env)
-		(prefix (only (owl fasl) fasl-encode objects-below) image-)
 		(ya fasl))
 
 	(begin
@@ -72,13 +73,13 @@ cycle or an unknown dependency is an error.
 		(define (message-string e)
 			(fold (λ (s x) (string-append s " " (str* x))) (str (car e)) (cdr e)))
 
-		# a worker's loop: jobs until none is left
-		(define (worker interner f)
+		# a worker's loop: jobs until none is left, a job's argument from what par-take gives by decode
+		(define (worker interner f decode)
 			(let ((take (declared "par-take")) (put (declared "par-put")))
 				(let loop ((interner interner))
 					(let ((blob (ext take #f #f #f)))
 						(if blob
-							(lets ((ok value interner (try interner (λ () (fasl-encode (f (fasl-decode blob)))))))
+							(lets ((ok value interner (try interner (λ () (fasl-encode (f (decode blob)))))))
 								(if ok
 									(ext put #true value #f)
 									(lets ((ok blob interner (try interner (λ () (fasl-encode value)))))
@@ -86,27 +87,28 @@ cycle or an unknown dependency is an error.
 								(loop interner))
 							0)))))
 
-		# a fasl image of a closure running f's jobs, with an interner of the symbols it holds
-		(define (worker-image f)
-			(let ((entry (λ (symbols) (λ (args) (worker (make-interner symbols #n) f)))))
-				(image-fasl-encode (entry (keep symbol? (image-objects-below entry))))))
+		# a fasl image of a closure running f's jobs, with an interner of the symbols it holds, as
+		# (owl fasl) writes images, in C (c/par.c)
+		(define (worker-image f decode)
+			(let ((entry (λ (symbols) (λ (args) (worker (make-interner symbols #n) f decode)))))
+				(ext (declared "image-encode") (entry (ext (declared "image-symbols") entry #f #f)) #f #f)))
 
 		(define (par-jobs) (ext (declared "par-jobs") #f #f #f))
 
-		# map f xs on the threads of image, f's worker image, or #false for map itself
-		(define (par-run image f xs)
-			(if (or (null? xs) (not image))
-				(map f xs)
-				(let ((res (ext (declared "par-run") image (map fasl-encode xs) #f)))
-					(cond
-						((car res) (map fasl-decode (cdr res)))
-						((string? (cddr res)) (error (string-append (cddr res) ", job") (cadr res)))
-						(else
-							(let ((e (fasl-decode (cddr res))))
-								(syscall syscall-error (car e) (cdr e))))))))
+		# the results of the jobs of blobs on the threads of image, decoded; deps as par-run takes them
+		(define (par-call image blobs deps)
+			(let ((res (ext (declared "par-run") image blobs deps)))
+				(cond
+					((car res) (map fasl-decode (cdr res)))
+					((string? (cddr res)) (error (string-append (cddr res) ", job") (cadr res)))
+					(else
+						(let ((e (fasl-decode (cddr res))))
+							(syscall syscall-error (car e) (cdr e)))))))
 
 		(define (par-map f xs)
-			(par-run (and (pair? xs) (> (par-jobs) 1) (worker-image f)) f xs))
+			(if (or (null? xs) (< (par-jobs) 2))
+				(map f xs)
+				(par-call (worker-image f fasl-decode) (map fasl-encode xs) #f)))
 
 		(define (index-of key keyed)
 			(let ((x (find (λ (k) (equal? (car k) key)) keyed)))
@@ -114,12 +116,13 @@ cycle or an unknown dependency is an error.
 
 		(define (par-dag f nodes)
 			(lets ((n (length nodes))
+					(node (fold (λ (ff k) (put ff (cdr k) (car k))) empty (zip cons nodes (iota 0 1 n))))
 					(keyed (zip cons (map car nodes) (iota 0 1 n)))
 					(deps
 						(fold
 							(λ (ff k)
 								(if (not (eq? (index-of (car k) keyed) (cdr k))) (error "par-dag: a key twice" (car k)))
-								(put ff (cdr k) (map (λ (d) (index-of d keyed)) (cdr (list-ref nodes (cdr k))))))
+								(put ff (cdr k) (map (λ (d) (index-of d keyed)) (cdr (get node (cdr k) #f)))))
 							empty keyed))
 					# node → its level, by depth-first search; a node on the path again is a cycle
 					(levels
@@ -128,21 +131,21 @@ cycle or an unknown dependency is an error.
 								(let visit ((i i) (levels levels) (path empty))
 									(cond
 										((get levels i #f) levels)
-										((get path i #f) (error "par-dag: a cycle through" (car (list-ref nodes i))))
+										((get path i #f) (error "par-dag: a cycle through" (car (get node i #f))))
 										(else
 											(let ((levels (fold (λ (levels j) (visit j levels (put path i #t))) levels (get deps i '()))))
 												(put levels i (fold (λ (l j) (max l (+ 1 (get levels j 0)))) 0 (get deps i '()))))))))
 							empty (iota 0 1 n)))
 					(top (fold (λ (m i) (max m (get levels i 0))) 0 (iota 0 1 n)))
-					(groups (if (null? nodes) '() (map (λ (l) (filter (λ (i) (= (get levels i 0) l)) (iota 0 1 n))) (iota 0 1 (+ top 1)))))
-					(g (λ (x) (f (car x) (cdr x))))
-					# made only when a level has more than 1 node
-					(image (and (> (par-jobs) 1) (any (λ (is) (pair? (cdr is))) groups) (worker-image g)))
+					# the nodes by level, so that a node's dependencies come before it
+					(order (foldr append '() (map (λ (l) (filter (λ (i) (= (get levels i 0) l)) (iota 0 1 n))) (iota 0 1 (+ top 1)))))
 					(results
-						(fold
-							(λ (results is)
-								(let ((ys (par-run (and (pair? (cdr is)) image) g
-											(map (λ (i) (cons (car (list-ref nodes i)) (map (λ (j) (get results j #f)) (get deps i '())))) is))))
-									(fold (λ (results iy) (put results (car iy) (cdr iy))) results (zip cons is ys))))
-							empty groups)))
+						(if (or (< n 2) (< (par-jobs) 2))
+							(fold (λ (rs i) (put rs i (f (car (get node i #f)) (map (λ (j) (get rs j #f)) (get deps i '()))))) empty order)
+							(lets ((pos (fold (λ (ff ip) (put ff (car ip) (cdr ip))) empty (zip cons order (iota 0 1 n))))
+									(ys (par-call
+											(worker-image (λ (x) (f (car x) (cdr x))) (λ (blobs) (cons (fasl-decode (car blobs)) (map fasl-decode (cdr blobs)))))
+											(map (λ (i) (fasl-encode (car (get node i #f)))) order)
+											(map (λ (i) (map (λ (j) (get pos j #f)) (get deps i '()))) order))))
+								(fold (λ (rs iy) (put rs (car iy) (cdr iy))) empty (zip cons order ys))))))
 				(map (λ (i) (get results i #f)) (iota 0 1 n))))))

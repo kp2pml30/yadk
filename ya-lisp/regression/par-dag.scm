@@ -50,5 +50,7 @@
 			((equal? mode "empty") (debug-print (par-dag f #n)))
 			((equal? mode "cycle") (par-dag f '((a b) (b c) (c a) (d))))
 			((equal? mode "unknown") (par-dag f '((a) (b a z))))
-			((equal? mode "twice") (par-dag f '((a) (b a) (a)))))
+			((equal? mode "twice") (par-dag f '((a) (b a) (a))))
+			((equal? mode "error") # the lowest failing node by level wins
+				(par-dag (λ (key rs) (if (member key '(("w" 7) ("w" 3) "all")) (error "node failed:" key) (f key rs))) wide)))
 		0))

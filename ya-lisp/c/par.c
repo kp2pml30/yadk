@@ -1,7 +1,8 @@
 /* par-map's threads, see (ya par). par-run starts worker threads, each booting a VM from the worker
    image, a fasl image of a closure, and joins them. A worker's Lisp loop takes a job's argument blob
-   with par-take and gives back its result or error blob with par-put. Only bytes cross threads, and
-   the queue below, behind its mutex, is the only state they share */
+   with par-take and gives back its result or error blob with par-put. For par-dag a job waits for
+   the jobs before it that it depends on and takes their result blobs too. Only bytes cross threads,
+   and the queue below, behind its mutex, is the only state they share */
 
 #define _POSIX_C_SOURCE 200809L
 
@@ -23,25 +24,32 @@ struct job {
    byte *in, *out;
    size_t in_len, out_len;
    int status;
+   size_t *deps, ndeps; /* jobs before it whose results it takes */
+   int started, finished;
 };
 
 struct par {
    pthread_mutex_t lock;
+   pthread_cond_t changed; /* a job finished or failed */
    byte *image;
    size_t image_len, n;
    struct job *jobs;
-   size_t next;   /* the next job to take */
+   size_t next;   /* the lowest job not started */
    size_t failed; /* the lowest failed job, or n */
+   int dag;       /* a job takes its argument and its dependencies' results */
    int bad;       /* par-run's arguments are malformed */
 };
 
-static void *xmalloc(size_t n) {
-   void *p = malloc(n ? n : 1);
-   if (!p) {
+static void *xrealloc(void *p, size_t n) {
+   if (!(p = realloc(p, n ? n : 1))) {
       fputs("error: out of memory\n", stderr);
       exit(1);
    }
    return p;
+}
+
+static void *xmalloc(size_t n) {
+   return xrealloc(NULL, n);
 }
 
 static int bvecp(word x) {
@@ -109,15 +117,34 @@ static void fail(struct par *p, size_t j, int status, const char *text) {
    pthread_mutex_lock(&p->lock);
    if (j < p->failed)
       p->failed = j;
+   pthread_cond_broadcast(&p->changed);
    pthread_mutex_unlock(&p->lock);
 }
 
-/* the next job to run, or NONE: those above a failed one are skipped */
+/* the lowest job not started whose dependencies finished, waiting while one runs, or NONE: those
+   above a failed one are skipped. Dependencies come before a job, so all jobs below the lowest
+   failure run */
 static size_t take(struct par *p) {
    size_t j = NONE;
    pthread_mutex_lock(&p->lock);
-   if (p->next < p->failed)
-      j = p->next++;
+   while (p->next < p->failed) {
+      for (size_t k = p->next; k < p->failed && j == NONE; k++) {
+         struct job *job = &p->jobs[k];
+         size_t d = 0;
+         while (d < job->ndeps && p->jobs[job->deps[d]].finished)
+            d++;
+         if (!job->started && d == job->ndeps)
+            j = k;
+      }
+      if (j != NONE)
+         break;
+      pthread_cond_wait(&p->changed, &p->lock);
+   }
+   if (j != NONE) {
+      p->jobs[j].started = 1;
+      while (p->next < p->n && p->jobs[p->next].started)
+         p->next++;
+   }
    pthread_mutex_unlock(&p->lock);
    return j;
 }
@@ -163,10 +190,11 @@ void par_free(struct par *p) {
    if (!p)
       return;
    for (size_t i = 0; i < p->n; i++)
-      free(p->jobs[i].in), free(p->jobs[i].out);
+      free(p->jobs[i].in), free(p->jobs[i].out), free(p->jobs[i].deps);
    free(p->jobs);
    free(p->image);
    pthread_mutex_destroy(&p->lock);
+   pthread_cond_destroy(&p->changed);
    free(p);
 }
 
@@ -189,6 +217,7 @@ word par_run_room(const word *args) {
    par_free(v->ran);
    v->ran = p;
    pthread_mutex_init(&p->lock, NULL);
+   pthread_cond_init(&p->changed, NULL);
    for (x = args[1]; pairp(x); x = G(x, 2))
       n++;
    p->jobs = calloc(n ? n : 1, sizeof *p->jobs);
@@ -201,6 +230,34 @@ word par_run_room(const word *args) {
          p->bad = 1;
          return 0;
       }
+   /* deps: #false, or per job a list of the indices of the jobs before it it takes the results of */
+   if ((p->dag = args[2] != IFALSE)) {
+      size_t i = 0;
+      for (x = args[2]; pairp(x) && i < n; x = G(x, 2), i++) {
+         struct job *job = &p->jobs[i];
+         word d;
+         for (d = G(x, 1); pairp(d); d = G(d, 2))
+            job->ndeps++;
+         job->deps = xmalloc(job->ndeps * sizeof *job->deps);
+         job->ndeps = 0;
+         for (d = G(x, 1); pairp(d); d = G(d, 2)) {
+            word k = G(d, 1);
+            if (!fixnump(k) || (size_t)immval(k) >= i) {
+               p->bad = 1;
+               return 0;
+            }
+            job->deps[job->ndeps++] = immval(k);
+         }
+         if (d != INULL) {
+            p->bad = 1;
+            return 0;
+         }
+      }
+      if (i != n || x != INULL) {
+         p->bad = 1;
+         return 0;
+      }
+   }
    p->failed = n;
    if (threads < 1)
       threads = 1;
@@ -264,10 +321,16 @@ word par_take_room(const word *args) {
    if (v->job == NONE)
       return 0;
    v->took = 1;
-   return blob_room(v->par->jobs[v->job].in_len);
+   struct job *job = &v->par->jobs[v->job];
+   word room = blob_room(job->in_len);
+   if (v->par->dag)
+      for (size_t d = 0; d < job->ndeps; d++)
+         room += 3 + blob_room(v->par->jobs[job->deps[d]].out_len);
+   return room + 3;
 }
 
-/* () → the argument blob of the next job | #false when none is left */
+/* () → the argument blob of the next job, with a par-dag the list of it and its dependencies'
+   result blobs | #false when none is left */
 word par_take(const word *args) {
    struct vm *v = cur_vm;
    (void)args;
@@ -275,7 +338,16 @@ word par_take(const word *args) {
       return ext_fail("not in a par-map worker", IFALSE);
    if (v->job == NONE)
       return IFALSE;
-   return bytes_blob(v->par->jobs[v->job].in, v->par->jobs[v->job].in_len);
+   struct job *job = &v->par->jobs[v->job];
+   word in = bytes_blob(job->in, job->in_len);
+   if (!v->par->dag)
+      return in;
+   word res = INULL;
+   for (size_t d = job->ndeps; d--;) {
+      struct job *dep = &v->par->jobs[job->deps[d]];
+      res = ext_cons(bytes_blob(dep->out, dep->out_len), res);
+   }
+   return ext_cons(in, res);
 }
 
 /* ok? blob → #true: the job in flight's result blob, or its error blob */
@@ -287,13 +359,192 @@ word par_put(const word *args) {
    job = &v->par->jobs[v->job];
    if (!blob_bytes(args[1], &job->out, &job->out_len))
       return ext_fail("not a blob", args[1]);
+   pthread_mutex_lock(&v->par->lock);
    if (args[0] == IFALSE) {
       job->status = FAILED;
-      pthread_mutex_lock(&v->par->lock);
       if (v->job < v->par->failed)
          v->par->failed = v->job;
-      pthread_mutex_unlock(&v->par->lock);
+   } else {
+      job->finished = 1;
    }
+   pthread_cond_broadcast(&v->par->changed);
+   pthread_mutex_unlock(&v->par->lock);
    v->job = NONE;
    return ITRUE;
+}
+
+/* --Worker images: a closure and what it reaches, in the fasl format vm_new boots from, as (owl
+   fasl)'s fasl-encode writes it but in C. Objects go in address order, each pointing only to older
+   ones, so a pointer is the distance back to its target; the root is the newest */
+
+struct reach {
+   word *set; /* open addressing, 0 empty */
+   size_t cap, n;
+   word *all; /* the objects, then sorted */
+};
+
+static size_t slot_of(const struct reach *r, word x) {
+   size_t i = (size_t)((x >> 3) * 0x9E3779B97F4A7C15u) & (r->cap - 1);
+   while (r->set[i] && r->set[i] != x)
+      i = (i + 1) & (r->cap - 1);
+   return i;
+}
+
+static int add_object(struct reach *r, word x) {
+   if (2 * (r->n + 1) > r->cap) {
+      struct reach g = { xmalloc(2 * r->cap * sizeof(word)), 2 * r->cap, 0, NULL };
+      memset(g.set, 0, g.cap * sizeof(word));
+      for (size_t i = 0; i < r->cap; i++)
+         if (r->set[i])
+            g.set[slot_of(&g, r->set[i])] = r->set[i];
+      free(r->set);
+      r->set = g.set, r->cap = g.cap;
+   }
+   size_t i = slot_of(r, x);
+   if (r->set[i])
+      return 0;
+   r->set[i] = x;
+   if (r->n % 1024 == 0)
+      r->all = xrealloc(r->all, (r->n + 1024) * sizeof(word));
+   r->all[r->n++] = x;
+   return 1;
+}
+
+static int by_address(const void *a, const void *b) {
+   word x = *(const word *)a, y = *(const word *)b;
+   return (x > y) - (x < y);
+}
+
+/* the allocated objects reachable from root, sorted, in r */
+static void reach(struct reach *r, word root) {
+   size_t sp = 0, scap = 1024;
+   word *stack = xmalloc(scap * sizeof(word));
+   r->cap = 1024, r->n = 0, r->all = NULL;
+   r->set = xmalloc(r->cap * sizeof(word));
+   memset(r->set, 0, r->cap * sizeof(word));
+   if (allocp(root) && add_object(r, root))
+      stack[sp++] = root;
+   while (sp) {
+      word x = stack[--sp], h = V(x);
+      if (rawp(h))
+         continue;
+      for (word k = 1; k < objsize(h); k++) {
+         word y = G(x, k);
+         if (allocp(y) && add_object(r, y)) {
+            if (sp == scap)
+               stack = xrealloc(stack, (scap *= 2) * sizeof(word));
+            stack[sp++] = y;
+         }
+      }
+   }
+   free(stack);
+   qsort(r->all, r->n, sizeof(word), by_address);
+}
+
+static void reach_free(struct reach *r) {
+   free(r->set);
+   free(r->all);
+}
+
+struct bytes {
+   byte *p;
+   size_t n, cap;
+};
+
+static void put_byte(struct bytes *b, byte x) {
+   if (b->n == b->cap)
+      b->p = xrealloc(b->p, b->cap = b->cap ? 2 * b->cap : 4096);
+   b->p[b->n++] = x;
+}
+
+static void put_nat(struct bytes *b, word n) {
+   byte d[11];
+   int k = 0;
+   do
+      d[k++] = n & 127;
+   while (n >>= 7);
+   while (k-- > 1)
+      put_byte(b, d[k] | 128);
+   put_byte(b, d[0]);
+}
+
+static _Thread_local struct bytes image_out; /* from image_encode_room to image_encode */
+
+/* the image bytes of root, an allocated object, into image_out: 1 when root is the newest of what
+   it reaches and every pointer goes back */
+static int encode_image(word root) {
+   struct reach r;
+   struct bytes *b = &image_out;
+   int ok = allocp(root);
+   free(b->p);
+   *b = (struct bytes){ 0 };
+   reach(&r, root);
+   ok = ok && r.n && r.all[r.n - 1] == root;
+   for (size_t i = 0; ok && i < r.n; i++) {
+      word x = r.all[i], h = V(x);
+      if (rawp(h)) {
+         size_t len = payl_len(h);
+         put_byte(b, 2), put_byte(b, h >> TPOS & 31), put_nat(b, len);
+         for (size_t k = 0; k < len; k++)
+            put_byte(b, ((byte *)x)[W + k]);
+         continue;
+      }
+      put_byte(b, 1), put_byte(b, h >> TPOS & 63), put_nat(b, objsize(h) - 1);
+      for (word k = 1; ok && k < objsize(h); k++) {
+         word y = G(x, k);
+         if (immediatep(y)) {
+            put_byte(b, 0), put_byte(b, y >> TPOS & 63), put_nat(b, immval(y));
+         } else {
+            word *at = bsearch(&y, r.all, i, sizeof(word), by_address);
+            ok = at != NULL;
+            if (ok)
+               put_nat(b, i - (size_t)(at - r.all));
+         }
+      }
+   }
+   put_byte(b, 0);
+   reach_free(&r);
+   return ok;
+}
+
+word image_encode_room(const word *args) {
+   if (encode_image(args[0]))
+      return blob_room(image_out.n);
+   free(image_out.p);
+   image_out = (struct bytes){ 0 };
+   return 0;
+}
+
+/* closure → its image, a list of bytevectors */
+word image_encode(const word *args) {
+   struct bytes *b = &image_out;
+   word res = b->p && b->n > 1 ? bytes_blob(b->p, b->n) : ext_fail("image-encode: not an image root", args[0]);
+   free(b->p);
+   *b = (struct bytes){ 0 };
+   return res;
+}
+
+static uint symbols_of(word root, int cons, word *out) {
+   struct reach r;
+   uint n = 0;
+   reach(&r, root);
+   for (size_t i = 0; i < r.n; i++)
+      if (!rawp(V(r.all[i])) && (V(r.all[i]) >> TPOS & 63) == 4) {
+         n++;
+         if (cons)
+            *out = ext_cons(r.all[i], *out);
+      }
+   reach_free(&r);
+   return n;
+}
+
+word image_symbols_room(const word *args) {
+   return 3 * (word)symbols_of(args[0], 0, NULL);
+}
+
+/* x → the symbols it reaches */
+word image_symbols(const word *args) {
+   word res = INULL;
+   symbols_of(args[0], 1, &res);
+   return res;
 }
