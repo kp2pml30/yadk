@@ -211,7 +211,7 @@ word par_run_room(const word *args) {
    struct par *p = calloc(1, sizeof *p);
    word x;
    size_t n = 0;
-   long threads = jobs_wanted();
+   long threads = v->par ? 1 : jobs_wanted();
    if (!p)
       return 0;
    par_free(v->ran);
@@ -260,12 +260,12 @@ word par_run_room(const word *args) {
    }
    p->failed = n;
    if (threads < 1)
-      threads = 1;
+      return 0;
    if ((size_t)threads > n)
       threads = n;
    pthread_t *t = xmalloc(threads * sizeof *t);
    long started = 0;
-   while (started < threads && pthread_create(&t[started], NULL, worker, p) == 0)
+   while (threads > 1 && started < threads && pthread_create(&t[started], NULL, worker, p) == 0)
       started++;
    if (!started)
       worker(p);
@@ -288,6 +288,10 @@ word par_run(const word *args) {
    word res = INULL;
    (void)args;
    v->ran = NULL;
+   if (!v->par && jobs_wanted() < 0) {
+      par_free(p);
+      return ext_fail("YA_LISP_JOBS is not a positive number", IFALSE);
+   }
    if (!p || p->bad) {
       par_free(p);
       return ext_fail(p ? "a malformed image or argument blob" : "out of memory", IFALSE);
@@ -450,6 +454,7 @@ static void reach_free(struct reach *r) {
 struct bytes {
    byte *p;
    size_t n, cap;
+   int userdata;
 };
 
 static void put_byte(struct bytes *b, byte x) {
@@ -495,6 +500,7 @@ static int encode_image(word root) {
          word y = G(x, k);
          if (immediatep(y)) {
             if (is_type(y, TUSER)) {
+               b->userdata = 1;
                ok = 0;
                break;
             }
@@ -515,15 +521,14 @@ static int encode_image(word root) {
 word image_encode_room(const word *args) {
    if (encode_image(args[0]))
       return blob_room(image_out.n);
-   free(image_out.p);
-   image_out = (struct bytes){ 0 };
+   image_out.n = 0;
    return 0;
 }
 
 /* closure → its image, a list of bytevectors */
 word image_encode(const word *args) {
    struct bytes *b = &image_out;
-   word res = b->p && b->n > 1 ? bytes_blob(b->p, b->n) : ext_fail("image-encode: not an image root", args[0]);
+   word res = b->p && b->n > 1 ? bytes_blob(b->p, b->n) : ext_fail(b->userdata ? "a worker closure captures userdata" : "not an image root", args[0]);
    free(b->p);
    *b = (struct bytes){ 0 };
    return res;

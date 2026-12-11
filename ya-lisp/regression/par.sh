@@ -53,8 +53,8 @@ check() {
 		cmp "$out/$mode.1" "$out/$mode.2"
 		cmp "$out/$mode.1" "$out/$mode.8"
 	done
-	for jobs in 2 8; do
-		expect "$lisp" $jobs captured-store 1 '*not an image root*'
+	for jobs in 1 2 8; do
+		expect "$lisp" $jobs captured-store 1 'error: image-encode: a worker closure captures userdata: *'
 		expect "$lisp" $jobs effect 1 'error: par-map: a system call in a job: 4'
 	done
 }
