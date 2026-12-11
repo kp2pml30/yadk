@@ -1,2 +1,0 @@
-import "concrete.mm0";
-theorem word_testDomain (x:set): $ wW word_V c64 x <-> word_below word_mod64 x $;

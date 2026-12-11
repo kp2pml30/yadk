@@ -24,7 +24,6 @@ def sources(entry):
 
 
 for tag, entry, spec, stripped in [
-    ('R2.3.2', ROOT / '../R2.3.2/yair/verified.mm1', ROOT / '../R2.3.2/build/verified.flat.mm0', ROOT / '../R2.3.2/build/verified.s.mmb'),
     ('R2.3.2b', ROOT / 'yair/verified.mm1', ROOT / 'build/verified.flat.mm0', ROOT / 'build/verified.s.mmb'),
 ]:
     normal = OUT / (tag + '.mmb')

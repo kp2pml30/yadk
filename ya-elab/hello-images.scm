@@ -1,7 +1,8 @@
 # M-hello.1's images, the hello compiler's theorems (ELABORATOR.md E8.7), on M-hello.1's library
-# transpiled from its staged tree (hello/stage.sh) into hello/ and base/ (ELABORATOR.md E8.9). The ELF
-# defs and the theorems are the generator's values (hello gen); their statements must be those of
-# compose/images.mm0. The gate runs it next to the staged tree, as stage/
+# transpiled from its staged tree (hello/stage.sh) into hello/, on work/'s committed R0.2b and R0.2c
+# libraries (ELABORATOR.md E8.9). The ELF defs and the theorems are the generator's values (hello
+# gen); their statements must be those of compose/images.mm0. The gate runs it next to the staged
+# tree, as stage/
 #   ya-lisp hello-images.scm check --out FILE.mmu [--param octet|table|swap]
 
 (import (core file) (hello gen) (prefix (only (hello M-hello.1 compose twoVals) F) twoVals:))

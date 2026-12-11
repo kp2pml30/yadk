@@ -4,7 +4,7 @@ Run `bash check.sh` **from this directory** after `.local/tools/READY`; `verific
 
 | Module | Result |
 |---|---|
-| `logic.mm1` | Proof-only classical predicate calculus over sets. `port.py` retargets existing pure logical proofs from pinned `examples/peano.mm1`; it selects **theorems only**, renames symbols and supplies 3 disjunction-congruence lemmas. MP hypothesis order is adapted to `set.mm1`. The compiler/checker, not this script, validate every output |
+| `logic.mm1` | Proof-only classical predicate calculus over sets, ported once from pinned `examples/peano.mm1`: **theorems only**, symbols renamed, 3 disjunction-congruence lemmas added, MP hypothesis order adapted to `set.mm1`. `logic.scm` is the source |
 | `sets` | Replacement implies unrestricted formula separation *on a set*, giving an empty set |
 | `omega`, `induction` | Least inductive-class predicate; given an actual inductive set, separate ω and prove class induction. This is not an assertion that the nonstandard infinity axiom directly supplies one |
 | `finite` | Equivalent intended finitary presentation: there exists a **local** set carrier in which the number is reachable from empty by von Neumann successors. Widening that carrier by adjunction gives zero and successor closure. Separation within it yields unconditional induction for arbitrary class parameters; **no** assumption that all such numbers already form a set |

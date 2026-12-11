@@ -1,14 +1,8 @@
-file R1.1.1/power.mm1 lines-in 11 lines-out 22 defs 4 theorems 1 lisp-defs 0 source 1 explicit 0 frozen-proof 0
-file R1.1.1/widths.mm1 lines-in 292 lines-out 473 defs 142 theorems 149 lisp-defs 0 source 149 explicit 0 frozen-proof 0
-file R1.1.1/arith/rem.mm1 lines-in 83 lines-out 195 defs 6 theorems 34 lisp-defs 0 source 34 explicit 0 frozen-proof 0
-file R1.1.1/byte.mm1 lines-in 23 lines-out 43 defs 2 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
 file R1.2.1/bytes/seq.mm1 lines-in 14 lines-out 19 defs 6 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 file R1.2.1/bytes/lookup.mm1 lines-in 16 lines-out 37 defs 0 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
-file R1.1.1/order/order.mm1 lines-in 37 lines-out 74 defs 0 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
 file R1.2.1/bytes/empty.mm1 lines-in 9 lines-out 24 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
 file R1.2.1/bytes/slice.mm1 lines-in 21 lines-out 69 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
 file R1.2.1/literals/one.mm1 lines-in 23 lines-out 50 defs 0 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
-file R1.1.1/arith/laws.mm1 lines-in 70 lines-out 218 defs 1 theorems 32 lisp-defs 0 source 32 explicit 0 frozen-proof 0
 file R1.2.1/bytes/closure.mm1 lines-in 36 lines-out 128 defs 0 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
 file R1.2.1/sets/sets.mm1 lines-in 50 lines-out 88 defs 3 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
 file R1.2.1/bytes/boundary.mm1 lines-in 20 lines-out 63 defs 0 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
@@ -18,18 +12,6 @@ file R2.2-zf.1a/seq/basic.mm1 lines-in 94 lines-out 224 defs 0 theorems 33 lisp-
 file R2.2-zf.1a/seq/ops.mm1 lines-in 243 lines-out 441 defs 1 theorems 57 lisp-defs 0 source 57 explicit 0 frozen-proof 0
 file R2.2-zf.1a/seq/all2.mm1 lines-in 93 lines-out 182 defs 5 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
 file R2.2-zf.1a/words/numbers.mm1 lines-in 18 lines-out 109 defs 1 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
-file R1.1.1/yair/base.mm1 lines-in 43 lines-out 62 defs 5 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
-file R1.1.1/yair/core.mm1 lines-in 139 lines-out 174 defs 13 theorems 37 lisp-defs 0 source 37 explicit 0 frozen-proof 0
-file R1.1.1/yair/bridge.mm1 lines-in 49 lines-out 67 defs 0 theorems 12 lisp-defs 0 source 12 explicit 0 frozen-proof 0
-file R1.1.1/yair/word.mm1 lines-in 80 lines-out 99 defs 37 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
-file R1.1.1/tags.mm1 lines-in 173 lines-out 377 defs 55 theorems 115 lisp-defs 0 source 115 explicit 0 frozen-proof 0
-file R1.1.1/concrete/payload.mm1 lines-in 23 lines-out 67 defs 5 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
-file R1.1.1/encoding/encoding.mm1 lines-in 83 lines-out 118 defs 4 theorems 27 lisp-defs 0 source 27 explicit 0 frozen-proof 0
-file R1.1.1/concrete/rows.mm1 lines-in 18 lines-out 46 defs 4 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
-file R1.1.1/concrete/zrows.mm1 lines-in 13 lines-out 33 defs 6 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
-file R1.1.1/encoding/dispatch.mm1 lines-in 46 lines-out 107 defs 1 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
-file R1.1.1/encoding/empty.mm1 lines-in 24 lines-out 41 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
-file R1.1.1/concrete/concrete.mm1 lines-in 75 lines-out 189 defs 12 theorems 30 lisp-defs 0 source 30 explicit 0 frozen-proof 0
 file R2.2-zf.1a/words/arith.mm1 lines-in 81 lines-out 136 defs 14 theorems 29 lisp-defs 0 source 29 explicit 0 frozen-proof 0
 file R2.2-zf.1a/words/le.mm1 lines-in 194 lines-out 328 defs 12 theorems 38 lisp-defs 0 source 38 explicit 0 frozen-proof 0
 file R2.2-zf.1a/words/mem.mm1 lines-in 83 lines-out 149 defs 7 theorems 30 lisp-defs 0 source 30 explicit 0 frozen-proof 0
@@ -54,7 +36,7 @@ file R2.2-zf.1b/tests/tests.mm1 lines-in 158 lines-out 236 defs 7 theorems 37 li
 file R2.2-zf.1b/tests/control.mm1 lines-in 48 lines-out 67 defs 7 theorems 11 lisp-defs 0 source 11 explicit 0 frozen-proof 0
 file R2.2-zf.1b/zf1b.mm1 lines-in 3 lines-out 14 defs 0 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 construct 20 @ as the nested list
-construct 3390 @ kept for refine
+construct 2670 @ kept for refine
 construct 1 and
 construct 5 builtin +
 construct 13 builtin -
@@ -76,7 +58,7 @@ construct 1 builtin string->atom
 construct 3 builtin string-append
 construct 26 builtin tl
 construct 34 def
-construct 573 def declaration
+construct 276 def declaration
 construct 6 do block
 construct 2 effectful builtin get-decl
 construct 2 effectful builtin lookup
@@ -84,11 +66,10 @@ construct 13 effectful builtin refine
 construct 15 effectful function
 construct 8 fn
 construct 13 focus
-construct 1 formula in a quote
 construct 1 function given functions, with an effectful form
 construct 37 if
-construct 69 import of an own file
-construct 10 import of another transpiled tree
+construct 44 import of an own file
+construct 8 import of another transpiled tree
 construct 4 let
 construct 4 lisp global of a transpiled file ws-any
 construct 18 lisp global of a transpiled file ws-cc
@@ -126,27 +107,21 @@ construct 11 lisp global of a transpiled file ws-xset
 construct 8 lisp global of a transpiled file ws-xun
 construct 22 match
 construct 4 mutually recursive defs as 1 letrec
-construct 602 ported lisp global fresh
+construct 318 ported lisp global fresh
 construct 37 proof running effects
 construct 14 quasiquote
-construct 1456 quote
+construct 926 quote
 construct 1 static atom-map!
-construct 1288 theorem declaration
+construct 758 theorem declaration
 construct 55 unquote
 construct 28 {x op y} infix
-total files 55 lines-in 4197 lines-out 7453 defs 573 theorems 1288 lisp-defs 34 source 1288 explicit 0 frozen-proof 0
+total files 37 lines-in 2915 lines-out 5048 defs 276 theorems 758 lisp-defs 34 source 758 explicit 0 frozen-proof 0
 top.scm: 2263 theorems elaborated and replay-checked, 0 errors; proves the first 1221 of 1221 declarations of ../tree/work/R2.2-zf.1b/zf1b.mm0
-statements R1.1.1/power.mm1 5 of 5 equal
-statements R1.1.1/widths.mm1 291 of 291 equal
-statements R1.1.1/arith/rem.mm1 40 of 40 equal
-statements R1.1.1/byte.mm1 7 of 7 equal
 statements R1.2.1/bytes/seq.mm1 6 of 6 equal
 statements R1.2.1/bytes/lookup.mm1 8 of 8 equal
-statements R1.1.1/order/order.mm1 15 of 15 equal
 statements R1.2.1/bytes/empty.mm1 3 of 3 equal
 statements R1.2.1/bytes/slice.mm1 7 of 7 equal
 statements R1.2.1/literals/one.mm1 9 of 9 equal
-statements R1.1.1/arith/laws.mm1 33 of 33 equal
 statements R1.2.1/bytes/closure.mm1 14 of 14 equal
 statements R1.2.1/sets/sets.mm1 18 of 18 equal
 statements R1.2.1/bytes/boundary.mm1 8 of 8 equal
@@ -156,18 +131,6 @@ statements R2.2-zf.1a/seq/basic.mm1 33 of 33 equal
 statements R2.2-zf.1a/seq/ops.mm1 58 of 58 equal
 statements R2.2-zf.1a/seq/all2.mm1 20 of 20 equal
 statements R2.2-zf.1a/words/numbers.mm1 15 of 15 equal
-statements R1.1.1/yair/base.mm1 22 of 22 equal
-statements R1.1.1/yair/core.mm1 50 of 50 equal
-statements R1.1.1/yair/bridge.mm1 12 of 12 equal
-statements R1.1.1/yair/word.mm1 46 of 46 equal
-statements R1.1.1/tags.mm1 170 of 170 equal
-statements R1.1.1/concrete/payload.mm1 19 of 19 equal
-statements R1.1.1/encoding/encoding.mm1 31 of 31 equal
-statements R1.1.1/concrete/rows.mm1 12 of 12 equal
-statements R1.1.1/concrete/zrows.mm1 9 of 9 equal
-statements R1.1.1/encoding/dispatch.mm1 16 of 16 equal
-statements R1.1.1/encoding/empty.mm1 7 of 7 equal
-statements R1.1.1/concrete/concrete.mm1 42 of 42 equal
 statements R2.2-zf.1a/words/arith.mm1 43 of 43 equal
 statements R2.2-zf.1a/words/le.mm1 50 of 50 equal
 statements R2.2-zf.1a/words/mem.mm1 37 of 37 equal
@@ -224,6 +187,12 @@ statements R0.2c/logic/rules.mm1 11 of 11 equal
 statements R0.2c/binders/binders.mm1 46 of 46 equal
 statements R0.2c/logic/ind.mm1 8 of 8 equal
 statements R0.2c/transport/ring.mm1 76 of 76 equal
+statements R1.1.1/power.mm1 5 of 5 equal
+statements R1.1.1/widths.mm1 291 of 291 equal
+statements R1.1.1/arith/rem.mm1 40 of 40 equal
+statements R1.1.1/byte.mm1 7 of 7 equal
+statements R1.1.1/order/order.mm1 15 of 15 equal
+statements R1.1.1/arith/laws.mm1 33 of 33 equal
 statements R0.2b/infinity/bound.mm1 6 of 6 equal
 statements R0.2b/infinity/peel.mm1 21 of 21 equal
 statements R0.2b/infinity/stages.mm1 21 of 21 equal
@@ -232,4 +201,16 @@ statements R0.2b/library/compare.mm1 25 of 25 equal
 statements R0.2b/infinity/diagonal.mm1 14 of 14 equal
 statements R0.2b/infinity/identify.mm1 11 of 11 equal
 statements R0.2b/pairs/pairfun.mm1 5 of 5 equal
+statements R1.1.1/yair/base.mm1 22 of 22 equal
+statements R1.1.1/yair/core.mm1 50 of 50 equal
+statements R1.1.1/yair/bridge.mm1 12 of 12 equal
+statements R1.1.1/yair/word.mm1 46 of 46 equal
+statements R1.1.1/tags.mm1 170 of 170 equal
+statements R1.1.1/concrete/payload.mm1 19 of 19 equal
+statements R1.1.1/encoding/encoding.mm1 31 of 31 equal
+statements R1.1.1/concrete/rows.mm1 12 of 12 equal
+statements R1.1.1/concrete/zrows.mm1 9 of 9 equal
+statements R1.1.1/encoding/dispatch.mm1 16 of 16 equal
+statements R1.1.1/encoding/empty.mm1 7 of 7 equal
+statements R1.1.1/concrete/concrete.mm1 42 of 42 equal
 statements total 2973 of 2973 equal as mm0-c compares, 2973 with the same names and dummy order too
