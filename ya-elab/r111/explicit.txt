@@ -1,3 +1,0 @@
-# Theorems of R1.1.1 transpiled as the explicit term mm0-rs found, not their source-level proof
-# (ELABORATOR.md E12.8): 1 per line, NAME then the triage, "lacks" (ya-elab lacks something) or
-# "heuristic" (a heuristic mismatch with mm0-rs), then why. None: every source proof elaborates
