@@ -92,24 +92,4 @@ def generate():
         impl.append('pub '+stmt+" = '"+wrapper+';'); spec.append(stmt+';')
     for ext,buf in [('mm1',impl),('mm0',spec)]: (D/('ring.'+ext)).write_text('\n'.join(buf)+'\n')
 
-def wordops():
-    names=['wEven','wOdd','wLAdd','wLMul']
-    deps=sorted(set(LOGIC+RING+BITS+list(AX)+['ax_mp']))
-    ds=source(names,D.parents[1]/'R0.3/word/dense-mul-bit-1.mm1',leaves=deps)
-    impl=['import "ring.mm1";']; spec=['import "ring.mm0";']
-    for n in names:
-        bs,hs,ty,(du,p)=ds[n]
-        if du or any(b[1:]!=['nat',[]] for b in bs): raise ValueError(n)
-        vs={a:a.upper() for a,_,_ in bs}; gs={a:'kn'+a for a in vs}; locals_={h:'kh'+h for h,_ in hs}
-        goal=expr(ty,vs,True); objs=''.join(' ('+v+':class)' for v in vs.values())
-        hyps=[*( (g,'pNat '+vs[a]) for a,g in gs.items()), *((locals_[h],expr(t,vs,True)) for h,t in hs)]
-        pf=replay(p,ds,vs,gs,'G',locals_)
-        for h,_ in hyps:
-            if h not in pf: pf=call('Lmpd',h,call('a1d',pf))
-        impl.append('theorem D'+n+' (G:wff)'+objs+''.join(f' ({h}:$ G -> {t} $)' for h,t in hyps)+f": $ G -> {goal} $ = '{pf};")
-        stmt='theorem T'+n+objs+''.join(f' ({h}:$ {t} $)' for h,t in hyps)+f': $ {goal} $'
-        wrapper=call('ax_mp','tru',call('!','D'+n,'(wtru)',*vs.values(),*[call('La1i',h) for h,_ in hyps]))
-        impl.append('pub '+stmt+" = '"+wrapper+';'); spec.append(stmt+';')
-    for ext,buf in [('mm1',impl),('mm0',spec)]: (D/('wordops.'+ext)).write_text('\n'.join(buf)+'\n')
-
-if __name__=='__main__': generate(); wordops()
+if __name__=='__main__': generate()

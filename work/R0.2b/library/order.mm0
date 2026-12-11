@@ -1,5 +1,0 @@
-import "../machine/bridge.mm0";
-
-theorem ordEnter (r: set) (A: class): $ r = A -> r ec. ms A $;
-theorem ordKeep (r: set) (A: class): $ r ec. A -> r ec. ms A $;
-theorem ordTransport {r: set} (m: set) (A B: class): $ A = B $ > $ r ec. A -> m = B -> r es. m $;

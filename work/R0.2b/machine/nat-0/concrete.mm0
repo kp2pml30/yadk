@@ -1,3 +1,0 @@
-import "../results/fast-0/m.mm0";
-import "../bridge.mm0";
-theorem concrete : $ ((eC0 <-> T.) /\ ((eC0 -> eA0 = mz) /\ (~eC0 -> eB0 = mz))) /\ mNZ (mz) $;

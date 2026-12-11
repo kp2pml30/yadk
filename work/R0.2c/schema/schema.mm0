@@ -1,2 +1,0 @@
-import "../binders/binders.mm0";
-theorem pPeano5 {x: set} (p: wff x): $ pSb mz x p -> pAll x (p -> pSb (ms x) x p) -> pAll x p $;
