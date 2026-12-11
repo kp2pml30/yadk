@@ -81,6 +81,19 @@ class ProofTests(unittest.TestCase):
 			with self.subTest(target=target, source=source, witness=witness):
 				self.convert(conv(target, source, witness), 't: conversion endpoint mismatch')
 
+	def test_declaration_names(self):
+		self.assertEqual(self.convert(BASE), self.convert(BASE + '(sort prop provable)'))
+		self.convert(BASE + '(sort prop)', 'prop: sort redeclared')
+		for tail in [
+			'(local theorem id () ((h (p))) (p) () h)',
+			'(term id () (prop ()))',
+			'(axiom p () () (p))',
+			'(local def q () (prop ()) () (p))',
+		]:
+			with self.subTest(tail=tail):
+				self.convert(BASE + tail, 'declaration name already used')
+		self.convert(BASE + '(term prop () (prop ()))')  # separate sort namespace
+
 
 if __name__ == '__main__':
 	unittest.main()

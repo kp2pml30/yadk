@@ -107,7 +107,7 @@
 		(define (cx-thms cx) (caddr cx))
 		(define (fail cx . parts) ((cadddr cx) (apply msg parts)))
 
-		(define (sort-id cx s) (or (get (cx-sorts cx) s #f) (fail cx "not a sort: " s)))
+		(define (sort-id cx s) (car (or (get (cx-sorts cx) s #f) (fail cx "not a sort: " s))))
 
 		# (INDEX NARGS)
 		(define (term-info cx t) (or (get (cx-terms cx) t #f) (fail cx "not a term: " t)))
@@ -523,6 +523,9 @@
 							(cons (assemble (reverse out) strip?) atoms)
 							(lets ((x (car xs)) (d (item-decl x)) (vis (item-vis x))
 									(cx (list sorts terms thms (λ (m) (k (cons (msg (item-name x) ": " m) atoms)))))
+									(name (decl-name d))
+									(_ (if (and (not (eq? (item-kind x) 'sort)) (or (get terms name #f) (get thms name #f)))
+										(fail cx "declaration name already used")))
 									(r atoms
 										(case (item-kind x)
 											((sort) (values (sort-decl d) atoms))
@@ -533,12 +536,15 @@
 													(cond
 														((string? p) (k (cons (msg (item-name x) ": " p) atoms)))
 														((not (and (= (length p) 2) (list? (car p)))) (k (cons (msg (item-name x) ": not DUMMIES PROOF") atoms)))
-														(else (values (thm-decl cx d vis p) atoms)))))))
-									(name (decl-name d)))
+														(else (values (thm-decl cx d vis p) atoms))))))))
 								(case (car r)
 									((sort)
-										(if (= (car counts) 128) (fail cx "more than 128 sorts"))
-										(loop (cdr xs) (put sorts name (car counts)) terms thms (list (+ (car counts) 1) (cadr counts) (caddr counts)) (cons r out) atoms))
+										(let ((old (get sorts name #f)))
+											(cond
+												(old (if (= (cdr old) (cadr r)) (loop (cdr xs) sorts terms thms counts out atoms) (fail cx "sort redeclared")))
+												((= (car counts) 128) (fail cx "more than 128 sorts"))
+												(else (loop (cdr xs) (put sorts name (cons (car counts) (cadr r))) terms thms
+													(list (+ (car counts) 1) (cadr counts) (caddr counts)) (cons r out) atoms)))))
 									((term) (loop (cdr xs) sorts (put terms name (list (cadr counts) (car (cadr r)))) thms
 										(list (car counts) (+ (cadr counts) 1) (caddr counts)) (cons r out) atoms))
 									(else
