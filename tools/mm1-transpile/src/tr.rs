@@ -904,6 +904,14 @@ impl Tr<'_> {
     }
 
     /// the tests and bindings of pattern p on the value at acc
+    /// a metavariable's boundness, which the store does not keep: only _ matches it
+    fn no_bound_flag(&self, p: &SExpr) -> Res<()> {
+        match self.atom_name(p).as_deref() {
+            Some("_") => Ok(()),
+            _ => Err(format!("an mvar pattern's boundness {} is not mapped, only _", self.span(p.span))),
+        }
+    }
+
     fn pattern(&mut self, p: &SExpr, acc: Sx, tests: &mut Vec<Sx>, binds: &mut Vec<(String, Sx)>) -> Res<()> {
         if let Some(l) = self.literal(p) {
             tests.push(call("mm1-equal?", vec![acc, l]));
@@ -932,7 +940,7 @@ impl Tr<'_> {
                 tests.push(call("mm1-mvar?", vec![acc.clone()]));
                 if xs.len() == 3 {
                     self.pattern(&xs[1], call("mm1-mvar-sort", vec![acc.clone()]), tests, binds)?;
-                    self.pattern(&xs[2], Sx::atom("#false"), tests, binds)?;
+                    self.no_bound_flag(&xs[2])?;
                 }
                 Ok(())
             }
@@ -940,7 +948,16 @@ impl Tr<'_> {
             SExprKind::DottedList(xs, tail) if xs.len() == 1 && self.atom_name(&xs[0]).as_deref() == Some("mvar") => {
                 self.count("match pattern mvar");
                 tests.push(call("mm1-mvar?", vec![acc.clone()]));
-                self.pattern(tail, call("list", vec![call("mm1-mvar-sort", vec![acc]), Sx::atom("#false")]), tests, binds)
+                match &tail.k {
+                    SExprKind::List(r) if r.len() == 2 => {
+                        self.no_bound_flag(&r[1])?;
+                        self.pattern(&r[0], call("mm1-mvar-sort", vec![acc]), tests, binds)
+                    }
+                    _ => {
+                        self.no_bound_flag(tail)?;
+                        Ok(())
+                    }
+                }
             }
             // (goal t): an open goal of type t
             SExprKind::List(xs) if !xs.is_empty() && self.atom_name(&xs[0]).as_deref() == Some("goal") && xs.len() == 2 => {

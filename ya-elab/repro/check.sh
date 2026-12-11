@@ -151,6 +151,11 @@ code=0
 [[ $code == 1 ]] && grep -q 'a ref held in a value, which MM1 reads through here: not mapped' "$s/held.err" ||
 	fail "effects: held.mm1: exit $code" "$(<"$s/held.err")"
 echo "effects: held.mm1, a ref a parameter holds given to null?, refused"
+code=0
+"$transpile" --root $r/effects/bound.mm1 --own $r/effects --out "$s/bound" --name t >"$s/bound.log" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q "an mvar pattern's boundness #t is not mapped, only _" "$s/bound.log" ||
+	fail "effects: bound.mm1: exit $code" "$(<"$s/bound.log")"
+echo "effects: bound.mm1, an mvar pattern matching boundness #t, refused"
 
 # diamond: siblings a and b import lib and change its refs; each theorem holds only on the world
 # mm0-rs gives (it compiles each root): siblings' fresh refs are 2 refs, the last import's
