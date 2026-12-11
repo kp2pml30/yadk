@@ -27,7 +27,7 @@
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
 # - a committed task's ya-elab/corpus/TASK.controls (controls.py): named spec edits of the joined
 #   .mm0 rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem,
-#   and the declarations of an older .mm0 it keeps
+#   the declarations of an older .mm0 it keeps, and the files its defs name run with the exit status it says
 # - with --switch SHA, once when the task is switched: every statement equal, names and dummy
 #   order too, to mm0-rs's elaboration of the task's .mm1 tree at SHA, staged as tasks.txt says there
 # A line per task, then OK when all pass
@@ -337,6 +337,17 @@ for t in "${tasks[@]}"; do
 			m=$((m + 1))
 		done < <(python3 -I -B $d/controls.py source "$d/$t.controls" || echo "! controls.py")
 		controls=", $n spec controls rejected by mm0-c, $m source controls by ya-elab"
+		# the files the joined .mm0's defs name, run
+		while read -r cd cs; do
+			[[ $cd != '!' ]] || fail "$t: $d/$t.controls unreadable"
+			x=$o/run.$cd
+			"$lisp" ya-elab/hello-extract.scm "$o/joined.mm0" --def "$cd" "$x" >/dev/null || fail "$t: run $cd: no octets in the joined .mm0"
+			chmod +x "$x"
+			code=0
+			"$x" </dev/null >"$x.stdout" 2>"$x.stderr" || code=$?
+			[[ $code == "$cs" && ! -s $x.stdout && ! -s $x.stderr ]] || fail "$t: run $cd: exit $code (not $cs), or output"
+			controls+=", $cd ($(stat -c %s "$x") octets) runs and exits $cs"
+		done < <(python3 -I -B $d/controls.py runs "$d/$t.controls" || echo "! controls.py")
 		base=$(python3 -I -B $d/controls.py keeps-base "$d/$t.controls") || fail "$t: $d/$t.controls unreadable"
 		if [[ -n $base ]]; then
 			"$lisp" ya-elab/mm0-join.scm "$w/$base" "$o/keeps.mm0" || fail "$t: the .mm0 join of $base failed"
