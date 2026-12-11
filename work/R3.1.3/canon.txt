@@ -1,0 +1,37 @@
+# The copies of R3.1.3's yair/verified closure (tools/mm1-transpile --canon): COPY ORIGINAL from this
+# directory. Its stage's R2.3.2b files importing its own irDefs, irCat or irTsem are its own
+stage/R0.2b ../R0.2b
+stage/R0.2c ../R0.2c
+stage/R1.1.1/arith ../R1.1.1/arith
+stage/R1.1.1/byte.mm1 ../R1.1.1/byte.mm1
+stage/R1.1.1/concrete ../R2.3.3/stage/R1.1.1/concrete
+stage/R1.1.1/elementary.mm1 ../R2.3.3/stage/R1.1.1/elementary.mm1
+stage/R1.1.1/encoding ../R2.3.3/stage/R1.1.1/encoding
+stage/R1.1.1/laws ../R2.3.3/stage/R1.1.1/laws
+stage/R1.1.1/order ../R1.1.1/order
+stage/R1.1.1/power.mm1 ../R1.1.1/power.mm1
+stage/R1.1.1/tags.mm1 ../R2.3.3/stage/R1.1.1/tags.mm1
+stage/R1.1.1/widths.mm1 ../R1.1.1/widths.mm1
+stage/R2.3.2b/yair/base.mm1 ../R2.3.2/yair/base.mm1
+stage/R2.3.2b/yair/bridge.mm1 ../R2.3.3/yair/bridge.mm1
+stage/R2.3.2b/yair/core.mm1 ../R2.3.3/yair/core.mm1
+stage/R2.3.2b/yair/frame.mm1 ../R2.3.3/yair/frame.mm1
+stage/R2.3.2b/yair/graph.mm1 ../R2.3.3/yair/graph.mm1
+stage/R2.3.2b/yair/int.mm1 ../R2.3.3/yair/int.mm1
+stage/R2.3.2b/yair/mem.mm1 ../R2.3.3/yair/mem.mm1
+stage/R2.3.2b/yair/ops.mm1 ../R2.3.3/yair/ops.mm1
+stage/R2.3.2b/yair/progress.mm1 ../R2.3.3/yair/progress.mm1
+stage/R2.3.2b/yair/slots.mm1 ../R2.3.3/yair/slots.mm1
+stage/R2.3.2b/yair/state.mm1 ../R2.3.3/yair/state.mm1
+stage/R2.3.2b/yair/stateCore.mm1 ../R2.3.3/yair/stateCore.mm1
+stage/R2.3.2b/yair/store.mm1 ../R2.3.3/yair/store.mm1
+stage/R2.3.2b/yair/storeProgram.mm1 ../R2.3.3/yair/storeProgram.mm1
+stage/R2.3.2b/yair/storeRead.mm1 ../R2.3.3/yair/storeRead.mm1
+stage/R2.3.2b/yair/sum.mm1 ../R2.3.3/yair/sum.mm1
+stage/R2.3.2b/yair/sumDefs.mm1 ../R2.3.3/yair/sumDefs.mm1
+stage/R2.3.2b/yair/sumLaws.mm1 ../R2.3.3/yair/sumLaws.mm1
+stage/R2.3.2b/yair/table.mm1 ../R2.3.3/yair/table.mm1
+stage/R2.3.2b/yair/tableCall.mm1 ../R2.3.3/yair/tableCall.mm1
+stage/R2.3.2b/yair/tableRules.mm1 ../R2.3.3/yair/tableRules.mm1
+stage/R2.3.2b/yair/word.mm1 ../R2.3.3/yair/word.mm1
+stage/R2.3.2b/yair/word2.mm1 ../R2.3.3/yair/word2.mm1
