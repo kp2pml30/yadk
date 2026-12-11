@@ -277,11 +277,7 @@ Strings
                         (string-eq-walk (cdr a) (cdr b))
                         #false))
                   ((null? b) #false)
-                  (else
-                     (let ((b (b)))
-                        (if (and (pair? b) (= (car b) (car a)))
-                           (string-eq-walk (cdr a) (cdr b))
-                           #false)))))
+                  (else (string-eq-walk a (b)))))
             ((null? a)
                (cond
                   ((pair? b) #false)
