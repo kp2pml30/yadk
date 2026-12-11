@@ -105,6 +105,14 @@ timed() {
 	"$time" -a -o "$s/T.time" -f "$label %e" "$@"
 }
 
+# sandboxed FILE: FILE run in its directory with no input or environment, writing no file (its output
+# included), with no network where unshare -rn works; exit status 124 after 10 s, 153 on a write
+isolate=()
+! unshare -rn true 2>/dev/null || isolate=(unshare -rn)
+sandboxed() {
+	(cd "$(dirname "$1")" && ulimit -f 0 && exec timeout 10 "${isolate[@]}" env -i "$1") </dev/null
+}
+
 # judge MMU MM0: 0 when mm0-rs converts MMU (exit 0) and mm0-c accepts the MMB, 2 when mm0-rs
 # fails, 1 when mm0-c rejects
 judge() {
@@ -352,7 +360,9 @@ for t in "${tasks[@]}"; do
 			"$lisp" ya-elab/hello-extract.scm "$o/joined.mm0" --def "$cd" "$x" >/dev/null || fail "$t: run $cd: no octets in the joined .mm0"
 			chmod +x "$x"
 			code=0
-			"$x" </dev/null >"$x.stdout" 2>"$x.stderr" || code=$?
+			sandboxed "$x" >"$x.stdout" 2>"$x.stderr" || code=$?
+			((code != 124)) || fail "$t: run $cd: no exit in 10 s"
+			((code != 153)) || fail "$t: run $cd: it wrote a file or its output"
 			[[ $code == "$cs" && ! -s $x.stdout && ! -s $x.stderr ]] || fail "$t: run $cd: exit $code (not $cs), or output"
 			controls+=", $cd ($(stat -c %s "$x") octets) runs and exits $cs"
 		done < <(python3 -I -B $d/controls.py runs "$d/$t.controls" || echo "! controls.py")
