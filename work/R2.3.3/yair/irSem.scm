@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R2.3.3 yair irWalk) F) R2.3.3/yair/irWalk:)
 		(only (R0.2b library logic) foldl))
-	(export F sem-find sem-has sem-hasl sem-var sem-tab sem-lemma! sem-atom sem-directl sem-direct? sem-assq sem-subst sem-app sem-ctr sem-fresh sem-unfold sem-cong sem-ccong sem-body sem-cong1 sem-sr sem-r1 sem-r2 sem-r3 sem-r4 sem-rn sem-ex5vs sem-ln sem-strip sem-vs5 sem-at sem-nS sem-S2 sem-S3 sem-tKO sem-tKE sem-tKJ sem-numne sem-flip sem-inj3 sem-injK sem-len sem-init sem-last sem-wrap sem-none sem-pick sem-order sem-idx sem-ne sem-bne sem-stepD sem-termD sem-ref sem-refs sem-dj sem-B sem-vsj sem-vsm sem-drop sem-sv sem-d1 sem-j sem-d1J sem-shape sem-noshape sem-step sem-term)
+	(export F sem-find sem-has sem-hasl sem-var sem-lemma sem-atom sem-directl sem-direct? sem-assq sem-subst sem-app sem-fresh sem-unfold sem-body sem-with sem-tab sem-cong sem-ccong sem-cong1 sem-sr sem-r1 sem-r2 sem-r3 sem-r4 sem-rn sem-ex5vs sem-ln sem-strip sem-vs5 sem-at sem-nS sem-S2 sem-S3 sem-tKO sem-tKE sem-tKJ sem-numne sem-flip sem-inj3 sem-injK sem-len sem-init sem-last sem-wrap sem-none sem-pick sem-order sem-idx sem-ne sem-bne sem-stepD sem-termD sem-ref sem-refs sem-dj sem-B sem-vsj sem-vsm sem-drop sem-sv sem-d1 sem-j sem-d1J sem-shape sem-noshape sem-step sem-term)
 	(begin
 		(define F (unit "R2.3.3/yair/irSem"))
 		(import-unit F R2.3.3/yair/irWalk:F)
@@ -30,87 +30,77 @@
 						(let* ((v (car (cdr %m0)))) (sem-find v vs)))
 					(#true (if (mm1-atom? a) (sem-find a vs) #false))
 					(else (error "match: no arm matches" %m0)))))
-		(define sem-tab (mm1-static-map 'R2.3.3/yair/irSem:sem-tab))
-		(define sem-lemma!
-			(mm1-fix-variadic
-				(lambda (sem-lemma! %args)
-					(let* ((f (list-ref %args 0)) (ls (list-tail %args 1)))
-						(mm1-lazy (mm1-insert! sem-tab f ls))))))
-		(define (sem-atom f args j vs acc)
+		# A lemma table: an ff of a definition → its congruence lemmas by argument, #undef for none
+		(define (sem-lemma tab f . ls) (put tab f ls))
+		(define (sem-atom tab f args j vs acc)
 			(mm1-lazy
 				(if (null? args) (tac-return acc)
 					(let ((pr (sem-var (car args) vs)))
 						(tac-bind
 							(if pr
-								(tac-bind (tac-bind (mm1-lookup sem-tab f) (lambda (%v4) (tac-return (mm1-nth j %v4)))) (lambda (%v5) (tac-return (list 'Lsyl %v5 pr))))
+								(tac-return (list 'Lsyl (mm1-nth j (get tab f mm1-undef)) pr))
 								(tac-return #false))
 							(lambda (step)
-								(sem-atom f (cdr args) (+ j 1) vs (if step (if (null? acc) step (list 'bitrd acc step)) acc))))))))
+								(sem-atom tab f (cdr args) (+ j 1) vs (if step (if (null? acc) step (list 'bitrd acc step)) acc))))))))
 		(define (sem-directl ls args j vs)
 			(if (null? args) #true
 				(if (if (sem-var (car args) vs) (mm1-def? (mm1-nth j ls)) (not (sem-has (car args) vs)))
 					(sem-directl ls (cdr args) (+ j 1) vs) #false)))
-		(define (sem-direct? f args vs)
-			(mm1-lazy
-				(tac-bind (mm1-lookup sem-tab f)
-					(lambda (ls) (tac-return (if (mm1-def? ls) (sem-directl ls args 0 vs) #false))))))
+		(define (sem-direct? tab f args vs)
+			(let ((ls (get tab f mm1-undef))) (and (mm1-def? ls) (sem-directl ls args 0 vs))))
 		(define (sem-assq k al)
 			(if (null? al) mm1-undef (if (equal? (car (car al)) k) (car (cdr (car al))) (sem-assq k (cdr al)))))
 		(define (sem-subst e al)
 			(if (mm1-atom? e) (begin (define r (sem-assq e al)) (if (mm1-def? r) r e))
 				(if (pair? e) (cons (car e) (map (lambda (x) (sem-subst x al)) (cdr e))) e)))
 		(define (sem-app a b) (if (null? a) b (cons (car a) (sem-app (cdr a) b))))
-		(define sem-ctr (mm1-static-ref 'R2.3.3/yair/irSem:sem-ctr 0))
-		(define (sem-fresh)
-			(mm1-lazy
-				(tac-bind
-					(tac-bind (tac-bind (mm1-get! sem-ctr) (lambda (%v11) (tac-return (+ %v11 1))))
-						(lambda (%v12) (mm1-set! sem-ctr %v12)))
-					(lambda (%_)
-						(tac-bind
-							(tac-bind
-								(tac-bind (mm1-get! sem-ctr) (lambda (%v13) (tac-return (mm1-string %v13))))
-								(lambda (%v14) (tac-return (string-append "_sem" %v14))))
-							(lambda (%v15) (tac-return (string->symbol %v15))))))))
+		# A dummy d of an unfolded definition: a name no list of changed variables holds, all sem-cong
+		# asks of it
+		(define (sem-fresh d) (string->symbol (string-append "_sem" (mm1-string d))))
 		(define (sem-unfold f args)
 			(mm1-lazy
 				(tac-bind (mm1-get-decl f)
 					(lambda (%m19)
 						(cond
 							((and (pair? %m19) (equal? (car %m19) 'def) (pair? (cdr %m19)) (pair? (cdr (cdr %m19))) (pair? (cdr (cdr (cdr %m19)))) (pair? (cdr (cdr (cdr (cdr %m19))))) (pair? (cdr (cdr (cdr (cdr (cdr %m19)))))) (pair? (cdr (cdr (cdr (cdr (cdr (cdr %m19))))))) (null? (cdr (cdr (cdr (cdr (cdr (cdr (cdr %m19)))))))))
-								(let* ((bis (car (cdr (cdr %m19)))) (ds (car (cdr (cdr (cdr (cdr (cdr %m19))))))) (val (car (cdr (cdr (cdr (cdr (cdr (cdr %m19))))))))) (tac-bind (tac-bind (mm1-map (mm1-efn (lambda (dv) (mm1-lazy (tac-bind (sem-fresh) (lambda (%v21) (tac-return (list (car dv) %v21))))))) ds) (lambda (%v22) (tac-return (sem-app (mm1-map-lists (lambda (bi a) (list (car bi) a)) bis args) %v22)))) (lambda (%v23) (tac-return (sem-subst val %v23))))))
+								(let* ((bis (car (cdr (cdr %m19)))) (ds (car (cdr (cdr (cdr (cdr (cdr %m19))))))) (val (car (cdr (cdr (cdr (cdr (cdr (cdr %m19))))))))) (tac-return (sem-subst val (sem-app (mm1-map-lists (lambda (bi a) (list (car bi) a)) bis args) (map (lambda (dv) (list (car dv) (sem-fresh (car dv)))) ds))))))
 							(#true (mm1-error (string-append "cannot unfold " (mm1-string f))))
 							(else (mm1-error "match: no arm matches" %m19)))))))
-		(define-values (sem-cong sem-ccong)
+		(define (sem-body x)
+			(mm1-lazy (tac-bind (mm1-get-decl x) (lambda (%v67) (tac-return (mm1-nth 6 %v67))))))
+		# sem-cong, sem-ccong and sem-cong1 on the lemma table tab
+		(define (sem-with tab)
 			(letrec
 				((sem-cong
 						(lambda (e vs)
 							(mm1-lazy
-								(if (not (sem-has e vs)) (tac-return 'biidd) (let ((%m40 e)) (cond ((and (pair? %m40) (equal? (car %m40) 'wa) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v42) (tac-bind (sem-cong b vs) (lambda (%v43) (tac-return (list 'aneqd %v42 %v43)))))))) ((and (pair? %m40) (equal? (car %m40) 'or) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v44) (tac-bind (sem-cong b vs) (lambda (%v45) (tac-return (list 'oreqd %v44 %v45)))))))) ((and (pair? %m40) (equal? (car %m40) 'wi) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v46) (tac-bind (sem-cong b vs) (lambda (%v47) (tac-return (list 'imeqd %v46 %v47)))))))) ((and (pair? %m40) (equal? (car %m40) 'wb) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v48) (tac-bind (sem-cong b vs) (lambda (%v49) (tac-return (list 'bieqd %v48 %v49)))))))) ((and (pair? %m40) (equal? (car %m40) 'wn) (pair? (cdr %m40)) (null? (cdr (cdr %m40)))) (let* ((a (car (cdr %m40)))) (tac-bind (sem-cong a vs) (lambda (%v50) (tac-return (list 'noteqd %v50)))))) ((and (pair? %m40) (equal? (car %m40) 'wex) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v51) (tac-return (list 'exeqd %v51)))))) ((and (pair? %m40) (equal? (car %m40) 'wal) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v52) (tac-return (list 'aleqd %v52)))))) ((and (pair? %m40) (equal? (car %m40) 'wceq) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (tac-bind (sem-ccong a vs) (lambda (%v53) (tac-bind (sem-ccong b vs) (lambda (%v54) (tac-return (list 'sem_ceqd %v53 %v54)))))))) ((and (pair? %m40) (equal? (car %m40) 'wcel) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (if (sem-has b vs) (mm1-error "variable in a membership class") (tac-bind (sem-ccong a vs) (lambda (%v55) (tac-return (list 'sem_celA %v55))))))) ((pair? %m40) (let* ((f (car %m40)) (args (cdr %m40))) (tac-bind (sem-direct? f args vs) (lambda (%v57) (if %v57 (sem-atom f args 0 vs '()) (tac-bind (sem-unfold f args) (lambda (%v56) (sem-cong %v56 vs)))))))) (else (mm1-error "match: no arm matches" %m40))))))))
+								(if (not (sem-has e vs)) (tac-return 'biidd) (let ((%m40 e)) (cond ((and (pair? %m40) (equal? (car %m40) 'wa) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v42) (tac-bind (sem-cong b vs) (lambda (%v43) (tac-return (list 'aneqd %v42 %v43)))))))) ((and (pair? %m40) (equal? (car %m40) 'or) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v44) (tac-bind (sem-cong b vs) (lambda (%v45) (tac-return (list 'oreqd %v44 %v45)))))))) ((and (pair? %m40) (equal? (car %m40) 'wi) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v46) (tac-bind (sem-cong b vs) (lambda (%v47) (tac-return (list 'imeqd %v46 %v47)))))))) ((and (pair? %m40) (equal? (car %m40) 'wb) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v48) (tac-bind (sem-cong b vs) (lambda (%v49) (tac-return (list 'bieqd %v48 %v49)))))))) ((and (pair? %m40) (equal? (car %m40) 'wn) (pair? (cdr %m40)) (null? (cdr (cdr %m40)))) (let* ((a (car (cdr %m40)))) (tac-bind (sem-cong a vs) (lambda (%v50) (tac-return (list 'noteqd %v50)))))) ((and (pair? %m40) (equal? (car %m40) 'wex) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v51) (tac-return (list 'exeqd %v51)))))) ((and (pair? %m40) (equal? (car %m40) 'wal) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr (cdr %m40))))) (tac-bind (sem-cong a vs) (lambda (%v52) (tac-return (list 'aleqd %v52)))))) ((and (pair? %m40) (equal? (car %m40) 'wceq) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (tac-bind (sem-ccong a vs) (lambda (%v53) (tac-bind (sem-ccong b vs) (lambda (%v54) (tac-return (list 'sem_ceqd %v53 %v54)))))))) ((and (pair? %m40) (equal? (car %m40) 'wcel) (pair? (cdr %m40)) (pair? (cdr (cdr %m40))) (null? (cdr (cdr (cdr %m40))))) (let* ((a (car (cdr %m40))) (b (car (cdr (cdr %m40))))) (if (sem-has b vs) (mm1-error "variable in a membership class") (tac-bind (sem-ccong a vs) (lambda (%v55) (tac-return (list 'sem_celA %v55))))))) ((pair? %m40) (let* ((f (car %m40)) (args (cdr %m40))) (if (sem-direct? tab f args vs) (sem-atom tab f args 0 vs '()) (tac-bind (sem-unfold f args) (lambda (%v56) (sem-cong %v56 vs)))))) (else (mm1-error "match: no arm matches" %m40))))))))
 					(sem-ccong
 						(lambda (e vs)
 							(mm1-lazy
 								(if (not (sem-has e vs)) (tac-return 'sem_ceqidd) (let ((%m61 e)) (cond ((and (pair? %m61) (equal? (car %m61) 'cv) (pair? (cdr %m61)) (null? (cdr (cdr %m61)))) (let* ((v (car (cdr %m61)))) (tac-return (list 'Lsyl 'sem_cvEq (sem-find v vs))))) ((and (pair? %m61) (equal? (car %m61) 'ir_pair) (pair? (cdr %m61)) (pair? (cdr (cdr %m61))) (null? (cdr (cdr (cdr %m61))))) (let* ((a (car (cdr %m61))) (b (car (cdr (cdr %m61))))) (tac-bind (sem-ccong a vs) (lambda (%v63) (tac-bind (sem-ccong b vs) (lambda (%v64) (tac-return (list 'sem_pairEqd %v63 %v64)))))))) ((pair? %m61) (let* ((f (car %m61)) (args (cdr %m61))) (tac-bind (sem-unfold f args) (lambda (%v65) (sem-ccong %v65 vs))))) (else (mm1-error "match: no arm matches" %m61)))))))))
-				(values sem-cong sem-ccong)))
-		(define (sem-body x)
-			(mm1-lazy (tac-bind (mm1-get-decl x) (lambda (%v67) (tac-return (mm1-nth 6 %v67))))))
-		(define (sem-cong1 x v)
-			(mm1-lazy
-				(tac-bind (tac-bind (sem-body x) (lambda (%v70) (sem-cong %v70 (list (list v 'Lid)))))
-					(lambda (%v71) (fresh %v71)))))
-		(lisp-step F (sem-lemma! 'zOp 'opCongA 'opCongB 'opCongP))
-		(lisp-step F (sem-lemma! 'zEmpty 'emptyCong))
-		(lisp-step F (sem-lemma! 'upair mm1-undef mm1-undef 'upCongU))
-		(lisp-step F (sem-lemma! 'yT1 'sem_t1C))
-		(lisp-step F (sem-lemma! 'ir_state 'sem_stCp 'sem_stCb 'sem_stCg 'sem_stCw 'sem_stCq 'sem_stCs))
-		(lisp-step F (sem-lemma! 'ir_look 'sem_lookCg 'sem_lookCi))
-		(lisp-step F (sem-lemma! 'yJmp mm1-undef mm1-undef 'sem_jmpCe))
-		(lisp-step F (sem-lemma! 'ir_opTy mm1-undef 'sem_opTyCf))
-		(lisp-step F (sem-lemma! 'ir_gate mm1-undef mm1-undef 'sem_gateCf))
-		(lisp-step F (sem-lemma! 'ir_opG mm1-undef 'sem_opGCf 'sem_opGCq))
-		(lisp-step F (sem-lemma! 'ir_opR mm1-undef 'sem_opRCf 'sem_opRCq))
-		(lisp-step F (sem-lemma! 'ir_effG mm1-undef mm1-undef 'sem_effGCf 'sem_effGCq))
-		(lisp-step F (sem-lemma! 'ir_effR mm1-undef 'sem_effRCf 'sem_effRCq))
+				(values sem-cong sem-ccong
+					(lambda (x v)
+						(mm1-lazy
+							(tac-bind (tac-bind (sem-body x) (lambda (%v70) (sem-cong %v70 (list (list v 'Lid)))))
+								(lambda (%v71) (fresh %v71))))))))
+		(define sem-tab
+			(list->ff
+				(list
+					(list 'zOp 'opCongA 'opCongB 'opCongP)
+					(list 'zEmpty 'emptyCong)
+					(list 'upair mm1-undef mm1-undef 'upCongU)
+					(list 'yT1 'sem_t1C)
+					(list 'ir_state 'sem_stCp 'sem_stCb 'sem_stCg 'sem_stCw 'sem_stCq 'sem_stCs)
+					(list 'ir_look 'sem_lookCg 'sem_lookCi)
+					(list 'yJmp mm1-undef mm1-undef 'sem_jmpCe)
+					(list 'ir_opTy mm1-undef 'sem_opTyCf)
+					(list 'ir_gate mm1-undef mm1-undef 'sem_gateCf)
+					(list 'ir_opG mm1-undef 'sem_opGCf 'sem_opGCq)
+					(list 'ir_opR mm1-undef 'sem_opRCf 'sem_opRCq)
+					(list 'ir_effG mm1-undef mm1-undef 'sem_effGCf 'sem_effGCq)
+					(list 'ir_effR mm1-undef 'sem_effRCf 'sem_effRCq))))
+		(define-values (sem-cong sem-ccong sem-cong1) (sem-with sem-tab))
 		(theorem F sem_cvEq ((a b set)) #"a =s b -> a = b"
 			'(bi2i mSetEq))
 		(theorem F sem_ceqidd ((G wff) (A class)) #"G -> A = A"
@@ -562,9 +552,9 @@
 		(define (sem-j B)
 			(if (equal? (car B) 'wex) (list 'wex (mm1-nth 1 B) (sem-j (mm1-nth 2 B)))
 				(list 'wa (mm1-nth 1 B) (mm1-nth 2 (mm1-nth 2 B)))))
-		(define sem-d1J (mm1-static-ref 'R2.3.3/yair/irSem:sem-d1J mm1-undef))
-		(lisp-step F
-			(tac-bind
+		# a tactic, its value made where it is used
+		(define sem-d1J
+			(mm1-lazy
 				(let
 					((or3
 							(sem-pick
@@ -577,8 +567,7 @@
 								(lambda (%v126) (tac-return (list 'sem_exT2 (sem-wrap 4 'sem_eexd '(syl5 anr (syl5 anl (Lsyl (syl6 sem_injJ sem_bInj) anr)))) %v126 (sem-wrap 4 'exeqd '(bitrd (aneq2d (sem_anTl anr)) (La1i anrass)))))))
 							(lambda (%v127)
 								(tac-return (list 'bitrd (sem-wrap 2 'exeqd (list 'bitrd (sem-wrap 5 'exeqd (list 'aneq2d or3)) '(La1i sem_exK))) %v127))))
-						(lambda (%v128) (tac-return (list 'bitrd '(sem_anTl anlr) %v128)))))
-				(lambda (%v) (mm1-set! sem-d1J %v))))
+						(lambda (%v128) (tac-return (list 'bitrd '(sem_anTl anlr) %v128)))))))
 		(define (sem-shape at ds ph s k surv)
 			(mm1-lazy
 				(fresh
@@ -599,7 +588,7 @@
 			(mm1-proof (tac-bind (sem-d1 'E 1 'sem_injE) (lambda (%v130) (sem-step 0 'E 0 %v130)))))
 		(theorem F ir_stepJmp ((bound y c m n set) (V P class) (s d p b g w q i a set))
 			#"ir_state p b g w q s -> zEmpty p -> b = ir_jmp i a -> (ir_step V P s d <-> E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ c = ir_pair a (ir_kJmp i) /\ ir_state y c g w m d))"
-			(mm1-proof (tac-bind (mm1-get! sem-d1J) (lambda (%v131) (sem-step 0 'J 0 %v131)))))
+			(mm1-proof (tac-bind sem-d1J (lambda (%v131) (sem-step 0 'J 0 %v131)))))
 		(theorem F ir_stepArg ((bound x c m set) (V P class) (s d p b g w q i a k set))
 			#"ir_state p b g w q s -> yT1 p -> b = ir_pair (ir_pair i a) k -> (ir_step V P s d <-> E. x E. c E. m (ir_look g i x /\ c = ir_pair a k /\ zOp x q m /\ ir_state p c g w m d))"
 			(mm1-proof
