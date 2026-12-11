@@ -125,7 +125,7 @@
 
 		(define (shared? de id) (get (caddr de) id #f))
 
-		(define (reuse de id) (list (car de) (cadr de) (put (caddr de) id #t) (cadddr de)))
+		(define (reuse de id) (if (shared? de id) de (list (car de) (cadr de) (put (caddr de) id #t) (cadddr de))))
 
 		# the id of node key, shared when it was there
 		(define (add de key)
