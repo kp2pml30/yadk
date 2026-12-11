@@ -1,7 +1,7 @@
 # R2.2-zf.1a Progress
 
 Task: `.local/roadmap/tasks/R2.2-zf.1a.md` (B0 sequences, B1 WASM words on ZF). Common rules: `M-hello-common.md`.
-**Done**. Source: the committed `.scm` files, transpiled once from the `.mm1` at `b4bcc39179ce`; the `.mm1` stay as long as unmigrated tasks import them. Gate: the corpus gate (task R2.2-zf.1a). Report: `../../roadmap/reports/R2.2-zf.1a.md`
+**Done**. Source: the committed `.scm` files, transpiled once from the `.mm1` at `b4bcc39179ce`; the `.mm1` stay as long as unmigrated tasks import them. Gate: the corpus gate (task R2.2-zf.1a), with the spec controls of the old `controls.json` in `ya-elab/corpus/R2.2-zf.1a.controls`. Report: `../../roadmap/reports/R2.2-zf.1a.md`
 
 ## Interface
 

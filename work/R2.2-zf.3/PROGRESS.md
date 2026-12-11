@@ -4,7 +4,8 @@ Task: `.local/roadmap/tasks/R2.2-zf.3.md` (B6: preservation, progress, type safe
 Common rules: `.local/roadmap/tasks/M-hello-common.md`. Report: `.local/roadmap/reports/R2.2-zf.3.md`.
 Started as a copy of R2.2-zf.2a (not edited there); its `PROGRESS.md` design holds for everything outside `sound/`.
 Source: the committed `.scm` files, transpiled once from the `.mm1` at `b4bcc39179ce` (the `.mm1` are deleted); the
-files R2.2-zf.1b has byte for byte are its (`canon.txt`). Gate: the corpus gate (task R2.2-zf.3). The copies of R2.2-zf.2a
+files R2.2-zf.1b has byte for byte are its (`canon.txt`). Gate: the corpus gate (task R2.2-zf.3), with the
+spec and source controls of the old `controls.json` in `ya-elab/corpus/R2.2-zf.3.controls`. The copies of R2.2-zf.2a
 stay units of this tree: they import this tree's `core/cong` (theorems `ws_cong_HEAD`), not R2.2-zf.2a's `ws-cong` tables
 
 ## Design (frozen interface: `sound/defs.mm1` + the `sound/*_ax.mm1` statements)
