@@ -28,7 +28,7 @@ def p4_image (E T V D: class): class = $ bk_patch (wr_image bk_T0 bk_Z0 bk_Z0 u1
 def p4_parts (E T V D: class): wff = $ (pNat T /\ r34w_slotsOk E T) /\ (r34w_cellsW V (bk_ncells (p4_old D)) /\ p4_heapOk D) $;
 def p4_layout (E T V D: class): wff = $ p4_parts E T V D /\ paLT (x_addr (p4_extent T D)) u80000000 $;
 
-theorem p4_oldCountNat (D: class): $ pNat (bk_ncells (p4_old D)) $ = '(pAddNat tu40 (pMulNat bkL_lenNat pTheNat));
+theorem p4_oldCountNat (D: class): $ pNat (bk_ncells (p4_old D)) $ = (fresh '(pAddNat tu40 (pMulNat bkL_lenNat pTheNat)));
 theorem p4_slotsSeq (E T V D: class): $ p4_parts E T V D -> bytes_seq (xg_pre E T) (p4_slotsLen T) $ = '(r34w_preSeq anlr anll);
 theorem p4_cellsSeq (E T V D: class): $ p4_parts E T V D -> bytes_seq (xg_dpre V (bk_ncells (p4_old D))) (p4_cellsLen D) $ =
   (fresh '(r34w_dpreSeq (!! iald y9 @ exp @ Lmpd (Lmpd anr (Lsyl (!! eal y9) (Lsyl anrl anl)))
@@ -59,8 +59,8 @@ theorem p4_rawSeq (P: class): $ wr_ok bk_T0 bk_Z0 bk_Z0 u1 P -> bytes_seq (bk_pa
 theorem p4_rawLen (P: class): $ wr_ok bk_T0 bk_Z0 bk_Z0 u1 P -> x_len (bk_patch (wr_image bk_T0 bk_Z0 bk_Z0 u1 P)) = wr_size bk_T0 u1 P $ =
   '(Lsyl x_seqLength p4_rawSeq);
 -- The segment patch proof only uses writer acceptance, sequence and length; its ELF field offsets do not depend on P
-do { (def (p4_patchPf e) (if (pair? e) (map e p4_patchPf)
-  (if {e == 'bkI_wok} 'Lid (if {e == 'bkI_len} 'p4_rawLen (if {e == 'bkI_seq} 'p4_rawSeq e)))))) };
+do { (def (p4_patchPf e) (if (pair? e) (map p4_patchPf e)
+  (if {e == 'bkI_wok} 'Lid (if {e == 'bkI_len} 'p4_rawLen (if {e == 'bkI_seq} 'p4_rawSeq e))))) };
 theorem p4_rawElf (P: class): $ wr_ok bk_T0 bk_Z0 bk_Z0 u1 P -> a64_elf (bk_patch (wr_image bk_T0 bk_Z0 bk_Z0 u1 P)) $ = (p4_patchPf (iElfPf));
 pub theorem p4_imageElf (E T V D: class): $ p4_layout E T V D -> a64_elf (p4_image E T V D) $ = '(Lsyl p4_rawElf p4_writerOk);
 pub theorem p4_exact (E T V D: class): $ p4_layout E T V D -> bytes_seq (p4_image E T V D) (p4_extent T D) $ =
