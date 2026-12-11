@@ -156,7 +156,7 @@ judge "$s/images.mmu" "$s/joined.mm0" || code=$?
 ((code == 0)) || fail "images: judged $code" "$(tail -5 "$s/images.rs.log" "$s/images.c.log")"
 # the entries of the main run, once its MMU passed the verdict
 [[ -z $CACHE ]] || bash ya-elab/cache.sh publish "$lisp" "$s/run1/new" "$CACHE"
-echo "images: mm0-rs converts our MMU (exit 0), mm0-c accepts it against the joined images.mm0 (exit 0)"
+echo "images: ${YA_MMB:-mm0-rs} converts our MMU (exit 0), mm0-c accepts it against the joined images.mm0 (exit 0)"
 
 # The octets read back, compared and run
 for x in "hello cp_helloCompile $hello_ast 68656c6c6f20776f726c640a 0" "two-writes cp_twoCompile $two_ast 68656164207461696c0a 1"; do
@@ -183,8 +183,8 @@ for m in octet table swap; do
 	code=0
 	judge "$s/neg-$m.mmu" "$s/joined.mm0" || code=$?
 	case $code in
-	2) echo "mutation $m: ya-elab rejects $(grep -c ': error' "$s/neg-$m.out") declarations; mm0-rs rejects: $(sed 's/\x1b\[[0-9;]*m//g' "$s/neg-$m.rs.log" | grep -m1 '^error' | cut -c1-110)" ;;
-	1) echo "mutation $m: ya-elab rejects it; mm0-rs converts it, mm0-c rejects it" ;;
+	2) echo "mutation $m: ya-elab rejects $(grep -c ': error' "$s/neg-$m.out") declarations; ${YA_MMB:-mm0-rs} rejects: $(sed 's/\x1b\[[0-9;]*m//g' "$s/neg-$m.rs.log" | grep -m1 '^error' | cut -c1-110)" ;;
+	1) echo "mutation $m: ya-elab rejects it; ${YA_MMB:-mm0-rs} converts it, mm0-c rejects it" ;;
 	*) fail "mutation $m: accepted by mm0-rs and mm0-c" ;;
 	esac
 done

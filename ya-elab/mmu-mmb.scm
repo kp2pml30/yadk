@@ -14,6 +14,6 @@
 					(items atoms (if chunks (mmu-read-chunks chunks empty-atoms) (values (string-append "cannot read " in) empty-atoms)))
 					(mmb atoms (if (string? items) (values items atoms) (mmb-chunks items atoms (pair? (cddr args))))))
 				(cond
-					((string? mmb) (write-stderr sys (string-append "mmu-mmb: " in ": " mmb "\n")) 1)
-					((not (write-file fs (cadr args) mmb)) (write-stderr sys (string-append "mmu-mmb: cannot write " (cadr args) "\n")) 1)
+					((string? mmb) (write-stderr sys (string-append "error: mmu-mmb: " in ": " mmb "\n")) 1)
+					((not (write-file fs (cadr args) mmb)) (write-stderr sys (string-append "error: mmu-mmb: cannot write " (cadr args) "\n")) 1)
 					(else 0))))))
