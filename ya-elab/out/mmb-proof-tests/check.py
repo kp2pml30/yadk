@@ -58,6 +58,29 @@ class ProofTests(unittest.TestCase):
 			with self.subTest(bad=bad):
 				self.convert(theorem(bad), 't: wrong number of hypotheses: id')
 
+	def test_conversion_endpoints(self):
+		base = BASE + '(def d () (prop ()) () (p))\n(def e () (prop ()) () (p))\n'
+		base += '(term wrap ((x prop ())) (prop ()))\n'
+
+		def conv(target, source, witness):
+			return (
+				base + f'(theorem t () ((h {source})) {target} () (:conv {target} {witness} h))'
+			)
+
+		unfold = '(:unfold d () () (p))'
+		self.convert(conv('(p)', '(p)', '(p)'))
+		self.convert(conv('(wrap (d))', '(wrap (p))', f'(wrap {unfold})'))
+		self.convert(conv('(p)', '(d)', f'(:sym {unfold})'))
+		for target, source, witness in [
+			('(p)', '(p)', '(q)'),
+			('(p)', '(q)', '(p)'),
+			('(e)', '(p)', unfold),
+			('(p)', '(e)', f'(:sym {unfold})'),
+			('(wrap (e))', '(wrap (p))', f'(wrap {unfold})'),
+		]:
+			with self.subTest(target=target, source=source, witness=witness):
+				self.convert(conv(target, source, witness), 't: conversion endpoint mismatch')
+
 
 if __name__ == '__main__':
 	unittest.main()

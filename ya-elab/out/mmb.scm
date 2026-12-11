@@ -227,6 +227,9 @@
 										(values new de (if (shared? sde id) (put memo id new) memo))))))))
 				(values id de)))
 
+		(define (proof-conclusion n)
+			(case (car n) ((hyp) (caddr n)) ((thm) (cadddr n)) ((conv) (cadr n))))
+
 		(define (proof env de p ty)
 			(lets ((cx (car env)) (vars (cadr env)) (dummies (caddr env)) (proofs (cadddr env)))
 				(define (sub de p ty) (proof env de p ty))
@@ -241,8 +244,12 @@
 					((not (and (pair? p) (symbol? (car p)) (list? p))) (fail cx "not a proof: " p))
 					((eq? (car p) ':conv)
 						(shape (and (eq? ty 'proof) (= (length p) 4)))
-						(lets ((target de (sub de (cadr p) 'expr)) (c de (conv de (caddr p))) (q de (sub de (cadddr p) 'proof)))
-							(add de (list 'conv target c q))))
+						(lets ((target de (sub de (cadr p) 'expr)) (c de (conv de (caddr p))) (q de (sub de (cadddr p) 'proof))
+								# Validation must not mark nodes shared in the emitted proof
+								(left _ (conv-side de c #f)) (right _ (conv-side de c #t)))
+							(if (and (= left target) (= right (proof-conclusion (node de q))))
+								(add de (list 'conv target c q))
+								(fail cx "conversion endpoint mismatch"))))
 					((eq? (car p) ':sym)
 						(shape (and (eq? ty 'conv) (= (length p) 2)))
 						(lets ((c de (conv de (cadr p)))) (add de (list 'sym c))))
