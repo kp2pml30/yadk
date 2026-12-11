@@ -99,10 +99,14 @@ mkdir -p "$s/tree"
 git ls-files -z work | tar --null -T - -cf - | tar -C "$s/tree" -xf -
 ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
 w=$s/tree/work
-# the committed libraries of work/, by path under work/, and their directories under work/
+# the committed libraries of work/, by path under work/, and their directories under work/; these
+# share 1 tree with ya-elab's core, mm0 and out
 declare -A tracked=()
 while read -r f; do tracked[${f#work/}]=1; done < <(git ls-files 'work/*.scm')
 mapfile -t committed < <(git ls-files 'work/*.scm' | cut -d/ -f2 | sort -u)
+for x in "${committed[@]}"; do
+	[[ $x != core && $x != mm0 && $x != out ]] || fail "work/$x: a directory of committed libraries named as ya-elab's"
+done
 
 # reach LIB: the committed library LIB (its name's words, or its path with no extension) and those
 # it imports, transitively, added to the paths of reached
