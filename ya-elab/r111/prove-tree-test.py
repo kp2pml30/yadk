@@ -49,6 +49,12 @@ class StagingTest(unittest.TestCase):
 		with self.assertRaisesRegex(ValueError, 'collision'):
 			self.stage()
 
+	def test_invalid_utf8_import(self):
+		self.proof.write_text('(import (α))\n')
+		(self.work / 'α.scm').write_bytes(b'(import (app forbidden)) ; \xff\n')
+		with self.assertRaises(subprocess.CalledProcessError):
+			self.stage()
+
 	def test_namespace_collision(self):
 		for base in (self.work, self.source):
 			(base / 'app').mkdir()
