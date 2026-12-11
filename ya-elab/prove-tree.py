@@ -45,6 +45,7 @@ def stage(proof, model, tmp, runtime):
 					copy_imports(target.read_bytes())
 					break
 
+	entry = root / ('[ya-prove].scm' if unit else proof.name)
 	if unit:
 		names = proof.relative_to(work).with_suffix('').parts
 		if not all(re.fullmatch(r'[\w.+-]+', n) for n in names):
@@ -53,10 +54,10 @@ def stage(proof, model, tmp, runtime):
 		if any(c in rel for c in ('"', '\\', '\n')):
 			raise ValueError(f'not a proof-file path: {model}')
 		text = f'(import (core file) (prefix (only ({" ".join(names)}) F) top:))\n(define P (proof-file "{rel}"))\n(import-unit P top:F)\n(define main (proof-main P))\n'
-		(root / 'proof.scm').write_text(text)
+		entry.write_text(text)
 	else:
-		shutil.copyfile(proof, root / 'proof.scm')
-	copy_imports((root / 'proof.scm').read_bytes())
+		shutil.copyfile(proof, entry)
+	copy_imports(entry.read_bytes())
 	if (
 		len(roots) == 2 and not (source / 'work').exists() and not (root / 'work').exists()
 	):
@@ -79,7 +80,7 @@ def stage(proof, model, tmp, runtime):
 				overlay(child, dest)
 
 	overlay(Path('/'), tmp / 'tree')
-	print(root)
+	print(entry)
 	for d in sorted(dirs):
 		print(d)
 

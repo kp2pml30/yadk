@@ -5,7 +5,11 @@ prove=$1
 d=$2
 mkdir -p "$d/out"
 cp ya-elab/out/demo/unnamed.mm0 "$d/out/model.mm0"
-sed 's|out/demo/unnamed.mm0|out/model.mm0|' ya-elab/unnamed-hyp.scm >"$d/main.scm"
+printf '(define-library (proof) (import (owl toplevel)) (export witness) (begin (define witness #t)))\n' >"$d/proof.scm"
+{
+	printf '(import (only (proof) witness))\n'
+	sed 's|out/demo/unnamed.mm0|out/model.mm0|' ya-elab/unnamed-hyp.scm
+} >"$d/main.scm"
 (cd "$d" && "$prove" main.scm out/model.mm0)
 # The program still proves its own model, but the independent verdict has a different theorem
 sed 's/(a -> a) -> b/(b -> b) -> a/' "$d/out/model.mm0" >"$d/wrong.mm0"

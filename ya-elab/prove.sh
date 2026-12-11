@@ -19,14 +19,15 @@ trap 'rm -rf -- "$s"' EXIT
 # Until #13, prepare rewrites the private unit sources, publish only after the verdict
 python3 "$runtime/prove-tree.py" "$proof" "$model" "$s" "$runtime" >"$s/layout"
 mapfile -t layout <"$s/layout"
-root=${layout[0]}
+entry=${layout[0]}
+root=${entry%/*}
 lisp=$(command -v ya-elab)
 opts=()
 if [[ -n $cache ]]; then
 	bash "$runtime/cache.sh" prepare "$lisp" "$root" "$cache" "$s/new" "${layout[@]:1}"
 	opts=(--cache "$s/new")
 fi
-"$lisp" "$root/proof.scm" check --out "$s/proof.mmu" "${opts[@]}"
+"$lisp" "$entry" check --out "$s/proof.mmu" "${opts[@]}"
 mm0-rs compile -q "$s/proof.mmu" "$s/proof.mmb"
 "$lisp" "$runtime/mm0-join.scm" "$model" "$s/joined.mm0"
 mm0-c "$s/proof.mmb" <"$s/joined.mm0"
