@@ -1,6 +1,7 @@
 """Run with python3 -B check.py; YA_LISP can select a built interpreter."""
 
 import os
+import struct
 import subprocess
 import tempfile
 import unittest
@@ -118,6 +119,26 @@ class ProofTests(unittest.TestCase):
 						base + decl, 'more than 55 active bound variables' if n == 55 else None
 					)
 			self.convert(base + f'(theorem t ({args}) ((h (p))) (p) ((z s)) h)')
+
+	def test_theorem_var_names(self):
+		blob = self.convert(
+			BASE + '(sort s) (axiom a ((v s) (w s)) () (p))'
+			'(theorem t ((x s)) () (p) ((z s) (y s) (unused s)) (a (y z)))'
+		)
+
+		def u64(pos):
+			return struct.unpack_from('<Q', blob, pos)[0]
+
+		index = u64(32)
+		entries = dict(
+			struct.iter_unpack('<4s4xQ', blob[index + 8 : index + 8 + 16 * u64(index)])
+		)
+		nterms, nthms = struct.unpack_from('<II', blob, 8)
+		names = u64(entries[b'VarN'] + 8 * (nterms + nthms - 1))
+		strings = [
+			blob[u64(names + i * 8) :].split(b'\0', 1)[0] for i in range(1, u64(names) + 1)
+		]
+		self.assertEqual(strings, [b'x', b'y', b'z'])
 
 
 if __name__ == '__main__':

@@ -410,7 +410,7 @@
 					(hs de (add-all (λ (de h) (expr cx vars empty de (cadr h))) (dedup nargs) hyps))
 					(concl de (expr cx vars empty de (list-ref d 4)))
 					(u (fold (λ (w h) (unify de (w-cmd w unify-hyp 0) h)) (unify de (writer nargs) concl) (reverse hs)))
-					(body
+					(w
 						(if pf
 							(lets ((named pde
 										(let loop ((hyps hyps) (hs hs) (i 0) (named empty) (de de))
@@ -422,12 +422,12 @@
 														(loop (cdr hyps) (cdr hs) (+ i 1) (put named (car (car hyps)) id) de))))))
 									(root pde (proof (list cx vars (dummy-sorts cx vars (car pf)) named) pde (cadr pf) 'proof))
 									(w slots (write-hyps pde (writer nargs) hs)))
-								(caddr (check-active cx args (write pde slots w root))))
+								(check-active cx args (write pde slots w root)))
 							(lets ((w _ (write-hyps de (writer nargs) hs)))
-								(caddr (write de empty w concl))))))
+								(write de empty w concl)))))
 				(list 'thm (list nargs 0 (rope-bytes (rope (rope out (caddr u)) end-byte)))
-					(stmt (cond ((not pf) stmt-axiom) ((eq? vis 'local) (bior stmt-thm stmt-local)) (else stmt-thm)) (rope body end-byte))
-					(list (decl-name d) (map binder-name args) (map car hyps))
+					(stmt (cond ((not pf) stmt-axiom) ((eq? vis 'local) (bior stmt-thm stmt-local)) (else stmt-thm)) (rope (caddr w) end-byte))
+					(list (decl-name d) (append (map binder-name args) (reverse (cadddr w))) (map car hyps))
 					(list de concl (length hs)))))
 
 		# --The file
