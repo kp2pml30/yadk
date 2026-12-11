@@ -191,7 +191,7 @@ echo "negative statement: R1.1.1's false Boolean law against our MMB: mm0-c exit
 if [[ -n $CACHE ]]; then
 	key=$(entry "$s/main/main.out")
 	[[ -f $CACHE/$key ]] || fail 'cache: no entry of R1.1.1/model'
-	for kind in malformed consistent; do
+	for kind in malformed whitespace consistent; do
 		bad=$s/cache-$kind
 		mkdir -p "$bad/cache"
 		while read -r k; do
@@ -199,6 +199,8 @@ if [[ -n $CACHE ]]; then
 		done < <(awk '$1 == "cache-unit" {print $3}' "$s/main/main.out")
 		if [[ $kind == malformed ]]; then
 			truncate -s 1 "$bad/cache/$key"
+		elif [[ $kind == whitespace ]]; then
+			perl -0777 -pe 's/\(sumSafe \(/(sumSafe\t(/ or die "no sumSafe proof"' "$CACHE/$key" >"$bad/cache/$key"
 		else
 			perl -0777 -pe 's/\(sumSafe \(/(badSafe (/ or die "no sumSafe proof"' "$CACHE/$key" >"$bad/cache/$key"
 		fi
@@ -208,14 +210,9 @@ if [[ -n $CACHE ]]; then
 		((code == 0)) || fail "cache-$kind: elaboration exit $code" "$(tail -3 "$bad/bad.out")"
 		code=0
 		judge "$bad/bad.mmu" "$s/model.flat.mm0" || code=$?
-		if [[ $kind == malformed ]]; then
-			((code == 0)) && grep -Fxq 'cache: 64 hits, 1 misses' "$bad/bad.out" && cmp -s "$bad/bad.mmu" "$s/main/main.mmu" ||
-				fail 'cache: malformed entry did not rebuild to the same, accepted MMU'
-			echo 'cache control: malformed blob rebuilt, same MMU'
-		else
-			((code == 2)) || fail "cache-consistent: judged $code, not rejected by mm0-rs"
-			echo "cache control: a decodable entry with altered proof bytes is used, mm0-rs rejects the output: $(grep -m1 'error' "$bad/bad.rs.log" | cut -c1-80)"
-		fi
+		((code == 0)) && grep -Fxq 'cache: 64 hits, 1 misses' "$bad/bad.out" && cmp -s "$bad/bad.mmu" "$s/main/main.mmu" ||
+			fail "cache-$kind: altered entry did not rebuild to the same, accepted MMU"
+		echo "cache control: $kind blob rebuilt, same MMU"
 	done
 fi
 

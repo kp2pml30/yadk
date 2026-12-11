@@ -1006,6 +1006,15 @@
 							(and entry
 								(list (cons (cons i (reverse (cadr entry))) ifaces) (reverse (car entry)) outs (cadddr r))))))))
 
+		(define (read-unit cache key)
+			(let ((v (cache-lookup cache key #f)))
+				(and (list? v) (= (length v) 3) (equal? key (car v))
+					(list? (caddr v)) (all bytevector? (caddr v))
+					(equal? (cadr v) (blake3 (caddr v))) (fasl-decode-or (caddr v) #f))))
+
+		(define (write-unit cache key value)
+			(let ((blob (fasl-encode value))) (cache-store cache key (list key (blake3 blob) blob))))
+
 		# Replace each clean unit with its result; workers see import interfaces, never the cache.
 		(define (par-decls sys run S decls)
 			(lets ((original (unit-table decls))
@@ -1013,7 +1022,7 @@
 					(options (map (λ (k) (opt run k)) '(build store fuel param)))
 					(keys (if cache (unit-keys (sys-fs sys) (opt run 'base) original unit-imports options) empty))
 					(hits (ff-fold (λ (ff i key)
-						(let ((v (and (string? key) (cache-lookup cache key #f))))
+						(let ((v (and (string? key) (read-unit cache key))))
 							(if (and (pair? v) (list? (car v)) (all bytevector? (car v)) (list? (cdr v)) (all cached-step? (cdr v)))
 								(put ff i v) ff))) empty keys))
 					(table (ff-map (λ (i u)
@@ -1053,7 +1062,7 @@
 						(lets ((i (car ir)) (r (cdr ir)))
 							(if (not r) ff
 								(lets ((steps (cdr (assq i (car r)))) (key (get keys i #f)))
-									(if (string? key) (cache-store cache key (cons (cadr r) steps)))
+									(if (string? key) (write-unit cache key (cons (cadr r) steps)))
 									(put ff i (list 'par (car (get table i #f)) #f "" (list (cadr r) steps (caddr r) (cadddr r))))))))
 						(ff-map (λ (i v) (list 'cached (car (get table i #f)) #f "" v)) hits) (zip cons js rs))))
 				(if (opt run 'cache-trace)
