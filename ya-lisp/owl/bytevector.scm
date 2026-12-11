@@ -75,7 +75,7 @@ by fixnums.
                (bytevector-copy->list vec 0 (sizeb vec) (bytevector-concatenate->list lst)))))
 
       (define (bytevector-concatenate lst)
-         (list->bytevector (bytevector-concatenate->list lst)))
+         (ext "bytevector-join" lst #f #f))
 
       (define (bytevector-append . lst)
          (bytevector-concatenate lst))

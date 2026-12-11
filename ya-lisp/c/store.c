@@ -719,6 +719,7 @@ const struct ext exts[] = {
    { "image-symbols", 1, { K_ANY }, 0, image_symbols, image_symbols_room },
    { "store-free", 1, { K_STATE }, 0, f_free },
    { "store-end-scope", 1, { K_UD + TAG_STORE }, 0, f_end_scope },
+   { "bytevector-join", 1, { K_LIST }, 0, bytes_join, bytes_join_room },
 };
 
 const uint nexts = sizeof exts / sizeof *exts;

@@ -527,6 +527,36 @@ word ext_string(const char *s) {
    return mkstring(cur_vm, s);
 }
 
+static word joined_size(word parts) {
+   word n = 0;
+   for (; pairp(parts); parts = G(parts, 2)) {
+      word bv = G(parts, 1);
+      if (!bvecp(bv) || payl_len(V(bv)) > MAXPAYL - n)
+         return MAXPAYL + 1;
+      n += payl_len(V(bv));
+   }
+   return parts == INULL ? n : MAXPAYL + 1;
+}
+
+word bytes_join_room(const word *args) {
+   word n = joined_size(args[0]);
+   return n <= MAXPAYL ? raw_words(n) : 0;
+}
+
+word bytes_join(const word *args) {
+   word n = joined_size(args[0]);
+   if (n > MAXPAYL)
+      return ext_fail("expected bytevectors fitting in one raw object", IFALSE);
+   word result = mkraw(cur_vm, TBVEC, n);
+   byte *dst = (byte *)result + W;
+   for (word p = args[0]; pairp(p); p = G(p, 2)) {
+      word bv = G(p, 1), len = payl_len(V(bv));
+      memcpy(dst, (byte *)bv + W, len);
+      dst += len;
+   }
+   return result;
+}
+
 word ext_raw(uint type, word len) {
    return mkraw(cur_vm, type, len);
 }

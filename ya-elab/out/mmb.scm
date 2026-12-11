@@ -15,7 +15,7 @@
 			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
 
 		# --Bytes. A field is a small bytevector of its own; a rope is (), a bytevector or (ROPE . ROPE),
-		# in order, and becomes 1 bytevector where it is complete: a statement, a table entry
+		# in order. Pack completed statements and table entries in blocks, not byte lists
 
 		(define (rope a b) (cond ((null? a) b) ((null? b) a) (else (cons a b))))
 
@@ -28,7 +28,17 @@
 
 		(define (rope-length r) (fold (λ (n bv) (+ n (bytevector-length bv))) 0 (rope-chunks r '())))
 
-		(define (rope-bytes r) (bytevector-concatenate (rope-chunks r '())))
+		(define (rope-bytes r)
+			(define (flush batch out)
+				(cond ((null? batch) out) ((null? (cdr batch)) (cons (car batch) out))
+					(else (cons (bytevector-concatenate (reverse batch)) out))))
+			(let loop ((xs (rope-chunks r '())) (n 0) (batch '()) (out '()))
+				(if (null? xs)
+					(reverse (flush batch out))
+					(let ((k (bytevector-length (car xs))))
+						(cond ((= k 0) (loop (cdr xs) n batch out))
+							((and (pair? batch) (> (+ n k) 65536)) (loop xs 0 '() (flush batch out)))
+							(else (loop (cdr xs) (+ n k) (cons (car xs) batch) out)))))))
 
 		(define (byte n k) (band (>> n (* 8 k)) 255))
 
@@ -508,7 +518,7 @@
 				(if (null? es)
 					(values (reverse out) (reverse ps) pos)
 					(lets ((data (caddr (car es))) (k (padding pos)))
-						(loop (cdr es) (+ pos k (bytevector-length data)) (cons data (cons (zeros k) out)) (cons (+ pos k) ps))))))
+						(loop (cdr es) (+ pos k (rope-length data)) (cons data (cons (zeros k) out)) (cons (+ pos k) ps))))))
 
 		(define (header nsorts nterms nthms p-terms p-thms p-proof p-index)
 			(fold rope (bytevector 77 77 48 66 1 nsorts 0 0)
@@ -528,21 +538,17 @@
 					(stmt-ps end (let loop ((ds decls) (pos p-proof) (ps '()))
 							(if (null? ds)
 								(values (reverse ps) pos)
-								(loop (cdr ds) (+ pos (bytevector-length (caddr (car ds)))) (cons pos ps)))))
+								(loop (cdr ds) (+ pos (rope-length (caddr (car ds)))) (cons pos ps)))))
 					(p-index tail (if strip? (values 0 (zeros 4)) (index (zip cons decls stmt-ps) (+ end 1))))
 					(headers (λ (xs ps) (rope-bytes (fold rope '() (zip (λ (x p) (entry-header (car x) (cadr x) p)) (map cadr xs) ps))))))
-				(append
-					(list
+				(rope-chunks (list
 						(rope-bytes
 							(rope (rope (header (length sorts) (length terms) (length thms) p-terms p-thms p-proof p-index)
 									(list->bytevector (map cadr sorts)))
 								(zeros (padding (+ 40 (length sorts))))))
-						(headers terms term-ps))
-					term-data
-					(list (zeros (padding pos)) (headers thms thm-ps))
-					thm-data
-					(map caddr decls)
-					(list (rope-bytes (rope end-byte tail))))))
+						(headers terms term-ps)
+						term-data (zeros (padding pos)) (headers thms thm-ps) thm-data
+						(map caddr decls) (rope-bytes (rope end-byte tail))) '())))
 
 		# the MMB of items read from MMU, without the index when strip?: (values (BYTEVECTOR ...) atoms)
 		# or (values message atoms)

@@ -1,0 +1,5 @@
+(define (main sys)
+	(case (string->symbol (cadr (command-line sys)))
+		((type) (bytevector-concatenate (list (bytevector 1) 'not-bytes)))
+		((length) (bytevector-concatenate (make-list 16384 (list->bytevector (make-list 1024 0))))))
+	0)

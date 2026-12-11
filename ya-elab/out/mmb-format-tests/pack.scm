@@ -1,0 +1,11 @@
+(import (out mmb))
+
+(define (main sys)
+	(lets ((block (list->bytevector (make-list 1024 42)))
+			(packed (rope-chunks (rope-bytes (make-list 16385 block)) '()))
+			(sizes (map bytevector-length packed)))
+		(if (not (equal? sizes (append (make-list 256 65536) '(1024)))) (error "expected bounded contiguous output chunks:" sizes))
+		(if (not (equal? (bytevector-concatenate '()) (bytevector))) (error "join of empty bytevectors"))
+		(if (not (equal? (bytevector-concatenate (list (bytevector 1) (bytevector) (bytevector 2 3))) (bytevector 1 2 3))) (error "bytevector order changed"))
+		(if (not (all (λ (v) (= 42 (bytevector-u8-ref v (- (bytevector-length v) 1)))) packed)) (error "wrong output bytes"))
+		0))
