@@ -75,6 +75,17 @@ class StagingTest(unittest.TestCase):
 		with self.assertRaisesRegex(ValueError, 'local.scm.*not tracked'):
 			self.stage()
 		self.tmp.mkdir()
+		seed = self.tmp / 'seed.scm'
+		seed.write_text(
+			'(import (owl toplevel) (ya sys) (ya cache))\n'
+			'(define (main sys) (lets ((fs (sys-fs sys)) (args (cdr (command-line sys)))) '
+			'((make-cached (make-cache fs (car args)) "elab/imports" 1 (λ (text) (quote ()))) '
+			'(read-file-string fs (cadr args))) 0))\n'
+		)
+		cache = self.tmp / 'cache'
+		subprocess.run(['ya-elab', seed, cache, self.work / 'R1.1.1/model.scm'], check=True)
+		with self.assertRaisesRegex(ValueError, 'local.scm.*not tracked'):
+			prove_tree.resolve(self.proof, self.model, self.tmp, ELAB, str(cache))
 		check = subprocess.run(
 			['bash', ELAB / 'libraries.sh', self.work, self.tmp, '--root', 'R1.1.1/model'],
 			capture_output=True,
