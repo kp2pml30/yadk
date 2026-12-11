@@ -557,6 +557,8 @@ static int ext_kind(byte kind, word x) {
       return 1;
    if (kind == K_FIX)
       return fixnump(x);
+   if (kind == K_STATE)
+      return pairp(x) && udp(G(x, 1), TAG_STORE) && fixnump(G(x, 2));
    if (kind == K_LIST) {
       while (pairp(x))
          x = G(x, 2);
@@ -571,7 +573,7 @@ static word ext_call(struct vm *v, word id, const word *args, char *msg, size_t 
    for (uint i = 0; i < e->arity; i++) {
       byte k = e->kinds[i];
       if (!ext_kind(k, args[i])) {
-         snprintf(msg, len, "%s: argument %u is not %s%s", e->name, i + 1, k == K_FIX ? "a fixnum" : k == K_LIST ? "a list" : "a ",
+         snprintf(msg, len, "%s: argument %u is not %s%s", e->name, i + 1, k == K_FIX ? "a fixnum" : k == K_LIST ? "a list" : k == K_STATE ? "a store state" : "a ",
             k >= K_UD ? ext_tags[k - K_UD] : "");
          *culprit = args[i];
          return 0;
@@ -1147,7 +1149,7 @@ void vm_free(struct vm *v) {
    if (!v)
       return;
    free(v->memstart);
-   store_free(&v->store);
+   stores_free(v);
    free(v->enc.bytes), free(v->enc.path);
    free(v->made.objs);
    free(v->dec.data), free(v->dec.nodes), free(v->dec.tables);

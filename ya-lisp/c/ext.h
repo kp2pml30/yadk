@@ -16,7 +16,8 @@
 #define ud_payload(x)        ((word)(x) >> 16)
 #define UD_MAX               (((word)1 << 48) - 1)
 
-enum { K_ANY, K_FIX, K_LIST, K_UD }; /* K_UD + tag: userdata of that tag */
+enum { TAG_TERM, TAG_STORE, TAG_MARK };
+enum { K_ANY, K_FIX, K_LIST, K_STATE, K_UD }; /* K_UD + tag: userdata of that tag */
 
 struct ext {
    const char *name;

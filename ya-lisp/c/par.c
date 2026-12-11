@@ -369,6 +369,7 @@ word par_put(const word *args) {
    }
    pthread_cond_broadcast(&v->par->changed);
    pthread_mutex_unlock(&v->par->lock);
+   stores_free(v);
    v->job = NONE;
    return ITRUE;
 }
@@ -493,6 +494,10 @@ static int encode_image(word root) {
       for (word k = 1; ok && k < objsize(h); k++) {
          word y = G(x, k);
          if (immediatep(y)) {
+            if (is_type(y, TUSER)) {
+               ok = 0;
+               break;
+            }
             put_byte(b, 0), put_byte(b, y >> TPOS & 63), put_nat(b, immval(y));
          } else {
             word *at = bsearch(&y, r.all, i, sizeof(word), by_address);
