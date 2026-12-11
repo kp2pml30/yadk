@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Run from the repository root with the packaged verifier and a private directory
+set -euo pipefail
+prove=$1
+d=$2
+mkdir -p "$d/out"
+cp ya-elab/out/demo/unnamed.mm0 "$d/out/model.mm0"
+printf '(define-library (proof) (import (owl toplevel)) (export witness) (begin (define witness #t)))\n' >"$d/proof.scm"
+{
+	printf '(import (only (proof) witness))\n'
+	sed 's|out/demo/unnamed.mm0|out/model.mm0|' ya-elab/unnamed-hyp.scm
+} >"$d/main.scm"
+(cd "$d" && "$prove" main.scm out/model.mm0)
+# The program still proves its own model, but the independent verdict has a different theorem
+sed 's/(a -> a) -> b/(b -> b) -> a/' "$d/out/model.mm0" >"$d/wrong.mm0"
+status=0
+"$prove" "$d/main.scm" "$d/wrong.mm0" >"$d/wrong.log" 2>&1 || status=$?
+[[ $status == 255 ]] || { cat "$d/wrong.log" >&2; exit 1; }
+status=0
+"$prove" "$d/main.scm" "$d/out/model.mm0" --allow /dev/null >"$d/audit.log" 2>&1 || status=$?
+[[ $status == 1 ]] && grep -q '^+axiom ax1 ' "$d/audit.log" || { cat "$d/audit.log" >&2; exit 1; }
+echo 'ya-prove: different theorem rejected by mm0-c; unlisted axiom rejected by --allow'

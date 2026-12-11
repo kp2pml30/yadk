@@ -26,35 +26,28 @@
 #   headline first) proved by the proof of the theorem before it, rejected by ya-elab; the last
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
 # - a committed task's ya-elab/corpus/TASK.controls (controls.py): named spec edits of the joined
-#   .mm0 rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem
+#   .mm0 rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem, an
+#   audit script that accepts our MMB and rejects the MMB of each named leak (source edits) with its
+#   text, and the declarations of an older .mm0 it keeps
 # - with --switch SHA, once when the task is switched: every statement equal, names and dummy
 #   order too, to mm0-rs's elaboration of the task's .mm1 tree at SHA, staged as tasks.txt says there
 # A line per task, then OK when all pass
-#   ya-elab/corpus/check.sh [--cold] [--update] [--switch SHA] [--all | TASK...]    the default:
-#     tasks.txt's fast lines; --update (with --cold) writes TASK.sha256 and TASK.expect from the run
-#     instead of checking them
+#   ya-elab/corpus/check.sh [--test] [--cold] [--all | TASK...]    default: tasks.txt's fast lines
+#   Without --test only prove the headline. With --test, run the checks above; --update --cold and
+#   --switch SHA are test-only options
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-if [[ -z ${IN_NIX_SHELL:-} ]]; then
-	exec nix develop -c bash ya-elab/corpus/check.sh "$@"
-fi
-
-[[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
-bash tools/pins.sh
-lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
-transpile=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
-# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
-rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
-c=$(readlink -e tools/bin/mm0-c)
-time=${TIME:-/run/current-system/sw/bin/time}
-export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
+source ya-elab/proof-gate.sh
+args=("$@")
+proof_options "$@"
+set -- "${rest[@]}"
 d=ya-elab/corpus
 CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
 all= update= switch=
 tasks=()
+((${#cold[@]} == 0)) || CACHE=
 while (($#)); do
 	case $1 in
-	--cold) CACHE= ;;
 	--update) update=1 ;;
 	--all) all=1 ;;
 	--switch)
@@ -72,6 +65,30 @@ fi
 if ((${#tasks[@]} == 0)); then
 	mapfile -t tasks < <(awk -v all="$all" '!/^#/ && NF && (all || $2 == "fast") { print $1 }' $d/tasks.txt)
 fi
+field() { awk -v t="$1" -v n="$2" '$1 == t { print $n }' "$d/tasks.txt"; }
+staged=$test_mode
+for t in "${tasks[@]}"; do
+	head=$(field "$t" 4)
+	[[ -n $head ]] || { echo "$t: not in $d/tasks.txt" >&2; exit 2; }
+	git ls-files --error-unmatch "work/$head.scm" &>/dev/null || staged=1
+done
+if [[ -n $staged ]]; then
+	[[ -n ${IN_NIX_SHELL:-} ]] || exec nix develop -c bash ya-elab/corpus/check.sh "${args[@]}"
+	[[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
+	transpile=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
+fi
+if [[ -n $test_mode ]]; then
+	bash tools/pins.sh
+	lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
+	# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+	rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
+	c=$(readlink -e tools/bin/mm0-c)
+else
+	[[ -z $switch && -z $update ]] || { echo '--switch and --update require --test' >&2; exit 2; }
+	prove=$(proof_command)
+fi
+time=${TIME:-/run/current-system/sw/bin/time}
+export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 start=$SECONDS
@@ -108,16 +125,13 @@ rs-failed() {
 }
 
 # The copy of work/'s tracked files all tasks read: transpiled ones stage in it
-mkdir -p "$s/tree"
-git ls-files -z work | tar --null -T - -cf - | tar -C "$s/tree" -xf -
-ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
-w=$s/tree/work
-# the directories of work/ with committed libraries; these share 1 tree with ya-elab's core, mm0
-# and out and the gate's own files (libraries.sh refuses names that collide)
-mapfile -t committed < <(git ls-files 'work/*/*.scm' | cut -d/ -f2 | sort -u)
-
-# field TASK N: field N of TASK's line
-field() { awk -v t="$1" -v n="$2" '$1 == t { print $n }' $d/tasks.txt; }
+if [[ -n $staged ]]; then
+	mkdir -p "$s/tree"
+	git ls-files -z work | tar --null -T - -cf - | tar -C "$s/tree" -xf -
+	ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
+	w=$s/tree/work
+	mapfile -t committed < <(git ls-files 'work/*/*.scm' | cut -d/ -f2 | sort -u)
+fi
 
 # stage TASK WORK HOW OUT: TASK staged in WORK, a copy of work/, as HOW of tasks.txt says, a tree
 # of its own in OUT; prints the staged tree, exit status 1 when staging fails
@@ -167,15 +181,33 @@ externs() {
 		[[ -z ${copy[$x]:-} ]] || printf -- '--committed\n%s\n%s\n' "$1/$x" "$x"
 	done
 }
+# edited NAME UNIT: the task's tree with control NAME's edits (controls.py) in ct, $o.ctl.NAME, its
+# top.scm proving UNIT's library against work/UNIT.mm0; opts the cache options for it
+edited() {
+	ct=$o.ctl.$1
+	cp -r "$o.ctl" "$ct"
+	(cd "$w/.." && find work -name '*.mm0' -print0 | tar --null -T - -cf -) | tar -C "$ct" -xf -
+	python3 -I -B $d/controls.py edit "$d/$t.controls" "$1" "$ct" || fail "$t: control $1: its edits"
+	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "work/%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
+		"$(tr / ' ' <<<"$2")" "$2" >"$ct/top.scm"
+	opts=()
+	[[ -z $CACHE ]] || { bash ya-elab/cache.sh prepare "$lisp" "$ct" "$CACHE" "$ct/new" "${dirs[@]}" >/dev/null && opts=(--cache "$ct/new"); }
+}
+
 # control: a copy of R0.2c one level deeper, whose imports out of it name other files, is not the base
-mkdir -p "$s/control/x"
-cp -r work/R0.2c "$s/control/x/lib"
-! python3 -I -B $d/base.py "$s/control/x/lib" work/R0.2c || fail "base.py: a copy of R0.2c importing other files is the base"
+if [[ -n $test_mode ]]; then
+	mkdir -p "$s/control/x"
+	cp -r work/R0.2c "$s/control/x/lib"
+	! python3 -I -B $d/base.py "$s/control/x/lib" work/R0.2c || fail "base.py: a copy of R0.2c importing other files is the base"
+fi
 
 for t in "${tasks[@]}"; do
-	[[ -n $(field "$t" 1) ]] || fail "$t: not in $d/tasks.txt"
-	: >"$s/T.time"
 	head=$(field "$t" 4)
+	if [[ -z $test_mode ]] && git ls-files --error-unmatch "work/$head.scm" &>/dev/null; then
+		"$prove" "work/$head.scm" "work/$(field "$t" 5)" --allow ya-elab/hello/primitives.allow "${cold[@]}"
+		continue
+	fi
+	: >"$s/T.time"
 	o=$s/$t
 	mkdir -p "$o"
 	fallback=()
@@ -213,6 +245,10 @@ for t in "${tasks[@]}"; do
 	rel=$(realpath -s --relative-to="$o" "$mm0")
 	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$lib")" "$rel" >"$o/top.scm"
+	if [[ -z $test_mode ]]; then
+		"$prove" "$o/top.scm" "$mm0" --allow ya-elab/hello/primitives.allow "${cold[@]}"
+		continue
+	fi
 	cp -r "$o" "$o.bad"
 	[[ ! -e $d/$t.controls ]] || cp -r "$o" "$o.ctl"
 	opts=()
@@ -311,14 +347,7 @@ for t in "${tasks[@]}"; do
 		m=0
 		while read -r cn cu cc; do
 			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
-			ct=$o.ctl.$cn
-			cp -r "$o.ctl" "$ct"
-			(cd "$w/.." && find work -name '*.mm0' -print0 | tar --null -T - -cf -) | tar -C "$ct" -xf -
-			python3 -I -B $d/controls.py edit "$d/$t.controls" "$cn" "$ct" || fail "$t: source control $cn: its edits"
-			printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "work/%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
-				"$(tr / ' ' <<<"$cu")" "$cu" >"$ct/top.scm"
-			opts=()
-			[[ -z $CACHE ]] || { bash ya-elab/cache.sh prepare "$lisp" "$ct" "$CACHE" "$ct/new" "${dirs[@]}" >/dev/null && opts=(--cache "$ct/new"); }
+			edited "$cn" "$cu"
 			code=0
 			"$lisp" "$ct/top.scm" check "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
 			# rejected in its proof: a statement error would be the edit's .mm0 side disagreeing
@@ -327,6 +356,35 @@ for t in "${tasks[@]}"; do
 			m=$((m + 1))
 		done < <(python3 -I -B $d/controls.py source "$d/$t.controls" || echo "! controls.py")
 		controls=", $n spec controls rejected by mm0-c, $m source controls by ya-elab"
+		# the audit: its script accepts our MMB, and rejects each leak's, elaborated as ya-elab accepts it
+		python3 -I -B $d/controls.py audit "$d/$t.controls" >"$o/audit.list" || fail "$t: $d/$t.controls unreadable"
+		mapfile -t audit <"$o/audit.list"
+		if ((${#audit[@]})); then
+			script=$w/${audit[0]}
+			code=0
+			python3 -I -B "$script" "$o/out.mmb" >"$o/audit.log" 2>"$o/audit.err" || code=$?
+			((code == 0)) && grep -qF -- "${audit[1]}" "$o/audit.log" ||
+				fail "$t: audit ${audit[0]}: exit $code on our MMB, no '${audit[1]}' on its stdout" "$(tail -3 "$o/audit.err")"
+			for line in "${audit[@]:2}"; do
+				read -r cn cu cc <<<"$line"
+				edited "$cn" "$cu"
+				code=0
+				"$lisp" "$ct/top.scm" check --out "$ct/out.mmu" "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
+				((code == 0)) || fail "$t: leak $cn: ya-elab exit $code" "$(grep -m3 error "$ct/elab.out")"
+				"${rs[@]}" compile -q "$ct/out.mmu" "$ct/out.mmb" >"$ct/rs.log" 2>&1 || fail "$t: leak $cn: mm0-rs:" "$(tail -3 "$ct/rs.log")"
+				code=0
+				python3 -I -B "$script" "$ct/out.mmb" >"$ct/audit.out" 2>"$ct/audit.err" || code=$?
+				[[ $code == 1 ]] && grep -qF -- "$cc" "$ct/audit.err" ||
+					fail "$t: leak $cn: audit exit $code, no '$cc' on its stderr" "$(tail -3 "$ct/audit.err")"
+			done
+			controls+=", $((${#audit[@]} - 2)) leak controls rejected by ${audit[0]}, which accepts our MMB"
+		fi
+		base=$(python3 -I -B $d/controls.py keeps-base "$d/$t.controls") || fail "$t: $d/$t.controls unreadable"
+		if [[ -n $base ]]; then
+			"$lisp" ya-elab/mm0-join.scm "$w/$base" "$o/keeps.mm0" || fail "$t: the .mm0 join of $base failed"
+			kept=$(python3 -I -B $d/controls.py keeps "$d/$t.controls" "$o/joined.mm0" "$o/keeps.mm0" 2>&1) || fail "$t: $kept"
+			controls+=", $kept"
+		fi
 	fi
 	printf '%s: OK, %s; %s; %s; %s\n' "$t" "$mode" \
 		"$(grep -oE '[0-9]+ theorems elaborated|[0-9]+ theorems from the cache' "$o/elab.out" | paste -sd, | sed 's/,/, /')" \

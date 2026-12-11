@@ -1,3 +1,0 @@
-import "dispatch.mm0";
-theorem word_emptyOp (W Num Add Sub Lt Zext Byte N K:class) (a b c:set):
-  $ ~ wOp (word_model W Num Add Sub Lt Zext Byte) N K a b c $;

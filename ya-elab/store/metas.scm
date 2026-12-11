@@ -2,7 +2,7 @@
 (import (ya store))
 
 (define (main sys)
-	(lets ((S (sys-store sys)) (fresh (store-fresh S)) (st ((store-start S))))
+	(lets ((S c-store) (fresh (store-fresh S)) (st ((store-new S))))
 		(let loop ((i 0) (st st))
 			(lets ((m st (fresh st)))
 				(if (= i 16777215)

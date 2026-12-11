@@ -39,7 +39,7 @@ R2.3.2's yair), on R3.2.1's `stage/`; `compose/` imports it and R3.2.1
 
 ## Gates
 
-The corpus gate (task M-hello.1, headline `compose/m1`) and `ya-elab/hello/check.sh` (images: generator
+`ya-elab/corpus/check.sh --test M-hello.1` (headline `compose/m1`) and `ya-elab/hello/check.sh --test` (images: generator
 mutations, ELF read-back, altered payloads, stale endpoint, statement controls)
 
 ## State

@@ -1,8 +1,0 @@
-import "invariant.mm0";
-
-def foldGen (z: set) (R: class) (n v .a .b: set): wff =
-  $ (zEmpty n /\ v =s z) \/ E. a E. b (foldVal z R a b /\ zSucc a n /\ iterEdge b v R) $;
-theorem foldUnfold (z: set) (R: class) {n v: set}: $ foldVal z R n v <-> foldGen z R n v $;
-theorem foldZeroEq (z: set) (R: class) {e v: set}: $ zEmpty e -> (foldVal z R e v <-> v =s z) $;
-theorem foldSuccEq (z: set) (R: class) {n m w v: set}:
-  $ zSucc n m -> (foldVal z R m w <-> E. v (foldVal z R n v /\ iterEdge v w R)) $;

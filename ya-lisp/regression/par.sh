@@ -30,6 +30,7 @@ check() {
 	local lisp=$1
 	for jobs in 1 2 8; do
 		expect "$lisp" $jobs map 0 '(*'
+		expect "$lisp" $jobs store 0 '(0 1 * 39)'
 		expect "$lisp" $jobs nested 0 '((0 0 0 0 0) *'
 		expect "$lisp" $jobs empty 0 '()'
 		for _ in 1 2 3; do
@@ -52,12 +53,14 @@ check() {
 		cmp "$out/$mode.1" "$out/$mode.2"
 		cmp "$out/$mode.1" "$out/$mode.8"
 	done
-	for jobs in 2 8; do
+	for jobs in 1 2 8; do
+		expect "$lisp" $jobs captured-store 1 'error: image-encode: a worker closure captures userdata: *'
 		expect "$lisp" $jobs effect 1 'error: par-map: a system call in a job: 4'
 	done
 }
 
 check "$(realpath "$1")"
+expect "$(realpath "$1")" 1 store-budget 0 ''
 expect "$(realpath "$1")" 8 big 0 '(0 1 2 3)'
 for san in address thread; do
 	cc -std=c23 -O1 -g -fsanitize=$san -DYA_IMAGE='"../fasl/init.fasl"' -o "$out/vm-$san" c/*.c

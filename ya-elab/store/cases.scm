@@ -59,7 +59,7 @@
 # use 1 formal past the definition's arguments, a dummy: a new metavariable per unfolding. Half the
 # worlds rank d5 above d6, so d5 unfolds first
 (define (setup-world S r)
-	(lets ((st ((store-start S)))
+	(lets ((st ((store-new S)))
 				(b5 st r (template S st r 2 2))
 				(st ((store-define S) st 5 b5))
 				(b6 st r (template S st r 3 2))
@@ -139,6 +139,7 @@
 	(let loop ((k 0) (r r) (worlds worlds) (bad 0) (counts counts))
 		(if (eq? k steps)
 			(lets ((w (car worlds)) (s ((store-stats (w-store w)) (w-state w))))
+				(store-free (w-state w))
 				(values bad (bump (bump counts 'unify-steps (car s)) 'unfolds (cadr s))))
 			(lets ((op r (choose r ops))
 						(results (map (λ (w) (lets ((res w (step w op r))) (cons res w))) worlds))
@@ -158,7 +159,7 @@
 			(begin (say sys "usage: cases.scm CASES SEED") 2)
 			(let loop ((i 0) (r seed) (bad 0) (counts empty))
 				(if (< i n)
-					(lets ((worlds (map (λ (S) (lets ((w r2 (setup-world S r))) w)) (list (sys-store sys) reference-store)))
+					(lets ((worlds (map (λ (S) (lets ((w r2 (setup-world S r))) w)) (list c-store reference-store)))
 								(b counts (run-case (next r) 60 worlds counts)))
 						(if (> b 0) (say sys "case " i " (seed " r "): the stores disagree on " b " steps"))
 						(loop (+ i 1) (next (next r)) (+ bad b) counts))

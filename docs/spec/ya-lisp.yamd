@@ -158,7 +158,6 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 				#item: #code{(exit sys status)}: ends the process with #code{status}, an integer from 0 to 255; anything else is an error
 				#item: #code{(write-stdout sys data)}, #code{(write-stderr sys data)}: #code{data} is a string (written as UTF-8 by #code{string->utf8}, so within the limit of L2.10), a bytevector or a list of bytes; the result is a boolean
 				#item: #code{(sys-fs sys)}: the #code{fs} value
-				#item: #code{(sys-store sys)}: the C term store of L3.8
 				#item: #code{(read-file fs path)}: the whole file as a bytevector; #code{#false} when it is missing, unreadable, a directory, or #code{path} holds a NUL; a file longer than #code{2^24 - 1} bytes is the error #code{file longer than 16777215 bytes: PATH}
 				#item: #code{(read-file-chunks fs path)}: the whole file, of any length, as a nonempty list of bytevectors of #code{2^23} bytes each but the last, which is at most that long (1 empty bytevector for an empty file); #code{#false} as for #code{read-file}. Of a FIFO, a device or anything but a regular file at most #code{2^24 - 1} bytes are read, as it could feed the reader forever: a longer one is the error #code{not a regular file, longer than 16777215 bytes: PATH}
 				#item: #code{(write-file fs path data)}: writes the whole file, #code{data} a bytevector, a list of bytes or a nonempty list of bytevectors written in order (so a file may be longer than 1 bytevector); a boolean; a new file gets mode 666 minus the umask
@@ -187,26 +186,32 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 			#code{eq?}, use it as an ff key and test it with #code{userdata?}; it prints as #code{#<userdata>}. The
 			GC never sees what it names, which belongs to the extension. The VM calls C through 1 opcode,
 			#code{(ext id a b c)}, on a table whose entries give a name, an arity of at most 3, the kind of each
-			argument (any value, a non-negative fixnum, a proper list, or a userdata of 1 tag) and the words the
-			function may allocate. The VM checks the kinds before the call; a failed check, or a C function that
-			refuses its arguments, is the error #code{NAME: WHY: VALUE}. #code{ext} is hidden; a program reaches the
-			functions only through values from #code{sys} (L3.3), as the only extension, the term store, has state
+			argument (any value, a non-negative fixnum, a proper list, a store state of L3.8, or a userdata of 1 tag)
+			and the words the function may allocate. The VM checks the kinds before the call; a failed check, or a C
+			function that refuses its arguments, is the error #code{NAME: WHY: VALUE}. #code{ext} is hidden;
+			libraries expose the operations, including the store interface of L3.8
 		#item
 			#strong{L3.8} #code{(ya store)} (#code{ya/store.scm}) describes a term store: a record of procedures over
 			hash-consed terms, metavariables, definitions, checkpoints and unification with unfolding, each taking a
 			state and those that may change it or add a term returning a new state. Definitions are acyclic, a
-			formal is never unified, fuel after #code{store-start} is #code{2^32} steps, and there are at most
-			#code{2^24} metavariables. #code{(sys-store sys)} is the C store (#code{c/store.c}), which rejects an old
-			state and a term a rollback removed, holds at most #code{2^30 - 1} terms and refuses the
-			#code{2^18}th start or truncating rollback, whose epoch would revive dead terms; #code{reference-store}
-			of #code{(ya store reference)} is the same interface in plain #code{ya-lisp}, slower, and it cannot tell
-			an old state from the current one
+			formal is never unified, and there are at most #code{2^24} metavariables. #code{((store-new S))} creates
+			a fresh, independent store with #code{2^32} steps of fuel. For #code{c-store} (#code{c/store.c}), a state
+			is a pair of store userdata and a fixnum serial. Only the current state is accepted. #code{(store-free st)}
+			releases the C store's contents and expires every state. #code{((store-with S) f)} calls #code{f} with a new
+			state and releases its arena on return or error. The VM frees its stores at exit; a worker frees
+			its job's stores when the job ends. There are no finalizers. Each store holds at most #code{2^30 - 1}
+			terms. A term from another store or removed by rollback is rejected even if its index exists: creations
+			and truncating rollbacks share 1 epoch counter per VM, and the #code{2^18}th is refused. A worker starts
+			with a fresh counter for each job. #code{reference-store}
+			of #code{(ya store reference)} is the same constructor and operations in plain #code{ya-lisp}, slower,
+			with GC-managed contents; it cannot tell an old state from the current one
 		#item
 			#strong{L3.9} #code{(par-map f xs)} of #code{(ya par)} (#code{ya/par.scm}, #code{c/par.c}) is
 			#code{(map f xs)}, computed on #code{$YA_LISP_JOBS} threads (the core count when unset), each running its
 			own VM booted from a fasl image of #code{f}; only bytes cross threads. The elements and results are
 			encoded as #code{fasl-encode} does, so a procedure or userdata among them is an error. With 1 job, and
-			inside a job, it is #code{map} itself. An error in a job is the caller's error, that of the lowest failing
+			inside a job, the worker runs on the calling thread in its own VM. Captured userdata cannot enter the worker
+			image at any job count. An error in a job is the caller's error, that of the lowest failing
 			index whatever the job count; a job has no effects but writing to stdout and stderr, any other system
 			call is the error #code{par-map: a system call in a job: OP}. #code{(par-dag f nodes)}, nodes
 			#code{((KEY DEP ...) ...)} with keys distinct under #code{equal?}, is the list of #code{(f KEY DEP-RESULTS)}

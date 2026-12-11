@@ -1,2 +1,0 @@
-import "ops.mm0";
-theorem octet_unique (h q b u: set): $ yOctet h q b -> yOctet h q u -> b =s u $;

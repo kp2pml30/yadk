@@ -6,15 +6,27 @@ AFTER, BEFORE null replaces the whole text. mm0-c must reject it against the tas
 "source": [NAME, [[FILE, BEFORE, AFTER]...], UNIT, CULPRIT]: FILE a committed .scm or a .mm0 under work/
 (paths from work/), BEFORE once replaced by AFTER; ya-elab, proving UNIT's library against work/UNIT.mm0,
 must reject theorem CULPRIT.
+"audit": {"script": SCRIPT, "accept": ACCEPT, "leaks": [[NAME, [[FILE, BEFORE, AFTER]...], UNIT, REJECT]...]}:
+SCRIPT (a Python file under work/, run on an MMB) accepts the task's MMB, exit 0 and the text ACCEPT on its
+stdout; for each leak, ya-elab proves UNIT's library
+with the edits, and SCRIPT exits 1 on that MMB, its stderr holding the text REJECT (e.g. culprit and cause).
+"keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0 under work/, joined) is in the joined
+.mm0 with the same text, but a GROWN def, which is BASE's with disjuncts appended (` \\/ ...` before ` $;`).
 
 spec CONTROLS JOINED OUT: writes OUT/NAME.mm0, prints NAME and the file per line.
 source CONTROLS: prints NAME UNIT CULPRIT per line.
-edit CONTROLS NAME TREE: the source control NAME's edits in TREE, its libraries at their paths under work/
-and its .mm0 files under TREE/work/. Exit status 1 on a BEFORE not found exactly once."""
+audit CONTROLS: prints SCRIPT, ACCEPT, then NAME UNIT REJECT per leak; nothing with no audit.
+edit CONTROLS NAME TREE: the source control or leak NAME's edits in TREE, its libraries at their paths under
+work/ and its .mm0 files under TREE/work/. Exit status 1 on a BEFORE not found exactly once.
+keeps-base CONTROLS: prints BASE, if any.
+keeps CONTROLS JOINED BASE-JOINED: prints how many declarations are kept; exit status 1 on one that is not."""
 
 import json
+import re
 import sys
 from pathlib import Path
+
+DECL = re.compile(r'^(?:pub )?(theorem|def) (\w+)\b[^;]*;', re.MULTILINE)
 
 
 def replace(text, before, after, what):
@@ -37,12 +49,45 @@ def main(cmd, controls, *rest):
 	elif cmd == 'source':
 		for name, _, unit, culprit in c.get('source', []):
 			print(name, unit, culprit)
+	elif cmd == 'audit':
+		if 'audit' in c:
+			a = c['audit']
+			if '\n' in a['accept']:
+				sys.exit('controls.py: audit: ACCEPT spans lines')
+			print(a['script'])
+			print(a['accept'])
+			for name, _, unit, reject in a['leaks']:
+				if '\n' in reject:
+					sys.exit(f'controls.py: leak {name}: REJECT spans lines')
+				print(name, unit, reject)
 	elif cmd == 'edit':
 		name, tree = rest[0], Path(rest[1])
-		[edits] = [e for n, e, _, _ in c['source'] if n == name]
+		[edits] = [
+			e
+			for n, e, _, _ in c.get('source', []) + c.get('audit', {}).get('leaks', [])
+			if n == name
+		]
 		for file, before, after in edits:
 			f = tree / file if file.endswith('.scm') else tree / 'work' / file
 			f.write_text(replace(f.read_text(), before, after, f'{name}: {file}'))
+	elif cmd == 'keeps-base':
+		if 'keeps' in c:
+			print(c['keeps'][0])
+	elif cmd == 'keeps':
+		_, grown = c['keeps']
+		new = {m[2]: m[0] for m in DECL.finditer(Path(rest[0]).read_text())}
+		old = [(m[1], m[2], m[0]) for m in DECL.finditer(Path(rest[1]).read_text())]
+		if not old or not set(grown) <= {n for _, n, _ in old}:
+			sys.exit('controls.py: keeps: no declarations, or a grown def not in the base')
+		for kind, name, text in old:
+			ok = (
+				new.get(name, '').startswith(text[: -len(' $;')] + ' \\/')
+				if name in grown
+				else new.get(name) == text
+			)
+			if not ok:
+				sys.exit(f'controls.py: keeps: {kind} {name} changed or missing')
+		print(f'{len(old)} declarations of the base kept, {len(grown)} defs grown')
 	else:
 		sys.exit(f'controls.py: unknown command {cmd}')
 

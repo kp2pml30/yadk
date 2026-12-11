@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The E8.7 gate, no frozen library since E8.9: the hello compiler's theorems (M-hello.1's images)
+# Default: ya-prove. With --test, the E8.7 gate: the hello compiler's theorems (M-hello.1's images)
 # made by a ya-lisp generator (work/M-hello.1/compose/images.scm) and elaborated by ya-elab on
 # work/'s committed libraries from the axioms up; mm0-c judges the output against M-hello.1's own
 # images.mm0, joined by ya-elab/mm0-join.scm, and mm0-rs's conversion must succeed too.
@@ -16,6 +16,13 @@
 # - sizes and times
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source ya-elab/proof-gate.sh
+proof_options "$@"
+((${#rest[@]} == 0)) || { echo 'usage: hello/check.sh [--test] [--cold]' >&2; exit 2; }
+if [[ -z $test_mode ]]; then
+	prove=$(proof_command)
+	exec "$prove" work/M-hello.1/compose/images.scm work/M-hello.1/compose/images.mm0 --allow ya-elab/hello/primitives.allow "${cold[@]}"
+fi
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
 	exec nix develop -c bash ya-elab/hello/check.sh "$@"
 fi
@@ -31,7 +38,7 @@ export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 out0=work/M-hello.0/out
 # --cold: no result cache
 CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
-[[ ${1:-} != --cold ]] || CACHE=
+((${#cold[@]} == 0)) || CACHE=
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 start=$SECONDS

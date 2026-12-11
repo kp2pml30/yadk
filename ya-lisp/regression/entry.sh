@@ -26,6 +26,11 @@ check() {
 	[[ $err == $pattern ]] || fail "$name: unexpected stderr:" "$err"
 }
 
+mkdir -p pure
+printf '%s\n' '(define-library (pure store) (import (owl toplevel) (ya store)) (export fresh-stats)
+	(begin (define (fresh-stats) ((store-stats c-store) ((store-new c-store))))))' >pure/store.scm
+check pure-store 0 '(0 0 0 0)' '(import (pure store)) (define (main sys) (debug-print (fresh-stats)) 0)'
+
 # Command line
 code=0
 "$lisp" >usage.out 2>usage.err || code=$?
@@ -189,7 +194,7 @@ for op in fx+ fx- fx\* fx\>\>; do
 done
 check fixnum-fxqr 1 "error: fxqr: not a fixnum: #true" "(define (main sys) (lets ((a b c (fxqr 0 7 #true))) a))"
 check fixnum-userdata 1 'error: fxxor: not a fixnum: #<userdata>' \
-	'(import (ya store)) (define (main sys) (fxxor ((store-start (sys-store sys))) 256))'
+	'(import (ya store)) (define (main sys) (fxxor (car ((store-new c-store))) 256))'
 check fixnum-signs 0 '(-5 6 1 5 0)' \
 	"(define (main sys) (debug-print (list (fxxor -4 1) (fxior 4 2) (fxand -7 1) (lets ((a b (fx+ 2 3))) a) (fxand 1 2))) 0)"
 # only a string becomes a symbol: the runtime's interner would take anything else for bytecode
@@ -206,7 +211,7 @@ store() {
 	local name=$1 status=$2 pattern=$3 body=$4
 	check "store-$name" "$status" "$pattern" "(import (ya store) (ya store reference))
 (define (main sys)
-	(let* ((S (sys-store sys)) (st ((store-start S))))
+	(let* ((S c-store) (st ((store-new S))))
 		$body
 		0))"
 }
@@ -215,11 +220,21 @@ store kind-fixnum 1 'error: store-lvar: argument 2 is not a fixnum: -1' '((store
 store kind-list 1 'error: store-app: argument 3 is not a list: 2' '((store-app S) st 1 2)'
 store not-term 1 'error: store-app: not a term: 2' "((store-app S) st 1 '(2))"
 store userdata 0 '#<userdata> #true' '(lets ((m st2 ((store-fresh S) st))) (debug-print m " " (userdata? m)))'
-store stale 1 'error: store-fresh: a stale or foreign state: #<userdata>' \
+store stale 1 'error: store-fresh: a stale or foreign state: *' \
 	'(lets ((m st2 ((store-fresh S) st))) ((store-fresh S) st))'
-store restart 1 'error: store-view: a term a rollback or start removed: #<userdata>' \
-	'(lets ((m st ((store-fresh S) st)) (st ((store-start S)))) ((store-view S) st m))'
-store dead-term 1 'error: store-view: a term a rollback or start removed: #<userdata>' \
+store kind-state 1 'error: store-fresh: argument 1 is not a store state: *' \
+	'((store-fresh S) (cons (car st) -1))'
+store independent 0 '(0 0 0 0) (0 0 1 1)' \
+	'(lets ((other ((store-new S))) (m other ((store-fresh S) other))) (debug-print ((store-stats S) st) " " ((store-stats S) other)))'
+store foreign-state 1 'error: store-fresh: a stale or foreign state: (#<userdata> . 1)' \
+	'(lets ((other ((store-new S))) (m other ((store-fresh S) other))) ((store-fresh S) (cons (car other) (cdr st))))'
+store freed 1 'error: store-fresh: a stale or foreign state: *' \
+	'(begin (store-free st) ((store-new S)) ((store-fresh S) st))'
+store foreign-term 1 'error: store-view: a foreign or removed term: #<userdata>' \
+	'(lets ((m st ((store-fresh S) st)) (n other ((store-fresh S) ((store-new S))))) ((store-view S) other m))'
+store foreign-mark 1 'error: store-rollback: not a live checkpoint: #<userdata>' \
+	'(lets ((m st ((store-checkpoint S) st)) (n other ((store-checkpoint S) ((store-new S))))) ((store-rollback S) other m))'
+store dead-term 1 'error: store-view: a foreign or removed term: #<userdata>' \
 	'(lets ((k st ((store-checkpoint S) st)) (m st ((store-fresh S) st)) (st ((store-rollback S) st k)))
 		((store-view S) st m))'
 store dead-mark 1 'error: store-rollback: not a live checkpoint: #<userdata>' \
@@ -237,17 +252,17 @@ store fuel 0 '(fuel) (1 0 0 2)clash' '(lets ((a st ((store-lvar S) st 0)) (b st 
 # the reference cannot tell an old state from the current one
 check store-ref-stale 0 '0' '(import (ya store) (ya store reference))
 (define (main sys)
-	(lets ((S reference-store) (st ((store-start S))) (m st2 ((store-fresh S) st)) (n st3 ((store-fresh S) st)))
+	(lets ((S reference-store) (st ((store-new S))) (m st2 ((store-fresh S) st)) (n st3 ((store-fresh S) st)))
 		(debug-print (lets ((k x as ((store-view S) st3 n))) x))
 		0))'
 
 # both NAME STATUS PATTERN BODY: the same body and outcome on the C store and the reference
 both() {
 	local name=$1 status=$2 pattern=$3 body=$4 S
-	for S in '(sys-store sys)' reference-store; do
+	for S in 'c-store' reference-store; do
 		check "both-$name" "$status" "$pattern" "(import (ya store) (ya store reference))
 (define (main sys)
-	(lets ((S $S) (st ((store-start S))))
+	(lets ((S $S) (st ((store-new S))))
 		$body
 		0))"
 	done
@@ -289,13 +304,13 @@ both default-fuel 0 '(0 0 0 0) 4294967296' \
 # app, lvar, formal, instance and resolve return a new state, and the old one is dead in C
 for call in '((store-app S) st 1 #n)' '((store-lvar S) st 0)' '((store-formal S) st 0)' \
 	'((store-instance S) st c #n)' '((store-resolve S) st c)'; do
-	store reuse 1 "error: store-app: a stale or foreign state: #<userdata>" \
+	store reuse 1 "error: store-app: a stale or foreign state: *" \
 		"(lets ((c st ((store-app S) st 1 #n)) (x st2 $call)) ((store-app S) st 2 #n))"
 done
 
 # Term epochs: a handle stays dead after 65,536 truncating rollbacks, and the store refuses the
 # rollback that would wrap them at 2^18
-store epoch-dead 1 'error: store-view: a term a rollback or start removed: #<userdata>' \
+store epoch-dead 1 'error: store-view: a foreign or removed term: #<userdata>' \
 	'(lets ((k st ((store-checkpoint S) st)) (t st ((store-lvar S) st 0)) (st ((store-rollback S) st k)))
 		(let loop ((i 0) (st st))
 			(if (< i 65536)

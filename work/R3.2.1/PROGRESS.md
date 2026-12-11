@@ -20,7 +20,7 @@ Brief: `.local/roadmap/tasks/R3.2.1.md`. Work dir `.local/work/R3.2.1/`
 ## Staging
 
 R2.3.2-hello's world (R1.1.1 on R2.3.2's yair): R2.5.1 is work/'s, and `stage/` holds R2.1.1's slice and R3.3.1's
-writer closures with their imports repointed to it and to R2.5.1's stage, files of R3.2.1's own
+writer closures with their imports repointed to it and to R2.3.2-hello's stage, files of R3.2.1's own
 
 ## Host responses
 
@@ -45,4 +45,4 @@ final statement
 | `complete.mm1` | `lw_every` | proved |
 | `size.mm1` | size in source terms (`lw_okIff`), `lw_helloOk`, `lw_swapOk` | proved |
 
-All modules proved. Source: the committed `.scm` files, transpiled once from the `.mm1` at `970aedb02225`. Gate: the corpus gate (task R3.2.1). Report `../../roadmap/reports/R3.2.1.md`. `wip/` holds agent scratch copies only
+All modules proved. Source: the committed `.scm` files, transpiled once from the `.mm1` at `970aedb02225`. Gate: `ya-elab/corpus/check.sh --test R3.2.1`. Report `../../roadmap/reports/R3.2.1.md`. `wip/` holds agent scratch copies only

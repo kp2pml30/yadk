@@ -1,5 +1,0 @@
-import "../binders/base.mm1";
-
-theorem pushGuard {x: set} (G: wff) (p: wff x): $ (G -> A. x p) -> A. x (G -> p) $ =
-  '(casesd (exp @ Lsyl (!! alimi x ax_1) @ Lmpd anr anl) (La1i @ !! iald x absurd));
-theorem pullGuard {x: set} (G: wff) (p: wff x): $ A. x (G -> p) -> G -> A. x p $ = '(syl5 (!! ax_5 x) ax_4);

@@ -1,4 +1,4 @@
-import "../stage/R2.3.2/yair/progress.mm0";
+import "../../R2.3.2/yair/progress.mm0";
 import "../stage/R2.4.1/sys/write.mm0";
 
 def src_silent (tr:set) (P:wff): wff = $ zEmpty tr /\ P $;

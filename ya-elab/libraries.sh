@@ -31,9 +31,9 @@ for x in "${!dirs[@]}"; do
 	esac
 done
 
-# reach LIB ROOT: LIB and what it imports added to reached; ROOT: LIB must be committed
-reach() {
-	local f=${1// //}.scm lib
+# Include a library path if it belongs to the tracked work tree
+include() {
+	local f=$1
 	[[ -z ${reached[$f]:-} ]] || return 0
 	if [[ -z ${tracked[$f]:-} ]]; then
 		[[ ! -e $w/$f ]] || fail "$f exists under work/ but is not tracked"
@@ -42,18 +42,22 @@ reach() {
 	fi
 	[[ -e $w/$f ]] || fail "$f is tracked but missing from $w"
 	reached[$f]=1
-	while read -r lib; do reach "$lib" ''; done < <(grep -ohP '\(only \(\K[^()]+(?=\))' "$w/$f")
 }
 
 while (($#)); do
 	if [[ $1 == --root ]]; then
-		reach "${2:?--root takes a library}" 1
+		lib=${2:?--root takes a library}
+		include "${lib// //}.scm" 1
 		shift
 	else
-		reach "$1" ''
+		include "${1// //}.scm" ''
 	fi
 	shift
 done
 ((${#reached[@]})) || exit 0
+entries=()
+for f in "${!reached[@]}"; do entries+=("$w/$f"); done
+imports=$(ya-lisp ya-elab/library-paths.scm "${YA_ELAB_CACHE:-}" "${entries[@]}" -- "$w")
+while IFS= read -r f; do [[ -z $f ]] || include "$f" ''; done <<<"$imports"
 (cd "$w" && printf '%s\0' "${!reached[@]}" | tar --null -T - -cf -) | tar -C "$out" -xf -
 printf '%s\n' "${!reached[@]}" | cut -d/ -f1 | sort -u

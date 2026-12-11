@@ -1,7 +1,0 @@
-import "span.mm0";
-import "../stage/R1.2.1/bytes/slice.mm0";
-
-def src_heapSpan (s h m a n:set) (L:class): wff = $ sys_mem s h m /\ bytes_seq m L /\ word_below word_mod64 a /\ word_below word_mod64 n /\ (pAdd a n = L \/ paLT (pAdd a n) L) /\ (L = word_mod64 \/ paLT L word_mod64) $;
-theorem src_spanRequest (s h m a n:set) (L:class): $ src_heapSpan s h m a n L -> sys_request s h a n (bytes_slice m a n) $;
-theorem src_spanProgress (s h m a n:set) (L R D:class) {tr x t:set} (K:wff x t)
-  (hk:$ wW word_V c64 x -> x = R -> E. t K $): $ src_heapSpan s h m a n L -> sys_response (bytes_slice m a n) n R D -> E. tr src_write s h a n tr (bytes_slice m a n) R D x t K $;
