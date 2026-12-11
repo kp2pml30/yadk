@@ -5,10 +5,19 @@ Brief: `.local/roadmap/tasks/R3.2.2.md` (common rules `M-hello-common.md` 1-8). 
 
 ## Staging
 
-`stage.py OUT` builds one tree: R2.3.2b yair (core), R1.1.1 (`word_V`), R2.1.1 (amd64/ELF), R3.3.1 (writer), R1.2.1,
+`stage/` is one tree: R2.3.2b yair (core), R1.1.1 (`word_V`), R2.1.1 (amd64/ELF), R3.3.1 (writer), R1.2.1,
 R2.4.1, R0.2c, one R0.2b. R1.1.1's yair is R2.3.2b's (`word.mm1`, `sum` -> `sumDefs`); R1.1.1/model is reduced to its
-imports (its 3 theorems are about R1.1.1's own sum; R2.3.2b proves `word_lawLtZero` itself). Pinned in `stage.sha256`.
-`./mc.sh bk/src` compiles one module in a private copy; `OVERLAY=wip/X` lays a work copy over the shared files.
+imports (its 3 theorems are about R1.1.1's own sum; R2.3.2b proves `word_lawLtZero` itself). It is the output of the
+former `stage.py` (deleted); `canon.txt` lists its copies of other tasks' files.
+
+Source: the committed `.scm` files, transpiled once from the `.mm1` at `eb542aff0297`; `stage/` copies are those of
+the base, R1.1.1, R1.2.1, R2.3.2, R2.3.3 and R2.4.1 (`canon.txt`), its other files are this task's own. `sum/elf` and
+`sum/image` are no longer generated (`sum/gen/`, `genelf.py` and the reference emitter `emit.py` deleted); `sum/image`'s
+congruence table is one ordered list, `sxic-cong` reading the entries before its definition's. The `.mm1` of `bk/` and
+`a64/` stay, their bytes before the switch (importing work/'s originals, as staging read them), while
+R3.1.3's `stagebe.py` stages them; `extract.py` while R3.2.3's
+`check.sh` runs it. Gate: `ya-elab/corpus/check.sh --test R3.2.2`, with the old `controls.json` and `alter.py`
+endpoints as spec controls and `sx_elf` run (exit 1) in `ya-elab/corpus/R3.2.2.controls`.
 
 ## Design (frozen)
 
