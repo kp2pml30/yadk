@@ -1,4 +1,0 @@
-import "../../../basis/set.mm0";
-def wZero: wff = $ ~T. $;
-def wCarryIn (a b c: wff): wff = $ (a /\ b) \/ ((a \/ b) /\ c) $;
-def wParity (a b c: wff): wff = $ (a <-> b) <-> c $;

@@ -2,11 +2,12 @@
 # The E8.7 gate, no frozen library since E8.9: the hello compiler's theorems (M-hello.1's images)
 # made by a ya-lisp generator and elaborated by ya-elab on M-hello.1's library, whose .mm1 files are
 # transpiled by tools/mm1-transpile and elaborated from the axioms up; mm0-c judges the output
-# against M-hello.1's own images.mm0, joined by mm0-rs, and mm0-rs's conversion must succeed too.
+# against M-hello.1's own images.mm0, joined by ya-elab/mm0-join.scm, and mm0-rs's conversion must
+# succeed too.
 # - M-hello.1's tree staged (hello/stage.sh) into a directory of this run; its R0.2b and R0.2c files
-#   are work/'s, the generated .mm1 files their generators' output
-# - the transpiler, built by the flake, remakes ya-elab/base and the transpiled tree under
-#   ya-elab/hello byte for byte; its counts are those of hello/expect.txt and base/expect.txt
+#   are work/'s, the .mm1 files of the generators left their output
+# - the transpiler, built by the flake, transpiles the staged tree on work/'s committed R0.2b and
+#   R0.2c (--committed); its counts are those of hello/expect.txt
 # - mm0-rs's MMU export fails with an error, not a panic or a hang, on hello/repro
 # - the generator and the elaboration of the whole closure: hello-images.scm --out, on the result
 #   cache (ya-elab/cache.sh; none with --cold), the MMU pinned in hello/mmu.sha256 either way; the
@@ -82,8 +83,8 @@ num() { if (($1 == 0)); then printf mz; else printf '(Tb%d %s)' $(($1 % 2)) "$(n
 hello_ast='mz lit_data quote_helloLets quote_helloBody quote_helloExit'
 two_ast='mz quote_swapData quote_swapLets quote_swapBody quote_swapExit'
 
-# M-hello.1's tree, staged for this run: its R0.2b and R0.2c files are work/'s, which ya-elab/base
-# is transpiled from, and the generated .mm1 files are their generators' output
+# M-hello.1's tree, staged for this run: its R0.2b and R0.2c files are work/'s, whose committed
+# libraries are their source, and the .mm1 files of the generators left are their output
 bash ya-elab/hello/stage.sh "$stage" >/dev/null
 for f in $(cd "$stage" && find R0.2b R0.2c -name '*.mm1' | sort); do
 	cmp -s "$stage/$f" "work/$f" || fail "stage: $f is not work/$f"
@@ -94,47 +95,29 @@ cmp -s "$s/numbers.mm1" "$stage/R2.5.1/quote/numbers.mm1" || fail "stage: R2.5.1
 cp "$stage/R3.3.1/writer/image.mm1" "$s/image.mm1"
 (cd work/R3.3.1/writer && python3 -I -B gen_image.py "$s/image.mm1")
 cmp -s "$s/image.mm1" "$stage/R3.3.1/writer/image.mm1" || fail "stage: R3.3.1/writer/image.mm1 is not gen_image.py's output"
-gen work/R1.1.1 widths emit >"$s/widths.mm1"
-cmp -s "$s/widths.mm1" "$stage/R1.1.1/widths.mm1" || fail "stage: R1.1.1/widths.mm1 is not widths.py's output"
 # generators printing to stdout, run in their own directories
 for x in "R2.1.1/fixture/fixture.mm1 generate.py" "R2.4.1/host/ground.mm1 ground.py" "R1.2.1/literals/sample.mm1 emit.py"; do
 	read -r f py <<<"$x"
 	(cd "work/$(dirname "$f")" && python3 -I -B "$py") >"$s/gen.mm1"
 	cmp -s "$s/gen.mm1" "$stage/$f" || fail "stage: $f is not $py's output"
 done
-# tags.mm1 is staged with its imports rewritten by R2.3.2-hello's stage.py rule (canonical)
-gen work/R1.1.1 tags generate >"$s/tags.mm1"
-cmp -s <(grep -v '^import ' "$s/tags.mm1") <(grep -v '^import ' "$stage/R1.1.1/tags.mm1") || fail "stage: R1.1.1/tags.mm1 is not tags.py's output"
-python3 -I -B -c '
-import os, re, sys
-from importlib.util import module_from_spec, spec_from_file_location
-from pathlib import Path
-spec = spec_from_file_location("stage", "work/R2.3.2-hello/stage.py")
-stage = module_from_spec(spec)
-spec.loader.exec_module(stage)
-imports = lambda f, rule: [rule(stage.normalized(Path("R1.1.1") / i)) for i in re.findall(r"(?m)^import \"([^\"]+)\";", Path(f).read_text())]
-gen, staged = imports(sys.argv[1], stage.canonical), imports(sys.argv[2], lambda p: p)
-sys.exit(gen != staged or not gen)' "$s/tags.mm1" "$stage/R1.1.1/tags.mm1" || fail "stage: R1.1.1/tags.mm1 imports other files than tags.py's, as stage.py maps them"
-echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1, widths.mm1, fixture.mm1, ground.mm1, sample.mm1 and tags.mm1 (imports as stage.py maps them) their generators' output"
+echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1, fixture.mm1, ground.mm1 and sample.mm1 their generators' output"
 
-# The transpiled files: remade byte for byte, with the committed counts
+# The transpiled tree, with the committed counts, and the committed libraries it reaches: 1 tree of
+# libraries with ya-elab's, copied as cache.sh prepare rewrites the files of a tree
 mkdir "$s/main"
 ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$s/main/"
 ln -s "$stage" "$s/main/stage"
 cp ya-elab/hello-images.scm "$s/main/"
-timed "transpiler: the base" bash ya-elab/base/transpile.sh "$transpile" "$s/main/base" --report "$s/base.report"
-diff -r -x '*.txt' -x '*.sh' ya-elab/base "$s/main/base" >&2 || fail "the transpiled base differs from ya-elab/base: regenerate it"
-diff -u ya-elab/base/expect.txt "$s/base.report" >&2 || fail "the base's counts differ from ya-elab/base/expect.txt"
 timed "transpiler: M-hello.1's tree (elaboration by mm0-rs included)" "$transpile" --root "$stage/M-hello.1/compose/twoVals.mm1" \
-	--own "$stage" --out "$s/main/hello" --name hello --extern "$stage/R0.2b" "base R0.2b" --extern "$stage/R0.2c" "base R0.2c" \
+	--own "$stage" --out "$s/main/hello" --name hello --committed "$stage/R0.2b" R0.2b --committed "$stage/R0.2c" R0.2c \
 	--report "$s/report.txt" --names "$s/names.txt"
 cp ya-elab/hello/gen.scm "$s/main/hello/"
-for d in "$s"/main/hello/*/; do
-	diff -r "ya-elab/hello/$(basename "$d")" "$d" >&2 || fail "the transpiled files differ from ya-elab/hello: regenerate them"
-done
-[[ $(cd ya-elab/hello && find . -name '*.scm' ! -name gen.scm | sort) == $(cd "$s/main/hello" && find . -name '*.scm' ! -name gen.scm | sort) ]] ||
-	fail "ya-elab/hello has transpiled files the tree does not"
-echo "transpiler: $(grep -c '^file ' "$s/report.txt") files the same as ya-elab/hello, $(grep -c '^file ' "$s/base.report") the same as ya-elab/base; $(grep -c . "$s/names.txt") declarations in the closure"
+mapfile -t libs < <(grep -rohP '\(only \(\K[^()]+(?=\))' "$s/main/hello" | sort -u)
+bash ya-elab/libraries.sh work "$s/main" "${libs[@]}" >"$s/dirs" || fail "the committed libraries the transpiled tree reaches"
+mapfile -t dirs <"$s/dirs"
+((${#dirs[@]})) || fail "the transpiled tree reaches no committed library"
+echo "transpiler: $(grep -c '^file ' "$s/report.txt") files, on the committed libraries of ${dirs[*]}; $(grep -c . "$s/names.txt") declarations in the closure"
 
 # The exporter fix: an environment whose proof unfolds another def of the same name
 code=0
@@ -151,7 +134,7 @@ images() {
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	cp -a "$s/main" "$d"
 	if [[ -n $CACHE ]]; then
-		bash ya-elab/cache.sh prepare "$lisp" "$d" "$CACHE" "$d/new" base hello -- "$@" >"$d/cache.out"
+		bash ya-elab/cache.sh prepare "$lisp" "$d" "$CACHE" "$d/new" "${dirs[@]}" hello -- "$@" >"$d/cache.out"
 		opts=(--cache "$d/new")
 	fi
 	(cd "$d" && "${pre[@]}" "$lisp" hello-images.scm check "${opts[@]}" "$@") || code=$?
@@ -171,8 +154,8 @@ summary=$(grep "theorems elaborated" "$s/images.out" |
 echo "images.mmu: as ya-elab/hello/mmu.sha256 pins it"
 
 # The verdict .mm0: M-hello.1's images.mm0 joined, its primitives the allowed ones
-# joined in the run directory: mm0-rs join names each file by its path from there
-(cd "$s" && "$rs" join stage/M-hello.1/compose/images.mm0 joined.mm0)
+# joined from the run directory: each file named by its path from there
+"$lisp" ya-elab/mm0-join.scm "$stage/M-hello.1/compose/images.mm0" "$s/joined.mm0" "$s" || fail "verdict: the .mm0 join failed"
 # pinned: the .mm0 files of the verdict as staged and the joined result (hello/verdict.sha256)
 cp "$stage"/M-hello.1/compose/{images,helloVals,twoVals}.mm0 "$s/"
 (cd "$s" && sha256sum --quiet -c "$OLDPWD/ya-elab/hello/verdict.sha256") || fail "verdict: the .mm0 files differ from ya-elab/hello/verdict.sha256"

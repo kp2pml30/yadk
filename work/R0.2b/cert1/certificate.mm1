@@ -1,8 +1,0 @@
-import "../word/ordinal/generic/lift.mm1";
-theorem sameRep (x y: set) (A: class): $ x = A -> y = A -> x =s y $ = (fresh '(exp @ Lsyl (bi1i mSetEq) @ !! iald i @ bitr4d (Lsyl (!! eal i) anl) (Lsyl (!! eal i) anr)));
-theorem argPL (a b n v: set): $ a =s b -> (zPlus a n v <-> zPlus b n v) $ = (fresh 'foldInit);
-theorem argPM (a b n v: set): $ a =s b -> (zPlus n a v <-> zPlus n b v) $ = (fresh 'foldL);
-theorem argPR (a b n v: set): $ a =s b -> (zPlus n v a <-> zPlus n v b) $ = (fresh 'foldR);
-theorem agreeP (G: wff) (a b c x y z: set) (h: $ G -> zPlus a b c $) (l: $ G -> a =s x $) (m: $ G -> b =s y $) (r: $ G -> c =s z $): $ G -> zPlus x y z $ = (fresh '(mpbid (bitrd (bitrd (Lsyl argPL l) (Lsyl argPM m)) (Lsyl argPR r)) h));
-theorem transferP (a x y z: set) (A B C: class): $ ((x = A /\ y = B /\ z = C) /\ a = A) -> runP a B C -> zPlus x y z $ = (fresh '(Lcom12 @ !! eex b @ !! eex c @ exp @ agreeP anlr (sylc sameRep anrr (Lsyl an3l anr)) (sylc sameRep an3l (Lsyl anllr anr)) (sylc sameRep anllr (Lsyl anlr anr))));
-theorem relateP (x y z: set) (A B C: class): $ liftPlus A B C -> (x = A /\ y = B /\ z = C) -> zPlus x y z $ = (fresh '(!! eex a @ exp @ Lmpd anlr (Lsyl transferP (iand anr anll))));

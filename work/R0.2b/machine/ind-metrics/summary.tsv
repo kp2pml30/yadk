@@ -1,5 +1,0 @@
-case	bytes	compile_median_ms	compile_max_KiB	check_median_ms	check_max_KiB
-existential	94093	37.4128	26320	1.2468	1884
-every-fuel	102160	39.7708	29460	1.3462	1892
-direct	104017	39.9556	30040	1.1848	1896
-from-induction	112166	45.2284	33236	1.2166	1904

@@ -6,7 +6,7 @@
 	(import (owl toplevel) (mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 print))
 	(export
 		empty-cache load-file load-bytes print-file
-		normalize-path resolve-import)
+		normalize-path resolve-import directory-of split-path)
 	(begin
 		(define empty-cache empty)
 

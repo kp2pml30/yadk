@@ -1,5 +1,0 @@
-import "pack16.mm0";
-theorem pack16_replay {k x a: set} (V N: class) (s h: set)
-  (h0: $ wLawNum V N cz $) (h1: $ wLawNum V N c1 $) (hp: $ word_packPair16 V N $) (h2: $ word_indices2 V N $)
-  (ht: $ wLawAddT V N $) (hl: $ wLawLtW V N $) (hw: $ wLawAddW V N $) (hi: $ word_addInverse V N $):
-  $ wNum V N c2 k -> wW V N a -> state_readable V N s h a k -> E. x state_loadV V N c16 s h a k x $;
