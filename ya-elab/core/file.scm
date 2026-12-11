@@ -25,7 +25,7 @@
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
 		(core error) (core context) (core conv) (core tactic) (core replay) (core mm1) (core text) (out mmu)
-		(only (ya sys) sys-export-keys) (only (ya cache) make-cache cache-key cache-lookup cache-store)
+		(only (ya sys) sys-export-keys) (only (ya cache) make-cache cache-lookup cache-store) (core cache)
 		(only (ya fasl) fasl-encode fasl-decode-or) (only (ya hash) blake3 hash32 image-hash) (only (ya par) par-dag par-jobs))
 	(export
 		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen generate
@@ -1011,13 +1011,7 @@
 			(lets ((original (unit-table decls))
 					(cache (and (opt run 'cache) (make-cache (sys-fs sys) (opt run 'cache))))
 					(options (map (λ (k) (opt run k)) '(store fuel param)))
-					(keys (ff-fold (λ (memo i u)
-						(let visit ((memo memo) (i i))
-							(if (get memo i #f) memo
-								(lets ((u (get original i #f)) (ds (unit-imports u)) (memo (fold visit memo ds))
-										(ds (map (λ (j) (get memo j 'unknown)) ds)))
-									(put memo i (if (and cache (cadr u) (unit-eligible? u) (all string? ds))
-										(cache-key "elab/unit" 1 (list options (car u) (cadr u) ds)) 'unknown)))))) empty original))
+					(keys (if cache (unit-keys (sys-fs sys) (opt run 'base) original unit-imports options) empty))
 					(hits (ff-fold (λ (ff i key)
 						(let ((v (and (string? key) (cache-lookup cache key #f))))
 							(if (and (pair? v) (list? (car v)) (all bytevector? (car v)) (list? (cdr v)) (all cached-step? (cdr v)))
@@ -1062,6 +1056,8 @@
 									(if (string? key) (cache-store cache key (cons (cadr r) steps)))
 									(put ff i (list 'par (car (get table i #f)) #f "" (list (cadr r) steps (caddr r) (cadddr r))))))))
 						(ff-map (λ (i v) (list 'cached (car (get table i #f)) #f "" v)) hits) (zip cons js rs))))
+				(if (opt run 'cache-trace)
+					(ff-fold (λ (_ i key) (write-stdout sys (msg "cache-unit " (car (get original i #f)) " " key " " (if (get hits i #f) "hit" "miss") "\n"))) #t keys))
 				(if cache (let ((nh (length (ff->list hits)))) (write-stdout sys (msg "cache: " nh " hits, " (- n nh) " misses\n"))))
 				(let loop ((ds decls) (stack '()) (k 0) (placed empty) (out '()))
 					(if (null? ds) (reverse out)
@@ -1103,6 +1099,7 @@
 				(let loop ((as (cdr args)) (run (list->ff (list (cons 'store 'c) (cons 'errors 'line)))))
 					(cond
 						((null? as) run)
+						((equal? (car as) "--cache-trace") (loop (cdr as) (put run 'cache-trace #t)))
 						((equal? (car as) "--steps") (loop (cdr as) (put run 'steps #t)))
 						((equal? (car as) "--profile") (loop (cdr as) (put run 'profile #t)))
 						((null? (cdr as)) usage)
@@ -1285,7 +1282,8 @@
 								(text (or (read-file-string (sys-fs sys) file) ""))
 								(run (put run 'base (or (opt run 'base) (directory-of file))))
 								(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
-								(memo (and (not (opt run 'only)) (not (opt run 'variants)) (opt run 'cache)))
+								(memo (and (not (opt run 'only)) (not (opt run 'variants)) (not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)) (opt run 'cache)))
+								(run (put run 'cache memo))
 								(flat loaded (load-mm0 (sys-fs sys) memo mm0-path))
 								(decls origin (file-decls f (if memo (list->ff (sys-export-keys sys 'F)) empty)))
 								(run (pipe run
