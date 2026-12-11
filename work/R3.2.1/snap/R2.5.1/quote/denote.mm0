@@ -1,5 +1,0 @@
-import "progress.mm0";
---| One unrestricted-host step of the quoted semantics is R2.3.2-hello's returning write
-theorem quote_srcWrite {t r l e x: set} (s h a n tr: set) (B: class) (K: wff t):
-  $ E. t (E. r E. l E. e (sys_write1 s h a n s B r l e /\ e ec. quote_anyHost /\ zOp e t tr) /\ K) <->
-    E. r E. l src_write s h a n tr B r l x t K $;

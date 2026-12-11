@@ -1,9 +1,0 @@
-import "../host/admit.mm1";
-
-theorem hdrOneEq: $ ms mz = u1 $ = '(Tsuceq (Teqcom (Tadd01 pZeroNat)));
-theorem hdrLt01: $ paLT mz u1 $ = '(gLt pZeroNat (Teqtr (Tadd02 (pSuccNat pZeroNat)) hdrOneEq));
-theorem hdrLt12: $ paLT u1 u2 $ = '(gLt pZeroNat (Teqtr (Tadd02 (pSuccNat (gd1 pZeroNat))) (Teqtr (Tsucb1 pZeroNat) (Tb0eq hdrOneEq))));
-theorem hdrFits (n:set): $ n = u2 -> sys_fits n $ = '(mpbiri sys_fits2 @ aneqd bNatCong word_ltCongL);
-theorem hdrBelow (n:set): $ (finiteNat n /\ n = u2) -> word_below word_mod64 n $ =
-  '(iand anl (Lsyl sys_fitsWord (Lsyl hdrFits anr)));
-theorem hdrPositiveShort (n:set): $ n = u2 -> paLT u1 n $ = '(mpbiri hdrLt12 ordLtCongR);

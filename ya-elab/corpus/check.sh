@@ -114,10 +114,7 @@ stage() {
 	local t=$1 w=$2 out=$4
 	case $3 in
 	none) out=$w ;;
-	snapshot) (cd "$w/$t" && python3 -I snapshot.py "$out" >/dev/null) || return 1 ;;
-	snapshot-r331) (cd "$w/$t" && python3 -I snapshot.py r331 "$out" >/dev/null) || return 1 ;;
 	stage) (cd "$w/$t" && python3 -I -B stage.py >/dev/null) && out=$w || return 1 ;;
-	stage-verify) (cd "$w/$t" && python3 -I -B stage.py --verify >/dev/null) && out=$w || return 1 ;;
 	stage-dir) (cd "$w/$t" && rm -rf stage && python3 -I -B stage.py stage >/dev/null) && out=$w || return 1 ;;
 	stage-out)
 		(cd "$w/$t" && python3 -I stage.py "$out" >/dev/null) || return 1
@@ -139,9 +136,24 @@ externs() {
 		[[ $(basename "$dir") != R0.2c ]] || base=R0.2c
 		! python3 -I -B $d/base.py "$dir" "work/$base" || printf -- '--committed\n%s\n%s\n' "$dir" "$base"
 	done < <(find "$1" -type d \( -name R0.2b -o -name R0.2c -o -name lib \) | sort)
+	# a copy whose imports reach a directory that is no copy (a task's variant of it) stays
+	# transpiled: its committed libraries would import the original's units next to the variant's
+	local -A copy=() reach=()
 	for x in "${committed[@]}"; do
-		[[ $x == R0.2[bc] || $x == "${2:-}" || ! -d $1/$x ]] || ! python3 -I -B $d/base.py "$1/$x" "work/$x" ||
-			printf -- '--committed\n%s\n%s\n' "$1/$x" "$x"
+		[[ $x == R0.2[bc] || $x == "${2:-}" || ! -d $1/$x ]] ||
+			! reach[$x]=$(python3 -I -B $d/base.py --reach "$1/$x" "work/$x") || copy[$x]=1
+	done
+	local changed=1 y
+	while ((changed)); do
+		changed=0
+		for x in "${!copy[@]}"; do
+			for y in ${reach[$x]}; do
+				[[ $y == R0.2[bc] || -n ${copy[$y]:-} ]] || { unset "copy[$x]" && changed=1 && break; }
+			done
+		done
+	done
+	for x in "${committed[@]}"; do
+		[[ -z ${copy[$x]:-} ]] || printf -- '--committed\n%s\n%s\n' "$1/$x" "$x"
 	done
 }
 # control: a copy of R0.2c one level deeper, whose imports out of it name other files, is not the base

@@ -19,11 +19,8 @@ Brief: `.local/roadmap/tasks/R3.2.1.md`. Work dir `.local/work/R3.2.1/`
 
 ## Staging
 
-`stage.py OUT` builds one tree: R2.3.2-hello's closure rule (R1.1.1's yair copy redirected to R2.3.2/yair, sum adapter
-in R1.1.1/model) plus R2.1.1, R3.3.1, R2.5.1 (from the read-only snapshot `snap/R2.5.1`, taken after R2.5.1b landed).
-Pins: `stage.sha256` (`--snap --pin` to refresh). The target side compiles unchanged on the patched R1.1.1 (checked)
-
-Dev: `./mc.sh <module>` compiles `lower/<module>.mm1` with `-W` in a private copy of `build/stage`
+R2.3.2-hello's world (R1.1.1 on R2.3.2's yair): R2.5.1 is work/'s, and `stage/` holds R2.1.1's slice and R3.3.1's
+writer closures with their imports repointed to it and to R2.5.1's stage, files of R3.2.1's own
 
 ## Host responses
 
@@ -48,4 +45,4 @@ final statement
 | `complete.mm1` | `lw_every` | proved |
 | `size.mm1` | size in source terms (`lw_okIff`), `lw_helloOk`, `lw_swapOk` | proved |
 
-All modules proved; `bash check.sh` ends `OK` (log `build/check.log`). Report `../../roadmap/reports/R3.2.1.md`. `wip/` holds agent scratch copies only
+All modules proved. Source: the committed `.scm` files, transpiled once from the `.mm1` at `970aedb02225`. Gate: the corpus gate (task R3.2.1). Report `../../roadmap/reports/R3.2.1.md`. `wip/` holds agent scratch copies only
