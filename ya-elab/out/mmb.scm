@@ -14,24 +14,43 @@
 		(define (msg . parts)
 			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
 
-		# --Bytes, as reversed lists
+		# --Bytes. A field is a small bytevector of its own; a rope is (), a bytevector or (ROPE . ROPE),
+		# in order, and becomes 1 bytevector where it is complete: a statement, a table entry
 
-		# k bytes of n, little-endian
-		(define (le n k out) (if (= k 0) out (le (>> n 8) (- k 1) (cons (band n 255) out))))
+		(define (rope a b) (cond ((null? a) b) ((null? b) a) (else (cons a b))))
+
+		# the bytevectors of r in order, before tail; ropes grow to the right, so the left spine is a loop
+		(define (rope-chunks r tail)
+			(cond
+				((pair? r) (rope-chunks (car r) (rope-chunks (cdr r) tail)))
+				((null? r) tail)
+				(else (cons r tail))))
+
+		(define (rope-length r) (fold (λ (n bv) (+ n (bytevector-length bv))) 0 (rope-chunks r '())))
+
+		(define (rope-bytes r) (bytevector-concatenate (rope-chunks r '())))
+
+		(define (byte n k) (band (>> n (* 8 k)) 255))
+
+		(define (u16 n) (bytevector (byte n 0) (byte n 1)))
+
+		(define (u32 n) (bytevector (byte n 0) (byte n 1) (byte n 2) (byte n 3)))
+
+		(define (u64 n) (bytevector (byte n 0) (byte n 1) (byte n 2) (byte n 3) (byte n 4) (byte n 5) (byte n 6) (byte n 7)))
 
 		# a (cmd, data) pair
-		(define (cmd c data out)
+		(define (cmd c data)
 			(cond
-				((= data 0) (cons c out))
-				((< data 256) (cons data (cons (bior c #x40) out)))
-				((< data 65536) (le data 2 (cons (bior c #x80) out)))
-				(else (le data 4 (cons (bior c #xC0) out)))))
-
-		(define (bytes out) (list->bytevector (reverse out)))
+				((= data 0) (bytevector c))
+				((< data 256) (bytevector (bior c #x40) data))
+				((< data 65536) (bytevector (bior c #x80) (byte data 0) (byte data 1)))
+				(else (bytevector (bior c #xC0) (byte data 0) (byte data 1) (byte data 2) (byte data 3)))))
 
 		(define (padding pos) (band (- 8 (band pos 7)) 7))
 
-		(define (zeros k) (le 0 k '()))
+		(define zero8 (bytevector 0 0 0 0 0 0 0 0))
+
+		(define (zeros k) (bytevector-copy zero8 0 k))
 
 		(define stmt-sort #x04)
 		(define stmt-term #x05)
@@ -59,18 +78,23 @@
 		(define unify-dummy #x33)
 		(define unify-hyp #x36)
 
-		# a statement and its proof stream: data is the length of all of it
+		# a statement and its proof stream, a rope: data is the length of all of it
 		(define (stmt c proof)
-			(let ((n (length proof)))
-				(bytes
-					(append proof
+			(let ((n (rope-length proof)))
+				(rope-bytes
+					(rope
 						(cond
-							((< (+ n 2) 256) (list (+ n 2) (bior c #x40)))
-							((< (+ n 3) 65536) (le (+ n 3) 2 (list (bior c #x80))))
-							(else (le (+ n 5) 4 (list (bior c #xC0)))))))))
+							((< (+ n 2) 256) (bytevector (bior c #x40) (+ n 2)))
+							((< (+ n 3) 65536) (bytevector (bior c #x80) (byte (+ n 3) 0) (byte (+ n 3) 1)))
+							(else (let ((m (+ n 5))) (bytevector (bior c #xC0) (byte m 0) (byte m 1) (byte m 2) (byte m 3)))))
+						proof))))
 
 		# a binder type: 55 bits of dependencies, the sort, whether bound
-		(define (arg bound? sort deps out) (cons (bior (if bound? #x80 0) sort) (le deps 7 out)))
+		(define (arg bound? sort deps)
+			(bytevector (byte deps 0) (byte deps 1) (byte deps 2) (byte deps 3) (byte deps 4) (byte deps 5) (byte deps 6)
+				(bior (if bound? #x80 0) sort)))
+
+		(define end-byte (bytevector 0))
 
 		(define max-bound (<< 1 55))
 
@@ -94,16 +118,16 @@
 		(define (deps-bits cx deps bits)
 			(fold (λ (acc d) (bior acc (or (get bits d #f) (fail cx "not a bound variable: " d)))) 0 deps))
 
-		# the binder types of args, and bound name → its dependency bit
-		(define (binders cx args out)
-			(let loop ((bs args) (bit 1) (bits empty) (out out))
+		# the binder types of args as a rope, and bound name → its dependency bit
+		(define (binders cx args)
+			(let loop ((bs args) (bit 1) (bits empty) (out '()))
 				(if (null? bs)
 					(values out bits)
 					(let* ((b (car bs)) (s (sort-id cx (binder-sort b))))
 						(cond
-							((not (eq? (binder-kind b) 'bound)) (loop (cdr bs) bit bits (arg #f s (deps-bits cx (binder-deps b) bits) out)))
+							((not (eq? (binder-kind b) 'bound)) (loop (cdr bs) bit bits (rope out (arg #f s (deps-bits cx (binder-deps b) bits)))))
 							((= bit max-bound) (fail cx "more than 55 bound variables"))
-							(else (loop (cdr bs) (* bit 2) (put bits (binder-name b) bit) (arg #t s bit out))))))))
+							(else (loop (cdr bs) (* bit 2) (put bits (binder-name b) bit) (rope out (arg #t s bit)))))))))
 
 		# variable name → index; _ names none
 		(define (var-index args)
@@ -248,12 +272,12 @@
 								(lets ((kids de (add-all as-conv de kids))) (add de (cons 'cong (cons (car t) kids))))
 								(add de (cons 'term (cons (car t) kids)))))))))
 
-		# --Writing. A writer is (SLOTS NEXT OUT DUMMIES): node id → heap slot, the next slot, the bytes
-		# reversed, the names of the dummies made in order, reversed
+		# --Writing. A writer is (SLOTS NEXT OUT DUMMIES): node id → heap slot, the next slot, the rope
+		# written, the names of the dummies made in order, reversed
 
 		(define (writer nargs) (list (fold (λ (m i) (put m i i)) empty (iota 0 1 nargs)) nargs '() '()))
 
-		(define (w-cmd w c data) (list (car w) (cadr w) (cmd c data (caddr w)) (cadddr w)))
+		(define (w-cmd w c data) (list (car w) (cadr w) (rope (caddr w) (cmd c data)) (cadddr w)))
 
 		(define (w-slot w id) (get (car w) id #f))
 
@@ -351,23 +375,23 @@
 
 		(define (term-decl cx d vis)
 			(lets ((args (caddr d)) (nargs (length args)) (ret (cadddr d))
-					(out bits (binders cx args '()))
-					(out (arg #f (sort-id cx (car ret)) (deps-bits cx (cadr ret) bits) out))
+					(out bits (binders cx args))
+					(out (rope out (arg #f (sort-id cx (car ret)) (deps-bits cx (cadr ret) bits))))
 					(names (map binder-name args)))
-				(define (entry out def?) (list nargs (bior (sort-id cx (car ret)) (if def? #x80 0)) (bytes out)))
+				(define (entry data def?) (list nargs (bior (sort-id cx (car ret)) (if def? #x80 0)) (rope-bytes data)))
 				(if (eq? (decl-kind d) 'term)
 					(list 'term (entry out #f) (stmt stmt-term '()) (list (decl-name d) names))
 					(lets ((value de (expr cx (var-index args) (dummy-sorts cx (list-ref d 4)) (dedup nargs) (list-ref d 5)))
 							(u (unify de (writer nargs) value))
 							(w (write de empty (writer nargs) value)))
-						(list 'term (entry (cons 0 (append (caddr u) out)) #t)
-							(stmt (bior stmt-term (if (eq? vis 'local) stmt-local 0)) (cons 0 (caddr w)))
+						(list 'term (entry (rope (rope out (caddr u)) end-byte) #t)
+							(stmt (bior stmt-term (if (eq? vis 'local) stmt-local 0)) (rope (caddr w) end-byte))
 							(list (decl-name d) (append names (reverse (cadddr w)))))))))
 
 		# an axiom, or a theorem and its proof's (DUMMIES PROOF) as pf
 		(define (thm-decl cx d vis pf)
 			(lets ((args (caddr d)) (hyps (cadddr d)) (nargs (length args)) (vars (var-index args))
-					(out _ (binders cx args '()))
+					(out _ (binders cx args))
 					(hs de (add-all (λ (de h) (expr cx vars empty de (cadr h))) (dedup nargs) hyps))
 					(concl de (expr cx vars empty de (list-ref d 4)))
 					(u (fold (λ (w h) (unify de (w-cmd w unify-hyp 0) h)) (unify de (writer nargs) concl) (reverse hs)))
@@ -386,8 +410,8 @@
 								(caddr (write pde slots w root)))
 							(lets ((w _ (write-hyps de (writer nargs) hs)))
 								(caddr (write de empty w concl))))))
-				(list 'thm (list nargs 0 (bytes (cons 0 (append (caddr u) out))))
-					(stmt (cond ((not pf) stmt-axiom) ((eq? vis 'local) (bior stmt-thm stmt-local)) (else stmt-thm)) (cons 0 body))
+				(list 'thm (list nargs 0 (rope-bytes (rope (rope out (caddr u)) end-byte)))
+					(stmt (cond ((not pf) stmt-axiom) ((eq? vis 'local) (bior stmt-thm stmt-local)) (else stmt-thm)) (rope body end-byte))
 					(list (decl-name d) (map binder-name args) (map car hyps))
 					(list de concl))))
 
@@ -395,19 +419,19 @@
 
 		(define (concat xss) (foldr append '() xss))
 
-		(define (u64s xs out) (fold (λ (out x) (le x 8 out)) out xs))
+		(define (u64s xs out) (fold (λ (out x) (rope out (u64 x))) out xs))
 
-		(define (ascii s) (map char->integer (string->list s)))
+		(define (ascii s) (list->bytevector (map char->integer (string->list s))))
 
-		# each name once from pos, NUL-terminated: (values OUT name → position POS)
+		# each name once from pos, NUL-terminated, onto the rope out: (values OUT name → position POS)
 		(define (strings names pos out)
 			(let loop ((ns names) (pos pos) (out out) (at empty))
 				(cond
 					((null? ns) (values out at pos))
 					((get at (car ns) #f) (loop (cdr ns) pos out at))
 					(else
-						(let ((bs (string->bytes (symbol->string (car ns)))))
-							(loop (cdr ns) (+ pos (length bs) 1) (cons 0 (append (reverse bs) out)) (put at (car ns) pos)))))))
+						(let ((bs (list->bytevector (string->bytes (symbol->string (car ns))))))
+							(loop (cdr ns) (+ pos (bytevector-length bs) 1) (rope (rope out bs) end-byte) (put at (car ns) pos)))))))
 
 		# The index from pos, after the proof stream: the Name, VarN and HypN tables and their
 		# strings. decls are (DECL . STATEMENT-POSITION): (values P-INDEX OUT)
@@ -416,7 +440,7 @@
 					(names (λ (xs) (map (λ (x) (list-ref (car x) 3)) xs)))
 					(all (append (of 'sort) (of 'term) (of 'thm)))
 					(out at pos (strings (append (map car (names all)) (concat (concat (map cdr (names all))))) pos '()))
-					(out (le 0 (padding pos) out))
+					(out (rope out (zeros (padding pos))))
 					(pos (+ pos (padding pos)))
 					# the str_lists: each term's and theorem's variables, then each theorem's hypotheses
 					(lists (append (map cadr (names (of 'term))) (map cadr (names (of 'thm))) (map caddr (names (of 'thm)))))
@@ -424,30 +448,35 @@
 						(let loop ((ls lists) (out out) (ptrs '()) (pos pos))
 							(if (null? ls)
 								(values out (reverse ptrs) pos)
-								(loop (cdr ls) (u64s (map (λ (x) (get at x #f)) (car ls)) (le (length (car ls)) 8 out))
+								(loop (cdr ls) (u64s (map (λ (x) (get at x #f)) (car ls)) (rope out (u64 (length (car ls)))))
 									(cons pos ptrs) (+ pos (* 8 (+ 1 (length (car ls)))))))))
 					(p-names pos)
-					(out (fold (λ (out x) (le (get at (car (list-ref (car x) 3)) #f) 8 (le (cdr x) 8 out))) out all))
+					(out (u64s (concat (map (λ (x) (list (cdr x) (get at (car (list-ref (car x) 3)) #f))) all)) out))
 					(p-vars (+ p-names (* 16 (length all))))
 					(nvars (+ (length (of 'term)) (length (of 'thm))))
 					(out (u64s ptrs out))
 					(p-hyps (+ p-vars (* 8 nvars)))
 					(p-index (+ p-hyps (* 8 (length (of 'thm))))))
 				(values p-index
-					(fold (λ (out e) (le (cdr e) 8 (le 0 4 (append (reverse (ascii (car e))) out))))
-						(le 3 8 out)
+					(fold (λ (out e) (rope (rope (rope out (ascii (car e))) (u32 0)) (u64 (cdr e))))
+						(rope out (u64 3))
 						(list (cons "Name" p-names) (cons "VarN" p-vars) (cons "HypN" p-hyps))))))
 
-		# the table entries from pos: (values OUT entries' data positions POS), each data 8-aligned
+		# the table entries from pos: (values (BYTEVECTOR ...) entries' data positions POS), each data
+		# 8-aligned
 		(define (table entries pos)
 			(let loop ((es entries) (pos pos) (out '()) (ps '()))
 				(if (null? es)
 					(values (reverse out) (reverse ps) pos)
 					(lets ((data (caddr (car es))) (k (padding pos)))
-						(loop (cdr es) (+ pos k (bytevector-length data)) (cons data (cons (bytes (zeros k)) out)) (cons (+ pos k) ps))))))
+						(loop (cdr es) (+ pos k (bytevector-length data)) (cons data (cons (zeros k) out)) (cons (+ pos k) ps))))))
 
 		(define (header nsorts nterms nthms p-terms p-thms p-proof p-index)
-			(le p-index 8 (le 0 4 (le p-proof 4 (le p-thms 4 (le p-terms 4 (le nthms 4 (le nterms 4 (list 0 0 nsorts 1 66 48 77 77)))))))))
+			(fold rope (bytevector 77 77 48 66 1 nsorts 0 0)
+				(list (u32 nterms) (u32 nthms) (u32 p-terms) (u32 p-thms) (u32 p-proof) (u32 0) (u64 p-index))))
+
+		# a table entry: NARGS, the term's sort byte or 0, the data's position
+		(define (entry-header nargs b p) (bytevector (byte nargs 0) (byte nargs 1) b 0 (byte p 0) (byte p 1) (byte p 2) (byte p 3)))
 
 		(define (assemble decls strip?)
 			(lets ((of (λ (kind) (filter (λ (x) (eq? (car x) kind)) decls)))
@@ -460,20 +489,20 @@
 							(if (null? ds)
 								(values (reverse ps) pos)
 								(loop (cdr ds) (+ pos (bytevector-length (caddr (car ds)))) (cons pos ps)))))
-					(p-index tail (if strip? (values 0 (zeros 4)) (index (zip cons decls stmt-ps) (+ end 1)))))
+					(p-index tail (if strip? (values 0 (zeros 4)) (index (zip cons decls stmt-ps) (+ end 1))))
+					(headers (λ (xs ps) (rope-bytes (fold rope '() (zip (λ (x p) (entry-header (car x) (cadr x) p)) (map cadr xs) ps))))))
 				(append
 					(list
-						(bytes
-							(append (zeros (padding (+ 40 (length sorts))))
-								(reverse (map cadr sorts))
-								(header (length sorts) (length terms) (length thms) p-terms p-thms p-proof p-index)))
-						(bytes (fold (λ (out x) (le (cdr x) 4 (cons 0 (cons (cadr (car x)) (le (car (car x)) 2 out))))) '() (zip cons (map cadr terms) term-ps))))
+						(rope-bytes
+							(rope (rope (header (length sorts) (length terms) (length thms) p-terms p-thms p-proof p-index)
+									(list->bytevector (map cadr sorts)))
+								(zeros (padding (+ 40 (length sorts))))))
+						(headers terms term-ps))
 					term-data
-					(list (bytes (zeros (padding pos)))
-						(bytes (fold (λ (out x) (le (cdr x) 4 (le 0 2 (le (car (car x)) 2 out)))) '() (zip cons (map cadr thms) thm-ps))))
+					(list (zeros (padding pos)) (headers thms thm-ps))
 					thm-data
 					(map caddr decls)
-					(list (bytes (cons 0 '())) (bytes tail)))))
+					(list (rope-bytes (rope end-byte tail))))))
 
 		# the MMB of items read from MMU, without the index when strip?: (values (BYTEVECTOR ...) atoms)
 		# or (values message atoms)
