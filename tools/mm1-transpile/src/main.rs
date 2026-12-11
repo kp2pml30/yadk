@@ -181,7 +181,9 @@ impl Args {
     /// the original of a copy p, by its innermost --canon entry
     fn original(&self, p: &Path) -> Option<PathBuf> {
         let (copy, original) = self.canon.iter().filter(|(c, _)| p.starts_with(c)).max_by_key(|(c, _)| c.components().count())?;
-        Some(original.join(p.strip_prefix(copy).expect("a prefix")))
+        let rest = p.strip_prefix(copy).expect("a prefix");
+        // a file entry: joining the empty rest would add a trailing slash
+        Some(if rest.as_os_str().is_empty() { original.clone() } else { original.join(rest) })
     }
 
     /// the innermost --extern directory holding p (or its original), else the own directory, else a
