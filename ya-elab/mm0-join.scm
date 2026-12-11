@@ -1,50 +1,67 @@
 # A .mm0 and the files it imports as 1 file, byte for byte as `mm0-rs join` writes it run from the
 # directory of IN: each file once, where it is first imported, its imports replaced by those files,
-# after a banner naming it from that directory; a header lists the files in the order they end.
-# Paths are lexical: IN must be absolute, and no file of the closure may be reached through a
+# after a banner naming it from that directory; a header lists the files in the order they end. As
+# mm0-rs, an import may carry modifiers (pure import ...) and nothing after exit; is joined; an
+# import with a doc comment, which mm0-rs leaves as it is, is refused. Paths are lexical, where
+# mm0-rs resolves symbolic links: IN must be absolute, and no `..` of an import may leave a
 # symbolic link
 #   ya-lisp ya-elab/mm0-join.scm IN.mm0 OUT.mm0
 
-(import (mm0 lex) (only (mm0 load) normalize-path resolve-import))
+(import (mm0 lex) (only (mm0 load) normalize-path resolve-import directory-of split-path))
 
-(define (split-path s)
-	(let loop ((cs (string->list s)) (cur '()) (out '()))
-		(cond
-			((null? cs) (reverse (if (null? cur) out (cons (list->string (reverse cur)) out))))
-			((eq? (car cs) #\/) (loop (cdr cs) '() (if (null? cur) out (cons (list->string (reverse cur)) out))))
-			(else (loop (cdr cs) (cons (car cs) cur) out)))))
+(define (parts path) (filter (λ (p) (not (equal? p ""))) (split-path path)))
 
 (define (join-parts ps) (if (null? ps) "" (fold (λ (acc p) (string-append acc "/" p)) (car ps) (cdr ps))))
 
 # path from the absolute directory dir, as Rust's pathdiff gives it
 (define (relative path dir)
-	(let loop ((p (split-path path)) (d (split-path dir)))
+	(let loop ((p (parts path)) (d (parts dir)))
 		(if (and (pair? p) (pair? d) (equal? (car p) (car d)))
 			(loop (cdr p) (cdr d))
 			(join-parts (append (map (λ (_) "..") d) p)))))
 
-(define (base-name path) (last (split-path path) path))
-
-(define (directory-of path) (string-append "/" (join-parts (reverse (cdr (reverse (split-path path)))))))
+(define (base-name path) (last (parts path) path))
 
 (define (utf8 s) (list->bytevector (string->bytes s)))
 
-# the imports of bv as (START END TARGET), START..END the statement `import "TARGET";`; every
-# statement ends with ;, so one starts at the first token and after each ;
+(define modifiers '(pure strict provable free))
+
+# whether bytes i..j of bv hold a line starting with --|, a doc comment
+(define (doc-comment? bv i j)
+	(let loop ((i i) (line-start #t))
+		(cond
+			((>= (+ i 2) j) #f)
+			((and line-start (eq? (bytevector-u8-ref bv i) 32)) (loop (+ i 1) #t))
+			((and line-start (eq? (bytevector-u8-ref bv i) 45) (eq? (bytevector-u8-ref bv (+ i 1)) 45) (eq? (bytevector-u8-ref bv (+ i 2)) 124)) #t)
+			(else (loop (+ i 1) (eq? (bytevector-u8-ref bv i) 10))))))
+
+# the imports of bv as (START END TARGET), START..END the statement `MODIFIER... import "TARGET";`,
+# up to exit; or an error; every statement ends with ;, so one starts at the first token and after
+# each ;, PREV the end of the statement before
 (define (imports bv)
+	(define (semi? t) (and (eq? (tok-kind t) 'sym) (eq? (tok-value t) 59)))
+	(define (id? t x) (and (eq? (tok-kind t) 'id) (eq? (tok-value t) x)))
 	(lets ((toks _ (lex bv empty-atoms)))
-		(let loop ((ts toks) (start? #t) (out '()))
+		(let loop ((ts toks) (start? #t) (mods #f) (prev 0) (out '()))
 			(let ((t (car ts)))
-				(case (tok-kind t)
-					((eof) (reverse out))
-					((bad) (tok-value t))
-					(else
-						(if (and start? (eq? (tok-kind t) 'id) (eq? (tok-value t) 'import))
-							(let* ((s (cadr ts)) (semi (if (eq? (tok-kind s) 'eof) s (caddr ts))))
-								(if (and (eq? (tok-kind s) 'str) (eq? (tok-kind semi) 'sym) (eq? (tok-value semi) 59))
-									(loop (cdddr ts) #t (cons (list (tok-offset t) (+ (tok-offset semi) 1) (tok-value s)) out))
-									(string-append "a malformed import at byte " (number->string (tok-offset t)))))
-							(loop (cdr ts) (and (eq? (tok-kind t) 'sym) (eq? (tok-value t) 59)) out))))))))
+				(cond
+					((eq? (tok-kind t) 'eof) (reverse out))
+					((eq? (tok-kind t) 'bad) (tok-value t))
+					((and start? (eq? (tok-kind t) 'id) (memq (tok-value t) modifiers))
+						(loop (cdr ts) #t (or mods (tok-offset t)) prev out))
+					((and start? (not mods) (id? t 'exit) (semi? (cadr ts))) (reverse out))
+					((and start? (id? t 'import))
+						(lets ((s (cadr ts)) (semi (if (eq? (tok-kind s) 'eof) s (caddr ts))) (at (or mods (tok-offset t))))
+							(cond
+								((not (and (eq? (tok-kind s) 'str) (semi? semi)))
+									(string-append "a malformed import at byte " (number->string at)))
+								((doc-comment? bv prev at)
+									(string-append "an import with a doc comment at byte " (number->string at) ", which mm0-rs does not join"))
+								(else
+									(let ((end (+ (tok-offset semi) 1)))
+										(loop (cdddr ts) #t #f end (cons (list at end (tok-value s)) out)))))))
+					((semi? t) (loop (cdr ts) #t #f (+ (tok-offset t) 1) out))
+					(else (loop (cdr ts) #f #f prev out)))))))
 
 # path written, its imports first: (values CHUNKS DONE SEEN) | (values ERROR _ _), CHUNKS and DONE
 # reversed, SEEN the files imported so far, stack the files being written
