@@ -151,6 +151,12 @@ code=0
 [[ $code == 1 ]] && grep -q 'a ref held in a value, which MM1 reads through here: not mapped' "$s/held.err" ||
 	fail "effects: held.mm1: exit $code" "$(<"$s/held.err")"
 echo "effects: held.mm1, a ref a parameter holds given to null?, refused"
+(cd $r/effects && "$rs" compile -q truth.mm1 >"$s/truth.rs" 2>&1) || fail "effects: mm0-rs rejects truth.mm1:" "$(tail -3 "$s/truth.rs")"
+code=0
+(prove "$s/truth" $r/effects truth) 2>"$s/truth.err" || code=$?
+[[ $code == 1 ]] && grep -q 'a ref held in a value, tested, which MM1 reads through: not mapped' "$s/truth.err" ||
+	fail "effects: truth.mm1: exit $code" "$(<"$s/truth.err")"
+echo "effects: truth.mm1, a ref a parameter holds tested by if, refused"
 (cd $r/effects && "$rs" compile -q closed.mm1 >"$s/closed.rs" 2>&1) || fail "effects: mm0-rs rejects closed.mm1:" "$(tail -3 "$s/closed.rs")"
 code=0
 (prove "$s/closed" $r/effects closed) 2>"$s/closed.err" || code=$?

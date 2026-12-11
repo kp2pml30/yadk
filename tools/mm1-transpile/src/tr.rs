@@ -72,6 +72,21 @@ fn lazy(t: Sx) -> Sx {
     call("mm1-lazy", vec![t])
 }
 
+/// x as a test: MM1 reads a ref there, so a value that may be one is checked (mm1-truthy); a
+/// literal or a call of a predicate is not
+fn truth(x: Sx) -> Sx {
+    const TESTS: &[&str] = &[
+        "mm1-null?", "mm1-pair?", "mm1-equal?", "mm1-def?", "mm1-goal?", "mm1-atom?", "mm1-number?", "mm1-string?", "mm1-mvar?",
+        "mm1-ref?", "mm1-not", "=", "<", "<=", ">", ">=", "and", "or",
+    ];
+    match &x {
+        Sx::Atom(a) if a.starts_with('#') || a.starts_with('"') || a.parse::<f64>().is_ok() => x,
+        Sx::List(xs, _) if matches!(xs.first(), Some(Sx::Atom(h)) if TESTS.contains(&h.as_str())) => x,
+        Sx::Pre(..) => x,
+        _ => call("mm1-truthy", vec![x]),
+    }
+}
+
 fn is_call_of(x: &Sx, f: &str) -> bool {
     matches!(x, Sx::List(xs, _) if matches!(xs.first(), Some(Sx::Atom(h)) if h == f))
 }
@@ -519,20 +534,30 @@ impl Tr<'_> {
     fn if_form(&mut self, es: &[SExpr], locals: &mut Vec<Local>) -> Res<Code> {
         let codes = self.evals(&es[1..], locals)?;
         if codes.iter().all(|c| !c.is_e()) {
-            return Ok(Code::P(call("if", codes.into_iter().filter_map(Code::pure).collect())));
+            let mut xs: Vec<Sx> = codes.into_iter().filter_map(Code::pure).collect();
+            if let Some(c) = xs.first_mut() {
+                *c = truth(c.clone());
+            }
+            return Ok(Code::P(call("if", xs)));
         }
         let mut it = codes.into_iter();
         let c = it.next().ok_or("if without a condition")?;
         let arms: Vec<Sx> = it.map(Code::tac).collect();
         let arms = if arms.len() == 1 { vec![arms[0].clone(), Code::P(Sx::atom("mm1-undef")).tac()] } else { arms };
-        Ok(self.bind(vec![c], |xs| Code::E(call("if", [xs, arms].concat()))))
+        Ok(self.bind(vec![c], |xs| Code::E(call("if", [xs.into_iter().map(truth).collect(), arms].concat()))))
     }
 
     /// MM1's and: the last value or #false; or: the first true value
     fn and_or(&mut self, h: &str, es: &[SExpr], locals: &mut Vec<Local>) -> Res<Code> {
         let codes = self.evals(es, locals)?;
         if codes.iter().all(|c| !c.is_e()) {
-            return Ok(Code::P(call(h, codes.into_iter().filter_map(Code::pure).collect())));
+            // every value but the last is tested
+            let mut xs: Vec<Sx> = codes.into_iter().filter_map(Code::pure).collect();
+            let n = xs.len();
+            for x in xs.iter_mut().take(n.saturating_sub(1)) {
+                *x = truth(x.clone());
+            }
+            return Ok(Code::P(call(h, xs)));
         }
         let mut rest: Option<Sx> = None;
         for c in codes.into_iter().rev() {
@@ -542,9 +567,9 @@ impl Tr<'_> {
                     let v = self.gensym("v");
                     let x = Sx::atom(&v);
                     let t = if h == "and" {
-                        call("if", vec![x, r, Code::P(Sx::atom("#false")).tac()])
+                        call("if", vec![truth(x), r, Code::P(Sx::atom("#false")).tac()])
                     } else {
-                        call("if", vec![x.clone(), Code::P(x).tac(), r])
+                        call("if", vec![truth(x.clone()), Code::P(x).tac(), r])
                     };
                     call("tac-bind", vec![c.tac(), lambda(Sx::list(vec![Sx::atom(v)]), vec![t])])
                 }

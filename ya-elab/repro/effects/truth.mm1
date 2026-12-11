@@ -1,0 +1,4 @@
+import "lib.mm1";
+do { (def (pick r) (if r 'ax_2 'ax_1)) };
+-- if reads a ref a parameter holds, as MM1's truthy does: refused, not taken as true
+pub theorem u1 (a b: wff): $ a -> b -> a $ = (focus (refine (pick (ref! #f))));

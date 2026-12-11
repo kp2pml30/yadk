@@ -14,7 +14,7 @@
 (define-library (core mm1)
 	(import (owl toplevel) (ya store) (mm0 env) (core error) (core context) (core tactic))
 	(export fresh foldl foldl%m refine-extra-args exact frozen-proof mm1-string mm1-nth mm1-atom? mm1-dummy
-		mm1-undef mm1-def? mm1-no-ref mm1-null? mm1-pair? mm1-number? mm1-string? mm1-equal? mm1-map-lists mm1-apply-spread mm1-apply-variadic mm1-apply-variadic%m mm1-fix-variadic mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
+		mm1-undef mm1-def? mm1-no-ref mm1-truthy mm1-not mm1-null? mm1-pair? mm1-number? mm1-string? mm1-equal? mm1-map-lists mm1-apply-spread mm1-apply-variadic mm1-apply-variadic%m mm1-fix-variadic mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
 		mm1-world-empty mm1-enter mm1-leave mm1-world-merge
 		mm1-static-ref mm1-static-map mm1-ref? mm1-ref! mm1-get! mm1-set! mm1-atom-map! mm1-lookup mm1-insert!
 		mm1-refine mm1-refine-value mm1-proof mm1-focus mm1-get-decl mm1-formula mm1-have
@@ -283,6 +283,12 @@
 				((or (cell? x) (mm1-goal-handle? x)) (error "a ref held in a value, which MM1 reads through here: not mapped" x))
 				((closed-proof? x) (error "the proof term of a closed goal, read: not mapped"))
 				(else x)))
+
+		# x as a test (if, not, and, or): a ref there is read in MM1, a goal or a closed one's
+		# proof is true either way
+		(define (mm1-truthy x)
+			(if (cell? x) (error "a ref held in a value, tested, which MM1 reads through: not mapped" x) x))
+		(define (mm1-not x) (not (mm1-truthy x)))
 
 		(define (mm1-null? x) (null? (mm1-no-ref x)))
 		(define (mm1-pair? x) (pair? (mm1-no-ref x)))

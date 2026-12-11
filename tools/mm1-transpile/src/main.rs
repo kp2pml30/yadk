@@ -354,7 +354,7 @@ const BUILTINS: &[(&str, &str)] = &[
     ("cons", "cons"),
     ("append", "append"),
     ("map", "map"),
-    ("not", "not"),
+    ("not", "mm1-not"),
     ("+", "+"),
     ("-", "-"),
     ("*", "*"),
