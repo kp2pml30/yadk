@@ -3,6 +3,9 @@
 Task: `.local/roadmap/tasks/R2.2-zf.2a.md` (B5 without `call_indirect`). Common rules: `.local/roadmap/tasks/M-hello-common.md`.
 Report: `.local/roadmap/reports/R2.2-zf.2a.md`. Started as a copy of R2.2-zf.1b (its `PROGRESS.md` design holds unless
 changed below). Top file `zf2a.mm1`.
+Source: the committed `.scm` files, transpiled once from the `.mm1` at `b4bcc39179ce` (the `.mm1` are deleted); the
+files R2.2-zf.1b has byte for byte are its (`canon.txt`). Gate: the corpus gate (task R2.2-zf.2a). `validation/validation`
+adds its `ws-cong` rules to R2.2-zf.1b's table as values (`ws-cong-add`), no `insert!`
 
 ## Frozen Interface Changes (against R2.2-zf.1b)
 
@@ -40,5 +43,3 @@ changed below). Top file `zf2a.mm1`.
 - [x] report `.local/roadmap/reports/R2.2-zf.2a.md`
 - Open: reachability invariant `ws_memOk` over every run (B6 style), `ws_ruleStoreVal`, typed-results conjunct in
   `ws_gcMilestone`, `call_indirect` (WFD6)
-
-Helper: `./mc.sh core/pair` compiles one module strictly into `build/`; `index.sh <files.mm1>` lists lemma headers
