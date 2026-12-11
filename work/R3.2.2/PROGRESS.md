@@ -5,10 +5,10 @@ Brief: `.local/roadmap/tasks/R3.2.2.md` (common rules `M-hello-common.md` 1-8). 
 
 ## Staging
 
-`stage.py OUT` builds one tree: R2.3.2b yair (core), R1.1.1 (`word_V`), R2.1.1 (amd64/ELF), R3.3.1 (writer), R1.2.1,
+`stage/` is one tree: R2.3.2b yair (core), R1.1.1 (`word_V`), R2.1.1 (amd64/ELF), R3.3.1 (writer), R1.2.1,
 R2.4.1, R0.2c, one R0.2b. R1.1.1's yair is R2.3.2b's (`word.mm1`, `sum` -> `sumDefs`); R1.1.1/model is reduced to its
-imports (its 3 theorems are about R1.1.1's own sum; R2.3.2b proves `word_lawLtZero` itself). Pinned in `stage.sha256`.
-`./mc.sh bk/src` compiles one module in a private copy; `OVERLAY=wip/X` lays a work copy over the shared files.
+imports (its 3 theorems are about R1.1.1's own sum; R2.3.2b proves `word_lawLtZero` itself). It is the output of the
+former `stage.py` (deleted); `canon.txt` lists its copies of other tasks' files.
 
 ## Design (frozen)
 

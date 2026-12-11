@@ -1,5 +1,5 @@
 import "defs.mm0";
-import "../../R2.3.2b/yair/irCat.mm0";
+import "../stage/R2.3.2b/yair/irCat.mm0";
 theorem bk_dropZero (L: class) (l: set): $ bk_drop L mz l <-> l = L $;
 theorem bk_dropSucc (L N: class) (l: set) {m x: set}: $ pNat N -> (bk_drop L (ms N) l <-> E. m (bk_drop L N m /\ E. x zOp x l m)) $;
 theorem bk_dropFun (L N: class) (l m: set): $ bk_drop L N l -> bk_drop L N m -> l = m $;

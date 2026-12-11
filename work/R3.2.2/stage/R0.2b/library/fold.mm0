@@ -1,0 +1,16 @@
+import "noconfusion.mm0";
+import "recursion.mm0";
+
+def cell (n v G .p: set): wff = $ E. p (zOp n v p /\ p es. G) $;
+def foldClosed (C I z: set) (R: class) (.e .n .m .v .w: set): wff =
+  $ (A. e (zEmpty e -> cell e z C -> cell e z I)) /\
+    A. n A. m A. v A. w (cell n v I -> zSucc n m -> iterEdge v w R -> cell m w C -> cell m w I) $;
+def foldIn (C z: set) (R: class) (n v .I: set): wff =
+  $ cell n v C /\ A. I (foldClosed C I z R -> cell n v I) $;
+def foldVal (z: set) (R: class) (n v .C: set): wff = $ E. C foldIn C z R n v $;
+def totalEdge (R: class) (.v .w: set): wff = $ A. v E. w iterEdge v w R $;
+theorem foldZero (z: set) (R: class) {e: set}: $ zEmpty e -> foldVal z R e z $;
+theorem foldSucc (z: set) (R: class) {n m v w: set}:
+  $ foldVal z R n v -> zSucc n m -> iterEdge v w R -> foldVal z R m w $;
+theorem foldTotal (z: set) (R: class) {n v: set}:
+  $ totalEdge R -> finiteNat n -> E. v foldVal z R n v $;

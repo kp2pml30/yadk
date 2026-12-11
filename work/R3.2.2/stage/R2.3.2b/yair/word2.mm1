@@ -1,0 +1,18 @@
+import "word.mm1";
+
+--| Set-sized universe of encoded address/octet pairs, independent of memories and machine states.
+def word_pairBound (V N: class) (d .q .b .t: set): wff =
+  $ A. q A. b A. t (wW V N q -> wW V c8 b -> zOp q b t -> t es. d) $;
+def word_pairSet (V N: class) (.d: set): wff = $ E. d word_pairBound V N d $;
+def word_byteTyped (V W: class) (.x .i .b: set): wff = $ A. x A. i A. b (wByte V W x i b -> wW V c8 b) $;
+def word_byteUnique (V W: class) (.x .i .b .u: set): wff = $ A. x A. i A. b A. u (wByte V W x i b -> wByte V W x i u -> b =s u) $;
+def word_addZero (V N: class) (.a .z: set): wff = $ A. a A. z (wW V N a -> wNum V N cz z -> wAdd V N a z a) $;
+theorem wAddCong3 (a i q q2: set) (V N: class): $ q =s q2 -> (wAdd V N a i q <-> wAdd V N a i q2) $ =
+  (fresh '(!! exeqd s @ aneq1d opCongB));
+
+theorem wByteCong2 (V W: class) (x i j b: set): $ i =s j -> (wByte V W x i b <-> wByte V W x j b) $ =
+  (fresh '(!! exeqd s @ aneq1d opCongA));
+theorem wAddCong2 (V N: class) (a i j q: set): $ i =s j -> (wAdd V N a i q <-> wAdd V N a j q) $ =
+  (fresh '(!! exeqd s @ aneq1d opCongA));
+def word_spanOne (V N: class) (.k .q .a .d: set): wff =
+  $ A. k A. q A. a A. d (wNum V N c1 k -> wSub V N q a d -> wLt V N d k -> q =s a) $;

@@ -1,0 +1,16 @@
+import "class.mm1";
+import "../ops/ops.mm1";
+def Tb0 (A:class): class = $ pAdd A A $;
+def Tb1 (A:class): class = $ ms (Tb0 A) $;
+theorem Tb0Nat (A:class): $ pNat A -> pNat (Tb0 A) $ = '(sylc pAddNat Lid Lid);
+theorem Tb0eq (A B:class): $ A = B -> Tb0 A = Tb0 B $ = '(sylc pAddEq Lid Lid);
+theorem Tb1eq (A B:class): $ A = B -> Tb1 A = Tb1 B $ = '(Lsyl Tsuceq Tb0eq);
+theorem Taddeq1 (A B C:class): $ A = B -> pAdd A C = pAdd B C $ = '(sylc pAddEq Lid (La1i mEqId));
+theorem Taddeq2 (A B C:class): $ B = C -> pAdd A B = pAdd A C $ = '(sylc pAddEq (La1i mEqId) Lid);
+theorem Tmuleq1 (A B C:class): $ A = B -> pMul A C = pMul B C $ = '(sylc pMulEq Lid (La1i mEqId));
+theorem Tmuleq2 (A B C:class): $ B = C -> pMul A B = pMul A C $ = '(sylc pMulEq (La1i mEqId) Lid);
+theorem Taddeq2d (G:wff) (A B C:class) (h:$ G -> B = C $): $ G -> pAdd A B = pAdd A C $ = '(Lsyl Taddeq2 h);
+theorem Tmuleq2d (G:wff) (A B C:class) (h:$ G -> B = C $): $ G -> pMul A B = pMul A C $ = '(Lsyl Tmuleq2 h);
+theorem Taddeqd (G:wff) (A B C D:class) (h:$ G -> A = B $) (k:$ G -> C = D $): $ G -> pAdd A C = pAdd B D $ = '(sylc pAddEq h k);
+theorem Tadd0 (A:class) (h:$ pNat A $): $ pAdd A mz = A $ = '(pAdd0 h);
+theorem Tmul0 (A:class) (h:$ pNat A $): $ pMul A mz = mz $ = '(pMul0 h);

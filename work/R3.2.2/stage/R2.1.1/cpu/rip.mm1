@@ -1,0 +1,23 @@
+import "../loader/span.mm1";
+
+theorem ripAddrNat (P:class): $ pNat (x_addr (x_offset P)) $ = '(pAddNat tu400000 pTheNat);
+theorem ripNat (M P:class): $ x_rx M P -> pNat P $ = '(mpbid (Lsyl bNatCong anl) (La1i ripAddrNat));
+theorem ripCanonical (G:wff) (M P:class) (elf:$ G -> x_elf M $) (rx:$ G -> x_rx M P $): $ G -> paLT P u800000000000 $ =
+  '(mpbid (Lsyl word_ltCongL (Lsyl anl rx)) @ spanLtLE (La1i ripAddrNat) (bytes_shiftLt (La1i tu400000) (La1i pTheNat) (Lsyl anr rx)) (Lsyl (eori orr orl) (Lsyl (anwll anrr) elf)));
+pub theorem x_rxWord (M P:class): $ x_elf M -> x_rx M P -> x_word P $ =
+  '(exp @ iand (Lsyl ripNat anr) (spanCanonical64 (Lsyl ripNat anr) (ripCanonical anl anr)));
+
+theorem ripLtDouble (G:wff) (X Y:class) (nx:$ G -> pNat X $) (ny:$ G -> pNat Y $) (lt:$ G -> paLT X Y $): $ G -> paLT Y (Tb0 Y) $ =
+  '(mpbid (Lsyl word_ltCongL (Dadd02 ny)) @ bytes_shiftLt ny (La1i pZeroNat) @ sylc ordNonzero ny @ mtand (Lsyl ordZeroLeast nx) (mpbid (Lsyl ordLtCongR anr) (anwl lt)));
+theorem ripSuccLtDouble (G:wff) (X Y:class) (nx:$ G -> pNat X $) (ny:$ G -> pNat Y $) (lt:$ G -> paLT X Y $): $ G -> paLT (ms X) (Tb0 Y) $ =
+  '(Lmpd (sylc ordSuccBound nx lt) @ eorda (mpbird (Lsyl word_ltCongL anr) (anwl (ripLtDouble nx ny lt))) (spanBump (Lsyl pSuccNat (anwl nx)) (anwl ny) anr));
+theorem ripFetchSucc (G:wff) (M Q:class) (elf:$ G -> x_elf M $) (rx:$ G -> x_rx M Q $): $ G -> x_word (ms Q) $ =
+  '(iand (Lsyl pSuccNat (Lsyl ripNat rx)) @ Lsyl anr @ spanWiden4 (Lsyl pSuccNat (Lsyl ripNat rx)) @ spanWiden4 (Lsyl pSuccNat (Lsyl ripNat rx)) @ spanWiden4 (Lsyl pSuccNat (Lsyl ripNat rx)) @ spanWiden4 (Lsyl pSuccNat (Lsyl ripNat rx)) @ iand (La1i tu1000000000000) (ripSuccLtDouble (Lsyl ripNat rx) (La1i tu800000000000) (ripCanonical elf rx)));
+theorem ripAfterByte (G:wff) (M P K L N:class) (elf:$ G -> x_elf M $) (two:$ G -> x_fetchTwo M P $) (last:$ G -> x_fetchAt M P K $) (nk:$ pNat K $) (inc:$ ms K = L $) (eq:$ G -> N = pAdd P L $): $ G -> x_word N $ =
+  '(mpbird (Lsyl hWordCong (mEqTrd eq (mEqTrd (La1i (Taddeq2 (Teqcom inc))) (DaddS2 (Lsyl ripNat (Lsyl anll (Lsyl anl two))) (La1i nk))))) (ripFetchSucc elf (Lsyl anll last)));
+theorem ripMove (G:wff) (M P I N:class) (elf:$ G -> x_elf M $) (mov:$ G -> x_movPrefix M P I $) (eq:$ G -> N = pAdd P x_lenMov $): $ G -> x_word N $ =
+  '(ripAfterByte elf (Lsyl an3l mov) (Lsyl anrr (Lsyl anllr mov)) (gd1 tu4) (Teqtr (Tsucb1 tu4) (Tb0eq (Tsucb0 tu2))) eq);
+theorem ripCall (G:wff) (M P N:class) (elf:$ G -> x_elf M $) (sys:$ G -> x_sysPrefix M P $) (eq:$ G -> N = pAdd P u2 $): $ G -> x_word N $ =
+  '(ripAfterByte elf (Lsyl anl sys) (Lsyl anlr sys) tu1 (Teqtr (Tsucb1 pZeroNat) (Tb0eq (Teqcom Tb10))) eq);
+pub theorem x_decodeNextWord (M P I V L N:class): $ x_elf M -> x_decode M P I V L N -> x_word N $ =
+  '(eorda (ripMove anl anrl (Lsyl anrr anrr)) (ripCall anl anrl (Lsyl anrr anrr)));

@@ -1,6 +1,6 @@
 import "prog.mm1";
 import "../bk/src.mm1";
-import "../../R2.3.2b/yair/sumValid.mm1";
+import "../stage/R2.3.2b/yair/sumValid.mm1";
 
 --| Small numerals: `(sx-num k)` is the canonical term, `sx-nat` its `pNat`, `sx-suc` its successor equation,
 --| `sx-lt`, `sx-add` evaluate `paLT` and `pAdd`, `sx-cnum` reads a `cS` numeral as `sx-num`

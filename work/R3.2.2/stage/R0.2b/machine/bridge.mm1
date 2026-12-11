@@ -1,0 +1,36 @@
+import "core.mm1";
+import "../pairs/succ.mm1";
+
+theorem mEval (t: set) {x: set} (p: wff x) (q: wff) (h: $ x =s t -> (p <-> q) $):
+  $ (A. x (x =s t -> p)) <-> q $ = '(ibii (get @ syld Lmpcom (bi1d h)) (iald @ Lcom12 @ bi2d h));
+theorem mBeta (t: set) {x: set} (p: wff x) (q: wff) (h: $ x =s t -> (p <-> q) $):
+  $ t ec. {x | p} <-> q $ = '(bitr ax_clab (bitr (!! mEval y @ !! aleqd x @ imeq1d eqeq2) (mEval h)));
+theorem mMember (i a: set): $ i ec. a <-> i es. a $ = '(!! mBeta x elemEq);
+theorem mSetEq (i a: set): $ i = a <-> i =s a $ =
+  '(bitr (!! aleqi j @ bieq mMember mMember) (ibii ax_ext (!! iald j @ ibid ax_9 (Lsyl ax_9 eqcom))));
+
+theorem mEmptyBit (i: set): $ i ec. mz <-> ~T. $ =
+  '(!! mBeta x @ La1i @ noteqi @ ibii (La1i tru) (La1i eqid));
+theorem mNoBits (i: set): $ ~i ec. mz $ = '(mt (bi1i mEmptyBit) (notnot1 tru));
+pub theorem mZeroBridge (z: set): $ zEmpty z -> z = mz $ =
+  '(!! iald i @ ibid (Lsyl absurd @ Lsyl (con3 @ bi1i mMember) eal) (La1i @ absurd mNoBits));
+
+theorem oreqd (h: $ G -> (a <-> b) $) (k: $ G -> (c <-> d) $): $ G -> (a \/ c <-> b \/ d) $ = '(bitrd (oreq1d h) (oreq2d k));
+theorem mSuccBit (i a: set): $ i ec. ms a <-> (i es. a \/ i =s a) $ =
+  '(!! mBeta x @ oreqd (bitrd (La1i mMember) elemEq) (bitrd (La1i mSetEq) eqeq1));
+pub theorem mSuccBridge (a b: set): $ zSucc a b -> b = ms a $ =
+  '(!! iald i @ bitrd (La1i mMember) @ bitr4d eal (La1i mSuccBit));
+
+theorem mAbsCond (G: wff) {x: set} (p q: wff x) (h: $ G -> (p <-> q) $):
+  $ G -> {x | p} = {x | q} $ =
+  '(!! iald y @ bitr4d (bitrd (La1i ax_clab) (!! aleqd z @ imeq2d @ !! aleqd x @ imeq2d h)) (La1i ax_clab));
+theorem mSuccEqd (G: wff) (A B: class) (h: $ G -> A = B $): $ G -> ms A = ms B $ =
+  '(!! mAbsCond x @ oreqd (Lsyl (!! eal x) h) (!! aleqd y @ bieq2d @ Lsyl (!! eal y) h));
+theorem mEqTrd (G: wff) (A B C: class) (h: $ G -> A = B $) (k: $ G -> B = C $):
+  $ G -> A = C $ = '(!! iald x @ bitrd (Lsyl (!! eal x) h) (Lsyl (!! eal x) k));
+def mNZ (A: class) {.x: set}: wff = $ E. x (zNat x /\ x = A) $;
+pub theorem mNZZero: $ mNZ mz $ = '(!! eximi z (iand naturalZero mZeroBridge) emptySet);
+theorem mWitness {a b: set} (A: class): $ zSucc a b -> (zNat a /\ a = A) -> (zNat b /\ b = ms A) $ =
+  '(exp @ iand (sylc naturalStep anl anrl) (mEqTrd (Lsyl mSuccBridge anl) (mSuccEqd anrr)));
+pub theorem mNZSucc (A: class): $ mNZ A -> mNZ (ms A) $ =
+  '(!! eex a @ mpi (!! successorExists b) @ !! eximd b @ Lcom12 mWitness);

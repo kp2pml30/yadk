@@ -1,0 +1,43 @@
+import "peel.mm1";
+import "../library/equations.mm1";
+
+def iEdge (X .a .b: set): class = $ relationClass a b (iPeel X a b) $;
+theorem peelL (u w X v: set): $ u =s w -> (iPeel X u v <-> iPeel X w v) $ =
+  (fresh '(!! aleqd a @ bieq2d @ aneq2d @ !! aleqd i @ imeq2d @ imeq2d memREq));
+theorem peelR (v w X u: set): $ v =s w -> (iPeel X u v <-> iPeel X u w) $ =
+  (fresh '(!! aleqd a @ bieq1d memREq));
+pub theorem peelEdge (X u v: set): $ iterEdge u v (iEdge X) <-> iPeel X u v $ =
+  (fresh '(!! relationAt a b @ exp @ bitrd (Lsyl peelL anl) (Lsyl peelR anr)));
+theorem peelTotal (X: set): $ totalEdge (iEdge X) $ =
+  (fresh '(!! ax_gen u @ !! eximi v (bi2i peelEdge) (!! peelExists v)));
+
+def iStage (X z n v: set): wff = $ foldVal z (iEdge X) n v $;
+pub theorem stageTotal (X z: set) {n v: set}: $ finiteNat n -> E. v iStage X z n v $ = '(foldTotal peelTotal);
+theorem peelSub (X u v: set): $ iPeel X u v -> iSubset v X $ =
+  (fresh '(!! iald a @ syl6 anl (bi1d peelAt)));
+theorem emptySub (z X: set): $ zEmpty z -> iSubset z X $ = (fresh '(!! iald a @ Lsyl absurd emptyNo));
+theorem subsetL (v w X: set): $ v =s w -> (iSubset v X <-> iSubset w X) $ =
+  (fresh '(!! aleqd a @ imeq1d memREq));
+theorem stageSub (X z: set) {n v: set}: $ zEmpty z -> iStage X z n v -> iSubset v X $ =
+  (fresh '(syl5 (bi1i foldUnfold) @ eord
+    (exp @ mpbird (Lsyl subsetL anrr) (Lsyl emptySub anl))
+    (La1i @ !! eex a @ !! eex b @ Lsyl peelSub (Lsyl (bi1i peelEdge) anr))));
+
+def iPowerBound (X P .v: set): wff = $ A. v (iSubset v X -> v es. P) $;
+pub theorem powerBound (X: set) {P: set}: $ E. P iPowerBound X P $ = (fresh 'ax_pow);
+theorem stageCoversAt (X z P: set) {n v: set}: $ iPowerBound X P -> zEmpty z -> iStage X z n v -> (v es. P /\ iStage X z n v) $ =
+  (fresh '(exp @ exp @ iand (Lmpd (sylc stageSub anlr anr) (Lsyl (!! eal v) anll)) anr));
+pub theorem stageCovers (X z P: set) {n v: set}: $ iPowerBound X P -> zEmpty z -> A. n (finiteNat n -> E. v (v es. P /\ iStage X z n v)) $ =
+  (fresh '(exp @ !! iald n @ syl5 (!! stageTotal n v) @ !! eximd v @ imp stageCoversAt));
+
+def iStageInverse (X z .v .m .n: set): wff = $ A. v A. m A. n (iStage X z m v -> iStage X z n v -> n =s m) $;
+theorem invAt (X z: set) {v m n: set}: $ iStageInverse X z -> iStage X z m v -> iStage X z n v -> n =s m $ =
+  (fresh '(Lsyl (!! eal n) @ Lsyl (!! eal m) (!! eal v)));
+theorem invSome (X z: set) {v m n t: set}: $ iStageInverse X z -> iStage X z m v -> E. t A. n (iStage X z n v -> n =s t) $ =
+  (fresh '(exp @ !! put t @ exp @ !! iald n @ exp @ eqtr4d (Lmpd anr @ Lmpd (anrd anlr) @ Lsyl invAt (anld anlr)) anll));
+theorem invNone (X z: set) {v m n t: set}: $ ~(E. m iStage X z m v) -> E. t A. n (iStage X z n v -> n =s t) $ =
+  (fresh '(Lsyl (!! iex t) @ !! iald n @ Lsyl absurd @ con3 @ !! put m @ bi2d foldL));
+theorem invFunc (X z: set) {v t n: set}: $ iStageInverse X z -> A. v E. t A. n (iStage X z n v -> n =s t) $ =
+  (fresh '(!! iald v @ casesd (Lcom12 @ !! eex m @ Lcom12 invSome) (La1i (!! invNone v m n t))));
+pub theorem omegaFromStageInverse (X z: set) {O: set}: $ zEmpty z -> iStageInverse X z -> E. O zOmega O $ =
+  (fresh '(!! eex P (exp @ exp @ Lmpd (sylc stageCovers anll anlr) @ Lsyl (! omegaFromCodes P v n t O (iStage X z n v)) @ Lsyl invFunc anr) (!! powerBound P)));

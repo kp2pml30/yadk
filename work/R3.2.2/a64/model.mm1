@@ -1,4 +1,4 @@
-import "../../R2.1.1/slice.mm1";
+import "../stage/R2.1.1/slice.mm1";
 
 --| Octet `B` is fetched from the RX image `M` at `P + K`
 def a64_at (M P K B: class): wff = $ x_fetch M (pAdd P K) /\ x_byte M (pAdd P K) = B $;
