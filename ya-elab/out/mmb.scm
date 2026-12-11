@@ -1,0 +1,517 @@
+# MMB, the binary proof format mm0-c checks (mm0-c/mmb.md), from MMU items as (out mmu) reads them.
+# Up to its index the file is the one `mm0-rs compile -s` makes of the same MMU, byte for byte: the
+# statements, proofs and their sharing as mm0-rs imports MMU (mm0-rs/src/mmu/import.rs) and exports
+# MMB (mm0-rs/src/mmb/export.rs). Each declaration's nodes are hash-consed, and a node built or
+# referred to twice is shared: saved to the heap where it is first written, referred to after. A
+# proof's nodes are its statement's, the proof's own, the conclusions of the theorems it applies,
+# substituted as their statements share, and the sides of its conversions. The index has the Name,
+# VarN and HypN tables (mm0-c's error messages, audits by name), not mm0-rs's Delm, Nota and Lisp
+
+(define-library (out mmb)
+	(import (owl toplevel) (mm0 env) (out mmu))
+	(export mmb-chunks)
+	(begin
+		(define (msg . parts)
+			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
+
+		# --Bytes, as reversed lists
+
+		# k bytes of n, little-endian
+		(define (le n k out) (if (= k 0) out (le (>> n 8) (- k 1) (cons (band n 255) out))))
+
+		# a (cmd, data) pair
+		(define (cmd c data out)
+			(cond
+				((= data 0) (cons c out))
+				((< data 256) (cons data (cons (bior c #x40) out)))
+				((< data 65536) (le data 2 (cons (bior c #x80) out)))
+				(else (le data 4 (cons (bior c #xC0) out)))))
+
+		(define (bytes out) (list->bytevector (reverse out)))
+
+		(define (padding pos) (band (- 8 (band pos 7)) 7))
+
+		(define (zeros k) (le 0 k '()))
+
+		(define stmt-sort #x04)
+		(define stmt-term #x05)
+		(define stmt-axiom #x02)
+		(define stmt-thm #x06)
+		(define stmt-local #x08)
+		(define proof-term #x10)
+		(define proof-term-save #x11)
+		(define proof-ref #x12)
+		(define proof-dummy #x13)
+		(define proof-thm #x14)
+		(define proof-thm-save #x15)
+		(define proof-hyp #x16)
+		(define proof-conv #x17)
+		(define proof-refl #x18)
+		(define proof-sym #x19)
+		(define proof-cong #x1A)
+		(define proof-unfold #x1B)
+		(define proof-conv-cut #x1C)
+		(define proof-conv-save #x1E)
+		(define proof-save #x1F)
+		(define unify-term #x30)
+		(define unify-term-save #x31)
+		(define unify-ref #x32)
+		(define unify-dummy #x33)
+		(define unify-hyp #x36)
+
+		# a statement and its proof stream: data is the length of all of it
+		(define (stmt c proof)
+			(let ((n (length proof)))
+				(bytes
+					(append proof
+						(cond
+							((< (+ n 2) 256) (list (+ n 2) (bior c #x40)))
+							((< (+ n 3) 65536) (le (+ n 3) 2 (list (bior c #x80))))
+							(else (le (+ n 5) 4 (list (bior c #xC0)))))))))
+
+		# a binder type: 55 bits of dependencies, the sort, whether bound
+		(define (arg bound? sort deps out) (cons (bior (if bound? #x80 0) sort) (le deps 7 out)))
+
+		(define max-bound (<< 1 55))
+
+		(define sort-bits '((pure . 1) (strict . 2) (provable . 4) (free . 8)))
+
+		# --Context: sorts name → index, terms and theorems name → info, the exit for a failure
+
+		(define (cx-sorts cx) (car cx))
+		(define (cx-terms cx) (cadr cx))
+		(define (cx-thms cx) (caddr cx))
+		(define (fail cx . parts) ((cadddr cx) (apply msg parts)))
+
+		(define (sort-id cx s) (or (get (cx-sorts cx) s #f) (fail cx "not a sort: " s)))
+
+		# (INDEX NARGS)
+		(define (term-info cx t) (or (get (cx-terms cx) t #f) (fail cx "not a term: " t)))
+
+		# (INDEX NARGS DEDUP CONCL), the statement's
+		(define (thm-info cx t) (or (get (cx-thms cx) t #f) (fail cx "not a theorem: " t)))
+
+		(define (deps-bits cx deps bits)
+			(fold (λ (acc d) (bior acc (or (get bits d #f) (fail cx "not a bound variable: " d)))) 0 deps))
+
+		# the binder types of args, and bound name → its dependency bit
+		(define (binders cx args out)
+			(let loop ((bs args) (bit 1) (bits empty) (out out))
+				(if (null? bs)
+					(values out bits)
+					(let* ((b (car bs)) (s (sort-id cx (binder-sort b))))
+						(cond
+							((not (eq? (binder-kind b) 'bound)) (loop (cdr bs) bit bits (arg #f s (deps-bits cx (binder-deps b) bits) out)))
+							((= bit max-bound) (fail cx "more than 55 bound variables"))
+							(else (loop (cdr bs) (* bit 2) (put bits (binder-name b) bit) (arg #t s bit out))))))))
+
+		# variable name → index; _ names none
+		(define (var-index args)
+			(let loop ((bs args) (i 0) (vars empty))
+				(if (null? bs)
+					vars
+					(loop (cdr bs) (+ i 1) (if (eq? (binder-name (car bs)) '_) vars (put vars (binder-name (car bs)) i))))))
+
+		# --Hash-consing. A node is a list: (var I), (dummy NAME SORT), (term T KID ...), (hyp I EXPR),
+		# (thm T NARGS CONCL ARG ... SUBPROOF ...), (conv TARGET CONV PROOF), (refl EXPR), (sym CONV),
+		# (cong T CONV ...), (unfold T LHS UNFOLDED CONV ARG ...); a dedup is (TRIE NODES SHARED NEXT), ids
+		# from 0, the variables first
+
+		# the id of key in trie, or #false and trie with key → id
+		(define (trie-add trie key id)
+			(let ((e (get trie (car key) #f)))
+				(if (null? (cdr key))
+					(if (and e (car e))
+						(values (car e) trie)
+						(values #f (put trie (car key) (cons id (if e (cdr e) empty)))))
+					(lets ((old sub (trie-add (if e (cdr e) empty) (cdr key) id)))
+						(if old
+							(values old trie)
+							(values #f (put trie (car key) (cons (and e (car e)) sub))))))))
+
+		(define (node de id) (get (cadr de) id #f))
+
+		(define (shared? de id) (get (caddr de) id #f))
+
+		(define (reuse de id) (list (car de) (cadr de) (put (caddr de) id #t) (cadddr de)))
+
+		# the id of node key, shared when it was there
+		(define (add de key)
+			(lets ((old trie (trie-add (car de) key (cadddr de))))
+				(if old
+					(values old (reuse de old))
+					(let ((id (cadddr de)))
+						(values id (list trie (put (cadr de) id key) (caddr de) (+ id 1)))))))
+
+		(define (dedup nargs)
+			(let loop ((i 0) (de (list empty empty empty 0)))
+				(if (= i nargs)
+					de
+					(lets ((id de (add de (list 'var i)))) (loop (+ i 1) (reuse de id))))))
+
+		# f de x → (values id de) on each of xs in order
+		(define (add-all f de xs)
+			(if (null? xs)
+				(values '() de)
+				(lets ((id de (f de (car xs))) (ids de (add-all f de (cdr xs)))) (values (cons id ids) de))))
+
+		# an expression of a statement, vars name → index, dummies name → sort
+		(define (expr cx vars dummies de e)
+			(cond
+				((symbol? e)
+					(let ((i (get vars e #f)) (s (get dummies e #f)))
+						(cond
+							(i (values i de))
+							(s (add de (list 'dummy e s)))
+							(else (fail cx "not a variable: " e)))))
+				((and (pair? e) (symbol? (car e)))
+					(lets ((t (term-info cx (car e)))
+							(kids de (add-all (λ (de x) (expr cx vars dummies de x)) de (cdr e))))
+						(if (= (length kids) (cadr t))
+							(add de (cons 'term (cons (car t) kids)))
+							(fail cx "wrong number of arguments: " e))))
+				(else (fail cx "not an expression: " e))))
+
+		# --Proofs, as mm0-rs's MMU import adds their nodes. env is (CX VARS DUMMIES PROOFS), PROOFS
+		# hypothesis or :let name → id
+
+		(define (conv? de id) (memq (car (node de id)) '(refl sym cong unfold)))
+
+		(define (as-conv de id) (if (conv? de id) (values id de) (add de (list 'refl id))))
+
+		# the left or right side of conversion c
+		(define (conv-side de c right?)
+			(let ((n (node de c)))
+				(case (car n)
+					((refl) (values (cadr n) (reuse de (cadr n))))
+					((sym) (conv-side de (cadr n) (not right?)))
+					((cong)
+						(lets ((sides de (add-all (λ (de x) (conv-side de x right?)) de (cddr n))))
+							(add de (cons 'term (cons (cadr n) sides)))))
+					(else (if right? (conv-side de (list-ref n 4) #t) (values (caddr n) (reuse de (caddr n))))))))
+
+		# the conclusion of theorem td for the argument ids args: a subterm its statement shares is made
+		# once and reused after, the arguments reused at each variable
+		(define (subst de td args)
+			(lets ((sde (caddr td))
+					(memo (fold (λ (m i) (put m i (list-ref args i))) empty (iota 0 1 (cadr td))))
+					(id de memo
+						(let walk ((id (cadddr td)) (de de) (memo memo))
+							(let ((done (get memo id #f)))
+								(if done
+									(values done (reuse de done) memo)
+									(lets ((n (node sde id))
+											(kids de memo
+												(let loop ((ks (cddr n)) (de de) (memo memo))
+													(if (null? ks)
+														(values '() de memo)
+														(lets ((k de memo (walk (car ks) de memo)) (rest de memo (loop (cdr ks) de memo)))
+															(values (cons k rest) de memo)))))
+											(new de (add de (cons 'term (cons (cadr n) kids)))))
+										(values new de (if (shared? sde id) (put memo id new) memo))))))))
+				(values id de)))
+
+		(define (proof env de p ty)
+			(lets ((cx (car env)) (vars (cadr env)) (dummies (caddr env)) (proofs (cadddr env)))
+				(define (sub de p ty) (proof env de p ty))
+				(define (subs de ps ty) (add-all (λ (de p) (sub de p ty)) de ps))
+				(define (conv de p) (lets ((c de (sub de p 'conv))) (as-conv de c)))
+				(define (shape ok?) (if (not ok?) (fail cx "not a proof: " p)))
+				(cond
+					((and (symbol? p) (eq? ty 'proof))
+						(let ((id (get proofs p #f)))
+							(if id (values id (reuse de id)) (fail cx "unknown subproof: " p))))
+					((symbol? p) (expr cx vars dummies de p))
+					((not (and (pair? p) (symbol? (car p)) (list? p))) (fail cx "not a proof: " p))
+					((eq? (car p) ':conv)
+						(shape (and (eq? ty 'proof) (= (length p) 4)))
+						(lets ((target de (sub de (cadr p) 'expr)) (c de (conv de (caddr p))) (q de (sub de (cadddr p) 'proof)))
+							(add de (list 'conv target c q))))
+					((eq? (car p) ':sym)
+						(shape (and (eq? ty 'conv) (= (length p) 2)))
+						(lets ((c de (conv de (cadr p)))) (add de (list 'sym c))))
+					((eq? (car p) ':unfold)
+						(shape (and (eq? ty 'conv) (= (length p) 5) (list? (caddr p))))
+						(lets ((t (car (term-info cx (cadr p))))
+								(args de (subs de (caddr p) 'expr))
+								(c de (conv de (list-ref p 4)))
+								(lhs de (add de (cons 'term (cons t args))))
+								(unfolded de (conv-side de c #f)))
+							(add de (append (list 'unfold t lhs unfolded c) args))))
+					((eq? (car p) ':let)
+						(shape (and (eq? ty 'proof) (= (length p) 4) (symbol? (cadr p))))
+						(lets ((q de (sub de (caddr p) 'proof)))
+							(proof (list cx vars dummies (put proofs (cadr p) q)) de (cadddr p) 'proof)))
+					((eq? ty 'proof)
+						(let ((td (thm-info cx (car p))))
+							(shape (and (pair? (cdr p)) (list? (cadr p)) (= (length (cadr p)) (cadr td))))
+							(lets ((args de (subs de (cadr p) 'expr))
+									(hyps de (subs de (cddr p) 'proof))
+									(concl de (subst de td args)))
+								(add de (append (list 'thm (car td) (cadr td) concl) args hyps)))))
+					(else
+						(lets ((t (term-info cx (car p))) (kids de (subs de (cdr p) ty)))
+							(shape (= (length kids) (cadr t)))
+							(if (and (eq? ty 'conv) (any (λ (k) (conv? de k)) kids))
+								(lets ((kids de (add-all as-conv de kids))) (add de (cons 'cong (cons (car t) kids))))
+								(add de (cons 'term (cons (car t) kids)))))))))
+
+		# --Writing. A writer is (SLOTS NEXT OUT DUMMIES): node id → heap slot, the next slot, the bytes
+		# reversed, the names of the dummies made in order, reversed
+
+		(define (writer nargs) (list (fold (λ (m i) (put m i i)) empty (iota 0 1 nargs)) nargs '() '()))
+
+		(define (w-cmd w c data) (list (car w) (cadr w) (cmd c data (caddr w)) (cadddr w)))
+
+		(define (w-slot w id) (get (car w) id #f))
+
+		# the slot of id
+		(define (w-keep w id slot) (list (put (car w) id slot) (cadr w) (caddr w) (cadddr w)))
+
+		# the next slot taken, for id when keep?
+		(define (w-take w id keep?) (list (if keep? (put (car w) id (cadr w)) (car w)) (+ (cadr w) 1) (caddr w) (cadddr w)))
+
+		(define (w-dummy w name) (list (car w) (cadr w) (caddr w) (cons name (cadddr w))))
+
+		# node id of de in a proof stream, hypothesis i at slot hyps[i]: a shared node is saved where it
+		# is first written and referred to after; a shared conversion, but refl, is cut and saved
+		(define (write de hyps w id)
+			(define (out w id)
+				(cond
+					((not (shared? de id)) (out-node w id #f))
+					((w-slot w id) => (λ (slot) (w-cmd w proof-ref slot)))
+					(else (out-node w id #t))))
+			(define (out-all w ids) (fold out w ids))
+			(define (out-node w id save?)
+				(let ((n (node de id)))
+					(case (car n)
+						((dummy) (w-take (w-dummy (w-cmd w proof-dummy (caddr n)) (cadr n)) id save?))
+						((term)
+							(let ((w (out-all w (cddr n))))
+								(if save?
+									(w-take (w-cmd w proof-term-save (cadr n)) id #t)
+									(w-cmd w proof-term (cadr n)))))
+						((hyp)
+							(let ((slot (get hyps (cadr n) #f)))
+								(w-cmd (if save? (w-keep w id slot) w) proof-ref slot)))
+						((thm)
+							(lets ((nargs (caddr n)) (ids (list-tail n 4))
+									(w (out (out-all (out-all w (drop ids nargs)) (take ids nargs)) (cadddr n))))
+								(if save?
+									(w-take (w-cmd w proof-thm-save (cadr n)) id #t)
+									(w-cmd w proof-thm (cadr n)))))
+						((conv)
+							(let ((w (conv (w-cmd (out (out w (cadr n)) (cadddr n)) proof-conv 0) (caddr n))))
+								(if save? (w-take (w-cmd w proof-save 0) id #t) w)))
+						(else (error "write: not a proof or an expression:" n)))))
+			(define (conv w id)
+				(cond
+					((not (shared? de id)) (conv-node w id))
+					((w-slot w id) => (λ (slot) (w-cmd w proof-ref slot)))
+					((eq? (car (node de id)) 'refl) (conv-node w id))
+					(else (w-take (w-cmd (conv-node (w-cmd w proof-conv-cut 0) id) proof-conv-save 0) id #t))))
+			(define (conv-node w id)
+				(let ((n (node de id)))
+					(case (car n)
+						((refl) (w-cmd w proof-refl 0))
+						((sym) (conv (w-cmd w proof-sym 0) (cadr n)))
+						((cong) (fold conv (w-cmd w proof-cong 0) (cddr n)))
+						((unfold) (conv (w-cmd (out w (cadddr n)) proof-unfold 0) (list-ref n 4)))
+						(else (error "write: not a conversion:" n)))))
+			(out w id))
+
+		# hypotheses hs in a proof stream, each made a hypothesis: (values w i → slot)
+		(define (write-hyps de w hs)
+			(let loop ((hs hs) (i 0) (w w) (slots empty))
+				(if (null? hs)
+					(values w slots)
+					(let ((w (write de empty w (car hs))))
+						(loop (cdr hs) (+ i 1) (w-take (w-cmd w proof-hyp 0) #f #f) (put slots i (cadr w)))))))
+
+		# an expression in a unify stream: a shared term is saved before its arguments
+		(define (unify de w id)
+			(let ((slot (w-slot w id)) (n (node de id)))
+				(cond
+					(slot (w-cmd w unify-ref slot))
+					((eq? (car n) 'dummy) (w-take (w-cmd w unify-dummy (caddr n)) id (shared? de id)))
+					(else
+						(fold (λ (w k) (unify de w k))
+							(if (shared? de id)
+								(w-take (w-cmd w unify-term-save (cadr n)) id #t)
+								(w-cmd w unify-term (cadr n)))
+							(cddr n))))))
+
+		# --Declarations. Each gives (KIND ENTRY STMT NAMES [STATEMENT]): KIND sort, term or thm; ENTRY
+		# the sort's modifier bits, or the table entry (NARGS SORT-BYTE DATA); STMT its statement and proof
+		# stream; NAMES (NAME VARS [HYPS]); a theorem's STATEMENT (DEDUP CONCL) for those applying it
+
+		(define (sort-decl d)
+			(list 'sort (fold (λ (acc m) (bior acc (cdr (assq m sort-bits)))) 0 (caddr d))
+				(stmt stmt-sort '()) (list (decl-name d))))
+
+		(define (dummy-sorts cx ds)
+			(fold
+				(λ (ff x)
+					(if (and (list? x) (= (length x) 2) (symbol? (car x)))
+						(put ff (car x) (sort-id cx (cadr x)))
+						(fail cx "not a dummy: " x)))
+				empty ds))
+
+		(define (term-decl cx d vis)
+			(lets ((args (caddr d)) (nargs (length args)) (ret (cadddr d))
+					(out bits (binders cx args '()))
+					(out (arg #f (sort-id cx (car ret)) (deps-bits cx (cadr ret) bits) out))
+					(names (map binder-name args)))
+				(define (entry out def?) (list nargs (bior (sort-id cx (car ret)) (if def? #x80 0)) (bytes out)))
+				(if (eq? (decl-kind d) 'term)
+					(list 'term (entry out #f) (stmt stmt-term '()) (list (decl-name d) names))
+					(lets ((value de (expr cx (var-index args) (dummy-sorts cx (list-ref d 4)) (dedup nargs) (list-ref d 5)))
+							(u (unify de (writer nargs) value))
+							(w (write de empty (writer nargs) value)))
+						(list 'term (entry (cons 0 (append (caddr u) out)) #t)
+							(stmt (bior stmt-term (if (eq? vis 'local) stmt-local 0)) (cons 0 (caddr w)))
+							(list (decl-name d) (append names (reverse (cadddr w)))))))))
+
+		# an axiom, or a theorem and its proof's (DUMMIES PROOF) as pf
+		(define (thm-decl cx d vis pf)
+			(lets ((args (caddr d)) (hyps (cadddr d)) (nargs (length args)) (vars (var-index args))
+					(out _ (binders cx args '()))
+					(hs de (add-all (λ (de h) (expr cx vars empty de (cadr h))) (dedup nargs) hyps))
+					(concl de (expr cx vars empty de (list-ref d 4)))
+					(u (fold (λ (w h) (unify de (w-cmd w unify-hyp 0) h)) (unify de (writer nargs) concl) (reverse hs)))
+					(body
+						(if pf
+							(lets ((named pde
+										(let loop ((hyps hyps) (hs hs) (i 0) (named empty) (de de))
+											(cond
+												((null? hyps) (values named de))
+												((eq? (car (car hyps)) '_) (loop (cdr hyps) (cdr hs) (+ i 1) named de))
+												(else
+													(lets ((id de (add de (list 'hyp i (car hs)))))
+														(loop (cdr hyps) (cdr hs) (+ i 1) (put named (car (car hyps)) id) de))))))
+									(root pde (proof (list cx vars (dummy-sorts cx (car pf)) named) pde (cadr pf) 'proof))
+									(w slots (write-hyps pde (writer nargs) hs)))
+								(caddr (write pde slots w root)))
+							(lets ((w _ (write-hyps de (writer nargs) hs)))
+								(caddr (write de empty w concl))))))
+				(list 'thm (list nargs 0 (bytes (cons 0 (append (caddr u) out))))
+					(stmt (cond ((not pf) stmt-axiom) ((eq? vis 'local) (bior stmt-thm stmt-local)) (else stmt-thm)) (cons 0 body))
+					(list (decl-name d) (map binder-name args) (map car hyps))
+					(list de concl))))
+
+		# --The file
+
+		(define (concat xss) (foldr append '() xss))
+
+		(define (u64s xs out) (fold (λ (out x) (le x 8 out)) out xs))
+
+		(define (ascii s) (map char->integer (string->list s)))
+
+		# each name once from pos, NUL-terminated: (values OUT name → position POS)
+		(define (strings names pos out)
+			(let loop ((ns names) (pos pos) (out out) (at empty))
+				(cond
+					((null? ns) (values out at pos))
+					((get at (car ns) #f) (loop (cdr ns) pos out at))
+					(else
+						(let ((bs (string->bytes (symbol->string (car ns)))))
+							(loop (cdr ns) (+ pos (length bs) 1) (cons 0 (append (reverse bs) out)) (put at (car ns) pos)))))))
+
+		# The index from pos, after the proof stream: the Name, VarN and HypN tables and their
+		# strings. decls are (DECL . STATEMENT-POSITION): (values P-INDEX OUT)
+		(define (index decls pos)
+			(lets ((of (λ (kind) (filter (λ (x) (eq? (car (car x)) kind)) decls)))
+					(names (λ (xs) (map (λ (x) (list-ref (car x) 3)) xs)))
+					(all (append (of 'sort) (of 'term) (of 'thm)))
+					(out at pos (strings (append (map car (names all)) (concat (concat (map cdr (names all))))) pos '()))
+					(out (le 0 (padding pos) out))
+					(pos (+ pos (padding pos)))
+					# the str_lists: each term's and theorem's variables, then each theorem's hypotheses
+					(lists (append (map cadr (names (of 'term))) (map cadr (names (of 'thm))) (map caddr (names (of 'thm)))))
+					(out ptrs pos
+						(let loop ((ls lists) (out out) (ptrs '()) (pos pos))
+							(if (null? ls)
+								(values out (reverse ptrs) pos)
+								(loop (cdr ls) (u64s (map (λ (x) (get at x #f)) (car ls)) (le (length (car ls)) 8 out))
+									(cons pos ptrs) (+ pos (* 8 (+ 1 (length (car ls)))))))))
+					(p-names pos)
+					(out (fold (λ (out x) (le (get at (car (list-ref (car x) 3)) #f) 8 (le (cdr x) 8 out))) out all))
+					(p-vars (+ p-names (* 16 (length all))))
+					(nvars (+ (length (of 'term)) (length (of 'thm))))
+					(out (u64s ptrs out))
+					(p-hyps (+ p-vars (* 8 nvars)))
+					(p-index (+ p-hyps (* 8 (length (of 'thm))))))
+				(values p-index
+					(fold (λ (out e) (le (cdr e) 8 (le 0 4 (append (reverse (ascii (car e))) out))))
+						(le 3 8 out)
+						(list (cons "Name" p-names) (cons "VarN" p-vars) (cons "HypN" p-hyps))))))
+
+		# the table entries from pos: (values OUT entries' data positions POS), each data 8-aligned
+		(define (table entries pos)
+			(let loop ((es entries) (pos pos) (out '()) (ps '()))
+				(if (null? es)
+					(values (reverse out) (reverse ps) pos)
+					(lets ((data (caddr (car es))) (k (padding pos)))
+						(loop (cdr es) (+ pos k (bytevector-length data)) (cons data (cons (bytes (zeros k)) out)) (cons (+ pos k) ps))))))
+
+		(define (header nsorts nterms nthms p-terms p-thms p-proof p-index)
+			(le p-index 8 (le 0 4 (le p-proof 4 (le p-thms 4 (le p-terms 4 (le nthms 4 (le nterms 4 (list 0 0 nsorts 1 66 48 77 77)))))))))
+
+		(define (assemble decls strip?)
+			(lets ((of (λ (kind) (filter (λ (x) (eq? (car x) kind)) decls)))
+					(sorts (of 'sort)) (terms (of 'term)) (thms (of 'thm))
+					(p-terms (+ 40 (length sorts) (padding (+ 40 (length sorts)))))
+					(term-data term-ps pos (table (map cadr terms) (+ p-terms (* 8 (length terms)))))
+					(p-thms (+ pos (padding pos)))
+					(thm-data thm-ps p-proof (table (map cadr thms) (+ p-thms (* 8 (length thms)))))
+					(stmt-ps end (let loop ((ds decls) (pos p-proof) (ps '()))
+							(if (null? ds)
+								(values (reverse ps) pos)
+								(loop (cdr ds) (+ pos (bytevector-length (caddr (car ds)))) (cons pos ps)))))
+					(p-index tail (if strip? (values 0 (zeros 4)) (index (zip cons decls stmt-ps) (+ end 1)))))
+				(append
+					(list
+						(bytes
+							(append (zeros (padding (+ 40 (length sorts))))
+								(reverse (map cadr sorts))
+								(header (length sorts) (length terms) (length thms) p-terms p-thms p-proof p-index)))
+						(bytes (fold (λ (out x) (le (cdr x) 4 (cons 0 (cons (cadr (car x)) (le (car (car x)) 2 out))))) '() (zip cons (map cadr terms) term-ps))))
+					term-data
+					(list (bytes (zeros (padding pos)))
+						(bytes (fold (λ (out x) (le (cdr x) 4 (le 0 2 (le (car (car x)) 2 out)))) '() (zip cons (map cadr thms) thm-ps))))
+					thm-data
+					(map caddr decls)
+					(list (bytes (cons 0 '())) (bytes tail)))))
+
+		# the MMB of items read from MMU, without the index when strip?: (values (BYTEVECTOR ...) atoms)
+		# or (values message atoms)
+		(define (mmb-chunks items atoms strip?)
+			(define r (call/cc
+				(λ (k)
+					(let loop ((xs items) (sorts empty) (terms empty) (thms empty) (counts '(0 0 0)) (out '()) (atoms atoms))
+						(if (null? xs)
+							(cons (assemble (reverse out) strip?) atoms)
+							(lets ((x (car xs)) (d (item-decl x)) (vis (item-vis x))
+									(cx (list sorts terms thms (λ (m) (k (cons (msg (item-name x) ": " m) atoms)))))
+									(r atoms
+										(case (item-kind x)
+											((sort) (values (sort-decl d) atoms))
+											((term def) (values (term-decl cx d vis) atoms))
+											((axiom) (values (thm-decl cx d vis #f) atoms))
+											(else
+												(lets ((p atoms (item-proof-sexps x atoms)))
+													(cond
+														((string? p) (k (cons (msg (item-name x) ": " p) atoms)))
+														((not (and (= (length p) 2) (list? (car p)))) (k (cons (msg (item-name x) ": not DUMMIES PROOF") atoms)))
+														(else (values (thm-decl cx d vis p) atoms)))))))
+									(name (decl-name d)))
+								(case (car r)
+									((sort)
+										(if (= (car counts) 128) (fail cx "more than 128 sorts"))
+										(loop (cdr xs) (put sorts name (car counts)) terms thms (list (+ (car counts) 1) (cadr counts) (caddr counts)) (cons r out) atoms))
+									((term) (loop (cdr xs) sorts (put terms name (list (cadr counts) (car (cadr r)))) thms
+										(list (car counts) (+ (cadr counts) 1) (caddr counts)) (cons r out) atoms))
+									(else
+										(loop (cdr xs) sorts terms (put thms name (append (list (caddr counts) (car (cadr r))) (list-ref r 4)))
+											(list (car counts) (cadr counts) (+ (caddr counts) 1)) (cons r out) atoms)))))))))
+			(values (car r) (cdr r)))))
