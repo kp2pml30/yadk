@@ -33,7 +33,11 @@
 
 		# --Reading
 
-		(define (ident-byte? c) (and (> c 32) (< c 127) (not (eq? c 40)) (not (eq? c 41))))
+		(define ident-bytes (list->bytevector (map (λ (c) (if (and (< 32 c 127) (not (eq? c 40)) (not (eq? c 41))) 1 0)) (iota 0 1 256))))
+		(define (ident-byte? c) (eq? (bytevector-u8-ref ident-bytes c) 1))
+
+		(define (name-end bv k end)
+			(if (or (eq? k end) (not (ident-byte? (bytevector-u8-ref bv k)))) k (name-end bv (+ k 1) end)))
 
 		# A cursor is (absolute position . remaining pages), each page (absolute start . bytes).
 		# Scans use plain bytevector indices within a page; no growing carry or lookup by page number
@@ -85,15 +89,32 @@
 							(intern-range atoms (bytevector-concatenate (range-chunks p j)) 0 (- j i)))))
 					(values s (lex-ws n q) atoms))))
 
-		# a list or a name
-		(define (lex-sexp n i atoms fail)
-			(if (eq? (lex-at n i) 40)
-				(let loop ((i (lex-ws n (next i))) (out '()) (atoms atoms))
-					(cond
-						((eq? (lex-at n i) 41) (values (reverse out) (lex-ws n (next i)) atoms))
-						((= (car i) n) (fail i "a list is not closed"))
-						(else (lets ((x i atoms (lex-sexp n i atoms fail))) (loop i (cons x out) atoms)))))
-				(lex-ident n i atoms fail)))
+		# Keep local indices and open lists across tokens; reconstruct a cursor only at an edge or return
+		(define (lex-sexp n start atoms fail)
+			(let pages ((p start) (out '()) (parents '()) (atoms atoms))
+				(if (= (car p) n) (fail p (if (null? parents) "expected a name" "a list is not closed")))
+				(lets ((pg (cadr p)) (base (car pg)) (bv (cdr pg)) (end (min (- n base) (bytevector-length bv))))
+					(define (at j) (cursor (+ base j) (cdr p)))
+					(let scan ((j (- (car p) base)) (out out) (parents parents) (atoms atoms))
+						(define (emit x j out parents atoms)
+							(if (null? parents) (values x (lex-ws n (at j)) atoms) (scan j (cons x out) parents atoms)))
+						(if (eq? j end) (pages (at j) out parents atoms)
+							(let ((c (bytevector-u8-ref bv j)))
+								(cond
+									((eq? c 40) (scan (+ j 1) '() (cons out parents) atoms))
+									((eq? c 41)
+										(if (null? parents) (fail (at j) "expected a name"))
+										(emit (reverse out) (+ j 1) (car parents) (cdr parents) atoms))
+									((space? c) (scan (+ j 1) out parents atoms))
+									((and (eq? c 45) (eq? (lex-at n (at (+ j 1))) 45))
+										(pages (lex-line-end n (at j)) out parents atoms))
+									((ident-byte? c)
+										(let ((k (name-end bv (+ j 1) end)))
+											(if (eq? k end)
+												(lets ((x q atoms (lex-ident n (at j) atoms fail)))
+													(if (null? parents) (values x q atoms) (pages q (cons x out) parents atoms)))
+												(lets ((x atoms (intern-range atoms bv j k))) (emit x k out parents atoms)))))
+									(else (fail (at j) "expected a name")))))))))
 
 		(define (byte-message i message) (string-append "byte " (number->string (car i) 10) ": " message))
 
@@ -120,15 +141,16 @@
 						(let pages ((p i) (depth depth) (in-name? #f))
 							(if (= (car p) n) (fail p "a declaration is not closed"))
 							(lets ((pg (cadr p)) (base (car pg)) (bv (cdr pg)) (end (bytevector-length bv)))
-								(let scan ((j (- (car p) base)) (depth depth) (in-name? in-name?))
-									(if (= j end) (pages (cons (+ base j) (cddr p)) depth in-name?)
+								(let scan ((j (- (car p) base)) (depth depth))
+									(if (eq? j end) (pages (cons (+ base j) (cddr p)) depth (ident-byte? (bytevector-u8-ref bv (- j 1))))
 										(let ((c (bytevector-u8-ref bv j)))
 											(cond
-												((eq? c 40) (scan (+ j 1) (+ depth 1) #f))
-												((eq? c 41) (if (= depth 0) (cons (+ base j) (cdr p)) (scan (+ j 1) (- depth 1) #f)))
-												((and (eq? c 45) (not in-name?) (eq? (at (cursor (+ base j 1) (cdr p))) 45))
+												((eq? c 40) (scan (+ j 1) (+ depth 1)))
+												((eq? c 41) (if (= depth 0) (cons (+ base j) (cdr p)) (scan (+ j 1) (- depth 1))))
+												((and (eq? c 45) (not (if (= j 0) in-name? (ident-byte? (bytevector-u8-ref bv (- j 1)))))
+													(eq? (at (cursor (+ base j 1) (cdr p))) 45))
 													(pages (lex-line-end n (cons (+ base j) (cdr p))) depth #f))
-												(else (scan (+ j 1) depth (ident-byte? c))))))))))
+												(else (scan (+ j 1) depth)))))))))
 					(define (binders bs i)
 						(if (not (list? bs)) (fail i "not a binder list"))
 						(let loop ((bs bs) (bound '()) (out '()))

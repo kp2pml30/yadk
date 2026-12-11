@@ -12,5 +12,6 @@
 					((null? xs) (if (write-file fs (car args) (foldr append '() (map item-chunks items))) 0 1))
 					((eq? (item-kind (car xs)) 'theorem)
 						(lets ((p atoms (item-proof-sexps (car xs) atoms)))
-							(if (equal? p '(() hypothesis)) (loop (cdr xs) atoms) (begin (write-stderr sys "wrong parsed proof") 1))))
+							(if (equal? p (list '() (caar (list-ref (item-decl (car xs)) 3)))) (loop (cdr xs) atoms)
+								(begin (write-stderr sys (if (string? p) p "wrong parsed proof")) 1))))
 					(else (loop (cdr xs) atoms)))))))
