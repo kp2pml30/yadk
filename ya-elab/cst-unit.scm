@@ -40,6 +40,41 @@
 		((and (vector? a) (vector? b)) (same? (vector->list a) (vector->list b)))
 		(else (equal? a b))))
 
+(define missing (list 'missing))
+
+(define (datum-ref d i)
+	(cond
+		((vector? d) (if (< i (vector-length d)) (vector-ref d i) missing))
+		((bytevector? d) (if (< i (bytevector-length d)) (bytevector-u8-ref d i) missing))
+		(else
+			(let loop ((d d) (i i))
+				(cond
+					((not (pair? d)) missing)
+					((= i 0) (car d))
+					(else (loop (cdr d) (- i 1))))))))
+
+# At every datum path of the file, a node, if any, reads as the datum there, and locating it gives the
+# path back (the root shares its span with a lone form)
+(define (paths-agree? s)
+	(let ((c (read-cst s)))
+		(let walk ((d (read-ll s)) (path '()))
+			(let ((x (cst-ref c (reverse path))))
+				(and
+					(or (not x)
+						(and (same? (cst-datum c x) d)
+							(or (null? path) (equal? (cst-locate c (node-start x) (node-end x)) (reverse path)))))
+					(let loop ((i 0))
+						(let ((di (datum-ref d i)))
+							(or (eq? di missing) (and (walk di (cons i path)) (loop (+ i 1)))))))))))
+
+(define (ref-texts s paths)
+	(let ((c (read-cst s)))
+		(map (λ (p) (let ((x (cst-ref c p))) (and x (cst-text c x)))) paths)))
+
+(define path-cases
+	'("(a . (b c))" "(a . 'b)" "#((a) ,b)" "#(a b)" "(a . #(b))" "(. (b))" "(a . (b . (c)))" "(a . ,@b)"
+		"#(#!x\n)" "'(a b)" "(a #u8(1 2) . c)"))
+
 (define every-syntax
 	"#!hashbang\n(a 'b `(c ,d ,@e) #(1 x) #u8(1 #x10) |p q| #\\( #\\) #\\space . \"s\\\"\\n\")\n#\"x | y\" 1/2 -3 1+2i #t #false # c\n#| a #| b |# |# ...")
 
@@ -112,12 +147,24 @@
 		(list "unclosed raw string" (cst-error? (read-cst "#\"bc")) #t)
 		(list "hashbang without a newline" (cst-error? (read-cst "#!x")) #t)
 		(list "bad UTF-8" (failure (list->bytevector '(40 97 32 255 41))) '("Bad extension byte" 4 1 5))
+		# paths are the reader's datum paths through its desugaring
+		(list "paths agree" (map (λ (s) (cons s (paths-agree? s))) (cons every-syntax path-cases))
+			(map (λ (s) (cons s #t)) (cons every-syntax path-cases)))
+		(list "dotted list tail" (ref-texts "(a . (b c))" '((0 1) (0 2) (0 3))) '("b" "c" #f))
+		(list "dotted quote tail" (ref-texts "(a . 'b)" '((0 1) (0 2))) '(#f "b"))
+		(list "dotted vector tail" (ref-texts "(a . #(b))" '((0 0) (0 1))) '("a" #f))
+		(list "nested dotted tails" (ref-texts "(a . (b . (c)))" '((0 1) (0 2))) '("b" "c"))
+		(list "only a tail path" (ref-texts "(. (b))" '((0 0))) '("b"))
+		(list "vector of pairs" (ref-texts "#((a) ,b)" '((0 0) (0 1) (0 2) (0 2 1))) '(#f "(a)" ",b" "b"))
+		(list "vector of atoms" (ref-texts "#(a b)" '((0 0) (0 1))) '("a" "b"))
+		(list "vector with a hashbang" (ref-texts "#(#!x\n)" '((0 0) (0 1))) '(#f "#!x\n"))
 		# lookup and splicing
 		(let ((c (read-cst "(a (b 'c) . d) e")))
 			(list "path"
 				(map (λ (p) (let ((n (cst-ref c p))) (and n (cst-text c n))))
 					'(() (0) (0 1 1) (0 1 1 1) (0 1 1 0) (0 2) (1) (2) (0 0 0)))
-				'("(a (b 'c) . d) e" "(a (b 'c) . d)" "'c" "c" #f "d" "e" #f #f)))
+				# d is the cdr, at no datum index
+				'("(a (b 'c) . d) e" "(a (b 'c) . d)" "'c" "c" #f #f "e" #f #f)))
 		(let ((c (read-cst "(a (b 'c) . d) e")))
 			(list "locate"
 				(map (λ (s) (cst-locate c (car s) (cdr s))) '((7 . 8) (6 . 8) (4 . 5) (3 . 9) (2 . 4) (15 . 16) (0 . 16) (0 . 17)))

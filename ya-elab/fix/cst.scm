@@ -8,6 +8,7 @@
 		cst-error? cst-error-message cst-error-offset cst-error-line cst-error-column
 		cst-text          # cst node|token → string
 		cst-datum         # cst node → what read gives for the node's text
+		cst-elements      # cst node → ((datum-index . node) ...)
 		cst-ref           # cst path → node | #false
 		cst-locate        # cst start end → path of the innermost node around start..end | #false
 		splice            # bytevector ((start end text) ...) → bytevector
@@ -18,7 +19,7 @@
 		# unquote, unquote-splicing and atom, which the reader delimits itself.
 		# A node is (kind start end children), its span without surrounding trivia. Kinds: file (the
 		# root), atom, list, dotted (the tail is the last child), vector, bytevector and the 4 quotes.
-		# A path indexes datums: a quote's child is 1, as in (quote x), the rest count children
+		# A path indexes the datum read from the file, through cst-elements
 		(define (token-kind t) (car t))
 		(define (token-start t) (cadr t))
 		(define (token-end t) (caddr t))
@@ -194,26 +195,43 @@
 				(read-ll (cst-text cst node))
 				(read (cst-text cst node))))
 
+		(define (indexed from xs)
+			(if (null? xs) '() (cons (cons from (car xs)) (indexed (+ from 1) (cdr xs)))))
+
+		# The nodes at datum indexes, as the reader desugars: (a . (b c)) is (a b c), (a . 'b) is
+		# (a quote b), a vector holding a pair is (_sharp_vector x ...). A tail that is not a list, and
+		# the head symbols of quotes and _sharp_vector, have no index
+		(define (cst-elements cst x)
+			(let ((children (node-children x)))
+				(case (node-kind x)
+					((file list bytevector) (indexed 0 children))
+					((vector) (indexed (if (any (λ (c) (pair? (cst-datum cst c))) children) 1 0) children))
+					((dotted)
+						(lets ((k (- (length children) 1)) (tail (list-ref children k)))
+							(append (indexed 0 (take children k))
+								(if (memq (node-kind tail) '(list dotted quote quasiquote unquote unquote-splicing))
+									(map (λ (e) (cons (+ k (car e)) (cdr e))) (cst-elements cst tail))
+									'()))))
+					((quote quasiquote unquote unquote-splicing) (list (cons 1 (car children))))
+					(else '()))))
+
 		(define (cst-ref cst path)
 			(let loop ((x (cst-root cst)) (path path))
-				(if (null? path)
-					x
-					(let ((i (car path)) (children (node-children x)))
-						(if (memq (node-kind x) quote-kinds)
-							(and (eqv? i 1) (loop (car children) (cdr path)))
-							(and (fixnum? i) (<= 0 i) (< i (length children))
-								(loop (list-ref children i) (cdr path))))))))
+				(cond
+					((null? path) x)
+					((assv (car path) (cst-elements cst x)) => (λ (e) (loop (cdr e) (cdr path))))
+					(else #f))))
 
 		(define (cst-locate cst start end)
 			(let ((root (cst-root cst)))
 				(and (<= 0 start end (node-end root))
 					(let loop ((x root) (path '()))
-						(let find ((children (node-children x)) (i 0))
+						(let find ((es (cst-elements cst x)))
 							(cond
-								((null? children) (reverse path))
-								((<= (node-start (car children)) start end (node-end (car children)))
-									(loop (car children) (cons (if (memq (node-kind x) quote-kinds) 1 i) path)))
-								(else (find (cdr children) (+ i 1)))))))))
+								((null? es) (reverse path))
+								((<= (node-start (cdar es)) start end (node-end (cdar es)))
+									(loop (cdar es) (cons (caar es) path)))
+								(else (find (cdr es)))))))))
 
 		# Edits apply to the original bytes, in order of start, ties in the given order; they may not
 		# overlap. Text is a string or a bytevector
