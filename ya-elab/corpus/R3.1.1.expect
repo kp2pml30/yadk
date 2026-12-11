@@ -1,0 +1,855 @@
+file R3.1.1/stage/R1.1.1/power.mm1 lines-in 11 lines-out 22 defs 4 theorems 1 lisp-defs 0 source 1 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/widths.mm1 lines-in 292 lines-out 473 defs 142 theorems 149 lisp-defs 0 source 149 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/arith/rem.mm1 lines-in 83 lines-out 195 defs 6 theorems 34 lisp-defs 0 source 34 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/byte.mm1 lines-in 23 lines-out 43 defs 2 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.2.1/bytes/seq.mm1 lines-in 14 lines-out 19 defs 6 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.2.1/bytes/lookup.mm1 lines-in 16 lines-out 37 defs 0 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/order/order.mm1 lines-in 37 lines-out 74 defs 0 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.2.1/bytes/empty.mm1 lines-in 9 lines-out 24 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.2.1/bytes/slice.mm1 lines-in 21 lines-out 69 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.2.1/literals/one.mm1 lines-in 23 lines-out 50 defs 0 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/arith/laws.mm1 lines-in 70 lines-out 218 defs 1 theorems 32 lisp-defs 0 source 32 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.2.1/bytes/closure.mm1 lines-in 36 lines-out 128 defs 0 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.2.1/sets/sets.mm1 lines-in 50 lines-out 88 defs 3 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.2.1/bytes/boundary.mm1 lines-in 20 lines-out 63 defs 0 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.2.1/length/length.mm1 lines-in 18 lines-out 43 defs 0 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1a/seq/core.mm1 lines-in 59 lines-out 102 defs 10 theorems 20 lisp-defs 0 source 20 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1a/seq/basic.mm1 lines-in 94 lines-out 224 defs 0 theorems 33 lisp-defs 0 source 33 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1a/seq/ops.mm1 lines-in 243 lines-out 441 defs 1 theorems 57 lisp-defs 0 source 57 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1a/seq/all2.mm1 lines-in 93 lines-out 182 defs 5 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1a/words/numbers.mm1 lines-in 18 lines-out 109 defs 1 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/base.mm1 lines-in 43 lines-out 61 defs 5 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/core.mm1 lines-in 143 lines-out 183 defs 13 theorems 37 lisp-defs 0 source 37 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/bridge.mm1 lines-in 95 lines-out 125 defs 0 theorems 23 lisp-defs 0 source 23 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/word.mm1 lines-in 80 lines-out 99 defs 37 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/tags.mm1 lines-in 173 lines-out 377 defs 55 theorems 115 lisp-defs 0 source 115 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/concrete/payload.mm1 lines-in 23 lines-out 67 defs 5 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/encoding/encoding.mm1 lines-in 83 lines-out 118 defs 4 theorems 27 lisp-defs 0 source 27 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/concrete/rows.mm1 lines-in 18 lines-out 46 defs 4 theorems 8 lisp-defs 0 source 8 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/concrete/zrows.mm1 lines-in 13 lines-out 33 defs 6 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/encoding/dispatch.mm1 lines-in 46 lines-out 107 defs 1 theorems 15 lisp-defs 0 source 15 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/encoding/empty.mm1 lines-in 24 lines-out 41 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/concrete/concrete.mm1 lines-in 75 lines-out 189 defs 12 theorems 30 lisp-defs 0 source 30 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1a/words/arith.mm1 lines-in 81 lines-out 136 defs 14 theorems 29 lisp-defs 0 source 29 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1a/words/le.mm1 lines-in 194 lines-out 328 defs 12 theorems 38 lisp-defs 0 source 38 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1a/words/mem.mm1 lines-in 83 lines-out 149 defs 7 theorems 30 lisp-defs 0 source 30 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1a/zf1a.mm1 lines-in 1 lines-out 10 defs 0 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/core/pair.mm1 lines-in 115 lines-out 163 defs 5 theorems 37 lisp-defs 0 source 37 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/core/list.mm1 lines-in 139 lines-out 229 defs 5 theorems 38 lisp-defs 0 source 38 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/core/cong.mm1 lines-in 47 lines-out 68 defs 0 theorems 1 lisp-defs 12 source 1 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/core/syntax.mm1 lines-in 106 lines-out 140 defs 46 theorems 31 lisp-defs 0 source 31 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/data/data.mm1 lines-in 158 lines-out 204 defs 34 theorems 35 lisp-defs 0 source 35 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/control/ctrl.mm1 lines-in 256 lines-out 319 defs 28 theorems 51 lisp-defs 0 source 51 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/run/step.mm1 lines-in 68 lines-out 154 defs 4 theorems 32 lisp-defs 4 source 32 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/path/path.mm1 lines-in 139 lines-out 186 defs 6 theorems 38 lisp-defs 0 source 38 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/run/host.mm1 lines-in 37 lines-out 57 defs 6 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/example/program.mm1 lines-in 20 lines-out 28 defs 14 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/example/states.mm1 lines-in 52 lines-out 72 defs 22 theorems 3 lisp-defs 3 source 3 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/example/trace.mm1 lines-in 122 lines-out 223 defs 0 theorems 48 lisp-defs 2 source 48 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/validation/validation.mm1 lines-in 205 lines-out 229 defs 17 theorems 30 lisp-defs 3 source 30 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/validation/example.mm1 lines-in 137 lines-out 204 defs 13 theorems 34 lisp-defs 10 source 34 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/run/milestone.mm1 lines-in 9 lines-out 18 defs 0 theorems 1 lisp-defs 0 source 1 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/tests/numbers.mm1 lines-in 23 lines-out 242 defs 3 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/tests/tests.mm1 lines-in 158 lines-out 236 defs 7 theorems 37 lisp-defs 0 source 37 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/tests/control.mm1 lines-in 48 lines-out 67 defs 7 theorems 11 lisp-defs 0 source 11 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.2-zf.1b/zf1b.mm1 lines-in 3 lines-out 14 defs 0 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/ops.mm1 lines-in 88 lines-out 118 defs 23 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/mem.mm1 lines-in 33 lines-out 57 defs 0 theorems 18 lisp-defs 0 source 18 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/state.mm1 lines-in 33 lines-out 50 defs 6 theorems 9 lisp-defs 0 source 9 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/graph.mm1 lines-in 21 lines-out 42 defs 2 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/word2.mm1 lines-in 18 lines-out 28 defs 6 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/store.mm1 lines-in 57 lines-out 91 defs 7 theorems 11 lisp-defs 0 source 11 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/table.mm1 lines-in 10 lines-out 18 defs 4 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/progress.mm1 lines-in 38 lines-out 62 defs 2 theorems 17 lisp-defs 0 source 17 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/irDefs.mm1 lines-in 209 lines-out 152 defs 82 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/irData.mm1 lines-in 101 lines-out 157 defs 0 theorems 47 lisp-defs 2 source 47 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/irWalk.mm1 lines-in 362 lines-out 440 defs 0 theorems 49 lisp-defs 0 source 49 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/irSem.mm1 lines-in 433 lines-out 661 defs 0 theorems 115 lisp-defs 67 source 115 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/irCat.mm1 lines-in 413 lines-out 667 defs 0 theorems 85 lisp-defs 47 source 85 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/sumProg.mm1 lines-in 44 lines-out 45 defs 18 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/slots.mm1 lines-in 89 lines-out 116 defs 0 theorems 11 lisp-defs 4 source 11 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/int.mm1 lines-in 43 lines-out 55 defs 20 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/sumLaws.mm1 lines-in 7 lines-out 13 defs 1 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/sumDefs.mm1 lines-in 40 lines-out 49 defs 19 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/sumDen.mm1 lines-in 770 lines-out 963 defs 0 theorems 113 lisp-defs 61 source 113 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/irTsem.mm1 lines-in 344 lines-out 423 defs 0 theorems 68 lisp-defs 43 source 68 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/sumValid.mm1 lines-in 378 lines-out 479 defs 9 theorems 52 lisp-defs 19 source 52 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/irTyping.mm1 lines-in 364 lines-out 416 defs 0 theorems 51 lisp-defs 19 source 51 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/stateCore.mm1 lines-in 95 lines-out 153 defs 3 theorems 27 lisp-defs 0 source 27 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/sum.mm1 lines-in 246 lines-out 338 defs 3 theorems 50 lisp-defs 12 source 50 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/sumTransfer.mm1 lines-in 82 lines-out 114 defs 2 theorems 20 lisp-defs 0 source 20 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/irReject.mm1 lines-in 5 lines-out 16 defs 0 theorems 1 lisp-defs 0 source 1 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/irNegative.mm1 lines-in 112 lines-out 151 defs 2 theorems 17 lisp-defs 8 source 17 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/irTables.mm1 lines-in 14 lines-out 36 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/tableRules.mm1 lines-in 21 lines-out 42 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/tableCall.mm1 lines-in 27 lines-out 44 defs 1 theorems 6 lisp-defs 0 source 6 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/storeRead.mm1 lines-in 108 lines-out 190 defs 2 theorems 25 lisp-defs 0 source 25 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/storeProgram.mm1 lines-in 45 lines-out 79 defs 4 theorems 8 lisp-defs 2 source 8 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/frame.mm1 lines-in 48 lines-out 75 defs 0 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/elementary.mm1 lines-in 20 lines-out 53 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/laws/helpers.mm1 lines-in 13 lines-out 27 defs 0 theorems 4 lisp-defs 0 source 4 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/order/pred.mm1 lines-in 22 lines-out 64 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R3.1.1/stage/R1.1.1/laws/laws.mm1 lines-in 65 lines-out 132 defs 0 theorems 24 lisp-defs 2 source 24 explicit 0 frozen-proof 0
+file R3.1.1/stage/R2.3.2b/yair/verified.mm1 lines-in 36 lines-out 52 defs 0 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
+file R3.1.1/fe/defs.mm1 lines-in 146 lines-out 133 defs 66 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/fe/accept.mm1 lines-in 16 lines-out 26 defs 0 theorems 4 lisp-defs 0 source 4 explicit 0 frozen-proof 0
+file R3.1.1/fe/sim.mm1 lines-in 40 lines-out 45 defs 13 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/fe/xprog.mm1 lines-in 19 lines-out 14 defs 1 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/fe/vocab.mm1 lines-in 18 lines-out 28 defs 8 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/fe/kit.mm1 lines-in 248 lines-out 385 defs 1 theorems 75 lisp-defs 9 source 75 explicit 0 frozen-proof 0
+file R3.1.1/fe/runKit.mm1 lines-in 869 lines-out 1193 defs 9 theorems 114 lisp-defs 36 source 114 explicit 0 frozen-proof 0
+file R3.1.1/fe/runA.mm1 lines-in 143 lines-out 109 defs 0 theorems 16 lisp-defs 7 source 16 explicit 0 frozen-proof 0
+file R3.1.1/fe/runB.mm1 lines-in 98 lines-out 112 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
+file R3.1.1/fe/runC.mm1 lines-in 59 lines-out 76 defs 0 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
+file R3.1.1/fe/runD.mm1 lines-in 56 lines-out 52 defs 0 theorems 3 lisp-defs 0 source 3 explicit 0 frozen-proof 0
+file R3.1.1/fe/run.mm1 lines-in 4 lines-out 16 defs 0 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
+file R3.1.1/fe/valid.mm1 lines-in 294 lines-out 487 defs 0 theorems 69 lisp-defs 23 source 69 explicit 0 frozen-proof 0
+file R3.1.1/fe/xcompile.mm1 lines-in 314 lines-out 479 defs 3 theorems 97 lisp-defs 32 source 97 explicit 0 frozen-proof 0
+file R3.1.1/fe/xblocks.mm1 lines-in 151 lines-out 306 defs 0 theorems 62 lisp-defs 20 source 62 explicit 0 frozen-proof 0
+file R3.1.1/fe/xfacts.mm1 lines-in 6 lines-out 17 defs 0 theorems 1 lisp-defs 0 source 1 explicit 0 frozen-proof 0
+file R3.1.1/fe/xsim.mm1 lines-in 812 lines-out 1174 defs 35 theorems 175 lisp-defs 49 source 175 explicit 0 frozen-proof 0
+file R3.1.1/fe/xworld.mm1 lines-in 210 lines-out 304 defs 8 theorems 35 lisp-defs 19 source 35 explicit 0 frozen-proof 0
+file R3.1.1/r311.mm1 lines-in 9 lines-out 19 defs 0 theorems 1 lisp-defs 0 source 1 explicit 0 frozen-proof 0
+construct 23 #undef
+construct 1031 @ as the nested list
+construct 8940 @ kept for refine
+construct 3 and
+construct 58 begin
+construct 1 builtin %
+construct 1 builtin *
+construct 55 builtin +
+construct 157 builtin -
+construct 17 builtin ->string
+construct 18 builtin <
+construct 1 builtin <=
+construct 135 builtin =
+construct 21 builtin ==
+construct 7 builtin >
+construct 46 builtin apply
+construct 15 builtin atom?
+construct 21 builtin cons
+construct 6 builtin def?
+construct 6 builtin dummy!
+construct 17 builtin error
+construct 3 builtin goal?
+construct 112 builtin hd
+construct 1894 builtin list
+construct 37 builtin map
+construct 13 builtin not
+construct 31 builtin nth
+construct 48 builtin null?
+construct 7 builtin pair?
+construct 4 builtin reading through a ref
+construct 1 builtin ref?
+construct 2 builtin set-stack-limit
+construct 2 builtin set-timeout
+construct 12 builtin string->atom
+construct 24 builtin string-append
+construct 92 builtin tl
+construct 8 call of a value
+construct 747 def
+construct 933 def declaration
+construct 1 def of a body
+construct 73 do block
+construct 21 effectful builtin get!
+construct 5 effectful builtin get-decl
+construct 4 effectful builtin get-goals
+construct 3 effectful builtin get-mvars
+construct 4 effectful builtin goal-type
+construct 2 effectful builtin infer-type
+construct 2 effectful builtin insert!
+construct 3 effectful builtin local-ctx
+construct 6 effectful builtin lookup
+construct 8 effectful builtin pp
+construct 4 effectful builtin ref!
+construct 59 effectful builtin refine
+construct 16 effectful builtin set!
+construct 4 effectful builtin set-goals
+construct 79 effectful function
+construct 106 fn
+construct 15 focus
+construct 12 formula in a quote
+construct 13 function given functions, with an effectful form
+construct 8 function of variable arity
+construct 1 global computed by effects
+construct 291 if
+construct 172 import of an own file
+construct 11 import of another transpiled tree
+construct 33 let
+construct 1 lisp global of a transpiled file A0S
+construct 2 lisp global of a transpiled file A1S
+construct 2 lisp global of a transpiled file A2S
+construct 2 lisp global of a transpiled file A3S
+construct 2 lisp global of a transpiled file A4S
+construct 2 lisp global of a transpiled file A5S
+construct 2 lisp global of a transpiled file A6S
+construct 2 lisp global of a transpiled file A7S
+construct 1 lisp global of a transpiled file L0S
+construct 2 lisp global of a transpiled file L1S
+construct 6 lisp global of a transpiled file anlN
+construct 5 lisp global of a transpiled file app2
+construct 2 lisp global of a transpiled file app2s
+construct 15 lisp global of a transpiled file append
+construct 6 lisp global of a transpiled file argsPf
+construct 3 lisp global of a transpiled file arm1S
+construct 3 lisp global of a transpiled file arm2S
+construct 1 lisp global of a transpiled file arm2pf
+construct 15 lisp global of a transpiled file bS
+construct 1 lisp global of a transpiled file bodyS
+construct 1 lisp global of a transpiled file brS
+construct 8 lisp global of a transpiled file bsL3
+construct 6 lisp global of a transpiled file bt
+construct 5 lisp global of a transpiled file catDec
+construct 3 lisp global of a transpiled file catEiN
+construct 13 lisp global of a transpiled file catExN
+construct 6 lisp global of a transpiled file catH2
+construct 6 lisp global of a transpiled file catH3f
+construct 2 lisp global of a transpiled file catLen
+construct 4 lisp global of a transpiled file catNe
+construct 6 lisp global of a transpiled file catNegAll
+construct 6 lisp global of a transpiled file catNegD
+construct 9 lisp global of a transpiled file catNegF
+construct 1 lisp global of a transpiled file catNegF2
+construct 11 lisp global of a transpiled file catS
+construct 22 lisp global of a transpiled file catSel
+construct 17 lisp global of a transpiled file codeNe
+construct 2 lisp global of a transpiled file codePf
+construct 2 lisp global of a transpiled file codeR
+construct 3 lisp global of a transpiled file conjL
+construct 10 lisp global of a transpiled file cvf
+construct 20 lisp global of a transpiled file cvr
+construct 11 lisp global of a transpiled file czS
+construct 4 lisp global of a transpiled file d-emp
+construct 3 lisp global of a transpiled file d-t1
+construct 3 lisp global of a transpiled file dF
+construct 2 lisp global of a transpiled file dF2
+construct 9 lisp global of a transpiled file dQ
+construct 6 lisp global of a transpiled file e21
+construct 6 lisp global of a transpiled file e22
+construct 8 lisp global of a transpiled file e31
+construct 8 lisp global of a transpiled file e32
+construct 8 lisp global of a transpiled file e33
+construct 21 lisp global of a transpiled file ealN
+construct 2 lisp global of a transpiled file eexN
+construct 2 lisp global of a transpiled file eexn
+construct 15 lisp global of a transpiled file ei
+construct 8 lisp global of a transpiled file ek
+construct 7 lisp global of a transpiled file eqAt
+construct 32 lisp global of a transpiled file ex
+construct 4 lisp global of a transpiled file fP
+construct 2 lisp global of a transpiled file fP2
+construct 12 lisp global of a transpiled file fS
+construct 1 lisp global of a transpiled file fek_acc
+construct 1 lisp global of a transpiled file fek_case
+construct 2 lisp global of a transpiled file fek_cell
+construct 13 lisp global of a transpiled file fek_lay
+construct 2 lisp global of a transpiled file fek_n2
+construct 2 lisp global of a transpiled file fek_n6
+construct 4 lisp global of a transpiled file fek_no
+construct 2 lisp global of a transpiled file fek_rr
+construct 3 lisp global of a transpiled file fek_up
+construct 1 lisp global of a transpiled file fer-P
+construct 2 lisp global of a transpiled file fer-any
+construct 16 lisp global of a transpiled file fer-by
+construct 4 lisp global of a transpiled file fer-cnt
+construct 6 lisp global of a transpiled file fer-depth
+construct 2 lisp global of a transpiled file fer-entry
+construct 2 lisp global of a transpiled file fer-exitEq
+construct 3 lisp global of a transpiled file fer-exps
+construct 1 lisp global of a transpiled file fer-exv
+construct 8 lisp global of a transpiled file fer-feq
+construct 3 lisp global of a transpiled file fer-find
+construct 20 lisp global of a transpiled file fer-g
+construct 25 lisp global of a transpiled file fer-h
+construct 3 lisp global of a transpiled file fer-hasmv
+construct 1 lisp global of a transpiled file fer-isdef
+construct 13 lisp global of a transpiled file fer-lift
+construct 4 lisp global of a transpiled file fer-loop
+construct 1 lisp global of a transpiled file fer-max
+construct 2 lisp global of a transpiled file fer-mem
+construct 2 lisp global of a transpiled file fer-mkpool
+construct 3 lisp global of a transpiled file fer-nst
+construct 2 lisp global of a transpiled file fer-pool
+construct 2 lisp global of a transpiled file fer-pop
+construct 4 lisp global of a transpiled file fer-q2
+construct 1 lisp global of a transpiled file fer-qeq
+construct 3 lisp global of a transpiled file fer-rr
+construct 6 lisp global of a transpiled file fer-set
+construct 9 lisp global of a transpiled file fer-st
+construct 1 lisp global of a transpiled file fer-step
+construct 1 lisp global of a transpiled file fer-stop
+construct 2 lisp global of a transpiled file fer-sts
+construct 3 lisp global of a transpiled file fer-tab
+construct 3 lisp global of a transpiled file fer-ul
+construct 2 lisp global of a transpiled file fer-user
+construct 2 lisp global of a transpiled file fer-wExit
+construct 10 lisp global of a transpiled file fer-whnf
+construct 2 lisp global of a transpiled file fera-ap
+construct 2 lisp global of a transpiled file fera-conv
+construct 2 lisp global of a transpiled file fera-full
+construct 2 lisp global of a transpiled file fera-mps
+construct 2 lisp global of a transpiled file fera-ok
+construct 8 lisp global of a transpiled file fera-orin
+construct 2 lisp global of a transpiled file fera-take
+construct 187 lisp global of a transpiled file fes-L
+construct 37 lisp global of a transpiled file fes-Ls
+construct 76 lisp global of a transpiled file fes-R
+construct 39 lisp global of a transpiled file fes-add
+construct 2 lisp global of a transpiled file fes-andeq
+construct 2 lisp global of a transpiled file fes-batchKeepJ
+construct 2 lisp global of a transpiled file fes-batchKeepOS
+construct 2 lisp global of a transpiled file fes-batchNew
+construct 1 lisp global of a transpiled file fes-bt
+construct 6 lisp global of a transpiled file fes-carry
+construct 3 lisp global of a transpiled file fes-cc
+construct 1 lisp global of a transpiled file fes-cellT
+construct 2 lisp global of a transpiled file fes-chain
+construct 2 lisp global of a transpiled file fes-dbl2
+construct 3 lisp global of a transpiled file fes-dblR
+construct 2 lisp global of a transpiled file fes-eoris
+construct 4 lisp global of a transpiled file fes-exadd
+construct 3 lisp global of a transpiled file fes-exout
+construct 18 lisp global of a transpiled file fes-gk
+construct 14 lisp global of a transpiled file fes-go
+construct 50 lisp global of a transpiled file fes-gp
+construct 2 lisp global of a transpiled file fes-h7
+construct 2 lisp global of a transpiled file fes-h8
+construct 6 lisp global of a transpiled file fes-iands
+construct 3 lisp global of a transpiled file fes-in7
+construct 3 lisp global of a transpiled file fes-in8
+construct 2 lisp global of a transpiled file fes-memI
+construct 2 lisp global of a transpiled file fes-mulT
+construct 12 lisp global of a transpiled file fes-nest
+construct 3 lisp global of a transpiled file fes-orcong
+construct 9 lisp global of a transpiled file fes-orin
+construct 3 lisp global of a transpiled file fes-ork
+construct 3 lisp global of a transpiled file fes-osKeep
+construct 5 lisp global of a transpiled file fes-pset
+construct 7 lisp global of a transpiled file fes-range
+construct 3 lisp global of a transpiled file fes-tk
+construct 1 lisp global of a transpiled file fes-tn
+construct 7 lisp global of a transpiled file fes-tne
+construct 2 lisp global of a transpiled file fes-tset
+construct 2 lisp global of a transpiled file fes-tw
+construct 3 lisp global of a transpiled file fes-tws
+construct 10 lisp global of a transpiled file fes-upS
+construct 2 lisp global of a transpiled file fes-upkind
+construct 3 lisp global of a transpiled file fes-ups
+construct 4 lisp global of a transpiled file fes-w
+construct 5 lisp global of a transpiled file fes-world
+construct 27 lisp global of a transpiled file fes-wrap
+construct 6 lisp global of a transpiled file fev-L
+construct 12 lisp global of a transpiled file fev-R
+construct 4 lisp global of a transpiled file fev-S
+construct 4 lisp global of a transpiled file fev-args
+construct 2 lisp global of a transpiled file fev-auto
+construct 2 lisp global of a transpiled file fev-block
+construct 1 lisp global of a transpiled file fev-branches
+construct 10 lisp global of a transpiled file fev-by
+construct 6 lisp global of a transpiled file fev-c
+construct 2 lisp global of a transpiled file fev-chain
+construct 5 lisp global of a transpiled file fev-cl
+construct 2 lisp global of a transpiled file fev-code
+construct 3 lisp global of a transpiled file fev-const
+construct 1 lisp global of a transpiled file fev-ety
+construct 1 lisp global of a transpiled file fev-hyp
+construct 1 lisp global of a transpiled file fev-idx
+construct 12 lisp global of a transpiled file fev-lift
+construct 4 lisp global of a transpiled file fev-n
+construct 2 lisp global of a transpiled file fev-nat
+construct 1 lisp global of a transpiled file fev-solve
+construct 19 lisp global of a transpiled file fev-tmpl
+construct 1 lisp global of a transpiled file fev-ty
+construct 1 lisp global of a transpiled file fev-unfold
+construct 1 lisp global of a transpiled file few-atPf
+construct 1 lisp global of a transpiled file few-bankPf
+construct 3 lisp global of a transpiled file few-cell
+construct 9 lisp global of a transpiled file few-cellPf
+construct 1 lisp global of a transpiled file few-conj
+construct 5 lisp global of a transpiled file few-d
+construct 2 lisp global of a transpiled file few-frame
+construct 3 lisp global of a transpiled file few-h
+construct 3 lisp global of a transpiled file few-heq
+construct 4 lisp global of a transpiled file few-isn
+construct 2 lisp global of a transpiled file few-item
+construct 1 lisp global of a transpiled file few-ms
+construct 5 lisp global of a transpiled file few-nat
+construct 3 lisp global of a transpiled file few-ne
+construct 2 lisp global of a transpiled file few-put
+construct 4 lisp global of a transpiled file few-range
+construct 1 lisp global of a transpiled file few-sat
+construct 8 lisp global of a transpiled file few-set
+construct 5 lisp global of a transpiled file fex-at
+construct 14 lisp global of a transpiled file fex-blk
+construct 1 lisp global of a transpiled file fex-blkBwd
+construct 1 lisp global of a transpiled file fex-blkFwd
+construct 1 lisp global of a transpiled file fex-blocks
+construct 2 lisp global of a transpiled file fex-bs
+construct 2 lisp global of a transpiled file fex-bv
+construct 18 lisp global of a transpiled file fex-cc
+construct 2 lisp global of a transpiled file fex-cl
+construct 3 lisp global of a transpiled file fex-codes
+construct 4 lisp global of a transpiled file fex-cs
+construct 16 lisp global of a transpiled file fex-cw
+construct 1 lisp global of a transpiled file fex-dne
+construct 2 lisp global of a transpiled file fex-find
+construct 1 lisp global of a transpiled file fex-groups
+construct 2 lisp global of a transpiled file fex-gs
+construct 14 lisp global of a transpiled file fex-has
+construct 3 lisp global of a transpiled file fex-hasl
+construct 22 lisp global of a transpiled file fex-inj
+construct 2 lisp global of a transpiled file fex-into
+construct 6 lisp global of a transpiled file fex-is
+construct 30 lisp global of a transpiled file fex-iset
+construct 2 lisp global of a transpiled file fex-len
+construct 1 lisp global of a transpiled file fex-look
+construct 3 lisp global of a transpiled file fex-mem
+construct 8 lisp global of a transpiled file fex-nat
+construct 6 lisp global of a transpiled file fex-ne
+construct 1 lisp global of a transpiled file fex-neg
+construct 3 lisp global of a transpiled file fex-neg1
+construct 3 lisp global of a transpiled file fex-neg1X
+construct 3 lisp global of a transpiled file fex-negX
+construct 1 lisp global of a transpiled file fex-noMem
+construct 2 lisp global of a transpiled file fex-opc
+construct 4 lisp global of a transpiled file fex-or
+construct 2 lisp global of a transpiled file fex-ord
+construct 2 lisp global of a transpiled file fex-other
+construct 2 lisp global of a transpiled file fex-pj
+construct 4 lisp global of a transpiled file fex-range
+construct 10 lisp global of a transpiled file fex-sc
+construct 2 lisp global of a transpiled file fex-skip
+construct 4 lisp global of a transpiled file fex-sym
+construct 2 lisp global of a transpiled file fex-tab
+construct 2 lisp global of a transpiled file fex-table
+construct 9 lisp global of a transpiled file fex-tm
+construct 6 lisp global of a transpiled file fex-vars
+construct 2 lisp global of a transpiled file fex-xun
+construct 22 lisp global of a transpiled file fl
+construct 19 lisp global of a transpiled file foldl
+construct 24 lisp global of a transpiled file gAt
+construct 8 lisp global of a transpiled file gE
+construct 1 lisp global of a transpiled file gEn
+construct 5 lisp global of a transpiled file gNeg
+construct 1 lisp global of a transpiled file gTab
+construct 8 lisp global of a transpiled file gW
+construct 1 lisp global of a transpiled file gZw
+construct 5 lisp global of a transpiled file getE
+construct 9 lisp global of a transpiled file h1
+construct 1 lisp global of a transpiled file h5
+construct 9 lisp global of a transpiled file hb
+construct 4 lisp global of a transpiled file hgT
+construct 6 lisp global of a transpiled file hgW
+construct 1 lisp global of a transpiled file hk
+construct 1 lisp global of a transpiled file hrAddr
+construct 8 lisp global of a transpiled file hrG
+construct 1 lisp global of a transpiled file hrMem
+construct 4 lisp global of a transpiled file hv64
+construct 1 lisp global of a transpiled file hw
+construct 2 lisp global of a transpiled file hz0
+construct 10 lisp global of a transpiled file ir_numNe
+construct 2 lisp global of a transpiled file ir_numSet
+construct 134 lisp global of a transpiled file irt-app
+construct 1 lisp global of a transpiled file irt-c7
+construct 3 lisp global of a transpiled file irt-cAR
+construct 5 lisp global of a transpiled file irt-cCTX
+construct 10 lisp global of a transpiled file irt-cR
+construct 15 lisp global of a transpiled file irt-cTS
+construct 7 lisp global of a transpiled file irt-cTY
+construct 15 lisp global of a transpiled file irt-cmp
+construct 2 lisp global of a transpiled file irt-cmpl
+construct 2 lisp global of a transpiled file irt-eexs
+construct 22 lisp global of a transpiled file irt-elim
+construct 4 lisp global of a transpiled file irt-elimR
+construct 10 lisp global of a transpiled file irt-eqs
+construct 6 lisp global of a transpiled file irt-expn
+construct 10 lisp global of a transpiled file irt-iands
+construct 6 lisp global of a transpiled file irt-iexs
+construct 5 lisp global of a transpiled file irt-mkT
+construct 181 lisp global of a transpiled file irt-pj
+construct 88 lisp global of a transpiled file irt-up
+construct 16 lisp global of a transpiled file is2
+construct 3 lisp global of a transpiled file is3
+construct 14 lisp global of a transpiled file isN
+construct 4 lisp global of a transpiled file isP
+construct 19 lisp global of a transpiled file iss
+construct 10 lisp global of a transpiled file item
+construct 2 lisp global of a transpiled file jump2S
+construct 4 lisp global of a transpiled file kIs
+construct 10 lisp global of a transpiled file kNe
+construct 3 lisp global of a transpiled file kR
+construct 15 lisp global of a transpiled file kill
+construct 25 lisp global of a transpiled file lS
+construct 3 lisp global of a transpiled file lastPf
+construct 46 lisp global of a transpiled file law
+construct 2 lisp global of a transpiled file lay
+construct 2 lisp global of a transpiled file lcong
+construct 4 lisp global of a transpiled file length
+construct 6 lisp global of a transpiled file lkPf
+construct 10 lisp global of a transpiled file lv
+construct 2 lisp global of a transpiled file lvl
+construct 3 lisp global of a transpiled file mkChain
+construct 4 lisp global of a transpiled file mp2
+construct 22 lisp global of a transpiled file mp3
+construct 61 lisp global of a transpiled file nS
+construct 4 lisp global of a transpiled file neN
+construct 4 lisp global of a transpiled file nex
+construct 4 lisp global of a transpiled file nexN
+construct 3 lisp global of a transpiled file ng-append
+construct 15 lisp global of a transpiled file ng-arg
+construct 2 lisp global of a transpiled file ng-br
+construct 3 lisp global of a transpiled file ng-chain
+construct 2 lisp global of a transpiled file ng-head
+construct 2 lisp global of a transpiled file ng-jmp
+construct 10 lisp global of a transpiled file ng-kop
+construct 10 lisp global of a transpiled file ng-op
+construct 10 lisp global of a transpiled file nor
+construct 41 lisp global of a transpiled file nth
+construct 4 lisp global of a transpiled file one-w
+construct 2 lisp global of a transpiled file opPf
+construct 19 lisp global of a transpiled file opS
+construct 3 lisp global of a transpiled file orIn
+construct 2 lisp global of a transpiled file orsd
+construct 17 lisp global of a transpiled file p-emp
+construct 10 lisp global of a transpiled file p-t1
+construct 83 lisp global of a transpiled file pS
+construct 31 lisp global of a transpiled file peq
+construct 14 lisp global of a transpiled file pid
+construct 101 lisp global of a transpiled file pj
+construct 35 lisp global of a transpiled file pjL
+construct 21 lisp global of a transpiled file pq
+construct 8 lisp global of a transpiled file pre
+construct 33 lisp global of a transpiled file prj
+construct 12 lisp global of a transpiled file psS
+construct 68 lisp global of a transpiled file pth
+construct 8 lisp global of a transpiled file pushE
+construct 2 lisp global of a transpiled file pushEe
+construct 14 lisp global of a transpiled file qP
+construct 1 lisp global of a transpiled file qlPf
+construct 7 lisp global of a transpiled file rNeg
+construct 1 lisp global of a transpiled file rTab
+construct 2 lisp global of a transpiled file rdk
+construct 1 lisp global of a transpiled file retBodyS
+construct 3 lisp global of a transpiled file sem-B
+construct 22 lisp global of a transpiled file sem-S2
+construct 14 lisp global of a transpiled file sem-S3
+construct 3 lisp global of a transpiled file sem-app
+construct 2 lisp global of a transpiled file sem-assq
+construct 2 lisp global of a transpiled file sem-at
+construct 2 lisp global of a transpiled file sem-atom
+construct 6 lisp global of a transpiled file sem-bne
+construct 7 lisp global of a transpiled file sem-body
+construct 6 lisp global of a transpiled file sem-ccong
+construct 22 lisp global of a transpiled file sem-cong
+construct 21 lisp global of a transpiled file sem-cong1
+construct 3 lisp global of a transpiled file sem-ctr
+construct 2 lisp global of a transpiled file sem-d1
+construct 1 lisp global of a transpiled file sem-d1J
+construct 1 lisp global of a transpiled file sem-direct?
+construct 2 lisp global of a transpiled file sem-directl
+construct 2 lisp global of a transpiled file sem-dj
+construct 2 lisp global of a transpiled file sem-drop
+construct 1 lisp global of a transpiled file sem-ex5vs
+construct 5 lisp global of a transpiled file sem-find
+construct 12 lisp global of a transpiled file sem-flip
+construct 1 lisp global of a transpiled file sem-fresh
+construct 5 lisp global of a transpiled file sem-has
+construct 2 lisp global of a transpiled file sem-hasl
+construct 3 lisp global of a transpiled file sem-idx
+construct 3 lisp global of a transpiled file sem-init
+construct 3 lisp global of a transpiled file sem-inj3
+construct 2 lisp global of a transpiled file sem-injK
+construct 2 lisp global of a transpiled file sem-j
+construct 2 lisp global of a transpiled file sem-last
+construct 13 lisp global of a transpiled file sem-lemma!
+construct 4 lisp global of a transpiled file sem-len
+construct 8 lisp global of a transpiled file sem-ln
+construct 51 lisp global of a transpiled file sem-nS
+construct 2 lisp global of a transpiled file sem-ne
+construct 3 lisp global of a transpiled file sem-none
+construct 6 lisp global of a transpiled file sem-noshape
+construct 11 lisp global of a transpiled file sem-numne
+construct 2 lisp global of a transpiled file sem-order
+construct 4 lisp global of a transpiled file sem-pick
+construct 2 lisp global of a transpiled file sem-r1
+construct 2 lisp global of a transpiled file sem-r2
+construct 2 lisp global of a transpiled file sem-r3
+construct 2 lisp global of a transpiled file sem-r4
+construct 1 lisp global of a transpiled file sem-ref
+construct 2 lisp global of a transpiled file sem-refs
+construct 11 lisp global of a transpiled file sem-rn
+construct 2 lisp global of a transpiled file sem-shape
+construct 4 lisp global of a transpiled file sem-sr
+construct 7 lisp global of a transpiled file sem-step
+construct 3 lisp global of a transpiled file sem-stepD
+construct 4 lisp global of a transpiled file sem-strip
+construct 2 lisp global of a transpiled file sem-subst
+construct 9 lisp global of a transpiled file sem-sv
+construct 4 lisp global of a transpiled file sem-tKE
+construct 5 lisp global of a transpiled file sem-tKJ
+construct 4 lisp global of a transpiled file sem-tKO
+construct 3 lisp global of a transpiled file sem-tab
+construct 5 lisp global of a transpiled file sem-term
+construct 5 lisp global of a transpiled file sem-termD
+construct 4 lisp global of a transpiled file sem-unfold
+construct 2 lisp global of a transpiled file sem-var
+construct 1 lisp global of a transpiled file sem-vs5
+construct 2 lisp global of a transpiled file sem-vsj
+construct 3 lisp global of a transpiled file sem-vsm
+construct 12 lisp global of a transpiled file sem-wrap
+construct 3 lisp global of a transpiled file semArith
+construct 8 lisp global of a transpiled file semFin
+construct 2 lisp global of a transpiled file semNeg
+construct 5 lisp global of a transpiled file semP
+construct 2 lisp global of a transpiled file semPair
+construct 3 lisp global of a transpiled file semSingle
+construct 30 lisp global of a transpiled file seqAt
+construct 2 lisp global of a transpiled file shiftE
+construct 7 lisp global of a transpiled file sigRetS
+construct 2 lisp global of a transpiled file sigS
+construct 1 lisp global of a transpiled file sigT1
+construct 1 lisp global of a transpiled file sigT2
+construct 1 lisp global of a transpiled file sigT3
+construct 2 lisp global of a transpiled file startPf
+construct 21 lisp global of a transpiled file storeLaw
+construct 3 lisp global of a transpiled file sv-addr
+construct 26 lisp global of a transpiled file sv-arg
+construct 2 lisp global of a transpiled file sv-auto
+construct 38 lisp global of a transpiled file sv-by
+construct 4 lisp global of a transpiled file sv-c64
+construct 9 lisp global of a transpiled file sv-case
+construct 5 lisp global of a transpiled file sv-cong2
+construct 2 lisp global of a transpiled file sv-cong3
+construct 6 lisp global of a transpiled file sv-deref
+construct 2 lisp global of a transpiled file sv-eff
+construct 3 lisp global of a transpiled file sv-find
+construct 5 lisp global of a transpiled file sv-jmp
+construct 2 lisp global of a transpiled file sv-keff
+construct 5 lisp global of a transpiled file sv-kjmp
+construct 15 lisp global of a transpiled file sv-kop
+construct 11 lisp global of a transpiled file sv-lk
+construct 15 lisp global of a transpiled file sv-op
+construct 1 lisp global of a transpiled file sv-solve
+construct 2 lisp global of a transpiled file sv-valid
+construct 16 lisp global of a transpiled file tW64S
+construct 1 lisp global of a transpiled file ts-f
+construct 14 lisp global of a transpiled file ts-fq
+construct 1 lisp global of a transpiled file ts-q
+construct 1 lisp global of a transpiled file tyNeg
+construct 12 lisp global of a transpiled file tyProof
+construct 1 lisp global of a transpiled file tyTab
+construct 9 lisp global of a transpiled file u-b
+construct 3 lisp global of a transpiled file u-emp
+construct 4 lisp global of a transpiled file u-look
+construct 4 lisp global of a transpiled file u-t1
+construct 3 lisp global of a transpiled file u-tsg
+construct 2 lisp global of a transpiled file u-tspg
+construct 2 lisp global of a transpiled file u-tspgq
+construct 1 lisp global of a transpiled file vTab
+construct 4 lisp global of a transpiled file valNeg
+construct 2 lisp global of a transpiled file word_gen
+construct 14 lisp global of a transpiled file word_law
+construct 7 lisp global of a transpiled file ws-any
+construct 14 lisp global of a transpiled file ws-cc
+construct 2 lisp global of a transpiled file ws-chain
+construct 2 lisp global of a transpiled file ws-cong-table
+construct 28 lisp global of a transpiled file ws-cw
+construct 21 lisp global of a transpiled file ws-do
+construct 5 lisp global of a transpiled file ws-has
+construct 2 lisp global of a transpiled file ws-look
+construct 3 lisp global of a transpiled file ws-mcw
+construct 2 lisp global of a transpiled file ws-mcwk
+construct 2 lisp global of a transpiled file ws-mpd
+construct 4 lisp global of a transpiled file ws-nat
+construct 7 lisp global of a transpiled file ws-natp
+construct 11 lisp global of a transpiled file ws-ne
+construct 2 lisp global of a transpiled file ws-other
+construct 1 lisp global of a transpiled file ws-path
+construct 3 lisp global of a transpiled file ws-pathR
+construct 39 lisp global of a transpiled file ws-proj
+construct 4 lisp global of a transpiled file ws-seqp
+construct 8 lisp global of a transpiled file ws-setp
+construct 2 lisp global of a transpiled file ws-skip
+construct 4 lisp global of a transpiled file ws-subst
+construct 2 lisp global of a transpiled file ws-table
+construct 15 lisp global of a transpiled file ws-unfold
+construct 2 lisp global of a transpiled file ws-xcases
+construct 3 lisp global of a transpiled file ws-xdbl
+construct 20 lisp global of a transpiled file ws-xlt
+construct 2 lisp global of a transpiled file ws-xname
+construct 5 lisp global of a transpiled file ws-xnat
+construct 19 lisp global of a transpiled file ws-xnk
+construct 10 lisp global of a transpiled file ws-xnth
+construct 7 lisp global of a transpiled file ws-xseq
+construct 16 lisp global of a transpiled file ws-xset
+construct 4 lisp global of a transpiled file ws-xun
+construct 72 match
+construct 3 match pattern mvar
+construct 1 match pattern or
+construct 10 mutually recursive defs as 1 letrec
+construct 1349 ported lisp global fresh
+construct 350 proof running effects
+construct 350 quasiquote
+construct 7552 quote
+construct 4 static atom-map!
+construct 8 static ref!
+construct 2864 theorem declaration
+construct 18 top-level expression as a step
+construct 995 unquote
+construct 3 unquote outside a quote
+construct 385 {x op y} infix
+total files 112 lines-in 12613 lines-out 19169 defs 933 theorems 2864 lisp-defs 515 source 2864 explicit 0 frozen-proof 0
+top.scm: 3839 theorems elaborated and replay-checked, 0 errors; proves the first 1758 of 1758 declarations of ../tree/work/R3.1.1/r311.mm0
+statements R3.1.1/stage/R1.1.1/power.mm1 5 of 5 equal
+statements R3.1.1/stage/R1.1.1/widths.mm1 291 of 291 equal
+statements R3.1.1/stage/R1.1.1/arith/rem.mm1 40 of 40 equal
+statements R3.1.1/stage/R1.1.1/byte.mm1 7 of 7 equal
+statements R3.1.1/stage/R1.2.1/bytes/seq.mm1 6 of 6 equal
+statements R3.1.1/stage/R1.2.1/bytes/lookup.mm1 8 of 8 equal
+statements R3.1.1/stage/R1.1.1/order/order.mm1 15 of 15 equal
+statements R3.1.1/stage/R1.2.1/bytes/empty.mm1 3 of 3 equal
+statements R3.1.1/stage/R1.2.1/bytes/slice.mm1 7 of 7 equal
+statements R3.1.1/stage/R1.2.1/literals/one.mm1 9 of 9 equal
+statements R3.1.1/stage/R1.1.1/arith/laws.mm1 33 of 33 equal
+statements R3.1.1/stage/R1.2.1/bytes/closure.mm1 14 of 14 equal
+statements R3.1.1/stage/R1.2.1/sets/sets.mm1 18 of 18 equal
+statements R3.1.1/stage/R1.2.1/bytes/boundary.mm1 8 of 8 equal
+statements R3.1.1/stage/R1.2.1/length/length.mm1 5 of 5 equal
+statements R3.1.1/stage/R2.2-zf.1a/seq/core.mm1 30 of 30 equal
+statements R3.1.1/stage/R2.2-zf.1a/seq/basic.mm1 33 of 33 equal
+statements R3.1.1/stage/R2.2-zf.1a/seq/ops.mm1 58 of 58 equal
+statements R3.1.1/stage/R2.2-zf.1a/seq/all2.mm1 20 of 20 equal
+statements R3.1.1/stage/R2.2-zf.1a/words/numbers.mm1 15 of 15 equal
+statements R3.1.1/stage/R2.3.2b/yair/base.mm1 22 of 22 equal
+statements R3.1.1/stage/R2.3.2b/yair/core.mm1 50 of 50 equal
+statements R3.1.1/stage/R2.3.2b/yair/bridge.mm1 23 of 23 equal
+statements R3.1.1/stage/R2.3.2b/yair/word.mm1 46 of 46 equal
+statements R3.1.1/stage/R1.1.1/tags.mm1 170 of 170 equal
+statements R3.1.1/stage/R1.1.1/concrete/payload.mm1 19 of 19 equal
+statements R3.1.1/stage/R1.1.1/encoding/encoding.mm1 31 of 31 equal
+statements R3.1.1/stage/R1.1.1/concrete/rows.mm1 12 of 12 equal
+statements R3.1.1/stage/R1.1.1/concrete/zrows.mm1 9 of 9 equal
+statements R3.1.1/stage/R1.1.1/encoding/dispatch.mm1 16 of 16 equal
+statements R3.1.1/stage/R1.1.1/encoding/empty.mm1 7 of 7 equal
+statements R3.1.1/stage/R1.1.1/concrete/concrete.mm1 42 of 42 equal
+statements R3.1.1/stage/R2.2-zf.1a/words/arith.mm1 43 of 43 equal
+statements R3.1.1/stage/R2.2-zf.1a/words/le.mm1 50 of 50 equal
+statements R3.1.1/stage/R2.2-zf.1a/words/mem.mm1 37 of 37 equal
+statements R3.1.1/stage/R2.2-zf.1b/core/pair.mm1 42 of 42 equal
+statements R3.1.1/stage/R2.2-zf.1b/core/list.mm1 43 of 43 equal
+statements R3.1.1/stage/R2.2-zf.1b/core/cong.mm1 1 of 1 equal
+statements R3.1.1/stage/R2.2-zf.1b/core/syntax.mm1 77 of 77 equal
+statements R3.1.1/stage/R2.2-zf.1b/data/data.mm1 69 of 69 equal
+statements R3.1.1/stage/R2.2-zf.1b/control/ctrl.mm1 79 of 79 equal
+statements R3.1.1/stage/R2.2-zf.1b/run/step.mm1 36 of 36 equal
+statements R3.1.1/stage/R2.2-zf.1b/path/path.mm1 44 of 44 equal
+statements R3.1.1/stage/R2.2-zf.1b/run/host.mm1 15 of 15 equal
+statements R3.1.1/stage/R2.2-zf.1b/example/program.mm1 14 of 14 equal
+statements R3.1.1/stage/R2.2-zf.1b/example/states.mm1 25 of 25 equal
+statements R3.1.1/stage/R2.2-zf.1b/example/trace.mm1 48 of 48 equal
+statements R3.1.1/stage/R2.2-zf.1b/validation/validation.mm1 47 of 47 equal
+statements R3.1.1/stage/R2.2-zf.1b/validation/example.mm1 47 of 47 equal
+statements R3.1.1/stage/R2.2-zf.1b/run/milestone.mm1 1 of 1 equal
+statements R3.1.1/stage/R2.2-zf.1b/tests/numbers.mm1 20 of 20 equal
+statements R3.1.1/stage/R2.2-zf.1b/tests/tests.mm1 44 of 44 equal
+statements R3.1.1/stage/R2.2-zf.1b/tests/control.mm1 18 of 18 equal
+statements R3.1.1/stage/R2.3.2b/yair/ops.mm1 40 of 40 equal
+statements R3.1.1/stage/R2.3.2b/yair/mem.mm1 18 of 18 equal
+statements R3.1.1/stage/R2.3.2b/yair/state.mm1 15 of 15 equal
+statements R3.1.1/stage/R2.3.2b/yair/graph.mm1 9 of 9 equal
+statements R3.1.1/stage/R2.3.2b/yair/word2.mm1 9 of 9 equal
+statements R3.1.1/stage/R2.3.2b/yair/store.mm1 18 of 18 equal
+statements R3.1.1/stage/R2.3.2b/yair/table.mm1 4 of 4 equal
+statements R3.1.1/stage/R2.3.2b/yair/progress.mm1 19 of 19 equal
+statements R3.1.1/stage/R2.3.2b/yair/irDefs.mm1 82 of 82 equal
+statements R3.1.1/stage/R2.3.2b/yair/irData.mm1 47 of 47 equal
+statements R3.1.1/stage/R2.3.2b/yair/irWalk.mm1 49 of 49 equal
+statements R3.1.1/stage/R2.3.2b/yair/irSem.mm1 115 of 115 equal
+statements R3.1.1/stage/R2.3.2b/yair/irCat.mm1 85 of 85 equal
+statements R3.1.1/stage/R2.3.2b/yair/sumProg.mm1 18 of 18 equal
+statements R3.1.1/stage/R2.3.2b/yair/slots.mm1 11 of 11 equal
+statements R3.1.1/stage/R2.3.2b/yair/int.mm1 23 of 23 equal
+statements R3.1.1/stage/R2.3.2b/yair/sumLaws.mm1 1 of 1 equal
+statements R3.1.1/stage/R2.3.2b/yair/sumDefs.mm1 19 of 19 equal
+statements R3.1.1/stage/R2.3.2b/yair/sumDen.mm1 113 of 113 equal
+statements R3.1.1/stage/R2.3.2b/yair/irTsem.mm1 68 of 68 equal
+statements R3.1.1/stage/R2.3.2b/yair/sumValid.mm1 61 of 61 equal
+statements R3.1.1/stage/R2.3.2b/yair/irTyping.mm1 51 of 51 equal
+statements R3.1.1/stage/R2.3.2b/yair/stateCore.mm1 30 of 30 equal
+statements R3.1.1/stage/R2.3.2b/yair/sum.mm1 53 of 53 equal
+statements R3.1.1/stage/R2.3.2b/yair/sumTransfer.mm1 22 of 22 equal
+statements R3.1.1/stage/R2.3.2b/yair/irReject.mm1 1 of 1 equal
+statements R3.1.1/stage/R2.3.2b/yair/irNegative.mm1 19 of 19 equal
+statements R3.1.1/stage/R2.3.2b/yair/irTables.mm1 3 of 3 equal
+statements R3.1.1/stage/R2.3.2b/yair/tableRules.mm1 7 of 7 equal
+statements R3.1.1/stage/R2.3.2b/yair/tableCall.mm1 7 of 7 equal
+statements R3.1.1/stage/R2.3.2b/yair/storeRead.mm1 27 of 27 equal
+statements R3.1.1/stage/R2.3.2b/yair/storeProgram.mm1 12 of 12 equal
+statements R3.1.1/stage/R2.3.2b/yair/frame.mm1 14 of 14 equal
+statements R3.1.1/stage/R1.1.1/elementary.mm1 7 of 7 equal
+statements R3.1.1/stage/R1.1.1/laws/helpers.mm1 4 of 4 equal
+statements R3.1.1/stage/R1.1.1/order/pred.mm1 7 of 7 equal
+statements R3.1.1/stage/R1.1.1/laws/laws.mm1 24 of 24 equal
+statements R3.1.1/stage/R2.3.2b/yair/verified.mm1 5 of 5 equal
+statements R3.1.1/fe/defs.mm1 66 of 66 equal
+statements R3.1.1/fe/accept.mm1 4 of 4 equal
+statements R3.1.1/fe/sim.mm1 13 of 13 equal
+statements R3.1.1/fe/xprog.mm1 1 of 1 equal
+statements R3.1.1/fe/vocab.mm1 8 of 8 equal
+statements R3.1.1/fe/kit.mm1 76 of 76 equal
+statements R3.1.1/fe/runKit.mm1 123 of 123 equal
+statements R3.1.1/fe/runA.mm1 16 of 16 equal
+statements R3.1.1/fe/runB.mm1 7 of 7 equal
+statements R3.1.1/fe/runC.mm1 5 of 5 equal
+statements R3.1.1/fe/runD.mm1 3 of 3 equal
+statements R3.1.1/fe/valid.mm1 69 of 69 equal
+statements R3.1.1/fe/xcompile.mm1 100 of 100 equal
+statements R3.1.1/fe/xblocks.mm1 62 of 62 equal
+statements R3.1.1/fe/xfacts.mm1 1 of 1 equal
+statements R3.1.1/fe/xsim.mm1 210 of 210 equal
+statements R3.1.1/fe/xworld.mm1 43 of 43 equal
+statements R3.1.1/r311.mm1 1 of 1 equal
+statements R0.2b/basis/set.mm1 66 of 66 equal
+statements R0.2b/library/logic.mm1 359 of 359 equal
+statements R0.2b/library/sets.mm1 9 of 9 equal
+statements R0.2b/library/omega.mm1 9 of 9 equal
+statements R0.2b/library/induction.mm1 12 of 12 equal
+statements R0.2b/pairs/pairs.mm1 24 of 24 equal
+statements R0.2b/pairs/succ.mm1 11 of 11 equal
+statements R0.2b/pairs/insert.mm1 8 of 8 equal
+statements R0.2b/library/finite.mm1 22 of 22 equal
+statements R0.2b/library/unique.mm1 2 of 2 equal
+statements R0.2b/library/noconfusion.mm1 17 of 17 equal
+statements R0.2b/library/recursion.mm1 22 of 22 equal
+statements R0.2b/library/fold.mm1 41 of 41 equal
+statements R0.2b/pairs/injective.mm1 10 of 10 equal
+statements R0.2b/library/invariant.mm1 19 of 19 equal
+statements R0.2b/library/equations.mm1 19 of 19 equal
+statements R0.2b/library/function.mm1 12 of 12 equal
+statements R0.2b/arithmetic/arith.mm1 32 of 32 equal
+statements R0.2b/arithmetic/laws.mm1 8 of 8 equal
+statements R0.2b/machine/core.mm1 8 of 8 equal
+statements R0.2b/machine/bridge.mm1 17 of 17 equal
+statements R0.2b/word/ordinal/generic/lift.mm1 14 of 14 equal
+statements R0.2b/arithmetic/transport.mm1 7 of 7 equal
+statements R0.2c/binders/base.mm1 7 of 7 equal
+statements R0.2c/ops/closure.mm1 8 of 8 equal
+statements R0.2c/ops/terms.mm1 20 of 20 equal
+statements R0.2c/ops/ops.mm1 27 of 27 equal
+statements R0.2c/word/graph.mm1 10 of 10 equal
+statements R0.2c/transport/class.mm1 15 of 15 equal
+statements R0.2c/transport/base.mm1 14 of 14 equal
+statements R0.2c/logic/nf.mm1 2 of 2 equal
+statements R0.2c/logic/rules.mm1 11 of 11 equal
+statements R0.2c/binders/binders.mm1 46 of 46 equal
+statements R0.2c/logic/ind.mm1 8 of 8 equal
+statements R0.2c/transport/ring.mm1 76 of 76 equal
+statements R0.2b/infinity/bound.mm1 6 of 6 equal
+statements R0.2b/infinity/peel.mm1 21 of 21 equal
+statements R0.2b/infinity/stages.mm1 21 of 21 equal
+statements R0.2b/infinity/separation.mm1 17 of 17 equal
+statements R0.2b/library/compare.mm1 25 of 25 equal
+statements R0.2b/infinity/diagonal.mm1 14 of 14 equal
+statements R0.2b/infinity/identify.mm1 11 of 11 equal
+statements R0.2b/pairs/pairfun.mm1 5 of 5 equal
+statements total 4909 of 4909 equal as mm0-c compares, 4909 with the same names and dummy order too

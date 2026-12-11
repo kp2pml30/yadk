@@ -1,0 +1,4 @@
+import "lib.mm1";
+do { (def (empty? r) (null? r)) };
+-- MM1's builtins read through a ref held in a parameter: refused, not read as a non-list
+pub theorem h1 (a b: wff): $ a -> b -> a $ = (focus (refine (if (empty? (ref! ())) 'ax_1 'ax_2)));

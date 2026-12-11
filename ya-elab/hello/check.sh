@@ -30,7 +30,8 @@ fi
 [[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
 bash tools/pins.sh
 lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
-rs=$(readlink -e tools/bin/mm0-rs)
+# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 c=$(readlink -e tools/bin/mm0-c)
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
@@ -59,7 +60,7 @@ timed() {
 judge() {
 	local base=${1%.mmu}
 	rm -f -- "$base.mmb"
-	"$rs" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
+	"${rs[@]}" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 
@@ -97,7 +98,7 @@ echo "libraries: $(cd "$s/main" && find "${dirs[@]}" -name '*.scm' | wc -l) comm
 
 # The exporter fix: an environment whose proof unfolds another def of the same name
 code=0
-timeout 60 "$rs" compile -q ya-elab/hello/repro/root.mm1 "$s/repro.mmu" >"$s/repro.log" 2>&1 || code=$?
+timeout 60 "${rs[@]}" compile -q ya-elab/hello/repro/root.mm1 "$s/repro.mmu" >"$s/repro.log" 2>&1 || code=$?
 [[ $code == 1 ]] && grep -q 'an unfolding of d does not match its definition' "$s/repro.log" ||
 	fail "repro: mm0-rs exit $code, not the export error" "$(tail -3 "$s/repro.log")"
 echo "repro: mm0-rs refuses the MMU export of a mismatched unfolding: exit 1, no panic or hang"
@@ -212,7 +213,7 @@ expect_fail 'altered cp_helloElf payload' gate "$s/negative/payload-hello.mm0" c
 expect_fail 'stale endpoint: cp_helloCompile naming cp_twoElf' gate "$s/negative/stale-endpoint.mm0" cp_helloCompile "$hello_ast" "$out0/hello"
 
 # Sizes and times of the checkers; the count against the expectation
-timed "ours: mm0-rs MMU to MMB" "$rs" compile -q "$s/images.mmu" "$s/images2.mmb" >/dev/null
+timed "ours: mm0-rs MMU to MMB" "${rs[@]}" compile -q "$s/images.mmu" "$s/images2.mmb" >/dev/null
 timed "ours: mm0-c" "$c" "$s/images.mmb" <"$s/joined.mm0"
 echo "sizes: our MMU $(stat -c %s "$s/images.mmu") B, our MMB $(stat -c %s "$s/images.mmb") B"
 echo "$summary" | sed 's/; [0-9]* unification steps$//' >"$s/expect.txt"

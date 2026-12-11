@@ -1,0 +1,4 @@
+import "a.mm1";
+import "b.mm1";
+-- a's ka and lib's box reach 1 fresh ref, which a and b change: 2 copies in MM1
+pub theorem c1 (a b: wff): $ a -> b -> a $ = (focus (pick {(get! (get! box)) == 2}));

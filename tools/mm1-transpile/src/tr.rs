@@ -44,6 +44,14 @@ struct Def {
     kind: LK,
 }
 
+/// what a translation pass records, kept to undo a pass whose result is dropped
+pub(crate) struct Snapshot {
+    constructs: BTreeMap<String, usize>,
+    used: BTreeSet<String>,
+    used_m: BTreeSet<String>,
+    refs: Vec<String>,
+}
+
 /// a top-level form of a do block, translated
 pub(crate) struct Top {
     /// the forms written for it, defines or (lisp-step F TACTIC)
@@ -62,6 +70,21 @@ fn lambda(formals: Sx, body: Vec<Sx>) -> Sx {
 /// a tactic run only when it is: its pure parts evaluate then, in MM1's order
 fn lazy(t: Sx) -> Sx {
     call("mm1-lazy", vec![t])
+}
+
+/// x as a test: MM1 reads a ref there, so a value that may be one is checked (mm1-truthy); a
+/// literal or a call of a predicate is not
+fn truth(x: Sx) -> Sx {
+    const TESTS: &[&str] = &[
+        "mm1-null?", "mm1-pair?", "mm1-equal?", "mm1-def?", "mm1-goal?", "mm1-atom?", "mm1-number?", "mm1-string?", "mm1-mvar?",
+        "mm1-ref?", "mm1-not", "=", "<", "<=", ">", ">=", "and", "or",
+    ];
+    match &x {
+        Sx::Atom(a) if a.starts_with('#') || a.starts_with('"') || a.parse::<f64>().is_ok() => x,
+        Sx::List(xs, _) if matches!(xs.first(), Some(Sx::Atom(h)) if TESTS.contains(&h.as_str())) => x,
+        Sx::Pre(..) => x,
+        _ => call("mm1-truthy", vec![x]),
+    }
 }
 
 fn is_call_of(x: &Sx, f: &str) -> bool {
@@ -89,6 +112,36 @@ impl Tr<'_> {
         *self.constructs.entry(c.into()).or_default() += 1;
     }
 
+    /// the first antiquotation ,e in the formula at sp whose e runs effects: the statement is
+    /// mm0-rs's, so e is never run here. A , that starts no expression of effects is notation or pure
+    pub fn effectful_antiquote(&mut self, sp: Span) -> Option<String> {
+        let text = self.text;
+        (sp.start..sp.end.saturating_sub(1)).find_map(|i| {
+            if text[i] != b',' {
+                return None;
+            }
+            let mut p = mm1_parser::Parser { source: text, errors: vec![], imports: vec![], idx: i + 1, restart_pos: None };
+            let e = p.sexpr().ok()?;
+            let snap = self.snapshot();
+            self.fns.push(BTreeSet::new());
+            let c = self.eval(&e, &mut vec![]);
+            self.fns.pop();
+            self.restore(snap);
+            matches!(c, Ok(Code::E(_))).then(|| self.span(e.span).to_string())
+        })
+    }
+
+    fn snapshot(&self) -> Snapshot {
+        Snapshot { constructs: self.constructs.clone(), used: self.used.clone(), used_m: self.used_m.clone(), refs: self.refs.clone() }
+    }
+
+    fn restore(&mut self, s: Snapshot) {
+        *self.constructs = s.constructs;
+        self.used = s.used;
+        self.used_m = s.used_m;
+        self.refs = s.refs;
+    }
+
     pub fn span(&self, sp: Span) -> &str {
         std::str::from_utf8(&self.text[sp.start..sp.end]).unwrap_or("?")
     }
@@ -110,6 +163,17 @@ impl Tr<'_> {
 
     fn local<'l>(locals: &'l [Local], name: &str) -> Option<&'l LK> {
         locals.iter().rev().find(|l| l.name == name).map(|l| &l.kind)
+    }
+
+    /// whether e names a global function of variable arity, or set-goals
+    fn variadic(&self, e: &SExpr, locals: &[Local]) -> bool {
+        let SExprKind::Atom(Atom::Ident) = e.k else { return false };
+        let x = self.span(e.span);
+        Self::local(locals, x).is_none()
+            && match self.globals.resolve(self.file, x) {
+                Some(def) => self.globals.variadic.contains(&(def, x.to_string())),
+                None => x == "set-goals",
+            }
     }
 
     /// what the global name file sees is: a ported tactic, or its def's kind
@@ -171,7 +235,14 @@ impl Tr<'_> {
     fn bind(&mut self, codes: Vec<Code>, k: impl FnOnce(Vec<Sx>) -> Code) -> Code {
         let mut vals = vec![];
         let mut binds = vec![];
+        // among effects, MM1's error fails the tactic in its place instead of stopping the run
+        let eff = codes.iter().any(Code::is_e);
+        let is_error = |x: &Sx| is_call_of(x, "error");
         for c in codes {
+            let c = match c {
+                Code::P(x) if eff && is_error(&x) => Code::E(Code::P(x).tac()),
+                c => c,
+            };
             match c {
                 Code::P(x) => vals.push(x),
                 Code::E(m) => {
@@ -401,8 +472,14 @@ impl Tr<'_> {
             self.param_called(args.get(pos), locals);
             let e = codes.get(pos).is_some_and(|c| match c { Code::P(x) => self.efn(x, &args[pos], locals), Code::E(_) => true });
             self.count(format!("builtin {h}"));
-            // ya-lisp's map takes 1 list
-            let pure = if h == "map" && codes.len() > 2 { "mm1-map-lists" } else { pure };
+            // ya-lisp's map takes 1 list; a function of variable arity takes any number by spread
+            let (pure, eff) = if h == "map" && codes.len() > 2 {
+                ("mm1-map-lists", eff)
+            } else if h == "apply" && args.first().is_some_and(|a| self.variadic(a, locals)) {
+                ("mm1-apply-variadic", "mm1-apply-variadic%m")
+            } else {
+                (pure, eff)
+            };
             return Ok(self.bind(codes, |xs| if e { Code::E(call(eff, xs)) } else { Code::P(call(pure, xs)) }));
         }
         let kind = self.gkind(&h);
@@ -444,6 +521,11 @@ impl Tr<'_> {
                 cs.extend(codes);
                 self.bind(cs, |xs| Code::E(call("mm1-call", xs)))
             }
+            // a function from data, which may be effectful
+            Some(GKind::Value) => {
+                self.count("call of a value");
+                self.bind(codes, |xs| Code::E(call("mm1-call", [vec![g], xs].concat())))
+            }
             _ => self.bind(codes, |xs| Code::P(Sx::list([vec![g], xs].concat()))),
         })
     }
@@ -451,20 +533,30 @@ impl Tr<'_> {
     fn if_form(&mut self, es: &[SExpr], locals: &mut Vec<Local>) -> Res<Code> {
         let codes = self.evals(&es[1..], locals)?;
         if codes.iter().all(|c| !c.is_e()) {
-            return Ok(Code::P(call("if", codes.into_iter().filter_map(Code::pure).collect())));
+            let mut xs: Vec<Sx> = codes.into_iter().filter_map(Code::pure).collect();
+            if let Some(c) = xs.first_mut() {
+                *c = truth(c.clone());
+            }
+            return Ok(Code::P(call("if", xs)));
         }
         let mut it = codes.into_iter();
         let c = it.next().ok_or("if without a condition")?;
         let arms: Vec<Sx> = it.map(Code::tac).collect();
         let arms = if arms.len() == 1 { vec![arms[0].clone(), Code::P(Sx::atom("mm1-undef")).tac()] } else { arms };
-        Ok(self.bind(vec![c], |xs| Code::E(call("if", [xs, arms].concat()))))
+        Ok(self.bind(vec![c], |xs| Code::E(call("if", [xs.into_iter().map(truth).collect(), arms].concat()))))
     }
 
     /// MM1's and: the last value or #false; or: the first true value
     fn and_or(&mut self, h: &str, es: &[SExpr], locals: &mut Vec<Local>) -> Res<Code> {
         let codes = self.evals(es, locals)?;
         if codes.iter().all(|c| !c.is_e()) {
-            return Ok(Code::P(call(h, codes.into_iter().filter_map(Code::pure).collect())));
+            // every value but the last is tested
+            let mut xs: Vec<Sx> = codes.into_iter().filter_map(Code::pure).collect();
+            let n = xs.len();
+            for x in xs.iter_mut().take(n.saturating_sub(1)) {
+                *x = truth(x.clone());
+            }
+            return Ok(Code::P(call(h, xs)));
         }
         let mut rest: Option<Sx> = None;
         for c in codes.into_iter().rev() {
@@ -474,9 +566,9 @@ impl Tr<'_> {
                     let v = self.gensym("v");
                     let x = Sx::atom(&v);
                     let t = if h == "and" {
-                        call("if", vec![x, r, Code::P(Sx::atom("#false")).tac()])
+                        call("if", vec![truth(x), r, Code::P(Sx::atom("#false")).tac()])
                     } else {
-                        call("if", vec![x.clone(), Code::P(x).tac(), r])
+                        call("if", vec![truth(x.clone()), Code::P(x).tac(), r])
                     };
                     call("tac-bind", vec![c.tac(), lambda(Sx::list(vec![Sx::atom(v)]), vec![t])])
                 }
@@ -623,6 +715,7 @@ impl Tr<'_> {
         let mut eff = false;
         loop {
             let n = locals.len();
+            let snap = self.snapshot();
             if let Some(f) = name {
                 locals.push(Local { name: f.to_string(), kind: LK::Fn { eff } });
             }
@@ -635,7 +728,11 @@ impl Tr<'_> {
                 Body::P(xs) if !eff => return Ok((lambda(f, xs), false)),
                 Body::E(t) if eff => return Ok((lambda(f, vec![lazy(t)]), true)),
                 b if eff => return Ok((lambda(f, vec![lazy(b.tac())]), true)),
-                _ => eff = true,
+                // the pure pass is dropped: its counts and uses with it
+                _ => {
+                    self.restore(snap);
+                    eff = true;
+                }
             }
         }
     }
@@ -713,10 +810,54 @@ impl Tr<'_> {
             pairs.push((x.ok_or_else(bad)?, sig, &xv[1..]));
         }
         if head == "letrec" {
-            locals.extend(pairs.iter().map(|(x, ..)| Local { name: x.clone(), kind: LK::Val }));
+            // the functions' kinds to a fixpoint, as a global's: a function is effectful once one
+            // it calls is, so from all pure the kinds only grow and at most 1 pass per function is
+            // redone; the passes before the last leave no trace. A pass that fails on a guess is
+            // redone once with every function effectful, kept if that is a fixpoint
+            let top: Vec<bool> = pairs.iter().map(|(_, sig, _)| sig.is_some()).collect();
+            let mut effs: Vec<bool> = vec![false; pairs.len()];
+            let mut tried_top = false;
+            loop {
+                let n = locals.len();
+                locals.extend(pairs.iter().zip(&effs).map(|((x, sig, _), &eff)| Local {
+                    name: x.clone(),
+                    kind: if sig.is_some() { LK::Fn { eff } } else { LK::Val },
+                }));
+                let snap = self.snapshot();
+                let r = self.let_values(head, &pairs, locals);
+                let found = r.as_ref().map(|out| out.iter().map(|(_, _, k)| matches!(k, LK::Fn { eff: true })).collect::<Vec<_>>());
+                match found {
+                    Ok(found) if found != effs && !tried_top => {
+                        self.restore(snap);
+                        locals.truncate(n);
+                        effs = found;
+                    }
+                    Err(_) if !tried_top && effs != top => {
+                        self.restore(snap);
+                        locals.truncate(n);
+                        effs = top.clone();
+                        tried_top = true;
+                    }
+                    // with every function effectful, one found pure would be called wrong
+                    Ok(found) if found != effs => {
+                        return Err("a letrec group whose kinds have no fixpoint the transpiler finds, not mapped".into());
+                    }
+                    _ => {
+                        let out = r?;
+                        return self.let_body(head, out, body, locals);
+                    }
+                }
+            }
         }
+        let out = self.let_values(head, &pairs, locals)?;
+        self.let_body(head, out, body, locals)
+    }
+
+    /// the values of let's bindings in order, each let binding in scope after it
+    fn let_values(&mut self, head: &str, pairs: &[(String, Option<&SExpr>, &[SExpr])], locals: &mut Vec<Local>) -> Res<Vec<(String, Code, LK)>> {
         let mut out: Vec<(String, Code, LK)> = vec![];
-        for (x, sig, body) in pairs {
+        for &(ref x, sig, body) in pairs {
+            let x = x.clone();
             let (v, kind) = match sig.map(|s| &s.k) {
                 Some(SExprKind::List(s)) => {
                     self.count("let binding a function");
@@ -747,6 +888,11 @@ impl Tr<'_> {
             }
             out.push((x, v, kind));
         }
+        Ok(out)
+    }
+
+    /// let's code: the values of its bindings, then its body in their scope
+    fn let_body(&mut self, head: &str, out: Vec<(String, Code, LK)>, body: &[SExpr], locals: &mut Vec<Local>) -> Res<Code> {
         let b = self.body(body, locals)?;
         let to = if head == "let" { "let*" } else { "letrec" };
         if let (Body::P(xs), true) = (&b, out.iter().all(|(_, v, _)| !v.is_e())) {
@@ -828,9 +974,17 @@ impl Tr<'_> {
     }
 
     /// the tests and bindings of pattern p on the value at acc
+    /// a metavariable's boundness, which the store does not keep: only _ matches it
+    fn no_bound_flag(&self, p: &SExpr) -> Res<()> {
+        match self.atom_name(p).as_deref() {
+            Some("_") => Ok(()),
+            _ => Err(format!("an mvar pattern's boundness {} is not mapped, only _", self.span(p.span))),
+        }
+    }
+
     fn pattern(&mut self, p: &SExpr, acc: Sx, tests: &mut Vec<Sx>, binds: &mut Vec<(String, Sx)>) -> Res<()> {
         if let Some(l) = self.literal(p) {
-            tests.push(call("equal?", vec![acc, l]));
+            tests.push(call("mm1-equal?", vec![acc, l]));
             return Ok(());
         }
         match &p.k {
@@ -847,7 +1001,7 @@ impl Tr<'_> {
                 if !unquotes.is_empty() {
                     return Err(format!("match: an unquote in a quoted pattern: {}", self.span(p.span)));
                 }
-                tests.push(call("equal?", vec![acc, Sx::Pre("'", Box::new(d))]));
+                tests.push(call("mm1-equal?", vec![acc, Sx::Pre("'", Box::new(d))]));
                 Ok(())
             }
             // (mvar), (mvar s bd): a metavariable, of sort s; its boundness is not kept
@@ -856,7 +1010,7 @@ impl Tr<'_> {
                 tests.push(call("mm1-mvar?", vec![acc.clone()]));
                 if xs.len() == 3 {
                     self.pattern(&xs[1], call("mm1-mvar-sort", vec![acc.clone()]), tests, binds)?;
-                    self.pattern(&xs[2], Sx::atom("#false"), tests, binds)?;
+                    self.no_bound_flag(&xs[2])?;
                 }
                 Ok(())
             }
@@ -864,7 +1018,16 @@ impl Tr<'_> {
             SExprKind::DottedList(xs, tail) if xs.len() == 1 && self.atom_name(&xs[0]).as_deref() == Some("mvar") => {
                 self.count("match pattern mvar");
                 tests.push(call("mm1-mvar?", vec![acc.clone()]));
-                self.pattern(tail, call("list", vec![call("mm1-mvar-sort", vec![acc]), Sx::atom("#false")]), tests, binds)
+                match &tail.k {
+                    SExprKind::List(r) if r.len() == 2 => {
+                        self.no_bound_flag(&r[1])?;
+                        self.pattern(&r[0], call("mm1-mvar-sort", vec![acc]), tests, binds)
+                    }
+                    _ => {
+                        self.no_bound_flag(tail)?;
+                        Ok(())
+                    }
+                }
             }
             // (goal t): an open goal of type t
             SExprKind::List(xs) if !xs.is_empty() && self.atom_name(&xs[0]).as_deref() == Some("goal") && xs.len() == 2 => {
@@ -896,14 +1059,14 @@ impl Tr<'_> {
             SExprKind::List(xs) | SExprKind::DottedList(xs, _) => {
                 let mut acc = acc;
                 for x in xs {
-                    tests.push(call("pair?", vec![acc.clone()]));
+                    tests.push(call("mm1-pair?", vec![acc.clone()]));
                     self.pattern(x, call("car", vec![acc.clone()]), tests, binds)?;
                     acc = call("cdr", vec![acc]);
                 }
                 match &p.k {
                     SExprKind::DottedList(_, tail) => self.pattern(tail, acc, tests, binds),
                     _ => {
-                        tests.push(call("null?", vec![acc]));
+                        tests.push(call("mm1-null?", vec![acc]));
                         Ok(())
                     }
                 }
@@ -1070,6 +1233,7 @@ impl Tr<'_> {
                     }
                 };
                 // the pure form, which tells what calls it
+                let snap = self.snapshot();
                 let (ps, b, called) = self.global_fn(&sig[1..], tail, &es[2..], false)?;
                 match b {
                     Body::P(forms) => {
@@ -1082,6 +1246,8 @@ impl Tr<'_> {
                         Ok(Top { forms: out, kind: Some(GKind::Fn(Sig { eff: false, called })) })
                     }
                     Body::E(_) => {
+                        // the pure pass is dropped: its counts and uses with it
+                        self.restore(snap);
                         self.count("effectful function");
                         let (ps, b, _) = self.global_fn(&sig[1..], tail, &es[2..], true)?;
                         let form = define(&ps, ident(&f), vec![lazy(b.tac())]);
@@ -1108,9 +1274,9 @@ impl Tr<'_> {
                             self.count(format!("static {h}"));
                             let vs: Vec<Sx> = codes.into_iter().filter_map(Code::pure).collect();
                             let v = if h == "ref!" {
-                                call("mm1-static-ref", vec![quoted_id, vs.into_iter().next().unwrap_or(Sx::atom("mm1-undef"))])
+                                call("mm1-static-ref", vec![Sx::atom("F"), quoted_id, vs.into_iter().next().unwrap_or(Sx::atom("mm1-undef"))])
                             } else {
-                                call("mm1-static-map", [vec![quoted_id], vs].concat())
+                                call("mm1-static-map", [vec![Sx::atom("F"), quoted_id], vs].concat())
                             };
                             return Ok(Top { forms: vec![define(v)], kind: Some(GKind::Ref) });
                         }
@@ -1153,7 +1319,7 @@ impl Tr<'_> {
     fn cell(&mut self, x: &str, id: &str, t: Sx) -> Top {
         self.count("global computed by effects");
         let x = Sx::atom(ident(x));
-        let def = call("define", vec![x.clone(), call("mm1-static-ref", vec![Sx::Pre("'", Box::new(Sx::atom(id))), Sx::atom("mm1-undef")])]);
+        let def = call("define", vec![x.clone(), call("mm1-static-ref", vec![Sx::atom("F"), Sx::Pre("'", Box::new(Sx::atom(id))), Sx::atom("mm1-undef")])]);
         let set = lambda(Sx::list(vec![Sx::atom("%v")]), vec![call("mm1-set!", vec![x, Sx::atom("%v")])]);
         Top { forms: vec![def, step(call("tac-bind", vec![t, set]))], kind: Some(GKind::Cell) }
     }

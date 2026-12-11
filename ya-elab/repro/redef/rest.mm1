@@ -1,0 +1,11 @@
+delimiter $ ( ) $;
+provable sort wff;
+term imp (x y: wff): wff;
+infixr imp: $->$ prec 25;
+axiom ax_1 (a b: wff): $ a -> b -> a $;
+-- f with a rest parameter, then with 2: apply would spread into the 2-ary one, so this is refused
+do {
+(def (f . xs) 'ax_1)
+(def (f a b) 'ax_1)
+};
+pub theorem t1 (a b: wff): $ a -> b -> a $ = (list (apply f '(1 2)));

@@ -15,3 +15,27 @@ do {
 pub theorem t1 (a b: wff): $ a -> b -> a $ = (focus (refine (if (pair? anv) 'ax_1 'ax_2)));
 pub theorem t2 (a: wff): $ a -> a $ = (focus (refine '(ax_mp (ax_mp ax_2 _) _)) (auto) (close));
 pub theorem t3 (a b: wff): $ a -> b -> a $ = (focus (refine (nth (sum 0 {(tick) - 1}) '(ax_1))));
+do {
+  (def (iota n) (if {n = 0} () (cons n (iota {n - 1}))))
+  (def (append . ls) (if (null? ls) () (if (null? (hd ls)) (apply append (tl ls)) (cons (hd (hd ls)) (apply append (tl (hd ls)) (tl ls))))))
+};
+-- apply past 24 arguments: to + and string-append in chunks, to functions of variable arity
+pub theorem t9 (a b: wff): $ a -> b -> a $ = (focus (refine (if {{(apply + (iota 30)) = 465} and
+  {(string-append "a" (apply string-append (map ->string (iota 30)))) == "a302928272625242322212019181716151413121110987654321"} and
+  {(nth 29 (apply append (map (fn (x) (list x)) (iota 30)))) = 1} and {(apply sum (iota 30)) = 465}} 'ax_1 'ax_2)));
+do {
+  (def cnt (ref! 0))
+  (def (len l) (letrec ([(go l) (if (null? l) 0 {1 + (go (tl l))})]) (go l)))
+  (def (bump l) (letrec ([(go l) (if (null? l) (get! cnt) (begin (set! cnt {(get! cnt) + 1}) (go (tl l))))]) (go l)))
+};
+-- letrec functions calling themselves, pure and effectful
+pub theorem t10 (a b: wff): $ a -> b -> a $ = (focus (refine (if {{(len '(a b c)) = 3} and {(bump '(a b c)) = 3}} 'ax_1 'ax_2)));
+-- set-goals applied to more than 24 goals keeps them
+pub theorem t11 (a: wff): $ a -> a $ = (focus (def g (hd (get-goals))) (apply set-goals (map (fn (_) g) (iota 30)))
+  (refine (if {(apply + (map (fn (_) 1) (get-goals))) = 30} 'id 'ax_1)));
+do { (def my-auto (if #t auto close)) };
+-- a global whose value is an effectful function, called
+pub theorem t12 (a: wff): $ a -> a $ = (focus (refine '(ax_mp (ax_mp ax_2 _) _)) (my-auto) (close));
+-- focus puts the other goals back as set-goals does: the closed copies are gone
+pub theorem t13 (a: wff): $ a -> a $ = (focus (def g (hd (get-goals))) (set-goals g g g) (focus (refine 'id))
+  (if (null? (get-goals)) #undef (refine 'ax_1)));

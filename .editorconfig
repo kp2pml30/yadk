@@ -19,3 +19,7 @@ indent_size = 2
 [*.{toml,rs,zig}]
 indent_style = space
 indent_size = 4
+
+[*.{mm0,mm1}]
+indent_style = space
+indent_size = 2

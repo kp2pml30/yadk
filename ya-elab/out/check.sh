@@ -20,7 +20,8 @@ fi
 [[ -e third-party/mm0/examples/peano.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
 bash tools/pins.sh
 lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
-rs=$(readlink -e tools/bin/mm0-rs)
+# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 c=$(readlink -e tools/bin/mm0-c)
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864
@@ -45,7 +46,7 @@ timed() {
 judge() {
 	local base=${1%.mmu}
 	rm -f -- "$base.mmb"
-	timed "mm0-rs $(basename "$1")" "$rs" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
+	timed "mm0-rs $(basename "$1")" "${rs[@]}" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
 	timed "mm0-c $(basename "$1")" "$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 
@@ -82,7 +83,7 @@ timed "slice, elaborated" "$lisp" ya-elab/peano-prop.scm check >"$s/slice0.out" 
 timed "slice, elaborated and written" "$lisp" ya-elab/peano-prop.scm check --out "$s/slice.mmu" >"$s/slice.out" 2>&1 ||
 	fail "slice:" "$(<"$s/slice.out")"
 judge "$s/slice.mmu" "$s/cut.mm0" || fail "slice: mm0-c does not accept the output ($?)" "$(cat "$s"/slice.*.log)"
-"$rs" compile -q "$s/slice-rs.mm1" "$s/slice-rs.mmu" >/dev/null
+"${rs[@]}" compile -q "$s/slice-rs.mm1" "$s/slice-rs.mmu" >/dev/null
 tr -s ' \n' ' ' <"$s/slice.mmu" >"$s/slice.tokens"
 tr -s ' \n' ' ' <"$s/slice-rs.mmu" >"$s/slice-rs.tokens"
 cmp -s "$s/slice.tokens" "$s/slice-rs.tokens" || fail "slice: the MMU differs from mm0-rs's beyond whitespace"
