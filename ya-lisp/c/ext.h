@@ -1,7 +1,7 @@
 /* Declared C functions. Lisp calls entry i of exts with (ext i a b c); the VM checks the declared
    kinds of the first arity arguments, leaves room for the declared number of words and calls fn.
    fn reads only its arguments, keeps no Lisp word past its return, allocates only with the ext_
-   allocators below, each new object pointing only to older ones, and returns a value, or 0 after setting ext_error and ext_culprit. Userdata are
+   allocators below, each new object pointing only to older ones, and returns a value, or the 0 of ext_fail. Userdata are
    immediates, so the GC never sees them: their memory belongs to the extension */
 
 #ifndef EXT_H
@@ -33,16 +33,12 @@ extern const struct ext exts[];
 extern const uint nexts;
 extern const char *const ext_tags[]; /* userdata tag → its name in errors */
 
-extern const char *ext_error;
-extern word ext_culprit;
-extern word ext_collections; /* collections so far: while it stays, no object has moved */
-
 word prim_less(word a, word b);
 word ext_cons(word a, word d);
 word ext_string(const char *s);
 word ext_raw(uint type, word len);  /* a raw object for len bytes, its padding cleared */
 word *ext_alloc(word words);        /* uninitialized words; the caller writes the header */
 word ext_describe(const word *args);
-word ext_fail(const char *error, word culprit);
+word ext_fail(const char *error, word culprit); /* → 0, the VM's error set */
 
 #endif
