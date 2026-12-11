@@ -113,6 +113,14 @@ impl Tr<'_> {
     }
 
     /// what the global name file sees is: a ported tactic, or its def's kind
+    /// whether e names a global function of variable arity
+    fn variadic(&self, e: &SExpr, locals: &[Local]) -> bool {
+        let SExprKind::Atom(Atom::Ident) = e.k else { return false };
+        let x = self.span(e.span);
+        Self::local(locals, x).is_none()
+            && self.globals.resolve(self.file, x).is_some_and(|def| self.globals.variadic.contains(&(def, x.to_string())))
+    }
+
     pub fn gkind(&self, name: &str) -> Option<GKind> {
         if let Some(def) = self.globals.resolve(self.file, name) {
             return Some(self.globals.kinds.borrow().get(&(def, name.to_string())).cloned().unwrap_or(GKind::Fn(Sig::default())));
@@ -401,8 +409,14 @@ impl Tr<'_> {
             self.param_called(args.get(pos), locals);
             let e = codes.get(pos).is_some_and(|c| match c { Code::P(x) => self.efn(x, &args[pos], locals), Code::E(_) => true });
             self.count(format!("builtin {h}"));
-            // ya-lisp's map takes 1 list
-            let pure = if h == "map" && codes.len() > 2 { "mm1-map-lists" } else { pure };
+            // ya-lisp's map takes 1 list; a function of variable arity takes any number by spread
+            let (pure, eff) = if h == "map" && codes.len() > 2 {
+                ("mm1-map-lists", eff)
+            } else if h == "apply" && args.first().is_some_and(|a| self.variadic(a, locals)) {
+                ("mm1-apply-variadic", "mm1-apply-variadic%m")
+            } else {
+                (pure, eff)
+            };
             return Ok(self.bind(codes, |xs| if e { Code::E(call(eff, xs)) } else { Code::P(call(pure, xs)) }));
         }
         let kind = self.gkind(&h);

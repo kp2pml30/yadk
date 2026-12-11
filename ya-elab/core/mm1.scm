@@ -14,7 +14,7 @@
 (define-library (core mm1)
 	(import (owl toplevel) (ya store) (mm0 env) (core error) (core context) (core tactic))
 	(export fresh foldl foldl%m refine-extra-args exact frozen-proof mm1-string mm1-nth mm1-atom? mm1-dummy
-		mm1-undef mm1-def? mm1-map-lists mm1-apply-spread mm1-fix-variadic mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
+		mm1-undef mm1-def? mm1-map-lists mm1-apply-spread mm1-apply-variadic mm1-apply-variadic%m mm1-fix-variadic mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
 		mm1-world-empty mm1-enter mm1-leave mm1-world-merge
 		mm1-static-ref mm1-static-map mm1-ref? mm1-ref! mm1-get! mm1-set! mm1-atom-map! mm1-lookup mm1-insert!
 		mm1-refine mm1-refine-value mm1-proof mm1-focus mm1-get-decl mm1-formula mm1-have
@@ -88,7 +88,7 @@
 		(define spread (list 'spread))
 
 		# (apply f args) for up to 24 arguments, ya-lisp's apply taking at most 5 (spec L4.3), and for
-		# any number to a function mm1-fix-variadic made
+		# any number to MM1's associative builtins
 		(define (apply-any f xs)
 			(case (length xs)
 				((0) (f))
@@ -116,7 +116,13 @@
 				((22) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15) (list-ref xs 16) (list-ref xs 17) (list-ref xs 18) (list-ref xs 19) (list-ref xs 20) (list-ref xs 21)))
 				((23) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15) (list-ref xs 16) (list-ref xs 17) (list-ref xs 18) (list-ref xs 19) (list-ref xs 20) (list-ref xs 21) (list-ref xs 22)))
 				((24) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15) (list-ref xs 16) (list-ref xs 17) (list-ref xs 18) (list-ref xs 19) (list-ref xs 20) (list-ref xs 21) (list-ref xs 22) (list-ref xs 23)))
-				(else (f spread xs))))
+				(else
+					(cond
+						# associative: chunks of at most 24, each over the one before
+						((memq f (list + * string-append))
+							(let loop ((acc (apply-any f (take xs 24))) (xs (drop xs 24)))
+								(if (null? xs) acc (loop (apply-any f (cons acc (take xs 23))) (drop xs 23)))))
+						(else (error "apply of more than 24 arguments to a function not of variable arity, not mapped:" f))))))
 
 		# MM1's map of several lists, to the end of the shortest
 		(define (mm1-map-lists f . ls)
@@ -124,8 +130,12 @@
 				(if (all pair? ls) (cons (apply-any f (map car ls)) (loop (map cdr ls))) '())))
 
 		# MM1's apply of arguments and then a list of more
-		(define (mm1-apply-spread f . args)
-			(apply-any f (append (take args (- (length args) 1)) (last args '()))))
+		(define (spread-args args) (append (take args (- (length args) 1)) (last args '())))
+
+		(define (mm1-apply-spread f . args) (apply-any f (spread-args args)))
+
+		# MM1's apply of a function mm1-fix-variadic made, of any number of arguments
+		(define (mm1-apply-variadic f . args) (f spread (spread-args args)))
 
 		# the function of variable arity that calls w with itself and the list of its arguments: ya-lisp
 		# compiles no recursive function of variable arity
@@ -336,7 +346,11 @@
 		(define (mm1-call f . args) (call-list f args))
 
 		(define (mm1-apply f . args)
-			(call-list f (append (take args (- (length args) 1)) (last args '()))))
+			(call-list f (spread-args args)))
+
+		# mm1-apply-variadic of a function that may be effectful
+		(define (mm1-apply-variadic%m f . args)
+			(if (mm1-efn? f) ((mm1-efn-proc f) spread (spread-args args)) (tac-return (f spread (spread-args args)))))
 
 		(define (mm1-map f . ls)
 			(let loop ((ls ls) (out '()))

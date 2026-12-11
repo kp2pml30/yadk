@@ -10,8 +10,8 @@ axiom ax_mp (a b: wff): $ a -> b $ > $ a $ > $ b $;
 def an (a b: wff): wff = $ ~(a -> ~b) $;
 infixl an: $/\$ prec 34;
 do {
-	(def tab (atom-map!))
-	(def c (ref! 'one))
-	(def box (ref! (ref! 0)))
-	(def (pick b) (refine (if b 'ax_1 'ax_2)))
+  (def tab (atom-map!))
+  (def c (ref! 'one))
+  (def box (ref! (ref! 0)))
+  (def (pick b) (refine (if b 'ax_1 'ax_2)))
 };

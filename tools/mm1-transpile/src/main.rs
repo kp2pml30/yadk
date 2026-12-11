@@ -370,6 +370,8 @@ struct Globals {
     resolved: RefCell<HashMap<(PathBuf, String), Option<PathBuf>>>,
     /// (file, global) → what its definition there is, as the effect analysis found it
     kinds: RefCell<HashMap<(PathBuf, String), GKind>>,
+    /// (file, global) defined there as a function of variable arity
+    variadic: HashSet<(PathBuf, String)>,
 }
 
 /// how a function is called (ELABORATOR.md E12.4): eff, it returns a tactic; else it is pure while
@@ -1363,6 +1365,7 @@ fn run() -> Res<()> {
         external: HashSet::new(),
         resolved: RefCell::default(),
         kinds: RefCell::default(),
+        variadic: HashSet::new(),
     };
     // the first definition of each global as norm_lisp writes it
     let mut first: HashMap<String, String> = HashMap::new();
@@ -1412,6 +1415,9 @@ fn run() -> Res<()> {
                 };
                 if PORTED_DEFS.iter().any(|(d, _)| *d == n) {
                     continue;
+                }
+                if let SExprKind::DottedList(..) = xs[1].k {
+                    globals.variadic.insert((p.clone(), n.clone()));
                 }
                 let mut norm = String::new();
                 norm_lisp(text, e, false, &mut norm);

@@ -15,3 +15,11 @@ do {
 pub theorem t1 (a b: wff): $ a -> b -> a $ = (focus (refine (if (pair? anv) 'ax_1 'ax_2)));
 pub theorem t2 (a: wff): $ a -> a $ = (focus (refine '(ax_mp (ax_mp ax_2 _) _)) (auto) (close));
 pub theorem t3 (a b: wff): $ a -> b -> a $ = (focus (refine (nth (sum 0 {(tick) - 1}) '(ax_1))));
+do {
+  (def (iota n) (if {n = 0} () (cons n (iota {n - 1}))))
+  (def (append . ls) (if (null? ls) () (if (null? (hd ls)) (apply append (tl ls)) (cons (hd (hd ls)) (apply append (tl (hd ls)) (tl ls))))))
+};
+-- apply past 24 arguments: to + and string-append in chunks, to functions of variable arity
+pub theorem t9 (a b: wff): $ a -> b -> a $ = (focus (refine (if {{(apply + (iota 30)) = 465} and
+  {(string-append "a" (apply string-append (map ->string (iota 30)))) == "a302928272625242322212019181716151413121110987654321"} and
+  {(nth 29 (apply append (map (fn (x) (list x)) (iota 30)))) = 1} and {(apply sum (iota 30)) = 465}} 'ax_1 'ax_2)));
