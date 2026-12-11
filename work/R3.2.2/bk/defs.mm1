@@ -1,7 +1,7 @@
 import "../a64/model.mm1";
-import "../stage/R2.3.2b/yair/irTyping.mm1";
-import "../stage/R1.1.1/laws/laws.mm1";
-import "../stage/R3.3.1/writer/writer.mm1";
+import "../../R2.3.2b/yair/irTyping.mm1";
+import "../../R1.1.1/laws/laws.mm1";
+import "../../R3.3.1/writer/writer.mm1";
 
 --| Lists are `zOp` chains ending in an empty set (`ir_pair` of sets is `zOp`); `bk_tl` drops the head
 def bk_tl (.u .v .w: set): class = $ relationClass u v (E. w zOp w v u) $;
