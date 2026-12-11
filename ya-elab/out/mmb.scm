@@ -112,7 +112,7 @@
 		# (INDEX NARGS)
 		(define (term-info cx t) (or (get (cx-terms cx) t #f) (fail cx "not a term: " t)))
 
-		# (INDEX NARGS DEDUP CONCL), the statement's
+		# (INDEX NARGS DEDUP CONCL NHYPS), the statement's
 		(define (thm-info cx t) (or (get (cx-thms cx) t #f) (fail cx "not a theorem: " t)))
 
 		(define (deps-bits cx deps bits)
@@ -261,6 +261,7 @@
 					((eq? ty 'proof)
 						(let ((td (thm-info cx (car p))))
 							(shape (and (pair? (cdr p)) (list? (cadr p)) (= (length (cadr p)) (cadr td))))
+							(if (not (= (length (cddr p)) (list-ref td 4))) (fail cx "wrong number of hypotheses: " (car p)))
 							(lets ((args de (subs de (cadr p) 'expr))
 									(hyps de (subs de (cddr p) 'proof))
 									(concl de (subst de td args)))
@@ -413,7 +414,7 @@
 				(list 'thm (list nargs 0 (rope-bytes (rope (rope out (caddr u)) end-byte)))
 					(stmt (cond ((not pf) stmt-axiom) ((eq? vis 'local) (bior stmt-thm stmt-local)) (else stmt-thm)) (rope body end-byte))
 					(list (decl-name d) (map binder-name args) (map car hyps))
-					(list de concl))))
+					(list de concl (length hs)))))
 
 		# --The file
 
