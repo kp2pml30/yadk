@@ -1338,5 +1338,5 @@
 											(fold (λ (ff d) (if (and (logical? d) (decl-name d)) (put ff (decl-name d) d) ff)) empty flat))
 										(put 'lines (form-lines text)))))
 							(let ((status (if (opt run 'variants) (check-variants sys f run) (check-file sys f run))))
-								(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("mm0")) "YA_ELAB_CACHE_MIB"))
+								(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB"))
 								status))))))))

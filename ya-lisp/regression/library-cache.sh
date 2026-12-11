@@ -52,7 +52,7 @@ expect() {
 	[[ $got == "$1" ]] || fail "expected:" "$1" "got:" "$got"
 }
 blobs() {
-	find "$1" -type f | sort
+	find "$1" -type f ! -path '*/lisp/library/.sweep-count' | sort
 }
 
 export YA_LISP_CACHE=$scratch/cache
@@ -100,6 +100,17 @@ for route in ext getenv; do
 		if "$lisp" "${args[@]}" >probe.log 2>&1; then fail "$mode: $route exposed scheduler width"; fi
 		grep -Fq "$why" probe.log || fail "$mode: unexpected $route diagnostic" "$(<probe.log)"
 	done
+done
+
+# A separate library budget spans both compiled environments and import headers.
+for prefix in library library-head; do
+	d=bounded/lisp/$prefix/00/00
+	mkdir -p "$d"; truncate -s 2M "$d/$(printf '%048d' 0)"
+	touch -d '2 days ago' "$d/$(printf '%048d' 0)"
+done
+YA_LISP_CACHE=bounded YA_LISP_CACHE_MIB=1 "$lisp" main.scm >bounded.log 2>&1 || fail 'bounded cache run'
+for prefix in library library-head; do
+	[[ ! -e bounded/lisp/$prefix/00/00/$(printf '%048d' 0) ]] || fail "$prefix escaped library cache budget"
 done
 
 # c changes: c, b and a miss, d does not; only c's head is new
