@@ -1,5 +1,5 @@
-import "../../R3.3.1/writer/writer.mm1";
-import "../../R2.1.1/slice.mm1";
+import "../stage/R3.3.1/writer/writer.mm1";
+import "../stage/R2.1.1/slice.mm1";
 import "../../R2.5.1/quote/quote.mm1";
 
 --| Tail of a statement list: `<w, v>` steps to `v`
