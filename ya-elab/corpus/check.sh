@@ -94,12 +94,11 @@ judge() {
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 
-# The work/ copy the transpiled tasks stage in; work/ itself, as committed tasks name it
+# The copy of work/'s tracked files all tasks read: transpiled ones stage in it
 mkdir -p "$s/tree"
 git ls-files -z work | tar --null -T - -cf - | tar -C "$s/tree" -xf -
 ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
 w=$s/tree/work
-ln -s "$PWD/work" "$s/work"
 # the committed libraries of work/, by path under work/, and their directories under work/
 declare -A tracked=()
 while read -r f; do tracked[${f#work/}]=1; done < <(git ls-files 'work/*.scm')
@@ -111,7 +110,7 @@ reach() {
 	local f=${1// //}.scm lib
 	[[ -n ${tracked[$f]:-} && -z ${reached[$f]:-} ]] || return 0
 	reached[$f]=1
-	while read -r lib; do reach "$lib"; done < <(grep -ohP '\(only \(\K[^()]+(?=\))' "work/$f")
+	while read -r lib; do reach "$lib"; done < <(grep -ohP '\(only \(\K[^()]+(?=\))' "$w/$f")
 }
 
 # field TASK N: field N of TASK's line
@@ -171,7 +170,7 @@ for t in "${tasks[@]}"; do
 	done
 	if [[ -n $(git ls-files "work/$head.scm") ]]; then
 		mode=committed
-		mm0=$s/work/$(field "$t" 5)
+		mm0=$w/$(field "$t" 5)
 		lib=$head
 		reach "$head"
 		dirs=()
@@ -193,7 +192,7 @@ for t in "${tasks[@]}"; do
 	# prepare rewrites the files of a tree
 	ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$o/"
 	if ((${#reached[@]})); then
-		(cd work && printf '%s\0' "${!reached[@]}" | tar --null -T - -cf -) | tar -C "$o" -xf -
+		(cd "$w" && printf '%s\0' "${!reached[@]}" | tar --null -T - -cf -) | tar -C "$o" -xf -
 		mapfile -t -O "${#dirs[@]}" dirs < <(printf '%s\n' "${!reached[@]}" | cut -d/ -f1 | sort -u)
 	fi
 	# committed: the last file with 2 theorems, the headline first, then the task's other files
