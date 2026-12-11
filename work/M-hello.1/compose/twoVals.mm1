@@ -1,5 +1,5 @@
 import "helloVals.mm1";
-import "../../R3.3.1/hello/lemmas.mm1";
+import "../stage/R3.3.1/hello/lemmas.mm1";
 
 theorem cpV_sLen: $ lw_len quote_swapBody = u2 $ = '(Teqtr lwZ_lenSwap @ Teqtr (Tsuceq lw_s0) lw_s1);
 theorem cpV_sLt0: $ paLT mz (lw_len quote_swapBody) $ = (list 'mpbir '(ordLtCongR cpV_sLen) (lwZ_lt 0 2));

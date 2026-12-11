@@ -1,5 +1,5 @@
 import "result.mm1";
-import "../../R3.3.1/hello/lemmas.mm1";
+import "../stage/R3.3.1/hello/lemmas.mm1";
 
 -- Reading R3.2.1's lowered tables on concrete blocks
 do {
