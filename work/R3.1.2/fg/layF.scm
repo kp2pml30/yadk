@@ -9,19 +9,17 @@
 		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-chain ws-cong-add ws-cong-table ws-has ws-other ws-subst ws-unfold)
 		(only (R3.1.1 stage R2.2-zf.1b validation validation) ws-proj)
 		(only (R3.1.1 stage R2.3.2b yair sumDen) nth))
-	(export F fglf-tab fglf-find fglf-table fglf-cc fglf-cw fglf-mcwk fglf-mcw fglf-exps fglf-ccw fglf-conj fglf-nest fglf-range)
+	(export F fglf-cc fglf-cw fglf-mcw fglf-exps fglf-ccw fglf-conj fglf-nest fglf-range)
 	(begin
 		(define F (unit "R3.1.2/fg/layF"))
 		(import-unit F R3.1.2/fg/defs:F)
 		(import-unit F R3.1.2/fg/ty:F)
-		(define fglf-tab (ws-cong-add empty
+		(define fglf-rules
 			'((fg_der fgl_fDerCong (1 2 4)) (fg_lok fgl_fLokCong (2 3 4 6 7 8 9 10 11 12 13 14 15))
 				(fg_lstep fgl_fLstepCong (2 3 4)) (fg_lctx fgl_fLctxCong (2 3 4 6 7 8 9 10 11 12))
-				(fg_fok fgl_fFokCong (4 5 6 7 8 9 10 11 12 13)))))
-		(define (fglf-find h)
-			(let ((rule (get fglf-tab h #f)) (base (get ws-cong-table h #f)))
-				(if rule (tac-bind (mm1-get-decl (car rule))
-					(lambda (decl) (tac-return (if (mm1-def? decl) rule base)))) (tac-return base))))
+				(fg_fok fgl_fFokCong (4 5 6 7 8 9 10 11 12 13))))
+		(define (fglf-with table)
+		(define (fglf-find h) (tac-return (get table h #f)))
 		(define-values (fglf-table fglf-cc fglf-cw)
 			(letrec
 				((fglf-table
@@ -51,6 +49,13 @@
 		(define (fglf-exps m p) (if (= m 1) p (list 'exp (fglf-exps (- m 1) p))))
 		(define (fglf-ccw p vs ws n)
 			(mm1-lazy (tac-bind (fglf-mcw p vs ws n) (lambda (%v56) (tac-return (fglf-exps n %v56))))))
+		(values fglf-cc fglf-cw fglf-mcw fglf-exps fglf-ccw))
+		(define-values (fglf-cc fglf-cw fglf-mcw fglf-exps fglf-ccw) (fglf-with (ws-cong-add ws-cong-table fglf-rules)))
+		(define (prove-rule p vs ws n)
+			(let loop ((t ws-cong-table) (rs fglf-rules))
+				(if (eq? (car p) (caar rs))
+					(let-values (((cc cw mcw exps ccw) (fglf-with t))) (ccw p vs ws n))
+					(loop (put t (caar rs) (cdar rs)) (cdr rs)))))
 		(define (fglf-conj ps) (foldl (cdr ps) (car ps) (lambda (acc p) (list 'iand acc p))))
 		(define (fglf-nest hs k body)
 			(if (mm1-null? hs) body
@@ -184,27 +189,27 @@
 		(theorem F fgl_fDerCong ((F L R D J L2 R2 J2 class))
 			#"L = L2 -> R = R2 -> J = J2 -> (fg_der F L R D J <-> fg_der F L2 R2 D J2)"
 			(mm1-proof
-				(tac-bind (fglf-ccw '(fg_der F L R D J) '(L R J) '(L2 R2 J2) 3) (lambda (%v57) (fresh %v57)))))
+				(tac-bind (prove-rule '(fg_der F L R D J) '(L R J) '(L2 R2 J2) 3) (lambda (%v57) (fresh %v57)))))
 		(theorem F fgl_fLokCong
 			((M D Fn Tb Cm class) (w set)
 				(G Z Cp Bt X T Zi O H Q Fn2 Tb2 Cm2 G2 Z2 Cp2 Bt2 X2 T2 Zi2 O2 H2 Q2 class))
 			#"Fn = Fn2 -> Tb = Tb2 -> Cm = Cm2 -> G = G2 -> Z = Z2 -> Cp = Cp2 -> Bt = Bt2 -> X = X2 -> T = T2 -> Zi = Zi2 -> O = O2 -> H = H2 -> Q = Q2 -> (fg_lok M D Fn Tb Cm w G Z Cp Bt X T Zi O H Q <-> fg_lok M D Fn2 Tb2 Cm2 w G2 Z2 Cp2 Bt2 X2 T2 Zi2 O2 H2 Q2)"
 			(mm1-proof
 				(tac-bind
-					(fglf-ccw '(fg_lok M D Fn Tb Cm w G Z Cp Bt X T Zi O H Q)
+					(prove-rule '(fg_lok M D Fn Tb Cm w G Z Cp Bt X T Zi O H Q)
 						'(Fn Tb Cm G Z Cp Bt X T Zi O H Q) '(Fn2 Tb2 Cm2 G2 Z2 Cp2 Bt2 X2 T2 Zi2 O2 H2 Q2) 13)
 					(lambda (%v58) (fresh %v58)))))
 		(theorem F fgl_fLstepCong ((M D Fn Tb Cm class) (w a b set) (Fn2 Tb2 Cm2 class))
 			#"Fn = Fn2 -> Tb = Tb2 -> Cm = Cm2 -> (fg_lstep M D Fn Tb Cm w a b <-> fg_lstep M D Fn2 Tb2 Cm2 w a b)"
 			(mm1-proof
-				(tac-bind (fglf-ccw '(fg_lstep M D Fn Tb Cm w a b) '(Fn Tb Cm) '(Fn2 Tb2 Cm2) 3)
+				(tac-bind (prove-rule '(fg_lstep M D Fn Tb Cm w a b) '(Fn Tb Cm) '(Fn2 Tb2 Cm2) 3)
 					(lambda (%v59) (fresh %v59)))))
 		(theorem F fgl_fLctxCong
 			((M D Fn Tb Cm class) (w set) (Cpb B0 Ls G Z Cp Bt Fn2 Tb2 Cm2 Cpb2 B02 Ls2 G2 Z2 Cp2 Bt2 class))
 			#"Fn = Fn2 -> Tb = Tb2 -> Cm = Cm2 -> Cpb = Cpb2 -> B0 = B02 -> Ls = Ls2 -> G = G2 -> Z = Z2 -> Cp = Cp2 -> Bt = Bt2 -> (fg_lctx M D Fn Tb Cm w Cpb B0 Ls G Z Cp Bt <-> fg_lctx M D Fn2 Tb2 Cm2 w Cpb2 B02 Ls2 G2 Z2 Cp2 Bt2)"
 			(mm1-proof
 				(tac-bind
-					(fglf-ccw '(fg_lctx M D Fn Tb Cm w Cpb B0 Ls G Z Cp Bt) '(Fn Tb Cm Cpb B0 Ls G Z Cp Bt)
+					(prove-rule '(fg_lctx M D Fn Tb Cm w Cpb B0 Ls G Z Cp Bt) '(Fn Tb Cm Cpb B0 Ls G Z Cp Bt)
 						'(Fn2 Tb2 Cm2 Cpb2 B02 Ls2 G2 Z2 Cp2 Bt2) 10) (lambda (%v60) (fresh %v60)))))
 		# Label steps
 		(theorem F fgl_fLstepAB ((M D Fn Tb Cm class) (w a b a2 b2 set))
@@ -318,7 +323,7 @@
 			#"Fs = Fs2 -> Fn = Fn2 -> Fp = Fp2 -> Cpb = Cpb2 -> U = U2 -> X = X2 -> Gn = Gn2 -> Gp = Gp2 -> Gc = Gc2 -> Gu = Gu2 -> (fg_fok M B D w Fs Fn Fp Cpb U X Gn Gp Gc Gu <-> fg_fok M B D w Fs2 Fn2 Fp2 Cpb2 U2 X2 Gn2 Gp2 Gc2 Gu2)"
 			(mm1-proof
 				(tac-bind
-					(fglf-ccw '(fg_fok M B D w Fs Fn Fp Cpb U X Gn Gp Gc Gu) '(Fs Fn Fp Cpb U X Gn Gp Gc Gu)
+					(prove-rule '(fg_fok M B D w Fs Fn Fp Cpb U X Gn Gp Gc Gu) '(Fs Fn Fp Cpb U X Gn Gp Gc Gu)
 						'(Fs2 Fn2 Fp2 Cpb2 U2 X2 Gn2 Gp2 Gc2 Gu2) 10) (lambda (%v65) (fresh %v65)))))
 		(theorem F fgl_fFstepAB ((M B D class) (w a b a2 b2 set))
 			#"a = a2 /\ b = b2 -> (fg_fstep M B D w a b <-> fg_fstep M B D w a2 b2)"
