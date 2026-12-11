@@ -5,7 +5,7 @@
 
 (import (core file) (prefix (only (M-hello.1 compose images) F) images:))
 
-(define P (proof-file "work/M-hello.1/compose/images.mm0"))
+(define P (proof-file "../work/M-hello.1/compose/images.mm0"))
 
 (import-unit P images:F)
 

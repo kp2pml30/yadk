@@ -33,9 +33,11 @@ that is run unchecked.
       make-loader         # kernel features root cache-dir|#false → loader
       load-file           # loader env path → (ok value env) | (fail reason)
       print-load-error    # reason → bool, to stderr
+      library-source      # roots name → (path . bytes) | #false
       library-name->path  # (a b) → "/a/b.scm", under a loader's root
       bind-toplevel
       loaded-libraries    # env → ((name . env) ...)
+      export-keys         # env symbol → ((exported-value . library-key) ...)
       with-image-libraries # env ((name . env) ...) → env, with those libraries of the image loaded
       *owl-kernel*)
 
@@ -123,6 +125,17 @@ that is run unchecked.
       (define (cache-entry env name)
          (let ((entry (alget (cache-entries env) name #f)))
             (and entry (eq? (ref entry 3) (alget (loaded-libraries env) name #f)) entry)))
+
+      (define (export-keys env binding)
+         (let ((missing (list 'missing)))
+            (fold (λ (out lib)
+                     (lets ((v (env-get (cdr lib) binding missing))
+                            (entry (and (not (eq? v missing)) (cache-entry env (car lib)))))
+                        (if entry
+                            (let ((key (ref entry 1)))
+                               (cons (cons v (if (eq? key 'image) (cons (image-hash) (car lib)) key)) out))
+                            out)))
+               #n (loaded-libraries env))))
 
       # load-exps is defined last, so it is carried along with the settings
       (define (make-loader kernel features root cache)
@@ -476,6 +489,13 @@ that is run unchecked.
                ((fail why)
                   (values 'error (list "Library" name "failed:" why))))))
 
+      (define (library-source roots name)
+         (let ((suffix (library-name->path name)))
+            (let loop ((rs (if (string? roots) (list roots) roots)))
+               (and (pair? rs)
+                  (let* ((path (string-append (car rs) suffix)) (bytes (read-file path)))
+                     (if bytes (cons path bytes) (loop (cdr rs))))))))
+
       # try to load a library from ROOT/foo/bar.scm when it is required by something
       # being loaded and we don't have it yet. The file is evaluated in the kernel and only
       # the libraries it defines are kept.
@@ -483,8 +503,8 @@ that is run unchecked.
       (define (try-autoload ld env iset load import)
          (if (valid-library-name? iset)
             (let*
-               ((path (string-append (loader-root ld) (library-name->path iset)))
-                (bytes (read-file path))
+               ((source (library-source (loader-root ld) iset))
+                (path (and source (car source))) (bytes (and source (cdr source)))
                 (sets (and bytes (loader-cache ld) (read-head ld iset bytes))))
                (cond
                   ((not bytes)

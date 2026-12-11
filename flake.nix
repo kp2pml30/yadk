@@ -115,17 +115,23 @@
                     ./ya-elab/core
                     ./ya-elab/mm0
                     ./ya-elab/out
-                    ./ya-elab/cache.sh
-                    ./ya-elab/cache.scm
                     ./ya-elab/mm0-join.scm
                     ./ya-elab/mmu-mmb.scm
                     ./ya-elab/hello-audit.scm
                     ./ya-elab/library-paths.scm
-                    ./ya-elab/prove-tree.py
+                    ./ya-elab/prove-input.py
+                  ];
+                };
+                libraries = lib.fileset.toSource {
+                  root = ./ya-elab;
+                  fileset = lib.fileset.unions [
+                    ./ya-elab/core
+                    ./ya-elab/mm0
+                    ./ya-elab/out
                   ];
                 };
               in
-              "runtime=${support}/ya-elab\n" + builtins.readFile ./ya-elab/prove.sh;
+              "runtime=${support}/ya-elab\nlibraries=${libraries}\n" + builtins.readFile ./ya-elab/prove.sh;
           };
 
           mm0-c = pkgs.stdenv.mkDerivation {

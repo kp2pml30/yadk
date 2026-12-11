@@ -1,0 +1,106 @@
+/* Best-effort collection of named cache namespaces. Never follow links inside the cache. */
+#include <dirent.h>
+
+struct cache_file {
+   int root;
+   char prefix[6], name[53];
+   off_t bytes;
+   time_t modified;
+};
+struct cache_files {
+   struct cache_file *v;
+   size_t n, cap;
+   uint64_t bytes;
+};
+
+static int cache_dir(int parent, const char *name) {
+   return openat(parent, name, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+}
+static int cache_hash_name(const char *s, size_t n) {
+   return strlen(s) == n && strspn(s, "0123456789abcdefghjkmnpqrstvwxyz") == n;
+}
+static void cache_scan(struct cache_files *fs, int root, int fd, char prefix[6], int depth) {
+   DIR *dir = fdopendir(fd);
+   if (!dir) { close(fd); return; }
+   struct dirent *e;
+   while ((e = readdir(dir))) {
+      const char *s = e->d_name;
+      if (depth < 2 && cache_hash_name(s, 2)) {
+         int sub = cache_dir(fd, s);
+         if (sub >= 0) {
+            memcpy(prefix + depth * 3, s, 3);
+            cache_scan(fs, root, sub, prefix, depth + 1);
+         }
+         continue;
+      }
+      int temp = strlen(s) == 21 && !strncmp(s, ".tmp.", 5) && strspn(s + 5, "0123456789abcdef") == 16;
+      if (!temp && !(depth == 0 && cache_hash_name(s, 52)) && !(depth == 2 && cache_hash_name(s, 48))) continue;
+      struct stat st;
+      if (fstatat(fd, s, &st, AT_SYMLINK_NOFOLLOW) || !S_ISREG(st.st_mode)) continue;
+      if (temp) {
+         if (difftime(time(NULL), st.st_mtime) > 86400) unlinkat(fd, s, 0);
+         continue;
+      }
+      if (fs->n == fs->cap) {
+         size_t cap = fs->cap ? 2 * fs->cap : 64;
+         struct cache_file *p = cap > fs->cap && cap <= SIZE_MAX / sizeof(*p) ? realloc(fs->v, cap * sizeof(*p)) : NULL;
+         if (!p) break;
+         fs->cap = cap;
+         fs->v = p;
+      }
+      struct cache_file *f = &fs->v[fs->n++];
+      *f = (struct cache_file){.root = root, .bytes = st.st_size, .modified = st.st_mtime};
+      if (depth) memcpy(f->prefix, prefix, 6);
+      strcpy(f->name, s);
+      fs->bytes += st.st_size;
+   }
+   closedir(dir);
+}
+static int cache_oldest(const void *a, const void *b) {
+   time_t x = ((const struct cache_file *)a)->modified, y = ((const struct cache_file *)b)->modified;
+   return (x > y) - (x < y);
+}
+/* spec = (limit-MiB namespace ...); each namespace is a list of path components. */
+static word sweep_cache(const char *path, word spec) {
+   if (!pairp(spec) || !fixnump(G(spec, 1))) return IFALSE;
+   uint64_t limit = immval(G(spec, 1)) * (uint64_t)1048576;
+   int base = cache_dir(AT_FDCWD, path), roots[16], n = 0;
+   if (base < 0) return IFALSE;
+   struct cache_files fs = {0};
+   for (word ns = G(spec, 2); pairp(ns) && n < 16; ns = G(ns, 2)) {
+      int fd = dup(base);
+      word parts = G(ns, 1);
+      if (!pairp(parts)) { if (fd >= 0) close(fd); continue; }
+      for (; pairp(parts) && fd >= 0; parts = G(parts, 2)) {
+         const char *s = cstring(G(parts, 1));
+         int sub = s && *s && strspn(s, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-") == strlen(s) ? cache_dir(fd, s) : -1;
+         close(fd);
+         fd = sub;
+      }
+      if (fd < 0) continue;
+      roots[n++] = fd;
+      char prefix[6] = {0};
+      int scan = dup(fd);
+      if (scan >= 0) cache_scan(&fs, fd, scan, prefix, 0);
+   }
+   if (fs.bytes > limit) {
+      qsort(fs.v, fs.n, sizeof(*fs.v), cache_oldest);
+      for (size_t i = 0; i < fs.n && fs.bytes > limit; i++) {
+         struct cache_file *f = &fs.v[i];
+         int fd = dup(f->root);
+         for (int j = 0; *f->prefix && j < 6 && fd >= 0; j += 3) {
+            int sub = cache_dir(fd, f->prefix + j);
+            close(fd);
+            fd = sub;
+         }
+         if (fd >= 0) {
+            if (!unlinkat(fd, f->name, 0)) fs.bytes -= f->bytes;
+            close(fd);
+         }
+      }
+   }
+   free(fs.v);
+   while (n) close(roots[--n]);
+   close(base);
+   return ITRUE;
+}

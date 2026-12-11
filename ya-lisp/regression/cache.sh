@@ -51,6 +51,16 @@ cat >arity.scm <<'SCM'
       (if (and (eq? (g) x) (equal? (f 1 2 3 4) '(1 2 3 4))) 0 1)))
 SCM
 "$lisp" arity.scm
+cat >split.scm <<'SCM'
+(import (owl toplevel) (ya cache))
+(define (main sys)
+   (lets ((cache (make-cache (sys-fs sys) "files"))
+          (key (cache-key "split" 0 '(a))) (missing (list 'missing)))
+      (if (and (eq? (cache-lookup cache key missing) missing)
+               (cache-store cache key #false)
+               (eq? (cache-lookup cache key missing) #false)) 0 1)))
+SCM
+"$lisp" split.scm
 for call in '(g (lambda (x) x))' '(g 1)'; do
    printf '(import (owl toplevel) (ya cache))\n(define (main sys) (define g (make-cached (make-cache (sys-fs sys) "files") "refuse" 0 (lambda (x) (lambda () x)))) %s 0)\n' "$call" >refuse.scm
    if "$lisp" refuse.scm 2>bad.log; then echo "accepted $call" >&2; exit 1; fi

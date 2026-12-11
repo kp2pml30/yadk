@@ -23,18 +23,14 @@ s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 absolute=$(realpath "$s")
 s=$absolute
-# Until #13, prepare rewrites the private unit sources, publish only after the verdict
-python3 "$runtime/prove-tree.py" "$proof" "$model" "$s" "$runtime" "$cache" >"$s/layout"
-mapfile -t layout <"$s/layout"
-entry=${layout[0]}
-root=${entry%/*}
+python3 "$runtime/prove-input.py" "$proof" "$model" "$s" "$runtime" "$cache" >"$s/layout"
+mapfile -d '' -t layout <"$s/layout"
 lisp=$(command -v ya-elab)
+roots=(-I "$libraries")
+for dir in "${layout[@]:2}"; do roots+=(-I "$dir"); done
 opts=()
-if [[ -n $cache ]]; then
-	bash "$runtime/cache.sh" prepare "$lisp" "$root" "$cache" "$s/new" "${layout[@]:1}"
-	opts=(--cache "$s/new")
-fi
-"$lisp" "$entry" check --out "$s/proof.mmu" "${opts[@]}"
+[[ -z $cache ]] || opts=(--cache "$cache")
+"$lisp" "${roots[@]}" "${layout[0]}" check --base "${layout[1]}" --out "$s/proof.mmu" "${opts[@]}"
 if [[ ${YA_MMB:-mm0-rs} == ours ]]; then
 	"$lisp" "$runtime/mmu-mmb.scm" "$s/proof.mmu" "$s/proof.mmb"
 else
@@ -46,5 +42,4 @@ if [[ -n $allow ]]; then
 	"$lisp" "$runtime/hello-audit.scm" "$s/joined.mm0" >"$s/primitives" || { cat "$s/primitives" >&2; exit 1; }
 	diff -u "$allow" "$s/primitives"
 fi
-[[ -z $cache ]] || bash "$runtime/cache.sh" publish "$lisp" "$s/new" "$cache"
 echo OK

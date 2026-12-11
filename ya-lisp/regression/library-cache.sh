@@ -65,6 +65,28 @@ expect "$cold"
 expect "$result"
 expect "$result"
 
+cat >key.scm <<'SCM'
+(import (owl toplevel) (ya sys) (t a))
+(define (main sys)
+   (debug-print (cdr (assq made (sys-export-keys sys 'made))))
+   0)
+SCM
+key=$("$lisp" key.scm 2>&1) || fail "$key"
+[[ $key =~ ^[0-9a-hjkmnp-tv-z]{52}$ ]] || fail "no key for made: $key"
+
+cat >image-keys.scm <<'SCM'
+(import (owl toplevel) (ya hash) (ya sys) (ya fasl))
+(define (main sys)
+   (let ((a (assq blake3 (sys-export-keys sys 'blake3))) (b (assq fasl-encode (sys-export-keys sys 'fasl-encode))))
+      (if (and a b (not (equal? (cdr a) (cdr b)))) 0 1)))
+SCM
+"$lisp" image-keys.scm || fail 'image libraries share a provenance key'
+
+printf '(import (owl toplevel) (ya par))\n(define F (par-jobs))\n(define (main sys) 0)\n' >jobs.scm
+if "$lisp" jobs.scm >/dev/null 2>&1; then fail 'library construction observed scheduler width'; fi
+printf '(import (owl toplevel) (ya par))\n(define (main sys) (if (= 4 (par-jobs sys)) 0 1))\n' >jobs.scm
+YA_LISP_JOBS=4 "$lisp" jobs.scm || fail 'main cannot observe scheduler width'
+
 # c changes: c, b and a miss, d does not; only c's head is new
 before=$(blobs cache)
 printf '\n' >>t/c.scm
@@ -72,6 +94,12 @@ expect $'load c\nload b\nload a\n'"$result"
 new=$(comm -13 <(echo "$before") <(blobs cache))
 [[ $(grep -c /library/ <<<"$new") == 3 && $(grep -c /library-head/ <<<"$new") == 1 ]] || fail "new blobs:" "$new"
 expect "$result"
+
+mkdir entry
+cp key.scm entry/
+[[ $("$lisp" -I "$PWD" entry/key.scm 2>&1) == "$("$lisp" key.scm 2>&1)" ]] || fail 'separate library root'
+new_key=$("$lisp" key.scm 2>&1) || fail "$new_key"
+[[ $new_key =~ ^[0-9a-hjkmnp-tv-z]{52}$ && $new_key != "$key" ]] || fail "stale key: $new_key"
 
 # a corrupt blob misses and is written again: a library's compiles it, a head's reads the file
 rm -r cache
