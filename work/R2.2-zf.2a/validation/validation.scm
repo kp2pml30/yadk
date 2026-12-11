@@ -6,7 +6,7 @@
 		(prefix (only (R2.2-zf.2a control ctrl) F) R2.2-zf.2a/control/ctrl:)
 		(only (R2.2-zf.1b core cong) ws-cong ws-cong-add ws-subst)
 		(prefix (only (R2.2-zf.1b core cong) ws-cong-table ws-cw) cong:))
-	(export F ws-proj ws-mcwk ws-mcw ws-item ws-andsR ws-ands ws-orn ws-disj ws-ruleI ws-effI ws-cat ws-sndn ws-fstName ws-sndName ws-field ws-upto ws-iansR ws-exps ws-ccw ws-cw-of ws-cong-table ws-cc ws-cw)
+	(export F ws-proj ws-mcwk ws-mcw ws-item ws-andsR ws-ands ws-orn ws-disj ws-ruleI ws-effI ws-cat ws-sndn ws-fstName ws-sndName ws-field ws-upto ws-iansR ws-exps ws-ccw)
 	(begin
 		(define F (unit "R2.2-zf.2a/validation/validation"))
 		(import-unit F R2.2-zf.2a/control/ctrl:F)
@@ -160,7 +160,7 @@
 			(mm1-proof
 				(tac-bind (ws-ccw (ws-cw-of ws-cong-table3) '(ws_rowOk F L R T I Y) '(F L R T I Y) '(F2 L2 R2 T2 I2 Y2) 6)
 					(lambda (%v15) (fresh %v15)))))
-		# the table with all of this unit's rules, and its provers, for the rest of the unit and its importers
+		# the table with all of this unit's rules, and its provers, for the rest of the unit
 		(define ws-cong-table (ws-cong-add ws-cong-table3 '((ws_rowOk ws_rowOkCong (0 1 2 3 4 5)))))
 		(define-values (ws-cc ws-cw) (ws-cong ws-cong-table))
 		(theorem F ws_rowOkCongY ((F L R T I Y Z class))
