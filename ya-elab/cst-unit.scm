@@ -286,15 +286,19 @@
 									(let ((path (car path-result)) (r (cdr path-result)))
 										(cond
 											((not r) (values bad rejected))
-											((eq? r 'rejected) (values bad (+ rejected 1)))
+											((eq? r 'rejected)
+												(write-stdout sys (string-append "REJECTED BY BOTH " path "\n"))
+												(values bad (+ rejected 1)))
 											(else
 												(write-stdout sys (string-append "FAIL " path ": " r "\n"))
 												(values (+ bad 1) rejected)))))
-								0 0 (zip cons files (par-map round-trip (map (λ (path) (read-file fs path)) files))))))
+								0 0 (zip cons files (par-map round-trip (map (λ (path) (read-file fs path)) files)))))
+						(passed (- (length files) bad rejected)))
 					(write-stdout sys (string-append "cst: " (show-value n) " tests, " (show-value failed) " failed; "
-						(show-value (length files)) " files, " (show-value bad) " failed, " (show-value rejected)
-						" rejected by both\n"))
-					(if (= (+ failed bad) 0) 0 1))
+						(show-value (length files)) " files: " (show-value passed) " passed, " (show-value bad) " failed, "
+						(show-value rejected) " rejected by both\n"))
+					# files given, so a round trip that checks nothing fails
+					(if (and (= (+ failed bad) 0) (or (null? files) (> passed 0))) 0 1))
 				(let* ((t (car ts)) (ok (equal? (cadr t) (caddr t))))
 					(if (not ok)
 						(write-stdout sys

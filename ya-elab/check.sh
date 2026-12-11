@@ -13,7 +13,9 @@ trap 'rm -rf -- "$scratch"' EXIT
 
 "$lisp" ya-elab/unit.scm
 # the lossless reader against read-ll on every tracked source
-mapfile -d '' sources < <(git ls-files -z -- '*.scm')
+git ls-files -z -- '*.scm' >"$scratch/sources"
+mapfile -d '' sources <"$scratch/sources"
+((${#sources[@]} > 0)) || { echo "cst: no tracked .scm files" >&2; exit 1; }
 "$lisp" ya-elab/cst-unit.scm "${sources[@]}"
 bash ya-elab/tests/corpus.sh "$lisp" "$scratch"
 bash ya-elab/tests/negative.sh "$lisp"
