@@ -38,8 +38,11 @@ old=$root/$(printf '%048d' 0)
 truncate -s 2M "$old"
 touch -d '2 days ago' "$old" "$root/.tmp.123456789abcdef0"
 touch "$root/.tmp.0123456789abcdef"
+hot=$s/cache/$(awk '$1 == "cache-unit" && $2 == "c" {print $3}' "$s/edit.log")
+touch -d '3 days ago' "$hot"
 YA_ELAB_CACHE_MIB=1 "$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/swept.mmu" >"$s/sweep.log"
 [[ ! -e $old && ! -e $root/.tmp.123456789abcdef0 && -e $root/.tmp.0123456789abcdef ]] || { echo 'cache sweep did not respect size and temp age' >&2; exit 1; }
+[[ -f $hot ]] || { echo 'evicted a just-read unit before a stale entry' >&2; exit 1; }
 cmp "$s/swept.mmu" "$s/cold.mmu"
 # A library may construct F as plain data without importing the elaborator.
 mkdir -p "$s/source/core" "$s/source/t"

@@ -5,7 +5,7 @@ struct cache_file {
    int root;
    char prefix[6], name[53];
    off_t bytes;
-   time_t modified;
+   struct timespec accessed;
 };
 struct cache_files {
    struct cache_file *v;
@@ -49,7 +49,7 @@ static void cache_scan(struct cache_files *fs, int root, int fd, char prefix[6],
          fs->v = p;
       }
       struct cache_file *f = &fs->v[fs->n++];
-      *f = (struct cache_file){.root = root, .bytes = st.st_size, .modified = st.st_mtime};
+      *f = (struct cache_file){.root = root, .bytes = st.st_size, .accessed = st.st_atim};
       if (depth) memcpy(f->prefix, prefix, 6);
       strcpy(f->name, s);
       fs->bytes += st.st_size;
@@ -57,8 +57,9 @@ static void cache_scan(struct cache_files *fs, int root, int fd, char prefix[6],
    closedir(dir);
 }
 static int cache_oldest(const void *a, const void *b) {
-   time_t x = ((const struct cache_file *)a)->modified, y = ((const struct cache_file *)b)->modified;
-   return (x > y) - (x < y);
+   struct timespec x = ((const struct cache_file *)a)->accessed, y = ((const struct cache_file *)b)->accessed;
+   if (x.tv_sec != y.tv_sec) return (x.tv_sec > y.tv_sec) - (x.tv_sec < y.tv_sec);
+   return (x.tv_nsec > y.tv_nsec) - (x.tv_nsec < y.tv_nsec);
 }
 /* spec = (limit-MiB namespace ...); each namespace is a list of path components. */
 static word sweep_cache(const char *path, word spec) {
