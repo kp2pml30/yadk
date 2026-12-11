@@ -10,16 +10,27 @@ among them fail.
 `$YA_LISP_JOBS` threads, the core count when unset; with 1, and in a job, it runs `map` itself. An
 error in a job is an error of the caller, that of the lowest index failing; a job has no effects
 but writing to stdout and stderr, others fail it.
+
+`(par-dag f nodes)`, nodes `((KEY DEP ...) ...)`, KEYs distinct under `equal?` and DEPs among them,
+is the list of `(f KEY DEP-RESULTS)` in the order of nodes, DEP-RESULTS the results of the node's
+DEPs in their order. It runs a level of the DAG at a time, a node's level 1 above its deepest
+dependency, each level of more than 1 node a `par-map` on 1 worker image made for the whole call; a
+cycle or an unknown dependency is an error.
 |#
 
 (define-library (ya par)
 
 	(export
-		par-map) # f (x ...) → (y ...), as map
+		par-map  # f (x ...) → (y ...), as map
+		par-dag  # f ((key dep ...) ...) → ((f key dep-results) ...)
+		par-jobs) # → the threads a par-map uses, 1 in a job
 
 	(import
 		(owl core)
 		(owl list)
+		(owl ff)
+		(owl equal)
+		(only (owl list-extra) iota list-ref length)
 		(owl math)
 		(owl string)
 		(owl render)
@@ -80,13 +91,58 @@ but writing to stdout and stderr, others fail it.
 			(let ((entry (λ (symbols) (λ (args) (worker (make-interner symbols #n) f)))))
 				(image-fasl-encode (entry (keep symbol? (image-objects-below entry))))))
 
-		(define (par-map f xs)
-			(if (or (null? xs) (< (ext (declared "par-jobs") #f #f #f) 2))
+		(define (par-jobs) (ext (declared "par-jobs") #f #f #f))
+
+		# map f xs on the threads of image, f's worker image, or #false for map itself
+		(define (par-run image f xs)
+			(if (or (null? xs) (not image))
 				(map f xs)
-				(let ((res (ext (declared "par-run") (worker-image f) (map fasl-encode xs) #f)))
+				(let ((res (ext (declared "par-run") image (map fasl-encode xs) #f)))
 					(cond
 						((car res) (map fasl-decode (cdr res)))
 						((string? (cddr res)) (error (string-append (cddr res) ", job") (cadr res)))
 						(else
 							(let ((e (fasl-decode (cddr res))))
-								(syscall syscall-error (car e) (cdr e))))))))))
+								(syscall syscall-error (car e) (cdr e))))))))
+
+		(define (par-map f xs)
+			(par-run (and (pair? xs) (> (par-jobs) 1) (worker-image f)) f xs))
+
+		(define (index-of key keyed)
+			(let ((x (find (λ (k) (equal? (car k) key)) keyed)))
+				(if x (cdr x) (error "par-dag: an unknown dependency" key))))
+
+		(define (par-dag f nodes)
+			(lets ((n (length nodes))
+					(keyed (zip cons (map car nodes) (iota 0 1 n)))
+					(deps
+						(fold
+							(λ (ff k)
+								(if (not (eq? (index-of (car k) keyed) (cdr k))) (error "par-dag: a key twice" (car k)))
+								(put ff (cdr k) (map (λ (d) (index-of d keyed)) (cdr (list-ref nodes (cdr k))))))
+							empty keyed))
+					# node → its level, by depth-first search; a node on the path again is a cycle
+					(levels
+						(fold
+							(λ (levels i)
+								(let visit ((i i) (levels levels) (path empty))
+									(cond
+										((get levels i #f) levels)
+										((get path i #f) (error "par-dag: a cycle through" (car (list-ref nodes i))))
+										(else
+											(let ((levels (fold (λ (levels j) (visit j levels (put path i #t))) levels (get deps i '()))))
+												(put levels i (fold (λ (l j) (max l (+ 1 (get levels j 0)))) 0 (get deps i '()))))))))
+							empty (iota 0 1 n)))
+					(top (fold (λ (m i) (max m (get levels i 0))) 0 (iota 0 1 n)))
+					(groups (if (null? nodes) '() (map (λ (l) (filter (λ (i) (= (get levels i 0) l)) (iota 0 1 n))) (iota 0 1 (+ top 1)))))
+					(g (λ (x) (f (car x) (cdr x))))
+					# made only when a level has more than 1 node
+					(image (and (> (par-jobs) 1) (any (λ (is) (pair? (cdr is))) groups) (worker-image g)))
+					(results
+						(fold
+							(λ (results is)
+								(let ((ys (par-run (and (pair? (cdr is)) image) g
+											(map (λ (i) (cons (car (list-ref nodes i)) (map (λ (j) (get results j #f)) (get deps i '())))) is))))
+									(fold (λ (results iy) (put results (car iy) (cdr iy))) results (zip cons is ys))))
+							empty groups)))
+				(map (λ (i) (get results i #f)) (iota 0 1 n))))))

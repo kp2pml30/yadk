@@ -208,7 +208,11 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 			encoded as #code{fasl-encode} does, so a procedure or userdata among them is an error. With 1 job, and
 			inside a job, it is #code{map} itself. An error in a job is the caller's error, that of the lowest failing
 			index whatever the job count; a job has no effects but writing to stdout and stderr, any other system
-			call is the error #code{par-map: a system call in a job: OP}
+			call is the error #code{par-map: a system call in a job: OP}. #code{(par-dag f nodes)}, nodes
+			#code{((KEY DEP ...) ...)} with keys distinct under #code{equal?}, is the list of #code{(f KEY DEP-RESULTS)}
+			in the order of nodes, DEP-RESULTS the results of its DEPs in their order: a #code{par-map} per level of
+			the DAG, a node 1 level above its deepest dependency, on 1 worker image per call. A cycle, an unknown
+			dependency or a key twice is an error. #code{(par-jobs)} is the thread count, 1 in a job
 
 #section{Owl}
 	Where an R7RS-small name #code{ya-lisp} keeps differs from R7RS-small; each item names the file that shows it
