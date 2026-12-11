@@ -82,6 +82,9 @@ new=$(comm -13 <(echo "$before") <(blobs cache))
 [[ $(grep -c /library/ <<<"$new") == 3 && $(grep -c /library-head/ <<<"$new") == 1 ]] || fail "new blobs:" "$new"
 expect "$result"
 
+mkdir entry
+cp key.scm entry/
+[[ $("$lisp" -I "$PWD" entry/key.scm 2>&1) == "$("$lisp" key.scm 2>&1)" ]] || fail 'separate library root'
 new_key=$("$lisp" key.scm 2>&1) || fail "$new_key"
 [[ $new_key =~ ^[0-9a-hjkmnp-tv-z]{52}$ && $new_key != "$key" ]] || fail "stale key: $new_key"
 

@@ -164,7 +164,7 @@ accidental dependencies.
 (define (program-environment preloaded root)
    (if (and (pair? preloaded)
          (every
-            (λ (p) (equal? (io-read-file (string-append root (library-name->path (car p)))) (cddr p)))
+            (λ (p) (let ((src (library-source root (car p)))) (and src (equal? (cdr src) (cddr p)))))
             preloaded))
       (user-environment-of (append (map (λ (p) (cons (car p) (cadr p))) preloaded) user-libraries))
       user-environment))
@@ -209,9 +209,15 @@ accidental dependencies.
                   (io-print-to stderr "usage: ya-lisp --preload FILE -o OUTPUT")
                   (io-exit-process 2))))
          (else
-            (let ((root (directory-of (car args))))
-               (run-file (make-loader user-kernel *features* root (cache-directory))
-                  (program-environment preloaded root) (car args) (cdr args) make-sys))))))
+            (let loop ((args args) (dirs #n))
+               (cond
+                  ((null? args) (exit-on-error usage #n))
+                  ((equal? (car args) "-I")
+                     (if (pair? (cdr args)) (loop (cddr args) (cons (cadr args) dirs)) (exit-on-error usage #n)))
+                  (else
+                     (let ((roots (reverse (cons (directory-of (car args)) dirs))))
+                        (run-file (make-loader user-kernel *features* roots (cache-directory))
+                           (program-environment preloaded roots) (car args) (cdr args) make-sys)))))))))
 
 (define (heap-entry preloaded)
    (λ (symbol-list)
