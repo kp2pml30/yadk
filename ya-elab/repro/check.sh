@@ -186,6 +186,9 @@ nb "$s/nb"
 warm nb "$s/nb" 'cache: 3 hits, 0 misses'
 echo "cache: a unit with only a notation is a hit, the same MMU"
 d=$s/run/nb
+k=$(awk '$1 == "cache-unit" && $2 == "b.mm1" { print $3 }' "$d/fill/check.out")
+"$lisp" "$r/seed-unit.scm" "$d/cache" "$k" partial
+hand "$d/partial" "$s/nb" "$d/cache" && grep -Fxq 'cache: 2 hits, 1 misses' "$d/partial/check.out" && cmp "$d/partial/out.mmu" "$d/cold/out.mmu" || fail 'partial notation step was not rebuilt'
 diff -r "$s/nb/t" "$d/warm/t" || fail 'proof sources were rewritten'
 cp -r "$d/cache" "$d/swept"
 k=$(awk '$1 == "cache-unit" && $2 == "a.mm1" { print $3 }' "$d/fill/check.out")
