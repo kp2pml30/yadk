@@ -113,12 +113,11 @@ impl Tr<'_> {
     }
 
     /// the first antiquotation ,e in the formula at sp whose e runs effects: the statement is
-    /// mm0-rs's, so e is never run here. A , that does not start a Lisp expression is notation
+    /// mm0-rs's, so e is never run here. A , that starts no expression of effects is notation or pure
     pub fn effectful_antiquote(&mut self, sp: Span) -> Option<String> {
         let text = self.text;
         (sp.start..sp.end.saturating_sub(1)).find_map(|i| {
-            let next = text[i + 1];
-            if text[i] != b',' || !(next == b'(' || next == b'\'' || next.is_ascii_alphabetic()) {
+            if text[i] != b',' {
                 return None;
             }
             let mut p = mm1_parser::Parser { source: text, errors: vec![], imports: vec![], idx: i + 1, restart_pos: None };

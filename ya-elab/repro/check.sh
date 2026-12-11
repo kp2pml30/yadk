@@ -183,6 +183,12 @@ code=0
 [[ $code == 1 ]] && grep -q "q1: the antiquotation ,(begin (tick) 'a) of its statement runs effects" "$s/anti.log" ||
 	fail "effects: anti.mm1: exit $code" "$(<"$s/anti.log")"
 echo "effects: anti.mm1, a statement whose antiquotation runs effects, refused"
+for f in "anti2 d2: the antiquotation ,(begin (tick) 'a) of its value" "anti3 q3: the antiquotation ,[begin (tick) 'a] of its statement"; do
+	code=0
+	"$transpile" --root "$r/effects/${f%% *}.mm1" --own $r/effects --out "$s/${f%% *}" --name t >"$s/${f%% *}.log" 2>&1 || code=$?
+	[[ $code == 1 ]] && grep -qF "${f#* } runs effects" "$s/${f%% *}.log" || fail "effects: ${f%% *}.mm1: exit $code" "$(<"$s/${f%% *}.log")"
+done
+echo "effects: anti2.mm1 (a def's value) and anti3.mm1 (,[...]) refused"
 "$transpile" --root $r/effects/count.mm1 --own $r/effects --out "$s/count" --name t --report "$s/count.report" >"$s/count.log" 2>&1 ||
 	fail "effects: count.mm1: transpiler:" "$(<"$s/count.log")"
 grep -qx 'construct 1 match' "$s/count.report" && grep -qx 'construct 1 effectful builtin get-goals' "$s/count.report" ||

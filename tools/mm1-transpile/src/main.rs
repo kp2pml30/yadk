@@ -1312,7 +1312,12 @@ impl Out<'_> {
                 }
                 let ret = ret_sort(env, &name, term.ret)?;
                 let value = match (&term.kind, &d.val) {
-                    (TermKind::Def(Some(_)), Some(SExpr { k: SExprKind::Formula(f), .. })) => formula_text(text, f.0)?,
+                    (TermKind::Def(Some(_)), Some(SExpr { k: SExprKind::Formula(f), .. })) => {
+                        if let Some(e) = tr.effectful_antiquote(f.0) {
+                            return Err(format!("{name}: the antiquotation ,{e} of its value runs effects, which are not run here: not mapped"));
+                        }
+                        formula_text(text, f.0)?
+                    }
                     _ => return Err(format!("{name}: a def without a formula value")),
                 };
                 let head = Sx::list(

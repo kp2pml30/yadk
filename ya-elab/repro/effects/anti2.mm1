@@ -1,0 +1,3 @@
+import "a.mm1";
+-- a def's value whose antiquotation runs effects: refused as a statement's is
+def d2 (a: wff): wff = $ a -> ,(begin (tick) 'a) $;
