@@ -1,11 +1,11 @@
-# A .mm0 and the files it imports as 1 file, byte for byte as `mm0-rs join` writes it run from the
-# directory of IN: each file once, where it is first imported, its imports replaced by those files,
-# after a banner naming it from that directory; a header lists the files in the order they end. As
+# A .mm0 and the files it imports as 1 file, byte for byte as `mm0-rs join` writes it run from DIR,
+# by default the directory of IN: each file once, where it is first imported, its imports replaced
+# by those files, after a banner naming it from DIR; a header lists the files in the order they end. As
 # mm0-rs, an import may carry modifiers (pure import ...) and nothing after exit; is joined; an
 # import with a doc comment, which mm0-rs leaves as it is, is refused. Paths are lexical, where
-# mm0-rs resolves symbolic links: IN must be absolute, and no `..` of an import may leave a
+# mm0-rs resolves symbolic links: IN and DIR must be absolute, and no `..` of an import may leave a
 # symbolic link
-#   ya-lisp ya-elab/mm0-join.scm IN.mm0 OUT.mm0
+#   ya-lisp ya-elab/mm0-join.scm IN.mm0 OUT.mm0 [DIR]
 
 (import (mm0 lex) (only (mm0 load) normalize-path resolve-import directory-of split-path))
 
@@ -92,15 +92,16 @@
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (fs (sys-fs sys)))
 		(cond
-			((not (= (length args) 2))
-				(write-stderr sys "usage: ya-lisp ya-elab/mm0-join.scm IN.mm0 OUT.mm0\n")
+			((not (memv (length args) '(2 3)))
+				(write-stderr sys "usage: ya-lisp ya-elab/mm0-join.scm IN.mm0 OUT.mm0 [DIR]\n")
 				2)
-			((not (eq? (string-ref (car args) 0) #\/))
-				(write-stderr sys "mm0-join: IN must be an absolute path\n")
+			((not (all (λ (a) (eq? (string-ref a 0) #\/)) (cons (car args) (cddr args))))
+				(write-stderr sys "mm0-join: IN and DIR must be absolute paths\n")
 				2)
 			(else
 				(lets ((in (normalize-path (car args)))
-						(chunks done _ (write-file-joined fs (directory-of in) in '() '() '() '())))
+						(dir (if (pair? (cddr args)) (normalize-path (caddr args)) (directory-of in)))
+						(chunks done _ (write-file-joined fs dir in '() '() '() '())))
 					(if (string? chunks)
 						(begin (write-stderr sys (string-append "mm0-join: " chunks "\n")) 1)
 						(let ((header
