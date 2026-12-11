@@ -31,7 +31,8 @@ fi
 bash tools/pins.sh
 lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
 transpile=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
-rs=$(readlink -e tools/bin/mm0-rs)
+# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 c=$(readlink -e tools/bin/mm0-c)
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
@@ -75,7 +76,7 @@ timed() {
 judge() {
 	local base=${1%.mmu}
 	rm -f -- "$base.mmb"
-	"$rs" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
+	"${rs[@]}" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 
@@ -155,7 +156,7 @@ for t in "${tasks[@]}"; do
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
 	summary=$(grep "theorems elaborated" "$o/elab.out" | sed "s|^$o/||")
 	# the verdict .mm0 and our MMU, pinned: the MMU as a run with no cache made it
-	(cd "$(dirname "$mm0")" && "$rs" join "$(basename "$mm0")" "$o/joined.mm0")
+	(cd "$(dirname "$mm0")" && "${rs[@]}" join "$(basename "$mm0")" "$o/joined.mm0")
 	[[ -z $update ]] || (cd "$o" && sha256sum joined.mm0 out.mmu) >"$d/$t.sha256"
 	(cd "$o" && sha256sum --quiet -c "$OLDPWD/$d/$t.sha256" 2>/dev/null) ||
 		fail "$t: the joined .mm0 or our MMU${CACHE:+ on the cache} differs from $d/$t.sha256: $(cd "$o" && sha256sum joined.mm0 out.mmu)"
@@ -167,7 +168,7 @@ for t in "${tasks[@]}"; do
 	awk -v a="$t0" -v b="$EPOCHREALTIME" 'BEGIN { printf "verdict %.2f\n", b - a }' >>"$s/T.time"
 	((code == 0)) || fail "$t: verdict: judged $code" "$(cat "$o/out.rs.log" "$o/out.c.log" | tail -n 5)"
 	# the statements against mm0-rs's
-	timed mm0-rs "$rs" compile -q "$root" "$o/rs.mmu" >/dev/null
+	timed mm0-rs "${rs[@]}" compile -q "$root" "$o/rs.mmu" >/dev/null
 	"$lisp" ya-elab/mmu-compare.scm "$o/out.mmu" "$o/rs.mmu" "$o/names.txt" >"$o/compare.txt" ||
 		fail "$t: statements differ from mm0-rs's:" "$(grep differs "$o/compare.txt" | head -5)"
 	# the counts, those of a run with no cache
