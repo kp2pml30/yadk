@@ -229,8 +229,8 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 			#strong{L4.2} #code{call-with-values} is a macro whose consumer must be a #code{lambda} expression
 			(#code{scheme/base.scm})
 		#item
-			#strong{L4.3} #code{apply} takes exactly a procedure and a list of at most 5 elements; a longer list is the
-			error #code{car on non-pair apply: a list of more than 5 arguments (spec L4.3)} (#code{owl/core.scm})
+			#strong{L4.3} #code{apply} takes exactly a procedure and a list of at most 64 elements; a longer list is the
+			error #code{car on non-pair apply: a list of more than 64 arguments (spec L4.3)} (#code{owl/core.scm})
 		#item
 			#strong{L4.4} No inexact numbers: a decimal literal reads as an exact rational (#code{1.5} is #code{3/2}),
 			#code{exact?} is always true, #code{exact} and #code{inexact} are the identity, #code{sqrt} of a non-square
