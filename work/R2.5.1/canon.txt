@@ -1,0 +1,17 @@
+# The copies of R2.5.1 (tools/mm1-transpile --canon): COPY ORIGINAL from this directory. stage/ is
+# R2.3.2-hello's, source/ its pinned R2.3.2-hello files; each maps to the last original
+source ../R2.3.2-hello/source
+stage/R1.1.1 ../R2.3.2-hello/stage/R1.1.1
+stage/R2.4.1 ../R2.3.2-hello/stage/R2.4.1
+stage/R0.2b ../R0.2b
+stage/R0.2c ../R0.2c
+stage/R1.2.1 ../R1.2.1
+stage/R2.3.2 ../R2.3.2
+stage/R1.1.1/arith ../R1.1.1/arith
+stage/R1.1.1/order ../R1.1.1/order
+stage/R1.1.1/powproof ../R1.1.1/powproof
+stage/R1.1.1/byte.mm1 ../R1.1.1/byte.mm1
+stage/R1.1.1/power.mm1 ../R1.1.1/power.mm1
+stage/R1.1.1/widths.mm1 ../R1.1.1/widths.mm1
+stage/R2.4.1/host ../R2.4.1/host
+stage/R2.4.1/examples/numeric.mm1 ../R2.4.1/examples/numeric.mm1

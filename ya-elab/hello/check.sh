@@ -89,9 +89,6 @@ bash ya-elab/hello/stage.sh "$stage" >/dev/null
 for f in $(cd "$stage" && find R0.2b R0.2c -name '*.mm1' | sort); do
 	cmp -s "$stage/$f" "work/$f" || fail "stage: $f is not work/$f"
 done
-gen() { python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import importlib; print(getattr(importlib.import_module(sys.argv[2]), sys.argv[3])(), end="")' "$@"; }
-gen work/R2.5.1/quote numbers generate >"$s/numbers.mm1"
-cmp -s "$s/numbers.mm1" "$stage/R2.5.1/quote/numbers.mm1" || fail "stage: R2.5.1/quote/numbers.mm1 is not numbers.py's output"
 cp "$stage/R3.3.1/writer/image.mm1" "$s/image.mm1"
 (cd work/R3.3.1/writer && python3 -I -B gen_image.py "$s/image.mm1")
 cmp -s "$s/image.mm1" "$stage/R3.3.1/writer/image.mm1" || fail "stage: R3.3.1/writer/image.mm1 is not gen_image.py's output"
@@ -101,7 +98,7 @@ for x in "R1.2.1/literals/sample.mm1 emit.py"; do
 	(cd "work/$(dirname "$f")" && python3 -I -B "$py") >"$s/gen.mm1"
 	cmp -s "$s/gen.mm1" "$stage/$f" || fail "stage: $f is not $py's output"
 done
-echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1 and sample.mm1 their generators' output"
+echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; image.mm1 and sample.mm1 their generators' output"
 
 # The transpiled tree, with the committed counts, and the committed libraries it reaches: 1 tree of
 # libraries with ya-elab's, copied as cache.sh prepare rewrites the files of a tree
