@@ -165,7 +165,6 @@ impl Tr<'_> {
         locals.iter().rev().find(|l| l.name == name).map(|l| &l.kind)
     }
 
-    /// what the global name file sees is: a ported tactic, or its def's kind
     /// whether e names a global function of variable arity, or set-goals
     fn variadic(&self, e: &SExpr, locals: &[Local]) -> bool {
         let SExprKind::Atom(Atom::Ident) = e.k else { return false };
@@ -177,6 +176,7 @@ impl Tr<'_> {
             }
     }
 
+    /// what the global name file sees is: a ported tactic, or its def's kind
     pub fn gkind(&self, name: &str) -> Option<GKind> {
         if let Some(def) = self.globals.resolve(self.file, name) {
             return Some(self.globals.kinds.borrow().get(&(def, name.to_string())).cloned().unwrap_or(GKind::Fn(Sig::default())));
@@ -811,8 +811,12 @@ impl Tr<'_> {
         }
         if head == "letrec" {
             // the functions' kinds to a fixpoint, as a global's: a function is effectful once one
-            // it calls is; the passes before the last leave no trace
+            // it calls is, so from all pure the kinds only grow and at most 1 pass per function is
+            // redone; the passes before the last leave no trace. A pass that fails on a guess is
+            // redone once with every function effectful, kept if that is a fixpoint
+            let top: Vec<bool> = pairs.iter().map(|(_, sig, _)| sig.is_some()).collect();
             let mut effs: Vec<bool> = vec![false; pairs.len()];
+            let mut tried_top = false;
             loop {
                 let n = locals.len();
                 locals.extend(pairs.iter().zip(&effs).map(|((x, sig, _), &eff)| Local {
@@ -823,10 +827,20 @@ impl Tr<'_> {
                 let r = self.let_values(head, &pairs, locals);
                 let found = r.as_ref().map(|out| out.iter().map(|(_, _, k)| matches!(k, LK::Fn { eff: true })).collect::<Vec<_>>());
                 match found {
-                    Ok(found) if found != effs => {
+                    Ok(found) if found != effs && !tried_top => {
                         self.restore(snap);
                         locals.truncate(n);
                         effs = found;
+                    }
+                    Err(_) if !tried_top && effs != top => {
+                        self.restore(snap);
+                        locals.truncate(n);
+                        effs = top.clone();
+                        tried_top = true;
+                    }
+                    // with every function effectful, one found pure would be called wrong
+                    Ok(found) if found != effs => {
+                        return Err("a letrec group whose kinds have no fixpoint the transpiler finds, not mapped".into());
                     }
                     _ => {
                         let out = r?;
