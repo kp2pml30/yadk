@@ -4,7 +4,8 @@ cd "$(dirname "$0")"
 T=../../tools/bin
 mkdir -p build controls
 for f in lib/{basis,library,pairs}/*; do cmp "$f" "../R0.2b/${f#lib/}"; done
-cmp yair/word.mm1 ../R2.3/yair/word.mm1
+# R2.3 is committed as .scm since its switch: the .mm1 at the switch commit
+git show 4f711e0a82fc:work/R2.3/yair/word.mm1 | cmp yair/word.mm1 -
 if grep -nw 'sorry' lib/{basis,library,pairs}/*.mm1 yair/*.mm1; then exit 1; fi
 for f in yair/*.mm1; do python3 mkmm0.py "$f" "${f%1}0"; done
 for f in controls/{core,progress,octet,table,store-program,state-link}-contract.mm1; do

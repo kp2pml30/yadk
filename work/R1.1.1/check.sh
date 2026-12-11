@@ -19,10 +19,11 @@ shopt -s globstar nullglob
 libs=(../R2.3/lib/**/*.mm{0,1})
 ((${#libs[@]} > 0))
 for f in "${libs[@]}"; do cmp "$f" "../R0.2b/${f#../R2.3/lib/}"; done
-for f in ../R2.3/yair/*.mm{0,1}; do
+# R2.3 is committed as .scm since its switch: its files at the switch commit
+for f in $(git ls-tree --name-only 4f711e0a82fc ../R2.3/yair/ | grep '\.mm[01]$'); do
   case ${f##*/} in
-    base.mm*) cmp <(sed 's,\.\./lib/pairs,../../R0.2b/pairs,g' "$f") "yair/${f##*/}" ;;
-    *) cmp "$f" "yair/${f##*/}" ;;
+    base.mm*) cmp <(git show "4f711e0a82fc:./$f" | sed 's,\.\./lib/pairs,../../R0.2b/pairs,g') "yair/${f##*/}" ;;
+    *) cmp <(git show "4f711e0a82fc:./$f") "yair/${f##*/}" ;;
   esac
 done
 printf 'Matched %d shared library files; unchanged YAIR modulo imports\n' "${#libs[@]}"
