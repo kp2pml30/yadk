@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The E8.8 gate on R1.1.1's committed ya-lisp sources (work/R1.1.1, its source since its switch;
+# Default: ya-prove. With --test, the E8.8 gate on R1.1.1's committed ya-lisp sources (work/R1.1.1, its source since its switch;
 # the corpus gate pins its MMU and checked its statements against mm0-rs's once, at the switch):
 # ya-elab proves every declaration from the axioms up, on work/'s committed R0.2b and R0.2c; mm0-c
 # judges the output against R1.1.1's own model.mm0, joined by ya-elab/mm0-join.scm.
@@ -16,6 +16,13 @@
 #   R1.1.1's false Boolean law (audit.py) against our MMB
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source ya-elab/proof-gate.sh
+proof_options "$@"
+((${#rest[@]} == 0)) || { echo 'usage: r111/check.sh [--test] [--cold]' >&2; exit 2; }
+if [[ -z $test_mode ]]; then
+	prove=$(proof_command)
+	exec "$prove" ya-elab/r111-model.scm work/R1.1.1/model.mm0 --allow ya-elab/hello/primitives.allow "${cold[@]}"
+fi
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
 	exec nix develop -c bash ya-elab/r111/check.sh "$@"
 fi
@@ -31,7 +38,7 @@ r=ya-elab/r111
 w=work/R1.1.1
 # --cold: no result cache
 CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
-[[ ${1:-} != --cold ]] || CACHE=
+((${#cold[@]} == 0)) || CACHE=
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 start=$SECONDS
@@ -92,6 +99,9 @@ publish() { [[ -z ${CACHE:-} ]] || bash ya-elab/cache.sh publish "$lisp" "$1/new
 # DIR NAME wrote it
 entry() { awk -v id="$3" '$1 == id { print $2 }' "$1/new.$2/keys"; }
 
+prove=$(proof_command)
+bash "$r/prove-cli.sh" "$prove" "$s/cli"
+
 # Elaboration: every declaration proved, every public one the .mm0's
 tree "$s/main"
 mapfile -t dirs <"$s/main/dirs"
@@ -121,6 +131,32 @@ TL="mm0-rs: our MMU to MMB" judge "$s/main/main.mmu" "$s/model.flat.mm0" || code
 ((code == 0)) || fail "verdict: judged $code" "$(tail -5 "$s/main/main.rs.log" "$s/main/main.c.log")"
 publish "$s/main" main
 echo "verdict: mm0-rs converts our MMU (exit 0), mm0-c accepts it against the joined model.mm0 (exit 0)"
+
+# Exercise the migration while the legacy MM1 source still exists
+transpiler=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
+remake() {
+	local out=$1
+	shift
+	"$transpiler" --root "$w/model.mm1" --own work --out "$out" --in-place a6fb92bbe262 \
+		--committed work/R0.2b R0.2b --committed work/R0.2c R0.2c "$@" >"$out.report"
+}
+remake "$s/remade" --names "$s/names"
+# Pin the committed sources at migration, not the author's subsequent proof edits
+(cd "$s/remade" && find R1.1.1 -name '*.scm' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) >"$s/sources.sha256"
+(cd "$s" && sha256sum --quiet -c "$OLDPWD/$r/migration.sha256") || fail 'the transpiler did not reproduce the R1.1.1 migration'
+"$rs" compile -q "$w/model.mm1" "$s/mm1.mmu"
+"$lisp" ya-elab/mmu-compare.scm "$s/main/main.mmu" "$s/mm1.mmu" "$s/names" >"$s/compared" || fail "MM1 statements:" "$(tail -5 "$s/compared")"
+tail -1 "$s/compared"
+printf '*\n' >"$s/all"
+for kind in explicit frozen-proof; do
+	dir=$s/$kind
+	tree "$dir"
+	remake "$dir" "--$kind" "$s/all"
+	grep -Eq "^total .*theorems ([1-9][0-9]*) .* $kind \\1( |$)" "$dir.report" || fail "not every R1.1.1 theorem was transpiled as $kind"
+	elaborate "$dir" all || fail "$kind:" "$(tail -5 "$dir/all.out")"
+	judge "$dir/all.mmu" "$s/model.flat.mm0" || fail "$kind: rejected" "$(tail -5 "$dir"/all.*.log)"
+	echo "all R1.1.1 theorems as $kind: accepted"
+done
 
 # The count against the committed expectation
 echo "$summary" | sed 's/; [0-9]* unification steps$//' >"$s/expect.txt"
