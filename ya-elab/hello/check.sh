@@ -31,7 +31,8 @@ fi
 [[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
 bash tools/pins.sh
 lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
-rs=$(readlink -e tools/bin/mm0-rs)
+# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 c=$(readlink -e tools/bin/mm0-c)
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
@@ -100,7 +101,7 @@ echo "libraries: $(cd "$s/main" && find "${dirs[@]}" -name '*.scm' | wc -l) comm
 
 # The exporter fix: an environment whose proof unfolds another def of the same name
 code=0
-timeout 60 "$rs" compile -q ya-elab/hello/repro/root.mm1 "$s/repro.mmu" >"$s/repro.log" 2>&1 || code=$?
+timeout 60 "${rs[@]}" compile -q ya-elab/hello/repro/root.mm1 "$s/repro.mmu" >"$s/repro.log" 2>&1 || code=$?
 [[ $code == 1 ]] && grep -q 'an unfolding of d does not match its definition' "$s/repro.log" ||
 	fail "repro: mm0-rs exit $code, not the export error" "$(tail -3 "$s/repro.log")"
 echo "repro: mm0-rs refuses the MMU export of a mismatched unfolding: exit 1, no panic or hang"

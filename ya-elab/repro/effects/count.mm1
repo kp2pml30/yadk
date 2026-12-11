@@ -1,0 +1,3 @@
+import "lib.mm1";
+-- a local effectful function: its body is translated twice, counted once
+do { (def (g) (def (h) (match (get-goals) [() 1] [_ 2])) (h)) };

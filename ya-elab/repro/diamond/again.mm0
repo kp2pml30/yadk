@@ -1,0 +1,3 @@
+import "a.mm0";
+import "b.mm0";
+theorem g1 (a b: wff): $ a -> b -> a $;

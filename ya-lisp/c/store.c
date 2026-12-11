@@ -674,6 +674,8 @@ void stores_free(struct vm *v) {
          free_data(p->data);
       free(p);
    }
+   v->store_epoch = 0;
+   v->mark_serial = 0;
 }
 
 #define VIEW_ROOM            (3 * (MAXARGS + 2))

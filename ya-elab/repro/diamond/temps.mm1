@@ -1,0 +1,4 @@
+import "temp.mm1";
+import "b.mm1";
+-- temp's dead temporary ref does not make c a clash: b's c is read as mm0-rs reads it
+pub theorem ts (a b: wff): $ a -> b -> a $ = (focus (pick {(get! c) == 'two}));

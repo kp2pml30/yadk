@@ -1,0 +1,2 @@
+import "lib.mm0";
+theorem ta (a b: wff): $ a -> b -> a $;

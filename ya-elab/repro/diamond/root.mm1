@@ -1,0 +1,6 @@
+import "a.mm1";
+import "b.mm1";
+-- a's fresh ref and b's are 2 refs; the last import's globals hold its values, its tab and c
+pub theorem r1 (a b: wff): $ a -> b -> a $ = (focus (pick {{(get! xa) == 'one} and {(get! xb) == 'two}}));
+pub theorem r2 (a b: wff): $ a -> b -> a $ = (focus (pick (not (def? (lookup tab 'k)))));
+pub theorem r3 (a b: wff): $ a -> b -> a $ = (focus (pick {(get! c) == 'two}));

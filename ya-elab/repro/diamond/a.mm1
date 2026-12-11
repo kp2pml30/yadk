@@ -1,0 +1,8 @@
+import "lib.mm1";
+do {
+  (insert! tab 'k 'v)
+  (def xa (ref! (get! c)))
+  (set! (get! box) 1)
+  (def ka (get! box))
+};
+pub theorem ta (a b: wff): $ a -> b -> a $ = (focus (pick {(get! xa) == 'one}));

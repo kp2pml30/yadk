@@ -1,0 +1,5 @@
+import "succ.mm0";
+
+def zInsert (a k b .i: set): wff = $ A. i (i es. b <-> i es. a \/ i =s k) $;
+theorem insertExists (a k: set) {b: set}: $ E. b zInsert a k b $;
+theorem insertAt (a k b i: set): $ zInsert a k b -> (i es. b <-> i es. a \/ i =s k) $;

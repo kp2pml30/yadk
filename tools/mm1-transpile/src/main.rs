@@ -349,13 +349,13 @@ const BUILTINS: &[(&str, &str)] = &[
     ("hd", "car"),
     ("tl", "cdr"),
     ("atom?", "mm1-atom?"),
-    ("null?", "null?"),
-    ("pair?", "pair?"),
+    ("null?", "mm1-null?"),
+    ("pair?", "mm1-pair?"),
     ("list", "list"),
     ("cons", "cons"),
     ("append", "append"),
     ("map", "map"),
-    ("not", "not"),
+    ("not", "mm1-not"),
     ("+", "+"),
     ("-", "-"),
     ("*", "*"),
@@ -372,12 +372,12 @@ const BUILTINS: &[(&str, &str)] = &[
     ("->string", "mm1-string"),
     ("nth", "mm1-nth"),
     ("dummy!", "mm1-dummy"),
-    ("==", "equal?"),
+    ("==", "mm1-equal?"),
     ("error", "error"),
     ("def?", "mm1-def?"),
     ("ref?", "mm1-ref?"),
-    ("number?", "number?"),
-    ("string?", "string?"),
+    ("number?", "mm1-number?"),
+    ("string?", "mm1-string?"),
     ("goal?", "mm1-goal?"),
     ("copy-span", "mm1-copy-span"),
     ("set-timeout", "mm1-set-timeout"),
@@ -454,6 +454,8 @@ struct Globals {
     resolved: RefCell<HashMap<(PathBuf, String), Option<PathBuf>>>,
     /// (file, global) → what its definition there is, as the effect analysis found it
     kinds: RefCell<HashMap<(PathBuf, String), GKind>>,
+    /// (file, global) defined there as a function of variable arity
+    variadic: HashSet<(PathBuf, String)>,
 }
 
 /// how a function is called (ELABORATOR.md E12.4): eff, it returns a tactic; else it is pure while
@@ -1171,8 +1173,17 @@ impl Out<'_> {
     }
 
     /// the binder groups, hypotheses and statement of an axiom or theorem
-    fn assertion(&self, env: &FrozenEnv, name: &str, d: &Decl, text: &[u8], t: mm0_rs::ThmId) -> Res<(Vec<Sx>, String)> {
+    fn assertion(&self, env: &FrozenEnv, name: &str, d: &Decl, text: &[u8], t: mm0_rs::ThmId, tr: &mut Tr<'_>) -> Res<(Vec<Sx>, String)> {
         let thm = env.thm(t);
+        let formulas = d.bis.iter().filter_map(|b| b.ty.as_ref()).chain(d.ty.as_ref()).filter_map(|t| match t {
+            AstType::Formula(f) => Some(f.0),
+            _ => None,
+        });
+        for sp in formulas.collect::<Vec<_>>() {
+            if let Some(e) = tr.effectful_antiquote(sp) {
+                return Err(format!("{name}: the antiquotation ,{e} of its statement runs effects, which are not run here: not mapped"));
+            }
+        }
         let mut groups = binder_groups(env, &thm.args)?;
         // a formula with an antiquotation (,e) is the statement mm0-rs elaborated, its terms applied
         // in prefix form, as MM1 splices the value of e in where it is
@@ -1302,7 +1313,12 @@ impl Out<'_> {
                 }
                 let ret = ret_sort(env, &name, term.ret)?;
                 let value = match (&term.kind, &d.val) {
-                    (TermKind::Def(Some(_)), Some(SExpr { k: SExprKind::Formula(f), .. })) => formula_text(text, f.0)?,
+                    (TermKind::Def(Some(_)), Some(SExpr { k: SExprKind::Formula(f), .. })) => {
+                        if let Some(e) = tr.effectful_antiquote(f.0) {
+                            return Err(format!("{name}: the antiquotation ,{e} of its value runs effects, which are not run here: not mapped"));
+                        }
+                        formula_text(text, f.0)?
+                    }
                     _ => return Err(format!("{name}: a def without a formula value")),
                 };
                 let head = Sx::list(
@@ -1324,7 +1340,7 @@ impl Out<'_> {
             }
             (DeclKind::Axiom, Some(DeclKey::Thm(t))) => {
                 tr.count("axiom declaration");
-                let (groups, stmt) = self.assertion(env, &name, d, text, t)?;
+                let (groups, stmt) = self.assertion(env, &name, d, text, t, tr)?;
                 let head = Sx::list(vec![Sx::atom("axiom"), Sx::atom("F"), Sx::atom(&name), Sx::list(groups)]);
                 head_line(&mut out, &head, &stmt);
             }
@@ -1332,7 +1348,7 @@ impl Out<'_> {
                 counts.theorems += 1;
                 tr.count("theorem declaration");
                 let vis = if env.thm(t).vis.contains(Modifiers::PUB) { "pub " } else { "" };
-                let (groups, stmt) = self.assertion(env, &name, d, text, t)?;
+                let (groups, stmt) = self.assertion(env, &name, d, text, t, tr)?;
                 let proof = if listed(&self.args.frozen_proof, &name) || listed(&self.args.explicit, &name) {
                     let (dummies, p) = self.proofs.0.get(&name).ok_or_else(|| format!("{name}: no MMU proof"))?;
                     let (f, n) = if listed(&self.args.frozen_proof, &name) {
@@ -1377,6 +1393,8 @@ impl Out<'_> {
 fn analyze(args: &Args, loader: &Loader, globals: &Globals) -> Res<()> {
     loop {
         let mut changed = false;
+        // (file, global) → the kinds of its defs there, in this pass
+        let mut defs: HashMap<(PathBuf, String), Vec<GKind>> = HashMap::new();
         for p in loader.order.iter().filter(|p| matches!(args.place(p), Some(Place::Own | Place::Extern(_)))) {
             let ast = &loader.files[p].ast;
             let mut constructs = BTreeMap::new();
@@ -1411,6 +1429,7 @@ fn analyze(args: &Args, loader: &Loader, globals: &Globals) -> Res<()> {
                     let Some(name) = name.filter(|n| !PORTED_DEFS.iter().any(|(d, _)| d == n)) else { continue };
                     let Some(kind) = tr.top(e, "")?.kind else { continue };
                     let key = (p.clone(), name);
+                    defs.entry(key.clone()).or_default().push(kind.clone());
                     let mut kinds = globals.kinds.borrow_mut();
                     // a global defined twice in 1 file: the join of its defs' kinds, so the loop ends:
                     // functions by their union, else Cell over Ref over Fn over Value
@@ -1433,7 +1452,19 @@ fn analyze(args: &Args, loader: &Loader, globals: &Globals) -> Res<()> {
             }
         }
         if !changed {
-            return Ok(());
+            // a call sees the joined kind wherever it is: defs of 1 global that differ are refused,
+            // but a pure function and a value (a call of data fails either way)
+            let pure = |k: &GKind| matches!(k, GKind::Value | GKind::Fn(Sig { eff: false, .. }));
+            let same = |a: &GKind, b: &GKind| match (a, b) {
+                (GKind::Fn(a), GKind::Fn(b)) => a.eff == b.eff,
+                (a, b) => a == b || (pure(a) && pure(b)),
+            };
+            let mut bad: Vec<_> = defs.iter().filter(|(_, ks)| ks.iter().any(|k| !same(k, &ks[0]))).map(|((p, n), _)| (p, n)).collect();
+            bad.sort();
+            return match bad.first() {
+                Some((p, n)) => Err(format!("{}: {n} is defined twice, as values of different kinds, not mapped", p.display())),
+                None => Ok(()),
+            };
         }
     }
 }
@@ -1503,9 +1534,12 @@ fn run() -> Res<()> {
         external: HashSet::new(),
         resolved: RefCell::default(),
         kinds: RefCell::default(),
+        variadic: HashSet::new(),
     };
     // the first definition of each global as norm_lisp writes it
     let mut first: HashMap<String, String> = HashMap::new();
+    // (file, global) → whether its last def there has a rest parameter
+    let mut mixed: HashMap<(PathBuf, String), bool> = HashMap::new();
     for p in &loader.order {
         if !matches!(args.place(p), Some(Place::Own | Place::Extern(_))) {
             continue;
@@ -1552,6 +1586,15 @@ fn run() -> Res<()> {
                 };
                 if PORTED_DEFS.iter().any(|(d, _)| *d == n) {
                     continue;
+                }
+                // apply spreads into a function of variable arity: every def of it must be one
+                let dotted = matches!(xs[1].k, SExprKind::DottedList(..));
+                let key = (p.clone(), n.clone());
+                if dotted {
+                    globals.variadic.insert(key.clone());
+                }
+                if mixed.insert(key, dotted).is_some_and(|d| d != dotted) {
+                    return Err(format!("{}: {n} is defined with and without a rest parameter, not mapped", p.display()));
                 }
                 let mut norm = String::new();
                 norm_lisp(text, e, false, &mut norm);

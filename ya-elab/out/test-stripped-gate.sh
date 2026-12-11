@@ -5,7 +5,8 @@ cd "$(dirname "$0")/../.."
 source ya-elab/proof-gate.sh
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
-lisp=our_writer rs=reference_writer
+lisp=our_writer rs=(run_reference reference_writer)
+run_reference() { "$@"; }
 our_writer() { [[ $1 == ya-elab/mmu-mmb.scm && $2 == "$s/test.mmu" && $4 == --strip ]] && printf '%s' "$ours" >"$3"; }
 reference_writer() { [[ $1 == compile && $2 == -q && $3 == -s && $4 == "$s/test.mmu" ]] && printf abc >"$5"; }
 ours=abc

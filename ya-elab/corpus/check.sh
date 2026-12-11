@@ -29,7 +29,8 @@
 # - a committed task's ya-elab/corpus/TASK.controls (controls.py): named spec edits of the joined
 #   .mm0 rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem, an
 #   audit script that accepts our MMB and rejects the MMB of each named leak (source edits) with its
-#   text, and the declarations of an older .mm0 it keeps
+#   text, the declarations of an older .mm0 it keeps, and the files its defs name run with the exit
+#   status it says
 # - with --switch SHA, once when the task is switched: every statement equal, names and dummy
 #   order too, to mm0-rs's elaboration of the task's .mm1 tree at SHA, staged as tasks.txt says there
 # A line per task, then OK when all pass
@@ -81,7 +82,8 @@ fi
 if [[ -n $test_mode ]]; then
 	bash tools/pins.sh
 	lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
-	rs=$(readlink -e tools/bin/mm0-rs)
+	# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+	rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 	c=$(readlink -e tools/bin/mm0-c)
 else
 	[[ -z $switch && -z $update ]] || { echo '--switch and --update require --test' >&2; exit 2; }
@@ -105,14 +107,32 @@ timed() {
 	"$time" -a -o "$s/T.time" -f "$label %e" "$@"
 }
 
-# judge MMU MM0: 0 when mm0-rs (or ours, mmb_command) converts MMU (exit 0) and mm0-c accepts the
-# MMB, 2 when the conversion fails, 1 when mm0-c rejects
+# sandboxed FILE: FILE run in its directory with no input or environment, writing no file (its output
+# included), with no network where unshare -rn works; exit status 124 after 10 s, 153 on a write
+isolate=()
+! unshare -rn true 2>/dev/null || isolate=(unshare -rn)
+sandboxed() {
+	(cd "$(dirname "$1")" && ulimit -f 0 && exec timeout 10 "${isolate[@]}" env -i "$1") </dev/null
+}
+
+# judge MMU MM0: 0 when the selected converter and mm0-c accept, 2 on converter failure,
+# 3 on conversion timeout, 1 on mm0-c rejection
 judge() {
-	local base=${1%.mmu} mmb
+	local base=${1%.mmu} code=0 mmb
 	rm -f -- "$base.mmb"
 	mmb_command "$1" "$base.mmb"
-	"${mmb[@]}" >"$base.rs.log" 2>&1 || return 2
+	"${mmb[@]}" >"$base.rs.log" 2>&1 || code=$?
+	((code != 124)) || return 3
+	((code == 0)) || return 2
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
+}
+
+# rs-failed TASK CODE WHAT: stop on an mm0-rs run that exited CODE
+rs-failed() {
+	if (($2 == 124)); then
+		fail "$1: mm0-rs $3 timed out (the race of DECISIONS.md?), not a verdict"
+	fi
+	fail "$1: mm0-rs $3 failed, exit $2"
 }
 
 # The copy of work/'s tracked files all tasks read: transpiled ones stage in it
@@ -262,11 +282,12 @@ for t in "${tasks[@]}"; do
 	t0=$EPOCHREALTIME
 	judge "$o/out.mmu" "$o/joined.mm0" || code=$?
 	awk -v a="$t0" -v b="$EPOCHREALTIME" 'BEGIN { printf "verdict %.2f\n", b - a }' >>"$s/T.time"
+	((code != 3)) || rs-failed "$t" 124 "converting our MMU"
 	((code == 0)) || fail "$t: verdict: judged $code" "$(cat "$o/out.rs.log" "$o/out.c.log" | tail -n 5)"
 	compare_stripped_mmb "$o/out.mmu" || fail "$t: stripped MMB differs or conversion failed"
 	# the statements against mm0-rs's: of the same tree, or of the .mm1 tree at --switch's commit
 	if [[ $mode == transpiled ]]; then
-		timed mm0-rs "$rs" compile -q "$root" "$o/rs.mmu" >/dev/null
+		timed mm0-rs "${rs[@]}" compile -q "$root" "$o/rs.mmu" >/dev/null || rs-failed "$t" $? "compiling the .mm1 tree"
 		"$lisp" ya-elab/mmu-compare.scm "$o/out.mmu" "$o/rs.mmu" "$o/names.txt" >"$o/compare.txt" ||
 			fail "$t: statements differ from mm0-rs's:" "$(grep differs "$o/compare.txt" | head -5)"
 	elif [[ -n $switch ]]; then
@@ -282,7 +303,7 @@ for t in "${tasks[@]}"; do
 		mapfile -t ext < <(externs "$tree" "${head%%/*}")
 		"$transpile" --root "$root" --own "$tree" --out "$o/old" --name t "${ext[@]}" --names "$o/names.txt" >"$o/old.log" 2>&1 ||
 			fail "$t: --switch: transpiler:" "$(tail -3 "$o/old.log")"
-		timed mm0-rs "$rs" compile -q "$root" "$o/rs.mmu" >/dev/null
+		timed mm0-rs "${rs[@]}" compile -q "$root" "$o/rs.mmu" >/dev/null || rs-failed "$t" $? "compiling the .mm1 tree at $switch"
 		"$lisp" ya-elab/mmu-compare.scm "$o/out.mmu" "$o/rs.mmu" "$o/names.txt" >"$o/compare.txt" ||
 			fail "$t: --switch: statements differ from mm0-rs's at $switch:" "$(grep differs "$o/compare.txt" | head -5)"
 		grep -qP '^statements total ([1-9]\d*) of \1 equal as mm0-c compares, \1 with the same names and dummy order too$' "$o/compare.txt" ||
@@ -292,12 +313,29 @@ for t in "${tasks[@]}"; do
 			fail "$t: --switch: declarations of ours (<) or only of mm0-rs's .mm1 tree at $switch (>):" "$(head -5 "$o/decls.diff")"
 		echo "$t: --switch $switch: $(tail -1 "$o/compare.txt")"
 	fi
-	# the counts, those of a run with no cache
+	# the files the joined .mm0's defs name (TASK.controls runs), run
+	: >"$o/runs"
+	if [[ $mode == committed && -e $d/$t.controls ]]; then
+		while read -r cd cs; do
+			[[ $cd != '!' ]] || fail "$t: $d/$t.controls unreadable"
+			x=$o/run.$cd
+			"$lisp" ya-elab/hello-extract.scm "$o/joined.mm0" --def "$cd" "$x" >/dev/null || fail "$t: run $cd: no octets in the joined .mm0"
+			chmod +x "$x"
+			code=0
+			sandboxed "$x" >"$x.stdout" 2>"$x.stderr" || code=$?
+			((code != 124)) || fail "$t: run $cd: no exit in 10 s"
+			((code != 153)) || fail "$t: run $cd: it wrote a file or its output"
+			[[ $code == "$cs" && ! -s $x.stdout && ! -s $x.stderr ]] || fail "$t: run $cd: exit $code (not $cs), or output"
+			echo "run $cd: $(stat -c %s "$x") octets, exit $cs, no output" >>"$o/runs"
+		done < <(python3 -I -B $d/controls.py runs "$d/$t.controls" || echo "! controls.py")
+	fi
+	# the counts, those of a run with no cache, and the runs
 	{
 		[[ $mode == committed ]] || cat "$o/report.txt"
 		echo "$summary" | sed 's/; [0-9]* unification steps$//' |
 			perl -pe 's/: (\d+) theorems elaborated and replay-checked, (\d+) errors, (\d+) theorems from the cache/": " . ($1 + $3) . " theorems elaborated and replay-checked, $2 errors"/e'
 		[[ $mode == committed ]] || grep '^statements ' "$o/compare.txt"
+		cat "$o/runs"
 	} >"$o/expect"
 	[[ -z $update ]] || cp "$o/expect" "$d/$t.expect"
 	diff -u "$d/$t.expect" "$o/expect" >&2 || fail "$t: counts differ from $d/$t.expect"
@@ -347,6 +385,7 @@ for t in "${tasks[@]}"; do
 			m=$((m + 1))
 		done < <(python3 -I -B $d/controls.py source "$d/$t.controls" || echo "! controls.py")
 		controls=", $n spec controls rejected by mm0-c, $m source controls by ya-elab"
+		[[ ! -s $o/runs ]] || controls+="; $(paste -sd ';' "$o/runs" | sed 's/;/; /g')"
 		# the audit: its script accepts our MMB, and rejects each leak's, elaborated as ya-elab accepts it
 		python3 -I -B $d/controls.py audit "$d/$t.controls" >"$o/audit.list" || fail "$t: $d/$t.controls unreadable"
 		mapfile -t audit <"$o/audit.list"

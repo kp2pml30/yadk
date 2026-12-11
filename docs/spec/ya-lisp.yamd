@@ -201,7 +201,8 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 			state and releases its arena on return or error. The VM frees its stores at exit; a worker frees
 			its job's stores when the job ends. There are no finalizers. Each store holds at most #code{2^30 - 1}
 			terms. A term from another store or removed by rollback is rejected even if its index exists: creations
-			and truncating rollbacks share 1 epoch counter per VM, and the #code{2^18}th is refused. #code{reference-store}
+			and truncating rollbacks share 1 epoch counter per VM, and the #code{2^18}th is refused. A worker starts
+			with a fresh counter for each job. #code{reference-store}
 			of #code{(ya store reference)} is the same constructor and operations in plain #code{ya-lisp}, slower,
 			with GC-managed contents; it cannot tell an old state from the current one
 		#item

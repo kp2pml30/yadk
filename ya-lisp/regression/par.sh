@@ -60,6 +60,7 @@ check() {
 }
 
 check "$(realpath "$1")"
+expect "$(realpath "$1")" 1 store-budget 0 ''
 expect "$(realpath "$1")" 8 big 0 '(0 1 2 3)'
 for san in address thread; do
 	cc -std=c23 -O1 -g -fsanitize=$san -DYA_IMAGE='"../fasl/init.fasl"' -o "$out/vm-$san" c/*.c

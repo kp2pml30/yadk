@@ -15,7 +15,7 @@ proof_options() {
 # with YA_MMB=ours ya-elab/mmu-mmb.scm ($lisp)
 mmb_command() {
 	case ${YA_MMB:-mm0-rs} in
-	mm0-rs) mmb=("$rs" compile -q "$1" "$2") ;;
+	mm0-rs) mmb=("${rs[@]}" compile -q "$1" "$2") ;;
 	ours) mmb=("$lisp" ya-elab/mmu-mmb.scm "$1" "$2") ;;
 	*) echo "YA_MMB is mm0-rs or ours, not $YA_MMB" >&2; exit 2 ;;
 	esac
@@ -34,7 +34,7 @@ compare_stripped_mmb() (
 	dir=$(mktemp -d) || return 1
 	trap 'rm -rf -- "$dir"' EXIT
 	"$lisp" ya-elab/mmu-mmb.scm "$1" "$dir/ours.mmb" --strip &&
-		"$rs" compile -q -s "$1" "$dir/reference.mmb" &&
+		"${rs[@]}" compile -q -s "$1" "$dir/reference.mmb" &&
 		cmp "$dir/ours.mmb" "$dir/reference.mmb"
 )
 
