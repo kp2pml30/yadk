@@ -103,6 +103,7 @@
                 diffutils
                 findutils
                 gawk
+                gitMinimal
                 gnused
                 python3
               ]);

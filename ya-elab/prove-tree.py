@@ -17,6 +17,25 @@ def stage(proof, model, tmp, runtime, cache=''):
 		rb'^\(define-library ', proof.read_bytes(), re.MULTILINE
 	)
 	source = work if unit else proof.parent
+	project = next(
+		(p for p in (source, *source.parents) if (p / '.git').exists()), source
+	)
+	tracked = None
+	if (
+		(project / '.git').exists()
+		and (project / 'ya-elab').is_dir()
+		and (project / 'work').is_dir()
+	):
+		files = subprocess.check_output(
+			['git', '-C', project, 'ls-files', '-z', '--', '*.scm']
+		)
+		tracked = set(os.fsdecode(files).split('\0'))
+
+	def require_tracked(path):
+		if tracked is not None and str(path.relative_to(project)) not in tracked:
+			raise ValueError(f'{path}: not tracked; add the proof library to the Git index')
+
+	require_tracked(proof)
 	root = tmp / 'tree' / source.relative_to('/')
 	root.mkdir(parents=True)
 	roots = [source]
@@ -49,6 +68,7 @@ def stage(proof, model, tmp, runtime, cache=''):
 		if len(roots) == 2 and all((base / rel.parts[0]).exists() for base in roots):
 			raise ValueError(f'library namespace collision: {rel.parts[0]} in {roots}')
 		if candidates:
+			require_tracked(candidates[0])
 			target = root / rel
 			target.parent.mkdir(parents=True, exist_ok=True)
 			shutil.copyfile(candidates[0], target)
@@ -80,9 +100,6 @@ def stage(proof, model, tmp, runtime, cache=''):
 			elif dest.is_dir() and child.is_dir():
 				overlay(child, dest)
 
-	project = next(
-		(p for p in (source, *source.parents) if (p / '.git').exists()), source
-	)
 	base = Path(os.path.commonpath((project, model.parent)))
 	if base == Path('/'):
 		base = project

@@ -1,6 +1,7 @@
 import contextlib
 import importlib.util
 import io
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -52,6 +53,32 @@ class StagingTest(unittest.TestCase):
 		self.proof.write_text('(import (app a))\n')
 		with self.assertRaisesRegex(ValueError, 'collision'):
 			self.stage()
+
+	def test_untracked_import(self):
+		# Read the real index for the fixture's tracking policy; never modify it
+		gitdir = subprocess.check_output(
+			['git', '-C', ELAB, 'rev-parse', '--absolute-git-dir'], text=True
+		).strip()
+		(self.base / '.git').write_text(f'gitdir: {gitdir}\n')
+		self.proof = self.source / 'r111-model.scm'
+		self.proof.write_text('(import (prefix (R1.1.1 model) model:))\n')
+		(self.work / 'R1.1.1').mkdir()
+		(self.work / 'R1.1.1/model.scm').write_text(
+			'(define-library (R1.1.1 model) (import (R1.1.1 local)) (export))\n'
+		)
+		(self.work / 'R1.1.1/local.scm').write_text(
+			'(define-library (R1.1.1 local) (export))\n'
+		)
+		with self.assertRaisesRegex(ValueError, 'local.scm.*not tracked'):
+			self.stage()
+		check = subprocess.run(
+			['bash', ELAB / 'libraries.sh', self.work, self.tmp, '--root', 'R1.1.1/model'],
+			capture_output=True,
+			text=True,
+			check=False,
+		)
+		self.assertNotEqual(check.returncode, 0)
+		self.assertIn('not tracked', check.stderr)
 
 	def test_runtime_only(self):
 		(self.source / 'core').mkdir()
