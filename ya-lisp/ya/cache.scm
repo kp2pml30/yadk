@@ -1,7 +1,7 @@
 (define-library (ya cache)
-   (export make-cache make-cached cache-key cache-lookup cache-store)
+   (export make-cache make-cached cache-key cache-lookup cache-store cache-sweep)
    (import (owl core) (owl list) (owl math) (owl string) (owl function)
-           (only (owl syscall) error) (ya sys) (ya hash) (ya fasl))
+           (only (owl list-extra) length) (only (owl io) sweep-cache getenv) (only (owl syscall) error) (ya sys) (ya hash) (ya fasl))
    (begin
       (define (make-cache fs dir)
          (if (and (fs? fs) (string? dir)) (cons fs dir)
@@ -29,6 +29,13 @@
 
       (define (cache-store cache key value)
          (write-file-atomic (car cache) (string-append (cdr cache) "/" key) (fasl-encode value)))
+
+      (define (cache-sweep cache namespaces limit-env)
+         (if (not (fs? (car cache))) (error "cache-sweep: no fs" cache)
+            (let ((xs (string->list (or (getenv limit-env) ""))))
+               (sweep-cache (cdr cache) namespaces
+                  (if (and (pair? xs) (< (length xs) 9) (every (lambda (x) (and (<= 48 x) (<= x 57))) xs))
+                     (fold (lambda (n x) (+ (* n 10) (- x 48))) 0 xs) 4096)))))
 
       (define (make-cached cache prefix version f)
          (let ((miss (list 'miss)))

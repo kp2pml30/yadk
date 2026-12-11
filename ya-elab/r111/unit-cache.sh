@@ -25,6 +25,15 @@ printf '\n' >>"$s/t/a.scm"
 grep -Fx 'cache: 1 hits, 2 misses' "$s/edit.log"
 grep -Eq '^cache-unit c [^ ]+ hit$' "$s/edit.log"
 cmp "$s/cold.mmu" "$s/edit.mmu"
+root=$s/cache/elab/unit/00/00
+mkdir -p "$root"
+old=$root/$(printf '%048d' 0)
+truncate -s 2M "$old"
+touch -d '2 days ago' "$old" "$root/.tmp.123456789abcdef0"
+touch "$root/.tmp.0123456789abcdef"
+YA_ELAB_CACHE_MIB=1 "$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/swept.mmu" >"$s/sweep.log"
+[[ ! -e $old && ! -e $root/.tmp.123456789abcdef0 && -e $root/.tmp.0123456789abcdef ]] || { echo 'cache sweep did not respect size and temp age' >&2; exit 1; }
+cmp "$s/swept.mmu" "$s/cold.mmu"
 # A library may construct F as plain data without importing the elaborator.
 mkdir -p "$s/source/core" "$s/source/t"
 cp "$PWD"/ya-elab/core/*.scm "$s/source/core/"

@@ -25,7 +25,7 @@
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
 		(core error) (core context) (core conv) (core tactic) (core replay) (core mm1) (core text) (out mmu)
-		(only (ya sys) sys-export-keys) (only (ya cache) make-cache cache-lookup cache-store) (core cache)
+		(only (ya sys) sys-export-keys) (only (ya cache) make-cache cache-lookup cache-store cache-sweep) (core cache)
 		(only (ya fasl) fasl-encode fasl-decode-or) (only (ya hash) blake3 hash32 image-hash) (only (ya par) par-dag par-jobs))
 	(export
 		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen generate
@@ -1331,4 +1331,6 @@
 										(put 'mm0-decls
 											(fold (λ (ff d) (if (and (logical? d) (decl-name d)) (put ff (decl-name d) d) ff)) empty flat))
 										(put 'lines (form-lines text)))))
-							(if (opt run 'variants) (check-variants sys f run) (check-file sys f run)))))))))
+							(let ((status (if (opt run 'variants) (check-variants sys f run) (check-file sys f run))))
+								(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("mm0")) "YA_ELAB_CACHE_MIB"))
+								status))))))))
