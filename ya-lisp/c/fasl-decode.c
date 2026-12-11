@@ -1,49 +1,37 @@
 #include "fasl.h"
 #include "hash.h"
 #include "blake3/blake3.h"
+#include "vm.h"
 #include <stdlib.h>
 #include <string.h>
 
 enum { SYMBOL = 4, RECORD = 5, DISPATCH = 21, WIDE = 22, NEG = 32,
    BIG = 40, NBIG, RAT, COMPLEX, MAP = 64, EXTERN };
 
-struct node {
+struct fasl_node {
    size_t pos; /* payload in the copied stream */
    word value; /* magnitude/length while checking, an extern's table << 32 | number, heap value while building */
    uint len;
    byte type, needed;
 };
 
-/* The plan crosses ROOM, not a single pointer into the Lisp heap does. */
-static struct {
-   byte *data;
-   size_t size, pos, count, cap;
-   struct node *nodes;
-   word root;
-   int valid;
-   int externs; /* a stream of fasl-encode-with: kind 4, procedures, the tables' shape, a BLAKE3 */
-   byte shape[HASH_BYTES]; /* of the encoder's tables; another shape numbers other objects */
-   word *tables; /* the decoding tables, while building */
-   size_t ntables;
-} plan;
-
-static void clear(void) {
-   free(plan.data);
-   free(plan.nodes);
-   free(plan.tables);
-   memset(&plan, 0, sizeof plan);
+static void clear(struct fasl_plan *plan) {
+   free(plan->data);
+   free(plan->nodes);
+   free(plan->tables);
+   memset(plan, 0, sizeof *plan);
 }
 
 /* the stream without its trailing hash, if that is the hash of the rest */
-static int verified(void) {
+static int verified(struct fasl_plan *plan) {
    byte hash[HASH_BYTES];
    blake3_hasher h;
-   if (plan.size <= HASH_BYTES) return 0;
-   plan.size -= HASH_BYTES;
+   if (plan->size <= HASH_BYTES) return 0;
+   plan->size -= HASH_BYTES;
    blake3_hasher_init(&h);
-   blake3_hasher_update(&h, plan.data, plan.size);
+   blake3_hasher_update(&h, plan->data, plan->size);
    blake3_hasher_finalize(&h, hash, HASH_BYTES);
-   return !memcmp(hash, plan.data + plan.size, HASH_BYTES);
+   return !memcmp(hash, plan->data + plan->size, HASH_BYTES);
 }
 
 static void *grow(void *p, size_t *cap, size_t width) {
@@ -54,33 +42,33 @@ static void *grow(void *p, size_t *cap, size_t width) {
    return p;
 }
 
-static int flatten(word chunks) {
+static int flatten(struct fasl_plan *plan, word chunks) {
    word p, x;
    size_t at = 0;
    for (p = chunks; pairp(p); p = G(p, 2)) {
       x = G(p, 1);
       if (immediatep(x) || !rawp(V(x)) || !is_type(V(x), TBVEC)) return 0;
       size_t n = payl_len(V(x));
-      if (n > SIZE_MAX - plan.size) return 0;
-      plan.size += n;
+      if (n > SIZE_MAX - plan->size) return 0;
+      plan->size += n;
    }
-   if (p != INULL || !plan.size || !(plan.data = malloc(plan.size))) return 0;
+   if (p != INULL || !plan->size || !(plan->data = malloc(plan->size))) return 0;
    for (p = chunks; pairp(p); p = G(p, 2)) {
       x = G(p, 1);
       size_t n = payl_len(V(x));
-      memcpy(plan.data + at, (byte *)x + W, n);
+      memcpy(plan->data + at, (byte *)x + W, n);
       at += n;
    }
    return 1;
 }
 
-static int getbyte(void) {
-   return plan.pos < plan.size ? plan.data[plan.pos++] : -1;
+static int getbyte(struct fasl_plan *plan) {
+   return plan->pos < plan->size ? plan->data[plan->pos++] : -1;
 }
 
-static int natural(int b, word *out) {
+static int natural(struct fasl_plan *plan, int b, word *out) {
    word n = 0;
-   for (; b >= 0; b = getbyte()) {
+   for (; b >= 0; b = getbyte(plan)) {
       if (n > UINTPTR_MAX >> 7) break;
       n = (n << 7) | (b & 127);
       if (b < 128) {
@@ -91,43 +79,43 @@ static int natural(int b, word *out) {
    return 0;
 }
 
-static word immediate(void) {
-   int t = getbyte();
+static word immediate(struct fasl_plan *plan) {
+   int t = getbyte(plan);
    word n;
-   if (!natural(getbyte(), &n) || n > FMAX) return 0;
+   if (!natural(plan, getbyte(plan), &n) || n > FMAX) return 0;
    if (t == TNUM || (t == NEG && n) || (t == TCONST && (n <= 2 || n == 4)))
       return make_immediate(n, t);
-   if (plan.externs && t > 0 && t < 64 && t != NEG && t != TUSER && t != TPORT)
+   if (plan->externs && t > 0 && t < 64 && t != NEG && t != TUSER && t != TPORT)
       return make_immediate(n, t);
    return 0;
 }
 
 /* Internal references are (index + 1) << 2, so zero denotes failure. */
-static word field(size_t i) {
-   int b = getbyte();
+static word field(struct fasl_plan *plan, size_t i) {
+   int b = getbyte(plan);
    word d;
-   if (!b) return immediate();
-   if (!natural(b, &d) || !d || d > i) return 0;
+   if (!b) return immediate(plan);
+   if (!natural(plan, b, &d) || !d || d > i) return 0;
    return (i - d + 1) << 2;
 }
 
-static struct node *node(word f) {
-   return &plan.nodes[(f >> 2) - 1];
+static struct fasl_node *node(struct fasl_plan *plan, word f) {
+   return &plan->nodes[(f >> 2) - 1];
 }
 
-static uint type(word f) {
-   return immediatep(f) ? (f >> TPOS) & 63 : node(f)->type;
+static uint type(struct fasl_plan *plan, word f) {
+   return immediatep(f) ? (f >> TPOS) & 63 : node(plan, f)->type;
 }
 
 static int stringtype(uint t) { return t == TSTRING || t == WIDE || t == DISPATCH; }
 static int integer(uint t) { return t == TNUM || t == NEG || t == BIG || t == NBIG; }
 static int raw(uint t) { return t == TSTRING || t == TBVEC || t == TBYTECODE; }
 
-static int shape(int kind, int t, word n) {
+static int shape(struct fasl_plan *plan, int kind, int t, word n) {
    /* bytecode from the cache is trusted, as procedures can come only from there */
-   if (kind == 2) return raw(t) && (t != TBYTECODE || plan.externs) && n <= MAXPAYL;
+   if (kind == 2) return raw(t) && (t != TBYTECODE || plan->externs) && n <= MAXPAYL;
    if (kind != 1 || n >= MAXOBJ) return 0;
-   if (plan.externs && t != TFFB && t != TFFR && !raw(t) && t >= 0 && t < 64)
+   if (plan->externs && t != TFFB && t != TFFR && !raw(t) && t >= 0 && t < 64)
       switch (t) {
       case SYMBOL: case DISPATCH: case WIDE: case BIG: case NBIG: case RAT: case COMPLEX: break;
       default: return 1;
@@ -142,27 +130,27 @@ static int shape(int kind, int t, word n) {
    }
 }
 
-static int check(size_t i, struct node *ob) {
+static int check(struct fasl_plan *plan, size_t i, struct fasl_node *ob) {
    uint t = ob->type;
    word length = 0, first = 0;
    if (raw(t)) {
-      if (ob->len > plan.size - plan.pos) return 0;
-      plan.pos += ob->len;
+      if (ob->len > plan->size - plan->pos) return 0;
+      plan->pos += ob->len;
       ob->value = ob->len;
       return 1;
    }
    for (uint k = 0; k < ob->len; k++) {
-      word f = field(i);
+      word f = field(plan, i);
       if (!f) return 0;
-      uint ft = type(f);
+      uint ft = type(plan, f);
       if (!k) first = f;
       switch (t) {
       case RECORD:
-         if (!k && ft != SYMBOL && !plan.externs) return 0;
+         if (!k && ft != SYMBOL && !plan->externs) return 0;
          break;
       case SYMBOL:
          if (!stringtype(ft)) return 0;
-         node(f)->needed = 1;
+         node(plan, f)->needed = 1;
          break;
       case WIDE:
          /* owl/unicode's encode-point handles unsigned 21-bit runes. */
@@ -173,8 +161,8 @@ static int check(size_t i, struct node *ob) {
          if (!k) {
             if (ft != TNUM && ft != BIG) return 0;
          } else {
-            if (!stringtype(ft) || node(f)->value >= UINTPTR_MAX - length) return 0;
-            length += node(f)->value;
+            if (!stringtype(ft) || node(plan, f)->value >= UINTPTR_MAX - length) return 0;
+            length += node(plan, f)->value;
          }
          break;
       case BIG: case NBIG:
@@ -185,7 +173,7 @@ static int check(size_t i, struct node *ob) {
                ob->value = immval(first);
             } else {
                if (ft != BIG) return 0;
-               word hi = node(f)->value;
+               word hi = node(plan, f)->value;
                ob->value = hi > UINTPTR_MAX >> FBITS ? UINTPTR_MAX : hi << FBITS | immval(first);
             }
          }
@@ -200,61 +188,62 @@ static int check(size_t i, struct node *ob) {
    }
    if (t == DISPATCH) {
       ob->value = length;
-      return length == (immediatep(first) ? immval(first) : node(first)->value);
+      return length == (immediatep(first) ? immval(first) : node(plan, first)->value);
    }
    return 1;
 }
 
-static int parse(word chunks) {
-   if (!flatten(chunks) || (plan.externs && !verified())) return 0;
+static int parse(struct fasl_plan *plan, word chunks) {
+   if (!flatten(plan, chunks) || (plan->externs && !verified(plan))) return 0;
    for (;;) {
-      int kind = getbyte();
+      int kind = getbyte(plan);
       if (!kind) {
-         if (!plan.count && !(plan.root = immediate())) return 0;
-         if (plan.externs) {
-            if (plan.size - plan.pos != HASH_BYTES) return 0;
-            memcpy(plan.shape, plan.data + plan.pos, HASH_BYTES);
-            plan.pos += HASH_BYTES;
+         if (!plan->count && !(plan->root = immediate(plan))) return 0;
+         if (plan->externs) {
+            if (plan->size - plan->pos != HASH_BYTES) return 0;
+            memcpy(plan->shape, plan->data + plan->pos, HASH_BYTES);
+            plan->pos += HASH_BYTES;
          }
-         return plan.pos == plan.size;
+         return plan->pos == plan->size;
       }
       int t;
       word len;
       word ext = 0;
       if (kind == 3) {
          t = MAP;
-         if (!natural(getbyte(), &len) || !len || len > UINT32_MAX / 2 || len > (plan.size - plan.pos) / 2) return 0;
+         if (!natural(plan, getbyte(plan), &len) || !len || len > UINT32_MAX / 2 || len > (plan->size - plan->pos) / 2) return 0;
          len *= 2;
-      } else if (kind == 4 && plan.externs) {
+      } else if (kind == 4 && plan->externs) {
          word table;
          t = EXTERN;
          len = 0;
-         if (!natural(getbyte(), &table) || table > UINT32_MAX || !natural(getbyte(), &ext) || ext > UINT32_MAX)
+         if (!natural(plan, getbyte(plan), &table) || table > UINT32_MAX || !natural(plan, getbyte(plan), &ext) || ext > UINT32_MAX)
             return 0;
          ext |= table << 32;
       } else {
-         t = getbyte();
-         if (!natural(getbyte(), &len) || !shape(kind, t, len)) return 0;
+         t = getbyte(plan);
+         if (!natural(plan, getbyte(plan), &len) || !shape(plan, kind, t, len)) return 0;
       }
-      if (plan.count == plan.cap) {
-         struct node *p = grow(plan.nodes, &plan.cap, sizeof *p);
+      if (plan->count == plan->cap) {
+         struct fasl_node *p = grow(plan->nodes, &plan->cap, sizeof *p);
          if (!p) return 0;
-         plan.nodes = p;
+         plan->nodes = p;
       }
-      size_t i = plan.count++;
-      struct node *ob = &plan.nodes[i];
-      *ob = (struct node){ .pos = plan.pos, .len = len, .type = t, .value = ext };
-      if (!check(i, ob)) return 0;
+      size_t i = plan->count++;
+      struct fasl_node *ob = &plan->nodes[i];
+      *ob = (struct fasl_node){ .pos = plan->pos, .len = len, .type = t, .value = ext };
+      if (!check(plan, i, ob)) return 0;
    }
 }
 
 static word prepare(const word *args, int names, int externs) {
+   struct fasl_plan *plan = &cur_vm->dec;
    word room = 0, syms = args[1];
-   clear();
-   plan.externs = externs;
-   if (!parse(args[0])) goto bad;
-   for (size_t i = plan.count; i--;) {
-      struct node *ob = &plan.nodes[i];
+   clear(plan);
+   plan->externs = externs;
+   if (!parse(plan, args[0])) goto bad;
+   for (size_t i = plan->count; i--;) {
+      struct fasl_node *ob = &plan->nodes[i];
       if (ob->type == EXTERN) {
       } else if (ob->type == SYMBOL) {
          if (names) room += 3;
@@ -268,20 +257,20 @@ static word prepare(const word *args, int names, int externs) {
          if (ob->type == MAP) room += (word)(ob->len / 2) * 5;
          else room += 1 + (raw(ob->type) ? (ob->len + W - 1) / W : ob->len);
          if (names && !raw(ob->type)) {
-            plan.pos = ob->pos;
+            plan->pos = ob->pos;
             for (uint k = 0; k < ob->len; k++) {
-               word f = field(i);
-               if (!immediatep(f)) node(f)->needed = 1;
+               word f = field(plan, i);
+               if (!immediatep(f)) node(plan, f)->needed = 1;
             }
          }
       }
       if (room > INTPTR_MAX / W) goto bad;
    }
    if (!names && syms != INULL) goto bad;
-   plan.valid = 1;
+   plan->valid = 1;
    return room;
 bad:
-   clear();
+   clear(plan);
    return 0;
 }
 
@@ -343,11 +332,11 @@ int fasl_string_order(word a, word b, int *order) {
    return ok;
 }
 
-int fasl_string_runes(word s, void (*f)(word)) {
+int fasl_string_runes(word s, void (*f)(void *, word), void *ctx) {
    struct iter it = {0};
    int c = -2;
    if (push(&it, s))
-      while ((c = rune(&it)) >= 0) f(c);
+      while ((c = rune(&it)) >= 0) f(ctx, c);
    free(it.stack);
    return c == -1;
 }
@@ -370,17 +359,17 @@ static word tree(const struct entry *a, size_t n, unsigned red_level) {
    return (word)p;
 }
 
-static word value(size_t i) {
-   word f = field(i);
-   return immediatep(f) ? f : node(f)->value;
+static word value(struct fasl_plan *plan, size_t i) {
+   word f = field(plan, i);
+   return immediatep(f) ? f : node(plan, f)->value;
 }
 
-static word build_map(size_t i, size_t n) {
+static word build_map(struct fasl_plan *plan, size_t i, size_t n) {
    struct entry *a = malloc(n * sizeof *a);
    if (!a) return 0;
    for (size_t k = 0; k < n; k++) {
-      a[k].key = value(i);
-      a[k].value = value(i);
+      a[k].key = value(plan, i);
+      a[k].value = value(plan, i);
    }
    qsort(a, n, sizeof *a, compare_keys);
    word map = 0;
@@ -395,77 +384,78 @@ done:
 }
 
 static word build(const word *args, int names) {
-   word result = names ? INULL : plan.root, syms = args[1];
-   if (!plan.valid) return ext_fail("invalid fasl", args[0]);
-   if (!names && plan.externs) {
+   struct fasl_plan *plan = &cur_vm->dec;
+   word result = names ? INULL : plan->root, syms = args[1];
+   if (!plan->valid) return ext_fail("invalid fasl", args[0]);
+   if (!names && plan->externs) {
       byte shape[HASH_BYTES];
       size_t n = 0;
       for (word p = args[2]; pairp(p); p = G(p, 2)) n++;
-      if (!(plan.tables = malloc((n ? n : 1) * sizeof *plan.tables))) {
-         clear();
+      if (!(plan->tables = malloc((n ? n : 1) * sizeof *plan->tables))) {
+         clear(plan);
          return ext_fail("out of memory", args[2]);
       }
       blake3_hasher h;
       blake3_hasher_init(&h);
       for (word p = args[2]; pairp(p); p = G(p, 2)) {
          if (!fasl_table(G(p, 1))) {
-            clear();
+            clear(plan);
             return ext_fail("not an extern table", G(p, 1));
          }
-         plan.tables[plan.ntables++] = G(p, 1);
+         plan->tables[plan->ntables++] = G(p, 1);
          blake3_hasher_update(&h, (byte *)G(G(p, 1), 1) + W, HASH_BYTES);
       }
       blake3_hasher_finalize(&h, shape, HASH_BYTES);
-      if (memcmp(shape, plan.shape, HASH_BYTES)) {
-         clear();
+      if (memcmp(shape, plan->shape, HASH_BYTES)) {
+         clear(plan);
          return ext_fail("fasl externs not those encoded", args[2]);
       }
    }
-   for (size_t i = 0; i < plan.count; i++) {
-      struct node *ob = &plan.nodes[i];
-      plan.pos = ob->pos;
+   for (size_t i = 0; i < plan->count; i++) {
+      struct fasl_node *ob = &plan->nodes[i];
+      plan->pos = ob->pos;
       if (ob->type == EXTERN) {
          if (names) continue;
          word t = ob->value >> 32, k = ob->value & UINT32_MAX;
-         if (t >= plan.ntables || k + 3 >= objsize(V(plan.tables[t]))) {
-            clear();
+         if (t >= plan->ntables || k + 3 >= objsize(V(plan->tables[t]))) {
+            clear(plan);
             return ext_fail("fasl extern out of range", args[0]);
          }
-         ob->value = G(plan.tables[t], k + 3);
+         ob->value = G(plan->tables[t], k + 3);
       } else if (ob->type == SYMBOL) {
-         word name = node(field(i))->value;
+         word name = node(plan, field(plan, i))->value;
          if (names) ob->value = name;
          else {
             ob->value = G(syms, 1);
             int order;
             if (!fasl_string_order(name, G(ob->value, 1), &order) || order) {
-               clear();
+               clear(plan);
                return ext_fail("fasl symbol name mismatch", args[1]);
             }
             syms = G(syms, 2);
          }
       } else if (!names || ob->needed) {
          if (ob->type == MAP) {
-            if (!(ob->value = build_map(i, ob->len / 2))) {
-               clear();
+            if (!(ob->value = build_map(plan, i, ob->len / 2))) {
+               clear(plan);
                return ext_fail("invalid fasl map", args[0]);
             }
          } else if (raw(ob->type)) {
             ob->value = ext_raw(ob->type, ob->len);
-            memcpy((byte *)ob->value + W, plan.data + ob->pos, ob->len);
+            memcpy((byte *)ob->value + W, plan->data + ob->pos, ob->len);
          } else {
             word *p = ext_alloc(ob->len + 1);
             *p = make_header(ob->len + 1, ob->type);
-            for (uint k = 1; k <= ob->len; k++) p[k] = value(i);
+            for (uint k = 1; k <= ob->len; k++) p[k] = value(plan, i);
             ob->value = (word)p;
          }
       }
    }
    if (names) {
-      for (size_t i = plan.count; i--;)
-         if (plan.nodes[i].type == SYMBOL) result = ext_cons(plan.nodes[i].value, result);
-   } else if (plan.count) result = plan.nodes[plan.count - 1].value;
-   clear();
+      for (size_t i = plan->count; i--;)
+         if (plan->nodes[i].type == SYMBOL) result = ext_cons(plan->nodes[i].value, result);
+   } else if (plan->count) result = plan->nodes[plan->count - 1].value;
+   clear(plan);
    return result;
 }
 
