@@ -87,6 +87,21 @@ if "$lisp" jobs.scm >/dev/null 2>&1; then fail 'library construction observed sc
 printf '(import (owl toplevel) (ya par))\n(define (main sys) (if (= 4 (par-jobs sys)) 0 1))\n' >jobs.scm
 YA_LISP_JOBS=4 "$lisp" jobs.scm || fail 'main cannot observe scheduler width'
 
+# Image exports are filtered before a user library is built (also under --preload).
+printf '(import (t probe))\n(define (main sys) 0)\n' >probe.scm
+for route in ext getenv; do
+	case $route in
+	ext) imports='(owl core)'; expr='(let loop ((i 1)) (if (equal? (car (ext 0 i #f #f)) "par-jobs") (ext i #f #f #f) (loop (+ i 1))))'; why="What is 'ext'" ;;
+	getenv) imports='(only (owl io) getenv)'; expr='(getenv "YA_LISP_JOBS")'; why='library (owl io)' ;;
+	esac
+	printf '(define-library (t probe) (import (owl toplevel) %s) (export F) (begin (define F %s)))\n' "$imports" "$expr" >t/probe.scm
+	for mode in run preload; do
+		args=(probe.scm); [[ $mode == run ]] || args=(--preload probe.scm -o probe.fasl)
+		if "$lisp" "${args[@]}" >probe.log 2>&1; then fail "$mode: $route exposed scheduler width"; fi
+		grep -Fq "$why" probe.log || fail "$mode: unexpected $route diagnostic" "$(<probe.log)"
+	done
+done
+
 # c changes: c, b and a miss, d does not; only c's head is new
 before=$(blobs cache)
 printf '\n' >>t/c.scm
