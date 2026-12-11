@@ -94,7 +94,8 @@ entry() { awk -v id="$3" '$1 == id { print $2 }' "$1/new.$2/keys"; }
 
 # Elaboration: every declaration proved, every public one the .mm0's
 tree "$s/main"
-echo "libraries: $(find "$s/main" -name '*.scm' -path '*/R*' | wc -l) committed files of $(paste -sd' ' "$s/main/dirs")"
+mapfile -t dirs <"$s/main/dirs"
+echo "libraries: $(cd "$s/main" && find "${dirs[@]}" -name '*.scm' | wc -l) committed files of ${dirs[*]}"
 TL="ya-elab: r111-model.scm --out${CACHE:+ on the cache}" elaborate "$s/main" main || fail "elaboration:" "$(tail -5 "$s/main/main.out")"
 grep "theorems elaborated" "$s/main/main.out" | sed "s|^$s/main/||" | cut -c1-200
 [[ -z $CACHE ]] || cat "$s/main/main.cache"
