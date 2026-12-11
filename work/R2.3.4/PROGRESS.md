@@ -6,7 +6,7 @@ Brief: `.local/roadmap/tasks/R2.3.4.md` (+ `M-hello-common.md` rules 1-8). Start
 Compile with `taskset -c 0` (mm0-rs import race), fail on any panic.
 Source: the committed `.scm` files, transpiled once from the `.mm1` at `2e9842bb916d` (the `.mm1` are deleted); the
 files R2.3.3 has up to import paths, with the same imports, are its, `lib/` and the other `stage/` files those of the
-base and R1.1.1 (`canon.txt`). Gate: the corpus gate (task R2.3.4), with the spec controls of the old `controls.py`
+base and R1.1.1 (`canon.txt`). Gate: `ya-elab/corpus/check.sh --test R2.3.4`, with the spec controls of the old `controls.py`
 in `ya-elab/corpus/R2.3.4.controls`.
 
 ## Design (frozen interface)
