@@ -21,7 +21,7 @@ s=$absolute
 python3 "$runtime/prove-input.py" "$proof" "$model" "$s" "$runtime" "$cache" >"$s/layout"
 mapfile -d '' -t layout <"$s/layout"
 lisp=$(command -v ya-elab)
-roots=(-I "$runtime")
+roots=(-I "$libraries")
 for dir in "${layout[@]:2}"; do roots+=(-I "$dir"); done
 opts=()
 [[ -z $cache ]] || opts=(--cache "$cache")

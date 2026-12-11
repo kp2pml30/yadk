@@ -121,8 +121,16 @@
                     ./ya-elab/prove-input.py
                   ];
                 };
+                libraries = lib.fileset.toSource {
+                  root = ./ya-elab;
+                  fileset = lib.fileset.unions [
+                    ./ya-elab/core
+                    ./ya-elab/mm0
+                    ./ya-elab/out
+                  ];
+                };
               in
-              "runtime=${support}/ya-elab\n" + builtins.readFile ./ya-elab/prove.sh;
+              "runtime=${support}/ya-elab\nlibraries=${libraries}\n" + builtins.readFile ./ya-elab/prove.sh;
           };
 
           mm0-c = pkgs.stdenv.mkDerivation {
