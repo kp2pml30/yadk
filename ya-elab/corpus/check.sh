@@ -27,7 +27,7 @@
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
 # - a committed task's ya-elab/corpus/TASK.controls (controls.py): named spec edits of the joined
 #   .mm0 rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem, an
-#   audit script that accepts our MMB and rejects the MMB of each named leak (source edits)
+#   audit script that accepts our MMB and rejects the MMB of each named leak (source edits) with its text
 # - with --switch SHA, once when the task is switched: every statement equal, names and dummy
 #   order too, to mm0-rs's elaboration of the task's .mm1 tree at SHA, staged as tasks.txt says there
 # A line per task, then OK when all pass
@@ -339,8 +339,8 @@ for t in "${tasks[@]}"; do
 				"$rs" compile -q "$ct/out.mmu" "$ct/out.mmb" >"$ct/rs.log" 2>&1 || fail "$t: leak $cn: mm0-rs:" "$(tail -3 "$ct/rs.log")"
 				code=0
 				python3 -I -B "$script" "$ct/out.mmb" >"$ct/audit.out" 2>"$ct/audit.err" || code=$?
-				[[ $code == 1 ]] && grep -qw -- "$cc" "$ct/audit.err" ||
-					fail "$t: leak $cn: audit exit $code, $cc not named" "$(tail -3 "$ct/audit.err")"
+				[[ $code == 1 ]] && grep -qF -- "$cc" "$ct/audit.err" ||
+					fail "$t: leak $cn: audit exit $code, no '$cc' on its stderr" "$(tail -3 "$ct/audit.err")"
 			done
 			controls+=", $((${#audit[@]} - 1)) leak controls rejected by ${audit[0]}, which accepts our MMB"
 		fi
