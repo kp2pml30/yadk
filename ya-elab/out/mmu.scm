@@ -14,9 +14,9 @@
 # mm0-rs does. The interface printer makes the .mm0 statement of a declaration without notations
 
 (define-library (out mmu)
-	(import (owl toplevel) (owl unicode) (mm0 lex) (mm0 env))
+	(import (owl toplevel) (owl unicode) (only (owl bytevector) bytevector-max-length) (mm0 lex) (mm0 env))
 	(export
-		mmu-read mmu-read-chunks item-kind item-name item-vis item-decl item-proof item-proof-sexps
+		mmu-read mmu-read-chunks item-kind item-name item-vis item-decl item-proof item-proof-chunks item-proof-sexps
 		decl-mmu theorem-mmu proof-mmu chars-bytes item-chunks decl-end decl-mm0 text-bytes
 		decl-shape logical? shape-match? items-against-mm0)
 	(begin
@@ -35,58 +35,100 @@
 
 		(define (ident-byte? c) (and (> c 32) (< c 127) (not (eq? c 40)) (not (eq? c 41))))
 
-		# The tokens of bytes up to n of bv. lex-ident and lex-sexp give (values X NEXT atoms), NEXT past
-		# the blanks after X; fail takes a position and a message and does not return
-		(define (lex-at bv n i) (if (< i n) (bytevector-u8-ref bv i) -1))
+		# A cursor is (absolute position . remaining pages), each page (absolute start . bytes).
+		# Scans use plain bytevector indices within a page; no growing carry or lookup by page number
+		(define (page-end pg) (+ (car pg) (bytevector-length (cdr pg))))
 
-		(define (lex-line-end bv n i) (if (or (= i n) (eq? (lex-at bv n i) 10)) i (lex-line-end bv n (+ i 1))))
+		(define (cursor i pages)
+			(if (and (pair? pages) (>= i (page-end (car pages)))) (cursor i (cdr pages)) (cons i pages)))
 
-		(define (lex-ws bv n i)
-			(let ((c (lex-at bv n i)))
+		(define (next p) (cursor (+ (car p) 1) (cdr p)))
+
+		(define (lex-at n p)
+			(if (< (car p) n) (bytevector-u8-ref (cdadr p) (- (car p) (caadr p))) -1))
+
+		(define (scan-while pred n p)
+			(if (= (car p) n) p
+				(lets ((pg (cadr p)) (base (car pg)) (bv (cdr pg)) (stop (min (bytevector-length bv) (- n base)))
+						(i (let loop ((i (- (car p) base)))
+							(if (and (< i stop) (pred (bytevector-u8-ref bv i))) (loop (+ i 1)) i)))
+						(q (cursor (+ base i) (cdr p))))
+					(if (= i stop) (scan-while pred n q) q))))
+
+		(define (space? c) (or (eq? c 32) (eq? c 10) (eq? c 9) (eq? c 13)))
+		(define (lex-line-end n p) (scan-while (λ (c) (not (eq? c 10))) n p))
+
+		(define (lex-ws n p)
+			(let ((c (lex-at n p)))
 				(cond
-					((or (eq? c 32) (eq? c 10) (eq? c 9) (eq? c 13)) (lex-ws bv n (+ i 1)))
-					((and (eq? c 45) (eq? (lex-at bv n (+ i 1)) 45)) (lex-ws bv n (lex-line-end bv n i)))
-					(else i))))
+					((space? c) (lex-ws n (scan-while space? n p)))
+					((and (eq? c 45) (eq? (lex-at n (next p)) 45)) (lex-ws n (lex-line-end n p)))
+					(else p))))
 
-		(define (lex-ident bv n i atoms fail)
-			(let ((j (let scan ((j i)) (if (ident-byte? (lex-at bv n j)) (scan (+ j 1)) j))))
-				(if (= i j)
-					(fail i "expected a name")
-					(lets ((s atoms (intern-range atoms bv i j))) (values s (lex-ws bv n j) atoms)))))
+		(define (range-chunks p end)
+			(if (= (car p) end) '()
+				(lets ((pg (cadr p)) (base (car pg)) (bv (cdr pg)) (stop (min end (page-end pg))))
+					(let ((tail (range-chunks (cursor stop (cdr p)) end)))
+						(if (and (= (car p) base) (= stop (page-end pg))) (cons bv tail)
+							# bytevector-copy uses a temporary byte list; bound it for a partial 8 MiB page
+							(let pieces ((j (- stop base)) (out tail))
+								(let ((i (max (- (car p) base) (- j 65536))))
+									(if (= i j) out (pieces i (cons (bytevector-copy bv i j) out))))))))))
+
+		# In the usual case the intern table hashes and compares directly against the source page
+		(define (lex-ident n p atoms fail)
+			(lets ((q (scan-while ident-byte? n p)) (i (car p)) (j (car q)))
+				(if (= i j) (fail p "expected a name"))
+				(if (> (- j i) bytevector-max-length) (fail p "identifier too long"))
+				(lets ((pg (cadr p))
+						(s atoms (if (<= j (page-end pg)) (intern-range atoms (cdr pg) (- i (car pg)) (- j (car pg)))
+							(intern-range atoms (bytevector-concatenate (range-chunks p j)) 0 (- j i)))))
+					(values s (lex-ws n q) atoms))))
 
 		# a list or a name
-		(define (lex-sexp bv n i atoms fail)
-			(if (eq? (lex-at bv n i) 40)
-				(let loop ((i (lex-ws bv n (+ i 1))) (out '()) (atoms atoms))
+		(define (lex-sexp n i atoms fail)
+			(if (eq? (lex-at n i) 40)
+				(let loop ((i (lex-ws n (next i))) (out '()) (atoms atoms))
 					(cond
-						((eq? (lex-at bv n i) 41) (values (reverse out) (lex-ws bv n (+ i 1)) atoms))
-						((= i n) (fail i "a list is not closed"))
-						(else (lets ((x i atoms (lex-sexp bv n i atoms fail))) (loop i (cons x out) atoms)))))
-				(lex-ident bv n i atoms fail)))
+						((eq? (lex-at n i) 41) (values (reverse out) (lex-ws n (next i)) atoms))
+						((= (car i) n) (fail i "a list is not closed"))
+						(else (lets ((x i atoms (lex-sexp n i atoms fail))) (loop i (cons x out) atoms)))))
+				(lex-ident n i atoms fail)))
 
-		(define (byte-message i message) (string-append "byte " (number->string i 10) ": " message))
+		(define (byte-message i message) (string-append "byte " (number->string (car i) 10) ": " message))
 
-		# the declarations in bytes start to n of bv
-		(define (mmu-read-range bv start n atoms)
-			(define (at i) (lex-at bv n i))
-			(define (line-end i) (lex-line-end bv n i))
-			(define (ws i) (lex-ws bv n i))
+		# A frozen theorem retains its proof pages, not the rest of the file
+		(define (proof-range start end)
+			(cons (cons (car start) (let keep ((ps (cdr start)))
+				(if (or (null? ps) (>= (caar ps) (car end))) '() (cons (car ps) (keep (cdr ps)))))) (car end)))
+
+		(define (item-proof-chunks x) (let ((r (item-proof x))) (range-chunks (car r) (cdr r))))
+
+		# the declarations from cursor start up to absolute offset n
+		(define (mmu-read-range start n atoms)
+			(define (at i) (lex-at n i))
+			(define (ws i) (lex-ws n i))
 			# a continuation takes 1 value: the result is (ITEMS-OR-MESSAGE . ATOMS)
 			(define r (call/cc
 				(λ (k)
 					(define (fail i message) (k (cons (byte-message i message) atoms)))
-					(define (ident i atoms) (lex-ident bv n i atoms fail))
-					(define (sexp i atoms) (lex-sexp bv n i atoms fail))
-					(define (expect c i) (if (eq? (at i) c) (ws (+ i 1)) (fail i (string-append "expected " (list->string (list (integer->char c)))))))
+					(define (ident i atoms) (lex-ident n i atoms fail))
+					(define (sexp i atoms) (lex-sexp n i atoms fail))
+					(define (expect c i) (if (eq? (at i) c) (ws (next i)) (fail i (string-append "expected " (list->string (list (integer->char c)))))))
 					# the position of the ) that closes the list i is in
 					(define (close i depth)
-						(let ((c (at i)))
-							(cond
-								((= i n) (fail i "a declaration is not closed"))
-								((eq? c 40) (close (+ i 1) (+ depth 1)))
-								((eq? c 41) (if (= depth 0) i (close (+ i 1) (- depth 1))))
-								((and (eq? c 45) (eq? (at (+ i 1)) 45) (not (ident-byte? (at (- i 1))))) (close (line-end i) depth))
-								(else (close (+ i 1) depth)))))
+						(let pages ((p i) (depth depth) (in-name? #f))
+							(if (= (car p) n) (fail p "a declaration is not closed"))
+							(lets ((pg (cadr p)) (base (car pg)) (bv (cdr pg)) (end (bytevector-length bv)))
+								(let scan ((j (- (car p) base)) (depth depth) (in-name? in-name?))
+									(if (= j end) (pages (cons (+ base j) (cddr p)) depth in-name?)
+										(let ((c (bytevector-u8-ref bv j)))
+											(cond
+												((eq? c 40) (scan (+ j 1) (+ depth 1) #f))
+												((eq? c 41) (if (= depth 0) (cons (+ base j) (cdr p)) (scan (+ j 1) (- depth 1) #f)))
+												((and (eq? c 45) (not in-name?) (eq? (at (cursor (+ base j 1) (cdr p))) 45))
+													(pages (lex-line-end n (cons (+ base j) (cdr p))) depth #f))
+												(else (scan (+ j 1) depth (ident-byte? c))))))))))
 					(define (binders bs i)
 						(if (not (list? bs)) (fail i "not a binder list"))
 						(let loop ((bs bs) (bound '()) (out '()))
@@ -105,7 +147,7 @@
 						(if (and (list? x) (all (λ (d) (and (list? d) (= (length d) 2) (all symbol? d))) x)) x (fail i (msg "not a dummy list: " x))))
 					(define (decl i atoms)
 						(lets ((start i)
-								(head i atoms (ident (ws (+ i 1)) atoms))
+								(head i atoms (ident (ws (next i)) atoms))
 								(vis (if (eq? head 'local) 'local 'pub))
 								(kind i atoms (if (eq? vis 'local) (ident i atoms) (values head i atoms)))
 								(name i atoms (ident i atoms)))
@@ -116,7 +158,7 @@
 										(if (eq? (at i) 41)
 											(let ((mods (reverse mods)))
 												(if (equal? mods (filter (λ (m) (memq m mods)) sort-mods))
-													(values (list 'sort name vis (list 'sort name mods) #f) (ws (+ i 1)) atoms)
+													(values (list 'sort name vis (list 'sort name mods) #f) (ws (next i)) atoms)
 													(fail start (msg "sort modifiers out of order: " mods))))
 											(lets ((m i atoms (ident i atoms)))
 												(if (memq m sort-mods) (loop i (cons m mods) atoms) (fail i (msg "not a sort modifier: " m)))))))
@@ -141,57 +183,36 @@
 											(end (close i 0)))
 										(if (not (and (list? hs) (all (λ (h) (and (list? h) (= (length h) 2) (symbol? (car h)))) hs)))
 											(fail i "not a hypothesis list"))
-										(values (list 'theorem name vis (list 'theorem name args hs c) (list bv i end)) (ws (+ end 1)) atoms)))
+										(values (list 'theorem name vis (list 'theorem name args hs c) (proof-range i end)) (ws (next end)) atoms)))
 								(else (fail start (msg "not a declaration: " kind))))))
 					(let loop ((i (ws start)) (out '()) (atoms atoms))
 						(cond
-							((= i n) (cons (reverse out) atoms))
+							((= (car i) n) (cons (reverse out) atoms))
 							((eq? (at i) 40) (lets ((d i atoms (decl i atoms))) (loop i (cons d out) atoms)))
 							(else (fail i "expected ( or the end")))))))
 			(values (car r) (cdr r)))
 
-		# bytes bv of an MMU file: (values items atoms) or (values message atoms)
-		(define (mmu-read bv atoms) (mmu-read-range bv 0 (bytevector-length bv) atoms))
-
 		# the DUMMIES and PROOF of a theorem item read, as S-expressions: (values LIST atoms) or (values
 		# message atoms)
 		(define (item-proof-sexps x atoms)
-			(lets ((p (item-proof x)) (bv (car p)) (n (caddr p))
+			(lets ((p (item-proof x)) (n (cdr p))
 					(r (call/cc
 							(λ (k)
 								(define (fail i message) (k (cons (byte-message i message) atoms)))
-								(let loop ((i (lex-ws bv n (cadr p))) (out '()) (atoms atoms))
-									(if (= i n)
+								(let loop ((i (lex-ws n (car p))) (out '()) (atoms atoms))
+									(if (= (car i) n)
 										(cons (reverse out) atoms)
-										(lets ((s i atoms (lex-sexp bv n i atoms fail))) (loop i (cons s out) atoms))))))))
+										(lets ((s i atoms (lex-sexp n i atoms fail))) (loop i (cons s out) atoms))))))))
 				(values (car r) (cdr r))))
 
-		# the bytes of an MMU file as a list of bytevectors (read-file-chunks), cut where a blank line is
-		# followed by (, as both writers separate declarations; a cut inside a declaration makes a part
-		# that does not parse, so it is an error, not a wrong reading
 		(define (mmu-read-chunks chunks atoms)
-			(define (boundary? bv i) (and (eq? (bytevector-u8-ref bv i) 10) (eq? (bytevector-u8-ref bv (+ i 1)) 10) (eq? (bytevector-u8-ref bv (+ i 2)) 40)))
-			# where the first or last declaration starting after a blank line starts, or #false
-			(define (first-start bv)
-				(let ((n (bytevector-length bv)))
-					(let loop ((i 0)) (cond ((> (+ i 3) n) #f) ((boundary? bv i) (+ i 2)) (else (loop (+ i 1)))))))
-			(define (last-start bv)
-				(let loop ((i (- (bytevector-length bv) 3))) (cond ((< i 0) #f) ((boundary? bv i) (+ i 2)) (else (loop (- i 1))))))
-			# items of the parts read so far, newest first; carry the start of a declaration cut off
-			(let loop ((cs chunks) (carry (bytevector)) (out '()) (atoms atoms))
-				(define (more bv start end out atoms then)
-					(lets ((items atoms (mmu-read-range bv start end atoms)))
-						(if (string? items) (values items atoms) (then (append (reverse items) out) atoms))))
-				(if (null? cs)
-					(more carry 0 (bytevector-length carry) out atoms (λ (out atoms) (values (reverse out) atoms)))
-					(lets ((c (car cs)) (n (bytevector-length c)) (last? (null? (cdr cs))) (f (first-start c)))
-						(cond
-							((not f) (loop (cdr cs) (bytevector-append carry c) out atoms))
-							(else
-								(more (bytevector-append carry (bytevector-copy c 0 f)) 0 (+ (bytevector-length carry) f) out atoms
-									(λ (out atoms)
-										(let ((l (if last? n (last-start c))))
-											(more c f l out atoms (λ (out atoms) (loop (cdr cs) (bytevector-copy c l n) out atoms))))))))))))
+			(let loop ((cs chunks) (base 0) (pages '()))
+				(if (null? cs) (mmu-read-range (cons 0 (reverse pages)) base atoms)
+					(let ((n (bytevector-length (car cs))))
+						(loop (cdr cs) (+ base n) (if (= n 0) pages (cons (cons base (car cs)) pages)))))))
+
+		# bytes bv of an MMU file: (values items atoms) or (values message atoms)
+		(define (mmu-read bv atoms) (mmu-read-chunks (list bv) atoms))
 
 		# --Writing
 
@@ -239,8 +260,7 @@
 		# an item read from MMU as bytevectors, its proof as it was read
 		(define (item-chunks x)
 			(if (eq? (item-kind x) 'theorem)
-				(lets ((r (item-proof x)))
-					(list (text-bytes (theorem-mmu (item-decl x) (item-vis x))) (bytevector-copy (car r) (cadr r) (caddr r)) decl-end))
+				(cons (text-bytes (theorem-mmu (item-decl x) (item-vis x))) (append (item-proof-chunks x) (list decl-end)))
 				(list (text-bytes (decl-mmu (item-decl x) (item-vis x))))))
 
 		# The proof, with sharing. A subproof gets an id from its head, the ids of its terms and the ids

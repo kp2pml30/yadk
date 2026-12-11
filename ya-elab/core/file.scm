@@ -970,8 +970,7 @@
 													((not p) (k (msg "no proof of " (decl-name d))))
 													# --negative-control: another file's proof bytes under this statement
 													((and (pair? p) (eq? (car p) ':raw))
-														(let ((r (item-proof (cadr p))))
-															(add (list (text-bytes (theorem-mmu d mvis)) (bytevector-copy (car r) (cadr r) (caddr r)) decl-end) 0)))
+														(add (cons (text-bytes (theorem-mmu d mvis)) (append (item-proof-chunks (cadr p)) (list decl-end))) 0))
 													(else
 														(lets ((dummies (cadr p))
 																(chars n-shared (proof-mmu (caddr p) (append (map binder-name (caddr d)) (map car (cadddr d)) (map car dummies)))))
