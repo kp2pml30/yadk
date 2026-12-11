@@ -11,8 +11,9 @@
 # - the verdict .mm0 (model.mm0 joined) as pinned in verdict.sha256; its primitives those of
 #   hello/primitives.allow; R1.1.1's audit.py passes on it
 # - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined model.mm0
-# - negative controls: a source proof broken by hand; R1.1.1's false Boolean law (audit.py) against
-#   our MMB
+# - negative controls: a source proof broken by hand; a frozen MMU proof (core mm1's frozen-proof)
+#   broken by hand, passed on by ya-elab, rejected by mm0-rs, its cache entry not published;
+#   R1.1.1's false Boolean law (audit.py) against our MMB
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -135,6 +136,20 @@ elaborate "$bad" bad || code=$?
 [[ $code == 1 && ! -e $bad/bad.mmu ]] && grep -q 'error\[[a-z]*\] in word_sumSafe' "$bad/bad.out" ||
 	fail "bad-source: $code" "$(tail -3 "$bad/bad.out")"
 echo "negative source proof: ya-elab rejects word_sumSafe: $(grep -o 'error\[[a-z]*\] in word_sumSafe[^;]*' "$bad/bad.out" | head -1 | cut -c1-120)"
+# a frozen MMU proof written by hand, broken: word_sumSafe's proof applies sumNonvac. ya-elab passes
+# a frozen proof on as it is; mm0-rs rejects it, and its cache entry is not published
+bad=$s/bad-frozen-proof
+tree "$bad"
+sed -i "s/'(sumSafe word_sumLaws hne))/(frozen-proof '() '(sumNonvac ((word_V) asum aret) (word_sumLaws ()) hne)))/" "$bad/R1.1.1/model.scm"
+grep -q "(frozen-proof '() '(sumNonvac" "$bad/R1.1.1/model.scm" || fail "bad-frozen-proof: the proof was not changed"
+code=0
+elaborate "$bad" bad || code=$?
+((code == 0)) || fail "bad-frozen-proof: ya-elab takes a frozen proof as it is, exit $code" "$(tail -3 "$bad/bad.out")"
+code=0
+judge "$bad/bad.mmu" "$s/model.flat.mm0" || code=$?
+((code == 2)) || fail "bad-frozen-proof: judged $code, not rejected by mm0-rs"
+[[ -z $CACHE || ! -e $CACHE/$(entry "$bad" bad R1.1.1/model.scm).sum ]] || fail "bad-frozen-proof: its cache entry was published"
+echo "negative frozen proof: ya-elab passes it on, mm0-rs rejects it, its cache entry is not published: $(grep -m1 'error' "$bad/bad.rs.log" | cut -c1-100)"
 # a statement changed: R1.1.1's false Boolean law (audit.py) against our MMB
 code=0
 "$c" "$s/main/main.mmb" <"$s/build/false-bool.mm0" >"$s/false-bool.log" 2>&1 || code=$?
