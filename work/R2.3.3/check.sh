@@ -5,8 +5,8 @@ T=../../tools/bin
 mkdir -p build
 # One R0.2b copy, byte-identical; the unchanged word interface; R1.1.1 staged from pinned producer bytes
 (cd lib && find . -type f -name '*.mm[01]') | while read -r f; do cmp "lib/$f" "../R0.2b/$f"; done
-# R2.3 is committed as .scm since its switch: the .mm1 at the switch commit
-git show 4f711e0a82fc:work/R2.3/yair/word.mm1 | cmp yair/word.mm1 -
+# R2.3 is committed as .scm since its switch: the .mm1 at its switch commit, ../R2.3/switch.sha
+git show "$(<../R2.3/switch.sha):work/R2.3/yair/word.mm1" | cmp yair/word.mm1 -
 python3 -B stage.py
 if grep -rnw 'sorry' --include='*.mm1' lib yair stage controls; then exit 1; fi
 for f in yair/*.mm1; do python3 mkmm0.py "$f" "${f%1}0"; done
