@@ -1,5 +1,5 @@
 (define-library (ya cache)
-   (export make-cache make-cached)
+   (export make-cache make-cached cache-key cache-lookup cache-store)
    (import (owl core) (owl list) (owl math) (owl string) (owl function)
            (only (owl syscall) error) (ya sys) (ya hash) (ya fasl))
    (begin
@@ -18,17 +18,22 @@
                         ((and word? (or (= c 45) (= c 47))) (loop (cdr xs) #false))
                         (else #false)))))))
 
-      (define (make-cached cache prefix version f)
+      (define (cache-key prefix version args)
          (if (not (prefix? prefix)) (error "invalid cache prefix" prefix)
-            (let ((image (image-hash)) (base (string-append (cdr cache) "/" prefix "/"))
-                  (fs (car cache)) (miss (list 'miss)))
-               (lambda args
-                  (lets ((h (hash32 (blake3 (fasl-encode (list image (fasl-format) prefix version args)))))
-                         (path (string-append base (substring h 0 2) "/" (substring h 2 4) "/" (substring h 4 52)))
-                         (blob (read-file-chunks fs path))
-                         (value (if blob (fasl-decode-or blob miss) miss)))
-                     (if (eq? value miss)
-                        (let ((result (apply f args)))
-                           (write-file-atomic fs path (fasl-encode result))
-                           result)
-                        value))))))))
+            (let ((h (hash32 (blake3 (fasl-encode (list (image-hash) (fasl-format) prefix version args))))))
+               (string-append prefix "/" (substring h 0 2) "/" (substring h 2 4) "/" (substring h 4 52)))))
+
+      (define (cache-lookup cache key miss)
+         (let ((blob (read-file-chunks (car cache) (string-append (cdr cache) "/" key))))
+            (if blob (fasl-decode-or blob miss) miss)))
+
+      (define (cache-store cache key value)
+         (write-file-atomic (car cache) (string-append (cdr cache) "/" key) (fasl-encode value)))
+
+      (define (make-cached cache prefix version f)
+         (let ((miss (list 'miss)))
+            (lambda args
+               (lets ((key (cache-key prefix version args)) (value (cache-lookup cache key miss)))
+                  (if (eq? value miss)
+                     (let ((result (apply f args))) (cache-store cache key result) result)
+                     value)))))))
