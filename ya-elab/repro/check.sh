@@ -48,7 +48,7 @@ prove() {
 		fail "$root: transpiler:" "$(<"$out/$root.transpile")"
 	printf '(import (core file) (prefix (only (t %s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$root" "$(realpath --relative-to="$out" "$dir/$root.mm0")" >"$out/$root.scm"
-	[[ -z $cache ]] || opts=(--cache "$cache")
+	[[ -z $cache ]] || opts=(--cache "$cache" --cache-trace)
 	"$lisp" "$out/$root.scm" check --out "$out/$root.mmu" "${opts[@]}" >"$out/$root.out" 2>&1 || fail "$root: elaboration:" "$(tail -5 "$out/$root.out")"
 	"$lisp" ya-elab/mm0-join.scm "$(realpath "$dir")/$root.mm0" "$out/$root.joined.mm0" || fail "$root: the .mm0 join failed"
 	"$rs" compile -q "$out/$root.mmu" "$out/$root.mmb" >"$out/$root.rs.log" 2>&1 || fail "$root: mm0-rs:" "$(tail -5 "$out/$root.rs.log")"
@@ -95,6 +95,9 @@ echo "frozen: 2 siblings importing 1 frozen library accepted with no cache, on a
 # units whose Lisp changed the world get no cache entry, so on the cache only lib.mm1 hits
 prove "$s/effects-cold" $r/effects root
 prove "$s/effects-fresh" $r/effects root "$s/effects.cache"
+while read -r key; do
+	[[ -e $s/effects.cache/$key ]] || "$lisp" "$r/seed-unit.scm" "$s/effects.cache" "$key" empty
+done < <(awk '$1 == "cache-unit" {print $3}' "$s/effects-fresh/root.out")
 prove "$s/effects-warm" $r/effects root "$s/effects.cache"
 grep -qx 'cache: 1 hits, 3 misses' "$s/effects-warm/root.out" ||
 	fail "effects: hits on the warm cache" "$(<"$s/effects-warm/root.out")"
