@@ -1,9 +1,0 @@
-import "sequence.mm1";
-import "address.mm1";
-
-def x_byte (M A: class): class = $ x_at M (x_offset A) $;
-def x_rx (M A: class): wff = $ x_addr (x_offset A) = A /\ paLT (x_offset A) (x_len M) $;
-pub theorem x_atMapped (M I: class): $ pNat I -> x_byte M (x_addr I) = x_at M I $ =
-  '(Lsyl x_atCong x_offsetAddr);
-pub theorem x_mapped (M I: class): $ pNat I -> paLT I (x_len M) -> x_rx M (x_addr I) $ =
-  '(exp @ iand (Lsyl Taddeq2 (Lsyl x_offsetAddr anl)) (mpbird (Lsyl word_ltCongL (Lsyl x_offsetAddr anl)) anr));
