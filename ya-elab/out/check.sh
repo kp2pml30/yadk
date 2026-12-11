@@ -33,6 +33,11 @@ fail() {
 	exit 1
 }
 
+bash ya-elab/out/test-stripped-gate.sh
+bash ya-elab/out/test-negative-gate.sh
+YA_LISP="$lisp" MM0_RS="$rs" python3 -B ya-elab/out/mmb-proof-tests/check.py
+LISP="$lisp" bash ya-elab/out/mmb-format-tests/run.sh
+
 # timed LABEL COMMAND ...: seconds and peak memory of COMMAND appended to $s/times
 timed() {
 	local label=$1
