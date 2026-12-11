@@ -221,7 +221,14 @@ impl Tr<'_> {
     fn bind(&mut self, codes: Vec<Code>, k: impl FnOnce(Vec<Sx>) -> Code) -> Code {
         let mut vals = vec![];
         let mut binds = vec![];
+        // among effects, MM1's error fails the tactic in its place instead of stopping the run
+        let eff = codes.iter().any(Code::is_e);
+        let is_error = |x: &Sx| is_call_of(x, "error");
         for c in codes {
+            let c = match c {
+                Code::P(x) if eff && is_error(&x) => Code::E(Code::P(x).tac()),
+                c => c,
+            };
             match c {
                 Code::P(x) => vals.push(x),
                 Code::E(m) => {

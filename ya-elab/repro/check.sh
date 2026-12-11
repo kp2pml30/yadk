@@ -157,6 +157,11 @@ code=0
 [[ $code == 1 ]] && grep -q 'the proof term of a closed goal, read: not mapped' "$s/closed.err" ||
 	fail "effects: closed.mm1: exit $code" "$(<"$s/closed.err")"
 echo "effects: closed.mm1, a closed goal's proof read past goal?, refused"
+"$transpile" --root $r/effects/fails.mm1 --own $r/effects --out "$s/fails" --name t >"$s/fails.log" 2>&1 ||
+	fail "effects: fails.mm1: transpiler:" "$(<"$s/fails.log")"
+grep -q '(mm1-error "boom")' "$s/fails/fails.scm" && ! grep -q '(error "boom")' "$s/fails/fails.scm" ||
+	fail "effects: fails.mm1: an error among effects is not a tactic failure:" "$(grep boom "$s/fails/fails.scm")"
+echo "effects: fails.mm1, an error among effects is a tactic failure"
 code=0
 "$transpile" --root $r/effects/bound.mm1 --own $r/effects --out "$s/bound" --name t >"$s/bound.log" 2>&1 || code=$?
 [[ $code == 1 ]] && grep -q "an mvar pattern's boundness #t is not mapped, only _" "$s/bound.log" ||
