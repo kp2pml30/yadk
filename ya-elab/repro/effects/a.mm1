@@ -23,3 +23,10 @@ do {
 pub theorem t9 (a b: wff): $ a -> b -> a $ = (focus (refine (if {{(apply + (iota 30)) = 465} and
   {(string-append "a" (apply string-append (map ->string (iota 30)))) == "a302928272625242322212019181716151413121110987654321"} and
   {(nth 29 (apply append (map (fn (x) (list x)) (iota 30)))) = 1} and {(apply sum (iota 30)) = 465}} 'ax_1 'ax_2)));
+do {
+  (def cnt (ref! 0))
+  (def (len l) (letrec ([(go l) (if (null? l) 0 {1 + (go (tl l))})]) (go l)))
+  (def (bump l) (letrec ([(go l) (if (null? l) (get! cnt) (begin (set! cnt {(get! cnt) + 1}) (go (tl l))))]) (go l)))
+};
+-- letrec functions calling themselves, pure and effectful
+pub theorem t10 (a b: wff): $ a -> b -> a $ = (focus (refine (if {{(len '(a b c)) = 3} and {(bump '(a b c)) = 3}} 'ax_1 'ax_2)));

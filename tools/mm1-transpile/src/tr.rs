@@ -44,6 +44,14 @@ struct Def {
     kind: LK,
 }
 
+/// what a translation pass records, kept to undo a pass whose result is dropped
+pub(crate) struct Snapshot {
+    constructs: BTreeMap<String, usize>,
+    used: BTreeSet<String>,
+    used_m: BTreeSet<String>,
+    refs: Vec<String>,
+}
+
 /// a top-level form of a do block, translated
 pub(crate) struct Top {
     /// the forms written for it, defines or (lisp-step F TACTIC)
@@ -87,6 +95,17 @@ impl Body {
 impl Tr<'_> {
     pub fn count(&mut self, c: impl Into<String>) {
         *self.constructs.entry(c.into()).or_default() += 1;
+    }
+
+    fn snapshot(&self) -> Snapshot {
+        Snapshot { constructs: self.constructs.clone(), used: self.used.clone(), used_m: self.used_m.clone(), refs: self.refs.clone() }
+    }
+
+    fn restore(&mut self, s: Snapshot) {
+        *self.constructs = s.constructs;
+        self.used = s.used;
+        self.used_m = s.used_m;
+        self.refs = s.refs;
     }
 
     pub fn span(&self, sp: Span) -> &str {
@@ -727,10 +746,40 @@ impl Tr<'_> {
             pairs.push((x.ok_or_else(bad)?, sig, &xv[1..]));
         }
         if head == "letrec" {
-            locals.extend(pairs.iter().map(|(x, ..)| Local { name: x.clone(), kind: LK::Val }));
+            // the functions' kinds to a fixpoint, as a global's: a function is effectful once one
+            // it calls is; the passes before the last leave no trace
+            let mut effs: Vec<bool> = vec![false; pairs.len()];
+            loop {
+                let n = locals.len();
+                locals.extend(pairs.iter().zip(&effs).map(|((x, sig, _), &eff)| Local {
+                    name: x.clone(),
+                    kind: if sig.is_some() { LK::Fn { eff } } else { LK::Val },
+                }));
+                let snap = self.snapshot();
+                let r = self.let_values(head, &pairs, locals);
+                let found = r.as_ref().map(|out| out.iter().map(|(_, _, k)| matches!(k, LK::Fn { eff: true })).collect::<Vec<_>>());
+                match found {
+                    Ok(found) if found != effs => {
+                        self.restore(snap);
+                        locals.truncate(n);
+                        effs = found;
+                    }
+                    _ => {
+                        let out = r?;
+                        return self.let_body(head, out, body, locals);
+                    }
+                }
+            }
         }
+        let out = self.let_values(head, &pairs, locals)?;
+        self.let_body(head, out, body, locals)
+    }
+
+    /// the values of let's bindings in order, each let binding in scope after it
+    fn let_values(&mut self, head: &str, pairs: &[(String, Option<&SExpr>, &[SExpr])], locals: &mut Vec<Local>) -> Res<Vec<(String, Code, LK)>> {
         let mut out: Vec<(String, Code, LK)> = vec![];
-        for (x, sig, body) in pairs {
+        for &(ref x, sig, body) in pairs {
+            let x = x.clone();
             let (v, kind) = match sig.map(|s| &s.k) {
                 Some(SExprKind::List(s)) => {
                     self.count("let binding a function");
@@ -761,6 +810,11 @@ impl Tr<'_> {
             }
             out.push((x, v, kind));
         }
+        Ok(out)
+    }
+
+    /// let's code: the values of its bindings, then its body in their scope
+    fn let_body(&mut self, head: &str, out: Vec<(String, Code, LK)>, body: &[SExpr], locals: &mut Vec<Local>) -> Res<Code> {
         let b = self.body(body, locals)?;
         let to = if head == "let" { "let*" } else { "letrec" };
         if let (Body::P(xs), true) = (&b, out.iter().all(|(_, v, _)| !v.is_e())) {
