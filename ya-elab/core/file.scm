@@ -757,7 +757,7 @@
 
 		# (values outcomes entries prof), prof as tick keeps it or #false
 		(define (run-decls run S decls)
-			(let loop ((ds decls) (ctx (scope-start ctx-empty #f #f)) (st ((store-start S))) (outs '()) (pubs '()))
+			(let loop ((ds decls) (ctx (scope-start ctx-empty #f #f)) (st ((store-new S))) (outs '()) (pubs '()))
 				(define flushed
 					(if (and (pair? ds) (pair? (or (ctx-get ctx 'pending) '())) (not (memq (car (car ds)) '(cached par enter leave merge))))
 						(lets ((ctx st (flush-pending S ctx st))) (cons ctx st))
@@ -765,7 +765,9 @@
 				(define ctx2 (tick run (car flushed) (and (pair? ds) (car ds))))
 				(define st2 (cdr flushed))
 				(if (null? ds)
-					(values (reverse outs) (reverse pubs) (ctx-get ctx2 'prof))
+					(begin
+						(if (eq? S c-store) (store-free st2))
+						(values (reverse outs) (reverse pubs) (ctx-get ctx2 'prof)))
 					(lets ((ctx ctx2) (st st2) (item (car ds)) (kind (car item)) (name (cadr item)) (vis (caddr item)) (text (cadddr item))
 							(proof (list-ref item 4))
 							(only (opt run 'only))
@@ -1228,7 +1230,7 @@
 		# elaborate per run; → exit status
 		(define (check-file sys f run)
 			(lets ((fs (sys-fs sys))
-					(S (if (eq? (opt run 'store) 'c) (sys-store sys) reference-store))
+					(S (if (eq? (opt run 'store) 'c) c-store reference-store))
 					(mm0-path (opt run 'mm0-path))
 					(loaded (opt run 'mm0-loaded))
 					(t1 (clock-of run))
@@ -1334,7 +1336,7 @@
 											(put 'fuel (if (o 'fuel) (car (o 'fuel)) (opt run 'fuel)))
 											(put 'sealed (o 'sealed))
 											(put 'no-extra-args (and (o 'extra-args) (not (car (o 'extra-args)))))))
-									(S (if (eq? (opt run 'store) 'c) (sys-store sys) reference-store)))
+									(S (if (eq? (opt run 'store) 'c) c-store reference-store)))
 								(lets ((outs pubs prof (run-decls run S (opt run 'decls)))
 										(e (and (pair? outs) (let ((o (last outs #f))) (if (error? o) o (and (error? (cadr o)) (cadr o))))))
 										(expect (o 'expect))
