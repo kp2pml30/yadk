@@ -21,7 +21,7 @@
 		(define (fglf-find h)
 			(let ((rule (get fglf-tab h #f)) (base (get ws-cong-table h #f)))
 				(if rule (tac-bind (mm1-get-decl (car rule))
-					(lambda (decl) (tac-return (if (pair? decl) rule base)))) (tac-return base))))
+					(lambda (decl) (tac-return (if (mm1-def? decl) rule base)))) (tac-return base))))
 		(define-values (fglf-table fglf-cc fglf-cw)
 			(letrec
 				((fglf-table
