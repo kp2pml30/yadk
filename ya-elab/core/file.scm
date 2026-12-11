@@ -1192,7 +1192,7 @@
 					(t1 (clock-of run))
 					# with more than 1 job, units elaborated in jobs first (par-decls)
 					(decls
-						(if (and (or (opt run 'cache) (> (par-jobs) 1)) (not (opt run 'only)))
+						(if (and (or (opt run 'cache) (> (par-jobs sys) 1)) (not (opt run 'only)))
 							(par-decls sys run S (opt run 'decls))
 							(opt run 'decls)))
 					(outs pubs prof (run-decls run S decls))

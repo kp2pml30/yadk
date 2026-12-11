@@ -82,6 +82,11 @@ cat >image-keys.scm <<'SCM'
 SCM
 "$lisp" image-keys.scm || fail 'image libraries share a provenance key'
 
+printf '(import (owl toplevel) (ya par))\n(define F (par-jobs))\n(define (main sys) 0)\n' >jobs.scm
+if "$lisp" jobs.scm >/dev/null 2>&1; then fail 'library construction observed scheduler width'; fi
+printf '(import (owl toplevel) (ya par))\n(define (main sys) (if (= 4 (par-jobs sys)) 0 1))\n' >jobs.scm
+YA_LISP_JOBS=4 "$lisp" jobs.scm || fail 'main cannot observe scheduler width'
+
 # c changes: c, b and a miss, d does not; only c's head is new
 before=$(blobs cache)
 printf '\n' >>t/c.scm

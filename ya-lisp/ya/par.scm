@@ -25,7 +25,7 @@ twice is an error.
 	(export
 		par-map  # f (x ...) → (y ...), as map
 		par-dag  # f ((key dep ...) ...) → ((f key dep-results) ...)
-		par-jobs) # → the threads a par-map uses, 1 in a job
+		par-jobs) # sys → the threads a par-map uses, 1 in a job
 
 	(import
 		(owl core)
@@ -40,7 +40,7 @@ twice is an error.
 		(owl syscall)
 		(only (owl intern) make-interner interner-intern)
 		(only (owl eval env) verbose-vm-error empty-env)
-		(ya fasl))
+		(only (ya sys) sys?) (ya fasl))
 
 	(begin
 
@@ -93,7 +93,8 @@ twice is an error.
 			(let ((entry (λ (symbols) (λ (args) (worker (make-interner symbols #n) f decode)))))
 				(ext (declared "image-encode") (entry (ext (declared "image-symbols") entry #f #f)) #f #f)))
 
-		(define (par-jobs) (ext (declared "par-jobs") #f #f #f))
+		(define (par-jobs sys)
+			(if (sys? sys) (ext (declared "par-jobs") #f #f #f) (error "par-jobs: not sys" sys)))
 
 		# the results of the jobs of blobs on the threads of image, decoded; deps as par-run takes them
 		(define (par-call image blobs deps)
