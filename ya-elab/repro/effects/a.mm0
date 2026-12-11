@@ -5,3 +5,4 @@ theorem t3 (a b: wff): $ a -> b -> a $;
 theorem t9 (a b: wff): $ a -> b -> a $;
 theorem t10 (a b: wff): $ a -> b -> a $;
 theorem t11 (a: wff): $ a -> a $;
+theorem t12 (a: wff): $ a -> a $;

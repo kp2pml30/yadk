@@ -33,3 +33,6 @@ pub theorem t10 (a b: wff): $ a -> b -> a $ = (focus (refine (if {{(len '(a b c)
 -- set-goals applied to more than 24 goals keeps them
 pub theorem t11 (a: wff): $ a -> a $ = (focus (def g (hd (get-goals))) (apply set-goals (map (fn (_) g) (iota 30)))
   (refine (if {(apply + (map (fn (_) 1) (get-goals))) = 30} 'id 'ax_1)));
+do { (def my-auto (if #t auto close)) };
+-- a global whose value is an effectful function, called
+pub theorem t12 (a: wff): $ a -> a $ = (focus (refine '(ax_mp (ax_mp ax_2 _) _)) (my-auto) (close));

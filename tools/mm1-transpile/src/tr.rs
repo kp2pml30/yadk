@@ -480,6 +480,11 @@ impl Tr<'_> {
                 cs.extend(codes);
                 self.bind(cs, |xs| Code::E(call("mm1-call", xs)))
             }
+            // a function from data, which may be effectful
+            Some(GKind::Value) => {
+                self.count("call of a value");
+                self.bind(codes, |xs| Code::E(call("mm1-call", [vec![g], xs].concat())))
+            }
             _ => self.bind(codes, |xs| Code::P(Sx::list([vec![g], xs].concat()))),
         })
     }
