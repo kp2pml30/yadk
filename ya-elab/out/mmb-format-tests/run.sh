@@ -11,10 +11,15 @@ export YA_LISP_CACHE="$s/cache-lisp"
 mkdir "$s/out"
 ln -s "$root/mm0" "$s/mm0"
 cp "$root"/out/*.scm "$s/out/"
-helpers='key-hash dedup subst entry-header stmt-head cmd u32 u64 rope-chunks rope-bytes'
+# These constructors materialize one pair per octet, even bytevector's variadic arguments
+if grep -nE '\((bytevector |bytevector-copy |list->bytevector |string->bytes |string->list )' "$root/out/mmb.scm"; then
+	echo 'MMB encoder uses a byte-list path' >&2
+	exit 1
+fi
+helpers='key-hash dedup subst entry-header stmt-head cmd u32 u64 rope-chunks rope-bytes sort-flags'
 awk -v names="$helpers" '/^\t\(export mmb-chunks\)/ {sub(/mmb-chunks\)/, "mmb-chunks " names ")")} {print}' "$root/out/mmb.scm" >"$s/out/mmb.scm"
 cp "$d"/*.scm "$s/"
-for case in hash width pack; do
+for case in hash width pack index; do
 	"$lisp" "$s/$case.scm"
 done
 reject() {
@@ -31,4 +36,7 @@ done
 for case in type length; do
 	reject bad-join "$case" 'expected bytevectors fitting in one raw object'
 done
-echo 'MMB format: hash, widths, packed output and invalid fields OK'
+for case in width negative narrow overflow; do
+	reject bad-scalar "$case" 'bytevector-uint-le:'
+done
+echo 'MMB format: hash, widths, packed fields, index names and overflow checks OK'

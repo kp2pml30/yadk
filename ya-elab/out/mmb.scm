@@ -40,30 +40,26 @@
 							((and (pair? batch) (> (+ n k) 65536)) (loop xs 0 '() (flush batch out)))
 							(else (loop (cdr xs) (+ n k) (cons (car xs) batch) out)))))))
 
-		(define (byte n k) (band (>> n (* 8 k)) 255))
+		(define le bytevector-uint-le)
 
 		(define (check-width n bits field)
 			(if (not (<= 0 n (- (<< 1 bits) 1))) (error "MMB unsigned field out of range:" field bits n)))
 
-		(define (u32 n) (check-width n 32 'header) (bytevector (byte n 0) (byte n 1) (byte n 2) (byte n 3)))
+		(define (u32 n) (check-width n 32 'header) (le n 4))
 
-		(define (u64 n)
-			(check-width n 64 'index)
-			(bytevector (byte n 0) (byte n 1) (byte n 2) (byte n 3) (byte n 4) (byte n 5) (byte n 6) (byte n 7)))
+		(define (u64 n) (check-width n 64 'index) (le n 8))
 
 		# a (cmd, data) pair
 		(define (cmd c data)
 			(cond
-				((= data 0) (bytevector c))
-				((< data 256) (bytevector (bior c #x40) data))
-				((< data 65536) (bytevector (bior c #x80) (byte data 0) (byte data 1)))
-				(else (check-width data 32 'command-operand) (bytevector (bior c #xC0) (byte data 0) (byte data 1) (byte data 2) (byte data 3)))))
+				((= data 0) (le c 1))
+				((< data 256) (le (+ (<< data 8) #x40 c) 2))
+				((< data 65536) (le (+ (<< data 8) #x80 c) 3))
+				(else (check-width data 32 'command-operand) (le (+ (<< data 8) #xC0 c) 5))))
 
 		(define (padding pos) (band (- 8 (band pos 7)) 7))
 
-		(define zero8 (bytevector 0 0 0 0 0 0 0 0))
-
-		(define (zeros k) (bytevector-copy zero8 0 k))
+		(define (zeros k) (le 0 k))
 
 		(define stmt-sort #x04)
 		(define stmt-term #x05)
@@ -102,10 +98,9 @@
 
 		# a binder type: 55 bits of dependencies, the sort, whether bound
 		(define (arg bound? sort deps)
-			(bytevector (byte deps 0) (byte deps 1) (byte deps 2) (byte deps 3) (byte deps 4) (byte deps 5) (byte deps 6)
-				(bior (if bound? #x80 0) sort)))
+			(le (bior deps (<< (bior (if bound? #x80 0) sort) 56)) 8))
 
-		(define end-byte (bytevector 0))
+		(define end-byte (le 0 1))
 
 		(define max-bound (<< 1 55))
 
@@ -470,7 +465,9 @@
 
 		(define (u64s xs out) (fold (λ (out x) (rope out (u64 x))) out xs))
 
-		(define (ascii s) (list->bytevector (map char->integer (string->list s))))
+		(define name-tag (string->utf8 "Name"))
+		(define vars-tag (string->utf8 "VarN"))
+		(define hyps-tag (string->utf8 "HypN"))
 
 		# each name once from pos, NUL-terminated, onto the rope out: (values OUT name → position POS)
 		(define (strings names pos out)
@@ -479,7 +476,7 @@
 					((null? ns) (values out at pos))
 					((get at (car ns) #f) (loop (cdr ns) pos out at))
 					(else
-						(let ((bs (list->bytevector (string->bytes (symbol->string (car ns))))))
+						(let ((bs (string->utf8 (symbol->string (car ns)))))
 							(loop (cdr ns) (+ pos (bytevector-length bs) 1) (rope (rope out bs) end-byte) (put at (car ns) pos)))))))
 
 		# The index from pos, after the proof stream: the Name, VarN and HypN tables and their
@@ -507,9 +504,9 @@
 					(p-hyps (+ p-vars (* 8 nvars)))
 					(p-index (+ p-hyps (* 8 (length (of 'thm))))))
 				(values p-index
-					(fold (λ (out e) (rope (rope (rope out (ascii (car e))) (u32 0)) (u64 (cdr e))))
+					(fold (λ (out e) (rope (rope (rope out (car e)) (u32 0)) (u64 (cdr e))))
 						(rope out (u64 3))
-						(list (cons "Name" p-names) (cons "VarN" p-vars) (cons "HypN" p-hyps))))))
+						(list (cons name-tag p-names) (cons vars-tag p-vars) (cons hyps-tag p-hyps))))))
 
 		# the table entries from pos: (values (BYTEVECTOR ...) entries' data positions POS), each data
 		# 8-aligned
@@ -521,11 +518,17 @@
 						(loop (cdr es) (+ pos k (rope-length data)) (cons data (cons (zeros k) out)) (cons (+ pos k) ps))))))
 
 		(define (header nsorts nterms nthms p-terms p-thms p-proof p-index)
-			(fold rope (bytevector 77 77 48 66 1 nsorts 0 0)
+			(fold rope (rope (u32 #x42304d4d) (u32 (+ (<< nsorts 8) 1)))
 				(list (u32 nterms) (u32 nthms) (u32 p-terms) (u32 p-thms) (u32 p-proof) (u32 0) (u64 p-index))))
 
 		# a table entry: NARGS, the term's sort byte or 0, the data's position
-		(define (entry-header nargs b p) (bytevector (byte nargs 0) (byte nargs 1) b 0 (byte p 0) (byte p 1) (byte p 2) (byte p 3)))
+		(define (entry-header nargs b p) (le (+ (<< p 32) (<< b 16) nargs) 8))
+
+		(define (sort-flags sorts)
+			(let loop ((ss sorts) (n 0) (word 0) (out '()))
+				(cond ((= n 8) (loop ss 0 0 (rope out (le word 8))))
+					((null? ss) (if (= n 0) out (rope out (le word n))))
+					(else (loop (cdr ss) (+ n 1) (+ word (<< (cadr (car ss)) (* 8 n))) out)))))
 
 		(define (assemble decls strip? fail)
 			(lets ((of (λ (kind) (filter (λ (x) (eq? (car x) kind)) decls)))
@@ -544,7 +547,7 @@
 				(rope-chunks (list
 						(rope-bytes
 							(rope (rope (header (length sorts) (length terms) (length thms) p-terms p-thms p-proof p-index)
-									(list->bytevector (map cadr sorts)))
+									(sort-flags sorts))
 								(zeros (padding (+ 40 (length sorts))))))
 						(headers terms term-ps)
 						term-data (zeros (padding pos)) (headers thms thm-ps) thm-data
