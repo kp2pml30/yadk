@@ -17,6 +17,7 @@ code: `make-sys` is visible only to the runtime.
 		write-stdout      # sys string|bytevector|(byte ...) → bool, strings as UTF-8
 		write-stderr      # sys string|bytevector|(byte ...) → bool
 		sys-fs            # sys → fs
+		sys-export-keys   # sys symbol → ((exported-value . library-key) ...) of keyed libraries
 		sys-clock         # sys → microseconds of a monotonic clock, for reports, never for results
 		fs?
 		read-file         # fs path → bytevector | #false
@@ -56,12 +57,16 @@ code: `make-sys` is visible only to the runtime.
 
 		(define fs (mkt type-record fs-tag))
 
-		(define (make-sys args)
-			(mkt type-record sys-tag args (declared 'clock)))
+		(define (make-sys args export-keys)
+			(mkt type-record sys-tag args (declared 'clock) export-keys))
 
 		(define (check-sys x)
 			(if (not (sys? x))
 				(error "not a sys value:" x)))
+
+		(define (sys-export-keys sys name)
+			(check-sys sys)
+			((ref sys 4) name))
 
 		(define (check-fs x path)
 			(cond

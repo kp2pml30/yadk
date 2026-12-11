@@ -149,7 +149,7 @@ accidental dependencies.
             (if (function? main)
                (begin
                   (syscall-names env)
-                  (let ((status (main (main-argument (cons path args)))))
+                  (let ((status (main (main-argument (cons path args) (λ (binding) (export-keys env binding))))))
                      (if (io-exit-status? status)
                         (io-exit-process status)
                         (exit-on-error "main returned a value that is not an exit status 0-255:" (list status)))))
@@ -164,7 +164,7 @@ accidental dependencies.
 (define (program-environment preloaded root)
    (if (and (pair? preloaded)
          (every
-            (λ (p) (equal? (io-read-file (string-append root (library-name->path (car p)))) (cddr p)))
+            (λ (p) (let ((src (library-source root (car p)))) (and src (equal? (cdr src) (cddr p)))))
             preloaded))
       (user-environment-of (append (map (λ (p) (cons (car p) (cadr p))) preloaded) user-libraries))
       user-environment))
@@ -201,7 +201,7 @@ accidental dependencies.
                   (io-print-to stderr "usage: ya-lisp --bootstrap FILE [ARG ...]")
                   (io-exit-process 2))
                (run-file (make-loader *owl-kernel* *features* (directory-of (cadr args)) #false)
-                  system-environment (cadr args) (cddr args) self)))
+                  system-environment (cadr args) (cddr args) (λ (args keys) args))))
          ((equal? (car args) "--preload")
             (if (and (= (length args) 4) (equal? (caddr args) "-o"))
                (preload (cadr args) (cadddr args) make-entry)
@@ -209,9 +209,15 @@ accidental dependencies.
                   (io-print-to stderr "usage: ya-lisp --preload FILE -o OUTPUT")
                   (io-exit-process 2))))
          (else
-            (let ((root (directory-of (car args))))
-               (run-file (make-loader user-kernel *features* root (cache-directory))
-                  (program-environment preloaded root) (car args) (cdr args) make-sys))))))
+            (let loop ((args args) (dirs #n))
+               (cond
+                  ((null? args) (exit-on-error usage #n))
+                  ((equal? (car args) "-I")
+                     (if (pair? (cdr args)) (loop (cddr args) (cons (cadr args) dirs)) (exit-on-error usage #n)))
+                  (else
+                     (let ((roots (reverse (cons (directory-of (car args)) dirs))))
+                        (run-file (make-loader user-kernel *features* roots (cache-directory))
+                           (program-environment preloaded roots) (car args) (cdr args) make-sys)))))))))
 
 (define (heap-entry preloaded)
    (λ (symbol-list)
