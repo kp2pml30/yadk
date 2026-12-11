@@ -216,6 +216,9 @@ for t in "${tasks[@]}"; do
 		"$prove" "work/$head.scm" "work/$(field "$t" 5)" --allow ya-elab/hello/primitives.allow "${cold[@]}"
 		continue
 	fi
+	if [[ -f $d/$t.controls ]]; then
+		python3 -IB "$d/controls.py" legacy "$d/$t.controls" "$w/${head%%/*}" || fail "$t: legacy inputs differ"
+	fi
 	: >"$s/T.time"
 	o=$s/$t
 	mkdir -p "$o"

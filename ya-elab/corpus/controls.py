@@ -11,6 +11,7 @@ SCRIPT (a Python file under work/, run on an MMB) accepts the task's MMB, exit 0
 stdout; for each leak, ya-elab proves UNIT's library
 with the edits, and SCRIPT exits 1 on that MMB, its stderr holding the text REJECT (e.g. culprit and cause).
 "audit" may also name a "joined" Python script under work/: called with JOINED OWNER, it must exit 0.
+"legacy": filename under the task directory pinning the complete sorted stage/**/*.mm1 SHA256 inventory.
 "keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0 under work/, joined) is in the joined
 .mm0 with the same text, but a GROWN def, which is BASE's with disjuncts appended (` \\/ ...` before ` $;`).
 "runs": [DEF, STATUS]: the octets of def DEF in the joined .mm0 (ya-elab/hello-extract.scm --def), run as a
@@ -26,6 +27,8 @@ keeps-base CONTROLS: prints BASE, if any.
 runs CONTROLS: prints DEF STATUS per line.
 keeps CONTROLS JOINED BASE-JOINED: prints how many declarations are kept; exit status 1 on one that is not."""
 
+import difflib
+import hashlib
 import json
 import re
 import subprocess
@@ -47,10 +50,24 @@ def replace(text, before, after, what):
 
 def main(cmd, controls, *rest):
 	c = json.loads(Path(controls).read_text())
-	unknown = sorted(set(c) - {'spec', 'source', 'audit', 'keeps', 'runs'})
+	unknown = sorted(set(c) - {'spec', 'source', 'audit', 'keeps', 'runs', 'legacy'})
 	if unknown:
 		sys.exit(f'controls.py: {controls}: unknown kinds {unknown}')
-	if cmd == 'spec':
+	if cmd == 'legacy':
+		if 'legacy' in c:
+			root = Path(rest[0])
+			expected = (root / c['legacy']).read_text().splitlines(keepends=True)
+			actual = [
+				f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(root)}\n'
+				for p in sorted((root / 'stage').rglob('*.mm1'))
+			]
+			if not expected or expected != actual:
+				sys.exit(
+					'legacy stage/ manifest differs:\n'
+					+ ''.join(difflib.unified_diff(expected, actual))
+				)
+			print(f'legacy stage: {len(actual)} files match')
+	elif cmd == 'spec':
 		joined, out = Path(rest[0]).read_text(), Path(rest[1])
 		for name, before, after in c.get('spec', []):
 			(out / f'{name}.mm0').write_text(replace(joined, before, after, name))

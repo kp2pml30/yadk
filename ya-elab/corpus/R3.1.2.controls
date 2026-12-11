@@ -7,6 +7,7 @@
 			["R3.1.2/fe/defs.mm0", "ws_tZ64) (fe_tEqz u100000000", "ws_tZ64) (fe_tEqz c1"]
 		], "R3.1.2/fg/run2c", "fg_tmplEq"]
 	],
+	"legacy": "stage-mm1.sha256",
 	"audit": {"joined": "R3.1.1/template_audit.py"},
 	"spec": [
 		[
