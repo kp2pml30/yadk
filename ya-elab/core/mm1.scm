@@ -239,7 +239,8 @@
 
 		# --Goals and metavariables, as MM1's refs to them. A goal is (mm1-goal ENTRY), ENTRY its
 		# (ID NAME TARGET PATH) in the goals, open while assigned has no proof of ID; get! gives a goal
-		# value while it is open, else its proof. A metavariable is (mm1-mvar TERM SORT); get! gives
+		# value while it is open, else (closed-proof ID): MM1 gives its proof term, which only goal?
+		# may read here. A metavariable is (mm1-mvar TERM SORT); get! gives
 		# its value, or (mm1-mvar-value SORT) while it has none. Terms are as get-decl gives them,
 		# assigned metavariables followed and open ones their handles
 
@@ -252,6 +253,11 @@
 			(make-mm1-goal-value type)
 			goal-value?
 			(type mm1-goal-value-type))
+
+		(define-record-type closed-proof
+			(make-closed-proof id)
+			closed-proof?
+			(id closed-proof-id))
 
 		(define-record-type mm1-mvar
 			(make-mm1-mvar term sort)
@@ -273,16 +279,17 @@
 		# x, unless it is a ref or a goal, which MM1's builtins and match read through: only a name
 		# known to be bound to a ref is read so (tools/mm1-transpile), so another is an error
 		(define (mm1-no-ref x)
-			(if (or (cell? x) (mm1-goal-handle? x))
-				(error "a ref held in a value, which MM1 reads through here: not mapped" x)
-				x))
+			(cond
+				((or (cell? x) (mm1-goal-handle? x)) (error "a ref held in a value, which MM1 reads through here: not mapped" x))
+				((closed-proof? x) (error "the proof term of a closed goal, read: not mapped"))
+				(else x)))
 
 		(define (mm1-null? x) (null? (mm1-no-ref x)))
 		(define (mm1-pair? x) (pair? (mm1-no-ref x)))
 		(define (mm1-number? x) (number? (mm1-no-ref x)))
 		(define (mm1-string? x) (string? (mm1-no-ref x)))
 		(define (mm1-def? x) (not (eq? (mm1-no-ref x) mm1-undef)))
-		(define (mm1-goal? x) (goal-value? (mm1-no-ref x)))
+		(define (mm1-goal? x) (and (not (closed-proof? x)) (goal-value? (mm1-no-ref x))))
 		(define (mm1-equal? x y) (equal? (mm1-no-ref x) (mm1-no-ref y)))
 		(define (mm1-atom? x) (let ((x (mm1-no-ref x))) (or (symbol? x) (dummy-value? x))))
 		(define (mm1-nth n l) (nth-value n (mm1-no-ref l)))
@@ -301,7 +308,7 @@
 				(let ((e (mm1-goal-entry r)))
 					(if (open? s e)
 						(lets ((v s (term-value s (caddr e)))) (values (make-mm1-goal-value v) s))
-						(values (get (state-get s 'assigned) (car e) #f) s)))
+						(values (make-closed-proof (car e)) s)))
 				(lets ((S (state-get s 'S)) (st (state-get s 'st)) (k i as ((store-view S) st ((store-deref S) st (mm1-mvar-term r)))))
 					(if (eq? k 'meta) (values (make-mm1-mvar-value (mm1-mvar-handle-sort r)) s) (term-value s (mm1-mvar-term r))))))
 

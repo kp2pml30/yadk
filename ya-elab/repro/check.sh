@@ -151,6 +151,12 @@ code=0
 [[ $code == 1 ]] && grep -q 'a ref held in a value, which MM1 reads through here: not mapped' "$s/held.err" ||
 	fail "effects: held.mm1: exit $code" "$(<"$s/held.err")"
 echo "effects: held.mm1, a ref a parameter holds given to null?, refused"
+(cd $r/effects && "$rs" compile -q closed.mm1 >"$s/closed.rs" 2>&1) || fail "effects: mm0-rs rejects closed.mm1:" "$(tail -3 "$s/closed.rs")"
+code=0
+(prove "$s/closed" $r/effects closed) 2>"$s/closed.err" || code=$?
+[[ $code == 1 ]] && grep -q 'the proof term of a closed goal, read: not mapped' "$s/closed.err" ||
+	fail "effects: closed.mm1: exit $code" "$(<"$s/closed.err")"
+echo "effects: closed.mm1, a closed goal's proof read past goal?, refused"
 code=0
 "$transpile" --root $r/effects/bound.mm1 --own $r/effects --out "$s/bound" --name t >"$s/bound.log" 2>&1 || code=$?
 [[ $code == 1 ]] && grep -q "an mvar pattern's boundness #t is not mapped, only _" "$s/bound.log" ||

@@ -1,0 +1,4 @@
+import "lib.mm1";
+-- get! of a closed goal is its proof term in MM1: only goal? reads it here, anything else is refused
+pub theorem c1 (a b: wff): $ a -> b -> a $ = (focus (def g (hd (get-goals))) (refine 'ax_1)
+  (if {(goal? (get! g)) or (pair? (get! g))} #undef #undef));
