@@ -13,6 +13,8 @@
 #   cache and on the cache: accepted, the same MMU
 # - effects: MM1 Lisp on hidden state, translated to tactics (ELABORATOR.md E12.4); the units it
 #   changes the Lisp world of are not cached
+# - diamond: sibling units over 1 library changing its refs, merged by imports as mm0-rs merges them;
+#   a ref MM1 would have 2 copies of is an error when read
 # - options: set-option holds in its unit and the units importing it only: u sets fuel 0, v, its
 #   sibling, proves th1 next to it, w, importing u, runs out of fuel
 # - cache keys: the run's --store and --fuel, the contents of the frozen files a unit reads and the text
@@ -137,6 +139,21 @@ grep -qx 'cache: 1 hits, 3 misses, 0 entries that did not match their sum made a
 cmp "$s/effects-cold/root.mmu" "$s/effects-fresh/root.mmu" && cmp "$s/effects-cold/root.mmu" "$s/effects-warm/root.mmu" ||
 	fail "effects: the MMU differs on the cache"
 echo "effects: $(grep -o '[0-9]* theorems elaborated' "$s/effects-cold/root.out"), accepted by mm0-rs and mm0-c; on the cache only the unit with no effects hits, the same MMU"
+
+# diamond: siblings a and b import lib and change its refs; each theorem holds only on the world
+# mm0-rs gives (it compiles each root): siblings' fresh refs are 2 refs, the last import's
+# globals win, also back to an earlier import's when imported again; a ref that a's own global and
+# lib's both reach, changed by a and b, is 2 copies in MM1 and an error when read
+for root in root again clash; do
+	(cd $r/diamond && "$rs" compile -q $root.mm1 >"$s/diamond-$root.rs" 2>&1) || fail "diamond: mm0-rs rejects $root.mm1:" "$(tail -3 "$s/diamond-$root.rs")"
+done
+prove "$s/diamond" $r/diamond root
+prove "$s/diamond" $r/diamond again
+code=0
+(prove "$s/diamond" $r/diamond clash) 2>"$s/diamond-clash.err" || code=$?
+[[ $code == 1 ]] && grep -q 'error\[tactic\] in c1: the ref lib.mm1#0 of lib.mm1 is changed differently by b.mm1' "$s/diamond-clash.err" ||
+	fail "diamond: clash.mm1: exit $code" "$(<"$s/diamond-clash.err")"
+echo "diamond: root, again accepted as mm0-rs elaborates them; clash refused: $(grep -o 'the ref [^:]*: MM1' "$s/diamond-clash.err" | head -1)"
 
 # options: hand-written units, as the transpiler writes them
 cp -r $r/options "$s/options"

@@ -1,0 +1,17 @@
+delimiter $ ( ~ $ $ ) $;
+strict provable sort wff;
+term im (a b: wff): wff;
+infixr im: $->$ prec 25;
+term not (a: wff): wff;
+prefix not: $~$ prec 41;
+axiom ax_1 (a b: wff): $ a -> b -> a $;
+axiom ax_2 (a b c: wff): $ (a -> b -> c) -> (a -> b) -> a -> c $;
+axiom ax_mp (a b: wff): $ a -> b $ > $ a $ > $ b $;
+def an (a b: wff): wff = $ ~(a -> ~b) $;
+infixl an: $/\$ prec 34;
+do {
+	(def tab (atom-map!))
+	(def c (ref! 'one))
+	(def box (ref! (ref! 0)))
+	(def (pick b) (refine (if b 'ax_1 'ax_2)))
+};

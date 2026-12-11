@@ -1,0 +1,5 @@
+import "a.mm1";
+import "b.mm1";
+import "a.mm1";
+-- importing a again gives its globals back
+pub theorem g1 (a b: wff): $ a -> b -> a $ = (focus (pick {{(get! c) == 'one} and (def? (lookup tab 'k))}));

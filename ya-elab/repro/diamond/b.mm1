@@ -1,0 +1,7 @@
+import "lib.mm1";
+do {
+	(set! c 'two)
+	(def xb (ref! (get! c)))
+	(set! (get! box) 2)
+};
+pub theorem tb (a b: wff): $ a -> b -> a $ = (focus (pick {(get! xb) == 'two}));

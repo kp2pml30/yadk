@@ -1108,9 +1108,9 @@ impl Tr<'_> {
                             self.count(format!("static {h}"));
                             let vs: Vec<Sx> = codes.into_iter().filter_map(Code::pure).collect();
                             let v = if h == "ref!" {
-                                call("mm1-static-ref", vec![quoted_id, vs.into_iter().next().unwrap_or(Sx::atom("mm1-undef"))])
+                                call("mm1-static-ref", vec![Sx::atom("F"), quoted_id, vs.into_iter().next().unwrap_or(Sx::atom("mm1-undef"))])
                             } else {
-                                call("mm1-static-map", [vec![quoted_id], vs].concat())
+                                call("mm1-static-map", [vec![Sx::atom("F"), quoted_id], vs].concat())
                             };
                             return Ok(Top { forms: vec![define(v)], kind: Some(GKind::Ref) });
                         }
@@ -1153,7 +1153,7 @@ impl Tr<'_> {
     fn cell(&mut self, x: &str, id: &str, t: Sx) -> Top {
         self.count("global computed by effects");
         let x = Sx::atom(ident(x));
-        let def = call("define", vec![x.clone(), call("mm1-static-ref", vec![Sx::Pre("'", Box::new(Sx::atom(id))), Sx::atom("mm1-undef")])]);
+        let def = call("define", vec![x.clone(), call("mm1-static-ref", vec![Sx::atom("F"), Sx::Pre("'", Box::new(Sx::atom(id))), Sx::atom("mm1-undef")])]);
         let set = lambda(Sx::list(vec![Sx::atom("%v")]), vec![call("mm1-set!", vec![x, Sx::atom("%v")])]);
         Top { forms: vec![def, step(call("tac-bind", vec![t, set]))], kind: Some(GKind::Cell) }
     }

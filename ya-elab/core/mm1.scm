@@ -139,29 +139,29 @@
 
 		(define (fail-in s message) ((tac-fail message) s))
 
-		(define mm1-world-empty (list->ff (list (cons 'heap empty) (cons 'next 0))))
+		# A world: heap, ref id → value; owners, ref id → its ref; next, the next fresh ref number of
+		# the unit in elaboration. A ref of a top-level def has its def's id; a fresh one, number N
+		# of unit U, the id U#N, so siblings' refs never meet
+		(define mm1-world-empty (list->ff (list (cons 'heap empty) (cons 'owners empty) (cons 'next 0))))
 
+		# s on world w; its fresh refs those of s's file
 		(define (mm1-enter s w)
-			(pipe s (put 'heap (get w 'heap empty)) (put 'ref-next (get w 'next 0)) (put 'ref-base (get w 'next 0)) (put 'dirty #f)))
+			(pipe s (put 'heap (get w 'heap empty)) (put 'owners (get w 'owners empty)) (put 'ref-next (get w 'next 0))
+				(put 'ref-base (get w 'next 0)) (put 'dirty #f)))
 
 		# the world after s, and whether it changed
 		(define (mm1-leave s w)
 			(if (state-get s 'dirty)
-				(values (list->ff (list (cons 'heap (state-get s 'heap)) (cons 'next (state-get s 'ref-next)))) #t)
+				(values (list->ff (list (cons 'heap (state-get s 'heap)) (cons 'owners (state-get s 'owners)) (cons 'next (state-get s 'ref-next)))) #t)
 				(values w #f)))
 
-		# w2's refs over w's: a later import's over an earlier one's, as MM1 merges globals
-		(define (mm1-world-merge w w2)
-			(list->ff
-				(list
-					(cons 'heap (ff-fold put (get w 'heap empty) (get w2 'heap empty)))
-					(cons 'next (max (get w 'next 0) (get w2 'next 0))))))
-
 		(define-record-type mm1-ref
-			(make-mm1-ref id init)
+			(make-mm1-ref id init unit n)
 			cell?
 			(id mm1-ref-id)
-			(init mm1-ref-init))
+			(init mm1-ref-init)
+			(unit mm1-ref-unit)
+			(n mm1-ref-n))
 
 		# an atom map: an ff of symbol → value
 		(define-record-type mm1-map
@@ -174,6 +174,59 @@
 			(mm1-efn proc)
 			mm1-efn?
 			(proc mm1-efn-proc))
+
+		(define absent (list 'absent))
+
+		# a value an import merge cannot give as MM1 does: read, it is an error
+		(define-record-type mm1-clash
+			(make-mm1-clash id unit import)
+			mm1-clash?
+			(id mm1-clash-id)
+			(unit mm1-clash-unit)
+			(import mm1-clash-import))
+
+		(define (clash-message c)
+			(string-append "the ref " (symbol->string (mm1-clash-id c)) " of " (mm1-clash-unit c) " is changed differently by "
+				(mm1-clash-import c) " and by an import before it, which both reach it: MM1 copies refs per import, not mapped"))
+
+		# the ids of fresh refs that values xs reach in heap
+		(define (fresh-reach heap xs)
+			(let loop ((xs xs) (seen empty))
+				(if (null? xs)
+					seen
+					(let ((x (car xs)))
+						(cond
+							((pair? x) (loop (ilist (car x) (cdr x) (cdr xs)) seen))
+							((mm1-map? x) (loop (append (ff-fold (λ (acc k v) (cons v acc)) '() (mm1-map-ff x)) (cdr xs)) seen))
+							((and (cell? x) (not (get seen (mm1-ref-id x) #f)))
+								(loop (cons (get heap (mm1-ref-id x) (mm1-ref-init x)) (cdr xs)) (put seen (mm1-ref-id x) #t)))
+							(else (loop (cdr xs) seen)))))))
+
+		# w with the world u of an import named import over it, as MM1 merges an import's globals:
+		# every ref of a unit of the import's closure (ff unit → #true) takes the import's value, a
+		# def's ref its initial value when the import did not write it. A ref that another unit's refs
+		# reach and the import gives another value, MM1 has as 2 copies: it becomes a clash
+		(define (mm1-world-merge w u closure import)
+			(lets ((wh (get w 'heap empty)) (uh (get u 'heap empty))
+					(owners (ff-fold put (get w 'owners empty) (get u 'owners empty)))
+					(in? (λ (r) (get closure (mm1-ref-unit r) #f)))
+					# id → the import's value of the refs it changes from w's
+					(new (ff-fold
+							(λ (acc id r)
+								(lets ((old (get wh id absent)) (v (get uh id (if (mm1-ref-n r) old absent))))
+									(if (and (in? r) (not (eq? v old))) (put acc id v) acc)))
+							empty owners))
+					(reach (if (empty? new)
+							empty
+							(fresh-reach wh (ff-fold (λ (acc id r) (if (in? r) acc (cons (get wh id (mm1-ref-init r)) acc))) '() owners))))
+					(heap (ff-fold
+							(λ (h id v)
+								(cond
+									((get reach id #f) (put h id (make-mm1-clash id (mm1-ref-unit (get owners id #f)) import)))
+									((eq? v absent) (del h id))
+									(else (put h id v))))
+							wh new)))
+				(list->ff (list (cons 'heap heap) (cons 'owners owners) (cons 'next (get w 'next 0))))))
 
 		# --Goals and metavariables, as MM1's refs to them. A goal is (mm1-goal ENTRY), ENTRY its
 		# (ID NAME TARGET PATH) in the goals, open while assigned has no proof of ID; get! gives a goal
@@ -308,67 +361,79 @@
 			(make-mm1-map
 				(fold (λ (ff p) (if (pair? (cdr p)) (put ff (key-of (car p)) (cadr p)) (del ff (key-of (car p))))) empty pairs)))
 
-		# a ref a top-level def makes: its id is fixed, its value init until written
-		(define (mm1-static-ref id init) (make-mm1-ref id init))
-		(define (mm1-static-map id . pairs) (make-mm1-ref id (map-of pairs)))
+		# a ref a top-level def of unit f makes: its id is fixed, its value init until written
+		(define (mm1-static-ref f id init) (make-mm1-ref id init (get f 'name #f) #f))
+		(define (mm1-static-map f id . pairs) (make-mm1-ref id (map-of pairs) (get f 'name #f) #f))
 
 		(define (heap-get s r) (get (state-get s 'heap) (mm1-ref-id r) (mm1-ref-init r)))
 
+		# (k VALUE) of ref r, a failure when an import merge made it a clash
+		(define (heap-read s r k)
+			(let ((v (heap-get s r)))
+				(if (mm1-clash? v) (fail-in s (clash-message v)) (k v))))
+
+		# a ref that persists: a def's, another unit's, or one made before this proof or step
 		(define (heap-put s r v)
-			(let ((id (mm1-ref-id r)))
+			(let ((id (mm1-ref-id r)) (n (mm1-ref-n r)))
 				(pipe s
 					(put 'heap (put (state-get s 'heap) id v))
-					(put 'dirty (or (state-get s 'dirty) (symbol? id) (< id (state-get s 'ref-base)))))))
+					(put 'owners (put (state-get s 'owners) id r))
+					(put 'dirty
+						(or (state-get s 'dirty) (not n) (not (equal? (mm1-ref-unit r) (state-get s 'file))) (< n (state-get s 'ref-base)))))))
 
 		(define (mm1-ref! . v)
 			(λ (s)
-				(let ((r (make-mm1-ref (state-get s 'ref-next) mm1-undef)))
-					(ok r (heap-put (put s 'ref-next (+ (state-get s 'ref-next) 1)) r (if (pair? v) (car v) mm1-undef))))))
+				(lets ((n (state-get s 'ref-next)) (unit (state-get s 'file))
+						(r (make-mm1-ref (string->symbol (string-append unit "#" (number->string n 10))) mm1-undef unit n)))
+					(ok r (heap-put (put s 'ref-next (+ n 1)) r (if (pair? v) (car v) mm1-undef))))))
 
 		(define (mm1-get! r)
 			(λ (s)
 				(cond
-					((cell? r) (ok (heap-get s r) s))
+					((cell? r) (heap-read s r (λ (v) (ok v s))))
 					((or (mm1-goal-handle? r) (mm1-mvar-handle? r)) (lets ((v s (handle-get s r))) (ok v s)))
 					(else (fail-in s "get!: not a ref")))))
 
 		(define (mm1-set! r v)
 			(λ (s)
 				(cond
-					((cell? r) (ok mm1-undef (heap-put s r v)))
+					((cell? r) (heap-read s r (λ (_) (ok mm1-undef (heap-put s r v)))))
 					((mm1-mvar-handle? r) (assign s r v))
 					(else (fail-in s "set!: not a ref or a metavariable")))))
 
 		(define (mm1-atom-map! . pairs) (mm1-ref! (map-of pairs)))
 
-		# m, a ref or a map, as a map
-		(define (map-value s m)
-			(let ((v (if (cell? m) (heap-get s m) m)))
-				(and (mm1-map? v) v)))
+		# (k MAP) of m, a ref or a map, MAP #false when it is no map
+		(define (map-value s m k)
+			(if (cell? m)
+				(heap-read s m (λ (v) (k (and (mm1-map? v) v))))
+				(k (and (mm1-map? m) m))))
 
 		# the value at k, else the default, called if it is a procedure, else #undef
 		(define (mm1-lookup m k . default)
 			(λ (s)
-				(let ((v (map-value s m)))
-					(cond
-						((not v) (fail-in s "lookup: not an atom map"))
-						((not (or (symbol? k) (string? k))) (ok mm1-undef s))
-						(else
-							(let ((x (get (mm1-map-ff v) (key-of k) mm1-undef)))
-								(cond
-									((mm1-def? x) (ok x s))
-									((null? default) (ok mm1-undef s))
-									((or (procedure? (car default)) (mm1-efn? (car default))) ((mm1-call (car default)) s))
-									(else (ok (car default) s)))))))))
+				(map-value s m
+					(λ (v)
+						(cond
+							((not v) (fail-in s "lookup: not an atom map"))
+							((not (or (symbol? k) (string? k))) (ok mm1-undef s))
+							(else
+								(let ((x (get (mm1-map-ff v) (key-of k) mm1-undef)))
+									(cond
+										((mm1-def? x) (ok x s))
+										((null? default) (ok mm1-undef s))
+										((or (procedure? (car default)) (mm1-efn? (car default))) ((mm1-call (car default)) s))
+										(else (ok (car default) s))))))))))
 
 		(define (mm1-insert! m k . v)
 			(λ (s)
-				(let ((old (and (cell? m) (map-value s m))))
-					(if (not old)
-						(fail-in s "insert!: not a mutable atom map")
-						(ok mm1-undef
-							(heap-put s m
-								(make-mm1-map (if (pair? v) (put (mm1-map-ff old) (key-of k) (car v)) (del (mm1-map-ff old) (key-of k))))))))))
+				(map-value s m
+					(λ (old)
+						(if (not (and old (cell? m)))
+							(fail-in s "insert!: not a mutable atom map")
+							(ok mm1-undef
+								(heap-put s m
+									(make-mm1-map (if (pair? v) (put (mm1-map-ff old) (key-of k) (car v)) (del (mm1-map-ff old) (key-of k)))))))))))
 
 		# --Tactics
 
