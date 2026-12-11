@@ -148,9 +148,13 @@
 		# (cong T CONV ...), (unfold T LHS UNFOLDED CONV ARG ...); a dedup is (BUCKETS NODES SHARED NEXT),
 		# BUCKETS hash → ((KEY . ID) ...), ids from 0, the variables first
 
-		# of the numbers in key, all fixnums below 2^20
+		# The tag is non-numeric. Mix the operands modulo the VM's fixnum width
 		(define (key-hash key)
-			(fold (λ (h x) (band (+ (* h 31) (if (number? x) x 1)) #xfffff)) 0 key))
+			(let loop ((xs (cdr key)) (h 1))
+				(if (null? xs) h
+					(lets ((x (car xs)) (m _ (fx* h 31))
+							(h _ (fx+ m (cond ((fixnum? x) x) ((number? x) (band x #xffffff)) (else 1)))))
+						(loop (cdr xs) h)))))
 
 		(define (node de id) (get (cadr de) id #f))
 
