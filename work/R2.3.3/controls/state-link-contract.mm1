@@ -1,2 +1,0 @@
-import "../yair/stateCore.mm1";
-pub theorem state_link_client {c d: set} (Pc D C W: class) (h: $ state_safe Pc D C W $): $ c ec. W -> yReach Pc c d -> d ec. W $ = '(state_safeAt h);

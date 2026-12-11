@@ -9,7 +9,8 @@
 //! The first word of LIB and of an --extern's PREFIX is a tag; a --committed tree's PREFIX is the
 //! path of DIR, as under work/: (R0.2b library logic) for DIR work/R0.2b. A copy a --canon table
 //! maps is not transpiled: an import of it is one of its original, which must have the same text
-//! and imports; a copy with 2 originals, or an original that is a copy, is an error. --in-place
+//! but import paths, importing the same files up to copies; a copy with 2 originals, or an
+//! original that is a copy, is an error. --in-place
 //! SHA (with no --name) transpiles once into the source: LIB has no tag, units are named by
 //! the path, (unit "R2.3/yair/sum"), and the header says where the file came from
 //!
@@ -1441,25 +1442,36 @@ fn analyze(args: &Args, loader: &Loader, globals: &Globals) -> Res<()> {
 /// and the original another transpiled tree's or an own file transpiled here
 fn check_copies(args: &Args, loader: &Loader) -> Res<()> {
     let canonical = |p: PathBuf| args.original(&p).unwrap_or(p);
-    let imports = |p: &Path, text: &str| -> Res<Vec<PathBuf>> {
+    // the imported files (canonical) and the text without the import paths' strings
+    let imports = |p: &Path, text: &str| -> Res<(Vec<PathBuf>, Vec<u8>)> {
         let (_, ast) = mm1_parser::parse(Arc::new(LinedString::from(text.to_string())), None);
-        ast.imports
+        let (mut rest, mut at) = (vec![], 0);
+        for (sp, _) in &ast.imports {
+            rest.extend_from_slice(&text.as_bytes()[at..sp.start]);
+            at = sp.end;
+        }
+        rest.extend_from_slice(&text.as_bytes()[at..]);
+        let files = ast
+            .imports
             .iter()
             .map(|(_, f)| {
                 let f = std::str::from_utf8(f).map_err(|e| e.to_string())?;
                 let i = p.parent().expect("a file has a directory").join(f);
                 Ok(canonical(fs::canonicalize(&i).map_err(|e| format!("{}: {e}", i.display()))?))
             })
-            .collect()
+            .collect::<Res<_>>()?;
+        Ok((files, rest))
     };
     for p in &loader.order {
         let Some(o) = args.original(p) else { continue };
         let at = |e: String| format!("{}, a copy of {}: {e}", p.display(), o.display());
-        let (copy, text) = (&loader.files[p].ast.source, fs::read_to_string(&o).map_err(|e| at(e.to_string()))?);
-        if copy.as_bytes() != text.as_bytes() {
+        let text = fs::read_to_string(&o).map_err(|e| at(e.to_string()))?;
+        let (copy_files, copy_rest) = imports(p, &loader.files[p].ast.source).map_err(at)?;
+        let (files, rest) = imports(&o, &text).map_err(at)?;
+        if copy_rest != rest {
             return Err(at("a different text".into()));
         }
-        if imports(p, &text).map_err(at)? != imports(&o, &text).map_err(at)? {
+        if copy_files != files {
             return Err(at("other imports".into()));
         }
         match args.place(&o) {
