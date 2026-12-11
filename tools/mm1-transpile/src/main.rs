@@ -9,7 +9,8 @@
 //! The first word of LIB and of an --extern's PREFIX is a tag; a --committed tree's PREFIX is the
 //! path of DIR, as under work/: (R0.2b library logic) for DIR work/R0.2b. A copy a --canon table
 //! maps is not transpiled: an import of it is one of its original, which must have the same text
-//! and imports. --in-place SHA transpiles once into the source: LIB has no tag, units are named by
+//! and imports; a copy with 2 originals, or an original that is a copy, is an error. --in-place
+//! SHA (with no --name) transpiles once into the source: LIB has no tag, units are named by
 //! the path, (unit "R2.3/yair/sum"), and the header says where the file came from
 //!
 //!   mm1-transpile --root ROOT.mm1... --own DIR --out OUTDIR [--name LIB] [--extern DIR PREFIX]...
@@ -77,19 +78,34 @@ fn names_in(path: &str) -> Res<HashSet<String>> {
         .collect())
 }
 
-/// lines COPY ORIGINAL, # starting a comment, both paths from the table's directory
+/// lines COPY ORIGINAL, a word starting with # starting a comment, both paths from the table's
+/// directory
 fn canon_table(path: &str) -> Res<Vec<(PathBuf, PathBuf)>> {
     let text = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
     let dir = Path::new(path).parent().expect("a file has a directory");
     let canon = |p: &str| fs::canonicalize(dir.join(p)).map_err(|e| format!("{path}: {p}: {e}"));
     text.lines()
-        .map(|l| l.split('#').next().unwrap_or("").trim())
-        .filter(|l| !l.is_empty())
-        .map(|l| match l.split_whitespace().collect::<Vec<_>>()[..] {
+        .map(|l| l.split_whitespace().take_while(|w| !w.starts_with('#')).collect::<Vec<_>>())
+        .filter(|ws| !ws.is_empty())
+        .map(|ws| match ws[..] {
             [copy, original] => Ok((canon(copy)?, canon(original)?)),
-            _ => Err(format!("{path}: not COPY ORIGINAL: {l}")),
+            _ => Err(format!("{path}: not COPY ORIGINAL: {}", ws.join(" "))),
         })
         .collect()
+}
+
+/// the --canon entries once each: a copy with 2 originals, or an original that is itself a copy
+/// (a chain), is an error
+fn check_canon(canon: &mut Vec<(PathBuf, PathBuf)>) -> Res<()> {
+    canon.sort();
+    canon.dedup();
+    if let Some(w) = canon.windows(2).find(|w| w[0].0 == w[1].0) {
+        return Err(format!("--canon: {} is a copy of {} and of {}", w[0].0.display(), w[0].1.display(), w[1].1.display()));
+    }
+    if let Some((c, o)) = canon.iter().find(|(_, o)| canon.iter().any(|(c, _)| o.starts_with(c))) {
+        return Err(format!("--canon: {} is a copy of {}, which is a copy itself: map it to the last original", c.display(), o.display()));
+    }
+    Ok(())
 }
 
 fn parse_args() -> Res<Args> {
@@ -130,6 +146,10 @@ fn parse_args() -> Res<Args> {
     if roots.is_empty() {
         return Err("missing --root".into());
     }
+    if in_place.is_some() && name.is_some() {
+        return Err("--in-place names libraries by their path under --own: no --name".into());
+    }
+    check_canon(&mut canons)?;
     Ok(Args {
         roots,
         own: need(own, "--own")?,
