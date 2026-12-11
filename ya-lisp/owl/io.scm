@@ -13,6 +13,7 @@ library.
       read-file-chunks        # path → (bytevector ...) | #false, 8 MiB each but the last
       write-file              # path bytevector → bool, truncating, mode 666 before umask
       write-file-atomic       # path bytevector|(bytevector ...) → bool, a new file renamed over path, parents made
+      sweep-cache             # path namespaces max-MiB → bool
       delete-file             # path → bool, whether no file is left at path
       getenv                  # name → string | #false, the process environment's value by utf8-decode, #false if it fails
       write-bytes             # port (byte ...) → bool
@@ -58,6 +59,10 @@ library.
       (define (write-file-atomic path bvec)
          (let ((path (c-path path)))
             (and path (sys-prim 9 path bvec #f))))
+
+      (define (sweep-cache path namespaces mib)
+         (let ((p (c-path path)))
+            (and p (sys-prim 11 p (cons mib (map (lambda (parts) (map c-path parts)) namespaces)) #f))))
 
       (define (delete-file path)
          (let ((path (c-path path)))

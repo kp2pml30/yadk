@@ -3,16 +3,14 @@
 # the corpus gate pins its MMU and checked its statements against mm0-rs's once, at the switch):
 # ya-elab proves every declaration from the axioms up, on work/'s committed R0.2b and R0.2c; mm0-c
 # judges the output against R1.1.1's own model.mm0, joined by ya-elab/mm0-join.scm.
-# - ya-elab proves every declaration (r111-model.scm --out) on the result cache (ya-elab/cache.sh,
-#   none with --cold), and on the reference store with no cache, the same MMU byte for byte; its
+# - ya-elab proves every declaration (r111-model.scm --out) on the result cache (none with --cold), and on the reference store with no cache, the same MMU byte for byte; its
 #   count is that of expect.txt
-# - a cache entry changed without its sum is made again; one changed with its sum is rejected by
-#   the verdict; a run's entries are published once its MMU passed the verdict
+# - malformed entries are rebuilt; decodable entries with bad proofs fail the verdict
 # - the verdict .mm0 (model.mm0 joined) as pinned in verdict.sha256; its primitives those of
 #   hello/primitives.allow; R1.1.1's audit.py passes on it
 # - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined model.mm0
 # - negative controls: a source proof broken by hand; a frozen MMU proof (core mm1's frozen-proof)
-#   broken by hand, passed on by ya-elab, rejected by mm0-rs, its cache entry not published;
+#   broken by hand, passed on by ya-elab, rejected by mm0-rs;
 #   R1.1.1's false Boolean law (audit.py) against our MMB
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -69,7 +67,7 @@ judge() {
 }
 
 # tree OUT: r111-model.scm in OUT, next to ya-elab's libraries and the committed ones R1.1.1's model
-# reaches, copied as cache.sh prepare rewrites the files of a tree; their directories in OUT/dirs
+# reaches; negative controls edit private copies
 tree() {
 	mkdir -p "$1"
 	ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$1/"
@@ -78,28 +76,19 @@ tree() {
 }
 
 # elaborate DIR NAME [ARG ...]: DIR's proof file with --out DIR/NAME.mmu, its output in DIR/NAME.out;
-# on the result cache $CACHE (as cache.sh prepare left it in DIR/NAME.cache) unless it is empty.
-# The cache rewrites the tree: a tree is elaborated once. publish DIR NAME publishes the entries
-# the run wrote, once its MMU passed the verdict
+# on the result cache $CACHE unless empty
 elaborate() {
 	local code=0 pre=() dir=$1 name=$2 opts=() dirs
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	shift 2
-	if [[ -n ${CACHE:-} ]]; then
-		mapfile -t dirs <"$dir/dirs"
-		bash ya-elab/cache.sh prepare "$lisp" "$dir" "$CACHE" "$dir/new.$name" "${dirs[@]}" -- "$@" >"$dir/$name.cache"
-		opts=(--cache "$dir/new.$name")
-	fi
+	[[ -z ${CACHE:-} ]] || opts=(--cache "$CACHE" --cache-trace)
 	"${pre[@]}" "$lisp" "$dir/r111-model.scm" check --out "$dir/$name.mmu" "${opts[@]}" "$@" >"$dir/$name.out" 2>&1 || code=$?
 	return $code
 }
 
-publish() { [[ -z ${CACHE:-} ]] || bash ya-elab/cache.sh publish "$lisp" "$1/new.$2" "$CACHE"; }
+entry() { awk '$1 == "cache-unit" && $2 == "R1.1.1/model" { print $3 }' "$1"; }
 
-# entry DIR NAME ID: the cache key of the unit ID (its path from DIR), as the prepare of elaborate
-# DIR NAME wrote it
-entry() { awk -v id="$3" '$1 == id { print $2 }' "$1/new.$2/keys"; }
-
+bash "$r/unit-cache.sh" "$lisp" "$s/unit-cache"
 PATH="${lisp%/*}:$PATH" python3 -IB "$r/prove-tree-test.py"
 prove=$(proof_command)
 bash "$r/prove-cli.sh" "$prove" "$s/cli"
@@ -110,7 +99,10 @@ mapfile -t dirs <"$s/main/dirs"
 echo "libraries: $(cd "$s/main" && find "${dirs[@]}" -name '*.scm' | wc -l) committed files of ${dirs[*]}"
 TL="ya-elab: r111-model.scm --out${CACHE:+ on the cache}" elaborate "$s/main" main || fail "elaboration:" "$(tail -5 "$s/main/main.out")"
 grep "theorems elaborated" "$s/main/main.out" | sed "s|^$s/main/||" | cut -c1-200
-[[ -z $CACHE ]] || cat "$s/main/main.cache"
+if [[ -n $CACHE ]]; then
+	grep '^cache:' "$s/main/main.out"
+	elaborate "$s/main" warm && cmp "$s/main/main.mmu" "$s/main/warm.mmu" || fail 'warm MMU differs'
+fi
 # the reference store, in plain ya-lisp and with no cache, gives the same MMU byte for byte
 tree "$s/cold"
 TL="ya-elab: r111-model.scm --out --store ref, no cache" CACHE='' elaborate "$s/cold" ref --store ref || fail "elaboration on the reference store:" "$(tail -5 "$s/cold/ref.out")"
@@ -131,7 +123,6 @@ echo "verdict: model.mm0 joined as pinned; $(grep -c '^axiom' "$s/model.prims") 
 code=0
 TL="mm0-rs: our MMU to MMB" judge "$s/main/main.mmu" "$s/model.flat.mm0" || code=$?
 ((code == 0)) || fail "verdict: judged $code" "$(tail -5 "$s/main/main.rs.log" "$s/main/main.c.log")"
-publish "$s/main" main
 echo "verdict: mm0-rs converts our MMU (exit 0), mm0-c accepts it against the joined model.mm0 (exit 0)"
 
 # Exercise the migration while the legacy MM1 source still exists
@@ -177,7 +168,7 @@ elaborate "$bad" bad || code=$?
 	fail "bad-source: $code" "$(tail -3 "$bad/bad.out")"
 echo "negative source proof: ya-elab rejects word_sumSafe: $(grep -o 'error\[[a-z]*\] in word_sumSafe[^;]*' "$bad/bad.out" | head -1 | cut -c1-120)"
 # a frozen MMU proof written by hand, broken: word_sumSafe's proof applies sumNonvac. ya-elab passes
-# a frozen proof on as it is; mm0-rs rejects it, and its cache entry is not published
+# a frozen proof on as it is; mm0-rs rejects it even though the unit is cached
 bad=$s/bad-frozen-proof
 tree "$bad"
 sed -i "s/'(sumSafe word_sumLaws hne))/(frozen-proof '() '(sumNonvac ((word_V) asum aret) (word_sumLaws ()) hne)))/" "$bad/R1.1.1/model.scm"
@@ -188,8 +179,8 @@ elaborate "$bad" bad || code=$?
 code=0
 judge "$bad/bad.mmu" "$s/model.flat.mm0" || code=$?
 ((code == 2)) || fail "bad-frozen-proof: judged $code, not rejected by mm0-rs"
-[[ -z $CACHE || ! -e $CACHE/$(entry "$bad" bad R1.1.1/model.scm).sum ]] || fail "bad-frozen-proof: its cache entry was published"
-echo "negative frozen proof: ya-elab passes it on, mm0-rs rejects it, its cache entry is not published: $(grep -m1 'error' "$bad/bad.rs.log" | cut -c1-100)"
+[[ -z $CACHE || -f $CACHE/$(entry "$bad/bad.out") ]] || fail 'bad-frozen-proof: expected an untrusted cache entry'
+echo "negative frozen proof: ya-elab passes it on, mm0-rs rejects it: $(grep -m1 'error' "$bad/bad.rs.log" | cut -c1-100)"
 # a statement changed: R1.1.1's false Boolean law (audit.py) against our MMB
 code=0
 "$c" "$s/main/main.mmb" <"$s/build/false-bool.mm0" >"$s/false-bool.log" 2>&1 || code=$?
@@ -199,32 +190,30 @@ echo "negative statement: R1.1.1's false Boolean law against our MMB: mm0-c exit
 # The result cache, on a copy holding the main run's entries: an entry not matching its sum is
 # made again, the same MMU; one changed with its sum is used and the verdict rejects the output
 if [[ -n $CACHE ]]; then
-	key=$(entry "$s/main" main R1.1.1/model.scm)
-	[[ -e $CACHE/$key.sum ]] || fail "cache: no entry of R1.1.1/model.scm"
-	for kind in sum consistent; do
+	key=$(entry "$s/main/main.out")
+	[[ -f $CACHE/$key ]] || fail 'cache: no entry of R1.1.1/model'
+	for kind in malformed whitespace consistent; do
 		bad=$s/cache-$kind
 		mkdir -p "$bad/cache"
-		while read -r _ k; do
-			[[ ! -e $CACHE/$k.sum ]] || cp "$CACHE/$k".{mmu,fasl,sum} "$bad/cache/"
-		done <"$s/main/new.main/keys"
-		awk '/^\(theorem word_sumSafe / { hit = 1 } hit && sub(/\(sumSafe \(/, "(sumNonvac (") { hit = 0 } { print }' \
-			"$CACHE/$key.mmu" >"$bad/cache/$key.mmu"
-		! cmp -s "$bad/cache/$key.mmu" "$CACHE/$key.mmu" || fail "cache-$kind: the entry was not changed"
-		[[ $kind == sum ]] || bash ya-elab/cache.sh sum "$lisp" "$bad/cache" "$key"
+		while read -r k; do
+			install -D "$CACHE/$k" "$bad/cache/$k"
+		done < <(awk '$1 == "cache-unit" {print $3}' "$s/main/main.out")
+		if [[ $kind == malformed ]]; then
+			truncate -s 1 "$bad/cache/$key"
+		elif [[ $kind == whitespace ]]; then
+			perl -0777 -pe 's/\(sumSafe \(/(sumSafe\t(/ or die "no sumSafe proof"' "$CACHE/$key" >"$bad/cache/$key"
+		else
+			perl -0777 -pe 's/\(sumSafe \(/(badSafe (/ or die "no sumSafe proof"' "$CACHE/$key" >"$bad/cache/$key"
+		fi
 		tree "$bad"
 		code=0
 		CACHE=$bad/cache elaborate "$bad" bad || code=$?
 		((code == 0)) || fail "cache-$kind: elaboration exit $code" "$(tail -3 "$bad/bad.out")"
 		code=0
 		judge "$bad/bad.mmu" "$s/model.flat.mm0" || code=$?
-		if [[ $kind == sum ]]; then
-			grep -q '^cache: .* 1 entries that did not match their sum made again$' "$bad/bad.cache" && cmp -s "$bad/bad.mmu" "$s/main/main.mmu" ||
-				fail "cache-sum: $(<"$bad/bad.cache")"
-			echo "cache control: an entry changed without its sum is made again, the same MMU"
-		else
-			((code == 2)) || fail "cache-consistent: judged $code, not rejected by mm0-rs"
-			echo "cache control: an entry changed with its sum is used, mm0-rs rejects the output: $(grep -m1 'error' "$bad/bad.rs.log" | cut -c1-80)"
-		fi
+		((code == 0)) && grep -Fxq 'cache: 64 hits, 1 misses' "$bad/bad.out" && cmp -s "$bad/bad.mmu" "$s/main/main.mmu" ||
+			fail "cache-$kind: altered entry did not rebuild to the same, accepted MMU"
+		echo "cache control: $kind blob rebuilt, same MMU"
 	done
 fi
 

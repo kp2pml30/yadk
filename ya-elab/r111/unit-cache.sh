@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+lisp=$(realpath "$1")
+s=$2
+mkdir -p "$s/t"
+ln -s "$PWD"/ya-elab/{core,mm0,out} "$s/"
+printf 'provable sort wff;\n' >"$s/model.mm0"
+printf '(define-library (t a) (import (owl toplevel) (core file)) (export F) (begin (define F (unit "a")) (sort F wff provable)))\n' >"$s/t/a.scm"
+printf '(define-library (t b) (import (owl toplevel) (core file) (prefix (t a) a:)) (export F) (begin (define F (unit "b")) (import-unit F a:F)))\n' >"$s/t/b.scm"
+printf '(define-library (t c) (import (owl toplevel) (core file)) (export F) (begin (define F (unit "c"))))\n' >"$s/t/c.scm"
+printf '(import (core file) (prefix (t b) b:) (prefix (t c) c:))\n(define P (proof-file "model.mm0"))\n(import-unit P b:F)\n(import-unit P c:F)\n(define main (proof-main P))\n' >"$s/top.scm"
+for run in cold warm; do
+	"$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/$run.mmu" >"$s/$run.log"
+done
+grep -Fx 'cache: 3 hits, 0 misses' "$s/warm.log"
+cmp "$s/cold.mmu" "$s/warm.mmu"
+cp "$lisp" "$s/other-vm"
+chmod u+w "$s/other-vm"
+printf 'different native build' >>"$s/other-vm"
+"$s/other-vm" "$s/top.scm" check --store c --cache "$s/cache" --out "$s/native.mmu" >"$s/native.log"
+grep -Fx 'cache: 0 hits, 3 misses' "$s/native.log"
+cmp "$s/native.mmu" "$s/cold.mmu"
+printf '\n' >>"$s/t/a.scm"
+"$lisp" "$s/top.scm" check --cache "$s/cache" --cache-trace --out "$s/edit.mmu" >"$s/edit.log"
+grep -Fx 'cache: 1 hits, 2 misses' "$s/edit.log"
+grep -Eq '^cache-unit c [^ ]+ hit$' "$s/edit.log"
+cmp "$s/cold.mmu" "$s/edit.mmu"
+root=$s/cache/elab/unit/00/00
+mkdir -p "$root"
+old=$root/$(printf '%048d' 0)
+truncate -s 2M "$old"
+touch -d '2 days ago' "$old" "$root/.tmp.123456789abcdef0"
+touch "$root/.tmp.0123456789abcdef"
+YA_ELAB_CACHE_MIB=1 "$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/swept.mmu" >"$s/sweep.log"
+[[ ! -e $old && ! -e $root/.tmp.123456789abcdef0 && -e $root/.tmp.0123456789abcdef ]] || { echo 'cache sweep did not respect size and temp age' >&2; exit 1; }
+cmp "$s/swept.mmu" "$s/cold.mmu"
+# A library may construct F as plain data without importing the elaborator.
+mkdir -p "$s/source/core" "$s/source/t"
+cp "$PWD"/ya-elab/core/*.scm "$s/source/core/"
+cp "$s/model.mm0" "$s/source/"
+printf '(define-library (t data) (import (owl toplevel)) (export F) (begin (define F (put empty (quote name) "data"))))\n' >"$s/source/t/data.scm"
+printf '(import (core file) (prefix (t data) d:))\n(define P (proof-file "model.mm0"))\n(import-unit P d:F)\n(define main (proof-main P))\n' >"$s/source/top.scm"
+for run in first changed; do
+	printf '\n' >>"$s/source/core/file.scm"
+	"$lisp" -I "$s/source" -I "$PWD/ya-elab" "$s/source/top.scm" check --cache "$s/parser-cache" >"$s/$run.log"
+	grep -Fxq 'cache: 0 hits, 1 misses' "$s/$run.log"
+done
+[[ $(find "$s/parser-cache/mm0" -type f | wc -l) == 2 ]] || { echo 'parsed model survived a source build change' >&2; exit 1; }
