@@ -4,7 +4,7 @@ Task: `.local/roadmap/tasks/R2.2-zf.2a.md` (B5 without `call_indirect`). Common 
 Report: `.local/roadmap/reports/R2.2-zf.2a.md`. Started as a copy of R2.2-zf.1b (its `PROGRESS.md` design holds unless
 changed below). Top file `zf2a.mm1`.
 Source: the committed `.scm` files, transpiled once from the `.mm1` at `b4bcc39179ce` (the `.mm1` are deleted); the
-files R2.2-zf.1b has byte for byte are its (`canon.txt`). Gate: the corpus gate (task R2.2-zf.2a), with the
+files R2.2-zf.1b has byte for byte are its (`canon.txt`). Gate: `ya-elab/corpus/check.sh --test R2.2-zf.2a`, with the
 spec and source controls of the old `controls.json` in `ya-elab/corpus/R2.2-zf.2a.controls`. `validation/validation`
 adds its `ws-cong` rules to R2.2-zf.1b's table as values (`ws-cong-add`), no `insert!`
 
