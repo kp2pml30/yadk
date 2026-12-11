@@ -27,7 +27,9 @@ nix build .#ya-prove -o .local/prove
 
 `ya-prove` takes a proof program or a `work/` unit exporting `F`. It joins the independent `.mm0` with its imports, checks the converted proof with `mm0-c`, and optionally checks the primitives against `--allow`. New result-cache entries are published only after all checks pass. Set `YA_ELAB_CACHE` to override `${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab`
 
-For the full regression gates, run `ya-elab/r111/check.sh --test`, `ya-elab/hello/check.sh --test`, and `ya-elab/corpus/check.sh --test`. Without `--test` these check only the selected proofs; for example, `ya-elab/corpus/check.sh R2.2-zf.1b` checks 1 task
+By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `ya-elab/corpus/check.sh R2.2-zf.1b` does not detect an intentional weakening of the model if the proof still satisfies it
+
+Run `ya-elab/r111/check.sh --test`, `ya-elab/hello/check.sh --test`, and `ya-elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMU pins (`r111/verdict.sha256`, hello pins, `corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and R1.1.1's `audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
 
 Render the specification to HTML, 1 page per document:
 
