@@ -1,5 +1,5 @@
 import "fixtures.mm0";
-import "../source/closure.mm0";
+import "../../R2.3.2-hello/source/closure.mm0";
 --| hello.yair's memory is R2.3.2-hello's `img_hello` and two-writes' is `img_two` (same balanced literal trees)
 theorem quote_helloImg: $ lit_data = img_hello $;
 theorem quote_swapImg: $ quote_swapData = img_two $;

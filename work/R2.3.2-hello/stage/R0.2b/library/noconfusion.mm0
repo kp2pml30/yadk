@@ -1,7 +1,0 @@
-import "finite.mm0";
-import "unique.mm0";
-
-theorem noTwoCycle (a b: set): $ a es. b -> ~b es. a $;
-theorem succMember (a s i: set): $ zSucc a s -> (i es. s <-> i es. a \/ i =s a) $;
-theorem succNonzero (a s: set): $ zSucc a s -> ~zEmpty s $;
-theorem succInjective (a b s: set): $ zSucc a s -> zSucc b s -> a =s b $;

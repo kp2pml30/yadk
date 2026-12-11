@@ -20,7 +20,7 @@ Brief: `.local/roadmap/tasks/R3.2.1.md`. Work dir `.local/work/R3.2.1/`
 ## Staging
 
 R2.3.2-hello's world (R1.1.1 on R2.3.2's yair): R2.5.1 is work/'s, and `stage/` holds R2.1.1's slice and R3.3.1's
-writer closures with their imports repointed to it and to R2.5.1's stage, files of R3.2.1's own
+writer closures with their imports repointed to it and to R2.3.2-hello's stage, files of R3.2.1's own
 
 ## Host responses
 
