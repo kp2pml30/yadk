@@ -139,8 +139,8 @@ stage() {
 }
 
 # externs TREE [TASK]: --committed arguments for every R0.2b, R0.2c or lib directory under TREE
-# that is a copy of work/'s R0.2b or R0.2c (base.py: the same files, importing the same files), and
-# for TREE's other directories of work/ with committed libraries but TASK's
+# that is a copy of work/'s R0.2b or R0.2c, and for TREE's other directories of work/ with committed
+# libraries but TASK's that are copies of work/'s (base.py: .mm1 files, the same, importing the same)
 externs() {
 	local dir base x
 	while read -r dir; do
@@ -149,7 +149,8 @@ externs() {
 		! python3 -I -B $d/base.py "$dir" "work/$base" || printf -- '--committed\n%s\n%s\n' "$dir" "$base"
 	done < <(find "$1" -type d \( -name R0.2b -o -name R0.2c -o -name lib \) | sort)
 	for x in "${committed[@]}"; do
-		[[ $x == R0.2[bc] || $x == "${2:-}" || ! -d $1/$x ]] || printf -- '--committed\n%s\n%s\n' "$1/$x" "$x"
+		[[ $x == R0.2[bc] || $x == "${2:-}" || ! -d $1/$x ]] || ! python3 -I -B $d/base.py "$1/$x" "work/$x" ||
+			printf -- '--committed\n%s\n%s\n' "$1/$x" "$x"
 	done
 }
 # control: a copy of R0.2c one level deeper, whose imports out of it name other files, is not the base
