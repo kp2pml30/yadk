@@ -15,7 +15,7 @@
 	(import (owl toplevel) (ya store) (mm0 env) (core error) (core context) (core tactic))
 	(export fresh foldl foldl%m refine-extra-args exact frozen-proof mm1-string mm1-nth mm1-atom? mm1-dummy
 		mm1-undef mm1-def? mm1-no-ref mm1-truthy mm1-not mm1-null? mm1-pair? mm1-number? mm1-string? mm1-equal? mm1-map-lists mm1-apply-spread mm1-apply-variadic mm1-apply-variadic%m mm1-fix-variadic mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
-		mm1-world-empty mm1-enter mm1-leave mm1-world-merge
+		mm1-world-empty mm1-enter mm1-leave mm1-world-merge mm1-world-prune
 		mm1-static-ref mm1-static-map mm1-ref? mm1-ref! mm1-get! mm1-set! mm1-atom-map! mm1-lookup mm1-insert!
 		mm1-refine mm1-refine-value mm1-proof mm1-focus mm1-get-decl mm1-formula mm1-have
 		mm1-get-goals mm1-set-goals mm1-goal-type mm1-get-mvars mm1-local-ctx mm1-infer-type mm1-pp
@@ -211,10 +211,21 @@
 								(loop (cons (get heap (mm1-ref-id x) (mm1-ref-init x)) (cdr xs)) (put seen (mm1-ref-id x) #t)))
 							(else (loop (cdr xs) seen)))))))
 
+		# w with its refs that no def's ref reaches dropped: the temporaries of proofs and steps
+		(define (mm1-world-prune w)
+			(lets ((h (get w 'heap empty)) (o (get w 'owners empty))
+					(live (fresh-reach h (ff-fold (λ (acc id r) (if (mm1-ref-n r) acc (cons (get h id (mm1-ref-init r)) acc))) '() o)))
+					(keep? (λ (id) (or (not (mm1-ref-n (get o id #f))) (get live id #f)))))
+				(list->ff
+					(list
+						(cons 'heap (ff-fold (λ (acc id v) (if (keep? id) acc (del acc id))) h h))
+						(cons 'owners (ff-fold (λ (acc id r) (if (keep? id) acc (del acc id))) o o))
+						(cons 'next (get w 'next 0))))))
+
 		# w with the world u of an import named import over it, as MM1 merges an import's globals:
 		# every ref of a unit of the import's closure (ff unit → #true) takes the import's value, a
-		# def's ref its initial value when the import did not write it. A ref that another unit's refs
-		# reach and the import gives another value, MM1 has as 2 copies: it becomes a clash
+		# def's ref its initial value when the import did not write it. A ref that the defs' refs of
+		# another unit reach and the import gives another value, MM1 has as 2 copies: it becomes a clash
 		(define (mm1-world-merge w u closure import)
 			(lets ((wh (get w 'heap empty)) (uh (get u 'heap empty))
 					(owners (ff-fold put (get w 'owners empty) (get u 'owners empty)))
@@ -227,7 +238,7 @@
 							empty owners))
 					(reach (if (empty? new)
 							empty
-							(fresh-reach wh (ff-fold (λ (acc id r) (if (in? r) acc (cons (get wh id (mm1-ref-init r)) acc))) '() owners))))
+							(fresh-reach wh (ff-fold (λ (acc id r) (if (or (in? r) (mm1-ref-n r)) acc (cons (get wh id (mm1-ref-init r)) acc))) '() owners))))
 					(heap (ff-fold
 							(λ (h id v)
 								(cond

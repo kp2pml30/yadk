@@ -193,11 +193,12 @@ echo "effects: count.mm1, an effectful function's dropped pure pass is not count
 # mm0-rs gives (it compiles each root): siblings' fresh refs are 2 refs, the last import's
 # globals win, also back to an earlier import's when imported again; a ref that a's own global and
 # lib's both reach, changed by a and b, is 2 copies in MM1 and an error when read
-for root in root again clash; do
+for root in root again clash temps; do
 	(cd $r/diamond && "$rs" compile -q $root.mm1 >"$s/diamond-$root.rs" 2>&1) || fail "diamond: mm0-rs rejects $root.mm1:" "$(tail -3 "$s/diamond-$root.rs")"
 done
 prove "$s/diamond" $r/diamond root
 prove "$s/diamond" $r/diamond again
+prove "$s/diamond" $r/diamond temps
 code=0
 (prove "$s/diamond" $r/diamond clash) 2>"$s/diamond-clash.err" || code=$?
 [[ $code == 1 ]] && grep -q 'error\[tactic\] in c1: the ref lib.mm1#0 of lib.mm1 is changed differently by b.mm1' "$s/diamond-clash.err" ||

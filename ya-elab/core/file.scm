@@ -670,7 +670,9 @@
 							(ctx-put 'exports (put (or (ctx-get ctx 'exports) empty) unit (cons (ctx-get ctx 'env) (reverse (cons unit (ctx-get ctx 'order))))))
 							(ctx-put 'own (put (or (ctx-get ctx 'own) empty) unit (reverse (ctx-get ctx 'steps))))
 							(ctx-put 'unit-options (put (or (ctx-get ctx 'unit-options) empty) unit (ctx-get ctx 'options)))
-							(ctx-put 'unit-worlds (put (or (ctx-get ctx 'unit-worlds) empty) unit (ctx-get ctx 'world)))
+							(ctx-put 'unit-worlds
+								(put (or (ctx-get ctx 'unit-worlds) empty) unit
+									(if (ctx-get ctx 'dirty) (mm1-world-prune (ctx-get ctx 'world)) (ctx-get ctx 'world))))
 							(ctx-put 'stack (cdr (ctx-get ctx 'stack)))
 							(ctx-put 'ranked #f))))
 				(fold (λ (ctx fv) (ctx-put ctx (car fv) (cdr fv))) ctx (zip cons scope-fields saved))))
