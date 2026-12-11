@@ -97,6 +97,26 @@ impl Tr<'_> {
         *self.constructs.entry(c.into()).or_default() += 1;
     }
 
+    /// the first antiquotation ,e in the formula at sp whose e runs effects: the statement is
+    /// mm0-rs's, so e is never run here. A , that does not start a Lisp expression is notation
+    pub fn effectful_antiquote(&mut self, sp: Span) -> Option<String> {
+        let text = self.text;
+        (sp.start..sp.end.saturating_sub(1)).find_map(|i| {
+            let next = text[i + 1];
+            if text[i] != b',' || !(next == b'(' || next == b'\'' || next.is_ascii_alphabetic()) {
+                return None;
+            }
+            let mut p = mm1_parser::Parser { source: text, errors: vec![], imports: vec![], idx: i + 1, restart_pos: None };
+            let e = p.sexpr().ok()?;
+            let snap = self.snapshot();
+            self.fns.push(BTreeSet::new());
+            let c = self.eval(&e, &mut vec![]);
+            self.fns.pop();
+            self.restore(snap);
+            matches!(c, Ok(Code::E(_))).then(|| self.span(e.span).to_string())
+        })
+    }
+
     fn snapshot(&self) -> Snapshot {
         Snapshot { constructs: self.constructs.clone(), used: self.used.clone(), used_m: self.used_m.clone(), refs: self.refs.clone() }
     }

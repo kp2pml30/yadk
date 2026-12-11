@@ -156,6 +156,11 @@ code=0
 [[ $code == 1 ]] && grep -q "an mvar pattern's boundness #t is not mapped, only _" "$s/bound.log" ||
 	fail "effects: bound.mm1: exit $code" "$(<"$s/bound.log")"
 echo "effects: bound.mm1, an mvar pattern matching boundness #t, refused"
+code=0
+"$transpile" --root $r/effects/anti.mm1 --own $r/effects --out "$s/anti" --name t >"$s/anti.log" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q "q1: the antiquotation ,(begin (tick) 'a) of its statement runs effects" "$s/anti.log" ||
+	fail "effects: anti.mm1: exit $code" "$(<"$s/anti.log")"
+echo "effects: anti.mm1, a statement whose antiquotation runs effects, refused"
 
 # diamond: siblings a and b import lib and change its refs; each theorem holds only on the world
 # mm0-rs gives (it compiles each root): siblings' fresh refs are 2 refs, the last import's

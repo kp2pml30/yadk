@@ -1080,8 +1080,17 @@ impl Out<'_> {
     }
 
     /// the binder groups, hypotheses and statement of an axiom or theorem
-    fn assertion(&self, env: &FrozenEnv, name: &str, d: &Decl, text: &[u8], t: mm0_rs::ThmId) -> Res<(Vec<Sx>, String)> {
+    fn assertion(&self, env: &FrozenEnv, name: &str, d: &Decl, text: &[u8], t: mm0_rs::ThmId, tr: &mut Tr<'_>) -> Res<(Vec<Sx>, String)> {
         let thm = env.thm(t);
+        let formulas = d.bis.iter().filter_map(|b| b.ty.as_ref()).chain(d.ty.as_ref()).filter_map(|t| match t {
+            AstType::Formula(f) => Some(f.0),
+            _ => None,
+        });
+        for sp in formulas.collect::<Vec<_>>() {
+            if let Some(e) = tr.effectful_antiquote(sp) {
+                return Err(format!("{name}: the antiquotation ,{e} of its statement runs effects, which are not run here: not mapped"));
+            }
+        }
         let mut groups = binder_groups(env, &thm.args)?;
         // a formula with an antiquotation (,e) is the statement mm0-rs elaborated, its terms applied
         // in prefix form, as MM1 splices the value of e in where it is
@@ -1233,7 +1242,7 @@ impl Out<'_> {
             }
             (DeclKind::Axiom, Some(DeclKey::Thm(t))) => {
                 tr.count("axiom declaration");
-                let (groups, stmt) = self.assertion(env, &name, d, text, t)?;
+                let (groups, stmt) = self.assertion(env, &name, d, text, t, tr)?;
                 let head = Sx::list(vec![Sx::atom("axiom"), Sx::atom("F"), Sx::atom(&name), Sx::list(groups)]);
                 head_line(&mut out, &head, &stmt);
             }
@@ -1241,7 +1250,7 @@ impl Out<'_> {
                 counts.theorems += 1;
                 tr.count("theorem declaration");
                 let vis = if env.thm(t).vis.contains(Modifiers::PUB) { "pub " } else { "" };
-                let (groups, stmt) = self.assertion(env, &name, d, text, t)?;
+                let (groups, stmt) = self.assertion(env, &name, d, text, t, tr)?;
                 let proof = if listed(&self.args.frozen_proof, &name) || listed(&self.args.explicit, &name) {
                     let (dummies, p) = self.proofs.0.get(&name).ok_or_else(|| format!("{name}: no MMU proof"))?;
                     let (f, n) = if listed(&self.args.frozen_proof, &name) {
