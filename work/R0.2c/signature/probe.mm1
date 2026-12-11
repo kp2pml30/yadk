@@ -1,2 +1,0 @@
-import "../../../third-party/mm0/examples/peano.mm1";
-do { (map (fn (n) (display (->string (get-decl n)))) '(and sb div mod rec)) };

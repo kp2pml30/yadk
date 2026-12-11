@@ -1,9 +1,0 @@
-elab m.mm1
-elab core.mm1
-elab logic.mm1
-elab set.mm1
-elabbed set.mm1
-elabbed logic.mm1
-elabbed core.mm1
-elabbed m.mm1
-3 sorts, 51 term/def, 483 ax/thm

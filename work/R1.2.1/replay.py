@@ -27,10 +27,14 @@ def replay(out):
     rs, checker = tools / 'mm0-rs', tools / 'mm0-c'
     ref = Path('../R0.2b')
     copy = Path('../R2.3/lib')
-    matches = sorted(p for p in copy.rglob('*') if p.suffix in ('.mm0', '.mm1'))
+    # R2.3 is committed as .scm since its switch: its lib/ at its switch commit
+    switch = Path('../R2.3/switch.sha').read_text().strip()
+    listed = run(['git', 'ls-tree', '-r', '--name-only', switch, '--', copy], check=True, capture_output=True, text=True).stdout
+    matches = sorted(Path(p) for p in listed.splitlines() if p.endswith(('.mm0', '.mm1')))
     assert matches
     for p in matches:
-        run(['cmp', p, ref / p.relative_to(copy)], check=True)
+        old = run(['git', 'show', f'{switch}:./{p}'], check=True, capture_output=True).stdout
+        assert old == (ref / p.relative_to(copy)).read_bytes(), p
     print(f'Matched {len(matches)} common library files', flush=True)
     for mode, opts in [('normal', []), ('stripped', ['-s'])]:
         start = perf_counter()

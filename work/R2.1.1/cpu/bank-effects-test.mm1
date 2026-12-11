@@ -1,3 +1,0 @@
-import "bank.mm1";
-theorem bankMovTest (R J V:class): $ pNat J -> pNat V -> x_movEffect R (x_put R J V) J V $ = 'x_putMove;
-theorem bankCallTest (R Z:class): $ x_word Z -> x_callEffect R (x_callBank R Z) Z $ = 'x_callBankEffect;

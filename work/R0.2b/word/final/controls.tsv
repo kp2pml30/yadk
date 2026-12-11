@@ -1,7 +1,0 @@
-case	control	exit
-dense-add	C-rejects-flipped-output	255
-dense-add	rs-rejects-flipped-goal-with-original-proof	1
-dense-mul	C-rejects-flipped-output	255
-dense-mul	rs-rejects-flipped-goal-with-original-proof	1
-minus1-add	C-rejects-flipped-output	255
-minus1-mul	C-rejects-flipped-output	255

@@ -63,7 +63,7 @@ prove() {
 		(($# == 0)) || "$@"
 	fi
 	"$lisp" "$out/$root.scm" check --out "$out/$root.mmu" "${opts[@]}" >"$out/$root.out" 2>&1 || fail "$root: elaboration:" "$(tail -5 "$out/$root.out")"
-	(cd "$dir" && "$rs" join "$root.mm0" "$out/$root.joined.mm0")
+	"$lisp" ya-elab/mm0-join.scm "$(realpath "$dir")/$root.mm0" "$out/$root.joined.mm0" || fail "$root: the .mm0 join failed"
 	"$rs" compile -q "$out/$root.mmu" "$out/$root.mmb" >"$out/$root.rs.log" 2>&1 || fail "$root: mm0-rs:" "$(tail -5 "$out/$root.rs.log")"
 	"$c" "$out/$root.mmb" <"$out/$root.joined.mm0" >"$out/$root.c.log" 2>&1 || fail "$root: mm0-c:" "$(tail -5 "$out/$root.c.log")"
 	[[ -z $cache ]] || bash ya-elab/cache.sh publish "$lisp" "$out/new" "$cache"
