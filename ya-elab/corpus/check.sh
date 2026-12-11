@@ -370,7 +370,7 @@ for t in "${tasks[@]}"; do
 			m=$((m + 1))
 		done < <(python3 -I -B $d/controls.py source "$d/$t.controls" || echo "! controls.py")
 		controls=", $n spec controls rejected by mm0-c, $m source controls by ya-elab"
-		[[ ! -s $o/runs ]] || controls+=", $(paste -sd, "$o/runs" | sed 's/,/, /g')"
+		[[ ! -s $o/runs ]] || controls+="; $(paste -sd ';' "$o/runs" | sed 's/;/; /g')"
 		# the audit: its script accepts our MMB, and rejects each leak's, elaborated as ya-elab accepts it
 		python3 -I -B $d/controls.py audit "$d/$t.controls" >"$o/audit.list" || fail "$t: $d/$t.controls unreadable"
 		mapfile -t audit <"$o/audit.list"
