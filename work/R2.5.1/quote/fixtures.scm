@@ -51,7 +51,8 @@
 		(theorem F quote_bindSet ((I T V class))
 			#"quote_isSet I -> quote_isSet T -> quote_isSet V -> quote_isSet (quote_bind I T V)"
 			'(exp @ exp @ sylc quote_pairIsSet anll @ sylc quote_pairIsSet anlr anr))
-		# `hello.yair`: memory `heap` (name 0) holds `hello world\n`; `let off: word = 0`, `let len: word = 12`,
+		# `hello.yair` (work/M-hello.0/fixtures/, whose emit.py makes the reference ELF):
+		# memory `heap` (name 0) holds `hello world\n`; `let off: word = 0`, `let len: word = 12`,
 		# `let ok: bit = 0`, `sys_write1(heap, off, len)`, `exit ok`
 		(def F quote_helloG1 () class #"quote_let quote_noLets (quote_bind mz quote_tyWord mz)")
 		(def F quote_helloG2 () class
@@ -152,7 +153,7 @@
 			'(iani quote_nat5 @ ordTrans quote_nat5 quote_lt5w12 (anri sys_fits12)))
 		(theorem F quote_tenSet () #"quote_isSet (Tb0 (Tb1 (Tb0 (Tb1 mz))))"
 			'(quote_natIsSet quote_nat10))
-		# `two-writes.yair`: memory `buf` (name 0) holds `tail\nhead `; `let head: word = 5`,
+		# `two-writes.yair` (work/M-hello.0/fixtures/): memory `buf` (name 0) holds `tail\nhead `; `let head: word = 5`,
 		# `sys_write1(buf, head, 0x5)`, `sys_write1(buf, 0, 5)`, `exit 1`
 		(def F quote_swapLets () class
 			#"quote_let quote_noLets (quote_bind mz quote_tyWord (Tb1 (Tb0 (Tb1 mz))))")

@@ -1,6 +1,6 @@
 # R2.5.1 Progress — Source As Data
 
-**Done incl. R2.5.1b** (`quote/link.mm1`: `quote_*IsLets`, `quote_*IsBlock`, `quote_*Every`, `quote_badType/Bv32Rejected`). Open: generic every-response progress, finite bindings (report section 5). Source: the committed `quote/*.scm`, transpiled once from the `.mm1` at `484fc8db0e75`; `stage/` and `source/` are copies of R2.3.2-hello's (`canon.txt`). Gate: the corpus gate (task R2.5.1). Report: `../../roadmap/reports/R2.5.1.md`
+**Done incl. R2.5.1b** (`quote/link.mm1`: `quote_*IsLets`, `quote_*IsBlock`, `quote_*Every`, `quote_badType/Bv32Rejected`). Open: generic every-response progress, finite bindings (report section 5). Source: the committed `quote/*.scm`, transpiled once from the `.mm1` at `484fc8db0e75`; `stage/` and `source/` were copies of R2.3.2-hello's and collapsed into its units; their `.mm0` stay for the verdict. Gate: the corpus gate (task R2.5.1). Report: `../../roadmap/reports/R2.5.1.md`
 
 Interface:
 - `quote/ast.mm0`: AST constructors, `quote_accepted` (validator), `quote_run` (denotation), `quote_host`,

@@ -1,4 +1,4 @@
-# The octets a checked compile theorem names, from the joined .mm0 alone (work/M-hello.1/extract.py):
+# The octets a checked compile theorem names, from the joined .mm0 alone (ported from M-hello.1's extract.py):
 #   ya-lisp ya-elab/hello-extract.scm SPEC.mm0 THEOREM "AST ARG ..." OUT.bin
 #   ya-lisp ya-elab/hello-extract.scm SPEC.mm0 --def NAME OUT.bin
 # SPEC may also be an MMU file, as ya-elab writes it
