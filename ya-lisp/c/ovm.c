@@ -492,8 +492,8 @@ static word write_file_atomic(const char *path, word chunks) {
 
 #include "cache-sweep.h"
 
-/* the system calls but read-file (3), exit (6) and getenv (10), → result */
-static word prim_sys(word op, word a, word b) {
+/* Keep infrequent filesystem paths, including cache collection, out of the opcode loop. */
+[[gnu::cold, gnu::noinline]] static word prim_sys(word op, word a, word b) {
    const char *path;
    switch (immval(op)) {
       case 4: /* write-file path bvec|(bvec ...) → bool */
