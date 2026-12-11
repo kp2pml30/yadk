@@ -30,8 +30,8 @@ prepare() {
 	realpath "$cache" >"$new/cache"
 	local build files roots
 	mapfile -t build < <(find ya-elab/core ya-elab/mm0 ya-elab/out -name '*.scm' | sort)
-	mapfile -t files < <(for d in "${dirs[@]}"; do find "$root/$d" -name '*.scm'; done | sort)
-	mapfile -t roots < <(find "$root" -maxdepth 1 -name '*.scm' | sort)
+	mapfile -t files < <(for d in "${dirs[@]}"; do find "$root/$d" -type f -name '*.scm'; done | sort)
+	mapfile -t roots < <(find "$root" -maxdepth 1 -type f -name '*.scm' | sort)
 	"$lisp" ya-elab/cache.scm prepare "$root" "$cache" "$new" \
 		--build "${build[@]}" --files "${files[@]}" --roots "${roots[@]}" --check "${args[@]}"
 }

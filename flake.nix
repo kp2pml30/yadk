@@ -89,6 +89,42 @@
             '';
           };
 
+          ya-prove = pkgs.writeShellApplication {
+            name = "ya-prove";
+            runtimeInputs =
+              (with self.packages.${system}; [
+                ya-elab
+                mm0-rs
+                mm0-c
+              ])
+              ++ (with pkgs; [
+                bash
+                coreutils
+                diffutils
+                findutils
+                gawk
+                gnused
+                python3
+              ]);
+            text =
+              let
+                support = lib.fileset.toSource {
+                  root = ./.;
+                  fileset = lib.fileset.unions [
+                    ./ya-elab/core
+                    ./ya-elab/mm0
+                    ./ya-elab/out
+                    ./ya-elab/cache.sh
+                    ./ya-elab/cache.scm
+                    ./ya-elab/mm0-join.scm
+                    ./ya-elab/hello-audit.scm
+                    ./ya-elab/prove-tree.py
+                  ];
+                };
+              in
+              "runtime=${support}/ya-elab\n" + builtins.readFile ./ya-elab/prove.sh;
+          };
+
           mm0-c = pkgs.stdenv.mkDerivation {
             pname = "mm0-c";
             version = inputs.mm0.shortRev;
