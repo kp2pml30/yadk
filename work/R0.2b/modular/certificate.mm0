@@ -1,7 +1,0 @@
-import "../word/ordinal/generic/mult.mm0";
-import "../arithmetic/transport.mm0";
-def boundRM (R M: class) (.r .m: set): wff = $ A. r A. m ((r = R /\ m = M) -> r es. m) $;
-def certP (A B M Q U R T: class) (.a .b .m .q .u .r .t: set): wff = $ A. a A. b A. m A. q A. u A. r A. t ((a = A /\ b = B /\ m = M /\ q = Q /\ u = U /\ r = R /\ t = T) -> (zPlus a b t /\ zTimes m q u /\ zPlus u r t /\ r es. m)) $;
-theorem certifyP (A B M Q U R T: class): $ (liftPlus A B T /\ liftTimes M Q U /\ liftPlus U R T /\ boundRM R M) -> certP A B M Q U R T $;
-def certT (A B M Q U R T: class) (.a .b .m .q .u .r .t: set): wff = $ A. a A. b A. m A. q A. u A. r A. t ((a = A /\ b = B /\ m = M /\ q = Q /\ u = U /\ r = R /\ t = T) -> (zTimes a b t /\ zTimes m q u /\ zPlus u r t /\ r es. m)) $;
-theorem certifyT (A B M Q U R T: class): $ (liftTimes A B T /\ liftTimes M Q U /\ liftPlus U R T /\ boundRM R M) -> certT A B M Q U R T $;

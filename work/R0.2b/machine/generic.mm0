@@ -1,7 +1,0 @@
-import "uniform.mm0";
-import "../pairs/injective.mm0";
-def mDIClass (P:class) (.z .a .b:set): wff = $ (A. z (gDS z -> z ec. P)) /\ A. a A. b (a ec. P -> gDR a b -> b ec. P) $;
-theorem mDInduction {n:set} (P:class): $ mDIClass P -> gDfiniteNat n -> n ec. P $;
-def mInv (s .k .f:set): wff = $ A. k A. f (zOp k f s -> zExec0 f k) $;
-def mInvC {.s:set}: class = $ {s | mInv s} $;
-theorem fastForwardAny {k f:set}: $ zDouble k f -> zExec0 f k $;
