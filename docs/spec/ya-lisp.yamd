@@ -95,8 +95,8 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 			#strong{L2.8} Libraries: #code{define-library}, and #code{import} with the import sets #code{only},
 			#code{except}, #code{prefix} and #code{rename}, as in R7RS. An import set is checked: naming a name the library
 			does not export, binding a name twice with #code{rename}, or a malformed set is an error. A library
-			#code{(a b)} not yet defined is loaded from #code{a/b.scm} relative to the directory of the program file,
-			whatever the working directory. The parts of a library name are symbols or non-negative integers, each one
+			#code{(a b)} not yet defined is loaded from #code{a/b.scm}: the directories given by #code{-I DIR} are
+			searched left to right, then the directory of the program file. The parts of a library name are symbols or non-negative integers, each one
 			file or directory name: an empty part, #code{.}, #code{..} or a part holding #code{/} is the error
 			#code{Bad library name}. A library file is evaluated in the bare kernel, so only #code{define-library}
 			and the like work at its top level, and only the libraries it defines reach the importer
@@ -134,7 +134,7 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 #section{Effects}
 	#list(style: "-")
 		#item
-			#strong{L3.1} A program is run as #code{ya-lisp FILE [ARG ...]}: the binary loads #code{FILE}, then calls
+			#strong{L3.1} A program is run as #code{ya-lisp [-I DIR ...] FILE [ARG ...]}: the binary loads #code{FILE}, then calls
 			its #code{main} with a #code{sys} value. #code{main} returns its exit status, an integer from 0 to 255
 			#list(style: "-")
 				#item: no #code{FILE}: #code{usage: ya-lisp FILE [ARG ...]} on stderr, exit status 2
@@ -157,6 +157,7 @@ language is what this document lists. Paths below are relative to #code{ya-lisp/
 				#item: #code{(command-line sys)}: #code{(FILE ARG ...)}, #code{FILE} as given on the command line
 				#item: #code{(exit sys status)}: ends the process with #code{status}, an integer from 0 to 255; anything else is an error
 				#item: #code{(write-stdout sys data)}, #code{(write-stderr sys data)}: #code{data} is a string (written as UTF-8 by #code{string->utf8}, so within the limit of L2.10), a bytevector or a list of bytes; the result is a boolean
+				#item: #code{(sys-export-keys sys name)}: pairs of exported value and compilation key for loaded libraries exporting #code{name}. Image libraries have the key #code{'image}; libraries without a compilation key are omitted
 				#item: #code{(sys-fs sys)}: the #code{fs} value
 				#item: #code{(read-file fs path)}: the whole file as a bytevector; #code{#false} when it is missing, unreadable, a directory, or #code{path} holds a NUL; a file longer than #code{2^24 - 1} bytes is the error #code{file longer than 16777215 bytes: PATH}
 				#item: #code{(read-file-chunks fs path)}: the whole file, of any length, as a nonempty list of bytevectors of #code{2^23} bytes each but the last, which is at most that long (1 empty bytevector for an empty file); #code{#false} as for #code{read-file}. Of a FIFO, a device or anything but a regular file at most #code{2^24 - 1} bytes are read, as it could feed the reader forever: a longer one is the error #code{not a regular file, longer than 16777215 bytes: PATH}
