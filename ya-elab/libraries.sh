@@ -19,6 +19,7 @@ fail() {
 declare -A tracked=() dirs=() reached=()
 while read -r f; do
 	f=${f#work/}
+	[[ $f == */* ]] || fail "work/$f: a committed library outside a task's directory"
 	tracked[$f]=1
 	dirs[${f%%/*}]=1
 done < <(git ls-files 'work/*.scm')

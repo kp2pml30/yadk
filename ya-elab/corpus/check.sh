@@ -101,7 +101,7 @@ ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
 w=$s/tree/work
 # the directories of work/ with committed libraries; these share 1 tree with ya-elab's core, mm0
 # and out and the gate's own files (libraries.sh refuses names that collide)
-mapfile -t committed < <(git ls-files 'work/*.scm' | cut -d/ -f2 | sort -u)
+mapfile -t committed < <(git ls-files 'work/*/*.scm' | cut -d/ -f2 | sort -u)
 
 # field TASK N: field N of TASK's line
 field() { awk -v t="$1" -v n="$2" '$1 == t { print $n }' $d/tasks.txt; }
