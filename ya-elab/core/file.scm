@@ -25,9 +25,10 @@
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
 		(core error) (core context) (core conv) (core tactic) (core replay) (core mm1) (core text) (out mmu)
+		(only (ya sys) sys-export-keys) (only (ya cache) make-cache cache-key cache-lookup cache-store)
 		(only (ya fasl) fasl-encode fasl-decode-or) (only (ya hash) blake3 hash32 image-hash) (only (ya par) par-dag par-jobs))
 	(export
-		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen cached cached-closure generate
+		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen generate
 		lisp-step
 		proof-main
 		refine by focus have get-goals traced tac-then tac-orelse tac-bind tac-return tac-fail)
@@ -47,16 +48,10 @@
 		(define (add-decl f kind name vis text proof)
 			(put f 'decls (cons (list kind name vis text proof) (get f 'decls '()))))
 
-		# A unit is the file value of 1 library of a multi-file proof (a transpiled .mm1): its
-		# declarations, and the units it imports as items (unit NAME #f ITEMS KEY). Each unit counts
-		# once, where it is first imported, as an MM1 import does. KEY, given by the result cache
-		# (ya-elab/cache.sh), names the cache entry --cache writes for the unit
-		(define (unit name . key)
-			(let ((f (put (proof-file #f) 'name name)))
-				(if (pair? key) (put f 'key (car key)) f)))
+		(define (unit name) (put (proof-file #f) 'name name))
 
 		(define (with-unit f g)
-			(add-decl f 'unit (get g 'name #f) #f (reverse (get g 'decls '())) (get g 'key #f)))
+			(add-decl f 'unit (get g 'name #f) #f (reverse (get g 'decls '())) g))
 
 		(define-syntax import-unit
 			(syntax-rules ()
@@ -66,7 +61,7 @@
 		# unit it is in. Where a unit is first imported, its items are (enter NAME #f "" KEY) ...
 		# (leave NAME #f "" #f), KEY its cache entry or #false; every import of it is then
 		# (merge NAME #f "" #f) in the importing unit, which is elaborated against its imports only
-		(define (file-decls f)
+		(define (file-decls f keys)
 			(let loop ((items (reverse (get f 'decls '()))) (unit (get f 'name #f)) (seen empty) (out '()) (origin empty)
 					(k (λ (seen out origin) (values (reverse out) origin))))
 				(cond
@@ -75,7 +70,7 @@
 						(lets ((item (car items)) (name (cadr item)) (merge (list 'merge name #f "" #f)))
 							(if (get seen name #f)
 								(loop (cdr items) unit seen (cons merge out) origin k)
-								(loop (cadddr item) name (put seen name #t) (cons (list 'enter name #f "" (list-ref item 4)) out) origin
+								(loop (cadddr item) name (put seen name #t) (cons (list 'enter name #f "" (get keys (list-ref item 4) #f)) out) origin
 									(λ (seen out origin) (loop (cdr items) unit seen (cons merge (cons (list 'leave name #f "" #f) out)) origin k))))))
 					(else
 						(loop (cdr items) unit seen (cons (car items) out)
@@ -223,22 +218,6 @@
 			(syntax-rules ()
 				((frozen f mmu) (define f (add-decl f 'frozen mmu #f "" #f)))
 				((frozen f mmu mm0) (define f (add-decl f 'frozen mmu mm0 "" #f)))))
-
-		# a unit's declarations from the result cache (ya-elab/cache.sh): ENTRY.mmu its MMU as an earlier
-		# run wrote it, joined into the output as it is, ENTRY.fasl its declarations and notations;
-		# untrusted, as the output is judged by mm0-rs and mm0-c
-		(define (add-cached f entry) (add-decl f 'cached entry #f "" #f))
-
-		(define-syntax cached
-			(syntax-rules ()
-				((cached f entry) (define f (add-cached f entry)))))
-
-		# a unit whose items are those of ID in the fasl TREE, ((ID . ITEMS) ...), which
-		# ya-elab/cache.sh writes for hits, an item (external X) of ITEMS the item with-unit makes of
-		# the F of X in exts ((X . F) ...), whose set-option items come along
-		(define (cached-closure name tree id exts)
-			(put (unit name) 'decls
-				(list (list 'closure tree #f "" (cons id (map (λ (e) (cons (car e) (car (get (with-unit (unit #f) (cdr e)) 'decls '())))) exts))))))
 
 
 		# MM1 Lisp a file runs between its declarations (ELABORATOR.md E12.4): TACTIC on a state with
@@ -474,7 +453,7 @@
 		# (ITEMS (FILE . NOTATIONS) ...) per .mm0 file of its closure, or an error
 		(define (read-frozen run path mm0)
 			(lets ((fs (opt run 'fs))
-					(at (λ (p) (normalize-path (string-append (directory-of (opt run 'file)) "/" p))))
+					(at (λ (p) (normalize-path (string-append (opt run 'base) "/" p))))
 					(name (string->symbol path))
 					(bv (read-file-chunks fs (at path)))
 					(items atoms (if bv (mmu-read-chunks bv empty-atoms) (values #f empty-atoms))))
@@ -513,18 +492,6 @@
 							((delimiter) (and (= (length d) 3) (list? (cadr d)) (or (not (caddr d)) (list? (caddr d)))))
 							(else (symbol? (cadr d))))))))
 
-		# the cache entry at path: (CHUNKS . STEPS), CHUNKS its MMU, STEPS (VIS DECL) for each
-		# declaration and notation of the unit in order, or an error
-		(define (read-cached run path)
-			(lets ((fs (opt run 'fs))
-					(bv (read-file-chunks fs (string-append path ".mmu")))
-					(blob (read-file-chunks fs (string-append path ".fasl")))
-					(steps (if blob (fasl-decode-or blob #f) #f)))
-				(cond
-					((not (and bv blob)) (decl-error run 'io (string->symbol path) (msg "cannot read the cache entry " path)))
-					((not (and (list? steps) (all cached-step? steps))) (decl-error run 'syntax (string->symbol path) (msg path ".fasl: not a list of declarations")))
-					(else (cons bv steps)))))
-
 		# p from the directory dir, both normalized, as ../ and names
 		(define (relative-path dir p)
 			(let loop ((ds (if (equal? dir ".") '() (split-char dir #\/))) (ps (split-char p #\/)))
@@ -554,46 +521,6 @@
 									(write-file-atomic fs at
 										(fasl-encode (cons (map (λ (f) (let ((rel (relative-path dir (symbol->string f)))) (cons rel (hash-of rel)))) (env-files (car loaded))) decls))))
 								(values decls #t)))))))
-
-		# f with its (closure TREE #f "" (ID . EXTS)) items replaced by the items of ID in TREE, read
-		# once each, and every unit named by the 1st string of its name, as file-decls compares names
-		# by identity; as file-decls goes, a unit is walked where its name is first seen only. An item
-		# that cannot be read or an external not in EXTS stays as (closure TREE #f "" ID), for
-		# run-decls to refuse
-		(define (expand-closures fs f)
-			# (values items seen trees), exts those of the closure items is in
-			(define (walk items seen trees exts)
-				(if (null? items)
-					(values '() seen trees)
-					(lets ((x (car items))
-							(rest (λ (ys seen trees) (lets ((xs seen trees (walk (cdr items) seen trees exts))) (values (append ys xs) seen trees)))))
-						(case (and (list? x) (pair? x) (car x))
-							((unit)
-								(lets ((s (string->symbol (if (string? (cadr x)) (cadr x) "")))
-										(name (get seen s #f)))
-									(if name
-										(rest (list (list 'unit name (caddr x) (cadddr x) (list-ref x 4))) seen trees)
-										(lets ((ys seen trees (walk (cadddr x) (put seen s (cadr x)) trees exts)))
-											(rest (list (list 'unit (cadr x) (caddr x) ys (list-ref x 4))) seen trees)))))
-							((closure)
-								(lets ((tree (or (assoc (cadr x) trees)
-											(let ((blob (read-file-chunks fs (cadr x))))
-												(cons (cadr x) (and blob (fasl-decode-or blob #f))))))
-										(trees (cons tree trees))
-										(id (list-ref x 4))
-										(ys (and (list? (cdr tree)) (let ((p (assoc (car id) (filter pair? (cdr tree))))) (and p (list? (cdr p)) (cdr p))))))
-									(if ys
-										(lets ((ys seen trees (walk ys seen trees (cdr id)))) (rest ys seen trees))
-										(rest (list (list 'closure (cadr x) #f "" (car id))) seen trees))))
-							((external)
-								(let ((u (assoc (cadr x) exts)))
-									(if u
-										(walk (cons (cdr u) (cdr items)) seen trees exts)
-										(rest (list (list 'closure "its externals" #f "" (cadr x))) seen trees))))
-							(else (rest (list x) seen trees))))))
-			(lets ((items seen trees (walk (reverse (get f 'decls '())) empty '() '())))
-				# with no closure, f as it was, its unit names untouched
-				(if (null? trees) f (put f 'decls (reverse items)))))
 
 		# def d, which the environment in scope has, added to ctx with its head: (values ctx st). Its
 		# value, if it has one and is not sealed, is the head's body in the store, the dummies formals
@@ -806,7 +733,6 @@
 																		(lets ((ctx st (add-frozen S (ctx-put c 'frozen (put known (item-name x) d)) st d)))
 																			(walk (cdr xs) ctx st (cons (list (item-vis x) d x (ctx-get ctx 'unit-key)) pubs))))))))))))))
 							((eq? kind 'option) (loop (cdr ds) (ctx-put ctx 'options (put (ctx-get ctx 'options) vis proof)) st outs pubs))
-							((eq? kind 'closure) (stop (decl-error run 'io 'closure (msg "cannot read " (list-ref item 4) " of the cache's tree " name))))
 							((eq? kind 'enter) (loop (cdr ds) (scope-enter ctx name proof) st outs pubs))
 							((eq? kind 'leave)
 								(let ((key (ctx-get ctx 'unit-key)))
@@ -832,7 +758,7 @@
 							# those of the job
 							((memq kind '(cached par))
 								(lets ((par (eq? kind 'par))
-										(r (cond (par (cons (car proof) (cadr proof))) (proof proof) (else (read-cached run name))))
+										(r (if par (cons (car proof) (cadr proof)) proof))
 										(outs (if par (append (reverse (caddr proof)) outs) outs)))
 									(if (error? r)
 										(stop r)
@@ -1080,12 +1006,28 @@
 							(and entry
 								(list (cons (cons i (reverse (cadr entry))) ifaces) (reverse (car entry)) outs (cadddr r))))))))
 
-		# decls with the units that can be elaborated in jobs so, their cache entries read: → (values
-		# decls units), units an ff of cache key → (CHUNKS STEPS), both reversed, for write-cache, of
-		# the units of jobs with a key
-		(define (par-decls run S decls)
-			(lets ((decls (map (λ (x) (if (and (eq? (car x) 'cached) (not (list-ref x 4))) (list 'cached (cadr x) #f "" (read-cached run (cadr x))) x)) decls))
-					(table (unit-table decls))
+		# Replace each clean unit with its result; workers see import interfaces, never the cache.
+		(define (par-decls sys run S decls)
+			(lets ((original (unit-table decls))
+					(cache (and (opt run 'cache) (make-cache (sys-fs sys) (opt run 'cache))))
+					(options (map (λ (k) (opt run k)) '(store fuel param)))
+					(keys (ff-fold (λ (memo i u)
+						(let visit ((memo memo) (i i))
+							(if (get memo i #f) memo
+								(lets ((u (get original i #f)) (ds (unit-imports u)) (memo (fold visit memo ds))
+										(ds (map (λ (j) (get memo j 'unknown)) ds)))
+									(put memo i (if (and cache (cadr u) (unit-eligible? u) (all string? ds))
+										(cache-key "elab/unit" 1 (list options (car u) (cadr u) ds)) 'unknown)))))) empty original))
+					(hits (ff-fold (λ (ff i key)
+						(let ((v (and (string? key) (cache-lookup cache key #f))))
+							(if (and (pair? v) (list? (car v)) (all bytevector? (car v)) (list? (cdr v)) (all cached-step? (cdr v)))
+								(put ff i v) ff))) empty keys))
+					(table (ff-map (λ (i u)
+						(let ((r (get hits i #f)))
+							(list (car u) #f (if r
+								(append (filter (λ (x) (memq (car x) '(imp option))) (caddr u))
+									(list (list 'cached (car u) #f "" (cons '() (cdr r)))))
+								(caddr u))))) original))
 					(n (ff-fold (λ (n i u) (+ n 1)) 0 table))
 					(is (iota 0 1 n))
 					(hit (fold (λ (ff i) (put ff i (unit-hit? (get table i #f)))) empty is))
@@ -1104,51 +1046,36 @@
 					(job (fold (λ (ff i) (put ff i (and (not (get hit i #f)) (get ok i #f) (ff-fold (λ (a k v) (and a (get ok k #f))) #t (get closure i empty))))) empty is))
 					# the nearest job units i depends on, through hits
 					(deps (λ (i)
-						(let loop ((js (unit-imports (get table i #f))) (out '()))
+						(let loop ((js (unit-imports (get table i #f))) (seen empty) (out '()))
 							(cond
 								((null? js) (reverse out))
-								((memq (car js) out) (loop (cdr js) out))
-								((get job (car js) #f) (loop (cdr js) (cons (car js) out)))
-								(else (loop (append (unit-imports (get table (car js) #f)) (cdr js)) out))))))
+								((get seen (car js) #f) (loop (cdr js) seen out))
+								((get job (car js) #f) (loop (cdr js) (put seen (car js) #t) (cons (car js) out)))
+								(else (loop (append (unit-imports (get table (car js) #f)) (cdr js)) (put seen (car js) #t) out))))))
 					(js (filter (λ (i) (get job i #f)) is))
-					(strip (λ (x) (if (and (eq? (car x) 'cached) (pair? (list-ref x 4))) (list 'cached (cadr x) #f "" (cons '() (cdr (list-ref x 4)))) x)))
-					(jtable (ff-map (λ (i u) (list (car u) (cadr u) (map strip (caddr u)))) table))
 					(jrun (fold del run '(fs clock t0 decls mm0-flat mm0-loaded mm0-decls)))
-					(rs (par-dag (λ (i rs) (unit-job jrun S jtable i rs)) (map (λ (i) (cons i (deps i))) js)))
-					(done (fold (λ (ff ir) (if (cdr ir) (put ff (car ir) (cdr ir)) ff)) empty (zip cons js rs))))
-				# each unit of a job: its first own item the job's outcome, the others dropped
-				(let loop ((ds decls) (stack '()) (k 0) (placed empty) (out '()) (units empty))
-					(if (null? ds)
-						(values (reverse out) units)
+					(rs (if (null? js) '() (par-dag (λ (i rs) (unit-job jrun S table i rs)) (map (λ (i) (cons i (deps i))) js))))
+					(done (fold (λ (ff ir)
+						(lets ((i (car ir)) (r (cdr ir)))
+							(if (not r) ff
+								(lets ((steps (cdr (assq i (car r)))) (key (get keys i #f)))
+									(if (string? key) (cache-store cache key (cons (cadr r) steps)))
+									(put ff i (list 'par (car (get table i #f)) #f "" (list (cadr r) steps (caddr r) (cadddr r))))))))
+						(ff-map (λ (i v) (list 'cached (car (get table i #f)) #f "" v)) hits) (zip cons js rs))))
+				(if cache (let ((nh (length (ff->list hits)))) (write-stdout sys (msg "cache: " nh " hits, " (- n nh) " misses\n"))))
+				(let loop ((ds decls) (stack '()) (k 0) (placed empty) (out '()))
+					(if (null? ds) (reverse out)
 						(lets ((x (car ds)) (i (and (pair? stack) (car stack))) (r (and i (get done i #f))))
 							(case (car x)
-								((enter) (loop (cdr ds) (cons k stack) (+ k 1) placed (cons x out) units))
-								((leave) (loop (cdr ds) (cdr stack) k placed (cons x out) units))
-								((merge option) (loop (cdr ds) stack k placed (cons x out) units))
-								(else
-									(cond
-										((not r) (loop (cdr ds) stack k placed (cons x out) units))
-										((get placed i #f) (loop (cdr ds) stack k placed out units))
-										(else
-											(lets ((u (get table i #f)) (steps (cdr (assq i (car r)))))
-												(loop (cdr ds) stack k (put placed i #t)
-													(cons (list 'par (car u) #f "" (list (cadr r) steps (caddr r) (cadddr r) (cadr u))) out)
-													(if (string? (cadr u)) (put units (cadr u) (list (reverse (cadr r)) (reverse steps))) units))))))))))))
+								((enter) (loop (cdr ds) (cons k stack) (+ k 1) placed (cons (list 'enter (cadr x) #f "" #f) out)))
+								((leave) (loop (cdr ds) (cdr stack) k placed (cons x out)))
+								((merge option) (loop (cdr ds) stack k placed (cons x out)))
+								(else (cond
+									((not r) (loop (cdr ds) stack k placed (cons x out)))
+									((get placed i #f) (loop (cdr ds) stack k placed out))
+									(else (loop (cdr ds) stack k (put placed i #t) (cons r out)))))))))))
 
 		(define (say sys . parts) (write-stdout sys (string-append (msg* parts) "\n")))
-
-		# --cache DIR: per unit with a key, DIR/KEY.mmu its MMU as written to --out and DIR/KEY.fasl
-		# its steps (VIS DECL); ya-elab/cache.sh checks and publishes them. → whether all were written
-		(define (write-cache sys run units)
-			(let ((fs (opt run 'fs)) (dir (opt run 'cache)))
-				(ff-fold
-					(λ (ok key u)
-						(let ((at (string-append dir "/" key)))
-							(if (and (write-file fs (string-append at ".mmu") (reverse (car u)))
-									(write-file fs (string-append at ".fasl") (fasl-encode (reverse (cadr u)))))
-								ok
-								(begin (say sys "cache: cannot write " at) #f))))
-					#t units)))
 
 		(define (print-error sys run e)
 			(say sys (if (eq? (opt run 'errors) 'sexp) (error-sexp e) (error-line e)))
@@ -1189,6 +1116,7 @@
 									((equal? k "--repeat") (let ((n (string->number v 10))) (if (and n (>= n 0)) (loop more (put run 'repeat n)) usage)))
 									((equal? k "--emit") (loop more (put run 'emit v)))
 									((equal? k "--out") (loop more (put run 'out v)))
+									((equal? k "--base") (loop more (put run 'base v)))
 									((equal? k "--cache") (loop more (put run 'cache v)))
 									((equal? k "--mmu") (loop more (put run 'mmu v)))
 									((equal? k "--variants") (loop more (put run 'variants v)))
@@ -1237,10 +1165,10 @@
 					(loaded (opt run 'mm0-loaded))
 					(t1 (clock-of run))
 					# with more than 1 job, units elaborated in jobs first (par-decls)
-					(decls par-units
-						(if (and (> (par-jobs) 1) (not (opt run 'only)))
-							(par-decls run S (opt run 'decls))
-							(values (opt run 'decls) empty)))
+					(decls
+						(if (and (or (opt run 'cache) (> (par-jobs) 1)) (not (opt run 'only)))
+							(par-decls sys run S (opt run 'decls))
+							(opt run 'decls)))
 					(outs pubs prof (run-decls run S decls))
 					(t2 (clock-of run)))
 				(define (bad? o) (or (error? o) (error? (cadr o))))
@@ -1290,7 +1218,7 @@
 											((string? r) (refuse path "out: " path " not written: " r) #f)
 											((write-file fs path (car r))
 												(say sys "out: " path ": " (cadr r) " declarations, " (caddr r) " bytes, " (cadddr r) " shared subproofs")
-												(if (opt run 'cache) (write-cache sys run (ff-fold put (list-ref r 4) par-units)) #t))
+												#t)
 											(else (say sys "out: cannot write " path) #f)))))))
 					(say sys (opt run 'file) ": " (length done) " theorems elaborated and replay-checked, " (length errors) " errors"
 						(let ((n (length (filter (λ (e) (and (eq? (cadddr e) 'cached) (eq? (decl-kind (cadr e)) 'theorem))) pubs))))
@@ -1355,10 +1283,11 @@
 						(begin (write-stderr sys (string-append run "\n")) 2)
 						(lets ((file (car cl))
 								(text (or (read-file-string (sys-fs sys) file) ""))
-								(mm0-path (normalize-path (string-append (directory-of file) "/" (get f 'mm0 #f))))
-								(memo (let ((d (and (opt run 'cache) (read-file-string (sys-fs sys) (string-append (opt run 'cache) "/cache"))))) (and d (let ((l (car (split-lines d)))) (and (> (string-length l) 0) l)))))
+								(run (put run 'base (or (opt run 'base) (directory-of file))))
+								(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
+								(memo (and (not (opt run 'only)) (not (opt run 'variants)) (opt run 'cache)))
 								(flat loaded (load-mm0 (sys-fs sys) memo mm0-path))
-								(decls origin (file-decls (expand-closures (sys-fs sys) f)))
+								(decls origin (file-decls f (if memo (list->ff (sys-export-keys sys 'F)) empty)))
 								(run (pipe run
 										(put 'fs (sys-fs sys))
 										(put 't0 t0)
