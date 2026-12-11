@@ -1,5 +1,5 @@
-import "../../../R2.5.1/stage/R1.1.1/model.mm0";
-import "../../../R2.5.1/stage/R1.2.1/bytes/seq.mm0";
+import "../../../R2.3.2-hello/stage/R1.1.1/model.mm0";
+import "../../../R1.2.1/bytes/seq.mm0";
 
 def x_len (M: class) {.n: set}: class = $ pThe (pAb n (bytes_seq M n)) $;
 def x_seq (M: class): wff = $ bytes_seq M (x_len M) $;

@@ -1,7 +1,0 @@
-import "sum.mm0";
-import "progress.mm0";
-theorem jump_check {c v e o d: set} (P: wff v e o) (E: class)
-  (hs: $ c ec. E -> E. v E. e zOp v e c $) (h: $ P -> yJc o d -> d ec. E $):
-  $ yTypedJump (yProg v e o P) E $;
-theorem sum_jumps (V: class) (heap asum aret: set) (hL: $ sumLaws V $):
-  $ yTypedJump (sumPc V heap asum aret) (sumTyped V asum aret) $;

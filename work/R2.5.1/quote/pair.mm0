@@ -1,4 +1,4 @@
-import "../source/trace.mm0";
+import "../../R2.3.2-hello/source/trace.mm0";
 --| Kuratowski pair as a class term; for set components it is the `zOp` pair
 def quote_pair (A B: class) (.x .y: set): class =
   $ {x | A. y (y es. x <-> y = A) \/ A. y (y es. x <-> (y = A \/ y = B))} $;

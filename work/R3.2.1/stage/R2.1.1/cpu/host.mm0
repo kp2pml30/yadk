@@ -1,5 +1,5 @@
 import "decode.mm0";
-import "../../../../R2.5.1/stage/R2.4.1/host/host.mm0";
+import "../../../../R2.4.1/host/host.mm0";
 
 -- A live configuration is (immutable mapped image M, instruction pointer P, register bank R).
 -- Register keys 0..15 are the architectural GPR numbers; key 16 is user RFLAGS.

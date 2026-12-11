@@ -1,6 +1,0 @@
-import "../library/finite.mm0";
-
-theorem omegaFromBound (B: set) {n O: set}: $ A. n (finiteNat n -> n es. B) -> E. O zOmega O $;
-theorem omegaFromCodes (B: set) {v n t O: set} (p: wff v n):
-  $ A. v E. t A. n (p -> n =s t) ->
-    A. n (finiteNat n -> E. v (v es. B /\ p)) -> E. O zOmega O $;

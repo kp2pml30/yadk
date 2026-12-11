@@ -1,5 +1,5 @@
 import "imageLiterals.mm0";
-import "../stage/R2.4.1/host/contract.mm0";
+import "../../R2.4.1/host/contract.mm0";
 
 theorem out_fits5: $ sys_fits img_5 $;
 theorem out_set0 {n:set}: $ E. n n = mz $;

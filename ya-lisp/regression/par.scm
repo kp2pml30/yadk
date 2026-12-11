@@ -24,6 +24,14 @@
 				(debug-print (par-map (λ (x)
 					(lets ((term st ((store-lvar c-store) ((store-new c-store)) x))
 							(kind i args ((store-view c-store) st term))) i)) xs)))
+			((equal? mode "store-budget")
+				# 256 jobs on 1 worker, 1024 epochs each: 2^18 epochs across jobs
+				(let ((jobs (iota 0 1 256)))
+					(unless (equal? jobs (par-map (λ (x)
+						(let loop ((n 1024))
+							(if (= n 0) x
+								(begin (store-free ((store-new c-store))) (loop (- n 1)))))) jobs))
+						(error "lost a store job" jobs))))
 			((equal? mode "nested")
 				(debug-print (par-map (λ (x) (par-map (λ (y) (* x y k)) (iota 0 1 5))) (iota 0 1 12))))
 			((equal? mode "empty")
