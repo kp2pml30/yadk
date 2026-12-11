@@ -14,6 +14,7 @@ with the edits, and SCRIPT exits 1 on that MMB, its stderr holding the text REJE
 .mm0 with the same text, but a GROWN def, which is BASE's with disjuncts appended (` \\/ ...` before ` $;`).
 "runs": [DEF, STATUS]: the octets of def DEF in the joined .mm0 (ya-elab/hello-extract.scm --def), run as a
 file with no input, exit STATUS with no output.
+Any other key is an error.
 
 spec CONTROLS JOINED OUT: writes OUT/NAME.mm0, prints NAME and the file per line.
 source CONTROLS: prints NAME UNIT CULPRIT per line.
@@ -44,6 +45,9 @@ def replace(text, before, after, what):
 
 def main(cmd, controls, *rest):
 	c = json.loads(Path(controls).read_text())
+	unknown = sorted(set(c) - {'spec', 'source', 'audit', 'keeps', 'runs'})
+	if unknown:
+		sys.exit(f'controls.py: {controls}: unknown kinds {unknown}')
 	if cmd == 'spec':
 		joined, out = Path(rest[0]).read_text(), Path(rest[1])
 		for name, before, after in c.get('spec', []):
