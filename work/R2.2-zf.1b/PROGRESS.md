@@ -2,6 +2,10 @@
 
 Task: `.local/roadmap/tasks/R2.2-zf.1b.md` (B2 syntax + validation, B3 machine + paths, B4 parity gate).
 Common rules: `.local/roadmap/tasks/M-hello-common.md`. Report: `.local/roadmap/reports/R2.2-zf.1b.md`
+Source: the committed `.scm` files, transpiled once from the `.mm1` at `b4bcc39179ce`; the `.mm1` stay as long as
+unmigrated tasks import them. Gate: the corpus gate (task R2.2-zf.1b), with the
+spec and source controls of the old `controls.json` in `ya-elab/corpus/R2.2-zf.1b.controls`. `ws-cong` (core/cong) is pure: its rule table is
+a value, and a unit proving more rules makes its own provers with `ws-cong-add` and `ws-cong`
 
 ## Design (frozen interface decisions)
 
@@ -41,5 +45,3 @@ Common rules: `.local/roadmap/tasks/M-hello-common.md`. Report: `.local/roadmap/
 - [x] `run/milestone`: `ws_sliceMilestone` (needs `ws_xValid`); `zf1b.mm1` top file
 - [x] `check.sh`, `gate.py`, `controls.json` (14 spec controls, 9 source controls), `source.sha256`, `CROSSWALK.md`
 - [x] interfaces, replay, review, report
-
-Helper: `./mc.sh core/pair` compiles one module strictly into `build/`; `index.sh <files.mm1>` lists lemma headers
