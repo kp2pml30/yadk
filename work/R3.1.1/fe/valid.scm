@@ -69,16 +69,15 @@
 								(lambda (%_) (tac-bind (mm1-ref! 0) (lambda (n) (tac-bind (tac-bind (tac-bind (mm1-get-mvars) (lambda (%v34) (mm1-map (mm1-efn (lambda (v) (mm1-lazy (tac-bind (tac-bind (tac-bind (mm1-get! n) (lambda (%v26) (tac-return (+ %v26 1)))) (lambda (%v27) (mm1-set! n %v27))) (lambda (%_) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-get! n) (lambda (%v28) (tac-return (mm1-string %v28)))) (lambda (%v29) (tac-return (string-append "aux" %v29)))) (lambda (%v30) (tac-return (string->symbol %v30)))) (lambda (%v32) (tac-return (mm1-dummy %v32 (let ((%m30 v)) (cond ((mm1-mvar? %m30) (let* ((s (mm1-mvar-sort %m30))) s)) (else (error "match: no arm matches" %m30)))))))) (lambda (%v33) (mm1-set! v %v33)))))))) %v34))) mm1-refine-value) (lambda (%_) (tac-return mm1-undef))))))))))))
 		# De Bruijn index of a numeral literal
 		(define fev-idx
-			(mm1-static-map F 'R3.1.1/fe/valid:fev-idx '(cz 0) '(ir_n1 1) '(ir_n2 2) '(ir_n3 3) '(ir_n4 4)
-				'(ir_n5 5) '(ir_n6 6) '(ir_n7 7) '(ir_n8 8) '(ir_n9 9) '(ir_n10 10) '(ir_n11 11) '(ir_n12 12)
-				'(ir_n13 13) '(fe_i14 14) '(fe_i15 15) '(fe_i16 16) '(fe_i17 17) '(fe_i18 18) '(fe_i19 19)
-				'(fe_i20 20) '(fe_i21 21) '(fe_i22 22) '(fe_i23 23)))
+			(let loop ((names '(cz ir_n1 ir_n2 ir_n3 ir_n4 ir_n5 ir_n6 ir_n7 ir_n8 ir_n9 ir_n10 ir_n11 ir_n12
+				ir_n13 fe_i14 fe_i15 fe_i16 fe_i17 fe_i18 fe_i19 fe_i20 fe_i21 fe_i22 fe_i23)) (i 0) (t empty))
+				(if (null? names) t (loop (cdr names) (+ i 1) (put t (car names) i)))))
 		(define (fev-n e)
 			(mm1-lazy
 				(let ((%m37 e))
 					(cond
 						((and (mm1-pair? %m37) (mm1-null? (cdr %m37)))
-							(let* ((a (car %m37))) (mm1-lookup fev-idx a)))
+							(let* ((a (car %m37))) (tac-return (get fev-idx a mm1-undef))))
 						(#true
 							(tac-bind
 								(tac-bind (mm1-pp e) (lambda (%v39) (tac-return (string-append "fev-n: " %v39))))
