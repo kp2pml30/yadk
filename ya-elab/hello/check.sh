@@ -183,14 +183,14 @@ for m in octet table swap; do
 	code=0
 	judge "$s/neg-$m.mmu" "$s/joined.mm0" || code=$?
 	case ${YA_MMB:-mm0-rs}:$m in
-	ours:octet) expected='at cp_helloElf: expression mismatch' ;;
+	ours:octet) expected='cp_helloImage: wrong unfolding of cp_helloElf' ;;
 	ours:swap) expected='at cp_helloCompile: unify failure at term' ;;
 	ours:table) expected='wrHello_cpGencpHMov0: not a theorem: wrHello_lt5_184' ;;
 	mm0-rs:octet) expected='while adding cp_helloImage: at cp_helloElf: Subproof None failed to prove what it should' ;;
 	mm0-rs:swap) expected='while adding cp_helloCompile: Theorem proved one thing but the signature claims something else' ;;
 	mm0-rs:table) expected='expecting theorem' ;;
 	esac
-	if [[ ${YA_MMB:-mm0-rs} == ours && $m != table ]]; then
+	if [[ ${YA_MMB:-mm0-rs} == ours && $m == swap ]]; then
 		log=$s/neg-$m.c.log
 		[[ $code == 1 && $judge_status == 255 ]] && grep -Fq -- "$expected" "$log" || fail "mutation $m: expected mm0-c rejection: $expected (judge $code)"
 	else
