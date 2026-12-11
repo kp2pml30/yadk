@@ -15,7 +15,7 @@ R2.4.1 fast none R2.4.1/examples/examples R2.4.1/examples/examples.mm0
 R2.5.1 fast none R2.5.1/quote/quote R2.5.1/quote/quote.mm0
 R3.3.1 fast none R3.3.1/r331 R3.3.1/r331.mm0
 R2.3.2 fast none R2.3.2/yair/verified R2.3.2/yair/verified.mm0
-R3.2.1 fast stage-out R3.2.1/r321 R3.2.1/r321.mm0
+R3.2.1 fast none R3.2.1/r321 R3.2.1/r321.mm0
 R2.2-zf.1b fast none R2.2-zf.1b/zf1b R2.2-zf.1b/zf1b.mm0
 R2.2-zf.2a fast none R2.2-zf.2a/zf2a R2.2-zf.2a/zf2a.mm0
 R2.2-zf.3 fast none R2.2-zf.3/zf3 R2.2-zf.3/zf3.mm0
