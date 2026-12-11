@@ -14,7 +14,7 @@
 (define-library (core mm1)
 	(import (owl toplevel) (ya store) (mm0 env) (core error) (core context) (core tactic))
 	(export fresh foldl foldl%m refine-extra-args exact frozen-proof mm1-string mm1-nth mm1-atom? mm1-dummy
-		mm1-undef mm1-def? mm1-map-lists mm1-apply-spread mm1-apply-variadic mm1-apply-variadic%m mm1-fix-variadic mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
+		mm1-undef mm1-def? mm1-no-ref mm1-null? mm1-pair? mm1-number? mm1-string? mm1-equal? mm1-map-lists mm1-apply-spread mm1-apply-variadic mm1-apply-variadic%m mm1-fix-variadic mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
 		mm1-world-empty mm1-enter mm1-leave mm1-world-merge
 		mm1-static-ref mm1-static-map mm1-ref? mm1-ref! mm1-get! mm1-set! mm1-atom-map! mm1-lookup mm1-insert!
 		mm1-refine mm1-refine-value mm1-proof mm1-focus mm1-get-decl mm1-formula mm1-have
@@ -32,7 +32,6 @@
 
 		(define (dummy-value? x) (and (pair? x) (eq? (car x) ':dummy)))
 
-		(define (mm1-atom? x) (or (symbol? x) (dummy-value? x)))
 
 		# the strings of a reversed list, joined
 		(define (concat rev) (fold (λ (acc s) (string-append s acc)) "" rev))
@@ -59,11 +58,11 @@
 			(show x #t))
 
 		# past the end of l is #undef, as in MM1
-		(define (mm1-nth n l)
+		(define (nth-value n l)
 			(cond
 				((not (pair? l)) mm1-undef)
 				((= n 0) (car l))
-				(else (mm1-nth (- n 1) (cdr l)))))
+				(else (nth-value (- n 1) (cdr l)))))
 
 		# refine makes (:dummy NAME SORT) the dummy NAME of SORT at its first use
 		(define (mm1-dummy name sort) (list ':dummy name sort))
@@ -82,7 +81,7 @@
 		# first id made since it entered: ids before it, and symbols, persist) and dirty (a
 		# persisting ref was written)
 
-		(define (mm1-def? x) (not (eq? x mm1-undef)))
+		(define (defined? x) (not (eq? x mm1-undef)))
 
 		# a function mm1-fix-variadic made, given (spread ARGS), takes ARGS as its arguments
 		(define spread (list 'spread))
@@ -251,7 +250,7 @@
 
 		(define-record-type mm1-goal-v
 			(make-mm1-goal-value type)
-			mm1-goal?
+			goal-value?
 			(type mm1-goal-value-type))
 
 		(define-record-type mm1-mvar
@@ -270,6 +269,23 @@
 
 		# MM1's ref?: refs, goals and metavariables
 		(define (mm1-ref? x) (or (cell? x) (mm1-goal-handle? x) (mm1-mvar-handle? x)))
+
+		# x, unless it is a ref or a goal, which MM1's builtins and match read through: only a name
+		# known to be bound to a ref is read so (tools/mm1-transpile), so another is an error
+		(define (mm1-no-ref x)
+			(if (or (cell? x) (mm1-goal-handle? x))
+				(error "a ref held in a value, which MM1 reads through here: not mapped" x)
+				x))
+
+		(define (mm1-null? x) (null? (mm1-no-ref x)))
+		(define (mm1-pair? x) (pair? (mm1-no-ref x)))
+		(define (mm1-number? x) (number? (mm1-no-ref x)))
+		(define (mm1-string? x) (string? (mm1-no-ref x)))
+		(define (mm1-def? x) (not (eq? (mm1-no-ref x) mm1-undef)))
+		(define (mm1-goal? x) (goal-value? (mm1-no-ref x)))
+		(define (mm1-equal? x y) (equal? (mm1-no-ref x) (mm1-no-ref y)))
+		(define (mm1-atom? x) (let ((x (mm1-no-ref x))) (or (symbol? x) (dummy-value? x))))
+		(define (mm1-nth n l) (nth-value n (mm1-no-ref l)))
 
 		(define (open? s entry) (not (get (state-get s 'assigned) (car entry) #f)))
 
@@ -307,7 +323,7 @@
 		(define (mm1-goal-type g)
 			(λ (s)
 				(cond
-					((mm1-goal? g) (ok (mm1-goal-value-type g) s))
+					((goal-value? g) (ok (mm1-goal-value-type g) s))
 					((and (mm1-goal-handle? g) (open? s (mm1-goal-entry g))) (lets ((v s (term-value s (caddr (mm1-goal-entry g))))) (ok v s)))
 					(else (fail-in s "goal-type: not a goal")))))
 
@@ -435,7 +451,7 @@
 							(else
 								(let ((x (get (mm1-map-ff v) (key-of k) mm1-undef)))
 									(cond
-										((mm1-def? x) (ok x s))
+										((defined? x) (ok x s))
 										((null? default) (ok mm1-undef s))
 										((or (procedure? (car default)) (mm1-efn? (car default))) ((mm1-call (car default)) s))
 										(else (ok (car default) s))))))))))
@@ -464,7 +480,7 @@
 		# a value MM1 refines when a proof or a focus step gives it: #undef, or no goals, leave
 		# the goals as they are
 		(define (mm1-refine-value v)
-			(λ (s) (if (or (not (mm1-def? v)) (null? (open-goals s))) (ok mm1-undef s) ((mm1-refine v) s))))
+			(λ (s) (if (or (not (defined? v)) (null? (open-goals s))) (ok mm1-undef s) ((mm1-refine v) s))))
 
 		# a theorem's proof that runs Lisp: m, then its value refined
 		(define (mm1-proof m)

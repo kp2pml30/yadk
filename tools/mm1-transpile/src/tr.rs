@@ -901,7 +901,7 @@ impl Tr<'_> {
     /// the tests and bindings of pattern p on the value at acc
     fn pattern(&mut self, p: &SExpr, acc: Sx, tests: &mut Vec<Sx>, binds: &mut Vec<(String, Sx)>) -> Res<()> {
         if let Some(l) = self.literal(p) {
-            tests.push(call("equal?", vec![acc, l]));
+            tests.push(call("mm1-equal?", vec![acc, l]));
             return Ok(());
         }
         match &p.k {
@@ -918,7 +918,7 @@ impl Tr<'_> {
                 if !unquotes.is_empty() {
                     return Err(format!("match: an unquote in a quoted pattern: {}", self.span(p.span)));
                 }
-                tests.push(call("equal?", vec![acc, Sx::Pre("'", Box::new(d))]));
+                tests.push(call("mm1-equal?", vec![acc, Sx::Pre("'", Box::new(d))]));
                 Ok(())
             }
             // (mvar), (mvar s bd): a metavariable, of sort s; its boundness is not kept
@@ -967,14 +967,14 @@ impl Tr<'_> {
             SExprKind::List(xs) | SExprKind::DottedList(xs, _) => {
                 let mut acc = acc;
                 for x in xs {
-                    tests.push(call("pair?", vec![acc.clone()]));
+                    tests.push(call("mm1-pair?", vec![acc.clone()]));
                     self.pattern(x, call("car", vec![acc.clone()]), tests, binds)?;
                     acc = call("cdr", vec![acc]);
                 }
                 match &p.k {
                     SExprKind::DottedList(_, tail) => self.pattern(tail, acc, tests, binds),
                     _ => {
-                        tests.push(call("null?", vec![acc]));
+                        tests.push(call("mm1-null?", vec![acc]));
                         Ok(())
                     }
                 }

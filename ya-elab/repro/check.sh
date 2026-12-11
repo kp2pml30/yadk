@@ -139,6 +139,12 @@ grep -qx 'cache: 1 hits, 3 misses, 0 entries that did not match their sum made a
 cmp "$s/effects-cold/root.mmu" "$s/effects-fresh/root.mmu" && cmp "$s/effects-cold/root.mmu" "$s/effects-warm/root.mmu" ||
 	fail "effects: the MMU differs on the cache"
 echo "effects: $(grep -o '[0-9]* theorems elaborated' "$s/effects-cold/root.out"), accepted by mm0-rs and mm0-c; on the cache only the unit with no effects hits, the same MMU"
+(cd $r/effects && "$rs" compile -q held.mm1 >"$s/held.rs" 2>&1) || fail "effects: mm0-rs rejects held.mm1:" "$(tail -3 "$s/held.rs")"
+code=0
+(prove "$s/held" $r/effects held) 2>"$s/held.err" || code=$?
+[[ $code == 1 ]] && grep -q 'a ref held in a value, which MM1 reads through here: not mapped' "$s/held.err" ||
+	fail "effects: held.mm1: exit $code" "$(<"$s/held.err")"
+echo "effects: held.mm1, a ref a parameter holds given to null?, refused"
 
 # diamond: siblings a and b import lib and change its refs; each theorem holds only on the world
 # mm0-rs gives (it compiles each root): siblings' fresh refs are 2 refs, the last import's
