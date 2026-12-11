@@ -77,6 +77,10 @@
 			(same? (cst-datum c (cst-root c)) d)
 			(paths-agree? s))))
 
+# accepted by both as above or rejected by both
+(define (same-verdict? s)
+	(if (read-ll s) (as-read? s) (cst-error? (read-cst s))))
+
 (define (ref-texts s paths)
 	(let ((c (read-cst s)))
 		(map (λ (p) (let ((x (cst-ref c p))) (and x (cst-text c x)))) paths)))
@@ -152,8 +156,7 @@
 		(list "unclosed comment in a list" (cdr (failure "'(a #|")) '(5 1 6))
 		(list "unclosed string place" (cdr (failure "\"abc")) '(1 1 2))
 		(list "unclosed raw string place" (cdr (failure "#\"abc")) '(2 1 3))
-		# the loader skips this trailing comment, read-ll rejects it
-		(list "unclosed block comment" (failure "1\n#| #| |#") '("an unclosed #| comment" 9 2 8))
+		(list "unclosed block comment" (failure "(1\n#| x |") '("an unclosed #| comment" 8 2 6))
 		(list "hash tab" (car (failure "#\tx")) "syntax error")
 		(list "semicolon" (cadr (failure "(a;b)")) 2)
 		# failure places are the reader's: the loader reports #u8(300) at 1:7 and #u8((1)) at 1:4
@@ -164,6 +167,15 @@
 		(list "unclosed raw string" (cst-error? (read-cst "#\"bc")) #t)
 		(list "hashbang without a newline" (cst-error? (read-cst "#!x")) #t)
 		(list "bad UTF-8" (failure (list->bytevector '(40 97 32 255 41))) '("Bad extension byte" 4 1 5))
+		# a block comment that cannot close as nested backtracks to skipping the #
+		(list "block comment backtracking" (tree "(a #| #|# b)") '((list "(a #| #|# b)" (atom "a") (atom "b"))))
+		(list "block comment verdicts"
+			(map (λ (s) (cons s (same-verdict? s)))
+				'("#| #|# 1" "(a #| #|# b)" "#|#|#|#" "#|#|#|# 1 |#" "#| #| |# |# 1" "#| #| |#" "#|#||##|x|#|#1" "#||#"
+					"#|#|" "#| |# |# 1"))
+			(map (λ (s) (cons s #t))
+				'("#| #|# 1" "(a #| #|# b)" "#|#|#|#" "#|#|#|# 1 |#" "#| #| |# |# 1" "#| #| |#" "#|#||##|x|#|#1" "#||#"
+					"#|#|" "#| |# |# 1")))
 		# ,@ without a datum is , and a symbol from @
 		(list ",@ fallback" (map (λ (s) (cons s (as-read? s))) '("(a ,@)" "(a ,@ )" "`(a ,@b ,@ c)" "(a ,@. b)" ",@,@x" "(,@#| c |#)"))
 			'(("(a ,@)" . #t) ("(a ,@ )" . #t) ("`(a ,@b ,@ c)" . #t) ("(a ,@. b)" . #t) (",@,@x" . #t) ("(,@#| c |#)" . #t)))

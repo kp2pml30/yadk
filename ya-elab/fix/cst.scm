@@ -73,20 +73,32 @@
 							((eq? (band b #xc0) #x80) (loop (+ i 1) line column))
 							(else (loop (+ i 1) line (+ column 1))))))))
 
+		(define (pair-at? bv n i a b)
+			(and (< (+ i 1) n) (eq? (bytevector-u8-ref bv i) a) (eq? (bytevector-u8-ref bv (+ i 1)) b)))
+
+		# i → how many |# start at i or later, a vector; #false when the file has no #|
+		(define (close-counts bv n)
+			(and (let loop ((i 0)) (and (< i n) (or (pair-at? bv n i 35 124) (loop (+ i 1)))))
+				(let loop ((i n) (out '(0)))
+					(if (= i 0)
+						(list->vector out)
+						(loop (- i 1) (cons (+ (car out) (if (pair-at? bv n (- i 1) 124 35) 1 0)) out))))))
+
 		# The token at i < n
-		(define (token-at bv n i fail)
+		(define (token-at bv n closes i fail)
 			(define (at i) (if (< i n) (bytevector-u8-ref bv i) -1))
 			(define (space? c) (or (eq? c 32) (<= 9 c 13)))
 			(define (line-end? c) (memq c '(10 13 -1)))
 			(define (scan-while i ok?) (if (and (< i n) (ok? (at i))) (scan-while (+ i 1) ok?) i))
-			# past the |# closing a #| at start, from i inside it
-			(define (block-end i depth start)
+			# The reader's block comment takes the first of |# (close), #| (nest), any byte (skip) that
+			# still lets it end, backtracking otherwise. From i, depth levels can close iff at least depth
+			# |# follow, as skipping is always allowed; so closing always can, nesting when 1 more follows
+			(define (closable? i depth) (>= (vector-ref closes (min i n)) depth))
+			(define (block-end i depth)
 				(cond
-					((>= i n) (fail "an unclosed #| comment" start #t))
-					((and (eq? (at i) 124) (eq? (at (+ i 1)) 35))
-						(if (= depth 1) (+ i 2) (block-end (+ i 2) (- depth 1) start)))
-					((and (eq? (at i) 35) (eq? (at (+ i 1)) 124)) (block-end (+ i 2) (+ depth 1) start))
-					(else (block-end (+ i 1) depth start))))
+					((pair-at? bv n i 124 35) (if (= depth 1) (+ i 2) (block-end (+ i 2) (- depth 1))))
+					((and (pair-at? bv n i 35 124) (closable? (+ i 2) (+ depth 1))) (block-end (+ i 2) (+ depth 1)))
+					(else (block-end (+ i 1) depth))))
 			(define (atom-end i)
 				(lets ((p why (read-extent bv i n)))
 					(if why (fail why (+ i p) #t) (+ i p))))
@@ -98,7 +110,10 @@
 						(cond
 							((eq? d 32) (token 'comment (scan-while i (λ (c) (not (line-end? c))))))
 							((line-end? d) (token 'comment (+ i 1)))
-							((eq? d 124) (token 'block-comment (block-end (+ i 2) 1 i)))
+							((eq? d 124)
+								(if (closable? (+ i 2) 1)
+									(token 'block-comment (block-end (+ i 2) 1))
+									(fail "an unclosed #| comment" i #t)))
 							((eq? d 40) (token 'vector-open (+ i 2)))
 							((and (eq? d 117) (eq? (at (+ i 2)) 56) (eq? (at (+ i 3)) 40))
 								(token 'bytevector-open (+ i 4)))
@@ -120,12 +135,12 @@
 		# (fail message offset reader-safe?): reader-safe when the reader can be asked where it fails on
 		# the form, as it does not crash on it
 		(define (read-cst input)
-			(let* ((bv (to-bytes input)) (n (bytevector-length bv)))
+			(let* ((bv (to-bytes input)) (n (bytevector-length bv)) (closes (close-counts bv n)))
 				# → (values token acc): the first non-trivia token from i or #false, trivia pushed onto acc
 				(define (next i acc fail)
 					(if (= i n)
 						(values #f acc)
-						(let ((t (token-at bv n i fail)))
+						(let ((t (token-at bv n closes i fail)))
 							(if (trivia? t) (next (token-end t) (cons t acc) fail) (values t acc)))))
 				# t starts a datum → (values node acc), acc then holding the node's tokens
 				(define (datum t acc fail)
