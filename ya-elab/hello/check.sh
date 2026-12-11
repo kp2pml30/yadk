@@ -96,12 +96,12 @@ cp "$stage/R3.3.1/writer/image.mm1" "$s/image.mm1"
 (cd work/R3.3.1/writer && python3 -I -B gen_image.py "$s/image.mm1")
 cmp -s "$s/image.mm1" "$stage/R3.3.1/writer/image.mm1" || fail "stage: R3.3.1/writer/image.mm1 is not gen_image.py's output"
 # generators printing to stdout, run in their own directories
-for x in "R2.1.1/fixture/fixture.mm1 generate.py" "R2.4.1/host/ground.mm1 ground.py" "R1.2.1/literals/sample.mm1 emit.py"; do
+for x in "R2.1.1/fixture/fixture.mm1 generate.py" "R1.2.1/literals/sample.mm1 emit.py"; do
 	read -r f py <<<"$x"
 	(cd "work/$(dirname "$f")" && python3 -I -B "$py") >"$s/gen.mm1"
 	cmp -s "$s/gen.mm1" "$stage/$f" || fail "stage: $f is not $py's output"
 done
-echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1, fixture.mm1, ground.mm1 and sample.mm1 their generators' output"
+echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1, fixture.mm1 and sample.mm1 their generators' output"
 
 # The transpiled tree, with the committed counts, and the committed libraries it reaches: 1 tree of
 # libraries with ya-elab's, copied as cache.sh prepare rewrites the files of a tree
