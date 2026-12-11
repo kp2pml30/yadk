@@ -139,7 +139,7 @@ echo "unnamed-hyp: the unnamed hypothesis written as hyp2, accepted by mm0-rs an
 
 # A proof file on a frozen library
 timed "frozen-demo" "$lisp" ya-elab/frozen-demo.scm check --out "$s/demo.mmu" >"$s/demo.out" 2>&1 || fail "frozen-demo:" "$(<"$s/demo.out")"
-(cd ya-elab/out/demo && "$rs" join demo.mm0 "$s/demo.mm0")
+"$lisp" ya-elab/mm0-join.scm "$PWD/ya-elab/out/demo/demo.mm0" "$s/demo.mm0" || fail "frozen-demo: the .mm0 join failed"
 judge "$s/demo.mmu" "$s/demo.mm0" || fail "frozen-demo: mm0-c does not accept the output ($?)" "$(cat "$s"/demo.*.log)"
 echo "frozen-demo: $(sed -n 's/^out: .*: \([0-9]*\) declarations.*/\1/p' "$s/demo.out") declarations, the frozen library and 4 theorems on it, accepted by mm0-c"
 sed 's/^theorem id (a: wff): \$ a -> a \$;/theorem id (a: wff): $ a -> a -> a $;/' ya-elab/out/demo/lib.mm0 >"$s/bad-lib.mm0"
