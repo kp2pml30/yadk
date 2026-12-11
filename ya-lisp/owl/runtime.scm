@@ -52,14 +52,14 @@ functions in error messages, and ends the process on errors.
                   #n irritants))))
 
       (define (start-runtime interner thunk)
-         (let loop ((next thunk) (interner interner) (names empty-env))
-            (lets ((op a b c (run next)))
+         (let loop ((next thunk) (interner interner) (names empty-env) (frames #n))
+            (lets ((op a b c frames (run-with-cleanups next frames)))
                (cond
                   ((eq? op syscall-intern)
                      (lets ((interner value (interner-intern interner b)))
-                        (loop (λ () (a value)) interner names)))
+                        (loop (λ () (a value)) interner names frames)))
                   ((eq? op syscall-set-names)
-                     (loop (λ () (a b)) interner b))
+                     (loop (λ () (a b)) interner b frames))
                   ((eq? op syscall-error)
                      (exit-on-error b c))
                   ((eq? op 3) # VM error: opcode a b

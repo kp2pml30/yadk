@@ -5,7 +5,7 @@
 # goal 0 to 3 or 120 they are checked against the prototype's (owl/prototype/measure.py). Exit
 # status 1 on a difference
 
-(import (ya store reference) (bench))
+(import (ya store) (ya store reference) (bench))
 
 (define (say sys . parts)
 	(write-stdout sys (foldr (λ (x s) (string-append (str x) s)) "\n" parts)))
@@ -51,7 +51,7 @@
 		(if (not names)
 			(begin (say sys "usage: agree.scm ENV FROM TO c|ref|both") 2)
 			(lets ((env (read (read-file-string (sys-fs sys) (car args))))
-						(stores (map (λ (s) (if (eq? s 'c) (sys-store sys) reference-store)) (cdr names)))
+						(stores (map (λ (s) (if (eq? s 'c) c-store reference-store)) (cdr names)))
 						(goals (take (drop (caddr env) from) (- to from)))
 						(totals bad (run sys stores env goals from))
 						(expected (and (eq? from 0) (assoc to prototype-totals))))

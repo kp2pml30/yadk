@@ -3,7 +3,7 @@
 (import (ya store))
 
 (define (main sys)
-	(lets ((S (sys-store sys)) (fresh (store-fresh S)) (st ((store-start S)))
+	(lets ((S c-store) (fresh (store-fresh S)) (st ((store-new S)))
 			# head 1 unfolds to (2 formal-0 formal-1): formal 1 is a dummy
 			(f0 st ((store-formal S) st 0))
 			(f1 st ((store-formal S) st 1))

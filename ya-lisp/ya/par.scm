@@ -7,7 +7,7 @@ that image (c/par.c), decodes an element, applies f and returns the encoded resu
 cross threads. Elements and results are encoded as `fasl-encode` does, so procedures and userdata
 among them fail.
 
-`$YA_LISP_JOBS` threads, the core count when unset; with 1, and in a job, it runs `map` itself. An
+`$YA_LISP_JOBS` threads, the core count when unset; with 1, and in a job, a worker VM runs on the calling thread. An
 error in a job is an error of the caller, that of the lowest index failing; a job has no effects
 but writing to stdout and stderr, others fail it.
 
@@ -15,7 +15,7 @@ but writing to stdout and stderr, others fail it.
 is the list of `(f KEY DEP-RESULTS)` in the order of nodes, DEP-RESULTS the results of the node's
 DEPs in their order. The nodes are jobs on the threads of 1 worker image, in the order of their
 levels, a node's level 1 above its deepest dependency; a job starts once its dependencies' results
-are there, which go to it as the bytes their jobs gave. With 1 job or 1 node it runs in the caller.
+are there, which go to it as the bytes their jobs gave. With 1 job or 1 node the worker needs no extra thread.
 An error is that of the lowest failing node in that order; a cycle, an unknown dependency or a key
 twice is an error.
 |#
@@ -58,14 +58,14 @@ twice is an error.
 		# thunk under its own runtime, symbols interned in interner → (values ok? value interner),
 		# value the error's (message . irritants) unless ok?
 		(define (try interner thunk)
-			(let loop ((next thunk) (interner interner))
-				(lets ((op a b c (run next)))
+			(let loop ((next thunk) (interner interner) (frames #n))
+				(lets ((op a b c frames (run-with-cleanups next frames)))
 					(cond
 						((eq? op 2) (values #true a interner))
 						((eq? op syscall-intern)
 							(lets ((interner value (interner-intern interner b)))
-								(loop (λ () (a value)) interner)))
-						((eq? op syscall-set-names) (loop (λ () (a b)) interner))
+								(loop (λ () (a value)) interner frames)))
+						((eq? op syscall-set-names) (loop (λ () (a b)) interner frames))
 						((eq? op syscall-error) (values #false (cons b c) interner))
 						((eq? op 3) (values #false (list (str (verbose-vm-error empty-env a b c))) interner))
 						(else (values #false (list "bad system call" op b c) interner))))))
@@ -106,8 +106,8 @@ twice is an error.
 							(syscall syscall-error (car e) (cdr e)))))))
 
 		(define (par-map f xs)
-			(if (or (null? xs) (< (par-jobs) 2))
-				(map f xs)
+			(if (null? xs)
+				'()
 				(par-call (worker-image f fasl-decode) (map fasl-encode xs) #f)))
 
 		(define (index-of key keyed)
@@ -140,8 +140,8 @@ twice is an error.
 					# the nodes by level, so that a node's dependencies come before it
 					(order (foldr append '() (map (λ (l) (filter (λ (i) (= (get levels i 0) l)) (iota 0 1 n))) (iota 0 1 (+ top 1)))))
 					(results
-						(if (or (< n 2) (< (par-jobs) 2))
-							(fold (λ (rs i) (put rs i (f (car (get node i #f)) (map (λ (j) (get rs j #f)) (get deps i '()))))) empty order)
+						(if (null? order)
+							empty
 							(lets ((pos (fold (λ (ff ip) (put ff (car ip) (cdr ip))) empty (zip cons order (iota 0 1 n))))
 									(ys (par-call
 											(worker-image (λ (x) (f (car x) (cdr x))) (λ (blobs) (cons (fasl-decode (car blobs)) (map fasl-decode (cdr blobs)))))

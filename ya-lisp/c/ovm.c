@@ -552,11 +552,25 @@ word ext_describe(const word *args) {
    return i < nexts ? cons(v, mkstring(v, exts[i].name), cons(v, F(exts[i].arity), INULL)) : IFALSE;
 }
 
+static const struct ext *ext_lookup(word key) {
+   if (fixnump(key))
+      return immval(key) < nexts ? &exts[immval(key)] : NULL;
+   if (allocp(key) && rawp(V(key)) && is_type(V(key), TSTRING)) {
+      size_t n = payl_len(V(key));
+      for (uint i = 0; i < nexts; i++)
+         if (strlen(exts[i].name) == n && !memcmp(exts[i].name, (byte *)key + W, n))
+            return &exts[i];
+   }
+   return NULL;
+}
+
 static int ext_kind(byte kind, word x) {
    if (kind == K_ANY)
       return 1;
    if (kind == K_FIX)
       return fixnump(x);
+   if (kind == K_STATE)
+      return pairp(x) && udp(G(x, 1), TAG_STORE) && fixnump(G(x, 2));
    if (kind == K_LIST) {
       while (pairp(x))
          x = G(x, 2);
@@ -566,12 +580,11 @@ static int ext_kind(byte kind, word x) {
 }
 
 /* (ext id a b c) → the result, or 0 with msg the error and *culprit its value */
-static word ext_call(struct vm *v, word id, const word *args, char *msg, size_t len, word *culprit) {
-   const struct ext *e = exts + immval(id);
+static word ext_call(struct vm *v, const struct ext *e, const word *args, char *msg, size_t len, word *culprit) {
    for (uint i = 0; i < e->arity; i++) {
       byte k = e->kinds[i];
       if (!ext_kind(k, args[i])) {
-         snprintf(msg, len, "%s: argument %u is not %s%s", e->name, i + 1, k == K_FIX ? "a fixnum" : k == K_LIST ? "a list" : "a ",
+         snprintf(msg, len, "%s: argument %u is not %s%s", e->name, i + 1, k == K_FIX ? "a fixnum" : k == K_LIST ? "a list" : k == K_STATE ? "a store state" : "a ",
             k >= K_UD ? ext_tags[k - K_UD] : "");
          *culprit = args[i];
          return 0;
@@ -919,12 +932,13 @@ apply: /* apply something at ob to values in regs */
       case 62: { /* ext id a b c r: declared C function id, see ext.h */
          char msg[160];
          word res, culprit = A0, room;
-         assert(fixnump(A0) && immval(A0) < nexts, A0, 62);
-         room = exts[immval(A0)].room;
-         if (exts[immval(A0)].room_of)
-            room += exts[immval(A0)].room_of((word[]){ A1, A2, A3 });
+         const struct ext *e = ext_lookup(A0);
+         assert(e, A0, 62);
+         room = e->room;
+         if (e->room_of)
+            room += e->room_of((word[]){ A1, A2, A3 });
          ROOM(room + sizeof msg / W + 2);
-         res = ext_call(v, A0, (word[]){ A1, A2, A3 }, msg, sizeof msg, &culprit);
+         res = ext_call(v, e, (word[]){ A1, A2, A3 }, msg, sizeof msg, &culprit);
          if (!res)
             error(62, mkstring(v, msg), culprit);
          A4 = res;
@@ -1147,7 +1161,7 @@ void vm_free(struct vm *v) {
    if (!v)
       return;
    free(v->memstart);
-   store_free(&v->store);
+   stores_free(v);
    free(v->enc.bytes), free(v->enc.path);
    free(v->made.objs);
    free(v->dec.data), free(v->dec.nodes), free(v->dec.tables);

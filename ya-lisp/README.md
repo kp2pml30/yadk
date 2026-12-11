@@ -18,8 +18,7 @@ on them. The runtime (`owl/runtime.scm`) runs the program under the VM, interns
 symbols and ends the process on errors.
 
 The binary is the C VM (`c/ovm.c`) and its 1 extension, the term store
-(`c/store.c`, declared C functions of `c/ext.h`, reached through `sys-store`
-and `(ya store)`), with an image embedded through `#embed`;
+(`c/store.c`, declared C functions of `c/ext.h`, reached through `(ya store)`), with an image embedded through `#embed`;
 without `-DYA_IMAGE` the same source builds `bin/vm`, which loads the image
 named by its first argument. Build with `nix build .#ya-lisp` from the
 repository root: the seed `fasl/init.fasl` compiles `ol.scm` with
