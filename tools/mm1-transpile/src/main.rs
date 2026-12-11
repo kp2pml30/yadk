@@ -1521,6 +1521,8 @@ fn run() -> Res<()> {
     };
     // the first definition of each global as norm_lisp writes it
     let mut first: HashMap<String, String> = HashMap::new();
+    // (file, global) → whether its last def there has a rest parameter
+    let mut mixed: HashMap<(PathBuf, String), bool> = HashMap::new();
     for p in &loader.order {
         if !matches!(args.place(p), Some(Place::Own | Place::Extern(_))) {
             continue;
@@ -1568,8 +1570,14 @@ fn run() -> Res<()> {
                 if PORTED_DEFS.iter().any(|(d, _)| *d == n) {
                     continue;
                 }
-                if let SExprKind::DottedList(..) = xs[1].k {
-                    globals.variadic.insert((p.clone(), n.clone()));
+                // apply spreads into a function of variable arity: every def of it must be one
+                let dotted = matches!(xs[1].k, SExprKind::DottedList(..));
+                let key = (p.clone(), n.clone());
+                if dotted {
+                    globals.variadic.insert(key.clone());
+                }
+                if mixed.insert(key, dotted).is_some_and(|d| d != dotted) {
+                    return Err(format!("{}: {n} is defined with and without a rest parameter, not mapped", p.display()));
                 }
                 let mut norm = String::new();
                 norm_lisp(text, e, false, &mut norm);

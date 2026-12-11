@@ -84,6 +84,11 @@ code=0
 [[ $code == 1 ]] && grep -q 'pick is defined twice, as values of different kinds, not mapped' "$s/kinds.log" ||
 	fail "redef: kinds.mm1: exit $code" "$(<"$s/kinds.log")"
 echo "redef: kinds.mm1, a function defined pure and then effectful, refused"
+code=0
+"$transpile" --root $r/redef/rest.mm1 --own $r/redef --out "$s/rest" --name t >"$s/rest.log" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q 'f is defined with and without a rest parameter, not mapped' "$s/rest.log" ||
+	fail "redef: rest.mm1: exit $code" "$(<"$s/rest.log")"
+echo "redef: rest.mm1, a function defined with and without a rest parameter, refused"
 
 prove "$s/cold" $r/scope root
 prove "$s/fresh" $r/scope root "$s/cache1"
