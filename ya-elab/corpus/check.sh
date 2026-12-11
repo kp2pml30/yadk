@@ -26,7 +26,8 @@
 #   headline first) proved by the proof of the theorem before it, rejected by ya-elab; the last
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
 # - a committed task's ya-elab/corpus/TASK.controls (controls.py): named spec edits of the joined
-#   .mm0 rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem
+#   .mm0 rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem, an
+#   audit script that accepts our MMB and rejects the MMB of each named leak (source edits)
 # - with --switch SHA, once when the task is switched: every statement equal, names and dummy
 #   order too, to mm0-rs's elaboration of the task's .mm1 tree at SHA, staged as tasks.txt says there
 # A line per task, then OK when all pass
@@ -156,6 +157,19 @@ externs() {
 		[[ -z ${copy[$x]:-} ]] || printf -- '--committed\n%s\n%s\n' "$1/$x" "$x"
 	done
 }
+# edited NAME UNIT: the task's tree with control NAME's edits (controls.py) in ct, $o.ctl.NAME, its
+# top.scm proving UNIT's library against work/UNIT.mm0; opts the cache options for it
+edited() {
+	ct=$o.ctl.$1
+	cp -r "$o.ctl" "$ct"
+	(cd "$w/.." && find work -name '*.mm0' -print0 | tar --null -T - -cf -) | tar -C "$ct" -xf -
+	python3 -I -B $d/controls.py edit "$d/$t.controls" "$1" "$ct" || fail "$t: control $1: its edits"
+	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "work/%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
+		"$(tr / ' ' <<<"$2")" "$2" >"$ct/top.scm"
+	opts=()
+	[[ -z $CACHE ]] || { bash ya-elab/cache.sh prepare "$lisp" "$ct" "$CACHE" "$ct/new" "${dirs[@]}" >/dev/null && opts=(--cache "$ct/new"); }
+}
+
 # control: a copy of R0.2c one level deeper, whose imports out of it name other files, is not the base
 mkdir -p "$s/control/x"
 cp -r work/R0.2c "$s/control/x/lib"
@@ -299,14 +313,7 @@ for t in "${tasks[@]}"; do
 		m=0
 		while read -r cn cu cc; do
 			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
-			ct=$o.ctl.$cn
-			cp -r "$o.ctl" "$ct"
-			(cd "$w/.." && find work -name '*.mm0' -print0 | tar --null -T - -cf -) | tar -C "$ct" -xf -
-			python3 -I -B $d/controls.py edit "$d/$t.controls" "$cn" "$ct" || fail "$t: source control $cn: its edits"
-			printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "work/%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
-				"$(tr / ' ' <<<"$cu")" "$cu" >"$ct/top.scm"
-			opts=()
-			[[ -z $CACHE ]] || { bash ya-elab/cache.sh prepare "$lisp" "$ct" "$CACHE" "$ct/new" "${dirs[@]}" >/dev/null && opts=(--cache "$ct/new"); }
+			edited "$cn" "$cu"
 			code=0
 			"$lisp" "$ct/top.scm" check "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
 			# rejected in its proof: a statement error would be the edit's .mm0 side disagreeing
@@ -315,6 +322,28 @@ for t in "${tasks[@]}"; do
 			m=$((m + 1))
 		done < <(python3 -I -B $d/controls.py source "$d/$t.controls" || echo "! controls.py")
 		controls=", $n spec controls rejected by mm0-c, $m source controls by ya-elab"
+		# the audit: its script accepts our MMB, and rejects each leak's, elaborated as ya-elab accepts it
+		python3 -I -B $d/controls.py audit "$d/$t.controls" >"$o/audit.list" || fail "$t: $d/$t.controls unreadable"
+		mapfile -t audit <"$o/audit.list"
+		if ((${#audit[@]})); then
+			script=$w/${audit[0]}
+			code=0
+			python3 -I -B "$script" "$o/out.mmb" >"$o/audit.log" 2>&1 || code=$?
+			((code == 0)) || fail "$t: audit ${audit[0]}: exit $code on our MMB" "$(tail -3 "$o/audit.log")"
+			for line in "${audit[@]:1}"; do
+				read -r cn cu cc <<<"$line"
+				edited "$cn" "$cu"
+				code=0
+				"$lisp" "$ct/top.scm" check --out "$ct/out.mmu" "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
+				((code == 0)) || fail "$t: leak $cn: ya-elab exit $code" "$(grep -m3 error "$ct/elab.out")"
+				"$rs" compile -q "$ct/out.mmu" "$ct/out.mmb" >"$ct/rs.log" 2>&1 || fail "$t: leak $cn: mm0-rs:" "$(tail -3 "$ct/rs.log")"
+				code=0
+				python3 -I -B "$script" "$ct/out.mmb" >"$ct/audit.out" 2>"$ct/audit.err" || code=$?
+				[[ $code == 1 ]] && grep -qw -- "$cc" "$ct/audit.err" ||
+					fail "$t: leak $cn: audit exit $code, $cc not named" "$(tail -3 "$ct/audit.err")"
+			done
+			controls+=", $((${#audit[@]} - 1)) leak controls rejected by ${audit[0]}, which accepts our MMB"
+		fi
 	fi
 	printf '%s: OK, %s; %s; %s; %s\n' "$t" "$mode" \
 		"$(grep -oE '[0-9]+ theorems elaborated|[0-9]+ theorems from the cache' "$o/elab.out" | paste -sd, | sed 's/,/, /')" \

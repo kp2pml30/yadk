@@ -6,11 +6,15 @@ AFTER, BEFORE null replaces the whole text. mm0-c must reject it against the tas
 "source": [NAME, [[FILE, BEFORE, AFTER]...], UNIT, CULPRIT]: FILE a committed .scm or a .mm0 under work/
 (paths from work/), BEFORE once replaced by AFTER; ya-elab, proving UNIT's library against work/UNIT.mm0,
 must reject theorem CULPRIT.
+"audit": {"script": SCRIPT, "leaks": [[NAME, [[FILE, BEFORE, AFTER]...], UNIT, CULPRIT]...]}: SCRIPT (a
+Python file under work/, run on an MMB) accepts the task's MMB; for each leak, ya-elab proves UNIT's library
+with the edits, and SCRIPT exits 1 on that MMB, naming theorem CULPRIT on stderr.
 
 spec CONTROLS JOINED OUT: writes OUT/NAME.mm0, prints NAME and the file per line.
 source CONTROLS: prints NAME UNIT CULPRIT per line.
-edit CONTROLS NAME TREE: the source control NAME's edits in TREE, its libraries at their paths under work/
-and its .mm0 files under TREE/work/. Exit status 1 on a BEFORE not found exactly once."""
+audit CONTROLS: prints SCRIPT, then NAME UNIT CULPRIT per leak; nothing with no audit.
+edit CONTROLS NAME TREE: the source control or leak NAME's edits in TREE, its libraries at their paths under
+work/ and its .mm0 files under TREE/work/. Exit status 1 on a BEFORE not found exactly once."""
 
 import json
 import sys
@@ -37,9 +41,14 @@ def main(cmd, controls, *rest):
 	elif cmd == 'source':
 		for name, _, unit, culprit in c.get('source', []):
 			print(name, unit, culprit)
+	elif cmd == 'audit':
+		if 'audit' in c:
+			print(c['audit']['script'])
+			for name, _, unit, culprit in c['audit']['leaks']:
+				print(name, unit, culprit)
 	elif cmd == 'edit':
 		name, tree = rest[0], Path(rest[1])
-		[edits] = [e for n, e, _, _ in c['source'] if n == name]
+		[edits] = [e for n, e, _, _ in c.get('source', []) + c.get('audit', {}).get('leaks', []) if n == name]
 		for file, before, after in edits:
 			f = tree / file if file.endswith('.scm') else tree / 'work' / file
 			f.write_text(replace(f.read_text(), before, after, f'{name}: {file}'))

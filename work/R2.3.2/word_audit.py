@@ -7,13 +7,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 MM0 = ROOT.parent.parent / 'third-party/mm0/mm0-c'
-MM0_RS = ROOT.parent.parent / 'tools/bin/mm0-rs'
 
 
 def build_verifier(out):
     for source in MM0.glob('*.c'):
-        shutil.copy(source, out)
-    shutil.copy(ROOT / 'word_audit.h', out)
+        shutil.copyfile(source, out / source.name)
+    shutil.copyfile(ROOT / 'word_audit.h', out / 'word_audit.h')
     source = out / 'verifier.c'
     text = source.read_text()
     for anchor, hook in (
@@ -32,26 +31,19 @@ def build_verifier(out):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Audit indexed MMB Unfold operations; MM1 inputs are freshly strictly compiled')
+    parser = argparse.ArgumentParser(description='Audit indexed MMB Unfold operations')
     parser.add_argument('files', nargs='+', type=Path)
     args = parser.parse_args()
+    for path in args.files:
+        if path.suffix != '.mmb':
+            parser.error(f'expected an indexed MMB: {path}')
     build = ROOT / 'build/word_audit'
     build.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=build) as tmp:
-        out = Path(tmp)
-        exe = build_verifier(out)
+        exe = build_verifier(Path(tmp))
         for path in args.files:
             print(f'word audit: {path}', flush=True)
-            if path.suffix == '.mm1':
-                mmb = out / 'proof.mmb'
-                compiled = subprocess.run([MM0_RS, 'compile', '-W', path, mmb])
-                if compiled.returncode:
-                    return compiled.returncode
-            elif path.suffix == '.mmb':
-                mmb = path
-            else:
-                parser.error(f'expected MM1 or indexed MMB: {path}')
-            code = subprocess.run([exe, mmb], check=False).returncode
+            code = subprocess.run([exe, path], check=False).returncode
             if code:
                 return code
     return 0
