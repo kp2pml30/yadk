@@ -98,7 +98,10 @@ mapfile -t dirs <"$s/main/dirs"
 echo "libraries: $(cd "$s/main" && find "${dirs[@]}" -name '*.scm' | wc -l) committed files of ${dirs[*]}"
 TL="ya-elab: r111-model.scm --out${CACHE:+ on the cache}" elaborate "$s/main" main || fail "elaboration:" "$(tail -5 "$s/main/main.out")"
 grep "theorems elaborated" "$s/main/main.out" | sed "s|^$s/main/||" | cut -c1-200
-[[ -z $CACHE ]] || grep '^cache:' "$s/main/main.out"
+if [[ -n $CACHE ]]; then
+	grep '^cache:' "$s/main/main.out"
+	elaborate "$s/main" warm && cmp "$s/main/main.mmu" "$s/main/warm.mmu" || fail 'warm MMU differs'
+fi
 # the reference store, in plain ya-lisp and with no cache, gives the same MMU byte for byte
 tree "$s/cold"
 TL="ya-elab: r111-model.scm --out --store ref, no cache" CACHE='' elaborate "$s/cold" ref --store ref || fail "elaboration on the reference store:" "$(tail -5 "$s/cold/ref.out")"

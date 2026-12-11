@@ -113,7 +113,10 @@ images() {
 TL="ya-elab: the closure, the generator and its theorems, hello-images.scm --out${CACHE:+ on the cache}" images --out "$s/images.mmu" >"$s/images.out" ||
 	fail "hello-images.scm:" "$(tail -5 "$s/images.out")"
 grep "theorems elaborated" "$s/images.out" | cut -c1-200
-[[ -z $CACHE ]] || grep '^cache:' "$s/images.out"
+if [[ -n $CACHE ]]; then
+	grep '^cache:' "$s/images.out"
+	images --out "$s/warm.mmu" >"$s/warm.out" && cmp "$s/images.mmu" "$s/warm.mmu" || fail 'warm MMU differs'
+fi
 # the counts of a run with no cache: theorems from the cache count as elaborated
 summary=$(grep "theorems elaborated" "$s/images.out" |
 	perl -pe 's/: (\d+) theorems elaborated and replay-checked, (\d+) errors, (\d+) theorems from the cache/": " . ($1 + $3) . " theorems elaborated and replay-checked, $2 errors"/e')

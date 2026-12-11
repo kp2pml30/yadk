@@ -244,6 +244,9 @@ for t in "${tasks[@]}"; do
 	code=0
 	timed ya-elab "$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/elab.out" 2>&1 || code=$?
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
+	if [[ -n $CACHE ]]; then
+		"$lisp" "$o/top.scm" check --out "$o/warm.mmu" "${opts[@]}" >"$o/warm.log" && cmp "$o/out.mmu" "$o/warm.mmu" || fail "$t: warm MMU differs"
+	fi
 	summary=$(grep "theorems elaborated" "$o/elab.out" | sed "s|^$o/||")
 	# the verdict .mm0 and our MMU, pinned: the MMU as a run with no cache made it
 	"$lisp" ya-elab/mm0-join.scm "$mm0" "$o/joined.mm0" || fail "$t: the .mm0 join failed"
