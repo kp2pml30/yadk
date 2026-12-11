@@ -6,9 +6,7 @@
 #   group.mm1, a bound reference into a letrec group that binds the name again, is refused
 # - scope: a unit is elaborated against its imports only: b's proof names a dummy foo, which c, a
 #   sibling b does not import, declares as a term. root.mm1 (c, b) with no cache, on a fresh cache,
-#   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU; also when the
-#   entries it hit are removed from the cache once it is prepared. Over its size, a publish removes
-#   the least recently hit entries, and what publishes that died left a day later
+#   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU
 # - frozen: 2 sibling units importing 1 frozen library (--frozen), as a diamond over it, with no
 #   cache and on the cache: accepted, the same MMU
 # - effects: MM1 Lisp on hidden state, translated to tactics (ELABORATOR.md E12.4); the units it
@@ -18,9 +16,8 @@
 # - cache keys: the run's --store and --fuel, the contents of the frozen files a unit reads and the text
 #   of a library of helpers it imports and --param change its key, a unit setting options it does not
 #   import does not; a unit importing after a declaration is no hit
-# - hand-written trees on the cache: a unit with only a notation, what a whole hit keeps, a tree
-#   prepared already, entries swept or not writable; keys of the options a unit imports and of
-#   frozen files, --only and --variants, the memo of prepare
+# - hand-written trees: notation-only units, missing entries, unwritable cache, imported options,
+#   frozen files, --only and --variants
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -42,12 +39,9 @@ fail() {
 	exit 1
 }
 
-# prove OUT DIR ROOT [CACHE [COMMAND ...]]: ROOT.mm1 of DIR transpiled into OUT, proved into
-# OUT/ROOT.mmu by OUT/ROOT.scm, on the result cache CACHE if given (COMMAND run once it is prepared),
-# and judged against DIR/ROOT.mm0 joined; the cache's entries are published once the verdict passed
+# prove OUT DIR ROOT [CACHE]: transpile, elaborate and judge against DIR/ROOT.mm0 joined
 prove() {
 	local out=$1 dir=$2 root=$3 cache=${4:-} opts=()
-	shift $(($# < 4 ? $# : 4))
 	mkdir -p "$out"
 	ln -sfn "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$out/"
 	"$transpile" --root "$dir/$root.mm1" --own "$dir" --out "$out/t" --name t "${targs[@]}" >"$out/$root.transpile" 2>&1 ||
@@ -168,7 +162,7 @@ nb() {
 	printf 'provable sort wff;\nterm an (a b: wff): wff;\ninfixl an: $/\\$ prec 34;\naxiom ax (a b: wff): $ a /\\ b $;\n' >"$1/x.mm0"
 }
 # hand OUT SRC [CACHE [CHECK-ARG ...]]: a copy of the tree SRC in OUT checked into OUT/out.mmu, on the
-# result cache CACHE if given (what prepare says in OUT/cache.out), its entries then published
+# result cache CACHE if given
 hand() {
 	local out=$1 src=$2 cache=${3:-} opts=()
 	shift $(($# < 3 ? $# : 3))
@@ -178,20 +172,19 @@ hand() {
 	"$lisp" "$out/top.scm" check --out "$out/out.mmu" "${opts[@]}" "$@" >"$out/check.out" 2>&1 || return 1
 }
 # warm NAME SRC LINE: SRC checked with no cache, on a fresh cache and on it filled, the same MMU, LINE
-# what prepare says on the filled cache
+# the hit/miss counts on the filled cache
 warm() {
 	local d=$s/run/$1
 	mkdir -p "$d"
 	hand "$d/cold" "$2" || fail "$1: no cache:" "$(tail -n 3 "$d/cold/check.out")"
-	hand "$d/fill" "$2" "$d/cache" || fail "$1: fresh cache:" "$(tail -n 3 "$d/fill/cache.out" "$d/fill/check.out")"
-	hand "$d/warm" "$2" "$d/cache" || fail "$1: filled cache:" "$(tail -n 3 "$d/warm/cache.out" "$d/warm/check.out")"
+	hand "$d/fill" "$2" "$d/cache" || fail "$1: fresh cache:" "$(tail -n 3 "$d/fill/check.out")"
+	hand "$d/warm" "$2" "$d/cache" || fail "$1: filled cache:" "$(tail -n 3 "$d/warm/check.out")"
 	grep -Fxq "$3" "$d/warm/check.out" || fail "$1: on the filled cache: $(grep '^cache:' "$d/warm/check.out")"
 	cmp "$d/cold/out.mmu" "$d/fill/out.mmu" && cmp "$d/cold/out.mmu" "$d/warm/out.mmu" || fail "$1: the MMU differs on the cache"
 }
 nb "$s/nb"
 warm nb "$s/nb" 'cache: 3 hits, 0 misses'
 echo "cache: a unit with only a notation is a hit, the same MMU"
-# a tree prepared already, its units keyed or hits, is refused: a run would write under its old keys
 d=$s/run/nb
 diff -r "$s/nb/t" "$d/warm/t" || fail 'proof sources were rewritten'
 cp -r "$d/cache" "$d/swept"
@@ -203,9 +196,7 @@ grep -Fxq 'cache: 2 hits, 1 misses' "$d/sweep/check.out" && cmp "$d/sweep/out.mm
 touch "$d/blocked"
 hand "$d/unwritable" "$s/nb" "$d/blocked" && cmp "$d/unwritable/out.mmu" "$d/cold/out.mmu" || fail 'unwritable cache changed output'
 
-# The lines a hit keeps, on a whole hit ((list 1), no declaration, makes a unit whole): a head
-# with a multibyte character after it, a comment line in a declaration, and a form that binds F
-# again, which makes no hit
+# The cache keys the loaded library, including multibyte text, comments and rebinding F
 nb "$s/mb"
 pad=$(printf '%056d' 0 | tr 0 x)
 sed -i "s|^\t\t(sort F wff provable)\$|\t\t(list 1)\n\t\t(sort F wff provable) # $pad\xc3\xa9|" "$s/mb/t/a.scm"
@@ -223,7 +214,7 @@ nb "$s/blank"
 sed -i 's|^\t\t(define F (unit "a.mm1"))$|&\n\t\t(list 1)|' "$s/blank/t/a.scm"
 printf '\n\t\n' >>"$s/blank/t/a.scm"
 warm blank "$s/blank" 'cache: 3 hits, 0 misses'
-echo "cache: a whole hit keeps a head cut at a multibyte character, a comment line in a declaration and blank lines at the end whole; a unit binding F again is no hit"
+echo "cache: multibyte text, comments, blank lines and rebinding F replay the same MMU"
 
 # unit NAME IMPORTS FORMS DIR: DIR/t/NAME.scm, the unit NAME.mm1, IMPORTS and FORMS with escapes
 unit() { printf '(define-library (t %s)\n\t(import (owl toplevel) (core file)%b)\n\t(export F)\n\t(begin\n\t\t(define F (unit "%s.mm1"))%b))\n' "$1" "$2" "$1" "$3" >"$4/t/$1.scm"; }
@@ -262,12 +253,12 @@ unit v '\n\t\t(prefix (only (t o) F) o:)' '\n\t\t(import-unit F o:F)\n\t\t(sort 
 [[ $(key "$s/share" t/u.scm) == "$plain" ]] || fail "cache keys: a unit the program does not import changes the key"
 sed -i 's/fuel 5/fuel 6/' "$s/share/t/o.scm"
 [[ $(key "$s/share" t/u.scm) != "$plain" ]] || fail "cache keys: an option of an imported unit does not change the key"
-# keys made from the memo are those made from the texts
+# The key is stable across runs
 mkdir -p "$s/unk/t"
 unit u '' '\n\t\t(sort F a)' "$s/unk"
 unit x1 '' '\n\t\t# a comment' "$s/unk"
 unit x2 '' '\n\t\t# a comment' "$s/unk"
-[[ $(key "$s/unk" t/u.scm) == "$(key "$s/unk" t/u.scm)" ]] || fail "cache keys: the memo of prepare changes a key"
+[[ $(key "$s/unk" t/u.scm) == "$(key "$s/unk" t/u.scm)" ]] || fail "cache keys: key changed between runs"
 # --param given empty is not --param not given
 [[ $(key "$s/opt" t/u.scm --param '') != "$(key "$s/opt" t/u.scm)" ]] || fail "cache keys: --param '' is no --param"
 # with --only or --variants no unit gets a key or is cut
@@ -278,7 +269,7 @@ for a in --only --variants; do
 	"$lisp" -I "$PWD/ya-elab" "$s/nb/top.scm" check --cache "$d/cache" "$a" "$arg" >"$d/out" || [[ $a == --only ]] || fail "$a failed"
 	[[ ! -d $d/cache/elab/unit ]] || fail "cache: $a stored units"
 done
-echo "cache keys: the options of the units a unit imports, directly or not, the order they merge in and --param '' change its key, those of a unit it does not import do not; --only and --variants prepare nothing"
+echo "cache keys: the options of the units a unit imports, directly or not, the order they merge in and --param '' change its key, those of a unit it does not import do not; --only and --variants store no unit results"
 
 # frozen files: a .mm0's imports change the key; read as file.scm reads them, from the proof file's
 # directory as it is named, with .. taken lexically; a missing one fails prepare
@@ -300,6 +291,6 @@ symkey() { key "$s/sym/link" t/v.scm; }
 plain=$(symkey)
 echo '(sort b)' >"$s/sym/lib.mmu"
 [[ $(symkey) != "$plain" ]] || fail "cache keys: a frozen file is not read from the proof file's directory as it is named"
-echo "cache keys: a frozen .mm0's imports change a unit's key, read as file.scm reads them; a missing frozen file fails prepare"
+echo "cache keys: a frozen .mm0's imports change a unit's key, read as file.scm reads them; a missing frozen file has no cache key"
 
 echo OK
