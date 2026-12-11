@@ -12,6 +12,9 @@ scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 
 "$lisp" ya-elab/unit.scm
+# the lossless reader against read-ll on every tracked source
+mapfile -d '' sources < <(git ls-files -z -- '*.scm')
+"$lisp" ya-elab/cst-unit.scm "${sources[@]}"
 bash ya-elab/tests/corpus.sh "$lisp" "$scratch"
 bash ya-elab/tests/negative.sh "$lisp"
 echo OK

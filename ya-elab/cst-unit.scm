@@ -1,0 +1,177 @@
+# Tests of the lossless reader (fix cst): ya-lisp ya-elab/cst-unit.scm [FILE ...] prints each failure
+# and a summary. Each FILE must read the same through the CST as through read-ll, token bytes and
+# top-level datums, or be rejected by both
+
+(import (fix cst))
+
+(define (bytes s) (list->bytevector (string->bytes s)))
+
+(define (lexed s)
+	(let ((c (read-cst s)))
+		(if (cst? c)
+			(map (λ (t) (list (token-kind t) (cst-text c t))) (cst-tokens c))
+			c)))
+
+# the tree as (kind text child ...)
+(define (tree s)
+	(let ((c (read-cst s)))
+		(define (walk n)
+			(append (list (node-kind n) (cst-text c n)) (map walk (node-children n))))
+		(if (cst? c) (map walk (node-children (cst-root c))) c)))
+
+(define (failure s)
+	(let ((c (read-cst s)))
+		(if (cst-error? c)
+			(list (cst-error-message c) (cst-error-offset c) (cst-error-line c) (cst-error-column c))
+			'accepted)))
+
+(define (datums s)
+	(let ((c (read-cst s)))
+		(map (λ (n) (cst-datum c n)) (node-children (cst-root c)))))
+
+(define (spliced s edits) (bytes->string (bytevector->list (splice (bytes s) edits))))
+
+# equal?, but string=? is #false for equal strings past 4096 runes (owl/string.scm string-eq-walk
+# does not force a nested thunk), and the corpus has such formulas
+(define (same? a b)
+	(cond
+		((and (string? a) (string? b)) (equal? (string->list a) (string->list b)))
+		((and (pair? a) (pair? b)) (and (same? (car a) (car b)) (same? (cdr a) (cdr b))))
+		((and (vector? a) (vector? b)) (same? (vector->list a) (vector->list b)))
+		(else (equal? a b))))
+
+(define every-syntax
+	"#!hashbang\n(a 'b `(c ,d ,@e) #(1 x) #u8(1 #x10) |p q| #\\( #\\) #\\space . \"s\\\"\\n\")\n#\"x | y\" 1/2 -3 1+2i #t #false # c\n#| a #| b |# |# ...")
+
+(define (tests)
+	(list
+		(list "every token" (lexed every-syntax)
+			'((atom "#!hashbang\n") (open "(") (atom "a") (space " ") (quote "'") (atom "b") (space " ")
+				(quasiquote "`") (open "(") (atom "c") (space " ") (unquote ",") (atom "d") (space " ")
+				(unquote-splicing ",@") (atom "e") (close ")") (space " ") (vector-open "#(") (atom "1") (space " ")
+				(atom "x") (close ")") (space " ") (bytevector-open "#u8(") (atom "1") (space " ") (atom "#x10")
+				(close ")") (space " ") (atom "|p q|") (space " ") (atom "#\\(") (space " ") (atom "#\\)") (space " ")
+				(atom "#\\space") (space " ") (dot ".") (space " ") (atom "\"s\\\"\\n\"") (close ")") (space "\n")
+				(atom "#\"x | y\"") (space " ") (atom "1/2") (space " ") (atom "-3") (space " ") (atom "1+2i") (space " ")
+				(atom "#t") (space " ") (atom "#false") (space " ") (comment "# c") (space "\n")
+				(block-comment "#| a #| b |# |#") (space " ") (atom "...")))
+		(list "every datum" (datums every-syntax) (read-ll every-syntax))
+		(list "tree" (tree "(a '(b . c) #(d))")
+			'((list "(a '(b . c) #(d))" (atom "a" ) (quote "'(b . c)" (dotted "(b . c)" (atom "b") (atom "c")))
+				(vector "#(d)" (atom "d")))))
+		(list "quote with trivia" (tree "' # c\n x") '((quote "' # c\n x" (atom "x"))))
+		(list "quote with trivia datum" (datums "' # c\n x") '((quote x)))
+		# the reader delimits atoms: # ends a symbol and starts a comment, 1+ is 1 then +
+		(list "hash ends a symbol" (lexed "a# b") '((atom "a") (comment "# b")))
+		(list "1+" (lexed "1+") '((atom "1") (atom "+")))
+		(list "1+ datums" (datums "(1+ x)") (read-ll "(1+ x)"))
+		(list "symbol starting with a dot" (lexed "(a .b)") '((open "(") (atom "a") (space " ") (atom ".b") (close ")")))
+		(list "dot before a list" (tree "(a .(b))") '((dotted "(a .(b))" (atom "a") (list "(b)" (atom "b")))))
+		(list "only a tail" (datums "(. b)") '(b))
+		(list "empty lists" (tree "() ( ) #()") '((list "()") (list "( )") (vector "#()")))
+		(list "raw string with pipes and hashes" (lexed "#\"{x | y} # |# \"") '((atom "#\"{x | y} # |# \"")))
+		(let ((long (list->string (map (λ (i) 120) (iota 0 1 5000)))))
+			(list "long raw string" (same? (datums (string-append "(#\"" long "\")")) (list (list long))) #t))
+		(list "string with a transparent break" (datums "\"a\\\n   b\"") '("ab"))
+		(list "nested block comments" (lexed "#|#||##|x|#|#1") '((block-comment "#|#||##|x|#|#") (atom "1")))
+		(list "nested block comments datums" (datums "#|#||##|x|#|#1") (read-ll "#|#||##|x|#|#1"))
+		(list "block comment with a pipe" (lexed "#|a|b|#") '((block-comment "#|a|b|#")))
+		(list "comment at a line end" (lexed "#\n#\r1") '((comment "#") (space "\n") (comment "#") (space "\r") (atom "1")))
+		(list "comment at the end" (lexed "1 #") '((atom "1") (space " ") (comment "#")))
+		(list "CRLF" (lexed "(a\r\n b) # c\r\n") '((open "(") (atom "a") (space "\r\n ") (atom "b") (close ")")
+			(space " ") (comment "# c") (space "\r\n")))
+		(list "CRLF datums" (datums "(a\r\n b) # c\r\n") '((a b)))
+		(list "unicode" (map (λ (n) (list (node-start n) (node-end n))) (node-children (cst-root (read-cst "(λ \"é\") #\"∀\" é-λ"))))
+			'((0 9) (10 16) (17 22)))
+		(list "unicode datums" (datums "(λ \"é\") #\"∀\" é-λ") (read-ll "(λ \"é\") #\"∀\" é-λ"))
+		(list "trailing whitespace" (lexed "x \t\n\n") '((atom "x") (space " \t\n\n")))
+		(list "no final newline" (lexed "(x)") '((open "(") (atom "x") (close ")")))
+		(list "empty file" (lexed "") '())
+		(list "empty root" (cst-root (read-cst "")) '(file 0 0 ()))
+		(list "only trivia" (tree " # a\n#| b |#") '())
+		(list "bytevector input" (lexed (bytes "x")) '((atom "x")))
+		# malformed input: (message offset line column)
+		(list "unclosed list" (failure "\n (a (b)") '("an unclosed (" 2 2 2))
+		(list "unexpected close" (failure "(a))") '("an unexpected )" 3 1 4))
+		(list "close after unicode" (failure "\"é\" )") '("an unexpected )" 5 1 5))
+		(list "top-level dot" (failure "a . b") '("an unexpected ." 2 1 3))
+		(list "bare quote" (failure "(a ')") '("a quote without a datum" 3 1 4))
+		(list "quote at the end" (failure "'") '("a quote without a datum" 0 1 1))
+		(list "dot without a datum" (failure "(a . )") '("a dot without a datum after it" 3 1 4))
+		(list "two after a dot" (failure "(a . b c)") '("a datum after a dotted tail" 7 1 8))
+		(list "dot in a vector" (failure "#(a . b)") '("a dot in a vector" 4 1 5))
+		(list "dot in a bytevector" (failure "#u8(1 . 2)") '("a dot in a vector" 6 1 7))
+		(list "unclosed block comment" (failure "1\n#| #| |#") '("an unclosed #| comment" 2 2 1))
+		(list "hash tab" (car (failure "#\tx")) "syntax error")
+		(list "semicolon" (cadr (failure "(a;b)")) 2)
+		# failure places are the reader's: the loader reports #u8(300) at 1:7 and #u8((1)) at 1:4
+		(list "hash in a symbol" (cadr (failure "abc#d")) 4)
+		(list "bytevector element" (cdr (failure "#u8(300)")) '(6 1 7))
+		(list "bytevector list" (cdr (failure "#u8((1))")) '(3 1 4))
+		(list "unclosed string" (cst-error? (read-cst "(a \"bc")) #t)
+		(list "unclosed raw string" (cst-error? (read-cst "#\"bc")) #t)
+		(list "hashbang without a newline" (cst-error? (read-cst "#!x")) #t)
+		(list "bad UTF-8" (failure (list->bytevector '(40 97 32 255 41))) '("Bad extension byte" 4 1 5))
+		# lookup and splicing
+		(let ((c (read-cst "(a (b 'c) . d) e")))
+			(list "path"
+				(map (λ (p) (let ((n (cst-ref c p))) (and n (cst-text c n))))
+					'(() (0) (0 1 1) (0 1 1 1) (0 1 1 0) (0 2) (1) (2) (0 0 0)))
+				'("(a (b 'c) . d) e" "(a (b 'c) . d)" "'c" "c" #f "d" "e" #f #f)))
+		(let ((c (read-cst "(a (b 'c) . d) e")))
+			(list "locate"
+				(map (λ (s) (cst-locate c (car s) (cdr s))) '((7 . 8) (6 . 8) (4 . 5) (3 . 9) (2 . 4) (15 . 16) (0 . 16) (0 . 17)))
+				'((0 1 1 1) (0 1 1) (0 1 0) (0 1) (0) (1) () #f)))
+		(list "splice" (spliced "(a b c)" '((5 6 "x y") (1 2 "") (3 3 "q ") (3 4 #u8(66))))
+			"( q B x y)")
+		(list "splice nothing" (spliced "abc" '()) "abc")
+		(let ((c (read-cst "(x #\"a\" # keep\n  y)")))
+			(list "replace" (bytes->string (bytevector->list (cst-replace c (cst-ref c '(0 1)) "#\"b /\\ c\"")))
+				"(x #\"b /\\ c\" # keep\n  y)"))))
+
+(define (show-value x) (list->string (render x '())))
+
+# → #false when the CST agrees with read-ll, rejected when both reject the file, else a message
+(define (round-trip fs path)
+	(let ((bv (read-file fs path)))
+		(if (not bv)
+			"cannot read"
+			(let ((c (read-cst bv)) (expected (read-ll (bytes->string (bytevector->list bv)))))
+				(cond
+					((not expected) (if (cst? c) "read-ll rejects, the CST accepts" 'rejected))
+					((cst-error? c)
+						(string-append "CST rejects at " (show-value (cst-error-line c)) ":"
+							(show-value (cst-error-column c)) ": " (cst-error-message c)))
+					((not (equal? (bytevector-concatenate
+							(map (λ (t) (bytevector-copy bv (token-start t) (token-end t))) (cst-tokens c)))
+							bv))
+						"tokens do not concatenate to the file")
+					((not (same? (map (λ (n) (cst-datum c n)) (node-children (cst-root c))) expected))
+						"top-level datums differ from read-ll")
+					(else #f))))))
+
+(define (main sys)
+	(let ((fs (sys-fs sys)))
+		(let loop ((ts (tests)) (failed 0) (n 0))
+			(if (null? ts)
+				(lets ((files (cdr (command-line sys)))
+						(bad rejected
+							(fold2
+								(λ (bad rejected path)
+									(let ((r (round-trip fs path)))
+										(cond
+											((not r) (values bad rejected))
+											((eq? r 'rejected) (values bad (+ rejected 1)))
+											(else
+												(write-stdout sys (string-append "FAIL " path ": " r "\n"))
+												(values (+ bad 1) rejected)))))
+								0 0 files)))
+					(write-stdout sys (string-append "cst: " (show-value n) " tests, " (show-value failed) " failed; "
+						(show-value (length files)) " files, " (show-value bad) " failed, " (show-value rejected)
+						" rejected by both\n"))
+					(if (= (+ failed bad) 0) 0 1))
+				(let* ((t (car ts)) (ok (equal? (cadr t) (caddr t))))
+					(if (not ok)
+						(write-stdout sys
+							(string-append "FAIL " (car t) ": got " (show-value (cadr t)) ", expected " (show-value (caddr t)) "\n")))
+					(loop (cdr ts) (if ok failed (+ failed 1)) (+ n 1)))))))
