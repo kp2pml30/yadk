@@ -79,7 +79,16 @@ def stage(proof, model, tmp, runtime):
 			elif dest.is_dir() and child.is_dir():
 				overlay(child, dest)
 
-	overlay(Path('/'), tmp / 'tree')
+	project = next(
+		(p for p in (source, *source.parents) if (p / '.git').exists()), source
+	)
+	base = Path(os.path.commonpath((project, model.parent)))
+	if base == Path('/'):
+		base = project
+		branch = Path('/', model.parts[1])
+		if not source.is_relative_to(branch):
+			(tmp / 'tree' / branch.name).symlink_to(branch)
+	overlay(base, tmp / 'tree' / base.relative_to('/'))
 	print(entry)
 	for d in sorted(dirs):
 		print(d)
