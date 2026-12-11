@@ -1,0 +1,9 @@
+import "host.mm0";
+
+def x_put (R J V:class) {.i .b:set}: class = $ relationClass i b ((i = J /\ b = V) \/ (~ i = J /\ bytes_at R i b)) $;
+theorem x_putFrame (R J V:class) (i:set): $ ~ i = J -> x_at (x_put R J V) i = x_at R i $;
+theorem x_putMove (R J V:class): $ pNat J -> pNat V -> x_movEffect R (x_put R J V) J V $;
+
+-- A permitted returning bank chooses the raw result for all unconstrained clobbers.
+def x_callBank (R Z:class) {.i .b:set}: class = $ relationClass i b ((x_keep i /\ bytes_at R i b) \/ (~ x_keep i /\ b = Z)) $;
+theorem x_callBankEffect (R Z:class): $ x_word Z -> x_callEffect R (x_callBank R Z) Z $;

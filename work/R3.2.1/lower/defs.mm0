@@ -1,5 +1,5 @@
-import "../../R3.3.1/writer/writer.mm0";
-import "../../R2.1.1/slice.mm0";
+import "../stage/R3.3.1/writer/writer.mm0";
+import "../stage/R2.1.1/slice.mm0";
 import "../../R2.5.1/quote/quote.mm0";
 --| Tail of a statement list: `<w, v>` steps to `v`
 def lw_tl (.u .v .w: set): class = $ relationClass u v (E. w zOp w v u) $;

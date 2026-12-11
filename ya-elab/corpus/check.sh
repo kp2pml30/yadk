@@ -25,6 +25,8 @@
 # - negative controls: the last theorem of the last file with 2 theorems (of the closure, or the
 #   headline first) proved by the proof of the theorem before it, rejected by ya-elab; the last
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
+# - a committed task's ya-elab/corpus/TASK.controls (controls.py): named spec edits of the joined
+#   .mm0 rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem
 # - with --switch SHA, once when the task is switched: every statement equal, names and dummy
 #   order too, to mm0-rs's elaboration of the task's .mm1 tree at SHA, staged as tasks.txt says there
 # A line per task, then OK when all pass
@@ -112,10 +114,7 @@ stage() {
 	local t=$1 w=$2 out=$4
 	case $3 in
 	none) out=$w ;;
-	snapshot) (cd "$w/$t" && python3 -I snapshot.py "$out" >/dev/null) || return 1 ;;
-	snapshot-r331) (cd "$w/$t" && python3 -I snapshot.py r331 "$out" >/dev/null) || return 1 ;;
 	stage) (cd "$w/$t" && python3 -I -B stage.py >/dev/null) && out=$w || return 1 ;;
-	stage-verify) (cd "$w/$t" && python3 -I -B stage.py --verify >/dev/null) && out=$w || return 1 ;;
 	stage-dir) (cd "$w/$t" && rm -rf stage && python3 -I -B stage.py stage >/dev/null) && out=$w || return 1 ;;
 	stage-out)
 		(cd "$w/$t" && python3 -I stage.py "$out" >/dev/null) || return 1
@@ -137,9 +136,24 @@ externs() {
 		[[ $(basename "$dir") != R0.2c ]] || base=R0.2c
 		! python3 -I -B $d/base.py "$dir" "work/$base" || printf -- '--committed\n%s\n%s\n' "$dir" "$base"
 	done < <(find "$1" -type d \( -name R0.2b -o -name R0.2c -o -name lib \) | sort)
+	# a copy whose imports reach a directory that is no copy (a task's variant of it) stays
+	# transpiled: its committed libraries would import the original's units next to the variant's
+	local -A copy=() reach=()
 	for x in "${committed[@]}"; do
-		[[ $x == R0.2[bc] || $x == "${2:-}" || ! -d $1/$x ]] || ! python3 -I -B $d/base.py "$1/$x" "work/$x" ||
-			printf -- '--committed\n%s\n%s\n' "$1/$x" "$x"
+		[[ $x == R0.2[bc] || $x == "${2:-}" || ! -d $1/$x ]] ||
+			! reach[$x]=$(python3 -I -B $d/base.py --reach "$1/$x" "work/$x") || copy[$x]=1
+	done
+	local changed=1 y
+	while ((changed)); do
+		changed=0
+		for x in "${!copy[@]}"; do
+			for y in ${reach[$x]}; do
+				[[ $y == R0.2[bc] || -n ${copy[$y]:-} ]] || { unset "copy[$x]" && changed=1 && break; }
+			done
+		done
+	done
+	for x in "${committed[@]}"; do
+		[[ -z ${copy[$x]:-} ]] || printf -- '--committed\n%s\n%s\n' "$1/$x" "$x"
 	done
 }
 # control: a copy of R0.2c one level deeper, whose imports out of it name other files, is not the base
@@ -189,6 +203,7 @@ for t in "${tasks[@]}"; do
 	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$lib")" "$rel" >"$o/top.scm"
 	cp -r "$o" "$o.bad"
+	[[ ! -e $d/$t.controls ]] || cp -r "$o" "$o.ctl"
 	opts=()
 	if [[ -n $CACHE ]]; then
 		bash ya-elab/cache.sh prepare "$lisp" "$o" "$CACHE" "$o/new" "${dirs[@]}" >"$o/cache.out"
@@ -268,11 +283,44 @@ for t in "${tasks[@]}"; do
 	code=0
 	"$c" "$o/out.mmb" <"$o/bad.mm0" >"$o/bad.log" 2>&1 || code=$?
 	((code == 255)) || fail "$t: negative statement: mm0-c exit $code, not 255"
+	# the task's mutation controls (controls.py): spec edits rejected by mm0-c, source edits by ya-elab
+	controls=
+	if [[ -e $d/$t.controls ]]; then
+		[[ $mode == committed ]] || fail "$t: $d/$t.controls: controls run on committed tasks only"
+		mkdir -p "$o/spec"
+		n=0
+		while read -r cn cf; do
+			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
+			code=0
+			"$c" "$o/out.mmb" <"$cf" >"$cf.log" 2>&1 || code=$?
+			((code == 255)) || fail "$t: spec control $cn: mm0-c exit $code, not 255"
+			n=$((n + 1))
+		done < <(python3 -I -B $d/controls.py spec "$d/$t.controls" "$o/joined.mm0" "$o/spec" || echo "! controls.py")
+		m=0
+		while read -r cn cu cc; do
+			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
+			ct=$o.ctl.$cn
+			cp -r "$o.ctl" "$ct"
+			(cd "$w/.." && find work -name '*.mm0' -print0 | tar --null -T - -cf -) | tar -C "$ct" -xf -
+			python3 -I -B $d/controls.py edit "$d/$t.controls" "$cn" "$ct" || fail "$t: source control $cn: its edits"
+			printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "work/%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
+				"$(tr / ' ' <<<"$cu")" "$cu" >"$ct/top.scm"
+			opts=()
+			[[ -z $CACHE ]] || { bash ya-elab/cache.sh prepare "$lisp" "$ct" "$CACHE" "$ct/new" "${dirs[@]}" >/dev/null && opts=(--cache "$ct/new"); }
+			code=0
+			"$lisp" "$ct/top.scm" check "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
+			# rejected in its proof: a statement error would be the edit's .mm0 side disagreeing
+			[[ $code == 1 ]] && grep -E "error\[[a-z-]*\] in $cc( |:)" "$ct/elab.out" | grep -qv 'error\[statement\]' ||
+				fail "$t: source control $cn: exit $code, $cc not rejected" "$(grep -m3 error "$ct/elab.out")"
+			m=$((m + 1))
+		done < <(python3 -I -B $d/controls.py source "$d/$t.controls" || echo "! controls.py")
+		controls=", $n spec controls rejected by mm0-c, $m source controls by ya-elab"
+	fi
 	printf '%s: OK, %s; %s; %s; %s\n' "$t" "$mode" \
 		"$(grep -oE '[0-9]+ theorems elaborated|[0-9]+ theorems from the cache' "$o/elab.out" | paste -sd, | sed 's/,/, /')" \
 		"$(head -1 "$o/cache.out" 2>/dev/null || echo 'no cache')" \
 		"$(awk '{ sub("mm0-rs", "mm0-rs compile", $1); printf "%s%s %s s", n++ ? ", " : "", $1, $2 }' "$s/T.time")"
-	echo "$t: negative proof $name rejected by ya-elab ($(grep -o "error\[[a-z-]*\] in $name" "$bad/elab.out" | grep -v -m1 statement)), negative statement rejected by mm0-c (exit 255)"
+	echo "$t: negative proof $name rejected by ya-elab ($(grep -o "error\[[a-z-]*\] in $name" "$bad/elab.out" | grep -v -m1 statement)), negative statement rejected by mm0-c (exit 255)$controls"
 done
 echo "time: $((SECONDS - start)) s"
 echo OK

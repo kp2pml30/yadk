@@ -1,4 +1,4 @@
-# The octets a checked compile theorem names, from the joined .mm0 alone (work/M-hello.1/extract.py):
+# The octets a checked compile theorem names, from the joined .mm0 alone (ported from M-hello.1's extract.py):
 #   ya-lisp ya-elab/hello-extract.scm SPEC.mm0 THEOREM "AST ARG ..." OUT.bin
 #   ya-lisp ya-elab/hello-extract.scm SPEC.mm0 --def NAME OUT.bin
 # SPEC may also be an MMU file, as ya-elab writes it
@@ -6,7 +6,7 @@
 # NAME a nullary class def, whose octets go to OUT. A def's value may use only bytes_cat A n B (n
 # the octet count of A), bytes_one v (v < 256), bytes_empty, the numerals mz Tb0 Tb1 and other
 # such defs. SPEC is what mm0-c accepted with the MMB, so the octets are those of the checked
-# theorem. Independent of the generator (hello gen). Exit status 1 on any mismatch
+# theorem. Independent of the generator (M-hello.1 gen). Exit status 1 on any mismatch
 
 (import (mm0 error) (mm0 lex) (mm0 load) (mm0 env) (out mmu))
 
