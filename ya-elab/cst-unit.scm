@@ -32,15 +32,6 @@
 
 (define (spliced s edits) (bytes->string (bytevector->list (splice (bytes s) edits))))
 
-# equal?, but string=? is #false for equal strings past 4096 runes (owl/string.scm string-eq-walk
-# does not force a nested thunk), and the corpus has such formulas
-(define (same? a b)
-	(cond
-		((and (string? a) (string? b)) (equal? (string->list a) (string->list b)))
-		((and (pair? a) (pair? b)) (and (same? (car a) (car b)) (same? (cdr a) (cdr b))))
-		((and (vector? a) (vector? b)) (same? (vector->list a) (vector->list b)))
-		(else (equal? a b))))
-
 (define missing (list 'missing))
 
 (define (datum-ref d i)
@@ -62,7 +53,7 @@
 			(let ((x (cst-ref c (reverse path))))
 				(and
 					(or (not x)
-						(and (same? (cst-datum c x) d)
+						(and (equal? (cst-datum c x) d)
 							(or (null? path) (equal? (cst-locate c (node-start x) (node-end x)) (reverse path)))))
 					(let loop ((i 0))
 						(let ((di (datum-ref d i)))
@@ -75,7 +66,7 @@
 			(equal? (bytevector-concatenate
 					(map (λ (t) (bytevector-copy (cst-bytes c) (token-start t) (token-end t))) (cst-tokens c)))
 				(bytes s))
-			(same? (cst-datum c (cst-root c)) d)
+			(equal? (cst-datum c (cst-root c)) d)
 			(paths-agree? s))))
 
 # accepted by both as above or rejected by both
@@ -109,7 +100,7 @@
 (define (bad-node c x dx)
 	(define (check y d)
 		(let ((dy (node-datum c y)))
-			(if (and dy (same? d (car dy))) (bad-node c y (car dy)) y)))
+			(if (and dy (equal? d (car dy))) (bad-node c y (car dy)) y)))
 	(lets ((children (node-children x))
 			(elements (cst-elements c x))
 			(k (if (eq? (node-kind x) 'dotted) (- (length children) 1) (length children)))
@@ -158,7 +149,7 @@
 		(list "empty lists" (tree "() ( ) #()") '((list "()") (list "( )") (vector "#()")))
 		(list "raw string with pipes and hashes" (lexed "#\"{x | y} # |# \"") '((atom "#\"{x | y} # |# \"")))
 		(let ((long (list->string (map (λ (i) 120) (iota 0 1 5000)))))
-			(list "long raw string" (same? (datums (string-append "(#\"" long "\")")) (list (list long))) #t))
+			(list "long raw string" (equal? (datums (string-append "(#\"" long "\")")) (list (list long))) #t))
 		(list "string with a transparent break" (datums "\"a\\\n   b\"") '("ab"))
 		(list "nested block comments" (lexed "#|#||##|x|#|#1") '((block-comment "#|#||##|x|#|#") (atom "1")))
 		(list "nested block comments datums" (datums "#|#||##|x|#|#1") (read-ll "#|#||##|x|#|#1"))
@@ -269,7 +260,7 @@
 							(map (λ (t) (bytevector-copy bv (token-start t) (token-end t))) (cst-tokens c)))
 							bv))
 						"tokens do not concatenate to the file")
-					((not (same? (map (λ (n) (cst-datum c n)) (node-children (cst-root c))) expected))
+					((not (equal? (map (λ (n) (cst-datum c n)) (node-children (cst-root c))) expected))
 						"top-level datums differ from read-ll")
 					((bad-node c (cst-root c) expected) =>
 						(λ (x) (string-append "the node at " (show-value (node-start x)) " is not the reader's")))
