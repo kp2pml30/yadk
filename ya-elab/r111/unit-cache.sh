@@ -14,6 +14,13 @@ for run in cold warm; do
 done
 grep -Fx 'cache: 3 hits, 0 misses' "$s/warm.log"
 cmp "$s/cold.mmu" "$s/warm.mmu"
+memos=("$s/cache/mm0/"*)
+[[ ${#memos[@]} == 1 ]]
+cp "${memos[0]}" "$s/good.memo"
+perl -0777 -pi -e 's/wff/bad/ or die "missing sort in parsed model"' "${memos[0]}"
+"$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/repaired.mmu" >"$s/repaired.log"
+cmp "$s/good.memo" "${memos[0]}"
+cmp "$s/cold.mmu" "$s/repaired.mmu"
 cp "$lisp" "$s/other-vm"
 chmod u+w "$s/other-vm"
 printf 'different native build' >>"$s/other-vm"
