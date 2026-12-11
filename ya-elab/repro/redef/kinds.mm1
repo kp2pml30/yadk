@@ -1,0 +1,12 @@
+delimiter $ ( ) $;
+provable sort wff;
+term imp (x y: wff): wff;
+infixr imp: $->$ prec 25;
+axiom ax_1 (a b: wff): $ a -> b -> a $;
+-- pick, pure, then effectful: a call sees 1 kind for both, so this is refused
+do {
+(def (pick) 'ax_1)
+(def (use) (pick))
+(def (pick) (get-goals))
+};
+pub theorem t1 (a b: wff): $ a -> b -> a $ = (list (use));

@@ -1286,6 +1286,8 @@ impl Out<'_> {
 fn analyze(args: &Args, loader: &Loader, globals: &Globals) -> Res<()> {
     loop {
         let mut changed = false;
+        // (file, global) → the kinds of its defs there, in this pass
+        let mut defs: HashMap<(PathBuf, String), Vec<GKind>> = HashMap::new();
         for p in loader.order.iter().filter(|p| matches!(args.place(p), Some(Place::Own | Place::Extern(_)))) {
             let ast = &loader.files[p].ast;
             let mut constructs = BTreeMap::new();
@@ -1320,6 +1322,7 @@ fn analyze(args: &Args, loader: &Loader, globals: &Globals) -> Res<()> {
                     let Some(name) = name.filter(|n| !PORTED_DEFS.iter().any(|(d, _)| d == n)) else { continue };
                     let Some(kind) = tr.top(e, "")?.kind else { continue };
                     let key = (p.clone(), name);
+                    defs.entry(key.clone()).or_default().push(kind.clone());
                     let mut kinds = globals.kinds.borrow_mut();
                     // a global defined twice in 1 file: the join of its defs' kinds, so the loop ends:
                     // functions by their union, else Cell over Ref over Fn over Value
@@ -1342,7 +1345,17 @@ fn analyze(args: &Args, loader: &Loader, globals: &Globals) -> Res<()> {
             }
         }
         if !changed {
-            return Ok(());
+            // a call sees the joined kind wherever it is: defs of 1 global that differ are refused
+            let same = |a: &GKind, b: &GKind| match (a, b) {
+                (GKind::Fn(a), GKind::Fn(b)) => a.eff == b.eff,
+                (a, b) => a == b,
+            };
+            let mut bad: Vec<_> = defs.iter().filter(|(_, ks)| ks.iter().any(|k| !same(k, &ks[0]))).map(|((p, n), _)| (p, n)).collect();
+            bad.sort();
+            return match bad.first() {
+                Some((p, n)) => Err(format!("{}: {n} is defined twice, as values of different kinds, not mapped", p.display())),
+                None => Ok(()),
+            };
         }
     }
 }
