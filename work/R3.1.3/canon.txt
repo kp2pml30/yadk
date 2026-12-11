@@ -1,5 +1,6 @@
 # The copies of R3.1.3's yair/verified closure (tools/mm1-transpile --canon): COPY ORIGINAL from this
 # directory. Its stage's R2.3.2b files importing its own irDefs, irCat or irTsem are its own
+# Historical, with ../R2.3.3/canon.txt: it replays at 2e9842bb916d only and names files deleted since
 stage/R0.2b ../R0.2b
 stage/R0.2c ../R0.2c
 stage/R1.1.1/arith ../R1.1.1/arith

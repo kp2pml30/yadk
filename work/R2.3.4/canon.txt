@@ -1,5 +1,6 @@
 # The copies of R2.3.4 (tools/mm1-transpile --canon): COPY ORIGINAL from this directory. R2.3.3's
 # yair files it changed (irCat, irDefs, irTsem, irTyping, irWalk) and every file importing them are its own
+# Historical, with ../R2.3.3/canon.txt: it replays at 2e9842bb916d only and names files deleted since
 lib ../R0.2b
 stage/R0.2c ../R0.2c
 stage/R1.1.1/arith ../R1.1.1/arith

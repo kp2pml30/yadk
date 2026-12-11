@@ -12,7 +12,10 @@ python3 -B stagefe.py
 if grep -rnw 'sorry' --include='*.mm1' stage yair; then exit 1; fi
 if grep -nE '^(axiom|term|sort) ' yair/*.mm1; then exit 1; fi
 for f in yair/*.mm1; do python3 -B mkmm0.py "$f" "build/iface.mm0"; cmp -s build/iface.mm0 "${f%1}0" || { echo "stale interface ${f%1}0" >&2; exit 1; }; done
-# P1 (yair/verified) is the corpus gate's task R3.1.3, from the committed .scm; its .mm1 stay for P2-P4
+# P1 (yair/verified) is the corpus gate's task R3.1.3, from the committed .scm; its .mm1 stay for P2-P4,
+# the bytes that .scm was transpiled from and checked against at its switch commit (switch.sha)
+git diff --exit-code --stat "$(<switch.sha)" -- ':(glob)yair/*.mm1' ':(glob)stage/R0.2[bc]/**/*.mm1' \
+  ':(glob)stage/R1.1.1/**/*.mm1' ':(glob)stage/R2.3.2b/**/*.mm1'
 # P2: R2.2-zf.1b and R3.1.2's frontend staged on this core, fe/ overrides and the byte templates, root p2.mm1
 python3 -B asm.py fe/defs.mm1
 own=(fe/*.mm1 p2.mm1)
