@@ -1,4 +1,0 @@
-import "../yair/ops.mm1";
-
-theorem noMalformedNil (e: set) (K: wff): $ yNil e K -> zEmpty e $ = 'anl;
-theorem zeroExit (V Pc D C: class) (o r: set): $ wNum V c1 cz r -> yExit V o r -> yGood Pc D C o $ = 'wpExitZero;
