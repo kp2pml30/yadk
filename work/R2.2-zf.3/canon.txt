@@ -1,0 +1,4 @@
+# The copies of R2.2-zf.3 (tools/mm1-transpile --canon): COPY ORIGINAL from this directory
+core/pair.mm1 ../R2.2-zf.1b/core/pair.mm1
+core/list.mm1 ../R2.2-zf.1b/core/list.mm1
+tests/numbers.mm1 ../R2.2-zf.1b/tests/numbers.mm1
