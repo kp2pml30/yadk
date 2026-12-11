@@ -1,5 +1,5 @@
-import "../lib/pairs/pairfun.mm1";
-import "../lib/pairs/insert.mm1";
+import "../../R0.2b/pairs/pairfun.mm1";
+import "../../R0.2b/pairs/insert.mm1";
 
 theorem elemEq2 (a b c: set): $ a =s b -> (c es. a <-> c es. b) $ = '(ibid ax_9 memberFrom);
 theorem upCongU (a b u w: set): $ u =s w -> (upair a b u <-> upair a b w) $ =
