@@ -105,6 +105,20 @@ class ProofTests(unittest.TestCase):
 			with self.subTest(decl=decl):
 				self.convert(BASE + decl, 'duplicate dummy variable: x')
 
+	def test_active_bound_limit(self):
+		base = BASE + '(sort s) (term hide ((v s)) (s ())) (axiom a ((v s)) () (p))'
+		for n in [54, 55]:
+			args = ' '.join(f'(x{i} s)' for i in range(n))
+			for decl in [
+				f'(def d ({args}) (s ()) ((z s)) (hide z))',
+				f'(theorem t ({args}) () (p) ((z s)) (a (z)))',
+			]:
+				with self.subTest(n=n, decl=decl):
+					self.convert(
+						base + decl, 'more than 55 active bound variables' if n == 55 else None
+					)
+			self.convert(base + f'(theorem t ({args}) ((h (p))) (p) ((z s)) h)')
+
 
 if __name__ == '__main__':
 	unittest.main()

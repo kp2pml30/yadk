@@ -374,6 +374,11 @@
 			(list 'sort (fold (λ (acc m) (bior acc (cdr (assq m sort-bits)))) 0 (caddr d))
 				(stmt stmt-sort '()) (list (decl-name d))))
 
+		(define (check-active cx args w)
+			(if (and (pair? (cadddr w)) (> (+ (length (cadddr w)) (fold (λ (n b) (if (eq? (binder-kind b) 'bound) (+ n 1) n)) 0 args)) 55))
+				(fail cx "more than 55 active bound variables")
+				w))
+
 		(define (dummy-sorts cx vars ds)
 			(fold
 				(λ (ff x)
@@ -393,7 +398,7 @@
 					(list 'term (entry out #f) (stmt stmt-term '()) (list (decl-name d) names))
 					(lets ((vars (var-index args)) (value de (expr cx vars (dummy-sorts cx vars (list-ref d 4)) (dedup nargs) (list-ref d 5)))
 							(u (unify de (writer nargs) value))
-							(w (write de empty (writer nargs) value)))
+							(w (check-active cx args (write de empty (writer nargs) value))))
 						(list 'term (entry (rope (rope out (caddr u)) end-byte) #t)
 							(stmt (bior stmt-term (if (eq? vis 'local) stmt-local 0)) (rope (caddr w) end-byte))
 							(list (decl-name d) (append names (reverse (cadddr w)))))))))
@@ -417,7 +422,7 @@
 														(loop (cdr hyps) (cdr hs) (+ i 1) (put named (car (car hyps)) id) de))))))
 									(root pde (proof (list cx vars (dummy-sorts cx vars (car pf)) named) pde (cadr pf) 'proof))
 									(w slots (write-hyps pde (writer nargs) hs)))
-								(caddr (write pde slots w root)))
+								(caddr (check-active cx args (write pde slots w root))))
 							(lets ((w _ (write-hyps de (writer nargs) hs)))
 								(caddr (write de empty w concl))))))
 				(list 'thm (list nargs 0 (rope-bytes (rope (rope out (caddr u)) end-byte)))
