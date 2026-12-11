@@ -5,10 +5,16 @@
 //! another transpiled tree, named by that directory's prefix; one of a `--frozen` file a frozen MMU
 //! library. A theorem listed by `--explicit` gets the proof term mm0-rs found, one listed by
 //! `--frozen-proof` its MMU proof as it is (a list is the first word of each line; `*` lists every
-//! theorem). Every construct used is counted in the report; one this does not map is an error
+//! theorem). Every construct used is counted in the report; one this does not map is an error.
+//! The first word of LIB and of an --extern's PREFIX is a tag; a --committed tree's PREFIX is the
+//! path of DIR, as under work/: (R0.2b library logic) for DIR work/R0.2b. A copy a --canon table
+//! maps is not transpiled: an import of it is one of its original, which must have the same text
+//! and imports. --in-place SHA transpiles once into the source: LIB has no tag, units are named by
+//! the path, (unit "R2.3/yair/sum"), and the header says where the file came from
 //!
-//!   mm1-transpile --root ROOT.mm1... --own DIR --out OUTDIR --name LIB [--extern DIR PREFIX]...
-//!     [--frozen MM1 MMU MM0]... [--explicit FILE] [--frozen-proof FILE] [--report FILE] [--names FILE]
+//!   mm1-transpile --root ROOT.mm1... --own DIR --out OUTDIR [--name LIB] [--extern DIR PREFIX]...
+//!     [--committed DIR PREFIX]... [--canon FILE]... [--in-place SHA] [--frozen MM1 MMU MM0]...
+//!     [--explicit FILE] [--frozen-proof FILE] [--report FILE] [--names FILE]
 
 mod sx;
 mod tr;
@@ -39,8 +45,13 @@ struct Args {
     own: PathBuf,
     out: PathBuf,
     name: String,
-    /// a directory of another transpiled tree (canonical) → the words its library names start with
-    externs: Vec<(PathBuf, String)>,
+    /// a directory of another transpiled tree (canonical) → the words its library names start with,
+    /// and whether the first is a tag, not a directory (--extern, not --committed)
+    externs: Vec<(PathBuf, String, bool)>,
+    /// a copy, a file or a directory (canonical) → its original
+    canon: Vec<(PathBuf, PathBuf)>,
+    /// --in-place's commit: the own tree's names have no tag, its files are the source
+    in_place: Option<String>,
     /// external .mm1 (canonical) → (MMU path, .mm0 path), both as the proof file sees them
     frozen: Vec<(PathBuf, String, String)>,
     explicit: HashSet<String>,
@@ -66,9 +77,25 @@ fn names_in(path: &str) -> Res<HashSet<String>> {
         .collect())
 }
 
+/// lines COPY ORIGINAL, # starting a comment, both paths from the table's directory
+fn canon_table(path: &str) -> Res<Vec<(PathBuf, PathBuf)>> {
+    let text = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    let dir = Path::new(path).parent().expect("a file has a directory");
+    let canon = |p: &str| fs::canonicalize(dir.join(p)).map_err(|e| format!("{path}: {p}: {e}"));
+    text.lines()
+        .map(|l| l.split('#').next().unwrap_or("").trim())
+        .filter(|l| !l.is_empty())
+        .map(|l| match l.split_whitespace().collect::<Vec<_>>()[..] {
+            [copy, original] => Ok((canon(copy)?, canon(original)?)),
+            _ => Err(format!("{path}: not COPY ORIGINAL: {l}")),
+        })
+        .collect()
+}
+
 fn parse_args() -> Res<Args> {
     let mut it = env::args().skip(1);
-    let (mut own, mut out, mut name, mut report, mut names) = (None, None, None, None, None);
+    let (mut own, mut out, mut name, mut report, mut names, mut in_place) = (None, None, None, None, None, None);
+    let mut canons = vec![];
     let (mut roots, mut externs, mut frozen, mut explicit, mut frozen_proof) =
         (vec![], vec![], vec![], HashSet::new(), HashSet::new());
     let canon = |p: &str| fs::canonicalize(p).map_err(|e| format!("{p}: {e}"));
@@ -83,10 +110,12 @@ fn parse_args() -> Res<Args> {
             "--names" => names = Some(PathBuf::from(val()?)),
             "--explicit" => explicit = names_in(&val()?)?,
             "--frozen-proof" => frozen_proof = names_in(&val()?)?,
-            "--extern" => {
+            "--extern" | "--committed" => {
                 let dir = canon(&val()?)?;
-                externs.push((dir, val()?));
+                externs.push((dir, val()?, a == "--extern"));
             }
+            "--canon" => canons.extend(canon_table(&val()?)?),
+            "--in-place" => in_place = Some(val()?),
             "--frozen" => {
                 let mm1 = canon(&val()?)?;
                 let (mmu, mm0) = (val()?, val()?);
@@ -105,8 +134,11 @@ fn parse_args() -> Res<Args> {
         roots,
         own: need(own, "--own")?,
         out: need(out, "--out")?,
-        name: need(name, "--name")?,
+        // in place, the own tree is work/ and LIB is empty
+        name: if in_place.is_some() { name.unwrap_or_default() } else { need(name, "--name")? },
         externs,
+        canon: canons,
+        in_place,
         frozen,
         explicit,
         frozen_proof,
@@ -126,14 +158,22 @@ enum Place {
 }
 
 impl Args {
-    /// the innermost --extern directory holding p, else the own directory, else a --frozen file
+    /// the original of a copy p, by its innermost --canon entry
+    fn original(&self, p: &Path) -> Option<PathBuf> {
+        let (copy, original) = self.canon.iter().filter(|(c, _)| p.starts_with(c)).max_by_key(|(c, _)| c.components().count())?;
+        Some(original.join(p.strip_prefix(copy).expect("a prefix")))
+    }
+
+    /// the innermost --extern directory holding p (or its original), else the own directory, else a
+    /// --frozen file
     fn place(&self, p: &Path) -> Option<Place> {
+        let p = &self.original(p).unwrap_or_else(|| p.to_path_buf());
         let ext = self
             .externs
             .iter()
             .enumerate()
-            .filter(|(_, (d, _))| p.starts_with(d))
-            .max_by_key(|(_, (d, _))| d.components().count());
+            .filter(|(_, (d, _, _))| p.starts_with(d))
+            .max_by_key(|(_, (d, _, _))| d.components().count());
         if let Some((i, _)) = ext {
             return Some(Place::Extern(i));
         }
@@ -143,8 +183,10 @@ impl Args {
         self.frozen.iter().position(|(m, _, _)| m == p).map(Place::Frozen)
     }
 
-    /// the words of the library of an own or extern file: (r111 arith rem) for arith/rem.mm1
+    /// the words of the library of an own or extern file (or of its original): (r111 arith rem)
+    /// for arith/rem.mm1
     fn lib_words(&self, p: &Path) -> Vec<String> {
+        let p = &self.original(p).unwrap_or_else(|| p.to_path_buf());
         let (base, prefix) = match self.place(p) {
             Some(Place::Extern(i)) => (&self.externs[i].0, self.externs[i].1.clone()),
             _ => (&self.own, self.name.clone()),
@@ -152,6 +194,25 @@ impl Args {
         let rel = p.strip_prefix(base).unwrap_or(p).to_string_lossy().into_owned();
         let stem = rel.strip_suffix(".mm1").unwrap_or(&rel);
         prefix.split_whitespace().map(str::to_string).chain(stem.split('/').map(str::to_string)).collect()
+    }
+
+    /// the library words but a tree's tag: the path of the file in the tree, R0.2b library logic
+    /// for (base R0.2b library logic)
+    fn path_words(&self, p: &Path) -> Vec<String> {
+        let tagged = match self.place(p) {
+            Some(Place::Extern(i)) => self.externs[i].2,
+            _ => self.in_place.is_none(),
+        };
+        let mut ws = self.lib_words(p);
+        if tagged {
+            ws.remove(0);
+        }
+        ws
+    }
+
+    /// the .mm1 an own or extern file stands for, as the lists of declarations name it
+    fn source_name(&self, p: &Path) -> String {
+        format!("{}.mm1", self.path_words(p).join("/"))
     }
 }
 
@@ -757,7 +818,7 @@ impl Out<'_> {
 
     /// the prefix an imported file's unit is bound under: R0.2b/library/logic:
     fn prefix(&self, p: &Path) -> String {
-        format!("{}:", self.args.lib_words(p)[1..].join("/"))
+        format!("{}:", self.args.path_words(p).join("/"))
     }
 
     fn file(
@@ -945,7 +1006,7 @@ impl Out<'_> {
                 }
                 StmtKind::Decl(d) => {
                     seen_decl = true;
-                    names.push(format!("{} {}", self.rel(path), String::from_utf8_lossy(&text[d.id.start..d.id.end])));
+                    names.push(format!("{} {}", self.args.source_name(path), String::from_utf8_lossy(&text[d.id.start..d.id.end])));
                     let s = self.decl(env, d, text, &mut tr, counts)?;
                     body.push_str(&s);
                 }
@@ -1031,13 +1092,22 @@ impl Out<'_> {
         imports.extend(file_imports);
         imports.extend(by_file.into_iter().map(|(lib, gs)| format!("(only {lib} {})", gs.join(" "))));
         let mut out = String::new();
-        let rel = self.rel(path);
-        let _ = writeln!(out, "# Transpiled from {rel} by tools/mm1-transpile (ELABORATOR.md E12): regenerate, do not edit");
+        let unit = match &self.args.in_place {
+            Some(sha) => {
+                let _ = writeln!(out, "# Transpiled once from {} at {sha}; this is the source", self.args.source_name(path));
+                self.args.path_words(path).join("/")
+            }
+            None => {
+                let rel = self.rel(path);
+                let _ = writeln!(out, "# Transpiled from {rel} by tools/mm1-transpile (ELABORATOR.md E12): regenerate, do not edit");
+                rel
+            }
+        };
         let _ = writeln!(out, "(define-library {}", self.lib_name(path));
         let _ = writeln!(out, "\t(import {})", imports.join("\n\t\t"));
         let _ = writeln!(out, "\t(export {})", [vec!["F".to_string()], exports].concat().join(" "));
         let _ = writeln!(out, "\t(begin");
-        let _ = writeln!(out, "\t\t(define F (unit \"{rel}\"))");
+        let _ = writeln!(out, "\t\t(define F (unit \"{unit}\"))");
         out.push_str(&body);
         out.truncate(out.trim_end().len());
         out.push_str("))\n");
@@ -1345,6 +1415,40 @@ fn analyze(args: &Args, loader: &Loader, globals: &Globals) -> Res<()> {
     }
 }
 
+/// every copy --canon maps is its original: the same text, importing the same files up to copies,
+/// and the original another transpiled tree's or an own file transpiled here
+fn check_copies(args: &Args, loader: &Loader) -> Res<()> {
+    let canonical = |p: PathBuf| args.original(&p).unwrap_or(p);
+    let imports = |p: &Path, text: &str| -> Res<Vec<PathBuf>> {
+        let (_, ast) = mm1_parser::parse(Arc::new(LinedString::from(text.to_string())), None);
+        ast.imports
+            .iter()
+            .map(|(_, f)| {
+                let f = std::str::from_utf8(f).map_err(|e| e.to_string())?;
+                let i = p.parent().expect("a file has a directory").join(f);
+                Ok(canonical(fs::canonicalize(&i).map_err(|e| format!("{}: {e}", i.display()))?))
+            })
+            .collect()
+    };
+    for p in &loader.order {
+        let Some(o) = args.original(p) else { continue };
+        let at = |e: String| format!("{}, a copy of {}: {e}", p.display(), o.display());
+        let (copy, text) = (&loader.files[p].ast.source, fs::read_to_string(&o).map_err(|e| at(e.to_string()))?);
+        if copy.as_bytes() != text.as_bytes() {
+            return Err(at("a different text".into()));
+        }
+        if imports(p, &text).map_err(at)? != imports(&o, &text).map_err(at)? {
+            return Err(at("other imports".into()));
+        }
+        match args.place(&o) {
+            Some(Place::Extern(_)) => {}
+            Some(Place::Own) if loader.files.contains_key(&o) => {}
+            _ => return Err(at("the original is neither another transpiled tree's nor transpiled here".into())),
+        }
+    }
+    Ok(())
+}
+
 fn run() -> Res<()> {
     let args = parse_args()?;
     let mut loader = Loader::default();
@@ -1353,7 +1457,9 @@ fn run() -> Res<()> {
         loader.load(root)?;
         mmu_proofs(&loader.envs[root], &mut proofs)?;
     }
-    let own_files: Vec<PathBuf> = loader.order.iter().filter(|p| args.place(p) == Some(Place::Own)).cloned().collect();
+    check_copies(&args, &loader)?;
+    let own_files: Vec<PathBuf> =
+        loader.order.iter().filter(|p| args.place(p) == Some(Place::Own) && args.original(p).is_none()).cloned().collect();
     // Lisp globals of own and extern files by defining file; ported tactics are (core mm1)'s
     let mut globals = Globals {
         defined: HashMap::new(),
@@ -1499,7 +1605,7 @@ fn run() -> Res<()> {
     // the declarations of the other transpiled trees the closure imports, for the statement comparison
     for p in loader.order.iter().filter(|p| matches!(args.place(p), Some(Place::Extern(_)))) {
         let ast = &loader.files[p].ast;
-        let file = format!("{}.mm1", args.lib_words(p)[1..].join("/"));
+        let file = args.source_name(p);
         for stmt in &ast.stmts {
             let k = undoc(&stmt.k).1;
             if let StmtKind::Decl(d) = k {
