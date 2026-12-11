@@ -114,7 +114,8 @@ timed "transpiler: M-hello.1's tree (elaboration by mm0-rs included)" "$transpil
 	--report "$s/report.txt" --names "$s/names.txt"
 cp ya-elab/hello/gen.scm "$s/main/hello/"
 mapfile -t libs < <(grep -rohP '\(only \(\K[^()]+(?=\))' "$s/main/hello" | sort -u)
-mapfile -t dirs < <(bash ya-elab/libraries.sh work "$s/main" "${libs[@]}")
+bash ya-elab/libraries.sh work "$s/main" "${libs[@]}" >"$s/dirs" || fail "the committed libraries the transpiled tree reaches"
+mapfile -t dirs <"$s/dirs"
 ((${#dirs[@]})) || fail "the transpiled tree reaches no committed library"
 echo "transpiler: $(grep -c '^file ' "$s/report.txt") files, on the committed libraries of ${dirs[*]}; $(grep -c . "$s/names.txt") declarations in the closure"
 

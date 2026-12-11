@@ -66,7 +66,7 @@ tree() {
 	mkdir -p "$1"
 	ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$1/"
 	cp ya-elab/r111-model.scm "$1/"
-	bash ya-elab/libraries.sh work "$1" R1.1.1/model >"$1/dirs"
+	bash ya-elab/libraries.sh work "$1" --root R1.1.1/model >"$1/dirs" || fail "the committed libraries R1.1.1/model reaches"
 }
 
 # elaborate DIR NAME [ARG ...]: DIR's proof file with --out DIR/NAME.mmu, its output in DIR/NAME.out;

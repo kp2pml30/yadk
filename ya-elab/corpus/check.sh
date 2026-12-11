@@ -163,7 +163,7 @@ for t in "${tasks[@]}"; do
 		mode=committed
 		mm0=$w/$(field "$t" 5)
 		lib=$head
-		libs=("$head")
+		libs=(--root "$head")
 		dirs=()
 	else
 		mode=transpiled
@@ -182,7 +182,8 @@ for t in "${tasks[@]}"; do
 	# 1 tree of libraries: ya-elab's, and the committed ones the task reaches, copied as cache.sh
 	# prepare rewrites the files of a tree
 	ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$o/"
-	mapfile -t -O "${#dirs[@]}" dirs < <(bash ya-elab/libraries.sh "$w" "$o" "${libs[@]}")
+	bash ya-elab/libraries.sh "$w" "$o" "${libs[@]}" >"$s/T.dirs" || fail "$t: the committed libraries it reaches"
+	mapfile -t -O "${#dirs[@]}" dirs <"$s/T.dirs"
 	# committed: the last file with 2 theorems, the headline first, then the task's other files
 	[[ $mode == transpiled ]] ||
 		mapfile -t cands < <(echo "$head.scm" && (cd "$o" && find "${head%%/*}" -name '*.scm' ! -path "$head.scm" | sort -r))
