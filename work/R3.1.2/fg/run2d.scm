@@ -22,12 +22,15 @@
 			'(fev_ifS fex_bEntry fgr_bTrap))
 		# `fresh` with set dummies cycling through a pool: MMB allows 55 bound variables, the binders here are local
 		(define (fgr-pfresh pf)
-			(mm1-lazy
-				(tac-bind (mm1-refine pf)
-					(lambda (%_)
-						(let ((pool (fer-mkpool 24)))
-							(tac-bind (mm1-ref! 0)
-								(lambda (n) (tac-bind (mm1-get-mvars) (lambda (%v22) (mm1-map (mm1-efn (lambda (v) (mm1-lazy (tac-bind (tac-bind (tac-bind (mm1-get! n) (lambda (%v12) (tac-return (+ %v12 1)))) (lambda (%v13) (mm1-set! n %v13))) (lambda (%_) (tac-bind (let ((%m13 v)) (cond ((mm1-mvar? %m13) (let* ((s (mm1-mvar-sort %m13))) (if (mm1-equal? s 'set) (tac-bind (tac-bind (mm1-get! n) (lambda (%v15) (tac-return (modulo %v15 24)))) (lambda (%v16) (tac-return (nth %v16 pool)))) (tac-bind (tac-bind (tac-bind (tac-bind (mm1-get! n) (lambda (%v17) (tac-return (mm1-string %v17)))) (lambda (%v18) (tac-return (string-append "auz" %v18)))) (lambda (%v19) (tac-return (string->symbol %v19)))) (lambda (%v20) (tac-return (mm1-dummy %v20 s))))))) (else (mm1-error "match: no arm matches" %m13)))) (lambda (%v21) (mm1-set! v %v21)))))))) %v22))))))))))
+			(tac-bind (mm1-refine pf) (lambda (_)
+				(tac-bind (mm1-get-mvars) (lambda (vs)
+					(let ((pool (fer-mkpool 24)))
+						(let loop ((vs vs) (i 1))
+							(if (null? vs) (tac-return mm1-undef)
+								(let* ((v (car vs)) (s (mm1-mvar-sort v))
+										(x (if (eq? s 'set) (nth (modulo i 24) pool)
+											(mm1-dummy (string->symbol (string-append "auz" (mm1-string i))) s))))
+									(tac-bind (mm1-set! v x) (lambda (_) (loop (cdr vs) (+ i 1)))))))))))))
 		(theorem F fgr_tmplEq ((M A B class)) #"A = B -> fe_tmpl M A = fe_tmpl M B"
 			(mm1-proof (tac-bind (ws-cc '(fe_tmpl M A) 'A) (lambda (%v23) (fgr-pfresh %v23)))))
 		(theorem F fgr_blkEqI ((V1 Q1 B1 V2 Q2 B2 class))
