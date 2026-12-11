@@ -108,7 +108,7 @@ file R3.2.1/lower/defs.mm1 lines-in 84 lines-out 77 defs 27 theorems 0 lisp-defs
 file R3.2.1/lower/arith.mm1 lines-in 127 lines-out 168 defs 0 theorems 29 lisp-defs 0 source 29 explicit 0 frozen-proof 0
 file R3.2.1/lower/list.mm1 lines-in 250 lines-out 375 defs 6 theorems 59 lisp-defs 0 source 59 explicit 0 frozen-proof 0
 file R3.2.1/lower/table.mm1 lines-in 319 lines-out 454 defs 0 theorems 84 lisp-defs 15 source 84 explicit 0 frozen-proof 0
-file R3.2.1/lower/step.mm1 lines-in 447 lines-out 667 defs 7 theorems 102 lisp-defs 12 source 102 explicit 0 frozen-proof 0
+file R3.2.1/lower/step.mm1 lines-in 447 lines-out 668 defs 7 theorems 102 lisp-defs 12 source 102 explicit 0 frozen-proof 0
 file R3.2.1/lower/inv.mm1 lines-in 635 lines-out 921 defs 2 theorems 167 lisp-defs 24 source 167 explicit 0 frozen-proof 0
 file R3.2.1/lower/main.mm1 lines-in 31 lines-out 50 defs 0 theorems 6 lisp-defs 0 source 6 explicit 0 frozen-proof 0
 file R3.2.1/lower/size.mm1 lines-in 270 lines-out 374 defs 2 theorems 42 lisp-defs 11 source 42 explicit 0 frozen-proof 0
@@ -116,9 +116,9 @@ file R3.2.1/lower/complete.mm1 lines-in 530 lines-out 571 defs 14 theorems 89 li
 file R3.2.1/r321.mm1 lines-in 3 lines-out 14 defs 0 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 file M-hello.1/compose/result.mm1 lines-in 50 lines-out 71 defs 3 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
 file R3.3.1/hello/lemmas.mm1 lines-in 56 lines-out 74 defs 0 theorems 14 lisp-defs 0 source 14 explicit 0 frozen-proof 0
-file M-hello.1/compose/helloVals.mm1 lines-in 128 lines-out 213 defs 0 theorems 45 lisp-defs 6 source 45 explicit 0 frozen-proof 0
-file M-hello.1/compose/twoVals.mm1 lines-in 78 lines-out 171 defs 0 theorems 48 lisp-defs 1 source 48 explicit 0 frozen-proof 0
-construct 2920 @ as the nested list
+file M-hello.1/compose/helloVals.mm1 lines-in 128 lines-out 214 defs 0 theorems 45 lisp-defs 6 source 45 explicit 0 frozen-proof 0
+file M-hello.1/compose/twoVals.mm1 lines-in 78 lines-out 172 defs 0 theorems 48 lisp-defs 1 source 48 explicit 0 frozen-proof 0
+construct 2886 @ as the nested list
 construct 5350 @ kept for refine
 construct 5 builtin %
 construct 8 builtin *
@@ -138,7 +138,7 @@ construct 4 builtin null?
 construct 2 builtin string->atom
 construct 2 builtin string-append
 construct 6 builtin tl
-construct 130 def
+construct 121 def
 construct 952 def declaration
 construct 31 do block
 construct 4 effectful function
@@ -146,7 +146,7 @@ construct 80 fn
 construct 6 formula in a quote
 construct 6 function given functions, with an effectful form
 construct 2 function of variable arity
-construct 70 if
+construct 67 if
 construct 198 import of an own file
 construct 10 import of another transpiled tree
 construct 166 let
@@ -176,7 +176,7 @@ construct 5 lisp global of a transpiled file lwC_eA
 construct 15 lisp global of a transpiled file lwC_pj
 construct 103 lisp global of a transpiled file lwC_up
 construct 38 lisp global of a transpiled file lwI-anl
-construct 69 lisp global of a transpiled file lwI-ap
+construct 67 lisp global of a transpiled file lwI-ap
 construct 23 lisp global of a transpiled file lwI-at
 construct 4 lisp global of a transpiled file lwI-cfg
 construct 5 lisp global of a transpiled file lwI-cond
@@ -188,7 +188,7 @@ construct 1 lisp global of a transpiled file lwI-liveW4
 construct 6 lisp global of a transpiled file lwI-movCase
 construct 2 lisp global of a transpiled file lwI-nth
 construct 2 lisp global of a transpiled file lwI-offNat
-construct 6 lisp global of a transpiled file lwI-path
+construct 4 lisp global of a transpiled file lwI-path
 construct 49 lisp global of a transpiled file lwI-pj
 construct 4 lisp global of a transpiled file lwI-pq
 construct 3 lisp global of a transpiled file lwI-rg
@@ -240,7 +240,7 @@ construct 4 lisp global of a transpiled file one-w
 construct 98 lisp global of a transpiled file pj
 construct 34 lisp global of a transpiled file pjL
 construct 2 lisp global of a transpiled file rdk
-construct 3 lisp global of a transpiled file word_gen
+construct 2 lisp global of a transpiled file word_gen
 construct 14 lisp global of a transpiled file word_law
 construct 4 lisp global of a transpiled file wrW_growN
 construct 10 lisp global of a transpiled file wrW_step
@@ -248,15 +248,15 @@ construct 2 lisp global of a transpiled file xStepMov
 construct 2 lisp global of a transpiled file xStepWrite
 construct 10 match
 construct 2 mutually recursive defs as 1 letrec
-construct 1082 ported lisp global fresh
+construct 1078 ported lisp global fresh
 construct 60 proof running effects
-construct 685 quasiquote
-construct 6160 quote
+construct 673 quasiquote
+construct 6147 quote
 construct 4812 theorem declaration
-construct 1918 unquote
+construct 1884 unquote
 construct 2 unquote outside a quote
 construct 101 {x op y} infix
-total files 120 lines-in 11431 lines-out 22674 defs 952 theorems 4812 lisp-defs 96 source 4812 explicit 0 frozen-proof 0
+total files 120 lines-in 11431 lines-out 22677 defs 952 theorems 4812 lisp-defs 96 source 4812 explicit 0 frozen-proof 0
 hello-images.scm: 6129 theorems elaborated and replay-checked, 0 errors; proves the first 1256 of 1256 declarations of stage/M-hello.1/compose/images.mm0
 statements R1.1.1/power.mm1 5 of 5 equal
 statements R1.1.1/widths.mm1 291 of 291 equal

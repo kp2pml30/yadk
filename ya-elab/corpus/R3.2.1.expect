@@ -96,13 +96,13 @@ file R3.2.1/lower/defs.mm1 lines-in 84 lines-out 77 defs 27 theorems 0 lisp-defs
 file R3.2.1/lower/arith.mm1 lines-in 127 lines-out 168 defs 0 theorems 29 lisp-defs 0 source 29 explicit 0 frozen-proof 0
 file R3.2.1/lower/list.mm1 lines-in 250 lines-out 375 defs 6 theorems 59 lisp-defs 0 source 59 explicit 0 frozen-proof 0
 file R3.2.1/lower/table.mm1 lines-in 319 lines-out 454 defs 0 theorems 84 lisp-defs 15 source 84 explicit 0 frozen-proof 0
-file R3.2.1/lower/step.mm1 lines-in 447 lines-out 667 defs 7 theorems 102 lisp-defs 12 source 102 explicit 0 frozen-proof 0
+file R3.2.1/lower/step.mm1 lines-in 447 lines-out 668 defs 7 theorems 102 lisp-defs 12 source 102 explicit 0 frozen-proof 0
 file R3.2.1/lower/inv.mm1 lines-in 635 lines-out 921 defs 2 theorems 167 lisp-defs 24 source 167 explicit 0 frozen-proof 0
 file R3.2.1/lower/main.mm1 lines-in 31 lines-out 50 defs 0 theorems 6 lisp-defs 0 source 6 explicit 0 frozen-proof 0
 file R3.2.1/lower/size.mm1 lines-in 270 lines-out 374 defs 2 theorems 42 lisp-defs 11 source 42 explicit 0 frozen-proof 0
 file R3.2.1/lower/complete.mm1 lines-in 530 lines-out 571 defs 14 theorems 89 lisp-defs 3 source 89 explicit 0 frozen-proof 0
 file R3.2.1/r321.mm1 lines-in 3 lines-out 14 defs 0 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
-construct 2830 @ as the nested list
+construct 2796 @ as the nested list
 construct 4295 @ kept for refine
 construct 5 builtin %
 construct 6 builtin *
@@ -120,7 +120,7 @@ construct 2 builtin null?
 construct 2 builtin string->atom
 construct 2 builtin string-append
 construct 3 builtin tl
-construct 106 def
+construct 97 def
 construct 814 def declaration
 construct 24 do block
 construct 4 effectful function
@@ -128,7 +128,7 @@ construct 79 fn
 construct 4 formula in a quote
 construct 6 function given functions, with an effectful form
 construct 2 function of variable arity
-construct 54 if
+construct 51 if
 construct 175 import of an own file
 construct 12 import of another transpiled tree
 construct 162 let
@@ -139,7 +139,7 @@ construct 5 lisp global of a transpiled file lwC_eA
 construct 15 lisp global of a transpiled file lwC_pj
 construct 103 lisp global of a transpiled file lwC_up
 construct 38 lisp global of a transpiled file lwI-anl
-construct 69 lisp global of a transpiled file lwI-ap
+construct 67 lisp global of a transpiled file lwI-ap
 construct 23 lisp global of a transpiled file lwI-at
 construct 4 lisp global of a transpiled file lwI-cfg
 construct 5 lisp global of a transpiled file lwI-cond
@@ -151,7 +151,7 @@ construct 1 lisp global of a transpiled file lwI-liveW4
 construct 6 lisp global of a transpiled file lwI-movCase
 construct 2 lisp global of a transpiled file lwI-nth
 construct 2 lisp global of a transpiled file lwI-offNat
-construct 6 lisp global of a transpiled file lwI-path
+construct 4 lisp global of a transpiled file lwI-path
 construct 49 lisp global of a transpiled file lwI-pj
 construct 4 lisp global of a transpiled file lwI-pq
 construct 3 lisp global of a transpiled file lwI-rg
@@ -201,7 +201,7 @@ construct 3 lisp global of a transpiled file lwZ_ne
 construct 3 lisp global of a transpiled file lwZ_suc
 construct 6 lisp global of a transpiled file pj
 construct 3 lisp global of a transpiled file pjL
-construct 3 lisp global of a transpiled file word_gen
+construct 2 lisp global of a transpiled file word_gen
 construct 14 lisp global of a transpiled file word_law
 construct 4 lisp global of a transpiled file wrW_growN
 construct 10 lisp global of a transpiled file wrW_step
@@ -209,15 +209,15 @@ construct 2 lisp global of a transpiled file xStepMov
 construct 2 lisp global of a transpiled file xStepWrite
 construct 8 match
 construct 1 mutually recursive defs as 1 letrec
-construct 907 ported lisp global fresh
+construct 903 ported lisp global fresh
 construct 58 proof running effects
-construct 659 quasiquote
-construct 5643 quote
+construct 647 quasiquote
+construct 5630 quote
 construct 4466 theorem declaration
-construct 1755 unquote
+construct 1721 unquote
 construct 2 unquote outside a quote
 construct 80 {x op y} infix
-total files 104 lines-in 10113 lines-out 20768 defs 814 theorems 4466 lisp-defs 73 source 4466 explicit 0 frozen-proof 0
+total files 104 lines-in 10113 lines-out 20769 defs 814 theorems 4466 lisp-defs 73 source 4466 explicit 0 frozen-proof 0
 top.scm: 5666 theorems elaborated and replay-checked, 0 errors; proves the first 1242 of 1242 declarations of ../R3.2.1.tree/R3.2.1/r321.mm0
 statements R1.1.1/power.mm1 5 of 5 equal
 statements R1.1.1/widths.mm1 291 of 291 equal
