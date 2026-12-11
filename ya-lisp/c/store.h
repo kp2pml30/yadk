@@ -18,7 +18,14 @@ typedef struct { Id term, binding; } Meta;
 typedef struct { uint32_t head; Id body; } Def;
 typedef struct { uint32_t nodes, args, metas, trail, defs; word serial; } Mark;
 
+/* Tokens may outlive a freed arena. Keep its identity until the job or VM ends. */
 struct store {
+   struct store_data *data;
+   struct store *next;
+};
+
+struct store_data {
+   struct store *owner, *initial;
    Node *nodes;      /* nodes[1..nn] */
    Id *args;         /* the arguments of APP nodes */
    Id *table;        /* hash table of nodes, open addressing, 0 is free */
@@ -33,7 +40,7 @@ struct store {
    uint32_t nn, na, nm, nt, nd, nmk, ns, table_mask, stamp;
    uint32_t cap_nodes, cap_args, cap_metas, cap_trail, cap_defs, cap_def_of, cap_rank_of, cap_marks, cap_stack, cap_memo;
    uint32_t epoch; /* below 2^EPOCH_BITS: one more truncation is refused */
-   word generation, serials;
+   word generation;
    uint64_t fuel, steps, unfolds;
 };
 

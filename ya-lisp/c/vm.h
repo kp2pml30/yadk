@@ -26,7 +26,9 @@ struct vm {
    word culprit;
    uint64_t temp_seq;  /* of the names of temporary files */
    char image_hash[HASH32_CHARS + 1];
-   struct store store;
+   struct store *stores;
+   uint32_t store_epoch;
+   word mark_serial;
    struct fasl_out enc;
    struct fasl_made made;
    struct fasl_plan dec;
@@ -48,7 +50,7 @@ void vm_free(struct vm *v);
 /* the image built in with YA_IMAGE, or NULL */
 const byte *vm_embedded_image(size_t *len);
 
-void store_free(struct store *s);
+void stores_free(struct vm *v);
 void par_free(struct par *p);
 
 word par_jobs(const word *args);

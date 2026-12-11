@@ -10,16 +10,23 @@ must reject theorem CULPRIT.
 SCRIPT (a Python file under work/, run on an MMB) accepts the task's MMB, exit 0 and the text ACCEPT on its
 stdout; for each leak, ya-elab proves UNIT's library
 with the edits, and SCRIPT exits 1 on that MMB, its stderr holding the text REJECT (e.g. culprit and cause).
+"keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0 under work/, joined) is in the joined
+.mm0 with the same text, but a GROWN def, which is BASE's with disjuncts appended (` \\/ ...` before ` $;`).
 
 spec CONTROLS JOINED OUT: writes OUT/NAME.mm0, prints NAME and the file per line.
 source CONTROLS: prints NAME UNIT CULPRIT per line.
 audit CONTROLS: prints SCRIPT, ACCEPT, then NAME UNIT REJECT per leak; nothing with no audit.
 edit CONTROLS NAME TREE: the source control or leak NAME's edits in TREE, its libraries at their paths under
-work/ and its .mm0 files under TREE/work/. Exit status 1 on a BEFORE not found exactly once."""
+work/ and its .mm0 files under TREE/work/. Exit status 1 on a BEFORE not found exactly once.
+keeps-base CONTROLS: prints BASE, if any.
+keeps CONTROLS JOINED BASE-JOINED: prints how many declarations are kept; exit status 1 on one that is not."""
 
 import json
+import re
 import sys
 from pathlib import Path
+
+DECL = re.compile(r'^(?:pub )?(theorem|def) (\w+)\b[^;]*;', re.MULTILINE)
 
 
 def replace(text, before, after, what):
@@ -55,10 +62,32 @@ def main(cmd, controls, *rest):
 				print(name, unit, reject)
 	elif cmd == 'edit':
 		name, tree = rest[0], Path(rest[1])
-		[edits] = [e for n, e, _, _ in c.get('source', []) + c.get('audit', {}).get('leaks', []) if n == name]
+		[edits] = [
+			e
+			for n, e, _, _ in c.get('source', []) + c.get('audit', {}).get('leaks', [])
+			if n == name
+		]
 		for file, before, after in edits:
 			f = tree / file if file.endswith('.scm') else tree / 'work' / file
 			f.write_text(replace(f.read_text(), before, after, f'{name}: {file}'))
+	elif cmd == 'keeps-base':
+		if 'keeps' in c:
+			print(c['keeps'][0])
+	elif cmd == 'keeps':
+		_, grown = c['keeps']
+		new = {m[2]: m[0] for m in DECL.finditer(Path(rest[0]).read_text())}
+		old = [(m[1], m[2], m[0]) for m in DECL.finditer(Path(rest[1]).read_text())]
+		if not old or not set(grown) <= {n for _, n, _ in old}:
+			sys.exit('controls.py: keeps: no declarations, or a grown def not in the base')
+		for kind, name, text in old:
+			ok = (
+				new.get(name, '').startswith(text[: -len(' $;')] + ' \\/')
+				if name in grown
+				else new.get(name) == text
+			)
+			if not ok:
+				sys.exit(f'controls.py: keeps: {kind} {name} changed or missing')
+		print(f'{len(old)} declarations of the base kept, {len(grown)} defs grown')
 	else:
 		sys.exit(f'controls.py: unknown command {cmd}')
 

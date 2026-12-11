@@ -1,0 +1,11 @@
+# The copies of R2.3.3 (tools/mm1-transpile --canon): COPY ORIGINAL from this directory. Its
+# stage's other R1.1.1 files import this task's yair (word, sumDefs), not R1.1.1's: they are its own
+# Historical: it replays at 2e9842bb916d only and names files deleted since
+lib ../R0.2b
+stage/R0.2c ../R0.2c
+stage/R1.1.1/arith ../R1.1.1/arith
+stage/R1.1.1/order ../R1.1.1/order
+stage/R1.1.1/byte.mm1 ../R1.1.1/byte.mm1
+stage/R1.1.1/power.mm1 ../R1.1.1/power.mm1
+stage/R1.1.1/widths.mm1 ../R1.1.1/widths.mm1
+yair/base.mm1 ../R2.3.2/yair/base.mm1

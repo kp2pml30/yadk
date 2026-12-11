@@ -1,5 +1,5 @@
 # par-map, run by par.sh with YA_LISP_JOBS 1, 2 and 8: MODE selects the case
-(import (ya sys) (ya par))
+(import (ya sys) (ya par) (ya store))
 
 (define k (expt 3 80))
 (define tag "item-")
@@ -20,6 +20,10 @@
 					(if (equal? ys (map f xs))
 						(debug-print ys)
 						(error "par-map is not map:" ys))))
+			((equal? mode "store")
+				(debug-print (par-map (λ (x)
+					(lets ((term st ((store-lvar c-store) ((store-new c-store)) x))
+							(kind i args ((store-view c-store) st term))) i)) xs)))
 			((equal? mode "nested")
 				(debug-print (par-map (λ (x) (par-map (λ (y) (* x y k)) (iota 0 1 5))) (iota 0 1 12))))
 			((equal? mode "empty")
@@ -31,6 +35,8 @@
 			((equal? mode "big") # a worker image of more than 200000 objects
 				(let ()
 					(debug-print (par-map (λ (x) (if (eq? x -1) big x)) (iota 0 1 4)))))
+			((equal? mode "captured-store")
+				(let ((st ((store-new c-store)))) (par-map (λ (x) ((store-stats c-store) st)) xs)))
 			((equal? mode "effect")
 				(par-map (λ (x) (write-file-string (sys-fs sys) "/dev/null" "x")) xs)))
 		0))

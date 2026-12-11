@@ -51,7 +51,7 @@
 
 		# ctx: (syms axioms defs), axioms: name → (nvars concl hyps) as templates
 		(define (setup S env)
-			(lets ((st ((store-start S)))
+			(lets ((st ((store-new S)))
 						(syms (symbols (cadr env)))
 						(st (fold
 								(λ (st d)

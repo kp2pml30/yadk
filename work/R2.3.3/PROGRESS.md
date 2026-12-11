@@ -2,6 +2,10 @@
 
 Brief: `.local/roadmap/tasks/R2.3.3.md`. Started as a copy of `../R2.3.2b` sources (`yair lib stage controls`, scripts);
 baseline `check.sh` printed `OK` before any change (`logs/baseline.log`). Never edit `../R2.3.2b`.
+Source: the committed `.scm` files, transpiled once from the `.mm1` at `2e9842bb916d` (the `.mm1` are deleted); `lib/`,
+`stage/` and `yair/base` copies are those of the base, R1.1.1 and R2.3.2 (`canon.txt`); the other `stage/R1.1.1` files
+import this task's yair and are its own. Gate: `ya-elab/corpus/check.sh --test R2.3.3`, with the spec controls of the old
+`controls.py` in `ya-elab/corpus/R2.3.3.controls`.
 
 ## Design (frozen interface)
 
