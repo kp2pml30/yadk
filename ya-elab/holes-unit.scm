@@ -1,8 +1,9 @@
-# Holes (issue #7, I7.1): every theorem but the ok_* ones leaves goals, each reported with its
-# type, the hypotheses it may use and the variables; tests/holes.sh pins the output
+# Holes (issue #7, I7.1): every theorem but the ok_* and have_self / have_cycle ones leaves goals,
+# each reported with its type, the hypotheses it may use and the variables; tests/holes.sh pins the
+# output
 #   ya-lisp ya-elab/holes-unit.scm check [--errors sexp]
 
-(import (core file))
+(import (core file) (only (core tactic) state-get state-put ok goal-id))
 
 (define F (proof-file "core/holes.mm0"))
 
@@ -51,5 +52,36 @@
 	(tac-then
 		(have 'aa #"a -> a" (tac-return #t))
 		(refine '?inner)))
+# a later have C is not given to a goal inside A's proof
+(theorem F have_later ((a b wff) (h #"b")) #"a -> a"
+	(tac-then
+		(have 'A #"a -> a" (tac-return #t))
+		(have 'C #"b" (tac-return #t))
+		(refine 'h)
+		(refine '?x)))
+# nor to a goal inside a have's proof made in by
+(theorem F have_in_by ((a b wff) (h #"b")) #"a -> a"
+	(tac-then
+		(refine (list 'ok_mpd (by (tac-then (have 'B #"a -> a" (tac-return #t)) (refine '?y))) '?z))
+		(have 'D #"b" (refine 'h))))
+# a have's proof naming the have: rejected where the term is elaborated
+(theorem F have_self ((a wff)) #"a -> a"
+	(tac-then
+		(have 'A #"a -> a" (tac-return #t))
+		(refine 'A)
+		(refine 'A)))
+# the same put in place past refine: extract finds the cycle instead of walking it forever
+(theorem F have_cycle ((a wff)) #"a -> a"
+	(tac-then
+		(have 'A #"a -> a" (tac-return #t))
+		(λ (s)
+			(let ((goals (state-get s 'goals)))
+				(ok #t (pipe s (state-put 'goals (cdr goals)) (state-put 'assigned (put (state-get s 'assigned) (goal-id (car goals)) '(hyp A)))))))
+		(refine 'A)))
+# goals dropped from the goal list unproved, as MM1's set-goals may: still each reported
+(theorem F dropped ((a b c wff) (h1 #"b") (h2 #"a -> b -> c")) #"a -> c"
+	(tac-then
+		(refine '(ok_mpd ?p ?q))
+		(λ (s) (ok #t (state-put s 'goals '())))))
 
 (define main (proof-main F))

@@ -23,7 +23,7 @@ done
 
 echo stale >"$s/holes.mmu"
 "$lisp" ya-elab/holes-unit.scm check --out "$s/holes.mmu" >"$s/out.out" 2>&1 && fail "holes: --out accepted holes"
-[[ ! -e $s/holes.mmu ]] && grep -qx "out: $s/holes.mmu not written, 6 errors" "$s/out.out" ||
+[[ ! -e $s/holes.mmu ]] && grep -qx "out: $s/holes.mmu not written, 11 errors" "$s/out.out" ||
 	fail "holes: --out left an MMU" "$(<"$s/out.out")"
 
 mkdir -p "$s/tree/t"
@@ -47,4 +47,4 @@ check '?' '0 hits, 1 misses'
 grep -qxF $'\t? at root: t' "$s/cache2.out" || fail "holes: the unit's hole is not reported" "$(<"$s/cache2.out")"
 [[ -z $(find "$s/cache" -path '*/elab/unit/*' -type f) ]] || fail "holes: a unit with a hole left a cache entry"
 check 'ax' '1 hits, 0 misses'
-echo "holes: 6 holed theorems reported as pinned in both formats; no MMU, no cache entry"
+echo "holes: 11 failing theorems reported as pinned in both formats; no MMU, no cache entry"

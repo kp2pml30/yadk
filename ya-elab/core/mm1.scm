@@ -249,7 +249,7 @@
 				(list->ff (list (cons 'heap heap) (cons 'owners owners) (cons 'next (get w 'next 0))))))
 
 		# --Goals and metavariables, as MM1's refs to them. A goal is (mm1-goal ENTRY), ENTRY its
-		# (ID NAME TARGET PATH HOLE NHYPS) in the goals, open while assigned has no proof of ID; get! gives a goal
+		# (ID NAME TARGET PATH HOLE) in the goals, open while assigned has no proof of ID; get! gives a goal
 		# value while it is open, else (closed-proof ID): MM1 gives its proof term, which only goal?
 		# may read here. A metavariable is (mm1-mvar TERM SORT); get! gives
 		# its value, or (mm1-mvar-value SORT) while it has none. Terms are as get-decl gives them,
@@ -311,7 +311,7 @@
 		(define (mm1-atom? x) (let ((x (mm1-no-ref x))) (or (symbol? x) (dummy-value? x))))
 		(define (mm1-nth n l) (nth-value n (mm1-no-ref l)))
 
-		(define (open? s entry) (not (get (state-get s 'assigned) (car entry) #f)))
+		(define (open? s entry) (not (get (state-get s 'assigned) (goal-id entry) #f)))
 
 		# store term t as MM1 shows it: (values value s)
 		(define (term-value s t)
@@ -324,8 +324,8 @@
 			(if (mm1-goal-handle? r)
 				(let ((e (mm1-goal-entry r)))
 					(if (open? s e)
-						(lets ((v s (term-value s (caddr e)))) (values (make-mm1-goal-value v) s))
-						(values (make-closed-proof (car e)) s)))
+						(lets ((v s (term-value s (goal-target e)))) (values (make-mm1-goal-value v) s))
+						(values (make-closed-proof (goal-id e)) s)))
 				(lets ((S (state-get s 'S)) (st (state-get s 'st)) (k i as ((store-view S) st ((store-deref S) st (mm1-mvar-term r)))))
 					(if (eq? k 'meta) (values (make-mm1-mvar-value (mm1-mvar-handle-sort r)) s) (term-value s (mm1-mvar-term r))))))
 
@@ -348,7 +348,7 @@
 			(λ (s)
 				(cond
 					((goal-value? g) (ok (mm1-goal-value-type g) s))
-					((and (mm1-goal-handle? g) (open? s (mm1-goal-entry g))) (lets ((v s (term-value s (caddr (mm1-goal-entry g))))) (ok v s)))
+					((and (mm1-goal-handle? g) (open? s (mm1-goal-entry g))) (lets ((v s (term-value s (goal-target (mm1-goal-entry g))))) (ok v s)))
 					(else (fail-in s "goal-type: not a goal")))))
 
 		# the metavariables made so far that have no value, oldest first: those refine made and those
