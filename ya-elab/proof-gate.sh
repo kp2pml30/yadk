@@ -12,11 +12,7 @@ proof_options() {
 }
 
 proof_command() {
-	if [[ -x .local/prove/bin/ya-prove ]]; then
-		printf '%s\n' "$PWD/.local/prove/bin/ya-prove"
-	else
-		local out
-		out=$(nix build --no-link --print-out-paths .#ya-prove) || return
-		printf '%s/bin/ya-prove\n' "$out"
-	fi
+	local out
+	out=$(nix build --no-link --print-out-paths .#ya-prove) || return
+	printf '%s/bin/ya-prove\n' "$out"
 }
