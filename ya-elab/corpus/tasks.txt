@@ -5,6 +5,7 @@
 # stage.py into a tree of its own, its .mm0 and .mm1 files but wip/, snap/ copied in), the headline
 # with no extension (work/HEADLINE.scm when committed, else HEADLINE.mm1 in the staged tree) and the
 # .mm0 the verdict joins (in work/ when committed, else in the staged tree)
+R1.1.1 fast none R1.1.1/model R1.1.1/model.mm0
 R1.2.1 fast none R1.2.1/bytes R1.2.1/bytes.mm0
 R2.1.1 fast snapshot R2.1.1/slice R2.1.1/slice.mm0
 R2.2-zf.1a fast none R2.2-zf.1a/zf1a R2.2-zf.1a/zf1a.mm0
