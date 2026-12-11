@@ -244,8 +244,11 @@ for t in "${tasks[@]}"; do
 		timed mm0-rs "$rs" compile -q "$root" "$o/rs.mmu" >/dev/null
 		"$lisp" ya-elab/mmu-compare.scm "$o/out.mmu" "$o/rs.mmu" "$o/names.txt" >"$o/compare.txt" ||
 			fail "$t: --switch: statements differ from mm0-rs's at $switch:" "$(grep differs "$o/compare.txt" | head -5)"
-		grep -qP '^statements total (\d+) of \1 equal as mm0-c compares, \1 with the same names and dummy order too$' "$o/compare.txt" ||
-			fail "$t: --switch: names or dummy order differ from mm0-rs's at $switch:" "$(tail -1 "$o/compare.txt")"
+		grep -qP '^statements total ([1-9]\d*) of \1 equal as mm0-c compares, \1 with the same names and dummy order too$' "$o/compare.txt" ||
+			fail "$t: --switch: no statements, or names or dummy order differ from mm0-rs's at $switch:" "$(tail -1 "$o/compare.txt")"
+		# and the same declarations: ours, but sorts, are those compared
+		diff <(grep -oP '^\((local )?(term|def|axiom|theorem) \K\S+' "$o/out.mmu" | sort) <(awk '{ print $2 }' "$o/names.txt" | sort) >"$o/decls.diff" ||
+			fail "$t: --switch: declarations of ours (<) or only of mm0-rs's .mm1 tree at $switch (>):" "$(head -5 "$o/decls.diff")"
 		echo "$t: --switch $switch: $(tail -1 "$o/compare.txt")"
 	fi
 	# the counts, those of a run with no cache
