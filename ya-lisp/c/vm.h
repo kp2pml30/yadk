@@ -10,6 +10,8 @@
 #include "fasl.h"
 #include "store.h"
 
+struct par;
+
 struct vm {
    /* memstart <= genstart <= memend */
    word *genstart;
@@ -28,6 +30,10 @@ struct vm {
    struct fasl_out enc;
    struct fasl_made made;
    struct fasl_plan dec;
+   struct par *par;    /* a par-map worker's queue, see par.c */
+   size_t job;         /* its job in flight, or SIZE_MAX */
+   int took;           /* whether it took a job */
+   struct par *ran;    /* a par-run's finished jobs, from room_of to fn */
 };
 
 /* the VM running on this thread */
@@ -43,5 +49,13 @@ void vm_free(struct vm *v);
 const byte *vm_embedded_image(size_t *len);
 
 void store_free(struct store *s);
+void par_free(struct par *p);
+
+word par_jobs(const word *args);
+word par_run(const word *args);
+word par_run_room(const word *args);
+word par_take(const word *args);
+word par_take_room(const word *args);
+word par_put(const word *args);
 
 #endif

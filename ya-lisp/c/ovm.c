@@ -930,6 +930,10 @@ apply: /* apply something at ob to values in regs */
          A4 = res;
          NEXT(5); }
       case 63: /* sys-prim op a b c r */
+         if (v->par && A0 != F(7) && A0 != F(8)) { /* a par-map job has no effects but writing to a port */
+            ROOM(8);
+            error(62, mkstring(v, "par-map: a system call in a job"), A0);
+         }
          if (A0 == F(3)) { /* read-file path chunk|#f → bvec | (bvec ...) | #f | #t when longer than MAXPAYL */
             const char *path = cstring(A1);
             size_t len = 0, chunk = fixnump(A2) && immval(A2) > 0 ? immval(A2) : 0;
@@ -1147,6 +1151,7 @@ void vm_free(struct vm *v) {
    free(v->enc.bytes), free(v->enc.path);
    free(v->made.objs);
    free(v->dec.data), free(v->dec.nodes), free(v->dec.tables);
+   par_free(v->ran);
    free(v);
 }
 

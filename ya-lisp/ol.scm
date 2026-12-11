@@ -66,7 +66,8 @@ accidental dependencies.
    (ya fasl)
    (ya hash)
    (ya cache)
-   (ya store reference))
+   (ya store reference)
+   (ya par))
 (define *features*
    '(ya-lisp owl-lisp r7rs exact-closed ratios exact-complex full-unicode immutable unix))
 
@@ -79,7 +80,7 @@ accidental dependencies.
      (owl sexp) (owl sort) (owl string) (owl symbol) (owl syntax-rules) (owl toplevel) (owl tuple)
      (owl unicode) (owl vector)
      (scheme base) (scheme case-lambda) (scheme complex) (scheme cxr)
-     (ya sys) (ya store) (ya store reference) (ya fasl) (ya hash) (ya cache)))
+     (ya sys) (ya store) (ya store reference) (ya fasl) (ya hash) (ya cache) (ya par)))
 
 # Names user code does not get: the system primitive, declared C functions, the runtime, the sys constructor and making
 # raw objects or procedures of any type. ref, mkt, bind and the like stay, as the macros of (owl core)

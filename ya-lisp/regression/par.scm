@@ -1,0 +1,30 @@
+# par-map, run by par.sh with YA_LISP_JOBS 1, 2 and 8: MODE selects the case
+(import (ya sys) (ya par))
+
+(define k (expt 3 80))
+(define tag "item-")
+
+# captured free variables, bignums, strings, symbols, nested lists and a map
+(define (f x)
+	(list x (* x k) (string-append tag (number->string x)) (if (even? x) 'even 'odd)
+		(list (iota 0 1 (remainder x 5)) (list->string (list #\λ))) (put empty x (- 0 x))))
+
+(define (main sys)
+	(let ((xs (iota 0 1 40)) (mode (cadr (command-line sys))))
+		(cond
+			((equal? mode "map")
+				(let ((ys (par-map f xs)))
+					(if (equal? ys (map f xs))
+						(debug-print ys)
+						(error "par-map is not map:" ys))))
+			((equal? mode "nested")
+				(debug-print (par-map (λ (x) (par-map (λ (y) (* x y k)) (iota 0 1 5))) (iota 0 1 12))))
+			((equal? mode "empty")
+				(debug-print (par-map f #n)))
+			((equal? mode "error") # the lowest failing index wins
+				(par-map (λ (x) (if (memq x '(31 5 9 17)) (error "job failed:" x 'sym "str") x)) xs))
+			((equal? mode "vm-error")
+				(par-map (λ (x) (if (> x 6) (car x) x)) xs))
+			((equal? mode "effect")
+				(par-map (λ (x) (write-file-string (sys-fs sys) "/dev/null" "x")) xs)))
+		0))
