@@ -30,6 +30,7 @@ check() {
 	local lisp=$1
 	for jobs in 1 2 8; do
 		expect "$lisp" $jobs map 0 '(*'
+		expect "$lisp" $jobs store 0 '(0 1 * 39)'
 		expect "$lisp" $jobs nested 0 '((0 0 0 0 0) *'
 		expect "$lisp" $jobs empty 0 '()'
 		for _ in 1 2 3; do
@@ -53,6 +54,7 @@ check() {
 		cmp "$out/$mode.1" "$out/$mode.8"
 	done
 	for jobs in 2 8; do
+		expect "$lisp" $jobs captured-store 1 '*not an image root*'
 		expect "$lisp" $jobs effect 1 'error: par-map: a system call in a job: 4'
 	done
 }

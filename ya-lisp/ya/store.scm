@@ -3,7 +3,7 @@ Term Stores
 
 A term store holds hash-consed terms, metavariables and definitions, and
 unifies terms with definition unfolding. Two stores implement this interface:
-the C store, which `main` gets as `(sys-store sys)`, and the reference of
+`c-store` and the reference of
 `(ya store reference)` in plain ya-lisp, slow but needing no C. Code that takes
 a store as a parameter runs on either.
 
@@ -20,7 +20,7 @@ A term is the same value for the same term (`eq?`, an ff key). It is one of
 - `formal` i: parameter i of a template (a definition body, an axiom statement)
 
 ```
-(start) → st                  an empty store; the C store has 1, so earlier states and terms die
+(new) → st                    the initial state of a fresh store
 (app st head terms) → t st
 (lvar st i) → t st
 (formal st i) → t st
@@ -35,7 +35,7 @@ A term is the same value for the same term (`eq?`, an ff key). It is one of
 (checkpoint st) → mark st
 (rollback st mark) → st       what was made since mark is gone, mark and later marks too
 (commit st mark) → st         mark and later marks dropped, the changes kept
-(set-fuel st n) → st          unify may take n more steps; start sets 2^32
+(set-fuel st n) → st          unify may take n more steps; new sets 2^32
 (stats st) → (steps unfolds metas terms)
 ```
 
@@ -61,26 +61,26 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 
 	(export
 		make-store store?
-		store-start store-app store-lvar store-formal store-view store-deref store-instance
+		store-new store-app store-lvar store-formal store-view store-deref store-instance
 		store-resolve store-define store-rank store-fresh store-unify store-checkpoint store-rollback
 		store-commit store-set-fuel store-stats
-		c-store)          # ff of the declared C functions → the C store
+		store-free c-store)
 
 	(import
 		(owl core)
 		(owl list)
 		(owl list-extra)
-		(owl ff)
+		(rename (owl declared) (declared fn))
 		(owl math)
 		(only (owl syscall) error))
 
 	(begin
 
 		(define-record-type store
-			(make-store start app lvar formal view deref instance resolve def rank fresh unify
+			(make-store new app lvar formal view deref instance resolve def rank fresh unify
 				checkpoint rollback commit set-fuel stats)
 			store?
-			(start store-start)
+			(new store-new)
 			(app store-app)
 			(lvar store-lvar)
 			(formal store-formal)
@@ -108,16 +108,16 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 				#n
 				(cons (+ (* (car halves) digit) (cadr halves)) (join (cddr halves)))))
 
-		(define (c-store fns)
-			(define (fn name)
-				(or (get fns name #false) (error "no declared function" name)))
+		(define store-free (fn 'store-free))
+
+		(define c-store
 			(lets ((app (fn 'store-app)) (lvar (fn 'store-lvar)) (formal (fn 'store-formal))
 						(view (fn 'store-view)) (instance (fn 'store-instance)) (resolve (fn 'store-resolve))
 						(fresh (fn 'store-fresh)) (unify (fn 'store-unify)) (checkpoint (fn 'store-checkpoint))
 						(set-fuel (fn 'store-set-fuel)) (stats (fn 'store-stats)))
 				(define (split r) (values (car r) (cdr r)))
 				(make-store
-					(fn 'store-start)
+					(fn 'store-new)
 					(λ (st head args) (split (app st head args)))
 					(λ (st i) (split (lvar st i)))
 					(λ (st i) (split (formal st i)))

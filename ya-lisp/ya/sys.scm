@@ -17,14 +17,12 @@ code: `make-sys` is visible only to the runtime.
 		write-stdout      # sys string|bytevector|(byte ...) → bool, strings as UTF-8
 		write-stderr      # sys string|bytevector|(byte ...) → bool
 		sys-fs            # sys → fs
-		sys-store         # sys → the C term store of (ya store)
 		sys-clock         # sys → microseconds of a monotonic clock, for reports, never for results
 		fs?
 		read-file         # fs path → bytevector | #false
 		read-file-chunks  # fs path → (bytevector ...) | #false, any length, 8 MiB each but the last
 		write-file        # fs path bytevector|(byte ...)|(bytevector ...) → bool, the chunks in order
-		write-file-atomic # fs path bytevector|(bytevector ...) → bool: path holds all of it or what it held,
-		                  # missing parent directories are made
+		write-file-atomic # fs path bytevector|(bytevector ...) → bool: atomic, making missing parent directories
 		delete-file       # fs path → bool, whether no file is left at path
 		read-file-string  # fs path → string | #false, also when the file is not UTF-8
 		write-file-string # fs path string → bool
@@ -40,9 +38,7 @@ code: `make-sys` is visible only to the runtime.
 		(owl render)
 		(only (scheme base) string->utf8)
 		(only (owl syscall) error)
-		(owl ff)
-		(owl symbol)
-		(only (ya store) c-store)
+		(owl declared)
 		(owl port)
 		(prefix (owl io) io-))
 
@@ -60,25 +56,8 @@ code: `make-sys` is visible only to the runtime.
 
 		(define fs (mkt type-record fs-tag))
 
-		# declared C function i of arity n, see c/ext.h
-		(define (declared i n)
-			(case n
-				((0) (λ () (ext i #f #f #f)))
-				((1) (λ (a) (ext i a #f #f)))
-				((2) (λ (a b) (ext i a b #f)))
-				(else (λ (a b c) (ext i a b c)))))
-
-		# name → procedure, for the entries after ext-describe
-		(define (declared-functions)
-			(let loop ((i 1) (out empty))
-				(let ((d (ext 0 i #f #f)))
-					(if d
-						(loop (+ i 1) (put out (string->symbol (car d)) (declared i (cadr d))))
-						out))))
-
 		(define (make-sys args)
-			(let ((fns (declared-functions)))
-				(mkt type-record sys-tag args (c-store fns) (get fns 'clock #f))))
+			(mkt type-record sys-tag args (declared 'clock)))
 
 		(define (check-sys x)
 			(if (not (sys? x))
@@ -99,13 +78,9 @@ code: `make-sys` is visible only to the runtime.
 			(check-sys sys)
 			fs)
 
-		(define (sys-store sys)
-			(check-sys sys)
-			(ref sys 3))
-
 		(define (sys-clock sys)
 			(check-sys sys)
-			(let ((t ((ref sys 4))))
+			(let ((t ((ref sys 3))))
 				(+ (* (car t) 16777216) (cadr t))))
 
 		(define (exit sys status)

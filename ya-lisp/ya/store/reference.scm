@@ -50,7 +50,7 @@ old value.
 
 		(define max-metas 16777216)
 
-		(define (start)
+		(define (new)
 			(tuple empty 0 empty 0 empty empty 0 #n 0 4294967296 0 0))
 
 		# term → #(kind head-or-index args flags)
@@ -290,5 +290,5 @@ old value.
 
 		(define reference-store
 			(make-store
-				start mkapp (mkleaf lvar "store-lvar") (mkleaf formal "store-formal") view deref instance
+				new mkapp (mkleaf lvar "store-lvar") (mkleaf formal "store-formal") view deref instance
 				resolve define-head rank-head fresh unify checkpoint rollback commit set-fuel stats))))
