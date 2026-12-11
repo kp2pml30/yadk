@@ -7,8 +7,7 @@
 		(prefix (only (R2.3.4 yair anyValid) F) R2.3.4/yair/anyValid:)
 		(prefix (only (R2.3.4 yair wordCmp) F) R2.3.4/yair/wordCmp:)
 		(prefix (only (R2.3.3 yair frame) F) R2.3.3/yair/frame:)
-		(only (R2.3.4 yair anyDen) tw1S)
-		(only (R2.3.4 yair irSem) sem-cong1)
+		(only (R2.3.4 yair anyDen) ad-sem-cong1 tw1S)
 		(only (R2.3.4 yair sumDen) czS lS law nS pS prj))
 	(export F ae-unstore s7 ae-in g7 g6 kp gk eqp en nonvPf g8)
 	(begin
@@ -68,9 +67,9 @@
 				(sem_anTl Lid)))
 		# Tables
 		(theorem F ae_cellCongX ((s h i x x2 set)) #"x =s x2 -> (table_cell s h i x <-> table_cell s h i x2)"
-			(mm1-proof (sem-cong1 'table_cell 'x)))
+			(mm1-proof (ad-sem-cong1 'table_cell 'x)))
 		(theorem F ae_stCongM ((s h m m2 set)) #"m =s m2 -> (state_table s h m <-> state_table s h m2)"
-			(mm1-proof (sem-cong1 'state_table 'm)))
+			(mm1-proof (ad-sem-cong1 'state_table 'm)))
 		(theorem F ae_cellAt ((g t s h m j y set))
 			#"zOp g t s -> state_at t h m -> (table_cell s h j y <-> state_at m j y)"
 			(fresh
@@ -124,7 +123,7 @@
 		(theorem F ae_exE ((bound x set) (A C wff) (B (wff x)) (h #"A /\ B -> C")) #"A /\ E. x B -> C"
 			'(imp @ Lcom12 @ !! eex x @ Lcom12 @ exp h))
 		(theorem F ae_jmpCongK ((o d c k k2 set)) #"k =s k2 -> (any_jmp o d c k <-> any_jmp o d c k2)"
-			(mm1-proof (sem-cong1 'any_jmp 'k)))
+			(mm1-proof (ad-sem-cong1 'any_jmp 'k)))
 		# The program in the word model
 		(theorem F ae_a1S ((a set)) #"ir_isSet (ir_pair (ir_tCode any_sig1) a)"
 			(pS 'ad_tc1S 'ir_setIsSet))
@@ -306,7 +305,7 @@
 								(ae-in '(! orderedPairExists i0 r0 e0) 'e0 (ae-in '(! orderedPairExists a0 e0 c0) 'c0 (list '!! 'put 'c (list 'exp (list '!! 'put 'i (list 'exp (list '!! 'put 'st (list 'exp (list 'iand (list 'iand (list '!! 'put 'e (list 'exp (list '!! 'put 'r (list 'exp (list '!! 'put 'n (list 'exp (list 'iand (list 'iand (list 'iand (list 'mpbird (list 'bitrd (en 'opCongB 'eE) (en 'opCongP 'cE)) (gk 5)) (list 'mpbird (list 'bitrd (en 'opCongA 'iE) (list 'bitrd (en 'opCongB 'rE) (en 'opCongP 'eE))) (gk 4))) (list 'mpbird (list 'bitrd (en 'opCongA 'sE) (list 'bitrd (en 'opCongB 'nE) (en 'opCongP 'rE))) (gk 3))) (list 'mpbird (en 'emptyCong 'nE) (gk 2))))))))) (list 'mpbird '(Lsyl wNumCong (Lsyl anl anr)) (g6 1))) (list 'mpbird '(Lsyl ae_readyCong anl) (g6 0)))))))))))))))))
 		(theorem F ae_readyCong ((th a0 a1 a2 st st2 set))
 			#"st =s st2 -> (any_ready word_V th a0 a1 a2 st <-> any_ready word_V th a0 a1 a2 st2)"
-			(mm1-proof (sem-cong1 'any_ready 'st)))
+			(mm1-proof (ad-sem-cong1 'any_ready 'st)))
 		(define (g8 k) (list 'Lsyl (prj k 8) 'anr))
 		(theorem F ae_readyEx ((bound st set) (th a0 a1 a2 set)) #"E. st any_ready word_V th a0 a1 a2 st"
 			(fresh

@@ -6,9 +6,9 @@
 		(prefix (only (R2.3.4 yair sumDen) F) R2.3.4/yair/sumDen:)
 		(prefix (only (R2.3.4 yair anyProg) F) R2.3.4/yair/anyProg:)
 		(only (R2.3.4 yair irCat) bS catExN catNegD catNegF catSel dF dQ eqAt fP gAt qP seqAt catSel%m)
-		(only (R2.3.4 yair irSem) sem-body sem-cong sem-cong1 sem-lemma!)
+		(only (R2.3.4 yair irSem) sem-body sem-cong1 sem-lemma sem-tab sem-with)
 		(only (R2.3.4 yair sumDen) argsPf codePf czS gE getE hgT hgW hrG hv64 hz0 lS lastPf law lkPf lv mkChain mp2 mp3 nS nth opS pS pre prj pth pushE pushEe semP startPf tW64S lv%m))
-	(export F tw1S effS ad-sig1S ad-sig2S L12S K11S L10S L9S L8S L7S L6S L5S L4S L3S L2S L1S L0S ad-ql4 ad-semE ad-hgE ad-hrE ad-lvE ad-hrAddr ad-hrToAny ad-hrTab ad-gIs)
+	(export F tw1S effS ad-sig1S ad-sig2S L12S K11S L10S L9S L8S L7S L6S L5S L4S L3S L2S L1S L0S ad-ql4 ad-semE ad-hgE ad-hrE ad-lvE ad-hrAddr ad-hrToAny ad-hrTab ad-gIs ad-sem-cong1)
 	(begin
 		(define F (unit "R2.3.4/yair/anyDen"))
 		(import-unit F R2.3.4/yair/sumDen:F)
@@ -176,14 +176,16 @@
 							(Lsyl anr (Lsyl anr anl)) (sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr))))
 					(!! iald s @ exp @ sylc (!! ad_addr2b b) (Lsyl anl anl)
 						(sylc (ad_tcArg ad_sig2S) (Lsyl anr (Lsyl anr anl)) anr)))))
-		(lisp-step F (sem-lemma! 'state_at 'state_atCongG 'state_atCongH 'state_atCongM))
-		(lisp-step F (sem-lemma! 'wW mm1-undef mm1-undef 'wWCong))
+		# irSem's lemma table with state_at and wW, and the provers on it, from here on and for importers
+		(define ad-tab
+			(sem-lemma (sem-lemma sem-tab 'state_at 'state_atCongG 'state_atCongH 'state_atCongM) 'wW mm1-undef mm1-undef 'wWCong))
+		(define-values (ad-sem-cong ad-sem-ccong ad-sem-cong1) (sem-with ad-tab))
 		(theorem F ad_updCong ((s h i x d s2 h2 i2 x2 set))
 			#"s =s s2 /\ h =s h2 /\ i =s i2 /\ x =s x2 -> (table_update s h i x d <-> table_update s2 h2 i2 x2 d)"
 			(mm1-proof
 				(tac-bind
 					(tac-bind (sem-body 'table_update)
-						(lambda (%v1) (sem-cong %v1 '((s an3l) (h anllr) (i anlr) (x anr)))))
+						(lambda (%v1) (ad-sem-cong %v1 '((s an3l) (h anllr) (i anlr) (x anr)))))
 					(lambda (%v2) (fresh %v2)))))
 		(theorem F ad_q4 ((q c b a w c2 b2 a2 w2 set))
 			#"q = ir_pair c (ir_l3 b a w) -> q = ir_pair c2 (ir_l3 b2 a2 w2) -> c2 = c /\ b2 = b /\ a2 = a /\ w2 = w"
@@ -491,7 +493,7 @@
 		(theorem F ad_outCong ((V class) (th a0 a1 a2 o i st i2 st2 set))
 			#"i =s i2 /\ st =s st2 -> (any_out V th a0 a1 a2 o i st <-> any_out V th a0 a1 a2 o i2 st2)"
 			(mm1-proof
-				(tac-bind (tac-bind (sem-body 'any_out) (lambda (%v19) (sem-cong %v19 '((i anl) (st anr)))))
+				(tac-bind (tac-bind (sem-body 'any_out) (lambda (%v19) (ad-sem-cong %v19 '((i anl) (st anr)))))
 					(lambda (%v20) (fresh %v20)))))
 		(theorem F ad_bodyIff ((V class) (th a0 a1 a2 e o i r st n set))
 			#"zOp i r e /\ zOp st n r /\ zEmpty n /\ wW V c64 i -> (any_body V th a0 a1 a2 e o <-> any_out V th a0 a1 a2 o i st)"
