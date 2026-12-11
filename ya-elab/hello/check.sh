@@ -61,8 +61,8 @@ judge() {
 	local base=${1%.mmu} mmb
 	rm -f -- "$base.mmb"
 	mmb_command "$1" "$base.mmb"
-	"${mmb[@]}" >"$base.rs.log" 2>&1 || return 2
-	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
+	"${mmb[@]}" >"$base.rs.log" 2>&1 || { judge_status=$?; return 2; }
+	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || { judge_status=$?; return 1; }
 }
 
 # alter LINE-PREFIX FROM TO IN OUT [last]: on the 1 line of IN starting with LINE-PREFIX, the 1
@@ -182,11 +182,22 @@ for m in octet table swap; do
 	[[ $code == 1 && -s $s/neg-$m.mmu ]] || fail "mutation $m: ya-elab exit $code" "$(tail -3 "$s/neg-$m.out")"
 	code=0
 	judge "$s/neg-$m.mmu" "$s/joined.mm0" || code=$?
-	case $code in
-	2) echo "mutation $m: ya-elab rejects $(grep -c ': error' "$s/neg-$m.out") declarations; ${YA_MMB:-mm0-rs} rejects: $(sed 's/\x1b\[[0-9;]*m//g' "$s/neg-$m.rs.log" | grep -m1 '^error' | cut -c1-110)" ;;
-	1) echo "mutation $m: ya-elab rejects it; ${YA_MMB:-mm0-rs} converts it, mm0-c rejects it" ;;
-	*) fail "mutation $m: accepted by mm0-rs and mm0-c" ;;
+	case ${YA_MMB:-mm0-rs}:$m in
+	ours:octet) expected='at cp_helloElf: expression mismatch' ;;
+	ours:swap) expected='at cp_helloCompile: unify failure at term' ;;
+	ours:table) expected='wrHello_cpGencpHMov0: not a theorem: wrHello_lt5_184' ;;
+	mm0-rs:octet) expected='while adding cp_helloImage: at cp_helloElf: Subproof None failed to prove what it should' ;;
+	mm0-rs:swap) expected='while adding cp_helloCompile: Theorem proved one thing but the signature claims something else' ;;
+	mm0-rs:table) expected='expecting theorem' ;;
 	esac
+	if [[ ${YA_MMB:-mm0-rs} == ours && $m != table ]]; then
+		log=$s/neg-$m.c.log
+		[[ $code == 1 && $judge_status == 255 ]] && grep -Fq -- "$expected" "$log" || fail "mutation $m: expected mm0-c rejection: $expected (judge $code)"
+	else
+		log=$s/neg-$m.rs.log
+		[[ $code == 2 && $judge_status == 1 ]] && grep -Fq -- "$expected" "$log" || fail "mutation $m: expected converter rejection: $expected (judge $code)" "$(tail -5 "$log")"
+	fi
+	echo "mutation $m: rejected: $expected"
 done
 
 # M-hello.1's controls on the joined .mm0, judged by mm0-c with our accepted MMB (alter.py, controls.json)

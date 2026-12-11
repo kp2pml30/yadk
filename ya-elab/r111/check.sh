@@ -65,7 +65,7 @@ judge() {
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	rm -f -- "$base.mmb"
 	mmb_command "$1" "$base.mmb"
-	"${pre[@]}" "${mmb[@]}" >"$base.rs.log" 2>&1 || return 2
+	"${pre[@]}" "${mmb[@]}" >"$base.rs.log" 2>&1 || { judge_status=$?; return 2; }
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 
@@ -189,7 +189,10 @@ elaborate "$bad" bad || code=$?
 ((code == 0)) || fail "bad-frozen-proof: ya-elab takes a frozen proof as it is, exit $code" "$(tail -3 "$bad/bad.out")"
 code=0
 judge "$bad/bad.mmu" "$s/model.flat.mm0" || code=$?
-((code == 2)) || fail "bad-frozen-proof: judged $code, not rejected by ${YA_MMB:-mm0-rs}"
+sum_arity_rejected() {
+	((code == 2)) && mmb_rejected "$bad/bad.rs.log" "$judge_status" 'word_sumSafe: not a proof: (sumNonvac' 'incorrect number of term arguments'
+}
+sum_arity_rejected || fail "bad-frozen-proof: expected sumNonvac arity rejection, judged $code" "$(tail -5 "$bad/bad.rs.log")"
 [[ -z $CACHE || ! -e $CACHE/$(entry "$bad" bad R1.1.1/model.scm).sum ]] || fail "bad-frozen-proof: its cache entry was published"
 echo "negative frozen proof: ya-elab passes it on, ${YA_MMB:-mm0-rs} rejects it, its cache entry is not published: $(grep -m1 'error' "$bad/bad.rs.log" | cut -c1-100)"
 # a statement changed: R1.1.1's false Boolean law (audit.py) against our MMB
@@ -220,11 +223,12 @@ if [[ -n $CACHE ]]; then
 		code=0
 		judge "$bad/bad.mmu" "$s/model.flat.mm0" || code=$?
 		if [[ $kind == sum ]]; then
+			((code == 0)) || fail "cache-sum: repaired proof rejected, judge $code"
 			grep -q '^cache: .* 1 entries that did not match their sum made again$' "$bad/bad.cache" && cmp -s "$bad/bad.mmu" "$s/main/main.mmu" ||
 				fail "cache-sum: $(<"$bad/bad.cache")"
 			echo "cache control: an entry changed without its sum is made again, the same MMU"
 		else
-			((code == 2)) || fail "cache-consistent: judged $code, not rejected by ${YA_MMB:-mm0-rs}"
+			sum_arity_rejected || fail "cache-consistent: expected sumNonvac arity rejection, judged $code" "$(tail -5 "$bad/bad.rs.log")"
 			echo "cache control: an entry changed with its sum is used, ${YA_MMB:-mm0-rs} rejects the output: $(grep -m1 'error' "$bad/bad.rs.log" | cut -c1-80)"
 		fi
 	done

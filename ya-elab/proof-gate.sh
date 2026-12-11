@@ -21,6 +21,13 @@ mmb_command() {
 	esac
 }
 
+# Require a normal rejection and the selected converter's diagnostic for this proof
+mmb_rejected() {
+	local expected=$4
+	[[ ${YA_MMB:-mm0-rs} != ours ]] || expected=$3
+	[[ $2 == 1 ]] && grep -Fq -- "$expected" "$1"
+}
+
 # Check the exact stripped encoding independently of the selected verdict converter
 compare_stripped_mmb() (
 	local dir
