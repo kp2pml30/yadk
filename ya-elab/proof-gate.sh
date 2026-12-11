@@ -21,6 +21,16 @@ mmb_command() {
 	esac
 }
 
+# Check the exact stripped encoding independently of the selected verdict converter
+compare_stripped_mmb() (
+	local dir
+	dir=$(mktemp -d) || return 1
+	trap 'rm -rf -- "$dir"' EXIT
+	"$lisp" ya-elab/mmu-mmb.scm "$1" "$dir/ours.mmb" --strip &&
+		"$rs" compile -q -s "$1" "$dir/reference.mmb" &&
+		cmp "$dir/ours.mmb" "$dir/reference.mmb"
+)
+
 proof_command() {
 	local out
 	out=$(nix build --no-link --print-out-paths .#ya-prove) || return

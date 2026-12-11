@@ -132,6 +132,7 @@ echo "verdict: model.mm0 joined as pinned; $(grep -c '^axiom' "$s/model.prims") 
 code=0
 TL="${YA_MMB:-mm0-rs}: our MMU to MMB" judge "$s/main/main.mmu" "$s/model.flat.mm0" || code=$?
 ((code == 0)) || fail "verdict: judged $code" "$(tail -5 "$s/main/main.rs.log" "$s/main/main.c.log")"
+compare_stripped_mmb "$s/main/main.mmu" || fail 'verdict: stripped MMB differs or conversion failed'
 publish "$s/main" main
 echo "verdict: ${YA_MMB:-mm0-rs} converts our MMU (exit 0), mm0-c accepts it against the joined model.mm0 (exit 0)"
 
