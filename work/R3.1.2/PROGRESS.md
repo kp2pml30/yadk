@@ -4,6 +4,10 @@ Task: `.local/roadmap/tasks/R3.1.2.md`; common rules `.local/roadmap/tasks/M-hel
 Report (to write): `.local/roadmap/reports/R3.1.2.md`. Base: copy of R3.1.1 (`fe/`, `stage.py`, `asm.py`, `check.sh`);
 R3.1.1 is never edited.
 
+## Current Proof
+
+Run `bash ya-elab/corpus/check.sh --test R3.1.2 R3.1.2-instance` from the repository root. `r312.scm` proves the general milestone; `r311.scm` proves the instance-world milestone. Their `.mm0` files are the models. The notes below describe the original MM1 implementation
+
 ## Tools
 
 - `./mc.sh fg/X.mm1`: strict compile on one CPU (`taskset -c 0`), log `build/m/fg_X.log`; fails on any diagnostic/panic
