@@ -95,12 +95,12 @@ construct 4 lisp global of a transpiled file one-w
 construct 85 lisp global of a transpiled file pj
 construct 31 lisp global of a transpiled file pjL
 construct 2 lisp global of a transpiled file rdk
-construct 3 lisp global of a transpiled file word_gen
+construct 2 lisp global of a transpiled file word_gen
 construct 14 lisp global of a transpiled file word_law
 construct 2 lisp global of a transpiled file xStepMov
 construct 2 lisp global of a transpiled file xStepWrite
 construct 1 mutually recursive defs as 1 letrec
-construct 473 ported lisp global fresh
+construct 472 ported lisp global fresh
 construct 14 proof running effects
 construct 23 quasiquote
 construct 1895 quote

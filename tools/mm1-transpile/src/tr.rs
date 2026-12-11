@@ -691,6 +691,7 @@ impl Tr<'_> {
         let mut eff = false;
         loop {
             let n = locals.len();
+            let snap = self.snapshot();
             if let Some(f) = name {
                 locals.push(Local { name: f.to_string(), kind: LK::Fn { eff } });
             }
@@ -703,7 +704,11 @@ impl Tr<'_> {
                 Body::P(xs) if !eff => return Ok((lambda(f, xs), false)),
                 Body::E(t) if eff => return Ok((lambda(f, vec![lazy(t)]), true)),
                 b if eff => return Ok((lambda(f, vec![lazy(b.tac())]), true)),
-                _ => eff = true,
+                // the pure pass is dropped: its counts and uses with it
+                _ => {
+                    self.restore(snap);
+                    eff = true;
+                }
             }
         }
     }
@@ -1190,6 +1195,7 @@ impl Tr<'_> {
                     }
                 };
                 // the pure form, which tells what calls it
+                let snap = self.snapshot();
                 let (ps, b, called) = self.global_fn(&sig[1..], tail, &es[2..], false)?;
                 match b {
                     Body::P(forms) => {
@@ -1202,6 +1208,8 @@ impl Tr<'_> {
                         Ok(Top { forms: out, kind: Some(GKind::Fn(Sig { eff: false, called })) })
                     }
                     Body::E(_) => {
+                        // the pure pass is dropped: its counts and uses with it
+                        self.restore(snap);
                         self.count("effectful function");
                         let (ps, b, _) = self.global_fn(&sig[1..], tail, &es[2..], true)?;
                         let form = define(&ps, ident(&f), vec![lazy(b.tac())]);

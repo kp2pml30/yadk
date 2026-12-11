@@ -172,6 +172,11 @@ code=0
 [[ $code == 1 ]] && grep -q "q1: the antiquotation ,(begin (tick) 'a) of its statement runs effects" "$s/anti.log" ||
 	fail "effects: anti.mm1: exit $code" "$(<"$s/anti.log")"
 echo "effects: anti.mm1, a statement whose antiquotation runs effects, refused"
+"$transpile" --root $r/effects/count.mm1 --own $r/effects --out "$s/count" --name t --report "$s/count.report" >"$s/count.log" 2>&1 ||
+	fail "effects: count.mm1: transpiler:" "$(<"$s/count.log")"
+grep -qx 'construct 1 match' "$s/count.report" && grep -qx 'construct 1 effectful builtin get-goals' "$s/count.report" ||
+	fail "effects: count.mm1: the passes dropped are counted:" "$(grep 'match\|get-goals' "$s/count.report")"
+echo "effects: count.mm1, an effectful function's dropped pure pass is not counted"
 
 # diamond: siblings a and b import lib and change its refs; each theorem holds only on the world
 # mm0-rs gives (it compiles each root): siblings' fresh refs are 2 refs, the last import's
