@@ -1,5 +1,6 @@
 /* Best-effort collection of named cache namespaces. Never follow links inside the cache. */
 #include <dirent.h>
+#include <sys/file.h>
 
 struct cache_file {
    int root;
@@ -61,6 +62,22 @@ static int cache_oldest(const void *a, const void *b) {
    if (x.tv_sec != y.tv_sec) return (x.tv_sec > y.tv_sec) - (x.tv_sec < y.tv_sec);
    return (x.tv_nsec > y.tv_nsec) - (x.tv_nsec < y.tv_nsec);
 }
+/* Each collector's first namespace owns its counter. New budget or missing state: sweep now. */
+static int cache_sweep_due(int root, uint64_t limit) {
+   uint64_t state[2];
+   int fd = openat(root, ".sweep-count", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK, 0600);
+   if (fd < 0) return 1;
+   struct stat st;
+   if (fstat(fd, &st) || !S_ISREG(st.st_mode) || st.st_nlink != 1) { close(fd); return 1; }
+   if (flock(fd, LOCK_EX)) { close(fd); return 1; }
+   int same = pread(fd, state, sizeof state, 0) == sizeof state && state[0] == limit;
+   state[0] = limit;
+   state[1] = same ? (state[1] + 1) % 16 : 0;
+   int due = state[1] == 0;
+   if (pwrite(fd, state, sizeof state, 0) != sizeof state) due = 1;
+   close(fd);
+   return due;
+}
 /* spec = (limit-MiB namespace ...); each namespace is a list of path components. */
 static word sweep_cache(const char *path, word spec) {
    if (!pairp(spec) || !fixnump(G(spec, 1))) return IFALSE;
@@ -79,6 +96,7 @@ static word sweep_cache(const char *path, word spec) {
          fd = sub;
       }
       if (fd < 0) continue;
+      if (!n && !cache_sweep_due(fd, limit)) { close(fd); break; }
       roots[n++] = fd;
       char prefix[6] = {0};
       int scan = dup(fd);

@@ -44,6 +44,12 @@ YA_ELAB_CACHE_MIB=1 "$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/swep
 [[ ! -e $old && ! -e $root/.tmp.123456789abcdef0 && -e $root/.tmp.0123456789abcdef ]] || { echo 'cache sweep did not respect size and temp age' >&2; exit 1; }
 [[ -f $hot ]] || { echo 'evicted a just-read unit before a stale entry' >&2; exit 1; }
 cmp "$s/swept.mmu" "$s/cold.mmu"
+touch -d '2 days ago' "$root/.tmp.123456789abcdef0"
+for ((i=1; i<=16; i++)); do
+	YA_ELAB_CACHE_MIB=1 "$lisp" "$s/top.scm" check --cache "$s/cache" >"$s/period.log"
+	if (( i < 16 )); then [[ -e $root/.tmp.123456789abcdef0 ]] || { echo 'swept before the interval elapsed' >&2; exit 1; }; fi
+done
+[[ ! -e $root/.tmp.123456789abcdef0 ]] || { echo 'scheduled sweep did not run' >&2; exit 1; }
 # A library may construct F as plain data without importing the elaborator.
 mkdir -p "$s/source/core" "$s/source/t"
 cp "$PWD"/ya-elab/core/*.scm "$s/source/core/"
