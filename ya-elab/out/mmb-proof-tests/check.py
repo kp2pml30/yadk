@@ -94,6 +94,17 @@ class ProofTests(unittest.TestCase):
 				self.convert(BASE + tail, 'declaration name already used')
 		self.convert(BASE + '(term prop () (prop ()))')  # separate sort namespace
 
+	def test_dummy_namespace(self):
+		self.convert(BASE + '(term f ((_ prop) (_ prop)) (prop ()))')
+		self.convert(BASE + '(term f ((_ prop)) (prop (_)))', 'not a bound variable: _')
+		for decl in [
+			'(def d ((x prop)) (prop (x)) ((x prop)) x)',
+			'(theorem t ((x prop)) ((h (p))) (p) ((x prop)) h)',
+			'(theorem t () ((h (p))) (p) ((x prop) (x prop)) h)',
+		]:
+			with self.subTest(decl=decl):
+				self.convert(BASE + decl, 'duplicate dummy variable: x')
+
 
 if __name__ == '__main__':
 	unittest.main()

@@ -127,7 +127,7 @@
 						(cond
 							((not (eq? (binder-kind b) 'bound)) (loop (cdr bs) bit bits (rope out (arg #f s (deps-bits cx (binder-deps b) bits)))))
 							((= bit max-bound) (fail cx "more than 55 bound variables"))
-							(else (loop (cdr bs) (* bit 2) (put bits (binder-name b) bit) (rope out (arg #t s bit)))))))))
+							(else (loop (cdr bs) (* bit 2) (if (eq? (binder-name b) '_) bits (put bits (binder-name b) bit)) (rope out (arg #t s bit)))))))))
 
 		# variable name → index; _ names none
 		(define (var-index args)
@@ -374,12 +374,13 @@
 			(list 'sort (fold (λ (acc m) (bior acc (cdr (assq m sort-bits)))) 0 (caddr d))
 				(stmt stmt-sort '()) (list (decl-name d))))
 
-		(define (dummy-sorts cx ds)
+		(define (dummy-sorts cx vars ds)
 			(fold
 				(λ (ff x)
-					(if (and (list? x) (= (length x) 2) (symbol? (car x)))
-						(put ff (car x) (sort-id cx (cadr x)))
-						(fail cx "not a dummy: " x)))
+					(cond
+						((not (and (list? x) (= (length x) 2) (all symbol? x))) (fail cx "not a dummy: " x))
+						((or (get vars (car x) #f) (get ff (car x) #f)) (fail cx "duplicate dummy variable: " (car x)))
+						(else (put ff (car x) (sort-id cx (cadr x))))))
 				empty ds))
 
 		(define (term-decl cx d vis)
@@ -390,7 +391,7 @@
 				(define (entry data def?) (list nargs (bior (sort-id cx (car ret)) (if def? #x80 0)) (rope-bytes data)))
 				(if (eq? (decl-kind d) 'term)
 					(list 'term (entry out #f) (stmt stmt-term '()) (list (decl-name d) names))
-					(lets ((value de (expr cx (var-index args) (dummy-sorts cx (list-ref d 4)) (dedup nargs) (list-ref d 5)))
+					(lets ((vars (var-index args)) (value de (expr cx vars (dummy-sorts cx vars (list-ref d 4)) (dedup nargs) (list-ref d 5)))
 							(u (unify de (writer nargs) value))
 							(w (write de empty (writer nargs) value)))
 						(list 'term (entry (rope (rope out (caddr u)) end-byte) #t)
@@ -414,7 +415,7 @@
 												(else
 													(lets ((id de (add de (list 'hyp i (car hs)))))
 														(loop (cdr hyps) (cdr hs) (+ i 1) (put named (car (car hyps)) id) de))))))
-									(root pde (proof (list cx vars (dummy-sorts cx (car pf)) named) pde (cadr pf) 'proof))
+									(root pde (proof (list cx vars (dummy-sorts cx vars (car pf)) named) pde (cadr pf) 'proof))
 									(w slots (write-hyps pde (writer nargs) hs)))
 								(caddr (write pde slots w root)))
 							(lets ((w _ (write-hyps de (writer nargs) hs)))
