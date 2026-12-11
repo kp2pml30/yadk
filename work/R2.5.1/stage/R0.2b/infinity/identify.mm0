@@ -1,3 +1,0 @@
-import "diagonal.mm0";
-theorem finiteIffNatural {n: set}: $ finiteNat n <-> zNat n $;
-theorem omegaFinite (O: set) {n: set}: $ zOmega O -> (n es. O <-> finiteNat n) $;

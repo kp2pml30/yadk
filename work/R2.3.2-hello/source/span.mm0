@@ -1,5 +1,5 @@
 import "trace.mm0";
-import "../stage/R2.3.2/yair/state.mm0";
+import "../../R2.3.2/yair/state.mm0";
 
 def src_raw (P:class) (c o tr:set): wff = $ src_silent tr (yRun P c o) $;
 theorem src_rawErase (P:class) (c o:set) {tr:set}: $ E. tr src_raw P c o tr <-> yRun P c o $;

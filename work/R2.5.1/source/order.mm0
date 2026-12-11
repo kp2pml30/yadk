@@ -1,5 +1,0 @@
-import "images.mm0";
-import "output.mm0";
-
-theorem img_distinct: $ ~ img_head = img_tail $;
-theorem img_noReversedTrace (tr:set) (R D S F U G V J:class): $ fix_twoTrace tr img_head R D img_tail S F -> ~ fix_twoTrace tr img_tail U G img_head V J $;

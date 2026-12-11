@@ -1,2 +1,0 @@
-import "numbers.mm0";
-theorem bytes_x1234LE {x z o l h:set}: $ E. x E. z E. o E. l E. h (x = bytes_x1234 /\ z = mz /\ o = ms mz /\ l = bytes_x34 /\ h = bytes_x12 /\ bytes_at (bytes_le u2 x) z l /\ bytes_at (bytes_le u2 x) o h) $;
