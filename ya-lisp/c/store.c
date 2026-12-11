@@ -643,6 +643,11 @@ static word f_clock(const word *a) {
    return pair(F(us >> FBITS & FMAX), pair(F(us & FMAX), INULL));
 }
 
+void store_free(struct store *s) {
+   free(s->nodes), free(s->args), free(s->table), free(s->metas), free(s->trail), free(s->defs);
+   free(s->def_of), free(s->rank_of), free(s->marks), free(s->stack), free(s->memo_at), free(s->memo);
+}
+
 #define VIEW_ROOM            (3 * (MAXARGS + 2))
 
 const struct ext exts[] = {

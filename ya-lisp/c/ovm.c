@@ -490,7 +490,7 @@ static word write_file_atomic(const char *path, word chunks) {
    return BOOL(ok);
 }
 
-/* the system calls but read-file (3) and getenv (10), → result */
+/* the system calls but read-file (3), exit (6) and getenv (10), → result */
 static word prim_sys(word op, word a, word b) {
    const char *path;
    switch (immval(op)) {
@@ -500,8 +500,6 @@ static word prim_sys(word op, word a, word b) {
          return (path = cstring(a)) ? write_file_atomic(path, b) : IFALSE;
       case 5: /* delete-file path → bool, whether no file is left at path */
          return BOOL((path = cstring(a)) && (unlink(path) == 0 || errno == ENOENT || errno == ENOTDIR));
-      case 6: /* exit status */
-         exit(immval(a));
       case 7: /* write port bvec → bool */
          return BOOL(is_type(a, TPORT) && bvecp(b) && write_all(immval(a), (byte *)b + W, payl_len(V(b))));
       case 8: /* immediate x type → the value of x as an immediate of type, never a userdata */
@@ -589,7 +587,8 @@ static word ext_call(struct vm *v, word id, const word *args, char *msg, size_t 
 
 /*** The Interpreter ***/
 
-static word vm(struct vm *v, word *ob, word arg) {
+/* → the exit status */
+static int vm(struct vm *v, word *ob, word arg) {
    byte *ip;
    uint acc, op;
    word R[NR];
@@ -639,7 +638,7 @@ apply: /* apply something at ob to values in regs */
          acc = 4;
          goto apply;
       }
-      return R[3];
+      return fixnump(R[3]) && immval(R[3]) < 128 ? immval(R[3]) : 127;
    } else {
       word *args;
       allocate(v, acc + 1, args);
@@ -965,6 +964,8 @@ apply: /* apply something at ob to values in regs */
             } else {
                A4 = IFALSE;
             }
+         } else if (A0 == F(6)) { /* exit status: the VM ends */
+            return immval(A1) & 255;
          } else {
             A4 = prim_sys(A0, A1, A2);
          }
@@ -982,7 +983,7 @@ invoke_mcp: /* R4-R6 set, set R3=cont and R4=syscall and call mcp */
       acc = 4;
       goto apply;
    }
-   return 1; /* no mcp to handle error (fail in it?), so nonzero exit */
+   return 127; /* no mcp to handle error (fail in it?), so nonzero exit */
 }
 
 /*** Loading the Image ***/
@@ -1073,25 +1074,6 @@ static void heap_metrics(struct vm *v, word *rwords, word *rnobjs) {
    v->hp = hp_start;
 }
 
-/* point hp at the image, the embedded one or the one named by the first argument, which is then dropped */
-static void find_heap(struct vm *v, int *nargs, char ***argv, word *nobjs, word *nwords) {
-#ifdef YA_IMAGE
-   v->hp = heap;
-   image_hash_init(heap, sizeof heap);
-#else
-   size_t len;
-   if (*nargs < 2 || (v->file_heap = read_file(argv[0][1], &len, SIZE_MAX)) == NULL || len == 0)
-      exit(1);
-   ++*argv;
-   --*nargs;
-   v->hp = v->file_heap;
-   if (*v->hp == '#')
-      while (*v->hp++ != '\n');
-   image_hash_init(v->hp, len - (v->hp - v->file_heap));
-#endif
-   heap_metrics(v, nwords, nobjs);
-}
-
 static word *decode_fasl(struct vm *v, word nobjs) {
    word *ptrs;
    word *entry;
@@ -1104,14 +1086,6 @@ static word *decode_fasl(struct vm *v, word nobjs) {
    }
    entry = (word *)ptrs[pos - 1];
    *ptrs = make_header(nobjs + 1, 0) | RAWBIT;
-   return entry;
-}
-
-static word *load_heap(struct vm *v, word nobjs) {
-   word *entry = decode_fasl(v, nobjs);
-   free(v->file_heap);
-   v->file_heap = NULL;
-   v->hp = NULL;
    return entry;
 }
 
@@ -1135,28 +1109,85 @@ static word args_list(struct vm *v, int nargs, char **argv) {
    return args;
 }
 
+struct vm *vm_new(const byte *image, size_t len, int nargs, char **argv) {
+   struct vm *v = calloc(1, sizeof *v);
+   word nobjs = 0, nwords = 0;
+   const byte *end = image + len;
+   if (!v)
+      oom();
+   if (image != end && *image == '#')
+      while (image != end && *image++ != '\n');
+   image_hash_init(v->image_hash, image, end - image);
+   v->hp = image;
+   heap_metrics(v, &nwords, &nobjs);
+   for (int i = 0; i < nargs; i++)
+      nwords += raw_words(strlen(argv[i])) + 3;
+   setup(v, nwords, nobjs);
+   v->entry = decode_fasl(v, nobjs);
+   v->hp = NULL;
+   v->args = args_list(v, nargs, argv);
+   return v;
+}
+
+int vm_run(struct vm *v) {
+   struct vm *outer = cur_vm;
+   int status;
+   cur_vm = v;
+   status = vm(v, v->entry, v->args);
+   cur_vm = outer;
+   v->entry = NULL;
+   return status;
+}
+
+void vm_free(struct vm *v) {
+   if (!v)
+      return;
+   free(v->memstart);
+   store_free(&v->store);
+   free(v->enc.bytes), free(v->enc.path);
+   free(v->made.objs);
+   free(v->dec.data), free(v->dec.nodes), free(v->dec.tables);
+   free(v);
+}
+
+const byte *vm_embedded_image(size_t *len) {
+#ifdef YA_IMAGE
+   *len = sizeof heap;
+   return heap;
+#else
+   *len = 0;
+   return NULL;
+#endif
+}
+
+#ifndef YA_LISP_NO_MAIN
+/* runs the embedded image, or without one the image named by the first argument, which is then
+   dropped */
 int main(int nargs, char **argv) {
+   const byte *image;
+   byte *file = NULL;
+   size_t len;
    struct vm *v;
-   word *prog;
-   word rval, nobjs = 0, nwords = 0;
+   int status;
 
    signal(SIGPIPE, SIG_IGN); /* a write to a closed pipe fails instead of ending the process */
-   if (!(v = calloc(1, sizeof *v)))
-      oom();
-   cur_vm = v;
-   find_heap(v, &nargs, &argv, &nobjs, &nwords);
+   if (!(image = vm_embedded_image(&len))) {
+      if (nargs < 2 || (file = read_file(argv[1], &len, SIZE_MAX)) == NULL || len == 0)
+         return 1;
+      image = file;
+      ++argv;
+      --nargs;
+   }
    for (int i = 0; i < nargs; i++) {
-      size_t len = strlen(argv[i]);
-      if (len > MAXPAYL) {
+      if (strlen(argv[i]) > MAXPAYL) {
          fputs("error: argument too long\n", stderr);
          return 1;
       }
-      nwords += raw_words(len) + 3;
    }
-   setup(v, nwords, nobjs);
-   prog = load_heap(v, nobjs);
-   rval = vm(v, prog, args_list(v, nargs, argv));
-   if (fixnump(rval) && immval(rval) < 128)
-      return immval(rval);
-   return 127;
+   v = vm_new(image, len, nargs, argv);
+   free(file);
+   status = vm_run(v);
+   vm_free(v);
+   return status;
 }
+#endif

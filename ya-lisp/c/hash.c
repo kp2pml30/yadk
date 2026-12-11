@@ -11,8 +11,7 @@
 #include "blake3/blake3_portable.c"
 
 #include "hash.h"
-
-static char image_hash32[HASH32_CHARS + 1];
+#include "vm.h"
 
 static int bvecp(word x) {
    return allocp(x) && (V(x) & (RAWBIT | 63 << TPOS)) == (RAWBIT | TBVEC << TPOS);
@@ -32,13 +31,13 @@ static void hash32(const byte *hash, char *out) {
    *out = 0;
 }
 
-void image_hash_init(const byte *image, size_t len) {
+void image_hash_init(char *out, const byte *image, size_t len) {
    blake3_hasher h;
    byte hash[HASH_BYTES];
    blake3_hasher_init(&h);
    blake3_hasher_update(&h, image, len);
    blake3_hasher_finalize(&h, hash, HASH_BYTES);
-   hash32(hash, image_hash32);
+   hash32(hash, out);
 }
 
 /* bvec | (bvec ...) → the 32-byte BLAKE3 of their bytes in order */
@@ -74,5 +73,5 @@ word hash_hash32(const word *args) {
 /* → the hash32 of the boot image's BLAKE3 */
 word hash_image(const word *args) {
    (void)args;
-   return ext_string(image_hash32);
+   return ext_string(cur_vm->image_hash);
 }

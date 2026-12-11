@@ -10,7 +10,8 @@
 #define HASH_BYTES           32
 #define HASH32_CHARS         52 /* ceil(256 / 5) */
 
-void image_hash_init(const byte *image, size_t len);
+/* out: HASH32_CHARS + 1 chars */
+void image_hash_init(char *out, const byte *image, size_t len);
 
 word hash_blake3(const word *args);
 word hash_hash32(const word *args);
