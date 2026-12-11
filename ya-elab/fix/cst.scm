@@ -129,18 +129,22 @@
 							(if (trivia? t) (next (token-end t) (cons t acc) fail) (values t acc)))))
 				# t starts a datum → (values node acc), acc then holding the node's tokens
 				(define (datum t acc fail)
-					(let ((kind (token-kind t)) (start (token-start t)) (acc (cons t acc)))
+					(let ((kind (token-kind t)) (start (token-start t)))
 						(cond
-							((eq? kind 'atom) (values (node 'atom start (token-end t) '()) acc))
-							((memq kind quote-kinds)
-								(lets ((u acc (next (token-end t) acc fail)))
-									(if (datum? u)
-										(lets ((child acc (datum u acc fail)))
-											(values (node kind start (node-end child) (list child)) acc))
-										(fail "a quote without a datum" start #t))))
+							((eq? kind 'atom) (values (node 'atom start (token-end t) '()) (cons t acc)))
+							# the reader takes ,@ as , then a symbol from @ when no datum follows it
+							((eq? kind 'unquote-splicing)
+								(let ((r (call/cc
+											(λ (back)
+												(lets ((x acc (quoted t acc (λ (message offset reader-safe) (back #f)))))
+													(cons x acc))))))
+									(if r
+										(values (car r) (cdr r))
+										(quoted (list 'unquote start (+ start 1)) acc fail))))
+							((memq kind quote-kinds) (quoted t acc fail))
 							(else
 								(let ((kind (cdr (assq kind open-kinds))))
-									(let loop ((i (token-end t)) (acc acc) (children '()))
+									(let loop ((i (token-end t)) (acc (cons t acc)) (children '()))
 										(lets ((u acc (next i acc fail)))
 											(cond
 												((not u) (fail "an unclosed (" start #t))
@@ -150,6 +154,12 @@
 												(else
 													(lets ((child acc (datum u acc fail)))
 														(loop (node-end child) acc (cons child children))))))))))))
+				(define (quoted t acc fail)
+					(lets ((u acc (next (token-end t) (cons t acc) fail)))
+						(if (datum? u)
+							(lets ((child acc (datum u acc fail)))
+								(values (node (token-kind t) (token-start t) (node-end child) (list child)) acc))
+							(fail "a quote without a datum" (token-start t) #t))))
 				(define (dotted kind start dot acc children fail)
 					(lets ((v acc (next (token-end dot) (cons dot acc) fail)))
 						(cond

@@ -67,6 +67,16 @@
 						(let ((di (datum-ref d i)))
 							(or (eq? di missing) (and (walk di (cons i path)) (loop (+ i 1)))))))))))
 
+# accepted by both, the same tokens as bytes, the same datums at every path
+(define (as-read? s)
+	(let ((c (read-cst s)) (d (read-ll s)))
+		(and d (cst? c)
+			(equal? (bytevector-concatenate
+					(map (λ (t) (bytevector-copy (cst-bytes c) (token-start t) (token-end t))) (cst-tokens c)))
+				(bytes s))
+			(same? (cst-datum c (cst-root c)) d)
+			(paths-agree? s))))
+
 (define (ref-texts s paths)
 	(let ((c (read-cst s)))
 		(map (λ (p) (let ((x (cst-ref c p))) (and x (cst-text c x)))) paths)))
@@ -154,6 +164,10 @@
 		(list "unclosed raw string" (cst-error? (read-cst "#\"bc")) #t)
 		(list "hashbang without a newline" (cst-error? (read-cst "#!x")) #t)
 		(list "bad UTF-8" (failure (list->bytevector '(40 97 32 255 41))) '("Bad extension byte" 4 1 5))
+		# ,@ without a datum is , and a symbol from @
+		(list ",@ fallback" (map (λ (s) (cons s (as-read? s))) '("(a ,@)" "(a ,@ )" "`(a ,@b ,@ c)" "(a ,@. b)" ",@,@x" "(,@#| c |#)"))
+			'(("(a ,@)" . #t) ("(a ,@ )" . #t) ("`(a ,@b ,@ c)" . #t) ("(a ,@. b)" . #t) (",@,@x" . #t) ("(,@#| c |#)" . #t)))
+		(list ",@ fallback tree" (tree "(a ,@)") '((list "(a ,@)" (atom "a") (unquote ",@" (atom "@")))))
 		# paths are the reader's datum paths through its desugaring
 		(list "paths agree" (map (λ (s) (cons s (paths-agree? s))) (cons every-syntax path-cases))
 			(map (λ (s) (cons s #t)) (cons every-syntax path-cases)))
