@@ -1126,7 +1126,7 @@ struct vm *vm_new(const byte *image, size_t len, int nargs, char **argv) {
    heap_metrics(v, &nwords, &nobjs);
    for (int i = 0; i < nargs; i++)
       nwords += raw_words(strlen(argv[i])) + 3;
-   setup(v, nwords, nobjs);
+   setup(v, nwords + nobjs + 1, nobjs); /* decode_fasl's table of the objects too */
    v->entry = decode_fasl(v, nobjs);
    v->hp = NULL;
    v->args = args_list(v, nargs, argv);

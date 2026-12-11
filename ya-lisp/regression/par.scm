@@ -4,6 +4,9 @@
 (define k (expt 3 80))
 (define tag "item-")
 
+# for the case big
+(define big (map (λ (i) (list i (string->symbol (string-append "s" (number->string i))) "abc")) (iota 0 1 30000)))
+
 # captured free variables, bignums, strings, symbols, nested lists and a map
 (define (f x)
 	(list x (* x k) (string-append tag (number->string x)) (if (even? x) 'even 'odd)
@@ -25,6 +28,9 @@
 				(par-map (λ (x) (if (memq x '(31 5 9 17)) (error "job failed:" x 'sym "str") x)) xs))
 			((equal? mode "vm-error")
 				(par-map (λ (x) (if (> x 6) (car x) x)) xs))
+			((equal? mode "big") # a worker image of more than 200000 objects
+				(let ()
+					(debug-print (par-map (λ (x) (if (eq? x -1) big x)) (iota 0 1 4)))))
 			((equal? mode "effect")
 				(par-map (λ (x) (write-file-string (sys-fs sys) "/dev/null" "x")) xs)))
 		0))
