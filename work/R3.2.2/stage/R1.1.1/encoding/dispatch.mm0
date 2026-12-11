@@ -1,0 +1,16 @@
+import "encoding.mm0";
+def word_model (W Num Add Sub Lt Zext Byte:class) (.p:set): class = $ {p | word_arm cz W p \/ (word_arm c1 Num p \/ (word_arm c2 Add p \/ (word_arm c3 Sub p \/ (word_arm c4 Lt p \/ (word_arm c5 Zext p \/ (word_arm c6 Byte p))))))} $;
+theorem word_readW (W Num Add Sub Lt Zext Byte N:class) (n x:set):
+  $ n = N -> (wW (word_model W Num Add Sub Lt Zext Byte) N x <-> yRun W n x) $;
+theorem word_readNum {l t:set} (W Num Add Sub Lt Zext Byte N L:class) (n x:set):
+  $ n = N -> (wNum (word_model W Num Add Sub Lt Zext Byte) N L x <-> E. l (l = L /\ E. t (zOp l x t /\ yRun Num n t))) $;
+theorem word_readAdd {s t:set} (W Num Add Sub Lt Zext Byte N:class) (n a b c:set):
+  $ n = N -> (wAdd (word_model W Num Add Sub Lt Zext Byte) N a b c <-> E. s (zOp b c s /\ E. t (zOp a s t /\ yRun Add n t))) $;
+theorem word_readSub {s t:set} (W Num Add Sub Lt Zext Byte N:class) (n a b c:set):
+  $ n = N -> (wSub (word_model W Num Add Sub Lt Zext Byte) N a b c <-> E. s (zOp b c s /\ E. t (zOp a s t /\ yRun Sub n t))) $;
+theorem word_readLt {t:set} (W Num Add Sub Lt Zext Byte N:class) (n a b:set):
+  $ n = N -> (wLt (word_model W Num Add Sub Lt Zext Byte) N a b <-> E. t (zOp a b t /\ yRun Lt n t)) $;
+theorem word_readZext {t:set} (W Num Add Sub Lt Zext Byte N U:class) (n a b:set):
+  $ n = wKey U N -> (wZext (word_model W Num Add Sub Lt Zext Byte) U N a b <-> E. t (zOp a b t /\ yRun Zext n t)) $;
+theorem word_readByte {s t:set} (W Num Add Sub Lt Zext Byte N:class) (n a b c:set):
+  $ n = N -> (wByte (word_model W Num Add Sub Lt Zext Byte) N a b c <-> E. s (zOp b c s /\ E. t (zOp a s t /\ yRun Byte n t))) $;

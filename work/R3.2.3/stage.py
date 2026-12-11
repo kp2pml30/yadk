@@ -1,9 +1,9 @@
 """Stage one import tree for R3.2.3: R3.1.1 (`fe_*`, with R2.2-zf.1b), the R2.3.2b core, R1.1.1 `word_V`, R2.1.1
 amd64 / ELF, R3.3.1 writer.
 
-Rules as R3.2.2 and R3.1.1 stage them: R2.3.2b `lib/` is R0.2b (byte-identical, checked) and its `stage/` copies are the
+Rules as R3.1.1 stages them, and as R3.2.2's committed stage/ is: R2.3.2b `lib/` is R0.2b (byte-identical, checked) and its `stage/` copies are the
 R1.1.1 / R0.2c producers; R1.1.1 `yair/word`, `yair/sum` are R2.3.2b `yair/word`, `yair/sumDefs`; R3.1.1 `stage/X` is
-X; R1.1.1/model only imports (as R3.2.2). One R0.2b, one R1.1.1, one yair.
+X; R1.1.1/model only imports (as R3.2.2's stage/R1.1.1/model). One R0.2b, one R1.1.1, one yair.
 Usage: stage.py OUT [--pin] (--pin rewrites stage.sha256)."""
 from hashlib import sha256
 from pathlib import Path
