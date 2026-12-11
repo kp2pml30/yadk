@@ -73,7 +73,8 @@
 							((eq? (band b #xc0) #x80) (loop (+ i 1) line column))
 							(else (loop (+ i 1) line (+ column 1))))))))
 
-		(define (lex bv n fail)
+		# The token at i < n
+		(define (token-at bv n i fail)
 			(define (at i) (if (< i n) (bytevector-u8-ref bv i) -1))
 			(define (space? c) (or (eq? c 32) (<= 9 c 13)))
 			(define (line-end? c) (memq c '(10 13 -1)))
@@ -81,111 +82,114 @@
 			# past the |# closing a #| at start, from i inside it
 			(define (block-end i depth start)
 				(cond
-					((>= i n) (fail "an unclosed #| comment" start))
+					((>= i n) (fail "an unclosed #| comment" start #t))
 					((and (eq? (at i) 124) (eq? (at (+ i 1)) 35))
 						(if (= depth 1) (+ i 2) (block-end (+ i 2) (- depth 1) start)))
 					((and (eq? (at i) 35) (eq? (at (+ i 1)) 124)) (block-end (+ i 2) (+ depth 1) start))
 					(else (block-end (+ i 1) depth start))))
 			(define (atom-end i)
 				(lets ((p why (read-extent bv i n)))
-					(if why (fail why (+ i p)) (+ i p))))
-			(let loop ((i 0) (out '()))
-				(if (= i n)
-					(reverse out)
-					(let ((c (at i)) (d (at (+ i 1))))
-						(define (emit kind j) (loop j (cons (list kind i j) out)))
+					(if why (fail why (+ i p) #t) (+ i p))))
+			(let ((c (at i)) (d (at (+ i 1))))
+				(define (token kind j) (list kind i j))
+				(cond
+					((space? c) (token 'space (scan-while i space?)))
+					((eq? c 35)
 						(cond
-							((space? c) (emit 'space (scan-while i space?)))
-							((eq? c 35)
-								(cond
-									((eq? d 32) (emit 'comment (scan-while i (λ (c) (not (line-end? c))))))
-									((line-end? d) (emit 'comment (+ i 1)))
-									((eq? d 124) (emit 'block-comment (block-end (+ i 2) 1 i)))
-									((eq? d 40) (emit 'vector-open (+ i 2)))
-									((and (eq? d 117) (eq? (at (+ i 2)) 56) (eq? (at (+ i 3)) 40))
-										(emit 'bytevector-open (+ i 4)))
-									(else (emit 'atom (atom-end i)))))
-							((eq? c 40) (emit 'open (+ i 1)))
-							((eq? c 41) (emit 'close (+ i 1)))
-							((eq? c 39) (emit 'quote (+ i 1)))
-							((eq? c 96) (emit 'quasiquote (+ i 1)))
-							((eq? c 44) (if (eq? d 64) (emit 'unquote-splicing (+ i 2)) (emit 'unquote (+ i 1))))
-							# a dot the reader does not read as a symbol is a dotted tail's
-							((eq? c 46)
-								(lets ((p why (read-extent bv i n)))
-									(emit (if why 'dot 'atom) (if why (+ i 1) (+ i p)))))
-							(else (emit 'atom (atom-end i))))))))
+							((eq? d 32) (token 'comment (scan-while i (λ (c) (not (line-end? c))))))
+							((line-end? d) (token 'comment (+ i 1)))
+							((eq? d 124) (token 'block-comment (block-end (+ i 2) 1 i)))
+							((eq? d 40) (token 'vector-open (+ i 2)))
+							((and (eq? d 117) (eq? (at (+ i 2)) 56) (eq? (at (+ i 3)) 40))
+								(token 'bytevector-open (+ i 4)))
+							(else (token 'atom (atom-end i)))))
+					((eq? c 40) (token 'open (+ i 1)))
+					((eq? c 41) (token 'close (+ i 1)))
+					((eq? c 39) (token 'quote (+ i 1)))
+					((eq? c 96) (token 'quasiquote (+ i 1)))
+					((eq? c 44) (if (eq? d 64) (token 'unquote-splicing (+ i 2)) (token 'unquote (+ i 1))))
+					# a dot the reader does not read as a symbol is a dotted tail's
+					((eq? c 46)
+						(lets ((p why (read-extent bv i n)))
+							(if why (token 'dot (+ i 1)) (token 'atom (+ i p)))))
+					(else (token 'atom (atom-end i))))))
 
-		(define (skip-trivia ts)
-			(if (and (pair? ts) (trivia? (car ts))) (skip-trivia (cdr ts)) ts))
+		(define (datum? t) (and t (not (memq (token-kind t) '(close dot)))))
 
-		(define (datum-next? ts)
-			(and (pair? ts) (not (memq (token-kind (car ts)) '(close dot)))))
-
-		# ts starts with a datum's first token → (values node tokens-after)
-		(define (build-datum ts fail)
-			(let* ((t (car ts)) (kind (token-kind t)) (start (token-start t)))
-				(cond
-					((eq? kind 'atom) (values (node 'atom start (token-end t) '()) (cdr ts)))
-					((memq kind quote-kinds)
-						(let ((ts (skip-trivia (cdr ts))))
-							(if (datum-next? ts)
-								(lets ((child rest (build-datum ts fail)))
-									(values (node kind start (node-end child) (list child)) rest))
-								(fail "a quote without a datum" start))))
-					(else
-						(let ((kind (cdr (assq kind open-kinds))))
-							(let loop ((ts (skip-trivia (cdr ts))) (children '()))
-								(cond
-									((null? ts) (fail "an unclosed (" start))
-									((eq? (token-kind (car ts)) 'close)
-										(values (node kind start (token-end (car ts)) (reverse children)) (cdr ts)))
-									((eq? (token-kind (car ts)) 'dot)
-										(let ((dot (token-start (car ts))) (ts (skip-trivia (cdr ts))))
-											(cond
-												((not (eq? kind 'list)) (fail "a dot in a vector" dot))
-												((not (datum-next? ts)) (fail "a dot without a datum after it" dot))
-												(else
-													(lets ((tail rest (build-datum ts fail)) (rest (skip-trivia rest)))
-														(cond
-															((null? rest) (fail "an unclosed (" start))
-															((eq? (token-kind (car rest)) 'close)
-																(values
-																	(node 'dotted start (token-end (car rest)) (reverse (cons tail children)))
-																	(cdr rest)))
-															(else (fail "a datum after a dotted tail" (token-start (car rest))))))))))
-									(else
-										(lets ((child rest (build-datum ts fail)))
-											(loop (skip-trivia rest) (cons child children)))))))))))
-
-		(define (build-file tokens fail)
-			(let loop ((ts (skip-trivia tokens)) (out '()))
-				(cond
-					((null? ts) (reverse out))
-					((datum-next? ts)
-						(lets ((child rest (build-datum ts fail)))
-							(loop (skip-trivia rest) (cons child out))))
-					(else (fail (if (eq? (token-kind (car ts)) 'dot) "an unexpected ." "an unexpected )")
-						(token-start (car ts)))))))
-
+		# Tokens are lexed in file order, so the first error in the file is the one reported. A failure is
+		# (fail message offset reader-safe?): reader-safe when the reader can be asked where it fails on
+		# the form, as it does not crash on it
 		(define (read-cst input)
 			(let* ((bv (to-bytes input)) (n (bytevector-length bv)))
+				# → (values token acc): the first non-trivia token from i or #false, trivia pushed onto acc
+				(define (next i acc fail)
+					(if (= i n)
+						(values #f acc)
+						(let ((t (token-at bv n i fail)))
+							(if (trivia? t) (next (token-end t) (cons t acc) fail) (values t acc)))))
+				# t starts a datum → (values node acc), acc then holding the node's tokens
+				(define (datum t acc fail)
+					(let ((kind (token-kind t)) (start (token-start t)) (acc (cons t acc)))
+						(cond
+							((eq? kind 'atom) (values (node 'atom start (token-end t) '()) acc))
+							((memq kind quote-kinds)
+								(lets ((u acc (next (token-end t) acc fail)))
+									(if (datum? u)
+										(lets ((child acc (datum u acc fail)))
+											(values (node kind start (node-end child) (list child)) acc))
+										(fail "a quote without a datum" start #t))))
+							(else
+								(let ((kind (cdr (assq kind open-kinds))))
+									(let loop ((i (token-end t)) (acc acc) (children '()))
+										(lets ((u acc (next i acc fail)))
+											(cond
+												((not u) (fail "an unclosed (" start #t))
+												((eq? (token-kind u) 'close)
+													(values (node kind start (token-end u) (reverse children)) (cons u acc)))
+												((eq? (token-kind u) 'dot) (dotted kind start u acc children fail))
+												(else
+													(lets ((child acc (datum u acc fail)))
+														(loop (node-end child) acc (cons child children))))))))))))
+				(define (dotted kind start dot acc children fail)
+					(lets ((v acc (next (token-end dot) (cons dot acc) fail)))
+						(cond
+							# the reader reads it, then crashes in list->vector
+							((not (eq? kind 'list)) (fail "a dot in a vector" (token-start dot) #f))
+							((not (datum? v)) (fail "a dot without a datum after it" (token-start dot) #t))
+							(else
+								(lets ((tail acc (datum v acc fail)) (w acc (next (node-end tail) acc fail)))
+									(cond
+										((not w) (fail "an unclosed (" start #t))
+										((eq? (token-kind w) 'close)
+											(values (node 'dotted start (token-end w) (reverse (cons tail children))) (cons w acc)))
+										(else (fail "a datum after a dotted tail" (token-start w) #t))))))))
 				(call/cc
 					(λ (k)
-						(define (fail message offset)
+						(define (error-at message offset)
 							(lets ((line column (line-column bv offset)))
 								(k (make-cst-error message offset line column))))
-						(let* ((tokens (lex bv n fail)) (top (build-file tokens fail)))
-							# the reader must read each top-level node as 1 datum, nothing more or less
-							(for-each
-								(λ (x)
-									(lets ((p why (read-extent bv (node-start x) n)))
-										(cond
-											(why (fail why (+ (node-start x) p)))
-											((not (= (+ (node-start x) p) (node-end x)))
-												(fail "the reader reads a different datum here" (node-start x))))))
-								top)
-							(make-cst bv tokens (node 'file 0 n top)))))))
+						# for the form the reader starts at i, placed where the loader places it
+						(define (form-fail i)
+							(λ (message offset reader-safe)
+								(if reader-safe
+									(lets ((p why (read-extent bv i n)))
+										(error-at message (if why (+ i p) offset)))
+									(error-at message offset))))
+						(let loop ((i 0) (acc '()) (top '()))
+							(lets ((t acc (next i acc (form-fail i))))
+								(cond
+									((not t) (make-cst bv (reverse acc) (node 'file 0 n (reverse top))))
+									((datum? t)
+										# the reader must read the form as 1 datum, nothing more or less
+										(lets ((x acc (datum t acc (form-fail i))) (p why (read-extent bv i n)))
+											(cond
+												(why (error-at why (+ i p)))
+												((not (= (+ i p) (node-end x)))
+													(error-at "the reader reads a different datum here" (node-start x)))
+												(else (loop (node-end x) acc (cons x top))))))
+									(else
+										((form-fail i) (if (eq? (token-kind t) 'dot) "an unexpected ." "an unexpected )")
+											(token-start t) #t)))))))))
 
 		(define (cst-text cst x)
 			(bytes->string (bytevector->list (bytevector-copy (cst-bytes cst) (node-start x) (node-end x)))))
