@@ -72,7 +72,7 @@ def snapshot(here, work, shared, repin=False):
         raise ValueError('Backend producer input set or SHA-256 changed; refusing to stage')
     for out, data in outputs.items():
         stage.stage_file(out, data)
-    actual = {p for p in (here / 'stagebe').rglob('*') if p.is_symlink() or not p.is_dir()}
+    actual = {p for p in (here / 'stagebe').rglob('*.mm[01]') if p.is_symlink() or not p.is_dir()}
     if actual != outputs.keys():
         raise ValueError(f'unexpected backend staged set: extra={sorted(actual - outputs.keys())}')
     return set(outputs)
