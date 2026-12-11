@@ -95,7 +95,7 @@
 			((not (memv (length args) '(2 3)))
 				(write-stderr sys "usage: ya-lisp ya-elab/mm0-join.scm IN.mm0 OUT.mm0 [DIR]\n")
 				2)
-			((not (all (λ (a) (eq? (string-ref a 0) #\/)) (cons (car args) (cddr args))))
+			((not (all (λ (a) (and (> (string-length a) 0) (eq? (string-ref a 0) #\/))) (cons (car args) (cddr args))))
 				(write-stderr sys "mm0-join: IN and DIR must be absolute paths\n")
 				2)
 			(else
