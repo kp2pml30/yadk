@@ -62,7 +62,10 @@ def stage(proof, model, tmp, runtime):
 	):
 		(root / 'work').symlink_to(roots[-1])
 	for name in ('core', 'mm0', 'out'):
-		(root / name).symlink_to(runtime / name)
+		for lib in (runtime / name).rglob('*.scm'):
+			dest = root / lib.relative_to(runtime)
+			dest.parent.mkdir(parents=True, exist_ok=True)
+			dest.symlink_to(lib)
 
 	# Unchanged data and non-cacheable imports stay at their original relative paths
 	def overlay(original, staged):
