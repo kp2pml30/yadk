@@ -10,7 +10,7 @@ R1.2.1 fast none R1.2.1/bytes R1.2.1/bytes.mm0
 R2.1.1 fast none R2.1.1/slice R2.1.1/slice.mm0
 R2.2-zf.1a fast none R2.2-zf.1a/zf1a R2.2-zf.1a/zf1a.mm0
 R2.3 fast none R2.3/yair/sum R2.3/yair/sum.mm0
-R2.3.2-hello fast stage-verify R2.3.2-hello/verified R2.3.2-hello/verified.mm0
+R2.3.2-hello fast none R2.3.2-hello/verified R2.3.2-hello/verified.mm0
 R2.4.1 fast none R2.4.1/examples/examples R2.4.1/examples/examples.mm0
 R2.5.1 fast stage R2.5.1/quote/quote R2.5.1/quote/quote.mm0
 R3.3.1 fast none R3.3.1/r331 R3.3.1/r331.mm0
