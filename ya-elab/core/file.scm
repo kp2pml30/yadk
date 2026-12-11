@@ -383,7 +383,7 @@
 					(mark st ((store-checkpoint S) st))
 					(options (ctx-get ctx 'options))
 					(st ((store-set-fuel S) st (or (opt run 'fuel) (get options 'fuel #f) default-fuel)))
-					(unit (get (opt run 'origin) name #f))
+					(unit (ctx-get ctx 'unit))
 					(extra (and (not (opt run 'no-extra-args)) (get options 'extra-args #f)))
 					(world (ctx-get ctx 'world))
 					(s (mm1-enter (start-state S st ctx name (or unit (opt run 'file)) (and (not unit) (get (opt run 'lines) name #f)) args hyps concl extra) world))

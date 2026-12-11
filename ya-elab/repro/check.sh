@@ -185,6 +185,16 @@ warm() {
 	grep -Fxq "$3" "$d/warm/check.out" || fail "$1: on the filled cache: $(grep '^cache:' "$d/warm/check.out")"
 	cmp "$d/cold/out.mmu" "$d/fill/out.mmu" && cmp "$d/cold/out.mmu" "$d/warm/out.mmu" || fail "$1: the MMU differs on the cache"
 }
+mkdir -p "$s/origin/t"
+cat >"$s/origin/t/gen.scm" <<'SCM'
+(define-library (t gen) (import (owl toplevel) (core file) (only (core tactic) state-get)) (export F)
+	(begin (define F (unit "origin.mm1")) (sort F wff provable)
+		(generate F (λ (env param) (list (list 'pub '(theorem test ((reg p wff ())) ((h p)) p)
+			(λ (s) ((refine (if (equal? (state-get s 'file) "origin.mm1") 'h 'wrong-file)) s))))))))
+SCM
+printf '(import (core file) (prefix (t gen) g:))\n(define P (proof-file "x.mm0"))\n(import-unit P g:F)\n(define main (proof-main P))\n' >"$s/origin/top.scm"
+printf 'provable sort wff;\ntheorem test (p: wff) (h: $p$): $p$;\n' >"$s/origin/x.mm0"
+warm origin "$s/origin" 'cache: 1 hits, 0 misses'
 nb "$s/nb"
 warm nb "$s/nb" 'cache: 3 hits, 0 misses'
 echo "cache: a unit with only a notation is a hit, the same MMU"
