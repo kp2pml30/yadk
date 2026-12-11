@@ -140,6 +140,90 @@ class ProofTests(unittest.TestCase):
 		]
 		self.assertEqual(strings, [b'x', b'y', b'z'])
 
+	def test_unfold(self):
+		base = BASE + '(def d () (prop ()) () (p))\n'
+		for witness, error in [
+			('(:unfold p () () (p))', 'not a definition: p'),
+			('(:unfold d ((p)) () (p))', 'wrong number of unfold arguments: d'),
+			('(:unfold d () x (p))', 'invalid unfold dummy list'),
+			('(:unfold d () ((p)) (p))', 'invalid unfold dummy list'),
+			('(:unfold d () (extra) (p))', 'wrong number of unfold dummies: d'),
+			('(:unfold d () () (q))', 'wrong unfolding of d'),
+		]:
+			with self.subTest(witness=witness):
+				self.convert(
+					base + f'(theorem t () ((h (p))) (d) () (:conv (d) {witness} h))', error
+				)
+
+		base += '(sort s) (term f ((x s) (y s) (z prop ())) (prop ())) '
+		base += '(def e ((z prop ())) (prop ()) ((a s) (b s)) (f a b z)) '
+		for dums, error in [
+			('(x y)', None),
+			('(y x)', 'wrong unfolding of e'),
+			('(x x)', 'duplicate unfold dummy'),
+			('(x v)', 'not a bound variable of sort s'),
+		]:
+			with self.subTest(dums=dums):
+				t = '(theorem t ((x s) (y s) (v prop ())) ((h (f x y v))) (e v) () '
+				self.convert(
+					base + t + f'(:conv (e v) (:unfold e (v) {dums} (f x y v)) h))', error
+				)
+
+	def test_reference_rejections(self):
+		rs = os.environ.get('MM0_RS') or (
+			subprocess.check_output(
+				['nix', 'build', '--no-link', '--print-out-paths', '.#mm0-rs'],
+				cwd=ROOT,
+				text=True,
+			).strip()
+			+ '/bin/mm0-rs'
+		)
+		src, dst = self.dir / 'reference.mmu', self.dir / 'reference.mmb'
+		base = BASE + '(def d () (prop ()) () (p))\n'
+		for tail, ours, ref_error in [
+			('(theorem t () ((h (p))) (p) () (id () h))', None, None),
+			(
+				'(local theorem id () ((h (p))) (p) () h)',
+				'declaration name already used',
+				'redeclared',
+			),
+			(
+				'(theorem t ((x prop)) ((h (p))) (p) ((x prop)) h)',
+				'duplicate dummy variable',
+				'duplicate variable',
+			),
+			(
+				'(theorem t () ((h (p))) (p) () (:conv (p) (q) h))',
+				'conversion endpoint mismatch',
+				'Conv proved the wrong thing',
+			),
+			(
+				'(theorem t () ((h (q))) (d) () (:conv (d) (:unfold d () () (q)) h))',
+				'wrong unfolding',
+				'failed to prove',
+			),
+			# The reference importer ignores the unfold dummy list, and accepts this surplus hypothesis
+			(
+				'(theorem t () ((h (p))) (d) () (:conv (d) (:unfold d () (extra) (p)) h))',
+				'wrong number of unfold dummies',
+				None,
+			),
+			(
+				'(theorem t () ((h (p))) (p) () (id () h (id ())))',
+				'wrong number of hypotheses',
+				None,
+			),
+		]:
+			with self.subTest(tail=tail):
+				self.convert(base + tail, ours)
+				src.write_text(base + tail)
+				proc = subprocess.run(
+					[rs, 'compile', '-q', src, dst], capture_output=True, check=False, text=True
+				)
+				self.assertEqual(proc.returncode, int(ref_error is not None), proc.stderr)
+				if ref_error:
+					self.assertIn(ref_error, proc.stdout + proc.stderr)
+
 
 if __name__ == '__main__':
 	unittest.main()

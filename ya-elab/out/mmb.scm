@@ -110,7 +110,7 @@
 
 		(define (sort-id cx s) (car (or (get (cx-sorts cx) s #f) (fail cx "not a sort: " s))))
 
-		# (INDEX NARGS)
+		# (INDEX NARGS DEFINITION-OR-#FALSE)
 		(define (term-info cx t) (or (get (cx-terms cx) t #f) (fail cx "not a term: " t)))
 
 		# (INDEX NARGS DEDUP CONCL NHYPS), the statement's
@@ -190,8 +190,8 @@
 							(fail cx "wrong number of arguments: " e))))
 				(else (fail cx "not an expression: " e))))
 
-		# --Proofs, as mm0-rs's MMU import adds their nodes. env is (CX VARS DUMMIES PROOFS), PROOFS
-		# hypothesis or :let name → id
+		# --Proofs, as mm0-rs's MMU import adds their nodes. env is (CX VARS DUMMIES PROOFS BOUND), PROOFS
+		# hypothesis or :let name → id, BOUND bound argument or dummy → sort id
 
 		(define (conv? de id) (memq (car (node de id)) '(refl sym cong unfold)))
 
@@ -230,6 +230,22 @@
 										(values new de (if (shared? sde id) (put memo id new) memo))))))))
 				(values id de)))
 
+		# Check the definition body at the supplied arguments and dummy renaming. The temporary dedup
+		# must not contribute saves or dummy slots to the encoded proof
+		(define (check-unfold env d args names de unfolded)
+			(lets ((cx (car env)) (formals (caddr d)) (ds (list-ref d 4)) (bound (list-ref env 4))
+					(sub (fold (λ (m a) (put m (binder-name (car a)) (cdr a))) empty (zip cons formals args))))
+				(if (not (= (length names) (length ds))) (fail cx "wrong number of unfold dummies: " (decl-name d)))
+				(let loop ((ds ds) (ns names) (seen empty) (sub sub) (de de))
+					(if (null? ds)
+						(lets ((id _ (expr cx sub empty de (list-ref d 5))))
+							(if (not (= id unfolded)) (fail cx "wrong unfolding of " (decl-name d))))
+						(lets ((s (cadar ds)) (n (car ns)))
+							(if (not (equal? (get bound n #f) (sort-id cx s))) (fail cx n ": not a bound variable of sort " s))
+							(if (get seen n #f) (fail cx "duplicate unfold dummy: " n))
+							(lets ((id de (expr cx (cadr env) (caddr env) de n)))
+								(loop (cdr ds) (cdr ns) (put seen n #t) (put sub (caar ds) id) de)))))))
+
 		(define (proof-conclusion n)
 			(case (car n) ((hyp) (caddr n)) ((thm) (cadddr n)) ((conv) (cadr n))))
 
@@ -257,17 +273,20 @@
 						(shape (and (eq? ty 'conv) (= (length p) 2)))
 						(lets ((c de (conv de (cadr p)))) (add de (list 'sym c))))
 					((eq? (car p) ':unfold)
-						(shape (and (eq? ty 'conv) (= (length p) 5) (list? (caddr p))))
-						(lets ((t (car (term-info cx (cadr p))))
+						(shape (and (eq? ty 'conv) (= (length p) 5) (symbol? (cadr p)) (list? (caddr p))))
+						(if (not (and (list? (cadddr p)) (all symbol? (cadddr p)))) (fail cx "invalid unfold dummy list"))
+						(lets ((info (term-info cx (cadr p))) (t (car info)) (d (or (caddr info) (fail cx "not a definition: " (cadr p))))
+								(_ (if (not (= (length (caddr p)) (cadr info))) (fail cx "wrong number of unfold arguments: " (cadr p))))
 								(args de (subs de (caddr p) 'expr))
 								(c de (conv de (list-ref p 4)))
 								(lhs de (add de (cons 'term (cons t args))))
 								(unfolded de (conv-side de c #f)))
+							(check-unfold env d args (cadddr p) de unfolded)
 							(add de (append (list 'unfold t lhs unfolded c) args))))
 					((eq? (car p) ':let)
 						(shape (and (eq? ty 'proof) (= (length p) 4) (symbol? (cadr p))))
 						(lets ((q de (sub de (caddr p) 'proof)))
-							(proof (list cx vars dummies (put proofs (cadr p) q)) de (cadddr p) 'proof)))
+							(proof (list cx vars dummies (put proofs (cadr p) q) (list-ref env 4)) de (cadddr p) 'proof)))
 					((eq? ty 'proof)
 						(let ((td (thm-info cx (car p))))
 							(shape (and (pair? (cdr p)) (list? (cadr p)) (= (length (cadr p)) (cadr td))))
@@ -422,7 +441,10 @@
 												(else
 													(lets ((id de (add de (list 'hyp i (car hs)))))
 														(loop (cdr hyps) (cdr hs) (+ i 1) (put named (car (car hyps)) id) de))))))
-									(root pde (proof (list cx vars (dummy-sorts cx vars (car pf)) named) pde (cadr pf) 'proof))
+									(dummies (dummy-sorts cx vars (car pf)))
+									(bound (fold (λ (m b) (if (eq? (binder-name b) '_) m
+										(put m (binder-name b) (and (eq? (binder-kind b) 'bound) (sort-id cx (binder-sort b)))))) dummies args))
+									(root pde (proof (list cx vars dummies named bound) pde (cadr pf) 'proof))
 									(w slots (write-hyps pde (writer nargs) hs)))
 								(check-active cx args (write pde slots w root)))
 							(lets ((w _ (write-hyps de (writer nargs) hs)))
@@ -554,7 +576,7 @@
 												((= (car counts) 128) (fail cx "more than 128 sorts"))
 												(else (loop (cdr xs) (put sorts name (cons (car counts) (cadr r))) terms thms
 													(list (+ (car counts) 1) (cadr counts) (caddr counts)) (cons r out) atoms)))))
-									((term) (loop (cdr xs) sorts (put terms name (list (cadr counts) (car (cadr r)))) thms
+									((term) (loop (cdr xs) sorts (put terms name (list (cadr counts) (car (cadr r)) (and (eq? (decl-kind d) 'def) d))) thms
 										(list (car counts) (+ (cadr counts) 1) (caddr counts)) (cons r out) atoms))
 									(else
 										(loop (cdr xs) sorts terms (put thms name (append (list (caddr counts) (car (cadr r))) (list-ref r 4)))
