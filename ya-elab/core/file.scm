@@ -517,10 +517,10 @@
 		# (values '() PROBLEM) as load-file has it. With a memo directory (the result cache's),
 		# MEMO/mm0/KEY keeps them with the BLAKE3 of every file the load read, named from path's
 		# directory, KEY of path's text: a load whose files are the same is not parsed again
-		(define (load-mm0 fs memo path)
+		(define (load-mm0 fs memo build path)
 			(lets ((dir (directory-of path))
 					(bv (and memo (read-file-chunks fs path)))
-					(at (and bv (string-append memo "/mm0/" (hash32 (blake3 (fasl-encode (list "ya-elab mm0 1" (image-hash) (blake3 bv))))))))
+					(at (and bv (string-append memo "/mm0/" (hash32 (blake3 (fasl-encode (list "ya-elab mm0 2" (image-hash) build (blake3 bv))))))))
 					(old (and at (let ((blob (read-file-chunks fs at))) (and blob (fasl-decode-or blob #f)))))
 					(hash-of (λ (rel) (let ((c (read-file-chunks fs (normalize-path (string-append dir "/" rel))))) (and c (blake3 c))))))
 				(if (and (pair? old) (list? (car old)) (list? (cdr old))
@@ -1314,7 +1314,7 @@
 								(memo (and (not (opt run 'only)) (not (opt run 'variants)) (not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)) (opt run 'cache)))
 								(build (and memo (assq proof-file (sys-export-keys sys 'proof-file))))
 								(run (pipe run (put 'cache (and build memo)) (put 'build (and build (cdr build)))))
-								(flat loaded (load-mm0 (sys-fs sys) memo mm0-path))
+								(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) (opt run 'build) mm0-path))
 								(decls origin (file-decls f (if memo (list->ff (sys-export-keys sys 'F)) empty)))
 								(run (pipe run
 										(put 'fs (sys-fs sys))

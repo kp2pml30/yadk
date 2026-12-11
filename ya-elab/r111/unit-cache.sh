@@ -27,6 +27,7 @@ printf '(define-library (t data) (import (owl toplevel)) (export F) (begin (defi
 printf '(import (core file) (prefix (t data) d:))\n(define P (proof-file "model.mm0"))\n(import-unit P d:F)\n(define main (proof-main P))\n' >"$s/source/top.scm"
 for run in first changed; do
 	printf '\n' >>"$s/source/core/file.scm"
-	"$lisp" -I "$s/source" -I "$PWD/ya-elab" "$s/source/top.scm" check --cache "$s/cache" >"$s/$run.log"
+	"$lisp" -I "$s/source" -I "$PWD/ya-elab" "$s/source/top.scm" check --cache "$s/parser-cache" >"$s/$run.log"
 	grep -Fxq 'cache: 0 hits, 1 misses' "$s/$run.log"
 done
+[[ $(find "$s/parser-cache/mm0" -type f | wc -l) == 2 ]] || { echo 'parsed model survived a source build change' >&2; exit 1; }
