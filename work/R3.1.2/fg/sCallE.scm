@@ -6,7 +6,7 @@
 		(prefix (only (R3.1.2 fg sCallD) F) R3.1.2/fg/sCallD:)
 		(rename (only (R3.1.2 fg rules) call-cw) (call-cw ws-cw))
 		(only (R3.1.2 fg run2a) append)
-		(only (R3.1.2 fg sCallA) fgk-intro)
+		(rename (only (R3.1.2 fg sCallA) fgk-intro fgk-cc-chain) (fgk-cc-chain unfold-chain))
 		(rename (only (R3.1.2 fg sCallB) call-cc-chain fgk-cw-chain) (call-cc-chain fgk-cc-chain))
 		(only (R3.1.2 fg sData) fes-pset fes-tw fes-tws)
 		(only (R3.2.2 stage R2.3.2b yair irTyping) irt-app irt-expn irt-iands irt-iexs irt-pj irt-up))
@@ -24,7 +24,7 @@
 			(mm1-proof
 				(tac-bind
 					(tac-bind
-						(fgk-cc-chain '(fe_cfgZ V P N Sp Fp Cp U K W) '(P N Sp Fp Cp U K)
+						(unfold-chain '(fe_cfgZ V P N Sp Fp Cp U K W) '(P N Sp Fp Cp U K)
 							'(P2 N2 Sp2 Fp2 Cp2 U2 K2) 7 1) (lambda (%v1) (tac-return (irt-expn 7 %v1))))
 					(lambda (%v2) (fresh %v2)))))
 		(define (fgk-pairsZ i)

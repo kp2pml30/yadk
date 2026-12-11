@@ -4,6 +4,7 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.2 fg sCallC) F) R3.1.2/fg/sCallC:)
+		(rename (only (R3.1.1 stage R2.2-zf.1b core cong) ws-cw) (ws-cw unfold-cw))
 		(rename (only (R3.1.2 fg rules) call-cw) (call-cw ws-cw))
 		(only (R3.2.2 stage R2.3.2b yair irTyping) irt-app irt-pj))
 	(export F)
@@ -86,7 +87,7 @@
 								(list 'exp (irt-app 'fgl_nClAgrS (irt-app '(! fg_agrSame d e (pAdd P (ms mz)) N P (pAdd P (ms mz)) mz mz) (Q 2) n1 (Q 4) (Q 3) n1 (list 'Lsyl 'orl (list 'fgl_leId n1))) (list 'fgl_leId (Q 3)) (list 'mpbird (list 'Lsyl 'fgc_ltCongR (list 'Lsyl 'fgd_succ1 (Q 3))) (list 'Lsyl 'ordLtSuccSelf (Q 3))) (list 'mpbird (list 'Lsyl 'fe_upSame (Q 1)) '(La1i mEqId))))))))))
 		# The code of a related configuration has a block
 		(theorem F fgk_hasC ((P C C2 S class)) #"C = C2 -> (fe_has P C S <-> fe_has P C2 S)"
-			(mm1-proof (tac-bind (ws-cw '(fe_has P C S) 'C) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (tac-bind (unfold-cw '(fe_has P C S) 'C) (lambda (%v1) (fresh %v1)))))
 		(theorem F fgk_relCode ((bound e set) (M B D S K Sp Fp Cp U class))
 			#"ws_isSet K -> fe_regs Sp Fp Cp U -> fg_rel M B D S (fe_cfg K Sp Fp Cp U e) -> fe_has (fe_prog M) K fe_S0"
 			(mm1-proof

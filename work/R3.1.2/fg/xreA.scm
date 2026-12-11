@@ -19,7 +19,7 @@
 			(mm1-proof (tac-bind (reach-cw '(yRun Pc c o) 'Pc) (lambda (%v2) (fresh %v2)))))
 		(theorem F fgx_cellsP ((V P P2 H E class) (w set))
 			#"P = P2 -> (fe_cells V P H E w <-> fe_cells V P2 H E w)"
-			(mm1-proof (tac-bind (reach-cw '(fe_cells V P H E w) 'P) (lambda (%v3) (fresh %v3)))))
+			(mm1-proof (tac-bind (ws-cw '(fe_cells V P H E w) 'P) (lambda (%v3) (fresh %v3)))))
 		(theorem F fgx_worldP ((V P P2 B class) (w set)) #"P = P2 -> (fe_world V P B w <-> fe_world V P2 B w)"
 			(mm1-proof (tac-bind (xre-cw '(fe_world V P B w) 'P) (lambda (%v4) (fresh %v4)))))
 		(theorem F fgx_derF ((F F2 L R D J class)) #"F = F2 -> (fg_der F L R D J <-> fg_der F2 L R D J)"
