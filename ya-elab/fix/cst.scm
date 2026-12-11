@@ -22,10 +22,10 @@
 		(define (token-kind t) (car t))
 		(define (token-start t) (cadr t))
 		(define (token-end t) (caddr t))
-		(define node-kind car)
-		(define node-start cadr)
-		(define node-end caddr)
-		(define (node-children n) (cadddr n))
+		(define (node-kind x) (car x))
+		(define (node-start x) (cadr x))
+		(define (node-end x) (caddr x))
+		(define (node-children x) (cadddr x))
 		(define (node kind start end children) (list kind start end children))
 
 		(define-record-type cst
@@ -55,7 +55,7 @@
 			(λ () (if (= i n) '() (cons (bytevector-u8-ref bv i) (bytes-from bv (+ i 1) n)))))
 
 		# The reader's own datum at i: (values bytes-read #false) or (values failure message), the failure
-		# relative to i, 1 back from the parser's place unless 0, as (owl parse) syntax-error-place reads it
+		# relative to i and placed as the loader's syntax-error-place places it
 		(define (read-extent bv i n)
 			(lets ((l r p why (sexp-parser #n (bytes-from bv i n) 0 (λ (l r p v) (values l r p v)))))
 				(if l
@@ -122,14 +122,14 @@
 			(and (pair? ts) (not (memq (token-kind (car ts)) '(close dot)))))
 
 		# ts starts with a datum's first token → (values node tokens-after)
-		(define (build-datum ts n fail)
+		(define (build-datum ts fail)
 			(let* ((t (car ts)) (kind (token-kind t)) (start (token-start t)))
 				(cond
 					((eq? kind 'atom) (values (node 'atom start (token-end t) '()) (cdr ts)))
 					((memq kind quote-kinds)
 						(let ((ts (skip-trivia (cdr ts))))
 							(if (datum-next? ts)
-								(lets ((child rest (build-datum ts n fail)))
+								(lets ((child rest (build-datum ts fail)))
 									(values (node kind start (node-end child) (list child)) rest))
 								(fail "a quote without a datum" start))))
 					(else
@@ -145,7 +145,7 @@
 												((not (eq? kind 'list)) (fail "a dot in a vector" dot))
 												((not (datum-next? ts)) (fail "a dot without a datum after it" dot))
 												(else
-													(lets ((tail rest (build-datum ts n fail)) (rest (skip-trivia rest)))
+													(lets ((tail rest (build-datum ts fail)) (rest (skip-trivia rest)))
 														(cond
 															((null? rest) (fail "an unclosed (" start))
 															((eq? (token-kind (car rest)) 'close)
@@ -154,15 +154,15 @@
 																	(cdr rest)))
 															(else (fail "a datum after a dotted tail" (token-start (car rest))))))))))
 									(else
-										(lets ((child rest (build-datum ts n fail)))
+										(lets ((child rest (build-datum ts fail)))
 											(loop (skip-trivia rest) (cons child children)))))))))))
 
-		(define (build-file tokens n fail)
+		(define (build-file tokens fail)
 			(let loop ((ts (skip-trivia tokens)) (out '()))
 				(cond
 					((null? ts) (reverse out))
 					((datum-next? ts)
-						(lets ((child rest (build-datum ts n fail)))
+						(lets ((child rest (build-datum ts fail)))
 							(loop (skip-trivia rest) (cons child out))))
 					(else (fail (if (eq? (token-kind (car ts)) 'dot) "an unexpected ." "an unexpected )")
 						(token-start (car ts)))))))
@@ -174,7 +174,7 @@
 						(define (fail message offset)
 							(lets ((line column (line-column bv offset)))
 								(k (make-cst-error message offset line column))))
-						(let* ((tokens (lex bv n fail)) (top (build-file tokens n fail)))
+						(let* ((tokens (lex bv n fail)) (top (build-file tokens fail)))
 							# the reader must read each top-level node as 1 datum, nothing more or less
 							(for-each
 								(λ (x)
@@ -187,7 +187,7 @@
 							(make-cst bv tokens (node 'file 0 n top)))))))
 
 		(define (cst-text cst x)
-			(bytes->string (bytevector->list (bytevector-copy (cst-bytes cst) (cadr x) (caddr x)))))
+			(bytes->string (bytevector->list (bytevector-copy (cst-bytes cst) (node-start x) (node-end x)))))
 
 		(define (cst-datum cst node)
 			(if (eq? (node-kind node) 'file)
