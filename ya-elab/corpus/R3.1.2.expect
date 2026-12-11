@@ -64,7 +64,7 @@ file R3.1.2/stage/R2.3.2b/yair/progress.mm1 lines-in 38 lines-out 62 defs 2 theo
 file R3.1.2/stage/R2.3.2b/yair/irDefs.mm1 lines-in 209 lines-out 152 defs 82 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 file R3.1.2/stage/R2.3.2b/yair/irData.mm1 lines-in 101 lines-out 157 defs 0 theorems 47 lisp-defs 2 source 47 explicit 0 frozen-proof 0
 file R3.1.2/stage/R2.3.2b/yair/irWalk.mm1 lines-in 362 lines-out 440 defs 0 theorems 49 lisp-defs 0 source 49 explicit 0 frozen-proof 0
-file R3.1.2/stage/R2.3.2b/yair/irSem.mm1 lines-in 433 lines-out 658 defs 0 theorems 115 lisp-defs 67 source 115 explicit 0 frozen-proof 0
+file R3.1.2/stage/R2.3.2b/yair/irSem.mm1 lines-in 433 lines-out 661 defs 0 theorems 115 lisp-defs 67 source 115 explicit 0 frozen-proof 0
 file R3.1.2/stage/R2.3.2b/yair/irCat.mm1 lines-in 413 lines-out 667 defs 0 theorems 85 lisp-defs 47 source 85 explicit 0 frozen-proof 0
 file R3.1.2/stage/R2.3.2b/yair/sumProg.mm1 lines-in 44 lines-out 45 defs 18 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 file R3.1.2/stage/R2.3.2b/yair/slots.mm1 lines-in 89 lines-out 116 defs 0 theorems 11 lisp-defs 4 source 11 explicit 0 frozen-proof 0
@@ -96,7 +96,7 @@ file R3.1.2/fe/sim.mm1 lines-in 40 lines-out 45 defs 13 theorems 0 lisp-defs 0 s
 file R3.1.2/fe/xprog.mm1 lines-in 19 lines-out 14 defs 1 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 file R3.1.2/fe/vocab.mm1 lines-in 18 lines-out 28 defs 8 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 file R3.1.2/fe/kit.mm1 lines-in 217 lines-out 349 defs 1 theorems 73 lisp-defs 6 source 73 explicit 0 frozen-proof 0
-file R3.1.2/fe/runKit.mm1 lines-in 896 lines-out 1230 defs 9 theorems 114 lisp-defs 38 source 114 explicit 0 frozen-proof 0
+file R3.1.2/fe/runKit.mm1 lines-in 896 lines-out 1231 defs 9 theorems 114 lisp-defs 38 source 114 explicit 0 frozen-proof 0
 file R3.1.2/fe/runA.mm1 lines-in 145 lines-out 109 defs 0 theorems 16 lisp-defs 7 source 16 explicit 0 frozen-proof 0
 file R3.1.2/fe/runB.mm1 lines-in 98 lines-out 112 defs 0 theorems 7 lisp-defs 0 source 7 explicit 0 frozen-proof 0
 file R3.1.2/fe/runC.mm1 lines-in 59 lines-out 76 defs 0 theorems 5 lisp-defs 0 source 5 explicit 0 frozen-proof 0
@@ -992,7 +992,7 @@ construct 48 top-level expression as a step
 construct 2357 unquote
 construct 3 unquote outside a quote
 construct 505 {x op y} infix
-total files 156 lines-in 21692 lines-out 28527 defs 998 theorems 4092 lisp-defs 768 source 4092 explicit 0 frozen-proof 0
+total files 156 lines-in 21692 lines-out 28531 defs 998 theorems 4092 lisp-defs 768 source 4092 explicit 0 frozen-proof 0
 top.scm: 5067 theorems elaborated and replay-checked, 0 errors; proves the first 1897 of 1897 declarations of ../tree/work/R3.1.2/r312.mm0
 statements R3.1.2/stage/R1.1.1/power.mm1 5 of 5 equal
 statements R3.1.2/stage/R1.1.1/widths.mm1 291 of 291 equal

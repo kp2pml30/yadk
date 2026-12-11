@@ -67,7 +67,7 @@ file R2.3.2b/yair/progress.mm1 lines-in 38 lines-out 62 defs 2 theorems 17 lisp-
 file R2.3.2b/yair/irDefs.mm1 lines-in 209 lines-out 152 defs 82 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 file R2.3.2b/yair/irData.mm1 lines-in 101 lines-out 157 defs 0 theorems 47 lisp-defs 2 source 47 explicit 0 frozen-proof 0
 file R2.3.2b/yair/irWalk.mm1 lines-in 362 lines-out 440 defs 0 theorems 49 lisp-defs 0 source 49 explicit 0 frozen-proof 0
-file R2.3.2b/yair/irSem.mm1 lines-in 433 lines-out 658 defs 0 theorems 115 lisp-defs 67 source 115 explicit 0 frozen-proof 0
+file R2.3.2b/yair/irSem.mm1 lines-in 433 lines-out 661 defs 0 theorems 115 lisp-defs 67 source 115 explicit 0 frozen-proof 0
 file R2.3.2b/yair/irTsem.mm1 lines-in 344 lines-out 423 defs 0 theorems 68 lisp-defs 43 source 68 explicit 0 frozen-proof 0
 file R2.3.2b/yair/irTyping.mm1 lines-in 364 lines-out 416 defs 0 theorems 51 lisp-defs 19 source 51 explicit 0 frozen-proof 0
 file R3.3.1/writer/divmod.mm1 lines-in 86 lines-out 130 defs 2 theorems 16 lisp-defs 0 source 16 explicit 0 frozen-proof 0
@@ -87,10 +87,10 @@ file R3.2.2/sum/valid.mm1 lines-in 157 lines-out 228 defs 5 theorems 34 lisp-def
 file R3.2.2/bk/table.mm1 lines-in 1118 lines-out 1454 defs 21 theorems 210 lisp-defs 45 source 210 explicit 0 frozen-proof 0
 file R3.2.2/sum/accept.mm1 lines-in 441 lines-out 549 defs 1 theorems 92 lisp-defs 27 source 92 explicit 0 frozen-proof 0
 file R3.2.2/bk/enc.mm1 lines-in 416 lines-out 627 defs 6 theorems 92 lisp-defs 25 source 92 explicit 0 frozen-proof 0
-file R3.2.2/sum/image.mm1 lines-in 1348 lines-out 3191 defs 55 theorems 554 lisp-defs 58 source 554 explicit 0 frozen-proof 0
+file R3.2.2/sum/image.mm1 lines-in 1348 lines-out 3192 defs 55 theorems 554 lisp-defs 58 source 554 explicit 0 frozen-proof 0
 file R3.2.2/a64/sem.mm1 lines-in 748 lines-out 1046 defs 2 theorems 123 lisp-defs 33 source 123 explicit 0 frozen-proof 0
 file R3.2.2/bk/inv.mm1 lines-in 81 lines-out 56 defs 14 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
-file R3.2.2/sum/src.mm1 lines-in 757 lines-out 1042 defs 9 theorems 146 lisp-defs 78 source 146 explicit 0 frozen-proof 0
+file R3.2.2/sum/src.mm1 lines-in 757 lines-out 1045 defs 9 theorems 146 lisp-defs 78 source 146 explicit 0 frozen-proof 0
 file R3.2.2/bk/flow.mm1 lines-in 1504 lines-out 1566 defs 19 theorems 197 lisp-defs 44 source 197 explicit 0 frozen-proof 0
 file R3.2.2/bk/facts.mm1 lines-in 299 lines-out 344 defs 2 theorems 53 lisp-defs 9 source 53 explicit 0 frozen-proof 0
 file R3.2.2/bk/stepOp.mm1 lines-in 1385 lines-out 1668 defs 2 theorems 197 lisp-defs 16 source 197 explicit 0 frozen-proof 0
@@ -773,7 +773,7 @@ construct 5663 theorem declaration
 construct 63 top-level expression as a step
 construct 7289 unquote
 construct 531 {x op y} infix
-total files 101 lines-in 20063 lines-out 33178 defs 916 theorems 5663 lisp-defs 600 source 5663 explicit 0 frozen-proof 0
+total files 101 lines-in 20063 lines-out 33185 defs 916 theorems 5663 lisp-defs 600 source 5663 explicit 0 frozen-proof 0
 top.scm: 6638 theorems elaborated and replay-checked, 0 errors; proves the first 1225 of 1225 declarations of ../R3.2.2.tree/R3.2.2/r322.mm0
 statements R1.1.1/power.mm1 5 of 5 equal
 statements R1.1.1/widths.mm1 291 of 291 equal

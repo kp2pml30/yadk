@@ -13,7 +13,7 @@ file R2.3.3/yair/progress.mm1 lines-in 38 lines-out 62 defs 2 theorems 17 lisp-d
 file R2.3.3/yair/irDefs.mm1 lines-in 214 lines-out 154 defs 83 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 file R2.3.3/yair/irData.mm1 lines-in 101 lines-out 157 defs 0 theorems 47 lisp-defs 2 source 47 explicit 0 frozen-proof 0
 file R2.3.3/yair/irWalk.mm1 lines-in 362 lines-out 440 defs 0 theorems 49 lisp-defs 0 source 49 explicit 0 frozen-proof 0
-file R2.3.3/yair/irSem.mm1 lines-in 433 lines-out 658 defs 0 theorems 115 lisp-defs 67 source 115 explicit 0 frozen-proof 0
+file R2.3.3/yair/irSem.mm1 lines-in 433 lines-out 661 defs 0 theorems 115 lisp-defs 67 source 115 explicit 0 frozen-proof 0
 file R2.3.3/yair/irCat.mm1 lines-in 410 lines-out 673 defs 0 theorems 86 lisp-defs 48 source 86 explicit 0 frozen-proof 0
 file R2.3.3/yair/sumProg.mm1 lines-in 44 lines-out 45 defs 18 theorems 0 lisp-defs 0 source 0 explicit 0 frozen-proof 0
 file R2.3.3/yair/slots.mm1 lines-in 89 lines-out 116 defs 0 theorems 11 lisp-defs 4 source 11 explicit 0 frozen-proof 0
@@ -435,7 +435,7 @@ construct 13 top-level expression as a step
 construct 1317 unquote
 construct 3 unquote outside a quote
 construct 180 {x op y} infix
-total files 74 lines-in 6952 lines-out 10644 defs 537 theorems 1738 lisp-defs 292 source 1738 explicit 0 frozen-proof 0
+total files 74 lines-in 6952 lines-out 10647 defs 537 theorems 1738 lisp-defs 292 source 1738 explicit 0 frozen-proof 0
 top.scm: 2398 theorems elaborated and replay-checked, 0 errors; proves the first 850 of 850 declarations of ../tree/work/R2.3.3/yair/verified.mm0
 statements R2.3.3/yair/base.mm1 22 of 22 equal
 statements R2.3.3/yair/core.mm1 50 of 50 equal
