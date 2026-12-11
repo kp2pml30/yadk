@@ -1313,7 +1313,9 @@
 								(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
 								(memo (and (not (opt run 'only)) (not (opt run 'variants)) (not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)) (opt run 'cache)))
 								(build (and memo (assq proof-file (sys-export-keys sys 'proof-file))))
-								(run (pipe run (put 'cache (and build memo)) (put 'build (and build (cdr build)))))
+								(native (and build (eq? (opt run 'store) 'c) (read-file-chunks (sys-fs sys) "/proc/self/exe")))
+								(run (pipe run (put 'cache (and build (or native (not (eq? (opt run 'store) 'c))) memo))
+									(put 'build (and build (list (cdr build) (and native (blake3 native)))))))
 								(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) (opt run 'build) mm0-path))
 								(decls origin (file-decls f (if memo (list->ff (sys-export-keys sys 'F)) empty)))
 								(run (pipe run

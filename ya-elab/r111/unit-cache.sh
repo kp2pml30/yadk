@@ -14,6 +14,12 @@ for run in cold warm; do
 done
 grep -Fx 'cache: 3 hits, 0 misses' "$s/warm.log"
 cmp "$s/cold.mmu" "$s/warm.mmu"
+cp "$lisp" "$s/other-vm"
+chmod u+w "$s/other-vm"
+printf 'different native build' >>"$s/other-vm"
+"$s/other-vm" "$s/top.scm" check --store c --cache "$s/cache" --out "$s/native.mmu" >"$s/native.log"
+grep -Fx 'cache: 0 hits, 3 misses' "$s/native.log"
+cmp "$s/native.mmu" "$s/cold.mmu"
 printf '\n' >>"$s/t/a.scm"
 "$lisp" "$s/top.scm" check --cache "$s/cache" --cache-trace --out "$s/edit.mmu" >"$s/edit.log"
 grep -Fx 'cache: 1 hits, 2 misses' "$s/edit.log"
