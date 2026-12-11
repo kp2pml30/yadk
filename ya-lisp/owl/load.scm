@@ -36,6 +36,7 @@ that is run unchecked.
       library-name->path  # (a b) → "/a/b.scm", under a loader's root
       bind-toplevel
       loaded-libraries    # env → ((name . env) ...)
+      export-keys         # env symbol → ((exported-value . library-key) ...)
       with-image-libraries # env ((name . env) ...) → env, with those libraries of the image loaded
       *owl-kernel*)
 
@@ -123,6 +124,14 @@ that is run unchecked.
       (define (cache-entry env name)
          (let ((entry (alget (cache-entries env) name #f)))
             (and entry (eq? (ref entry 3) (alget (loaded-libraries env) name #f)) entry)))
+
+      (define (export-keys env binding)
+         (let ((missing (list 'missing)))
+            (fold (λ (out lib)
+                     (lets ((v (env-get (cdr lib) binding missing))
+                            (entry (and (not (eq? v missing)) (cache-entry env (car lib)))))
+                        (if entry (cons (cons v (ref entry 1)) out) out)))
+               #n (loaded-libraries env))))
 
       # load-exps is defined last, so it is carried along with the settings
       (define (make-loader kernel features root cache)

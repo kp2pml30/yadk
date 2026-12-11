@@ -149,7 +149,7 @@ accidental dependencies.
             (if (function? main)
                (begin
                   (syscall-names env)
-                  (let ((status (main (main-argument (cons path args)))))
+                  (let ((status (main (main-argument (cons path args) (λ (binding) (export-keys env binding))))))
                      (if (io-exit-status? status)
                         (io-exit-process status)
                         (exit-on-error "main returned a value that is not an exit status 0-255:" (list status)))))
@@ -201,7 +201,7 @@ accidental dependencies.
                   (io-print-to stderr "usage: ya-lisp --bootstrap FILE [ARG ...]")
                   (io-exit-process 2))
                (run-file (make-loader *owl-kernel* *features* (directory-of (cadr args)) #false)
-                  system-environment (cadr args) (cddr args) self)))
+                  system-environment (cadr args) (cddr args) (λ (args keys) args))))
          ((equal? (car args) "--preload")
             (if (and (= (length args) 4) (equal? (caddr args) "-o"))
                (preload (cadr args) (cadddr args) make-entry)

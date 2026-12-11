@@ -65,6 +65,15 @@ expect "$cold"
 expect "$result"
 expect "$result"
 
+cat >key.scm <<'SCM'
+(import (owl toplevel) (ya sys) (t a))
+(define (main sys)
+   (debug-print (cdr (assq made (sys-export-keys sys 'made))))
+   0)
+SCM
+key=$("$lisp" key.scm 2>&1) || fail "$key"
+[[ $key =~ ^[0-9a-hjkmnp-tv-z]{52}$ ]] || fail "no key for made: $key"
+
 # c changes: c, b and a miss, d does not; only c's head is new
 before=$(blobs cache)
 printf '\n' >>t/c.scm
@@ -72,6 +81,9 @@ expect $'load c\nload b\nload a\n'"$result"
 new=$(comm -13 <(echo "$before") <(blobs cache))
 [[ $(grep -c /library/ <<<"$new") == 3 && $(grep -c /library-head/ <<<"$new") == 1 ]] || fail "new blobs:" "$new"
 expect "$result"
+
+new_key=$("$lisp" key.scm 2>&1) || fail "$new_key"
+[[ $new_key =~ ^[0-9a-hjkmnp-tv-z]{52}$ && $new_key != "$key" ]] || fail "stale key: $new_key"
 
 # a corrupt blob misses and is written again: a library's compiles it, a head's reads the file
 rm -r cache
