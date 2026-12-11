@@ -1354,10 +1354,12 @@ fn analyze(args: &Args, loader: &Loader, globals: &Globals) -> Res<()> {
             }
         }
         if !changed {
-            // a call sees the joined kind wherever it is: defs of 1 global that differ are refused
+            // a call sees the joined kind wherever it is: defs of 1 global that differ are refused,
+            // but a pure function and a value (a call of data fails either way)
+            let pure = |k: &GKind| matches!(k, GKind::Value | GKind::Fn(Sig { eff: false, .. }));
             let same = |a: &GKind, b: &GKind| match (a, b) {
                 (GKind::Fn(a), GKind::Fn(b)) => a.eff == b.eff,
-                (a, b) => a == b,
+                (a, b) => a == b || (pure(a) && pure(b)),
             };
             let mut bad: Vec<_> = defs.iter().filter(|(_, ks)| ks.iter().any(|k| !same(k, &ks[0]))).map(|((p, n), _)| (p, n)).collect();
             bad.sort();
