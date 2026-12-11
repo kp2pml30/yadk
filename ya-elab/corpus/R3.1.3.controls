@@ -50,5 +50,6 @@
 		["conv-nonvac-negated", "theorem word_convNonvac {c: set} (a: set): $ E. c c ec. ir_ent word_V (conv_prog a) $;", "theorem word_convNonvac {c: set} (a: set): $ E. c ~ c ec. ir_ent word_V (conv_prog a) $;"],
 		["conv-lit-512", "def conv_lit: class = $ pMul (Tb1 u100) u100000000 $;", "def conv_lit: class = $ pMul (Tb0 u100) u100000000 $;"]
 	],
-	"source": []
+	"source": [],
+	"keeps": ["R2.3.2b/yair/verified.mm0", ["ir_opTy", "ir_opG", "ir_opR"]]
 }
