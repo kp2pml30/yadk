@@ -1,26 +1,36 @@
 #!/usr/bin/env bash
-# The corpus gates (ELABORATOR.md E8.10): per task of ya-elab/corpus/tasks.txt, its tree staged as
-# its own check.sh stages it, its headline .mm1 closure transpiled by tools/mm1-transpile, elaborated
-# by ya-elab from the axioms up (no frozen MMU) and judged as the R1.1.1 gate is:
+# The corpus gates (ELABORATOR.md E8.10): per task of ya-elab/corpus/tasks.txt, its headline
+# elaborated by ya-elab from the axioms up (no frozen MMU) and judged as the R1.1.1 gate is. A task
+# whose headline is committed as work/HEADLINE.scm is the source: it is elaborated as it is. Else
+# its tree is staged as its own check.sh stages it and the headline .mm1 closure transpiled by
+# tools/mm1-transpile:
 # - the staged tree: a copy of work/ (tracked files), the task's stage command run in it; every
 #   R0.2b, R0.2c or lib copy of work/'s R0.2b or R0.2c, the same files importing the same files
-#   (base.py), is the shared base, transpiled once (--extern)
+#   (base.py), is the committed base (--committed), as is every other directory of work/ with
+#   committed libraries
 # - the counts of the transpiler and of ya-elab, and the statement comparison, as ya-elab/corpus/TASK.expect
 # - the theorems ya-elab/corpus/TASK.explicit lists (ELABORATOR.md E12.8, each with why) get the proof term
 #   mm0-rs found instead of their source, those TASK.frozen-proof lists its MMU proof as it is
+# - every statement equal to mm0-rs's own elaboration of the same tree
+# A committed task, and every task:
+# - the libraries: ya-elab's (core, mm0, out) and work/'s committed ones, in 1 tree
 # - ya-elab --out on the result cache (ya-elab/cache.sh; none with --cold); copies of 1 file in 2
 #   tasks share a cache entry when their transpiled text and imports are the same
-# - the verdict .mm0 (the task's .mm0 joined by mm0-rs) and our MMU as ya-elab/corpus/TASK.sha256
-#   pins them, the MMU as a run with no cache made it, so a run on the cache gives the same bytes; the
-#   .mm0's primitives those of hello/primitives.allow; mm0-rs (exit 0) and mm0-c (exit 0) accept our MMU
+# - the count of ya-elab as ya-elab/corpus/TASK.expect
+# - the verdict .mm0 (the task's .mm0 joined by ya-elab/mm0-join.scm, byte for byte as mm0-rs join)
+#   and our MMU as ya-elab/corpus/TASK.sha256 pins them, the MMU as a run with no cache made it, so
+#   a run on the cache gives the same bytes; the .mm0's primitives those of
+#   hello/primitives.allow; mm0-rs (exit 0) and mm0-c (exit 0) accept our MMU
 # - the run's cache entries published once these checks pass
-# - every statement equal to mm0-rs's own elaboration of the same tree
-# - negative controls: the last theorem of the headline file proved by the proof of the theorem
-#   before it, rejected by ya-elab; the last theorem of the joined .mm0 stated as the one before
-#   it, rejected by mm0-c against our MMB
+# - negative controls: the last theorem of the last file with 2 theorems (of the closure, or the
+#   headline first) proved by the proof of the theorem before it, rejected by ya-elab; the last
+#   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
+# - with --switch SHA, once when the task is switched: every statement equal, names and dummy
+#   order too, to mm0-rs's elaboration of the task's .mm1 tree at SHA, staged as tasks.txt says there
 # A line per task, then OK when all pass
-#   ya-elab/corpus/check.sh [--cold] [--update] [--all | TASK...]    the default: tasks.txt's fast lines;
-#     --update (with --cold) writes TASK.sha256 and TASK.expect from the run instead of checking them
+#   ya-elab/corpus/check.sh [--cold] [--update] [--switch SHA] [--all | TASK...]    the default:
+#     tasks.txt's fast lines; --update (with --cold) writes TASK.sha256 and TASK.expect from the run
+#     instead of checking them
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [[ -z ${IN_NIX_SHELL:-} ]]; then
@@ -37,15 +47,20 @@ time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 d=ya-elab/corpus
 CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
-all= update=
+all= update= switch=
 tasks=()
-for a in "$@"; do
-	case $a in
+while (($#)); do
+	case $1 in
 	--cold) CACHE= ;;
 	--update) update=1 ;;
 	--all) all=1 ;;
-	*) tasks+=("$a") ;;
+	--switch)
+		switch=${2:?--switch takes a commit}
+		shift
+		;;
+	*) tasks+=("$1") ;;
 	esac
+	shift
 done
 if [[ -n $update && -n $CACHE ]]; then
 	echo "--update pins the MMU of a run with no cache: give --cold too" >&2
@@ -79,24 +94,67 @@ judge() {
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 
-# The work/ copy all tasks stage in
+# The copy of work/'s tracked files all tasks read: transpiled ones stage in it
 mkdir -p "$s/tree"
 git ls-files -z work | tar --null -T - -cf - | tar -C "$s/tree" -xf -
 ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
 w=$s/tree/work
+# the committed libraries of work/, by path under work/, and their directories under work/; these
+# share 1 tree with ya-elab's core, mm0 and out
+declare -A tracked=()
+while read -r f; do tracked[${f#work/}]=1; done < <(git ls-files 'work/*.scm')
+mapfile -t committed < <(git ls-files 'work/*.scm' | cut -d/ -f2 | sort -u)
+for x in "${committed[@]}"; do
+	[[ $x != core && $x != mm0 && $x != out ]] || fail "work/$x: a directory of committed libraries named as ya-elab's"
+done
+
+# reach LIB: the committed library LIB (its name's words, or its path with no extension) and those
+# it imports, transitively, added to the paths of reached
+reach() {
+	local f=${1// //}.scm lib
+	[[ -n ${tracked[$f]:-} && -z ${reached[$f]:-} ]] || return 0
+	reached[$f]=1
+	while read -r lib; do reach "$lib"; done < <(grep -ohP '\(only \(\K[^()]+(?=\))' "$w/$f")
+}
 
 # field TASK N: field N of TASK's line
 field() { awk -v t="$1" -v n="$2" '$1 == t { print $n }' $d/tasks.txt; }
 
-# extern TREE: --extern arguments for every R0.2b, R0.2c or lib directory under TREE that is a copy
-# of work/'s R0.2b or R0.2c (base.py: the same files, importing the same files)
+# stage TASK WORK HOW OUT: TASK staged in WORK, a copy of work/, as HOW of tasks.txt says, a tree
+# of its own in OUT; prints the staged tree, exit status 1 when staging fails
+stage() {
+	local t=$1 w=$2 out=$4
+	case $3 in
+	none) out=$w ;;
+	snapshot) (cd "$w/$t" && python3 -I snapshot.py "$out" >/dev/null) || return 1 ;;
+	snapshot-r331) (cd "$w/$t" && python3 -I snapshot.py r331 "$out" >/dev/null) || return 1 ;;
+	stage) (cd "$w/$t" && python3 -I -B stage.py >/dev/null) && out=$w || return 1 ;;
+	stage-verify) (cd "$w/$t" && python3 -I -B stage.py --verify >/dev/null) && out=$w || return 1 ;;
+	stage-dir) (cd "$w/$t" && rm -rf stage && python3 -I -B stage.py stage >/dev/null) && out=$w || return 1 ;;
+	stage-out)
+		(cd "$w/$t" && python3 -I stage.py "$out" >/dev/null) || return 1
+		(cd "$w" && find "$t" \( -name wip -o -name snap -o -name build -o -name stage \) -prune -o -name '*.mm[01]' -print) |
+			while read -r f; do mkdir -p "$out/$(dirname "$f")" && cp "$w/$f" "$out/$f"; done
+		;;
+	*) return 1 ;;
+	esac
+	echo "$out"
+}
+
+# externs TREE [TASK]: --committed arguments for every R0.2b, R0.2c or lib directory under TREE
+# that is a copy of work/'s R0.2b or R0.2c, and for TREE's other directories of work/ with committed
+# libraries but TASK's that are copies of work/'s (base.py: .mm1 files, the same, importing the same)
 externs() {
-	local dir base
+	local dir base x
 	while read -r dir; do
 		base=R0.2b
 		[[ $(basename "$dir") != R0.2c ]] || base=R0.2c
-		! python3 -I -B $d/base.py "$dir" "work/$base" || printf -- '--extern\n%s\nbase %s\n' "$dir" "$base"
+		! python3 -I -B $d/base.py "$dir" "work/$base" || printf -- '--committed\n%s\n%s\n' "$dir" "$base"
 	done < <(find "$1" -type d \( -name R0.2b -o -name R0.2c -o -name lib \) | sort)
+	for x in "${committed[@]}"; do
+		[[ $x == R0.2[bc] || $x == "${2:-}" || ! -d $1/$x ]] || ! python3 -I -B $d/base.py "$1/$x" "work/$x" ||
+			printf -- '--committed\n%s\n%s\n' "$1/$x" "$x"
+	done
 }
 # control: a copy of R0.2c one level deeper, whose imports out of it name other files, is not the base
 mkdir -p "$s/control/x"
@@ -106,48 +164,51 @@ cp -r work/R0.2c "$s/control/x/lib"
 for t in "${tasks[@]}"; do
 	[[ -n $(field "$t" 1) ]] || fail "$t: not in $d/tasks.txt"
 	: >"$s/T.time"
-	tree=$w
-	stage=$(field "$t" 3)
-	case $stage in
-	none) ;;
-	snapshot) (cd "$w/$t" && python3 -I snapshot.py "$s/$t.tree" >/dev/null) && tree=$s/$t.tree ;;
-	snapshot-r331) (cd "$w/$t" && python3 -I snapshot.py r331 "$s/$t.tree" >/dev/null) && tree=$s/$t.tree ;;
-	stage) (cd "$w/$t" && python3 -I -B stage.py >/dev/null) ;;
-	stage-verify) (cd "$w/$t" && python3 -I -B stage.py --verify >/dev/null) ;;
-	stage-dir) (cd "$w/$t" && rm -rf stage && python3 -I -B stage.py stage >/dev/null) ;;
-	stage-out)
-		(cd "$w/$t" && python3 -I stage.py "$s/$t.tree" >/dev/null)
-		(cd "$w" && find "$t" \( -name wip -o -name snap -o -name build -o -name stage \) -prune -o -name '*.mm[01]' -print) |
-			while read -r f; do mkdir -p "$s/$t.tree/$(dirname "$f")" && cp "$w/$f" "$s/$t.tree/$f"; done
-		tree=$s/$t.tree
-		;;
-	*) fail "$t: unknown stage $stage" ;;
-	esac
-	root=$tree/$(field "$t" 4)
-	mm0=$tree/$(field "$t" 5)
+	head=$(field "$t" 4)
 	o=$s/$t
 	mkdir -p "$o"
-	ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$o/"
-	mapfile -t ext < <(externs "$tree")
+	declare -A reached=()
 	fallback=()
 	for kind in explicit frozen-proof; do
 		[[ ! -e $d/$t.$kind ]] || fallback+=(--$kind "$d/$t.$kind")
 	done
-	timed transpile "$transpile" --root "$root" --own "$tree" --out "$o/t" --name t "${ext[@]}" "${fallback[@]}" \
-		--report "$o/report.txt" --names "$o/names.txt" >"$o/transpile.log" 2>&1 || fail "$t: transpiler:" "$(tail -3 "$o/transpile.log")"
-	# the base: the R0.2b and R0.2c files it imports, transpiled from work/
-	mapfile -t roots < <(grep -rhoP '\(base \K(R0\.2[bc])( [^() ]+)+(?=\))' "$o/t" | sort -u | awk '{ printf "--root\nwork/%s/", $1; for (i = 2; i < NF; i++) printf "%s/", $i; printf "%s.mm1\n", $NF }')
-	if ((${#roots[@]})); then
-		"$transpile" "${roots[@]}" --own work --out "$o/base" --name base >"$o/base.log" 2>&1 || fail "$t: transpiler, the base:" "$(tail -3 "$o/base.log")"
+	if [[ -n $(git ls-files "work/$head.scm") ]]; then
+		mode=committed
+		mm0=$w/$(field "$t" 5)
+		lib=$head
+		reach "$head"
+		dirs=()
+	else
+		mode=transpiled
+		[[ -z $switch ]] || fail "$t: --switch: work/$head.scm is not committed"
+		tree=$(stage "$t" "$w" "$(field "$t" 3)" "$s/$t.tree") || fail "$t: staging $(field "$t" 3) failed"
+		root=$tree/$head.mm1
+		mm0=$tree/$(field "$t" 5)
+		mapfile -t ext < <(externs "$tree")
+		timed transpile "$transpile" --root "$root" --own "$tree" --out "$o/t" --name t "${ext[@]}" "${fallback[@]}" \
+			--report "$o/report.txt" --names "$o/names.txt" >"$o/transpile.log" 2>&1 || fail "$t: transpiler:" "$(tail -3 "$o/transpile.log")"
+		lib="t $head"
+		while read -r x; do reach "$x"; done < <(grep -rohP '\(only \(\K[^()]+(?=\))' "$o/t" | sort -u)
+		dirs=(t)
+		mapfile -t cands < <(awk '$1 == "file" { print "t/" substr($2, 1, length($2) - 4) ".scm" }' "$o/report.txt" | tac)
 	fi
-	rel=$(realpath --relative-to="$o" "$mm0")
-	lib=$(realpath --relative-to="$tree" "${root%.mm1}" | tr / ' ')
-	printf '(import (core file) (prefix (only (t %s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
-		"$lib" "$rel" >"$o/top.scm"
+	# 1 tree of libraries: ya-elab's, and the committed ones the task reaches, copied as cache.sh
+	# prepare rewrites the files of a tree
+	ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$o/"
+	if ((${#reached[@]})); then
+		(cd "$w" && printf '%s\0' "${!reached[@]}" | tar --null -T - -cf -) | tar -C "$o" -xf -
+		mapfile -t -O "${#dirs[@]}" dirs < <(printf '%s\n' "${!reached[@]}" | cut -d/ -f1 | sort -u)
+	fi
+	# committed: the last file with 2 theorems, the headline first, then the task's other files
+	[[ $mode == transpiled ]] ||
+		mapfile -t cands < <(echo "$head.scm" && (cd "$o" && find "${head%%/*}" -name '*.scm' ! -path "$head.scm" | sort -r))
+	rel=$(realpath -s --relative-to="$o" "$mm0")
+	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
+		"$(tr / ' ' <<<"$lib")" "$rel" >"$o/top.scm"
 	cp -r "$o" "$o.bad"
 	opts=()
 	if [[ -n $CACHE ]]; then
-		bash ya-elab/cache.sh prepare "$lisp" "$o" "$CACHE" "$o/new" t base >"$o/cache.out"
+		bash ya-elab/cache.sh prepare "$lisp" "$o" "$CACHE" "$o/new" "${dirs[@]}" >"$o/cache.out"
 		opts=(--cache "$o/new")
 	fi
 	code=0
@@ -155,7 +216,7 @@ for t in "${tasks[@]}"; do
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
 	summary=$(grep "theorems elaborated" "$o/elab.out" | sed "s|^$o/||")
 	# the verdict .mm0 and our MMU, pinned: the MMU as a run with no cache made it
-	(cd "$(dirname "$mm0")" && "$rs" join "$(basename "$mm0")" "$o/joined.mm0")
+	"$lisp" ya-elab/mm0-join.scm "$mm0" "$o/joined.mm0" || fail "$t: the .mm0 join failed"
 	[[ -z $update ]] || (cd "$o" && sha256sum joined.mm0 out.mmu) >"$d/$t.sha256"
 	(cd "$o" && sha256sum --quiet -c "$OLDPWD/$d/$t.sha256" 2>/dev/null) ||
 		fail "$t: the joined .mm0 or our MMU${CACHE:+ on the cache} differs from $d/$t.sha256: $(cd "$o" && sha256sum joined.mm0 out.mmu)"
@@ -166,16 +227,40 @@ for t in "${tasks[@]}"; do
 	judge "$o/out.mmu" "$o/joined.mm0" || code=$?
 	awk -v a="$t0" -v b="$EPOCHREALTIME" 'BEGIN { printf "verdict %.2f\n", b - a }' >>"$s/T.time"
 	((code == 0)) || fail "$t: verdict: judged $code" "$(cat "$o/out.rs.log" "$o/out.c.log" | tail -n 5)"
-	# the statements against mm0-rs's
-	timed mm0-rs "$rs" compile -q "$root" "$o/rs.mmu" >/dev/null
-	"$lisp" ya-elab/mmu-compare.scm "$o/out.mmu" "$o/rs.mmu" "$o/names.txt" >"$o/compare.txt" ||
-		fail "$t: statements differ from mm0-rs's:" "$(grep differs "$o/compare.txt" | head -5)"
+	# the statements against mm0-rs's: of the same tree, or of the .mm1 tree at --switch's commit
+	if [[ $mode == transpiled ]]; then
+		timed mm0-rs "$rs" compile -q "$root" "$o/rs.mmu" >/dev/null
+		"$lisp" ya-elab/mmu-compare.scm "$o/out.mmu" "$o/rs.mmu" "$o/names.txt" >"$o/compare.txt" ||
+			fail "$t: statements differ from mm0-rs's:" "$(grep differs "$o/compare.txt" | head -5)"
+	elif [[ -n $switch ]]; then
+		if [[ ! -d $s/old ]]; then
+			mkdir -p "$s/old"
+			git archive "$switch" work | tar -C "$s/old" -xf -
+			ln -s "$PWD/tools" "$PWD/third-party" "$s/old/"
+		fi
+		read -r _ _ how old _ <<<"$(git show "$switch:$d/tasks.txt" | awk -v t="$t" '$1 == t')"
+		[[ -n $how ]] || fail "$t: --switch: not in $d/tasks.txt at $switch"
+		tree=$(stage "$t" "$s/old/work" "$how" "$s/$t.old") || fail "$t: --switch: staging $how failed"
+		root=$tree/${old%.mm1}.mm1
+		mapfile -t ext < <(externs "$tree" "${head%%/*}")
+		"$transpile" --root "$root" --own "$tree" --out "$o/old" --name t "${ext[@]}" --names "$o/names.txt" >"$o/old.log" 2>&1 ||
+			fail "$t: --switch: transpiler:" "$(tail -3 "$o/old.log")"
+		timed mm0-rs "$rs" compile -q "$root" "$o/rs.mmu" >/dev/null
+		"$lisp" ya-elab/mmu-compare.scm "$o/out.mmu" "$o/rs.mmu" "$o/names.txt" >"$o/compare.txt" ||
+			fail "$t: --switch: statements differ from mm0-rs's at $switch:" "$(grep differs "$o/compare.txt" | head -5)"
+		grep -qP '^statements total ([1-9]\d*) of \1 equal as mm0-c compares, \1 with the same names and dummy order too$' "$o/compare.txt" ||
+			fail "$t: --switch: no statements, or names or dummy order differ from mm0-rs's at $switch:" "$(tail -1 "$o/compare.txt")"
+		# and the same declarations: ours, but sorts, are those compared
+		diff <(grep -oP '^\((local )?(term|def|axiom|theorem) \K\S+' "$o/out.mmu" | sort) <(awk '{ print $2 }' "$o/names.txt" | sort) >"$o/decls.diff" ||
+			fail "$t: --switch: declarations of ours (<) or only of mm0-rs's .mm1 tree at $switch (>):" "$(head -5 "$o/decls.diff")"
+		echo "$t: --switch $switch: $(tail -1 "$o/compare.txt")"
+	fi
 	# the counts, those of a run with no cache
 	{
-		cat "$o/report.txt"
+		[[ $mode == committed ]] || cat "$o/report.txt"
 		echo "$summary" | sed 's/; [0-9]* unification steps$//' |
 			perl -pe 's/: (\d+) theorems elaborated and replay-checked, (\d+) errors, (\d+) theorems from the cache/": " . ($1 + $3) . " theorems elaborated and replay-checked, $2 errors"/e'
-		grep '^statements ' "$o/compare.txt"
+		[[ $mode == committed ]] || grep '^statements ' "$o/compare.txt"
 	} >"$o/expect"
 	[[ -z $update ]] || cp "$o/expect" "$d/$t.expect"
 	diff -u "$d/$t.expect" "$o/expect" >&2 || fail "$t: counts differ from $d/$t.expect"
@@ -183,16 +268,14 @@ for t in "${tasks[@]}"; do
 	[[ -z $CACHE ]] || bash ya-elab/cache.sh publish "$lisp" "$o/new" "$CACHE"
 	# negative: the last theorem of a file proved by the theorem before it
 	bad=$o.bad
-	# the last file of the closure with 2 theorems
 	name=
-	for f in $(awk '$1 == "file" { print $2 }' "$o/report.txt" | tac); do
-		scm=t/${f%.mm1}.scm
+	for scm in "${cands[@]}"; do
 		! name=$(python3 -I -B $d/break.py proof "$bad/$scm" "$bad/$scm.new") || break
 	done
 	[[ -n $name ]] || fail "$t: negative proof: no file with 2 theorems"
 	mv "$bad/$scm.new" "$bad/$scm"
 	opts=()
-	[[ -z $CACHE ]] || { bash ya-elab/cache.sh prepare "$lisp" "$bad" "$CACHE" "$bad/new" t base >/dev/null && opts=(--cache "$bad/new"); }
+	[[ -z $CACHE ]] || { bash ya-elab/cache.sh prepare "$lisp" "$bad" "$CACHE" "$bad/new" "${dirs[@]}" >/dev/null && opts=(--cache "$bad/new"); }
 	code=0
 	"$lisp" "$bad/top.scm" check "${opts[@]}" >"$bad/elab.out" 2>&1 || code=$?
 	[[ $code == 1 ]] && grep -q "error\[\(unify\|sort\|dv\|goals\|unsolved\|arity\|unknown\|unknown-name\|replay\|fuel\|occurs\)\] in $name" "$bad/elab.out" ||
@@ -202,11 +285,10 @@ for t in "${tasks[@]}"; do
 	code=0
 	"$c" "$o/out.mmb" <"$o/bad.mm0" >"$o/bad.log" 2>&1 || code=$?
 	((code == 255)) || fail "$t: negative statement: mm0-c exit $code, not 255"
-	printf '%s: OK; %s; %s; transpile %s s, ya-elab %s s, verdict %s s, mm0-rs compile %s s\n' "$t" \
+	printf '%s: OK, %s; %s; %s; %s\n' "$t" "$mode" \
 		"$(grep -oE '[0-9]+ theorems elaborated|[0-9]+ theorems from the cache' "$o/elab.out" | paste -sd, | sed 's/,/, /')" \
 		"$(head -1 "$o/cache.out" 2>/dev/null || echo 'no cache')" \
-		"$(awk '$1 == "transpile" { print $2 }' "$s/T.time")" "$(awk '$1 == "ya-elab" { print $2 }' "$s/T.time")" \
-		"$(awk '$1 == "verdict" { print $2 }' "$s/T.time")" "$(awk '$1 == "mm0-rs" { print $2 }' "$s/T.time")"
+		"$(awk '{ sub("mm0-rs", "mm0-rs compile", $1); printf "%s%s %s s", n++ ? ", " : "", $1, $2 }' "$s/T.time")"
 	echo "$t: negative proof $name rejected by ya-elab ($(grep -o "error\[[a-z-]*\] in $name" "$bad/elab.out" | grep -v -m1 statement)), negative statement rejected by mm0-c (exit 255)"
 done
 echo "time: $((SECONDS - start)) s"

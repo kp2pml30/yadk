@@ -10,10 +10,13 @@ python3 snapshot.py "$b/work"
 shopt -s globstar nullglob
 libs=("$b"/work/R0.2b/**/*.mm{0,1}); ((${#libs[@]} > 0))
 shared=0
+# R2.3 is committed as .scm since its switch: its lib/ at its switch commit
+sw=$(<../R2.3/switch.sha)
+r23=$(git ls-tree -r --name-only "$sw" -- ../R2.3/lib)
 for src in "${libs[@]}"; do
   rel=${src#"$b/work/R0.2b/"}
   cmp "$src" "../R0.2b/$rel"
-  if [[ -f ../R2.3/lib/$rel ]]; then cmp "$src" "../R2.3/lib/$rel"; ((++shared)); fi
+  if grep -qxF "../R2.3/lib/$rel" <<<"$r23"; then cmp "$src" <(git show "$sw:./../R2.3/lib/$rel"); ((++shared)); fi
 done
 ((shared > 0))
 (cd "$b/work" && sha256sum --check --quiet manifest.sha256)

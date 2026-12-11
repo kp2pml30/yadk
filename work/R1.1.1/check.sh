@@ -16,13 +16,17 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 echo "Fresh output directory: $b"
 shopt -s globstar nullglob
-libs=(../R2.3/lib/**/*.mm{0,1})
-((${#libs[@]} > 0))
-for f in "${libs[@]}"; do cmp "$f" "../R0.2b/${f#../R2.3/lib/}"; done
-for f in ../R2.3/yair/*.mm{0,1}; do
+# R2.3 is committed as .scm since its switch: its .mm0 and .mm1 files at its switch commit
+sw=$(<../R2.3/switch.sha)
+listed=$(git ls-tree -r --name-only "$sw" -- ../R2.3/lib ../R2.3/yair)
+mapfile -t libs < <(grep '^\.\./R2\.3/lib/.*\.mm[01]$' <<<"$listed")
+mapfile -t yair < <(grep '^\.\./R2\.3/yair/.*\.mm[01]$' <<<"$listed")
+((${#libs[@]} > 0 && ${#yair[@]} > 0))
+for f in "${libs[@]}"; do cmp <(git show "$sw:./$f") "../R0.2b/${f#../R2.3/lib/}"; done
+for f in "${yair[@]}"; do
   case ${f##*/} in
-    base.mm*) cmp <(sed 's,\.\./lib/pairs,../../R0.2b/pairs,g' "$f") "yair/${f##*/}" ;;
-    *) cmp "$f" "yair/${f##*/}" ;;
+    base.mm*) cmp <(git show "$sw:./$f" | sed 's,\.\./lib/pairs,../../R0.2b/pairs,g') "yair/${f##*/}" ;;
+    *) cmp <(git show "$sw:./$f") "yair/${f##*/}" ;;
   esac
 done
 printf 'Matched %d shared library files; unchanged YAIR modulo imports\n' "${#libs[@]}"
