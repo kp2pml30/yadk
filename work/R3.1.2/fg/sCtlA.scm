@@ -24,7 +24,6 @@
 		(import-unit F R3.1.2/fg/lay:F)
 		(import-unit F R3.1.2/fg/rebuild:F)
 		(import-unit F R3.1.2/fe/valid:F)
-		(lisp-step F (tac-return (mm1-set-stack-limit 100000)))
 		# Projection of the `k`-th of `n` left-nested conjuncts
 		(define (fgc-pj k n) (if (= k n) (if (= n 1) 'Lid 'anr) (list 'Lsyl (fgc-pj k (- n 1)) 'anl)))
 		(define (fgc-aw l) (map (lambda (h) (list 'anwl h)) l))

@@ -13,7 +13,6 @@
 		(theorem F ferd_clSet ((w set) (H I X class)) #"fe_cl w H I X -> ir_isSet X"
 			(fresh '(!! eex h @ !! eex i @ !! eex x @ Lsyl iex anlr)))
 		# these walks recurse past the default 1024 Lisp frames
-		(lisp-step F (tac-return (mm1-set-stack-limit 100000)))
 		(theorem F pub fe_rBr0Blk ((P Cv SP FP CP U Bb N BS K SRC SP1 class) (c o w set))
 			#"fe_blk P Cv fe_S0 fe_tBr0 -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U -> pAdd Bb (ms mz) = CP -> ws_w64 Bb -> fe_cl w fe_hK Bb mz -> fe_cl w fe_hN Bb N -> ws_w64 N -> fe_cl w fe_hB Bb BS -> ws_w64 BS -> fe_cl w fe_hC2 Bb K -> fe_has P K fe_S0 -> pAdd SRC N = SP -> ws_w64 SRC -> pAdd BS N = SP1 -> ws_w64 SP1 -> fe_has P fe_aRet fe_S0 -> fe_has P fe_aCp fe_sCp -> (yRun (ir_den word_V P) c o <-> fe_go o (fe_cfgC fe_aCp SRC BS N SP1 FP Bb U K w))"
 			(mm1-proof

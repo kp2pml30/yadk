@@ -10,7 +10,6 @@
 		(define F (unit "R3.1.2/fg/run2a"))
 		(import-unit F R3.1.2/fg/defs:F)
 		# Block runs (as R3.1.1's `fe_r*`): every outcome of one block in `word_V`
-		(lisp-step F (tac-return (mm1-set-stack-limit 100000)))
 		# Modular add and sub with one wrap-around: the sum is the result, or the result plus `2^64`
 		(theorem F fgr_remOr ((T R class))
 			#"ws_w64 R -> (T = R \/ T = pAdd R word_mod64) -> paRem T word_mod64 R"

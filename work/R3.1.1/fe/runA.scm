@@ -26,9 +26,7 @@
 				(A5 (wff d4 d5)) (A6 (wff d5 d6)) (R (wff d6)))
 			#"E. d1 (A1 /\ E. d2 (A2 /\ E. d3 (A3 /\ E. d4 (A4 /\ E. d5 (A5 /\ E. d6 (A6 /\ R)))))) <-> E. d1 E. d2 E. d3 E. d4 E. d5 E. d6 (A1 /\ A2 /\ A3 /\ A4 /\ A5 /\ A6 /\ R)"
 			'(exeqi @ fera_st @ fera_st @ fera_st @ fera_st @ fera_st biid))
-		(lisp-step F (tac-return (mm1-set-stack-limit 100000)))
 		# The `fer-by` walks (`fera_rCallFit`) run close to the default 5 s, so a loaded machine times them out
-		(lisp-step F (tac-return (mm1-set-timeout 60000)))
 		# `n`-antecedent lemma `th` with its right side rewritten by `conv`
 		(define (fera-ap n k th) (if (< k 0) (list 'La1i th) (list 'Lmpd (fer-h k n) (fera-ap n (- k 1) th))))
 		(define (fera-conv n th conv) (fer-exps n (list 'bitrd (fera-ap n (- n 1) th) (list 'La1i conv))))

@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (R3.1.1 fe solve) fev-finish fev-hyp)
 		(prefix (only (R3.1.2 fe defs) F) R3.1.2/fe/defs:)
 		(only (R3.1.1 stage R2.2-zf.1b core cong) ws-cc ws-subst)
 		(only (R3.2.2 stage R2.3.2b yair sumValid) sv-arg sv-case sv-deref sv-eff sv-find sv-jmp sv-keff sv-kjmp sv-kop sv-lk sv-op))
@@ -61,12 +62,9 @@
 								(let* ((g (car %m12)) (gs (cdr %m12))) (tac-bind (tac-bind (tac-bind (mm1-get! g) (lambda (%v14) (tac-return (mm1-goal? %v14)))) (lambda (%v16) (if (mm1-truthy %v16) (tac-bind (mm1-goal-type g) (lambda (%v15) (fev-solve %v15))) (mm1-apply-variadic%m (mm1-efn mm1-set-goals) gs)))) (lambda (%_) (fev-auto)))))
 							(else (mm1-error "match: no arm matches" %m12)))))))
 		(define (fev-by pf)
-			(mm1-lazy
-				(mm1-focus
-					(tac-bind (tac-bind (mm1-refine pf) mm1-refine-value)
-						(lambda (%_)
-							(tac-bind (tac-bind (fev-auto) mm1-refine-value)
-								(lambda (%_) (tac-bind (mm1-ref! 0) (lambda (n) (tac-bind (tac-bind (tac-bind (mm1-get-mvars) (lambda (%v34) (mm1-map (mm1-efn (lambda (v) (mm1-lazy (tac-bind (tac-bind (tac-bind (mm1-get! n) (lambda (%v26) (tac-return (+ %v26 1)))) (lambda (%v27) (mm1-set! n %v27))) (lambda (%_) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-get! n) (lambda (%v28) (tac-return (mm1-string %v28)))) (lambda (%v29) (tac-return (string-append "aux" %v29)))) (lambda (%v30) (tac-return (string->symbol %v30)))) (lambda (%v32) (tac-return (mm1-dummy %v32 (let ((%m30 v)) (cond ((mm1-mvar? %m30) (let* ((s (mm1-mvar-sort %m30))) s)) (else (error "match: no arm matches" %m30)))))))) (lambda (%v33) (mm1-set! v %v33)))))))) %v34))) mm1-refine-value) (lambda (%_) (tac-return mm1-undef))))))))))))
+			(mm1-focus (tac-bind (mm1-refine pf) (lambda (_)
+				(tac-bind (fev-auto) (lambda (_)
+					(tac-bind (mm1-get-mvars) (lambda (vs) (fev-finish vs 1)))))))))
 		# De Bruijn index of a numeral literal
 		(define fev-idx
 			(let loop ((names '(cz ir_n1 ir_n2 ir_n3 ir_n4 ir_n5 ir_n6 ir_n7 ir_n8 ir_n9 ir_n10 ir_n11 ir_n12
@@ -92,16 +90,6 @@
 								(let* ((bis (car (cdr (cdr %m41)))) (val (car (cdr (cdr (cdr (cdr (cdr (cdr %m41))))))))) (tac-return (ws-subst val (map car bis) args))))
 							(#true (mm1-error (string-append "fev: cannot unfold " (mm1-string f))))
 							(else (mm1-error "match: no arm matches" %m41)))))))
-		# The hypothesis that the block at `v` exists
-		(define (fev-hyp v)
-			(mm1-lazy
-				(tac-bind (mm1-ref! mm1-undef)
-					(lambda (r)
-						(tac-bind
-							(tac-bind (mm1-local-ctx)
-								(lambda (%v50) (mm1-map (mm1-efn (lambda (h) (mm1-lazy (tac-bind (mm1-infer-type h) (lambda (%m48) (cond ((and (mm1-pair? %m48) (mm1-equal? (car %m48) 'wex) (mm1-pair? (cdr %m48)) (mm1-pair? (cdr (cdr %m48))) (mm1-pair? (car (cdr (cdr %m48)))) (mm1-equal? (car (car (cdr (cdr %m48)))) 'wcel) (mm1-pair? (cdr (car (cdr (cdr %m48))))) (mm1-pair? (car (cdr (car (cdr (cdr %m48)))))) (mm1-equal? (car (car (cdr (car (cdr (cdr %m48)))))) 'ir_block) (mm1-pair? (cdr (car (cdr (car (cdr (cdr %m48))))))) (mm1-pair? (cdr (cdr (car (cdr (cdr %m48)))))) (mm1-null? (cdr (cdr (cdr (car (cdr (cdr %m48))))))) (mm1-null? (cdr (cdr (cdr %m48))))) (let* ((w (car (cdr (car (cdr (car (cdr (cdr %m48))))))))) (if (mm1-equal? w v) (mm1-set! r h) (tac-return mm1-undef)))) (#true (tac-return mm1-undef)) (else (mm1-error "match: no arm matches" %m48)))))))) %v50)))
-							(lambda (%_)
-								(tac-bind (tac-bind (mm1-get! r) (lambda (%v51) (tac-return (mm1-def? %v51)))) (lambda (%v54) (if (mm1-truthy %v54) (mm1-get! r) (tac-bind (tac-bind (mm1-pp v) (lambda (%v52) (tac-return (string-append "fev-hyp: no block for " %v52)))) (lambda (%v53) (mm1-error %v53))))))))))))
 		(define (fev-ty f)
 			(mm1-lazy
 				(let ((%m58 f))
@@ -207,7 +195,6 @@
 								(let* ((b (car (cdr (cdr %m120))))) (tac-bind (fev-c b) (lambda (%v124) (fev-by %v124)))))
 							(else (mm1-error "match: no arm matches" %m120)))))))
 		# Setness of every continuation is reproved per step: the `call` template needs more than the default 5 s
-		(lisp-step F (tac-return (mm1-set-timeout 60000)))
 		(define (fev-nat n) (if (= n 0) 'pZeroNat (list 'pSuccNat (fev-nat (- n 1)))))
 		(define (fev-code n)
 			(list 'ax_mp '(ws_natSet pZeroNat)

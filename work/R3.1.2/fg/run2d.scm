@@ -20,7 +20,6 @@
 			(mm1-proof (fex-iset 'fe_tTrap)))
 		(theorem F fgr_bEntry ((M class)) #"ir_isSet (ws_if (ws_fits M) fe_tInvoke fe_tTrap)"
 			'(fev_ifS fex_bEntry fgr_bTrap))
-		(lisp-step F (tac-return (mm1-set-stack-limit 100000)))
 		# `fresh` with set dummies cycling through a pool: MMB allows 55 bound variables, the binders here are local
 		(define (fgr-pfresh pf)
 			(mm1-lazy
