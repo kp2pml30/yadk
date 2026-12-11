@@ -5,7 +5,7 @@
 # against M-hello.1's own images.mm0, joined by ya-elab/mm0-join.scm, and mm0-rs's conversion must
 # succeed too.
 # - M-hello.1's tree staged (hello/stage.sh) into a directory of this run; its R0.2b and R0.2c files
-#   are work/'s, the generated .mm1 files their generators' output
+#   are work/'s, the .mm1 files of the generators left their output
 # - the transpiler, built by the flake, transpiles the staged tree on work/'s committed R0.2b and
 #   R0.2c (--committed); its counts are those of hello/expect.txt
 # - mm0-rs's MMU export fails with an error, not a panic or a hang, on hello/repro
@@ -84,7 +84,7 @@ hello_ast='mz lit_data quote_helloLets quote_helloBody quote_helloExit'
 two_ast='mz quote_swapData quote_swapLets quote_swapBody quote_swapExit'
 
 # M-hello.1's tree, staged for this run: its R0.2b and R0.2c files are work/'s, whose committed
-# libraries are their source, and the generated .mm1 files are their generators' output
+# libraries are their source, and the .mm1 files of the generators left are their output
 bash ya-elab/hello/stage.sh "$stage" >/dev/null
 for f in $(cd "$stage" && find R0.2b R0.2c -name '*.mm1' | sort); do
 	cmp -s "$stage/$f" "work/$f" || fail "stage: $f is not work/$f"
@@ -95,28 +95,13 @@ cmp -s "$s/numbers.mm1" "$stage/R2.5.1/quote/numbers.mm1" || fail "stage: R2.5.1
 cp "$stage/R3.3.1/writer/image.mm1" "$s/image.mm1"
 (cd work/R3.3.1/writer && python3 -I -B gen_image.py "$s/image.mm1")
 cmp -s "$s/image.mm1" "$stage/R3.3.1/writer/image.mm1" || fail "stage: R3.3.1/writer/image.mm1 is not gen_image.py's output"
-gen work/R1.1.1 widths emit >"$s/widths.mm1"
-cmp -s "$s/widths.mm1" "$stage/R1.1.1/widths.mm1" || fail "stage: R1.1.1/widths.mm1 is not widths.py's output"
 # generators printing to stdout, run in their own directories
 for x in "R2.1.1/fixture/fixture.mm1 generate.py" "R2.4.1/host/ground.mm1 ground.py" "R1.2.1/literals/sample.mm1 emit.py"; do
 	read -r f py <<<"$x"
 	(cd "work/$(dirname "$f")" && python3 -I -B "$py") >"$s/gen.mm1"
 	cmp -s "$s/gen.mm1" "$stage/$f" || fail "stage: $f is not $py's output"
 done
-# tags.mm1 is staged with its imports rewritten by R2.3.2-hello's stage.py rule (canonical)
-gen work/R1.1.1 tags generate >"$s/tags.mm1"
-cmp -s <(grep -v '^import ' "$s/tags.mm1") <(grep -v '^import ' "$stage/R1.1.1/tags.mm1") || fail "stage: R1.1.1/tags.mm1 is not tags.py's output"
-python3 -I -B -c '
-import os, re, sys
-from importlib.util import module_from_spec, spec_from_file_location
-from pathlib import Path
-spec = spec_from_file_location("stage", "work/R2.3.2-hello/stage.py")
-stage = module_from_spec(spec)
-spec.loader.exec_module(stage)
-imports = lambda f, rule: [rule(stage.normalized(Path("R1.1.1") / i)) for i in re.findall(r"(?m)^import \"([^\"]+)\";", Path(f).read_text())]
-gen, staged = imports(sys.argv[1], stage.canonical), imports(sys.argv[2], lambda p: p)
-sys.exit(gen != staged or not gen)' "$s/tags.mm1" "$stage/R1.1.1/tags.mm1" || fail "stage: R1.1.1/tags.mm1 imports other files than tags.py's, as stage.py maps them"
-echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1, widths.mm1, fixture.mm1, ground.mm1, sample.mm1 and tags.mm1 (imports as stage.py maps them) their generators' output"
+echo "stage: $(find "$stage" -name '*.mm1' | wc -l) .mm1 files; R0.2b and R0.2c as in work/; numbers.mm1, image.mm1, fixture.mm1, ground.mm1 and sample.mm1 their generators' output"
 
 # The transpiled tree, with the committed counts, and the committed libraries it reaches: 1 tree of
 # libraries with ya-elab's, copied as cache.sh prepare rewrites the files of a tree
