@@ -8,7 +8,7 @@ Run from the repository root with `export RUST_MIN_STACK=67108864`. Report: `.lo
   - `python3 -B .local/work/R0.2c/check26.py > .local/work/R0.2c/check26.log 2>&1`
   - fix applied: `named` tactic for unassigned dummy metavariables; `-W` dropped (uniform guards)
 - `signature/all` — all 104 peano.mm0 defs translated (plus mm1-only defs, 158 total)
-- `transport/ring`, `transport/wordops` — `transport/audit-final.log` (accepted 182,323 / 189,132 B, basis identical)
+- `transport/ring` — frozen as `ring.scm`, the source; its generator, which read mm0-rs's proof export, is retired
 - `transport/blowup.tsv` — tree 1.89×, DAG 1.48× over 38 lemmas
 - `transport/closure.log` — `%` endpoint closure: 305 theorems, 11 transported
 - `word/guard-*` and `word/slim-*` — `word/guard-final.log`, `word/slim-final.log`; mul 763,894 B/op vs PA 335,733 (2.28×)
