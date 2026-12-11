@@ -328,9 +328,10 @@ for t in "${tasks[@]}"; do
 		if ((${#audit[@]})); then
 			script=$w/${audit[0]}
 			code=0
-			python3 -I -B "$script" "$o/out.mmb" >"$o/audit.log" 2>&1 || code=$?
-			((code == 0)) || fail "$t: audit ${audit[0]}: exit $code on our MMB" "$(tail -3 "$o/audit.log")"
-			for line in "${audit[@]:1}"; do
+			python3 -I -B "$script" "$o/out.mmb" >"$o/audit.log" 2>"$o/audit.err" || code=$?
+			((code == 0)) && grep -qF -- "${audit[1]}" "$o/audit.log" ||
+				fail "$t: audit ${audit[0]}: exit $code on our MMB, no '${audit[1]}' on its stdout" "$(tail -3 "$o/audit.err")"
+			for line in "${audit[@]:2}"; do
 				read -r cn cu cc <<<"$line"
 				edited "$cn" "$cu"
 				code=0
@@ -342,7 +343,7 @@ for t in "${tasks[@]}"; do
 				[[ $code == 1 ]] && grep -qF -- "$cc" "$ct/audit.err" ||
 					fail "$t: leak $cn: audit exit $code, no '$cc' on its stderr" "$(tail -3 "$ct/audit.err")"
 			done
-			controls+=", $((${#audit[@]} - 1)) leak controls rejected by ${audit[0]}, which accepts our MMB"
+			controls+=", $((${#audit[@]} - 2)) leak controls rejected by ${audit[0]}, which accepts our MMB"
 		fi
 	fi
 	printf '%s: OK, %s; %s; %s; %s\n' "$t" "$mode" \
