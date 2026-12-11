@@ -12,6 +12,7 @@ end the program.
 
    (export
       syscall
+      call-with-cleanup run-with-cleanups
       syscall-intern
       syscall-error
       error
@@ -28,6 +29,22 @@ end the program.
 
       (define (syscall op a b)
          (call/cc (λ (resume) (sys resume op a b))))
+
+      # Only the runtime registers cleanups; they do not yield or fail.
+      (define (call-with-cleanup thunk cleanup) (syscall 9 thunk cleanup))
+
+      (define (run-with-cleanups next frames)
+         (lets ((op a b c (run next)))
+            (cond
+               ((eq? op 9) (run-with-cleanups b (cons (cons a c) frames)))
+               ((and (eq? op 2) (pair? frames))
+                  ((cdr (car frames)))
+                  (run-with-cleanups (λ () ((car (car frames)) a)) (cdr frames)))
+               ((or (eq? op syscall-error) (eq? op 3))
+                  (let unwind ((fs frames))
+                     (if (pair? fs) (begin ((cdr (car fs))) (unwind (cdr fs)))))
+                  (values op a b c #n))
+               (else (values op a b c frames)))))
 
       (define (error message . irritants)
          (syscall syscall-error message irritants))

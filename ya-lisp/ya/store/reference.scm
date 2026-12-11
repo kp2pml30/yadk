@@ -290,5 +290,5 @@ old value.
 
 		(define reference-store
 			(make-store
-				new mkapp (mkleaf lvar "store-lvar") (mkleaf formal "store-formal") view deref instance
+				new (λ (f) (f (new))) mkapp (mkleaf lvar "store-lvar") (mkleaf formal "store-formal") view deref instance
 				resolve define-head rank-head fresh unify checkpoint rollback commit set-fuel stats))))

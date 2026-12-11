@@ -25,7 +25,7 @@ struct store {
 };
 
 struct store_data {
-   struct store *owner;
+   struct store *owner, *initial;
    Node *nodes;      /* nodes[1..nn] */
    Id *args;         /* the arguments of APP nodes */
    Id *table;        /* hash table of nodes, open addressing, 0 is free */

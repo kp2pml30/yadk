@@ -61,7 +61,7 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 
 	(export
 		make-store store?
-		store-new store-app store-lvar store-formal store-view store-deref store-instance
+		store-new store-with store-app store-lvar store-formal store-view store-deref store-instance
 		store-resolve store-define store-rank store-fresh store-unify store-checkpoint store-rollback
 		store-commit store-set-fuel store-stats
 		store-free c-store)
@@ -72,15 +72,16 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 		(owl list-extra)
 		(rename (owl declared) (declared fn))
 		(owl math)
-		(only (owl syscall) error))
+		(only (owl syscall) error call-with-cleanup))
 
 	(begin
 
 		(define-record-type store
-			(make-store new app lvar formal view deref instance resolve def rank fresh unify
+			(make-store new with app lvar formal view deref instance resolve def rank fresh unify
 				checkpoint rollback commit set-fuel stats)
 			store?
 			(new store-new)
+			(with store-with)
 			(app store-app)
 			(lvar store-lvar)
 			(formal store-formal)
@@ -111,13 +112,15 @@ definition, as in mm0-rs; a caller that wants more unfolds itself.
 		(define store-free (fn 'store-free))
 
 		(define c-store
-			(lets ((app (fn 'store-app)) (lvar (fn 'store-lvar)) (formal (fn 'store-formal))
+			(lets ((new (fn 'store-new)) (app (fn 'store-app)) (lvar (fn 'store-lvar)) (formal (fn 'store-formal))
 						(view (fn 'store-view)) (instance (fn 'store-instance)) (resolve (fn 'store-resolve))
 						(fresh (fn 'store-fresh)) (unify (fn 'store-unify)) (checkpoint (fn 'store-checkpoint))
 						(set-fuel (fn 'store-set-fuel)) (stats (fn 'store-stats)))
 				(define (split r) (values (car r) (cdr r)))
 				(make-store
-					(fn 'store-new)
+					new
+					(λ (f) (let ((st (new)))
+						(call-with-cleanup (λ () (f st)) (λ () (ext "store-end-scope" (car st) #f #f)))))
 					(λ (st head args) (split (app st head args)))
 					(λ (st i) (split (lvar st i)))
 					(λ (st i) (split (formal st i)))

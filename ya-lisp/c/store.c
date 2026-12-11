@@ -401,13 +401,16 @@ static int unify(struct store_data *s, word st, Id a, Id b, Id *cx, Id *cy) {
 static word f_new(const word *a) {
    (void)a;
    struct store_data *s = calloc(1, sizeof *s);
-   if (!s)
-      return ext_fail("out of memory", IFALSE);
+   if (!s) {
+      fputs("error: out of memory\n", stderr);
+      exit(1);
+   }
    if (!next_epoch(s)) {
       free(s);
       return 0;
    }
    attach(s);
+   s->initial = s->owner;
    rehash(s);
    s->fuel = START_FUEL;
    return next(s);
@@ -651,6 +654,18 @@ static word f_free(const word *a) {
    return ITRUE;
 }
 
+/* Scope cleanup uses the initial identity, even after serial rollover or explicit free. */
+static word f_end_scope(const word *a) {
+   struct store *initial = (struct store *)ud_payload(a[0]);
+   for (struct store *p = cur_vm->stores; p; p = p->next)
+      if (p->data && p->data->initial == initial) {
+         free_data(p->data);
+         p->data = NULL;
+         break;
+      }
+   return ITRUE;
+}
+
 void stores_free(struct vm *v) {
    while (v->stores) {
       struct store *p = v->stores;
@@ -703,6 +718,7 @@ const struct ext exts[] = {
    { "image-encode", 1, { K_ANY }, 0, image_encode, image_encode_room },
    { "image-symbols", 1, { K_ANY }, 0, image_symbols, image_symbols_room },
    { "store-free", 1, { K_STATE }, 0, f_free },
+   { "store-end-scope", 1, { K_UD + TAG_STORE }, 0, f_end_scope },
 };
 
 const uint nexts = sizeof exts / sizeof *exts;
