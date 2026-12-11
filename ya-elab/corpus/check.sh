@@ -14,7 +14,7 @@
 # - every statement equal to mm0-rs's own elaboration of the same tree
 # A committed task, and every task:
 # - the libraries: ya-elab's (core, mm0, out) and work/'s committed ones, in 1 tree
-# - ya-elab --out on the result cache (ya-elab/cache.sh; none with --cold); copies of 1 file in 2
+# - ya-elab --out on the result cache (none with --cold); copies of 1 file in 2
 #   tasks share a cache entry when their transpiled text and imports are the same
 # - the count of ya-elab as ya-elab/corpus/TASK.expect
 # - the verdict .mm0 (the task's .mm0 joined by ya-elab/mm0-join.scm, byte for byte as mm0-rs join)
@@ -180,7 +180,7 @@ edited() {
 	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "work/%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$2")" "$2" >"$ct/top.scm"
 	opts=()
-	[[ -z $CACHE ]] || { bash ya-elab/cache.sh prepare "$lisp" "$ct" "$CACHE" "$ct/new" "${dirs[@]}" >/dev/null && opts=(--cache "$ct/new"); }
+	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
 }
 
 # control: a copy of R0.2c one level deeper, whose imports out of it name other files, is not the base
@@ -223,8 +223,7 @@ for t in "${tasks[@]}"; do
 		dirs=(t)
 		mapfile -t cands < <(awk '$1 == "file" { print "t/" substr($2, 1, length($2) - 4) ".scm" }' "$o/report.txt" | tac)
 	fi
-	# 1 tree of libraries: ya-elab's, and the committed ones the task reaches, copied as cache.sh
-	# prepare rewrites the files of a tree
+	# The committed libraries also supply the negative source controls
 	ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$o/"
 	bash ya-elab/libraries.sh "$w" "$o" "${libs[@]}" >"$s/T.dirs" || fail "$t: the committed libraries it reaches"
 	mapfile -t -O "${#dirs[@]}" dirs <"$s/T.dirs"
@@ -241,10 +240,7 @@ for t in "${tasks[@]}"; do
 	cp -r "$o" "$o.bad"
 	[[ ! -e $d/$t.controls ]] || cp -r "$o" "$o.ctl"
 	opts=()
-	if [[ -n $CACHE ]]; then
-		bash ya-elab/cache.sh prepare "$lisp" "$o" "$CACHE" "$o/new" "${dirs[@]}" >"$o/cache.out"
-		opts=(--cache "$o/new")
-	fi
+	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
 	code=0
 	timed ya-elab "$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/elab.out" 2>&1 || code=$?
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
@@ -298,8 +294,6 @@ for t in "${tasks[@]}"; do
 	} >"$o/expect"
 	[[ -z $update ]] || cp "$o/expect" "$d/$t.expect"
 	diff -u "$d/$t.expect" "$o/expect" >&2 || fail "$t: counts differ from $d/$t.expect"
-	# the entries this run wrote, once the verdict and the checks passed
-	[[ -z $CACHE ]] || bash ya-elab/cache.sh publish "$lisp" "$o/new" "$CACHE"
 	# negative: the last theorem of a file proved by the theorem before it
 	bad=$o.bad
 	name=
@@ -309,7 +303,7 @@ for t in "${tasks[@]}"; do
 	[[ -n $name ]] || fail "$t: negative proof: no file with 2 theorems"
 	mv "$bad/$scm.new" "$bad/$scm"
 	opts=()
-	[[ -z $CACHE ]] || { bash ya-elab/cache.sh prepare "$lisp" "$bad" "$CACHE" "$bad/new" "${dirs[@]}" >/dev/null && opts=(--cache "$bad/new"); }
+	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
 	code=0
 	"$lisp" "$bad/top.scm" check "${opts[@]}" >"$bad/elab.out" 2>&1 || code=$?
 	[[ $code == 1 ]] && grep -q "error\[\(unify\|sort\|dv\|goals\|unsolved\|arity\|unknown\|unknown-name\|replay\|fuel\|occurs\)\] in $name" "$bad/elab.out" ||
@@ -376,7 +370,7 @@ for t in "${tasks[@]}"; do
 	fi
 	printf '%s: OK, %s; %s; %s; %s\n' "$t" "$mode" \
 		"$(grep -oE '[0-9]+ theorems elaborated|[0-9]+ theorems from the cache' "$o/elab.out" | paste -sd, | sed 's/,/, /')" \
-		"$(head -1 "$o/cache.out" 2>/dev/null || echo 'no cache')" \
+		"$(grep '^cache:' "$o/elab.out" || echo 'no cache')" \
 		"$(awk '{ sub("mm0-rs", "mm0-rs compile", $1); printf "%s%s %s s", n++ ? ", " : "", $1, $2 }' "$s/T.time")"
 	echo "$t: negative proof $name rejected by ya-elab ($(grep -o "error\[[a-z-]*\] in $name" "$bad/elab.out" | grep -v -m1 statement)), negative statement rejected by mm0-c (exit 255)$controls"
 done

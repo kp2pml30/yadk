@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The committed libraries (work/'s tracked .scm files) that the libraries LIB reach through their
 # imports, LIB included, copied from WORK (work/ or a copy of it) into OUT at their paths under
-# work/; prints their top directories, those the gates give cache.sh prepare. A LIB given with
+# work/; prints their top directories. A LIB given with
 # --root must be committed; another LIB (an import, as a gate collects them) names a committed
 # library when its first word is a directory of committed libraries, and then it must be one.
 # An existing .scm under work/ that is not tracked, or a tracked one missing from WORK, is an error

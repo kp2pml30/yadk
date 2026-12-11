@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ELAB = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location('prove_tree', ELAB / 'prove-tree.py')
+SPEC = importlib.util.spec_from_file_location('prove_tree', ELAB / 'prove-input.py')
 prove_tree = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(prove_tree)
 
@@ -29,7 +29,7 @@ class StagingTest(unittest.TestCase):
 
 	def stage(self):
 		with contextlib.redirect_stdout(io.StringIO()):
-			prove_tree.stage(self.proof, self.model, self.tmp, ELAB)
+			return prove_tree.resolve(self.proof, self.model, self.tmp, ELAB)
 
 	def test_import_sets(self):
 		self.proof.write_text(
@@ -40,11 +40,14 @@ class StagingTest(unittest.TestCase):
 			'(define-library (app a) (import (app\n b)) (export f))\n'
 		)
 		(self.work / 'app/b.scm').write_text('(define-library (app b) (export g))\n')
-		self.stage()
-		for name in ('a', 'b'):
-			file = self.root / 'app' / f'{name}.scm'
-			self.assertTrue(file.is_file())
-			self.assertFalse(file.is_symlink())
+		entry, base, roots = self.stage()
+		self.assertEqual(
+			(entry, base, roots), (self.proof, self.source, [self.source, self.work])
+		)
+		self.assertFalse(self.tmp.exists())
+		(self.source / 'app').mkdir()
+		with self.assertRaisesRegex(ValueError, 'collision'):
+			self.stage()
 
 	def test_namespace_collision(self):
 		for base in (self.work, self.source):
@@ -71,6 +74,7 @@ class StagingTest(unittest.TestCase):
 		)
 		with self.assertRaisesRegex(ValueError, 'local.scm.*not tracked'):
 			self.stage()
+		self.tmp.mkdir()
 		check = subprocess.run(
 			['bash', ELAB / 'libraries.sh', self.work, self.tmp, '--root', 'R1.1.1/model'],
 			capture_output=True,
@@ -86,8 +90,8 @@ class StagingTest(unittest.TestCase):
 			'(define-library (core local) (export f))\n'
 		)
 		self.proof.write_text('(import (core local))\n')
-		self.stage()
-		self.assertFalse((self.root / 'core/local.scm').exists())
+		with self.assertRaisesRegex(ValueError, 'not a runtime library'):
+			self.stage()
 
 
 if __name__ == '__main__':
