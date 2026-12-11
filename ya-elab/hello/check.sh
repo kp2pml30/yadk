@@ -6,7 +6,7 @@
 # - the libraries: ya-elab's and the committed ones images reaches, in 1 tree
 # - mm0-rs's MMU export fails with an error, not a panic or a hang, on hello/repro
 # - the generator and the elaboration of the whole closure: hello-images.scm --out, on the result
-#   cache (ya-elab/cache.sh; none with --cold), the MMU pinned in hello/mmu.sha256 either way; the
+#   cache (none with --cold), the MMU pinned in hello/mmu.sha256 either way; the
 #   count of ya-elab as hello/expect.txt
 # - the primitives of the joined images.mm0: those of hello/primitives.allow (set.mm0 without ax_ac)
 # - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined images.mm0
@@ -85,12 +85,11 @@ num() { if (($1 == 0)); then printf mz; else printf '(Tb%d %s)' $(($1 % 2)) "$(n
 hello_ast='mz lit_data quote_helloLets quote_helloBody quote_helloExit'
 two_ast='mz quote_swapData quote_swapLets quote_swapBody quote_swapExit'
 
-# The libraries: ya-elab's and the committed ones images reaches, copied as cache.sh prepare
-# rewrites the files of a tree; work/ is the copy of its tracked files that holds the .mm0 files
+# Run against the tracked proof and model files
 mkdir -p "$s/main" "$s/tree"
 git ls-files -z work | tar --null -T - -cf - | tar -C "$s/tree" -xf -
 ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$s/main/"
-ln -s "$s/tree/work" "$s/main/work"
+ln -s "$s/tree/work" "$s/work"
 cp ya-elab/hello-images.scm "$s/main/"
 bash ya-elab/libraries.sh "$s/tree/work" "$s/main" --root "M-hello.1 compose images" >"$s/dirs" ||
 	fail "the committed libraries images reaches"
@@ -104,26 +103,21 @@ timeout 60 "${rs[@]}" compile -q ya-elab/hello/repro/root.mm1 "$s/repro.mmu" >"$
 	fail "repro: mm0-rs exit $code, not the export error" "$(tail -3 "$s/repro.log")"
 echo "repro: mm0-rs refuses the MMU export of a mismatched unfolding: exit 1, no panic or hang"
 
-# images ARG ...: hello-images.scm run on a copy of the tree, timed as $TL when it is set,
-# prepared for the result cache unless $CACHE is empty
-runs=0
 images() {
-	local pre=() d=$s/run$((++runs)) code=0 opts=()
+	local pre=() opts=()
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
-	cp -a "$s/main" "$d"
-	if [[ -n $CACHE ]]; then
-		bash ya-elab/cache.sh prepare "$lisp" "$d" "$CACHE" "$d/new" "${dirs[@]}" -- "$@" >"$d/cache.out"
-		opts=(--cache "$d/new")
-	fi
-	(cd "$d" && "${pre[@]}" "$lisp" hello-images.scm check "${opts[@]}" "$@") || code=$?
-	return $code
+	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
+	(cd "$s/main" && "${pre[@]}" "$lisp" hello-images.scm check "${opts[@]}" "$@")
 }
 
 # The generator and the elaboration of the whole closure
 TL="ya-elab: the closure, the generator and its theorems, hello-images.scm --out${CACHE:+ on the cache}" images --out "$s/images.mmu" >"$s/images.out" ||
 	fail "hello-images.scm:" "$(tail -5 "$s/images.out")"
 grep "theorems elaborated" "$s/images.out" | cut -c1-200
-[[ -z $CACHE ]] || cat "$s/run1/cache.out"
+if [[ -n $CACHE ]]; then
+	grep '^cache:' "$s/images.out"
+	images --out "$s/warm.mmu" >"$s/warm.out" && cmp "$s/images.mmu" "$s/warm.mmu" || fail 'warm MMU differs'
+fi
 # the counts of a run with no cache: theorems from the cache count as elaborated
 summary=$(grep "theorems elaborated" "$s/images.out" |
 	perl -pe 's/: (\d+) theorems elaborated and replay-checked, (\d+) errors, (\d+) theorems from the cache/": " . ($1 + $3) . " theorems elaborated and replay-checked, $2 errors"/e')
@@ -153,8 +147,6 @@ echo "audit control: a .mm0 redefining wa is rejected by the audit"
 code=0
 judge "$s/images.mmu" "$s/joined.mm0" || code=$?
 ((code == 0)) || fail "images: judged $code" "$(tail -5 "$s/images.rs.log" "$s/images.c.log")"
-# the entries of the main run, once its MMU passed the verdict
-[[ -z $CACHE ]] || bash ya-elab/cache.sh publish "$lisp" "$s/run1/new" "$CACHE"
 echo "images: mm0-rs converts our MMU (exit 0), mm0-c accepts it against the joined images.mm0 (exit 0)"
 
 # The octets read back, compared and run
