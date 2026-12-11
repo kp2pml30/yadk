@@ -100,15 +100,18 @@ git ls-files -z work | tar --null -T - -cf - | tar -C "$s/tree" -xf -
 ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
 w=$s/tree/work
 ln -s "$PWD/work" "$s/work"
-# the directories of work/ with committed libraries
+# the committed libraries of work/, by path under work/, and their directories under work/
+declare -A tracked=()
+while read -r f; do tracked[${f#work/}]=1; done < <(git ls-files 'work/*.scm')
 mapfile -t committed < <(git ls-files 'work/*.scm' | cut -d/ -f2 | sort -u)
 
-is_committed() {
-	local x
-	for x in "${committed[@]}"; do
-		[[ $x != "$1" ]] || return 0
-	done
-	return 1
+# reach LIB: the committed library LIB (its name's words, or its path with no extension) and those
+# it imports, transitively, added to the paths of reached
+reach() {
+	local f=${1// //}.scm lib
+	[[ -n ${tracked[$f]:-} && -z ${reached[$f]:-} ]] || return 0
+	reached[$f]=1
+	while read -r lib; do reach "$lib"; done < <(grep -ohP '\(only \(\K[^()]+(?=\))' "work/$f")
 }
 
 # field TASK N: field N of TASK's line
@@ -160,10 +163,7 @@ for t in "${tasks[@]}"; do
 	head=$(field "$t" 4)
 	o=$s/$t
 	mkdir -p "$o"
-	# 1 tree of libraries: cache.sh prepare rewrites the files of a tree, so committed ones are copied
-	ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$o/"
-	git ls-files -z 'work/*.scm' | tar --null -T - -cf - | tar -C "$o" --strip-components=1 -xf -
-	dirs=("${committed[@]}")
+	declare -A reached=()
 	fallback=()
 	for kind in explicit frozen-proof; do
 		[[ ! -e $d/$t.$kind ]] || fallback+=(--$kind "$d/$t.$kind")
@@ -172,8 +172,8 @@ for t in "${tasks[@]}"; do
 		mode=committed
 		mm0=$s/work/$(field "$t" 5)
 		lib=$head
-		# the last file with 2 theorems: the headline, then the task's other files
-		mapfile -t cands < <(echo "$head.scm" && (cd "$o" && find "${head%%/*}" -name '*.scm' ! -path "$head.scm" | sort -r))
+		reach "$head"
+		dirs=()
 	else
 		mode=transpiled
 		[[ -z $switch ]] || fail "$t: --switch: work/$head.scm is not committed"
@@ -184,9 +184,20 @@ for t in "${tasks[@]}"; do
 		timed transpile "$transpile" --root "$root" --own "$tree" --out "$o/t" --name t "${ext[@]}" "${fallback[@]}" \
 			--report "$o/report.txt" --names "$o/names.txt" >"$o/transpile.log" 2>&1 || fail "$t: transpiler:" "$(tail -3 "$o/transpile.log")"
 		lib="t $head"
-		dirs+=(t)
+		while read -r x; do reach "$x"; done < <(grep -rohP '\(only \(\K[^()]+(?=\))' "$o/t" | sort -u)
+		dirs=(t)
 		mapfile -t cands < <(awk '$1 == "file" { print "t/" substr($2, 1, length($2) - 4) ".scm" }' "$o/report.txt" | tac)
 	fi
+	# 1 tree of libraries: ya-elab's, and the committed ones the task reaches, copied as cache.sh
+	# prepare rewrites the files of a tree
+	ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$o/"
+	if ((${#reached[@]})); then
+		(cd work && printf '%s\0' "${!reached[@]}" | tar --null -T - -cf -) | tar -C "$o" -xf -
+		mapfile -t -O "${#dirs[@]}" dirs < <(printf '%s\n' "${!reached[@]}" | cut -d/ -f1 | sort -u)
+	fi
+	# committed: the last file with 2 theorems, the headline first, then the task's other files
+	[[ $mode == transpiled ]] ||
+		mapfile -t cands < <(echo "$head.scm" && (cd "$o" && find "${head%%/*}" -name '*.scm' ! -path "$head.scm" | sort -r))
 	rel=$(realpath -s --relative-to="$o" "$mm0")
 	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$lib")" "$rel" >"$o/top.scm"
