@@ -31,30 +31,22 @@
 # - with --switch SHA, once when the task is switched: every statement equal, names and dummy
 #   order too, to mm0-rs's elaboration of the task's .mm1 tree at SHA, staged as tasks.txt says there
 # A line per task, then OK when all pass
-#   ya-elab/corpus/check.sh [--cold] [--update] [--switch SHA] [--all | TASK...]    the default:
-#     tasks.txt's fast lines; --update (with --cold) writes TASK.sha256 and TASK.expect from the run
-#     instead of checking them
+#   ya-elab/corpus/check.sh [--test] [--cold] [--all | TASK...]    default: tasks.txt's fast lines
+#   Without --test only prove the headline. With --test, run the checks above; --update --cold and
+#   --switch SHA are test-only options
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-if [[ -z ${IN_NIX_SHELL:-} ]]; then
-	exec nix develop -c bash ya-elab/corpus/check.sh "$@"
-fi
-
-[[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
-bash tools/pins.sh
-lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
-transpile=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
-rs=$(readlink -e tools/bin/mm0-rs)
-c=$(readlink -e tools/bin/mm0-c)
-time=${TIME:-/run/current-system/sw/bin/time}
-export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
+source ya-elab/proof-gate.sh
+args=("$@")
+proof_options "$@"
+set -- "${rest[@]}"
 d=ya-elab/corpus
 CACHE=${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}
 all= update= switch=
 tasks=()
+((${#cold[@]} == 0)) || CACHE=
 while (($#)); do
 	case $1 in
-	--cold) CACHE= ;;
 	--update) update=1 ;;
 	--all) all=1 ;;
 	--switch)
@@ -72,6 +64,29 @@ fi
 if ((${#tasks[@]} == 0)); then
 	mapfile -t tasks < <(awk -v all="$all" '!/^#/ && NF && (all || $2 == "fast") { print $1 }' $d/tasks.txt)
 fi
+field() { awk -v t="$1" -v n="$2" '$1 == t { print $n }' "$d/tasks.txt"; }
+staged=$test_mode
+for t in "${tasks[@]}"; do
+	head=$(field "$t" 4)
+	[[ -n $head ]] || { echo "$t: not in $d/tasks.txt" >&2; exit 2; }
+	git ls-files --error-unmatch "work/$head.scm" &>/dev/null || staged=1
+done
+if [[ -n $staged ]]; then
+	[[ -n ${IN_NIX_SHELL:-} ]] || exec nix develop -c bash ya-elab/corpus/check.sh "${args[@]}"
+	[[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
+	transpile=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
+fi
+if [[ -n $test_mode ]]; then
+	bash tools/pins.sh
+	lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
+	rs=$(readlink -e tools/bin/mm0-rs)
+	c=$(readlink -e tools/bin/mm0-c)
+else
+	[[ -z $switch && -z $update ]] || { echo '--switch and --update require --test' >&2; exit 2; }
+	prove=$(proof_command)
+fi
+time=${TIME:-/run/current-system/sw/bin/time}
+export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 start=$SECONDS
@@ -98,16 +113,13 @@ judge() {
 }
 
 # The copy of work/'s tracked files all tasks read: transpiled ones stage in it
-mkdir -p "$s/tree"
-git ls-files -z work | tar --null -T - -cf - | tar -C "$s/tree" -xf -
-ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
-w=$s/tree/work
-# the directories of work/ with committed libraries; these share 1 tree with ya-elab's core, mm0
-# and out and the gate's own files (libraries.sh refuses names that collide)
-mapfile -t committed < <(git ls-files 'work/*/*.scm' | cut -d/ -f2 | sort -u)
-
-# field TASK N: field N of TASK's line
-field() { awk -v t="$1" -v n="$2" '$1 == t { print $n }' $d/tasks.txt; }
+if [[ -n $staged ]]; then
+	mkdir -p "$s/tree"
+	git ls-files -z work | tar --null -T - -cf - | tar -C "$s/tree" -xf -
+	ln -s "$PWD/tools" "$PWD/third-party" "$s/tree/"
+	w=$s/tree/work
+	mapfile -t committed < <(git ls-files 'work/*/*.scm' | cut -d/ -f2 | sort -u)
+fi
 
 # stage TASK WORK HOW OUT: TASK staged in WORK, a copy of work/, as HOW of tasks.txt says, a tree
 # of its own in OUT; prints the staged tree, exit status 1 when staging fails
@@ -171,14 +183,19 @@ edited() {
 }
 
 # control: a copy of R0.2c one level deeper, whose imports out of it name other files, is not the base
-mkdir -p "$s/control/x"
-cp -r work/R0.2c "$s/control/x/lib"
-! python3 -I -B $d/base.py "$s/control/x/lib" work/R0.2c || fail "base.py: a copy of R0.2c importing other files is the base"
+if [[ -n $test_mode ]]; then
+	mkdir -p "$s/control/x"
+	cp -r work/R0.2c "$s/control/x/lib"
+	! python3 -I -B $d/base.py "$s/control/x/lib" work/R0.2c || fail "base.py: a copy of R0.2c importing other files is the base"
+fi
 
 for t in "${tasks[@]}"; do
-	[[ -n $(field "$t" 1) ]] || fail "$t: not in $d/tasks.txt"
-	: >"$s/T.time"
 	head=$(field "$t" 4)
+	if [[ -z $test_mode ]] && git ls-files --error-unmatch "work/$head.scm" &>/dev/null; then
+		"$prove" "work/$head.scm" "work/$(field "$t" 5)" --allow ya-elab/hello/primitives.allow "${cold[@]}"
+		continue
+	fi
+	: >"$s/T.time"
 	o=$s/$t
 	mkdir -p "$o"
 	fallback=()
@@ -216,6 +233,10 @@ for t in "${tasks[@]}"; do
 	rel=$(realpath -s --relative-to="$o" "$mm0")
 	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$lib")" "$rel" >"$o/top.scm"
+	if [[ -z $test_mode ]]; then
+		"$prove" "$o/top.scm" "$mm0" --allow ya-elab/hello/primitives.allow "${cold[@]}"
+		continue
+	fi
 	cp -r "$o" "$o.bad"
 	[[ ! -e $d/$t.controls ]] || cp -r "$o" "$o.ctl"
 	opts=()
