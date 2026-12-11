@@ -179,7 +179,7 @@
 		# irSem's lemma table with state_at and wW, and the provers on it, from here on and for importers
 		(define ad-tab
 			(sem-lemma (sem-lemma sem-tab 'state_at 'state_atCongG 'state_atCongH 'state_atCongM) 'wW mm1-undef mm1-undef 'wWCong))
-		(define-values (ad-sem-cong ad-sem-ccong ad-sem-cong1) (sem-with ad-tab))
+		(define-values (ad-sem-cong ad-sem-cong1) (lets ((cong _ cong1 (sem-with ad-tab))) (values cong cong1)))
 		(theorem F ad_updCong ((s h i x d s2 h2 i2 x2 set))
 			#"s =s s2 /\ h =s h2 /\ i =s i2 /\ x =s x2 -> (table_update s h i x d <-> table_update s2 h2 i2 x2 d)"
 			(mm1-proof
