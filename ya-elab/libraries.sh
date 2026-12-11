@@ -10,6 +10,12 @@ set -euo pipefail
 w=$(realpath -e "$1") out=$(realpath -e "$2")
 shift 2
 cd "$(dirname "$0")/.."
+
+fail() {
+	printf 'libraries.sh: %s\n' "$@" >&2
+	exit 1
+}
+
 declare -A tracked=() dirs=() reached=()
 while read -r f; do
 	f=${f#work/}
@@ -17,10 +23,12 @@ while read -r f; do
 	dirs[${f%%/*}]=1
 done < <(git ls-files 'work/*.scm')
 
-fail() {
-	printf 'libraries.sh: %s\n' "$@" >&2
-	exit 1
-}
+# the gates' trees hold these next to the copied directories
+for x in "${!dirs[@]}"; do
+	case $x in
+	core | mm0 | out | t | hello | stage | dirs | new | new.*) fail "work/$x: a directory of committed libraries named as a gate's own" ;;
+	esac
+done
 
 # reach LIB ROOT: LIB and what it imports added to reached; ROOT: LIB must be committed
 reach() {
