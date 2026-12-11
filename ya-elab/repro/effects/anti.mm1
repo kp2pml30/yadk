@@ -1,0 +1,3 @@
+import "a.mm1";
+-- an antiquotation that runs effects: the statement is mm0-rs's, so tick would not run
+pub theorem q1 (a: wff): $ a -> ,(begin (tick) 'a) $ = 'id;

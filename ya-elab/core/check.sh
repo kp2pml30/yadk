@@ -13,7 +13,8 @@ fi
 [[ -e third-party/mm0/examples/peano.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
 bash tools/pins.sh
 lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
-rs=$(readlink -e tools/bin/mm0-rs)
+# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 c=$(readlink -e tools/bin/mm0-c)
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
@@ -82,7 +83,7 @@ run c --store c --emit "$scratch/c.proofs" --out "$scratch/c.mmu" --mmu third-pa
 grep -qxF "$summary" "$scratch/c.out" || fail "slice on the C store:" "$(<"$scratch/c.out")"
 # the verdict: mm0-c accepts the MMU against peano.mm0 up to sort nat (mm0-rs converts it to MMB)
 sed '/^sort nat;/,$d' third-party/mm0/examples/peano.mm0 >"$scratch/cut.mm0"
-"$rs" compile -q "$scratch/c.mmu" "$scratch/c.mmb" >"$scratch/mmb.out" 2>&1 && "$c" "$scratch/c.mmb" <"$scratch/cut.mm0" >>"$scratch/mmb.out" 2>&1 ||
+"${rs[@]}" compile -q "$scratch/c.mmu" "$scratch/c.mmb" >"$scratch/mmb.out" 2>&1 && "$c" "$scratch/c.mmb" <"$scratch/cut.mm0" >>"$scratch/mmb.out" 2>&1 ||
 	fail "slice: mm0-c does not accept the output" "$(<"$scratch/mmb.out")"
 echo "slice: accepted by mm0-c against peano.mm0 up to sort nat"
 # 314 of the 320 are in peano.mmu with the same proofs; it predates ifpeq2a and ifptreq as they are

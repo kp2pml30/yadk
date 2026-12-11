@@ -3,7 +3,8 @@
 # ya-elab and judged by mm0-rs (exit 0) and mm0-c (exit 0) against its .mm0
 # - redef: a def takes a global bound before it as its value then, as mm0-rs compiles it (h, and a
 #   def calling the one it replaces); one not bound yet is looked up when it runs (a letrec);
-#   group.mm1, a bound reference into a letrec group that binds the name again, is refused
+#   group.mm1, a bound reference into a letrec group that binds the name again, is refused, and
+#   kinds.mm1, a function defined twice, pure and then effectful
 # - scope: a unit is elaborated against its imports only: b's proof names a dummy foo, which c, a
 #   sibling b does not import, declares as a term. root.mm1 (c, b) with no cache, on a fresh cache,
 #   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU; also when the
@@ -13,6 +14,8 @@
 #   cache and on the cache: accepted, the same MMU
 # - effects: MM1 Lisp on hidden state, translated to tactics (ELABORATOR.md E12.4); the units it
 #   changes the Lisp world of are not cached
+# - diamond: sibling units over 1 library changing its refs, merged by imports as mm0-rs merges them;
+#   a ref MM1 would have 2 copies of is an error when read
 # - options: set-option holds in its unit and the units importing it only: u sets fuel 0, v, its
 #   sibling, proves th1 next to it, w, importing u, runs out of fuel
 # - cache keys: the run's --store and --fuel, the contents of the frozen files a unit reads and the text
@@ -31,7 +34,8 @@ fi
 bash tools/pins.sh
 lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
 transpile=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
-rs=$(readlink -e tools/bin/mm0-rs)
+# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 c=$(readlink -e tools/bin/mm0-c)
 r=ya-elab/repro
 s=$(mktemp -d)
@@ -61,7 +65,7 @@ prove() {
 	fi
 	"$lisp" "$out/$root.scm" check --out "$out/$root.mmu" "${opts[@]}" >"$out/$root.out" 2>&1 || fail "$root: elaboration:" "$(tail -5 "$out/$root.out")"
 	"$lisp" ya-elab/mm0-join.scm "$(realpath "$dir")/$root.mm0" "$out/$root.joined.mm0" || fail "$root: the .mm0 join failed"
-	"$rs" compile -q "$out/$root.mmu" "$out/$root.mmb" >"$out/$root.rs.log" 2>&1 || fail "$root: mm0-rs:" "$(tail -5 "$out/$root.rs.log")"
+	"${rs[@]}" compile -q "$out/$root.mmu" "$out/$root.mmb" >"$out/$root.rs.log" 2>&1 || fail "$root: mm0-rs:" "$(tail -5 "$out/$root.rs.log")"
 	"$c" "$out/$root.mmb" <"$out/$root.joined.mm0" >"$out/$root.c.log" 2>&1 || fail "$root: mm0-c:" "$(tail -5 "$out/$root.c.log")"
 	[[ -z $cache ]] || bash ya-elab/cache.sh publish "$lisp" "$out/new" "$cache"
 }
@@ -76,6 +80,16 @@ code=0
 [[ $code == 1 ]] && grep -q 'h refers to g as it is before a def of the same letrec group binds it again, not mapped' "$s/group.log" ||
 	fail "redef: group.mm1: exit $code" "$(<"$s/group.log")"
 echo "redef: group.mm1 refused: $(<"$s/group.log")"
+code=0
+"$transpile" --root $r/redef/kinds.mm1 --own $r/redef --out "$s/kinds" --name t >"$s/kinds.log" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q 'pick is defined twice, as values of different kinds, not mapped' "$s/kinds.log" ||
+	fail "redef: kinds.mm1: exit $code" "$(<"$s/kinds.log")"
+echo "redef: kinds.mm1, a function defined pure and then effectful, refused"
+code=0
+"$transpile" --root $r/redef/rest.mm1 --own $r/redef --out "$s/rest" --name t >"$s/rest.log" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q 'f is defined with and without a rest parameter, not mapped' "$s/rest.log" ||
+	fail "redef: rest.mm1: exit $code" "$(<"$s/rest.log")"
+echo "redef: rest.mm1, a function defined with and without a rest parameter, refused"
 
 prove "$s/cold" $r/scope root
 prove "$s/fresh" $r/scope root "$s/cache1"
@@ -89,7 +103,7 @@ echo "scope: root.mm1 accepted with no cache, on a fresh cache and with b's entr
 # frozen: siblings u1 and u2 both import the frozen lib.mm1; root's proof unfolds its def an
 for run in cold fresh warm; do
 	mkdir -p "$s/frozen-$run"
-	"$rs" compile $r/frozen/lib/lib.mm1 "$s/frozen-$run/lib.mmu" >/dev/null 2>&1 || fail "frozen: mm0-rs cannot export lib.mm1"
+	"${rs[@]}" compile $r/frozen/lib/lib.mm1 "$s/frozen-$run/lib.mmu" >/dev/null 2>&1 || fail "frozen: mm0-rs cannot export lib.mm1"
 	targs=(--frozen $r/frozen/lib/lib.mm1 lib.mmu "$(realpath --relative-to="$s/frozen-$run" $r/frozen/lib/lib.mm0)")
 	case $run in
 	cold) prove "$s/frozen-$run" $r/frozen/src root ;;
@@ -137,6 +151,66 @@ grep -qx 'cache: 1 hits, 3 misses, 0 entries that did not match their sum made a
 cmp "$s/effects-cold/root.mmu" "$s/effects-fresh/root.mmu" && cmp "$s/effects-cold/root.mmu" "$s/effects-warm/root.mmu" ||
 	fail "effects: the MMU differs on the cache"
 echo "effects: $(grep -o '[0-9]* theorems elaborated' "$s/effects-cold/root.out"), accepted by mm0-rs and mm0-c; on the cache only the unit with no effects hits, the same MMU"
+(cd $r/effects && "${rs[@]}" compile -q held.mm1 >"$s/held.rs" 2>&1) || fail "effects: mm0-rs rejects held.mm1:" "$(tail -3 "$s/held.rs")"
+code=0
+(prove "$s/held" $r/effects held) 2>"$s/held.err" || code=$?
+[[ $code == 1 ]] && grep -q 'a ref held in a value, which MM1 reads through here: not mapped' "$s/held.err" ||
+	fail "effects: held.mm1: exit $code" "$(<"$s/held.err")"
+echo "effects: held.mm1, a ref a parameter holds given to null?, refused"
+(cd $r/effects && "${rs[@]}" compile -q truth.mm1 >"$s/truth.rs" 2>&1) || fail "effects: mm0-rs rejects truth.mm1:" "$(tail -3 "$s/truth.rs")"
+code=0
+(prove "$s/truth" $r/effects truth) 2>"$s/truth.err" || code=$?
+[[ $code == 1 ]] && grep -q 'a ref held in a value, tested, which MM1 reads through: not mapped' "$s/truth.err" ||
+	fail "effects: truth.mm1: exit $code" "$(<"$s/truth.err")"
+echo "effects: truth.mm1, a ref a parameter holds tested by if, refused"
+(cd $r/effects && "${rs[@]}" compile -q closed.mm1 >"$s/closed.rs" 2>&1) || fail "effects: mm0-rs rejects closed.mm1:" "$(tail -3 "$s/closed.rs")"
+code=0
+(prove "$s/closed" $r/effects closed) 2>"$s/closed.err" || code=$?
+[[ $code == 1 ]] && grep -q 'the proof term of a closed goal, read: not mapped' "$s/closed.err" ||
+	fail "effects: closed.mm1: exit $code" "$(<"$s/closed.err")"
+echo "effects: closed.mm1, a closed goal's proof read past goal?, refused"
+"$transpile" --root $r/effects/fails.mm1 --own $r/effects --out "$s/fails" --name t >"$s/fails.log" 2>&1 ||
+	fail "effects: fails.mm1: transpiler:" "$(<"$s/fails.log")"
+grep -q '(mm1-error "boom")' "$s/fails/fails.scm" && ! grep -q '(error "boom")' "$s/fails/fails.scm" ||
+	fail "effects: fails.mm1: an error among effects is not a tactic failure:" "$(grep boom "$s/fails/fails.scm")"
+echo "effects: fails.mm1, an error among effects is a tactic failure"
+code=0
+"$transpile" --root $r/effects/bound.mm1 --own $r/effects --out "$s/bound" --name t >"$s/bound.log" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q "an mvar pattern's boundness #t is not mapped, only _" "$s/bound.log" ||
+	fail "effects: bound.mm1: exit $code" "$(<"$s/bound.log")"
+echo "effects: bound.mm1, an mvar pattern matching boundness #t, refused"
+code=0
+"$transpile" --root $r/effects/anti.mm1 --own $r/effects --out "$s/anti" --name t >"$s/anti.log" 2>&1 || code=$?
+[[ $code == 1 ]] && grep -q "q1: the antiquotation ,(begin (tick) 'a) of its statement runs effects" "$s/anti.log" ||
+	fail "effects: anti.mm1: exit $code" "$(<"$s/anti.log")"
+echo "effects: anti.mm1, a statement whose antiquotation runs effects, refused"
+for f in "anti2 d2: the antiquotation ,(begin (tick) 'a) of its value" "anti3 q3: the antiquotation ,[begin (tick) 'a] of its statement"; do
+	code=0
+	"$transpile" --root "$r/effects/${f%% *}.mm1" --own $r/effects --out "$s/${f%% *}" --name t >"$s/${f%% *}.log" 2>&1 || code=$?
+	[[ $code == 1 ]] && grep -qF "${f#* } runs effects" "$s/${f%% *}.log" || fail "effects: ${f%% *}.mm1: exit $code" "$(<"$s/${f%% *}.log")"
+done
+echo "effects: anti2.mm1 (a def's value) and anti3.mm1 (,[...]) refused"
+"$transpile" --root $r/effects/count.mm1 --own $r/effects --out "$s/count" --name t --report "$s/count.report" >"$s/count.log" 2>&1 ||
+	fail "effects: count.mm1: transpiler:" "$(<"$s/count.log")"
+grep -qx 'construct 1 match' "$s/count.report" && grep -qx 'construct 1 effectful builtin get-goals' "$s/count.report" ||
+	fail "effects: count.mm1: the passes dropped are counted:" "$(grep 'match\|get-goals' "$s/count.report")"
+echo "effects: count.mm1, an effectful function's dropped pure pass is not counted"
+
+# diamond: siblings a and b import lib and change its refs; each theorem holds only on the world
+# mm0-rs gives (it compiles each root): siblings' fresh refs are 2 refs, the last import's
+# globals win, also back to an earlier import's when imported again; a ref that a's own global and
+# lib's both reach, changed by a and b, is 2 copies in MM1 and an error when read
+for root in root again clash temps; do
+	(cd $r/diamond && "${rs[@]}" compile -q $root.mm1 >"$s/diamond-$root.rs" 2>&1) || fail "diamond: mm0-rs rejects $root.mm1:" "$(tail -3 "$s/diamond-$root.rs")"
+done
+prove "$s/diamond" $r/diamond root
+prove "$s/diamond" $r/diamond again
+prove "$s/diamond" $r/diamond temps
+code=0
+(prove "$s/diamond" $r/diamond clash) 2>"$s/diamond-clash.err" || code=$?
+[[ $code == 1 ]] && grep -q 'error\[tactic\] in c1: the ref lib.mm1#0 of lib.mm1 is changed differently by b.mm1' "$s/diamond-clash.err" ||
+	fail "diamond: clash.mm1: exit $code" "$(<"$s/diamond-clash.err")"
+echo "diamond: root, again accepted as mm0-rs elaborates them; clash refused: $(grep -o 'the ref [^:]*: MM1' "$s/diamond-clash.err" | head -1)"
 
 # options: hand-written units, as the transpiler writes them
 cp -r $r/options "$s/options"

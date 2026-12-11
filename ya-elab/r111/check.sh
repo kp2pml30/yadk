@@ -30,7 +30,8 @@ fi
 [[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
 bash tools/pins.sh
 lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
-rs=$(readlink -e tools/bin/mm0-rs)
+# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 c=$(readlink -e tools/bin/mm0-c)
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
@@ -63,7 +64,7 @@ judge() {
 	local base=${1%.mmu} pre=()
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	rm -f -- "$base.mmb"
-	"${pre[@]}" "$rs" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
+	"${pre[@]}" "${rs[@]}" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 
@@ -145,7 +146,7 @@ remake "$s/remade" --names "$s/names"
 # Pin the committed sources at migration, not the author's subsequent proof edits
 (cd "$s/remade" && find R1.1.1 -name '*.scm' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) >"$s/sources.sha256"
 (cd "$s" && sha256sum --quiet -c "$OLDPWD/$r/migration.sha256") || fail 'the transpiler did not reproduce the R1.1.1 migration'
-"$rs" compile -q "$w/model.mm1" "$s/mm1.mmu"
+"${rs[@]}" compile -q "$w/model.mm1" "$s/mm1.mmu"
 "$lisp" ya-elab/mmu-compare.scm "$s/main/main.mmu" "$s/mm1.mmu" "$s/names" >"$s/compared" || fail "MM1 statements:" "$(tail -5 "$s/compared")"
 grep -P '^statements total ([1-9]\d*) of \1 equal as mm0-c compares, \1 with the same names and dummy order too$' "$s/compared" ||
 	fail 'MM1 names or dummy order differ, or no statements compared' "$(tail -1 "$s/compared")"

@@ -1,0 +1,4 @@
+import "lib.mm1";
+-- a metavariable's boundness in a pattern: the store does not keep it, so only _ is mapped
+do { (def (bound-mvars) (map (fn (v) (match v [(mvar _ #t) 'b] [_ 'r])) (get-mvars))) };
+pub theorem b1 (a b: wff): $ a -> b -> a $ = (focus (bound-mvars) (refine 'ax_1));

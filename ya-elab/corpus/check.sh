@@ -81,7 +81,8 @@ fi
 if [[ -n $test_mode ]]; then
 	bash tools/pins.sh
 	lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
-	rs=$(readlink -e tools/bin/mm0-rs)
+	# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+	rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 	c=$(readlink -e tools/bin/mm0-c)
 else
 	[[ -z $switch && -z $update ]] || { echo '--switch and --update require --test' >&2; exit 2; }
@@ -114,12 +115,22 @@ sandboxed() {
 }
 
 # judge MMU MM0: 0 when mm0-rs converts MMU (exit 0) and mm0-c accepts the MMB, 2 when mm0-rs
-# fails, 1 when mm0-c rejects
+# fails, 3 when it times out, 1 when mm0-c rejects
 judge() {
-	local base=${1%.mmu}
+	local base=${1%.mmu} code=0
 	rm -f -- "$base.mmb"
-	"$rs" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
+	"${rs[@]}" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || code=$?
+	((code != 124)) || return 3
+	((code == 0)) || return 2
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
+}
+
+# rs-failed TASK CODE WHAT: stop on an mm0-rs run that exited CODE
+rs-failed() {
+	if (($2 == 124)); then
+		fail "$1: mm0-rs $3 timed out (the race of DECISIONS.md?), not a verdict"
+	fi
+	fail "$1: mm0-rs $3 failed, exit $2"
 }
 
 # The copy of work/'s tracked files all tasks read: transpiled ones stage in it
@@ -269,10 +280,11 @@ for t in "${tasks[@]}"; do
 	t0=$EPOCHREALTIME
 	judge "$o/out.mmu" "$o/joined.mm0" || code=$?
 	awk -v a="$t0" -v b="$EPOCHREALTIME" 'BEGIN { printf "verdict %.2f\n", b - a }' >>"$s/T.time"
+	((code != 3)) || rs-failed "$t" 124 "converting our MMU"
 	((code == 0)) || fail "$t: verdict: judged $code" "$(cat "$o/out.rs.log" "$o/out.c.log" | tail -n 5)"
 	# the statements against mm0-rs's: of the same tree, or of the .mm1 tree at --switch's commit
 	if [[ $mode == transpiled ]]; then
-		timed mm0-rs "$rs" compile -q "$root" "$o/rs.mmu" >/dev/null
+		timed mm0-rs "${rs[@]}" compile -q "$root" "$o/rs.mmu" >/dev/null || rs-failed "$t" $? "compiling the .mm1 tree"
 		"$lisp" ya-elab/mmu-compare.scm "$o/out.mmu" "$o/rs.mmu" "$o/names.txt" >"$o/compare.txt" ||
 			fail "$t: statements differ from mm0-rs's:" "$(grep differs "$o/compare.txt" | head -5)"
 	elif [[ -n $switch ]]; then
@@ -288,7 +300,7 @@ for t in "${tasks[@]}"; do
 		mapfile -t ext < <(externs "$tree" "${head%%/*}")
 		"$transpile" --root "$root" --own "$tree" --out "$o/old" --name t "${ext[@]}" --names "$o/names.txt" >"$o/old.log" 2>&1 ||
 			fail "$t: --switch: transpiler:" "$(tail -3 "$o/old.log")"
-		timed mm0-rs "$rs" compile -q "$root" "$o/rs.mmu" >/dev/null
+		timed mm0-rs "${rs[@]}" compile -q "$root" "$o/rs.mmu" >/dev/null || rs-failed "$t" $? "compiling the .mm1 tree at $switch"
 		"$lisp" ya-elab/mmu-compare.scm "$o/out.mmu" "$o/rs.mmu" "$o/names.txt" >"$o/compare.txt" ||
 			fail "$t: --switch: statements differ from mm0-rs's at $switch:" "$(grep differs "$o/compare.txt" | head -5)"
 		grep -qP '^statements total ([1-9]\d*) of \1 equal as mm0-c compares, \1 with the same names and dummy order too$' "$o/compare.txt" ||
@@ -386,7 +398,7 @@ for t in "${tasks[@]}"; do
 				code=0
 				"$lisp" "$ct/top.scm" check --out "$ct/out.mmu" "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
 				((code == 0)) || fail "$t: leak $cn: ya-elab exit $code" "$(grep -m3 error "$ct/elab.out")"
-				"$rs" compile -q "$ct/out.mmu" "$ct/out.mmb" >"$ct/rs.log" 2>&1 || fail "$t: leak $cn: mm0-rs:" "$(tail -3 "$ct/rs.log")"
+				"${rs[@]}" compile -q "$ct/out.mmu" "$ct/out.mmb" >"$ct/rs.log" 2>&1 || fail "$t: leak $cn: mm0-rs:" "$(tail -3 "$ct/rs.log")"
 				code=0
 				python3 -I -B "$script" "$ct/out.mmb" >"$ct/audit.out" 2>"$ct/audit.err" || code=$?
 				[[ $code == 1 ]] && grep -qF -- "$cc" "$ct/audit.err" ||

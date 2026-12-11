@@ -1,0 +1,3 @@
+import "lib.mm1";
+-- a proof's temporary ref holding c's value: dead after it, no copy for an import to clash with
+pub theorem tt (a b: wff): $ a -> b -> a $ = (focus (def t (ref! c)) (set! t 1) (set! c 'one) (refine 'ax_1));

@@ -394,8 +394,8 @@
 					(list ':proof dummies proof)
 					(decl-error run 'replay (decl-name d) (string-append "the checker rejects the proof: " check)))))
 
-		# unification steps per declaration
-		(define default-fuel 1000000)
+		# unification steps per declaration: R3.1.1's fera_rCallFit, a whole block run, takes 1.15M
+		(define default-fuel 4000000)
 
 		# the outcome of elaborating 1 theorem: (values proof-or-error steps st world), world the Lisp
 		# world its proof changed, else #false; --fuel over the options in scope
@@ -624,7 +624,8 @@
 		#   own      unit → its steps, oldest first
 		#   options  set-option's options in scope: the unit's own over its imports', a later import's
 		#            over an earlier one's, as MM1 merges globals; unit-options unit → its options at its end
-		#   world    the Lisp world of (core mm1), merged as options are; unit-worlds as unit-options
+		#   world    the Lisp world of (core mm1), each import's over it (mm1-world-merge); unit-worlds
+		#            unit → its world at its end
 		#   dirty    whether the unit changed its world: its MM1 Lisp ran effects that later units may
 		#            see, so the result cache cannot stand for it and gets no entry of it
 		(define scope-fields '(env unit unit-key steps order in fresh options world dirty))
@@ -669,7 +670,9 @@
 							(ctx-put 'exports (put (or (ctx-get ctx 'exports) empty) unit (cons (ctx-get ctx 'env) (reverse (cons unit (ctx-get ctx 'order))))))
 							(ctx-put 'own (put (or (ctx-get ctx 'own) empty) unit (reverse (ctx-get ctx 'steps))))
 							(ctx-put 'unit-options (put (or (ctx-get ctx 'unit-options) empty) unit (ctx-get ctx 'options)))
-							(ctx-put 'unit-worlds (put (or (ctx-get ctx 'unit-worlds) empty) unit (ctx-get ctx 'world)))
+							(ctx-put 'unit-worlds
+								(put (or (ctx-get ctx 'unit-worlds) empty) unit
+									(if (ctx-get ctx 'dirty) (mm1-world-prune (ctx-get ctx 'world)) (ctx-get ctx 'world))))
 							(ctx-put 'stack (cdr (ctx-get ctx 'stack)))
 							(ctx-put 'ranked #f))))
 				(fold (λ (ctx fv) (ctx-put ctx (car fv) (cdr fv))) ctx (zip cons scope-fields saved))))
@@ -680,7 +683,9 @@
 			(lets ((ex (get (ctx-get ctx 'exports) unit #f))
 					(ctx (pipe ctx (ctx-put 'ranked #f)
 							(ctx-put 'options (ff-fold put (ctx-get ctx 'options) (get (ctx-get ctx 'unit-options) unit empty)))
-							(ctx-put 'world (mm1-world-merge (ctx-get ctx 'world) (get (ctx-get ctx 'unit-worlds) unit mm1-world-empty))))))
+							(ctx-put 'world
+								(mm1-world-merge (ctx-get ctx 'world) (get (ctx-get ctx 'unit-worlds) unit mm1-world-empty)
+									(fold (λ (ff u) (put ff u #t)) empty (cdr ex)) unit)))))
 				(if (ctx-get ctx 'fresh)
 					(pipe ctx (ctx-put 'env (car ex)) (ctx-put 'order (reverse (cdr ex)))
 						(ctx-put 'in (fold (λ (ff u) (put ff u #t)) empty (cdr ex))) (ctx-put 'fresh #f))
