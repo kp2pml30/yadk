@@ -1,4 +1,0 @@
-import "peano.mm1";
-pub theorem r04neutral (a: nat): $ (a + 0) * 1 = a $ =
-'(eqtr mul12 add0)
-;
