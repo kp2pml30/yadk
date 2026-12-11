@@ -46,6 +46,8 @@ notation sb (a: nat) {x: set} (p: wff x): wff = ($[$: 41) a ($/$: 0) x ($]$: 0) 
 		(list "lex tab" (car (last (lexed "a\tb") #f)) 'bad)
 		(list "lex leading zero" (cadr (last (lexed "01") #f)) "number with a leading zero")
 		(list "lex unclosed" (cadr (last (lexed "$ a") #f)) "unclosed math string")
+		(list "colliding identifier hashes" (lexed "abcdefghij0123456789Aa abcdefghij0123456789BB abcdefghij0123456789Aa")
+			'((id abcdefghij0123456789Aa) (id abcdefghij0123456789BB) (id abcdefghij0123456789Aa) (eof #f)))
 		(list "lex comment at end" (lexed "a --x") '((id a) (eof #f)))
 		(list "math tokens"
 			(lets ((ts atoms (math-tokens (bytes "a*b(**{}) c") 0 11 (delims-add delims-empty '(40 42) '(41 42)) empty-atoms)))

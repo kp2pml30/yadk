@@ -21,18 +21,23 @@
 		# hash -> list of (bytevector . symbol)
 		(define empty-atoms empty)
 
+		# Only the low 20 bits matter; wrapping fixnum operations preserve them
 		(define (range-hash bv i j)
 			(let loop ((i i) (h 0))
-				(if (= i j) h (loop (+ i 1) (band (+ (* h 31) (bytevector-u8-ref bv i)) #xfffff)))))
+				(if (eq? i j) (fxand h #xfffff)
+					(lets ((h _ (fx* h 31)) (h _ (fx+ h (ref bv i))) (i _ (fx+ i 1))) (loop i h)))))
 
 		(define (range=? bv i j b)
+			(if (not (bytevector? b)) (error "not a bytevector:" b))
 			(and (= (- j i) (bytevector-length b))
 				(let loop ((i i) (k 0))
-					(or (= i j)
-						(and (eq? (bytevector-u8-ref bv i) (bytevector-u8-ref b k)) (loop (+ i 1) (+ k 1)))))))
+					(or (eq? i j)
+						(and (eq? (ref bv i) (ref b k)) (lets ((i _ (fx+ i 1)) (k _ (fx+ k 1))) (loop i k)))))))
 
 		# The symbol for bytes i..j of bv, and the table
 		(define (intern-range atoms bv i j)
+			(if (not (and (bytevector? bv) (eq? (type i) type-fix+) (eq? (type j) type-fix+) (<= i j (bytevector-length bv))))
+				(error "intern-range: invalid byte range"))
 			(let* ((h (range-hash bv i j)) (bucket (get atoms h '())))
 				(let loop ((b bucket))
 					(cond
