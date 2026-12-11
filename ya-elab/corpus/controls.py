@@ -12,6 +12,9 @@ stdout; for each leak, ya-elab proves UNIT's library
 with the edits, and SCRIPT exits 1 on that MMB, its stderr holding the text REJECT (e.g. culprit and cause).
 "keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0 under work/, joined) is in the joined
 .mm0 with the same text, but a GROWN def, which is BASE's with disjuncts appended (` \\/ ...` before ` $;`).
+"runs": [DEF, STATUS]: the octets of def DEF in the joined .mm0 (ya-elab/hello-extract.scm --def), run as a
+file with no input, exit STATUS with no output.
+Any other key is an error.
 
 spec CONTROLS JOINED OUT: writes OUT/NAME.mm0, prints NAME and the file per line.
 source CONTROLS: prints NAME UNIT CULPRIT per line.
@@ -19,6 +22,7 @@ audit CONTROLS: prints SCRIPT, ACCEPT, then NAME UNIT REJECT per leak; nothing w
 edit CONTROLS NAME TREE: the source control or leak NAME's edits in TREE, its libraries at their paths under
 work/ and its .mm0 files under TREE/work/. Exit status 1 on a BEFORE not found exactly once.
 keeps-base CONTROLS: prints BASE, if any.
+runs CONTROLS: prints DEF STATUS per line.
 keeps CONTROLS JOINED BASE-JOINED: prints how many declarations are kept; exit status 1 on one that is not."""
 
 import json
@@ -41,6 +45,9 @@ def replace(text, before, after, what):
 
 def main(cmd, controls, *rest):
 	c = json.loads(Path(controls).read_text())
+	unknown = sorted(set(c) - {'spec', 'source', 'audit', 'keeps', 'runs'})
+	if unknown:
+		sys.exit(f'controls.py: {controls}: unknown kinds {unknown}')
 	if cmd == 'spec':
 		joined, out = Path(rest[0]).read_text(), Path(rest[1])
 		for name, before, after in c.get('spec', []):
@@ -70,6 +77,9 @@ def main(cmd, controls, *rest):
 		for file, before, after in edits:
 			f = tree / file if file.endswith('.scm') else tree / 'work' / file
 			f.write_text(replace(f.read_text(), before, after, f'{name}: {file}'))
+	elif cmd == 'runs':
+		for name, status in c.get('runs', []):
+			print(name, status)
 	elif cmd == 'keeps-base':
 		if 'keeps' in c:
 			print(c['keeps'][0])

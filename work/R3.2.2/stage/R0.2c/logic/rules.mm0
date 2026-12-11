@@ -1,0 +1,13 @@
+import "../binders/base.mm0";
+
+theorem pa1 (a b: wff): $ a -> b -> a $;
+theorem pa2 (a b c: wff): $ (a -> b -> c) -> (a -> b) -> a -> c $;
+theorem pa3 (a b: wff): $ (~a -> ~b) -> b -> a $;
+theorem paMP (a b: wff) (h: $ a -> b $) (k: $ a $): $ b $;
+theorem paTru: $ T. $;
+theorem paGen {x: set} (p: wff x) (h: $ p $): $ pAll x p $;
+theorem paGenGuard {x: set} (p: wff x) (h: $ finiteNat x -> p $): $ pAll x p $;
+theorem pa4 {x: set} (p q: wff x): $ pAll x (p -> q) -> pAll x p -> pAll x q $;
+theorem pa5 {x: set} (p: wff): $ p -> pAll x p $;
+theorem pa10 {x: set} (p: wff x): $ ~pAll x p -> pAll x (~pAll x p) $;
+theorem pa11 {x y: set} (p: wff x y): $ pAll x (pAll y p) -> pAll y (pAll x p) $;

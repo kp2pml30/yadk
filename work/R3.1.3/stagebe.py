@@ -21,7 +21,7 @@ def canonical(path):
     parts = path.parts
     if path.is_absolute() or '..' in parts or not parts or parts[0] not in TASKS:
         raise ValueError(f'unexpected producer path {path}')
-    if parts[:2] in (('R2.3.2b', 'stage'), ('R3.1.2', 'stage')):
+    if parts[:2] in (('R2.3.2b', 'stage'), ('R3.1.2', 'stage'), ('R3.2.2', 'stage')):
         return canonical(Path(*parts[2:]))
     if parts[:2] == ('R2.3.2b', 'lib'):
         return Path('R0.2b', *parts[2:])
@@ -72,7 +72,7 @@ def snapshot(here, work, shared, repin=False):
         raise ValueError('Backend producer input set or SHA-256 changed; refusing to stage')
     for out, data in outputs.items():
         stage.stage_file(out, data)
-    actual = {p for p in (here / 'stagebe').rglob('*') if p.is_symlink() or not p.is_dir()}
+    actual = {p for p in (here / 'stagebe').rglob('*.mm[01]') if p.is_symlink() or not p.is_dir()}
     if actual != outputs.keys():
         raise ValueError(f'unexpected backend staged set: extra={sorted(actual - outputs.keys())}')
     return set(outputs)

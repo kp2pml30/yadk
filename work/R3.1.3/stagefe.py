@@ -61,7 +61,8 @@ def dest(path):
 
 
 def audit(staged):
-    actual = {p for p in (HERE / 'stage').rglob('*') if p.is_symlink() or not p.is_dir()}
+    # the committed .scm of P1's switch live next to the staged .mm0 / .mm1
+    actual = {p for p in (HERE / 'stage').rglob('*.mm[01]') if p.is_symlink() or not p.is_dir()}
     if actual != staged:
         raise ValueError(f'unexpected staged set: extra={sorted(actual - staged)}, missing={sorted(staged - actual)}')
     authored = {p for d in ('fg', 'fe', 'yair') for p in (HERE / d).glob('*.mm[01]')}
