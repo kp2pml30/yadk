@@ -271,6 +271,9 @@ for t in "${tasks[@]}"; do
 	summary=$(grep "theorems elaborated" "$o/elab.out" | sed "s|^$o/||")
 	# the verdict .mm0 and our MMU, pinned: the MMU as a run with no cache made it
 	"$lisp" ya-elab/mm0-join.scm "$mm0" "$o/joined.mm0" || fail "$t: the .mm0 join failed"
+	if [[ -f $d/$t.controls ]]; then
+		python3 -IB "$d/controls.py" audit-joined "$d/$t.controls" "$w" "$o/joined.mm0" "${head%%/*}" || fail "$t: joined audit failed"
+	fi
 	[[ -z $update ]] || (cd "$o" && sha256sum joined.mm0 out.mmu) >"$d/$t.sha256"
 	(cd "$o" && sha256sum --quiet -c "$OLDPWD/$d/$t.sha256" 2>/dev/null) ||
 		fail "$t: the joined .mm0 or our MMU${CACHE:+ on the cache} differs from $d/$t.sha256: $(cd "$o" && sha256sum joined.mm0 out.mmu)"

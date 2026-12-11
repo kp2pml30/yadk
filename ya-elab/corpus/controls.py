@@ -10,6 +10,7 @@ must reject theorem CULPRIT.
 SCRIPT (a Python file under work/, run on an MMB) accepts the task's MMB, exit 0 and the text ACCEPT on its
 stdout; for each leak, ya-elab proves UNIT's library
 with the edits, and SCRIPT exits 1 on that MMB, its stderr holding the text REJECT (e.g. culprit and cause).
+"audit" may also name a "joined" Python script under work/: called with JOINED OWNER, it must exit 0.
 "keeps": [BASE, [GROWN...]]: every theorem and def of BASE (a .mm0 under work/, joined) is in the joined
 .mm0 with the same text, but a GROWN def, which is BASE's with disjuncts appended (` \\/ ...` before ` $;`).
 "runs": [DEF, STATUS]: the octets of def DEF in the joined .mm0 (ya-elab/hello-extract.scm --def), run as a
@@ -27,6 +28,7 @@ keeps CONTROLS JOINED BASE-JOINED: prints how many declarations are kept; exit s
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -56,8 +58,14 @@ def main(cmd, controls, *rest):
 	elif cmd == 'source':
 		for name, _, unit, culprit in c.get('source', []):
 			print(name, unit, culprit)
+	elif cmd == 'audit-joined':
+		work, joined, owner = rest
+		if script := c.get('audit', {}).get('joined'):
+			subprocess.run(
+				[sys.executable, '-IB', Path(work) / script, joined, owner], check=True
+			)
 	elif cmd == 'audit':
-		if 'audit' in c:
+		if 'script' in c.get('audit', {}):
 			a = c['audit']
 			if '\n' in a['accept']:
 				sys.exit('controls.py: audit: ACCEPT spans lines')

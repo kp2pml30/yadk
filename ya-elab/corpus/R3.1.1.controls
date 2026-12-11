@@ -1,4 +1,5 @@
 {
+	"audit": {"joined": "R3.1.1/template_audit.py"},
 	"spec": [
 		[
 			"out7_returns",
