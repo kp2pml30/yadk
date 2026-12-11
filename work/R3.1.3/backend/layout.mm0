@@ -3,7 +3,7 @@ import "packed.mm0";
 def p4c_defAt (L J M T X O: class) (.i .n: set): wff = $ E. n (X = bk_num n /\ (paLT n (bk_en L J M T) /\ (
   E. i ((word_below M i /\ bk_isOp (bk_node L J i mz)) /\ (pAdd (pAdd (bk_en L J i mz) n) u1 = bk_en L J M T /\ O = bk_node L J i mz)) \/
   E. i ((word_below T i /\ bk_isOp (bk_node L J M i)) /\ (pAdd (pAdd (bk_en L J M i) n) u1 = bk_en L J M T /\ O = bk_node L J M i)))) ) $;
-def p4c_direct (L D J M T X R: class) (.h .k: set): wff = $ word_below (p4_nh D) R /\ E. h E. k
+def p4c_direct (L D J M T X: class) (R: set) (.h .k: set): wff = $ word_below (p4_nh D) R /\ E. h E. k
   (h = p4_handle D R /\ p4c_defAt L J M T X (ir_op (ir_fMem h) cz k)) $;
 def p4c_unique (D: class) (.r .s: set): wff = $ A. r A. s (word_below (p4_nh D) r -> word_below (p4_nh D) s ->
   p4_handle D r = p4_handle D s -> r = s) $;

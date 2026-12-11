@@ -276,7 +276,7 @@ theorem b7_headBody (H: class) (h i c d u j x y v: set) {e h2 a k s c2 d2 t u2: 
   (def op (list 'sys_pairEqD (b7-s 'anlr cs) '(Lsyl anlr (Lsyl anl g)) 'gc))
   (def seg (list 'mpbid (b7-seg (b7-s 'anll cs) (b7-s 'anl op) 'eqidd 'eqidd) '(Lsyl an3l g)))
   (def app (list 'mpbid (b7-s 'b7_appT (b7-s 'anr cs)) '(Lsyl anlr g)))
-  (def run (list 'Lmpd 'gv (list 'sylc 'b7_cfgRun 'gx (list 'mpbid (list 'b7_cfgCong 'eqidd (b7-s 'anr op) 'eqidd) '(Lsyl (bi2i b7_cfgAt) (Lsyl anrl g))))))
+  (def run (list 'Lmpd 'gv (list 'sylc 'b7_cfgRun 'gx (list 'mpbid (b7-s 'tagElt (list 'b7_cfgCong 'eqidd (b7-s 'anr op) 'eqidd)) '(Lsyl (bi2i b7_cfgAt) (Lsyl anrl g))))))
   (fresh (b7-wit '(k s t) (list 'iand (list 'iand seg app) (b7-wit '(e) (list 'iand 'ge run))))));
 pub theorem b7_expandHeadInv (H: class) (h i c d u j: set): $ zOp i c d -> b7_expand H h d u j -> b7_afterHead H h i c u j $ =
  (let ([p (fn (n i) (b7-pr n i))])

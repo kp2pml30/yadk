@@ -12,7 +12,7 @@ pub theorem p4_runZx8 (M P R: class) (slot: $ bk_slot M P p4_eZx8 $) (n: $ pNat 
 
 theorem p4_flagsRcx (R V: class): $ x_reg (x_put R x_rcx V) x_flags = x_reg R x_flags $ =
   (fresh '(ax_mp tru @ !! opsUseNat i (La1i bankFlagsNat) @ mEqTrd (opsSym (Lsyl x_atCong anrr)) @ mEqTrd
-    (Lsyl x_putFrame (mtbid (Lsyl Teqeq1 anrr) (La1i ,(bkM-ne 16 1)))) (Lsyl x_atCong anrr)));
+    (Lsyl x_putFrame (mtbird (Lsyl Teqeq1 anrr) (La1i ,(bkM-ne 16 1)))) (Lsyl x_atCong anrr)));
 pub theorem p4_runShl32 (M P R: class) (slot: $ bk_slot M P p4_eShl32 $) (f: $ x_word (x_reg R x_flags) $):
   $ p4_ins M P R (pAdd P u4) (x_put R x_rcx (p4_shl32 R)) M $ =
   (fresh '(mpbir (p4_decShl32 slot) (iani (iani mEqId mEqId) (iani (iani (bankValue bankRcxNat pTheNat)

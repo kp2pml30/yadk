@@ -6,7 +6,7 @@ pub theorem p4_refLane (M W N A B Q K J: class) (s: $ bytes_seq M N $) (wr: $ p4
   $ pNat J -> paLT J K -> x_fetch W (pAdd (x_addr Q) J) /\ x_codeAt W (x_addr Q) J = x_codeAt M (x_addr Q) J $ =
   (let ([n '(sylc pAddNat (La1i q) anl)] [addr '(Daddass (La1i tu400000) (La1i q) anl)])
   (let ([lt '(bkM_ltLe ,n (bkM_addLtD (La1i q) anl anr) (La1i before))])
-   (fresh '(exp @ ,(fem-app 'wrW_fetchAt (list '(La1i (p4R_seq s wr)) n '(Lmpd (La1i inM) (sylc ordTrans ,n ,lt)) addr
+   (fresh '(exp ,(fem-app 'wrW_fetchAt (list '(La1i (p4R_seq s wr)) n '(Lmpd (La1i inM) (sylc ordTrans ,n ,lt)) addr
      '(mEqTrd (Lmpd (Lsyl (bkL_ltNe a) ,lt) (Lsyl (p4R_out a wr) ,n)) (opsSym (mEqTrd (Lsyl wrW_byteCong ,addr) (Lsyl x_atMapped ,n))))))))));
 
 --| A heap write preserves a complete native frame or table read, including its highest byte
