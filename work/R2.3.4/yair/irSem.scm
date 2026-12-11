@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R2.3.4 yair irWalk) F) R2.3.4/yair/irWalk:)
 		(only (R0.2b library logic) foldl))
-	(export F sem-find sem-has sem-hasl sem-var sem-lemma sem-atom sem-directl sem-direct? sem-assq sem-subst sem-app sem-fresh sem-unfold sem-body sem-with sem-tab sem-cong sem-ccong sem-cong1 sem-sr sem-r1 sem-r2 sem-r3 sem-r4 sem-rn sem-ex5vs sem-ln sem-strip sem-vs5 sem-at sem-nS sem-S2 sem-S3 sem-tKO sem-tKE sem-tKJ sem-numne sem-flip sem-inj3 sem-injK sem-len sem-init sem-last sem-wrap sem-none sem-pick sem-order sem-idx sem-ne sem-bne sem-stepD sem-termD sem-ref sem-refs sem-dj sem-B sem-vsj sem-vsm sem-drop sem-sv sem-d1 sem-j sem-d1J sem-shape sem-noshape sem-step sem-term)
+	(export F sem-find sem-has sem-hasl sem-var sem-lemma sem-atom sem-directl sem-direct? sem-assq sem-subst sem-app sem-atoms sem-fresh sem-expand sem-unfold sem-body sem-with sem-tab sem-cong sem-ccong sem-cong1 sem-sr sem-r1 sem-r2 sem-r3 sem-r4 sem-rn sem-ex5vs sem-ln sem-strip sem-vs5 sem-at sem-nS sem-S2 sem-S3 sem-tKO sem-tKE sem-tKJ sem-numne sem-flip sem-inj3 sem-injK sem-len sem-init sem-last sem-wrap sem-none sem-pick sem-order sem-idx sem-ne sem-bne sem-stepD sem-termD sem-ref sem-refs sem-dj sem-B sem-vsj sem-vsm sem-drop sem-sv sem-d1 sem-j sem-d1J sem-shape sem-noshape sem-step sem-term)
 	(begin
 		(define F (unit "R2.3.4/yair/irSem"))
 		(import-unit F R2.3.4/yair/irWalk:F)
@@ -54,18 +54,37 @@
 			(if (mm1-atom? e) (begin (define r (sem-assq e al)) (if (mm1-def? r) r e))
 				(if (pair? e) (cons (car e) (map (lambda (x) (sem-subst x al)) (cdr e))) e)))
 		(define (sem-app a b) (if (null? a) b (cons (car a) (sem-app (cdr a) b))))
-		# A dummy d of an unfolded definition: a name no list of changed variables holds, all sem-cong
-		# asks of it
-		(define (sem-fresh d) (string->symbol (string-append "_sem" (mm1-string d))))
+		(define (sem-atoms e acc)
+			(cond ((mm1-atom? e) (cons e acc)) ((pair? e) (sem-atoms (car e) (sem-atoms (cdr e) acc))) (else acc)))
+		# Names for the dummies ds of an unfolding at args: _sem1, _sem2... but the atoms of args, so an
+		# unfolding inside another binds no name free in its arguments (it may reuse a bound name that
+		# does not occur in them). MM1 counted one sequence through the whole run; the names reach no proof
+		(define (sem-fresh ds args)
+			(let ((used (sem-atoms args '())))
+				(let loop ((ds ds) (n 1))
+					(if (null? ds) '()
+						(let ((x (string->symbol (string-append "_sem" (mm1-string n)))))
+							(if (memq x used) (loop ds (+ n 1)) (cons x (loop (cdr ds) (+ n 1)))))))))
+		# The value of decl, a def as get-decl gives it, at args
+		(define (sem-expand decl args)
+			(let ((bis (list-ref decl 2)) (ds (list-ref decl 5)))
+				(sem-subst (list-ref decl 6)
+					(sem-app (mm1-map-lists (lambda (bi a) (list (car bi) a)) bis args)
+						(mm1-map-lists (lambda (dv x) (list (car dv) x)) ds (sem-fresh ds args))))))
+		# f := E. x g x and g a := E. x (a e. x): unfolding f, then g inside it, binds _sem1, then _sem2
+		(let* ((f '(def f () wff () ((x set)) (wex x (g x))))
+				(g '(def g ((a set)) wff () ((x set)) (wex x (wcel (cv a) (cv x)))))
+				(outer (sem-expand f '()))
+				(inner (sem-expand g (cdr (caddr outer)))))
+			(if (not (and (equal? outer '(wex _sem1 (g _sem1))) (equal? inner '(wex _sem2 (wcel (cv _sem1) (cv _sem2))))))
+				(error "irSem: a nested unfolding captures a name:" inner)))
 		(define (sem-unfold f args)
 			(mm1-lazy
 				(tac-bind (mm1-get-decl f)
-					(lambda (%m19)
-						(cond
-							((and (pair? %m19) (equal? (car %m19) 'def) (pair? (cdr %m19)) (pair? (cdr (cdr %m19))) (pair? (cdr (cdr (cdr %m19)))) (pair? (cdr (cdr (cdr (cdr %m19))))) (pair? (cdr (cdr (cdr (cdr (cdr %m19)))))) (pair? (cdr (cdr (cdr (cdr (cdr (cdr %m19))))))) (null? (cdr (cdr (cdr (cdr (cdr (cdr (cdr %m19)))))))))
-								(let* ((bis (car (cdr (cdr %m19)))) (ds (car (cdr (cdr (cdr (cdr (cdr %m19))))))) (val (car (cdr (cdr (cdr (cdr (cdr (cdr %m19))))))))) (tac-return (sem-subst val (sem-app (mm1-map-lists (lambda (bi a) (list (car bi) a)) bis args) (map (lambda (dv) (list (car dv) (sem-fresh (car dv)))) ds))))))
-							(#true (mm1-error (string-append "cannot unfold " (mm1-string f))))
-							(else (mm1-error "match: no arm matches" %m19)))))))
+					(lambda (decl)
+						(if (and (pair? decl) (eq? (car decl) 'def) (= (length decl) 7))
+							(tac-return (sem-expand decl args))
+							(mm1-error (string-append "cannot unfold " (mm1-string f))))))))
 		(define (sem-body x)
 			(mm1-lazy (tac-bind (mm1-get-decl x) (lambda (%v67) (tac-return (mm1-nth 6 %v67))))))
 		# sem-cong, sem-ccong and sem-cong1 on the lemma table tab
