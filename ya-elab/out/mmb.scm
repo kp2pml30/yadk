@@ -32,11 +32,14 @@
 
 		(define (byte n k) (band (>> n (* 8 k)) 255))
 
-		(define (u16 n) (bytevector (byte n 0) (byte n 1)))
+		(define (check-width n bits field)
+			(if (not (<= 0 n (- (<< 1 bits) 1))) (error "MMB unsigned field out of range:" field bits n)))
 
-		(define (u32 n) (bytevector (byte n 0) (byte n 1) (byte n 2) (byte n 3)))
+		(define (u32 n) (check-width n 32 'header) (bytevector (byte n 0) (byte n 1) (byte n 2) (byte n 3)))
 
-		(define (u64 n) (bytevector (byte n 0) (byte n 1) (byte n 2) (byte n 3) (byte n 4) (byte n 5) (byte n 6) (byte n 7)))
+		(define (u64 n)
+			(check-width n 64 'index)
+			(bytevector (byte n 0) (byte n 1) (byte n 2) (byte n 3) (byte n 4) (byte n 5) (byte n 6) (byte n 7)))
 
 		# a (cmd, data) pair
 		(define (cmd c data)
@@ -44,7 +47,7 @@
 				((= data 0) (bytevector c))
 				((< data 256) (bytevector (bior c #x40) data))
 				((< data 65536) (bytevector (bior c #x80) (byte data 0) (byte data 1)))
-				(else (bytevector (bior c #xC0) (byte data 0) (byte data 1) (byte data 2) (byte data 3)))))
+				(else (check-width data 32 'command-operand) (bytevector (bior c #xC0) (byte data 0) (byte data 1) (byte data 2) (byte data 3)))))
 
 		(define (padding pos) (band (- 8 (band pos 7)) 7))
 
@@ -79,15 +82,13 @@
 		(define unify-hyp #x36)
 
 		# a statement and its proof stream, a rope: data is the length of all of it
-		(define (stmt c proof)
-			(let ((n (rope-length proof)))
-				(rope-bytes
-					(rope
-						(cond
-							((< (+ n 2) 256) (bytevector (bior c #x40) (+ n 2)))
-							((< (+ n 3) 65536) (bytevector (bior c #x80) (byte (+ n 3) 0) (byte (+ n 3) 1)))
-							(else (let ((m (+ n 5))) (bytevector (bior c #xC0) (byte m 0) (byte m 1) (byte m 2) (byte m 3)))))
-						proof))))
+		(define (stmt-head c n)
+			(cond
+				((< (+ n 2) 256) (cmd c (+ n 2)))
+				((< (+ n 3) 65536) (cmd c (+ n 3)))
+				(else (check-width (+ n 5) 32 'statement-length) (cmd c (+ n 5)))))
+
+		(define (stmt c proof) (rope-bytes (rope (stmt-head c (rope-length proof)) proof)))
 
 		# a binder type: 55 bits of dependencies, the sort, whether bound
 		(define (arg bound? sort deps)
@@ -120,6 +121,7 @@
 
 		# the binder types of args as a rope, and bound name → its dependency bit
 		(define (binders cx args)
+			(if (> (length args) #xffff) (fail cx "more than 65535 arguments"))
 			(let loop ((bs args) (bit 1) (bits empty) (out '()))
 				(if (null? bs)
 					(values out bits)
@@ -493,13 +495,14 @@
 		# a table entry: NARGS, the term's sort byte or 0, the data's position
 		(define (entry-header nargs b p) (bytevector (byte nargs 0) (byte nargs 1) b 0 (byte p 0) (byte p 1) (byte p 2) (byte p 3)))
 
-		(define (assemble decls strip?)
+		(define (assemble decls strip? fail)
 			(lets ((of (λ (kind) (filter (λ (x) (eq? (car x) kind)) decls)))
 					(sorts (of 'sort)) (terms (of 'term)) (thms (of 'thm))
 					(p-terms (+ 40 (length sorts) (padding (+ 40 (length sorts)))))
 					(term-data term-ps pos (table (map cadr terms) (+ p-terms (* 8 (length terms)))))
 					(p-thms (+ pos (padding pos)))
 					(thm-data thm-ps p-proof (table (map cadr thms) (+ p-thms (* 8 (length thms)))))
+					(_ (if (> p-proof #xffffffff) (fail "MMB tables exceed the 32-bit offset range")))
 					(stmt-ps end (let loop ((ds decls) (pos p-proof) (ps '()))
 							(if (null? ds)
 								(values (reverse ps) pos)
@@ -526,7 +529,7 @@
 				(λ (k)
 					(let loop ((xs items) (sorts empty) (terms empty) (thms empty) (counts '(0 0 0)) (out '()) (atoms atoms))
 						(if (null? xs)
-							(cons (assemble (reverse out) strip?) atoms)
+							(cons (assemble (reverse out) strip? (λ (m) (k (cons m atoms)))) atoms)
 							(lets ((x (car xs)) (d (item-decl x)) (vis (item-vis x))
 									(cx (list sorts terms thms (λ (m) (k (cons (msg (item-name x) ": " m) atoms)))))
 									(name (decl-name d))
