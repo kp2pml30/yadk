@@ -23,7 +23,8 @@ fi
 [[ -e third-party/mm0/examples/set.mm0 && -e tools/bin/mm0-c ]] || bash tools/link.sh
 bash tools/pins.sh
 lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
-rs=$(readlink -e tools/bin/mm0-rs)
+# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 c=$(readlink -e tools/bin/mm0-c)
 time=${TIME:-/run/current-system/sw/bin/time}
 export RUST_MIN_STACK=67108864 PYTHONDONTWRITEBYTECODE=1
@@ -56,7 +57,7 @@ judge() {
 	local base=${1%.mmu} pre=()
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	rm -f -- "$base.mmb"
-	"${pre[@]}" "$rs" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
+	"${pre[@]}" "${rs[@]}" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 

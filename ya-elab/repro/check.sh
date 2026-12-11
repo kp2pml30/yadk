@@ -34,7 +34,8 @@ fi
 bash tools/pins.sh
 lisp=$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab
 transpile=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
-rs=$(readlink -e tools/bin/mm0-rs)
+# mm0-rs on 1 CPU: on more it can hang in a race (DECISIONS.md), and a hang fails after 20 min
+rs=(timeout 1200 taskset -c 0 "$(readlink -e tools/bin/mm0-rs)")
 c=$(readlink -e tools/bin/mm0-c)
 r=ya-elab/repro
 s=$(mktemp -d)
@@ -64,7 +65,7 @@ prove() {
 	fi
 	"$lisp" "$out/$root.scm" check --out "$out/$root.mmu" "${opts[@]}" >"$out/$root.out" 2>&1 || fail "$root: elaboration:" "$(tail -5 "$out/$root.out")"
 	"$lisp" ya-elab/mm0-join.scm "$(realpath "$dir")/$root.mm0" "$out/$root.joined.mm0" || fail "$root: the .mm0 join failed"
-	"$rs" compile -q "$out/$root.mmu" "$out/$root.mmb" >"$out/$root.rs.log" 2>&1 || fail "$root: mm0-rs:" "$(tail -5 "$out/$root.rs.log")"
+	"${rs[@]}" compile -q "$out/$root.mmu" "$out/$root.mmb" >"$out/$root.rs.log" 2>&1 || fail "$root: mm0-rs:" "$(tail -5 "$out/$root.rs.log")"
 	"$c" "$out/$root.mmb" <"$out/$root.joined.mm0" >"$out/$root.c.log" 2>&1 || fail "$root: mm0-c:" "$(tail -5 "$out/$root.c.log")"
 	[[ -z $cache ]] || bash ya-elab/cache.sh publish "$lisp" "$out/new" "$cache"
 }
@@ -102,7 +103,7 @@ echo "scope: root.mm1 accepted with no cache, on a fresh cache and with b's entr
 # frozen: siblings u1 and u2 both import the frozen lib.mm1; root's proof unfolds its def an
 for run in cold fresh warm; do
 	mkdir -p "$s/frozen-$run"
-	"$rs" compile $r/frozen/lib/lib.mm1 "$s/frozen-$run/lib.mmu" >/dev/null 2>&1 || fail "frozen: mm0-rs cannot export lib.mm1"
+	"${rs[@]}" compile $r/frozen/lib/lib.mm1 "$s/frozen-$run/lib.mmu" >/dev/null 2>&1 || fail "frozen: mm0-rs cannot export lib.mm1"
 	targs=(--frozen $r/frozen/lib/lib.mm1 lib.mmu "$(realpath --relative-to="$s/frozen-$run" $r/frozen/lib/lib.mm0)")
 	case $run in
 	cold) prove "$s/frozen-$run" $r/frozen/src root ;;
@@ -150,19 +151,19 @@ grep -qx 'cache: 1 hits, 3 misses, 0 entries that did not match their sum made a
 cmp "$s/effects-cold/root.mmu" "$s/effects-fresh/root.mmu" && cmp "$s/effects-cold/root.mmu" "$s/effects-warm/root.mmu" ||
 	fail "effects: the MMU differs on the cache"
 echo "effects: $(grep -o '[0-9]* theorems elaborated' "$s/effects-cold/root.out"), accepted by mm0-rs and mm0-c; on the cache only the unit with no effects hits, the same MMU"
-(cd $r/effects && "$rs" compile -q held.mm1 >"$s/held.rs" 2>&1) || fail "effects: mm0-rs rejects held.mm1:" "$(tail -3 "$s/held.rs")"
+(cd $r/effects && "${rs[@]}" compile -q held.mm1 >"$s/held.rs" 2>&1) || fail "effects: mm0-rs rejects held.mm1:" "$(tail -3 "$s/held.rs")"
 code=0
 (prove "$s/held" $r/effects held) 2>"$s/held.err" || code=$?
 [[ $code == 1 ]] && grep -q 'a ref held in a value, which MM1 reads through here: not mapped' "$s/held.err" ||
 	fail "effects: held.mm1: exit $code" "$(<"$s/held.err")"
 echo "effects: held.mm1, a ref a parameter holds given to null?, refused"
-(cd $r/effects && "$rs" compile -q truth.mm1 >"$s/truth.rs" 2>&1) || fail "effects: mm0-rs rejects truth.mm1:" "$(tail -3 "$s/truth.rs")"
+(cd $r/effects && "${rs[@]}" compile -q truth.mm1 >"$s/truth.rs" 2>&1) || fail "effects: mm0-rs rejects truth.mm1:" "$(tail -3 "$s/truth.rs")"
 code=0
 (prove "$s/truth" $r/effects truth) 2>"$s/truth.err" || code=$?
 [[ $code == 1 ]] && grep -q 'a ref held in a value, tested, which MM1 reads through: not mapped' "$s/truth.err" ||
 	fail "effects: truth.mm1: exit $code" "$(<"$s/truth.err")"
 echo "effects: truth.mm1, a ref a parameter holds tested by if, refused"
-(cd $r/effects && "$rs" compile -q closed.mm1 >"$s/closed.rs" 2>&1) || fail "effects: mm0-rs rejects closed.mm1:" "$(tail -3 "$s/closed.rs")"
+(cd $r/effects && "${rs[@]}" compile -q closed.mm1 >"$s/closed.rs" 2>&1) || fail "effects: mm0-rs rejects closed.mm1:" "$(tail -3 "$s/closed.rs")"
 code=0
 (prove "$s/closed" $r/effects closed) 2>"$s/closed.err" || code=$?
 [[ $code == 1 ]] && grep -q 'the proof term of a closed goal, read: not mapped' "$s/closed.err" ||
@@ -200,7 +201,7 @@ echo "effects: count.mm1, an effectful function's dropped pure pass is not count
 # globals win, also back to an earlier import's when imported again; a ref that a's own global and
 # lib's both reach, changed by a and b, is 2 copies in MM1 and an error when read
 for root in root again clash temps; do
-	(cd $r/diamond && "$rs" compile -q $root.mm1 >"$s/diamond-$root.rs" 2>&1) || fail "diamond: mm0-rs rejects $root.mm1:" "$(tail -3 "$s/diamond-$root.rs")"
+	(cd $r/diamond && "${rs[@]}" compile -q $root.mm1 >"$s/diamond-$root.rs" 2>&1) || fail "diamond: mm0-rs rejects $root.mm1:" "$(tail -3 "$s/diamond-$root.rs")"
 done
 prove "$s/diamond" $r/diamond root
 prove "$s/diamond" $r/diamond again
