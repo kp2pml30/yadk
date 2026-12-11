@@ -36,3 +36,6 @@ pub theorem t11 (a: wff): $ a -> a $ = (focus (def g (hd (get-goals))) (apply se
 do { (def my-auto (if #t auto close)) };
 -- a global whose value is an effectful function, called
 pub theorem t12 (a: wff): $ a -> a $ = (focus (refine '(ax_mp (ax_mp ax_2 _) _)) (my-auto) (close));
+-- focus puts the other goals back as set-goals does: the closed copies are gone
+pub theorem t13 (a: wff): $ a -> a $ = (focus (def g (hd (get-goals))) (set-goals g g g) (focus (refine 'id))
+  (if (null? (get-goals)) #undef (refine 'ax_1)));

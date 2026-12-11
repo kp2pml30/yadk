@@ -505,7 +505,10 @@
 								((not (result-ok? r)) r)
 								((pair? (open-goals (result-state r)))
 									(fail-in (result-state r) "focus: the focused goal is not solved"))
-								(else (ok mm1-undef (put (result-state r) 'goals (cdr goals))))))))))
+								# put back as MM1's set-goals does: the open ones
+								(else
+									(let ((s (result-state r)))
+										(ok mm1-undef (put s 'goals (filter (λ (e) (open? s e)) (cdr goals))))))))))))
 
 		# MM1's (have 'h [STMT] PROOF): PROOF refined against the statement STMT, or against a
 		# statement its proof makes known, which is then hypothesis h
