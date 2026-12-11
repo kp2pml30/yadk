@@ -146,7 +146,8 @@ remake "$s/remade" --names "$s/names"
 (cd "$s" && sha256sum --quiet -c "$OLDPWD/$r/migration.sha256") || fail 'the transpiler did not reproduce the R1.1.1 migration'
 "$rs" compile -q "$w/model.mm1" "$s/mm1.mmu"
 "$lisp" ya-elab/mmu-compare.scm "$s/main/main.mmu" "$s/mm1.mmu" "$s/names" >"$s/compared" || fail "MM1 statements:" "$(tail -5 "$s/compared")"
-tail -1 "$s/compared"
+grep -P '^statements total ([1-9]\d*) of \1 equal as mm0-c compares, \1 with the same names and dummy order too$' "$s/compared" ||
+	fail 'MM1 names or dummy order differ, or no statements compared' "$(tail -1 "$s/compared")"
 printf '*\n' >"$s/all"
 for kind in explicit frozen-proof; do
 	dir=$s/$kind
