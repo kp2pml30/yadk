@@ -131,7 +131,10 @@ that is run unchecked.
             (fold (λ (out lib)
                      (lets ((v (env-get (cdr lib) binding missing))
                             (entry (and (not (eq? v missing)) (cache-entry env (car lib)))))
-                        (if entry (cons (cons v (ref entry 1)) out) out)))
+                        (if entry
+                            (let ((key (ref entry 1)))
+                               (cons (cons v (if (eq? key 'image) (cons (image-hash) (car lib)) key)) out))
+                            out)))
                #n (loaded-libraries env))))
 
       # load-exps is defined last, so it is carried along with the settings

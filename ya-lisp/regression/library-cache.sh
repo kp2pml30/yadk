@@ -74,6 +74,14 @@ SCM
 key=$("$lisp" key.scm 2>&1) || fail "$key"
 [[ $key =~ ^[0-9a-hjkmnp-tv-z]{52}$ ]] || fail "no key for made: $key"
 
+cat >image-keys.scm <<'SCM'
+(import (owl toplevel) (ya hash) (ya sys) (ya fasl))
+(define (main sys)
+   (let ((a (assq blake3 (sys-export-keys sys 'blake3))) (b (assq fasl-encode (sys-export-keys sys 'fasl-encode))))
+      (if (and a b (not (equal? (cdr a) (cdr b)))) 0 1)))
+SCM
+"$lisp" image-keys.scm || fail 'image libraries share a provenance key'
+
 # c changes: c, b and a miss, d does not; only c's head is new
 before=$(blobs cache)
 printf '\n' >>t/c.scm
