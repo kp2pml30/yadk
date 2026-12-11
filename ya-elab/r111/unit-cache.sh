@@ -19,3 +19,14 @@ printf '\n' >>"$s/t/a.scm"
 grep -Fx 'cache: 1 hits, 2 misses' "$s/edit.log"
 grep -Eq '^cache-unit c [^ ]+ hit$' "$s/edit.log"
 cmp "$s/cold.mmu" "$s/edit.mmu"
+# A library may construct F as plain data without importing the elaborator.
+mkdir -p "$s/source/core" "$s/source/t"
+cp "$PWD"/ya-elab/core/*.scm "$s/source/core/"
+cp "$s/model.mm0" "$s/source/"
+printf '(define-library (t data) (import (owl toplevel)) (export F) (begin (define F (put empty (quote name) "data"))))\n' >"$s/source/t/data.scm"
+printf '(import (core file) (prefix (t data) d:))\n(define P (proof-file "model.mm0"))\n(import-unit P d:F)\n(define main (proof-main P))\n' >"$s/source/top.scm"
+for run in first changed; do
+	printf '\n' >>"$s/source/core/file.scm"
+	"$lisp" -I "$s/source" -I "$PWD/ya-elab" "$s/source/top.scm" check --cache "$s/cache" >"$s/$run.log"
+	grep -Fxq 'cache: 0 hits, 1 misses' "$s/$run.log"
+done

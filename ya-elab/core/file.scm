@@ -1010,7 +1010,7 @@
 		(define (par-decls sys run S decls)
 			(lets ((original (unit-table decls))
 					(cache (and (opt run 'cache) (make-cache (sys-fs sys) (opt run 'cache))))
-					(options (map (λ (k) (opt run k)) '(store fuel param)))
+					(options (map (λ (k) (opt run k)) '(build store fuel param)))
 					(keys (if cache (unit-keys (sys-fs sys) (opt run 'base) original unit-imports options) empty))
 					(hits (ff-fold (λ (ff i key)
 						(let ((v (and (string? key) (cache-lookup cache key #f))))
@@ -1283,7 +1283,8 @@
 								(run (put run 'base (or (opt run 'base) (directory-of file))))
 								(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
 								(memo (and (not (opt run 'only)) (not (opt run 'variants)) (not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)) (opt run 'cache)))
-								(run (put run 'cache memo))
+								(build (and memo (assq proof-file (sys-export-keys sys 'proof-file))))
+								(run (pipe run (put 'cache (and build memo)) (put 'build (and build (cdr build)))))
 								(flat loaded (load-mm0 (sys-fs sys) memo mm0-path))
 								(decls origin (file-decls f (if memo (list->ff (sys-export-keys sys 'F)) empty)))
 								(run (pipe run
