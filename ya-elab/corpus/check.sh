@@ -10,8 +10,8 @@
 #   mm0-rs found instead of their source, those TASK.frozen-proof lists its MMU proof as it is
 # - ya-elab --out on the result cache (ya-elab/cache.sh; none with --cold); copies of 1 file in 2
 #   tasks share a cache entry when their transpiled text and imports are the same
-# - the verdict .mm0 (the task's .mm0 joined by mm0-rs) and our MMU as ya-elab/corpus/TASK.sha256
-#   pins them, the MMU as a run with no cache made it, so a run on the cache gives the same bytes; the
+# - the verdict .mm0 (the task's .mm0 joined by ya-elab/mm0-join.scm, byte for byte as mm0-rs join)
+#   and our MMU as ya-elab/corpus/TASK.sha256 pins them, the MMU as a run with no cache made it, so a run on the cache gives the same bytes; the
 #   .mm0's primitives those of hello/primitives.allow; mm0-rs (exit 0) and mm0-c (exit 0) accept our MMU
 # - the run's cache entries published once these checks pass
 # - every statement equal to mm0-rs's own elaboration of the same tree
@@ -155,7 +155,7 @@ for t in "${tasks[@]}"; do
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
 	summary=$(grep "theorems elaborated" "$o/elab.out" | sed "s|^$o/||")
 	# the verdict .mm0 and our MMU, pinned: the MMU as a run with no cache made it
-	(cd "$(dirname "$mm0")" && "$rs" join "$(basename "$mm0")" "$o/joined.mm0")
+	"$lisp" ya-elab/mm0-join.scm "$mm0" "$o/joined.mm0" || fail "$t: the .mm0 join failed"
 	[[ -z $update ]] || (cd "$o" && sha256sum joined.mm0 out.mmu) >"$d/$t.sha256"
 	(cd "$o" && sha256sum --quiet -c "$OLDPWD/$d/$t.sha256" 2>/dev/null) ||
 		fail "$t: the joined .mm0 or our MMU${CACHE:+ on the cache} differs from $d/$t.sha256: $(cd "$o" && sha256sum joined.mm0 out.mmu)"
