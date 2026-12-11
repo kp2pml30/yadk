@@ -6,8 +6,8 @@
 # tools/mm1-transpile:
 # - the staged tree: a copy of work/ (tracked files), the task's stage command run in it; every
 #   R0.2b, R0.2c or lib copy of work/'s R0.2b or R0.2c, the same files importing the same files
-#   (base.py), is the shared base, transpiled once (--extern) or committed (--committed); every
-#   other directory of work/ with committed libraries is committed
+#   (base.py), is the committed base (--committed), as is every other directory of work/ with
+#   committed libraries
 # - the counts of the transpiler and of ya-elab, and the statement comparison, as ya-elab/corpus/TASK.expect
 # - the theorems ya-elab/corpus/TASK.explicit lists (ELABORATOR.md E12.8, each with why) get the proof term
 #   mm0-rs found instead of their source, those TASK.frozen-proof lists its MMU proof as it is
@@ -135,20 +135,15 @@ stage() {
 	echo "$out"
 }
 
-# externs TREE [TASK]: --extern or --committed arguments for every R0.2b, R0.2c or lib directory
-# under TREE that is a copy of work/'s R0.2b or R0.2c (base.py: the same files, importing the same
-# files), and --committed for TREE's directories of work/ with committed libraries but TASK's
+# externs TREE [TASK]: --committed arguments for every R0.2b, R0.2c or lib directory under TREE
+# that is a copy of work/'s R0.2b or R0.2c (base.py: the same files, importing the same files), and
+# for TREE's other directories of work/ with committed libraries but TASK's
 externs() {
 	local dir base x
 	while read -r dir; do
 		base=R0.2b
 		[[ $(basename "$dir") != R0.2c ]] || base=R0.2c
-		python3 -I -B $d/base.py "$dir" "work/$base" || continue
-		if is_committed $base; then
-			printf -- '--committed\n%s\n%s\n' "$dir" "$base"
-		else
-			printf -- '--extern\n%s\nbase %s\n' "$dir" "$base"
-		fi
+		! python3 -I -B $d/base.py "$dir" "work/$base" || printf -- '--committed\n%s\n%s\n' "$dir" "$base"
 	done < <(find "$1" -type d \( -name R0.2b -o -name R0.2c -o -name lib \) | sort)
 	for x in "${committed[@]}"; do
 		[[ $x == R0.2[bc] || $x == "${2:-}" || ! -d $1/$x ]] || printf -- '--committed\n%s\n%s\n' "$1/$x" "$x"
@@ -188,13 +183,8 @@ for t in "${tasks[@]}"; do
 		mapfile -t ext < <(externs "$tree")
 		timed transpile "$transpile" --root "$root" --own "$tree" --out "$o/t" --name t "${ext[@]}" "${fallback[@]}" \
 			--report "$o/report.txt" --names "$o/names.txt" >"$o/transpile.log" 2>&1 || fail "$t: transpiler:" "$(tail -3 "$o/transpile.log")"
-		# the base: the R0.2b and R0.2c files it imports, transpiled from work/
-		mapfile -t roots < <(grep -rhoP '\(base \K(R0\.2[bc])( [^() ]+)+(?=\))' "$o/t" | sort -u | awk '{ printf "--root\nwork/%s/", $1; for (i = 2; i < NF; i++) printf "%s/", $i; printf "%s.mm1\n", $NF }')
-		if ((${#roots[@]})); then
-			"$transpile" "${roots[@]}" --own work --out "$o/base" --name base >"$o/base.log" 2>&1 || fail "$t: transpiler, the base:" "$(tail -3 "$o/base.log")"
-		fi
 		lib="t $head"
-		dirs+=(t base)
+		dirs+=(t)
 		mapfile -t cands < <(awk '$1 == "file" { print "t/" substr($2, 1, length($2) - 4) ".scm" }' "$o/report.txt" | tac)
 	fi
 	rel=$(realpath -s --relative-to="$o" "$mm0")
