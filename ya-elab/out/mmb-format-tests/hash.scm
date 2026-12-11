@@ -1,0 +1,10 @@
+(import (out mmb))
+
+(define (main sys)
+	(lets ((suffix '(1 2 3 4 5 6 7))
+			(buckets (fold (λ (m i) (put m (key-hash (cons 'term (cons i suffix))) #t)) empty (iota 0 1 1024))))
+		(if (< (length (ff->list buckets)) 900) (error "common suffix collapsed distinct term keys"))
+		(lets ((n 1024) (args (reverse (iota 0 1 n))) (de (dedup n))
+				(id _ (subst de (list 0 n de 0) args)))
+			(if (not (= id (- n 1))) (error "substitution changed argument order")))
+		0))

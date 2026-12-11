@@ -143,7 +143,7 @@
 
 		# of the numbers in key, all fixnums below 2^20
 		(define (key-hash key)
-			(fold (λ (h x) (band (+ (* h 8) (if (fixnum? x) (band x #xffff) 1)) #xfffff)) 0 key))
+			(fold (λ (h x) (band (+ (* h 31) (if (number? x) x 1)) #xfffff)) 0 key))
 
 		(define (node de id) (get (cadr de) id #f))
 
@@ -210,7 +210,8 @@
 		# once and reused after, the arguments reused at each variable
 		(define (subst de td args)
 			(lets ((sde (caddr td))
-					(memo (fold (λ (m i) (put m i (list-ref args i))) empty (iota 0 1 (cadr td))))
+					(memo (let loop ((args args) (i 0) (m empty))
+						(if (null? args) m (loop (cdr args) (+ i 1) (put m i (car args))))))
 					(id de memo
 						(let walk ((id (cadddr td)) (de de) (memo memo))
 							(let ((done (get memo id #f)))
