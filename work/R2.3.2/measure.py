@@ -23,8 +23,8 @@ def sources(entry):
     return '\n'.join(f.read_text().rstrip('\n') for f in sorted(seen)), len(seen)
 
 
+# R2.3.1 (R2.3's sum.mm1) is measured no more: R2.3 is committed as .scm since its switch
 for tag, entry, spec, stripped in [
-    ('R2.3.1', ROOT / '../R2.3/yair/sum.mm1', ROOT / '../R2.3/build/sum.flat.mm0', ROOT / '../R2.3/build/sum.s.mmb'),
     ('R2.3.2', ROOT / 'yair/verified.mm1', ROOT / 'build/verified.flat.mm0', ROOT / 'build/verified.s.mmb'),
 ]:
     normal = OUT / (tag + '.mmb')
