@@ -5,7 +5,9 @@
 #   decl file line   the declaration being elaborated and where its form is
 #   names vars    the binders: names in order, name → (BINDER . LVAR)
 #   hyps          ((NAME . TERM) ...) in order, the declaration's and those of have
-#   goals         ((ID NAME TARGET PATH) ...), the first is worked on; NAME is #false or ?x's x
+#   goals         ((ID NAME TARGET PATH HOLE NHYPS) ...), the first is worked on; NAME is #false,
+#                 ?x or ?; HOLE whether the proof term wrote it (_ ?x ?); NHYPS how many of hyps it
+#                 may use
 #   pending       goals made by the current refine, newest first
 #   next          the next goal id
 #   assigned      goal id → proof node
@@ -16,6 +18,7 @@
 #   extra         refine-extra-args, or #false
 #   steps0        the store's unification steps when the declaration began
 #   proof goal    the term refine works on and the goal it is for, for errors
+#   nhyps         that goal's NHYPS, which the goals refine makes take
 # A failed result keeps the newest store state, so a caller can roll back to a checkpoint: an old
 # state is a valid value, but the store it names has moved on (E8.4: the C store rejects it).
 # Proof nodes, until extract makes the proof of the declaration: (goal ID), (hyp NAME),
@@ -63,11 +66,11 @@
 						(cons 'names (map binder-name binders))
 						(cons 'vars (fold (λ (ff b) (put ff (binder-name b) (cons b (get vars (binder-name b) #f)))) empty binders))
 						(cons 'hyps (zip cons (map car hyps) hterms))
-						(cons 'goals (list (list 0 #f cterm '()))) (cons 'pending '()) (cons 'next 1)
+						(cons 'goals (list (list 0 #f cterm '() #f (length hyps)))) (cons 'pending '()) (cons 'next 1)
 						(cons 'assigned empty) (cons 'haves empty)
 						(cons 'msorts empty) (cons 'named empty) (cons 'mnames empty)
 						(cons 'trace '()) (cons 'extra extra) (cons 'steps0 steps0)
-						(cons 'proof #f) (cons 'goal cterm) (cons 'dummies '())))))
+						(cons 'proof #f) (cons 'goal cterm) (cons 'nhyps #f) (cons 'dummies '())))))
 
 		# a state with no declaration and no goals, for Lisp a file runs between declarations
 		(define (lisp-state S st ctx file)
@@ -77,7 +80,7 @@
 					(cons 'names '()) (cons 'vars empty) (cons 'hyps '()) (cons 'goals '()) (cons 'pending '()) (cons 'next 1)
 					(cons 'assigned empty) (cons 'haves empty) (cons 'msorts empty) (cons 'named empty) (cons 'mnames empty)
 					(cons 'trace '()) (cons 'extra #f) (cons 'steps0 (car ((store-stats S) st)))
-					(cons 'proof #f) (cons 'goal #f) (cons 'dummies '()))))
+					(cons 'proof #f) (cons 'goal #f) (cons 'nhyps #f) (cons 'dummies '()))))
 
 		# term t resolved, as an S-expression
 		(define (term-sexp s t)
@@ -314,7 +317,7 @@
 							(ok t (with-st s st))))))
 			(cond
 				# a hole at a bound position, as in MM1, must become a bound variable by the end
-				((eq? pre '_) (lets ((m s (new-meta s sort #f))) (ok m s)))
+				((memq pre '(_ ?)) (lets ((m s (new-meta s sort #f))) (ok m s)))
 				((named-symbol? pre)
 					(let ((m (get (state-get s 'named) pre #f)))
 						(cond
@@ -411,8 +414,9 @@
 							'expected (math s (elide 'expected ee)) 'actual (math s (elide 'actual ea))
 							'clash clash 'expected-term ee 'actual-term ea)))))
 
-		(define (new-goal s tgt name path)
-			(let* ((id (state-get s 'next)) (g (list id name tgt path)))
+		# a goal inside the goal refine works on may use the hypotheses that one may
+		(define (new-goal s tgt name path hole)
+			(let* ((id (state-get s 'next)) (g (list id name tgt path hole (state-get s 'nhyps))))
 				(ok (list 'goal id) (pipe s (put 'next (+ id 1)) (put 'pending (cons g (state-get s 'pending)))))))
 
 		# path of the argument at position i, which is the path itself in a generated term
@@ -443,8 +447,9 @@
 				(cond
 					((and (pair? pre) (eq? (car pre) ':at)) (proof (caddr pre) tgt (cadr pre) #f s))
 					((and (pair? pre) (eq? (car pre) ':verb)) (coerce s tgt (caddr pre) (cadr pre) path))
-					((eq? pre '_) (new-goal s tgt #f path))
-					((named-symbol? pre) (new-goal s tgt pre path))
+					((eq? pre '_) (new-goal s tgt #f path #t))
+					((meta-symbol? pre) (new-goal s tgt pre path #t))
+					((eq? pre '?) (new-goal s tgt pre path #t))
 					((symbol? pre) (elab-app pre '() 'regular tgt path virtual path s))
 					((procedure? pre)
 						(let ((r (pre tgt s)))
@@ -490,7 +495,7 @@
 									((pair? hs)
 										(let ((r (if (pair? args)
 													(proof (cdar args) (car hs) (child path virtual (caar args)) #f s)
-													(new-goal s (car hs) #f path))))
+													(new-goal s (car hs) #f path #f))))
 											(if (result-ok? r)
 												(loop (cdr hs) (if (pair? args) (cdr args) args) (cons (result-value r) proofs) (result-state r))
 												r)))
@@ -529,7 +534,7 @@
 							(fail-at s 'tactic "refine: no goals" #f)
 							(lets ((g (car goals))
 									(s0 s)
-									(s (pipe s (put 'goals (cdr goals)) (put 'pending '()) (put 'proof pre) (put 'goal (caddr g))))
+									(s (pipe s (put 'goals (cdr goals)) (put 'pending '()) (put 'proof pre) (put 'goal (caddr g)) (put 'nhyps (list-ref g 5))))
 									(r (elab-proof pre (caddr g) '() #f s)))
 								(if (result-ok? r)
 									(let ((s (result-state r)))
@@ -539,7 +544,8 @@
 												(put 'goals (append (reverse (state-get s 'pending)) (cdr goals)))
 												(put 'pending '())
 												(put 'proof (state-get s0 'proof))
-												(put 'goal (state-get s0 'goal)))))
+												(put 'goal (state-get s0 'goal))
+												(put 'nhyps (state-get s0 'nhyps)))))
 									r)))))))
 
 		# a procedure for a refine term: m proves the part's target as its first goal, and the goals m
@@ -548,7 +554,7 @@
 			(λ (tgt s)
 				(let* ((id (state-get s 'next))
 						(goals (state-get s 'goals))
-						(r (m (pipe s (put 'next (+ id 1)) (put 'goals (list (list id #f tgt '())))))))
+						(r (m (pipe s (put 'next (+ id 1)) (put 'goals (list (list id #f tgt '() #f (state-get s 'nhyps))))))))
 					(if (result-ok? r)
 						(let ((s2 (result-state r)))
 							(ok (list 'goal id)
@@ -557,19 +563,20 @@
 									(put 'goals goals))))
 						r))))
 
-		# prove store term t with m on it as the only goal, then go on with it as hypothesis name
+		# prove store term t with m on it as the only goal, then go on with it as hypothesis name, which
+		# the goals there before may use
 		(define (have-term name t m)
 			(λ (s)
 				(lets ((id (state-get s 'next))
 						(goals (state-get s 'goals))
-						(r2 (m (pipe s (put 'next (+ id 1)) (put 'goals (list (list id name t '())))))))
+						(r2 (m (pipe s (put 'next (+ id 1)) (put 'goals (list (list id name t '() #f (length (state-get s 'hyps)))))))))
 					(if (not (result-ok? r2))
 						r2
-						(let ((s2 (result-state r2)))
+						(lets ((s2 (result-state r2)) (hyps (append (state-get s2 'hyps) (list (cons name t)))))
 							(ok #t
 								(pipe s2
-									(put 'goals (append (state-get s2 'goals) goals))
-									(put 'hyps (append (state-get s2 'hyps) (list (cons name t))))
+									(put 'goals (append (state-get s2 'goals) (map (λ (g) (append (take g 5) (list (length hyps)))) goals)))
+									(put 'hyps hyps)
 									(put 'haves (put (state-get s2 'haves) name id)))))))))
 
 		# prove stmt, a math string, with m on it as the only goal, then go on with it as hypothesis name
@@ -610,16 +617,40 @@
 		(define (has-meta? e)
 			(if (pair? e) (any has-meta? (cdr e)) (meta-symbol? e)))
 
+		# the variables of the declaration as MM0 binders, dummies as .x: SORT
+		(define (var-texts s)
+			(define (sym x) (symbol->string x))
+			(define (words xs) (fold (λ (acc x) (string-append acc " " (sym x))) "" xs))
+			(map
+				(λ (name)
+					(let ((b (car (get (state-get s 'vars) name #f))))
+						(cond
+							((member (list name (binder-sort b)) (state-get s 'dummies)) (string-append "." (sym name) ": " (sym (binder-sort b))))
+							((eq? (binder-kind b) 'bound) (string-append "{" (sym name) ": " (sym (binder-sort b)) "}"))
+							(else (string-append "(" (sym name) ": " (sym (binder-sort b)) (words (binder-deps b)) ")")))))
+				(state-get s 'names)))
+
+		# goals left: every one a record (hole (name N) (path P) (type T) (hyps H)), N its name, _
+		# or goal when the proof term has no hole there, H the hypotheses it may use
+		(define (goals-error s goals)
+			(let loop ((gs goals) (holes '()) (s s))
+				(if (pair? gs)
+					(lets ((g (car gs)) (e s (term-sexp s (caddr g))))
+						(loop (cdr gs)
+							(cons
+								(list 'hole (list 'name (or (cadr g) (if (list-ref g 4) '_ 'goal))) (list 'path (cadddr g))
+									(list 'type (math s (elide 'type e))) (list 'hyps (map car (take (state-get s 'hyps) (list-ref g 5)))))
+								holes)
+							s))
+					(fail-at s 'goals (msg (length goals) " goal" (if (null? (cdr goals)) "" "s") " left") (cadddr (car goals))
+						'holes (reverse holes) 'vars (let ((vs (var-texts s))) (and (pair? vs) vs))))))
+
 		# the proof of the declaration from the root goal, with its conversions: ok with the proof as
 		# an S-expression, or fail when goals or metavariables are left
 		(define (extract s)
 			(let ((goals (state-get s 'goals)))
 				(if (pair? goals)
-					(lets ((g (car goals)) (e s (term-sexp s (caddr g))))
-						(fail-at s 'goals
-							(msg (length goals) " goal" (if (null? (cdr goals)) "" "s") " left, the first "
-								(if (cadr g) (msg (cadr g) ": ") "") (math s e))
-							(cadddr g)))
+					(goals-error s goals)
 					(call/cc
 						(λ (k)
 							(define ctx (state-get s 'ctx))

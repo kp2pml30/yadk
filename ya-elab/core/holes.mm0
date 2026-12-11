@@ -1,0 +1,17 @@
+delimiter $ ( ) ~ $;
+strict provable sort wff;
+sort nat;
+term im (p q: wff): wff;
+infixr im: $->$ prec 25;
+term al {x: nat} (p: wff x): wff;
+term P (a: nat): wff;
+term Q (a: nat): wff;
+term C (a b: nat): wff;
+term three: nat;
+term five: nat;
+axiom ax_1 (a b: wff): $ a -> b -> a $;
+axiom ax_2 (a b c: wff): $ (a -> b -> c) -> (a -> b) -> a -> c $;
+axiom ax_mp (a b: wff): $ a -> b $ > $ a $ > $ b $;
+axiom ax_gen {x: nat} (p: wff x): $ p $ > $ al x p $;
+axiom ax_inst {x: nat} (a: wff): $ al x (P x -> a) $ > $ a $;
+axiom foo (a b: nat): $ P a $ > $ Q b $ > $ C a b $;

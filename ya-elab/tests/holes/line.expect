@@ -1,0 +1,30 @@
+ya-elab/holes-unit.scm:34: error[goals] in two_holes at 5: 2 goals left
+	? at 5: a -> b
+	?rest at 6: a -> b -> c
+	vars: (a: wff) (b: wff) (c: wff)
+	hyp h1: b
+	hyp h2: a -> b -> c
+ya-elab/holes-unit.scm:37: error[goals] in nested at 1.1.1: 2 goals left
+	?p at 1.1.1: ?5 -> b
+	?q at 1.1.2: ?5
+	vars: (a: wff) (b: wff) (c: wff)
+	hyp h1: b
+	hyp h2: a -> b -> c
+ya-elab/holes-unit.scm:40: error[goals] in under at 1.4: 1 goal left
+	?h at 1.4: P x -> a
+	vars: (a: wff) .x: nat
+ya-elab/holes-unit.scm:43: error[goals] in inferred at 1: 2 goals left
+	_ at 1: P three
+	_ at 2: Q five
+ya-elab/holes-unit.scm:46: error[goals] in missing at root: 1 goal left
+	goal at root: a -> b -> c
+	vars: (a: wff) (b: wff) (c: wff)
+	hyp h1: b
+	hyp h2: a -> b -> c
+ya-elab/holes-unit.scm:50: error[goals] in have_hyps at root: 2 goals left
+	?inner at root: a -> a (hyps: h)
+	goal at root: a -> a
+	vars: (a: wff) (b: wff)
+	hyp h: b
+	hyp aa: a -> a
+ya-elab/holes-unit.scm: 3 theorems elaborated and replay-checked, 6 errors; proves the first 15 of 15 declarations of core/holes.mm0; 58 unification steps

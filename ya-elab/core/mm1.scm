@@ -249,7 +249,7 @@
 				(list->ff (list (cons 'heap heap) (cons 'owners owners) (cons 'next (get w 'next 0))))))
 
 		# --Goals and metavariables, as MM1's refs to them. A goal is (mm1-goal ENTRY), ENTRY its
-		# (ID NAME TARGET PATH) in the goals, open while assigned has no proof of ID; get! gives a goal
+		# (ID NAME TARGET PATH HOLE NHYPS) in the goals, open while assigned has no proof of ID; get! gives a goal
 		# value while it is open, else (closed-proof ID): MM1 gives its proof term, which only goal?
 		# may read here. A metavariable is (mm1-mvar TERM SORT); get! gives
 		# its value, or (mm1-mvar-value SORT) while it has none. Terms are as get-decl gives them,
