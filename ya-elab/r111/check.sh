@@ -10,7 +10,8 @@
 #   the verdict; a run's entries are published once its MMU passed the verdict
 # - the verdict .mm0 (model.mm0 joined) as pinned in verdict.sha256; its primitives those of
 #   hello/primitives.allow; R1.1.1's audit.py passes on it
-# - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined model.mm0
+# - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined model.mm0 (with YA_MMB=ours
+#   our MMB writer, ya-elab/mmu-mmb.scm, in mm0-rs's place)
 # - negative controls: a source proof broken by hand; a frozen MMU proof (core mm1's frozen-proof)
 #   broken by hand, passed on by ya-elab, rejected by mm0-rs, its cache entry not published;
 #   R1.1.1's false Boolean law (audit.py) against our MMB
@@ -57,13 +58,14 @@ timed() {
 	"$time" -a -o "$s/times" -f "$label: %e s, %M KiB" "$@"
 }
 
-# judge MMU MM0: 0 when mm0-rs converts MMU (exit 0) and mm0-c accepts the MMB, 2 when mm0-rs
-# fails (its MMB is not used), 1 when mm0-c rejects
+# judge MMU MM0: 0 when mm0-rs (or ours, mmb_command) converts MMU (exit 0) and mm0-c accepts the
+# MMB, 2 when the conversion fails (its MMB is not used), 1 when mm0-c rejects
 judge() {
-	local base=${1%.mmu} pre=()
+	local base=${1%.mmu} pre=() mmb
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	rm -f -- "$base.mmb"
-	"${pre[@]}" "$rs" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
+	mmb_command "$1" "$base.mmb"
+	"${pre[@]}" "${mmb[@]}" >"$base.rs.log" 2>&1 || return 2
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 
@@ -128,10 +130,10 @@ cp "$s/model.flat.mm0" "$s/build/"
 echo "verdict: model.mm0 joined as pinned; $(grep -c '^axiom' "$s/model.prims") axioms and the primitives of set.mm0 without ax_ac; audit.py passes"
 
 code=0
-TL="mm0-rs: our MMU to MMB" judge "$s/main/main.mmu" "$s/model.flat.mm0" || code=$?
+TL="${YA_MMB:-mm0-rs}: our MMU to MMB" judge "$s/main/main.mmu" "$s/model.flat.mm0" || code=$?
 ((code == 0)) || fail "verdict: judged $code" "$(tail -5 "$s/main/main.rs.log" "$s/main/main.c.log")"
 publish "$s/main" main
-echo "verdict: mm0-rs converts our MMU (exit 0), mm0-c accepts it against the joined model.mm0 (exit 0)"
+echo "verdict: ${YA_MMB:-mm0-rs} converts our MMU (exit 0), mm0-c accepts it against the joined model.mm0 (exit 0)"
 
 # Exercise the migration while the legacy MM1 source still exists
 transpiler=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile

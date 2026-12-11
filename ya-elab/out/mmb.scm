@@ -114,20 +114,12 @@
 
 		# --Hash-consing. A node is a list: (var I), (dummy NAME SORT), (term T KID ...), (hyp I EXPR),
 		# (thm T NARGS CONCL ARG ... SUBPROOF ...), (conv TARGET CONV PROOF), (refl EXPR), (sym CONV),
-		# (cong T CONV ...), (unfold T LHS UNFOLDED CONV ARG ...); a dedup is (TRIE NODES SHARED NEXT), ids
-		# from 0, the variables first
+		# (cong T CONV ...), (unfold T LHS UNFOLDED CONV ARG ...); a dedup is (BUCKETS NODES SHARED NEXT),
+		# BUCKETS hash → ((KEY . ID) ...), ids from 0, the variables first
 
-		# the id of key in trie, or #false and trie with key → id
-		(define (trie-add trie key id)
-			(let ((e (get trie (car key) #f)))
-				(if (null? (cdr key))
-					(if (and e (car e))
-						(values (car e) trie)
-						(values #f (put trie (car key) (cons id (if e (cdr e) empty)))))
-					(lets ((old sub (trie-add (if e (cdr e) empty) (cdr key) id)))
-						(if old
-							(values old trie)
-							(values #f (put trie (car key) (cons (and e (car e)) sub))))))))
+		# of the numbers in key, all fixnums below 2^20
+		(define (key-hash key)
+			(fold (λ (h x) (band (+ (* h 8) (if (fixnum? x) (band x #xffff) 1)) #xfffff)) 0 key))
 
 		(define (node de id) (get (cadr de) id #f))
 
@@ -137,11 +129,11 @@
 
 		# the id of node key, shared when it was there
 		(define (add de key)
-			(lets ((old trie (trie-add (car de) key (cadddr de))))
+			(lets ((h (key-hash key)) (bucket (get (car de) h '())) (old (assoc key bucket)))
 				(if old
-					(values old (reuse de old))
+					(values (cdr old) (reuse de (cdr old)))
 					(let ((id (cadddr de)))
-						(values id (list trie (put (cadr de) id key) (caddr de) (+ id 1)))))))
+						(values id (list (put (car de) h (cons (cons key id) bucket)) (put (cadr de) id key) (caddr de) (+ id 1)))))))
 
 		(define (dedup nargs)
 			(let loop ((i 0) (de (list empty empty empty 0)))

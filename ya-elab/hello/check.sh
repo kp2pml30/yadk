@@ -9,7 +9,8 @@
 #   cache (ya-elab/cache.sh; none with --cold), the MMU pinned in hello/mmu.sha256 either way; the
 #   count of ya-elab as hello/expect.txt
 # - the primitives of the joined images.mm0: those of hello/primitives.allow (set.mm0 without ax_ac)
-# - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined images.mm0
+# - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined images.mm0 (with
+#   YA_MMB=ours our MMB writer, ya-elab/mmu-mmb.scm, in mm0-rs's place)
 # - the ELFs read back from the joined .mm0 and from our MMU equal work/M-hello.0/out; they run
 # - negative controls: 3 mutated generators, M-hello.1's altered payloads, stale endpoint and
 #   statement controls, the byte gate's stale and other-AST cases
@@ -54,12 +55,13 @@ timed() {
 	"$time" -a -o "$s/times" -f "$label: %e s, %M KiB" "$@"
 }
 
-# judge MMU MM0: 0 when mm0-rs converts MMU (exit 0) and mm0-c accepts the MMB, 2 when mm0-rs
-# fails (it may still write an MMB, which is not used), 1 when mm0-c rejects
+# judge MMU MM0: 0 when mm0-rs (or ours, mmb_command) converts MMU (exit 0) and mm0-c accepts the
+# MMB, 2 when the conversion fails (it may still write an MMB, which is not used), 1 when mm0-c rejects
 judge() {
-	local base=${1%.mmu}
+	local base=${1%.mmu} mmb
 	rm -f -- "$base.mmb"
-	"$rs" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
+	mmb_command "$1" "$base.mmb"
+	"${mmb[@]}" >"$base.rs.log" 2>&1 || return 2
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 
@@ -220,7 +222,8 @@ expect_fail 'altered cp_helloElf payload' gate "$s/negative/payload-hello.mm0" c
 expect_fail 'stale endpoint: cp_helloCompile naming cp_twoElf' gate "$s/negative/stale-endpoint.mm0" cp_helloCompile "$hello_ast" "$out0/hello"
 
 # Sizes and times of the checkers; the count against the expectation
-timed "ours: mm0-rs MMU to MMB" "$rs" compile -q "$s/images.mmu" "$s/images2.mmb" >/dev/null
+mmb_command "$s/images.mmu" "$s/images2.mmb"
+timed "ours: ${YA_MMB:-mm0-rs} MMU to MMB" "${mmb[@]}" >/dev/null
 timed "ours: mm0-c" "$c" "$s/images.mmb" <"$s/joined.mm0"
 echo "sizes: our MMU $(stat -c %s "$s/images.mmu") B, our MMB $(stat -c %s "$s/images.mmb") B"
 echo "$summary" | sed 's/; [0-9]* unification steps$//' >"$s/expect.txt"
