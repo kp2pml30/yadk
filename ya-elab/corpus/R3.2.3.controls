@@ -14,5 +14,6 @@
 		["x-e2e7-budget8", "theorem xc_e2e7 (p r tr bit: set): $ a64_start xc_elf7 p -> x_state xc_elf7 p r -> a64_run xc_elf7 p r tr bit ->\n  zEmpty tr /\\ (bit = u1 /\\ fe_wTrap ws_xMod ws_n7 ws_xArgs) $;", "theorem xc_e2e7 (p r tr bit: set): $ a64_start xc_elf7 p -> x_state xc_elf7 p r -> a64_run xc_elf7 p r tr bit ->\n  zEmpty tr /\\ (bit = u1 /\\ fe_wTrap ws_xMod ws_n8 ws_xArgs) $;"],
 		["payload-elf8", "def xc_elf8: class = $ (bytes_cat xc_hdr (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz))))))) (bytes_cat xc_entry (Tb0 (Tb1 (Tb0 (Tb1 mz)))) (bytes_cat xc_k1274 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))))))))) xc_d8_208))) $;", "def xc_elf8: class = $ (bytes_cat xc_hdr (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz))))))) (bytes_cat xc_entry (Tb0 (Tb1 (Tb0 (Tb1 mz)))) (bytes_cat xc_k1274 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))))))))) xc_d7_208))) $;"]
 	],
-	"runs": [["xc_elf8", 0], ["xc_elf7", 1]]
+	"runs": [["xc_elf8", 0], ["xc_elf7", 1]],
+	"audit": {"joined": "R3.2.3/audit.py"}
 }
