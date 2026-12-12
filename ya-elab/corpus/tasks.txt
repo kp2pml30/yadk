@@ -27,3 +27,5 @@ R3.1.1 all none R3.1.1/r311 R3.1.1/r311.mm0
 R3.1.2 all none R3.1.2/r312 R3.1.2/r312.mm0
 R3.1.2-instance all none R3.1.2/r311 R3.1.2/r311.mm0
 R3.2.3 all none R3.2.3/r323 R3.2.3/r323.mm0
+R3.4a all stage-out R3.4a/r34a R3.4a/r34a.mm0
+R3.4b all stage-out R3.4b/r34b R3.4b/r34b.mm0
