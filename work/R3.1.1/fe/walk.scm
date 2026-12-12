@@ -3,7 +3,7 @@
 		(only (R3.1.1 stage R2.2-zf.1b example states) ws-natp)
 		(only (R3.2.2 stage R2.3.2b yair irSem) sem-unfold)
 		(only (R3.2.2 stage R2.3.2b yair sumValid) sv-deref))
-	(export fer-h fer-exps fer-lift fer-mkpool fer-by)
+	(export fer-h fer-exps fer-lift fer-mkpool fer-by whnf set-proof)
 	(begin
 		(define-syntax bind-walk
 			(syntax-rules ()

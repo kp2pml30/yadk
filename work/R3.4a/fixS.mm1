@@ -1,5 +1,0 @@
-import "../R3.2.3/a64/model.mm1";
-import "../R2.1.1/entry.mm1";
-
-pub theorem r34f_entryState (Y: class): $ a64_start Y x_entry -> x_state Y x_entry mz $ =
-  (fresh '(iand (iand (Lsyl an3l anl) (La1i x_entryWord)) (La1i (!! entryZeroRegs j))));

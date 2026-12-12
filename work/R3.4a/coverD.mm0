@@ -1,7 +1,7 @@
 import "defs.mm0";
-import "../R3.1.2/fg/ty.mm0";
-import "../R3.2.3/bk/sNode.mm0";
-import "../R3.1.2/fg/bnd.mm0";
+import "stage/R3.1.2/fg/ty.mm0";
+import "stage/R3.2.3/bk/sNode.mm0";
+import "stage/R3.1.2/fg/bnd.mm0";
 --| `T` is a certificate of function `Fn` over functions `F` of label depth at most `D` with a row for its body
 def r34c_good (F D Fn T: class) (.j .r: set): wff = $ ws_cert F (fg_lt Fn) (ws_results Fn) T /\ fg_capped D T /\
   E. j E. r (bytes_at T j r /\

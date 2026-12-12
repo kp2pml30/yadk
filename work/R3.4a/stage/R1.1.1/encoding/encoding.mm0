@@ -1,0 +1,6 @@
+import "../tags.mm0";
+def word_hit (A B: class) (p .a .b: set): wff = $ E. a E. b (a = A /\ b = B /\ zOp a b p) $;
+def word_tagged (T C:class) (k t .q .i .j:set): wff =
+  $ E. q (q es. k /\ E. i E. j (zOp i j q /\ (i = T /\ yRun C j t))) $;
+def word_arm (T C:class) (p .k .t:set): wff = $ E. k E. t (zOp k t p /\ word_tagged T C k t) $;
+def word_graph {i j:set} (P:wff i j) (.p:set): class = $ {p | E. i E. j (zOp i j p /\ P)} $;
