@@ -9,7 +9,7 @@
 		(prefix (only (R3.2.3 bk encM) F) R3.2.3/bk/encM:)
 		(only (R0.2b library logic) foldl)
 		(only (R3.2.2 stage R2.3.2b yair irData) ir_numNe ir_numSet)
-		(only (R3.2.2 stage R2.3.2b yair irSem) sem-app sem-atoms sem-subst sem-unfold)
+		(only (R3.2.2 stage R2.3.2b yair irSem) sem-app sem-subst sem-unfold sem-unfold-from)
 		(only (R3.2.3 a64 sem) bkM-lt bkM-nat bkM-ne bkM-suc)
 		(only (R3.2.3 bk bkLcong) bkLc-c bkLc-cong bkLc-lemma)
 		(prefix (only (R3.2.3 bk bkLcong) bkLc-tab) bkLcong:)
@@ -1012,25 +1012,13 @@
 					((mm1-pair? %m296)
 						(let* ((args (cdr %m296))) (foldl args acc (lambda (ac y) (bkL-bvs y ac)))))
 					(#true acc) (else (error "match: no arm matches" %m296)))))
-		(define (bkL-sem n) (string->symbol (string-append "_sem" (mm1-string n))))
-		# N of an atom _semN, else #false
-		(define (bkL-semN x)
-			(let ((s (mm1-string x)))
-				(and (symbol? x) (> (string-length s) 4) (equal? (substring s 0 4) "_sem") (string->number (substring s 4 (string-length s)) 10))))
-		# h unfolded at args, its dummies numbered on from counter k (a local map of 'n): MM1 numbered every unfolding's
-		# dummies through the run, and bkL-dc reads two binders of one name as one variable
+		# h unfolded at args, its dummies named on from counter k (a local map of 'n): bkL-dc reads two binders of
+		# one name as one variable, so each unfolding of a proof names its dummies apart, as MM1's run-wide count did
 		(define (bkL-unfold h args k)
-			(tac-bind (sem-unfold h args)
-				(lambda (u)
-					(tac-bind (mm1-lookup k 'n 1)
-						(lambda (n)
-							(let* ((own (sem-atoms args '()))
-									(new (fold (lambda (acc x) (if (or (not (bkL-semN x)) (memq x own) (memq x acc)) acc (cons x acc))) '() (sem-atoms u '())))
-									(ds (let loop ((i (fold (lambda (m x) (max m (bkL-semN x))) 0 new)) (acc '()))
-										(if (= i 0) acc
-											(loop (- i 1) (let ((x (bkL-sem i))) (if (memq x new) (cons x acc) acc))))))
-									(al (let loop ((ds ds) (n n)) (if (null? ds) '() (cons (list (car ds) (bkL-sem n)) (loop (cdr ds) (+ n 1)))))))
-								(tac-bind (mm1-insert! k 'n (+ n (length ds))) (lambda (%_) (tac-return (sem-subst u al))))))))))
+			(tac-bind (mm1-lookup k 'n 1)
+				(lambda (n)
+					(tac-bind (sem-unfold-from h args n)
+						(lambda (en) (tac-bind (mm1-insert! k 'n (cadr en)) (lambda (%_) (tac-return (car en)))))))))
 		(define (bkL-pre e c k)
 			(mm1-lazy
 				(let ((%m300 e))
