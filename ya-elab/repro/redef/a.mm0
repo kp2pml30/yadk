@@ -7,3 +7,4 @@ axiom ax_2 (a b: wff): $ a -> b -> b $;
 theorem t1 (a b: wff): $ a -> b -> a $;
 theorem t2 (a b: wff): $ a -> b -> b $;
 theorem t3 (a b: wff): $ a -> b -> a $;
+theorem t4 (a b: wff): $ a -> b -> a $;

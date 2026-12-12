@@ -144,7 +144,7 @@ do {
     (match shape
       [('ir_op ('ir_fAddr v s) a k) (list 2 (list 'r34f_szAd (r34x-is v) (r34x-is s) (r34x-is k) d))]
       [('ir_jmp x a) (def v (r34f-vec a)) (def n (xs-len v)) (list {{4 * n} + 2}
-        (list 'Teqtr (list 'r34f_szJmp (r34x-is x) (r34x-is a) (list 'xi_listLen (xs-list v)) d)
+        (list 'Teqtr (list 'r34f_szJmp (r34x-is x) (r34x-is a) (list 'xi_listLen (xs-list xs-no v)) d)
           (list 'Teqtr (list 'Taddeq1 (bkM-mul 4 n)) (bkM-add {4 * n} 2))))]))
   -- groups of one node each, the last a jump
   (def (r34x-spine tag hs i acc)

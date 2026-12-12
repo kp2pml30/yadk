@@ -465,7 +465,7 @@ def const_val(X):
 
 def data_pre(w):
     w("theorem xs_base: $ bk_base = " + num(BASE) + " $ = (xg-pf '(Teqtr bkI_base (EV (pAdd (x_entry) (x_lenMov)))));")
-    w("theorem xs_dkB (BT: class) (sBT: $ ir_isSet BT $): $ bk_dk (xs_D BT) = u4 $ = (xs-pf '(xi_fst (ISS (u4)) "
+    w("theorem xs_dkB (BT: class) (sBT: $ ir_isSet BT $): $ bk_dk (xs_D BT) = u4 $ = (xf-pf '(xi_fst (ISS (u4)) "
       "(ir_pairIsSet (ISS (ir_pair (ms (mz)) (ir_pair (mz) (ir_pair (mz) (ir_pair (mz) (cz)))))) (xs_dts0 sBT))));")
     w("theorem xs_ncB (BT: class) (sBT: $ ir_isSet BT $): $ bk_ncell (xs_D BT) = (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))) $ = "
       "'(Teqtr (ax_mp tru (bkM_pow2D (La1i (xs_dkB sBT)))) xs_pw16);")
@@ -496,7 +496,7 @@ def cells_of(lay, bt):
 def data_section(w, sl, lay):
     """`xs_V<c>`: the value of data cell `c`; `xs_DP<n>`: the first `n` cells as the literal prefix"""
     w("theorem xs_dpB (BT: class) (sBT: $ ir_isSet BT $): $ bk_dp (xs_D BT) = (ir_pair (ms mz) (ir_pair mz (ir_pair mz "
-      "(ir_pair mz cz)))) $ = (xs-pf '(Teqtr (xi_k_bk_fst_0 (xi_snd (ISS (u4)) (ir_pairIsSet (ISS (ir_pair (ms (mz)) "
+      "(ir_pair mz cz)))) $ = (xf-pf '(Teqtr (xi_k_bk_fst_0 (xi_snd (ISS (u4)) (ir_pairIsSet (ISS (ir_pair (ms (mz)) "
       "(ir_pair (mz) (ir_pair (mz) (ir_pair (mz) (cz)))))) (xs_dts0 sBT)))) (xi_fst (ISS (ir_pair (ms (mz)) (ir_pair (mz) "
       "(ir_pair (mz) (ir_pair (mz) (cz)))))) (xs_dts0 sBT))));")
     H = '(BT: class) (sBT: $ ir_isSet BT $) (src: $ bk_src xs_L (xs_D BT) $)'

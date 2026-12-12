@@ -4,7 +4,8 @@
 # - redef: a def takes a global bound before it as its value then, as mm0-rs compiles it (h, and a
 #   def calling the one it replaces); one not bound yet is looked up when it runs (a letrec);
 #   group.mm1, a bound reference into a letrec group that binds the name again, is refused, and
-#   kinds.mm1, a function defined twice, pure and then effectful
+#   kinds.mm1, a function defined twice, pure and then effectful; fn? of functions of each kind and of
+#   other values
 # - scope: a unit is elaborated against its imports only: b's proof names a dummy foo, which c, a
 #   sibling b does not import, declares as a term. root.mm1 (c, b) with no cache, on a fresh cache,
 #   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU
