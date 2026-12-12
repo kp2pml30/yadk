@@ -109,7 +109,7 @@ theorem xe_bS {m: set} (N N2: class) (P: wff m) (n: $ pNat N $) (e: $ ms N = N2 
 do {
   -- the 16 cells `els` of a table: `A. i (i < 16 -> A. x (bk_nth C i x -> finiteNat x /\ few_sel ..))`, `(sel k)` the
   -- `few_sel` lemma of cell `k`
-  (def (xe-cell els k s) (fresh (list 'xe_cellI (xs-nth els k) (xs-cnat (nth k els)) s)))
+  (def (xe-cell els k s) (fresh (list 'xe_cellI (xs-nth xf-tag els k) (xs-cnat (nth k els)) s)))
   (def (xe-tab pre) (fresh (foldl (xs-range 0 16) 'xs_b0 (fn (acc k)
     (list 'xe_bS (bkM-nat k) (bkM-suc k) acc (string->atom (string-append pre (->string k))))))))
   (def (xe-rep n x) (if {n = 0} () (cons x (xe-rep {n - 1} x))))
@@ -245,7 +245,8 @@ theorem xe_entC (c w: set): $ fe_entry ws_xMod ws_xArgs c w -> c = fe_cfg fe_aEn
     (Lsyl anl @ Lmpd anr @ eord (La1i @ Lsyl (absurd fes_parNe) anll) (La1i @ eex @ eex @ eex fes_entB)) sem_ceqidd));
 do {
   (def xe-ET '(ir_pair (ms (mz)) (ir_pair (mz) (ir_pair (mz) (ir_pair (mz) (ir_pair (cv w) (cz)))))))
-  (def xe-eel (list (xs-is '(ms (mz))) (xs-is '(mz)) (xs-is '(mz)) (xs-is '(mz)) '(! ir_setIsSet w)))
+  (def xe-eel (list (xs-is xf-tag '(ms (mz))) (xs-is xf-tag '(mz)) (xs-is xf-tag '(mz)) (xs-is xf-tag '(mz))
+    '(! ir_setIsSet w)))
   (def xe-t4 '(ir_pairIsSet (! ir_setIsSet w) ir_czIsSet))
   (def xe-t3 (list 'ir_pairIsSet (nth 3 xe-eel) xe-t4))
   (def xe-t2 (list 'ir_pairIsSet (nth 2 xe-eel) xe-t3))
@@ -254,7 +255,7 @@ do {
   (def xe-ps (list xe-eel (list xe-t0 xe-t1 xe-t2 xe-t3 xe-t4 'ir_czIsSet)))
   (def (xe-eq k) (list 'xs_ex1 (nth k xe-eel)
     (xic-w (list 'wa (list 'bk_nth '(bk_dp D) (snum-x k) '(cv x)) (list 'bk_nth xe-ET (snum-x k) '(cv x))) '((x Lid)))
-    (list 'iani (list 'mpbir '(xi_k_bk_nth_0 hdp) (xs-nth '((ms (mz)) (mz) (mz) (mz)) k)) (xs-nthP xe-ps k))))
+    (list 'iani (list 'mpbir '(xi_k_bk_nth_0 hdp) (xs-nth xf-tag '((ms (mz)) (mz) (mz) (mz)) k)) (xs-nthP xe-ps k))))
   (def xe-entA (list 'xs_ballK '(Teqcom xs_k0) (xs-ballFrom 'xs_b0 0 'i
     (list 'wex 'x (list 'wa '(bk_nth (bk_dp D) (cv i) (cv x)) (list 'bk_nth xe-ET '(cv i) '(cv x))))
     (map xe-eq (xs-range 0 4)))))
@@ -280,7 +281,7 @@ theorem xe_entry (D: class) (c w: set) {v e i x l n: set}
             (list 'wex 'x (list 'wa '(bk_nth (bk_dp D) (cv i) (cv x)) '(bk_nth (cv e) (cv i) (cv x))))))
           (list 'wex 'l (list 'wex 'n (list 'wa '(bk_drop (cv e) (bk_k (xs_L) (mz)) l) '(wa (zOp w n l) (zEmpty n))))))
         '((e anlr))) '(La1i (xe_entE hdp))))))
-    (list 'ax_mp xe-t0 (list 'ax_mp (xs-is '(fe_aEntry)) '(!! ir_pairOpC v e)))));
+    (list 'ax_mp xe-t0 (list 'ax_mp (xs-is xf-tag '(fe_aEntry)) '(!! ir_pairOpC v e)))));
 
 --| R3.1.1's world witness, with the source start of the backend: `bk_init` of `xs_D BT` when `BT` lists the budget bits
 theorem xe_initOf (BT B: class) (g d w c: set) {z o b: set} (sBT: $ ir_isSet BT $)

@@ -23,7 +23,7 @@ do {
       [('ir_exit x) (list 3 (list 'r34f_szExit (tm-is x) d))]
       [('ir_br x b c) (list 6 (list 'r34f_szBr (tm-is x) (tm-is b) (tm-is c) d))]
       [('ir_jmp x a) (def v (r34f-vec a)) (def n (xs-len v)) (list {{4 * n} + 2}
-        (list 'Teqtr (list 'r34f_szJmp (tm-is x) (tm-is a) (list 'xi_listLen (xs-list v)) d)
+        (list 'Teqtr (list 'r34f_szJmp (tm-is x) (tm-is a) (list 'xi_listLen (xs-list xs-no v)) d)
           (list 'Teqtr (list 'Taddeq1 (bkM-mul 4 n)) (bkM-add {4 * n} 2))))]))
   (def (r34f-sum i kind prev term) (def s (hd prev)) (def n (hd term))
     (list {s + n} (list 'xi_sumS (bkM-nat i) (bkM-suc i) (nth 1 prev)
