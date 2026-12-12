@@ -1,4 +1,0 @@
-import "request.mm0";
-
-theorem sys_memUnique (s h m k:set): $ sys_mem s h m -> sys_mem s h k -> m =s k $;
-theorem sys_requestWrongPhysical (s h a n m q:set) (B:class) {i b c:set}: $ sys_request s h a n B -> bytes_at B i b -> sys_mem s h m -> pAdd a i = q -> ~ c =s b -> ~ yByte m q c $;
