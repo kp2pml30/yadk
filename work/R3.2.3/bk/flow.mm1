@@ -4,24 +4,6 @@ import "exec.mm1";
 import "sAx.mm1";
 import "bkScong.mm1";
 
-do {
-  -- `(sP 'l 'r ...)`: project a nested conjunction, `l` / `r` from the outside
-  (def (sPl path) (foldl path 'Lid (fn (acc d) (list 'Lsyl (if {d == 'l} 'anl 'anr) acc))))
-  (def (sLs n) (if {n = 0} () (cons 'l (sLs {n - 1}))))
-  (def (sCat a b) (if (null? a) b (cons (hd a) (sCat (tl a) b))))
-  -- hypothesis `k` (1-based) of a left-nested conjunction of `n`, under an outer prefix path `pre`
-  (def (sPath n k) (if {k = 1} (sLs {n - 1}) (sCat (sLs {n - k}) '(r))))
-  (def (sH n k) (sPl (sPath n k)))
-  (def (sQ pre n k) (sPl (sCat pre (sPath n k))))
-  (def (sExps n h) (if {n < 2} h (sExps {n - 1} (list 'exp h))))
-  -- apply curried `f` to deduction-form premises
-  (def (sApp f h . hs) (foldl hs (list 'Lsyl f h) (fn (acc x) (list 'Lmpd x acc))))
-  (def (sEexs xs p) (if (null? xs) p (list '!! 'eex (hd xs) (sEexs (tl xs) p))))
-  -- `(sElim xs h)` with `h: G /\ body -> goal` gives `G -> E. xs body -> goal`
-  (def (sElim xs h) (list 'Lcom12 (sEexs xs (list 'Lcom12 (list 'exp h)))))
-  (def (sIexs xs p) (if (null? xs) p (list 'Lsyl (list '!! 'iex (hd xs)) (sIexs (tl xs) p))))
-};
-
 --| Memory cells: a write to one data cell keeps the cells above and below it
 theorem bkS_fnlt (Y Z: class): $ pNat Y -> pNat Z -> ~ paLT (pAdd Y Z) Y $ =
   '(exp @ mtand (Lsyl ordIrrefl (sylc pAddNat anl anr)) @
@@ -945,7 +927,6 @@ theorem bkS_fimmC (L D: class) (f l: set): $ (f = ir_fConst1 l \/ f = ir_fConst6
   (let ([E1 (list 'sylc 'ir_pairEq '(La1i mEqId) LL)])
   (fresh (list 'orld (list 'orld (list '!! 'put 'l8 (list 'exp (list 'iand
     (list 'mpbid (list 'oreqd (list 'Lsyl 'Teqeq2 E1) (list 'Lsyl 'Teqeq2 E1)) 'anr) LL))))))));
-do { (def (sUp n p) (if {n = 0} p (list 'Lsyl (sUp {n - 1} p) 'anl))) };
 --| Phase 0 of an operation node
 theorem bkS_fopIs (L D J M T: class): $ bk_opOk L D J M T -> bk_isOp (bk_node L J M T) $ =
   (fresh (list 'Lmpd 'Lid (sElim '(f a k) '(Lsyl bkS_isOpI (Lsyl anl anr)))));
