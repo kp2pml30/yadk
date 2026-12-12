@@ -10,6 +10,7 @@
 #   printer and parser consistency check (its interface is printed from its own MMU), not a statement match
 # - a proof file on a frozen library (frozen-demo.scm), accepted; with a .mm0 that differs from the
 #   library, rejected by the reader
+# - MMU read from chunks split anywhere and written in chunks, a proof over 16 MiB (mmu-unit.scm)
 # - times and memory of reading and writing
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -60,6 +61,9 @@ mutate() {
 }
 
 size() { stat -c %s "$1"; }
+
+# MMU in chunks: every split of the input, the writer's chunk edges, a proof over 16 MiB
+"$lisp" ya-elab/mmu-unit.scm "$s"
 
 # mm0-c and mm0-rs are pinned: a lock naming another mm0-c build fails
 sed 's|^mm0-c [0-9a-z]\{32\}|mm0-c 00000000000000000000000000000000|' tools/pins.lock >"$s/pins.lock"
