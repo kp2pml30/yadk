@@ -1,8 +1,8 @@
 """Stage one import tree for R3.4a: the R3.1.2 frontend (`fe_*`, `fg_*`, with R2.2-zf.1b) and the R3.2.3 backend
 (`bk_*`, `a64_*`, with R2.1.1 amd64 / ELF and the R3.3.1 writer) over one R2.3.2b core and one R1.1.1 word model.
 
-Rules as R3.2.3 stages them: R2.3.2b `lib/` is R0.2b (byte-identical, checked); R2.3.2b `stage/X` and R3.1.2 `stage/X`
-are X; R1.1.1 `yair/word`, `yair/sum` are R2.3.2b `yair/word`, `yair/sumDefs`; R1.1.1/model only imports. R3.1.1 is
+Rules as R3.2.3 stages them: R2.3.2b `lib/` is R0.2b (byte-identical, checked); R2.3.2b, R3.1.2 and R3.2.3
+`stage/X` are X; R1.1.1 `yair/word`, `yair/sum` are R2.3.2b `yair/word`, `yair/sumDefs`; R1.1.1/model only imports. R3.1.1 is
 not staged: R3.1.2 `fe/` replaces it. Every staged `.mm1` brings its `.mm0` interface, so any producer module can be
 imported by an R3.4a interface. The tree mirrors `work/`: R3.4a files import `../R3.1.2/...`, `../R3.2.3/...`.
 Usage: stage.py OUT [--pin] (--pin rewrites stage.sha256)."""
@@ -28,7 +28,7 @@ def canonical(path):
     parts = path.parts
     if parts[:2] == ('R2.3.2b', 'lib'):
         return Path('R0.2b', *parts[2:])
-    if parts[:2] in (('R2.3.2b', 'stage'), ('R3.1.2', 'stage')):
+    if parts[:2] in (('R2.3.2b', 'stage'), ('R3.1.2', 'stage'), ('R3.2.3', 'stage')):
         return canonical(Path(*parts[2:]))
     if parts[:2] == ('R1.1.1', 'yair'):
         name = parts[2]

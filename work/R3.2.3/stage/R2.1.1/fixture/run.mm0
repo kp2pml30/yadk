@@ -1,0 +1,9 @@
+import "fixture.mm0";
+import "../request.mm0";
+import "../entry.mm0";
+import "../cpu/bank.mm0";
+
+theorem x_fixtureSys: $ x_sysPrefix x_fixture x_entry $;
+def x_fixtureBank: class = $ x_put mz x_rax x_exitNr $;
+theorem x_fixtureExitState: $ x_state x_fixture x_entry x_fixtureBank $;
+theorem x_fixtureExit: $ x_exitStep x_fixture x_entry x_fixtureBank mz $;
