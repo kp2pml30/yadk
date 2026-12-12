@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 stage R2.3.2b yair irWalk) F) R3.1.3/stage/R2.3.2b/yair/irWalk:)
 		(only (R0.2b library logic) foldl))
-	(export F sem-find sem-has sem-hasl sem-var sem-lemma sem-atom sem-directl sem-direct? sem-assq sem-subst sem-app sem-atoms sem-fresh sem-expand sem-unfold sem-body sem-with sem-tab sem-cong sem-ccong sem-cong1 sem-sr sem-r1 sem-r2 sem-r3 sem-r4 sem-rn sem-ex5vs sem-ln sem-strip sem-vs5 sem-at sem-nS sem-S2 sem-S3 sem-tKO sem-tKE sem-tKJ sem-numne sem-flip sem-inj3 sem-injK sem-len sem-init sem-last sem-wrap sem-none sem-pick sem-order sem-idx sem-ne sem-bne sem-stepD sem-termD sem-ref sem-refs sem-dj sem-B sem-vsj sem-vsm sem-drop sem-sv sem-d1 sem-j sem-d1J sem-shape sem-noshape sem-step sem-term)
+	(export F sem-find sem-has sem-hasl sem-var sem-lemma sem-atom sem-directl sem-direct? sem-assq sem-subst sem-app sem-atoms sem-fresh-from sem-fresh sem-expand-from sem-expand sem-unfold-from sem-unfold sem-body sem-with sem-tab sem-cong sem-ccong sem-cong1 sem-sr sem-r1 sem-r2 sem-r3 sem-r4 sem-rn sem-ex5vs sem-ln sem-strip sem-vs5 sem-at sem-nS sem-S2 sem-S3 sem-tKO sem-tKE sem-tKJ sem-numne sem-flip sem-inj3 sem-injK sem-len sem-init sem-last sem-wrap sem-none sem-pick sem-order sem-idx sem-ne sem-bne sem-stepD sem-termD sem-ref sem-refs sem-dj sem-B sem-vsj sem-vsm sem-drop sem-sv sem-d1 sem-j sem-d1J sem-shape sem-noshape sem-step sem-term)
 	(begin
 		(define F (unit "R3.1.3/stage/R2.3.2b/yair/irSem"))
 		(import-unit F R3.1.3/stage/R2.3.2b/yair/irWalk:F)
@@ -56,21 +56,28 @@
 		(define (sem-app a b) (if (null? a) b (cons (car a) (sem-app (cdr a) b))))
 		(define (sem-atoms e acc)
 			(cond ((mm1-atom? e) (cons e acc)) ((pair? e) (sem-atoms (car e) (sem-atoms (cdr e) acc))) (else acc)))
-		# Names for the dummies ds of an unfolding at args: _sem1, _sem2... but the atoms of args, so an
-		# unfolding inside another binds no name free in its arguments (it may reuse a bound name that
-		# does not occur in them). MM1 counted one sequence through the whole run; the names reach no proof
-		(define (sem-fresh ds args)
+		# Names for the dummies ds of an unfolding at args: _semN, _semN+1... from n but the atoms of args, and
+		# the next n. sem-fresh starts at 1, so an unfolding inside another binds no name free in its arguments
+		# but 2 unfoldings may bind the same name: MM1 counted one sequence through the whole run. A proof that
+		# makes the bound names of several unfoldings dummies threads n (sem-unfold-from)
+		(define (sem-fresh-from ds args n)
 			(let ((used (sem-atoms args '())))
-				(let loop ((ds ds) (n 1))
-					(if (null? ds) '()
+				(let loop ((ds ds) (n n) (acc '()))
+					(if (null? ds) (values (reverse acc) n)
 						(let ((x (string->symbol (string-append "_sem" (mm1-string n)))))
-							(if (memq x used) (loop ds (+ n 1)) (cons x (loop (cdr ds) (+ n 1)))))))))
-		# The value of decl, a def as get-decl gives it, at args
-		(define (sem-expand decl args)
+							(if (memq x used) (loop ds (+ n 1) acc) (loop (cdr ds) (+ n 1) (cons x acc))))))))
+		(define (sem-fresh ds args) (receive (sem-fresh-from ds args 1) (lambda (xs n) xs)))
+		# The value of decl, a def as get-decl gives it, at args, its dummies named from n; and the next n
+		(define (sem-expand-from decl args n)
 			(let ((bis (list-ref decl 2)) (ds (list-ref decl 5)))
-				(sem-subst (list-ref decl 6)
-					(sem-app (mm1-map-lists (lambda (bi a) (list (car bi) a)) bis args)
-						(mm1-map-lists (lambda (dv x) (list (car dv) x)) ds (sem-fresh ds args))))))
+				(receive (sem-fresh-from ds args n)
+					(lambda (xs n)
+						(values
+							(sem-subst (list-ref decl 6)
+								(sem-app (mm1-map-lists (lambda (bi a) (list (car bi) a)) bis args)
+									(mm1-map-lists (lambda (dv x) (list (car dv) x)) ds xs)))
+							n)))))
+		(define (sem-expand decl args) (receive (sem-expand-from decl args 1) (lambda (e n) e)))
 		# f := E. x g x and g a := E. x (a e. x): unfolding f, then g inside it, binds _sem1, then _sem2
 		(let* ((f '(def f () wff () ((x set)) (wex x (g x))))
 				(g '(def g ((a set)) wff () ((x set)) (wex x (wcel (cv a) (cv x)))))
@@ -78,13 +85,23 @@
 				(inner (sem-expand g (cdr (caddr outer)))))
 			(if (not (and (equal? outer '(wex _sem1 (g _sem1))) (equal? inner '(wex _sem2 (wcel (cv _sem1) (cv _sem2))))))
 				(error "irSem: a nested unfolding captures a name:" inner)))
-		(define (sem-unfold f args)
+		# 2 unfoldings of f with n threaded bind _sem1, then _sem2
+		(receive (sem-expand-from '(def f () wff () ((x set)) (wex x (g x))) '() 1)
+			(lambda (one n)
+				(receive (sem-expand-from '(def f () wff () ((x set)) (wex x (g x))) '() n)
+					(lambda (two n)
+						(if (not (and (equal? one '(wex _sem1 (g _sem1))) (equal? two '(wex _sem2 (g _sem2))) (= n 3)))
+							(error "irSem: threaded unfoldings reuse a name:" two))))))
+		# f unfolded at args, its dummies named from n: (TERM NEXT-N)
+		(define (sem-unfold-from f args n)
 			(mm1-lazy
 				(tac-bind (mm1-get-decl f)
 					(lambda (decl)
 						(if (and (pair? decl) (eq? (car decl) 'def) (= (length decl) 7))
-							(tac-return (sem-expand decl args))
+							(tac-return (receive (sem-expand-from decl args n) (lambda (e n) (list e n))))
 							(mm1-error (string-append "cannot unfold " (mm1-string f))))))))
+		# f unfolded at args, its dummies named from _sem1
+		(define (sem-unfold f args) (tac-bind (sem-unfold-from f args 1) (lambda (en) (tac-return (car en)))))
 		(define (sem-body x)
 			(mm1-lazy (tac-bind (mm1-get-decl x) (lambda (%v67) (tac-return (mm1-nth 6 %v67))))))
 		# sem-cong, sem-ccong and sem-cong1 on the lemma table tab

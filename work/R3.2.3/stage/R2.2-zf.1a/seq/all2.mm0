@@ -1,0 +1,18 @@
+import "ops.mm0";
+--| `A` and `B` have length `N` and are pointwise related by `R` (Peano `all2`)
+def seq_all2 (R A B N: class) (.i .a .b: set): wff = $ seq_of A N seq_univ /\ seq_of B N seq_univ /\
+  A. i A. a A. b (bytes_at A i a -> bytes_at B i b -> iterEdge a b R) $;
+theorem seq_all2At (R A B N: class) (i a b: set): $ seq_all2 R A B N -> bytes_at A i a -> bytes_at B i b -> iterEdge a b R $;
+theorem seq_all2Nil (R: class): $ seq_all2 R bytes_empty bytes_empty mz $;
+theorem seq_all2Cons (R A B N: class) (a b: set): $ seq_all2 R A B N -> iterEdge a b R -> seq_all2 R (seq_cons a A) (seq_cons b B) (ms N) $;
+theorem seq_all2Cat (R A B N C D M: class): $ seq_all2 R A B N -> seq_all2 R C D M -> seq_all2 R (bytes_cat A N C) (bytes_cat B N D) (pAdd N M) $;
+--| `L` is a cons-cell list of the items of `S`: R2.5.1's `quote_cons` / `quote_nil` on sets are `zOp` / `mz`.
+--| `T[i]` is the tail at `i`; `T[0] = L`, `T[N] = mz`, `T[i] = (S[i], T[i + 1])`
+def seq_cellsA (T L: class) (.i .t: set): wff = $ A. i A. t (i = mz -> bytes_at T i t -> t = L) $;
+def seq_cellsB (T N: class) (.i .t: set): wff = $ A. i A. t (i = N -> bytes_at T i t -> t = mz) $;
+def seq_cellsC (T S N: class) (.i .j .t .u .x: set): wff = $
+  A. i A. j A. t A. u A. x (word_below N i -> j = ms i -> bytes_at T i t -> bytes_at T j u -> bytes_at S i x -> zOp x u t) $;
+def seq_cells (L S N: class) (.T: set): wff = $ seq_of S N seq_univ /\
+  E. T (seq_of T (ms N) seq_univ /\ seq_cellsA T L /\ seq_cellsB T N /\ seq_cellsC T S N) $;
+theorem seq_cellsNil: $ seq_cells mz bytes_empty mz $;
+theorem seq_cellsCons (S N: class) (l x m: set): $ seq_cells l S N -> zOp x l m -> seq_cells m (seq_cons x S) (ms N) $;

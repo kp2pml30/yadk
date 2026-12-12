@@ -7,10 +7,8 @@ mkdir -p build
 b=$(realpath "$(mktemp -d build/n1.XXXXXX)")
 printf 'N1 replay: %s\n' "$b"
 w=$b/work
-python3 -I ../R3.2.3/stage.py "$w"
-mkdir -p "$w"/{R3.2.3/x,R3.4a,R3.4b}
-cp -r ../R3.2.3/{a64,bk} "$w/R3.2.3/"
-cp ../R3.2.3/x/{xiLib,xsLib}.mm{0,1} "$w/R3.2.3/x/"
+python3 -I ../R3.4a/stage.py "$w"
+mkdir -p "$w"/{R3.4a,R3.4b}
 cp ../R3.4a/a64fwd*.mm{0,1} "$w/R3.4a/"
 for f in a64fwd*.mm1; do
     python3 -I ../R2.3/mkmm0.py "$f" "$w/R3.4b/${f%.mm1}.mm0"

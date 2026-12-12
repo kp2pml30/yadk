@@ -1,2 +1,2 @@
 import "defs.mm0";
-import "../../R2.3.2b/yair/irCat.mm0";
+import "../stage/R2.3.2b/yair/irCat.mm0";
