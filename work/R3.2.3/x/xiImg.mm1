@@ -178,9 +178,6 @@ theorem xg_list: $ wr_list bk_T0 bk_Z0 bk_Z0 u1 $ =
       (iani (iani (mpbir (bNatCong bkI_Z0) pZeroNat) (mpbir (word_ltCongL bkI_wimm) word_m64Positive))
         (La1i (iani bkI_Z0 bkI_Z0)))))))));
 
---| `(xg-pf e)`: `xf-pf` with the tags `(MUL a b)` `a * b = ..` and `(EV e)` `e = v` for a closed numeral expression
-do { (def (xg-pf e) (xf-pf (xg-pre e))) };
-
 --| Slot counts at node terms built from sets: `(xz-pf specs mk)` takes sets `v = V` (`specs` = `((v sV) ..)`) and
 --| `(mk h)` the proof in the context, `(h i)` proving `v_i = V_i` there
 do {
@@ -284,6 +281,8 @@ do {
     (if (== (hd e) 'MUL) (bkM-mul (nth 1 e) (nth 2 e))
     (if (== (hd e) 'EV) (nth 1 (xg-ev (nth 1 e)))
       (map xg-pre e))))))
+  -- `(xg-pf e)`: `xf-pf` with the tags `(MUL a b)` `a * b = ..` and `(EV e)` `e = v` for a closed numeral expression
+  (def (xg-pf e) (xf-pf (xg-pre e)))
 };
 --| Slot encodings as octet trees, given their octets
 theorem xs_k4_0 (B C D A1 A2: class): $ A1 = A2 -> bk_4 A1 B C D = bk_4 A2 B C D $ = (xic-cong 'bk_4 0);
