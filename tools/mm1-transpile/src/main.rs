@@ -413,6 +413,7 @@ const BUILTINS: &[(&str, &str)] = &[
     ("atom?", "mm1-atom?"),
     ("null?", "mm1-null?"),
     ("pair?", "mm1-pair?"),
+    ("fn?", "mm1-fn?"),
     ("list", "list"),
     ("cons", "cons"),
     ("append", "append"),

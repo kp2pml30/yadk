@@ -77,7 +77,7 @@ fn lazy(t: Sx) -> Sx {
 fn truth(x: Sx) -> Sx {
     const TESTS: &[&str] = &[
         "mm1-null?", "mm1-pair?", "mm1-equal?", "mm1-def?", "mm1-goal?", "mm1-atom?", "mm1-number?", "mm1-string?", "mm1-mvar?",
-        "mm1-ref?", "mm1-not", "=", "<", "<=", ">", ">=", "and", "or",
+        "mm1-ref?", "mm1-fn?", "mm1-not", "=", "<", "<=", ">", ">=", "and", "or",
     ];
     match &x {
         Sx::Atom(a) if a.starts_with('#') || a.starts_with('"') || a.parse::<f64>().is_ok() => x,

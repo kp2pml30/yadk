@@ -25,3 +25,10 @@ do {
 (def (k) 'ax_1)
 };
 pub theorem t3 (a b: wff): $ a -> b -> a $ = (list (f));
+-- fn? holds of functions (pure, effectful, builtin, lambda) only
+do {
+(def (eff) (refine 'ax_1))
+(def (fnq) (and (fn? fnq) (fn? eff) (fn? hd) (fn? refine) (fn? (fn (x) x))
+  (not (or (fn? 'hd) (fn? '(fn (x) x)) (fn? 3) (fn? ())))))
+};
+pub theorem t4 (a b: wff): $ a -> b -> a $ = (list (if (fnq) 'ax_1 'ax_2));
