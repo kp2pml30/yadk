@@ -27,7 +27,7 @@
 		(define xic-tab (xic-lemma xic-tab 'a64_wr mm1-undef mm1-undef 'a64f_wrV mm1-undef))
 		(define xic-tab (xic-lemma xic-tab 'a64_rd mm1-undef mm1-undef 'a64f_rdV))
 		(define xic-tab (xic-lemma xic-tab 'x_reg mm1-undef 'x_atCong))
-		(define (a64f-ex f vals sets pf)
+		(define (a64f-ex xic-tab f vals sets pf)
 			(mm1-lazy (tac-bind (xs-dbody f) (lambda (%v2) (xs-ex xic-tab %v2 vals sets pf)))))
 		(define (a64f-oct k b) (list 'a64f_at 'slot (bkM-nat k) (bkM-lt k 10) b))
 		(theorem F pub a64f_move
@@ -38,7 +38,7 @@
 				(let* ((hl '(bkMe_hiLo g l)))
 					(tac-bind
 						(tac-bind
-							(a64f-ex 'a64_movI '((bk_hi G) (bk_lo G))
+							(a64f-ex xic-tab 'a64_movI '((bk_hi G) (bk_lo G))
 								'((xi_natSet bkMe_hiNat) (xi_natSet bkMe_loNat))
 								`(iani (ax_mp ,hl anl) (iani (iani ,(a64f-oct 0 '(bkMe_movIAt0 (bkMe_rexNat pZeroNat bkMe_hiNat))) ,(a64f-oct 1 `(bkMe_movIAt1 (pAddNat ,(bkM-nat 184) bkMe_loNat)))) (iani (a64f_immFetch slot) (iani mEqId (mpbir (ax_mp tru (bkM_effD sem_ceqidd sem_ceqidd (La1i (ax_mp ,hl anr)) (La1i (a64f_immValue slot nv)))) (x_putMove g nv)))))))
 							(lambda (%v3) (tac-return (list 'a64f_movI %v3)))) (lambda (%v4) (fresh %v4))))))
@@ -68,7 +68,7 @@
 			(mm1-proof
 				(tac-bind
 					(tac-bind
-						(a64f-ex 'a64_ld '(G V) '((xi_natSet (ax_mp g anl)) (xi_natSet v))
+						(a64f-ex xic-tab 'a64_ld '(G V) '((xi_natSet (ax_mp g anl)) (xi_natSet v))
 							`(iani (iani g (a64f_abs slot ,(bkM-nat 139) g na la))
 								(iani (iani mEqId (mpbir (ax_mp tru (bkM_rdD sem_ceqidd (La1i (a64f_disp slot na la)) sem_ceqidd)) rd)) (x_putMove (ax_mp g anl) v))))
 						(lambda (%v5) (tac-return (list 'a64f_ld %v5)))) (lambda (%v6) (fresh %v6)))))
@@ -79,7 +79,7 @@
 			(mm1-proof
 				(tac-bind
 					(tac-bind
-						(a64f-ex 'a64_st '(G) '((xi_natSet (ax_mp g anl)))
+						(a64f-ex xic-tab 'a64_st '(G) '((xi_natSet (ax_mp g anl)))
 							`(iani (iani g (a64f_abs slot ,(bkM-nat 137) g na la))
 								(iani (iani mEqId mEqId) (mpbir (ax_mp tru (bkM_wrD sem_ceqidd (La1i (a64f_disp slot na la)) sem_ceqidd)) wr))))
 						(lambda (%v7) (tac-return (list 'a64f_st %v7)))) (lambda (%v8) (fresh %v8)))))))
