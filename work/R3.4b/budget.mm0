@@ -1,6 +1,6 @@
 import "../R3.4a/deep.mm0";
-import "../R3.1.2/fg/layN.mm0";
-import "../R3.2.3/a64/model.mm0";
+import "../R3.4a/stage/R3.1.2/fg/layN.mm0";
+import "../R3.4a/stage/R3.2.3/a64/model.mm0";
 --| Control-row high water at the least validating depth
 def r34b_high (M B: class): class = $ pMul (ms (r34_depth M)) B $;
 def r34b_cap (M B K: class): wff = $ paLT B (a64_pow2 K) /\ paLT (r34b_high M B) (a64_pow2 K) $;

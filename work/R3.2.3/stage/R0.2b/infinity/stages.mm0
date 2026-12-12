@@ -1,0 +1,11 @@
+import "peel.mm0";
+import "../library/equations.mm0";
+def iEdge (X .a .b: set): class = $ relationClass a b (iPeel X a b) $;
+theorem peelEdge (X u v: set): $ iterEdge u v (iEdge X) <-> iPeel X u v $;
+def iStage (X z n v: set): wff = $ foldVal z (iEdge X) n v $;
+theorem stageTotal (X z: set) {n v: set}: $ finiteNat n -> E. v iStage X z n v $;
+def iPowerBound (X P .v: set): wff = $ A. v (iSubset v X -> v es. P) $;
+theorem powerBound (X: set) {P: set}: $ E. P iPowerBound X P $;
+theorem stageCovers (X z P: set) {n v: set}: $ iPowerBound X P -> zEmpty z -> A. n (finiteNat n -> E. v (v es. P /\ iStage X z n v)) $;
+def iStageInverse (X z .v .m .n: set): wff = $ A. v A. m A. n (iStage X z m v -> iStage X z n v -> n =s m) $;
+theorem omegaFromStageInverse (X z: set) {O: set}: $ zEmpty z -> iStageInverse X z -> E. O zOmega O $;

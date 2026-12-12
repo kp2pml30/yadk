@@ -1,5 +1,5 @@
 import "../bk/main.mm0";
-import "../../R3.1.1/r311.mm0";
+import "../stage/R3.1.1/r311.mm0";
 --| R3.1.1's compiled example `fe_xProg` as a block list; block 0 is the entry
 def xc_L: class = $ ir_pair (ir_block fe_aEntry fe_S0 fe_tInvoke)
   (ir_pair (ir_block fe_cInvoke fe_S0 (fe_tCall (ms mz) mz (ms mz) ws_n4 (ms (ms (ms mz))) ws_xBody mz))

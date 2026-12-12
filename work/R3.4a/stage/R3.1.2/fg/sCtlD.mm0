@@ -1,0 +1,3 @@
+import "sCtlC.mm0";
+theorem fg_sRet (M B D S I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d ->
+  ws_code S = ws_cons (ws_inst ws_tRet I) R -> fg_ok M B D S d $;

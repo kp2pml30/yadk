@@ -1,0 +1,3 @@
+top.scm: 16712 theorems elaborated and replay-checked, 0 errors; proves the first 4168 of 4168 declarations of ../tree/work/R3.2.3/r323.mm0
+run xc_elf8: 14534 octets, exit 0, no output
+run xc_elf7: 14534 octets, exit 1, no output

@@ -1,0 +1,8 @@
+import "ltCompare.mm0";
+def bk_half64: class = $ u8000000000000000 $;
+def bk_quot63 (X Q T: class): wff = $ (pNat Q /\ (pNat T /\ paLT T bk_half64)) /\ X = pAdd (pMul Q bk_half64) T $;
+theorem bk_ltEqArm (G: wff) (X Y D A B Q I J T: class) (wx: $ G -> x_word X $) (wy: $ G -> x_word Y $) (wd: $ G -> x_word D $)
+  (sub: $ G -> a64_wrap (pAdd Y D) = a64_wrap X $) (a: $ G -> bk_quot63 X A I $) (b: $ G -> bk_quot63 Y B J $)
+  (q: $ G -> bk_quot63 D Q T $) (same: $ G -> A = B $): $ G -> bk_ltResult X Y Q $;
+theorem bk_ltNeArm (G: wff) (X Y A B I J: class) (wx: $ G -> x_word X $) (wy: $ G -> x_word Y $)
+  (a: $ G -> bk_quot63 X A I $) (b: $ G -> bk_quot63 Y B J $) (ne: $ G -> ~ A = B $): $ G -> bk_ltResult X Y B $;

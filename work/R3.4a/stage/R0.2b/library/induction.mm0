@@ -1,0 +1,6 @@
+import "omega.mm0";
+
+def zIndC (P: class) (.z .a .b: set): wff = $ (A. z (zEmpty z -> z ec. P)) /\
+  A. a A. b (a ec. P -> zSucc a b -> b ec. P) $;
+theorem omegaInduction {D n: set} (P: class):
+  $ zInd D -> zIndC P -> zNat n -> n ec. P $;

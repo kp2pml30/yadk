@@ -1,0 +1,2 @@
+import "sCallB.mm0";
+theorem fg_okAr (M B D S: class) (d: set): $ fg_hyp M B D -> fg_ar M B D S d -> fg_ok M B D S d $;
