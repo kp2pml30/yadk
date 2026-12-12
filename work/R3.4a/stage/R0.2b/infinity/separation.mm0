@@ -1,0 +1,8 @@
+import "stages.mm0";
+def iAhead (X u v .s: set): wff = $ E. s (iPeel X u s /\ iSubset s v) $;
+def iSep (X .u .v: set): class = $ relationClass u v (iAhead X u v) $;
+theorem aheadRoot (X z: set) {a b: set}: $ zEmpty z -> iterEdge a b (iEdge X) -> iterEdge z b (iSep X) $;
+theorem aheadSync (X: set) {a b c d: set}:
+  $ iterEdge a c (iSep X) -> iterEdge a b (iEdge X) -> iterEdge c d (iEdge X) -> iterEdge b d (iSep X) $;
+theorem stageGap (X z n v: set): $ iSerial X -> iGap X z -> iStage X z n v -> iGap X v $;
+theorem stageNoLoop (X z n v: set): $ iSerial X -> iGap X z -> iStage X z n v -> ~ iterEdge v v (iSep X) $;

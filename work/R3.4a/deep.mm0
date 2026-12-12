@@ -1,5 +1,5 @@
 import "deepA.mm0";
-import "../R3.1.2/fg/arith.mm0";
+import "stage/R3.1.2/fg/arith.mm0";
 --| `Mm` is the least label depth at which `M` validates
 def r34_dLeast (M Mm: class) (.k: set): wff = $ (pNat Mm /\ fg_deep M Mm) /\
   A. k (finiteNat k -> fg_deep M k -> ~ paLT k Mm) $;

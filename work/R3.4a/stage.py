@@ -28,7 +28,7 @@ def canonical(path):
     parts = path.parts
     if parts[:2] == ('R2.3.2b', 'lib'):
         return Path('R0.2b', *parts[2:])
-    if parts[:2] in (('R2.3.2b', 'stage'), ('R3.1.2', 'stage'), ('R3.2.3', 'stage')):
+    if parts[:2] in (('R2.3.2b', 'stage'), ('R3.1.2', 'stage'), ('R3.2.3', 'stage'), ('R3.4a', 'stage')):
         return canonical(Path(*parts[2:]))
     if parts[:2] == ('R1.1.1', 'yair'):
         name = parts[2]

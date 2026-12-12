@@ -1,0 +1,3 @@
+import "../bytes/lookup.mm0";
+import "../../R1.1.1/order/order.mm0";
+theorem bytes_lengthUnique (B N M:class): $ bytes_seq B N -> bytes_seq B M -> N = M $;

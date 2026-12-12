@@ -1,5 +1,5 @@
 import "defs.mm0";
-import "../R3.1.2/fg/defs.mm0";
+import "stage/R3.1.2/fg/defs.mm0";
 --| Cell `I` of a threshold table holds `K` below `T` and `L` from `T` on
 def r34_sel (T K L I X: class): wff = $ (paLT I T /\ X = K) \/ (~ paLT I T /\ X = L) $;
 --| `t` lists `N` cells of the threshold table
