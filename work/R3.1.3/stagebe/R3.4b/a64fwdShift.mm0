@@ -1,5 +1,0 @@
-import "a64fwdControl.mm0";
-def n1f_div (X D Q T: class): wff = $ (pNat Q /\ (pNat T /\ paLT T D)) /\ X = pAdd (pMul Q D) T $;
-theorem n1f_shr (M P R K: class) {q: set} (slot: $ bk_slot M P (bk_eShr K) $) (nk: $ pNat K $) (lk: $ paLT K u40 $)
-  (nx: $ pNat (x_reg R x_rcx) $) (nd: $ pNat (a64_pow2 K) $) (pos: $ paLT mz (a64_pow2 K) $):
-  $ E. q a64_ins M P R (pAdd P u4) (n1f_bank R x_rcx q) M $;

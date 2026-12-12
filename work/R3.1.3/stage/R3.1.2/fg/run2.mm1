@@ -1,5 +1,0 @@
-import "../../../fg/defs.mm1";
--- blocks of `fe_prog M`, templates per first instruction and block runs; the stub's `fg_blkSub` and
--- `fg_blk{Entry,Zf,Cp,Ret}` are false without a code-shape hypothesis: proved as `fgr_blkSub`, `fgr_blk{Entry,Zf,Cp,Ret}`
-import "run2a.mm1";
-import "run2d.mm1";

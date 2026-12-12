@@ -4,7 +4,7 @@ Brief: `.local/roadmap/tasks/R3.1.3-P1.md`. Stages the R2.3.2b core read-only; o
 overridden by `yair/` copies with appended catalog disjuncts.
 Source: the committed `.scm` files of `yair/verified`'s closure, transpiled once from the `.mm1` at `2e9842bb916d`; the
 staged files R2.3.3 has up to import paths, with the same imports, are its, the rest of `stage/` the base's and R1.1.1's
-(`canon.txt`). The `.mm1` stay as long as P2-P4 import them. Gate: `ya-elab/corpus/check.sh --test R3.1.3`, with the spec
+(`canon.txt`, historical: it names the `.mm1` deleted since). Gate: `ya-elab/corpus/check.sh --test R3.1.3`, with the spec
 controls of the old `controls.py` in `ya-elab/corpus/R3.1.3.controls`, and its check that every R2.3.2b statement is
 kept (`keeps`: only `ir_opTy`, `ir_opG`, `ir_opR` grow, by appended disjuncts).
 

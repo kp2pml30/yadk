@@ -1,7 +1,7 @@
-"""Untrusted design aid: print the template bodies of `fe/defs.mm1` from named SSA forms.
+"""Untrusted design aid: print the template bodies of `fe/defs.mm0` from named SSA forms.
 
-`check.sh` reruns it and compares its output with the bodies written in `fe/defs.mm1`, so an index slip in a
-hand-edited body is caught; the checked statements do not depend on this script."""
+`frontend_audit.py` compares its forms with the bodies of the joined `.mm0`, so an index slip in a hand-edited
+body is caught; the checked statements do not depend on this script."""
 import re
 import sys
 
