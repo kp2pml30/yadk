@@ -17,6 +17,13 @@ struct cache_files {
 static int cache_dir(int parent, const char *name) {
    return openat(parent, name, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
 }
+/* A hit sets the access time itself, at most hourly: noatime and relatime mounts do not keep it */
+static int cache_touch(const char *path) {
+   struct stat st;
+   if (fstatat(AT_FDCWD, path, &st, AT_SYMLINK_NOFOLLOW) || !S_ISREG(st.st_mode)) return 0;
+   if (difftime(time(NULL), st.st_atime) < 3600) return 1;
+   return !utimensat(AT_FDCWD, path, (struct timespec[2]){{.tv_nsec = UTIME_NOW}, {.tv_nsec = UTIME_OMIT}}, AT_SYMLINK_NOFOLLOW);
+}
 static int cache_hash_name(const char *s, size_t n) {
    return strlen(s) == n && strspn(s, "0123456789abcdefghjkmnpqrstvwxyz") == n;
 }
@@ -113,7 +120,7 @@ static word sweep_cache(const char *path, word spec) {
             fd = sub;
          }
          if (fd >= 0) {
-            if (!unlinkat(fd, f->name, 0)) fs.bytes -= f->bytes;
+            if (!unlinkat(fd, f->name, 0) || errno == ENOENT) fs.bytes -= f->bytes;
             close(fd);
          }
       }

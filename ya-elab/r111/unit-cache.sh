@@ -39,10 +39,13 @@ orphan=$s/cache/elab/imports/00/00/$(printf '%048d' 1)
 mkdir -p "${orphan%/*}"
 truncate -s 2M "$old" "$orphan"
 touch -d '2 days ago' "$orphan"
-touch -d '2 days ago' "$old" "$root/.tmp.123456789abcdef0"
+touch -d '2 days ago' "$root/.tmp.123456789abcdef0"
+touch -d '2 hours ago' "$old"
 touch "$root/.tmp.0123456789abcdef"
 hot=$s/cache/$(awk '$1 == "cache-unit" && $2 == "c" {print $3}' "$s/edit.log")
-touch -d '3 days ago' "$hot"
+# Under 24 h and newer than its mtime: relatime keeps the atime, only the hit's own touch moves it
+touch -m -d '3 days ago' "$hot"
+touch -a -d '5 hours ago' "$hot"
 YA_ELAB_CACHE_MIB=1 "$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/swept.mmu" >"$s/sweep.log"
 [[ ! -e $old && ! -e $root/.tmp.123456789abcdef0 && -e $root/.tmp.0123456789abcdef ]] || { echo 'cache sweep did not respect size and temp age' >&2; exit 1; }
 [[ ! -e $orphan ]] || { echo 'orphaned import memo escaped budget' >&2; exit 1; }

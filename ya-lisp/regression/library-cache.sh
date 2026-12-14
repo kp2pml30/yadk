@@ -121,6 +121,15 @@ new=$(comm -13 <(echo "$before") <(blobs cache))
 [[ $(grep -c /library/ <<<"$new") == 3 && $(grep -c /library-head/ <<<"$new") == 1 ]] || fail "new blobs:" "$new"
 expect "$result"
 
+# A hit sets its access time itself: relatime keeps one under 24 h old and newer than the mtime
+for prefix in library library-head; do
+	hit=$(blobs cache | grep "/lisp/$prefix/" | head -1)
+	touch -m -d '3 days ago' "$hit"
+	touch -a -d '5 hours ago' "$hit"
+	expect "$result"
+	(($(date +%s) - $(stat -c %X "$hit") < 600)) || fail "a $prefix hit kept its access time"
+done
+
 mkdir entry
 cp key.scm entry/
 [[ $("$lisp" -I "$PWD" entry/key.scm 2>&1) == "$("$lisp" key.scm 2>&1)" ]] || fail 'separate library root'

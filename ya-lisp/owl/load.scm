@@ -410,7 +410,7 @@ that is run unchecked.
 
       # → the import sets of library name in a file of bytes, as kept by write-head | #false
       (define (read-head ld name bytes)
-         (lets ((blob (read-file-chunks (head-path ld bytes)))
+         (lets ((blob (read-cache-file (head-path ld bytes)))
                 (head (if blob (fasl-decode-with blob #n miss) miss)))
             (and (pair? head) (equal? (car head) name) (cdr head))))
 
@@ -469,7 +469,7 @@ that is run unchecked.
                                (key (cache-key "library" bytes (ref image 1)
                                        (zip (λ (dep entry) (cons dep (ref entry 1))) deps entries)))
                                (path (cache-path ld "library" key))
-                               (blob (read-file-chunks path))
+                               (blob (read-cache-file path))
                                (lib (if blob (fasl-decode-with blob tables miss) miss)))
                            (if (eq? lib miss)
                               (success (load ld (file-env ld (state-set env 4 (cons #n #n))) (source))

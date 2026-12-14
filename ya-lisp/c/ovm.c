@@ -500,6 +500,8 @@ static word write_file_atomic(const char *path, word chunks) {
          return (path = cstring(a)) ? write_file(path, b) : IFALSE;
       case 11: /* sweep cache namespaces */
          return (path = cstring(a)) ? sweep_cache(path, b) : IFALSE;
+      case 12: /* touch a cache hit path → bool */
+         return BOOL((path = cstring(a)) && cache_touch(path));
       case 9: /* write-file-atomic path bvec|(bvec ...) → bool */
          return (path = cstring(a)) ? write_file_atomic(path, b) : IFALSE;
       case 5: /* delete-file path → bool, whether no file is left at path */
