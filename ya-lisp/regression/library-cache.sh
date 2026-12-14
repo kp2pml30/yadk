@@ -121,13 +121,12 @@ new=$(comm -13 <(echo "$before") <(blobs cache))
 [[ $(grep -c /library/ <<<"$new") == 3 && $(grep -c /library-head/ <<<"$new") == 1 ]] || fail "new blobs:" "$new"
 expect "$result"
 
-# A hit sets its access time itself: relatime keeps one under 24 h old and newer than the mtime
+# A hit renews its mtime, which the sweep ranks by
 for prefix in library library-head; do
-	hit=$(blobs cache | grep "/lisp/$prefix/" | head -1)
-	touch -m -d '3 days ago' "$hit"
-	touch -a -d '5 hours ago' "$hit"
+	hit=$(grep "/lisp/$prefix/" <<<"$new" | head -1)
+	touch -d '3 days ago' "$hit"
 	expect "$result"
-	(($(date +%s) - $(stat -c %X "$hit") < 600)) || fail "a $prefix hit kept its access time"
+	(($(date +%s) - $(stat -c %Y "$hit") < 600)) || fail "a $prefix hit kept its old mtime"
 done
 
 mkdir entry

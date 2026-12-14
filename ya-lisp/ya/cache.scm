@@ -24,8 +24,9 @@
                (string-append prefix "/" (substring h 0 2) "/" (substring h 2 4) "/" (substring h 4 52)))))
 
       (define (cache-lookup cache key miss)
-         (let ((blob (read-cache-file (string-append (cdr cache) "/" key))))
-            (if blob (fasl-decode-or blob miss) miss)))
+         (if (not (fs? (car cache))) (error "cache-lookup: no fs" cache)
+            (let ((blob (read-cache-file (string-append (cdr cache) "/" key))))
+               (if blob (fasl-decode-or blob miss) miss))))
 
       (define (cache-store cache key value)
          (write-file-atomic (car cache) (string-append (cdr cache) "/" key) (fasl-encode value)))

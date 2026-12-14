@@ -66,9 +66,11 @@ library.
             (and p (sys-prim 11 p (cons mib (map (lambda (parts) (map c-path parts)) namespaces)) #f))))
 
       (define (read-cache-file path)
-         (let ((blob (read-file-chunks path)))
-            (if blob (sys-prim 12 (c-path path) #f #f))
-            blob))
+         (lets ((c (c-path path)) (data (and c (sys-prim 3 c 8388608 #f))))
+            (cond
+               ((eq? data #true) (error "not a regular file, longer than 16777215 bytes:" path))
+               (data (sys-prim 12 c #f #f) data)
+               (else #false))))
 
       (define (delete-file path)
          (let ((path (c-path path)))

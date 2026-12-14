@@ -6,7 +6,7 @@ struct cache_file {
    int root;
    char prefix[6], name[53];
    off_t bytes;
-   struct timespec accessed;
+   struct timespec used;
 };
 struct cache_files {
    struct cache_file *v;
@@ -17,12 +17,12 @@ struct cache_files {
 static int cache_dir(int parent, const char *name) {
    return openat(parent, name, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
 }
-/* A hit sets the access time itself, at most hourly: noatime and relatime mounts do not keep it */
+/* An entry's mtime is its last use: a hit sets it, at most hourly. Reads never move it, whatever the mount's atime policy */
 static int cache_touch(const char *path) {
    struct stat st;
    if (fstatat(AT_FDCWD, path, &st, AT_SYMLINK_NOFOLLOW) || !S_ISREG(st.st_mode)) return 0;
-   if (difftime(time(NULL), st.st_atime) < 3600) return 1;
-   return !utimensat(AT_FDCWD, path, (struct timespec[2]){{.tv_nsec = UTIME_NOW}, {.tv_nsec = UTIME_OMIT}}, AT_SYMLINK_NOFOLLOW);
+   if (difftime(time(NULL), st.st_mtime) < 3600) return 1;
+   return !utimensat(AT_FDCWD, path, (struct timespec[2]){{.tv_nsec = UTIME_OMIT}, {.tv_nsec = UTIME_NOW}}, AT_SYMLINK_NOFOLLOW);
 }
 static int cache_hash_name(const char *s, size_t n) {
    return strlen(s) == n && strspn(s, "0123456789abcdefghjkmnpqrstvwxyz") == n;
@@ -57,7 +57,7 @@ static void cache_scan(struct cache_files *fs, int root, int fd, char prefix[6],
          fs->v = p;
       }
       struct cache_file *f = &fs->v[fs->n++];
-      *f = (struct cache_file){.root = root, .bytes = st.st_size, .accessed = st.st_atim};
+      *f = (struct cache_file){.root = root, .bytes = st.st_size, .used = st.st_mtim};
       if (depth) memcpy(f->prefix, prefix, 6);
       strcpy(f->name, s);
       fs->bytes += st.st_size;
@@ -65,7 +65,7 @@ static void cache_scan(struct cache_files *fs, int root, int fd, char prefix[6],
    closedir(dir);
 }
 static int cache_oldest(const void *a, const void *b) {
-   struct timespec x = ((const struct cache_file *)a)->accessed, y = ((const struct cache_file *)b)->accessed;
+   struct timespec x = ((const struct cache_file *)a)->used, y = ((const struct cache_file *)b)->used;
    if (x.tv_sec != y.tv_sec) return (x.tv_sec > y.tv_sec) - (x.tv_sec < y.tv_sec);
    return (x.tv_nsec > y.tv_nsec) - (x.tv_nsec < y.tv_nsec);
 }
