@@ -1,6 +1,6 @@
 import "a64fwdSlot.mm0";
-import "../R3.2.3/bk/image.mm0";
-import "../R2.2-zf.1a/seq/ops.mm0";
+import "stage/R3.2.3/bk/image.mm0";
+import "stage/R2.2-zf.1a/seq/ops.mm0";
 theorem a64f_writeSeq (M N A W K T: class) (s: $ bytes_seq M N $) (w: $ bytes_seq W K $) (na: $ pNat A $)
   (nt: $ pNat T $) (e: $ pAdd (pAdd A K) T = N $): $ bytes_seq (seq_write M A W K) N $;
 theorem a64f_writeIn (M A W K: class) (i j: set) (na: $ pNat A $) (lj: $ word_below K j $) (e: $ pAdd A j = i $):

@@ -1,0 +1,3 @@
+import "sCtlA.mm0";
+theorem fg_sBlock (M B D S O I R: class) (d: set): $ fg_hyp M B D -> fg_rel M B D S d -> O = ws_tBlock \/ O = ws_tLoop ->
+  ws_code S = ws_cons (ws_inst O I) R -> fg_ok M B D S d $;

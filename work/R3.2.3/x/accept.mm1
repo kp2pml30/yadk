@@ -1,7 +1,0 @@
-import "prog.mm1";
-import "xsGen.mm1";
-
---| `xc_L` is `fe_xProg`, and it is in the fragment with both data
-pub theorem xc_prog: $ bk_prog xc_L = fe_xProg $ = 'xs_prog;
-pub theorem xc_src8: $ bk_src xc_L xc_D8 $ = '(xs_src8 (mpbir (fev_validP xs_prog) fe_xValid));
-pub theorem xc_src7: $ bk_src xc_L xc_D7 $ = '(xs_src7 (mpbir (fev_validP xs_prog) fe_xValid));

@@ -1,4 +1,4 @@
-import "stage/R2.4.1/sys/write.mm0";
+import "../R2.4.1/sys/write.mm0";
 def b7_walk (R: class) (x y .n: set): wff = $ E. n foldVal x R n y $;
 def b7_at (R A B: class) (.x .y: set): wff = $ A. x A. y (x ec. A -> y ec. B -> b7_walk R x y) $;
 def b7_pair (a b .x: set): class = $ {x | zOp a b x} $;
@@ -49,3 +49,5 @@ def b7_frame (H: class) (k f v a b h c t .i .j: set): wff =
 theorem b7_expandFrame (H: class) (h c t k f v a b: set): $ b7_expandPart H h c t k f v -> b7_frame H k f v a b h c t $;
 theorem b7_expandAppend (H: class) (h c t k d u l: set) {i j: set}:
  $ b7_expand H h c t k -> b7_expand H k d u l -> E. i E. j ((b7_append c d i /\ b7_append t u j) /\ b7_expand H h i j l) $;
+def b7_afterHead (H: class) (h i c u j: set) (.k .s .t: set): wff = $ E. k E. s E. t ((b7_seg H h i k s /\ b7_append s t u) /\ b7_expand H k c t j) $;
+theorem b7_expandHeadInv (H: class) (h i c d u j: set): $ zOp i c d -> b7_expand H h d u j -> b7_afterHead H h i c u j $;

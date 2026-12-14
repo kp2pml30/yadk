@@ -1,0 +1,14 @@
+import "ops.mm0";
+theorem progress_jump {o: set} (v e: set): $ E. o yJmp o v e $;
+theorem progress_res {o x: set} (G: wff) (R: wff x) (K: wff x o) (h: $ E. o K $): $ E. o yRes o G x R K $;
+theorem progress_branch {o: set} (V: class) (c: set) (A B: wff o) (ha: $ E. o A $) (hb: $ E. o B $): $ E. o yBr V o c A B $;
+theorem progress_exit {o: set} (V: class) (r: set): $ E. o yExit V o r $;
+theorem progress_assume {o: set} (P: wff) (K: wff o) (h: $ E. o K $): $ E. o yAssume o P K $;
+theorem progress_have {o: set} (K: wff o) (h: $ E. o K $): $ E. o yHave K $;
+--| E is fixed by the program's declared entry signatures (including the hidden state)
+def yTypedJump (P E: class) (.c .o .d: set): wff =
+  $ A. c (c ec. E -> A. o (yRun P c o -> A. d (yJc o d -> d ec. E))) $;
+theorem typing_counterexample (P E: class) (c o d: set):
+  $ c ec. E -> yRun P c o -> yJc o d -> ~ d ec. E -> ~ yTypedJump P E $;
+def yLive (P: class) (c .q: set): wff = $ E. q yRun P c q $;
+theorem exit_onlyBit (V: class) (o r: set): $ yExit V o r -> yU o \/ (wNum V c1 c1 r \/ wNum V c1 cz r) /\ yX o r $;

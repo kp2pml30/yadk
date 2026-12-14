@@ -1,5 +1,7 @@
-"""Exercise the compare lowering in a real ELF, independently of the YAIR evaluator."""
+"""Exercise the compare lowering in a real ELF, independently of the YAIR evaluator: the a64 model's `shr`/`jrcxz`
+slots, which fe_xProg's images do not use, run on the machine."""
 import itertools
+import struct
 import subprocess
 import tempfile
 from pathlib import Path
@@ -7,10 +9,50 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import emit
-import genelf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'R3.2.2'))
 import extract
+
+
+# The literal octet trees x/elf's defs are written in (the shapes of the encoding definitions)
+def num(n):
+    return 'mz' if n == 0 else f'({"Tb1" if n & 1 else "Tb0"} {num(n >> 1)})'
+
+
+def one(v):
+    assert 0 <= v < 256
+    return f'(bytes_one {num(v)})'
+
+
+def cat(a, n, b):
+    return f'(bytes_cat {a} {num(n)} {b})'
+
+
+def b4(o):
+    return cat(cat(one(o[0]), 1, one(o[1])), 2, cat(one(o[2]), 1, one(o[3])))
+
+
+def le64(x):
+    o = struct.pack('<Q', x)
+    return cat(b4(o[:4]), 4, b4(o[4:]))
+
+
+def pad(n):
+    return one(emit.NOP) if n == 1 else cat(pad(n // 2), n // 2, pad(n - n // 2))
+
+
+def literal_slot(b):
+    n = len(b)
+    if n == 10:
+        return cat(cat(one(b[0]), 1, one(b[1])), 2, le64(struct.unpack('<Q', b[2:])[0]))
+    if n == 8:
+        return cat(cat(b4(b[:4]), 4, b4(b[4:])), 8, 'xc_pad2')
+    if n == 4:
+        return cat(b4(b), 4, 'xc_pad6')
+    if n == 3:
+        return cat(cat(cat(one(b[0]), 1, one(b[1])), 2, one(b[2])), 3, 'xc_pad7')
+    assert n == 2
+    return cat(cat(one(b[0]), 1, one(b[1])), 2, 'xc_pad8')
 
 
 def compare(x, y):
@@ -27,8 +69,8 @@ def compare(x, y):
     if x == y == 0:
         # Round-trip the 14 literal slot trees with the stock MM0 octet extractor.
         raw, *_ = emit.compile_blocks(blocks, {})
-        defs = [f'def xc_pad{n}: class = $ {genelf.pad(n)} $;' for n in (2, 6, 7, 8)]
-        defs.extend(f'def q{i}: class = $ {genelf.slot(b)} $;' for i, b in enumerate(raw[4:18]))
+        defs = [f'def xc_pad{n}: class = $ {pad(n)} $;' for n in (2, 6, 7, 8)]
+        defs.extend(f'def q{i}: class = $ {literal_slot(b)} $;' for i, b in enumerate(raw[4:18]))
         literal = extract.Expander(extract.statements('\n'.join(defs)))
         for i in range(14):
             assert literal.named(f'q{i}') == slot(i), i

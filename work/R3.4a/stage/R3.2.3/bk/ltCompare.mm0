@@ -1,0 +1,2 @@
+import "ltArith.mm0";
+def bk_ltResult (X Y B: class): wff = $ (paLT X Y /\ B = u1) \/ (~ paLT X Y /\ B = mz) $;

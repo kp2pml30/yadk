@@ -1,4 +1,4 @@
-import "../../R2.1.1/slice.mm0";
+import "../stage/R2.1.1/slice.mm0";
 --| Trusted amd64 model of R3.2.3: R3.2.2's instructions plus memory operands. Memory is the loaded image `M` with the
 --| writes so far (one RWX segment), so fetches see stores (SDM vol. 3A 11.6, self-modifying code is coherent)
 --| Octet `B` is fetched from memory `M` at `P + K`

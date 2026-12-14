@@ -150,35 +150,61 @@ impl Sx {
     }
 }
 
-/// the S-expressions of MMU text, `--` comments skipped
-pub fn read_mmu(text: &str) -> Result<Vec<Sx>, String> {
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum Tok<'a> {
+    Open,
+    Close,
+    Atom(&'a str),
+}
+
+fn is_space(b: u8) -> bool {
+    matches!(b, b' ' | b'\t' | b'\n' | b'\r')
+}
+
+/// the tokens of MMU text, `--` comments skipped
+pub fn tokens(text: &str) -> impl Iterator<Item = Tok<'_>> {
     let b = text.as_bytes();
     let mut i = 0;
+    std::iter::from_fn(move || {
+        loop {
+            match *b.get(i)? {
+                c if is_space(c) => i += 1,
+                b'-' if b.get(i + 1) == Some(&b'-') => {
+                    while i < b.len() && b[i] != b'\n' {
+                        i += 1;
+                    }
+                }
+                b'(' => {
+                    i += 1;
+                    return Some(Tok::Open);
+                }
+                b')' => {
+                    i += 1;
+                    return Some(Tok::Close);
+                }
+                _ => {
+                    let start = i;
+                    while i < b.len() && !is_space(b[i]) && !matches!(b[i], b'(' | b')') {
+                        i += 1;
+                    }
+                    return Some(Tok::Atom(&text[start..i]));
+                }
+            }
+        }
+    })
+}
+
+/// the S-expressions of MMU text, `--` comments skipped
+pub fn read_mmu(text: &str) -> Result<Vec<Sx>, String> {
     let mut stack: Vec<Vec<Sx>> = vec![vec![]];
-    while i < b.len() {
-        match b[i] {
-            b' ' | b'\t' | b'\n' | b'\r' => i += 1,
-            b'-' if b.get(i + 1) == Some(&b'-') => {
-                while i < b.len() && b[i] != b'\n' {
-                    i += 1;
-                }
+    for t in tokens(text) {
+        match t {
+            Tok::Open => stack.push(vec![]),
+            Tok::Close => {
+                let xs = stack.pop().expect("nonempty");
+                stack.last_mut().ok_or("unbalanced )")?.push(Sx::list(xs));
             }
-            b'(' => {
-                stack.push(vec![]);
-                i += 1;
-            }
-            b')' => {
-                let xs = stack.pop().ok_or("unbalanced )")?;
-                stack.last_mut().ok_or_else(|| format!("unbalanced ) at byte {i}"))?.push(Sx::list(xs));
-                i += 1;
-            }
-            _ => {
-                let start = i;
-                while i < b.len() && !matches!(b[i], b' ' | b'\t' | b'\n' | b'\r' | b'(' | b')') {
-                    i += 1;
-                }
-                stack.last_mut().expect("nonempty").push(Sx::atom(&text[start..i]));
-            }
+            Tok::Atom(a) => stack.last_mut().expect("nonempty").push(Sx::atom(a)),
         }
     }
     match stack.pop() {
@@ -187,10 +213,170 @@ pub fn read_mmu(text: &str) -> Result<Vec<Sx>, String> {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Lex {
+    Gap,
+    Atom,
+    /// a `-` that starts a token
+    Dash,
+    Comment,
+}
+
+/// MMU text written in chunks, split into its top-level lists: f gets each one's text as it closes;
+/// top-level atoms and comments are skipped as `read_mmu`'s callers skip them
+pub struct MmuItems<F> {
+    f: F,
+    item: Vec<u8>,
+    depth: usize,
+    lex: Lex,
+    err: Option<String>,
+}
+
+impl<F: FnMut(&str) -> Result<(), String>> MmuItems<F> {
+    pub fn new(f: F) -> Self {
+        MmuItems { f, item: vec![], depth: 0, lex: Lex::Gap, err: None }
+    }
+
+    fn byte(&mut self, c: u8) -> Result<(), String> {
+        if self.lex == Lex::Dash {
+            self.lex = if c == b'-' { Lex::Comment } else { Lex::Atom };
+        }
+        match (self.lex, c) {
+            (Lex::Comment, b'\n') => self.lex = Lex::Gap,
+            (Lex::Comment, _) => {}
+            (_, b'(') => {
+                self.lex = Lex::Gap;
+                self.depth += 1;
+            }
+            (_, b')') => {
+                self.lex = Lex::Gap;
+                self.depth = self.depth.checked_sub(1).ok_or("unbalanced )")?;
+                if self.depth == 0 {
+                    self.item.push(c);
+                    let text = std::str::from_utf8(&self.item).map_err(|e| format!("MMU text: {e}"))?;
+                    (self.f)(text)?;
+                    self.item.clear();
+                    return Ok(());
+                }
+            }
+            (_, c) if is_space(c) => self.lex = Lex::Gap,
+            (Lex::Gap, b'-') => self.lex = Lex::Dash,
+            _ => self.lex = Lex::Atom,
+        }
+        if self.depth > 0 {
+            self.item.push(c);
+        }
+        Ok(())
+    }
+
+    /// the first error of f or of the text's nesting
+    pub fn finish(self) -> Result<(), String> {
+        match self.err {
+            Some(e) => Err(e),
+            None if self.depth > 0 => Err("unbalanced (".into()),
+            None => Ok(()),
+        }
+    }
+}
+
+impl<F: FnMut(&str) -> Result<(), String>> std::io::Write for MmuItems<F> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        if self.err.is_none() {
+            if let Err(e) = buf.iter().try_for_each(|&c| self.byte(c)) {
+                self.err = Some(e);
+            }
+        }
+        match &self.err {
+            Some(e) => Err(std::io::Error::other(e.clone())),
+            None => Ok(buf.len()),
+        }
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
 pub fn comment_lines(text: &str, indent: usize, out: &mut String) {
     for line in text.trim_end().lines() {
         let line = line.trim_end();
         let line = line.strip_prefix(' ').unwrap_or(line);
         let _ = writeln!(out, "{}#{}{}", "\t".repeat(indent), if line.is_empty() { "" } else { " " }, line);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::Write;
+
+    use super::*;
+
+    /// the items of text written in chunks of n bytes
+    fn split(text: &str, n: usize) -> Result<Vec<String>, String> {
+        let mut out = vec![];
+        let mut items = MmuItems::new(|i: &str| {
+            out.push(i.to_string());
+            Ok(())
+        });
+        let written = text.as_bytes().chunks(n).try_for_each(|c| items.write_all(c));
+        items.finish()?;
+        written.map_err(|e| e.to_string())?;
+        Ok(out)
+    }
+
+    #[test]
+    fn items_at_every_chunk_size() {
+        let text = "-- a comment (with ( parens\n(sort s)\n\n(def a-b () (s ())\n  -- ) inside\n  ((x s)) ())x--y\n(theorem t--u ((-- y\n) -x) () -)";
+        let want =
+            ["(sort s)", "(def a-b () (s ())\n  -- ) inside\n  ((x s)) ())", "(theorem t--u ((-- y\n) -x) () -)"];
+        for n in 1..=text.len() {
+            assert_eq!(split(text, n).unwrap(), want, "chunks of {n}");
+        }
+        let toks: Vec<_> = tokens(want[2]).collect();
+        assert_eq!(toks, [
+            Tok::Open,
+            Tok::Atom("theorem"),
+            Tok::Atom("t--u"),
+            Tok::Open,
+            Tok::Open,
+            Tok::Close,
+            Tok::Atom("-x"),
+            Tok::Close,
+            Tok::Open,
+            Tok::Close,
+            Tok::Atom("-"),
+            Tok::Close
+        ]);
+        assert_eq!(read_mmu(want[1]).unwrap()[0].flat_string(), "(def a-b () (s ()) ((x s)) ())");
+    }
+
+    #[test]
+    fn unbalanced() {
+        assert_eq!(split("(a) b)", 2), Err("unbalanced )".into()));
+        assert_eq!(split("(a (b)", 2), Err("unbalanced (".into()));
+        assert_eq!(split("(a -- )\n", 2), Err("unbalanced (".into()));
+    }
+
+    #[test]
+    fn errors_stop_the_writer() {
+        let mut seen = 0;
+        let mut items = MmuItems::new(|_: &str| {
+            seen += 1;
+            Err("no".to_string())
+        });
+        assert!(items.write_all(b"(a)").is_err());
+        assert!(items.write_all(b"(b)").is_err());
+        assert_eq!(items.finish(), Err("no".into()));
+        assert_eq!(seen, 1);
+    }
+
+    #[test]
+    fn a_huge_item() {
+        let n = 1 << 20;
+        let text = format!("{}{}{} (x)", "(a ".repeat(n), "b ".repeat(n), ")".repeat(n));
+        let items = split(&text, 4096).unwrap();
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0].len(), text.len() - " (x)".len());
+        assert_eq!(items[1], "(x)");
     }
 }
