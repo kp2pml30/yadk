@@ -1,6 +1,0 @@
-import "delivery.mm0";
-theorem sys_wrongByte (B N R D:class) {i b c:set}: $ sys_response B N R D -> bytes_at B i c -> ~ b =s c -> ~ bytes_at D i b $;
-theorem sys_fullEq (B N:class): $ bytes_seq B N -> sys_fits N -> B = bytes_slice B mz N $;
-theorem sys_fullExact (B N:class): $ bytes_seq B N -> sys_fits N -> sys_response B N N B $;
-theorem sys_zeroEq (B N:class): $ bytes_seq B N -> sys_fits N -> bytes_empty = bytes_slice B mz mz $;
-theorem sys_zeroExact (B N:class): $ bytes_seq B N -> sys_fits N -> sys_response B N mz bytes_empty $;

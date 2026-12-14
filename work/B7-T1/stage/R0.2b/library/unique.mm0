@@ -1,4 +1,0 @@
-import "omega.mm0";
-
-theorem zEmptyUnique (u v: set): $ zEmpty u -> zEmpty v -> u =s v $;
-theorem zSuccUnique (a u v: set): $ zSucc a u -> zSucc a v -> u =s v $;
