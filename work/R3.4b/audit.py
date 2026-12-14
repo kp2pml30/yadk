@@ -5,7 +5,7 @@ import re
 import sys
 
 THEOREMS = '''bk_term bkt_termOf bkt_stepJmp r34b_range r34b_terminates r34b_terminatesE r34x_trap r34x_ret r34x_call
-r34x_deny'''.split()
+r34x_deny r34b_exitHalts r34b_mustRun r34b_mustBit r34b_noNewLoop r34b_noNewLoopE'''.split()
 
 joined = Path(sys.argv[1]).read_text()
 missing = [t for t in THEOREMS if not re.search(rf'(?m)^theorem {t}\b', joined)]
