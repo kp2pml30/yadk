@@ -1,5 +1,5 @@
-import "../R3.2.3/x/xsLib.mm0";
-import "../R3.1.2/fe/valid.mm0";
+import "stage/R3.2.3/x/xsLib.mm0";
+import "stage/R3.1.2/fe/valid.mm0";
 --| `X` is a word literal: a natural below `2^64`
 def tm_lit (X: class): wff = $ pNat X /\ paLT X word_mod64 $;
 --| Some block of the list `L` has code value `R` and signature `S`: the `ir_fAddr` clause of `bk_opOk`

@@ -14,7 +14,7 @@
 (define-library (core mm1)
 	(import (owl toplevel) (ya store) (mm0 env) (core error) (core context) (core tactic))
 	(export fresh foldl foldl%m refine-extra-args exact frozen-proof mm1-string mm1-nth mm1-atom? mm1-dummy
-		mm1-undef mm1-def? mm1-no-ref mm1-truthy mm1-not mm1-null? mm1-pair? mm1-number? mm1-string? mm1-equal? mm1-map-lists mm1-apply-spread mm1-apply-variadic mm1-apply-variadic%m mm1-fix-variadic mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
+		mm1-undef mm1-def? mm1-no-ref mm1-truthy mm1-not mm1-null? mm1-pair? mm1-fn? mm1-number? mm1-string? mm1-equal? mm1-map-lists mm1-apply-spread mm1-apply-variadic mm1-apply-variadic%m mm1-fix-variadic mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
 		mm1-world-empty mm1-enter mm1-leave mm1-world-merge mm1-world-prune
 		mm1-static-ref mm1-static-map mm1-ref? mm1-ref! mm1-get! mm1-set! mm1-atom-map! mm1-lookup mm1-insert!
 		mm1-refine mm1-refine-value mm1-proof mm1-focus mm1-get-decl mm1-formula mm1-have
@@ -86,52 +86,22 @@
 		# a function mm1-fix-variadic made, given (spread ARGS), takes ARGS as its arguments
 		(define spread (list 'spread))
 
-		# (apply f args) for up to 24 arguments, ya-lisp's apply taking at most 5 (spec L4.3), and for
-		# any number to MM1's associative builtins
-		(define (apply-any f xs)
-			(case (length xs)
-				((0) (f))
-				((1) (f (list-ref xs 0)))
-				((2) (f (list-ref xs 0) (list-ref xs 1)))
-				((3) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2)))
-				((4) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3)))
-				((5) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4)))
-				((6) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5)))
-				((7) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6)))
-				((8) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7)))
-				((9) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8)))
-				((10) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9)))
-				((11) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10)))
-				((12) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11)))
-				((13) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12)))
-				((14) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13)))
-				((15) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14)))
-				((16) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15)))
-				((17) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15) (list-ref xs 16)))
-				((18) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15) (list-ref xs 16) (list-ref xs 17)))
-				((19) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15) (list-ref xs 16) (list-ref xs 17) (list-ref xs 18)))
-				((20) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15) (list-ref xs 16) (list-ref xs 17) (list-ref xs 18) (list-ref xs 19)))
-				((21) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15) (list-ref xs 16) (list-ref xs 17) (list-ref xs 18) (list-ref xs 19) (list-ref xs 20)))
-				((22) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15) (list-ref xs 16) (list-ref xs 17) (list-ref xs 18) (list-ref xs 19) (list-ref xs 20) (list-ref xs 21)))
-				((23) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15) (list-ref xs 16) (list-ref xs 17) (list-ref xs 18) (list-ref xs 19) (list-ref xs 20) (list-ref xs 21) (list-ref xs 22)))
-				((24) (f (list-ref xs 0) (list-ref xs 1) (list-ref xs 2) (list-ref xs 3) (list-ref xs 4) (list-ref xs 5) (list-ref xs 6) (list-ref xs 7) (list-ref xs 8) (list-ref xs 9) (list-ref xs 10) (list-ref xs 11) (list-ref xs 12) (list-ref xs 13) (list-ref xs 14) (list-ref xs 15) (list-ref xs 16) (list-ref xs 17) (list-ref xs 18) (list-ref xs 19) (list-ref xs 20) (list-ref xs 21) (list-ref xs 22) (list-ref xs 23)))
-				(else
-					(cond
-						# associative: chunks of at most 24, each over the one before
-						((memq f (list + * string-append))
-							(let loop ((acc (apply-any f (take xs 24))) (xs (drop xs 24)))
-								(if (null? xs) acc (loop (apply-any f (cons acc (take xs 23))) (drop xs 23)))))
-						(else (error "apply of more than 24 arguments to a function not of variable arity, not mapped:" f))))))
+		# These MM1 builtins also accept lists longer than a bytecode call.
+		(define (apply-list f xs)
+			(cond
+				((eq? f string-append) (string-concatenate xs))
+				((and (or (eq? f +) (eq? f *)) (pair? xs) (pair? (cdr xs))) (fold f (car xs) (cdr xs)))
+				(else (apply f xs))))
 
 		# MM1's map of several lists, to the end of the shortest
 		(define (mm1-map-lists f . ls)
 			(let loop ((ls ls))
-				(if (all pair? ls) (cons (apply-any f (map car ls)) (loop (map cdr ls))) '())))
+				(if (all pair? ls) (cons (apply-list f (map car ls)) (loop (map cdr ls))) '())))
 
 		# MM1's apply of arguments and then a list of more
 		(define (spread-args args) (append (take args (- (length args) 1)) (last args '())))
 
-		(define (mm1-apply-spread f . args) (apply-any f (spread-args args)))
+		(define (mm1-apply-spread f . args) (apply-list f (spread-args args)))
 
 		# MM1's apply of a function mm1-fix-variadic made, of any number of arguments
 		(define (mm1-apply-variadic f . args) (f spread (spread-args args)))
@@ -303,6 +273,7 @@
 
 		(define (mm1-null? x) (null? (mm1-no-ref x)))
 		(define (mm1-pair? x) (pair? (mm1-no-ref x)))
+		(define (mm1-fn? x) (let ((x (mm1-no-ref x))) (or (procedure? x) (mm1-efn? x))))
 		(define (mm1-number? x) (number? (mm1-no-ref x)))
 		(define (mm1-string? x) (string? (mm1-no-ref x)))
 		(define (mm1-def? x) (not (eq? (mm1-no-ref x) mm1-undef)))
@@ -382,7 +353,7 @@
 		# --Calls of a function that may be effectful
 
 		(define (call-list f args)
-			(if (mm1-efn? f) (apply-any (mm1-efn-proc f) args) (tac-return (apply-any f args))))
+			(if (mm1-efn? f) (apply-list (mm1-efn-proc f) args) (tac-return (apply-list f args))))
 
 		(define (mm1-call f . args) (call-list f args))
 

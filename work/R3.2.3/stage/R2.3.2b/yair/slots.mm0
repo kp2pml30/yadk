@@ -1,0 +1,3 @@
+import "state.mm0";
+theorem sum_load {u z n: set} (V N: class) (s h p: set) (hl: $ wLawLtOne V N $):
+  $ wW V N n -> state_readable V N s h p n -> ~ n =s z -> wNum V N cz z -> wNum V N c1 u -> state_readable V N s h p u $;

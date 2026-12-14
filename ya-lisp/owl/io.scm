@@ -14,6 +14,7 @@ library.
       write-file              # path bytevector → bool, truncating, mode 666 before umask
       write-file-atomic       # path bytevector|(bytevector ...) → bool, a new file renamed over path, parents made
       sweep-cache             # path namespaces max-MiB → bool
+      read-cache-file         # path → (bytevector ...) | #false as read-file-chunks, a hit marked for sweep-cache
       delete-file             # path → bool, whether no file is left at path
       getenv                  # name → string | #false, the process environment's value by utf8-decode, #false if it fails
       write-bytes             # port (byte ...) → bool
@@ -63,6 +64,13 @@ library.
       (define (sweep-cache path namespaces mib)
          (let ((p (c-path path)))
             (and p (sys-prim 11 p (cons mib (map (lambda (parts) (map c-path parts)) namespaces)) #f))))
+
+      (define (read-cache-file path)
+         (lets ((c (c-path path)) (data (and c (sys-prim 3 c 8388608 #f))))
+            (cond
+               ((eq? data #true) (error "not a regular file, longer than 16777215 bytes:" path))
+               (data (sys-prim 12 c #f #f) data)
+               (else #false))))
 
       (define (delete-file path)
          (let ((path (c-path path)))

@@ -1,8 +1,0 @@
-import "../../R0.2b/pairs/pairfun.mm0";
-import "../../R0.2b/pairs/insert.mm0";
-
-def yU (o: set): wff = $ zEmpty o $;
-def yJc (o c .z: set): wff = $ E. z (zEmpty z /\ zOp z c o) $;
-def yT1 (w .z: set): wff = $ E. z (zEmpty z /\ upair z z w) $;
-def yX (o r m .w .t: set): wff = $ E. w (yT1 w /\ E. t (zOp r m t /\ zOp w t o)) $;
-def yA (o .w .z: set): wff = $ E. w (yT1 w /\ E. z (zEmpty z /\ zOp w z o)) $;

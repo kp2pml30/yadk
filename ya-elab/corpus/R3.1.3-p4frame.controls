@@ -1,0 +1,24 @@
+{
+	"spec": [
+		[
+			"exclude-last-cell",
+			"def p4_heapOff (L D: class): class = $ pAdd (p4_codeEnd L) (pMul u8 (bk_ncells D)) $;",
+			"def p4_heapOff (L D: class): class = $ pAdd (p4_codeEnd L) (pMul u8 (ms (bk_ncells D))) $;"
+		],
+		[
+			"frame-byte",
+			"theorem p4_lastFrame (M L D J V: class) (i: set) (j: $ pNat J $) (iN: $ pNat i $) (lt: $ paLT i (p4_heapOff L D) $):\n  $ x_at (p4_put8 M (pAdd (p4_heapOff L D) J) V) i = x_at M i $;",
+			"theorem p4_lastFrame (M L D J V: class) (i: set) (j: $ pNat J $) (iN: $ pNat i $) (lt: $ paLT i (p4_heapOff L D) $):\n  $ x_at (p4_put8 M (pAdd (p4_heapOff L D) J) V) i = x_at M (ms i) $;"
+		],
+		[
+			"store-width",
+			"def p4_put8 (M Q V: class): class = $ seq_write M Q (bytes_one V) u1 $;",
+			"def p4_put8 (M Q V: class): class = $ seq_write M Q (bytes_one V) u8 $;"
+		],
+		[
+			"write-past-end",
+			"theorem p4_lastStore (M L D J V: class) (s: $ bytes_seq M (pAdd (pAdd (p4_heapOff L D) J) u1) $)\n  (j: $ pNat J $) (v: $ pNat V /\\ paLT V word_mod8 $):\n  $ p4_wr8 M (x_addr (pAdd (p4_heapOff L D) J)) V (p4_put8 M (pAdd (p4_heapOff L D) J) V) $;",
+			"theorem p4_lastStore (M L D J V: class) (s: $ bytes_seq M (pAdd (pAdd (p4_heapOff L D) J) u1) $)\n  (j: $ pNat J $) (v: $ pNat V /\\ paLT V word_mod8 $):\n  $ p4_wr8 M (x_addr (ms (pAdd (p4_heapOff L D) J))) V (p4_put8 M (pAdd (p4_heapOff L D) J) V) $;"
+		]
+	]
+}
