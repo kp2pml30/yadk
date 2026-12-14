@@ -1,0 +1,49 @@
+import "numbers.mm0";
+import "../../R1.1.1/concrete/concrete.mm0";
+--| WASM integer values: unsigned representatives below `2^32` and `2^64`
+def wasm_i32 (x: set): wff = $ word_below wasm_mod32 x $;
+def wasm_i64 (x: set): wff = $ word_below word_mod64 x $;
+--| Arithmetic is R1.1.1's modulus-generic `word_addAt` / `word_subAt` at `M = 2^32, 2^64`
+def i32_add (a b c: set): wff = $ word_addAt wasm_mod32 a b c $;
+def i64_add (a b c: set): wff = $ word_addAt word_mod64 a b c $;
+def i32_sub (a b c: set): wff = $ word_subAt wasm_mod32 a b c $;
+def i64_sub (a b c: set): wff = $ word_subAt word_mod64 a b c $;
+--| `r` is 1 if `P` holds, else 0
+def wasm_bool (P: wff) (r: set): wff = $ (P /\ r = ms mz) \/ (~ P /\ r = mz) $;
+def wasm_eq (M: class) (a b r: set): wff = $ word_below M a /\ word_below M b /\ wasm_bool (a =s b) r $;
+def wasm_eqz (M: class) (a r: set): wff = $ word_below M a /\ wasm_bool (a = mz) r $;
+def i32_eq (a b r: set): wff = $ wasm_eq wasm_mod32 a b r $;
+def i64_eq (a b r: set): wff = $ wasm_eq word_mod64 a b r $;
+def i32_eqz (a r: set): wff = $ wasm_eqz wasm_mod32 a r $;
+def i64_eqz (a r: set): wff = $ wasm_eqz word_mod64 a r $;
+--| `i64.extend_i32_u`
+def i64_extendU (a b: set): wff = $ word_below wasm_mod32 a /\ b =s a $;
+theorem wasm_addUnique (M: class) (a b c d: set): $ pNat M -> word_addAt M a b c -> word_addAt M a b d -> c =s d $;
+theorem wasm_subUnique (M: class) (a b c d: set): $ pNat M -> word_subAt M a b c -> word_subAt M a b d -> c =s d $;
+theorem i32_addTotal (a b: set) {c: set}: $ wasm_i32 a -> wasm_i32 b -> E. c i32_add a b c $;
+theorem i64_addTotal (a b: set) {c: set}: $ wasm_i64 a -> wasm_i64 b -> E. c i64_add a b c $;
+theorem i32_addUnique (a b c d: set): $ i32_add a b c -> i32_add a b d -> c =s d $;
+theorem i64_addUnique (a b c d: set): $ i64_add a b c -> i64_add a b d -> c =s d $;
+theorem i32_addRange (a b c: set): $ i32_add a b c -> wasm_i32 c $;
+theorem i64_addRange (a b c: set): $ i64_add a b c -> wasm_i64 c $;
+theorem i32_subTotal (a b: set) {c: set}: $ wasm_i32 a -> wasm_i32 b -> E. c i32_sub a b c $;
+theorem i64_subTotal (a b: set) {c: set}: $ wasm_i64 a -> wasm_i64 b -> E. c i64_sub a b c $;
+theorem i32_subUnique (a b c d: set): $ i32_sub a b c -> i32_sub a b d -> c =s d $;
+theorem i64_subUnique (a b c d: set): $ i64_sub a b c -> i64_sub a b d -> c =s d $;
+theorem i32_subRange (a b c: set): $ i32_sub a b c -> wasm_i32 c $;
+theorem i64_subRange (a b c: set): $ i64_sub a b c -> wasm_i64 c $;
+--| The i64 operations are R1.1.1's YAIR `(bv 64)` rows of `word_V`
+theorem i64_addYair (a b c: set): $ wAdd word_V c64 a b c <-> i64_add a b c $;
+theorem i64_subYair (a b c: set): $ wSub word_V c64 a b c <-> i64_sub a b c $;
+theorem wasm_boolTotal (P: wff) {r: set}: $ E. r wasm_bool P r $;
+theorem wasm_boolUnique (P: wff) (r s: set): $ wasm_bool P r -> wasm_bool P s -> r =s s $;
+theorem wasm_boolI32 (P: wff) (r: set): $ wasm_bool P r -> wasm_i32 r $;
+theorem wasm_eqTotal (M: class) (a b: set) {r: set}: $ word_below M a -> word_below M b -> E. r wasm_eq M a b r $;
+theorem wasm_eqUnique (M: class) (a b r s: set): $ wasm_eq M a b r -> wasm_eq M a b s -> r =s s $;
+theorem wasm_eqI32 (M: class) (a b r: set): $ wasm_eq M a b r -> wasm_i32 r $;
+theorem wasm_eqzTotal (M: class) (a: set) {r: set}: $ word_below M a -> E. r wasm_eqz M a r $;
+theorem wasm_eqzUnique (M: class) (a r s: set): $ wasm_eqz M a r -> wasm_eqz M a s -> r =s s $;
+theorem wasm_eqzI32 (M: class) (a r: set): $ wasm_eqz M a r -> wasm_i32 r $;
+theorem i64_extendTotal (a: set) {b: set}: $ wasm_i32 a -> E. b i64_extendU a b $;
+theorem i64_extendI64 (a b: set): $ i64_extendU a b -> wasm_i64 b $;
+theorem i64_extendUnique (a b c: set): $ i64_extendU a b -> i64_extendU a c -> b =s c $;

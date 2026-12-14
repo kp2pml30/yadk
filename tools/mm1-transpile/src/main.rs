@@ -24,6 +24,7 @@ mod tr;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
+use std::hash::{BuildHasher, Hash, Hasher, RandomState};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::{env, fs, process};
@@ -304,42 +305,103 @@ impl Loader {
 
 // --MMU proofs
 
-/// theorem name → (dummies, proof), as mm0-rs exports them
-/// and def name → its dummies, in mm0-rs's order, which its unfoldings follow
-type Proofs = (HashMap<String, (Sx, Sx)>, HashMap<String, Sx>);
+/// what the output needs of the roots' MMU, which is read 1 item at a time
+#[derive(Default)]
+struct Proofs {
+    /// def name → its dummies, in mm0-rs's order, which its unfoldings follow
+    defs: HashMap<String, Sx>,
+    /// theorem name → a hash of its dummies' and proof's tokens, and its item's text if a fallback lists it
+    thms: HashMap<String, (u128, Option<Box<str>>)>,
+    hash: (RandomState, RandomState),
+}
 
-/// the proofs of env added to acc; a name 2 roots export differently is an error
-fn mmu_proofs(env: &FrozenEnv, acc: &mut Proofs) -> Res<()> {
-    let mut buf = vec![];
-    env.export_mmu(&mut buf).map_err(|e| format!("MMU export: {e}"))?;
-    let text = String::from_utf8(buf).map_err(|e| e.to_string())?;
-    let (thms, defs) = acc;
-    for item in sx::read_mmu(&text)? {
-        let Sx::List(xs, _) = item else { continue };
-        let xs = match xs.first() {
-            Some(Sx::Atom(a)) if a == "local" => &xs[1..],
-            _ => &xs[..],
-        };
-        let differs = |a: &Sx, b: &Sx| a.flat_string() != b.flat_string();
-        match xs {
-            [Sx::Atom(k), Sx::Atom(name), _, _, _, dummies, proof] if k == "theorem" => {
-                if let Some((d, p)) = thms.get(name) {
-                    if differs(d, dummies) || differs(p, proof) {
-                        return Err(format!("theorem {name}: 2 roots prove it differently"));
+/// an MMU item's kind and name, `local` skipped
+fn mmu_head(item: &str) -> Option<(&str, &str)> {
+    let mut ts = sx::tokens(item).skip(1).peekable();
+    ts.next_if_eq(&sx::Tok::Atom("local"));
+    match (ts.next(), ts.next()) {
+        (Some(sx::Tok::Atom(k)), Some(sx::Tok::Atom(n))) => Some((k, n)),
+        _ => None,
+    }
+}
+
+/// an MMU item's elements after its kind and name, `local` skipped
+fn mmu_rest(item: &str) -> Res<Vec<Sx>> {
+    match sx::read_mmu(item)?.pop() {
+        Some(Sx::List(xs, _)) => {
+            let skip = if matches!(xs.first(), Some(Sx::Atom(a)) if a == "local") { 3 } else { 2 };
+            Ok(xs.into_iter().skip(skip).collect())
+        }
+        _ => Err("an MMU item that is no list".into()),
+    }
+}
+
+impl Proofs {
+    /// the hash of a theorem item's dummies' and proof's tokens; None unless it has 7 elements, `local` aside
+    fn theorem_hash(&self, item: &str) -> Option<u128> {
+        let (mut a, mut b) = (self.hash.0.build_hasher(), self.hash.1.build_hasher());
+        let (mut depth, mut elems, mut base) = (0, 0, 0);
+        for t in sx::tokens(item) {
+            if depth == 1 && t != sx::Tok::Close {
+                if elems == 0 && t == sx::Tok::Atom("local") {
+                    base = 1;
+                }
+                elems += 1;
+            }
+            if elems > base + 5 {
+                t.hash(&mut a);
+                t.hash(&mut b);
+            }
+            match t {
+                sx::Tok::Open => depth += 1,
+                sx::Tok::Close => depth -= 1,
+                sx::Tok::Atom(_) => {}
+            }
+        }
+        (elems == base + 7).then(|| ((a.finish() as u128) << 64) | b.finish() as u128)
+    }
+
+    /// an MMU item added, a theorem's text only if keep has its name; a name 2 roots export differently is an error
+    fn add(&mut self, item: &str, keep: impl Fn(&str) -> bool) -> Res<()> {
+        match mmu_head(item) {
+            Some(("theorem", name)) => {
+                let Some(h) = self.theorem_hash(item) else { return Ok(()) };
+                match self.thms.get(name) {
+                    Some((h0, _)) if *h0 != h => return Err(format!("theorem {name}: 2 roots prove it differently")),
+                    Some(_) => {}
+                    None => {
+                        self.thms.insert(name.to_string(), (h, keep(name).then(|| item.into())));
                     }
                 }
-                thms.insert(name.clone(), (dummies.clone(), proof.clone()));
             }
-            [Sx::Atom(k), Sx::Atom(name), _, _, dummies, _] if k == "def" => {
-                if defs.get(name).is_some_and(|d| differs(d, dummies)) {
+            Some(("def", name)) => {
+                let Ok([_, _, dummies, _]) = <[Sx; 4]>::try_from(mmu_rest(item)?) else { return Ok(()) };
+                if self.defs.get(name).is_some_and(|d| d.flat_string() != dummies.flat_string()) {
                     return Err(format!("def {name}: 2 roots give it different dummies"));
                 }
-                defs.insert(name.clone(), dummies.clone());
+                self.defs.insert(name.to_string(), dummies);
             }
             _ => {}
         }
+        Ok(())
     }
-    Ok(())
+
+    /// a listed theorem's dummies and proof
+    fn theorem(&self, name: &str) -> Res<(Sx, Sx)> {
+        let item = self.thms.get(name).and_then(|(_, t)| t.as_deref()).ok_or_else(|| format!("{name}: no MMU proof"))?;
+        match <[Sx; 5]>::try_from(mmu_rest(item)?) {
+            Ok([_, _, _, dummies, proof]) => Ok((dummies, proof)),
+            Err(_) => Err(format!("{name}: no MMU proof")),
+        }
+    }
+}
+
+/// the proofs of env added to acc
+fn mmu_proofs(env: &FrozenEnv, acc: &mut Proofs, keep: impl Fn(&str) -> bool) -> Res<()> {
+    let mut items = sx::MmuItems::new(|item: &str| acc.add(item, &keep));
+    let exported = env.export_mmu(&mut items);
+    items.finish()?;
+    exported.map_err(|e| format!("MMU export: {e}"))
 }
 
 // --Translation
@@ -351,6 +413,7 @@ const BUILTINS: &[(&str, &str)] = &[
     ("atom?", "mm1-atom?"),
     ("null?", "mm1-null?"),
     ("pair?", "mm1-pair?"),
+    ("fn?", "mm1-fn?"),
     ("list", "list"),
     ("cons", "cons"),
     ("append", "append"),
@@ -1278,7 +1341,7 @@ impl Out<'_> {
                 let mut groups = binder_groups(env, &term.args)?;
                 // mm0-rs's order, not the source's: an explicit term's unfoldings name them so
                 let mut dummies: Vec<(String, String)> = vec![];
-                match self.proofs.1.get(&name) {
+                match self.proofs.defs.get(&name) {
                     Some(Sx::List(xs, _)) => {
                         for x in xs {
                             match x {
@@ -1350,7 +1413,7 @@ impl Out<'_> {
                 let vis = if env.thm(t).vis.contains(Modifiers::PUB) { "pub " } else { "" };
                 let (groups, stmt) = self.assertion(env, &name, d, text, t, tr)?;
                 let proof = if listed(&self.args.frozen_proof, &name) || listed(&self.args.explicit, &name) {
-                    let (dummies, p) = self.proofs.0.get(&name).ok_or_else(|| format!("{name}: no MMU proof"))?;
+                    let (dummies, p) = self.proofs.theorem(&name)?;
                     let (f, n) = if listed(&self.args.frozen_proof, &name) {
                         counts.frozen += 1;
                         ("frozen-proof", "frozen MMU proof")
@@ -1359,7 +1422,7 @@ impl Out<'_> {
                         ("exact", "explicit term")
                     };
                     tr.count(n);
-                    Sx::list(vec![Sx::atom(f), Sx::Pre("'", Box::new(dummies.clone())), Sx::Pre("'", Box::new(p.clone()))])
+                    Sx::list(vec![Sx::atom(f), Sx::Pre("'", Box::new(dummies)), Sx::Pre("'", Box::new(p))])
                 } else {
                     counts.source += 1;
                     let v = d.val.as_ref().ok_or_else(|| format!("{name}: a theorem without a proof"))?;
@@ -1517,10 +1580,10 @@ fn check_copies(args: &Args, loader: &Loader) -> Res<()> {
 fn run() -> Res<()> {
     let args = parse_args()?;
     let mut loader = Loader::default();
-    let mut proofs: Proofs = (HashMap::new(), HashMap::new());
+    let mut proofs = Proofs::default();
     for root in &args.roots {
         loader.load(root)?;
-        mmu_proofs(&loader.envs[root], &mut proofs)?;
+        mmu_proofs(&loader.envs[root], &mut proofs, |n| listed(&args.explicit, n) || listed(&args.frozen_proof, n))?;
     }
     check_copies(&args, &loader)?;
     let own_files: Vec<PathBuf> =
@@ -1694,7 +1757,7 @@ fn run() -> Res<()> {
         fs::write(p, names.iter().map(|n| format!("{n}\n")).collect::<String>()).map_err(|e| format!("{}: {e}", p.display()))?;
     }
     for n in args.explicit.iter().chain(&args.frozen_proof) {
-        if n != "*" && !proofs.0.contains_key(n) {
+        if n != "*" && !proofs.thms.contains_key(n) {
             return Err(format!("{n} is listed for a fallback but is no theorem"));
         }
     }

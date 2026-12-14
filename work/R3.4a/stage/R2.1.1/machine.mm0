@@ -1,0 +1,8 @@
+import "cpu/host.mm0";
+import "event.mm0";
+
+-- The small-step rules are indexed by outcome shape. Only MOV and Write return a live (N,S).
+def x_emitStep (M P R N S B Z D:class) (e:set): wff = $ x_writeStep M P R N S B Z D /\ sys_writeEvent c1 B Z D e $;
+theorem x_writeLabel (M P R N S B Z D:class) {e:set}: $ x_writeStep M P R N S B Z D -> E. e x_emitStep M P R N S B Z D e $;
+theorem x_labelFields (M P R N S B Z D F C U T:class) (e:set): $ x_emitStep M P R N S B Z D e -> sys_writeEvent F C U T e -> (c1 = F /\ B = C /\ Z = U /\ D = T) $;
+theorem x_writeFd (M P R N S B Z D:class): $ x_writeStep M P R N S B Z D -> x_reg R x_rdi = c1 $;

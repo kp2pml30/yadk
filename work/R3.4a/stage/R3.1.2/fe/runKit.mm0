@@ -1,0 +1,21 @@
+import "kit.mm0";
+--| States of a block run given by class literals: code phase (body `B`, environment `G`, world `w`) and argument
+--| phase (also the argument list `Q`, last first, ending in the world). The code phase ignores its argument list
+def fer_c (B G: class) (w s .p .b .g .q: set): wff = $ E. p E. b E. g E. q (ir_state p b g w q s /\ zEmpty p /\ b = B /\ g = G) $;
+def fer_a (B G Q: class) (w s .p .b .g .q: set): wff =
+  $ E. p E. b E. g E. q (ir_state p b g w q s /\ yT1 p /\ b = B /\ g = G /\ q = Q) $;
+--| The budget cell of a typed world holds the budget, a 64-bit word
+theorem fe_budgetRead (w: set) (P B: class): $ fe_world word_V P B w -> fe_cl w fe_hBT cz B /\ ws_w64 B $;
+--| The evaluated operation: `F` on `Q` is defined and has exactly the result `X`
+def fer_op (V P F Q X: class) (.f .q .x: set): wff =
+  $ A. f A. q (f = F -> q = Q -> ir_opG V f q /\ A. x (ir_opR V f q x /\ ir_gate V P f x <-> x = X)) $;
+--| The branch value `X` is the bit 1, or the bit 0
+def fer_bt (V X: class) (.v: set): wff = $ A. v (v = X -> wNum V c1 c1 v /\ ~ wNum V c1 cz v) $;
+def fer_bf (V X: class) (.v: set): wff = $ A. v (v = X -> wNum V c1 cz v /\ ~ wNum V c1 c1 v) $;
+--| `set` into a table: `fer_eok` is the precondition (typed index and value, a typed cell at the index)
+def fer_eok (V P E Hh I X: class) (w: set) (.e .h .i .x .u: set): wff = $ E. e E. h E. i E. x (e = E /\ h = Hh /\ i = I /\
+  x = X /\ wW V c64 i /\ ir_val V P e x /\ E. u (table_cell w h i u /\ ir_val V P e u)) $;
+--| Entry: the typed entry list `E` of signature `S`, ending in the world `w`
+def fer_ty (V P E S: class) (.e .q: set): wff = $ A. e A. q (e = E -> q = S -> ir_typed V P e q) $;
+def fer_val (V P T X: class) (.t .x: set): wff = $ A. t A. x (t = T -> x = X -> ir_val V P t x) $;
+def fer_last (E: class) (w .e .u: set): wff = $ A. e A. u (e = E -> (ir_last e u <-> u =s w)) $;

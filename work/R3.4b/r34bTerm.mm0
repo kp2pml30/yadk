@@ -1,6 +1,6 @@
 import "rangeD.mm0";
 import "bktJmp.mm0";
-import "../R3.1.2/fg/term.mm0";
+import "../R3.4a/stage/R3.1.2/fg/term.mm0";
 import "../R3.4a/r34.mm0";
 --| The image emitted for module `M`, arguments `Args`, budget `B` and table exponent `K`
 def r34b_y (M Args B K: class): class = $ bk_image (r34_blocks M) (r34_data M Args B K) $;

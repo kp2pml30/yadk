@@ -52,7 +52,7 @@ expect() {
 	[[ $got == "$1" ]] || fail "expected:" "$1" "got:" "$got"
 }
 blobs() {
-	find "$1" -type f | sort
+	find "$1" -type f ! -path '*/lisp/library/.sweep-count' | sort
 }
 
 export YA_LISP_CACHE=$scratch/cache
@@ -87,6 +87,32 @@ if "$lisp" jobs.scm >/dev/null 2>&1; then fail 'library construction observed sc
 printf '(import (owl toplevel) (ya par))\n(define (main sys) (if (= 4 (par-jobs sys)) 0 1))\n' >jobs.scm
 YA_LISP_JOBS=4 "$lisp" jobs.scm || fail 'main cannot observe scheduler width'
 
+# Image exports are filtered before a user library is built (also under --preload).
+printf '(import (t probe))\n(define (main sys) 0)\n' >probe.scm
+for route in ext getenv; do
+	case $route in
+	ext) imports='(owl core)'; expr='(let loop ((i 1)) (if (equal? (car (ext 0 i #f #f)) "par-jobs") (ext i #f #f #f) (loop (+ i 1))))'; why="What is 'ext'" ;;
+	getenv) imports='(only (owl io) getenv)'; expr='(getenv "YA_LISP_JOBS")'; why='library (owl io)' ;;
+	esac
+	printf '(define-library (t probe) (import (owl toplevel) %s) (export F) (begin (define F %s)))\n' "$imports" "$expr" >t/probe.scm
+	for mode in run preload; do
+		args=(probe.scm); [[ $mode == run ]] || args=(--preload probe.scm -o probe.fasl)
+		if "$lisp" "${args[@]}" >probe.log 2>&1; then fail "$mode: $route exposed scheduler width"; fi
+		grep -Fq "$why" probe.log || fail "$mode: unexpected $route diagnostic" "$(<probe.log)"
+	done
+done
+
+# A separate library budget spans both compiled environments and import headers.
+for prefix in library library-head; do
+	d=bounded/lisp/$prefix/00/00
+	mkdir -p "$d"; truncate -s 2M "$d/$(printf '%048d' 0)"
+	touch -d '2 days ago' "$d/$(printf '%048d' 0)"
+done
+YA_LISP_CACHE=bounded YA_LISP_CACHE_MIB=1 "$lisp" main.scm >bounded.log 2>&1 || fail 'bounded cache run'
+for prefix in library library-head; do
+	[[ ! -e bounded/lisp/$prefix/00/00/$(printf '%048d' 0) ]] || fail "$prefix escaped library cache budget"
+done
+
 # c changes: c, b and a miss, d does not; only c's head is new
 before=$(blobs cache)
 printf '\n' >>t/c.scm
@@ -94,6 +120,14 @@ expect $'load c\nload b\nload a\n'"$result"
 new=$(comm -13 <(echo "$before") <(blobs cache))
 [[ $(grep -c /library/ <<<"$new") == 3 && $(grep -c /library-head/ <<<"$new") == 1 ]] || fail "new blobs:" "$new"
 expect "$result"
+
+# A hit renews its mtime, which the sweep ranks by
+for prefix in library library-head; do
+	hit=$(grep "/lisp/$prefix/" <<<"$new" | head -1)
+	touch -d '3 days ago' "$hit"
+	expect "$result"
+	(($(date +%s) - $(stat -c %Y "$hit") < 600)) || fail "a $prefix hit kept its old mtime"
+done
 
 mkdir entry
 cp key.scm entry/

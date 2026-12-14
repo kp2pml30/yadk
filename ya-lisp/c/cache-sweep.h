@@ -1,11 +1,12 @@
 /* Best-effort collection of named cache namespaces. Never follow links inside the cache. */
 #include <dirent.h>
+#include <sys/file.h>
 
 struct cache_file {
    int root;
    char prefix[6], name[53];
    off_t bytes;
-   time_t modified;
+   struct timespec used;
 };
 struct cache_files {
    struct cache_file *v;
@@ -15,6 +16,13 @@ struct cache_files {
 
 static int cache_dir(int parent, const char *name) {
    return openat(parent, name, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+}
+/* An entry's mtime is its last use: a hit sets it, at most hourly. Reads never move it, whatever the mount's atime policy */
+static int cache_touch(const char *path) {
+   struct stat st;
+   if (fstatat(AT_FDCWD, path, &st, AT_SYMLINK_NOFOLLOW) || !S_ISREG(st.st_mode)) return 0;
+   if (difftime(time(NULL), st.st_mtime) < 3600) return 1;
+   return !utimensat(AT_FDCWD, path, (struct timespec[2]){{.tv_nsec = UTIME_OMIT}, {.tv_nsec = UTIME_NOW}}, AT_SYMLINK_NOFOLLOW);
 }
 static int cache_hash_name(const char *s, size_t n) {
    return strlen(s) == n && strspn(s, "0123456789abcdefghjkmnpqrstvwxyz") == n;
@@ -49,7 +57,7 @@ static void cache_scan(struct cache_files *fs, int root, int fd, char prefix[6],
          fs->v = p;
       }
       struct cache_file *f = &fs->v[fs->n++];
-      *f = (struct cache_file){.root = root, .bytes = st.st_size, .modified = st.st_mtime};
+      *f = (struct cache_file){.root = root, .bytes = st.st_size, .used = st.st_mtim};
       if (depth) memcpy(f->prefix, prefix, 6);
       strcpy(f->name, s);
       fs->bytes += st.st_size;
@@ -57,8 +65,25 @@ static void cache_scan(struct cache_files *fs, int root, int fd, char prefix[6],
    closedir(dir);
 }
 static int cache_oldest(const void *a, const void *b) {
-   time_t x = ((const struct cache_file *)a)->modified, y = ((const struct cache_file *)b)->modified;
-   return (x > y) - (x < y);
+   struct timespec x = ((const struct cache_file *)a)->used, y = ((const struct cache_file *)b)->used;
+   if (x.tv_sec != y.tv_sec) return (x.tv_sec > y.tv_sec) - (x.tv_sec < y.tv_sec);
+   return (x.tv_nsec > y.tv_nsec) - (x.tv_nsec < y.tv_nsec);
+}
+/* Each collector's first namespace owns its counter. New budget or missing state: sweep now. */
+static int cache_sweep_due(int root, uint64_t limit) {
+   uint64_t state[2];
+   int fd = openat(root, ".sweep-count", O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK, 0600);
+   if (fd < 0) return 1;
+   struct stat st;
+   if (fstat(fd, &st) || !S_ISREG(st.st_mode) || st.st_nlink != 1) { close(fd); return 1; }
+   if (flock(fd, LOCK_EX)) { close(fd); return 1; }
+   int same = pread(fd, state, sizeof state, 0) == sizeof state && state[0] == limit;
+   state[0] = limit;
+   state[1] = same ? (state[1] + 1) % 16 : 0;
+   int due = state[1] == 0;
+   if (pwrite(fd, state, sizeof state, 0) != sizeof state) due = 1;
+   close(fd);
+   return due;
 }
 /* spec = (limit-MiB namespace ...); each namespace is a list of path components. */
 static word sweep_cache(const char *path, word spec) {
@@ -78,6 +103,7 @@ static word sweep_cache(const char *path, word spec) {
          fd = sub;
       }
       if (fd < 0) continue;
+      if (!n && !cache_sweep_due(fd, limit)) { close(fd); break; }
       roots[n++] = fd;
       char prefix[6] = {0};
       int scan = dup(fd);
@@ -94,7 +120,7 @@ static word sweep_cache(const char *path, word spec) {
             fd = sub;
          }
          if (fd >= 0) {
-            if (!unlinkat(fd, f->name, 0)) fs.bytes -= f->bytes;
+            if (!unlinkat(fd, f->name, 0) || errno == ENOENT) fs.bytes -= f->bytes;
             close(fd);
          }
       }

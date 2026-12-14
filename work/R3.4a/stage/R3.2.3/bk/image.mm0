@@ -1,0 +1,18 @@
+import "inv.mm0";
+import "encM.mm0";
+import "exec.mm0";
+import "dcell.mm0";
+theorem bk_imageElf (L D: class): $ bk_ok L D -> a64_elf (bk_image L D) $;
+--| Frozen interface: the image
+--| Every slot is a 10-octet sequence, fetchable at its address in every memory that keeps the image's code
+theorem bk_slotAt (L D: class) (m: set) (K: class): $ bk_ok L D -> bk_mem L D m -> pNat K -> paLT K (bk_total L) ->
+  bk_slot m (bk_addr K) (x_at (bk_E L D) K) /\ bytes_seq (x_at (bk_E L D) K) bk_ten $;
+--| The image is an ELF with one RWX segment; the loaded memory keeps its code; data cell `C` holds its initial value
+theorem bk_imageMem (L D: class) (m: set): $ bk_ok L D -> m = bk_image L D -> bk_mem L D m $;
+theorem bk_imageCell (L D C: class): $ bk_ok L D -> pNat C -> paLT C (bk_ncells D) ->
+  a64_rd (bk_image L D) (bk_ca L C) (x_at (bk_DV L D) C) $;
+--| The entry `mov rax, 0` falls into slot 0
+theorem bk_entryIns (L D: class) (m: set) (r N S m2: class): $ bk_ok L D -> bk_mem L D m -> a64_ins m x_entry r N S m2 ->
+  (N = bk_addr mz /\ m2 = m) /\ x_movEffect r S x_rax mz $;
+theorem bk_entryNoSys (L D: class) (m: set) (r bit: class) {n s b z d e: set}: $ bk_ok L D -> bk_mem L D m ->
+  ~ x_exitStep m x_entry r bit /\ ~ E. n E. s E. b E. z E. d E. e x_emitStep m x_entry r n s b z d e $;

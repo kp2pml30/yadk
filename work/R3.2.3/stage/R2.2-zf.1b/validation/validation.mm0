@@ -1,0 +1,79 @@
+import "../control/ctrl.mm0";
+--| Value types `mz` (i32) and `ms mz` (i64); a type list is a finite sequence of them, top or first element first
+def ws_types (.x: set): class = $ {x | x = mz \/ x = ms mz} $;
+def ws_tys (X: class) (.n: set): wff = $ E. n seq_of X n ws_types $;
+--| Block and function signatures have at most one result (or parameter)
+def ws_sig (X: class): wff = $ X = bytes_empty \/ X = seq_cons mz bytes_empty \/ X = seq_cons (ms mz) bytes_empty $;
+--| `L[V]` is `X`; unlike `ws_at` this separates a missing entry from the value `mz`
+def ws_nth (L V X: class) (.i .b: set): wff = $ E. i E. b (i = V /\ bytes_at L i b /\ b = X) $;
+def ws_max (A B: class): class = $ ws_if (paLT A B) B A $;
+def ws_w32 (V: class): wff = $ pNat V /\ paLT V wasm_mod32 $;
+def ws_w64 (V: class): wff = $ pNat V /\ paLT V word_mod64 $;
+--| Judgment: in label context `G` (innermost first), code `C` maps operand types `A` to `Z`; static peak `P`
+def ws_jdg (G C A Z P: class): class = $ ws_pr G (ws_pr C (ws_pr A (ws_pr Z P))) $;
+--| Row annotation: tag, immediate, tail, untouched suffix, post-stack, tail peak, nested peak, indexed type or function
+def ws_aux (O V Bc K U Q H Fl: class): class = $ ws_pr O (ws_pr V (ws_pr Bc (ws_pr K (ws_pr U (ws_pr Q (ws_pr H Fl)))))) $;
+--| wg-3.0 2.3-validation.instructions: one non-structured, non-terminal instruction, `A` before and `U` after
+def ws_simple (F L G O V K A U Fl: class): wff = $
+  (O = ws_tC32 /\ ws_w32 V /\ A = K /\ U = seq_cons mz K) \/
+  (O = ws_tC64 /\ ws_w64 V /\ A = K /\ U = seq_cons (ms mz) K) \/
+  (O = ws_tA32 /\ V = mz /\ A = seq_cons mz (seq_cons mz K) /\ U = seq_cons mz K) \/
+  (O = ws_tA64 /\ V = mz /\ A = seq_cons (ms mz) (seq_cons (ms mz) K) /\ U = seq_cons (ms mz) K) \/
+  (O = ws_tS32 /\ V = mz /\ A = seq_cons mz (seq_cons mz K) /\ U = seq_cons mz K) \/
+  (O = ws_tS64 /\ V = mz /\ A = seq_cons (ms mz) (seq_cons (ms mz) K) /\ U = seq_cons (ms mz) K) \/
+  (O = ws_tE32 /\ V = mz /\ A = seq_cons mz (seq_cons mz K) /\ U = seq_cons mz K) \/
+  (O = ws_tE64 /\ V = mz /\ A = seq_cons (ms mz) (seq_cons (ms mz) K) /\ U = seq_cons mz K) \/
+  (O = ws_tZ32 /\ V = mz /\ A = seq_cons mz K /\ U = seq_cons mz K) \/
+  (O = ws_tZ64 /\ V = mz /\ A = seq_cons (ms mz) K /\ U = seq_cons mz K) \/
+  (O = ws_tGet /\ ws_nth L V Fl /\ A = K /\ U = seq_cons Fl K) \/
+  (O = ws_tSet /\ ws_nth L V Fl /\ A = seq_cons Fl K /\ U = K) \/
+  (O = ws_tBrIf /\ ws_nth G V Fl /\ A = seq_cons mz (ws_app Fl K) /\ U = ws_app Fl K) \/
+  (O = ws_tCall /\ ws_nth F V Fl /\ A = ws_app (ws_params Fl) K /\ U = ws_app (ws_results Fl) K) \/
+  (O = ws_tLoad /\ ws_fst V = mz /\ ws_w32 (ws_snd V) /\ A = seq_cons mz K /\ U = seq_cons mz K) \/
+  (O = ws_tStore /\ ws_fst V = mz /\ ws_w32 (ws_snd V) /\ A = seq_cons mz (seq_cons mz K) /\ U = K) \/
+  (O = ws_tSize /\ V = mz /\ A = K /\ U = seq_cons mz K) $;
+--| `J` is the judgment of a row of certificate `D` at an index below `I`
+def ws_before (D I J: class) (.j .r: set): wff = $ E. j E. r (paLT j I /\ bytes_at D j r /\ ws_fst r = J) $;
+--| R2.2-slice `svRule`: empty code, terminal `return` / `br`, sequencing, `block`, `loop`; premises from earlier rows
+def ws_rule (F L R D I G C A Z P O V Bc K U Q H Fl: class): wff = $ ws_tys A /\ ws_tys Z /\ ws_tys K /\ (
+  (C = mz /\ A = Z /\ P = ws_len A) \/
+  (C = ws_cons (ws_inst O V) Bc /\ Bc = mz /\ O = ws_tRet /\ V = mz /\ A = ws_app R K /\ P = ws_len A) \/
+  (C = ws_cons (ws_inst O V) Bc /\ Bc = mz /\ O = ws_tBr /\ ws_nth G V Fl /\ A = ws_app Fl K /\ P = ws_len A) \/
+  (C = ws_cons (ws_inst O V) Bc /\ ws_simple F L G O V K A U Fl /\ ws_before D I (ws_jdg G Bc U Z Q) /\
+    P = ws_max (ws_len A) Q) \/
+  (C = ws_cons (ws_inst O V) Bc /\ O = ws_tBlock /\ ws_sig (ws_fst V) /\
+    ws_before D I (ws_jdg (seq_cons (ws_fst V) G) (ws_snd V) bytes_empty (ws_fst V) H) /\
+    ws_before D I (ws_jdg G Bc (ws_app (ws_fst V) A) Z Q) /\ P = ws_max (pAdd (ws_len A) H) Q) \/
+  (C = ws_cons (ws_inst O V) Bc /\ O = ws_tLoop /\ ws_sig (ws_fst V) /\
+    ws_before D I (ws_jdg (seq_cons bytes_empty G) (ws_snd V) bytes_empty (ws_fst V) H) /\
+    ws_before D I (ws_jdg G Bc (ws_app (ws_fst V) A) Z Q) /\ P = ws_max (pAdd (ws_len A) H) Q)) $;
+--| Row `Y = ws_pr (ws_jdg ...) (ws_aux ...)` at index `I` follows a rule
+def ws_rowOk (F L R D I Y: class): wff = $ ws_rule F L R D I
+  (ws_fst (ws_fst Y)) (ws_fst (ws_snd (ws_fst Y))) (ws_fst (ws_snd (ws_snd (ws_fst Y))))
+  (ws_fst (ws_snd (ws_snd (ws_snd (ws_fst Y))))) (ws_snd (ws_snd (ws_snd (ws_snd (ws_fst Y)))))
+  (ws_fst (ws_snd Y)) (ws_fst (ws_snd (ws_snd Y))) (ws_fst (ws_snd (ws_snd (ws_snd Y))))
+  (ws_fst (ws_snd (ws_snd (ws_snd (ws_snd Y))))) (ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd Y))))))
+  (ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd Y)))))))
+  (ws_fst (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd Y))))))))
+  (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_snd Y)))))))) $;
+--| Typing certificate: a finite sequence of rows, each checked against the earlier ones (no depth cap)
+def ws_cert (F L R D: class) (.n .i .r: set): wff = $ (E. n seq_of D n seq_univ) /\ A. i A. r (bytes_at D i r -> ws_rowOk F L R D i r) $;
+--| Function typing: locals are parameters then declared locals; the certificate derives the body under the implicit
+--| function label from an empty operand stack to the results, with exactly the annotated peak
+def ws_typed (F Ps Rs Vs Body P: class) (.d .i .r: set): wff = $ ws_sig Ps /\ ws_sig Rs /\ ws_tys Vs /\
+  E. d (ws_cert F (ws_app Ps Vs) Rs d /\ E. i E. r (bytes_at d i r /\ ws_fst r = ws_jdg (seq_cons Rs bytes_empty) Body bytes_empty Rs P)) $;
+--| A table entry is a nonempty record (as `ws_cCall` tests `mz` for a missing entry) with a typed body
+def ws_funcOk (F Fn: class): wff = $ ~ Fn = mz /\ ws_typed F (ws_params Fn) (ws_results Fn) (ws_locals Fn) (ws_body Fn) (ws_peak Fn) $;
+--| Module validation: export 0 exists, at most 65536 pages, octet data, every function typed
+def ws_valid (M: class) (.n .i .f: set): wff = $ ~ ws_funcs M = bytes_empty /\ ws_le (ws_pages M) u10000 /\
+  (E. n bytes_seq (ws_data M) n) /\ (E. n seq_of (ws_funcs M) n seq_univ) /\
+  A. i A. f (bytes_at (ws_funcs M) i f -> ws_funcOk (ws_funcs M) f) $;
+theorem ws_rowOkI (F L R D I G C A Z P O V Bc K U Q H Fl: class): $ ws_rule F L R D I G C A Z P O V Bc K U Q H Fl ->
+  ws_rowOk F L R D I (ws_pr (ws_jdg G C A Z P) (ws_aux O V Bc K U Q H Fl)) $;
+theorem ws_typedI (F Ps Rs Vs Body P D N V K Y: class): $ ws_sig Ps -> ws_sig Rs -> ws_tys Vs -> seq_of D N V ->
+  ws_cert F (ws_app Ps Vs) Rs D -> ws_nth D K Y -> ws_fst Y = ws_jdg (seq_cons Rs bytes_empty) Body bytes_empty Rs P ->
+  ws_typed F Ps Rs Vs Body P $;
+theorem ws_funcOkI (F Ps Rs Vs Body P: class): $ ws_typed F Ps Rs Vs Body P -> ws_funcOk F (ws_func Ps Rs Vs Body P) $;
+--| A one-function module is valid when its function is typed
+theorem ws_validOne (X Pg Dt N: class): $ ws_isSet X -> ws_le Pg u10000 -> bytes_seq Dt N ->
+  ws_funcOk (seq_cons X bytes_empty) X -> ws_valid (ws_module (seq_cons X bytes_empty) Pg Dt) $;

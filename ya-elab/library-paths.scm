@@ -4,7 +4,7 @@
 (define (main sys)
 	(lets ((fs (sys-fs sys)) (args (cdr (command-line sys)))
 			(roots (cdr (member "--" args)))
-			(read-at (λ (path) (read-file-string fs path)))
+			(read-at (λ (path) (read-file fs path)))
 			(start (let loop ((as (cdr args))) (if (equal? (car as) "--") '() (append (source-imports (read-at (car as))) (loop (cdr as)))))))
 		(let loop ((todo start) (seen empty))
 			(if (null? todo) 0

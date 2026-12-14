@@ -1,0 +1,17 @@
+import "store.mm0";
+import "tableRules.mm0";
+theorem graph_putFrame (g h v d j x: set):
+  $ graph_put g h v d -> ~ j =s h -> (state_at d j x <-> state_at g j x) $;
+theorem store_tableFrame (V N W: class) (s h a k v d j x: set):
+  $ store_update V N W s h a k v d -> (state_table d j x <-> state_table s j x) $;
+theorem store_memoryFrame (V N W: class) (s h a k v d j x: set):
+  $ store_update V N W s h a k v d -> ~ j =s h -> (state_mem d j x <-> state_mem s j x) $;
+theorem state_memAlias (d h j x y: set): $ h =s j -> state_mem d h x -> state_mem d j y -> x =s y $;
+--| Both names observe the same patched memory, not separate copies attached to the handles
+theorem store_alias {m n: set} (V N W: class) (s h a k v d j: set):
+  $ store_update V N W s h a k v d -> h =s j ->
+    E. m E. n (state_mem s h m /\ store_content V N W m a k v n /\ state_mem d h n /\ state_mem d j n) $;
+theorem table_memoryFrame (s h i v d j x: set):
+  $ table_update s h i v d -> (state_mem d j x <-> state_mem s j x) $;
+theorem table_tableFrame (s h i v d j x: set):
+  $ table_update s h i v d -> ~ j =s h -> (state_table d j x <-> state_table s j x) $;
