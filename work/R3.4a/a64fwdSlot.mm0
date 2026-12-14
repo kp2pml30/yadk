@@ -1,5 +1,5 @@
-import "../R3.2.3/bk/exec.mm0";
-import "../R3.2.3/x/xsLib.mm0";
+import "stage/R3.2.3/bk/exec.mm0";
+import "stage/R3.2.3/x/xsLib.mm0";
 theorem a64f_movI (M P R N S: class): $ a64_movI M P R N S -> a64_ins M P R N S M $;
 theorem a64f_ld (M P R N S: class): $ a64_ld M P R N S -> a64_ins M P R N S M $;
 theorem a64f_st (M P R N S W: class): $ a64_st M P R N S W -> a64_ins M P R N S W $;

@@ -8,16 +8,17 @@
 # or (:let H P BODY); a conversion is a term, (TERM C ...) by congruence, (:sym C) or
 # (:unfold TERM (ARG ...) (DUMMY ...) C). -- starts a comment at the start of a token.
 # The reader makes items (KIND NAME VIS DECL PROOF), DECL as (mm0 env) has declarations and PROOF
-# the byte range (START . END) of a theorem's DUMMIES and PROOF, parsed only for MMB
-# (item-proof-sexps): frozen proofs are written back as they were read. The writer makes the text of a declaration; a new proof shares
+# (CURSOR . END), the bytes of a theorem's DUMMIES and PROOF, parsed only for MMB (item-proof-sexps):
+# frozen proofs are written back as they were read. The writer makes the text of a declaration; a new proof shares
 # every subproof that is a theorem application or a conversion and occurs twice with :let, as
-# mm0-rs does. The interface printer makes the .mm0 statement of a declaration without notations
+# mm0-rs does. The interface printer makes the .mm0 statement of a declaration without notations.
+# Neither holds a proof in 1 bytevector, which ya-lisp caps at 16 MiB
 
 (define-library (out mmu)
 	(import (owl toplevel) (owl unicode) (only (owl bytevector) bytevector-max-length) (mm0 lex) (mm0 env))
 	(export
 		mmu-read mmu-read-chunks item-kind item-name item-vis item-decl item-proof item-proof-chunks item-proof-sexps
-		decl-mmu theorem-mmu proof-mmu chars-bytes item-chunks decl-end decl-mm0 text-bytes
+		decl-mmu theorem-mmu proof-mmu chars-chunks item-chunks decl-end decl-mm0 text-bytes
 		decl-shape logical? shape-match? items-against-mm0)
 	(begin
 		(define (item-kind x) (list-ref x 0))
@@ -227,6 +228,8 @@
 										(lets ((s i atoms (lex-sexp n i atoms fail))) (loop i (cons s out) atoms))))))))
 				(values (car r) (cdr r))))
 
+		# the bytes of an MMU file as a list of bytevectors of any lengths (read-file-chunks): (values
+		# items atoms) or (values message atoms)
 		(define (mmu-read-chunks chunks atoms)
 			(let loop ((cs chunks) (base 0) (pages '()))
 				(if (null? cs) (mmu-read-range (cons 0 (reverse pages)) base atoms)
@@ -356,8 +359,8 @@
 				(and (> (string-length s) 1) (eq? (string-ref s 0) #\H)
 					(string->number (substring s 1 (string-length s)) 10))))
 
-		# the text of proof p of a theorem whose variable and hypothesis names are names, as a list of
-		# characters, and the number of its shared subproofs: (values CHARS LETS)
+		# the text of proof p of a theorem whose variable and hypothesis names are names, as a lazy list
+		# of characters made as it is read, and the number of its shared subproofs: (values CHARS LETS)
 		(define (proof-mmu p names)
 			(lets ((ann st (annotate p annotate-empty))
 					(uses order (dag-uses ann))
@@ -372,19 +375,35 @@
 							((eq? (cadr a) 'hyp) (render (caddr a) tail))
 							((eq? (cadr a) 'conv)
 								(let ((p (caddr a)))
-									(append (string->list "(:conv ") (render (cadr p) (cons #\space (render (caddr p) (cons #\newline (out (car (cadddr a)) #f (cons #\) tail)))))))))
+									(append (string->list "(:conv ") (render (cadr p) (cons #\space (render (caddr p) (cons #\newline (λ () (out (car (cadddr a)) #f (cons #\) tail))))))))))
 							(else
 								(let ((p (caddr a)))
 									(cons #\( (render (car p) (cons #\space (render (cadr p)
-										(fold (λ (tl k) (cons #\newline (out k #f tl))) (cons #\) tail) (reverse (cadddr a))))))))))))
+										(let kids ((ks (cadddr a)))
+											(if (null? ks) (cons #\) tail) (cons #\newline (λ () (out (car ks) #f (kids (cdr ks))))))))))))))))
 				(values
-					(fold (λ (tl a) (append (string->list "(:let ") (render (get hnames (car a) #f) (cons #\space (out a #t (cons #\newline tl))))))
-						(out ann #t (map (λ (a) #\)) shared))
-						(reverse shared))
+					(let binds ((as shared))
+						(if (null? as)
+							(out ann #t (map (λ (a) #\)) shared))
+							(append (string->list "(:let ") (render (get hnames (car (car as)) #f) (cons #\space (out (car as) #t (cons #\newline (λ () (binds (cdr as))))))))))
 					(length shared))))
 
-		# text and then characters as UTF-8, with no string of them made
-		(define (chars-bytes text chars) (list->bytevector (utf8-encode (append (string->list text) chars))))
+		(define out-chunk 1048576)
+
+		# text and then the characters of the lazy list chars as UTF-8, in bytevectors of out-chunk to
+		# out-chunk + 3 bytes but the last
+		(define (chars-chunks text chars)
+			# buf: the bytes of the chunk so far, newest first
+			(let loop ((cs (append (string->list text) chars)) (n 0) (buf '()) (out '()))
+				(cond
+					((pair? cs)
+						(let ((c (car cs)))
+							(cond
+								((not (lesser? n out-chunk)) (loop cs 0 '() (cons (list->bytevector (reverse buf)) out)))
+								((lesser? c 128) (lets ((n _ (fx+ n 1))) (loop (cdr cs) n (cons c buf) out)))
+								(else (let ((bs (encode-point c '()))) (loop (cdr cs) (+ n (length bs)) (append (reverse bs) buf) out))))))
+					((null? cs) (reverse (if (null? buf) out (cons (list->bytevector (reverse buf)) out))))
+					(else (loop (cs) n buf out)))))
 
 		# --The interface
 

@@ -128,33 +128,6 @@ TL="${YA_MMB:-mm0-rs}: our MMU to MMB" judge "$s/main/main.mmu" "$s/model.flat.m
 compare_stripped_mmb "$s/main/main.mmu" || fail 'verdict: stripped MMB differs or conversion failed'
 echo "verdict: ${YA_MMB:-mm0-rs} converts our MMU (exit 0), mm0-c accepts it against the joined model.mm0 (exit 0)"
 
-# Exercise the migration while the legacy MM1 source still exists
-transpiler=$(nix build --no-link --print-out-paths .#mm1-transpile)/bin/mm1-transpile
-remake() {
-	local out=$1
-	shift
-	"$transpiler" --root "$w/model.mm1" --own work --out "$out" --in-place a6fb92bbe262 \
-		--committed work/R0.2b R0.2b --committed work/R0.2c R0.2c "$@" >"$out.report"
-}
-remake "$s/remade" --names "$s/names"
-# Pin the committed sources at migration, not the author's subsequent proof edits
-(cd "$s/remade" && find R1.1.1 -name '*.scm' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) >"$s/sources.sha256"
-(cd "$s" && sha256sum --quiet -c "$OLDPWD/$r/migration.sha256") || fail 'the transpiler did not reproduce the R1.1.1 migration'
-"${rs[@]}" compile -q "$w/model.mm1" "$s/mm1.mmu"
-"$lisp" ya-elab/mmu-compare.scm "$s/main/main.mmu" "$s/mm1.mmu" "$s/names" >"$s/compared" || fail "MM1 statements:" "$(tail -5 "$s/compared")"
-grep -P '^statements total ([1-9]\d*) of \1 equal as mm0-c compares, \1 with the same names and dummy order too$' "$s/compared" ||
-	fail 'MM1 names or dummy order differ, or no statements compared' "$(tail -1 "$s/compared")"
-printf '*\n' >"$s/all"
-for kind in explicit frozen-proof; do
-	dir=$s/$kind
-	tree "$dir"
-	remake "$dir" "--$kind" "$s/all"
-	grep -Eq "^total .*theorems ([1-9][0-9]*) .* $kind \\1( |$)" "$dir.report" || fail "not every R1.1.1 theorem was transpiled as $kind"
-	elaborate "$dir" all || fail "$kind:" "$(tail -5 "$dir/all.out")"
-	judge "$dir/all.mmu" "$s/model.flat.mm0" || fail "$kind: rejected" "$(tail -5 "$dir"/all.*.log)"
-	echo "all R1.1.1 theorems as $kind: accepted"
-done
-
 # The count against the committed expectation
 echo "$summary" | sed 's/; [0-9]* unification steps$//' >"$s/expect.txt"
 diff -u $r/expect.txt "$s/expect.txt" >&2 || fail "counts differ from $r/expect.txt"

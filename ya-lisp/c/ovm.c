@@ -492,14 +492,16 @@ static word write_file_atomic(const char *path, word chunks) {
 
 #include "cache-sweep.h"
 
-/* the system calls but read-file (3), exit (6) and getenv (10), → result */
-static word prim_sys(word op, word a, word b) {
+/* Keep infrequent filesystem paths, including cache collection, out of the opcode loop. */
+[[gnu::cold, gnu::noinline]] static word prim_sys(word op, word a, word b) {
    const char *path;
    switch (immval(op)) {
       case 4: /* write-file path bvec|(bvec ...) → bool */
          return (path = cstring(a)) ? write_file(path, b) : IFALSE;
       case 11: /* sweep cache namespaces */
          return (path = cstring(a)) ? sweep_cache(path, b) : IFALSE;
+      case 12: /* touch a cache hit path → bool */
+         return BOOL((path = cstring(a)) && cache_touch(path));
       case 9: /* write-file-atomic path bvec|(bvec ...) → bool */
          return (path = cstring(a)) ? write_file_atomic(path, b) : IFALSE;
       case 5: /* delete-file path → bool, whether no file is left at path */

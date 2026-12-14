@@ -1,0 +1,32 @@
+# Transpiled once from R3.4a/r34a.mm1 at d09142bf0df9; this is the source
+(define-library (R3.4a r34a)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (R3.4a main) F) R3.4a/main:)
+		(prefix (only (R3.4a tmpl) F) R3.4a/tmpl:)
+		(prefix (only (R3.4a dataOk) F) R3.4a/dataOk:)
+		(prefix (only (R3.4a dataW) F) R3.4a/dataW:)
+		(prefix (only (R3.4a deepP) F) R3.4a/deepP:)
+		(prefix (only (R3.4a wrAcc) F) R3.4a/wrAcc:)
+		(prefix (only (R3.4a imms) F) R3.4a/imms:)
+		(prefix (only (R3.4a r34) F) R3.4a/r34:)
+		(prefix (only (R3.4a fixL) F) R3.4a/fixL:)
+		(prefix (only (R3.4a fixR) F) R3.4a/fixR:))
+	(export F)
+	(begin
+		(define F (unit "R3.4a/r34a"))
+		# R3.4a: the deterministic finite block list `r34_blocks M` of a valid module, equal to `fe_prog M` as a program (P1),
+		# template acceptance (P2), the backend data and the shared start state (P3), a depth bound for every valid module,
+		# word literals from validity and room, writer acceptance of an invocation within the layout bound (P4), and the
+		# exiting-run refinement of the emitted ELF against the WASM run (P5)
+		(import-unit F R3.4a/main:F)
+		(import-unit F R3.4a/tmpl:F)
+		(import-unit F R3.4a/dataOk:F)
+		(import-unit F R3.4a/dataW:F)
+		(import-unit F R3.4a/deepP:F)
+		(import-unit F R3.4a/wrAcc:F)
+		(import-unit F R3.4a/imms:F)
+		(import-unit F R3.4a/r34:F)
+		(import-unit F R3.4a/fixL:F)
+		(import-unit F R3.4a/fixR:F)))

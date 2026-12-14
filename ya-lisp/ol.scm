@@ -142,8 +142,14 @@ accidental dependencies.
          (else (loop (cdr cs))))))
 
 # load path with loader in env and call its main with (main-argument (path . args))
-(define (run-file loader env path args main-argument)
-   (success (load-file loader env path)
+(define (run-file loader env path args main-argument cache)
+   (define (load-program)
+      (let ((result (load-file loader env path)))
+         (if cache
+            (cache-sweep (make-cache (sys-fs (make-sys #n #false)) cache)
+               '(("lisp" "library") ("lisp" "library-head")) "YA_LISP_CACHE_MIB"))
+         result))
+   (success (load-program)
       ((ok value env)
          (let ((main (env-get env 'main #false)))
             (if (function? main)
@@ -201,7 +207,7 @@ accidental dependencies.
                   (io-print-to stderr "usage: ya-lisp --bootstrap FILE [ARG ...]")
                   (io-exit-process 2))
                (run-file (make-loader *owl-kernel* *features* (directory-of (cadr args)) #false)
-                  system-environment (cadr args) (cddr args) (λ (args keys) args))))
+                  system-environment (cadr args) (cddr args) (λ (args keys) args) #false)))
          ((equal? (car args) "--preload")
             (if (and (= (length args) 4) (equal? (caddr args) "-o"))
                (preload (cadr args) (cadddr args) make-entry)
@@ -215,9 +221,9 @@ accidental dependencies.
                   ((equal? (car args) "-I")
                      (if (pair? (cdr args)) (loop (cddr args) (cons (cadr args) dirs)) (exit-on-error usage #n)))
                   (else
-                     (let ((roots (reverse (cons (directory-of (car args)) dirs))))
-                        (run-file (make-loader user-kernel *features* roots (cache-directory))
-                           (program-environment preloaded roots) (car args) (cdr args) make-sys)))))))))
+                     (let ((roots (reverse (cons (directory-of (car args)) dirs))) (cache (cache-directory)))
+                        (run-file (make-loader user-kernel *features* roots cache)
+                           (program-environment preloaded roots) (car args) (cdr args) make-sys cache)))))))))
 
 (define (heap-entry preloaded)
    (λ (symbol-list)

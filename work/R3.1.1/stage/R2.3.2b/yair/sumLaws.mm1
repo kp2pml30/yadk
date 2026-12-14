@@ -1,7 +1,0 @@
-import "word.mm1";
-
---| The word laws the proof uses, for widths 64, 8 and 1
-def sumLaws (V: class): wff = $ wLawAddT V c64 /\ wLawAddW V c64 /\ wLawSubT V c64 /\ wLawSubW V c64 /\
-  wLawNum V c64 cz /\ wLawNum V c64 c1 /\ wLawLtW V c64 /\ wLawSucc V c64 /\ wLawPred V c64 /\ wLawLtOne V c64 /\
-  wLawSelf V c64 /\ wLawZeroLtOne V c64 /\ wLawOff0 V c64 /\ wLawByte0 V c64 c8 /\
-  wLawNum V c1 cz /\ wLawNum V c1 c1 /\ wLawBool V /\ wLawZx V c8 c64 $;

@@ -1,7 +1,7 @@
 (define-library (ya cache)
    (export make-cache make-cached cache-key cache-lookup cache-store cache-sweep)
    (import (owl core) (owl list) (owl math) (owl string) (owl function)
-           (only (owl list-extra) length) (only (owl io) sweep-cache getenv) (only (owl syscall) error) (ya sys) (ya hash) (ya fasl))
+           (only (owl list-extra) length) (only (owl io) sweep-cache read-cache-file getenv) (only (owl syscall) error) (ya sys) (ya hash) (ya fasl))
    (begin
       (define (make-cache fs dir)
          (if (and (fs? fs) (string? dir)) (cons fs dir)
@@ -24,8 +24,9 @@
                (string-append prefix "/" (substring h 0 2) "/" (substring h 2 4) "/" (substring h 4 52)))))
 
       (define (cache-lookup cache key miss)
-         (let ((blob (read-file-chunks (car cache) (string-append (cdr cache) "/" key))))
-            (if blob (fasl-decode-or blob miss) miss)))
+         (if (not (fs? (car cache))) (error "cache-lookup: no fs" cache)
+            (let ((blob (read-cache-file (string-append (cdr cache) "/" key))))
+               (if blob (fasl-decode-or blob miss) miss))))
 
       (define (cache-store cache key value)
          (write-file-atomic (car cache) (string-append (cdr cache) "/" key) (fasl-encode value)))

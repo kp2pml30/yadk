@@ -14,6 +14,13 @@ for run in cold warm; do
 done
 grep -Fx 'cache: 3 hits, 0 misses' "$s/warm.log"
 cmp "$s/cold.mmu" "$s/warm.mmu"
+memos=("$s/cache/mm0/"*)
+[[ ${#memos[@]} == 1 ]]
+cp "${memos[0]}" "$s/good.memo"
+perl -0777 -pi -e 's/wff/bad/ or die "missing sort in parsed model"' "${memos[0]}"
+"$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/repaired.mmu" >"$s/repaired.log"
+cmp "$s/good.memo" "${memos[0]}"
+cmp "$s/cold.mmu" "$s/repaired.mmu"
 cp "$lisp" "$s/other-vm"
 chmod u+w "$s/other-vm"
 printf 'different native build' >>"$s/other-vm"
@@ -28,12 +35,26 @@ cmp "$s/cold.mmu" "$s/edit.mmu"
 root=$s/cache/elab/unit/00/00
 mkdir -p "$root"
 old=$root/$(printf '%048d' 0)
-truncate -s 2M "$old"
-touch -d '2 days ago' "$old" "$root/.tmp.123456789abcdef0"
+orphan=$s/cache/elab/imports/00/00/$(printf '%048d' 1)
+mkdir -p "${orphan%/*}"
+truncate -s 2M "$old" "$orphan"
+touch -d '2 days ago' "$orphan"
+touch -d '2 days ago' "$root/.tmp.123456789abcdef0"
+touch -d '2 hours ago' "$old"
 touch "$root/.tmp.0123456789abcdef"
+hot=$s/cache/$(awk '$1 == "cache-unit" && $2 == "c" {print $3}' "$s/edit.log")
+touch -d '3 days ago' "$hot"
 YA_ELAB_CACHE_MIB=1 "$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/swept.mmu" >"$s/sweep.log"
 [[ ! -e $old && ! -e $root/.tmp.123456789abcdef0 && -e $root/.tmp.0123456789abcdef ]] || { echo 'cache sweep did not respect size and temp age' >&2; exit 1; }
+[[ ! -e $orphan ]] || { echo 'orphaned import memo escaped budget' >&2; exit 1; }
+[[ -f $hot ]] || { echo 'evicted a just-read unit before a stale entry' >&2; exit 1; }
 cmp "$s/swept.mmu" "$s/cold.mmu"
+touch -d '2 days ago' "$root/.tmp.123456789abcdef0"
+for ((i=1; i<=16; i++)); do
+	YA_ELAB_CACHE_MIB=1 "$lisp" "$s/top.scm" check --cache "$s/cache" >"$s/period.log"
+	if (( i < 16 )); then [[ -e $root/.tmp.123456789abcdef0 ]] || { echo 'swept before the interval elapsed' >&2; exit 1; }; fi
+done
+[[ ! -e $root/.tmp.123456789abcdef0 ]] || { echo 'scheduled sweep did not run' >&2; exit 1; }
 # A library may construct F as plain data without importing the elaborator.
 mkdir -p "$s/source/core" "$s/source/t"
 cp "$PWD"/ya-elab/core/*.scm "$s/source/core/"

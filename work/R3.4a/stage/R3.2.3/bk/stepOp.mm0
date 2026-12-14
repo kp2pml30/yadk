@@ -1,0 +1,19 @@
+import "ltBits.mm0";
+import "flow.mm0";
+import "exec.mm0";
+import "stepK.mm0";
+import "stepMem.mm0";
+--| Steps of constants, `addr` and handles
+theorem bk_stepImm (L D: class) (c0 w tr p r m t k j M T q: set): $ bk_ok L D -> bk_init L D c0 w -> a64_cfg p r m tr t ->
+  x_state m p r -> bk_mem L D m -> p = bk_addr k -> k = bk_idx L j M T q ->
+  (word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) -> (word_below (bk_gl L j M) T /\ word_below (bk_size L j M T) q) ->
+  bk_phImm L D c0 j M T q r m -> bk_next L D c0 tr t $;
+theorem bk_stepLt (L D: class) (c0 w tr p r m t k j M T q: set): $ bk_ok L D -> bk_init L D c0 w -> a64_cfg p r m tr t ->
+  x_state m p r -> bk_mem L D m -> p = bk_addr k -> k = bk_idx L j M T q ->
+  (word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) -> (word_below (bk_gl L j M) T /\ word_below (bk_size L j M T) q) ->
+  bk_phLt L D c0 j M T q r m -> bk_next L D c0 tr t $;
+--| Steps of `add`, `sub` and `eq`
+theorem bk_stepBin (L D: class) (c0 w tr p r m t k j M T q: set): $ bk_ok L D -> bk_init L D c0 w -> a64_cfg p r m tr t ->
+  x_state m p r -> bk_mem L D m -> p = bk_addr k -> k = bk_idx L j M T q ->
+  (word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) -> (word_below (bk_gl L j M) T /\ word_below (bk_size L j M T) q) ->
+  bk_phBin L D c0 j M T q r m -> bk_next L D c0 tr t $;

@@ -1,5 +1,6 @@
 (define-library (core imports)
-	(import (owl toplevel) (owl sexp))
+	(import (owl toplevel) (owl sexp) (only (owl parse) try-parse)
+		(only (owl bytevector) bytevector->list) (only (owl unicode) utf8-decode scalar-value?))
 	(export source-imports)
 	(begin
 		(define (import-base spec)
@@ -26,6 +27,11 @@
 				((eq? (car form) 'cond-expand) (foldr append '() (map (λ (clause) (imports (cons 'begin (cdr clause)))) (cdr form))))
 				(else '())))
 
-		(define (source-imports text)
-			(let ((forms (read-ll text)))
+		(define (source-imports source)
+			# The reader takes UTF-8 bytes; do not build a string just to encode it again.
+			(let ((forms (if (string? source) (read-ll source)
+				(let ((bs (bytevector->list source)))
+					(and (or (all (λ (b) (< b 128)) bs)
+						(let ((points (utf8-decode bs))) (and points (all scalar-value? points))))
+						(try-parse get-padded-sexps bs))))))
 				(if forms (foldr append '() (map imports (force-ll forms))) (error "cannot read library imports"))))))

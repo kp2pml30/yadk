@@ -513,6 +513,15 @@
 					(loop (cdr ds) (cdr ps))
 					(join "/" (append (map (λ (d) "..") ds) ps)))))
 
+		(define (read-entry cache key)
+			(let ((v (cache-lookup cache key #f)))
+				(and (list? v) (= (length v) 3) (equal? key (car v))
+					(list? (caddr v)) (all bytevector? (caddr v))
+					(equal? (cadr v) (blake3 (caddr v))) (fasl-decode-or (caddr v) #f))))
+
+		(define (write-entry cache key value)
+			(let ((blob (fasl-encode value))) (cache-store cache key (list key (blake3 blob) blob))))
+
 		# the declarations of the .mm0 at path and its imports, flat: (values DECLS #true), or
 		# (values '() PROBLEM) as load-file has it. With a memo directory (the result cache's),
 		# MEMO/mm0/KEY keeps them with the BLAKE3 of every file the load read, named from path's
@@ -520,8 +529,9 @@
 		(define (load-mm0 fs memo build path)
 			(lets ((dir (directory-of path))
 					(bv (and memo (read-file-chunks fs path)))
-					(at (and bv (string-append memo "/mm0/" (hash32 (blake3 (fasl-encode (list "ya-elab mm0 2" (image-hash) build (blake3 bv))))))))
-					(old (and at (let ((blob (read-file-chunks fs at))) (and blob (fasl-decode-or blob #f)))))
+					(entries (and bv (make-cache fs memo)))
+					(key (and bv (string-append "mm0/" (hash32 (blake3 (fasl-encode (list "ya-elab mm0 3" (image-hash) build (blake3 bv))))))))
+					(old (and key (read-entry entries key)))
 					(hash-of (λ (rel) (let ((c (read-file-chunks fs (normalize-path (string-append dir "/" rel))))) (and c (blake3 c))))))
 				(if (and (pair? old) (list? (car old)) (list? (cdr old))
 						(all (λ (x) (and (pair? x) (string? (car x)) (equal? (hash-of (car x)) (cdr x)))) (car old))
@@ -531,9 +541,9 @@
 						(if (not (pair? loaded))
 							(values '() loaded)
 							(let ((decls (flat-decls loaded cache)))
-								(if at
-									(write-file-atomic fs at
-										(fasl-encode (cons (map (λ (f) (let ((rel (relative-path dir (symbol->string f)))) (cons rel (hash-of rel)))) (env-files (car loaded))) decls))))
+								(if key
+									(write-entry entries key
+										(cons (map (λ (f) (let ((rel (relative-path dir (symbol->string f)))) (cons rel (hash-of rel)))) (env-files (car loaded))) decls)))
 								(values decls #t)))))))
 
 		# def d, which the environment in scope has, added to ctx with its head: (values ctx st). Its
@@ -919,7 +929,7 @@
 													(else
 														(lets ((dummies (cadr p))
 																(chars n-shared (proof-mmu (caddr p) (append (map binder-name (caddr d)) (map car (cadddr d)) (map car dummies)))))
-															(add (list (chars-bytes (string-append (theorem-mmu d mvis) (sexp-text dummies) "\n") chars) decl-end) n-shared))))))
+															(add (append (chars-chunks (string-append (theorem-mmu d mvis) (sexp-text dummies) "\n") chars) (list decl-end)) n-shared))))))
 										((and (eq? (decl-kind d) 'def) (not (list-ref d 5)))
 											(k (msg "def " (decl-name d) " has no value, which MMU cannot express")))
 										(else (add (list (text-bytes (decl-mmu d mvis))) 0))))))))))
@@ -1024,15 +1034,6 @@
 							(and entry
 								(list (cons (cons i (reverse (cadr entry))) ifaces) (reverse (car entry)) outs (cadddr r))))))))
 
-		(define (read-unit cache key)
-			(let ((v (cache-lookup cache key #f)))
-				(and (list? v) (= (length v) 3) (equal? key (car v))
-					(list? (caddr v)) (all bytevector? (caddr v))
-					(equal? (cadr v) (blake3 (caddr v))) (fasl-decode-or (caddr v) #f))))
-
-		(define (write-unit cache key value)
-			(let ((blob (fasl-encode value))) (cache-store cache key (list key (blake3 blob) blob))))
-
 		# Replace each clean unit with its result; workers see import interfaces, never the cache.
 		(define (par-decls sys run S decls)
 			(lets ((original (unit-table decls))
@@ -1046,7 +1047,7 @@
 									(all (λ (j) (eq? (get seen j #f) 'yes)) ds)) 'yes 'no)))))))
 						(ff-fold (λ (seen i _) (visit seen i)) empty keys)))
 					(hits (ff-fold (λ (ff i key)
-						(let ((v (and (eq? (get replayable i #f) 'yes) (string? key) (read-unit cache key))))
+						(let ((v (and (eq? (get replayable i #f) 'yes) (string? key) (read-entry cache key))))
 							(if (and (pair? v) (list? (car v)) (all bytevector? (car v)) (list? (cdr v)) (all cached-step? (cdr v)))
 								(put ff i v) ff))) empty keys))
 					(table (ff-map (λ (i u)
@@ -1086,7 +1087,7 @@
 						(lets ((i (car ir)) (r (cdr ir)))
 							(if (not r) ff
 								(lets ((steps (cdr (assq i (car r)))) (key (get keys i #f)))
-									(if (and (eq? (get replayable i #f) 'yes) (string? key)) (write-unit cache key (cons (cadr r) steps)))
+									(if (and (eq? (get replayable i #f) 'yes) (string? key)) (write-entry cache key (cons (cadr r) steps)))
 									(put ff i (list 'par (car (get table i #f)) #f "" (list (cadr r) steps (caddr r) (cadddr r))))))))
 						(ff-map (λ (i v) (list 'cached (car (get table i #f)) #f "" v)) hits) (zip cons js rs))))
 				(if (opt run 'cache-trace)
@@ -1336,5 +1337,5 @@
 											(fold (λ (ff d) (if (and (logical? d) (decl-name d)) (put ff (decl-name d) d) ff)) empty flat))
 										(put 'lines (form-lines text)))))
 							(let ((status (if (opt run 'variants) (check-variants sys f run) (check-file sys f run))))
-								(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("mm0")) "YA_ELAB_CACHE_MIB"))
+								(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB"))
 								status))))))))

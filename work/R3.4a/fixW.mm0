@@ -1,5 +1,5 @@
-import "../R2.2-zf.1b/validation/example.mm0";
-import "../R3.1.2/fg/ty.mm0";
+import "stage/R2.2-zf.1b/validation/example.mm0";
+import "stage/R3.1.2/fg/ty.mm0";
 --| The empty function, in a zero-page module with a one-octet active segment
 def r34f_fn: class = $ ws_func bytes_empty bytes_empty bytes_empty mz mz $;
 def r34f_fs: class = $ seq_cons r34f_fn bytes_empty $;

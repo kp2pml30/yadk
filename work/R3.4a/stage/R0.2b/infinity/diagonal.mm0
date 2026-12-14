@@ -1,0 +1,3 @@
+import "separation.mm0";
+import "../library/compare.mm0";
+theorem omegaExists {O: set}: $ E. O zOmega O $;

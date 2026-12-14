@@ -1,7 +1,0 @@
--- R3.1.2: the general simulation of WASM slice 1 (no memory access) by its YAIR compilation, `fe_simGen`, and
--- R3.1.1's `f(1)` outcomes re-derived from it, `fe_xOut8Gen` / `fe_xOut7Gen`; `fe_simGen2` drops `fg_bnd`;
--- source progress `fe_termGen`: a terminating WASM run reaches a YAIR exit with the matching bit
-import "fg/top.mm1";
-import "fg/bnd.mm1";
-import "fg/xre.mm1";
-import "fg/term.mm1";

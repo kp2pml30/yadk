@@ -1,0 +1,24 @@
+{
+	"spec": [
+		[
+			"zero-request",
+			"theorem b7_zeroSnapshot (s k t j:set) (A:class) {e:set}: $\n  b7_segment s k t j -> b7_call c1 c1 A b7_bytesA mz bytes_empty k ->\n  E. e (sys_writeEvent c1 b7_bytesA mz bytes_empty e /\\ b7_single e t) $;",
+			"theorem b7_zeroSnapshot (s k t j:set) (A:class) {e:set}: $\n  b7_segment s k t j -> b7_call c1 c1 A b7_bytesA mz bytes_empty k ->\n  E. e (sys_writeEvent c1 (bytes_one (ms b7_A)) mz bytes_empty e /\\ b7_single e t) $;"
+		],
+		[
+			"extra-event",
+			"theorem b7_twoNotOne (e f u t:set): $ b7_single e u -> zOp f u t -> ~ b7_single f t $;",
+			"theorem b7_twoNotOne (e f u t:set): $ b7_single e u -> zOp f u t -> b7_single f t $;"
+		],
+		[
+			"swapped-segments",
+			"theorem b7_twoHeads (H:class) (h k j a b p q c d f t u v:set): $\n  (b7_seg H h a k p /\\ zOp a d c /\\ b7_append p u t) ->\n  (b7_seg H k b j q /\\ zOp b f d /\\ b7_append q v u) -> b7_expandPart H h c t j f v $;",
+			"theorem b7_twoHeads (H:class) (h k j a b p q c d f t u v:set): $\n  (b7_seg H h a k p /\\ zOp a d c /\\ b7_append q u t) ->\n  (b7_seg H k b j q /\\ zOp b f d /\\ b7_append p v u) -> b7_expandPart H h c t j f v $;"
+		],
+		[
+			"errno-delivery",
+			"theorem b7_eintrReply: $ sys_response b7_bytesA u1 sys_eintr bytes_empty $;",
+			"theorem b7_eintrReply: $ sys_response b7_bytesA u1 sys_eintr b7_bytesA $;"
+		]
+	]
+}
