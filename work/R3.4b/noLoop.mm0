@@ -1,8 +1,9 @@
 import "r34bTerm.mm0";
 --| From rip `p` and bank `r`, every run of image `Y` stays silent, does not stop before step `n`, takes no more than `n`
---| steps, and at step `n` is at the Linux `exit` call with status `bit`. So no run diverges, emits an event or gets stuck
-def r34b_must (Y: class) (p r bit .n .tr .j .w .q .s .m .w2 .o: set): wff =
-  $ E. n (pNat n /\ A. tr A. j A. w (pNat j -> a64_reach Y p r tr j w -> (~ paLT n j /\
+--| steps, and at step `n` is at the Linux `exit` call with status `bit`. So no run diverges, emits an event or gets stuck.
+--| `Y` is a set, so that a run exists at all
+def r34b_must (Y: class) (p r bit .y .n .tr .j .w .q .s .m .w2 .o: set): wff =
+  $ E. y y = Y /\ E. n (pNat n /\ A. tr A. j A. w (pNat j -> a64_reach Y p r tr j w -> (~ paLT n j /\
     E. q E. s E. m (a64_cfg q s m tr w /\ ((j = n -> x_exitStep m q s bit) /\
       (paLT j n -> E. w2 E. o (zOp w w2 o /\ o e. a64_step))))))) $;
 --| A state at the Linux `exit` call has no successor
