@@ -16,10 +16,10 @@ if grep -nE '\((bytevector |bytevector-copy |list->bytevector |string->bytes |st
 	echo 'MMB encoder uses a byte-list path' >&2
 	exit 1
 fi
-helpers='key-hash dedup subst entry-header stmt-head cmd u32 u64 rope-chunks rope-bytes sort-flags'
-awk -v names="$helpers" '/^\t\(export mmb-chunks\)/ {sub(/mmb-chunks\)/, "mmb-chunks " names ")")} {print}' "$root/out/mmb.scm" >"$s/out/mmb.scm"
+helpers='dedup add add-all shared? subst entry-header stmt-head cmd u32 u64 rope-chunks rope-bytes sort-flags pack fill refs-empty block-size'
+awk -v names="$helpers" '/^\t\(export mmb-chunks / {sub(/\)$/, " " names ")")} {print}' "$root/out/mmb.scm" >"$s/out/mmb.scm"
 cp "$d"/*.scm "$s/"
-for case in hash width pack index; do
+for case in dedup width pack index link; do
 	"$lisp" "$s/$case.scm"
 done
 reject() {
@@ -39,4 +39,4 @@ done
 for case in width negative narrow overflow; do
 	reject bad-scalar "$case" 'bytevector-uint-le:'
 done
-echo 'MMB format: hash, widths, packed fields, index names and overflow checks OK'
+echo 'MMB format: sharing, widths, packed fields, index names, linking and overflow checks OK'

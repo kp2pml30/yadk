@@ -82,11 +82,11 @@ class ProofTests(unittest.TestCase):
 			with self.subTest(target=target, source=source, witness=witness):
 				self.convert(conv(target, source, witness), 't: conversion endpoint mismatch')
 
-	def test_hash_collision(self):
+	def test_equal_nodes(self):
 		args = ' '.join(f'(x{i} prop ())' for i in range(32))
 		base = BASE + '(term pair ((a prop ()) (b prop ())) (prop ()))'
 		left, right = '(pair x0 x31)', '(pair x1 x0)'
-		# Both keys have the same polynomial hash: 31 * 0 + 31 == 31 * 1 + 0
+		# Nodes of 1 term over different arguments are different
 		for source, error in [(left, None), (right, 'conversion endpoint mismatch')]:
 			self.convert(
 				base + f'(theorem t ({args}) ((h {source})) {left} () (:conv {left} {left} h))',
