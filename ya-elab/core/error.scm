@@ -6,6 +6,8 @@
 #   message   1 line
 #   expected actual                     statements, as math
 #   goal hyps                           the goal and the hypotheses (name . statement) at the failure
+#   holes vars                          goals left: (hole (name N) (path P) (type T) (hyps NAMES))
+#                                       each, and the declaration's variables as MM0 binders
 #   clash     ((x path) (y path)): the pair that did not unify, with paths into expected and actual;
 #             a path step (unfold D) enters the unfolding of definition D
 #   trace     tactic frames, outermost first, each (name arg ...)
@@ -123,7 +125,26 @@
 
 		(define (field-text e k) (or (error-get e k) "?"))
 
-		# FILE:LINE: error[KIND] in DECL at PATH: MESSAGE
+		# under an error with holes, 1 line per hole, then the variables and the hypotheses:
+		#   NAME at PATH: TYPE[ (hyps: H ...)]   the hyps part when it may use fewer than all
+		#   vars: BINDER ...
+		#   hyp NAME: STATEMENT
+		(define (holes-text e)
+			(let ((hyps (or (error-get e 'hyps) '())))
+				(define (field h k) (cadr (assq k (cdr h))))
+				(define (hole h)
+					(string-append "\n\t" (symbol->string (field h 'name)) " at " (show-path (field h 'path)) ": " (field h 'type)
+						(let ((names (field h 'hyps)))
+							(cond
+								((= (length names) (length hyps)) "")
+								((null? names) " (hyps: none)")
+								(else (string-append " (hyps: " (join " " (map symbol->string names)) ")"))))))
+				(string-append
+					(string-concatenate (map hole (error-get e 'holes)))
+					(if (pair? (error-get e 'vars)) (string-append "\n\tvars: " (join " " (error-get e 'vars))) "")
+					(string-concatenate (map (λ (h) (string-append "\n\thyp " (symbol->string (car h)) ": " (cadr h))) hyps)))))
+
+		# FILE:LINE: error[KIND] in DECL at PATH: MESSAGE, and the holes' lines
 		(define (error-line e)
 			(string-append
 				(field-text e 'file) ":" (number->string (or (error-get e 'line) 0)) ": error[" (symbol->string (error-kind e)) "]"
@@ -132,7 +153,8 @@
 				": " (error-get e 'message)
 				(if (error-get e 'expected)
 					(string-append "; expected " (error-get e 'expected) ", got " (or (error-get e 'actual) "?"))
-					"")))
+					"")
+				(if (error-get e 'holes) (holes-text e) "")))
 
 		# x as an s-expression text: strings quoted with \" and \\ escaped
 		(define (sexp-text x)
@@ -149,7 +171,7 @@
 							(else (string-append "(" (join " " (reverse out)) " . " (sexp-text xs) ")")))))
 				(else (atom-text x))))
 
-		(define field-order '(kind file line decl path proof message expected actual goal hyps clash trace fuel))
+		(define field-order '(kind file line decl path proof message expected actual goal hyps vars holes clash trace fuel))
 
 		(define (error-sexp e)
 			(sexp-text
