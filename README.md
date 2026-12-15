@@ -25,7 +25,7 @@ nix build .#ya-prove -o .local/prove
 .local/prove/bin/ya-prove work/R1.1.1/model.scm work/R1.1.1/model.mm0 --allow ya-elab/hello/primitives.allow
 ```
 
-`ya-prove` takes a proof program or a `work/` unit exporting `F`. It joins the independent `.mm0` with its imports, checks the converted proof with `mm0-c`, and optionally checks the primitives against `--allow`. New result-cache entries are published only after all checks pass. Set `YA_ELAB_CACHE` to override `${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab`
+`ya-prove` takes a proof program or a `work/` unit exporting `F`. It joins the independent `.mm0` with its imports, checks the converted proof with `mm0-c`, and optionally checks the primitives against `--allow`. New result-cache entries are published only after all checks pass. Set `YA_ELAB_CACHE` to override `${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab`. `YA_MMB=ours` converts the MMU with ya-elab's own MMB writer (`ya-elab/mmu-mmb.scm`) instead of `mm0-rs compile`, in `ya-prove` and in the `--test` gates
 
 In the YADK checkout, both modes read the working copies of **tracked proof libraries**. Add new `.scm` files to the Git index before importing them; uncommitted edits to tracked files need no staging. Standalone `ya-prove` trees need not be Git repositories. For speed, the default reads model/data imports in place; the corpus regression gate instead snapshots tracked `work/` data for reproducibility. An untracked model dependency is therefore not evidence the regression gate will pass
 

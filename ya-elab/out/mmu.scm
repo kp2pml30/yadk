@@ -8,8 +8,8 @@
 # or (:let H P BODY); a conversion is a term, (TERM C ...) by congruence, (:sym C) or
 # (:unfold TERM (ARG ...) (DUMMY ...) C). -- starts a comment at the start of a token.
 # The reader makes items (KIND NAME VIS DECL PROOF), DECL as (mm0 env) has declarations and PROOF
-# (CURSOR . END), the bytes of a theorem's DUMMIES and PROOF, which are never parsed: frozen proofs
-# are written back as they were read. The writer makes the text of a declaration; a new proof shares
+# (CURSOR . END), the bytes of a theorem's DUMMIES and PROOF, parsed only for MMB (item-proof-sexps):
+# frozen proofs are written back as they were read. The writer makes the text of a declaration; a new proof shares
 # every subproof that is a theorem application or a conversion and occurs twice with :let, as
 # mm0-rs does. The interface printer makes the .mm0 statement of a declaration without notations.
 # Neither holds a proof in 1 bytevector, which ya-lisp caps at 16 MiB
@@ -17,7 +17,7 @@
 (define-library (out mmu)
 	(import (owl toplevel) (owl unicode) (only (owl bytevector) bytevector-max-length) (mm0 lex) (mm0 env))
 	(export
-		mmu-read mmu-read-chunks item-kind item-name item-vis item-decl item-proof item-proof-chunks
+		mmu-read mmu-read-chunks item-kind item-name item-vis item-decl item-proof item-proof-chunks item-proof-sexps
 		decl-mmu theorem-mmu proof-mmu chars-chunks item-chunks decl-end decl-mm0 text-bytes
 		decl-shape logical? shape-match? items-against-mm0)
 	(begin
@@ -214,6 +214,19 @@
 							((eq? (at i) 40) (lets ((d i atoms (decl i atoms))) (loop i (cons d out) atoms)))
 							(else (fail i "expected ( or the end")))))))
 			(values (car r) (cdr r)))
+
+		# the DUMMIES and PROOF of a theorem item read, as S-expressions: (values LIST atoms) or (values
+		# message atoms)
+		(define (item-proof-sexps x atoms)
+			(lets ((p (item-proof x)) (n (cdr p))
+					(r (call/cc
+							(λ (k)
+								(define (fail i message) (k (cons (byte-message i message) atoms)))
+								(let loop ((i (lex-ws n (car p))) (out '()) (atoms atoms))
+									(if (= (car i) n)
+										(cons (reverse out) atoms)
+										(lets ((s i atoms (lex-sexp n i atoms fail))) (loop i (cons s out) atoms))))))))
+				(values (car r) (cdr r))))
 
 		# the bytes of an MMU file as a list of bytevectors of any lengths (read-file-chunks): (values
 		# items atoms) or (values message atoms)

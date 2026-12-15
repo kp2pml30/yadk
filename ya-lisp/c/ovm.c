@@ -533,6 +533,116 @@ word ext_string(const char *s) {
    return mkstring(cur_vm, s);
 }
 
+static word joined_size(word parts) {
+   word n = 0;
+   for (; pairp(parts); parts = G(parts, 2)) {
+      word bv = G(parts, 1);
+      if (!bvecp(bv) || payl_len(V(bv)) > MAXPAYL - n)
+         return MAXPAYL + 1;
+      n += payl_len(V(bv));
+   }
+   return parts == INULL ? n : MAXPAYL + 1;
+}
+
+word bytes_join_room(const word *args) {
+   word n = joined_size(args[0]);
+   return n <= MAXPAYL ? raw_words(n) : 0;
+}
+
+word bytes_join(const word *args) {
+   word n = joined_size(args[0]);
+   if (n > MAXPAYL)
+      return ext_fail("expected bytevectors fitting in one raw object", IFALSE);
+   word result = mkraw(cur_vm, TBVEC, n);
+   byte *dst = (byte *)result + W;
+   for (word p = args[0]; pairp(p); p = G(p, 2)) {
+      word bv = G(p, 1), len = payl_len(V(bv));
+      memcpy(dst, (byte *)bv + W, len);
+      dst += len;
+   }
+   return result;
+}
+
+word bytes_uint_le(const word *a) {
+   word x = a[0], width = immval(a[1]);
+   uint64_t value = 0;
+   if (width > 8)
+      return ext_fail("bytevector-uint-le: width outside 0..8", a[1]);
+   if (fixnump(x)) {
+      value = immval(x);
+   } else {
+      /* (owl math integer): positive bignums are low-to-high fixnum digits */
+      for (unsigned shift = 0;; shift += FBITS) {
+         if (shift >= 64 || !allocp(x) || V(x) != make_header(3, TINTPOS) || !fixnump(G(x, 1)))
+            return ext_fail("bytevector-uint-le: expected an unsigned 64-bit integer", a[0]);
+         uint64_t digit = immval(G(x, 1));
+         if (digit > (UINT64_MAX >> shift))
+            return ext_fail("bytevector-uint-le: integer out of range", a[0]);
+         value |= digit << shift;
+         x = G(x, 2);
+         if (x == INULL)
+            break;
+      }
+   }
+   if (width < 8 && value >> (8 * width))
+      return ext_fail("bytevector-uint-le: integer does not fit width", a[0]);
+   word r = mkraw(cur_vm, TBVEC, width);
+   for (word i = 0; i < width; i++) {
+      ((byte *)r + W)[i] = (byte)value;
+      value >>= 8;
+   }
+   return r;
+}
+
+#define UTF8_OVERSIZED (MAXPAYL + 1)
+#define UTF8_INVALID (MAXPAYL + 2)
+
+/* Size or encode a string leaf; dispatch nodes are walked in Scheme. */
+static word utf8_leaf(word s, byte *dst) {
+   if (!allocp(s))
+      return UTF8_INVALID;
+   word hdr = V(s), bytes = 0;
+   int narrow = rawp(hdr) && is_type(hdr, TSTRING);
+   if (!narrow && (rawp(hdr) || !is_type(hdr, TSTRINGWIDE)))
+      return UTF8_INVALID;
+   word count = narrow ? payl_len(hdr) : objsize(hdr) - 1;
+   for (word i = 0; i < count; i++) {
+      if (!narrow && !fixnump(G(s, i + 1)))
+         return UTF8_INVALID;
+      word c = narrow ? ((byte *)s + W)[i] : immval(G(s, i + 1));
+      if (c > 0x10ffff || (0xd800 <= c && c <= 0xdfff))
+         return UTF8_INVALID;
+      unsigned n = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+      if (bytes > MAXPAYL - n)
+         return UTF8_OVERSIZED;
+      if (dst) {
+         for (unsigned j = n - 1; j; --j, c >>= 6)
+            dst[j] = (byte)(0x80 | (c & 63));
+         dst[0] = (byte)(c | (n == 1 ? 0 : n == 2 ? 0xc0 : n == 3 ? 0xe0 : 0xf0));
+         dst += n;
+      }
+      bytes += n;
+   }
+   return bytes;
+}
+
+word bytes_utf8_room(const word *a) {
+   word n = utf8_leaf(a[0], NULL);
+   return n <= MAXPAYL ? raw_words(n) : 0;
+}
+
+/* #false when not a Unicode string leaf */
+word bytes_utf8(const word *a) {
+   word n = utf8_leaf(a[0], NULL);
+   if (n == UTF8_INVALID)
+      return IFALSE;
+   if (n == UTF8_OVERSIZED)
+      return ext_fail("oversized UTF-8 string leaf", IFALSE);
+   word result = mkraw(cur_vm, TBVEC, n);
+   utf8_leaf(a[0], (byte *)result + W);
+   return result;
+}
+
 word ext_raw(uint type, word len) {
    return mkraw(cur_vm, type, len);
 }

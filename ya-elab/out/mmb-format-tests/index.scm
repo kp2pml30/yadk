@@ -1,0 +1,17 @@
+(import (out mmb))
+
+(define (main sys)
+	(lets ((name (string->symbol (string-append (make-string 4097 #\x) (runes->string '(128 2048 128578)))))
+			(sort (list 'sort name 'pub (list 'sort name '()) #f))
+			(chunks _ (mmb-chunks (list sort) empty #f))
+			(bv (bytevector-concatenate chunks))
+			# 40 header + 8 sort/padding + 2 statement + 1 end
+			(pos 51) (end (+ pos 4097))
+			(last (bytevector 194 128 224 160 128 240 159 153 130 0)))
+		(if (not (all (λ (i) (= (bytevector-u8-ref bv (+ pos i)) 120)) (iota 0 1 4097))) (error "index ASCII name"))
+		(if (not (equal? last (bytevector-copy bv end (+ end (bytevector-length last))))) (error "index Unicode name"))
+		(if (not (equal? (bytevector-uint-le #xfedcba9876543210 8) (bytevector 16 50 84 118 152 186 220 254))) (error "wide scalar encoding"))
+		(lets ((sorts (map (λ (n) (list 'sort n)) (iota 0 1 12)))
+				(bv (bytevector-concatenate (rope-chunks (sort-flags sorts) '()))))
+			(if (not (equal? bv (list->bytevector (iota 0 1 12)))) (error "sort flags cross a word")))
+		0))

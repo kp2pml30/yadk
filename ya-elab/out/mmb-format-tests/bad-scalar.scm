@@ -1,0 +1,7 @@
+(define (main sys)
+	(case (string->symbol (cadr (command-line sys)))
+		((width) (bytevector-uint-le 0 9))
+		((negative) (bytevector-uint-le -1 1))
+		((narrow) (bytevector-uint-le 256 1))
+		((overflow) (bytevector-uint-le (<< 1 64) 8)))
+	0)

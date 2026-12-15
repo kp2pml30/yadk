@@ -8,7 +8,8 @@
 # - malformed entries are rebuilt; decodable entries with bad proofs fail the verdict
 # - the verdict .mm0 (model.mm0 joined) as pinned in verdict.sha256; its primitives those of
 #   hello/primitives.allow; R1.1.1's audit.py passes on it
-# - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined model.mm0
+# - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined model.mm0 (with YA_MMB=ours
+#   our MMB writer, ya-elab/mmu-mmb.scm, in mm0-rs's place)
 # - negative controls: a source proof broken by hand; a frozen MMU proof (core mm1's frozen-proof)
 #   broken by hand, passed on by ya-elab, rejected by mm0-rs;
 #   R1.1.1's false Boolean law (audit.py) against our MMB
@@ -56,13 +57,14 @@ timed() {
 	"$time" -a -o "$s/times" -f "$label: %e s, %M KiB" "$@"
 }
 
-# judge MMU MM0: 0 when mm0-rs converts MMU (exit 0) and mm0-c accepts the MMB, 2 when mm0-rs
-# fails (its MMB is not used), 1 when mm0-c rejects
+# judge MMU MM0: 0 when mm0-rs (or ours, mmb_command) converts MMU (exit 0) and mm0-c accepts the
+# MMB, 2 when the conversion fails (its MMB is not used), 1 when mm0-c rejects
 judge() {
-	local base=${1%.mmu} pre=()
+	local base=${1%.mmu} pre=() mmb
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	rm -f -- "$base.mmb"
-	"${pre[@]}" "${rs[@]}" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
+	mmb_command "$1" "$base.mmb"
+	"${pre[@]}" "${mmb[@]}" >"$base.rs.log" 2>&1 || { judge_status=$?; return 2; }
 	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
 }
 
@@ -121,9 +123,10 @@ cp "$s/model.flat.mm0" "$s/build/"
 echo "verdict: model.mm0 joined as pinned; $(grep -c '^axiom' "$s/model.prims") axioms and the primitives of set.mm0 without ax_ac; audit.py passes"
 
 code=0
-TL="mm0-rs: our MMU to MMB" judge "$s/main/main.mmu" "$s/model.flat.mm0" || code=$?
+TL="${YA_MMB:-mm0-rs}: our MMU to MMB" judge "$s/main/main.mmu" "$s/model.flat.mm0" || code=$?
 ((code == 0)) || fail "verdict: judged $code" "$(tail -5 "$s/main/main.rs.log" "$s/main/main.c.log")"
-echo "verdict: mm0-rs converts our MMU (exit 0), mm0-c accepts it against the joined model.mm0 (exit 0)"
+compare_stripped_mmb "$s/main/main.mmu" || fail 'verdict: stripped MMB differs or conversion failed'
+echo "verdict: ${YA_MMB:-mm0-rs} converts our MMU (exit 0), mm0-c accepts it against the joined model.mm0 (exit 0)"
 
 # The count against the committed expectation
 echo "$summary" | sed 's/; [0-9]* unification steps$//' >"$s/expect.txt"
@@ -151,9 +154,12 @@ elaborate "$bad" bad || code=$?
 ((code == 0)) || fail "bad-frozen-proof: ya-elab takes a frozen proof as it is, exit $code" "$(tail -3 "$bad/bad.out")"
 code=0
 judge "$bad/bad.mmu" "$s/model.flat.mm0" || code=$?
-((code == 2)) || fail "bad-frozen-proof: judged $code, not rejected by mm0-rs"
+sum_arity_rejected() {
+	((code == 2)) && mmb_rejected "$bad/bad.rs.log" "$judge_status" 'word_sumSafe: not a proof: (sumNonvac' 'incorrect number of term arguments'
+}
+sum_arity_rejected || fail "bad-frozen-proof: expected sumNonvac arity rejection, judged $code" "$(tail -5 "$bad/bad.rs.log")"
 [[ -z $CACHE || -f $CACHE/$(entry "$bad/bad.out") ]] || fail 'bad-frozen-proof: expected an untrusted cache entry'
-echo "negative frozen proof: ya-elab passes it on, mm0-rs rejects it: $(grep -m1 'error' "$bad/bad.rs.log" | cut -c1-100)"
+echo "negative frozen proof: ya-elab passes it on, ${YA_MMB:-mm0-rs} rejects it"
 # a statement changed: R1.1.1's false Boolean law (audit.py) against our MMB
 code=0
 "$c" "$s/main/main.mmb" <"$s/build/false-bool.mm0" >"$s/false-bool.log" 2>&1 || code=$?

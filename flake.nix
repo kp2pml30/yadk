@@ -116,6 +116,7 @@
                     ./ya-elab/mm0
                     ./ya-elab/out
                     ./ya-elab/mm0-join.scm
+                    ./ya-elab/mmu-mmb.scm
                     ./ya-elab/hello-audit.scm
                     ./ya-elab/library-paths.scm
                     ./ya-elab/prove-input.py

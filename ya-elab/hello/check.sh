@@ -9,7 +9,8 @@
 #   cache (none with --cold), the MMU pinned in hello/mmu.sha256 either way; the
 #   count of ya-elab as hello/expect.txt
 # - the primitives of the joined images.mm0: those of hello/primitives.allow (set.mm0 without ax_ac)
-# - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined images.mm0
+# - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined images.mm0 (with
+#   YA_MMB=ours our MMB writer, ya-elab/mmu-mmb.scm, in mm0-rs's place)
 # - the ELFs read back from the joined .mm0 and from our MMU equal work/M-hello.0/out; they run
 # - negative controls: 3 mutated generators, M-hello.1's altered payloads, stale endpoint and
 #   statement controls, the byte gate's stale and other-AST cases
@@ -55,13 +56,14 @@ timed() {
 	"$time" -a -o "$s/times" -f "$label: %e s, %M KiB" "$@"
 }
 
-# judge MMU MM0: 0 when mm0-rs converts MMU (exit 0) and mm0-c accepts the MMB, 2 when mm0-rs
-# fails (it may still write an MMB, which is not used), 1 when mm0-c rejects
+# judge MMU MM0: 0 when mm0-rs (or ours, mmb_command) converts MMU (exit 0) and mm0-c accepts the
+# MMB, 2 when the conversion fails (it may still write an MMB, which is not used), 1 when mm0-c rejects
 judge() {
-	local base=${1%.mmu}
+	local base=${1%.mmu} mmb
 	rm -f -- "$base.mmb"
-	"${rs[@]}" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
-	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
+	mmb_command "$1" "$base.mmb"
+	"${mmb[@]}" >"$base.rs.log" 2>&1 || { judge_status=$?; return 2; }
+	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || { judge_status=$?; return 1; }
 }
 
 # alter LINE-PREFIX FROM TO IN OUT [last]: on the 1 line of IN starting with LINE-PREFIX, the 1
@@ -147,7 +149,8 @@ echo "audit control: a .mm0 redefining wa is rejected by the audit"
 code=0
 judge "$s/images.mmu" "$s/joined.mm0" || code=$?
 ((code == 0)) || fail "images: judged $code" "$(tail -5 "$s/images.rs.log" "$s/images.c.log")"
-echo "images: mm0-rs converts our MMU (exit 0), mm0-c accepts it against the joined images.mm0 (exit 0)"
+[[ ${YA_MMB:-} != ours ]] || compare_stripped_mmb "$s/images.mmu" || fail "images: our stripped MMB is not mm0-rs's"
+echo "images: ${YA_MMB:-mm0-rs} converts our MMU (exit 0), mm0-c accepts it against the joined images.mm0 (exit 0)"
 
 # The octets read back, compared and run
 for x in "hello cp_helloCompile $hello_ast 68656c6c6f20776f726c640a 0" "two-writes cp_twoCompile $two_ast 68656164207461696c0a 1"; do
@@ -173,11 +176,22 @@ for m in octet table swap; do
 	[[ $code == 1 && -s $s/neg-$m.mmu ]] || fail "mutation $m: ya-elab exit $code" "$(tail -3 "$s/neg-$m.out")"
 	code=0
 	judge "$s/neg-$m.mmu" "$s/joined.mm0" || code=$?
-	case $code in
-	2) echo "mutation $m: ya-elab rejects $(grep -c ': error' "$s/neg-$m.out") declarations; mm0-rs rejects: $(sed 's/\x1b\[[0-9;]*m//g' "$s/neg-$m.rs.log" | grep -m1 '^error' | cut -c1-110)" ;;
-	1) echo "mutation $m: ya-elab rejects it; mm0-rs converts it, mm0-c rejects it" ;;
-	*) fail "mutation $m: accepted by mm0-rs and mm0-c" ;;
+	case ${YA_MMB:-mm0-rs}:$m in
+	ours:octet) expected='cp_helloImage: wrong unfolding of cp_helloElf' ;;
+	ours:swap) expected='at cp_helloCompile: unify failure at term' ;;
+	ours:table) expected='wrHello_cpGencpHMov0: not a theorem: wrHello_lt5_184' ;;
+	mm0-rs:octet) expected='while adding cp_helloImage: at cp_helloElf: Subproof None failed to prove what it should' ;;
+	mm0-rs:swap) expected='while adding cp_helloCompile: Theorem proved one thing but the signature claims something else' ;;
+	mm0-rs:table) expected='expecting theorem' ;;
 	esac
+	if [[ ${YA_MMB:-mm0-rs} == ours && $m == swap ]]; then
+		log=$s/neg-$m.c.log
+		[[ $code == 1 && $judge_status == 255 ]] && grep -Fq -- "$expected" "$log" || fail "mutation $m: expected mm0-c rejection: $expected (judge $code)"
+	else
+		log=$s/neg-$m.rs.log
+		[[ $code == 2 && $judge_status == 1 ]] && grep -Fq -- "$expected" "$log" || fail "mutation $m: expected converter rejection: $expected (judge $code)" "$(tail -5 "$log")"
+	fi
+	echo "mutation $m: rejected: $expected"
 done
 
 # M-hello.1's controls on the joined .mm0, judged by mm0-c with our accepted MMB (alter.py, controls.json)
@@ -213,7 +227,8 @@ expect_fail 'altered cp_helloElf payload' gate "$s/negative/payload-hello.mm0" c
 expect_fail 'stale endpoint: cp_helloCompile naming cp_twoElf' gate "$s/negative/stale-endpoint.mm0" cp_helloCompile "$hello_ast" "$out0/hello"
 
 # Sizes and times of the checkers; the count against the expectation
-timed "ours: mm0-rs MMU to MMB" "${rs[@]}" compile -q "$s/images.mmu" "$s/images2.mmb" >/dev/null
+mmb_command "$s/images.mmu" "$s/images2.mmb"
+timed "ours: ${YA_MMB:-mm0-rs} MMU to MMB" "${mmb[@]}" >/dev/null
 timed "ours: mm0-c" "$c" "$s/images.mmb" <"$s/joined.mm0"
 echo "sizes: our MMU $(stat -c %s "$s/images.mmu") B, our MMB $(stat -c %s "$s/images.mmb") B"
 echo "$summary" | sed 's/; [0-9]* unification steps$//' >"$s/expect.txt"
