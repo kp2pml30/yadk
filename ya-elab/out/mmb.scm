@@ -11,7 +11,7 @@
 
 (define-library (out mmb)
 	(import (owl toplevel) (mm0 env) (out mmu))
-	(export mmb-chunks mmb-compile mmb-info mmb-link)
+	(export mmb-chunks mmb-compile mmb-info mmb-cites mmb-link mmb-object? item-proof-pair)
 	(begin
 		(define (msg . parts)
 			(fold (λ (acc x) (string-append acc (if (string? x) x (list->string (render x '()))))) "" parts))
@@ -547,6 +547,59 @@
 					((term def) (values (term-object cx d vis) (decl-info cx d)))
 					(else (thm-object cx d vis pf)))))
 
+		# the theorems proof p applies, whose infos compiling it looks up, put on out; a malformed proof
+		# is compiling's to report
+		(define (mmb-cites p out)
+			(cond
+				((not (and (pair? p) (pair? (cdr p)))) out)
+				((eq? (car p) ':conv) (if (= (length p) 4) (mmb-cites (cadddr p) out) out))
+				(else (fold (λ (out q) (mmb-cites q out)) (if (eq? (car p) ':let) out (cons (car p) out)) (cddr p)))))
+
+		# the (DUMMIES PROOF) of an item read from MMU, #false unless a theorem: (values PF ATOMS)
+		(define (item-proof-pair x atoms fail)
+			(if (not (eq? (item-kind x) 'theorem))
+				(values #f atoms)
+				(lets ((pf atoms (item-proof-sexps x atoms)))
+					(cond
+						((string? pf) (fail (msg (item-name x) ": " pf)))
+						((not (and (= (length pf) 2) (list? (car pf)))) (fail (msg (item-name x) ": not DUMMIES PROOF")))
+						(else (values pf atoms))))))
+
+		# --Reading an object back. blocks are such as pack makes with nrefs references
+		(define (blocks? blocks nrefs)
+			(and (list? blocks)
+				(all
+					(λ (block)
+						(let loop ((xs block) (room (* 8 block-size)))
+							(cond
+								((null? xs) (>= room 0))
+								((not (pair? xs)) #f)
+								((fixnum? (car xs)) (and (<= 1 (car xs) nrefs) (loop (cdr xs) (- room 1))))
+								(else (and (bytevector? (car xs)) (loop (cdr xs) (- room (bytevector-length (car xs)))))))))
+					blocks)))
+
+		(define ref-ops
+			(list 'reg 'bound proof-term proof-term-save proof-dummy proof-thm proof-thm-save unify-term unify-term-save unify-dummy))
+
+		# x is an object as mmb-compile makes them of d, as far as mmb-link takes it apart
+		(define (mmb-object? x d)
+			(define (names? xs) (and (list? xs) (all symbol? xs)))
+			(define (decl? kind name refs nargs ret data op body . names)
+				(and (eq? name (decl-name d)) (= (length names) (if (eq? kind 'thm) 2 1)) (all names? names) (equal? nargs (length (caddr d)))
+					(case (decl-kind d)
+						((term) (and (eq? kind 'term) (equal? ret (cons (car (cadddr d)) #f)) (equal? op stmt-term)))
+						((def) (and (eq? kind 'term) (equal? ret (cons (car (cadddr d)) #t)) (member op (list stmt-term (bior stmt-term stmt-local)))))
+						((axiom) (and (eq? kind 'thm) (not ret) (equal? op stmt-axiom)))
+						((theorem) (and (eq? kind 'thm) (not ret) (member op (list stmt-thm (bior stmt-thm stmt-local)))))
+						(else #f))
+					(list? refs) (all (λ (r) (and (pair? r) (memq (car r) ref-ops) (symbol? (cdr r)))) refs)
+					(let ((n (length refs))) (and (blocks? data n) (blocks? body n)))))
+			(and (list? x) (pair? x)
+				(cond
+					((eq? (decl-kind d) 'sort) (equal? x (sort-object d)))
+					((memq (car x) '(term thm)) (and (>= (length x) 9) (apply decl? x)))
+					(else #f))))
+
 		# --Linking. A state is (SORTS TERMS THMS BITS): for each kind (name → index . COUNT) of what is
 		# placed, and a sort's modifiers. A placed declaration is (KIND ENTRY STMT NAMES): ENTRY the sort's
 		# modifiers, or the table entry (NARGS SORT-BYTE DATA); STMT its statement and proof stream; NAMES
@@ -719,10 +772,7 @@
 							(cons (assemble (reverse decls) strip? fail) atoms)
 							(lets ((x (car xs)) (d (item-decl x)) (name (decl-name d))
 									(_ (if (not (eq? (item-kind x) 'sort)) (check-unused st name (λ (m) (fail (msg name ": " m))))))
-									(pf atoms (if (eq? (item-kind x) 'theorem) (item-proof-sexps x atoms) (values #f atoms)))
-									(_ (cond
-											((string? pf) (k (cons (msg name ": " pf) atoms)))
-											((and pf (not (and (= (length pf) 2) (list? (car pf))))) (k (cons (msg name ": not DUMMIES PROOF") atoms)))))
+									(pf atoms (item-proof-pair x atoms fail))
 									(o info (mmb-compile lookup (λ (m) (k (cons m atoms))) d (item-vis x) pf))
 									(st decls (place st o decls fail)))
 								(case (car o)

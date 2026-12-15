@@ -19,12 +19,13 @@
 # proof-main checks the public declarations against the .mm0's, in order: a proof file may prove a
 # prefix of it. --only NAME elaborates NAME in its context without the declarations after it or the
 # .mm0 comparison: a fast loop, not a verdict. The .mm0 and nothing else is read: the program gets sys from main and passes its fs
-# to the loader (ED2 revised, LD1)
+# to the loader (ED2 revised, LD1). --out FILE.mmb writes the proofs as MMB for mm0-c, with --strip
+# without its index, as mmu-mmb.scm makes it of the MMU; --out with any other name writes MMU
 
 (define-library (core file)
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
-		(core error) (core context) (core conv) (core tactic) (core replay) (core mm1) (core text) (out mmu)
+		(core error) (core context) (core conv) (core tactic) (core replay) (core mm1) (core text) (out mmu) (out mmb)
 		(only (ya sys) sys-export-keys) (only (ya cache) make-cache cache-lookup cache-store cache-sweep) (core cache)
 		(only (ya fasl) fasl-encode fasl-decode-or) (only (ya hash) blake3 hash32 image-hash) (only (ya par) par-dag par-jobs))
 	(export
@@ -783,7 +784,7 @@
 										(stop (decl-error run 'statement (string->symbol name) (msg "an import: " (fault-kind c) ": " (fault-message c))))
 										(loop (cdr ds) c st outs pubs))))
 							# a cache entry, read already when the item has it, or a unit a job elaborated
-							# (par-decls): (par UNIT #f "" (CHUNKS STEPS OUTS SHARED KEY)), its outcomes
+							# (par-decls): (par UNIT #f "" (PIECES STEPS OUTS SHARED KEY)), its outcomes
 							# those of the job
 							((memq kind '(cached par))
 								(lets ((par (eq? kind 'par))
@@ -791,9 +792,9 @@
 										(outs (if par (append (reverse (caddr proof)) outs) outs)))
 									(if (error? r)
 										(stop r)
-										# its steps as the run that wrote it took them; its MMU goes out with
+										# its steps as the run that wrote it took them; its pieces go out with
 										# its first declaration
-										(let walk ((xs (cdr r)) (ctx ctx) (st st) (pubs pubs) (bytes (append (list ':bytes (car r)) (if par (list (cadddr proof)) '()))))
+										(let walk ((xs (cdr r)) (ctx ctx) (st st) (pubs pubs) (pieces (append (list ':pieces (car r)) (if par (list (cadddr proof)) '()))))
 											(lets ((d (and (pair? xs) (cadr (car xs))))
 													(c (cond
 															((null? xs) ctx)
@@ -802,15 +803,15 @@
 															(else (scope-add ctx d)))))
 												(cond
 													((null? xs)
-														(if (or (not bytes) (all (λ (c) (= (bytevector-length c) 0)) (cadr bytes)))
+														(if (or (not pieces) (all (λ (x) (and (bytevector? x) (= (bytevector-length x) 0))) (cadr pieces)))
 															(loop (cdr ds) ctx st outs pubs)
-															(stop (decl-error run 'syntax (string->symbol name) "a cache entry with MMU and no declaration"))))
+															(stop (decl-error run 'syntax (string->symbol name) "a cache entry with output and no declaration"))))
 													((fault? c)
 														(stop (decl-error run 'statement (decl-name d) (msg "cached: " (fault-kind c) ": " (fault-message c)))))
 													((logical? d)
 														(let ((ctx (ctx-put c 'pending (cons (cons d (ctx-get c 'env)) (or (ctx-get c 'pending) '())))))
-															(walk (cdr xs) ctx st (cons (list (car (car xs)) d (or bytes '(:bytes ())) kind) pubs) #f)))
-													(else (walk (cdr xs) c st pubs bytes))))))))
+															(walk (cdr xs) ctx st (cons (list (car (car xs)) d (or pieces '(:pieces ())) kind) pubs) #f)))
+													(else (walk (cdr xs) c st pubs pieces))))))))
 							((eq? kind 'generate)
 								(let ((r (generated (proof (ctx-get ctx 'env) (opt run 'param)))))
 									(if (string? r)
@@ -891,48 +892,117 @@
 				(append (if (eq? vis 'pub) (list 'theorem) (list 'local 'theorem))
 					(list (decl-name d) (binders-sexp (list-ref d 2)) (list-ref d 3) (list-ref d 4) (cadr proof) (caddr proof)))))
 
-		# every declaration of entries as MMU: (CHUNKS DECLARATIONS BYTES SHARED), or a message. Frozen
-		# ones are as they were read; done gives the proofs of the others
-		# UNITS is an ff of cache key → (CHUNKS STEPS), both reversed, for the units --cache writes: those
+		# A run makes pieces of its format, mmu or mmb: chunks of MMU, or objects of (out mmb), which are
+		# linked to the file. A maker of pieces (MAKE ST FAIL VIS D X P) gives those of declaration D:
+		# (values PIECES SHARED ST). X is its frozen item or #false, P a theorem's outcome, else #false;
+		# SHARED counts its shared subproofs, ST is the maker's own, #false at first
+
+		(define (proof-names d dummies) (append (map binder-name (caddr d)) (map car (cadddr d)) (map car dummies)))
+
+		# frozen ones are as they were read
+		(define (mmu-pieces st fail vis d x p)
+			(cond
+				(x (values (item-chunks x) 0 st))
+				((not p) (values (list (text-bytes (decl-mmu d vis))) 0 st))
+				# --negative-control: another file's proof bytes under this statement
+				((eq? (car p) ':raw)
+					(values (cons (text-bytes (theorem-mmu d vis)) (append (item-proof-chunks (cadr p)) (list decl-end))) 0 st))
+				(else
+					(lets ((dummies (cadr p)) (chars shared (proof-mmu (caddr p) (proof-names d dummies))))
+						(values (append (chars-chunks (string-append (theorem-mmu d vis) (sexp-text dummies) "\n") chars) (list decl-end)) shared st)))))
+
+		# the lookup of (out mmb) in sorts and decls, ffs of name → declaration, and thms, of name → info
+		(define (mmb-lookup sorts decls thms fail)
+			(define (lookup kind name)
+				(case kind
+					((sort) (and (get sorts name #f) #t))
+					((term)
+						(let ((d (get decls name #f)))
+							(and d (memq (decl-kind d) '(term def)) (mmb-info lookup fail d))))
+					(else (get thms name #f))))
+			lookup)
+
+		# the maker's state, made for the first declaration compiled, is (SORTS DECLS THMS ATOMS): what
+		# entries declare by name, the infos of the theorems cited so far and the reader's names
+		(define (mmb-pieces entries)
+			(define (start)
+				(let loop ((ds (map cadr entries)) (sorts empty) (decls empty))
+					(cond
+						((null? ds) (list sorts decls empty empty-atoms))
+						((not (logical? (car ds))) (loop (cdr ds) sorts decls))
+						((eq? (decl-kind (car ds)) 'sort) (loop (cdr ds) (put sorts (decl-name (car ds)) (car ds)) decls))
+						(else (loop (cdr ds) sorts (put decls (decl-name (car ds)) (car ds)))))))
+			(λ (st fail vis d x p)
+				(lets ((st (or st (start))) (sorts (car st)) (decls (cadr st)) (atoms (cadddr st))
+						(bindings body (if (or x (not p)) (values '() #f) (share-proof (caddr p) (proof-names d (cadr p)))))
+						(pf atoms
+							(cond
+								(x (item-proof-pair x atoms fail))
+								(p (values (list (cadr p) (foldr (λ (b q) (list ':let (car b) (cadr b) q)) body bindings)) atoms))
+								(else (values #f atoms))))
+						(thms
+							(fold
+								(λ (thms name)
+									(let ((cited (and (not (get thms name #f)) (get decls name #f))))
+										(if (and cited (memq (decl-kind cited) '(axiom theorem)))
+											(put thms name (mmb-info (mmb-lookup sorts decls empty fail) fail cited))
+											thms)))
+								(caddr st) (if pf (mmb-cites (cadr pf) '()) '())))
+						(object _ (mmb-compile (mmb-lookup sorts decls thms fail) fail (mmu-decl d) vis pf)))
+					(values (list object) (length bindings) (list sorts decls thms atoms)))))
+
+		# the pieces of every declaration of entries in run's format: (PIECES DECLARATIONS SHARED UNITS),
+		# or a message; done gives the proofs of those that are not frozen
+		# UNITS is an ff of cache key → (PIECES STEPS), both reversed, for the units --cache writes: those
 		# whose every declaration was elaborated here, not read from a frozen library or the cache;
-		# STEPS (VIS DECL) for each declaration and notation. An ITEM (:bytes CHUNKS [SHARED]) is a cache
-		# entry's or a job's MMU, as it is, SHARED its shared subproofs
-		(define (mmu-chunks entries done)
-			(let ((proofs (fold (λ (ff o) (put ff (car o) (cadr o))) empty done)))
+		# STEPS (VIS DECL) for each declaration and notation. An ITEM (:pieces PIECES [SHARED]) is a cache
+		# entry's or a job's, as it is, SHARED its shared subproofs
+		(define (entries-pieces run entries done)
+			(let ((proofs (fold (λ (ff o) (put ff (car o) (cadr o))) empty done))
+					(make (if (eq? (opt run 'format) 'mmb) (mmb-pieces entries) mmu-pieces)))
 				(call/cc
 					(λ (k)
-						(let loop ((es entries) (out '()) (n 0) (bytes 0) (shared 0) (units empty))
+						(let loop ((es entries) (out '()) (n 0) (shared 0) (units empty) (st #f))
 							(if (null? es)
-								(list (reverse out) n bytes shared (ff-fold (λ (ff key u) (if (eq? u 'no) ff (put ff key u))) empty units))
+								(list (reverse out) n shared (ff-fold (λ (ff key u) (if (eq? u 'no) ff (put ff key u))) empty units))
 								(lets ((vis (car (car es))) (d (cadr (car es))) (x (caddr (car es)))
+										(made (and x (eq? (car x) ':pieces)))
 										(key (and (string? (cadddr (car es))) (cadddr (car es))))
 										(unit (and key (get units key (list '() '()))))
-										(mvis (if (eq? vis 'local) 'local 'pub)))
-									(define (add chunks k-shared)
-										(loop (cdr es) (append (reverse chunks) out) (+ n 1) (fold + bytes (map bytevector-length chunks)) (+ shared k-shared)
-											(cond
-												((not key) units)
-												((or x (eq? unit 'no)) (put units key 'no))
-												(else (put units key (list (append (reverse chunks) (car unit)) (cons (list vis d) (cadr unit))))))))
+										(p (and (not x) (eq? (decl-kind d) 'theorem) (or (get proofs (decl-name d) #f) (k (msg "no proof of " (decl-name d)))))))
 									(cond
-										(x (add (if (eq? (car x) ':bytes) (cadr x) (item-chunks x)) (if (and (eq? (car x) ':bytes) (pair? (cddr x))) (caddr x) 0)))
 										((not (logical? d))
-											(loop (cdr es) out n bytes shared
-												(if (and key (not (eq? unit 'no))) (put units key (list (car unit) (cons (list vis d) (cadr unit)))) units)))
-										((eq? (decl-kind d) 'theorem)
-											(let ((p (get proofs (decl-name d) #f)))
-												(cond
-													((not p) (k (msg "no proof of " (decl-name d))))
-													# --negative-control: another file's proof bytes under this statement
-													((and (pair? p) (eq? (car p) ':raw))
-														(add (cons (text-bytes (theorem-mmu d mvis)) (append (item-proof-chunks (cadr p)) (list decl-end))) 0))
-													(else
-														(lets ((dummies (cadr p))
-																(chars n-shared (proof-mmu (caddr p) (append (map binder-name (caddr d)) (map car (cadddr d)) (map car dummies)))))
-															(add (append (chars-chunks (string-append (theorem-mmu d mvis) (sexp-text dummies) "\n") chars) (list decl-end)) n-shared))))))
-										((and (eq? (decl-kind d) 'def) (not (list-ref d 5)))
-											(k (msg "def " (decl-name d) " has no value, which MMU cannot express")))
-										(else (add (list (text-bytes (decl-mmu d mvis))) 0))))))))))
+											(loop (cdr es) out n shared
+												(if (and key (not (eq? unit 'no))) (put units key (list (car unit) (cons (list vis d) (cadr unit)))) units) st))
+										((and (not x) (eq? (decl-kind d) 'def) (not (list-ref d 5)))
+											(k (msg "def " (decl-name d) " has no value, which MMU and MMB cannot express")))
+										(else
+											(lets ((pieces k-shared st
+														(if made
+															(values (cadr x) (if (pair? (cddr x)) (caddr x) 0) st)
+															(make st k (if (eq? vis 'local) 'local 'pub) d x p))))
+												(loop (cdr es) (append (reverse pieces) out) (+ n 1) (+ shared k-shared)
+													(cond
+														((not key) units)
+														((or x (eq? unit 'no)) (put units key 'no))
+														(else (put units key (list (append (reverse pieces) (car unit)) (cons (list vis d) (cadr unit))))))
+													st)))))))))))
+
+		# the file of entries in run's format: (CHUNKS DECLARATIONS SHARED), or a message
+		(define (output run entries done)
+			(let ((r (entries-pieces run entries done)))
+				(if (or (string? r) (eq? (opt run 'format) 'mmu))
+					r
+					(let ((mmb (call/cc (λ (k) (mmb-link (car r) (opt run 'strip) k)))))
+						(if (string? mmb) mmb (cons mmb (cdr r)))))))
+
+		# x, read from the cache, is (PIECES . STEPS) with pieces of run's format for the steps
+		(define (unit-entry? run x)
+			(and (pair? x) (list? (car x)) (list? (cdr x)) (all cached-step? (cdr x))
+				(if (eq? (opt run 'format) 'mmu)
+					(all bytevector? (car x))
+					(let ((ds (filter logical? (map cadr (cdr x)))))
+						(and (= (length (car x)) (length ds)) (all (λ (p) (mmb-object? (car p) (cdr p))) (zip cons (car x) ds)))))))
 
 		(define (strip-conv p)
 			(cond
@@ -1019,7 +1089,7 @@
 		(define (bad-outcome? o) (or (error? o) (error? (cadr o))))
 
 		# a job: unit i elaborated on the results of the jobs it depends on, rs. → #false, or
-		# (IFACES CHUNKS OUTS SHARED), IFACES the steps of the job units of its closure and its own
+		# (IFACES PIECES OUTS SHARED), IFACES the steps of the job units of its closure and its own
 		(define (unit-job run S table i rs)
 			(if (any not rs)
 				#f
@@ -1029,16 +1099,16 @@
 					(if (null? (own-items u))
 						(list (cons (cons i '()) ifaces) '() '() 0)
 						(lets ((outs pubs prof (run-decls run S (job-decls table i key ifaces)))
-								(r (if (any bad-outcome? outs) "" (mmu-chunks pubs outs)))
-								(entry (and (pair? r) (get (list-ref r 4) key #f))))
+								(r (if (any bad-outcome? outs) "" (entries-pieces run pubs outs)))
+								(entry (and (pair? r) (get (cadddr r) key #f))))
 							(and entry
-								(list (cons (cons i (reverse (cadr entry))) ifaces) (reverse (car entry)) outs (cadddr r))))))))
+								(list (cons (cons i (reverse (cadr entry))) ifaces) (reverse (car entry)) outs (caddr r))))))))
 
 		# Replace each clean unit with its result; workers see import interfaces, never the cache.
 		(define (par-decls sys run S decls)
 			(lets ((original (unit-table decls))
 					(cache (and (opt run 'cache) (make-cache (sys-fs sys) (opt run 'cache))))
-					(options (map (λ (k) (opt run k)) '(build store fuel param)))
+					(options (map (λ (k) (opt run k)) '(build store fuel param format)))
 					(keys (if cache (unit-keys (sys-fs sys) (opt run 'base) original unit-imports options) empty))
 					(replayable (letrec ((visit (λ (seen i)
 						(if (get seen i #f) seen
@@ -1048,8 +1118,7 @@
 						(ff-fold (λ (seen i _) (visit seen i)) empty keys)))
 					(hits (ff-fold (λ (ff i key)
 						(let ((v (and (eq? (get replayable i #f) 'yes) (string? key) (read-entry cache key))))
-							(if (and (pair? v) (list? (car v)) (all bytevector? (car v)) (list? (cdr v)) (all cached-step? (cdr v)))
-								(put ff i v) ff))) empty keys))
+							(if (unit-entry? run v) (put ff i v) ff))) empty keys))
 					(table (ff-map (λ (i u)
 						(let ((r (get hits i #f)))
 							(list (car u) #f (if r
@@ -1124,7 +1193,15 @@
 						(and (all number? path) (memq field '(expected actual))
 							(list (if (eq? field 'expected) 'expected-term 'actual-term) field path))))))
 
-		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--profile] [--emit FILE] [--out FILE.mmu [--cache DIR]] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING] [--negative-control FILE.mmu]")
+		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--profile] [--emit FILE] [--out FILE.mmu | --out FILE.mmb [--strip]] [--cache DIR] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING] [--negative-control FILE.mmu]")
+
+		# run with its format, that of --out's file, MMB when there is none; or a message
+		(define (with-format run)
+			(lets ((out (opt run 'out)) (mmb? (and out (string-suffix? ".mmb" out))))
+				(cond
+					((and (opt run 'strip) (not mmb?)) "--strip is for --out FILE.mmb")
+					((and (opt run 'control) mmb?) "--negative-control writes MMU only, not --out FILE.mmb")
+					(else (put run 'format (if (or mmb? (not out)) 'mmb 'mmu))))))
 
 		# command line → run ff, or a message
 		(define (parse-args args)
@@ -1132,8 +1209,9 @@
 				usage
 				(let loop ((as (cdr args)) (run (list->ff (list (cons 'store 'c) (cons 'errors 'line)))))
 					(cond
-						((null? as) run)
+						((null? as) (with-format run))
 						((equal? (car as) "--cache-trace") (loop (cdr as) (put run 'cache-trace #t)))
+						((equal? (car as) "--strip") (loop (cdr as) (put run 'strip #t)))
 						((equal? (car as) "--steps") (loop (cdr as) (put run 'steps #t)))
 						((equal? (car as) "--profile") (loop (cdr as) (put run 'profile #t)))
 						((null? (cdr as)) usage)
@@ -1235,7 +1313,7 @@
 													(subst (filter (λ (x) x) (map (λ (o) (let ((x (and (not (error? o)) (error? (cadr o)) (get theirs (car o) #f))))
 																(and x (list (car o) (list ':raw x) 0 (list-ref o 3) (list-ref o 4)))))
 															outs)))
-													(r (mmu-chunks pubs (append done subst))))
+													(r (output run pubs (append done subst))))
 												(cond
 													((string? r) (refuse path "out: " path " not written: " r) #f)
 													((write-file fs path (car r))
@@ -1244,11 +1322,12 @@
 								((pair? errors) (refuse path "out: " path " not written, " (length errors) " errors") #f)
 								((opt run 'only) (refuse path "out: " path " not written: --only elaborates 1 theorem") #f)
 								(else
-									(let ((r (mmu-chunks pubs done)))
+									(let ((r (output run pubs done)))
 										(cond
 											((string? r) (refuse path "out: " path " not written: " r) #f)
 											((write-file fs path (car r))
-												(say sys "out: " path ": " (cadr r) " declarations, " (caddr r) " bytes, " (cadddr r) " shared subproofs")
+												(say sys "out: " path ": " (cadr r) " declarations, " (fold + 0 (map bytevector-length (car r))) " bytes, "
+													(caddr r) " shared subproofs")
 												#t)
 											(else (say sys "out: cannot write " path) #f)))))))
 					(say sys (opt run 'file) ": " (length done) " theorems elaborated and replay-checked, " (length errors) " errors"
