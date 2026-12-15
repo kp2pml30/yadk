@@ -289,7 +289,7 @@ for t in "${tasks[@]}"; do
 	awk -v a="$t0" -v b="$EPOCHREALTIME" 'BEGIN { printf "verdict %.2f\n", b - a }' >>"$s/T.time"
 	((code != 3)) || rs-failed "$t" 124 "converting our MMU"
 	((code == 0)) || fail "$t: verdict: judged $code" "$(cat "$o/out.rs.log" "$o/out.c.log" | tail -n 5)"
-	compare_stripped_mmb "$o/out.mmu" || fail "$t: stripped MMB differs or conversion failed"
+	[[ ${YA_MMB:-} != ours ]] || compare_stripped_mmb "$o/out.mmu" || fail "$t: our stripped MMB is not mm0-rs's"
 	# the statements against mm0-rs's: of the same tree, or of the .mm1 tree at --switch's commit
 	if [[ $mode == transpiled ]]; then
 		timed mm0-rs "${rs[@]}" compile -q "$root" "$o/rs.mmu" >/dev/null || rs-failed "$t" $? "compiling the .mm1 tree"

@@ -149,6 +149,7 @@ echo "audit control: a .mm0 redefining wa is rejected by the audit"
 code=0
 judge "$s/images.mmu" "$s/joined.mm0" || code=$?
 ((code == 0)) || fail "images: judged $code" "$(tail -5 "$s/images.rs.log" "$s/images.c.log")"
+[[ ${YA_MMB:-} != ours ]] || compare_stripped_mmb "$s/images.mmu" || fail "images: our stripped MMB is not mm0-rs's"
 echo "images: ${YA_MMB:-mm0-rs} converts our MMU (exit 0), mm0-c accepts it against the joined images.mm0 (exit 0)"
 
 # The octets read back, compared and run
