@@ -10,6 +10,7 @@
 #   hello/primitives.allow; R1.1.1's audit.py passes on it
 # - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined model.mm0 (with YA_MMB=ours
 #   our MMB writer, ya-elab/mmu-mmb.scm, in mm0-rs's place)
+# - the MMB ya-elab writes itself is the one made of the MMU (out/direct-mmb.sh)
 # - negative controls: a source proof broken by hand; a frozen MMU proof (core mm1's frozen-proof)
 #   broken by hand, passed on by ya-elab, rejected by mm0-rs;
 #   R1.1.1's false Boolean law (audit.py) against our MMB
@@ -91,6 +92,7 @@ elaborate() {
 entry() { awk '$1 == "cache-unit" && $2 == "R1.1.1/model" { print $3 }' "$1"; }
 
 bash "$r/unit-cache.sh" "$lisp" "$s/unit-cache"
+bash "$r/unit-mmb.sh" "$lisp" "$s/unit-mmb"
 PATH="${lisp%/*}:$PATH" python3 -IB "$r/prove-tree-test.py"
 prove=$(proof_command)
 bash "$r/prove-cli.sh" "$prove" "$s/cli"
@@ -127,6 +129,8 @@ TL="${YA_MMB:-mm0-rs}: our MMU to MMB" judge "$s/main/main.mmu" "$s/model.flat.m
 ((code == 0)) || fail "verdict: judged $code" "$(tail -5 "$s/main/main.rs.log" "$s/main/main.c.log")"
 compare_stripped_mmb "$s/main/main.mmu" || fail 'verdict: stripped MMB differs or conversion failed'
 echo "verdict: ${YA_MMB:-mm0-rs} converts our MMU (exit 0), mm0-c accepts it against the joined model.mm0 (exit 0)"
+LISP=$lisp MM0_RS=${rs[-1]} MM0_C=$c bash ya-elab/out/direct-mmb.sh "$s/main/main.mmu" "$s/model.flat.mm0" "$s/main/r111-model.scm" ||
+	fail 'verdict: the direct MMB'
 
 # The count against the committed expectation
 echo "$summary" | sed 's/; [0-9]* unification steps$//' >"$s/expect.txt"
