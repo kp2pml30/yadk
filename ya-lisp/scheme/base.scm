@@ -257,7 +257,7 @@
          (list->vector (sublist (string->list str) range)))
 
       (define (string->utf8 str . range)
-         (define (leaf s) (ext "string-leaf-utf8" s #f #f))
+         (define (leaf s) (or (ext "string-leaf-utf8" s #f #f) (error "not a Unicode string:" str)))
          (define (chunks s tail)
             (if (eq? (type s) type-string-dispatch)
                (let loop ((i (tuple-length s)) (tail tail))

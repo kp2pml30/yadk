@@ -594,24 +594,27 @@ word bytes_uint_le(const word *a) {
    return r;
 }
 
+#define UTF8_OVERSIZED (MAXPAYL + 1)
+#define UTF8_INVALID (MAXPAYL + 2)
+
 /* Size or encode a string leaf; dispatch nodes are walked in Scheme. */
 static word utf8_leaf(word s, byte *dst) {
    if (!allocp(s))
-      return MAXPAYL + 1;
+      return UTF8_INVALID;
    word hdr = V(s), bytes = 0;
    int narrow = rawp(hdr) && is_type(hdr, TSTRING);
    if (!narrow && (rawp(hdr) || !is_type(hdr, TSTRINGWIDE)))
-      return MAXPAYL + 1;
+      return UTF8_INVALID;
    word count = narrow ? payl_len(hdr) : objsize(hdr) - 1;
    for (word i = 0; i < count; i++) {
       if (!narrow && !fixnump(G(s, i + 1)))
-         return MAXPAYL + 1;
+         return UTF8_INVALID;
       word c = narrow ? ((byte *)s + W)[i] : immval(G(s, i + 1));
       if (c > 0x10ffff || (0xd800 <= c && c <= 0xdfff))
-         return MAXPAYL + 1;
+         return UTF8_INVALID;
       unsigned n = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
       if (bytes > MAXPAYL - n)
-         return MAXPAYL + 1;
+         return UTF8_OVERSIZED;
       if (dst) {
          for (unsigned j = n - 1; j; --j, c >>= 6)
             dst[j] = (byte)(0x80 | (c & 63));
@@ -628,10 +631,13 @@ word bytes_utf8_room(const word *a) {
    return n <= MAXPAYL ? raw_words(n) : 0;
 }
 
+/* #false when not a Unicode string leaf */
 word bytes_utf8(const word *a) {
    word n = utf8_leaf(a[0], NULL);
-   if (n > MAXPAYL)
-      return ext_fail("invalid or oversized UTF-8 string leaf", IFALSE);
+   if (n == UTF8_INVALID)
+      return IFALSE;
+   if (n == UTF8_OVERSIZED)
+      return ext_fail("oversized UTF-8 string leaf", IFALSE);
    word result = mkraw(cur_vm, TBVEC, n);
    utf8_leaf(a[0], (byte *)result + W);
    return result;
