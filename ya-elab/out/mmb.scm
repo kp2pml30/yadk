@@ -1,5 +1,6 @@
-# MMB, the binary proof format mm0-c checks (mm0-c/mmb.md), from MMU items as (out mmu) reads them.
-# Up to its index the file is the one `mm0-rs compile -s` makes of the same MMU, byte for byte: the
+# MMB, the binary proof format mm0-c checks (mm0-c/mmb.md), from MMU items as (out mmu) reads them
+# (mmb-chunks) or from the proofs of a run in memory, in the same form (core file). Up to its index
+# the file is the one `mm0-rs compile -s` makes of the same MMU, byte for byte: the
 # statements, proofs and their sharing as mm0-rs imports MMU (mm0-rs/src/mmu/import.rs) and exports
 # MMB (mm0-rs/src/mmb/export.rs). Each declaration's nodes are hash-consed, and a node built or
 # referred to twice is shared: saved to the heap where it is first written, referred to after. A
