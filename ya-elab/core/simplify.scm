@@ -159,8 +159,8 @@
 					(define (lift c proofs)
 						(and (any (lambda (p) p) proofs)
 							(cons (caddr c) (zip (lambda (r p) (or p (refl r))) (cdddr c) proofs))))
-					# A changing rewrite returns (NEW PROOF LABEL), false if inapplicable or a no-op.
-					(define (rewrite r e entry)
+					# A changing rewrite returns (NEW PROOF LABEL), with PROOF made only in replay.
+					(define (rewrite r e entry proof?)
 						(and (eq? r (cadr entry))
 							(lets ((label (car entry)) (lhs (caddr entry)) (rhs (cadddr entry))
 									(names (list-ref entry 4)) (name (list-ref entry 5))
@@ -168,7 +168,7 @@
 								(and sub
 									(let ((new (if names (substitute rhs sub) rhs)))
 										(and (not (equal? new e))
-											(let ((p (if names (cons '! (cons name (map (lambda (n) (cdr (assq n sub))) names))) name)))
+											(let ((p (and proof? (if names (cons '! (cons name (map (lambda (n) (cdr (assq n sub))) names))) name))))
 												(list new (if (pair? label) (sym r p) p) label))))))))
 					(define (finish r pa pb)
 						(or (chain r pa (sym r pb)) (refl r)))
@@ -176,32 +176,29 @@
 						(if (= n limit)
 							(bad "step limit exhausted (" limit ") at rule " label
 								(if previous (diagnostic (list " after rule " previous)) ""))
-							(+ n 1)) )
+							(+ n 1)))
 
-					# Visit a subtree once unless a root rewrite replaces it. Child proofs together
-					# form one congruence proof; the trace still records each individual rewrite.
-					# Unchanged subtrees are memoized by identity and relation: term-sexp shares them.
+					# Search makes only a trace. Memoize unchanged subtrees by identity and relation.
 					(define (discover r a b)
 						(define (normalize r e side path n trace memo)
 							(if (get (get memo r empty) e #f)
-								(values e #f n trace memo)
-								(lets ((c (congruence r e))
-										(x p n trace memo
+								(values e n trace memo)
+								(lets ((before trace)
+										(c (congruence r e))
+										(x n trace memo
 											(if c
-												(let children ((rs (cdddr c)) (es (cdr e)) (i 1) (out '()) (ps '())
+												(let children ((rs (cdddr c)) (es (cdr e)) (i 1) (out '())
 														(n n) (trace trace) (memo memo))
 													(if (null? rs)
-														(let ((p (lift c (reverse ps))))
-															(values (if p (cons (car e) (reverse out)) e) p n trace memo))
-														(lets ((x p n trace memo (normalize (car rs) (car es) side (cons i path) n trace memo)))
-															(children (cdr rs) (cdr es) (+ i 1) (cons x out) (cons p ps) n trace memo))))
-												(values e #f n trace memo)))
-										(hit (any (lambda (entry) (rewrite r x entry)) rules)))
+														(values (if (eq? before trace) e (cons (car e) (reverse out))) n trace memo)
+														(lets ((x n trace memo (normalize (car rs) (car es) side (cons i path) n trace memo)))
+															(children (cdr rs) (cdr es) (+ i 1) (cons x out) n trace memo))))
+												(values e n trace memo)))
+										(hit (any (lambda (entry) (rewrite r x entry #f)) rules)))
 									(if hit
-										(lets ((n (spend n (caddr hit) (and (pair? trace) (caddr (car trace))))) (entry (list side (reverse path) (caddr hit)))
-												(y q n trace memo (normalize r (car hit) side path n (cons entry trace) memo)))
-											(values y (chain r (chain r p (cadr hit)) q) n trace memo))
-										(values x p n trace (if p memo (put memo r (put (get memo r empty) e #t))))))))
+										(lets ((label (caddr hit)) (n (spend n label (and (pair? trace) (caddr (car trace))))))
+											(normalize r (car hit) side path n (cons (list side (reverse path) label) trace) memo))
+										(values x n trace (if (eq? before trace) (put memo r (put (get memo r empty) e #t)) memo))))))
 						# Ignore opaque subtrees that disappeared or agree on both sides.
 						(define (blocked r a b)
 							(and (not (equal? a b))
@@ -213,20 +210,20 @@
 											(any (lambda (arg) (blocked (car arg) (cadr arg) (cddr arg)))
 												(zip cons (cdddr ca) (zip cons (cdr a) (cdr b)))))
 										(else #f)))))
-						(lets ((a pa n trace memo (normalize r a 'left '() 0 '() empty))
-								(b pb n trace memo (normalize r b 'right '() n trace memo)))
+						(lets ((a n trace memo (normalize r a 'left '() 0 '() empty))
+								(b n trace memo (normalize r b 'right '() n trace memo)))
 							(if (not (equal? a b))
 								(let ((opaque (blocked r a b)))
 									(bad "unequal normal forms: " a " and " b
 										(if opaque (msg "; missing congruence for " (car opaque) " / " (cadr opaque)) ""))))
-							(cons (finish r pa pb) (and (pair? trace) (reverse trace)))))
+							(reverse trace)))
 
 					# Replay follows only the listed side/path/rule; discovery ordering is not a
 					# validity condition. At a parent, all unchanged siblings have reflexivity proofs.
-					(define (replay r a b)
+					(define (replay r a b cert)
 						(define (at r e path entry)
 							(if (null? path)
-								(or (rewrite r e entry) (bad "certificate rewrite does not match or change the term: " (car entry)))
+								(or (rewrite r e entry #t) (bad "certificate rewrite does not match or change the term: " (car entry)))
 								(let ((c (congruence r e)) (i (car path)))
 									(if (not (and (application? e) (<= i (length (cdr e))))) (bad "certificate path is out of range"))
 									(if (not c) (bad "certificate path has missing congruence for " r " / " (car e)))
@@ -250,7 +247,10 @@
 												(loop (cdr xs) n (car step) b (chain r pa (cadr step)) pb (caddr x))
 												(loop (cdr xs) n a (car step) pa (chain r pb (cadr step)) (caddr x)))))))))
 					(if (not (relation-statement? goal relations)) (bad "goal has no configured relation"))
-					((if cert replay discover) (car goal) (cadr goal) (caddr goal)))))
+					(lets ((r (car goal)) (a (cadr goal)) (b (caddr goal)))
+						(if cert (replay r a b cert)
+							(let ((trace (discover r a b)))
+								(if (pair? trace) (replay r a b trace) (cons (refl r) #f))))))))
 
 		# Use (generate F CHECK) before (tactic F NAME RUN). The validation result is either a
 		# message for the generator or the compiled rules; runtime recomputes it from its pure ctx.
