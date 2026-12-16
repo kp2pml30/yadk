@@ -38,6 +38,7 @@ that is run unchecked.
       bind-toplevel
       loaded-libraries    # env → ((name . env) ...)
       export-keys         # env symbol → ((exported-value . library-key) ...)
+      library-sources     # env → ((key name path hash ((import-set key macros?) ...)) ...)
       with-image-libraries # env ((name . env) ...) → env, with those libraries of the image loaded
       *owl-kernel*)
 
@@ -86,11 +87,12 @@ that is run unchecked.
       # The loader's state is kept in an env under a key no program can name, as it could a symbol,
       # and left out of *toplevel*, so a library's value cannot depend on what else is loaded. It is
       # - the loaded libraries, ((name . env | 'loading) ...)
-      # - their cache entries, ((name . #(key (table ...) env)) ...): of a library of the image, key
-      #   'image and no tables, else of one loaded by the cache, its key, the extern tables of the
-      #   libraries its import sets name and of theirs, but the image's, each after its own, and
-      #   then its own table; an entry holds only while env is the one loaded under name, as a
-      #   program can define a library again
+      # - their cache entries, ((name . #(key (table ...) env source)) ...): of a library of the image,
+      #   key 'image, no tables and source #false, else of one loaded by the cache, its key, the
+      #   extern tables of the libraries its import sets name and of theirs, but the image's, each
+      #   after its own, then its own table, and source (PATH BYTES-HASH (IMPORT-SET NAME . ENTRY)
+      #   ...), ENTRY that of the library NAME the import set names; an entry holds only while env
+      #   is the one loaded under name, as a program can define a library again
       # - the extern table of the kernel and the image's libraries, made when first needed, 'none
       #   when it cannot be, else #false
       # - while a library is compiled to be cached, (resolved . defined), the names of the
@@ -119,12 +121,17 @@ that is run unchecked.
 
       (define (with-image-libraries env libs)
          (env-set env state-key
-            (tuple libs (map (λ (lib) (cons (car lib) (tuple 'image #n (cdr lib)))) libs) #false #false)))
+            (tuple libs (map (λ (lib) (cons (car lib) (tuple 'image #n (cdr lib) #false))) libs) #false #false)))
 
       # → library name's cache entry, if it holds
       (define (cache-entry env name)
          (let ((entry (alget (cache-entries env) name #f)))
             (and entry (eq? (ref entry 3) (alget (loaded-libraries env) name #f)) entry)))
+
+      # the key of library name of entry, as programs get it
+      (define (entry-key name entry)
+         (let ((key (ref entry 1)))
+            (if (eq? key 'image) (cons (image-hash) name) key)))
 
       (define (export-keys env binding)
          (let ((missing (list 'missing)))
@@ -132,10 +139,27 @@ that is run unchecked.
                      (lets ((v (env-get (cdr lib) binding missing))
                             (entry (and (not (eq? v missing)) (cache-entry env (car lib)))))
                         (if entry
-                            (let ((key (ref entry 1)))
-                               (cons (cons v (if (eq? key 'image) (cons (image-hash) (car lib)) key)) out))
+                            (cons (cons v (entry-key (car lib) entry)) out)
                             out)))
                #n (loaded-libraries env))))
+
+      (define (macro? value)
+         (eq? (ref value 1) 'macro))
+
+      # the libraries loaded by the cache, with the files they were loaded from; macros? is whether a
+      # library not of the image exports a macro
+      (define (library-sources env)
+         (define (import iset+lib)
+            (let ((entry (cddr iset+lib)))
+               (list (car iset+lib) (entry-key (cadr iset+lib) entry)
+                  (and (ref entry 4) (env-fold (λ (found name value) (or found (macro? value))) #false (ref entry 3))))))
+         (fold
+            (λ (out lib)
+               (lets ((entry (cache-entry env (car lib))) (source (and entry (ref entry 4))))
+                  (if source
+                     (cons (list (ref entry 1) (car lib) (car source) (cadr source) (map import (cddr source))) out)
+                     out)))
+            #n (loaded-libraries env)))
 
       # load-exps is defined last, so it is carried along with the settings
       (define (make-loader kernel features root cache)
@@ -444,10 +468,10 @@ that is run unchecked.
                   #n entries))))
 
       # env with library name's cache entry, unless no table of lib can be made on tables
-      (define (entered env name key lib tables)
+      (define (entered env name key lib tables source)
          (let ((table (fasl-table lib tables #false)))
             (if table
-               (state-set env 2 (cons (cons name (tuple key (append (cdr tables) (list table)) lib)) (cache-entries env)))
+               (state-set env 2 (cons (cons name (tuple key (append (cdr tables) (list table)) lib source)) (cache-entries env)))
                env)))
 
       # → 'ok env | 'error reason: library name from the cache, else compiled, cached when its
@@ -466,6 +490,7 @@ that is run unchecked.
                          (source (λ () (or exps (bytes->sexps path bytes)))))
                      (if image
                         (lets ((tables (tables-of image entries))
+                               (from (ilist path (blake3 bytes) (zip cons sets (zip cons deps entries))))
                                (key (cache-key "library" bytes (ref image 1)
                                        (zip (λ (dep entry) (cons dep (ref entry 1))) deps entries)))
                                (path (cache-path ld "library" key))
@@ -480,11 +505,11 @@ that is run unchecked.
                                        (if (and lib (equal? (cdr seen) (list name)) (every (λ (dep) (member dep deps)) (car seen)))
                                           (let ((blob (fasl-encode-with lib tables)))
                                              (if blob (write-file-atomic path blob))
-                                             (values 'ok (if blob (entered env name key lib tables) env)))
+                                             (values 'ok (if blob (entered env name key lib tables from) env)))
                                           (values 'ok env))))
                                  ((fail why)
                                     (values 'error why)))
-                              (values 'ok (entered (with-libraries env (cons (cons name lib) libs)) name key lib tables))))
+                              (values 'ok (entered (with-libraries env (cons (cons name lib) libs)) name key lib tables from))))
                         (load-source ld env (source) load))))
                ((fail why)
                   (values 'error (list "Library" name "failed:" why))))))
