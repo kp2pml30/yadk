@@ -60,6 +60,39 @@ A theorem's proof is a quoted refine term, or a flat list of steps and the term 
 - A tactic that searches finds a certificate, which the source has after `:cert`, so that a build checks and does not search. A certificate that is missing or stale fails the build with a message to run `ya-elab fix`, which is not there yet. Until then: when it is missing, the error ends with `:cert C`, to be copied to the end of the `(by ...)`; one longer than 400 characters is printed only with `ya-prove ... --errors sexp`, as the error's `cert`. When it is stale, take `:cert C` out and build again for the new one
 - `(tactic F NAME PROCEDURE)` names a tactic for its unit and the units importing it. `ya-elab/core/steps.scm` says what a procedure takes and returns, `ya-elab/tests/steps/logic.scm` has 3. An error in the procedure itself ends the build without the theorem's name
 
+#### Simplifying both sides of a relation
+
+Use `(by simplify ...)` to close an equality or biconditional by rewriting both sides to the same term. Each unit chooses which relations, congruences and rules its tactic uses. For example:
+
+```scheme
+(define-library (example)
+	(import (owl toplevel) (core file)
+		(only (core simplify) make-simplify)
+		(prefix (only (R0.2b library logic) F) logic:))
+	(export F)
+	(begin
+		(define F (unit "example"))
+		(import-unit F logic:F)
+		(define-values (check-simplify run-simplify)
+			(make-simplify
+				'((wb Lbiid bicom bitr) (weq eqid eqcomi eqtr))
+				'((wb wn noteqi wb) (wb wa aneq wb wb) (wb weq eqeq weq weq))
+				'(anidm oridm (rev notnot))
+				32))
+		(generate F check-simplify)
+		(tactic F simplify run-simplify)
+		(theorem F simplify_example ((a wff)) #"~ (a /\ a) <-> ~ (a \/ a)"
+			(proof (by simplify :cert ((left (1) anidm) (right (1) oridm)))))))
+```
+
+Each relation entry names its head, reflexivity, symmetry and transitivity proofs. Each congruence entry names the output relation, term head, proof and one relation per argument. For example, `noteqi` lifts `wb` through `wn`, and `eqeq` lifts two `weq` proofs to a `wb` proof. The imported logic's `extra-args` option lets the tactic apply helpers such as `bitr` whose premises are written as implications. `(generate F check-simplify)` checks the configuration against the declarations in scope there even if no theorem calls the tactic; the check returns `'()` on success or an error string.
+
+The rule list is ordinary Scheme data: use `append` to extend it. Rules are unconditional first-order rewrites inferred from the named statements, with every binder determined by the left side after orientation. A name uses its stated direction; `(rev NAME)` reverses it. Tactic arguments can also name hypotheses or earlier steps, as in `(by simplify h (rev k) ...)`; these literal rules follow the configured rules in argument order.
+
+To discover a certificate, omit `:cert`. Search normalizes the left side, then the right, bottom-up and left-to-right, descending only through registered congruences. At each node it takes the first rule that changes the term and normalizes the replacement again. The two sides share the rewrite limit (`32` here). If successful search rewrites anything, `error[uncertified]` suggests the certificate to put in the proof; no certificate is needed when there are no rewrites.
+
+Each certificate entry names the side, the one-based argument path (`()` is the root), and the exact oriented rule name. In the example both rewrites are at the first argument of `~`. Replay applies just those steps and checks that the resulting sides are equal, without searching or requiring the current rule priorities. A failed replay reports a stale certificate. The tactic builds an ordinary proof; `mm0-c` is unchanged. See [the simplify tests](ya-elab/tests/simplify/) for more examples.
+
 ### Specification
 
 Render the specification to HTML, 1 page per document:
