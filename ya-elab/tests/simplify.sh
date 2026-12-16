@@ -92,7 +92,7 @@ done
 # oreqi is a real congruence for disjunction, but does not justify lifting through wn.
 sed 's/(wb wn noteqi wb)/(wb wn oreqi wb)/' "$s/unused.scm" >"$tree/t/setup.scm"
 reject congruence
-error syntax generate 'congruence'
+error syntax generate 'simplify: wrong signature for proof combinator oreqi'
 
 sed 's/(generate F check-simplify)/(generate F (lambda (env param) 42))/' "$s/unused.scm" >"$tree/t/setup.scm"
 reject generator
