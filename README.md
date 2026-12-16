@@ -25,13 +25,21 @@ nix build .#ya-prove -o .local/prove
 .local/prove/bin/ya-prove work/R1.1.1/model.scm work/R1.1.1/model.mm0 --allow ya-elab/hello/primitives.allow
 ```
 
-`ya-prove` takes a proof program or a `work/` unit exporting `F`. It joins the independent `.mm0` with its imports, checks the converted proof with `mm0-c`, and optionally checks the primitives against `--allow`. New result-cache entries are published only after all checks pass. Set `YA_ELAB_CACHE` to override `${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab`. `YA_MMB=ours` converts the MMU with ya-elab's own MMB writer (`ya-elab/mmu-mmb.scm`) instead of `mm0-rs compile`, in `ya-prove` and in the `--test` gates
+`ya-prove` takes a proof program or a `work/` unit exporting `F`. It joins the independent `.mm0` with its imports, checks the proof, written as MMB, with `mm0-c`, and optionally checks the primitives against `--allow`. New result-cache entries are published only after all checks pass. Set `YA_ELAB_CACHE` to override `${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab`
+
+`YA_MMB` says how the MMB is made, in `ya-prove` and in the gates (`ya-elab/proof-gate.sh`):
+
+- `direct`, the default: ya-elab writes it from the proofs in memory
+- `ours`: ya-elab writes MMU, which its own converter (`ya-elab/mmu-mmb.scm`) reads
+- `mm0-rs`: ya-elab writes MMU, which `mm0-rs compile` reads
+
+All 3 give the same bytes but for the index, so the pins of the gates are of the MMB without it
 
 In the YADK checkout, both modes read the working copies of **tracked proof libraries**. Add new `.scm` files to the Git index before importing them; uncommitted edits to tracked files need no staging. Standalone `ya-prove` trees need not be Git repositories. For speed, the default reads model/data imports in place; the corpus regression gate instead snapshots tracked `work/` data for reproducibility. An untracked model dependency is therefore not evidence the regression gate will pass
 
 By default each gate checks the selected proof against **the `.mm0` currently in the tree**, including the primitive allowlist. For example, `ya-elab/corpus/check.sh R2.2-zf.1b` does not detect an intentional weakening of the model if the proof still satisfies it
 
-Run `ya-elab/r111/check.sh --test`, `ya-elab/hello/check.sh --test`, and `ya-elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMU pins (`r111/verdict.sha256`, hello pins, `corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and R1.1.1's `audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
+Run `ya-elab/r111/check.sh --test`, `ya-elab/hello/check.sh --test`, and `ya-elab/corpus/check.sh --test` for the full regression gates. Only `--test` checks the verdict and MMB pins (`r111/verdict.sha256`, hello pins, `corpus/TASK.sha256`), expected counts (`expect.txt` and `TASK.expect`), and R1.1.1's `audit.py`. It also runs the applicable reference-store, transpiler, MM1 statement, explicit/frozen proof, ELF byte/execution and negative controls, including cache tampering and per-task proof and model mutations
 
 Render the specification to HTML, 1 page per document:
 
