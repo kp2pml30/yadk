@@ -25,7 +25,8 @@
 #   YA_MMB and as a run with no cache made them, so a run on the cache gives the same bytes; a
 #   second run on the cache too; the .mm0's primitives those of hello/primitives.allow; mm0-c
 #   (exit 0) accepts our MMB, and the converter (exit 0) our MMU when there is one
-# - the run's cache entries published once these checks pass
+# - ya-elab writes the run's cache entries before these checks; a verdict never rests on them, as the
+#   MMB of every run is judged
 # - negative controls: the last theorem of the last file with 2 theorems (of the closure, or the
 #   headline first) proved by the proof of the theorem before it, rejected by ya-elab; the last
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
