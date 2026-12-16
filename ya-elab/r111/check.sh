@@ -137,6 +137,7 @@ echo "$summary" | sed 's/; [0-9]* unification steps$//' >"$s/expect.txt"
 diff -u $r/expect.txt "$s/expect.txt" >&2 || fail "counts differ from $r/expect.txt"
 echo "counts: as $r/expect.txt"
 
+lap
 # Negative controls. A source proof broken by hand: sumSafe's hypothesis replaced
 bad=$s/bad-source
 tree "$bad"
@@ -147,6 +148,7 @@ elaborate "$bad" bad || code=$?
 [[ $code == 1 && ! -e $bad/bad.$out_format ]] && grep -q 'error\[[a-z]*\] in word_sumSafe' "$bad/bad.out" ||
 	fail "bad-source: $code" "$(tail -3 "$bad/bad.out")"
 echo "negative source proof: ya-elab rejects word_sumSafe: $(grep -o 'error\[[a-z]*\] in word_sumSafe[^;]*' "$bad/bad.out" | head -1 | cut -c1-120)"
+lap source "$bad/bad.out"
 # a frozen MMU proof written by hand, broken: word_sumSafe's proof applies sumNonvac. ya-elab passes
 # a frozen proof on to MMU as it is; the converter rejects it even though the unit is cached
 bad=$s/bad-frozen-proof
@@ -171,11 +173,13 @@ out_format=mmb elaborate "$bad" direct || code=$?
 	grep -Fq 'direct.mmb not written: word_sumSafe: not a proof: (sumNonvac' "$bad/direct.out" ||
 	fail "bad-frozen-proof: ya-elab --out direct.mmb: exit $code" "$(tail -3 "$bad/direct.out")"
 echo "negative frozen proof: ya-elab writes no MMB of it"
+lap "frozen proof" "$bad/bad.out"
 # a statement changed: R1.1.1's false Boolean law (audit.py) against our MMB
 code=0
 "$c" "$s/main/main.mmb" <"$s/build/false-bool.mm0" >"$s/false-bool.log" 2>&1 || code=$?
 ((code == 255)) || fail "false Boolean law: mm0-c exit $code, not 255"
 echo "negative statement: R1.1.1's false Boolean law against our MMB: mm0-c exit 255"
+lap "negative statement"
 
 # The result cache, on a copy holding a run's entries: an entry not matching its sum is made again,
 # the same output, whether it is cut, a proof in it changed or, in MMU, only a space
@@ -212,9 +216,12 @@ if [[ -n $CACHE ]]; then
 		((code == 0)) && grep -Fxq 'cache: 64 hits, 1 misses' "$bad/bad.out" && cmp -s "$bad/bad.$format" "$good.$format" ||
 			fail "cache-$format-$kind: altered entry did not rebuild to the same, accepted ${format^^}"
 		echo "cache control: $kind blob rebuilt, same ${format^^}"
+		lap "altered entry" "$bad/bad.out"
 	done
 fi
 
 grep -v '^Command exited' "$s/times" | sed 's/^/time: /'
+laps controls
+laps_total
 echo "time: $((SECONDS - start)) s"
 echo OK

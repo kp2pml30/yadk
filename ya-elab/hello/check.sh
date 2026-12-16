@@ -167,6 +167,7 @@ for x in "hello cp_helloCompile $hello_ast 68656c6c6f20776f726c640a 0" "two-writ
 	echo "$thm: $(stat -c %s "$s/$name") octets, read back from the joined .mm0 and from our MMU, = $out0/$name; it prints $hex and exits $status"
 done
 
+lap
 # Negative controls. A mutated generator: ya-elab rejects it; --negative-control still writes its
 # output, failed theorems with the honest proofs, for mm0-rs and mm0-c to judge
 for m in octet table swap; do
@@ -191,6 +192,7 @@ for m in octet table swap; do
 		[[ $code == 2 && $judge_status == 1 ]] && grep -Fq -- "$expected" "$log" || fail "mutation $m: expected converter rejection: $expected (judge $code)" "$(tail -5 "$log")"
 	fi
 	echo "mutation $m: rejected: $expected"
+	lap "negative proof" "$s/neg-$m.out"
 done
 
 # M-hello.1's controls on the joined .mm0, judged by mm0-c with our accepted MMB (alter.py, controls.json)
@@ -208,6 +210,7 @@ for f in "$s"/negative/*.mm0; do
 	echo "control $(basename "$f" .mm0): rejected by mm0-c (exit 255)"
 done
 
+lap "negative statement"
 # The byte gate: the checked endpoint against a stale or altered file, or another AST
 gate() { "$lisp" ya-elab/hello-extract.scm "$1" "$2" "$3" "$s/gate.bin" >/dev/null 2>&1 && cmp -s "$s/gate.bin" "$4"; }
 expect_fail() {
@@ -225,6 +228,7 @@ expect_fail 'the endpoint for another AST' gate "$s/joined.mm0" cp_helloCompile 
 expect_fail 'altered cp_helloElf payload' gate "$s/negative/payload-hello.mm0" cp_helloCompile "$hello_ast" "$out0/hello"
 expect_fail 'stale endpoint: cp_helloCompile naming cp_twoElf' gate "$s/negative/stale-endpoint.mm0" cp_helloCompile "$hello_ast" "$out0/hello"
 
+lap "byte gate"
 # Sizes and times of the checkers; the count against the expectation
 timed "ours: mm0-c" "$c" "$s/images.mmb" <"$s/joined.mm0"
 echo "sizes: our MMU $(stat -c %s "$s/images.mmu") B, our MMB $(stat -c %s "$s/images.mmb") B"
@@ -232,5 +236,7 @@ echo "$summary" | sed 's/; [0-9]* unification steps$//' >"$s/expect.txt"
 diff -u ya-elab/hello/expect.txt "$s/expect.txt" >&2 || fail "counts differ from ya-elab/hello/expect.txt"
 echo "counts: as ya-elab/hello/expect.txt"
 cat "$s/times"
+laps controls
+laps_total
 echo "time: $((SECONDS - start)) s"
 echo OK

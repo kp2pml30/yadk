@@ -108,6 +108,34 @@ compare_stripped_mmb() (
 		step comparison cmp "$compared" "$dir/reference.mmb"
 )
 
+# The times of negative controls by kind, for `time:` lines. lap starts the clock; lap KIND [LOG]
+# adds the time since the last lap to KIND, and the units LOG, a run of ya-elab, did not have in the
+# cache; laps LABEL prints the kinds since the last laps on a line, and adds them to laps_total
+declare -A lap_us=() lap_made=()
+lap_kinds=() lap_total=0
+lap() {
+	local now=${EPOCHREALTIME/[.,]/} made
+	if (($#)); then
+		[[ -n ${lap_us[$1]:-} ]] || lap_kinds+=("$1")
+		lap_us[$1]=$((${lap_us[$1]:-0} + now - lap_at))
+		if [[ -n ${2:-} ]] && made=$(grep -oP '^cache: \d+ hits, \K\d+' "$2"); then
+			lap_made[$1]=$((${lap_made[$1]:-0} + made))
+		fi
+	fi
+	lap_at=$now
+}
+seconds() { printf '%d.%02d s' $(($1 / 1000000)) $(($1 % 1000000 / 10000)); }
+laps() {
+	local kind line=
+	for kind in "${lap_kinds[@]}"; do
+		line+="${line:+, }$kind $(seconds "${lap_us[$kind]}")${lap_made[$kind]:+ (${lap_made[$kind]} units made)}"
+		lap_total=$((lap_total + lap_us[$kind]))
+	done
+	echo "time: $1: ${line:-none}"
+	lap_us=() lap_made=() lap_kinds=()
+}
+laps_total() { echo "time: controls: $(seconds "$lap_total")"; }
+
 proof_command() {
 	local out
 	out=$(nix build --no-link --print-out-paths .#ya-prove) || return

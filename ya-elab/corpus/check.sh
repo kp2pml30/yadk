@@ -327,6 +327,7 @@ for t in "${tasks[@]}"; do
 		echo "$t: --switch $switch: $(tail -1 "$o/compare.txt")"
 	fi
 	# the files the joined .mm0's defs name (TASK.controls runs), run
+	lap
 	: >"$o/runs"
 	if [[ $mode == committed && -e $d/$t.controls ]]; then
 		while read -r cd cs; do
@@ -342,6 +343,7 @@ for t in "${tasks[@]}"; do
 			echo "run $cd: $(stat -c %s "$x") octets, exit $cs, no output" >>"$o/runs"
 		done < <(python3 -I -B $d/controls.py runs "$d/$t.controls" || echo "! controls.py")
 	fi
+	lap runs
 	# the counts, those of a run with no cache, and the runs
 	{
 		[[ $mode == committed ]] || cat "$o/report.txt"
@@ -353,6 +355,7 @@ for t in "${tasks[@]}"; do
 	[[ -z $update ]] || cp "$o/expect" "$d/$t.expect"
 	diff -u "$d/$t.expect" "$o/expect" >&2 || fail "$t: counts differ from $d/$t.expect"
 	# negative: the last theorem of a file proved by the theorem before it
+	lap
 	bad=$o.bad
 	name=
 	for scm in "${cands[@]}"; do
@@ -366,11 +369,13 @@ for t in "${tasks[@]}"; do
 	"$lisp" "$bad/top.scm" check "${opts[@]}" >"$bad/elab.out" 2>&1 || code=$?
 	[[ $code == 1 ]] && grep -q "error\[\(unify\|sort\|dv\|goals\|unsolved\|arity\|unknown\|unknown-name\|replay\|fuel\|occurs\)\] in $name" "$bad/elab.out" ||
 		fail "$t: negative proof: exit $code, $name not rejected" "$(tail -3 "$bad/elab.out")"
+	lap "negative proof" "$bad/elab.out"
 	# negative: the last theorem of the joined .mm0 stated as the one before it
 	python3 -I -B $d/break.py statement "$o/joined.mm0" "$o/bad.mm0" || fail "$t: negative statement: not 2 theorems of 2 statements in the joined .mm0"
 	code=0
 	"$c" "$o/out.mmb" <"$o/bad.mm0" >"$o/bad.log" 2>&1 || code=$?
 	((code == 255)) || fail "$t: negative statement: mm0-c exit $code, not 255"
+	lap "negative statement"
 	# the task's mutation controls (controls.py): spec edits rejected by mm0-c, source edits by ya-elab
 	controls=
 	if [[ -e $d/$t.controls ]]; then
@@ -384,6 +389,7 @@ for t in "${tasks[@]}"; do
 			((code == 255)) || fail "$t: spec control $cn: mm0-c exit $code, not 255"
 			n=$((n + 1))
 		done < <(python3 -I -B $d/controls.py spec "$d/$t.controls" "$o/joined.mm0" "$o/spec" || echo "! controls.py")
+		lap spec
 		m=0
 		while read -r cn cu cc; do
 			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
@@ -394,6 +400,7 @@ for t in "${tasks[@]}"; do
 			[[ $code == 1 ]] && grep -E "error\[[a-z-]*\] in $cc( |:)" "$ct/elab.out" | grep -qv 'error\[statement\]' ||
 				fail "$t: source control $cn: exit $code, $cc not rejected" "$(grep -m3 error "$ct/elab.out")"
 			m=$((m + 1))
+			lap source "$ct/elab.out"
 		done < <(python3 -I -B $d/controls.py source "$d/$t.controls" || echo "! controls.py")
 		controls=", $n spec controls rejected by mm0-c, $m source controls by ya-elab"
 		[[ ! -s $o/runs ]] || controls+="; $(paste -sd ';' "$o/runs" | sed 's/;/; /g')"
@@ -406,6 +413,7 @@ for t in "${tasks[@]}"; do
 			python3 -I -B "$script" "$o/out.mmb" >"$o/audit.log" 2>"$o/audit.err" || code=$?
 			((code == 0)) && grep -qF -- "${audit[1]}" "$o/audit.log" ||
 				fail "$t: audit ${audit[0]}: exit $code on our MMB, no '${audit[1]}' on its stdout" "$(tail -3 "$o/audit.err")"
+			lap audit
 			for line in "${audit[@]:2}"; do
 				read -r cn cu cc <<<"$line"
 				edited "$cn" "$cu"
@@ -417,9 +425,11 @@ for t in "${tasks[@]}"; do
 				python3 -I -B "$script" "$ct/out.mmb" >"$ct/audit.out" 2>"$ct/audit.err" || code=$?
 				[[ $code == 1 ]] && grep -qF -- "$cc" "$ct/audit.err" ||
 					fail "$t: leak $cn: audit exit $code, no '$cc' on its stderr" "$(tail -3 "$ct/audit.err")"
+				lap leak "$ct/elab.out"
 			done
 			controls+=", $((${#audit[@]} - 2)) leak controls rejected by ${audit[0]}, which accepts our MMB"
 		fi
+		lap audit
 		base=$(python3 -I -B $d/controls.py keeps-base "$d/$t.controls") || fail "$t: $d/$t.controls unreadable"
 		if [[ -n $base ]]; then
 			"$lisp" ya-elab/mm0-join.scm "$w/$base" "$o/keeps.mm0" || fail "$t: the .mm0 join of $base failed"
@@ -427,11 +437,14 @@ for t in "${tasks[@]}"; do
 			controls+=", $kept"
 		fi
 	fi
+	[[ ! -e $d/$t.controls ]] || lap keeps
 	printf '%s: OK, %s; %s; %s; %s\n' "$t" "$mode" \
 		"$(grep -oE '[0-9]+ theorems elaborated|[0-9]+ theorems from the cache' "$o/elab.out" | paste -sd, | sed 's/,/, /')" \
 		"$(grep '^cache:' "$o/elab.out" || echo 'no cache')" \
 		"$(awk '{ sub("mm0-rs", "mm0-rs compile", $1); printf "%s%s %s s", n++ ? ", " : "", $1, $2 }' "$s/T.time")"
 	echo "$t: negative proof $name rejected by ya-elab ($(grep -o "error\[[a-z-]*\] in $name" "$bad/elab.out" | grep -v -m1 statement)), negative statement rejected by mm0-c (exit 255)$controls"
+	laps "$t controls"
 done
+[[ -z $test_mode ]] || laps_total
 echo "time: $((SECONDS - start)) s"
 echo OK
