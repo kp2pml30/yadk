@@ -149,6 +149,8 @@
 							# Refine resolves hypotheses before theorems, even for an explicit (! ...).
 							(define (unshadowed name)
 								(if (assq name hyps) (bad "local fact shadows configured proof " name)))
+							# The logic library's extra-args hook applies curried proofs via ax_mp.
+							(if (assq 'ax_mp hyps) (bad "local fact shadows ax_mp used by refine-extra-args"))
 							(for-each (lambda (r) (for-each unshadowed (cdr r))) relations)
 							(for-each (lambda (c) (unshadowed (caddr c))) congruences)
 							(for-each (lambda (r) (unshadowed (list-ref r 5))) configured)
