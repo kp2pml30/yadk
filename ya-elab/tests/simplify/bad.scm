@@ -8,6 +8,10 @@
 			(proof (by simplify)))
 		(theorem F discover_rev ((a b c set) (h #"a =s b") (k #"b =s c")) #"c =s a"
 			(proof (by simplify h (rev k))))
+		(theorem F order_h ((a b set) (h #"a =s b") (k #"a =s b")) #"a =s b"
+			(proof (by simplify h k)))
+		(theorem F order_k ((a b set) (h #"a =s b") (k #"a =s b")) #"a =s b"
+			(proof (by simplify k h)))
 		(theorem F malformed ((a wff)) #"a /\ a <-> a"
 			(proof (by simplify :cert ((left (0) anidm)))))
 		(theorem F disabled ((a wff)) #"~~a <-> a"

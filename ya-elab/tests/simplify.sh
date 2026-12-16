@@ -57,6 +57,8 @@ cp "$fixtures/bad.scm" "$tree/t/consumer.scm"
 reject proofs
 error uncertified discovery '(cert ((left (1) anidm) (left (2) anidm) (left () anidm) (right () oridm)))'
 error uncertified discover_rev '(cert ((left () (rev k)) (right () h)))'
+error uncertified order_h '(cert ((left () h)))'
+error uncertified order_k '(cert ((left () k)))'
 error stale malformed 'malformed certificate'
 error stale disabled 'certificate rule is not enabled'
 error stale mismatch 'certificate rewrite does not match or change the term'
@@ -87,6 +89,11 @@ for rule in does_not_exist noteqi df_tru; do
 	*) error syntax generate 'rewrite binder is not determined by the left side' ;;
 	esac
 done
+# oreqi is a real congruence for disjunction, but does not justify lifting through wn.
+sed 's/(wb wn noteqi wb)/(wb wn oreqi wb)/' "$s/unused.scm" >"$tree/t/setup.scm"
+reject congruence
+error syntax generate 'congruence'
+
 sed 's/(generate F check-simplify)/(generate F (lambda (env param) 42))/' "$s/unused.scm" >"$tree/t/setup.scm"
 reject generator
 error syntax generate 'a generator returns ((VIS DECL PROOF) ...), not 42'
