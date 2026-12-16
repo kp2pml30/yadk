@@ -1,7 +1,7 @@
 # First-order rewriting for the named tactics of (core steps). Search and certificate
 # replay make ordinary refine terms; neither adds facts to the environment.
 (define-library (core simplify)
-	(import (owl toplevel) (mm0 env) (only (core text) msg))
+	(import (owl toplevel) (mm0 env) (only (core text) msg) (only (core error) elide))
 	(export make-simplify)
 	(begin
 		(define (tuple? n x) (and (list? x) (= n (length x))))
@@ -10,6 +10,8 @@
 		(define (oriented-name x)
 			(cond ((symbol? x) x) ((and (tuple? 2 x) (eq? (car x) 'rev) (symbol? (cadr x))) (cadr x)) (else #f)))
 		(define (index? x) (and (integer? x) (> x 0)))
+		(define (diagnostic parts)
+			(apply msg (map (lambda (x) (if (pair? x) (elide 'term x) x)) parts)))
 
 		# All pattern leaves are variables; application heads are not. Returns a substitution
 		# (the empty one is ()) or #false, requiring syntactic equality for repeated leaves.
@@ -60,7 +62,7 @@
 		(define (check-config env relations congruences rules limit)
 			(call/cc
 				(λ (stop)
-					(define (bad . parts) (stop (apply msg (cons "simplify: " parts))))
+					(define (bad . parts) (stop (diagnostic (cons "simplify: " parts))))
 					(define (combinator name premises conclusion)
 						(let ((thm (env-thm env name)))
 							(cond
@@ -121,13 +123,14 @@
 										(lets ((r (rule label stmt names name)) (lhs (caddr r))
 												(missing (find (λ (b) (not (mentions? lhs b))) names)))
 											(if missing (bad "rewrite binder is not determined by the left side: " label " / " missing))
+											(if (symbol? lhs) (bad "rewrite theorem has a bare variable on the left side: " label))
 											r)))))
 						rules))))
 
 		(define (run relations congruences configured limit goal ctx args cert)
 			(call/cc
 				(lambda (stop)
-					(define (bad . parts) (stop (cons #f (apply msg parts))))
+					(define (bad . parts) (stop (cons #f (diagnostic parts))))
 					(define (refl r) (cadr (assq r relations)))
 					(define (sym r p) (and p (list (caddr (assq r relations)) p)))
 					(define (chain r p q) (if (and p q) (list (cadddr (assq r relations)) p q) (or p q)))
@@ -166,31 +169,43 @@
 					# form one congruence proof; the trace still records each individual rewrite.
 					# Unchanged subtrees are memoized by identity and relation: term-sexp shares them.
 					(define (discover r a b)
-						(define (normalize r e side path n trace opaque memo)
+						(define (normalize r e side path n trace memo)
 							(if (get (get memo r empty) e #f)
-								(values e #f n trace opaque memo)
+								(values e #f n trace memo)
 								(lets ((c (congruence r e))
-										(x p n trace opaque memo
+										(x p n trace memo
 											(if c
 												(let children ((rs (cdddr c)) (es (cdr e)) (i 1) (out '()) (ps '())
-														(n n) (trace trace) (opaque opaque) (memo memo))
+														(n n) (trace trace) (memo memo))
 													(if (null? rs)
 														(let ((p (lift c (reverse ps))))
-															(values (if p (cons (car e) (reverse out)) e) p n trace opaque memo))
-														(lets ((x p n trace opaque memo (normalize (car rs) (car es) side (cons i path) n trace opaque memo)))
-															(children (cdr rs) (cdr es) (+ i 1) (cons x out) (cons p ps) n trace opaque memo))))
-												(values e #f n trace (or opaque (and (application? e) (pair? (cdr e)) (list r (car e)))) memo)))
+															(values (if p (cons (car e) (reverse out)) e) p n trace memo))
+														(lets ((x p n trace memo (normalize (car rs) (car es) side (cons i path) n trace memo)))
+															(children (cdr rs) (cdr es) (+ i 1) (cons x out) (cons p ps) n trace memo))))
+												(values e #f n trace memo)))
 										(hit (any (lambda (entry) (rewrite r x entry)) rules)))
 									(if hit
 										(lets ((n (spend n)) (entry (list side (reverse path) (caddr hit)))
-												(y q n trace opaque memo (normalize r (car hit) side path n (cons entry trace) opaque memo)))
-											(values y (chain r (chain r p (cadr hit)) q) n trace opaque memo))
-										(values x p n trace opaque (if p memo (put memo r (put (get memo r empty) e #t))))))))
-						(lets ((a pa n trace opaque memo (normalize r a 'left '() 0 '() #f empty))
-								(b pb n trace opaque memo (normalize r b 'right '() n trace opaque memo)))
+												(y q n trace memo (normalize r (car hit) side path n (cons entry trace) memo)))
+											(values y (chain r (chain r p (cadr hit)) q) n trace memo))
+										(values x p n trace (if p memo (put memo r (put (get memo r empty) e #t))))))))
+						# Ignore opaque subtrees that disappeared or agree on both sides.
+						(define (blocked r a b)
+							(and (not (equal? a b))
+								(lets ((ca (congruence r a)) (cb (congruence r b)))
+									(cond
+										((and (not ca) (application? a) (pair? (cdr a))) (list r (car a)))
+										((and (not cb) (application? b) (pair? (cdr b))) (list r (car b)))
+										((and ca cb (eq? (car a) (car b)))
+											(any (lambda (arg) (blocked (car arg) (cadr arg) (cddr arg)))
+												(zip cons (cdddr ca) (zip cons (cdr a) (cdr b)))))
+										(else #f)))))
+						(lets ((a pa n trace memo (normalize r a 'left '() 0 '() empty))
+								(b pb n trace memo (normalize r b 'right '() n trace memo)))
 							(if (not (equal? a b))
-								(bad "unequal normal forms: " a " and " b
-									(if opaque (msg "; missing congruence for " (car opaque) " / " (cadr opaque)) "")))
+								(let ((opaque (blocked r a b)))
+									(bad "unequal normal forms: " a " and " b
+										(if opaque (msg "; missing congruence for " (car opaque) " / " (cadr opaque)) ""))))
 							(cons (finish r pa pb) (and (pair? trace) (reverse trace)))))
 
 					# Replay follows only the listed side/path/rule; discovery ordering is not a
