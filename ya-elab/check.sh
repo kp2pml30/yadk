@@ -21,4 +21,5 @@ bash ya-elab/tests/corpus.sh "$lisp" "$scratch"
 bash ya-elab/tests/negative.sh "$lisp"
 bash ya-elab/tests/holes.sh "$lisp" "$scratch"
 bash ya-elab/tests/steps.sh "$lisp" "$scratch"
+bash ya-elab/tests/simplify.sh "$lisp" "$scratch"
 echo OK

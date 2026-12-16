@@ -95,9 +95,10 @@
 
 		# a generator's result as declaration items, or a message
 		(define (generated r)
-			(if (not (and (list? r) (all (λ (x) (and (list? x) (= (length x) 3) (pair? (cadr x)) (memq (car (cadr x)) '(def theorem)) (pair? (cdr (cadr x))))) r)))
-				(msg "a generator returns ((VIS DECL PROOF) ...), not " (elide 'term r))
-				(map (λ (x) (list (car (cadr x)) (cadr (cadr x)) (car x) (cadr x) (if (eq? (car (cadr x)) 'theorem) (cons (caddr x) '()) #f))) r)))
+			(if (string? r) r
+				(if (not (and (list? r) (all (λ (x) (and (list? x) (= (length x) 3) (pair? (cadr x)) (memq (car (cadr x)) '(def theorem)) (pair? (cdr (cadr x))))) r)))
+					(msg "a generator returns ((VIS DECL PROOF) ...), not " (elide 'term r))
+					(map (λ (x) (list (car (cadr x)) (cadr (cadr x)) (car x) (cadr x) (if (eq? (car (cadr x)) 'theorem) (cons (caddr x) '()) #f))) r))))
 
 		(define (decl-error run kind name message . fields)
 			(let ((unit (and (symbol? name) (get (opt run 'origin) name #f))))
