@@ -1304,6 +1304,8 @@
 				(define (bad? o) (or (error? o) (error? (cadr o))))
 				# an output not written leaves no older file at its path (E8.6 review 7)
 				(define (refuse path . parts) (delete-file fs path) (say sys (msg* parts)))
+				# nor one written in part
+				(define (unwritten what path) (refuse path what ": cannot write " path))
 				(define (out-error o) (if (error? o) o (cadr o)))
 				(lets ((mm0-errors proved
 							(cond
@@ -1315,11 +1317,15 @@
 						(done (filter (λ (o) (not (bad? o))) outs)))
 					(for-each (λ (e) (print-error sys run e)) errors)
 					# a later theorem may use a failed one, so a partial file would be wrong
-					(if (opt run 'emit)
-						(if (null? errors)
-							(write-file-string fs (opt run 'emit)
-								(string-concatenate (map (λ (o) (string-append (mmu-line (list-ref o 4) (if (list-ref o 3) 'pub 'local) (cadr o)) "\n")) done)))
-							(refuse (opt run 'emit) "emit: " (opt run 'emit) " not written, " (length errors) " errors")))
+					(define emitted
+						(let ((path (opt run 'emit)))
+							(cond
+								((not path) #t)
+								((pair? errors) (refuse path "emit: " path " not written, " (length errors) " errors") #f)
+								((write-file-string fs path
+										(string-concatenate (map (λ (o) (string-append (mmu-line (list-ref o 4) (if (list-ref o 3) 'pub 'local) (cadr o)) "\n")) done)))
+									#t)
+								(else (unwritten "emit" path) #f))))
 					(define written
 						(let ((path (opt run 'out)))
 							(cond
@@ -1339,7 +1345,7 @@
 													((string? r) (refuse path "out: " path " not written: " r) #f)
 													((write-file fs path (car r))
 														(say sys "out: " path ": a negative control, " (length subst) " failed theorems with the proofs of " (opt run 'control)) #f)
-													(else (say sys "out: cannot write " path) #f))))))
+													(else (unwritten "out" path) #f))))))
 								((pair? errors) (refuse path "out: " path " not written, " (length errors) " errors") #f)
 								((opt run 'only) (refuse path "out: " path " not written: --only elaborates 1 theorem") #f)
 								(else
@@ -1350,7 +1356,7 @@
 												(say sys "out: " path ": " (cadr r) " declarations, " (fold + 0 (map bytevector-length (car r))) " bytes, "
 													(caddr r) " shared subproofs")
 												#t)
-											(else (say sys "out: cannot write " path) #f)))))))
+											(else (unwritten "out" path) #f)))))))
 					(say sys (opt run 'file) ": " (length done) " theorems elaborated and replay-checked, " (length errors) " errors"
 						(let ((n (length (filter (λ (e) (and (eq? (cadddr e) 'cached) (eq? (decl-kind (cadr e)) 'theorem))) pubs))))
 							(if (> n 0) (msg ", " n " theorems from the cache") ""))
@@ -1368,7 +1374,7 @@
 										same " of them with the same conversions, " df " differ, " missing " not there")
 									(for-each (λ (x) (say sys "mmu: " (car x) " here " (sexp-text (cadr x)) "\nmmu: " (car x) " there " (sexp-text (caddr x)))) ex)))))
 					(if prof (print-profile sys run prof t1 t2 (clock-of run)))
-					(if (and (null? errors) written) 0 1))))
+					(if (and (null? errors) emitted written) 0 1))))
 
 		# a theorem form's binders, for a variant that changes its statement
 		(define (theorem-binders decls name)

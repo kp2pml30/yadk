@@ -15,5 +15,5 @@
 					(mmb atoms (if (string? items) (values items atoms) (mmb-chunks items atoms (pair? (cddr args))))))
 				(cond
 					((string? mmb) (write-stderr sys (string-append "error: mmu-mmb: " in ": " mmb "\n")) 1)
-					((not (write-file fs (cadr args) mmb)) (write-stderr sys (string-append "error: mmu-mmb: cannot write " (cadr args) "\n")) 1)
+					((not (write-file fs (cadr args) mmb)) (delete-file fs (cadr args)) (write-stderr sys (string-append "error: mmu-mmb: cannot write " (cadr args) "\n")) 1)
 					(else 0))))))

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Proofs given as MMU (core mm1's frozen-proof), in both formats:
+# Proofs given as MMU (core mm1's frozen-proof) and the file of --out, in both formats:
 # - :let of their own, with the names the writer gives its shared subproofs, names bound twice and
 #   names of hypotheses, and a proof of 2^60 steps when its :let are expanded: mm0-rs and mm0-c accept
 #   the MMU, and the MMB written directly is the one mm0-rs makes of it
 # - malformed ones are an error that names the theorem, and no older file is left
+# - a write that fails leaves no file, partial or older
 #   ya-elab/out/test-frozen-proof.sh    LISP, MM0_RS, MM0_C
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -91,3 +92,19 @@ for p in '(two)' 5 '()' '(:conv a)' '(:conv a a . h)' '(two (a b) h . g)' '(two 
 done
 for ds in 5 '(x)' '((x))' '((x wff) . y)' '((5 wff))'; do malformed "$ds" '(two (a b) h g)'; done
 echo "frozen proof: $n malformed ones are errors in their theorem, with no file left"
+
+# a write over the limit returns an error where its signal is ignored; the output comes by a pipe, which has none
+unwritten() {
+	local blocks=$1 file=$2 code=0
+	shift 2
+	echo stale >"$file"
+	(trap '' XFSZ && ulimit -f "$blocks" && exec "$@") 2>&1 | cat >"$s/write.log" || code=$?
+	[[ $code == 1 && ! -e $file ]] && grep -q "cannot write $file$" "$s/write.log" || fail "a failed write of $file, $blocks blocks: exit $code" "$(tail -n 3 "$s/write.log")"
+}
+for blocks in 0 1; do
+	for format in mmu mmb; do unwritten $blocks "$s/deep.$format" "$LISP" "$s/deep.scm" check --out "$s/deep.$format"; done
+	check deep mmu
+	unwritten $blocks "$s/deep.mmb" "$LISP" ya-elab/mmu-mmb.scm "$s/deep.mmu" "$s/deep.mmb"
+done
+unwritten 0 "$s/deep.emit" "$LISP" "$s/body.scm" check --emit "$s/deep.emit"
+echo 'frozen proof: a write that fails leaves no file'

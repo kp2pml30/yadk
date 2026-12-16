@@ -13,7 +13,7 @@
 #   library, rejected by the reader
 # - the MMB written from the proofs in memory is the one made of the MMU (direct-mmb.sh)
 # - the gates' shared functions (test-*-gate.sh), with each YA_MMB
-# - proofs given as MMU, with :let of their own and malformed (test-frozen-proof.sh)
+# - proofs given as MMU, with :let of their own and malformed, and writes that fail (test-frozen-proof.sh)
 # - MMU read from chunks split anywhere and written in chunks, a proof over 16 MiB (mmu-unit.scm)
 # - times and memory of reading and writing
 set -euo pipefail
