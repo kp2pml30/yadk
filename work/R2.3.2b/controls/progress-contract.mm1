@@ -1,4 +1,0 @@
-import "../yair/progress.mm1";
-
-theorem resultTotal {x o: set} (G: wff) (R: wff x) (K: wff x o) (h: $ E. o K $): $ E. o yRes o G x R K $ = '(progress_res h);
-theorem exitTotal {o: set} (V: class) (r: set): $ E. o yExit V o r $ = 'progress_exit;
