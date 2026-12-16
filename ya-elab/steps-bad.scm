@@ -64,6 +64,14 @@
 		(?h #"a" h1)
 		(! #"a" h1)
 		h2))
+# a name that clashes keeps its meaning, and what mentions it its errors
+(theorem F clash_kept ((a b wff) (h #"a")) #"a"
+	(proof
+		(h #"a" h)
+		(h2 #"b" h)
+		(a #"a" h)
+		(h3 #"b" (! ax_mp a b h h))
+		h))
 # a name in a formula that names a step is no dummy
 (theorem F captured ((a wff) (h #"a")) #"a"
 	(proof
@@ -78,6 +86,11 @@
 # --Forms
 (theorem F empty ((a wff)) #"a" (proof))
 (theorem F no_last ((a wff) (h #"a")) #"a" (proof (h2 #"a" h)))
+(theorem F dotted ((a wff) (h #"a")) #"a" (proof (h2 #"a" h) h2 . junk))
+(theorem F dotted_last ((a wff) (h #"a")) #"a" (proof h . 5))
+(theorem F dotted_step ((a wff) (h #"a")) #"a" (proof (h2 . 5) (h3 #"a" h . 5) (h4 #"a" (quote)) h))
+# a last item that may be meant as a step
+(theorem F step_last ((a b wff) (h1 #"a") (h2 #"a -> b")) #"b" (proof (h3 (ax_mp h2 h1))))
 (theorem F malformed ((a wff) (h #"a")) #"a"
 	(proof
 		(h2 #"a")
@@ -125,6 +138,20 @@
 		(h7 (by assumption))
 		(h8 (ax_mp (by assumption) h))
 		by))
+(theorem F dotted_by ((a wff) (h #"a")) #"a"
+	(proof
+		(h2 #"a" (by exactly (1 . 2)))
+		(h3 #"a" (by exactly :cert (1 . 2)))
+		(h4 #"a" (by exactly . h))
+		h))
+# the ?x of a tactic's term and that of the source are 2, and neither gives the other a value
+(tactic F named (λ (goal ctx args cert) (values '(ax_mp (! ax_1 a ?x) h) #f)))
+(tactic F loose (λ (goal ctx args cert) (values '(ax_mp (ax_mp ax_1 h) ax_1) #f)))
+(theorem F metavariables ((a b wff) (h #"a")) #"(b -> a) /\ a"
+	(proof
+		(h2 #"(b -> a) /\ a" (ax_an (by named) (ax_mp (ax_mp ax_1 h) (! ax_1 ?x b))))
+		(h3 #"a" (by loose))
+		(by mute)))
 # a goal with a metavariable: the first premise of ax_mp, before h gives it
 (theorem F open_goal ((a b wff) (h #"a") (h2 #"a -> b")) #"b"
 	(proof
@@ -155,6 +182,17 @@
 		(h3 #"b" (by search))
 		(h4 #"a /\ b" (! ax_an a b (by search) (by search)))
 		(ax_an h3 (by search))))
+# a certificate is printed to be copied, but not a long one, and is what reads back
+(tactic F long (λ (goal ctx args cert) (values 'h (iota 0 1 300))))
+(tactic F spaced (λ (goal ctx args cert) (values 'h (string->symbol "a b"))))
+(tactic F unread (λ (goal ctx args cert) (values 'h (string->symbol "#|"))))
+(tactic F texts (λ (goal ctx args cert) (values 'h '("a\"b\\" 12 #true ()))))
+(theorem F printed ((a wff) (h #"a")) #"a"
+	(proof
+		(h1 #"a" (by long))
+		(h2 #"a" (by spaced))
+		(h3 #"a" (by unread))
+		(by texts)))
 # a certificate the tactic refuses, that does not prove the goal, that is another or not needed
 (theorem F stale ((a b wff) (h #"a")) #"b -> a"
 	(proof
@@ -176,5 +214,8 @@
 		(h3 #"a -> a" (ok_a1i h1))
 		h1))
 (theorem F ok_fuel ((a wff) (h #"a")) #"a" (proof (h1 #"a" h) h1))
+# a good certificate without the fuel for its term is not stale
+(theorem F fuel_cert ((a wff) (h #"a")) #"a -> (a -> a) -> (a -> a) -> (a -> a) -> (a -> a) -> (a -> a) -> (a -> a) -> (a -> a) -> a"
+	(proof (by exactly :cert (ax_mp ax_1 (ax_mp ax_1 (ax_mp ax_1 (ax_mp ax_1 (ax_mp ax_1 (ax_mp ax_1 (ax_mp ax_1 (ax_mp ax_1 h)))))))))))
 
 (define main (proof-main F))

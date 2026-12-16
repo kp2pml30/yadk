@@ -62,6 +62,21 @@ for mode in line sexp; do
 done
 echo "steps: $(sed -n 's/.*: \([0-9]*\) theorems elaborated.*/\1/p' "$s/unit.log") theorems, the same on both stores, 1 and 3 jobs and a cache, accepted by mm0-c; $(grep -c 'error\[' ya-elab/tests/steps/line.expect) errors as pinned in both formats"
 
+# 1 theorem alone, its variants, and a negative control, which has the good proof for a failed one
+unit=ya-elab/steps-unit.scm
+check $unit only --only tactics
+[[ $code == 0 ]] && grep -q ': 1 theorems elaborated and replay-checked, 0 errors;' "$s/only.log" || fail "--only: exit $code" "$(<"$s/only.log")"
+check ya-elab/steps-bad.scm only-bad --only isolated
+[[ $code == 1 ]] && diff <(grep ' in isolated at ' ya-elab/tests/steps/line.expect) <(grep 'error\[' "$s/only-bad.log") >&2 || fail "--only isolated: exit $code"
+check $unit variants --variants ya-elab/tests/steps/broken.sexp
+[[ $code == 0 ]] && grep -qx 'variants: 5 broken proofs, 0 not rejected as expected' "$s/variants.log" || fail "--variants: exit $code" "$(<"$s/variants.log")"
+sed 's/(by conj h3 h1)/(by conj h1 h3)/' $unit >"$s/tree/control.scm"
+! cmp -s $unit "$s/tree/control.scm" || fail 'the control is steps-unit.scm as it is'
+check "$s/tree/control.scm" control --negative-control "$s/unit.mmu" --out "$s/control.mmu"
+[[ $code == 1 ]] && grep -q ': a negative control, 1 failed theorems with the proofs of ' "$s/control.log" && cmp "$s/unit.mmu" "$s/control.mmu" ||
+	fail "--negative-control: exit $code" "$(<"$s/control.log")"
+echo 'steps: --only, 5 --variants and a --negative-control'
+
 # program NAME UNIT...: the program NAME.scm of the units t/UNIT.scm
 program() {
 	local name=$1 u
@@ -145,6 +160,12 @@ error again 'error[statement] in own: a tactic of this name is there already, of
 unit value '' '(tactic F own (quote h))'
 program value value
 error value 'error[syntax] in own: a tactic is a procedure'
+# a program's own tactic, then an import with one of its name
+{
+	printf '(import (core file) (core main) (prefix (tests steps logic) logic:) (prefix (t one) one:))\n'
+	printf '(define F (proof-file "tests/steps/logic.mm0"))\n%s\n(import-unit F one:F)\n(define main (proof-main F))\n' "$own"
+} >"$s/tree/late.scm"
+error late 'an import: duplicate: tactic own is of the program and of one'
 echo 'steps: tactics come with the units imported, each name of 1 unit'
 
 unit user '' '(theorem F user ((a b wff) (h1 #"a -> b") (h2 #"a")) #"b" (proof (h3 #"b" (by search)) h3))'
@@ -161,3 +182,15 @@ done
 sed -i 's/(by search)/(by search :cert (h1 h2))/' "$s/tree/t/user.scm"
 good "$s/tree/user.scm" user
 echo 'steps: a missing certificate fails the unit on every run and leaves no cache entry; written out it passes'
+
+# an error in a tactic ends the run (core/steps.scm says so), with no output and no entry
+unit crash '' '(tactic F crash (λ (goal ctx args cert) (car goal)))
+(theorem F crashed ((a wff) (h #"a")) #"a" (proof (by crash)))'
+program crash crash
+for jobs in 1 3; do
+	YA_LISP_JOBS=$jobs check "$s/tree/crash.scm" crash --cache "$s/cache-crash-$jobs" --out "$s/crash.mmb"
+	[[ $code != 0 && ! -e $s/crash.mmb ]] && grep -q 'car on non-pair a' "$s/crash.log" || fail "crash: $jobs jobs: exit $code" "$(<"$s/crash.log")"
+	[[ ! -d $s/cache-crash-$jobs/elab/unit ]] || [[ $(find "$s/cache-crash-$jobs" -path '*/elab/unit/*' -type f ! -name '.*' | wc -l) -le 1 ]] ||
+		fail 'crash: the unit with the error left a cache entry'
+done
+echo 'steps: an error in a tactic fails the run'

@@ -54,5 +54,14 @@
 # a subproof's goal that a sibling before it gives
 (theorem F known_later ((a b c wff) (h1 #"a -> b") (h2 #"a")) #"c -> b"
 	(proof (a1i (ax_mp h1 (by assumption)))))
+# a dummy made for allz's or allw's takes no name of a hypothesis or step, not of a later one either
+(def F local allz ((a wff) (dummy y nat)) wff #"al y (P y -> a)")
+(def F local allw ((a wff) (dummy z nat)) wff #"al z (P z -> a)")
+(theorem F aux_hyp ((a wff) (aux1 #"allz a")) #"allw a" (proof aux1))
+(theorem F aux_step ((a wff) (h #"allz a")) #"allw a" (proof (h2 #"allw a" h) (aux1 #"allz a" h2) (aux2 aux1) aux2))
+# a tactic's ?x is not the source's
+(tactic F own_x (λ (goal ctx args cert) (values '(ax_mp (! ax_1 a ?x) h) #f)))
+(theorem F metavariables ((a b wff) (h #"a")) #"(b -> a) /\ (a -> b -> a)"
+	(proof (ax_an (by own_x) (! ax_1 ?x b))))
 
 (define main (proof-main F))

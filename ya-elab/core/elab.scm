@@ -332,7 +332,7 @@
 						(cond
 							((fault? ff) ff)
 							((and old (not (equal? (car old) (car x))))
-								(make-fault 'duplicate #f name (msg "tactic " name " is of " (car old) " and of " (car x))))
+								(make-fault 'duplicate #f name (msg "tactic " name " is of " (or (car old) "the program") " and of " (or (car x) "the program"))))
 							(else (put ff name x)))))
 				ours theirs))
 

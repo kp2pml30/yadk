@@ -22,6 +22,7 @@
 #   scope         that goal's (HYPS . INSIDE), which the goals refine makes take
 #   step          the step of a proof form being proved (core steps), the first of an error's path, or
 #                 #false
+#   taken         names of a proof form that no auxN takes, #false in other proofs
 #   by            what proves a (by TACTIC ...) of a proof form: PRE TARGET PATH STATE → a result with a
 #                 proof node; #false in other proofs, whose terms have no such part
 # A failed result keeps the newest store state, so a caller can roll back to a checkpoint: an old
@@ -34,7 +35,7 @@
 	(import (owl toplevel) (ya store) (mm0 env) (mm0 lex) (mm0 math)
 		(core error) (core context) (core conv) (core replay))
 	(export
-		start-state lisp-state state-get state-put parse-formula formula-dummies elab-term have-term proof-metas
+		start-state lisp-state state-get state-put parse-formula formula-dummies elab-term have-term proof-metas node-metas
 		result-ok? result-value result-state ok fail fail-at state-error
 		tac-return tac-bind tac-then tac-orelse tac-fail
 		focus traced get-goals have refine refine-term at-desugar elab-proof new-meta by metas-to-dummies
@@ -221,15 +222,15 @@
 						(put 'vars (put (state-get s 'vars) name (cons b t)))
 						(put 'dummies (append (state-get s 'dummies) (list (list name sort))))))))
 
-		# auxN, the first N from 1 that names no variable
+		# auxN, the first N from 1 that names no variable and is not in the field taken
 		(define (fresh-name s)
 			(let loop ((n 1))
 				(let ((x (string->symbol (string-append "aux" (number->string n 10)))))
-					(if (get (state-get s 'vars) x #f) (loop (+ n 1)) x))))
+					(if (or (get (state-get s 'vars) x #f) (memq x (or (state-get s 'taken) '()))) (loop (+ n 1)) x))))
 
-		# the metavariables the proof so far mentions and the store has not bound, in the order they
+		# the metavariables proof node p mentions and the store has not bound, in the order they
 		# were made: ((META . SORT) ...), SORT #false when not known
-		(define (proof-metas s)
+		(define (node-metas s p)
 			(define S (state-get s 'S))
 			(define ctx (state-get s 'ctx))
 			(define env (env-of s))
@@ -262,7 +263,10 @@
 						(let ((id (get (state-get s 'haves) (cadr n) #f)))
 							(if (and id (not (memq (cadr n) within))) (node (list 'goal id) acc (cons (cadr n) within)) acc)))
 					(else acc)))
-			(map cdr (sort (λ (a b) (< (car a) (car b))) (ff->list (car (node (list 'goal 0) (cons empty empty) '()))))))
+			(map cdr (sort (λ (a b) (< (car a) (car b))) (ff->list (car (node p (cons empty empty) '()))))))
+
+		# those of the proof so far
+		(define (proof-metas s) (node-metas s (list 'goal 0)))
 
 		# every metavariable the proof so far mentions and the store has not bound becomes a new
 		# dummy auxN of its sort, in the order they were made (MM1's fresh): ok, or fail when a sort is

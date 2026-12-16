@@ -93,6 +93,7 @@
 						(let loop ((xs (cdr e)) (i 1) (out (list (car e))))
 							(cond
 								((null? xs) (reverse out))
+								((not (pair? xs)) (append (reverse out) xs))
 								((> i max-width) (reverse (cons '... out)))
 								(else (loop (cdr xs) (+ i 1) (cons (walk (car xs) (cons i path) (+ depth 1)) out)))))))))
 
@@ -122,7 +123,7 @@
 			(let walk ((p p) (path path) (depth 0))
 				(define (body)
 					(cond
-						((and (pair? p) (eq? (car p) 'quote)) (string-append "'" (walk (cadr p) '() depth)))
+						((and (pair? p) (eq? (car p) 'quote) (pair? (cdr p))) (string-append "'" (walk (cadr p) '() depth)))
 						((list? p)
 							(let loop ((xs p) (i 0) (out '()))
 								(cond
@@ -155,18 +156,6 @@
 					(if (pair? (error-get e 'vars)) (string-append "\n\tvars: " (join " " (error-get e 'vars))) "")
 					(string-concatenate (map (λ (h) (string-append "\n\thyp " (symbol->string (car h)) ": " (cadr h))) hyps)))))
 
-		# FILE:LINE: error[KIND] in DECL at PATH: MESSAGE, and the holes' lines
-		(define (error-line e)
-			(string-append
-				(field-text e 'file) ":" (number->string (or (error-get e 'line) 0)) ": error[" (symbol->string (error-kind e)) "]"
-				(if (error-get e 'decl) (string-append " in " (symbol->string (error-get e 'decl))) "")
-				(if (error-get e 'path) (string-append " at " (show-path (error-get e 'path))) "")
-				": " (error-get e 'message)
-				(if (error-get e 'expected)
-					(string-append "; expected " (error-get e 'expected) ", got " (or (error-get e 'actual) "?"))
-					"")
-				(if (error-get e 'holes) (holes-text e) "")))
-
 		# x as an s-expression text: strings quoted with \" and \\ escaped
 		(define (sexp-text x)
 			(cond
@@ -181,6 +170,29 @@
 							((pair? xs) (loop (cdr xs) (cons (sexp-text (car xs)) out)))
 							(else (string-append "(" (join " " (reverse out)) " . " (sexp-text xs) ")")))))
 				(else (atom-text x))))
+
+		# the longest certificate a line has
+		(define max-cert 400)
+
+		# the certificate a tactic found, to be copied into the source
+		(define (cert-text cert)
+			(let* ((text (sexp-text cert)) (n (string-length text)))
+				(if (> n max-cert)
+					(string-append "; the one found has " (number->string n) " characters, which --errors sexp prints")
+					(string-append "; the one found is :cert " text))))
+
+		# FILE:LINE: error[KIND] in DECL at PATH: MESSAGE, the certificate found and the holes' lines
+		(define (error-line e)
+			(string-append
+				(field-text e 'file) ":" (number->string (or (error-get e 'line) 0)) ": error[" (symbol->string (error-kind e)) "]"
+				(if (error-get e 'decl) (string-append " in " (symbol->string (error-get e 'decl))) "")
+				(if (error-get e 'path) (string-append " at " (show-path (error-get e 'path))) "")
+				": " (error-get e 'message)
+				(if (error-get e 'expected)
+					(string-append "; expected " (error-get e 'expected) ", got " (or (error-get e 'actual) "?"))
+					"")
+				(if (error-get e 'cert) (cert-text (error-get e 'cert)) "")
+				(if (error-get e 'holes) (holes-text e) "")))
 
 		(define field-order '(kind file line decl path proof message tactic cert expected actual goal hyps vars holes clash trace fuel))
 

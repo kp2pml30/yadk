@@ -9,7 +9,7 @@
 # When an item fails, those after it are elaborated still and every error is reported: a step with a T
 # is a hypothesis all the same; any other step is dropped, and with it the errors of what mentions it.
 # A name that is a variable, a hypothesis, a theorem or an earlier step already is an error: proofs
-# are read by names, and nothing says which of the 2 is meant.
+# are read by names, and nothing says which of the 2 is meant. The name keeps the meaning it had.
 #
 # A tactic is a procedure (GOAL CTX ARGS CERT) → (values PRE CERT): GOAL a statement as an
 # S-expression, CTX an ff of hyps, the hypotheses and steps ((NAME STATEMENT) ...), vars, the
@@ -17,10 +17,12 @@
 # the source's certificate or #false. PRE is a refine term that proves GOAL and leaves nothing open,
 # or #false to give up, then the second value is why, a string, or #false. The CERT returned is the
 # one given; with none given, one found, data that makes the next run need no search, or #false for a
-# tactic that has none
+# tactic that has none. The ?x of PRE are its own, not the source's. ya-lisp cannot catch an error: one
+# in the procedure, or 1 value where it returns 2, ends the run with no word of the tactic or theorem
 
 (define-library (core steps)
-	(import (owl toplevel) (ya store) (mm0 env) (core error) (core context) (only (core text) msg) (core tactic) (core replay))
+	(import (owl toplevel) (ya store) (mm0 env) (core error) (core context) (only (core text) msg) (core tactic) (core replay)
+		(only (owl sexp) sexp-parser))
 	(export prove-steps)
 	(begin
 		# --By
@@ -29,8 +31,13 @@
 		(define (reserved? x)
 			(or (memq x '(by ! !! @ _ ? quote)) (meta-symbol? x) (eq? (string-ref (symbol->string x) 0) #\:)))
 
-		# x may be written in a source and read back
 		(define (data? x) (or (symbol? x) (string? x) (integer? x) (boolean? x) (and (list? x) (all data? x))))
+
+		# x is data that reads back from its text, so that a source can have it
+		(define (readable? x)
+			(and (data? x)
+				(lets ((bs (string->bytes (sexp-text x))) (l r n v (sexp-parser '() bs 0 (λ (l r n v) (values l r n v)))))
+					(and l (= n (length bs)) (equal? v x)))))
 
 		# (PART) for a part of refine term x that only an elaborator or a procedure makes, else #false
 		(define (foreign-part x)
@@ -38,11 +45,42 @@
 				((null? x) #f)
 				((not (pair? x)) (if (data? x) #f (list x)))
 				((or (not (list? x)) (memq (car x) '(:at :verb))) (list x))
-				((eq? (car x) 'by) #f)
+				((eq? (car x) 'by) (any (λ (y) (if (data? y) #f (list y))) x))
 				(else (any foreign-part x))))
 
-		(define (error-in-term e tac)
-			(error-put e 'message (msg "the term of tactic " tac ": " (error-get e 'message))))
+		(define why-stale "in the source is stale, run `ya-elab fix`")
+
+		# pre, what tactic tac made with the source's certificate cert or with found, which the source
+		# does not have, against tgt
+		(define (close-with tac pre cert found tgt path s)
+			(define (nested pre tgt path s) (fail-at s 'syntax "by is for the source" path))
+			(lets ((r (elab-proof (at-desugar pre 'by) tgt path 'made (pipe s (state-put 'by nested) (state-put 'named empty) (state-put 'mnames empty))))
+					(s2 (fold (λ (s2 k) (state-put s2 k (state-get s k))) (result-state r) '(by named mnames)))
+					(left (- (length (state-get s2 'pending)) (length (state-get s 'pending)))))
+				# a term that does not prove the goal, for a reason of kind
+				(define (wrong kind message)
+					(if cert
+						(fail-at s2 'stale (msg "tactic " tac "'s certificate " why-stale ": its term " message) path)
+						(fail-at s2 kind (msg "the term of tactic " tac " " message) path)))
+				(cond
+					((not (result-ok? r))
+						(let ((e (result-value r)))
+							(fail
+								(if (and cert (not (eq? (error-kind e) 'fuel)))
+									(pipe e (error-put 'kind 'stale) (error-put 'tactic tac)
+										(error-put 'message (msg "tactic " tac "'s certificate " why-stale ": " (error-get e 'message))))
+									(error-put e 'message (msg "the term of tactic " tac ": " (error-get e 'message))))
+								s2)))
+					((> left 0) (wrong 'tactic (msg "leaves " left " goal" (if (= left 1) "" "s"))))
+					# nothing after it can solve them: they are in no goal, and their names are gone
+					((pair? (node-metas s2 (result-value r))) (wrong 'unsolved "leaves a metavariable without a value"))
+					(found
+						(lets ((e s
+									(state-error s2 'uncertified (msg "tactic " tac " found a certificate the source does not have: run `ya-elab fix`") path
+										(list 'tactic tac 'cert found))))
+							# the rest of the item may have more to say
+							(ok (result-value r) (state-put s 'owed (cons e (state-get s 'owed))))))
+					(else (ok (result-value r) s2)))))
 
 		# (by TAC ARG ... [:cert CERT]) for goal, the closed statement of tgt, with tactic proc
 		(define (close tac proc goal args cert tgt path s)
@@ -54,7 +92,6 @@
 						(cons 'hyps (filter (λ (h) (not (eq? (car h) '_))) (state-get s 'facts)))
 						(cons 'vars (map (λ (x) (car (get (state-get s 'vars) x #f))) (state-get s 'names)))
 						(cons 'env (ctx-get (state-get s 'ctx) 'env)))))
-			(define why-stale "in the source is stale, run `ya-elab fix`")
 			(lets ((pre found (proc goal ctx args cert)))
 				(cond
 					((not pre)
@@ -63,31 +100,11 @@
 								# what it needs may be a step that failed
 								(if (pair? (state-get s 'dropped)) (fail (error-put (result-value r) 'quiet #t) (result-state r)) r))))
 					((foreign-part pre) => (λ (x) (bad 'tactic (msg "made no refine term: " (if (procedure? (car x)) "a procedure" (car x))))))
-					((not (data? found)) (bad 'tactic "found a certificate that is not data"))
-					((and cert (not (equal? cert found)))
-						(if found
-							(bad 'stale (msg "found another certificate: the one " why-stale) 'cert found)
-							(bad 'stale (msg "takes no certificate: the one " why-stale))))
-					(else
-						(let* ((nested (λ (pre tgt path s) (fail-at s 'syntax "by is for the source" path)))
-								(r (elab-proof (at-desugar pre 'by) tgt path 'made (state-put s 'by nested)))
-								(s2 (state-put (result-state r) 'by (state-get s 'by)))
-								(open (- (length (state-get s2 'pending)) (length (state-get s 'pending)))))
-							(cond
-								((and cert (not (result-ok? r)))
-									(fail
-										(pipe (error-in-term (result-value r) tac) (error-put 'kind 'stale) (error-put 'tactic tac)
-											(error-put 'message (msg "tactic " tac "'s certificate " why-stale ": " (error-get (result-value r) 'message))))
-										s2))
-								((not (result-ok? r)) (fail (error-in-term (result-value r) tac) s2))
-								((> open 0) (fail-at s2 'tactic (msg "the term of tactic " tac " leaves " open " goal" (if (= open 1) "" "s")) path))
-								((and found (not cert))
-									(lets ((e s
-												(state-error s2 'uncertified (msg "tactic " tac " found a certificate the source does not have: run `ya-elab fix`") path
-													(list 'tactic tac 'cert found))))
-										# the rest of the item may have more to say
-										(ok (result-value r) (state-put s 'owed (cons e (state-get s 'owed))))))
-								(else (ok (result-value r) s2))))))))
+					((and cert (not found)) (bad 'stale (msg "takes no certificate: the one " why-stale)))
+					((equal? cert found) (close-with tac pre cert #f tgt path s))
+					((not (readable? found)) (bad 'tactic "found a certificate that is not data a source can have"))
+					(cert (bad 'stale (msg "found another certificate: the one " why-stale) 'cert found))
+					(else (close-with tac pre #f found tgt path s)))))
 
 		# what proves (by TACTIC ...) with the tactics in scope, an ff of name → (UNIT . PROCEDURE)
 		(define (close-by tactics pre tgt path s)
@@ -158,16 +175,21 @@
 							((not (eq? check #t)) (fail-at s 'replay (string-append "the checker rejects the proof: " check) '()))
 							(else (ok (list (result-value r) stmt) s)))))))
 
+		# what name is already, so that no step can have it, or #false
+		(define (meaning s name d)
+			(cond
+				((assq name (cadddr d)) "hypothesis")
+				((or (assq name (state-get s 'hyps)) (memq name (state-get s 'dropped))) "step")
+				((get (state-get s 'vars) name #f) "variable")
+				((env-thm (ctx-get (state-get s 'ctx) 'env) name) "theorem")
+				(else #f)))
+
 		# what is wrong with item as a step, or #false
 		(define (step-problem s item d)
-			(define env (ctx-get (state-get s 'ctx) 'env))
 			(cond
 				((not (and (list? item) (pair? item) (symbol? (car item)))) (msg "not a step, (NAME #\"T\" TERM) or (NAME TERM): " (elide 'item item)))
 				((reserved? (car item)) (msg (car item) " cannot name a step"))
-				((assq (car item) (cadddr d)) (msg (car item) " is a hypothesis already"))
-				((or (assq (car item) (state-get s 'hyps)) (memq (car item) (state-get s 'dropped))) (msg (car item) " is a step already"))
-				((get (state-get s 'vars) (car item) #f) (msg (car item) " is a variable already"))
-				((env-thm env (car item)) (msg (car item) " is a theorem already"))
+				((meaning s (car item) d) => (λ (what) (msg (car item) " is a " what " already")))
 				((or (null? (cdr item)) (and (string? (cadr item)) (null? (cddr item)))) "the step has no term")
 				((and (pair? (cddr item)) (not (string? (cadr item)))) "the step's statement is not a formula #\"T\"")
 				((and (pair? (cddr item)) (pair? (cdddr item))) "the step has more than 1 term")
@@ -209,7 +231,9 @@
 		# s after step item, the k-th of the proof of declaration d
 		(define (run-step s item k d)
 			(define name (and (pair? item) (symbol? (car item)) (not (reserved? (car item))) (car item)))
-			(define (dropped s) (if name (state-put s 'dropped (cons name (state-get s 'dropped))) s))
+			# a name that clashes keeps the meaning it had
+			(define (dropped s)
+				(if (and name (not (meaning s name d))) (state-put s 'dropped (cons name (state-get s 'dropped))) s))
 			(define (try-item pre tgt stmt s)
 				(if (mentions? pre (state-get s 'dropped)) (values #f s) (try (λ (s) (prove-item name pre tgt stmt d s)) k s)))
 			(define (added s tgt stmt proof)
@@ -238,26 +262,36 @@
 		# with the proof as extract gives it, but with a :let for each step, or fail with the first error,
 		# the others in its field more
 		(define (prove-steps items tactics d fuel)
+			# r, the result of the last item, its error saying so when the item may be meant as a step
+			(define (hint r item)
+				(let ((e (result-value r)))
+					(if (and (not (result-ok? r)) (eq? (error-kind e) 'unknown) (equal? (error-get e 'path) '(0)) (= (length item) 2))
+						(fail (error-put e 'message (msg (error-get e 'message) "; if it is a step, the term for the conclusion is missing after it")) (result-state r))
+						r)))
 			(define (last-item item concl)
 				(if (and (list? item) (pair? item) (pair? (cdr item)) (symbol? (car item)) (string? (cadr item)))
 					(wrong "the last item is a step: a proof ends with the term for the conclusion" (car item))
 					(λ (s)
 						(if (mentions? item (state-get s 'dropped))
 							(ok #f s)
-							(prove-item #f item concl (list-ref d 4) d s)))))
+							(hint (prove-item #f item concl (list-ref d 4) d s) item)))))
+			(define proper? (list? items))
+			(define names (append (map car (cadddr d)) (if proper? (map car (filter pair? items)) '())))
 			(λ (s)
 				(define concl (goal-target (car (state-get s 'goals))))
 				(let loop ((items items) (k 0)
 						(s
 							(pipe s (state-put 'by (λ (pre tgt path s) (close-by tactics pre tgt path s))) (state-put 'facts (cadddr d))
+								(state-put 'taken names)
 								(state-put 'dropped '()) (state-put 'proofs '()) (state-put 'errors '()) (state-put 'owed '()) (state-put 'left fuel))))
-					(if (and (pair? items) (pair? (cdr items)))
+					(if (and proper? (pair? items) (pair? (cdr items)))
 						(loop (cdr items) (+ k 1) (run-step s (car items) k d))
 						(lets ((r s
 									(try
-										(if (pair? items)
-											(last-item (car items) concl)
-											(wrong "a proof ends with the term for the conclusion" #f))
+										(cond
+											((not proper?) (wrong "a dot in a proof form: its items are a list" #f))
+											((pair? items) (last-item (car items) concl))
+											(else (wrong "a proof ends with the term for the conclusion" #f)))
 										k s))
 								(errors (reverse (state-get s 'errors))))
 							(if (pair? errors)
