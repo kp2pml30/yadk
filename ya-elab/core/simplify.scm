@@ -142,7 +142,15 @@
 								(if (not (relation-statement? (cadr h) relations))
 									(bad "local rewrite has no configured relation: " name))
 								(rule label (cadr h) #f name))))
-					(define rules (append configured (map local args)))
+					(define rules
+						(let ((hyps (get ctx 'hyps '())))
+							# Refine resolves hypotheses before theorems, even for an explicit (! ...).
+							(define (unshadowed name)
+								(if (assq name hyps) (bad "local fact shadows configured proof " name)))
+							(for-each (lambda (r) (for-each unshadowed (cdr r))) relations)
+							(for-each (lambda (c) (unshadowed (caddr c))) congruences)
+							(for-each (lambda (r) (unshadowed (list-ref r 5))) configured)
+							(append configured (map local args))))
 					(define (congruence r e)
 						(and (application? e)
 							(find (lambda (c) (and (eq? (car c) r) (eq? (cadr c) (car e)))) congruences)))
