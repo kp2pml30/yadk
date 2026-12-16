@@ -17,7 +17,7 @@
 #   a ref MM1 would have 2 copies of is an error when read
 # - options: set-option holds in its unit and the units importing it only: u sets fuel 0, v, its
 #   sibling, proves th1 next to it, w, importing u, runs out of fuel
-# - cache keys: the run's --store and --fuel, the contents of the frozen files a unit reads and the text
+# - cache keys: the run's --store and --fuel, --out's format, the contents of the frozen files a unit reads and the text
 #   of a library of helpers it imports and --param change its key, a unit setting options it does not
 #   import does not; a unit importing after a declaration is no hit
 # - hand-written trees: notation-only units, missing entries, unwritable cache, imported options,
@@ -209,7 +209,8 @@ key() {
 }
 keyof() { key "$s/keys" t/u.scm "$@"; }
 plain=$(keyof)
-[[ $(keyof --out "$s/test.mmu" --profile) == "$plain" ]] || fail "cache keys: --out or --profile changes the key"
+[[ $(keyof --out "$s/test.mmb" --strip --profile) == "$plain" ]] || fail "cache keys: --out FILE.mmb, --strip or --profile changes the key"
+[[ $(keyof --out "$s/test.mmu") != "$plain" ]] || fail "cache keys: MMU and MMB share a key"
 [[ $(keyof --store ref) != "$plain" && $(keyof --fuel 5) != "$plain" ]] || fail "cache keys: --store or --fuel does not change the key"
 echo '(sort b)' >"$s/keys/lib.mmu"
 [[ $(keyof) != "$plain" ]] || fail "cache keys: the frozen MMU's contents do not change the key"
@@ -228,7 +229,7 @@ printf '(define-library (t w)\n\t(import (owl toplevel) (core file)\n\t\t(prefix
 cp "$s/keys/t/o.scm" "$s/late/t/"
 k=$(key "$s/late" t/w.scm)
 [[ ! -e $s/key.cache/$k ]] || fail 'cache: stored a unit importing after a declaration'
-echo "cache keys: --store, --fuel, --param, a frozen file's contents and a helper library's text change a unit's key, --out, --profile and a unit setting options it does not import do not; a unit importing after a declaration is no hit"
+echo "cache keys: --store, --fuel, --param, --out FILE.mmu, a frozen file's contents and a helper library's text change a unit's key, --out FILE.mmb, --strip, --profile and a unit setting options it does not import do not; a unit importing after a declaration is no hit"
 
 # Hand-written trees: a sort and a term in a, b importing a with only a notation, c an axiom using it
 nb() {
