@@ -3,7 +3,7 @@
 
 (define-library (core place)
 	(import (owl toplevel) (only (owl sexp) sexp-parser))
-	(export item-line)
+	(export line-places item-lines)
 	(begin
 		# A place is (BYTES . LINE), BYTES the text from there on
 
@@ -42,12 +42,16 @@
 						((starts? p '(#\))) (reverse out))
 						((null? (car p)) #f)
 						(else
-							(let ((n (sexp-parser '() (car p) 0 (λ (l r n v) (and l n)))))
-								(and n (loop (skip (advance p n)) (cons p out)))))))))
+							(lets ((l r n v (sexp-parser '() (car p) 0 (λ (l r n v) (values l r n v)))))
+								(and l (loop (skip (advance p n)) (cons p out)))))))))
 
-		# the line of item k of the proof form that ends the form at line in text, or #false
-		(define (item-line text line k)
-			(lets ((start (let loop ((p (cons (string->bytes text) 1))) (if (or (= (cdr p) line) (null? (car p))) p (loop (advance (line-end p) 1)))))
-					(form (parts (skip start)))
-					(items (and (pair? form) (parts (last form #f)))))
-				(and items (< (+ k 1) (length items)) (cdr (list-ref items (+ k 1))))))))
+		# the places of the lines of text, an ff of line → place
+		(define (line-places text)
+			(let loop ((p (cons (string->bytes text) 1)) (out empty))
+				(let ((out (put out (cdr p) p)) (end (line-end p)))
+					(if (null? (car end)) out (loop (advance end 1) out)))))
+
+		# the lines of the items of the proof form that ends the form at place p, a vector, or #false
+		(define (item-lines p)
+			(lets ((form (parts (skip p))) (items (and (pair? form) (parts (last form #f)))))
+				(and (pair? items) (list->vector (map cdr (cdr items))))))))

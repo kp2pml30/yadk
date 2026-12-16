@@ -268,13 +268,17 @@
 				(define (refuse path . parts) (delete-file fs path) (say sys (msg* parts)))
 				# nor one written in part
 				(define (unwritten what path) (refuse path what ": cannot write " path))
-				# the errors of o, those of the items of a proof form at the items' lines
-				(define (out-errors o)
-					(let ((e (if (error? o) o (cadr o))))
+				(define failed (map (λ (o) (if (error? o) o (cadr o))) (filter bad? outs)))
+				# an error of an item of a proof form has the line of its theorem, unless it is a unit's
+				(define (item-error? e) (and (error-get e 'line) (error-get e 'item)))
+				(define places (if (any item-error? failed) (line-places (opt run 'text)) empty))
+				# the errors of the declaration whose first is e, those of items at the items' lines
+				(define (all-errors e)
+					(lets ((p (and (item-error? e) (get places (error-get e 'line) #f))) (lines (and p (item-lines p))))
 						(map
 							(λ (e)
-								(lets ((line (error-get e 'line)) (k (error-get e 'item)) (at (and line k (item-line (opt run 'text) line k))))
-									(if at (error-put e 'line at) e)))
+								(let ((k (error-get e 'item)))
+									(if (and lines k (< k (vector-length lines))) (error-put e 'line (vector-ref lines k)) e)))
 							(cons e (or (error-get e 'more) '())))))
 				(lets ((mm0-errors proved
 							(cond
@@ -282,7 +286,7 @@
 								((mm0-error? loaded) (values (list (make-error 'io (format-error loaded) 'file (opt run 'file))) 0))
 								((not (eq? loaded #t)) (values (list (make-error 'io (msg "cannot read " mm0-path) 'file (opt run 'file))) 0))
 								(else (compare-mm0 run pubs (opt run 'mm0-flat) (fold (λ (ff o) (if (and (not (error? o)) (error? (cadr o))) (put ff (car o) #t) ff)) empty outs)))))
-						(errors (append (foldr append '() (map out-errors (filter bad? outs))) mm0-errors))
+						(errors (append (foldr append '() (map all-errors failed)) mm0-errors))
 						(done (filter (λ (o) (not (bad? o))) outs)))
 					(for-each (λ (e) (print-error sys run e)) errors)
 					# a later theorem may use a failed one, so a partial file would be wrong
