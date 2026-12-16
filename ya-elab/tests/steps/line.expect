@@ -1,0 +1,108 @@
+ya-elab/steps-bad.scm:12: error[unknown] in old_by at 0: unknown theorem or hypothesis by
+ya-elab/steps-bad.scm:18: error[unify] in isolated at h3.1: the statements do not unify; expected ?0 -> b, got a
+ya-elab/steps-bad.scm:20: error[unify] in isolated at h5.2: the statements do not unify; expected a, got b
+ya-elab/steps-bad.scm:23: error[unify] in isolated at 1: the statements do not unify; expected b, got a
+ya-elab/steps-bad.scm:27: error[unify] in dependent at h3.1: the statements do not unify; expected ?1 -> ?2, got a
+ya-elab/steps-bad.scm:32: error[unify] in dependent at h8: the statements do not unify; expected b, got b /\ b
+ya-elab/steps-bad.scm:37: error[goals] in holes at h2: 1 goal left
+	? at h2: b
+	vars: (a: wff) (b: wff)
+	hyp h1: a
+ya-elab/steps-bad.scm:38: error[goals] in holes at h3.1: 1 goal left
+	_ at h3.1: b
+	vars: (a: wff) (b: wff)
+	hyp h1: a
+	hyp h2: b
+ya-elab/steps-bad.scm:39: error[goals] in holes at h4.2: 1 goal left
+	?x at h4.2: ?_1
+	vars: (a: wff) (b: wff)
+	hyp h1: a
+	hyp h2: b
+	hyp h3: a -> b
+ya-elab/steps-bad.scm:40: error[goals] in holes at h5: 1 goal left
+	goal at h5: b
+	vars: (a: wff) (b: wff)
+	hyp h1: a
+	hyp h2: b
+	hyp h3: a -> b
+ya-elab/steps-bad.scm:41: error[goals] in holes at 1: 1 goal left
+	?last at 1: b
+	vars: (a: wff) (b: wff)
+	hyp h1: a
+	hyp h2: b
+	hyp h3: a -> b
+	hyp h5: b /\ b
+ya-elab/steps-bad.scm:44: error[unsolved] in unsolved at h2: a metavariable has no value: a -> ?1 -> a
+ya-elab/steps-bad.scm:45: error[unsolved] in unsolved at h3: a metavariable has no value: ?5 -> ?6 -> ?5
+ya-elab/steps-bad.scm:49: error[goals] in disjoint at h1: 1 goal left
+	? at h1: al x (P x -> P x)
+	vars: {x: nat}
+ya-elab/steps-bad.scm:50: error[dv] in disjoint at h2: disjoint variables: a := (P x) and x := x share x in ax_inst
+ya-elab/steps-bad.scm:51: error[goals] in disjoint at root: 1 goal left
+	? at root: P x -> P x
+	vars: {x: nat}
+	hyp h1: al x (P x -> P x)
+	hyp h2: P x
+ya-elab/steps-bad.scm:56: error[syntax] in clashes at h1: h1 is a hypothesis already
+ya-elab/steps-bad.scm:57: error[syntax] in clashes at a: a is a variable already
+ya-elab/steps-bad.scm:58: error[syntax] in clashes at ax_an: ax_an is a theorem already
+ya-elab/steps-bad.scm:59: error[syntax] in clashes at clashes: clashes is a theorem already
+ya-elab/steps-bad.scm:61: error[syntax] in clashes at h2: h2 is a step already
+ya-elab/steps-bad.scm:62: error[syntax] in clashes at by: by cannot name a step
+ya-elab/steps-bad.scm:63: error[syntax] in clashes at _: _ cannot name a step
+ya-elab/steps-bad.scm:64: error[syntax] in clashes at ?h: ?h cannot name a step
+ya-elab/steps-bad.scm:65: error[syntax] in clashes at !: ! cannot name a step
+ya-elab/steps-bad.scm:71: error[unknown-name] in captured at h3: h2 is a hypothesis or step, which no formula can mention
+ya-elab/steps-bad.scm:72: error[unknown-name] in captured at h4: h4 is a hypothesis or step, which no formula can mention
+ya-elab/steps-bad.scm:73: error[unknown-name] in captured at h5: h2 is a hypothesis or step, which no formula can mention
+ya-elab/steps-bad.scm:75: error[syntax] in captured at y: y is a variable already
+ya-elab/steps-bad.scm:79: error[syntax] in empty at root: a proof ends with the term for the conclusion
+ya-elab/steps-bad.scm:80: error[syntax] in no_last at h2: the last item is a step: a proof ends with the term for the conclusion
+ya-elab/steps-bad.scm:83: error[syntax] in malformed at h2: the step has no term
+ya-elab/steps-bad.scm:84: error[syntax] in malformed at h3: the step's statement is not a formula #"T"
+ya-elab/steps-bad.scm:85: error[syntax] in malformed at h4: the step has more than 1 term
+ya-elab/steps-bad.scm:86: error[syntax] in malformed at root: not a step, (NAME #"T" TERM) or (NAME TERM): h
+ya-elab/steps-bad.scm:87: error[syntax] in malformed at root: not a step, (NAME #"T" TERM) or (NAME TERM): (5 a h)
+ya-elab/steps-bad.scm:88: error[syntax] in malformed at h6: the step has no term
+ya-elab/steps-bad.scm:89: error[syntax] in malformed at h7: not a proof term: (ok_a1i . h)
+ya-elab/steps-bad.scm:90: error[syntax] in malformed at h8: not a proof term: (:verb h h)
+ya-elab/steps-bad.scm:91: error[syntax] in malformed at h9: not a proof term: ()
+ya-elab/steps-bad.scm:92: error[syntax] in malformed at root: not a proof term: 5
+ya-elab/steps-bad.scm:95: error[syntax] in statements at h2: formula a ->: expecting an expression
+ya-elab/steps-bad.scm:96: error[sort] in statements at h3: the statement has sort nat, which is not provable and has no coercion to a provable sort
+ya-elab/steps-bad.scm:97: error[syntax] in statements at h4: formula a -> b: b is no variable, and no sort fits it as a dummy
+ya-elab/steps-bad.scm:116: error[syntax] in calls at root: by is a hypothesis or theorem here, and calls no tactic
+ya-elab/steps-bad.scm:119: error[syntax] in forms at h1: by takes a tactic by its name: (by TACTIC ARG ... [:cert C])
+ya-elab/steps-bad.scm:120: error[syntax] in forms at h2: by takes a tactic by its name: (by TACTIC ARG ... [:cert C])
+ya-elab/steps-bad.scm:121: error[unknown] in forms at h3: unknown tactic nothing
+ya-elab/steps-bad.scm:122: error[syntax] in forms at h4: :cert takes 1 certificate, the last part of by
+ya-elab/steps-bad.scm:123: error[syntax] in forms at h5: :cert takes 1 certificate, the last part of by
+ya-elab/steps-bad.scm:124: error[syntax] in forms at h6: :cert takes 1 certificate, the last part of by
+ya-elab/steps-bad.scm:125: error[syntax] in forms at h7: by proves a stated goal: give the step its statement, (NAME #"T" TERM)
+ya-elab/steps-bad.scm:126: error[syntax] in forms at h8.1: by proves a stated goal: give the step its statement, (NAME #"T" TERM)
+ya-elab/steps-bad.scm:127: error[unknown] in forms at root: unknown theorem or hypothesis by
+ya-elab/steps-bad.scm:131: error[unsolved] in open_goal at h3.1: state it first: the goal of assumption is known here only as ?_1 -> b
+ya-elab/steps-bad.scm:136: error[tactic] in gave_up at h2: tactic assumption gave up: no hypothesis states the goal
+ya-elab/steps-bad.scm:137: error[uncertified] in gave_up at h3: tactic search found a certificate the source does not have: run `ya-elab fix`
+ya-elab/steps-bad.scm:138: error[tactic] in gave_up at h4: tactic mute gave up
+ya-elab/steps-bad.scm:140: error[tactic] in gave_up at root: tactic show gave up: (b (1 (b c)) ((h a) (h2 (im a b)) (h3 b) (h4 b) (h5 (im (P y) a))) ((reg a wff ()) (reg b wff ()) (bound y nat ())))
+ya-elab/steps-bad.scm:143: error[unify] in tactic_terms at h1: the term of tactic liar: the statements do not unify; expected a, got ?0 -> ?1 -> ?0
+ya-elab/steps-bad.scm:144: error[tactic] in tactic_terms at h2: the term of tactic hole leaves 1 goal
+ya-elab/steps-bad.scm:145: error[tactic] in tactic_terms at h3: the term of tactic short leaves 2 goals
+ya-elab/steps-bad.scm:146: error[tactic] in tactic_terms at h4: tactic procedure made no refine term: a procedure
+ya-elab/steps-bad.scm:147: error[tactic] in tactic_terms at h5: tactic internal made no refine term: (:verb (hyp h) (im a a))
+ya-elab/steps-bad.scm:148: error[syntax] in tactic_terms at h6: the term of tactic nested: by is for the source
+ya-elab/steps-bad.scm:149: error[tactic] in tactic_terms at h7: tactic opaque found a certificate that is not data
+ya-elab/steps-bad.scm:150: error[unify] in tactic_terms at h8.1: the term of tactic liar: the statements do not unify; expected a, got ?2 -> ?3 -> ?2
+ya-elab/steps-bad.scm:155: error[uncertified] in uncertified at h3: tactic search found a certificate the source does not have: run `ya-elab fix`
+ya-elab/steps-bad.scm:156: error[uncertified] in uncertified at h4.4: tactic search found a certificate the source does not have: run `ya-elab fix`
+ya-elab/steps-bad.scm:156: error[uncertified] in uncertified at h4.5: tactic search found a certificate the source does not have: run `ya-elab fix`
+ya-elab/steps-bad.scm:157: error[uncertified] in uncertified at 2: tactic search found a certificate the source does not have: run `ya-elab fix`
+ya-elab/steps-bad.scm:161: error[stale] in stale at h1: tactic search refuses its certificate, which in the source is stale, run `ya-elab fix`: the path does not lead to the goal
+ya-elab/steps-bad.scm:162: error[stale] in stale at h2: tactic search refuses its certificate, which in the source is stale, run `ya-elab fix`: the path does not lead to the goal
+ya-elab/steps-bad.scm:164: error[stale] in stale at h4: tactic exactly's certificate in the source is stale, run `ya-elab fix`: the statements do not unify; expected b -> a, got a
+ya-elab/steps-bad.scm:165: error[stale] in stale at h5: tactic restless found another certificate: the one in the source is stale, run `ya-elab fix`
+ya-elab/steps-bad.scm:166: error[stale] in stale at h6: tactic assumption takes no certificate: the one in the source is stale, run `ya-elab fix`
+ya-elab/steps-bad.scm:167: error[stale] in stale at root: tactic search refuses its certificate, which in the source is stale, run `ya-elab fix`: the path does not lead to the goal
+ya-elab/steps-bad.scm:174: error[fuel] in fuel at h2.1.1.1.1.1.1.1.1.1: out of fuel after 30 unification steps; expected (a -> a) -> (a -> a) -> a, got ?18 -> ?19
+ya-elab/steps-bad.scm: 2 theorems elaborated and replay-checked, 78 errors; proves the first 14 of 14 declarations of tests/steps/logic.mm0; 145 unification steps

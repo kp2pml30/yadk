@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# The proof form (issue #7, I7.2; core/steps.scm):
+# - steps-unit.scm on both stores, with 1 and 3 jobs, with and without a cache, to MMB and MMU: the
+#   same bytes, which mm0-c accepts; steps-bad.scm's reports in both formats, as tests/steps/*.expect
+#   pins them
+# - theorems in steps are the same MMB and MMU as with the nested terms; 60 steps that each use the
+#   one before twice stay small
+# - tactics are in scope as declarations are, each name once; a proof whose tactic has no certificate
+#   writes nothing and is reported again from the cache, as the certificate reported makes it pass
+# Usage: steps.sh YA-LISP SCRATCH
+set -euo pipefail
+lisp=$(realpath "$1")
+s=$2/steps
+cd "$(dirname "$0")/../.."
+model=ya-elab/tests/steps/logic.mm0
+mkdir -p "$s/tree/t"
+ln -s "$PWD"/ya-elab/{core,mm0,out,tests} "$s/tree/"
+
+fail() {
+	printf 'steps: %s\n' "$@" >&2
+	exit 1
+}
+
+# check FILE NAME [ARG]...: FILE's check, its output in NAME.log, its exit code in $code
+check() {
+	local file=$1 name=$2
+	shift 2
+	code=0
+	"$lisp" "$file" check "$@" >"$s/$name.log" 2>&1 || code=$?
+}
+
+# good FILE NAME: FILE elaborates in every mode to the same output, NAME.mmb and NAME.mmu
+good() {
+	local format store jobs run
+	for format in mmb mmu; do
+		check "$1" "$2" --out "$s/$2.$format"
+		[[ $code == 0 ]] || fail "$2: $format: exit $code" "$(<"$s/$2.log")"
+		for store in c ref; do
+			for jobs in 1 3; do
+				for run in none cold warm; do
+					opts=(--store $store --out "$s/again.$format")
+					[[ $run == none ]] || opts+=(--cache "$s/cache-$2-$format-$store-$jobs")
+					YA_LISP_JOBS=$jobs check "$1" again "${opts[@]}"
+					[[ $code == 0 ]] && cmp "$s/$2.$format" "$s/again.$format" ||
+						fail "$2: $format, store $store, $jobs jobs, cache $run: exit $code or another output" "$(<"$s/again.log")"
+				done
+				! grep -q '^cache: 0 hits' "$s/again.log" || fail "$2: no hits on the second run" "$(<"$s/again.log")"
+			done
+		done
+	done
+	"$lisp" ya-elab/mmu-mmb.scm "$s/$2.mmu" "$s/again.mmb" >"$s/again.log" 2>&1 && cmp "$s/$2.mmb" "$s/again.mmb" || fail "$2: the MMU is not the MMB" "$(<"$s/again.log")"
+	mm0-c "$s/$2.mmb" <$model >"$s/again.log" 2>&1 || fail "$2: mm0-c exit $?" "$(<"$s/again.log")"
+}
+
+good ya-elab/steps-unit.scm unit
+for mode in line sexp; do
+	for store in c ref; do
+		check ya-elab/steps-bad.scm "$mode" --store $store --errors "$mode"
+		[[ $code == 1 ]] || fail "$mode: exit $code" "$(<"$s/$mode.log")"
+		diff ya-elab/tests/steps/$mode.expect "$s/$mode.log" >&2 || fail "$mode, store $store: the report differs from tests/steps/$mode.expect"
+	done
+done
+echo "steps: $(sed -n 's/.*: \([0-9]*\) theorems elaborated.*/\1/p' "$s/unit.log") theorems, the same on both stores, 1 and 3 jobs and a cache, accepted by mm0-c; $(grep -c 'error\[' ya-elab/tests/steps/line.expect) errors as pinned in both formats"
+
+# program NAME UNIT...: the program NAME.scm of the units t/UNIT.scm
+program() {
+	local name=$1 u
+	shift
+	{
+		printf '(import (core file) (core main)'
+		printf ' (prefix (t %s) %s:)' $(for u; do echo "$u" "$u"; done)
+		printf ')\n(define P (proof-file "tests/steps/logic.mm0"))\n'
+		printf '(import-unit P %s:F)\n' "$@"
+		printf '(define main (proof-main P))\n'
+	} >"$s/tree/$name.scm"
+}
+# unit NAME IMPORTS FORMS: the unit t/NAME.scm, on the logic and the units t/IMPORT
+unit() {
+	local u
+	{
+		printf '(define-library (t %s) (import (owl toplevel) (core file) (prefix (tests steps logic) logic:)' "$1"
+		for u in $2; do printf ' (prefix (t %s) %s:)' "$u" "$u"; done
+		printf ') (export F) (begin\n(define F (unit "%s"))\n(import-unit F logic:F)\n' "$1"
+		for u in $2; do printf '(import-unit F %s:F)\n' "$u"; done
+		printf '%s))\n' "$3"
+	} >"$s/tree/t/$1.scm"
+}
+
+unit nested '' "
+(theorem F mpd ((a b c wff) (h1 #\"a -> b\") (h2 #\"a -> b -> c\")) #\"a -> c\" '(ax_2 h2 h1))
+(theorem F id ((a wff)) #\"a -> a\" '(mpd (! ax_1 _ a) ax_1))
+(theorem F twice ((a b c wff) (h1 #\"a\") (h2 #\"a -> b\") (h3 #\"a -> b -> c\")) #\"(c /\\ b) /\\ b\"
+	'(ax_an (ax_an (ax_mp (mpd h2 h3) h1) (ax_mp h2 h1)) (ax_mp h2 h1)))
+(theorem F quantified ((a wff) (h #\"a\")) #\"a\" '(ax_inst (! ax_gen y _ (ax_mp ax_1 h))))
+(theorem F folded ((a wff) (h #\"both a\")) #\"a /\\ a\" '(ax_mp id h))"
+unit stepped '' "
+(theorem F mpd ((a b c wff) (h1 #\"a -> b\") (h2 #\"a -> b -> c\")) #\"a -> c\" (proof (h3 #\"(a -> b) -> a -> c\" (ax_2 h2)) (h3 h1)))
+(theorem F id ((a wff)) #\"a -> a\" (proof (h1 (! ax_1 a a)) (h2 #\"a -> (a -> a) -> a\" ax_1) (mpd h1 h2)))
+(theorem F twice ((a b c wff) (h1 #\"a\") (h2 #\"a -> b\") (h3 #\"a -> b -> c\")) #\"(c /\\ b) /\\ b\"
+	(proof (h4 #\"b\" (ax_mp h2 h1)) (h5 (mpd h2 h3)) (h6 #\"c\" (by search :cert (h3 h1 h2 h1))) (h7 #\"c\" (ax_mp h5 h1)) (h8 #\"c /\\ b\" (by conj h7 h4)) (by conj h8 h4)))
+(theorem F quantified ((a wff) (h #\"a\")) #\"a\" (proof (h2 #\"P y -> a\" (ax_mp ax_1 h)) (h3 #\"al y (P y -> a)\" (ax_gen h2)) (ax_inst h3)))
+(theorem F folded ((a wff) (h #\"both a\")) #\"a /\\ a\" (proof (h2 #\"a /\\ a -> a /\\ a\" id) (ax_mp h2 h)))"
+for name in nested stepped; do
+	program $name $name
+	good "$s/tree/$name.scm" $name
+done
+for format in mmb mmu; do cmp "$s/nested.$format" "$s/stepped.$format" || fail "steps are another $format than nested terms"; done
+echo 'steps: 5 theorems in steps and as nested terms are the same MMB and MMU'
+
+steps=
+for i in {1..60}; do steps+="(h$i #\"a\" (dup h$((i - 1)) h$((i - 1))))"; done
+unit doubled '' "
+(theorem F dup ((a wff) (h1 #\"a\") (h2 #\"a\")) #\"a\" '(ax_mp (ax_mp ax_1 h1) h2))
+(theorem F doubled ((a wff) (h0 #\"a\")) #\"a\" (proof $steps h60))"
+program doubled doubled
+good "$s/tree/doubled.scm" doubled
+size=$(stat -c %s "$s/doubled.mmb")
+((size < 4096)) || fail "60 doubling steps are an MMB of $size bytes"
+echo "steps: 60 doubling steps are an MMB of $size bytes"
+
+# tactics. error NAME WANT: the program fails with a line that has WANT
+error() {
+	check "$s/tree/$1.scm" "$1"
+	[[ $code == 1 ]] && grep -qF -- "$2" "$s/$1.log" || fail "$1: exit $code, not: $2" "$(<"$s/$1.log")"
+}
+own='(tactic F own (λ (goal ctx args cert) (values (quote h) #f)))'
+use='(theorem F NAME ((a wff) (h #"a")) #"a" (proof (by own)))'
+unit one '' "$own
+${use/NAME/one_use}"
+unit other '' "$own"
+unit left one "${use/NAME/left_use}"
+unit right one "${use/NAME/right_use}"
+unit diamond 'left right' "${use/NAME/diamond_use}"
+program diamond diamond
+good "$s/tree/diamond.scm" diamond
+unit apart '' "${use/NAME/apart_use}"
+program apart one apart
+error apart 'error[unknown] in apart_use at root: unknown tactic own'
+unit both 'one other' ''
+program both both
+error both 'an import: duplicate: tactic own is of one and of other'
+unit again one "$own"
+program again again
+error again 'error[statement] in own: a tactic of this name is there already, of one'
+unit value '' '(tactic F own (quote h))'
+program value value
+error value 'error[syntax] in own: a tactic is a procedure'
+echo 'steps: tactics come with the units imported, each name of 1 unit'
+
+unit user '' '(theorem F user ((a b wff) (h1 #"a -> b") (h2 #"a")) #"b" (proof (h3 #"b" (by search)) h3))'
+program user user
+for jobs in 1 3; do
+	for misses in 2 1; do
+		echo stale >"$s/user.mmb"
+		YA_LISP_JOBS=$jobs check "$s/tree/user.scm" user --errors sexp --cache "$s/cache-user-$jobs" --out "$s/user.mmb"
+		[[ $code == 1 && ! -e $s/user.mmb ]] && grep -qF "(cert (h1 h2))" "$s/user.log" && grep -q " $misses misses$" "$s/user.log" ||
+			fail "user: $jobs jobs, $misses misses: exit $code" "$(<"$s/user.log")"
+	done
+	[[ $(find "$s/cache-user-$jobs" -path '*/elab/unit/*' -type f ! -name '.*' | wc -l) == 1 ]] || fail 'user: the unit without a certificate left a cache entry'
+done
+sed -i 's/(by search)/(by search :cert (h1 h2))/' "$s/tree/t/user.scm"
+good "$s/tree/user.scm" user
+echo 'steps: a missing certificate fails the unit on every run and leaves no cache entry; written out it passes'

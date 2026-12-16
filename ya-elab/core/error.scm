@@ -1,7 +1,8 @@
 # Elaboration errors (ELABORATOR.md E7): a record first, text second. An error is an ff of fields:
 #   kind      one of error-kinds
 #   file line decl                      where: the proof file, the line of the form, the declaration
-#   path      child indices into the proof term, from its root
+#   path      child indices into the proof term, from its root; in a step of a proof form (core
+#             steps) the step's name is before them
 #   proof     the proof term, printed with the failing subterm between >> <<
 #   message   1 line
 #   expected actual                     statements, as math
@@ -12,6 +13,11 @@
 #             a path step (unfold D) enters the unfolding of definition D
 #   trace     tactic frames, outermost first, each (name arg ...)
 #   fuel      unification steps the declaration took
+#   tactic    the tactic that the source gives no certificate or a stale one
+#   cert      the certificate that tactic found, if it did
+# and not printed
+#   item      the index of the failing step or last item in the proof form
+#   more      the errors after this one in the declaration
 # Terms are elided past a depth and width; an elided subterm prints as a handle FIELD@PATH, which
 # --expand FIELD@PATH prints in full. Both prints are deterministic
 
@@ -33,10 +39,12 @@
 				sort      # a term argument of the wrong sort, or not a variable for a bound binder
 				dv        # arguments that break a disjoint-variable condition of the theorem applied
 				goals     # goals left at the end of a declaration
-				unsolved  # a metavariable without a value at the end
+				unsolved  # a metavariable without a value at the end, or in the goal of a closing tactic
 				syntax    # a malformed form or proof term
 				statement # a statement that does not parse or differs from the .mm0
 				tactic    # a tactic gave up
+				uncertified # a closing tactic found a certificate the source does not have
+				stale     # a closing tactic's certificate in the source is not one for the goal
 				replay    # the checker rejected an elaborated proof
 				io))      # a file cannot be read
 
@@ -65,7 +73,10 @@
 			(if (null? xs) "" (fold (λ (acc x) (string-append acc sep x)) (car xs) (cdr xs))))
 
 		(define (show-step s)
-			(if (pair? s) (string-append "(" (symbol->string (car s)) " " (symbol->string (cadr s)) ")") (number->string s)))
+			(cond
+				((pair? s) (string-append "(" (symbol->string (car s)) " " (symbol->string (cadr s)) ")"))
+				((symbol? s) (symbol->string s))
+				(else (number->string s))))
 
 		(define (show-path path)
 			(if (null? path)
@@ -171,7 +182,7 @@
 							(else (string-append "(" (join " " (reverse out)) " . " (sexp-text xs) ")")))))
 				(else (atom-text x))))
 
-		(define field-order '(kind file line decl path proof message expected actual goal hyps vars holes clash trace fuel))
+		(define field-order '(kind file line decl path proof message tactic cert expected actual goal hyps vars holes clash trace fuel))
 
 		(define (error-sexp e)
 			(sexp-text

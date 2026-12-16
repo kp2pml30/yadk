@@ -6,6 +6,9 @@
 #   (def F [pub|abstract|local] an ((a b wff)) wff #"~(a -> ~b)")
 #   (axiom F ax_mp ((a b wff) (_ #"a -> b") (_ #"a")) #"b")
 #   (theorem F [pub|local] a1i ((a b wff) (h #"b")) #"a -> b" '(ax_1 h))
+#   (theorem F [pub|local] NAME BINDERS STATEMENT (proof (h1 #"a" TERM) ... TERM))
+#                                          a proof in stated steps, data (core steps)
+#   (tactic F NAME PROCEDURE)              what (by NAME ...) in such a proof calls
 #   (delimiter F #"( ~" #") ,")  (prefix F not #"~" 41)  (infixl F an #"/\" 34)  (infixr ...)
 #   (coercion F name from to)  (set-option F extra-args PROCEDURE)  (set-option F fuel N)
 #   (notation F cab ((bound x set) (ph (wff x))) class (#"{" max) x (#"|" 0) ph (#"}" 0))
@@ -15,12 +18,12 @@
 # A binder group is (x ... SORT), (x ... (SORT DEP ...)), (bound x ... SORT) or a hypothesis
 # (NAME #"FORMULA"), _ for no name. Each form becomes the MM0 statement it stands for, parsed and
 # checked by (mm0 parse) against the environment so far. A proof is a refine pre-expression or a
-# tactic, a procedure from a state to a result (core tactic).
+# tactic, a procedure from a state to a result (core tactic), or the form (proof ...) as it is.
 
 (define-library (core file)
 	(import (owl toplevel) (core tactic) (core form))
 	(export
-		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option frozen generate
+		proof-file unit import-unit sort term def axiom theorem delimiter prefix infixl infixr coercion notation set-option tactic frozen generate
 		lisp-step
 		refine by focus have get-goals traced tac-then tac-orelse tac-bind tac-return tac-fail)
 	(begin
@@ -48,14 +51,26 @@
 			(syntax-rules ()
 				((set-option f key value) (define f (add-decl f 'option #f 'key "" value)))))
 
+		# in scope from here on in the unit and in the units importing it, as a declaration
+		(define-syntax tactic
+			(syntax-rules ()
+				((tactic f name value) (define f (add-decl f 'tactic #f 'name "" value)))))
+
+		# (proof ...) is taken by its name, whatever proof is bound to: it is data, never evaluated
 		(define-syntax theorem
-			(syntax-rules (pub local)
-				((theorem f pub name binders stmt proof)
-					(define f (add-decl f 'theorem 'name 'pub (assert-text "theorem" 'name 'binders stmt) (cons proof 'binders))))
-				((theorem f local name binders stmt proof)
-					(define f (add-decl f 'theorem 'name 'local (assert-text "theorem" 'name 'binders stmt) (cons proof 'binders))))
-				((theorem f name binders stmt proof)
-					(define f (add-decl f 'theorem 'name 'local (assert-text "theorem" 'name 'binders stmt) (cons proof 'binders))))))
+			(syntax-rules (pub local proof)
+				((theorem f pub name binders stmt (proof . items))
+					(define f (add-decl f 'theorem 'name 'pub (assert-text "theorem" 'name 'binders stmt) '((:steps . items) . binders))))
+				((theorem f local name binders stmt (proof . items))
+					(define f (add-decl f 'theorem 'name 'local (assert-text "theorem" 'name 'binders stmt) '((:steps . items) . binders))))
+				((theorem f name binders stmt (proof . items))
+					(define f (add-decl f 'theorem 'name 'local (assert-text "theorem" 'name 'binders stmt) '((:steps . items) . binders))))
+				((theorem f pub name binders stmt value)
+					(define f (add-decl f 'theorem 'name 'pub (assert-text "theorem" 'name 'binders stmt) (cons value 'binders))))
+				((theorem f local name binders stmt value)
+					(define f (add-decl f 'theorem 'name 'local (assert-text "theorem" 'name 'binders stmt) (cons value 'binders))))
+				((theorem f name binders stmt value)
+					(define f (add-decl f 'theorem 'name 'local (assert-text "theorem" 'name 'binders stmt) (cons value 'binders))))))
 
 		(define-syntax axiom
 			(syntax-rules ()

@@ -6,7 +6,7 @@
 (define-library (core elab)
 	(import (owl toplevel) (ya store)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
-		(core error) (core context) (core conv) (core tactic) (core replay) (core mm1) (core text) (out mmu) (out mmb))
+		(core error) (core context) (core conv) (core tactic) (core steps) (core replay) (core mm1) (core text) (out mmu) (out mmb))
 	(export opt decl-error public flat-decls notation-kinds unshare run-decls entries-pieces)
 	(begin
 		# a run: the options of the command line and what the file sets
@@ -120,22 +120,30 @@
 			(lets ((name (decl-name d)) (args (list-ref d 2)) (hyps (list-ref d 3)) (concl (list-ref d 4))
 					(mark st ((store-checkpoint S) st))
 					(options (ctx-get ctx 'options))
-					(st ((store-set-fuel S) st (or (opt run 'fuel) (get options 'fuel #f) default-fuel)))
+					(fuel (or (opt run 'fuel) (get options 'fuel #f) default-fuel))
+					(st ((store-set-fuel S) st fuel))
 					(unit (ctx-get ctx 'unit))
 					(extra (and (not (opt run 'no-extra-args)) (get options 'extra-args #f)))
 					(world (ctx-get ctx 'world))
 					(s (mm1-enter (start-state S st ctx name (or unit (opt run 'file)) (and (not unit) (get (opt run 'lines) name #f)) args hyps concl extra) world))
 					(steps0 (state-get s 'steps0))
-					(tac (if (procedure? proof) proof (refine proof)))
+					(steps? (and (pair? proof) (eq? (car proof) ':steps)))
+					(tac
+						(cond
+							(steps? (prove-steps (cdr proof) (ctx-get ctx 'tactics) d fuel))
+							((procedure? proof) proof)
+							(else (refine proof))))
 					(r ((traced (list 'theorem name) tac) s))
 					(world dirty (mm1-leave (result-state r) world))
-					(r (if (result-ok? r) (extract (result-state r)) r))
+					# the steps are extracted and replay-checked one by one
+					(r (if (and (result-ok? r) (not steps?)) (extract (result-state r)) r))
 					(st (state-get (result-state r) 'st))
 					(steps (- (car ((store-stats S) st)) steps0))
 					(st ((store-rollback S) st mark)))
 				(if (not (result-ok? r))
 					(values (result-value r) steps st #f)
-					(values (checked run ctx d (state-get (result-state r) 'dummies) (result-value r)) steps st (and dirty world)))))
+					(let ((dummies (state-get (result-state r) 'dummies)))
+						(values (if steps? (list ':proof dummies (result-value r)) (checked run ctx d dummies (result-value r))) steps st (and dirty world))))))
 
 		# what is no MMU proof in DUMMIES PROOF, as (PART), or #false. Its form only: names are symbols,
 		# lists are proper, and a subproof has the parts its head says
@@ -166,7 +174,8 @@
 					((eq? (car p) ':conv) (list ':conv (cadr p) (caddr p) (walk (cadddr p) lets)))
 					(else (cons (car p) (cons (cadr p) (map (λ (q) (walk q lets)) (cddr p))))))))
 
-		# a theorem's proof: a refine term or tactic is elaborated; (:exact DUMMIES PROOF), the
+		# a theorem's proof: a refine term, a tactic or (:steps STEP ... LAST), the proof form (core
+		# steps), is elaborated; (:exact DUMMIES PROOF), the
 		# explicit term mm0-rs found, is replay-checked only; (:frozen DUMMIES PROOF) is MMU taken as
 		# it is, not replay-checked, for what reads the output to judge, the MMB writer, mm0-rs and
 		# mm0-c (ELABORATOR.md E12.6, E12.8): (values outcome steps st world), as elaborate
@@ -258,14 +267,17 @@
 		#   own      unit → its steps, oldest first
 		#   options  set-option's options in scope: the unit's own over its imports', a later import's
 		#            over an earlier one's, as MM1 merges globals; unit-options unit → its options at its end
+		#   tactics  the tactics in scope for (by NAME ...), name → (UNIT . PROCEDURE), each name 1 unit's;
+		#            unit-tactics unit → its tactics at its end
 		#   world    the Lisp world of (core mm1), each import's over it (mm1-world-merge); unit-worlds
 		#            unit → its world at its end
 		#   dirty    whether the unit changed its world: its MM1 Lisp ran effects that later units may
 		#            see, so the result cache cannot stand for it and gets no entry of it
-		(define scope-fields '(env unit unit-key steps order in fresh options world dirty))
+		(define scope-fields '(env unit unit-key steps order in fresh options tactics world dirty))
 
 		(define (scope-start ctx unit key)
 			(pipe ctx (ctx-put 'env env-empty) (ctx-put 'unit unit) (ctx-put 'unit-key key) (ctx-put 'steps '()) (ctx-put 'options empty)
+				(ctx-put 'tactics empty)
 				(ctx-put 'world mm1-world-empty) (ctx-put 'dirty #f)
 				(ctx-put 'order '()) (ctx-put 'in empty) (ctx-put 'fresh #t) (ctx-put 'ranked #f)))
 
@@ -304,6 +316,7 @@
 							(ctx-put 'exports (put (or (ctx-get ctx 'exports) empty) unit (cons (ctx-get ctx 'env) (reverse (cons unit (ctx-get ctx 'order))))))
 							(ctx-put 'own (put (or (ctx-get ctx 'own) empty) unit (reverse (ctx-get ctx 'steps))))
 							(ctx-put 'unit-options (put (or (ctx-get ctx 'unit-options) empty) unit (ctx-get ctx 'options)))
+							(ctx-put 'unit-tactics (put (or (ctx-get ctx 'unit-tactics) empty) unit (ctx-get ctx 'tactics)))
 							(ctx-put 'unit-worlds
 								(put (or (ctx-get ctx 'unit-worlds) empty) unit
 									(if (ctx-get ctx 'dirty) (mm1-world-prune (ctx-get ctx 'world)) (ctx-get ctx 'world))))
@@ -311,19 +324,34 @@
 							(ctx-put 'ranked #f))))
 				(fold (λ (ctx fv) (ctx-put ctx (car fv) (cdr fv))) ctx (zip cons scope-fields saved))))
 
+		# the tactics ours with those of an import, or a fault when 2 units have 1 of a name
+		(define (merge-tactics ours theirs)
+			(ff-fold
+				(λ (ff name x)
+					(let ((old (and (not (fault? ff)) (get ff name #f))))
+						(cond
+							((fault? ff) ff)
+							((and old (not (equal? (car old) (car x))))
+								(make-fault 'duplicate #f name (msg "tactic " name " is of " (car old) " and of " (car x))))
+							(else (put ff name x)))))
+				ours theirs))
+
 		# the units of unit's closure the scope does not have yet, their own steps added in unit's
 		# order: ctx or a fault
 		(define (scope-merge ctx unit)
 			(lets ((ex (get (ctx-get ctx 'exports) unit #f))
-					(ctx (pipe ctx (ctx-put 'ranked #f)
+					(tactics (merge-tactics (ctx-get ctx 'tactics) (get (ctx-get ctx 'unit-tactics) unit empty)))
+					(ctx (pipe ctx (ctx-put 'ranked #f) (ctx-put 'tactics tactics)
 							(ctx-put 'options (ff-fold put (ctx-get ctx 'options) (get (ctx-get ctx 'unit-options) unit empty)))
 							(ctx-put 'world
 								(mm1-world-merge (ctx-get ctx 'world) (get (ctx-get ctx 'unit-worlds) unit mm1-world-empty)
 									(fold (λ (ff u) (put ff u #t)) empty (cdr ex)) unit)))))
-				(if (ctx-get ctx 'fresh)
-					(pipe ctx (ctx-put 'env (car ex)) (ctx-put 'order (reverse (cdr ex)))
-						(ctx-put 'in (fold (λ (ff u) (put ff u #t)) empty (cdr ex))) (ctx-put 'fresh #f))
-					(fold
+				(cond
+					((fault? tactics) tactics)
+					((ctx-get ctx 'fresh)
+						(pipe ctx (ctx-put 'env (car ex)) (ctx-put 'order (reverse (cdr ex)))
+							(ctx-put 'in (fold (λ (ff u) (put ff u #t)) empty (cdr ex))) (ctx-put 'fresh #f)))
+					(else (fold
 						(λ (ctx u)
 							(cond
 								((fault? ctx) ctx)
@@ -336,7 +364,7 @@
 										(if (fault? env)
 											env
 											(pipe ctx (ctx-put 'env env) (ctx-put 'order (cons u (ctx-get ctx 'order))) (ctx-put 'in (put (ctx-get ctx 'in) u #t))))))))
-						ctx (cdr ex)))))
+						ctx (cdr ex))))))
 
 		# the store's ranks of the defs in scope set to their ranks in env, if a scope changed since:
 		# (values ctx st)
@@ -397,7 +425,7 @@
 		(define (run-decls-in run S decls initial)
 			(let loop ((ds decls) (ctx (scope-start ctx-empty #f #f)) (st initial) (outs '()) (pubs '()))
 				(define flushed
-					(if (and (pair? ds) (pair? (or (ctx-get ctx 'pending) '())) (not (memq (car (car ds)) '(cached par enter leave merge))))
+					(if (and (pair? ds) (pair? (or (ctx-get ctx 'pending) '())) (not (memq (car (car ds)) '(cached par tactic enter leave merge))))
 						(lets ((ctx st (flush-pending S ctx st))) (cons ctx st))
 						(cons ctx st)))
 				(define ctx2 (tick run (car flushed) (and (pair? ds) (car ds))))
@@ -443,6 +471,13 @@
 																		(lets ((ctx st (add-frozen S (ctx-put c 'frozen (put known (item-name x) d)) st d)))
 																			(walk (cdr xs) ctx st (cons (list (item-vis x) d x (ctx-get ctx 'unit-key)) pubs))))))))))))))
 							((eq? kind 'option) (loop (cdr ds) (ctx-put ctx 'options (put (ctx-get ctx 'options) vis proof)) st outs pubs))
+							((eq? kind 'tactic)
+								(lets ((tactics (ctx-get ctx 'tactics)) (unit (ctx-get ctx 'unit)) (old (get tactics vis #f))
+										(bad (λ (kind message) (stop (decl-error run kind vis message 'file (or unit (opt run 'file)) 'line #f)))))
+									(cond
+										(old (bad 'statement (msg "a tactic of this name is there already" (if (car old) (msg ", of " (car old)) ""))))
+										((not (procedure? proof)) (bad 'syntax "a tactic is a procedure (GOAL CTX ARGS CERT) → (values PRE CERT)"))
+										(else (loop (cdr ds) (ctx-put ctx 'tactics (put tactics vis (cons unit proof))) st outs pubs)))))
 							((eq? kind 'enter) (loop (cdr ds) (scope-enter ctx name proof) st outs pubs))
 							((eq? kind 'leave)
 								(let ((key (ctx-get ctx 'unit-key)))

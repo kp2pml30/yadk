@@ -33,7 +33,7 @@
 				*toplevel* import define-library))
 
 		(define declaration-names
-			'(theorem axiom def sort term notation coercion prefix infixl infixr set-option delimiter frozen generate lisp-step))
+			'(theorem axiom def sort term notation coercion prefix infixl infixr set-option tactic delimiter frozen generate lisp-step))
 
 		# the names whose meaning a skeleton rests on
 		(define form-names (append '(import-unit unit define define-values begin export) (append declaration-names syntax-names)))
@@ -121,7 +121,7 @@
 					((def) (cond ((= n 5) '()) ((<= 6 n 7) (list-tail x (- n 1))) (else #f)))
 					((sort term notation coercion) '())
 					((prefix infixl infixr) (and (= n 5) (list (list-ref x 3))))
-					((set-option) (and (= n 4) (list-tail x 3)))
+					((set-option tactic) (and (= n 4) (list-tail x 3)))
 					((delimiter frozen generate lisp-step) (cddr x))
 					(else #f))))
 
@@ -152,7 +152,11 @@
 						(cond
 							((not code) #f)
 							((eq? (car x) 'theorem)
-								(let ((k (- (length x) 1))) (and (ok? (car code)) (clean? (cadr code) names imported) (take x k))))
+								(let ((pf (cadr code)))
+									(and (ok? (car code))
+										# (proof ...) is data whatever it has, as the macro quotes it
+										(or (and (pair? pf) (eq? (car pf) 'proof)) (clean? pf names imported))
+										(take x (- (length x) 1)))))
 							(else (and (all ok? code) x)))))))
 
 		(define (body-skeleton forms imported)

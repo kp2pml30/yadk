@@ -90,6 +90,7 @@
                       ./ya-elab/core/job.scm
                       ./ya-elab/core/main.scm
                       ./ya-elab/core/model.scm
+                      ./ya-elab/core/place.scm
                       ./ya-elab/core/source.scm
                       ./ya-elab/out/link.scm
                     ]

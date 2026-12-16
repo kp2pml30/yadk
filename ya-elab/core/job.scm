@@ -46,7 +46,7 @@
 							((merge) (loop (cdr ds) stack n (add (list 'imp (get index (cadr x) #f) x)) index))
 							(else (loop (cdr ds) stack n (add x) index)))))))
 
-		(define (own-items u) (filter (λ (x) (not (memq (car x) '(imp option)))) (caddr u)))
+		(define (own-items u) (filter (λ (x) (not (memq (car x) '(imp option tactic)))) (caddr u)))
 
 		# a unit whose declarations are 1 cache entry, read
 		(define (unit-hit? u)
@@ -59,7 +59,7 @@
 					(cond
 						((null? xs) #t)
 						((eq? (car (car xs)) 'imp) (and (not own) (after (cdr xs) own)))
-						(else (after (cdr xs) (or own (not (eq? (car (car xs)) 'option)))))))))
+						(else (after (cdr xs) (or own (not (memq (car (car xs)) '(option tactic))))))))))
 
 		(define (unit-imports u) (map cadr (filter (λ (x) (eq? (car x) 'imp)) (caddr u))))
 
@@ -76,7 +76,7 @@
 								(lets ((j (cadr (car items)))
 										(seen out (if (get seen j #f) (values seen out) (emit j seen out))))
 									(loop (cdr items) seen (cons (caddr (car items)) out) placed)))
-							((or (eq? v u) hit (eq? (car (car items)) 'option)) (loop (cdr items) seen (cons (car items) out) placed))
+							((or (eq? v u) hit (memq (car (car items)) '(option tactic))) (loop (cdr items) seen (cons (car items) out) placed))
 							(placed (loop (cdr items) seen out placed))
 							(else (loop (cdr items) seen (cons (list 'par name #f "" (list '() (cdr (assq v ifaces)) '() 0 #f)) out) #t))))))
 			(lets ((seen out (emit u empty '()))) (reverse out)))
@@ -135,7 +135,7 @@
 			(lets ((table (ff-map (λ (i u)
 						(let ((r (get entries i #f)))
 							(list (car u) #f (if r
-								(append (filter (λ (x) (memq (car x) '(imp option))) (caddr u))
+								(append (filter (λ (x) (memq (car x) '(imp option tactic))) (caddr u))
 									(list (list 'cached (car u) #f "" (cons '() (cdr r)))))
 								(caddr u))))) original))
 					(is (iota 0 1 (ff-fold (λ (n i u) (+ n 1)) 0 table)))

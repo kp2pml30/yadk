@@ -11,7 +11,7 @@
 (define-library (core main)
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 load)
-		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (out mmu) (out mmb) (out link)
+		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (core place) (out mmu) (out mmb) (out link)
 		(only (ya sys) sys-export-keys) (only (ya cache) make-cache cache-sweep)
 		(only (ya hash) blake3) (only (ya par) par-jobs))
 	(export proof-main)
@@ -115,7 +115,7 @@
 					(λ (acc o)
 						(lets ((same (list-ref acc 0)) (eq (list-ref acc 1)) (df (list-ref acc 2)) (missing (list-ref acc 3)) (ex (list-ref acc 4))
 								(name (car o)) (t (get theirs name #f)) (theirs (and t (unshare (list-ref t 6))))
-								(ours (and (not (error? (cadr o))) (caddr (cadr o)))))
+								(ours (and (not (error? (cadr o))) (unshare (caddr (cadr o))))))
 							(cond
 								((error? (cadr o)) acc)
 								((not t) (list same eq df (+ missing 1) ex))
@@ -151,7 +151,7 @@
 							(case (car x)
 								((enter) (loop (cdr ds) (cons k stack) (+ k 1) placed (cons (list 'enter (cadr x) #f "" #f) out)))
 								((leave) (loop (cdr ds) (cdr stack) k placed (cons x out)))
-								((merge option) (loop (cdr ds) stack k placed (cons x out)))
+								((merge option tactic) (loop (cdr ds) stack k placed (cons x out)))
 								(else (cond
 									((not r) (loop (cdr ds) stack k placed (cons x out)))
 									((get placed i #f) (loop (cdr ds) stack k placed out))
@@ -268,14 +268,21 @@
 				(define (refuse path . parts) (delete-file fs path) (say sys (msg* parts)))
 				# nor one written in part
 				(define (unwritten what path) (refuse path what ": cannot write " path))
-				(define (out-error o) (if (error? o) o (cadr o)))
+				# the errors of o, those of the items of a proof form at the items' lines
+				(define (out-errors o)
+					(let ((e (if (error? o) o (cadr o))))
+						(map
+							(λ (e)
+								(lets ((line (error-get e 'line)) (k (error-get e 'item)) (at (and line k (item-line (opt run 'text) line k))))
+									(if at (error-put e 'line at) e)))
+							(cons e (or (error-get e 'more) '())))))
 				(lets ((mm0-errors proved
 							(cond
 								((opt run 'only) (values '() #f))
 								((mm0-error? loaded) (values (list (make-error 'io (format-error loaded) 'file (opt run 'file))) 0))
 								((not (eq? loaded #t)) (values (list (make-error 'io (msg "cannot read " mm0-path) 'file (opt run 'file))) 0))
 								(else (compare-mm0 run pubs (opt run 'mm0-flat) (fold (λ (ff o) (if (and (not (error? o)) (error? (cadr o))) (put ff (car o) #t) ff)) empty outs)))))
-						(errors (append (map out-error (filter bad? outs)) mm0-errors))
+						(errors (append (foldr append '() (map out-errors (filter bad? outs))) mm0-errors))
 						(done (filter (λ (o) (not (bad? o))) outs)))
 					(for-each (λ (e) (print-error sys run e)) errors)
 					# a later theorem may use a failed one, so a partial file would be wrong
@@ -405,6 +412,7 @@
 										(put 'mm0-flat flat)
 										(put 'mm0-decls
 											(fold (λ (ff d) (if (and (logical? d) (decl-name d)) (put ff (decl-name d) d) ff)) empty flat))
+										(put 'text text)
 										(put 'lines (form-lines text)))))
 							(let ((status (if (opt run 'variants) (check-variants sys f run) (check-file sys f run))))
 								(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB"))
