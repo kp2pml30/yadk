@@ -554,4 +554,142 @@
 				`(imp @ bkM_insE
 					,(a 'nl_goMovI 'orld 'orld) ,(a 'nl_goMovR 'orrd 'orld) ,(a 'nl_goAdd 'orld 'orld 'orrd) ,(a 'nl_goSub 'orrd 'orld 'orrd)
 					,(a 'nl_goJrcxz 'orld 'orrd 'orrd) ,(a 'nl_goJmp 'orld 'orrd 'orrd 'orrd) ,(a 'nl_goNop 'orrd 'orrd 'orrd 'orrd)
-					,(b 'nl_goLd 'orld 'orld) ,(b 'nl_goLdx 'orrd 'orld) ,(b 'nl_goShr 'orrd) ,(c 'nl_goSt 'orld) ,(c 'nl_goStx 'orrd))))))
+					,(b 'nl_goLd 'orld 'orld) ,(b 'nl_goLdx 'orrd 'orld) ,(b 'nl_goShr 'orrd) ,(c 'nl_goSt 'orld) ,(c 'nl_goStx 'orrd))))
+
+		# --Runs in lockstep
+
+		(theorem F nl_sysAt ((M P class)) #"x_sysPrefix M P -> a64_at M P mz x_escape"
+			(proof
+				(fetched #"x_sysPrefix M P -> x_fetch M P" (Lsyl anl anl))
+				(zero #"x_sysPrefix M P -> pAdd P mz = P" (Dadd02 (Lsyl ripNat (Lsyl anll fetched))))
+				(octet #"x_sysPrefix M P -> x_byte M (pAdd P mz) = x_escape" (mEqTrd (Lsyl x_byteCong zero) (Lsyl anl anr)))
+				(iand (mpbird (bkM_fetchD (La1i mEqId) zero) fetched) octet)))
+		(theorem F nl_sysIns ((M P R N S M2 class)) #"x_sysPrefix M P -> ~ a64_ins M P R N S M2"
+			'(Lsyl bkM_tEsc nl_sysAt))
+		(theorem F nl_trapSys ((M P N class)) #"x_trap M P N -> x_sysPrefix M P"
+			'(Lmpd Lid (eord (exp (Lsyl (absurd bkM_ne2a) (Lsyl anrl (Lsyl anr anr)))) (exp (Lsyl anl anr)))))
+		(theorem F nl_emSys ((M P R class)) #"bkM_em M P R -> x_sysPrefix M P"
+			(fresh '(eex @ eex @ eex @ eex @ eex @ eex @ Lsyl nl_trapSys bkM_emitTrap)))
+		(theorem F nl_headed ((M P R N S class) (t t2 set) (bound b z d e set))
+			#"E. b E. z E. d E. e (x_emitStep M P R N S b z d e /\ zOp e t2 t) -> ~ zEmpty t"
+			'(eex @ eex @ eex @ eex @ Lsyl opNonEmpty anr))
+		# With no event left to emit, a step is silent
+		(theorem F nl_quietAt ((p r m tr t t2 p1 r1 m1 t1 t3 set) (bound p2 r2 m2 b z d e set))
+			#"a64_cfg p r m tr t /\ zEmpty tr /\ ((a64_cfg p1 r1 m1 t1 t /\ a64_cfg p2 r2 m2 t3 t2) /\ ((t3 = t1 /\ a64_ins m1 p1 r1 p2 r2 m2) \/ (m2 = m1 /\ E. b E. z E. d E. e (x_emitStep m1 p1 r1 p2 r2 b z d e /\ zOp e t3 t1)))) -> bkM_out m p r tr t2"
+			(proof
+				(same #"a64_cfg p r m tr t /\ zEmpty tr /\ ((a64_cfg p1 r1 m1 t1 t /\ a64_cfg p2 r2 m2 t3 t2) /\ ((t3 = t1 /\ a64_ins m1 p1 r1 p2 r2 m2) \/ (m2 = m1 /\ E. b E. z E. d E. e (x_emitStep m1 p1 r1 p2 r2 b z d e /\ zOp e t3 t1)))) -> p = p1 /\ (r = r1 /\ (m = m1 /\ tr = t1))"
+					(sylc bkM_cfgInj anll (Lsyl anl anrl)))
+				(silent #"(p = p1 /\ (r = r1 /\ (m = m1 /\ tr = t1))) /\ a64_cfg p2 r2 m2 t3 t2 /\ (t3 = t1 /\ a64_ins m1 p1 r1 p2 r2 m2) -> bkM_out m p r tr t2"
+					(Lsyl (!! iex p2) @ Lsyl (!! iex r2) @ Lsyl (!! iex m2) @ iand
+						(mpbid (Lsyl bkM_cfgT (Lsyl (bi1i mSetEq) (mEqTrd anrl (opsSym (Lsyl anr (Lsyl anr (Lsyl anr anll))))))) anlr)
+						(mpbird (bkM_insD (Lsyl anl (Lsyl anr (Lsyl anr anll))) (Lsyl anl anll) (Lsyl anl (Lsyl anr anll))) anrr)))
+				(event #"(p = p1 /\ (r = r1 /\ (m = m1 /\ tr = t1))) /\ zEmpty tr /\ (m2 = m1 /\ E. b E. z E. d E. e (x_emitStep m1 p1 r1 p2 r2 b z d e /\ zOp e t3 t1)) -> bkM_out m p r tr t2"
+					(sylc absurd (Lsyl nl_headed anrr)
+						(mpbid (Lsyl emptyCong (Lsyl (bi1i mSetEq) (Lsyl anr (Lsyl anr (Lsyl anr anll))))) anlr)))
+				(Lmpd (Lsyl anr anr)
+					(eord (exp (Lsyl silent (iand (anwl (iand same (Lsyl anr anrl))) anr)))
+						(exp (Lsyl event (iand (anwl (iand same anlr)) anr)))))))
+		(theorem F nl_quiet ((p r m tr t t2 set))
+			#"a64_cfg p r m tr t /\ zEmpty tr /\ iterEdge t t2 a64_step -> bkM_out m p r tr t2"
+			(fresh
+				'(Lmpd (Lsyl (bi1i bkM_stepAt) anr) @ opsElim @ opsElim @ opsElim @ opsElim @ opsElim @ opsElim @ opsElim @
+					opsElim @ exp @ Lsyl nl_quietAt (iand anll anr))))
+		# Where 1 bank has an instruction, no bank has an event
+		(theorem F nl_follow ((p r t m q s k tr v v2 set))
+			#"a64_ins m p r q s k /\ a64_cfg p t m tr v /\ iterEdge v v2 a64_step -> bkM_out m p t tr v2"
+			'(Lmpd (sylc bkM_steps anlr anr) (eord idd (exp (sylc absurd (Lsyl (con3 nl_emSys) (Lsyl (Lcon2 nl_sysIns) (anwl anll))) anr)))))
+		# Configurations at 1 rip and memory, with the traces `te` and `tr` left, and banks that differ in RFLAGS only
+		(def F local nl_cfgs ((te tr u v set) (dummy p m r t set)) wff
+			#"E. p E. m E. r E. t ((a64_cfg p r m te u /\ a64_cfg p t m tr v) /\ nl_eq r t)")
+		(theorem F nl_cfgsD ((te tr u v a b set)) #"u =s a /\ v =s b -> (nl_cfgs te tr u v <-> nl_cfgs te tr a b)"
+			(fresh '(exeqd @ exeqd @ exeqd @ exeqd @ aneq1d (aneqd (Lsyl bkM_cfgC anl) (Lsyl bkM_cfgC anr)))))
+		(theorem F nl_cfgPM ((p p2 m m2 r t c set)) #"p = p2 /\ m = m2 -> (a64_cfg p r m t c <-> a64_cfg p2 r m2 t c)"
+			(fresh
+				'(exeqd @ exeqd @ aneqd (Lsyl opCongA (Lsyl (bi1i mSetEq) anr)) (aneq2d (Lsyl opCongA (Lsyl (bi1i mSetEq) anl))))))
+		(theorem F nl_join ((te tr p m r t q2 k2 u v set) (bound q k s s2 set))
+			#"nl_eq r t /\ (a64_cfg q s k te u /\ a64_ins m p r q s k) /\ (a64_cfg q2 s2 k2 tr v /\ a64_ins m p t q2 s2 k2) -> nl_cfgs te tr u v"
+			(proof
+				(one #"nl_eq r t /\ (a64_cfg q s k te u /\ a64_ins m p r q s k) /\ (a64_cfg q2 s2 k2 tr v /\ a64_ins m p t q2 s2 k2) -> nl_out q q2 k k2 s s2"
+					(Lsyl nl_insDet (iand (iand anll (Lsyl anr anlr)) anrr)))
+				(moved #"nl_eq r t /\ (a64_cfg q s k te u /\ a64_ins m p r q s k) /\ (a64_cfg q2 s2 k2 tr v /\ a64_ins m p t q2 s2 k2) -> a64_cfg q s2 k tr v"
+					(mpbird (Lsyl nl_cfgPM (Lsyl anl one)) anrl))
+				(Lsyl (!! iex q) @ Lsyl (!! iex k) @ Lsyl (!! iex s) @ Lsyl (!! iex s2) @ iand (iand (Lsyl anl anlr) moved) (Lsyl anr one))))
+		(theorem F nl_stepAt ((te tr p m r t u v u2 v2 set))
+			#"zEmpty te /\ ((a64_cfg p r m te u /\ a64_cfg p t m tr v) /\ nl_eq r t) /\ (iterEdge u u2 a64_step /\ iterEdge v v2 a64_step) -> nl_cfgs te tr u2 v2"
+			(fresh
+				'(Lmpd (Lsyl nl_quiet (iand (iand (Lsyl anll anlr) anll) anrl)) @ opsElim @ opsElim @ opsElim @ exp @
+					Lmpd (Lsyl nl_follow (iand (iand anrr (anwl (Lsyl anlr anlr))) (anwl anrr))) @ opsElim @ opsElim @ opsElim @ exp @
+					Lsyl nl_join (iand (iand (anwll (Lsyl anr anlr)) anlr) anr))))
+		(theorem F nl_stepLock ((te tr u v u2 v2 set))
+			#"zEmpty te /\ (iterEdge u u2 a64_step /\ iterEdge v v2 a64_step) -> nl_cfgs te tr u v -> nl_cfgs te tr u2 v2"
+			(fresh '(opsElim @ opsElim @ opsElim @ opsElim @ exp @ Lsyl nl_stepAt (iand (iand anll anr) anlr))))
+		(theorem F nl_goAt ((tr r s v set) (bound p m t q k s2 c x set))
+			#"a64_cfg p t m tr v /\ nl_eq r t /\ a64_ins m p r q s k -> E. c iterEdge v c a64_step"
+			(proof
+				(left #"a64_cfg p t m tr v /\ nl_eq r t /\ a64_ins m p r q s k /\ x = tr -> a64_cfg p t m x v"
+					(mpbird (Lsyl bkM_cfgT (Lsyl (bi1i mSetEq) anr)) an3l))
+				(next #"a64_cfg p t m tr v /\ nl_eq r t /\ a64_ins m p r q s k /\ x = tr /\ a64_ins m p t q s2 k -> E. c iterEdge v c a64_step"
+					(Lmpd (La1i bkM_cfgExists) (!! eximd c @ exp @ Lmpd anlr @ Lmpd anr @ Lsyl a64f_edge (anwll left))))
+				(!! opsUse x (La1i ir_setIsSet) @ !! opsUse s2 (Lsyl nl_insGo (iand anllr anlr)) next)))
+		(theorem F nl_goLock ((te tr u v u2 set) (bound c set))
+			#"zEmpty te /\ iterEdge u u2 a64_step -> nl_cfgs te tr u v -> E. c iterEdge v c a64_step"
+			(fresh
+				'(opsElim @ opsElim @ opsElim @ opsElim @ exp @
+					Lmpd (Lsyl nl_quiet (iand (iand (Lsyl anll anr) anll) anlr)) @ opsElim @ opsElim @ opsElim @ exp @
+					Lsyl nl_goAt (iand (anwl (iand (Lsyl anlr anr) (Lsyl anr anr))) anrr))))
+
+		(theorem F nl_zeroAt ((j set)) #"j = mz -> zEmpty j"
+			(fresh '(!! opsUse e (La1i emptySet) (mpbid (Lsyl emptyCong (Lsyl (bi1i mSetEq) (mEqTrd (Lsyl mZeroBridge anr) (opsSym anl)))) anr))))
+		(theorem F nl_succAt ((i j y set)) #"j = ms y /\ i = y -> zSucc i j"
+			(fresh
+				'(!! opsUse k (La1i successorExists)
+					(mpbid (Lsyl succEqR (Lsyl (bi1i mSetEq) (mEqTrd (Lsyl mSuccBridge anr) (mEqTrd (anwl (Lsyl Tsuceq anr)) (opsSym anll))))) anr))))
+		# Runs of one length from such configurations end in such, when the first has no event
+		(def F local nl_tie ((a b te tr set) (J class) (dummy j v w set)) wff
+			#"A. j A. v A. w (j = J -> foldVal a a64_step j v -> foldVal b a64_step j w -> nl_cfgs te tr v w)")
+		(theorem F nl_tieCong ((a b te tr set) (J K class)) #"J = K -> (nl_tie a b te tr J <-> nl_tie a b te tr K)"
+			(fresh '(aleqd @ aleqd @ aleqd @ imeq1d Teqeq2)))
+		(theorem F nl_tieAt ((a b te tr y set) (bound j v w set))
+			#"nl_tie a b te tr y -> j = y -> foldVal a a64_step j v -> foldVal b a64_step j w -> nl_cfgs te tr v w"
+			'(Lsyl eal (Lsyl eal eal)))
+		(theorem F nl_tie0 ((a b te tr set)) #"nl_cfgs te tr a b -> nl_tie a b te tr mz"
+			(fresh
+				'(iald @ iald @ iald @ exp @ exp @ exp @ mpbird
+					(Lsyl nl_cfgsD
+						(iand (mpbid (Lsyl foldZeroEq (Lsyl nl_zeroAt anllr)) anlr) (mpbid (Lsyl foldZeroEq (Lsyl nl_zeroAt anllr)) anr)))
+					an3l)))
+		(theorem F nl_tieS ((a b te tr y set)) #"zEmpty te -> nl_tie a b te tr y -> nl_tie a b te tr (ms y)"
+			(fresh
+				'(exp @ iald @ iald @ iald @ exp @ exp @ exp @ !! opsUse i (La1i ir_setIsSet) @
+					Lmpd (Lmpd (anwl anlr) (Lsyl xi_foldSuccE (Lsyl nl_succAt (iand (anwll anlr) anr)))) @ !! opsElim v1 @ exp @
+					Lmpd (Lmpd (anwll anr) (Lsyl xi_foldSuccE (Lsyl nl_succAt (iand (anwl (anwll anlr)) anlr)))) @ !! opsElim w1 @ exp @
+					Lmpd
+						(Lmpd anrl @ Lmpd (Lsyl anl anlr) @ Lmpd (anwll anr) @ Lsyl nl_tieAt (anwll (anwll (anwll anr))))
+						(Lsyl nl_stepLock (iand (anwll (anwll (anwll anl))) (iand (Lsyl anr anlr) anrr))))))
+		(theorem F nl_lock ((a b te tr n set)) #"zEmpty te /\ nl_cfgs te tr a b -> pNat n -> nl_tie a b te tr n"
+			(fresh
+				'(interpIndD nl_tieCong nl_tieCong nl_tieCong nl_tieCong (Lsyl nl_tie0 anr) (Lsyl nl_tieS anll))))
+		# A run of `N` steps goes through step `n` before
+		(def F local nl_cuts ((z n set) (R N class) (dummy j w v u set)) wff
+			#"A. j A. w (j = N -> foldVal z R j w -> paLT n j -> E. v E. u (foldVal z R n v /\ iterEdge v u R))")
+		(theorem F nl_cutsCong ((z n set) (R N K class)) #"N = K -> (nl_cuts z n R N <-> nl_cuts z n R K)"
+			(fresh '(aleqd @ aleqd @ imeq1d Teqeq2)))
+		(theorem F nl_cutsAt ((z n y set) (R class) (bound j w v u set))
+			#"nl_cuts z n R y -> j = y -> foldVal z R j w -> paLT n j -> E. v E. u (foldVal z R n v /\ iterEdge v u R)"
+			'(Lsyl eal eal))
+		(theorem F nl_cuts0 ((z n set) (R class)) #"pNat n -> nl_cuts z n R mz"
+			(fresh '(iald @ iald @ exp @ exp @ exp @ sylc absurd (anwll (anwl (Lsyl ordZeroLeast Lid))) (mpbid (Lsyl ordLtCongR anllr) anr))))
+		(theorem F nl_someEdge ((P wff) (v w set) (R class) (bound u set)) #"P /\ iterEdge v w R -> E. u (P /\ iterEdge v u R)"
+			(fresh '(!! put u (exp (iand (Lsyl anl anr) (mpbird (Lsyl (exeqd (aneq1d opCongB)) anl) (Lsyl anr anr)))))))
+		(theorem F nl_cutsS ((z n y set) (R class)) #"pNat n /\ pNat y -> nl_cuts z n R y -> nl_cuts z n R (ms y)"
+			(let ((before '(Lmpd (anwl anlr) (Lsyl xi_foldSuccE (Lsyl nl_succAt (iand (anwll anlr) anr))))))
+				(fresh
+					`(exp @ iald @ iald @ exp @ exp @ exp @ !! opsUse i (La1i ir_setIsSet) @
+						Lmpd (Lmpd (mpbid (Lsyl ordLtCongR (anwll anlr)) anlr)
+							(sylc bkS_LltSucc (anwll (anwll anll)) (anwll (anwll anlr)))) @ eord
+						(exp @ Lmpd (anwl ,before) @ !! eximd v @ exp @ Lsyl nl_someEdge @ iand
+							(mpbird (Lsyl foldL (Lsyl (bi1i mSetEq) (mEqTrd anlr (opsSym (anwll anr))))) (Lsyl anl anr)) (Lsyl anr anr))
+						(exp @ Lmpd (anwl ,before) @ !! opsElim v1 @ exp @ Lmpd (mpbird (Lsyl ordLtCongR (anwll anr)) anlr) @
+							Lmpd (Lsyl anl anr) @ Lmpd (anwll anr) @ Lsyl nl_cutsAt (anwll (anwll (anwll anr))))))))
+		(theorem F nl_cut ((z n N set) (R class)) #"pNat n -> pNat N -> nl_cuts z n R N"
+			(fresh '(interpIndD nl_cutsCong nl_cutsCong nl_cutsCong nl_cutsCong nl_cuts0 nl_cutsS)))))
