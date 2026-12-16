@@ -25,3 +25,25 @@ status=0
 "$prove" "$d/main.scm" "$d/out/model.mm0" --allow /dev/null >"$d/audit.log" 2>&1 || status=$?
 [[ $status == 1 ]] && grep -q '^+axiom ax1 ' "$d/audit.log" || { cat "$d/audit.log" >&2; exit 1; }
 echo 'ya-prove: different theorem rejected by mm0-c; unlisted axiom rejected by --allow'
+# The certificate a tactic finds is printed as the source takes it
+{
+	printf '(import (only (mm0-join) witness))\n'
+	sed -n '/^(theorem P pub twice/q; p' "$d/main.scm" | sed 1d
+	cat <<-'SCM'
+		(tactic P named (λ (goal ctx args cert)
+			(let ((h (or cert (find (λ (h) (equal? (cadr h) goal)) (get ctx 'hyps #f)))))
+				(values (and h (car h)) (and h (list (car h)))))))
+		(theorem P pub twice ((a b wff) (_ #"a") (hyp1 #"b")) #"(a -> a) -> b" (proof (h #"b" (by named)) (mp ax1 h)))
+		(define main (proof-main P))
+	SCM
+} >"$d/steps.scm"
+status=0
+"$prove" "$d/steps.scm" "$d/out/model.mm0" >"$d/steps.log" 2>&1 || status=$?
+cert=$(sed -n 's/.*: error\[uncertified\] in twice at h: .*; the one found is \(:cert .*\)$/\1/p' "$d/steps.log")
+[[ $status == 1 && $cert == ':cert (hyp1)' ]] || { cat "$d/steps.log" >&2; exit 1; }
+status=0
+"$prove" "$d/steps.scm" "$d/out/model.mm0" --errors sexp >"$d/steps.log" 2>&1 || status=$?
+[[ $status == 1 ]] && grep -q '^(error (kind uncertified) .* (cert (hyp1)) ' "$d/steps.log" || { cat "$d/steps.log" >&2; exit 1; }
+sed "s/(by named)/(by named $cert)/" "$d/steps.scm" >"$d/certified.scm"
+"$prove" "$d/certified.scm" "$d/out/model.mm0"
+echo 'ya-prove: a missing certificate is printed, and accepted once in the source'

@@ -54,11 +54,11 @@ A theorem's proof is a quoted refine term, or a flat list of steps and the term 
 		(ax_an h6 h4)))
 ```
 
-`(NAME #"T" TERM)` checks `TERM` against `T`, and `(NAME TERM)` takes the statement the term proves; `NAME` is then a hypothesis of the items after it, and may not be the name of anything else. Every step that fails is reported, at its line, and those after it are still checked
+`(NAME #"T" TERM)` checks `TERM` against `T`, and `(NAME TERM)` takes the statement the term proves; `NAME` is then a hypothesis of the items after it, and may not be the name of anything else. Every step that fails is reported by its name, and those after it are still checked. An error has the step's line when the theorem is in the proof program itself; for one in a unit it has the unit's name and line 0
 
 - No goal is left to a later step. `_` for a term argument is found by unification within its step; `_` or `?` for a proof fails the build and prints the goal. `(by TACTIC ARG ...)` closes a goal that is stated in full, and never turns it into another one
-- A tactic that searches finds a certificate, which the source has after `:cert`, so that a build checks and does not search. A certificate that is missing or stale fails the build with a message to run `ya-elab fix`, which is not there yet: until then, copy the certificate from the error's `cert`, printed with `--errors sexp`
-- `(tactic F NAME PROCEDURE)` names a tactic for its unit and the units importing it. `ya-elab/core/steps.scm` says what a procedure takes and returns, `ya-elab/tests/steps/logic.scm` has 3
+- A tactic that searches finds a certificate, which the source has after `:cert`, so that a build checks and does not search. A certificate that is missing or stale fails the build with a message to run `ya-elab fix`, which is not there yet. Until then: when it is missing, the error ends with `:cert C`, to be copied to the end of the `(by ...)`; one longer than 400 characters is printed only with `ya-prove ... --errors sexp`, as the error's `cert`. When it is stale, take `:cert C` out and build again for the new one
+- `(tactic F NAME PROCEDURE)` names a tactic for its unit and the units importing it. `ya-elab/core/steps.scm` says what a procedure takes and returns, `ya-elab/tests/steps/logic.scm` has 3. An error in the procedure itself ends the build without the theorem's name
 
 ### Specification
 

@@ -1,4 +1,4 @@
-usage() { echo 'usage: ya-prove PROOF.scm MODEL.mm0 [--allow FILE] [--cold]' >&2; exit 2; }
+usage() { echo 'usage: ya-prove PROOF.scm MODEL.mm0 [--allow FILE] [--cold] [--errors line|sexp]' >&2; exit 2; }
 (($# >= 2)) || usage
 out_format=
 # shellcheck source=/dev/null
@@ -8,10 +8,12 @@ model=$(realpath -e -- "$2")
 shift 2
 cache=$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")
 allow=
+errors=line
 while (($#)); do
 	case $1 in
 	--allow) (($# >= 2)) && [[ -z $allow ]] || usage; allow=$(realpath -e -- "$2"); shift ;;
 	--cold) cache= ;;
+	--errors) [[ ${2-} == line || ${2-} == sexp ]] || usage; errors=$2; shift ;;
 	*) usage ;;
 	esac
 	shift
@@ -30,7 +32,7 @@ roots=(-I "$libraries")
 for dir in "${layout[@]:2}"; do roots+=(-I "$dir"); done
 opts=()
 [[ -z $cache ]] || opts=(--cache "$cache")
-"$lisp" "${roots[@]}" "${layout[0]}" check --base "${layout[1]}" --out "$s/proof.$out_format" "${opts[@]}"
+"$lisp" "${roots[@]}" "${layout[0]}" check --base "${layout[1]}" --errors "$errors" --out "$s/proof.$out_format" "${opts[@]}"
 [[ $out_format == mmb ]] || convert_mmu "$s/proof"
 "$lisp" "$runtime/mm0-join.scm" "$model" "$s/joined.mm0"
 mm0-c "$s/proof.mmb" <"$s/joined.mm0"
