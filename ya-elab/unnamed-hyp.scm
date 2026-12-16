@@ -12,6 +12,9 @@
 (infixr P im #"->" 25)
 (axiom P ax1 ((a b wff)) #"a -> b -> a")
 (axiom P mp ((a b wff) (_ #"a -> b") (_ #"a")) #"b")
-(theorem P pub twice ((a b wff) (_ #"a") (hyp1 #"b")) #"(a -> a) -> b" '(mp ax1 hyp1))
+(theorem P pub twice ((a b wff) (_ #"a") (hyp1 #"b")) #"(a -> a) -> b"
+	(proof
+		(weaken #"b -> (a -> a) -> b" ax1)
+		(mp weaken hyp1)))
 
 (define main (proof-main P))
