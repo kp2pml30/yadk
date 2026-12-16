@@ -125,8 +125,8 @@
 				((lisp-step f tactic) (define f (add-decl f 'lisp #f #f "" tactic)))))
 
 		# declarations as values (ELABORATOR.md E6.1): (proc ENV PARAM) gets the environment so far and --param (or #false) and returns
-		# ((VIS DECL PROOF) ...), DECL a def or theorem as (mm0 env) has it, terms as S-expressions,
-		# PROOF a refine pre-expression or a tactic for a theorem, #false for a def. They are checked
+		# a failure message (string) or ((VIS DECL PROOF) ...), DECL as (mm0 env) has it,
+		# PROOF a refine pre-expression or a tactic for a theorem, #false for a def. Items are checked
 		# (check-decl) and elaborated as if written at this place; nothing is printed and re-parsed
 		(define-syntax generate
 			(syntax-rules ()
