@@ -35,6 +35,13 @@ for run in cold warm; do
 	grep -qE "^cache-unit simplify/consumer .+ $state\$" "$log" || fail "consumer: not a cache $state" "$(<"$log")"
 done
 cmp "$s/cold.mmb" "$s/warm.mmb" || fail 'warm MMB differs'
+
+printf '\n# A consumer-only edit.\n' >>"$tree/t/consumer.scm"
+check edited --cache "$s/cache" --cache-trace --out "$s/edited.mmb"
+[[ $code == 0 ]] || fail "edited: exit $code" "$(<"$log")"
+grep -qE '^cache-unit simplify/setup .+ hit$' "$log" || fail 'edited: setup did not hit' "$(<"$log")"
+grep -qE '^cache-unit simplify/consumer .+ miss$' "$log" || fail 'edited: consumer did not miss' "$(<"$log")"
+cmp "$s/cold.mmb" "$s/edited.mmb" || fail 'edited MMB differs'
 check ref --store ref --out "$s/ref.mmb"
 [[ $code == 0 ]] || fail "ref: exit $code" "$(<"$log")"
 cmp "$s/cold.mmb" "$s/ref.mmb" || fail 'ref MMB differs'
@@ -70,6 +77,7 @@ error tactic unequal 'unequal normal forms'
 error tactic bad_local 'unknown local rewrite'
 error tactic collision 'shadow'
 error tactic refl_collision 'shadow'
+error stale helper_collision 'shadow'
 
 # Discovery takes three steps on the left and one on the right. A budget of three, shared by
 # both sides, must reject the very same proof that reported a certificate with a budget of four.

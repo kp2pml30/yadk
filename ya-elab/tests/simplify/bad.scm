@@ -33,4 +33,6 @@
 		(theorem F collision ((a b set) (anidm #"a =s b")) #"a =s b"
 			(proof (by simplify anidm)))
 		(theorem F refl_collision ((a wff) (Lbiid #"a")) #"a <-> a"
-			(proof (by simplify)))))
+			(proof (by simplify)))
+		(theorem F helper_collision ((a wff) (ax_mp #"a")) #"a <-> (a /\ a)"
+			(proof (by simplify :cert ((right () anidm)))))))
