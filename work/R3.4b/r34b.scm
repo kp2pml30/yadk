@@ -16,7 +16,8 @@
 		(prefix (only (R3.4b fxTrap) F) R3.4b/fxTrap:)
 		(prefix (only (R3.4b fxRet) F) R3.4b/fxRet:)
 		(prefix (only (R3.4b fxCall) F) R3.4b/fxCall:)
-		(prefix (only (R3.4b fxDeny) F) R3.4b/fxDeny:))
+		(prefix (only (R3.4b fxDeny) F) R3.4b/fxDeny:)
+		(prefix (only (R3.4b noLoop) F) R3.4b/noLoop:))
 	(export F)
 	(begin
 		(define F (unit "R3.4b/r34b"))
@@ -34,4 +35,5 @@
 		(import-unit F R3.4b/fxTrap:F)
 		(import-unit F R3.4b/fxRet:F)
 		(import-unit F R3.4b/fxCall:F)
-		(import-unit F R3.4b/fxDeny:F)))
+		(import-unit F R3.4b/fxDeny:F)
+		(import-unit F R3.4b/noLoop:F)))
