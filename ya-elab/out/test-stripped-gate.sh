@@ -13,6 +13,10 @@ ours=abc
 compare_stripped_mmb "$s/test.mmu"
 ours=abd
 if compare_stripped_mmb "$s/test.mmu"; then echo 'different stripped files accepted' >&2; exit 1; fi
+printf abc >"$s/given.mmb"
+compare_stripped_mmb "$s/test.mmu" "$s/given.mmb"
+printf abd >"$s/given.mmb"
+if compare_stripped_mmb "$s/test.mmu" "$s/given.mmb"; then echo 'different given file accepted' >&2; exit 1; fi
 our_writer() { return 1; }
 if compare_stripped_mmb "$s/test.mmu"; then echo 'writer failure accepted' >&2; exit 1; fi
 our_writer() { return 124; }

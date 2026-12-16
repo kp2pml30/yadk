@@ -1,8 +1,8 @@
 # ya-lisp ya-elab/mmu-mmb.scm IN.mmu OUT.mmb [--strip]
-# The MMB of an MMU file (out mmb), for mm0-c: what `mm0-rs compile -s` makes of it up to the index,
+# The MMB of an MMU file (out link), for mm0-c: what `mm0-rs compile -s` makes of it up to the index,
 # which --strip leaves out. Exit status 1 on an error, 2 on a usage error
 
-(import (mm0 lex) (out mmu) (out mmb))
+(import (mm0 lex) (out mmu) (out link))
 
 (define usage "usage: ya-lisp ya-elab/mmu-mmb.scm IN.mmu OUT.mmb [--strip]\n")
 
@@ -15,5 +15,5 @@
 					(mmb atoms (if (string? items) (values items atoms) (mmb-chunks items atoms (pair? (cddr args))))))
 				(cond
 					((string? mmb) (write-stderr sys (string-append "error: mmu-mmb: " in ": " mmb "\n")) 1)
-					((not (write-file fs (cadr args) mmb)) (write-stderr sys (string-append "error: mmu-mmb: cannot write " (cadr args) "\n")) 1)
+					((not (write-file fs (cadr args) mmb)) (delete-file fs (cadr args)) (write-stderr sys (string-append "error: mmu-mmb: cannot write " (cadr args) "\n")) 1)
 					(else 0))))))

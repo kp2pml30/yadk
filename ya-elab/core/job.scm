@@ -1,0 +1,179 @@
+# The units of a run, and the jobs that elaborate them (PA6). Here is all that decides what a unit's
+# elaboration runs on and what its cache entry holds: this library's key is in the key of each entry
+# (core cache), with that of (core elab), which it imports. What looks entries up, writes them and
+# reports them is (core main)
+
+(define-library (core job)
+	(import (owl toplevel) (mm0 error) (only (core error) error?) (core elab) (core entry) (only (out mmu) logical?) (only (out mmb) mmb-object?) (only (ya par) par-dag))
+	(export file-decls unit-table unit-imports unit-entry? replayable-units result-options run-units)
+	(begin
+		# the declarations of f in order, imported units inlined, and an ff of declaration name → the
+		# unit it is in. Where a unit is first imported, its items are (enter NAME #f "" KEY) ...
+		# (leave NAME #f "" #f), KEY its cache entry or #false; every import of it is then
+		# (merge NAME #f "" #f) in the importing unit, which is elaborated against its imports only
+		(define (file-decls f keys)
+			(let loop ((items (reverse (get f 'decls '()))) (unit (get f 'name #f)) (seen empty) (out '()) (origin empty)
+					(k (λ (seen out origin) (values (reverse out) origin))))
+				(cond
+					((null? items) (k seen out origin))
+					((eq? (car (car items)) 'unit)
+						(lets ((item (car items)) (name (cadr item)) (merge (list 'merge name #f "" #f)))
+							(if (get seen name #f)
+								(loop (cdr items) unit seen (cons merge out) origin k)
+								(loop (cadddr item) name (put seen name #t) (cons (list 'enter name #f "" (get keys (list-ref item 4) #f)) out) origin
+									(λ (seen out origin) (loop (cdr items) unit seen (cons merge (cons (list 'leave name #f "" #f) out)) origin k))))))
+					(else
+						(loop (cdr items) unit seen (cons (car items) out)
+							(if (and unit (symbol? (cadr (car items)))) (put origin (cadr (car items)) unit) origin) k)))))
+
+		# --Units in parallel (PA6). A unit the cache does not have is elaborated in a job of (ya par)
+		# against the steps of its imports, as a unit importing cache hits is, when it can be: its
+		# declarations after its imports, none frozen, the units of its closure such units or hits, no
+		# error, its MM1 Lisp world unchanged. The run takes the unit as a cached one, its pieces,
+		# outcomes and cache entry those of the job; it elaborates any other unit, as with 1 job
+
+		# the units of decls in the order they are entered: an ff of index → (NAME KEY ITEMS), ITEMS
+		# its own items and (imp INDEX MERGE) for each merge, the units entered inside it left out
+		(define (unit-table decls)
+			(let loop ((ds decls) (stack '()) (n 0) (table empty) (index empty))
+				(if (null? ds)
+					(ff-map (λ (i u) (list (car u) (cadr u) (reverse (caddr u)))) table)
+					(lets ((x (car ds))
+							(add (λ (y) (if (null? stack) table (let ((u (get table (car stack) #f))) (put table (car stack) (list (car u) (cadr u) (cons y (caddr u)))))))))
+						(case (car x)
+							((enter) (loop (cdr ds) (cons n stack) (+ n 1) (put table n (list (cadr x) (list-ref x 4) '())) (put index (cadr x) n)))
+							((leave) (loop (cdr ds) (cdr stack) n table index))
+							((merge) (loop (cdr ds) stack n (add (list 'imp (get index (cadr x) #f) x)) index))
+							(else (loop (cdr ds) stack n (add x) index)))))))
+
+		(define (own-items u) (filter (λ (x) (not (memq (car x) '(imp option tactic)))) (caddr u)))
+
+		# a unit whose declarations are 1 cache entry, read
+		(define (unit-hit? u)
+			(let ((o (own-items u)))
+				(and (pair? o) (null? (cdr o)) (eq? (car (car o)) 'cached) (pair? (list-ref (car o) 4)) (not (error? (list-ref (car o) 4))))))
+
+		(define (unit-eligible? u)
+			(and (not (any (λ (x) (memq (car x) '(frozen closure cached par))) (own-items u)))
+				(let after ((xs (caddr u)) (own #f))
+					(cond
+						((null? xs) #t)
+						((eq? (car (car xs)) 'imp) (and (not own) (after (cdr xs) own)))
+						(else (after (cdr xs) (or own (not (memq (car (car xs)) '(option tactic))))))))))
+
+		(define (unit-imports u) (map cadr (filter (λ (x) (eq? (car x) 'imp)) (caddr u))))
+
+		# the items a job of unit u runs: the units of its closure, entered as the run enters them, each
+		# but u and hits with its own items replaced by its steps in ifaces ((INDEX . STEPS) ...); u
+		# keyed by key
+		(define (job-decls table u key ifaces)
+			(define (emit v seen out)
+				(lets ((x (get table v #f)) (name (car x)) (hit (unit-hit? x)))
+					(let loop ((items (caddr x)) (seen (put seen v #t)) (out (cons (list 'enter name #f "" (if (eq? v u) key (cadr x))) out)) (placed #f))
+						(cond
+							((null? items) (values seen (cons (list 'leave name #f "" #f) out)))
+							((eq? (car (car items)) 'imp)
+								(lets ((j (cadr (car items)))
+										(seen out (if (get seen j #f) (values seen out) (emit j seen out))))
+									(loop (cdr items) seen (cons (caddr (car items)) out) placed)))
+							((or (eq? v u) hit (memq (car (car items)) '(option tactic))) (loop (cdr items) seen (cons (car items) out) placed))
+							(placed (loop (cdr items) seen out placed))
+							(else (loop (cdr items) seen (cons (list 'par name #f "" (list '() (cdr (assq v ifaces)) '() 0 #f)) out) #t))))))
+			(lets ((seen out (emit u empty '()))) (reverse out)))
+
+		# x, read from the cache, is (PIECES . STEPS) with pieces of run's format for the steps
+		(define (unit-entry? run x)
+			(and (pair? x) (list? (car x)) (list? (cdr x)) (all cached-step? (cdr x))
+				(if (eq? (opt run 'format) 'mmu)
+					(all bytevector? (car x))
+					(let ((ds (filter logical? (map cadr (cdr x)))))
+						(and (= (length (car x)) (length ds)) (all (λ (p) (mmb-object? (car p) (cdr p))) (zip cons (car x) ds)))))))
+
+		# the options of a run a unit's elaboration depends on, which its key covers; a job gets no others
+		(define result-options '(store fuel param format))
+
+		# a job: unit i elaborated on the results of the jobs it depends on, rs. → 'world when an importer
+		# cannot go by the unit's steps: it, or one of those, changed its Lisp world, or stopped at a
+		# declaration other than a theorem; or (IFACES RESULT), IFACES ((INDEX . STEPS) ...) of the job
+		# units of its closure and its own, RESULT (PIECES OUTS SHARED), or #false when a theorem failed
+		(define (unit-job run S table i rs)
+			(if (memq 'world rs)
+				'world
+				(lets ((ifaces (fold (λ (acc r) (fold (λ (acc p) (if (assq (car p) acc) acc (cons p acc))) acc (car r))) '() rs))
+						(u (get table i #f))
+						(key "unit"))
+					(if (null? (own-items u))
+						(list (cons (cons i '()) ifaces) (list '() '() 0))
+						(lets ((outs pubs prof (run-decls run S (job-decls table i key ifaces)))
+								# the end of the unit takes the key off its entries when its world changed
+								(own (filter (λ (e) (equal? (cadddr e) key)) pubs))
+								(failed (any (λ (o) (error? (cadr o))) (filter (λ (o) (not (error? o))) outs)))
+								(r (if (or failed (any error? outs)) "" (entries-pieces run pubs outs)))
+								(entry (and (pair? r) (get (cadddr r) key #f))))
+							(cond
+								((or (null? own) (any error? outs)) 'world)
+								(failed (list (cons (cons i (map (λ (e) (take e 2)) own)) ifaces) #f))
+								(entry (list (cons (cons i (reverse (cadr entry))) ifaces) (list (reverse (car entry)) outs (caddr r))))
+								(else 'world)))))))
+
+		# the units of table whose result may be an entry, as an ff: with their closures they are for
+		# jobs, and none runs MM1 Lisp between its declarations
+		(define (replayable-units table)
+			(define (visit seen i)
+				(if (get seen i #f) seen
+					(lets ((u (get table i #f)) (ds (unit-imports u)) (seen (fold visit seen ds)))
+						(put seen i
+							(if (and (unit-eligible? u) (not (any (λ (x) (eq? (car x) 'lisp)) (own-items u))) (all (λ (j) (eq? (get seen j #f) 'yes)) ds))
+								'yes 'no)))))
+			(ff-fold (λ (ff i x) (if (eq? x 'yes) (put ff i #t) ff)) empty
+				(ff-fold (λ (seen i _) (visit seen i)) empty table)))
+
+		# the units of original not in entries, an ff of index → (PIECES . STEPS), in jobs. → (values HITS
+		# DONE NEW): HITS the entries that hold, DONE ((INDEX PIECES STEPS OUTS SHARED) ...) of the jobs,
+		# NEW ((INDEX . ENTRY) ...) of those whose result may be an entry
+		(define (run-units run S original entries)
+			(lets ((table (ff-map (λ (i u)
+						(let ((r (get entries i #f)))
+							(list (car u) #f (if r
+								(append (filter (λ (x) (memq (car x) '(imp option tactic))) (caddr u))
+									(list (list 'cached (car u) #f "" (cons '() (cdr r)))))
+								(caddr u))))) original))
+					(is (iota 0 1 (ff-fold (λ (n i u) (+ n 1)) 0 table)))
+					(hit (fold (λ (ff i) (put ff i (unit-hit? (get table i #f)))) empty is))
+					(ok (fold (λ (ff i) (put ff i (or (get hit i #f) (unit-eligible? (get table i #f))))) empty is))
+					# index → the indices of its closure, as an ff
+					(closure
+						(fold
+							(λ (memo i)
+								(let visit ((i i) (memo memo))
+									(if (get memo i #f)
+										memo
+										(let ((memo (fold (λ (memo j) (visit j memo)) memo (unit-imports (get table i #f)))))
+											(put memo i
+												(fold (λ (c j) (ff-fold (λ (c k v) (put c k #t)) (put c j #t) (get memo j empty))) empty (unit-imports (get table i #f))))))))
+							empty is))
+					(job (fold (λ (ff i) (put ff i (and (not (get hit i #f)) (get ok i #f) (ff-fold (λ (a k v) (and a (get ok k #f))) #t (get closure i empty))))) empty is))
+					# the nearest job units i depends on, through hits
+					(deps (λ (i)
+						(let loop ((js (unit-imports (get table i #f))) (seen empty) (out '()))
+							(cond
+								((null? js) (reverse out))
+								((get seen (car js) #f) (loop (cdr js) seen out))
+								((get job (car js) #f) (loop (cdr js) (put seen (car js) #t) (cons (car js) out)))
+								(else (loop (append (unit-imports (get table (car js) #f)) (cdr js)) (put seen (car js) #t) out))))))
+					(js (filter (λ (i) (get job i #f)) is))
+					(jrun (fold (λ (ff k) (put ff k (opt run k))) empty result-options))
+					(rs (zip cons js (if (null? js) '() (par-dag (λ (i rs) (unit-job jrun S table i rs)) (map (λ (i) (cons i (deps i))) js)))))
+					# an entry is of a run in which no import changed its Lisp world, which its key, of
+					# the interfaces of the imports, does not say
+					(worlds (map car (filter (λ (ir) (eq? (cdr ir) 'world)) rs)))
+					(hits (ff-fold (λ (ff i v)
+						(if (any (λ (j) (get (get closure i empty) j #f)) worlds) ff (put ff i v))) empty entries))
+					(done (map
+						(λ (ir)
+							(lets ((i (car ir)) (ifaces (cadr ir)) (x (caddr ir)))
+								(list i (car x) (cdr (assq i ifaces)) (cadr x) (caddr x))))
+						(filter (λ (ir) (and (pair? (cdr ir)) (caddr ir))) rs)))
+					(replayable (replayable-units original)))
+				(values hits done
+					(map (λ (d) (cons (car d) (cons (cadr d) (caddr d)))) (filter (λ (d) (get replayable (car d) #f)) done)))))))

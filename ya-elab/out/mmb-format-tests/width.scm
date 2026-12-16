@@ -1,4 +1,4 @@
-(import (out mmb))
+(import (out mmb) (out link))
 
 (define (main sys)
 	(lets ((sort '(sort S pub (sort S ()) #f))

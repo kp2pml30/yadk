@@ -11,15 +11,19 @@ export YA_LISP_CACHE="$s/cache-lisp"
 mkdir "$s/out"
 ln -s "$root/mm0" "$s/mm0"
 cp "$root"/out/*.scm "$s/out/"
+# exported LIB NAME...: private helpers of (out LIB) exported too
+exported() {
+	awk -v names="${*:2}" '/^\t\(export / {sub(/\(export /, "&" names " ")} {print}' "$root/out/$1.scm" >"$s/out/$1.scm"
+}
+exported mmb dedup add add-all shared? subst pack refs-empty block-size
+exported link entry-header stmt-head u32 u64 rope-chunks rope-bytes sort-flags fill
 # These constructors materialize one pair per octet, even bytevector's variadic arguments
-if grep -nE '\((bytevector |bytevector-copy |list->bytevector |string->bytes |string->list )' "$root/out/mmb.scm"; then
+if grep -nE '\((bytevector |bytevector-copy |list->bytevector |string->bytes |string->list )' "$root"/out/{mmb,link}.scm; then
 	echo 'MMB encoder uses a byte-list path' >&2
 	exit 1
 fi
-helpers='key-hash dedup subst entry-header stmt-head cmd u32 u64 rope-chunks rope-bytes sort-flags'
-awk -v names="$helpers" '/^\t\(export mmb-chunks\)/ {sub(/mmb-chunks\)/, "mmb-chunks " names ")")} {print}' "$root/out/mmb.scm" >"$s/out/mmb.scm"
 cp "$d"/*.scm "$s/"
-for case in hash width pack index; do
+for case in dedup width pack index link; do
 	"$lisp" "$s/$case.scm"
 done
 reject() {
@@ -39,4 +43,4 @@ done
 for case in width negative narrow overflow; do
 	reject bad-scalar "$case" 'bytevector-uint-le:'
 done
-echo 'MMB format: hash, widths, packed fields, index names and overflow checks OK'
+echo 'MMB format: sharing, widths, packed fields, index names, linking and overflow checks OK'

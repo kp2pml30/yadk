@@ -2,7 +2,8 @@
 # builtins the transpiler maps to ya-lisp names need nothing here; this is the rest:
 #   (fresh PRE)                    refine PRE, then every metavariable left is a new dummy auxN
 #   (exact DUMMIES PROOF)          the proof term mm0-rs found, replay-checked only (E12.8)
-#   (frozen-proof DUMMIES PROOF)   its MMU proof as it is, judged by mm0-rs and mm0-c only (E12.6)
+#   (frozen-proof DUMMIES PROOF)   its MMU proof as it is, not replay-checked: the MMB writer,
+#                                  mm0-rs and mm0-c judge it (E12.6)
 #   (mm1-string X)  (mm1-nth N L)  MM1's ->string and nth (#undef past the end)
 #   (mm1-atom? X)                  MM1's atom?, true of a dummy! value too
 #   (mm1-dummy NAME SORT)          MM1's dummy!: (:dummy NAME SORT), which refine makes the dummy
@@ -77,7 +78,7 @@
 		# --Effects. An effectful MM1 function becomes one returning a tactic: what MM1 reads from
 		# hidden state it reads from the state, what it changes is threaded in it. A run's Lisp
 		# world, an ff of heap (ref id → value) and next (the next fixnum id), follows the units as
-		# their environments do (core file); a tactic's state carries it as heap, ref-next, ref-base (the
+		# their environments do (core elab); a tactic's state carries it as heap, ref-next, ref-base (the
 		# first id made since it entered: ids before it, and symbols, persist) and dirty (a
 		# persisting ref was written)
 

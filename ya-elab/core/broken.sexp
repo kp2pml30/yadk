@@ -1,5 +1,5 @@
 # Broken variants of peano-prop.scm theorems: each runs its theorem alone with the changes given and
-# must fail with the error kind at the path into its proof term (core/file.scm check-variants)
+# must fail with the error kind at the path into its proof term (core/main.scm check-variants)
 
 # a lemma with the wrong conclusion: a2i proves (a -> b) -> (a -> c), mpd wants a -> b -> c
 (variant wrong-lemma (theorem syl) (proof (mpd h2 (a2i h1))) (expect unify (2)))

@@ -16,13 +16,17 @@
 # - the libraries: ya-elab's (core, mm0, out) and work/'s committed ones, in 1 tree
 # - ya-elab --out on the result cache (none with --cold); copies of 1 file in 2
 #   tasks share a cache entry when their transpiled text and imports are the same
+# - our MMB, as YA_MMB says (proof-gate.sh): written from the proofs in memory, the default, or
+#   converted from our MMU. An MMU is made besides only to compare statements, of a transpiled task
+#   or with --switch, and then it must be the MMU of the judged MMB (mm0-rs's stripped MMB of it)
 # - the count of ya-elab as ya-elab/corpus/TASK.expect
 # - the verdict .mm0 (the task's .mm0 joined by ya-elab/mm0-join.scm, byte for byte as mm0-rs join)
-#   and our MMU as ya-elab/corpus/TASK.sha256 pins them, the MMU as a run with no cache made it, so
-#   a run on the cache gives the same bytes; the .mm0's primitives those of
-#   hello/primitives.allow; mm0-rs (exit 0) and mm0-c (exit 0) accept our MMU (with YA_MMB=ours our
-#   MMB writer, ya-elab/mmu-mmb.scm, in mm0-rs's place)
-# - the run's cache entries published once these checks pass
+#   and our MMB, without its index and with it, as ya-elab/corpus/TASK.sha256 pins them; the index is
+#   another with YA_MMB=mm0-rs, and not compared. A run on the cache gives the pinned bytes, and a
+#   second run on the cache too; the .mm0's primitives those of hello/primitives.allow; mm0-c
+#   (exit 0) accepts our MMB, and the converter (exit 0) our MMU when there is one
+# - ya-elab writes the run's cache entries before these checks; a verdict never rests on them, as the
+#   MMB of every run is judged
 # - negative controls: the last theorem of the last file with 2 theorems (of the closure, or the
 #   headline first) proved by the proof of the theorem before it, rejected by ya-elab; the last
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
@@ -61,7 +65,11 @@ while (($#)); do
 	shift
 done
 if [[ -n $update && -n $CACHE ]]; then
-	echo "--update pins the MMU of a run with no cache: give --cold too" >&2
+	echo "--update pins the MMB of a run with no cache: give --cold too" >&2
+	exit 2
+fi
+if [[ -n $update && $YA_MMB == mm0-rs ]]; then
+	echo "--update pins the index ya-elab writes: YA_MMB is direct or ours" >&2
 	exit 2
 fi
 if ((${#tasks[@]} == 0)); then
@@ -115,24 +123,21 @@ sandboxed() {
 	(cd "$(dirname "$1")" && ulimit -f 0 && exec timeout 10 "${isolate[@]}" env -i "$1") </dev/null
 }
 
-# judge MMU MM0: 0 when the selected converter and mm0-c accept, 2 on converter failure,
-# 3 on conversion timeout, 1 on mm0-c rejection
-judge() {
-	local base=${1%.mmu} code=0 mmb
-	rm -f -- "$base.mmb"
-	mmb_command "$1" "$base.mmb"
-	"${mmb[@]}" >"$base.rs.log" 2>&1 || code=$?
-	((code != 124)) || return 3
-	((code == 0)) || return 2
-	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
-}
-
 # rs-failed TASK CODE WHAT: stop on an mm0-rs run that exited CODE
 rs-failed() {
 	if (($2 == 124)); then
 		fail "$1: mm0-rs $3 timed out (the race of DECISIONS.md?), not a verdict"
 	fi
 	fail "$1: mm0-rs $3 failed, exit $2"
+}
+
+# mmu TASK: $o/out.mmu, for a check of the MMU: the converted one, or one made now, of which
+# mm0-rs makes the judged MMB
+mmu() {
+	[[ $out_format != mmu ]] || return 0
+	"$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/mmu.out" 2>&1 &&
+		compare_stripped_mmb "$o/out.mmu" "$o/out.stripped.mmb" ||
+		fail "$1: our MMU is not the judged MMB's" "$(tail -2 "$o/mmu.out")"
 }
 
 # The copy of work/'s tracked files all tasks read: transpiled ones stage in it
@@ -199,7 +204,7 @@ edited() {
 	cp -r "$o.ctl" "$ct"
 	(cd "$w/.." && find work -name '*.mm0' -print0 | tar --null -T - -cf -) | tar -C "$ct" -xf -
 	python3 -I -B $d/controls.py edit "$d/$t.controls" "$1" "$ct" || fail "$t: control $1: its edits"
-	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "work/%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
+	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "work/%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$2")" "$2" >"$ct/top.scm"
 	opts=()
 	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
@@ -256,7 +261,7 @@ for t in "${tasks[@]}"; do
 	[[ $mode == transpiled ]] ||
 		mapfile -t cands < <(echo "$head.scm" && (cd "$o" && find "${head%%/*}" -name '*.scm' ! -path "$head.scm" | sort -r))
 	rel=$(realpath -s --relative-to="$o" "$mm0")
-	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
+	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$lib")" "$rel" >"$o/top.scm"
 	if [[ -z $test_mode ]]; then
 		"$prove" "$o/top.scm" "$mm0" --allow ya-elab/hello/primitives.allow "${cold[@]}"
@@ -267,35 +272,38 @@ for t in "${tasks[@]}"; do
 	opts=()
 	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
 	code=0
-	timed ya-elab "$lisp" "$o/top.scm" check --out "$o/out.mmu" "${opts[@]}" >"$o/elab.out" 2>&1 || code=$?
+	timed ya-elab "$lisp" "$o/top.scm" check --out "$o/out.$out_format" "${opts[@]}" >"$o/elab.out" 2>&1 || code=$?
 	((code == 0)) || fail "$t: elaboration:" "$(grep -m5 'error' "$o/elab.out")" "$(tail -2 "$o/elab.out")"
-	if [[ -n $CACHE ]]; then
-		"$lisp" "$o/top.scm" check --out "$o/warm.mmu" "${opts[@]}" >"$o/warm.log" && cmp "$o/out.mmu" "$o/warm.mmu" || fail "$t: warm MMU differs"
-	fi
 	summary=$(grep "theorems elaborated" "$o/elab.out" | sed "s|^$o/||")
-	# the verdict .mm0 and our MMU, pinned: the MMU as a run with no cache made it
 	"$lisp" ya-elab/mm0-join.scm "$mm0" "$o/joined.mm0" || fail "$t: the .mm0 join failed"
 	if [[ -f $d/$t.controls ]]; then
 		python3 -IB "$d/controls.py" audit-joined "$d/$t.controls" "$w" "$o/joined.mm0" "${head%%/*}" || fail "$t: joined audit failed"
 	fi
-	[[ -z $update ]] || (cd "$o" && sha256sum joined.mm0 out.mmu) >"$d/$t.sha256"
-	(cd "$o" && sha256sum --quiet -c "$OLDPWD/$d/$t.sha256" 2>/dev/null) ||
-		fail "$t: the joined .mm0 or our MMU${CACHE:+ on the cache} differs from $d/$t.sha256: $(cd "$o" && sha256sum joined.mm0 out.mmu)"
 	"$lisp" ya-elab/hello-audit.scm "$o/joined.mm0" >"$o/prims" || fail "$t: audit:" "$(tail -3 "$o/prims")"
 	diff -u ya-elab/hello/primitives.allow "$o/prims" >&2 || fail "$t: the joined .mm0 trusts other primitives"
 	code=0
 	t0=$EPOCHREALTIME
-	judge "$o/out.mmu" "$o/joined.mm0" || code=$?
+	judge "$o/out" "$o/joined.mm0" || code=$?
 	awk -v a="$t0" -v b="$EPOCHREALTIME" 'BEGIN { printf "verdict %.2f\n", b - a }' >>"$s/T.time"
 	((code != 3)) || rs-failed "$t" 124 "converting our MMU"
 	((code == 0)) || fail "$t: verdict: judged $code" "$(cat "$o/out.rs.log" "$o/out.c.log" | tail -n 5)"
-	[[ ${YA_MMB:-} != ours ]] || compare_stripped_mmb "$o/out.mmu" || fail "$t: our stripped MMB is not mm0-rs's"
+	strip_mmb "$o/out" || fail "$t: our MMB cannot be stripped"
+	[[ -z $CACHE ]] || same_again "$o/out" "$lisp" "$o/top.scm" check "${opts[@]}" || fail "$t: the warm ${out_format^^} differs"
+	[[ $YA_MMB != ours ]] || compare_stripped_mmb "$o/out.mmu" || fail "$t: our stripped MMB is not mm0-rs's"
+	# the verdict .mm0 and our MMB, pinned: the MMB as a run with no cache made it, and mm0-rs of its MMU
+	if [[ -n $update ]]; then
+		mmu "$t"
+		(cd "$o" && sha256sum joined.mm0 out.stripped.mmb out.mmb) >"$d/$t.sha256"
+	fi
+	pinned "$o" "$d/$t.sha256" joined.mm0 out.stripped.mmb out.mmb || fail "$t: the joined .mm0 or our MMB${CACHE:+ on the cache} is not as pinned"
 	# the statements against mm0-rs's: of the same tree, or of the .mm1 tree at --switch's commit
 	if [[ $mode == transpiled ]]; then
+		mmu "$t"
 		timed mm0-rs "${rs[@]}" compile -q "$root" "$o/rs.mmu" >/dev/null || rs-failed "$t" $? "compiling the .mm1 tree"
 		"$lisp" ya-elab/mmu-compare.scm "$o/out.mmu" "$o/rs.mmu" "$o/names.txt" >"$o/compare.txt" ||
 			fail "$t: statements differ from mm0-rs's:" "$(grep differs "$o/compare.txt" | head -5)"
 	elif [[ -n $switch ]]; then
+		mmu "$t"
 		if [[ ! -d $s/old ]]; then
 			mkdir -p "$s/old"
 			git archive "$switch" work | tar -C "$s/old" -xf -
@@ -319,6 +327,7 @@ for t in "${tasks[@]}"; do
 		echo "$t: --switch $switch: $(tail -1 "$o/compare.txt")"
 	fi
 	# the files the joined .mm0's defs name (TASK.controls runs), run
+	lap
 	: >"$o/runs"
 	if [[ $mode == committed && -e $d/$t.controls ]]; then
 		while read -r cd cs; do
@@ -334,6 +343,7 @@ for t in "${tasks[@]}"; do
 			echo "run $cd: $(stat -c %s "$x") octets, exit $cs, no output" >>"$o/runs"
 		done < <(python3 -I -B $d/controls.py runs "$d/$t.controls" || echo "! controls.py")
 	fi
+	lap runs
 	# the counts, those of a run with no cache, and the runs
 	{
 		[[ $mode == committed ]] || cat "$o/report.txt"
@@ -345,6 +355,7 @@ for t in "${tasks[@]}"; do
 	[[ -z $update ]] || cp "$o/expect" "$d/$t.expect"
 	diff -u "$d/$t.expect" "$o/expect" >&2 || fail "$t: counts differ from $d/$t.expect"
 	# negative: the last theorem of a file proved by the theorem before it
+	lap
 	bad=$o.bad
 	name=
 	for scm in "${cands[@]}"; do
@@ -358,11 +369,13 @@ for t in "${tasks[@]}"; do
 	"$lisp" "$bad/top.scm" check "${opts[@]}" >"$bad/elab.out" 2>&1 || code=$?
 	[[ $code == 1 ]] && grep -q "error\[\(unify\|sort\|dv\|goals\|unsolved\|arity\|unknown\|unknown-name\|replay\|fuel\|occurs\)\] in $name" "$bad/elab.out" ||
 		fail "$t: negative proof: exit $code, $name not rejected" "$(tail -3 "$bad/elab.out")"
+	lap "negative proof" "$bad/elab.out"
 	# negative: the last theorem of the joined .mm0 stated as the one before it
 	python3 -I -B $d/break.py statement "$o/joined.mm0" "$o/bad.mm0" || fail "$t: negative statement: not 2 theorems of 2 statements in the joined .mm0"
 	code=0
 	"$c" "$o/out.mmb" <"$o/bad.mm0" >"$o/bad.log" 2>&1 || code=$?
 	((code == 255)) || fail "$t: negative statement: mm0-c exit $code, not 255"
+	lap "negative statement"
 	# the task's mutation controls (controls.py): spec edits rejected by mm0-c, source edits by ya-elab
 	controls=
 	if [[ -e $d/$t.controls ]]; then
@@ -376,6 +389,7 @@ for t in "${tasks[@]}"; do
 			((code == 255)) || fail "$t: spec control $cn: mm0-c exit $code, not 255"
 			n=$((n + 1))
 		done < <(python3 -I -B $d/controls.py spec "$d/$t.controls" "$o/joined.mm0" "$o/spec" || echo "! controls.py")
+		lap spec
 		m=0
 		while read -r cn cu cc; do
 			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
@@ -386,6 +400,7 @@ for t in "${tasks[@]}"; do
 			[[ $code == 1 ]] && grep -E "error\[[a-z-]*\] in $cc( |:)" "$ct/elab.out" | grep -qv 'error\[statement\]' ||
 				fail "$t: source control $cn: exit $code, $cc not rejected" "$(grep -m3 error "$ct/elab.out")"
 			m=$((m + 1))
+			lap source "$ct/elab.out"
 		done < <(python3 -I -B $d/controls.py source "$d/$t.controls" || echo "! controls.py")
 		controls=", $n spec controls rejected by mm0-c, $m source controls by ya-elab"
 		[[ ! -s $o/runs ]] || controls+="; $(paste -sd ';' "$o/runs" | sed 's/;/; /g')"
@@ -398,21 +413,23 @@ for t in "${tasks[@]}"; do
 			python3 -I -B "$script" "$o/out.mmb" >"$o/audit.log" 2>"$o/audit.err" || code=$?
 			((code == 0)) && grep -qF -- "${audit[1]}" "$o/audit.log" ||
 				fail "$t: audit ${audit[0]}: exit $code on our MMB, no '${audit[1]}' on its stdout" "$(tail -3 "$o/audit.err")"
+			lap audit
 			for line in "${audit[@]:2}"; do
 				read -r cn cu cc <<<"$line"
 				edited "$cn" "$cu"
 				code=0
-				"$lisp" "$ct/top.scm" check --out "$ct/out.mmu" "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
+				"$lisp" "$ct/top.scm" check --out "$ct/out.$out_format" "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
 				((code == 0)) || fail "$t: leak $cn: ya-elab exit $code" "$(grep -m3 error "$ct/elab.out")"
-				mmb_command "$ct/out.mmu" "$ct/out.mmb"
-				"${mmb[@]}" >"$ct/rs.log" 2>&1 || fail "$t: leak $cn: ${YA_MMB:-mm0-rs}:" "$(tail -3 "$ct/rs.log")"
+				[[ $out_format == mmb ]] || convert_mmu "$ct/out" >"$ct/rs.log" 2>&1 || fail "$t: leak $cn: $YA_MMB:" "$(tail -3 "$ct/rs.log")"
 				code=0
 				python3 -I -B "$script" "$ct/out.mmb" >"$ct/audit.out" 2>"$ct/audit.err" || code=$?
 				[[ $code == 1 ]] && grep -qF -- "$cc" "$ct/audit.err" ||
 					fail "$t: leak $cn: audit exit $code, no '$cc' on its stderr" "$(tail -3 "$ct/audit.err")"
+				lap leak "$ct/elab.out"
 			done
 			controls+=", $((${#audit[@]} - 2)) leak controls rejected by ${audit[0]}, which accepts our MMB"
 		fi
+		lap audit
 		base=$(python3 -I -B $d/controls.py keeps-base "$d/$t.controls") || fail "$t: $d/$t.controls unreadable"
 		if [[ -n $base ]]; then
 			"$lisp" ya-elab/mm0-join.scm "$w/$base" "$o/keeps.mm0" || fail "$t: the .mm0 join of $base failed"
@@ -420,11 +437,14 @@ for t in "${tasks[@]}"; do
 			controls+=", $kept"
 		fi
 	fi
+	[[ ! -e $d/$t.controls ]] || lap keeps
 	printf '%s: OK, %s; %s; %s; %s\n' "$t" "$mode" \
 		"$(grep -oE '[0-9]+ theorems elaborated|[0-9]+ theorems from the cache' "$o/elab.out" | paste -sd, | sed 's/,/, /')" \
 		"$(grep '^cache:' "$o/elab.out" || echo 'no cache')" \
 		"$(awk '{ sub("mm0-rs", "mm0-rs compile", $1); printf "%s%s %s s", n++ ? ", " : "", $1, $2 }' "$s/T.time")"
 	echo "$t: negative proof $name rejected by ya-elab ($(grep -o "error\[[a-z-]*\] in $name" "$bad/elab.out" | grep -v -m1 statement)), negative statement rejected by mm0-c (exit 255)$controls"
+	laps "$t controls"
 done
+[[ -z $test_mode ]] || laps_total
 echo "time: $((SECONDS - start)) s"
 echo OK

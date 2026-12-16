@@ -22,23 +22,23 @@ library() {
 mkdir t
 # c's tag is private: only eq? on the very object tells a unit
 library c '' 'make-unit unit? unit-value' '
-      (define tag (list (quote unit)))
-      (define (make-unit x) (cons tag x))
-      (define (unit? x) (and (pair? x) (eq? (car x) tag)))
-      (define (unit-value x) (cdr x))'
+		(define tag (list (quote unit)))
+		(define (make-unit x) (cons tag x))
+		(define (unit? x) (and (pair? x) (eq? (car x) tag)))
+		(define (unit-value x) (cdr x))'
 library b '(only (t c) make-unit unit?)' 'wrap wrapped?' '
-      (define (wrap x) (make-unit (list (quote b) x)))
-      (define wrapped? unit?)'
+		(define (wrap x) (make-unit (list (quote b) x)))
+		(define wrapped? unit?)'
 library a '(prefix (t b) b:) (rename (t c) (unit-value value))' 'check made' '
-      (define made (b:wrap 42))
-      (define (check x) (and (b:wrapped? x) (value x)))'
+		(define made (b:wrap 42))
+		(define (check x) (and (b:wrapped? x) (value x)))'
 library d '' 'other' '
-      (define other (string-append "unrelated" "!"))'
+		(define other (string-append "unrelated" "!"))'
 cat >main.scm <<'SCM'
 (import (owl toplevel) (t a) (t c) (t d))
 (define (main sys)
-   (debug-print (check made) " " (check (make-unit 7)) " " (unit? made) " " (check (list 'unit)) " " other)
-   0)
+	(debug-print (check made) " " (check (make-unit 7)) " " (unit? made) " " (check (list 'unit)) " " other)
+	0)
 SCM
 result='(b 42) 7 #true #false unrelated!'
 
@@ -68,8 +68,8 @@ expect "$result"
 cat >key.scm <<'SCM'
 (import (owl toplevel) (ya sys) (t a))
 (define (main sys)
-   (debug-print (cdr (assq made (sys-export-keys sys 'made))))
-   0)
+	(debug-print (cdr (assq made (sys-export-keys sys 'made))))
+	0)
 SCM
 key=$("$lisp" key.scm 2>&1) || fail "$key"
 [[ $key =~ ^[0-9a-hjkmnp-tv-z]{52}$ ]] || fail "no key for made: $key"
@@ -77,10 +77,35 @@ key=$("$lisp" key.scm 2>&1) || fail "$key"
 cat >image-keys.scm <<'SCM'
 (import (owl toplevel) (ya hash) (ya sys) (ya fasl))
 (define (main sys)
-   (let ((a (assq blake3 (sys-export-keys sys 'blake3))) (b (assq fasl-encode (sys-export-keys sys 'fasl-encode))))
-      (if (and a b (not (equal? (cdr a) (cdr b)))) 0 1)))
+	(let ((a (assq blake3 (sys-export-keys sys 'blake3))) (b (assq fasl-encode (sys-export-keys sys 'fasl-encode))))
+		(if (and a b (not (equal? (cdr a) (cdr b)))) 0 1)))
 SCM
 "$lisp" image-keys.scm || fail 'image libraries share a provenance key'
+
+# sys-library-sources: a library's key, file, the file's hash, and its import sets with their keys
+# and whether they may bind a macro; the same from source and from the cache, none of the image's
+library mac '' 'twice' '
+		(define-syntax twice (syntax-rules () ((_ x) (+ x x))))'
+library src '(only (t c) unit?) (t mac)' 'four' '(define four (twice 2))'
+cat >sources.scm <<'SCM'
+(import (owl toplevel) (ya sys) (ya hash) (t src))
+(define (main sys)
+	(lets ((all (sys-library-sources sys))
+				(of (λ (name) (car (filter (λ (x) (equal? (cadr x) name)) all))))
+				(src (of '(t src))) (c (of '(t c))) (mac (of '(t mac)))
+				(imports (list-ref src 4)))
+		(debug-print (length all) " " (map car imports))
+		(debug-print (equal? (list-ref src 3) (blake3 (read-file (sys-fs sys) (caddr src)))) " "
+			(equal? (car src) (cdr (assq four (sys-export-keys sys 'four)))) " "
+			(equal? (cdr (cadr imports)) (list (car c) #false)) " "
+			(equal? (cdr (caddr imports)) (list (car mac) #true)) " "
+			(equal? (cadr (car imports)) (cdr (assq blake3 (sys-export-keys sys 'blake3)))) " "
+			(cdr (cadr (car imports))) " " (caddr (car imports))))
+	0)
+SCM
+sources=$'3 ((owl toplevel) (only (t c) unit?) (t mac))\n#true #true #true #true #false (owl toplevel) #false'
+[[ $("$lisp" sources.scm 2>&1) == $'load mac\nload src\n'"$sources" ]] || fail 'library sources:' "$("$lisp" sources.scm 2>&1)"
+[[ $("$lisp" sources.scm 2>&1) == "$sources" ]] || fail 'library sources from the cache:' "$("$lisp" sources.scm 2>&1)"
 
 printf '(import (owl toplevel) (ya par))\n(define F (par-jobs))\n(define (main sys) 0)\n' >jobs.scm
 if "$lisp" jobs.scm >/dev/null 2>&1; then fail 'library construction observed scheduler width'; fi
@@ -164,7 +189,7 @@ cat >inline.scm <<'SCM'
 (define (main sys) (debug-print m) 0)
 SCM
 library e '(t inline)' 'm' '
-      (define m (+ n 1))'
+		(define m (+ n 1))'
 for i in 1 2; do
 	[[ $("$lisp" inline.scm 2>&1) == $'load e\n6' ]] || fail "inline run $i"
 done
@@ -200,8 +225,8 @@ expect-run() {
 # an import in a library's body: the library loads from source, as its key does not cover it
 library i1 '' 'iv' '(define iv 1)'
 library ib '' 'bv' '
-      (import (t i1))
-      (define bv iv)'
+		(import (t i1))
+		(define bv iv)'
 program body '(t ib)' -- bv
 expect-run body $'load ib\nload i1\n1'
 expect-run body $'load ib\n1'
@@ -210,23 +235,23 @@ expect-run body $'load ib\nload i1\n2'
 # also when what it imports there is loaded already: it is not copied
 library tag '' 'tag' '(define tag (list (quote tag)))'
 library it '' 'tagged' '
-      (import (t tag))
-      (define tagged tag)'
+		(import (t tag))
+		(define tagged tag)'
 program body-eq '(t tag)' '(t it)' -- '(eq? tag tagged)'
 expect-run body-eq $'load tag\nload it\n#true'
 expect-run body-eq $'load it\n#true'
 # a library defined in a library's body: neither is cached
 library in '' 'outer' '
-      (define-library (t nested) (import (owl toplevel)) (export inner) (begin (define inner 3)))
-      (import (t nested))
-      (define outer inner)'
+		(define-library (t nested) (import (owl toplevel)) (export inner) (begin (define inner 3)))
+		(import (t nested))
+		(define outer inner)'
 program nested '(t in)' -- outer
 expect-run nested $'load in\n3'
 expect-run nested $'load in\n3'
 
 # the loader's state is not in a library body's environment, nor in its *toplevel*
 library state '(owl ff)' 'n' '
-      (define n (ff-fold (λ (n k v) (if (and (symbol? k) (not (memq k (quote (*libraries* *library-keys*))))) n (+ n 1))) 0 *toplevel*))'
+		(define n (ff-fold (λ (n k v) (if (and (symbol? k) (not (memq k (quote (*libraries* *library-keys*))))) n (+ n 1))) 0 *toplevel*))'
 program state '(t state)' -- n
 expect-run state $'load state\n0'
 expect-run state 0
@@ -253,8 +278,8 @@ expect-run plain '((1) (1) #true)'
 # a blob made on a table of other symbols' names misses: sv's blob on s = qwfp put under its key on qwfx
 library sym '' 's' '(define s (quote qwfp))'
 library sv '(t sym)' 'v marker' '
-      (define marker "sv-marker")
-      (define v (string->symbol (string-append (symbol->string s) "!")))'
+		(define marker "sv-marker")
+		(define v (string->symbol (string-append (symbol->string s) "!")))'
 program sym '(t sv)' -- v
 expect-run sym $'load sym\nload sv\nqwfp!'
 old=$(grep -rl sv-marker cache/lisp/library)

@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 source ya-elab/proof-gate.sh
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
-for YA_MMB in ours mm0-rs; do
+for YA_MMB in direct ours mm0-rs; do
 	if [[ $YA_MMB == ours ]]; then expected='word_sumSafe: not a proof: (sumNonvac'; else expected='incorrect number of term arguments'; fi
 	check() { mmb_rejected "$s/log" "$1" 'word_sumSafe: not a proof: (sumNonvac' 'incorrect number of term arguments'; }
 	printf 'error: %s\n' "$expected" >"$s/log"

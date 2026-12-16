@@ -1,0 +1,423 @@
+# The program of a proof file (core file): its command line, the result cache looked up and written,
+# the comparison with the .mm0, and the output linked and written. No key of a cached result covers
+# what is here: what makes one is in (core job), and for the .mm0's in (core model).
+# (proof-main F) checks the public declarations against the .mm0's, in order: a proof file may prove
+# a prefix of it. --only NAME elaborates NAME in its context without the declarations after it or the
+# .mm0 comparison: a fast loop, not a verdict. The .mm0 and nothing else is read: the program gets sys
+# from main and passes its fs to the loader (ED2 revised, LD1). --out FILE.mmb writes the proofs as
+# MMB for mm0-c, with --strip without its index, as mmu-mmb.scm makes it of the MMU; --out with any
+# other name writes MMU
+
+(define-library (core main)
+	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
+		(mm0 error) (mm0 lex) (mm0 env) (mm0 load)
+		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (core place) (out mmu) (out mmb) (out link)
+		(only (ya sys) sys-export-keys) (only (ya cache) make-cache cache-sweep)
+		(only (ya hash) blake3) (only (ya par) par-jobs))
+	(export proof-main)
+	(begin
+		(define (split-lines s)
+			(let loop ((cs (string->list s)) (cur '()) (out '()))
+				(cond
+					((null? cs) (reverse (cons (list->string (reverse cur)) out)))
+					((eq? (car cs) #\newline) (loop (cdr cs) '() (cons (list->string (reverse cur)) out)))
+					(else (loop (cdr cs) (cons (car cs) cur) out)))))
+
+		(define (words s)
+			(let loop ((cs (string->list s)) (cur '()) (out '()))
+				(define (flush) (if (null? cur) out (cons (list->string (reverse cur)) out)))
+				(cond
+					((null? cs) (reverse (flush)))
+					((memq (car cs) '(#\space #\tab)) (loop (cdr cs) '() (flush)))
+					(else (loop (cdr cs) (cons (car cs) cur) out)))))
+
+		(define declaration-heads '("(sort" "(term" "(def" "(axiom" "(theorem" "(prefix" "(infixl" "(infixr" "(coercion"))
+
+		# line of the first declaration form (KIND F [VIS] NAME ...) per name, from the source text
+		(define (form-lines text)
+			(let loop ((ls (split-lines text)) (i 1) (out empty))
+				(if (null? ls)
+					out
+					(let ((ws (words (car ls))))
+						(loop (cdr ls) (+ i 1)
+							(if (and (>= (length ws) 3) (member (car ws) declaration-heads))
+								(let* ((rest (cddr ws)) (name (if (and (member (car rest) '("pub" "local" "abstract")) (pair? (cdr rest))) (cadr rest) (car rest)))
+										(key (string->symbol name)))
+									(if (get out key #f) out (put out key i)))
+								out))))))
+
+		(define (publics entries)
+			(fold (λ (out e) (let ((p (public (cadr e) (car e)))) (if (and p (logical? p)) (cons p out) out))) '() (reverse entries)))
+
+		# the public declarations of entries against the .mm0's, as mm0-c compares them: sorts, terms,
+		# defs, axioms and theorems in order, up to names. Errors, and how many are proved: those before the
+		# first failed theorem
+		(define (compare-mm0 run entries theirs failed)
+			(let loop ((ours (publics entries)) (theirs (filter logical? theirs)) (n 0) (proving #t))
+				(cond
+					((null? ours) (values '() n))
+					((null? theirs)
+						(values (list (decl-error run 'statement (decl-name (car ours)) "a public declaration the .mm0 does not have")) n))
+					((shape-match? (car ours) (car theirs))
+						(let ((proving (and proving (not (get failed (decl-name (car ours)) #f)))))
+							(loop (cdr ours) (cdr theirs) (if proving (+ n 1) n) proving)))
+					(else
+						(values
+							(list (decl-error run 'statement (decl-name (car ours))
+									(msg "differs from the .mm0, which has " (decl-kind (car theirs)) " " (decl-name (car theirs)) " here")))
+							n)))))
+
+		# --Output
+
+		(define (binders-sexp args) (map (λ (b) (list (binder-name b) (binder-sort b) (binder-deps b))) args))
+
+		# a theorem as MMU writes it, on 1 line
+		(define (mmu-line d vis proof)
+			(sexp-text
+				(append (if (eq? vis 'pub) (list 'theorem) (list 'local 'theorem))
+					(list (decl-name d) (binders-sexp (list-ref d 2)) (list-ref d 3) (list-ref d 4) (cadr proof) (caddr proof)))))
+
+		# the file of entries in run's format: (CHUNKS DECLARATIONS SHARED), or a message, which says when
+		# the declaration that does not link was read from the cache
+		(define (output run entries done)
+			(let ((r (entries-pieces run entries done)))
+				(define (cached? name)
+					(any (λ (e) (and (eq? (cadddr e) 'cached) (logical? (cadr e)) (eq? (decl-name (cadr e)) name))) entries))
+				(if (or (string? r) (eq? (opt run 'format) 'mmu))
+					r
+					(let ((mmb
+								(call/cc
+									(λ (k)
+										(mmb-link (car r) (opt run 'strip)
+											(λ (m name)
+												(k
+													(if (cached? name)
+														(msg m "; " name " is from the result cache " (opt run 'cache)
+															": run with no cache, or delete that directory to have it made again")
+														m))))))))
+						(if (string? mmb) mmb (cons mmb (cdr r)))))))
+
+		(define (strip-conv p)
+			(cond
+				((not (pair? p)) p)
+				((eq? (car p) ':conv) (strip-conv (cadddr p)))
+				(else (cons (car p) (cons (cadr p) (map strip-conv (cddr p)))))))
+
+		# our proofs against an MMU file's, its sharing expanded: (equal-with-conversions
+		# equal-without differ missing examples)
+		(define (compare-mmu outs mmu)
+			(let ((theirs (fold
+						(λ (ff x)
+							(let ((x (if (and (pair? x) (memq (car x) '(local pub))) (cdr x) x)))
+								(if (and (pair? x) (eq? (car x) 'theorem)) (put ff (cadr x) x) ff)))
+						empty mmu)))
+				(fold
+					(λ (acc o)
+						(lets ((same (list-ref acc 0)) (eq (list-ref acc 1)) (df (list-ref acc 2)) (missing (list-ref acc 3)) (ex (list-ref acc 4))
+								(name (car o)) (t (get theirs name #f)) (theirs (and t (unshare (list-ref t 6))))
+								(ours (and (not (error? (cadr o))) (unshare (caddr (cadr o))))))
+							(cond
+								((error? (cadr o)) acc)
+								((not t) (list same eq df (+ missing 1) ex))
+								((equal? (strip-conv ours) (strip-conv theirs))
+									(list (if (equal? ours theirs) (+ same 1) same) (+ eq 1) df missing ex))
+								(else (list same eq (+ df 1) missing (if (< (length ex) 5) (append ex (list (list name (strip-conv ours) (strip-conv theirs)))) ex))))))
+					(list 0 0 0 0 '()) outs)))
+
+		# the units of decls the cache does not have elaborated in jobs (core job), each clean unit
+		# replaced with its result
+		(define (par-decls sys run S decls)
+			(lets ((units (unit-table decls))
+					(cache (and (opt run 'cache) (make-cache (sys-fs sys) (opt run 'cache))))
+					(options (cons (opt run 'job-build) (map (λ (k) (opt run k)) result-options)))
+					(keys (if cache (unit-keys sys cache (opt run 'base) units unit-imports options) empty))
+					(replayable (if cache (replayable-units units) empty))
+					(entries (ff-fold (λ (ff i key)
+						(let ((v (and (get replayable i #f) (string? key) (read-entry cache key))))
+							(if (unit-entry? run v) (put ff i v) ff))) empty keys))
+					(hits done new (run-units run S units entries))
+					(name (λ (i) (car (get units i #f))))
+					(results
+						(fold (λ (ff d) (put ff (car d) (list 'par (name (car d)) #f "" (cdr d))))
+							(ff-map (λ (i v) (list 'cached (name i) #f "" v)) hits) done)))
+				(for-each (λ (x) (let ((key (get keys (car x) #f))) (if (string? key) (write-entry cache key (cdr x))))) new)
+				(if (opt run 'cache-trace)
+					(ff-fold (λ (_ i key) (write-stdout sys (msg "cache-unit " (name i) " " key " " (if (get hits i #f) "hit" "miss") "\n"))) #t keys))
+				(if cache
+					(lets ((nh (length (ff->list hits))) (n (length (ff->list units)))) (write-stdout sys (msg "cache: " nh " hits, " (- n nh) " misses\n"))))
+				(let loop ((ds decls) (stack '()) (k 0) (placed empty) (out '()))
+					(if (null? ds) (reverse out)
+						(lets ((x (car ds)) (i (and (pair? stack) (car stack))) (r (and i (get results i #f))))
+							(case (car x)
+								((enter) (loop (cdr ds) (cons k stack) (+ k 1) placed (cons (list 'enter (cadr x) #f "" #f) out)))
+								((leave) (loop (cdr ds) (cdr stack) k placed (cons x out)))
+								((merge option tactic) (loop (cdr ds) stack k placed (cons x out)))
+								(else (cond
+									((not r) (loop (cdr ds) stack k placed (cons x out)))
+									((get placed i #f) (loop (cdr ds) stack k placed out))
+									(else (loop (cdr ds) stack k (put placed i #t) (cons r out)))))))))))
+
+		(define (say sys . parts) (write-stdout sys (string-append (msg* parts) "\n")))
+
+		(define (print-error sys run e)
+			(say sys (if (eq? (opt run 'errors) 'sexp) (error-sexp e) (error-line e)))
+			(let ((x (opt run 'expand)))
+				(if x
+					(let ((full (error-get e (car x))))
+						(if full
+							(say sys "  " (symbol->string (cadr x)) "@" (show-path (caddr x)) " = " (sexp-text (expand-handle full (caddr x)))))))))
+
+		# --expand FIELD@PATH: (TERM-FIELD FIELD PATH)
+		(define (parse-handle s)
+			(let ((parts (split-char s #\@)))
+				(and (= (length parts) 2)
+					(let ((field (string->symbol (car parts)))
+							(path (if (equal? (cadr parts) "root") '() (map (λ (w) (string->number w 10)) (split-char (cadr parts) #\.)))))
+						(and (all number? path) (memq field '(expected actual))
+							(list (if (eq? field 'expected) 'expected-term 'actual-term) field path))))))
+
+		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--profile] [--emit FILE] [--out FILE.mmu | --out FILE.mmb [--strip]] [--cache DIR] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING] [--negative-control FILE.mmu]")
+
+		# run with its format, that of --out's file, MMB when there is none; or a message
+		(define (with-format run)
+			(lets ((out (opt run 'out)) (mmb? (and out (string-suffix? ".mmb" out))))
+				(cond
+					((and (opt run 'strip) (not mmb?)) "--strip is for --out FILE.mmb")
+					((and (opt run 'control) mmb?) "--negative-control writes MMU only, not --out FILE.mmb")
+					(else (put run 'format (if (or mmb? (not out)) 'mmb 'mmu))))))
+
+		# command line → run ff, or a message
+		(define (parse-args args)
+			(if (not (and (pair? args) (equal? (car args) "check")))
+				usage
+				(let loop ((as (cdr args)) (run (list->ff (list (cons 'store 'c) (cons 'errors 'line)))))
+					(cond
+						((null? as) (with-format run))
+						((equal? (car as) "--cache-trace") (loop (cdr as) (put run 'cache-trace #t)))
+						((equal? (car as) "--strip") (loop (cdr as) (put run 'strip #t)))
+						((equal? (car as) "--steps") (loop (cdr as) (put run 'steps #t)))
+						((equal? (car as) "--profile") (loop (cdr as) (put run 'profile #t)))
+						((null? (cdr as)) usage)
+						(else
+							(let ((k (car as)) (v (cadr as)) (more (cddr as)))
+								(cond
+									((equal? k "--only") (loop more (put run 'only (string->symbol v))))
+									((equal? k "--store") (if (member v '("c" "ref")) (loop more (put run 'store (string->symbol v))) usage))
+									((equal? k "--errors") (if (member v '("line" "sexp")) (loop more (put run 'errors (string->symbol v))) usage))
+									((equal? k "--fuel") (let ((n (string->number v 10))) (if (and n (>= n 0)) (loop more (put run 'fuel n)) usage)))
+									((equal? k "--repeat") (let ((n (string->number v 10))) (if (and n (>= n 0)) (loop more (put run 'repeat n)) usage)))
+									((equal? k "--emit") (loop more (put run 'emit v)))
+									((equal? k "--out") (loop more (put run 'out v)))
+									((equal? k "--base") (loop more (put run 'base v)))
+									((equal? k "--cache") (loop more (put run 'cache v)))
+									((equal? k "--mmu") (loop more (put run 'mmu v)))
+									((equal? k "--variants") (loop more (put run 'variants v)))
+									((equal? k "--param") (loop more (put run 'param v)))
+									((equal? k "--negative-control") (loop more (put run 'control v)))
+									((equal? k "--expand") (let ((h (parse-handle v))) (if h (loop more (put run 'expand h)) usage)))
+									(else usage))))))))
+
+		(define (read-sexps fs path)
+			(let ((text (read-file-string fs path)))
+				(and text (force-ll (read-ll text)))))
+
+		(define (clock-of run) (let ((c (opt run 'clock))) (and c (c))))
+
+		(define (ms us) (quotient (+ us 500) 1000))
+
+		# the n largest of an ff of times, as (KEY . TIME), largest first
+		(define (largest ff n)
+			(define (insert x xs)
+				(cond
+					((null? xs) (list x))
+					((> (cdr x) (cdr (car xs))) (cons x xs))
+					(else (cons (car xs) (insert x (cdr xs))))))
+			(ff-fold (λ (top k t) (let ((xs (insert (cons k t) top))) (if (> (length xs) n) (take xs n) xs))) '() ff))
+
+		(define (unit-task u)
+			(let ((parts (split-char (symbol->string u) #\/)))
+				(string->symbol (if (null? (cdr parts)) (symbol->string u) (car parts)))))
+
+		# --profile: where the time of the run went, in ms
+		(define (print-profile sys run prof t1 t2 t3)
+			(lets ((kinds (caddr prof)) (units (cadddr prof)) (thms (list-ref prof 4))
+					(tasks (ff-fold (λ (ff u t) (let ((k (unit-task u))) (put ff k (+ t (get ff k 0))))) empty units)))
+				(say sys "profile: " (ms (- t1 (opt run 't0))) " ms from main to the declarations (the .mm0 read, units flattened), "
+					(ms (- t2 t1)) " ms the declarations, " (ms (- t3 t2)) " ms output and checks after them")
+				(for-each (λ (x) (say sys "profile: kind " (car x) " " (ms (cdr x)) " ms")) (largest kinds 20))
+				(for-each (λ (x) (say sys "profile: task " (car x) " " (ms (cdr x)) " ms")) (largest tasks 30))
+				(for-each (λ (x) (say sys "profile: unit " (car x) " " (ms (cdr x)) " ms")) (largest units 15))
+				(for-each (λ (x) (say sys "profile: theorem " (car x) " " (ms (cdr x)) " ms")) (largest thms 15))))
+
+		# elaborate per run; → exit status
+		(define (check-file sys f run)
+			(lets ((fs (sys-fs sys))
+					(S (if (eq? (opt run 'store) 'c) c-store reference-store))
+					(mm0-path (opt run 'mm0-path))
+					(loaded (opt run 'mm0-loaded))
+					(t1 (clock-of run))
+					# with more than 1 job, units elaborated in jobs first (par-decls)
+					(decls
+						(if (and (or (opt run 'cache) (> (par-jobs sys) 1)) (not (opt run 'only)))
+							(par-decls sys run S (opt run 'decls))
+							(opt run 'decls)))
+					(outs pubs prof (run-decls run S decls))
+					(t2 (clock-of run)))
+				(define (bad? o) (or (error? o) (error? (cadr o))))
+				# an output not written leaves no older file at its path (E8.6 review 7)
+				(define (refuse path . parts) (delete-file fs path) (say sys (msg* parts)))
+				# nor one written in part
+				(define (unwritten what path) (refuse path what ": cannot write " path))
+				(define failed (map (λ (o) (if (error? o) o (cadr o))) (filter bad? outs)))
+				# an error of an item of a proof form has the line of its theorem, unless it is a unit's
+				(define (item-error? e) (and (error-get e 'line) (error-get e 'item)))
+				(define places (if (any item-error? failed) (line-places (opt run 'text)) empty))
+				# the errors of the declaration whose first is e, those of items at the items' lines
+				(define (all-errors e)
+					(lets ((p (and (item-error? e) (get places (error-get e 'line) #f))) (lines (and p (item-lines p))))
+						(map
+							(λ (e)
+								(let ((k (error-get e 'item)))
+									(if (and lines k (< k (vector-length lines))) (error-put e 'line (vector-ref lines k)) e)))
+							(cons e (or (error-get e 'more) '())))))
+				(lets ((mm0-errors proved
+							(cond
+								((opt run 'only) (values '() #f))
+								((mm0-error? loaded) (values (list (make-error 'io (format-error loaded) 'file (opt run 'file))) 0))
+								((not (eq? loaded #t)) (values (list (make-error 'io (msg "cannot read " mm0-path) 'file (opt run 'file))) 0))
+								(else (compare-mm0 run pubs (opt run 'mm0-flat) (fold (λ (ff o) (if (and (not (error? o)) (error? (cadr o))) (put ff (car o) #t) ff)) empty outs)))))
+						(errors (append (foldr append '() (map all-errors failed)) mm0-errors))
+						(done (filter (λ (o) (not (bad? o))) outs)))
+					(for-each (λ (e) (print-error sys run e)) errors)
+					# a later theorem may use a failed one, so a partial file would be wrong
+					(define emitted
+						(let ((path (opt run 'emit)))
+							(cond
+								((not path) #t)
+								((pair? errors) (refuse path "emit: " path " not written, " (length errors) " errors") #f)
+								((write-file-string fs path
+										(string-concatenate (map (λ (o) (string-append (mmu-line (list-ref o 4) (if (list-ref o 3) 'pub 'local) (cadr o)) "\n")) done)))
+									#t)
+								(else (unwritten "emit" path) #f))))
+					(define written
+						(let ((path (opt run 'out)))
+							(cond
+								((not path) #t)
+								# a negative control only: the output whatever failed, so that mm0-rs and mm0-c judge it
+								((opt run 'control)
+									(lets ((bvs (read-file-chunks fs (opt run 'control)))
+											(items atoms (if bvs (mmu-read-chunks bvs empty-atoms) (values "cannot read it" empty-atoms))))
+										(if (string? items)
+											(begin (refuse path "out: " path " not written: " (opt run 'control) ": " items) #f)
+											(lets ((theirs (fold (λ (ff x) (if (eq? (item-kind x) 'theorem) (put ff (item-name x) x) ff)) empty items))
+													(subst (filter (λ (x) x) (map (λ (o) (let ((x (and (not (error? o)) (error? (cadr o)) (get theirs (car o) #f))))
+																(and x (list (car o) (list ':raw x) 0 (list-ref o 3) (list-ref o 4)))))
+															outs)))
+													(r (output run pubs (append done subst))))
+												(cond
+													((string? r) (refuse path "out: " path " not written: " r) #f)
+													((write-file fs path (car r))
+														(say sys "out: " path ": a negative control, " (length subst) " failed theorems with the proofs of " (opt run 'control)) #f)
+													(else (unwritten "out" path) #f))))))
+								((pair? errors) (refuse path "out: " path " not written, " (length errors) " errors") #f)
+								((opt run 'only) (refuse path "out: " path " not written: --only elaborates 1 theorem") #f)
+								(else
+									(let ((r (output run pubs done)))
+										(cond
+											((string? r) (refuse path "out: " path " not written: " r) #f)
+											((write-file fs path (car r))
+												(say sys "out: " path ": " (cadr r) " declarations, " (fold + 0 (map bytevector-length (car r))) " bytes, "
+													(caddr r) " shared subproofs")
+												#t)
+											(else (unwritten "out" path) #f)))))))
+					(say sys (opt run 'file) ": " (length done) " theorems elaborated and replay-checked, " (length errors) " errors"
+						(let ((n (length (filter (λ (e) (and (eq? (cadddr e) 'cached) (eq? (decl-kind (cadr e)) 'theorem))) pubs))))
+							(if (> n 0) (msg ", " n " theorems from the cache") ""))
+						(if proved (msg "; proves the first " proved " of " (length (filter logical? (opt run 'mm0-flat))) " declarations of " (get f 'mm0 #f)) "")
+						"; " (fold (λ (n o) (+ n (if (error? o) 0 (caddr o)))) 0 outs) " unification steps")
+					(if (opt run 'steps)
+						(for-each (λ (o) (if (not (error? o)) (say sys "steps " (car o) " " (caddr o)))) outs))
+					(if (opt run 'mmu)
+						(let ((mmu (read-sexps fs (opt run 'mmu))))
+							(if (not mmu)
+								(say sys "mmu: cannot read " (opt run 'mmu))
+								(lets ((r (compare-mmu outs mmu)) (same (list-ref r 0))
+										(eq (list-ref r 1)) (df (list-ref r 2)) (missing (list-ref r 3)) (ex (list-ref r 4)))
+									(say sys "mmu: " (length done) " theorems: " eq " equal to " (opt run 'mmu) " with conversions dropped and sharing expanded, "
+										same " of them with the same conversions, " df " differ, " missing " not there")
+									(for-each (λ (x) (say sys "mmu: " (car x) " here " (sexp-text (cadr x)) "\nmmu: " (car x) " there " (sexp-text (caddr x)))) ex)))))
+					(if prof (print-profile sys run prof t1 t2 (clock-of run)))
+					(if (and (null? errors) emitted written) 0 1))))
+
+		# a theorem form's binders, for a variant that changes its statement
+		(define (theorem-binders decls name)
+			(let ((d (find (λ (d) (and (eq? (car d) 'theorem) (eq? (cadr d) name))) decls)))
+				(and d (cdr (list-ref d 4)))))
+
+		# --variants FILE: each (variant ID (theorem NAME) OPTION ... (expect KIND PATH)) runs NAME
+		# alone with the options (proof PRE) (statement STRING) (fuel N) (sealed DEF ...)
+		# (extra-args #false), and must fail with KIND at PATH
+		(define (check-variants sys f run)
+			(let ((vs (read-sexps (sys-fs sys) (opt run 'variants))))
+				(if (not vs)
+					(begin (say sys "variants: cannot read " (opt run 'variants)) 1)
+					(let loop ((vs vs) (bad 0) (n 0))
+						(if (null? vs)
+							(begin (say sys "variants: " n " broken proofs, " bad " not rejected as expected") (if (= bad 0) 0 1))
+							(let* ((v (car vs)) (id (cadr v)) (o (λ (k) (let ((x (assq k (cddr v)))) (and x (cdr x)))))
+									(name (car (o 'theorem)))
+									(decl (find (λ (d) (eq? (cadr d) name)) (opt run 'decls)))
+									(binders (and decl (theorem-binders (opt run 'decls) name)))
+									(run (pipe run
+											(put 'only name)
+											(put 'proof (o 'proof))
+											(put 'statement (and (o 'statement) (assert-text "theorem" name binders (car (o 'statement)))))
+											(put 'fuel (if (o 'fuel) (car (o 'fuel)) (opt run 'fuel)))
+											(put 'sealed (o 'sealed))
+											(put 'no-extra-args (and (o 'extra-args) (not (car (o 'extra-args)))))))
+									(S (if (eq? (opt run 'store) 'c) c-store reference-store)))
+								(lets ((outs pubs prof (run-decls run S (opt run 'decls)))
+										(e (and (pair? outs) (let ((o (last outs #f))) (if (error? o) o (and (error? (cadr o)) (cadr o))))))
+										(expect (o 'expect))
+										(good (and e (eq? (error-kind e) (car expect)) (equal? (error-get e 'path) (cadr expect)))))
+									(say sys "variant " id ": " (if good "rejected as expected" "NOT AS EXPECTED"))
+									(if e (print-error sys run e) (say sys "accepted"))
+									(loop (cdr vs) (if good bad (+ bad 1)) (+ n 1)))))))))
+
+		# (define main (proof-main F))
+		(define (proof-main f)
+			(λ (sys)
+				(lets ((t0 (sys-clock sys)) (cl (command-line sys)) (run (parse-args (cdr cl))))
+					(if (string? run)
+						(begin (write-stderr sys (string-append run "\n")) 2)
+						(lets ((file (car cl))
+								(text (or (read-file-string (sys-fs sys) file) ""))
+								(run (put run 'base (or (opt run 'base) (directory-of file))))
+								(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
+								(memo (and (not (opt run 'only)) (not (opt run 'variants)) (not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)) (opt run 'cache)))
+								(native (and memo (read-file-chunks (sys-fs sys) "/proc/self/exe")))
+								# what makes an entry: the library of the code, by a value it exports, and the binary
+								(build-of (λ (name value)
+									(let ((x (and native (assq value (sys-export-keys sys name))))) (and x (list (cdr x) (blake3 native))))))
+								(job-build (build-of 'run-units run-units))
+								(model-build (build-of 'load-mm0 load-mm0))
+								(run (pipe run (put 'cache (and job-build model-build memo)) (put 'job-build job-build)))
+								(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) model-build mm0-path))
+								(decls origin (file-decls f (if memo (list->ff (sys-export-keys sys 'F)) empty)))
+								(run (pipe run
+										(put 'fs (sys-fs sys))
+										(put 't0 t0)
+										(put 'clock (and (opt run 'profile) (λ () (sys-clock sys))))
+										(put 'decls decls)
+										(put 'origin origin)
+										(put 'file file)
+										(put 'mm0-path mm0-path)
+										(put 'mm0-loaded loaded)
+										(put 'mm0-flat flat)
+										(put 'mm0-decls
+											(fold (λ (ff d) (if (and (logical? d) (decl-name d)) (put ff (decl-name d) d) ff)) empty flat))
+										(put 'text text)
+										(put 'lines (form-lines text)))))
+							(let ((status (if (opt run 'variants) (check-variants sys f run) (check-file sys f run))))
+								(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB"))
+								status))))))))
