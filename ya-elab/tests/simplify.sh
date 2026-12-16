@@ -63,7 +63,7 @@ error stale malformed 'malformed certificate'
 error stale disabled 'certificate rule is not enabled'
 error stale mismatch 'certificate rewrite does not match or change the term'
 error stale incomplete 'certificate sides are unequal'
-error tactic loop 'step limit exhausted'
+error tactic loop 'step limit exhausted (4) at rule h after rule (rev h)'
 error tactic missing 'missing congruence'
 error stale missing_cert 'missing congruence'
 error tactic unequal 'unequal normal forms'
@@ -73,22 +73,23 @@ error tactic refl_collision 'shadow'
 
 # Discovery takes three steps on the left and one on the right. A budget of three, shared by
 # both sides, must reject the very same proof that reported a certificate with a budget of four.
-sed 's/(rev notnot)) 4))/(rev notnot)) 3))/' "$fixtures/setup.scm" >"$tree/t/setup.scm"
+sed 's/simp-rules 4))/simp-rules 3))/' "$fixtures/setup.scm" >"$tree/t/setup.scm"
 reject limit
 error tactic discovery 'step limit exhausted'
 
 # With no invocation of simplify, invalid rule setups must still fail at the generator.
-sed '/^[[:space:]]*(theorem F /,$d' "$fixtures/consumer.scm" >"$tree/t/consumer.scm"
+sed '/^[[:space:]]*(theorem F /,$d' "$fixtures/bad.scm" >"$tree/t/consumer.scm"
 printf '))\n' >>"$tree/t/consumer.scm"
 sed '/^[[:space:]]*(theorem F /,$d' "$fixtures/setup.scm" >"$s/unused.scm"
 printf '))\n' >>"$s/unused.scm"
-for rule in does_not_exist noteqi notnot df_tru; do
+for rule in does_not_exist noteqi notnot df_tru Lid; do
 	sed "s/anidm oridm (rev notnot)/$rule/" "$s/unused.scm" >"$tree/t/setup.scm"
 	reject invalid
 	case $rule in
 	does_not_exist) error syntax generate 'unknown rewrite theorem' ;;
 	noteqi) error syntax generate 'rewrite theorem has premises' ;;
 	notnot) error syntax generate 'rewrite theorem has a bare variable on the left side' ;;
+	Lid) error syntax generate 'rewrite theorem has no configured relation' ;;
 	df_tru) error syntax generate 'rewrite binder is not determined by the left side' ;;
 	esac
 done

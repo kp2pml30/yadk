@@ -1,9 +1,23 @@
 (define-library (t consumer)
-	(import (owl toplevel) (core file) (prefix (only (t setup) F) setup:))
+	(import (owl toplevel) (core file) (only (core simplify) make-simplify) (prefix (t setup) setup:))
 	(export F)
 	(begin
 		(define F (unit "simplify/consumer"))
 		(import-unit F setup:F)
+		(define-values (check-simplify-more run-simplify-more)
+			(make-simplify setup:simp-relations setup:simp-congruences
+				(append setup:simp-rules '(df_an)) 4))
+		(generate F check-simplify-more)
+		(tactic F simplify-more run-simplify-more)
+		(theorem F simp_extended ((a b wff)) #"(a /\ a) /\ b <-> ~(a -> ~b)"
+			(proof (by simplify-more :cert ((left (1) anidm) (left () df_an)))))
+		(theorem F simp_explicit ((a b c set) (p wff) (h #"a =s b"))
+			#"(a =s c) /\ p <-> ~((b =s c) -> ~p)"
+			(proof (h2 #"a =s b" h)
+				(by simplify df_an h2 :cert ((left (1 1) h2) (left () df_an)))))
+		# The statement of aneq1i (work/R0.2b/library/logic.scm), via simplify.
+		(theorem F simp_aneq1i ((a b c wff) (h #"a <-> b")) #"a /\ c <-> b /\ c"
+			(proof (by simplify h :cert ((left (1) h)))))
 		(theorem F simp_under_not ((a wff)) #"~ (a /\ a) <-> ~ (a \/ a)"
 			(proof (by simplify :cert ((left (1) anidm) (right (1) oridm)))))
 		(theorem F simp_rev_theorem ((a wff)) #"~~a <-> a"
