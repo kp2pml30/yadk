@@ -103,8 +103,12 @@ done
 "$lisp" ya-elab/r111/alter-entry.scm "$cache" "$key" cites
 code=0
 "$lisp" "$s/top.scm" check --cache "$cache" --out "$s/out.mmb" >"$s/cites.log" 2>&1 || code=$?
-[[ $code == 1 && ! -e $s/out.mmb ]] && grep -q '^out: .*out.mmb not written: last: not a .*: nowhere$' "$s/cites.log" || fail "cites: exit $code" "$(<"$s/cites.log")"
-echo "unit MMB: a damaged entry and ${#changes[@]} malformed ones are made again, 1 citing nothing is an error"
+[[ $code == 1 && ! -e $s/out.mmb ]] &&
+	grep -q "^out: .*out.mmb not written: last: not a .*: nowhere; last is from the result cache $cache: run with no cache, or delete that directory to have it made again$" "$s/cites.log" ||
+	fail "cites: exit $code" "$(<"$s/cites.log")"
+check cites-none --out "$s/out.mmb"
+cmp "$s/out.mmb" "$s/plain.mmb" || fail 'cites, with no cache: another MMB'
+echo "unit MMB: a damaged entry and ${#changes[@]} malformed ones are made again, 1 citing nothing is an error that names the cache"
 
 sed -i "s/'(mp ax1 (mp ax1 h))/'(mp ax1 h)/" "$s/t/c.scm"
 echo stale >"$s/failed.mmb"

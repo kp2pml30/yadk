@@ -1009,12 +1009,24 @@
 														(else (put units key (list (append (reverse pieces) (car unit)) (cons (list vis d) (cadr unit))))))
 													st)))))))))))
 
-		# the file of entries in run's format: (CHUNKS DECLARATIONS SHARED), or a message
+		# the file of entries in run's format: (CHUNKS DECLARATIONS SHARED), or a message, which says when
+		# the declaration that does not link was read from the cache
 		(define (output run entries done)
 			(let ((r (entries-pieces run entries done)))
+				(define (cached? name)
+					(any (λ (e) (and (eq? (cadddr e) 'cached) (logical? (cadr e)) (eq? (decl-name (cadr e)) name))) entries))
 				(if (or (string? r) (eq? (opt run 'format) 'mmu))
 					r
-					(let ((mmb (call/cc (λ (k) (mmb-link (car r) (opt run 'strip) k)))))
+					(let ((mmb
+								(call/cc
+									(λ (k)
+										(mmb-link (car r) (opt run 'strip)
+											(λ (m name)
+												(k
+													(if (cached? name)
+														(msg m "; " name " is from the result cache " (opt run 'cache)
+															": run with no cache, or delete that directory to have it made again")
+														m))))))))
 						(if (string? mmb) mmb (cons mmb (cdr r)))))))
 
 		# x, read from the cache, is (PIECES . STEPS) with pieces of run's format for the steps

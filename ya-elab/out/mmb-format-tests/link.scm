@@ -2,7 +2,7 @@
 
 (define (name c i) (string->symbol (string-append c (number->string i 10))))
 
-(define (stop m) (error "unexpected failure:" m))
+(define (stop m . at) (error "unexpected failure:" m))
 
 # what the declarations here cite: s a sort, t and p terms without arguments, a an axiom (p)
 (define (lookup kind x)
@@ -36,7 +36,7 @@
 		(if (not (equal? (bytevector-copy bv (- n (length bytes)) n) (list->bytevector bytes)))
 			(error "wrong bytes linked:" (bytevector-copy bv (- n (length bytes)) n)))))
 
-(define (message objects) (call/cc (λ (k) (mmb-link objects #t k) #f)))
+(define (message objects) (call/cc (λ (k) (mmb-link objects #t (λ (m name) (k m))) #f)))
 
 (define (main sys)
 	(define (with-term n) (append (list sort-s) (terms n) (list term-t def-d)))

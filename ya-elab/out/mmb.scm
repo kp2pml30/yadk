@@ -754,12 +754,12 @@
 						(map caddr decls) (rope-bytes (rope end-byte tail))) '())))
 
 		# objects in order, each after those it refers to, as an MMB, without the index when strip?:
-		# (BYTEVECTOR ...)
+		# (BYTEVECTOR ...). fail takes a message and the name of the object it is on, or #false
 		(define (mmb-link objects strip? fail)
 			(let loop ((xs objects) (st link-empty) (decls '()))
 				(if (null? xs)
-					(assemble (reverse decls) strip? fail)
-					(lets ((st decls (place st (car xs) decls fail))) (loop (cdr xs) st decls)))))
+					(assemble (reverse decls) strip? (λ (m) (fail m #f)))
+					(lets ((st decls (place st (car xs) decls (λ (m) (fail m (cadr (car xs))))))) (loop (cdr xs) st decls)))))
 
 		# the MMB of items read from MMU, compiled and linked 1 by 1, so the first error in the file is the
 		# one reported: (values (BYTEVECTOR ...) atoms) or (values message atoms)
