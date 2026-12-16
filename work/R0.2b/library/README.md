@@ -1,10 +1,10 @@
 # Checked Set Recursion
 
-Run `bash check.sh` **from this directory** after `.local/tools/READY`; `verification.log` is the final run. Each module has its own joined public spec and certificate. MM1 is always compiled with `-W`; the independent C verifier parses the joined spec. No choice, Peano axioms, primitive arithmetic, or unproved public theorem. The proof path uses the shared `basis/`, `pairs/`, and for a global graph `infinity/`. The word-bound extension additionally reuses `machine/bridge` and the untrusted normalization generator
+The source is the committed `.scm` of each module; `ya-elab/corpus/check.sh --test R3.1.1` proves every declaration of their `.mm0` files here. No choice, Peano axioms, primitive arithmetic, or unproved public theorem. The proof path uses the shared `basis/`, `pairs/`, and for a global graph `infinity/`. The word-bound extension additionally reuses `machine/bridge` and the untrusted normalization generator
 
 | Module | Result |
 |---|---|
-| `logic.mm1` | Proof-only classical predicate calculus over sets, ported once from pinned `examples/peano.mm1`: **theorems only**, symbols renamed, 3 disjunction-congruence lemmas added, MP hypothesis order adapted to `set.mm1`. `logic.scm` is the source |
+| `logic` | Proof-only classical predicate calculus over sets, ported once from pinned `examples/peano.mm1`: **theorems only**, symbols renamed, 3 disjunction-congruence lemmas added, MP hypothesis order adapted to `set.mm1`. |
 | `sets` | Replacement implies unrestricted formula separation *on a set*, giving an empty set |
 | `omega`, `induction` | Least inductive-class predicate; given an actual inductive set, separate ω and prove class induction. This is not an assertion that the nonstandard infinity axiom directly supplies one |
 | `finite` | Equivalent intended finitary presentation: there exists a **local** set carrier in which the number is reachable from empty by von Neumann successors. Widening that carrier by adjunction gives zero and successor closure. Separation within it yields unconditional induction for arbitrary class parameters; **no** assumption that all such numbers already form a set |
