@@ -21,8 +21,8 @@
 #   or with --switch, and then it must be the MMU of the judged MMB (mm0-rs's stripped MMB of it)
 # - the count of ya-elab as ya-elab/corpus/TASK.expect
 # - the verdict .mm0 (the task's .mm0 joined by ya-elab/mm0-join.scm, byte for byte as mm0-rs join)
-#   and our MMB without its index as ya-elab/corpus/TASK.sha256 pins them, the same bytes for each
-#   YA_MMB and as a run with no cache made them, so a run on the cache gives the same bytes; a
+#   and our MMB, without its index and with it, as ya-elab/corpus/TASK.sha256 pins them; the index is
+#   another with YA_MMB=mm0-rs, and not compared. A run on the cache gives the pinned bytes, and a
 #   second run on the cache too; the .mm0's primitives those of hello/primitives.allow; mm0-c
 #   (exit 0) accepts our MMB, and the converter (exit 0) our MMU when there is one
 # - ya-elab writes the run's cache entries before these checks; a verdict never rests on them, as the
@@ -66,6 +66,10 @@ while (($#)); do
 done
 if [[ -n $update && -n $CACHE ]]; then
 	echo "--update pins the MMB of a run with no cache: give --cold too" >&2
+	exit 2
+fi
+if [[ -n $update && $YA_MMB == mm0-rs ]]; then
+	echo "--update pins the index ya-elab writes: YA_MMB is direct or ours" >&2
 	exit 2
 fi
 if ((${#tasks[@]} == 0)); then
@@ -127,7 +131,7 @@ rs-failed() {
 	fail "$1: mm0-rs $3 failed, exit $2"
 }
 
-# mmu TASK: $o/out.mmu, whose statements are compared: the converted one, or one made now, of which
+# mmu TASK: $o/out.mmu, for a check of the MMU: the converted one, or one made now, of which
 # mm0-rs makes the judged MMB
 mmu() {
 	[[ $out_format != mmu ]] || return 0
@@ -283,13 +287,15 @@ for t in "${tasks[@]}"; do
 	awk -v a="$t0" -v b="$EPOCHREALTIME" 'BEGIN { printf "verdict %.2f\n", b - a }' >>"$s/T.time"
 	((code != 3)) || rs-failed "$t" 124 "converting our MMU"
 	((code == 0)) || fail "$t: verdict: judged $code" "$(cat "$o/out.rs.log" "$o/out.c.log" | tail -n 5)"
-	# the verdict .mm0 and our MMB without its index, pinned: the MMB as a run with no cache made it
 	strip_mmb "$o/out" || fail "$t: our MMB cannot be stripped"
 	[[ -z $CACHE ]] || same_again "$o/out" "$lisp" "$o/top.scm" check "${opts[@]}" || fail "$t: the warm ${out_format^^} differs"
-	[[ -z $update ]] || (cd "$o" && sha256sum joined.mm0 out.stripped.mmb) >"$d/$t.sha256"
-	(cd "$o" && sha256sum --quiet -c "$OLDPWD/$d/$t.sha256" 2>/dev/null) ||
-		fail "$t: the joined .mm0 or our stripped MMB${CACHE:+ on the cache} differs from $d/$t.sha256: $(cd "$o" && sha256sum joined.mm0 out.stripped.mmb)"
 	[[ $YA_MMB != ours ]] || compare_stripped_mmb "$o/out.mmu" || fail "$t: our stripped MMB is not mm0-rs's"
+	# the verdict .mm0 and our MMB, pinned: the MMB as a run with no cache made it, and mm0-rs of its MMU
+	if [[ -n $update ]]; then
+		mmu "$t"
+		(cd "$o" && sha256sum joined.mm0 out.stripped.mmb out.mmb) >"$d/$t.sha256"
+	fi
+	pinned "$o" "$d/$t.sha256" joined.mm0 out.stripped.mmb out.mmb || fail "$t: the joined .mm0 or our MMB${CACHE:+ on the cache} is not as pinned"
 	# the statements against mm0-rs's: of the same tree, or of the .mm1 tree at --switch's commit
 	if [[ $mode == transpiled ]]; then
 		mmu "$t"

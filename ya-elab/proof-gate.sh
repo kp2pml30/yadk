@@ -58,20 +58,29 @@ judge() {
 	"$c" "$1.mmb" <"$2" >"$1.c.log" 2>&1 || { judge_status=$?; return 1; }
 }
 
-# strip_mmb BASE: BASE.stripped.mmb, the judged BASE.mmb without its index: the bytes the pins are of,
-# the same for each YA_MMB
+# strip_mmb BASE: BASE.stripped.mmb, the judged BASE.mmb without its index, the same bytes for each
+# YA_MMB
 strip_mmb() { python3 -IB "$elab_dir/strip-mmb.py" "$1.mmb" "$1.stripped.mmb"; }
 
-# same_again BASE COMMAND...: the run COMMAND, which takes --out, writes what is in BASE.mmu, or with
-# --strip what is in BASE.stripped.mmb
+# pinned DIR PIN FILE...: PIN has the sha256 of each FILE of DIR. An indexed MMB, whose index has the
+# names audits read, is left out with YA_MMB=mm0-rs: mm0-rs writes another index
+pinned() {
+	local dir=$1 pin=$2 file files=() line
+	shift 2
+	for file do
+		[[ $YA_MMB == mm0-rs && $file == *.mmb && $file != *.stripped.mmb ]] || files+=("$file")
+	done
+	(cd "$dir" && sha256sum "${files[@]}") >"$dir/pinned" || return
+	while read -r line; do
+		grep -Fxq -- "$line" "$pin" || { echo "not in $pin: $line" >&2; return 1; }
+	done <"$dir/pinned"
+}
+
+# same_again BASE COMMAND...: the run COMMAND, which takes --out, writes BASE.$out_format again
 same_again() {
 	local base=$1
 	shift
-	if [[ $out_format == mmu ]]; then
-		"$@" --out "$base.warm.mmu" >"$base.warm.log" 2>&1 && cmp "$base.mmu" "$base.warm.mmu"
-	else
-		"$@" --out "$base.warm.mmb" --strip >"$base.warm.log" 2>&1 && cmp "$base.stripped.mmb" "$base.warm.mmb"
-	fi
+	"$@" --out "$base.warm.$out_format" >"$base.warm.log" 2>&1 && cmp "$base.$out_format" "$base.warm.$out_format"
 }
 
 # Require a normal rejection and the diagnostic of convert_mmu's converter for this proof

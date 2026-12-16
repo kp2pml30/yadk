@@ -33,7 +33,7 @@ nix build .#ya-prove -o .local/prove
 - `ours`: ya-elab writes MMU, which its own converter (`ya-elab/mmu-mmb.scm`) reads
 - `mm0-rs`: ya-elab writes MMU, which `mm0-rs compile` reads
 
-All 3 give the same bytes but for the index, so the pins of the gates are of the MMB without it
+All 3 give the same bytes but for the index, which holds names and is the same for `direct` and `ours`. The gates pin the MMB without its index and, for those 2, with it
 
 In the YADK checkout, both modes read the working copies of **tracked proof libraries**. Add new `.scm` files to the Git index before importing them; uncommitted edits to tracked files need no staging. Standalone `ya-prove` trees need not be Git repositories. For speed, the default reads model/data imports in place; the corpus regression gate instead snapshots tracked `work/` data for reproducibility. An untracked model dependency is therefore not evidence the regression gate will pass
 

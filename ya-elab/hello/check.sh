@@ -6,7 +6,8 @@
 # - the libraries: ya-elab's and the committed ones images reaches, in 1 tree
 # - mm0-rs's MMU export fails with an error, not a panic or a hang, on hello/repro
 # - the generator and the elaboration of the whole closure: hello-images.scm --out, on the result
-#   cache (none with --cold), the MMB without its index pinned in hello/mmb.sha256 either way; the
+#   cache (none with --cold), the MMB pinned in hello/mmb.sha256 either way, without its index and
+#   with it (not with YA_MMB=mm0-rs, whose index is another); the
 #   count of ya-elab as hello/expect.txt
 # - the primitives of the joined images.mm0: those of hello/primitives.allow (set.mm0 without ax_ac)
 # - mm0-c (exit 0) accepts the MMB against the joined images.mm0; it is written by ya-elab, or with
@@ -139,11 +140,10 @@ TL="ours: $YA_MMB MMU to MMB" judge "$s/images" "$s/joined.mm0" || code=$?
 ((code == 0)) || fail "images: judged $code" "$(tail -5 "$s/images.rs.log" "$s/images.c.log")"
 echo "images: mm0-c accepts our MMB, $mmb_origin, against the joined images.mm0 (exit 0)"
 
-# the same bytes for each YA_MMB, with the cache and without (hello/mmb.sha256)
 strip_mmb "$s/images" || fail 'images: our MMB cannot be stripped'
 [[ -z $CACHE ]] || same_again "$s/images" images || fail "the warm ${out_format^^} differs"
-(cd "$s" && sha256sum --quiet -c "$OLDPWD/ya-elab/hello/mmb.sha256") || fail "images: our stripped MMB differs from ya-elab/hello/mmb.sha256: $(cd "$s" && sha256sum images.stripped.mmb)"
-echo "images: our stripped MMB as ya-elab/hello/mmb.sha256 pins it"
+pinned "$s" ya-elab/hello/mmb.sha256 images.stripped.mmb images.mmb || fail 'images: our MMB is not as pinned'
+echo "images: our MMB as ya-elab/hello/mmb.sha256 pins it"
 if [[ $out_format == mmb ]]; then
 	images --out "$s/images.mmu" >"$s/mmu.out" || fail "hello-images.scm, to MMU:" "$(tail -5 "$s/mmu.out")"
 	compare_stripped_mmb "$s/images.mmu" "$s/images.stripped.mmb" || fail "images: our MMU is not the judged MMB's"
