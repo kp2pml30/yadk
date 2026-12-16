@@ -432,7 +432,7 @@
 				(tac-bind
 					(tac-bind (mm1-map (mm1-efn xe-eq) (xs-range 0 4))
 						(lambda (%v95)
-							(xs-ballFrom 'xs_b0 0 'i
+							(xs-ballFrom xic-tab 'xs_b0 0 'i
 								(list 'wex 'x (list 'wa '(bk_nth (bk_dp D) (cv i) (cv x)) (list 'bk_nth xe-ET '(cv i) '(cv x))))
 								%v95))) (lambda (%v96) (tac-return (list 'xs_ballK '(Teqcom xs_k0) %v96)))))
 		(define (xe-entB)

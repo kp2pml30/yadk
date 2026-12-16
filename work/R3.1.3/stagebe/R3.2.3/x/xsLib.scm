@@ -668,7 +668,8 @@
 		# `(LST els)` `bk_list`, `(DROP els k)`, `(NTH els k)`, `(AT els k)` for the list of the s-expressions `els`,
 		# `(SIGOK S els)` `xs_sigOk`, `(BALL v P q0 ..)` a bounded quantifier from its instances, `(CALL v P G q1 ..)` the same
 		# over `0 < t < G`. A frontend `x` extends the walk (x/xsPf.mm1): `(x 'is e)` `ir_isSet e` for its closed terms and
-		# `(x 'tag e)` for its tags, a proof or #f
+		# `(x 'tag e)` for its tags, a proof or #f. `xs-walk2` takes the congruence table `tab` of
+		# its caller, `xs-pf` uses the one here
 		(define (xs-mem x l) (if (mm1-null? l) #false (if (mm1-equal? x (car l)) #true (xs-mem x (cdr l)))))
 		(define-values
 			(xs-is xs-isNum xs-tail xs-dropn xs-drop xs-nth xs-at xs-len xs-dropP xs-atP xs-nthP xs-listP
@@ -715,29 +716,29 @@
 							(mm1-lazy
 								(tac-bind (xs-drop x els (xs-len els)) (lambda (%v164) (tac-return (list 'xi_list (bkM-nat (xs-len els)) %v164)))))))
 					(xs-ballFrom
-						(lambda (base k v P qs)
+						(lambda (tab base k v P qs)
 							(mm1-lazy
-								(if (mm1-null? qs) (tac-return base) (tac-bind (tac-bind (xic-w xic-tab P (list (list v 'Lid))) (lambda (%v167) (tac-return (list 'xs_bS (bkM-nat k) (bkM-suc k) %v167 base (car qs))))) (lambda (%v168) (xs-ballFrom %v168 (+ k 1) v P (cdr qs))))))))
+								(if (mm1-null? qs) (tac-return base) (tac-bind (tac-bind (xic-w tab P (list (list v 'Lid))) (lambda (%v167) (tac-return (list 'xs_bS (bkM-nat k) (bkM-suc k) %v167 base (car qs))))) (lambda (%v168) (xs-ballFrom tab %v168 (+ k 1) v P (cdr qs))))))))
 					(xs-range (lambda (a b) (if (>= a b) '() (cons a (xs-range (+ a 1) b)))))
 					(xs-vty
-						(lambda (x t)
+						(lambda (tab x t)
 							(mm1-lazy
-								(if (mm1-equal? (car t) 'ir_tCode) (tac-bind (tac-bind (xs-is x (mm1-nth 1 t)) (lambda (%v172) (tac-bind (xic-w xic-tab (list 'wceq t '(ir_tCode (cv s))) '((s Lid))) (lambda (%v173) (tac-return (list 'xs_ex1 %v172 %v173 'mEqId)))))) (lambda (%v174) (tac-return (list 'ax_mp %v174 'orr)))) (tac-return (if (mm1-equal? (car (mm1-nth 1 t)) 'ir_w1) '(ax_mp (ax_mp mEqId orl) orl) '(ax_mp (ax_mp mEqId orr) orl)))))))
+								(if (mm1-equal? (car t) 'ir_tCode) (tac-bind (tac-bind (xs-is x (mm1-nth 1 t)) (lambda (%v172) (tac-bind (xic-w tab (list 'wceq t '(ir_tCode (cv s))) '((s Lid))) (lambda (%v173) (tac-return (list 'xs_ex1 %v172 %v173 'mEqId)))))) (lambda (%v174) (tac-return (list 'ax_mp %v174 'orr)))) (tac-return (if (mm1-equal? (car (mm1-nth 1 t)) 'ir_w1) '(ax_mp (ax_mp mEqId orl) orl) '(ax_mp (ax_mp mEqId orr) orl)))))))
 					(xs-sigok
-						(lambda (x S els)
+						(lambda (tab x S els)
 							(mm1-lazy
-								(tac-bind (mm1-map (mm1-efn (lambda (k) (mm1-lazy (let* ((t (mm1-nth k els))) (tac-bind (xs-is x t) (lambda (%v183) (tac-bind (xic-w xic-tab (list 'wa (list 'bk_nth S (snum-x k) '(cv t)) '(bk_valTy (cv t))) '((t Lid))) (lambda (%v184) (tac-bind (tac-bind (xs-nth x els k) (lambda (%v181) (tac-bind (xs-vty x t) (lambda (%v182) (tac-return (list 'iani %v181 %v182)))))) (lambda (%v185) (tac-return (list 'xs_ex1 %v183 %v184 %v185)))))))))))) (xs-range 0 (xs-len els))) (lambda (%v186) (xs-ballFrom 'xs_b0 0 'i (list 'wex 't (list 'wa (list 'bk_nth S '(cv i) '(cv t)) '(bk_valTy (cv t)))) %v186))))))
+								(tac-bind (mm1-map (mm1-efn (lambda (k) (mm1-lazy (let* ((t (mm1-nth k els))) (tac-bind (xs-is x t) (lambda (%v183) (tac-bind (xic-w tab (list 'wa (list 'bk_nth S (snum-x k) '(cv t)) '(bk_valTy (cv t))) '((t Lid))) (lambda (%v184) (tac-bind (tac-bind (xs-nth x els k) (lambda (%v181) (tac-bind (xs-vty tab x t) (lambda (%v182) (tac-return (list 'iani %v181 %v182)))))) (lambda (%v185) (tac-return (list 'xs_ex1 %v183 %v184 %v185)))))))))))) (xs-range 0 (xs-len els))) (lambda (%v186) (xs-ballFrom tab 'xs_b0 0 'i (list 'wex 't (list 'wa (list 'bk_nth S '(cv i) '(cv t)) '(bk_valTy (cv t)))) %v186))))))
 					(snum-x
 						(lambda (k)
 							(if (= k 0) '(mz) (list (if (= (modulo k 2) 0) 'Tb0 'Tb1) (snum-x (quotient k 2))))))
 					(xs-walk1
-						(lambda (x e)
+						(lambda (tab x e)
 							(mm1-lazy
-								(if (mm1-not (mm1-pair? e)) (tac-return e) (if (mm1-null? e) (tac-return e) (let* ((h (car e))) (if (mm1-equal? h 'NAT) (tac-return (bkM-nat (mm1-nth 1 e))) (if (mm1-equal? h 'SUC) (tac-return (bkM-suc (mm1-nth 1 e))) (if (mm1-equal? h 'ADD) (tac-return (bkM-add (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'ADD1) (tac-return (list 'Teqtr (list 'Taddeq1 (bkM-add (mm1-nth 1 e) (mm1-nth 2 e))) (bkM-add (+ (mm1-nth 1 e) (mm1-nth 2 e)) 1))) (if (mm1-equal? h 'LT) (tac-return (bkM-lt (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'ISS) (xs-is x (mm1-nth 1 e)) (if (mm1-equal? h 'LST) (xs-list x (mm1-nth 1 e)) (if (mm1-equal? h 'DROP) (xs-drop x (mm1-nth 1 e) (mm1-nth 2 e)) (if (mm1-equal? h 'NTH) (xs-nth x (mm1-nth 1 e) (mm1-nth 2 e)) (if (mm1-equal? h 'AT) (xs-at x (mm1-nth 1 e) (mm1-nth 2 e)) (if (mm1-equal? h 'ATP) (tac-return (xs-atP (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'NTHP) (tac-return (xs-nthP (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'LSTP) (tac-return (xs-listP (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'SIGOK) (xs-sigok x (mm1-nth 1 e) (mm1-nth 2 e)) (if (mm1-equal? h 'BALL) (tac-bind (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk1 x a)))) (cdr (cdr (cdr e)))) (lambda (%v189) (xs-ballFrom 'xs_b0 0 (mm1-nth 1 e) (mm1-nth 2 e) %v189))) (if (mm1-equal? h 'CALL) (tac-bind (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk1 x a)))) (cdr (cdr (cdr e)))) (lambda (%v190) (xs-ballFrom 'xs_c0 1 (mm1-nth 1 e) (mm1-nth 2 e) %v190))) (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk1 x a)))) e)))))))))))))))))))))))
+								(if (mm1-not (mm1-pair? e)) (tac-return e) (if (mm1-null? e) (tac-return e) (let* ((h (car e))) (if (mm1-equal? h 'NAT) (tac-return (bkM-nat (mm1-nth 1 e))) (if (mm1-equal? h 'SUC) (tac-return (bkM-suc (mm1-nth 1 e))) (if (mm1-equal? h 'ADD) (tac-return (bkM-add (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'ADD1) (tac-return (list 'Teqtr (list 'Taddeq1 (bkM-add (mm1-nth 1 e) (mm1-nth 2 e))) (bkM-add (+ (mm1-nth 1 e) (mm1-nth 2 e)) 1))) (if (mm1-equal? h 'LT) (tac-return (bkM-lt (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'ISS) (xs-is x (mm1-nth 1 e)) (if (mm1-equal? h 'LST) (xs-list x (mm1-nth 1 e)) (if (mm1-equal? h 'DROP) (xs-drop x (mm1-nth 1 e) (mm1-nth 2 e)) (if (mm1-equal? h 'NTH) (xs-nth x (mm1-nth 1 e) (mm1-nth 2 e)) (if (mm1-equal? h 'AT) (xs-at x (mm1-nth 1 e) (mm1-nth 2 e)) (if (mm1-equal? h 'ATP) (tac-return (xs-atP (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'NTHP) (tac-return (xs-nthP (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'LSTP) (tac-return (xs-listP (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'SIGOK) (xs-sigok tab x (mm1-nth 1 e) (mm1-nth 2 e)) (if (mm1-equal? h 'BALL) (tac-bind (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk1 tab x a)))) (cdr (cdr (cdr e)))) (lambda (%v189) (xs-ballFrom tab 'xs_b0 0 (mm1-nth 1 e) (mm1-nth 2 e) %v189))) (if (mm1-equal? h 'CALL) (tac-bind (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk1 tab x a)))) (cdr (cdr (cdr e)))) (lambda (%v190) (xs-ballFrom tab 'xs_c0 1 (mm1-nth 1 e) (mm1-nth 2 e) %v190))) (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk1 tab x a)))) e)))))))))))))))))))))))
 					(xs-ns
 						(lambda (e)
 							(if (mm1-pair? e) (map xs-ns e) (if (mm1-atom? e) (mm1-copy-span 'xs-ns e) e))))
-					(xs-no (lambda (k e) #false)) (xs-pf-2 (lambda (e) (mm1-lazy (xs-walk2 xs-no e))))
+					(xs-no (lambda (k e) #false)) (xs-pf-2 (lambda (e) (mm1-lazy (xs-walk2 xic-tab xs-no e))))
 					(xs-pf
 						(lambda (e) (mm1-lazy (tac-bind (xs-pf-2 (xs-ns e)) (lambda (%v192) (fresh %v192))))))
 					(xs-ev
@@ -753,9 +754,9 @@
 							(mm1-lazy
 								(tac-bind (xs-ev e) (lambda (r) (tac-return (list 'mpbir (list 'word_ltCongL (mm1-nth 1 r)) (bkM-lt (car r) b))))))))
 					(xs-walk2
-						(lambda (x e)
+						(lambda (tab x e)
 							(mm1-lazy
-								(if (mm1-not (mm1-pair? e)) (tac-return e) (if (mm1-null? e) (tac-return e) (let* ((h (car e))) (if (mm1-equal? h 'CNAT) (xs-cnat (mm1-nth 1 e)) (if (mm1-equal? h 'CLT) (xs-clt (mm1-nth 1 e) (mm1-nth 2 e)) (if (mm1-equal? h 'IRNE) (tac-return (ir_numNe (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'PW) (tac-return (xs-pw (mm1-nth 1 e))) (if (mm1-equal? h 'XTR) (tac-bind (xs-walk2 x (mm1-nth 3 e)) (lambda (%v202) (tac-bind (xs-walk2 x (mm1-nth 4 e)) (lambda (%v203) (xs-tr xic-tab (mm1-nth 1 e) (mm1-nth 2 e) %v202 %v203))))) (if (or (mm1-equal? h 'BALL) (mm1-equal? h 'CALL)) (tac-bind (tac-bind (tac-bind (tac-bind (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk2 x a)))) (cdr (cdr (cdr e)))) (lambda (%v204) (tac-return (cons (mm1-nth 2 e) %v204)))) (lambda (%v205) (tac-return (cons (mm1-nth 1 e) %v205)))) (lambda (%v206) (tac-return (cons h %v206)))) (lambda (%v207) (xs-walk1 x %v207))) (tac-bind (mm1-call x 'tag e) (lambda (p) (if (mm1-truthy p) (tac-return p) (tac-bind (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk2 x a)))) e) (lambda (%v208) (xs-walk1 x %v208))))))))))))))))))
+								(if (mm1-not (mm1-pair? e)) (tac-return e) (if (mm1-null? e) (tac-return e) (let* ((h (car e))) (if (mm1-equal? h 'CNAT) (xs-cnat (mm1-nth 1 e)) (if (mm1-equal? h 'CLT) (xs-clt (mm1-nth 1 e) (mm1-nth 2 e)) (if (mm1-equal? h 'IRNE) (tac-return (ir_numNe (mm1-nth 1 e) (mm1-nth 2 e))) (if (mm1-equal? h 'PW) (tac-return (xs-pw (mm1-nth 1 e))) (if (mm1-equal? h 'XTR) (tac-bind (xs-walk2 tab x (mm1-nth 3 e)) (lambda (%v202) (tac-bind (xs-walk2 tab x (mm1-nth 4 e)) (lambda (%v203) (xs-tr tab (mm1-nth 1 e) (mm1-nth 2 e) %v202 %v203))))) (if (or (mm1-equal? h 'BALL) (mm1-equal? h 'CALL)) (tac-bind (tac-bind (tac-bind (tac-bind (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk2 tab x a)))) (cdr (cdr (cdr e)))) (lambda (%v204) (tac-return (cons (mm1-nth 2 e) %v204)))) (lambda (%v205) (tac-return (cons (mm1-nth 1 e) %v205)))) (lambda (%v206) (tac-return (cons h %v206)))) (lambda (%v207) (xs-walk1 tab x %v207))) (tac-bind (mm1-call x 'tag e) (lambda (p) (if (mm1-truthy p) (tac-return p) (tac-bind (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk2 tab x a)))) e) (lambda (%v208) (xs-walk1 tab x %v208))))))))))))))))))
 					(xs-pw
 						(lambda (k)
 							(if (= k 0) 'xs_pwZ
