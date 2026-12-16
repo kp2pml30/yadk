@@ -84,6 +84,7 @@ entry() { awk '$1 == "cache-unit" && $2 == "R1.1.1/model" { print $3 }' "$1"; }
 
 bash "$r/unit-cache.sh" "$lisp" "$s/unit-cache"
 bash "$r/unit-mmb.sh" "$lisp" "$s/unit-mmb"
+bash "$r/unit-edits.sh" "$lisp" "$s/unit-edits"
 PATH="${lisp%/*}:$PATH" python3 -IB "$r/prove-tree-test.py"
 prove=$(proof_command)
 bash "$r/prove-cli.sh" "$prove" "$s/cli"

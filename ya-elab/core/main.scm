@@ -274,39 +274,46 @@
 
 		(define (bad-outcome? o) (or (error? o) (error? (cadr o))))
 
-		# a job: unit i elaborated on the results of the jobs it depends on, rs. → #false, or
-		# (IFACES PIECES OUTS SHARED), IFACES the steps of the job units of its closure and its own
+		# a job: unit i elaborated on the results of the jobs it depends on, rs. → 'failed when a theorem
+		# of it or of those failed, so the run fails; 'world when it has no result of its own, having
+		# changed its Lisp world; or (IFACES PIECES OUTS SHARED), IFACES the steps of the job units of its
+		# closure and its own
 		(define (unit-job run S table i rs)
-			(if (any not rs)
-				#f
-				(lets ((ifaces (fold (λ (acc r) (fold (λ (acc p) (if (assq (car p) acc) acc (cons p acc))) acc (car r))) '() rs))
-						(u (get table i #f))
-						(key (or (cadr u) "par")))
-					(if (null? (own-items u))
-						(list (cons (cons i '()) ifaces) '() '() 0)
-						(lets ((outs pubs prof (run-decls run S (job-decls table i key ifaces)))
-								(r (if (any bad-outcome? outs) "" (entries-pieces run pubs outs)))
-								(entry (and (pair? r) (get (cadddr r) key #f))))
-							(and entry
-								(list (cons (cons i (reverse (cadr entry))) ifaces) (reverse (car entry)) outs (caddr r))))))))
+			(cond
+				((memq 'failed rs) 'failed)
+				((memq 'world rs) 'world)
+				(else
+					(lets ((ifaces (fold (λ (acc r) (fold (λ (acc p) (if (assq (car p) acc) acc (cons p acc))) acc (car r))) '() rs))
+							(u (get table i #f))
+							(key (or (cadr u) "par")))
+						(if (null? (own-items u))
+							(list (cons (cons i '()) ifaces) '() '() 0)
+							(lets ((outs pubs prof (run-decls run S (job-decls table i key ifaces)))
+									(failed (any bad-outcome? outs))
+									(r (if failed "" (entries-pieces run pubs outs)))
+									(entry (and (pair? r) (get (cadddr r) key #f))))
+								(cond
+									(failed 'failed)
+									(entry (list (cons (cons i (reverse (cadr entry))) ifaces) (reverse (car entry)) outs (caddr r)))
+									(else 'world))))))))
 
 		# Replace each clean unit with its result; workers see import interfaces, never the cache.
 		(define (par-decls sys run S decls)
 			(lets ((original (unit-table decls))
 					(cache (and (opt run 'cache) (make-cache (sys-fs sys) (opt run 'cache))))
 					(options (map (λ (k) (opt run k)) '(build store fuel param format)))
-					(keys (if cache (unit-keys (sys-fs sys) (opt run 'base) original unit-imports options) empty))
+					(keys (if cache (unit-keys sys cache (opt run 'base) original unit-imports options) empty))
 					(replayable (letrec ((visit (λ (seen i)
 						(if (get seen i #f) seen
 							(lets ((u (get original i #f)) (ds (unit-imports u)) (seen (fold visit seen ds)))
 								(put seen i (if (and (unit-eligible? u) (not (any (λ (x) (eq? (car x) 'lisp)) (own-items u)))
 									(all (λ (j) (eq? (get seen j #f) 'yes)) ds)) 'yes 'no)))))))
 						(ff-fold (λ (seen i _) (visit seen i)) empty keys)))
-					(hits (ff-fold (λ (ff i key)
+					(entries (ff-fold (λ (ff i key)
 						(let ((v (and (eq? (get replayable i #f) 'yes) (string? key) (read-entry cache key))))
 							(if (unit-entry? run v) (put ff i v) ff))) empty keys))
 					(table (ff-map (λ (i u)
-						(let ((r (get hits i #f)))
+						(let ((r (get entries i #f)))
 							(list (car u) #f (if r
 								(append (filter (λ (x) (memq (car x) '(imp option))) (caddr u))
 									(list (list 'cached (car u) #f "" (cons '() (cdr r)))))
@@ -338,9 +345,14 @@
 					(js (filter (λ (i) (get job i #f)) is))
 					(jrun (fold del run '(fs clock t0 decls mm0-flat mm0-loaded mm0-decls)))
 					(rs (if (null? js) '() (par-dag (λ (i rs) (unit-job jrun S table i rs)) (map (λ (i) (cons i (deps i))) js))))
+					# an entry is of a run in which no import changed its Lisp world, which its key, of
+					# the interfaces of the imports, does not say
+					(worlds (map car (filter (λ (ir) (eq? (cdr ir) 'world)) (zip cons js rs))))
+					(hits (ff-fold (λ (ff i v)
+						(if (any (λ (j) (get (get closure i empty) j #f)) worlds) ff (put ff i v))) empty entries))
 					(done (fold (λ (ff ir)
 						(lets ((i (car ir)) (r (cdr ir)))
-							(if (not r) ff
+							(if (not (pair? r)) ff
 								(lets ((steps (cdr (assq i (car r)))) (key (get keys i #f)))
 									(if (and (eq? (get replayable i #f) 'yes) (string? key)) (write-entry cache key (cons (cadr r) steps)))
 									(put ff i (list 'par (car (get table i #f)) #f "" (list (cadr r) steps (caddr r) (cadddr r))))))))
@@ -606,5 +618,5 @@
 											(fold (λ (ff d) (if (and (logical? d) (decl-name d)) (put ff (decl-name d) d) ff)) empty flat))
 										(put 'lines (form-lines text)))))
 							(let ((status (if (opt run 'variants) (check-variants sys f run) (check-file sys f run))))
-								(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB"))
+								(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB"))
 								status))))))))
