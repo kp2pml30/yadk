@@ -2,7 +2,8 @@
 # builtins the transpiler maps to ya-lisp names need nothing here; this is the rest:
 #   (fresh PRE)                    refine PRE, then every metavariable left is a new dummy auxN
 #   (exact DUMMIES PROOF)          the proof term mm0-rs found, replay-checked only (E12.8)
-#   (frozen-proof DUMMIES PROOF)   its MMU proof as it is, judged by mm0-rs and mm0-c only (E12.6)
+#   (frozen-proof DUMMIES PROOF)   its MMU proof as it is, not replay-checked: the MMB writer,
+#                                  mm0-rs and mm0-c judge it (E12.6)
 #   (mm1-string X)  (mm1-nth N L)  MM1's ->string and nth (#undef past the end)
 #   (mm1-atom? X)                  MM1's atom?, true of a dummy! value too
 #   (mm1-dummy NAME SORT)          MM1's dummy!: (:dummy NAME SORT), which refine makes the dummy

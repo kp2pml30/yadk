@@ -1067,7 +1067,7 @@
 		# --Units in parallel (PA6). A unit the cache does not have is elaborated in a job of (ya par)
 		# against the steps of its imports, as a unit importing cache hits is, when it can be: its
 		# declarations after its imports, none frozen, the units of its closure such units or hits, no
-		# error, its MM1 Lisp world unchanged. The run takes the unit as a cached one, its MMU,
+		# error, its MM1 Lisp world unchanged. The run takes the unit as a cached one, its pieces,
 		# outcomes and cache entry those of the job; it elaborates any other unit, as with 1 job
 
 		# the units of decls in the order they are entered: an ff of index → (NAME KEY ITEMS), ITEMS
