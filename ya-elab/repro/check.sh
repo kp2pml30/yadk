@@ -51,7 +51,7 @@ prove() {
 	ln -sfn "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$out/"
 	"$transpile" --root "$dir/$root.mm1" --own "$dir" --out "$out/t" --name t "${targs[@]}" >"$out/$root.transpile" 2>&1 ||
 		fail "$root: transpiler:" "$(<"$out/$root.transpile")"
-	printf '(import (core file) (prefix (only (t %s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
+	printf '(import (core file) (core main) (prefix (only (t %s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$root" "$(realpath --relative-to="$out" "$dir/$root.mm0")" >"$out/$root.scm"
 	[[ -z $cache ]] || opts=(--cache "$cache" --cache-trace)
 	"$lisp" "$out/$root.scm" check --out "$out/$root.mmu" "${opts[@]}" >"$out/$root.out" 2>&1 || fail "$root: elaboration:" "$(tail -5 "$out/$root.out")"
@@ -202,7 +202,7 @@ key() {
 	shift 2
 	d=$(mktemp -d -p "$s")
 	name=${lib##*/}.mm1
-	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "x.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' "${lib//\// }" >"$d/top.scm"
+	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "x.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' "${lib//\// }" >"$d/top.scm"
 	# Some fixtures specify only the unit, not a complete model. Inspect its key before the verdict.
 	"$lisp" -I "$PWD/ya-elab" -I "$src" "$d/top.scm" check --base "$src" --cache "$s/key.cache" --cache-trace "$@" >"$d/out" || :
 	awk -v u="$name" '$1 == "cache-unit" && $2 == u && $3 ~ /^elab\/unit\// {print $3; seen=1} END {exit !seen}' "$d/out"
@@ -237,7 +237,7 @@ nb() {
 	printf '(define-library (t a)\n\t(import (owl toplevel) (core file))\n\t(export F)\n\t(begin\n\t\t(define F (unit "a.mm1"))\n\t\t(sort F wff provable)\n\t\t(term F an ((a b wff)) wff)))\n' >"$1/t/a.scm"
 	printf '(define-library (t b)\n\t(import (owl toplevel) (core file)\n\t\t(prefix (only (t a) F) a:))\n\t(export F)\n\t(begin\n\t\t(define F (unit "b.mm1"))\n\t\t(import-unit F a:F)\n\t\t(infixl F an #"/\\" 34)))\n' >"$1/t/b.scm"
 	printf '(define-library (t c)\n\t(import (owl toplevel) (core file)\n\t\t(prefix (only (t b) F) b:))\n\t(export F)\n\t(begin\n\t\t(define F (unit "c.mm1"))\n\t\t(import-unit F b:F)\n\t\t(axiom F ax ((a b wff)) #"a /\\ b")))\n' >"$1/t/c.scm"
-	printf '(import (core file) (prefix (only (t c) F) top:))\n(define P (proof-file "x.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' >"$1/top.scm"
+	printf '(import (core file) (core main) (prefix (only (t c) F) top:))\n(define P (proof-file "x.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' >"$1/top.scm"
 	printf 'provable sort wff;\nterm an (a b: wff): wff;\ninfixl an: $/\\$ prec 34;\naxiom ax (a b: wff): $ a /\\ b $;\n' >"$1/x.mm0"
 }
 # hand OUT SRC [CACHE [CHECK-ARG ...]]: a copy of the tree SRC in OUT checked into OUT/out.mmu, on the
@@ -268,7 +268,7 @@ cat >"$s/origin/t/gen.scm" <<'SCM'
 		(generate F (λ (env param) (list (list 'pub '(theorem test ((reg p wff ())) ((h p)) p)
 			(λ (s) ((refine (if (equal? (state-get s 'file) "origin.mm1") 'h 'wrong-file)) s))))))))
 SCM
-printf '(import (core file) (prefix (t gen) g:))\n(define P (proof-file "x.mm0"))\n(import-unit P g:F)\n(define main (proof-main P))\n' >"$s/origin/top.scm"
+printf '(import (core file) (core main) (prefix (t gen) g:))\n(define P (proof-file "x.mm0"))\n(import-unit P g:F)\n(define main (proof-main P))\n' >"$s/origin/top.scm"
 printf 'provable sort wff;\ntheorem test (p: wff) (h: $p$): $p$;\n' >"$s/origin/x.mm0"
 warm origin "$s/origin" 'cache: 1 hits, 0 misses'
 nb "$s/nb"
@@ -314,7 +314,7 @@ unit() { printf '(define-library (t %s)\n\t(import (owl toplevel) (core file)%b)
 # options are in a unit's key: not those of a unit the program imports and it does not. The program
 # runs u, o, w and z: y imports o, z imports w, w imports o1 and o2 in turn
 mkdir -p "$s/opt/t"
-printf '(import (core file)\n\t(prefix (only (t u) F) u:)\n\t(prefix (only (t o) F) o:)\n\t(prefix (only (t w) F) w:)\n\t(prefix (only (t z) F) z:))\n(define P (proof-file "x.mm0"))\n(import-unit P u:F)\n(import-unit P o:F)\n(import-unit P w:F)\n(import-unit P z:F)\n(define main (proof-main P))\n' >"$s/opt/top.scm"
+printf '(import (core file) (core main)\n\t(prefix (only (t u) F) u:)\n\t(prefix (only (t o) F) o:)\n\t(prefix (only (t w) F) w:)\n\t(prefix (only (t z) F) z:))\n(define P (proof-file "x.mm0"))\n(import-unit P u:F)\n(import-unit P o:F)\n(import-unit P w:F)\n(import-unit P z:F)\n(define main (proof-main P))\n' >"$s/opt/top.scm"
 unit u '' '\n\t\t(sort F a)' "$s/opt"
 unit o '\n\t\t(only (t p) v)' '\n\t\t(set-option F extra-args v)' "$s/opt"
 printf '(define-library (t p)\n\t(import (owl toplevel))\n\t(export v)\n\t(begin\n\t\t(define v #f)))\n' >"$s/opt/t/p.scm"
@@ -339,7 +339,7 @@ unit w '\n\t\t(prefix (only (t o1) F) o1:)\n\t\t(prefix (only (t o2) F) o2:)' '\
 mkdir -p "$s/share/t"
 unit o '' '\n\t\t(set-option F fuel 5)' "$s/share"
 unit u '\n\t\t(prefix (only (t o) F) o:)' '\n\t\t(import-unit F o:F)\n\t\t(sort F a)' "$s/share"
-printf '(import (core file) (prefix (only (t u) F) top:))\n(define P (proof-file "x.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' >"$s/share/top.scm"
+printf '(import (core file) (core main) (prefix (only (t u) F) top:))\n(define P (proof-file "x.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' >"$s/share/top.scm"
 plain=$(key "$s/share" t/u.scm)
 unit v '\n\t\t(prefix (only (t o) F) o:)' '\n\t\t(import-unit F o:F)\n\t\t(sort F b)' "$s/share"
 [[ $(key "$s/share" t/u.scm) == "$plain" ]] || fail "cache keys: a unit the program does not import changes the key"
@@ -363,7 +363,7 @@ for a in --only --variants; do
 done
 echo "cache keys: the options of the units a unit imports, directly or not, the order they merge in and --param '' change its key, those of a unit it does not import do not; --only and --variants store no unit results"
 
-# frozen files: a .mm0's imports change the key; read as file.scm reads them, from the proof file's
+# frozen files: a .mm0's imports change the key; read as the run reads them, from the proof file's
 # directory as it is named, with .. taken lexically; a missing one fails prepare
 mkdir -p "$s/fz/t" "$s/sym/deep/tree/t"
 unit u '' '\n\t\t(frozen F "lib.mmu" "lib.mm0")' "$s/fz"
@@ -383,6 +383,6 @@ symkey() { key "$s/sym/link" t/v.scm; }
 plain=$(symkey)
 echo '(sort b)' >"$s/sym/lib.mmu"
 [[ $(symkey) != "$plain" ]] || fail "cache keys: a frozen file is not read from the proof file's directory as it is named"
-echo "cache keys: a frozen .mm0's imports change a unit's key, read as file.scm reads them; a missing frozen file has no cache key"
+echo "cache keys: a frozen .mm0's imports change a unit's key, read as the run reads them; a missing frozen file has no cache key"
 
 echo OK

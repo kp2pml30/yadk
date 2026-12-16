@@ -35,7 +35,7 @@ def resolve(proof, model, tmp, runtime, cache=''):
 			raise ValueError(f'not a proof-file path: {model}')
 		entry = tmp / 'main.scm'
 		entry.write_text(
-			f'(import (core file) (prefix (only ({" ".join(names)}) F) top:))\n(define P (proof-file "{rel}"))\n(import-unit P top:F)\n(define main (proof-main P))\n'
+			f'(import (core file) (core main) (prefix (only ({" ".join(names)}) F) top:))\n(define P (proof-file "{rel}"))\n(import-unit P top:F)\n(define main (proof-main P))\n'
 		)
 	project = next((p for p in (base, *base.parents) if (p / '.git').exists()), None)
 	files = [proof]

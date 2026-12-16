@@ -29,7 +29,7 @@ MM0
 theorem() {
 	{ cat "$s/model.mm0"; echo "theorem t (a b: wff): \$ a \$ > \$ b \$ > \$ $2 \$;"; } >"$s/$1.mm0"
 	cat >"$s/$1.scm" <<SCM
-(import (core file) (core mm1))
+(import (core file) (core main) (core mm1))
 (define P (proof-file "$1.mm0"))
 (delimiter P #"( )")
 (sort P wff strict provable)

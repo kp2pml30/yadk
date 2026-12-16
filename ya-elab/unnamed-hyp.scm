@@ -2,7 +2,7 @@
 # name, here past hyp1, which mm0-rs reads
 #   ya-lisp ya-elab/unnamed-hyp.scm check --out FILE.mmu
 
-(import (core file))
+(import (core file) (core main))
 
 (define P (proof-file "out/demo/unnamed.mm0"))
 

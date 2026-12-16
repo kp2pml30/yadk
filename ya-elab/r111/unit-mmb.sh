@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The result cache under both formats of --out (core/file.scm), on a tree of 3 units:
+# The result cache under both formats of --out (core/main.scm), on a tree of 3 units:
 # - MMU and MMB runs on 1 cache, in either order: each format's second run only hits and gives the
 #   bytes of a run with no cache; a run with no --out hits the MMB entries
 # - an entry of objects that is damaged, or malformed with its sum right, is made again; one citing a
@@ -52,7 +52,7 @@ cat >"$s/t/c.scm" <<'SCM'
 	(import-unit F b:F)
 	(theorem F pub last ((a b wff) (h #"a")) #"b -> b -> a" '(mp ax1 (mp ax1 h)))))
 SCM
-printf '(import (core file) (prefix (t c) c:))\n(define P (proof-file "model.mm0"))\n(import-unit P c:F)\n(define main (proof-main P))\n' >"$s/top.scm"
+printf '(import (core file) (core main) (prefix (t c) c:))\n(define P (proof-file "model.mm0"))\n(import-unit P c:F)\n(define main (proof-main P))\n' >"$s/top.scm"
 
 # check NAME [ARG]...: the tree's check, its output in NAME.log
 check() {

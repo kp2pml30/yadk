@@ -3,7 +3,7 @@
 # output
 #   ya-lisp ya-elab/holes-unit.scm check [--errors sexp]
 
-(import (core file) (only (core tactic) state-get state-put ok goal-id))
+(import (core file) (core main) (only (core tactic) state-get state-put ok goal-id))
 
 (define F (proof-file "core/holes.mm0"))
 

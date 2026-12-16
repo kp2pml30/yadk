@@ -204,7 +204,7 @@ edited() {
 	cp -r "$o.ctl" "$ct"
 	(cd "$w/.." && find work -name '*.mm0' -print0 | tar --null -T - -cf -) | tar -C "$ct" -xf -
 	python3 -I -B $d/controls.py edit "$d/$t.controls" "$1" "$ct" || fail "$t: control $1: its edits"
-	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "work/%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
+	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "work/%s.mm0"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$2")" "$2" >"$ct/top.scm"
 	opts=()
 	[[ -z $CACHE ]] || opts=(--cache "$CACHE")
@@ -261,7 +261,7 @@ for t in "${tasks[@]}"; do
 	[[ $mode == transpiled ]] ||
 		mapfile -t cands < <(echo "$head.scm" && (cd "$o" && find "${head%%/*}" -name '*.scm' ! -path "$head.scm" | sort -r))
 	rel=$(realpath -s --relative-to="$o" "$mm0")
-	printf '(import (core file) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
+	printf '(import (core file) (core main) (prefix (only (%s) F) top:))\n(define P (proof-file "%s"))\n(import-unit P top:F)\n(define main (proof-main P))\n' \
 		"$(tr / ' ' <<<"$lib")" "$rel" >"$o/top.scm"
 	if [[ -z $test_mode ]]; then
 		"$prove" "$o/top.scm" "$mm0" --allow ya-elab/hello/primitives.allow "${cold[@]}"

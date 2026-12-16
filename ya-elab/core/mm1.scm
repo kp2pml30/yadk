@@ -78,7 +78,7 @@
 		# --Effects. An effectful MM1 function becomes one returning a tactic: what MM1 reads from
 		# hidden state it reads from the state, what it changes is threaded in it. A run's Lisp
 		# world, an ff of heap (ref id → value) and next (the next fixnum id), follows the units as
-		# their environments do (core file); a tactic's state carries it as heap, ref-next, ref-base (the
+		# their environments do (core elab); a tactic's state carries it as heap, ref-next, ref-base (the
 		# first id made since it entered: ids before it, and symbols, persist) and dirty (a
 		# persisting ref was written)
 

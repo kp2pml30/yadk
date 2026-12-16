@@ -84,7 +84,7 @@ grep -q '; proves the first 12 of 14 declarations of core/reject.mm0;' "$scratch
 	fail "core-reject: the proved prefix counts a failed theorem" "$(tail -1 "$scratch/reject.out")"
 # only defs and theorems can be local: a proof file cannot add a declaration around the forms
 ln -s "$PWD/ya-elab/core" "$PWD/ya-elab/mm0" "$PWD/ya-elab/out" "$scratch"
-printf '%s\n' '(import (core file))' '(define P (proof-file "x.mm0"))' \
+printf '%s\n' '(import (core file) (core main))' '(define P (proof-file "x.mm0"))' \
 	"(define P (add-decl P 'axiom 'falso 'local \"axiom falso (a: wff): \$ a \$;\" #f))" '(define main (proof-main P))' >"$scratch/local.scm"
 code=0
 "$lisp" "$scratch/local.scm" check >"$scratch/local.out" 2>&1 || code=$?

@@ -3,7 +3,7 @@
 # joined (r111/check.sh)
 #   ya-lisp ya-elab/r111-model.scm check --out FILE.mmu
 
-(import (core file) (prefix (only (R1.1.1 model) F) model:))
+(import (core file) (core main) (prefix (only (R1.1.1 model) F) model:))
 
 (define P (proof-file "../work/R1.1.1/model.mm0"))
 

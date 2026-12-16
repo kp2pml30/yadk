@@ -1,4 +1,4 @@
-(import (out mmb))
+(import (out mmb) (out link))
 
 (define (main sys)
 	(case (string->symbol (cadr (command-line sys)))

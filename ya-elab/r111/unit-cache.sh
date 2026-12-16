@@ -8,7 +8,7 @@ printf 'provable sort wff;\n' >"$s/model.mm0"
 printf '(define-library (t a) (import (owl toplevel) (core file)) (export F) (begin (define F (unit "a")) (sort F wff provable)))\n' >"$s/t/a.scm"
 printf '(define-library (t b) (import (owl toplevel) (core file) (prefix (t a) a:)) (export F) (begin (define F (unit "b")) (import-unit F a:F)))\n' >"$s/t/b.scm"
 printf '(define-library (t c) (import (owl toplevel) (core file)) (export F) (begin (define F (unit "c"))))\n' >"$s/t/c.scm"
-printf '(import (core file) (prefix (t b) b:) (prefix (t c) c:))\n(define P (proof-file "model.mm0"))\n(import-unit P b:F)\n(import-unit P c:F)\n(define main (proof-main P))\n' >"$s/top.scm"
+printf '(import (core file) (core main) (prefix (t b) b:) (prefix (t c) c:))\n(define P (proof-file "model.mm0"))\n(import-unit P b:F)\n(import-unit P c:F)\n(define main (proof-main P))\n' >"$s/top.scm"
 for run in cold warm; do
 	"$lisp" "$s/top.scm" check --cache "$s/cache" --out "$s/$run.mmu" >"$s/$run.log"
 done
@@ -60,9 +60,9 @@ mkdir -p "$s/source/core" "$s/source/t"
 cp "$PWD"/ya-elab/core/*.scm "$s/source/core/"
 cp "$s/model.mm0" "$s/source/"
 printf '(define-library (t data) (import (owl toplevel)) (export F) (begin (define F (put empty (quote name) "data"))))\n' >"$s/source/t/data.scm"
-printf '(import (core file) (prefix (t data) d:))\n(define P (proof-file "model.mm0"))\n(import-unit P d:F)\n(define main (proof-main P))\n' >"$s/source/top.scm"
+printf '(import (core file) (core main) (prefix (t data) d:))\n(define P (proof-file "model.mm0"))\n(import-unit P d:F)\n(define main (proof-main P))\n' >"$s/source/top.scm"
 for run in first changed; do
-	printf '\n' >>"$s/source/core/file.scm"
+	printf '\n' >>"$s/source/core/elab.scm"
 	"$lisp" -I "$s/source" -I "$PWD/ya-elab" "$s/source/top.scm" check --cache "$s/parser-cache" >"$s/$run.log"
 	grep -Fxq 'cache: 0 hits, 1 misses' "$s/$run.log"
 done

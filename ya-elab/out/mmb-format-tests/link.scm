@@ -1,4 +1,4 @@
-(import (out mmb) (only (ya fasl) fasl-encode fasl-decode))
+(import (out mmb) (out link) (only (ya fasl) fasl-encode fasl-decode))
 
 (define (name c i) (string->symbol (string-append c (number->string i 10))))
 

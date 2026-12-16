@@ -1,4 +1,4 @@
-(import (out mmb))
+(import (out mmb) (out link))
 
 (define (main sys)
 	(lets ((name (string->symbol (string-append (make-string 4097 #\x) (runes->string '(128 2048 128578)))))

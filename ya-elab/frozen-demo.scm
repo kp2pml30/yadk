@@ -4,7 +4,7 @@
 # out/demo/demo.mm0 joined
 #   ya-lisp ya-elab/frozen-demo.scm check --out FILE.mmu
 
-(import (core file))
+(import (core file) (core main))
 
 (define P (proof-file "out/demo/demo.mm0"))
 

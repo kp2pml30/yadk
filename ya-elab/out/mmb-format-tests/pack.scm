@@ -1,4 +1,4 @@
-(import (out mmb))
+(import (out mmb) (out link))
 
 (define (main sys)
 	(lets ((block (list->bytevector (make-list 1024 42)))

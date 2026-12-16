@@ -1,8 +1,8 @@
 # ya-lisp ya-elab/mmu-mmb.scm IN.mmu OUT.mmb [--strip]
-# The MMB of an MMU file (out mmb), for mm0-c: what `mm0-rs compile -s` makes of it up to the index,
+# The MMB of an MMU file (out link), for mm0-c: what `mm0-rs compile -s` makes of it up to the index,
 # which --strip leaves out. Exit status 1 on an error, 2 on a usage error
 
-(import (mm0 lex) (out mmu) (out mmb))
+(import (mm0 lex) (out mmu) (out link))
 
 (define usage "usage: ya-lisp ya-elab/mmu-mmb.scm IN.mmu OUT.mmb [--strip]\n")
 

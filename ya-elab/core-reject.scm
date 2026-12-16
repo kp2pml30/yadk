@@ -3,7 +3,7 @@
 # named ok_* must pass
 #   ya-lisp ya-elab/core-reject.scm check
 
-(import (core file) (only (core tactic) state-get state-put ok) (only (core mm1) mm1-string mm1-nth mm1-atom? mm1-dummy))
+(import (core file) (core main) (only (core tactic) state-get state-put ok) (only (core mm1) mm1-string mm1-nth mm1-atom? mm1-dummy))
 
 (define P (proof-file "core/reject.mm0"))
 

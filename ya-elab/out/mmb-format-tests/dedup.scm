@@ -1,4 +1,4 @@
-(import (out mmb))
+(import (out mmb) (out link))
 
 (define (main sys)
 	(lets ((n 1024) (args (reverse (iota 0 1 n))) (de (dedup n))

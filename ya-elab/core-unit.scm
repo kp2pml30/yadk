@@ -3,7 +3,7 @@
 # the replay checker must reject (core/check.sh)
 #   ya-lisp ya-elab/core-unit.scm check
 
-(import (core file) (only (core tactic) state-get state-put ok))
+(import (core file) (core main) (only (core tactic) state-get state-put ok))
 
 (define P (proof-file "../third-party/mm0/examples/peano.mm0"))
 

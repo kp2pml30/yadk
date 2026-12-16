@@ -29,7 +29,7 @@ echo stale >"$s/holes.mmu"
 mkdir -p "$s/tree/t"
 ln -s "$PWD"/ya-elab/{core,mm0,out} "$s/tree/"
 printf 'provable sort wff;\nterm t: wff;\naxiom ax: $ t $;\n' >"$s/tree/model.mm0"
-printf '(import (core file) (prefix (t a) a:))\n(define P (proof-file "model.mm0"))\n(import-unit P a:F)\n(define main (proof-main P))\n' >"$s/tree/top.scm"
+printf '(import (core file) (core main) (prefix (t a) a:))\n(define P (proof-file "model.mm0"))\n(import-unit P a:F)\n(define main (proof-main P))\n' >"$s/tree/top.scm"
 # unit: PROOF as the proof of th, a theorem of unit a
 unit() {
 	printf '(define-library (t a) (import (owl toplevel) (core file)) (export F) (begin (define F (unit "a")) (sort F wff provable) (term F t () wff) (axiom F ax () #"t") (theorem F th () #"t" (quote %s))))\n' "$1" >"$s/tree/t/a.scm"
