@@ -12,3 +12,4 @@ import "fxTrap.mm0";
 import "fxRet.mm0";
 import "fxCall.mm0";
 import "fxDeny.mm0";
+import "noLoop.mm0";
