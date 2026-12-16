@@ -14,8 +14,8 @@
 # A library that is not such has no skeleton
 
 (define-library (core source)
-	(import (owl toplevel))
-	(export bound-name binds-form? unit-skeleton)
+	(import (owl toplevel) (only (ya hash) blake3) (only (ya fasl) fasl-encode) (core imports))
+	(export bound-name binds-form? skeleton-hash)
 	(begin
 		# what import set calls name, exported by its library, or #false
 		(define (bound-name set name)
@@ -178,4 +178,9 @@
 					(and (all term-ok? terms)
 						(let ((body (body-skeleton (foldr append '() (map cdr (filter (λ (t) (eq? (car t) 'begin)) terms))) imported)))
 							(and body
-								(list (cadr (car forms)) (map (λ (t) (if (eq? (car t) 'begin) (length t) t)) terms) body)))))))))
+								(list (cadr (car forms)) (map (λ (t) (if (eq? (car t) 'begin) (length t) t)) terms) body)))))))
+
+		# the hash of the skeleton of the library in bytes, or #false
+		(define (skeleton-hash bytes imported)
+			(let ((x (unit-skeleton (source-forms bytes) imported)))
+				(and x (blake3 (fasl-encode x)))))))

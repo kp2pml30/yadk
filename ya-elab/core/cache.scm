@@ -11,8 +11,8 @@
 # a key covers makes other keys
 
 (define-library (core cache)
-	(import (owl toplevel) (ya sys) (ya hash) (ya cache) (only (ya fasl) fasl-encode)
-		(core imports) (core source) (core entry)
+	(import (owl toplevel) (ya sys) (ya hash) (ya cache) (only (ya fasl) fasl-encode) (only (ya par) par-map)
+		(core source) (core entry)
 		(only (mm0 lex) empty-atoms) (only (mm0 load) normalize-path load-file empty-cache) (only (mm0 env) env-files))
 	(export unit-keys)
 	(begin
@@ -30,25 +30,50 @@
 
 		(define (digest x) (blake3 (fasl-encode x)))
 
+		# an ff of the key of each library of files that may have a skeleton → the skeleton's hash or
+		# #false. Those the cache does not have are made in jobs. Their keys are of (core source) and, as
+		# any key, of the image, which has the reader
+		(define (skeletons sys cache files exports-F)
+			(define fs (sys-fs sys))
+			(define (library-key name value) (let ((x (assq value (sys-export-keys sys name)))) (and x (cdr x))))
+			(define build (list (library-key 'skeleton-hash skeleton-hash) (library-key 'read-entry read-entry)))
+			(lets ((todo
+						(filter (λ (x) (and (get exports-F (string->symbol (car x)) #f)
+								(not (any (λ (i) (or (caddr i) (binds-form? (car i) (not (string? (cadr i)))))) (list-ref x 4)))))
+							files))
+					# (LIBRARY-KEY ENTRY-KEY PATH HASH . IMPORTED), imported the names of the Fs it imports
+					(todo
+						(map
+							(λ (x)
+								(lets ((hash (list-ref x 3))
+										(imported
+											(filter symbol?
+												(map (λ (i) (and (string? (cadr i)) (get exports-F (string->symbol (cadr i)) #f) (bound-name (car i) 'F))) (list-ref x 4)))))
+									(ilist (string->symbol (car x)) (and (all self build) (cache-key "elab/source" 2 (list build hash imported))) (caddr x) hash imported)))
+							todo))
+					(found (map (λ (x) (and (cadr x) (read-entry cache (cadr x)))) todo))
+					(done (fold (λ (ff xv) (if (pair? (cdr xv)) (put ff (car (car xv)) (cadr xv)) ff)) empty (zip cons todo found)))
+					# a file changed since it was loaded has none
+					(new
+						(filter cdr
+							(map (λ (xv) (let ((x (car xv))) (cons x (and (not (pair? (cdr xv))) (let ((bytes (read-file fs (caddr x)))) (and bytes (equal? (blake3 bytes) (cadddr x)) bytes))))))
+								(zip cons todo found))))
+					(jobs (map (λ (xb) (cons (cdr xb) (list-tail (car xb) 4))) new))
+					(hashes ((if (and (pair? jobs) (pair? (cdr jobs))) par-map map) (λ (x) (skeleton-hash (car x) (cdr x))) jobs)))
+				(fold
+					(λ (ff xh)
+						(let ((x (car xh)))
+							(if (cadr x) (write-entry cache (cadr x) (list (cdr xh))))
+							(put ff (car x) (cdr xh))))
+					done (zip cons (map car new) hashes))))
+
 		# an ff of library key → (OWN . INTERFACE), what stands for a library loaded from a file in the
 		# key of its unit and in those of its importers
 		(define (library-identities sys cache)
-			(define fs (sys-fs sys))
-			(define files (fold (λ (ff x) (put ff (string->symbol (car x)) x)) empty (sys-library-sources sys)))
+			(define sources (sys-library-sources sys))
+			(define files (fold (λ (ff x) (put ff (string->symbol (car x)) x)) empty sources))
 			(define exports-F (fold (λ (ff x) (if (string? (cdr x)) (put ff (string->symbol (cdr x)) #t) ff)) empty (sys-export-keys sys 'F)))
-			(define reader (assq unit-skeleton (sys-export-keys sys 'unit-skeleton)))
-			# the hash of the skeleton of the file of x, read again only when the cache does not have it;
-			# a file changed since it was loaded has none
-			(define (skeleton-hash x imported)
-				(lets ((hash (list-ref x 3)) (key (and reader (cache-key "elab/source" 2 (list (cdr reader) hash imported))))
-						(old (and key (read-entry cache key))))
-					(if (pair? old)
-						(car old)
-						(let ((bytes (read-file fs (caddr x))))
-							(and bytes (equal? (blake3 bytes) hash)
-								(lets ((skeleton (unit-skeleton (source-forms bytes) imported)) (h (and skeleton (digest skeleton))))
-									(if key (write-entry cache key (list h)))
-									h))))))
+			(define hashes (skeletons sys cache sources exports-F))
 			(define (visit memo key)
 				(lets ((k (string->symbol key)) (x (get files k #f)))
 					(cond
@@ -58,13 +83,7 @@
 							(lets ((imports (list-ref x 4))
 									(memo (fold (λ (memo i) (if (string? (cadr i)) (visit memo (cadr i)) memo)) memo imports))
 									(ids (map (λ (i) (if (string? (cadr i)) (cdr (get memo (string->symbol (cadr i)) #f)) (cadr i))) imports))
-									(imported
-										(filter symbol?
-											(map (λ (i) (and (string? (cadr i)) (get exports-F (string->symbol (cadr i)) #f) (bound-name (car i) 'F))) imports)))
-									(skeleton
-										(and (get exports-F k #f)
-											(not (any (λ (i) (or (caddr i) (binds-form? (car i) (not (string? (cadr i)))))) imports))
-											(skeleton-hash x imported))))
+									(skeleton (get hashes k #f)))
 								(put memo k
 									(if skeleton
 										(cons (digest (list 'own (list-ref x 3) ids)) (digest (list 'interface skeleton ids)))
