@@ -85,8 +85,11 @@
                   (
                     lib.fileset.unions [
                       ./ya-elab/core/cache.scm
+                      ./ya-elab/core/entry.scm
                       ./ya-elab/core/imports.scm
+                      ./ya-elab/core/job.scm
                       ./ya-elab/core/main.scm
+                      ./ya-elab/core/model.scm
                       ./ya-elab/core/source.scm
                       ./ya-elab/out/link.scm
                     ]

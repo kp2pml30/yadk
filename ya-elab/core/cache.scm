@@ -1,31 +1,21 @@
-# The result cache of units (core main). The key of a unit's entry covers what can change its result:
-# - the run's options: the image and the binary (the VM, the C store, the compiler, ya-lisp's
-#   libraries), the key of (core elab)'s library, so of all it imports, --store, --fuel, --param and
-#   the format of the output
+# The keys of units in the result cache (core main). A unit's covers what can change its result:
+# - the run's options: what makes a result (core job), by the key of its library, so of all it imports
+#   ((core elab), (core entry)); the binary, which is the VM, the C store and the image with the
+#   compiler and ya-lisp's libraries; --store, --fuel, --param and the format of the output
 # - the unit's library: its source, and per library it imports that library's identity: of a unit's
 #   library its interface, the skeleton of its source (core source) with the identities of its own
 #   imports, else its key, which covers its source and those of its whole import closure. A unit whose
 #   source has no skeleton is its library's key, for itself and for its importers
 # - the interfaces of the units it imports, and the contents of the frozen files
+# No version is here: code that comes to make another result or entry is in a key, and a change of what
+# a key covers makes other keys
 
 (define-library (core cache)
-	(import (owl toplevel) (ya sys) (ya hash) (ya cache) (only (ya fasl) fasl-encode fasl-decode-or)
-		(core imports) (core source)
+	(import (owl toplevel) (ya sys) (ya hash) (ya cache) (only (ya fasl) fasl-encode)
+		(core imports) (core source) (core entry)
 		(only (mm0 lex) empty-atoms) (only (mm0 load) normalize-path load-file empty-cache) (only (mm0 env) env-files))
-	(export unit-keys read-entry write-entry)
+	(export unit-keys)
 	(begin
-		# of what (core main) has to do with a result: what a job runs a unit on, and what an entry holds
-		(define results-version 2)
-
-		(define (read-entry cache key)
-			(let ((v (cache-lookup cache key #f)))
-				(and (list? v) (= (length v) 3) (equal? key (car v))
-					(list? (caddr v)) (all bytevector? (caddr v))
-					(equal? (cadr v) (blake3 (caddr v))) (fasl-decode-or (caddr v) #f))))
-
-		(define (write-entry cache key value)
-			(let ((blob (fasl-encode value))) (cache-store cache key (list key (blake3 blob) blob))))
-
 		(define (file-hash fs path)
 			(let ((bytes (read-file-chunks fs path))) (and bytes (blake3 bytes))))
 
@@ -50,7 +40,7 @@
 			# the hash of the skeleton of the file of x, read again only when the cache does not have it;
 			# a file changed since it was loaded has none
 			(define (skeleton-hash x imported)
-				(lets ((hash (list-ref x 3)) (key (and reader (cache-key "elab/source" 1 (list (cdr reader) hash imported))))
+				(lets ((hash (list-ref x 3)) (key (and reader (cache-key "elab/source" 2 (list (cdr reader) hash imported))))
 						(old (and key (read-entry cache key))))
 					(if (pair? old)
 						(car old)
@@ -81,7 +71,7 @@
 										(cons key key))))))))
 			(ff-fold (λ (memo k _) (visit memo (symbol->string k))) empty files))
 
-		# an ff of the index of each unit of table (core main) → its key, or unknown
+		# an ff of the index of each unit of table (core job) → its key, or unknown
 		(define (unit-keys sys cache base table imports options)
 			(define fs (sys-fs sys))
 			(define libraries (library-identities sys cache))
@@ -96,7 +86,7 @@
 							(id (identity (cadr u))))
 						(put memo i
 							(if (and id (all string? deps) (not (any not frozen)))
-								(cons (cache-key "elab/unit" results-version (list options (car u) (car id) deps frozen))
-									(cache-key "elab/interface" results-version (list (car u) (cdr id) deps frozen)))
+								(cons (cache-key "elab/unit" 1 (list options (car u) (car id) deps frozen))
+									(cache-key "elab/interface" 1 (list (car u) (cdr id) deps frozen)))
 								'(unknown . unknown))))))
 			(ff-map (λ (i keys) (car keys)) (ff-fold (λ (memo i _) (visit memo i)) empty table)))))

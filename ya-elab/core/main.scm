@@ -1,7 +1,6 @@
-# The program of a proof file (core file): its command line, the result cache and the jobs, the
-# comparison with the .mm0, and the output linked and written. Nothing here changes what a unit's
-# elaboration gives, and no cache key covers it; a change of what a job runs a unit on
-# (job-decls) or of what an entry holds needs a new results-version (core cache).
+# The program of a proof file (core file): its command line, the result cache looked up and written,
+# the comparison with the .mm0, and the output linked and written. No key of a cached result covers
+# what is here: what makes one is in (core job), and for the .mm0's in (core model).
 # (proof-main F) checks the public declarations against the .mm0's, in order: a proof file may prove
 # a prefix of it. --only NAME elaborates NAME in its context without the declarations after it or the
 # .mm0 comparison: a fast loop, not a verdict. The .mm0 and nothing else is read: the program gets sys
@@ -12,30 +11,11 @@
 (define-library (core main)
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 load)
-		(core error) (core text) (core form) (core elab) (core cache) (out mmu) (out mmb) (out link)
+		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (out mmu) (out mmb) (out link)
 		(only (ya sys) sys-export-keys) (only (ya cache) make-cache cache-sweep)
-		(only (ya fasl) fasl-encode) (only (ya hash) blake3 hash32 image-hash) (only (ya par) par-dag par-jobs))
+		(only (ya hash) blake3) (only (ya par) par-jobs))
 	(export proof-main)
 	(begin
-		# the declarations of f in order, imported units inlined, and an ff of declaration name → the
-		# unit it is in. Where a unit is first imported, its items are (enter NAME #f "" KEY) ...
-		# (leave NAME #f "" #f), KEY its cache entry or #false; every import of it is then
-		# (merge NAME #f "" #f) in the importing unit, which is elaborated against its imports only
-		(define (file-decls f keys)
-			(let loop ((items (reverse (get f 'decls '()))) (unit (get f 'name #f)) (seen empty) (out '()) (origin empty)
-					(k (λ (seen out origin) (values (reverse out) origin))))
-				(cond
-					((null? items) (k seen out origin))
-					((eq? (car (car items)) 'unit)
-						(lets ((item (car items)) (name (cadr item)) (merge (list 'merge name #f "" #f)))
-							(if (get seen name #f)
-								(loop (cdr items) unit seen (cons merge out) origin k)
-								(loop (cadddr item) name (put seen name #t) (cons (list 'enter name #f "" (get keys (list-ref item 4) #f)) out) origin
-									(λ (seen out origin) (loop (cdr items) unit seen (cons merge (cons (list 'leave name #f "" #f) out)) origin k))))))
-					(else
-						(loop (cdr items) unit seen (cons (car items) out)
-							(if (and unit (symbol? (cadr (car items)))) (put origin (cadr (car items)) unit) origin) k)))))
-
 		(define (split-lines s)
 			(let loop ((cs (string->list s)) (cur '()) (out '()))
 				(cond
@@ -65,71 +45,6 @@
 										(key (string->symbol name)))
 									(if (get out key #f) out (put out key i)))
 								out))))))
-
-		(define (directory-of path)
-			(let ((parts (split-char path #\/)))
-				(if (null? (cdr parts)) "." (join "/" (reverse (cdr (reverse parts)))))))
-
-		# a cached step (VIS DECL), as far as scope-add and add-frozen take it apart
-		(define (cached-step? s)
-			(define (size? xs n) (and (list? xs) (= (length xs) n)))
-			(define (each? p xs) (and (list? xs) (all p xs)))
-			(define (expr? x) (or (symbol? x) (and (pair? x) (symbol? (car x)) (each? expr? (cdr x)))))
-			(define (binder? b) (and (size? b 4) (memq (car b) '(reg bound)) (symbol? (cadr b)) (symbol? (caddr b)) (each? symbol? (cadddr b))))
-			(define (type? t) (and (size? t 2) (symbol? (car t)) (each? symbol? (cadr t))))
-			(define (prec? p) (or (eq? p 'max) (and (integer? p) (<= 0 p) (< p 65535))))
-			(define (byte? x) (and (integer? x) (<= 0 x) (< x 256)))
-			(define (lit? x) (and (pair? x) (case (car x)
-				((var) (and (size? x 2) (symbol? (cadr x))))
-				((const) (and (size? x 3) (symbol? (cadr x)) (prec? (caddr x)))) (else #f))))
-			(and (size? s 2) (let ((d (cadr s)))
-				(and (list? d) (pair? d) (pair? (cdr d))
-					(memq (car s) (case (car d) ((def) '(pub abstract local)) ((theorem) '(pub local)) (else '(pub))))
-					(or (eq? (car d) 'delimiter) (symbol? (cadr d)))
-					(case (car d)
-						((sort) (and (size? d 3) (each? (λ (m) (memq m '(pure strict provable free))) (caddr d))))
-						((term) (and (size? d 4) (each? binder? (caddr d)) (type? (cadddr d))))
-						((def) (and (size? d 6) (each? binder? (caddr d)) (type? (cadddr d))
-							(each? (λ (b) (and (size? b 2) (all symbol? b))) (list-ref d 4)) (or (not (list-ref d 5)) (expr? (list-ref d 5)))))
-						((axiom theorem) (and (size? d 5) (each? binder? (caddr d))
-							(each? (λ (h) (and (size? h 2) (symbol? (car h)) (expr? (cadr h)))) (cadddr d)) (expr? (list-ref d 4))))
-						((delimiter) (and (size? d 3) (each? byte? (cadr d)) (or (not (caddr d)) (each? byte? (caddr d)))))
-						((infixl infixr prefix) (and (size? d 4) (symbol? (caddr d)) (prec? (cadddr d))))
-						((coercion) (and (size? d 4) (symbol? (caddr d)) (symbol? (cadddr d))))
-						((notation) (and (size? d 5) (each? binder? (caddr d)) (type? (cadddr d))
-							(pair? (list-ref d 4)) (each? lit? (list-ref d 4)) (eq? 'const (caar (list-ref d 4)))))
-						(else #f))))))
-
-		# p from the directory dir, both normalized, as ../ and names
-		(define (relative-path dir p)
-			(let loop ((ds (if (equal? dir ".") '() (split-char dir #\/))) (ps (split-char p #\/)))
-				(if (and (pair? ds) (pair? (cdr ps)) (equal? (car ds) (car ps)))
-					(loop (cdr ds) (cdr ps))
-					(join "/" (append (map (λ (d) "..") ds) ps)))))
-
-		# the declarations of the .mm0 at path and its imports, flat: (values DECLS #true), or
-		# (values '() PROBLEM) as load-file has it. With a memo directory (the result cache's),
-		# MEMO/mm0/KEY keeps them with the BLAKE3 of every file the load read, named from path's
-		# directory, KEY of path's text: a load whose files are the same is not parsed again
-		(define (load-mm0 fs memo build path)
-			(lets ((dir (directory-of path))
-					(bv (and memo (read-file-chunks fs path)))
-					(entries (and bv (make-cache fs memo)))
-					(key (and bv (string-append "mm0/" (hash32 (blake3 (fasl-encode (list "ya-elab mm0 3" (image-hash) build (blake3 bv))))))))
-					(old (and key (read-entry entries key)))
-					(hash-of (λ (rel) (let ((c (read-file-chunks fs (normalize-path (string-append dir "/" rel))))) (and c (blake3 c))))))
-				(if (and (pair? old) (list? (car old)) (list? (cdr old))
-						(all (λ (x) (and (pair? x) (string? (car x)) (equal? (hash-of (car x)) (cdr x)))) (car old))
-						(all (λ (d) (and (list? d) (pair? d) (pair? (cdr d)) (or (memq (car d) '(input output)) (cached-step? (list 'pub d))))) (cdr old)))
-					(values (cdr old) #t)
-					(lets ((loaded cache atoms (load-file fs empty-cache empty-atoms path)))
-						(if (not (pair? loaded))
-							(values '() loaded)
-							(let ((decls (flat-decls loaded cache)))
-								(if key
-									(write-entry entries key
-										(cons (map (λ (f) (let ((rel (relative-path dir (symbol->string f)))) (cons rel (hash-of rel)))) (env-files (car loaded))) decls)))
-								(values decls #t)))))))
 
 		(define (publics entries)
 			(fold (λ (out e) (let ((p (public (cadr e) (car e)))) (if (and p (logical? p)) (cons p out) out))) '() (reverse entries)))
@@ -182,14 +97,6 @@
 														m))))))))
 						(if (string? mmb) mmb (cons mmb (cdr r)))))))
 
-		# x, read from the cache, is (PIECES . STEPS) with pieces of run's format for the steps
-		(define (unit-entry? run x)
-			(and (pair? x) (list? (car x)) (list? (cdr x)) (all cached-step? (cdr x))
-				(if (eq? (opt run 'format) 'mmu)
-					(all bytevector? (car x))
-					(let ((ds (filter logical? (map cadr (cdr x)))))
-						(and (= (length (car x)) (length ds)) (all (λ (p) (mmb-object? (car p) (cdr p))) (zip cons (car x) ds)))))))
-
 		(define (strip-conv p)
 			(cond
 				((not (pair? p)) p)
@@ -217,152 +124,30 @@
 								(else (list same eq (+ df 1) missing (if (< (length ex) 5) (append ex (list (list name (strip-conv ours) (strip-conv theirs)))) ex))))))
 					(list 0 0 0 0 '()) outs)))
 
-		# --Units in parallel (PA6). A unit the cache does not have is elaborated in a job of (ya par)
-		# against the steps of its imports, as a unit importing cache hits is, when it can be: its
-		# declarations after its imports, none frozen, the units of its closure such units or hits, no
-		# error, its MM1 Lisp world unchanged. The run takes the unit as a cached one, its pieces,
-		# outcomes and cache entry those of the job; it elaborates any other unit, as with 1 job
-
-		# the units of decls in the order they are entered: an ff of index → (NAME KEY ITEMS), ITEMS
-		# its own items and (imp INDEX MERGE) for each merge, the units entered inside it left out
-		(define (unit-table decls)
-			(let loop ((ds decls) (stack '()) (n 0) (table empty) (index empty))
-				(if (null? ds)
-					(ff-map (λ (i u) (list (car u) (cadr u) (reverse (caddr u)))) table)
-					(lets ((x (car ds))
-							(add (λ (y) (if (null? stack) table (let ((u (get table (car stack) #f))) (put table (car stack) (list (car u) (cadr u) (cons y (caddr u)))))))))
-						(case (car x)
-							((enter) (loop (cdr ds) (cons n stack) (+ n 1) (put table n (list (cadr x) (list-ref x 4) '())) (put index (cadr x) n)))
-							((leave) (loop (cdr ds) (cdr stack) n table index))
-							((merge) (loop (cdr ds) stack n (add (list 'imp (get index (cadr x) #f) x)) index))
-							(else (loop (cdr ds) stack n (add x) index)))))))
-
-		(define (own-items u) (filter (λ (x) (not (memq (car x) '(imp option)))) (caddr u)))
-
-		# a unit whose declarations are 1 cache entry, read
-		(define (unit-hit? u)
-			(let ((o (own-items u)))
-				(and (pair? o) (null? (cdr o)) (eq? (car (car o)) 'cached) (pair? (list-ref (car o) 4)) (not (error? (list-ref (car o) 4))))))
-
-		(define (unit-eligible? u)
-			(and (not (any (λ (x) (memq (car x) '(frozen closure cached par))) (own-items u)))
-				(let after ((xs (caddr u)) (own #f))
-					(cond
-						((null? xs) #t)
-						((eq? (car (car xs)) 'imp) (and (not own) (after (cdr xs) own)))
-						(else (after (cdr xs) (or own (not (eq? (car (car xs)) 'option)))))))))
-
-		(define (unit-imports u) (map cadr (filter (λ (x) (eq? (car x) 'imp)) (caddr u))))
-
-		# the items a job of unit u runs: the units of its closure, entered as the run enters them, each
-		# but u and hits with its own items replaced by its steps in ifaces ((INDEX . STEPS) ...); u
-		# keyed by key
-		(define (job-decls table u key ifaces)
-			(define (emit v seen out)
-				(lets ((x (get table v #f)) (name (car x)) (hit (unit-hit? x)))
-					(let loop ((items (caddr x)) (seen (put seen v #t)) (out (cons (list 'enter name #f "" (if (eq? v u) key (cadr x))) out)) (placed #f))
-						(cond
-							((null? items) (values seen (cons (list 'leave name #f "" #f) out)))
-							((eq? (car (car items)) 'imp)
-								(lets ((j (cadr (car items)))
-										(seen out (if (get seen j #f) (values seen out) (emit j seen out))))
-									(loop (cdr items) seen (cons (caddr (car items)) out) placed)))
-							((or (eq? v u) hit (eq? (car (car items)) 'option)) (loop (cdr items) seen (cons (car items) out) placed))
-							(placed (loop (cdr items) seen out placed))
-							(else (loop (cdr items) seen (cons (list 'par name #f "" (list '() (cdr (assq v ifaces)) '() 0 #f)) out) #t))))))
-			(lets ((seen out (emit u empty '()))) (reverse out)))
-
-		(define (bad-outcome? o) (or (error? o) (error? (cadr o))))
-
-		# a job: unit i elaborated on the results of the jobs it depends on, rs. → 'failed when a theorem
-		# of it or of those failed, so the run fails; 'world when it has no result of its own, having
-		# changed its Lisp world; or (IFACES PIECES OUTS SHARED), IFACES the steps of the job units of its
-		# closure and its own
-		(define (unit-job run S table i rs)
-			(cond
-				((memq 'failed rs) 'failed)
-				((memq 'world rs) 'world)
-				(else
-					(lets ((ifaces (fold (λ (acc r) (fold (λ (acc p) (if (assq (car p) acc) acc (cons p acc))) acc (car r))) '() rs))
-							(u (get table i #f))
-							(key (or (cadr u) "par")))
-						(if (null? (own-items u))
-							(list (cons (cons i '()) ifaces) '() '() 0)
-							(lets ((outs pubs prof (run-decls run S (job-decls table i key ifaces)))
-									(failed (any bad-outcome? outs))
-									(r (if failed "" (entries-pieces run pubs outs)))
-									(entry (and (pair? r) (get (cadddr r) key #f))))
-								(cond
-									(failed 'failed)
-									(entry (list (cons (cons i (reverse (cadr entry))) ifaces) (reverse (car entry)) outs (caddr r)))
-									(else 'world))))))))
-
-		# Replace each clean unit with its result; workers see import interfaces, never the cache.
+		# the units of decls the cache does not have elaborated in jobs (core job), each clean unit
+		# replaced with its result
 		(define (par-decls sys run S decls)
-			(lets ((original (unit-table decls))
+			(lets ((units (unit-table decls))
 					(cache (and (opt run 'cache) (make-cache (sys-fs sys) (opt run 'cache))))
-					(options (map (λ (k) (opt run k)) '(build store fuel param format)))
-					(keys (if cache (unit-keys sys cache (opt run 'base) original unit-imports options) empty))
-					(replayable (letrec ((visit (λ (seen i)
-						(if (get seen i #f) seen
-							(lets ((u (get original i #f)) (ds (unit-imports u)) (seen (fold visit seen ds)))
-								(put seen i (if (and (unit-eligible? u) (not (any (λ (x) (eq? (car x) 'lisp)) (own-items u)))
-									(all (λ (j) (eq? (get seen j #f) 'yes)) ds)) 'yes 'no)))))))
-						(ff-fold (λ (seen i _) (visit seen i)) empty keys)))
+					(options (cons (opt run 'job-build) (map (λ (k) (opt run k)) result-options)))
+					(keys (if cache (unit-keys sys cache (opt run 'base) units unit-imports options) empty))
+					(replayable (if cache (replayable-units units) empty))
 					(entries (ff-fold (λ (ff i key)
-						(let ((v (and (eq? (get replayable i #f) 'yes) (string? key) (read-entry cache key))))
+						(let ((v (and (get replayable i #f) (string? key) (read-entry cache key))))
 							(if (unit-entry? run v) (put ff i v) ff))) empty keys))
-					(table (ff-map (λ (i u)
-						(let ((r (get entries i #f)))
-							(list (car u) #f (if r
-								(append (filter (λ (x) (memq (car x) '(imp option))) (caddr u))
-									(list (list 'cached (car u) #f "" (cons '() (cdr r)))))
-								(caddr u))))) original))
-					(n (ff-fold (λ (n i u) (+ n 1)) 0 table))
-					(is (iota 0 1 n))
-					(hit (fold (λ (ff i) (put ff i (unit-hit? (get table i #f)))) empty is))
-					(ok (fold (λ (ff i) (put ff i (or (get hit i #f) (unit-eligible? (get table i #f))))) empty is))
-					# index → the indices of its closure, as an ff
-					(closure
-						(fold
-							(λ (memo i)
-								(let visit ((i i) (memo memo))
-									(if (get memo i #f)
-										memo
-										(let ((memo (fold (λ (memo j) (visit j memo)) memo (unit-imports (get table i #f)))))
-											(put memo i
-												(fold (λ (c j) (ff-fold (λ (c k v) (put c k #t)) (put c j #t) (get memo j empty))) empty (unit-imports (get table i #f))))))))
-							empty is))
-					(job (fold (λ (ff i) (put ff i (and (not (get hit i #f)) (get ok i #f) (ff-fold (λ (a k v) (and a (get ok k #f))) #t (get closure i empty))))) empty is))
-					# the nearest job units i depends on, through hits
-					(deps (λ (i)
-						(let loop ((js (unit-imports (get table i #f))) (seen empty) (out '()))
-							(cond
-								((null? js) (reverse out))
-								((get seen (car js) #f) (loop (cdr js) seen out))
-								((get job (car js) #f) (loop (cdr js) (put seen (car js) #t) (cons (car js) out)))
-								(else (loop (append (unit-imports (get table (car js) #f)) (cdr js)) (put seen (car js) #t) out))))))
-					(js (filter (λ (i) (get job i #f)) is))
-					(jrun (fold del run '(fs clock t0 decls mm0-flat mm0-loaded mm0-decls)))
-					(rs (if (null? js) '() (par-dag (λ (i rs) (unit-job jrun S table i rs)) (map (λ (i) (cons i (deps i))) js))))
-					# an entry is of a run in which no import changed its Lisp world, which its key, of
-					# the interfaces of the imports, does not say
-					(worlds (map car (filter (λ (ir) (eq? (cdr ir) 'world)) (zip cons js rs))))
-					(hits (ff-fold (λ (ff i v)
-						(if (any (λ (j) (get (get closure i empty) j #f)) worlds) ff (put ff i v))) empty entries))
-					(done (fold (λ (ff ir)
-						(lets ((i (car ir)) (r (cdr ir)))
-							(if (not (pair? r)) ff
-								(lets ((steps (cdr (assq i (car r)))) (key (get keys i #f)))
-									(if (and (eq? (get replayable i #f) 'yes) (string? key)) (write-entry cache key (cons (cadr r) steps)))
-									(put ff i (list 'par (car (get table i #f)) #f "" (list (cadr r) steps (caddr r) (cadddr r))))))))
-						(ff-map (λ (i v) (list 'cached (car (get table i #f)) #f "" v)) hits) (zip cons js rs))))
+					(hits done new (run-units run S units entries))
+					(name (λ (i) (car (get units i #f))))
+					(results
+						(fold (λ (ff d) (put ff (car d) (list 'par (name (car d)) #f "" (cdr d))))
+							(ff-map (λ (i v) (list 'cached (name i) #f "" v)) hits) done)))
+				(for-each (λ (x) (let ((key (get keys (car x) #f))) (if (string? key) (write-entry cache key (cdr x))))) new)
 				(if (opt run 'cache-trace)
-					(ff-fold (λ (_ i key) (write-stdout sys (msg "cache-unit " (car (get original i #f)) " " key " " (if (get hits i #f) "hit" "miss") "\n"))) #t keys))
-				(if cache (let ((nh (length (ff->list hits)))) (write-stdout sys (msg "cache: " nh " hits, " (- n nh) " misses\n"))))
+					(ff-fold (λ (_ i key) (write-stdout sys (msg "cache-unit " (name i) " " key " " (if (get hits i #f) "hit" "miss") "\n"))) #t keys))
+				(if cache
+					(lets ((nh (length (ff->list hits))) (n (length (ff->list units)))) (write-stdout sys (msg "cache: " nh " hits, " (- n nh) " misses\n"))))
 				(let loop ((ds decls) (stack '()) (k 0) (placed empty) (out '()))
 					(if (null? ds) (reverse out)
-						(lets ((x (car ds)) (i (and (pair? stack) (car stack))) (r (and i (get done i #f))))
+						(lets ((x (car ds)) (i (and (pair? stack) (car stack))) (r (and i (get results i #f))))
 							(case (car x)
 								((enter) (loop (cdr ds) (cons k stack) (+ k 1) placed (cons (list 'enter (cadr x) #f "" #f) out)))
 								((leave) (loop (cdr ds) (cdr stack) k placed (cons x out)))
@@ -599,10 +384,14 @@
 								(run (put run 'base (or (opt run 'base) (directory-of file))))
 								(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
 								(memo (and (not (opt run 'only)) (not (opt run 'variants)) (not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)) (opt run 'cache)))
-								(build (and memo (assq run-decls (sys-export-keys sys 'run-decls))))
-								(native (and build (read-file-chunks (sys-fs sys) "/proc/self/exe")))
-								(run (pipe run (put 'cache (and native memo)) (put 'build (and native (list (cdr build) (blake3 native))))))
-								(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) (opt run 'build) mm0-path))
+								(native (and memo (read-file-chunks (sys-fs sys) "/proc/self/exe")))
+								# what makes an entry: the library of the code, by a value it exports, and the binary
+								(build-of (λ (name value)
+									(let ((x (and native (assq value (sys-export-keys sys name))))) (and x (list (cdr x) (blake3 native))))))
+								(job-build (build-of 'run-units run-units))
+								(model-build (build-of 'load-mm0 load-mm0))
+								(run (pipe run (put 'cache (and job-build model-build memo)) (put 'job-build job-build)))
+								(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) model-build mm0-path))
 								(decls origin (file-decls f (if memo (list->ff (sys-export-keys sys 'F)) empty)))
 								(run (pipe run
 										(put 'fs (sys-fs sys))
