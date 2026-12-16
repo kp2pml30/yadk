@@ -97,9 +97,9 @@ def body(e, defs, eff=False):
 
 
 def blocks():
-    defs = mmterm.load(*(FE.parent / 'stage' / 'R2.3.2b' / 'yair' / f for f in ('irDefs.mm1',)), FE / 'defs.mm1',
-                       FE.parent / 'stage' / 'R2.2-zf.1b' / 'example' / 'program.mm1')
-    text = (FE / 'xprog.mm1').read_text()
+    defs = mmterm.load(FE.parent / 'stage' / 'R2.3.2b' / 'yair' / 'irDefs.mm0', FE / 'defs.mm0',
+                       FE.parent / 'stage' / 'R2.2-zf.1b' / 'example' / 'program.mm0')
+    text = (FE / 'xprog.mm0').read_text()
     src = text[text.index('b |') + 3:text.rindex('}')]
     out = {}
     for piece in src.split('\\/'):
