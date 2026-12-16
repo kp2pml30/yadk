@@ -3,6 +3,7 @@
 # - :let of their own, with the names the writer gives its shared subproofs, names bound twice and
 #   names of hypotheses, and a proof of 2^60 steps when its :let are expanded: mm0-rs and mm0-c accept
 #   the MMU, and the MMB written directly is the one mm0-rs makes of it
+# - malformed ones are an error that names the theorem, and no older file is left
 #   ya-elab/out/test-frozen-proof.sh    LISP, MM0_RS, MM0_C
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -69,3 +70,24 @@ for ((i = 1; i <= 60; i++)); do deep+="(:let L$i (dup (a) L$((i - 1)) L$((i - 1)
 accepted deep 'a -> a' '()' "$deep L60$close)"
 (($(stat -c %s "$s/deep.mmb") < 4096)) || fail "deep: $(stat -c %s "$s/deep.mmb") bytes, its sharing is lost"
 echo 'frozen proof: :let of their own are accepted in MMU and in MMB, the same bytes, shared as they were'
+
+n=0
+# malformed DUMMIES PROOF
+malformed() {
+	local format code
+	n=$((n + 1))
+	theorem "bad$n" 'a -> b' "$@"
+	for format in mmu mmb; do
+		echo stale >"$s/bad$n.$format"
+		code=0
+		check "bad$n" $format || code=$?
+		[[ $code == 1 && ! -e $s/bad$n.$format ]] && grep -q 'error\[syntax\] in t' "$s/bad$n.log" || fail "malformed $*, .$format: exit $code" "$(tail -n 3 "$s/bad$n.log")"
+	done
+}
+for p in '(two)' 5 '()' '(:conv a)' '(:conv a a . h)' '(two (a b) h . g)' '(two a h g)' '(two (a . b) h g)' \
+	'(two ((im a . a) b) h g)' '(two (a 5) h g)' '(two (a b) h (two))' '((two) (a b) h g)' '(:let H h)' '(:let (H) h H)' \
+	'(:let 5 h (two (a b) h g))' '(:conv (im a . b) a h)' '(:conv (im a b) (:sym . a) h)'; do
+	malformed '()' "$p"
+done
+for ds in 5 '(x)' '((x))' '((x wff) . y)' '((5 wff))'; do malformed "$ds" '(two (a b) h g)'; done
+echo "frozen proof: $n malformed ones are errors in their theorem, with no file left"

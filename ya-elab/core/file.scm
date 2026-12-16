@@ -400,6 +400,25 @@
 					(values (result-value r) steps st #f)
 					(values (checked run ctx d (state-get (result-state r) 'dummies) (result-value r)) steps st (and dirty world)))))
 
+		# what is no MMU proof in DUMMIES PROOF, as (PART), or #false. Its form only: names are symbols,
+		# lists are proper, and a subproof has the parts its head says
+		(define (malformed dummies proof)
+			(define (names? x) (or (symbol? x) (and (list? x) (all names? x))))
+			(define (walk p)
+				(define (parts ok? subproofs)
+					(if ok? (fold (λ (bad q) (or bad (walk q))) #f subproofs) (list p)))
+				(cond
+					((symbol? p) #f)
+					((not (and (list? p) (> (length p) 1) (symbol? (car p)))) (list p))
+					((eq? (car p) ':conv)
+						(parts (and (= (length p) 4) (names? (cadr p)) (names? (caddr p))) (drop p 3)))
+					((eq? (car p) ':let)
+						(parts (and (= (length p) 4) (symbol? (cadr p))) (drop p 2)))
+					(else (parts (and (list? (cadr p)) (names? (cadr p))) (drop p 2)))))
+			(if (and (list? dummies) (all (λ (x) (and (list? x) (= (length x) 2) (all symbol? x))) dummies))
+				(walk proof)
+				(list dummies)))
+
 		# p with MMU's (:let H P BODY) sharing expanded
 		(define (unshare p)
 			(let walk ((p p) (lets empty))
@@ -412,10 +431,12 @@
 
 		# a theorem's proof: a refine term or tactic is elaborated; (:exact DUMMIES PROOF), the
 		# explicit term mm0-rs found, is replay-checked only; (:frozen DUMMIES PROOF) is MMU taken as
-		# it is, for mm0-rs and mm0-c to judge (ELABORATOR.md E12.6, E12.8): (values outcome steps st
-		# world), as elaborate
+		# it is, not replay-checked, for what reads the output to judge, the MMB writer, mm0-rs and
+		# mm0-c (ELABORATOR.md E12.6, E12.8): (values outcome steps st world), as elaborate
 		(define (prove run S st ctx d proof)
 			(cond
+				((and (pair? proof) (memq (car proof) '(:exact :frozen)) (= (length proof) 3) (malformed (cadr proof) (caddr proof)))
+					=> (λ (bad) (values (decl-error run 'syntax (decl-name d) (msg "not an MMU proof: " (car bad))) 0 st #f)))
 				((and (pair? proof) (eq? (car proof) ':exact) (= (length proof) 3))
 					(values (checked run ctx d (cadr proof) (unshare (caddr proof))) 0 st #f))
 				((and (pair? proof) (eq? (car proof) ':frozen) (= (length proof) 3))
