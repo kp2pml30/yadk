@@ -338,17 +338,23 @@
 
 		(define annotate-empty (list hc-empty empty 1))
 
-		# an annotated subproof: (ID KIND NODE KIDS), KIND hyp app conv
-		(define (annotate p st)
+		# an annotated subproof: (ID KIND NODE KIDS), KIND hyp app conv. bound is an ff of the names that
+		# :let around p binds → their annotated subproofs, which take their place, so no name is left to
+		# clash with those share-proof gives and what was shared is annotated once
+		(define (annotate p bound st)
 			(cond
-				((symbol? p) (lets ((id st (subproof-id (list ':hyp p) '() st))) (values (list id 'hyp p '()) st)))
+				((symbol? p)
+					(let ((q (get bound p #f)))
+						(if q (values q st) (lets ((id st (subproof-id (list ':hyp p) '() st))) (values (list id 'hyp p '()) st)))))
+				((eq? (car p) ':let)
+					(lets ((q st (annotate (caddr p) bound st))) (annotate (cadddr p) (put bound (cadr p) q) st)))
 				((eq? (car p) ':conv)
-					(lets ((k st (annotate (cadddr p) st))
+					(lets ((k st (annotate (cadddr p) bound st))
 							(id st (subproof-id (list ':conv (car k)) (cons (cadr p) (caddr p)) st)))
 						(values (list id 'conv p (list k)) st)))
 				(else
 					(lets ((ks st (let loop ((ps (cddr p)) (st st))
-									(if (null? ps) (values '() st) (lets ((k st (annotate (car ps) st)) (ks st (loop (cdr ps) st))) (values (cons k ks) st)))))
+									(if (null? ps) (values '() st) (lets ((k st (annotate (car ps) bound st)) (ks st (loop (cdr ps) st))) (values (cons k ks) st)))))
 							(id st (subproof-id (cons (car p) (map car ks)) (cadr p) st)))
 						(values (list id 'app p ks) st)))))
 
@@ -368,10 +374,11 @@
 				(and (> (string-length s) 1) (eq? (string-ref s 0) #\H)
 					(string->number (substring s 1 (string-length s)) 10))))
 
-		# proof p of a theorem whose variable and hypothesis names are names, each shared subproof bound
-		# to a name, which the bindings after it and the body use: (values ((H P) ...) BODY)
+		# proof p of a theorem whose variable and hypothesis names are names, each shared subproof, those
+		# under p's own :let too, bound to a name, which the bindings after it and the body use:
+		# (values ((H P) ...) BODY)
 		(define (share-proof p names)
-			(lets ((ann st (annotate p annotate-empty))
+			(lets ((ann st (annotate p empty annotate-empty))
 					(uses order (dag-uses ann))
 					(shared (filter (λ (a) (and (not (eq? (cadr a) 'hyp)) (> (get uses (car a) 0) 1) (not (eq? a ann)))) (reverse order)))
 					(start (+ 1 (fold max 0 (filter number? (map h-number names)))))
