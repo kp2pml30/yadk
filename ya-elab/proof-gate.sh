@@ -1,4 +1,6 @@
-# Common options for the proof gates; leave task selection to the corpus gate
+# Common functions of the proof gates and ya-prove; leave task selection to the corpus gate. The
+# functions on proofs read lisp (ya-elab), rs (mm0-rs, an array) and c (mm0-c)
+
 proof_options() {
 	local arg
 	test_mode= cold=() rest=()
@@ -11,27 +13,73 @@ proof_options() {
 	done
 }
 
+# YA_MMB, how the MMB mm0-c judges is made: direct (the default), written by ya-elab from the proofs
+# in memory; ours, from ya-elab's MMU by mmu-mmb.scm; mm0-rs, from that MMU by `mm0-rs compile`
+YA_MMB=${YA_MMB:-direct}
+case $YA_MMB in
+direct) out_format=mmb mmb_origin='written by ya-elab' ;;
+ours | mm0-rs) out_format=mmu mmb_origin="converted by $YA_MMB (exit 0) from our MMU" ;;
+*) echo "YA_MMB is direct, ours or mm0-rs, not $YA_MMB" >&2; exit 2 ;;
+esac
+# A run writes BASE.$out_format; `out_format=mmu FUNCTION ...` is for a run whose MMU is what is tested
+elab_dir=$(dirname "${BASH_SOURCE[0]}")
+
 # The limit of our MMB writer, far slower than mm0-rs
 ours_limit=(timeout 3600)
 
-# mmb_command MMU MMB: into the array mmb the command writing MMU's MMB, `mm0-rs compile` ($rs), or
-# with YA_MMB=ours ya-elab/mmu-mmb.scm ($lisp)
-mmb_command() {
-	case ${YA_MMB:-mm0-rs} in
-	mm0-rs) mmb=("${rs[@]}" compile -q "$1" "$2") ;;
-	ours) mmb=("${ours_limit[@]}" "$lisp" ya-elab/mmu-mmb.scm "$1" "$2") ;;
-	*) echo "YA_MMB is mm0-rs or ours, not $YA_MMB" >&2; exit 2 ;;
-	esac
+# convert_mmu BASE: BASE.mmb made of BASE.mmu by mmu-mmb.scm with YA_MMB=ours, else by mm0-rs; TL
+# labels its time for the gate's `timed`
+convert_mmu() {
+	local pre=()
+	[[ -z ${TL:-} ]] || pre=(timed "$TL")
+	rm -f -- "$1.mmb"
+	if [[ $YA_MMB == ours ]]; then
+		"${pre[@]}" "${ours_limit[@]}" "$lisp" "$elab_dir/mmu-mmb.scm" "$1.mmu" "$1.mmb"
+	else
+		"${pre[@]}" "${rs[@]}" compile -q "$1.mmu" "$1.mmb"
+	fi
 }
 
-# Require a normal rejection and the selected converter's diagnostic for this proof
+# judge BASE MM0: 0 when mm0-c accepts BASE.mmb, converted from BASE.mmu unless ya-elab wrote it, 1
+# when it rejects, 2 when the conversion fails (it may still write an MMB, which is not used), 3 when
+# it times out; judge_status is the exit status of the step that failed
+judge() {
+	judge_status=0
+	: >"$1.rs.log"
+	: >"$1.c.log"
+	if [[ $out_format == mmu ]]; then
+		convert_mmu "$1" >"$1.rs.log" 2>&1 || judge_status=$?
+		((judge_status != 124)) || return 3
+		((judge_status == 0)) || return 2
+	fi
+	"$c" "$1.mmb" <"$2" >"$1.c.log" 2>&1 || { judge_status=$?; return 1; }
+}
+
+# strip_mmb BASE: BASE.stripped.mmb, the judged BASE.mmb without its index: the bytes the pins are of,
+# the same for each YA_MMB
+strip_mmb() { python3 -IB "$elab_dir/strip-mmb.py" "$1.mmb" "$1.stripped.mmb"; }
+
+# same_again BASE COMMAND...: the run COMMAND, which takes --out, writes what is in BASE.mmu, or with
+# --strip what is in BASE.stripped.mmb
+same_again() {
+	local base=$1
+	shift
+	if [[ $out_format == mmu ]]; then
+		"$@" --out "$base.warm.mmu" >"$base.warm.log" 2>&1 && cmp "$base.mmu" "$base.warm.mmu"
+	else
+		"$@" --out "$base.warm.mmb" --strip >"$base.warm.log" 2>&1 && cmp "$base.stripped.mmb" "$base.warm.mmb"
+	fi
+}
+
+# Require a normal rejection and the diagnostic of convert_mmu's converter for this proof
 mmb_rejected() {
 	local expected=$4
-	[[ ${YA_MMB:-mm0-rs} != ours ]] || expected=$3
+	[[ $YA_MMB != ours ]] || expected=$3
 	[[ $2 == 1 ]] && grep -Fq -- "$expected" "$1"
 }
 
-# compare_stripped_mmb MMU: our stripped MMB is mm0-rs's byte for byte; says which step failed
+# compare_stripped_mmb MMU [MMB]: mm0-rs's stripped MMB of MMU is MMB, by default the one mmu-mmb.scm
+# makes of MMU, byte for byte; says which step failed
 compare_stripped_mmb() (
 	dir=$(mktemp -d) || return 1
 	trap 'rm -rf -- "$dir"' EXIT
@@ -42,9 +90,10 @@ compare_stripped_mmb() (
 		((code == 0)) || echo "stripped MMB: $what failed: exit $code$( ((code != 124)) || echo ' (timeout)')" >&2
 		return "$code"
 	}
-	step 'our writer' "${ours_limit[@]}" "$lisp" ya-elab/mmu-mmb.scm "$1" "$dir/ours.mmb" --strip &&
+	local compared=${2:-$dir/ours.mmb}
+	{ [[ -n ${2:-} ]] || step 'our writer' "${ours_limit[@]}" "$lisp" "$elab_dir/mmu-mmb.scm" "$1" "$compared" --strip; } &&
 		step mm0-rs "${rs[@]}" compile -q -s "$1" "$dir/reference.mmb" &&
-		step comparison cmp "$dir/ours.mmb" "$dir/reference.mmb"
+		step comparison cmp "$compared" "$dir/reference.mmb"
 )
 
 proof_command() {

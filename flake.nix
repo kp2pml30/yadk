@@ -119,6 +119,7 @@
                     ./ya-elab/mmu-mmb.scm
                     ./ya-elab/hello-audit.scm
                     ./ya-elab/library-paths.scm
+                    ./ya-elab/proof-gate.sh
                     ./ya-elab/prove-input.py
                   ];
                 };

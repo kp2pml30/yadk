@@ -2,15 +2,17 @@
 # Default: ya-prove. With --test, the E8.7 gate: the hello compiler's theorems (M-hello.1's images)
 # made by a ya-lisp generator (work/M-hello.1/compose/images.scm) and elaborated by ya-elab on
 # work/'s committed libraries from the axioms up; mm0-c judges the output against M-hello.1's own
-# images.mm0, joined by ya-elab/mm0-join.scm, and mm0-rs's conversion must succeed too.
+# images.mm0, joined by ya-elab/mm0-join.scm.
 # - the libraries: ya-elab's and the committed ones images reaches, in 1 tree
 # - mm0-rs's MMU export fails with an error, not a panic or a hang, on hello/repro
 # - the generator and the elaboration of the whole closure: hello-images.scm --out, on the result
-#   cache (none with --cold), the MMU pinned in hello/mmu.sha256 either way; the
+#   cache (none with --cold), the MMB without its index pinned in hello/mmb.sha256 either way; the
 #   count of ya-elab as hello/expect.txt
 # - the primitives of the joined images.mm0: those of hello/primitives.allow (set.mm0 without ax_ac)
-# - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined images.mm0 (with
-#   YA_MMB=ours our MMB writer, ya-elab/mmu-mmb.scm, in mm0-rs's place)
+# - mm0-c (exit 0) accepts the MMB against the joined images.mm0; it is written by ya-elab, or with
+#   YA_MMB=ours or mm0-rs converted (exit 0) from its MMU (proof-gate.sh)
+# - the MMU, which the ELFs and the mutations below need: made besides when the MMB is written
+#   directly, and then mm0-rs's stripped MMB of it is the pinned one
 # - the ELFs read back from the joined .mm0 and from our MMU equal work/M-hello.0/out; they run
 # - negative controls: 3 mutated generators, M-hello.1's altered payloads, stale endpoint and
 #   statement controls, the byte gate's stale and other-AST cases
@@ -54,16 +56,6 @@ timed() {
 	local label=$1
 	shift
 	"$time" -a -o "$s/times" -f "$label: %e s, %M KiB" "$@"
-}
-
-# judge MMU MM0: 0 when mm0-rs (or ours, mmb_command) converts MMU (exit 0) and mm0-c accepts the
-# MMB, 2 when the conversion fails (it may still write an MMB, which is not used), 1 when mm0-c rejects
-judge() {
-	local base=${1%.mmu} mmb
-	rm -f -- "$base.mmb"
-	mmb_command "$1" "$base.mmb"
-	"${mmb[@]}" >"$base.rs.log" 2>&1 || { judge_status=$?; return 2; }
-	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || { judge_status=$?; return 1; }
 }
 
 # alter LINE-PREFIX FROM TO IN OUT [last]: on the 1 line of IN starting with LINE-PREFIX, the 1
@@ -113,19 +105,15 @@ images() {
 }
 
 # The generator and the elaboration of the whole closure
-TL="ya-elab: the closure, the generator and its theorems, hello-images.scm --out${CACHE:+ on the cache}" images --out "$s/images.mmu" >"$s/images.out" ||
+TL="ya-elab: the closure, the generator and its theorems, hello-images.scm --out${CACHE:+ on the cache}" images --out "$s/images.$out_format" >"$s/images.out" ||
 	fail "hello-images.scm:" "$(tail -5 "$s/images.out")"
 grep "theorems elaborated" "$s/images.out" | cut -c1-200
 if [[ -n $CACHE ]]; then
 	grep '^cache:' "$s/images.out"
-	images --out "$s/warm.mmu" >"$s/warm.out" && cmp "$s/images.mmu" "$s/warm.mmu" || fail 'warm MMU differs'
 fi
 # the counts of a run with no cache: theorems from the cache count as elaborated
 summary=$(grep "theorems elaborated" "$s/images.out" |
 	perl -pe 's/: (\d+) theorems elaborated and replay-checked, (\d+) errors, (\d+) theorems from the cache/": " . ($1 + $3) . " theorems elaborated and replay-checked, $2 errors"/e')
-# the same MMU with the cache and without (hello/mmu.sha256, made by a run with --cold)
-(cd "$s" && sha256sum --quiet -c "$OLDPWD/ya-elab/hello/mmu.sha256") || fail "images.mmu differs from ya-elab/hello/mmu.sha256: $(cd "$s" && sha256sum images.mmu)"
-echo "images.mmu: as ya-elab/hello/mmu.sha256 pins it"
 
 # The verdict .mm0: M-hello.1's images.mm0 joined, its primitives the allowed ones
 # joined from its directory, each file named by its path from there
@@ -147,10 +135,21 @@ sed -e 's/^def wa (ph ps: wff): wff = \$ ~(ph -> ~ps) \$;$/def wa (ph ps: wff): 
 echo "audit control: a .mm0 redefining wa is rejected by the audit"
 
 code=0
-judge "$s/images.mmu" "$s/joined.mm0" || code=$?
+TL="ours: $YA_MMB MMU to MMB" judge "$s/images" "$s/joined.mm0" || code=$?
 ((code == 0)) || fail "images: judged $code" "$(tail -5 "$s/images.rs.log" "$s/images.c.log")"
-[[ ${YA_MMB:-} != ours ]] || compare_stripped_mmb "$s/images.mmu" || fail "images: our stripped MMB is not mm0-rs's"
-echo "images: ${YA_MMB:-mm0-rs} converts our MMU (exit 0), mm0-c accepts it against the joined images.mm0 (exit 0)"
+echo "images: mm0-c accepts our MMB, $mmb_origin, against the joined images.mm0 (exit 0)"
+
+# the same bytes for each YA_MMB, with the cache and without (hello/mmb.sha256)
+strip_mmb "$s/images" || fail 'images: our MMB cannot be stripped'
+[[ -z $CACHE ]] || same_again "$s/images" images || fail "the warm ${out_format^^} differs"
+(cd "$s" && sha256sum --quiet -c "$OLDPWD/ya-elab/hello/mmb.sha256") || fail "images: our stripped MMB differs from ya-elab/hello/mmb.sha256: $(cd "$s" && sha256sum images.stripped.mmb)"
+echo "images: our stripped MMB as ya-elab/hello/mmb.sha256 pins it"
+if [[ $out_format == mmb ]]; then
+	images --out "$s/images.mmu" >"$s/mmu.out" || fail "hello-images.scm, to MMU:" "$(tail -5 "$s/mmu.out")"
+	compare_stripped_mmb "$s/images.mmu" "$s/images.stripped.mmb" || fail "images: our MMU is not the judged MMB's"
+	echo "images: mm0-rs makes the same stripped MMB of our MMU"
+fi
+[[ $YA_MMB != ours ]] || compare_stripped_mmb "$s/images.mmu" || fail "images: our stripped MMB is not mm0-rs's"
 
 # The octets read back, compared and run
 for x in "hello cp_helloCompile $hello_ast 68656c6c6f20776f726c640a 0" "two-writes cp_twoCompile $two_ast 68656164207461696c0a 1"; do
@@ -175,8 +174,8 @@ for m in octet table swap; do
 	images --param $m --negative-control "$s/images.mmu" --out "$s/neg-$m.mmu" >"$s/neg-$m.out" || code=$?
 	[[ $code == 1 && -s $s/neg-$m.mmu ]] || fail "mutation $m: ya-elab exit $code" "$(tail -3 "$s/neg-$m.out")"
 	code=0
-	judge "$s/neg-$m.mmu" "$s/joined.mm0" || code=$?
-	case ${YA_MMB:-mm0-rs}:$m in
+	out_format=mmu judge "$s/neg-$m" "$s/joined.mm0" || code=$?
+	case ${YA_MMB/direct/mm0-rs}:$m in
 	ours:octet) expected='cp_helloImage: wrong unfolding of cp_helloElf' ;;
 	ours:swap) expected='at cp_helloCompile: unify failure at term' ;;
 	ours:table) expected='wrHello_cpGencpHMov0: not a theorem: wrHello_lt5_184' ;;
@@ -184,7 +183,7 @@ for m in octet table swap; do
 	mm0-rs:swap) expected='while adding cp_helloCompile: Theorem proved one thing but the signature claims something else' ;;
 	mm0-rs:table) expected='expecting theorem' ;;
 	esac
-	if [[ ${YA_MMB:-mm0-rs} == ours && $m == swap ]]; then
+	if [[ $YA_MMB == ours && $m == swap ]]; then
 		log=$s/neg-$m.c.log
 		[[ $code == 1 && $judge_status == 255 ]] && grep -Fq -- "$expected" "$log" || fail "mutation $m: expected mm0-c rejection: $expected (judge $code)"
 	else
@@ -227,8 +226,6 @@ expect_fail 'altered cp_helloElf payload' gate "$s/negative/payload-hello.mm0" c
 expect_fail 'stale endpoint: cp_helloCompile naming cp_twoElf' gate "$s/negative/stale-endpoint.mm0" cp_helloCompile "$hello_ast" "$out0/hello"
 
 # Sizes and times of the checkers; the count against the expectation
-mmb_command "$s/images.mmu" "$s/images2.mmb"
-timed "ours: ${YA_MMB:-mm0-rs} MMU to MMB" "${mmb[@]}" >/dev/null
 timed "ours: mm0-c" "$c" "$s/images.mmb" <"$s/joined.mm0"
 echo "sizes: our MMU $(stat -c %s "$s/images.mmu") B, our MMB $(stat -c %s "$s/images.mmb") B"
 echo "$summary" | sed 's/; [0-9]* unification steps$//' >"$s/expect.txt"

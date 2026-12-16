@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# The E8.6 gate: ya-elab's output is judged by mm0-c, after mm0-rs converts the MMU to MMB with exit 0
-# (mm0-rs checks the proofs while converting, and may write an MMB even when it fails).
+# The E8.6 gate, of ya-elab's MMU whatever YA_MMB says: it is judged by mm0-c, after mm0-rs converts
+# it to MMB with exit 0 (mm0-rs checks the proofs while converting, and may write an MMB even when it
+# fails).
 # - the frozen libraries remade identical to frozen.lock (freeze.sh)
 # - the propositional slice of peano.mm1 written as MMU, accepted against peano.mm0 cut before
 #   sort nat, and token for token the MMU mm0-rs writes for the same lines
@@ -11,6 +12,7 @@
 # - a proof file on a frozen library (frozen-demo.scm), accepted; with a .mm0 that differs from the
 #   library, rejected by the reader
 # - the MMB written from the proofs in memory is the one made of the MMU (direct-mmb.sh)
+# - the gates' shared functions (test-*-gate.sh), with each YA_MMB
 # - MMU read from chunks split anywhere and written in chunks, a proof over 16 MiB (mmu-unit.scm)
 # - times and memory of reading and writing
 set -euo pipefail
@@ -38,6 +40,7 @@ fail() {
 
 bash ya-elab/out/test-stripped-gate.sh
 bash ya-elab/out/test-negative-gate.sh
+LISP=$lisp MM0_RS=${rs[-1]} MM0_C=$c bash ya-elab/out/test-mode-gate.sh
 YA_LISP="$lisp" MM0_RS="${rs[-1]}" timeout 1200 taskset -c 0 python3 -B ya-elab/out/mmb-proof-tests/check.py
 YA_LISP="$lisp" python3 -B ya-elab/out/mmu-chunk-tests/check.py
 LISP="$lisp" bash ya-elab/out/mmb-format-tests/run.sh
