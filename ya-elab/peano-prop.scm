@@ -4,7 +4,7 @@
 # theorems whose MM1 binders were implicit take their binders, in order, from peano.mmu. The run:
 #   ya-lisp ya-elab/peano-prop.scm check [--only NAME] [--store c|ref] ...
 
-(import (core file))
+(import (core file) (core main))
 
 (define P (proof-file "../third-party/mm0/examples/peano.mm0"))
 

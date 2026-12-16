@@ -66,19 +66,35 @@
           };
 
           # ya-lisp with ya-elab's libraries preloaded (ya-elab/preload.scm): a proof file run from a tree
-          # whose ya-elab sources are the same does not compile them, one whose sources differ does
+          # whose sources of them are the same does not compile them, one whose sources differ does. The
+          # keys of cached results cover this binary, so what it does not preload stays out
           ya-elab = pkgs.stdenv.mkDerivation {
             pname = "ya-elab";
             version = "0.1.0";
             src = lib.fileset.toSource {
               root = ./.;
-              fileset = lib.fileset.unions [
-                ./ya-lisp/c
-                ./ya-elab/preload.scm
-                (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/core)
-                (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/mm0)
-                (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/out)
-              ];
+              fileset =
+                lib.fileset.difference
+                  (lib.fileset.unions [
+                    ./ya-lisp/c
+                    ./ya-elab/preload.scm
+                    (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/core)
+                    (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/mm0)
+                    (lib.fileset.fileFilter (f: f.hasExt "scm") ./ya-elab/out)
+                  ])
+                  (
+                    lib.fileset.unions [
+                      ./ya-elab/core/cache.scm
+                      ./ya-elab/core/entry.scm
+                      ./ya-elab/core/imports.scm
+                      ./ya-elab/core/job.scm
+                      ./ya-elab/core/main.scm
+                      ./ya-elab/core/model.scm
+                      ./ya-elab/core/place.scm
+                      ./ya-elab/core/source.scm
+                      ./ya-elab/out/link.scm
+                    ]
+                  );
             };
             buildPhase = ''
               ${self.packages.${system}.ya-lisp}/bin/ya-lisp --preload ya-elab/preload.scm -o elab.fasl
@@ -116,8 +132,10 @@
                     ./ya-elab/mm0
                     ./ya-elab/out
                     ./ya-elab/mm0-join.scm
+                    ./ya-elab/mmu-mmb.scm
                     ./ya-elab/hello-audit.scm
                     ./ya-elab/library-paths.scm
+                    ./ya-elab/proof-gate.sh
                     ./ya-elab/prove-input.py
                   ];
                 };

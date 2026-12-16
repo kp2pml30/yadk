@@ -8,8 +8,8 @@
 # or (:let H P BODY); a conversion is a term, (TERM C ...) by congruence, (:sym C) or
 # (:unfold TERM (ARG ...) (DUMMY ...) C). -- starts a comment at the start of a token.
 # The reader makes items (KIND NAME VIS DECL PROOF), DECL as (mm0 env) has declarations and PROOF
-# (CURSOR . END), the bytes of a theorem's DUMMIES and PROOF, which are never parsed: frozen proofs
-# are written back as they were read. The writer makes the text of a declaration; a new proof shares
+# (CURSOR . END), the bytes of a theorem's DUMMIES and PROOF, parsed only for MMB (item-proof-sexps):
+# frozen proofs are written back as they were read. The writer makes the text of a declaration; a new proof shares
 # every subproof that is a theorem application or a conversion and occurs twice with :let, as
 # mm0-rs does. The interface printer makes the .mm0 statement of a declaration without notations.
 # Neither holds a proof in 1 bytevector, which ya-lisp caps at 16 MiB
@@ -17,8 +17,8 @@
 (define-library (out mmu)
 	(import (owl toplevel) (owl unicode) (only (owl bytevector) bytevector-max-length) (mm0 lex) (mm0 env))
 	(export
-		mmu-read mmu-read-chunks item-kind item-name item-vis item-decl item-proof item-proof-chunks
-		decl-mmu theorem-mmu proof-mmu chars-chunks item-chunks decl-end decl-mm0 text-bytes
+		mmu-read mmu-read-chunks item-kind item-name item-vis item-decl item-proof item-proof-chunks item-proof-sexps
+		mmu-decl decl-mmu theorem-mmu share-proof proof-mmu chars-chunks item-chunks decl-end decl-mm0 text-bytes
 		decl-shape logical? shape-match? items-against-mm0)
 	(begin
 		(define (item-kind x) (list-ref x 0))
@@ -215,6 +215,19 @@
 							(else (fail i "expected ( or the end")))))))
 			(values (car r) (cdr r)))
 
+		# the DUMMIES and PROOF of a theorem item read, as S-expressions: (values LIST atoms) or (values
+		# message atoms)
+		(define (item-proof-sexps x atoms)
+			(lets ((p (item-proof x)) (n (cdr p))
+					(r (call/cc
+							(λ (k)
+								(define (fail i message) (k (cons (byte-message i message) atoms)))
+								(let loop ((i (lex-ws n (car p))) (out '()) (atoms atoms))
+									(if (= (car i) n)
+										(cons (reverse out) atoms)
+										(lets ((s i atoms (lex-sexp n i atoms fail))) (loop i (cons s out) atoms))))))))
+				(values (car r) (cdr r))))
+
 		# the bytes of an MMU file as a list of bytevectors of any lengths (read-file-chunks): (values
 		# items atoms) or (values message atoms)
 		(define (mmu-read-chunks chunks atoms)
@@ -253,19 +266,28 @@
 						"\n  " (text (list-ref d 4)) ")\n\n"))
 				(else (error "decl-mmu: not a declaration of MMU:" d))))
 
-		# a theorem up to its conclusion; its DUMMIES PROOF and ")\n\n" follow
-		# a hypothesis without a name (_), which mm0-rs's MMU reader refuses, gets a fresh one: no proof
-		# can refer to it
-		(define (theorem-mmu d vis)
+		# the hypotheses of theorem d: one without a name (_), which mm0-rs's MMU reader refuses, gets a
+		# fresh one: no proof can refer to it
+		(define (named-hyps d)
 			(let* ((taken (append (map binder-name (caddr d)) (map car (cadddr d))))
-					(fresh (λ (i) (let loop ((i i)) (let ((x (string->symbol (string-append "hyp" (number->string i 10))))) (if (memq x taken) (loop (+ i 1)) (cons x (+ i 1)))))))
-					(hyps (let loop ((hs (cadddr d)) (i 1) (out '()))
-							(cond
-								((null? hs) (reverse out))
-								((eq? (car (car hs)) '_) (let ((x (fresh i))) (loop (cdr hs) (cdr x) (cons (cons (car x) (cdr (car hs))) out))))
-								(else (loop (cdr hs) i (cons (car hs) out)))))))
-				(string-append (if (eq? vis 'local) "(local theorem " "(theorem ") (text (decl-name d)) " " (binders-mmu (caddr d))
-					"\n  " (text hyps) "\n  " (text (list-ref d 4)) "\n")))
+					(fresh (λ (i) (let loop ((i i)) (let ((x (string->symbol (string-append "hyp" (number->string i 10))))) (if (memq x taken) (loop (+ i 1)) (cons x (+ i 1))))))))
+				(let loop ((hs (cadddr d)) (i 1) (out '()))
+					(cond
+						((null? hs) (reverse out))
+						((eq? (car (car hs)) '_) (let ((x (fresh i))) (loop (cdr hs) (cdr x) (cons (cons (car x) (cdr (car hs))) out))))
+						(else (loop (cdr hs) i (cons (car hs) out)))))))
+
+		# d as the reader has it once written: an axiom's hypotheses lose their names
+		(define (mmu-decl d)
+			(case (decl-kind d)
+				((axiom) (append (take d 3) (list (map (λ (h) (list '_ (cadr h))) (cadddr d)) (list-ref d 4))))
+				((theorem) (append (take d 3) (list (named-hyps d) (list-ref d 4))))
+				(else d)))
+
+		# a theorem up to its conclusion; its DUMMIES PROOF and ")\n\n" follow
+		(define (theorem-mmu d vis)
+			(string-append (if (eq? vis 'local) "(local theorem " "(theorem ") (text (decl-name d)) " " (binders-mmu (caddr d))
+				"\n  " (text (named-hyps d)) "\n  " (text (list-ref d 4)) "\n"))
 
 		(define decl-end (text-bytes ")\n\n"))
 
@@ -316,17 +338,23 @@
 
 		(define annotate-empty (list hc-empty empty 1))
 
-		# an annotated subproof: (ID KIND NODE KIDS), KIND hyp app conv
-		(define (annotate p st)
+		# an annotated subproof: (ID KIND NODE KIDS), KIND hyp app conv. bound is an ff of the names that
+		# :let around p binds → their annotated subproofs, which take their place, so no name is left to
+		# clash with those share-proof gives and what was shared is annotated once
+		(define (annotate p bound st)
 			(cond
-				((symbol? p) (lets ((id st (subproof-id (list ':hyp p) '() st))) (values (list id 'hyp p '()) st)))
+				((symbol? p)
+					(let ((q (get bound p #f)))
+						(if q (values q st) (lets ((id st (subproof-id (list ':hyp p) '() st))) (values (list id 'hyp p '()) st)))))
+				((eq? (car p) ':let)
+					(lets ((q st (annotate (caddr p) bound st))) (annotate (cadddr p) (put bound (cadr p) q) st)))
 				((eq? (car p) ':conv)
-					(lets ((k st (annotate (cadddr p) st))
+					(lets ((k st (annotate (cadddr p) bound st))
 							(id st (subproof-id (list ':conv (car k)) (cons (cadr p) (caddr p)) st)))
 						(values (list id 'conv p (list k)) st)))
 				(else
 					(lets ((ks st (let loop ((ps (cddr p)) (st st))
-									(if (null? ps) (values '() st) (lets ((k st (annotate (car ps) st)) (ks st (loop (cdr ps) st))) (values (cons k ks) st)))))
+									(if (null? ps) (values '() st) (lets ((k st (annotate (car ps) bound st)) (ks st (loop (cdr ps) st))) (values (cons k ks) st)))))
 							(id st (subproof-id (cons (car p) (map car ks)) (cadr p) st)))
 						(values (list id 'app p ks) st)))))
 
@@ -346,33 +374,43 @@
 				(and (> (string-length s) 1) (eq? (string-ref s 0) #\H)
 					(string->number (substring s 1 (string-length s)) 10))))
 
-		# the text of proof p of a theorem whose variable and hypothesis names are names, as a lazy list
-		# of characters made as it is read, and the number of its shared subproofs: (values CHARS LETS)
-		(define (proof-mmu p names)
-			(lets ((ann st (annotate p annotate-empty))
+		# proof p of a theorem whose variable and hypothesis names are names, each shared subproof, those
+		# under p's own :let too, bound to a name, which the bindings after it and the body use:
+		# (values ((H P) ...) BODY)
+		(define (share-proof p names)
+			(lets ((ann st (annotate p empty annotate-empty))
 					(uses order (dag-uses ann))
 					(shared (filter (λ (a) (and (not (eq? (cadr a) 'hyp)) (> (get uses (car a) 0) 1) (not (eq? a ann)))) (reverse order)))
 					(start (+ 1 (fold max 0 (filter number? (map h-number names)))))
 					(hnames (let loop ((as shared) (i start) (out empty))
 							(if (null? as) out (loop (cdr as) (+ i 1) (put out (car (car as)) (string->symbol (string-append "H" (number->string i 10)))))))))
-				(define (out a top tail)
-					(let ((name (and (not top) (get hnames (car a) #f))))
-						(cond
-							(name (render name tail))
-							((eq? (cadr a) 'hyp) (render (caddr a) tail))
-							((eq? (cadr a) 'conv)
-								(let ((p (caddr a)))
-									(append (string->list "(:conv ") (render (cadr p) (cons #\space (render (caddr p) (cons #\newline (λ () (out (car (cadddr a)) #f (cons #\) tail))))))))))
-							(else
-								(let ((p (caddr a)))
-									(cons #\( (render (car p) (cons #\space (render (cadr p)
-										(let kids ((ks (cadddr a)))
-											(if (null? ks) (cons #\) tail) (cons #\newline (λ () (out (car ks) #f (kids (cdr ks))))))))))))))))
+				(define (use a) (or (get hnames (car a) #f) (tree a)))
+				(define (tree a)
+					(let ((p (caddr a)))
+						(case (cadr a)
+							((hyp) p)
+							((conv) (list ':conv (cadr p) (caddr p) (use (car (cadddr a)))))
+							(else (ilist (car p) (cadr p) (map use (cadddr a)))))))
+				(values (map (λ (a) (list (get hnames (car a) #f) (tree a))) shared) (tree ann))))
+
+		# the text of proof p, names as share-proof has them, as a lazy list of characters made as it is
+		# read, and the number of its shared subproofs: (values CHARS LETS)
+		(define (proof-mmu p names)
+			(lets ((shared body (share-proof p names)))
+				(define (out p tail)
+					(cond
+						((symbol? p) (render p tail))
+						((eq? (car p) ':conv)
+							(append (string->list "(:conv ") (render (cadr p) (cons #\space (render (caddr p) (cons #\newline (λ () (out (cadddr p) (cons #\) tail)))))))))
+						(else
+							(cons #\( (render (car p) (cons #\space (render (cadr p)
+								(let kids ((ks (cddr p)))
+									(if (null? ks) (cons #\) tail) (cons #\newline (λ () (out (car ks) (kids (cdr ks))))))))))))))
 				(values
-					(let binds ((as shared))
-						(if (null? as)
-							(out ann #t (map (λ (a) #\)) shared))
-							(append (string->list "(:let ") (render (get hnames (car (car as)) #f) (cons #\space (out (car as) #t (cons #\newline (λ () (binds (cdr as))))))))))
+					(let binds ((bs shared))
+						(if (null? bs)
+							(out body (map (λ (b) #\)) shared))
+							(append (string->list "(:let ") (render (car (car bs)) (cons #\space (out (cadr (car bs)) (cons #\newline (λ () (binds (cdr bs))))))))))
 					(length shared))))
 
 		(define out-chunk 1048576)

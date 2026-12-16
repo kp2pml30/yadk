@@ -3,7 +3,7 @@
 # runs it next to a tree with the committed libraries and a copy of work/ (ya-elab/hello/check.sh)
 #   ya-lisp hello-images.scm check --out FILE.mmu [--param octet|table|swap]
 
-(import (core file) (prefix (only (M-hello.1 compose images) F) images:))
+(import (core file) (core main) (prefix (only (M-hello.1 compose images) F) images:))
 
 (define P (proof-file "../work/M-hello.1/compose/images.mm0"))
 

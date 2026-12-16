@@ -1,0 +1,11 @@
+(import (out mmb) (out link))
+
+(define (main sys)
+	(lets ((sort '(sort S pub (sort S ()) #f))
+			(args (map (λ (_) '(reg _ S ())) (iota 0 1 65536)))
+			(term (list 'term 'f 'pub (list 'term 'f args '(S ())) #f))
+			(result _ (mmb-chunks (list sort term) empty #t)))
+		(if (not (equal? result "f: more than 65535 arguments")) (error "accepted more than 65535 arguments"))
+		(if (not (equal? (entry-header 256 0 #xffffffff) (bytevector 0 1 0 0 255 255 255 255))) (error "invalid table header"))
+		(if (not (equal? (stmt-head 6 (- #xffffffff 5)) (bytevector #xc6 255 255 255 255))) (error "invalid maximum statement length"))
+		0))

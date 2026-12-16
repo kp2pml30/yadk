@@ -22,6 +22,7 @@ by fixnums.
       bytevector?
       bytevector-length
       bytevector-u8-ref
+      bytevector-uint-le  # unsigned integer, width in bytes (0..8) → bytevector
       bytevector-append
       bytevector-concatenate
       bytevector-concatenate->list
@@ -44,6 +45,9 @@ by fixnums.
 
       (define (bytevector . lst)
          (list->bytevector lst))
+
+      (define (bytevector-uint-le n width)
+         (ext "bytevector-uint-le" n width #f))
 
       (define (bytevector? obj)
          (eq? (type obj) type-bytevector))
@@ -75,7 +79,7 @@ by fixnums.
                (bytevector-copy->list vec 0 (sizeb vec) (bytevector-concatenate->list lst)))))
 
       (define (bytevector-concatenate lst)
-         (list->bytevector (bytevector-concatenate->list lst)))
+         (ext "bytevector-join" lst #f #f))
 
       (define (bytevector-append . lst)
          (bytevector-concatenate lst))

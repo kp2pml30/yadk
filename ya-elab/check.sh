@@ -19,4 +19,6 @@ mapfile -d '' sources <"$scratch/sources"
 "$lisp" ya-elab/cst-unit.scm "${sources[@]}"
 bash ya-elab/tests/corpus.sh "$lisp" "$scratch"
 bash ya-elab/tests/negative.sh "$lisp"
+bash ya-elab/tests/holes.sh "$lisp" "$scratch"
+bash ya-elab/tests/steps.sh "$lisp" "$scratch"
 echo OK

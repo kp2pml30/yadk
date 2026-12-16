@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # Default: ya-prove. With --test, the E8.8 gate on R1.1.1's committed ya-lisp sources (work/R1.1.1, its source since its switch;
-# the corpus gate pins its MMU and checked its statements against mm0-rs's once, at the switch):
+# the corpus gate pins its MMB and checked its statements against mm0-rs's once, at the switch):
 # ya-elab proves every declaration from the axioms up, on work/'s committed R0.2b and R0.2c; mm0-c
 # judges the output against R1.1.1's own model.mm0, joined by ya-elab/mm0-join.scm.
-# - ya-elab proves every declaration (r111-model.scm --out) on the result cache (none with --cold), and on the reference store with no cache, the same MMU byte for byte; its
-#   count is that of expect.txt
-# - malformed entries are rebuilt; decodable entries with bad proofs fail the verdict
+# - ya-elab proves every declaration (r111-model.scm --out) on the result cache (none with --cold), and on the reference store with no cache, the same output byte for byte; its
+#   count is that of expect.txt. The output is MMB, with YA_MMB=ours or mm0-rs MMU (proof-gate.sh)
+# - altered cache entries, of MMB objects and of MMU, are rebuilt
 # - the verdict .mm0 (model.mm0 joined) as pinned in verdict.sha256; its primitives those of
 #   hello/primitives.allow; R1.1.1's audit.py passes on it
-# - mm0-rs (exit 0) and mm0-c (exit 0) accept the MMU against the joined model.mm0
+# - mm0-c (exit 0) accepts the MMB against the joined model.mm0, and the converter (exit 0) the MMU
+#   when the output is one
+# - the MMB ya-elab writes itself is the one made of its MMU (out/direct-mmb.sh), which is the judged
+#   one's up to the index
 # - negative controls: a source proof broken by hand; a frozen MMU proof (core mm1's frozen-proof)
-#   broken by hand, passed on by ya-elab, rejected by mm0-rs;
+#   broken by hand, passed on to MMU by ya-elab and rejected by the converter, and rejected by
+#   ya-elab's own MMB writer;
 #   R1.1.1's false Boolean law (audit.py) against our MMB
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -56,16 +60,6 @@ timed() {
 	"$time" -a -o "$s/times" -f "$label: %e s, %M KiB" "$@"
 }
 
-# judge MMU MM0: 0 when mm0-rs converts MMU (exit 0) and mm0-c accepts the MMB, 2 when mm0-rs
-# fails (its MMB is not used), 1 when mm0-c rejects
-judge() {
-	local base=${1%.mmu} pre=()
-	[[ -z ${TL:-} ]] || pre=(timed "$TL")
-	rm -f -- "$base.mmb"
-	"${pre[@]}" "${rs[@]}" compile -q "$1" "$base.mmb" >"$base.rs.log" 2>&1 || return 2
-	"$c" "$base.mmb" <"$2" >"$base.c.log" 2>&1 || return 1
-}
-
 # tree OUT: r111-model.scm in OUT, next to ya-elab's libraries and the committed ones R1.1.1's model
 # reaches; negative controls edit private copies
 tree() {
@@ -75,20 +69,22 @@ tree() {
 	bash ya-elab/libraries.sh work "$1" --root R1.1.1/model >"$1/dirs" || fail "the committed libraries R1.1.1/model reaches"
 }
 
-# elaborate DIR NAME [ARG ...]: DIR's proof file with --out DIR/NAME.mmu, its output in DIR/NAME.out;
-# on the result cache $CACHE unless empty
+# elaborate DIR NAME [ARG ...]: DIR's proof file with --out DIR/NAME.$out_format, its output in
+# DIR/NAME.out; on the result cache $CACHE unless empty
 elaborate() {
 	local code=0 pre=() dir=$1 name=$2 opts=() dirs
 	[[ -z ${TL:-} ]] || pre=(timed "$TL")
 	shift 2
 	[[ -z ${CACHE:-} ]] || opts=(--cache "$CACHE" --cache-trace)
-	"${pre[@]}" "$lisp" "$dir/r111-model.scm" check --out "$dir/$name.mmu" "${opts[@]}" "$@" >"$dir/$name.out" 2>&1 || code=$?
+	"${pre[@]}" "$lisp" "$dir/r111-model.scm" check --out "$dir/$name.$out_format" "${opts[@]}" "$@" >"$dir/$name.out" 2>&1 || code=$?
 	return $code
 }
 
 entry() { awk '$1 == "cache-unit" && $2 == "R1.1.1/model" { print $3 }' "$1"; }
 
 bash "$r/unit-cache.sh" "$lisp" "$s/unit-cache"
+bash "$r/unit-mmb.sh" "$lisp" "$s/unit-mmb"
+bash "$r/unit-edits.sh" "$lisp" "$s/unit-edits"
 PATH="${lisp%/*}:$PATH" python3 -IB "$r/prove-tree-test.py"
 prove=$(proof_command)
 bash "$r/prove-cli.sh" "$prove" "$s/cli"
@@ -101,14 +97,14 @@ TL="ya-elab: r111-model.scm --out${CACHE:+ on the cache}" elaborate "$s/main" ma
 grep "theorems elaborated" "$s/main/main.out" | sed "s|^$s/main/||" | cut -c1-200
 if [[ -n $CACHE ]]; then
 	grep '^cache:' "$s/main/main.out"
-	elaborate "$s/main" warm && cmp "$s/main/main.mmu" "$s/main/warm.mmu" || fail 'warm MMU differs'
+	elaborate "$s/main" warm && cmp "$s/main/main.$out_format" "$s/main/warm.$out_format" || fail "warm ${out_format^^} differs"
 fi
-# the reference store, in plain ya-lisp and with no cache, gives the same MMU byte for byte
+# the reference store, in plain ya-lisp and with no cache, gives the same output byte for byte
 tree "$s/cold"
 TL="ya-elab: r111-model.scm --out --store ref, no cache" CACHE='' elaborate "$s/cold" ref --store ref || fail "elaboration on the reference store:" "$(tail -5 "$s/cold/ref.out")"
 summary=$(grep "theorems elaborated" "$s/cold/ref.out" | sed "s|^$s/cold/||")
-cmp "$s/main/main.mmu" "$s/cold/ref.mmu" || fail "the MMU on the reference store with no cache differs from the C store's${CACHE:+ on the cache}"
-echo "reference store, no cache: the same MMU, $(stat -c %s "$s/cold/ref.mmu") bytes"
+cmp "$s/main/main.$out_format" "$s/cold/ref.$out_format" || fail "the ${out_format^^} on the reference store with no cache differs from the C store's${CACHE:+ on the cache}"
+echo "reference store, no cache: the same ${out_format^^}, $(stat -c %s "$s/cold/ref.$out_format") bytes"
 
 # The verdict .mm0: pinned, its primitives allowed, R1.1.1's own audit
 "$lisp" ya-elab/mm0-join.scm "$PWD/$w/model.mm0" "$s/model.flat.mm0" || fail "verdict: the .mm0 join failed"
@@ -121,15 +117,27 @@ cp "$s/model.flat.mm0" "$s/build/"
 echo "verdict: model.mm0 joined as pinned; $(grep -c '^axiom' "$s/model.prims") axioms and the primitives of set.mm0 without ax_ac; audit.py passes"
 
 code=0
-TL="mm0-rs: our MMU to MMB" judge "$s/main/main.mmu" "$s/model.flat.mm0" || code=$?
+TL="$YA_MMB: our MMU to MMB" judge "$s/main/main" "$s/model.flat.mm0" || code=$?
 ((code == 0)) || fail "verdict: judged $code" "$(tail -5 "$s/main/main.rs.log" "$s/main/main.c.log")"
-echo "verdict: mm0-rs converts our MMU (exit 0), mm0-c accepts it against the joined model.mm0 (exit 0)"
+echo "verdict: mm0-c accepts our MMB, $mmb_origin, against the joined model.mm0 (exit 0)"
+# the MMU of the same proofs
+mmu=$s/main/main
+if [[ $out_format == mmb ]]; then
+	mmu=$s/main/mmu
+	out_format=mmu elaborate "$s/main" mmu || fail "elaboration to MMU:" "$(tail -5 "$mmu.out")"
+fi
+strip_mmb "$s/main/main" || fail 'verdict: our MMB cannot be stripped'
+compare_stripped_mmb "$mmu.mmu" && compare_stripped_mmb "$mmu.mmu" "$s/main/main.stripped.mmb" ||
+	fail 'verdict: stripped MMB differs or conversion failed'
+LISP=$lisp MM0_RS=${rs[-1]} MM0_C=$c bash ya-elab/out/direct-mmb.sh "$mmu.mmu" "$s/model.flat.mm0" "$s/main/r111-model.scm" ||
+	fail 'verdict: the direct MMB'
 
 # The count against the committed expectation
 echo "$summary" | sed 's/; [0-9]* unification steps$//' >"$s/expect.txt"
 diff -u $r/expect.txt "$s/expect.txt" >&2 || fail "counts differ from $r/expect.txt"
 echo "counts: as $r/expect.txt"
 
+lap
 # Negative controls. A source proof broken by hand: sumSafe's hypothesis replaced
 bad=$s/bad-source
 tree "$bad"
@@ -137,59 +145,83 @@ sed -i "s/'(sumSafe word_sumLaws hne))/'(sumSafe word_sumLaws word_sumLaws))/" "
 ! cmp -s "$bad/R1.1.1/model.scm" $w/model.scm || fail "bad-source: the proof was not changed"
 code=0
 elaborate "$bad" bad || code=$?
-[[ $code == 1 && ! -e $bad/bad.mmu ]] && grep -q 'error\[[a-z]*\] in word_sumSafe' "$bad/bad.out" ||
+[[ $code == 1 && ! -e $bad/bad.$out_format ]] && grep -q 'error\[[a-z]*\] in word_sumSafe' "$bad/bad.out" ||
 	fail "bad-source: $code" "$(tail -3 "$bad/bad.out")"
 echo "negative source proof: ya-elab rejects word_sumSafe: $(grep -o 'error\[[a-z]*\] in word_sumSafe[^;]*' "$bad/bad.out" | head -1 | cut -c1-120)"
+lap source "$bad/bad.out"
 # a frozen MMU proof written by hand, broken: word_sumSafe's proof applies sumNonvac. ya-elab passes
-# a frozen proof on as it is; mm0-rs rejects it even though the unit is cached
+# a frozen proof on to MMU as it is; the converter rejects it even though the unit is cached
 bad=$s/bad-frozen-proof
 tree "$bad"
 sed -i "s/'(sumSafe word_sumLaws hne))/(frozen-proof '() '(sumNonvac ((word_V) asum aret) (word_sumLaws ()) hne)))/" "$bad/R1.1.1/model.scm"
 grep -q "(frozen-proof '() '(sumNonvac" "$bad/R1.1.1/model.scm" || fail "bad-frozen-proof: the proof was not changed"
 code=0
-elaborate "$bad" bad || code=$?
+out_format=mmu elaborate "$bad" bad || code=$?
 ((code == 0)) || fail "bad-frozen-proof: ya-elab takes a frozen proof as it is, exit $code" "$(tail -3 "$bad/bad.out")"
 code=0
-judge "$bad/bad.mmu" "$s/model.flat.mm0" || code=$?
-((code == 2)) || fail "bad-frozen-proof: judged $code, not rejected by mm0-rs"
+out_format=mmu judge "$bad/bad" "$s/model.flat.mm0" || code=$?
+sum_arity_rejected() {
+	((code == 2)) && mmb_rejected "$bad/bad.rs.log" "$judge_status" 'word_sumSafe: not a proof: (sumNonvac' 'incorrect number of term arguments'
+}
+sum_arity_rejected || fail "bad-frozen-proof: expected sumNonvac arity rejection, judged $code" "$(tail -5 "$bad/bad.rs.log")"
 [[ -z $CACHE || -f $CACHE/$(entry "$bad/bad.out") ]] || fail 'bad-frozen-proof: expected an untrusted cache entry'
-echo "negative frozen proof: ya-elab passes it on, mm0-rs rejects it: $(grep -m1 'error' "$bad/bad.rs.log" | cut -c1-100)"
+echo "negative frozen proof: ya-elab passes it on to MMU, ${YA_MMB/direct/mm0-rs} rejects it"
+# ya-elab's own MMB writer does not write it
+code=0
+out_format=mmb elaborate "$bad" direct || code=$?
+[[ $code == 1 && ! -e $bad/direct.mmb ]] &&
+	grep -Fq 'direct.mmb not written: word_sumSafe: not a proof: (sumNonvac' "$bad/direct.out" ||
+	fail "bad-frozen-proof: ya-elab --out direct.mmb: exit $code" "$(tail -3 "$bad/direct.out")"
+echo "negative frozen proof: ya-elab writes no MMB of it"
+lap "frozen proof" "$bad/bad.out"
 # a statement changed: R1.1.1's false Boolean law (audit.py) against our MMB
 code=0
 "$c" "$s/main/main.mmb" <"$s/build/false-bool.mm0" >"$s/false-bool.log" 2>&1 || code=$?
 ((code == 255)) || fail "false Boolean law: mm0-c exit $code, not 255"
 echo "negative statement: R1.1.1's false Boolean law against our MMB: mm0-c exit 255"
+lap "negative statement"
 
-# The result cache, on a copy holding the main run's entries: an entry not matching its sum is
-# made again, the same MMU; one changed with its sum is used and the verdict rejects the output
+# The result cache, on a copy holding a run's entries: an entry not matching its sum is made again,
+# the same output, whether it is cut, a proof in it changed or, in MMU, only a space
 if [[ -n $CACHE ]]; then
-	key=$(entry "$s/main/main.out")
-	[[ -f $CACHE/$key ]] || fail 'cache: no entry of R1.1.1/model'
-	for kind in malformed whitespace consistent; do
-		bad=$s/cache-$kind
+	for control in mmb/malformed mmb/consistent mmu/malformed mmu/whitespace mmu/consistent; do
+		format=${control%/*} kind=${control#*/}
+		good=$s/main/main
+		if [[ $format != "$out_format" ]]; then
+			[[ $format == mmu ]] || continue
+			good=$mmu
+		fi
+		key=$(entry "$good.out")
+		[[ -f $CACHE/$key ]] || fail 'cache: no entry of R1.1.1/model'
+		bad=$s/cache-$format-$kind
 		mkdir -p "$bad/cache"
 		while read -r k; do
 			install -D "$CACHE/$k" "$bad/cache/$k"
-		done < <(awk '$1 == "cache-unit" {print $3}' "$s/main/main.out")
+		done < <(awk '$1 == "cache-unit" {print $3}' "$good.out")
 		if [[ $kind == malformed ]]; then
 			truncate -s 1 "$bad/cache/$key"
 		elif [[ $kind == whitespace ]]; then
 			perl -0777 -pe 's/\(sumSafe \(/(sumSafe\t(/ or die "no sumSafe proof"' "$CACHE/$key" >"$bad/cache/$key"
+		elif [[ $format == mmb ]]; then
+			perl -0777 -pe 's/\bsumSafe\b/badSafe/ or die "no citation of sumSafe"' "$CACHE/$key" >"$bad/cache/$key"
 		else
 			perl -0777 -pe 's/\(sumSafe \(/(badSafe (/ or die "no sumSafe proof"' "$CACHE/$key" >"$bad/cache/$key"
 		fi
 		tree "$bad"
 		code=0
-		CACHE=$bad/cache elaborate "$bad" bad || code=$?
-		((code == 0)) || fail "cache-$kind: elaboration exit $code" "$(tail -3 "$bad/bad.out")"
+		out_format=$format CACHE=$bad/cache elaborate "$bad" bad || code=$?
+		((code == 0)) || fail "cache-$format-$kind: elaboration exit $code" "$(tail -3 "$bad/bad.out")"
 		code=0
-		judge "$bad/bad.mmu" "$s/model.flat.mm0" || code=$?
-		((code == 0)) && grep -Fxq 'cache: 64 hits, 1 misses' "$bad/bad.out" && cmp -s "$bad/bad.mmu" "$s/main/main.mmu" ||
-			fail "cache-$kind: altered entry did not rebuild to the same, accepted MMU"
-		echo "cache control: $kind blob rebuilt, same MMU"
+		out_format=$format judge "$bad/bad" "$s/model.flat.mm0" || code=$?
+		((code == 0)) && grep -Fxq 'cache: 64 hits, 1 misses' "$bad/bad.out" && cmp -s "$bad/bad.$format" "$good.$format" ||
+			fail "cache-$format-$kind: altered entry did not rebuild to the same, accepted ${format^^}"
+		echo "cache control: $kind blob rebuilt, same ${format^^}"
+		lap "altered entry" "$bad/bad.out"
 	done
 fi
 
 grep -v '^Command exited' "$s/times" | sed 's/^/time: /'
+laps controls
+laps_total
 echo "time: $((SECONDS - start)) s"
 echo OK

@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# The E8.6 gate: ya-elab's output is judged by mm0-c, after mm0-rs converts the MMU to MMB with exit 0
-# (mm0-rs checks the proofs while converting, and may write an MMB even when it fails).
+# The E8.6 gate, of ya-elab's MMU whatever YA_MMB says: it is judged by mm0-c, after mm0-rs converts
+# it to MMB with exit 0 (mm0-rs checks the proofs while converting, and may write an MMB even when it
+# fails).
 # - the frozen libraries remade identical to frozen.lock (freeze.sh)
 # - the propositional slice of peano.mm1 written as MMU, accepted against peano.mm0 cut before
 #   sort nat, and token for token the MMU mm0-rs writes for the same lines
 # - that MMU with a broken proof step, a wrong statement and 2 bad unfoldings: rejected by mm0-rs, which
 #   checks every proof while converting; the slice against a changed .mm0 statement: rejected by mm0-c
-# - peano.mmu read and written back, accepted; twice gives the same file. The lemmas closure: a
+# - peano.mmu read and written back, accepted; twice gives the same file. The ring closure: a
 #   printer and parser consistency check (its interface is printed from its own MMU), not a statement match
 # - a proof file on a frozen library (frozen-demo.scm), accepted; with a .mm0 that differs from the
 #   library, rejected by the reader
+# - the MMB written from the proofs in memory is the one made of the MMU (direct-mmb.sh)
+# - the gates' shared functions (test-*-gate.sh), with each YA_MMB
+# - proofs given as MMU, with :let of their own and malformed, and writes that fail (test-frozen-proof.sh)
 # - MMU read from chunks split anywhere and written in chunks, a proof over 16 MiB (mmu-unit.scm)
 # - times and memory of reading and writing
 set -euo pipefail
@@ -34,6 +38,17 @@ fail() {
 	printf '%s\n' "$@" >&2
 	exit 1
 }
+
+bash ya-elab/out/test-stripped-gate.sh
+bash ya-elab/out/test-negative-gate.sh
+LISP=$lisp MM0_RS=${rs[-1]} MM0_C=$c bash ya-elab/out/test-mode-gate.sh
+LISP=$lisp MM0_RS=${rs[-1]} MM0_C=$c bash ya-elab/out/test-frozen-proof.sh
+YA_LISP="$lisp" MM0_RS="${rs[-1]}" timeout 1200 taskset -c 0 python3 -B ya-elab/out/mmb-proof-tests/check.py
+YA_LISP="$lisp" python3 -B ya-elab/out/mmu-chunk-tests/check.py
+LISP="$lisp" bash ya-elab/out/mmb-format-tests/run.sh
+
+# direct MMU MM0 PROOF-FILE
+direct() { LISP=$lisp MM0_RS=${rs[-1]} MM0_C=$c bash ya-elab/out/direct-mmb.sh "$@" || fail "$3: the direct MMB"; }
 
 # timed LABEL COMMAND ...: seconds and peak memory of COMMAND appended to $s/times
 timed() {
@@ -93,6 +108,7 @@ tr -s ' \n' ' ' <"$s/slice-rs.mmu" >"$s/slice-rs.tokens"
 cmp -s "$s/slice.tokens" "$s/slice-rs.tokens" || fail "slice: the MMU differs from mm0-rs's beyond whitespace"
 echo "slice: $(grep -o '[0-9]* declarations, [0-9]* bytes, [0-9]* shared subproofs' "$s/slice.out"), accepted by mm0-c against peano.mm0 up to sort nat"
 echo "slice: the same tokens as mm0-rs's MMU of those lines, $(size "$s/slice-rs.mmu") bytes, $(grep -c ':let' "$s/slice-rs.mmu") :let"
+direct "$s/slice.mmu" "$s/cut.mm0" ya-elab/peano-prop.scm
 
 # Negative controls. mm0-rs checks every proof while it converts MMU to MMB, so a broken proof never
 # reaches mm0-c; a statement that differs from the .mm0 does, and mm0-c rejects it
@@ -123,30 +139,32 @@ cmp -s "$s/peano.mmu" "$s/peano2.mmu" || fail "peano.mmu: written back twice, th
 echo "$(head -1 "$s/peano.out")"
 echo "peano.mmu: written back as $(size "$s/peano.mmu") bytes, accepted by mm0-c against peano.mm0; again, the same file"
 
-# The lemmas closure of M-hello.1: no .mm0 exists, so its interface is printed from the MMU itself.
-# This checks the printer and the reader against each other and the round trip, not the statements
-lemmas=ya-elab/out/frozen/lemmas.mmu
-"$lisp" ya-elab/mmu-tool.scm $lemmas --mm0 "$s/lemmas.mm0" >/dev/null
+# The R0.2c ring closure, its interface printed from the MMU itself. This checks the printer and the
+# reader against each other and the round trip, not the statements
+ring=ya-elab/out/frozen/r111-ring.mmu
+"$lisp" ya-elab/mmu-tool.scm $ring --mm0 "$s/ring.mm0" >/dev/null
 # judged from a copy: judge writes next to the MMU, and the frozen directory is shared by runs
-cp $lemmas "$s/lemmas-rs.mmu"
-judge "$s/lemmas-rs.mmu" "$s/lemmas.mm0" || fail "lemmas: mm0-c does not accept mm0-rs's own MMU against the interface ($?)" "$(cat "$s"/lemmas-rs.*.log)"
-timed "lemmas.mmu, read" "$lisp" ya-elab/mmu-tool.scm $lemmas --check "$s/lemmas.mm0" >"$s/lemmas.out" || fail "lemmas:" "$(<"$s/lemmas.out")"
-timed "lemmas.mmu, read and written" "$lisp" ya-elab/mmu-tool.scm $lemmas --check "$s/lemmas.mm0" --out "$s/lemmas.mmu" >/dev/null
-judge "$s/lemmas.mmu" "$s/lemmas.mm0" || fail "lemmas: mm0-c does not accept the output ($?)" "$(cat "$s"/lemmas.*.log)"
-echo "$(head -1 "$s/lemmas.out")"
-echo "lemmas: written back as $(size "$s/lemmas.mmu") bytes, accepted by mm0-c against the $(size "$s/lemmas.mm0")-byte interface printed from it (consistency, not a statement match)"
+cp $ring "$s/ring-rs.mmu"
+judge "$s/ring-rs.mmu" "$s/ring.mm0" || fail "ring: mm0-c does not accept mm0-rs's own MMU against the interface ($?)" "$(cat "$s"/ring-rs.*.log)"
+timed "ring.mmu, read" "$lisp" ya-elab/mmu-tool.scm $ring --check "$s/ring.mm0" >"$s/ring.out" || fail "ring:" "$(<"$s/ring.out")"
+timed "ring.mmu, read and written" "$lisp" ya-elab/mmu-tool.scm $ring --check "$s/ring.mm0" --out "$s/ring.mmu" >/dev/null
+judge "$s/ring.mmu" "$s/ring.mm0" || fail "ring: mm0-c does not accept the output ($?)" "$(cat "$s"/ring.*.log)"
+echo "$(head -1 "$s/ring.out")"
+echo "ring: written back as $(size "$s/ring.mmu") bytes, accepted by mm0-c against the $(size "$s/ring.mm0")-byte interface printed from it (consistency, not a statement match)"
 
 # An unnamed hypothesis gets a fresh name, which mm0-rs reads (E8.6 review 3)
 "$lisp" ya-elab/unnamed-hyp.scm check --out "$s/unnamed.mmu" >"$s/unnamed.out" 2>&1 || fail "unnamed-hyp:" "$(<"$s/unnamed.out")"
 grep -q '^  ((hyp2 a) (hyp1 b))$' "$s/unnamed.mmu" || fail "unnamed-hyp: not named hyp2" "$(<"$s/unnamed.mmu")"
 judge "$s/unnamed.mmu" ya-elab/out/demo/unnamed.mm0 || fail "unnamed-hyp: judged $?" "$(cat "$s"/unnamed.*.log)"
 echo "unnamed-hyp: the unnamed hypothesis written as hyp2, accepted by mm0-rs and mm0-c"
+direct "$s/unnamed.mmu" ya-elab/out/demo/unnamed.mm0 ya-elab/unnamed-hyp.scm
 
 # A proof file on a frozen library
 timed "frozen-demo" "$lisp" ya-elab/frozen-demo.scm check --out "$s/demo.mmu" >"$s/demo.out" 2>&1 || fail "frozen-demo:" "$(<"$s/demo.out")"
 "$lisp" ya-elab/mm0-join.scm "$PWD/ya-elab/out/demo/demo.mm0" "$s/demo.mm0" || fail "frozen-demo: the .mm0 join failed"
 judge "$s/demo.mmu" "$s/demo.mm0" || fail "frozen-demo: mm0-c does not accept the output ($?)" "$(cat "$s"/demo.*.log)"
 echo "frozen-demo: $(sed -n 's/^out: .*: \([0-9]*\) declarations.*/\1/p' "$s/demo.out") declarations, the frozen library and 4 theorems on it, accepted by mm0-c"
+direct "$s/demo.mmu" "$s/demo.mm0" ya-elab/frozen-demo.scm
 sed 's/^theorem id (a: wff): \$ a -> a \$;/theorem id (a: wff): $ a -> a -> a $;/' ya-elab/out/demo/lib.mm0 >"$s/bad-lib.mm0"
 cmp -s ya-elab/out/demo/lib.mm0 "$s/bad-lib.mm0" && fail "frozen-demo: the .mm0 was not changed"
 code=0
