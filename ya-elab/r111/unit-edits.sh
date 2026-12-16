@@ -63,6 +63,7 @@ cat >"$s/tree/t/b.scm" <<'SCM'
 	(import-unit F r:F)
 	(define (once x) (step x))
 	(define (twice x) (once (once x)))
+	(define (tagged x) (let ((t (car x))) (cond ((eq? t 'F) 'F) (else t))))
 	(def F tw ((a wff)) wff #"a -> a")
 	(def F local pair ((a b wff)) wff #"a -> b")
 	(infixl F pair #"~>" 24)
@@ -254,6 +255,10 @@ done <<'FORMS'
 (define-syntax keep (syntax-rules () ((_ x) 'x)))
 (define (G) F)
 (define (quasiquote x) x)\n\t(define G `F)
+(define G ((λ (quote x) 'F) (λ (f) (get f 'decls \#f)) 0))
+(define G (let ((quote (λ (f) (get f 'decls \#f)))) 'F))
+(define G ((λ (quote x) 'a:F) (λ (f) (get f 'decls \#f)) 0))
+(define G (let* ((a 1) (quote (λ (f) (get f 'decls \#f)))) 'F))
 (define G (unquoted 'F))
 FORMS
 base=$s/tree

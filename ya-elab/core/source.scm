@@ -5,12 +5,13 @@
 # with 1 skeleton, on imports that show the same, show the same when no code can look into an F:
 # - the library is import, export and begin terms. The first form with F is (define F (unit NAME));
 #   after it F, and an F imported, under any name, are only where a declaration form or import-unit
-#   takes them. Names in quoted data, and those a declaration form quotes, are not code
+#   takes them or quotes them itself (binders, names). Data a form quotes has them only where the form
+#   surely binds no variable quote (keeps-quote?), or is a proof's: proof terms have variables F
 # - it exports no F imported
 # - it has no macro of its own, which could take a quote apart, nor *toplevel*, nor an import in its
 #   body, and neither defines nor imports another value under the name of a form that takes an F or
 #   quotes (binds-form?); (core cache) leaves out those importing a macro of a library not of the image
-# A library that is not such has no skeleton. No local variable is taken to be called quote
+# A library that is not such has no skeleton
 
 (define-library (core source)
 	(import (owl toplevel))
@@ -55,26 +56,61 @@
 
 		(define (form? x head) (and (pair? x) (eq? (car x) head) (pair? (cdr x)) (null? (cddr x))))
 
-		# whether code x has none of names
-		(define (clean? x names)
+		# whether code x binds no variable quote, as far as the forms known here show
+		(define (keeps-quote? x)
+			(define (name? x) (and (symbol? x) (not (eq? x 'quote))))
+			(define (formals? x)
+				(or (null? x) (name? x) (and (pair? x) (name? (car x)) (formals? (cdr x)))))
+			(define (binding? x)
+				(and (list? x) (pair? x)
+					(let ((x (reverse x))) (and (code? (car x)) (all name? (cdr x))))))
+			(define (codes? xs) (and (list? xs) (all code? xs)))
+			(define (code? x)
+				(cond
+					((not (pair? x)) (not (eq? x 'quote)))
+					((form? x 'quote) #t)
+					((not (and (list? x) (pair? (cdr x)))) (and (null? (cdr x)) (code? (car x))))
+					(else
+						(case (car x)
+							((lambda λ define) (and (formals? (cadr x)) (codes? (cddr x))))
+							((let let* letrec letrec* lets)
+								(let ((xs (if (name? (cadr x)) (cddr x) (cdr x))))
+									(and (pair? xs) (list? (car xs)) (all binding? (car xs)) (codes? (cdr xs)))))
+							((cond) (all codes? (cdr x)))
+							((case) (and (code? (cadr x)) (all (λ (c) (and (pair? c) (codes? (cdr c)))) (cddr x))))
+							# the other forms that bind what is directly in them
+							((rlambda _define define-values define-record-type case-lambda guard do quasiquote) #f)
+							# a call, or a form whose bindings start with a list, which is no name
+							(else (and (symbol? (car x)) (codes? x)))))))
+			(code? x))
+
+		# whether code x has none of names, and data it quotes one of quoted only where quote quotes
+		(define (clean? x names quoted)
 			(define (code x)
 				(cond
 					((symbol? x) (not (memq x names)))
-					((form? x 'quote) #t)
+					((form? x 'quote) (data (cadr x)))
 					((form? x 'quasiquote) (template (cadr x)))
 					((pair? x) (and (code (car x)) (rest (cdr x))))
 					((vector? x) (all code (vector->list x)))
 					(else #t)))
 			(define (rest xs)
 				(if (pair? xs) (and (code (car xs)) (rest (cdr xs))) (code xs)))
+			(define (data x)
+				(cond
+					((symbol? x) (not (memq x quoted)))
+					((pair? x) (and (data (car x)) (data (cdr x))))
+					((vector? x) (all data (vector->list x)))
+					(else #t)))
 			# what is unquoted at any depth is taken as code
 			(define (template x)
 				(cond
 					((or (form? x 'unquote) (form? x 'unquote-splicing)) (code (cadr x)))
+					((symbol? x) (data x))
 					((pair? x) (and (template (car x)) (template (cdr x))))
 					((vector? x) (all template (vector->list x)))
 					(else #t)))
-			(code x))
+			(or (code x) (and (pair? quoted) (clean? x names (list)) (keeps-quote? x))))
 
 		# the parts of declaration form x its macro evaluates, or #false
 		(define (form-code x)
@@ -89,43 +125,47 @@
 					((delimiter frozen generate lisp-step) (cddr x))
 					(else #f))))
 
-		# whether form x, not of F, leaves F and form-names alone
-		(define (other-form? x names)
+		# whether form x, not of F, leaves F, the Fs imported and form-names alone
+		(define (other-form? x fs)
 			(define (formals-ok? x)
 				(cond
 					((pair? x) (and (formals-ok? (car x)) (formals-ok? (cdr x))))
 					(else (not (memq x form-names)))))
-			(and (clean? x names)
+			(and (clean? x (append fs syntax-names) fs)
 				(if (and (pair? x) (memq (car x) '(define define-values)) (pair? (cdr x)))
 					(formals-ok? (cadr x))
-					(clean? x form-names))))
+					(clean? x form-names '()))))
 
 		(define (unit-definition? x)
 			(and (list? x) (= (length x) 3) (eq? (car x) 'define) (eq? (cadr x) 'F) (form? (caddr x) 'unit) (string? (cadr (caddr x)))))
 
-		# form x of a library whose F is defined, a theorem without its proof, or #false
-		(define (form-skeleton x names)
+		# form x of a library whose F is defined, a theorem without its proof, or #false. Nobody sees what
+		# a proof makes of its own unit's F, and proof terms have variables called F: quoted there, F stays
+		(define (form-skeleton x imported)
+			(define fs (cons 'F imported))
 			(cond
-				((not (and (list? x) (pair? x) (pair? (cdr x)) (eq? (cadr x) 'F))) (and (other-form? x names) x))
+				((not (and (list? x) (pair? x) (pair? (cdr x)) (eq? (cadr x) 'F))) (and (other-form? x fs) x))
 				((eq? (car x) 'import-unit)
 					(and (= (length x) 3) (symbol? (caddr x)) (not (eq? (caddr x) 'F)) x))
 				(else
-					(let ((code (form-code x)))
-						(and code (all (λ (c) (clean? c names)) code)
-							(if (eq? (car x) 'theorem) (take x (- (length x) 1)) x))))))
+					(lets ((code (form-code x)) (names (append fs syntax-names)) (ok? (λ (c) (clean? c names fs))))
+						(cond
+							((not code) #f)
+							((eq? (car x) 'theorem)
+								(let ((k (- (length x) 1))) (and (ok? (car code)) (clean? (cadr code) names imported) (take x k))))
+							(else (and (all ok? code) x)))))))
 
-		(define (body-skeleton forms names)
+		(define (body-skeleton forms imported)
 			(let loop ((xs forms) (unit? #f) (out '()))
 				(if (null? xs)
 					(and unit? (reverse out))
 					(lets ((x (car xs)) (start? (and (not unit?) (unit-definition? x)))
-							(s (cond (start? x) (unit? (form-skeleton x names)) (else (and (other-form? x names) x)))))
+							(s (cond (start? x) (unit? (form-skeleton x imported)) (else (and (other-form? x (cons 'F imported)) x)))))
 						(and s (loop (cdr xs) (or unit? start?) (cons s out)))))))
 
 		# the skeleton of the library that is forms, a file's, or #false; imported are the names its
 		# import sets give the F of other libraries
 		(define (unit-skeleton forms imported)
-			(define names (cons 'F (append imported syntax-names)))
 			(define (term-ok? t)
 				(and (list? t) (pair? t)
 					(case (car t)
@@ -136,6 +176,6 @@
 				(not (memq 'F imported))
 				(let ((terms (cddr (car forms))))
 					(and (all term-ok? terms)
-						(let ((body (body-skeleton (foldr append '() (map cdr (filter (λ (t) (eq? (car t) 'begin)) terms))) names)))
+						(let ((body (body-skeleton (foldr append '() (map cdr (filter (λ (t) (eq? (car t) 'begin)) terms))) imported)))
 							(and body
 								(list (cadr (car forms)) (map (λ (t) (if (eq? (car t) 'begin) (length t) t)) terms) body)))))))))
