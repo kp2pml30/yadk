@@ -10,7 +10,8 @@ printf '(define-library (mm0-join) (import (owl toplevel)) (export witness) (beg
 	printf '(import (only (mm0-join) witness))\n'
 	sed 's|out/demo/unnamed.mm0|out/model.mm0|' ya-elab/unnamed-hyp.scm
 } >"$d/main.scm"
-for mode in direct ours mm0-rs; do (cd "$d" && YA_MMB=$mode "$prove" main.scm out/model.mm0); done
+# TL is a label of the gates, and nothing to ya-prove
+for mode in direct ours mm0-rs; do (cd "$d" && TL=mine YA_MMB=$mode "$prove" main.scm out/model.mm0); done
 status=0
 YA_MMB=mmu "$prove" "$d/main.scm" "$d/out/model.mm0" >"$d/mode.log" 2>&1 || status=$?
 [[ $status == 2 && $(<"$d/mode.log") == 'YA_MMB is direct, ours or mm0-rs, not mmu' ]] || { cat "$d/mode.log" >&2; exit 1; }

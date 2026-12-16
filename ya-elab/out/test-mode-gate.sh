@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
-lisp=$LISP rs=("$MM0_RS") c=$MM0_C
+lisp=$LISP rs=(timeout 1200 taskset -c 0 "$MM0_RS") c=$MM0_C
 proof=ya-elab/unnamed-hyp.scm model=ya-elab/out/demo/unnamed.mm0
 sed 's/(a -> a) -> b/(b -> b) -> a/' $model >"$s/wrong.mm0"
 
@@ -26,6 +26,8 @@ returns() {
 "$lisp" $proof check --out "$s/reference.mmu" >/dev/null
 "${rs[@]}" compile -q -s "$s/reference.mmu" "$s/reference.mmb"
 for YA_MMB in direct ours mm0-rs; do
+	# a label in the environment is not a call's
+	export TL=mine
 	source ya-elab/proof-gate.sh
 	run=$s/$YA_MMB
 	"$lisp" $proof check --out "$run.$out_format" >/dev/null

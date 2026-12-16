@@ -1,5 +1,5 @@
 # Common functions of the proof gates and ya-prove; leave task selection to the corpus gate. The
-# functions on proofs read lisp (ya-elab), rs (mm0-rs, an array) and c (mm0-c)
+# functions on proofs read lisp (ya-elab), rs (mm0-rs, an array), c (mm0-c) and a caller's TL
 
 proof_options() {
 	local arg
@@ -12,6 +12,9 @@ proof_options() {
 		esac
 	done
 }
+
+# a label is a caller's, for 1 command, not the environment's
+unset TL
 
 # YA_MMB, how the MMB mm0-c judges is made: direct (the default), written by ya-elab from the proofs
 # in memory; ours, from ya-elab's MMU by mmu-mmb.scm; mm0-rs, from that MMU by `mm0-rs compile`
