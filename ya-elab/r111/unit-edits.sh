@@ -7,6 +7,8 @@
 # - the MMB is that of a run with no cache, as are the errors where a declaration fails
 # Then runs on 1 cache in turn: edits made and taken back, options, and code that makes entries
 # broken and repaired
+# Last the same edits on a tree with proofs in steps and tactics (core/steps.scm): a, its tactics' unit
+# k with a helper library n, l on both, o on l
 #   ya-elab/r111/unit-edits.sh LISP DIR
 set -euo pipefail
 lisp=$(realpath "$1")
@@ -109,11 +111,11 @@ missed() { awk '$1 == "cache-unit" && $4 == "miss" { print $2 }' "$1" | sort | t
 # the errors in LOG
 errors() { grep 'error\[' "$1" || :; }
 
-# fill TREE: $s/TREE is the base of the edits to come, its cache filled
+# fill TREE [UNITS]: $s/TREE, of UNITS, is the base of the edits to come, its cache filled
 fill() {
 	base=$s/$1
 	check "$base" fill --cache "$base/cache" --cache-trace
-	[[ $code == 0 && $(missed "$base/fill.log") == abcdr ]] || fail "$1: not all made on no cache" "$(<"$base/fill.log")"
+	[[ $code == 0 && $(missed "$base/fill.log") == "${2:-abcdr}" ]] || fail "$1: not all made on no cache" "$(<"$base/fill.log")"
 	check "$base" warm --cache "$base/cache" --cache-trace
 	[[ $code == 0 && -z $(missed "$base/warm.log") ]] || fail "$1: not all from its cache" "$(<"$base/warm.log")"
 	cmp "$base/fill.mmb" "$base/warm.mmb" || fail "$1: another MMB on its cache"
@@ -200,11 +202,11 @@ edited visible bc
 echo 'unit edits: a comment or a proof makes its unit again; a statement, definition, notation, option, generator, function, value, helper library, what one imports, order, import or visibility its importers too'
 
 # what makes results is in every key, the program around it in none
-for f in core/main core/model core/cache core/source core/imports out/link; do
+for f in core/main core/model core/cache core/source core/imports core/place out/link; do
 	edit "${f#*/}" "$f.scm" '$a # a comment'
 	edited "${f#*/}" ''
 done
-for f in core/file core/conv core/elab core/job core/entry out/mmb mm0/parse; do
+for f in core/file core/conv core/elab core/steps core/job core/entry out/mmb mm0/parse; do
 	edit "${f#*/}" "$f.scm" '$a # a comment'
 	edited "${f#*/}" abcdr
 done
@@ -322,3 +324,87 @@ repaired() {
 repaired model core/model.scm 's/(let ((decls (flat-decls loaded cache)))/(let ((decls (reverse (cdr (reverse (flat-decls loaded cache))))))/' ''
 repaired job core/job.scm "s/(jrun (fold /(jrun (fold (λ (run _) (put run 'param \"p\")) (fold /; s/empty result-options))/empty result-options) '(0)))/" abcdr
 echo 'unit edits: entries of a broken load of the .mm0, or of broken jobs, are not those of the repaired code'
+
+# proofs in steps, and tactics. The steps F and a:F are names in data: they show nothing of those
+base=$s/tree
+mkdir -p "$s/steps/t" && cp -r "$base"/{core,mm0,out} "$s/steps/" && cp "$base/t/a.scm" "$s/steps/t/"
+sed '/^def tw/,$d' "$base/model.mm0" >"$s/steps/model.mm0"
+cat >"$s/steps/t/n.scm" <<'SCM'
+(define-library (t n) (import (owl toplevel)) (export find-stated) (begin
+	(define (find-stated goal ctx) (find (λ (h) (equal? (cadr h) goal)) (get ctx 'hyps #f)))))
+SCM
+cat >"$s/steps/t/k.scm" <<'SCM'
+(define-library (t k) (import (owl toplevel) (core file) (prefix (t a) a:) (only (t n) find-stated)) (export F) (begin
+	(define F (unit "k"))
+	(import-unit F a:F)
+	(tactic F assumption (λ (goal ctx args cert)
+		(let ((h (find-stated goal ctx))) (values (and h (car h)) #f))))
+	(tactic F listed (λ (goal ctx args cert)
+		(values (or cert 'h) (or cert 'h))))
+	(theorem F id ((a wff) (h #"a")) #"a" '(mp (mp ax1 h) h))))
+SCM
+cat >"$s/steps/t/l.scm" <<'SCM'
+(define-library (t l) (import (owl toplevel) (core file) (prefix (t a) a:) (prefix (t k) k:)) (export F) (begin
+	(define F (unit "l"))
+	(import-unit F a:F)
+	(import-unit F k:F)
+	(tactic F weaken (λ (goal ctx args cert) (values (list 'wk (car args)) #f)))
+	(theorem F double ((a b wff) (h #"a")) #"b -> b -> a"
+		(proof
+			(F #"b -> a" (by weaken h))
+			(a:F #"a" (by listed :cert h))
+			(h2 #"b -> a" (by assumption))
+			(by weaken h2)))))
+SCM
+cat >"$s/steps/t/o.scm" <<'SCM'
+(define-library (t o) (import (owl toplevel) (core file) (prefix (t l) l:)) (export F) (begin
+	(define F (unit "o"))
+	(import-unit F l:F)
+	(theorem F uses ((a b wff) (h #"a")) #"b -> b -> a" (proof (h2 #"b -> b -> a" (double h)) (by assumption)))))
+SCM
+printf '(import (core file) (core main) (prefix (t o) o:))\n(define P (proof-file "model.mm0"))\n(import-unit P o:F)\n(define main (proof-main P))\n' >"$s/steps/top.scm"
+fill steps aklo
+edit step-term t/l.scm 's/(F #"b -> a" (by weaken h))/(F #"b -> a" (mp ax1 (id h)))/'
+edited step-term l
+edit step-type t/l.scm 's/(a:F #"a" (by listed :cert h))/(a:F #"a -> a" (wk h))/'
+edited step-type l
+edit step-last t/l.scm 's/(by weaken h2)/(wk h2)/'
+edited step-last l
+edit certificate t/l.scm 's/:cert h)/:cert (id h))/'
+edited certificate l
+edit nested t/l.scm '/(proof$/,$d'
+printf "\t\t'(wk (wk h)))))\n" >>"$s/nested/t/l.scm"
+edited nested l
+edit tactic t/l.scm "s/(list 'wk (car args))/(list 'mp 'ax1 (car args))/"
+edited tactic lo
+edit tactic-import t/k.scm "s/(values (or cert 'h) (or cert 'h))/(let ((c (or cert 'h))) (values c c))/"
+edited tactic-import klo
+edit tactic-library t/n.scm "s/(define (find-stated goal ctx) .*/(define (find-stated goal ctx) (find (λ (h) (equal? goal (cadr h))) (reverse (get ctx 'hyps #f))))))/"
+edited tactic-library klo
+edit tactic-new t/k.scm "s/^\t(tactic F listed/\t(tactic F more (λ (goal ctx args cert) (values #f #f)))\n&/"
+edited tactic-new klo
+edit certificate-stale t/l.scm 's/:cert h)/:cert (wk h))/'
+edited certificate-stale l l 1
+grep -q 'error\[stale\] in double at a:F: ' "$s/certificate-stale/plain.log" || fail 'certificate-stale: another error' "$(<"$s/certificate-stale/plain.log")"
+edit certificate-missing t/l.scm 's/ :cert h)/)/'
+edited certificate-missing l l 1
+grep -q 'error\[uncertified\] in double at a:F: ' "$s/certificate-missing/plain.log" || fail 'certificate-missing: another error' "$(<"$s/certificate-missing/plain.log")"
+edit tactic-broken t/k.scm 's/(values (and h (car h)) #f)/(values #f "broken")/'
+edited tactic-broken klo lo 1
+echo 'unit edits: a step, its type or a certificate makes its unit again, a tactic, what its code uses or a new one its importers too; a stale or missing certificate is reported on every run'
+
+# a tactic that takes its F, or an imported one, as a value: the proofs are part of what importers see
+n=0
+while IFS= read -r form; do
+	n=$((n + 1))
+	base=$s/steps
+	edit "tactic-shows-$n" t/l.scm "s|^\\t(tactic F weaken|\\t$form\\n&|"
+	fill "tactic-shows-$n" aklo
+	edit "tactic-shown-$n" t/l.scm 's/(by weaken h2)/(wk h2)/'
+	edited "tactic-shown-$n" lo
+done <<'FORMS'
+(tactic F leak (λ (goal ctx args cert) (values #f (and (get F 'decls \#f) \#f))))
+(tactic F leak (λ (goal ctx args cert) (values #f (and (get a:F 'decls \#f) \#f))))
+(tactic F leak (let ((quote (λ (f) (get f 'decls \#f)))) (and 'F (λ (goal ctx args cert) (values \#f \#f)))))
+FORMS
+echo "unit edits: $n ways for a tactic's code to take an F make its unit's proofs part of what importers see"
