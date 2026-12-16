@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.2 fe runKit) F) R3.1.2/fe/runKit:)
 		(only (R3.1.1 stage R2.3.2b yair sumDen) mp2 mp3 nS nth pS pth)
-		(prefix (only (R3.1.1 fe walk) whnf set-proof) walk:)
+		(prefix (only (R3.1.1 fe walk) whnf set-proof unknown?) walk:)
 		(only (R3.1.2 fe runKit) fer-exps fer-mkpool)
 		(only (R3.2.2 stage R2.3.2b yair irSem) sem-numne)
 		(only (R3.2.2 stage R2.3.2b yair sumValid) sv-deref))
