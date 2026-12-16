@@ -29,4 +29,8 @@
 		(theorem F unequal ((a b wff)) #"a <-> b"
 			(proof (by simplify)))
 		(theorem F bad_local ((a wff)) #"a <-> a"
-			(proof (by simplify nope)))))
+			(proof (by simplify nope)))
+		(theorem F collision ((a b set) (anidm #"a =s b")) #"a =s b"
+			(proof (by simplify anidm)))
+		(theorem F refl_collision ((a wff) (Lbiid #"a")) #"a <-> a"
+			(proof (by simplify)))))

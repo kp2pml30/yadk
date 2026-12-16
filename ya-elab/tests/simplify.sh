@@ -68,6 +68,8 @@ error tactic missing 'missing congruence'
 error stale missing_cert 'missing congruence'
 error tactic unequal 'unequal normal forms'
 error tactic bad_local 'unknown local rewrite'
+error tactic collision 'shadow'
+error tactic refl_collision 'shadow'
 
 # Discovery takes three steps on the left and one on the right. A budget of three, shared by
 # both sides, must reject the very same proof that reported a certificate with a budget of four.
@@ -80,13 +82,14 @@ sed '/^[[:space:]]*(theorem F /,$d' "$fixtures/consumer.scm" >"$tree/t/consumer.
 printf '))\n' >>"$tree/t/consumer.scm"
 sed '/^[[:space:]]*(theorem F /,$d' "$fixtures/setup.scm" >"$s/unused.scm"
 printf '))\n' >>"$s/unused.scm"
-for rule in does_not_exist noteqi df_tru; do
+for rule in does_not_exist noteqi notnot df_tru; do
 	sed "s/anidm oridm (rev notnot)/$rule/" "$s/unused.scm" >"$tree/t/setup.scm"
 	reject invalid
 	case $rule in
 	does_not_exist) error syntax generate 'unknown rewrite theorem' ;;
 	noteqi) error syntax generate 'rewrite theorem has premises' ;;
-	*) error syntax generate 'rewrite binder is not determined by the left side' ;;
+	notnot) error syntax generate 'rewrite theorem has a bare variable on the left side' ;;
+	df_tru) error syntax generate 'rewrite binder is not determined by the left side' ;;
 	esac
 done
 # oreqi is a real congruence for disjunction, but does not justify lifting through wn.
