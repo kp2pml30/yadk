@@ -9,10 +9,22 @@ def r34b_must (Y: class) (p r bit .y .n .tr .j .w .q .s .m .w2 .o: set): wff =
 --| A state at the Linux `exit` call has no successor
 theorem r34b_exitHalts (q s m t w bit: set) {w2 o: set}: $ a64_cfg q s m t w -> x_exitStep m q s bit ->
   ~ E. w2 E. o (zOp w w2 o /\ o e. a64_step) $;
---| Non-vacuity of `r34b_must`: some silent run makes the `exit` call
+--| `r34b_must` implies that some silent run makes the `exit` call
 theorem r34b_mustRun (Y: class) (p r bit: set): $ r34b_must Y p r bit -> bkB_nativeExit Y p r bit $;
 --| `r34b_must` fixes the status
 theorem r34b_mustBit (Y: class) (p r b1 b2: set): $ r34b_must Y p r b1 -> r34b_must Y p r b2 -> b1 = b2 $;
+--| `r34b_must` binds every completed run, not some run alone: it is silent and has that status
+theorem r34b_mustEvery (Y: class) (p r bit b2: set) {tr: set}: $ r34b_must Y p r bit -> a64_run Y p r tr b2 ->
+  zEmpty tr /\ bit = b2 $;
+--| `r34b_must` bounds every run by 1 number of steps, whatever its trace, and before that step no run is stuck
+theorem r34b_mustBound (Y: class) (p r bit: set) {n tr j w w2 o: set}: $ r34b_must Y p r bit ->
+  E. n (pNat n /\ A. tr A. j A. w (a64_reach Y p r tr j w -> ~ paLT n j /\
+    (paLT j n -> E. w2 E. o (zOp w w2 o /\ o e. a64_step)))) $;
+--| For an accepted invocation within the static capacity, WASM returns (bit 0) or traps (bit 1) exactly when every run of
+--| the emitted image from a loaded start is bound to the `exit` call with that status
+theorem r34b_mustIff (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->
+  a64_start (r34b_y M Args B K) p -> x_state (r34b_y M Args B K) p r ->
+  (r34b_srcExit M B Args bit <-> r34b_must (r34b_y M Args B K) p r bit) $;
 --| No new loop: for an accepted invocation within the static capacity, when WASM returns (bit 0) or traps (bit 1), every
 --| run of the emitted image from a loaded start is silent and makes the Linux `exit` call with that status
 theorem r34b_noNewLoop (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->
