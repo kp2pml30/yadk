@@ -29,4 +29,4 @@ code=0
 (cd "$s/tree" && "$lisp" bad.scm check) >"$s/bad.out" 2>&1 || code=$?
 [[ $code == 1 ]] || fail "bad.scm: exit $code" "$(<"$s/bad.out")"
 diff "$t/bad.expect" "$s/bad.out" >&2 || fail "the report differs from $t/bad.expect"
-echo 'dummies: names and order as in explicit terms, the same MMB on both stores, accepted by mm0-c; 10 errors as pinned'
+echo 'dummies: names and order as in explicit terms, the same MMB on both stores, accepted by mm0-c; 15 errors as pinned'

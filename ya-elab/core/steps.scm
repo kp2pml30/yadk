@@ -27,10 +27,6 @@
 	(begin
 		# --By
 
-		# whether refine terms have a meaning for symbol x that no step can take
-		(define (reserved? x)
-			(or (memq x '(by ! !! @ _ ? quote)) (meta-symbol? x) (eq? (string-ref (symbol->string x) 0) #\:)))
-
 		(define (data? x) (or (symbol? x) (string? x) (integer? x) (boolean? x) (and (list? x) (all data? x))))
 
 		# x is data that reads back from its text, so that a source can have it
@@ -73,7 +69,7 @@
 								s2)))
 					((> left 0) (wrong 'tactic (msg "leaves " left " goal" (if (= left 1) "" "s"))))
 					# nothing after it can solve them: they are in no goal, and their names are gone
-					((pair? (node-metas s2 (result-value r))) (wrong 'unsolved "leaves a metavariable without a value"))
+					((pair? (node-metas s2 (list (result-value r)))) (wrong 'unsolved "leaves a metavariable without a value"))
 					(found
 						(lets ((e s
 									(state-error s2 'uncertified (msg "tactic " tac " found a certificate the source does not have: run `ya-elab fix`") path
@@ -188,7 +184,7 @@
 		(define (step-problem s item d)
 			(cond
 				((not (and (list? item) (pair? item) (symbol? (car item)))) (msg "not a step, (NAME #\"T\" TERM) or (NAME TERM): " (elide 'item item)))
-				((reserved? (car item)) (msg (car item) " cannot name a step"))
+				((reserved-symbol? (car item)) (msg (car item) " cannot name a step"))
 				((meaning s (car item) d) => (λ (what) (msg (car item) " is a " what " already")))
 				((or (null? (cdr item)) (and (string? (cadr item)) (null? (cddr item)))) "the step has no term")
 				((and (pair? (cddr item)) (not (string? (cadr item)))) "the step's statement is not a formula #\"T\"")
@@ -230,7 +226,7 @@
 
 		# s after step item, the k-th of the proof of declaration d
 		(define (run-step s item k d)
-			(define name (and (pair? item) (symbol? (car item)) (not (reserved? (car item))) (car item)))
+			(define name (and (pair? item) (symbol? (car item)) (not (reserved-symbol? (car item))) (car item)))
 			# a name that clashes keeps the meaning it had
 			(define (dropped s)
 				(if (and name (not (meaning s name d))) (state-put s 'dropped (cons name (state-get s 'dropped))) s))

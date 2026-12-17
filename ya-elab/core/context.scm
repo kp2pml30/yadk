@@ -17,7 +17,7 @@
 		ctx-thm ctx-add-thm thm-args thm-hyps thm-concl thm-hyp-templates thm-concl-template
 		ctx-def ctx-add-def ctx-rank
 		build build-list unbuild unbuild-memo
-		binder-vars meta-name meta-symbol?)
+		binder-vars meta-name meta-symbol? reserved-symbol?)
 	(begin
 		(define ctx-empty
 			(list->ff
@@ -83,6 +83,10 @@
 			(and (symbol? x)
 				(let ((s (symbol->string x)))
 					(and (> (string-length s) 1) (eq? (string-ref s 0) #\?)))))
+
+		# whether refine terms have a meaning for symbol x that no variable or step can take
+		(define (reserved-symbol? x)
+			(or (memq x '(by ! !! @ _ ? quote)) (meta-symbol? x) (eq? (string-ref (symbol->string x) 0) #\:)))
 
 		# the S-expression of store term t, as unbuild, with a memo of the S-expressions of terms:
 		# (values e memo). Terms are hash-consed, so the memo holds for later terms while names and

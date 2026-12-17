@@ -15,6 +15,11 @@
 (theorem F helper ((a wff) (h #"a")) #"a" '(!! ax_inst z (ax_gen (ax_1 h))))
 (theorem F part ((a wff) (h #"a")) #"a" '(!! ax_inst z (ax_gen (ax_1 h))))
 (theorem F computed ((a wff) (h #"a")) #"a" '(!! ax_inst z (ax_gen (ax_1 h))))
+(theorem F refined ((a wff) (h #"a")) #"a" '(!! ax_inst z (ax_gen (ax_1 h))))
+(theorem F closed ((a b wff) (h #"a") (k #"b")) #"a /\ b" '(ax_an h (!! ax_inst z (ax_gen (ax_1 k)))))
+(theorem F lemma ((a wff) (h #"a")) #"a" (tac-then (have 'l "a" (refine '(!! ax_inst z (ax_gen (ax_1 h))))) (refine 'l)))
+(theorem F part_of ((a wff) (h #"a")) #"a" '(ax_mp (ax_1 h) (!! ax_inst z (ax_gen (ax_1 h)))))
+(theorem F again ((a wff) (h #"a")) #"a" '(!! ax_inst y (ax_gen (ax_1 (!! ax_inst z (ax_gen (ax_1 h)))))))
 (theorem F unfolded ((a wff) (h #"impz a") (k #"allp")) #"a" '(! ax_mp (al z _) _ h k))
 
 (define main (proof-main F))

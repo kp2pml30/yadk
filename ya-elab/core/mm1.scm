@@ -2,8 +2,8 @@
 # builtins the transpiler maps to ya-lisp names need nothing here; this is the rest:
 #   (fresh PRE)                    refine PRE, then every metavariable left is a new dummy auxN
 #   (with-dummies (NAME ...) PRE)  refine PRE, then the metavariables left are new dummies with these
-#                                  names, in the order they were made; NAMES are data as in a
-#                                  quasiquote: (with-dummies ,names PRE). Any other number is an error
+#                                  names, in the order they were made, which a wrong list's error
+#                                  shows; NAMES are data as in a quasiquote: (with-dummies ,names PRE)
 #   (mm1-with-dummies (NAME ...) M)  the same for the proof the tactic M gives
 #   (exact DUMMIES PROOF)          the proof term mm0-rs found, replay-checked only (E12.8)
 #   (frozen-proof DUMMIES PROOF)   its MMU proof as it is, not replay-checked: the MMB writer,
@@ -27,14 +27,6 @@
 		mm1-goal? mm1-goal-value-type mm1-mvar? mm1-mvar-sort mm1-copy-span mm1-set-timeout mm1-set-stack-limit)
 	(begin
 		(define (fresh pre) (tac-then (refine pre) metas-to-dummies))
-
-		(define-syntax with-dummies
-			(syntax-rules ()
-				((with-dummies names pre) (tac-then (refine pre) (name-dummies (quasiquote names))))))
-
-		(define-syntax mm1-with-dummies
-			(syntax-rules ()
-				((mm1-with-dummies names m) (tac-bind m (λ (v) (with-dummies names v))))))
 
 		(define (exact dummies proof) (list ':exact dummies proof))
 
@@ -489,6 +481,15 @@
 		# the goals as they are
 		(define (mm1-refine-value v)
 			(λ (s) (if (or (not (defined? v)) (null? (open-goals s))) (ok mm1-undef s) ((mm1-refine v) s))))
+
+		(define-syntax with-dummies
+			(syntax-rules ()
+				((with-dummies names pre) (tac-then (name-dummies (quasiquote names) (refine pre)) (tac-return mm1-undef)))))
+
+		(define-syntax mm1-with-dummies
+			(syntax-rules ()
+				((mm1-with-dummies names m)
+					(tac-then (name-dummies (quasiquote names) (tac-bind m mm1-refine-value)) (tac-return mm1-undef)))))
 
 		# a theorem's proof that runs Lisp: m, then its value refined
 		(define (mm1-proof m)

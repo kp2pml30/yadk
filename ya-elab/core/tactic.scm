@@ -228,15 +228,30 @@
 				(let ((x (string->symbol (string-append "aux" (number->string n 10)))))
 					(if (or (get (state-get s 'vars) x #f) (memq x (or (state-get s 'taken) '()))) (loop (+ n 1)) x))))
 
-		# the metavariables proof node p mentions and the store has not bound, in the order they
+		# f folded over the applications and conversions of the proofs of nodes ns, each before its parts.
+		# within: the haves whose proofs are being walked; a have reached again is a cycle extract
+		# reports
+		(define (fold-proof f acc s ns)
+			(define (node n acc within)
+				(case (car n)
+					((goal) (let ((p (get (state-get s 'assigned) (cadr n) #f))) (if p (node p acc within) acc)))
+					((app) (fold (λ (acc p) (node p acc within)) (f n acc) (cadddr n)))
+					((conv) (node (cadddr n) (f n acc) within))
+					((hyp)
+						(let ((id (get (state-get s 'haves) (cadr n) #f)))
+							(if (and id (not (memq (cadr n) within))) (node (list 'goal id) acc (cons (cadr n) within)) acc)))
+					(else acc)))
+			(fold (λ (acc n) (node n acc '())) acc ns))
+
+		# the metavariables that proof nodes ns mention and the store has not bound, in the order they
 		# were made: ((META . SORT) ...), SORT #false when not known
-		(define (node-metas s p)
+		(define (node-metas s ns)
 			(define S (state-get s 'S))
 			(define ctx (state-get s 'ctx))
 			(define env (env-of s))
 			# acc: (FOUND . SEEN), FOUND meta index → (META . SORT), SEEN the app terms walked already:
 			# store terms are shared, and what a term holds does not depend on where it is
-			(define (term t sort acc s)
+			(define (term t sort acc)
 				(lets ((t ((store-deref S) (state-get s 'st) t)) (kind x args ((store-view S) (state-get s 'st) t)) (found (car acc)))
 					(case kind
 						((meta) (if (get found x #f) acc (cons (put found x (cons t (or (get (state-get s 'msorts) t #f) sort))) (cdr acc))))
@@ -244,29 +259,18 @@
 							(if (get (cdr acc) t #f)
 								acc
 								(let ((d (env-term env (ctx-name ctx x))))
-									(fold (λ (acc bx) (term (cdr bx) (binder-sort (car bx)) acc s))
+									(fold (λ (acc bx) (term (cdr bx) (binder-sort (car bx)) acc))
 										(cons found (put (cdr acc) t #t))
 										(zip cons (term-args d) args)))))
 						(else acc))))
-			# within: the haves whose proofs are being walked; a have reached again is a cycle extract
-			# reports
-			(define (node n acc within)
-				(case (car n)
-					((goal) (let ((p (get (state-get s 'assigned) (cadr n) #f))) (if p (node p acc within) acc)))
-					((app)
-						(let ((t (ctx-thm ctx (cadr n))))
-							(fold (λ (acc p) (node p acc within))
-								(fold (λ (acc bx) (term (cdr bx) (binder-sort (car bx)) acc s)) acc (zip cons (thm-args t) (caddr n)))
-								(cadddr n))))
-					((conv) (node (cadddr n) (term (caddr n) #f (term (cadr n) #f acc s) s) within))
-					((hyp)
-						(let ((id (get (state-get s 'haves) (cadr n) #f)))
-							(if (and id (not (memq (cadr n) within))) (node (list 'goal id) acc (cons (cadr n) within)) acc)))
-					(else acc)))
-			(map cdr (sort (λ (a b) (< (car a) (car b))) (ff->list (car (node p (cons empty empty) '()))))))
+			(define (node n acc)
+				(if (eq? (car n) 'conv)
+					(term (caddr n) #f (term (cadr n) #f acc))
+					(fold (λ (acc bx) (term (cdr bx) (binder-sort (car bx)) acc)) acc (zip cons (thm-args (ctx-thm ctx (cadr n))) (caddr n)))))
+			(map cdr (sort (λ (a b) (< (car a) (car b))) (ff->list (car (fold-proof node (cons empty empty) s ns))))))
 
 		# those of the proof so far
-		(define (proof-metas s) (node-metas s (list 'goal 0)))
+		(define (proof-metas s) (node-metas s (list '(goal 0))))
 
 		# every metavariable the proof so far mentions and the store has not bound becomes a new
 		# dummy auxN of its sort, in the order they were made (MM1's fresh): ok, or fail when a sort is
@@ -282,62 +286,55 @@
 								(r st ((store-unify S) (state-get s 'st) (car (car ms)) t)))
 							(loop (cdr ms) (with-st s st)))))))
 
-		# the applications of the proof so far, as node-metas meets them
-		(define (proof-apps s)
-			(define (node n acc within)
-				(case (car n)
-					((goal) (let ((p (get (state-get s 'assigned) (cadr n) #f))) (if p (node p acc within) acc)))
-					((app) (fold (λ (acc p) (node p acc within)) (cons n acc) (cadddr n)))
-					((conv) (node (cadddr n) acc within))
-					((hyp)
-						(let ((id (get (state-get s 'haves) (cadr n) #f)))
-							(if (and id (not (memq (cadr n) within))) (node (list 'goal id) acc (cons (cadr n) within)) acc)))
-					(else acc)))
-			(reverse (node (list 'goal 0) '() '())))
-
-		# the sort of each of metavariables ms and what it is for, the first argument that it is, else the
-		# first that mentions it: "set (argument x of ax_gen), ..."
-		(define (show-metas s ms)
+		# the sort of each of metavariables ms and what it is for in the proofs of nodes ns, the first
+		# argument that it is, else the first that mentions it: "set (argument x of ax_gen), ..."
+		(define (show-metas s ns ms)
 			(define (deref t) ((store-deref (state-get s 'S)) (state-get s 'st) t))
+			(define apps (reverse (fold-proof (λ (n acc) (if (eq? (car n) 'app) (cons n acc) acc)) '() s ns)))
 			(define args
 				(foldr append '()
-					(map (λ (n) (zip (λ (b t) (cons (msg "argument " (binder-name b) " of " (cadr n) ")") t)) (thm-args (ctx-thm (state-get s 'ctx) (cadr n))) (caddr n)))
-						(proof-apps s))))
+					(map (λ (n) (zip (λ (b t) (cons (msg "argument " (binder-name b) " of " (cadr n)) t)) (thm-args (ctx-thm (state-get s 'ctx) (cadr n))) (caddr n)))
+						apps)))
+			(define (mentions-meta? m) (λ (a) (assq m (node-metas s (list (list 'conv (cdr a) (cdr a) '(term)))))))
 			(define (place m)
 				(cond
-					((find (λ (a) (eq? (deref (cdr a)) m)) args) => (λ (a) (msg " (" (car a))))
-					((find (λ (a) (assq m (node-metas s (list 'conv (cdr a) (cdr a) '(term))))) args) => (λ (a) (msg " (in " (car a))))
+					((find (λ (a) (eq? (deref (cdr a)) m)) args) => (λ (a) (msg " (" (car a) ")")))
+					((find (mentions-meta? m) args) => (λ (a) (msg " (in " (car a) ")")))
 					(else "")))
 			(fold (λ (acc m) (msg acc (if (equal? acc "") "" ", ") (or (cdr m) "unknown sort") (place (car m)))) "" ms))
 
-		# the metavariables that the proof so far mentions and the store has not bound become new
-		# dummies with these names, in the order they were made
-		(define (name-dummies names)
+		# m, then the metavariables that the proof so far and those of the goals m starts on mention and
+		# the store has not bound become new dummies with these names, in the order they were made; of
+		# metavariables unified with each other the one the store kept counts
+		(define (name-dummies names m)
+			(define (dummies? s sort) (let ((mods (env-sort (env-of s) sort))) (not (or (memq 'strict mods) (memq 'free mods)))))
+			(define (twice xs) (and (pair? xs) (if (memq (car xs) (cdr xs)) (car xs) (twice (cdr xs)))))
+			(define (name-metas s ms)
+				(fold (λ (s p)
+						(lets ((t s (new-dummy s (car p) (cddr p))) (r st ((store-unify (state-get s 'S)) (state-get s 'st) (cadr p) t)))
+							(with-st s st)))
+					s (zip cons names ms)))
 			(λ (s)
-				(define S (state-get s 'S))
-				(define ms (proof-metas s))
-				(define (dummies? sort) (let ((mods (env-sort (env-of s) sort))) (not (or (memq 'strict mods) (memq 'free mods)))))
-				(define (wrong kind . parts) (fail-at s kind (apply msg (cons "with-dummies: " parts)) #f))
-				(define taken (and (list? names) (find (λ (x) (get (state-get s 'vars) x #f)) (filter symbol? names))))
-				(cond
-					((not (and (list? names) (all symbol? names))) (wrong 'syntax "not a list of names: " names))
-					(taken (wrong 'syntax taken " is a variable in scope already"))
-					((let twice ((xs names)) (and (pair? xs) (if (memq (car xs) (cdr xs)) (car xs) (twice (cdr xs)))))
-						=> (λ (x) (wrong 'syntax x " is there twice")))
-					((not (= (length names) (length ms)))
-						(wrong 'unsolved "the names are " names ", and the metavariables left are "
-							(length ms) (if (null? ms) "" (msg ": " (show-metas s ms)))))
-					((find (λ (m) (not (cdr m))) ms)
-						=> (λ (m) (wrong 'unsolved "a metavariable is left whose sort is not known: " (show-metas s (list m)))))
-					((find (λ (m) (not (dummies? (cdr m)))) ms)
-						=> (λ (m) (wrong 'unsolved "a metavariable is left whose sort has no dummies: " (show-metas s (list m)))))
-					(else
-						(let loop ((ms ms) (names names) (s s))
-							(if (null? ms)
-								(ok #t s)
-								(lets ((t s (new-dummy s (car names) (cdr (car ms))))
-										(r st ((store-unify S) (state-get s 'st) (car (car ms)) t)))
-									(loop (cdr ms) (cdr names) (with-st s st)))))))))
+				# a proof of a have or a by is not in goal 0's yet
+				(let ((ids (map goal-id (state-get s 'goals))))
+					((tac-then m
+						(λ (s)
+							(define ns (map (λ (id) (list 'goal id)) (if (memv 0 ids) '(0) (cons 0 ids))))
+							(define ms (node-metas s ns))
+							(define (wrong kind why)
+								(fail-at s kind
+									(msg "with-dummies: " why "the names are " names ", and the metavariables left are "
+										(length ms) (if (null? ms) "" (msg ": " (show-metas s ns ms)))) #f))
+							(cond
+								((not (and (list? names) (all symbol? names))) (wrong 'syntax "not a list of names; "))
+								((find reserved-symbol? names) => (λ (x) (wrong 'syntax (msg x " has a meaning in terms; "))))
+								((find (λ (x) (get (state-get s 'vars) x #f)) names) => (λ (x) (wrong 'syntax (msg x " is a variable in scope already; "))))
+								((twice names) => (λ (x) (wrong 'syntax (msg x " is there twice; "))))
+								((not (= (length names) (length ms))) (wrong 'unsolved ""))
+								((not (all cdr ms)) (wrong 'unsolved "a sort is not known; "))
+								((find (λ (m) (not (dummies? s (cdr m)))) ms) => (λ (m) (wrong 'unsolved (msg "sort " (cdr m) " has no dummies; "))))
+								(else (ok #t (name-metas s ms))))))
+						s))))
 
 		# math string → (EXPR SORT NEW), a message, or (unknown-name . MESSAGE). As in mm0-rs, a name
 		# that is no variable, term or notation is a new dummy, NEW lists them as (NAME SORT): its sort

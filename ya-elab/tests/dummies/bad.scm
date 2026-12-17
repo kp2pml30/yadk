@@ -23,5 +23,11 @@
 	(with-dummies (x x) '(ax_an (ax_inst (ax_gen (ax_1 h))) (ax_inst (ax_gen (ax_1 k))))))
 (theorem F no_list ((a wff) (h #"a")) #"a" (with-dummies aux1 inst))
 (theorem F no_name ((a wff) (h #"a")) #"a" (with-dummies (1) inst))
+# names that terms read otherwise
+(theorem F reserved ((a wff) (h #"a")) #"a" (with-dummies (_) inst))
+(theorem F a_meta ((a wff) (h #"a")) #"a" (with-dummies (?x) inst))
+(theorem F in_have ((a wff) (h #"a")) #"a" (tac-then (have 'l "a" (with-dummies () inst)) (refine 'l)))
+(theorem F of_tactic ((a wff) (h #"a")) #"a" (mm1-proof (mm1-with-dummies (x y) (tac-return inst))))
+(theorem F open_goal ((a wff) (h #"a")) #"a" (mm1-proof (mm1-with-dummies (x) (tac-return '(ax_inst (ax_gen _))))))
 
 (define main (proof-main F))

@@ -21,6 +21,21 @@
 # the term a tactic gives; names from a variable `v`
 (define (inst%m v h) (mm1-proof (mm1-with-dummies ,v (tac-return `(ax_inst (ax_gen (ax_1 ,h)))))))
 (theorem F computed ((a wff) (h #"a")) #"a" (inst%m '(z) 'h))
+# a tactic that refines its term itself, and one whose first goal is closed
+(theorem F refined ((a wff) (h #"a")) #"a" (mm1-proof (mm1-with-dummies (z) (mm1-refine '(ax_inst (ax_gen (ax_1 h)))))))
+(theorem F closed ((a b wff) (h #"a") (k #"b")) #"a /\ b"
+	(mm1-proof
+		(tac-then (refine '(ax_an _ _))
+			(tac-bind (mm1-get-goals)
+				(λ (gs)
+					(tac-then (mm1-set-goals (car gs) (car gs) (cadr gs)) (mm1-refine 'h)
+						(mm1-with-dummies (z) (tac-return '(ax_inst (ax_gen (ax_1 k)))))))))))
+# in proofs that are no part of the theorem's yet, and after another
+(theorem F lemma ((a wff) (h #"a")) #"a" (tac-then (have 'l "a" (with-dummies (z) '(ax_inst (ax_gen (ax_1 h))))) (refine 'l)))
+(theorem F part_of ((a wff) (h #"a")) #"a"
+	(refine `(ax_mp (ax_1 h) ,(by (with-dummies (z) '(ax_inst (ax_gen (ax_1 h))))))))
+(theorem F again ((a wff) (h #"a")) #"a"
+	(tac-then (with-dummies (y) '(ax_inst (ax_gen (ax_1 _)))) (with-dummies (z) '(ax_inst (ax_gen (ax_1 h))))))
 # the dummy of a definition
 (theorem F unfolded ((a wff) (h #"impz a") (k #"allp")) #"a" (with-dummies (z) '(ax_mp h k)))
 
