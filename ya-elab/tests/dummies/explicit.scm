@@ -14,6 +14,7 @@
 	'(ax_an (!! ax_inst aux1 (ax_gen (ax_1 h))) (!! ax_inst aux2 (ax_gen (ax_1 k)))))
 (theorem F helper ((a wff) (h #"a")) #"a" '(!! ax_inst z (ax_gen (ax_1 h))))
 (theorem F part ((a wff) (h #"a")) #"a" '(!! ax_inst z (ax_gen (ax_1 h))))
+(theorem F computed ((a wff) (h #"a")) #"a" '(!! ax_inst z (ax_gen (ax_1 h))))
 (theorem F unfolded ((a wff) (h #"impz a") (k #"allp")) #"a" '(! ax_mp (al z _) _ h k))
 
 (define main (proof-main F))

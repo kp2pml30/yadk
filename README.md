@@ -100,7 +100,7 @@ Each certificate entry names the side, the one-based argument path (`()` is the 
 A refine term may need bound variables that the statement does not have. Name them in the source
 
 - An argument of a lemma written in the term: give it there. `(!! LEMMA x ...)` takes the bound arguments first, `(! LEMMA x ...)` all term arguments, `_` for one to be found. A name that is no variable is a new dummy
-- A dummy that no argument stands for, as when unification unfolds a definition, or a term that a procedure makes: `(with-dummies (aux1 aux2) TERM)`, from `(core mm1)`. It refines `TERM`, then the metavariables left become dummies with these names, in the order they were made. The list is data as in a quasiquote, so a procedure can take the names as a parameter: `(with-dummies ,names TERM)`
+- A dummy that no argument stands for, as when unification unfolds a definition, or a term that a procedure makes: `(with-dummies (aux1 aux2) TERM)`, from `(core mm1)`. It refines `TERM`, then the metavariables left become dummies with these names, in the order they were made. The list is data as in a quasiquote, so a procedure can take the names as a parameter: `(with-dummies ,names TERM)`. For a term that a tactic gives: `(mm1-proof (mm1-with-dummies (aux1 aux2) TACTIC))`
 
 ```scheme
 (theorem F unfolded ((a wff) (h #"impz a") (k #"allp")) #"a"
