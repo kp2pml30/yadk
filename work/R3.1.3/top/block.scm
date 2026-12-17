@@ -45,7 +45,7 @@
 							(mpbird (Lsyl tm_nthCongL an3lr) anr)))
 					(exp @ sylc absurd (Lsyl (Lsyl tm_notMem (bkS_Tsyl3 (!! tm_sigVal n y) an4l anlr anr)) anl) anr))))
 		# Fewer nodes than `bk_fs` on the spine and in every group
-		(def F local tm_small ((L J class) (dummy m set)) wff
+		(def F tm_small ((L J class) (dummy m set)) wff
 			#"paLT (bk_n L J) bk_fs /\ A. m (word_below (ms (bk_n L J)) m -> paLT (bk_gl L J m) bk_fs)")
 		(theorem F tm_gokKind ((L D J M class))
 			#"tm_gok L D J M -> (bk_isOp (bk_node L J M mz) \/ bk_isEff (bk_node L J M mz)) \/ bk_isBr (bk_node L J M mz)"
