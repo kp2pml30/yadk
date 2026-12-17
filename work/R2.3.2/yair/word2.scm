@@ -25,7 +25,7 @@
 		(def F word_addZero ((V N class) (dummy a z set)) wff
 			#"A. a A. z (wW V N a -> wNum V N cz z -> wAdd V N a z a)")
 		(theorem F wAddCong3 ((a i q q2 set) (V N class)) #"q =s q2 -> (wAdd V N a i q <-> wAdd V N a i q2)"
-			(fresh '(!! exeqd s @ aneq1d opCongB)))
+			(with-dummies (aux1) '(!! exeqd s @ aneq1d opCongB)))
 		(def F c16 () class #"cS (cS (cS (cS (cS (cS (cS (cS c8)))))))")
 		# A low and high octet assemble to a word, independent of any source of those octets
 		(def F word_packPair16 ((V N class) (dummy hi lo u x z set)) wff
@@ -33,8 +33,8 @@
 		(def F word_indices2 ((V N class) (dummy i k u z set)) wff
 			#"A. z A. u A. k (wNum V N cz z -> wNum V N c1 u -> wNum V N c2 k -> wLt V N z k /\ wLt V N u k /\ A. i (wLt V N i k -> i =s z \/ i =s u))")
 		(theorem F wByteCong2 ((V W class) (x i j b set)) #"i =s j -> (wByte V W x i b <-> wByte V W x j b)"
-			(fresh '(!! exeqd s @ aneq1d opCongA)))
+			(with-dummies (aux1) '(!! exeqd s @ aneq1d opCongA)))
 		(theorem F wAddCong2 ((V N class) (a i j q set)) #"i =s j -> (wAdd V N a i q <-> wAdd V N a j q)"
-			(fresh '(!! exeqd s @ aneq1d opCongA)))
+			(with-dummies (aux1) '(!! exeqd s @ aneq1d opCongA)))
 		(def F word_spanOne ((V N class) (dummy a d k q set)) wff
 			#"A. k A. q A. a A. d (wNum V N c1 k -> wSub V N q a d -> wLt V N d k -> q =s a)")))

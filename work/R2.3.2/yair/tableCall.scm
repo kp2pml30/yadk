@@ -17,9 +17,9 @@
 			#"table_get V c64 T o s h i ret (sumArm1 o ret acc s)")
 		(theorem F pub table_callTotal ((bound o set) (V T class) (s h i acc set))
 			#"E. o table_call V T o s h i acc"
-			(fresh '(progress_res @ progress_mk0 @ progress_mk @ progress_mk progress_jump)))
+			'(!! progress_res _ aux3 @ progress_mk0 @ ! progress_mk _ aux2 _ aux1 _ @ !! progress_mk _ aux4 progress_jump))
 		(theorem F table_cellCongX ((s h i x u set)) #"x =s u -> (table_cell s h i x <-> table_cell s h i u)"
-			(fresh '(!! exeqd t @ aneq2d state_atCongM)))
+			'(!! exeqd t @ aneq2d state_atCongM))
 		(theorem F table_callPresent ((bound x set) (s h i ret set))
 			#"table_cell s h i ret -> E. x (table_cell s h i x /\ x ec. yAt1 ret)"
 			'(!! put x @ exp @ iand (mpbird (Lsyl table_cellCongX anl) anr) (Lsyl (bi2i at1Mem) anl)))
@@ -28,19 +28,16 @@
 			((V Ct class) (heap asum aret h i set) (bound s acc o set) (hl #"sumLaws V")
 				(hne #"~ asum =s aret"))
 			#"wW V c64 i /\ wW V c64 acc /\ table_cell s h i aret -> table_call V (yAt1 aret) o s h i acc -> yGood (sumPc V heap asum aret) (sumD asum aret) Ct o"
-			(fresh
-				'(wpRes anll (Lsyl table_callPresent anr) @ exp @ Lsyl arm1Good @ iand
-					(mpbird (Lsyl codeCong @ Lsyl (bi1i at1Mem) anrr) (La1i (sumRetCode hl hne)))
-					(Lsyl anlr anl))))
+			'(!! wpRes aux1 anll (Lsyl table_callPresent anr) @ exp @ Lsyl arm1Good @ iand
+				(mpbird (Lsyl codeCong @ Lsyl (bi1i at1Mem) anrr) (La1i (sumRetCode hl hne)))
+				(Lsyl anlr anl)))
 		(theorem F pub table_callInhabited ((bound s set) (h i ret set)) #"E. s table_cell s h i ret"
-			(fresh
-				'(!! eex t
-					(mpi (!! table_graphExists b) @ Lcom12 @ !! eex b @ Lcom12 @ exp @ mpi
-						(!! orderedPairExists s) @ !! eximd s @ exp @ Lsyl (!! table_cellIntro t) @ iand
-						(sylc table_bankFrom anr anlr) anll) (!! table_graphExists t))))
+			'(!! eex t
+				(mpi (!! table_graphExists b) @ Lcom12 @ !! eex b @ Lcom12 @ exp @ mpi
+					(! orderedPairExists aux1 _ s) @ !! eximd s @ exp @ Lsyl (!! table_cellIntro t) @ iand
+					(sylc table_bankFrom anr anlr) anll) (!! table_graphExists t)))
 		(theorem F pub table_callJumps ((bound o c set) (V class) (s h i acc ret set))
 			#"wW V c64 i /\ table_cell s h i ret -> E. o (table_call V (yAt1 ret) o s h i acc /\ E. c yJc o c)"
-			(fresh
-				'(mpi table_callTotal @ !! eximd o @ exp @ iand anr @ Lmpd anr @ Lsyl
-					(wpRes anl (Lsyl table_callPresent anr) @ a1d @ wpMk0 @ a1d @ wpMk @ a1d @ wpMk @ La1i @
-						La1i @ !! eximi c anr) anl)))))
+			'(mpi table_callTotal @ !! eximd o @ exp @ iand anr @ Lmpd anr @ Lsyl
+				(!! wpRes aux1 anl (Lsyl table_callPresent anr) @ a1d @ !! wpMk0 aux2 @ a1d @ !! wpMk aux4 @ a1d @ !! wpMk aux3 @ La1i @
+					La1i @ !! eximi c anr) anl))))

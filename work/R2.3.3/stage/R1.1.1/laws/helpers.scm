@@ -16,10 +16,9 @@
 			((bound x set) (V N L M class) (n #"pNat L") (b #"paLT L M")
 				(hn #"wNum V N L x <-> word_below M x /\ x = L") (hw #"wW V N x <-> word_below M x"))
 			#"wLawNum V N L"
-			(fresh
-				'(iani
-					(!! eximi x (sylibr hn @ iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i b))) anr) n)
-					(!! ax_gen x @ sylibr hw @ sylbi hn anl))))
+			'(iani
+				(!! eximi x (sylibr hn @ iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i b))) anr) n)
+				(!! ax_gen x @ sylibr hw @ sylbi hn anl)))
 		(theorem F word_widenBound ((a set)) #"word_below word_mod8 a -> word_below word_mod64 a"
 			'(iand anl (Lmpd (La1i word_bound256w64) @ sylc ordTrans (word_belowNat Lid) anr)))
 		(theorem F word_nonzeroD ((G wff) (n z set) (ne #"G -> ~ n =s z") (ze #"G -> z = mz"))

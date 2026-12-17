@@ -9,7 +9,7 @@
 		(define F (unit "R2.5.1/quote/env"))
 		(import-unit F R2.5.1/quote/denote:F)
 		(theorem F quote_letAt ((G B class) (b set)) #"b ec. quote_let G B <-> b ec. G \/ b = B"
-			(fresh '(clabE @ bitrd (oreq1d clCong) (oreq2d @ Lsyl Teqeq1 @ bi2i mSetEq))))
+			'(!! clabE aux1 @ bitrd (oreq1d clCong) (oreq2d @ Lsyl Teqeq1 @ bi2i mSetEq)))
 		(theorem F quote_noLetsAt ((b set)) #"~ b ec. quote_noLets"
 			'(mtbir mEmptyBit (notnot1 tru)))
 		(theorem F quote_typedCong ((T U V W class))
@@ -23,26 +23,25 @@
 			#"quote_fresh G I -> b ec. G -> ~ b = quote_pair I y"
 			'(Lsyl (!! eal y) @ !! eal b))
 		(theorem F quote_freshNone ((I class)) #"quote_fresh quote_noLets I"
-			(fresh '(!! ax_gen b @ !! ax_gen y @ absurd quote_noLetsAt)))
+			'(!! ax_gen b @ !! ax_gen y @ absurd quote_noLetsAt))
 		# Adding a binding named `J` keeps a name `I` other than `J` fresh
 		(theorem F quote_freshAdd ((G I J Y class))
 			#"quote_fresh G I -> quote_isSet I -> quote_isSet J -> quote_isSet Y -> ~ J = I -> quote_fresh (quote_let G (quote_pair J Y)) I"
-			(fresh
-				'(exp @ exp @ exp @ exp @ !! iald b @ !! iald y @ exp @ Lmpd (Lsyl (bi1i quote_letAt) anr) @
-					eord (Lsyl quote_freshGet @ Lsyl an4l anl)
-					(exp @ mtd (Lsyl anr @ Lsyl anl anl) @ exp @ Lsyl anl @ Lmpd
-						(mEqTrd (Lsyl Teqcom @ Lsyl anr anl) anr) @ Lmpd (La1i @ ! quote_setIsSet y) @ Lmpd
-						(Lsyl an3lr @ Lsyl anl @ Lsyl anl anl) @ Lmpd (Lsyl anlr @ Lsyl anl @ Lsyl anl anl) @
-						Lsyl quote_pairInjC (Lsyl anllr @ Lsyl anl @ Lsyl anl anl)))))
+			'(exp @ exp @ exp @ exp @ !! iald b @ !! iald y @ exp @ Lmpd (Lsyl (bi1i quote_letAt) anr) @
+				eord (Lsyl quote_freshGet @ Lsyl an4l anl)
+				(exp @ mtd (Lsyl anr @ Lsyl anl anl) @ exp @ Lsyl anl @ Lmpd
+					(mEqTrd (Lsyl Teqcom @ Lsyl anr anl) anr) @ Lmpd (La1i @ ! quote_setIsSet y) @ Lmpd
+					(Lsyl an3lr @ Lsyl anl @ Lsyl anl anl) @ Lmpd (Lsyl anlr @ Lsyl anl @ Lsyl anl anl) @
+					Lsyl quote_pairInjC (Lsyl anllr @ Lsyl anl @ Lsyl anl anl))))
 		(theorem F quote_letsNone () #"quote_letsOk quote_noLets"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(iani (!! ax_gen b @ absurd quote_noLetsAt)
 					(!! ax_gen b @ !! ax_gen c @ !! ax_gen i @ !! ax_gen y @ !! ax_gen z @ absurd
 						quote_noLetsAt))))
 		# A fresh, typed `let` keeps the bindings valid
 		(theorem F quote_letsAdd ((G I T V class))
 			#"quote_letsOk G -> quote_fresh G I -> quote_isSet I -> quote_isSet T -> quote_isSet V -> quote_typed T V -> quote_letsOk (quote_let G (quote_bind I T V))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(let*
 					((c5 '(Lsyl anl (Lsyl anl (Lsyl anl (Lsyl anl anl)))))
 						(bB5 '(Lsyl anr (Lsyl anl (Lsyl anl anl)))) (cD '(Lsyl an4l anl))
@@ -59,15 +58,15 @@
 		(theorem F quote_zeroNeOne () #"~ mz = Tb1 mz"
 			'(lit_lessNe pZeroNat quote_lt0w1))
 		(theorem F quote_inCong ((A B C class)) #"A = B -> (A e. C <-> B e. C)"
-			(fresh '(!! exeqd x @ aneq1d Teqeq2)))
+			'(!! exeqd x @ aneq1d Teqeq2))
 		(theorem F quote_letIn ((G B class)) #"quote_isSet B -> B e. quote_let G B"
-			(fresh '(eximi @ iand Lid @ Lsyl (bi2i quote_letAt) orr)))
+			'(!! eximi aux1 @ iand Lid @ Lsyl (bi2i quote_letAt) orr))
 		(theorem F quote_letUp ((G B A class)) #"A e. G -> A e. quote_let G B"
-			(fresh '(eximi @ iand anl @ Lsyl (bi2i quote_letAt) @ Lsyl orl anr)))
+			'(!! eximi aux1 @ iand anl @ Lsyl (bi2i quote_letAt) @ Lsyl orl anr))
 		# A literal operand reads as its value
 		(theorem F quote_valLit ((G T V class) (v set))
 			#"quote_typed T V -> (quote_val G (quote_lit V) T v <-> v = V)"
-			(fresh
+			(with-dummies (aux1)
 				'(ibid
 					(exp @ Lmpd (Lsyl anr anr) @ eord
 						(exp @ Lsyl Teqcom @ Lsyl anr @ Lmpd anr @ Lmpd (La1i @ ! quote_setIsSet v) @ Lmpd
@@ -82,7 +81,7 @@
 		# A reference operand reads as its binding's value
 		(theorem F quote_valRef ((G I T V class) (v set))
 			#"quote_letsOk G -> quote_isSet I -> quote_isSet T -> quote_typed T V -> quote_bind I T V e. G -> (quote_val G (quote_ref I) T v <-> v = V)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(let*
 					((cD '(Lsyl anl anl))
 						(iI
@@ -131,9 +130,8 @@
 				(ha #"P -> (quote_val G A quote_tyWord a <-> a = Va)")
 				(hn #"P -> (quote_val G N quote_tyWord n <-> n = Vn)"))
 			#"P -> (E. t (quote_exec quote_anyHost M G s h d w tr t /\ K) <-> E. a (a = Va /\ E. n (n = Vn /\ E. r E. l src_write s h a n tr (bytes_slice d a n) r l x t K)))"
-			(fresh
-				'(bitrd
-					(!! exeqd t @ aneq1d @ bitrd (quote_execAt hw hH hA hN) @ bitrd (Lsyl bian1 hM) @ !! exeqd
-						a @ aneqd ha @ !! exeqd n @ aneq1d hn)
-					(La1i @ bitr quote_pushA @ exeqi @ aneq2i @ bitr quote_pushA @ exeqi @ aneq2i
-						quote_srcWrite))))))
+			'(bitrd
+				(!! exeqd t @ aneq1d @ bitrd (!! quote_execAt _ _ _ _ aux1 hw hH hA hN) @ bitrd (Lsyl bian1 hM) @ !! exeqd
+					a @ aneqd ha @ !! exeqd n @ aneq1d hn)
+				(La1i @ bitr quote_pushA @ exeqi @ aneq2i @ bitr quote_pushA @ exeqi @ aneq2i
+					quote_srcWrite)))))

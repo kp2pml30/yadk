@@ -18,15 +18,15 @@
 		(theorem F progress_mk ((bound o e set) (a r set) (K (wff o e)) (h #"E. o K")) #"E. o yMk a r e K"
 			'(existsBind h orderedPairExists))
 		(theorem F progress_jc ((bound o set) (c set)) #"E. o yJc o c"
-			(fresh '(existsBind orderedPairExists emptySet)))
+			'(!! existsBind _ aux1 orderedPairExists emptySet))
 		(theorem F pub progress_jump ((bound o set) (v e set)) #"E. o yJmp o v e"
-			(fresh '(existsBind progress_jc orderedPairExists)))
+			'(!! existsBind _ aux1 progress_jc orderedPairExists))
 		(theorem F existsTag ((bound w set)) #"E. w yT1 w"
-			(fresh '(existsBind pairExists emptySet)))
+			'(!! existsBind _ aux1 pairExists emptySet))
 		(theorem F progress_x ((bound o set) (r set)) #"E. o yX o r"
-			(fresh '(existsBind (existsBind orderedPairExists pairExists) existsTag)))
+			'(!! existsBind _ aux1 (!! existsBind _ aux2 orderedPairExists pairExists) existsTag))
 		(theorem F progress_a ((bound o set)) #"E. o yA o"
-			(fresh '(existsBind (existsBind orderedPairExists emptySet) existsTag)))
+			'(!! existsBind _ aux1 (!! existsBind _ aux2 orderedPairExists emptySet) existsTag))
 		(theorem F pub progress_res ((bound o x set) (G wff) (R (wff x)) (K (wff o x)) (h #"E. o K"))
 			#"E. o yRes o G x R K"
 			'(cases (Lsyl (!! eximi o orl) @ Lmpd (Lsyl (existsBind h) anr) (Lsyl (!! eximd o ian) anl))
@@ -48,11 +48,10 @@
 			#"A. c (c ec. E -> A. o (yRun P c o -> A. d (yJc o d -> d ec. E)))")
 		(theorem F typedAt ((P E class) (c o d set))
 			#"yTypedJump P E -> c ec. E -> yRun P c o -> yJc o d -> d ec. E"
-			(fresh
-				'(Lsyl
-					(imim2i @ Lsyl (imim2i @ !! get t @ bi1d @ imeqd yJcCong clCong) @ !! get q @ bi1d @ imeqd
-						runCongO @ aleqd @ imeq1d yJcCongO) @ !! get a @ bi1d @ imeqd clCong @ aleqd @ imeq1d
-					runCongC)))
+			'(Lsyl
+				(imim2i @ Lsyl (imim2i @ !! get t @ bi1d @ imeqd yJcCong clCong) @ !! get q @ bi1d @ imeqd
+					runCongO @ aleqd @ imeq1d yJcCongO) @ !! get a @ bi1d @ imeqd clCong @ aleqd @ imeq1d
+				runCongC))
 		(theorem F pub typing_counterexample ((P E class) (c o d set))
 			#"c ec. E -> yRun P c o -> yJc o d -> ~ d ec. E -> ~ yTypedJump P E"
 			'(exp @ exp @ con3d @ exp @ Lmpd anlr @ Lmpd anllr @ Lmpd an3l @ Lsyl typedAt anr))

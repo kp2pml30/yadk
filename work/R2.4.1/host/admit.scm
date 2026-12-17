@@ -25,10 +25,9 @@
 				(iand (iand anlr (Lmpd (Lsyl sys_fitsWord anllr) (sylc ordTrans anlr anr))) (orrd anr))
 				(sylc sys_countI an3l anllr)))
 		(theorem F sys_zeroLe ((N class)) #"pNat N -> (mz = N \/ paLT mz N)"
-			(fresh
-				'(Lmpd word_splitNat @ eord (La1i (orld (opsSym Lid)))
-					(!! opsElim k @ exp @ orrd @ word_ltI (Lsyl indNatCv anrl)
-						(mEqTrd (Dadd11 (Lsyl indNatCv anrl)) (opsSym anrr))))))
+			'(Lmpd word_splitNat @ eord (La1i (orld (opsSym Lid)))
+				(!! opsElim k @ exp @ orrd @ word_ltI (Lsyl indNatCv anrl)
+					(mEqTrd (Dadd11 (Lsyl indNatCv anrl)) (opsSym anrr)))))
 		(theorem F pub sys_zero ((B N class))
 			#"bytes_seq B N -> sys_fits N -> sys_response B N mz (bytes_slice B mz mz)"
 			'(exp @ Lmpd (iand (La1i (iani pZeroNat sys_zeroWord)) (Lsyl sys_zeroLe anrl))

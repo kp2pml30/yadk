@@ -31,9 +31,8 @@
 				(sylc (!! al2imi t Limim2) anlr (Lsyl (!! iald t store_unionSide) anll))))
 		(theorem F store_patchExists ((m b set) (bound t d set) (New Drop (wff t)))
 			#"A. t (New -> t es. b) -> E. d store_patch m d t New Drop"
-			(fresh
-				'(!! eex p (Lsyl (!! eex u (Lcom12 store_patchBound) (!! ax_un u t z)) (iand upLeft upRight))
-					(!! pairExists p))))
+			'(!! eex p (Lsyl (!! eex u (Lcom12 store_patchBound) (!! ax_un u t z)) (iand upLeft upRight))
+				(!! pairExists p)))
 		(def F store_offset ((V N class) (a k q i set)) wff #"wLt V N i k /\ wAdd V N a i q")
 		(def F store_emit ((V N W class) (a k v t set) (dummy b i q set)) wff
 			#"E. i E. q E. b (store_offset V N a k q i /\ wByte V W v i b /\ zOp q b t)")
@@ -44,16 +43,15 @@
 		(theorem F store_emitBound
 			((bound a k v t set) (V N W class) (d set) (hw #"wLawAddW V N") (hb #"word_byteTyped V W"))
 			#"word_pairBound V N d -> store_emit V N W a k v t -> t es. d"
-			(fresh
-				'(Lcom12 @ !! eex i @ !! eex q @ !! eex b @ Lcom12 @ exp @ Lmpd anrr @ Lmpd
-					(Lsyl (eal @ eal @ eal hb) (Lsyl anlr anr)) @ Lmpd
-					(Lsyl (eal @ eal @ eal hw) (Lsyl anlr @ Lsyl anl anr)) @ Lsyl eal
-					(Lsyl eal (Lsyl eal anl)))))
+			'(Lcom12 @ !! eex i @ !! eex q @ !! eex b @ Lcom12 @ exp @ Lmpd anrr @ Lmpd
+				(Lsyl (eal @ eal @ eal hb) (Lsyl anlr anr)) @ Lmpd
+				(Lsyl (eal @ eal @ eal hw) (Lsyl anlr @ Lsyl anl anr)) @ Lsyl eal
+				(Lsyl eal (Lsyl eal anl))))
 		(theorem F pub store_contentExists
 			((bound a k v m2 set) (V N W class) (m set) (hs #"word_pairSet V N") (hw #"wLawAddW V N")
 				(hb #"word_byteTyped V W"))
 			#"E. m2 store_content V N W m a k v m2"
-			(fresh '(!! eex d (Lsyl store_patchExists @ !! iald t @ store_emitBound hw hb) hs)))
+			'(!! eex d (Lsyl store_patchExists @ !! iald t @ store_emitBound hw hb) hs))
 		# Replace only this handle's contents in the memory bank; the table bank is unchanged.
 		(def F store_update ((V N W class) (s h a k v d set) (dummy g g2 m m2 t set)) wff
 			#"E. g E. t E. m E. m2 E. g2 (zOp g t s /\ state_at g h m /\ store_content V N W m a k v m2 /\ graph_put g h m2 g2 /\ zOp g2 t d)")
@@ -64,24 +62,21 @@
 			'(Lsyl (!! iex g) @ Lsyl (!! iex t) @ Lsyl (!! iex m) @ Lsyl (!! iex m2) (!! iex g2)))
 		(theorem F store_bankExists ((bound g t m m2 d a k v set) (V N W class) (s h set))
 			#"(zOp g t s /\ state_at g h m /\ store_content V N W m a k v m2) -> E. d store_update V N W s h a k v d"
-			(fresh
-				'(!! eex g2
-					(Lcom12 @ exp @ mpi (!! orderedPairExists d) @ !! eximd d @ exp @ Lsyl store_intro Lid)
-					(!! graph_putExists g2))))
+			'(!! eex g2
+				(Lcom12 @ exp @ mpi (!! orderedPairExists d) @ !! eximd d @ exp @ Lsyl store_intro Lid)
+				(!! graph_putExists g2)))
 		(theorem F pub store_updateExists
 			((bound a k v d m set) (V N W class) (s h set) (hs #"word_pairSet V N") (hw #"wLawAddW V N")
 				(hb #"word_byteTyped V W"))
 			#"state_mem s h m -> E. d store_update V N W s h a k v d"
-			(fresh
-				'(!! eex g @ !! eex t @ !! eex m2 (Lcom12 @ exp @ store_bankExists)
-					(store_contentExists hs hw hb))))
+			'(!! eex g @ !! eex t @ !! eex m2 (Lcom12 @ exp @ store_bankExists)
+				(store_contentExists hs hw hb)))
 		(theorem F store_withSize
 			((bound a k v d set) (V N W K class) (s h set) (hs #"word_pairSet V N") (hw #"wLawAddW V N")
 				(hb #"word_byteTyped V W"))
 			#"(E. k (wNum V N K k /\ state_readable V N s h a k)) -> E. d E. k (wNum V N K k /\ store_update V N W s h a k v d)"
-			(fresh
-				'(Lsyl excom @ !! eximi k @ imp @ Lcom12 @ !! eex m @ exp @ Lmpd
-					(Lsyl (store_updateExists hs hw hb) anll) @ !! eximd d @ exp @ iand anlr anr)))
+			'(Lsyl excom @ !! eximi k @ imp @ Lcom12 @ !! eex m @ exp @ Lmpd
+				(Lsyl (store_updateExists hs hw hb) anll) @ !! eximd d @ exp @ iand anlr anr))
 		(theorem F pub store_wp
 			((bound a v k d set) (V N W K class) (o s h set) (C (wff a v d)) (F G (wff a v))
 				(hs #"word_pairSet V N") (hw #"wLawAddW V N") (hb #"word_byteTyped V W")

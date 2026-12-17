@@ -64,15 +64,14 @@
 				(exp @ sylc ir_eqtr (Lsyl (bi2i mSetEq) anl) anr)))
 		(theorem F den_progMem ((heap asum aret x set))
 			#"x ec. sum_prog heap asum aret <-> x = ir_block asum sum_sig (sum_body heap asum) \/ x = ir_block aret sum_sigRet sum_retBody"
-			(fresh '(clabE @ oreqd den_eqCongS den_eqCongS)))
+			'(!! clabE aux1 @ oreqd den_eqCongS den_eqCongS))
 		(theorem F den_elProg ((heap asum aret set) (A class))
 			#"ir_isSet A -> (A e. sum_prog heap asum aret <-> A = ir_block asum sum_sig (sum_body heap asum) \/ A = ir_block aret sum_sigRet sum_retBody)"
-			(fresh
-				'(ibid
-					(La1i @ sylbi df_clel @ !! eex x @ Lmpd (Lsyl (bi1i den_progMem) anr)
-						(orimd (Lsyl ir_eqtr (Lsyl ir_eqcom anl)) (Lsyl ir_eqtr (Lsyl ir_eqcom anl))))
-					(!! eex a @ exp @ sylibr df_clel @ Lsyl iex @ iand anl
-						(Lsyl (bi2i den_progMem) (Lmpd anr (orimd (Lsyl ir_eqtr anl) (Lsyl ir_eqtr anl))))))))
+			'(ibid
+				(La1i @ sylbi df_clel @ !! eex x @ Lmpd (Lsyl (bi1i den_progMem) anr)
+					(orimd (Lsyl ir_eqtr (Lsyl ir_eqcom anl)) (Lsyl ir_eqtr (Lsyl ir_eqcom anl))))
+				(!! eex a @ exp @ sylibr df_clel @ Lsyl iex @ iand anl
+					(Lsyl (bi2i den_progMem) (Lmpd anr (orimd (Lsyl ir_eqtr anl) (Lsyl ir_eqtr anl)))))))
 		(theorem F den_blkIn ((heap asum aret v q b set))
 			#"v =s asum /\ q = sum_sig /\ b = sum_body heap asum \/ v =s aret /\ q = sum_sigRet /\ b = sum_retBody -> ir_block v q b e. sum_prog heap asum aret"
 			(list 'sylibr (list 'den_elProg (pS 'ir_setIsSet (pS 'ir_setIsSet 'ir_setIsSet)))
@@ -103,19 +102,18 @@
 					(den_elProg ,(pS 'ir_setIsSet (pS 'den_sigRetSet 'ir_setIsSet))) @ orrd @ sylc ir_pairEq
 					(Lsyl (bi2i mSetEq) anl) (sylc ir_pairEq (La1i mEqId) anr))))
 		(theorem F den_dMem ((asum aret v set)) #"v ec. sumD asum aret <-> v =s asum \/ v =s aret"
-			(fresh '(clabE @ oreqd eqeq1 eqeq1)))
+			'(!! clabE aux1 @ oreqd eqeq1 eqeq1))
 		(theorem F den_at1Mem ((aret x set)) #"x ec. yAt1 aret <-> x =s aret"
-			(fresh '(clabE eqeq1)))
+			'(!! clabE aux1 eqeq1))
 		# `sum_den` fails at a configuration that is not a pair: the shallow program runs it to every outcome
 		(theorem F den_cexR ((V class) (heap asum aret c o set))
 			#"zEmpty c -> yRun (sumPc V heap asum aret) c o"
-			(fresh
-				'(mpi (!! orderedPairExists t) @ !! eximd t @ exp @ iand anr @ sylibr progMem @ !! iald c2 @
-					!! iald o2 @ exp @ !! iald v @ !! iald e @ exp @ sylc absurd (Lsyl opNonEmpty anr)
-					(mpbird (Lsyl emptyCong @ Lsyl anl @ sylc opInject anlr (Lsyl anr anll)) (Lsyl anl anll)))))
+			'(mpi (!! orderedPairExists t) @ !! eximd t @ exp @ iand anr @ sylibr progMem @ !! iald c2 @
+				!! iald o2 @ exp @ !! iald v @ !! iald e @ exp @ sylc absurd (Lsyl opNonEmpty anr)
+				(mpbird (Lsyl emptyCong @ Lsyl anl @ sylc opInject anlr (Lsyl anr anll)) (Lsyl anl anll))))
 		(theorem F den_cexL ((V class) (heap asum aret c o set))
 			#"zEmpty c -> ~ yRun (ir_den V (sum_prog heap asum aret)) c o"
-			(fresh '(Lcon2 @ sylbi ir_denRun @ !! eex v @ !! eex e @ Lsyl opNonEmpty anl)))
+			'(Lcon2 @ sylbi (!! ir_denRun _ _ aux1 aux2 aux3) @ !! eex v @ !! eex e @ Lsyl opNonEmpty anl))
 		(theorem F den_cex ((V class) (heap asum aret c o set))
 			#"zEmpty c -> ~ (yRun (ir_den V (sum_prog heap asum aret)) c o <-> yRun (sumPc V heap asum aret) c o)"
 			'(mt2d den_cexR (exp @ mtbid anr (Lsyl den_cexL anl))))
@@ -175,7 +173,7 @@
 		(theorem F den_eqR ((b set) (X Y class)) #"b = X -> Y = X -> b = Y"
 			'(exp @ sylc ir_eqtr anl (Lsyl ir_eqcom anr)))
 		(theorem F den_t1Ex ((bound y set)) #"E. y yT1 y"
-			(fresh '(ax_mp emptySet @ Lsyl excom @ eximi @ mpi pairExists @ !! eximd y ian)))
+			'(ax_mp emptySet @ Lsyl excom @ !! eximi aux1 @ mpi pairExists @ !! eximd y ian))
 		(theorem F den_exCode ((bound y c m n d set) (C class) (g w set) (hC #"ir_isSet C"))
 			#"E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ c = C /\ E. d ir_state y c g w m d)"
 			'(ax_mp den_t1Ex @ eximi @ mpi hC @ !! eximd c @ exp @ Lsyl excom @ mpi emptySet @ !! eximd n @
@@ -212,7 +210,7 @@
 				(h
 					#"G /\ zEmpty n /\ zOp w n m -> yT1 y -> c = ir_pair A (ir_kOp F K) -> ir_state y c g w m d -> (ir_out V P d o <-> R)"))
 			#"G -> zEmpty p -> b = ir_op F A K -> ir_state p b g w q s -> (ir_out V P s o <-> R)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				(codePf 'den_opEq 'den_kOpEq 'ir_stepOp 'ir_termOp
 					(pS 'ir_setIsSet (pS 'ir_czIsSet (pS 'ir_setIsSet 'ir_setIsSet))))))
 		(theorem F den_rJmp
@@ -221,7 +219,7 @@
 				(h
 					#"G /\ zEmpty n /\ zOp w n m -> yT1 y -> c = ir_pair A (ir_kJmp I) -> ir_state y c g w m d -> (ir_out V P d o <-> R)"))
 			#"G -> zEmpty p -> b = ir_jmp I A -> ir_state p b g w q s -> (ir_out V P s o <-> R)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(begin (define XH '(Lsyl anl anl)) (define Xi '(Lsyl anr anl)) (define Xa 'anr)
 					(define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH)) (define Hb (pth 'anlr XH))
 					(define Hs (pth 'anr XH)) (define bop (list 'sylc 'den_eqR Hb (mp2 'den_jmpEq Xi Xa)))
@@ -244,7 +242,7 @@
 				(h
 					#"G /\ zOp v q m -> yT1 p -> c = ir_pair A K -> ir_state p c g w m d -> (ir_out V P d o <-> R)"))
 			#"G -> yT1 p -> b = ir_pair (ir_pair I A) K -> ir_state p b g w q s -> (ir_out V P s o <-> R)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(begin (define XH '(Lsyl anl anll)) (define Xi '(Lsyl anr anll)) (define Xa 'anlr)
 					(define Xk 'anr) (define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH))
 					(define Hb (pth 'anlr XH)) (define Hs (pth 'anr XH))
@@ -275,19 +273,18 @@
 				(hn
 					#"(G0 /\ Rs) /\ zOp x g h -> zEmpty z -> bb = K -> ir_state z bb h w n d -> (ir_out V P d o <-> R)"))
 			#"G -> yT1 p -> b = ir_pair cz (ir_kOp F K) -> ir_state p b g w q s -> (ir_out V P s o <-> yRes o Gs x Rs R)"
-			(fresh
-				(begin (define XH '(Lsyl anl anl)) (define Xf '(Lsyl anr anl)) (define Xk 'anr)
-					(define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH)) (define Hb (pth 'anlr XH))
-					(define Hs (pth 'anr XH)) (define bop (list 'sylc 'den_eqR Hb (mp2 'den_kopEq Xf Xk)))
-					(define hgX (list 'sylc 'hg HG Xf)) (define hrX (list 'sylc 'hr HG Xf))
-					(define hdet
-						(list 'Lmpd (pth Xk 'anll)
-							(list 'Lmpd '(Lsyl anll anr)
-								(list 'Lsyl 'hn (list 'iand (list 'iand (list 'Lsyl 'hG (pth HG 'anll)) '(Lsyl anr anl)) '(Lsyl anlr anr))))))
-					`(exp
+			(begin (define XH '(Lsyl anl anl)) (define Xf '(Lsyl anr anl)) (define Xk 'anr)
+				(define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH)) (define Hb (pth 'anlr XH))
+				(define Hs (pth 'anr XH)) (define bop (list 'sylc 'den_eqR Hb (mp2 'den_kopEq Xf Xk)))
+				(define hgX (list 'sylc 'hg HG Xf)) (define hrX (list 'sylc 'hr HG Xf))
+				(define hdet
+					(list 'Lmpd (pth Xk 'anll)
+						(list 'Lmpd '(Lsyl anll anr)
+							(list 'Lsyl 'hn (list 'iand (list 'iand (list 'Lsyl 'hG (pth HG 'anll)) '(Lsyl anr anl)) '(Lsyl anlr anr))))))
+				`(exp
+					(exp
 						(exp
-							(exp
-								(den_use hF (exp (den_use hK (exp (bitrd (La1i ir_outUnfold) (Lsyl (Lcom12 bitr orcomb) (oreqd (bitrd ,(mp3 'ir_termKOp Hs Hp bop) (aneq1d (noteqd (aneqd ,hgX (exeqd ,hrX))))) (bitrd (exeqd (aneq1d ,(mp3 'ir_stepKOp Hs Hp bop))) (bitrd (exeqd (aneq1d (aneqd ,hgX (exeqd (aneq1d ,hrX))))) (bitrd (La1i den_kpull) (aneq2d (rexeqda (den_det3 ,hdet (mpi emptySet (!! eximd z (exp (mpi orderedPairExists (!! eximd h (exp (mpi emptySet (!! eximd n (exp (iand (iand (iand (Lsyl anr anll) anlr) anr) (La1i ir_stateExists))))))))))))))))))))))))))))))
+							(den_use hF (exp (den_use hK (exp (bitrd (La1i ir_outUnfold) (Lsyl (Lcom12 bitr orcomb) (oreqd (bitrd ,(mp3 'ir_termKOp Hs Hp bop) (aneq1d (noteqd (aneqd ,hgX (exeqd ,hrX))))) (bitrd (exeqd (aneq1d ,(mp3 'ir_stepKOp Hs Hp bop))) (bitrd (exeqd (aneq1d (aneqd ,hgX (exeqd (aneq1d ,hrX))))) (bitrd (La1i den_kpull) (aneq2d (rexeqda (den_det3 ,hdet (mpi emptySet (!! eximd z (exp (mpi orderedPairExists (!! eximd h (exp (mpi emptySet (!! eximd n (exp (iand (iand (iand (Lsyl anr anll) anlr) anr) (La1i ir_stateExists)))))))))))))))))))))))))))))
 		(theorem F den_det0
 			((bound d set) (X R wff) (S O (wff d)) (h #"X -> S -> (O <-> R)") (hx #"X -> E. d S"))
 			#"X -> (E. d (S /\ O) <-> R)"
@@ -302,11 +299,11 @@
 			'(ibid (Lcom12 @ !! eex v @ Lcom12 @ exp @ mpbid (sylc hc anl (sylc hL anl anr)) anr)
 				(exp @ mpi ax_6 @ !! eximd v @ exp @ mpbird (sylc hc anll anr) anlr)))
 		(theorem F den_jmpCong ((o v u e set)) #"v =s u -> (yJmp o v e <-> yJmp o u e)"
-			(fresh '(exeqd @ aneq1d opCongA)))
+			'(!! exeqd aux1 @ aneq1d opCongA))
 		(theorem F den_upCong ((a b u set)) #"a =s b -> (upair a a u <-> upair b b u)"
-			(fresh '(aleqd @ bieq2d @ oreqd eqeq2 eqeq2)))
+			'(!! aleqd aux1 @ bieq2d @ oreqd eqeq2 eqeq2))
 		(theorem F den_xCong ((o r u set)) #"r =s u -> (yX o r <-> yX o u)"
-			(fresh '(exeqd @ aneq2d @ exeqd @ aneq1d den_upCong)))
+			'(!! exeqd aux1 @ aneq2d @ !! exeqd aux2 @ aneq1d den_upCong))
 		(theorem F den_exitCong ((V class) (o r u set)) #"r =s u -> (yExit V o r <-> yExit V o u)"
 			'(oreqd (oreqd (aneqd wNumCong den_xCong) (aneqd wNumCong den_xCong))
 				(aneq1d @ aneqd (noteqd wNumCong) (noteqd wNumCong))))
@@ -318,7 +315,7 @@
 			((bound v i set) (V P I class) (G wff) (p b g w q s o u set) (hI #"ir_isSet I")
 				(hl #"G -> i = I -> (ir_look g i v <-> v =s u)"))
 			#"G -> yT1 p -> b = ir_pair cz (ir_kJmp I) -> ir_state p b g w q s -> (ir_out V P s o <-> yJmp o u q)"
-			(fresh
+			(with-dummies (aux1)
 				(begin (define XH 'anl) (define Xi 'anr) (define HG (pth 'anl 'anll XH))
 					(define Hp (pth 'anr 'anll XH)) (define Hb (pth 'anlr XH)) (define Hs (pth 'anr XH))
 					(define bop (list 'sylc 'den_eqR Hb (list 'Lsyl 'den_kJmpEq2 Xi)))
@@ -330,7 +327,7 @@
 			((bound v i set) (V P I class) (G wff) (p b g w q s o u set) (hI #"ir_isSet I")
 				(hl #"G -> i = I -> (ir_look g i v <-> v =s u)"))
 			#"G -> zEmpty p -> b = ir_exit I -> ir_state p b g w q s -> (ir_out V P s o <-> yExit V o u)"
-			(fresh
+			(with-dummies (aux1)
 				(begin (define XH 'anl) (define Xi 'anr) (define HG (pth 'anl 'anll XH))
 					(define Hp (pth 'anr 'anll XH)) (define Hb (pth 'anlr XH)) (define Hs (pth 'anr XH))
 					(define bop (list 'sylc 'den_eqR Hb (list 'Lsyl 'den_exitEq Xi)))
@@ -348,30 +345,29 @@
 				(h1 #"G -> zEmpty p -> b1 = K1 -> ir_state p b1 g w q d -> (ir_out V P d o <-> R1)")
 				(h2 #"G -> zEmpty p -> b2 = K2 -> ir_state p b2 g w q d -> (ir_out V P d o <-> R2)"))
 			#"G -> zEmpty p -> b = ir_br I K1 K2 -> ir_state p b g w q s -> (ir_out V P s o <-> yBr V o u R1 R2)"
-			(fresh
-				(begin (define XH '(Lsyl anl anll)) (define Xi '(Lsyl anr anll)) (define X1 'anlr)
-					(define X2 'anr) (define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH))
-					(define Hb (pth 'anlr XH)) (define Hs (pth 'anr XH))
-					(define bop (list 'sylc 'den_eqR Hb (mp3 'den_brEq Xi X1 X2)))
-					(define (lk ctx) (list 'sylc 'hl (pth HG ctx) (pth Xi ctx)))
-					(define (nc vu) (list 'Lsyl 'wNumCong vu))
-					(define term%
-						(list 'den_exSub
-							(list 'exp
-								(list 'ibid (list 'exp (list 'iand (list 'iand (list 'mpbid (list 'noteqd (nc '(Lsyl anr anl))) '(Lsyl anr (Lsyl anll anr))) (list 'mpbid (list 'noteqd (nc '(Lsyl anr anl))) '(Lsyl anlr anr))) '(Lsyl anr anr))) (list 'exp (list 'iand (list 'iand (list 'iand (list 'mpbird (lk 'anll) '(Lsyl anr anl)) (list 'mpbird (list 'noteqd (nc '(Lsyl anr anl))) '(Lsyl anll anr))) (list 'mpbird (list 'noteqd (nc '(Lsyl anr anl))) '(Lsyl anlr anr))) '(Lsyl anr anr)))))
-							(list 'exp (list 'mpbid (lk 'anl) '(Lsyl anl (Lsyl anll anr))))))
-					(define step
-						(list 'den_exSub
-							(list 'exp
-								(list 'ibid (list 'exp (list 'Lmpd '(Lsyl anr anr) (list 'orimd (list 'anim1d (list 'bi1d (nc '(Lsyl anr anl)))) (list 'anim1d (list 'bi1d (nc '(Lsyl anr anl))))))) (list 'exp (list 'iand (list 'mpbird (lk 'anll) '(Lsyl anr anl)) (list 'Lmpd 'anr (list 'orimd (list 'anim1d (list 'bi2d (nc '(Lsyl anr anl)))) (list 'anim1d (list 'bi2d (nc '(Lsyl anr anl))))))))))
-							(list 'exp (list 'mpbid (lk 'anl) '(Lsyl anl anr)))))
-					(define (det hh X)
-						(list 'den_det0 (list 'Lmpd X (list 'Lmpd Hp (list 'Lsyl hh HG)))
-							'(La1i ir_stateExists)))
-					`(exp
+			(begin (define XH '(Lsyl anl anll)) (define Xi '(Lsyl anr anll)) (define X1 'anlr)
+				(define X2 'anr) (define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH))
+				(define Hb (pth 'anlr XH)) (define Hs (pth 'anr XH))
+				(define bop (list 'sylc 'den_eqR Hb (mp3 'den_brEq Xi X1 X2)))
+				(define (lk ctx) (list 'sylc 'hl (pth HG ctx) (pth Xi ctx)))
+				(define (nc vu) (list 'Lsyl 'wNumCong vu))
+				(define term%
+					(list 'den_exSub
+						(list 'exp
+							(list 'ibid (list 'exp (list 'iand (list 'iand (list 'mpbid (list 'noteqd (nc '(Lsyl anr anl))) '(Lsyl anr (Lsyl anll anr))) (list 'mpbid (list 'noteqd (nc '(Lsyl anr anl))) '(Lsyl anlr anr))) '(Lsyl anr anr))) (list 'exp (list 'iand (list 'iand (list 'iand (list 'mpbird (lk 'anll) '(Lsyl anr anl)) (list 'mpbird (list 'noteqd (nc '(Lsyl anr anl))) '(Lsyl anll anr))) (list 'mpbird (list 'noteqd (nc '(Lsyl anr anl))) '(Lsyl anlr anr))) '(Lsyl anr anr)))))
+						(list 'exp (list 'mpbid (lk 'anl) '(Lsyl anl (Lsyl anll anr))))))
+				(define step
+					(list 'den_exSub
+						(list 'exp
+							(list 'ibid (list 'exp (list 'Lmpd '(Lsyl anr anr) (list 'orimd (list 'anim1d (list 'bi1d (nc '(Lsyl anr anl)))) (list 'anim1d (list 'bi1d (nc '(Lsyl anr anl))))))) (list 'exp (list 'iand (list 'mpbird (lk 'anll) '(Lsyl anr anl)) (list 'Lmpd 'anr (list 'orimd (list 'anim1d (list 'bi2d (nc '(Lsyl anr anl)))) (list 'anim1d (list 'bi2d (nc '(Lsyl anr anl))))))))))
+						(list 'exp (list 'mpbid (lk 'anl) '(Lsyl anl anr)))))
+				(define (det hh X)
+					(list 'den_det0 (list 'Lmpd X (list 'Lmpd Hp (list 'Lsyl hh HG)))
+						'(La1i ir_stateExists)))
+				`(exp
+					(exp
 						(exp
-							(exp
-								(den_use hI (exp (den_use hK1 (exp (den_use hK2 (exp (bitrd (La1i ir_outUnfold) (Lsyl (Lcom12 bitr orcomb) (oreqd (bitrd ,(mp3 'ir_termBr Hs Hp bop) ,term%) (bitrd (exeqd (aneq1d ,(mp3 'ir_stepBr Hs Hp bop))) (bitrd (exeqd (aneq1d ,step)) (bitrd (exeqd (La1i andir)) (bitrd (La1i exor) (oreqd (bitrd (exeqd (La1i anass)) (bitrd (La1i den_exAnc) (aneq2d ,(det 'h1 X1)))) (bitrd (exeqd (La1i anass)) (bitrd (La1i den_exAnc) (aneq2d ,(det 'h2 X2))))))))))))))))))))))))
+							(den_use hI (exp (den_use hK1 (exp (den_use hK2 (exp (bitrd (La1i ir_outUnfold) (Lsyl (Lcom12 bitr orcomb) (oreqd (bitrd ,(mp3 'ir_termBr Hs Hp bop) ,term%) (bitrd (exeqd (aneq1d ,(mp3 'ir_stepBr Hs Hp bop))) (bitrd (exeqd (aneq1d ,step)) (bitrd (exeqd (La1i andir)) (bitrd (La1i exor) (oreqd (bitrd (exeqd (La1i anass)) (bitrd (La1i den_exAnc) (aneq2d ,(det 'h1 X1)))) (bitrd (exeqd (La1i anass)) (bitrd (La1i den_exAnc) (aneq2d ,(det 'h2 X2)))))))))))))))))))))))
 		(theorem F den_tr4
 			((G P1 P2 P3 X A B wff) (h1 #"G -> P1 -> P2 -> P3 -> (X <-> A)") (h2 #"G -> (A <-> B)"))
 			#"G -> P1 -> P2 -> P3 -> (X <-> B)"
@@ -401,32 +397,30 @@
 				(sylc ir_pairEq (La1i mEqId) (Lmpd anlr @ Lmpd (Lsyl anlr anl) (Lsyl den_l2 (Lsyl anl anll))))))
 		(theorem F den_addCong1 ((V N class) (a a2 b c set))
 			#"a =s a2 -> (wAdd V N a b c <-> wAdd V N a2 b c)"
-			(fresh '(exeqd @ aneq2d @ exeqd @ aneq1d opCongA)))
+			'(!! exeqd aux1 @ aneq2d @ !! exeqd aux2 @ aneq1d opCongA))
 		(theorem F den_addCong2 ((V N class) (a b b2 c set))
 			#"b =s b2 -> (wAdd V N a b c <-> wAdd V N a b2 c)"
-			(fresh '(exeqd @ aneq1d opCongA)))
+			(with-dummies (aux1 aux2) '(exeqd @ aneq1d opCongA)))
 		(theorem F den_subCong1 ((V N class) (a a2 b c set))
 			#"a =s a2 -> (wSub V N a b c <-> wSub V N a2 b c)"
-			(fresh '(exeqd @ aneq2d @ exeqd @ aneq1d opCongA)))
+			'(!! exeqd aux1 @ aneq2d @ !! exeqd aux2 @ aneq1d opCongA))
 		(theorem F den_subCong2 ((V N class) (a b b2 c set))
 			#"b =s b2 -> (wSub V N a b c <-> wSub V N a b2 c)"
-			(fresh '(exeqd @ aneq1d opCongA)))
+			(with-dummies (aux1 aux2) '(exeqd @ aneq1d opCongA)))
 		(theorem F den_zxCong1 ((V W N class) (a a2 b set))
 			#"a =s a2 -> (wZext V W N a b <-> wZext V W N a2 b)"
-			(fresh '(exeqd @ aneq1d opCongA)))
+			'(!! exeqd aux1 @ aneq1d opCongA))
 		(theorem F den_lawAdd ((bound c set) (V N class) (a b set) (hw #"wLawAddW V N"))
 			#"A. c (wAdd V N a b c -> wW V N c)"
-			(fresh
-				'(ax_mp hw @ Lsyl (get @ Lsyl Lbi1 @ aleqd @ imeq1d den_addCong2)
-					(get @ Lsyl Lbi1 @ aleqd @ aleqd @ imeq1d den_addCong1))))
+			'(ax_mp hw @ Lsyl (!! get aux2 @ Lsyl Lbi1 @ aleqd @ imeq1d den_addCong2)
+				(!! get aux1 @ Lsyl Lbi1 @ aleqd @ aleqd @ imeq1d den_addCong1)))
 		(theorem F den_lawSub ((bound c set) (V N class) (a b set) (hw #"wLawSubW V N"))
 			#"A. c (wSub V N a b c -> wW V N c)"
-			(fresh
-				'(ax_mp hw @ Lsyl (get @ Lsyl Lbi1 @ aleqd @ imeq1d den_subCong2)
-					(get @ Lsyl Lbi1 @ aleqd @ aleqd @ imeq1d den_subCong1))))
+			'(ax_mp hw @ Lsyl (!! get aux2 @ Lsyl Lbi1 @ aleqd @ imeq1d den_subCong2)
+				(!! get aux1 @ Lsyl Lbi1 @ aleqd @ aleqd @ imeq1d den_subCong1)))
 		(theorem F den_lawZx ((bound b set) (V W N class) (a set) (hz #"wLawZx V W N"))
 			#"A. b (wZext V W N a b -> wW V N b)"
-			(fresh '(ax_mp (anr hz) @ get @ Lsyl Lbi1 @ aleqd @ imeq1d den_zxCong1)))
+			'(ax_mp (anr hz) @ !! get aux1 @ Lsyl Lbi1 @ aleqd @ imeq1d den_zxCong1))
 		(theorem F den_gateE ((bound x set) (o set) (H Gs wff) (Rs T K (wff x)) (h #"H -> Rs -> T"))
 			#"H -> (yRes o Gs x (Rs /\ T) K <-> yRes o Gs x Rs K)"
 			'(oreqd (aneq2d @ exeqd @ aneq1d @ Lsyl bian2a h)
@@ -454,7 +448,7 @@
 					(mpbird (Lsyl opCongP anr) (mpbird (Lsyl opCongB (Lsyl anr anll)) (Lsyl hz an3l)))
 					(mpbird (sylc h an3l anr) anlr))))
 		(theorem F den_jmpCongE ((o v e e2 set)) #"e =s e2 -> (yJmp o v e <-> yJmp o v e2)"
-			(fresh '(exeqd @ aneq1d opCongB)))
+			'(!! exeqd aux1 @ aneq1d opCongB))
 		(define (prj i L) (if (= i (- L 1)) (if (= L 1) 'Lid 'anr) (list 'Lsyl (prj i (- L 1)) 'anl)))
 		(define (pre L0 L) (if (= L0 L) 'Lid (list 'Lsyl (pre L0 (- L 1)) 'anl)))
 		(define (app2 a b) (if (null? a) b (cons (car a) (app2 (cdr a) b))))
@@ -466,7 +460,7 @@
 		(theorem F den_LR
 			((bound z set) (V class) (heap asum aret set) (G wff) (p b g w q s o set) (hL #"sumLaws V"))
 			#"G -> zEmpty p -> b = sum_retBody -> ir_state p b g w q s -> (ir_out V (sum_prog heap asum aret) s o <-> yConst V c1 cz o z (yExit V o z))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14)
 				(begin
 					(define sem
 						(list 'Lmpd (list 'sylc 'den_l1 (gEn 3) (gZw 3)) '(Lsyl (ir_semConst1 ir_czIsSet) anr)))
@@ -501,7 +495,7 @@
 				(hacc2 #"G -> i = ir_n4 -> (ir_look g i y <-> y =s acc2)")
 				(hret #"G -> i = ir_n13 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty p -> b = sum_jump2 -> ir_state p b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> yMk0 z0 (yMk st z0 m1 (yMk ret m1 m2 (yMk acc2 m2 m3 (yMk n2 m3 m4 (yMk p2 m4 e2 (yJmp o asum e2)))))))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17)
 				(list 'den_rJmp 'ir_czIsSet (pS (nS 13) (pS (nS 4) (pS (nS 1) (lS (nS 2)))))
 					(argsPf (pS (nS 13) (pS (nS 4) (pS (nS 1) (lS (nS 2))))) (pS (nS 2) 'ir_czIsSet)
 						'(hret hacc2 hn2 hp2) 3
@@ -510,7 +504,7 @@
 								(list 'bicomd (list 'den_mk0 (prj 1 L) (mkChain L 2)))))))))
 		(theorem F den_ldW ((bound k set) (V class) (st heap p x set))
 			#"E. k (wNum V c64 c1 k /\ state_loadV V c64 c8 st heap p k x) -> wW V c8 x"
-			(fresh '(!! eex k @ Lsyl (eex @ Lsyl anl anr) anr)))
+			(with-dummies (aux1 aux2 aux3 aux4) '(!! eex k @ Lsyl (eex @ Lsyl anl anr) anr)))
 		(theorem F den_addrGate ((bound b set) (heap asum aret x set))
 			#"x =s asum -> E. b ir_block x sum_sig b e. sum_prog heap asum aret"
 			(list 'mpi 'den_bodySet
@@ -591,10 +585,10 @@
 				(hret #"G -> i = ir_n12 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = ir_op (ir_fAddr asum sum_sig) cz sum_jump2 -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> yMk0 z0 (yMk st z0 m1 (yMk ret m1 m2 (yMk acc2 m2 m3 (yMk n2 m3 m4 (yMk p2 m4 e2 (yJmp o asum e2)))))))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15)
 					(lv%m A7S '((n2 0 hn2) (p2 1 hp2) (acc2 3 hacc2) (ret 12 hret)) '()
 						(hgT '(ir_semAddr den_sigSet) 0) (hrAddr) '(La1i den_resEq) pushEe 'asum 'den_LJ
-						'(asum n2 p2 acc2 ret)) (lambda (%v6) (fresh %v6)))))
+						'(asum n2 p2 acc2 ret)))))
 		(theorem F den_LA6
 			((bound i y n2 z0 m1 m2 m3 m4 e2 set) (V class) (heap asum aret set) (G wff)
 				(ph b g st q s o n one ret acc2 p2 set) (hL #"sumLaws V")
@@ -605,11 +599,10 @@
 				(hret #"G -> i = ir_n11 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = ir_op ir_fSub64 (ir_l2 ir_n9 ir_n1) (ir_op (ir_fAddr asum sum_sig) cz sum_jump2) -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> int_sub V c64 o n one n2 (yMk0 z0 (yMk st z0 m1 (yMk ret m1 m2 (yMk acc2 m2 m3 (yMk n2 m3 m4 (yMk p2 m4 e2 (yJmp o asum e2))))))))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19)
 					(lv%m A6S '((p2 0 hp2) (one 1 hone) (acc2 2 hacc2) (n 9 hn) (ret 11 hret)) '(n one)
 						(hgW 'ir_semSub64 2) (hrG 'ir_semSub64 'ir_gateSub64 2)
-						(gE (list 'eal (list 'den_lawSub (law 3)))) pushE 'n2 'den_LA7 '(n2 p2 acc2 ret))
-					(lambda (%v7) (fresh %v7)))))
+						(gE (list 'eal (list 'den_lawSub (law 3)))) pushE 'n2 'den_LA7 '(n2 p2 acc2 ret)))))
 		(theorem F den_LA5
 			((bound i y p2 n2 z0 m1 m2 m3 m4 e2 set) (V class) (heap asum aret set) (G wff)
 				(ph b g st q s o p n one ret acc2 set) (hL #"sumLaws V")
@@ -620,11 +613,10 @@
 				(hret #"G -> i = ir_n10 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = ir_op ir_fAdd64 (ir_l2 ir_n7 cz) (ir_op ir_fSub64 (ir_l2 ir_n9 ir_n1) (ir_op (ir_fAddr asum sum_sig) cz sum_jump2)) -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> int_add V c64 o p one p2 (int_sub V c64 o n one n2 (yMk0 z0 (yMk st z0 m1 (yMk ret m1 m2 (yMk acc2 m2 m3 (yMk n2 m3 m4 (yMk p2 m4 e2 (yJmp o asum e2)))))))))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19)
 					(lv%m A5S '((one 0 hone) (acc2 1 hacc2) (p 7 hp) (n 8 hn) (ret 10 hret)) '(p one)
 						(hgW 'ir_semAdd64 2) (hrG 'ir_semAdd64 'ir_gateAdd64 2)
-						(gE (list 'eal (list 'den_lawAdd (law 1)))) pushE 'p2 'den_LA6 '(hL p2 one acc2 n ret))
-					(lambda (%v8) (fresh %v8)))))
+						(gE (list 'eal (list 'den_lawAdd (law 1)))) pushE 'p2 'den_LA6 '(hL p2 one acc2 n ret)))))
 		(theorem F den_LA4
 			((bound i y one p2 n2 z0 m1 m2 m3 m4 e2 set) (V class) (heap asum aret set) (G wff)
 				(ph b g st q s o p n ret acc2 set) (hL #"sumLaws V")
@@ -634,12 +626,11 @@
 				(hret #"G -> i = ir_n9 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = ir_op (ir_fConst64 c1) cz (ir_op ir_fAdd64 (ir_l2 ir_n7 cz) (ir_op ir_fSub64 (ir_l2 ir_n9 ir_n1) (ir_op (ir_fAddr asum sum_sig) cz sum_jump2))) -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> yConst V c64 c1 o one (int_add V c64 o p one p2 (int_sub V c64 o n one n2 (yMk0 z0 (yMk st z0 m1 (yMk ret m1 m2 (yMk acc2 m2 m3 (yMk n2 m3 m4 (yMk p2 m4 e2 (yJmp o asum e2))))))))))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
 					(lv%m A4S '((acc2 0 hacc2) (p 6 hp) (n 7 hn) (ret 9 hret)) '()
 						(hgT '(ir_semConst64 ir_c1IsSet) 0)
 						(hrG '(ir_semConst64 ir_c1IsSet) '(ir_gateConst64 ir_c1IsSet) 0)
-						(gE (list 'eal (list 'anr (law 5)))) pushE 'one 'den_LA5 '(hL one acc2 p n ret))
-					(lambda (%v9) (fresh %v9)))))
+						(gE (list 'eal (list 'anr (law 5)))) pushE 'one 'den_LA5 '(hL one acc2 p n ret)))))
 		(theorem F den_LA3
 			((bound i y acc2 one p2 n2 z0 m1 m2 m3 m4 e2 set) (V class) (heap asum aret set) (G wff)
 				(ph b g st q s o p n acc ret wide set) (hL #"sumLaws V")
@@ -650,11 +641,10 @@
 				(hret #"G -> i = ir_n8 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = ir_op ir_fAdd64 (ir_l2 ir_n7 cz) (ir_op (ir_fConst64 c1) cz (ir_op ir_fAdd64 (ir_l2 ir_n7 cz) (ir_op ir_fSub64 (ir_l2 ir_n9 ir_n1) (ir_op (ir_fAddr asum sum_sig) cz sum_jump2)))) -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> int_add V c64 o acc wide acc2 (yConst V c64 c1 o one (int_add V c64 o p one p2 (int_sub V c64 o n one n2 (yMk0 z0 (yMk st z0 m1 (yMk ret m1 m2 (yMk acc2 m2 m3 (yMk n2 m3 m4 (yMk p2 m4 e2 (yJmp o asum e2)))))))))))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19)
 					(lv%m A3S '((wide 0 hwide) (p 5 hp) (n 6 hn) (acc 7 hacc) (ret 8 hret)) '(acc wide)
 						(hgW 'ir_semAdd64 2) (hrG 'ir_semAdd64 'ir_gateAdd64 2)
-						(gE (list 'eal (list 'den_lawAdd (law 1)))) pushE 'acc2 'den_LA4 '(hL acc2 p n ret))
-					(lambda (%v10) (fresh %v10)))))
+						(gE (list 'eal (list 'den_lawAdd (law 1)))) pushE 'acc2 'den_LA4 '(hL acc2 p n ret)))))
 		(theorem F den_LA2
 			((bound i y wide acc2 one p2 n2 z0 m1 m2 m3 m4 e2 set) (V class) (heap asum aret set) (G wff)
 				(ph b g st q s o p n acc ret x set) (hL #"sumLaws V")
@@ -665,11 +655,11 @@
 				(hret #"G -> i = ir_n7 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = ir_op ir_fZext8 (ir_l1 cz) (ir_op ir_fAdd64 (ir_l2 ir_n7 cz) (ir_op (ir_fConst64 c1) cz (ir_op ir_fAdd64 (ir_l2 ir_n7 cz) (ir_op ir_fSub64 (ir_l2 ir_n9 ir_n1) (ir_op (ir_fAddr asum sum_sig) cz sum_jump2))))) -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> int_zext V c8 c64 o x wide (int_add V c64 o acc wide acc2 (yConst V c64 c1 o one (int_add V c64 o p one p2 (int_sub V c64 o n one n2 (yMk0 z0 (yMk st z0 m1 (yMk ret m1 m2 (yMk acc2 m2 m3 (yMk n2 m3 m4 (yMk p2 m4 e2 (yJmp o asum e2))))))))))))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16)
 					(lv%m A2S '((x 0 hx) (p 4 hp) (n 5 hn) (acc 6 hacc) (ret 7 hret)) '(x)
 						(hgW 'ir_semZext8 1) (hrG 'ir_semZext8 'ir_gateZext8 1)
 						(gE (list 'eal (list 'den_lawZx (law 17)))) pushE 'wide 'den_LA3
-						'(hL wide p n acc ret)) (lambda (%v11) (fresh %v11)))))
+						'(hL wide p n acc ret)))))
 		(theorem F den_LA1
 			((bound i y x wide acc2 one p2 n2 z0 m1 m2 m3 m4 e2 set) (V class) (heap asum aret set) (G wff)
 				(ph b g st q s o p n acc ret set) (hL #"sumLaws V")
@@ -680,10 +670,10 @@
 				(hret #"G -> i = ir_n6 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = ir_op ir_fLoad8 (ir_l2 cz ir_n3) (ir_op ir_fZext8 (ir_l1 cz) (ir_op ir_fAdd64 (ir_l2 ir_n7 cz) (ir_op (ir_fConst64 c1) cz (ir_op ir_fAdd64 (ir_l2 ir_n7 cz) (ir_op ir_fSub64 (ir_l2 ir_n9 ir_n1) (ir_op (ir_fAddr asum sum_sig) cz sum_jump2)))))) -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> state_load V c64 c8 c1 o st heap p x (int_zext V c8 c64 o x wide (int_add V c64 o acc wide acc2 (yConst V c64 c1 o one (int_add V c64 o p one p2 (int_sub V c64 o n one n2 (yMk0 z0 (yMk st z0 m1 (yMk ret m1 m2 (yMk acc2 m2 m3 (yMk n2 m3 m4 (yMk p2 m4 e2 (yJmp o asum e2)))))))))))))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20)
 					(lv%m A1S '((heap 0 hh) (p 3 hp) (n 4 hn) (acc 5 hacc) (ret 6 hret)) '(heap p)
 						(hgW 'ir_semLoad8 2) (hrG 'ir_semLoad8 'ir_gateLoad8 2) (gE 'den_ldW) pushE 'x
-						'den_LA2 '(hL x p n acc ret)) (lambda (%v12) (fresh %v12)))))
+						'den_LA2 '(hL x p n acc ret)))))
 		(theorem F den_LA0
 			((bound i y set) (V class) (heap asum aret set) (G wff) (ph b g st q s o p n acc ret set)
 				(hL #"sumLaws V") (hp #"G -> i = ir_n2 -> (ir_look g i y <-> y =s p)")
@@ -692,16 +682,15 @@
 				(hret #"G -> i = ir_n5 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = sum_arm2 heap asum -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> sumArm2 V heap asum o p n acc ret st)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26)
 					(lv%m A0S '((p 2 hp) (n 3 hn) (acc 4 hacc) (ret 5 hret)) '() (hgT 'ir_semMem 0) (hrMem)
-						'(La1i den_resEq) pushEe 'heap 'den_LA1 '(hL heap p n acc ret))
-					(lambda (%v13) (fresh %v13)))))
+						'(La1i den_resEq) pushEe 'heap 'den_LA1 '(hL heap p n acc ret)))))
 		(theorem F den_Larm1
 			((bound i y set) (V class) (heap asum aret set) (G wff) (ph b g st q s o acc ret set)
 				(hacc #"G -> i = ir_n4 -> (ir_look g i y <-> y =s acc)")
 				(hret #"G -> i = ir_n5 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = sum_arm1 -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> sumArm1 o ret acc st)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 				(list 'den_rJmp (nS 5) (lS (nS 4))
 					(argsPf (lS (nS 4)) (pS (nS 2) (nS 5)) '(hacc) 3
 						(lambda (L)
@@ -715,9 +704,8 @@
 				(hacc #"G -> i = ir_n4 -> (ir_look g i y <-> y =s acc)")
 				(hret #"G -> i = ir_n5 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = ir_br cz sum_arm1 (sum_arm2 heap asum) -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> yBr V o done (sumArm1 o ret acc st) (sumArm2 V heap asum o p n acc ret st))"
-			(fresh
-				(list 'den_rBr 'ir_czIsSet arm1S arm2S 'hd '(den_Larm1 hacc hret)
-					'(den_LA0 hL hp hn hacc hret))))
+			(list '!! 'den_rBr 'aux3 '_ '_ 'aux1 'aux2 'ir_czIsSet arm1S arm2S 'hd '(den_Larm1 hacc hret)
+				'(den_LA0 hL hp hn hacc hret)))
 		(define brS (pS (nS 2) (pS czS (pS arm1S arm2S))))
 		(define L1S (list (fS 2) (lS (nS 2) czS) brS))
 		(define L0S (list (pS (nS 1) czS) czS (mm1-apply-spread opS L1S)))
@@ -731,13 +719,13 @@
 				(hret #"G -> i = ir_n4 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = ir_op ir_fEq64 (ir_l2 ir_n2 cz) (ir_br cz sum_arm1 (sum_arm2 heap asum)) -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> int_eq V c64 o n zero done (yBr V o done (sumArm1 o ret acc st) (sumArm2 V heap asum o p n acc ret st)))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19)
 					(lv%m L1S '((zero 0 hz) (p 1 hp) (n 2 hn) (acc 3 hacc) (ret 4 hret)) '(n zero)
 						(hgW 'ir_semEq64 2) (hrG 'ir_semEq64 'ir_gateEq64 2)
 						(gE
 							(list 'eor (list 'Lsyl (list 'eal (list 'anr (law 15))) 'anr)
 								(list 'Lsyl (list 'eal (list 'anr (law 14))) 'anr))) pushE 'done 'den_L2
-						'(hL done p n acc ret)) (lambda (%v14) (fresh %v14)))))
+						'(hL done p n acc ret)))))
 		(theorem F den_L0
 			((bound i y set) (V class) (heap asum aret set) (G wff) (ph b g st q s o p n acc ret set)
 				(hL #"sumLaws V") (hp #"G -> i = cz -> (ir_look g i y <-> y =s p)")
@@ -746,17 +734,15 @@
 				(hret #"G -> i = ir_n3 -> (ir_look g i y <-> y =s ret)"))
 			#"G -> zEmpty ph -> b = sum_body heap asum -> ir_state ph b g st q s -> (ir_out V (sum_prog heap asum aret) s o <-> sumCore V heap asum o p n acc ret st)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15)
 					(lv%m L0S '((p 0 hp) (n 1 hn) (acc 2 hacc) (ret 3 hret)) '()
 						(hgT '(ir_semConst64 ir_czIsSet) 0)
 						(hrG '(ir_semConst64 ir_czIsSet) '(ir_gateConst64 ir_czIsSet) 0)
-						(gE (list 'eal (list 'anr (law 4)))) pushE 'zero 'den_L1 '(hL zero p n acc ret))
-					(lambda (%v15) (fresh %v15)))))
+						(gE (list 'eal (list 'anr (law 4)))) pushE 'zero 'den_L1 '(hL zero p n acc ret)))))
 		(theorem F den_tyCong ((V P class) (c c2 d d2 set))
 			#"c =s c2 -> d =s d2 -> (ir_tyStep V P c d <-> ir_tyStep V P c2 d2)"
-			(fresh
-				'(exp @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneqd
-					(aneq1d @ aneq1d @ aneq1d @ Lsyl opCongP anl) (Lsyl opCongP anr))))
+			'(exp @ !! exeqd aux3 @ !! exeqd aux4 @ !! exeqd aux1 @ !! exeqd aux5 @ !! exeqd aux2 @ !! exeqd aux6 @ aneqd
+				(aneq1d @ aneq1d @ aneq1d @ Lsyl opCongP anl) (Lsyl opCongP anr)))
 		(theorem F den_tyStepE ((bound x l set) (V P class) (c w e q set))
 			#"ir_tyStep V P c w -> zOp e q c -> E. x E. l zOp x l e"
 			(list '!! 'eex 'a
@@ -767,7 +753,7 @@
 								(list 'Lcom12 (list '!! 'eex 't (list '!! 'eex 'm (list 'Lcom12 (list 'exp (list 'mpbid (list 'Lsyl 'opCongP (list 'Lsyl 'anl (list 'sylc 'opInject (list 'Lsyl (prj 0 5) 'anr) 'anl))) (list 'Lsyl (prj 1 5) 'anr)))))))))))))
 		(theorem F den_typedPair ((bound x l set) (V P class) (e q set))
 			#"ir_typed V P e q -> ~ zEmpty q -> E. x E. l zOp x l e"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(begin (define (I k) (prj k 7))
 					(define case1
 						(list 'exp
@@ -792,20 +778,19 @@
 		(theorem F den_exAnc2 ((bound d set) (B (wff d)) (a wff)) #"E. d (B /\ a) <-> E. d B /\ a"
 			'(ibii (iand (eximi anl) (!! eex d anr)) (Lsyl exanal (anim2 ial))))
 		(theorem F den_sWMem ((V class) (x set)) #"x ec. sW V <-> wW V c64 x"
-			(fresh '(clabE wWCong)))
+			'(!! clabE aux1 wWCong))
 		(theorem F den_anyIn ((x set)) #"x ec. yAnyT"
-			(fresh '(mpbir (clabE biidd) tru)))
+			'(mpbir (!! clabE aux1 biidd) tru))
 		(theorem F den_peel
 			((bound x r set) (G S wff) (V P W class) (e q t q2 set) (K (wff x r)) (hq #"G -> zOp t q2 q")
 				(hv #"G -> (ir_val V P t x <-> x ec. W)")
 				(hk #"G /\ zOp x r e -> (ir_typed V P r q2 /\ S <-> K)"))
 			#"G -> (ir_typed V P e q /\ S <-> yDec e W x r K)"
-			(fresh
-				(begin (define (T k) (list 'Lsyl (prj k 4) 'anr)) (define (U k) (list 'Lsyl (prj k 3) 'anr))
-					(list 'bitrd (list 'aneq1d '(Lsyl den_typedDec hq))
-						(list 'bitrd '(La1i (bitr (bicom den_exAnc2) (exeqi (bicom den_exAnc2))))
-							(list 'exeqd
-								(list 'exeqd (list 'ibid (list 'exp (list 'iand (list 'iand (T 0) (list 'mpbid '(Lsyl hv anl) (T 1))) (list 'mpbid (list 'Lsyl 'hk (list 'iand 'anl (T 0))) (list 'iand (T 2) (T 3))))) (list 'exp (list 'iand (list 'iand (list 'iand (U 0) (list 'mpbird '(Lsyl hv anl) (U 1))) (list 'Lsyl 'anl (list 'mpbird (list 'Lsyl 'hk (list 'iand 'anl (U 0))) (U 2)))) (list 'Lsyl 'anr (list 'mpbird (list 'Lsyl 'hk (list 'iand 'anl (U 0))) (U 2)))))))))))))
+			(begin (define (T k) (list 'Lsyl (prj k 4) 'anr)) (define (U k) (list 'Lsyl (prj k 3) 'anr))
+				(list 'bitrd (list 'aneq1d '(Lsyl den_typedDec hq))
+					(list 'bitrd '(La1i (bitr (bicom den_exAnc2) (exeqi (bicom den_exAnc2))))
+						(list 'exeqd
+							(list 'exeqd (list 'ibid (list 'exp (list 'iand (list 'iand (T 0) (list 'mpbid '(Lsyl hv anl) (T 1))) (list 'mpbid (list 'Lsyl 'hk (list 'iand 'anl (T 0))) (list 'iand (T 2) (T 3))))) (list 'exp (list 'iand (list 'iand (list 'iand (U 0) (list 'mpbird '(Lsyl hv anl) (U 1))) (list 'Lsyl 'anl (list 'mpbird (list 'Lsyl 'hk (list 'iand 'anl (U 0))) (U 2)))) (list 'Lsyl 'anr (list 'mpbird (list 'Lsyl 'hk (list 'iand 'anl (U 0))) (U 2))))))))))))
 		(theorem F den_peelC
 			((bound x r t q2 set) (G S wff) (V P W T Q class) (e q set) (K (wff x r)) (hT #"ir_isSet T")
 				(hQ #"ir_isSet Q") (hq #"G -> q = ir_pair T Q")
@@ -822,15 +807,14 @@
 			((bound x r set) (G S wff) (K0 (wff x)) (V P class) (l z set) (hz #"G -> zEmpty z")
 				(hk #"G /\ zOp x r l /\ zEmpty r -> (S <-> K0)"))
 			#"G -> (ir_typed V P l z /\ S <-> yDec l yAnyT x r (yNil r K0))"
-			(fresh
-				(begin (define (T k) (list 'Lsyl (prj k 3) 'anr))
-					(list 'bitrd (list 'aneq1d '(Lsyl ir_typedEnd hz))
-						(list 'bitrd '(La1i (bitr (bicom den_exAnc2) (exeqi (bicom den_exAnc2))))
-							(list 'exeqd
-								(list 'exeqd (list 'ibid (list 'exp (list 'iand (list 'iand (T 1) '(La1i den_anyIn)) (list 'iand (T 0) (list 'mpbid (list 'Lsyl 'hk (list 'iand (list 'iand 'anl (T 1)) (T 0))) (T 2))))) (list 'exp (list 'iand (list 'iand '(Lsyl anrl anr) '(Lsyl anll anr)) (list 'mpbird (list 'Lsyl 'hk '(iand (iand anl (Lsyl anll anr)) (Lsyl anrl anr))) '(Lsyl anrr anr))))))))))))
+			(begin (define (T k) (list 'Lsyl (prj k 3) 'anr))
+				(list 'bitrd (list 'aneq1d '(Lsyl ir_typedEnd hz))
+					(list 'bitrd '(La1i (bitr (bicom den_exAnc2) (exeqi (bicom den_exAnc2))))
+						(list 'exeqd
+							(list 'exeqd (list 'ibid (list 'exp (list 'iand (list 'iand (T 1) '(La1i den_anyIn)) (list 'iand (T 0) (list 'mpbid (list 'Lsyl 'hk (list 'iand (list 'iand 'anl (T 1)) (T 0))) (T 2))))) (list 'exp (list 'iand (list 'iand '(Lsyl anrl anr) '(Lsyl anll anr)) (list 'mpbird (list 'Lsyl 'hk '(iand (iand anl (Lsyl anll anr)) (Lsyl anrl anr))) '(Lsyl anrr anr)))))))))))
 		(theorem F den_stCongW ((p b g w w2 q s set))
 			#"w =s w2 -> (ir_state p b g w q s <-> ir_state p b g w2 q s)"
-			(fresh '(exeqd @ exeqd @ exeqd @ aneq1d @ aneq1d @ aneq1d opCongA)))
+			'(!! exeqd aux3 @ !! exeqd aux1 @ !! exeqd aux2 @ aneq1d @ aneq1d @ aneq1d opCongA))
 		(define (startPf last inner) (define (A k) (list 'Lsyl (prj k 3) '(Lsyl anr anl)))
 			(list 'bitrd '(exeqd (aneq1d (La1i ir_startState)))
 				(list 'bitrd
@@ -854,7 +838,7 @@
 				(h4 #"G -> zOp ret a4 a3") (h5 #"G -> zOp st a5 a4") (h6 #"G -> zEmpty a5")
 				(hb #"G -> b = sum_body heap asum"))
 			#"G -> (E. s (ir_start b e s /\ ir_out V (sum_prog heap asum aret) s o) <-> sumCore V heap asum o p n0 acc ret st)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 				(begin (define hs '((Lsyl h1 anl) (Lsyl h2 anl) (Lsyl h3 anl) (Lsyl h4 anl)))
 					(startPf (lastPf '(h1 h2 h3 h4 h5) 'h5 'h6)
 						(list 'den_L0 'hL (lkPf 0 hs) (lkPf 1 hs) (lkPf 2 hs) (lkPf 3 hs))))))
@@ -863,7 +847,7 @@
 				(h1 #"G -> zOp r b1 e") (h2 #"G -> zOp st b2 b1") (h3 #"G -> zEmpty b2")
 				(hb #"G -> b = sum_retBody"))
 			#"G -> (E. s (ir_start b e s /\ ir_out V (sum_prog heap asum aret) s o) <-> yConst V c1 cz o z0 (yExit V o z0))"
-			(fresh (startPf (lastPf '(h1 h2) 'h2 'h3) '(den_LR hL))))
+			(startPf (lastPf '(h1 h2) 'h2 'h3) '(den_LR hL)))
 		(define hv64 '(La1i (syl6bbr den_sWMem ir_valW64)))
 		(define hz0 '(Lsyl (bi2i ir_emptyCz) anr))
 		(define sigT1 (pS tW64S (pS tW64S (lS (pS (nS 1) sigRetS)))))
@@ -871,21 +855,19 @@
 		(define sigT3 (lS (pS (nS 1) sigRetS)))
 		(theorem F den_codeRet ((V class) (heap asum aret t x set))
 			#"t = ir_tCode sum_sigRet -> (ir_val V (sum_prog heap asum aret) t x <-> x ec. yAt1 aret)"
-			(fresh '(syl6bb (bitr den_retIn (bicom den_at1Mem)) (ir_valCode den_sigRetSet))))
+			'(syl6bb (bitr den_retIn (bicom den_at1Mem)) (!! ir_valCode aux1 den_sigRetSet)))
 		(theorem F den_entA ((bound s set) (V class) (heap asum aret e o q b set) (hL #"sumLaws V"))
 			#"q = sum_sig -> b = sum_body heap asum -> (ir_typed V (sum_prog heap asum aret) e q /\ E. s (ir_start b e s /\ ir_out V (sum_prog heap asum aret) s o) <-> sumBody V (yAt1 aret) heap asum e o)"
-			(fresh
-				(list 'exp
-					(list 'den_peelC tW64S sigT1 'anl hv64
-						(list 'den_peelC tW64S sigT2 'anr hv64
-							(list 'den_peelC tW64S sigT3 'anr hv64
-								(list 'den_peelC (pS (nS 1) sigRetS) 'ir_czIsSet 'anr '(La1i den_codeRet) (list 'den_peelEnd hz0 (list 'den_sA 'hL (prj 2 12) (prj 4 12) (prj 6 12) (prj 8 12) (prj 10 12) (prj 11 12) (prj 1 12))))))))))
+			(list 'exp
+				(list '!! 'den_peelC 'aux14 'aux2 'aux1 'aux3 tW64S sigT1 'anl hv64
+					(list '!! 'den_peelC 'aux15 'aux5 'aux4 'aux6 tW64S sigT2 'anr hv64
+						(list '!! 'den_peelC 'aux16 'aux8 'aux7 'aux9 tW64S sigT3 'anr hv64
+							(list '!! 'den_peelC 'aux17 'aux12 'aux10 'aux13 (pS (nS 1) sigRetS) 'ir_czIsSet 'anr '(La1i den_codeRet) (list '!! 'den_peelEnd 'aux18 'aux11 hz0 (list 'den_sA 'hL (prj 2 12) (prj 4 12) (prj 6 12) (prj 8 12) (prj 10 12) (prj 11 12) (prj 1 12)))))))))
 		(theorem F den_entR ((bound s set) (V class) (heap asum aret e o q b set) (hL #"sumLaws V"))
 			#"q = sum_sigRet -> b = sum_retBody -> (ir_typed V (sum_prog heap asum aret) e q /\ E. s (ir_start b e s /\ ir_out V (sum_prog heap asum aret) s o) <-> retBody V e o)"
-			(fresh
-				(list 'exp
-					(list 'den_peelC tW64S 'ir_czIsSet 'anl hv64
-						(list 'den_peelEnd hz0 (list 'den_sR 'hL (prj 2 6) (prj 4 6) (prj 5 6) (prj 1 6)))))))
+			(list 'exp
+				(list '!! 'den_peelC 'aux2 'aux5 'aux1 'aux6 tW64S 'ir_czIsSet 'anl hv64
+					(list '!! 'den_peelEnd 'aux3 'aux4 hz0 (list '!! 'den_sR '_ 'aux7 'hL (prj 2 6) (prj 4 6) (prj 5 6) (prj 1 6))))))
 		(theorem F den_blkIff ((heap asum aret v q b set))
 			#"ir_block v q b e. sum_prog heap asum aret <-> v =s asum /\ q = sum_sig /\ b = sum_body heap asum \/ v =s aret /\ q = sum_sigRet /\ b = sum_retBody"
 			(list 'ibii
@@ -916,7 +898,7 @@
 			'(exeqd @ exeqd @ aneq1d @ aneq1d opCongP))
 		(theorem F den_Pcong ((V class) (heap asum aret v v2 e e2 o set))
 			#"v =s v2 -> e =s e2 -> (v =s asum /\ sumBody V (yAt1 aret) heap asum e o \/ v =s aret /\ retBody V e o <-> v2 =s asum /\ sumBody V (yAt1 aret) heap asum e2 o \/ v2 =s aret /\ retBody V e2 o)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15)
 				'(exp @ oreqd (aneqd (Lsyl eqeq1 anl) (Lsyl den_decCong anr))
 					(aneqd (Lsyl eqeq1 anl) (Lsyl den_decCong anr)))))
 		(theorem F den_alEx ((bound v e set) (Z P (wff v e)))
@@ -924,40 +906,38 @@
 			'(Lsyl exim (alimi @ Lsyl exim (alimi @ exp @ iand anr (Lmpd anr anl)))))
 		(theorem F den_denMem ((bound c o v e q b s set) (V P class) (t set))
 			#"t ec. ir_den V P <-> A. c A. o (zOp c o t -> E. v E. e (zOp v e c /\ E. q E. b (ir_block v q b e. P /\ ir_typed V P e q /\ E. s (ir_start b e s /\ ir_out V P s o))))"
-			(fresh '(clabE @ aleqd @ aleqd @ imeq1d opCongP)))
+			'(!! clabE aux1 @ aleqd @ aleqd @ imeq1d opCongP))
 		(theorem F den_exPairCong ((bound v e set) (c c2 set))
 			#"c =s c2 -> (E. v E. e zOp v e c <-> E. v E. e zOp v e c2)"
 			'(exeqd @ exeqd opCongP))
 		# The validated term runs exactly as the shallow `sum` program, once results satisfy the word laws
 		(theorem F pub sum_den ((V class) (heap asum aret c o set) (hL #"sumLaws V"))
 			#"yHas (sumD asum aret) c -> (yRun (ir_den V (sum_prog heap asum aret)) c o <-> yRun (sumPc V heap asum aret) c o)"
-			(fresh
-				'(ibid
-					(La1i @ eximi @ anim2 @ sylibr progMem @ Lsyl
-						(alimi @ alimi @ imim2i @ !! eex v2 @ !! eex e2 @ !! iald v @ !! iald e @ exp @ mpbid
-							(sylc den_Pcong (Lsyl anl @ sylc opInject (Lsyl anl anl) anr)
-								(Lsyl anr @ sylc opInject (Lsyl anl anl) anr))
-							(Lsyl (bi1i (den_XP hL)) (Lsyl anr anl))) (bi1i den_denMem))
-					(!! eximd t @ exp @ iand anrl @ sylibr den_denMem @ Lmpd (Lsyl (bi1i progMem) anrr) @ Lsyl
-						(!! alimd c2 @ !! alimd o2 @ exp @ exp @ Lsyl
-							(bi1i @ exeqi @ exeqi @ aneq2i @ bicom @ den_XP hL) @ sylc den_alEx
-							(Lmpd anr (Lsyl anr anl))
-							(mpbid
-								(Lsyl den_exPairCong @ Lsyl eqcom @ Lsyl anl @ sylc opInject anr (Lsyl anr anll))
-								(Lsyl (eximi @ eximi anl) (Lsyl anl anll)))) (iand anl anrl)))))
+			'(ibid
+				(La1i @ !! eximi aux6 @ anim2 @ sylibr progMem @ Lsyl
+					(!! alimi aux1 @ !! alimi aux2 @ imim2i @ !! eex v2 @ !! eex e2 @ !! iald v @ !! iald e @ exp @ mpbid
+						(sylc den_Pcong (Lsyl anl @ sylc opInject (Lsyl anl anl) anr)
+							(Lsyl anr @ sylc opInject (Lsyl anl anl) anr))
+						(Lsyl (bi1i (!! den_XP aux3 aux4 aux5 hL)) (Lsyl anr anl))) (bi1i den_denMem))
+				(!! eximd t @ exp @ iand anrl @ sylibr den_denMem @ Lmpd (Lsyl (bi1i progMem) anrr) @ Lsyl
+					(!! alimd c2 @ !! alimd o2 @ exp @ exp @ Lsyl
+						(bi1i @ exeqi @ exeqi @ aneq2i @ bicom @ ! den_XP aux7 aux8 aux9 _ _ _ _ aux10 aux11 _ hL) @ sylc den_alEx
+						(Lmpd anr (Lsyl anr anl))
+						(mpbid
+							(Lsyl den_exPairCong @ Lsyl eqcom @ Lsyl anl @ sylc opInject anr (Lsyl anr anll))
+							(Lsyl (eximi @ eximi anl) (Lsyl anl anll)))) (iand anl anrl))))
 		(theorem F pub sum_dom ((heap asum aret v set))
 			#"v ec. ir_dom (sum_prog heap asum aret) <-> v ec. sumD asum aret"
-			(fresh
-				`(bitr ir_domMem @ bitr4
-					(ibii
-						(!! eex q @ !! eex b @ sylbi
-							(den_elProg ,(pS 'ir_setIsSet (pS 'ir_setIsSet 'ir_setIsSet))) @ orim
-							(Lsyl (bi1i mSetEq)
-								(Lsyl anl (den_blkEq ir_setIsSet ir_setIsSet ir_setIsSet ir_setIsSet den_sigSet den_bodySet)))
-							(Lsyl (bi1i mSetEq)
-								(Lsyl anl (den_blkEq ir_setIsSet ir_setIsSet ir_setIsSet ir_setIsSet den_sigRetSet den_retBodySet))))
-						den_domIn) den_dMem)))
+			`(bitr ir_domMem @ bitr4
+				(ibii
+					(!! eex q @ !! eex b @ sylbi
+						(den_elProg ,(pS 'ir_setIsSet (pS 'ir_setIsSet 'ir_setIsSet))) @ orim
+						(Lsyl (bi1i mSetEq)
+							(Lsyl anl (den_blkEq ir_setIsSet ir_setIsSet ir_setIsSet ir_setIsSet den_sigSet den_bodySet)))
+						(Lsyl (bi1i mSetEq)
+							(Lsyl anl (den_blkEq ir_setIsSet ir_setIsSet ir_setIsSet ir_setIsSet den_sigRetSet den_retBodySet))))
+					den_domIn) den_dMem))
 		# The type `(code (bv 64))` of the term denotes exactly the continuation
 		(theorem F pub sum_codeRet ((V class) (heap asum aret t x set))
 			#"t = ir_tCode sum_sigRet -> (ir_val V (sum_prog heap asum aret) t x <-> x ec. yAt1 aret)"
-			(fresh '(syl6bb (bitr den_retIn (bicom den_at1Mem)) (ir_valCode den_sigRetSet))))))
+			'(syl6bb (bitr den_retIn (bicom den_at1Mem)) (!! ir_valCode aux1 den_sigRetSet)))))

@@ -19,7 +19,7 @@
 		(theorem F fix_cont
 			((bound x t set) (s h a n tr set) (B R D class) (K (wff x t)) (P wff) (k #"K -> P"))
 			#"src_write s h a n tr B R D x t K -> P"
-			(fresh '(!! src_writeElim e x t @ Lsyl k anr)))
+			'(!! src_writeElim e x t @ Lsyl k anr))
 		(theorem F fix_cons
 			((bound e x t set) (s h a n tr set) (B R D class) (K (wff x t)) (P (wff t)) (k #"K -> P"))
 			#"src_write s h a n tr B R D x t K -> E. e E. t (sys_writeEvent c1 B R D e /\ zOp e t tr /\ P)"
@@ -29,7 +29,7 @@
 			'(sylibr word_Num1 @ iand (lit_belowRep (La1i n) (La1i bound) Lid) Lid))
 		(theorem F fix_goodExit ((o b set))
 			#"(wNum word_V c1 c1 b \/ wNum word_V c1 cz b) -> yExit word_V o b -> yX o b"
-			(fresh
+			(with-dummies (aux1)
 				'(exp @ Lmpd (Lsyl exit_onlyBit anr) @ eord
 					(exp @ sylc absurd (Lsyl anl (sylc (! wpExit word_V #"mz" #"mz" #"mz" o b) anll anlr)) anr)
 					(La1i anr))))))

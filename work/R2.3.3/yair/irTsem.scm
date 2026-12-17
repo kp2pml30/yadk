@@ -11,75 +11,70 @@
 		(import-unit F R2.3.3/yair/irWalk:F)
 		(theorem F ir_tsCongP ((p p2 b g q s set))
 			#"p =s p2 -> (ir_tstate p b g q s <-> ir_tstate p2 b g q s)"
-			(fresh '(!! exeqd x @ !! exeqd y @ aneq2d opCongA)))
+			'(!! exeqd x @ !! exeqd y @ aneq2d opCongA))
 		(theorem F ir_tsCongB ((p b b2 g q s set))
 			#"b =s b2 -> (ir_tstate p b g q s <-> ir_tstate p b2 g q s)"
-			(fresh '(!! exeqd x @ !! exeqd y @ aneq1d @ aneq2d opCongA)))
+			'(!! exeqd x @ !! exeqd y @ aneq1d @ aneq2d opCongA))
 		(theorem F ir_tsCongG ((p b g g2 q s set))
 			#"g =s g2 -> (ir_tstate p b g q s <-> ir_tstate p b g2 q s)"
-			(fresh '(!! exeqd x @ !! exeqd y @ aneq1d @ aneq1d opCongA)))
+			'(!! exeqd x @ !! exeqd y @ aneq1d @ aneq1d opCongA))
 		(theorem F ir_tsCongQ ((p b g q q2 s set))
 			#"q =s q2 -> (ir_tstate p b g q s <-> ir_tstate p b g q2 s)"
-			(fresh '(!! exeqd x @ !! exeqd y @ aneq1d @ aneq1d opCongB)))
+			'(!! exeqd x @ !! exeqd y @ aneq1d @ aneq1d opCongB))
 		(theorem F ir_tsCongS ((p b g q s s2 set))
 			#"s =s s2 -> (ir_tstate p b g q s <-> ir_tstate p b g q s2)"
-			(fresh '(!! exeqd x @ !! exeqd y @ aneq2d opCongP)))
+			'(!! exeqd x @ !! exeqd y @ aneq2d opCongP))
 		(theorem F ir_tsT1Cong ((p p2 set)) #"p =s p2 -> (yT1 p <-> yT1 p2)"
-			(fresh '(!! exeqd z @ aneq2d upCongU)))
+			'(!! exeqd z @ aneq2d upCongU))
 		(theorem F ir_tsT1NE ((p set)) #"yT1 p -> ~ zEmpty p"
-			(fresh '(!! eex z @ Lsyl (Lcon2 emptyNo) (Lsyl upLeft anr))))
+			'(!! eex z @ Lsyl (Lcon2 emptyNo) (Lsyl upLeft anr)))
 		(theorem F ir_tsLookG ((g g2 i t set)) #"g =s g2 -> (ir_look g i t <-> ir_look g2 i t)"
-			(fresh
-				'(!! exeqd c @ !! exeqd d @ !! exeqd z @ !! exeqd h @ !! exeqd y @ aneq1d @ aneq1d @ aneq1d @
-					aneq1d opCongB)))
+			'(!! exeqd c @ !! exeqd d @ !! exeqd z @ !! exeqd h @ !! exeqd y @ aneq1d @ aneq1d @ aneq1d @
+				aneq1d opCongB))
 		(theorem F ir_tsLookI ((g i i2 t set)) #"i =s i2 -> (ir_look g i t <-> ir_look g i2 t)"
-			(fresh
-				'(!! exeqd c @ !! exeqd d @ !! exeqd z @ !! exeqd h @ !! exeqd y @ aneq1d @ aneq1d @ aneq1d @
-					aneq1d opCongA)))
+			'(!! exeqd c @ !! exeqd d @ !! exeqd z @ !! exeqd h @ !! exeqd y @ aneq1d @ aneq1d @ aneq1d @
+				aneq1d opCongA))
 		(theorem F ir_tsEqShl ((A B C class)) #"A = B -> (A = C <-> B = C)"
-			(fresh '(!! aleqd x @ bieq1d (!! eal x))))
+			'(!! aleqd x @ bieq1d (!! eal x)))
 		(theorem F ir_tsEqShr ((A B C class)) #"A = B -> (C = A <-> C = B)"
-			(fresh '(!! aleqd x @ bieq2d (!! eal x))))
+			'(!! aleqd x @ bieq2d (!! eal x)))
 		(theorem F ir_tsCv ((a b set)) #"a =s b -> a = b"
 			'(bi2i mSetEq))
 		(theorem F ir_tsSetEq ((a b set) (A class)) #"a =s b -> (a = A <-> b = A)"
 			'(Lsyl ir_tsEqShl ir_tsCv))
 		(theorem F ir_tstateInj ((p b g q s p2 b2 g2 q2 set))
 			#"ir_tstate p b g q s -> ir_tstate p2 b2 g2 q2 s -> p =s p2 /\ b =s b2 /\ g =s g2 /\ q =s q2"
-			(fresh
-				'(!! eex x @ !! eex y @ Lcom12 @ !! eex x2 @ !! eex y2 @ exp @ Lmpd
-					(sylc opInject (Lsyl anr anr) (Lsyl anr anl)) @ exp @ Lmpd
-					(sylc opInject (Lsyl anlr (Lsyl anr anl))
-						(mpbird (Lsyl opCongP (Lsyl anr anr)) (Lsyl anlr (Lsyl anl anl)))) @ exp @ Lmpd
-					(sylc opInject (Lsyl anll (Lsyl anr (Lsyl anl anl)))
-						(mpbird (Lsyl opCongP (Lsyl anr anr)) (Lsyl anll (Lsyl anl (Lsyl anl anl))))) @ exp @
-					iand (iand (iand (Lsyl anl (Lsyl anr anll)) (Lsyl anl anlr)) anrl) anrr)))
+			'(!! eex x @ !! eex y @ Lcom12 @ !! eex x2 @ !! eex y2 @ exp @ Lmpd
+				(sylc opInject (Lsyl anr anr) (Lsyl anr anl)) @ exp @ Lmpd
+				(sylc opInject (Lsyl anlr (Lsyl anr anl))
+					(mpbird (Lsyl opCongP (Lsyl anr anr)) (Lsyl anlr (Lsyl anl anl)))) @ exp @ Lmpd
+				(sylc opInject (Lsyl anll (Lsyl anr (Lsyl anl anl)))
+					(mpbird (Lsyl opCongP (Lsyl anr anr)) (Lsyl anll (Lsyl anl (Lsyl anl anl))))) @ exp @
+				iand (iand (iand (Lsyl anl (Lsyl anr anll)) (Lsyl anl anlr)) anrl) anrr))
 		(theorem F ir_tstateExists ((bound s set) (p b g q set)) #"E. s ir_tstate p b g q s"
-			(fresh
-				'(ax_mp orderedPairExists @ !! eex x @ mpi orderedPairExists @ Lcom12 @ !! eex y @ Lcom12 @
-					exp @ mpi orderedPairExists @ !! eximd s @ exp @ Lsyl (!! iex x) @ Lsyl (!! iex y) Lid)))
+			'(ax_mp orderedPairExists @ !! eex x @ mpi orderedPairExists @ Lcom12 @ !! eex y @ Lcom12 @
+				exp @ mpi orderedPairExists @ !! eximd s @ exp @ Lsyl (!! iex x) @ Lsyl (!! iex y) Lid))
 		(theorem F ir_tsReachA ((Pc class) (s s2 d set)) #"s =s s2 -> (yReach Pc s d <-> yReach Pc s2 d)"
-			(fresh '(!! exeqd T @ aneqd elemEq @ !! aleqd X @ imeq1d elemEq)))
+			'(!! exeqd T @ aneqd elemEq @ !! aleqd X @ imeq1d elemEq))
 		(theorem F ir_tsReachB ((Pc class) (s d d2 set)) #"d =s d2 -> (yReach Pc s d <-> yReach Pc s d2)"
-			(fresh '(!! exeqd T @ aneq2d @ !! aleqd X @ imeq2d @ imeq2d elemEq)))
+			'(!! exeqd T @ aneq2d @ !! aleqd X @ imeq2d @ imeq2d elemEq))
 		(theorem F ir_tsStepS ((P class) (s s2 d set)) #"s =s s2 -> (ir_tstep P s d <-> ir_tstep P s2 d)"
-			(fresh '(exeqd @ exeqd @ exeqd @ exeqd @ aneq1d ir_tsCongS)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15) '(exeqd @ exeqd @ exeqd @ exeqd @ aneq1d ir_tsCongS)))
 		(theorem F ir_tsStepD ((P class) (s d d2 set)) #"d =s d2 -> (ir_tstep P s d <-> ir_tstep P s d2)"
-			(fresh
-				'(exeqd @ exeqd @ exeqd @ exeqd @ aneq2d @ oreqd
+			'(!! exeqd aux12 @ !! exeqd aux1 @ !! exeqd aux14 @ !! exeqd aux15 @ aneq2d @ oreqd
+				(oreqd
 					(oreqd
 						(oreqd
-							(oreqd
-								(aneq2d @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq1d @ aneq2d ir_tsCongS)
-								(aneq2d @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq2d ir_tsCongS))
-							(aneq2d @ exeqd @ exeqd @ aneq2d @ exeqd @ aneq2d @ exeqd @ exeqd @ exeqd @ aneq2d
-								ir_tsCongS))
-						(aneq2d @ exeqd @ exeqd @ aneq2d @ exeqd @ exeqd @ aneq2d ir_tsCongS))
-					(aneq2d @ exeqd @ exeqd @ exeqd @ exeqd @ aneq2d @ oreqd ir_tsCongS ir_tsCongS))))
+							(aneq2d @ !! exeqd aux6 @ !! exeqd aux11 @ !! exeqd aux13 @ !! exeqd aux2 @ !! exeqd aux3 @ !! exeqd aux8 @ aneq1d @ aneq2d ir_tsCongS)
+							(aneq2d @ !! exeqd aux9 @ exeqd @ exeqd @ !! exeqd aux10 @ exeqd @ exeqd @ aneq2d ir_tsCongS))
+						(aneq2d @ exeqd @ exeqd @ aneq2d @ !! exeqd aux4 @ aneq2d @ !! exeqd aux7 @ !! exeqd aux5 @ exeqd @ aneq2d
+							ir_tsCongS))
+					(aneq2d @ exeqd @ exeqd @ aneq2d @ exeqd @ exeqd @ aneq2d ir_tsCongS))
+				(aneq2d @ exeqd @ exeqd @ exeqd @ exeqd @ aneq2d @ oreqd ir_tsCongS ir_tsCongS)))
 		(theorem F ir_tsDoneS ((s s2 set)) #"s =s s2 -> (ir_tdone s <-> ir_tdone s2)"
-			(fresh '(exeqd @ exeqd @ exeqd @ exeqd @ aneq1d ir_tsCongS)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) '(exeqd @ exeqd @ exeqd @ exeqd @ aneq1d ir_tsCongS)))
 		(theorem F ir_tWStep ((P class) (s d set)) #"yStep (ir_tW P) s d <-> ir_tstep P s d"
-			(fresh '(!! ir_relStep c e @ exp @ bitrd (Lsyl ir_tsStepS anl) (Lsyl ir_tsStepD anr))))
+			'(!! ir_relStep c e @ exp @ bitrd (Lsyl ir_tsStepS anl) (Lsyl ir_tsStepD anr)))
 		(theorem F ir_tsGet3
 			((bound x y z set) (a b c set) (p (wff x y z)) (q wff)
 				(h #"x =s a /\ y =s b /\ z =s c -> (p <-> q)"))
@@ -88,19 +83,17 @@
 				(Lsyl h (iand (iand anr anlr) (Lsyl anl anll))) (Lsyl anr anll)))
 		(theorem F ir_tsBlk ((v q b v2 q2 b2 set) (P class))
 			#"v =s v2 /\ q =s q2 /\ b =s b2 -> (ir_block v q b e. P <-> ir_block v2 q2 b2 e. P)"
-			(fresh
-				'(!! exeqd x @ aneq1d @ Lsyl ir_tsEqShr @ sylc ir_pairEq (Lsyl ir_tsCv anll)
-					(sylc ir_pairEq (Lsyl ir_tsCv anlr) (Lsyl ir_tsCv anr)))))
+			'(!! exeqd x @ aneq1d @ Lsyl ir_tsEqShr @ sylc ir_pairEq (Lsyl ir_tsCv anll)
+				(sylc ir_pairEq (Lsyl ir_tsCv anlr) (Lsyl ir_tsCv anr))))
 		(theorem F ir_validE ((bound y set) (P class) (v q b s z n d set))
 			#"ir_valid P -> ir_block v q b e. P -> zEmpty z -> zEmpty n -> ir_tstate z b q n s -> yReach (ir_tW P) s d -> E. y ir_tstep P d y \/ ir_tdone d"
-			(fresh
-				'(syl6
-					(imim2i @ imim2i @ imim2i @ get @ bi1d @ imeqd ir_tsReachB @ oreqd (exeqd ir_tsStepS)
-						ir_tsDoneS) @ syl6
-					(ir_tsGet3 @ imeqd (Lsyl emptyCong anlr) @ imeqd (Lsyl emptyCong anr) @ imeqd
-						(bitrd (Lsyl ir_tsCongS anll) @ bitrd (Lsyl ir_tsCongP anlr) (Lsyl ir_tsCongQ anr)) @
-						aleqd @ imeq1d @ Lsyl ir_tsReachA anll) @ ir_tsGet3 @ imeqd ir_tsBlk @ aleqd @ aleqd @
-					aleqd @ imeq2d @ imeq2d @ imeq1d @ bitrd (Lsyl ir_tsCongB anr) (Lsyl ir_tsCongG anlr))))
+			'(syl6
+				(imim2i @ imim2i @ imim2i @ !! get aux1 @ bi1d @ imeqd ir_tsReachB @ oreqd (exeqd ir_tsStepS)
+					ir_tsDoneS) @ syl6
+				(!! ir_tsGet3 aux7 aux4 aux6 @ imeqd (Lsyl emptyCong anlr) @ imeqd (Lsyl emptyCong anr) @ imeqd
+					(bitrd (Lsyl ir_tsCongS anll) @ bitrd (Lsyl ir_tsCongP anlr) (Lsyl ir_tsCongQ anr)) @
+					aleqd @ imeq1d @ Lsyl ir_tsReachA anll) @ !! ir_tsGet3 aux2 aux5 aux3 @ imeqd ir_tsBlk @ aleqd @ aleqd @
+				aleqd @ imeq2d @ imeq2d @ imeq1d @ bitrd (Lsyl ir_tsCongB anr) (Lsyl ir_tsCongG anlr)))
 		(theorem F ir_validI
 			((bound v q b s z n d y set) (P class)
 				(h
@@ -115,14 +108,14 @@
 		(define ts-fq `(aneqd ,ts-f ,ts-q))
 		(theorem F ir_tsOpTyC ((P class) (f q r f2 q2 set))
 			#"f =s f2 /\ q =s q2 -> (ir_opTy P f q r <-> ir_opTy P f2 q2 r)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(orsd
 					(list (ex 1 `(aneq1d ,ts-fq)) (ex 1 `(aneq1d ,ts-fq)) `(aneq1d ,ts-fq) `(aneq1d ,ts-fq)
 						`(aneq1d ,ts-fq) `(aneq1d ,ts-fq) `(aneq1d ,ts-fq) (ex 1 `(aneq1d ,ts-fq))
 						(ex 2 `(aneq1d (aneq1d ,ts-fq))) (ex 1 `(aneq1d ,ts-fq)) (ex 2 `(aneq1d ,ts-fq))
 						`(aneq1d ,ts-fq) `(aneq1d ,ts-fq)))))
 		(theorem F ir_tsEffTyC ((f q f2 q2 set)) #"f =s f2 /\ q =s q2 -> (ir_effTy f q <-> ir_effTy f2 q2)"
-			(fresh `(oreqd ,ts-fq ,(ex 1 ts-fq))))
+			(with-dummies (aux1) `(oreqd ,ts-fq ,(ex 1 ts-fq))))
 		(theorem F ir_tsAll ((p b g q p2 b2 g2 q2 s set))
 			#"p =s p2 /\ b =s b2 /\ g =s g2 /\ q =s q2 -> (ir_tstate p b g q s <-> ir_tstate p2 b2 g2 q2 s)"
 			'(bitrd (Lsyl ir_tsCongP an3l) @ bitrd (Lsyl ir_tsCongB anllr) @ bitrd (Lsyl ir_tsCongG anlr)
@@ -136,7 +129,7 @@
 					(let ((r3 `(Lsyl anr ,r2)))
 						(let ((r4 `(Lsyl anr ,r3)))
 							(let ((G `(iand (iand (iand (Lsyl anl ,r3) (Lsyl anl ,r2)) (Lsyl anl anr)) anl)))
-								(fresh `(ibid (Lcom12 (!! eex p (!! eex b (!! eex g (!! eex q (expcom (mpbid (Lsyl h (sylc ir_tstateInj anrl anl)) anrr))))))) (exp (!! put p (exp (!! put b (exp (!! put g (exp (!! put q (exp (iand (mpbird (Lsyl ir_tsAll ,G) (Lsyl anl ,r4)) (mpbird (Lsyl h ,G) (Lsyl anr ,r4))))))))))))))))))))
+								(refine `(ibid (Lcom12 (!! eex p (!! eex b (!! eex g (!! eex q (expcom (mpbid (Lsyl h (sylc ir_tstateInj anrl anl)) anrr))))))) (exp (!! put p (exp (!! put b (exp (!! put g (exp (!! put q (exp (iand (mpbird (Lsyl ir_tsAll ,G) (Lsyl anl ,r4)) (mpbird (Lsyl h ,G) (Lsyl anr ,r4))))))))))))))))))))
 		(define u-emp '(Lsyl emptyCong an3l))
 		(define u-t1 '(Lsyl ir_tsT1Cong an3l))
 		(define u-b '(Lsyl ir_tsSetEq anllr))
@@ -147,30 +140,28 @@
 		# The type step from a state with known components
 		(theorem F ir_tsStepE ((bound f a k y c n i t z h r set) (P class) (s d p b g q set))
 			#"ir_tstate p b g q s -> (ir_tstep P s d <-> zEmpty p /\ E. f E. a E. k E. y E. c E. n (yT1 y /\ zEmpty n /\ ir_tstate y c g n d /\ (b = ir_op f a k /\ c = ir_pair a (ir_kOp f k) \/ b = ir_eff f a k /\ c = ir_pair a (ir_kEff f k) \/ b = ir_jmp f a /\ c = ir_pair a (ir_kJmp f))) \/ yT1 p /\ E. i E. a E. k E. t E. c E. n (b = ir_pair (ir_pair i a) k /\ ir_look g i t /\ c = ir_pair a k /\ zOp t q n /\ ir_tstate p c g n d) \/ yT1 p /\ E. f E. k (b = ir_pair cz (ir_kOp f k) /\ E. r (ir_opTy P f q r /\ E. z E. h E. n (zEmpty z /\ zOp r g h /\ zEmpty n /\ ir_tstate z k h n d))) \/ yT1 p /\ E. f E. k (b = ir_pair cz (ir_kEff f k) /\ ir_effTy f q /\ E. z E. n (zEmpty z /\ zEmpty n /\ ir_tstate z k g n d)) \/ zEmpty p /\ E. i E. a E. k E. t (b = ir_br i a k /\ t = ir_tWord ir_w1 /\ ir_look g i t /\ (ir_tstate p a g q d \/ ir_tstate p k g q d)))"
-			(fresh
-				`(ir_tsUnfold
-					,(orsd
-						(list
-							`(aneqd ,u-emp
-								,(ex 6 `(aneqd (aneq2d ,u-tsg) (oreqd (oreqd (aneq1d ,u-b) (aneq1d ,u-b)) (aneq1d ,u-b)))))
-							`(aneqd ,u-t1
-								,(ex 6 `(aneqd (aneqd (aneq1d (aneqd ,u-b ,u-look)) (Lsyl opCongB anr)) ,u-tspg)))
-							`(aneqd ,u-t1
-								,(ex 2 `(aneqd ,u-b ,(ex 1 `(aneqd (Lsyl ir_tsOpTyC (iand eqidd anr)) ,(ex 3 '(aneq1d (aneq1d (aneq2d (Lsyl opCongB anlr))))))))))
-							`(aneqd ,u-t1
-								,(ex 2 `(aneqd (aneqd ,u-b (Lsyl ir_tsEffTyC (iand eqidd anr))) ,(ex 2 `(aneq2d ,u-tsg)))))
-							`(aneqd ,u-emp
-								,(ex 4 `(aneqd (aneqd (aneq1d ,u-b) ,u-look) (oreqd ,u-tspgq ,u-tspgq)))))))))
+			`(!! ir_tsUnfold aux2 aux1 aux3 aux4
+				,(orsd
+					(list
+						`(aneqd ,u-emp
+							,(ex 6 `(aneqd (aneq2d ,u-tsg) (oreqd (oreqd (aneq1d ,u-b) (aneq1d ,u-b)) (aneq1d ,u-b)))))
+						`(aneqd ,u-t1
+							,(ex 6 `(aneqd (aneqd (aneq1d (aneqd ,u-b ,u-look)) (Lsyl opCongB anr)) ,u-tspg)))
+						`(aneqd ,u-t1
+							,(ex 2 `(aneqd ,u-b ,(ex 1 `(aneqd (Lsyl ir_tsOpTyC (iand eqidd anr)) ,(ex 3 '(aneq1d (aneq1d (aneq2d (Lsyl opCongB anlr))))))))))
+						`(aneqd ,u-t1
+							,(ex 2 `(aneqd (aneqd ,u-b (Lsyl ir_tsEffTyC (iand eqidd anr))) ,(ex 2 `(aneq2d ,u-tsg)))))
+						`(aneqd ,u-emp
+							,(ex 4 `(aneqd (aneqd (aneq1d ,u-b) ,u-look) (oreqd ,u-tspgq ,u-tspgq))))))))
 		# The successful end from a state with known components
 		(theorem F ir_tsDoneE ((bound i t set) (s p b g q set))
 			#"ir_tstate p b g q s -> (ir_tdone s <-> yT1 p /\ E. i E. t (b = ir_pair cz (ir_kJmp i) /\ t = ir_tCode q /\ ir_look g i t) \/ zEmpty p /\ E. i E. t (b = ir_exit i /\ t = ir_tWord ir_w1 /\ ir_look g i t))"
-			(fresh
-				`(ir_tsUnfold @ oreqd
-					(aneqd ,u-t1
-						,(ex 2
-							`(aneqd
-								(aneqd ,u-b (Lsyl ir_tsEqShr (sylc ir_pairEq (La1i mEqId) (Lsyl ir_tsCv anr))))
-								,u-look))) (aneqd ,u-emp ,(ex 2 `(aneqd (aneq1d ,u-b) ,u-look))))))
+			`(!! ir_tsUnfold aux2 aux3 aux4 aux1 @ oreqd
+				(aneqd ,u-t1
+					,(ex 2
+						`(aneqd
+							(aneqd ,u-b (Lsyl ir_tsEqShr (sylc ir_pairEq (La1i mEqId) (Lsyl ir_tsCv anr))))
+							,u-look))) (aneqd ,u-emp ,(ex 2 `(aneqd (aneq1d ,u-b) ,u-look)))))
 		(theorem F ir_tsNeq ((A B class) (b set) (h #"~ A = B")) #"b = A -> ~ b = B"
 			'(mtd (La1i h) @ exp @ sylc ir_eqtr (Lsyl ir_eqcom anl) anr))
 		(theorem F ir_tsPairNe1
@@ -303,121 +294,110 @@
 		# Type steps and successful ends by the shape of the code
 		(theorem F ir_tstepOp ((bound y c n set) (P class) (s d p b g q f a k set))
 			#"ir_tstate p b g q s -> zEmpty p -> b = ir_op f a k -> (ir_tstep P s d <-> E. y E. c E. n (yT1 y /\ zEmpty n /\ c = ir_pair a (ir_kOp f k) /\ ir_tstate y c g n d))"
-			(fresh
-				`(exp @ exp @ bitrd (Lsyl ir_tsStepE anll)
-					,(bt (list p-emp p-emp p-emp (kill 4 'an3l (codeNe 0 2)))
-						`(bitrd (Lsyl bian1 anlr)
-							(bitrd
-								,(ex 6 `(aneq2d (bitrd (Lsyl bior2 (Lsyl (con3 anl) (Lsyl ,(codeNe 0 3) anr))) (Lsyl bior2 (Lsyl (con3 anl) (Lsyl ,(codeNe 0 1) anr))))))
-								(ir_tsM3 ,(h1 3 '(ir_tsI3 ir_czIsSet) '(Lsyl anl anr)) ,(ex 3 `(ir_tsRe1 ,(hb (peq pid (peq (cvr e31) (peq (cvr e32) (cvr e33))))) (Lsyl ir_tsEqShr ,(peq (cvf e32) (peq pid (peq (cvf e31) (cvf e33))))))))))))))
+			`(exp @ exp @ bitrd (Lsyl (!! ir_tsStepE aux7 aux6 aux8 _ _ _ aux5 aux4 aux1 aux2 aux3) anll)
+				,(bt (list p-emp p-emp p-emp (kill 4 'an3l (codeNe 0 2)))
+					`(bitrd (Lsyl bian1 anlr)
+						(bitrd
+							,(ex 6 `(aneq2d (bitrd (Lsyl bior2 (Lsyl (con3 anl) (Lsyl ,(codeNe 0 3) anr))) (Lsyl bior2 (Lsyl (con3 anl) (Lsyl ,(codeNe 0 1) anr))))))
+							(ir_tsM3 ,(h1 3 '(ir_tsI3 ir_czIsSet) '(Lsyl anl anr)) ,(ex 3 `(ir_tsRe1 ,(hb (peq pid (peq (cvr e31) (peq (cvr e32) (cvr e33))))) (Lsyl ir_tsEqShr ,(peq (cvf e32) (peq pid (peq (cvf e31) (cvf e33)))))))))))))
 		(theorem F ir_tstepEff ((bound y c n set) (P class) (s d p b g q f a k set))
 			#"ir_tstate p b g q s -> zEmpty p -> b = ir_eff f a k -> (ir_tstep P s d <-> E. y E. c E. n (yT1 y /\ zEmpty n /\ c = ir_pair a (ir_kEff f k) /\ ir_tstate y c g n d))"
-			(fresh
-				`(exp @ exp @ bitrd (Lsyl ir_tsStepE anll)
-					,(bt (list p-emp p-emp p-emp (kill 4 'an3l (codeNe 1 2)))
-						`(bitrd (Lsyl bian1 anlr)
-							(bitrd
-								,(ex 6 `(aneq2d (bitrd (Lsyl bior2 (Lsyl (con3 anl) (Lsyl ,(codeNe 1 3) anr))) (Lsyl bior1 (Lsyl (con3 anl) (Lsyl ,(codeNe 1 0) anr))))))
-								(ir_tsM3 ,(h1 3 `(ir_tsI3 ,(isN 1)) '(Lsyl anl anr)) ,(ex 3 `(ir_tsRe1 ,(hb (peq pid (peq (cvr e31) (peq (cvr e32) (cvr e33))))) (Lsyl ir_tsEqShr ,(peq (cvf e32) (peq pid (peq (cvf e31) (cvf e33))))))))))))))
+			`(exp @ exp @ bitrd (Lsyl (!! ir_tsStepE aux7 aux6 aux8 _ _ _ aux5 aux4 aux1 aux2 aux3) anll)
+				,(bt (list p-emp p-emp p-emp (kill 4 'an3l (codeNe 1 2)))
+					`(bitrd (Lsyl bian1 anlr)
+						(bitrd
+							,(ex 6 `(aneq2d (bitrd (Lsyl bior2 (Lsyl (con3 anl) (Lsyl ,(codeNe 1 3) anr))) (Lsyl bior1 (Lsyl (con3 anl) (Lsyl ,(codeNe 1 0) anr))))))
+							(ir_tsM3 ,(h1 3 `(ir_tsI3 ,(isN 1)) '(Lsyl anl anr)) ,(ex 3 `(ir_tsRe1 ,(hb (peq pid (peq (cvr e31) (peq (cvr e32) (cvr e33))))) (Lsyl ir_tsEqShr ,(peq (cvf e32) (peq pid (peq (cvf e31) (cvf e33)))))))))))))
 		(theorem F ir_tstepJmp ((bound y c n set) (P class) (s d p b g q i a set))
 			#"ir_tstate p b g q s -> zEmpty p -> b = ir_jmp i a -> (ir_tstep P s d <-> E. y E. c E. n (yT1 y /\ zEmpty n /\ c = ir_pair a (ir_kJmp i) /\ ir_tstate y c g n d))"
-			(fresh
-				`(exp @ exp @ bitrd (Lsyl ir_tsStepE anll)
-					,(bt (list p-emp p-emp p-emp (kill 4 'an3l (codeNe 3 2)))
-						`(bitrd (Lsyl bian1 anlr)
-							(bitrd
-								,(ex 6 `(aneq2d (Lsyl bior1 ,(nor (list `(Lsyl (con3 anl) (Lsyl ,(codeNe 3 0) anr)) `(Lsyl (con3 anl) (Lsyl ,(codeNe 3 1) anr)))))))
-								(bitrd ,(ex 2 '(La1i exbi)) (ir_tsM2 ,(h1 3 `(ir_tsI2 ,(isN 3)) '(Lsyl anl anr)) ,(ex 3 `(ir_tsRe1 ,(hb (peq pid (peq (cvr e21) (cvr e22)))) (Lsyl ir_tsEqShr ,(peq (cvf e22) (peq pid (cvf e21))))))))))))))
+			`(exp @ exp @ bitrd (Lsyl (!! ir_tsStepE aux8 aux7 aux6 _ _ _ aux5 aux4 aux1 aux2 aux3) anll)
+				,(bt (list p-emp p-emp p-emp (kill 4 'an3l (codeNe 3 2)))
+					`(bitrd (Lsyl bian1 anlr)
+						(bitrd
+							,(ex 6 `(aneq2d (Lsyl bior1 ,(nor (list `(Lsyl (con3 anl) (Lsyl ,(codeNe 3 0) anr)) `(Lsyl (con3 anl) (Lsyl ,(codeNe 3 1) anr)))))))
+							(bitrd ,(ex 2 '(La1i exbi)) (ir_tsM2 ,(h1 3 `(ir_tsI2 ,(isN 3)) '(Lsyl anl anr)) ,(ex 3 `(ir_tsRe1 ,(hb (peq pid (peq (cvr e21) (cvr e22)))) (Lsyl ir_tsEqShr ,(peq (cvf e22) (peq pid (cvf e21)))))))))))))
 		(theorem F ir_tstepArg ((bound t c n set) (P class) (s d p b g q i a k set))
 			#"ir_tstate p b g q s -> yT1 p -> b = ir_pair (ir_pair i a) k -> (ir_tstep P s d <-> E. t E. c E. n (ir_look g i t /\ c = ir_pair a k /\ zOp t q n /\ ir_tstate p c g n d))"
-			(fresh
-				`(exp @ exp @ bitrd (Lsyl ir_tsStepE anll)
-					,(bt (list (kill 2 'anl (kNe 3 0)) (kill 2 'anll (kNe 3 1)) p-t1)
-						`(bitrd (Lsyl bior1 ,p-t1)
-							(bitrd (Lsyl bian1 anlr)
-								(ir_tsM3 ,(h1 3 'ir_tsIA 'an4l) ,(ex 3 `(aneq1d (aneq1d (aneqd (bitrd (Lsyl bian1 ,(hb (peq (peq (cvr e31) (cvr e32)) (cvr e33)))) (Lsyl ir_tsLookI ,e31)) (Lsyl ir_tsEqShr ,(peq (cvf e32) (cvf e33))))))))))))))
+			`(exp @ exp @ bitrd (Lsyl (!! ir_tsStepE aux5 aux7 aux8 aux1 _ _ aux6 _ aux2 aux3 aux4) anll)
+				,(bt (list (kill 2 'anl (kNe 3 0)) (kill 2 'anll (kNe 3 1)) p-t1)
+					`(bitrd (Lsyl bior1 ,p-t1)
+						(bitrd (Lsyl bian1 anlr)
+							(ir_tsM3 ,(h1 3 'ir_tsIA 'an4l) ,(ex 3 `(aneq1d (aneq1d (aneqd (bitrd (Lsyl bian1 ,(hb (peq (peq (cvr e31) (cvr e32)) (cvr e33)))) (Lsyl ir_tsLookI ,e31)) (Lsyl ir_tsEqShr ,(peq (cvf e32) (cvf e33)))))))))))))
 		(theorem F ir_tstepKOp ((bound r z h n set) (P class) (s d p b g q f k set))
 			#"ir_tstate p b g q s -> yT1 p -> b = ir_pair cz (ir_kOp f k) -> (ir_tstep P s d <-> E. r (ir_opTy P f q r /\ E. z E. h E. n (zEmpty z /\ zOp r g h /\ zEmpty n /\ ir_tstate z k h n d)))"
-			(fresh
-				`(exp @ exp @ bitrd (Lsyl ir_tsStepE anll)
-					,(bt (list (kill 2 'anll (kNe 0 1)) p-t1)
-						`(bitrd (Lsyl bior1 ,(nor (list p-t1 (kill 6 'an4l (kNe 0 3)))))
-							(bitrd (Lsyl bian1 anlr)
-								(ir_tsM2 ,(h1 0 '(ir_tsIK2 ir_czIsSet) 'anl) (bitrd (Lsyl bian1 ,(hb (peq pid (peq pid (peq (cvr e21) (cvr e22)))))) ,(ex 1 `(aneqd (Lsyl ir_tsOpTyC (iand ,e21 eqidd)) ,(ex 3 `(aneq2d (Lsyl ir_tsCongB ,e22)))))))))))))
+			`(exp @ exp @ bitrd (Lsyl (!! ir_tsStepE aux6 aux4 aux7 aux1 aux3 _ aux5 aux2) anll)
+				,(bt (list (kill 2 'anll (kNe 0 1)) p-t1)
+					`(bitrd (Lsyl bior1 ,(nor (list p-t1 (kill 6 'an4l (kNe 0 3)))))
+						(bitrd (Lsyl bian1 anlr)
+							(ir_tsM2 ,(h1 0 '(ir_tsIK2 ir_czIsSet) 'anl) (bitrd (Lsyl bian1 ,(hb (peq pid (peq pid (peq (cvr e21) (cvr e22)))))) ,(ex 1 `(aneqd (Lsyl ir_tsOpTyC (iand ,e21 eqidd)) ,(ex 3 `(aneq2d (Lsyl ir_tsCongB ,e22))))))))))))
 		(theorem F ir_tstepKEff ((bound z n set) (P class) (s d p b g q f k set))
 			#"ir_tstate p b g q s -> yT1 p -> b = ir_pair cz (ir_kEff f k) -> (ir_tstep P s d <-> ir_effTy f q /\ E. z E. n (zEmpty z /\ zEmpty n /\ ir_tstate z k g n d))"
-			(fresh
-				`(exp @ exp @ bitrd (Lsyl ir_tsStepE anll)
-					,(bt (list p-t1)
-						`(bitrd
-							(Lsyl bior1 ,(nor (list p-t1 (kill 6 'an4l (kNe 1 3)) (kill 2 'anl (kNe 1 0)))))
-							(bitrd (Lsyl bian1 anlr)
-								(ir_tsM2 ,(h1 0 `(ir_tsIK2 ,(isN 1)) 'anll) (aneqd (bitrd (Lsyl bian1 ,(hb (peq pid (peq pid (peq (cvr e21) (cvr e22)))))) (Lsyl ir_tsEffTyC (iand ,e21 eqidd))) ,(ex 2 `(aneq2d (Lsyl ir_tsCongB ,e22)))))))))))
+			`(exp @ exp @ bitrd (Lsyl (!! ir_tsStepE aux8 aux6 aux9 aux1 aux5 _ aux7 aux4 _ aux2 aux3) anll)
+				,(bt (list p-t1)
+					`(bitrd
+						(Lsyl bior1 ,(nor (list p-t1 (kill 6 'an4l (kNe 1 3)) (kill 2 'anl (kNe 1 0)))))
+						(bitrd (Lsyl bian1 anlr)
+							(ir_tsM2 ,(h1 0 `(ir_tsIK2 ,(isN 1)) 'anll) (aneqd (bitrd (Lsyl bian1 ,(hb (peq pid (peq pid (peq (cvr e21) (cvr e22)))))) (Lsyl ir_tsEffTyC (iand ,e21 eqidd))) ,(ex 2 `(aneq2d (Lsyl ir_tsCongB ,e22))))))))))
 		(theorem F ir_tstepBr ((bound t set) (P class) (s d p b g q i k1 k2 set))
 			#"ir_tstate p b g q s -> zEmpty p -> b = ir_br i k1 k2 -> (ir_tstep P s d <-> E. t (t = ir_tWord ir_w1 /\ ir_look g i t) /\ (ir_tstate p k1 g q d \/ ir_tstate p k2 g q d))"
-			(fresh
-				`(exp @ exp @ bitrd (Lsyl ir_tsStepE anll) @ bitrd
-					(Lsyl bior1
-						,(nor
-							(list
-								`(Lsyl (con3 anr) ,(nex 6 `(Lsyl (con3 anr) ,(nor (list `(Lsyl (con3 anl) (Lsyl ,(codeNe 2 0) anr)) `(Lsyl (con3 anl) (Lsyl ,(codeNe 2 1) anr)) `(Lsyl (con3 anl) (Lsyl ,(codeNe 2 3) anr)))))))
-								p-emp p-emp p-emp))) @ bitrd (Lsyl bian1 anlr) @ ir_tsM3
-					,(h1 1 `(ir_tsI3 ,(isN 2)) 'an3l)
-					(bitrd
-						,(ex 1
-							`(aneqd
-								(aneqd (Lsyl bian1 ,(hb (peq pid (peq (cvr e31) (peq (cvr e32) (cvr e33)))))) (Lsyl ir_tsLookI ,e31))
-								(oreqd (Lsyl ir_tsCongB ,e32) (Lsyl ir_tsCongB ,e33)))) (La1i ir_tsExAn)))))
-		(theorem F ir_tstepKJmp ((P class) (s d p b g q i set))
-			#"ir_tstate p b g q s -> yT1 p -> b = ir_pair cz (ir_kJmp i) -> ~ ir_tstep P s d"
-			(fresh
-				`(exp @ exp @ mtbird (Lsyl ir_tsStepE anll)
-					,(nor
-						(list p-t1 (kill 6 'an4l (kNe 2 3)) (kill 2 'anl (kNe 2 0)) (kill 2 'anll (kNe 2 1))
-							p-t1)))))
-		(theorem F ir_tstepExit ((P class) (s d p b g q i set))
-			#"ir_tstate p b g q s -> zEmpty p -> b = ir_exit i -> ~ ir_tstep P s d"
-			(fresh
-				`(exp @ exp @ mtbird (Lsyl ir_tsStepE anll)
+			`(exp @ exp @ bitrd (Lsyl (!! ir_tsStepE aux7 _ _ aux4 aux5 aux6 _ _ aux1 aux2 aux3) anll) @ bitrd
+				(Lsyl bior1
 					,(nor
 						(list
-							`(Lsyl (con3 anr)
-								,(nex 6 `(Lsyl (con3 anr) ,(nor (list `(Lsyl (con3 anl) (Lsyl ,(codeNe 4 0) anr)) `(Lsyl (con3 anl) (Lsyl ,(codeNe 4 1) anr)) `(Lsyl (con3 anl) (Lsyl ,(codeNe 4 3) anr)))))))
-							p-emp p-emp p-emp (kill 4 'an3l (codeNe 4 2)))))))
+							`(Lsyl (con3 anr) ,(nex 6 `(Lsyl (con3 anr) ,(nor (list `(Lsyl (con3 anl) (Lsyl ,(codeNe 2 0) anr)) `(Lsyl (con3 anl) (Lsyl ,(codeNe 2 1) anr)) `(Lsyl (con3 anl) (Lsyl ,(codeNe 2 3) anr)))))))
+							p-emp p-emp p-emp))) @ bitrd (Lsyl bian1 anlr) @ !! ir_tsM3 aux8 aux9 aux10
+				,(h1 1 `(ir_tsI3 ,(isN 2)) 'an3l)
+				(bitrd
+					,(ex 1
+						`(aneqd
+							(aneqd (Lsyl bian1 ,(hb (peq pid (peq (cvr e31) (peq (cvr e32) (cvr e33)))))) (Lsyl ir_tsLookI ,e31))
+							(oreqd (Lsyl ir_tsCongB ,e32) (Lsyl ir_tsCongB ,e33)))) (La1i ir_tsExAn))))
+		(theorem F ir_tstepKJmp ((P class) (s d p b g q i set))
+			#"ir_tstate p b g q s -> yT1 p -> b = ir_pair cz (ir_kJmp i) -> ~ ir_tstep P s d"
+			`(exp @ exp @ mtbird (Lsyl (!! ir_tsStepE aux11 aux8 aux10 aux1 aux6 aux7 aux9 aux5 aux2 aux3 aux4) anll)
+				,(nor
+					(list p-t1 (kill 6 'an4l (kNe 2 3)) (kill 2 'anl (kNe 2 0)) (kill 2 'anll (kNe 2 1))
+						p-t1))))
+		(theorem F ir_tstepExit ((P class) (s d p b g q i set))
+			#"ir_tstate p b g q s -> zEmpty p -> b = ir_exit i -> ~ ir_tstep P s d"
+			`(exp @ exp @ mtbird (Lsyl (!! ir_tsStepE aux7 aux10 aux9 aux4 aux5 aux6 aux11 aux8 aux1 aux2 aux3) anll)
+				,(nor
+					(list
+						`(Lsyl (con3 anr)
+							,(nex 6 `(Lsyl (con3 anr) ,(nor (list `(Lsyl (con3 anl) (Lsyl ,(codeNe 4 0) anr)) `(Lsyl (con3 anl) (Lsyl ,(codeNe 4 1) anr)) `(Lsyl (con3 anl) (Lsyl ,(codeNe 4 3) anr)))))))
+						p-emp p-emp p-emp (kill 4 'an3l (codeNe 4 2))))))
 		(define (d-emp i)
 			`(exp (exp (mtbird (Lsyl ir_tsDoneE anll) ,(nor (list p-emp (kill 2 'anll (codeNe i 4))))))))
 		(define (d-t1 i)
 			`(exp (exp (mtbird (Lsyl ir_tsDoneE anll) ,(nor (list (kill 2 'anll (kNe i 2)) p-t1))))))
 		(theorem F ir_tdoneOp ((s p b g q f a k set))
 			#"ir_tstate p b g q s -> zEmpty p -> b = ir_op f a k -> ~ ir_tdone s"
-			(fresh (d-emp 0)))
+			(with-dummies (aux1 aux2) (d-emp 0)))
 		(theorem F ir_tdoneEff ((s p b g q f a k set))
 			#"ir_tstate p b g q s -> zEmpty p -> b = ir_eff f a k -> ~ ir_tdone s"
-			(fresh (d-emp 1)))
+			(with-dummies (aux1 aux2) (d-emp 1)))
 		(theorem F ir_tdoneJmp ((s p b g q i a set))
 			#"ir_tstate p b g q s -> zEmpty p -> b = ir_jmp i a -> ~ ir_tdone s"
-			(fresh (d-emp 3)))
+			(with-dummies (aux1 aux2) (d-emp 3)))
 		(theorem F ir_tdoneArg ((s p b g q i a k set))
 			#"ir_tstate p b g q s -> yT1 p -> b = ir_pair (ir_pair i a) k -> ~ ir_tdone s"
-			(fresh (d-t1 3)))
+			(with-dummies (aux1 aux2) (d-t1 3)))
 		(theorem F ir_tdoneKOp ((s p b g q f k set))
 			#"ir_tstate p b g q s -> yT1 p -> b = ir_pair cz (ir_kOp f k) -> ~ ir_tdone s"
-			(fresh (d-t1 0)))
+			(with-dummies (aux1 aux2) (d-t1 0)))
 		(theorem F ir_tdoneKEff ((s p b g q f k set))
 			#"ir_tstate p b g q s -> yT1 p -> b = ir_pair cz (ir_kEff f k) -> ~ ir_tdone s"
-			(fresh (d-t1 1)))
+			(with-dummies (aux1 aux2) (d-t1 1)))
 		(theorem F ir_tdoneBr ((s p b g q i k1 k2 set))
 			#"ir_tstate p b g q s -> zEmpty p -> b = ir_br i k1 k2 -> ~ ir_tdone s"
-			(fresh (d-emp 2)))
+			(with-dummies (aux1 aux2) (d-emp 2)))
 		(theorem F ir_tdoneKJmp ((bound t set) (s p b g q i set))
 			#"ir_tstate p b g q s -> yT1 p -> b = ir_pair cz (ir_kJmp i) -> (ir_tdone s <-> E. t (t = ir_tCode q /\ ir_look g i t))"
-			(fresh
-				`(exp @ exp @ bitrd (Lsyl ir_tsDoneE anll) @ bitrd (Lsyl bior2 ,p-t1) @ bitrd
-					(Lsyl bian1 anlr) @ ir_tsM1 ,(h1 1 `(ir_tsIK1 ,(isN 2)) 'anll)
-					,(ex 1 `(aneqd (Lsyl bian1 ,(hb (peq pid (peq pid (cvr 'anr))))) (Lsyl ir_tsLookI anr))))))
+			`(exp @ exp @ bitrd (Lsyl ir_tsDoneE anll) @ bitrd (Lsyl bior2 ,p-t1) @ bitrd
+				(Lsyl bian1 anlr) @ !! ir_tsM1 aux1 ,(h1 1 `(ir_tsIK1 ,(isN 2)) 'anll)
+				,(ex 1 `(aneqd (Lsyl bian1 ,(hb (peq pid (peq pid (cvr 'anr))))) (Lsyl ir_tsLookI anr)))))
 		(theorem F ir_tdoneExit ((bound t set) (s p b g q i set))
 			#"ir_tstate p b g q s -> zEmpty p -> b = ir_exit i -> (ir_tdone s <-> E. t (t = ir_tWord ir_w1 /\ ir_look g i t))"
-			(fresh
-				`(exp @ exp @ bitrd (Lsyl ir_tsDoneE anll) @ bitrd (Lsyl bior1 ,p-emp) @ bitrd
-					(Lsyl bian1 anlr) @ ir_tsM1 ,(h1 1 `(ir_tsI1 ,(isN 4)) 'anll)
-					,(ex 1 `(aneqd (Lsyl bian1 ,(hb (peq pid (cvr 'anr)))) (Lsyl ir_tsLookI anr))))))))
+			`(exp @ exp @ bitrd (Lsyl ir_tsDoneE anll) @ bitrd (Lsyl bior1 ,p-emp) @ bitrd
+				(Lsyl bian1 anlr) @ !! ir_tsM1 aux1 ,(h1 1 `(ir_tsI1 ,(isN 4)) 'anll)
+				,(ex 1 `(aneqd (Lsyl bian1 ,(hb (peq pid (cvr 'anr)))) (Lsyl ir_tsLookI anr)))))))

@@ -16,31 +16,29 @@
 		(def F cp_compile ((M D G L X class)) class
 			#"wr_ite (lw_ok M D G L X) (cp_ok (lw_image D G L X)) cp_error")
 		(theorem F cpR_errEl ((z set)) #"z ec. cp_error <-> z = quote_pair mz mz"
-			(fresh '(!! mBeta x @ Lsyl Teqeq1 (bi2i mSetEq))))
+			'(!! mBeta x @ Lsyl Teqeq1 (bi2i mSetEq)))
 		(theorem F cpR_okEl ((z set) (Y class) (bound y set))
 			#"z ec. cp_ok Y <-> E. y (y ec. Y /\ z = quote_pair u1 y)"
-			(fresh '(!! mBeta x @ !! exeqd y @ aneq2d @ Lsyl Teqeq1 (bi2i mSetEq))))
+			'(!! mBeta x @ !! exeqd y @ aneq2d @ Lsyl Teqeq1 (bi2i mSetEq)))
 		(theorem F cpR_pairSet ((y set) (bound z set)) #"E. z z = quote_pair u1 y"
 			'(quote_pairIsSet lwC_oSet quote_setIsSet))
 		(theorem F cp_okNe ((Y class)) #"~ cp_ok Y = cp_error"
-			(fresh
-				'(mt
-					(!! opsUse z (La1i @ quote_pairIsSet lwC_zSet lwC_zSet) @ !! opsUse y
-						(Lsyl (bi1i cpR_okEl) @ mpbird (Lsyl tagElt anl) (Lsyl (bi2i cpR_errEl) anr)) @ Lsyl
-						anl @ Lsyl (lwL_pairInjS lwC_zSet lwC_zSet lwC_oSet quote_setIsSet) @ sylc Teqtr3
-						(Lsyl anr anl) anrr) lwT_ne01)))
+			'(mt
+				(!! opsUse z (La1i @ quote_pairIsSet lwC_zSet lwC_zSet) @ !! opsUse y
+					(Lsyl (bi1i cpR_okEl) @ mpbird (Lsyl tagElt anl) (Lsyl (bi2i cpR_errEl) anr)) @ Lsyl
+					anl @ Lsyl (lwL_pairInjS lwC_zSet lwC_zSet lwC_oSet quote_setIsSet) @ sylc Teqtr3
+					(Lsyl anr anl) anrr) lwT_ne01))
 		(theorem F cpR_okSub ((Y W class) (bound y set)) #"cp_ok Y = cp_ok W -> y ec. Y -> y ec. W"
-			(fresh
-				'(exp @ !! opsUse z (La1i cpR_pairSet) @ !! opsUse v
-					(Lsyl (bi1i cpR_okEl) @ mpbid (Lsyl tagElt anll) @ Lsyl (bi2i cpR_okEl) @ Lsyl (!! iex y)
-						@ iand anlr anr) @ mpbird
-					(Lsyl wrOff_ecEq @ Lsyl (bi1i mSetEq) @ Lsyl anr @ Lsyl
-						(lwL_pairInjS lwC_oSet quote_setIsSet lwC_oSet quote_setIsSet) @ sylc Teqtr3
-						(Lsyl anr anl) anrr) anrl)))
+			'(exp @ !! opsUse z (La1i cpR_pairSet) @ !! opsUse v
+				(Lsyl (bi1i cpR_okEl) @ mpbid (Lsyl tagElt anll) @ Lsyl (bi2i cpR_okEl) @ Lsyl (!! iex y)
+					@ iand anlr anr) @ mpbird
+				(Lsyl wrOff_ecEq @ Lsyl (bi1i mSetEq) @ Lsyl anr @ Lsyl
+					(lwL_pairInjS lwC_oSet quote_setIsSet lwC_oSet quote_setIsSet) @ sylc Teqtr3
+					(Lsyl anr anl) anrr) anrl))
 		(theorem F cp_okInj ((Y W class)) #"cp_ok Y = cp_ok W -> Y = W"
-			(fresh '(Lsyl (bi2i df_cleq) @ !! iald y @ ibid (!! cpR_okSub y) (Lsyl (!! cpR_okSub y) Teqcom))))
+			'(Lsyl (bi2i df_cleq) @ !! iald y @ ibid (!! cpR_okSub y) (Lsyl (!! cpR_okSub y) Teqcom)))
 		(theorem F cpR_okCong ((A B class)) #"A = B -> cp_ok A = cp_ok B"
-			(fresh '(mAbsCond @ !! exeqd y @ aneq1d tagElt)))
+			'(!! mAbsCond aux1 @ !! exeqd y @ aneq1d tagElt))
 		(theorem F cpR_compT ((M D G L X class))
 			#"lw_ok M D G L X -> cp_compile M D G L X = cp_ok (lw_image D G L X)"
 			'wr_iteT)

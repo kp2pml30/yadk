@@ -12,11 +12,10 @@
 			'(syl6 (!! eex x @ !! eex r Lid) (Lsyl exim (alimi exim))))
 		(theorem F ctrMem ((bound v e set) (C (wff v e)) (c set))
 			#"c ec. yCtr v e C <-> E. v E. e zOp v e c /\ A. v A. e (zOp v e c -> C)"
-			(fresh
-				'(clabE @ aneqd (!! exeqd v @ !! exeqd e opCongP) (!! aleqd v @ !! aleqd e @ imeq1d opCongP))))
+			'(!! clabE aux1 @ aneqd (!! exeqd v @ !! exeqd e opCongP) (!! aleqd v @ !! aleqd e @ imeq1d opCongP)))
 		(theorem F progMem ((bound v e o c2 set) (P (wff v e o)) (t set))
 			#"t ec. yProg v e o P <-> A. c2 A. o (zOp c2 o t -> A. v A. e (zOp v e c2 -> P))"
-			(fresh '(clabE @ !! aleqd c2 @ !! aleqd o @ imeq1d opCongP)))
+			'(!! clabE aux1 @ !! aleqd c2 @ !! aleqd o @ imeq1d opCongP))
 		(theorem F hasOf ((bound v e set) (C (wff v e)) (D1 class) (c set) (hd #"C -> v ec. D1"))
 			#"E. v E. e zOp v e c -> A. v A. e (zOp v e c -> C) -> yHas D1 c"
 			'(Lcom12 @ Lsyl (Lsyl exim @ alimi exim) @ alimi @ alimi @ Lsyl (exp @ iand anr @ Lmpd anr anl) @
@@ -26,9 +25,8 @@
 			'(aneqd (noteqd emptyCong) (!! aleqd x @ imeq1d yJcCongO)))
 		(theorem F progAll ((bound v e o set) (P (wff v e o)) (c t set))
 			#"t ec. yProg v e o P -> A. o (zOp c o t -> A. v A. e (zOp v e c -> P))"
-			(fresh
-				'(sylbi progMem @ !! get c2 @ bi1d @ !! aleqd o @ imeqd opCongA @ !! aleqd v @ !! aleqd e @
-					imeq1d opCongP)))
+			'(sylbi progMem @ !! get c2 @ bi1d @ !! aleqd o @ imeqd opCongA @ !! aleqd v @ !! aleqd e @
+				imeq1d opCongP))
 		(theorem F perO
 			((bound v e o x set) (P (wff v e o)) (C (wff v e)) (Pc D Ct class) (c t set)
 				(hb #"C -> P -> ~ yU o /\ A. x (yJc o x -> yOK Pc D Ct x)"))
@@ -41,12 +39,11 @@
 			((bound v e o x set) (P (wff v e o)) (C (wff v e)) (D1 Pc D Ct class) (hd #"C -> v ec. D1")
 				(hb #"C -> P -> ~ yU o /\ A. x (yJc o x -> yOK Pc D Ct x)"))
 			#"yChecksL (yProg v e o P) D1 Pc D (yCtr v e C) Ct"
-			(fresh
-				'(ax_gen @ sylbi ctrMem @ iand (imp @ hasOf hd) @ iald @ Lcom12 @ !! eex t @ Lcom12 @ exp @
-					Lmpd anrl @ Lsyl (!! get o @ bi1d @ imeqd opCongB goodCong) @ Lmpd (Lsyl progAll anrr)
-					(Lsyl (!! alimd o @ perO hb) anl))))
+			'(!! ax_gen aux2 @ sylbi ctrMem @ iand (imp @ hasOf hd) @ !! iald aux1 @ Lcom12 @ !! eex t @ Lcom12 @ exp @
+				Lmpd anrl @ Lsyl (!! get o @ bi1d @ imeqd opCongB goodCong) @ Lmpd (Lsyl progAll anrr)
+				(Lsyl (!! alimd o @ perO hb) anl)))
 		(theorem F hasAt ((D class) (c v e set)) #"yHas D c -> zOp v e c -> v ec. D"
-			(fresh '(!! eex a @ !! eex b @ exp @ mpbid (Lsyl clCong @ Lsyl anl @ sylc opInject anll anr) anlr)))
+			'(!! eex a @ !! eex b @ exp @ mpbid (Lsyl clCong @ Lsyl anl @ sylc opInject anll anr) anlr))
 		(theorem F agreeIn
 			((bound v e o set) (P P1 (wff v e o)) (D1 class) (c q t c2 set) (h #"v ec. D1 -> P -> P1"))
 			#"yHas D1 c /\ zOp c q t /\ zOp c2 o t -> (zOp v e c2 -> P) -> (zOp v e c2 -> P1)"
@@ -64,4 +61,4 @@
 		(theorem F pub yRunAgree
 			((bound v e o set) (P P1 (wff v e o)) (D1 class) (c q set) (h #"v ec. D1 -> P -> P1"))
 			#"yHas D1 c -> yRun (yProg v e o P) c q -> yRun (yProg v e o P1) c q"
-			(fresh '(!! eximd t @ exp @ iand anrl @ Lmpd anrr @ Lmpd anrl @ Lsyl (progAgree h) anl)))))
+			'(!! eximd t @ exp @ iand anrl @ Lmpd anrr @ Lmpd anrl @ Lsyl (progAgree h) anl))))

@@ -20,16 +20,15 @@
 			#"sys_write1 s h a n s2 B R D e -> s2 =s s"
 			'anlr)
 		(theorem F sys_natIsSet ((R class)) #"pNat R -> sys_isSet R"
-			(fresh '(!! eximi x anr)))
+			'(!! eximi x anr))
 		(theorem F pub sys_returning ((s h a n set) (B R D class) (bound e set))
 			#"sys_request s h a n B -> sys_response B n R D -> E. e sys_write1 s h a n s B R D e"
-			(fresh
-				'(exp @ Lmpd
-					(!! sys_eventBuild e (La1i word_tag1Set)
-						(Lsyl bytes_materialize (Lsyl sys_requestSeq anl))
-						(Lsyl sys_natIsSet (Lsyl sys_resultNat anr))
-						(Lsyl (eori bytes_materialize bytes_materialize) (Lsyl sys_deliverySeq anr))) @ !!
-					eximd e @ exp @ iand (iand (iand anll anlr) eqidd) anr)))
+			'(exp @ Lmpd
+				(!! sys_eventBuild e (La1i (!! word_tag1Set aux1))
+					(Lsyl (!! bytes_materialize aux2) (Lsyl sys_requestSeq anl))
+					(Lsyl sys_natIsSet (Lsyl sys_resultNat anr))
+					(Lsyl (eori (!! bytes_materialize aux3) (!! bytes_materialize aux4)) (Lsyl sys_deliverySeq anr))) @ !!
+				eximd e @ exp @ iand (iand (iand anll anlr) eqidd) anr))
 		(theorem F pub sys_decodeWrite ((s h a n s2 e set) (B R D F X V P class))
 			#"sys_write1 s h a n s2 B R D e -> sys_writeEvent F X V P e -> (c1 = F /\ B = X /\ R = V /\ D = P)"
 			'(Lsyl sys_eventInject anr))

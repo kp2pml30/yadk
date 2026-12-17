@@ -98,9 +98,9 @@
 			'(Lcom12 @ !! eex c @ Lcom12 @ exp @ iand (Lsyl yJcNotU anrr) @ !! iald x @ exp @ mpbid
 				(Lsyl okCong @ sylc yJcInj (Lsyl anrr anl) anr) (Lmpd (Lsyl anrl anl) (Lsyl h @ Lsyl anl anl))))
 		(theorem F wpExit ((Pc D Ct class) (o r set) (F wff)) #"F -> yExit o r -> yGood Pc D Ct o"
-			(fresh '(La1i @ !! eex z @ Lsyl yXGood anr)))
+			'(La1i @ !! eex z @ Lsyl (!! yXGood aux1) anr))
 		(theorem F wpFail ((Pc D Ct class) (o set) (F wff)) #"F -> yA o -> yGood Pc D Ct o"
-			(fresh '(La1i yAGood)))
+			'(La1i (!! yAGood aux1)))
 		# Entry construction meets the contract-side decoding
 		(theorem F ex2Put ((bound x r set) (a b e set) (W class))
 			#"zOp a b e -> a ec. W -> E. x E. r (zOp x r e /\ x ec. W)"

@@ -11,6 +11,5 @@
 		# A rejected program has no execution, so each of its admitted entries is stuck, hence unsafe
 		(theorem F pub ir_rejectUnsafe ((V P D C class) (c set))
 			#"~ ir_valid P -> c ec. C -> ~ ySafe (ir_machine V P) D C"
-			(fresh
-				'(exp @ mt2d (orrd @ !! nexd o @ Lsyl ir_rejectNoRun anl)
-					(exp @ Lsyl safeNotBad @ sylc safeE anr (Lsyl anr anl)))))))
+			'(exp @ mt2d (orrd @ !! nexd o @ Lsyl ir_rejectNoRun anl)
+				(exp @ Lsyl safeNotBad @ sylc safeE anr (Lsyl anr anl))))))

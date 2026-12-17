@@ -19,25 +19,21 @@
 		(theorem F cpV_sLt1 () #"paLT u1 (lw_len quote_swapBody)"
 			(list 'mpbir '(ordLtCongR cpV_sLen) (lwZ_lt 1 2)))
 		(theorem F cpV_sOff0 () #"lw_offset quote_swapLets quote_swapBody mz = Tb1 (Tb0 (Tb1 mz))"
-			(fresh
-				'(Teqtr (anli @ cpV_wr0 quote_zeroIsSet quote_ref0Set quote_lit5Set quote_swapRestSet)
-					(cpV_val quote_swapLetsOk lwL_wordSet quote_fiveSet quote_swapOff))))
+			'(Teqtr (anli @ cpV_wr0 quote_zeroIsSet quote_ref0Set quote_lit5Set quote_swapRestSet)
+				(!! cpV_val aux1 quote_swapLetsOk lwL_wordSet quote_fiveSet quote_swapOff)))
 		(theorem F cpV_sCount0 () #"lw_count quote_swapLets quote_swapBody mz = Tb1 (Tb0 (Tb1 mz))"
-			(fresh
-				'(Teqtr (anri @ cpV_wr0 quote_zeroIsSet quote_ref0Set quote_lit5Set quote_swapRestSet)
-					(cpV_val quote_swapLetsOk lwL_wordSet quote_fiveSet quote_swapFive))))
+			'(Teqtr (anri @ cpV_wr0 quote_zeroIsSet quote_ref0Set quote_lit5Set quote_swapRestSet)
+				(!! cpV_val aux1 quote_swapLetsOk lwL_wordSet quote_fiveSet quote_swapFive)))
 		(theorem F cpV_sOff1 () #"lw_offset quote_swapLets quote_swapBody u1 = mz"
-			(fresh
-				'(Teqtr
-					(anli @ cpV_wr1 quote_swapHeadSet quote_zeroIsSet quote_lit0Set quote_lit5Set
-						quote_zeroIsSet) (cpV_val quote_swapLetsOk lwL_wordSet quote_zeroIsSet quote_swapZero))))
+			'(Teqtr
+				(anli @ cpV_wr1 quote_swapHeadSet quote_zeroIsSet quote_lit0Set quote_lit5Set
+					quote_zeroIsSet) (!! cpV_val aux1 quote_swapLetsOk lwL_wordSet quote_zeroIsSet quote_swapZero)))
 		(theorem F cpV_sCount1 () #"lw_count quote_swapLets quote_swapBody u1 = Tb1 (Tb0 (Tb1 mz))"
-			(fresh
-				'(Teqtr
-					(anri @ cpV_wr1 quote_swapHeadSet quote_zeroIsSet quote_lit0Set quote_lit5Set
-						quote_zeroIsSet) (cpV_val quote_swapLetsOk lwL_wordSet quote_fiveSet quote_swapFive))))
+			'(Teqtr
+				(anri @ cpV_wr1 quote_swapHeadSet quote_zeroIsSet quote_lit0Set quote_lit5Set
+					quote_zeroIsSet) (!! cpV_val aux1 quote_swapLetsOk lwL_wordSet quote_fiveSet quote_swapFive)))
 		(theorem F cpV_sBit () #"lw_bit quote_swapLets quote_swapExit = u1"
-			(fresh '(cpV_val quote_swapLetsOk lwL_oneSet quote_oneIsSet quote_swapBit)))
+			'(!! cpV_val aux1 quote_swapLetsOk lwL_oneSet quote_oneIsSet quote_swapBit))
 		(define (cpV_si k)
 			(let ((%m0 k))
 				(cond ((equal? %m0 0) (cpV_row '(cpV_r0 pZeroNat cpV_sLt0) (cpV_ix 0 0) 0 184 1 0))
