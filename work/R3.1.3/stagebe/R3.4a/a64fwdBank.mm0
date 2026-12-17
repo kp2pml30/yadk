@@ -1,0 +1,2 @@
+import "a64fwdISA.mm0";
+theorem a64f_bankSet (R J V: class): $ ir_isSet R -> ir_isSet J -> ir_isSet V -> ir_isSet (x_put R J V) $;
