@@ -131,6 +131,8 @@
 							(let*
 								((ceq (list 'mEqTrd (list 'bkS_nadd1 ndn) (list 'mEqTrd (list 'opsSym (list 'sylc 'pAddS nd nn)) (list 'mEqTrd (list 'Daddcom nd (list 'Lsyl 'pSuccNat nn)) eq)))))
 								(let* ((dlt (list 'bkS_Tsyl3 'bkL_leLt nd (list 'sylc 'bkL_addLe nd nn) (list 'mpbid (list 'Lsyl 'ordLtCongR (list 'mEqTrd (list 'opsSym (list 'bkS_nadd1 ndn)) ceq)) (list 'Lsyl 'ordLtSuccSelf ndn))))) (let* ((dc (list 'bkS_Tsyl3 'wrW_ltAddR nd '(La1i (ax_mp bkL_lenNat bkMe_mulNat)) (bkS_nApp 'bkK_ltNle (list nd dlt lfs '(La1i bkS_enNat) (list 'La1i (bkM-nat 64))))))) (let* ((xa (list 'mEqTrd (list 'Lsyl 'p4cS_fxaCong xe) (list 'bkS_Tsyl3 'p4c_xaCell nn nd ceq)))) (let* ((cl (list 'bkS_Tsyl3 'p4cK_caLt ok nd dc))) (refine (bkE 3 (list 'Lmpd (list 'Lsyl 'p4cS_argTy (bkA 3 2)) (list '!! 'opsElim 'n (list 'exp (list 'Lmpd '(Lsyl anrl anr) (list '!! 'opsElim 'd (list 'exp (list 'iand (list 'mpbird (list 'Lsyl 'bNatCong xa) (list 'Lsyl 'anl cl)) (list 'mpbird (list 'Lsyl 'word_ltCongL xa) (list 'Lsyl 'anr cl)))))))))))))))))))))
+		(theorem F p4cK_rdA ((M X Xc Yc class)) #"Xc = Yc -> (a64_rd M Xc X <-> a64_rd M Yc X)" '(bkS_frdD Lid (La1i mEqId)))
+		(define bkLc-tab (bkLc-lemma bkLc-tab 'a64_rd 'bkK_k_a64_rd_0 'p4cK_rdA mm1-undef))
 		(theorem F p4cK_mM ((L D class) (m m2 set)) #"m = m2 -> (p4c_mem L D m <-> p4c_mem L D m2)"
 			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong bkLc-tab 'p4c_mem 2))))
 		(theorem F p4cK_frM ((L D J M T class) (g m m2 set))
@@ -300,13 +302,13 @@
 								(let* ((np (list 'mpbird (list 'Lsyl 'bNatCong (h 4)) (list 'Lsyl 'bk_addrNat nk)))) (let* ((K (lambda (x) (list 'Lsyl x '(Lsyl anl anl)))) (slot '(Lsyl anr anl)) (ins 'anr)) (let* ((EX (bkS_nApp 'p4c_exJmp (list slot (K np) ins)))) (let* ((P0 (list 'mEqTrd (list 'Lsyl 'anr EX) (K (h 10)))) (MM (list 'opsSym (list 'Lsyl 'anlr EX)))) (let* ((ST (list 'mpbid (list 'Lsyl 'bkK_k_x_state_0 MM) (bkS_nApp 'bkK_stSame (list (list 'Lsyl 'anll (K (h 3))) (list 'mpbird (list 'Lsyl 'bkK_wordC P0) (list 'La1i (list 'iani 'pZeroNat (bkM-lt 0 18446744073709551616)))) (list 'Lsyl 'anr (K (h 3))) (list 'Lsyl 'anll EX)))))) (let* ((F% (list 'iand (list 'iand ST (list 'mpbid (list 'Lsyl 'p4cK_mM MM) (K (h 9)))) (list 'Lsyl 'p4cK_posDead P0)))) (with-dummies (aux1 aux2) (bkE 10 (bkS_nApp 'p4cK_step (list (h 1) (h 2) (h 4) (h 5) (h 6) (h 7) (h 8) (h 9) '(La1i bk_nsJmp) (list '!! 'iald 'p2 (list '!! 'iald 'r2 (list '!! 'iald 'm2 (list 'exp (list 'exp F%)))))))))))))))))))))
 		(theorem F p4cK_k_frame_2 ((L D M T class) (g m set) (Xc Yc class))
 			#"Xc = Yc -> (p4c_frame L D Xc M T g m <-> p4c_frame L D Yc M T g m)"
-			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36 aux37 aux38 aux39 aux40 aux41 aux42 aux43 aux44) (bkLc-cong bkLc-tab 'p4c_frame 2))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (bkLc-cong bkLc-tab 'p4c_frame 2))))
 		(theorem F p4cK_k_frame_3 ((L D J T class) (g m set) (Xc Yc class))
 			#"Xc = Yc -> (p4c_frame L D J Xc T g m <-> p4c_frame L D J Yc T g m)"
-			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36 aux37 aux38 aux39 aux40 aux41 aux42 aux43 aux44) (bkLc-cong bkLc-tab 'p4c_frame 3))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (bkLc-cong bkLc-tab 'p4c_frame 3))))
 		(theorem F p4cK_k_frame_4 ((L D J M class) (g m set) (Xc Yc class))
 			#"Xc = Yc -> (p4c_frame L D J M Xc g m <-> p4c_frame L D J M Yc g m)"
-			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36 aux37 aux38 aux39 aux40 aux41 aux42 aux43 aux44) (bkLc-cong bkLc-tab 'p4c_frame 4))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (bkLc-cong bkLc-tab 'p4c_frame 4))))
 		(define bkLc-tab
 			(bkLc-lemma bkLc-tab 'p4c_frame mm1-undef mm1-undef 'p4cK_k_frame_2 'p4cK_k_frame_3 'p4cK_k_frame_4
 				mm1-undef 'p4cK_frM))
