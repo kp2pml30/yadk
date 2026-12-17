@@ -1,0 +1,12 @@
+import "block.mm0";
+--| `X` is a word literal: a natural below `2^64`
+def tm_lit (X: class): wff = $ pNat X /\ paLT X word_mod64 $;
+--| Some block of the list `L` has code value `R` and signature `S`: the `ir_fAddr` clause of `bk_opOk`
+def tm_look (L R S: class) (.j .b: set): wff = $ E. j E. b (word_below (bk_nb L) j /\ bk_at L j = ir_block R S b) $;
+--| The data `D` declare handle `H` with element type `E`: the `ir_fTable` clause of `bk_opOk`
+def tm_decl (D H E: class) (.r: set): wff = $ E. r (word_below (bk_nt D) r /\ (bk_th D r = H /\ bk_te D r = E)) $;
+--| The data `D` declare the 9 tables of the frontend instance with their element types
+def r34_decls (D: class): wff = $ ((((((((tm_decl D fe_hOS (ir_tWord ir_w64) /\ tm_decl D fe_hK (ir_tWord ir_w64)) /\
+  tm_decl D fe_hN (ir_tWord ir_w64)) /\ tm_decl D fe_hB (ir_tWord ir_w64)) /\ tm_decl D fe_hF (ir_tWord ir_w64)) /\
+  tm_decl D fe_hU (ir_tWord ir_w64)) /\ tm_decl D fe_hC1 (ir_tCode fe_S0)) /\ tm_decl D fe_hC2 (ir_tCode fe_S0)) /\
+  tm_decl D fe_hBT (ir_tWord ir_w64)) $;
