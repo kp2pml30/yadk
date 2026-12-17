@@ -5,7 +5,7 @@
 
 (define (main sys)
 	(lets ((fs (sys-fs sys)) (args (cdr (command-line sys))) (file (car args)) (entry (caddr args)) (bv (read-file fs (cadr args)))
-			(problem (if bv (read-problem file bv) (msg file ": cannot read it"))) (dir (reverse (cdr (reverse (split-char file #\/))))))
+			(problem (if bv (or (read-problem file bv) (encoding-problem file (read-cst bv))) (msg file ": cannot read it"))) (dir (reverse (cdr (reverse (split-char file #\/))))))
 		(define (refuse . parts) (write-stdout sys (string-append (msg* parts) "\n")) 1)
 		# what the library with declarations ds exports as F, or #false
 		(define (exported ds)

@@ -80,6 +80,19 @@
 				(h3 (ax_an h1 h1))
 				(h4 #"a" (by early))
 				h2))
+		(theorem F silent ((a wff) (h1 #"a")) #"a /\ a"
+			(proof
+				(h9 _ (ax_an h1)) # no tactic after a failed step says that it gives up
+				(h2 #"a /\ a" (ax_an _ h1))
+				(h3 #"a /\ a" (ax_an h1 h1))
+				(h4 #"a" (by early))
+				h2))
+		(theorem F hopeless ((a b c wff) (h1 #"a -> b") (h2 #"a")) #"b"
+			(proof
+				(h3 _ (ax_mp h1 _))
+				(h5 #"c" (by search)) # nor this one, before h3 is proved
+				(ax_mp h1 h2)))
+		(theorem F nothing ((a wff) (h1 #"a")) #"a" (proof))
 		(theorem F taken ((a wff) (h1 #"a")) #"a"
 			(proof
 				(k1 #"a /\ a" (ax_an ? h1)) # not h3 either

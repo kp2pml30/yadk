@@ -2,28 +2,28 @@
 # statements and certificates, and nothing else. The text of each theorem is edited and elaborated
 # in memory, as the build would elaborate the source with it, until that asks for no other edit. An
 # edit is taken back when its place has another statement then, or any item of the proof a new error
+# or no proof any more
 
 (define-library (fix main)
 	(import (owl toplevel) (ya sys)
-		(core error) (core text) (only (core context) ctx-get) (only (core tactic) state-get has-meta?) (only (core elab) run-decls) (only (mm0 env) env-thm env-term) (only (mm0 lex) ident-rest?) (core main) (only (ya store) c-store)
+		(core error) (core text) (only (core context) ctx-get) (only (core tactic) state-get has-meta?) (only (core elab) run-decls) (only (core job) file-decls) (only (mm0 env) env-thm env-term) (only (mm0 lex) ident-rest?) (core main) (only (ya store) c-store)
 		(fix cst) (fix form))
 	(export fix-main)
 	(begin
 		# --Elaboration
 
-		# what a run says of a proof form: (:fix ERRORS FACTS PROVED DROPPED ENV), PROVED the names of the
+		# what a run says of a proof form: (:fix ERRORS FACTS PROVED ENV), PROVED the names of the
 		# steps proved, and 0 for the last item. A unit's is left as it is
 		(define (watch s out)
 			(let ((ctx (state-get s 'ctx)) (steps (map car (state-get s 'proofs))))
 				(if (ctx-get ctx 'unit)
 					out
 					(list ':fix (if (error? out) (cons out (or (error-get out 'more) '())) '())
-						(state-get s 'facts) (if (state-get s 'ended) (cons 0 steps) steps) (state-get s 'dropped) (ctx-get ctx 'env)))))
+						(state-get s 'facts) (if (state-get s 'ended) (cons 0 steps) steps) (ctx-get ctx 'env)))))
 		(define (seen-errors r) (list-ref r 1))
 		(define (seen-facts r) (list-ref r 2))
 		(define (seen-proved r) (list-ref r 3))
-		(define (seen-dropped r) (list-ref r 4))
-		(define (seen-env r) (list-ref r 5))
+		(define (seen-env r) (list-ref r 4))
 
 		# the declarations of a run that has items, an ff of theorem → proof items, for the program's own
 		# theorems; with others? the rest is elaborated too, else only declared
@@ -60,16 +60,20 @@
 		(define (outcomes outs)
 			(fold (λ (ff o) (if (and (not (error? o)) (pair? (cadr o)) (eq? (car (cadr o)) ':fix)) (put ff (car o) (cadr o)) ff)) empty outs))
 
-		# the program's own theorems in steps: an ff of name → what (fix form) says a form of it is
+		# the program's own theorems in steps: an ff of name → what (fix form) says a form of it is, or
+		# #false for a name of 2 theorems
 		(define (own-theorems decls)
 			(let loop ((ds decls) (depth 0) (out empty))
 				(if (null? ds)
 					out
 					(lets ((d (car ds)) (proof (and (eq? (car d) 'theorem) (list-ref d 4))))
 						(loop (cdr ds) (+ depth (case (car d) ((enter) 1) ((leave) -1) (else 0)))
-							(if (and (= depth 0) proof (pair? (car proof)) (eq? (caar proof) ':steps))
-								(put out (cadr d) (list (cadr d) (caddr d) (cadddr d) (cdr proof) (cdar proof)))
-								out))))))
+							(cond
+								((not (and (= depth 0) proof)) out)
+								((not (eq? (get out (cadr d) 'none) 'none)) (put out (cadr d) #f))
+								((and (pair? (car proof)) (eq? (caar proof) ':steps))
+									(put out (cadr d) (list (cadr d) (caddr d) (cadddr d) (cdr proof) (cdar proof))))
+								(else (put out (cadr d) #f))))))))
 
 		# xs in the order of (key X), a number, those with the same one as they are
 		(define (in-order key xs)
@@ -99,7 +103,8 @@
 					(cons 'bare '()) (cons 'dead '()) (cons 'unsure '()) (cons 'hidden '()) (cons 'lifted '()) (cons 'log '())
 					(cons 'trial #f) (cons 'edited #f) (cons 'single #f) (cons 'result #f) (cons 'again #t))))
 
-		# those of own whose form in c is of unit, and the only one of the name
+		# those of own whose form in c is of unit, and the only one of the name. As unit can be defined more
+		# than once, only a run of the edited source shows that the form is what makes it (verify)
 		(define (own-forms c library unit own)
 			(define ts
 				(filter (λ (t) t)
@@ -151,9 +156,6 @@
 
 		(define (within? path p)
 			(or (null? p) (and (pair? path) (equal? (car path) (car p)) (within? (cdr path) (cdr p)))))
-
-		(define (mentions? x names)
-			(if (pair? x) (or (mentions? (car x) names) (mentions? (cdr x) names)) (and (symbol? x) (memq x names) #t)))
 
 		(define (owed? e) (eq? (error-kind e) 'uncertified))
 		(define (goals? e) (eq? (error-kind e) 'goals))
@@ -238,21 +240,36 @@
 					(put 'trial (list edits t r))
 					(put 'again #t))))
 
+		# the name that item k of form has in a result
+		(define (item-name form k)
+			(let ((x (list-ref (item-data form) k)))
+				(cond ((= (+ k 1) (length (form-ids form))) 0) ((pair? x) (car x)) (else #f))))
+
+		(define (item-text id) (cond ((eqv? id 0) "the last item") (id id) (else "a step")))
+
 		# why edits are wrong, as result r of t after them and old of before show, or #false
 		(define (trial-fault t r edits before old)
-			(define olds (map sign (errors-of (get before 'text #f) old)))
 			(define form (get t 'text #f))
-			# what old says nothing about, as a step it uses failed
-			(define skipped
-				(filter (λ (x) x) (zip (λ (id x) (and id (mentions? x (seen-dropped old)) id)) (form-ids (get before 'text #f)) (item-data (get before 'text #f)))))
+			(define old-form (get before 'text #f))
+			(define olds (map sign (errors-of old-form old)))
+			(define old-failed (map (λ (e) (error-get e 'item)) (seen-errors old)))
+			# the old items that were not proved and have no error: the core is silent about an item that
+			# uses a failed step, and about a tactic that gave up when a step failed before
+			(define silent
+				(filter (λ (k) (not (or (memv k old-failed) (proved? old (item-name old-form k))))) (iota 0 1 (length (form-ids old-form)))))
+			# the index before the edits of item k
+			(define (old-index k)
+				(- k (length (filter (λ (e) (and (eq? (caar e) 'lift) (< (position (car (list-ref e 4)) (form-ids form)) k))) edits))))
+			(define lost (find (λ (name) (not (proved? r name))) (seen-proved old)))
 			(define lifts (filter (λ (e) (eq? (caar e) 'lift)) edits))
 			(define (expected? x)
-				(or (member (sign x) olds) (memv (car x) skipped)
+				(or (member (sign x) olds) (memv (old-index (error-get (cdr x) 'item)) silent)
 					(and (goals? (cdr x)) (any (λ (e) (or (eq? (car (list-ref e 4)) (car x)) (eqv? (cadar e) (car x)))) lifts))
 					(and (owed? (cdr x)) (any (λ (e) (eqv? (cadar e) (car x))) lifts))))
 			(let ((new (find (λ (x) (not (expected? x))) (errors-of form r))))
 				(cond
-					(new (msg "with it, " (if (eqv? (car new) 0) "the last item" (or (car new) "a step")) " fails: " (error-get (cdr new) 'message)))
+					(new (msg "with it, " (item-text (car new)) " fails: " (error-get (cdr new) 'message)))
+					(lost (msg "with it, " (item-text lost) " is proved no more"))
 					((any (λ (e) (let ((fact (list-ref e 4))) (and fact (not (equal? (assq (car fact) (seen-facts r)) (list (car fact) (cdr fact))))))) edits)
 						"its text is not read back as it")
 					(else #f))))
@@ -395,7 +412,7 @@
 		(define (other-errors outs ts)
 			(define (unwritten e)
 				(if (error-get e 'fixable)
-					(error-put e 'message (msg (error-get e 'message) "; not written: the theorem is not written out in the file as (theorem F NAME ... (proof ...))"))
+					(error-put e 'message (msg (error-get e 'message) "; not written: the file has no (theorem F NAME ... (proof ...)) that alone makes it"))
 					e))
 			(foldr append '()
 				(map
@@ -449,31 +466,50 @@
 							(λ (t)
 								(map (λ (x) (pipe (caddr x) (error-put 'file file) (error-put 'decl (get t 'name #f)) (error-put 'line (line-of (offset t (car x) (cadr x) #t))))) (left t)))
 							reached))))
-			(values (append (map cdr (in-order car edits)) (map error-line (in-order (λ (e) (or (error-get e 'line) 0)) errors))) (length edits) (length errors)))
+			# those of file first, then those of each unit as they come
+			(define files (cons file (map (λ (e) (error-get e 'file)) errors)))
+			(define sorted (in-order (λ (e) (position (error-get e 'file) files)) (in-order (λ (e) (or (error-get e 'line) 0)) errors)))
+			(values (append (map cdr (in-order car edits)) (map error-line sorted)) (length edits) (length errors)))
+
+		# prints those of names whose theorem in f is not what its form in bv, the source of f, says
+		(define (verify sys f bv library unit names)
+			(lets ((decls origin (file-decls f empty)) (ts (own-forms (read-cst bv) library unit (own-theorems decls))))
+				(for-each (λ (n) (if (not (any (λ (t) (eq? (get t 'name #f) n)) ts)) (write-stdout sys (msg n " ")))) names)
+				0))
+
+		# f fixed as args, those of fix-main, say; → the exit status
+		(define (fix sys f args)
+			(lets ((fs (sys-fs sys)) (arg (λ (i) (vector-ref args i)))
+					(file (arg 0)) (check? (equal? (arg 6) "check")) (limit (string->number (arg 7) 10)) (cache (if (equal? (arg 8) "") #f (arg 8)))
+					(bv (read-file fs (arg 1)))
+					# the source is the program, also when it is a unit
+					(run (open-run sys (put f 'name #f) (put (list->ff '((store . c) (errors . line))) 'base (arg 3)) (arg 1) cache))
+					(run (pipe run (put 'file file) (put 'quiet #t)))
+					(decls (ready-decls sys run))
+					(skip (read (arg 9)))
+					(ts (filter (λ (t) (not (memq (get t 'name #f) skip))) (own-forms (read-cst bv) (read (arg 4)) (read (arg 5)) (own-theorems decls))))
+					(outs (elaborated run (decls-with decls (items-of ts) #t)))
+					(ts (settle run decls ts (outcomes outs) limit))
+					(changed (filter (λ (t) (pair? (get t 'log #f))) ts))
+					(result
+						(splice bv
+							(map (λ (t) (list (get t 'start #f) (+ (get t 'start #f) (bytevector-length (form-text (get t 'old #f)))) (form-text (get t 'text #f)))) changed)))
+					(lines edits errors (report run file ts (other-errors outs ts) (if check? bv result) check?)))
+				(if (and (pair? changed) (not (and (write-file fs (arg 2) result) (write-file fs (string-append (arg 2) ".names") (string->bytes (msg* (map (λ (t) (msg (get t 'name #f) " ")) changed)))))))
+					(begin (write-stderr sys (msg "cannot write " (arg 2) "\n")) 1)
+					(begin
+						(for-each (λ (x) (write-stdout sys (string-append x "\n"))) lines)
+						(write-stdout sys (msg file ": " (count-text edits "edit") (if check? " to write, " ", ") (count-text errors "problem") " left\n"))
+						(if (or (> errors 0) (and check? (> edits 0))) 3 0)))))
 
 		# F, the file value of a source, fixed as the command line says, which ya-elab/fix/fix.sh makes:
-		# FILE SOURCE NEW BASE LIBRARY UNIT write|check LIMIT CACHE; → the exit status, 0 when nothing is left
-		# and 3 when something is
+		# FILE SOURCE NEW BASE LIBRARY UNIT write|check LIMIT CACHE LEFT; LEFT is a list of the theorems to
+		# leave as they are. Writes NEW, the source with the edits, and NEW.names, the theorems edited,
+		# when there are any; → the exit status, 0 when nothing is left and 3 when something is. Or, with
+		# verify in place of write|check and the names in LEFT, verify
 		(define (fix-main f)
 			(λ (sys)
-				(lets ((fs (sys-fs sys)) (args (list->vector (cdr (command-line sys)))) (arg (λ (i) (vector-ref args i)))
-						(file (arg 0)) (check? (equal? (arg 6) "check")) (limit (string->number (arg 7) 10)) (cache (if (equal? (arg 8) "") #f (arg 8)))
-						(bv (read-file fs (arg 1)))
-						# the source is the program, also when it is a unit
-						(run (open-run sys (put f 'name #f) (put (list->ff '((store . c) (errors . line))) 'base (arg 3)) (arg 1) cache))
-						(run (pipe run (put 'file file) (put 'quiet #t)))
-						(decls (ready-decls sys run))
-						(ts (own-forms (read-cst bv) (read (arg 4)) (read (arg 5)) (own-theorems decls)))
-						(outs (elaborated run (decls-with decls (items-of ts) #t)))
-						(ts (settle run decls ts (outcomes outs) limit))
-						(changed (filter (λ (t) (pair? (get t 'log #f))) ts))
-						(result
-							(splice bv
-								(map (λ (t) (list (get t 'start #f) (+ (get t 'start #f) (bytevector-length (form-text (get t 'old #f)))) (form-text (get t 'text #f)))) changed)))
-						(lines edits errors (report run file ts (other-errors outs ts) (if check? bv result) check?)))
-					(if (and (pair? changed) (not check?) (not (write-file fs (arg 2) result)))
-						(begin (write-stderr sys (msg "cannot write " (arg 2) "\n")) 1)
-						(begin
-							(for-each (λ (x) (write-stdout sys (string-append x "\n"))) lines)
-							(write-stdout sys (msg file ": " (count-text edits "edit") (if check? " to write, " ", ") (count-text errors "problem") " left\n"))
-							(if (or (> errors 0) (and check? (> edits 0))) 3 0))))))))
+				(let ((args (cdr (command-line sys))))
+					(if (equal? (list-ref args 6) "verify")
+						(verify sys f (read-file (sys-fs sys) (cadr args)) (read (list-ref args 4)) (read (list-ref args 5)) (read (list-ref args 9)))
+						(fix sys f (list->vector args))))))))

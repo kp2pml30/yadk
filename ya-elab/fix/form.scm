@@ -48,12 +48,12 @@
 					((null? (cdr names)) (reverse (cons 0 out)))
 					(else (loop (cdr names) (cons (and (eq? (get counts (car names) 0) 1) (car names)) out))))))
 
-		# bv as the form (theorem F [VIS] NAME BINDERS STATEMENT (proof ITEM ...))
+		# bv as the form (theorem F [VIS] NAME BINDERS STATEMENT (proof ITEM ...)), with 1 item or more
 		(define (read-form bv)
 			(lets ((c (read-cst bv)) (xs (and (cst? c) (= (length (node-children (cst-root c))) 1) (parts (car (node-children (cst-root c)))))))
 				(and xs (memq (length xs) '(6 7)) (datum? c (car xs) 'theorem)
 					(lets ((long (= (length xs) 7)) (vis (if long (cst-datum c (caddr xs)) 'local)) (proof (last xs #f)) (items (parts proof)))
-						(and (memq vis '(pub local)) items (pair? items) (datum? c (car items) 'proof)
+						(and (memq vis '(pub local)) items (pair? items) (pair? (cdr items)) (datum? c (car items) 'proof)
 							(lets ((ds (map (λ (x) (cst-datum c x)) (if long (cdddr xs) (cddr xs)))) (name (car ds)) (binders (cadr ds)) (stmt (caddr ds)))
 								(list c (list name vis (assert-text "theorem" name binders stmt) binders (cdr (cadddr ds))) (cdr items)
 									(item-ids (cdr (cadddr ds))) (cst-datum c (cadr xs)))))))))

@@ -129,7 +129,63 @@ refused 2 'fix takes the proofs only, not the model' tests/steps/logic.mm0
 refused 2 'usage: ya-prove fix' --limit x main.scm
 program "$theorem (h3 (ax_an h1 h1)) (h3 (ax_an h1 h2)) (h1 h2) (ax_an (by search :cert (h2 h1)) h1)))" >clash.scm
 refused 1 'h3 is a step already' clash.scm
+program "$theorem (h3 (ax_an h1 h1)) # caf"$'\xe9'"
+	(ax_an (by search) h1)))" >latin.scm
+refused 1 'latin.scm:4:92: error[read]: a byte that is not UTF-8, inside a form' latin.scm
+printf '\xef\xbb\xbf%s' "$(<main.scm)" >bom.scm
+refused 1 'bom.scm:1:1: error[read]: a byte order mark' bom.scm
+program "$theorem (ax_an (by search) h1)))" >linked.scm
+ln linked.scm link.scm
+refused 1 'linked.scm: nothing written, it has more than 1 hard link' linked.scm
+[[ linked.scm -ef link.scm ]] || fail 'the hard link is gone'
 echo 'fix: a source that does not load, has no proofs or clashing steps is left as it is'
+
+# a theorem that another definition of F has, though the form of the first has the same text: the
+# program, and a library that exports both
+looks() { printf "(tactic F look (λ (goal ctx args cert) (if (eq? cert '%s) (values #f \"not %s\") (values 'h1 '%s))))" "$1" "$2" "$2"; }
+made='(define-syntax made (syntax-rules () ((made f . parts) (theorem f . parts))))'
+same='F same ((a wff) (h1 #"a")) #"a" (proof (by look :cert g)))'
+units() {
+	printf '(define F (unit "a"))\n(import-unit F logic:F)\n%s\n(theorem %s\n(define A F)\n%s\n%s\n(import-unit F logic:F)\n%s\n(made %s\n(theorem F more ((a wff) (h1 #"a")) #"a" (proof (by look)))' "$(looks f g)" "$same" "$made" "$1" "$(looks g f)" "$same"
+}
+{
+	printf '(import (core file) (core main) (prefix (tests steps logic) logic:))\n'
+	units '(define F (proof-file "tests/steps/logic.mm0"))'
+	printf '\n(define main (proof-main F))'
+} >again.scm
+{
+	printf '(define-library (two)\n(import (owl toplevel) (core file) (prefix (tests steps logic) logic:))\n(export F A)\n(begin\n'
+	units '(define F (unit "b"))'
+	printf '))'
+} >two.scm
+for file in again two; do
+	sed 's/(proof (by look))/(proof (by look :cert f))/' $file.scm >want.scm
+	for run in 1 2; do
+		fix 1 $file.scm
+		cmp want.scm $file.scm || fail "$file, run $run: another text" "$(diff want.scm $file.scm)"
+		grep -q 'error\[stale\] in same at root: .*; not written: the file has no ' fix.log || fail "$file: same is not reported" "$(<fix.log)"
+	done
+done
+program '(import-unit F A)' | sed '1s/$/\n(import (only (two) A))/' >useA.scm
+accepted useA.scm
+echo 'fix: a form whose theorem is not that of the last F is left as it is'
+
+# a name of 2 theorems
+program '(theorem F x ((a wff) (h1 #"a")) #"a" (proof (by search)))
+(theorem F x ((a wff) (h1 #"a")) #"a" (proof (h2 _ h1) h2))' >twice.scm
+refused 1 'error[uncertified] in x at root: ' twice.scm
+grep -q 'error\[statement\] in x: duplicate' fix.log || fail 'the second x is not reported' "$(<fix.log)"
+
+# the errors of the file, then those of the units it imports
+printf '(define-library (u%s)\n(import (owl toplevel) (core file) (prefix (tests steps logic) logic:))\n(export F)\n(begin (define F (unit "u%s")) (import-unit F logic:F)\n(theorem F y%s ((a b wff)) #"a" (proof (ax_mp _ _)))\n\n\n\n\n(theorem F z%s ((a b wff)) #"a" (proof (ax_mp _ _)))))' 1 1 1 1 >u1.scm
+sed 's/u1/u2/g; s/y1/y2/; s/z1/z2/' u1.scm >u2.scm
+program '(import-unit F one:F) (import-unit F two:F)
+
+
+(theorem F x ((a b wff)) #"a" (proof (ax_mp _ _)))' | sed '1s/$/ (import (prefix (u1) one:) (prefix (u2) two:))/' >main.scm
+fix 1 main.scm
+[[ $(sed -n 's/^\([^:]*\):\([0-9]*\): error.*/\1:\2/p' fix.log | sed 's|.*/||' | tr '\n' ' ') == 'main.scm:7 u1.scm:5 u1.scm:10 u2.scm:5 u2.scm:10 ' ]] || fail 'the order of the errors' "$(<fix.log)"
+echo 'fix: the errors of a file come before those of its units, each file by line'
 
 # a file that changes between reading and writing
 (

@@ -5,6 +5,7 @@
 	(import (owl toplevel) (only (core text) msg) (fix cst))
 	(export
 		read-problem      # path bytevector → text | #false, when it reads
+		encoding-problem  # path cst → text | #false, when its forms are UTF-8
 		layout-problem)   # path bytevector → text | #false
 	(begin
 		(define (text-of bv start end) (or (bytes->string (bytevector->list (bytevector-copy bv start end))) "(not UTF-8)"))
@@ -62,19 +63,36 @@
 									(loop (cdr ts)
 										(cons (append (take below 4) (list (if (list-ref top 3) (list (cadr top) (caddr top) line) (list-ref below 4)))) (cddr stack))))))))))
 
+		(define (encoding-problem path c)
+			(define (bad? start end) (not (bytes->string (bytevector->list (bytevector-copy (cst-bytes c) start end)))))
+			(let ((form (find (λ (x) (bad? (node-start x) (node-end x))) (node-children (cst-root c)))))
+				(and form
+					(lets ((t (find (λ (t) (and (>= (token-start t) (node-start form)) (bad? (token-start t) (token-end t)))) (cst-tokens c)))
+							# the first end that takes in a byte that is wrong, of whole runes
+							(start
+								(let loop ((i (token-start t)))
+									(let ((n (find (λ (n) (and (<= (+ i n) (token-end t)) (not (bad? i (+ i n))))) '(1 2 3 4))))
+										(if n (loop (+ i n)) i))))
+							(line column (line-column (cst-bytes c) start)))
+						(msg path ":" line ":" column ": error[read]: a byte that is not UTF-8, inside a form")))))
+
 		(define (read-problem path bv)
 			(let ((c (read-cst bv)))
-				(and (cst-error? c)
-					(lets ((text (cst-error-message c)) (tokens (scan-tokens bv)) (end (if (null? tokens) 0 (token-end (last tokens #f))))
-							(lexical (< end (bytevector-length bv))) (at (cst-error-offset c))
-							(start
-								(cond
-									(lexical end)
-									# the reader is past the ( that it finds open
-									((and (equal? text "an unclosed (") (> at 0) (eq? (bytevector-u8-ref bv (- at 1)) 40)) (- at 1))
-									(else at)))
-							(line column (line-column bv start))
-							(layout (layout-problem path bv)))
-						(msg path ":" line ":" column ": error[read]: "
-							(if (and lexical (member text '("Unterminated" "end of input"))) "an unclosed string or symbol" text) ": " (head bv start)
-							(if layout (msg "\n" layout) ""))))))))
+				(cond
+					((and (> (bytevector-length bv) 2) (equal? (bytevector->list (bytevector-copy bv 0 3)) '(#xef #xbb #xbf)))
+						(msg path ":1:1: error[read]: a byte order mark, which is no part of a source"))
+					((cst-error? c)
+						(lets ((text (cst-error-message c)) (tokens (scan-tokens bv)) (end (if (null? tokens) 0 (token-end (last tokens #f))))
+								(lexical (< end (bytevector-length bv))) (at (cst-error-offset c))
+								(start
+									(cond
+										(lexical end)
+										# the reader is past the ( that it finds open
+										((and (equal? text "an unclosed (") (> at 0) (eq? (bytevector-u8-ref bv (- at 1)) 40)) (- at 1))
+										(else at)))
+								(line column (line-column bv start))
+								(layout (layout-problem path bv)))
+							(msg path ":" line ":" column ": error[read]: "
+								(if (and lexical (member text '("Unterminated" "end of input"))) "an unclosed string or symbol" text) ": " (head bv start)
+								(if layout (msg "\n" layout) ""))))
+					(else #f))))))
