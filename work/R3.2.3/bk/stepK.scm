@@ -54,9 +54,8 @@
 			(mm1-proof
 				(let* ((vs '((M (Lsyl anl anl)) (P (Lsyl anr anl)) (R anr))))
 					(tac-bind
-						(tac-bind
-							(tac-bind (sem-unfold 'x_exitStep '(M P R B)) (lambda (%v1) (bkLc-w bkLc-tab %v1 vs)))
-							(lambda (%v2) (tac-return (bkE 3 %v2)))) (lambda (%v3) (refine %v3))))))
+						(tac-bind (sem-unfold 'x_exitStep '(M P R B)) (lambda (%v1) (bkLc-w bkLc-tab %v1 vs)))
+						(lambda (%v2) (tac-return (bkE 3 %v2)))))))
 		(theorem F bkK_exitB ((M P R class) (a b set))
 			#"a =s b -> (x_exitStep M P R a <-> x_exitStep M P R b)"
 			'(Lsyl (aneq2d @ aneqd Teqeq2 (oreqd Teqeq1 Teqeq1)) (bi2i mSetEq)))

@@ -73,7 +73,7 @@
 								(at2 (bkx-at sl 2 '(La1i (ax_mp (ax_mp bkMe_loNat (ax_mp bkMe_loNat bkMe_modrmNat)) bkMe_e3At2)))))
 							(let*
 								((res `(Lmpd ,(g 7) (Lmpd ,at2 (Lmpd ,at1 (Lmpd ,at0 (Lmpd (Lsyl anlr ,hH) (Lmpd (Lsyl anll ,hH) (Lmpd (Lsyl anlr ,hG) (Lsyl ,tl (Lsyl anll ,hG)))))))))))
-								(tac-bind (tac-bind (tac-bind (mm1-call tc `(Lsyl anr ,hH) `(Lsyl anr ,hG)) (lambda (%u1) (tac-return `(iand (Lsyl anl ,res) (mpbid ,%u1 (Lsyl anr ,res)))))) (lambda (%v2) (tac-return (bkM-exp 7 %v2)))) (lambda (%v3) (refine %v3)))))))))
+								(tac-bind (tac-bind (mm1-call tc `(Lsyl anr ,hH) `(Lsyl anr ,hG)) (lambda (%u1) (tac-return `(iand (Lsyl anl ,res) (mpbid ,%u1 (Lsyl anr ,res)))))) (lambda (%v2) (tac-return (bkM-exp 7 %v2))))))))))
 		(theorem F pub bk_exMovR ((m P G H r N S m2 class))
 			#"bk_slot m P (bk_eMovR G H) -> pNat G -> paLT G u10 -> pNat H -> paLT H u10 -> pNat P -> a64_ins m P r N S m2 -> (N = pAdd P (Tb1 u1) /\ m2 = m) /\ x_movEffect r S H (x_reg r G)"
 			(mm1-proof

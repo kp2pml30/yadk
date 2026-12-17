@@ -64,9 +64,7 @@
 			(mm1-proof
 				(let* ((nine (foldl (r34d-range 0 9) '(mz) (lambda (e _) (list 'ms e)))))
 					(tac-bind
-						(tac-bind
-							(tac-bind (xs-ev (list 'pAdd '(bk_fs) (list 'pMul nine '(u8))))
-								(lambda (%v1) (tac-return (nth 1 %v1))))
-							(lambda (%v2)
-								(tac-return (list 'Teqtr '(Taddeq2 (pMulEq (r34_nt r34x_k3Nat r34f_argLenNat) r34x_cell)) %v2))))
-						(lambda (%v3) (refine %v3))))))))
+						(tac-bind (xs-ev (list 'pAdd '(bk_fs) (list 'pMul nine '(u8))))
+							(lambda (%v1) (tac-return (nth 1 %v1))))
+						(lambda (%v2)
+							(tac-return (list 'Teqtr '(Taddeq2 (pMulEq (r34_nt r34x_k3Nat r34f_argLenNat) r34x_cell)) %v2)))))))))

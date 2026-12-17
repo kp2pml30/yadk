@@ -69,7 +69,7 @@
 							(tac-return '(ws_natSet tu100000000)))
 						(#true (let* ((e2 %m21)) (tac-bind (ws-unfold e2) (lambda (%v30) (fex-is %v30)))))
 						(else (mm1-error "match: no arm matches" %m21))))))
-		(define (fex-iset e) (mm1-lazy (tac-bind (fex-is e) (lambda (%v32) (refine %v32)))))
+		(define (fex-iset e) (mm1-lazy (fex-is e)))
 		# Code values, signatures and bodies of `fe_xProg` are sets
 		(theorem F pub fe_xsInvoke () #"ws_isSet fe_cInvoke"
 			(mm1-proof (fex-iset 'fe_cInvoke)))

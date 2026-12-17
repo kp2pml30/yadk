@@ -589,10 +589,9 @@
 		(define (sxiL-wrap vars stub hyps)
 			(mm1-lazy
 				(tac-bind
-					(tac-bind
-						(tac-bind (sxiL-body vars stub hyps)
-							(lambda (%v186) (tac-return (sxiL-uses vars %v186))))
-						(lambda (%v187) (tac-return (list 'ax_mp 'tru %v187)))) (lambda (%v188) (refine %v188)))))
+					(tac-bind (sxiL-body vars stub hyps)
+						(lambda (%v186) (tac-return (sxiL-uses vars %v186))))
+					(lambda (%v187) (tac-return (list 'ax_mp 'tru %v187))))))
 		(theorem F sxiL_nodeS
 			((L J M M2 F A K class) (n #"pNat M") (e #"ms M = M2") (sf #"ir_isSet F") (sa #"ir_isSet A")
 				(sk #"ir_isSet K") (h #"bk_node L J M = ir_op F A K"))

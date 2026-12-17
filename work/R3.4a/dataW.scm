@@ -294,9 +294,7 @@
 							(LTI9
 								`(mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (mpbid (Lsyl ordLtCongR ,(E 9 5)) ,(E 9 7)))))
 						(let* ((W64 `(Lmpd ,LTI9 (Lmpd (Lsyl anl anr) (Lsyl r34w_argW64 ,(E 9 1))))))
-							(tac-bind
-								(tac-bind (r34w-set '(fe_hOS)) (lambda (%u37) (tac-return `(exp (exp (exp (exp (exp (Lsyl (!! iex sp) (iand anr (Lmpd (exp (Lmpd (La1i ,%u37) (!! eximd h (exp (Lmpd (La1i pZeroNat) (!! eximd i (exp (Lmpd (Lsyl anl ,W64) (!! eximd x (exp (iand (iand (iand ,(E 10 8) (Lsyl anr ,(E 10 9))) (Lsyl anr anr)) (Lmpd (orld (iand (sylibr r34w_ltAt ,LTI) (Lsyl anr anr))) (Lmpd (Lsyl anl anr) (Lmpd (Lsyl anl ,(E 10 9)) (Lmpd ,(E 10 4) (Lmpd ,(E 10 8) (sylc r34w_tc2 ,(E 10 2) ,(E 10 3)))))))))))))))))) (Lmpd ,(E 6 5) (sylc r34_stack (Lsyl anl ,(E 6 1)) (Lsyl anr ,(E 6 1)))))))))))))))
-								(lambda (%v38) (refine %v38))))))))
+							(tac-bind (r34w-set '(fe_hOS)) (lambda (%u37) (tac-return `(exp (exp (exp (exp (exp (Lsyl (!! iex sp) (iand anr (Lmpd (exp (Lmpd (La1i ,%u37) (!! eximd h (exp (Lmpd (La1i pZeroNat) (!! eximd i (exp (Lmpd (Lsyl anl ,W64) (!! eximd x (exp (iand (iand (iand ,(E 10 8) (Lsyl anr ,(E 10 9))) (Lsyl anr anr)) (Lmpd (orld (iand (sylibr r34w_ltAt ,LTI) (Lsyl anr anr))) (Lmpd (Lsyl anl anr) (Lmpd (Lsyl anl ,(E 10 9)) (Lmpd ,(E 10 4) (Lmpd ,(E 10 8) (sylc r34w_tc2 ,(E 10 2) ,(E 10 3)))))))))))))))))) (Lmpd ,(E 6 5) (sylc r34_stack (Lsyl anl ,(E 6 1)) (Lsyl anr ,(E 6 1))))))))))))))))))))
 		# Case split below a successor
 		(theorem F r34w_lt0 ((i set) (Q wff)) #"finiteNat i -> paLT i mz -> Q"
 			'(exp @ sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr))
@@ -364,10 +362,8 @@
 								(r34w-dc '(mz) '(ir_pair (mz) (ir_pair (mz) (ir_pair w (cz)))) '(pSuccNat (pSuccNat pZeroNat)))
 								(lambda (%u69) (tac-bind (r34w-dc '(mz) '(ir_pair (mz) (ir_pair w (cz))) '(pSuccNat pZeroNat)) (lambda (%u70) (tac-bind (r34w-dc '(mz) '(ir_pair w (cz)) 'pZeroNat) (lambda (%u71) (tac-return `(bitr ,%u68 (bitr ,%u69 (bitr ,%u70 (bitr ,%u71 bkS_dropZero)))))))))))))
 					(lambda (CH)
-						(tac-bind
-							(tac-bind (r34w-set '(ir_pair w (cz)))
-								(lambda (%u72) (tac-return `(ax_mp ,%u72 (!! eximi l (Lmpd (La1i emptySet) (!! eximd n (exp (iand (Lsyl (bi2i ,CH) anl) (iand (sylibr ir_pairOp (mEqTrd anl (sylc ir_pairEq (La1i mEqId) (Lsyl Teqcom (Lsyl (bi1i ir_emptyCz) anr))))) anr))))))))))
-							(lambda (%v73) (refine %v73)))))))
+						(tac-bind (r34w-set '(ir_pair w (cz)))
+							(lambda (%u72) (tac-return `(ax_mp ,%u72 (!! eximi l (Lmpd (La1i emptySet) (!! eximd n (exp (iand (Lsyl (bi2i ,CH) anl) (iand (sylibr ir_pairOp (mEqTrd anl (sylc ir_pairEq (La1i mEqId) (Lsyl Teqcom (Lsyl (bi1i ir_emptyCz) anr))))) anr))))))))))))))
 		# The entry part of `bk_init`: block 0 at `fe_aEntry` with the entry `sp 0 0 0` then the world
 		(theorem F r34w_ent ((M Args B K class) (sp c w set) (bound v e i x l n set))
 			#"pNat K -> sp = ws_len Args -> finiteNat sp -> c = fe_cfg fe_aEntry sp mz mz mz w -> E. v E. e ((zOp v e c /\ v = bk_bv (r34_blocks M) mz) /\ (A. i (word_below (bk_k (r34_blocks M) mz) i -> E. x (bk_nth (bk_dp (r34_data M Args B K)) i x /\ bk_nth e i x)) /\ E. l E. n (bk_drop e (bk_k (r34_blocks M) mz) l /\ (zOp w n l /\ zEmpty n))))"
@@ -378,10 +374,8 @@
 								`(mEqTrd (sylc r34_dp ,(B 1) (mpbid (Lsyl bNatCong ,(B 2)) (Lsyl indNatCv ,(B 3)))) (sylc ir_pairEq (Lsyl Teqcom ,(B 2)) (La1i mEqId))))
 							(EEQ '(Lsyl anlr anr)))
 						(tac-bind
-							(tac-bind
-								(r34w-set '(ir_pair sp (ir_pair (mz) (ir_pair (mz) (ir_pair (mz) (ir_pair w (cz)))))))
-								(lambda (%u74) (tac-bind (r34w-set '(fe_aEntry)) (lambda (%u75) (tac-return `(exp (exp (exp (Lmpd (Lsyl (ax_mp ,%u74 (ax_mp ,%u75 (!! ir_pairOpC v e))) anr) (!! eximd v (!! eximd e (exp (iand (iand (Lsyl anr anr) (mEqTrd (Lsyl anll anr) (La1i (Teqcom r34_bv0)))) (iand (!! iald i (exp (Lmpd (Lmpd (iand (Lsyl anl anr) (mpbid (La1i (ordLtCongR r34_k0)) (Lsyl anr anr))) (La1i (ax_mp r34w_ent4 eal))) (!! eximd x (exp (iand (mpbird (Lsyl bkS_LnthCongL (Lsyl ,DPEQ (Lsyl anl anl))) (Lsyl anl anr)) (mpbird (Lsyl bkS_LnthCongL (Lsyl ,EEQ (Lsyl anl anl))) (Lsyl anr anr)))))))) (Lmpd (La1i r34w_drop4) (!! eximd l (!! eximd n (exp (iand (mpbird (bitrd (Lsyl bkS_LdropCongL (Lsyl ,EEQ anl)) (La1i (bkS_LdropCongJ r34_k0))) (Lsyl anl anr)) (Lsyl anr anr))))))))))))))))))))
-							(lambda (%v76) (refine %v76)))))))
+							(r34w-set '(ir_pair sp (ir_pair (mz) (ir_pair (mz) (ir_pair (mz) (ir_pair w (cz)))))))
+							(lambda (%u74) (tac-bind (r34w-set '(fe_aEntry)) (lambda (%u75) (tac-return `(exp (exp (exp (Lmpd (Lsyl (ax_mp ,%u74 (ax_mp ,%u75 (!! ir_pairOpC v e))) anr) (!! eximd v (!! eximd e (exp (iand (iand (Lsyl anr anr) (mEqTrd (Lsyl anll anr) (La1i (Teqcom r34_bv0)))) (iand (!! iald i (exp (Lmpd (Lmpd (iand (Lsyl anl anr) (mpbid (La1i (ordLtCongR r34_k0)) (Lsyl anr anr))) (La1i (ax_mp r34w_ent4 eal))) (!! eximd x (exp (iand (mpbird (Lsyl bkS_LnthCongL (Lsyl ,DPEQ (Lsyl anl anl))) (Lsyl anl anr)) (mpbird (Lsyl bkS_LnthCongL (Lsyl ,EEQ (Lsyl anl anl))) (Lsyl anr anr)))))))) (Lmpd (La1i r34w_drop4) (!! eximd l (!! eximd n (exp (iand (mpbird (bitrd (Lsyl bkS_LdropCongL (Lsyl ,EEQ anl)) (La1i (bkS_LdropCongJ r34_k0))) (Lsyl anl anr)) (Lsyl anr anr))))))))))))))))))))))))
 		# From `r34_sel` of the data to `r34w_sel` of the world
 		(theorem F r34w_selOf ((T X Y class) (i x set)) #"r34_sel T X Y i x -> r34w_sel (r34w_lt T) X Y i x"
 			'(eori (orld (iand (Lsyl (bi2i r34w_ltAt) anl) anr))

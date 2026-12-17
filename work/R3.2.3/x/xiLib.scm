@@ -1045,11 +1045,9 @@
 								(k (Lsyl anr anl)))))
 					(tac-bind
 						(tac-bind
-							(tac-bind
-								(tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (xic-c xic-tab hd vs) (lambda (%v113) (tac-return (list 'opsSym %v113)))) (lambda (%v114) (tac-return (list 'mEqTrd 'anr %v114)))) (lambda (%v115) (tac-return (list 'Lsyl edge %v115)))) (lambda (%v116) (tac-return (list 'Lmpd %v116 (list 'Lmpd '(mEqTrd (La1i h) (opsSym anr)) (list 'La1i (list 'ax_mp 'n stub))))))) (lambda (%v117) (tac-return (list 'mEqTrd %v117 '(Lsyl anr anl))))) (lambda (%v118) (tac-return (list 'mEqTrd (list 'La1i (list 'Teqcom (list cong 'e))) %v118)))) (lambda (%v119) (tac-return (list '!! 'ir_use 'x (list 'La1i sxp) %v119)))) (lambda (%v120) (tac-return (list '!! 'ir_use 'k '(La1i s3) %v120)))) (lambda (%v121) (tac-return (list '!! 'ir_use 'a '(La1i s2) %v121))))
-								(lambda (%v122) (tac-return (list '!! 'ir_use 'f '(La1i s1) %v122))))
-							(lambda (%v123) (tac-return (list 'ax_mp 'tru %v123))))
-						(lambda (%v124) (refine %v124))))))
+							(tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (xic-c xic-tab hd vs) (lambda (%v113) (tac-return (list 'opsSym %v113)))) (lambda (%v114) (tac-return (list 'mEqTrd 'anr %v114)))) (lambda (%v115) (tac-return (list 'Lsyl edge %v115)))) (lambda (%v116) (tac-return (list 'Lmpd %v116 (list 'Lmpd '(mEqTrd (La1i h) (opsSym anr)) (list 'La1i (list 'ax_mp 'n stub))))))) (lambda (%v117) (tac-return (list 'mEqTrd %v117 '(Lsyl anr anl))))) (lambda (%v118) (tac-return (list 'mEqTrd (list 'La1i (list 'Teqcom (list cong 'e))) %v118)))) (lambda (%v119) (tac-return (list '!! 'ir_use 'x (list 'La1i sxp) %v119)))) (lambda (%v120) (tac-return (list '!! 'ir_use 'k '(La1i s3) %v120)))) (lambda (%v121) (tac-return (list '!! 'ir_use 'a '(La1i s2) %v121))))
+							(lambda (%v122) (tac-return (list '!! 'ir_use 'f '(La1i s1) %v122))))
+						(lambda (%v123) (tac-return (list 'ax_mp 'tru %v123)))))))
 		(theorem F xi_nodeSO
 			((L J M M2 F A K class) (n #"pNat M") (e #"ms M = M2") (s1 #"ir_isSet F") (s2 #"ir_isSet A")
 				(s3 #"ir_isSet K") (h #"bk_node L J M mz = ir_op F A K"))
@@ -1098,11 +1096,10 @@
 				(tac-bind
 					(tac-bind
 						(tac-bind
-							(tac-bind
-								(tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (xic-c xic-tab hd '((f (Lsyl anr (Lsyl anl anl))) (a (Lsyl anr anl)) (k anr))) (lambda (%v134) (tac-return (list 'opsSym %v134)))) (lambda (%v135) (tac-return (list 'Lsyl '(!! iex k) %v135)))) (lambda (%v136) (tac-return (list 'Lsyl '(!! iex a) %v136)))) (lambda (%v137) (tac-return (list 'Lsyl '(!! iex f) %v137)))) (lambda (%v138) (tac-return (list '!! 'ir_use 'k '(La1i s3) %v138))))
-								(lambda (%v139) (tac-return (list '!! 'ir_use 'a '(La1i s2) %v139))))
-							(lambda (%v140) (tac-return (list '!! 'ir_use 'f '(La1i s1) %v140))))
-						(lambda (%v141) (tac-return (list 'ax_mp 'tru %v141)))) (lambda (%v142) (refine %v142)))))
+							(tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (xic-c xic-tab hd '((f (Lsyl anr (Lsyl anl anl))) (a (Lsyl anr anl)) (k anr))) (lambda (%v134) (tac-return (list 'opsSym %v134)))) (lambda (%v135) (tac-return (list 'Lsyl '(!! iex k) %v135)))) (lambda (%v136) (tac-return (list 'Lsyl '(!! iex a) %v136)))) (lambda (%v137) (tac-return (list 'Lsyl '(!! iex f) %v137)))) (lambda (%v138) (tac-return (list '!! 'ir_use 'k '(La1i s3) %v138))))
+							(lambda (%v139) (tac-return (list '!! 'ir_use 'a '(La1i s2) %v139))))
+						(lambda (%v140) (tac-return (list '!! 'ir_use 'f '(La1i s1) %v140))))
+					(lambda (%v141) (tac-return (list 'ax_mp 'tru %v141))))))
 		(theorem F xi_isOpI ((F A K class) (s1 #"ir_isSet F") (s2 #"ir_isSet A") (s3 #"ir_isSet K"))
 			#"bk_isOp (ir_op F A K)"
 			(mm1-proof (xi-kindI '(ir_op (cv f) (cv a) (cv k)))))
@@ -1147,11 +1144,9 @@
 				(let ((n (xi-len vs)))
 					(tac-bind
 						(tac-bind
-							(tac-bind
-								(tac-bind (tac-bind (tac-bind (xic-c xic-tab tm (xi-pjs n vs 1)) (lambda (%v149) (tac-return (list 'Lsyl pred %v149)))) (lambda (%v150) (tac-return (list 'noteqd %v150)))) (lambda (%v151) (tac-return (list 'mpbid %v151 (list 'La1i stub)))))
-								(lambda (%v152) (tac-return (xi-uses n vs %v152))))
-							(lambda (%v153) (tac-return (list 'ax_mp 'tru %v153))))
-						(lambda (%v154) (refine %v154))))))
+							(tac-bind (tac-bind (tac-bind (xic-c xic-tab tm (xi-pjs n vs 1)) (lambda (%v149) (tac-return (list 'Lsyl pred %v149)))) (lambda (%v150) (tac-return (list 'noteqd %v150)))) (lambda (%v151) (tac-return (list 'mpbid %v151 (list 'La1i stub)))))
+							(lambda (%v152) (tac-return (xi-uses n vs %v152))))
+						(lambda (%v153) (tac-return (list 'ax_mp 'tru %v153)))))))
 		(theorem F xi_nOpE ((F A K class) (s1 #"ir_isSet F") (s2 #"ir_isSet A") (s3 #"ir_isSet K"))
 			#"~ bk_isOp (ir_eff F A K)"
 			(mm1-proof (xi-nkind 'xi_k_bk_isOp_0 'xi_nOE '(x y z) '(ir_eff (cv x) (cv y) (cv z)))))

@@ -180,14 +180,12 @@
 		(define (fga-bin tot rd body)
 			(mm1-lazy
 				(tac-bind
-					(tac-bind
-						(mm1-call body
-							`(Lmpd anr
-								(Lmpd (Lsyl anr (Lsyl anr anl)) (Lmpd (Lsyl anr (Lsyl anr anll)) (La1i ,rd)))))
-						(lambda (%u1)
-							(tac-return
-								`(exp (!! opsUseNat x anll (!! opsUseNat y (Lsyl anrl anl) (!! opsUse r (sylc ,tot (sylc fga_below (Lsyl anr anl) (Lsyl anlr anll)) (sylc fga_below anr (Lsyl anrr anll))) ,%u1)))))))
-					(lambda (%v2) (refine %v2)))))
+					(mm1-call body
+						`(Lmpd anr
+							(Lmpd (Lsyl anr (Lsyl anr anl)) (Lmpd (Lsyl anr (Lsyl anr anll)) (La1i ,rd)))))
+					(lambda (%u1)
+						(tac-return
+							`(exp (!! opsUseNat x anll (!! opsUseNat y (Lsyl anrl anl) (!! opsUse r (sylc ,tot (sylc fga_below (Lsyl anr anl) (Lsyl anlr anll)) (sylc fga_below anr (Lsyl anrr anll))) ,%u1)))))))))
 		(theorem F fga_addRem ((M A B class) (bound a b c set) (nm #"pNat M") (pm #"paLT mz M"))
 			#"pNat A /\ paLT A M -> pNat B /\ paLT B M -> pNat (opsVal A B a b c (word_addAt M a b c)) /\ paLT (opsVal A B a b c (word_addAt M a b c)) M /\ paRem (pAdd A B) M (opsVal A B a b c (word_addAt M a b c))"
 			(mm1-proof

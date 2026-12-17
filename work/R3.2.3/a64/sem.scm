@@ -460,9 +460,7 @@
 							((rx `(bkM_rexInj ,(fl 'anll) ,(fl 'anrl) ,(h 1) ,(h 3) (bkM_atFun ,(oc 'anll) ,(h 5))))
 								(mx `(bkM_modrmInj ,(fl 'anlr) ,(fl 'anrr) ,(h 2) ,(h 4) (bkM_atFun ,(oc 'anrl) ,(h 7))))
 								(T (oc 'anrr)))
-							(tac-bind
-								(tac-bind (tac-bind (tac-bind (tac-bind (mm1-call tc `(bkM_gprD (Lsyl anr ,rx) (Lsyl anr ,mx)) `(bkM_gprD (Lsyl anl ,rx) (Lsyl anl ,mx))) (lambda (%u3) (tac-return `(iand (iand (Lsyl anl ,T) anr) (mpbid ,%u3 (Lsyl anr ,T)))))) (lambda (%v4) (tac-return (bkM-hit '(a b c d) #true %v4)))) (lambda (%v5) (tac-return (bkM-tgt (list (list 72 8 `(bkM_rgRex ,(g 1) ,(g 3) ,(g 5))) (list op 1 (list 'bkM_rgC (bkM-nat op) (g 6))) (list 192 64 `(bkM_rgModrm ,(g 2) ,(g 4) ,(g 7)))) k %v5)))) (lambda (%v6) (tac-return (bkM-exp 7 %v6))))
-								(lambda (%v7) (refine %v7))))))))
+							(tac-bind (tac-bind (tac-bind (tac-bind (mm1-call tc `(bkM_gprD (Lsyl anr ,rx) (Lsyl anr ,mx)) `(bkM_gprD (Lsyl anl ,rx) (Lsyl anl ,mx))) (lambda (%u3) (tac-return `(iand (iand (Lsyl anl ,T) anr) (mpbid ,%u3 (Lsyl anr ,T)))))) (lambda (%v4) (tac-return (bkM-hit '(a b c d) #true %v4)))) (lambda (%v5) (tac-return (bkM-tgt (list (list 72 8 `(bkM_rgRex ,(g 1) ,(g 3) ,(g 5))) (list op 1 (list 'bkM_rgC (bkM-nat op) (g 6))) (list 192 64 `(bkM_rgModrm ,(g 2) ,(g 4) ,(g 7)))) k %v5)))) (lambda (%v6) (tac-return (bkM-exp 7 %v6)))))))))
 		(define bkM-id '(La1i mEqId))
 		(theorem F bkM_tMovR ((M P A B C D R N S M2 class))
 			#"a64_bit A -> a64_low B -> a64_bit C -> a64_low D -> a64_at M P mz (a64_rex A C) -> a64_at M P u1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u2)))))) -> a64_at M P u2 (a64_modrm B D) -> a64_ins M P R N S M2 -> (N = pAdd P (Tb1 u1) /\ M2 = M) /\ x_movEffect R S (a64_gpr C D) (x_reg R (a64_gpr A B))"

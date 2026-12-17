@@ -59,12 +59,10 @@
 				(let ((s (string->symbol (string-append "r34fr_slot" (mm1-string k)))))
 					(tac-bind
 						(tac-bind
-							(tac-bind
-								(tac-bind (tac-bind (tac-bind (tac-bind (fr-addr k) (lambda (%v28) (tac-return (list 'bkI_slotP %v28)))) (lambda (%v29) (tac-return (list 'La1i %v29)))) (lambda (%v30) (tac-return (list 'bitrd %v30 (list 'La1i (list 'bkI_slotE s)))))) (lambda (%v31) (tac-return (list 'bitrd '(Lsyl a64f_slotM Lid) %v31))))
-								(lambda (%v32) (tac-return (list 'mpbid %v32 (list 'Lsyl 'anl (list 'Lmpd (list 'La1i (list 'mpbir '(ordLtCongR r34f_total) (bkM-lt k 640))) (list 'Lmpd (list 'La1i (bkM-nat k)) (list 'Lsyl '(ax_mp r34fr_ok bk_slotAt) (if (mm1-truthy post) 'r34fr_mem1 'r34fr_mem0)))))))))
-							(lambda (%v33)
-								(tac-return (list '!! 'eex 'm %v33 (if (mm1-truthy post) 'r34fr_memS 'r34fr_imS)))))
-						(lambda (%v34) (refine %v34))))))
+							(tac-bind (tac-bind (tac-bind (tac-bind (fr-addr k) (lambda (%v28) (tac-return (list 'bkI_slotP %v28)))) (lambda (%v29) (tac-return (list 'La1i %v29)))) (lambda (%v30) (tac-return (list 'bitrd %v30 (list 'La1i (list 'bkI_slotE s)))))) (lambda (%v31) (tac-return (list 'bitrd '(Lsyl a64f_slotM Lid) %v31))))
+							(lambda (%v32) (tac-return (list 'mpbid %v32 (list 'Lsyl 'anl (list 'Lmpd (list 'La1i (list 'mpbir '(ordLtCongR r34f_total) (bkM-lt k 640))) (list 'Lmpd (list 'La1i (bkM-nat k)) (list 'Lsyl '(ax_mp r34fr_ok bk_slotAt) (if (mm1-truthy post) 'r34fr_mem1 'r34fr_mem0)))))))))
+						(lambda (%v33)
+							(tac-return (list '!! 'eex 'm %v33 (if (mm1-truthy post) 'r34fr_memS 'r34fr_imS))))))))
 		(theorem F r34fr_f0 () #"bk_slot r34f_image (r34fr_pc bk_ten) (bk_eMovI x_rax u1)"
 			(mm1-proof (fr-fetch 0 #false)))
 		(theorem F r34fr_f1 () #"bk_slot r34f_image (r34fr_pc (Tb0 bk_ten)) (bk_eSt x_rax r34fr_A)"
