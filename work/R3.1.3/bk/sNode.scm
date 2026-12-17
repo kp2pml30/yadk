@@ -7,7 +7,7 @@
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk sNode) F) R3.1.3/stagebe/R3.2.3/bk/sNode:)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE bkS_nApp bkS_nZZ bkS_nW1 bkS_nO1 bkS_nR1 bkS_nW2 bkS_nO2 bkS_nR2 bkS_nEE bkS_nS0 bkS_nRPl bkS_nTv bkS_nHeS bkS_nHpS bkS_nHeK bkS_nHpK bkS_nTree bkS_nD1 bkS_nD2)
 		(only (R3.1.3 bk auto) tags-ne))
-	(export F bkS_nTLeaf bkS_nTRow bkS_nTCol)
+	(export F clash bkS_nTLeaf bkS_nTRow bkS_nTCol)
 	(begin
 		(define F (unit "R3.1.3/bk/sNode"))
 		(import-unit F R3.1.3/bk/auto:F)

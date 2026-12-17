@@ -34,7 +34,7 @@
 							(and a (let ((b (pick (caddr goal)))) (and b `(iand ,a ,b))))))
 					(and (form? goal 'wi)
 						(let ((p (pick-term `(wa ,g ,(cadr goal)) (caddr goal)))) (and p `(exp ,p))))
-					(and (form? goal 'wo)
+					(and (form? goal 'or)
 						(let ((a (pick (cadr goal))))
 							(if a `(Lsyl orl ,a) (let ((b (pick (caddr goal)))) (and b `(Lsyl orr ,b))))))
 					(and (form? goal 'wceq)
