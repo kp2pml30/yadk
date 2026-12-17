@@ -21,7 +21,7 @@
 		(define bkLc-tab
 			(fold (λ (tab e) (apply bkLc-lemma (cons tab e))) table:bkLc-tab
 				(list
-					'(x_at bkK_k_x_at_0 x_atCong) '(x_offset bkK_k_x_offset_0) '(x_len bkK_k_x_len_0) '(x_byte bkK_k_x_byte_0 bkK_k_x_byte_1)
+					'(pMul Tmuleq1 Tmuleq2) '(pAdd Taddeq1 Taddeq2) '(x_at bkK_k_x_at_0 x_atCong) '(x_offset bkK_k_x_offset_0) '(x_len bkK_k_x_len_0) '(x_byte bkK_k_x_byte_0 bkK_k_x_byte_1)
 					(list 'a64_rd 'bkK_k_a64_rd_0 mm1-undef mm1-undef) '(x_seq bkK_k_x_seq_0)
 					(list 'bk_srcAt mm1-undef mm1-undef 'bkK_k_bk_srcAt_2 'bkK_k_bk_srcAt_3 mm1-undef mm1-undef mm1-undef))))
 		(theorem F p4cK_invC ((L D class) (c0 tr a b set))
