@@ -1,11 +1,30 @@
 # R2.3.3 Progress
 
-Brief: `.local/roadmap/tasks/R2.3.3.md`. Started as a copy of `../R2.3.2b` sources (`yair lib stage controls`, scripts);
-baseline `check.sh` printed `OK` before any change (`logs/baseline.log`). Never edit `../R2.3.2b`.
+Brief: `.local/roadmap/tasks/R2.3.3.md`. Started as a copy of the R2.3.2b sources (`yair lib stage controls`, scripts);
+baseline `check.sh` printed `OK` before any change (`logs/baseline.log`).
 Source: the committed `.scm` files, transpiled once from the `.mm1` at `2e9842bb916d` (the `.mm1` are deleted); `lib/`,
 `stage/` and `yair/base` copies are those of the base, R1.1.1 and R2.3.2 (`canon.txt`); the other `stage/R1.1.1` files
 import this task's yair and are its own. Gate: `ya-elab/corpus/check.sh --test R2.3.3`, with the spec controls of the old
 `controls.py` in `ya-elab/corpus/R2.3.3.controls`.
+
+## R2.3.2b (the core this task extends)
+
+2026-12-17: the directory of R2.3.2b is deleted, all it proved is proved by committed units. Its headline is
+`../R3.1.1/stage/R2.3.2b/yair/verified` (with `sumDen`, `sumTransfer`, `irReject`, `irNegative`, `irTables`); `irDefs`,
+`irData`, `irWalk`, `irSem`, `irTsem`, `irTyping`, `irCat`, `sumProg` and `sumValid` are in
+`../R3.2.2/stage/R2.3.2b/yair`, the rest in `yair/` here. Gate: `ya-elab/corpus/check.sh --test R3.1.1`.
+
+Design notes that the comments of the `.mm0` files do not give:
+
+- The argument list starts with the world and arguments are pushed in order onto it, so a jump builds `x1 .. xn st` from
+  arguments listed last first, and the world is the last cell of an entry
+- `yBad` counts *no outcome* as UB, so `yChecksL` also asks for an outcome, and `yLink`/`state_link` for `b1 b2`: a run of
+  a module is a run of the union
+- `sum_den` (the term runs as the shallow program) needs its `yHas` guard: it is false for a configuration that is no pair
+  (`den_cex` in `sumDen`)
+- Modules: `irData`/`irWalk` pairs, setness, walks, lookups, typed lists; `irSem`/`irTsem` value and type machine;
+  `irTyping` jump typing; `sumProg` the `sum` term, its ill-typed variants and the table programs; `sumDefs`/`sumLaws`
+  split out of `sum`
 
 ## Design (frozen interface)
 

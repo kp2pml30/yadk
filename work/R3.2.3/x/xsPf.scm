@@ -7,7 +7,7 @@
 		(prefix (only (R3.1.1 fe xblocks) F) R3.1.1/fe/xblocks:)
 		(only (R3.1.1 fe xblocks) fex-bs fex-cs fex-dne fex-gs fex-inj fex-is fex-mem fex-ord)
 		(only (R3.1.1 stage R2.3.2b yair sumDen) nth)
-		(only (R3.2.3 x xsLib) xs-mem xs-ns xs-walk2))
+		(only (R3.2.3 x xsLib) xic-tab xs-mem xs-ns xs-walk2))
 	(export F xf-fex xf-tag xf-pf)
 	(begin
 		(define F (unit "R3.2.3/x/xsPf"))
@@ -22,6 +22,6 @@
 					(if (mm1-equal? k 'is) (if (mm1-truthy (xs-mem h xf-fex)) (fex-is e) (tac-return #false))
 						(if (mm1-equal? h 'CS) (tac-return (fex-cs (nth 1 e)))
 							(if (mm1-equal? h 'GS) (tac-return (fex-gs (nth 1 e)))
-								(if (mm1-equal? h 'BS) (tac-return (fex-bs (nth 1 e))) (if (mm1-equal? h 'FINJ) (tac-return (fex-inj (nth 1 e) 14)) (if (mm1-equal? h 'FMEM) (tac-return fex-mem) (if (mm1-equal? h 'FDNE) (tac-return (fex-dne (nth 1 e) (nth 2 e))) (if (mm1-equal? h 'FORD) (tac-bind (tac-bind (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk2 (mm1-efn xf-tag) a)))) (cdr e)) (lambda (%v3) (tac-return (fex-ord %v3)))) (lambda (%v4) (tac-return (list 'ax_mp 'tru %v4)))) (tac-return #false))))))))))))
+								(if (mm1-equal? h 'BS) (tac-return (fex-bs (nth 1 e))) (if (mm1-equal? h 'FINJ) (tac-return (fex-inj (nth 1 e) 14)) (if (mm1-equal? h 'FMEM) (tac-return fex-mem) (if (mm1-equal? h 'FDNE) (tac-return (fex-dne (nth 1 e) (nth 2 e))) (if (mm1-equal? h 'FORD) (tac-bind (tac-bind (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk2 xic-tab (mm1-efn xf-tag) a)))) (cdr e)) (lambda (%v3) (tac-return (fex-ord %v3)))) (lambda (%v4) (tac-return (list 'ax_mp 'tru %v4)))) (tac-return #false))))))))))))
 		(define (xf-pf e)
-			(mm1-lazy (tac-bind (xs-walk2 (mm1-efn xf-tag) (xs-ns e)) (lambda (%v6) (fresh %v6)))))))
+			(mm1-lazy (tac-bind (xs-walk2 xic-tab (mm1-efn xf-tag) (xs-ns e)) (lambda (%v6) (fresh %v6)))))))

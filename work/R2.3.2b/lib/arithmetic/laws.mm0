@@ -1,5 +1,0 @@
-import "arith.mm0";
-
-theorem timesTotal {a b c: set}: $ finiteNat a -> finiteNat b -> E. c zTimes a b c $;
-theorem timesUnique {a n u v: set}: $ finiteNat a -> finiteNat n -> zTimes a n u -> zTimes a n v -> u =s v $;
-theorem timesSucc {a b d r c: set}: $ zSucc b d -> (zTimes a d r <-> E. c (zTimes a b c /\ zPlus c a r)) $;

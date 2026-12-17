@@ -1,5 +1,4 @@
 {
-	"legacy": "stage-mm1.sha256",
 	"audit": {"joined": "R3.1.1/template_audit.py"},
 	"spec": [
 		[

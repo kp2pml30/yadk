@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.2 fe runKit) F) R3.1.2/fe/runKit:)
 		(only (R3.1.1 stage R2.3.2b yair sumDen) mp2 mp3 nS nth pS pth)
-		(prefix (only (R3.1.1 fe walk) whnf set-proof) walk:)
+		(prefix (only (R3.1.1 fe walk) whnf set-proof unknown?) walk:)
 		(only (R3.1.2 fe runKit) fer-exps fer-mkpool)
 		(only (R3.2.2 stage R2.3.2b yair irSem) sem-numne)
 		(only (R3.2.2 stage R2.3.2b yair sumValid) sv-deref))
@@ -794,11 +794,6 @@
 		# States and worlds alternate between 2 names each (stA stB, wdA wdB): the next one is the name the current
 		# goal does not use. The walk threads the rest of `ul` and the count `nx` of the `rx` dummies made so far
 		(define (rg-other x a b) (if (mm1-equal? x a) b a))
-		(define (rg-hasmv e)
-			(cond
-				((pair? e) (case (car e) ((mvar) #t) ((cv) #f) (else (any rg-hasmv (cdr e)))))
-				((mm1-atom? e) #f)
-				(else #t)))
 		(define rg-tags
 			'((cz 0) (ir_n1 1) (ir_n2 2) (ir_n3 3) (ir_n4 4) (ir_n5 5) (ir_n6 6) (ir_n8 8) (ir_n9 9)
 				(ir_n10 10) (ir_n11 11)))
@@ -832,9 +827,9 @@
 			(if (not (and (pair? ty) (eq? (car ty) 'wi))) (bad)
 				(let ((g (caddr ty)))
 					(case (car g)
-						((ir_isSet) (if (rg-hasmv (cadr g)) (tac-return 'later)
+						((ir_isSet) (if (walk:unknown? (cadr g) tab) (tac-return 'later)
 							(tac-bind (walk:set-proof (cadr g) 0 tab) (lambda (p) (go p ul nx)))))
-						((sv_lk) (if (rg-hasmv (cadr g)) (tac-return 'later)
+						((sv_lk) (if (walk:unknown? (cadr g) tab) (tac-return 'later)
 							(tac-bind (walk:whnf (caddr g))
 								(lambda (i) (go (if (equal? i '(cz)) '(fer_lk0d _ _) '(fer_lkSd _ _ _ _)) ul nx)))))
 						((wi)
