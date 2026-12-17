@@ -175,4 +175,40 @@
 		(theorem F tm_arEff
 			((P wff) (L D J N G F A K W W2 class) (nW #"pNat W") (eW #"ms W = W2") (ho #"P -> tm_eff L D J G F A") (hk #"P -> tm_ar L D J N G K W"))
 			#"P -> tm_ar L D J N G (ir_eff F A K) W2"
-			(eff-rule group))))
+			(eff-rule group))
+		(theorem F tm_endInst ((L D J N G X M T class)) #"tm_end L D J N G X -> pNat M -> pNat T -> tm_endAt L D J N G X M T"
+			(with-dummies (aux1 aux2) '(Lsyl (tm_inst2 tm_endC) anr)))
+		(define (end-rule where set cong tail)
+			(apply
+				(lambda (n quants nm nt . rest)
+					`(iand (Lsyl tm_endSet h)
+						,(quants `(exp @ exp @ exp @ mpbid (La1i (,cong tm_one)) @ sylc ,tail ,(if (eq? n 5) nm nt)
+							(Lmpd anr (Lmpd anlr (Lmpd anllr (bkS_Tsyl3 tm_endInst (Lsyl h ,(bkA n 1)) ,nm ,nt))))))))
+				where))
+		(theorem F tm_spEnd ((P wff) (L D J N G X class) (h #"P -> tm_end L D J N G X")) #"P -> tm_sp L D J N G X u1"
+			(end-rule spine 'tm_endSet 'tm_tailCong 'tm_tailZ))
+		(theorem F tm_arEnd ((P wff) (L D J N G X class) (h #"P -> tm_end L D J N G X")) #"P -> tm_ar L D J N G X u1"
+			(end-rule group 'tm_endSet 'tm_armCong 'tm_armZ))
+		(theorem F tm_armCongT ((L D J M T T2 W class)) #"T = T2 -> (tm_arm L D J M T W <-> tm_arm L D J M T2 W)" (proof (by cong)))
+		(theorem F tm_spBr
+			((P wff) (L D J N G X B C Wb S W W2 class) (hX #"tm_at G X (ir_tWord ir_w1)") (lN #"~ paLT bk_fs N")
+				(hS #"pAdd u2 Wb = S") (nS #"pNat S") (lS #"paLT S bk_fs") (nW #"pNat W") (eW #"ms W = W2")
+				(hb #"P -> tm_ar L D J N G B Wb") (hk #"P -> tm_sp L D J N G C W"))
+			#"P -> tm_sp L D J N G (ir_br X B C) W2"
+			(let*
+				((sets '(iand (iand (La1i (tm_atX hX)) (Lsyl tm_arSet hb)) (Lsyl tm_spSet hk))) (st `(Lsyl ,sets an4l)) (nm 'an3lr)
+					(no `(sylc tm_brNotOp ,st anllr)))
+				`(iand (Lsyl (tm_nodeSet (ir_pairIsSet ir_czIsSet ir_catS1)) ,sets)
+					(!! iald m @ exp @ exp @ exp @ exp @ Lmpd
+						(Lmpd (Lmpd anr (sylc tm_envKeepS ,nm ,no)) (Lmpd (mEqTrd (sylc bkS_enKeepS ,nm ,no) anlr)
+							(Lmpd (Lmpd anllr (sylc tm_nextElse ,st ,nm)) (sylc tm_spUse (Lsyl hk an4l) (Lsyl pSuccNat ,nm)))))
+						(syl6 (bi1i (tm_tailCong eW)) (bkS_Tsyl3 tm_tailS ,nm (La1i nW)
+							(Lmpd
+								(mpbid (La1i (tm_armCongT tm_one))
+									(Lmpd (Lmpd anr (bkS_Tsyl3 tm_envKeepT ,nm (La1i pZeroNat) ,no)) (Lmpd (mEqTrd (bkS_Tsyl3 bkS_enKeepT ,nm (La1i pZeroNat) ,no) anlr)
+										(Lmpd (mEqTrd (La1i (bkS_nCongT tm_one)) (Lmpd anllr (sylc tm_nextThen ,st ,nm)))
+											(bkS_Tsyl3 tm_arUse (Lsyl hb an4l) ,nm (La1i (pSuccNat pZeroNat)))))))
+								(Lmpd (mpbird (noteqd (Lsyl ordLtCongR anlr)) (La1i lN)) (Lmpd (sylc tm_atArg anr (La1i hX)) (Lmpd anllr (Lsyl (tm_gokBr hS nS lS) ,st)))))))))))
+		# A signature of `K` value types
+		(def F local tm_sig ((S K class) (dummy n y set)) wff
+			#"(ir_isSet S /\ bk_list S K) /\ A. n A. y (pNat n -> bk_nth S n y -> bk_valTy y)")))
