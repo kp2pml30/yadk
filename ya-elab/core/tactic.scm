@@ -10,7 +10,8 @@
 #   pending       goals made by the current refine, newest first
 #   next          the next goal id
 #   info          goal id → (GOAL HYPS INSIDE), every goal made: HYPS the names of the hypotheses
-#                 it may use, INSIDE the haves whose proofs hold it
+#                 it may use, INSIDE ((NAME . ID) ...) the haves and bys whose proofs hold it: NAME
+#                 #false for a by, ID the goal of the whole proof
 #   assigned      goal id → proof node
 #   haves         hypothesis name → the goal id proving it
 #   msorts named mnames   metavariable term → sort; ?x → its metavariable; index → ?x
@@ -244,7 +245,8 @@
 			(fold (λ (acc n) (node n acc '())) acc ns))
 
 		# the metavariables that proof nodes ns mention and the store has not bound, in the order they
-		# were made: ((META . SORT) ...), SORT #false when not known
+		# were made: ((META . SORT) ...), SORT #false when not known: a side of a conv does not say it, an
+		# argument does
 		(define (node-metas s ns)
 			(define S (state-get s 'S))
 			(define ctx (state-get s 'ctx))
@@ -254,7 +256,9 @@
 			(define (term t sort acc)
 				(lets ((t ((store-deref S) (state-get s 'st) t)) (kind x args ((store-view S) (state-get s 'st) t)) (found (car acc)))
 					(case kind
-						((meta) (if (get found x #f) acc (cons (put found x (cons t (or (get (state-get s 'msorts) t #f) sort))) (cdr acc))))
+						((meta)
+							(let ((old (get found x #f)))
+								(if (and old (cdr old)) acc (cons (put found x (cons t (or (get (state-get s 'msorts) t #f) sort))) (cdr acc)))))
 						((app)
 							(if (get (cdr acc) t #f)
 								acc
@@ -289,9 +293,16 @@
 					(else "")))
 			(fold (λ (acc m) (msg acc (if (equal? acc "") "" ", ") (or (cdr m) "unknown sort") (place (car m)))) "" ms))
 
-		# m, then the metavariables that the proof so far and those of the goals m starts on mention and
-		# the store has not bound become new dummies with these names, in the order they were made; of
-		# metavariables unified with each other the one the store kept counts
+		# goal ids ids and those of the haves and bys whose proofs hold an open goal
+		(define (open-proofs s ids)
+			(define (add ids h) (if (memv (cdr h) ids) ids (cons (cdr h) ids)))
+			(ff-fold (λ (ids id x) (if (get (state-get s 'assigned) id #f) ids (fold add ids (caddr x))))
+				ids (state-get s 'info)))
+
+		# m, then the metavariables that the proof so far mentions and the store has not bound become
+		# new dummies with these names, in the order they were made; of metavariables unified with each
+		# other the one the store kept counts. The proof so far is that of goal 0 and of the haves and
+		# bys open before or after m: goal 0's may not reach those
 		(define (name-dummies names m)
 			(define (dummies? s sort) (let ((mods (env-sort (env-of s) sort))) (not (or (memq 'strict mods) (memq 'free mods)))))
 			(define (twice xs) (and (pair? xs) (if (memq (car xs) (cdr xs)) (car xs) (twice (cdr xs)))))
@@ -301,11 +312,10 @@
 							(with-st s st)))
 					s (zip cons names ms)))
 			(λ (s)
-				# a proof of a have or a by is not in goal 0's yet
-				(let ((ids (map goal-id (state-get s 'goals))))
+				(let ((ids (open-proofs s '(0))))
 					((tac-then m
 						(λ (s)
-							(define ns (map (λ (id) (list 'goal id)) (if (memv 0 ids) '(0) (cons 0 ids))))
+							(define ns (map (λ (id) (list 'goal id)) (open-proofs s ids)))
 							(define ms (node-metas s ns))
 							(define (wrong kind why)
 								(fail-at s kind
@@ -313,10 +323,11 @@
 										(length ms) (if (null? ms) "" (msg ": " (show-metas s ns ms)))) #f))
 							(cond
 								((not (and (list? names) (all symbol? names))) (wrong 'syntax "not a list of names; "))
-								((find reserved-symbol? names) => (λ (x) (wrong 'syntax (msg x " has a meaning in terms; "))))
+								((find reserved-symbol? names) => (λ (x) (wrong 'syntax (msg x " cannot name a dummy; "))))
 								((find (λ (x) (get (state-get s 'vars) x #f)) names) => (λ (x) (wrong 'syntax (msg x " is a variable in scope already; "))))
 								((twice names) => (λ (x) (wrong 'syntax (msg x " is there twice; "))))
 								((not (= (length names) (length ms))) (wrong 'unsolved ""))
+								# new-dummy needs a sort; no proof is known that comes here without
 								((not (all cdr ms)) (wrong 'unsolved "a sort is not known; "))
 								((find (λ (m) (not (dummies? s (cdr m)))) ms) => (λ (m) (wrong 'unsolved (msg "sort " (cdr m) " has no dummies; "))))
 								(else (ok #t (name-metas s ms))))))
@@ -542,7 +553,7 @@
 					(h
 						(cond
 							((not (eq? mode 'regular)) (fail-at s 'syntax (msg "! or !! before hypothesis " head) hpath))
-							((memq head (cdr (state-get s 'scope))) (fail-at s 'unknown (msg "have " head "'s proof uses " head) hpath))
+							((assq head (cdr (state-get s 'scope))) (fail-at s 'unknown (msg "have " head "'s proof uses " head) hpath))
 							((null? args) (coerce s tgt (cdr h) (list 'hyp head) path))
 							(else (extra-args s (list 'hyp head) (cdr h) args tgt path virtual))))
 					(t (elab-thm head t args mode tgt path virtual s))
@@ -632,7 +643,8 @@
 			(λ (tgt s)
 				(lets ((id (state-get s 'next))
 						(goals (state-get s 'goals))
-						(g s (add-goal s id #f tgt '() #f (state-get s 'scope)))
+						(scope (state-get s 'scope))
+						(g s (add-goal s id #f tgt '() #f (cons (car scope) (cons (cons #f id) (cdr scope)))))
 						(r (m (pipe s (put 'next (+ id 1)) (put 'goals (list g))))))
 					(if (result-ok? r)
 						(let ((s2 (result-state r)))
@@ -650,7 +662,7 @@
 				(lets ((id (state-get s 'next))
 						(goals (state-get s 'goals))
 						(scope (if (pair? goals) (goal-scope s (goal-id (car goals))) (cons (map car (state-get s 'hyps)) '())))
-						(g s (add-goal s id name t '() #f (cons (car scope) (cons name (cdr scope)))))
+						(g s (add-goal s id name t '() #f (cons (car scope) (cons (cons name id) (cdr scope)))))
 						(r2 (m (pipe s (put 'next (+ id 1)) (put 'goals (list g))))))
 					(if (not (result-ok? r2))
 						r2
@@ -658,7 +670,7 @@
 							(ok #t
 								(pipe s2
 									(put 'goals (append (state-get s2 'goals) goals))
-									(put 'info (ff-map (λ (i x) (if (null? (caddr x)) (list (car x) (append (cadr x) (list name)) '()) x)) (state-get s2 'info)))
+									(put 'info (ff-map (λ (i x) (if (any car (caddr x)) x (list (car x) (append (cadr x) (list name)) (caddr x)))) (state-get s2 'info)))
 									(put 'hyps (append (state-get s2 'hyps) (list (cons name t))))
 									(put 'haves (put (state-get s2 'haves) name id)))))))))
 

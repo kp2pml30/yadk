@@ -84,9 +84,11 @@
 				(let ((s (symbol->string x)))
 					(and (> (string-length s) 1) (eq? (string-ref s 0) #\?)))))
 
-		# whether refine terms have a meaning for symbol x that no variable or step can take
+		# whether no variable or step can have the name x: it is empty, or refine terms have a meaning
+		# for it
 		(define (reserved-symbol? x)
-			(or (memq x '(by ! !! @ _ ? quote)) (meta-symbol? x) (eq? (string-ref (symbol->string x) 0) #\:)))
+			(let ((s (symbol->string x)))
+				(or (equal? s "") (memq x '(by ! !! @ _ ? quote)) (meta-symbol? x) (eq? (string-ref s 0) #\:))))
 
 		# the S-expression of store term t, as unbuild, with a memo of the S-expressions of terms:
 		# (values e memo). Terms are hash-consed, so the memo holds for later terms while names and

@@ -8,12 +8,20 @@ bad.scm:20: error[syntax] in in_term: with-dummies: aux1 is a variable in scope 
 bad.scm:22: error[syntax] in twice: with-dummies: x is there twice; the names are (x x), and the metavariables left are 2: nat (argument x of ax_inst), nat (argument x of ax_inst)
 bad.scm:24: error[syntax] in no_list: with-dummies: not a list of names; the names are aux1, and the metavariables left are 1: nat (argument x of ax_inst)
 bad.scm:25: error[syntax] in no_name: with-dummies: not a list of names; the names are (1), and the metavariables left are 1: nat (argument x of ax_inst)
-bad.scm:27: error[syntax] in reserved: with-dummies: _ has a meaning in terms; the names are (_), and the metavariables left are 1: nat (argument x of ax_inst)
-bad.scm:28: error[syntax] in a_meta: with-dummies: ?x has a meaning in terms; the names are (?x), and the metavariables left are 1: nat (argument x of ax_inst)
-bad.scm:29: error[unsolved] in in_have: with-dummies: the names are (), and the metavariables left are 1: nat (argument x of ax_inst)
-bad.scm:30: error[unsolved] in of_tactic: with-dummies: the names are (x y), and the metavariables left are 1: nat (argument x of ax_inst)
-bad.scm:31: error[goals] in open_goal at 1.1: 1 goal left
+bad.scm:27: error[syntax] in reserved: with-dummies: _ cannot name a dummy; the names are (_), and the metavariables left are 1: nat (argument x of ax_inst)
+bad.scm:28: error[syntax] in a_meta: with-dummies: ?x cannot name a dummy; the names are (?x), and the metavariables left are 1: nat (argument x of ax_inst)
+bad.scm:29: error[syntax] in empty_name: with-dummies: || cannot name a dummy; the names are (||), and the metavariables left are 1: nat (argument x of ax_inst)
+bad.scm:30: error[unsolved] in in_have: with-dummies: the names are (), and the metavariables left are 1: nat (argument x of ax_inst)
+bad.scm:31: error[unsolved] in open_have: with-dummies: the names are (), and the metavariables left are 1: nat (argument x of ax_inst)
+bad.scm:33: error[unsolved] in of_tactic: with-dummies: the names are (x y), and the metavariables left are 1: nat (argument x of ax_inst)
+bad.scm:34: error[goals] in open_goal at 1.1: 1 goal left
 	_ at 1.1: P x -> a
 	vars: (a: wff) .x: nat
 	hyp h: a
-bad.scm: 0 theorems elaborated and replay-checked, 15 errors; proves the first 14 of 14 declarations of tests/steps/logic.mm0; 196 unification steps
+bad.scm:36: error[goals] in by_goal at root: 1 goal left
+	_ at root: ?_1
+	vars: (a: wff)
+	hyp h: a
+	hyp l: a
+bad.scm:39: error[unknown] in cycle: have m's proof uses m
+bad.scm: 0 theorems elaborated and replay-checked, 19 errors; proves the first 14 of 14 declarations of tests/steps/logic.mm0; 233 unification steps
