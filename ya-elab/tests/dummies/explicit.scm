@@ -1,0 +1,19 @@
+# named.scm with the dummies' names in the terms
+(import (core file) (core main) (prefix (tests steps logic) logic:))
+
+(define F (proof-file "tests/steps/logic.mm0"))
+(import-unit F logic:F)
+
+(def F local allp ((dummy y nat)) wff #"al y (P y)")
+(def F local impz ((a wff) (dummy y nat)) wff #"al y (P y) -> a")
+(theorem F none ((a wff) (h #"a")) #"a" 'h)
+(theorem F one ((a wff) (h #"a")) #"a" '(!! ax_inst y (ax_gen (ax_1 h))))
+(theorem F two ((a b wff) (h #"a") (k #"b")) #"a /\ b"
+	'(ax_an (!! ax_inst aux2 (ax_gen (ax_1 h))) (!! ax_inst aux1 (ax_gen (ax_1 k)))))
+(theorem F beside ((a b wff) (h #"a") (k #"b")) #"a /\ b"
+	'(ax_an (!! ax_inst aux1 (ax_gen (ax_1 h))) (!! ax_inst aux2 (ax_gen (ax_1 k)))))
+(theorem F helper ((a wff) (h #"a")) #"a" '(!! ax_inst z (ax_gen (ax_1 h))))
+(theorem F part ((a wff) (h #"a")) #"a" '(!! ax_inst z (ax_gen (ax_1 h))))
+(theorem F unfolded ((a wff) (h #"impz a") (k #"allp")) #"a" '(! ax_mp (al z _) _ h k))
+
+(define main (proof-main F))

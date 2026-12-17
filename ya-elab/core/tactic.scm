@@ -38,7 +38,7 @@
 		start-state lisp-state state-get state-put parse-formula formula-dummies elab-term have-term proof-metas node-metas
 		result-ok? result-value result-state ok fail fail-at state-error
 		tac-return tac-bind tac-then tac-orelse tac-fail
-		focus traced get-goals have refine refine-term at-desugar elab-proof new-meta by metas-to-dummies
+		focus traced get-goals have refine refine-term at-desugar elab-proof new-meta by metas-to-dummies name-dummies
 		add-goal goal-id goal-target
 		extract term-sexp has-meta? renumber)
 	(begin
@@ -281,6 +281,63 @@
 						(lets ((t s (new-dummy s (fresh-name s) (cdr (car ms))))
 								(r st ((store-unify S) (state-get s 'st) (car (car ms)) t)))
 							(loop (cdr ms) (with-st s st)))))))
+
+		# the applications of the proof so far, as node-metas meets them
+		(define (proof-apps s)
+			(define (node n acc within)
+				(case (car n)
+					((goal) (let ((p (get (state-get s 'assigned) (cadr n) #f))) (if p (node p acc within) acc)))
+					((app) (fold (λ (acc p) (node p acc within)) (cons n acc) (cadddr n)))
+					((conv) (node (cadddr n) acc within))
+					((hyp)
+						(let ((id (get (state-get s 'haves) (cadr n) #f)))
+							(if (and id (not (memq (cadr n) within))) (node (list 'goal id) acc (cons (cadr n) within)) acc)))
+					(else acc)))
+			(reverse (node (list 'goal 0) '() '())))
+
+		# the sort of each of metavariables ms and what it is for, the first argument that it is, else the
+		# first that mentions it: "set (argument x of ax_gen), ..."
+		(define (show-metas s ms)
+			(define (deref t) ((store-deref (state-get s 'S)) (state-get s 'st) t))
+			(define args
+				(foldr append '()
+					(map (λ (n) (zip (λ (b t) (cons (msg "argument " (binder-name b) " of " (cadr n) ")") t)) (thm-args (ctx-thm (state-get s 'ctx) (cadr n))) (caddr n)))
+						(proof-apps s))))
+			(define (place m)
+				(cond
+					((find (λ (a) (eq? (deref (cdr a)) m)) args) => (λ (a) (msg " (" (car a))))
+					((find (λ (a) (assq m (node-metas s (list 'conv (cdr a) (cdr a) '(term))))) args) => (λ (a) (msg " (in " (car a))))
+					(else "")))
+			(fold (λ (acc m) (msg acc (if (equal? acc "") "" ", ") (or (cdr m) "unknown sort") (place (car m)))) "" ms))
+
+		# the metavariables that the proof so far mentions and the store has not bound become new
+		# dummies with these names, in the order they were made
+		(define (name-dummies names)
+			(λ (s)
+				(define S (state-get s 'S))
+				(define ms (proof-metas s))
+				(define (dummies? sort) (let ((mods (env-sort (env-of s) sort))) (not (or (memq 'strict mods) (memq 'free mods)))))
+				(define (wrong kind . parts) (fail-at s kind (apply msg (cons "with-dummies: " parts)) #f))
+				(define taken (and (list? names) (find (λ (x) (get (state-get s 'vars) x #f)) (filter symbol? names))))
+				(cond
+					((not (and (list? names) (all symbol? names))) (wrong 'syntax "not a list of names: " names))
+					(taken (wrong 'syntax taken " is a variable in scope already"))
+					((let twice ((xs names)) (and (pair? xs) (if (memq (car xs) (cdr xs)) (car xs) (twice (cdr xs)))))
+						=> (λ (x) (wrong 'syntax x " is there twice")))
+					((not (= (length names) (length ms)))
+						(wrong 'unsolved "the names are " names ", and the metavariables left are "
+							(length ms) (if (null? ms) "" (msg ": " (show-metas s ms)))))
+					((find (λ (m) (not (cdr m))) ms)
+						=> (λ (m) (wrong 'unsolved "a metavariable is left whose sort is not known: " (show-metas s (list m)))))
+					((find (λ (m) (not (dummies? (cdr m)))) ms)
+						=> (λ (m) (wrong 'unsolved "a metavariable is left whose sort has no dummies: " (show-metas s (list m)))))
+					(else
+						(let loop ((ms ms) (names names) (s s))
+							(if (null? ms)
+								(ok #t s)
+								(lets ((t s (new-dummy s (car names) (cdr (car ms))))
+										(r st ((store-unify S) (state-get s 'st) (car (car ms)) t)))
+									(loop (cdr ms) (cdr names) (with-st s st)))))))))
 
 		# math string → (EXPR SORT NEW), a message, or (unknown-name . MESSAGE). As in mm0-rs, a name
 		# that is no variable, term or notation is a new dummy, NEW lists them as (NAME SORT): its sort

@@ -1,0 +1,11 @@
+bad.scm:11: error[unsolved] in too_few: with-dummies: the names are (aux1), and the metavariables left are 2: nat (argument x of ax_inst), nat (argument x of ax_inst)
+bad.scm:13: error[unsolved] in too_many: with-dummies: the names are (aux1 aux2), and the metavariables left are 1: nat (argument x of ax_inst)
+bad.scm:14: error[unsolved] in none_left: with-dummies: the names are (aux1), and the metavariables left are 0
+bad.scm:16: error[unsolved] in unfolded: with-dummies: the names are (), and the metavariables left are 1: nat (in argument a of ax_mp)
+bad.scm:18: error[unsolved] in no_dummies: with-dummies: a metavariable is left whose sort has no dummies: wff (argument b of ax_1)
+bad.scm:19: error[syntax] in a_variable: with-dummies: a is a variable in scope already
+bad.scm:20: error[syntax] in in_term: with-dummies: aux1 is a variable in scope already
+bad.scm:22: error[syntax] in twice: with-dummies: x is there twice
+bad.scm:24: error[syntax] in no_list: with-dummies: not a list of names: aux1
+bad.scm:25: error[syntax] in no_name: with-dummies: not a list of names: (1)
+bad.scm: 0 theorems elaborated and replay-checked, 10 errors; proves the first 14 of 14 declarations of tests/steps/logic.mm0; 147 unification steps
