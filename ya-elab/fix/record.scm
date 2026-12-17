@@ -7,8 +7,8 @@
 #           binder INDEX, names the dummy; BINDERS its binders, b for a bound one and r; PATH where it is
 #           in the term fresh refines; OWN whether it is there and not in what closed another goal;
 #           SAID whether a hypothesis or the conclusion of THEOREM mentions the binder; TERM the
-#           argument, with _ for what is not on the way to the dummy. An arg dummy has the
-#           applications it is an argument of, in order, an unfold one those with the fewest binders
+#           argument, with _ for what is not on the way to the dummy. At most 12: those in the term
+#           first, of them those the dummy is an argument of, then those with the fewest binders
 
 (define-library (fix record)
 	(import (owl toplevel) (ya store) (mm0 env) (core context) (core tactic) (only (core error) sexp-text))
@@ -70,9 +70,8 @@
 								(loop (cdr bs) (cdr as) (+ i 1)
 									(fold
 										(λ (acc m)
-											# an argument alone goes before any term it is in
 											(put acc m
-												(add-use (get acc m '()) (if (eq? m alone) -1 cost)
+												(add-use (get acc m '()) (+ (if own 0 1000) (if (eq? m alone) -1 cost))
 													(λ (memo) (list name i ks (list-ref n 4) own (mentions? says (binder-name (car bs))) (way (car as) m memo))))))
 										acc ms)
 									memo))))))
@@ -92,7 +91,7 @@
 					(else (values acc memo))))
 
 			(lets ((found memo (node (list 'goal id) #t '() empty empty)))
-				(ff-map (λ (m us) (map (λ (u) ((cdr u) memo)) (filter (λ (u) (or (= (car u) -1) (> (caar us) -1))) us))) found)))
+				(ff-map (λ (m us) (map (λ (u) ((cdr u) memo)) us)) found)))
 
 		# the metavariables refine made, as what they are bound to
 		(define (made s)

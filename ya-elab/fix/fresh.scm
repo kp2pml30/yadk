@@ -7,8 +7,9 @@
 # No edit is made of a call that
 #   - no run reached
 #   - made other dummies, or at other places, in 2 runs
-#   - made a dummy whose places are all out of TERM as it is written: in what a variable or a call
-#     gives, or after an unquote-splicing
+#   - made a dummy that no application of TERM has, 1 of a tactic before it
+#   - made a dummy this finds no place for in TERM as it is written: what has it is the value of a
+#     variable or a call, or comes after an unquote-splicing
 # and why is said
 
 (define-library (fix fresh)
@@ -63,21 +64,23 @@
 					(else (list 'define (name (cadr kids)) (eq? (car forms) form))))))
 
 		(define (record-calls c file)
+			(define (mm1? x) (or (equal? (cst-text c x) "(core mm1)") (any mm1? (node-children x))))
+			# the import set with (core mm1)
 			(define (find-import x)
-				(if (equal? (head c x) "core")
-					(and (equal? (cst-text c x) "(core mm1)") x)
-					(any find-import (node-children x))))
-			(let ((sites (fresh-sites c)))
-				(if (null? sites)
-					(cst-bytes c)
-					(splice (cst-bytes c)
-						(cons
-							(let ((end (node-end (find-import (cst-root c))))) (list end end " (fix record)"))
-							(map
-								(λ (s)
-									(let ((x (if (site-call? s) (car (node-children (site-node s))) (site-node s))))
-										(list (node-start x) (node-end x) (msg "(fresh-at " (sexp-text file) " " (node-start (site-node s)) ")"))))
-								sites))))))
+				(if (equal? (head c x) "import") (find mm1? (cdr (node-children x))) (any find-import (node-children x))))
+			(lets ((sites (fresh-sites c)) (from (and (pair? sites) (find-import (cst-root c)))))
+				(cond
+					((null? sites) (cst-bytes c))
+					((not from) (error "fresh without an import of (core mm1) in" file))
+					(else
+						(splice (cst-bytes c)
+							(cons
+								(list (node-end from) (node-end from) " (fix record)")
+								(map
+									(λ (s)
+										(let ((x (if (site-call? s) (car (node-children (site-node s))) (site-node s))))
+											(list (node-start x) (node-end x) (msg "(fresh-at " (sexp-text file) " " (node-start (site-node s)) ")"))))
+									sites)))))))
 
 		# --The term as written. An item is (CODE? . NODE): data, or code that makes it, 'x, `x or (list x ...)
 
@@ -105,18 +108,20 @@
 					((equal? (head c x) "list") (map (λ (y) (cons #t y)) (cdr kids)))
 					(else #f))))
 
-		(define (splices? i)
-			(let ((i (opened i)))
-				(and (not (car i)) (any (λ (y) (eq? (node-kind y) 'unquote-splicing)) (node-children (item-node i))))))
+		# A part of the term, as refine reads it, is an item or (@ SPLICES? ITEM ...), what follows an @
+		(define (part-items c p) (if (eq? (car p) '@) (cddr p) (item-elements c p)))
 
-		# A part of the term, as refine reads it, is an item or (@ ITEM ...), what follows an @
-		(define (part-items c p) (if (eq? (car p) '@) (cdr p) (item-elements c p)))
+		(define (splices? p)
+			(if (eq? (car p) '@)
+				(cadr p)
+				(let ((i (opened p)))
+					(and (not (car i)) (any (λ (y) (eq? (node-kind y) 'unquote-splicing)) (node-children (item-node i)))))))
 
 		(define (parts c p)
 			(let loop ((is (or (part-items c p) '())))
 				(cond
 					((null? is) '())
-					((and (equal? (item-symbol c (car is)) "@") (pair? (cdr is))) (list (cons '@ (cdr is))))
+					((and (equal? (item-symbol c (car is)) "@") (pair? (cdr is))) (list (ilist '@ (splices? p) (cdr is))))
 					(else (cons (car is) (loop (cdr is)))))))
 
 		(define (part-at c p path)
@@ -155,6 +160,25 @@
 					(cons (if only-bound "!!" "!")
 						(if last? (reverse (drop-blank (reverse args))) args)))))
 
+		# the edits that write args after the lemma of a ! or !! that ends at end, before or into rest, its
+		# parts there; slots says which of them rest has its own part for. #false when it has another one
+		(define (fill-in c args slots rest end text)
+			(define (insert end new edits) (if (equal? new "") edits (cons (list end end new) edits)))
+			(let loop ((args args) (slots slots) (rest rest) (end end) (new "") (edits '()))
+				(cond
+					((null? args) (insert end new edits))
+					((or (null? rest) (not (car slots)))
+						(loop (cdr args) (cdr slots) rest end (string-append new " " (text (car args))) edits))
+					((eq? (car (car rest)) '@) #f)
+					(else
+						(let ((x (item-node (car rest))) (edits (insert end new edits)))
+							(cond
+								((eq? (car args) '_) (loop (cdr args) (cdr slots) (cdr rest) (node-end x) "" edits))
+								((equal? (item-symbol c (car rest)) "_")
+									(loop (cdr args) (cdr slots) (cdr rest) (node-end x) ""
+										(cons (list (node-start x) (node-end x) (text (car args))) edits)))
+								(else #f)))))))
+
 		# the edits that give the application p the terms of uses, all of it, or #false
 		(define (name-at c p uses)
 			(lets ((alone (and (not (eq? (car p) '@)) (item-symbol c p)))
@@ -168,20 +192,17 @@
 					(texts (λ (code? ts) (fold (λ (s t) (string-append s " " (text code? t))) "" ts))))
 				(cond
 					((not (and lemma (equal? (item-symbol c lemma) (symbol->string (car (car uses)))))) #f)
-					((and (not (eq? (car p) '@)) (not alone) (splices? p)) #f)
+					((and (not alone) (splices? p)) #f)
 					(bang
-						(lets ((args (arguments bang (use-binders (car uses)) uses #t)) (code? (car lemma)))
-							(and args (equal? (car args) bang)
-								(let loop ((args (cdr args)) (rest rest) (end (node-end (item-node lemma))) (edits '()))
-									(cond
-										((null? args) edits)
-										((null? rest) (cons (list end end (texts code? args)) edits))
-										((eq? (car (car rest)) '@) #f)
-										((eq? (car args) '_) (loop (cdr args) (cdr rest) (node-end (item-node (car rest))) edits))
-										((equal? (item-symbol c (car rest)) "_")
-											(let ((x (item-node (car rest))))
-												(loop (cdr args) (cdr rest) (node-end x) (cons (list (node-start x) (node-end x) (text code? (car args))) edits))))
-										(else #f))))))
+						(lets ((binders (use-binders (car uses))) (code? (car lemma)) (args (arguments bang binders uses #t))
+								(same (and args (equal? (car args) bang)))
+								# a !! becomes ! for a regular argument
+								(args (if (or same (null? rest)) args (arguments "!" binders uses #f)))
+								(slots (map (λ (b) (or same (eq? b #\b))) binders))
+								(edits (and args (fill-in c (cdr args) slots rest (node-end (item-node lemma)) (λ (t) (text code? t)))))
+								(x (item-node (car items))))
+							(and edits
+								(if same edits (cons (list (node-start x) (node-end x) (text (car (car items)) '!)) edits)))))
 					(else
 						(lets ((args (arguments bang (use-binders (car uses)) uses (null? rest))) (x (item-node lemma)) (code? (car lemma)))
 							(and args
@@ -220,16 +241,20 @@
 						'()
 						(fold (λ (ks u) (if (member (use-key u) ks) ks (append ks (list (use-key u))))) '() uses))))
 			(define (named us) (filter (λ (d) (any (λ (u) (memq u us)) (cdddr d))) dummies))
+			(define (why ds said) (msg (join ", " (map (λ (d) (symbol->string (car d))) ds)) ": " said))
+			(define strange (filter (λ (d) (not (any use-own? (cdddr d)))) dummies))
 			(let loop ((left dummies) (taken '()) (edits '()))
-				(if (null? left)
-					edits
-					(lets ((found (filter (λ (x) (not (member (use-key (car (car x))) taken))) (candidates left)))
-							(cost (λ (x) (/ (edits-size (cdr x)) (length (named (car x))))))
-							(best (fold (λ (b x) (if (or (not b) (< (cost x) (cost b))) x b)) #f found)))
-						(if best
-							(let ((done (named (car best))))
-								(loop (filter (λ (d) (not (memq d done))) left) (cons (use-key (car (car best))) taken) (append (cdr best) edits)))
-							(msg (join ", " (map (λ (d) (symbol->string (car d))) left)) ": no place in the term as it is written"))))))
+				(cond
+					((null? left) edits)
+					((pair? strange) (why strange "not of this term"))
+					(else
+						(lets ((found (filter (λ (x) (not (member (use-key (car (car x))) taken))) (candidates left)))
+								(cost (λ (x) (/ (edits-size (cdr x)) (length (named (car x))))))
+								(best (fold (λ (b x) (if (or (not b) (< (cost x) (cost b))) x b)) #f found)))
+							(if best
+								(let ((done (named (car best))))
+									(loop (filter (λ (d) (not (memq d done))) left) (cons (use-key (car (car best))) taken) (append (cdr best) edits)))
+								(why left "no place found in the term as it is written")))))))
 
 		# --Without fresh
 

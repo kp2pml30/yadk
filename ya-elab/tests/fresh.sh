@@ -36,7 +36,7 @@ cmp "$s/before.mmb" "$s/record.mmb" || fail 'recording changes the MMB'
 tree after "$fixtures/before.scm"
 code=0
 "$lisp" ya-elab/fix-fresh.scm fix "$s/record.err" "$s/after" t/fresh.scm >"$s/fix.out" || code=$?
-[[ $code == 1 ]] || fail "fix: exit $code, not 1 for the calls left"
+[[ $code == 3 ]] || fail "fix: exit $code, not 3 for the calls left"
 diff -u "$fixtures/fix.expect" "$s/fix.out" || fail 'the calls left are not as expected'
 diff -u "$fixtures/after.scm" "$s/after/t/fresh.scm" || fail 'the source is not as expected'
 elaborate after
