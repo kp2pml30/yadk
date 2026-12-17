@@ -24,17 +24,15 @@
 				(syld (bi1d (Teqeqd (DaddS1 nx na) (DaddS1 nx nb)))
 					(bi1d (sylc pPeano2 (sylc pAddNat nx na) (sylc pAddNat nx nb)))) old))
 		(theorem F word_cancel ((A B X class)) #"pNat A -> pNat B -> pNat X -> (pAdd X A = pAdd X B -> A = B)"
-			(fresh
-				'(exp @ !! interpIndD x y word_cancelCong word_cancelCong word_cancelCong word_cancelCong
-					(word_cancel0 anl anr) (exp @ word_cancelS an3l anllr anlr anr))))
+			'(exp @ !! interpIndD x y word_cancelCong word_cancelCong word_cancelCong word_cancelCong
+				(word_cancel0 anl anr) (exp @ word_cancelS an3l anllr anlr anr)))
 		(theorem F word_modI
 			((G wff) (M A B K L class) (nk #"G -> pNat K") (nl #"G -> pNat L")
 				(e #"G -> pAdd (pMul K M) A = pAdd (pMul L M) B"))
 			#"G -> word_modEq M A B"
-			(fresh
-				'(!! opsUseNat k nk @ !! opsUseNat l (anwl nl) @ Lsyl (!! iex k) @ Lsyl (!! iex l) @ iand
-					(iand (anwl anrl) anrl) @ mEqTrd (Lsyl Taddeq1 (Lsyl Tmuleq1 (anwl anrr))) @ mEqTrd
-					(anwll e) (opsSym (Lsyl Taddeq1 (Lsyl Tmuleq1 anrr))))))
+			'(!! opsUseNat k nk @ !! opsUseNat l (anwl nl) @ Lsyl (!! iex k) @ Lsyl (!! iex l) @ iand
+				(iand (anwl anrl) anrl) @ mEqTrd (Lsyl Taddeq1 (Lsyl Tmuleq1 (anwl anrr))) @ mEqTrd
+				(anwll e) (opsSym (Lsyl Taddeq1 (Lsyl Tmuleq1 anrr)))))
 		(theorem F word_modRefl ((G wff) (M A B class) (e #"G -> A = B")) #"G -> word_modEq M A B"
 			'(word_modI (La1i pZeroNat) (La1i pZeroNat) (Lsyl Taddeq2 e)))
 		(theorem F word_modElim
@@ -43,26 +41,23 @@
 			#"G -> H"
 			'(Lmpd m @ !! opsElim k @ !! opsElim l @ exp p))
 		(theorem F word_modSym ((G wff) (M A B class) (m #"G -> word_modEq M A B")) #"G -> word_modEq M B A"
-			(fresh
-				'(!! word_modElim k l m @ word_modI (Lsyl indNatCv (Lsyl anlr anr))
-					(Lsyl indNatCv (Lsyl anll anr)) (opsSym anrr))))
+			'(!! word_modElim k l m @ word_modI (Lsyl indNatCv (Lsyl anlr anr))
+				(Lsyl indNatCv (Lsyl anll anr)) (opsSym anrr)))
 		(theorem F word_modRem
 			((G wff) (T M R class) (nm #"G -> pNat M") (nt #"G -> pNat T") (h #"G -> paRem T M R"))
 			#"G -> word_modEq M R T"
-			(fresh
-				'(!! opsUse q (Lsyl anr h) @ word_modI (Lsyl indNatCv anrl) (La1i pZeroNat) @ mEqTrd anrr
-					(opsSym (mEqTrd (Lsyl Taddeq1 (Dmul01 (anwl nm))) (Dadd01 (anwl nt)))))))
+			'(!! opsUse q (Lsyl anr h) @ word_modI (Lsyl indNatCv anrl) (La1i pZeroNat) @ mEqTrd anrr
+				(opsSym (mEqTrd (Lsyl Taddeq1 (Dmul01 (anwl nm))) (Dadd01 (anwl nt))))))
 		(theorem F word_modShift
 			((G wff) (M A B C class) (nm #"G -> pNat M") (na #"G -> pNat A") (nb #"G -> pNat B")
 				(nc #"G -> pNat C") (m #"G -> word_modEq M A B"))
 			#"G -> word_modEq M (pAdd A C) (pAdd B C)"
-			(fresh
-				'(!! word_modElim k l m @ word_modI (Lsyl indNatCv (Lsyl anll anr))
-					(Lsyl indNatCv (Lsyl anlr anr)) @ mEqTrd
-					(opsSym
-						(Daddass (sylc pMulNat (Lsyl indNatCv (Lsyl anll anr)) (anwl nm)) (anwl na) (anwl nc)))
-					@ mEqTrd (Lsyl Taddeq1 anrr)
-					(Daddass (sylc pMulNat (Lsyl indNatCv (Lsyl anlr anr)) (anwl nm)) (anwl nb) (anwl nc)))))
+			'(!! word_modElim k l m @ word_modI (Lsyl indNatCv (Lsyl anll anr))
+				(Lsyl indNatCv (Lsyl anlr anr)) @ mEqTrd
+				(opsSym
+					(Daddass (sylc pMulNat (Lsyl indNatCv (Lsyl anll anr)) (anwl nm)) (anwl na) (anwl nc)))
+				@ mEqTrd (Lsyl Taddeq1 anrr)
+				(Daddass (sylc pMulNat (Lsyl indNatCv (Lsyl anlr anr)) (anwl nm)) (anwl nb) (anwl nc))))
 		(theorem F word_mulSum
 			((G wff) (M A K L class) (nm #"G -> pNat M") (na #"G -> pNat A") (nk #"G -> pNat K")
 				(nl #"G -> pNat L"))
@@ -81,16 +76,14 @@
 			((G wff) (M A B C class) (nm #"G -> pNat M") (na #"G -> pNat A") (nb #"G -> pNat B")
 				(nc #"G -> pNat C") (e #"G -> word_modEq M A B") (f #"G -> word_modEq M B C"))
 			#"G -> word_modEq M A C"
-			(fresh
-				'(!! word_modElim k l e @ !! word_modElim u v (anwl f) @ word_modTrW (anwll nm) (anwll na)
-					(anwll nb) (anwll nc) (anwl (Lsyl indNatCv (Lsyl anll anr)))
-					(anwl (Lsyl indNatCv (Lsyl anlr anr))) (Lsyl indNatCv (Lsyl anll anr))
-					(Lsyl indNatCv (Lsyl anlr anr)) (anwl anrr) anrr)))
+			'(!! word_modElim k l e @ !! word_modElim u v (anwl f) @ word_modTrW (anwll nm) (anwll na)
+				(anwll nb) (anwll nc) (anwl (Lsyl indNatCv (Lsyl anll anr)))
+				(anwl (Lsyl indNatCv (Lsyl anlr anr))) (Lsyl indNatCv (Lsyl anll anr))
+				(Lsyl indNatCv (Lsyl anlr anr)) (anwl anrr) anrr))
 		(theorem F word_ltLe ((G wff) (A B class) (na #"G -> pNat A") (lt #"G -> paLT A B"))
 			#"G -> word_le A B"
-			(fresh
-				'(!! opsUse k lt @ word_leI (Lsyl pSuccNat (Lsyl indNatCv anrl)) @ mEqTrd
-					(opsSym (DaddSass (anwl na) (Lsyl indNatCv anrl))) anrr)))
+			'(!! opsUse k lt @ word_leI (Lsyl pSuccNat (Lsyl indNatCv anrl)) @ mEqTrd
+				(opsSym (DaddSass (anwl na) (Lsyl indNatCv anrl))) anrr))
 		(theorem F word_cmpLe ((A B class)) #"pNat A -> pNat B -> (word_le B A \/ word_le A B)"
 			'(exp @ Lmpd (sylc word_compare anl anr) @ orim2d @ exp @ word_ltLe anll anr))
 		(theorem F word_canonReduce
@@ -104,11 +97,10 @@
 			((G H wff) (A M V class) (na #"G -> pNat A") (nv #"G -> pNat V") (lt #"G -> paLT A M")
 				(e #"G -> pAdd M V = A"))
 			#"G -> H"
-			(fresh
-				'(!! opsUse y lt @ Lmpd
-					(word_ltI (sylc pAddNat (Lsyl indNatCv anrl) (anwl nv))
-						(mEqTrd (opsSym (Daddass (Lsyl pSuccNat (anwl na)) (Lsyl indNatCv anrl) (anwl nv)))
-							(mEqTrd (Lsyl Taddeq1 anrr) (anwl e)))) (Lsyl absurd (Lsyl ordIrrefl (anwl na))))))
+			'(!! opsUse y lt @ Lmpd
+				(word_ltI (sylc pAddNat (Lsyl indNatCv anrl) (anwl nv))
+					(mEqTrd (opsSym (Daddass (Lsyl pSuccNat (anwl na)) (Lsyl indNatCv anrl) (anwl nv)))
+						(mEqTrd (Lsyl Taddeq1 anrr) (anwl e)))) (Lsyl absurd (Lsyl ordIrrefl (anwl na)))))
 		(theorem F word_canonPos
 			((G wff) (M A B D class) (nm #"G -> pNat M") (na #"G -> pNat A") (nb #"G -> pNat B")
 				(nd #"G -> pNat D") (lt #"G -> paLT A M") (e #"G -> A = pAdd (pMul (ms D) M) B"))
@@ -120,21 +112,19 @@
 			((G wff) (M A B D class) (nm #"G -> pNat M") (na #"G -> pNat A") (nb #"G -> pNat B")
 				(nd #"G -> pNat D") (lt #"G -> paLT A M") (e #"G -> A = pAdd (pMul D M) B"))
 			#"G -> A = B"
-			(fresh
-				'(Lmpd (Lsyl word_splitNat nd) @ eord
-					(exp @ mEqTrd (anwl e) @ mEqTrd
-						(Lsyl Taddeq1 (mEqTrd (Lsyl Tmuleq1 anr) (Dmul01 (anwl nm)))) (Dadd01 (anwl nb))) @ !!
-					opsElim d @ exp @ word_canonPos (anwl nm) (anwl na) (anwl nb) (Lsyl indNatCv anrl)
-					(anwl lt) (mEqTrd (anwl e) (Lsyl Taddeq1 (Lsyl Tmuleq1 anrr))))))
+			'(Lmpd (Lsyl word_splitNat nd) @ eord
+				(exp @ mEqTrd (anwl e) @ mEqTrd
+					(Lsyl Taddeq1 (mEqTrd (Lsyl Tmuleq1 anr) (Dmul01 (anwl nm)))) (Dadd01 (anwl nb))) @ !!
+				opsElim d @ exp @ word_canonPos (anwl nm) (anwl na) (anwl nb) (Lsyl indNatCv anrl)
+				(anwl lt) (mEqTrd (anwl e) (Lsyl Taddeq1 (Lsyl Tmuleq1 anrr)))))
 		(theorem F word_canonLe
 			((G wff) (M A B K L class) (nm #"G -> pNat M") (na #"G -> pNat A") (nb #"G -> pNat B")
 				(nk #"G -> pNat K") (lt #"G -> paLT A M") (e #"G -> pAdd (pMul K M) A = pAdd (pMul L M) B")
 				(le #"G -> word_le K L"))
 			#"G -> A = B"
-			(fresh
-				'(!! opsUse d le @ word_canonDiff (anwl nm) (anwl na) (anwl nb) (Lsyl indNatCv anrl) (anwl lt)
-					(word_canonReduce (anwl nm) (anwl na) (anwl nb) (anwl nk) (Lsyl indNatCv anrl) (anwl e)
-						anrr))))
+			'(!! opsUse d le @ word_canonDiff (anwl nm) (anwl na) (anwl nb) (Lsyl indNatCv anrl) (anwl lt)
+				(word_canonReduce (anwl nm) (anwl na) (anwl nb) (anwl nk) (Lsyl indNatCv anrl) (anwl e)
+					anrr)))
 		(theorem F word_canonW
 			((G wff) (M A B K L class) (nm #"G -> pNat M") (na #"G -> pNat A") (nb #"G -> pNat B")
 				(nk #"G -> pNat K") (nl #"G -> pNat L") (la #"G -> paLT A M") (lb #"G -> paLT B M")
@@ -147,17 +137,15 @@
 			((G wff) (M A B class) (nm #"G -> pNat M") (na #"G -> pNat A") (nb #"G -> pNat B")
 				(la #"G -> paLT A M") (lb #"G -> paLT B M") (m #"G -> word_modEq M A B"))
 			#"G -> A = B"
-			(fresh
-				'(!! word_modElim k l m @ word_canonW (anwl nm) (anwl na) (anwl nb)
-					(Lsyl indNatCv (Lsyl anll anr)) (Lsyl indNatCv (Lsyl anlr anr)) (anwl la) (anwl lb) anrr)))
+			'(!! word_modElim k l m @ word_canonW (anwl nm) (anwl na) (anwl nb)
+				(Lsyl indNatCv (Lsyl anll anr)) (Lsyl indNatCv (Lsyl anlr anr)) (anwl la) (anwl lb) anrr))
 		(theorem F word_uniqueD
 			((G wff) (T M A B class) (nm #"G -> pNat M") (na #"G -> pNat A") (nb #"G -> pNat B")
 				(a #"G -> paRem T M A") (b #"G -> paRem T M B"))
 			#"G -> A = B"
-			(fresh
-				'(!! opsUse k (Lsyl anr a) @ !! opsUse l (anwl (Lsyl anr b)) @ word_canonW (anwll nm)
-					(anwll na) (anwll nb) (anwl (Lsyl indNatCv anrl)) (Lsyl indNatCv anrl)
-					(anwll (Lsyl anl a)) (anwll (Lsyl anl b)) (mEqTrd (anwl anrr) (opsSym anrr)))))
+			'(!! opsUse k (Lsyl anr a) @ !! opsUse l (anwl (Lsyl anr b)) @ word_canonW (anwll nm)
+				(anwll na) (anwll nb) (anwl (Lsyl indNatCv anrl)) (Lsyl indNatCv anrl)
+				(anwll (Lsyl anl a)) (anwll (Lsyl anl b)) (mEqTrd (anwl anrr) (opsSym anrr))))
 		(theorem F pub word_remUnique ((T M A B class))
 			#"pNat M -> pNat A -> pNat B -> paRem T M A -> paRem T M B -> A = B"
 			'(exp @ exp @ exp @ exp @ word_uniqueD an4l an3lr anllr anlr anr))
@@ -166,23 +154,21 @@
 				(word_quoI (La1i pZeroNat) (mEqTrd (Lsyl Taddeq1 (Dmul01 anll)) (Dadd01 anlr)))))
 		(theorem F word_posFromBound ((G wff) (A M class) (na #"G -> pNat A") (lt #"G -> paLT A M"))
 			#"G -> paLT mz M"
-			(fresh
-				'(!! opsUse d lt @ word_ltI (sylc pAddNat (anwl na) (Lsyl indNatCv anrl)) @ mEqTrd
-					(Dadd11 (sylc pAddNat (anwl na) (Lsyl indNatCv anrl))) @ mEqTrd
-					(opsSym (DaddS1 (anwl na) (Lsyl indNatCv anrl))) anrr)))
+			'(!! opsUse d lt @ word_ltI (sylc pAddNat (anwl na) (Lsyl indNatCv anrl)) @ mEqTrd
+				(Dadd11 (sylc pAddNat (anwl na) (Lsyl indNatCv anrl))) @ mEqTrd
+				(opsSym (DaddS1 (anwl na) (Lsyl indNatCv anrl))) anrr))
 		(theorem F word_modToRem
 			((G wff) (M T R class) (nm #"G -> pNat M") (nt #"G -> pNat T") (nr #"G -> pNat R")
 				(lt #"G -> paLT R M") (mod #"G -> word_modEq M T R"))
 			#"G -> paRem T M R"
-			(fresh
-				'(!! opsUse s (Lmpd nt (sylc word_remTotal nm (word_posFromBound nr lt))) @ mpbid
-					(Lsyl word_remCongR
-						(word_canon (anwl nm) (Lsyl indNatCv anrl) (anwl nr) (Lsyl anl anrr) (anwl lt)
-							(word_modTr (anwl nm) (Lsyl indNatCv anrl) (anwl nt) (anwl nr)
-								(word_modRem (anwl nm) (anwl nt) anrr) (anwl mod)))) anrr)))
+			'(!! opsUse s (Lmpd nt (sylc word_remTotal nm (word_posFromBound nr lt))) @ mpbid
+				(Lsyl word_remCongR
+					(word_canon (anwl nm) (Lsyl indNatCv anrl) (anwl nr) (Lsyl anl anrr) (anwl lt)
+						(word_modTr (anwl nm) (Lsyl indNatCv anrl) (anwl nt) (anwl nr)
+							(word_modRem (anwl nm) (anwl nt) anrr) (anwl mod)))) anrr))
 		(theorem F word_modCongD ((G wff) (M A B X Y class) (e #"G -> A = X") (f #"G -> B = Y"))
 			#"G -> (word_modEq M A B <-> word_modEq M X Y)"
-			(fresh '(!! exeqd k @ !! exeqd l @ aneq2d @ Teqeqd (Lsyl Taddeq2 e) (Lsyl Taddeq2 f))))
+			'(!! exeqd k @ !! exeqd l @ aneq2d @ Teqeqd (Lsyl Taddeq2 e) (Lsyl Taddeq2 f)))
 		(theorem F word_modRot
 			((G wff) (M P U S D V class) (nm #"G -> pNat M") (np #"G -> pNat P") (nu #"G -> pNat U")
 				(ns #"G -> pNat S") (nd #"G -> pNat D") (nv #"G -> pNat V")

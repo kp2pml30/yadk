@@ -46,8 +46,7 @@
 		(theorem F word_indexEmptyD
 			((G wff) (i u set) (ni #"G -> finiteNat i") (lt #"G -> paLT i u") (one #"G -> u = ms mz"))
 			#"G -> zEmpty i"
-			(fresh
-				'(!! opsUseZero e @ mpbird
-					(Lsyl emptyArg
-						(Lsyl (bi1i mSetEq)
-							(mEqTrd (anwl (word_indexZeroD ni lt one)) (opsSym (Lsyl mZeroBridge anr))))) anr)))))
+			'(!! opsUseZero e @ mpbird
+				(Lsyl emptyArg
+					(Lsyl (bi1i mSetEq)
+						(mEqTrd (anwl (word_indexZeroD ni lt one)) (opsSym (Lsyl mZeroBridge anr))))) anr))))

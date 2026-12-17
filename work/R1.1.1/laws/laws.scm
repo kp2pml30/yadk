@@ -17,7 +17,7 @@
 		(import-unit F R1.1.1/arith/laws:F)
 		(import-unit F R1.1.1/order/pred:F)
 		(define (word_gen xs pf) (if (null? xs) pf (list '!! 'ax_gen (car xs) (word_gen (cdr xs) pf))))
-		(define (word_law xs pf) (mm1-lazy (fresh (word_gen xs pf))))
+		(define (word_law xs pf) (mm1-lazy (refine (word_gen xs pf))))
 		(theorem F word_lawAddT () #"wLawAddT word_V c64"
 			(mm1-proof
 				(word_law '(a b)
@@ -37,13 +37,13 @@
 		(theorem F word_lawSubW () #"wLawSubW word_V c64"
 			(mm1-proof (word_law '(a b c) '(sylibr word_W64 (sylbi word_Sub64 anllr)))))
 		(theorem F word_lawNum64Z () #"wLawNum word_V c64 cz"
-			(fresh '(!! word_numLaw x word_tag0Nat word_m64Positive word_Num64 word_W64)))
+			'(!! word_numLaw x word_tag0Nat word_m64Positive word_Num64 word_W64))
 		(theorem F word_lawNum64U () #"wLawNum word_V c64 c1"
-			(fresh '(!! word_numLaw x word_tag1Nat word_bound1w64 word_Num64 word_W64)))
+			'(!! word_numLaw x word_tag1Nat word_bound1w64 word_Num64 word_W64))
 		(theorem F word_lawNum1Z () #"wLawNum word_V c1 cz"
-			(fresh '(!! word_numLaw x word_tag0Nat word_bound0w1 word_Num1 word_W1)))
+			'(!! word_numLaw x word_tag0Nat word_bound0w1 word_Num1 word_W1))
 		(theorem F word_lawNum1U () #"wLawNum word_V c1 c1"
-			(fresh '(!! word_numLaw x word_tag1Nat word_bound1w1 word_Num1 word_W1)))
+			'(!! word_numLaw x word_tag1Nat word_bound1w1 word_Num1 word_W1))
 		(theorem F word_lawLtW () #"wLawLtW word_V c64"
 			(mm1-proof (word_law '(a b) '(sylibr word_W64 (sylbi word_Lt64 anll)))))
 		(theorem F word_numBound64 ((L class) (x set)) #"wNum word_V c64 L x -> word_below word_mod64 x"
@@ -57,9 +57,8 @@
 		(theorem F word_index0
 			((G wff) (u i set) (one #"G -> wNum word_V c64 c1 u") (lt #"G -> wLt word_V c64 i u"))
 			#"G -> i = mz"
-			(fresh
-				'(word_indexZeroD (Lsyl anl (Lsyl word_ltBound64 lt)) (Lsyl word_ltValue64 lt)
-					(Lsyl word_numValue64 one))))
+			'(word_indexZeroD (Lsyl anl (Lsyl word_ltBound64 lt)) (Lsyl word_ltValue64 lt)
+				(Lsyl word_numValue64 one)))
 		(theorem F word_lawLtOne () #"wLawLtOne word_V c64"
 			(mm1-proof
 				(word_law '(u z n d)
@@ -101,14 +100,13 @@
 					'(mt (mEqTrd (opsSym (Lsyl (sylbi word_Num1 anr) anr)) (Lsyl (sylbi word_Num1 anr) anl))
 						word_width0Ne1))))
 		(theorem F word_lawZx () #"wLawZx word_V c8 c64"
-			(fresh
-				'(iani
-					(!! ax_gen a @ !! put b @ exp @ sylibr word_Zext8To64 @ iand
-						(iand (Lsyl (bi1i word_W8) anr)
-							(Lsyl (bi1i word_W64)
-								(mpbird (Lsyl wWCong anl) (Lsyl (bi2i word_W64) (Lsyl word_widenBound (Lsyl (bi1i word_W8) anr))))))
-						(Lsyl eqcom anl))
-					(!! ax_gen a @ !! ax_gen b @ sylibr word_W64 @ sylbi word_Zext8To64 anlr))))
+			'(iani
+				(!! ax_gen a @ !! put b @ exp @ sylibr word_Zext8To64 @ iand
+					(iand (Lsyl (bi1i word_W8) anr)
+						(Lsyl (bi1i word_W64)
+							(mpbird (Lsyl wWCong anl) (Lsyl (bi2i word_W64) (Lsyl word_widenBound (Lsyl (bi1i word_W8) anr))))))
+					(Lsyl eqcom anl))
+				(!! ax_gen a @ !! ax_gen b @ sylibr word_W64 @ sylbi word_Zext8To64 anlr)))
 		(theorem F word_lawSucc () #"wLawSucc word_V c64"
 			(mm1-proof
 				(word_law '(u p p2 q d d2)
@@ -124,7 +122,7 @@
 							(exp
 								(exp (exp (sylibr word_Lt64 (iand (iand (Lsyl anlr (Lsyl (bi1i word_Add64) anr)) (Lsyl anlr (Lsyl (bi1i word_Sub64) ,(pj 2)))) (Lmpd (Lsyl (bi1i word_Add64) anr) (Lmpd (Lsyl word_ltValue64 anlr) (Lmpd (Lsyl (bi1i word_Sub64) ,(pj 2)) (Lmpd (word_nonzeroD ,(pj 3) (Lsyl word_numValue64 ,(pj 4))) (Lsyl (word_predAt word_mod64Nat) (Lsyl word_numValue64 ,(pjL 5)))))))))))))))))
 		(theorem F pub word_sumLaws () #"sumLaws word_V"
-			(fresh
+			(refine
 				(foldl
 					'(word_lawAddW word_lawSubT word_lawSubW word_lawNum64Z word_lawNum64U word_lawLtW
 						word_lawSucc word_lawPred word_lawLtOne word_lawSelf word_lawZeroLtOne word_lawOff0

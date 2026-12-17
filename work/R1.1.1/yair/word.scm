@@ -79,21 +79,21 @@
 		(def F wLawZeroLtOne ((V N class) (dummy u z set)) wff
 			#"A. z A. u (wNum V N cz z -> wNum V N c1 u -> wLt V N z u)")
 		(theorem F wRCong ((V K class) (t t2 set)) #"t =s t2 -> (wR V K t <-> wR V K t2)"
-			(fresh '(!! exeqd k @ aneq2d @ !! exeqd p @ aneq1d opCongB)))
+			'(!! exeqd k @ aneq2d @ !! exeqd p @ aneq1d opCongB))
 		(theorem F wWCong ((V N class) (x y set)) #"x =s y -> (wW V N x <-> wW V N y)"
 			'wRCong)
 		(theorem F wSubCong1 ((V N class) (a a2 b c set)) #"a =s a2 -> (wSub V N a b c <-> wSub V N a2 b c)"
-			(fresh '(!! exeqd s @ aneq2d @ !! exeqd t @ aneq1d opCongA)))
+			'(!! exeqd s @ aneq2d @ !! exeqd t @ aneq1d opCongA))
 		(theorem F wSubCong2 ((V N class) (a b b2 c set)) #"b =s b2 -> (wSub V N a b c <-> wSub V N a b2 c)"
-			(fresh '(!! exeqd s @ aneq1d opCongA)))
+			'(!! exeqd s @ ! aneq1d _ _ _ (wex aux1 _) opCongA))
 		(theorem F wLtCong2 ((V N class) (a b b2 set)) #"b =s b2 -> (wLt V N a b <-> wLt V N a b2)"
-			(fresh '(!! exeqd t @ aneq1d opCongB)))
+			'(!! exeqd t @ aneq1d opCongB))
 		(theorem F wSubCong3 ((V N class) (a b c c2 set)) #"c =s c2 -> (wSub V N a b c <-> wSub V N a b c2)"
-			(fresh '(!! exeqd s @ aneq1d opCongB)))
+			'(!! exeqd s @ ! aneq1d _ _ _ (wex aux1 _) opCongB))
 		(theorem F wLtCong1 ((V N class) (a a2 b set)) #"a =s a2 -> (wLt V N a b <-> wLt V N a2 b)"
-			(fresh '(!! exeqd t @ aneq1d opCongA)))
+			'(!! exeqd t @ aneq1d opCongA))
 		(theorem F wNumCong ((V N L class) (x y set)) #"x =s y -> (wNum V N L x <-> wNum V N L y)"
-			(fresh '(!! exeqd l @ aneq2d @ !! exeqd t @ aneq1d opCongB)))
+			'(!! exeqd l @ aneq2d @ !! exeqd t @ aneq1d opCongB))
 		(theorem F wByteCong3 ((V N class) (x i b b2 set))
 			#"b =s b2 -> (wByte V N x i b <-> wByte V N x i b2)"
-			(fresh '(!! exeqd s @ aneq1d opCongB)))))
+			'(!! exeqd s @ ! aneq1d _ _ _ (wex aux1 _) opCongB))))
