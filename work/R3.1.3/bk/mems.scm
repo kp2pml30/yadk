@@ -195,14 +195,14 @@
 					(iExps 3
 						`(mpbird (Lsyl fem_hbCongB (Lsyl wrW_byteCong (Daddass (La1i tu400000) ,hn (Lsyl indNatCv (Lsyl anl anr)))))
 							,(use 'p4cM_load (list `(Lmpd ,(iH 3 2) (Lsyl (!! eal r) ,(iH 3 1))) hn 'anr)))))))
-		(theorem F p4cM_storeEx ((L D E B class) (w m set) (bound r d set))
-			#"p4c_ok L D -> p4c_mems L D w m -> word_below (p4_nh D) r -> pNat E -> paLT E (p4_hlen D r) -> pNat B /\ paLT B word_mod8 -> E. d fe_st w E B d"
-			(with-dummies (aux1 aux2 aux3)
+		(theorem F p4cM_sok ((L D P E B class) (w m set) (bound r set))
+			#"p4c_ok L D -> p4c_mems L D w m -> word_below (p4_nh D) r -> pNat E -> paLT E (p4_hlen D r) -> pNat B /\ paLT B word_mod8 -> fem_sok P B E w"
+			(with-dummies (aux1)
 				(let ((hp `(Lsyl p4cL_srcHeaps (Lsyl anl ,(iH 6 1)))))
 					(iExps 6
-						`(Lsyl anr ,(use '(! fem_sokI cz (p4_hlen D r) B E w)
+						(use '(! fem_sokI P (p4_hlen D r) B E w)
 								(list `(Lsyl anlr (Lmpd ,(iH 6 3) (Lsyl (!! eal r) ,(iH 6 2)))) (iH 6 4) (iH 6 5)
-									`(sylc p4cH_lenWord ,(iH 6 1) ,(iH 6 3)) `(Lsyl anl ,(iH 6 6)) `(Lsyl anr ,(iH 6 6)))))))))
+									`(sylc p4cH_lenWord ,(iH 6 1) ,(iH 6 3)) `(Lsyl anl ,(iH 6 6)) `(Lsyl anr ,(iH 6 6))))))))
 		# What a heap store keeps: every cell, and the octets below the cells
 		(theorem F p4cM_storeLow ((L D E B class) (m m2 r set))
 			#"pNat E -> p4_wr8 m (pAdd (p4c_ha L D r) E) B m2 -> p4cM_low m m2 (p4_hstart (p4c_total L) D r)"
