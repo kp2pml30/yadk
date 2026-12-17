@@ -1,8 +1,10 @@
 # MM1 compatibility for transpiled proof files (ELABORATOR.md E12.3, tools/mm1-transpile). MM1's
 # builtins the transpiler maps to ya-lisp names need nothing here; this is the rest:
-#   (with-dummies (NAME ...) PRE)  refine PRE, then the metavariables left are new dummies with these
-#                                  names, in the order they were made, which a wrong list's error
-#                                  shows; NAMES are data as in a quasiquote: (with-dummies ,names PRE)
+#   (with-dummies (NAME ...) PRE)  refine PRE, then the metavariables the proof so far leaves are new
+#                                  dummies with these names, in the order they were made, which a
+#                                  wrong list's error shows; NAMES are data as in a quasiquote:
+#                                  (with-dummies ,names PRE). A dummy that only a conversion's
+#                                  unfolding needs is no metavariable: extract names it auxN
 #   (mm1-with-dummies (NAME ...) M)  the same for the proof the tactic M gives
 #   (exact DUMMIES PROOF)          the proof term mm0-rs found, replay-checked only (E12.8)
 #   (frozen-proof DUMMIES PROOF)   its MMU proof as it is, not replay-checked: the MMB writer,
