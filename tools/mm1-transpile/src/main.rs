@@ -454,13 +454,6 @@ const BUILTINS: &[(&str, &str)] = &[
 const PORTED_DEFS: &[(&str, &str)] = &[
     ("verb", "(def (verb e) (copy-span e (list ':verb e)))"),
     (
-        "fresh",
-        concat!(
-            "(def (fresh pf) (refine pf) (def n (ref! 0)) (map (fn (v) (set! n {n + 1}) (set! v (dummy! (string->atom ",
-            "(string-append \"aux\" (->string n))) (match v @ (mvar s _) s)))) (get-mvars)))"
-        ),
-    ),
-    (
         "refine-extra-args",
         concat!(
             "(def (refine-extra-args refine tgt e . ps) @ refine tgt (foldl ps (verb e) @ fn (acc p2) @ copy-span e ",
@@ -470,7 +463,7 @@ const PORTED_DEFS: &[(&str, &str)] = &[
 ];
 
 /// the ported tactics (core mm1) exports
-const PROVIDED: &[&str] = &["fresh", "foldl", "refine-extra-args"];
+const PROVIDED: &[&str] = &["foldl", "refine-extra-args"];
 
 /// special forms and their ya-lisp heads
 const FORMS: &[(&str, &str)] = &[("if", "if"), ("begin", "begin"), ("and", "and"), ("or", "or")];

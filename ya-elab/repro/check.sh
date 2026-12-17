@@ -11,6 +11,7 @@
 #   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU
 # - frozen: 2 sibling units importing 1 frozen library (--frozen), as a diamond over it, with no
 #   cache and on the cache: accepted, the same MMU
+# - dummies: a tactic of the file's own walks the metavariables left and sets each to a dummy
 # - effects: MM1 Lisp on hidden state, translated to tactics (ELABORATOR.md E12.4); the units it
 #   changes the Lisp world of are not cached
 # - diamond: sibling units over 1 library changing its refs, merged by imports as mm0-rs merges them;
@@ -103,6 +104,11 @@ for run in cold fresh warm; do
 done
 targs=()
 echo "frozen: 2 siblings importing 1 frozen library accepted with no cache, on a fresh cache and warm, the same MMU"
+
+# dummies: a tactic written in MM1 gives each metavariable left a dummy
+prove "$s/dummies" $r/dummies root
+grep -q '((aux1 set))' "$s/dummies/root.mmu" || fail "dummies: same1 has no dummy aux1" "$(<"$s/dummies/root.mmu")"
+echo "dummies: root.mm1's own tactic names the dummy its proof leaves"
 
 # effects: MM1 Lisp on hidden state (get-decl at load time, an atom map a later file inserts into, a
 # ref counting across theorems and files, focus, a goal walk with set! of metavariables, have, a

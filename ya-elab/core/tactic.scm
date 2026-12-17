@@ -38,7 +38,7 @@
 		start-state lisp-state state-get state-put parse-formula formula-dummies elab-term have-term proof-metas node-metas
 		result-ok? result-value result-state ok fail fail-at state-error
 		tac-return tac-bind tac-then tac-orelse tac-fail
-		focus traced get-goals have refine refine-term at-desugar elab-proof new-meta by metas-to-dummies name-dummies
+		focus traced get-goals have refine refine-term at-desugar elab-proof new-meta by name-dummies
 		add-goal goal-id goal-target
 		extract term-sexp has-meta? renumber)
 	(begin
@@ -271,20 +271,6 @@
 
 		# those of the proof so far
 		(define (proof-metas s) (node-metas s (list '(goal 0))))
-
-		# every metavariable the proof so far mentions and the store has not bound becomes a new
-		# dummy auxN of its sort, in the order they were made (MM1's fresh): ok, or fail when a sort is
-		# not known
-		(define (metas-to-dummies s)
-			(define S (state-get s 'S))
-			(let loop ((ms (proof-metas s)) (s s))
-				(cond
-					((null? ms) (ok #t s))
-					((not (cdr (car ms))) (fail-at s 'unsolved "a metavariable of an unknown sort is left" #f))
-					(else
-						(lets ((t s (new-dummy s (fresh-name s) (cdr (car ms))))
-								(r st ((store-unify S) (state-get s 'st) (car (car ms)) t)))
-							(loop (cdr ms) (with-st s st)))))))
 
 		# the sort of each of metavariables ms and what it is for in the proofs of nodes ns, the first
 		# argument that it is, else the first that mentions it: "set (argument x of ax_gen), ..."

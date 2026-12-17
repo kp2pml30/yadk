@@ -182,7 +182,6 @@ impl Tr<'_> {
             return Some(self.globals.kinds.borrow().get(&(def, name.to_string())).cloned().unwrap_or(GKind::Fn(Sig::default())));
         }
         match name {
-            "fresh" => Some(GKind::Fn(Sig { eff: true, called: BTreeSet::new() })),
             "foldl" => Some(GKind::Fn(Sig { eff: false, called: [2].into() })),
             _ => None,
         }
@@ -1156,20 +1155,16 @@ impl Tr<'_> {
         }
     }
 
-    /// a theorem's proof: a quote, or (fresh QUOTE), is data refine alone reads; Lisp that runs
-    /// effects is a tactic whose value is refined, as MM1 refines a proof's value
+    /// a theorem's proof: a quote is data refine alone reads; Lisp that runs effects is a tactic
+    /// whose value is refined, as MM1 refines a proof's value
     pub fn proof(&mut self, v: &SExpr) -> Res<Sx> {
-        let is_quote = |e: &SExpr| matches!(&e.k, SExprKind::List(xs) if xs.len() == 2 && matches!(xs[0].k, SExprKind::Atom(Atom::Quote)));
-        self.keep_at = is_quote(v)
-            || matches!(&v.k, SExprKind::List(xs) if xs.len() == 2 && self.atom_name(&xs[0]).as_deref() == Some("fresh") && is_quote(&xs[1]));
+        self.keep_at = matches!(&v.k, SExprKind::List(xs) if xs.len() == 2 && matches!(xs[0].k, SExprKind::Atom(Atom::Quote)));
         self.fns.push(BTreeSet::new());
         let x = self.eval(v, &mut vec![]);
         self.fns.pop();
         self.keep_at = false;
         Ok(match x? {
             Code::P(x) => x,
-            // fresh closes every goal or fails, so its value is not refined
-            Code::E(x) if is_call_of(&x, "fresh") => x,
             Code::E(x) => {
                 self.count("proof running effects");
                 call("mm1-proof", vec![x])
