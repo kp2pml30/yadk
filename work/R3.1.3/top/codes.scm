@@ -5,7 +5,7 @@
 		(prefix (only (R3.1.3 top count) F) R3.1.3/top/count:)
 		(prefix (only (R3.1.3 fg xmem2) F) R3.1.3/fg/xmem2:)
 		(only (R3.2.3 a64 sem) bkM-add bkM-nat)
-		(only (R3.1.3 fe xcompile) fex-cw fex-inj fex-or fex-ord fex-negX))
+		(only (R3.1.3 fe xcompile) fex-inj fex-or fex-negX))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/top/codes"))
@@ -15,7 +15,7 @@
 		(def F local tw_code ((A class)) wff
 			#"A = fe_cInvoke \/ A = mz \/ A = fe_cRet \/ A = fgxm_addr \/ A = fgxm_call \/ A = fgxm_load \/ A = fgxm_check \/ A = fg2_body \/ A = fg2_val \/ A = fg2_store \/ A = fg2_ret")
 		(theorem F tw_codeCong ((A B class)) #"A = B -> (tw_code A <-> tw_code B)"
-			(mm1-proof (fex-cw '(tw_code A) '((A Lid)))))
+			(proof (by cong)))
 		(theorem F tw_codeSet ((T I R class) (t #"pNat T") (i #"ws_isSet I") (r #"ws_isSet R")) #"ws_isSet (ws_cons (ws_inst T I) R)"
 			'(ax_mp r (ax_mp (ax_mp i (ax_mp (ws_natSet t) ws_prSet)) ws_prSet)))
 		(define zero 'pZeroNat)
