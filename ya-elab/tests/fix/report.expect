@@ -26,8 +26,14 @@ tests/fix/source.scm:89: taken at k1.1: wrote the step (h4 #"a" ?) for a hole
 tests/fix/source.scm:99: kept at h5.1: removed a certificate that the tactic does not take
 tests/fix/source.scm:99: kept at h5.2: wrote the step (h7 #"a" ?) for a hole
 tests/fix/source.scm:102: kept at root: removed a certificate that the tactic does not take
-tests/fix/source.scm:115: last at root: wrote :cert (h1)
-tests/fix/source.scm:22: error[unsolved] in statements at h7: a metavariable has no value: ?10 -> c /\ b (?10: argument b of ax_1)
+tests/fix/source.scm:107: meanwhile at h2.1: wrote the step (h3 #"b" ?) for a hole
+tests/fix/source.scm:108: meanwhile at root: wrote :cert (h3)
+tests/fix/source.scm:112: twice at h4.1: wrote :cert (h2)
+tests/fix/source.scm:113: twice at h5.1: wrote :cert (h2)
+tests/fix/source.scm:117: twice at h6.1: wrote the step (h3 #"a" ?) for a hole
+tests/fix/source.scm:126: same at root: wrote :cert f
+tests/fix/source.scm:137: last at root: wrote :cert (h1)
+tests/fix/source.scm:20: error[unsolved] in statements at h7: a metavariable has no value: ?10 -> c /\ b (?10: argument b of ax_1)
 tests/fix/source.scm:55: error[goals] in holes at h2: 1 goal left
 	? at h2: a
 	vars: (a: wff) (b: wff)
@@ -107,7 +113,18 @@ tests/fix/source.scm:98: error[goals] in kept at h7: 1 goal left
 	hyp h4: a /\ b
 tests/fix/source.scm:100: error[uncertified] in kept at h6: tactic search found a certificate the source does not have; not written: it is in no (by ...), a list without a dot, of a step that has its name alone; the one found is :cert (h1)
 tests/fix/source.scm:101: error[syntax] in kept at h6: h6 is a step already
-tests/fix/source.scm:105: error[unknown] in quoted at 0: unknown theorem or hypothesis proof
-tests/fix/source.scm:109: error[uncertified] in by_macro at root: tactic search found a certificate the source does not have; not written: the theorem is not written out in the file as (theorem F NAME ... (proof ...)); the one found is :cert (h1)
-tests/fix/source.scm:112: error[uncertified] in generated at root: tactic search found a certificate the source does not have; not written: the theorem is not written out in the file as (theorem F NAME ... (proof ...)); the one found is :cert (h1)
-tests/fix/source.scm: 29 edits, 25 problems left
+tests/fix/source.scm:106: error[goals] in meanwhile at h3: 1 goal left
+	? at h3: b
+	vars: (a: wff) (b: wff)
+	hyp h1: a
+tests/fix/source.scm:114: error[goals] in twice at h3: 1 goal left
+	? at h3: a
+	vars: (a: wff) (b: wff)
+	hyp h1: a -> b
+	hyp h2: a
+	hyp h4: b /\ a
+	hyp h5: b /\ a
+tests/fix/source.scm:127: error[unknown] in quoted at 0: unknown theorem or hypothesis proof
+tests/fix/source.scm:131: error[uncertified] in by_macro at root: tactic search found a certificate the source does not have; not written: the theorem is not written out in the file as (theorem F NAME ... (proof ...)); the one found is :cert (h1)
+tests/fix/source.scm:134: error[uncertified] in generated at root: tactic search found a certificate the source does not have; not written: the theorem is not written out in the file as (theorem F NAME ... (proof ...)); the one found is :cert (h1)
+tests/fix/source.scm: 35 edits, 27 problems left

@@ -82,9 +82,10 @@
 		#   dead         ((KEY . REASON) ...) of the edits that cannot be made
 		#   unsure       as dead, of certificates about which a run without them says nothing
 		#   hidden       ((ID . ERROR) ...) that only the runs without those of unsure have
-		#   lifted       the names of the new steps
+		#   lifted       ((NAME . (ID . PATH)) ...) of the new steps, with the holes they are for
 		#   log          (KEY WHAT) of the edits made, newest first
 		#   trial        edits that the next run judges: (EDITS THEOREM RESULT) with those before them
+		#   edited       whether an edit was made since dead was last empty
 		#   single       whether to try edits 1 by 1, as some together were wrong
 		#   result       what the last run says
 		#   again        whether it needs another run
@@ -96,15 +97,19 @@
 			(list->ff
 				(list (cons 'name (car (form-decl form))) (cons 'start start) (cons 'old form) (cons 'text form)
 					(cons 'bare '()) (cons 'dead '()) (cons 'unsure '()) (cons 'hidden '()) (cons 'lifted '()) (cons 'log '())
-					(cons 'trial #f) (cons 'single #f) (cons 'result #f) (cons 'again #t))))
+					(cons 'trial #f) (cons 'edited #f) (cons 'single #f) (cons 'result #f) (cons 'again #t))))
 
-		(define (own-forms c library own)
-			(filter (λ (t) t)
-				(map
-					(λ (span)
-						(lets ((form (read-form (bytevector-copy (cst-bytes c) (car span) (cdr span)))) (d (and form (get own (car (form-decl form)) #f))))
-							(and d (equal? d (form-decl form)) (theorem-of (car span) form))))
-					(theorem-forms c library))))
+		# those of own whose form in c is of unit, and the only one of the name
+		(define (own-forms c library unit own)
+			(define ts
+				(filter (λ (t) t)
+					(map
+						(λ (span)
+							(lets ((form (read-form (bytevector-copy (cst-bytes c) (car span) (cdr span)))) (d (and form (get own (car (form-decl form)) #f))))
+								(and d (eq? (form-unit form) unit) (equal? d (form-decl form)) (theorem-of (car span) form))))
+						(theorem-forms c library))))
+			(define counts (fold (λ (ff t) (put ff (get t 'name #f) (+ 1 (get ff (get t 'name #f) 0)))) empty ts))
+			(filter (λ (t) (= (get counts (get t 'name #f) 0) 1)) ts))
 
 		(define (position x xs)
 			(let loop ((xs xs) (k 0)) (cond ((null? xs) #f) ((equal? (car xs) x) k) (else (loop (cdr xs) (+ k 1))))))
@@ -158,6 +163,10 @@
 		(define (reason t key)
 			(let ((x (or (assoc key (get t 'dead #f)) (assoc key (get t 'unsure #f))))) (and x (cdr x))))
 		(define (bury t key why) (put t 'dead (cons (cons key why) (get t 'dead #f))))
+
+		# xs without those whose (key X) one before has: a term can be used twice, as extra-args may do
+		(define (unique key xs)
+			(reverse (fold (λ (out x) (if (any (λ (y) (equal? (key y) (key x))) out) out (cons x out))) '() xs)))
 
 		# --Edits
 
@@ -225,7 +234,7 @@
 				(pipe t
 					(put 'text (read-form (splice (form-text form) (foldr append '() (map cadr edits)))))
 					(put 'bare (filter (λ (p) (not (or (member (cons 'certificate p) keys) (member (cons 'uncertify p) keys)))) (get t 'bare #f)))
-					(put 'lifted (append (map (λ (e) (car (list-ref e 4))) (filter (λ (e) (eq? (caar e) 'lift)) edits)) (get t 'lifted #f)))
+					(put 'lifted (append (map (λ (e) (cons (car (list-ref e 4)) (cdr (car e)))) (filter (λ (e) (eq? (caar e) 'lift)) edits)) (get t 'lifted #f)))
 					(put 'trial (list edits t r))
 					(put 'again #t))))
 
@@ -255,9 +264,10 @@
 			(define errors (errors-of form r))
 			(define (rerun t bare) (pipe t (put 'bare bare) (put 'again #t)))
 			(define stale
-				(filter
-					(λ (p) (and (car p) (not (reason t (cons 'certificate p))) (not (member p bare)) (let ((part (part-of form (car p) (cdr p)))) (and part (uncert-edit form part)))))
-					(map (λ (x) (cons (car x) (error-path (cdr x)))) (filter (λ (x) (eq? (error-kind (cdr x)) 'stale)) errors))))
+				(unique (λ (p) p)
+					(filter
+						(λ (p) (and (car p) (not (reason t (cons 'certificate p))) (not (member p bare)) (let ((part (part-of form (car p) (cdr p)))) (and part (uncert-edit form part)))))
+						(map (λ (x) (cons (car x) (error-path (cdr x)))) (filter (λ (x) (eq? (error-kind (cdr x)) 'stale)) errors)))))
 			(define commented (filter (λ (p) (cert-comment? form (part-of form (car p) (cdr p)))) stale))
 			# why p's tactic fails without its certificate, or #false
 			(define (failure p)
@@ -272,7 +282,7 @@
 							(values
 								(bury t (car e) (msg "the " (if (eq? (caar e) 'lift) 'statement (caar e)) " has " (list-ref e 3) " characters, and " limit " are the limit (--limit N): state a smaller step"))
 								out)))
-					t '() edits))
+					t '() (unique car edits)))
 			(cond
 				((pair? commented) (find-edits (fold (λ (t p) (bury t (cons 'certificate p) "the one there has a comment in it")) t commented) r limit))
 				((pair? stale) (rerun t (append stale bare)))
@@ -294,7 +304,12 @@
 										'())))
 							(else
 								(lets ((t edits (short t (lifts t r))))
-									(if (pair? edits) (try-edits t r edits) t))))))))
+									(cond
+										((pair? edits) (try-edits t r edits))
+										# what could not be written before the last edit may be now
+										((get t 'edited #f)
+											(find-edits (pipe t (put 'edited #f) (put 'single #f) (put 'dead '()) (put 'unsure '()) (put 'hidden '())) r limit))
+										(else t)))))))))
 
 		# t after a run with result r, or #false when the run ended before t
 		(define (advance t r limit)
@@ -307,7 +322,7 @@
 							(cond
 								((not fault)
 									(find-edits
-										(pipe t2 (put 'result r) (put 'unsure '()) (put 'hidden '()) (put 'log (append (map (λ (e) (list (car e) (caddr e))) edits) (get t 'log #f))))
+										(pipe t2 (put 'result r) (put 'unsure '()) (put 'hidden '()) (put 'edited #t) (put 'log (append (map (λ (e) (list (car e) (caddr e))) edits) (get t 'log #f))))
 										r limit))
 								((pair? (cdr edits)) (find-edits (put before 'single #t) old limit))
 								(else (find-edits (bury before (car (car edits)) fault) old limit))))))
@@ -333,12 +348,18 @@
 						(+ from 1)
 						(let ((mid (quotient (+ from to) 2))) (if (< (vector-ref ends mid) offset) (loop (+ mid 1) to) (loop from mid)))))))
 
-		# the offset in t's form, or with check? in its form in the source, of path in its item k
-		(define (place t check? k path)
-			(lets ((text (get t 'text #f)) (form (if check? (get t 'old #f) text))
-					(k (if check? (- k (length (filter (λ (id) (memq id (get t 'lifted #f))) (take (form-ids text) k)))) k))
-					(x (or (part-at form k path) (list-ref (form-items form) k))))
-				(node-start (first-node x))))
+		# the offset in t's form, or with check? in its form in the source, of path in the term of its item
+		# k, or with whole? and no path of the item. With check? a new step is at the hole it is for
+		(define (place t check? k path whole?)
+			(define ids (form-ids (get t 'text #f)))
+			(define lifted (get t 'lifted #f))
+			(define hole (and check? (assv (list-ref ids k) lifted)))
+			(if hole
+				(place t check? (position (cadr hole) ids) (cddr hole) #f)
+				(lets ((form (get t (if check? 'old 'text) #f))
+						(k (if check? (- k (length (filter (λ (id) (assv id lifted)) (take ids k)))) k))
+						(x (or (and (not (and whole? (null? path))) (part-at form k path)) (list-ref (form-items form) k))))
+					(node-start (first-node x)))))
 
 		# what is left of t in its result: ((K PATH ERROR) ...)
 		(define (left t)
@@ -407,7 +428,7 @@
 										(put out (get t 'name #f) (+ shift (get t 'start #f)))))
 								0 empty ts)))
 					out))
-			(define (offset t k path) (+ (get starts (get t 'name #f) #f) (place t check? k path)))
+			(define (offset t k path whole?) (+ (get starts (get t 'name #f) #f) (place t check? k path whole?)))
 			(define reached (filter (λ (t) (get t 'result #f)) ts))
 			(define edits
 				(foldr append '()
@@ -415,7 +436,7 @@
 						(λ (t)
 							(map
 								(λ (x)
-									(lets ((kind (car (car x))) (id (cadr (car x))) (path (cddr (car x))) (at (offset t (position id (form-ids (get t 'text #f))) path))
+									(lets ((kind (car (car x))) (id (cadr (car x))) (path (cddr (car x))) (at (offset t (position id (form-ids (get t 'text #f))) path (eq? kind 'statement)))
 											(verb (if (eq? kind 'uncertify) (if check? "would remove " "removed ") (if check? "would write " "wrote "))))
 										(cons at (msg file ":" (line-of at) ": " (get t 'name #f) " at " (show-path (if (symbol? id) (cons id path) path)) ": " verb (cadr x)))))
 								(get t 'log #f)))
@@ -426,23 +447,23 @@
 					(foldr append '()
 						(map
 							(λ (t)
-								(map (λ (x) (pipe (caddr x) (error-put 'file file) (error-put 'decl (get t 'name #f)) (error-put 'line (line-of (offset t (car x) (cadr x)))))) (left t)))
+								(map (λ (x) (pipe (caddr x) (error-put 'file file) (error-put 'decl (get t 'name #f)) (error-put 'line (line-of (offset t (car x) (cadr x) #t))))) (left t)))
 							reached))))
 			(values (append (map cdr (in-order car edits)) (map error-line (in-order (λ (e) (or (error-get e 'line) 0)) errors))) (length edits) (length errors)))
 
 		# F, the file value of a source, fixed as the command line says, which ya-elab/fix/fix.sh makes:
-		# FILE SOURCE NEW BASE LIBRARY write|check LIMIT CACHE; → the exit status, 0 when nothing is left
+		# FILE SOURCE NEW BASE LIBRARY UNIT write|check LIMIT CACHE; → the exit status, 0 when nothing is left
 		# and 3 when something is
 		(define (fix-main f)
 			(λ (sys)
 				(lets ((fs (sys-fs sys)) (args (list->vector (cdr (command-line sys)))) (arg (λ (i) (vector-ref args i)))
-						(file (arg 0)) (check? (equal? (arg 5) "check")) (limit (string->number (arg 6) 10)) (cache (if (equal? (arg 7) "") #f (arg 7)))
+						(file (arg 0)) (check? (equal? (arg 6) "check")) (limit (string->number (arg 7) 10)) (cache (if (equal? (arg 8) "") #f (arg 8)))
 						(bv (read-file fs (arg 1)))
 						# the source is the program, also when it is a unit
 						(run (open-run sys (put f 'name #f) (put (list->ff '((store . c) (errors . line))) 'base (arg 3)) (arg 1) cache))
 						(run (pipe run (put 'file file) (put 'quiet #t)))
 						(decls (ready-decls sys run))
-						(ts (own-forms (read-cst bv) (read (arg 4)) (own-theorems decls)))
+						(ts (own-forms (read-cst bv) (read (arg 4)) (read (arg 5)) (own-theorems decls)))
 						(outs (elaborated run (decls-with decls (items-of ts) #t)))
 						(ts (settle run decls ts (outcomes outs) limit))
 						(changed (filter (λ (t) (pair? (get t 'log #f))) ts))

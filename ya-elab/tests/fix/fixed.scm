@@ -101,7 +101,29 @@
 				(h6 (by search))
 				(by assumption)))
 
+		(theorem F meanwhile ((a b wff) (h1 #"a")) #"b"
+			(proof
+				(h3 #"b" ?)
+				(h2 #"b /\ a" (ax_an h3 h1))
+				(by search :cert (h3)))) # found once h3 is there
+		(set-option F extra-args (λ (e ps) (fold (λ (acc p) (list 'ax_an (list 'ax_mp acc p) p)) e ps)))
+		(theorem F twice ((a b wff) (h1 #"a -> b") (h2 #"a")) #"a"
+			(proof
+				(h4 #"b /\ a" (h1 (by search :cert (h2))))
+				(h5 #"b /\ a" (h1 (by search :cert (h2))))
+				(h3 #"a" ?)
+				(h6 #"b /\ a"
+					(h1
+						h3))
+				h2))
+
 		# --What no text of a theorem is
+		(define G (unit "other"))
+		(import-unit G logic:F)
+		(tactic G look (λ (goal ctx args cert) (if (eq? cert 'f) (values #f "not g") (values 'h1 'g))))
+		(tactic F look (λ (goal ctx args cert) (if (eq? cert 'g) (values #f "not f") (values 'h1 'f))))
+		(theorem G same ((a wff) (h1 #"a")) #"a" (proof (by look :cert g)))
+		(theorem F same ((a wff) (h1 #"a")) #"a" (proof (by look :cert f)))
 		(theorem F quoted ((a wff) (h1 #"a")) #"a" `(proof (h2 (ax_mp ax_1 h1)) (by search)))
 		(define-syntax made
 			(syntax-rules ()

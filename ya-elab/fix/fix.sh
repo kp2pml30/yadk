@@ -34,7 +34,7 @@ fix() {
 	roots=(-I "$s/libraries" -I "${layout[0]}")
 	# as ya-elab/prove-input.py has it for the programs of ya-elab/
 	[[ ${layout[0]} != */ya-elab || ! -d ${layout[0]}/../work ]] || roots+=(-I "${layout[0]}/../work")
-	ya-elab "${roots[@]}" "$s/entry.scm" "$file" "$s/old" "$s/new" "${layout[0]}" "${layout[1]}" "$mode" "$limit" "$cache" >"$s/log" || status=$?
+	ya-elab "${roots[@]}" "$s/entry.scm" "$file" "$s/old" "$s/new" "${layout[@]}" "$mode" "$limit" "$cache" >"$s/log" || status=$?
 	if ((status != 0 && status != 3)); then
 		# what does not load may not read
 		ya-elab -I "$runtime" "$runtime/fix/syntax.scm" "$to" -- "${layout[0]}" >&2 || true

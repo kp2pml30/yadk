@@ -7,6 +7,7 @@
 		theorem-forms                             # cst LIBRARY → ((START . END) ...)
 		read-form form-cst form-items form-ids    # bytevector → form | #false
 		form-decl                                 # form → (NAME VIS TEXT BINDERS ITEMS)
+		form-unit                                 # form → the F of (theorem F ...)
 		item-data unstated                        # the items of a form, as data
 		item-term term-at first-node hole?
 		cert-edit uncert-edit cert-comment? statement-edit lift-edits
@@ -30,12 +31,13 @@
 					top))
 			(map (λ (x) (cons (node-start x) (node-end x))) (filter (head? 'theorem) bodies)))
 
-		# (CST DECL ITEMS IDS), ITEMS the nodes of the proof's and IDS their names: a step's, 0 for the last
+		# (CST DECL ITEMS IDS UNIT), ITEMS the nodes of the proof's and IDS their names: a step's, 0 for the last
 		# item, and #false for what is no step and for steps that share a name
 		(define (form-cst f) (car f))
 		(define (form-decl f) (cadr f))
 		(define (form-items f) (caddr f))
 		(define (form-ids f) (cadddr f))
+		(define (form-unit f) (list-ref f 4))
 
 		(define (item-ids items)
 			(define names (map (λ (x) (and (pair? x) (symbol? (car x)) (car x))) items))
@@ -54,7 +56,7 @@
 						(and (memq vis '(pub local)) items (pair? items) (datum? c (car items) 'proof)
 							(lets ((ds (map (λ (x) (cst-datum c x)) (if long (cdddr xs) (cddr xs)))) (name (car ds)) (binders (cadr ds)) (stmt (caddr ds)))
 								(list c (list name vis (assert-text "theorem" name binders stmt) binders (cdr (cadddr ds))) (cdr items)
-									(item-ids (cdr (cadddr ds))))))))))
+									(item-ids (cdr (cadddr ds))) (cst-datum c (cadr xs)))))))))
 
 		(define (item-data f) (list-ref (form-decl f) 4))
 
