@@ -18,7 +18,7 @@
 			(mm1-proof
 				(let* ((n '(sylc pAddNat (La1i q) anl)) (addr '(Daddass (La1i tu400000) (La1i q) anl)))
 					(let* ((lt `(bkM_ltLe ,n (bkM_addLtD (La1i q) anl anr) (La1i before))))
-						(fresh
+						(refine
 							`(exp
 								,(fem-app 'wrW_fetchAt (list '(La1i (p4R_seq s wr)) n `(Lmpd (La1i inM) (sylc ordTrans ,n ,lt)) addr `(mEqTrd (Lmpd (Lsyl (bkL_ltNe a) ,lt) (Lsyl (p4R_out a wr) ,n)) (opsSym (mEqTrd (Lsyl wrW_byteCong ,addr) (Lsyl x_atMapped ,n))))))))))))
 		# A heap write preserves a complete native frame or table read, including its highest byte
@@ -32,7 +32,7 @@
 					(let*
 						((f (lambda (k) (list 'ax_mp (byte k) 'anl)))
 							(eq (lambda (k) (list 'La1i (list 'Teqcom (list 'ax_mp (byte k) 'anr))))))
-						(fresh
+						(refine
 							`(iani
 								(iani (iani (iani (iani ,(f 0) ,(f 1)) ,(f 2)) ,(f 3)) (iani (iani (iani ,(f 4) ,(f 5)) ,(f 6)) ,(f 7)))
 								(Teqtr (ax_mp rd anr) (ax_mp tru (x_digitEq ,(eq 0) (x_digitEq ,(eq 1) (x_digitEq ,(eq 2) (x_digitEq ,(eq 3) (x_digitEq ,(eq 4) (x_digitEq ,(eq 5) (x_digitEq ,(eq 6) ,(eq 7))))))))))))))))
@@ -44,7 +44,7 @@
 			#"bk_slot W (x_addr Q) E"
 			(mm1-proof
 				(let* ((lane '(Lmpd anr (Lsyl (p4_refLane s wr a inM q before) (Lsyl indNatCv anl)))))
-					(fresh
+					(refine
 						`(!! ax_gen j
 							(iand (Lsyl anl ,lane)
 								(mEqTrd (Lsyl anr ,lane) (Lsyl anr (ax_mp slot (!! eal j))))))))))))

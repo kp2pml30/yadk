@@ -18,7 +18,7 @@
 		(theorem F p4_codeN ((L class)) #"pNat (p4_codeEnd L)"
 			'(pAddNat (pAddNat x_elf78Nat bkL_tenNat) (pMulNat bkL_tenNat bkL_totalNat)))
 		(theorem F p4_cellsN ((D class)) #"pNat (bk_ncells D)"
-			(fresh '(pAddNat tu40 (pMulNat bkL_lenNat pTheNat))))
+			(with-dummies (aux1 aux2 aux3) '(pAddNat tu40 (pMulNat bkL_lenNat pTheNat))))
 		(theorem F p4_heapN ((L D class)) #"pNat (p4_heapOff L D)"
 			'(pAddNat p4_codeN (pMulNat tu8 p4_cellsN)))
 		(theorem F pub p4_heapBase ((L D class)) #"bk_ca L (bk_ncells D) = x_addr (p4_heapOff L D)"
@@ -42,7 +42,7 @@
 					(let*
 						((sq `(a64f_writeSeq s ,w q t e))
 							(read `(a64f_fileAt s ,w q t e pZeroNat ,(bkM-lt 0 1))))
-						(fresh
+						(refine
 							`(iani
 								(iani (iani (x_seqView ,sq) (Teqtr (x_seqLength ,sq) (Teqcom (x_seqLength s)))) (iani (ax_mp ,read anl) (Teqtr (ax_mp ,read anr) ,byte)))
 								(!! ax_gen i (exp (Lmpd (mpbid (oreqd (Lsyl ordLtCongR ,off) (noteqd (Lsyl ordLtCongR (Lsyl Taddeq1 ,off)))) anr) (Lsyl (a64f_outD q) anl))))))))))

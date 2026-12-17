@@ -26,23 +26,22 @@
 			'(Lcom12 @ eex @ exp @ sylc ax_8b (sylc yJcInj (Lsyl anl anl) anr) (Lsyl anr anl)))
 		(theorem F fes_nxStep ((S class) (a b set))
 			#"fes_nx S a -> yStep (ir_machine word_V fe_xProg) a b -> b ec. S"
-			(fresh
-				'(Lcom12 @ eex @ exp @ sylc fes_jcPick (Lsyl anr anl) @ Lmpd (Lsyl anl anl) @ Lsyl eal @ Lsyl
-					anr anr)))
+			'(Lcom12 @ !! eex aux1 @ exp @ sylc (!! fes_jcPick aux2) (Lsyl anr anl) @ Lmpd (Lsyl anl anl) @ Lsyl eal @ Lsyl
+				anr anr))
 		(theorem F fes_badRun ((bound o set) (Pc D class) (a set)) #"~ yBad Pc D a -> E. o yRun Pc a o"
 			'(Lsyl dne @ ax_mp orr con3))
 		(theorem F fes_stepI ((bound o set) (Pc class) (a b set)) #"yRun Pc a o -> yJc o b -> yStep Pc a b"
 			'(exp iex))
 		(theorem F fes_nxEx ((bound b set) (S class) (a set))
 			#"fes_nx S a -> E. b (yStep (ir_machine word_V fe_xProg) a b /\ b ec. S)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				'(Lmpd (Lsyl fes_badRun anl) @ sem_eexd @ exp @ Lmpd (Lmpd anr @ Lsyl eal @ Lsyl anr anl) @
 					eximd @ exp @ iand (sylc fes_stepI (Lsyl anr anl) (Lsyl anl anr)) (Lsyl anr anr))))
 		(theorem F fes_jcGo ((o c set)) #"yJc o c -> fe_go o c"
-			(fresh '(put @ exp @ iand (Lsyl sem_cvEq anl) (bi2a yJcCong))))
+			'(!! put aux1 @ exp @ iand (Lsyl sem_cvEq anl) (bi2a yJcCong)))
 		(theorem F fes_nxNoExit ((bound o set) (V X S class) (a set))
 			#"fes_nx S a -> yRun (ir_machine word_V fe_xProg) a o -> ~ fe_exit V X o"
-			(fresh '(syl6 (eex @ Lsyl (Lsyl fe_goNotExit fes_jcGo) anl) @ Lsyl eal anr)))
+			'(syl6 (!! eex aux1 @ Lsyl (Lsyl fe_goNotExit fes_jcGo) anl) @ Lsyl eal anr))
 		(theorem F fes_nxI
 			((bound o b set) (G wff) (S class) (a set) (R (wff o)) (hh #"G -> yHas (ir_dom fe_xProg) a")
 				(hr #"G -> A. o (yRun (ir_machine word_V fe_xProg) a o <-> R)") (he #"G -> E. o R")
@@ -52,13 +51,12 @@
 				(sem_orN (sem_orN (Lsyl notnot1 hh) (nexd @ sylibr notan2 @ syld (bi1d @ Lsyl eal hr) hu))
 					(Lsyl notnot1 @ Lmpd he @ eximd @ bi2d @ Lsyl eal hr)) (iald @ sylbid (Lsyl eal hr) hj)))
 		(theorem F fes_goI ((C class) (o a set)) #"a = C -> yJc o a -> fe_go o C"
-			(fresh
-				'(exp @ put @ exp @ iand (sylc Teqtr (Lsyl sem_cvEq anl) (Lsyl anl anr))
-					(mpbird (Lsyl yJcCong anl) (Lsyl anr anr)))))
+			'(exp @ !! put aux1 @ exp @ iand (sylc Teqtr (Lsyl sem_cvEq anl) (Lsyl anl anr))
+				(mpbird (Lsyl yJcCong anl) (Lsyl anr anr))))
 		(theorem F fes_goEx ((bound o set) (C class)) #"ws_isSet C -> E. o fe_go o C"
-			(fresh '(eex @ Lmpd (La1i progress_jc) (eximd fes_goI))))
+			'(!! eex aux1 @ Lmpd (La1i progress_jc) (eximd fes_goI)))
 		(theorem F fes_goU ((C class) (o set)) #"fe_go o C -> ~ yU o"
-			(fresh '(eex @ Lsyl yJcNotU anr)))
+			'(!! eex aux1 @ Lsyl yJcNotU anr))
 		(theorem F fes_goJ ((bound b set) (G wff) (S C class) (o set) (hS #"G -> b = C -> b ec. S"))
 			#"G -> fe_go o C -> E. b (yJc o b /\ b ec. S)"
 			'(eximd @ exp @ iand (Lsyl anr anr) (Lmpd (Lsyl anl anr) (Lsyl hS anl))))
@@ -73,26 +71,25 @@
 			#"G -> fes_nx S a"
 			'(fes_nxI hh (fes_hr hr) (Lsyl fes_goEx hc) (La1i fes_goU) (fes_goJ hS)))
 		(theorem F fes_ltCongL ((A B C class)) #"A = B -> (paLT A C <-> paLT B C)"
-			(mm1-proof (tac-bind (ws-cw '(paLT A C) 'A) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cw '(paLT A C) 'A))))
 		(theorem F fes_upI ((bound h i x set) (w d set) (H I X class))
 			#"h = H /\ i = I /\ x = X /\ table_update w h i x d -> fe_up w H I X d"
 			'(Lsyl iex @ Lsyl iex iex))
 		(theorem F fes_upCell ((bound d x set) (P class) (w h i a t n set))
 			#"E. x (table_cell w h i x /\ ir_val word_V P t x) -> E. d table_update w h n a d"
-			(fresh '(eex @ Lsyl (eex @ Lsyl table_updateExists anl) anl)))
+			'(eex @ Lsyl (!! eex aux1 @ Lsyl table_updateExists anl) anl))
 		(theorem F fes_upCore ((bound d h t i x n a set) (P H E I X class) (w set))
 			#"(h = H /\ t = E /\ A. i (wW word_V c64 i -> E. x (table_cell w h i x /\ ir_val word_V P t x))) /\ (finiteNat n /\ n = I) /\ paLT I word_mod64 /\ a = X -> E. d fe_up w H I X d"
-			(fresh
-				'(Lmpd
-					(Lmpd
-						(mpbird (La1i word_W64) @ iand (Lsyl anl anllr) @ mpbird
-							(Lsyl fes_ltCongL @ Lsyl anr anllr) @ Lsyl anr anl) @ Lsyl
-						(get @ exp @ exp @ Lsyl fes_upCell @ Lmpd (mpbird (Lsyl wWCong anll) anr)
-							(Lsyl anr anl)) @ Lsyl anr an3l) @ eximd @ exp @ Lsyl fes_upI @ iand
-					(iand (iand (Lsyl anll @ Lsyl an3l anl) (Lsyl anr @ Lsyl anllr anl)) (Lsyl anr anl)) anr)))
+			'(Lmpd
+				(Lmpd
+					(mpbird (La1i word_W64) @ iand (Lsyl anl anllr) @ mpbird
+						(Lsyl fes_ltCongL @ Lsyl anr anllr) @ Lsyl anr anl) @ Lsyl
+					(get @ exp @ exp @ Lsyl fes_upCell @ Lmpd (mpbird (Lsyl wWCong anll) anr)
+						(Lsyl anr anl)) @ Lsyl anr an3l) @ eximd @ exp @ Lsyl fes_upI @ iand
+				(iand (iand (Lsyl anll @ Lsyl an3l anl) (Lsyl anr @ Lsyl anllr anl)) (Lsyl anr anl)) anr))
 		(theorem F fes_upEx ((bound d set) (P H E I X class) (w set))
 			#"fe_cells word_V P H E w -> ws_w64 I -> ws_isSet X -> E. d fe_up w H I X d"
-			(fresh '(eex @ eex @ impd @ sem_eexd @ exp @ exp @ sem_eexd @ exp fes_upCore)))
+			'(eex @ eex @ impd @ sem_eexd @ exp @ exp @ sem_eexd @ exp (!! fes_upCore _ aux1 aux2 aux3 aux4 aux5 aux6)))
 		# table `k` (0 operand stack .. 7 code after, 8 budget) is a set; tables `i` and `j` differ
 		(define (fes-tset k)
 			(if (= k 0) 'ir_czIsSet (string->symbol (string-append "ir_n" (mm1-string k) "IsSet"))))
@@ -105,67 +102,60 @@
 		(define (fes-orin n i p)
 			(if (= n 1) p (if (= i n) (list 'ax_mp p 'orr) (list 'ax_mp (fes-orin (- n 1) i p) 'orl))))
 		(theorem F fes_set ((A class)) #"ws_w64 A -> ws_isSet A"
-			(fresh '(Lsyl (eximi anr) anl)))
+			'(Lsyl (!! eximi aux1 anr) anl))
 		(theorem F fes_regsSet ((SP FP CP U T class))
 			#"fe_regs SP FP CP U -> ws_isSet T -> ws_isSet (ir_pair SP (ir_pair FP (ir_pair CP (ir_pair U T))))"
-			(fresh
-				'(exp @ sylc ir_pairIsSet (Lsyl fes_set @ Lsyl an3l anl) @ sylc ir_pairIsSet
-					(Lsyl fes_set @ Lsyl anllr anl) @ sylc ir_pairIsSet (Lsyl fes_set @ Lsyl anlr anl) @ sylc
-					ir_pairIsSet (Lsyl fes_set @ Lsyl anr anl) anr)))
+			'(exp @ sylc ir_pairIsSet (Lsyl fes_set @ Lsyl an3l anl) @ sylc ir_pairIsSet
+				(Lsyl fes_set @ Lsyl anllr anl) @ sylc ir_pairIsSet (Lsyl fes_set @ Lsyl anlr anl) @ sylc
+				ir_pairIsSet (Lsyl fes_set @ Lsyl anr anl) anr))
 		(theorem F fes_wSet ((K class) (w set)) #"ws_isSet K -> ws_isSet (ir_pair K (ir_pair w cz))"
-			(fresh '(Lsyl (Lcom12 ir_pairIsSet @ ir_pairIsSet ir_setIsSet ir_czIsSet) Lid)))
+			'(Lsyl (Lcom12 ir_pairIsSet @ ir_pairIsSet ir_setIsSet ir_czIsSet) Lid))
 		(theorem F fes_cfgSet ((Cv SP FP CP U class) (w set))
 			#"ws_isSet Cv -> fe_regs SP FP CP U -> ws_isSet (fe_cfg Cv SP FP CP U w)"
-			(fresh
-				'(exp @ sylc ir_pairIsSet anl @ Lsyl
-					(Lcom12 fes_regsSet @ ir_pairIsSet ir_setIsSet ir_czIsSet) anr)))
+			'(exp @ sylc ir_pairIsSet anl @ Lsyl
+				(Lcom12 fes_regsSet @ ir_pairIsSet ir_setIsSet ir_czIsSet) anr))
 		(theorem F fes_cfgZSet ((V Q N SP FP CP U K class) (w set))
 			#"ws_isSet V -> ws_w64 Q -> ws_w64 N -> fe_regs SP FP CP U -> ws_isSet K -> ws_isSet (fe_cfgZ V Q N SP FP CP U K w)"
-			(fresh
-				'(exp @ exp @ exp @ exp @ sylc ir_pairIsSet (Lsyl an3l anl) @ sylc ir_pairIsSet
-					(Lsyl fes_set @ Lsyl anllr anl) @ sylc ir_pairIsSet (Lsyl fes_set @ Lsyl anlr anl) @ sylc
-					fes_regsSet (Lsyl anr anl) @ Lsyl fes_wSet anr)))
+			'(exp @ exp @ exp @ exp @ sylc ir_pairIsSet (Lsyl an3l anl) @ sylc ir_pairIsSet
+				(Lsyl fes_set @ Lsyl anllr anl) @ sylc ir_pairIsSet (Lsyl fes_set @ Lsyl anlr anl) @ sylc
+				fes_regsSet (Lsyl anr anl) @ Lsyl fes_wSet anr))
 		(theorem F fes_cfgCSet ((V Sr Ds N SP FP CP U K class) (w set))
 			#"ws_isSet V -> ws_w64 Sr -> ws_w64 Ds -> ws_w64 N -> fe_regs SP FP CP U -> ws_isSet K -> ws_isSet (fe_cfgC V Sr Ds N SP FP CP U K w)"
-			(fresh
-				'(exp @ exp @ exp @ exp @ exp @ sylc ir_pairIsSet (Lsyl an4l anl) @ sylc ir_pairIsSet
-					(Lsyl fes_set @ Lsyl an3lr anl) @ sylc ir_pairIsSet (Lsyl fes_set @ Lsyl anllr anl) @ sylc
-					ir_pairIsSet (Lsyl fes_set @ Lsyl anlr anl) @ sylc fes_regsSet (Lsyl anr anl) @ Lsyl
-					fes_wSet anr)))
+			'(exp @ exp @ exp @ exp @ exp @ sylc ir_pairIsSet (Lsyl an4l anl) @ sylc ir_pairIsSet
+				(Lsyl fes_set @ Lsyl an3lr anl) @ sylc ir_pairIsSet (Lsyl fes_set @ Lsyl anllr anl) @ sylc
+				ir_pairIsSet (Lsyl fes_set @ Lsyl anlr anl) @ sylc fes_regsSet (Lsyl anr anl) @ Lsyl
+				fes_wSet anr))
 		(define (fes-pset a b) (list 'ax_mp b (list 'ax_mp a 'ir_pairIsSet)))
 		(define fes-tw (fes-pset 'ir_czIsSet 'ir_n2IsSet))
 		(define (fes-tws k tl) (if (= k 0) tl (fes-pset fes-tw (fes-tws (- k 1) tl))))
 		(theorem F fes_s0Set () #"ws_isSet fe_S0"
-			(fresh (fes-tws 4 'ir_czIsSet)))
+			(fes-tws 4 'ir_czIsSet))
 		(theorem F fes_sZfSet () #"ws_isSet fe_sZf"
-			(fresh (fes-tws 6 (fes-pset (fes-pset 'ir_n1IsSet 'fes_s0Set) 'ir_czIsSet))))
+			(fes-tws 6 (fes-pset (fes-pset 'ir_n1IsSet 'fes_s0Set) 'ir_czIsSet)))
 		(theorem F fes_sCpSet () #"ws_isSet fe_sCp"
-			(fresh (fes-pset fes-tw 'fes_sZfSet)))
+			(fes-pset fes-tw 'fes_sZfSet))
 		(theorem F fes_hasCfg ((P Cv SP FP CP U class) (a w set))
 			#"fe_has P Cv fe_S0 -> ws_isSet Cv -> fe_regs SP FP CP U -> a = fe_cfg Cv SP FP CP U w -> yHas (ir_dom P) a"
-			(fresh
-				`(exp @ exp @ exp
-					,(irt-app 'fe_cfgHas '(La1i fes_s0Set) (irt-pj 4 2)
-						`(Lsyl (Lcom12 fes_regsSet (ir_pairIsSet ir_setIsSet ir_czIsSet)) ,(irt-pj 4 3)) 'anr
-						(irt-pj 4 1)))))
+			`(exp @ exp @ exp
+				,(irt-app 'fe_cfgHas '(La1i fes_s0Set) (irt-pj 4 2)
+					`(Lsyl (Lcom12 fes_regsSet (ir_pairIsSet ir_setIsSet ir_czIsSet)) ,(irt-pj 4 3)) 'anr
+					(irt-pj 4 1))))
 		(theorem F fes_hasCfgZ ((P V Q N SP FP CP U K class) (a w set))
 			#"fe_has P V fe_sZf -> ws_isSet V -> ws_w64 Q -> ws_w64 N -> fe_regs SP FP CP U -> ws_isSet K -> a = fe_cfgZ V Q N SP FP CP U K w -> yHas (ir_dom P) a"
-			(fresh
-				`(exp @ exp @ exp @ exp @ exp @ exp
-					,(irt-app 'fe_cfgHas '(La1i fes_sZfSet) (irt-pj 7 2)
-						`(sylc ir_pairIsSet (Lsyl fes_set ,(irt-pj 7 3))
-							(sylc ir_pairIsSet (Lsyl fes_set ,(irt-pj 7 4))
-								(sylc fes_regsSet ,(irt-pj 7 5) (Lsyl fes_wSet ,(irt-pj 7 6))))) 'anr
-						(irt-pj 7 1)))))
+			`(exp @ exp @ exp @ exp @ exp @ exp
+				,(irt-app 'fe_cfgHas '(La1i fes_sZfSet) (irt-pj 7 2)
+					`(sylc ir_pairIsSet (Lsyl fes_set ,(irt-pj 7 3))
+						(sylc ir_pairIsSet (Lsyl fes_set ,(irt-pj 7 4))
+							(sylc fes_regsSet ,(irt-pj 7 5) (Lsyl fes_wSet ,(irt-pj 7 6))))) 'anr
+					(irt-pj 7 1))))
 		(theorem F fes_hasCfgC ((P V Sr Ds N SP FP CP U K class) (a w set))
 			#"fe_has P V fe_sCp -> ws_isSet V -> ws_w64 Sr -> ws_w64 Ds -> ws_w64 N -> fe_regs SP FP CP U -> ws_isSet K -> a = fe_cfgC V Sr Ds N SP FP CP U K w -> yHas (ir_dom P) a"
-			(fresh
-				`(exp @ exp @ exp @ exp @ exp @ exp @ exp
-					,(irt-app 'fe_cfgHas '(La1i fes_sCpSet) (irt-pj 8 2)
-						`(sylc ir_pairIsSet (Lsyl fes_set ,(irt-pj 8 3))
-							(sylc ir_pairIsSet (Lsyl fes_set ,(irt-pj 8 4))
-								(sylc ir_pairIsSet (Lsyl fes_set ,(irt-pj 8 5)) (sylc fes_regsSet ,(irt-pj 8 6) (Lsyl fes_wSet ,(irt-pj 8 7))))))
-						'anr (irt-pj 8 1)))))
+			`(exp @ exp @ exp @ exp @ exp @ exp @ exp
+				,(irt-app 'fe_cfgHas '(La1i fes_sCpSet) (irt-pj 8 2)
+					`(sylc ir_pairIsSet (Lsyl fes_set ,(irt-pj 8 3))
+						(sylc ir_pairIsSet (Lsyl fes_set ,(irt-pj 8 4))
+							(sylc ir_pairIsSet (Lsyl fes_set ,(irt-pj 8 5)) (sylc fes_regsSet ,(irt-pj 8 6) (Lsyl fes_wSet ,(irt-pj 8 7))))))
+					'anr (irt-pj 8 1))))
 		(theorem F fes_wd ((P B H I X class) (w d set))
 			#"fe_world word_V P B w -> fe_up w H I X d -> ws_w64 I -> fe_wv P H X -> ~ H = fe_hBT -> fe_world word_V P B d"
 			`(exp @ exp @ exp @ exp @ iand
@@ -194,7 +184,7 @@
 			#"fe_up w H I X d -> ~ J = I -> fe_cl w H J Y -> fe_cl d H J Y"
 			'(exp @ bi2d @ sylc fe_upOther anl anr))
 		(theorem F fes_clCong ((w set) (G H J Y class)) #"G = H -> (fe_cl w G J Y <-> fe_cl w H J Y)"
-			(mm1-proof (tac-bind (ws-cw '(fe_cl w G J Y) 'G) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cw '(fe_cl w G J Y) 'G))))
 		(theorem F fes_keepJ ((w d set) (H I X G J Y class))
 			#"fe_up w H I X d -> ~ J = I -> fe_cl w G J Y -> fe_cl d G J Y"
 			'(exp @ casesd
@@ -338,7 +328,7 @@
 				(list 'La1i (fes-nest n 'eex '(Lsyl fes_goU anr)))
 				(fes-nest n 'sem_eexd (list 'exp (list 'Lmpd '(Lsyl anr anr) (list 'fes_goJ inner))))))
 		(theorem F fes_w64Cong ((A B class)) #"A = B -> (ws_w64 A <-> ws_w64 B)"
-			(mm1-proof (tac-bind (ws-cw '(ws_w64 A) 'A) (lambda (%v12) (fresh %v12)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (ws-cw '(ws_w64 A) 'A))))
 		(theorem F fes_lt64n7 () #"paLT ws_n7 word_mod64"
 			'(ordTrans ws_n7Nat ws_xLt7 wasm_mod32Lt64))
 		(define (fes-dblR k na nb0 p)
@@ -520,9 +510,9 @@
 		# `hS` of an update kind with `k` antecedents (`G` first, the equation last) and items `ps`
 		(define (fes-upS k ps) (fes-nest (- k 1) 'exp (fes-memI (irt-pj k k) ps)))
 		(define (fes-gk k m i) (list 'Lsyl (fes-gp m i) (irt-pj k 1)))
-		(define (fes-wrap pf) (mm1-lazy (fresh (list 'sylbi 'fes_memE (list 'eex pf)))))
+		(define (fes-wrap pf) (list 'sylbi 'fes_memE (list 'eex pf)))
 		(theorem F fes_t1 ((B class) (a set)) #"a ec. fes_s1 B -> fes_nx (fes_s2 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 1
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhEntry) (fes-L 'fe_xsEntry) (fes-L (fes-R 1 0 0 0))
@@ -544,7 +534,7 @@
 		(theorem F fes_nlt ((A B class) (na #"pNat A") (h #"paLT B A")) #"~ paLT A B"
 			'(mt (Lmpd (La1i h) (ordTrans na)) (ordIrrefl na)))
 		(theorem F fes_t2 ((B class) (a set) (hb #"~ paLT B ws_n4")) #"a ec. fes_s2 B -> fes_nx (fes_s3 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 				(fes-wrap
 					(list 'fes_nxCall
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhInvoke) (fes-L 'fe_xsInvoke) (fes-L (fes-R 1 0 0 0))
@@ -563,9 +553,9 @@
 				(mpbid ordLtCongR @ La1i @ mpbir (ordLtCongR @ Tmul11 tu100000000) @ ordTrans pZeroNat
 					,(ws-xlt 0 7) ws_xLt7) (ordIrrefl pZeroNat)))
 		(theorem F fes_clCongY ((w set) (H I X Y class)) #"X = Y -> (fe_cl w H I X <-> fe_cl w H I Y)"
-			(mm1-proof (tac-bind (ws-cw '(fe_cl w H I X) 'X) (lambda (%v13) (fresh %v13)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cw '(fe_cl w H I X) 'X))))
 		(theorem F fes_t3 ((B class) (a set)) #"a ec. fes_s3 B -> fes_nx (fes_s4 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 2
 						(mm1-apply-variadic irt-app 'fes_hasCfgZ
@@ -575,7 +565,7 @@
 							(fes-Ls 'fes_w1 (fes-R 1 0 1 4) 'fe_xsBody 'fe_xhBody))
 						(fes-L (list 'fes_cfgSet 'fe_xsBody (fes-R 1 0 1 4))) '(1 2 3)))))
 		(theorem F fes_t4 ((B class) (a set)) #"a ec. fes_s4 B -> fes_nx (fes_s5 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10)
 				(fes-wrap
 					(list 'fes_nxBlk
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhBody) (fes-L 'fe_xsBody) (fes-L (fes-R 1 0 1 4))
@@ -590,7 +580,7 @@
 								(irt-app 'fes_qBlkKeepFrm (irt-pj 5 2) (fes-L 'fes_ne01) (fes-gk 5 2 3))
 								(irt-pj 5 4)))))))
 		(theorem F fes_t5 ((B class) (a set)) #"a ec. fes_s5 B -> fes_nx (fes_s6 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 				(fes-wrap
 					(list 'fes_nxOS
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhArm) (fes-L 'fe_xsArm) (fes-L (fes-R 1 0 2 4)) 'anl)
@@ -604,7 +594,7 @@
 								(irt-app 'fes_osKeepFrm (irt-pj 4 2) (fes-gk 4 3 3))
 								(irt-app 'fes_osKeepLbl (irt-pj 4 2) (fes-gk 4 3 4))))))))
 		(theorem F fes_t6 ((B class) (a set)) #"a ec. fes_s6 B -> fes_nx (fes_s7 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 3
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhCond) (fes-L 'fe_xsCond) (fes-L (fes-R 2 0 2 4))
@@ -614,7 +604,7 @@
 							(fes-Ls 'fes_wX1 'fes_X1ne 'fe_xsSeven 'fe_xsBr 'fe_xhSeven 'fe_xhBr))
 						(fes-L (list 'fes_cfgSet 'fe_xsBr (fes-R 1 0 2 4))) '(1 3 4)))))
 		(theorem F fes_t7 ((B class) (a set)) #"a ec. fes_s7 B -> fes_nx (fes_s8 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 2
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhBr) (fes-L 'fe_xsBr) (fes-L (fes-R 1 0 2 4)) 'anl)
@@ -628,7 +618,7 @@
 						(fes-L (list 'fes_cfgCSet 'fe_xsCp 'fes_w1 'fes_w1 'fes_w0 (fes-R 1 0 1 4) 'fe_xsTail))
 						'(1 2)))))
 		(theorem F fes_t8 ((B class) (a set)) #"a ec. fes_s8 B -> fes_nx (fes_s9 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 1
 						(mm1-apply-variadic irt-app 'fes_hasCfgC
@@ -639,7 +629,7 @@
 							(fes-Ls 'fes_w1 'fes_w1 (fes-R 1 0 1 4) 'fe_xsTail 'fe_xhTail))
 						(fes-L (list 'fes_cfgSet 'fe_xsTail (fes-R 1 0 1 4))) '(1 2)))))
 		(theorem F fes_t9 ((B class) (a set)) #"a ec. fes_s9 B -> fes_nx (fes_s10 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 				(fes-wrap
 					(list 'fes_nxOS
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhTail) (fes-L 'fe_xsTail) (fes-L (fes-R 1 0 1 4))
@@ -652,7 +642,7 @@
 							(list (irt-pj 4 3) (irt-app 'fes_osKeepFrm (irt-pj 4 2) (fes-gk 4 1 2))
 								(list 'Lsyl 'fes_upGet (irt-pj 4 2))))))))
 		(theorem F fes_t10 ((a set)) #"a ec. fes_s10 ws_n8 -> fes_nx (fes_s11 ws_n8) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 				(fes-wrap
 					(list 'fes_nxCall
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhCall) (fes-L 'fe_xsCall) (fes-L (fes-R 2 0 1 4))
@@ -669,7 +659,7 @@
 								(irt-app 'fes_qCallKeepFrm (irt-pj 5 2) (fes-L 'fes_ne01) (fes-gk 5 2 2))
 								(irt-app 'fes_qCallKeepOS (irt-pj 5 2) (fes-gk 5 2 3)) (irt-pj 5 4)))))))
 		(theorem F fes_t11 ((B class) (a set)) #"a ec. fes_s11 B -> fes_nx (fes_s12 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 3
 						(mm1-apply-variadic irt-app 'fes_hasCfgZ
@@ -679,7 +669,7 @@
 							(fes-Ls 'fes_w2 (fes-R 2 1 2 8) 'fe_xsBody 'fe_xhBody))
 						(fes-L (list 'fes_cfgSet 'fe_xsBody (fes-R 2 1 2 8))) '(1 2 3 4)))))
 		(theorem F fes_t12 ((B class) (a set)) #"a ec. fes_s12 B -> fes_nx (fes_s13 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10)
 				(fes-wrap
 					(list 'fes_nxBlk
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhBody) (fes-L 'fe_xsBody) (fes-L (fes-R 2 1 2 8))
@@ -696,7 +686,7 @@
 								(irt-app 'fes_qBlkKeepFrm (irt-pj 5 2) (fes-L 'fes_ne12) (fes-gk 5 3 4))
 								(list 'Lsyl (irt-pj 5 1) (irt-pj 5 4))))))))
 		(theorem F fes_t13 ((B class) (a set)) #"a ec. fes_s13 B -> fes_nx (fes_s14 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 				(fes-wrap
 					(list 'fes_nxOS
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhArm) (fes-L 'fe_xsArm) (fes-L (fes-R 2 1 3 8)) 'anl)
@@ -711,7 +701,7 @@
 								(irt-app 'fes_osKeepK (irt-pj 4 2) (fes-gk 4 4 5))
 								(list 'Lsyl 'fes_upGet (irt-pj 4 2))))))))
 		(theorem F fes_t14 ((B class) (a set)) #"a ec. fes_s14 B -> fes_nx (fes_s15 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 4
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhCond) (fes-L 'fe_xsCond) (fes-L (fes-R 3 1 3 8))
@@ -721,7 +711,7 @@
 							(fes-Ls 'fe_xsSeven 'fe_xsBr 'fe_xhSeven 'fe_xhBr))
 						(fes-L (list 'fes_cfgSet 'fe_xsSeven (fes-R 2 1 3 8))) '(1 2 3 4)))))
 		(theorem F fes_t15 ((B class) (a set)) #"a ec. fes_s15 B -> fes_nx (fes_s16 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 				(fes-wrap
 					(list 'fes_nxOS
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhSeven) (fes-L 'fe_xsSeven) (fes-L (fes-R 2 1 3 8))
@@ -736,7 +726,7 @@
 								(irt-app 'fes_osKeepK (irt-pj 4 2) (fes-gk 4 3 4))
 								(list 'Lsyl 'fes_upGet (irt-pj 4 2))))))))
 		(theorem F fes_t16 ((B class) (a set)) #"a ec. fes_s16 B -> fes_nx (fes_s17 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 4
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhRet) (fes-L 'fe_xsRet) (fes-L (fes-R 3 1 3 8)) 'anl)
@@ -745,7 +735,7 @@
 							(fes-Ls 'fes_wcz 'fes_neCz2 'fe_xhHRet 'fe_xhRet))
 						(fes-L (list 'fes_cfgSet 'fe_xsRet (fes-R 3 1 2 8))) '(1 2 3 5)))))
 		(theorem F fes_t17 ((B class) (a set)) #"a ec. fes_s17 B -> fes_nx (fes_s18 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 3
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhRet) (fes-L 'fe_xsRet) (fes-L (fes-R 3 1 2 8)) 'anl)
@@ -754,7 +744,7 @@
 							(list 'Lsyl (irt-pj 6 1) (fes-gp 3 3)) (fes-Ls 'fe_xhHRet 'fe_xhRet))
 						(fes-L (list 'fes_cfgSet 'fe_xsHRet (fes-R 3 1 2 8))) '(1 2 3 4)))))
 		(theorem F fes_t18 ((B class) (a set)) #"a ec. fes_s18 B -> fes_nx (fes_s19 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 3
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhHRet) (fes-L 'fe_xsHRet) (fes-L (fes-R 3 1 2 8))
@@ -770,7 +760,7 @@
 						(fes-L (list 'fes_cfgCSet 'fe_xsCp 'fes_w2 'fes_w1 'fes_w1 (fes-R 2 0 1 4) 'fe_xsRet))
 						'(1 2 4)))))
 		(theorem F fes_t19 ((B class) (a set)) #"a ec. fes_s19 B -> fes_nx (fes_s20 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 				(fes-wrap
 					(list 'fes_nxOS
 						(mm1-apply-variadic irt-app 'fes_hasCfgC
@@ -788,7 +778,7 @@
 							(list (irt-pj 4 3) (irt-app 'fes_osKeepFrm (irt-pj 4 2) (fes-gk 4 2 2))
 								(list 'Lsyl 'fes_upGet (irt-pj 4 2))))))))
 		(theorem F fes_t20 ((B class) (a set)) #"a ec. fes_s20 B -> fes_nx (fes_s21 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 2
 						(mm1-apply-variadic irt-app 'fes_hasCfgC
@@ -799,7 +789,7 @@
 							(fes-Ls 'fes_w3 'fes_w2 (fes-R 2 0 1 4) 'fe_xsRet 'fe_xhRet))
 						(fes-L (list 'fes_cfgSet 'fe_xsRet (fes-R 2 0 1 4))) '(1 2 3)))))
 		(theorem F fes_t21 ((B class) (a set)) #"a ec. fes_s21 B -> fes_nx (fes_s22 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 2
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhRet) (fes-L 'fe_xsRet) (fes-L (fes-R 2 0 1 4)) 'anl)
@@ -808,7 +798,7 @@
 							(list 'Lsyl (irt-pj 6 1) (fes-gp 2 2)) (fes-Ls 'fe_xhHRet 'fe_xhRet))
 						(fes-L (list 'fes_cfgSet 'fe_xsHRet (fes-R 2 0 1 4))) '(1 2 3)))))
 		(theorem F fes_t22 ((B class) (a set)) #"a ec. fes_s22 B -> fes_nx (fes_s23 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 2
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhHRet) (fes-L 'fe_xsHRet) (fes-L (fes-R 2 0 1 4))
@@ -825,7 +815,7 @@
 							(list 'fes_cfgCSet 'fe_xsCp 'fes_w1 'fes_w0 'fes_w1 (fes-R 1 0 0 0)
 								'(fes_set fes_w0))) '(1 3)))))
 		(theorem F fes_t23 ((B class) (a set)) #"a ec. fes_s23 B -> fes_nx (fes_s24 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 				(fes-wrap
 					(list 'fes_nxOS
 						(mm1-apply-variadic irt-app 'fes_hasCfgC
@@ -842,7 +832,7 @@
 						(list 'fes_cfgCSet 'fe_xsCp 'fes_w2 'fes_w1 'fes_w0 (fes-R 1 0 0 0) '(fes_set fes_w0))
 						(fes-upS 4 (list (irt-pj 4 3) (list 'Lsyl 'fes_upGet (irt-pj 4 2))))))))
 		(theorem F fes_t24 ((B class) (a set)) #"a ec. fes_s24 B -> fes_nx (fes_s25 B) a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(fes-wrap
 					(fes-go 1
 						(mm1-apply-variadic irt-app 'fes_hasCfgC
@@ -857,21 +847,20 @@
 			#"~ yBad (ir_machine word_V fe_xProg) (ir_dom fe_xProg) a /\ A. o (yRun (ir_machine word_V fe_xProg) a o <-> fe_exit word_V X o)")
 		(theorem F fes_numEx ((bound r set) (X class))
 			#"pNat X -> paLT X word_mod1 -> E. r wNum word_V c1 X r"
-			(fresh
-				'(exp @ Lmpd anl @ eximd @ exp @ mpbird (La1i word_Num1) @ iand
-					(iand (Lsyl anl anr) @ mpbird (Lsyl fes_ltCongL @ Lsyl anr anr) (Lsyl anr anl))
-					(Lsyl anr anr))))
+			'(exp @ Lmpd anl @ eximd @ exp @ mpbird (La1i word_Num1) @ iand
+				(iand (Lsyl anl anr) @ mpbird (Lsyl fes_ltCongL @ Lsyl anr anr) (Lsyl anr anl))
+				(Lsyl anr anr)))
 		(theorem F fes_exitEx ((bound o set) (X class))
 			#"pNat X -> paLT X word_mod1 -> E. o fe_exit word_V X o"
-			(fresh '(exp @ Lsyl (eex @ Lmpd (La1i progress_x) @ eximd @ exp iex) (sylc fes_numEx anl anr))))
+			'(exp @ Lsyl (!! eex aux1 @ Lmpd (La1i progress_x) @ eximd @ exp iex) (sylc fes_numEx anl anr)))
 		(theorem F fes_xNU ((o r set)) #"yX o r -> ~ yU o"
-			(fresh '(eex @ imp @ sem_eexd @ La1i @ Lsyl opNonEmpty anr)))
+			'(!! eex aux1 @ imp @ !! sem_eexd aux2 @ La1i @ Lsyl opNonEmpty anr))
 		(theorem F fes_exitU ((V X class) (o set)) #"fe_exit V X o -> ~ yU o"
-			(fresh '(eex @ Lsyl fes_xNU anr)))
+			'(!! eex aux1 @ Lsyl fes_xNU anr))
 		(theorem F fes_xNJ ((o r c set)) #"yX o r -> ~ yJc o c"
-			(fresh '(eex @ imp @ sem_eexd @ syl5 anr tagNotJc)))
+			'(!! eex aux1 @ imp @ !! sem_eexd aux2 @ syl5 anr tagNotJc))
 		(theorem F fes_exitNJ ((V X class) (o c set)) #"fe_exit V X o -> ~ yJc o c"
-			(fresh '(eex @ Lsyl fes_xNJ anr)))
+			'(!! eex aux1 @ Lsyl fes_xNJ anr))
 		(theorem F fes_exI
 			((bound o set) (G wff) (X class) (a set) (hh #"G -> yHas (ir_dom fe_xProg) a")
 				(hr #"G -> (yRun (ir_den word_V fe_xProg) a o <-> fe_exit word_V X o)") (hn #"pNat X")
@@ -886,7 +875,7 @@
 						(La1i @ ax_mp fe_xValid fe_machRun) hr))
 				(iald @ bitrd (La1i @ ax_mp fe_xValid fe_machRun) hr)))
 		(theorem F fes_exStep ((X class) (a b set)) #"fes_ex X a -> ~ yStep (ir_machine word_V fe_xProg) a b"
-			(fresh '(nexd @ sylibr notan2 @ syl6 fes_exitNJ @ bi1d @ Lsyl eal anr)))
+			'(!! nexd aux1 @ sylibr notan2 @ syl6 fes_exitNJ @ bi1d @ Lsyl eal anr))
 		(theorem F fes_ltCz1 () #"paLT cz word_mod1"
 			'(mpbir (fes_ltCongL fe_czMz) @ ordTrans pZeroNat (ordLtSuccSelf pZeroNat) word_bound1w1))
 		(theorem F fes_natCz () #"pNat cz"
@@ -896,7 +885,7 @@
 		(theorem F fes_natC1 () #"pNat c1"
 			'(mpbir (bNatCong fe_c1Ms) @ pSuccNat pZeroNat))
 		(theorem F fes_t25 ((B class) (a set)) #"a ec. fes_s25 B -> fes_ex cz a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3)
 				(fes-wrap
 					(list 'fes_exI
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhEnd) (fes-L '(fes_set fes_w0))
@@ -904,7 +893,7 @@
 						(irt-app 'fe_rEndRoot (fes-L 'fe_xbEnd) (fes-L '(fes_set fes_w0)) 'anl
 							(fes-L (fes-R 1 0 0 0)) (fes-L 'fe_xhHRet)) 'fes_natCz 'fes_ltCz1))))
 		(theorem F fes_t10x ((a set)) #"a ec. fes_s10 ws_n7 -> fes_ex c1 a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3)
 				(fes-wrap
 					(list 'fes_exI
 						(irt-app 'fes_hasCfg (fes-L 'fe_xhCall) (fes-L 'fe_xsCall) (fes-L (fes-R 2 0 1 4))
@@ -914,9 +903,9 @@
 							(append (fes-Ls 'fes_w1 'fes_w0 'fes_w1 'fes_w4 'fe_xsBody 'fe_xsRet) (fes-bud 2)
 								(fes-Ls 'ws_n4n4 'fes_w8 '(ordLtSuccSelf ws_n7Nat)))) 'fes_natC1 'fes_lt11))))
 		(theorem F fes_resEq ((A B class)) #"A = B -> ws_results A = ws_results B"
-			(mm1-proof (tac-bind (ws-cc '(ws_results A) 'A) (lambda (%v14) (fresh %v14)))))
+			(mm1-proof (ws-cc '(ws_results A) 'A)))
 		(theorem F fes_parEq ((A B class)) #"A = B -> ws_params A = ws_params B"
-			(mm1-proof (tac-bind (ws-cc '(ws_params A) 'A) (lambda (%v15) (fresh %v15)))))
+			(mm1-proof (ws-cc '(ws_params A) 'A)))
 		(theorem F fes_resT () #"ws_results (fe_fn ws_xMod mz) = ws_xI32"
 			'(Teqtr (fes_resEq ws_xModF) ws_getResults))
 		(theorem F fes_parT () #"ws_params (fe_fn ws_xMod mz) = ws_xI32"
@@ -943,19 +932,18 @@
 			'(Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex iex))
 		(theorem F fes_res25c ((bound v sp fp cp u w set) (a set))
 			#"(a = fe_cfg mz (ms mz) mz mz mz w /\ fe_cl w fe_hOS mz (pMul ws_n7 u100000000)) /\ v = mz /\ sp = ms mz /\ fp = mz /\ cp = mz /\ u = mz -> fe_res ws_xMod ws_xSevenS a"
-			(fresh
-				`(Lsyl fes_resI @ iand
-					(mEqTrd (Lsyl anl ,(irt-pj 6 1)) @ sem_pairEqd (Lsyl Teqcom ,(irt-pj 6 2)) @ sem_pairEqd
-						(Lsyl Teqcom ,(irt-pj 6 3)) @ sem_pairEqd (Lsyl Teqcom ,(irt-pj 6 4)) @ sem_pairEqd
-						(Lsyl Teqcom ,(irt-pj 6 5)) @ sem_pairEqd (Lsyl Teqcom ,(irt-pj 6 6)) sem_ceqidd)
-					(Lsyl orr @ Lmpd (Lsyl anr ,(irt-pj 6 1)) @ eximd @ eximd @ eximd @ exp
-						,(fes-iands
-							(list (list 'Lsyl (irt-pj 4 1) 'anr) (list 'Lsyl (irt-pj 4 2) 'anr)
-								'(La1i fes_TeqR) '(La1i fes_Keq) (list 'Lsyl (irt-pj 6 3) 'anl)
-								(list 'Lsyl (irt-pj 4 4) 'anr)
-								(list 'Lsyl 'orl (list 'iand '(La1i fes_atR) (list 'mEqTrd (list 'Lsyl (irt-pj 4 3) 'anr) '(La1i fes_E7at))))))))))
+			`(Lsyl fes_resI @ iand
+				(mEqTrd (Lsyl anl ,(irt-pj 6 1)) @ sem_pairEqd (Lsyl Teqcom ,(irt-pj 6 2)) @ sem_pairEqd
+					(Lsyl Teqcom ,(irt-pj 6 3)) @ sem_pairEqd (Lsyl Teqcom ,(irt-pj 6 4)) @ sem_pairEqd
+					(Lsyl Teqcom ,(irt-pj 6 5)) @ sem_pairEqd (Lsyl Teqcom ,(irt-pj 6 6)) sem_ceqidd)
+				(Lsyl orr @ Lmpd (Lsyl anr ,(irt-pj 6 1)) @ !! eximd aux1 @ !! eximd aux2 @ !! eximd aux3 @ exp
+					,(fes-iands
+						(list (list 'Lsyl (irt-pj 4 1) 'anr) (list 'Lsyl (irt-pj 4 2) 'anr)
+							'(La1i fes_TeqR) '(La1i fes_Keq) (list 'Lsyl (irt-pj 6 3) 'anl)
+							(list 'Lsyl (irt-pj 4 4) 'anr)
+							(list 'Lsyl 'orl (list 'iand '(La1i fes_atR) (list 'mEqTrd (list 'Lsyl (irt-pj 4 3) 'anr) '(La1i fes_E7at)))))))))
 		(theorem F fes_res25 ((B class) (a set)) #"a ec. fes_s25 B -> fe_res ws_xMod ws_xSevenS a"
-			(mm1-proof
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
 				(fes-wrap
 					(list 'ir_use '(La1i (ws_natSet pZeroNat))
 						(list 'ir_use '(La1i (ws_natSet (pSuccNat pZeroNat)))
@@ -964,13 +952,13 @@
 		(define fes-cc '(Lmpd (La1i eqid) (Lmpd (La1i eqid) (Lsyl ir_catCellCong Lid))))
 		(define (fes-andeq n p) (if (= n 1) p (list 'aneqd (fes-andeq (- n 1) p) p)))
 		(theorem F fes_clCongW ((w w2 set) (H I X class)) #"w =s w2 -> (fe_cl w H I X <-> fe_cl w2 H I X)"
-			(fresh `(exeqd @ exeqd @ exeqd @ aneqd biidd ,fes-cc)))
+			`(!! exeqd aux1 @ !! exeqd aux2 @ !! exeqd aux3 @ aneqd biidd ,fes-cc))
 		(theorem F fes_cellsCongW ((V P H E class) (w w2 set))
 			#"w =s w2 -> (fe_cells V P H E w <-> fe_cells V P H E w2)"
-			(fresh `(exeqd @ exeqd @ aneqd biidd @ aleqd @ imeqd biidd @ exeqd @ aneqd ,fes-cc biidd)))
+			`(!! exeqd aux2 @ !! exeqd aux1 @ aneqd biidd @ !! aleqd aux3 @ imeqd biidd @ !! exeqd aux4 @ aneqd ,fes-cc biidd))
 		(theorem F fes_budgetCongW ((V B class) (w w2 set))
 			#"w =s w2 -> (fe_budget V B w <-> fe_budget V B w2)"
-			(fresh `(exeqd @ exeqd @ aneqd biidd @ aleqd @ imeqd ,fes-cc biidd)))
+			`(!! exeqd aux1 @ !! exeqd aux2 @ aneqd biidd @ !! aleqd aux3 @ imeqd ,fes-cc biidd))
 		(theorem F fes_worldCongW ((P B class) (w w2 set))
 			#"w =s w2 -> (fe_world word_V P B w <-> fe_world word_V P B w2)"
 			(list 'aneqd (fes-andeq 9 'fes_cellsCongW) 'fes_budgetCongW))
@@ -980,9 +968,8 @@
 				sem_ceqidd @ sem_pairEqd sem_ceqidd @ sem_pairEqd sem_cvEq sem_ceqidd))
 		(theorem F fes_s1I ((B class) (c w set))
 			#"c = fe_cfg fe_aEntry (ms mz) mz mz mz w /\ (fe_world word_V fe_xProg B w /\ fe_cl w fe_hOS mz (pMul (ms mz) u100000000)) -> c ec. fes_s1 B"
-			(fresh
-				'(Lsyl (bi2i fes_memE) @ put @ bi2d @ aneqd (Lsyl Teqeq2 fes_cfgCongW) @ aneqd fes_worldCongW
-					fes_clCongW)))
+			'(Lsyl (bi2i (!! fes_memE aux1)) @ !! put aux2 @ bi2d @ aneqd (Lsyl Teqeq2 fes_cfgCongW) @ aneqd fes_worldCongW
+				fes_clCongW))
 		(theorem F fes_parNe () #"~ ws_params (fe_fn ws_xMod mz) = bytes_empty"
 			'(mt
 				(mEqTrd (La1i @ Teqcom @ Teqtr (ws_lenEq fes_parT) (ws_lenOf ws_xI32Seq))
@@ -997,30 +984,27 @@
 				(iand (iand ,(irt-pj 7 1) ,(irt-pj 7 2)) (Lsyl fes_repX1 ,(irt-pj 7 7))) ,(irt-pj 7 6)))
 		(theorem F fes_entry ((B class) (c w set))
 			#"fe_world word_V fe_xProg B w -> fe_entry ws_xMod ws_xArgs c w -> c ec. fes_s1 B"
-			(fresh
-				'(sem_eexd @ exp @ Lsyl fes_s1I @ iand
-					(mEqTrd (Lsyl anl anr) @ sem_pairEqd sem_ceqidd @ sem_pairEqd
-						(Lsyl anl @ Lmpd (Lsyl anr anr) @ eord (La1i @ Lsyl (absurd fes_parNe) anll)
-							(La1i @ eex @ eex @ eex fes_entB)) sem_ceqidd)
-					(iand anl @ Lsyl anr @ Lmpd (Lsyl anr anr) @ eord (La1i @ Lsyl (absurd fes_parNe) anll)
-						(La1i @ eex @ eex @ eex fes_entB)))))
+			'(!! sem_eexd aux7 @ exp @ Lsyl fes_s1I @ iand
+				(mEqTrd (Lsyl anl anr) @ sem_pairEqd sem_ceqidd @ sem_pairEqd
+					(Lsyl anl @ Lmpd (Lsyl anr anr) @ eord (La1i @ Lsyl (absurd fes_parNe) anll)
+						(La1i @ !! eex aux1 @ !! eex aux2 @ !! eex aux3 fes_entB)) sem_ceqidd)
+				(iand anl @ Lsyl anr @ Lmpd (Lsyl anr anr) @ eord (La1i @ Lsyl (absurd fes_parNe) anll)
+					(La1i @ !! eex aux4 @ !! eex aux5 @ !! eex aux6 fes_entB))))
 		# WASM side: the boot runs of R2.2-zf.1b
 		(theorem F fes_stepsCongB ((M B K S X Y class))
 			#"X = Y -> (ws_steps M B K S (ws_budget X) <-> ws_steps M B K S (ws_budget Y))"
-			(mm1-proof (tac-bind (ws-cw '(ws_steps M B K S (ws_budget X)) 'X) (lambda (%v16) (fresh %v16)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cw '(ws_steps M B K S (ws_budget X)) 'X))))
 		(theorem F fes_stepsCongO ((M B K S R X Y class))
 			#"X = Y -> (ws_steps M B K S (ws_ok R X) <-> ws_steps M B K S (ws_ok R Y))"
-			(mm1-proof (tac-bind (ws-cw '(ws_steps M B K S (ws_ok R X)) 'X) (lambda (%v17) (fresh %v17)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cw '(ws_steps M B K S (ws_ok R X)) 'X))))
 		(theorem F fes_wTrapI ((M B Args K Mem class))
 			#"ws_steps M B K (ws_boot M Args) (ws_budget Mem) -> ws_isSet Mem -> fe_wTrap M B Args"
-			(fresh
-				'(Lcom12 @ eex @ Lcom12 @ exp @ Lsyl (eximi @ Lsyl iex orl) @ Lsyl ws_stepsReach @ mpbird
-					(Lsyl fes_stepsCongB anr) anl)))
+			'(Lcom12 @ !! eex aux1 @ Lcom12 @ exp @ Lsyl (!! eximi aux2 @ Lsyl iex orl) @ Lsyl ws_stepsReach @ mpbird
+				(Lsyl fes_stepsCongB anr) anl))
 		(theorem F fes_wRetI ((M B Args R K Mem class))
 			#"ws_steps M B K (ws_boot M Args) (ws_ok R Mem) -> ws_isSet Mem -> fe_wRet M B Args R"
-			(fresh
-				'(Lcom12 @ eex @ Lcom12 @ exp @ Lsyl (eximi iex) @ Lsyl ws_stepsReach @ mpbird
-					(Lsyl fes_stepsCongO anr) anl)))
+			'(Lcom12 @ !! eex aux1 @ Lcom12 @ exp @ Lsyl (!! eximi aux2 iex) @ Lsyl ws_stepsReach @ mpbird
+				(Lsyl fes_stepsCongO anr) anl))
 		(theorem F fes_wTrap7 () #"fe_wTrap ws_xMod ws_n7 ws_xArgs"
 			'(fes_wTrapI (mpbir (ws_stepsCongS ws_xBoot) ws_xLowSteps) ws_xMemSet))
 		(theorem F fes_wRet8 () #"fe_wRet ws_xMod ws_n8 ws_xArgs ws_xSevenS"
@@ -1028,12 +1012,11 @@
 		(theorem F fes_conjCong ((M B Args A A2 class) (d set))
 			#"A = A2 -> (fe_res M A d /\ fe_wRet M B Args A <-> fe_res M A2 d /\ fe_wRet M B Args A2)"
 			(mm1-proof
-				(tac-bind (ws-cw '(wa (fe_res M A d) (fe_wRet M B Args A)) 'A) (lambda (%v18) (fresh %v18)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14) (ws-cw '(wa (fe_res M A d) (fe_wRet M B Args A)) 'A))))
 		(theorem F fes_exK ((bound k set) (M B Args K class) (d set))
 			#"ws_isSet K -> fe_res M K d /\ fe_wRet M B Args K -> E. k (fe_res M k d /\ fe_wRet M B Args k)"
-			(fresh
-				'(eex @ exp @ put @ exp @ mpbird
-					(Lsyl fes_conjCong @ mEqTrd (Lsyl sem_cvEq anl) (Lsyl anl anr)) (Lsyl anr anr))))
+			'(!! eex aux1 @ exp @ put @ exp @ mpbird
+				(Lsyl fes_conjCong @ mEqTrd (Lsyl sem_cvEq anl) (Lsyl anl anr)) (Lsyl anr anr)))
 		(theorem F fes_sevSet () #"ws_isSet ws_xSevenS"
 			(mm1-proof (ws-xset 'ws_xSevenS)))
 		# The trace states of budget 8 and of budget 7
@@ -1053,10 +1036,10 @@
 		(define (fes-hb n) (list 'fes_nlt (ws-xnk n) (ws-xlt 4 n)))
 		(theorem F fes_X8m ((c set))
 			#"c ec. fes_X8 <-> c ec. fes_s1 ws_n8 \/ c ec. fes_s2 ws_n8 \/ c ec. fes_s3 ws_n8 \/ c ec. fes_s4 ws_n8 \/ c ec. fes_s5 ws_n8 \/ c ec. fes_s6 ws_n8 \/ c ec. fes_s7 ws_n8 \/ c ec. fes_s8 ws_n8 \/ c ec. fes_s9 ws_n8 \/ c ec. fes_s10 ws_n8 \/ c ec. fes_s11 ws_n8 \/ c ec. fes_s12 ws_n8 \/ c ec. fes_s13 ws_n8 \/ c ec. fes_s14 ws_n8 \/ c ec. fes_s15 ws_n8 \/ c ec. fes_s16 ws_n8 \/ c ec. fes_s17 ws_n8 \/ c ec. fes_s18 ws_n8 \/ c ec. fes_s19 ws_n8 \/ c ec. fes_s20 ws_n8 \/ c ec. fes_s21 ws_n8 \/ c ec. fes_s22 ws_n8 \/ c ec. fes_s23 ws_n8 \/ c ec. fes_s24 ws_n8 \/ c ec. fes_s25 ws_n8"
-			(fresh (list 'clabE (fes-orcong 25))))
+			(list '!! 'clabE 'aux1 (fes-orcong 25)))
 		(theorem F fes_X7m ((c set))
 			#"c ec. fes_X7 <-> c ec. fes_s1 ws_n7 \/ c ec. fes_s2 ws_n7 \/ c ec. fes_s3 ws_n7 \/ c ec. fes_s4 ws_n7 \/ c ec. fes_s5 ws_n7 \/ c ec. fes_s6 ws_n7 \/ c ec. fes_s7 ws_n7 \/ c ec. fes_s8 ws_n7 \/ c ec. fes_s9 ws_n7 \/ c ec. fes_s10 ws_n7"
-			(fresh (list 'clabE (fes-orcong 10))))
+			(list '!! 'clabE 'aux1 (fes-orcong 10)))
 		# What the simulation needs of a reachable configuration `a` under budget 8, and under budget 7
 		(def F fes_g8 ((a set) (dummy b o set)) wff
 			#"~ yBad (ir_machine word_V fe_xProg) (ir_dom fe_xProg) a /\ A. b (yStep (ir_machine word_V fe_xProg) a b -> b ec. fes_X8) /\ A. o (yRun (ir_machine word_V fe_xProg) a o -> ~ fe_exit word_V c1 o /\ (fe_exit word_V cz o -> fe_res ws_xMod ws_xSevenS a))")
@@ -1064,23 +1047,23 @@
 			#"~ yBad (ir_machine word_V fe_xProg) (ir_dom fe_xProg) a /\ A. b (yStep (ir_machine word_V fe_xProg) a b -> b ec. fes_X7) /\ A. o (yRun (ir_machine word_V fe_xProg) a o -> ~ fe_exit word_V cz o)")
 		(theorem F fes_g8nx ((bound b set) (S class) (a set) (h #"b ec. S -> b ec. fes_X8"))
 			#"fes_nx S a -> fes_g8 a"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				'(iand (iand anl @ iald @ syl6 h fes_nxStep) @ iald @ exp @ iand (imp fes_nxNoExit)
 					(imp @ syl6 absurd fes_nxNoExit))))
 		(theorem F fes_g7nx ((bound b set) (S class) (a set) (h #"b ec. S -> b ec. fes_X7"))
 			#"fes_nx S a -> fes_g7 a"
-			(fresh '(iand (iand anl @ iald @ syl6 h fes_nxStep) @ iald fes_nxNoExit)))
+			(with-dummies (aux1 aux2 aux3) '(iand (iand anl @ iald @ syl6 h fes_nxStep) @ iald fes_nxNoExit)))
 		(theorem F fes_g8ex ((a set)) #"a ec. fes_s25 ws_n8 -> fes_g8 a"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				'(iand (iand (Lsyl anl fes_t25) @ iald @ Lsyl absurd @ Lsyl fes_exStep fes_t25) @ iald @ exp @
 					iand (Lsyl (Lcon2 fe_exitBits) @ mpbid (Lsyl eal @ Lsyl anr @ Lsyl fes_t25 anl) anr)
 					(Lsyl (Lsyl ax_1 fes_res25) anl))))
 		(theorem F fes_g7ex ((a set)) #"a ec. fes_s10 ws_n7 -> fes_g7 a"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				'(iand (iand (Lsyl anl fes_t10x) @ iald @ Lsyl absurd @ Lsyl fes_exStep fes_t10x) @ iald @
 					syl6 fe_exitBits @ bi1d @ Lsyl eal @ Lsyl anr fes_t10x)))
 		(theorem F fes_g8all ((a set)) #"a ec. fes_X8 -> fes_g8 a"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24)
 				(list 'sylbi 'fes_X8m
 					(fes-eoris
 						(append
@@ -1088,7 +1071,7 @@
 								(lambda (k) (list 'Lsyl (list 'fes_g8nx (fes-in8 (+ k 1))) (fes-tk k (fes-hb 8))))
 								(fes-range 1 24)) '(fes_g8ex))))))
 		(theorem F fes_g7all ((a set)) #"a ec. fes_X7 -> fes_g7 a"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
 				(list 'sylbi 'fes_X7m
 					(fes-eoris
 						(append
@@ -1097,28 +1080,26 @@
 								(fes-range 1 9)) '(fes_g7ex))))))
 		(theorem F fes_start ((bound d set) (S class) (c set))
 			#"c ec. S -> E. d (yReach (ir_machine word_V fe_xProg) c d /\ d ec. S)"
-			(fresh
-				'(put @ exp @ iand (mpbid (Lsyl reachCongR @ Lsyl eqcom anl) (La1i reachRefl))
-					(mpbird (Lsyl clCong anl) anr))))
+			'(put @ exp @ iand (mpbid (Lsyl reachCongR @ Lsyl eqcom anl) (La1i reachRefl))
+				(mpbird (Lsyl clCong anl) anr)))
 		(theorem F fes_adv ((bound d e set) (S T class) (c set) (h #"d ec. S -> fes_nx T d"))
 			#"E. d (yReach (ir_machine word_V fe_xProg) c d /\ d ec. S) -> E. e (yReach (ir_machine word_V fe_xProg) c e /\ e ec. T)"
-			(fresh
-				'(eex @ Lmpd (Lsyl fes_nxEx @ Lsyl h anr) @ eximd @ exp @ iand
-					(sylc fe_reachStep (Lsyl anl anl) (Lsyl anl anr)) (Lsyl anr anr))))
+			'(eex @ Lmpd (Lsyl fes_nxEx @ Lsyl h anr) @ eximd @ exp @ iand
+				(sylc fe_reachStep (Lsyl anl anl) (Lsyl anl anr)) (Lsyl anr anr)))
 		(theorem F fes_fin8 ((bound d o set) (c set))
 			#"E. d (yReach (ir_machine word_V fe_xProg) c d /\ d ec. fes_s25 ws_n8) -> E. d E. o (yReach (ir_machine word_V fe_xProg) c d /\ yRun (ir_machine word_V fe_xProg) d o /\ (fe_exit word_V c1 o \/ fe_exit word_V cz o))"
-			(fresh
+			(with-dummies (aux1)
 				'(eximi @ Lmpd (Lsyl fes_badRun @ Lsyl anl @ Lsyl fes_t25 anr) @ eximd @ exp @ iand
 					(iand (Lsyl anl anl) anr) @ Lsyl orr @ mpbid
 					(Lsyl eal @ Lsyl anr @ Lsyl fes_t25 @ Lsyl anr anl) anr)))
 		(theorem F fes_fin7 ((bound d o set) (c set))
 			#"E. d (yReach (ir_machine word_V fe_xProg) c d /\ d ec. fes_s10 ws_n7) -> E. d E. o (yReach (ir_machine word_V fe_xProg) c d /\ yRun (ir_machine word_V fe_xProg) d o /\ (fe_exit word_V c1 o \/ fe_exit word_V cz o))"
-			(fresh
+			(with-dummies (aux1)
 				'(eximi @ Lmpd (Lsyl fes_badRun @ Lsyl anl @ Lsyl fes_t10x anr) @ eximd @ exp @ iand
 					(iand (Lsyl anl anl) anr) @ Lsyl orl @ mpbid
 					(Lsyl eal @ Lsyl anr @ Lsyl fes_t10x @ Lsyl anr anl) anr)))
 		(theorem F fes_exitCongO ((V X class) (o o2 set)) #"o =s o2 -> (fe_exit V X o <-> fe_exit V X o2)"
-			(fresh '(exeqd @ aneqd biidd @ exeqd @ aneqd biidd @ exeqd @ aneqd biidd opCongP)))
+			'(!! exeqd aux1 @ aneqd biidd @ !! exeqd aux2 @ aneqd biidd @ !! exeqd aux3 @ aneqd biidd opCongP))
 		(theorem F fes_spec8 ((bound o set) (a o2 set))
 			#"A. o (yRun (ir_machine word_V fe_xProg) a o -> ~ fe_exit word_V c1 o /\ (fe_exit word_V cz o -> fe_res ws_xMod ws_xSevenS a)) -> yRun (ir_machine word_V fe_xProg) a o2 -> ~ fe_exit word_V c1 o2 /\ (fe_exit word_V cz o2 -> fe_res ws_xMod ws_xSevenS a)"
 			'(get @ bi1d @ imeqd runCongO @ aneqd (noteqd fes_exitCongO) (imeqd fes_exitCongO biidd)))
@@ -1139,17 +1120,17 @@
 				(lambda (acc k) (list 'Lsyl (list 'fes_adv (fes-tk k (fes-hb (if (= n 25) 8 7)))) acc))))
 		(theorem F pub fe_xOut8 ((c w d o set))
 			#"fe_world word_V fe_xProg ws_n8 w -> fe_entry ws_xMod ws_xArgs c w -> yReach (ir_machine word_V fe_xProg) c d -> yRun (ir_machine word_V fe_xProg) d o -> ~ fe_exit word_V c1 o /\ (fe_exit word_V cz o -> fe_res ws_xMod ws_xSevenS d)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(list 'syl6 '(imim2i (Lsyl (Lsyl fes_spec8 anr) fes_g8all))
 					(list 'syl6 (list 'reachInd fes-h8) (list 'syl6 (fes-in8 1) 'fes_entry)))))
 		(theorem F pub fe_xOut7 ((c w d o set))
 			#"fe_world word_V fe_xProg ws_n7 w -> fe_entry ws_xMod ws_xArgs c w -> yReach (ir_machine word_V fe_xProg) c d -> yRun (ir_machine word_V fe_xProg) d o -> ~ fe_exit word_V cz o"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(list 'syl6 '(imim2i (Lsyl (Lsyl fes_spec7 anr) fes_g7all))
 					(list 'syl6 (list 'reachInd fes-h7) (list 'syl6 (fes-in7 1) 'fes_entry)))))
 		(theorem F pub fe_xSim8 ((c w set))
 			#"fe_world word_V fe_xProg ws_n8 w -> fe_entry ws_xMod ws_xArgs c w -> fe_sim word_V ws_xMod fe_xProg ws_n8 ws_xArgs c"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36 aux37)
 				(let*
 					((R
 							(list 'Lsyl (list 'reachInd fes-h8)
@@ -1162,7 +1143,7 @@
 								(list 'iald (list 'syl6 '(imim2i fes_o8) (list 'syl6 '(Lsyl (Lsyl eal anr) fes_g8all) R)))))))))
 		(theorem F pub fe_xSim7 ((c w set))
 			#"fe_world word_V fe_xProg ws_n7 w -> fe_entry ws_xMod ws_xArgs c w -> fe_sim word_V ws_xMod fe_xProg ws_n7 ws_xArgs c"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22)
 				(let*
 					((R
 							(list 'Lsyl (list 'reachInd fes-h7)

@@ -41,9 +41,8 @@
 		(theorem F ce_num11 ((hL #"sumLaws word_V")) #"wLawNum word_V c1 c1"
 			(law 15))
 		(theorem F ce_one ((x y set)) #"wNum word_V c1 c1 x -> wNum word_V c1 c1 y -> x =s y"
-			(fresh
-				'(exp @ sylib mSetEq @ sylc ir_eqtr (Lsyl (bi1i (word_tcBit word_tag1Nat word_bound1w1)) anl)
-					(Lsyl ir_eqcom @ Lsyl (bi1i (word_tcBit word_tag1Nat word_bound1w1)) anr))))
+			'(exp @ sylib mSetEq @ sylc ir_eqtr (Lsyl (bi1i (word_tcBit word_tag1Nat word_bound1w1)) anl)
+				(Lsyl ir_eqcom @ Lsyl (bi1i (word_tcBit word_tag1Nat word_bound1w1)) anr)))
 		# The exit code is the 1-bit word 1, whichever representative of it is named
 		(theorem F ce_exitOne ((bound v set) (o c set))
 			#"wNum word_V c1 c1 c -> (yExit word_V o c <-> E. v (wNum word_V c1 c1 v /\ yExit word_V o v))"
@@ -75,10 +74,9 @@
 							anr) (Lsyl anl anl)) (Lsyl anr anl))))
 		(theorem F ce_trunc ((bound k set) (xv tv set))
 			#"xv = Tb1 u80 -> (E. k (wNum word_V c64 cz k /\ wByte word_V c64 xv k tv) <-> tv = Tb1 mz)"
-			(fresh
-				`(den_use ,(fS 12) @ exp @ den_use ir_catL2S @ exp @ bitr3d
-					(Lsyl anr @ sylc ir_semTrunc8 (Lsyl anr anl) anr)
-					(Lmpd (Lsyl anl anl) @ sylc word_trunc257 (Lsyl anr anl) anr))))
+			`(!! den_use aux2 ,(fS 12) @ exp @ !! den_use aux3 (! ir_catL2S _ aux1) @ exp @ bitr3d
+				(Lsyl anr @ sylc ir_semTrunc8 (Lsyl anr anl) anr)
+				(Lmpd (Lsyl anl anl) @ sylc word_trunc257 (Lsyl anr anl) anr)))
 		(theorem F ce_L1 ((bound v cv yv tv k set) (o xv set))
 			#"xv = Tb1 u80 -> (yRes o (wW word_V c64 xv) tv (E. k (wNum word_V c64 cz k /\ wByte word_V c64 xv k tv) /\ wW word_V c8 tv) (yRes o (wW word_V c8 tv) yv (wZext word_V c8 c64 tv yv /\ wW word_V c64 yv) (yRes o (wW word_V c64 yv /\ wW word_V c64 xv) cv ((wLt word_V c64 yv xv /\ wNum word_V c1 c1 cv \/ ~ wLt word_V c64 yv xv /\ wNum word_V c1 cz cv) /\ wW word_V c1 cv) (yExit word_V o cv))) <-> E. v (wNum word_V c1 c1 v /\ yExit word_V o v))"
 			'(ce_res ce_w64lit
@@ -88,11 +86,10 @@
 		# In the word model the body exits with the 1-bit word 1, and with nothing else
 		(theorem F ce_L0 ((bound v set) (o set))
 			#"cmp_out word_V o <-> E. v (wNum word_V c1 c1 v /\ yExit word_V o v)"
-			(fresh
-				'(ax_mp tru @ ce_res Lid
-					(La1i @ eximi
-						(Lsyl (iand (sylibr word_Num64 @ iand (ce_below ce_nat257 word_tc257) Lid) ce_w64lit)
-							anr) ce_nat257) (Lsyl ce_L1 @ Lsyl anr @ Lsyl (bi1i word_Num64) @ Lsyl anl anr))))
+			'(ax_mp tru @ ce_res Lid
+				(La1i @ eximi
+					(Lsyl (iand (sylibr word_Num64 @ iand (ce_below ce_nat257 word_tc257) Lid) ce_w64lit)
+						anr) ce_nat257) (Lsyl (! ce_L1 _ aux1 aux2 aux3 aux4 _ aux5) @ Lsyl anr @ Lsyl (bi1i word_Num64) @ Lsyl anl anr)))
 		# Every typed entry of the executed comparison example runs to exactly one outcome: exit with the 1-bit word 1
 		(theorem F pub word_cmpExit ((bound v set) (a c o set))
 			#"c ec. ir_ent word_V (cmp_prog a) -> (yRun (ir_machine word_V (cmp_prog a)) c o <-> E. v (wNum word_V c1 c1 v /\ yExit word_V o v))"
@@ -103,7 +100,7 @@
 		# The executed comparison example is safe on its typed entries: no UB and no stuck configuration is reachable
 		(theorem F pub word_cmpSafe ((a set))
 			#"ySafe (ir_machine word_V (cmp_prog a)) (ir_dom (cmp_prog a)) (ir_ent word_V (cmp_prog a))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 				'(yBlockRule @ !! ax_gen c @ iand
 					(iand
 						(Lsyl (eximi @ eximi @ anim2 @ Lsyl (bi2i ir_domMem) (eximi @ eximi anl))
@@ -111,9 +108,8 @@
 					(iald @ sylbid word_cmpExit @ La1i @ eex @ Lmpd anr @ Lsyl wpExit @ Lsyl orl anl))))
 		# Non-vacuity: the comparison example admits a typed entry
 		(theorem F pub word_cmpNonvac ((bound c set) (a set)) #"E. c c ec. ir_ent word_V (cmp_prog a)"
-			(fresh
-				'(ax_mp emptySet @ !! eex r @ Lmpd (La1i @ !! orderedPairExists e) @ Lcom12 @ !! eex e @
-					Lcom12 @ exp @ Lmpd (La1i @ !! orderedPairExists c) @ !! eximd c @ exp @ sylibr cd_entIff
-					@ !! put v @ exp @ Lsyl (!! iex e) @ iand (mpbird (Lsyl opCongA anl) (Lsyl anr anr)) @
-					iand anl @ !! put x @ exp @ Lsyl (!! iex r) @ iand (Lsyl anl @ Lsyl anl @ Lsyl anr anr)
-					(mpbird (Lsyl opCongA anl) (Lsyl anr @ Lsyl anl @ Lsyl anr anr)))))))
+			'(ax_mp emptySet @ !! eex r @ Lmpd (La1i @ ! orderedPairExists aux1 _ e) @ Lcom12 @ !! eex e @
+				Lcom12 @ exp @ Lmpd (La1i @ !! orderedPairExists c) @ !! eximd c @ exp @ sylibr cd_entIff
+				@ !! put v @ exp @ Lsyl (!! iex e) @ iand (mpbird (Lsyl opCongA anl) (Lsyl anr anr)) @
+				iand anl @ !! put x @ exp @ Lsyl (!! iex r) @ iand (Lsyl anl @ Lsyl anl @ Lsyl anr anr)
+				(mpbird (Lsyl opCongA anl) (Lsyl anr @ Lsyl anl @ Lsyl anr anr))))))

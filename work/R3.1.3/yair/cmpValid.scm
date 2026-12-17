@@ -12,7 +12,7 @@
 		(import-unit F R3.1.3/stage/R2.3.2b/yair/sumValid:F)
 		(import-unit F R3.1.3/yair/cmpProg:F)
 		(theorem F cv_litSet () #"ir_isSet cmp_lit"
-			(fresh '(eximi anr (gd1 tu80))))
+			'(!! eximi aux1 anr (gd1 tu80)))
 		(theorem F cv_body ((a set) (hl #"ir_isSet cmp_lit")) #"sv_gc (cmp_prog a) cmp_body cz"
 			(mm1-proof
 				(sv-by

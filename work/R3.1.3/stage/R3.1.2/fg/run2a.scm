@@ -38,28 +38,27 @@
 			((G wff) (A B C class) (a b x set) (ha #"G -> a = A") (hb #"G -> b = B") (wa #"G -> ws_w64 A")
 				(wb #"G -> ws_w64 B") (wc #"G -> ws_w64 C") (e #"G -> paRem (pAdd C B) word_mod64 A"))
 			#"G -> (word_subAt word_mod64 a b x <-> x = C)"
-			(fresh
-				(begin
-					(define ec
-						'(mpbird
-							(Lsyl word_remCongT
-								(mEqTrd (Lsyl Taddeq1 hb) (Daddcom (Lsyl anl wb) (Lsyl anl wc))))
-							(mpbird (Lsyl word_remCongR ha) e))) (define nm '(La1i word_mod64Nat))
-					(define nb '(word_belowNat (Lsyl an3l anr))) (define nx '(word_belowNat (Lsyl anllr anr)))
-					(define na '(word_belowNat (Lsyl anlr anr))) (define nc '(anwl (Lsyl anl wc)))
-					(define nbc (list 'sylc 'pAddNat nb nc)) (define nbx (list 'sylc 'pAddNat nb nx))
-					(define meq
-						(list 'word_modTr nm nbc na nbx
-							(list 'word_modSym (list 'word_modRem nm nbc (list 'anwl ec)))
-							(list 'word_modRem nm nbx '(Lsyl anr anr))))
-					(list 'ibida
-						(list '!! 'word_modElim 'k 'l meq
-							(list 'opsSym
-								(list 'word_canonW nm (list 'anwl nc) (list 'anwl nx) '(Lsyl indNatCv (Lsyl anll anr)) '(Lsyl indNatCv (Lsyl anlr anr)) '(anwl (anwl (Lsyl anr wc))) '(anwl (Lsyl anr (Lsyl anllr anr))) (list 'fer_cancel nm (list 'anwl nb) (list 'anwl nc) (list 'anwl nx) '(Lsyl indNatCv (Lsyl anll anr)) '(Lsyl indNatCv (Lsyl anlr anr)) 'anrr))))
-						(list 'iand
-							'(iand (iand (anwl (fer_below hb wb)) (fer_below anr (anwl wc)))
-								(anwl (fer_below ha wa)))
-							(list 'mpbird '(Lsyl word_remCongT (Lsyl Taddeq2 anr)) (list 'anwl ec)))))))
+			(begin
+				(define ec
+					'(mpbird
+						(Lsyl word_remCongT
+							(mEqTrd (Lsyl Taddeq1 hb) (Daddcom (Lsyl anl wb) (Lsyl anl wc))))
+						(mpbird (Lsyl word_remCongR ha) e))) (define nm '(La1i word_mod64Nat))
+				(define nb '(word_belowNat (Lsyl an3l anr))) (define nx '(word_belowNat (Lsyl anllr anr)))
+				(define na '(word_belowNat (Lsyl anlr anr))) (define nc '(anwl (Lsyl anl wc)))
+				(define nbc (list 'sylc 'pAddNat nb nc)) (define nbx (list 'sylc 'pAddNat nb nx))
+				(define meq
+					(list 'word_modTr nm nbc na nbx
+						(list 'word_modSym (list 'word_modRem nm nbc (list 'anwl ec)))
+						(list 'word_modRem nm nbx '(Lsyl anr anr))))
+				(list 'ibida
+					(list '!! 'word_modElim 'k 'l meq
+						(list 'opsSym
+							(list 'word_canonW nm (list 'anwl nc) (list 'anwl nx) '(Lsyl indNatCv (Lsyl anll anr)) '(Lsyl indNatCv (Lsyl anlr anr)) '(anwl (anwl (Lsyl anr wc))) '(anwl (Lsyl anr (Lsyl anllr anr))) (list 'fer_cancel nm (list 'anwl nb) (list 'anwl nc) (list 'anwl nx) '(Lsyl indNatCv (Lsyl anll anr)) '(Lsyl indNatCv (Lsyl anlr anr)) 'anrr))))
+					(list 'iand
+						'(iand (iand (anwl (fer_below hb wb)) (fer_below anr (anwl wc)))
+							(anwl (fer_below ha wa)))
+						(list 'mpbird '(Lsyl word_remCongT (Lsyl Taddeq2 anr)) (list 'anwl ec))))))
 		(theorem F fgr_add64 ((A B C class) (a b x set))
 			#"a = A -> b = B -> ws_w64 A -> ws_w64 B -> paRem (pAdd A B) word_mod64 C -> ws_w64 C -> (wAdd word_V c64 a b x <-> x = C)"
 			'(exp @ exp @ exp @ exp @ exp @ bitrd (La1i word_Add64) (fgr_addD an5l an4lr an3lr anllr anlr anr)))
@@ -68,7 +67,7 @@
 			'(exp @ exp @ exp @ exp @ exp @ bitrd (La1i word_Sub64) (fgr_subD an5l an4lr an3lr anllr anlr anr)))
 		(theorem F fgr_opAdd ((P A B C class) (w set))
 			#"ws_w64 A -> ws_w64 B -> paRem (pAdd A B) word_mod64 C -> ws_w64 C -> fer_op word_V P ir_fAdd64 (ir_l3 B A w) C"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				(begin (define sem (list 'Lmpd fer-q2 (list 'Lsyl 'ir_semAdd64 fer-feq)))
 					`(exp
 						(exp
@@ -76,7 +75,7 @@
 								(fer_opId (exp (exp (!! ir_use a (Lsyl fer_w64Set (Lsyl an3l anll)) (!! ir_use b (Lsyl fer_w64Set (Lsyl anllr (Lsyl anll anl))) (iand (mpbird (Lsyl anl ,sem) (iand (mpbird (Lsyl fer_w64W anlr) ,(fer-g 'an3l)) (mpbird (Lsyl fer_w64W anr) ,(fer-g 'anllr)))) (bitrd (aneqd (Lsyl anr ,sem) (Lsyl ir_gateAdd64 ,fer-feq)) (bitrd (aneq1d (Lmpd ,(fer-g 'anr) (Lmpd ,(fer-g 'anlr) (Lmpd ,(fer-g 'anllr) (Lmpd ,(fer-g 'an3l) (Lmpd anr (Lsyl fgr_add64 anlr))))))) (Lsyl bian2a (exp (mpbird (Lsyl fer_w64W anr) (Lsyl ,(fer-g 'anr) anl))))))))))))))))))
 		(theorem F fgr_opSub ((P A B C class) (w set))
 			#"ws_w64 A -> ws_w64 B -> ws_w64 C -> paRem (pAdd C B) word_mod64 A -> fer_op word_V P ir_fSub64 (ir_l3 B A w) C"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				(begin (define sem (list 'Lmpd fer-q2 (list 'Lsyl 'ir_semSub64 fer-feq)))
 					`(exp
 						(exp

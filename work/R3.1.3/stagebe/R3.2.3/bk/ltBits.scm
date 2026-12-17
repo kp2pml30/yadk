@@ -13,7 +13,7 @@
 		(import-unit F R3.1.3/stagebe/R3.2.3/bk/ltPred:F)
 		(import-unit F R3.1.3/stagebe/R3.2.3/x/xsLib:F)
 		(theorem F bkU_pw63 () #"a64_pow2 bk_sh63 = bk_half64"
-			(mm1-proof (begin (mm1-set-timeout 60000) (fresh (list 'xs_pwV 'tu8000000000000000 (xs-pw 63))))))
+			(mm1-proof (begin (mm1-set-timeout 60000) (refine (list 'xs_pwV 'tu8000000000000000 (xs-pw 63))))))
 		(theorem F bkU_topW ((G wff) (H X B class) (top #"G -> bk_topBit H X B")) #"G -> x_word B"
 			`(Lmpd top @ eord (exp @ mpbird (Lsyl hWordCong anrl) (La1i (iani pZeroNat word_m64Positive)))
 				(exp @ mpbird (Lsyl hWordCong anrl) (La1i (iani tu1 ,(bkM-lt 1 18446744073709551616))))))
@@ -71,4 +71,4 @@
 								(lambda (up nc nu nv lu lv x y) (mm1-lazy (tac-bind (mm1-call up nh) (lambda (%v6) (tac-bind (mm1-call up nd) (lambda (%v7) (tac-bind (mm1-call up '(Lsyl anlr d)) (lambda (%v8) (tac-bind (mm1-call up sum) (lambda (%v9) (tac-bind (mm1-call up dq) (lambda (%v10) (tac-return (list 'bkU_same nc nu nv %v6 %v7 '(La1i word_mod64Nat) '(La1i bkU_half) lu lv %v8 x y %v9 %v10))))))))))))))))
 						(letrec ((up2 (lambda (p) (list 'anwll p))))
 							(letrec ((up4 (lambda (p) (list 'anwll (list 'anwll p)))))
-								(letrec ((low (lambda (n) (list 'opsSym (list 'Dadd01 (up2 n)))))) (letrec ((small (lambda (n k e w) (list 'bkU_cancelL (up4 nh) k (up4 nh) (list 'mpbird (list 'Lsyl 'word_ltCongL e) (up4 (list 'Lsyl 'anr w))))))) (let ((k '(Lsyl indNatCv (Lsyl anrl anl)))) (let ((j '(Lsyl indNatCv anrl))) (tac-bind (tac-bind (arm up4 (up4 nh) k j (small nx k '(Lsyl anrr anl) 'wx) (small ny j 'anrr 'wy) '(opsSym (Lsyl anrr anl)) '(opsSym anrr)) (lambda (%u11) (tac-bind (arm up2 '(La1i pZeroNat) (up2 nx) (up2 ny) 'anr '(mpbid (Lsyl anr anl) anr) (low nx) (low ny)) (lambda (%u12) (tac-return `(exp (Lmpd (sylc word_compare (anwl ,nx) (anwl ,nh)) (eord (exp (!! opsUse k anr (!! opsUse j (bkM_nlt (anwl (anwll ,ny)) (anwl (anwll ,nh)) (mtd (anwl (bkU_leNot (anwll ,nx) anr)) (Lsyl bi2 (Lsyl anr anll)))) ,%u11))) (exp ,%u12))))))))) (lambda (%v13) (fresh %v13)))))))))))))))
+								(letrec ((low (lambda (n) (list 'opsSym (list 'Dadd01 (up2 n)))))) (letrec ((small (lambda (n k e w) (list 'bkU_cancelL (up4 nh) k (up4 nh) (list 'mpbird (list 'Lsyl 'word_ltCongL e) (up4 (list 'Lsyl 'anr w))))))) (let ((k '(Lsyl indNatCv (Lsyl anrl anl)))) (let ((j '(Lsyl indNatCv anrl))) (tac-bind (tac-bind (arm up4 (up4 nh) k j (small nx k '(Lsyl anrr anl) 'wx) (small ny j 'anrr 'wy) '(opsSym (Lsyl anrr anl)) '(opsSym anrr)) (lambda (%u11) (tac-bind (arm up2 '(La1i pZeroNat) (up2 nx) (up2 ny) 'anr '(mpbid (Lsyl anr anl) anr) (low nx) (low ny)) (lambda (%u12) (tac-return `(exp (Lmpd (sylc word_compare (anwl ,nx) (anwl ,nh)) (eord (exp (!! opsUse k anr (!! opsUse j (bkM_nlt (anwl (anwll ,ny)) (anwl (anwll ,nh)) (mtd (anwl (bkU_leNot (anwll ,nx) anr)) (Lsyl bi2 (Lsyl anr anll)))) ,%u11))) (exp ,%u12))))))))) (lambda (%v13) (refine %v13)))))))))))))))

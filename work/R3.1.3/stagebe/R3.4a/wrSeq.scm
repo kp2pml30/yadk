@@ -21,7 +21,7 @@
 								(list 'Lmpd 'anr (list 'eord (list 'exp (list 'bkS_Tsyl3 'ordTrans (list 'Lsyl ny 'anl) (list 'Lsyl 'ordLtSuccSelf (list 'Lsyl ny 'anl)) 'anr)) (list 'exp (list 'mpbid '(Lsyl ordLtCongR anr) (list 'Lsyl 'ordLtSuccSelf (list 'Lsyl ny 'anl))))))))
 						(let ((IH (list 'Lmpd (list 'orld YLT) 'anlr)))
 							(tac-bind (mm1-call sy YLT Gp)
-								(lambda (SY) (let* ((BODY (list 'mpbird (list 'Lsyl 'wrW_seqCongM (list succ ny SY)) (list 'mpbid (list 'Lsyl 'xSqCong (list 'opsSym (list 'DmulS2 (list 'La1i nw) ny))) (list 'sylc 'bytes_catSeq IH SY)))) (BASE (list 'La1i (list 'La1i (list 'mpbir (list 'wrW_seqCongM zero) (list 'mpbir (list 'xSqCong (list 'Tmul0 nw)) 'bytes_emptySeq)))))) (fresh (list 'Lmpd '(orrd (La1i mEqId)) (list 'Lmpd 'n (list '!! 'interpIndD 'x9 'y9 CONG CONG CONG CONG BASE (list 'exp (list 'exp BODY))))))))))))))
+								(lambda (SY) (let* ((BODY (list 'mpbird (list 'Lsyl 'wrW_seqCongM (list succ ny SY)) (list 'mpbid (list 'Lsyl 'xSqCong (list 'opsSym (list 'DmulS2 (list 'La1i nw) ny))) (list 'sylc 'bytes_catSeq IH SY)))) (BASE (list 'La1i (list 'La1i (list 'mpbir (list 'wrW_seqCongM zero) (list 'mpbir (list 'xSqCong (list 'Tmul0 nw)) 'bytes_emptySeq)))))) (refine (list 'Lmpd '(orrd (La1i mEqId)) (list 'Lmpd 'n (list '!! 'interpIndD 'x9 'y9 CONG CONG CONG CONG BASE (list 'exp (list 'exp BODY))))))))))))))
 		# Entries `0 .. N - 1` of `E` are 10-octet slots; of `V` words, and their 8 octets
 		(def F r34w_slotsOk ((E N class) (dummy y set)) wff
 			#"A. y (word_below N y -> bytes_seq (x_at E y) bk_ten)")
@@ -45,7 +45,7 @@
 		# The code is `10 T + 8 C` octets once every slot is 10 octets and every data cell value a word
 		(theorem F r34w_codeSeq ((L D class))
 			#"r34w_slotsOk (bk_E L D) (bk_total L) -> r34w_cellsW (bk_DV L D) (bk_ncells D) -> bytes_seq (bk_code L D) (pAdd (pMul bk_ten (bk_total L)) (pMul u8 (bk_ncells D)))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				'(exp @ mpbird (La1i (wrW_seqCongM xg_code)) @ sylc bytes_catSeq
 					(r34w_preSeq anl (La1i bkL_totalNat))
 					(r34w_dpreSeq

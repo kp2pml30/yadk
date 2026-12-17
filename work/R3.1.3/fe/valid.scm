@@ -14,21 +14,19 @@
 		# Signatures of `addr` and `table` with class arguments
 		(theorem F fev_tyAddr ((bound b set) (P R S class) (f q r set))
 			#"ir_isSet R -> ir_isSet S -> f = ir_fAddr R S -> (ir_opTy P f q r <-> q = cz /\ r = ir_tCode S /\ E. b ir_block R S b e. P)"
-			(fresh
-				'(exp @ exp @ !! opsUse a anll @ bitrd
-					(sylc ir_tyAddr (Lsyl anlr anl)
-						(sylc ir_eqtr (Lsyl anr anl)
-							(sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq (Lsyl ir_eqcom anr) (La1i mEqId)))))
-					(aneq2d @ !! exeqd b @ Lsyl ir_catElCong (sylc ir_pairEq anr (La1i mEqId))))))
+			'(exp @ exp @ !! opsUse a anll @ bitrd
+				(sylc ir_tyAddr (Lsyl anlr anl)
+					(sylc ir_eqtr (Lsyl anr anl)
+						(sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq (Lsyl ir_eqcom anr) (La1i mEqId)))))
+				(aneq2d @ !! exeqd b @ Lsyl ir_catElCong (sylc ir_pairEq anr (La1i mEqId)))))
 		(theorem F fev_tyTable ((P H E class) (f q r set))
 			#"ir_isSet H -> ir_isSet E -> f = ir_fTable H E -> (ir_opTy P f q r <-> q = cz /\ r = ir_tTable ir_w64 E)"
-			(fresh
-				'(exp @ exp @ !! opsUse a anll @ sylc ir_tyTable (Lsyl anlr anl)
-					(sylc ir_eqtr (Lsyl anr anl)
-						(sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq (Lsyl ir_eqcom anr) (La1i mEqId)))))))
+			'(exp @ exp @ !! opsUse a anll @ sylc ir_tyTable (Lsyl anlr anl)
+				(sylc ir_eqtr (Lsyl anr anl)
+					(sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq (Lsyl ir_eqcom anr) (La1i mEqId))))))
 		# Setness
 		(theorem F fev_isEq ((A B class)) #"A = B -> ir_isSet A -> ir_isSet B"
-			(fresh '(exp @ Lmpd anr @ !! eximd a @ exp @ sylc ir_eqtr anr (Lsyl anl anl))))
+			'(exp @ Lmpd anr @ !! eximd a @ exp @ sylc ir_eqtr anr (Lsyl anl anl)))
 		(theorem F fev_ifSd
 			((G p wff) (A B class) (h1 #"G -> p -> ir_isSet A") (h2 #"G -> ~ p -> ir_isSet B"))
 			#"G -> ir_isSet (ws_if p A B)"
@@ -38,20 +36,19 @@
 			#"ir_isSet (ws_if p A B)"
 			'(ax_mp ir_czIsSet @ fev_ifSd (La1i @ La1i hA) (La1i @ La1i hB)))
 		(theorem F fev_mzS () #"ir_isSet mz"
-			(fresh 'ir_czIsSet))
+			'ir_czIsSet)
 		(theorem F fev_setS ((A class)) #"ir_isSet (fe_set A)"
-			(fresh '(ax_mp ir_czIsSet @ fev_ifSd (La1i Lid) (La1i @ La1i fev_mzS))))
+			'(ax_mp ir_czIsSet @ fev_ifSd (La1i Lid) (La1i @ La1i fev_mzS)))
 		(theorem F fev_c2S () #"ir_isSet c2"
-			(fresh '(ws_natSet @ pSuccNat word_tag1Nat)))
+			'(ws_natSet @ pSuccNat word_tag1Nat))
 		(theorem F fev_u32S () #"ir_isSet u100000000"
-			(fresh '(ws_natSet tu100000000)))
+			'(ws_natSet tu100000000))
 		(theorem F fev_litS ((A class)) #"ir_isSet (fe_lit A)"
-			(fresh '(ax_mp ir_czIsSet @ fev_ifSd (La1i (Lsyl ws_natSet anl)) (La1i @ La1i fev_mzS))))
+			'(ax_mp ir_czIsSet @ fev_ifSd (La1i (Lsyl ws_natSet anl)) (La1i @ La1i fev_mzS)))
 		(theorem F fev_tyMem ((P H class) (f q r set))
 			#"ir_isSet H -> f = ir_fMem H -> (ir_opTy P f q r <-> q = cz /\ r = ir_tMem ir_w64)"
-			(fresh
-				'(exp @ !! opsUse a anl @ Lsyl ir_tyMem
-					(sylc ir_eqtr (Lsyl anr anl) (sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr))))))
+			'(exp @ !! opsUse a anl @ Lsyl ir_tyMem
+				(sylc ir_eqtr (Lsyl anr anl) (sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr)))))
 		# `sv-solve` with the leaves of the templates: handles, tags, numerals, `fe_set` and conditionals
 		(define (fev-solve t)
 			(mm1-lazy
@@ -224,9 +221,9 @@
 					(list 'ax_mp '(ws_natSet pZeroNat) (list 'ax_mp (list 'ws_natSet (fev-nat n)) 'ws_prSet))
 					'ws_prSet)))
 		(theorem F fev_cInvS () #"ir_isSet fe_cInvoke"
-			(fresh (fev-code 16)))
+			(fev-code 16))
 		(theorem F fev_cRetS () #"ir_isSet fe_cRet"
-			(fresh (fev-code 17)))
+			(fev-code 17))
 		# Templates pass the type machine in every program holding the blocks they take the address of
 		(theorem F fev_gTrap ((P class)) #"sv_gc P fe_tTrap fe_S0"
 			(mm1-proof (fev-tmpl)))
@@ -322,17 +319,17 @@
 			(mm1-proof (fev-tmpl)))
 		# The type machine depends on the program only through membership
 		(theorem F fev_runP ((A B class) (c o set)) #"A = B -> (yRun A c o <-> yRun B c o)"
-			(fresh '(!! exeqd t @ aneq2d bCEval)))
+			'(!! exeqd t @ aneq2d bCEval))
 		(theorem F fev_stepP ((A B class) (c d set)) #"A = B -> (yStep A c d <-> yStep B c d)"
-			(fresh '(!! exeqd o @ aneq1d fev_runP)))
+			'(!! exeqd o @ aneq1d fev_runP))
 		(theorem F fev_closedP ((A B class) (T X set)) #"A = B -> (yClosedIn A T X <-> yClosedIn B T X)"
-			(fresh '(!! aleqd a @ imeq2d @ !! aleqd b @ imeq2d @ imeq1d fev_stepP)))
+			'(!! aleqd a @ imeq2d @ !! aleqd b @ imeq2d @ imeq1d fev_stepP))
 		(theorem F fev_reachP ((A B class) (c d set)) #"A = B -> (yReach A c d <-> yReach B c d)"
-			(fresh '(!! exeqd T @ aneq2d @ !! aleqd X @ imeq2d @ imeq1d fev_closedP)))
+			'(!! exeqd T @ aneq2d @ !! aleqd X @ imeq2d @ imeq1d fev_closedP))
 		(theorem F fev_elP ((A P Q class)) #"P = Q -> (A e. P <-> A e. Q)"
-			(fresh '(!! exeqd x @ aneq2d bCEval)))
+			'(!! exeqd x @ aneq2d bCEval))
 		(theorem F fev_opTyP ((P Q class) (f q r set)) #"P = Q -> (ir_opTy P f q r <-> ir_opTy Q f q r)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(oreqd
 					(oreqd
 						(oreqd
@@ -340,29 +337,28 @@
 								(oreqd (oreqd biidd @ !! exeqd v @ !! exeqd s @ aneq2d @ !! exeqd b fev_elP) biidd)
 								biidd) biidd) biidd) biidd)))
 		(theorem F fev_tstepP ((P Q class) (s d set)) #"P = Q -> (ir_tstep P s d <-> ir_tstep Q s d)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 				'(!! exeqd p @ !! exeqd b @ !! exeqd g @ !! exeqd q @ aneq2d @ oreqd
 					(oreqd
 						(oreqd biidd
 							(aneq2d @ !! exeqd f @ !! exeqd k @ aneq2d @ !! exeqd r @ aneq1d fev_opTyP)) biidd)
 					biidd)))
 		(theorem F fev_tWP ((P Q class)) #"P = Q -> ir_tW P = ir_tW Q"
-			(fresh '(mAbsCond @ !! aleqd c @ !! aleqd o @ imeq2d @ !! exeqd d @ aneq2d fev_tstepP)))
+			'(!! mAbsCond aux1 @ !! aleqd c @ !! aleqd o @ imeq2d @ !! exeqd d @ aneq2d fev_tstepP))
 		(theorem F fev_gdP ((P Q class) (s set)) #"P = Q -> (sv_gd P s <-> sv_gd Q s)"
-			(fresh '(!! aleqd d @ imeqd (Lsyl fev_reachP fev_tWP) (oreq1d @ !! exeqd y fev_tstepP))))
+			'(!! aleqd d @ imeqd (Lsyl fev_reachP fev_tWP) (oreq1d @ !! exeqd y fev_tstepP)))
 		(theorem F fev_gcP ((P Q B G class)) #"P = Q -> (sv_gc P B G <-> sv_gc Q B G)"
-			(fresh '(!! aleqd s @ imeq2d fev_gdP)))
+			'(!! aleqd s @ imeq2d fev_gdP))
 		(theorem F fev_validP ((P Q class)) #"P = Q -> (ir_valid P <-> ir_valid Q)"
-			(fresh
-				'(!! aleqd v @ !! aleqd q @ !! aleqd b @ imeqd fev_elP @ !! aleqd s @ !! aleqd z @ !! aleqd n
-					@ imeq2d @ imeq2d @ imeq2d @ !! aleqd d @ imeqd (Lsyl fev_reachP fev_tWP)
-					(oreq1d @ !! exeqd y fev_tstepP))))
+			'(!! aleqd v @ !! aleqd q @ !! aleqd b @ imeqd fev_elP @ !! aleqd s @ !! aleqd z @ !! aleqd n
+				@ imeq2d @ imeq2d @ imeq2d @ !! aleqd d @ imeqd (Lsyl fev_reachP fev_tWP)
+				(oreq1d @ !! exeqd y fev_tstepP)))
 		# A conditional block hypothesis: enlarge the program by everything when the condition fails
 		(theorem F fev_liftEq ((bound x set) (P class) (H wff)) #"H -> {x | x ec. P \/ ~ H} = P"
 			'(Lsyl (bi2i df_cleq) @ !! iald y @ syl5bb (clabE (oreq1d clCong)) (Lsyl bior2 notnot1)))
 		(theorem F fev_lift ((bound x set) (P B G class) (H wff) (h #"sv_gc {x | x ec. P \/ ~ H} B G"))
 			#"H -> sv_gc P B G"
-			(fresh '(mpbid (Lsyl fev_gcP fev_liftEq) (La1i h))))
+			'(mpbid (Lsyl fev_gcP fev_liftEq) (La1i h)))
 		(theorem F fev_inLift ((bound x set) (P class) (H wff) (y set))
 			#"y ec. P \/ ~ H -> y ec. {x | x ec. P \/ ~ H}"
 			'(bi2i (clabE (oreq1d clCong))))
@@ -378,9 +374,9 @@
 					eximd y @ exp @ iand anr (Lsyl fev_inLift (Lsyl orr anl)))))
 		# Conditional code
 		(theorem F fev_cEq ((B B2 G class) (s set)) #"B = B2 -> (sv_c B G s <-> sv_c B2 G s)"
-			(fresh '(!! exeqd p @ !! exeqd b @ !! exeqd g @ !! exeqd q @ aneq1d @ aneq1d @ aneq2d sv_eqR)))
+			'(!! exeqd p @ !! exeqd b @ !! exeqd g @ !! exeqd q @ aneq1d @ aneq1d @ aneq2d sv_eqR))
 		(theorem F fev_gcEq ((P B B2 G class)) #"B = B2 -> (sv_gc P B G <-> sv_gc P B2 G)"
-			(fresh '(!! aleqd s @ imeq1d fev_cEq)))
+			'(!! aleqd s @ imeq1d fev_cEq))
 		(theorem F fev_gIfD
 			((H p wff) (P A B G class) (h1 #"H -> p -> sv_gc P A G") (h2 #"H -> ~ p -> sv_gc P B G"))
 			#"H -> sv_gc P (ws_if p A B) G"
@@ -393,20 +389,18 @@
 		# Reachable code lists
 		(theorem F fev_subAt ((M class) (c set) (bound x set))
 			#"c ec. fe_sub M <-> A. x (fe_closed M x -> c es. x)"
-			(fresh '(clabE @ !! aleqd x @ imeq2d elemEq)))
+			'(!! clabE aux1 @ !! aleqd x @ imeq2d elemEq))
 		(theorem F fev_subRoot ((M class) (bound d set)) #"fe_root M d -> d ec. fe_sub M"
-			(fresh '(Lsyl (bi2i fev_subAt) @ !! iald x @ exp @ Lmpd anl (Lsyl eal (Lsyl anl anr)))))
+			(with-dummies (aux1) '(Lsyl (bi2i fev_subAt) @ !! iald x @ exp @ Lmpd anl (Lsyl eal (Lsyl anl anr)))))
 		(theorem F fev_subSucc ((M class) (bound c d set)) #"c ec. fe_sub M -> fe_succ c d -> d ec. fe_sub M"
-			(fresh
-				'(exp @ Lsyl (bi2i fev_subAt) @ !! iald x @ exp @ Lmpd anlr
-					(Lmpd (Lmpd anr (Lsyl eal (Lsyl (bi1i fev_subAt) anll)))
-						(Lsyl eal (Lsyl eal (Lsyl anr anr)))))))
+			'(exp @ Lsyl (bi2i fev_subAt) @ !! iald x @ exp @ Lmpd anlr
+				(Lmpd (Lmpd anr (Lsyl eal (Lsyl (bi1i fev_subAt) anll)))
+					(Lsyl eal (Lsyl eal (Lsyl anr anr))))))
 		# Blocks of the program
 		(theorem F fev_progAt ((bound c set) (M class) (y set))
 			#"y ec. fe_prog M <-> E. c (c ec. fe_sub M /\ y = ir_block c fe_S0 (fe_tmpl M c)) \/ y = ir_block fe_aEntry fe_S0 (ws_if (ws_fits M) fe_tInvoke fe_tTrap) \/ y = ir_block fe_aZf fe_sZf fe_tZf \/ y = ir_block fe_aCp fe_sCp fe_tCp \/ y = ir_block fe_aRet fe_S0 fe_tHRet"
-			(fresh
-				'(clabE @ oreqd
-					(oreqd (oreqd (oreqd (!! exeqd c @ aneq2d sv_seteq) sv_seteq) sv_seteq) sv_seteq) sv_seteq)))
+			'(!! clabE aux1 @ oreqd
+				(oreqd (oreqd (oreqd (!! exeqd c @ aneq2d sv_seteq) sv_seteq) sv_seteq) sv_seteq) sv_seteq))
 		(theorem F fev_tmplS ((M class) (c set)) #"ir_isSet (fe_tmpl M c)"
 			(mm1-proof (fev-by '(fev_ifS _ _))))
 		(theorem F fev_blkSub ((bound b c set) (M class))
@@ -433,7 +427,7 @@
 				fev_subRoot @ sylc h anl anr))
 		(theorem F fev_bodyEq ((M A B class))
 			#"A = B -> fe_set (ws_body (fe_fn M A)) = fe_set (ws_body (fe_fn M B))"
-			(mm1-proof (tac-bind (ws-cc '(fe_set (ws_body (fe_fn M A))) 'A) (lambda (%v125) (fresh %v125)))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cc '(fe_set (ws_body (fe_fn M A))) 'A))))
 		(theorem F fev_rootCall ((bound d set) (M I class) (hI #"ir_isSet I"))
 			#"d = fe_set (ws_body (fe_fn M I)) -> fe_root M d"
 			'(Lsyl orr @ Lmpd (La1i (!! sv_isE i hI)) @ !! eximd i @ exp @ sylc ir_eqtr anl
@@ -496,7 +490,7 @@
 			#"sv_gc (fe_prog M) (ws_if (c ec. fe_sub M) (fe_tmpl M c) fe_tTrap) fe_S0"
 			'(fev_gIf fev_tmplG (La1i fev_gTrap)))
 		(theorem F fev_gEntry ((M class)) #"sv_gc (fe_prog M) (ws_if (ws_fits M) fe_tInvoke fe_tTrap) fe_S0"
-			(fresh '(fev_gIf (La1i (fev_gInvoke fev_bInv)) (La1i fev_gTrap))))
+			'(fev_gIf (La1i (!! fev_gInvoke aux1 fev_bInv)) (La1i fev_gTrap)))
 		(theorem F pub fe_validProg ((M class)) #"ir_valid (fe_prog M)"
 			(mm1-proof
 				(fev-by

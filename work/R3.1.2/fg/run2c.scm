@@ -14,56 +14,55 @@
 		# Templates by the first instruction
 		# Congruences of the templates, one argument at a time; `ir_pair` by its lemma, not by unfolding
 		(theorem F fgr_tConst1 ((A C B class)) #"A = C -> fe_tConst A B = fe_tConst C B"
-			(mm1-proof (tac-bind (ws-cc '(fe_tConst A B) 'A) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (ws-cc '(fe_tConst A B) 'A)))
 		(theorem F fgr_tConst2 ((B D A class)) #"B = D -> fe_tConst A B = fe_tConst A D"
-			(mm1-proof (tac-bind (ws-cc '(fe_tConst A B) 'B) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (ws-cc '(fe_tConst A B) 'B)))
 		(theorem F fgr_tAdd1 ((A C class)) #"A = C -> fe_tAdd A = fe_tAdd C"
-			(mm1-proof (tac-bind (ws-cc '(fe_tAdd A) 'A) (lambda (%v3) (fresh %v3)))))
+			(mm1-proof (ws-cc '(fe_tAdd A) 'A)))
 		(theorem F fgr_tSub1 ((A C class)) #"A = C -> fe_tSub A = fe_tSub C"
-			(mm1-proof (tac-bind (ws-cc '(fe_tSub A) 'A) (lambda (%v4) (fresh %v4)))))
+			(mm1-proof (ws-cc '(fe_tSub A) 'A)))
 		(theorem F fgr_tEq2 ((B D A class)) #"B = D -> fe_tEq A B = fe_tEq A D"
-			(mm1-proof (tac-bind (ws-cc '(fe_tEq A B) 'B) (lambda (%v5) (fresh %v5)))))
+			(mm1-proof (ws-cc '(fe_tEq A B) 'B)))
 		(theorem F fgr_tEqz2 ((B D A class)) #"B = D -> fe_tEqz A B = fe_tEqz A D"
-			(mm1-proof (tac-bind (ws-cc '(fe_tEqz A B) 'B) (lambda (%v6) (fresh %v6)))))
+			(mm1-proof (ws-cc '(fe_tEqz A B) 'B)))
 		(theorem F fgr_tGet1 ((A C B class)) #"A = C -> fe_tGet A B = fe_tGet C B"
-			(mm1-proof (tac-bind (ws-cc '(fe_tGet A B) 'A) (lambda (%v7) (fresh %v7)))))
+			(mm1-proof (ws-cc '(fe_tGet A B) 'A)))
 		(theorem F fgr_tGet2 ((B D A class)) #"B = D -> fe_tGet A B = fe_tGet A D"
-			(mm1-proof (tac-bind (ws-cc '(fe_tGet A B) 'B) (lambda (%v8) (fresh %v8)))))
+			(mm1-proof (ws-cc '(fe_tGet A B) 'B)))
 		(theorem F fgr_tSet1 ((A C B class)) #"A = C -> fe_tSet A B = fe_tSet C B"
-			(mm1-proof (tac-bind (ws-cc '(fe_tSet A B) 'A) (lambda (%v9) (fresh %v9)))))
+			(mm1-proof (ws-cc '(fe_tSet A B) 'A)))
 		(theorem F fgr_tSet2 ((B D A class)) #"B = D -> fe_tSet A B = fe_tSet A D"
-			(mm1-proof (tac-bind (ws-cc '(fe_tSet A B) 'B) (lambda (%v10) (fresh %v10)))))
+			(mm1-proof (ws-cc '(fe_tSet A B) 'B)))
 		(theorem F fgr_tBlock1 ((K L N B R class)) #"K = L -> fe_tBlock K N B R = fe_tBlock L N B R"
-			(mm1-proof (tac-bind (ws-cc '(fe_tBlock K N B R) 'K) (lambda (%v11) (fresh %v11)))))
+			(mm1-proof (ws-cc '(fe_tBlock K N B R) 'K)))
 		(theorem F fgr_tBlock2 ((N L K B R class)) #"N = L -> fe_tBlock K N B R = fe_tBlock K L B R"
-			(mm1-proof (tac-bind (ws-cc '(fe_tBlock K N B R) 'N) (lambda (%v12) (fresh %v12)))))
+			(mm1-proof (ws-cc '(fe_tBlock K N B R) 'N)))
 		(theorem F fgr_tBlock3 ((B L K N R class)) #"B = L -> fe_tBlock K N B R = fe_tBlock K N L R"
-			(mm1-proof (tac-bind (ws-cc '(fe_tBlock K N B R) 'B) (lambda (%v13) (fresh %v13)))))
+			(mm1-proof (ws-cc '(fe_tBlock K N B R) 'B)))
 		(theorem F fgr_tBlock4 ((R L K N B class)) #"R = L -> fe_tBlock K N B R = fe_tBlock K N B L"
-			(mm1-proof (tac-bind (ws-cc '(fe_tBlock K N B R) 'R) (lambda (%v14) (fresh %v14)))))
+			(mm1-proof (ws-cc '(fe_tBlock K N B R) 'R)))
 		(theorem F fgr_tBrUp1 ((A C class)) #"A = C -> fe_tBrUp A = fe_tBrUp C"
-			(mm1-proof (tac-bind (ws-cc '(fe_tBrUp A) 'A) (lambda (%v15) (fresh %v15)))))
+			(mm1-proof (ws-cc '(fe_tBrUp A) 'A)))
 		(theorem F fgr_tBrIf1 ((A C B class)) #"A = C -> fe_tBrIf A B = fe_tBrIf C B"
-			(mm1-proof (tac-bind (ws-cc '(fe_tBrIf A B) 'A) (lambda (%v16) (fresh %v16)))))
+			(mm1-proof (ws-cc '(fe_tBrIf A B) 'A)))
 		(theorem F fgr_tBrIf2 ((B D A class)) #"B = D -> fe_tBrIf A B = fe_tBrIf A D"
-			(mm1-proof (tac-bind (ws-cc '(fe_tBrIf A B) 'B) (lambda (%v17) (fresh %v17)))))
+			(mm1-proof (ws-cc '(fe_tBrIf A B) 'B)))
 		(theorem F fgr_callOf2 ((A C M R class)) #"A = C -> fe_tCallOf M A R = fe_tCallOf M C R"
-			(mm1-proof (tac-bind (ws-cc '(fe_tCallOf M A R) 'A) (lambda (%v18) (fresh %v18)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (ws-cc '(fe_tCallOf M A R) 'A))))
 		(theorem F fgr_callOf3 ((R D M A class)) #"R = D -> fe_tCallOf M A R = fe_tCallOf M A D"
-			(mm1-proof (tac-bind (ws-cc '(fe_tCallOf M A R) 'R) (lambda (%v19) (fresh %v19)))))
+			(mm1-proof (ws-cc '(fe_tCallOf M A R) 'R)))
 		(theorem F fgr_callFn ((G F R class))
 			#"G = F -> fe_tCall (fe_set (ws_len (ws_params G))) (fe_set (ws_len (ws_locals G))) (fe_set (ws_len (ws_results G))) (fe_set (ws_cost G)) (fe_set (ws_body G)) R = fe_tCall (fe_set (ws_len (ws_params F))) (fe_set (ws_len (ws_locals F))) (fe_set (ws_len (ws_results F))) (fe_set (ws_cost F)) (fe_set (ws_body F)) R"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
 					(ws-cc
 						'(fe_tCall (fe_set (ws_len (ws_params G))) (fe_set (ws_len (ws_locals G)))
-							(fe_set (ws_len (ws_results G))) (fe_set (ws_cost G)) (fe_set (ws_body G)) R) 'G)
-					(lambda (%v20) (fresh %v20)))))
+							(fe_set (ws_len (ws_results G))) (fe_set (ws_cost G)) (fe_set (ws_body G)) R) 'G))))
 		(theorem F fgr_setL32Eq ((A B class)) #"A = B -> fe_set (fe_l32 A) = fe_set (fe_l32 B)"
-			(mm1-proof (tac-bind (ws-cc '(fe_set (fe_l32 A)) 'A) (lambda (%v21) (fresh %v21)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cc '(fe_set (fe_l32 A)) 'A))))
 		(theorem F fgr_setLenEq ((A B class))
 			#"A = B -> fe_set (ws_len (ws_fst A)) = fe_set (ws_len (ws_fst B))"
-			(mm1-proof (tac-bind (ws-cc '(fe_set (ws_len (ws_fst A))) 'A) (lambda (%v22) (fresh %v22)))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cc '(fe_set (ws_len (ws_fst A))) 'A))))
 		# Tags of the `ws_if` chain of `fe_tmpl`, after `C = mz`
 		(define fgr-conds '((0) (1) (2 3) (4 5) (6) (7) (8) (9) (10) (11) (12) (13) (14) (15) (16) (17) (20)))
 		(define (fgr-ne k t) (if (> k t) (ws-ne k t) (list 'mt 'Teqcom (ws-ne t k))))

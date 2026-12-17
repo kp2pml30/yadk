@@ -29,12 +29,11 @@
 		(theorem F p4_prefixCong ((D Xc Yc class)) #"Xc = Yc -> p4_prefix D Xc = p4_prefix D Yc"
 			'xi_sCong)
 		(theorem F p4_blobCong ((D Xc Yc class)) #"Xc = Yc -> p4_blob D Xc = p4_blob D Yc"
-			(mm1-proof (xic-cong xic-tab 'p4_blob 1)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (xic-cong xic-tab 'p4_blob 1))))
 		(theorem F p4_lenAt ((D class) (i set) (n #"pNat (p4_hlen D i)"))
 			#"x_at (p4_lengths D) i = p4_hlen D i"
-			(fresh
-				'(xi_xatSet (!! eximi e anr n) @ !! ax_gen c @ !! relationAt r s @ exp @ Teqeqd
-					(Lsyl (bi2i mSetEq) anr) (Lsyl p4_hlenCong (Lsyl (bi2i mSetEq) anl)))))
+			'(xi_xatSet (!! eximi e anr n) @ !! ax_gen c @ !! relationAt r s @ exp @ Teqeqd
+				(Lsyl (bi2i mSetEq) anr) (Lsyl p4_hlenCong (Lsyl (bi2i mSetEq) anl))))
 		(theorem F pub p4_prefixZero ((D class)) #"p4_prefix D mz = mz"
 			'xi_sumZero)
 		(theorem F pub p4_prefixStep ((D class) (i set) (n #"pNat i") (l #"pNat (p4_hlen D i)"))
@@ -42,23 +41,20 @@
 			'(Teqtr (xi_sumSucc n) (Taddeq2 (p4_lenAt l))))
 		(theorem F p4_lenAtD ((G wff) (D class) (i set) (l #"G -> pNat (p4_hlen D i)"))
 			#"G -> x_at (p4_lengths D) i = p4_hlen D i"
-			(fresh
-				'(sylc xi_xatSet (Lsyl (!! eximi e anr) l)
-					(La1i @ !! ax_gen c @ !! relationAt r s @ exp @ Teqeqd (Lsyl (bi2i mSetEq) anr)
-						(Lsyl p4_hlenCong (Lsyl (bi2i mSetEq) anl))))))
+			'(sylc xi_xatSet (Lsyl (!! eximi e anr) l)
+				(La1i @ !! ax_gen c @ !! relationAt r s @ exp @ Teqeqd (Lsyl (bi2i mSetEq) anr)
+					(Lsyl p4_hlenCong (Lsyl (bi2i mSetEq) anl)))))
 		(theorem F p4_blobBit ((D R class) (i b set) (bound k j set))
 			#"bytes_at (p4_blob D R) i b <-> E. k E. j ((word_below R k /\ word_below (p4_hlen D k) j) /\ (pAdd (p4_prefix D k) j = i /\ bytes_at (p4_hbytes D k) j b))"
-			(fresh
-				'(!! relationAt x y @ exp @ !! exeqd k @ !! exeqd j @ aneq2d @ aneqd
-					(Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr))))
+			'(!! relationAt x y @ exp @ !! exeqd k @ !! exeqd j @ aneq2d @ aneqd
+				(Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr)))
 		(theorem F pub p4_blobZero ((D class)) #"p4_blob D mz = bytes_empty"
-			(fresh
-				'(!! ax_gen z
-					(ibii
-						(Lsyl
-							(!! eex a
-								(!! eex b (Lsyl (!! eex k (!! eex j (Lsyl (sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr) (Lsyl anl anl)))) anr)))
-							(bi1i relationBit)) (sylc absurd (La1i mNoBits) Lid)))))
+			'(!! ax_gen z
+				(ibii
+					(Lsyl
+						(!! eex a
+							(!! eex b (Lsyl (!! eex k (!! eex j (Lsyl (sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr) (Lsyl anl anl)))) anr)))
+						(bi1i relationBit)) (sylc absurd (La1i mNoBits) Lid))))
 		(theorem F p4_blobBody
 			((G wff) (D N class) (bound i b k j set) (nn #"G -> pNat N")
 				(s #"G -> bytes_seq (p4_hbytes D N) (p4_hlen D N)"))
@@ -88,6 +84,5 @@
 		(theorem F pub p4_blobSucc
 			((G wff) (D N class) (n #"G -> pNat N") (s #"G -> bytes_seq (p4_hbytes D N) (p4_hlen D N)"))
 			#"G -> p4_blob D (ms N) = bytes_cat (p4_blob D N) (p4_prefix D N) (p4_hbytes D N)"
-			(fresh
-				'(mAbsCond
-					(exeqd (exeqd (aneq2d (bitrd (p4_blobBody n s) (oreqd (La1i (bicom p4_blobBit)) biidd))))))))))
+			'(!! mAbsCond aux1
+				(exeqd (exeqd (aneq2d (bitrd (!! p4_blobBody aux2 aux3 aux4 aux5 n s) (oreqd (La1i (bicom p4_blobBit)) biidd)))))))))

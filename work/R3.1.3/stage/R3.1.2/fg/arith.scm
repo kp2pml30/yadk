@@ -47,38 +47,36 @@
 			((G wff) (X Y M class) (nx #"G -> pNat X") (nm #"G -> pNat M") (lt #"G -> paLT X Y")
 				(pm #"G -> paLT mz M"))
 			#"G -> paLT (pMul X M) (pMul Y M)"
-			(fresh
-				'(!! opsUse d lt @ !! opsUse m (anwl pm) @ word_ltI
+			'(!! opsUse d lt @ !! opsUse m (anwl pm) @ word_ltI
+				(sylc pAddNat (Lsyl indNatCv anrl)
+					(sylc pMulNat (Lsyl indNatCv (Lsyl anrl anl)) (anwll nm))) @ mEqTrd
+				(DaddSass (sylc pMulNat (anwll nx) (anwll nm))
 					(sylc pAddNat (Lsyl indNatCv anrl)
-						(sylc pMulNat (Lsyl indNatCv (Lsyl anrl anl)) (anwll nm))) @ mEqTrd
-					(DaddSass (sylc pMulNat (anwll nx) (anwll nm))
-						(sylc pAddNat (Lsyl indNatCv anrl)
-							(sylc pMulNat (Lsyl indNatCv (Lsyl anrl anl)) (anwll nm)))) @ mEqTrd
-					(Lsyl Taddeq2
-						(opsSym
-							(DaddS1 (Lsyl indNatCv anrl)
-								(sylc pMulNat (Lsyl indNatCv (Lsyl anrl anl)) (anwll nm))))) @ mEqTrd
-					(Lsyl Taddeq2 (Lsyl Taddeq1 (mEqTrd (opsSym (Dadd11 (Lsyl indNatCv anrl))) anrr))) @
-					mEqTrd
+						(sylc pMulNat (Lsyl indNatCv (Lsyl anrl anl)) (anwll nm)))) @ mEqTrd
+				(Lsyl Taddeq2
 					(opsSym
-						(Daddass (sylc pMulNat (anwll nx) (anwll nm)) (anwll nm)
-							(sylc pMulNat (Lsyl indNatCv (Lsyl anrl anl)) (anwll nm)))) @ mEqTrd
-					(Lsyl Taddeq1 (opsSym (DmulS1 (anwll nx) (anwll nm)))) @ mEqTrd
-					(opsSym (Daddmul (Lsyl pSuccNat (anwll nx)) (Lsyl indNatCv (Lsyl anrl anl)) (anwll nm)))
-					(Lsyl Tmuleq1 (Lsyl anrr anl)))))
+						(DaddS1 (Lsyl indNatCv anrl)
+							(sylc pMulNat (Lsyl indNatCv (Lsyl anrl anl)) (anwll nm))))) @ mEqTrd
+				(Lsyl Taddeq2 (Lsyl Taddeq1 (mEqTrd (opsSym (Dadd11 (Lsyl indNatCv anrl))) anrr))) @
+				mEqTrd
+				(opsSym
+					(Daddass (sylc pMulNat (anwll nx) (anwll nm)) (anwll nm)
+						(sylc pMulNat (Lsyl indNatCv (Lsyl anrl anl)) (anwll nm)))) @ mEqTrd
+				(Lsyl Taddeq1 (opsSym (DmulS1 (anwll nx) (anwll nm)))) @ mEqTrd
+				(opsSym (Daddmul (Lsyl pSuccNat (anwll nx)) (Lsyl indNatCv (Lsyl anrl anl)) (anwll nm)))
+				(Lsyl Tmuleq1 (Lsyl anrr anl))))
 		(theorem F fga_ltNe
 			((G H wff) (A B class) (na #"G -> pNat A") (lt #"G -> paLT A B") (e #"G -> A = B"))
 			#"G -> H"
 			'(sylc absurd (Lsyl ordIrrefl na) (mpbid (Lsyl ordLtCongR (opsSym e)) lt)))
 		(theorem F fga_leCases ((G wff) (X Y class) (ny #"G -> pNat Y") (le #"G -> word_le Y X"))
 			#"G -> (Y = X \/ paLT Y X)"
-			(fresh
-				'(!! opsUse k le @ Lmpd (Lsyl word_splitNat (Lsyl indNatCv anrl)) @ eord
-					(exp @ orld @ mEqTrd (opsSym (Dadd02 (anwll ny))) @ mEqTrd (Lsyl Taddeq2 (opsSym anr))
-						(Lsyl anrr anl))
-					(!! opsElim j @ exp @ orrd @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
-						(DaddSass (anwll ny) (Lsyl indNatCv anrl)) @ mEqTrd (Lsyl Taddeq2 (opsSym anrr))
-						(Lsyl anrr anl)))))
+			'(!! opsUse k le @ Lmpd (Lsyl word_splitNat (Lsyl indNatCv anrl)) @ eord
+				(exp @ orld @ mEqTrd (opsSym (Dadd02 (anwll ny))) @ mEqTrd (Lsyl Taddeq2 (opsSym anr))
+					(Lsyl anrr anl))
+				(!! opsElim j @ exp @ orrd @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
+					(DaddSass (anwll ny) (Lsyl indNatCv anrl)) @ mEqTrd (Lsyl Taddeq2 (opsSym anrr))
+					(Lsyl anrr anl))))
 		(theorem F fga_mulInj
 			((G wff) (X Y M class) (nx #"G -> pNat X") (ny #"G -> pNat Y") (nm #"G -> pNat M")
 				(pm #"G -> paLT mz M") (e #"G -> pMul X M = pMul Y M"))
@@ -94,60 +92,56 @@
 			((G wff) (M A B K class) (na #"G -> pNat A") (nb #"G -> pNat B") (nk #"G -> pNat K")
 				(la #"G -> paLT A M") (lb #"G -> paLT B M") (e #"G -> pAdd M K = pAdd A B"))
 			#"G -> paLT K M"
-			(fresh
-				'(!! opsUse d la @ Lmpd (anwl lb) @ sylc ordTrans (anwl nk) @ word_ltI (Lsyl indNatCv anrl) @
-					mEqTrd (DaddS1 (anwl nk) (Lsyl indNatCv anrl)) @ mEqTrd
-					(Tsuceqd (Daddcom (anwl nk) (Lsyl indNatCv anrl))) @ Lmpd
-					(mEqTrd (opsSym (DaddSass (anwl na) (sylc pAddNat (Lsyl indNatCv anrl) (anwl nk)))) @
-						mEqTrd (opsSym (Daddass (Lsyl pSuccNat (anwl na)) (Lsyl indNatCv anrl) (anwl nk))) @
-						mEqTrd (Lsyl Taddeq1 anrr) (anwl e)) @ Lmpd (anwl na) @ sylc word_cancel
-					(Lsyl pSuccNat (sylc pAddNat (Lsyl indNatCv anrl) (anwl nk))) (anwl nb))))
+			'(!! opsUse d la @ Lmpd (anwl lb) @ sylc ordTrans (anwl nk) @ word_ltI (Lsyl indNatCv anrl) @
+				mEqTrd (DaddS1 (anwl nk) (Lsyl indNatCv anrl)) @ mEqTrd
+				(Tsuceqd (Daddcom (anwl nk) (Lsyl indNatCv anrl))) @ Lmpd
+				(mEqTrd (opsSym (DaddSass (anwl na) (sylc pAddNat (Lsyl indNatCv anrl) (anwl nk)))) @
+					mEqTrd (opsSym (Daddass (Lsyl pSuccNat (anwl na)) (Lsyl indNatCv anrl) (anwl nk))) @
+					mEqTrd (Lsyl Taddeq1 anrr) (anwl e)) @ Lmpd (anwl na) @ sylc word_cancel
+				(Lsyl pSuccNat (sylc pAddNat (Lsyl indNatCv anrl) (anwl nk))) (anwl nb)))
 		(theorem F fga_wrap
 			((G wff) (M A B R class) (nm #"G -> pNat M") (na #"G -> pNat A") (nb #"G -> pNat B")
 				(nr #"G -> pNat R") (la #"G -> paLT A M") (lb #"G -> paLT B M")
 				(rem #"G -> paRem (pAdd A B) M R"))
 			#"G -> (pAdd A B = R \/ pAdd A B = pAdd R M)"
-			(fresh
-				'(Lmpd (sylc word_compare (sylc pAddNat na nb) nm) @ eord
-					(exp @ !! opsUse k anr @ orrd @ mEqTrd (opsSym anrr) @ mEqTrd
-						(Lsyl Taddeq2
-							(word_uniqueD (anwll nm) (Lsyl indNatCv anrl) (anwll nr)
-								(iand (fga_wrapLt (anwll na) (anwll nb) (Lsyl indNatCv anrl) (anwll la) (anwll lb) anrr) (word_quoI (La1i (pSuccNat pZeroNat)) (mEqTrd (Lsyl Taddeq1 (Dmul11 (anwll nm))) anrr)))
-								(anwll rem))) (Daddcom (anwll nm) (anwll nr)))
-					(exp @ orld @ word_uniqueD (anwl nm) (sylc pAddNat (anwl na) (anwl nb)) (anwl nr)
-						(Lmpd anr (sylc word_remSmall (anwl nm) (sylc pAddNat (anwl na) (anwl nb))))
-						(anwl rem)))))
+			'(Lmpd (sylc word_compare (sylc pAddNat na nb) nm) @ eord
+				(exp @ !! opsUse k anr @ orrd @ mEqTrd (opsSym anrr) @ mEqTrd
+					(Lsyl Taddeq2
+						(word_uniqueD (anwll nm) (Lsyl indNatCv anrl) (anwll nr)
+							(iand (fga_wrapLt (anwll na) (anwll nb) (Lsyl indNatCv anrl) (anwll la) (anwll lb) anrr) (word_quoI (La1i (pSuccNat pZeroNat)) (mEqTrd (Lsyl Taddeq1 (Dmul11 (anwll nm))) anrr)))
+							(anwll rem))) (Daddcom (anwll nm) (anwll nr)))
+				(exp @ orld @ word_uniqueD (anwl nm) (sylc pAddNat (anwl na) (anwl nb)) (anwl nr)
+					(Lmpd anr (sylc word_remSmall (anwl nm) (sylc pAddNat (anwl na) (anwl nb))))
+					(anwl rem))))
 		# Reading the unique results of the zf.1a operations (as R2.2-zf.3 `ws_vl*Read`)
 		(theorem F fga_below ((M A class) (x set)) #"finiteNat x /\ x = A -> paLT A M -> word_below M x"
 			'(exp @ iand anll (mpbird (Lsyl word_ltCongL anlr) anr)))
 		(theorem F fga_addRead ((M A B class) (bound x y r a b c set) (nm #"pNat M"))
 			#"x = A -> y = B -> word_addAt M x y r -> r = opsVal A B a b c (word_addAt M a b c)"
-			(fresh
-				'(exp @ exp @ opsAt
-					(exp @ sylc (wasm_addUnique nm)
-						(mpbid
-							(word_addAtCong (sylc labelUnique (Lsyl anll anr) (Lsyl anll anl))
-								(sylc labelUnique (Lsyl anlr anr) (Lsyl anlr anl)) eqidd) (Lsyl anr anr))
-						(Lsyl anr anl))
-					(opsPack @ iand
-						(iand
-							(iand (mpbird (Lsyl bEqSet1 (Lsyl anl anrr)) (Lsyl anll (Lsyl anr anrr)))
-								(mpbird (Lsyl bEqSet1 anrl) (Lsyl anlr (Lsyl anr anrr))))
-							(mpbird (word_addAtCong (Lsyl anl anrr) anrl anl) (Lsyl anr (Lsyl anr anrr)))) anl))))
+			'(exp @ exp @ opsAt
+				(exp @ sylc (wasm_addUnique nm)
+					(mpbid
+						(word_addAtCong (sylc labelUnique (Lsyl anll anr) (Lsyl anll anl))
+							(sylc labelUnique (Lsyl anlr anr) (Lsyl anlr anl)) eqidd) (Lsyl anr anr))
+					(Lsyl anr anl))
+				(opsPack @ iand
+					(iand
+						(iand (mpbird (Lsyl bEqSet1 (Lsyl anl anrr)) (Lsyl anll (Lsyl anr anrr)))
+							(mpbird (Lsyl bEqSet1 anrl) (Lsyl anlr (Lsyl anr anrr))))
+						(mpbird (word_addAtCong (Lsyl anl anrr) anrl anl) (Lsyl anr (Lsyl anr anrr)))) anl)))
 		(theorem F fga_subRead ((M A B class) (bound x y r a b c set) (nm #"pNat M"))
 			#"x = A -> y = B -> word_subAt M x y r -> r = opsVal A B a b c (word_subAt M a b c)"
-			(fresh
-				'(exp @ exp @ opsAt
-					(exp @ sylc (wasm_subUnique nm)
-						(mpbid
-							(word_subAtCong (sylc labelUnique (Lsyl anll anr) (Lsyl anll anl))
-								(sylc labelUnique (Lsyl anlr anr) (Lsyl anlr anl)) eqidd) (Lsyl anr anr))
-						(Lsyl anr anl))
-					(opsPack @ iand
-						(iand
-							(iand (mpbird (Lsyl bEqSet1 (Lsyl anl anrr)) (Lsyl anll (Lsyl anr anrr)))
-								(mpbird (Lsyl bEqSet1 anrl) (Lsyl anlr (Lsyl anr anrr))))
-							(mpbird (word_subAtCong (Lsyl anl anrr) anrl anl) (Lsyl anr (Lsyl anr anrr)))) anl))))
+			'(exp @ exp @ opsAt
+				(exp @ sylc (wasm_subUnique nm)
+					(mpbid
+						(word_subAtCong (sylc labelUnique (Lsyl anll anr) (Lsyl anll anl))
+							(sylc labelUnique (Lsyl anlr anr) (Lsyl anlr anl)) eqidd) (Lsyl anr anr))
+					(Lsyl anr anl))
+				(opsPack @ iand
+					(iand
+						(iand (mpbird (Lsyl bEqSet1 (Lsyl anl anrr)) (Lsyl anll (Lsyl anr anrr)))
+							(mpbird (Lsyl bEqSet1 anrl) (Lsyl anlr (Lsyl anr anrr))))
+						(mpbird (word_subAtCong (Lsyl anl anrr) anrl anl) (Lsyl anr (Lsyl anr anrr)))) anl)))
 		(theorem F fga_eqCong
 			((G wff) (M class) (a b r x y s set) (h #"G -> a =s x") (k #"G -> b =s y") (l #"G -> r =s s"))
 			#"G -> (wasm_eq M a b r <-> wasm_eq M x y s)"
@@ -155,18 +149,17 @@
 				(oreqd (aneqd (eqeqd h k) (Lsyl bEqSet1 l)) (aneqd (noteqd (eqeqd h k)) (Lsyl bEqSet1 l)))))
 		(theorem F fga_eqRead ((M A B class) (bound x y r a b c set))
 			#"x = A -> y = B -> wasm_eq M x y r -> r = opsVal A B a b c (wasm_eq M a b c)"
-			(fresh
-				'(exp @ exp @ opsAt
-					(exp @ sylc wasm_eqUnique
-						(mpbid
-							(fga_eqCong (sylc labelUnique (Lsyl anll anr) (Lsyl anll anl))
-								(sylc labelUnique (Lsyl anlr anr) (Lsyl anlr anl)) eqidd) (Lsyl anr anr))
-						(Lsyl anr anl))
-					(opsPack @ iand
-						(iand
-							(iand (mpbird (Lsyl bEqSet1 (Lsyl anl anrr)) (Lsyl anll (Lsyl anr anrr)))
-								(mpbird (Lsyl bEqSet1 anrl) (Lsyl anlr (Lsyl anr anrr))))
-							(mpbird (fga_eqCong (Lsyl anl anrr) anrl anl) (Lsyl anr (Lsyl anr anrr)))) anl))))
+			'(exp @ exp @ opsAt
+				(exp @ sylc wasm_eqUnique
+					(mpbid
+						(fga_eqCong (sylc labelUnique (Lsyl anll anr) (Lsyl anll anl))
+							(sylc labelUnique (Lsyl anlr anr) (Lsyl anlr anl)) eqidd) (Lsyl anr anr))
+					(Lsyl anr anl))
+				(opsPack @ iand
+					(iand
+						(iand (mpbird (Lsyl bEqSet1 (Lsyl anl anrr)) (Lsyl anll (Lsyl anr anrr)))
+							(mpbird (Lsyl bEqSet1 anrl) (Lsyl anlr (Lsyl anr anrr))))
+						(mpbird (fga_eqCong (Lsyl anl anrr) anrl anl) (Lsyl anr (Lsyl anr anrr)))) anl)))
 		(theorem F fga_eqzCong ((M class) (a r x s set))
 			#"a =s x -> r =s s -> (wasm_eqz M a r <-> wasm_eqz M x s)"
 			'(exp @ aneqd (Lsyl word_belowCong anl)
@@ -194,7 +187,7 @@
 						(lambda (%u1)
 							(tac-return
 								`(exp (!! opsUseNat x anll (!! opsUseNat y (Lsyl anrl anl) (!! opsUse r (sylc ,tot (sylc fga_below (Lsyl anr anl) (Lsyl anlr anll)) (sylc fga_below anr (Lsyl anrr anll))) ,%u1)))))))
-					(lambda (%v2) (fresh %v2)))))
+					(lambda (%v2) (refine %v2)))))
 		(theorem F fga_addRem ((M A B class) (bound a b c set) (nm #"pNat M") (pm #"paLT mz M"))
 			#"pNat A /\ paLT A M -> pNat B /\ paLT B M -> pNat (opsVal A B a b c (word_addAt M a b c)) /\ paLT (opsVal A B a b c (word_addAt M a b c)) M /\ paRem (pAdd A B) M (opsVal A B a b c (word_addAt M a b c))"
 			(mm1-proof
@@ -230,12 +223,11 @@
 							(Lsyl anr anr))))))
 		(theorem F fga_eqzVal ((M A class) (bound a b c set))
 			#"pNat A /\ paLT A M -> (A = mz -> opsVal A mz a b c (wasm_eqz M a c) = ms mz) /\ (~ A = mz -> opsVal A mz a b c (wasm_eqz M a c) = mz)"
-			(fresh
-				'(!! opsUseNat x anl @ !! opsUse y (La1i emptySet) @ !! opsUse r
-					(Lsyl wasm_eqzTotal (sylc fga_below (Lsyl anr anl) (Lsyl anr anll))) @ fga_bool
-					(Lsyl Teqeq1 (Lsyl anr (Lsyl anr anll)))
-					(Lmpd anr @ Lmpd (Lsyl mZeroBridge (Lsyl anr anl)) @ Lmpd (Lsyl anr (Lsyl anr anll)) @
-						La1i fga_eqzRead) (Lsyl anr anr))))
+			'(!! opsUseNat x anl @ !! opsUse y (La1i emptySet) @ !! opsUse r
+				(Lsyl wasm_eqzTotal (sylc fga_below (Lsyl anr anl) (Lsyl anr anll))) @ fga_bool
+				(Lsyl Teqeq1 (Lsyl anr (Lsyl anr anll)))
+				(Lmpd anr @ Lmpd (Lsyl mZeroBridge (Lsyl anr anl)) @ Lmpd (Lsyl anr (Lsyl anr anll)) @
+					La1i fga_eqzRead) (Lsyl anr anr)))
 		# Sums and differences of the operator results, scaled to words
 		(theorem F fga_scale
 			((G wff) (A B R class) (na #"G -> pNat A") (nb #"G -> pNat B") (nr #"G -> pNat R")
@@ -248,31 +240,27 @@
 					(La1i (Taddeq2 fga_sq)))))
 		(theorem F fga_add32 ((A B class))
 			#"ws_w32 A -> ws_w32 B -> pAdd (pMul A u100000000) (pMul B u100000000) = pMul (ws_add32 A B) u100000000 \/ pAdd (pMul A u100000000) (pMul B u100000000) = pAdd (pMul (ws_add32 A B) u100000000) word_mod64"
-			(fresh
-				'(exp @ fga_scale anll anrl
-					(Lsyl anll (sylc (fga_addRem wasm_mod32Nat wasm_zeroLt32) anl anr)) @ fga_wrap
-					(La1i wasm_mod32Nat) anll anrl
-					(Lsyl anll (sylc (fga_addRem wasm_mod32Nat wasm_zeroLt32) anl anr)) anlr anrr
-					(Lsyl anr (sylc (fga_addRem wasm_mod32Nat wasm_zeroLt32) anl anr)))))
+			'(exp @ fga_scale anll anrl
+				(Lsyl anll (sylc (!! fga_addRem aux1 aux2 aux3 wasm_mod32Nat wasm_zeroLt32) anl anr)) @ fga_wrap
+				(La1i wasm_mod32Nat) anll anrl
+				(Lsyl anll (sylc (!! fga_addRem aux4 aux5 aux6 wasm_mod32Nat wasm_zeroLt32) anl anr)) anlr anrr
+				(Lsyl anr (sylc (!! fga_addRem aux7 aux8 aux9 wasm_mod32Nat wasm_zeroLt32) anl anr))))
 		(theorem F fga_add64 ((A B class))
 			#"ws_w64 A -> ws_w64 B -> pAdd A B = ws_add64 A B \/ pAdd A B = pAdd (ws_add64 A B) word_mod64"
-			(fresh
-				'(exp @ fga_wrap (La1i word_mod64Nat) anll anrl
-					(Lsyl anll (sylc (fga_addRem word_mod64Nat wasm_zeroLt64) anl anr)) anlr anrr
-					(Lsyl anr (sylc (fga_addRem word_mod64Nat wasm_zeroLt64) anl anr)))))
+			'(exp @ fga_wrap (La1i word_mod64Nat) anll anrl
+				(Lsyl anll (sylc (!! fga_addRem aux1 aux2 aux3 word_mod64Nat wasm_zeroLt64) anl anr)) anlr anrr
+				(Lsyl anr (sylc (!! fga_addRem aux4 aux5 aux6 word_mod64Nat wasm_zeroLt64) anl anr))))
 		(theorem F fga_sub32 ((A B class))
 			#"ws_w32 A -> ws_w32 B -> pAdd (pMul (ws_sub32 A B) u100000000) (pMul B u100000000) = pMul A u100000000 \/ pAdd (pMul (ws_sub32 A B) u100000000) (pMul B u100000000) = pAdd (pMul A u100000000) word_mod64"
-			(fresh
-				'(exp @ fga_scale (Lsyl anll (sylc (fga_subRem wasm_mod32Nat) anl anr)) anrl anll @ fga_wrap
-					(La1i wasm_mod32Nat) (Lsyl anll (sylc (fga_subRem wasm_mod32Nat) anl anr)) anrl anll
-					(Lsyl anlr (sylc (fga_subRem wasm_mod32Nat) anl anr)) anrr
-					(Lsyl anr (sylc (fga_subRem wasm_mod32Nat) anl anr)))))
+			'(exp @ fga_scale (Lsyl anll (sylc (!! fga_subRem aux1 aux2 aux3 wasm_mod32Nat) anl anr)) anrl anll @ fga_wrap
+				(La1i wasm_mod32Nat) (Lsyl anll (sylc (!! fga_subRem aux4 aux5 aux6 wasm_mod32Nat) anl anr)) anrl anll
+				(Lsyl anlr (sylc (!! fga_subRem aux7 aux8 aux9 wasm_mod32Nat) anl anr)) anrr
+				(Lsyl anr (sylc (!! fga_subRem aux10 aux11 aux12 wasm_mod32Nat) anl anr))))
 		(theorem F fga_sub64 ((A B class))
 			#"ws_w64 A -> ws_w64 B -> pAdd (ws_sub64 A B) B = A \/ pAdd (ws_sub64 A B) B = pAdd A word_mod64"
-			(fresh
-				'(exp @ fga_wrap (La1i word_mod64Nat) (Lsyl anll (sylc (fga_subRem word_mod64Nat) anl anr))
-					anrl anll (Lsyl anlr (sylc (fga_subRem word_mod64Nat) anl anr)) anrr
-					(Lsyl anr (sylc (fga_subRem word_mod64Nat) anl anr)))))
+			'(exp @ fga_wrap (La1i word_mod64Nat) (Lsyl anll (sylc (!! fga_subRem aux1 aux2 aux3 word_mod64Nat) anl anr))
+				anrl anll (Lsyl anlr (sylc (!! fga_subRem aux4 aux5 aux6 word_mod64Nat) anl anr)) anrr
+				(Lsyl anr (sylc (!! fga_subRem aux7 aux8 aux9 word_mod64Nat) anl anr))))
 		# Words by type
 		(theorem F fga_vtNat ((T X class)) #"fg_vt T X -> pNat X"
 			'(eori (Lsyl anl anr) (Lsyl anl anr)))
@@ -314,13 +302,13 @@
 					(exp @ mEqTrd (opsSym (Lsyl ws_ifF anr)) (mEqTrd anlr (Lsyl ws_ifF anr))))
 				(Lsyl fga_wordCong anr)))
 		(theorem F fg_vtAdd32 ((A B class)) #"ws_w32 A -> ws_w32 B -> ws_w32 (ws_add32 A B)"
-			(fresh '(exp @ Lsyl anl (sylc (fga_addRem wasm_mod32Nat wasm_zeroLt32) anl anr))))
+			'(exp @ Lsyl anl (sylc (!! fga_addRem aux1 aux2 aux3 wasm_mod32Nat wasm_zeroLt32) anl anr)))
 		(theorem F fg_vtAdd64 ((A B class)) #"ws_w64 A -> ws_w64 B -> ws_w64 (ws_add64 A B)"
-			(fresh '(exp @ Lsyl anl (sylc (fga_addRem word_mod64Nat wasm_zeroLt64) anl anr))))
+			'(exp @ Lsyl anl (sylc (!! fga_addRem aux1 aux2 aux3 word_mod64Nat wasm_zeroLt64) anl anr)))
 		(theorem F fg_vtSub32 ((A B class)) #"ws_w32 A -> ws_w32 B -> ws_w32 (ws_sub32 A B)"
-			(fresh '(exp @ Lsyl anl (sylc (fga_subRem wasm_mod32Nat) anl anr))))
+			'(exp @ Lsyl anl (sylc (!! fga_subRem aux1 aux2 aux3 wasm_mod32Nat) anl anr)))
 		(theorem F fg_vtSub64 ((A B class)) #"ws_w64 A -> ws_w64 B -> ws_w64 (ws_sub64 A B)"
-			(fresh '(exp @ Lsyl anl (sylc (fga_subRem word_mod64Nat) anl anr))))
+			'(exp @ Lsyl anl (sylc (!! fga_subRem aux1 aux2 aux3 word_mod64Nat) anl anr)))
 		(theorem F fg_arAdd ((T A B X class))
 			#"fg_vt T A -> fg_vt T B -> (T = mz -> X = ws_add32 A B) -> (T = ms mz -> X = ws_add64 A B) -> pAdd (fg_word T A) (fg_word T B) = fg_word T X \/ pAdd (fg_word T A) (fg_word T B) = pAdd (fg_word T X) word_mod64"
 			'(exp @ exp @ exp @ Lmpd an3l @ eord
@@ -342,13 +330,13 @@
 					(sylc fga_sub64 (Lsyl anr anr) (sylc fga_vtI64 (Lsyl anl anr) (anwl anllr))))))
 		(theorem F fg_arEq32 ((A B class))
 			#"ws_w32 A -> ws_w32 B -> (A = B -> ws_eq32 A B = ms mz) /\ (~ A = B -> ws_eq32 A B = mz)"
-			(fresh 'fga_eqVal))
+			'(!! fga_eqVal aux1 aux2 aux3))
 		(theorem F fg_arEq64 ((A B class))
 			#"ws_w64 A -> ws_w64 B -> (A = B -> ws_eq64 A B = ms mz) /\ (~ A = B -> ws_eq64 A B = mz)"
-			(fresh 'fga_eqVal))
+			'(!! fga_eqVal aux1 aux2 aux3))
 		(theorem F fg_arEqz32 ((A class))
 			#"ws_w32 A -> (A = mz -> ws_eqz32 A = ms mz) /\ (~ A = mz -> ws_eqz32 A = mz)"
-			(fresh 'fga_eqzVal))
+			'(!! fga_eqzVal aux1 aux2 aux3))
 		(theorem F fg_arEqz64 ((A class))
 			#"ws_w64 A -> (A = mz -> ws_eqz64 A = ms mz) /\ (~ A = mz -> ws_eqz64 A = mz)"
-			(fresh 'fga_eqzVal))))
+			'(!! fga_eqzVal aux1 aux2 aux3))))

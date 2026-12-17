@@ -166,16 +166,15 @@
 		(theorem F fgxm_count ((K L M class))
 			#"K = L -> (ws_steps fgxm_mod fgxm_nine K (ws_boot fgxm_mod ws_xArgs) (ws_bounds M) <-> ws_steps fgxm_mod fgxm_nine L (ws_boot fgxm_mod ws_xArgs) (ws_bounds M))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3)
 					(ws-cw '(ws_steps (fgxm_mod) (fgxm_nine) K (ws_boot (fgxm_mod) (ws_xArgs)) (ws_bounds M))
-						'K) (lambda (%v18) (fresh %v18)))))
+						'K))))
 		(theorem F fgxm_memory ((M N K class))
 			#"M = N -> (ws_steps fgxm_mod fgxm_nine K (ws_boot fgxm_mod ws_xArgs) (ws_bounds M) <-> ws_steps fgxm_mod fgxm_nine K (ws_boot fgxm_mod ws_xArgs) (ws_bounds N))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3)
 					(ws-cw '(ws_steps (fgxm_mod) (fgxm_nine) K (ws_boot (fgxm_mod) (ws_xArgs)) (ws_bounds M))
-						'M) (lambda (%v19) (fresh %v19)))))
+						'M))))
 		(theorem F pub fgxm_trap () #"fe_wTrap fgxm_mod fgxm_nine ws_xArgs"
-			(fresh
-				`(ax_mp (ws_natSet ,(ws-xnk 10)) @ !! eximi n @ mpi fgxm_postSet @ !! eximd m @ exp @ Lsyl orr
-					@ mpbird (Lsyl fgxm_memory anr) (mpbird (Lsyl fgxm_count anl) (La1i fgxm_trace)))))))
+			`(ax_mp (ws_natSet ,(ws-xnk 10)) @ !! eximi n @ mpi fgxm_postSet @ !! eximd m @ exp @ Lsyl orr
+				@ mpbird (Lsyl fgxm_memory anr) (mpbird (Lsyl fgxm_count anl) (La1i fgxm_trace))))))

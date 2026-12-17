@@ -37,11 +37,10 @@
 		(theorem F fgl_ltAdd
 			((G wff) (A X Y class) (na #"G -> pNat A") (nx #"G -> pNat X") (lt #"G -> paLT X Y"))
 			#"G -> paLT (pAdd A X) (pAdd A Y)"
-			(fresh
-				'(!! opsUse d lt @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
-					(DaddSass (sylc pAddNat (anwl na) (anwl nx)) (Lsyl indNatCv anrl)) @ mEqTrd
-					(Daddass (anwl na) (anwl nx) (Lsyl pSuccNat (Lsyl indNatCv anrl))) @ Taddeq2d @ mEqTrd
-					(opsSym (DaddSass (anwl nx) (Lsyl indNatCv anrl))) anrr)))
+			'(!! opsUse d lt @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
+				(DaddSass (sylc pAddNat (anwl na) (anwl nx)) (Lsyl indNatCv anrl)) @ mEqTrd
+				(Daddass (anwl na) (anwl nx) (Lsyl pSuccNat (Lsyl indNatCv anrl))) @ Taddeq2d @ mEqTrd
+				(opsSym (DaddSass (anwl nx) (Lsyl indNatCv anrl))) anrr))
 		# `i + 1 + j = N` puts `j` below `N`
 		(theorem F fgl_ltOfSum
 			((G wff) (I J N class) (ni #"G -> pNat I") (nj #"G -> pNat J") (e #"G -> pAdd (ms I) J = N"))
@@ -53,7 +52,7 @@
 		# Parts of the layout survive worlds agreeing on a range around them
 		(theorem F fgl_segIn ((w e set) (A K Bs Lo Hi Clo Chi class))
 			#"fg_seg w A K Bs -> fg_agr w e Lo Hi Clo Chi -> pNat Bs -> pNat Lo -> pNat Hi -> ws_le Lo Bs -> ws_le (pAdd Bs (ws_len K)) Hi -> fg_seg e A K Bs"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(exp @ exp @ exp @ exp @ exp @ exp @ iand (Lsyl anl an6l) @ !! iald i @ !! iald j @ exp @ exp
 					@ exp @ Lmpd
 					(Lmpd anr @ Lmpd anlr @ Lmpd anllr @ Lsyl (!! eal j) @ Lsyl (!! eal i) @ Lsyl anr @ Lsyl
@@ -67,7 +66,7 @@
 					(Lsyl an5lr an3l))))
 		(theorem F fgl_locsIn ((w e set) (L V Fp Lo Hi Clo Chi class))
 			#"fg_locs w L V Fp -> fg_agr w e Lo Hi Clo Chi -> pNat Fp -> pNat Lo -> pNat Hi -> ws_le Lo Fp -> ws_le (pAdd Fp (ws_len V)) Hi -> fg_locs e L V Fp"
-			(fresh
+			(with-dummies (aux1)
 				'(exp @ exp @ exp @ exp @ exp @ exp @ iand (Lsyl anl an6l) @ !! iald i @ exp @ Lmpd
 					(Lmpd anr @ Lsyl (!! eal i) @ Lsyl anr @ Lsyl an6l anl) @ Lmpd
 					(fgl_ltLe (sylc pAddNat (Lsyl an4lr anl) (Lsyl indNatCv anrl)) (Lsyl anllr anl)
@@ -111,11 +110,11 @@
 								(fgl-cl 'anlr 'fgl_ctlU)) (fgl-cl 'anr 'fgl_ctlC1))))))
 		# Sequences
 		(theorem F fgl_isSeqNil () #"fg_isSeq bytes_empty"
-			(fresh '(ws_seqEx (! seq_emptySeq seq_univ))))
+			'(!! ws_seqEx aux1 (! seq_emptySeq seq_univ)))
 		(theorem F fgl_isSeqCons ((X S class)) #"ws_isSet X -> fg_isSeq S -> fg_isSeq (seq_cons X S)"
-			(fresh '(Lcom12 @ eex @ Lcom12 @ exp @ Lsyl ws_seqEx @ sylc ws_consSeq (Lsyl ws_univ anl) anr)))
+			'(Lcom12 @ !! eex aux1 @ Lcom12 @ exp @ Lsyl (!! ws_seqEx aux2) @ sylc ws_consSeq (Lsyl ws_univ anl) anr))
 		(theorem F fgl_isSeqLen ((S class)) #"fg_isSeq S -> pNat (ws_len S)"
-			(fresh '(eex @ mpbird (Lsyl bNatCong ws_lenOf) seq_nat)))
+			'(!! eex aux1 @ mpbird (Lsyl bNatCong ws_lenOf) seq_nat))
 		# Fields of a label context value
 		(theorem F fgl_lcProj ((V Ls G Z Cp Bt class))
 			#"V = fg_lc Ls G Z Cp Bt -> ws_fst V = Ls /\ ws_fst (ws_snd V) = G /\ ws_fst (ws_snd (ws_snd V)) = Z /\ ws_fst (ws_snd (ws_snd (ws_snd V))) = Cp /\ ws_snd (ws_snd (ws_snd (ws_snd V))) = Bt"
@@ -142,11 +141,10 @@
 		(theorem F fgl_lnumCong ((Cpb B0 Cm Ls G Z Cp Bt Ls2 G2 Z2 Cp2 Bt2 class))
 			#"Ls = Ls2 /\ G = G2 /\ Z = Z2 /\ Cp = Cp2 /\ Bt = Bt2 -> (fgl_lnum Cpb B0 Cm Ls G Z Cp Bt <-> fgl_lnum Cpb B0 Cm Ls2 G2 Z2 Cp2 Bt2)"
 			(mm1-proof
-				(tac-bind (ws-mcw '(fgl_lnum Cpb B0 Cm Ls G Z Cp Bt) '(Ls G Z Cp Bt) '(Ls2 G2 Z2 Cp2 Bt2) 5)
-					(lambda (%v1) (fresh %v1)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4) (ws-mcw '(fgl_lnum Cpb B0 Cm Ls G Z Cp Bt) '(Ls G Z Cp Bt) '(Ls2 G2 Z2 Cp2 Bt2) 5))))
 		(theorem F fgl_lnumAt ((Cpb B0 Cm class) (n v set))
 			#"iterEdge n v (fgl_lnumR Cpb B0 Cm) <-> fgl_lnum Cpb B0 Cm (ws_fst v) (ws_fst (ws_snd v)) (ws_fst (ws_snd (ws_snd v))) (ws_fst (ws_snd (ws_snd (ws_snd v)))) (ws_snd (ws_snd (ws_snd (ws_snd v))))"
-			(fresh '(relationAt @ La1i @ Lsyl fgl_lnumCong @ Lsyl fgl_lcEqs (bi2i mSetEq))))
+			'(!! relationAt aux1 aux2 @ La1i @ Lsyl fgl_lnumCong @ Lsyl fgl_lcEqs (bi2i mSetEq)))
 		(theorem F fgl_lnumOf ((Cpb B0 Cm V Ls G Z Cp Bt class))
 			#"V = fg_lc Ls G Z Cp Bt -> (fgl_lnum Cpb B0 Cm (ws_fst V) (ws_fst (ws_snd V)) (ws_fst (ws_snd (ws_snd V))) (ws_fst (ws_snd (ws_snd (ws_snd V)))) (ws_snd (ws_snd (ws_snd (ws_snd V)))) <-> fgl_lnum Cpb B0 Cm Ls G Z Cp Bt)"
 			'(Lsyl fgl_lnumCong fgl_lcProj))
@@ -167,7 +165,7 @@
 		(define fgl-sT (list 'Lsyl 'fg_tysSet (fgl-k 2)))
 		(theorem F fgl_lnumPush ((M D Fn Tb Cm Cpb B0 class) (w set) (Ls G Z Cp Bt X T Zi O H Q class))
 			#"pNat Cpb -> pNat B0 -> fgl_lnum Cpb B0 Cm Ls G Z Cp Bt -> fg_lok M D Fn Tb Cm w G Z Cp Bt X T Zi O H Q -> fgl_lnum Cpb B0 Cm (ws_cons X Ls) (seq_cons T G) Zi (ms Cp) (pAdd Bt (ws_len (ws_lOuter X)))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				`(exp @ exp @ exp @ iand
 					(iand
 						(iand
@@ -180,27 +178,24 @@
 							(Taddeq2d @ opsSym @ sylc fg_lenCons ,fgl-sT ,(fgl-l 5)))) (Lsyl ax_1 ,(fgl-k 12)))))
 		(theorem F fgl_lnumStep ((M D Fn Tb Cm Cpb B0 class) (w v u set))
 			#"pNat Cpb -> pNat B0 -> fgl_lnum Cpb B0 Cm (ws_fst v) (ws_fst (ws_snd v)) (ws_fst (ws_snd (ws_snd v))) (ws_fst (ws_snd (ws_snd (ws_snd v)))) (ws_snd (ws_snd (ws_snd (ws_snd v)))) -> fg_lstep M D Fn Tb Cm w v u -> fgl_lnum Cpb B0 Cm (ws_fst u) (ws_fst (ws_snd u)) (ws_fst (ws_snd (ws_snd u))) (ws_fst (ws_snd (ws_snd (ws_snd u)))) (ws_snd (ws_snd (ws_snd (ws_snd u))))"
-			(fresh
-				'(exp @ exp @ Lcom12 @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ eex @
-					Lcom12 @ exp @ mpbird (Lsyl fgl_lnumOf (Lsyl anlr anr)) @ Lmpd (Lsyl anr anr) @ Lmpd
-					(mpbid (Lsyl fgl_lnumOf (Lsyl anll anr)) (Lsyl anr anl)) @ sylc fgl_lnumPush
-					(Lsyl anll anl) (Lsyl anlr anl))))
+			'(exp @ exp @ Lcom12 @ !! eex aux1 @ !! eex aux2 @ !! eex aux3 @ !! eex aux4 @ !! eex aux5 @ !! eex aux6 @ !! eex aux7 @ !! eex aux8 @ !! eex aux9 @ !! eex aux10 @ !! eex aux11 @
+				Lcom12 @ exp @ mpbird (Lsyl fgl_lnumOf (Lsyl anlr anr)) @ Lmpd (Lsyl anr anr) @ Lmpd
+				(mpbid (Lsyl fgl_lnumOf (Lsyl anll anr)) (Lsyl anr anl)) @ sylc fgl_lnumPush
+				(Lsyl anll anl) (Lsyl anlr anl)))
 		(theorem F fgl_lnumStable ((M D Fn Tb Cm Cpb B0 class) (w s set))
 			#"s = fg_lc mz (seq_cons (ws_results Fn) bytes_empty) (ws_results Fn) Cpb B0 -> pNat Cpb -> pNat B0 -> ws_tys (ws_results Fn) -> foldStable s (fg_lrel M D Fn Tb Cm w) (fgl_lnumR Cpb B0 Cm)"
-			(fresh
-				'(exp @ exp @ exp @ iand
-					(!! iald e @ Lsyl ax_1 @ mpbird (La1i fgl_lnumAt) @ mpbird (Lsyl fgl_lnumOf an3l) @ Lmpd
-						anr @ sylc fgl_lnumBase anllr anlr)
-					(!! iald n @ !! iald m @ !! iald v @ !! iald u @ exp @ exp @ exp @ mpbird
-						(La1i fgl_lnumAt) @ Lmpd (Lsyl (bi1i fgl_fLrelAt) anr) @ Lmpd
-						(Lsyl (bi1i fgl_lnumAt) anllr) @ sylc fgl_lnumStep (Lsyl anllr an3l) (Lsyl anlr an3l)))))
+			'(exp @ exp @ exp @ iand
+				(!! iald e @ Lsyl ax_1 @ mpbird (La1i fgl_lnumAt) @ mpbird (Lsyl fgl_lnumOf an3l) @ Lmpd
+					anr @ sylc fgl_lnumBase anllr anlr)
+				(!! iald n @ !! iald m @ !! iald v @ !! iald u @ exp @ exp @ exp @ mpbird
+					(La1i fgl_lnumAt) @ Lmpd (Lsyl (bi1i fgl_fLrelAt) anr) @ Lmpd
+					(Lsyl (bi1i fgl_lnumAt) anllr) @ sylc fgl_lnumStep (Lsyl anllr an3l) (Lsyl anlr an3l))))
 		# `fg_lctxNum` with the typed results its base case needs
 		(theorem F fgl_lctxNumT ((M D Fn Tb Cm class) (w set) (Cpb B0 Ls G Z Cp Bt class))
 			#"fg_lctx M D Fn Tb Cm w Cpb B0 Ls G Z Cp Bt -> pNat Cpb -> pNat B0 -> ws_tys (ws_results Fn) -> pNat Cp /\ pNat Bt /\ ws_le Cpb Cp /\ ws_le B0 Bt /\ fg_isSeq G /\ ws_tys Z /\ pAdd Cp (ms mz) = pAdd Cpb (ws_len G) /\ (~ Ls = mz -> ws_le Cp Cm)"
-			(fresh
-				'(eex @ eex @ eex @ exp @ exp @ exp @ mpbid (Lsyl fgl_lnumOf (Lsyl anlr an3l)) @ Lsyl
-					(bi1i fgl_lnumAt) @ sylc foldInduction
-					(Lmpd anr @ Lmpd anlr @ Lmpd anllr @ Lsyl fgl_lnumStable (Lsyl anll an3l)) (Lsyl anr an3l))))
+			'(!! eex aux1 @ !! eex aux3 @ !! eex aux2 @ exp @ exp @ exp @ mpbid (Lsyl fgl_lnumOf (Lsyl anlr an3l)) @ Lsyl
+				(bi1i fgl_lnumAt) @ sylc foldInduction
+				(Lmpd anr @ Lmpd anlr @ Lmpd anllr @ Lsyl fgl_lnumStable (Lsyl anll an3l)) (Lsyl anr an3l)))
 		# A label only reads its outer operands and its record
 		(define (fgl-exps n p) (if (= n 0) p (list 'exp (fgl-exps (- n 1) p))))
 		(define (fgl-conj l) (foldl (cdr l) (car l) (lambda (acc x) (list 'iand acc x))))
@@ -232,10 +227,9 @@
 					(sylc ws_leCong anllr (La1i mEqId)) @ bitrd (Lsyl foldL anlr) (Lsyl foldR anr))))
 		(theorem F fgl_lagrAt ((Cpb B0 CpM BtM Re class) (s n v set))
 			#"iterEdge n v (fgl_lagrR Cpb B0 CpM BtM Re s) <-> fgl_lagr Cpb B0 CpM BtM (ws_fst (ws_snd (ws_snd (ws_snd v)))) (ws_snd (ws_snd (ws_snd (ws_snd v)))) Re s n v"
-			(fresh
-				'(relationAt @ exp @ Lmpd anr @ Lmpd anl @ sylc fgl_lagrCong
-					(Lsyl ws_fstEq @ Lsyl ws_sndEq @ Lsyl ws_sndEq @ Lsyl ws_sndEq @ Lsyl (bi2i mSetEq) anr)
-					(Lsyl ws_sndEq @ Lsyl ws_sndEq @ Lsyl ws_sndEq @ Lsyl ws_sndEq @ Lsyl (bi2i mSetEq) anr))))
+			'(!! relationAt aux1 aux2 @ exp @ Lmpd anr @ Lmpd anl @ sylc fgl_lagrCong
+				(Lsyl ws_fstEq @ Lsyl ws_sndEq @ Lsyl ws_sndEq @ Lsyl ws_sndEq @ Lsyl (bi2i mSetEq) anr)
+				(Lsyl ws_sndEq @ Lsyl ws_sndEq @ Lsyl ws_sndEq @ Lsyl ws_sndEq @ Lsyl (bi2i mSetEq) anr)))
 		(define (fgl-a k) (ws-proj k 7))
 		(define (fgl-q k) (list 'Lsyl (ws-proj k 5) (fgl-a 4)))
 		(define fgl-aO (list 'Lsyl 'fgl_stkLenNat (list 'Lsyl 'anl (list 'Lsyl (ws-proj 7 12) (fgl-a 6)))))
@@ -244,7 +238,7 @@
 			((M D Fn Tb Cm Cpb B0 CpM BtM class) (w e s set) (bound n m v u set)
 				(G Z Cp Bt X T Zi O H Q class))
 			#"fg_agr w e B0 BtM Cpb CpM -> pNat Cpb -> pNat B0 -> fgl_lagr Cpb B0 CpM BtM Cp Bt (fg_lrel M D Fn Tb Cm e) s n v -> zSucc n m -> fg_lok M D Fn Tb Cm w G Z Cp Bt X T Zi O H Q -> (fg_lok M D Fn Tb Cm e G Z Cp Bt X T Zi O H Q -> iterEdge v u (fg_lrel M D Fn Tb Cm e)) -> fgl_lagr Cpb B0 CpM BtM (ms Cp) (pAdd Bt (ws_len (ws_lOuter X))) (fg_lrel M D Fn Tb Cm e) s m u"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 				`(exp @ exp @ exp @ exp @ exp @ exp @ iand
 					(iand
 						(iand (iand (Lsyl pSuccNat ,(fgl-q 1)) (sylc pAddNat ,(fgl-q 2) ,fgl-aO))
@@ -272,7 +266,7 @@
 		(define (fgl-eexs n p) (if (= n 0) p (list 'eex (fgl-eexs (- n 1) p))))
 		(theorem F fgl_lagrStep ((M D Fn Tb Cm Cpb B0 CpM BtM class) (w e s set) (bound n m v u set))
 			#"fg_agr w e B0 BtM Cpb CpM -> pNat Cpb -> pNat B0 -> fgl_lagr Cpb B0 CpM BtM (ws_fst (ws_snd (ws_snd (ws_snd v)))) (ws_snd (ws_snd (ws_snd (ws_snd v)))) (fg_lrel M D Fn Tb Cm e) s n v -> zSucc n m -> fg_lstep M D Fn Tb Cm w v u -> fgl_lagr Cpb B0 CpM BtM (ws_fst (ws_snd (ws_snd (ws_snd u)))) (ws_snd (ws_snd (ws_snd (ws_snd u)))) (fg_lrel M D Fn Tb Cm e) s m u"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 				(list 'exp
 					(list 'exp
 						(list 'exp
@@ -280,15 +274,14 @@
 								(list 'Lcom12 (fgl-eexs 11 (list 'Lcom12 (list 'exp (list 'mpbird (fgl-lcong '(Lsyl anlr anr)) (list 'Lmpd (list 'exp (list 'Lsyl '(bi2i fgl_fLrelAt) (fgl-iexs 11 '(iand (iand (Lsyl (Lsyl anll anr) anl) (Lsyl (Lsyl anlr anr) anl)) anr)))) (list 'Lmpd '(Lsyl anr anr) (list 'Lmpd (fgl-g 5) (list 'Lmpd (list 'mpbid (fgl-lcong '(Lsyl anll anr)) (fgl-g 4)) (list 'Lmpd (fgl-g 3) (list 'Lmpd (fgl-g 2) (list 'Lsyl 'fgl_lagrPush (fgl-g 1)))))))))))))))))))
 		(theorem F fgl_lagrStable ((M D Fn Tb Cm Cpb B0 CpM BtM class) (w e s set))
 			#"s = fg_lc mz (seq_cons (ws_results Fn) bytes_empty) (ws_results Fn) Cpb B0 -> fg_agr w e B0 BtM Cpb CpM -> pNat Cpb -> pNat B0 -> foldStable s (fg_lrel M D Fn Tb Cm w) (fgl_lagrR Cpb B0 CpM BtM (fg_lrel M D Fn Tb Cm e) s)"
-			(fresh
-				`(exp @ exp @ exp @ iand
-					(!! iald z0 @ exp @ mpbird (La1i fgl_lagrAt) @ mpbird ,(fgl-lcong '(Lsyl an3l anl)) @ iand
-						(iand (iand (iand (Lsyl anlr anl) (Lsyl anr anl)) (fgl_leId (Lsyl anlr anl)))
-							(fgl_leId (Lsyl anr anl))) (a1d @ a1d @ a1d @ a1d @ Lsyl foldZero anr))
-					(!! iald n @ !! iald m @ !! iald v @ !! iald u @ exp @ exp @ exp @ mpbird
-						(La1i fgl_lagrAt) @ Lmpd (Lsyl (bi1i fgl_fLrelAt) anr) @ Lmpd anlr @ Lmpd
-						(Lsyl (bi1i fgl_lagrAt) anllr) @ Lmpd (Lsyl anr an3l) @ Lmpd (Lsyl anlr an3l) @ Lsyl
-						fgl_lagrStep (Lsyl anllr an3l)))))
+			`(exp @ exp @ exp @ iand
+				(!! iald z0 @ exp @ mpbird (La1i fgl_lagrAt) @ mpbird ,(fgl-lcong '(Lsyl an3l anl)) @ iand
+					(iand (iand (iand (Lsyl anlr anl) (Lsyl anr anl)) (fgl_leId (Lsyl anlr anl)))
+						(fgl_leId (Lsyl anr anl))) (a1d @ a1d @ a1d @ a1d @ Lsyl foldZero anr))
+				(!! iald n @ !! iald m @ !! iald v @ !! iald u @ exp @ exp @ exp @ mpbird
+					(La1i fgl_lagrAt) @ Lmpd (Lsyl (bi1i fgl_fLrelAt) anr) @ Lmpd anlr @ Lmpd
+					(Lsyl (bi1i fgl_lagrAt) anllr) @ Lmpd (Lsyl anr an3l) @ Lmpd (Lsyl anlr an3l) @ Lsyl
+					fgl_lagrStep (Lsyl anllr an3l))))
 		# `fg_lctxAgr` for natural bases
 		(theorem F fgl_lctxIn ((M D Fn Tb Cm class) (w e set) (Cpb B0 Ls G Z Cp Bt class))
 			#"fg_lctx M D Fn Tb Cm w Cpb B0 Ls G Z Cp Bt -> fg_agr w e B0 Bt Cpb Cp -> pNat Cpb -> pNat B0 -> fg_lctx M D Fn Tb Cm e Cpb B0 Ls G Z Cp Bt"
@@ -298,93 +291,85 @@
 							(list 'mpbid (fgl-lcong '(Lsyl anlr an3l))
 								'(Lsyl (bi1i fgl_lagrAt) (sylc foldInduction (Lmpd anr (Lmpd anlr (Lmpd anllr (Lsyl fgl_lagrStable (Lsyl anll an3l))))) (Lsyl anr an3l))))))
 					(let* ((q (lambda (k) (list 'Lsyl (ws-proj k 5) lg))))
-						(fresh
-							`(eex
-								(eex (eex (exp (exp (exp (Lsyl iex (Lsyl iex (Lsyl iex (iand (iand (Lsyl anll an3l) (Lsyl anlr an3l)) (Lmpd (fgl_leId ,(q 2)) (Lmpd (fgl_leId ,(q 1)) (Lmpd ,(q 2) (Lmpd ,(q 1) ,(q 5))))))))))))))))))))
+						(refine
+							`(!! eex aux3
+								(!! eex aux2 (!! eex aux1 (exp (exp (exp (Lsyl iex (Lsyl iex (Lsyl iex (iand (iand (Lsyl anll an3l) (Lsyl anlr an3l)) (Lmpd (fgl_leId ,(q 2)) (Lmpd (fgl_leId ,(q 1)) (Lmpd ,(q 2) (Lmpd ,(q 1) ,(q 5))))))))))))))))))))
 		# Elements of naturals are naturals (as zf.3 `nat.mm1`)
 		(def F local fgl_ntHc ((dummy i n set)) class #"{n | finiteNat n /\ A. i (i es. n -> finiteNat i)}")
 		(theorem F fgl_ntHcAt ((t set) (bound i set))
 			#"t ec. fgl_ntHc <-> finiteNat t /\ A. i (i es. t -> finiteNat i)"
-			(fresh '(!! mBeta x @ aneqd bFin (!! aleqd i @ imeq1d elemEq2))))
+			'(!! mBeta x @ aneqd bFin (!! aleqd i @ imeq1d elemEq2)))
 		(theorem F fgl_ntHcInd () #"zIndC fgl_ntHc"
-			(fresh
-				'(iani
-					(!! ax_gen c @ Lsyl (bi2i fgl_ntHcAt) @ iand finiteZero
-						(!! iald i @ Lsyl absurd (!! eal i)))
-					(!! ax_gen a @ !! ax_gen b @ exp @ Lsyl (bi2i fgl_ntHcAt) @ iand
-						(sylc finiteStep (Lsyl anl (Lsyl (bi1i fgl_ntHcAt) anl)) anr)
-						(!! iald i @ exp @ Lmpd (mpbid (Lsyl (!! eal i) (Lsyl anr anl)) anr) @ eord
-							(exp @ Lmpd anr
-								(Lsyl (!! eal i) (Lsyl anr (Lsyl (bi1i fgl_ntHcAt) (Lsyl anl anll)))))
-							(exp @ mpbird (Lsyl bFin anr) (Lsyl anl (Lsyl (bi1i fgl_ntHcAt) (Lsyl anl anll)))))))))
+			'(iani
+				(!! ax_gen c @ Lsyl (bi2i fgl_ntHcAt) @ iand finiteZero
+					(!! iald i @ Lsyl absurd (!! eal i)))
+				(!! ax_gen a @ !! ax_gen b @ exp @ Lsyl (bi2i fgl_ntHcAt) @ iand
+					(sylc finiteStep (Lsyl anl (Lsyl (bi1i (!! fgl_ntHcAt aux1)) anl)) anr)
+					(!! iald i @ exp @ Lmpd (mpbid (Lsyl (!! eal i) (Lsyl anr anl)) anr) @ eord
+						(exp @ Lmpd anr
+							(Lsyl (!! eal i) (Lsyl anr (Lsyl (bi1i fgl_ntHcAt) (Lsyl anl anll)))))
+						(exp @ mpbird (Lsyl bFin anr) (Lsyl anl (Lsyl (bi1i (!! fgl_ntHcAt aux2)) (Lsyl anl anll))))))))
 		(theorem F fgl_ntFinEl ((i set) (bound n set)) #"finiteNat n -> i es. n -> finiteNat i"
-			(fresh
-				'(Lsyl (!! get i2 @ bi1d @ imeqd elemEq bFin)
-					(Lsyl anr (Lsyl (bi1i fgl_ntHcAt) (finiteInduction fgl_ntHcInd))))))
+			'(Lsyl (!! get i2 @ bi1d @ imeqd elemEq bFin)
+				(Lsyl anr (Lsyl (bi1i fgl_ntHcAt) (finiteInduction fgl_ntHcInd)))))
 		# A sum with a finite addend contains or equals the augend
 		(def F local fgl_ntLe ((a set) (dummy c d set)) class
 			#"{d | A. c (zPlus a d c -> a es. c \/ a =s c)}")
 		(theorem F fgl_ntLeAt ((a t set) (bound c set))
 			#"t ec. fgl_ntLe a <-> A. c (zPlus a t c -> a es. c \/ a =s c)"
-			(fresh '(!! mBeta x @ !! aleqd c @ imeq1d foldL)))
+			'(!! mBeta x @ !! aleqd c @ imeq1d foldL))
 		(theorem F fgl_ntLeInd ((a set)) #"zIndC (fgl_ntLe a)"
-			(fresh
-				'(iani
-					(!! ax_gen z @ Lsyl (bi2i fgl_ntLeAt) @ !! iald c @ exp @ Lsyl orr @ Lsyl eqcom @ mpbid
-						(Lsyl plusZero anl) anr)
-					(!! ax_gen u @ !! ax_gen v @ exp @ Lsyl (bi2i fgl_ntLeAt) @ !! iald c @ exp @ !! opsUse w
-						(mpbid (Lsyl plusSucc anlr) anr) @ Lsyl orl @ mpbird (Lsyl succMember (Lsyl anr anr))
-						@ Lmpd (Lsyl anl anr) @ Lsyl (!! eal w) @ Lsyl (bi1i fgl_ntLeAt) (Lsyl anll anl)))))
+			'(iani
+				(!! ax_gen z @ Lsyl (bi2i fgl_ntLeAt) @ !! iald c @ exp @ Lsyl orr @ Lsyl eqcom @ mpbid
+					(Lsyl plusZero anl) anr)
+				(!! ax_gen u @ !! ax_gen v @ exp @ Lsyl (bi2i fgl_ntLeAt) @ !! iald c @ exp @ !! opsUse w
+					(mpbid (Lsyl plusSucc anlr) anr) @ Lsyl orl @ mpbird (Lsyl succMember (Lsyl anr anr))
+					@ Lmpd (Lsyl anl anr) @ Lsyl (!! eal w) @ Lsyl (bi1i fgl_ntLeAt) (Lsyl anll anl))))
 		(theorem F fgl_ntPlusLe ((bound a b c set)) #"finiteNat b -> zPlus a b c -> a es. c \/ a =s c"
-			(fresh '(Lsyl (!! eal c) (Lsyl (bi1i fgl_ntLeAt) (finiteInduction fgl_ntLeInd)))))
+			'(Lsyl (!! eal c) (Lsyl (bi1i fgl_ntLeAt) (finiteInduction fgl_ntLeInd))))
 		(theorem F fgl_ntPlusFin ((bound a b c set))
 			#"finiteNat b -> zPlus a b c -> finiteNat c -> finiteNat a"
 			'(exp @ exp @ Lmpd (sylc fgl_ntPlusLe anll anlr) @ eord
 				(exp @ sylc fgl_ntFinEl (Lsyl anr anl) anr) (exp @ mpbird (Lsyl bFin anr) (Lsyl anr anl))))
 		(theorem F fgl_ntMsBit ((A class) (x set)) #"x ec. ms A <-> x ec. A \/ x = A"
-			(fresh '(!! mBeta y @ oreqd ws_elCong bEqSet1)))
+			'(!! mBeta y @ oreqd ws_elCong bEqSet1))
 		(theorem F fgl_ntSetEq ((X Y class)) #"X = Y -> ws_isSet X -> ws_isSet Y"
-			(fresh '(eximd @ Lcom12 Teqtr)))
+			'(!! eximd aux1 @ Lcom12 Teqtr))
 		(theorem F fgl_ntMsSet ((A class) (a set)) #"a = ms A -> ws_isSet A"
-			(fresh
-				'(Lsyl contra @ exp @ sylc fgl_ntSetEq
-					(mEqTrd anl @ !! iald x @ ibid
-						(exp @ Lmpd (Lsyl (bi1i fgl_ntMsBit) anr) @ eord idd
-							(exp @ sylc absurd (Lsyl anr anll) (sylc fgl_ntSetEq anr (La1i ws_setSet))))
-						(La1i @ Lsyl (bi2i fgl_ntMsBit) orl)) (La1i ws_setSet))))
+			'(Lsyl contra @ exp @ sylc fgl_ntSetEq
+				(mEqTrd anl @ !! iald x @ ibid
+					(exp @ Lmpd (Lsyl (bi1i fgl_ntMsBit) anr) @ eord idd
+						(exp @ sylc absurd (Lsyl anr anll) (sylc fgl_ntSetEq anr (La1i ws_setSet))))
+					(La1i @ Lsyl (bi2i fgl_ntMsBit) orl)) (La1i ws_setSet)))
 		(theorem F fgl_ntMsNat ((A class) (bound a set)) #"a = ms A -> finiteNat a -> pNat A"
-			(fresh
-				'(exp @ Lmpd (Lsyl fgl_ntMsSet anl) @ !! eximd k @ exp @ iand
-					(sylc fgl_ntFinEl anlr @ Lsyl (bi1i mMember) @ mpbird (Lsyl bCEval anll)
-						(Lsyl (bi2i fgl_ntMsBit) (Lsyl orr anr))) anr)))
+			'(exp @ Lmpd (Lsyl fgl_ntMsSet anl) @ !! eximd k @ exp @ iand
+				(sylc fgl_ntFinEl anlr @ Lsyl (bi1i mMember) @ mpbird (Lsyl bCEval anll)
+					(Lsyl (bi2i fgl_ntMsBit) (Lsyl orr anr))) anr))
 		(theorem F fgl_leNat ((A B class)) #"ws_le A B -> pNat B -> pNat A"
-			(fresh
-				'(exp @ !! opsUseNat n anr @ !! opsUse d (Lsyl anl anl) @ Lmpd
-					(Lsyl (bi1i opsBit) @ mpbird (Lsyl bCEval anrr)
-						(Lsyl (bi2i fgl_ntMsBit) (Lsyl orr (Lsyl anr anlr)))) @ !! opsElim a @ !! opsElim b @
-					!! opsElim c @ exp @ sylc fgl_ntMsNat (Lsyl anll (Lsyl anl anr)) @ Lmpd
-					(!! opsUseNat m (Lsyl pSuccNat (Lsyl anr an3l)) @ mpbird
-						(Lsyl bFin
-							(sylc labelUnique
-								(anwl @ mEqTrd (opsAddPick (Lsyl anll (Lsyl anl anr)) (Lsyl anlr (Lsyl anl anr)) (mpbird (Lsyl bFin (Lsyl (bi1i mSetEq) (Lsyl anlr (Lsyl anl anr)))) (Lsyl anrl anl)) (Lsyl anr (Lsyl anl anr))) (Lsyl anrr anl))
-								(Lsyl anr anr))) (Lsyl anl anr)) @ sylc fgl_ntPlusFin
-					(mpbird (Lsyl bFin (Lsyl (bi1i mSetEq) (Lsyl anlr (Lsyl anl anr)))) (Lsyl anrl anl))
-					(Lsyl anr (Lsyl anl anr)))))
+			'(exp @ !! opsUseNat n anr @ !! opsUse d (Lsyl anl anl) @ Lmpd
+				(Lsyl (bi1i opsBit) @ mpbird (Lsyl bCEval anrr)
+					(Lsyl (bi2i fgl_ntMsBit) (Lsyl orr (Lsyl anr anlr)))) @ !! opsElim a @ !! opsElim b @
+				!! opsElim c @ exp @ sylc fgl_ntMsNat (Lsyl anll (Lsyl anl anr)) @ Lmpd
+				(!! opsUseNat m (Lsyl pSuccNat (Lsyl anr an3l)) @ mpbird
+					(Lsyl bFin
+						(sylc labelUnique
+							(anwl @ mEqTrd (opsAddPick (Lsyl anll (Lsyl anl anr)) (Lsyl anlr (Lsyl anl anr)) (mpbird (Lsyl bFin (Lsyl (bi1i mSetEq) (Lsyl anlr (Lsyl anl anr)))) (Lsyl anrl anl)) (Lsyl anr (Lsyl anl anr))) (Lsyl anrr anl))
+							(Lsyl anr anr))) (Lsyl anl anr)) @ sylc fgl_ntPlusFin
+				(mpbird (Lsyl bFin (Lsyl (bi1i mSetEq) (Lsyl anlr (Lsyl anl anr)))) (Lsyl anrl anl))
+				(Lsyl anr (Lsyl anl anr))))
 		(theorem F fgl_leNatR ((A B class)) #"pNat A -> ws_le A B -> pNat B"
-			(fresh
-				'(exp @ !! opsUse d anr @ !! opsUseNat a
-					(mpbid (Lsyl bNatCong anrr) (sylc pAddNat (Lsyl pSuccNat anll) (Lsyl indNatCv anrl))) @
-					sylc fgl_ntMsNat anrr anrl)))
+			'(exp @ !! opsUse d anr @ !! opsUseNat a
+				(mpbid (Lsyl bNatCong anrr) (sylc pAddNat (Lsyl pSuccNat anll) (Lsyl indNatCv anrl))) @
+				sylc fgl_ntMsNat anrr anrl))
 		(theorem F fgl_agrId ((w set) (Lo Hi Clo Chi class)) #"fg_agr w w Lo Hi Clo Chi"
-			(fresh '(!! ax_gen h @ !! ax_gen i @ !! ax_gen x @ La1i Lbiid)))
+			'(!! ax_gen h @ !! ax_gen i @ !! ax_gen x @ La1i Lbiid))
 		# Bounds of a label context
 		(theorem F fgl_lctxBd ((M D Fn Tb Cm class) (w set) (Cpb B0 Ls G Z Cp Bt class))
 			#"fg_lctx M D Fn Tb Cm w Cpb B0 Ls G Z Cp Bt -> pNat Cpb -> pNat B0 -> pNat Cp /\ pNat Bt /\ ws_le Cpb Cp /\ ws_le B0 Bt"
-			(fresh
-				`(eex @ eex @ eex @ exp @ exp @ Lsyl anl @ mpbid ,(fgl-lcong '(Lsyl anlr anll)) @ Lsyl
-					(bi1i fgl_lagrAt) @ sylc foldInduction
-					(Lmpd anr @ Lmpd anlr @ Lmpd (La1i fgl_agrId) @ Lsyl
-						(! fgl_lagrStable M D Fn Tb Cm Cpb B0 Cp Bt w w _) (Lsyl anll anll)) (Lsyl anr anll))))
+			`(eex @ !! eex aux3 @ !! eex aux2 @ exp @ exp @ Lsyl anl @ mpbid ,(fgl-lcong '(Lsyl anlr anll)) @ Lsyl
+				(bi1i fgl_lagrAt) @ sylc foldInduction
+				(Lmpd anr @ Lmpd anlr @ Lmpd (La1i fgl_agrId) @ Lsyl
+					(! fgl_lagrStable M D Fn Tb Cm Cpb B0 Cp Bt w w aux1) (Lsyl anll anll)) (Lsyl anr anll)))
 		# Frame context values
 		(theorem F fgl_frProj ((V Fs Fn Fp Cpb U class))
 			#"V = fg_fr Fs Fn Fp Cpb U -> ws_fst V = Fs /\ ws_fst (ws_snd V) = Fn /\ ws_fst (ws_snd (ws_snd V)) = Fp /\ ws_fst (ws_snd (ws_snd (ws_snd V))) = Cpb /\ ws_snd (ws_snd (ws_snd (ws_snd V))) = U"
@@ -395,20 +380,18 @@
 		(theorem F fgl_fnumCong ((B Fp Cpb U Fp2 Cpb2 U2 class))
 			#"Fp = Fp2 /\ Cpb = Cpb2 /\ U = U2 -> (fgl_fnum B Fp Cpb U <-> fgl_fnum B Fp2 Cpb2 U2)"
 			(mm1-proof
-				(tac-bind (ws-mcw '(fgl_fnum B Fp Cpb U) '(Fp Cpb U) '(Fp2 Cpb2 U2) 3)
-					(lambda (%v2) (fresh %v2)))))
+				(mm1-with-dummies (aux1 aux2 aux3) (ws-mcw '(fgl_fnum B Fp Cpb U) '(Fp Cpb U) '(Fp2 Cpb2 U2) 3))))
 		(theorem F fgl_fnumAt ((B class) (n v set))
 			#"iterEdge n v (fgl_fnumR B) <-> fgl_fnum B (ws_fst (ws_snd (ws_snd v))) (ws_fst (ws_snd (ws_snd (ws_snd v)))) (ws_snd (ws_snd (ws_snd (ws_snd v))))"
-			(fresh
-				'(relationAt @ La1i @ Lsyl fgl_fnumCong @ Lsyl (iand (iand anllr anlr) anr) @ Lsyl fgl_lcEqs
-					(bi2i mSetEq))))
+			'(!! relationAt aux1 aux2 @ La1i @ Lsyl fgl_fnumCong @ Lsyl (iand (iand anllr anlr) anr) @ Lsyl fgl_lcEqs
+				(bi2i mSetEq)))
 		(theorem F fgl_fnumOf ((B V Fs Fn Fp Cpb U class))
 			#"V = fg_fr Fs Fn Fp Cpb U -> (fgl_fnum B (ws_fst (ws_snd (ws_snd V))) (ws_fst (ws_snd (ws_snd (ws_snd V)))) (ws_snd (ws_snd (ws_snd (ws_snd V)))) <-> fgl_fnum B Fp Cpb U)"
 			'(Lsyl fgl_fnumCong @ Lsyl (iand (iand anllr anlr) anr) fgl_frProj))
 		(define (fgl-f k) (list 'Lsyl (ws-proj k 8) 'anr))
 		(theorem F fgl_fnumPush ((M B D class) (w set) (Fs Fn Fp Cpb U X Gn Gp Gc Gu class))
 			#"pNat B -> fgl_fnum B Fp Cpb U -> fg_fok M B D w Fs Fn Fp Cpb U X Gn Gp Gc Gu -> fgl_fnum B Gp Gc Gu"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21)
 				`(exp @ exp @ iand
 					(iand
 						(Lmpd ,(fgl-f 8) @ eord
@@ -422,26 +405,23 @@
 						(sylc fgl_leNat ,(fgl-f 5) anll)) ,(fgl-f 5))))
 		(theorem F fgl_fnumStep ((M B D class) (w v u set))
 			#"pNat B -> fgl_fnum B (ws_fst (ws_snd (ws_snd v))) (ws_fst (ws_snd (ws_snd (ws_snd v)))) (ws_snd (ws_snd (ws_snd (ws_snd v)))) -> fg_fstep M B D w v u -> fgl_fnum B (ws_fst (ws_snd (ws_snd u))) (ws_fst (ws_snd (ws_snd (ws_snd u)))) (ws_snd (ws_snd (ws_snd (ws_snd u))))"
-			(fresh
-				'(exp @ Lcom12 @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ eex @ Lcom12 @ exp @
-					mpbird (Lsyl fgl_fnumOf (Lsyl anlr anr)) @ Lmpd (Lsyl anr anr) @ Lmpd
-					(mpbid (Lsyl fgl_fnumOf (Lsyl anll anr)) (Lsyl anr anl)) @ Lsyl fgl_fnumPush
-					(Lsyl anl anl))))
+			'(exp @ Lcom12 @ !! eex aux1 @ !! eex aux2 @ !! eex aux3 @ !! eex aux4 @ !! eex aux5 @ !! eex aux6 @ !! eex aux7 @ !! eex aux8 @ !! eex aux9 @ !! eex aux10 @ Lcom12 @ exp @
+				mpbird (Lsyl fgl_fnumOf (Lsyl anlr anr)) @ Lmpd (Lsyl anr anr) @ Lmpd
+				(mpbid (Lsyl fgl_fnumOf (Lsyl anll anr)) (Lsyl anr anl)) @ Lsyl fgl_fnumPush
+				(Lsyl anl anl)))
 		(theorem F fgl_fnumStable ((M B D class) (w s set))
 			#"s = fg_fr mz mz mz mz mz -> pNat B -> foldStable s (fg_frel M B D w) (fgl_fnumR B)"
-			(fresh
-				'(exp @ iand
-					(!! iald z0 @ Lsyl ax_1 @ mpbird (La1i fgl_fnumAt) @ mpbird (Lsyl fgl_fnumOf anl) @ iand
-						(iand (iand (La1i pZeroNat) (La1i pZeroNat)) (La1i pZeroNat))
-						(word_ltI anr (Dadd11 anr)))
-					(!! iald n @ !! iald m @ !! iald v @ !! iald u @ exp @ exp @ exp @ mpbird
-						(La1i fgl_fnumAt) @ Lmpd (Lsyl (bi1i fgl_fFrelAt) anr) @ Lmpd
-						(Lsyl (bi1i fgl_fnumAt) anllr) @ Lsyl fgl_fnumStep (Lsyl anr an3l)))))
+			'(exp @ iand
+				(!! iald z0 @ Lsyl ax_1 @ mpbird (La1i fgl_fnumAt) @ mpbird (Lsyl fgl_fnumOf anl) @ iand
+					(iand (iand (La1i pZeroNat) (La1i pZeroNat)) (La1i pZeroNat))
+					(word_ltI anr (Dadd11 anr)))
+				(!! iald n @ !! iald m @ !! iald v @ !! iald u @ exp @ exp @ exp @ mpbird
+					(La1i fgl_fnumAt) @ Lmpd (Lsyl (bi1i fgl_fFrelAt) anr) @ Lmpd
+					(Lsyl (bi1i fgl_fnumAt) anllr) @ Lsyl fgl_fnumStep (Lsyl anr an3l))))
 		(theorem F fg_fctxNum ((M B D class) (w set) (Fs Fn Fp Cpb U class))
 			#"fg_fctx M B D w Fs Fn Fp Cpb U -> pNat B -> pNat Fp /\ pNat Cpb /\ pNat U /\ ws_le U B"
-			(fresh
-				'(eex @ eex @ eex @ exp @ mpbid (Lsyl fgl_fnumOf (Lsyl anlr anl)) @ Lsyl (bi1i fgl_fnumAt) @
-					sylc foldInduction (Lmpd anr @ Lsyl fgl_fnumStable (Lsyl anll anl)) (Lsyl anr anl))))
+			'(!! eex aux1 @ !! eex aux3 @ !! eex aux2 @ exp @ mpbid (Lsyl fgl_fnumOf (Lsyl anlr anl)) @ Lsyl (bi1i fgl_fnumAt) @
+				sylc foldInduction (Lmpd anr @ Lsyl fgl_fnumStable (Lsyl anll anl)) (Lsyl anr anl)))
 		# A frame step raises both thresholds
 		(define (fgl-ap f as)
 			(foldl (cdr (cdr as)) (list 'sylc f (car as) (car (cdr as))) (lambda (acc x) (list 'Lmpd x acc))))
@@ -461,7 +441,7 @@
 				((lambda ()
 						(mm1-lazy
 							(let ((fc (list 'Lmpd (fgl-r 1) '(Lsyl anlr anl))))
-								(let ((nr (fgl-nr '(Lsyl an3l anl) '(Lsyl anllr anl)))) (let ((nLt (nth 0 nr))) (let ((nB0 (nth 1 nr))) (let ((pcp (nth 2 nr))) (let ((pbt (nth 3 nr))) (let ((leCb (nth 4 nr))) (let ((leB0 (nth 5 nr))) (let ((nO (nth 6 nr))) (let ((nBtO (nth 7 nr))) (fresh `(exp (exp (exp (Lmpd (Lsyl ,(ws-proj 8 8) anr) (eord (exp (iand (iand (iand (mpbird (Lsyl bNatCong ,(fgl-r 7)) (La1i pZeroNat)) (mpbird (Lsyl bNatCong ,(fgl-r 8)) (La1i (pSuccNat pZeroNat)))) (mpbird (sylc ws_leCong (Lsyl anl ,fc) ,(fgl-r 7)) (La1i (ordLtSuccSelf pZeroNat)))) (mpbird (sylc ws_leCong (Lsyl anr ,fc) ,(fgl-r 8)) (fgl_leSuc (La1i pZeroNat))))) (syl5 anr (Lcom12 (eex (eex (eex (eex (eex (eex (Lcom12 (exp (iand (iand (iand (mpbird (Lsyl bNatCong ,(fgl-n 7)) ,nBtO) (mpbird (Lsyl bNatCong ,(fgl-n 8)) (Lsyl pSuccNat ,pcp))) (mpbird (sylc ws_leCong (La1i mEqId) ,(fgl-n 7)) (fgl_leTr (Lsyl an3l anl) ,pbt (fgl_leTr (Lsyl an3l anl) ,nB0 (fgl_leAdd (Lsyl an3l anl) ,nLt) ,leB0) (fgl_leAdd ,pbt ,nO)))) (mpbird (sylc ws_leCong (La1i mEqId) ,(fgl-n 8)) (fgl_leTr (Lsyl anllr anl) ,pcp ,leCb (fgl_leSuc ,pcp)))))))))))))))))))))))))))))))))))
+								(let ((nr (fgl-nr '(Lsyl an3l anl) '(Lsyl anllr anl)))) (let ((nLt (nth 0 nr))) (let ((nB0 (nth 1 nr))) (let ((pcp (nth 2 nr))) (let ((pbt (nth 3 nr))) (let ((leCb (nth 4 nr))) (let ((leB0 (nth 5 nr))) (let ((nO (nth 6 nr))) (let ((nBtO (nth 7 nr))) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20) `(exp (exp (exp (Lmpd (Lsyl ,(ws-proj 8 8) anr) (eord (exp (iand (iand (iand (mpbird (Lsyl bNatCong ,(fgl-r 7)) (La1i pZeroNat)) (mpbird (Lsyl bNatCong ,(fgl-r 8)) (La1i (pSuccNat pZeroNat)))) (mpbird (sylc ws_leCong (Lsyl anl ,fc) ,(fgl-r 7)) (La1i (ordLtSuccSelf pZeroNat)))) (mpbird (sylc ws_leCong (Lsyl anr ,fc) ,(fgl-r 8)) (fgl_leSuc (La1i pZeroNat))))) (syl5 anr (Lcom12 (eex (eex (eex (eex (eex (eex (Lcom12 (exp (iand (iand (iand (mpbird (Lsyl bNatCong ,(fgl-n 7)) ,nBtO) (mpbird (Lsyl bNatCong ,(fgl-n 8)) (Lsyl pSuccNat ,pcp))) (mpbird (sylc ws_leCong (La1i mEqId) ,(fgl-n 7)) (fgl_leTr (Lsyl an3l anl) ,pbt (fgl_leTr (Lsyl an3l anl) ,nB0 (fgl_leAdd (Lsyl an3l anl) ,nLt) ,leB0) (fgl_leAdd ,pbt ,nO)))) (mpbird (sylc ws_leCong (La1i mEqId) ,(fgl-n 8)) (fgl_leTr (Lsyl anllr anl) ,pcp ,leCb (fgl_leSuc ,pcp)))))))))))))))))))))))))))))))))))
 		# A frame only reads its caller's locals, labels, outer operands and record
 		(theorem F fgl_fokBodyIn ((M D class) (w e set) (Fn Fp Cpb U X Gn Gp Gc G Z CP BT O Q Hi Chi class))
 			#"fg_agr w e mz Hi mz Chi -> pNat Fp -> pNat Cpb -> pNat Hi -> pNat Chi -> ws_le Gp Hi -> ws_le Gc Chi -> fg_locs w (fg_lt Fn) (ws_fVars X) Fp /\ fg_lctx M D Fn (fg_tb Fn Fp) (pAdd Cpb D) w Cpb (pAdd Fp (ws_len (fg_lt Fn))) (ws_fLabels X) G Z CP BT /\ fg_seg w O (ws_fOuter X) BT /\ fg_der (ws_funcs M) (fg_lt Fn) (ws_results Fn) D (ws_jdg G (ws_fResume X) (ws_app (ws_results Gn) O) Z Q) /\ ws_le (pAdd BT Q) (fg_tb Fn Fp) /\ ws_fResume X e. fe_sub M /\ Gp = pAdd BT (ws_len (ws_fOuter X)) /\ Gc = ms CP /\ fg_frec w CP (ws_fN X) Gp Fp U (ws_fResume X) -> fg_locs e (fg_lt Fn) (ws_fVars X) Fp /\ fg_lctx M D Fn (fg_tb Fn Fp) (pAdd Cpb D) e Cpb (pAdd Fp (ws_len (fg_lt Fn))) (ws_fLabels X) G Z CP BT /\ fg_seg e O (ws_fOuter X) BT /\ fg_der (ws_funcs M) (fg_lt Fn) (ws_results Fn) D (ws_jdg G (ws_fResume X) (ws_app (ws_results Gn) O) Z Q) /\ ws_le (pAdd BT Q) (fg_tb Fn Fp) /\ ws_fResume X e. fe_sub M /\ Gp = pAdd BT (ws_len (ws_fOuter X)) /\ Gc = ms CP /\ fg_frec e CP (ws_fN X) Gp Fp U (ws_fResume X)"
@@ -469,14 +449,14 @@
 				((lambda ()
 						(mm1-lazy
 							(letrec ((H (lambda (k) (ws-proj (- k 1) 8))))
-								(let ((nr (fgl-nr (H 3) (H 4)))) (let ((nB0 (nth 1 nr))) (let ((pcp (nth 2 nr))) (let ((pbt (nth 3 nr))) (let ((leB0 (nth 5 nr))) (let ((nO (nth 6 nr))) (let ((nBtO (nth 7 nr))) (let ((leGpHi (list 'mpbid (list 'sylc 'ws_leCong (fgl-n 7) '(La1i mEqId)) (H 7)))) (let ((leBtHi (list 'fgl_leTr pbt nBtO (list 'fgl_leAdd pbt nO) leGpHi))) (let ((leGcChi (list 'mpbid (list 'sylc 'ws_leCong (fgl-n 8) '(La1i mEqId)) (H 8)))) (let ((leCpChi (list 'fgl_leTr pcp (list 'Lsyl 'pSuccNat pcp) (list 'fgl_leSuc pcp) leGcChi))) (let ((z '(La1i pZeroNat))) (let ((n1 (fgl-ap 'fgl_locsIn (list (fgl-n 1) (H 2) (H 3) z (H 5) (fgl-le0 (H 3)) (list 'mpbird (list 'sylc 'ws_leCong (list 'Taddeq2d (list 'Lsyl 'fg_stkLen (list 'Lsyl 'anl (fgl-n 1)))) '(La1i mEqId)) (list 'fgl_leTr nB0 pbt leB0 leBtHi)))))) (let ((agr (fgl-ap 'fg_agrSub (list (H 2) z (H 5) z (H 6) nB0 pbt (H 4) pcp (fgl-le0 nB0) leBtHi (fgl-le0 (H 4)) leCpChi)))) (let ((n2 (fgl-ap 'fgl_lctxIn (list (fgl-n 2) agr (H 4) nB0)))) (let ((n3 (fgl-ap 'fgl_segIn (list (fgl-n 3) (H 2) pbt z (H 5) (fgl-le0 pbt) leGpHi)))) (let ((n9 (fgl-ap 'fgl_frecIn (list (fgl-n 9) (H 2) (fgl-le0 pcp) (list 'fgl_ltLe pcp (H 6) (list 'Lsyl 'ordLtSuccSelf pcp) leGcChi))))) (fresh (fgl-exps 7 (fgl-conj (list n1 n2 n3 (fgl-n 4) (fgl-n 5) (fgl-n 6) (fgl-n 7) (fgl-n 8) n9)))))))))))))))))))))))))))
+								(let ((nr (fgl-nr (H 3) (H 4)))) (let ((nB0 (nth 1 nr))) (let ((pcp (nth 2 nr))) (let ((pbt (nth 3 nr))) (let ((leB0 (nth 5 nr))) (let ((nO (nth 6 nr))) (let ((nBtO (nth 7 nr))) (let ((leGpHi (list 'mpbid (list 'sylc 'ws_leCong (fgl-n 7) '(La1i mEqId)) (H 7)))) (let ((leBtHi (list 'fgl_leTr pbt nBtO (list 'fgl_leAdd pbt nO) leGpHi))) (let ((leGcChi (list 'mpbid (list 'sylc 'ws_leCong (fgl-n 8) '(La1i mEqId)) (H 8)))) (let ((leCpChi (list 'fgl_leTr pcp (list 'Lsyl 'pSuccNat pcp) (list 'fgl_leSuc pcp) leGcChi))) (let ((z '(La1i pZeroNat))) (let ((n1 (fgl-ap 'fgl_locsIn (list (fgl-n 1) (H 2) (H 3) z (H 5) (fgl-le0 (H 3)) (list 'mpbird (list 'sylc 'ws_leCong (list 'Taddeq2d (list 'Lsyl 'fg_stkLen (list 'Lsyl 'anl (fgl-n 1)))) '(La1i mEqId)) (list 'fgl_leTr nB0 pbt leB0 leBtHi)))))) (let ((agr (fgl-ap 'fg_agrSub (list (H 2) z (H 5) z (H 6) nB0 pbt (H 4) pcp (fgl-le0 nB0) leBtHi (fgl-le0 (H 4)) leCpChi)))) (let ((n2 (fgl-ap 'fgl_lctxIn (list (fgl-n 2) agr (H 4) nB0)))) (let ((n3 (fgl-ap 'fgl_segIn (list (fgl-n 3) (H 2) pbt z (H 5) (fgl-le0 pbt) leGpHi)))) (let ((n9 (fgl-ap 'fgl_frecIn (list (fgl-n 9) (H 2) (fgl-le0 pcp) (list 'fgl_ltLe pcp (H 6) (list 'Lsyl 'ordLtSuccSelf pcp) leGcChi))))) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34) (fgl-exps 7 (fgl-conj (list n1 n2 n3 (fgl-n 4) (fgl-n 5) (fgl-n 6) (fgl-n 7) (fgl-n 8) n9)))))))))))))))))))))))))))
 		(theorem F fgl_fokIn ((M B D class) (w e set) (Fs Fn Fp Cpb U X Gn Gp Gc Gu Hi Chi class))
 			#"fg_fok M B D w Fs Fn Fp Cpb U X Gn Gp Gc Gu -> fg_agr w e mz Hi mz Chi -> pNat Fp -> pNat Cpb -> pNat Hi -> pNat Chi -> ws_le Gp Hi -> ws_le Gc Chi -> fg_fok M B D e Fs Fn Fp Cpb U X Gn Gp Gc Gu"
 			(mm1-proof
 				((lambda ()
 						(mm1-lazy
 							(letrec ((H (lambda (k) (list 'Lsyl (ws-proj k 8) 'anl))))
-								(letrec ((a (lambda (k) (list 'Lsyl (ws-proj k 8) (ws-proj 1 8))))) (let ((z '(La1i pZeroNat))) (let ((body (fgl-ap 'fgl_fokBodyIn (list (H 2) (H 3) (H 4) (H 5) (H 6) (H 7) (H 8) 'anr)))) (let ((root (list 'iand '(Lsyl anl anr) (fgl-ap 'fgl_frecIn (list (fgl-r 10) (H 2) '(La1i (ordLtSuccSelf pZeroNat)) (list 'fgl_ltLe z (H 6) '(La1i (ordLtSuccSelf pZeroNat)) (list 'mpbid (list 'sylc 'ws_leCong (fgl-r 8) '(La1i mEqId)) (H 8)))))))) (fresh (fgl-exps 7 (fgl-conj (list (a 1) (a 2) (a 3) (a 4) (a 5) (a 6) (a 7) (list 'Lmpd (a 8) (list 'eord (list 'syl6 'orl (list 'exp root)) (list 'syl6 'orr (list 'anim2d (list 'eximd (list 'eximd (list 'eximd (list 'eximd (list 'eximd (list 'eximd (list 'exp body)))))))))))))))))))))))))
+								(letrec ((a (lambda (k) (list 'Lsyl (ws-proj k 8) (ws-proj 1 8))))) (let ((z '(La1i pZeroNat))) (let ((body (fgl-ap 'fgl_fokBodyIn (list (H 2) (H 3) (H 4) (H 5) (H 6) (H 7) (H 8) 'anr)))) (let ((root (list 'iand '(Lsyl anl anr) (fgl-ap 'fgl_frecIn (list (fgl-r 10) (H 2) '(La1i (ordLtSuccSelf pZeroNat)) (list 'fgl_ltLe z (H 6) '(La1i (ordLtSuccSelf pZeroNat)) (list 'mpbid (list 'sylc 'ws_leCong (fgl-r 8) '(La1i mEqId)) (H 8)))))))) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36 aux37 aux38 aux39 aux40 aux41 aux42 aux43 aux44 aux45 aux46 aux47 aux48) (fgl-exps 7 (fgl-conj (list (a 1) (a 2) (a 3) (a 4) (a 5) (a 6) (a 7) (list 'Lmpd (a 8) (list 'eord (list 'syl6 'orl (list 'exp root)) (list 'syl6 'orr (list 'anim2d (list 'eximd (list 'eximd (list 'eximd (list 'eximd (list 'eximd (list 'eximd (list 'exp body)))))))))))))))))))))))))
 		# Transfer invariant of a frame context value
 		(def F fgl_fagr ((FpM CbM Fs1 Fp1 Cb1 Re class) (s n v set)) wff
 			#"pNat Fp1 /\ pNat Cb1 /\ (Fs1 = mz -> Fp1 = mz /\ Cb1 = mz) /\ (ws_le Fp1 FpM -> ws_le Cb1 CbM -> foldVal s Re n v)")
@@ -493,8 +473,8 @@
 			#"iterEdge n v (fgl_fagrR FpM CbM Re s) <-> fgl_fagr FpM CbM (ws_fst v) (ws_fst (ws_snd (ws_snd v))) (ws_fst (ws_snd (ws_snd (ws_snd v)))) Re s n v"
 			(mm1-proof
 				(let* ((q '(Lsyl (bi2i mSetEq) anr)))
-					(fresh
-						`(relationAt
+					(refine
+						`(!! relationAt aux1 aux2
 							(exp
 								(Lmpd anr (Lmpd anl (Lmpd (Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl ws_sndEq (Lsyl ws_sndEq ,q)))) (sylc fgl_fagrCong (Lsyl ws_fstEq ,q) (Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl ws_sndEq ,q)))))))))))))
 		(define (fgl-fcong eq)
@@ -510,25 +490,24 @@
 				((lambda ()
 						(mm1-lazy
 							(letrec ((a (lambda (k) (ws-proj k 5))))
-								(letrec ((q (lambda (k) (list 'Lsyl (ws-proj k 4) (a 2))))) (let ((kn (fgl-ap 'fgl_fokNat (list (q 1) (q 2) (q 3) (a 4))))) (letrec ((u (lambda (x) (list 'Lsyl x 'anll)))) (let ((nGp (list 'Lsyl 'an3l kn))) (let ((nGc (list 'Lsyl 'anllr kn))) (fresh `(exp (exp (exp (exp (iand (iand (iand ,nGp ,nGc) (La1i (ax_mp ws_prNe absurd))) (exp (exp (Lmpd (Lmpd ,(fgl-ap 'fgl_fokIn (list (u (a 4)) (u (a 1)) (u (q 1)) (u (q 2)) (list 'sylc 'fgl_leNatR (u nGp) 'anlr) (list 'sylc 'fgl_leNatR (u nGc) 'anr) 'anlr 'anr)) ,(u (a 5))) (Lmpd ,(u (a 3)) (Lsyl foldSucc (Lmpd (fgl_leTr ,(u (q 2)) ,(u nGc) ,(u (list 'Lsyl 'anr kn)) anr) (Lmpd (fgl_leTr ,(u (q 1)) ,(u nGp) ,(u (list 'Lsyl 'anlr kn)) anlr) ,(u (q 4))))))))))))))))))))))))))
+								(letrec ((q (lambda (k) (list 'Lsyl (ws-proj k 4) (a 2))))) (let ((kn (fgl-ap 'fgl_fokNat (list (q 1) (q 2) (q 3) (a 4))))) (letrec ((u (lambda (x) (list 'Lsyl x 'anll)))) (let ((nGp (list 'Lsyl 'an3l kn))) (let ((nGc (list 'Lsyl 'anllr kn))) (refine `(exp (exp (exp (exp (iand (iand (iand ,nGp ,nGc) (La1i (ax_mp ws_prNe absurd))) (exp (exp (Lmpd (Lmpd ,(fgl-ap 'fgl_fokIn (list (u (a 4)) (u (a 1)) (u (q 1)) (u (q 2)) (list 'sylc 'fgl_leNatR (u nGp) 'anlr) (list 'sylc 'fgl_leNatR (u nGc) 'anr) 'anlr 'anr)) ,(u (a 5))) (Lmpd ,(u (a 3)) (Lsyl foldSucc (Lmpd (fgl_leTr ,(u (q 2)) ,(u nGc) ,(u (list 'Lsyl 'anr kn)) anr) (Lmpd (fgl_leTr ,(u (q 1)) ,(u nGp) ,(u (list 'Lsyl 'anlr kn)) anlr) ,(u (q 4))))))))))))))))))))))))))
 		(theorem F fgl_fagrStep ((M B D FpM CbM class) (w e s set) (bound n m v u set))
 			#"fg_agr w e mz FpM mz CbM -> fgl_fagr FpM CbM (ws_fst v) (ws_fst (ws_snd (ws_snd v))) (ws_fst (ws_snd (ws_snd (ws_snd v)))) (fg_frel M B D e) s n v -> zSucc n m -> fg_fstep M B D w v u -> fgl_fagr FpM CbM (ws_fst u) (ws_fst (ws_snd (ws_snd u))) (ws_fst (ws_snd (ws_snd (ws_snd u)))) (fg_frel M B D e) s m u"
 			(mm1-proof
 				(let* ((g (lambda (k) (list 'Lsyl (ws-proj k 3) 'anl))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10)
 						(list 'exp
 							(list 'exp
 								(list 'Lcom12 (fgl-eexs 10 (list 'Lcom12 (list 'exp (list 'mpbird (fgl-fcong '(Lsyl anlr anr)) (list 'Lmpd (list 'exp (list 'Lsyl '(bi2i fgl_fFrelAt) (fgl-iexs 10 '(iand (iand (Lsyl (Lsyl anll anr) anl) (Lsyl (Lsyl anlr anr) anl)) anr)))) (list 'Lmpd '(Lsyl anr anr) (list 'Lmpd (g 3) (list 'Lmpd (list 'mpbid (fgl-fcong '(Lsyl anll anr)) (g 2)) (list 'Lsyl 'fgl_fagrPush (g 1)))))))))))))))))
 		(theorem F fgl_fagrStable ((M B D FpM CbM class) (w e s set))
 			#"s = fg_fr mz mz mz mz mz -> fg_agr w e mz FpM mz CbM -> foldStable s (fg_frel M B D w) (fgl_fagrR FpM CbM (fg_frel M B D e) s)"
-			(fresh
-				`(exp @ iand
-					(!! iald z0 @ exp @ mpbird (La1i fgl_fagrAt) @ mpbird ,(fgl-fcong '(Lsyl anl anl)) @ iand
-						(iand (iand (La1i pZeroNat) (La1i pZeroNat)) (La1i (ax_mp (iani mEqId mEqId) ax_1)))
-						(a1d @ a1d @ Lsyl foldZero anr))
-					(!! iald n @ !! iald m @ !! iald v @ !! iald u @ exp @ exp @ exp @ mpbird
-						(La1i fgl_fagrAt) @ Lmpd (Lsyl (bi1i fgl_fFrelAt) anr) @ Lmpd anlr @ Lmpd
-						(Lsyl (bi1i fgl_fagrAt) anllr) @ Lsyl fgl_fagrStep (Lsyl anr an3l)))))
+			`(exp @ iand
+				(!! iald z0 @ exp @ mpbird (La1i fgl_fagrAt) @ mpbird ,(fgl-fcong '(Lsyl anl anl)) @ iand
+					(iand (iand (La1i pZeroNat) (La1i pZeroNat)) (La1i (ax_mp (iani mEqId mEqId) ax_1)))
+					(a1d @ a1d @ Lsyl foldZero anr))
+				(!! iald n @ !! iald m @ !! iald v @ !! iald u @ exp @ exp @ exp @ mpbird
+					(La1i fgl_fagrAt) @ Lmpd (Lsyl (bi1i fgl_fFrelAt) anr) @ Lmpd anlr @ Lmpd
+					(Lsyl (bi1i fgl_fagrAt) anllr) @ Lsyl fgl_fagrStep (Lsyl anr an3l))))
 		(theorem F fg_fctxAgr ((M B D class) (w e set) (Fs Fn Fp Cpb U class))
 			#"fg_fctx M B D w Fs Fn Fp Cpb U -> fg_agr w e mz Fp mz Cpb -> fg_fctx M B D e Fs Fn Fp Cpb U"
 			(mm1-proof
@@ -537,6 +516,6 @@
 							(list 'mpbid (fgl-fcong '(Lsyl anlr anl))
 								'(Lsyl (bi1i fgl_fagrAt) (sylc foldInduction (Lmpd anr (Lsyl fgl_fagrStable (Lsyl anll anl))) (Lsyl anr anl))))))
 					(let* ((q (lambda (k) (list 'Lsyl (ws-proj k 4) lg))))
-						(fresh
-							`(eex
-								(eex (eex (exp (Lsyl iex (Lsyl iex (Lsyl iex (iand (iand (Lsyl anll anl) (Lsyl anlr anl)) (Lmpd (fgl_leId ,(q 2)) (Lmpd (fgl_leId ,(q 1)) ,(q 4))))))))))))))))))
+						(refine
+							`(!! eex aux3
+								(!! eex aux2 (!! eex aux1 (exp (Lsyl iex (Lsyl iex (Lsyl iex (iand (iand (Lsyl anll anl) (Lsyl anlr anl)) (Lmpd (fgl_leId ,(q 2)) (Lmpd (fgl_leId ,(q 1)) ,(q 4))))))))))))))))))

@@ -101,7 +101,7 @@
 		(theorem F bkP4_jsN ((N class)) #"pNat N -> pAdd (pMul u2 (pAdd N mz)) u1 = pAdd (pMul u2 N) u1"
 			'(Lsyl Taddeq1 (Tmuleq2d (Dadd02 Lid))))
 		(theorem F bkP4_js0 () #"pAdd mz u1 = pAdd (pMul u2 mz) u1"
-			(fresh (list 'Taddeq1 (list 'Teqcom (bkM-mul 2 0)))))
+			(list 'Taddeq1 (list 'Teqcom (bkM-mul 2 0))))
 		(theorem F bkP4_jcell ((E N I class))
 			#"pNat E -> pNat N -> pNat I -> paLT I N -> ~ paLT bk_fs (pAdd E N) -> paLT (pAdd E I) bk_fs /\ paLT I bk_fs"
 			(let* ((h (lambda (i) (bkA 5 i))))
