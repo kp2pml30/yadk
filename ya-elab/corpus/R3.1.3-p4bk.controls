@@ -1,0 +1,109 @@
+{
+	"spec": [
+		[
+			"okiff-no-size-bound",
+			"theorem p4c_okIff (L D Y: class): $ p4c_compile L D = bk_okv Y <-> p4c_ok L D /\\ Y = p4c_image L D $;",
+			"theorem p4c_okIff (L D Y: class): $ p4c_compile L D = bk_okv Y <-> p4c_src L D /\\ Y = p4c_image L D $;"
+		],
+		[
+			"refines-wrong-bit",
+			"theorem p4c_refines (L D Y: class) (c0 w p r tr bit: set) {c o: set}: $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w ->\n  a64_start Y p -> x_state Y p r -> p4c_run Y p r tr bit ->\n  zEmpty tr /\\ E. c E. o ((yReach (ir_machine word_V (bk_prog L)) c0 c /\\ yRun (ir_machine word_V (bk_prog L)) c o) /\\\n    yExit word_V o bit) $;",
+			"theorem p4c_refines (L D Y: class) (c0 w p r tr bit: set) {c o: set}: $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w ->\n  a64_start Y p -> x_state Y p r -> p4c_run Y p r tr bit ->\n  zEmpty tr /\\ E. c E. o ((yReach (ir_machine word_V (bk_prog L)) c0 c /\\ yRun (ir_machine word_V (bk_prog L)) c o) /\\\n    yExit word_V o (ms bit)) $;"
+		],
+		[
+			"refines-old-start",
+			"theorem p4c_refines (L D Y: class) (c0 w p r tr bit: set) {c o: set}: $ p4c_compile L D = bk_okv Y -> p4c_init L D c0 w ->\n  a64_start Y p -> x_state Y p r -> p4c_run Y p r tr bit ->\n  zEmpty tr /\\ E. c E. o ((yReach (ir_machine word_V (bk_prog L)) c0 c /\\ yRun (ir_machine word_V (bk_prog L)) c o) /\\\n    yExit word_V o bit) $;",
+			"theorem p4c_refines (L D Y: class) (c0 w p r tr bit: set) {c o: set}: $ p4c_compile L D = bk_okv Y -> bk_init L (p4_old D) c0 w ->\n  a64_start Y p -> x_state Y p r -> p4c_run Y p r tr bit ->\n  zEmpty tr /\\ E. c E. o ((yReach (ir_machine word_V (bk_prog L)) c0 c /\\ yRun (ir_machine word_V (bk_prog L)) c o) /\\\n    yExit word_V o bit) $;"
+		],
+		[
+			"byte-lane",
+			"$ x_addr (p4_hstart (p4c_total L) D R) $",
+			"$ x_addr (ms (p4_hstart (p4c_total L) D R)) $"
+		],
+		[
+			"compare-boundary",
+			"E = bk_eMovI x_rax Z)",
+			"E = bk_eMovI x_rax (ms Z))"
+		]
+	],
+	"source": [
+		[
+			"byte-lane",
+			[
+				[
+					"R3.1.3/bk/defs.scm",
+					"x_addr (p4_hstart (p4c_total L) D R)",
+					"x_addr (ms (p4_hstart (p4c_total L) D R))"
+				],
+				[
+					"R3.1.3/bk/defs.mm0",
+					"x_addr (p4_hstart (p4c_total L) D R)",
+					"x_addr (ms (p4_hstart (p4c_total L) D R))"
+				]
+			],
+			"R3.1.3/p4bk",
+			"p4cM_memsLoad"
+		],
+		[
+			"store-operand-order",
+			[
+				[
+					"R3.1.3/bk/defs.scm",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) z)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) y)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)"
+				],
+				[
+					"R3.1.3/bk/defs.mm0",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) z)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) y)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)"
+				],
+				[
+					"R3.1.3/bk/slots.scm",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) Z)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)",
+					"E = bk_eLd x_rax (p4c_xa L (bk_en L J M T) Y)) \\/ (Q = Tb1 u8 /\\ E = p4_eStore8)"
+				]
+			],
+			"R3.1.3/p4bk",
+			"p4cB_by16"
+		],
+		[
+			"descriptor-length",
+			[
+				[
+					"R3.1.3/bk/defs.scm",
+					"(p4_hlen D r) Q E \\/ (Q = u10 /\\ E = p4_eLoad8)",
+					"(p4_hlen D (ms r)) Q E \\/ (Q = u10 /\\ E = p4_eLoad8)"
+				],
+				[
+					"R3.1.3/bk/defs.mm0",
+					"(p4_hlen D r) Q E \\/\n       (Q = u10 /\\ E = p4_eLoad8)",
+					"(p4_hlen D (ms r)) Q E \\/\n       (Q = u10 /\\ E = p4_eLoad8)"
+				],
+				[
+					"R3.1.3/bk/slots.scm",
+					"(p4_hlen D r) Q E \\/ (Q = u10 /\\ E = p4_eLoad8)",
+					"(p4_hlen D (ms r)) Q E \\/ (Q = u10 /\\ E = p4_eLoad8)"
+				]
+			],
+			"R3.1.3/p4bk",
+			"p4cB_byIns"
+		],
+		[
+			"compare-boundary",
+			[
+				[
+					"R3.1.3/bk/defs.scm",
+					"E = bk_eMovI x_rax Z)",
+					"E = bk_eMovI x_rax (ms Z))"
+				],
+				[
+					"R3.1.3/bk/defs.mm0",
+					"E = bk_eMovI x_rax Z)",
+					"E = bk_eMovI x_rax (ms Z))"
+				]
+			],
+			"R3.1.3/p4bk",
+			"p4cB_by6"
+		]
+	]
+}

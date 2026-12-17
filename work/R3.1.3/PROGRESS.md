@@ -78,3 +78,11 @@ Brief: `.local/roadmap/tasks/R3.1.3-P2.md`. `stagefe.py` stages R2.2-zf.1b and R
   backend on this core) carry their origin's pure Lisp. Gates: `ya-elab/corpus/check.sh --test R3.1.3-p2 ...`, the
   old `controls2.py`, `controls3.py`, `controls4frame.py` and `asm.py` checks in `ya-elab/corpus/R3.1.3-*.controls`.
   `--switch 53d8059`: every statement equal, names and dummy order too. The stagers and all `.mm1` are gone
+
+## Byte Backend (P4b)
+
+- 2026-12-18: `bk/` is R3.2.3's backend for a program with byte memory: `p4c_refines` (`bk/main.mm0`, root `p4bk`) says
+  that an exiting run of an accepted image is a source exit with the same bit, over the instructions of `p4_ins`. Accepted
+  programs declare at most 1 heap, as `p4_matches` speaks of the handle `fe_hM` only. `bk/stepByte.scm` has the 18 slots
+  of a byte access, `bk/stepUn.scm` the conversions. Where a heap lies in the file is known to `bk/table.scm`,
+  `bk/heap.scm`, `bk/image.scm` and `bk/mems.scm` alone
