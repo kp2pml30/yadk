@@ -3,6 +3,7 @@
 	(export
 		read-cst          # bytevector | string → cst | cst-error
 		cst? cst-bytes cst-tokens cst-root
+		scan-tokens       # bytevector → its tokens, up to the first that cannot be read
 		token-kind token-start token-end
 		node-kind node-start node-end node-children
 		cst-error? cst-error-message cst-error-offset cst-error-line cst-error-column
@@ -11,6 +12,7 @@
 		cst-elements      # cst node → ((datum-index . node) ...)
 		cst-ref           # cst path → node | #false
 		cst-locate        # cst start end → path of the innermost node around start..end | #false
+		line-column       # bytevector offset → line column
 		splice            # bytevector ((start end text) ...) → bytevector
 		cst-replace)      # cst node text → bytevector
 	(begin
@@ -128,6 +130,12 @@
 						(lets ((p why (read-extent bv i n)))
 							(if why (token 'dot (+ i 1)) (token 'atom (+ i p)))))
 					(else (token 'atom (atom-end i))))))
+
+		(define (scan-tokens bv)
+			(let* ((n (bytevector-length bv)) (closes (close-counts bv n)))
+				(let loop ((i 0) (out '()))
+					(let ((t (and (< i n) (call/cc (λ (k) (token-at bv n closes i (λ (message offset reader-safe) (k #f))))))))
+						(if t (loop (token-end t) (cons t out)) (reverse out))))))
 
 		(define (datum? t) (and t (not (memq (token-kind t) '(close dot)))))
 

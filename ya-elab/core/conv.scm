@@ -58,8 +58,7 @@
 								((equal? e1 e2) (values #f st))
 								((placeholder? e1) (values #f (bind e1 e2 st)))
 								((placeholder? e2) (values #f (bind e2 e1 st)))
-								((or (symbol? e1) (symbol? e2)) (k 'fail))
-								((eq? (car e1) (car e2))
+								((and (pair? e1) (pair? e2) (eq? (car e1) (car e2)))
 									(if (not (= (length e1) (length e2)))
 										(k 'fail)
 										(let loop ((as (cdr e1)) (bs (cdr e2)) (out '()) (any #f) (st st))
@@ -70,7 +69,7 @@
 								(else
 									(let ((d1 (unfoldable? c e1)) (d2 (unfoldable? c e2)))
 										(cond
-											((and d2 (< (ctx-rank c (car e1)) (ctx-rank c (car e2))))
+											((and d2 (or (symbol? e1) (< (ctx-rank c (car e1)) (ctx-rank c (car e2)))))
 												(lets ((x st (unfold e2 e1 st))) (values (list ':sym x) st)))
 											(d1 (unfold e1 e2 st))
 											(d2 (lets ((x st (unfold e2 e1 st))) (values (list ':sym x) st)))

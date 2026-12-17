@@ -23,4 +23,5 @@ bash ya-elab/tests/holes.sh "$lisp" "$scratch"
 bash ya-elab/tests/steps.sh "$lisp" "$scratch"
 bash ya-elab/tests/simplify.sh "$lisp" "$scratch"
 bash ya-elab/tests/dummies.sh "$lisp" "$scratch"
+bash ya-elab/tests/errors.sh "$lisp" "$scratch"
 echo OK

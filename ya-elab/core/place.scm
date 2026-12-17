@@ -54,4 +54,4 @@
 		# the lines of the items of the proof form that ends the form at place p, a vector, or #false
 		(define (item-lines p)
 			(lets ((form (parts (skip p))) (items (and (pair? form) (parts (last form #f)))))
-				(and (pair? items) (list->vector (map cdr (cdr items))))))))
+				(and (pair? items) (starts? (car items) (string->list "proof")) (list->vector (map cdr (cdr items))))))))

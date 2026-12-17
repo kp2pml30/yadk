@@ -1,0 +1,23 @@
+names.scm:5: error[arity] in m1 at 3: too many bound arguments: ax_gen has 1, (x), and y, after them, is no proof
+names.scm:6: error[arity] in m2 at 3: too many bound arguments: ax_gen has 1, (x), and y, after them, is no proof
+names.scm:7: error[arity] in m4 at 4: too many term arguments: ax_gen has 2, (x p), and y, after them, is no proof
+names.scm:8: error[arity] in m5 at 4: too many term arguments: ax_mp has 2, (a b), and x, after them, is no proof
+names.scm:9: error[arity] in m6 at 2: too many bound arguments: ax_mp has none, and x, after them, is no proof
+names.scm:10: error[arity] in m7 at 4: too many term arguments: ax_mp has 2, (a b), and x, after them, is no proof
+names.scm:11: error[unsolved] in m8 at h1: a metavariable has no value: al x (?5 -> a) (?5: argument b of ax_1)
+names.scm:13: error[dv] in m11 at root: disjoint variables: y := x and x := x share x in m10
+names.scm:14: error[goals] in m12 at root: 1 goal left; h is a hypothesis, and a term here takes it for a new bound variable: (!! THEOREM ARG ...) has the bound arguments first, (! THEOREM ARG ...) all term arguments
+	goal at root: a
+	vars: {x: nat} (a: wff) .h: nat
+	hyp h: a
+names.scm:15: error[unsolved] in m13 at root: a metavariable has no value: ?0 (?0: argument x of m10)
+names.scm:16: error[arity] in m14 at 4: too many bound arguments: m10 has 2, (x y), and z, after them, is no proof
+names.scm:17: error[unknown-name] in m15 at 2: a dummy cannot be named |x y|, which is no MM0 identifier
+names.scm:18: error[syntax] in m16: with-dummies: |x y| is no MM0 identifier; the names are (|x y|), and the metavariables left are 1: nat (argument x of ax_inst)
+names.scm:19: error[sort] in m20 at 2: expected a bound variable of sort nat, not a
+names.scm:20: error[unify] in m21 at root: the statements do not unify; expected al x a, got al z ?0 (?0: argument p of ax_gen)
+names.scm:21: error[unify] in m22 at root: the statements do not unify; h is a hypothesis, and a term here takes it for a new bound variable: (!! THEOREM ARG ...) has the bound arguments first, (! THEOREM ARG ...) all term arguments; expected al x a, got al h ?0 (?0: argument p of ax_gen)
+names.scm:22: error[syntax] in m23 at 1: ! or !! before hypothesis h
+names.scm:23: error[arity] in m24 at 4: too many bound arguments: ax_mp has none, and x, after them, is no proof
+names.scm:24: error[unknown] in m25 at 1: unknown theorem or hypothesis x, which is a variable: arguments that are terms are those of (! THEOREM ARG ...), or (!! THEOREM ARG ...) for the bound ones
+names.scm: 1 theorems elaborated and replay-checked, 19 errors; proves the first 14 of 14 declarations of tests/steps/logic.mm0; 33 unification steps

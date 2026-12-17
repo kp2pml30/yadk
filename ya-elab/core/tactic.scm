@@ -16,6 +16,8 @@
 #   haves         hypothesis name → the goal id proving it
 #   msorts named mnames   metavariable term → sort; ?x → its metavariable; index → ?x
 #   mterms        index → metavariable term
+#   calls         ((WHAT TERM ...) ...), newest first: what metavariables were made for, WHAT a theorem,
+#                 TERMs its arguments, or a procedure that gives a text
 #   trace         tactic frames, innermost first
 #   extra         refine-extra-args, or #false
 #   steps0        the store's unification steps when the declaration began
@@ -36,12 +38,12 @@
 	(import (owl toplevel) (ya store) (mm0 env) (mm0 lex) (mm0 math)
 		(core error) (core context) (core conv) (core replay))
 	(export
-		start-state lisp-state state-get state-put parse-formula formula-dummies elab-term have-term proof-metas node-metas
+		start-state lisp-state state-get state-put parse-formula formula-dummies elab-term have-term proof-metas node-metas show-metas meta-notes
 		result-ok? result-value result-state ok fail fail-at state-error
 		tac-return tac-bind tac-then tac-orelse tac-fail
 		focus traced get-goals have refine refine-term at-desugar elab-proof new-meta by name-dummies
 		add-goal goal-id goal-target
-		extract term-sexp has-meta? renumber)
+		extract term-sexp has-meta? renumber renumbered)
 	(begin
 		(define (state-get s k) (get s k #f))
 		(define (state-put s k v) (put s k v))
@@ -121,13 +123,21 @@
 		(define (step-path s path)
 			(let ((step (state-get s 'step))) (if step (cons step (or path '())) path)))
 
+		# the name of a hypothesis that a term of s took for a new dummy, as the text an error ends with
+		(define (taken-hyp s)
+			(let ((x (find (λ (x) (assq x (state-get s 'hyps))) (map car (state-get s 'dummies)))))
+				(if x
+					(msg "; " x " is a hypothesis, and a term here takes it for a new bound variable: "
+						"(!! THEOREM ARG ...) has the bound arguments first, (! THEOREM ARG ...) all term arguments")
+					"")))
+
 		# an error with where it happened: the goal, the hypotheses, the trace and the fuel used
 		(define (state-error s kind message path fields)
 			(lets ((goal s (if (state-get s 'goal) (term-sexp s (state-get s 'goal)) (values #f s)))
 					(hyps (map (λ (h) (list (car h) (math s (unbuild (state-get s 'S) (state-get s 'st) (state-get s 'ctx) (cdr h) (state-get s 'names) (λ (i) #f)))))
 							(state-get s 'hyps))))
 				(values
-					(make-error* kind message
+					(make-error* kind (if (eq? kind 'unknown-name) message (string-append message (taken-hyp s)))
 						(append
 							(list
 								'file (state-get s 'file) 'line (state-get s 'line) 'decl (state-get s 'decl)
@@ -200,6 +210,40 @@
 
 		# --Terms
 
+		# what the metavariables of s were made for
+		(define (add-call s what terms) (put s 'calls (cons (cons what terms) (or (state-get s 'calls) '()))))
+
+		(define (arg-text head i) (msg "argument " (binder-name (list-ref (thm-args head) i)) " of "))
+
+		# what metavariables ms, ((INDEX . NAME) ...), stand for, as far as s knows, in the order of their
+		# indices: ("NAME: argument x of ax_gen" ...), or #false
+		(define (meta-notes s ms)
+			(define (index t terms)
+				(let loop ((ts terms) (i 0)) (cond ((null? ts) #f) ((eq? (car ts) t) i) (else (loop (cdr ts) (+ i 1))))))
+			(define (note m)
+				(lets ((t (get (or (state-get s 'mterms) empty) (car m) #f))
+						(call (and t (find (λ (c) (index t (cdr c))) (or (state-get s 'calls) '())))))
+					(cond
+						((not call) #f)
+						((procedure? (car call)) (msg (cdr m) ": " ((car call))))
+						(else (msg (cdr m) ": " (arg-text (ctx-thm (state-get s 'ctx) (car call)) (index t (cdr call))) (car call))))))
+			(let ((notes (filter (λ (x) x) (map note (sort (λ (a b) (< (car a) (car b))) ms)))))
+				(and (pair? notes) notes)))
+
+		# those that renumber has numbered in metas, for meta-notes
+		(define (renumbered metas)
+			(map (λ (x) (cons (car x) (string->symbol (string-append "?_" (number->string (cdr x) 10))))) (ff->list metas)))
+
+		# the metavariables that expressions es show by their index, ?N, for meta-notes
+		(define (shown-metas es)
+			(define (index x) (and (meta-symbol? x) (let ((s (symbol->string x))) (string->number (substring s 1 (string-length s)) 10))))
+			(define (walk e ff)
+				(cond
+					((pair? e) (fold (λ (ff x) (walk x ff)) ff (cdr e)))
+					((index e) => (λ (i) (put ff i e)))
+					(else ff)))
+			(ff->list (fold (λ (ff e) (walk e ff)) empty es)))
+
 		(define (new-meta s sort name)
 			(lets ((S (state-get s 'S)) (m st ((store-fresh S) (state-get s 'st)))
 					(i (lets ((k x as ((store-view S) st m))) x))
@@ -222,6 +266,14 @@
 						(put 'names (append names (list name)))
 						(put 'vars (put (state-get s 'vars) name (cons b t)))
 						(put 'dummies (append (state-get s 'dummies) (list (list name sort))))))))
+
+		# whether a dummy can be named x: the output has the name as MM0 reads it
+		(define (identifier? x)
+			(let ((cs (string->list (symbol->string x))))
+				(and (pair? cs) (ident-start? (car cs)) (all ident-rest? (cdr cs)))))
+
+		(define (fail-identifier s x path)
+			(fail-at s 'unknown-name (msg "a dummy cannot be named " x ", which is no MM0 identifier") path))
 
 		# auxN, the first N from 1 that names no variable and is not in the field taken
 		(define (fresh-name s)
@@ -324,6 +376,7 @@
 							(cond
 								((not (and (list? names) (all symbol? names))) (wrong 'syntax "not a list of names; "))
 								((find reserved-symbol? names) => (λ (x) (wrong 'syntax (msg x " cannot name a dummy; "))))
+								((find (λ (x) (not (identifier? x))) names) => (λ (x) (wrong 'syntax (msg x " is no MM0 identifier; "))))
 								((find (λ (x) (get (state-get s 'vars) x #f)) names) => (λ (x) (wrong 'syntax (msg x " is a variable in scope already; "))))
 								((twice names) => (λ (x) (wrong 'syntax (msg x " is there twice; "))))
 								((not (= (length names) (length ms))) (wrong 'unsolved ""))
@@ -357,7 +410,7 @@
 						(and (>= (string-length m) (string-length p)) (equal? (substring m 0 (string-length p)) p))))
 				(define (name-at at)
 					(let ((t (find (λ (t) (eq? (cdr t) at)) toks)))
-						(and t (not (env-prefix env (car t))) (not (env-infix env (car t))) (car t))))
+						(and t (not (env-prefix env (car t))) (not (env-infix env (car t))) (identifier? (car t)) (car t))))
 				# x at offset at as a dummy of sort so parses, or fails only at a later unknown name
 				(define (fits? mctx x at so)
 					(let ((r (try (put mctx x (cons 'dummy so)))))
@@ -400,7 +453,9 @@
 							(ok t (with-st s st))))))
 			(cond
 				# a hole at a bound position, as in MM1, must become a bound variable by the end
-				((memq pre '(_ ?)) (lets ((m s (new-meta s sort #f))) (ok m s)))
+				((memq pre '(_ ?))
+					(lets ((m s (new-meta s sort #f)) (at (step-path s path)))
+						(ok m (add-call s (λ () (msg "the " pre " at " (show-path at))) (list m)))))
 				((meta-symbol? pre)
 					(let ((m (get (state-get s 'named) pre #f)))
 						(cond
@@ -417,6 +472,7 @@
 								(sorted name dsort s))
 							((get (state-get s 'vars) name #f)
 								(fail-at s 'unknown-name (msg "dummy " name ": a variable has this name, which MM1 would shadow") path))
+							((not (identifier? name)) (fail-identifier s name path))
 							((let ((mods (env-sort (env-of s) dsort))) (or (not mods) (memq 'strict mods) (memq 'free mods)))
 								(fail-at s 'unknown-name (msg "dummy " name ": the sort " dsort " has no dummies") path))
 							(else (lets ((t s (new-dummy s name dsort))) (sorted name dsort s))))))
@@ -426,13 +482,13 @@
 					(let ((mods (env-sort (env-of s) sort)))
 						(cond
 							((not (or (memq 'strict mods) (memq 'free mods)))
-								(lets ((t s (new-dummy s pre sort))) (ok t s)))
+								(if (identifier? pre) (lets ((t s (new-dummy s pre sort))) (ok t s)) (fail-identifier s pre path)))
 							((ctx-thm ctx pre)
 								(fail-at s 'unknown-name (msg pre " is a theorem, where a term of sort " sort " is expected") path))
 							(else
 								(fail-at s 'unknown-name (msg "unknown name " pre ": no variable or term, and the sort " sort " has no dummies") path)))))
 				((and bound (not (and (symbol? pre) (let ((v (get (state-get s 'vars) pre #f))) (and v (eq? (binder-kind (car v)) 'bound))))))
-					(fail-at s 'sort (msg "expected a bound variable of sort " sort) path))
+					(fail-at s 'sort (msg "expected a bound variable of sort " sort ", not " (elide 'term pre)) path))
 				((symbol? pre)
 					(let ((vs (var-sort pre)))
 						(if vs (sorted pre vs s) (elab-term (list pre) sort bound path s))))
@@ -464,7 +520,8 @@
 																	(coe (cdr cs) t (with-st s st)))))))))))
 								((null? as)
 									(lets ((m s (new-meta s (binder-sort (car bs)) #f)))
-										(loop (cdr bs) '() (+ i 1) (cons m out) s)))
+										(loop (cdr bs) '() (+ i 1) (cons m out)
+											(add-call s (λ () (msg "argument " (binder-name (car bs)) " of " (car pre))) (list m)))))
 								(else
 									(let ((r (elab-term (car as) (binder-sort (car bs)) (eq? (binder-kind (car bs)) 'bound) (append path (list i)) s)))
 										(if (result-ok? r)
@@ -484,6 +541,8 @@
 							(ea s (term-sexp s actual))
 							(kind (case (car r) ((clash) 'unify) ((occurs) 'occurs) (else 'fuel)))
 							(loc (and (not (eq? kind 'fuel)) (locate-clash (state-get s 'ctx) ee ea)))
+							(shown-e (elide 'expected ee))
+							(shown-a (elide 'actual ea))
 							(clash (and loc
 									(list
 										(list (math s (elide 'clash (cadr loc))) (caddr loc))
@@ -494,7 +553,7 @@
 									((occurs) "a metavariable would contain itself")
 									(else (msg "out of fuel after " (steps s) " unification steps")))))
 						(fail-at s kind message path
-							'expected (math s (elide 'expected ee)) 'actual (math s (elide 'actual ea))
+							'expected (math s shown-e) 'actual (math s shown-a) 'metas (meta-notes s (shown-metas (list shown-e shown-a)))
 							'clash clash 'expected-term ee 'actual-term ea)))))
 
 		# a goal inside the goal refine works on, in its scope
@@ -557,7 +616,27 @@
 							((null? args) (coerce s tgt (cdr h) (list 'hyp head) path))
 							(else (extra-args s (list 'hyp head) (cdr h) args tgt path virtual))))
 					(t (elab-thm head t args mode tgt path virtual s))
-					(else (fail-at s 'unknown (msg "unknown theorem or hypothesis " head) hpath)))))
+					(else
+						(fail-at s 'unknown
+							(msg "unknown theorem or hypothesis " head
+								(if (get (state-get s 'vars) head #f)
+									", which is a variable: arguments that are terms are those of (! THEOREM ARG ...), or (!! THEOREM ARG ...) for the bound ones"
+									""))
+							hpath)))))
+			# after ! or !! before head: the first of args, more than its hypotheses, that is no proof, as a
+			# failure, or #false
+			(define (too-many head t args mode path virtual s)
+				(define (proof? x)
+					(or (not (symbol? x)) (memq x '(_ ?)) (meta-symbol? x) (assq x (state-get s 'hyps)) (ctx-thm (state-get s 'ctx) x)))
+				(let ((bad (find (λ (a) (not (proof? (cdr a)))) args))
+						(names (map binder-name (filter (λ (b) (or (eq? mode 'explicit) (eq? (binder-kind b) 'bound))) (thm-args t))))
+						(what (if (eq? mode 'explicit) "term argument" "bound argument")))
+					(and bad
+						(fail-at s 'arity
+							(msg "too many " what "s: " head " has "
+								(if (null? names) "none" (msg (length names) ", " (elide 'names names)))
+								", and " (cdr bad) ", after them, is no proof")
+							(child path virtual (car bad))))))
 			(define (elab-thm head t args mode tgt path virtual s)
 			(define S (state-get s 'S))
 			(let binders ((bs (thm-args t)) (args args) (terms '()) (s s))
@@ -571,9 +650,12 @@
 					(lets ((terms (reverse terms))
 							(hyps st (instances S (state-get s 'st) (thm-hyp-templates t) terms))
 							(concl st ((store-instance S) st (thm-concl-template t) terms))
-							(s (with-st s st))
+							(s (add-call (with-st s st) head terms))
 							(extra (> (length args) (length hyps)))
 							(r (if extra (ok #t s) (unify-at s tgt concl path))))
+						# a failure of more arguments than hypotheses, after ! or !!, may be for one that is no proof
+						(define (meant r)
+							(if (or (result-ok? r) (not extra) (eq? mode 'regular)) r (or (too-many head t args mode path virtual (result-state r)) r)))
 						(if (not (result-ok? r))
 							r
 							(let loop ((hs hyps) (args args) (proofs '()) (s (result-state r)))
@@ -584,11 +666,11 @@
 													(new-goal s (car hs) #f path #f))))
 											(if (result-ok? r)
 												(loop (cdr hs) (if (pair? args) (cdr args) args) (cons (result-value r) proofs) (result-state r))
-												r)))
+												(meant r))))
 									(else
 										(let ((node (list 'app head terms (reverse proofs) path)))
 											(if extra
-												(extra-args s node concl args tgt path virtual)
+												(meant (extra-args s node concl args tgt path virtual))
 												(ok (list 'conv tgt concl node) s)))))))))))
 			# node of type ty applied to more arguments than it has hypotheses: refine-extra-args
 			# makes a new term from (:verb NODE TY) and the arguments, each as (:at PATH PRE)
@@ -775,7 +857,7 @@
 		# goals ids left: every one a record (hole (name N) (path P) (type T) (hyps H)), N its name,
 		# _ or goal when the proof term has no hole there, H the hypotheses it may use
 		(define (goals-error s ids)
-			(let loop ((left ids) (holes '()) (metas empty) (s s))
+			(let loop ((left ids) (holes '()) (metas empty) (types '()) (s s))
 				(if (pair? left)
 					(lets ((x (get (state-get s 'info) (car left) #f)) (g (car x))
 							(e metas s (renumber s (goal-target g) metas)))
@@ -784,10 +866,10 @@
 								(list 'hole (list 'name (or (goal-name g) (if (goal-hole? g) '_ 'goal))) (list 'path (step-path s (goal-path g)))
 									(list 'type (math s (elide 'type e))) (list 'hyps (cadr x)))
 								holes)
-							metas s))
+							metas (cons e types) s))
 					(lets ((holes (reverse holes)) (n (length holes)))
 						(fail-at s 'goals (msg n " goal" (if (= n 1) "" "s") " left") (goal-path (car (get (state-get s 'info) (car ids) #f)))
-							'holes holes 'vars (let ((vs (var-texts s))) (and (pair? vs) vs)))))))
+							'holes holes 'types (reverse types) 'metas (meta-notes s (renumbered metas)) 'vars (let ((vs (var-texts s))) (and (pair? vs) vs)))))))
 
 		# the proof of the declaration from the root goal, with its conversions: ok with the proof as
 		# an S-expression, or fail when goals or metavariables are left, or a have's proof uses it
@@ -817,7 +899,7 @@
 												(or (state-get s 'extract-memo) empty)))
 										(s (state-put (with-st s st) 'extract-memo memo)))
 									(if (has-meta? e)
-										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path))
+										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path 'metas (meta-notes s (shown-metas (list e)))))
 										(values e s))))
 							(define (walk node s within)
 								(case (car node)

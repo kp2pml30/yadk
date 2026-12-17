@@ -18,7 +18,7 @@ bad.scm:34: error[goals] in open_goal at 1.1: 1 goal left
 	_ at 1.1: P x -> a
 	vars: (a: wff) .x: nat
 	hyp h: a
-bad.scm:36: error[goals] in by_goal at root: 1 goal left
+bad.scm:36: error[goals] in by_goal at root: 1 goal left (?_1: argument b of ax_1)
 	_ at root: ?_1
 	vars: (a: wff)
 	hyp h: a

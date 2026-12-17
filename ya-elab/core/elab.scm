@@ -117,6 +117,8 @@
 
 		# the outcome of elaborating 1 theorem: (values proof-or-error steps st world), world the Lisp
 		# world its proof changed, else #false; --fuel over the options in scope
+		# The option watch, of (fix main) only and never in a job, is a procedure STATE OUTCOME → what is
+		# the outcome of a proof form instead, STATE that of (core steps) at its end
 		(define (elaborate run S st ctx d proof)
 			(lets ((name (decl-name d)) (args (list-ref d 2)) (hyps (list-ref d 3)) (concl (list-ref d 4))
 					(mark st ((store-checkpoint S) st))
@@ -140,11 +142,12 @@
 					(r (if (and (result-ok? r) (not steps?)) (extract (result-state r)) r))
 					(st (state-get (result-state r) 'st))
 					(steps (- (car ((store-stats S) st)) steps0))
-					(st ((store-rollback S) st mark)))
+					(st ((store-rollback S) st mark))
+					(watched (λ (out) (if (and steps? (opt run 'watch)) ((opt run 'watch) (result-state r) out) out))))
 				(if (not (result-ok? r))
-					(values (result-value r) steps st #f)
+					(values (watched (result-value r)) steps st #f)
 					(let ((dummies (state-get (result-state r) 'dummies)))
-						(values (if steps? (list ':proof dummies (result-value r)) (checked run ctx d dummies (result-value r))) steps st (and dirty world))))))
+						(values (if steps? (watched (list ':proof dummies (result-value r))) (checked run ctx d dummies (result-value r))) steps st (and dirty world))))))
 
 		# what is no MMU proof in DUMMIES PROOF, as (PART), or #false. Its form only: names are symbols,
 		# lists are proper, and a subproof has the parts its head says
@@ -437,7 +440,9 @@
 							(proof (list-ref item 4))
 							(only (opt run 'only))
 							(text (or (and (eq? name only) (eq? kind 'theorem) (opt run 'statement)) text)))
-						(define (stop e) (list (reverse (cons e outs)) (reverse pubs) #f))
+						(define (stop e)
+							(let ((unit (ctx-get ctx 'unit)))
+								(list (reverse (cons (if unit (pipe e (error-put 'file unit) (error-put 'line #f)) e) outs)) (reverse pubs) #f)))
 						(define (next ctx st outs pubs) (if (eq? name only) (list (reverse outs) (reverse pubs) #f) (loop (cdr ds) ctx st outs pubs)))
 						(cond
 							((eq? kind 'frozen)
