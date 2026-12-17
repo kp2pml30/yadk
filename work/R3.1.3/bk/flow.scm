@@ -18,7 +18,7 @@
 		(only (R3.1.3 bk bkScong) bkSc-tab)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sIexs sQ sUp)
 		(only (R3.1.3 stagebe R3.2.3 bk flow) sNumNe sOkSel sOr sElimC sOrL sJ))
-	(export F old-data sTB sPushPart sImmWord sImmPtr sBin sBr sBr%m)
+	(export F old-data old-tag sTB sPushPart sImmWord sImmPtr sBin sBr sBr%m)
 	(begin
 		(define F (unit "R3.1.3/bk/flow"))
 		(import-unit F R3.1.3/bk/inv:F)
