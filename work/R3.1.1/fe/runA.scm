@@ -49,19 +49,19 @@
 				(fera-mps k
 					(list 'Lmpd (fer-lift cp k) (list 'Lsyl ok (fera-full full0 0 cp (fera-take k wvs)))) rest)))
 		(theorem F fera_wvK ((P X class)) #"ws_w64 X -> fe_wv P fe_hK X"
-			(fresh (list 'Lsyl 'orl (list 'iand (list 'La1i (fera-orin 6 2 'mEqId)) 'Lid))))
+			(list 'Lsyl 'orl (list 'iand (list 'La1i (fera-orin 6 2 'mEqId)) 'Lid)))
 		(theorem F fera_wvN ((P X class)) #"ws_w64 X -> fe_wv P fe_hN X"
-			(fresh (list 'Lsyl 'orl (list 'iand (list 'La1i (fera-orin 6 3 'mEqId)) 'Lid))))
+			(list 'Lsyl 'orl (list 'iand (list 'La1i (fera-orin 6 3 'mEqId)) 'Lid)))
 		(theorem F fera_wvB ((P X class)) #"ws_w64 X -> fe_wv P fe_hB X"
-			(fresh (list 'Lsyl 'orl (list 'iand (list 'La1i (fera-orin 6 4 'mEqId)) 'Lid))))
+			(list 'Lsyl 'orl (list 'iand (list 'La1i (fera-orin 6 4 'mEqId)) 'Lid)))
 		(theorem F fera_wvF ((P X class)) #"ws_w64 X -> fe_wv P fe_hF X"
-			(fresh (list 'Lsyl 'orl (list 'iand (list 'La1i (fera-orin 6 5 'mEqId)) 'Lid))))
+			(list 'Lsyl 'orl (list 'iand (list 'La1i (fera-orin 6 5 'mEqId)) 'Lid)))
 		(theorem F fera_wvU ((P X class)) #"ws_w64 X -> fe_wv P fe_hU X"
-			(fresh (list 'Lsyl 'orl (list 'iand (list 'La1i (fera-orin 6 6 'mEqId)) 'Lid))))
+			(list 'Lsyl 'orl (list 'iand (list 'La1i (fera-orin 6 6 'mEqId)) 'Lid)))
 		(theorem F fera_wvC1 ((P X class)) #"fe_has P X fe_S0 -> fe_wv P fe_hC1 X"
-			(fresh (list 'Lsyl 'orr (list 'iand (list 'La1i (fera-orin 2 1 'mEqId)) 'Lid))))
+			(list 'Lsyl 'orr (list 'iand (list 'La1i (fera-orin 2 1 'mEqId)) 'Lid)))
 		(theorem F fera_wvC2 ((P X class)) #"fe_has P X fe_S0 -> fe_wv P fe_hC2 X"
-			(fresh (list 'Lsyl 'orr (list 'iand (list 'La1i (fera-orin 2 2 'mEqId)) 'Lid))))
+			(list 'Lsyl 'orr (list 'iand (list 'La1i (fera-orin 2 2 'mEqId)) 'Lid)))
 		(theorem F fera_rBlock ((P Cv SP FP CP U Kd N Bd R CP1 class) (c o w set) (bound d1 d2 d3 d4 d5 set))
 			#"fe_blk P Cv fe_S0 (fe_tBlock Kd N Bd R) -> ws_isSet Cv -> c = fe_cfg Cv SP FP CP U w -> fe_regs SP FP CP U -> fe_full word_V P w -> ws_w64 Kd -> ws_w64 N -> ws_isSet Bd -> ws_isSet R -> fe_has P Bd fe_S0 -> fe_has P R fe_S0 -> pAdd CP (ms mz) = CP1 -> ws_w64 CP1 -> (yRun (ir_den word_V P) c o <-> E. d1 (fe_up w fe_hK CP Kd d1 /\ E. d2 (fe_up d1 fe_hN CP N d2 /\ E. d3 (fe_up d2 fe_hB CP SP d3 /\ E. d4 (fe_up d3 fe_hC1 CP Bd d4 /\ E. d5 (fe_up d4 fe_hC2 CP R d5 /\ fe_go o (fe_cfg Bd SP FP CP1 U d5)))))))"
 			(mm1-proof

@@ -59,55 +59,51 @@
 							(exp @ sylc absurd (Lsyl ordZeroLeast an5l) anr) (exp @ orld @ orld @ orld anr))
 						(exp @ orld @ orld @ orrd anr)) (exp @ orld @ orrd anr)) (exp @ orrd anr)))
 		(theorem F sxv_natSet ((A class)) #"pNat A -> ir_isSet A"
-			(fresh '(eximi anr)))
+			'(!! eximi aux1 anr))
 		# Lists: congruences, and walking a literal list
 		(theorem F sxv_dropCong ((L L2 J J2 class) (l set))
 			#"L = L2 -> J = J2 -> (bk_drop L J l <-> bk_drop L2 J2 l)"
-			(fresh '(exp @ exeqd @ exeqd @ aneq1d @ aneqd (Lsyl ir_eqeq2 anl) (Lsyl ir_eqeq2 anr))))
+			'(exp @ !! exeqd aux1 @ !! exeqd aux2 @ aneq1d @ aneqd (Lsyl ir_eqeq2 anl) (Lsyl ir_eqeq2 anr)))
 		(theorem F sxv_nthCong ((L L2 J J2 X X2 class))
 			#"L = L2 -> J = J2 -> X = X2 -> (bk_nth L J X <-> bk_nth L2 J2 X2)"
-			(fresh
-				'(exp @ exp @ exeqd @ exeqd @ exeqd @ aneq1d @ aneqd (sylc sxv_dropCong anll anlr)
-					(Lsyl ir_eqeq2 anr))))
+			'(exp @ exp @ !! exeqd aux3 @ !! exeqd aux1 @ !! exeqd aux2 @ aneq1d @ aneqd (sylc sxv_dropCong anll anlr)
+				(Lsyl ir_eqeq2 anr)))
 		# `L` dropped `N` times is `R`
 		(def F local sxv_dl ((L N R class) (dummy l set)) wff #"E. l (bk_drop L N l /\ l = R)")
 		(theorem F sxv_dlCong ((L N N2 R class)) #"N = N2 -> (sxv_dl L N R <-> sxv_dl L N2 R)"
-			(fresh '(exeqd @ aneq1d @ sylc sxv_dropCong (La1i mEqId) Lid)))
+			'(!! exeqd aux1 @ aneq1d @ sylc sxv_dropCong (La1i mEqId) Lid))
 		(theorem F sxv_dl0 ((L class)) #"ir_isSet L -> sxv_dl L mz L"
-			(fresh '(eximi (iand (bi2i bk_dropZero) Lid))))
+			'(!! eximi aux1 (iand (bi2i bk_dropZero) Lid)))
 		(theorem F sxv_dlS ((L N X R class))
 			#"pNat N -> ir_isSet X -> ir_isSet R -> sxv_dl L N (ir_pair X R) -> sxv_dl L (ms N) R"
-			(fresh
-				'(exp @ exp @ exp @ !! ir_use m anr @ Lmpd
-					(Lmpd (Lsyl anr anr) @ sylc ir_pairOpC (Lsyl anlr (Lsyl anl anl))
-						(Lsyl anr (Lsyl anl anl))) @ Lcom12 @ !! eex a @ !! eex c @ Lcom12 @ exp @ Lsyl
-					(!! iex c) @ iand
-					(mpbird (Lsyl bk_dropSucc (Lsyl anll (Lsyl anl (Lsyl anl anl))))
-						(Lsyl (!! iex m) (iand (Lsyl anl (Lsyl anr anl)) (Lsyl (!! iex a) (Lsyl anr anr)))))
-					(Lsyl anlr anr))))
+			'(exp @ exp @ exp @ !! ir_use m anr @ Lmpd
+				(Lmpd (Lsyl anr anr) @ sylc ir_pairOpC (Lsyl anlr (Lsyl anl anl))
+					(Lsyl anr (Lsyl anl anl))) @ Lcom12 @ !! eex a @ !! eex c @ Lcom12 @ exp @ Lsyl
+				(!! iex c) @ iand
+				(mpbird (Lsyl bk_dropSucc (Lsyl anll (Lsyl anl (Lsyl anl anl))))
+					(Lsyl (!! iex m) (iand (Lsyl anl (Lsyl anr anl)) (Lsyl (!! iex a) (Lsyl anr anr)))))
+				(Lsyl anlr anr)))
 		(theorem F sxv_dlNth ((L N X R class))
 			#"ir_isSet X -> ir_isSet R -> sxv_dl L N (ir_pair X R) -> bk_nth L N X"
-			(fresh
-				'(exp @ exp @ !! ir_use m anr @ Lmpd
-					(Lmpd (Lsyl anr anr) @ sylc ir_pairOpC (Lsyl anll anl) (Lsyl anlr anl)) @ Lcom12 @ !! eex
-					a @ !! eex c @ Lcom12 @ exp @ Lsyl (!! iex m) @ Lsyl (!! iex c) @ Lsyl (!! iex a) @ iand
-					(iand (Lsyl anl (Lsyl anr anl)) (Lsyl anll anr)) (Lsyl anr anr))))
+			'(exp @ exp @ !! ir_use m anr @ Lmpd
+				(Lmpd (Lsyl anr anr) @ sylc ir_pairOpC (Lsyl anll anl) (Lsyl anlr anl)) @ Lcom12 @ !! eex
+				a @ !! eex c @ Lcom12 @ exp @ Lsyl (!! iex m) @ Lsyl (!! iex c) @ Lsyl (!! iex a) @ iand
+				(iand (Lsyl anl (Lsyl anr anl)) (Lsyl anll anr)) (Lsyl anr anr)))
 		(theorem F sxv_dlList ((L N class)) #"pNat N -> sxv_dl L N cz -> bk_list L N"
-			(fresh '(exp @ iand anl @ Lsyl (eximi @ iand anl @ Lsyl (bi2i ir_emptyCz) anr) anr)))
+			'(exp @ iand anl @ Lsyl (!! eximi aux1 @ iand anl @ Lsyl (bi2i ir_emptyCz) anr) anr))
 		# `addr` of a block whose code value is a class
 		(theorem F sxv_tyAddr ((bound b set) (P V S class) (f q r set))
 			#"ir_isSet V -> ir_isSet S -> f = ir_fAddr V S -> (ir_opTy P f q r <-> q = cz /\ r = ir_tCode S /\ E. b ir_block V S b e. P)"
-			(fresh
-				'(exp @ exp @ !! ir_use v anll @ bitrd
-					(sylc ir_tyAddr (Lsyl anlr anl)
-						(sylc ir_eqtr (Lsyl anr anl)
-							(sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq (Lsyl ir_eqcom anr) (La1i mEqId)))))
-					(aneq2d @ exeqd @ Lsyl ir_elCong (sylc ir_pairEq anr (La1i mEqId))))))
+			'(exp @ exp @ !! ir_use v anll @ bitrd
+				(sylc ir_tyAddr (Lsyl anlr anl)
+					(sylc ir_eqtr (Lsyl anr anl)
+						(sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq (Lsyl ir_eqcom anr) (La1i mEqId)))))
+				(aneq2d @ exeqd @ Lsyl ir_elCong (sylc ir_pairEq anr (La1i mEqId)))))
 		# The literals of `sum`
 		(theorem F sxv_c3 () #"c3 = Tb1 u1"
-			(fresh (sx-cnum 3)))
+			(sx-cnum 3))
 		(theorem F sxv_c6 () #"c6 = Tb0 (Tb1 u1)"
-			(fresh (sx-cnumB 3 'sxv_c3 6)))
+			(sx-cnumB 3 'sxv_c3 6))
 		(theorem F sxv_c3Set () #"ir_isSet c3"
 			'(sxv_natSet (mpbir (bNatCong sxv_c3) (gd1 tu1))))
 		(theorem F sxv_c6Set () #"ir_isSet c6"
@@ -175,7 +171,7 @@
 						(inn
 							(lambda (k n)
 								`(Lmpd (La1i ,(sx-nat k)) (eximd (exp (iand (iand (Lsyl anl anr) (mpbird (La1i (ordLtCongR sxv_nb)) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (La1i ,(sx-lt k 4))))) (mpbird (Lmpd anl (sylc sxv_nthCong (La1i mEqId) (Lsyl anr anr))) (La1i ,n)))))))))
-					(fresh
+					(refine
 						`(ibii
 							(!! eex j
 								(Lmpd (sylc sxv_lt4 (Lsyl bNatCv (Lsyl anl anl)) (mpbid (La1i (ordLtCongR sxv_nb)) (Lsyl anr anl))) (eord (eord (eord ,(out '(Lsyl orl (Lsyl orl orl)) 'sxv_n0) ,(out '(Lsyl orl (Lsyl orl orr)) 'sxv_n1)) ,(out '(Lsyl orl orr) 'sxv_n2)) ,(out 'orr 'sxv_n3))))
@@ -183,10 +179,9 @@
 								,(inn 3 'sxv_n3)))))))
 		(theorem F sxv_mem ((x set))
 			#"x ec. bk_prog sx_L <-> ((x = sxv_B0 \/ x = sxv_B1) \/ x = sxv_B2) \/ x = sxv_B3"
-			(fresh
-				'(bitr
-					(clabE @ exeqd @ aneq2d @ Lmpd (bi2i mSetEq) (sylc sxv_nthCong (La1i mEqId) (La1i mEqId)))
-					sxv_memE)))
+			'(bitr
+				(!! clabE aux2 @ !! exeqd aux1 @ aneq2d @ Lmpd (bi2i mSetEq) (sylc sxv_nthCong (La1i mEqId) (La1i mEqId)))
+				sxv_memE))
 		# `addr` of block `in` of `sum`, `in` injecting `x = B` into the disjunction of `sxv_mem`
 		(define (sx-addr in) `(sv_tyI3 (ax_mp _ (ax_mp _ sxv_tyAddr)) (sv_blkIn _ _ _ (sylibr sxv_mem ,in))))
 		(define (sx-c64 h) `(sv_tyI (ax_mp ,h ir_tyConst64)))

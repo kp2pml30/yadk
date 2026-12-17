@@ -70,39 +70,36 @@
 		(theorem F sv_eqR ((A B C class)) #"A = B -> (C = A <-> C = B)"
 			'(ibid (exp @ sylc ir_eqtr anr anl) (exp @ sylc ir_eqtr anr (Lsyl ir_eqcom anl))))
 		(theorem F sv_tstCong ((p b g q s d set)) #"s =s d -> (ir_tstate p b g q s <-> ir_tstate p b g q d)"
-			(fresh '(!! exeqd x @ !! exeqd y @ aneq2d opCongP)))
+			'(!! exeqd x @ !! exeqd y @ aneq2d opCongP))
 		(theorem F sv_stepCong ((P class) (s d y set)) #"s =s d -> (ir_tstep P s y <-> ir_tstep P d y)"
-			(fresh '(!! exeqd p @ !! exeqd b @ !! exeqd g @ !! exeqd q @ aneq1d sv_tstCong)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11) '(!! exeqd p @ !! exeqd b @ !! exeqd g @ !! exeqd q @ aneq1d sv_tstCong)))
 		(theorem F sv_doneCong ((s d set)) #"s =s d -> (ir_tdone s <-> ir_tdone d)"
-			(fresh '(!! exeqd p @ !! exeqd b @ !! exeqd g @ !! exeqd q @ aneq1d sv_tstCong)))
+			(with-dummies (aux1 aux2) '(!! exeqd p @ !! exeqd b @ !! exeqd g @ !! exeqd q @ aneq1d sv_tstCong)))
 		(theorem F sv_prCong ((P class) (s d set)) #"s =s d -> (sv_pr P s <-> sv_pr P d)"
-			(fresh '(oreqd (!! exeqd y sv_stepCong) sv_doneCong)))
+			'(oreqd (!! exeqd y sv_stepCong) sv_doneCong))
 		# A state that steps or is done, and whose successors are good, is good
 		(theorem F sv_back
 			((bound s w set) (P class) (A (wff s)) (hp #"A -> sv_pr P s")
 				(hn #"A -> ir_tstep P s w -> sv_gd P w"))
 			#"A -> sv_gd P s"
-			(fresh
-				'(!! iald d @ exp @ Lmpd (Lsyl ir_reachCases anr) @ eord
-					(exp @ mpbid (Lsyl sv_prCong anr) (Lsyl hp anll))
-					(Lcom12 @ !! eex w @ Lcom12 @ exp @ Lmpd anrr @ Lsyl eal @ sylc hn anll @ Lsyl
-						(bi1i ir_tWStep) anrl))))
+			'(!! iald d @ exp @ Lmpd (Lsyl ir_reachCases anr) @ eord
+				(exp @ mpbid (Lsyl sv_prCong anr) (Lsyl hp anll))
+				(Lcom12 @ !! eex w @ Lcom12 @ exp @ Lmpd anrr @ Lsyl eal @ sylc hn anll @ Lsyl
+					(bi1i ir_tWStep) anrl)))
 		# Lookups in a literal environment
 		(theorem F sv_lk0 ((X H class) (hX #"ir_isSet X") (hH #"ir_isSet H")) #"sv_lk (ir_pair X H) cz X"
-			(fresh
-				'(!! ax_gen g @ !! ax_gen i @ !! ax_gen t @ exp @ Lmpd (Lsyl (ir_pairOpC hX hH) anl) @ Lcom12
-					@ !! eex x @ !! eex h @ Lcom12 @ exp @ bitrd
-					(sylc ir_lookZero (Lsyl (bi2i ir_emptyCz) anlr) anrr)
-					(bitr3d (La1i mSetEq) (Lsyl sv_eqR (Lsyl anll anr))))))
+			'(!! ax_gen g @ !! ax_gen i @ !! ax_gen t @ exp @ Lmpd (Lsyl (ir_pairOpC hX hH) anl) @ Lcom12
+				@ !! eex x @ !! eex h @ Lcom12 @ exp @ bitrd
+				(sylc ir_lookZero (Lsyl (bi2i ir_emptyCz) anlr) anrr)
+				(bitr3d (La1i mSetEq) (Lsyl sv_eqR (Lsyl anll anr)))))
 		(theorem F sv_lkS
 			((X H J T class) (hX #"ir_isSet X") (hH #"ir_isSet H") (hJ #"ir_isSet J") (hl #"sv_lk H J T"))
 			#"sv_lk (ir_pair X H) (ir_s J) T"
-			(fresh
-				'(!! ax_gen g @ !! ax_gen i @ !! ax_gen t @ exp @ Lmpd (Lsyl (ir_pairOpC hX hH) anl) @ Lcom12
-					@ !! eex x @ !! eex h @ Lcom12 @ exp @ mpi hJ @ Lcom12 @ !! eex j @ Lcom12 @ exp @ bitrd
-					(sylc ir_lookSucc
-						(sylc ir_eqtr (Lsyl anr anll) (sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr)))
-						(Lsyl anr anlr)) (sylc (eal @ eal @ eal hl) (Lsyl anr (Lsyl anl anlr)) anr))))
+			'(!! ax_gen g @ !! ax_gen i @ !! ax_gen t @ exp @ Lmpd (Lsyl (ir_pairOpC hX hH) anl) @ Lcom12
+				@ !! eex x @ !! eex h @ Lcom12 @ exp @ mpi hJ @ Lcom12 @ !! eex j @ Lcom12 @ exp @ bitrd
+				(sylc ir_lookSucc
+					(sylc ir_eqtr (Lsyl anr anll) (sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr)))
+					(Lsyl anr anlr)) (sylc (eal @ eal @ eal hl) (Lsyl anr (Lsyl anl anlr)) anr)))
 		# Signatures of the catalog in the form used by the type states
 		(theorem F sv_tyI
 			((bound f q r set) (P F Q R class) (h #"f = F -> (ir_opTy P f q r <-> q = Q /\ r = R)"))
@@ -141,20 +138,19 @@
 		(theorem F sv_opN
 			((P F A K G class) (s w set) (hF #"ir_isSet F") (hA #"ir_isSet A") (hK #"ir_isSet K"))
 			#"sv_c (ir_op F A K) G s -> ir_tstep P s w -> sv_a (ir_pair A (ir_kOp F K)) G cz w"
-			(fresh
-				'(sv_cE @ mpi hF @ Lcom12 @ !! eex f @ Lcom12 @ exp @ mpi hA @ Lcom12 @ !! eex a @ Lcom12 @
-					exp @ mpi hK @ Lcom12 @ !! eex k @ Lcom12 @ exp @ exp @ Lmpd
-					(mpbid
-						(Lmpd
-							(sylc ir_eqtr (Lsyl anllr an4l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
-								(Lsyl ir_eqcom an3lr) @ sylc ir_pairEq (Lsyl ir_eqcom anllr)
-								(Lsyl ir_eqcom anlr)) @ sylc ir_tstepOp (Lsyl an4l an4l) (Lsyl an3lr an4l))
-						anr) @ !! eximd y @ !! eximd c @ syl6 iex @ !! eximd n @ exp @ iand
-					(iand
-						(iand (iand (Lsyl anr anr) (Lsyl an3l anr))
-							(sylc ir_eqtr (Lsyl anlr anr) @ sylc ir_pairEq (Lsyl anllr anl) @ sylc ir_pairEq
-								(La1i mEqId) @ sylc ir_pairEq (Lsyl an3lr anl) (Lsyl anlr anl)))
-						(Lsyl anlr (Lsyl an4l anl))) (Lsyl (bi1i ir_emptyCz) (Lsyl anllr anr)))))
+			'(!! sv_cE aux1 aux4 aux2 aux3 @ mpi hF @ Lcom12 @ !! eex f @ Lcom12 @ exp @ mpi hA @ Lcom12 @ !! eex a @ Lcom12 @
+				exp @ mpi hK @ Lcom12 @ !! eex k @ Lcom12 @ exp @ exp @ Lmpd
+				(mpbid
+					(Lmpd
+						(sylc ir_eqtr (Lsyl anllr an4l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
+							(Lsyl ir_eqcom an3lr) @ sylc ir_pairEq (Lsyl ir_eqcom anllr)
+							(Lsyl ir_eqcom anlr)) @ sylc ir_tstepOp (Lsyl an4l an4l) (Lsyl an3lr an4l))
+					anr) @ !! eximd y @ !! eximd c @ syl6 iex @ !! eximd n @ exp @ iand
+				(iand
+					(iand (iand (Lsyl anr anr) (Lsyl an3l anr))
+						(sylc ir_eqtr (Lsyl anlr anr) @ sylc ir_pairEq (Lsyl anllr anl) @ sylc ir_pairEq
+							(La1i mEqId) @ sylc ir_pairEq (Lsyl an3lr anl) (Lsyl anlr anl)))
+					(Lsyl anlr (Lsyl an4l anl))) (Lsyl (bi1i ir_emptyCz) (Lsyl anllr anr))))
 		(theorem F sv_opP
 			((bound e set) (P F A K G class) (s set) (hF #"ir_isSet F") (hA #"ir_isSet A") (hK #"ir_isSet K"))
 			#"sv_c (ir_op F A K) G s -> E. e ir_tstep P s e"
@@ -173,20 +169,19 @@
 		(theorem F sv_effN
 			((P F A K G class) (s w set) (hF #"ir_isSet F") (hA #"ir_isSet A") (hK #"ir_isSet K"))
 			#"sv_c (ir_eff F A K) G s -> ir_tstep P s w -> sv_a (ir_pair A (ir_kEff F K)) G cz w"
-			(fresh
-				'(sv_cE @ mpi hF @ Lcom12 @ !! eex f @ Lcom12 @ exp @ mpi hA @ Lcom12 @ !! eex a @ Lcom12 @
-					exp @ mpi hK @ Lcom12 @ !! eex k @ Lcom12 @ exp @ exp @ Lmpd
-					(mpbid
-						(Lmpd
-							(sylc ir_eqtr (Lsyl anllr an4l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
-								(Lsyl ir_eqcom an3lr) @ sylc ir_pairEq (Lsyl ir_eqcom anllr)
-								(Lsyl ir_eqcom anlr)) @ sylc ir_tstepEff (Lsyl an4l an4l) (Lsyl an3lr an4l))
-						anr) @ !! eximd y @ !! eximd c @ syl6 iex @ !! eximd n @ exp @ iand
-					(iand
-						(iand (iand (Lsyl anr anr) (Lsyl an3l anr))
-							(sylc ir_eqtr (Lsyl anlr anr) @ sylc ir_pairEq (Lsyl anllr anl) @ sylc ir_pairEq
-								(La1i mEqId) @ sylc ir_pairEq (Lsyl an3lr anl) (Lsyl anlr anl)))
-						(Lsyl anlr (Lsyl an4l anl))) (Lsyl (bi1i ir_emptyCz) (Lsyl anllr anr)))))
+			'(!! sv_cE aux1 aux4 aux2 aux3 @ mpi hF @ Lcom12 @ !! eex f @ Lcom12 @ exp @ mpi hA @ Lcom12 @ !! eex a @ Lcom12 @
+				exp @ mpi hK @ Lcom12 @ !! eex k @ Lcom12 @ exp @ exp @ Lmpd
+				(mpbid
+					(Lmpd
+						(sylc ir_eqtr (Lsyl anllr an4l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
+							(Lsyl ir_eqcom an3lr) @ sylc ir_pairEq (Lsyl ir_eqcom anllr)
+							(Lsyl ir_eqcom anlr)) @ sylc ir_tstepEff (Lsyl an4l an4l) (Lsyl an3lr an4l))
+					anr) @ !! eximd y @ !! eximd c @ syl6 iex @ !! eximd n @ exp @ iand
+				(iand
+					(iand (iand (Lsyl anr anr) (Lsyl an3l anr))
+						(sylc ir_eqtr (Lsyl anlr anr) @ sylc ir_pairEq (Lsyl anllr anl) @ sylc ir_pairEq
+							(La1i mEqId) @ sylc ir_pairEq (Lsyl an3lr anl) (Lsyl anlr anl)))
+					(Lsyl anlr (Lsyl an4l anl))) (Lsyl (bi1i ir_emptyCz) (Lsyl anllr anr))))
 		(theorem F sv_effP
 			((bound e set) (P F A K G class) (s set) (hF #"ir_isSet F") (hA #"ir_isSet A") (hK #"ir_isSet K"))
 			#"sv_c (ir_eff F A K) G s -> E. e ir_tstep P s e"
@@ -204,20 +199,19 @@
 		# `jump`: evaluate the argument list next
 		(theorem F sv_jmpN ((P I A G class) (s w set) (hI #"ir_isSet I") (hA #"ir_isSet A"))
 			#"sv_c (ir_jmp I A) G s -> ir_tstep P s w -> sv_a (ir_pair A (ir_kJmp I)) G cz w"
-			(fresh
-				'(sv_cE @ mpi hI @ Lcom12 @ !! eex i @ Lcom12 @ exp @ mpi hA @ Lcom12 @ !! eex a @ Lcom12 @
-					exp @ exp @ Lmpd
-					(mpbid
-						(Lmpd
-							(sylc ir_eqtr (Lsyl anllr an3l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
-								(Lsyl ir_eqcom anllr) (Lsyl ir_eqcom anlr)) @ sylc ir_tstepJmp
-							(Lsyl an4l an3l) (Lsyl an3lr an3l)) anr) @ !! eximd y @ !! eximd c @ syl6 iex @ !!
-					eximd n @ exp @ iand
-					(iand
-						(iand (iand (Lsyl anr anr) (Lsyl an3l anr))
-							(sylc ir_eqtr (Lsyl anlr anr) @ sylc ir_pairEq (Lsyl anlr anl) @ sylc ir_pairEq
-								(La1i mEqId) (Lsyl anllr anl))) (Lsyl anlr (Lsyl an3l anl)))
-					(Lsyl (bi1i ir_emptyCz) (Lsyl anllr anr)))))
+			'(!! sv_cE aux1 aux4 aux2 aux3 @ mpi hI @ Lcom12 @ !! eex i @ Lcom12 @ exp @ mpi hA @ Lcom12 @ !! eex a @ Lcom12 @
+				exp @ exp @ Lmpd
+				(mpbid
+					(Lmpd
+						(sylc ir_eqtr (Lsyl anllr an3l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
+							(Lsyl ir_eqcom anllr) (Lsyl ir_eqcom anlr)) @ sylc ir_tstepJmp
+						(Lsyl an4l an3l) (Lsyl an3lr an3l)) anr) @ !! eximd y @ !! eximd c @ syl6 iex @ !!
+				eximd n @ exp @ iand
+				(iand
+					(iand (iand (Lsyl anr anr) (Lsyl an3l anr))
+						(sylc ir_eqtr (Lsyl anlr anr) @ sylc ir_pairEq (Lsyl anlr anl) @ sylc ir_pairEq
+							(La1i mEqId) (Lsyl anllr anl))) (Lsyl anlr (Lsyl an3l anl)))
+				(Lsyl (bi1i ir_emptyCz) (Lsyl anllr anr))))
 		(theorem F sv_jmpP ((bound e set) (P I A G class) (s set) (hI #"ir_isSet I") (hA #"ir_isSet A"))
 			#"sv_c (ir_jmp I A) G s -> E. e ir_tstep P s e"
 			(mm1-proof
@@ -235,23 +229,22 @@
 			((P I A K G Q T class) (s w set) (hI #"ir_isSet I") (hA #"ir_isSet A") (hK #"ir_isSet K")
 				(hl #"sv_lk G I T"))
 			#"sv_a (ir_pair (ir_pair I A) K) G Q s -> ir_tstep P s w -> sv_a (ir_pair A K) G (ir_pair T Q) w"
-			(fresh
-				'(sv_aE @ mpi hI @ Lcom12 @ !! eex i @ Lcom12 @ exp @ mpi hA @ Lcom12 @ !! eex a @ Lcom12 @
-					exp @ mpi hK @ Lcom12 @ !! eex k @ Lcom12 @ exp @ exp @ Lmpd
-					(mpbid
-						(Lmpd
-							(sylc ir_eqtr (Lsyl anllr an4l) @ sylc ir_pairEq
-								(sylc ir_pairEq (Lsyl ir_eqcom an3lr) (Lsyl ir_eqcom anllr))
-								(Lsyl ir_eqcom anlr)) @ sylc ir_tstepArg (Lsyl an4l an4l) (Lsyl an3lr an4l))
-						anr) @ Lcom12 @ !! eex t @ Lcom12 @ syl6 iex @ !! eximd c @ syl6 iex @ !! eximd n @
-					exp @ iand
-					(iand
-						(iand (iand (Lsyl anr anr) (Lsyl an3lr (Lsyl an4l anl)))
-							(sylc ir_eqtr (Lsyl anllr anr) @ sylc ir_pairEq (Lsyl anllr anl) (Lsyl anlr anl)))
-						(Lsyl anlr (Lsyl an4l anl)))
-					(sylc ir_eqtr (Lsyl (bi1i ir_pairOp) (Lsyl anlr anr)) @ sylc ir_pairEq
-						(mpbid (sylc (eal @ eal @ eal hl) (Lsyl anlr (Lsyl an4l anl)) (Lsyl an3lr anl))
-							(Lsyl an3l anr)) (Lsyl anr (Lsyl an4l anl))))))
+			'(!! sv_aE aux1 aux4 aux2 aux3 @ mpi hI @ Lcom12 @ !! eex i @ Lcom12 @ exp @ mpi hA @ Lcom12 @ !! eex a @ Lcom12 @
+				exp @ mpi hK @ Lcom12 @ !! eex k @ Lcom12 @ exp @ exp @ Lmpd
+				(mpbid
+					(Lmpd
+						(sylc ir_eqtr (Lsyl anllr an4l) @ sylc ir_pairEq
+							(sylc ir_pairEq (Lsyl ir_eqcom an3lr) (Lsyl ir_eqcom anllr))
+							(Lsyl ir_eqcom anlr)) @ sylc ir_tstepArg (Lsyl an4l an4l) (Lsyl an3lr an4l))
+					anr) @ Lcom12 @ !! eex t @ Lcom12 @ syl6 iex @ !! eximd c @ syl6 iex @ !! eximd n @
+				exp @ iand
+				(iand
+					(iand (iand (Lsyl anr anr) (Lsyl an3lr (Lsyl an4l anl)))
+						(sylc ir_eqtr (Lsyl anllr anr) @ sylc ir_pairEq (Lsyl anllr anl) (Lsyl anlr anl)))
+					(Lsyl anlr (Lsyl an4l anl)))
+				(sylc ir_eqtr (Lsyl (bi1i ir_pairOp) (Lsyl anlr anr)) @ sylc ir_pairEq
+					(mpbid (sylc (eal @ eal @ eal hl) (Lsyl anlr (Lsyl an4l anl)) (Lsyl an3lr anl))
+						(Lsyl an3l anr)) (Lsyl anr (Lsyl an4l anl)))))
 		(theorem F sv_argP
 			((bound e set) (P I A K G Q T class) (s set) (hI #"ir_isSet I") (hA #"ir_isSet A")
 				(hK #"ir_isSet K") (hT #"ir_isSet T") (hl #"sv_lk G I T"))
@@ -271,20 +264,19 @@
 		(theorem F sv_kopN
 			((P F K G Q R class) (s w set) (hF #"ir_isSet F") (hK #"ir_isSet K") (ht #"sv_ty P F Q R"))
 			#"sv_a (ir_pair cz (ir_kOp F K)) G Q s -> ir_tstep P s w -> sv_c K (ir_pair R G) w"
-			(fresh
-				'(sv_aE @ mpi hF @ Lcom12 @ !! eex f @ Lcom12 @ exp @ mpi hK @ Lcom12 @ !! eex k @ Lcom12 @
-					exp @ exp @ Lmpd
-					(mpbid
-						(Lmpd
-							(sylc ir_eqtr (Lsyl anllr an3l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
-								(La1i mEqId) @ sylc ir_pairEq (Lsyl ir_eqcom anllr) (Lsyl ir_eqcom anlr)) @
-							sylc ir_tstepKOp (Lsyl an4l an3l) (Lsyl an3lr an3l)) anr) @ Lcom12 @ !! eex r @
-					Lcom12 @ impd @ exp @ !! eximd z @ syl6 iex @ !! eximd h @ !! eximd n @ exp @ iand
-					(iand (iand (iand (Lsyl anr anr) (Lsyl an3l anr)) (Lsyl anlr (Lsyl anl anl)))
-						(sylc ir_eqtr (Lsyl (bi1i ir_pairOp) (Lsyl anllr anr)) @ sylc ir_pairEq
-							(mpbid
-								(sylc (eal @ eal @ eal ht) (Lsyl anllr (Lsyl anl anl)) (Lsyl anr (Lsyl an3l (Lsyl anl anl))))
-								(Lsyl anr anl)) (Lsyl anlr (Lsyl an3l (Lsyl anl anl))))) (Lsyl anlr anr))))
+			'(!! sv_aE aux1 aux4 aux2 aux3 @ mpi hF @ Lcom12 @ !! eex f @ Lcom12 @ exp @ mpi hK @ Lcom12 @ !! eex k @ Lcom12 @
+				exp @ exp @ Lmpd
+				(mpbid
+					(Lmpd
+						(sylc ir_eqtr (Lsyl anllr an3l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
+							(La1i mEqId) @ sylc ir_pairEq (Lsyl ir_eqcom anllr) (Lsyl ir_eqcom anlr)) @
+						sylc ir_tstepKOp (Lsyl an4l an3l) (Lsyl an3lr an3l)) anr) @ Lcom12 @ !! eex r @
+				Lcom12 @ impd @ exp @ !! eximd z @ syl6 iex @ !! eximd h @ !! eximd n @ exp @ iand
+				(iand (iand (iand (Lsyl anr anr) (Lsyl an3l anr)) (Lsyl anlr (Lsyl anl anl)))
+					(sylc ir_eqtr (Lsyl (bi1i ir_pairOp) (Lsyl anllr anr)) @ sylc ir_pairEq
+						(mpbid
+							(sylc (eal @ eal @ eal ht) (Lsyl anllr (Lsyl anl anl)) (Lsyl anr (Lsyl an3l (Lsyl anl anl))))
+							(Lsyl anr anl)) (Lsyl anlr (Lsyl an3l (Lsyl anl anl))))) (Lsyl anlr anr)))
 		(theorem F sv_kopP
 			((bound e set) (P F K G Q R class) (s set) (hF #"ir_isSet F") (hK #"ir_isSet K")
 				(hR #"ir_isSet R") (ht #"sv_ty P F Q R"))
@@ -303,17 +295,16 @@
 		# The evaluated effect: the environment is unchanged
 		(theorem F sv_keffN ((P F K G Q class) (s w set) (hF #"ir_isSet F") (hK #"ir_isSet K"))
 			#"sv_a (ir_pair cz (ir_kEff F K)) G Q s -> ir_tstep P s w -> sv_c K G w"
-			(fresh
-				'(sv_aE @ mpi hF @ Lcom12 @ !! eex f @ Lcom12 @ exp @ mpi hK @ Lcom12 @ !! eex k @ Lcom12 @
-					exp @ exp @ Lmpd
-					(Lsyl anr @ mpbid
-						(Lmpd
-							(sylc ir_eqtr (Lsyl anllr an3l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
-								(La1i mEqId) @ sylc ir_pairEq (Lsyl ir_eqcom anllr) (Lsyl ir_eqcom anlr)) @
-							sylc ir_tstepKEff (Lsyl an4l an3l) (Lsyl an3lr an3l)) anr) @ !! eximd z @ syl6 iex
-					@ syl6 iex @ !! eximd n @ exp @ iand
-					(iand (iand (iand (Lsyl anr anr) (Lsyl anll anr)) (Lsyl anlr anl))
-						(Lsyl anlr (Lsyl an3l anl))) (Lsyl anlr anr))))
+			'(!! sv_aE aux1 aux4 aux2 aux3 @ mpi hF @ Lcom12 @ !! eex f @ Lcom12 @ exp @ mpi hK @ Lcom12 @ !! eex k @ Lcom12 @
+				exp @ exp @ Lmpd
+				(Lsyl anr @ mpbid
+					(Lmpd
+						(sylc ir_eqtr (Lsyl anllr an3l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
+							(La1i mEqId) @ sylc ir_pairEq (Lsyl ir_eqcom anllr) (Lsyl ir_eqcom anlr)) @
+						sylc ir_tstepKEff (Lsyl an4l an3l) (Lsyl an3lr an3l)) anr) @ !! eximd z @ syl6 iex
+				@ syl6 iex @ !! eximd n @ exp @ iand
+				(iand (iand (iand (Lsyl anr anr) (Lsyl anll anr)) (Lsyl anlr anl))
+					(Lsyl anlr (Lsyl an3l anl))) (Lsyl anlr anr)))
 		(theorem F sv_keffP
 			((bound e set) (P F K G Q class) (s set) (hF #"ir_isSet F") (hK #"ir_isSet K") (ht #"sv_ety F Q"))
 			#"sv_a (ir_pair cz (ir_kEff F K)) G Q s -> E. e ir_tstep P s e"
@@ -331,21 +322,20 @@
 		(theorem F sv_brN
 			((P I K1 K2 G class) (s w set) (hI #"ir_isSet I") (hK1 #"ir_isSet K1") (hK2 #"ir_isSet K2"))
 			#"sv_c (ir_br I K1 K2) G s -> ir_tstep P s w -> sv_c K1 G w \/ sv_c K2 G w"
-			(fresh
-				'(sv_cE @ mpi hI @ Lcom12 @ !! eex i @ Lcom12 @ exp @ mpi hK1 @ Lcom12 @ !! eex u @ Lcom12 @
-					exp @ mpi hK2 @ Lcom12 @ !! eex v @ Lcom12 @ exp @ exp @ Lmpd
-					(Lsyl anr @ mpbid
-						(Lmpd
-							(sylc ir_eqtr (Lsyl anllr an4l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
-								(Lsyl ir_eqcom an3lr) @ sylc ir_pairEq (Lsyl ir_eqcom anllr)
-								(Lsyl ir_eqcom anlr)) @ sylc ir_tstepBr (Lsyl an4l an4l) (Lsyl an3lr an4l))
-						anr) @ orimd
-					(exp @ Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
-						(iand (iand (iand anr (Lsyl an3lr (Lsyl an4l anl))) (Lsyl anllr anl))
-							(Lsyl anlr (Lsyl an4l anl))) (Lsyl anr (Lsyl an4l anl)))
-					(exp @ Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
-						(iand (iand (iand anr (Lsyl an3lr (Lsyl an4l anl))) (Lsyl anlr anl))
-							(Lsyl anlr (Lsyl an4l anl))) (Lsyl anr (Lsyl an4l anl))))))
+			'(!! sv_cE aux1 aux5 aux2 aux3 @ mpi hI @ Lcom12 @ !! eex i @ Lcom12 @ exp @ mpi hK1 @ Lcom12 @ !! eex u @ Lcom12 @
+				exp @ mpi hK2 @ Lcom12 @ !! eex v @ Lcom12 @ exp @ exp @ Lmpd
+				(Lsyl anr @ mpbid
+					(Lmpd
+						(sylc ir_eqtr (Lsyl anllr an4l) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq
+							(Lsyl ir_eqcom an3lr) @ sylc ir_pairEq (Lsyl ir_eqcom anllr)
+							(Lsyl ir_eqcom anlr)) @ sylc (!! ir_tstepBr aux4) (Lsyl an4l an4l) (Lsyl an3lr an4l))
+					anr) @ orimd
+				(exp @ Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
+					(iand (iand (iand anr (Lsyl an3lr (Lsyl an4l anl))) (Lsyl anllr anl))
+						(Lsyl anlr (Lsyl an4l anl))) (Lsyl anr (Lsyl an4l anl)))
+				(exp @ Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
+					(iand (iand (iand anr (Lsyl an3lr (Lsyl an4l anl))) (Lsyl anlr anl))
+						(Lsyl anlr (Lsyl an4l anl))) (Lsyl anr (Lsyl an4l anl)))))
 		(theorem F sv_brS1
 			((bound e set) (P I K1 K2 G class) (s set) (hI #"ir_isSet I") (hK1 #"ir_isSet K1")
 				(hK2 #"ir_isSet K2") (hl #"sv_lk G I (ir_tWord ir_w1)"))
@@ -386,10 +376,9 @@
 								(!! eex i (Lcom12 (exp (mpbird (Lmpd (sylc ir_eqtr (Lsyl anllr anl) (sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr)))) (sylc ir_tdoneKJmp (Lsyl an4l anl) (Lsyl an3lr anl))) (Lmpd (La1i (!! sv_isE t _)) (!! eximd t (exp (iand (sylc ir_eqtr anr (sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom (Lsyl anr (Lsyl anl anl))))) (mpbird (sylc (eal (eal (eal hl))) (Lsyl anlr (Lsyl anl anl)) (Lsyl anr anl)) anr)))))))))))))))
 		(theorem F sv_kjmpS ((P I G Q class) (s w set) (hI #"ir_isSet I"))
 			#"sv_a (ir_pair cz (ir_kJmp I)) G Q s -> ~ ir_tstep P s w"
-			(fresh
-				'(sv_aE @ mpi hI @ Lcom12 @ !! eex i @ Lcom12 @ exp @ Lmpd
-					(sylc ir_eqtr (Lsyl anllr anl) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq (La1i mEqId)
-						(Lsyl ir_eqcom anr)) (sylc ir_tstepKJmp (Lsyl an4l anl) (Lsyl an3lr anl)))))
+			'(!! sv_aE aux1 aux4 aux2 aux3 @ mpi hI @ Lcom12 @ !! eex i @ Lcom12 @ exp @ Lmpd
+				(sylc ir_eqtr (Lsyl anllr anl) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq (La1i mEqId)
+					(Lsyl ir_eqcom anr)) (sylc ir_tstepKJmp (Lsyl an4l anl) (Lsyl an3lr anl))))
 		(theorem F sv_gKJmp
 			((P I G Q class) (hI #"ir_isSet I") (hQ #"ir_isSet Q") (hl #"sv_lk G I (ir_tCode Q)"))
 			#"sv_ga P (ir_pair cz (ir_kJmp I)) G Q"
@@ -405,10 +394,9 @@
 								(!! eex i (Lcom12 (exp (mpbird (Lmpd (sylc ir_eqtr (Lsyl anllr anl) (sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr))) (sylc ir_tdoneExit (Lsyl an4l anl) (Lsyl an3lr anl))) (Lmpd (La1i (!! sv_isE t _)) (!! eximd t (exp (iand anr (mpbird (sylc (eal (eal (eal hl))) (Lsyl anlr (Lsyl anl anl)) (Lsyl anr anl)) anr)))))))))))))))
 		(theorem F sv_exitS ((P I G class) (s w set) (hI #"ir_isSet I"))
 			#"sv_c (ir_exit I) G s -> ~ ir_tstep P s w"
-			(fresh
-				'(sv_cE @ mpi hI @ Lcom12 @ !! eex i @ Lcom12 @ exp @ Lmpd
-					(sylc ir_eqtr (Lsyl anllr anl) @ sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr))
-					(sylc ir_tstepExit (Lsyl an4l anl) (Lsyl an3lr anl)))))
+			'(!! sv_cE aux1 aux4 aux2 aux3 @ mpi hI @ Lcom12 @ !! eex i @ Lcom12 @ exp @ Lmpd
+				(sylc ir_eqtr (Lsyl anllr anl) @ sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr))
+				(sylc ir_tstepExit (Lsyl an4l anl) (Lsyl an3lr anl))))
 		(theorem F sv_gExit ((P I G class) (hI #"ir_isSet I") (hl #"sv_lk G I (ir_tWord ir_w1)"))
 			#"sv_gc P (ir_exit I) G"
 			(mm1-proof (sv-by '(sv_gcI (Lsyl orr (sv_exitD hI hl)) (Lsyl absurd (sv_exitS hI)) Lid))))

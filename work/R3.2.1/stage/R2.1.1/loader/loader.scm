@@ -46,7 +46,7 @@
 		(theorem F pub x_elfWrongExtent ((M class)) #"~ x_elfFilesz M = x_len M -> ~ x_elf M"
 			'(con3 (anwr anrl)))
 		(theorem F x_elfLengthNat ((M class)) #"x_seq M -> pNat (x_len M)"
-			(fresh '(anwl an3l)))
+			(with-dummies (aux1 aux2 aux3 aux4) '(anwl an3l)))
 		(theorem F pub x_elfPastEnd ((M class)) #"paLT (x_len M) (x_elfFilesz M) -> ~ x_elf M"
 			'(Lcon2 (mtbird (Lsyl ordLtCongR (anwr anrl)) (Lsyl ordIrrefl (Lsyl x_elfLengthNat an3l)))))
 		(theorem F pub x_elfWrongMemsz ((M class)) #"~ x_elfMemsz M = x_len M -> ~ x_elf M"
@@ -60,7 +60,7 @@
 		(theorem F x_elf78Nat () #"pNat x_elf78"
 			'(gd0 (gd0 (gd0 (gd1 (gd1 (gd1 tu1)))))))
 		(theorem F pub x_startExists ((M class) (bound p set)) #"x_elf M -> E. p x_start M p"
-			(fresh '(Lmpd (La1i (word_setOfNat (pAddNat tu400000 x_elf78Nat))) (!! eximd p ian))))
+			'(Lmpd (La1i (word_setOfNat (pAddNat tu400000 x_elf78Nat))) (!! eximd p ian)))
 		(theorem F pub x_startEntry ((M P class)) #"x_start M P -> P = x_entry"
 			'anr)
 		(theorem F pub x_startExecutable ((M P class)) #"x_start M P -> x_rx M x_entry"

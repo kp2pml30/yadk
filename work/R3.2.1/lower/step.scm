@@ -213,10 +213,9 @@
 		# Some `mov` prefix is fetched at `P`
 		(def F local lwS_movSome ((M P class) (dummy i set)) wff #"E. i x_movPrefix M P i")
 		(theorem F lwS_movSomeI ((M P I class)) #"x_movPrefix M P I -> lwS_movSome M P"
-			(fresh
-				'(!! opsUseNat i lwS_preNat @ Lsyl (!! iex i) @ mpbird (Lsyl lwS_movPreI @ Lsyl anr anr) anl)))
+			'(!! opsUseNat i lwS_preNat @ Lsyl (!! iex i) @ mpbird (Lsyl lwS_movPreI @ Lsyl anr anr) anl))
 		(theorem F lwS_decFault ((M P I V L N class)) #"x_decode M P I V L N -> ~ x_faultStep M P"
-			(fresh '(Lsyl notnot1 @ eori (Lsyl orr @ Lsyl lwS_movSomeI anl) (Lsyl orl anl))))
+			(with-dummies (aux1) '(Lsyl notnot1 @ eori (Lsyl orr @ Lsyl lwS_movSomeI anl) (Lsyl orl anl))))
 		# A `syscall` instruction fetches the `syscall` prefix
 		(theorem F lwS_sysPre ((T V F N D K P class))
 			#"wr_ok T V F N D -> pNat K -> paLT K N -> P = wr_rip T K -> wr_sys T K -> x_sysPrefix (wr_image T V F N D) P"
@@ -236,7 +235,7 @@
 						(xB
 							`(mEqTrd (opsSym (Lmpd ,wi ,(lwS-pj 3 4)))
 								(sylc x_atRead ,(lwS-pj 1 4) ,(lwS-pj 4 4)))))
-					(fresh
+					(refine
 						(lwS-exp 4
 							`(!! opsUse c (Lmpd ,wi (Lsyl (!! xSqTotal c) ,(lwS-pj 2 4)))
 								(mpbid (Lsyl edgeR (Lsyl (bi1i mSetEq) (mEqTrd (opsSym (sylc x_atRead (Lsyl ,(lwS-pj 2 4) anl) anr)) (Lsyl ,xB anl)))) anr)))))))
@@ -247,10 +246,9 @@
 				,(lwS-ap 'lwS_extDir '(Lsyl anr anl) '(Lsyl anl anl) '(Lsyl (imim2i Teqcom) anr))))
 		(theorem F lwS_ext ((A B N class) (bound i set))
 			#"bytes_seq A N -> bytes_seq B N -> A. i (word_below N i -> x_at A i = x_at B i) -> A = B"
-			(fresh
-				(lwS-exp 3
-					(lwS-ap '(!! bytes_ext i b) (lwS-pj 1 3) (lwS-pj 2 3)
-						(lwS-ap '(!! lwS_extAll i b) (lwS-pj 1 3) (lwS-pj 2 3) (lwS-pj 3 3))))))
+			(lwS-exp 3
+				(lwS-ap '(!! bytes_ext i b) (lwS-pj 1 3) (lwS-pj 2 3)
+					(lwS-ap '(!! lwS_extAll i b) (lwS-pj 1 3) (lwS-pj 2 3) (lwS-pj 3 3)))))
 		# Octet `i` of a request at `S = A + base` is octet `A + i` of the data
 		(theorem F lwS_dataAt ((T V F N D A C S class) (i set))
 			#"wr_ok T V F N D -> pNat A -> pNat C -> (pAdd A C = x_len D \/ paLT (pAdd A C) (x_len D)) -> S = pAdd A (wr_rip T N) -> word_below C i -> x_rx (wr_image T V F N D) (pAdd S i) /\ x_byte (wr_image T V F N D) (pAdd S i) = x_at (bytes_slice D A C) i"
@@ -265,7 +263,7 @@
 						(wd
 							(lwS-ap 'wr_data (lwS-pj 1 6) nAi
 								`(spanLtLE ,nAi (bytes_shiftLt ,nA ,ni (Lsyl anr ,(lwS-pj 6 6))) ,(lwS-pj 4 6)))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4)
 						(lwS-exp 6
 							`(iand (mpbird (Lsyl wrW_rxCong ,addrE) (Lsyl anl ,wd))
 								(mEqTrd (Lsyl wrW_byteCong ,addrE) (mEqTrd (Lsyl anr ,wd) (opsSym (spanRead ,seqD ,(lwS-ap 'bytes_sliceSeq seqD nA (lwS-pj 3 6) (lwS-pj 4 6)) ,(lwS-pj 6 6)))))))))))
@@ -273,44 +271,39 @@
 		(theorem F lwS_clCong ((a b set) (A class)) #"a =s b -> (a ec. A <-> b ec. A)"
 			'(ibid ax_8b (Lsyl ax_8b eqcom)))
 		(theorem F lwS_atPair ((r i c y set)) #"zOp i c y -> bytes_at r i c -> y es. r"
-			(fresh
-				'(Lcom12 @ !! eex p @ exp @ sylc memberFlip
-					(Lsyl (bi1i mSetEq) @ sylc Teqtr4 (Lsyl (bi1i quote_pairOp) anr)
-						(Lsyl (bi1i quote_pairOp) @ Lsyl anl anl)) (Lsyl (bi1i mMember) @ Lsyl anr anl))))
+			'(Lcom12 @ !! eex p @ exp @ sylc memberFlip
+				(Lsyl (bi1i mSetEq) @ sylc Teqtr4 (Lsyl (bi1i quote_pairOp) anr)
+					(Lsyl (bi1i quote_pairOp) @ Lsyl anl anl)) (Lsyl (bi1i mMember) @ Lsyl anr anl)))
 		(theorem F lwS_putSub ((r j v k y set)) #"zOp j v k -> y ec. x_put r j v -> y es. r \/ y =s k"
-			(fresh
-				`(Lcom12 @ Lsyl
-					(!! eex i @ !! eex c @ exp @ Lmpd (Lsyl anr anl) @ eord
-						(exp @ Lsyl orr @ Lsyl (bi1i mSetEq) @ mEqTrd
-							(Lsyl (bi1i quote_pairOp) @ Lsyl anl @ Lsyl anl anl) @ mEqTrd
-							(sylc quote_pairEq (Lsyl anl anr) (Lsyl anr anr))
-							(opsSym @ Lsyl (bi1i quote_pairOp) @ Lsyl anr anl))
-						(exp @ Lsyl orl ,(lwS-ap 'lwS_atPair '(Lsyl anl (Lsyl anl anl)) '(Lsyl anr anr))))
-					(bi1i (!! relationBit i c)))))
+			`(Lcom12 @ Lsyl
+				(!! eex i @ !! eex c @ exp @ Lmpd (Lsyl anr anl) @ eord
+					(exp @ Lsyl orr @ Lsyl (bi1i mSetEq) @ mEqTrd
+						(Lsyl (bi1i quote_pairOp) @ Lsyl anl @ Lsyl anl anl) @ mEqTrd
+						(sylc quote_pairEq (Lsyl anl anr) (Lsyl anr anr))
+						(opsSym @ Lsyl (bi1i quote_pairOp) @ Lsyl anr anl))
+					(exp @ Lsyl orl ,(lwS-ap 'lwS_atPair '(Lsyl anl (Lsyl anl anl)) '(Lsyl anr anr))))
+				(bi1i (!! relationBit i c))))
 		(theorem F lwS_putSet ((r j v set)) #"quote_isSet (x_put r j v)"
-			(fresh
-				`(ax_mp tru @ !! opsUse k (La1i (! orderedPairExists j v k)) @ !! opsUse b
-					(La1i (! insertExists r k b)) @ !! opsUse x (La1i (! separate b x z #"z ec. x_put r j v"))
-					@ Lsyl (!! iex x) @ !! iald y @ bitrd (La1i mMember) @ bitrd
-					(Lsyl (!! get z @ bi1d @ bieqd elemEq (aneqd elemEq lwS_clCong)) anr) @ ibid (La1i anr) @
-					exp @ iand
-					(mpbird (Lsyl insertAt @ Lsyl anr @ Lsyl anl anl)
-						,(lwS-ap 'lwS_putSub '(Lsyl anr (Lsyl anl (Lsyl anl anl))) 'anr)) anr)))
+			`(ax_mp tru @ !! opsUse k (La1i (! orderedPairExists j v k)) @ !! opsUse b
+				(La1i (! insertExists r k b)) @ !! opsUse x (La1i (! separate b x z #"z ec. x_put r j v"))
+				@ Lsyl (!! iex x) @ !! iald y @ bitrd (La1i mMember) @ bitrd
+				(Lsyl (!! get z @ bi1d @ bieqd elemEq (aneqd elemEq lwS_clCong)) anr) @ ibid (La1i anr) @
+				exp @ iand
+				(mpbird (Lsyl insertAt @ Lsyl anr @ Lsyl anl anl)
+					,(lwS-ap 'lwS_putSub '(Lsyl anr (Lsyl anl (Lsyl anl anl))) 'anr)) anr))
 		(theorem F lwS_putCong ((R J V K W class)) #"J = K -> V = W -> x_put R J V = x_put R K W"
-			(fresh
-				'(exp @ wrCode_relCong @ oreqd (aneqd (Lsyl Teqeq2 anl) (Lsyl Teqeq2 anr))
-					(aneq1d @ noteqd @ Lsyl Teqeq2 anl))))
+			'(exp @ !! wrCode_relCong aux1 aux2 @ oreqd (aneqd (Lsyl Teqeq2 anl) (Lsyl Teqeq2 anr))
+				(aneq1d @ noteqd @ Lsyl Teqeq2 anl)))
 		(theorem F lwS_putIs ((r set) (J V class))
 			#"quote_isSet J -> quote_isSet V -> quote_isSet (x_put r J V)"
-			(fresh
-				'(exp @ !! opsUse j anl @ !! opsUse v (Lsyl anr anl) @ sylc (!! x_setTransfer s)
-					(sylc lwS_putCong (opsSym @ Lsyl anr anl) (opsSym anr)) (La1i lwS_putSet))))
+			'(exp @ !! opsUse j anl @ !! opsUse v (Lsyl anr anl) @ sylc (!! x_setTransfer s)
+				(sylc lwS_putCong (opsSym @ Lsyl anr anl) (opsSym anr)) (La1i lwS_putSet)))
 		# `mov` steps
 		(theorem F lwS_atM ((A B I class)) #"A = B -> x_at A I = x_at B I"
-			(fresh '(mAbsCond @ !! exeqd j @ !! exeqd b @ aneq1d @ aneq2d wrW_atCongM)))
+			'(!! mAbsCond aux1 @ !! exeqd j @ !! exeqd b @ aneq1d @ aneq2d wrW_atCongM))
 		(theorem F lwS_effCong ((R S J V R2 S2 J2 V2 class))
 			#"R = R2 -> S = S2 -> J = J2 -> V = V2 -> x_movEffect R S J V -> x_movEffect R2 S2 J2 V2"
-			(fresh
+			(with-dummies (aux1)
 				(lwS-exp 5
 					`(iand
 						(mEqTrd
@@ -322,13 +315,12 @@
 								(exp (exp (mEqTrd (Lsyl lwS_atM (opsSym (Lsyl ,(lwS-pj 2 5) (Lsyl anl anl)))) (mEqTrd (Lmpd (mtbid (Lsyl Teqeq2 (opsSym (Lsyl ,(lwS-pj 3 5) (Lsyl anl anl)))) anr) (Lsyl anr anl)) (Lsyl lwS_atM (Lsyl ,(lwS-pj 1 5) (Lsyl anl anl)))))))))))))
 		(define (lwS-up e k) (if (= k 0) e (list 'Lsyl (lwS-up e (- k 1)) 'anl)))
 		(theorem F lwS_putCongR ((R R2 J V class)) #"R = R2 -> x_put R J V = x_put R2 J V"
-			(fresh '(wrCode_relCong @ oreq2d @ aneq2d wrW_atCongM)))
+			'(!! wrCode_relCong aux1 aux2 @ oreq2d @ aneq2d wrW_atCongM))
 		(theorem F lwS_putIsC ((R J V class))
 			#"quote_isSet R -> quote_isSet J -> quote_isSet V -> quote_isSet (x_put R J V)"
-			(fresh
-				`(exp @ exp @ !! opsUse a ,(lwS-pj 1 3) @ sylc (!! x_setTransfer s)
-					(Lsyl lwS_putCongR @ opsSym anr)
-					,(lwS-ap 'lwS_putIs `(Lsyl ,(lwS-pj 2 3) anl) `(Lsyl ,(lwS-pj 3 3) anl)))))
+			`(exp @ exp @ !! opsUse a ,(lwS-pj 1 3) @ sylc (!! x_setTransfer s)
+				(Lsyl lwS_putCongR @ opsSym anr)
+				,(lwS-ap 'lwS_putIs `(Lsyl ,(lwS-pj 2 3) anl) `(Lsyl ,(lwS-pj 3 3) anl))))
 		# Write steps. Register literals: rax 0 < rcx 1 < r11 11 < flags 16
 		(theorem F lwS_ltAxCx () #"paLT x_rax x_rcx"
 			'(mpbi (ordLtCongR @ Teqcom Tb10) (ordLtSuccSelf pZeroNat)))
@@ -360,10 +352,9 @@
 		(theorem F lwS_neFl11 () #"~ x_flags = x_r11"
 			'(mt Teqcom @ lit_lessNe bankR11Nat lwS_lt11Fl))
 		(theorem F lwS_frameC ((R J V A class)) #"pNat A -> ~ A = J -> x_at (x_put R J V) A = x_at R A"
-			(fresh
-				'(exp @ !! opsUseNat a anl @ mEqTrd (Lsyl x_atCong @ opsSym @ Lsyl anr anr) @ mEqTrd
-					(Lsyl x_putFrame @ mtbid (Lsyl Teqeq1 @ opsSym @ Lsyl anr anr) (Lsyl anr anl))
-					(Lsyl x_atCong @ Lsyl anr anr))))
+			'(exp @ !! opsUseNat a anl @ mEqTrd (Lsyl x_atCong @ opsSym @ Lsyl anr anr) @ mEqTrd
+				(Lsyl x_putFrame @ mtbid (Lsyl Teqeq1 @ opsSym @ Lsyl anr anr) (Lsyl anr anl))
+				(Lsyl x_atCong @ Lsyl anr anr)))
 		# The bank after a `syscall` returning `Z`: `rax` holds `Z`, and the clobbered `rcx`, `r11`, flags hold it too
 		(def F local lwS_callBank ((R Z class)) class
 			#"x_put (x_put (x_put (x_put R x_flags Z) x_r11 Z) x_rcx Z) x_rax Z")
@@ -380,7 +371,7 @@
 					((nz '(Lsyl anl Lid)) (val (lambda (j) `(Lsyl (bankValue ,j) ,nz)))
 						(fr (lambda (a j ne) `(La1i (lwS_frameC ,a ,ne))))
 						(w (lambda (e) `(mpbird (Lsyl hWordCong ,e) Lid))))
-					(fresh
+					(refine
 						`(iand
 							(iand
 								(iand ,(val 'pZeroNat) ,(w `(mEqTrd ,(fr 'bankRcxNat 0 'lwS_neCxAx) ,(val 'bankRcxNat))))
@@ -392,7 +383,7 @@
 				(let*
 					((a '(Lsyl lwS_atM (opsSym anl)))
 						(w (lambda (e) `(mpbid (Lsyl hWordCong (Lsyl lwS_atM anl)) ,e))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4)
 						`(exp
 							(iand
 								(iand (iand (mEqTrd ,a (Lsyl anl (Lsyl anl (Lsyl anl anr)))) ,(w '(Lsyl anr (Lsyl anl (Lsyl anl anr))))) (iand ,(w '(Lsyl anl (Lsyl anr (Lsyl anl anr)))) ,(w '(Lsyl anr (Lsyl anr (Lsyl anl anr))))))
@@ -404,14 +395,14 @@
 			#"x_trap M P N -> x_request M r B -> sys_response B (x_reg r x_rdx) z d -> lwS_emits M P r N B z d"
 			(mm1-proof
 				(let* ((h (lambda (i) (lwS-up (lwS-pj i 3) 2))))
-					(fresh
+					(refine
 						(lwS-exp 3
 							`(!! opsUse s (La1i lwS_callBankIs)
 								(!! opsUse e (Lsyl (!! x_responseEvent e) ,(lwS-up (lwS-pj 3 3) 1)) (Lsyl (!! iex e) (Lsyl (!! iex s) (iand (iand (iand (iand ,(h 1) ,(h 2)) ,(h 3)) ,(lwS-ap 'lwS_callS '(opsSym (Lsyl anr anl)) `(Lsyl lwS_callBankEff (Lsyl x_respWord ,(h 3))))) anr))))))))))
 		(theorem F lwS_spanB ((M A C B B2 class)) #"B = B2 -> x_span M A C B -> x_span M A C B2"
 			(mm1-proof
 				(let* ((seq '(mpbid (Lsyl wrW_seqCongM anl) (Lsyl anl (Lsyl anl anr)))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3)
 						`(exp
 							(iand
 								(iand (Lsyl x_seqView ,seq) (mEqTrd (Lsyl x_seqLength ,seq) (Lsyl anr (Lsyl anl anr))))
@@ -427,7 +418,7 @@
 			#"E. b E. z E. d E. e (x_emitStep M p r p2 r2 b z d e /\ zOp e t2 t)")
 		(theorem F lwS_stepAt ((M class) (u w set) (bound p r t p2 r2 t2 set))
 			#"iterEdge u w (lw_step M) <-> E. p E. r E. t E. p2 E. r2 E. t2 ((u = quote_pair p (quote_pair r t) /\ w = quote_pair p2 (quote_pair r2 t2)) /\ ((t2 = t /\ lwS_mv M p r p2 r2) \/ lwS_em M p r p2 r2 t2 t))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10)
 				'(relationAt @ exp @ !! exeqd p @ !! exeqd r @ !! exeqd t @ !! exeqd p2 @ !! exeqd r2 @ !!
 					exeqd t2 @ aneq1d @ aneqd (Lsyl Teqeq1 @ Lsyl (bi2i mSetEq) anl)
 					(Lsyl Teqeq1 @ Lsyl (bi2i mSetEq) anr))))
@@ -439,15 +430,15 @@
 				(quote_pairIsSet quote_setIsSet quote_setIsSet) quote_setIsSet
 				(quote_pairIsSet quote_setIsSet quote_setIsSet)))
 		(theorem F lwS_stateP ((M P Q R class)) #"P = Q -> x_state M P R -> x_state M Q R"
-			(fresh '(anim1d @ anim2d @ bi1d hWordCong)))
+			(with-dummies (aux1) '(anim1d @ anim2d @ bi1d hWordCong)))
 		(theorem F lwS_stateR ((M P R S class)) #"R = S -> x_state M P R -> x_state M P S"
-			(fresh '(anim2d @ !! alimd j @ imim2d @ bi1d @ Lsyl hWordCong lwS_atM)))
+			'(anim2d @ !! alimd j @ imim2d @ bi1d @ Lsyl hWordCong lwS_atM))
 		(theorem F lwS_immWord ((T V F N D K class))
 			#"wr_ok T V F N D -> pNat K -> paLT K N -> x_word (wr_imm T V F N K)"
 			(mm1-proof
 				(let*
 					((insOk (lwS-ap 'wr_listAt `(Lsyl anl (Lsyl anl ,(lwS-pj 1 3))) (lwS-pj 2 3) (lwS-pj 3 3))))
-					(fresh
+					(with-dummies (aux1)
 						(lwS-exp 3
 							`(iand ,(lwS-ap 'wr_immNat `(Lsyl anl (Lsyl anl (Lsyl anl ,(lwS-pj 1 3)))) insOk)
 								(Lsyl anr (Lsyl anl (Lsyl anr ,insOk)))))))))
@@ -456,8 +447,7 @@
 			'(exp @ mtd (Lsyl lwS_destSys anr)
 				(exp @ Lsyl anl @ Lsyl anl @ Lsyl x_decodeUnique @ iand (Lsyl anl anl) anr)))
 		(theorem F lwS_emTrap ((M class) (p r p2 r2 t2 t set)) #"lwS_em M p r p2 r2 t2 t -> x_trap M p p2"
-			(fresh
-				'(!! eex b @ !! eex z @ !! eex d @ !! eex e @ Lsyl anl @ Lsyl anl @ Lsyl anl @ Lsyl anl anl)))
+			'(!! eex b @ !! eex z @ !! eex d @ !! eex e @ Lsyl anl @ Lsyl anl @ Lsyl anl @ Lsyl anl anl))
 		(theorem F lwS_movNotSys ((M P I V L N class) (r p2 r2 i j v l set))
 			#"x_decode M P I V L N -> I = x_syscall -> ~ x_movStep M P r i j v l p2 r2"
 			'(exp @ inotda @ sylc absurd (Lsyl lwS_destSys @ Lsyl anr @ Lsyl anl anr)
@@ -466,12 +456,12 @@
 					(Lsyl anr anl))))
 		(theorem F lwS_mvNot ((M I V L N class) (p r p2 r2 set))
 			#"x_decode M p I V L N -> I = x_syscall -> ~ lwS_mv M p r p2 r2"
-			(fresh `(exp @ !! nexd i @ !! nexd j @ !! nexd v @ !! nexd l ,(lwS-ap 'lwS_movNotSys 'anl 'anr))))
+			`(exp @ !! nexd i @ !! nexd j @ !! nexd v @ !! nexd l ,(lwS-ap 'lwS_movNotSys 'anl 'anr)))
 		(theorem F lwS_movState ((M P R S J V N class))
 			#"x_state M P R -> x_word N -> x_word V -> x_movEffect R S J V -> x_state M N S"
 			(mm1-proof
 				(let* ((e (lambda (k) (lwS-up (lwS-pj 4 4) k))))
-					(fresh
+					(with-dummies (aux1 aux2)
 						(lwS-exp 4
 							`(iand (iand (Lsyl anl (Lsyl anl ,(lwS-pj 1 4))) ,(lwS-pj 2 4))
 								(Lmpd (Lsyl anr ,(lwS-pj 1 4)) (!! alimd j (imim2d (exp (casesd (exp (mpbird (Lsyl hWordCong (mEqTrd (Lsyl x_atCong anr) (Lsyl anl ,(e 2)))) ,(lwS-up (lwS-pj 3 4) 2))) (exp (mpbird (Lsyl hWordCong (Lmpd anr (Lsyl (!! eal j) (Lsyl anr ,(e 2))))) (Lsyl anr anl))))))))))))))
@@ -499,7 +489,7 @@
 						(body
 							`(Lsyl (!! iex b1)
 								(Lsyl (!! iex b2) (iand (iand (mEqTrd ,(lwS-up eqW 2) (sylc quote_pairEq (La1i mEqId) (sylc quote_pairEq (La1i mEqId) (mEqTrd (Lsyl anl (Lsyl anr anl)) (opsSym ,(lwS-up tA 2)))))) ,bE) (iand ,(lwS-ap 'lwS_effCong `(opsSym ,(lwS-up rA 2)) '(La1i mEqId) `(opsSym ,jE) vE '(Lsyl anr anr)) ,(lwS-ap 'lwS_movState st wN wV '(Lsyl anr anr))))))))
-					(fresh
+					(refine
 						(lwS-exp 8
 							`(!! quote_use6 a1 a2 a3 b1 b2 b3
 								(Lsyl (bi1i (!! lwS_stepAt a1 a2 a3 b1 b2 b3)) ,(lwS-pj 8 8))
@@ -512,7 +502,7 @@
 			#"A = A2 -> C = C2 -> x_span M A C B -> x_span M A2 C2 B"
 			(mm1-proof
 				(let* ((t `(Lsyl Taddeq1 ,(lwS-pj 1 3))))
-					(fresh
+					(with-dummies (aux1 aux2)
 						(lwS-exp 3
 							`(iand
 								(iand (Lsyl anl (Lsyl anl ,(lwS-pj 3 3))) (mEqTrd (Lsyl anr (Lsyl anl ,(lwS-pj 3 3))) ,(lwS-pj 2 3)))
@@ -525,7 +515,7 @@
 							(mEqTrd (opsSym ,a) (Lsyl anr (Lsyl anl anr))))
 						,(lwS-ap 'lwS_spanAC a a '(Lsyl anr anr))))))
 		(theorem F lwS_callR ((R R2 S Z class)) #"R = R2 -> x_callEffect R S Z -> x_callEffect R2 S Z"
-			(fresh
+			(with-dummies (aux1)
 				'(exp @ iand (Lsyl anl anr) @ Lmpd (Lsyl anr anr) @ !! alimd j @ imim2d @ exp @ mEqTrd anr
 					(Lsyl lwS_atM @ Lsyl anl anl))))
 		(theorem F lwS_emitPR ((M P R P2 R2 N S B Z D class) (e set))
@@ -547,7 +537,7 @@
 							(lambda (k e)
 								`(exp (mpbird (Lsyl hWordCong (Lsyl x_atCong anr)) ,(lwS-up e (+ k 1))))))
 						(nj (lambda (k) (lwS-up 'anr k))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5)
 						(lwS-exp 4
 							`(iand (iand (Lsyl anl (Lsyl anl ,(lwS-pj 1 4))) ,(lwS-pj 2 4))
 								(Lmpd (Lsyl anr ,(lwS-pj 1 4)) (!! alimd j (imim2d (exp (casesd (exp (mpbird (Lsyl hWordCong (mEqTrd (Lsyl x_atCong anr) (Lsyl anl (Lsyl anl (Lsyl anl ,(c 2)))))) ,(lwS-up (lwS-pj 3 4) 2))) (exp (casesd ,(hit 1 `(Lsyl anr (Lsyl anl (Lsyl anl ,(c 1))))) (exp (casesd ,(hit 2 `(Lsyl anl (Lsyl anr (Lsyl anl ,(c 1))))) (exp (casesd ,(hit 3 `(Lsyl anr (Lsyl anr (Lsyl anl ,(c 1))))) (exp (mpbird (Lsyl hWordCong (Lmpd (iand (iand ,(nj 3) ,(nj 2)) (iand ,(nj 1) anr)) (Lsyl (!! eal j) (Lsyl anr ,(c 5))))) ,(lwS-up 'anr 4))))))))))))))))))))
@@ -575,7 +565,7 @@
 						(body
 							`(Lsyl (!! iex b1)
 								(Lsyl (!! iex b2) (Lsyl (!! iex b3) (Lsyl (!! iex b) (Lsyl (!! iex z) (Lsyl (!! iex d) (Lsyl (!! iex e) (iand (iand (iand ,(lwS-up '(Lsyl anr (Lsyl anl anr)) 2) (opsSym (Lsyl anr (Lsyl anr (Lsyl x_decodeUnique (iand ,(lwS-up dec 2) ,trap)))))) (iand ,emit2 (mpbid (Lsyl pairEqOut (Lsyl (bi1i mSetEq) (opsSym ,tA))) (Lsyl anr anr)))) ,st))))))))))
-					(fresh
+					(refine
 						(lwS-exp 8
 							`(!! quote_use6 a1 a2 a3 b1 b2 b3
 								(Lsyl (bi1i (!! lwS_stepAt a1 a2 a3 b1 b2 b3)) ,(lwS-pj 8 8))
@@ -600,7 +590,7 @@
 						(nV (lwS-ap 'wr_immNat `(Lsyl anl (Lsyl anl (Lsyl anl ,(lwS-pj 1 6)))) insOk))
 						(eq (lambda (k) (lwS-up '(Lsyl anr anr) k))) (sE '(opsSym anr))
 						(dec (lwS-ap 'lwS_dec (lwS-pj 1 6) (lwS-pj 2 6) (lwS-pj 3 6) (lwS-pj 5 6))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3)
 						(lwS-exp 6
 							`(!! opsUseNat i (Lsyl wrW_tagNat (Lsyl anl (Lsyl anl ,insOk)))
 								(!! opsUseNat j ,(lwS-up nJ 1) (!! opsUseNat v ,(lwS-up nV 2) (!! opsUseNat l (La1i wr_insLenNat) (!! opsUseNat q ,(lwS-up `(Lsyl wr_ripNat (Lsyl pSuccNat ,(lwS-pj 2 6))) 4) (!! opsUse s ,(lwS-up (lwS-ap 'lwS_putIs `(Lsyl quote_natIsSet ,nJ) `(Lsyl quote_natIsSet ,nV)) 5) (Lsyl (!! iex i) (Lsyl (!! iex j) (Lsyl (!! iex v) (Lsyl (!! iex l) (Lsyl (!! iex q) (Lsyl (!! iex s) (iand (iand (wrW_decCong (opsSym ,(eq 5)) (opsSym ,(eq 3)) (opsSym ,(eq 2)) (opsSym ,(eq 1)) ,(lwS-up dec 6)) (mpbid ,(lwS-ap 'lwS_destCong `(opsSym ,(eq 5)) `(opsSym ,(eq 4))) ,(lwS-up (lwS-pj 4 6) 6))) ,(lwS-ap 'lwS_effCong '(La1i mEqId) sE `(opsSym ,(eq 4)) `(opsSym ,(eq 3)) (lwS-up (lwS-ap 'x_putMove nJ nV) 6))))))))))))))))))))
@@ -612,7 +602,7 @@
 							`(Lsyl x_decodeSys
 								,(lwS-ap 'lwS_sysPre (lwS-pj 1 8) (lwS-pj 2 8) (lwS-pj 3 8) (lwS-pj 5 8) (lwS-pj 4 8))))
 						(req (lwS-ap 'lwS_reqB '(opsSym anr) (lwS-up (lwS-pj 7 8) 1))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3)
 						(lwS-exp 8
 							`(!! opsUse b
 								(Lsyl (!! bytes_materialize b) (Lsyl anl (Lsyl anl (Lsyl anr ,(lwS-pj 7 8)))))
@@ -645,7 +635,7 @@
 						(da
 							(lwS-ap 'lwS_dataAt (lwS-pj 1 8) (lwS-pj 2 8) (lwS-pj 3 8) (lwS-pj 4 8)
 								(lwS-pj 5 8) (lwS-pj 8 8))))
-					(fresh
+					(with-dummies (aux1 aux2)
 						(lwS-exp 7
 							(lwS-ap 'lwS_ext
 								`(mpbid (Lsyl xSqCong (mEqTrd (Lsyl anr (Lsyl anl ,sp7)) ,(lwS-pj 6 7))) (Lsyl anl (Lsyl anl ,sp7)))
@@ -661,7 +651,7 @@
 						(da
 							(lwS-ap 'lwS_dataAt (lwS-pj 1 8) (lwS-pj 2 8) (lwS-pj 3 8) (lwS-pj 4 8)
 								(lwS-pj 6 8) `(mpbid (Lsyl xBelowBound ,(lwS-pj 7 8)) ,(lwS-pj 8 8)))))
-					(fresh
+					(refine
 						(lwS-exp 7
 							`(iand ,(lwS-pj 5 7)
 								(iand (iand (Lsyl x_seqView ,seqS) (mEqTrd (Lsyl x_seqLength ,seqS) (opsSym ,(lwS-pj 7 7)))) (!! iald i (exp (iand (iand (Lsyl anr ,(lwS-ap 'x_rxWord `(Lsyl wr_imageElf ,(lwS-pj 1 8)) `(Lsyl anl ,da))) (Lsyl anl ,da)) (opsSym (Lsyl anr ,da))))))))))))))

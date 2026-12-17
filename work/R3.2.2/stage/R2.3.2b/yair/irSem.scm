@@ -118,8 +118,7 @@
 				(values sem-cong sem-ccong
 					(lambda (x v)
 						(mm1-lazy
-							(tac-bind (tac-bind (sem-body x) (lambda (%v70) (sem-cong %v70 (list (list v 'Lid)))))
-								(lambda (%v71) (fresh %v71))))))))
+							(tac-bind (sem-body x) (lambda (%v70) (sem-cong %v70 (list (list v 'Lid))))))))))
 		(define sem-tab
 			(list->ff
 				(list
@@ -149,55 +148,57 @@
 			'(ibid (exp @ sylc ir_eqtr (sylc ir_eqtr (Lsyl ir_eqcom (Lsyl h1 anl)) anr) (Lsyl h2 anl))
 				(exp @ sylc ir_eqtr (sylc ir_eqtr (Lsyl h1 anl) anr) (Lsyl ir_eqcom (Lsyl h2 anl)))))
 		(theorem F sem_celA ((G wff) (A B C class) (h #"G -> A = B")) #"G -> (A e. C <-> B e. C)"
-			(fresh '(exeqd @ aneq1d @ sem_ceqd sem_ceqidd h)))
+			'(!! exeqd aux1 @ aneq1d @ sem_ceqd sem_ceqidd h))
 		(theorem F sem_t1C ((w w2 set)) #"w =s w2 -> (yT1 w <-> yT1 w2)"
-			(mm1-proof (sem-cong1 'yT1 'w)))
+			(mm1-proof (mm1-with-dummies (aux1) (sem-cong1 'yT1 'w))))
 		(theorem F sem_stCp ((p b g w q s p2 set))
 			#"p =s p2 -> (ir_state p b g w q s <-> ir_state p2 b g w q s)"
-			(mm1-proof (sem-cong1 'ir_state 'p)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (sem-cong1 'ir_state 'p))))
 		(theorem F sem_stCb ((p b g w q s b2 set))
 			#"b =s b2 -> (ir_state p b g w q s <-> ir_state p b2 g w q s)"
-			(mm1-proof (sem-cong1 'ir_state 'b)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (sem-cong1 'ir_state 'b))))
 		(theorem F sem_stCg ((p b g w q s g2 set))
 			#"g =s g2 -> (ir_state p b g w q s <-> ir_state p b g2 w q s)"
-			(mm1-proof (sem-cong1 'ir_state 'g)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (sem-cong1 'ir_state 'g))))
 		(theorem F sem_stCw ((p b g w q s w2 set))
 			#"w =s w2 -> (ir_state p b g w q s <-> ir_state p b g w2 q s)"
-			(mm1-proof (sem-cong1 'ir_state 'w)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (sem-cong1 'ir_state 'w))))
 		(theorem F sem_stCq ((p b g w q s q2 set))
 			#"q =s q2 -> (ir_state p b g w q s <-> ir_state p b g w q2 s)"
-			(mm1-proof (sem-cong1 'ir_state 'q)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (sem-cong1 'ir_state 'q))))
 		(theorem F sem_stCs ((p b g w q s s2 set))
 			#"s =s s2 -> (ir_state p b g w q s <-> ir_state p b g w q s2)"
-			(mm1-proof (sem-cong1 'ir_state 's)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (sem-cong1 'ir_state 's))))
 		(theorem F sem_lookCg ((g i x g2 set)) #"g =s g2 -> (ir_look g i x <-> ir_look g2 i x)"
-			(mm1-proof (sem-cong1 'ir_look 'g)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (sem-cong1 'ir_look 'g))))
 		(theorem F sem_lookCi ((g i x i2 set)) #"i =s i2 -> (ir_look g i x <-> ir_look g i2 x)"
-			(mm1-proof (sem-cong1 'ir_look 'i)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (sem-cong1 'ir_look 'i))))
 		(theorem F sem_jmpCe ((o v e e2 set)) #"e =s e2 -> (yJmp o v e <-> yJmp o v e2)"
-			(mm1-proof (sem-cong1 'yJmp 'e)))
+			(mm1-proof (mm1-with-dummies (aux1) (sem-cong1 'yJmp 'e))))
 		(theorem F sem_opTyCf ((P class) (f q r f2 set)) #"f =s f2 -> (ir_opTy P f q r <-> ir_opTy P f2 q r)"
-			(mm1-proof (sem-cong1 'ir_opTy 'f)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (sem-cong1 'ir_opTy 'f))))
 		(theorem F sem_gateCf ((V P class) (f x f2 set)) #"f =s f2 -> (ir_gate V P f x <-> ir_gate V P f2 x)"
-			(mm1-proof (sem-cong1 'ir_gate 'f)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (sem-cong1 'ir_gate 'f))))
 		(theorem F sem_opGCf ((V class) (f q f2 set)) #"f =s f2 -> (ir_opG V f q <-> ir_opG V f2 q)"
-			(mm1-proof (sem-cong1 'ir_opG 'f)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (sem-cong1 'ir_opG 'f))))
 		(theorem F sem_opGCq ((V class) (f q q2 set)) #"q =s q2 -> (ir_opG V f q <-> ir_opG V f q2)"
-			(mm1-proof (sem-cong1 'ir_opG 'q)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (sem-cong1 'ir_opG 'q))))
 		(theorem F sem_opRCf ((V class) (f q x f2 set)) #"f =s f2 -> (ir_opR V f q x <-> ir_opR V f2 q x)"
-			(mm1-proof (sem-cong1 'ir_opR 'f)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (sem-cong1 'ir_opR 'f))))
 		(theorem F sem_opRCq ((V class) (f q x q2 set)) #"q =s q2 -> (ir_opR V f q x <-> ir_opR V f q2 x)"
-			(mm1-proof (sem-cong1 'ir_opR 'q)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (sem-cong1 'ir_opR 'q))))
 		(theorem F sem_effGCf ((V P class) (f q f2 set)) #"f =s f2 -> (ir_effG V P f q <-> ir_effG V P f2 q)"
-			(mm1-proof (sem-cong1 'ir_effG 'f)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (sem-cong1 'ir_effG 'f))))
 		(theorem F sem_effGCq ((V P class) (f q q2 set)) #"q =s q2 -> (ir_effG V P f q <-> ir_effG V P f q2)"
-			(mm1-proof (sem-cong1 'ir_effG 'q)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (sem-cong1 'ir_effG 'q))))
 		(theorem F sem_effRCf ((V class) (f q d f2 set)) #"f =s f2 -> (ir_effR V f q d <-> ir_effR V f2 q d)"
-			(mm1-proof (sem-cong1 'ir_effR 'f)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (sem-cong1 'ir_effR 'f))))
 		(theorem F sem_effRCq ((V class) (f q d q2 set)) #"q =s q2 -> (ir_effR V f q d <-> ir_effR V f q2 d)"
-			(mm1-proof (sem-cong1 'ir_effR 'q)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (sem-cong1 'ir_effR 'q))))
 		(theorem F sem_termCs ((V P class) (s o s2 set)) #"s =s s2 -> (ir_term V P s o <-> ir_term V P s2 o)"
-			(mm1-proof (sem-cong1 'ir_term 's)))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
+					(sem-cong1 'ir_term 's))))
 		(theorem F sem_eexd ((bound x set) (G b wff) (a (wff x)) (h #"G -> a -> b")) #"G -> E. x a -> b"
 			'(Lcom12 @ eex @ Lcom12 h))
 		(theorem F sem_getd ((bound y set) (t set) (G wff) (p (wff y)) (q wff) (h #"y =s t -> G -> p -> q"))
@@ -229,16 +230,14 @@
 		# States are determined by their components
 		(theorem F ir_stateInj ((p b g w q s p2 b2 g2 w2 q2 set))
 			#"ir_state p b g w q s -> ir_state p2 b2 g2 w2 q2 s -> p =s p2 /\ b =s b2 /\ g =s g2 /\ w =s w2 /\ q =s q2"
-			(fresh
-				`(eex @ eex @ eex @ sem_eexd @ sem_eexd @ sem_eexd @ exp @ iand
-					(iand (iand (iand (Lsyl anl ,sem-r1) (Lsyl anl ,sem-r2)) (Lsyl anl ,sem-r3))
-						(Lsyl anl ,sem-r4)) (Lsyl anr ,sem-r4))))
+			`(!! eex aux5 @ !! eex aux3 @ !! eex aux1 @ !! sem_eexd aux6 @ !! sem_eexd aux4 @ !! sem_eexd aux2 @ exp @ iand
+				(iand (iand (iand (Lsyl anl ,sem-r1) (Lsyl anl ,sem-r2)) (Lsyl anl ,sem-r3))
+					(Lsyl anl ,sem-r4)) (Lsyl anr ,sem-r4)))
 		(theorem F ir_stateExists ((bound s set) (p b g w q set)) #"E. s ir_state p b g w q s"
-			(fresh
-				'(eex
-					(mpi orderedPairExists @ sem_eexd @ exp @ mpi orderedPairExists @ sem_eexd @ exp @ mpi
-						orderedPairExists @ sem_eexd @ exp @ Lsyl (put @ exp @ mpbird (Lsyl sem_stCs anl) anr)
-						@ Lsyl iex @ Lsyl iex iex) orderedPairExists)))
+			'(!! eex aux1
+				(mpi orderedPairExists @ !! sem_eexd aux2 @ exp @ mpi orderedPairExists @ !! sem_eexd aux3 @ exp @ mpi
+					orderedPairExists @ !! sem_eexd aux4 @ exp @ Lsyl (put @ exp @ mpbird (Lsyl sem_stCs anl) anr)
+					@ Lsyl iex @ Lsyl iex iex) orderedPairExists))
 		(theorem F ir_startState ((bound z w n set) (b e s set))
 			#"ir_start b e s <-> E. z E. w E. n (zEmpty z /\ zEmpty n /\ ir_last e w /\ ir_state z b e w n s)"
 			'biid)
@@ -265,13 +264,13 @@
 				(list 'q (sem-ln 4 5))))
 		(define (sem-at x)
 			(mm1-lazy
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
 					(tac-bind
 						(tac-bind
 							(tac-bind (tac-bind (sem-body x) (lambda (%v78) (tac-return (sem-strip 5 %v78))))
 								(lambda (%v79) (tac-return (mm1-nth 2 %v79))))
 							(lambda (%v80) (sem-cong %v80 sem-vs5)))
-						(lambda (%v81) (tac-return (list 'sem_ex5 %v81)))) (lambda (%v82) (fresh %v82)))))
+						(lambda (%v81) (tac-return (list 'sem_ex5 %v81)))))))
 		(theorem F sem_stepAt ((bound f a k i x y c m n z h u v set) (V P class) (s d p b g w q set))
 			#"ir_state p b g w q s -> (ir_step V P s d <-> ( zEmpty p /\ E. f E. a E. k E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ ir_state y c g w m d /\ (b = ir_op f a k /\ c = ir_pair a (ir_kOp f k) \/ b = ir_eff f a k /\ c = ir_pair a (ir_kEff f k) \/ b = ir_jmp f a /\ c = ir_pair a (ir_kJmp f))) \/ yT1 p /\ E. i E. a E. k E. x E. c E. m (b = ir_pair (ir_pair i a) k /\ ir_look g i x /\ c = ir_pair a k /\ zOp x q m /\ ir_state p c g w m d) \/ yT1 p /\ E. f E. k (b = ir_pair cz (ir_kOp f k) /\ ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x /\ E. z E. h E. n (zEmpty z /\ zOp x g h /\ zEmpty n /\ ir_state z k h w n d))) \/ yT1 p /\ E. f E. k (b = ir_pair cz (ir_kEff f k) /\ ir_effG V P f q /\ E. u (ir_effR V f q u /\ E. z E. n (zEmpty z /\ zEmpty n /\ ir_state z k g u n d))) \/ zEmpty p /\ E. i E. a E. k E. v (b = ir_br i a k /\ ir_look g i v /\ (wNum V c1 c1 v /\ ir_state p a g w q d \/ wNum V c1 cz v /\ ir_state p k g w q d))))"
 			(mm1-proof (sem-at 'ir_step)))
@@ -280,75 +279,72 @@
 			(mm1-proof (sem-at 'ir_term)))
 		(theorem F ir_intStep ((V P class) (s d set)) #"yStep (ir_int V P) s d <-> ir_step V P s d"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20)
 					(tac-bind
 						(tac-bind
 							(tac-bind (sem-body 'ir_step) (lambda (%v83) (sem-cong %v83 '((s anl) (d anr)))))
 							(lambda (%v84) (tac-return (list 'exp %v84))))
-						(lambda (%v85) (tac-return (list 'ir_relStep %v85)))) (lambda (%v86) (fresh %v86)))))
+						(lambda (%v85) (tac-return (list 'ir_relStep %v85)))))))
 		(theorem F ir_outUnfold ((bound d set) (V P class) (s o set))
 			#"ir_out V P s o <-> ir_term V P s o \/ E. d (ir_step V P s d /\ ir_out V P d o)"
-			(fresh
-				'(ibii
-					(eex @ Lmpd (Lsyl ir_reachCases anl) @ eord
-						(exp @ Lsyl orl @ mpbird (Lsyl sem_termCs anr) (Lsyl anr anl))
-						(syl6 orr @ eximd @ exp @ iand (Lsyl (bi1i ir_intStep) anrl)
-							(Lsyl iex (iand anrr (Lsyl anr anl)))))
-					(eor
-						(put @ exp @ iand (mpbird (Lsyl reachCongR anl) (La1i reachRefl))
-							(mpbird (Lsyl sem_termCs anl) anr))
-						(eex @ imp @ eximd @ exp @ iand (sylc reachCons (Lsyl (bi2i ir_intStep) anl) anrl)
-							anrr)))))
+			'(ibii
+				(!! eex aux1 @ Lmpd (Lsyl ir_reachCases anl) @ eord
+					(exp @ Lsyl orl @ mpbird (Lsyl sem_termCs anr) (Lsyl anr anl))
+					(syl6 orr @ eximd @ exp @ iand (Lsyl (bi1i ir_intStep) anrl)
+						(Lsyl iex (iand anrr (Lsyl anr anl)))))
+				(eor
+					(put @ exp @ iand (mpbird (Lsyl reachCongR anl) (La1i reachRefl))
+						(mpbird (Lsyl sem_termCs anl) anr))
+					(eex @ imp @ !! eximd aux2 @ exp @ iand (sylc reachCons (Lsyl (bi2i ir_intStep) anl) anrl)
+						anrr))))
 		(theorem F sem_graphRun
 			((bound x y t set) (c o set) (F (wff x y)) (K wff) (h #"x =s c /\ y =s o -> (F <-> K)"))
 			#"yRun {t | A. x A. y (zOp x y t -> F)} c o <-> K"
-			(fresh
-				'(ibii
-					(eex @ Lmpd anl @ rsyl (Lsyl (bi1i (clabE @ aleqd @ aleqd @ imeq1d opCongP)) anr) @ get @
-						sem_getd @ exp @ exp @ exp @ mpbid (Lsyl h @ iand (Lsyl anlr anl) (Lsyl anll anl))
-						(Lmpd
-							(mpbird (bitrd (Lsyl opCongA (Lsyl anlr anl)) (Lsyl opCongB (Lsyl anll anl))) anr)
-							(Lsyl anr anl)))
-					(mpi orderedPairExists @ eximd @ exp @ iand anr @ sylibr
-						(clabE @ aleqd @ aleqd @ imeq1d opCongP) @ iald @ iald @ exp @ mpbird
-						(Lsyl h @ iand (Lsyl eqcom (Lsyl anl (sylc opInject anlr anr)))
-							(Lsyl eqcom (Lsyl anr (sylc opInject anlr anr)))) (Lsyl anl anl)))))
+			'(ibii
+				(!! eex aux1 @ Lmpd anl @ rsyl (Lsyl (bi1i (clabE @ aleqd @ aleqd @ imeq1d opCongP)) anr) @ get @
+					sem_getd @ exp @ exp @ exp @ mpbid (Lsyl h @ iand (Lsyl anlr anl) (Lsyl anll anl))
+					(Lmpd
+						(mpbird (bitrd (Lsyl opCongA (Lsyl anlr anl)) (Lsyl opCongB (Lsyl anll anl))) anr)
+						(Lsyl anr anl)))
+				(mpi orderedPairExists @ !! eximd aux2 @ exp @ iand anr @ sylibr
+					(clabE @ aleqd @ aleqd @ imeq1d opCongP) @ iald @ iald @ exp @ mpbird
+					(Lsyl h @ iand (Lsyl eqcom (Lsyl anl (sylc opInject anlr anr)))
+						(Lsyl eqcom (Lsyl anr (sylc opInject anlr anr)))) (Lsyl anl anl))))
 		(theorem F ir_denRun ((bound v e q b s set) (V P class) (c o set))
 			#"yRun (ir_den V P) c o <-> E. v E. e (zOp v e c /\ E. q E. b (ir_block v q b e. P /\ ir_typed V P e q /\ E. s (ir_start b e s /\ ir_out V P s o)))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22)
 					(tac-bind
 						(tac-bind
 							(tac-bind
 								(tac-bind (tac-bind (tac-bind (sem-body 'ir_den) (lambda (%v87) (tac-return (mm1-nth 2 %v87)))) (lambda (%v88) (tac-return (mm1-nth 2 %v88)))) (lambda (%v89) (tac-return (mm1-nth 2 %v89))))
 								(lambda (%v90) (tac-return (mm1-nth 2 %v90))))
 							(lambda (%v91) (sem-cong %v91 '((c anl) (o anr)))))
-						(lambda (%v92) (tac-return (list 'sem_graphRun %v92)))) (lambda (%v93) (fresh %v93)))))
+						(lambda (%v92) (tac-return (list 'sem_graphRun %v92)))))))
 		(theorem F sem_machMem ((V P class) (t set))
 			#"t ec. ir_machine V P <-> ir_valid P /\ t ec. ir_den V P"
-			(fresh '(clabE @ aneq2d clCong)))
+			'(!! clabE aux1 @ aneq2d clCong))
 		(theorem F ir_machineRun ((V P class) (c o set))
 			#"yRun (ir_machine V P) c o <-> ir_valid P /\ yRun (ir_den V P) c o"
-			(fresh
-				'(bitr (exeqi @ aneq2i sem_machMem) @ ibii
-					(iand (eex @ Lsyl anl anr) (eximi @ iand anl (Lsyl anr anr)))
-					(imp @ eximd @ exp @ iand anrl (iand anl anrr)))))
+			'(bitr (exeqi @ aneq2i sem_machMem) @ ibii
+				(iand (!! eex aux1 @ Lsyl anl anr) (eximi @ iand anl (Lsyl anr anr)))
+				(imp @ eximd @ exp @ iand anrl (iand anl anrr))))
 		(theorem F ir_entMem ((bound v e q b set) (V P class) (c set))
 			#"c ec. ir_ent V P <-> E. v E. e (zOp v e c /\ E. q E. b (ir_block v q b e. P /\ ir_typed V P e q))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1)
 					(tac-bind
 						(tac-bind (tac-bind (sem-body 'ir_ent) (lambda (%v94) (tac-return (mm1-nth 2 %v94))))
 							(lambda (%v95) (sem-cong %v95 '((c Lid)))))
-						(lambda (%v96) (tac-return (list 'clabE %v96)))) (lambda (%v97) (fresh %v97)))))
+						(lambda (%v96) (tac-return (list 'clabE %v96)))))))
 		(theorem F ir_domMem ((bound q b set) (P class) (v set))
 			#"v ec. ir_dom P <-> E. q E. b ir_block v q b e. P"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1)
 					(tac-bind
 						(tac-bind (tac-bind (sem-body 'ir_dom) (lambda (%v98) (tac-return (mm1-nth 2 %v98))))
 							(lambda (%v99) (sem-cong %v99 '((v Lid)))))
-						(lambda (%v100) (tac-return (list 'clabE %v100)))) (lambda (%v101) (fresh %v101)))))
+						(lambda (%v100) (tac-return (list 'clabE %v100)))))))
 		(theorem F sem_bInj ((b set) (S T class)) #"b = S -> b = T -> S = T"
 			'(exp @ sylc ir_eqtr (Lsyl ir_eqcom anl) anr))
 		(theorem F sem_bNe ((b set) (S T class) (h #"~ S = T")) #"b = S -> ~ b = T"
@@ -356,7 +352,7 @@
 		(theorem F sem_bNe2 ((b set) (S T class) (h #"~ T = S")) #"b = S -> ~ b = T"
 			'(mtd (La1i h) (Lcom12 sem_bInj)))
 		(theorem F sem_t1Ne ((p set)) #"yT1 p -> ~ zEmpty p"
-			(fresh '(eex @ Lsyl (Lcon2 emptyNo) (Lsyl upLeft anr))))
+			'(!! eex aux1 @ Lsyl (Lcon2 emptyNo) (Lsyl upLeft anr)))
 		(theorem F sem_ph01 ((p set) (X wff)) #"zEmpty p -> ~ (yT1 p /\ X)"
 			'(Lcon2 (Lsyl sem_t1Ne anl)))
 		(theorem F sem_ph10 ((p set) (X wff)) #"yT1 p -> ~ (zEmpty p /\ X)"
@@ -605,77 +601,87 @@
 								(tac-return (list 'bitrd (sem-wrap 2 'exeqd (list 'bitrd (sem-wrap 5 'exeqd (list 'aneq2d or3)) '(La1i sem_exK))) %v127))))
 						(lambda (%v128) (tac-return (list 'bitrd '(sem_anTl anlr) %v128)))))))
 		(define (sem-shape at ds ph s k surv)
-			(mm1-lazy
-				(fresh
-					(list 'exp
-						(list 'exp (list 'bitrd (list 'Lsyl at 'anll) (sem-pick (sem-refs ph s ds) k surv)))))))
+			(list 'exp
+				(list 'exp (list 'bitrd (list 'Lsyl at 'anll) (sem-pick (sem-refs ph s ds) k surv)))))
 		(define (sem-noshape at ds ph s)
-			(mm1-lazy
-				(fresh
-					(list 'exp (list 'exp (list 'mtbird (list 'Lsyl at 'anll) (sem-none (sem-refs ph s ds))))))))
-		(define (sem-step ph s k surv) (mm1-lazy (sem-shape 'sem_stepAt sem-stepD ph s k surv)))
-		(define (sem-term ph s k surv) (mm1-lazy (sem-shape 'sem_termAt sem-termD ph s k surv)))
+			(list 'exp (list 'exp (list 'mtbird (list 'Lsyl at 'anll) (sem-none (sem-refs ph s ds))))))
+		(define (sem-step ph s k surv) (sem-shape 'sem_stepAt sem-stepD ph s k surv))
+		(define (sem-term ph s k surv) (sem-shape 'sem_termAt sem-termD ph s k surv))
 		# Steps and ending outcomes by the shape of the code
 		(theorem F ir_stepOp ((bound y c m n set) (V P class) (s d p b g w q f a k set))
 			#"ir_state p b g w q s -> zEmpty p -> b = ir_op f a k -> (ir_step V P s d <-> E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ c = ir_pair a (ir_kOp f k) /\ ir_state y c g w m d))"
-			(mm1-proof (tac-bind (sem-d1 'O 0 'sem_injO) (lambda (%v129) (sem-step 0 'O 0 %v129)))))
+			(mm1-proof (tac-bind (sem-d1 'O 0 'sem_injO)
+				(lambda (%v129) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (sem-step 0 'O 0 %v129))))))
 		(theorem F ir_stepEff ((bound y c m n set) (V P class) (s d p b g w q f a k set))
 			#"ir_state p b g w q s -> zEmpty p -> b = ir_eff f a k -> (ir_step V P s d <-> E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ c = ir_pair a (ir_kEff f k) /\ ir_state y c g w m d))"
-			(mm1-proof (tac-bind (sem-d1 'E 1 'sem_injE) (lambda (%v130) (sem-step 0 'E 0 %v130)))))
+			(mm1-proof (tac-bind (sem-d1 'E 1 'sem_injE)
+				(lambda (%v130) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (sem-step 0 'E 0 %v130))))))
 		(theorem F ir_stepJmp ((bound y c m n set) (V P class) (s d p b g w q i a set))
 			#"ir_state p b g w q s -> zEmpty p -> b = ir_jmp i a -> (ir_step V P s d <-> E. y E. c E. m E. n (yT1 y /\ zEmpty n /\ zOp w n m /\ c = ir_pair a (ir_kJmp i) /\ ir_state y c g w m d))"
-			(mm1-proof (tac-bind sem-d1J (lambda (%v131) (sem-step 0 'J 0 %v131)))))
+			(mm1-proof (tac-bind sem-d1J
+				(lambda (%v131) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (sem-step 0 'J 0 %v131))))))
 		(theorem F ir_stepArg ((bound x c m set) (V P class) (s d p b g w q i a k set))
 			#"ir_state p b g w q s -> yT1 p -> b = ir_pair (ir_pair i a) k -> (ir_step V P s d <-> E. x E. c E. m (ir_look g i x /\ c = ir_pair a k /\ zOp x q m /\ ir_state p c g w m d))"
 			(mm1-proof
-				(tac-bind (sem-sv 'ir_step 1 '(i a k) 3 4 'sem_injA) (lambda (%v132) (sem-step 1 'A 1 %v132)))))
+				(tac-bind (sem-sv 'ir_step 1 '(i a k) 3 4 'sem_injA)
+					(lambda (%v132) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10) (sem-step 1 'A 1 %v132))))))
 		(theorem F ir_stepKOp ((bound x z h n set) (V P class) (s d p b g w q f k set))
 			#"ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kOp f k) -> (ir_step V P s d <-> ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x /\ E. z E. h E. n (zEmpty z /\ zOp x g h /\ zEmpty n /\ ir_state z k h w n d)))"
 			(mm1-proof
-				(tac-bind (sem-sv 'ir_step 2 '(f k) 0 2 'sem_injKO) (lambda (%v133) (sem-step 1 'KO 2 %v133)))))
+				(tac-bind (sem-sv 'ir_step 2 '(f k) 0 2 'sem_injKO)
+					(lambda (%v133) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (sem-step 1 'KO 2 %v133))))))
 		(theorem F ir_stepKEff ((bound u z n set) (V P class) (s d p b g w q f k set))
 			#"ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kEff f k) -> (ir_step V P s d <-> ir_effG V P f q /\ E. u (ir_effR V f q u /\ E. z E. n (zEmpty z /\ zEmpty n /\ ir_state z k g u n d)))"
 			(mm1-proof
-				(tac-bind (sem-sv 'ir_step 3 '(f k) 0 2 'sem_injKE) (lambda (%v134) (sem-step 1 'KE 3 %v134)))))
+				(tac-bind (sem-sv 'ir_step 3 '(f k) 0 2 'sem_injKE)
+					(lambda (%v134) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10) (sem-step 1 'KE 3 %v134))))))
 		(theorem F ir_stepBr ((bound v set) (V P class) (s d p b g w q i k1 k2 set))
 			#"ir_state p b g w q s -> zEmpty p -> b = ir_br i k1 k2 -> (ir_step V P s d <-> E. v (ir_look g i v /\ (wNum V c1 c1 v /\ ir_state p k1 g w q d \/ wNum V c1 cz v /\ ir_state p k2 g w q d)))"
 			(mm1-proof
-				(tac-bind (sem-sv 'ir_step 4 '(i a k) 1 2 'sem_injB) (lambda (%v135) (sem-step 0 'B 4 %v135)))))
+				(tac-bind (sem-sv 'ir_step 4 '(i a k) 1 2 'sem_injB)
+					(lambda (%v135) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12) (sem-step 0 'B 4 %v135))))))
 		(theorem F ir_stepKJmp ((V P class) (s d p b g w q i set))
 			#"ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kJmp i) -> ~ ir_step V P s d"
-			(mm1-proof (sem-noshape 'sem_stepAt sem-stepD 1 'KJ)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+				(sem-noshape 'sem_stepAt sem-stepD 1 'KJ)))
 		(theorem F ir_stepExit ((V P class) (s d p b g w q i set))
 			#"ir_state p b g w q s -> zEmpty p -> b = ir_exit i -> ~ ir_step V P s d"
-			(mm1-proof (sem-noshape 'sem_stepAt sem-stepD 0 'X)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+				(sem-noshape 'sem_stepAt sem-stepD 0 'X)))
 		(theorem F ir_termOp ((V P class) (s o p b g w q f a k set))
 			#"ir_state p b g w q s -> zEmpty p -> b = ir_op f a k -> ~ ir_term V P s o"
-			(mm1-proof (sem-noshape 'sem_termAt sem-termD 0 'O)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (sem-noshape 'sem_termAt sem-termD 0 'O)))
 		(theorem F ir_termEff ((V P class) (s o p b g w q f a k set))
 			#"ir_state p b g w q s -> zEmpty p -> b = ir_eff f a k -> ~ ir_term V P s o"
-			(mm1-proof (sem-noshape 'sem_termAt sem-termD 0 'E)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (sem-noshape 'sem_termAt sem-termD 0 'E)))
 		(theorem F ir_termJmp ((V P class) (s o p b g w q i a set))
 			#"ir_state p b g w q s -> zEmpty p -> b = ir_jmp i a -> ~ ir_term V P s o"
-			(mm1-proof (sem-noshape 'sem_termAt sem-termD 0 'J)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (sem-noshape 'sem_termAt sem-termD 0 'J)))
 		(theorem F ir_termArg ((V P class) (s o p b g w q i a k set))
 			#"ir_state p b g w q s -> yT1 p -> b = ir_pair (ir_pair i a) k -> ~ ir_term V P s o"
-			(mm1-proof (sem-noshape 'sem_termAt sem-termD 1 'A)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (sem-noshape 'sem_termAt sem-termD 1 'A)))
 		(theorem F ir_termKOp ((bound x set) (V P class) (s o p b g w q f k set))
 			#"ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kOp f k) -> (ir_term V P s o <-> ~ (ir_opG V f q /\ E. x (ir_opR V f q x /\ ir_gate V P f x)) /\ yU o)"
 			(mm1-proof
-				(tac-bind (sem-sv 'ir_term 0 '(f k) 0 2 'sem_injKO) (lambda (%v136) (sem-term 1 'KO 0 %v136)))))
+				(tac-bind (sem-sv 'ir_term 0 '(f k) 0 2 'sem_injKO)
+					(lambda (%v136) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (sem-term 1 'KO 0 %v136))))))
 		(theorem F ir_termKEff ((bound u set) (V P class) (s o p b g w q f k set))
 			#"ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kEff f k) -> (ir_term V P s o <-> ~ (ir_effG V P f q /\ E. u ir_effR V f q u) /\ yU o)"
 			(mm1-proof
-				(tac-bind (sem-sv 'ir_term 1 '(f k) 0 2 'sem_injKE) (lambda (%v137) (sem-term 1 'KE 1 %v137)))))
+				(tac-bind (sem-sv 'ir_term 1 '(f k) 0 2 'sem_injKE)
+					(lambda (%v137) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (sem-term 1 'KE 1 %v137))))))
 		(theorem F ir_termBr ((bound v set) (V P class) (s o p b g w q i k1 k2 set))
 			#"ir_state p b g w q s -> zEmpty p -> b = ir_br i k1 k2 -> (ir_term V P s o <-> E. v (ir_look g i v /\ ~ wNum V c1 c1 v /\ ~ wNum V c1 cz v /\ yU o))"
 			(mm1-proof
-				(tac-bind (sem-sv 'ir_term 2 '(i a k) 1 4 'sem_injB) (lambda (%v138) (sem-term 0 'B 2 %v138)))))
+				(tac-bind (sem-sv 'ir_term 2 '(i a k) 1 4 'sem_injB)
+					(lambda (%v138) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (sem-term 0 'B 2 %v138))))))
 		(theorem F ir_termKJmp ((bound v set) (V P class) (s o p b g w q i set))
 			#"ir_state p b g w q s -> yT1 p -> b = ir_pair cz (ir_kJmp i) -> (ir_term V P s o <-> E. v (ir_look g i v /\ yJmp o v q))"
 			(mm1-proof
-				(tac-bind (sem-sv 'ir_term 3 '(i) 1 2 'sem_injKJ) (lambda (%v139) (sem-term 1 'KJ 3 %v139)))))
+				(tac-bind (sem-sv 'ir_term 3 '(i) 1 2 'sem_injKJ)
+					(lambda (%v139) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (sem-term 1 'KJ 3 %v139))))))
 		(theorem F ir_termExit ((bound v set) (V P class) (s o p b g w q i set))
 			#"ir_state p b g w q s -> zEmpty p -> b = ir_exit i -> (ir_term V P s o <-> E. v (ir_look g i v /\ yExit V o v))"
 			(mm1-proof
-				(tac-bind (sem-sv 'ir_term 4 '(i) 1 2 'sem_injX) (lambda (%v140) (sem-term 0 'X 4 %v140)))))))
+				(tac-bind (sem-sv 'ir_term 4 '(i) 1 2 'sem_injX)
+					(lambda (%v140) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (sem-term 0 'X 4 %v140))))))))

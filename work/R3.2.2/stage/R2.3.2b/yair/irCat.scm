@@ -38,7 +38,7 @@
 		(theorem F ir_catEqR ((A B C class)) #"A = B -> (C = A <-> C = B)"
 			'(ibid (Lcom12 ir_eqtr) (exp @ sylc ir_eqtr anr (Lsyl ir_eqcom anl))))
 		(theorem F ir_catElCong ((A B P class)) #"A = B -> (A e. P <-> B e. P)"
-			(fresh '(exeqd @ aneq1d ir_catEqR)))
+			'(!! exeqd aux1 @ aneq1d ir_catEqR))
 		(theorem F ir_catRe ((f set) (T B D class)) #"f = ir_pair T B -> D = B -> f = ir_pair T D"
 			'(exp @ sylc ir_eqtr anl @ sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr)))
 		# Two pairs with distinct heads
@@ -147,95 +147,89 @@
 		(theorem F ir_tyConst1 ((P L class) (f q r set))
 			#"ir_isSet L -> f = ir_fConst1 L -> (ir_opTy P f q r <-> q = cz /\ r = ir_tWord ir_w1)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
 					(tac-bind
 						(tyProof 'anr 'anl 0
 							`(ir_catExd anl ,(catH2 'anr 'anl 'anll 0 'ir_setIsSet)
 								(bitrd (La1i anass) (Lsyl bian1 ,(catH3f 'anr)))))
-						(lambda (%u7) (tac-return `(exp ,%u7)))) (lambda (%v8) (fresh %v8)))))
+						(lambda (%u7) (tac-return `(exp ,%u7)))))))
 		(theorem F ir_tyConst64 ((P L class) (f q r set))
 			#"ir_isSet L -> f = ir_fConst64 L -> (ir_opTy P f q r <-> q = cz /\ r = ir_tWord ir_w64)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
 					(tac-bind
 						(tyProof 'anr 'anl 1
 							`(ir_catExd anl ,(catH2 'anr 'anl 'anll 1 'ir_setIsSet)
 								(bitrd (La1i anass) (Lsyl bian1 ,(catH3f 'anr)))))
-						(lambda (%u9) (tac-return `(exp ,%u9)))) (lambda (%v10) (fresh %v10)))))
+						(lambda (%u9) (tac-return `(exp ,%u9)))))))
 		(theorem F ir_tyEq64 ((P class) (f q r set))
 			#"f = ir_fEq64 -> (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w1)"
 			(mm1-proof
-				(tac-bind (tyProof 'Lid '(La1i ir_czIsSet) 2 '(bitrd (La1i anass) bian1))
-					(lambda (%v11) (fresh %v11)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (tyProof 'Lid '(La1i ir_czIsSet) 2 '(bitrd (La1i anass) bian1)))))
 		(theorem F ir_tyAdd64 ((P class) (f q r set))
 			#"f = ir_fAdd64 -> (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w64)"
 			(mm1-proof
-				(tac-bind (tyProof 'Lid '(La1i ir_czIsSet) 3 '(bitrd (La1i anass) bian1))
-					(lambda (%v12) (fresh %v12)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (tyProof 'Lid '(La1i ir_czIsSet) 3 '(bitrd (La1i anass) bian1)))))
 		(theorem F ir_tySub64 ((P class) (f q r set))
 			#"f = ir_fSub64 -> (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w64)"
 			(mm1-proof
-				(tac-bind (tyProof 'Lid '(La1i ir_czIsSet) 4 '(bitrd (La1i anass) bian1))
-					(lambda (%v13) (fresh %v13)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (tyProof 'Lid '(La1i ir_czIsSet) 4 '(bitrd (La1i anass) bian1)))))
 		(theorem F ir_tyZext8 ((P class) (f q r set))
 			#"f = ir_fZext8 -> (ir_opTy P f q r <-> q = ir_l1 (ir_tWord ir_w8) /\ r = ir_tWord ir_w64)"
 			(mm1-proof
-				(tac-bind (tyProof 'Lid '(La1i ir_czIsSet) 5 '(bitrd (La1i anass) bian1))
-					(lambda (%v14) (fresh %v14)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (tyProof 'Lid '(La1i ir_czIsSet) 5 '(bitrd (La1i anass) bian1)))))
 		(theorem F ir_tyLoad8 ((P class) (f q r set))
 			#"f = ir_fLoad8 -> (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tMem ir_w64) /\ r = ir_tWord ir_w8)"
 			(mm1-proof
-				(tac-bind (tyProof 'Lid '(La1i ir_czIsSet) 6 '(bitrd (La1i anass) bian1))
-					(lambda (%v15) (fresh %v15)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (tyProof 'Lid '(La1i ir_czIsSet) 6 '(bitrd (La1i anass) bian1)))))
 		(theorem F pub ir_tyLtU64 ((P class) (f q r set))
 			#"f = ir_fLtU64 -> (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tWord ir_w64) /\ r = ir_tWord ir_w1)"
 			(mm1-proof
-				(tac-bind (tyProof 'Lid '(La1i ir_czIsSet) 11 '(bitrd (La1i anass) bian1))
-					(lambda (%v16) (fresh %v16)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (tyProof 'Lid '(La1i ir_czIsSet) 11 '(bitrd (La1i anass) bian1)))))
 		(theorem F ir_tyGet ((P E class) (f q r set))
 			#"ir_isSet E -> f = ir_fGet E -> (ir_opTy P f q r <-> q = ir_l2 (ir_tWord ir_w64) (ir_tTable ir_w64 E) /\ r = E)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
 					(tac-bind
 						(tyProof 'anr 'anl 7
 							`(ir_catExd anl ,(catH2 'anr 'anl 'anll 7 'ir_setIsSet)
 								(bitrd (La1i anass) (bitrd (Lsyl bian1 ,(catH3f 'anr)) (aneqd (Lsyl ir_catEqR ,(pq ei (pq (pq ei (pq ei 'anr)) ei))) (Lsyl ir_catEqR anr))))))
-						(lambda (%u17) (tac-return `(exp ,%u17)))) (lambda (%v18) (fresh %v18)))))
+						(lambda (%u17) (tac-return `(exp ,%u17)))))))
 		(theorem F ir_tyAddr ((bound b set) (P S class) (f q r v set))
 			#"ir_isSet S -> f = ir_fAddr v S -> (ir_opTy P f q r <-> q = cz /\ r = ir_tCode S /\ E. b ir_block v S b e. P)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
 					(tac-bind
 						(tyProof 'anr '(Lsyl (ax_mp ir_setIsSet ir_pairIsSet) anl) 8
 							`(ir_catExd (La1i ir_setIsSet)
 								(Lcom12 (eex (Lcom12 (exp (Lsyl anl ,(catDec '(Lsyl anr anl) '(Lsyl an3l anr) '(Lsyl anl anl) 8))))))
 								(ir_catExd (Lsyl anl anl) (exp (Lsyl anr ,(catDec '(Lsyl anr anll) '(Lsyl an3l anr) '(Lsyl anl anll) 8))) (bitrd (La1i (bitr (aneq1i anass) anass)) (bitrd (Lsyl bian1 (sylc ir_catRe (Lsyl anr anll) ,(pq 'anlr 'anr))) (aneqd (aneq2d (Lsyl ir_catEqR ,(pq ei 'anr))) (exeqd (Lsyl ir_catElCong ,(pq 'anlr (pq 'anr ei))))))))))
-						(lambda (%u19) (tac-return `(exp ,%u19)))) (lambda (%v20) (fresh %v20)))))
+						(lambda (%u19) (tac-return `(exp ,%u19)))))))
 		(theorem F ir_tyMem ((P class) (f q r h set))
 			#"f = ir_fMem h -> (ir_opTy P f q r <-> q = cz /\ r = ir_tMem ir_w64)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
 					(tyProof 'Lid '(La1i ir_setIsSet) 9
 						`(ir_catExd (La1i ir_setIsSet) ,(catH2 'Lid '(La1i ir_setIsSet) 'anll 9 'ir_setIsSet)
-							(bitrd (La1i anass) (Lsyl bian1 ,(catH3f 'Lid))))) (lambda (%v21) (fresh %v21)))))
+							(bitrd (La1i anass) (Lsyl bian1 ,(catH3f 'Lid))))))))
 		(theorem F ir_tyTable ((P E class) (f q r h set))
 			#"ir_isSet E -> f = ir_fTable h E -> (ir_opTy P f q r <-> q = cz /\ r = ir_tTable ir_w64 E)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
 					(tac-bind
 						(tyProof 'anr '(Lsyl (ax_mp ir_setIsSet ir_pairIsSet) anl) 10
 							`(ir_catExd (La1i ir_setIsSet)
 								(Lcom12 (eex (Lcom12 (exp (Lsyl anl ,(catDec '(Lsyl anr anl) '(Lsyl anll anr) '(Lsyl anl anl) 10))))))
 								(ir_catExd (Lsyl anl anl) (exp (Lsyl anr ,(catDec '(Lsyl anr anll) '(Lsyl anll anr) '(Lsyl anl anll) 10))) (bitrd (La1i anass) (bitrd (Lsyl bian1 (sylc ir_catRe (Lsyl anr anll) ,(pq 'anlr 'anr))) (aneq2d (Lsyl ir_catEqR ,(pq ei (pq ei 'anr)))))))))
-						(lambda (%u22) (tac-return `(exp ,%u22)))) (lambda (%v23) (fresh %v23)))))
+						(lambda (%u22) (tac-return `(exp ,%u22)))))))
 		(theorem F ir_tyStore8 ((f q set))
 			#"f = ir_eStore8 -> (ir_effTy f q <-> q = ir_l3 (ir_tWord ir_w8) (ir_tWord ir_w64) (ir_tMem ir_w64))"
-			(fresh
+			(with-dummies (aux1)
 				(catSel (lambda (j) (catNegD 1 'anl (catNegF 'Lid '(La1i ir_czIsSet) 0 1 'ir_setIsSet))) 2 1
 					'bian1)))
 		(theorem F ir_tySet ((E class) (f q set))
 			#"ir_isSet E -> f = ir_eSet E -> (ir_effTy f q <-> q = ir_l3 E (ir_tWord ir_w64) (ir_tTable ir_w64 E))"
-			(fresh
+			(with-dummies (aux1)
 				`(exp
 					,(catSel (lambda (j) (catNegD 0 'anl (catNegF 'anr 'anl 1 0 'ir_czIsSet))) 2 2
 						`(ir_catExd anl ,(catH2 'anr 'anl 'anl 1 'ir_setIsSet)
@@ -259,30 +253,27 @@
 		# Types denote
 		(theorem F ir_valW1 ((V P class) (t x set)) #"t = ir_tWord ir_w1 -> (ir_val V P t x <-> wW V c1 x)"
 			(mm1-proof
-				(tac-bind (catSel%m (valNeg 'Lid '(La1i ir_czIsSet) 0 0) 6 1 'bian1)
-					(lambda (%v25) (fresh %v25)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4) (catSel%m (valNeg 'Lid '(La1i ir_czIsSet) 0 0) 6 1 'bian1))))
 		(theorem F ir_valW8 ((V P class) (t x set)) #"t = ir_tWord ir_w8 -> (ir_val V P t x <-> wW V c8 x)"
 			(mm1-proof
-				(tac-bind (catSel%m (valNeg 'Lid '(La1i ir_catS1) 0 1) 6 2 'bian1)
-					(lambda (%v26) (fresh %v26)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4) (catSel%m (valNeg 'Lid '(La1i ir_catS1) 0 1) 6 2 'bian1))))
 		(theorem F ir_valW64 ((V P class) (t x set)) #"t = ir_tWord ir_w64 -> (ir_val V P t x <-> wW V c64 x)"
 			(mm1-proof
-				(tac-bind (catSel%m (valNeg 'Lid '(La1i ir_catS2) 0 2) 6 3 'bian1)
-					(lambda (%v27) (fresh %v27)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4) (catSel%m (valNeg 'Lid '(La1i ir_catS2) 0 2) 6 3 'bian1))))
 		(theorem F ir_valCode ((bound b set) (V P S class) (t x set))
 			#"ir_isSet S -> t = ir_tCode S -> (ir_val V P t x <-> E. b ir_block x S b e. P)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3)
 					(tac-bind
 						(catSel%m (valNeg 'anr 'anl 1 #false) 6 4
 							`(ir_catExd anl ,(catH2 'anr 'anl 'anl 1 'ir_setIsSet)
 								(bitrd (Lsyl bian1 ,(catH3f 'anr)) (exeqd (Lsyl ir_catElCong ,(pq ei (pq 'anr ei)))))))
-						(lambda (%u28) (tac-return `(exp ,%u28)))) (lambda (%v29) (fresh %v29)))))
+						(lambda (%u28) (tac-return `(exp ,%u28)))))))
 		(theorem F ir_valMem ((V P W class) (t x set)) #"ir_isSet W -> t = ir_tMem W -> ir_val V P t x"
-			(fresh '(exp @ orld @ orrd @ Lmpd anl @ eximd @ exp @ sylc ir_catRe (Lsyl anr anl) anr)))
+			(with-dummies (aux1 aux2 aux3 aux4) '(exp @ orld @ orrd @ Lmpd anl @ eximd @ exp @ sylc ir_catRe (Lsyl anr anl) anr)))
 		(theorem F ir_valTable ((V P W E class) (t x set))
 			#"ir_isSet W -> ir_isSet E -> t = ir_tTable W E -> ir_val V P t x"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				`(exp @ exp @ orrd @ Lmpd anll @ eximd @ exp @ Lmpd (Lsyl anlr anl) @ eximd @ exp @ sylc
 					ir_catRe (Lsyl anr anll) ,(pq 'anlr 'anr))))
 		(theorem F ir_catL1S ((w set)) #"ir_isSet (ir_l1 w)"
@@ -316,29 +307,26 @@
 			#"q = ir_l3 b a w -> q = ir_l3 b2 a2 w2 -> b2 = b /\ a2 = a /\ w2 = w"
 			'(exp @ Lsyl ir_catL3E @ sylc ir_eqtr (Lsyl ir_eqcom anr) anl))
 		(theorem F ir_catNumL ((V N A B class) (x set)) #"A = B -> (wNum V N A x <-> wNum V N B x)"
-			(fresh '(exeqd @ aneq1d ir_catEqR)))
+			(with-dummies (aux1 aux2) '(exeqd @ aneq1d ir_catEqR)))
 		(theorem F ir_catAddCong1 ((V N class) (a a2 b c set))
 			#"a =s a2 -> (wAdd V N a b c <-> wAdd V N a2 b c)"
-			(fresh '(exeqd @ aneq2d @ exeqd @ aneq1d opCongA)))
+			'(!! exeqd aux1 @ aneq2d @ !! exeqd aux2 @ aneq1d opCongA))
 		(theorem F ir_catZextCong ((V W N class) (a a2 b set))
 			#"a =s a2 -> (wZext V W N a b <-> wZext V W N a2 b)"
-			(fresh '(exeqd @ aneq1d opCongA)))
+			'(!! exeqd aux1 @ aneq1d opCongA))
 		(theorem F ir_catRdCong ((V N class) (s s2 h h2 a a2 k set))
 			#"s =s s2 -> h =s h2 -> a =s a2 -> (state_readable V N s h a k <-> state_readable V N s2 h2 a2 k)"
-			(fresh
-				'(exp @ exp @ exeqd @ aneqd (bitrd (Lsyl state_memCongS anll) (Lsyl state_memCongH anlr))
-					(Lmpd (La1i eqid) @ Lmpd anr @ Lmpd (La1i eqid) @ La1i readCong))))
+			'(exp @ exp @ !! exeqd aux1 @ aneqd (bitrd (Lsyl state_memCongS anll) (Lsyl state_memCongH anlr))
+				(Lmpd (La1i eqid) @ Lmpd anr @ Lmpd (La1i eqid) @ La1i readCong)))
 		(theorem F ir_catLdCong ((V N W class) (s s2 h h2 a a2 k x set))
 			#"s =s s2 -> h =s h2 -> a =s a2 -> (state_loadV V N W s h a k x <-> state_loadV V N W s2 h2 a2 k x)"
-			(fresh
-				'(exp @ exp @ exeqd @ aneqd (bitrd (Lsyl state_memCongS anll) (Lsyl state_memCongH anlr))
-					(Lsyl (aneq2d @ aleqd @ imeq2d @ exeqd @ exeqd @ aneq1d @ aneq1d ir_catAddCong1) anr))))
+			'(exp @ exp @ !! exeqd aux1 @ aneqd (bitrd (Lsyl state_memCongS anll) (Lsyl state_memCongH anlr))
+				(Lsyl (aneq2d @ !! aleqd aux3 @ imeq2d @ !! exeqd aux4 @ !! exeqd aux2 @ aneq1d @ aneq1d ir_catAddCong1) anr)))
 		(theorem F ir_catCellCong ((s s2 h h2 i i2 x set))
 			#"s =s s2 -> h =s h2 -> i =s i2 -> (table_cell s h i x <-> table_cell s2 h2 i2 x)"
-			(fresh
-				'(exp @ exp @ exeqd @ aneqd
-					(Lsyl (exeqd @ exeqd @ aneqd (Lsyl opCongP anl) (Lsyl state_atCongH anr)) anl)
-					(Lsyl state_atCongH anr))))
+			'(exp @ exp @ !! exeqd aux3 @ aneqd
+				(Lsyl (!! exeqd aux1 @ !! exeqd aux2 @ aneqd (Lsyl opCongP anl) (Lsyl state_atCongH anr)) anl)
+				(Lsyl state_atCongH anr)))
 		(define (anlN k) (if (= k 0) 'Lid (if (= k 1) 'anl `(Lsyl anl ,(anlN (- k 1))))))
 		(define (gAt k p) (if (= k 0) p `(Lsyl ,p ,(anlN k))))
 		# the equation of binder `m` in the context of depth `k`, as a class and as a set equation
@@ -456,53 +444,53 @@
 		(theorem F ir_semConst1 ((V L class) (f q w x set))
 			#"ir_isSet L -> f = ir_fConst1 L -> q = ir_l1 w -> (ir_opG V f q /\ (ir_opR V f q x <-> wNum V c1 L x))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 					(tac-bind
 						(tac-bind (semSingle 'anlr 'anll 'anr 0 1 'anll `(Lsyl ir_catNumL ,(eqAt 2 1)))
 							(lambda (%v55) (tac-return (semFin %v55))))
-						(lambda (%u56) (tac-return `(exp @ exp ,%u56)))) (lambda (%v57) (fresh %v57)))))
+						(lambda (%u56) (tac-return `(exp @ exp ,%u56)))))))
 		(theorem F ir_semConst64 ((V L class) (f q w x set))
 			#"ir_isSet L -> f = ir_fConst64 L -> q = ir_l1 w -> (ir_opG V f q /\ (ir_opR V f q x <-> wNum V c64 L x))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 					(tac-bind
 						(tac-bind (semSingle 'anlr 'anll 'anr 1 2 'anll `(Lsyl ir_catNumL ,(eqAt 2 1)))
 							(lambda (%v58) (tac-return (semFin %v58))))
-						(lambda (%u59) (tac-return `(exp @ exp ,%u59)))) (lambda (%v60) (fresh %v60)))))
+						(lambda (%u59) (tac-return `(exp @ exp ,%u59)))))))
 		(theorem F ir_semEq64 ((V class) (f q b a w x set))
 			#"f = ir_fEq64 -> q = ir_l3 b a w -> ((ir_opG V f q <-> wW V c64 a /\ wW V c64 b) /\ (ir_opR V f q x <-> a =s b /\ wNum V c1 c1 x \/ ~ a =s b /\ wNum V c1 cz x))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 					(tac-bind
 						(tac-bind
 							(semArith 2 `(orld (orld ,(gAt 3 'anl)))
 								`(oreqd (aneq1d (sylc eqeq ,(seqAt 3 2) ,(seqAt 3 1))) (aneq1d (noteqd (sylc eqeq ,(seqAt 3 2) ,(seqAt 3 1))))))
 							(lambda (%v61) (tac-return (semFin %v61))))
-						(lambda (%u62) (tac-return `(exp ,%u62)))) (lambda (%v63) (fresh %v63)))))
+						(lambda (%u62) (tac-return `(exp ,%u62)))))))
 		(theorem F ir_semAdd64 ((V class) (f q b a w x set))
 			#"f = ir_fAdd64 -> q = ir_l3 b a w -> ((ir_opG V f q <-> wW V c64 a /\ wW V c64 b) /\ (ir_opR V f q x <-> wAdd V c64 a b x))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 					(tac-bind
 						(tac-bind
 							(semArith 3 `(orld (orrd ,(gAt 3 'anl)))
 								`(bitrd (Lsyl ir_catAddCong1 ,(seqAt 3 2)) (Lsyl wAddCong2 ,(seqAt 3 1))))
 							(lambda (%v64) (tac-return (semFin %v64))))
-						(lambda (%u65) (tac-return `(exp ,%u65)))) (lambda (%v66) (fresh %v66)))))
+						(lambda (%u65) (tac-return `(exp ,%u65)))))))
 		(theorem F ir_semSub64 ((V class) (f q b a w x set))
 			#"f = ir_fSub64 -> q = ir_l3 b a w -> ((ir_opG V f q <-> wW V c64 a /\ wW V c64 b) /\ (ir_opR V f q x <-> wSub V c64 a b x))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 					(tac-bind
 						(tac-bind
 							(semArith 4 `(orrd ,(gAt 3 'anl))
 								`(bitrd (Lsyl wSubCong1 ,(seqAt 3 2)) (Lsyl wSubCong2 ,(seqAt 3 1))))
 							(lambda (%v67) (tac-return (semFin %v67))))
-						(lambda (%u68) (tac-return `(exp ,%u68)))) (lambda (%v69) (fresh %v69)))))
+						(lambda (%u68) (tac-return `(exp ,%u68)))))))
 		(theorem F ir_semZext8 ((V class) (f q a w x set))
 			#"f = ir_fZext8 -> q = ir_l2 a w -> ((ir_opG V f q <-> wW V c8 a) /\ (ir_opR V f q x <-> wZext V c8 c64 a x))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 					(tac-bind
 						(tac-bind
 							(catExN
@@ -513,12 +501,11 @@
 						(lambda (%u71)
 							(tac-bind
 								(tac-bind (catExN (list (lambda (m) (list bS (dQ m 'anr 'anlr 'ir_catL2 'anl))) (lambda (m) (list bS (dQ m 'anr 'anlr 'ir_catL2 'anr)))) 1 `(bitrd (Lsyl bian1 (iand ,(gAt 2 'anl) ,(qP 2 'anr '(1 2)))) (Lsyl ir_catZextCong ,(seqAt 2 1)))) (lambda (%v72) (catSel%m (rNeg 'anl '(La1i ir_czIsSet) 5) 10 4 %v72)))
-								(lambda (%u73) (tac-return `(exp @ iand ,%u71 ,%u73))))))
-					(lambda (%v74) (fresh %v74)))))
+								(lambda (%u73) (tac-return `(exp @ iand ,%u71 ,%u73)))))))))
 		(theorem F ir_semLoad8 ((bound k set) (V class) (f q b a w x set))
 			#"f = ir_fLoad8 -> q = ir_l3 b a w -> ((ir_opG V f q <-> E. k (wNum V c64 c1 k /\ state_readable V c64 w a b k)) /\ (ir_opR V f q x <-> E. k (wNum V c64 c1 k /\ state_loadV V c64 c8 w a b k x)))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
 					(tac-bind
 						(tac-bind
 							(catExN (bsL3 1 'anr 'anlr) 1
@@ -527,12 +514,11 @@
 						(lambda (%u76)
 							(tac-bind
 								(tac-bind (catExN (bsL3 1 'anr 'anlr) 1 `(bitrd (Lsyl bian1 (iand ,(gAt 3 'anl) ,(qP 3 'anr '(1 2 3)))) (exeqd (aneq2d (Lmpd ,(seqAt 3 1) (Lmpd ,(seqAt 3 2) (Lmpd ,(seqAt 3 3) (La1i ir_catLdCong)))))))) (lambda (%v77) (catSel%m (rNeg 'anl '(La1i ir_czIsSet) 6) 10 5 %v77)))
-								(lambda (%u78) (tac-return `(exp @ iand ,%u76 ,%u78))))))
-					(lambda (%v79) (fresh %v79)))))
+								(lambda (%u78) (tac-return `(exp @ iand ,%u76 ,%u78)))))))))
 		(theorem F ir_semGet ((V E class) (f q b a w x set))
 			#"ir_isSet E -> f = ir_fGet E -> q = ir_l3 b a w -> ((ir_opG V f q <-> wW V c64 b) /\ (ir_opR V f q x <-> table_cell w a b x))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 					(tac-bind
 						(tac-bind
 							(catExN
@@ -543,33 +529,32 @@
 						(lambda (%u81)
 							(tac-bind
 								(tac-bind (catExN (cons (lambda (m) (list (gAt (- m 1) 'anll) (dF m 'anlr 'anll 'anll 7))) (bsL3 2 'anr 'anlr)) 1 `(bitrd (Lsyl bian1 (iand ,(fP 4 'anlr 1) ,(qP 4 'anr '(2 3 4)))) (Lmpd ,(seqAt 4 2) (Lmpd ,(seqAt 4 3) (Lmpd ,(seqAt 4 4) (La1i ir_catCellCong)))))) (lambda (%v82) (catSel%m (rNeg 'anlr 'anll 7) 10 6 %v82)))
-								(lambda (%u83) (tac-return `(exp @ exp @ iand ,%u81 ,%u83))))))
-					(lambda (%v84) (fresh %v84)))))
+								(lambda (%u83) (tac-return `(exp @ exp @ iand ,%u81 ,%u83)))))))))
 		(theorem F ir_semAddr ((V S class) (f q v w x set))
 			#"ir_isSet S -> f = ir_fAddr v S -> q = ir_l1 w -> (ir_opG V f q /\ (ir_opR V f q x <-> x =s v))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 					(tac-bind (tac-bind (semPair 8 7) (lambda (%v85) (tac-return (semFin %v85))))
-						(lambda (%u86) (tac-return `(exp @ exp ,%u86)))) (lambda (%v87) (fresh %v87)))))
+						(lambda (%u86) (tac-return `(exp @ exp ,%u86)))))))
 		(theorem F ir_semMem ((V class) (f q h w x set))
 			#"f = ir_fMem h -> q = ir_l1 w -> (ir_opG V f q /\ (ir_opR V f q x <-> x =s h))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 					(tac-bind
 						(tac-bind (semSingle 'anl bS 'anr 9 8 bS `(Lsyl eqeq2 ,(seqAt 2 1)))
 							(lambda (%v88) (tac-return (semFin %v88))))
-						(lambda (%u89) (tac-return `(exp ,%u89)))) (lambda (%v90) (fresh %v90)))))
+						(lambda (%u89) (tac-return `(exp ,%u89)))))))
 		(theorem F ir_semTable ((V E class) (f q h w x set))
 			#"ir_isSet E -> f = ir_fTable h E -> q = ir_l1 w -> (ir_opG V f q /\ (ir_opR V f q x <-> x =s h))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 					(tac-bind (tac-bind (semPair 10 9) (lambda (%v91) (tac-return (semFin %v91))))
-						(lambda (%u92) (tac-return `(exp @ exp ,%u92)))) (lambda (%v93) (fresh %v93)))))
+						(lambda (%u92) (tac-return `(exp @ exp ,%u92)))))))
 		# Run-time semantics of `ltu64`: total on two 64-bit words, the 1-bit word 1 iff `a < b` unsigned, else 0
 		(theorem F pub ir_semLtU64 ((V class) (f q b a w x set))
 			#"f = ir_fLtU64 -> q = ir_l3 b a w -> ((ir_opG V f q <-> wW V c64 a /\ wW V c64 b) /\ (ir_opR V f q x <-> wLt V c64 a b /\ wNum V c1 c1 x \/ ~ wLt V c64 a b /\ wNum V c1 cz x))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 					(tac-bind
 						(tac-bind
 							(catExN (bsL3 1 'anr 'anlr) 1
@@ -578,8 +563,7 @@
 						(lambda (%u95)
 							(tac-bind
 								(tac-bind (catExN (bsL3 1 'anr 'anlr) 1 `(bitrd (Lsyl bian1 (iand ,(gAt 3 'anl) ,(qP 3 'anr '(1 2 3)))) (oreqd (aneq1d (bitrd (Lsyl wLtCong1 ,(seqAt 3 2)) (Lsyl wLtCong2 ,(seqAt 3 1)))) (aneq1d (noteqd (bitrd (Lsyl wLtCong1 ,(seqAt 3 2)) (Lsyl wLtCong2 ,(seqAt 3 1)))))))) (lambda (%v96) (catSel%m (rNeg 'anl '(La1i ir_czIsSet) 11) 10 10 %v96)))
-								(lambda (%u97) (tac-return `(exp @ iand ,%u95 ,%u97))))))
-					(lambda (%v98) (fresh %v98)))))
+								(lambda (%u97) (tac-return `(exp @ iand ,%u95 ,%u97)))))))))
 		(theorem F ir_catEx2 ((bound q r set) (a b (wff q r)) (u wff))
 			#"E. q E. r a -> A. q A. r (a -> b -> u) -> A. q A. r b -> u"
 			'(exp @ exp @ Lsyl (Lsyl (bi1i exbi) (eximi (bi1i exbi))) @ sylc (Lsyl exim (alimi exim))
@@ -607,34 +591,32 @@
 		# Run-time result typing of the catalog entries
 		(theorem F ir_gateConst1 ((V P L class) (f x set))
 			#"ir_isSet L -> f = ir_fConst1 L -> (ir_gate V P f x <-> wW V c1 x)"
-			(fresh `(exp ,(gW 'ir_czIsSet 'ir_catS1 '(imp ir_tyConst1) 'ir_valW1))))
+			(with-dummies (aux1 aux2) `(exp ,(gW 'ir_czIsSet 'ir_catS1 '(imp ir_tyConst1) 'ir_valW1))))
 		(theorem F ir_gateConst64 ((V P L class) (f x set))
 			#"ir_isSet L -> f = ir_fConst64 L -> (ir_gate V P f x <-> wW V c64 x)"
-			(fresh `(exp ,(gW 'ir_czIsSet 'ir_catS3 '(imp ir_tyConst64) 'ir_valW64))))
+			(with-dummies (aux1 aux2) `(exp ,(gW 'ir_czIsSet 'ir_catS3 '(imp ir_tyConst64) 'ir_valW64))))
 		(theorem F ir_gateEq64 ((V P class) (f x set)) #"f = ir_fEq64 -> (ir_gate V P f x <-> wW V c1 x)"
-			(fresh (gW (psS 'ir_catS3 (psS 'ir_catS3 'ir_czIsSet)) 'ir_catS1 'ir_tyEq64 'ir_valW1)))
+			(with-dummies (aux1 aux2) (gW (psS 'ir_catS3 (psS 'ir_catS3 'ir_czIsSet)) 'ir_catS1 'ir_tyEq64 'ir_valW1)))
 		(theorem F ir_gateAdd64 ((V P class) (f x set)) #"f = ir_fAdd64 -> (ir_gate V P f x <-> wW V c64 x)"
-			(fresh (gW (psS 'ir_catS3 (psS 'ir_catS3 'ir_czIsSet)) 'ir_catS3 'ir_tyAdd64 'ir_valW64)))
+			(with-dummies (aux1 aux2) (gW (psS 'ir_catS3 (psS 'ir_catS3 'ir_czIsSet)) 'ir_catS3 'ir_tyAdd64 'ir_valW64)))
 		(theorem F ir_gateSub64 ((V P class) (f x set)) #"f = ir_fSub64 -> (ir_gate V P f x <-> wW V c64 x)"
-			(fresh (gW (psS 'ir_catS3 (psS 'ir_catS3 'ir_czIsSet)) 'ir_catS3 'ir_tySub64 'ir_valW64)))
+			(with-dummies (aux1 aux2) (gW (psS 'ir_catS3 (psS 'ir_catS3 'ir_czIsSet)) 'ir_catS3 'ir_tySub64 'ir_valW64)))
 		(theorem F ir_gateZext8 ((V P class) (f x set)) #"f = ir_fZext8 -> (ir_gate V P f x <-> wW V c64 x)"
-			(fresh (gW (psS 'ir_catS2 'ir_czIsSet) 'ir_catS3 'ir_tyZext8 'ir_valW64)))
+			(with-dummies (aux1 aux2) (gW (psS 'ir_catS2 'ir_czIsSet) 'ir_catS3 'ir_tyZext8 'ir_valW64)))
 		(theorem F ir_gateLoad8 ((V P class) (f x set)) #"f = ir_fLoad8 -> (ir_gate V P f x <-> wW V c8 x)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(gW (psS 'ir_catS3 (psS (psS 'ir_catS2 'ir_catS2) 'ir_czIsSet)) 'ir_catS2 'ir_tyLoad8
 					'ir_valW8)))
 		(theorem F ir_gateAddr ((bound b set) (V P S class) (f v x set))
 			#"ir_isSet S -> f = ir_fAddr v S -> (ir_gate V P f x <-> (E. b ir_block v S b e. P -> E. b ir_block x S b e. P))"
-			(fresh
-				'(exp @ ir_catGateC (La1i ir_czIsSet) (Lsyl (ax_mp ir_catS1 ir_pairIsSet) anl) (imp ir_tyAddr)
-					(sylc ir_valCode (Lsyl anl anl) anr))))
+			'(exp @ !! ir_catGateC aux1 aux2 (La1i ir_czIsSet) (Lsyl (ax_mp ir_catS1 ir_pairIsSet) anl) (imp ir_tyAddr)
+				(sylc ir_valCode (Lsyl anl anl) anr)))
 		(theorem F ir_gateMem ((V P class) (f h x set)) #"f = ir_fMem h -> ir_gate V P f x"
-			(fresh
-				'(iald @ iald @ exp @ Lsyl (ax_mp ir_catS2 ir_valMem) @ Lsyl anr @ mpbid (Lsyl ir_tyMem anl)
-					anr)))
+			'(!! iald aux1 @ !! iald aux2 @ exp @ Lsyl (ax_mp ir_catS2 ir_valMem) @ Lsyl anr @ mpbid (Lsyl ir_tyMem anl)
+				anr))
 		(theorem F pub ir_gateLtU64 ((V P class) (f x set))
 			#"f = ir_fLtU64 -> (ir_gate V P f x <-> wW V c1 x)"
-			(fresh (gW (psS 'ir_catS3 (psS 'ir_catS3 'ir_czIsSet)) 'ir_catS1 'ir_tyLtU64 'ir_valW1)))
+			(with-dummies (aux1 aux2) (gW (psS 'ir_catS3 (psS 'ir_catS3 'ir_czIsSet)) 'ir_catS1 'ir_tyLtU64 'ir_valW1)))
 		(theorem F ir_cmpLtuR ((V class) (f q b a w x set))
 			#"f = ir_fLtU64 /\ q = ir_l3 b a w -> (ir_opR V f q x <-> wLt V c64 a b /\ wNum V c1 c1 x \/ ~ wLt V c64 a b /\ wNum V c1 cz x)"
 			'(Lsyl anr @ imp ir_semLtU64))

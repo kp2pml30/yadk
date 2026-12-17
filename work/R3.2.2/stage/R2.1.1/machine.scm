@@ -20,4 +20,4 @@
 			'(Lsyl sys_eventInject anr))
 		(theorem F pub x_writeFd ((M P R N S B Z D class))
 			#"x_writeStep M P R N S B Z D -> x_reg R x_rdi = c1"
-			(fresh '(mEqTrd (Lsyl anlr x_writeArgs) (La1i Tb10))))))
+			'(mEqTrd (Lsyl anlr x_writeArgs) (La1i Tb10)))))
