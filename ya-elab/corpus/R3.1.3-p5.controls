@@ -1,0 +1,109 @@
+{
+	"spec": [
+		[
+			"refines-no-room",
+			"theorem r34_refines (M Args B K: class) (p r tr bit: set) {c0 w c o k: set}: $ ws_valid M ->\n  fg_room M B (r34_depth M) -> fg_stk",
+			"theorem r34_refines (M Args B K: class) (p r tr bit: set) {c0 w c o k: set}: $ ws_valid M ->\n  fg_stk"
+		],
+		[
+			"refines-wrong-exit",
+			"yExit word_V o bit) /\\\n       ((bit = mz /\\ E. k (fe_res M k c",
+			"yExit word_V o (ms bit)) /\\\n       ((bit = mz /\\ E. k (fe_res M k c"
+		],
+		[
+			"e2e-swapped-outcomes",
+			"zEmpty tr /\\ ((bit = mz /\\ E. k fe_wRet M B Args k) \\/ (bit = u1 /\\ fe_wTrap M B Args)) $;",
+			"zEmpty tr /\\ ((bit = u1 /\\ E. k fe_wRet M B Args k) \\/ (bit = mz /\\ fe_wTrap M B Args)) $;"
+		],
+		[
+			"accept-extent-4g",
+			"theorem r34_acceptR (M Args B K: class): $ ws_valid M -> fg_room M B (r34_depth M) ->\n  fg_stk (ws_params (fe_fn M mz)) Args -> paLT K u20 ->\n  paLT (x_addr (p4_extent (p4c_total (r34_blocks M)) (r34_data M Args B K))) u80000000 ->",
+			"theorem r34_acceptR (M Args B K: class): $ ws_valid M -> fg_room M B (r34_depth M) ->\n  fg_stk (ws_params (fe_fn M mz)) Args -> paLT K u20 ->\n  paLT (x_addr (p4_extent (p4c_total (r34_blocks M)) (r34_data M Args B K))) u100000000 ->"
+		],
+		[
+			"witness-returns",
+			"zEmpty tr /\\ bit = u1 $;",
+			"zEmpty tr /\\ bit = mz $;"
+		]
+	],
+	"source": [
+		[
+			"extent-4g",
+			[
+				[
+					"R3.1.3/top/r34.scm",
+					"u80000000 -> p4c_compile (r34_blocks M)",
+					"u100000000 -> p4c_compile (r34_blocks M)"
+				],
+				[
+					"R3.1.3/top/r34.mm0",
+					"u80000000 ->\n  p4c_compile (r34_blocks M)",
+					"u100000000 ->\n  p4c_compile (r34_blocks M)"
+				]
+			],
+			"R3.1.3/p5",
+			"r34_acceptR"
+		],
+		[
+			"heap-longer-than-memory",
+			[
+				[
+					"R3.1.3/top/dataDefs.scm",
+					"(ir_pair (fe_hz M) (r34_mem M))",
+					"(ir_pair (ms (fe_hz M)) (r34_mem M))"
+				],
+				[
+					"R3.1.3/top/dataDefs.mm0",
+					"(ir_pair (fe_hz M) (r34_mem M))",
+					"(ir_pair (ms (fe_hz M)) (r34_mem M))"
+				],
+				[
+					"R3.1.3/top/heap.scm",
+					"p4_hlen (r34_data M Args B K) mz = fe_hz M",
+					"p4_hlen (r34_data M Args B K) mz = ms (fe_hz M)"
+				],
+				[
+					"R3.1.3/top/heap.scm",
+					"p4_hlen (r34_data M Args B K) r = fe_hz M",
+					"p4_hlen (r34_data M Args B K) r = ms (fe_hz M)"
+				],
+				[
+					"R3.1.3/top/heap.scm",
+					"(ax_mp (ax_mp fe_hzW anl) r34h_natSet)",
+					"(ax_mp (ax_mp (ax_mp fe_hzW anl) pSuccNat) r34h_natSet)"
+				]
+			],
+			"R3.1.3/p5",
+			"r34_heapsOk"
+		],
+		[
+			"witness-missing-code",
+			[
+				[
+					"R3.1.3/top/codes.scm",
+					"A = fg2_val \\/ A = fg2_store \\/ A = fg2_ret\"",
+					"A = fg2_val \\/ A = fg2_ret \\/ A = fg2_ret\""
+				]
+			],
+			"R3.1.3/p5",
+			"tw_succVal"
+		],
+		[
+			"witness-returns",
+			[
+				[
+					"R3.1.3/top/witness.scm",
+					"zEmpty tr /\\ bit = u1",
+					"zEmpty tr /\\ bit = mz"
+				],
+				[
+					"R3.1.3/top/witness.mm0",
+					"zEmpty tr /\\ bit = u1",
+					"zEmpty tr /\\ bit = mz"
+				]
+			],
+			"R3.1.3/p5",
+			"tw_traps"
+		]
+	]
+}
