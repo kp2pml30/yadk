@@ -2,7 +2,6 @@
 (define-library (R2.1.1 request)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.1.1 loader span) F) R2.1.1/loader/span:))
 	(export F)
 	(begin

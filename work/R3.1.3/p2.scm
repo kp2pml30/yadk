@@ -2,7 +2,6 @@
 (define-library (R3.1.3 p2)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.3 fe accept) F) R3.1.3/fe/accept:)
 		(prefix (only (R3.1.3 fe valid) F) R3.1.3/fe/valid:)
 		(prefix (only (R3.1.3 fe memWorld) F) R3.1.3/fe/memWorld:)

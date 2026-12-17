@@ -2,7 +2,6 @@
 (define-library (R1.1.1 yair ops)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.1.1 yair word) F) R1.1.1/yair/word:))
 	(export F)
 	(begin

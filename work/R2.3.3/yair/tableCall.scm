@@ -2,7 +2,6 @@
 (define-library (R2.3.3 yair tableCall)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 yair tableRules) F) R2.3.3/yair/tableRules:)
 		(prefix (only (R2.3.3 yair sum) F) R2.3.3/yair/sum:)
 		(prefix (only (R2.3.3 yair progress) F) R2.3.3/yair/progress:))

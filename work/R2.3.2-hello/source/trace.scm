@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source trace)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2 yair progress) F) R2.3.2/yair/progress:)
 		(prefix (only (R2.3.2-hello stage R2.4.1 sys write) F) R2.3.2-hello/stage/R2.4.1/sys/write:))
 	(export F)

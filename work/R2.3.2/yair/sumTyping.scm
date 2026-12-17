@@ -2,7 +2,6 @@
 (define-library (R2.3.2 yair sumTyping)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2 yair sumJumps) F) R2.3.2/yair/sumJumps:)
 		(prefix (only (R2.3.2 yair typing) F) R2.3.2/yair/typing:))
 	(export F)

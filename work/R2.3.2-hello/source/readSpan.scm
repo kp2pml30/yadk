@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source readSpan)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source span) F) R2.3.2-hello/source/span:)
 		(prefix (only (R1.2.1 bytes slice) F) R1.2.1/bytes/slice:))
 	(export F)

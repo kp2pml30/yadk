@@ -2,7 +2,6 @@
 (define-library (R0.2b infinity identify)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b infinity diagonal) F) R0.2b/infinity/diagonal:))
 	(export F)
 	(begin

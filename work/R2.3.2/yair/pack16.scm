@@ -2,7 +2,6 @@
 (define-library (R2.3.2 yair pack16)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2 yair wide) F) R2.3.2/yair/wide:)
 		(prefix (only (R2.3.2 yair slots) F) R2.3.2/yair/slots:)
 		(only (R2.3.2 yair slots) ealN pj pjL))

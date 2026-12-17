@@ -2,7 +2,6 @@
 (define-library (R0.2b pairs injective)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b pairs succ) F) R0.2b/pairs/succ:))
 	(export F)
 	(begin

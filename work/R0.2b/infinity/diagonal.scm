@@ -2,7 +2,6 @@
 (define-library (R0.2b infinity diagonal)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b infinity separation) F) R0.2b/infinity/separation:)
 		(prefix (only (R0.2b library compare) F) R0.2b/library/compare:))
 	(export F)

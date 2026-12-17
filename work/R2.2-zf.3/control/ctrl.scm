@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.3 control ctrl)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.3 data data) F) R2.2-zf.3/data/data:))
 	(export F ws-sig ws-lps ws-lrs ws-body ws-open ws-then ws-else ws-pk ws-fn ws-fu ws-tail ws-tail-arity ws-tail-budget)
 	(begin

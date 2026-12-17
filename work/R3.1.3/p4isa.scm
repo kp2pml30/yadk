@@ -2,7 +2,6 @@
 (define-library (R3.1.3 p4isa)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.3 backend isaRun) F) R3.1.3/backend/isaRun:))
 	(export F)
 	(begin

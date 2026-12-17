@@ -2,7 +2,6 @@
 (define-library (R3.1.1 stage R2.2-zf.1b control ctrl)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.1 stage R2.2-zf.1b data data) F) R3.1.1/stage/R2.2-zf.1b/data/data:))
 	(export F)
 	(begin

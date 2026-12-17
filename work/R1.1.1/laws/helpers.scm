@@ -2,7 +2,6 @@
 (define-library (R1.1.1 laws helpers)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.1.1 elementary) F) R1.1.1/elementary:)
 		(prefix (only (R1.1.1 yair sum) F) R1.1.1/yair/sum:))
 	(export F)

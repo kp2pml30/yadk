@@ -2,7 +2,6 @@
 (define-library (R2.3.3 yair stateCore)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 yair ops) F) R2.3.3/yair/ops:))
 	(export F)
 	(begin

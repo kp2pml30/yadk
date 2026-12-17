@@ -2,7 +2,6 @@
 (define-library (R3.2.2 stage R2.1.1 cpu immword)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.2 stage R2.1.1 cpu decode) F) R3.2.2/stage/R2.1.1/cpu/decode:))
 	(export F)
 	(begin

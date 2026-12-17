@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.1b tests control)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.1b run host) F) R2.2-zf.1b/run/host:))
 	(export F)
 	(begin

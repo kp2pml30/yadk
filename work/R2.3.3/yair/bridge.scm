@@ -2,7 +2,6 @@
 (define-library (R2.3.3 yair bridge)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 yair core) F) R2.3.3/yair/core:))
 	(export F)
 	(begin

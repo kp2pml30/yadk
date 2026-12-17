@@ -2,7 +2,6 @@
 (define-library (B7-T1 stdout)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.4.1 examples examples) F) R2.4.1/examples/examples:))
 	(export F)
 	(begin

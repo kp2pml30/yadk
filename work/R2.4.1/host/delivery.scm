@@ -2,7 +2,6 @@
 (define-library (R2.4.1 host delivery)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.4.1 host admit) F) R2.4.1/host/admit:)
 		(prefix (only (R1.2.1 sets sets) F) R1.2.1/sets/sets:))
 	(export F)

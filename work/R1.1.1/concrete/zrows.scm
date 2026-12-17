@@ -2,7 +2,6 @@
 (define-library (R1.1.1 concrete zrows)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.1.1 concrete rows) F) R1.1.1/concrete/rows:))
 	(export F)
 	(begin

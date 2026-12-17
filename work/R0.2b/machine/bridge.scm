@@ -2,7 +2,6 @@
 (define-library (R0.2b machine bridge)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b machine core) F) R0.2b/machine/core:)
 		(prefix (only (R0.2b pairs succ) F) R0.2b/pairs/succ:))
 	(export F)

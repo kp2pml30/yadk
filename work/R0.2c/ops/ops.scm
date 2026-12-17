@@ -2,7 +2,6 @@
 (define-library (R0.2c ops ops)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2c ops terms) F) R0.2c/ops/terms:))
 	(export F)
 	(begin

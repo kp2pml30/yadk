@@ -2,7 +2,6 @@
 (define-library (R2.4.1 examples numeric)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.4.1 host admit) F) R2.4.1/host/admit:))
 	(export F)
 	(begin

@@ -2,7 +2,6 @@
 (define-library (R3.2.1 stage R2.1.1 event)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello stage R2.4.1 sys event) F) R2.3.2-hello/stage/R2.4.1/sys/event:)
 		(prefix (only (R2.4.1 host host) F) R2.4.1/host/host:)
 		(prefix (only (R1.2.1 sets sets) F) R1.2.1/sets/sets:)

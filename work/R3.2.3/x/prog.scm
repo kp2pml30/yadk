@@ -2,7 +2,6 @@
 (define-library (R3.2.3 x prog)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.3 bk main) F) R3.2.3/bk/main:)
 		(prefix (only (R3.1.1 r311) F) R3.1.1/r311:))
 	(export F)

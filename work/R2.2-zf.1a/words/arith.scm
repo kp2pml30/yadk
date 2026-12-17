@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.1a words arith)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.1a words numbers) F) R2.2-zf.1a/words/numbers:)
 		(prefix (only (R1.1.1 concrete concrete) F) R1.1.1/concrete/concrete:))
 	(export F)

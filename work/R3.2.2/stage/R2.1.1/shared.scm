@@ -2,7 +2,6 @@
 (define-library (R3.2.2 stage R2.1.1 shared)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.2 stage R2.1.1 sequence) F) R3.2.2/stage/R2.1.1/sequence:)
 		(prefix (only (R3.2.2 stage R2.1.1 address) F) R3.2.2/stage/R2.1.1/address:))
 	(export F)

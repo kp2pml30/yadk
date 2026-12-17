@@ -2,7 +2,6 @@
 (define-library (R3.2.2 stage R2.3.2b yair sumProg)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.2 stage R2.3.2b yair irDefs) F) R3.2.2/stage/R2.3.2b/yair/irDefs:))
 	(export F)
 	(begin

@@ -2,7 +2,6 @@
 (define-library (B7-T1 callTrace)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (B7-T1 expand) F) B7-T1/expand:)
 		(prefix (only (B7-T1 provider) F) B7-T1/provider:))
 	(export F)

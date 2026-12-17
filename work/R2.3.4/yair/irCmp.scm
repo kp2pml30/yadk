@@ -2,7 +2,6 @@
 (define-library (R2.3.4 yair irCmp)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.4 yair irCat) F) R2.3.4/yair/irCat:))
 	(export F)
 	(begin

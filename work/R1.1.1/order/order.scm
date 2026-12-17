@@ -2,7 +2,6 @@
 (define-library (R1.1.1 order order)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.1.1 arith rem) F) R1.1.1/arith/rem:))
 	(export F)
 	(begin

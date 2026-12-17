@@ -2,7 +2,6 @@
 (define-library (R0.2c logic rules)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2c logic nf) F) R0.2c/logic/nf:))
 	(export F)
 	(begin

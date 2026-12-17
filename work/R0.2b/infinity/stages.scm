@@ -2,7 +2,6 @@
 (define-library (R0.2b infinity stages)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b infinity peel) F) R0.2b/infinity/peel:)
 		(prefix (only (R0.2b library equations) F) R0.2b/library/equations:))
 	(export F)

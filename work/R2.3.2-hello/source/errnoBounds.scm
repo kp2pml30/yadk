@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source errnoBounds)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source hosts) F) R2.3.2-hello/source/hosts:))
 	(export F)
 	(begin

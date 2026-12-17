@@ -2,7 +2,6 @@
 (define-library (R2.5.1 quote denote)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.5.1 quote progress) F) R2.5.1/quote/progress:))
 	(export F)
 	(begin

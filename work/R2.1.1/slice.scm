@@ -2,7 +2,6 @@
 (define-library (R2.1.1 slice)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.1.1 enabled) F) R2.1.1/enabled:)
 		(prefix (only (R2.1.1 entry) F) R2.1.1/entry:)
 		(prefix (only (R2.1.1 request) F) R2.1.1/request:)

@@ -2,7 +2,6 @@
 (define-library (R0.2c word graph)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2c ops ops) F) R0.2c/ops/ops:))
 	(export F)
 	(begin

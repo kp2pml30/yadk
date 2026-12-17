@@ -2,7 +2,6 @@
 (define-library (R2.4.1 sys write)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.4.1 sys event) F) R2.4.1/sys/event:)
 		(prefix (only (R2.4.1 sysmem physical) F) R2.4.1/sysmem/physical:)
 		(prefix (only (R2.4.1 host contract) F) R2.4.1/host/contract:)

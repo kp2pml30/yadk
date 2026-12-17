@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello verified)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source runStdout) F) R2.3.2-hello/source/runStdout:)
 		(prefix (only (R2.3.2-hello source rawFixtures) F) R2.3.2-hello/source/rawFixtures:)
 		(prefix (only (R2.3.2-hello source span) F) R2.3.2-hello/source/span:)

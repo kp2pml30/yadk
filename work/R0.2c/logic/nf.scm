@@ -2,7 +2,6 @@
 (define-library (R0.2c logic nf)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2c binders base) F) R0.2c/binders/base:))
 	(export F)
 	(begin

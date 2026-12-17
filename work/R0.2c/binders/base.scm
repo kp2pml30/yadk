@@ -2,7 +2,6 @@
 (define-library (R0.2c binders base)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b library finite) F) R0.2b/library/finite:)
 		(prefix (only (R0.2b machine bridge) F) R0.2b/machine/bridge:))
 	(export F)

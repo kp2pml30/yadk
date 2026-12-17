@@ -2,7 +2,6 @@
 (define-library (R0.2b library compare)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b library function) F) R0.2b/library/function:))
 	(export F)
 	(begin

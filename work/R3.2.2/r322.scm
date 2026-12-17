@@ -2,7 +2,6 @@
 (define-library (R3.2.2 r322)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.2 sum main) F) R3.2.2/sum/main:))
 	(export F)
 	(begin

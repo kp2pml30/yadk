@@ -2,7 +2,6 @@
 (define-library (R3.2.1 lower defs)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.1 stage R3.3.1 writer writer) F) R3.2.1/stage/R3.3.1/writer/writer:)
 		(prefix (only (R3.2.1 stage R2.1.1 slice) F) R3.2.1/stage/R2.1.1/slice:)
 		(prefix (only (R2.5.1 quote quote) F) R2.5.1/quote/quote:))

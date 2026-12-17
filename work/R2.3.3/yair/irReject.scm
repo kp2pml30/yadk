@@ -2,7 +2,6 @@
 (define-library (R2.3.3 yair irReject)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 yair irTyping) F) R2.3.3/yair/irTyping:))
 	(export F)
 	(begin

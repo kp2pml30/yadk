@@ -2,7 +2,6 @@
 (define-library (R2.4.1 host contract)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.4.1 host delivery) F) R2.4.1/host/delivery:))
 	(export F)
 	(begin

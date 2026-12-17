@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source block)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source span) F) R2.3.2-hello/source/span:))
 	(export F)
 	(begin

@@ -2,7 +2,6 @@
 (define-library (R3.1.1 stage R2.2-zf.1b tests tests)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.1 stage R2.2-zf.1b run host) F) R3.1.1/stage/R2.2-zf.1b/run/host:)
 		(prefix (only (R3.1.1 stage R2.2-zf.1b tests numbers) F) R3.1.1/stage/R2.2-zf.1b/tests/numbers:))
 	(export F)

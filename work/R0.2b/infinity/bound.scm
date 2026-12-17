@@ -2,7 +2,6 @@
 (define-library (R0.2b infinity bound)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b library finite) F) R0.2b/library/finite:))
 	(export F)
 	(begin

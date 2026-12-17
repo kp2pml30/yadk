@@ -2,7 +2,6 @@
 (define-library (R3.1.2 fe defs)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.1 stage R2.2-zf.1b zf1b) F) R3.1.1/stage/R2.2-zf.1b/zf1b:)
 		(prefix (only (R3.1.1 stage R2.3.2b yair verified) F) R3.1.1/stage/R2.3.2b/yair/verified:))
 	(export F)

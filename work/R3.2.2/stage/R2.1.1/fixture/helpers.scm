@@ -2,7 +2,6 @@
 (define-library (R3.2.2 stage R2.1.1 fixture helpers)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.2 stage R2.1.1 loader loader) F) R3.2.2/stage/R2.1.1/loader/loader:)
 		(prefix (only (R1.2.1 bytes closure) F) R1.2.1/bytes/closure:)
 		(prefix (only (R1.2.1 literals helpers) F) R1.2.1/literals/helpers:))

@@ -2,7 +2,6 @@
 (define-library (R2.3.3 yair cmpProg)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 yair irDefs) F) R2.3.3/yair/irDefs:)
 		(prefix (only (R1.1.1 widths) F) R1.1.1/widths:))
 	(export F)

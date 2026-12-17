@@ -2,7 +2,6 @@
 (define-library (R2.1.1 cpu immword)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.1.1 cpu decode) F) R2.1.1/cpu/decode:))
 	(export F)
 	(begin

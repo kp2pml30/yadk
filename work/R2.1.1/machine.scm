@@ -2,7 +2,6 @@
 (define-library (R2.1.1 machine)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.1.1 cpu host) F) R2.1.1/cpu/host:)
 		(prefix (only (R2.1.1 event) F) R2.1.1/event:))
 	(export F)

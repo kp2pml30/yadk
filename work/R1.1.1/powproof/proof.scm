@@ -2,7 +2,6 @@
 (define-library (R1.1.1 powproof proof)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.1.1 power) F) R1.1.1/power:))
 	(export F)
 	(begin

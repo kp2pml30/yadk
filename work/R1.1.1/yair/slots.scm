@@ -2,7 +2,6 @@
 (define-library (R1.1.1 yair slots)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.1.1 yair mem) F) R1.1.1/yair/mem:))
 	(export F anlN pj pjL ealN)
 	(begin

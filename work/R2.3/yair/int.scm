@@ -2,7 +2,6 @@
 (define-library (R2.3 yair int)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3 yair slots) F) R2.3/yair/slots:))
 	(export F)
 	(begin

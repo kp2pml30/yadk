@@ -2,7 +2,6 @@
 (define-library (R3.3.1 hello hello)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.3.1 writer writer) F) R3.3.1/writer/writer:)
 		(prefix (only (R3.3.1 hello lemmas) F) R3.3.1/hello/lemmas:))
 	(export F)

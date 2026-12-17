@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source hello)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source fixtures) F) R2.3.2-hello/source/fixtures:)
 		(prefix (only (R2.3.2-hello source hosts) F) R2.3.2-hello/source/hosts:)
 		(prefix (only (R2.3.2-hello source output) F) R2.3.2-hello/source/output:))

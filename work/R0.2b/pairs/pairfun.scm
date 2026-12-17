@@ -2,7 +2,6 @@
 (define-library (R0.2b pairs pairfun)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b pairs injective) F) R0.2b/pairs/injective:))
 	(export F)
 	(begin

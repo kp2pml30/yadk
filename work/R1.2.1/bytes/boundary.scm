@@ -2,7 +2,6 @@
 (define-library (R1.2.1 bytes boundary)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.2.1 bytes closure) F) R1.2.1/bytes/closure:)
 		(prefix (only (R1.2.1 sets sets) F) R1.2.1/sets/sets:))
 	(export F)

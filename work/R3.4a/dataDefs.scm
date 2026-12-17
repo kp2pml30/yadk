@@ -2,7 +2,6 @@
 (define-library (R3.4a dataDefs)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.4a defs) F) R3.4a/defs:)
 		(prefix (only (R3.1.2 fg defs) F) R3.1.2/fg/defs:))
 	(export F)

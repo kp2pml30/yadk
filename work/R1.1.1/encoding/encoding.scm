@@ -2,7 +2,6 @@
 (define-library (R1.1.1 encoding encoding)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.1.1 tags) F) R1.1.1/tags:))
 	(export F)
 	(begin

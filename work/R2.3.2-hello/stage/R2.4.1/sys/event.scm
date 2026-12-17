@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello stage R2.4.1 sys event)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello stage R1.1.1 model) F) R2.3.2-hello/stage/R1.1.1/model:))
 	(export F)
 	(begin

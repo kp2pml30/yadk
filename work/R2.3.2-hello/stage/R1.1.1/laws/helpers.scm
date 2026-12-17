@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello stage R1.1.1 laws helpers)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello stage R1.1.1 elementary) F) R2.3.2-hello/stage/R1.1.1/elementary:)
 		(prefix (only (R2.3.2 yair sum) F) R2.3.2/yair/sum:))
 	(export F)

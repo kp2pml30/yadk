@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.2a run milestone)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.2a example trace) F) R2.2-zf.2a/example/trace:)
 		(prefix (only (R2.2-zf.2a validation example) F) R2.2-zf.2a/validation/example:))
 	(export F)

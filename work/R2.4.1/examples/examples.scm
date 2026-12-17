@@ -2,7 +2,6 @@
 (define-library (R2.4.1 examples examples)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.4.1 sys write) F) R2.4.1/sys/write:)
 		(prefix (only (R2.4.1 sysmem examples) F) R2.4.1/sysmem/examples:)
 		(prefix (only (R1.2.1 literals sample) F) R1.2.1/literals/sample:)

@@ -2,7 +2,6 @@
 (define-library (R0.2b word ordinal generic lift)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b arithmetic arith) F) R0.2b/arithmetic/arith:)
 		(prefix (only (R0.2b machine bridge) F) R0.2b/machine/bridge:))
 	(export F)

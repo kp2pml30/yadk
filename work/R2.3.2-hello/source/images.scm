@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source images)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source imageLiterals) F) R2.3.2-hello/source/imageLiterals:)
 		(prefix (only (R2.3.2-hello stage R2.4.1 sysmem examples) F) R2.3.2-hello/stage/R2.4.1/sysmem/examples:))
 	(export F)

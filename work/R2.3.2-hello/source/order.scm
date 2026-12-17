@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source order)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source images) F) R2.3.2-hello/source/images:)
 		(prefix (only (R2.3.2-hello source output) F) R2.3.2-hello/source/output:))
 	(export F)

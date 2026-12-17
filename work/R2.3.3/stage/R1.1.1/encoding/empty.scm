@@ -2,7 +2,6 @@
 (define-library (R2.3.3 stage R1.1.1 encoding empty)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 stage R1.1.1 encoding dispatch) F) R2.3.3/stage/R1.1.1/encoding/dispatch:))
 	(export F)
 	(begin

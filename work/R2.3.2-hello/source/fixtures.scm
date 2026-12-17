@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source fixtures)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source fixtureRules) F) R2.3.2-hello/source/fixtureRules:)
 		(prefix (only (R2.3.2-hello source images) F) R2.3.2-hello/source/images:)
 		(prefix (only (R2.3.2-hello source fixtureTraces) F) R2.3.2-hello/source/fixtureTraces:))

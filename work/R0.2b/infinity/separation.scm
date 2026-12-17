@@ -2,7 +2,6 @@
 (define-library (R0.2b infinity separation)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b infinity stages) F) R0.2b/infinity/stages:))
 	(export F)
 	(begin

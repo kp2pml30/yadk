@@ -2,7 +2,6 @@
 (define-library (R2.3.2 yair base)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b pairs pairfun) F) R0.2b/pairs/pairfun:)
 		(prefix (only (R0.2b pairs insert) F) R0.2b/pairs/insert:))
 	(export F)

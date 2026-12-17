@@ -2,7 +2,6 @@
 (define-library (R2.3.3 yair irWalk)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 yair irData) F) R2.3.3/yair/irData:))
 	(export F)
 	(begin

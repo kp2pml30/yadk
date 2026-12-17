@@ -2,7 +2,6 @@
 (define-library (R1.1.1 order pred)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.1.1 arith laws) F) R1.1.1/arith/laws:))
 	(export F)
 	(begin

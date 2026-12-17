@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.2a data data)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.2a core syntax) F) R2.2-zf.2a/core/syntax:)
 		(prefix (only (R2.2-zf.1b tests numbers) F) R2.2-zf.1b/tests/numbers:))
 	(export F)

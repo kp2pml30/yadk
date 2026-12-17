@@ -2,7 +2,6 @@
 (define-library (R1.1.1 concrete concrete)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.1.1 concrete zrows) F) R1.1.1/concrete/zrows:)
 		(prefix (only (R1.1.1 encoding empty) F) R1.1.1/encoding/empty:))
 	(export F)

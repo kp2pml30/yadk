@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source lets)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source rawFixtures) F) R2.3.2-hello/source/rawFixtures:)
 		(only (R2.3.2 yair slots) pj pjL))
 	(export F lets_arg)

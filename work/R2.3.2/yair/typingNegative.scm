@@ -2,7 +2,6 @@
 (define-library (R2.3.2 yair typingNegative)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2 yair progress) F) R2.3.2/yair/progress:))
 	(export F)
 	(begin

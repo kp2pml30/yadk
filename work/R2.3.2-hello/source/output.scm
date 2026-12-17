@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source output)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source fixtureTraces) F) R2.3.2-hello/source/fixtureTraces:)
 		(prefix (only (R2.4.1 host contract) F) R2.4.1/host/contract:)
 		(prefix (only (R1.2.1 length length) F) R1.2.1/length/length:))

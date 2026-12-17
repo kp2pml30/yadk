@@ -2,7 +2,6 @@
 (define-library (R2.1.1 entry)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.1.1 loader loader) F) R2.1.1/loader/loader:)
 		(prefix (only (R2.1.1 cpu host) F) R2.1.1/cpu/host:))
 	(export F entryGrowN)

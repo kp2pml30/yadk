@@ -2,7 +2,6 @@
 (define-library (R1.2.1 literals sample)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.2.1 bytes closure) F) R1.2.1/bytes/closure:)
 		(prefix (only (R1.2.1 literals helpers) F) R1.2.1/literals/helpers:))
 	(export F)

@@ -2,7 +2,6 @@
 (define-library (R2.3.3 yair store)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 yair graph) F) R2.3.3/yair/graph:)
 		(prefix (only (R2.3.3 yair word2) F) R2.3.3/yair/word2:))
 	(export F)

@@ -2,7 +2,6 @@
 (define-library (R3.3.1 writer le)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.3.1 writer divmod) F) R3.3.1/writer/divmod:))
 	(export F)
 	(begin

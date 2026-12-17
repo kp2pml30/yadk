@@ -2,7 +2,6 @@
 (define-library (R2.3.3 stage R1.1.1 tags)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 yair word) F) R2.3.3/yair/word:)
 		(prefix (only (R0.2c transport ring) F) R0.2c/transport/ring:)
 		(prefix (only (R0.2c word graph) F) R0.2c/word/graph:))

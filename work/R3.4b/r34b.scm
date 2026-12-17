@@ -2,7 +2,6 @@
 (define-library (R3.4b r34b)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.4b budget) F) R3.4b/budget:)
 		(prefix (only (R3.4b a64fwdDiff) F) R3.4b/a64fwdDiff:)
 		(prefix (only (R3.4b bkt) F) R3.4b/bkt:)

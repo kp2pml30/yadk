@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.1b core pair)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.1a zf1a) F) R2.2-zf.1a/zf1a:))
 	(export F)
 	(begin

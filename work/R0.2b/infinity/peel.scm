@@ -2,7 +2,6 @@
 (define-library (R0.2b infinity peel)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b infinity bound) F) R0.2b/infinity/bound:))
 	(export F)
 	(begin

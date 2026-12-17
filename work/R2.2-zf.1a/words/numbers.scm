@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.1a words numbers)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.1a seq all2) F) R2.2-zf.1a/seq/all2:))
 	(export F)
 	(begin

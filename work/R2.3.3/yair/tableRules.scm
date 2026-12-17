@@ -2,7 +2,6 @@
 (define-library (R2.3.3 yair tableRules)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 yair table) F) R2.3.3/yair/table:))
 	(export F)
 	(begin

@@ -2,7 +2,6 @@
 (define-library (R0.2b library unique)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b library omega) F) R0.2b/library/omega:))
 	(export F)
 	(begin

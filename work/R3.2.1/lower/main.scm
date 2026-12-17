@@ -2,7 +2,6 @@
 (define-library (R3.2.1 lower main)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.1 lower inv) F) R3.2.1/lower/inv:)
 		(only (R3.2.1 lower inv) lwI-anl lwI-ap))
 	(export F)

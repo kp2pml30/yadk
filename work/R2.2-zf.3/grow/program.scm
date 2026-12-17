@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.3 grow program)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.3 run host) F) R2.2-zf.3/run/host:))
 	(export F)
 	(begin

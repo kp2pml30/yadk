@@ -2,7 +2,6 @@
 (define-library (R0.2b arithmetic laws)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b arithmetic arith) F) R0.2b/arithmetic/arith:))
 	(export F)
 	(begin

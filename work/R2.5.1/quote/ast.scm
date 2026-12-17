@@ -2,7 +2,6 @@
 (define-library (R2.5.1 quote ast)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.5.1 quote pair) F) R2.5.1/quote/pair:))
 	(export F)
 	(begin

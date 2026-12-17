@@ -1,8 +1,7 @@
 # Transpiled once from R0.2b/basis/set.mm1 at 4f711e0a82fc; this is the source
 (define-library (R0.2b basis set)
 	(import (owl toplevel)
-		(core file)
-		(core mm1))
+		(core file))
 	(export F)
 	(begin
 		(define F (unit "R0.2b/basis/set"))

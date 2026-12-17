@@ -2,7 +2,6 @@
 (define-library (R1.1.1 power)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2c word graph) F) R0.2c/word/graph:)
 		(prefix (only (R0.2c transport ring) F) R0.2c/transport/ring:))
 	(export F)

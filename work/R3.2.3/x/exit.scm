@@ -2,7 +2,6 @@
 (define-library (R3.2.3 x exit)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.3 bk main) F) R3.2.3/bk/main:)
 		(prefix (only (R3.2.3 x xiLib) F) R3.2.3/x/xiLib:))
 	(export F)

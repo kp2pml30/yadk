@@ -2,7 +2,6 @@
 (define-library (R1.2.1 bytes empty)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.2.1 bytes lookup) F) R1.2.1/bytes/lookup:)
 		(prefix (only (R1.1.1 order order) F) R1.1.1/order/order:))
 	(export F)

@@ -2,7 +2,6 @@
 (define-library (R3.2.3 bk stepJA)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.3 bk table) F) R3.2.3/bk/table:)
 		(only (R3.2.3 a64 sem) bkM-lt bkM-mul bkM-nat bkM-suc)
 		(only (R3.2.3 bk sNode) bkA bkE bkS_nApp))

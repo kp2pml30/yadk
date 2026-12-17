@@ -2,7 +2,6 @@
 (define-library (R3.2.3 bk sAx)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.3 bk sNode) F) R3.2.3/bk/sNode:)
 		(prefix (only (R3.2.3 bk sTab) F) R3.2.3/bk/sTab:))
 	(export F)

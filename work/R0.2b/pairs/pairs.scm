@@ -2,7 +2,6 @@
 (define-library (R0.2b pairs pairs)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b library sets) F) R0.2b/library/sets:))
 	(export F)
 	(begin

@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.2a zf2a)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.2a run milestone) F) R2.2-zf.2a/run/milestone:)
 		(prefix (only (R2.2-zf.2a run bridge) F) R2.2-zf.2a/run/bridge:)
 		(prefix (only (R2.2-zf.2a tests tests) F) R2.2-zf.2a/tests/tests:)

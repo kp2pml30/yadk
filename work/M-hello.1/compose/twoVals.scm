@@ -2,7 +2,6 @@
 (define-library (M-hello.1 compose twoVals)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (M-hello.1 compose helloVals) F) M-hello.1/compose/helloVals:)
 		(prefix (only (M-hello.1 stage R3.3.1 hello lemmas) F) M-hello.1/stage/R3.3.1/hello/lemmas:)
 		(only (M-hello.1 compose helloVals) cpV_ix cpV_ixE cpV_row)

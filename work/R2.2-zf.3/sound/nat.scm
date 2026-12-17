@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.3 sound nat)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.3 sound blocks) F) R2.2-zf.3/sound/blocks:))
 	(export F)
 	(begin

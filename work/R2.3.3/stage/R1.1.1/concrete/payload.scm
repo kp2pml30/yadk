@@ -2,7 +2,6 @@
 (define-library (R2.3.3 stage R1.1.1 concrete payload)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 stage R1.1.1 tags) F) R2.3.3/stage/R1.1.1/tags:)
 		(prefix (only (R1.1.1 byte) F) R1.1.1/byte:))
 	(export F)

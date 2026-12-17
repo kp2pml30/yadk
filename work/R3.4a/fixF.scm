@@ -2,7 +2,6 @@
 (define-library (R3.4a fixF)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.4a fixH) F) R3.4a/fixH:))
 	(export F)
 	(begin

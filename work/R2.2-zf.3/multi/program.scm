@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.3 multi program)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.3 multi unit) F) R2.2-zf.3/multi/unit:))
 	(export F)
 	(begin

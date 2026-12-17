@@ -2,7 +2,6 @@
 (define-library (R3.4a fixS)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.3 a64 model) F) R3.2.3/a64/model:)
 		(prefix (only (R3.2.2 stage R2.1.1 entry) F) R3.2.2/stage/R2.1.1/entry:))
 	(export F)

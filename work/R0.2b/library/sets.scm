@@ -2,7 +2,6 @@
 (define-library (R0.2b library sets)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2b library logic) F) R0.2b/library/logic:))
 	(export F)
 	(begin

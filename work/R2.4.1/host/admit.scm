@@ -2,7 +2,6 @@
 (define-library (R2.4.1 host admit)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.4.1 host ground) F) R2.4.1/host/ground:)
 		(prefix (only (R1.2.1 bytes slice) F) R1.2.1/bytes/slice:))
 	(export F)
