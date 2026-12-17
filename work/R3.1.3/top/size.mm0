@@ -1,0 +1,4 @@
+import "accept.mm0";
+--| A supported block list with fewer than 64 nodes in every group and spine has at most `2^21` slots in a block
+theorem tm_totalLe (L D: class) {j: set}: $ p4c_src L D -> A. j (word_below (bk_nb L) j -> tm_small L j) ->
+  ws_le (p4c_total L) (pMul (bk_nb L) u200000) $;
