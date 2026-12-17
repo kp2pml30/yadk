@@ -1,6 +1,4 @@
-t/fresh.scm:46: spliced: aux1: no place found in the term as it is written
-t/fresh.scm:50: earlier: aux1: not of this term
-t/fresh.scm:56: any-term: its runs differ; aux1: no place found in the term as it is written
-t/fresh.scm:57: unused: no run reached it
-t/fresh.scm:64: value: not a call
-15 calls without fresh, 5 left
+t/fresh.scm:64: any-term: its runs differ: (), (aux1)
+t/fresh.scm:65: unused: no run reached it
+t/fresh.scm:72: value: not a call
+19 calls without fresh, 3 left

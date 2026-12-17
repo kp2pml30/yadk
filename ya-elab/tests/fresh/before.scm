@@ -51,6 +51,14 @@ b" # what h gives
 		(theorem F earlier ((a wff) (h #"a")) #"a"
 			(tac-then (refine '(ax_inst (ax_gen (ax_1 _)))) (fresh 'h)))
 
+		# a term that a tactic gives
+		(theorem F bound ((a wff) (h #"a")) #"a"
+			(mm1-proof (tac-bind (tac-return 'h) (lambda (%v) (fresh %v)))))
+		(theorem F bound2 ((a wff) (h #"a")) #"a"
+			(mm1-proof
+				(tac-bind
+					(tac-return '(ax_inst (ax_gen (ax_1 h)))) (lambda (%v) (fresh %v)))))
+
 		# a term with parts of other procedures, and helpers
 		(define (given h) (list 'ax_1 h))
 		(define (gen h) (list 'ax_gen (given h)))

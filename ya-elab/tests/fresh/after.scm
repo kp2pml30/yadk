@@ -35,19 +35,27 @@ b" # what h gives
 		(theorem F listed ((a wff) (h #"a")) #"a" (list '!! 'ax_inst 'aux1 (list 'ax_gen '(ax_1 h))))
 
 		# a dummy of a definition, which no bound argument is
-		(theorem F unfolded ((a wff) (h #"impz a") (k #"allp")) #"a" '(! ax_mp (al aux1 _) _ h k))
+		(theorem F unfolded ((a wff) (h #"impz a") (k #"allp")) #"a" (with-dummies (aux1) '(ax_mp h k)))
 
 		# a regular argument at a !!, also when a helper has the dummy too
-		(theorem F bang ((a wff) (h #"impz a") (k #"allp")) #"a" '(! ax_mp (al aux1 _) _ h k))
+		(theorem F bang ((a wff) (h #"impz a") (k #"allp")) #"a" (with-dummies (aux1) '(!! ax_mp h k)))
 		(theorem F same ((bound x nat) (a wff) (h #"al x (P x) -> a")) #"al x (P x) -> a" 'h)
 		(define (again h) (list 'same h))
-		(theorem F inner ((a wff) (h #"impz a") (k #"allp")) #"a" `(! ax_mp (al aux1 _) _ ,(again 'h) k))
+		(theorem F inner ((a wff) (h #"impz a") (k #"allp")) #"a" (with-dummies (aux1) `(ax_mp ,(again 'h) k)))
 		# a splice after an @
-		(theorem F spliced ((a b wff) (h #"a")) #"b -> a" (fresh `(ax_mp ax_1 @ ax_inst ,@(list '(ax_gen (ax_1 h))))))
+		(theorem F spliced ((a b wff) (h #"a")) #"b -> a" (with-dummies (aux1) `(ax_mp ax_1 @ ax_inst ,@(list '(ax_gen (ax_1 h))))))
 
 		# a dummy of the tactic before
 		(theorem F earlier ((a wff) (h #"a")) #"a"
-			(tac-then (refine '(ax_inst (ax_gen (ax_1 _)))) (fresh 'h)))
+			(tac-then (refine '(ax_inst (ax_gen (ax_1 _)))) (with-dummies (aux1) 'h)))
+
+		# a term that a tactic gives
+		(theorem F bound ((a wff) (h #"a")) #"a"
+			(mm1-proof (tac-return 'h)))
+		(theorem F bound2 ((a wff) (h #"a")) #"a"
+			(mm1-proof
+				(tac-bind
+					(tac-return '(ax_inst (ax_gen (ax_1 h)))) (lambda (%v) (with-dummies (aux1) %v)))))
 
 		# a term with parts of other procedures, and helpers
 		(define (given h) (list 'ax_1 h))
