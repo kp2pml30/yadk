@@ -27,29 +27,26 @@
 		(def F rg_all ((V P N B class) (s set) (dummy t set)) wff
 			#"A. t (yReach (ir_int V P) s t -> rg_ok N B t)")
 		(theorem F rg_ixCong ((t i t2 set)) #"t =s t2 -> (rg_ix t i <-> rg_ix t2 i)"
-			(fresh '(exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq1d @ aneq1d sem_stCs)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) '(exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq1d @ aneq1d sem_stCs)))
 		(theorem F rg_okCong ((N B class) (t t2 set)) #"t =s t2 -> (rg_ok N B t <-> rg_ok N B t2)"
-			(fresh
-				'(aneqd (aleqd @ imeqd rg_ixCong biidd)
-					(aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ imeqd sem_stCs biidd))))
+			'(aneqd (!! aleqd aux1 @ imeqd rg_ixCong biidd)
+				(aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ !! aleqd aux2 @ !! aleqd aux3 @ imeqd (! sem_stCs aux4 aux5 aux6 aux7 aux8) biidd)))
 		# Walk by one step: `s` itself is fine and so is everything after each successor
 		(theorem F rg_by
 			((bound d set) (V P N B class) (G wff) (s set) (h0 #"G -> rg_ok N B s")
 				(h1 #"G -> ir_step V P s d -> rg_all V P N B d"))
 			#"G -> rg_all V P N B s"
-			(fresh
-				'(!! iald t @ exp @ Lmpd (Lsyl ir_reachCases anr) @ eord
-					(exp @ mpbid (Lsyl rg_okCong anr) (Lsyl h0 anll))
-					(!! sem_eexd d @ exp @ Lmpd anrr @ Lsyl (!! eal t) @ sylc h1 anll
-						(Lsyl (bi1i ir_intStep) anrl)))))
+			'(!! iald t @ exp @ Lmpd (Lsyl ir_reachCases anr) @ eord
+				(exp @ mpbid (Lsyl rg_okCong anr) (Lsyl h0 anll))
+				(!! sem_eexd d @ exp @ Lmpd anrr @ Lsyl (!! eal t) @ sylc h1 anll
+					(Lsyl (bi1i ir_intStep) anrl))))
 		(theorem F rg_winEq ((B C D class)) #"C = D -> (rg_win B C <-> rg_win B D)"
-			(fresh
-				'(aneqd
-					(aneqd
-						(aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ imeq1d
-							ir_eqeq1)
-						(aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @
-							imeq1d ir_eqeq1)) (aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ imeq1d ir_eqeq1))))
+			'(aneqd
+				(aneqd
+					(!! aleqd aux1 @ !! aleqd aux7 @ !! aleqd aux4 @ !! aleqd aux8 @ !! aleqd aux9 @ !! aleqd aux10 @ !! aleqd aux5 @ !! aleqd aux6 @ !! aleqd aux11 @ imeq1d
+						ir_eqeq1)
+					(aleqd @ !! aleqd aux2 @ !! aleqd aux3 @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ aleqd @
+						imeq1d ir_eqeq1)) (aleqd @ aleqd @ aleqd @ aleqd @ aleqd @ imeq1d ir_eqeq1)))
 		(theorem F rg_l3w ((i h w w2 set)) #"w2 = w -> ir_l3 i h w2 = ir_l3 i h w"
 			'(sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq Lid (La1i mEqId)))
 		# What `rg_ok` asks of the code `b`, arguments `q`, world `w` and environment `g` of a state: applied `get`, `set`
@@ -62,31 +59,30 @@
 			#"A. j A. v (b = ir_pair cz (ir_kJmp j) -> ir_look g j v -> rg_win B (ir_pair v q))")
 		(theorem F rg_okI ((N B class) (p b g w q s set))
 			#"ir_state p b g w q s -> rg_cG N b q w -> rg_cS N b q w -> rg_cJ B b g q -> rg_ok N B s"
-			(fresh
-				(begin (define INJ '(sylc ir_stateInj (Lsyl an3l anl) anrl))
-					(define beq (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'an3lr INJ)))
-					(define weq (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'eqcom (list 'Lsyl 'anlr INJ))))
-					(define qeq (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anr INJ)))
-					(define caseG
+			(begin (define INJ '(sylc ir_stateInj (Lsyl an3l anl) anrl))
+				(define beq (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'an3lr INJ)))
+				(define weq (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'eqcom (list 'Lsyl 'anlr INJ))))
+				(define qeq (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anr INJ)))
+				(define caseG
+					(list 'exp
+						(list 'Lmpd
+							(list 'sylc 'ir_eqtr (list 'Lsyl qeq 'anl) (list 'sylc 'ir_eqtr '(Lsyl anr anr) (list 'Lsyl 'rg_l3w (list 'Lsyl weq 'anl))))
+							(list 'Lmpd (list 'sylc 'ir_eqtr (list 'Lsyl beq 'anl) '(Lsyl anl anr)) '(Lsyl (!! eal h) (Lsyl (!! eal i) (Lsyl (!! eal k) (Lsyl (!! eal t) (Lsyl anllr (Lsyl anl anl))))))))))
+				(define caseS
+					(list 'impd
 						(list 'exp
-							(list 'Lmpd
-								(list 'sylc 'ir_eqtr (list 'Lsyl qeq 'anl) (list 'sylc 'ir_eqtr '(Lsyl anr anr) (list 'Lsyl 'rg_l3w (list 'Lsyl weq 'anl))))
-								(list 'Lmpd (list 'sylc 'ir_eqtr (list 'Lsyl beq 'anl) '(Lsyl anl anr)) '(Lsyl (!! eal h) (Lsyl (!! eal i) (Lsyl (!! eal k) (Lsyl (!! eal t) (Lsyl anllr (Lsyl anl anl))))))))))
-					(define caseS
-						(list 'impd
-							(list 'exp
-								(list '!! 'sem_eexd 'u (list 'exp (list 'Lmpd (list 'sylc 'ir_eqtr (list 'Lsyl qeq 'anll) (list 'sylc 'ir_eqtr 'anr (list 'sylc 'ir_pairEq '(La1i mEqId) (list 'Lsyl 'rg_l3w (list 'Lsyl weq 'anll))))) (list 'Lmpd (list 'sylc 'ir_eqtr (list 'Lsyl beq 'anll) 'anlr) '(Lsyl (!! eal u) (Lsyl (!! eal h) (Lsyl (!! eal i) (Lsyl (!! eal k) (Lsyl (!! eal t) (Lsyl anlr (Lsyl anl anll))))))))))))))
-					(define INJ2 '(sylc ir_stateInj (Lsyl an3l an4l) an3lr))
-					(define part2
-						(list 'mpbid
-							(list 'Lsyl 'rg_winEq
-								(list 'sylc 'ir_pairEq '(La1i mEqId) (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anr INJ2))))
-							(list 'Lmpd (list 'mpbird (list 'Lsyl 'sem_lookCg (list 'Lsyl 'anllr INJ2)) 'anr)
-								(list 'Lmpd (list 'sylc 'ir_eqtr (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'an3lr INJ2)) 'anlr) '(Lsyl (!! eal v) (Lsyl (!! eal j) (Lsyl anr an4l)))))))
-					`(exp
+							(list '!! 'sem_eexd 'u (list 'exp (list 'Lmpd (list 'sylc 'ir_eqtr (list 'Lsyl qeq 'anll) (list 'sylc 'ir_eqtr 'anr (list 'sylc 'ir_pairEq '(La1i mEqId) (list 'Lsyl 'rg_l3w (list 'Lsyl weq 'anll))))) (list 'Lmpd (list 'sylc 'ir_eqtr (list 'Lsyl beq 'anll) 'anlr) '(Lsyl (!! eal u) (Lsyl (!! eal h) (Lsyl (!! eal i) (Lsyl (!! eal k) (Lsyl (!! eal t) (Lsyl anlr (Lsyl anl anll))))))))))))))
+				(define INJ2 '(sylc ir_stateInj (Lsyl an3l an4l) an3lr))
+				(define part2
+					(list 'mpbid
+						(list 'Lsyl 'rg_winEq
+							(list 'sylc 'ir_pairEq '(La1i mEqId) (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anr INJ2))))
+						(list 'Lmpd (list 'mpbird (list 'Lsyl 'sem_lookCg (list 'Lsyl 'anllr INJ2)) 'anr)
+							(list 'Lmpd (list 'sylc 'ir_eqtr (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'an3lr INJ2)) 'anlr) '(Lsyl (!! eal v) (Lsyl (!! eal j) (Lsyl anr an4l)))))))
+				`(exp
+					(exp
 						(exp
-							(exp
-								(iand (!! iald i (!! sem_eexd p2 (!! sem_eexd b2 (!! sem_eexd g2 (!! sem_eexd w2 (!! sem_eexd q2 (!! sem_eexd k (!! sem_eexd t (!! sem_eexd h (impd (exp (eord ,caseG ,caseS)))))))))))) (!! iald p2 (!! iald b2 (!! iald g2 (!! iald w2 (!! iald q2 (!! iald j (!! iald v (exp (exp (exp (exp ,part2))))))))))))))))))
+							(iand (!! iald i (!! sem_eexd p2 (!! sem_eexd b2 (!! sem_eexd g2 (!! sem_eexd w2 (!! sem_eexd q2 (!! sem_eexd k (!! sem_eexd t (!! sem_eexd h (impd (exp (eord ,caseG ,caseS)))))))))))) (!! iald p2 (!! iald b2 (!! iald g2 (!! iald w2 (!! iald q2 (!! iald j (!! iald v (exp (exp (exp (exp ,part2)))))))))))))))))
 		# Codes that are not an applied `get`, `set` or jump
 		(def F rg_gi ((N F Q class) (w set) (dummy h i t set)) wff
 			#"A. t A. i A. h (F = ir_fGet t -> Q = ir_l3 i h w -> word_below N i)")
@@ -94,11 +90,10 @@
 			#"A. t A. i A. h A. v (F = ir_eSet t -> Q = ir_pair v (ir_l3 i h w) -> word_below N i)")
 		(theorem F rg_giEq ((N F F2 Q Q2 class) (w set))
 			#"F = F2 -> Q = Q2 -> (rg_gi N F Q w <-> rg_gi N F2 Q2 w)"
-			(fresh '(exp @ aleqd @ aleqd @ aleqd @ imeqd (Lsyl ir_eqeq1 anl) @ imeq1d (Lsyl ir_eqeq1 anr))))
+			'(exp @ !! aleqd aux1 @ !! aleqd aux2 @ !! aleqd aux3 @ imeqd (Lsyl ir_eqeq1 anl) @ imeq1d (Lsyl ir_eqeq1 anr)))
 		(theorem F rg_siEq ((N F F2 Q Q2 class) (w set))
 			#"F = F2 -> Q = Q2 -> (rg_si N F Q w <-> rg_si N F2 Q2 w)"
-			(fresh
-				'(exp @ aleqd @ aleqd @ aleqd @ aleqd @ imeqd (Lsyl ir_eqeq1 anl) @ imeq1d (Lsyl ir_eqeq1 anr))))
+			'(exp @ !! aleqd aux1 @ !! aleqd aux2 @ !! aleqd aux3 @ !! aleqd aux4 @ imeqd (Lsyl ir_eqeq1 anl) @ imeq1d (Lsyl ir_eqeq1 anr)))
 		(define (rgInj sa sb sc sd e)
 			(list 'Lmpd e (list 'Lmpd sd (list 'Lmpd sc (list 'Lmpd sb (list 'Lsyl 'ir_pairInjC sa))))))
 		(define (rgNe th sa sb sc sd ne)
@@ -116,18 +111,17 @@
 		(define rgInj3 rgApp)
 		(theorem F rg_okNz ((N B H K class) (p b g w q s set))
 			#"ir_isSet H -> ir_isSet K -> ~ H = cz -> ir_state p b g w q s -> b = ir_pair H K -> rg_ok N B s"
-			(fresh
-				(begin
-					(define (neg X)
-						(list 'mtd (rgNe 'ir_pairNe1 'an4l 'an3lr rgCz (list 'La1i X) 'anllr)
-							'(exp (sylc ir_eqtr3 (Lsyl anr anl) anr))))
-					(define sG (pS 'ir_czIsSet (pS (pS (nS 7) 'ir_setIsSet) 'ir_setIsSet)))
-					(define sS (pS (nS 1) (pS (pS (nS 1) 'ir_setIsSet) 'ir_setIsSet)))
-					(define sJ (pS (nS 2) 'ir_setIsSet))
+			(begin
+				(define (neg X)
+					(list 'mtd (rgNe 'ir_pairNe1 'an4l 'an3lr rgCz (list 'La1i X) 'anllr)
+						'(exp (sylc ir_eqtr3 (Lsyl anr anl) anr))))
+				(define sG (pS 'ir_czIsSet (pS (pS (nS 7) 'ir_setIsSet) 'ir_setIsSet)))
+				(define sS (pS (nS 1) (pS (pS (nS 1) 'ir_setIsSet) 'ir_setIsSet)))
+				(define sJ (pS (nS 2) 'ir_setIsSet))
+				(list 'exp
 					(list 'exp
 						(list 'exp
-							(list 'exp
-								(list 'exp (list 'Lmpd (list '!! 'iald 'j (list '!! 'iald 'v (list 'Lsyl 'absurd (neg sJ)))) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h (list '!! 'iald 'u (list 'Lsyl 'absurd (neg sS))))))) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h (list 'Lsyl 'absurd (neg sG)))))) '(Lsyl rg_okI anlr)))))))))))
+							(list 'exp (list 'Lmpd (list '!! 'iald 'j (list '!! 'iald 'v (list 'Lsyl 'absurd (neg sJ)))) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h (list '!! 'iald 'u (list 'Lsyl 'absurd (neg sS))))))) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h (list 'Lsyl 'absurd (neg sG)))))) '(Lsyl rg_okI anlr))))))))))
 		# Applied continuations: injective and pairwise distinct
 		(theorem F rg_kopInj ((F K T J class))
 			#"ir_isSet F -> ir_isSet K -> ir_isSet T -> ir_isSet J -> ir_pair cz (ir_kOp F K) = ir_pair cz (ir_kOp T J) -> F = T"
@@ -187,43 +181,37 @@
 		(theorem F rg_okKop ((N B F K class) (p b g w q s set))
 			#"ir_isSet F -> ir_isSet K -> ir_state p b g w q s -> b = ir_pair cz (ir_kOp F K) -> rg_gi N F q w -> rg_ok N B s"
 			(mm1-proof
-				(tac-bind
-					(let ((eq '(sylc ir_eqtr3 (Lsyl anlr anl) anr)))
-						(tac-bind
-							(mm1-call rgInj4 'rg_kopInj '(Lsyl an4l anl) '(Lsyl an3lr anl)
-								(list 'La1i (pS (nS 7) 'ir_setIsSet)) '(La1i ir_setIsSet) eq)
-							(lambda (feq)
-								(let ((cG (list 'exp (list 'Lmpd feq '(Lsyl (!! eal h) (Lsyl (!! eal i) (Lsyl (!! eal t) (Lsyl anr anl)))))))) (tac-bind (tac-bind (tac-bind (mm1-call rgInj4 'rg_neOE 'an4l 'an3lr (list 'La1i (pS (nS 1) 'ir_setIsSet)) '(La1i ir_setIsSet)) (lambda (%v1) (tac-return (list 'mtd %v1 '(exp (sylc ir_eqtr3 (Lsyl anlr anl) anr)))))) (lambda (%v2) (tac-return (list 'Lsyl 'absurd %v2)))) (lambda (cS) (tac-bind (tac-bind (tac-bind (mm1-call rgInj3 'rg_neOJ 'an4l 'an3lr '(La1i ir_setIsSet)) (lambda (%v3) (tac-return (list 'mtd %v3 '(exp (sylc ir_eqtr3 (Lsyl anlr anl) anr)))))) (lambda (%v4) (tac-return (list 'Lsyl 'absurd %v4)))) (lambda (cJ) (tac-return (list 'exp (list 'exp (list 'exp (list 'exp (list 'Lmpd (list '!! 'iald 'j (list '!! 'iald 'v cJ)) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h (list '!! 'iald 'u cS))))) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h cG)))) '(Lsyl rg_okI anllr)))))))))))))))))
-					(lambda (%v5) (fresh %v5)))))
+				(let ((eq '(sylc ir_eqtr3 (Lsyl anlr anl) anr)))
+					(tac-bind
+						(mm1-call rgInj4 'rg_kopInj '(Lsyl an4l anl) '(Lsyl an3lr anl)
+							(list 'La1i (pS (nS 7) 'ir_setIsSet)) '(La1i ir_setIsSet) eq)
+						(lambda (feq)
+							(let ((cG (list 'exp (list 'Lmpd feq '(Lsyl (!! eal h) (Lsyl (!! eal i) (Lsyl (!! eal t) (Lsyl anr anl)))))))) (tac-bind (tac-bind (tac-bind (mm1-call rgInj4 'rg_neOE 'an4l 'an3lr (list 'La1i (pS (nS 1) 'ir_setIsSet)) '(La1i ir_setIsSet)) (lambda (%v1) (tac-return (list 'mtd %v1 '(exp (sylc ir_eqtr3 (Lsyl anlr anl) anr)))))) (lambda (%v2) (tac-return (list 'Lsyl 'absurd %v2)))) (lambda (cS) (tac-bind (tac-bind (tac-bind (mm1-call rgInj3 'rg_neOJ 'an4l 'an3lr '(La1i ir_setIsSet)) (lambda (%v3) (tac-return (list 'mtd %v3 '(exp (sylc ir_eqtr3 (Lsyl anlr anl) anr)))))) (lambda (%v4) (tac-return (list 'Lsyl 'absurd %v4)))) (lambda (cJ) (tac-return (list 'exp (list 'exp (list 'exp (list 'exp (list 'Lmpd (list '!! 'iald 'j (list '!! 'iald 'v cJ)) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h (list '!! 'iald 'u cS))))) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h cG)))) '(Lsyl rg_okI anllr)))))))))))))))))))
 		(theorem F rg_okKeff ((N B F K class) (p b g w q s set))
 			#"ir_isSet F -> ir_isSet K -> ir_state p b g w q s -> b = ir_pair cz (ir_kEff F K) -> rg_si N F q w -> rg_ok N B s"
 			(mm1-proof
-				(tac-bind
-					(let ((eq '(sylc ir_eqtr3 (Lsyl anlr anl) anr)))
-						(tac-bind
-							(mm1-call rgInj4 'rg_keffInj '(Lsyl an4l anl) '(Lsyl an3lr anl)
-								(list 'La1i (pS (nS 1) 'ir_setIsSet)) '(La1i ir_setIsSet) eq)
-							(lambda (feq)
-								(let ((cS (list 'exp (list 'Lmpd feq '(Lsyl (!! eal u) (Lsyl (!! eal h) (Lsyl (!! eal i) (Lsyl (!! eal t) (Lsyl anr anl))))))))) (tac-bind (tac-bind (tac-bind (mm1-call rgInj4 'rg_neOE (list 'La1i (pS (nS 7) 'ir_setIsSet)) '(La1i ir_setIsSet) 'an4l 'an3lr) (lambda (%v6) (tac-return (list 'mtd %v6 '(exp (sylc ir_eqtr3 anr (Lsyl anlr anl))))))) (lambda (%v7) (tac-return (list 'Lsyl 'absurd %v7)))) (lambda (cG) (tac-bind (tac-bind (tac-bind (mm1-call rgInj3 'rg_neEJ 'an4l 'an3lr '(La1i ir_setIsSet)) (lambda (%v8) (tac-return (list 'mtd %v8 '(exp (sylc ir_eqtr3 (Lsyl anlr anl) anr)))))) (lambda (%v9) (tac-return (list 'Lsyl 'absurd %v9)))) (lambda (cJ) (tac-return (list 'exp (list 'exp (list 'exp (list 'exp (list 'Lmpd (list '!! 'iald 'j (list '!! 'iald 'v cJ)) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h (list '!! 'iald 'u cS))))) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h cG)))) '(Lsyl rg_okI anllr)))))))))))))))))
-					(lambda (%v10) (fresh %v10)))))
+				(let ((eq '(sylc ir_eqtr3 (Lsyl anlr anl) anr)))
+					(tac-bind
+						(mm1-call rgInj4 'rg_keffInj '(Lsyl an4l anl) '(Lsyl an3lr anl)
+							(list 'La1i (pS (nS 1) 'ir_setIsSet)) '(La1i ir_setIsSet) eq)
+						(lambda (feq)
+							(let ((cS (list 'exp (list 'Lmpd feq '(Lsyl (!! eal u) (Lsyl (!! eal h) (Lsyl (!! eal i) (Lsyl (!! eal t) (Lsyl anr anl))))))))) (tac-bind (tac-bind (tac-bind (mm1-call rgInj4 'rg_neOE (list 'La1i (pS (nS 7) 'ir_setIsSet)) '(La1i ir_setIsSet) 'an4l 'an3lr) (lambda (%v6) (tac-return (list 'mtd %v6 '(exp (sylc ir_eqtr3 anr (Lsyl anlr anl))))))) (lambda (%v7) (tac-return (list 'Lsyl 'absurd %v7)))) (lambda (cG) (tac-bind (tac-bind (tac-bind (mm1-call rgInj3 'rg_neEJ 'an4l 'an3lr '(La1i ir_setIsSet)) (lambda (%v8) (tac-return (list 'mtd %v8 '(exp (sylc ir_eqtr3 (Lsyl anlr anl) anr)))))) (lambda (%v9) (tac-return (list 'Lsyl 'absurd %v9)))) (lambda (cJ) (tac-return (list 'exp (list 'exp (list 'exp (list 'exp (list 'Lmpd (list '!! 'iald 'j (list '!! 'iald 'v cJ)) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h (list '!! 'iald 'u cS))))) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h cG)))) '(Lsyl rg_okI anllr)))))))))))))))))))
 		(theorem F rg_okKjmp ((N B I class) (p b g w q s set))
 			#"ir_isSet I -> ir_state p b g w q s -> b = ir_pair cz (ir_kJmp I) -> rg_wj B I g q -> rg_ok N B s"
 			(mm1-proof
-				(tac-bind
-					(let ((eq '(sylc ir_eqtr3 (Lsyl anlr anl) anr)))
+				(let ((eq '(sylc ir_eqtr3 (Lsyl anlr anl) anr)))
+					(let
+						((jeq (list 'Lsyl 'ir_eqcom (list 'Lmpd eq (list 'Lmpd '(La1i ir_setIsSet) '(Lsyl rg_kjmpInj (Lsyl an3l anl)))))))
 						(let
-							((jeq (list 'Lsyl 'ir_eqcom (list 'Lmpd eq (list 'Lmpd '(La1i ir_setIsSet) '(Lsyl rg_kjmpInj (Lsyl an3l anl)))))))
-							(let
-								((cJ (list 'exp (list 'Lmpd jeq '(Lsyl (!! eal v) (Lsyl (!! eal j) (Lsyl anr anl)))))))
-								(tac-bind (tac-bind (tac-bind (mm1-call rgInj3 'rg_neOJ (list 'La1i (pS (nS 7) 'ir_setIsSet)) '(La1i ir_setIsSet) 'an3l) (lambda (%v11) (tac-return (list 'mtd %v11 '(exp (sylc ir_eqtr3 anr (Lsyl anlr anl))))))) (lambda (%v12) (tac-return (list 'Lsyl 'absurd %v12)))) (lambda (cG) (tac-bind (tac-bind (tac-bind (mm1-call rgInj3 'rg_neEJ (list 'La1i (pS (nS 1) 'ir_setIsSet)) '(La1i ir_setIsSet) 'an3l) (lambda (%v13) (tac-return (list 'mtd %v13 '(exp (sylc ir_eqtr3 anr (Lsyl anlr anl))))))) (lambda (%v14) (tac-return (list 'Lsyl 'absurd %v14)))) (lambda (cS) (tac-return (list 'exp (list 'exp (list 'exp (list 'Lmpd (list '!! 'iald 'j (list '!! 'iald 'v cJ)) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h (list '!! 'iald 'u cS))))) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h cG)))) '(Lsyl rg_okI anllr)))))))))))))))
-					(lambda (%v15) (fresh %v15)))))
+							((cJ (list 'exp (list 'Lmpd jeq '(Lsyl (!! eal v) (Lsyl (!! eal j) (Lsyl anr anl)))))))
+							(tac-bind (tac-bind (tac-bind (mm1-call rgInj3 'rg_neOJ (list 'La1i (pS (nS 7) 'ir_setIsSet)) '(La1i ir_setIsSet) 'an3l) (lambda (%v11) (tac-return (list 'mtd %v11 '(exp (sylc ir_eqtr3 anr (Lsyl anlr anl))))))) (lambda (%v12) (tac-return (list 'Lsyl 'absurd %v12)))) (lambda (cG) (tac-bind (tac-bind (tac-bind (mm1-call rgInj3 'rg_neEJ (list 'La1i (pS (nS 1) 'ir_setIsSet)) '(La1i ir_setIsSet) 'an3l) (lambda (%v13) (tac-return (list 'mtd %v13 '(exp (sylc ir_eqtr3 anr (Lsyl anlr anl))))))) (lambda (%v14) (tac-return (list 'Lsyl 'absurd %v14)))) (lambda (cS) (tac-return (list 'exp (list 'exp (list 'exp (list 'Lmpd (list '!! 'iald 'j (list '!! 'iald 'v cJ)) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h (list '!! 'iald 'u cS))))) (list 'Lmpd (list '!! 'iald 't (list '!! 'iald 'k (list '!! 'iald 'i (list '!! 'iald 'h cG)))) '(Lsyl rg_okI anllr)))))))))))))))))
 		# Code phase states are not in the argument phase, so they are `rg_ok`
 		(theorem F rg_phZ ((p b g w q s p2 b2 g2 w2 q2 set))
 			#"ir_state p b g w q s -> zEmpty p -> ir_state p2 b2 g2 w2 q2 s -> ~ yT1 p2"
 			'(exp @ exp @ Lsyl (Lcon2 sem_t1Ne) @ mpbid
 				(Lsyl emptyCong @ Lsyl an4l @ sylc ir_stateInj anll anr) anlr))
 		(theorem F rg_okZ ((N B class) (p b g w q s set)) #"ir_state p b g w q s -> zEmpty p -> rg_ok N B s"
-			(fresh
+			(with-dummies (aux1)
 				'(exp @ iand
 					(!! iald i @ !! sem_eexd p2 @ !! sem_eexd b2 @ !! sem_eexd g2 @ !! sem_eexd w2 @ !!
 						sem_eexd q2 @ !! sem_eexd k @ !! sem_eexd t @ !! sem_eexd h @ exp @ sylc absurd
@@ -256,21 +244,21 @@
 				(h
 					#"G /\ zEmpty n /\ zOp w n m -> yT1 y -> c = ir_pair A (ir_kOp F K) -> ir_state y c g w m d -> rg_all V P N B d"))
 			#"G -> zEmpty p -> b = ir_op F A K -> ir_state p b g w q s -> rg_all V P N B s"
-			(fresh (rgCodePf 'den_opEq 'den_kOpEq 'ir_stepOp)))
+			(with-dummies (aux1 aux2 aux3) (rgCodePf 'den_opEq 'den_kOpEq 'ir_stepOp)))
 		(theorem F rg_rEff
 			((bound y c m n d set) (V P N B F A K class) (G wff) (p b g w q s set) (hF #"ir_isSet F")
 				(hA #"ir_isSet A") (hK #"ir_isSet K")
 				(h
 					#"G /\ zEmpty n /\ zOp w n m -> yT1 y -> c = ir_pair A (ir_kEff F K) -> ir_state y c g w m d -> rg_all V P N B d"))
 			#"G -> zEmpty p -> b = ir_eff F A K -> ir_state p b g w q s -> rg_all V P N B s"
-			(fresh (rgCodePf 'fer_effEq 'fer_kEffEq 'ir_stepEff)))
+			(with-dummies (aux1 aux2 aux3) (rgCodePf 'fer_effEq 'fer_kEffEq 'ir_stepEff)))
 		(theorem F rg_rJmp
 			((bound y c m n d set) (V P N B I A class) (G wff) (p b g w q s set) (hI #"ir_isSet I")
 				(hA #"ir_isSet A")
 				(h
 					#"G /\ zEmpty n /\ zOp w n m -> yT1 y -> c = ir_pair A (ir_kJmp I) -> ir_state y c g w m d -> rg_all V P N B d"))
 			#"G -> zEmpty p -> b = ir_jmp I A -> ir_state p b g w q s -> rg_all V P N B s"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(begin (define XH '(Lsyl anl anl)) (define Xi '(Lsyl anr anl)) (define Xa 'anr)
 					(define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH)) (define Hb (pth 'anlr XH))
 					(define Hs (pth 'anr XH)) (define bop (list 'sylc 'den_eqR Hb (mp2 'den_jmpEq Xi Xa)))
@@ -289,7 +277,7 @@
 				(hA #"ir_isSet A") (hK #"ir_isSet K") (hl #"G -> i = I -> (ir_look g i x <-> x =s v)")
 				(h #"G /\ zOp v q m -> yT1 p -> c = ir_pair A K -> ir_state p c g w m d -> rg_all V P N B d"))
 			#"G -> yT1 p -> b = ir_pair (ir_pair I A) K -> ir_state p b g w q s -> rg_all V P N B s"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(begin (define XH '(Lsyl anl anll)) (define Xi '(Lsyl anr anll)) (define Xa 'anlr)
 					(define Xk 'anr) (define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH))
 					(define Hb (pth 'anlr XH)) (define Hs (pth 'anr XH))
@@ -316,28 +304,27 @@
 				(hn
 					#"(G /\ R) /\ zOp x g h -> zEmpty z -> bb = K -> ir_state z bb h w n d -> rg_all V P N B d"))
 			#"G -> yT1 p -> b = ir_pair cz (ir_kOp F K) -> ir_state p b g w q s -> rg_all V P N B s"
-			(fresh
-				(begin (define XH '(Lsyl anl anl)) (define Xf '(Lsyl anr anl)) (define Xk 'anr)
-					(define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH)) (define Hb (pth 'anlr XH))
-					(define Hs (pth 'anr XH)) (define bop (list 'sylc 'den_eqR Hb (mp2 'den_kopEq Xf Xk)))
-					(define ok (rgApp 'rg_okKop '(La1i hF) '(La1i hK) Hs Hb (list 'Lsyl 'hi HG)))
-					(define PX '(Lsyl anl anll))
-					(define body
-						(rgApp 'hn
-							(list 'iand
-								(list 'iand (pth HG PX) (rgApp 'hr (pth HG PX) (pth Xf PX) '(Lsyl anl (Lsyl anr anl)) '(Lsyl anr (Lsyl anr anl))))
-								'(Lsyl anllr anr)) '(Lsyl an3l anr) (pth Xk PX) '(Lsyl anr anr)))
-					`(exp
+			(begin (define XH '(Lsyl anl anl)) (define Xf '(Lsyl anr anl)) (define Xk 'anr)
+				(define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH)) (define Hb (pth 'anlr XH))
+				(define Hs (pth 'anr XH)) (define bop (list 'sylc 'den_eqR Hb (mp2 'den_kopEq Xf Xk)))
+				(define ok (rgApp 'rg_okKop '(La1i hF) '(La1i hK) Hs Hb (list 'Lsyl 'hi HG)))
+				(define PX '(Lsyl anl anll))
+				(define body
+					(rgApp 'hn
+						(list 'iand
+							(list 'iand (pth HG PX) (rgApp 'hr (pth HG PX) (pth Xf PX) '(Lsyl anl (Lsyl anr anl)) '(Lsyl anr (Lsyl anr anl))))
+							'(Lsyl anllr anr)) '(Lsyl an3l anr) (pth Xk PX) '(Lsyl anr anr)))
+				`(exp
+					(exp
 						(exp
-							(exp
-								(den_use hF (exp (den_use hK (exp (rg_by ,ok (exp (Lmpd (Lsyl anr (mpbid (Lsyl ,(mp3 'ir_stepKOp Hs Hp bop) anl) anr)) (!! sem_eexd x (impd (exp (!! sem_eexd z (!! sem_eexd h (!! sem_eexd n (exp ,body))))))))))))))))))))
+							(den_use hF (exp (den_use hK (exp (rg_by ,ok (exp (Lmpd (Lsyl anr (mpbid (Lsyl ,(mp3 'ir_stepKOp Hs Hp bop) anl) anr)) (!! sem_eexd x (impd (exp (!! sem_eexd z (!! sem_eexd h (!! sem_eexd n (exp ,body)))))))))))))))))))
 		# An effect applied: any updated world `u`
 		(theorem F rg_rKeff
 			((bound u z n d bb set) (V P N B F K class) (G wff) (p b g w q s set) (hF #"ir_isSet F")
 				(hK #"ir_isSet K") (hs #"G -> rg_si N F q w")
 				(hn #"G -> zEmpty z -> bb = K -> ir_state z bb g u n d -> rg_all V P N B d"))
 			#"G -> yT1 p -> b = ir_pair cz (ir_kEff F K) -> ir_state p b g w q s -> rg_all V P N B s"
-			(fresh
+			(with-dummies (aux1)
 				(begin (define XH '(Lsyl anl anl)) (define Xf '(Lsyl anr anl)) (define Xk 'anr)
 					(define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH)) (define Hb (pth 'anlr XH))
 					(define Hs (pth 'anr XH)) (define bop (list 'sylc 'den_eqR Hb (mp2 'fer_kEffEq2 Xf Xk)))
@@ -352,7 +339,7 @@
 		(theorem F rg_rKjmp
 			((V P N B I class) (G wff) (p b g w q s set) (hI #"ir_isSet I") (hw #"G -> rg_wj B I g q"))
 			#"G -> yT1 p -> b = ir_pair cz (ir_kJmp I) -> ir_state p b g w q s -> rg_all V P N B s"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(begin (define bop '(sylc den_eqR (Lsyl anlr anl) (Lsyl den_kJmpEq2 anr)))
 					`(exp
 						(exp
@@ -360,7 +347,7 @@
 								(rg_by ,(rgApp 'rg_okKjmp '(La1i hI) 'anr 'anlr '(Lsyl hw an3l)) (den_use hI (exp (Lsyl absurd ,(rgApp 'ir_stepKJmp '(Lsyl anr anl) '(Lsyl anllr anl) bop)))))))))))
 		(theorem F rg_rExit ((V P N B I class) (G wff) (p b g w q s set) (hI #"ir_isSet I"))
 			#"G -> zEmpty p -> b = ir_exit I -> ir_state p b g w q s -> rg_all V P N B s"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(begin (define bop '(sylc den_eqR (Lsyl anlr anl) (Lsyl den_exitEq anr)))
 					`(exp
 						(exp
@@ -375,103 +362,98 @@
 				(h2
 					#"G -> i = I -> ir_look g i v -> wNum V c1 cz v -> zEmpty p -> k2 = K2 -> ir_state p k2 g w q d -> rg_all V P N B d"))
 			#"G -> zEmpty p -> b = ir_br I K1 K2 -> ir_state p b g w q s -> rg_all V P N B s"
-			(fresh
-				(begin (define XH '(Lsyl anl anll)) (define Xi '(Lsyl anr anll)) (define X1 'anlr)
-					(define X2 'anr) (define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH))
-					(define Hb (pth 'anlr XH)) (define Hs (pth 'anr XH))
-					(define bop (list 'sylc 'den_eqR Hb (mp3 'den_brEq Xi X1 X2)))
-					(define PX '(Lsyl anll anl))
-					(define (arm hh Xk)
-						(list 'exp
-							(rgApp hh (pth HG PX) (pth Xi PX) '(Lsyl anl (Lsyl anr anl)) '(Lsyl anl anr)
-								(pth Hp PX) (pth Xk PX) '(Lsyl anr anr))))
-					`(exp
+			(begin (define XH '(Lsyl anl anll)) (define Xi '(Lsyl anr anll)) (define X1 'anlr)
+				(define X2 'anr) (define HG (pth 'anl 'anll XH)) (define Hp (pth 'anr 'anll XH))
+				(define Hb (pth 'anlr XH)) (define Hs (pth 'anr XH))
+				(define bop (list 'sylc 'den_eqR Hb (mp3 'den_brEq Xi X1 X2)))
+				(define PX '(Lsyl anll anl))
+				(define (arm hh Xk)
+					(list 'exp
+						(rgApp hh (pth HG PX) (pth Xi PX) '(Lsyl anl (Lsyl anr anl)) '(Lsyl anl anr)
+							(pth Hp PX) (pth Xk PX) '(Lsyl anr anr))))
+				`(exp
+					(exp
 						(exp
-							(exp
-								(den_use hI (exp (den_use hK1 (exp (den_use hK2 (exp (rg_by ,(mp2 'rg_okZ Hs Hp) (exp (Lmpd (mpbid (Lsyl ,(mp3 'ir_stepBr Hs Hp bop) anl) anr) (!! sem_eexd v (exp (Lmpd (Lsyl anr anr) (eord ,(arm 'h1 X1) ,(arm 'h2 X2))))))))))))))))))))
+							(den_use hI (exp (den_use hK1 (exp (den_use hK2 (exp (rg_by ,(mp2 'rg_okZ Hs Hp) (exp (Lmpd (mpbid (Lsyl ,(mp3 'ir_stepBr Hs Hp bop) anl) anr) (!! sem_eexd v (exp (Lmpd (Lsyl anr anr) (eord ,(arm 'h1 X1) ,(arm 'h2 X2)))))))))))))))))))
 		# The walker steps on state literals (`fer_c` code phase, `fer_a` argument phase), as the `fer_w*` run steps
 		(theorem F rgw_op
 			((bound t set) (V P N B F A K G class) (H wff) (w s set) (hF #"H -> ir_isSet F")
 				(hA #"H -> ir_isSet A") (hK #"H -> ir_isSet K")
 				(h #"H -> fer_a (ir_pair A (ir_kOp F K)) G (ir_l1 w) w t -> rg_all V P N B t"))
 			#"H -> fer_c (ir_op F A K) G w s -> rg_all V P N B s"
-			(fresh
-				'(exp @ !! ir_use f (Lsyl hF anl) @ !! ir_use a (Lsyl hA (Lsyl anl anl)) @ !! ir_use k
-					(Lsyl hK (Lsyl anl (Lsyl anl anl))) @ Lmpd (Lsyl anr an3l) @ Lcom12 @ !! eex p @ !! eex b
-					@ !! eex g @ !! eex q @ Lcom12 @ exp @ Lmpd (Lsyl an3l anr) @ Lmpd
-					(sylc den_eqR (Lsyl anlr anr)
-						(Lmpd (Lsyl anr anl) @ Lmpd (Lsyl anlr anl) @ Lsyl den_opEq (Lsyl anllr anl))) @ Lmpd
-					(Lsyl anllr anr) @ rg_rCode ir_setIsSet ir_setIsSet ir_setIsSet @ exp @ exp @ exp @ Lmpd
-					(Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
-						(iand
-							(iand (iand anr anllr)
-								(sylc ir_eqtr anlr @ Lsyl (Lmpd (Lsyl anr anl) @ Lmpd (Lsyl anlr anl) @ Lsyl den_kOpEq (Lsyl anllr anl)) (Lsyl anll an3l)))
-							(Lsyl (Lsyl anr anr) (Lsyl anll an3l)))
-						(sylc den_l1 (Lsyl anlr an3l) (Lsyl anr an3l))) @ Lsyl h
-					(Lsyl (Lsyl anl an4l) (Lsyl anll an3l)))))
+			'(exp @ !! ir_use f (Lsyl hF anl) @ !! ir_use a (Lsyl hA (Lsyl anl anl)) @ !! ir_use k
+				(Lsyl hK (Lsyl anl (Lsyl anl anl))) @ Lmpd (Lsyl anr an3l) @ Lcom12 @ !! eex p @ !! eex b
+				@ !! eex g @ !! eex q @ Lcom12 @ exp @ Lmpd (Lsyl an3l anr) @ Lmpd
+				(sylc den_eqR (Lsyl anlr anr)
+					(Lmpd (Lsyl anr anl) @ Lmpd (Lsyl anlr anl) @ Lsyl den_opEq (Lsyl anllr anl))) @ Lmpd
+				(Lsyl anllr anr) @ !! rg_rCode aux2 aux3 aux4 aux1 _ ir_setIsSet ir_setIsSet ir_setIsSet @ exp @ exp @ exp @ Lmpd
+				(Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
+					(iand
+						(iand (iand anr anllr)
+							(sylc ir_eqtr anlr @ Lsyl (Lmpd (Lsyl anr anl) @ Lmpd (Lsyl anlr anl) @ Lsyl den_kOpEq (Lsyl anllr anl)) (Lsyl anll an3l)))
+						(Lsyl (Lsyl anr anr) (Lsyl anll an3l)))
+					(sylc den_l1 (Lsyl anlr an3l) (Lsyl anr an3l))) @ Lsyl h
+				(Lsyl (Lsyl anl an4l) (Lsyl anll an3l))))
 		(theorem F rgw_eff
 			((bound t set) (V P N B F A K G class) (H wff) (w s set) (hF #"H -> ir_isSet F")
 				(hA #"H -> ir_isSet A") (hK #"H -> ir_isSet K")
 				(h #"H -> fer_a (ir_pair A (ir_kEff F K)) G (ir_l1 w) w t -> rg_all V P N B t"))
 			#"H -> fer_c (ir_eff F A K) G w s -> rg_all V P N B s"
-			(fresh
-				'(exp @ !! ir_use f (Lsyl hF anl) @ !! ir_use a (Lsyl hA (Lsyl anl anl)) @ !! ir_use k
-					(Lsyl hK (Lsyl anl (Lsyl anl anl))) @ Lmpd (Lsyl anr an3l) @ Lcom12 @ !! eex p @ !! eex b
-					@ !! eex g @ !! eex q @ Lcom12 @ exp @ Lmpd (Lsyl an3l anr) @ Lmpd
-					(sylc den_eqR (Lsyl anlr anr)
-						(Lmpd (Lsyl anr anl) @ Lmpd (Lsyl anlr anl) @ Lsyl fer_effEq (Lsyl anllr anl))) @ Lmpd
-					(Lsyl anllr anr) @ rg_rEff ir_setIsSet ir_setIsSet ir_setIsSet @ exp @ exp @ exp @ Lmpd
-					(Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
-						(iand
-							(iand (iand anr anllr)
-								(sylc ir_eqtr anlr @ Lsyl (Lmpd (Lsyl anr anl) @ Lmpd (Lsyl anlr anl) @ Lsyl fer_kEffEq (Lsyl anllr anl)) (Lsyl anll an3l)))
-							(Lsyl (Lsyl anr anr) (Lsyl anll an3l)))
-						(sylc den_l1 (Lsyl anlr an3l) (Lsyl anr an3l))) @ Lsyl h
-					(Lsyl (Lsyl anl an4l) (Lsyl anll an3l)))))
+			'(exp @ !! ir_use f (Lsyl hF anl) @ !! ir_use a (Lsyl hA (Lsyl anl anl)) @ !! ir_use k
+				(Lsyl hK (Lsyl anl (Lsyl anl anl))) @ Lmpd (Lsyl anr an3l) @ Lcom12 @ !! eex p @ !! eex b
+				@ !! eex g @ !! eex q @ Lcom12 @ exp @ Lmpd (Lsyl an3l anr) @ Lmpd
+				(sylc den_eqR (Lsyl anlr anr)
+					(Lmpd (Lsyl anr anl) @ Lmpd (Lsyl anlr anl) @ Lsyl fer_effEq (Lsyl anllr anl))) @ Lmpd
+				(Lsyl anllr anr) @ !! rg_rEff aux2 aux3 aux4 aux1 _ ir_setIsSet ir_setIsSet ir_setIsSet @ exp @ exp @ exp @ Lmpd
+				(Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
+					(iand
+						(iand (iand anr anllr)
+							(sylc ir_eqtr anlr @ Lsyl (Lmpd (Lsyl anr anl) @ Lmpd (Lsyl anlr anl) @ Lsyl fer_kEffEq (Lsyl anllr anl)) (Lsyl anll an3l)))
+						(Lsyl (Lsyl anr anr) (Lsyl anll an3l)))
+					(sylc den_l1 (Lsyl anlr an3l) (Lsyl anr an3l))) @ Lsyl h
+				(Lsyl (Lsyl anl an4l) (Lsyl anll an3l))))
 		(theorem F rgw_jmp
 			((bound t set) (V P N B I A G class) (H wff) (w s set) (hI #"H -> ir_isSet I")
 				(hA #"H -> ir_isSet A")
 				(h #"H -> fer_a (ir_pair A (ir_kJmp I)) G (ir_l1 w) w t -> rg_all V P N B t"))
 			#"H -> fer_c (ir_jmp I A) G w s -> rg_all V P N B s"
-			(fresh
-				'(exp @ !! ir_use i (Lsyl hI anl) @ !! ir_use a (Lsyl hA (Lsyl anl anl)) @ Lmpd
-					(Lsyl anr anll) @ Lcom12 @ !! eex p @ !! eex b @ !! eex g @ !! eex q @ Lcom12 @ exp @ Lmpd
-					(Lsyl an3l anr) @ Lmpd
-					(sylc den_eqR (Lsyl anlr anr) (Lmpd (Lsyl anr anl) @ Lsyl den_jmpEq (Lsyl anlr anl))) @
-					Lmpd (Lsyl anllr anr) @ rg_rJmp ir_setIsSet ir_setIsSet @ exp @ exp @ exp @ Lmpd
-					(Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
-						(iand
-							(iand (iand anr anllr)
-								(sylc ir_eqtr anlr @ Lsyl (Lmpd (Lsyl anr anl) @ Lsyl den_kJmpEq (Lsyl anlr anl)) (Lsyl anll an3l)))
-							(Lsyl (Lsyl anr anr) (Lsyl anll an3l)))
-						(sylc den_l1 (Lsyl anlr an3l) (Lsyl anr an3l))) @ Lsyl h
-					(Lsyl (Lsyl anl an3l) (Lsyl anll an3l)))))
+			'(exp @ !! ir_use i (Lsyl hI anl) @ !! ir_use a (Lsyl hA (Lsyl anl anl)) @ Lmpd
+				(Lsyl anr anll) @ Lcom12 @ !! eex p @ !! eex b @ !! eex g @ !! eex q @ Lcom12 @ exp @ Lmpd
+				(Lsyl an3l anr) @ Lmpd
+				(sylc den_eqR (Lsyl anlr anr) (Lmpd (Lsyl anr anl) @ Lsyl den_jmpEq (Lsyl anlr anl))) @
+				Lmpd (Lsyl anllr anr) @ !! rg_rJmp aux2 aux3 aux4 aux1 _ ir_setIsSet ir_setIsSet @ exp @ exp @ exp @ Lmpd
+				(Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
+					(iand
+						(iand (iand anr anllr)
+							(sylc ir_eqtr anlr @ Lsyl (Lmpd (Lsyl anr anl) @ Lsyl den_kJmpEq (Lsyl anlr anl)) (Lsyl anll an3l)))
+						(Lsyl (Lsyl anr anr) (Lsyl anll an3l)))
+					(sylc den_l1 (Lsyl anlr an3l) (Lsyl anr an3l))) @ Lsyl h
+				(Lsyl (Lsyl anl an3l) (Lsyl anll an3l))))
 		(theorem F rgw_arg
 			((bound t set) (V P N B I A K G Q X class) (H wff) (w s set) (hI #"H -> ir_isSet I")
 				(hA #"H -> ir_isSet A") (hK #"H -> ir_isSet K") (hX #"H -> ir_isSet X")
 				(hl #"H -> sv_lk G I X")
 				(h #"H -> fer_a (ir_pair A K) G (ir_pair X Q) w t -> rg_all V P N B t"))
 			#"H -> fer_a (ir_pair (ir_pair I A) K) G Q w s -> rg_all V P N B s"
-			(fresh
-				'(exp @ !! ir_use i (Lsyl hI anl) @ !! ir_use a (Lsyl hA (Lsyl anl anl)) @ !! ir_use k
-					(Lsyl hK (Lsyl anl (Lsyl anl anl))) @ !! ir_use v (Lsyl hX (Lsyl anl an3l)) @ Lmpd
-					(Lsyl anr an4l) @ Lcom12 @ !! eex p @ !! eex b @ !! eex g @ !! eex q @ Lcom12 @ exp @ Lmpd
-					(Lsyl an4l anr) @ Lmpd
-					(sylc den_eqR (Lsyl anllr anr)
-						(Lmpd (Lsyl anlr anl) @ Lmpd (Lsyl anllr anl) @ Lsyl den_argEq (Lsyl an3lr anl))) @
-					Lmpd (Lsyl an3lr anr) @ rg_rArg ir_setIsSet ir_setIsSet ir_setIsSet
-					(exp @ Lmpd (sylc ir_eqtr anr (Lsyl an3lr (Lsyl anl anl))) @ Lmpd
-						(Lsyl anr (Lsyl anl anl)) @ Lmpd (Lsyl anlr (Lsyl anr anl)) @ Lsyl fer_lkUse
-						(Lsyl hl (Lsyl anl (Lsyl an4l anll)))) @ exp @ exp @ exp @ Lmpd
-					(Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
-						(iand
-							(iand (iand anr anllr)
-								(sylc ir_eqtr anlr @ Lsyl (sylc ir_pairEq anllr anlr) (Lsyl anl (Lsyl anl an3l))))
-							(Lsyl (Lsyl anlr anr) (Lsyl anl an3l)))
-						(sylc ir_eqtr (Lsyl (bi1i ir_pairOp) (Lsyl anr an3l))
-							(sylc ir_pairEq (Lsyl (Lsyl anr anl) (Lsyl anl an3l))
-								(Lsyl (Lsyl anr anr) (Lsyl anl an3l))))) @ Lsyl h
-					(Lsyl anl @ Lsyl an5l @ Lsyl anl an3l))))
+			'(exp @ !! ir_use i (Lsyl hI anl) @ !! ir_use a (Lsyl hA (Lsyl anl anl)) @ !! ir_use k
+				(Lsyl hK (Lsyl anl (Lsyl anl anl))) @ !! ir_use v (Lsyl hX (Lsyl anl an3l)) @ Lmpd
+				(Lsyl anr an4l) @ Lcom12 @ !! eex p @ !! eex b @ !! eex g @ !! eex q @ Lcom12 @ exp @ Lmpd
+				(Lsyl an4l anr) @ Lmpd
+				(sylc den_eqR (Lsyl anllr anr)
+					(Lmpd (Lsyl anlr anl) @ Lmpd (Lsyl anllr anl) @ Lsyl den_argEq (Lsyl an3lr anl))) @
+				Lmpd (Lsyl an3lr anr) @ !! rg_rArg aux2 aux3 aux4 _ aux1 ir_setIsSet ir_setIsSet ir_setIsSet
+				(exp @ Lmpd (sylc ir_eqtr anr (Lsyl an3lr (Lsyl anl anl))) @ Lmpd
+					(Lsyl anr (Lsyl anl anl)) @ Lmpd (Lsyl anlr (Lsyl anr anl)) @ Lsyl fer_lkUse
+					(Lsyl hl (Lsyl anl (Lsyl an4l anll)))) @ exp @ exp @ exp @ Lmpd
+				(Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
+					(iand
+						(iand (iand anr anllr)
+							(sylc ir_eqtr anlr @ Lsyl (sylc ir_pairEq anllr anlr) (Lsyl anl (Lsyl anl an3l))))
+						(Lsyl (Lsyl anlr anr) (Lsyl anl an3l)))
+					(sylc ir_eqtr (Lsyl (bi1i ir_pairOp) (Lsyl anr an3l))
+						(sylc ir_pairEq (Lsyl (Lsyl anr anl) (Lsyl anl an3l))
+							(Lsyl (Lsyl anr anr) (Lsyl anl an3l))))) @ Lsyl h
+				(Lsyl anl @ Lsyl an5l @ Lsyl anl an3l)))
 		# An argument phase state `fer_a` unpacked behind `f = F` and `k = K`: projections of `((((H /\ fa) /\ f) /\ k) /\ body)`
 		(define rgaH '(Lsyl an3l anl))
 		(define rgaF '(Lsyl anlr anl))
@@ -512,7 +494,7 @@
 							((hi (list 'mpbid (rgApp 'rg_giEq (list 'Lsyl 'ir_eqcom rgaF) (list 'Lsyl 'ir_eqcom rgaQ)) (list 'Lsyl 'hi rgaH))))
 							(let
 								((bop (list 'sylc 'den_eqR rgaB (list 'Lmpd rgaK (list 'Lsyl 'den_kopEq rgaF)))))
-								(fresh (rgaWrap (list 'Lmpd rgaSt (list 'Lmpd bop (list 'Lmpd rgaT1 (list '!! 'rg_rKop 'x 'z 'hh 'n 't 'f2 'bb 'ir_setIsSet 'ir_setIsSet hi hr hn))))))))))))
+								(refine (rgaWrap (list 'Lmpd rgaSt (list 'Lmpd bop (list 'Lmpd rgaT1 (list '!! 'rg_rKop 'x 'z 'hh 'n 't 'f2 'bb 'ir_setIsSet 'ir_setIsSet hi hr hn))))))))))))
 		(theorem F rgw_kopX
 			((bound t set) (V P N B F K G Q X class) (H wff) (w s set) (hF #"H -> ir_isSet F")
 				(hK #"H -> ir_isSet K") (hs #"H -> fer_op V P F Q X") (hi #"H -> rg_gi N F Q w")
@@ -547,7 +529,7 @@
 								(list 'mpbid (rgApp 'rg_siEq (list 'Lsyl 'ir_eqcom rgaF) (list 'Lsyl 'ir_eqcom rgaQ)) (list 'Lsyl 'hs rgaH))))
 						(let
 							((bop (list 'sylc 'den_eqR rgaB (list 'Lmpd rgaK (list 'Lsyl 'fer_kEffEq2 rgaF)))))
-							(fresh
+							(refine
 								(rgaWrap (list 'Lmpd rgaSt (list 'Lmpd bop (list 'Lmpd rgaT1 (list '!! 'rg_rKeff 'u 'z 'n 't 'bb 'ir_setIsSet 'ir_setIsSet hs2 hn)))))))))))
 		(theorem F rgw_kjmp
 			((V P N B I G Q X class) (H wff) (w s set) (hI #"H -> ir_isSet I") (hl #"H -> sv_lk G I X")
@@ -560,14 +542,13 @@
 							((sv (list 'Lsyl '(!! eal v) (list 'Lsyl '(!! eal j) (list 'Lsyl '(!! eal g) (list 'Lsyl 'hl (pth cH 'anll)))))))
 							(let
 								((vx (list 'mpbid (list 'Lmpd (list 'sylc 'ir_eqtr 'anlr (pth cI 'anll)) (list 'Lmpd (pth rgaG 'anll) sv)) 'anr)))
-								(let ((hw2 (list '!! 'iald 'j (list '!! 'iald 'v (list 'exp (list 'exp (list 'mpbird (list 'Lsyl 'rg_winEq (list 'sylc 'ir_pairEq vx (pth rgaQ 'anll))) (list 'Lsyl 'hw (pth cH 'anll))))))))) (fresh (list 'exp (list '!! 'ir_use 'i '(Lsyl hI anl) (list 'Lmpd '(Lsyl anr anl) (list 'Lcom12 (list '!! 'eex 'p (list '!! 'eex 'b (list '!! 'eex 'g (list '!! 'eex 'q (list 'Lcom12 (list 'exp (list 'Lmpd rgaSt (list 'Lmpd (list 'sylc 'den_eqR rgaB (list 'Lsyl 'den_kJmpEq2 cI)) (list 'Lmpd rgaT1 (list 'rg_rKjmp 'ir_setIsSet hw2))))))))))))))))))))))
+								(let ((hw2 (list '!! 'iald 'j (list '!! 'iald 'v (list 'exp (list 'exp (list 'mpbird (list 'Lsyl 'rg_winEq (list 'sylc 'ir_pairEq vx (pth rgaQ 'anll))) (list 'Lsyl 'hw (pth cH 'anll))))))))) (refine (list 'exp (list '!! 'ir_use 'i '(Lsyl hI anl) (list 'Lmpd '(Lsyl anr anl) (list 'Lcom12 (list '!! 'eex 'p (list '!! 'eex 'b (list '!! 'eex 'g (list '!! 'eex 'q (list 'Lcom12 (list 'exp (list 'Lmpd rgaSt (list 'Lmpd (list 'sylc 'den_eqR rgaB (list 'Lsyl 'den_kJmpEq2 cI)) (list 'Lmpd rgaT1 (list 'rg_rKjmp 'ir_setIsSet hw2))))))))))))))))))))))
 		(theorem F rgw_exit ((V P N B I G class) (H wff) (w s set) (hI #"H -> ir_isSet I"))
 			#"H -> fer_c (ir_exit I) G w s -> rg_all V P N B s"
-			(fresh
-				'(exp @ !! ir_use i (Lsyl hI anl) @ Lmpd (Lsyl anr anl) @ Lcom12 @ !! eex p @ !! eex b @ !!
-					eex g @ !! eex q @ Lcom12 @ exp @ Lmpd (Lsyl an3l anr) @ Lmpd
-					(sylc den_eqR (Lsyl anlr anr) (Lsyl den_exitEq (Lsyl anr anl))) @ Lmpd (Lsyl anllr anr) @
-					rg_rExit ir_setIsSet)))
+			'(exp @ !! ir_use i (Lsyl hI anl) @ Lmpd (Lsyl anr anl) @ Lcom12 @ !! eex p @ !! eex b @ !!
+				eex g @ !! eex q @ Lcom12 @ exp @ Lmpd (Lsyl an3l anr) @ Lmpd
+				(sylc den_eqR (Lsyl anlr anr) (Lsyl den_exitEq (Lsyl anr anl))) @ Lmpd (Lsyl anllr anr) @
+				rg_rExit ir_setIsSet))
 		# A branch state `fer_c` unpacked behind `i = I`, `k1 = K1`, `k2 = K2`; `(arm hh kx)` builds an arm from the
 		# walk `hh` of its code (`kx` projects `k = K`), `(armX ...)` an arm whose bit contradicts the looked-up value
 		(define rgbH '(Lsyl an4l anl))
@@ -600,7 +581,7 @@
 								(list 'exp (list 'sylc 'absurd (list 'Lsyl 'anr (list 'Lmpd vx bt)) '(Lsyl anr an3l)))))))))
 		(define (rgbPf a1 a2)
 			(mm1-lazy
-				(fresh
+				(refine
 					(list 'exp
 						(list '!! 'ir_use 'i '(Lsyl hI anl)
 							(list '!! 'ir_use 'k1 '(Lsyl hK1 (Lsyl anl anl))
@@ -630,41 +611,38 @@
 			((N T Y Q class) (w set) (H wff) (hT #"H -> ir_isSet T") (hY #"H -> ir_isSet Y")
 				(ne #"~ T = ir_n7"))
 			#"H -> rg_gi N (ir_pair T Y) Q w"
-			(fresh
-				(list '!! 'iald 't
-					(list '!! 'iald 'i
-						(list '!! 'iald 'h
-							(list 'exp
-								(list 'sylc 'absurd '(La1i ne) (list 'Lsyl 'anl (rgInj '(Lsyl hT anl) '(Lsyl hY anl) (list 'La1i (nS 7)) '(La1i ir_setIsSet) 'anr)))))))))
+			(list '!! 'iald 't
+				(list '!! 'iald 'i
+					(list '!! 'iald 'h
+						(list 'exp
+							(list 'sylc 'absurd '(La1i ne) (list 'Lsyl 'anl (rgInj '(Lsyl hT anl) '(Lsyl hY anl) (list 'La1i (nS 7)) '(La1i ir_setIsSet) 'anr))))))))
 		(theorem F rg_giGet
 			((N E I Hh class) (w set) (H wff) (hI #"H -> ir_isSet I") (hH #"H -> ir_isSet Hh")
 				(hb #"H -> pNat I /\ paLT I N"))
 			#"H -> rg_gi N (ir_fGet E) (ir_l3 I Hh w) w"
-			(fresh
-				(begin (define l1 '(La1i (ir_pairIsSet ir_setIsSet ir_czIsSet)))
-					(define ii
-						(list 'Lsyl 'anl
-							(rgInj '(Lsyl hI anll) (rgP '(Lsyl hH anll) l1) '(La1i ir_setIsSet)
-								(rgP '(La1i ir_setIsSet) l1) 'anr)))
-					(list '!! 'iald 't
-						(list '!! 'iald 'i
-							(list '!! 'iald 'h
-								(list 'exp (list 'exp (list 'mpbird (list 'Lsyl 'fer_belowEq (list 'Lsyl 'ir_eqcom ii)) '(Lsyl hb anll))))))))))
+			(begin (define l1 '(La1i (ir_pairIsSet ir_setIsSet ir_czIsSet)))
+				(define ii
+					(list 'Lsyl 'anl
+						(rgInj '(Lsyl hI anll) (rgP '(Lsyl hH anll) l1) '(La1i ir_setIsSet)
+							(rgP '(La1i ir_setIsSet) l1) 'anr)))
+				(list '!! 'iald 't
+					(list '!! 'iald 'i
+						(list '!! 'iald 'h
+							(list 'exp (list 'exp (list 'mpbird (list 'Lsyl 'fer_belowEq (list 'Lsyl 'ir_eqcom ii)) '(Lsyl hb anll)))))))))
 		(theorem F rg_siSet
 			((N E Vv I Hh class) (w set) (H wff) (hV #"H -> ir_isSet Vv") (hI #"H -> ir_isSet I")
 				(hH #"H -> ir_isSet Hh") (hb #"H -> pNat I /\ paLT I N"))
 			#"H -> rg_si N (ir_eSet E) (ir_pair Vv (ir_l3 I Hh w)) w"
-			(fresh
-				(begin (define l1 '(La1i (ir_pairIsSet ir_setIsSet ir_czIsSet)))
-					(define S '(La1i ir_setIsSet)) (define l3 (rgP '(Lsyl hI anll) (rgP '(Lsyl hH anll) l1)))
-					(define l3s (rgP S (rgP S l1)))
-					(define t1 (list 'Lsyl 'anr (rgInj '(Lsyl hV anll) l3 S l3s 'anr)))
-					(define ii
-						(list 'Lsyl 'anl (rgInj '(Lsyl hI anll) (rgP '(Lsyl hH anll) l1) S (rgP S l1) t1)))
-					(list '!! 'iald 't
-						(list '!! 'iald 'i
-							(list '!! 'iald 'h
-								(list '!! 'iald 'v (list 'exp (list 'exp (list 'mpbird (list 'Lsyl 'fer_belowEq (list 'Lsyl 'ir_eqcom ii)) '(Lsyl hb anll)))))))))))
+			(begin (define l1 '(La1i (ir_pairIsSet ir_setIsSet ir_czIsSet)))
+				(define S '(La1i ir_setIsSet)) (define l3 (rgP '(Lsyl hI anll) (rgP '(Lsyl hH anll) l1)))
+				(define l3s (rgP S (rgP S l1)))
+				(define t1 (list 'Lsyl 'anr (rgInj '(Lsyl hV anll) l3 S l3s 'anr)))
+				(define ii
+					(list 'Lsyl 'anl (rgInj '(Lsyl hI anll) (rgP '(Lsyl hH anll) l1) S (rgP S l1) t1)))
+				(list '!! 'iald 't
+					(list '!! 'iald 'i
+						(list '!! 'iald 'h
+							(list '!! 'iald 'v (list 'exp (list 'exp (list 'mpbird (list 'Lsyl 'fer_belowEq (list 'Lsyl 'ir_eqcom ii)) '(Lsyl hb anll))))))))))
 		# Peel `k` cells off both sides of the list equation `e`; `ls`/`rs` prove set-ness of the heads and tails, left
 		# (`(head tail)` pairs, outermost first) and right
 		(define (rgPeel e ls rs)
@@ -725,12 +703,11 @@
 				(h5 #"H -> ir_isSet A5") (h6 #"H -> ir_isSet A6") (h7 #"H -> ir_isSet A7")
 				(hle #"H -> ws_le (pAdd P1 N1) B") (hk #"H -> ~ A7 = fe_aRet"))
 			#"H -> rg_win B (ir_pair X (ir_pair P1 (ir_pair N1 (ir_pair A3 (ir_pair A4 (ir_pair A5 (ir_pair A6 (ir_pair A7 (ir_l1 w)))))))))"
-			(fresh
-				(begin (define ls (rgOurs (map (lambda (x) (list 'Lsyl x 'anl)) '(hX hP hN h3 h4 h5 h6 h7))))
-					(list 'iand
-						(list 'iand (rgIalds rgVZ (rgWinSide ls (rgPairs (rgSetL 9)) 1 2 7))
-							(rgIalds rgVC (rgAbsPeel ls (rgPairs (rgSetL 10)) 9 rgNeL)))
-						(rgIalds rgVR (rgAbsPeel ls rgSR 6 '(Lsyl ir_pairNeCz (Lsyl h6 anl))))))))
+			(begin (define ls (rgOurs (map (lambda (x) (list 'Lsyl x 'anl)) '(hX hP hN h3 h4 h5 h6 h7))))
+				(list 'iand
+					(list 'iand (rgIalds rgVZ (rgWinSide ls (rgPairs (rgSetL 9)) 1 2 7))
+						(rgIalds rgVC (rgAbsPeel ls (rgPairs (rgSetL 10)) 9 rgNeL)))
+					(rgIalds rgVR (rgAbsPeel ls rgSR 6 '(Lsyl ir_pairNeCz (Lsyl h6 anl)))))))
 		(theorem F rg_winCp
 			((B X S1 T1 N1 A4 A5 A6 A7 A8 class) (w set) (H wff) (hX #"H -> ir_isSet X")
 				(hS #"H -> ir_isSet S1") (hT #"H -> ir_isSet T1") (hN #"H -> ir_isSet N1")
@@ -738,13 +715,12 @@
 				(h7 #"H -> ir_isSet A7") (h8 #"H -> ir_isSet A8") (hle #"H -> ws_le (pAdd S1 N1) B")
 				(hk #"H -> ~ A8 = fe_aRet"))
 			#"H -> rg_win B (ir_pair X (ir_pair S1 (ir_pair T1 (ir_pair N1 (ir_pair A4 (ir_pair A5 (ir_pair A6 (ir_pair A7 (ir_pair A8 (ir_l1 w))))))))))"
-			(fresh
-				(begin
-					(define ls (rgOurs (map (lambda (x) (list 'Lsyl x 'anl)) '(hX hS hT hN h4 h5 h6 h7 h8))))
-					(list 'iand
-						(list 'iand (rgIalds rgVZ (rgAbsPeel ls (rgPairs (rgSetL 9)) 9 rgNeR))
-							(rgIalds rgVC (rgWinSide ls (rgPairs (rgSetL 10)) 1 3 8)))
-						(rgIalds rgVR (rgAbsPeel ls rgSR 6 '(Lsyl ir_pairNeCz (Lsyl h6 anl))))))))
+			(begin
+				(define ls (rgOurs (map (lambda (x) (list 'Lsyl x 'anl)) '(hX hS hT hN h4 h5 h6 h7 h8))))
+				(list 'iand
+					(list 'iand (rgIalds rgVZ (rgAbsPeel ls (rgPairs (rgSetL 9)) 9 rgNeR))
+						(rgIalds rgVC (rgWinSide ls (rgPairs (rgSetL 10)) 1 3 8)))
+					(rgIalds rgVR (rgAbsPeel ls rgSR 6 '(Lsyl ir_pairNeCz (Lsyl h6 anl)))))))
 		# Set-ness pairs of a 4-argument jump literal with target set-ness `hx`
 		(define (rgLs5 hx)
 			(begin (define l5 '(La1i (ir_pairIsSet ir_setIsSet ir_czIsSet)))
@@ -764,26 +740,23 @@
 				(hA2 #"H -> ir_isSet A2") (hA3 #"H -> ir_isSet A3") (hA4 #"H -> ir_isSet A4")
 				(hne #"H -> ~ X = fe_aRet"))
 			#"H -> rg_win B (ir_pair X (ir_pair A1 (ir_pair A2 (ir_pair A3 (ir_pair A4 (ir_l1 w))))))"
-			(fresh
-				(begin (define ls (rgLs5 '(Lsyl hX anl)))
-					(rgWin5 ls (list 'exp (list 'sylc 'absurd '(Lsyl hne anl) (rgHeadAt 'anr ls rgSR 0)))))))
+			(begin (define ls (rgLs5 '(Lsyl hX anl)))
+				(rgWin5 ls (list 'exp (list 'sylc 'absurd '(Lsyl hne anl) (rgHeadAt 'anr ls rgSR 0))))))
 		(theorem F rg_win5R
 			((B A1 A2 A3 A4 class) (w set) (H wff) (hA1 #"H -> ir_isSet A1") (hA2 #"H -> ir_isSet A2")
 				(hA3 #"H -> ir_isSet A3") (hA4 #"H -> ir_isSet A4") (hle #"H -> ws_le A1 B"))
 			#"H -> rg_win B (ir_pair fe_aRet (ir_pair A1 (ir_pair A2 (ir_pair A3 (ir_pair A4 (ir_l1 w))))))"
-			(fresh
-				(begin (define ls (rgLs5 rgSRet))
-					(rgWin5 ls
-						(list 'exp
-							(list 'mpbird
-								(list 'Lsyl 'rg_leCong (list 'Lsyl 'ir_eqcom (rgHeadAt 'anr ls rgSR 1)))
-								'(Lsyl hle anl)))))))
+			(begin (define ls (rgLs5 rgSRet))
+				(rgWin5 ls
+					(list 'exp
+						(list 'mpbird
+							(list 'Lsyl 'rg_leCong (list 'Lsyl 'ir_eqcom (rgHeadAt 'anr ls rgSR 1)))
+							'(Lsyl hle anl))))))
 		# The host entry configuration keeps the windows
 		(theorem F rg_winEntry ((B class) (sp w set)) #"rg_win B (fe_cfg fe_aEntry sp mz mz mz w)"
-			(fresh
-				'(ax_mp tru @ rg_win5 (La1i @ ir_pairIsSet ir_czIsSet ir_czIsSet) (La1i ir_setIsSet)
-					(La1i ir_czIsSet) (La1i ir_czIsSet) (La1i ir_czIsSet)
-					(La1i @ ir_pairNe2 ir_czIsSet ir_czIsSet ir_czIsSet ir_n3IsSet sem_n03))))
+			'(ax_mp tru @ rg_win5 (La1i @ ir_pairIsSet ir_czIsSet ir_czIsSet) (La1i ir_setIsSet)
+				(La1i ir_czIsSet) (La1i ir_czIsSet) (La1i ir_czIsSet)
+				(La1i @ ir_pairNe2 ir_czIsSet ir_czIsSet ir_czIsSet ir_n3IsSet sem_n03)))
 		# The walker. `(rg-by n tab ul)` proves `A0 -> .. -> A(n-1) -> fer_c T E w s -> rg_all V P N B s` for a template
 		# `T`. `tab` is the `fer-by` table of class variables. `ul` gives, in walk order (both arms of an unknown branch,
 		# first arm first): per applied operation `'a` (any result, not a `get`), `('x pf)` (exact result, `pf` a `fer_op`

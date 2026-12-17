@@ -2,7 +2,6 @@
 (define-library (R1.2.1 literals sample)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.2.1 bytes closure) F) R1.2.1/bytes/closure:)
 		(prefix (only (R1.2.1 literals helpers) F) R1.2.1/literals/helpers:))
 	(export F)
@@ -391,10 +390,9 @@
 		(theorem F pub lit_changed_not_old
 			((i b set) (pi #"i = mz") (pv #"b = (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))"))
 			#"~ bytes_at lit_changed i b"
-			(fresh
-				'(!! lit_readBad x y
-					(!! lit_badAll x y lit_changed_seq lit_nat72 (lit_left (lit_left (lit_left lit_hitOne)))
-						(lit_lessNe lit_nat72
-							(gLt lit_nat31
-								(Teqtr (Taddeq1 (Tsucb0 lit_nat36)) (Teqtr (Taddb11 lit_nat36 lit_nat15) (Tb0eq (Teqtr (Tsuceq (Teqtr (Taddb01 lit_nat18 lit_nat7) (Tb1eq (Teqtr (Taddb01 lit_nat9 lit_nat3) (Tb1eq (Teqtr (Taddb11 lit_nat4 lit_nat1) (Tb0eq (Teqtr (Tsuceq (Teqtr (Taddb01 lit_nat2 pZeroNat) (Tb1eq (Tadd0 lit_nat2)))) (Teqtr (Tsucb1 lit_nat2) (Tb0eq (Tsucb0 lit_nat1))))))))))) (Teqtr (Tsucb1 lit_nat25) (Tb0eq (Teqtr (Tsucb1 lit_nat12) (Tb0eq (Tsucb0 lit_nat6))))))))))))
-					pi pv)))))
+			'(!! lit_readBad x y
+				(!! lit_badAll x y lit_changed_seq lit_nat72 (lit_left (lit_left (lit_left lit_hitOne)))
+					(lit_lessNe lit_nat72
+						(gLt lit_nat31
+							(Teqtr (Taddeq1 (Tsucb0 lit_nat36)) (Teqtr (Taddb11 lit_nat36 lit_nat15) (Tb0eq (Teqtr (Tsuceq (Teqtr (Taddb01 lit_nat18 lit_nat7) (Tb1eq (Teqtr (Taddb01 lit_nat9 lit_nat3) (Tb1eq (Teqtr (Taddb11 lit_nat4 lit_nat1) (Tb0eq (Teqtr (Tsuceq (Teqtr (Taddb01 lit_nat2 pZeroNat) (Tb1eq (Tadd0 lit_nat2)))) (Teqtr (Tsucb1 lit_nat2) (Tb0eq (Tsucb0 lit_nat1))))))))))) (Teqtr (Tsucb1 lit_nat25) (Tb0eq (Teqtr (Tsucb1 lit_nat12) (Tb0eq (Tsucb0 lit_nat6))))))))))))
+				pi pv))))

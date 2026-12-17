@@ -2,7 +2,6 @@
 (define-library (R1.2.1 bytes)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.2.1 bytes boundary) F) R1.2.1/bytes/boundary:)
 		(prefix (only (R1.2.1 length length) F) R1.2.1/length/length:)
 		(prefix (only (R1.2.1 le example) F) R1.2.1/le/example:)

@@ -2,7 +2,6 @@
 (define-library (R3.2.1 stage R2.1.1 event)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello stage R2.4.1 sys event) F) R2.3.2-hello/stage/R2.4.1/sys/event:)
 		(prefix (only (R2.4.1 host host) F) R2.4.1/host/host:)
 		(prefix (only (R1.2.1 sets sets) F) R1.2.1/sets/sets:)
@@ -25,13 +24,11 @@
 		(theorem F x_setTransfer ((C D class) (bound s set)) #"D = C -> E. s s = C -> E. s s = D"
 			'(!! eximd s @ bi2d opsTag))
 		(theorem F x_respSetD ((B N Z D class) (bound s set)) #"sys_response B N Z D -> E. s s = D"
-			(fresh
-				'(Lmpd anr @ eord
-					(exp @ sylc (!! x_setTransfer s) anrr
-						(Lsyl (!! bytes_materialize s) (sylc x_countSlice (anwl anll) anrl)))
-					(La1i (Lsyl (Lcom12 (!! x_setTransfer s) (word_setOfNat pZeroNat)) anr)))))
+			'(Lmpd anr @ eord
+				(exp @ sylc (!! x_setTransfer s) anrr
+					(Lsyl (!! bytes_materialize s) (sylc x_countSlice (anwl anll) anrl)))
+				(La1i (Lsyl (Lcom12 (!! x_setTransfer s) (word_setOfNat pZeroNat)) anr))))
 		(theorem F pub x_responseEvent ((B N Z D class) (bound e set))
 			#"sys_response B N Z D -> E. e sys_writeEvent c1 B Z D e"
-			(fresh
-				'(!! sys_eventBuild e (La1i word_tag1Set) (Lsyl bytes_materialize anll)
-					(Lsyl (!! eximi r anr) x_respNat) x_respSetD)))))
+			'(!! sys_eventBuild e (La1i (!! word_tag1Set aux1)) (Lsyl (!! bytes_materialize aux2) anll)
+				(Lsyl (!! eximi r anr) x_respNat) (!! x_respSetD aux3)))))

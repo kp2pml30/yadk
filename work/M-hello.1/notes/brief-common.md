@@ -40,7 +40,7 @@ never a stub of your own module.
   quote_natIsSet`. Good examples: `R3.2.1/lower/*.mm1`, `R3.3.1/hello/lemmas.mm1`, `R2.5.1/quote/*.mm1`,
   `R2.1.1/loader/span.mm1`.
 - Idioms: `'(f a b)` applies `f`; `@` right-nests: `(f a @ g b)` = `(f a (g b))`; `(! thm args)` all arguments,
-  `(!! thm x y)` only bound set variables; `(fresh '(...))` names leftover dummies (use it when a proof introduces
+  `(!! thm x y)` only bound set variables; `(with-dummies (aux1 ...) '(...))` names leftover dummies (when a proof introduces
   bound variables). Deduction style `G -> goal` is the norm. Definitions unfold by conversion automatically.
 - mm0-rs gotchas (from R3.2.1/R2.5.1): the DV check rejects eliminating a variable that occurs even bound in the
   context; wrap existential conclusions in `local def`s or keep goals folded; `foldZero`/`foldSucc` take bound

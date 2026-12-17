@@ -40,7 +40,7 @@
 					(anwl z))))
 		(theorem F ws_dropTwoI ((X Y K N class) (hy #"ws_isSet Y"))
 			#"seq_of K N seq_univ -> seq_drop (seq_cons X (seq_cons Y K)) (ms (ms mz)) = K"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				'(opsSym @ ws_extR Lid (La1i bytes_cleanRel) @ !! iald i @ !! iald b @ seq_guardIff
 					(exp @ Lsyl anl @ Lsyl anl @ sylc seq_bound anl anr) (La1i @ Lsyl anl (bi1i seq_dropAt))
 					(exp @ !! opsUse m (La1i successorExists) @ !! opsUse n (La1i successorExists) @ bicomd @
@@ -58,7 +58,7 @@
 			'(ws_dropTwoI hy hk))
 		(theorem F ws_takeTwoI ((X Y K N class) (hx #"ws_isSet X") (hy #"ws_isSet Y"))
 			#"seq_of K N seq_univ -> seq_take (seq_cons X (seq_cons Y K)) (ms (ms mz)) = seq_cons X (seq_cons Y bytes_empty)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				'(opsSym @ ws_extR (La1i (ws_mPair2 hx hy)) (La1i bytes_cleanRel) @ !! iald i @ !! iald b @
 					seq_guardIff (exp @ Lsyl anl @ sylc seq_bound (La1i (ws_mPair2 hx hy)) anr)
 					(La1i @ Lsyl anl (bi1i seq_takeAt))
@@ -86,30 +86,29 @@
 					(mEqTr (TaddS1 (pSuccNat pZeroNat) (seq_nat hk)) (Tsuceq (Tadd11 (seq_nat hk)))))))
 		(theorem F ws_revTwoAt ((G wff) (X Y class) (i b set) (hx #"ws_isSet X") (hy #"ws_isSet Y"))
 			#"G -> (bytes_at (seq_rev (seq_cons X (seq_cons Y bytes_empty)) (ms (ms mz))) i b <-> bytes_at (seq_cons Y (seq_cons X bytes_empty)) i b)"
-			(fresh
-				'(seq_guardIff (La1i @ Lsyl anl (bi1i seq_revAt))
-					(exp @ Lsyl anl @ sylc seq_bound (La1i (ws_mPair2 hy hx)) anr) @ exp @ ws_below2 anr
-					(exp @ !! opsUse e (La1i emptySet) @ !! opsUse o (La1i successorExists) @ bitr4d
-						(bitrd
-							(Lmpd
-								(mEqTrd (Taddeqd (Tsuceqd anllr) (mEqTrd (Lsyl mSuccBridge anr) (Tsuceqd (Lsyl mZeroBridge anlr)))) (Dadd11 (La1i (pSuccNat pZeroNat))))
-								(sylc seq_revIndex (Lsyl anl (Lsyl anr an3l)) (sylc finiteStep (Lsyl lit_fin (mpbird (Lsyl bNatCong (Lsyl mZeroBridge anlr)) (La1i pZeroNat))) anr)))
-							@ bitrd
-							(Lmpd (Lsyl mSuccBridge anr)
-								(sylc ws_consTail (La1i (ws_consSeq (ws_univ hy) (! seq_emptySeq seq_univ))) (Lsyl lit_fin (mpbird (Lsyl bNatCong (Lsyl mZeroBridge anlr)) (La1i pZeroNat)))))
-							(sylc seq_consHead (La1i (! seq_emptySeq seq_univ)) (Lsyl mZeroBridge anlr)))
-						(sylc seq_consHead (La1i (ws_consSeq (ws_univ hx) (! seq_emptySeq seq_univ))) anllr))
-					(exp @ !! opsUse e (La1i emptySet) @ bitr4d
-						(bitrd
-							(Lmpd
-								(mEqTrd (Taddeqd (Tsuceqd anlr) (Lsyl mZeroBridge anr)) (Dadd02 (La1i (pSuccNat (pSuccNat pZeroNat)))))
-								(sylc seq_revIndex (Lsyl anl (Lsyl anr anll)) (Lsyl lit_fin (mpbird (Lsyl bNatCong (Lsyl mZeroBridge anr)) (La1i pZeroNat)))))
-							(sylc seq_consHead (La1i (ws_consSeq (ws_univ hy) (! seq_emptySeq seq_univ)))
-								(Lsyl mZeroBridge anr)))
-						(bitrd
-							(Lmpd (mEqTrd anlr (Tsuceqd (opsSym (Lsyl mZeroBridge anr))))
-								(sylc ws_consTail (La1i (ws_consSeq (ws_univ hx) (! seq_emptySeq seq_univ))) (Lsyl lit_fin (mpbird (Lsyl bNatCong (Lsyl mZeroBridge anr)) (La1i pZeroNat)))))
-							(sylc seq_consHead (La1i (! seq_emptySeq seq_univ)) (Lsyl mZeroBridge anr)))))))
+			'(seq_guardIff (La1i @ Lsyl anl (bi1i (!! seq_revAt aux1)))
+				(exp @ Lsyl anl @ sylc seq_bound (La1i (ws_mPair2 hy hx)) anr) @ exp @ ws_below2 anr
+				(exp @ !! opsUse e (La1i emptySet) @ !! opsUse o (La1i successorExists) @ bitr4d
+					(bitrd
+						(Lmpd
+							(mEqTrd (Taddeqd (Tsuceqd anllr) (mEqTrd (Lsyl mSuccBridge anr) (Tsuceqd (Lsyl mZeroBridge anlr)))) (Dadd11 (La1i (pSuccNat pZeroNat))))
+							(sylc seq_revIndex (Lsyl anl (Lsyl anr an3l)) (sylc finiteStep (Lsyl lit_fin (mpbird (Lsyl bNatCong (Lsyl mZeroBridge anlr)) (La1i pZeroNat))) anr)))
+						@ bitrd
+						(Lmpd (Lsyl mSuccBridge anr)
+							(sylc ws_consTail (La1i (ws_consSeq (ws_univ hy) (! seq_emptySeq seq_univ))) (Lsyl lit_fin (mpbird (Lsyl bNatCong (Lsyl mZeroBridge anlr)) (La1i pZeroNat)))))
+						(sylc seq_consHead (La1i (! seq_emptySeq seq_univ)) (Lsyl mZeroBridge anlr)))
+					(sylc seq_consHead (La1i (ws_consSeq (ws_univ hx) (! seq_emptySeq seq_univ))) anllr))
+				(exp @ !! opsUse e (La1i emptySet) @ bitr4d
+					(bitrd
+						(Lmpd
+							(mEqTrd (Taddeqd (Tsuceqd anlr) (Lsyl mZeroBridge anr)) (Dadd02 (La1i (pSuccNat (pSuccNat pZeroNat)))))
+							(sylc seq_revIndex (Lsyl anl (Lsyl anr anll)) (Lsyl lit_fin (mpbird (Lsyl bNatCong (Lsyl mZeroBridge anr)) (La1i pZeroNat)))))
+						(sylc seq_consHead (La1i (ws_consSeq (ws_univ hy) (! seq_emptySeq seq_univ)))
+							(Lsyl mZeroBridge anr)))
+					(bitrd
+						(Lmpd (mEqTrd anlr (Tsuceqd (opsSym (Lsyl mZeroBridge anr))))
+							(sylc ws_consTail (La1i (ws_consSeq (ws_univ hx) (! seq_emptySeq seq_univ))) (Lsyl lit_fin (mpbird (Lsyl bNatCong (Lsyl mZeroBridge anr)) (La1i pZeroNat)))))
+						(sylc seq_consHead (La1i (! seq_emptySeq seq_univ)) (Lsyl mZeroBridge anr))))))
 		# Reversal of a two-element list
 		(theorem F pub ws_revTwo ((X Y class) (hx #"ws_isSet X") (hy #"ws_isSet Y"))
 			#"ws_rev (seq_cons X (seq_cons Y bytes_empty)) = seq_cons Y (seq_cons X bytes_empty)"

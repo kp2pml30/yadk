@@ -165,42 +165,38 @@
 			#"P -> E. x R"
 			'(Lmpd s @ !! eximd x @ exp h))
 		(theorem F lwT_natSet ((A class)) #"pNat A -> quote_isSet A"
-			(fresh '(eximi anr)))
+			'(!! eximi aux1 anr))
 		(theorem F lwT_atEq
 			((P wff) (M V class) (i set) (bound b set) (h #"P -> (bytes_at M i b <-> b = V)")
 				(hs #"P -> quote_isSet V"))
 			#"P -> x_at M i = V"
-			(fresh
-				'(!! iald k @ syl5bb (!! x_atEdge b) @ bitrd (!! exeqd b @ aneq1d h)
-					(!! quote_onePtD b (Lsyl bankBit anr) hs))))
+			'(!! iald k @ syl5bb (!! x_atEdge b) @ bitrd (!! exeqd b @ aneq1d h)
+				(!! quote_onePtD b (Lsyl bankBit anr) hs)))
 		(theorem F lwT_gT ((G L X class) (i t set) (bound j q v f set))
 			#"bytes_at (lw_T G L X) i t <-> E. j E. q E. v E. f (i = lw_idx j q /\ lw_ins G L X j q t v f)"
-			(fresh
-				'(!! relationAt a b @ exp @ !! exeqd j @ !! exeqd q @ !! exeqd v @ !! exeqd f @ aneqd
-					(Lsyl bEqSet1 anl)
-					(lwT_insCong (La1i mEqId) (La1i mEqId) (Lsyl (bi2i mSetEq) anr) (La1i mEqId) (La1i mEqId)))))
+			'(!! relationAt a b @ exp @ !! exeqd j @ !! exeqd q @ !! exeqd v @ !! exeqd f @ aneqd
+				(Lsyl bEqSet1 anl)
+				(lwT_insCong (La1i mEqId) (La1i mEqId) (Lsyl (bi2i mSetEq) anr) (La1i mEqId) (La1i mEqId))))
 		(theorem F lwT_gV ((G L X class) (i v set) (bound j q t f set))
 			#"bytes_at (lw_V G L X) i v <-> E. j E. q E. t E. f (i = lw_idx j q /\ lw_ins G L X j q t v f)"
-			(fresh
-				'(!! relationAt a b @ exp @ !! exeqd j @ !! exeqd q @ !! exeqd t @ !! exeqd f @ aneqd
-					(Lsyl bEqSet1 anl)
-					(lwT_insCong (La1i mEqId) (La1i mEqId) (La1i mEqId) (Lsyl (bi2i mSetEq) anr) (La1i mEqId)))))
+			'(!! relationAt a b @ exp @ !! exeqd j @ !! exeqd q @ !! exeqd t @ !! exeqd f @ aneqd
+				(Lsyl bEqSet1 anl)
+				(lwT_insCong (La1i mEqId) (La1i mEqId) (La1i mEqId) (Lsyl (bi2i mSetEq) anr) (La1i mEqId))))
 		(theorem F lwT_gF ((G L X class) (i f set) (bound j q t v set))
 			#"bytes_at (lw_F G L X) i f <-> E. j E. q E. t E. v (i = lw_idx j q /\ lw_ins G L X j q t v f)"
-			(fresh
-				'(!! relationAt a b @ exp @ !! exeqd j @ !! exeqd q @ !! exeqd t @ !! exeqd v @ aneqd
-					(Lsyl bEqSet1 anl)
-					(lwT_insCong (La1i mEqId) (La1i mEqId) (La1i mEqId) (La1i mEqId) (Lsyl (bi2i mSetEq) anr)))))
+			'(!! relationAt a b @ exp @ !! exeqd j @ !! exeqd q @ !! exeqd t @ !! exeqd v @ aneqd
+				(Lsyl bEqSet1 anl)
+				(lwT_insCong (La1i mEqId) (La1i mEqId) (La1i mEqId) (La1i mEqId) (Lsyl (bi2i mSetEq) anr))))
 		(define (lwT_graph gr s2 s3 et ev ef pick)
 			(mm1-lazy
-				(fresh
+				(refine
 					`(ibid
 						(exp
 							(!! quote_use4 j q v f (Lsyl (bi1i ,gr) anr)
 								(Lsyl ,pick (Lmpd anrr (Lmpd anrl (sylc lwT_out (Lsyl anll anll) (Lsyl anlr anll)))))))
 						(exp
 							(Lsyl (bi2i ,gr)
-								(lwT_ex (Lsyl lwT_natSet (Lsyl anll (Lsyl lwT_insSeg (Lsyl anll anl)))) (lwT_ex (Lsyl lwT_natSet (Lsyl anlr (Lsyl lwT_insSeg (Lsyl anll anll)))) (lwT_ex ,s2 (lwT_ex ,s3 (lwT_in (Lsyl anll an5l) (Lsyl anlr an5l) an3lr anllr ,et ,ev ,ef)))))))))))
+								(!! lwT_ex aux1 (Lsyl lwT_natSet (Lsyl anll (Lsyl lwT_insSeg (Lsyl anll anl)))) (!! lwT_ex aux2 (Lsyl lwT_natSet (Lsyl anlr (Lsyl lwT_insSeg (Lsyl anll anll)))) (!! lwT_ex aux3 ,s2 (!! lwT_ex aux4 ,s3 (lwT_in (Lsyl anll an5l) (Lsyl anlr an5l) an3lr anllr ,et ,ev ,ef)))))))))))
 		(theorem F lwT_bT ((G L X J Q T V F class) (i b set))
 			#"(lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) -> (bytes_at (lw_T G L X) i b <-> b = T)"
 			(mm1-proof
@@ -218,18 +214,18 @@
 					'anrr)))
 		(theorem F lwT_xT ((G L X J Q T V F class) (i set))
 			#"(lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) -> x_at (lw_T G L X) i = T"
-			(fresh '(lwT_atEq lwT_bT (Lsyl anll anr))))
+			'(!! lwT_atEq aux1 lwT_bT (Lsyl anll anr)))
 		(theorem F lwT_xV ((G L X J Q T V F class) (i set))
 			#"(lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) -> x_at (lw_V G L X) i = V"
-			(fresh '(lwT_atEq lwT_bV (Lsyl anlr anr))))
+			'(!! lwT_atEq aux1 lwT_bV (Lsyl anlr anr)))
 		(theorem F lwT_xF ((G L X J Q T V F class) (i set))
 			#"(lw_ins G L X J Q T V F /\ i = lw_idx J Q) /\ ((quote_isSet T /\ quote_isSet V) /\ quote_isSet F) -> x_at (lw_F G L X) i = F"
-			(fresh '(lwT_atEq lwT_bF (Lsyl anr anr))))
+			'(!! lwT_atEq aux1 lwT_bF (Lsyl anr anr)))
 		(theorem F lw_tableAt ((G L X J Q T V F class))
 			#"lw_ins G L X J Q T V F -> pNat Q -> quote_isSet T -> quote_isSet V -> quote_isSet F -> (x_at (lw_T G L X) (lw_idx J Q) = T /\ x_at (lw_V G L X) (lw_idx J Q) = V) /\ x_at (lw_F G L X) (lw_idx J Q) = F"
 			(mm1-proof
 				(let* ((pb '(iand (iand (anwl an4l) anrr) (iand (iand (anwl anllr) (anwl anlr)) (anwl anr)))))
-					(fresh
+					(refine
 						`(exp
 							(exp
 								(exp (exp (!! opsUseNat i (sylc lw_idxNat (Lsyl anll (Lsyl lwT_insSeg an4l)) an3lr) (iand (iand (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xT ,pb)) (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xV ,pb))) (mEqTrd (Lsyl x_atCong (opsSym anrr)) (Lsyl lwT_xF ,pb))))))))))))
@@ -394,21 +390,19 @@
 		(theorem F lwT_leTr
 			((G wff) (A B C class) (na #"G -> pNat A") (l1 #"G -> word_le A B") (l2 #"G -> word_le B C"))
 			#"G -> word_le A C"
-			(fresh
-				'(!! opsUse d l1 @ !! opsUse e (anwl l2) @ word_leI
-					(sylc pAddNat (Lsyl indNatCv (anwl anrl)) (Lsyl indNatCv anrl)) @ mEqTrd
-					(opsSym @ Daddass (anwll na) (Lsyl indNatCv (anwl anrl)) (Lsyl indNatCv anrl)) @ mEqTrd
-					(Lsyl Taddeq1 (anwl anrr)) anrr)))
+			'(!! opsUse d l1 @ !! opsUse e (anwl l2) @ word_leI
+				(sylc pAddNat (Lsyl indNatCv (anwl anrl)) (Lsyl indNatCv anrl)) @ mEqTrd
+				(opsSym @ Daddass (anwll na) (Lsyl indNatCv (anwl anrl)) (Lsyl indNatCv anrl)) @ mEqTrd
+				(Lsyl Taddeq1 (anwl anrr)) anrr))
 		(theorem F lwT_leLt
 			((G wff) (A B M class) (na #"G -> pNat A") (le #"G -> word_le A B") (lt #"G -> paLT B M"))
 			#"G -> paLT A M"
-			(fresh
-				'(!! opsUse d le @ !! opsUse e (anwl lt) @ word_ltI
-					(sylc pAddNat (Lsyl indNatCv (anwl anrl)) (Lsyl indNatCv anrl)) @ mEqTrd
-					(opsSym @ Daddass (Lsyl pSuccNat (anwll na)) (Lsyl indNatCv (anwl anrl))
-						(Lsyl indNatCv anrl)) @ mEqTrd
-					(Lsyl Taddeq1 @ mEqTrd (DaddS1 (anwll na) (Lsyl indNatCv (anwl anrl)))
-						(Tsuceqd (anwl anrr))) anrr)))
+			'(!! opsUse d le @ !! opsUse e (anwl lt) @ word_ltI
+				(sylc pAddNat (Lsyl indNatCv (anwl anrl)) (Lsyl indNatCv anrl)) @ mEqTrd
+				(opsSym @ Daddass (Lsyl pSuccNat (anwll na)) (Lsyl indNatCv (anwl anrl))
+					(Lsyl indNatCv anrl)) @ mEqTrd
+				(Lsyl Taddeq1 @ mEqTrd (DaddS1 (anwll na) (Lsyl indNatCv (anwl anrl)))
+					(Tsuceqd (anwl anrr))) anrr))
 		# The relocated data address of a statement's slice stays below 2^64
 		(theorem F lwT_relocBound
 			((P wff) (G L X D class) (a n set) (span #"P -> quote_span D a n")
@@ -423,7 +417,7 @@
 						(let*
 							((lank `(Lmpd (Lsyl anr anr) (eord (exp (word_leI (La1i pZeroNat) (mEqTrd (Dadd02 (anwl ,nan)) anr))) (exp (word_ltLe (anwl ,nan) anr))))))
 							(let* ((lak `(lwT_leTr ,nA (word_leI ,nn (La1i mEqId)) ,lank)))
-								(let* ((le `(!! opsUse d ,lak (word_leI (Lsyl indNatCv anrl) (mEqTrd (Daddrass (anwl ,nA) (anwl ,nB) (Lsyl indNatCv anrl)) (mEqTrd (Lsyl Taddeq1 anrr) (mEqTrd (Daddcom (anwl ,nk) (anwl ,nB)) (mEqTrd (Daddass (anwl ,nU) (sylc pAddNat (anwl ,nE) (anwl ,nO)) (anwl ,nk)) (mEqTrd (Lsyl Taddeq2 (Daddass (anwl ,nE) (anwl ,nO) (anwl ,nk))) (Lsyl Taddeq2 (Lsyl Taddeq2 (Lsyl Taddeq2 (opsSym (Lsyl x_seqLength (anwl (Lsyl anll anr))))))))))))))) (lt `(lwA_syl3 ordTrans (sylc pAddNat ,nU ,nS) (lwA_syl3 wrW_ltAddL ,nS ,nU (anwl sz)) (La1i lwT_wBig)))) (fresh `(!! opsUse k (Lsyl anl span) (lwT_leLt (sylc pAddNat ,nA ,nB) ,le ,lt))))))))))
+								(let* ((le `(!! opsUse d ,lak (word_leI (Lsyl indNatCv anrl) (mEqTrd (Daddrass (anwl ,nA) (anwl ,nB) (Lsyl indNatCv anrl)) (mEqTrd (Lsyl Taddeq1 anrr) (mEqTrd (Daddcom (anwl ,nk) (anwl ,nB)) (mEqTrd (Daddass (anwl ,nU) (sylc pAddNat (anwl ,nE) (anwl ,nO)) (anwl ,nk)) (mEqTrd (Lsyl Taddeq2 (Daddass (anwl ,nE) (anwl ,nO) (anwl ,nk))) (Lsyl Taddeq2 (Lsyl Taddeq2 (Lsyl Taddeq2 (opsSym (Lsyl x_seqLength (anwl (Lsyl anll anr))))))))))))))) (lt `(lwA_syl3 ordTrans (sylc pAddNat ,nU ,nS) (lwA_syl3 wrW_ltAddL ,nS ,nU (anwl sz)) (La1i lwT_wBig)))) (with-dummies (aux1 aux2 aux3) `(!! opsUse k (Lsyl anl span) (lwT_leLt (sylc pAddNat ,nA ,nB) ,le ,lt))))))))))
 		(theorem F lwT_segNat ((L class) (j q set)) #"lw_seg L j q -> pNat j"
 			'(eori (Lsyl anl anl) (mpbird (Lsyl bNatCong anl) (La1i lwA_lenNat))))
 		(theorem F lwT_okSeg ((M D G L X class) (j q set))
@@ -437,7 +431,7 @@
 								`(!! opsUse l (lwA_syl3 lw_restExists ,acc ,fj (orrd ,lt)) (!! quote_use6 w r x y a n (Lmpd anr (lwA_syl3 lw_stmtAt (anwl ,acc) (anwl ,fj) (anwl ,lt))) (lwT_okA (anwll (Lsyl anll anr)) (anwll ,lt) (anwll (Lsyl anrl anr)) (anwll (Lsyl anrr anr)) (Lsyl anlr (Lsyl anr anr)) (Lsyl anrr anr) (Lsyl anl (Lsyl anl ,va)) (Lsyl anl (Lsyl anl ,vn)) (Lsyl anr (Lsyl quote_typedWord (Lsyl anl ,vn))) (lwT_relocBound (Lsyl anll (Lsyl anr anr)) (anwll (Lsyl anr (Lsyl anll anl))) (Lsyl anl (Lsyl anl ,va)))))))
 							(cb
 								`(!! opsUse b (Lsyl lw_bitVal ,acc) (lwT_okB (anwl (Lsyl anl anr)) (anwl (Lsyl anrl anr)) (anwl (Lsyl anrr anr)) anrr (Lsyl anl (Lsyl anl anrl)) (Lsyl anr (Lsyl quote_typedWord (Lsyl anl anrl)))))))
-						(fresh `(exp (exp (Lmpd anr (eord (exp ,ca) (exp ,cb))))))))))
+						(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) `(exp (exp (Lmpd anr (eord (exp ,ca) (exp ,cb))))))))))
 		(theorem F lwT_nNz ((L class)) #"~ lw_N L = mz"
 			(let* ((n5 '(ax_mp lw_fiveNat (ax_mp lwA_lenNat pMulNat))))
 				`(mpbir (noteqi (Teqeq1 (ax_mp tu2 (ax_mp ,n5 pAddS))))
@@ -445,7 +439,7 @@
 		# Every supported block lowers to a supported writer input
 		(theorem F pub lw_wrOk ((M D G L X class))
 			#"lw_ok M D G L X -> wr_ok (lw_T G L X) (lw_V G L X) (lw_F G L X) (lw_N L) D"
-			(fresh
+			(with-dummies (aux1)
 				'(iand
 					(iand
 						(iand (La1i lwT_nNat) @ !! iald k @ exp @ !! quote_use2 j q

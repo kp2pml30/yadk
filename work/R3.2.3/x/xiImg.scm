@@ -42,21 +42,19 @@
 								(iand (iand (bytes_catFin (sylc pAddNat (La1i na) (Lsyl indNatCv an3l)) anr) (mpbid (Lsyl word_ltCongL anr) (Lmpd anllr (sylc wrW_ltAddL (Lsyl indNatCv an3l) (La1i na))))) anlr)))))))
 		(theorem F xg_padSplit ((A B class) (na #"pNat A") (nb #"pNat B"))
 			#"bk_pad (pAdd A B) = bytes_cat (bk_pad A) A (bk_pad B)"
-			(fresh
-				'(ax_mp tru
-					(mAbsCond
+			'(ax_mp tru
+				(!! mAbsCond aux1
+					(exeqd
 						(exeqd
-							(exeqd
-								(aneq2d (La1i (bitr (xg_padBody na nb) (ax_mp tru (oreqd (La1i (bicom bkMe_padAt)) (exeqd (aneq1d (La1i (bicom bkMe_padAt)))))))))))))))
+							(aneq2d (La1i (bitr (! xg_padBody _ _ aux2 aux3 aux4 na nb) (ax_mp tru (oreqd (La1i (bicom bkMe_padAt)) (exeqd (aneq1d (La1i (bicom bkMe_padAt))))))))))))))
 		(theorem F xg_padOne () #"bk_pad u1 = bytes_one bk_nopB"
-			(fresh
-				`(ax_mp tru
-					(mAbsCond
-						(exeqd
-							(exeqd
-								(aneq2d (La1i (aneq1i (ibii (sylc bkL_lt1 (Lsyl indNatCv anl) anr) (iand (bytes_catFin (La1i pZeroNat) Teqcom) (mpbird word_ltCongL (La1i ,(xiLt 0 1))))))))))))))
+			`(ax_mp tru
+				(!! mAbsCond aux1
+					(!! exeqd aux3
+						(!! exeqd aux2
+							(aneq2d (La1i (aneq1i (ibii (sylc bkL_lt1 (Lsyl indNatCv anl) anr) (iand (bytes_catFin (La1i pZeroNat) Teqcom) (mpbird word_ltCongL (La1i ,(xiLt 0 1)))))))))))))
 		(theorem F xg_padCong ((Xc Yc class)) #"Xc = Yc -> bk_pad Xc = bk_pad Yc"
-			(mm1-proof (xic-cong xic-tab 'bk_pad 0)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (xic-cong xic-tab 'bk_pad 0))))
 		(define (xg-pad n)
 			(if (= n 1) 'xg_padOne
 				(let* ((h (quotient n 2)))
@@ -130,13 +128,12 @@
 			(mm1-proof (tac-bind (xg-body 'xc_entry) (lambda (%v19) (xg-seq xg-seqtab %v19)))))
 		# The patch at octet `0x44`: past a left part of more octets it patches the left part
 		(theorem F xg_addZ ((A B class)) #"~ pNat B -> pAdd A B = mz"
-			(fresh
-				'(!! iald i @ binthd
-					(ax_mp
-						(Lsyl
-							(!! eex a @ !! eex b @ !! eex c @ mpbid (Lsyl bNatCong (Lsyl anr anll))
-								(Lsyl bNatCv (Lsyl xi_foldFin anlr))) (bi1i (!! opsBit a b c))) con3)
-					(La1i (mtbir mEmptyBit (notnot1 tru))))))
+			'(!! iald i @ binthd
+				(ax_mp
+					(Lsyl
+						(!! eex a @ !! eex b @ !! eex c @ mpbid (Lsyl bNatCong (Lsyl anr anll))
+							(Lsyl bNatCv (Lsyl xi_foldFin anlr))) (bi1i (!! opsBit a b c))) con3)
+				(La1i (mtbir mEmptyBit (notnot1 tru)))))
 		(theorem F xg_rNe ((N I J class) (ni #"pNat I") (lt #"paLT I N") (nz #"~ I = mz")) #"~ pAdd N J = I"
 			'(ax_mp tru
 				(casesd
@@ -156,47 +153,44 @@
 						(La1i (Lsyl orr (iand h orr)))))))
 		(theorem F xg_ptCatBit ((A N B class) (i b set) (bound j set) (lt #"paLT (Tb0 (Tb0 (Tb1 u8))) N"))
 			#"(i = Tb0 (Tb0 (Tb1 u8)) /\ b = Tb1 (Tb1 u1)) \/ (~ i = Tb0 (Tb0 (Tb1 u8)) /\ bytes_at (bytes_cat A N B) i b) <-> bytes_at (bk_patch A) i b \/ E. j (bytes_at B j b /\ pAdd N j = i)"
-			(fresh
-				`(bitr (ax_mp tru (oreqd biidd (aneqd biidd (La1i bytes_catAt))))
-					(bitr
-						(xg_prop
-							(!! eex j
-								(Lsyl (mtd (La1i (xg_rNe ,(xiNat 68) lt (mt Teqcom (lit_lessNe pZeroNat ,(xiLt 0 68))))) (exp (mEqTrd anl anr))) anr)))
-						(ax_mp tru (oreqd (La1i (bicom bkI_pAt)) biidd))))))
+			`(bitr (ax_mp tru (oreqd biidd (aneqd biidd (La1i bytes_catAt))))
+				(bitr
+					(xg_prop
+						(!! eex j
+							(Lsyl (mtd (La1i (xg_rNe ,(xiNat 68) lt (mt Teqcom (lit_lessNe pZeroNat ,(xiLt 0 68))))) (exp (mEqTrd anl anr))) anr)))
+					(ax_mp tru (oreqd (La1i (bicom bkI_pAt)) biidd)))))
 		(theorem F xg_ptCat ((A N B class) (lt #"paLT (Tb0 (Tb0 (Tb1 u8))) N"))
 			#"bk_patch (bytes_cat A N B) = bytes_cat (bk_patch A) N B"
-			(fresh '(ax_mp tru (mAbsCond (exeqd (exeqd (aneq2d (La1i (xg_ptCatBit lt)))))))))
+			'(ax_mp tru (!! mAbsCond aux1 (exeqd (exeqd (aneq2d (La1i (! xg_ptCatBit _ _ _ aux2 aux3 aux4 lt))))))))
 		# Octet reads of the patched header
 		(theorem F xg_hitP0 ((M class)) #"lit_hit (bk_patch M) (Tb0 (Tb0 (Tb1 u8))) (Tb1 (Tb1 u1))"
-			(fresh '(!! ax_gen i (!! ax_gen b (exp (Lsyl (bi2i bkI_pAt) orl))))))
+			'(!! ax_gen i (!! ax_gen b (exp (Lsyl (bi2i bkI_pAt) orl)))))
 		(theorem F xg_hitP ((M K W class) (ne #"~ K = Tb0 (Tb0 (Tb1 u8))") (h #"lit_hit M K W"))
 			#"lit_hit (bk_patch M) K W"
-			(fresh
-				'(!! ax_gen i
-					(!! ax_gen b
-						(exp
-							(Lsyl (bi2i bkI_pAt)
-								(orrd (iand (mtd (La1i ne) (exp (mEqTrd (Lsyl Teqcom anll) anr))) (sylc (!! lit_get i b h) anl anr)))))))))
+			'(!! ax_gen i
+				(!! ax_gen b
+					(exp
+						(Lsyl (bi2i bkI_pAt)
+							(orrd (iand (mtd (La1i ne) (exp (mEqTrd (Lsyl Teqcom anll) anr))) (sylc (!! lit_get i b h) anl anr))))))))
 		(theorem F xg_rdIff
 			((A N K V class) (bound i b set) (s #"bytes_seq A N") (n #"pNat V") (h #"lit_hit A K V"))
 			#"i = K -> (bytes_at A i b <-> b = V)"
-			(fresh
-				'(ibid
-					(exp
-						(!! opsUseNat c (La1i n)
-							(mEqTrd
-								(Lsyl (bi2i mSetEq) (sylc (ax_mp s bytes_unique) (Lsyl anr anl) (sylc (!! lit_get i c h) (Lsyl anl anl) anrr)))
-								anrr))) (exp (sylc (!! lit_get i b h) anl anr)))))
+			'(ibid
+				(exp
+					(!! opsUseNat c (La1i n)
+						(mEqTrd
+							(Lsyl (bi2i mSetEq) (sylc (ax_mp s bytes_unique) (Lsyl anr anl) (sylc (!! lit_get i c h) (Lsyl anl anl) anrr)))
+							anrr))) (exp (sylc (!! lit_get i b h) anl anr))))
 		# Two octet sequences agree at index `K`; agreeing below their common length they are equal
 		(def F xg_ag ((A B K class) (dummy b i set)) wff
 			#"A. i A. b (i = K -> (bytes_at A i b <-> bytes_at B i b))")
 		(theorem F xg_agCong ((A B Xc Yc class)) #"Xc = Yc -> (xg_ag A B Xc <-> xg_ag A B Yc)"
-			(mm1-proof (xic-cong xic-tab 'xg_ag 2)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (xic-cong xic-tab 'xg_ag 2))))
 		(theorem F xg_agI
 			((A N B M K V class) (sa #"bytes_seq A N") (sb #"bytes_seq B M") (nv #"pNat V")
 				(ha #"lit_hit A K V") (hb #"lit_hit B K V"))
 			#"xg_ag A B K"
-			(fresh '(!! ax_gen i (!! ax_gen b (bitrd (xg_rdIff sa nv ha) (bicomd (xg_rdIff sb nv hb)))))))
+			'(!! ax_gen i (!! ax_gen b (bitrd (xg_rdIff sa nv ha) (bicomd (xg_rdIff sb nv hb))))))
 		(theorem F xg_ext
 			((A B N class) (bound i set) (sa #"bytes_seq A N") (sb #"bytes_seq B N")
 				(h #"A. i (word_below N i -> xg_ag A B i)"))
@@ -206,7 +200,7 @@
 					((at
 							'(!! lit_pick x y
 								(exp (exp (bitrd (bicomd (bitrd (Lsyl edgeL anll) (Lsyl edgeR anlr))) (bitrd (Lmpd (Lsyl (bi2i mSetEq) anll) anr) (bitrd (Lsyl edgeL anll) (Lsyl edgeR anlr)))))))))
-					(fresh
+					(refine
 						`(ax_mp
 							(!! ax_gen i
 								(!! ax_gen b (ibii (mpbid (Lsyl ,at (Lsyl (ax_mp h (!! eal i)) (Lsyl anl (ax_mp sa bytes_bound)))) Lid) (mpbird (Lsyl ,at (Lsyl (ax_mp h (!! eal i)) (Lsyl anl (ax_mp sb bytes_bound)))) Lid))))
@@ -243,7 +237,7 @@
 			#"A. i (word_below (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz))))))) i -> xg_ag (bk_patch wr_ehdr) xc_ehdr i)"
 			(mm1-proof (xg-agchain 96)))
 		(theorem F xg_ehdr () #"bk_patch wr_ehdr = xc_ehdr"
-			(fresh '(xg_ext xg_sEhdrP xg_sEhdrC xg_ehdrAg)))
+			'(!! xg_ext aux1 xg_sEhdrP xg_sEhdrC xg_ehdrAg))
 		(theorem F xg_patch ((S W R class) (hw #"wr_le64 S = W"))
 			#"bk_patch (bytes_cat (wr_header S) x_elf78 R) = bytes_cat (bytes_cat (bytes_cat xc_ehdr (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 mz))))))) W) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz))))))) (bytes_cat W (Tb0 (Tb0 (Tb0 (Tb1 mz)))) wr_align)) x_elf78 R"
 			`(Teqtr (xg_ptCat ,(xiLt 68 120))
@@ -282,29 +276,26 @@
 				(Teqtr (wr_offSucc pZeroNat)
 					(Teqtr (pAddEq wr_offZero (wr_insLenMov bkI_notSys)) ,(xiAdd 0 10)))))
 		(theorem F xg_entry () #"wr_code bk_T0 bk_Z0 bk_Z0 u1 u1 = xc_entry"
-			(fresh
-				`(Teqtr (wrCode_codeCong Tb10)
-					(Teqtr (wr_codeSucc pZeroNat)
-						(Teqtr (xi_k_bytes_cat_0 wr_codeZero)
-							(Teqtr (xi_k_bytes_cat_1 wr_offZero)
-								(Teqtr (bytes_catEmptyL (mpbir (wrCode_seqCongL (wr_encMovEq bkI_notSys)) (wrCode_movSeq (ax_mp bkI_T0 (Lsyl orl orl)) (mpbir (bNatCong bkI_wimm) pZeroNat) (mpbir (word_ltCongL bkI_wimm) word_m64Positive)))) (Teqtr (wr_encMovEq bkI_notSys) (Teqtr (ax_mp tru (wrCode_movCong (La1i bkI_T0) (La1i bkI_wimm))) (xi_k_bytes_cat_2 ,(xg-le64 xic-tab 0)))))))))))
+			`(Teqtr (wrCode_codeCong Tb10)
+				(Teqtr (wr_codeSucc pZeroNat)
+					(Teqtr (xi_k_bytes_cat_0 wr_codeZero)
+						(Teqtr (xi_k_bytes_cat_1 wr_offZero)
+							(Teqtr (bytes_catEmptyL (mpbir (wrCode_seqCongL (wr_encMovEq bkI_notSys)) (wrCode_movSeq (ax_mp bkI_T0 (Lsyl orl orl)) (mpbir (bNatCong bkI_wimm) pZeroNat) (mpbir (word_ltCongL bkI_wimm) word_m64Positive)))) (Teqtr (wr_encMovEq bkI_notSys) (Teqtr (ax_mp tru (wrCode_movCong (La1i bkI_T0) (La1i bkI_wimm))) (xi_k_bytes_cat_2 ,(xg-le64 xic-tab 0))))))))))
 		(theorem F xg_list () #"wr_list bk_T0 bk_Z0 bk_Z0 u1"
-			(fresh
-				'(iani tu1
-					(!! ax_gen k
-						(mpbird (Lsyl wrCode_insOkCong (sylc bkL_lt1 (Lsyl indNatCv anl) anr))
-							(La1i
-								(iani (iani (ax_mp bkI_T0 (Lsyl orl (Lsyl orl orl))) (ax_mp bkI_Z0 orl)) (iani (iani (mpbir (bNatCong bkI_Z0) pZeroNat) (mpbir (word_ltCongL bkI_wimm) word_m64Positive)) (La1i (iani bkI_Z0 bkI_Z0))))))))))
+			'(iani tu1
+				(!! ax_gen k
+					(mpbird (Lsyl wrCode_insOkCong (sylc bkL_lt1 (Lsyl indNatCv anl) anr))
+						(La1i
+							(iani (iani (ax_mp bkI_T0 (Lsyl orl (Lsyl orl orl))) (ax_mp bkI_Z0 orl)) (iani (iani (mpbir (bNatCong bkI_Z0) pZeroNat) (mpbir (word_ltCongL bkI_wimm) word_m64Positive)) (La1i (iani bkI_Z0 bkI_Z0)))))))))
 		# Slot counts at node terms built from sets: `(xz-pf specs mk)` takes sets `v = V` (`specs` = `((v sV) ..)`) and
 		# `(mk h)` the proof in the context, `(h i)` proving `v_i = V_i` there
 		(define (xz-pf specs mk)
 			(mm1-lazy
 				(let* ((n (xs-len specs)))
 					(tac-bind
-						(tac-bind
-							(tac-bind (mm1-call mk (lambda (i) (xsH (+ n 1) (+ i 1))))
-								(lambda (%v34) (tac-return (xs-uses specs %v34))))
-							(lambda (%v35) (tac-return (list 'ax_mp 'tru %v35)))) (lambda (%v36) (fresh %v36))))))
+						(tac-bind (mm1-call mk (lambda (i) (xsH (+ n 1) (+ i 1))))
+							(lambda (%v34) (tac-return (xs-uses specs %v34))))
+						(lambda (%v35) (tac-return (list 'ax_mp 'tru %v35)))))))
 		(define (xz-node xic-tab shape vs)
 			(mm1-lazy
 				(tac-bind (tac-bind (xic-c xic-tab shape vs) (lambda (%v39) (tac-return (list 'opsSym %v39))))
@@ -314,43 +305,47 @@
 				(hn #"bk_node L J M T = ir_op (ir_fConst64 X) cz K"))
 			#"bk_size L J M T = u2"
 			(mm1-proof
-				(xz-pf '((f (ir_pairIsSet ir_n1IsSet sX)) (a ir_czIsSet) (k sK) (l sX))
-					(mm1-efn
-						(lambda (h)
-							(mm1-lazy
-								(tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v41) (tac-return (list 'f %v41)))) (lambda (%v44) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v42) (tac-return (list 'a %v42)))) (lambda (%v45) (tac-bind (tac-bind (mm1-call h 3) (lambda (%v43) (tac-return (list 'k %v43)))) (lambda (%v46) (tac-return (list %v44 %v45 %v46)))))))) (lambda (%v47) (xz-node xic-tab '(ir_op (cv f) (cv a) (cv k)) %v47))) (lambda (%v61) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v52) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v48) (tac-return (list 'l %v48)))) (lambda (%v49) (tac-return (list %v49)))) (lambda (%v50) (xic-c xic-tab '(ir_fConst64 (cv l)) %v50))) (lambda (%v51) (tac-return (list 'opsSym %v51)))) (lambda (%v53) (tac-return (list 'mEqTrd %v52 %v53)))))) (lambda (%v54) (tac-return (list 'Lsyl 'orr %v54)))) (lambda (%v56) (tac-bind (tac-bind (mm1-call h 4) (lambda (%v55) (tac-return (list 'opsSym %v55)))) (lambda (%v57) (tac-return (list 'iand %v56 %v57)))))) (lambda (%v58) (tac-return (list 'Lsyl '(!! iex l) %v58)))) (lambda (%v59) (tac-return (list 'Lsyl 'orl %v59)))) (lambda (%v60) (tac-return (list 'Lsyl 'orl %v60)))) (lambda (%v62) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T X f a k) %v61 %v62))))))))))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(xz-pf '((f (ir_pairIsSet ir_n1IsSet sX)) (a ir_czIsSet) (k sK) (l sX))
+						(mm1-efn
+							(lambda (h)
+								(mm1-lazy
+									(tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v41) (tac-return (list 'f %v41)))) (lambda (%v44) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v42) (tac-return (list 'a %v42)))) (lambda (%v45) (tac-bind (tac-bind (mm1-call h 3) (lambda (%v43) (tac-return (list 'k %v43)))) (lambda (%v46) (tac-return (list %v44 %v45 %v46)))))))) (lambda (%v47) (xz-node xic-tab '(ir_op (cv f) (cv a) (cv k)) %v47))) (lambda (%v61) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v52) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v48) (tac-return (list 'l %v48)))) (lambda (%v49) (tac-return (list %v49)))) (lambda (%v50) (xic-c xic-tab '(ir_fConst64 (cv l)) %v50))) (lambda (%v51) (tac-return (list 'opsSym %v51)))) (lambda (%v53) (tac-return (list 'mEqTrd %v52 %v53)))))) (lambda (%v54) (tac-return (list 'Lsyl 'orr %v54)))) (lambda (%v56) (tac-bind (tac-bind (mm1-call h 4) (lambda (%v55) (tac-return (list 'opsSym %v55)))) (lambda (%v57) (tac-return (list 'iand %v56 %v57)))))) (lambda (%v58) (tac-return (list 'Lsyl '(!! iex l) %v58)))) (lambda (%v59) (tac-return (list 'Lsyl 'orl %v59)))) (lambda (%v60) (tac-return (list 'Lsyl 'orl %v60)))) (lambda (%v62) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T X f a k) %v61 %v62)))))))))))))
 		(theorem F xs_szC1
 			((L J M T X K class) (sX #"ir_isSet X") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fConst1 X) cz K"))
 			#"bk_size L J M T = u2"
 			(mm1-proof
-				(xz-pf '((f (ir_pairIsSet ir_czIsSet sX)) (a ir_czIsSet) (k sK) (l sX))
-					(mm1-efn
-						(lambda (h)
-							(mm1-lazy
-								(tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v63) (tac-return (list 'f %v63)))) (lambda (%v66) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v64) (tac-return (list 'a %v64)))) (lambda (%v67) (tac-bind (tac-bind (mm1-call h 3) (lambda (%v65) (tac-return (list 'k %v65)))) (lambda (%v68) (tac-return (list %v66 %v67 %v68)))))))) (lambda (%v69) (xz-node xic-tab '(ir_op (cv f) (cv a) (cv k)) %v69))) (lambda (%v83) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v74) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v70) (tac-return (list 'l %v70)))) (lambda (%v71) (tac-return (list %v71)))) (lambda (%v72) (xic-c xic-tab '(ir_fConst1 (cv l)) %v72))) (lambda (%v73) (tac-return (list 'opsSym %v73)))) (lambda (%v75) (tac-return (list 'mEqTrd %v74 %v75)))))) (lambda (%v76) (tac-return (list 'Lsyl 'orl %v76)))) (lambda (%v78) (tac-bind (tac-bind (mm1-call h 4) (lambda (%v77) (tac-return (list 'opsSym %v77)))) (lambda (%v79) (tac-return (list 'iand %v78 %v79)))))) (lambda (%v80) (tac-return (list 'Lsyl '(!! iex l) %v80)))) (lambda (%v81) (tac-return (list 'Lsyl 'orl %v81)))) (lambda (%v82) (tac-return (list 'Lsyl 'orl %v82)))) (lambda (%v84) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T X f a k) %v83 %v84))))))))))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(xz-pf '((f (ir_pairIsSet ir_czIsSet sX)) (a ir_czIsSet) (k sK) (l sX))
+						(mm1-efn
+							(lambda (h)
+								(mm1-lazy
+									(tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v63) (tac-return (list 'f %v63)))) (lambda (%v66) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v64) (tac-return (list 'a %v64)))) (lambda (%v67) (tac-bind (tac-bind (mm1-call h 3) (lambda (%v65) (tac-return (list 'k %v65)))) (lambda (%v68) (tac-return (list %v66 %v67 %v68)))))))) (lambda (%v69) (xz-node xic-tab '(ir_op (cv f) (cv a) (cv k)) %v69))) (lambda (%v83) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v74) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v70) (tac-return (list 'l %v70)))) (lambda (%v71) (tac-return (list %v71)))) (lambda (%v72) (xic-c xic-tab '(ir_fConst1 (cv l)) %v72))) (lambda (%v73) (tac-return (list 'opsSym %v73)))) (lambda (%v75) (tac-return (list 'mEqTrd %v74 %v75)))))) (lambda (%v76) (tac-return (list 'Lsyl 'orl %v76)))) (lambda (%v78) (tac-bind (tac-bind (mm1-call h 4) (lambda (%v77) (tac-return (list 'opsSym %v77)))) (lambda (%v79) (tac-return (list 'iand %v78 %v79)))))) (lambda (%v80) (tac-return (list 'Lsyl '(!! iex l) %v80)))) (lambda (%v81) (tac-return (list 'Lsyl 'orl %v81)))) (lambda (%v82) (tac-return (list 'Lsyl 'orl %v82)))) (lambda (%v84) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T X f a k) %v83 %v84)))))))))))))
 		(theorem F xs_szAd
 			((L J M T V S K class) (sV #"ir_isSet V") (sS #"ir_isSet S") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fAddr V S) cz K"))
 			#"bk_size L J M T = u2"
 			(mm1-proof
-				(xz-pf
-					'((f (ir_pairIsSet ir_n8IsSet (ir_pairIsSet sV sS))) (a ir_czIsSet) (k sK) (v sV) (s sS))
-					(mm1-efn
-						(lambda (h)
-							(mm1-lazy
-								(tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v85) (tac-return (list 'f %v85)))) (lambda (%v88) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v86) (tac-return (list 'a %v86)))) (lambda (%v89) (tac-bind (tac-bind (mm1-call h 3) (lambda (%v87) (tac-return (list 'k %v87)))) (lambda (%v90) (tac-return (list %v88 %v89 %v90)))))))) (lambda (%v91) (xz-node xic-tab '(ir_op (cv f) (cv a) (cv k)) %v91))) (lambda (%v110) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v98) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v92) (tac-return (list 'v %v92)))) (lambda (%v94) (tac-bind (tac-bind (mm1-call h 5) (lambda (%v93) (tac-return (list 's %v93)))) (lambda (%v95) (tac-return (list %v94 %v95)))))) (lambda (%v96) (xic-c xic-tab '(ir_fAddr (cv v) (cv s)) %v96))) (lambda (%v97) (tac-return (list 'opsSym %v97)))) (lambda (%v99) (tac-return (list 'mEqTrd %v98 %v99)))))) (lambda (%v104) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v100) (tac-return (list 'v %v100)))) (lambda (%v101) (tac-return (list %v101)))) (lambda (%v102) (xic-c xic-tab '(bk_cv L (cv v)) %v102))) (lambda (%v103) (tac-return (list 'opsSym %v103)))) (lambda (%v105) (tac-return (list 'iand %v104 %v105)))))) (lambda (%v106) (tac-return (list 'Lsyl '(!! iex s) %v106)))) (lambda (%v107) (tac-return (list 'Lsyl '(!! iex v) %v107)))) (lambda (%v108) (tac-return (list 'Lsyl 'orr %v108)))) (lambda (%v109) (tac-return (list 'Lsyl 'orl %v109)))) (lambda (%v111) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T (bk_cv L V) f a k) %v110 %v111))))))))))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(xz-pf
+						'((f (ir_pairIsSet ir_n8IsSet (ir_pairIsSet sV sS))) (a ir_czIsSet) (k sK) (v sV) (s sS))
+						(mm1-efn
+							(lambda (h)
+								(mm1-lazy
+									(tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v85) (tac-return (list 'f %v85)))) (lambda (%v88) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v86) (tac-return (list 'a %v86)))) (lambda (%v89) (tac-bind (tac-bind (mm1-call h 3) (lambda (%v87) (tac-return (list 'k %v87)))) (lambda (%v90) (tac-return (list %v88 %v89 %v90)))))))) (lambda (%v91) (xz-node xic-tab '(ir_op (cv f) (cv a) (cv k)) %v91))) (lambda (%v110) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v98) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v92) (tac-return (list 'v %v92)))) (lambda (%v94) (tac-bind (tac-bind (mm1-call h 5) (lambda (%v93) (tac-return (list 's %v93)))) (lambda (%v95) (tac-return (list %v94 %v95)))))) (lambda (%v96) (xic-c xic-tab '(ir_fAddr (cv v) (cv s)) %v96))) (lambda (%v97) (tac-return (list 'opsSym %v97)))) (lambda (%v99) (tac-return (list 'mEqTrd %v98 %v99)))))) (lambda (%v104) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v100) (tac-return (list 'v %v100)))) (lambda (%v101) (tac-return (list %v101)))) (lambda (%v102) (xic-c xic-tab '(bk_cv L (cv v)) %v102))) (lambda (%v103) (tac-return (list 'opsSym %v103)))) (lambda (%v105) (tac-return (list 'iand %v104 %v105)))))) (lambda (%v106) (tac-return (list 'Lsyl '(!! iex s) %v106)))) (lambda (%v107) (tac-return (list 'Lsyl '(!! iex v) %v107)))) (lambda (%v108) (tac-return (list 'Lsyl 'orr %v108)))) (lambda (%v109) (tac-return (list 'Lsyl 'orl %v109)))) (lambda (%v111) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T (bk_cv L V) f a k) %v110 %v111)))))))))))))
 		(theorem F xs_szTb
 			((L J M T H E K class) (sH #"ir_isSet H") (sE #"ir_isSet E") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fTable H E) cz K"))
 			#"bk_size L J M T = u2"
 			(mm1-proof
-				(xz-pf
-					'((f (ir_pairIsSet ir_n10IsSet (ir_pairIsSet sH sE))) (a ir_czIsSet) (k sK) (h sH) (e sE))
-					(mm1-efn
-						(lambda (h)
-							(mm1-lazy
-								(tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v112) (tac-return (list 'f %v112)))) (lambda (%v115) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v113) (tac-return (list 'a %v113)))) (lambda (%v116) (tac-bind (tac-bind (mm1-call h 3) (lambda (%v114) (tac-return (list 'k %v114)))) (lambda (%v117) (tac-return (list %v115 %v116 %v117)))))))) (lambda (%v118) (xz-node xic-tab '(ir_op (cv f) (cv a) (cv k)) %v118))) (lambda (%v136) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v125) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v119) (tac-return (list 'h %v119)))) (lambda (%v121) (tac-bind (tac-bind (mm1-call h 5) (lambda (%v120) (tac-return (list 'e %v120)))) (lambda (%v122) (tac-return (list %v121 %v122)))))) (lambda (%v123) (xic-c xic-tab '(ir_fTable (cv h) (cv e)) %v123))) (lambda (%v124) (tac-return (list 'opsSym %v124)))) (lambda (%v126) (tac-return (list 'mEqTrd %v125 %v126)))))) (lambda (%v131) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v127) (tac-return (list 'h %v127)))) (lambda (%v128) (tac-return (list %v128)))) (lambda (%v129) (xic-c xic-tab '(bk_ta L cz (bk_tix cz (cv h))) %v129))) (lambda (%v130) (tac-return (list 'opsSym %v130)))) (lambda (%v132) (tac-return (list 'iand %v131 %v132)))))) (lambda (%v133) (tac-return (list 'Lsyl '(!! iex e) %v133)))) (lambda (%v134) (tac-return (list 'Lsyl '(!! iex h) %v134)))) (lambda (%v135) (tac-return (list 'Lsyl 'orr %v135)))) (lambda (%v137) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T (bk_ta L cz (bk_tix cz H)) f a k) %v136 %v137))))))))))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(xz-pf
+						'((f (ir_pairIsSet ir_n10IsSet (ir_pairIsSet sH sE))) (a ir_czIsSet) (k sK) (h sH) (e sE))
+						(mm1-efn
+							(lambda (h)
+								(mm1-lazy
+									(tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v112) (tac-return (list 'f %v112)))) (lambda (%v115) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v113) (tac-return (list 'a %v113)))) (lambda (%v116) (tac-bind (tac-bind (mm1-call h 3) (lambda (%v114) (tac-return (list 'k %v114)))) (lambda (%v117) (tac-return (list %v115 %v116 %v117)))))))) (lambda (%v118) (xz-node xic-tab '(ir_op (cv f) (cv a) (cv k)) %v118))) (lambda (%v136) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v125) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v119) (tac-return (list 'h %v119)))) (lambda (%v121) (tac-bind (tac-bind (mm1-call h 5) (lambda (%v120) (tac-return (list 'e %v120)))) (lambda (%v122) (tac-return (list %v121 %v122)))))) (lambda (%v123) (xic-c xic-tab '(ir_fTable (cv h) (cv e)) %v123))) (lambda (%v124) (tac-return (list 'opsSym %v124)))) (lambda (%v126) (tac-return (list 'mEqTrd %v125 %v126)))))) (lambda (%v131) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v127) (tac-return (list 'h %v127)))) (lambda (%v128) (tac-return (list %v128)))) (lambda (%v129) (xic-c xic-tab '(bk_ta L cz (bk_tix cz (cv h))) %v129))) (lambda (%v130) (tac-return (list 'opsSym %v130)))) (lambda (%v132) (tac-return (list 'iand %v131 %v132)))))) (lambda (%v133) (tac-return (list 'Lsyl '(!! iex e) %v133)))) (lambda (%v134) (tac-return (list 'Lsyl '(!! iex h) %v134)))) (lambda (%v135) (tac-return (list 'Lsyl 'orr %v135)))) (lambda (%v137) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T (bk_ta L cz (bk_tix cz H)) f a k) %v136 %v137)))))))))))))
 		(theorem F xs_szAS
 			((L J M T F A K class) (sF #"ir_isSet F") (sA #"ir_isSet A") (sK #"ir_isSet K")
 				(hf #"F = ir_fAdd64 \/ F = ir_fSub64") (hn #"bk_node L J M T = ir_op F A K"))
@@ -414,11 +409,12 @@
 				(hn #"bk_node L J M T = ir_jmp X A"))
 			#"bk_size L J M T = pAdd (pMul u4 N) u2"
 			(mm1-proof
-				(xz-pf '((x sX) (a sA))
-					(mm1-efn
-						(lambda (h)
-							(mm1-lazy
-								(tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v184) (tac-return (list 'x %v184)))) (lambda (%v186) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v185) (tac-return (list 'a %v185)))) (lambda (%v187) (tac-return (list %v186 %v187)))))) (lambda (%v188) (xz-node xic-tab '(ir_jmp (cv x) (cv a)) %v188))) (lambda (%v189) (tac-return (list 'Lsyl 'bk_sizeJmp %v189)))) (lambda (%v194) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 2) (lambda (%v190) (tac-return (list 'a %v190)))) (lambda (%v191) (tac-return (list %v191)))) (lambda (%v192) (xic-c xic-tab '(pAdd (pMul (u4) (bk_len (cv a))) (u2)) %v192))) (lambda (%v193) (tac-return (list 'mEqTrd %v193 '(La1i (Taddeq1 (Tmuleq2 hl))))))) (lambda (%v195) (tac-return (list 'mEqTrd %v194 %v195))))))))))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(xz-pf '((x sX) (a sA))
+						(mm1-efn
+							(lambda (h)
+								(mm1-lazy
+									(tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v184) (tac-return (list 'x %v184)))) (lambda (%v186) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v185) (tac-return (list 'a %v185)))) (lambda (%v187) (tac-return (list %v186 %v187)))))) (lambda (%v188) (xz-node xic-tab '(ir_jmp (cv x) (cv a)) %v188))) (lambda (%v189) (tac-return (list 'Lsyl 'bk_sizeJmp %v189)))) (lambda (%v194) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 2) (lambda (%v190) (tac-return (list 'a %v190)))) (lambda (%v191) (tac-return (list %v191)))) (lambda (%v192) (xic-c xic-tab '(pAdd (pMul (u4) (bk_len (cv a))) (u2)) %v192))) (lambda (%v193) (tac-return (list 'mEqTrd %v193 '(La1i (Taddeq1 (Tmuleq2 hl))))))) (lambda (%v195) (tac-return (list 'mEqTrd %v194 %v195)))))))))))))
 		(theorem F xs_szBr
 			((L J M T X B C class) (sX #"ir_isSet X") (sB #"ir_isSet B") (sC #"ir_isSet C")
 				(hn #"bk_node L J M T = ir_br X B C"))
@@ -431,9 +427,9 @@
 								(tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v196) (tac-return (list 'x %v196)))) (lambda (%v199) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v197) (tac-return (list 'b %v197)))) (lambda (%v200) (tac-bind (tac-bind (mm1-call h 3) (lambda (%v198) (tac-return (list 'c %v198)))) (lambda (%v201) (tac-return (list %v199 %v200 %v201)))))))) (lambda (%v202) (xz-node xic-tab '(ir_br (cv x) (cv b) (cv c)) %v202))) (lambda (%v203) (tac-return (list 'Lsyl 'bk_sizeBr %v203))))))))))
 		# Registers below 8: no REX bit, the low three bits are the register
 		(theorem F xs_k_bk_hi ((A B class)) #"A = B -> bk_hi A = bk_hi B"
-			(mm1-proof (xic-cong xic-tab 'bk_hi 0)))
+			(mm1-proof (mm1-with-dummies (aux1) (xic-cong xic-tab 'bk_hi 0))))
 		(theorem F xs_k_bk_lo ((A B class)) #"A = B -> bk_lo A = bk_lo B"
-			(mm1-proof (xic-cong xic-tab 'bk_lo 0)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (xic-cong xic-tab 'bk_lo 0))))
 		(theorem F xs_hiLt ((G class) (l #"paLT G u8")) #"bk_hi G = mz"
 			'(ax_mp l wr_iteT))
 		(theorem F xs_loLt ((G class) (n #"pNat G") (h #"bk_hi G = mz")) #"bk_lo G = G"
@@ -504,7 +500,7 @@
 		(define xic-tab (xic-lemma xic-tab 'pMul 'Tmuleq1 'Tmuleq2))
 		(define xic-tab (xic-lemma xic-tab 'bk_enc mm1-undef mm1-undef 'bkS_fencCong 'bkS_fencCongX))
 		(theorem F xs_jcA ((L N Q E Xc Yc class)) #"Xc = Yc -> (bk_jcode L N Xc Q E <-> bk_jcode L N Yc Q E)"
-			(mm1-proof (xic-cong xic-tab 'bk_jcode 2)))
+			(mm1-proof (mm1-with-dummies (aux1) (xic-cong xic-tab 'bk_jcode 2))))
 		(define xic-tab (xic-lemma xic-tab 'bk_jcode mm1-undef 'xi_k_bk_jcode_1 'xs_jcA 'xi_k_bk_jcode_3 mm1-undef))
 		# `(xs-ins xic-tab Q spec)` proves `bk_ins L D J M T Q E` along `spec`: `(OR n i s)` disjunct `i` of a left-nested `n`,
 		# `(EX vals sets s)` witnesses with their `ir_isSet` proofs, `(AND s1 s2)`, `(JC i)` jump copy `i` of argument `I`, `(PF p)`
@@ -532,9 +528,8 @@
 								(if (mm1-equal? h 'JC) (xs-jc xic-tab e (nth 1 s)) (tac-return (nth 1 s)))))))))
 		(define (xs-ins xic-tab Q s)
 			(mm1-lazy
-				(tac-bind
-					(tac-bind (tac-bind (xs-dbody 'bk_ins) (lambda (%v225) (tac-return (xs-suba %v225 'Q Q))))
-						(lambda (%v226) (xsI xic-tab %v226 s))) (lambda (%v227) (fresh %v227)))))
+				(tac-bind (tac-bind (xs-dbody 'bk_ins) (lambda (%v225) (tac-return (xs-suba %v225 'Q Q))))
+					(lambda (%v226) (xsI xic-tab %v226 s)))))
 		(define xs-fin '(AND (PF mEqId) (PF (Teqcom he))))
 		(define (xs-op F% sF A sA j s)
 			(list 'OR 5 1 (list 'EX (list F% A 'K) (list sF sA 'sK) (list 'AND '(PF hn) (list 'OR 5 j s)))))
@@ -570,70 +565,78 @@
 				(hn #"bk_node L J M T = ir_op (ir_fConst64 X) cz K") (he #"bk_eMovI x_rax X = E"))
 			#"bk_ins L D J M T mz E"
 			(mm1-proof
-				(xs-ins xic-tab '(mz)
-					(xs-op '(ir_fConst64 X) xs-sC64 '(cz) 'ir_czIsSet 1
-						(list 'EX '(X) '(sX) (list 'AND '(OR 2 2 (PF mEqId)) xs-fin))))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(mz)
+						(xs-op '(ir_fConst64 X) xs-sC64 '(cz) 'ir_czIsSet 1
+							(list 'EX '(X) '(sX) (list 'AND '(OR 2 2 (PF mEqId)) xs-fin)))))))
 		(theorem F xs_iC1a
 			((L D J M T X K E class) (sX #"ir_isSet X") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fConst1 X) cz K") (he #"bk_eMovI x_rax X = E"))
 			#"bk_ins L D J M T mz E"
 			(mm1-proof
-				(xs-ins xic-tab '(mz)
-					(xs-op '(ir_fConst1 X) xs-sC1 '(cz) 'ir_czIsSet 1
-						(list 'EX '(X) '(sX) (list 'AND '(OR 2 1 (PF mEqId)) xs-fin))))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(mz)
+						(xs-op '(ir_fConst1 X) xs-sC1 '(cz) 'ir_czIsSet 1
+							(list 'EX '(X) '(sX) (list 'AND '(OR 2 1 (PF mEqId)) xs-fin)))))))
 		(theorem F xs_iAda
 			((L D J M T V S K E class) (sV #"ir_isSet V") (sS #"ir_isSet S") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fAddr V S) cz K") (he #"bk_eMovI x_rax (bk_cv L V) = E"))
 			#"bk_ins L D J M T mz E"
 			(mm1-proof
-				(xs-ins xic-tab '(mz)
-					(xs-op '(ir_fAddr V S) xs-sAd '(cz) 'ir_czIsSet 2
-						(list 'EX '(V S) '(sV sS) (list 'AND '(PF mEqId) xs-fin))))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(mz)
+						(xs-op '(ir_fAddr V S) xs-sAd '(cz) 'ir_czIsSet 2
+							(list 'EX '(V S) '(sV sS) (list 'AND '(PF mEqId) xs-fin)))))))
 		(theorem F xs_iTba
 			((L D J M T H Et K E class) (sH #"ir_isSet H") (sEt #"ir_isSet Et") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fTable H Et) cz K")
 				(he #"bk_eMovI x_rax (bk_ta L D (bk_tix D H)) = E"))
 			#"bk_ins L D J M T mz E"
 			(mm1-proof
-				(xs-ins xic-tab '(mz)
-					(xs-op '(ir_fTable H Et) xs-sTb '(cz) 'ir_czIsSet 3
-						(list 'EX '(H Et) '(sH sEt) (list 'AND '(PF mEqId) xs-fin))))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(mz)
+						(xs-op '(ir_fTable H Et) xs-sTb '(cz) 'ir_czIsSet 3
+							(list 'EX '(H Et) '(sH sEt) (list 'AND '(PF mEqId) xs-fin)))))))
 		(theorem F xs_iC64b
 			((L D J M T X K E class) (sX #"ir_isSet X") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fConst64 X) cz K")
 				(he #"bk_eSt x_rax (bk_ca L (bk_en L J M T)) = E"))
 			#"bk_ins L D J M T u1 E"
 			(mm1-proof
-				(xs-ins xic-tab '(u1)
-					(xs-op '(ir_fConst64 X) xs-sC64 '(cz) 'ir_czIsSet 4
-						(list 'AND '(OR 2 1 (EX (X) (sX) (OR 2 2 (PF mEqId)))) xs-fin)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u1)
+						(xs-op '(ir_fConst64 X) xs-sC64 '(cz) 'ir_czIsSet 4
+							(list 'AND '(OR 2 1 (EX (X) (sX) (OR 2 2 (PF mEqId)))) xs-fin))))))
 		(theorem F xs_iC1b
 			((L D J M T X K E class) (sX #"ir_isSet X") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fConst1 X) cz K")
 				(he #"bk_eSt x_rax (bk_ca L (bk_en L J M T)) = E"))
 			#"bk_ins L D J M T u1 E"
 			(mm1-proof
-				(xs-ins xic-tab '(u1)
-					(xs-op '(ir_fConst1 X) xs-sC1 '(cz) 'ir_czIsSet 4
-						(list 'AND '(OR 2 1 (EX (X) (sX) (OR 2 1 (PF mEqId)))) xs-fin)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u1)
+						(xs-op '(ir_fConst1 X) xs-sC1 '(cz) 'ir_czIsSet 4
+							(list 'AND '(OR 2 1 (EX (X) (sX) (OR 2 1 (PF mEqId)))) xs-fin))))))
 		(theorem F xs_iAdb
 			((L D J M T V S K E class) (sV #"ir_isSet V") (sS #"ir_isSet S") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fAddr V S) cz K")
 				(he #"bk_eSt x_rax (bk_ca L (bk_en L J M T)) = E"))
 			#"bk_ins L D J M T u1 E"
 			(mm1-proof
-				(xs-ins xic-tab '(u1)
-					(xs-op '(ir_fAddr V S) xs-sAd '(cz) 'ir_czIsSet 4
-						(list 'AND '(OR 2 2 (OR 2 1 (EX (V S) (sV sS) (PF mEqId)))) xs-fin)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u1)
+						(xs-op '(ir_fAddr V S) xs-sAd '(cz) 'ir_czIsSet 4
+							(list 'AND '(OR 2 2 (OR 2 1 (EX (V S) (sV sS) (PF mEqId)))) xs-fin))))))
 		(theorem F xs_iTbb
 			((L D J M T H Et K E class) (sH #"ir_isSet H") (sEt #"ir_isSet Et") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fTable H Et) cz K")
 				(he #"bk_eSt x_rax (bk_ca L (bk_en L J M T)) = E"))
 			#"bk_ins L D J M T u1 E"
 			(mm1-proof
-				(xs-ins xic-tab '(u1)
-					(xs-op '(ir_fTable H Et) xs-sTb '(cz) 'ir_czIsSet 4
-						(list 'AND '(OR 2 2 (OR 2 2 (EX (H Et) (sH sEt) (PF mEqId)))) xs-fin)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u1)
+						(xs-op '(ir_fTable H Et) xs-sTb '(cz) 'ir_czIsSet 4
+							(list 'AND '(OR 2 2 (OR 2 2 (EX (H Et) (sH sEt) (PF mEqId)))) xs-fin))))))
 		# `add`, `sub`, `eq`
 		(theorem F xs_iBa
 			((L D J M T F X Y K E class) (sF #"ir_isSet F") (sX #"ir_isSet X") (sY #"ir_isSet Y")
@@ -641,58 +644,78 @@
 				(hn #"bk_node L J M T = ir_op F (ir_l2 X Y) K")
 				(he #"bk_eLd x_rax (bk_xa L (bk_en L J M T) X) = E"))
 			#"bk_ins L D J M T mz E"
-			(mm1-proof (xs-ins xic-tab '(mz) (xs-bin 'F 'sF 1 (list 'AND '(PF hf) (list 'OR 2 1 xs-fin))))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(mz) (xs-bin 'F 'sF 1 (list 'AND '(PF hf) (list 'OR 2 1 xs-fin)))))))
 		(theorem F xs_iBb
 			((L D J M T F X Y K E class) (sF #"ir_isSet F") (sX #"ir_isSet X") (sY #"ir_isSet Y")
 				(sK #"ir_isSet K") (hf #"F = ir_fAdd64 \/ F = ir_fSub64 \/ F = ir_fEq64")
 				(hn #"bk_node L J M T = ir_op F (ir_l2 X Y) K")
 				(he #"bk_eLd x_rcx (bk_xa L (bk_en L J M T) Y) = E"))
 			#"bk_ins L D J M T u1 E"
-			(mm1-proof (xs-ins xic-tab '(u1) (xs-bin 'F 'sF 1 (list 'AND '(PF hf) (list 'OR 2 2 xs-fin))))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u1) (xs-bin 'F 'sF 1 (list 'AND '(PF hf) (list 'OR 2 2 xs-fin)))))))
 		(theorem F xs_iAS3
 			((L D J M T F X Y K E class) (sF #"ir_isSet F") (sX #"ir_isSet X") (sY #"ir_isSet Y")
 				(sK #"ir_isSet K") (hf #"F = ir_fAdd64 \/ F = ir_fSub64")
 				(hn #"bk_node L J M T = ir_op F (ir_l2 X Y) K")
 				(he #"bk_eSt x_rax (bk_ca L (bk_en L J M T)) = E"))
 			#"bk_ins L D J M T (Tb1 u1) E"
-			(mm1-proof (xs-ins xic-tab '(Tb1 (u1)) (xs-bin 'F 'sF 4 (list 'AND '(PF hf) xs-fin)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(Tb1 (u1)) (xs-bin 'F 'sF 4 (list 'AND '(PF hf) xs-fin))))))
 		(theorem F xs_iAdd2
 			((L D J M T X Y K E class) (sX #"ir_isSet X") (sY #"ir_isSet Y") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op ir_fAdd64 (ir_l2 X Y) K") (he #"bk_eAdd x_rcx x_rax = E"))
 			#"bk_ins L D J M T u2 E"
-			(mm1-proof (xs-ins xic-tab '(u2) (xs-bin '(ir_fAdd64) xs-sAdd 2 (list 'AND '(PF mEqId) xs-fin)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u2) (xs-bin '(ir_fAdd64) xs-sAdd 2 (list 'AND '(PF mEqId) xs-fin))))))
 		(theorem F xs_iSub2
 			((L D J M T X Y K E class) (sX #"ir_isSet X") (sY #"ir_isSet Y") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op ir_fSub64 (ir_l2 X Y) K") (he #"bk_eSub x_rcx x_rax = E"))
 			#"bk_ins L D J M T u2 E"
-			(mm1-proof (xs-ins xic-tab '(u2) (xs-bin '(ir_fSub64) xs-sSub 3 (list 'AND '(PF mEqId) xs-fin)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u2) (xs-bin '(ir_fSub64) xs-sSub 3 (list 'AND '(PF mEqId) xs-fin))))))
 		(define (xs-eq i) (xs-bin '(ir_fEq64) xs-sEq 5 (list 'AND '(PF mEqId) (list 'OR 5 i xs-fin))))
 		(theorem F xs_iEq2
 			((L D J M T X Y K E class) (sX #"ir_isSet X") (sY #"ir_isSet Y") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op ir_fEq64 (ir_l2 X Y) K") (he #"bk_eSub x_rax x_rcx = E"))
 			#"bk_ins L D J M T u2 E"
-			(mm1-proof (xs-ins xic-tab '(u2) (xs-eq 1))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u2) (xs-eq 1)))))
 		(theorem F xs_iEq3
 			((L D J M T X Y K E class) (sX #"ir_isSet X") (sY #"ir_isSet Y") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op ir_fEq64 (ir_l2 X Y) K") (he #"bk_eMovI x_rax u1 = E"))
 			#"bk_ins L D J M T (Tb1 u1) E"
-			(mm1-proof (xs-ins xic-tab '(Tb1 (u1)) (xs-eq 2))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(Tb1 (u1)) (xs-eq 2)))))
 		(theorem F xs_iEq4
 			((L D J M T X Y K E class) (sX #"ir_isSet X") (sY #"ir_isSet Y") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op ir_fEq64 (ir_l2 X Y) K") (he #"bk_eJrcxz (Tb0 (Tb1 u4)) = E"))
 			#"bk_ins L D J M T u4 E"
-			(mm1-proof (xs-ins xic-tab '(u4) (xs-eq 3))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u4) (xs-eq 3)))))
 		(theorem F xs_iEq5
 			((L D J M T X Y K E class) (sX #"ir_isSet X") (sY #"ir_isSet Y") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op ir_fEq64 (ir_l2 X Y) K") (he #"bk_eMovI x_rax mz = E"))
 			#"bk_ins L D J M T (Tb1 u2) E"
-			(mm1-proof (xs-ins xic-tab '(Tb1 (u2)) (xs-eq 4))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(Tb1 (u2)) (xs-eq 4)))))
 		(theorem F xs_iEq6
 			((L D J M T X Y K E class) (sX #"ir_isSet X") (sY #"ir_isSet Y") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op ir_fEq64 (ir_l2 X Y) K")
 				(he #"bk_eSt x_rax (bk_ca L (bk_en L J M T)) = E"))
 			#"bk_ins L D J M T (Tb0 (Tb1 u1)) E"
-			(mm1-proof (xs-ins xic-tab '(Tb0 (Tb1 (u1))) (xs-eq 5))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(Tb0 (Tb1 (u1))) (xs-eq 5)))))
 		# Table `get` and `set`
 		(theorem F xs_iLt
 			((L D J M T X Y K Q E class) (sX #"ir_isSet X") (sY #"ir_isSet Y") (sK #"ir_isSet K")
@@ -701,49 +724,62 @@
 					#"bk_ltCode (bk_xa L (bk_en L J M T) X) (bk_xa L (bk_en L J M T) Y) (bk_ca L (bk_en L J M T)) Q E"))
 			#"bk_ins L D J M T Q E"
 			(mm1-proof
-				(xs-ins xic-tab 'Q
-					(xs-bin '(ir_fLtU64) '(ir_pairIsSet ir_n11IsSet ir_czIsSet) 6
-						'(OR 2 2 (AND (PF mEqId) (PF h)))))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab 'Q
+						(xs-bin '(ir_fLtU64) '(ir_pairIsSet ir_n11IsSet ir_czIsSet) 6
+							'(OR 2 2 (AND (PF mEqId) (PF h))))))))
 		(theorem F xs_iGm
 			((L D J M T Et X Y K Q E class) (sEt #"ir_isSet Et") (sX #"ir_isSet X") (sY #"ir_isSet Y")
 				(sK #"ir_isSet K") (hn #"bk_node L J M T = ir_op (ir_fGet Et) (ir_l2 X Y) K")
 				(h #"bk_mcode L D (bk_en L J M T) X Y Q E"))
 			#"bk_ins L D J M T Q E"
-			(mm1-proof (xs-ins xic-tab 'Q (xs-get 1 '(PF h)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab 'Q (xs-get 1 '(PF h))))))
 		(theorem F xs_iG7
 			((L D J M T Et X Y K E class) (sEt #"ir_isSet Et") (sX #"ir_isSet X") (sY #"ir_isSet Y")
 				(sK #"ir_isSet K") (hn #"bk_node L J M T = ir_op (ir_fGet Et) (ir_l2 X Y) K")
 				(he #"bk_eLdx = E"))
 			#"bk_ins L D J M T (Tb1 (Tb1 u1)) E"
-			(mm1-proof (xs-ins xic-tab '(Tb1 (Tb1 (u1))) (xs-get 2 xs-fin))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(Tb1 (Tb1 (u1))) (xs-get 2 xs-fin)))))
 		(theorem F xs_iG8
 			((L D J M T Et X Y K E class) (sEt #"ir_isSet Et") (sX #"ir_isSet X") (sY #"ir_isSet Y")
 				(sK #"ir_isSet K") (hn #"bk_node L J M T = ir_op (ir_fGet Et) (ir_l2 X Y) K")
 				(he #"bk_eSt x_rax (bk_ca L (bk_en L J M T)) = E"))
 			#"bk_ins L D J M T u8 E"
-			(mm1-proof (xs-ins xic-tab '(u8) (xs-get 3 xs-fin))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u8) (xs-get 3 xs-fin)))))
 		(theorem F xs_iSm
 			((L D J M T Et X Y Z K Q E class) (sEt #"ir_isSet Et") (sX #"ir_isSet X") (sY #"ir_isSet Y")
 				(sZ #"ir_isSet Z") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_eff (ir_eSet Et) (ir_l3 X Y Z) K")
 				(h #"bk_mcode L D (bk_en L J M T) X Y Q E"))
 			#"bk_ins L D J M T Q E"
-			(mm1-proof (xs-ins xic-tab 'Q (xs-set 1 '(PF h)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab 'Q (xs-set 1 '(PF h))))))
 		(theorem F xs_iS7
 			((L D J M T Et X Y Z K E class) (sEt #"ir_isSet Et") (sX #"ir_isSet X") (sY #"ir_isSet Y")
 				(sZ #"ir_isSet Z") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_eff (ir_eSet Et) (ir_l3 X Y Z) K")
 				(he #"bk_eLd x_rax (bk_xa L (bk_en L J M T) Z) = E"))
 			#"bk_ins L D J M T (Tb1 (Tb1 u1)) E"
-			(mm1-proof (xs-ins xic-tab '(Tb1 (Tb1 (u1))) (xs-set 2 xs-fin))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(Tb1 (Tb1 (u1))) (xs-set 2 xs-fin)))))
 		(theorem F xs_iS8
 			((L D J M T Et X Y Z K E class) (sEt #"ir_isSet Et") (sX #"ir_isSet X") (sY #"ir_isSet Y")
 				(sZ #"ir_isSet Z") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_eff (ir_eSet Et) (ir_l3 X Y Z) K") (he #"bk_eStx = E"))
 			#"bk_ins L D J M T u8 E"
-			(mm1-proof (xs-ins xic-tab '(u8) (xs-set 3 xs-fin))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u8) (xs-set 3 xs-fin)))))
 		# The table access prefix
-		(define (xs-mc i) (mm1-lazy (fresh (xs-injc 7 i '(iani mEqId (Teqcom he))))))
+		(define (xs-mc i) (mm1-lazy (refine (xs-injc 7 i '(iani mEqId (Teqcom he))))))
 		(theorem F xs_mc0 ((L D N X Y E class) (he #"bk_eLd x_rcx (bk_xa L N Y) = E"))
 			#"bk_mcode L D N X Y mz E"
 			(mm1-proof (xs-mc 1)))
@@ -767,86 +803,116 @@
 			((L D J M T X E class) (sX #"ir_isSet X") (hn #"bk_node L J M T = ir_exit X")
 				(he #"bk_eLd x_rdi (bk_xa L (bk_en L J M T) X) = E"))
 			#"bk_ins L D J M T mz E"
-			(mm1-proof (xs-ins xic-tab '(mz) (xs-exit 1))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(mz) (xs-exit 1)))))
 		(theorem F xs_iXb
 			((L D J M T X E class) (sX #"ir_isSet X") (hn #"bk_node L J M T = ir_exit X")
 				(he #"bk_eMovI x_rax x_exitNr = E"))
 			#"bk_ins L D J M T u1 E"
-			(mm1-proof (xs-ins xic-tab '(u1) (xs-exit 2))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u1) (xs-exit 2)))))
 		(theorem F xs_iXc
 			((L D J M T X E class) (sX #"ir_isSet X") (hn #"bk_node L J M T = ir_exit X") (he #"bk_eSys = E"))
 			#"bk_ins L D J M T u2 E"
-			(mm1-proof (xs-ins xic-tab '(u2) (xs-exit 3))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u2) (xs-exit 3)))))
 		# Jumps: the target load, the argument copies, `jmp rcx`
 		(theorem F xs_iJa
 			((L D J M T X A E class) (sX #"ir_isSet X") (sA #"ir_isSet A")
 				(hn #"bk_node L J M T = ir_jmp X A") (he #"bk_eLd x_rcx (bk_xa L (bk_en L J M T) X) = E"))
 			#"bk_ins L D J M T mz E"
-			(mm1-proof (xs-ins xic-tab '(mz) (xs-jmp 1 xs-fin))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(mz) (xs-jmp 1 xs-fin)))))
 		(theorem F xs_iJ1
 			((L D J M T X A I Q E class) (sX #"ir_isSet X") (sA #"ir_isSet A")
 				(hn #"bk_node L J M T = ir_jmp X A") (nI #"pNat I") (lI #"paLT I (bk_len A)")
 				(hq #"pAdd (pMul u2 I) u1 = Q") (he #"bk_eLd x_rax (bk_xa L (bk_en L J M T) (bk_at A I)) = E"))
 			#"bk_ins L D J M T Q E"
-			(mm1-proof (xs-ins xic-tab 'Q (xs-jmp 2 '(JC 1)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14)
+					(xs-ins xic-tab 'Q (xs-jmp 2 '(JC 1))))))
 		(theorem F xs_iJ2
 			((L D J M T X A I Q E class) (sX #"ir_isSet X") (sA #"ir_isSet A")
 				(hn #"bk_node L J M T = ir_jmp X A") (nI #"pNat I") (lI #"paLT I (bk_len A)")
 				(hq #"pAdd (pMul u2 I) u2 = Q") (he #"bk_eSt x_rax (bk_ca L (pAdd (bk_en L J M T) I)) = E"))
 			#"bk_ins L D J M T Q E"
-			(mm1-proof (xs-ins xic-tab 'Q (xs-jmp 2 '(JC 2)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14)
+					(xs-ins xic-tab 'Q (xs-jmp 2 '(JC 2))))))
 		(theorem F xs_iJ3
 			((L D J M T X A I Q E class) (sX #"ir_isSet X") (sA #"ir_isSet A")
 				(hn #"bk_node L J M T = ir_jmp X A") (nI #"pNat I") (lI #"paLT I (bk_len A)")
 				(hq #"pAdd (pMul u2 (pAdd (bk_len A) I)) u1 = Q")
 				(he #"bk_eLd x_rax (bk_ca L (pAdd (bk_en L J M T) I)) = E"))
 			#"bk_ins L D J M T Q E"
-			(mm1-proof (xs-ins xic-tab 'Q (xs-jmp 2 '(JC 3)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14)
+					(xs-ins xic-tab 'Q (xs-jmp 2 '(JC 3))))))
 		(theorem F xs_iJ4
 			((L D J M T X A I Q E class) (sX #"ir_isSet X") (sA #"ir_isSet A")
 				(hn #"bk_node L J M T = ir_jmp X A") (nI #"pNat I") (lI #"paLT I (bk_len A)")
 				(hq #"pAdd (pMul u2 (pAdd (bk_len A) I)) u2 = Q") (he #"bk_eSt x_rax (bk_ca L I) = E"))
 			#"bk_ins L D J M T Q E"
-			(mm1-proof (xs-ins xic-tab 'Q (xs-jmp 2 '(JC 4)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14)
+					(xs-ins xic-tab 'Q (xs-jmp 2 '(JC 4))))))
 		(theorem F xs_iJz
 			((L D J M T X A Q E class) (sX #"ir_isSet X") (sA #"ir_isSet A")
 				(hn #"bk_node L J M T = ir_jmp X A") (hq #"pAdd (pMul u4 (bk_len A)) u1 = Q")
 				(he #"bk_eJmp = E"))
 			#"bk_ins L D J M T Q E"
-			(mm1-proof (xs-ins xic-tab 'Q (xs-jmp 3 '(AND (PF (Teqcom hq)) (PF (Teqcom he)))))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab 'Q (xs-jmp 3 '(AND (PF (Teqcom hq)) (PF (Teqcom he))))))))
 		# Branches
 		(theorem F xs_iRa
 			((L D J M T X B C E class) (sX #"ir_isSet X") (sB #"ir_isSet B") (sC #"ir_isSet C")
 				(hn #"bk_node L J M T = ir_br X B C") (he #"bk_eLd x_rcx (bk_xa L (bk_en L J M T) X) = E"))
 			#"bk_ins L D J M T mz E"
-			(mm1-proof (xs-ins xic-tab '(mz) (xs-br 1))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(mz) (xs-br 1)))))
 		(theorem F xs_iRb
 			((L D J M T X B C E class) (sX #"ir_isSet X") (sB #"ir_isSet B") (sC #"ir_isSet C")
 				(hn #"bk_node L J M T = ir_br X B C") (he #"bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1)))) = E"))
 			#"bk_ins L D J M T u1 E"
-			(mm1-proof (xs-ins xic-tab '(u1) (xs-br 2))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u1) (xs-br 2)))))
 		(theorem F xs_iRc
 			((L D J M T X B C E class) (sX #"ir_isSet X") (sB #"ir_isSet B") (sC #"ir_isSet C")
 				(hn #"bk_node L J M T = ir_br X B C")
 				(he #"bk_eMovI x_rcx (bk_addr (bk_idx L J M u1 mz)) = E"))
 			#"bk_ins L D J M T u2 E"
-			(mm1-proof (xs-ins xic-tab '(u2) (xs-br 3))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u2) (xs-br 3)))))
 		(theorem F xs_iRd
 			((L D J M T X B C E class) (sX #"ir_isSet X") (sB #"ir_isSet B") (sC #"ir_isSet C")
 				(hn #"bk_node L J M T = ir_br X B C") (he #"bk_eJmp = E"))
 			#"bk_ins L D J M T (Tb1 u1) E"
-			(mm1-proof (xs-ins xic-tab '(Tb1 (u1)) (xs-br 4))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(Tb1 (u1)) (xs-br 4)))))
 		(theorem F xs_iRe
 			((L D J M T X B C E class) (sX #"ir_isSet X") (sB #"ir_isSet B") (sC #"ir_isSet C")
 				(hn #"bk_node L J M T = ir_br X B C")
 				(he #"bk_eMovI x_rcx (bk_addr (bk_idx L J (ms M) mz mz)) = E"))
 			#"bk_ins L D J M T u4 E"
-			(mm1-proof (xs-ins xic-tab '(u4) (xs-br 5))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(u4) (xs-br 5)))))
 		(theorem F xs_iRf
 			((L D J M T X B C E class) (sX #"ir_isSet X") (sB #"ir_isSet B") (sC #"ir_isSet C")
 				(hn #"bk_node L J M T = ir_br X B C") (he #"bk_eJmp = E"))
 			#"bk_ins L D J M T (Tb1 u2) E"
-			(mm1-proof (xs-ins xic-tab '(Tb1 (u2)) (xs-br 6))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(xs-ins xic-tab '(Tb1 (u2)) (xs-br 6)))))
 		# Data cells: frame entries, other frame cells, table cells; the cell values
 		(theorem F xs_exND
 			((bound x set) (G wff) (A class) (P (wff x)) (n #"pNat A") (h #"G /\ (finiteNat x /\ x = A) -> P"))
@@ -875,10 +941,10 @@
 					(lambda (i)
 						(tac-bind (tac-bind (xs-dcF) (lambda (%v236) (tac-return (nth 2 %v236))))
 							(lambda (X)
-								(tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (xs-tr xic-tab (nth 2 (nth 1 X)) i 'anr 'hs) (lambda (%v237) (tac-return (list 'iand (xs-wb 'lI) %v237)))) (lambda (%v238) (tac-bind (xs-tr xic-tab (nth 2 X) i 'anr '(Teqcom hv)) (lambda (%v239) (tac-return (list 'iand %v238 %v239)))))) (lambda (%v240) (tac-return (list 'xs_exN 'nI %v240)))) (lambda (%v241) (tac-return (xs-injc 2 1 %v241)))) (lambda (%v242) (tac-return (list 'iani 'lc %v242)))) (lambda (%v243) (tac-return (xs-injc 2 1 %v243)))) (lambda (%v244) (fresh %v244)))))))))
+								(mm1-with-dummies (aux1 aux2) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (xs-tr xic-tab (nth 2 (nth 1 X)) i 'anr 'hs) (lambda (%v237) (tac-return (list 'iand (xs-wb 'lI) %v237)))) (lambda (%v238) (tac-bind (xs-tr xic-tab (nth 2 X) i 'anr '(Teqcom hv)) (lambda (%v239) (tac-return (list 'iand %v238 %v239)))))) (lambda (%v240) (tac-return (list 'xs_exN 'nI %v240)))) (lambda (%v241) (tac-return (xs-injc 2 1 %v241)))) (lambda (%v242) (tac-return (list 'iani 'lc %v242)))) (lambda (%v243) (tac-return (xs-injc 2 1 %v243)))))))))))
 		(theorem F xs_dcZ ((L D C class) (lc #"paLT C bk_fs") (nl #"~ paLT C (bk_k L mz)"))
 			#"bk_dcell L D C mz"
-			(fresh (xs-injc 2 1 (list 'iani 'lc (xs-injc 2 2 '(iani nl mEqId))))))
+			(with-dummies (aux1 aux2) (xs-injc 2 1 (list 'iani 'lc (xs-injc 2 2 '(iani nl mEqId))))))
 		(theorem F xs_dcT
 			((L D C R I V class) (nR #"pNat R") (lR #"paLT R (bk_nt D)") (nI #"pNat I")
 				(lI #"paLT I (bk_ncell D)") (hc #"pAdd bk_fs (pAdd (pMul R (bk_ncell D)) I) = C")
@@ -894,7 +960,7 @@
 								(tac-bind (tac-bind (xs-dcB) (lambda (%v247) (tac-return (nth 2 %v247)))) (lambda (%v248) (tac-return (nth 2 %v248))))
 								(lambda (%v249) (tac-return (nth 1 %v249))))
 							(lambda (i)
-								(tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (xs-dcT) (lambda (%v250) (xic-w xic-tab %v250 (list (list r '(Lsyl anr anl)) (list i '(Lsyl anr anr)))))) (lambda (%v251) (tac-return (list 'mpbird %v251 '(La1i (iani (Teqcom hc) (Teqcom hv))))))) (lambda (%v252) (tac-return (list 'iand '(iand (iand (Lsyl anl anl) (mpbird (Lsyl word_ltCongL (Lsyl anr anl)) (La1i lR))) (iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (La1i lI)))) %v252)))) (lambda (%v253) (tac-return (list 'xs_exND 'nI %v253)))) (lambda (%v254) (tac-return (list 'xs_exN 'nR %v254)))) (lambda (%v255) (tac-return (xs-injc 2 2 %v255)))) (lambda (%v256) (fresh %v256)))))))))
+								(mm1-with-dummies (aux1 aux2) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (xs-dcT) (lambda (%v250) (xic-w xic-tab %v250 (list (list r '(Lsyl anr anl)) (list i '(Lsyl anr anr)))))) (lambda (%v251) (tac-return (list 'mpbird %v251 '(La1i (iani (Teqcom hc) (Teqcom hv))))))) (lambda (%v252) (tac-return (list 'iand '(iand (iand (Lsyl anl anl) (mpbird (Lsyl word_ltCongL (Lsyl anr anl)) (La1i lR))) (iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (La1i lI)))) %v252)))) (lambda (%v253) (tac-return (list 'xs_exND 'nI %v253)))) (lambda (%v254) (tac-return (list 'xs_exN 'nR %v254)))) (lambda (%v255) (tac-return (xs-injc 2 2 %v255)))))))))))
 		(theorem F xs_dvAt
 			((L D C V class) (src #"bk_src L D") (nC #"pNat C") (sV #"ir_isSet V") (hd #"bk_dcell L D C V"))
 			#"x_at (bk_DV L D) C = V"
@@ -904,33 +970,30 @@
 							'(!! opsUse w (La1i sV)
 								(mEqTrd (Lmpd (mpbird (Lsyl bkSc_k_bk_dcell_3 anr) (La1i hd)) (Lmpd (Lsyl anr anl) (Lmpd (La1i nC) (La1i (ax_mp src bkS_dcFun))))) anr)))
 						(BW '(mpbird (Lsyl bkSc_k_bk_dcell_3 anr) (La1i hd))))
-					(fresh
+					(refine
 						(list 'ax_mp
 							(list 'ax_mp 'tru (list '!! 'iald 'c (list 'ibid (list 'exp FW) (list 'exp BW))))
-							'(ax_mp nC (ax_mp sV bkS_fdvAt)))))))
+							'(ax_mp nC (ax_mp sV (!! bkS_fdvAt aux1))))))))
 		(theorem F xs_encW1 ((L D X class)) #"bk_enc L D (ir_tWord ir_w1) X = X"
 			'bkS_encW1)
 		(theorem F xs_encC ((L D S X class) (sS #"ir_isSet S")) #"bk_enc L D (ir_tCode S) X = bk_cv L X"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3)
 					(tac-bind
 						(tac-bind (xic-w xic-tab '(wceq (ir_tCode S) (ir_tCode (cv s))) '((s Lid)))
 							(lambda (%v257) (tac-return (list 'xs_ex1 'sS %v257 'mEqId))))
-						(lambda (%v258) (tac-return (list 'ax_mp %v258 'wr_iteT))))
-					(lambda (%v259) (fresh %v259)))))
+						(lambda (%v258) (tac-return (list 'ax_mp %v258 'wr_iteT)))))))
 		(theorem F xs_cvI
 			((L D V J class) (src #"bk_src L D") (nJ #"pNat J") (lJ #"paLT J (bk_nb L)") (hv #"bk_bv L J = V"))
 			#"bk_cv L V = bk_addr (bk_bs L J)"
-			(fresh
-				'(ax_mp tru @ !! opsUseNat r (La1i nJ) @ Lsyl bkLc_k_bk_addr_0 @ Lsyl bkLc_k_bk_bs_1 @ mEqTrd
-					(Lmpd (mEqTrd (Lsyl xi_k_bk_bv_1 (Lsyl anr anr)) (La1i hv))
-						(Lmpd (iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (La1i lJ)))
-							(La1i (ax_mp src bkS_jBlkEq)))) (Lsyl anr anr))))
+			'(ax_mp tru @ !! opsUseNat r (La1i nJ) @ Lsyl bkLc_k_bk_addr_0 @ Lsyl bkLc_k_bk_bs_1 @ mEqTrd
+				(Lmpd (mEqTrd (Lsyl xi_k_bk_bv_1 (Lsyl anr anr)) (La1i hv))
+					(Lmpd (iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (La1i lJ)))
+						(La1i (ax_mp src bkS_jBlkEq)))) (Lsyl anr anr)))
 		(theorem F xs_tixI
 			((L D H R class) (src #"bk_src L D") (nR #"pNat R") (lR #"paLT R (bk_nt D)") (hh #"bk_th D R = H"))
 			#"bk_tix D H = R"
-			(fresh
-				'(ax_mp tru @ !! opsUseNat r (La1i nR) @ mEqTrd
-					(Lmpd (mEqTrd (Lsyl xs_thC (Lsyl anr anr)) (La1i hh))
-						(Lmpd (iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (La1i lR)))
-							(La1i (ax_mp src bkS_ftix)))) (Lsyl anr anr))))))
+			'(ax_mp tru @ !! opsUseNat r (La1i nR) @ mEqTrd
+				(Lmpd (mEqTrd (Lsyl xs_thC (Lsyl anr anr)) (La1i hh))
+					(Lmpd (iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (La1i lR)))
+						(La1i (ax_mp src bkS_ftix)))) (Lsyl anr anr)))))

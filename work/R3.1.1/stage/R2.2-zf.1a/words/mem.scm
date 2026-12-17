@@ -18,50 +18,45 @@
 		(def F wasm_store ((L N Mem A class) (x set) (Mem2 class) (dummy s set)) wff
 			#"E. s (iterEdge s x L /\ Mem2 = seq_write Mem A s N)")
 		(theorem F wasm_sliceCong ((A B S K class)) #"A = B -> bytes_slice A S K = bytes_slice B S K"
-			(fresh '(mAbsCond @ exeqd @ exeqd @ aneq2d @ aneq2d @ exeqd @ aneq2d seq_edgeCong)))
+			'(!! mAbsCond aux1 @ !! exeqd aux2 @ !! exeqd aux4 @ aneq2d @ aneq2d @ !! exeqd aux3 @ aneq2d seq_edgeCong))
 		(theorem F wasm_writeCongW ((S A W U K class)) #"W = U -> seq_write S A W K = seq_write S A U K"
-			(fresh '(mAbsCond @ exeqd @ exeqd @ aneq2d @ oreq1d @ exeqd @ aneq2d seq_edgeCong)))
+			'(!! mAbsCond aux1 @ !! exeqd aux2 @ !! exeqd aux4 @ aneq2d @ oreq1d @ !! exeqd aux3 @ aneq2d seq_edgeCong))
 		(theorem F pub wasm_inSlice ((Mem Z A N class))
 			#"wasm_inMem Mem Z A N -> bytes_seq (bytes_slice Mem A N) N"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				'(!! opsUse r anr @ Lsyl (bi2i seq_bytes) @ Lmpd
 					(bytes_gapCases (sylc pAddNat (anwl anllr) (anwl anlr)) (Lsyl indNatCv anrl) anrr) @ Lmpd
 					(anwl anlr) @ Lmpd (anwl anllr) @ Lsyl seq_sliceSeq (Lsyl (bi1i seq_bytes) (anwl an3l)))))
 		(theorem F pub wasm_loadTotal ((L K N Mem Z A class) (bound x set))
 			#"wasm_levOk L K N -> wasm_inMem Mem Z A N -> E. x wasm_load L N Mem A x"
-			(fresh
-				'(exp @ !! opsUse s (Lsyl seq_materialize @ Lsyl (bi1i seq_bytes) @ Lsyl wasm_inSlice anr) @
-					Lmpd
-					(sylc wasm_levT (anwl anl) @ mpbird (Lsyl wasm_bseqCong anr)
-						(anwl @ Lsyl wasm_inSlice anr)) @ !! eximd x @ exp @ put @ exp @ iand
-					(mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anlr anr)) (mpbird (Lsyl edgeL anl) (Lsyl anr anr)))))
+			'(exp @ !! opsUse s (Lsyl seq_materialize @ Lsyl (bi1i seq_bytes) @ Lsyl wasm_inSlice anr) @
+				Lmpd
+				(sylc wasm_levT (anwl anl) @ mpbird (Lsyl wasm_bseqCong anr)
+					(anwl @ Lsyl wasm_inSlice anr)) @ !! eximd x @ exp @ !! put aux1 @ exp @ iand
+				(mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anlr anr)) (mpbird (Lsyl edgeL anl) (Lsyl anr anr))))
 		(theorem F pub wasm_loadUnique ((L K N Mem A class) (x y set))
 			#"wasm_levOk L K N -> wasm_load L N Mem A x -> wasm_load L N Mem A y -> x =s y"
-			(fresh
-				'(exp @ exp @ !! opsUse s anlr @ !! opsUse s2 (anwl anr) @ Lmpd
-					(mpbird (Lsyl edgeL @ Lsyl (bi1i mSetEq) @ mEqTrd (Lsyl anl anlr) (opsSym @ Lsyl anl anr))
-						(Lsyl anr anr)) @ sylc wasm_levF an4l (Lsyl anr anlr))))
+			'(exp @ exp @ !! opsUse s anlr @ !! opsUse s2 (anwl anr) @ Lmpd
+				(mpbird (Lsyl edgeL @ Lsyl (bi1i mSetEq) @ mEqTrd (Lsyl anl anlr) (opsSym @ Lsyl anl anr))
+					(Lsyl anr anr)) @ sylc wasm_levF an4l (Lsyl anr anlr)))
 		(theorem F pub wasm_loadRange ((L K N Mem A class) (x set))
 			#"wasm_levOk L K N -> wasm_load L N Mem A x -> word_below K x"
-			(fresh '(exp @ !! opsUse s anr @ Lsyl anl @ sylc wasm_levB anll (Lsyl anr anr))))
+			'(exp @ !! opsUse s anr @ Lsyl anl @ sylc wasm_levB anll (Lsyl anr anr)))
 		(theorem F pub wasm_storeOut ((L N Mem A Mem2 class) (x i b set))
 			#"wasm_store L N Mem A x Mem2 -> ~ seq_win A N i -> (bytes_at Mem2 i b <-> bytes_at Mem i b)"
-			(fresh
-				'(exp @ !! opsUse s anl @ bitrd (Lsyl seq_edgeCong @ Lsyl anr anr) (Lsyl seq_writeOut anlr))))
+			'(exp @ !! opsUse s anl @ bitrd (Lsyl seq_edgeCong @ Lsyl anr anr) (Lsyl seq_writeOut anlr)))
 		(theorem F pub wasm_storeUnique ((L K N Mem A Mem2 Mem3 class) (x set))
 			#"wasm_levOk L K N -> wasm_store L N Mem A x Mem2 -> wasm_store L N Mem A x Mem3 -> Mem2 = Mem3"
-			(fresh
-				'(exp @ exp @ !! opsUse s anlr @ !! opsUse s2 (anwl anr) @ mEqTrd (Lsyl anr anlr) @ mEqTrd
-					(Lsyl wasm_writeCongW @ Lsyl (bi2i mSetEq) @ Lmpd (Lsyl anl anr) @ sylc wasm_levU an4l
-						(Lsyl anl anlr)) (opsSym @ Lsyl anr anr))))
+			'(exp @ exp @ !! opsUse s anlr @ !! opsUse s2 (anwl anr) @ mEqTrd (Lsyl anr anlr) @ mEqTrd
+				(Lsyl wasm_writeCongW @ Lsyl (bi2i mSetEq) @ Lmpd (Lsyl anl anr) @ sylc wasm_levU an4l
+					(Lsyl anl anlr)) (opsSym @ Lsyl anr anr)))
 		(theorem F pub wasm_storeAt ((L N Mem A class) (x s set))
 			#"iterEdge s x L -> wasm_store L N Mem A x (seq_write Mem A s N)"
-			(fresh
-				'(put @ exp @ iand (mpbird (Lsyl edgeL anl) anr)
-					(Lsyl wasm_writeCongW @ opsSym @ Lsyl (bi2i mSetEq) anl))))
+			'(!! put aux1 @ exp @ iand (mpbird (Lsyl edgeL anl) anr)
+				(Lsyl wasm_writeCongW @ opsSym @ Lsyl (bi2i mSetEq) anl)))
 		(theorem F pub wasm_storeSeq ((L K N Mem Z A Mem2 class) (x set))
 			#"wasm_levOk L K N -> wasm_inMem Mem Z A N -> wasm_store L N Mem A x Mem2 -> bytes_seq Mem2 Z"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(exp @ exp @ !! opsUse s anr @ !! opsUse r (Lsyl anr @ anwl anlr) @ mpbird
 					(Lsyl wasm_bseqCong @ Lsyl anr anlr) @ Lsyl (bi2i seq_bytes) @ Lmpd anrr @ Lmpd
 					(Lsyl indNatCv anrl) @ Lmpd (Lsyl anllr @ Lsyl anlr anll) @ sylc seq_writeSeq
@@ -69,7 +64,7 @@
 					(Lsyl (bi1i seq_bytes) @ Lsyl anr @ sylc wasm_levB (Lsyl anll anll) (Lsyl anl anlr)))))
 		(theorem F pub wasm_storeLoad ((L K N Mem Z A Mem2 class) (x set))
 			#"wasm_levOk L K N -> wasm_inMem Mem Z A N -> wasm_store L N Mem A x Mem2 -> wasm_load L N Mem2 A x"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				'(exp @ exp @ !! opsUse s anr @ !! opsUse r (Lsyl anr @ anwl anlr) @ put @ exp @ iand
 					(mEqTrd (Lsyl (bi2i mSetEq) anl) @ opsSym @ mEqTrd
 						(Lsyl wasm_sliceCong @ Lsyl anr @ Lsyl anlr anr) @ Lmpd (Lsyl anrr anr) @ Lmpd
@@ -79,7 +74,7 @@
 							(Lsyl anl @ Lsyl anlr anr))) (mpbird (Lsyl edgeL anl) @ Lsyl anl @ Lsyl anlr anr))))
 		(theorem F pub wasm_loadStore ((L K N Mem Z A class) (x set))
 			#"wasm_levOk L K N -> wasm_inMem Mem Z A N -> wasm_load L N Mem A x -> wasm_store L N Mem A x Mem"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				'(exp @ exp @ !! opsUse s anr @ !! opsUse r (Lsyl anr @ anwl anlr) @ put @ exp @ iand
 					(mpbird (Lsyl edgeL anl) @ Lsyl anr @ Lsyl anlr anr)
 					(mEqTrd

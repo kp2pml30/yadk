@@ -31,7 +31,7 @@
 		(theorem F quote_fitsCong ((A B class)) #"A = B -> (sys_fits A <-> sys_fits B)"
 			'(aneqd bNatCong word_ltCongL))
 		(theorem F quote_seqLen ((S A B class)) #"A = B -> (bytes_seq S A <-> bytes_seq S B)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(aneq1d @ aneqd (aneqd (aneq1d bNatCong) (!! aleqd i @ imeq1d lit_belowLen))
 					(!! aleqd i @ !! aleqd b @ imeq2d @ aneq1d lit_belowLen))))
 		(theorem F quote_ref0Set () #"quote_isSet (quote_ref mz)"
@@ -92,57 +92,53 @@
 			'(quote_writeSet quote_zeroIsSet quote_ref0Set quote_ref1Set))
 		(theorem F quote_helloStmt ((w set))
 			#"w = quote_helloWrite -> quote_stmtOk mz lit_data quote_helloLets w"
-			(fresh
-				'(!! opsUse hs (La1i quote_zeroIsSet) @ !! opsUse xs (La1i quote_ref0Set) @ !! opsUse ys
-					(La1i quote_ref1Set) @ !! opsUse as (La1i quote_zeroIsSet) @ !! opsUse ns
-					(La1i quote_twelveSet) @ !! opsUse ks (La1i quote_twelveSet) @ Lsyl (!! iex hs) @ Lsyl
-					(!! iex xs) @ Lsyl (!! iex ys) @ Lsyl (!! iex as) @ Lsyl (!! iex ns) @ iand
+			'(!! opsUse hs (La1i quote_zeroIsSet) @ !! opsUse xs (La1i quote_ref0Set) @ !! opsUse ys
+				(La1i quote_ref1Set) @ !! opsUse as (La1i quote_zeroIsSet) @ !! opsUse ns
+				(La1i quote_twelveSet) @ !! opsUse ks (La1i quote_twelveSet) @ Lsyl (!! iex hs) @ Lsyl
+				(!! iex xs) @ Lsyl (!! iex ys) @ Lsyl (!! iex as) @ Lsyl (!! iex ns) @ iand
+				(iand
 					(iand
 						(iand
-							(iand
-								(mEqTrd an6l @ sylc quote_pairEq (La1i mEqId) @ sylc quote_pairEq (Lsyl Teqcom an5lr) @ sylc quote_pairEq (Lsyl Teqcom an4lr) (Lsyl Teqcom an3lr))
-								an5lr) (mpbird (Lsyl quote_valCong an4lr) (Lsyl (bi2i quote_helloOff) anllr)))
-						(mpbird (Lsyl quote_valCong an3lr) (Lsyl (bi2i quote_helloLen) anlr)))
-					(iand
-						(Lsyl (!! iex ks) @ iand
-							(iand (mpbird (Lsyl quote_seqLen anr) (La1i lit_data_seq))
-								(mpbird (Lsyl word_ltCongL anr) (La1i quote_word12)))
-							(Lsyl orl @ mEqTrd (Taddeqd anllr anlr) @ mEqTrd (La1i quote_add0w12)
-								(Lsyl Teqcom anr))) (mpbird (Lsyl quote_fitsCong anlr) (La1i sys_fits12))))))
+							(mEqTrd an6l @ sylc quote_pairEq (La1i mEqId) @ sylc quote_pairEq (Lsyl Teqcom an5lr) @ sylc quote_pairEq (Lsyl Teqcom an4lr) (Lsyl Teqcom an3lr))
+							an5lr) (mpbird (Lsyl quote_valCong an4lr) (Lsyl (bi2i quote_helloOff) anllr)))
+					(mpbird (Lsyl quote_valCong an3lr) (Lsyl (bi2i quote_helloLen) anlr)))
+				(iand
+					(Lsyl (!! iex ks) @ iand
+						(iand (mpbird (Lsyl quote_seqLen anr) (La1i lit_data_seq))
+							(mpbird (Lsyl word_ltCongL anr) (La1i quote_word12)))
+						(Lsyl orl @ mEqTrd (Taddeqd anllr anlr) @ mEqTrd (La1i quote_add0w12)
+							(Lsyl Teqcom anr))) (mpbird (Lsyl quote_fitsCong anlr) (La1i sys_fits12)))))
 		(theorem F quote_helloList () #"quote_listAccepted mz lit_data quote_helloLets quote_helloBody"
-			(fresh
-				'(ax_mp tru @ !! opsUse w (La1i quote_helloWriteSet) @ !! opsUse v (La1i quote_zeroIsSet) @ !!
-					opsUse l (La1i orderedPairExists) @ !! opsUse f (La1i quote_zeroIsSet) @ Lsyl (!! iex l) @
-					Lsyl (!! iex f) @ iand
-					(iand (mEqTrd (Lsyl (bi1i quote_pairOp) anlr) (sylc quote_pairEq an3lr anllr))
-						(sylc quote_reachCons
-							(Lsyl (bi2i quote_accAt) @ Lsyl (!! iex w) @ iand anlr @ Lsyl quote_helloStmt
-								an3lr)
-							(mpbird
-								(Lsyl quote_reachEqR @ sylc zEmptyUnique (Lsyl quote_eqNil anr) (Lsyl quote_eqNil anllr))
-								(La1i quote_reachRefl)))) (Lsyl quote_eqNil anr))))
+			'(ax_mp tru @ !! opsUse w (La1i quote_helloWriteSet) @ !! opsUse v (La1i quote_zeroIsSet) @ !!
+				opsUse l (La1i orderedPairExists) @ !! opsUse f (La1i quote_zeroIsSet) @ Lsyl (!! iex l) @
+				Lsyl (!! iex f) @ iand
+				(iand (mEqTrd (Lsyl (bi1i quote_pairOp) anlr) (sylc quote_pairEq an3lr anllr))
+					(sylc quote_reachCons
+						(Lsyl (bi2i quote_accAt) @ Lsyl (!! iex w) @ iand anlr @ Lsyl quote_helloStmt
+							an3lr)
+						(mpbird
+							(Lsyl quote_reachEqR @ sylc zEmptyUnique (Lsyl quote_eqNil anr) (Lsyl quote_eqNil anllr))
+							(La1i quote_reachRefl)))) (Lsyl quote_eqNil anr)))
 		# Gate: the quote of `hello.yair` is accepted
 		(theorem F pub quote_helloAccepted ()
 			#"quote_accepted mz lit_data quote_helloLets quote_helloBody quote_helloExit"
-			(fresh
-				'(iani
+			'(iani
+				(iani
 					(iani
-						(iani
-							(iani quote_zeroIsSet
-								(eximi (iand (mpbiri lit_data_seq quote_seqLen) (mpbiri quote_word12 word_ltCongL)) quote_twelveSet))
-							quote_helloLetsOk) quote_helloList) (eximi (bi2i quote_helloOk) quote_zeroIsSet))))
+						(iani quote_zeroIsSet
+							(!! eximi aux1 (iand (mpbiri lit_data_seq quote_seqLen) (mpbiri quote_word12 word_ltCongL)) quote_twelveSet))
+						quote_helloLetsOk) quote_helloList) (!! eximi aux2 (bi2i quote_helloOk) quote_zeroIsSet)))
 		# Gate: the quoted hello block is one returning write of `lit_data[0, 12)` to fd 1, then `exit 0`
 		(theorem F pub quote_helloRun ((s h set) (bound tr o d b a n r l x t set))
 			#"quote_run quote_anyHost mz lit_data quote_helloLets quote_helloBody quote_helloExit s h tr o <-> E. d E. b (d = lit_data /\ sys_mem s h d /\ b = mz /\ E. a (a = mz /\ E. n (n = Tb0 (Tb0 (Tb1 (Tb1 mz))) /\ E. r E. l src_write s h a n tr (bytes_slice d a n) r l x t (src_exit o b t))))"
-			(fresh
-				'(exeqi @ exeqi @ bitr (exeqi anass) @ bitr word_exAn @ aneq (aneq2i quote_helloOk) @ bitr
-					(ax_mp tru @ quote_listCons (La1i quote_helloWriteSet) (La1i quote_zeroIsSet)) @ bitr
-					(exeqi @ aneq2i quote_listNil) @ ax_mp tru @ quote_onePtD
-					(quote_writeStep anr (La1i quote_zeroIsSet) (La1i quote_ref0Set) (La1i quote_ref1Set)
-						(La1i mEqId) (La1i quote_helloOff) (La1i quote_helloLen)) (La1i quote_helloWriteSet))))
+			'(exeqi @ exeqi @ bitr (exeqi anass) @ bitr word_exAn @ aneq (aneq2i quote_helloOk) @ bitr
+				(ax_mp tru @ !! quote_listCons aux3 aux1 aux2 _ _ (La1i quote_helloWriteSet) (La1i quote_zeroIsSet)) @ bitr
+				(exeqi @ aneq2i quote_listNil) @ ax_mp tru @ quote_onePtD
+				(quote_writeStep anr (La1i quote_zeroIsSet) (La1i quote_ref0Set) (La1i quote_ref1Set)
+					(La1i mEqId) (La1i quote_helloOff) (La1i quote_helloLen)) (La1i quote_helloWriteSet)))
 		(theorem F quote_runListCongL ((Hc M G class) (s h d l l2 tr o b set))
 			#"l =s l2 -> (quote_runList Hc M G s h d l tr o b <-> quote_runList Hc M G s h d l2 tr o b)"
-			(fresh '(!! exeqd u @ !! exeqd v @ !! exeqd z @ aneq1d @ aneq1d @ aneq1d opCongA)))
+			'(!! exeqd u @ !! exeqd v @ !! exeqd z @ aneq1d @ aneq1d @ aneq1d opCongA))
 		(theorem F quote_listAt
 			((P wff) (Hc M G class) (s h d tr o b l2 set) (bound l set) (L class) (hl #"P -> l2 = L")
 				(hs #"P -> quote_isSet L"))
@@ -185,101 +181,94 @@
 			'(quote_pairIsSet quote_swapTailSet quote_zeroIsSet))
 		(theorem F quote_swapHeadOk ((w set))
 			#"w = quote_swapHead -> quote_stmtOk mz quote_swapData quote_swapLets w"
-			(fresh
-				'(!! opsUse hs (La1i quote_zeroIsSet) @ !! opsUse xs (La1i quote_ref0Set) @ !! opsUse ys
-					(La1i quote_lit5Set) @ !! opsUse as (La1i quote_fiveSet) @ !! opsUse ns
-					(La1i quote_fiveSet) @ !! opsUse ks (La1i quote_tenSet) @ Lsyl (!! iex hs) @ Lsyl
-					(!! iex xs) @ Lsyl (!! iex ys) @ Lsyl (!! iex as) @ Lsyl (!! iex ns) @ iand
+			'(!! opsUse hs (La1i quote_zeroIsSet) @ !! opsUse xs (La1i quote_ref0Set) @ !! opsUse ys
+				(La1i quote_lit5Set) @ !! opsUse as (La1i quote_fiveSet) @ !! opsUse ns
+				(La1i quote_fiveSet) @ !! opsUse ks (La1i quote_tenSet) @ Lsyl (!! iex hs) @ Lsyl
+				(!! iex xs) @ Lsyl (!! iex ys) @ Lsyl (!! iex as) @ Lsyl (!! iex ns) @ iand
+				(iand
 					(iand
 						(iand
-							(iand
-								(mEqTrd an6l @ sylc quote_pairEq (La1i mEqId) @ sylc quote_pairEq (Lsyl Teqcom an5lr) @ sylc quote_pairEq (Lsyl Teqcom an4lr) (Lsyl Teqcom an3lr))
-								an5lr) (mpbird (Lsyl quote_valCong an4lr) (Lsyl (bi2i quote_swapOff) anllr)))
-						(mpbird (Lsyl quote_valCong an3lr) (Lsyl (bi2i quote_swapFive) anlr)))
-					(iand
-						(Lsyl (!! iex ks) @ iand
-							(iand (mpbird (Lsyl quote_seqLen anr) (La1i quote_swapSeq))
-								(mpbird (Lsyl word_ltCongL anr) (La1i quote_word10)))
-							(Lsyl orl @ mEqTrd (Taddeqd anllr anlr) @ mEqTrd (La1i quote_add5w5)
-								(Lsyl Teqcom anr))) (mpbird (Lsyl quote_fitsCong anlr) (La1i quote_fits5))))))
+							(mEqTrd an6l @ sylc quote_pairEq (La1i mEqId) @ sylc quote_pairEq (Lsyl Teqcom an5lr) @ sylc quote_pairEq (Lsyl Teqcom an4lr) (Lsyl Teqcom an3lr))
+							an5lr) (mpbird (Lsyl quote_valCong an4lr) (Lsyl (bi2i quote_swapOff) anllr)))
+					(mpbird (Lsyl quote_valCong an3lr) (Lsyl (bi2i quote_swapFive) anlr)))
+				(iand
+					(Lsyl (!! iex ks) @ iand
+						(iand (mpbird (Lsyl quote_seqLen anr) (La1i quote_swapSeq))
+							(mpbird (Lsyl word_ltCongL anr) (La1i quote_word10)))
+						(Lsyl orl @ mEqTrd (Taddeqd anllr anlr) @ mEqTrd (La1i quote_add5w5)
+							(Lsyl Teqcom anr))) (mpbird (Lsyl quote_fitsCong anlr) (La1i quote_fits5)))))
 		(theorem F quote_swapTailOk ((w set))
 			#"w = quote_swapTail -> quote_stmtOk mz quote_swapData quote_swapLets w"
-			(fresh
-				'(!! opsUse hs (La1i quote_zeroIsSet) @ !! opsUse xs (La1i quote_lit0Set) @ !! opsUse ys
-					(La1i quote_lit5Set) @ !! opsUse as (La1i quote_zeroIsSet) @ !! opsUse ns
-					(La1i quote_fiveSet) @ !! opsUse ks (La1i quote_tenSet) @ Lsyl (!! iex hs) @ Lsyl
-					(!! iex xs) @ Lsyl (!! iex ys) @ Lsyl (!! iex as) @ Lsyl (!! iex ns) @ iand
+			'(!! opsUse hs (La1i quote_zeroIsSet) @ !! opsUse xs (La1i quote_lit0Set) @ !! opsUse ys
+				(La1i quote_lit5Set) @ !! opsUse as (La1i quote_zeroIsSet) @ !! opsUse ns
+				(La1i quote_fiveSet) @ !! opsUse ks (La1i quote_tenSet) @ Lsyl (!! iex hs) @ Lsyl
+				(!! iex xs) @ Lsyl (!! iex ys) @ Lsyl (!! iex as) @ Lsyl (!! iex ns) @ iand
+				(iand
 					(iand
 						(iand
-							(iand
-								(mEqTrd an6l @ sylc quote_pairEq (La1i mEqId) @ sylc quote_pairEq (Lsyl Teqcom an5lr) @ sylc quote_pairEq (Lsyl Teqcom an4lr) (Lsyl Teqcom an3lr))
-								an5lr) (mpbird (Lsyl quote_valCong an4lr) (Lsyl (bi2i quote_swapZero) anllr)))
-						(mpbird (Lsyl quote_valCong an3lr) (Lsyl (bi2i quote_swapFive) anlr)))
-					(iand
-						(Lsyl (!! iex ks) @ iand
-							(iand (mpbird (Lsyl quote_seqLen anr) (La1i quote_swapSeq))
-								(mpbird (Lsyl word_ltCongL anr) (La1i quote_word10)))
-							(Lsyl orr @ mpbird
-								(Lsyl word_ltCongL @ mEqTrd (Taddeqd anllr anlr) (La1i quote_add0w5)) @ mpbird
-								(Lsyl ordLtCongR anr) (La1i quote_lt5w10)))
-						(mpbird (Lsyl quote_fitsCong anlr) (La1i quote_fits5))))))
+							(mEqTrd an6l @ sylc quote_pairEq (La1i mEqId) @ sylc quote_pairEq (Lsyl Teqcom an5lr) @ sylc quote_pairEq (Lsyl Teqcom an4lr) (Lsyl Teqcom an3lr))
+							an5lr) (mpbird (Lsyl quote_valCong an4lr) (Lsyl (bi2i quote_swapZero) anllr)))
+					(mpbird (Lsyl quote_valCong an3lr) (Lsyl (bi2i quote_swapFive) anlr)))
+				(iand
+					(Lsyl (!! iex ks) @ iand
+						(iand (mpbird (Lsyl quote_seqLen anr) (La1i quote_swapSeq))
+							(mpbird (Lsyl word_ltCongL anr) (La1i quote_word10)))
+						(Lsyl orr @ mpbird
+							(Lsyl word_ltCongL @ mEqTrd (Taddeqd anllr anlr) (La1i quote_add0w5)) @ mpbird
+							(Lsyl ordLtCongR anr) (La1i quote_lt5w10)))
+					(mpbird (Lsyl quote_fitsCong anlr) (La1i quote_fits5)))))
 		(theorem F quote_swapList () #"quote_listAccepted mz quote_swapData quote_swapLets quote_swapBody"
-			(fresh
-				'(ax_mp tru @ !! opsUse w1 (La1i quote_swapHeadSet) @ !! opsUse w2 (La1i quote_swapTailSet) @
-					!! opsUse v (La1i quote_zeroIsSet) @ !! opsUse l2 (La1i orderedPairExists) @ !! opsUse l1
-					(La1i orderedPairExists) @ !! opsUse f (La1i quote_zeroIsSet) @ Lsyl (!! iex l1) @ Lsyl
-					(!! iex f) @ iand
-					(iand
-						(mEqTrd (Lsyl (bi1i quote_pairOp) anlr) @ sylc quote_pairEq an5lr @ mEqTrd
-							(Lsyl (bi1i quote_pairOp) anllr) (sylc quote_pairEq an4lr an3lr))
-						(sylc quote_reachCons
-							(Lsyl (bi2i quote_accAt) @ Lsyl (!! iex w1) @ iand anlr @ Lsyl quote_swapHeadOk
-								an5lr) @ sylc quote_reachCons
-							(Lsyl (bi2i quote_accAt) @ Lsyl (!! iex w2) @ iand anllr @ Lsyl quote_swapTailOk
-								an4lr)
-							(mpbird
-								(Lsyl quote_reachEqR @ sylc zEmptyUnique (Lsyl quote_eqNil anr) (Lsyl quote_eqNil an3lr))
-								(La1i quote_reachRefl)))) (Lsyl quote_eqNil anr))))
+			'(ax_mp tru @ !! opsUse w1 (La1i quote_swapHeadSet) @ !! opsUse w2 (La1i quote_swapTailSet) @
+				!! opsUse v (La1i quote_zeroIsSet) @ !! opsUse l2 (La1i orderedPairExists) @ !! opsUse l1
+				(La1i orderedPairExists) @ !! opsUse f (La1i quote_zeroIsSet) @ Lsyl (!! iex l1) @ Lsyl
+				(!! iex f) @ iand
+				(iand
+					(mEqTrd (Lsyl (bi1i quote_pairOp) anlr) @ sylc quote_pairEq an5lr @ mEqTrd
+						(Lsyl (bi1i quote_pairOp) anllr) (sylc quote_pairEq an4lr an3lr))
+					(sylc quote_reachCons
+						(Lsyl (bi2i quote_accAt) @ Lsyl (!! iex w1) @ iand anlr @ Lsyl quote_swapHeadOk
+							an5lr) @ sylc quote_reachCons
+						(Lsyl (bi2i quote_accAt) @ Lsyl (!! iex w2) @ iand anllr @ Lsyl quote_swapTailOk
+							an4lr)
+						(mpbird
+							(Lsyl quote_reachEqR @ sylc zEmptyUnique (Lsyl quote_eqNil anr) (Lsyl quote_eqNil an3lr))
+							(La1i quote_reachRefl)))) (Lsyl quote_eqNil anr)))
 		# Gate: the quote of `two-writes.yair` is accepted
 		(theorem F pub quote_swapAccepted ()
 			#"quote_accepted mz quote_swapData quote_swapLets quote_swapBody quote_swapExit"
-			(fresh
-				'(iani
+			'(iani
+				(iani
 					(iani
-						(iani
-							(iani quote_zeroIsSet
-								(eximi (iand (mpbiri quote_swapSeq quote_seqLen) (mpbiri quote_word10 word_ltCongL)) quote_tenSet))
-							quote_swapLetsOk) quote_swapList) (eximi (bi2i quote_swapBit) quote_oneIsSet))))
+						(iani quote_zeroIsSet
+							(!! eximi aux1 (iand (mpbiri quote_swapSeq quote_seqLen) (mpbiri quote_word10 word_ltCongL)) quote_tenSet))
+						quote_swapLetsOk) quote_swapList) (!! eximi aux2 (bi2i quote_swapBit) quote_oneIsSet)))
 		# Gate: the quoted two-writes block writes `[5, 10)` then `[0, 5)` of its memory, in that order, then `exit 1`
 		(theorem F pub quote_swapRun ((s h set) (bound tr o d b a n r l x t a2 n2 r2 l2 y q set))
 			#"quote_run quote_anyHost mz quote_swapData quote_swapLets quote_swapBody quote_swapExit s h tr o <-> E. d E. b (d = quote_swapData /\ sys_mem s h d /\ b = Tb1 mz /\ E. a (a = Tb1 (Tb0 (Tb1 mz)) /\ E. n (n = Tb1 (Tb0 (Tb1 mz)) /\ E. r E. l src_write s h a n tr (bytes_slice d a n) r l x t (E. a2 (a2 = mz /\ E. n2 (n2 = Tb1 (Tb0 (Tb1 mz)) /\ E. r2 E. l2 src_write s h a2 n2 t (bytes_slice d a2 n2) r2 l2 y q (src_exit o b q)))))))"
-			(fresh
-				'(exeqi @ exeqi @ bitr (exeqi anass) @ bitr word_exAn @ aneq (aneq2i quote_swapBit) @ bitr
-					(ax_mp tru @ quote_listCons (La1i quote_swapHeadSet) (La1i quote_swapRestSet)) @ bitr
-					(exeqi @ aneq2i @ ax_mp tru @ quote_onePtD
-						(!! exeqd t @ aneq2d @ bitrd (quote_listAt anr (La1i quote_swapRestSet)) @ La1i @ bitr
-							(ax_mp tru @ quote_listCons (La1i quote_swapTailSet) (La1i quote_zeroIsSet)) @
-							bitr (exeqi @ aneq2i quote_listNil) @ ax_mp tru @ quote_onePtD
-							(quote_writeStep anr (La1i quote_zeroIsSet) (La1i quote_lit0Set)
-								(La1i quote_lit5Set) (La1i mEqId) (La1i quote_swapZero) (La1i quote_swapFive))
-							(La1i quote_swapTailSet)) (La1i quote_swapRestSet)) @ ax_mp tru @ quote_onePtD
-					(quote_writeStep anr (La1i quote_zeroIsSet) (La1i quote_ref0Set) (La1i quote_lit5Set)
-						(La1i mEqId) (La1i quote_swapOff) (La1i quote_swapFive)) (La1i quote_swapHeadSet))))
+			'(exeqi @ exeqi @ bitr (exeqi anass) @ bitr word_exAn @ aneq (aneq2i quote_swapBit) @ bitr
+				(ax_mp tru @ !! quote_listCons aux6 aux4 aux5 _ _ (La1i quote_swapHeadSet) (La1i quote_swapRestSet)) @ bitr
+				(exeqi @ aneq2i @ ax_mp tru @ quote_onePtD
+					(!! exeqd t @ aneq2d @ bitrd (quote_listAt anr (La1i quote_swapRestSet)) @ La1i @ bitr
+						(ax_mp tru @ !! quote_listCons aux1 aux2 aux3 _ _ (La1i quote_swapTailSet) (La1i quote_zeroIsSet)) @
+						bitr (exeqi @ aneq2i quote_listNil) @ ax_mp tru @ quote_onePtD
+						(quote_writeStep anr (La1i quote_zeroIsSet) (La1i quote_lit0Set)
+							(La1i quote_lit5Set) (La1i mEqId) (La1i quote_swapZero) (La1i quote_swapFive))
+						(La1i quote_swapTailSet)) (La1i quote_swapRestSet)) @ ax_mp tru @ quote_onePtD
+				(quote_writeStep anr (La1i quote_zeroIsSet) (La1i quote_ref0Set) (La1i quote_lit5Set)
+					(La1i mEqId) (La1i quote_swapOff) (La1i quote_swapFive)) (La1i quote_swapHeadSet)))
 		(theorem F quote_consNonEmpty ((W L class) (l set))
 			#"quote_isSet W -> quote_isSet L -> l = quote_cons W L -> ~ zEmpty l"
-			(fresh
-				'(exp @ exp @ !! opsUse a anll @ !! opsUse b (Lsyl anlr anl) @ Lsyl opNonEmpty @ Lsyl
-					(bi2i quote_pairOp) @ mEqTrd (Lsyl anr @ Lsyl anl anl) @ sylc quote_pairEq
-					(Lsyl Teqcom @ Lsyl anr anl) (Lsyl Teqcom anr))))
+			'(exp @ exp @ !! opsUse a anll @ !! opsUse b (Lsyl anlr anl) @ Lsyl opNonEmpty @ Lsyl
+				(bi2i quote_pairOp) @ mEqTrd (Lsyl anr @ Lsyl anl anl) @ sylc quote_pairEq
+				(Lsyl Teqcom @ Lsyl anr anl) (Lsyl Teqcom anr)))
 		# The first statement of an accepted list is accepted
 		(theorem F quote_listHead ((M D G W L class) (bound w set))
 			#"quote_isSet W -> quote_isSet L -> quote_listAccepted M D G (quote_cons W L) -> E. w (w = W /\ quote_stmtOk M D G w)"
-			(fresh
-				(let* ((c1 '(Lsyl anl anl)))
-					`(exp
-						(exp
-							(!! quote_use2 l v anr
-								(Lmpd (Lsyl quote_reachCases (Lsyl anlr anr)) (eord (exp (sylc absurd (Lmpd (Lsyl anll (Lsyl anr anl)) (Lmpd (Lsyl anlr (Lsyl anl anl)) (Lsyl quote_consNonEmpty (Lsyl anll (Lsyl anl anl))))) (mpbid (Lsyl emptyCong anr) (Lsyl anr (Lsyl anr anl))))) (Lcom12 (!! eex u (Lcom12 (exp (Lmpd (Lsyl (bi1i quote_accAt) anrl) (!! eximd w (exp (iand (Lsyl anl (Lmpd (mEqTrd (Lsyl Teqcom (Lsyl (bi1i quote_pairOp) anrl)) (Lsyl anll (Lsyl anr ,c1))) (Lmpd (Lsyl anlr (Lsyl anl ,c1)) (Lsyl quote_pairInjR (Lsyl anll (Lsyl anl ,c1)))))) anrr))))))))))))))))
+			(let* ((c1 '(Lsyl anl anl)))
+				`(exp
+					(exp
+						(!! quote_use2 l v anr
+							(Lmpd (Lsyl quote_reachCases (Lsyl anlr anr)) (eord (exp (sylc absurd (Lmpd (Lsyl anll (Lsyl anr anl)) (Lmpd (Lsyl anlr (Lsyl anl anl)) (Lsyl quote_consNonEmpty (Lsyl anll (Lsyl anl anl))))) (mpbid (Lsyl emptyCong anr) (Lsyl anr (Lsyl anr anl))))) (Lcom12 (!! eex u (Lcom12 (exp (Lmpd (Lsyl (bi1i quote_accAt) anrl) (!! eximd w (exp (iand (Lsyl anl (Lmpd (mEqTrd (Lsyl Teqcom (Lsyl (bi1i quote_pairOp) anrl)) (Lsyl anll (Lsyl anr ,c1))) (Lmpd (Lsyl anlr (Lsyl anl ,c1)) (Lsyl quote_pairInjR (Lsyl anll (Lsyl anl ,c1)))))) anrr)))))))))))))))
 		(theorem F quote_range12 ((A K class))
 			#"A = Tb1 (Tb0 (Tb1 (Tb1 mz))) -> K = Tb0 (Tb0 (Tb1 (Tb1 mz))) -> (A = K \/ paLT A K) -> paLT (Tb0 (Tb0 (Tb1 (Tb1 mz)))) (Tb0 (Tb0 (Tb1 (Tb1 mz))))"
 			'(exp @ eord
@@ -295,31 +284,29 @@
 			'(quote_pairIsSet quote_zeroIsSet (quote_natIsSet quote_nat13)))
 		(theorem F quote_spanBad ((a n set))
 			#"a = mz -> n = Tb1 (Tb0 (Tb1 (Tb1 mz))) -> quote_span lit_data a n -> paLT (Tb0 (Tb0 (Tb1 (Tb1 mz)))) (Tb0 (Tb0 (Tb1 (Tb1 mz))))"
-			(fresh
-				'(exp @ exp @ !! opsUse k (Lsyl anl anr) @ Lmpd (Lsyl anr anr) @ sylc quote_range12
-					(mEqTrd (Taddeqd (Lsyl anll anl) (Lsyl anlr anl)) (La1i quote_add0w13))
-					(Lsyl Teqcom @ sylc bytes_lengthUnique (La1i lit_data_seq) (Lsyl anll anr)))))
+			'(exp @ exp @ !! opsUse k (Lsyl anl anr) @ Lmpd (Lsyl anr anr) @ sylc quote_range12
+				(mEqTrd (Taddeqd (Lsyl anll anl) (Lsyl anlr anl)) (La1i quote_add0w13))
+				(Lsyl Teqcom @ sylc bytes_lengthUnique (La1i lit_data_seq) (Lsyl anll anr))))
 		# Rejected: `sys_write1(heap, 0, 13)` reads past the 12-octet `heap`
 		(def F quote_badRangeWrite () class
 			#"quote_write1 mz (quote_lit mz) (quote_lit (Tb1 (Tb0 (Tb1 (Tb1 mz)))))")
 		(def F quote_badRangeBody () class #"quote_cons quote_badRangeWrite quote_nil")
 		(theorem F quote_badRangeStmt ((w set))
 			#"w = quote_badRangeWrite -> quote_stmtOk mz lit_data quote_noLets w -> paLT (Tb0 (Tb0 (Tb1 (Tb1 mz)))) (Tb0 (Tb0 (Tb1 (Tb1 mz))))"
-			(fresh
-				(let*
-					((eqs
-							'(Lsyl (bi1i (quote_writeEq quote_zeroIsSet quote_lit0Set quote_lit13Set))
-								(mEqTrd (Lsyl Teqcom (Lsyl an4l anr)) anll)))
-						(va
-							`(Lsyl (bi1i (quote_valLit quote_tyW0))
-								(mpbid (Lsyl quote_valCong (Lsyl anlr ,eqs)) (Lsyl anllr anr))))
-						(vn
-							`(Lsyl (bi1i (quote_valLit quote_tyW13))
-								(mpbid (Lsyl quote_valCong (Lsyl anr ,eqs)) (Lsyl anlr anr)))))
-					`(exp (!! quote_use5 hh x y a n anr (Lmpd (Lsyl anr anr) (sylc quote_spanBad ,va ,vn)))))))
+			(let*
+				((eqs
+						'(Lsyl (bi1i (quote_writeEq quote_zeroIsSet quote_lit0Set quote_lit13Set))
+							(mEqTrd (Lsyl Teqcom (Lsyl an4l anr)) anll)))
+					(va
+						`(Lsyl (bi1i (quote_valLit quote_tyW0))
+							(mpbid (Lsyl quote_valCong (Lsyl anlr ,eqs)) (Lsyl anllr anr))))
+					(vn
+						`(Lsyl (bi1i (quote_valLit quote_tyW13))
+							(mpbid (Lsyl quote_valCong (Lsyl anr ,eqs)) (Lsyl anlr anr)))))
+				`(exp (!! quote_use5 hh x y a n anr (Lmpd (Lsyl anr anr) (sylc quote_spanBad ,va ,vn))))))
 		(theorem F pub quote_badRangeRejected ()
 			#"~ quote_accepted mz lit_data quote_noLets quote_badRangeBody (quote_lit mz)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(mt
 					(Lsyl (!! eex w @ imp quote_badRangeStmt)
 						(Lsyl
@@ -333,16 +320,15 @@
 			'(quote_pairIsSet quote_zeroIsSet quote_twelveSet))
 		(theorem F quote_badOpStmt ((w set))
 			#"w = quote_badOpWrite -> quote_stmtOk mz lit_data quote_noLets w -> mz = Tb1 mz"
-			(fresh
-				'(exp @ !! quote_use5 hh x y a n anr @ Lsyl anl @ Lmpd
-					(mEqTrd (Lsyl Teqcom @ Lsyl an4l anr) anll) @ Lmpd
-					(La1i @ quote_pairIsSet quote_zeroIsSet @ quote_pairIsSet quote_lit0Set quote_lit12Set) @
-					Lmpd (La1i quote_oneIsSet) @ Lmpd
-					(La1i @ quote_pairIsSet (! quote_setIsSet hh) @ quote_pairIsSet (! quote_setIsSet x)
-						(! quote_setIsSet y)) @ La1i @ quote_pairInjC quote_zeroIsSet)))
+			'(exp @ !! quote_use5 hh x y a n anr @ Lsyl anl @ Lmpd
+				(mEqTrd (Lsyl Teqcom @ Lsyl an4l anr) anll) @ Lmpd
+				(La1i @ quote_pairIsSet quote_zeroIsSet @ quote_pairIsSet quote_lit0Set quote_lit12Set) @
+				Lmpd (La1i quote_oneIsSet) @ Lmpd
+				(La1i @ quote_pairIsSet (! quote_setIsSet hh) @ quote_pairIsSet (! quote_setIsSet x)
+					(! quote_setIsSet y)) @ La1i @ quote_pairInjC quote_zeroIsSet))
 		(theorem F pub quote_badOpRejected ()
 			#"~ quote_accepted mz lit_data quote_noLets quote_badOpBody (quote_lit mz)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(mt
 					(Lsyl (!! eex w @ imp quote_badOpStmt)
 						(Lsyl
@@ -358,7 +344,7 @@
 					(mt Teqcom @ lit_lessNe (gd1 pZeroNat) quote_lt1w2))))
 		(theorem F quote_badLets ()
 			#"quote_letsOk quote_badWidthLets -> quote_typed quote_tyBit (Tb0 (Tb1 mz))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				(let*
 					((pi1
 							'(Lmpd (mEqTrd (Lsyl Teqcom anrl) (Lsyl anr anl))
@@ -372,4 +358,4 @@
 							(mpbid (sylc quote_typedCong (Lsyl anl ,pi2) (Lsyl anr ,pi2)) anrr))))))
 		(theorem F pub quote_badWidthRejected ()
 			#"~ quote_accepted mz lit_data quote_badWidthLets quote_helloBody quote_helloExit"
-			(fresh '(mt (Lsyl quote_badLets anllr) quote_badBit)))))
+			(with-dummies (aux1 aux2) '(mt (Lsyl quote_badLets anllr) quote_badBit)))))

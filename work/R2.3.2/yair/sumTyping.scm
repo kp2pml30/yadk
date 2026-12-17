@@ -2,7 +2,6 @@
 (define-library (R2.3.2 yair sumTyping)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2 yair sumJumps) F) R2.3.2/yair/sumJumps:)
 		(prefix (only (R2.3.2 yair typing) F) R2.3.2/yair/typing:))
 	(export F)
@@ -57,9 +56,9 @@
 			'(tyValidI (iani asum_checks aret_checks)))
 		(theorem F pub sum_source ((V R class) (heap asum e o set))
 			#"asum_run V R heap asum e o <-> sumBody V R heap asum e o"
-			(fresh 'Lbiid))
+			'Lbiid)
 		(theorem F pub sum_retSource ((V class) (e o set)) #"aret_run V e o <-> retBody V e o"
-			(fresh 'Lbiid))
+			'Lbiid)
 		(theorem F pub sum_validated ((V class) (heap asum aret set) (hL #"sumLaws V"))
 			#"tyValidated (tyBoth asum_syntax aret_syntax) /\ yTypedJump (sumPc V heap asum aret) (sumTyped V asum aret)"
 			'(iani sum_syntax (sum_jumps hL)))))

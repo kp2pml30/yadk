@@ -18,7 +18,7 @@
 						(let* ((b (mm1-nth i xs))) (list b 1 (list 'bkM_rgC (bkM-nat b) (bkM-pj (+ i 1) n)))))
 					(xs-range 0 n))))
 		(define (p4-noOld k)
-			(mm1-lazy (fresh (list 'inotda (list 'imp (bkM-tgt (p4-target (mm1-nth k p4-ops)) 0 #false))))))
+			(mm1-lazy (refine (list 'inotda (list 'imp (bkM-tgt (p4-target (mm1-nth k p4-ops)) 0 #false))))))
 		(define p4-nos '(p4_noOldLoad8 p4_noOldStore8 p4_noOldZx8 p4_noOldShl32))
 		(define p4-slots '(p4_slotLoad8 p4_slotStore8 p4_slotZx8 p4_slotShl32))
 		(define (p4-diff a b i) (if (= (mm1-nth i a) (mm1-nth i b)) (p4-diff a b (+ i 1)) i))
@@ -41,7 +41,7 @@
 							(list 'orrd (list 'orrd (list 'orrd p))))))))
 		(define (p4-decode k)
 			(mm1-lazy
-				(fresh
+				(refine
 					(list 'Lsyl (list 'ibid (p4-project k) (list 'exp (p4-inject k 'Lid)))
 						(mm1-nth k p4-slots)))))
 		(theorem F p4_noOldLoad8 ((M P R N S W class)) #"p4_opLoad8 M P -> ~ a64_ins M P R N S W"

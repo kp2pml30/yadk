@@ -26,14 +26,13 @@
 			#"p4_ins M P R (pAdd P (Tb1 u1)) (x_put R x_rax (p4_al R)) M"
 			'(mpbir (p4_decZx8 slot) (iani (iani mEqId mEqId) (x_putMove pZeroNat (ax_mp (p4_alByte n) anl)))))
 		(theorem F p4_flagsRcx ((R V class)) #"x_reg (x_put R x_rcx V) x_flags = x_reg R x_flags"
-			(fresh
-				`(ax_mp tru @ !! opsUseNat i (La1i bankFlagsNat) @ mEqTrd (opsSym (Lsyl x_atCong anrr)) @
-					mEqTrd (Lsyl x_putFrame (mtbird (Lsyl Teqeq1 anrr) (La1i ,(bkM-ne 16 1))))
-					(Lsyl x_atCong anrr))))
+			`(ax_mp tru @ !! opsUseNat i (La1i bankFlagsNat) @ mEqTrd (opsSym (Lsyl x_atCong anrr)) @
+				mEqTrd (Lsyl x_putFrame (mtbird (Lsyl Teqeq1 anrr) (La1i ,(bkM-ne 16 1))))
+				(Lsyl x_atCong anrr)))
 		(theorem F pub p4_runShl32
 			((M P R class) (slot #"bk_slot M P p4_eShl32") (f #"x_word (x_reg R x_flags)"))
 			#"p4_ins M P R (pAdd P u4) (x_put R x_rcx (p4_shl32 R)) M"
-			(fresh
+			(with-dummies (aux1)
 				'(mpbir (p4_decShl32 slot)
 					(iani (iani mEqId mEqId)
 						(iani (iani (bankValue bankRcxNat pTheNat) (mpbir (hWordCong p4_flagsRcx) f))
@@ -41,7 +40,7 @@
 		(theorem F p4_wr8Addr ((M A B V W class)) #"A = B -> (p4_wr8 M A V W <-> p4_wr8 M B V W)"
 			(mm1-proof
 				(let* ((o '(Lsyl x_offsetCong Lid)))
-					(fresh
+					(refine
 						`(aneqd (aneq2d (bkM_atD (La1i mEqId) Lid))
 							(!! aleqd i
 								(imeq2d (imeq1d (oreqd (Lsyl ordLtCongR ,o) (noteqd (Lsyl ordLtCongR (Lsyl Taddeq1 ,o))))))))))))

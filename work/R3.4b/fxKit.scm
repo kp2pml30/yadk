@@ -24,7 +24,7 @@
 						(let ((start (list 'iand (list 'Lsyl 'anrl acc) '(Lsyl anl anr))))
 							(let
 								((state (list 'mpbird '(sylc bkR_stateCong (Lsyl anl anr) (Lsyl anr anr)) (list 'Lsyl 'r34f_entryState (list 'Lsyl 'anrr acc)))))
-								(fresh (list 'exp (list 'exp (list 'exp (list 'mpbid (list 'Lmpd state (list 'Lmpd start (list 'Lmpd '(Lsyl anr anll) (list 'Lsyl 'r34b_terminates I)))) 'anlr)))))))))))
+								(refine (list 'exp (list 'exp (list 'exp (list 'mpbid (list 'Lmpd state (list 'Lmpd start (list 'Lmpd '(Lsyl anr anll) (list 'Lsyl 'r34b_terminates I)))) 'anlr)))))))))))
 		# The closed form: some start, bank and status equal to `x_entry`, empty and `X` have the native exit
 		(theorem F r34x_closedOf
 			((Y X class) (bound p r bit set) (sX #"ir_isSet X")
@@ -64,9 +64,7 @@
 			(mm1-proof
 				(let* ((nine (foldl (r34d-range 0 9) '(mz) (lambda (e _) (list 'ms e)))))
 					(tac-bind
-						(tac-bind
-							(tac-bind (xs-ev (list 'pAdd '(bk_fs) (list 'pMul nine '(u8))))
-								(lambda (%v1) (tac-return (nth 1 %v1))))
-							(lambda (%v2)
-								(tac-return (list 'Teqtr '(Taddeq2 (pMulEq (r34_nt r34x_k3Nat r34f_argLenNat) r34x_cell)) %v2))))
-						(lambda (%v3) (fresh %v3))))))))
+						(tac-bind (xs-ev (list 'pAdd '(bk_fs) (list 'pMul nine '(u8))))
+							(lambda (%v1) (tac-return (nth 1 %v1))))
+						(lambda (%v2)
+							(tac-return (list 'Teqtr '(Taddeq2 (pMulEq (r34_nt r34x_k3Nat r34f_argLenNat) r34x_cell)) %v2)))))))))

@@ -28,7 +28,7 @@
 		(theorem F pub out_set12 ((bound n set)) #"E. n n = img_12"
 			'(!! out_natSet n imgNat12))
 		(theorem F out_seqCong ((B M N class)) #"M = N -> (bytes_seq B M <-> bytes_seq B N)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(aneq1d @ aneqd (aneqd (aneq1d bNatCong) (!! aleqd i @ imeq1d lit_belowLen))
 					(!! aleqd i @ !! aleqd b @ imeq2d @ aneq1d lit_belowLen))))
 		(theorem F out_responseAt ((B M N R D class) (h #"sys_response B N R D"))

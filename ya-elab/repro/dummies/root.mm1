@@ -1,0 +1,14 @@
+do {
+  (def (fresh pf) (refine pf) (def n (ref! 0))
+    (map (fn (v) (set! n {n + 1}) (set! v (dummy! (string->atom (string-append "aux" (->string n)))
+      (match v @ (mvar s _) s)))) (get-mvars)))
+};
+delimiter $ ( ) $;
+provable sort wff;
+sort set;
+term eq (a b: set): wff;
+term all {x: set} (p: wff x): wff;
+axiom refl (a: set): $ eq a a $;
+axiom gen {x: set} (p: wff x): $ p $ > $ all x p $;
+def same (.x: set): wff = $ all x (eq x x) $;
+pub theorem same1: $ same $ = (fresh '(gen refl));

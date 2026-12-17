@@ -11,9 +11,8 @@
 		(import-unit F R2.3.3/yair/irCat:F)
 		(import-unit F R2.3.3/stage/R1.1.1/laws/laws:F)
 		(theorem F word_tcFin ((A class) (x set)) #"x = A -> pNat A -> finiteNat x"
-			(fresh
-				'(exp @ !! opsUseNat n anr @ mpbid
-					(Lsyl bFin @ Lsyl (bi1i mSetEq) @ mEqTrd anrr (opsSym (anwl anl))) anrl)))
+			'(exp @ !! opsUseNat n anr @ mpbid
+				(Lsyl bFin @ Lsyl (bi1i mSetEq) @ mEqTrd anrr (opsSym (anwl anl))) anrl))
 		(theorem F word_tcBit ((L class) (x set) (n #"pNat L") (b #"paLT L word_mod1"))
 			#"wNum word_V c1 L x <-> x = L"
 			'(ibii (sylbi word_Num1 anr)
@@ -25,10 +24,9 @@
 		# `ltu64` in the word model: the result is the number 1 when `a < b` unsigned, else 0
 		(theorem F pub word_ltuVal ((f q b a w x set))
 			#"f = ir_fLtu64 -> q = ir_l3 b a w -> (ir_opR word_V f q x <-> (wLt word_V c64 a b /\ x = c1 \/ ~ wLt word_V c64 a b /\ x = cz))"
-			(fresh
-				'(exp @ bitrd (Lsyl anr @ sylc ir_semLtu64 anl anr)
-					(La1i @ oreqi (aneq2i @ word_tcBit word_tag1Nat word_bound1w1)
-						(aneq2i @ word_tcBit word_tag0Nat word_bound0w1)))))
+			'(exp @ bitrd (Lsyl anr @ sylc ir_semLtu64 anl anr)
+				(La1i @ oreqi (aneq2i @ word_tcBit word_tag1Nat word_bound1w1)
+					(aneq2i @ word_tcBit word_tag0Nat word_bound0w1))))
 		# `ltu64` in the word model yields a 1-bit word
 		(theorem F pub word_ltuW ((f q b a w x set))
 			#"f = ir_fLtu64 -> q = ir_l3 b a w -> ir_opR word_V f q x -> wW word_V c1 x"
@@ -41,12 +39,11 @@
 			'(exp @ exp @ exp @ Lmpd (La1i word_tcLtEx) @ !! eximd x @ exp @ mpbird
 				(anwl @ sylc word_ltuVal an3l anllr) anr))
 		(theorem F word_tcEmpty ((k set)) #"k = cz -> zEmpty k"
-			(fresh
-				'(!! opsUseZero e @ mpbird
-					(Lsyl emptyArg @ Lsyl (bi1i mSetEq) @ mEqTrd anl (opsSym @ Lsyl mZeroBridge anr)) anr)))
+			'(!! opsUseZero e @ mpbird
+				(Lsyl emptyArg @ Lsyl (bi1i mSetEq) @ mEqTrd anl (opsSym @ Lsyl mZeroBridge anr)) anr))
 		(theorem F word_tcFwd ((bound k set) (a x set))
 			#"E. k (wNum word_V c64 cz k /\ wByte word_V c64 a k x) -> wW word_V c64 a /\ wW word_V c8 x /\ paRem a word_mod8 x"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 				'(eex @ iand
 					(iand (sylibr word_W64 @ Lsyl anl @ Lsyl (bi1i word_Byte64) anr)
 						(sylibr word_W8 @ iand (Lsyl anlr @ Lsyl anr @ Lsyl (bi1i word_Byte64) anr)
@@ -58,7 +55,7 @@
 							(anwl @ Lsyl word_tcEmpty @ Lsyl anr @ Lsyl (bi1i word_Num64) anl))))))
 		(theorem F word_tcBwd ((bound k set) (a x set))
 			#"wW word_V c64 a /\ wW word_V c8 x /\ paRem a word_mod8 x -> E. k (wNum word_V c64 cz k /\ wByte word_V c64 a k x)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(Lmpd (La1i emptySet) @ !! eximd k @ exp @ iand
 					(sylibr word_Num64 @ iand
 						(iand (Lsyl finiteZero anr)
@@ -75,7 +72,7 @@
 		# `trunc8` in the word model: the result is the 64-bit input reduced modulo 256
 		(theorem F pub word_truncVal ((f q a w x set))
 			#"f = ir_fTrunc8 -> q = ir_l2 a w -> (ir_opR word_V f q x <-> wW word_V c64 a /\ wW word_V c8 x /\ paRem a word_mod8 x)"
-			(fresh '(exp @ bitrd (Lsyl anr @ sylc ir_semTrunc8 anl anr) (La1i @ ibii word_tcFwd word_tcBwd))))
+			'(exp @ bitrd (Lsyl anr @ sylc ir_semTrunc8 anl anr) (La1i @ ibii (!! word_tcFwd aux1) word_tcBwd)))
 		# `trunc8` in the word model yields an 8-bit word
 		(theorem F pub word_truncW ((f q a w x set))
 			#"f = ir_fTrunc8 -> q = ir_l2 a w -> ir_opR word_V f q x -> wW word_V c8 x"
@@ -100,13 +97,12 @@
 				(Taddeq1 @ Teqtr (Tmulcom tu8000000000000000 word_tcTwoNat) (Tb0mul21 tu8000000000000000))
 				(Tadd02 @ Tb0Nat tu8000000000000000)))
 		(theorem F word_tc257 () #"paLT (Tb1 u80) word_mod64"
-			(fresh
-				'(eori
-					(ax_mp
-						(mt
-							(Lsyl (word_remUnique word_tcTwoNat pZeroNat (pSuccNat pZeroNat) word_tcEven)
-								(mpbii word_tcOdd word_remCongT)) word_width0Ne1) absurd) Lid
-					(ordSuccBound word_mod8Nat word_bound256w64))))
+			'(eori
+				(ax_mp
+					(mt
+						(Lsyl (word_remUnique word_tcTwoNat pZeroNat (pSuccNat pZeroNat) word_tcEven)
+							(mpbii word_tcOdd word_remCongT)) word_width0Ne1) absurd) Lid
+				(ordSuccBound word_mod8Nat word_bound256w64)))
 		(theorem F word_tcOneNat () #"pNat (Tb1 mz)"
 			'(pSuccNat @ Tb0Nat pZeroNat))
 		(theorem F word_tcOneLt () #"paLT (Tb1 mz) word_mod8"

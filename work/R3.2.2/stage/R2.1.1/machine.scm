@@ -2,7 +2,6 @@
 (define-library (R3.2.2 stage R2.1.1 machine)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.2 stage R2.1.1 cpu host) F) R3.2.2/stage/R2.1.1/cpu/host:)
 		(prefix (only (R3.2.2 stage R2.1.1 event) F) R3.2.2/stage/R2.1.1/event:))
 	(export F)
@@ -20,4 +19,4 @@
 			'(Lsyl sys_eventInject anr))
 		(theorem F pub x_writeFd ((M P R N S B Z D class))
 			#"x_writeStep M P R N S B Z D -> x_reg R x_rdi = c1"
-			(fresh '(mEqTrd (Lsyl anlr x_writeArgs) (La1i Tb10))))))
+			'(mEqTrd (Lsyl anlr x_writeArgs) (La1i Tb10)))))

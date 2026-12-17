@@ -29,24 +29,22 @@
 		# 256 k = 0 forces k = 0, since 256 + 256 d = 256 (d + 1) is never 0
 		(theorem F wrLe_zeroMul ((G wff) (K class) (nk #"G -> pNat K") (e #"G -> pMul word_mod8 K = mz"))
 			#"G -> K = mz"
-			(fresh
-				'(casesd idd @ exp @ !! opsUse d (sylc ordNonzero (anwl nk) anr) @ word_noUp (La1i pZeroNat)
-					(wrLe_radix (Lsyl bNatCv anrl)) (La1i wrLe_pos) @ mEqTrd
-					(Daddcom (La1i word_mod8Nat) (wrLe_radix (Lsyl bNatCv anrl))) @ mEqTrd
-					(opsSym (DmulS2 (La1i word_mod8Nat) (Lsyl bNatCv anrl))) @ mEqTrd
-					(Tmuleq2d @ mEqTrd (Lsyl Tsuceq (opsSym (Dadd01 (Lsyl bNatCv anrl)))) @ mEqTrd
-						(opsSym (DaddS1 (La1i pZeroNat) (Lsyl bNatCv anrl))) anrr) (anwll e))))
+			'(casesd idd @ exp @ !! opsUse d (sylc ordNonzero (anwl nk) anr) @ word_noUp (La1i pZeroNat)
+				(wrLe_radix (Lsyl bNatCv anrl)) (La1i wrLe_pos) @ mEqTrd
+				(Daddcom (La1i word_mod8Nat) (wrLe_radix (Lsyl bNatCv anrl))) @ mEqTrd
+				(opsSym (DmulS2 (La1i word_mod8Nat) (Lsyl bNatCv anrl))) @ mEqTrd
+				(Tmuleq2d @ mEqTrd (Lsyl Tsuceq (opsSym (Dadd01 (Lsyl bNatCv anrl)))) @ mEqTrd
+					(opsSym (DaddS1 (La1i pZeroNat) (Lsyl bNatCv anrl))) anrr) (anwll e)))
 		(theorem F wrLe_mulLe
 			((G wff) (A B class) (nb #"G -> pNat B") (le #"G -> word_le B A")
 				(e #"G -> pMul word_mod8 A = pMul word_mod8 B"))
 			#"G -> A = B"
-			(fresh
-				'(!! opsUse k le @ mEqTrd (opsSym anrr) @ mEqTrd
-					(Lsyl Taddeq2 @ wrLe_zeroMul (Lsyl bNatCv anrl) @ wrLe_cancelD
-						(wrLe_radix (Lsyl bNatCv anrl)) (La1i pZeroNat) (wrLe_radix (anwl nb)) @ mEqTrd
-						(opsSym (Dmuladd (La1i word_mod8Nat) (anwl nb) (Lsyl bNatCv anrl))) @ mEqTrd
-						(Tmuleq2d anrr) @ mEqTrd (anwl e) (opsSym (Dadd02 (wrLe_radix (anwl nb)))))
-					(Dadd02 (anwl nb)))))
+			'(!! opsUse k le @ mEqTrd (opsSym anrr) @ mEqTrd
+				(Lsyl Taddeq2 @ wrLe_zeroMul (Lsyl bNatCv anrl) @ wrLe_cancelD
+					(wrLe_radix (Lsyl bNatCv anrl)) (La1i pZeroNat) (wrLe_radix (anwl nb)) @ mEqTrd
+					(opsSym (Dmuladd (La1i word_mod8Nat) (anwl nb) (Lsyl bNatCv anrl))) @ mEqTrd
+					(Tmuleq2d anrr) @ mEqTrd (anwl e) (opsSym (Dadd02 (wrLe_radix (anwl nb)))))
+				(Dadd02 (anwl nb))))
 		(theorem F wrLe_mulCancel
 			((G wff) (A B class) (na #"G -> pNat A") (nb #"G -> pNat B")
 				(e #"G -> pMul word_mod8 A = pMul word_mod8 B"))
@@ -67,25 +65,22 @@
 				(bitr bElCv
 					(!! mBeta q @ aneqd bFin (Lsyl Teqeq1 @ Lsyl Taddeq2 @ Lsyl Tmuleq2 (bi2i mSetEq)))) bian1))
 		(theorem F wrLe_loEq ((X R class)) #"pNat R /\ paRem X word_mod8 R -> wr_lo X = R"
-			(fresh
-				'(sylc (!! pTheid x) anl @ !! iald y @ exp @ bitrd (Lsyl (!! wrLe_loAt r) anr) @ bitrd
-					(ibid
-						(exp @ word_uniqueD (La1i word_mod8Nat) (Lsyl bNatCv anlr) (Lsyl anl anll) anr
-							(Lsyl anr anll)) (exp @ mpbird (Lsyl word_remCongR anr) (Lsyl anr anll)))
-					(bicomd (Lsyl bSingleAt anr)))))
+			'(sylc (!! pTheid x) anl @ !! iald y @ exp @ bitrd (Lsyl (!! wrLe_loAt r) anr) @ bitrd
+				(ibid
+					(exp @ word_uniqueD (La1i word_mod8Nat) (Lsyl bNatCv anlr) (Lsyl anl anll) anr
+						(Lsyl anr anll)) (exp @ mpbird (Lsyl word_remCongR anr) (Lsyl anr anll)))
+				(bicomd (Lsyl bSingleAt anr))))
 		(theorem F wrLe_lo ((X class)) #"pNat X -> pNat (wr_lo X) /\ paRem X word_mod8 (wr_lo X)"
-			(fresh
-				'(!! opsUse r (ax_mp wrLe_pos (ax_mp word_mod8Nat word_remTotal)) @ iand
-					(mpbird (Lsyl bNatCong @ Lsyl wrLe_loEq @ iand (Lsyl bNatCv anrl) anrr) (Lsyl bNatCv anrl))
-					(mpbird (Lsyl word_remCongR @ Lsyl wrLe_loEq @ iand (Lsyl bNatCv anrl) anrr) anrr))))
+			'(!! opsUse r (ax_mp wrLe_pos (ax_mp word_mod8Nat word_remTotal)) @ iand
+				(mpbird (Lsyl bNatCong @ Lsyl wrLe_loEq @ iand (Lsyl bNatCv anrl) anrr) (Lsyl bNatCv anrl))
+				(mpbird (Lsyl word_remCongR @ Lsyl wrLe_loEq @ iand (Lsyl bNatCv anrl) anrr) anrr)))
 		(theorem F wrLe_hiEq ((X Q class)) #"pNat X /\ (pNat Q /\ x_digit (wr_lo X) Q = X) -> wr_hi X = Q"
-			(fresh
-				'(sylc (!! pTheid x) anrl @ !! iald y @ exp @ bitrd (Lsyl (!! wrLe_hiAt q) anr) @ bitrd
-					(ibid
-						(exp @ wrLe_quoD (Lsyl (Lsyl anl wrLe_lo) (Lsyl anl anll)) (Lsyl bNatCv anlr)
-							(Lsyl anrl anll) anr (Lsyl anrr anll))
-						(exp @ mEqTrd (Lsyl Taddeq2 (Tmuleq2d anr)) (Lsyl anrr anll)))
-					(bicomd (Lsyl bSingleAt anr)))))
+			'(sylc (!! pTheid x) anrl @ !! iald y @ exp @ bitrd (Lsyl (!! wrLe_hiAt q) anr) @ bitrd
+				(ibid
+					(exp @ wrLe_quoD (Lsyl (Lsyl anl wrLe_lo) (Lsyl anl anll)) (Lsyl bNatCv anlr)
+						(Lsyl anrl anll) anr (Lsyl anrr anll))
+					(exp @ mEqTrd (Lsyl Taddeq2 (Tmuleq2d anr)) (Lsyl anrr anll)))
+				(bicomd (Lsyl bSingleAt anr))))
 		(theorem F wr_divmod ((X class))
 			#"pNat X -> (pNat (wr_lo X) /\ paLT (wr_lo X) word_mod8) /\ (pNat (wr_hi X) /\ x_digit (wr_lo X) (wr_hi X) = X)"
 			(mm1-proof
@@ -95,7 +90,7 @@
 							`(mEqTrd (Daddcom (Lsyl (Lsyl anl wrLe_lo) anl) (wrLe_radix ,qn))
 								(mEqTrd (Lsyl Taddeq1 (Dmulcom (La1i word_mod8Nat) ,qn)) anrr)))
 						(hq `(Lsyl wrLe_hiEq (iand anl (iand ,qn ,eq)))))
-					(fresh
+					(refine
 						`(iand (iand (Lsyl anl wrLe_lo) (Lsyl anl (Lsyl anr wrLe_lo)))
 							(!! opsUse q (Lsyl anr (Lsyl anr wrLe_lo))
 								(iand (mpbird (Lsyl bNatCong ,hq) ,qn) (mEqTrd (Lsyl Taddeq2 (Tmuleq2d ,hq)) ,eq))))))))
@@ -117,12 +112,11 @@
 			((G H wff) (X K L Q class) (nx #"G -> pNat X") (nl #"G -> pNat L") (nk #"G -> pNat K")
 				(lt #"G -> paLT X (pMul word_mod8 K)") (le #"G -> word_le K Q") (e #"G -> x_digit L Q = X"))
 			#"G -> H"
-			(fresh
-				'(!! opsUse k le @ word_noUp (anwl nx)
-					(sylc pAddNat (anwl nl) (wrLe_radix (Lsyl bNatCv anrl))) (anwl lt) @ mEqTrd
-					(Daddlass (wrLe_radix (anwl nk)) (anwl nl) (wrLe_radix (Lsyl bNatCv anrl))) @ mEqTrd
-					(Lsyl Taddeq2 (opsSym (Dmuladd (La1i word_mod8Nat) (anwl nk) (Lsyl bNatCv anrl)))) @
-					mEqTrd (Lsyl Taddeq2 (Tmuleq2d anrr)) (anwl e))))
+			'(!! opsUse k le @ word_noUp (anwl nx)
+				(sylc pAddNat (anwl nl) (wrLe_radix (Lsyl bNatCv anrl))) (anwl lt) @ mEqTrd
+				(Daddlass (wrLe_radix (anwl nk)) (anwl nl) (wrLe_radix (Lsyl bNatCv anrl))) @ mEqTrd
+				(Lsyl Taddeq2 (opsSym (Dmuladd (La1i word_mod8Nat) (anwl nk) (Lsyl bNatCv anrl)))) @
+				mEqTrd (Lsyl Taddeq2 (Tmuleq2d anrr)) (anwl e)))
 		(theorem F wr_hiBound ((X K class))
 			#"pNat X -> pNat K -> paLT X (pMul word_mod8 K) -> paLT (wr_hi X) K"
 			'(exp @ exp @ Lmpd (sylc word_compare (Lsyl anrl (Lsyl wr_divmod anll)) anlr) @ eord

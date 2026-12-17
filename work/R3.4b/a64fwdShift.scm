@@ -33,7 +33,7 @@
 			#"pNat V -> a64_arith R (n1f_bank R J V) J V"
 			(mm1-proof
 				(let* ((nf (bkM-nat 16)))
-					(fresh
+					(refine
 						`(iand
 							(iand (ax_mp j bankValue)
 								(mpbird (Lsyl hWordCong (mEqTrd (Lmpd (La1i (n1f_dstNe lt)) (Lsyl (ax_mp ,nf bkK_movO) (ax_mp j x_putMove))) (La1i (bankValue ,nf pZeroNat)))) (La1i (iani pZeroNat word_m64Positive))))
@@ -48,14 +48,13 @@
 					(lambda (body)
 						(let ((code (list 'Teqtr (a64f-code 3) '(bkMe_e4At3 nk))))
 							(let ((e (list 'bkM_pow2D (list 'La1i code))))
-								(let ((div (list 'iand (list 'iand 'anll (list 'iand '(Lsyl anl anlr) (list 'mpbird (list 'Lsyl 'ordLtCongR e) '(Lsyl anr anlr)))) (list 'iand (list 'mEqTrd 'anr (list 'opsSym (list 'Lsyl 'Taddeq1 (list 'Lsyl 'Tmuleq2 e)))) (list 'Lsyl (list 'n1f_arithV 'tu1 (bkM-lt 1 16)) 'anll))))) (let ((at (list 'iani (list 'iani (n1f-oct 0 'bkMe_e4At0 (bkM-nat 72)) (n1f-oct 1 'bkMe_e4At1 (bkM-nat 193))) (list 'iani (n1f-oct 2 'bkMe_e4At2 (bkM-nat 233)) (list 'iani (a64f-fetch 3) (list 'mpbir (list 'word_ltCongL code) 'lk)))))) (tac-bind (tac-bind (tac-bind (tac-bind (n1f-dex a64fwdRegs:xic-tab body '(Q T) '((Lsyl xi_natSet anll) (Lsyl xi_natSet (Lsyl anl anlr))) div) (lambda (%v7) (tac-return (list 'iand '(La1i mEqId) %v7)))) (lambda (%v8) (tac-return (list 'iand (list 'La1i at) %v8)))) (lambda (%v9) (tac-return (list 'Lsyl 'n1f_shiftI %v9)))) (lambda (%v10) (fresh %v10)))))))))))
+								(let ((div (list 'iand (list 'iand 'anll (list 'iand '(Lsyl anl anlr) (list 'mpbird (list 'Lsyl 'ordLtCongR e) '(Lsyl anr anlr)))) (list 'iand (list 'mEqTrd 'anr (list 'opsSym (list 'Lsyl 'Taddeq1 (list 'Lsyl 'Tmuleq2 e)))) (list 'Lsyl (list 'n1f_arithV 'tu1 (bkM-lt 1 16)) 'anll))))) (let ((at (list 'iani (list 'iani (n1f-oct 0 'bkMe_e4At0 (bkM-nat 72)) (n1f-oct 1 'bkMe_e4At1 (bkM-nat 193))) (list 'iani (n1f-oct 2 'bkMe_e4At2 (bkM-nat 233)) (list 'iani (a64f-fetch 3) (list 'mpbir (list 'word_ltCongL code) 'lk)))))) (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (tac-bind (tac-bind (tac-bind (n1f-dex a64fwdRegs:xic-tab body '(Q T) '((Lsyl xi_natSet anll) (Lsyl xi_natSet (Lsyl anl anlr))) div) (lambda (%v7) (tac-return (list 'iand '(La1i mEqId) %v7)))) (lambda (%v8) (tac-return (list 'iand (list 'La1i at) %v8)))) (lambda (%v9) (tac-return (list 'Lsyl 'n1f_shiftI %v9)))))))))))))
 		(theorem F n1f_divEx ((X D class) (bound q t set) (nx #"pNat X") (nd #"pNat D") (pos #"paLT mz D"))
 			#"E. q E. t n1f_div X D q t"
-			(fresh
-				'(ax_mp (word_remTotal nd pos nx) @ Lsyl excom @ !! eximi t @ Lmpd anrr @ !! eximd q @ exp @
-					iand (iand (Lsyl indNatCv anrl) (iand (Lsyl indNatCv anll) (Lsyl anl anlr))) (opsSym anrr))))
+			'(ax_mp (word_remTotal nd pos nx) @ Lsyl excom @ !! eximi t @ Lmpd anrr @ !! eximd q @ exp @
+				iand (iand (Lsyl indNatCv anrl) (iand (Lsyl indNatCv anll) (Lsyl anl anlr))) (opsSym anrr)))
 		(theorem F pub n1f_shr
 			((M P R K class) (bound q set) (slot #"bk_slot M P (bk_eShr K)") (nk #"pNat K") (lk #"paLT K u40")
 				(nx #"pNat (x_reg R x_rcx)") (nd #"pNat (a64_pow2 K)") (pos #"paLT mz (a64_pow2 K)"))
 			#"E. q a64_ins M P R (pAdd P u4) (n1f_bank R x_rcx q) M"
-			(fresh '(ax_mp (n1f_divEx nx nd pos) @ !! eximi q @ !! eex t (n1f_shrQT slot nk lk))))))
+			'(ax_mp (n1f_divEx nx nd pos) @ !! eximi q @ !! eex t (n1f_shrQT slot nk lk)))))

@@ -29,7 +29,7 @@
 			#"a64_arith R (n1f_bank R J V) J V"
 			(mm1-proof
 				(let* ((jf '(n1f_dstNe lt)) (nf (bkM-nat 16)))
-					(fresh
+					(refine
 						`(iani
 							(iani (bankValue j v)
 								(mpbir (hWordCong (Teqtr (bkK_movO ,nf (x_putMove j v) ,jf) (bankValue ,nf pZeroNat))) (iani pZeroNat word_m64Positive)))
@@ -51,27 +51,25 @@
 				(nh #"pNat H") (lh #"paLT H u10") (nv #"pNat (x_reg R G)"))
 			#"a64_ins M P R (pAdd P (Tb1 u1)) (x_put R H (x_reg R G)) M"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22)
 					(tac-bind
 						(n1f-rr 'a64_movR 137
 							`(mpbir
 								(ax_mp tru (bkM_effD sem_ceqidd sem_ceqidd ,(n1f-h) (Lsyl x_atCong ,(n1f-g))))
 								(x_putMove nh nv)))
-						(lambda (%u1) (tac-return `(orl (iani mEqId (orl (orr ,%u1)))))))
-					(lambda (%v2) (fresh %v2)))))
+						(lambda (%u1) (tac-return `(orl (iani mEqId (orl (orr ,%u1))))))))))
 		(theorem F pub n1f_add
 			((M P R G H class) (slot #"bk_slot M P (bk_eAdd G H)") (ng #"pNat G") (lg #"paLT G u10")
 				(nh #"pNat H") (lh #"paLT H u10"))
 			#"a64_ins M P R (pAdd P (Tb1 u1)) (n1f_bank R H (a64_wrap (pAdd (x_reg R H) (x_reg R G)))) M"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30)
 					(tac-bind
 						(n1f-rr 'a64_add 1
 							`(mpbir
 								(ax_mp tru (bkM_arithD sem_ceqidd sem_ceqidd ,(n1f-h) (Lsyl bkM_wrapCong (Taddeqd (Lsyl x_atCong ,(n1f-h)) (Lsyl x_atCong ,(n1f-g))))))
 								(n1f_arith nh lh pTheNat)))
-						(lambda (%u3) (tac-return `(orl (iani mEqId (orr (orl (orl ,%u3))))))))
-					(lambda (%v4) (fresh %v4)))))
+						(lambda (%u3) (tac-return `(orl (iani mEqId (orr (orl (orl ,%u3)))))))))))
 		(theorem F pub n1f_subValue
 			((M P R G H V class) (slot #"bk_slot M P (bk_eSub G H)") (ng #"pNat G") (lg #"paLT G u10")
 				(nh #"pNat H") (lh #"paLT H u10") (wv #"x_word V")
@@ -79,9 +77,8 @@
 			#"a64_ins M P R (pAdd P (Tb1 u1)) (n1f_bank R H V) M"
 			(mm1-proof
 				(let* ((out `(mEqTrd (Lsyl x_atCong ,(n1f-h)) (La1i (bankValue nh (ax_mp wv anl))))))
-					(tac-bind
+					(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36 aux37 aux38 aux39 aux40 aux41 aux42 aux43 aux44 aux45 aux46 aux47 aux48)
 						(tac-bind
 							(n1f-rr 'a64_sub 41
 								`(iani (mpbir (ax_mp tru (bkM_arithD sem_ceqidd sem_ceqidd ,(n1f-h) ,out)) (n1f_arith nh lh (ax_mp wv anl))) (iani (mpbir (hWordCong (ax_mp tru ,out)) wv) (ax_mp tru (mEqTrd (Lsyl bkM_wrapCong (Taddeqd (Lsyl x_atCong ,(n1f-g)) ,out)) (mEqTrd (La1i sum) (opsSym (Lsyl bkM_wrapCong (Lsyl x_atCong ,(n1f-h))))))))))
-							(lambda (%u5) (tac-return `(orl (iani mEqId (orr (orl (orr ,%u5))))))))
-						(lambda (%v6) (fresh %v6))))))))
+							(lambda (%u5) (tac-return `(orl (iani mEqId (orr (orl (orr ,%u5))))))))))))))

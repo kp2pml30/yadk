@@ -16,7 +16,7 @@
 			#"G -> (pAdd A B = R \/ pAdd A B = pAdd R M)"
 			(mm1-proof
 				(let* ((ns '(sylc pAddNat na nb)) (nk '(Lsyl indNatCv anrl)))
-					(fresh
+					(refine
 						`(Lmpd (sylc word_compare ,ns nm)
 							(eord
 								(exp (!! opsUse k anr (orrd (mEqTrd (opsSym anrr) (mEqTrd (Lsyl Taddeq2 (word_uniqueD (anwll nm) ,nk (anwll nr) (iand (bkU_cancelL (anwll nm) ,nk (anwll nm) (mpbird (Lsyl word_ltCongL anrr) (anwll (bkU_sumLt na nb nm la lb)))) (word_quoI (La1i (pSuccNat pZeroNat)) (mEqTrd (Lsyl Taddeq1 (Dmul11 (anwll nm))) anrr))) (anwll rem))) (Daddcom (anwll nm) (anwll nr)))))))
@@ -95,6 +95,6 @@
 			(mm1-proof
 				(let* ((A '(Lsyl anl (Lsyl anr anl))) (B 'anrl) (U '(Lsyl anr (Lsyl anr anl))) (V 'anrr))
 					(let ((bad (list 'sylc 'absurd '(anwll ne) (list 'mEqTrd A (list 'opsSym B)))))
-						(fresh
+						(refine
 							`(Lmpd x
 								(eord (exp (Lmpd (anwl y) (eord (exp ,bad) (exp (orld (iand (bkM_ltLe (anwll nx) ,U (bkM_nlt (anwll ny) (anwll nh) ,V)) ,B)))))) (exp (Lmpd (anwl y) (eord (exp (orrd (iand (inotda (sylc absurd (anwl ,U) (Lmpd (anwl ,V) (sylc ordTrans (anwl (anwll nx)) anr)))) ,B))) (exp ,bad)))))))))))))

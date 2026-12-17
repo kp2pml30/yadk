@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.2a control ctrl)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.2a data data) F) R2.2-zf.2a/data/data:))
 	(export F ws-sig ws-lps ws-lrs ws-body ws-open ws-then ws-else ws-pk ws-fn ws-fu ws-tail ws-tail-arity ws-tail-budget)
 	(begin
@@ -91,15 +90,13 @@
 			#"G -> ws_run C K V L F U Mem = ws_run C2 K2 V2 L2 F2 U2 Mem2"
 			'(Lmpd h7 @ Lmpd h6 @ Lmpd h5 @ Lmpd h4 @ Lmpd h3 @ sylc ws_runEq h1 h2))
 		(theorem F pub ws_takeEq ((S T K J class)) #"S = T -> K = J -> seq_take S K = seq_take T J"
-			(fresh
-				'(exp @ mAbsCond @ exeqd @ exeqd @ aneq2d @ aneqd (aneq2d (Lsyl ordLtCongR anr))
-					(exeqd @ aneq2d (Lsyl seq_edgeCong anl)))))
+			'(exp @ !! mAbsCond aux1 @ !! exeqd aux2 @ !! exeqd aux4 @ aneq2d @ aneqd (aneq2d (Lsyl ordLtCongR anr))
+				(!! exeqd aux3 @ aneq2d (Lsyl seq_edgeCong anl))))
 		(theorem F pub ws_dropEq ((S T K J class)) #"S = T -> K = J -> seq_drop S K = seq_drop T J"
-			(fresh
-				'(exp @ mAbsCond @ exeqd @ exeqd @ aneq2d @ aneq2d @ exeqd @ aneqd
-					(Teqeq1d (Lsyl Taddeq1 anr)) (Lsyl seq_edgeCong anl))))
+			'(exp @ !! mAbsCond aux1 @ !! exeqd aux2 @ !! exeqd aux4 @ aneq2d @ aneq2d @ !! exeqd aux3 @ aneqd
+				(Teqeq1d (Lsyl Taddeq1 anr)) (Lsyl seq_edgeCong anl)))
 		(theorem F pub ws_predEq ((D E class)) #"D = E -> ws_pred D = ws_pred E"
-			(fresh '(mAbsCond @ exeqd @ aneq1d @ aneq2d Teqeq1)))
+			'(!! mAbsCond aux1 @ !! exeqd aux2 @ aneq1d @ aneq2d Teqeq1))
 		(theorem F pub ws_costEq ((F G class)) #"F = G -> ws_cost F = ws_cost G"
 			'(sylc pAddEq
 				(sylc pAddEq
@@ -150,16 +147,15 @@
 			'(Lsyl ws_fstEq @ Lsyl ws_sndEq @ Lsyl ws_sndEq ws_sndEq))
 		(theorem F ws_predAt ((D class) (x set) (bound d set))
 			#"x ec. ws_pred D <-> E. d (finiteNat d /\ D = ms d /\ x es. d)"
-			(fresh '(mBeta @ exeqd @ aneq2d elemEq)))
+			'(!! mBeta aux1 @ exeqd @ aneq2d elemEq))
 		(theorem F pub ws_predS ((D class)) #"pNat D -> ws_pred (ms D) = D"
-			(fresh
-				'(Lsyl (bi2i df_cleq) @ !! iald x @ ibid
-					(syl5 (bi1i ws_predAt) @ Lcom12 @ !! eex d @ Lcom12 @ exp @ mpbird
-						(Lsyl bCEval @ mpbid (sylc pPeano2 anl (Lsyl bNatCv (Lsyl anll anr))) (Lsyl anlr anr))
-						(Lsyl (bi2i mMember) anrr))
-					(exp @ !! opsUseNat e anl @ Lsyl (bi2i ws_predAt) @ Lsyl (!! iex e) @ iand
-						(iand anrl (Lsyl Tsuceq (Lsyl Teqcom anrr)))
-						(Lsyl (bi1i mMember) @ mpbird (Lsyl bCEval anrr) (Lsyl anr anl))))))
+			'(Lsyl (bi2i df_cleq) @ !! iald x @ ibid
+				(syl5 (bi1i ws_predAt) @ Lcom12 @ !! eex d @ Lcom12 @ exp @ mpbird
+					(Lsyl bCEval @ mpbid (sylc pPeano2 anl (Lsyl bNatCv (Lsyl anll anr))) (Lsyl anlr anr))
+					(Lsyl (bi2i mMember) anrr))
+				(exp @ !! opsUseNat e anl @ Lsyl (bi2i ws_predAt) @ Lsyl (!! iex e) @ iand
+					(iand anrl (Lsyl Tsuceq (Lsyl Teqcom anrr)))
+					(Lsyl (bi1i mMember) @ mpbird (Lsyl bCEval anrr) (Lsyl anr anl)))))
 		(theorem F ws_fNOf ((X N Re Ou Vs Ls U class)) #"X = ws_frame N Re Ou Vs Ls U -> ws_fN X = N"
 			'(mEqTrd ws_fstEq (La1i ws_fstPr)))
 		(theorem F ws_fResumeOf ((X N Re Ou Vs Ls U class))

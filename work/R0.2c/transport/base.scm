@@ -2,7 +2,6 @@
 (define-library (R0.2c transport base)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2c transport class) F) R0.2c/transport/class:)
 		(prefix (only (R0.2c ops ops) F) R0.2c/ops/ops:))
 	(export F)

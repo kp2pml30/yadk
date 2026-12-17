@@ -2,7 +2,6 @@
 (define-library (R3.2.1 stage R2.1.1 enabled)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.1 stage R2.1.1 cpu bank) F) R3.2.1/stage/R2.1.1/cpu/bank:)
 		(prefix (only (R3.2.1 stage R2.1.1 machine) F) R3.2.1/stage/R2.1.1/machine:))
 	(export F)

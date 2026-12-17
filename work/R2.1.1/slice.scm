@@ -2,7 +2,6 @@
 (define-library (R2.1.1 slice)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.1.1 enabled) F) R2.1.1/enabled:)
 		(prefix (only (R2.1.1 entry) F) R2.1.1/entry:)
 		(prefix (only (R2.1.1 request) F) R2.1.1/request:)
@@ -32,9 +31,8 @@
 			((M P R I J class) (elf #"x_elf M") (live #"x_state M P R") (ins #"x_movPrefix M P I")
 				(dest #"x_moveDest I J"))
 			#"x_movStep M P R I J (x_imm M P) x_lenMov (pAdd P x_lenMov) (x_put R J (x_imm M P)) /\ x_state M (pAdd P x_lenMov) (x_put R J (x_imm M P))"
-			(fresh
-				`(iani ,xStepMov
-					(x_movPreserves live (x_decodeNextWord elf (x_decodeMov ins)) (x_movImmWord ins) ,xStepMov))))
+			`(iani ,xStepMov
+				(x_movPreserves live (x_decodeNextWord elf (x_decodeMov ins)) (x_movImmWord ins) ,xStepMov)))
 		(theorem F pub x_loadedWrite
 			((M P R A Z D class) (bound e set) (elf #"x_elf M") (live #"x_state M P R")
 				(ins #"x_sysPrefix M P") (off #"pNat A") (call #"x_reg R x_rax = u1 /\ x_reg R x_rdi = u1")
@@ -42,6 +40,5 @@
 				(end #"pAdd A (x_reg R x_rdx) = x_len M \/ paLT (pAdd A (x_reg R x_rdx)) (x_len M)")
 				(host #"sys_response (bytes_slice M A (x_reg R x_rdx)) (x_reg R x_rdx) Z D"))
 			#"x_state M (pAdd P u2) (x_callBank R Z) /\ E. e x_emitStep M P R (pAdd P u2) (x_callBank R Z) (bytes_slice M A (x_reg R x_rdx)) Z D e"
-			(fresh
-				`(iani (x_writePreserves live (x_decodeNextWord elf (x_decodeSys ins)) ,xStepWrite)
-					(!! x_writeLabel e ,xStepWrite))))))
+			`(iani (x_writePreserves live (x_decodeNextWord elf (x_decodeSys ins)) ,xStepWrite)
+				(!! x_writeLabel e ,xStepWrite)))))

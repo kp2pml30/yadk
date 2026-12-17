@@ -76,45 +76,42 @@
 		(def F local bkO_pd ((dummy a b set)) class #"{b | finiteNat b /\ A. a (zSucc a b -> finiteNat a)}")
 		(theorem F bkO_pdAt ((t set) (bound a set))
 			#"t ec. bkO_pd <-> finiteNat t /\ A. a (zSucc a t -> finiteNat a)"
-			(fresh '(mBeta @ aneqd finiteCEq @ aleqd @ imeq1d succEqR)))
+			'(!! mBeta aux1 @ aneqd finiteCEq @ aleqd @ imeq1d succEqR))
 		(theorem F bkO_pdInd () #"zIndC bkO_pd"
-			(fresh
-				'(iani
-					(!! ax_gen z @ mpbird (La1i bkO_pdAt) @ iand finiteZero @ !! iald a @ exp @ sylc absurd
-						(Lsyl eal anl) (Lsyl succHas anr))
-					(!! ax_gen a @ !! ax_gen b @ exp @ mpbird (La1i bkO_pdAt) @ iand
-						(sylc finiteStep (Lsyl anl @ Lsyl (bi1i bkO_pdAt) anl) anr)
-						(!! iald c @ exp @ mpbid (Lsyl finiteCEq @ sylc succInjective (Lsyl anr anl) anr)
-							(Lsyl anl @ Lsyl (bi1i bkO_pdAt) @ Lsyl anl anl))))))
+			'(iani
+				(!! ax_gen z @ mpbird (La1i bkO_pdAt) @ iand finiteZero @ !! iald a @ exp @ sylc absurd
+					(Lsyl eal anl) (Lsyl succHas anr))
+				(!! ax_gen a @ !! ax_gen b @ exp @ mpbird (La1i bkO_pdAt) @ iand
+					(sylc finiteStep (Lsyl anl @ Lsyl (bi1i (!! bkO_pdAt aux1)) anl) anr)
+					(!! iald c @ exp @ mpbid (Lsyl finiteCEq @ sylc succInjective (Lsyl anr anl) anr)
+						(Lsyl anl @ Lsyl (bi1i (!! bkO_pdAt aux2)) @ Lsyl anl anl)))))
 		(theorem F bkO_predFin ((bound a b set)) #"finiteNat b -> zSucc a b -> finiteNat a"
-			(fresh '(Lsyl (Lsyl eal @ Lsyl anr @ bi1i bkO_pdAt) @ ax_mp bkO_pdInd finiteInduction)))
+			'(Lsyl (Lsyl eal @ Lsyl anr @ bi1i bkO_pdAt) @ ax_mp bkO_pdInd finiteInduction))
 		(def F local bkO_pp ((a set) (dummy c d set)) class
 			#"{d | A. c (zPlus a d c -> finiteNat c -> finiteNat a)}")
 		(theorem F bkO_ppAt ((a t set) (bound c set))
 			#"t ec. bkO_pp a <-> A. c (zPlus a t c -> finiteNat c -> finiteNat a)"
-			(fresh '(mBeta @ aleqd @ imeq1d foldL)))
+			'(!! mBeta aux1 @ aleqd @ imeq1d foldL))
 		(theorem F bkO_ppInd ((a set)) #"zIndC (bkO_pp a)"
-			(fresh
-				'(iani
-					(!! ax_gen e @ mpbird (La1i bkO_ppAt) @ !! iald c @ exp @ exp @ mpbid
-						(Lsyl finiteCEq @ mpbid (Lsyl plusZero anll) anlr) anr)
-					(!! ax_gen d @ !! ax_gen d2 @ exp @ mpbird (La1i bkO_ppAt) @ !! iald r @ exp @ exp @ !!
-						opsUse c (mpbid (Lsyl plusSucc @ Lsyl anr anll) anlr) @ Lmpd
-						(sylc bkO_predFin (Lsyl anr anl) (Lsyl anr anr)) @ Lmpd (Lsyl anl anr) @ Lsyl eal @
-						Lsyl (bi1i bkO_ppAt) @ Lsyl anl an3l))))
+			'(iani
+				(!! ax_gen e @ mpbird (La1i bkO_ppAt) @ !! iald c @ exp @ exp @ mpbid
+					(Lsyl finiteCEq @ mpbid (Lsyl plusZero anll) anlr) anr)
+				(!! ax_gen d @ !! ax_gen d2 @ exp @ mpbird (La1i bkO_ppAt) @ !! iald r @ exp @ exp @ !!
+					opsUse c (mpbid (Lsyl plusSucc @ Lsyl anr anll) anlr) @ Lmpd
+					(sylc bkO_predFin (Lsyl anr anl) (Lsyl anr anr)) @ Lmpd (Lsyl anl anr) @ Lsyl eal @
+					Lsyl (bi1i bkO_ppAt) @ Lsyl anl an3l)))
 		(theorem F bkO_plusFin ((bound a d c set)) #"finiteNat d -> zPlus a d c -> finiteNat c -> finiteNat a"
-			(fresh '(Lsyl (Lsyl eal @ bi1i bkO_ppAt) @ ax_mp bkO_ppInd finiteInduction)))
+			'(Lsyl (Lsyl eal @ bi1i bkO_ppAt) @ ax_mp bkO_ppInd finiteInduction))
 		# `paLT` only holds below a natural for naturals
 		(theorem F bkO_ltFin ((bound n set) (B class)) #"paLT n B -> pNat B -> finiteNat n"
-			(fresh
-				`(exp @ !! opsUse d anl @ !! opsUse m (La1i successorExists) @ !! opsUse c
-					(Lsyl plusTotal @ Lsyl anl anlr) @ !! opsUse b (Lsyl anr an3l) @ !! opsUse e (La1i ax_6) @
-					sylc bkO_predFin
-					,(bkO-ap 'bkO_plusFin `(Lsyl anl ,(bkO-pj 2 6)) (bkO-pj 4 6)
-						`(mpbird
-							(Lsyl finiteCEq
-								(sylc labelUnique (mEqTrd (!! opsAddPick m e c (Lsyl mSuccBridge ,(bkO-pj 3 6)) (Lsyl (bi2i mSetEq) ,(bkO-pj 6 6)) (mpbird (Lsyl finiteCEq ,(bkO-pj 6 6)) (Lsyl anl ,(bkO-pj 2 6))) (mpbird (Lsyl foldL ,(bkO-pj 6 6)) ,(bkO-pj 4 6))) (Lsyl anr ,(bkO-pj 2 6))) (Lsyl anr ,(bkO-pj 5 6))))
-							(Lsyl anl ,(bkO-pj 5 6)))) ,(bkO-pj 3 6))))
+			`(exp @ !! opsUse d anl @ !! opsUse m (La1i successorExists) @ !! opsUse c
+				(Lsyl plusTotal @ Lsyl anl anlr) @ !! opsUse b (Lsyl anr an3l) @ !! opsUse e (La1i ax_6) @
+				sylc bkO_predFin
+				,(bkO-ap 'bkO_plusFin `(Lsyl anl ,(bkO-pj 2 6)) (bkO-pj 4 6)
+					`(mpbird
+						(Lsyl finiteCEq
+							(sylc labelUnique (mEqTrd (!! opsAddPick m e c (Lsyl mSuccBridge ,(bkO-pj 3 6)) (Lsyl (bi2i mSetEq) ,(bkO-pj 6 6)) (mpbird (Lsyl finiteCEq ,(bkO-pj 6 6)) (Lsyl anl ,(bkO-pj 2 6))) (mpbird (Lsyl foldL ,(bkO-pj 6 6)) ,(bkO-pj 4 6))) (Lsyl anr ,(bkO-pj 2 6))) (Lsyl anr ,(bkO-pj 5 6))))
+						(Lsyl anl ,(bkO-pj 5 6)))) ,(bkO-pj 3 6)))
 		# Congruences
 		(theorem F bkO_atP ((M P Q K B class)) #"P = Q -> (a64_at M P K B <-> a64_at M Q K B)"
 			'(aneqd (Lsyl wrW_fetchCong Taddeq1) (Lsyl Teqeq1 @ Lsyl wrW_byteCong Taddeq1)))
@@ -123,27 +120,26 @@
 		(theorem F bkO_wordCong ((A B class)) #"A = B -> (x_word A <-> x_word B)"
 			'(aneqd bNatCong word_ltCongL))
 		(theorem F bkO_stateP ((M P Q R class)) #"P = Q -> (x_state M P R <-> x_state M Q R)"
-			(fresh '(aneq1d @ aneq2d bkO_wordCong)))
+			(with-dummies (aux1) '(aneq1d @ aneq2d bkO_wordCong)))
 		(theorem F bkO_atM ((A B I class)) #"A = B -> x_at A I = x_at B I"
-			(fresh '(mAbsCond @ exeqd @ exeqd @ aneq1d @ aneq2d wrW_atCongM)))
+			'(!! mAbsCond aux1 @ !! exeqd aux2 @ !! exeqd aux3 @ aneq1d @ aneq2d wrW_atCongM))
 		(theorem F bkO_addrCong ((K J class)) #"K = J -> bk_addr K = bk_addr J"
 			'(Lsyl Taddeq2 Tmuleq2))
 		(theorem F bkO_phCong ((L K J class) (c0 r set)) #"K = J -> (bk_ph L c0 K r <-> bk_ph L c0 J r)"
-			(fresh '(exeqd @ exeqd @ exeqd @ aneq1d @ aneq1d Teqeq1)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) '(exeqd @ exeqd @ exeqd @ aneq1d @ aneq1d Teqeq1)))
 		(theorem F bkO_padCong ((A B J K class) (bound i set))
 			#"A = B -> J = K -> (A. i (pNat i -> ~ paLT i J -> paLT i bk_ten -> x_at A i = bk_nopB) <-> A. i (pNat i -> ~ paLT i K -> paLT i bk_ten -> x_at B i = bk_nopB))"
 			'(exp @ aleqd @ imeq2d @ imeqd (noteqd @ Lsyl ordLtCongR anr)
 				(imeq2d @ Lsyl Teqeq1 @ Lsyl bkO_atM anl)))
 		(theorem F bkO_effCong ((R S J V J2 V2 class))
 			#"J = J2 -> V = V2 -> (x_movEffect R S J V <-> x_movEffect R S J2 V2)"
-			(fresh '(exp @ aneqd (Teqeqd (Lsyl x_atCong anl) anr) (aleqd @ imeq1d @ noteqd @ Lsyl Teqeq2 anl))))
+			'(exp @ aneqd (Teqeqd (Lsyl x_atCong anl) anr) (!! aleqd aux1 @ imeq1d @ noteqd @ Lsyl Teqeq2 anl)))
 		(theorem F bkO_arithCong ((R S J V J2 V2 class))
 			#"J = J2 -> V = V2 -> (a64_arith R S J V <-> a64_arith R S J2 V2)"
-			(fresh
-				'(exp @ aneqd (aneq1d @ Teqeqd (Lsyl x_atCong anl) anr)
-					(aleqd @ imeq1d @ noteqd @ Lsyl Teqeq2 anl))))
+			'(exp @ aneqd (aneq1d @ Teqeqd (Lsyl x_atCong anl) anr)
+				(!! aleqd aux1 @ imeq1d @ noteqd @ Lsyl Teqeq2 anl)))
 		(theorem F bkO_wrapCong ((X Y class)) #"X = Y -> a64_wrap X = a64_wrap Y"
-			(fresh '(Lsyl wrCode_theCong @ mAbsCond @ aneq2d word_remCongT)))
+			'(Lsyl wrCode_theCong @ !! mAbsCond aux1 @ aneq2d word_remCongT))
 		(theorem F bkO_fetchImmP ((M P Q class)) #"P = Q -> (x_fetchImm M P <-> x_fetchImm M Q)"
 			(let* ((f '(Lsyl wrW_fetchCong Taddeq1)) (f4 `(aneqd (aneqd (aneqd ,f ,f) ,f) ,f)))
 				`(aneqd ,f4 ,f4)))
@@ -153,36 +149,33 @@
 					(x_digitEq ,c
 						(x_digitEq ,c (x_digitEq ,c (x_digitEq ,c (x_digitEq ,c (x_digitEq ,c ,c)))))))))
 		(theorem F bkO_cfgR ((p r r2 t c set)) #"r =s r2 -> (a64_cfg p r t c <-> a64_cfg p r2 t c)"
-			(fresh '(exeqd @ aneq1d fOpL)))
+			'(!! exeqd aux1 @ aneq1d fOpL))
 		# A configuration at a new rip keeps `x_state` with an equal bank
 		(theorem F bkO_stateMove ((M P Q R S class)) #"x_state M P R -> x_word Q -> R = S -> x_state M Q S"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(exp @ exp @ iand (iand (Lsyl anll anll) anlr)
 					(mpbid (Lsyl (aleqd @ imeq2d @ Lsyl bkO_wordCong bkO_atM) anr) (Lsyl anr anll)))))
 		# A GPR of a live bank holds a word
 		(theorem F bkO_regWord ((M P R J class))
 			#"x_state M P R -> pNat J -> paLT J u10 -> x_word (x_reg R J)"
-			(fresh
-				'(exp @ exp @ !! opsUseNat j anlr @ mpbid (Lsyl bkO_wordCong @ Lsyl x_atCong anrr) @ Lmpd
-					(iand anrl @ word_cmpLtStep (Lsyl bNatCv anrl) @ mpbird (Lsyl word_ltCongL anrr)
-						(Lsyl anr anl)) @ Lsyl eal @ Lsyl anr @ Lsyl anll anl)))
+			'(exp @ exp @ !! opsUseNat j anlr @ mpbid (Lsyl bkO_wordCong @ Lsyl x_atCong anrr) @ Lmpd
+				(iand anrl @ word_cmpLtStep (Lsyl bNatCv anrl) @ mpbird (Lsyl word_ltCongL anrr)
+					(Lsyl anr anl)) @ Lsyl eal @ Lsyl anr @ Lsyl anll anl))
 		# Order
 		(theorem F bkO_ltNe ((A B class)) #"pNat A -> paLT A B -> ~ A = B"
 			'(exp @ mtd (Lsyl ordIrrefl anl) (exp @ mpbid (Lsyl ordLtCongR @ Lsyl Teqcom anr) anlr)))
 		(theorem F bkO_ltAddR ((A B C class)) #"pNat A -> pNat C -> paLT A B -> paLT A (pAdd B C)"
-			(fresh
-				'(exp @ exp @ !! opsUse d anr @ word_ltI (sylc pAddNat (Lsyl bNatCv anrl) anllr)
-					(mEqTrd (opsSym @ Daddass (Lsyl pSuccNat an3l) (Lsyl bNatCv anrl) anllr)
-						(Lsyl Taddeq1 anrr)))))
+			'(exp @ exp @ !! opsUse d anr @ word_ltI (sylc pAddNat (Lsyl bNatCv anrl) anllr)
+				(mEqTrd (opsSym @ Daddass (Lsyl pSuccNat an3l) (Lsyl bNatCv anrl) anllr)
+					(Lsyl Taddeq1 anrr))))
 		(theorem F bkO_ltTb0 ((A B class)) #"pNat A -> pNat B -> paLT A B -> paLT A (Tb0 B)"
 			'bkO_ltAddR)
 		(theorem F bkO_ltTb1 ((A B class)) #"pNat A -> pNat B -> paLT A B -> paLT A (Tb1 B)"
 			`(exp @ exp @ word_cmpLtStep anll ,(bkO-ap 'bkO_ltTb0 'anll 'anlr 'anr)))
 		# Not below `B + 1` is at least `B + 1`
 		(theorem F bkO_geLt ((A B class)) #"pNat A -> pNat B -> ~ paLT A (ms B) -> paLT B A"
-			(fresh
-				'(exp @ exp @ Lmpd (sylc word_compare anll (Lsyl pSuccNat anlr)) @ eord (La1i Lid)
-					(Lsyl absurd anr))))
+			'(exp @ exp @ Lmpd (sylc word_compare anll (Lsyl pSuccNat anlr)) @ eord (La1i Lid)
+				(Lsyl absurd anr)))
 		(theorem F bkO_nEsc () #"pNat x_escape"
 			'(anli wrCode_byteEsc))
 		(theorem F bkO_nRex () #"pNat x_rexW"
@@ -230,12 +223,11 @@
 				(hs #"G -> iterEdge t w (a64_step (bk_image L)) -> bk_inv L c0 tr w")
 				(hl #"G -> E. w iterEdge t w (a64_step (bk_image L))"))
 			#"G -> bk_next L c0 tr t"
-			(fresh
-				`(iand (iand (!! iald w hs) (Lsyl orl hl))
-					(!! iald p2 @ !! iald r2 @ !! iald u @ !! iald bit @ exp @ exp @ sylc absurd
-						,(bkO-ap 'a64_notExit
-							'(mpbid (Lsyl bkO_atP (Lsyl anl (sylc a64_cfgInj (Lsyl hcfg anll) anlr)))
-								(Lsyl hat anll)) '(Lsyl hne anll)) anr))))
+			`(iand (iand (!! iald w hs) (Lsyl orl hl))
+				(!! iald p2 @ !! iald r2 @ !! iald u @ !! iald bit @ exp @ exp @ sylc absurd
+					,(bkO-ap 'a64_notExit
+						'(mpbid (Lsyl bkO_atP (Lsyl anl (sylc a64_cfgInj (Lsyl hcfg anll) anlr)))
+							(Lsyl hat anll)) '(Lsyl hne anll)) anr)))
 		# Successor invariants from a step characterization
 		(theorem F bkO_succ
 			((bound w p2 r2 set) (G wff) (L class) (c0 tr t set) (e (wff p2 r2))
@@ -249,7 +241,7 @@
 				(h2 #"G -> x_state (bk_image L) p r") (h3 #"G -> pNat K") (h4 #"G -> p = bk_addr K")
 				(h5 #"G -> bk_ph L c0 K r"))
 			#"G -> bk_inv L c0 tr w"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(!! opsUseNat k h3 @ Lsyl iex @ Lsyl iex @ iand (Lsyl h1 anl) @ iand (Lsyl h2 anl) @ Lsyl orl
 					@ Lsyl orr @ Lsyl iex @ iand
 					(mEqTrd (Lsyl h4 anl) (Lsyl bkO_addrCong @ opsSym @ Lsyl anr anr))
@@ -265,7 +257,7 @@
 			#"G -> bk_inv L c0 tr w"
 			(mm1-proof
 				(let* ((Ek '(mEqTrd (Lsyl x_atCong (Lsyl anr anlr)) (Lsyl h8 anll))))
-					(fresh
+					(refine
 						`(!! opsUseNat k h3
 							(!! opsUseNat j (Lsyl h5 anl)
 								(Lsyl iex (Lsyl iex (iand (Lsyl h1 anll) (iand (Lsyl h2 anll) (Lsyl orr (Lsyl iex (Lsyl iex (iand (iand (Lsyl bNatCv (Lsyl anl anlr)) (mpbird (Lsyl word_ltCongL (Lsyl anr anlr)) (Lsyl h4 anll))) (iand (iand (Lsyl bNatCv anrl) (mpbird (Lsyl word_ltCongL anrr) (Lsyl h6 anll))) (iand (mEqTrd (Lsyl h7 anll) (opsSym (sylc pAddEq (Lsyl bkO_addrCong (Lsyl anr anlr)) anrr))) (iand (mpbird (Lsyl wrW_seqCongM ,Ek) (Lsyl h9 anll)) (iand (mpbid (sylc bkO_padCong (opsSym ,Ek) (opsSym anrr)) (Lsyl h10 anll)) (mpbird (Lsyl bkO_phCong (Lsyl Tsuceq (Lsyl anr anlr))) (Lsyl h11 anll))))))))))))))))))))
@@ -352,7 +344,7 @@
 						(let
 							((bits (list `(Lsyl anll ,hS) `(Lsyl anlr ,hS) `(Lsyl anll ,hD) `(Lsyl anlr ,hD))))
 							(let ((seq (bkO-ap 'bk_eMovRSeq 'hs 'hsl 'hd 'hdl)))
-								(let ((os (bkO-oct3 seq 'bk_eMovRAt))) (let ((pre (bkO-app (list 'hst) bits os (list 'hcfg)))) (let ((up bkO-up)) (tac-bind (tac-bind (mm1-call up 'hp) (lambda (%u1) (tac-return `(mEqTrd (Lsyl anl anrr) (Lsyl Taddeq1 ,%u1))))) (lambda (peq) (tac-bind (tac-bind (mm1-call up 'hok) (lambda (%u2) (tac-bind (mm1-call up 'hk) (lambda (%u3) (tac-bind (mm1-call up 'hkl) (lambda (%u4) (tac-bind (mm1-call up 'hE) (lambda (%u5) (tac-bind (mm1-call up seq) (lambda (%u6) (tac-return `(bkO_ripWord ,%u2 ,%u3 ,%u4 ,%u5 ,%u6 (La1i bkO_n3) (La1i wrW_m3) ,peq)))))))))))) (lambda (word) (tac-bind (tac-bind (mm1-call up 'hst) (lambda (%v8) (tac-bind (tac-bind (mm1-map up bits) (lambda (%v7) (tac-return (bkO-app %v7 (list '(Lsyl anr anrr) word))))) (lambda (%v9) (tac-return (mm1-apply-spread bkO-ap 'a64_movRState %v8 %v9)))))) (lambda (st2) (tac-bind (tac-bind (mm1-call up `(Lsyl anr ,hD)) (lambda (%u10) (tac-bind (mm1-call up `(Lsyl x_atCong (Lsyl anr ,hS))) (lambda (%u11) (tac-return `(mpbid (sylc bkO_effCong ,%u10 ,%u11) (Lsyl anr anrr))))))) (lambda (effC) (tac-bind (tac-bind (mm1-call up 'hk) (lambda (%u12) (tac-bind (mm1-call up 'hkl) (lambda (%u13) (tac-bind (mm1-call up 'hE) (lambda (%u14) (tac-bind (mm1-call up seq) (lambda (%u15) (tac-bind (mm1-call up 'hph) (lambda (%u16) (tac-return `(bkO_invPad anrl ,st2 ,%u12 ,%u13 (La1i bkO_n3) (La1i wrW_m3) ,peq ,%u14 ,%u15 (La1i bkO_pad3) (Lmpd ,effC ,%u16))))))))))))) (lambda (inv) (fresh `(bkO_nextI hcfg ,(car os) (sylc bkO_rexNe ,(mm1-nth 0 bits) ,(mm1-nth 2 bits)) (bkO_succ ,(mm1-apply-spread bkO-ap 'a64_movRNext pre) ,inv) ,(mm1-apply-spread bkO-ap 'a64_movRLive pre))))))))))))))))))))))
+								(let ((os (bkO-oct3 seq 'bk_eMovRAt))) (let ((pre (bkO-app (list 'hst) bits os (list 'hcfg)))) (let ((up bkO-up)) (tac-bind (tac-bind (mm1-call up 'hp) (lambda (%u1) (tac-return `(mEqTrd (Lsyl anl anrr) (Lsyl Taddeq1 ,%u1))))) (lambda (peq) (tac-bind (tac-bind (mm1-call up 'hok) (lambda (%u2) (tac-bind (mm1-call up 'hk) (lambda (%u3) (tac-bind (mm1-call up 'hkl) (lambda (%u4) (tac-bind (mm1-call up 'hE) (lambda (%u5) (tac-bind (mm1-call up seq) (lambda (%u6) (tac-return `(bkO_ripWord ,%u2 ,%u3 ,%u4 ,%u5 ,%u6 (La1i bkO_n3) (La1i wrW_m3) ,peq)))))))))))) (lambda (word) (tac-bind (tac-bind (mm1-call up 'hst) (lambda (%v8) (tac-bind (tac-bind (mm1-map up bits) (lambda (%v7) (tac-return (bkO-app %v7 (list '(Lsyl anr anrr) word))))) (lambda (%v9) (tac-return (mm1-apply-spread bkO-ap 'a64_movRState %v8 %v9)))))) (lambda (st2) (tac-bind (tac-bind (mm1-call up `(Lsyl anr ,hD)) (lambda (%u10) (tac-bind (mm1-call up `(Lsyl x_atCong (Lsyl anr ,hS))) (lambda (%u11) (tac-return `(mpbid (sylc bkO_effCong ,%u10 ,%u11) (Lsyl anr anrr))))))) (lambda (effC) (tac-bind (tac-bind (mm1-call up 'hk) (lambda (%u12) (tac-bind (mm1-call up 'hkl) (lambda (%u13) (tac-bind (mm1-call up 'hE) (lambda (%u14) (tac-bind (mm1-call up seq) (lambda (%u15) (tac-bind (mm1-call up 'hph) (lambda (%u16) (tac-return `(bkO_invPad anrl ,st2 ,%u12 ,%u13 (La1i bkO_n3) (La1i wrW_m3) ,peq ,%u14 ,%u15 (La1i bkO_pad3) (Lmpd ,effC ,%u16))))))))))))) (lambda (inv) (with-dummies (aux1 aux2 aux3) `(bkO_nextI hcfg ,(car os) (sylc bkO_rexNe ,(mm1-nth 0 bits) ,(mm1-nth 2 bits)) (bkO_succ ,(mm1-apply-spread bkO-ap 'a64_movRNext pre) ,inv) ,(mm1-apply-spread bkO-ap 'a64_movRLive pre))))))))))))))))))))))
 		(define (bkO-e3 seqL atL nextL liveL mk)
 			(mm1-lazy
 				(let ((hS '(sylc bk_hiLo hs hsl)))
@@ -360,7 +352,7 @@
 						(let
 							((bits (list `(Lsyl anll ,hS) `(Lsyl anlr ,hS) `(Lsyl anll ,hD) `(Lsyl anlr ,hD))))
 							(let ((seq (bkO-ap seqL 'hs 'hsl 'hd 'hdl)))
-								(let ((os (bkO-oct3 seq atL))) (let ((pre (bkO-app (list 'hst) bits os (list 'hcfg)))) (let ((up bkO-up)) (tac-bind (tac-bind (mm1-call up 'hp) (lambda (%u27) (tac-return `(mEqTrd (Lsyl anl anrr) (Lsyl Taddeq1 ,%u27))))) (lambda (peq) (tac-bind (tac-bind (mm1-call up 'hok) (lambda (%u28) (tac-bind (mm1-call up 'hk) (lambda (%u29) (tac-bind (mm1-call up 'hkl) (lambda (%u30) (tac-bind (mm1-call up 'hE) (lambda (%u31) (tac-bind (mm1-call up seq) (lambda (%u32) (tac-return `(bkO_ripWord ,%u28 ,%u29 ,%u30 ,%u31 ,%u32 (La1i bkO_n3) (La1i wrW_m3) ,peq)))))))))))) (lambda (word) (tac-bind (mm1-call mk '(Lsyl anr anrr) word hS hD) (lambda (sp) (tac-bind (tac-bind (mm1-call up 'hk) (lambda (%u33) (tac-bind (mm1-call up 'hkl) (lambda (%u34) (tac-bind (mm1-call up 'hE) (lambda (%u35) (tac-bind (mm1-call up seq) (lambda (%u36) (tac-return `(bkO_invPad anrl ,(car sp) ,%u33 ,%u34 (La1i bkO_n3) (La1i wrW_m3) ,peq ,%u35 ,%u36 (La1i bkO_pad3) ,(mm1-nth 1 sp))))))))))) (lambda (inv) (fresh `(bkO_nextI hcfg ,(car os) (sylc bkO_rexNe ,(mm1-nth 0 bits) ,(mm1-nth 2 bits)) (bkO_succ ,(mm1-apply-spread bkO-ap nextL pre) ,inv) ,(mm1-apply-spread bkO-ap liveL pre))))))))))))))))))))
+								(let ((os (bkO-oct3 seq atL))) (let ((pre (bkO-app (list 'hst) bits os (list 'hcfg)))) (let ((up bkO-up)) (tac-bind (tac-bind (mm1-call up 'hp) (lambda (%u27) (tac-return `(mEqTrd (Lsyl anl anrr) (Lsyl Taddeq1 ,%u27))))) (lambda (peq) (tac-bind (tac-bind (mm1-call up 'hok) (lambda (%u28) (tac-bind (mm1-call up 'hk) (lambda (%u29) (tac-bind (mm1-call up 'hkl) (lambda (%u30) (tac-bind (mm1-call up 'hE) (lambda (%u31) (tac-bind (mm1-call up seq) (lambda (%u32) (tac-return `(bkO_ripWord ,%u28 ,%u29 ,%u30 ,%u31 ,%u32 (La1i bkO_n3) (La1i wrW_m3) ,peq)))))))))))) (lambda (word) (tac-bind (mm1-call mk '(Lsyl anr anrr) word hS hD) (lambda (sp) (tac-bind (tac-bind (mm1-call up 'hk) (lambda (%u33) (tac-bind (mm1-call up 'hkl) (lambda (%u34) (tac-bind (mm1-call up 'hE) (lambda (%u35) (tac-bind (mm1-call up seq) (lambda (%u36) (tac-return `(bkO_invPad anrl ,(car sp) ,%u33 ,%u34 (La1i bkO_n3) (La1i wrW_m3) ,peq ,%u35 ,%u36 (La1i bkO_pad3) ,(mm1-nth 1 sp))))))))))) (lambda (inv) (with-dummies (aux1 aux2 aux3) `(bkO_nextI hcfg ,(car os) (sylc bkO_rexNe ,(mm1-nth 0 bits) ,(mm1-nth 2 bits)) (bkO_succ ,(mm1-apply-spread bkO-ap nextL pre) ,inv) ,(mm1-apply-spread bkO-ap liveL pre))))))))))))))))))))
 		(define (bkO-gD hD) (bkO-up `(Lsyl anr ,hD)))
 		# `ADD D, S` in slot `K`, falling into the padding at offset 3
 		(theorem F bkO_slotAdd
@@ -408,7 +400,7 @@
 					(let ((bH `(Lsyl anll ,hG)))
 						(let ((bL `(Lsyl anlr ,hG)))
 							(let ((seq (bkO-ap 'bk_eMovISeq 'hg 'hgl 'hx 'hxl)))
-								(let ((o0 `(bkO_oct hok hk hkl hE ,seq hp (La1i pZeroNat) (La1i wrW_m0) (La1i (anli bk_eMovIAt))))) (let ((o1 `(bkO_oct hok hk hkl hE ,seq hp (La1i tu1) (La1i wrW_m1) (La1i (anri bk_eMovIAt))))) (let ((imm (bkO-ap 'bk_imageImm 'hok 'hk 'hkl 'hE 'hg 'hgl 'hx 'hxl))) (let ((fi `(mpbird (Lsyl bkO_fetchImmP hp) (Lsyl anl ,imm)))) (let ((iv `(mEqTrd (Lsyl bkO_immP hp) (Lsyl anr ,imm)))) (let ((pre (list 'hst bH bL o0 o1 fi 'hcfg))) (let ((up bkO-up)) (tac-bind (tac-bind (mm1-call up iv) (lambda (%u56) (tac-return `(mpbid (sylc bkO_effCong ,(bkO-gD hG) ,%u56) (Lsyl anr anrr))))) (lambda (effC) (tac-bind (tac-bind (mm1-call up 'hp) (lambda (%u57) (tac-return `(mEqTrd (Lsyl anl anrr) (Lsyl Taddeq1 ,%u57))))) (lambda (pnx) (tac-bind (tac-bind (mm1-call up '(Lsyl bk_addrSucc hk)) (lambda (%u58) (tac-return `(mEqTrd ,pnx (opsSym ,%u58))))) (lambda (peq) (tac-bind (tac-bind (mm1-call up `(bkO_nextWord hok hk hkl (mpbird (Lsyl wrW_seqCongM hE) ,seq))) (lambda (%u59) (tac-return `(mpbird (Lsyl bkO_wordCong ,pnx) ,%u59)))) (lambda (word) (tac-bind (tac-bind (mm1-call up 'hst) (lambda (%v60) (tac-bind (mm1-call up bH) (lambda (%v61) (tac-bind (mm1-call up bL) (lambda (%v62) (tac-bind (mm1-call up fi) (lambda (%v63) (tac-return (bkO-ap 'a64_movIState %v60 %v61 %v62 %v63 '(Lsyl anr anrr) word)))))))))) (lambda (st2) (tac-bind (tac-bind (mm1-call up 'hk) (lambda (%u64) (tac-bind (mm1-call up 'hph) (lambda (%u65) (tac-return `(bkO_invSlot anrl ,st2 (Lsyl pSuccNat ,%u64) ,peq (Lmpd ,effC ,%u65))))))) (lambda (inv) (fresh `(bkO_nextI hcfg ,o0 (sylc bkO_rexNe (La1i (orl mEqId)) ,bH) (bkO_succ ,(mm1-apply-spread bkO-ap 'a64_movINext pre) ,inv) ,(mm1-apply-spread bkO-ap 'a64_movILive pre))))))))))))))))))))))))))))
+								(let ((o0 `(bkO_oct hok hk hkl hE ,seq hp (La1i pZeroNat) (La1i wrW_m0) (La1i (anli bk_eMovIAt))))) (let ((o1 `(bkO_oct hok hk hkl hE ,seq hp (La1i tu1) (La1i wrW_m1) (La1i (anri bk_eMovIAt))))) (let ((imm (bkO-ap 'bk_imageImm 'hok 'hk 'hkl 'hE 'hg 'hgl 'hx 'hxl))) (let ((fi `(mpbird (Lsyl bkO_fetchImmP hp) (Lsyl anl ,imm)))) (let ((iv `(mEqTrd (Lsyl bkO_immP hp) (Lsyl anr ,imm)))) (let ((pre (list 'hst bH bL o0 o1 fi 'hcfg))) (let ((up bkO-up)) (tac-bind (tac-bind (mm1-call up iv) (lambda (%u56) (tac-return `(mpbid (sylc bkO_effCong ,(bkO-gD hG) ,%u56) (Lsyl anr anrr))))) (lambda (effC) (tac-bind (tac-bind (mm1-call up 'hp) (lambda (%u57) (tac-return `(mEqTrd (Lsyl anl anrr) (Lsyl Taddeq1 ,%u57))))) (lambda (pnx) (tac-bind (tac-bind (mm1-call up '(Lsyl bk_addrSucc hk)) (lambda (%u58) (tac-return `(mEqTrd ,pnx (opsSym ,%u58))))) (lambda (peq) (tac-bind (tac-bind (mm1-call up `(bkO_nextWord hok hk hkl (mpbird (Lsyl wrW_seqCongM hE) ,seq))) (lambda (%u59) (tac-return `(mpbird (Lsyl bkO_wordCong ,pnx) ,%u59)))) (lambda (word) (tac-bind (tac-bind (mm1-call up 'hst) (lambda (%v60) (tac-bind (mm1-call up bH) (lambda (%v61) (tac-bind (mm1-call up bL) (lambda (%v62) (tac-bind (mm1-call up fi) (lambda (%v63) (tac-return (bkO-ap 'a64_movIState %v60 %v61 %v62 %v63 '(Lsyl anr anrr) word)))))))))) (lambda (st2) (tac-bind (tac-bind (mm1-call up 'hk) (lambda (%u64) (tac-bind (mm1-call up 'hph) (lambda (%u65) (tac-return `(bkO_invSlot anrl ,st2 (Lsyl pSuccNat ,%u64) ,peq (Lmpd ,effC ,%u65))))))) (lambda (inv) (refine `(bkO_nextI hcfg ,o0 (sylc bkO_rexNe (La1i (orl mEqId)) ,bH) (!! bkO_succ aux2 aux1 _ ,(mm1-apply-spread bkO-ap 'a64_movINext pre) ,inv) ,(mm1-apply-spread bkO-ap 'a64_movILive pre))))))))))))))))))))))))))))
 		# A NOP slot: one `NOP`, into the padding at offset 1
 		(theorem F bkO_slotNop
 			((bound r2 set) (G wff) (L K class) (c0 tr p r t set) (hok #"G -> bk_ok L") (hk #"G -> pNat K")
@@ -424,7 +416,7 @@
 					(let ((pre (list 'hst o0 'hcfg)))
 						(let ((up bkO-up))
 							(let ((rr '(Lsyl anl anrr)))
-								(tac-bind (tac-bind (mm1-call up 'hp) (lambda (%u66) (tac-return `(mEqTrd (Lsyl anr anrr) (Lsyl Taddeq1 ,%u66))))) (lambda (peq) (tac-bind (tac-bind (mm1-call up 'hok) (lambda (%u67) (tac-bind (mm1-call up 'hk) (lambda (%u68) (tac-bind (mm1-call up 'hkl) (lambda (%u69) (tac-bind (mm1-call up 'hE) (lambda (%u70) (tac-return `(bkO_ripWord ,%u67 ,%u68 ,%u69 ,%u70 (La1i bk_eNopSeq) (La1i tu1) (La1i wrW_m1) ,peq)))))))))) (lambda (word) (tac-bind (tac-bind (mm1-call up 'hst) (lambda (%v71) (tac-return (bkO-ap 'bkO_stateMove %v71 word `(opsSym ,rr))))) (lambda (st2) (tac-bind (tac-bind (mm1-call up 'hk) (lambda (%u72) (tac-bind (mm1-call up 'hkl) (lambda (%u73) (tac-bind (mm1-call up 'hE) (lambda (%u74) (tac-bind (mm1-call up 'hph) (lambda (%u75) (tac-return `(bkO_invPad anrl ,st2 ,%u72 ,%u73 (La1i tu1) (La1i wrW_m1) ,peq ,%u74 (La1i bk_eNopSeq) (La1i bkO_pad1) (Lmpd ,rr ,%u75))))))))))) (lambda (inv) (fresh `(bkO_nextI hcfg ,o0 (La1i bkO_nopNe) (bkO_succ ,(mm1-apply-spread bkO-ap 'a64_nopNext pre) ,inv) ,(mm1-apply-spread bkO-ap 'a64_nopLive pre)))))))))))))))))
+								(tac-bind (tac-bind (mm1-call up 'hp) (lambda (%u66) (tac-return `(mEqTrd (Lsyl anr anrr) (Lsyl Taddeq1 ,%u66))))) (lambda (peq) (tac-bind (tac-bind (mm1-call up 'hok) (lambda (%u67) (tac-bind (mm1-call up 'hk) (lambda (%u68) (tac-bind (mm1-call up 'hkl) (lambda (%u69) (tac-bind (mm1-call up 'hE) (lambda (%u70) (tac-return `(bkO_ripWord ,%u67 ,%u68 ,%u69 ,%u70 (La1i bk_eNopSeq) (La1i tu1) (La1i wrW_m1) ,peq)))))))))) (lambda (word) (tac-bind (tac-bind (mm1-call up 'hst) (lambda (%v71) (tac-return (bkO-ap 'bkO_stateMove %v71 word `(opsSym ,rr))))) (lambda (st2) (tac-bind (tac-bind (mm1-call up 'hk) (lambda (%u72) (tac-bind (mm1-call up 'hkl) (lambda (%u73) (tac-bind (mm1-call up 'hE) (lambda (%u74) (tac-bind (mm1-call up 'hph) (lambda (%u75) (tac-return `(bkO_invPad anrl ,st2 ,%u72 ,%u73 (La1i tu1) (La1i wrW_m1) ,peq ,%u74 (La1i bk_eNopSeq) (La1i bkO_pad1) (Lmpd ,rr ,%u75))))))))))) (lambda (inv) (with-dummies (aux1 aux2 aux3) `(bkO_nextI hcfg ,o0 (La1i bkO_nopNe) (bkO_succ ,(mm1-apply-spread bkO-ap 'a64_nopNext pre) ,inv) ,(mm1-apply-spread bkO-ap 'a64_nopLive pre)))))))))))))))))
 		# The `jrcxz` offset 18
 		(theorem F bkO_n8 () #"pNat u8"
 			'(gd0 bkO_n4))
@@ -497,7 +489,7 @@
 							`(bkO_invPad ,cfg2 ,(bkO-ap 'bkO_stateMove (dn 'hst) word1 `(opsSym ,rr))
 								,(dn 'hk) ,(dn 'hkl) (La1i tu2) (La1i wrW_m2) ,peq1 ,(dn 'hE) ,(dn seq)
 								(La1i bkO_pad2) (Lmpd anrl (Lmpd ,rr ,(dn 'hph1))))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
 						`(bkO_nextI hcfg ,o0 (La1i bkO_jrcxzNe)
 							(bkO_succ ,(mm1-apply-spread bkO-ap 'a64_jrcxzNext pre)
 								(Lmpd (Lsyl anr anrr) (eord (exp ,inv0) (exp ,inv1))))
@@ -507,10 +499,10 @@
 		# ============================================================================================================
 		(theorem F bkO_stateG ((p b g g2 w q s set))
 			#"g =s g2 -> (ir_state p b g w q s <-> ir_state p b g2 w q s)"
-			(fresh '(exeqd @ exeqd @ exeqd @ aneq1d @ aneq1d @ aneq2d fOpL)))
+			'(!! exeqd aux2 @ !! exeqd aux3 @ !! exeqd aux1 @ aneq1d @ aneq1d @ aneq2d fOpL))
 		(theorem F bkO_srcAtT ((L J T U class) (c0 g s set))
 			#"T = U -> (bk_srcAt L c0 J T g s <-> bk_srcAt L c0 J U g s)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11)
 				'(exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq2d @ aneq2d @ aneq2d @ aneq1d @
 					exeqd @ exeqd @ exeqd @ aneq2d @ aneq1d Teqeq2)))
 		(theorem F bkO_opSet ((f a k set)) #"ir_isSet (ir_op f a k)"
@@ -531,7 +523,7 @@
 			#"G -> E. gg (zOp x g gg /\ E. s2 bk_srcAt L c0 J k gg s2)"
 			(mm1-proof
 				(let* ((g6 (bkO-pj 1 6)))
-					(fresh
+					(refine
 						`(!! opsUse t0 hT
 							(Lmpd (La1i orderedPairExists)
 								(!! eximd gg (exp (iand anr ,(bkO-ap 'bk_srcAdv '(mpbird (Lsyl bkO_srcAtT (Lsyl anr anl)) (Lsyl hat anll)) `(!! iald w (!! iald z (!! iald n (exp (exp (exp (Lmpd (Lmpd ,(bkO-pj 6 6) (Lmpd ,(bkO-pj 5 6) (Lmpd ,(bkO-pj 4 6) (Lmpd ,(bkO-pj 2 6) (Lsyl hstep ,g6))))) (bkO_srcStepW ,(bkO-pj 3 6)))))))))))))))))))
@@ -541,7 +533,7 @@
 		(theorem F bkO_tyT ((L J M N T U class)) #"T = U -> (bk_ty L J M N T <-> bk_ty L J M N U)"
 			(mm1-proof
 				(let* ((e 'Teqeq1) (a `(aneq2d ,e)))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10)
 						`(oreqd
 							(aneq2d
 								(exeqd (aneq2d (exeqd (exeqd (exeqd (aneq2d (oreqd (oreqd (oreqd (oreqd ,a ,a) ,a) ,a) (exeqd (exeqd ,a))))))))))
@@ -550,7 +542,7 @@
 			(bkO-mp 'ir_pairIsSet 'ir_czIsSet
 				(bkO-mp 'ir_pairIsSet 'ir_czIsSet (bkO-mp 'ir_pairIsSet 'ir_czIsSet 'ir_czIsSet))))
 		(theorem F bkO_wordBelow ((v set)) #"x_word v -> word_below word_mod64 v"
-			(fresh '(iand (Lsyl (!! eex n @ mpbid (Lsyl finiteCEq @ Lsyl (bi1i mSetEq) anr) anl) anl) anr)))
+			'(iand (Lsyl (!! eex n @ mpbid (Lsyl finiteCEq @ Lsyl (bi1i mSetEq) anr) anl) anl) anr))
 		# A `w64` argument `x` with value `va`: its register is a GPR holding `va`
 		(theorem F bkO_argReg
 			((bound va set) (G (wff va)) (L J M class) (g r x set) (hre #"G -> bk_regEnv L J M g r")
@@ -578,7 +570,7 @@
 							`(Lmpd
 								(Lsyl iex (iand (mpbird (Lsyl bkO_tyT anr) (Lsyl ,nty anl)) (Lsyl orr anr)))
 								(Lmpd (Lsyl ,eq anl) (Lmpd (Lsyl (mpbid ,(bkO-ap 'bk_lookNth pn xn) ,(up3 'hlk)) anl) (Lmpd (Lsyl (iand ,fn0 ,nlt) anl) (Lsyl eal (Lsyl eal (Lsyl eal (Lsyl ,(up3 'hre) anl))))))))))
-					(fresh
+					(refine
 						`(!! opsUse n harg
 							(!! opsUse d (Lsyl anl (Lsyl anr anr))
 								(iand (iand (mpbird (Lsyl bNatCong ,ro) (Lsyl anl ,rr)) (mpbird (Lsyl word_ltCongL ,ro) (Lsyl anr ,rr))) (mEqTrd (Lsyl x_atCong ,ro) (!! opsUse t (La1i bkO_w64Set) ,val)))))))))
@@ -607,7 +599,7 @@
 							`(mEqTrd
 								(opsSym ,(bkO-ap 'bk_regOfSlot (dn (c 'hK)) (dn (c 'hM)) '(La1i mEqId) (dn pi) (dn es)))
 								,(bkO-ap 'bk_regOfSlot (dn (c 'hK)) (dn (c 'hM)) '(La1i mEqId) (dn pi) eqd))))
-					(fresh
+					(with-dummies (aux1)
 						`(!! iald i0
 							(!! iald x
 								(!! iald s (exp (exp (exp (exp (!! opsUse i (Lsyl anr ,wb) (mEqTrd (Lsyl x_atCong ,rs) (mEqTrd (Lmpd ,(bkO-ap 'bkO_slotLt pd (dn pi) eqd) (Lmpd ,pd (Lsyl eal (Lsyl hkeep (Lsyl ,C anl))))) (mEqTrd (Lsyl x_atCong (opsSym ,rs)) ,(dn `(Lmpd ,wt (Lmpd ,es (Lmpd ,nth (Lmpd ,wb (Lsyl eal (Lsyl eal (Lsyl eal ,(c 'hre))))))))))))))))))))))))
@@ -616,19 +608,17 @@
 			((G wff) (R S J V X class) (hE #"G -> x_movEffect R S J V") (hX #"G -> pNat X")
 				(hne #"G -> ~ X = J"))
 			#"G -> x_reg S X = x_reg R X"
-			(fresh
-				'(!! opsUseNat j hX @ mEqTrd (Lsyl x_atCong @ opsSym anrr) @ mEqTrd
-					(Lmpd (mpbird (noteqd @ Lsyl Teqeq1 anrr) (Lsyl hne anl)) @ Lsyl eal @ Lsyl anr @ Lsyl hE
-						anl) (Lsyl x_atCong anrr))))
+			'(!! opsUseNat j hX @ mEqTrd (Lsyl x_atCong @ opsSym anrr) @ mEqTrd
+				(Lmpd (mpbird (noteqd @ Lsyl Teqeq1 anrr) (Lsyl hne anl)) @ Lsyl eal @ Lsyl anr @ Lsyl hE
+					anl) (Lsyl x_atCong anrr)))
 		(theorem F bkO_arithAt
 			((G wff) (R S J V X class) (hE #"G -> a64_arith R S J V") (hX #"G -> pNat X")
 				(hne #"G -> ~ X = J") (hnf #"G -> ~ X = x_flags"))
 			#"G -> x_reg S X = x_reg R X"
-			(fresh
-				'(!! opsUseNat j hX @ mEqTrd (Lsyl x_atCong @ opsSym anrr) @ mEqTrd
-					(Lmpd (mpbird (noteqd @ Lsyl Teqeq1 anrr) (Lsyl hnf anl)) @ Lmpd
-						(mpbird (noteqd @ Lsyl Teqeq1 anrr) (Lsyl hne anl)) @ Lsyl eal @ Lsyl anr @ Lsyl hE
-						anl) (Lsyl x_atCong anrr))))
+			'(!! opsUseNat j hX @ mEqTrd (Lsyl x_atCong @ opsSym anrr) @ mEqTrd
+				(Lmpd (mpbird (noteqd @ Lsyl Teqeq1 anrr) (Lsyl hnf anl)) @ Lmpd
+					(mpbird (noteqd @ Lsyl Teqeq1 anrr) (Lsyl hne anl)) @ Lsyl eal @ Lsyl anr @ Lsyl hE
+					anl) (Lsyl x_atCong anrr)))
 		# ============================================================================================================
 		# Phase transitions
 		# ============================================================================================================
@@ -646,7 +636,7 @@
 					(let ((u2 (lambda (h) (list 'Lsyl h 'anll))))
 						(let ((pq (bkO-up '(Lsyl bNatCv (Lsyl anl hq)))))
 							(let ((pd '(Lsyl bNatCv anrl)))
-								(let ((dU 'anrr)) (let ((pidx (bkO-up `(Lsyl anl ,(bkO-ap 'bk_idxLt 'hsrc 'hj 'hm1 'hq))))) (tac-bind (tac-bind (mm1-call up 'hsrc) (lambda (%v76) (tac-bind (mm1-call up 'hj) (lambda (%v77) (tac-bind (mm1-call up 'hm1) (lambda (%v78) (tac-return (bkO-ap 'bk_idxPlus %v76 %v77 %v78 pq pd)))))))) (lambda (eqP) (let ((e1 `(opsSym (mEqTrd (Lsyl Taddeq2 ,dU) (Lsyl bkO_add1 ,pidx))))) (tac-bind (tac-bind (mm1-call up 'he) (lambda (%u79) (tac-return `(Lsyl bkO_idxCong (mEqTrd (Lsyl Taddeq2 ,dU) (mEqTrd (Lsyl bkO_add1 ,pq) (opsSym ,%u79))))))) (lambda (e3) (tac-bind (tac-bind (mm1-call up (bkO-ap 'bk_idxLt 'hsrc 'hj 'hm1 'hq2)) (lambda (%u80) (tac-return `(!! opsUseNat d (La1i tu1) (mpbird (Lsyl bkO_phCong (mEqTrd ,e1 (mEqTrd (opsSym ,eqP) ,e3))) (!! opsUseNat k0 (Lsyl anl ,%u80) (mpbid (Lsyl bkO_phCong anrr) (Lsyl iex (Lsyl iex (Lsyl iex (iand (iand anrr (iand ,(u2 'hj) (iand ,(u2 'hm1) ,(u2 'hq2)))) (Lsyl orl (Lsyl orl ,(u2 'hop)))))))))))))) (lambda (%v81) (fresh %v81))))))))))))))))
+								(let ((dU 'anrr)) (let ((pidx (bkO-up `(Lsyl anl ,(bkO-ap 'bk_idxLt 'hsrc 'hj 'hm1 'hq))))) (tac-bind (tac-bind (mm1-call up 'hsrc) (lambda (%v76) (tac-bind (mm1-call up 'hj) (lambda (%v77) (tac-bind (mm1-call up 'hm1) (lambda (%v78) (tac-return (bkO-ap 'bk_idxPlus %v76 %v77 %v78 pq pd)))))))) (lambda (eqP) (let ((e1 `(opsSym (mEqTrd (Lsyl Taddeq2 ,dU) (Lsyl bkO_add1 ,pidx))))) (tac-bind (tac-bind (mm1-call up 'he) (lambda (%u79) (tac-return `(Lsyl bkO_idxCong (mEqTrd (Lsyl Taddeq2 ,dU) (mEqTrd (Lsyl bkO_add1 ,pq) (opsSym ,%u79))))))) (lambda (e3) (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (tac-bind (mm1-call up (bkO-ap 'bk_idxLt 'hsrc 'hj 'hm1 'hq2)) (lambda (%u80) (tac-return `(!! opsUseNat d (La1i tu1) (mpbird (Lsyl bkO_phCong (mEqTrd ,e1 (mEqTrd (opsSym ,eqP) ,e3))) (!! opsUseNat k0 (Lsyl anl ,%u80) (mpbid (Lsyl bkO_phCong anrr) (Lsyl iex (Lsyl iex (Lsyl iex (iand (iand anrr (iand ,(u2 'hj) (iand ,(u2 'hm1) ,(u2 'hq2)))) (Lsyl orl (Lsyl orl ,(u2 'hop))))))))))))))))))))))))))))
 		# The first phase of the next node after the last phase `q` of node `m`
 		(theorem F bkO_phNode
 			((G wff) (L class) (c0 j m q r2 set) (hsrc #"G -> bk_src L") (hj #"G -> word_below (bk_nb L) j")
@@ -669,7 +659,7 @@
 			#"G -> bk_ph L c0 (bk_idx L j (ms m) mz) r2"
 			(mm1-proof
 				(let* ((u (lambda (h) (list 'Lsyl h 'anll))))
-					(fresh
+					(refine
 						`(Lmpd hsx
 							(!! opsElim gg
 								(exp (Lmpd (Lsyl anr anr) (Lsyl (!! opsElim s2 (exp ,(bkO-ap 'bk_advance (u 'hsrc) (u 'hj) (u 'hm) (u 'hnode) (u '(Lsyl anl (Lsyl anr henv))) (u '(Lsyl anr (Lsyl anr henv))) (u 'hre) (u 'haddr) (u 'hres) (u 'hval) 'anlr 'anr (u 'hkeep) (u 'hdst)))) (iand anl anrl))))))))))
@@ -786,7 +776,7 @@
 						(ph
 							`(exp
 								(!! opsUse ty (La1i bkO_w64Set) (bkO_phNode ,(u3 src) ,(u3 'hj) ,(u3 'hm) ,(u2 hq1) ,fin)))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24)
 						`(!! opsUse l0 (La1i ax_6)
 							(bkO_slotMovI ,(u 'hok) (Lsyl anl ,il) (Lsyl anr ,il) ,hE ,(u `(Lsyl anl ,rD))
 								,(u `(Lsyl anr ,rD)) ,lN ,lL ,(u 'hp) ,(u 'hst) ,(u 'hcfg) ,ph))))))
@@ -838,7 +828,7 @@
 						(ph
 							`(exp
 								(!! opsUse ty (La1i bkO_w1Set) (bkO_phNode ,(u3 src) ,(u3 'hj) ,(u3 'hm) ,(u2 hq1) ,fin)))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24)
 						`(!! opsUse l0 (La1i ax_6)
 							(bkO_slotMovI ,(u 'hok) (Lsyl anl ,il) (Lsyl anr ,il) ,hE ,(u `(Lsyl anl ,rD))
 								,(u `(Lsyl anr ,rD)) ,lN ,lL ,(u 'hp) ,(u 'hst) ,(u 'hcfg) ,ph))))))
@@ -889,7 +879,7 @@
 						(ph
 							`(exp
 								(!! opsUse ty (La1i bkO_codeSet) (bkO_phNode ,(u2 src) ,(u2 'hj) ,(u2 'hm) ,(u2 hq1) ,fin)))))
-					(fresh `(bkO_slotNop hok (Lsyl anl ,il) (Lsyl anr ,il) ,hE hp hst hcfg ,ph)))))
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21) `(bkO_slotNop hok (Lsyl anl ,il) (Lsyl anr ,il) ,hE hp hst hcfg ,ph)))))
 		# ============================================================================================================
 		# Binary operations
 		# ============================================================================================================
@@ -910,20 +900,19 @@
 						(teq (bkO-ap 'bk_tyFun (g3 'hM) pn '(Lsyl anl anr) nty))
 						(below `(mpbid (Lsyl bk_valW64 ,teq) (Lsyl anr anr)))
 						(look `(mpbird ,(bkO-ap 'bk_lookNth pn xn) anlr)))
-					(fresh
+					(refine
 						`(!! opsUse n harg
 							(Lmpd ,ex1 (!! eximd va (impd (exp (!! opsElim tt (exp (iand ,look ,below))))))))))))
 		(theorem F bkO_lookEq ((g x va vb set)) #"ir_look g x va -> ir_look g x vb -> va = vb"
 			'(exp @ Lsyl (bi2i mSetEq) @ sylc ir_lookFun anl anr))
 		# Slot forms in their source register
 		(theorem F bkO_oneCong ((A B class)) #"A = B -> bytes_one A = bytes_one B"
-			(fresh '(a64c_rel @ aneq2d Teqeq2)))
+			'(!! a64c_rel aux1 aux2 @ aneq2d Teqeq2))
 		(theorem F bkO_hiCong ((X Y class)) #"X = Y -> bk_hi X = bk_hi Y"
 			'(wrCode_iteCong word_ltCongL (La1i mEqId) (La1i mEqId)))
 		(theorem F bkO_loCong ((X Y class)) #"X = Y -> bk_lo X = bk_lo Y"
-			(fresh
-				'(Lsyl wrCode_theCong @ mAbsCond @ aneq2d @ Teqeqd (Lsyl Taddeq1 @ Lsyl Tmuleq2 bkO_hiCong)
-					Lid)))
+			'(Lsyl wrCode_theCong @ !! mAbsCond aux1 @ aneq2d @ Teqeqd (Lsyl Taddeq1 @ Lsyl Tmuleq2 bkO_hiCong)
+				Lid))
 		(theorem F bkO_e3S ((S T D C class))
 			#"S = T -> bk_e3 (a64_rex (bk_hi S) (bk_hi D)) C (a64_modrm (bk_lo S) (bk_lo D)) = bk_e3 (a64_rex (bk_hi T) (bk_hi D)) C (a64_modrm (bk_lo T) (bk_lo D))"
 			'(wrCode_catCong
@@ -937,14 +926,14 @@
 		(theorem F bkO_eSubS ((S T D class)) #"S = T -> bk_eSub S D = bk_eSub T D"
 			'bkO_e3S)
 		(theorem F bkO_regOfCong ((K M X Y class)) #"X = Y -> bk_regOf K M X = bk_regOf K M Y"
-			(fresh '(Lsyl Taddeq2 @ Lsyl wrCode_theCong @ mAbsCond @ aneq2d @ exeqd @ aneq1d Teqeq1)))
+			'(Lsyl Taddeq2 @ Lsyl wrCode_theCong @ !! mAbsCond aux1 @ aneq2d @ !! exeqd aux2 @ aneq1d Teqeq1))
 		(theorem F bkO_rcxLt () #"paLT x_rcx u10"
 			(a64-lt 1 16))
 		(theorem F bkO_l2Eq ((x y x0 set)) #"x0 = x -> ir_l2 x0 y = ir_l2 x y"
 			'(sylc ir_pairEq Lid (La1i mEqId)))
 		# Fresh name `x0` for the argument `x` of a binary operation, its register and value
 		(theorem F bkO_argCong ((L J M X Y T class)) #"X = Y -> (bk_arg L J M X T <-> bk_arg L J M Y T)"
-			(fresh '(exeqd @ aneq1d Teqeq1)))
+			'(!! exeqd aux1 @ aneq1d Teqeq1))
 		(theorem F bkO_argX
 			((bound va set) (G (wff va)) (L class) (j m g r x x0 set) (hre #"G -> bk_regEnv L j m g r")
 				(harg #"G -> bk_arg L j m x (ir_tWord ir_w64)") (hlk #"G -> ir_look g x va")
@@ -1008,7 +997,7 @@
 						(ph
 							`(exp
 								(!! opsUseNat q2 (La1i tu1) (bkO_phNext ,(g src) ,(g 'hj) ,(g 'hm1) ,(g 'hq) ,hq2 ,he ,hop)))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
 						`(!! opsUse x0 (La1i ax_6)
 							(bkO_slotMovR ,(u 'hok) (Lsyl anl ,il) (Lsyl anr ,il) ,hE (Lsyl anll ,ar)
 								(Lsyl anlr ,ar) (La1i tu1) (La1i bkO_rcxLt) ,(u 'hp) ,(u 'hst) ,(u 'hcfg) ,ph))))))
@@ -1059,7 +1048,7 @@
 						(ph
 							`(exp
 								(!! opsUseNat q2 (La1i tu2) (bkO_phNext ,(g src) ,(g 'hj) ,(g 'hm1) ,(g 'hq) ,hq2 ,he ,hop)))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
 						`(!! opsUse y0 (La1i ax_6)
 							(bkO_slotAdd ,(u 'hok) (Lsyl anl ,il) (Lsyl anr ,il) ,hE (Lsyl anll ,br)
 								(Lsyl anlr ,br) (La1i tu1) (La1i bkO_rcxLt) ,(u 'hp) ,(u 'hst) ,(u 'hcfg) ,ph))))))
@@ -1105,7 +1094,7 @@
 						(ph
 							`(exp
 								(exp (exp (!! opsUseNat q2 (La1i tu2) (bkO_phNext ,(g src) ,(g 'hj) ,(g 'hm1) ,(g 'hq) ,hq2 ,he ,hop)))))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 						`(!! opsUse y0 (La1i ax_6)
 							(bkO_slotSub ,(u 'hok) (Lsyl anl ,il) (Lsyl anr ,il) ,hE (Lsyl anll ,br)
 								(Lsyl anlr ,br) (La1i tu1) (La1i bkO_rcxLt) ,(u 'hp) ,(u 'hst) ,(u 'hcfg) ,ph))))))
@@ -1123,7 +1112,7 @@
 		(define (bkO-sx src hu)
 			(mm1-lazy
 				(let* ((u5 (lambda (h) (list 'Lsyl h (bkO-pj 1 5)))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
 						`(bkO_srcStep hat hTs
 							(exp
 								(exp (exp (exp (bkO_srcPick ,(bkO-ap src (bkO-pj 3 5) (bkO-pj 4 5) (u5 'hx) (u5 'hy) (u5 'hwa) (u5 'hwb) (list 'mEqTrd (bkO-pj 2 5) (u5 'hT)) (bkO-pj 5 5)) ,(u5 hu)))))))))))
@@ -1213,7 +1202,7 @@
 								(mpbird (Lsyl bk_valW64 ,tye) ,(g (list 'Lsyl 'bkO_wordBelow wx))) ,(g 'hsx)
 								(bkO_keepD ,eff ,(g pD)) (a1d (mEqTrd (Lsyl anl ,eff) (opsSym ,(g 'hx0))))))
 						(ph `(exp (bkO_phNode ,(g src) ,(g 'hj) ,(g 'hm) ,(g hq1) ,fin))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
 						`(!! opsUse ty (La1i bkO_w64Set)
 							(bkO_slotMovR ,(u 'hok) (Lsyl anl ,il) (Lsyl anr ,il) ,hE (La1i tu1)
 								(La1i bkO_rcxLt) ,(u `(Lsyl anl ,rD)) ,(u `(Lsyl anr ,rD)) ,(u 'hp) ,(u 'hst)
@@ -1251,7 +1240,7 @@
 						(ph
 							`(exp
 								(!! opsUseNat q2 (La1i bkO_n3) (bkO_phNext ,(g src) ,(g 'hj) ,(g 'hm1) ,(g 'hq) ,hq2 ,he ,hop)))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
 						`(bkO_slotMovI hok (Lsyl anl ,il) (Lsyl anr ,il) ,hE (Lsyl anl ,rD) (Lsyl anr ,rD)
 							(La1i tu1) (La1i bkO_lt1w64) hp hst hcfg ,ph)))))
 		# Phase 4 of `eq` (the operands differ): `MOV D, 0`, the node is done
@@ -1294,7 +1283,7 @@
 								,(list 'Lsyl hsx 'anll) (bkO_keepD ,eff ,(g pD))
 								(a1d (mEqTrd (Lsyl anl ,eff) (opsSym ,x1)))))
 						(ph `(exp (bkO_phNode ,(g src) ,(g 'hj) ,(g 'hm) ,(g hq1) ,fin))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18)
 						`(!! opsUseNat x1 (La1i pZeroNat)
 							(!! opsUse ty (La1i bkO_w1Set)
 								(bkO_slotMovI ,(c 'hok) ,(c `(Lsyl anl ,il)) ,(c `(Lsyl anr ,il)) ,(c hE) ,(c `(Lsyl anl ,rD)) ,(c `(Lsyl anr ,rD)) (La1i pZeroNat) (La1i bkO_lt0w64) ,(c 'hp) ,(c 'hst) ,(c 'hcfg) ,ph)))))))
@@ -1309,7 +1298,7 @@
 					((u (lambda (h) (list 'Lsyl h 'anl))) (pq (bkO-up '(Lsyl bNatCv (Lsyl anl hq))))
 						(pd '(Lsyl bNatCv anrl))
 						(pidx (bkO-up `(Lsyl anl ,(bkO-ap 'bk_idxLt 'hsrc 'hj 'hm1 'hq)))))
-					(fresh
+					(refine
 						`(!! opsUseNat d (La1i tu1)
 							(mEqTrd
 								(Lsyl bkO_idxCong (mEqTrd ,(u 'he) (opsSym (mEqTrd (Lsyl Taddeq2 anrr) (Lsyl bkO_add1 ,pq)))))
@@ -1334,7 +1323,7 @@
 						(hsx
 							`(bkO_sxEq (Lsyl anl henv) (sylc x_setTransfer hnode (La1i bkO_opSet))
 								(mEqTrd hnode ,(bkO-ap 'bkO_opEq 'hf 'ha)) hxa hyb hwa hwb h1 h0)))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 						`(!! opsUse ty (La1i bkO_w1Set)
 							(bkO_finish ,(u 'hsrc) ,(u 'hj) ,(u 'hm) ,(u 'hnode) ,(u 'henv) ,(u 'hre)
 								(!! iald v0 (!! iald s0 (exp (sylc absurd (La1i bkO_eqNeAddr) (sylc Teqtr3 (Lsyl hf anll) anr)))))
@@ -1413,7 +1402,7 @@
 						(ph1
 							`(exp
 								(exp (bkO_phNext ,(h0 (c src)) ,(h0 (c 'hj)) ,(h0 (c 'hm1)) ,(h0 (c 'hq)) ,(h0 hq4) ,(h0 he) ,hop)))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19)
 						`(!! opsUseNat cv (Lsyl anl ,(bkO-ap 'bkO_regWord 'hst '(La1i tu1) '(La1i bkO_rcxLt)))
 							(!! opsUseNat q4 (La1i bkO_n4)
 								(bkO_slotJrcxz ,(c 'hok) ,(c `(Lsyl anl ,il)) ,(c `(Lsyl anr ,il)) ,(c hE) (mpbid (Lsyl word_ltCongL ,idxS) (Lsyl anr ,il4)) ,hE1 ,hs1 ,(c 'hp) ,(c 'hst) ,(c 'hcfg) ,ph0 ,ph1)))))))
@@ -1422,14 +1411,14 @@
 		# ============================================================================================================
 		(define (bkO-blk src wb) (list 'Lmpd wb (list 'Lsyl '(!! eal j) (list 'Lsyl 'anrl src))))
 		(theorem F bkO_nNat ((bound j set) (L class)) #"bk_src L -> word_below (bk_nb L) j -> pNat (bk_n L j)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 				`(exp @ !! opsUse n0 (Lsyl anrl ,(bkO-blk 'anl 'anr)) @ mpbird
 					(Lsyl bNatCong @ Lsyl bk_nUniq @ Lsyl anl anr) (Lsyl anl @ Lsyl anl anr))))
 		(theorem F bkO_kNat ((bound j set) (L class)) #"bk_src L -> word_below (bk_nb L) j -> pNat (bk_k L j)"
-			(fresh `(exp @ Lsyl anl @ Lsyl anl @ Lsyl anlr ,(bkO-blk 'anl 'anr))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) `(exp @ Lsyl anl @ Lsyl anl @ Lsyl anlr ,(bkO-blk 'anl 'anr))))
 		(theorem F bkO_nTerm ((bound j set) (L class))
 			#"bk_src L -> word_below (bk_nb L) j -> ~ bk_isOp (bk_node L j (bk_n L j))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 				`(exp @ !! opsUse n0 (Lsyl anrl ,(bkO-blk 'anl 'anr)) @ mpbird
 					(noteqd @ bkF_cIsOp @ bkF_cNode (La1i mEqId) @ Lsyl bk_nUniq @ Lsyl anl anr)
 					(Lsyl anrl @ Lsyl anl anr))))
@@ -1455,7 +1444,7 @@
 					(let ((pK '(sylc bkO_kNat anll anlr)))
 						(let ((pn '(sylc bkO_nNat anll anlr)))
 							(let ((up bkO-up))
-								(tac-bind (tac-bind (mm1-call up pm) (lambda (%u87) (tac-bind (mm1-call up pn) (lambda (%u88) (tac-bind (mm1-call up 'anr) (lambda (%u89) (tac-return `(iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (mpbird (sylc ordSucc ,%u87 ,%u88) (Lsyl anr ,%u89))))))))))) (lambda (wb2) (tac-bind (tac-bind (mm1-call up 'anll) (lambda (%v90) (tac-bind (mm1-call up 'anlr) (lambda (%v91) (tac-return (bkO-ap 'bk_fitAt %v90 %v91 wb2)))))) (lambda (fit) (tac-bind (tac-bind (mm1-call up pK) (lambda (%u92) (tac-bind (mm1-call up pm) (lambda (%u93) (tac-return `(mEqTrd (Lsyl Taddeq2 (Lsyl anr anr)) (sylc pAddS ,%u92 ,%u93))))))) (lambda (eq) (tac-bind (tac-bind (mm1-call up pK) (lambda (%u94) (tac-bind (mm1-call up pm) (lambda (%u95) (tac-return `(exp (exp (!! opsUseNat m2 (Lsyl pSuccNat ,pm) (mpbid (sylc ordSucc (sylc pAddNat ,%u94 ,%u95) (La1i bkO_n11)) (mpbird (La1i (ordLtCongR bkO_s11)) (mpbid (Lsyl word_ltCongL ,eq) ,fit))))))))))) (lambda (%v96) (fresh %v96)))))))))))))))
+								(tac-bind (tac-bind (mm1-call up pm) (lambda (%u87) (tac-bind (mm1-call up pn) (lambda (%u88) (tac-bind (mm1-call up 'anr) (lambda (%u89) (tac-return `(iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (mpbird (sylc ordSucc ,%u87 ,%u88) (Lsyl anr ,%u89))))))))))) (lambda (wb2) (tac-bind (tac-bind (mm1-call up 'anll) (lambda (%v90) (tac-bind (mm1-call up 'anlr) (lambda (%v91) (tac-return (bkO-ap 'bk_fitAt %v90 %v91 wb2)))))) (lambda (fit) (tac-bind (tac-bind (mm1-call up pK) (lambda (%u92) (tac-bind (mm1-call up pm) (lambda (%u93) (tac-return `(mEqTrd (Lsyl Taddeq2 (Lsyl anr anr)) (sylc pAddS ,%u92 ,%u93))))))) (lambda (eq) (tac-bind (mm1-call up pK) (lambda (%u94) (tac-bind (mm1-call up pm) (lambda (%u95) (tac-return `(exp (exp (!! opsUseNat m2 (Lsyl pSuccNat ,pm) (mpbid (sylc ordSucc (sylc pAddNat ,%u94 ,%u95) (La1i bkO_n11)) (mpbird (La1i (ordLtCongR bkO_s11)) (mpbid (Lsyl word_ltCongL ,eq) ,fit)))))))))))))))))))))))
 		(theorem F bkO_opInj ((f a k F A K set)) #"ir_op f a k = ir_op F A K -> f = F /\ a = A"
 			(let* ((S (bkO-mp 'ir_pairIsSet 'ir_setIsSet 'bkO_pS)))
 				(list 'Lsyl '(iand anl (Lsyl (bi2i mSetEq) (Lsyl anl (Lsyl ir_pairInj anr))))
@@ -1472,7 +1461,7 @@
 		(theorem F bkO_l2Ne ((x y set)) #"~ ir_l2 x y = cz"
 			'(ax_mp ir_setIsSet ir_pairNeCz))
 		(theorem F bkO_elCong ((A B P class)) #"A = B -> (A e. P <-> B e. P)"
-			(fresh '(exeqd @ aneq1d Teqeq2)))
+			'(!! exeqd aux1 @ aneq1d Teqeq2))
 		# The operation at node `m` is supported
 		(theorem F bkO_opAt ((bound j m l x y v sg j2 b set) (L class) (f a k set))
 			#"bk_src L -> word_below (bk_nb L) j -> word_below (bk_n L j) m -> bk_node L j m = ir_op f a k -> E. l ((f = ir_fConst1 l /\ a = cz) /\ word_below word_mod1 l) \/ E. l ((f = ir_fConst64 l /\ a = cz) /\ word_below word_mod64 l) \/ ((f = ir_fEq64 \/ f = ir_fAdd64 \/ f = ir_fSub64) /\ E. x E. y (a = ir_l2 x y /\ (bk_arg L j m x (ir_tWord ir_w64) /\ bk_arg L j m y (ir_tWord ir_w64)))) \/ E. v E. sg ((f = ir_fAddr v sg /\ a = cz) /\ E. j2 E. b (word_below (bk_nb L) j2 /\ bk_at L j2 = ir_block v sg b))"
@@ -1484,7 +1473,7 @@
 						(inj '(Lsyl bkO_opInj (mEqTrd (opsSym (Lsyl anr anl)) anr)))
 						(hf `(Lsyl Teqeq1 (opsSym (Lsyl anl ,inj))))
 						(ha `(Lsyl Teqeq1 (opsSym (Lsyl anr ,inj)))) (fa `(aneqd ,hf ,ha)))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
 						`(exp
 							(exp
 								(exp (Lmpd ,opOk (!! opsElim fo (!! opsElim ao (!! opsElim ko (impd (exp (bi1d (oreqd (oreqd (oreqd (exeqd (aneq1d ,fa)) (exeqd (aneq1d ,fa))) (aneqd (oreqd (oreqd ,hf ,hf) ,hf) (exeqd (exeqd (aneq1d ,ha))))) (exeqd (exeqd (aneq1d ,fa))))))))))))))))))
@@ -1492,18 +1481,17 @@
 			#"bk_src L -> E. j2 E. b (word_below (bk_nb L) j2 /\ bk_at L j2 = ir_block v s b) -> E. b ir_block v s b e. bk_prog L"
 			(mm1-proof
 				(let* ((parts '(Lsyl bkF_blockParts (Lsyl anr anr))))
-					(fresh
+					(refine
 						`(!! opsElim j2
 							(!! eximd b
-								(exp (mpbid (Lsyl bkO_elCong (sylc ir_pairEq (Lsyl anl ,parts) (sylc ir_pairEq (Lsyl anrl ,parts) (Lsyl anrr ,parts)))) (Lsyl anl (sylc bk_blockIn anl (Lsyl anl anr)))))))))))
+								(exp (mpbid (Lsyl bkO_elCong (sylc ir_pairEq (Lsyl anl ,parts) (sylc ir_pairEq (Lsyl anrl ,parts) (Lsyl anrr ,parts)))) (Lsyl anl (sylc (!! bk_blockIn aux1 aux2) anl (Lsyl anl anr)))))))))))
 		(theorem F bkO_argW
 			((G wff) (L J M class) (g x va set) (hte #"G -> bk_tyEnv L J M g")
 				(harg #"G -> bk_arg L J M x (ir_tWord ir_w64)") (hlk #"G -> ir_look g x va")
 				(hK #"G -> pNat (bk_k L J)") (hM #"G -> pNat M"))
 			#"G -> word_below word_mod64 va"
-			(fresh
-				'(Lmpd (bkO_argV hte harg hK hM) @ !! opsElim vv @ exp @ mpbid
-					(bkF_cWb (La1i mEqId) (sylc ir_lookFun (Lsyl anl anr) (Lsyl hlk anl))) (Lsyl anr anr))))
+			'(Lmpd (bkO_argV hte harg hK hM) @ !! opsElim vv @ exp @ mpbid
+				(bkF_cWb (La1i mEqId) (sylc ir_lookFun (Lsyl anl anr) (Lsyl hlk anl))) (Lsyl anr anr)))
 		(theorem F bkO_lt25 () #"paLT u2 (Tb1 u2)"
 			(bkO-mp 'ordTrans 'tu2 'bkO_lt23 (bkO-mp 'ordTrans 'bkO_n3 'bkO_lt34 'bkO_lt45)))
 		(theorem F bkO_lt35 () #"paLT (Tb1 u1) (Tb1 u2)"
@@ -1556,7 +1544,7 @@
 						(adr
 							(list '!! 'opsElim 'v
 								(list '!! 'opsElim 'sg (list 'exp (cons 'bkO_phAddr (args 1 pre9 (list '(Lsyl anll anr) '(Lsyl anlr anr) (list 'sylc 'bkO_blk (bkO-L 1 src) '(Lsyl anr anr))))))))))
-					(fresh
+					(with-dummies (aux1 aux2)
 						(list 'Lmpd (bkO-ap 'bkO_opAt src 'hj 'hm 'hnode)
 							(list 'eord (list 'eord (list 'eord (cst 'bkO_phC1) (cst 'bkO_phC64)) bin) adr))))))
 		# The later phases of a binary operation node
@@ -1635,7 +1623,7 @@
 						(bin
 							(list 'impd
 								(list 'exp (list '!! 'opsElim 'x2 (list '!! 'opsElim 'y2 (list 'exp core)))))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 						(list 'Lmpd (bkO-ap 'bkO_opAt src 'hj 'hm 'hnode)
 							(list 'eord
 								(list 'eord (list 'eord (list '!! 'opsElim 'l abs) (list '!! 'opsElim 'l abs)) bin)
@@ -1662,7 +1650,7 @@
 						(qB
 							(list '!! 'opsElim 'x
 								(list '!! 'opsElim 'y (list '!! 'opsElim 'va (list '!! 'opsElim 'vb qb))))))
-					(fresh
+					(refine
 						(list 'exp
 							(list 'exp
 								(list 'exp (list 'exp (list 'exp (list 'exp (list 'exp (list 'exp (list 'Lmpd (h 6) (list '!! 'opsElim 'f (list '!! 'opsElim 'a (list '!! 'opsElim 'k (list '!! 'opsElim 'g (list '!! 'opsElim 's (list 'impd (list 'exp (list 'eord q0 qB)))))))))))))))))))))))

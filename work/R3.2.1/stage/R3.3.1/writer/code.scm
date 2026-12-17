@@ -38,12 +38,11 @@
 					(imeqd (Teqeq1d x_atCong) (aneqd (Teqeq1d x_atCong) (Teqeq1d x_atCong))))))
 		(theorem F wrCode_listSet ((T V F N class) (x set))
 			#"wr_list T V F N -> word_below N x -> wr_insOk T V F N x"
-			(fresh '(Lsyl (!! get k @ bi1d @ imeqd xBelowIdx (Lsyl wrCode_insOkCong (bi2i mSetEq))) anr)))
+			'(Lsyl (!! get k @ bi1d @ imeqd xBelowIdx (Lsyl wrCode_insOkCong (bi2i mSetEq))) anr))
 		(theorem F wr_listAt ((T V F N K class))
 			#"wr_list T V F N -> pNat K -> paLT K N -> wr_insOk T V F N K"
-			(fresh
-				'(exp @ exp @ !! opsUseNat x anlr @ mpbid (Lsyl wrCode_insOkCong anrr) @ sylc wrCode_listSet
-					(anwl anll) (iand anrl (mpbird (Lsyl word_ltCongL anrr) (anwl anr))))))
+			'(exp @ exp @ !! opsUseNat x anlr @ mpbid (Lsyl wrCode_insOkCong anrr) @ sylc wrCode_listSet
+				(anwl anll) (iand anrl (mpbird (Lsyl word_ltCongL anrr) (anwl anr)))))
 		(theorem F wr_ripNat ((T K class)) #"pNat K -> pNat (wr_rip T K)"
 			'(Lsyl (pAddNat tu400000) @ Lsyl (pAddNat x_elf78Nat) wr_offNat))
 		(theorem F wrCode_flagNat ((X class)) #"X = mz \/ X = u1 -> pNat X"
@@ -137,15 +136,14 @@
 				(eori (mpbird (aneqd bNatCong word_ltCongL) (La1i wrCode_byteRsi))
 					(mpbird (aneqd bNatCong word_ltCongL) (La1i wrCode_byteRdi)))))
 		(theorem F wrCode_atCong ((A B class) (i b set)) #"A = B -> (bytes_at A i b <-> bytes_at B i b)"
-			(fresh '(!! exeqd p @ aneq2d bCEval)))
+			'(!! exeqd p @ aneq2d bCEval))
 		(theorem F wrCode_seqCongL ((A B N class)) #"A = B -> (bytes_seq A N <-> bytes_seq B N)"
-			(fresh
-				'(aneqd
-					(aneqd
-						(aneqd (aneq2d (!! aleqd t @ imeq1d bCEval))
-							(!! aleqd i @ imeq2d @ !! exeqd b wrCode_atCong))
-						(!! aleqd i @ !! aleqd b @ imeq1d wrCode_atCong))
-					(!! aleqd i @ !! aleqd b @ !! aleqd c @ imeqd wrCode_atCong (imeq1d wrCode_atCong)))))
+			'(aneqd
+				(aneqd
+					(aneqd (aneq2d (!! aleqd t @ imeq1d bCEval))
+						(!! aleqd i @ imeq2d @ !! exeqd b wrCode_atCong))
+					(!! aleqd i @ !! aleqd b @ imeq1d wrCode_atCong))
+				(!! aleqd i @ !! aleqd b @ !! aleqd c @ imeqd wrCode_atCong (imeq1d wrCode_atCong))))
 		(theorem F wrCode_seqEq
 			((G wff) (A B N M class) (h #"G -> A = B") (k #"G -> N = M") (s #"G -> bytes_seq B M"))
 			#"G -> bytes_seq A N"
@@ -183,27 +181,24 @@
 					wrCode_movSeq @ Lmpd (Lsyl anll (Lsyl anr anl)) @ eord (La1i Lid) (Lsyl absurd anr))))
 		(theorem F wrCode_relCong ((bound i b set) (G wff) (P Q (wff i b)) (h #"G -> (P <-> Q)"))
 			#"G -> relationClass i b P = relationClass i b Q"
-			(fresh '(mAbsCond @ !! exeqd i @ !! exeqd b @ aneq2d h)))
+			'(!! mAbsCond aux1 @ !! exeqd i @ !! exeqd b @ aneq2d h))
 		(theorem F wrCode_theCong ((C D class)) #"C = D -> pThe C = pThe D"
-			(fresh
-				'(mAbsCond @ !! exeqd y @ aneq1d @ aneq2d @ !! aleqd x @ imeq2d @ bieq1d @ !! exeqd z @ aneq2d
-					bCEval)))
+			'(!! mAbsCond aux1 @ !! exeqd y @ aneq1d @ aneq2d @ !! aleqd x @ imeq2d @ bieq1d @ !! exeqd z @ aneq2d
+				bCEval))
 		(theorem F wrCode_loCong ((X Y class)) #"X = Y -> wr_lo X = wr_lo Y"
-			(fresh '(Lsyl wrCode_theCong @ mAbsCond @ aneq2d @ aneq2d @ !! exeqd q @ aneq2d Teqeq2)))
+			'(Lsyl wrCode_theCong @ !! mAbsCond aux1 @ aneq2d @ aneq2d @ !! exeqd q @ aneq2d Teqeq2))
 		(theorem F wrCode_hiCong ((X Y class)) #"X = Y -> wr_hi X = wr_hi Y"
-			(fresh
-				'(Lsyl wrCode_theCong @ mAbsCond @ aneq2d @ Teqeqd (Taddeqd wrCode_loCong (La1i mEqId)) Lid)))
+			'(Lsyl wrCode_theCong @ !! mAbsCond aux1 @ aneq2d @ Teqeqd (Taddeqd wrCode_loCong (La1i mEqId)) Lid))
 		(theorem F wrCode_hiD ((G wff) (X Y class) (h #"G -> X = Y")) #"G -> wr_hi X = wr_hi Y"
 			'(Lsyl wrCode_hiCong h))
 		(theorem F wrCode_oneCong ((L M class)) #"L = M -> bytes_one L = bytes_one M"
-			(fresh '(wrCode_relCong @ aneq2d Teqeq2)))
+			'(!! wrCode_relCong aux1 aux2 @ aneq2d Teqeq2))
 		(theorem F wrCode_octD ((G wff) (X Y class) (h #"G -> X = Y"))
 			#"G -> bytes_one (wr_lo X) = bytes_one (wr_lo Y)"
 			'(Lsyl wrCode_oneCong (Lsyl wrCode_loCong h)))
 		(theorem F wrCode_catCong ((G wff) (A B N C D class) (h #"G -> A = B") (k #"G -> C = D"))
 			#"G -> bytes_cat A N C = bytes_cat B N D"
-			(fresh
-				'(wrCode_relCong @ oreqd (Lsyl wrCode_atCong h) @ !! exeqd j @ aneq1d (Lsyl wrCode_atCong k))))
+			'(!! wrCode_relCong aux1 aux2 @ oreqd (Lsyl wrCode_atCong h) @ !! exeqd j @ aneq1d (Lsyl wrCode_atCong k)))
 		(theorem F wrCode_le64Cong ((X Y class)) #"X = Y -> wr_le64 X = wr_le64 Y"
 			'(wrCode_catCong
 				(wrCode_catCong (wrCode_catCong (wrCode_octD Lid) (wrCode_octD (wrCode_hiD Lid)))
@@ -224,21 +219,19 @@
 		(theorem F wrCode_iteCong
 			((G p q wff) (A B C D class) (hp #"G -> (p <-> q)") (ha #"G -> A = B") (hb #"G -> C = D"))
 			#"G -> wr_ite p A C = wr_ite q B D"
-			(fresh '(mAbsCond @ oreqd (aneqd hp (Lsyl bCEval ha)) (aneqd (noteqd hp) (Lsyl bCEval hb)))))
+			'(!! mAbsCond aux1 @ oreqd (aneqd hp (Lsyl bCEval ha)) (aneqd (noteqd hp) (Lsyl bCEval hb))))
 		(theorem F wrCode_encCong ((T V F N K J class)) #"K = J -> wr_enc T V F N K = wr_enc T V F N J"
 			'(wrCode_iteCong (Teqeq1d x_atCong) (La1i mEqId) (wrCode_movCong x_atCong wrCode_immCong)))
 		(theorem F wrCode_offCong ((T K J class)) #"K = J -> wr_off T K = wr_off T J"
-			(fresh
-				'(mAbsCond @ !! exeqd z @ !! exeqd e @ !! exeqd n @ !! exeqd v @ !! exeqd o @ aneq1d @ aneq2d
-					@ aneq1d Teqeq2)))
+			'(!! mAbsCond aux1 @ !! exeqd z @ !! exeqd e @ !! exeqd n @ !! exeqd v @ !! exeqd o @ aneq1d @ aneq2d
+				@ aneq1d Teqeq2))
 		(theorem F wrCode_rowCong ((T V F N K J class) (i b set) (bound j set))
 			#"K = J -> (E. j (pAdd (wr_off T K) j = i /\ bytes_at (wr_enc T V F N K) j b) <-> E. j (pAdd (wr_off T J) j = i /\ bytes_at (wr_enc T V F N J) j b))"
 			'(!! exeqd j @ aneqd (Teqeq1d @ Lsyl Taddeq1 wrCode_offCong) (Lsyl wrCode_atCong wrCode_encCong)))
 		(theorem F wrCode_codeAt ((T V F N M class) (n v set) (bound k j set))
 			#"bytes_at (wr_code T V F N M) n v <-> E. k (word_below M k /\ E. j (pAdd (wr_off T k) j = n /\ bytes_at (wr_enc T V F N k) j v))"
-			(fresh
-				'(!! relationAt a c @ exp @ !! exeqd k @ aneq2d @ !! exeqd j @ aneqd
-					(Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr))))
+			'(!! relationAt a c @ exp @ !! exeqd k @ aneq2d @ !! exeqd j @ aneqd
+				(Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr)))
 		(theorem F wrCode_belowSucc ((M class) (k set))
 			#"pNat M -> (word_below (ms M) k <-> word_below M k \/ k = M)"
 			'(ibida
@@ -259,15 +252,15 @@
 						(mpbird (Lsyl wrCode_rowCong (mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)))
 							(Lsyl anlr anr)))) (La1i @ exeqi ancomb)))
 		(theorem F wr_codeZero ((T V F N class)) #"wr_code T V F N mz = bytes_empty"
-			(fresh
+			(with-dummies (aux1)
 				'(!! ax_gen t @ ibii
 					(Lsyl (!! eex a @ !! eex c @ Lsyl (!! eex k @ Lsyl (absurd bytes_noZeroIndex) anl) anr)
 						(bi1i relationBit)) (absurd mNoBits))))
 		(theorem F wr_codeSucc ((T V F N M class))
 			#"pNat M -> wr_code T V F N (ms M) = bytes_cat (wr_code T V F N M) (wr_off T M) (wr_enc T V F N M)"
-			(fresh '(wrCode_relCong @ bitr4d wrCode_succRow (oreq1d (La1i wrCode_codeAt)))))
+			'(!! wrCode_relCong aux1 aux2 @ bitr4d wrCode_succRow (oreq1d (La1i (!! wrCode_codeAt aux3 aux4)))))
 		(theorem F wrCode_codeCong ((T V F N A B class)) #"A = B -> wr_code T V F N A = wr_code T V F N B"
-			(fresh '(wrCode_relCong @ !! exeqd k @ aneq1d xBelowBound)))
+			(with-dummies (aux1 aux2 aux3) '(wrCode_relCong @ !! exeqd k @ aneq1d xBelowBound)))
 		(theorem F wrCode_seqStmtCong ((T V F N A B class))
 			#"A = B -> (((A = N \/ paLT A N) -> bytes_seq (wr_code T V F N A) (wr_off T A)) <-> ((B = N \/ paLT B N) -> bytes_seq (wr_code T V F N B) (wr_off T B)))"
 			'(imeqd (oreqd Teqeq1 word_ltCongL)
@@ -279,38 +272,36 @@
 				(exp @ Lmpd anr @ Lmpd (Lsyl ordLtSuccSelf (anwl na)) @ Lsyl ordTrans (anwl na))))
 		(theorem F wrCode_seqStep ((T V F N M class))
 			#"wr_list T V F N /\ pNat M -> ((M = N \/ paLT M N) -> bytes_seq (wr_code T V F N M) (wr_off T M)) -> (ms M = N \/ paLT (ms M) N) -> bytes_seq (wr_code T V F N (ms M)) (wr_off T (ms M))"
-			(fresh
+			(with-dummies (aux1)
 				'(exp @ exp @ wrCode_seqEq (Lsyl wr_codeSucc anllr) (Lsyl wr_offSucc anllr) @ sylc
 					bytes_catSeq (Lmpd (orrd @ wrCode_predLt anllr anr) anlr)
 					(sylc wr_encSeq (Lsyl anl an3l) @ Lmpd (wrCode_predLt anllr anr) @ Lmpd anllr @ Lsyl
 						wr_listAt an3l))))
 		(theorem F wr_codeSeq ((T V F N M class))
 			#"wr_list T V F N -> pNat M -> (M = N \/ paLT M N) -> bytes_seq (wr_code T V F N M) (wr_off T M)"
-			(fresh
-				'(!! interpIndD x y wrCode_seqStmtCong wrCode_seqStmtCong wrCode_seqStmtCong
-					wrCode_seqStmtCong
-					(La1i @ wrCode_seqEq (La1i wr_codeZero) (La1i wr_offZero) (La1i bytes_emptySeq))
-					wrCode_seqStep)))
+			'(!! interpIndD x y wrCode_seqStmtCong wrCode_seqStmtCong wrCode_seqStmtCong
+				wrCode_seqStmtCong
+				(La1i @ wrCode_seqEq (La1i wr_codeZero) (La1i wr_offZero) (La1i bytes_emptySeq))
+				wrCode_seqStep))
 		(theorem F wrCode_readAt
 			((G wff) (T V F N K J class) (k i j b set) (hc #"G -> bytes_seq (wr_code T V F N N) (wr_off T N)")
 				(he #"G -> bytes_seq (wr_enc T V F N K) (wr_insLen T K)") (hk #"G -> word_below N k")
 				(ek #"G -> k = K") (ei #"G -> i = pAdd (wr_off T K) J") (ej #"G -> j = J")
 				(at #"G -> bytes_at (wr_enc T V F N K) j b"))
 			#"G -> x_at (wr_code T V F N N) (pAdd (wr_off T K) J) = x_at (wr_enc T V F N K) J"
-			(fresh
-				'(mEqTrd (Lsyl x_atCong (opsSym ei)) @ mEqTrd
-					(sylc x_atRead hc @ Lsyl (bi2i (!! wrCode_codeAt k2 j2)) @ Lsyl
-						(!! put k2 @ exp @ iand (mpbird (Lsyl xBelowIdx anl) (Lsyl anl anr))
-							(mpbird (Lsyl wrCode_rowCong (Lsyl (bi2i mSetEq) anl)) (Lsyl anr anr))) @ iand hk
-						@ Lsyl
-						(!! put j2 @ exp @ mpbird
-							(aneqd (Teqeq1d @ Lsyl Taddeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeL anl)) anr) @
-						iand (mEqTrd (Taddeqd (Lsyl wrCode_offCong ek) ej) (opsSym ei))
-						(mpbird (Lsyl wrCode_atCong (Lsyl wrCode_encCong ek)) at)) @ opsSym @ mEqTrd
-					(Lsyl x_atCong (opsSym ej)) (sylc x_atRead he at))))
+			'(mEqTrd (Lsyl x_atCong (opsSym ei)) @ mEqTrd
+				(sylc x_atRead hc @ Lsyl (bi2i (!! wrCode_codeAt k2 j2)) @ Lsyl
+					(!! put k2 @ exp @ iand (mpbird (Lsyl xBelowIdx anl) (Lsyl anl anr))
+						(mpbird (Lsyl wrCode_rowCong (Lsyl (bi2i mSetEq) anl)) (Lsyl anr anr))) @ iand hk
+					@ Lsyl
+					(!! put j2 @ exp @ mpbird
+						(aneqd (Teqeq1d @ Lsyl Taddeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeL anl)) anr) @
+					iand (mEqTrd (Taddeqd (Lsyl wrCode_offCong ek) ej) (opsSym ei))
+					(mpbird (Lsyl wrCode_atCong (Lsyl wrCode_encCong ek)) at)) @ opsSym @ mEqTrd
+				(Lsyl x_atCong (opsSym ej)) (sylc x_atRead he at)))
 		(theorem F wr_codeRead ((T V F N K J class))
 			#"wr_list T V F N -> pNat K -> paLT K N -> pNat J -> paLT J (wr_insLen T K) -> x_at (wr_code T V F N N) (pAdd (wr_off T K) J) = x_at (wr_enc T V F N K) J"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				'(exp @ exp @ exp @ exp @ !! opsUseNat k (Lsyl anr an3l) @ !! opsUseNat i
 					(sylc pAddNat (Lsyl (! wr_offNat T K) (anwl (Lsyl anr an3l))) (anwl anlr)) @ !! opsUseNat
 					j (anwll anlr) @ !! opsUse b

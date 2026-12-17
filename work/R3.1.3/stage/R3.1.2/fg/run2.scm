@@ -2,7 +2,6 @@
 (define-library (R3.1.3 stage R3.1.2 fg run2)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.3 fg defs) F) R3.1.3/fg/defs:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg run2a) F) R3.1.3/stage/R3.1.2/fg/run2a:)
 		(prefix (only (R3.1.3 stage R3.1.2 fg run2d) F) R3.1.3/stage/R3.1.2/fg/run2d:))

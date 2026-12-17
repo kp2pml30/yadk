@@ -86,9 +86,9 @@
 		(theorem F ws_xSeqI () #"seq_of ws_xI32 (ms mz) ws_types"
 			'(ws_consSeq ws_tyI32 (! seq_emptySeq ws_types)))
 		(theorem F ws_xTys1 () #"ws_tys ws_xI32"
-			(fresh '(ws_seqEx ws_xSeqI)))
+			'(!! ws_seqEx aux1 ws_xSeqI))
 		(theorem F ws_xTys0 () #"ws_tys bytes_empty"
-			(fresh '(ws_seqEx (! seq_emptySeq ws_types))))
+			'(!! ws_seqEx aux1 (! seq_emptySeq ws_types)))
 		(theorem F ws_xSig1 () #"ws_sig ws_xI32"
 			'(orl (orr mEqId)))
 		(theorem F ws_xAppE () #"ws_app bytes_empty bytes_empty = bytes_empty"
@@ -197,7 +197,7 @@
 		(theorem F ws_xRows ((i r set)) #"bytes_at ws_xD i r -> ws_rowOk ws_xFs ws_xL ws_xI32 ws_xD i r"
 			`(Lmpd (Lsyl anl (seq_bound ws_xSeqD)) ,(ws-xcases 7)))
 		(theorem F ws_xCert () #"ws_cert ws_xFs ws_xL ws_xI32 ws_xD"
-			(fresh '(ian (ws_seqEx ws_xSeqD) (!! ax_gen i @ !! ax_gen r ws_xRows))))
+			'(ian (!! ws_seqEx aux1 ws_xSeqD) (!! ax_gen i @ !! ax_gen r ws_xRows)))
 		(theorem F ws_xTyped () #"ws_typed ws_xFs ws_xI32 ws_xI32 bytes_empty ws_xBody (ms mz)"
 			'(ws_typedI ws_xSig1 ws_xSig1 ws_xTys0 ws_xSeqD ws_xCert ws_xNth7 ws_fstPr))
 		(theorem F pub ws_xValid () #"ws_valid ws_xMod"

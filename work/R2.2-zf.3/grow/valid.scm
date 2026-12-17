@@ -54,23 +54,21 @@
 		# The class `{mz}`: a list over it is its own reversal
 		(def F ws_gvZ ((dummy x set)) class #"{x | x = mz}")
 		(theorem F ws_gvZAt ((x set)) #"x ec. ws_gvZ <-> x = mz"
-			(fresh '(mBeta bEqSet1)))
+			'(!! mBeta aux1 bEqSet1))
 		(theorem F ws_gvZero () #"mz e. ws_gvZ"
 			'(!! eximi a (iand Lid (bi2i ws_gvZAt)) (ws_natSet pZeroNat)))
 		(theorem F ws_gvRevAt ((S N class) (i b set))
 			#"seq_of S N ws_gvZ -> (bytes_at (seq_rev S N) i b <-> bytes_at S i b)"
-			(fresh
-				'(seq_guardIff (exp @ Lsyl anl @ seq_revBound anl anr)
-					(exp @ Lsyl anl @ sylc seq_bound anl anr) @ exp @ !! opsUse c (sylc seq_total anl anr) @
-					!! opsUse d (seq_revTotal (Lsyl anl anl) (Lsyl anr anl)) @ bitr4d
-					(bitrd (seq_atIff (Lsyl seq_revSeq @ Lsyl anl @ Lsyl anl anl) anr) @ Lsyl Teqeq2 @ mEqTrd
-						(Lsyl (bi1i ws_gvZAt) @ Lsyl anr @ seq_revBound (Lsyl anl @ Lsyl anl anl) anr)
-						(opsSym @ Lsyl (bi1i ws_gvZAt) @ Lsyl anr @ sylc seq_bound (Lsyl anl @ Lsyl anl anl)
-							(Lsyl anr anl))) (seq_atIff (Lsyl anl @ Lsyl anl anl) (Lsyl anr anl)))))
+			'(seq_guardIff (exp @ Lsyl anl @ seq_revBound anl anr)
+				(exp @ Lsyl anl @ sylc seq_bound anl anr) @ exp @ !! opsUse c (sylc seq_total anl anr) @
+				!! opsUse d (seq_revTotal (Lsyl anl anl) (Lsyl anr anl)) @ bitr4d
+				(bitrd (seq_atIff (Lsyl seq_revSeq @ Lsyl anl @ Lsyl anl anl) anr) @ Lsyl Teqeq2 @ mEqTrd
+					(Lsyl (bi1i ws_gvZAt) @ Lsyl anr @ seq_revBound (Lsyl anl @ Lsyl anl anl) anr)
+					(opsSym @ Lsyl (bi1i ws_gvZAt) @ Lsyl anr @ sylc seq_bound (Lsyl anl @ Lsyl anl anl)
+						(Lsyl anr anl))) (seq_atIff (Lsyl anl @ Lsyl anl anl) (Lsyl anr anl))))
 		(theorem F ws_gvRevC ((S N class) (h #"seq_of S N ws_gvZ")) #"ws_rev S = S"
-			(fresh
-				'(mEqTr (ws_revEqN mEqId (ws_lenOf h))
-					(seq_ext (seq_revSeq h) h (!! ax_gen i @ !! ax_gen b @ ax_mp h ws_gvRevAt)))))
+			'(mEqTr (ws_revEqN mEqId (ws_lenOf h))
+				(seq_ext (seq_revSeq h) h (!! ax_gen i @ !! ax_gen b @ ax_mp h ws_gvRevAt))))
 		# Typing certificate of `ws_gcFunc`: type lists `[i32]`, `[i32, i32]`, the function label, the `if` label, the
 		# `else` arm suffixes, rows in premise order
 		(def F ws_gvI1 () class #"seq_cons mz bytes_empty")
@@ -121,15 +119,14 @@
 		(theorem F ws_gvSeqZ () #"seq_of ws_gcRs (ms (ms (ms mz))) ws_gvZ"
 			'(ws_consSeq ws_gvZero @ ws_consSeq ws_gvZero @ ws_consSeq ws_gvZero (! seq_emptySeq ws_gvZ)))
 		(theorem F ws_gvTy0 () #"ws_tys bytes_empty"
-			(fresh '(ws_seqEx (! seq_emptySeq ws_types))))
+			'(!! ws_seqEx aux1 (! seq_emptySeq ws_types)))
 		(theorem F ws_gvTy1 () #"ws_tys ws_gvI1"
-			(fresh '(ws_seqEx @ ws_consSeq ws_tyI32 (! seq_emptySeq ws_types))))
+			'(!! ws_seqEx aux1 @ ws_consSeq ws_tyI32 (! seq_emptySeq ws_types)))
 		(theorem F ws_gvTy3 () #"ws_tys ws_gcRs"
-			(fresh
-				'(ws_seqEx @ ws_consSeq ws_tyI32 @ ws_consSeq ws_tyI32 @ ws_consSeq ws_tyI32
-					(! seq_emptySeq ws_types))))
+			'(!! ws_seqEx aux1 @ ws_consSeq ws_tyI32 @ ws_consSeq ws_tyI32 @ ws_consSeq ws_tyI32
+				(! seq_emptySeq ws_types)))
 		(theorem F ws_gvTy2 () #"ws_tys ws_gvI2"
-			(fresh '(ws_seqEx @ ws_consSeq ws_tyI32 @ ws_consSeq ws_tyI32 (! seq_emptySeq ws_types))))
+			'(!! ws_seqEx aux1 @ ws_consSeq ws_tyI32 @ ws_consSeq ws_tyI32 (! seq_emptySeq ws_types)))
 		# The `(result i32 i32 i32)` list is its own reversal
 		(theorem F ws_gvRev3 () #"ws_rev ws_gcRs = ws_gcRs"
 			'(ws_gvRevC ws_gvSeqZ))
@@ -313,7 +310,7 @@
 			#"bytes_at ws_gvD i r -> ws_rowOk ws_gvFs bytes_empty ws_gcRs ws_gvD i r"
 			(list 'Lmpd '(Lsyl anl (seq_bound ws_gvSeqD)) (ws-gvcases 12)))
 		(theorem F ws_gvCert () #"ws_cert ws_gvFs bytes_empty ws_gcRs ws_gvD"
-			(fresh '(ian (ws_seqEx ws_gvSeqD) (!! ax_gen i @ !! ax_gen r ws_gvRows))))
+			'(ian (!! ws_seqEx aux1 ws_gvSeqD) (!! ax_gen i @ !! ax_gen r ws_gvRows)))
 		# The body derives `[] -> [i32, i32, i32]` with exactly the annotated peak 3
 		(theorem F ws_gvTyped ()
 			#"ws_typed ws_gvFs bytes_empty ws_gcRs bytes_empty ws_gcBody (ms (ms (ms mz)))"

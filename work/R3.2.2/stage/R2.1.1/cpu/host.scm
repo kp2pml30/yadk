@@ -30,10 +30,10 @@
 		(def F x_movStep ((M P R I J V L N S class)) wff
 			#"(x_decode M P I V L N /\ x_moveDest I J) /\ x_movEffect R S J V")
 		(theorem F pub x_movValue ((M P R I J V L N S class)) #"x_movStep M P R I J V L N S -> x_reg S J = V"
-			(fresh 'anrl))
+			(with-dummies (aux1) 'anrl))
 		(theorem F pub x_movFrame ((M P R I J V L N S class) (bound j set))
 			#"x_movStep M P R I J V L N S -> A. j (~ j = J -> x_reg S j = x_reg R j)"
-			(fresh 'anrr))
+			'anrr)
 		# The mapped span is indexed by naturals: an empty span reads no bytes.
 		(def F x_span ((M A C B class) (dummy i set)) wff
 			#"(x_seq B /\ x_len B = C) /\ A. i (word_below C i -> (paLT (pAdd A i) word_mod64 /\ x_rx M (pAdd A i)) /\ x_at B i = x_byte M (pAdd A i))")
@@ -49,47 +49,47 @@
 			#"((x_trap M P N /\ x_request M R B) /\ sys_response B (x_reg R x_rdx) Z D) /\ x_callEffect R S Z")
 		(theorem F pub x_writeArgs ((M P R N S B Z D class))
 			#"x_writeStep M P R N S B Z D -> (x_reg R x_rax = u1 /\ x_reg R x_rdi = u1) /\ x_len B = x_reg R x_rdx"
-			(fresh '(iand (Lsyl anl anllr) (Lsyl (anwr anlr) anllr))))
+			(with-dummies (aux1) '(iand (Lsyl anl anllr) (Lsyl (anwr anlr) anllr))))
 		(theorem F pub x_writeBytes ((M P R N S B Z D class) (bound i set))
 			#"x_writeStep M P R N S B Z D -> A. i (word_below (x_reg R x_rdx) i -> (paLT (pAdd (x_reg R x_rsi) i) word_mod64 /\ x_rx M (pAdd (x_reg R x_rsi) i)) /\ x_at B i = x_byte M (pAdd (x_reg R x_rsi) i))"
-			(fresh '(Lsyl anrr anllr)))
+			'(Lsyl anrr anllr))
 		(theorem F pub x_writeRegs ((M P R N S B Z D class))
 			#"x_writeStep M P R N S B Z D -> (x_reg S x_rax = Z /\ x_word (x_reg S x_rcx)) /\ (x_word (x_reg S x_r11) /\ x_word (x_reg S x_flags))"
-			(fresh 'anrl))
+			(with-dummies (aux1) 'anrl))
 		(theorem F pub x_writeFrame ((M P R N S B Z D class) (bound j set))
 			#"x_writeStep M P R N S B Z D -> A. j (x_keep j -> x_reg S j = x_reg R j)"
-			(fresh 'anrr))
+			'anrr)
 		(theorem F pub x_writeProjection ((M P R N S B Z D class))
 			#"x_writeStep M P R N S B Z D -> sys_response B (x_reg R x_rdx) Z D"
-			(fresh 'anlr))
+			'anlr)
 		(theorem F pub x_writeFull
 			((M P R N S B class) (h1 #"x_trap M P N /\ x_request M R B")
 				(h2 #"x_callEffect R S (x_reg R x_rdx)")
 				(h3 #"bytes_seq B (x_reg R x_rdx) /\ sys_fits (x_reg R x_rdx)") (h4 #"x_word (x_reg R x_rdx)"))
 			#"x_writeStep M P R N S B (x_reg R x_rdx) (bytes_slice B mz (x_reg R x_rdx))"
-			(fresh '(iani (iani h1 (iani h3 (orl (iani (iani h4 (orl mEqId)) mEqId)))) h2)))
+			'(iani (iani h1 (iani h3 (orl (iani (iani h4 (orl mEqId)) mEqId)))) h2))
 		(theorem F pub x_writeShort
 			((M P R N S B Z class) (h1 #"x_trap M P N /\ x_request M R B") (h2 #"x_callEffect R S Z")
 				(h3 #"bytes_seq B (x_reg R x_rdx) /\ sys_fits (x_reg R x_rdx)")
 				(h4 #"x_word Z /\ paLT Z (x_reg R x_rdx)"))
 			#"x_writeStep M P R N S B Z (bytes_slice B mz Z)"
-			(fresh '(iani (iani h1 (iani h3 (orl (iani (iani (anli h4) (orr (anri h4))) mEqId)))) h2)))
+			'(iani (iani h1 (iani h3 (orl (iani (iani (anli h4) (orr (anri h4))) mEqId)))) h2))
 		(theorem F pub x_writeError
 			((M P R N S B Z class) (h1 #"x_trap M P N /\ x_request M R B") (h2 #"x_callEffect R S Z")
 				(h3 #"bytes_seq B (x_reg R x_rdx) /\ sys_fits (x_reg R x_rdx)") (h4 #"sys_errno Z"))
 			#"x_writeStep M P R N S B Z bytes_empty"
-			(fresh '(iani (iani h1 (iani h3 (orr (iani h4 mEqId)))) h2)))
+			'(iani (iani h1 (iani h3 (orr (iani h4 mEqId)))) h2))
 		(def F x_sysFetched ((M P class)) wff #"x_sysPrefix M P")
 		(def F x_exitNr () class #"Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))")
 		(def F x_exitStep ((M P R B class)) wff
 			#"(x_sysFetched M P /\ x_reg R x_rax = x_exitNr) /\ (x_reg R x_rdi = B /\ (B = mz \/ B = u1))")
 		(theorem F pub x_exitBit ((M P R B class))
 			#"x_exitStep M P R B -> x_reg R x_rdi = B /\ (B = mz \/ B = u1)"
-			(fresh 'anr))
+			'anr)
 		# A slice fetch/decode failure has no successor, return value, event, or exit status.
 		(def F x_faultStep ((M P class) (dummy i set)) wff #"~ (x_sysPrefix M P \/ E. i x_movPrefix M P i)")
 		(theorem F pub x_faultNotExit ((M P R B class)) #"x_faultStep M P -> ~ x_exitStep M P R B"
-			(fresh '(con3 (Lsyl orl anll))))
+			(with-dummies (aux1) '(con3 (Lsyl orl anll))))
 		(theorem F hWordCong ((A B class)) #"A = B -> (x_word A <-> x_word B)"
 			'(aneqd bNatCong word_ltCongL))
 		(theorem F hWordAt ((S K class) (j set) (h #"x_word (x_reg S K)")) #"~ x_word (x_reg S j) -> ~ j = K"
@@ -105,7 +105,7 @@
 			((M P R I J V L N S class) (h1 #"x_state M P R") (h2 #"x_word N") (h3 #"x_word V")
 				(h4 #"x_movStep M P R I J V L N S"))
 			#"x_state M N S"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(iani (iani (anll h1) h2)
 					(ax_gen
 						(hPoint (hWordAt (bi2i (hWordCong (x_movValue h4)) h3)) (eal (x_movFrame h4))
@@ -114,7 +114,7 @@
 			((M P R N S B Z D class) (h1 #"x_state M P R") (h2 #"x_word N")
 				(h3 #"x_writeStep M P R N S B Z D"))
 			#"x_state M N S"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(iani (iani (anll h1) h2)
 					(ax_gen
 						(hPoint

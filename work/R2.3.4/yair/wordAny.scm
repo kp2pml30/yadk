@@ -2,7 +2,6 @@
 (define-library (R2.3.4 yair wordAny)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.4 yair irAny) F) R2.3.4/yair/irAny:)
 		(prefix (only (R2.3.3 stage R1.1.1 laws laws) F) R2.3.3/stage/R1.1.1/laws/laws:))
 	(export F)

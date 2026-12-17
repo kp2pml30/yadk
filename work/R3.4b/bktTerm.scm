@@ -23,17 +23,16 @@
 			#"A. k2 (paLT K k2 -> bkt_q L D c0 Y p r tr k2) -> pNat K2 -> paLT K K2 -> bkt_q L D c0 Y p r tr K2"
 			(mm1-proof
 				(let* ((LT (list 'mpbird '(Lsyl ordLtCongR (Lsyl anr anr)) (list 'Lsyl (sH 3 3) 'anl))))
-					(fresh
+					(refine
 						(sExps 3
 							(list '!! 'opsUseNat 'k3 (sH 3 2)
 								(list 'mpbid '(Lsyl bkt_qCong (Lsyl anr anr)) (sApp 'bkt_qAll (list 'Lsyl (sH 3 1) 'anl) LT))))))))
 		(theorem F bkt_ltPlus ((X Q class)) #"pNat X -> pNat Q -> paLT mz Q -> paLT X (pAdd X Q)"
-			(fresh
-				(sExps 3
-					(list 'mpbid
-						(list 'bitrd (list 'Lsyl 'word_ltCongL (list 'Dadd01 (sH 3 1)))
-							(list 'Lsyl 'ordLtCongR (list 'Daddcom (sH 3 2) (sH 3 1))))
-						(sApp 'bkP4_ltAddR '(La1i pZeroNat) (sH 3 1) (sH 3 3))))))
+			(sExps 3
+				(list 'mpbid
+					(list 'bitrd (list 'Lsyl 'word_ltCongL (list 'Dadd01 (sH 3 1)))
+						(list 'Lsyl 'ordLtCongR (list 'Daddcom (sH 3 2) (sH 3 1))))
+					(sApp 'bkP4_ltAddR '(La1i pZeroNat) (sH 3 1) (sH 3 3)))))
 		# Phase `Q > 0` of a node lies after its phase 0
 		(theorem F bkt_ihQ ((L D class) (c0 set) (Y class) (p r tr j M T set) (Q class) (bound k2 set))
 			#"bk_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> pNat Q -> paLT mz Q -> A. k2 (paLT (bk_idx L j M T mz) k2 -> bkt_q L D c0 Y p r tr k2) -> bkt_q L D c0 Y p r tr (bk_idx L j M T Q)"
@@ -46,7 +45,7 @@
 							((EQ (list 'mEqTrd (list 'Lsyl 'bkSc_k_bk_idx_4 (list 'opsSym (list 'Dadd01 (sH 7 5)))) (sApp 'bk_idxPlus (sH 7 1) (sH 7 2) (sH 7 3) (sH 7 4) '(La1i pZeroNat) (sH 7 5)))))
 							(let
 								((LT (list 'mpbird (list 'Lsyl 'ordLtCongR EQ) (sApp 'bkt_ltPlus (nI '(La1i pZeroNat)) (sH 7 5) (sH 7 6)))))
-								(fresh (sExps 7 (sApp 'bkt_ihLt (sH 7 7) (nI (sH 7 5)) LT)))))))))
+								(refine (sExps 7 (sApp 'bkt_ihLt (sH 7 7) (nI (sH 7 5)) LT)))))))))
 		# The else arm of a spine branch lies after the branch node
 		(theorem F bkt_elseLt ((L D class) (j M set))
 			#"bk_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> bk_isBr (bk_node L j M mz) -> bk_size L j M mz = Tb0 (Tb1 u1) -> paLT (bk_idx L j M mz mz) (bk_idx L j (ms M) mz mz)"
@@ -55,7 +54,7 @@
 					(let ((IB (sApp 'bk_idxBr (sH 5 1) (sH 5 2) (sH 5 3) (sH 5 4))))
 						(let ((nM (list 'word_belowNat (sH 5 3))))
 							(let ((GL (sApp 'bkt_ltNat '(La1i tu1) (list 'Lsyl 'anl IB))))
-								(let ((L0 (list 'bkS_Tsyl3 'ordTrans Z0 (list 'La1i (bkM-lt 0 1)) (list 'Lsyl 'anl IB)))) (let ((SZ0 (list 'mpbird (list 'Lsyl 'ordLtCongR (list 'mEqTrd '(La1i (bkL_szAt pZeroNat)) (sH 5 5))) (list 'La1i (bkM-lt 0 6))))) (let ((SUMLT (sApp 'bkS_sumLt GL '(La1i bkL_szH) Z0 L0 Z0 SZ0))) (let ((POS (list 'mpbid (list 'Lsyl 'word_ltCongL (list 'mEqTrd '(La1i (Taddeq1 bkS_sumZero)) (list 'Dadd02 Z0))) SUMLT))) (let ((nsZ (list 'mEqTrd '(La1i (Taddeq1 bkS_sumZero)) (list 'Dadd02 Z0)))) (let ((EQI (list 'mEqTrd (list 'Taddeq2d (list 'Taddeq2d nsZ)) (list 'Taddeq2d (list 'Dadd02 SN))))) (let ((GSS (list 'mEqTrd (list 'Lsyl 'bkS_sumSucc nM) (list 'Taddeq2d (list 'Lsyl 'bkL_gszAt nM))))) (let ((EQ2 (list 'mEqTrd EQI (list 'Taddeq2d GSS)))) (let ((LT2 (sApp 'bkP4_ltAddR SN SN (sApp 'bkt_ltPlus SN SN POS)))) (fresh (sExps 5 (list 'mpbid (list 'bitrd (list 'Lsyl 'word_ltCongL (list 'mEqTrd (list 'Daddcom SN SN) (list 'opsSym EQI))) (list 'Lsyl 'ordLtCongR (list 'mEqTrd (list 'Daddcom (list 'sylc 'pAddNat SN SN) SN) (list 'opsSym EQ2)))) LT2))))))))))))))))))
+								(let ((L0 (list 'bkS_Tsyl3 'ordTrans Z0 (list 'La1i (bkM-lt 0 1)) (list 'Lsyl 'anl IB)))) (let ((SZ0 (list 'mpbird (list 'Lsyl 'ordLtCongR (list 'mEqTrd '(La1i (bkL_szAt pZeroNat)) (sH 5 5))) (list 'La1i (bkM-lt 0 6))))) (let ((SUMLT (sApp 'bkS_sumLt GL '(La1i bkL_szH) Z0 L0 Z0 SZ0))) (let ((POS (list 'mpbid (list 'Lsyl 'word_ltCongL (list 'mEqTrd '(La1i (Taddeq1 bkS_sumZero)) (list 'Dadd02 Z0))) SUMLT))) (let ((nsZ (list 'mEqTrd '(La1i (Taddeq1 bkS_sumZero)) (list 'Dadd02 Z0)))) (let ((EQI (list 'mEqTrd (list 'Taddeq2d (list 'Taddeq2d nsZ)) (list 'Taddeq2d (list 'Dadd02 SN))))) (let ((GSS (list 'mEqTrd (list 'Lsyl 'bkS_sumSucc nM) (list 'Taddeq2d (list 'Lsyl 'bkL_gszAt nM))))) (let ((EQ2 (list 'mEqTrd EQI (list 'Taddeq2d GSS)))) (let ((LT2 (sApp 'bkP4_ltAddR SN SN (sApp 'bkt_ltPlus SN SN POS)))) (with-dummies (aux1) (sExps 5 (list 'mpbid (list 'bitrd (list 'Lsyl 'word_ltCongL (list 'mEqTrd (list 'Daddcom SN SN) (list 'opsSym EQI))) (list 'Lsyl 'ordLtCongR (list 'mEqTrd (list 'Daddcom (list 'sylc 'pAddNat SN SN) SN) (list 'opsSym EQ2)))) LT2))))))))))))))))))
 		# Node kinds with their existentials folded, and pulled to the front: mm0-rs refuses to eliminate a variable that is
 		# bound anywhere in the context, so every elimination starts from a folded fact
 		(theorem F bkt_pull1 ((bound x set) (P wff) (Q (wff x))) #"P /\ E. x Q -> E. x (P /\ Q)"
@@ -86,7 +85,7 @@
 			#"E. x E. a (bk_node L J M T = ir_jmp x a /\ bkt_jRest L J M T x a)")
 		(theorem F bkt_kind ((L D class) (j M T set))
 			#"bk_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> (bk_midOk L D j M T /\ (bk_isOp (bk_node L j M T) \/ bk_isEff (bk_node L j M T))) \/ bkt_kBr L j M T \/ ((bkt_kEx L j M T \/ bkt_kJm L j M T) /\ bk_isEnd (bk_node L j M T))"
-			(fresh (sExps 4 (sApp 'bk_kind (sH 4 1) (sH 4 2) (sH 4 3) (sH 4 4)))))
+			(with-dummies (aux1 aux2 aux3) (sExps 4 (sApp 'bk_kind (sH 4 1) (sH 4 2) (sH 4 3) (sH 4 4)))))
 		(theorem F bkt_kBrP ((L J M T class) (bound x b c set))
 			#"bkt_kBr L J M T -> E. x E. b E. c (T = mz /\ (bk_node L J M T = ir_br x b c /\ bk_arg L J M T x (ir_tWord ir_w1)))"
 			'bkt_pull3)
@@ -108,7 +107,7 @@
 		(theorem F bkt_nodeStep
 			((L D class) (c0 set) (Y class) (p r set) (bound tr j M T g w s b m c o k2 set))
 			#"bk_ok L D -> bkB_range L D c0 -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> a64f_seen Y p r tr (bk_addr (bk_idx L j M T mz)) b m -> bk_mem L D m -> bk_here L D c0 j M T g w s m -> bkB_ready (bk_prog L) c s -> yReach (bk_mach L) c0 c -> ir_out word_V (bk_prog L) s o -> A. k2 (paLT (bk_idx L j M T mz) k2 -> bkt_q L D c0 Y p r tr k2) -> bkt_jstep L D c0 Y p r tr -> bkt_goal L D c0 Y p r tr o"
-			(mm1-proof (tac-bind (bkt-disp) (lambda (%v139) (fresh %v139)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (bkt-disp))))
 		(theorem F bkt_ihEq ((L D class) (c0 set) (Y class) (p r tr set) (K K2 class) (bound k2 set))
 			#"K = K2 -> (A. k2 (paLT K k2 -> bkt_q L D c0 Y p r tr k2) <-> A. k2 (paLT K2 k2 -> bkt_q L D c0 Y p r tr k2))"
 			'(!! aleqd k2 @ imeq1d @ Lsyl word_ltCongL Lid))
@@ -128,7 +127,7 @@
 							((OK (list 'Lsyl 'anl (list 'Lsyl '(bi1i bk_okIff) (list 'Lsyl 'anl (list 'Lsyl 'anll (h 1 1)))))))
 							(let
 								((SEEN (list 'mpbid (list 'Lsyl 'bkt_seenCongP (list 'Lsyl 'bkL_addrCong KEQ)) (N 'anr 'anl))))
-								(let ((IH (list 'mpbid (list 'Lsyl 'bkt_ihEq KEQ) (h 1 5)))) (fresh (sExps 5 (list 'Lmpd (h 0 3) (sElim '(j M T g w2 b m) (sApp 'bkt_nodeStep OK (list 'Lsyl 'anr (h 1 1)) (N 'anl 'anl 'anl 'anl) (N 'anl 'anl 'anl 'anr) (N 'anl 'anl 'anr) SEEN (N 'anr 'anr 'anl 'anl) (N 'anr 'anr 'anl 'anr) (N 'anr 'anr 'anr) (h 1 2) (h 1 4) IH (list 'Lsyl 'hj (h 1 1))))))))))))))
+								(let ((IH (list 'mpbid (list 'Lsyl 'bkt_ihEq KEQ) (h 1 5)))) (refine (sExps 5 (list 'Lmpd (h 0 3) (sElim '(j M T g w2 b m) (sApp 'bkt_nodeStep OK (list 'Lsyl 'anr (h 1 1)) (N 'anl 'anl 'anl 'anl) (N 'anl 'anl 'anl 'anr) (N 'anl 'anl 'anr) SEEN (N 'anr 'anr 'anl 'anl) (N 'anr 'anr 'anl 'anr) (N 'anr 'anr 'anr) (h 1 2) (h 1 4) IH (list 'Lsyl 'hj (h 1 1))))))))))))))
 		# `bk_term` from the jump step
 		(theorem F bkt_termJ
 			((L D Y class) (c0 w p r bit set) (bound tr set)

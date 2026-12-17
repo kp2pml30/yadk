@@ -19,7 +19,7 @@
 			#"yHas D a -> (yRun Q a o <-> yRun P a o)"
 			'(ax_mp (ax_gen h) (!! get c @ bi1d @ imeqd hasCong (bieqd runCongC runCongC))))
 		(theorem F tr_has ((P D class) (c set)) #"~ yBad P D c -> yHas D c"
-			(fresh '(ax_mp (Lsyl orl orl) Lcon1)))
+			(with-dummies (aux1) '(ax_mp (Lsyl orl orl) Lcon1)))
 		(theorem F tr_step
 			((bound o b set) (P Q D class) (a set) (h #"yHas D a -> (yRun Q a o <-> yRun P a o)"))
 			#"ySafeAt P D a -> yStep Q a b -> yStep P a b"
@@ -34,10 +34,9 @@
 			((bound o v set) (P Q D E class) (a set) (h #"yHas D a -> (yRun Q a o <-> yRun P a o)")
 				(hd #"v ec. D <-> v ec. E"))
 			#"yHas D a -> (yBad Q E a <-> yBad P D a)"
-			(fresh
-				'(oreqd
-					(oreqd (La1i @ noteqi @ !! exeqi v @ !! exeqi e @ aneq2i @ ax_mp hd bicom)
-						(!! exeqd o @ aneq1d h)) (noteqd @ !! exeqd o h))))
+			'(oreqd
+				(oreqd (La1i @ noteqi @ !! exeqi v @ !! exeqi e @ aneq2i @ ax_mp hd bicom)
+					(!! exeqd o @ aneq1d h)) (noteqd @ !! exeqd o h)))
 		(theorem F tr_end
 			((bound o v set) (P Q D E class) (a set) (h #"yHas D a -> (yRun Q a o <-> yRun P a o)")
 				(hd #"v ec. D <-> v ec. E"))
@@ -48,9 +47,8 @@
 			((bound c o v set) (P Q D E class) (x set) (h #"yHas D c -> (yRun Q c o <-> yRun P c o)")
 				(hd #"v ec. D <-> v ec. E"))
 			#"ySafeAt P D x -> ySafeAt Q E x"
-			(fresh
-				'(!! iald d @ exp @ Lsyl (tr_end (tr_hAt h) hd) @ Lsyl safeNotBad @ Lsyl (bi1i tr_mem) @ sylc
-					(reachInd (tr_inv (tr_hAt h))) (Lsyl (bi2i tr_mem) anl) anr)))
+			'(!! iald d @ exp @ Lsyl (tr_end (tr_hAt h) hd) @ Lsyl safeNotBad @ Lsyl (bi1i tr_mem) @ sylc
+				(!! reachInd aux2 aux1 (!! tr_inv _ _ aux3 (tr_hAt h))) (Lsyl (bi2i tr_mem) anl) anr))
 		(theorem F ir_safeTransfer
 			((bound c o v x set) (P Q D E C C2 class) (h #"yHas D c -> (yRun Q c o <-> yRun P c o)")
 				(hd #"v ec. D <-> v ec. E") (hc #"x ec. C2 -> x ec. C"))
@@ -70,22 +68,20 @@
 			'(syl5bb tr_runM (sum_den hL)))
 		(theorem F tr_runEq2 ((V class) (heap asum aret c o set) (hL #"sumLaws V"))
 			#"yHas (ir_dom (sum_prog heap asum aret)) c -> (yRun (sumPc V heap asum aret) c o <-> yRun (ir_machine V (sum_prog heap asum aret)) c o)"
-			(fresh '(bicomd @ Lsyl (tr_runEq hL) (hasMono @ bi1i sum_dom))))
+			'(bicomd @ Lsyl (tr_runEq hL) (!! hasMono aux1 @ bi1i sum_dom)))
 		(theorem F tr_safeEq ((V class) (heap asum aret y set) (hL #"sumLaws V"))
 			#"ySafeAt (ir_machine V (sum_prog heap asum aret)) (ir_dom (sum_prog heap asum aret)) y <-> ySafeAt (sumPc V heap asum aret) (sumD asum aret) y"
-			(fresh
-				'(ibii (ir_safeAtTransfer (tr_runEq2 hL) sum_dom)
-					(ir_safeAtTransfer (tr_runEq hL) (ax_mp sum_dom bicom)))))
+			'(ibii (!! ir_safeAtTransfer aux1 aux2 aux3 (tr_runEq2 hL) sum_dom)
+				(!! ir_safeAtTransfer aux4 aux5 aux6 (tr_runEq hL) (ax_mp sum_dom bicom))))
 		(theorem F tr_codeEq ((V class) (heap asum aret r set) (hL #"sumLaws V"))
 			#"yCode (ir_machine V (sum_prog heap asum aret)) (ir_dom (sum_prog heap asum aret)) r (qRet V) <-> yCode (sumPc V heap asum aret) (sumD asum aret) r (qRet V)"
-			(fresh '(ax_mp (!! aleqi x @ imeq2i @ !! aleqi c @ imeq2i (tr_safeEq hL)) (ax_mp sum_dom aneq))))
+			'(ax_mp (!! aleqi x @ imeq2i @ !! aleqi c @ imeq2i (tr_safeEq hL)) (ax_mp sum_dom aneq)))
 		(theorem F tr_retEq ((V class) (heap asum aret r set))
 			#"r ec. sum_codeOf V (sum_prog heap asum aret) sum_sigRet <-> r ec. yAt1 aret"
-			(fresh
-				'(clabE @ syl5bb
-					(bitr (rexeqa sum_codeRet) @ ibii (!! eex t anr)
-						(mpi (ir_pairIsSet (ir_sIsSet ir_czIsSet) den_sigRetSet) @ !! eximd t @ Lcom12 ian))
-					clCong)))
+			'(!! clabE aux1 @ syl5bb
+				(bitr (rexeqa sum_codeRet) @ ibii (!! eex t anr)
+					(mpi (ir_pairIsSet (ir_sIsSet ir_czIsSet) den_sigRetSet) @ !! eximd t @ Lcom12 ian))
+				clCong))
 		(theorem F tr_decAEq
 			((bound x r set) (e set) (W W2 class) (K K2 (wff x r)) (hw #"x ec. W <-> x ec. W2")
 				(hk #"K <-> K2"))
@@ -96,19 +92,17 @@
 			((bound ret set) (V Pc D R Pc2 D2 R2 class) (heap e set) (hr #"ret ec. R <-> ret ec. R2")
 				(hc #"yCode Pc D ret (qRet V) <-> yCode Pc2 D2 ret (qRet V)"))
 			#"sumPre V Pc D R heap e <-> sumPre V Pc2 D2 R2 heap e"
-			(fresh
-				'(tr_decAEq Lbiid @ tr_decAEq Lbiid @ tr_decAEq Lbiid @ tr_decAEq hr @ tr_decAEq Lbiid @
-					aneq2i @ aneq2i hc)))
+			'(!! tr_decAEq aux1 aux3 Lbiid @ !! tr_decAEq aux2 aux5 Lbiid @ !! tr_decAEq aux4 aux6 Lbiid @ tr_decAEq hr @ ! tr_decAEq aux7 aux8 aux9 _ _ _ _ Lbiid @
+				aneq2i @ aneq2i hc))
 		(theorem F tr_caEq
 			((bound e set) (V Pc D R Pc2 D2 R2 class) (heap asum c set)
 				(h #"sumPre V Pc D R heap e <-> sumPre V Pc2 D2 R2 heap e"))
 			#"c ec. sumCA V Pc D R heap asum <-> c ec. sumCA V Pc2 D2 R2 heap asum"
-			(fresh '(bitr4gi ctrMem ctrMem @ aneq2i @ !! aleqi v @ !! aleqi e @ imeq2i @ aneq2i h)))
+			'(bitr4gi ctrMem ctrMem @ aneq2i @ !! aleqi v @ !! aleqi e @ imeq2i @ aneq2i h))
 		(theorem F sum_contractEq ((V class) (heap asum aret z set) (hL #"sumLaws V"))
 			#"z ec. sum_contract V heap asum aret <-> z ec. sumC V heap asum aret"
-			(fresh '(bitr4gi uMem uMem @ oreq1i @ tr_caEq @ tr_preEq tr_retEq (tr_codeEq hL))))
+			'(bitr4gi (!! uMem aux1) (!! uMem aux2) @ oreq1i @ !! tr_caEq aux3 @ !! tr_preEq aux4 tr_retEq (tr_codeEq hL)))
 		(theorem F pub sum_machineSafe ((V class) (heap asum aret set) (hL #"sumLaws V"))
 			#"ySafe (ir_machine V (sum_prog heap asum aret)) (ir_dom (sum_prog heap asum aret)) (sum_contract V heap asum aret)"
-			(fresh
-				'(ax_mp (sumSafe hL)
-					(ir_safeTransfer (tr_runEq hL) (ax_mp sum_dom bicom) (bi1i (sum_contractEq hL))))))))
+			'(ax_mp (sumSafe hL)
+				(!! ir_safeTransfer aux1 aux2 aux3 aux4 (tr_runEq hL) (ax_mp sum_dom bicom) (bi1i (sum_contractEq hL)))))))

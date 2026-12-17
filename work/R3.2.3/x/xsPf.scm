@@ -24,4 +24,4 @@
 							(if (mm1-equal? h 'GS) (tac-return (fex-gs (nth 1 e)))
 								(if (mm1-equal? h 'BS) (tac-return (fex-bs (nth 1 e))) (if (mm1-equal? h 'FINJ) (tac-return (fex-inj (nth 1 e) 14)) (if (mm1-equal? h 'FMEM) (tac-return fex-mem) (if (mm1-equal? h 'FDNE) (tac-return (fex-dne (nth 1 e) (nth 2 e))) (if (mm1-equal? h 'FORD) (tac-bind (tac-bind (mm1-map (mm1-efn (lambda (a) (mm1-lazy (xs-walk2 xic-tab (mm1-efn xf-tag) a)))) (cdr e)) (lambda (%v3) (tac-return (fex-ord %v3)))) (lambda (%v4) (tac-return (list 'ax_mp 'tru %v4)))) (tac-return #false))))))))))))
 		(define (xf-pf e)
-			(mm1-lazy (tac-bind (xs-walk2 xic-tab (mm1-efn xf-tag) (xs-ns e)) (lambda (%v6) (fresh %v6)))))))
+			(mm1-lazy (xs-walk2 xic-tab (mm1-efn xf-tag) (xs-ns e))))))

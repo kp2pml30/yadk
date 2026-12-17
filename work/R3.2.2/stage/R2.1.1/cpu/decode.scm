@@ -2,7 +2,6 @@
 (define-library (R3.2.2 stage R2.1.1 cpu decode)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.2 stage R2.1.1 shared) F) R3.2.2/stage/R2.1.1/shared:))
 	(export F)
 	(begin

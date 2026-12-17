@@ -64,7 +64,7 @@
 						(let ((sz (- (nth (+ j 1) fr-offsets) (nth j fr-offsets))))
 							(let
 								((p (if (= sz 1) (let* ((k (if (< j 5) 20 30))) (fr-add (fr-pc k) (- (nth j fr-offsets) k))) from)))
-								(tac-bind (tac-bind (tac-bind (fr-eq (fr-add p sz) to) (lambda (%v36) (tac-return (list 'a64f_insN %v36)))) (lambda (%v37) (tac-bind (fr-effect j) (lambda (%v38) (tac-return (list 'mpbi %v37 %v38)))))) (lambda (%v39) (fresh %v39)))))))))
+								(tac-bind (tac-bind (fr-eq (fr-add p sz) to) (lambda (%v36) (tac-return (list 'a64f_insN %v36)))) (lambda (%v37) (tac-bind (fr-effect j) (lambda (%v38) (tac-return (list 'mpbi %v37 %v38))))))))))))
 		(theorem F r34fr_e0 () #"a64_ins r34f_image x_entry mz (r34fr_pc bk_ten) r34fr_r0 r34f_image"
 			(mm1-proof (fr-edge 0)))
 		(theorem F r34fr_e1 ()

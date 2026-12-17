@@ -20,7 +20,7 @@
 		(define xic-tab xsLib:xic-tab)
 		(import-unit F R3.4a/fixRMem:F)
 		(theorem F r34fr_at () #"bk_at r34f_blocks mz = ir_block fe_aEntry fe_S0 fe_tTrap"
-			(fresh (r34f-term 0 '(ws_ifF r34f_active))))
+			(with-dummies (aux1) (r34f-term 0 '(ws_ifF r34f_active))))
 		(define xic-tab
 			(xic-lemma xic-tab 'bk_mcode mm1-undef mm1-undef 'xi_k_bk_mcode_2 'bkP2_mcX 'bkP2_mcY 'xi_k_bk_mcode_5
 				mm1-undef))

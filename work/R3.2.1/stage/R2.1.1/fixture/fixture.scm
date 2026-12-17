@@ -2,7 +2,6 @@
 (define-library (R3.2.1 stage R2.1.1 fixture fixture)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.1 stage R2.1.1 fixture helpers) F) R3.2.1/stage/R2.1.1/fixture/helpers:))
 	(export F)
 	(begin

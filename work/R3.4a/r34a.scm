@@ -2,7 +2,6 @@
 (define-library (R3.4a r34a)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.4a main) F) R3.4a/main:)
 		(prefix (only (R3.4a tmpl) F) R3.4a/tmpl:)
 		(prefix (only (R3.4a dataOk) F) R3.4a/dataOk:)

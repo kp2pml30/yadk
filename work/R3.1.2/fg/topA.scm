@@ -55,11 +55,10 @@
 					'anr)))
 		(theorem F pub fg_okRel ((M B D S class) (d set))
 			#"fg_hyp M B D -> fg_rel M B D S d -> fg_ok M B D S d"
-			(fresh
-				(list 'exp
-					(list 'Lmpd 'anr
-						(list 'fgc_relE
-							(list 'Lmpd (list 'Lsyl (irt-pj 8 7) 'anr)
-								(list 'eord (list 'exp (fgo-root 'fg_sCall)) (list 'exp (fgo-root 'fg_sEnd))))
-							(list 'Lmpd (list 'Lsyl 'fg_ctShape (list 'Lsyl (irt-pj 8 4) 'anr))
-								(list 'eord (list 'exp fgo-actEnd) (list 'sem_eexd (list 'sem_eexd (list 'sem_eexd (list 'exp (list 'Lmpd '(Lsyl anr anr) (fgo-disj (fgo-rev fgo-steps))))))))))))))))
+			(list 'exp
+				(list 'Lmpd 'anr
+					(list '!! 'fgc_relE 'aux1 'aux2 'aux3 'aux4 'aux5 'aux6 'aux7 'aux8 'aux9 'aux10 'aux11 'aux12 'aux13 'aux14 'aux15 'aux16 'aux17 'aux18
+						(list 'Lmpd (list 'Lsyl (irt-pj 8 7) 'anr)
+							(list 'eord (list 'exp (fgo-root 'fg_sCall)) (list 'exp (fgo-root 'fg_sEnd))))
+						(list 'Lmpd (list 'Lsyl 'fg_ctShape (list 'Lsyl (irt-pj 8 4) 'anr))
+							(list 'eord (list 'exp fgo-actEnd) (list '!! 'sem_eexd 'aux19 (list '!! 'sem_eexd 'aux20 (list '!! 'sem_eexd 'aux21 (list 'exp (list 'Lmpd '(Lsyl anr anr) (fgo-disj (fgo-rev fgo-steps)))))))))))))))

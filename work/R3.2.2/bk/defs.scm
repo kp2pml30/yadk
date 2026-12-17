@@ -2,7 +2,6 @@
 (define-library (R3.2.2 bk defs)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.2 a64 model) F) R3.2.2/a64/model:)
 		(prefix (only (R3.2.2 stage R2.3.2b yair irTyping) F) R3.2.2/stage/R2.3.2b/yair/irTyping:)
 		(prefix (only (R2.3.3 stage R1.1.1 laws laws) F) R2.3.3/stage/R1.1.1/laws/laws:)

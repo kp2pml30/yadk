@@ -2,7 +2,6 @@
 (define-library (R2.3.2 yair stateCore)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2 yair ops) F) R2.3.2/yair/ops:))
 	(export F)
 	(begin
@@ -16,14 +15,13 @@
 			#"ySafe Pc D C /\ A. a A. b (a ec. W -> yReach Pc a b -> b ec. W)")
 		(theorem F pub state_safeAt ((Pc D C W class) (a b set) (h #"state_safe Pc D C W"))
 			#"a ec. W -> yReach Pc a b -> b ec. W"
-			(fresh
-				'(ax_mp (ax_mp (anr h) (!! get x @ bi1d @ aleqd @ imeqd clCong @ imeq1d reachCongL))
-					(!! get y @ bi1d @ imeq2d @ imeqd reachCongR clCong))))
+			'(ax_mp (ax_mp (anr h) (!! get x @ bi1d @ aleqd @ imeqd clCong @ imeq1d reachCongL))
+				(!! get y @ bi1d @ imeq2d @ imeqd reachCongR clCong)))
 		(theorem F pub state_blockRule
 			((bound a b set) (Pc D C W class) (h #"yChecksL Pc D Pc D C C")
 				(f #"a ec. W -> yStep Pc a b -> b ec. W"))
 			#"state_safe Pc D C W"
-			(fresh '(iani (yBlockRule h) (ax_gen @ ax_gen @ reachInd f))))
+			'(iani (yBlockRule h) (!! ax_gen aux1 @ !! ax_gen aux2 @ reachInd f)))
 		(theorem F stateLinkClosed
 			((bound a b c o x z set) (P1 D1 P2 D2 Pc D C1 C2 T1 T2 W class) (h1 #"yChecksL P1 D1 Pc D C1 T1")
 				(h2 #"yChecksL P2 D2 Pc D C2 T2") (a1 #"yHas D1 c -> yRun Pc c o -> yRun P1 c o")
@@ -31,32 +29,28 @@
 				(d2 #"yHas D2 c -> yHas D c") (t1 #"x ec. T1 -> x ec. C1 \/ x ec. C2")
 				(t2 #"x ec. T2 -> x ec. C1 \/ x ec. C2") (f #"a ec. W -> yStep Pc a b -> b ec. W"))
 			#"state_safe Pc D {z | z ec. C1 \/ z ec. C2} W"
-			(fresh
-				'(state_blockRule
-					(ax_gen @ Lsyl
-						(eori (linkPart h1 a1 d1 (sylibr uMem t1)) (linkPart h2 a2 d2 (sylibr uMem t2)))
-						(bi1i uMem)) f)))
+			'(state_blockRule
+				(ax_gen @ Lsyl
+					(eori (linkPart h1 a1 d1 (sylibr uMem t1)) (linkPart h2 a2 d2 (sylibr uMem t2)))
+					(bi1i uMem)) f))
 		(theorem F stateTailMem ((bound n set) (e w set))
 			#"e ec. state_tail w <-> E. n (zEmpty n /\ zOp w n e)"
-			(fresh '(clabE @ !! exeqd n @ aneq2d opCongP)))
+			'(!! clabE aux1 @ !! exeqd n @ aneq2d opCongP))
 		(theorem F stateArgMem ((bound r v set) (e set) (X class))
 			#"e ec. state_arg X <-> E. v E. r (zOp v r e /\ r ec. X)"
-			(fresh '(clabE @ !! exeqd v @ !! exeqd r @ aneq1d opCongP)))
+			'(!! clabE aux1 @ !! exeqd v @ !! exeqd r @ aneq1d opCongP))
 		(theorem F stateTailPut ((w n e set)) #"zEmpty n -> zOp w n e -> e ec. state_tail w"
-			(fresh
-				'(exp @ sylibr stateTailMem @ !! put m @ exp @ iand (mpbird (Lsyl emptyCong anl) anrl)
-					(mpbird (Lsyl opCongB anl) anrr))))
+			'(exp @ sylibr stateTailMem @ !! put m @ exp @ iand (mpbird (Lsyl emptyCong anl) anrl)
+				(mpbird (Lsyl opCongB anl) anrr)))
 		(theorem F stateArgPut ((v r e set) (X class)) #"r ec. X -> zOp v r e -> e ec. state_arg X"
-			(fresh
-				'(exp @ sylibr stateArgMem @ !! put a @ exp @ !! put b @ exp @ iand
-					(mpbird (Lsyl opCongB anl) (mpbird (Lsyl opCongA anrl) (Lsyl anr anrr)))
-					(mpbird (Lsyl clCong anl) (Lsyl anl anrr)))))
+			'(exp @ sylibr stateArgMem @ !! put a @ exp @ !! put b @ exp @ iand
+				(mpbird (Lsyl opCongB anl) (mpbird (Lsyl opCongA anrl) (Lsyl anr anrr)))
+				(mpbird (Lsyl clCong anl) (Lsyl anl anrr))))
 		(theorem F stateTailGet ((v r e w set)) #"e ec. state_tail w -> zOp v r e -> v =s w"
-			(fresh '(sylbi stateTailMem @ !! eex n @ exp @ Lsyl anl @ sylc opInject anr anlr)))
+			'(sylbi stateTailMem @ !! eex n @ exp @ Lsyl anl @ sylc opInject anr anlr))
 		(theorem F stateArgGet ((v r e set) (X class)) #"e ec. state_arg X -> zOp v r e -> r ec. X"
-			(fresh
-				'(sylbi stateArgMem @ !! eex a @ !! eex b @ exp @ mpbid
-					(Lsyl clCong @ Lsyl anr @ sylc opInject anll anr) anlr)))
+			'(sylbi stateArgMem @ !! eex a @ !! eex b @ exp @ mpbid
+				(Lsyl clCong @ Lsyl anr @ sylc opInject anll anr) anlr))
 		(theorem F statePer ((bound v e set) (P C (wff v e)) (G wff) (c set) (h #"C -> P -> G"))
 			#"(E. v E. e zOp v e c /\ A. v A. e (zOp v e c -> C)) -> A. v A. e (zOp v e c -> P) -> G"
 			'(exp @ sylc ex2E
@@ -66,20 +60,18 @@
 			((bound v e o set) (P (wff v e o)) (C (wff v e)) (b a q set) (W class)
 				(h #"C -> P -> yJc o b -> b ec. W"))
 			#"a ec. yCtr v e C -> yRun (yProg v e o P) a q -> yJc q b -> b ec. W"
-			(fresh
-				'(sylbi ctrMem @ Lcom12 @ !! eex t @ Lcom12 @ exp @ Lmpd anrl @ Lsyl
-					(!! get o @ bi1d @ imeqd opCongB @ imeq1d yJcCongO) @ Lmpd (Lsyl progAll anrr) @ Lsyl
-					(!! alimd o @ exp @ exp @ Lmpd (Lmpd anr anlr) @ Lsyl (statePer h) anll) anl)))
+			'(sylbi ctrMem @ Lcom12 @ !! eex t @ Lcom12 @ exp @ Lmpd anrl @ Lsyl
+				(!! get o @ bi1d @ imeqd opCongB @ imeq1d yJcCongO) @ Lmpd (Lsyl progAll anrr) @ Lsyl
+				(!! alimd o @ exp @ exp @ Lmpd (Lmpd anr anlr) @ Lsyl (statePer h) anll) anl))
 		# Lift a world-transfer proof on decoded blocks to a step on the actual encoded configurations
 		(theorem F pub state_flow
 			((bound v e o set) (P (wff v e o)) (C (wff v e)) (b a set) (W class)
 				(h #"C -> P -> yJc o b -> b ec. W"))
 			#"a ec. yCtr v e C -> yStep (yProg v e o P) a b -> b ec. W"
-			(fresh '(Lcom12 @ !! eex q @ Lcom12 @ exp @ Lmpd anrr @ Lmpd anrl @ Lsyl (stateAtRun h) anl)))
+			'(Lcom12 @ !! eex q @ Lcom12 @ exp @ Lmpd anrr @ Lmpd anrl @ Lsyl (stateAtRun h) anl))
 		(theorem F stateTailNil ((v r e w set)) #"e ec. state_tail w -> zOp v r e -> zEmpty r"
-			(fresh
-				'(sylbi stateTailMem @ !! eex n @ exp @ mpbid
-					(Lsyl emptyCong @ Lsyl anr @ sylc opInject anlr anr) anll)))
+			'(sylbi stateTailMem @ !! eex n @ exp @ mpbid
+				(Lsyl emptyCong @ Lsyl anr @ sylc opInject anlr anr) anll))
 		(theorem F stateDecArg
 			((bound v r set) (e set) (S X class) (K (wff v r)) (F wff) (h #"r ec. X -> K -> F"))
 			#"e ec. state_arg X -> yDec e S v r K -> F"
@@ -145,6 +137,5 @@
 				(frame #"a ec. W -> a ec. yCtr v e I") (f1 #"I -> B1 -> yJc o b -> b ec. W")
 				(f2 #"I -> B2 -> yJc o b -> b ec. W"))
 			#"state_safe (yProg v e o (B1 \/ B2)) D {z | z ec. C1 \/ z ec. C2} W"
-			(fresh
-				'(stateLinkClosed h1 h2 a1 a2 d1 d2 t1 t2
-					(Lsyl (state_flow @ Lcom12 @ eori (Lcom12 f1) (Lcom12 f2)) frame))))))
+			'(stateLinkClosed h1 h2 a1 a2 d1 d2 t1 t2
+				(Lsyl (state_flow @ Lcom12 @ eori (Lcom12 f1) (Lcom12 f2)) frame)))))

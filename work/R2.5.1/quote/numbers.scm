@@ -2,7 +2,6 @@
 (define-library (R2.5.1 quote numbers)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.5.1 quote lemmas) F) R2.5.1/quote/lemmas:))
 	(export F)
 	(begin

@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source order)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source images) F) R2.3.2-hello/source/images:)
 		(prefix (only (R2.3.2-hello source output) F) R2.3.2-hello/source/output:))
 	(export F)
@@ -29,11 +28,10 @@
 					(mpbird (Lsyl sys_edgeCong eq)
 						(sylc (!! lit_get i c (lit_left (lit_left lit_hitOne))) pos t))) t))
 		(theorem F pub img_distinct () #"~ img_head = img_tail"
-			(fresh
-				'(mt
-					(!! opsUseNat i (La1i pZeroNat) @ !! opsUseNat b (La1i imgLit_nat104) @ !! opsUseNat c
-						(La1i imgLit_nat116) @ !! imgHeadsEq i b c an3l (Lsyl anr anllr) (Lsyl anr anlr) anrr)
-					imgNeHT)))
+			'(mt
+				(!! opsUseNat i (La1i pZeroNat) @ !! opsUseNat b (La1i imgLit_nat104) @ !! opsUseNat c
+					(La1i imgLit_nat116) @ !! imgHeadsEq i b c an3l (Lsyl anr anllr) (Lsyl anr anlr) anrr)
+				imgNeHT))
 		(theorem F pub img_noReversedTrace ((tr set) (R D S F U G V J class))
 			#"fix_twoTrace tr img_head R D img_tail S F -> ~ fix_twoTrace tr img_tail U G img_head V J"
 			'(mtani img_distinct @ Lsyl an5l @ sylc out_twoDecode anl anr))))

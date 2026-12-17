@@ -2,7 +2,6 @@
 (define-library (R1.2.1 literals one)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.2.1 bytes lookup) F) R1.2.1/bytes/lookup:)
 		(prefix (only (R1.1.1 order order) F) R1.1.1/order/order:))
 	(export F)
@@ -14,7 +13,7 @@
 			#"t ec. relationClass x y P -> E. x E. y zOp x y t"
 			'(Lsyl (!! eximi x @ !! eximi y anl) (bi1i (!! relationBit x y))))
 		(theorem F lit_fin ((b set)) #"pNat b -> finiteNat b"
-			(fresh '(!! eex x @ mpbid (Lsyl bFin (Lsyl (bi1i mSetEq) anr)) anl)))
+			'(!! eex x @ mpbid (Lsyl bFin (Lsyl (bi1i mSetEq) anr)) anl))
 		(theorem F lit_belowRep
 			((G wff) (L M class) (b set) (n #"G -> pNat L") (l #"G -> paLT L M") (e #"G -> b = L"))
 			#"G -> word_below M b"
@@ -37,13 +36,12 @@
 				(opsSym (Lsyl anr (Lsyl (bi1i bytes_oneAt) anr)))))
 		(theorem F pub bytes_oneSeqC ((L class))
 			#"pNat L -> paLT L word_mod8 -> bytes_seq (bytes_one L) (ms mz)"
-			(fresh
-				'(exp @ iand
-					(iand
-						(iand (iand (La1i (pSuccNat pZeroNat)) (!! iald t @ La1i @ !! lit_relPairs i b))
-							(!! iald i @ Lsyl (!! lit_oneTotal b) anl))
-						(!! iald i @ !! iald b @ sylc lit_oneBound anl anr))
-					(!! iald i @ !! iald b @ !! iald c @ La1i lit_oneUnique))))
+			'(exp @ iand
+				(iand
+					(iand (iand (La1i (pSuccNat pZeroNat)) (!! iald t @ La1i @ !! lit_relPairs i b))
+						(!! iald i @ Lsyl (!! lit_oneTotal b) anl))
+					(!! iald i @ !! iald b @ sylc lit_oneBound anl anr))
+				(!! iald i @ !! iald b @ !! iald c @ La1i lit_oneUnique)))
 		(theorem F pub bytes_oneSeq ((L class) (b set))
 			#"word_below word_mod8 b -> b = L -> bytes_seq (bytes_one L) (ms mz)"
 			'(exp @ sylc bytes_oneSeqC (mpbid (Lsyl bNatCong anr) (Lsyl indNatCv anll))

@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source fixtureTraces)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello stage R2.4.1 sys event) F) R2.3.2-hello/stage/R2.4.1/sys/event:))
 	(export F)
 	(begin

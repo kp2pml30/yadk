@@ -51,7 +51,7 @@
 		(theorem F ws_dSeqII () #"seq_of ws_dI64x2 (ms (ms mz)) ws_types"
 			'(ws_consSeq ws_tyI64 ws_dSeqI))
 		(theorem F ws_dTys1 () #"ws_tys ws_dI64"
-			(fresh '(ws_seqEx ws_dSeqI)))
+			'(!! ws_seqEx aux1 ws_dSeqI))
 		(theorem F ws_dAppI () #"ws_dI64 = ws_app ws_dI64 bytes_empty"
 			'(Teqcom @ ws_appEmptyR ws_dSeqI))
 		# Peaks: dead code adds nothing, the live `return` sees an empty stack
@@ -98,7 +98,7 @@
 			#"bytes_at ws_dD i r -> ws_rowOk ws_dFs bytes_empty bytes_empty ws_dD i r"
 			`(Lmpd (Lsyl anl (seq_bound ws_dSeqD)) ,(ws-dcases 4)))
 		(theorem F ws_dCert () #"ws_cert ws_dFs bytes_empty bytes_empty ws_dD"
-			(fresh '(ian (ws_seqEx ws_dSeqD) (!! ax_gen i @ !! ax_gen r ws_dRows))))
+			'(ian (!! ws_seqEx aux1 ws_dSeqD) (!! ax_gen i @ !! ax_gen r ws_dRows)))
 		(theorem F ws_dTyped () #"ws_typed ws_dFs bytes_empty bytes_empty bytes_empty ws_dBody mz"
 			'(ws_typedI ws_xTys0 ws_xTys0 ws_xTys0 ws_xAppE ws_revEmpty ws_dSeqD ws_dCert ws_dNth4 ws_fstPr))
 		(theorem F pub ws_dValid () #"ws_valid ws_dMod"

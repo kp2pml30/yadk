@@ -26,7 +26,7 @@
 								(SY (list 'Lmpd (list 'iand (list 'Lsyl 'bkS_Tfin ny) YLT) (list 'Lsyl '(!! eal y9) (list 'Lsyl 'anr Gp)))))
 							(let*
 								((W (list 'mEqTrd (list 'Lsyl 'xi_sumSucc ny) (list 'Taddeq2d (list 'p4_lenAtD (list 'Lsyl 'bytes_nat SY))))) (BASE '(La1i (La1i (mpbir (wrW_seqCongM p4_blobZero) (mpbir (xSqCong p4_prefixZero) bytes_emptySeq))))))
-								(let* ((BODY (list 'mpbird (list 'Lsyl 'wrW_seqCongM (list 'p4_blobSucc ny SY)) (list 'mpbird (list 'Lsyl 'xSqCong W) (list 'sylc 'bytes_catSeq IH SY))))) (fresh (list 'Lmpd '(orrd (La1i mEqId)) (list 'Lmpd '(La1i bkL_lenNat) (list '!! 'interpIndD 'x9 'y9 CONG CONG CONG CONG BASE (list 'exp (list 'exp BODY)))))))))))))
+								(let* ((BODY (list 'mpbird (list 'Lsyl 'wrW_seqCongM (list 'p4_blobSucc ny SY)) (list 'mpbird (list 'Lsyl 'xSqCong W) (list 'sylc 'bytes_catSeq IH SY))))) (refine (list 'Lmpd '(orrd (La1i mEqId)) (list 'Lmpd '(La1i bkL_lenNat) (list '!! 'interpIndD 'x9 'y9 CONG CONG CONG CONG BASE (list 'exp (list 'exp BODY)))))))))))))
 		(def F p4_slotsLen ((T class)) class #"pMul bk_ten T")
 		(def F p4_cellsLen ((D class)) class #"pMul u8 (bk_ncells (p4_old D))")
 		(def F p4_oldLen ((T D class)) class #"pAdd (p4_slotsLen T) (p4_cellsLen D)")
@@ -43,15 +43,14 @@
 			#"(pNat T /\ r34w_slotsOk E T) /\ (r34w_cellsW V (bk_ncells (p4_old D)) /\ p4_heapOk D)")
 		(def F p4_layout ((E T V D class)) wff #"p4_parts E T V D /\ paLT (x_addr (p4_extent T D)) u80000000")
 		(theorem F p4_oldCountNat ((D class)) #"pNat (bk_ncells (p4_old D))"
-			(fresh '(pAddNat tu40 (pMulNat bkL_lenNat pTheNat))))
+			(with-dummies (aux1 aux2 aux3) '(pAddNat tu40 (pMulNat bkL_lenNat pTheNat))))
 		(theorem F p4_slotsSeq ((E T V D class)) #"p4_parts E T V D -> bytes_seq (xg_pre E T) (p4_slotsLen T)"
 			'(r34w_preSeq anlr anll))
 		(theorem F p4_cellsSeq ((E T V D class))
 			#"p4_parts E T V D -> bytes_seq (xg_dpre V (bk_ncells (p4_old D))) (p4_cellsLen D)"
-			(fresh
-				'(r34w_dpreSeq
-					(!! iald y9 @ exp @ Lmpd (Lmpd anr (Lsyl (!! eal y9) (Lsyl anrl anl)))
-						(exp @ sylc wr_le64Seq (Lsyl anl anr) (Lsyl anr anr))) (La1i p4_oldCountNat))))
+			'(r34w_dpreSeq
+				(!! iald y9 @ exp @ Lmpd (Lmpd anr (Lsyl (!! eal y9) (Lsyl anrl anl)))
+					(exp @ sylc wr_le64Seq (Lsyl anl anr) (Lsyl anr anr))) (La1i p4_oldCountNat)))
 		(theorem F p4_oldSeq ((E T V D class))
 			#"p4_parts E T V D -> bytes_seq (p4_oldBody E T V D) (p4_oldLen T D)"
 			'(sylc bytes_catSeq p4_slotsSeq p4_cellsSeq))

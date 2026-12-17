@@ -2,7 +2,6 @@
 (define-library (R3.1.1 stage R2.2-zf.1a zf1a)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.1 stage R2.2-zf.1a words mem) F) R3.1.1/stage/R2.2-zf.1a/words/mem:))
 	(export F)
 	(begin

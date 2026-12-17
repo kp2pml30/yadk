@@ -21,7 +21,7 @@
 		# Every run of the literal ELF from a loaded start that makes the Linux `exit` emits nothing and exits with status 1
 		(theorem F pub sx_runs ((p r tr bit set))
 			#"x_start sx_elf p -> x_state sx_elf p r -> a64_run sx_elf p r tr bit -> zEmpty tr /\ bit = u1"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(let*
 					((ref
 							'(Lmpd (Lsyl anr anl)

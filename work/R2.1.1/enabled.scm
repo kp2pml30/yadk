@@ -2,7 +2,6 @@
 (define-library (R2.1.1 enabled)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.1.1 cpu bank) F) R2.1.1/cpu/bank:)
 		(prefix (only (R2.1.1 machine) F) R2.1.1/machine:))
 	(export F)

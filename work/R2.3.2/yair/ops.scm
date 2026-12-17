@@ -2,7 +2,6 @@
 (define-library (R2.3.2 yair ops)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2 yair word) F) R2.3.2/yair/word:))
 	(export F)
 	(begin
@@ -92,12 +91,12 @@
 				(Lsyl okCong @ sylc yJcInj (Lsyl anrr anl) anr) (Lmpd (Lsyl anrl anl) (Lsyl h @ Lsyl anl anl))))
 		(theorem F pub wpExit ((V Pc D Ct class) (o r set))
 			#"wNum V c1 c1 r \/ wNum V c1 cz r -> yExit V o r -> yGood Pc D Ct o"
-			(fresh '(wpBr (La1i @ La1i yXGood) (La1i @ La1i yXGood) Lid)))
+			'(wpBr (La1i @ La1i (!! yXGood aux1)) (La1i @ La1i (!! yXGood aux2)) Lid))
 		(theorem F wpExitZero ((V Pc D Ct class) (o r set))
 			#"wNum V c1 cz r -> yExit V o r -> yGood Pc D Ct o"
 			'(Lsyl wpExit orr))
 		(theorem F wpFail ((Pc D Ct class) (o set) (F wff)) #"F -> yA o -> yGood Pc D Ct o"
-			(fresh '(La1i yAGood)))
+			'(La1i (!! yAGood aux1)))
 		# Entry construction meets the contract-side decoding
 		(theorem F ex2Put ((bound x r set) (a b e set) (W class))
 			#"zOp a b e -> a ec. W -> E. x E. r (zOp x r e /\ x ec. W)"

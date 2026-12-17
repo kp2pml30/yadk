@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.3 tests control)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.3 run host) F) R2.2-zf.3/run/host:))
 	(export F)
 	(begin
@@ -22,9 +21,8 @@
 		(theorem F ws_ctSeq1 () #"seq_of (seq_cons (ms mz) bytes_empty) (ms mz) seq_univ"
 			'(ws_consSeq (ws_univ (ws_natSet (pSuccNat pZeroNat))) (! seq_emptySeq seq_univ)))
 		(theorem F ws_oneSeqC ((X class)) #"ws_isSet X -> seq_of (bytes_one X) (ms mz) seq_univ"
-			(fresh
-				'(!! opsUse x Lid @ mpbid (Lsyl seq_ofCong (Lsyl seq_oneCong anr))
-					(La1i (seq_oneSeq (! seq_univAt x))))))
+			'(!! opsUse x Lid @ mpbid (Lsyl seq_ofCong (Lsyl seq_oneCong anr))
+				(La1i (seq_oneSeq (! seq_univAt x)))))
 		(theorem F ws_appOne ((X T class) (h #"ws_isSet X"))
 			#"ws_app (seq_cons X bytes_empty) T = seq_cons X T"
 			'(mEqTr

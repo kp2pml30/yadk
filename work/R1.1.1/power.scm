@@ -2,7 +2,6 @@
 (define-library (R1.1.1 power)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2c word graph) F) R0.2c/word/graph:)
 		(prefix (only (R0.2c transport ring) F) R0.2c/transport/ring:))
 	(export F)
@@ -17,6 +16,5 @@
 		(def F word_power ((B class) (i v set) (dummy u set)) wff
 			#"E. u (u = ms mz /\ foldVal u (word_scaleGraph B) i v)")
 		(theorem F pub word_powerZero ((B class) (bound i u set)) #"zEmpty i -> u = ms mz -> word_power B i u"
-			(fresh
-				'(exp @ !! put t @ exp @ iand (mEqTrd (Lsyl (bi2i mSetEq) anl) anrr)
-					(mpbird (Lsyl foldZeroEq anrl) (Lsyl eqcom anl)))))))
+			'(exp @ !! put t @ exp @ iand (mEqTrd (Lsyl (bi2i mSetEq) anl) anrr)
+				(mpbird (Lsyl foldZeroEq anrl) (Lsyl eqcom anl))))))

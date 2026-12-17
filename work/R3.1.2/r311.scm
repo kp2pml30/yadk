@@ -2,7 +2,6 @@
 (define-library (R3.1.2 r311)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.2 fe accept) F) R3.1.2/fe/accept:)
 		(prefix (only (R3.1.2 fe xsim) F) R3.1.2/fe/xsim:)
 		(prefix (only (R3.1.2 fe xworld) F) R3.1.2/fe/xworld:))

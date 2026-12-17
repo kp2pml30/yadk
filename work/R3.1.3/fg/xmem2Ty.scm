@@ -92,15 +92,13 @@
 				(tac-bind (fgxm-cases%m 8 (mm1-efn fg2-rowAt))
 					(lambda (%u45) (tac-return `(Lmpd (Lsyl anl (seq_bound fg2_seqD)) ,%u45))))))
 		(theorem F fg2_cert () #"ws_cert fg2_fs ws_xL ws_xI32 fg2_rows"
-			(fresh '(ian (ws_seqEx fg2_seqD) (!! ax_gen i @ !! ax_gen r fg2_certRows))))
+			'(ian (!! ws_seqEx aux1 fg2_seqD) (!! ax_gen i @ !! ax_gen r fg2_certRows)))
 		(theorem F fg2_capped () #"fg_capped fgxm_one fg2_rows"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (fgxm-cases%m 8 (mm1-efn fg2-capAt))
-						(lambda (%u46)
-							(tac-return
-								`(!! ax_gen i @ !! ax_gen r @ Lmpd (Lsyl anl (seq_bound fg2_seqD)) ,%u46))))
-					(lambda (%v47) (fresh %v47)))))
+				(tac-bind (fgxm-cases%m 8 (mm1-efn fg2-capAt))
+					(lambda (%u46)
+						(tac-return
+							`(!! ax_gen i @ !! ax_gen r @ Lmpd (Lsyl anl (seq_bound fg2_seqD)) ,%u46))))))
 		(theorem F fg2_okMain () #"ws_funcOk fg2_fs fg2_main"
 			(mm1-proof
 				(tac-bind (fg2-n 4)
@@ -128,20 +126,18 @@
 								(tac-return (list 'Lmpd (list 'Lsyl 'anl (list 'Lsyl '(seq_bound fg2_seqFs) at)) %v57))))))))
 		(theorem F pub fg2_valid () #"ws_valid fg2_mod"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1)
 					(tac-bind (fgxm-set 'fg2_main)
 						(lambda (%u58)
 							(tac-return
-								`(iani (iani (iani (iani (mtbir (Teqeq1 ws_getFuncs) (ws_consNe ,%u58)) (mpbir (ws_leCong ws_getPages mEqId) ws_xLe)) (ws_bytesEx ws_getData bytes_emptySeq)) (ws_seqEx (mpbir (seq_ofCong ws_getFuncs) fg2_seqFs))) (!! ax_gen i @ !! ax_gen f @ Lsyl (eori (mpbird (Lsyl ws_funcOkEq (iand (La1i ws_getFuncs) Lid)) (La1i fg2_okMain)) (mpbird (Lsyl ws_funcOkEq (iand (La1i ws_getFuncs) Lid)) (La1i fg2_okHelp))) fg2_fCases)))))
-					(lambda (%v59) (fresh %v59)))))
+								`(iani (iani (iani (iani (mtbir (Teqeq1 ws_getFuncs) (ws_consNe ,%u58)) (mpbir (ws_leCong ws_getPages mEqId) ws_xLe)) (ws_bytesEx ws_getData bytes_emptySeq)) (ws_seqEx (mpbir (seq_ofCong ws_getFuncs) fg2_seqFs))) (!! ax_gen i @ !! ax_gen f @ Lsyl (eori (mpbird (Lsyl ws_funcOkEq (iand (La1i ws_getFuncs) Lid)) (La1i fg2_okMain)) (mpbird (Lsyl ws_funcOkEq (iand (La1i ws_getFuncs) Lid)) (La1i fg2_okHelp))) fg2_fCases))))))))
 		(define (fg2-der k)
 			(mm1-lazy
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3)
 					(tac-bind (fg2-n k)
 						(lambda (%u62)
 							(tac-return
-								`(ax_mp (iani (iani fg2_cert fg2_capped) (ax_mp ,%u62 (eximi (eximi (iand (Lsyl anr anl) (mEqTrd (Lsyl ws_fstEq anr) (La1i ws_fstPr))))))) (fgl_fEx1 (La1i (ws_seqSet fg2_seqD)) (mpbird (Lsyl fgx_derB anr) anl))))))
-					(lambda (%v63) (fresh %v63)))))
+								`(ax_mp (iani (iani fg2_cert fg2_capped) (ax_mp ,%u62 (eximi (eximi (iand (Lsyl anr anl) (mEqTrd (Lsyl ws_fstEq anr) (La1i ws_fstPr))))))) (fgl_fEx1 (La1i (ws_seqSet fg2_seqD)) (mpbird (Lsyl fgx_derB anr) anl)))))))))
 		(theorem F fg2_derMain ()
 			#"fg_der fg2_fs ws_xL ws_xI32 fgxm_one (ws_jdg ws_xG0 fgxm_addr bytes_empty ws_xI32 fgxm_one)"
 			(mm1-proof (fg2-der 4)))
@@ -154,6 +150,6 @@
 					((one
 							(lambda (proof)
 								(list 'mpbird (list 'bitrd (irt-app 'fgl_fDerCong '(mEqTrd fgx_ltC (La1i (ws_appEq ws_getParams ws_getLocals))) '(mEqTrd fgk_resEq (La1i ws_getResults)) '(mEqTrd fgx_jC (La1i (ws_jdgEq (seq_consCongX ws_getResults) ws_getBody mEqId ws_getResults ws_getPeak)))) '(La1i (fgx_derF ws_getFuncs))) (list 'La1i proof)))))
-					(fresh
+					(refine
 						`(!! ax_gen i
 							(!! ax_gen f (Lsyl (eori ,(one 'fg2_derMain) ,(one 'fg2_derHelp)) fg2_fCases)))))))))

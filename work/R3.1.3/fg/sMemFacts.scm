@@ -29,21 +29,20 @@
 								(iand (iand (mEqTrd ,(fgt-up 1 `(Lsyl anlr ,(fgt-si x si))) ,a) (mpbird (Lsyl fgt_tysCong anr) ,(fgt-up 1 (fgt-tk x)))) ,(fgt-closeQ 1 x `(mEqTrd ,(fgt-up 1 `(Lsyl anr ,(fgt-si x si))) ,u)))))))))
 		(theorem F fg_ctLoad ((F L R D G I Rc A Z P class) (bound k q set))
 			#"fg_ct F L R D G (ws_cons (ws_inst ws_tLoad I) Rc) A Z P -> ws_w32 (ws_snd I) /\ E. k (A = seq_cons mz k /\ ws_tys k /\ E. q (fg_der F L R D (ws_jdg G Rc (seq_cons mz k) Z q) /\ ws_le q P))"
-			(fresh (fgm-inv 18 'fgm_sLoad fgt-one-eq fgt-one-eq)))
+			(with-dummies (aux1 aux2 aux3 aux4) (fgm-inv 18 'fgm_sLoad fgt-one-eq fgt-one-eq)))
 		(theorem F fg_ctStore ((F L R D G I Rc A Z P class) (bound k q set))
 			#"fg_ct F L R D G (ws_cons (ws_inst ws_tStore I) Rc) A Z P -> ws_w32 (ws_snd I) /\ E. k (A = seq_cons mz (seq_cons mz k) /\ ws_tys k /\ E. q (fg_der F L R D (ws_jdg G Rc k Z q) /\ ws_le q P))"
-			(fresh (fgm-inv 19 'fgm_sStore fgt-bin-aeq fgt-kk)))
+			(with-dummies (aux1 aux2 aux3 aux4) (fgm-inv 19 'fgm_sStore fgt-bin-aeq fgt-kk)))
 		(theorem F fgd_goJ ((bound b set) (G wff) (C class) (o set) (Q (wff b)) (hS #"G -> b = C -> Q"))
 			#"G -> fe_go o C -> E. b (yJc o b /\ Q)"
 			'(eximd @ exp @ iand (Lsyl anr anr) (Lmpd (Lsyl anl anr) (Lsyl hS anl))))
 		(theorem F fgd_goEx ((bound o set) (C class)) #"ws_isSet C -> E. o fe_go o C"
-			(fresh '(eex @ Lmpd (La1i fek_jcEx) (eximd fek_goOf))))
+			'(!! eex aux1 @ Lmpd (La1i fek_jcEx) (eximd fek_goOf)))
 		(theorem F fgm_exitNotU ((o set)) #"fe_exit word_V c1 o -> ~ yU o"
-			(fresh '(!! eex r @ Lsyl (Lsyl anl (! yXGood y _ _ #"T.")) anr)))
+			'(!! eex r @ Lsyl (Lsyl anl (! yXGood y _ _ #"T.")) anr))
 		(theorem F fgm_exitEx ((bound o set)) #"E. o fe_exit word_V c1 o"
-			(fresh
-				'(ax_mp (ax_mp (orl mEqId) fek_numEx)
-					(!! eex r @ mpi (!! fek_xEx o) @ !! eximd o @ exp (!! iex r)))))
+			'(ax_mp (ax_mp (orl mEqId) fek_numEx)
+				(!! eex r @ mpi (!! fek_xEx o) @ !! eximd o @ exp (!! iex r))))
 		(theorem F fgm_okMiss
 			((bound o m set) (G (wff m)) (M B D S class) (d set) (hh #"G -> yHas (ir_dom (fe_prog M)) d")
 				(hr #"G -> (yRun (ir_den word_V (fe_prog M)) d o <-> fe_exit word_V c1 o)")
@@ -59,23 +58,22 @@
 							mm1-refine-value)
 						(lambda (%_)
 							(tac-bind
-								(fresh '(iand (sem_orN (sem_orN (Lsyl notnot1 hh) (nexd (sylibr notan2 (syld (bi1d (Lsyl eal hm)) (La1i fgm_exitNotU))))) (Lsyl notnot1 (Lmpd (La1i fgm_exitEx) (eximd (bi2d (Lsyl eal hm)))))) (iald (syld (bi1d (Lsyl eal hm)) (exp (Lsyl orl (Lsyl orr (iand anr (Lsyl iex (Lsyl orr (anwl hS)))))))))))
+								(with-dummies (aux1 aux2) '(iand (sem_orN (sem_orN (Lsyl notnot1 hh) (nexd (sylibr notan2 (syld (bi1d (Lsyl eal hm)) (La1i fgm_exitNotU))))) (Lsyl notnot1 (Lmpd (La1i fgm_exitEx) (eximd (bi2d (Lsyl eal hm)))))) (iald (syld (bi1d (Lsyl eal hm)) (exp (Lsyl orl (Lsyl orr (iand anr (Lsyl iex (Lsyl orr (anwl hS)))))))))))
 								mm1-refine-value))))))
 		(theorem F fgm_in ((M B D E class)) #"fg_hyp M B D -> (paLT E (fe_hz M) <-> ws_in (ws_pages M) E)"
 			`(Lsyl ordLtCongR ,(irt-pj 5 2)))
 		(theorem F fgm_lit ((A class)) #"ws_w32 A -> fe_lit A = A"
 			'(Lsyl ws_ifT (sylc fem_w32 anl anr)))
 		(theorem F fgm_hbQ ((w set) (I J X class)) #"I = J -> (fe_hb w I X <-> fe_hb w J X)"
-			(mm1-proof (tac-bind (ws-cw '(fe_hb w I X) 'I) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (ws-cw '(fe_hb w I X) 'I))))
 		(theorem F fgm_hbAt ((w set) (I J Mem class))
 			#"I = J -> (fe_hb w I (ws_at Mem I) <-> fe_hb w J (ws_at Mem J))"
 			'(bitrd fgm_hbQ (Lsyl fem_hbCongB (sylc ws_atEq (La1i mEqId) Lid))))
 		(theorem F fgm_hrRead ((M Mem E class) (w set))
 			#"fg_hr M Mem w -> pNat E -> paLT E (fe_hz M) -> fe_hb w E (ws_at Mem E)"
-			(fresh
-				'(exp @ exp @ Lmpd (Lsyl ws_natSet anlr) @ !! sem_eexd i @ exp @ mpbid (Lsyl fgm_hbAt anr) @
-					Lmpd (mpbird (Lsyl fer_belowEq anr) (anwl (iand anlr anr))) @ Lsyl (!! eal i) @ Lsyl anr @
-					Lsyl anll anl)))
+			'(exp @ exp @ Lmpd (Lsyl ws_natSet anlr) @ !! sem_eexd i @ exp @ mpbid (Lsyl fgm_hbAt anr) @
+				Lmpd (mpbird (Lsyl fer_belowEq anr) (anwl (iand anlr anr))) @ Lsyl (!! eal i) @ Lsyl anr @
+				Lsyl anll anl))
 		(theorem F fgm_eaLoad ((O I R K V L F U Mem class))
 			#"ws_ea (ws_v0 (ws_run (ws_cons (ws_inst O I) R) K V L F U Mem)) (ws_imm (ws_run (ws_cons (ws_inst O I) R) K V L F U Mem)) = ws_ea (ws_at K mz) I"
 			'(ws_eaEq (ws_atEq ws_getStack mEqId) ws_getImmR))
@@ -94,7 +92,7 @@
 			'(iand (Lsyl anl fem_hbOct) (cv_trD (Lsyl anl fem_hbOct) (Lsyl anr fem_hbOct) (La1i cv_m8K))))
 		(theorem F fgm_hrStore ((M Mem E V class) (w d set))
 			#"fg_hr M Mem w -> fe_st w E (ws_rem V word_mod8) d -> pNat E -> paLT E (fe_hz M) -> pNat V -> fg_hr M (ws_store1 Mem E V) d"
-			(fresh
+			(with-dummies (aux1)
 				(begin (define n 'anllr) (define h 'anlr) (define st 'an3lr)
 					(define b '(Lsyl anl (Lsyl anl (Lsyl fem_rem anr))))
 					(define l '(Lsyl anr (Lsyl anl (Lsyl fem_rem anr))))

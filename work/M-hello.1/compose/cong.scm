@@ -10,7 +10,7 @@
 		(import-unit F M-hello.1/compose/result:F)
 		# Congruence of the R2.1.1 machine and R3.2.1 run predicates in the image argument
 		(theorem F cpC_len ((M N class)) #"M = N -> x_len M = x_len N"
-			(fresh '(Lsyl wrCode_theCong @ mAbsCond @ aneq2d wrW_seqCongM)))
+			'(Lsyl wrCode_theCong @ !! mAbsCond aux1 @ aneq2d wrW_seqCongM))
 		(theorem F cpC_seq ((M N class)) #"M = N -> (x_seq M <-> x_seq N)"
 			'(bitrd wrW_seqCongM @ Lsyl xSqCong cpC_len))
 		(theorem F cpC_byte ((M N A class)) #"M = N -> x_byte M A = x_byte N A"
@@ -38,7 +38,7 @@
 			'(oreqd (aneqd cpC_movPre @ aneq1d @ aneqd (Lsyl Teqeq2 cpC_byte) (Lsyl Teqeq2 cpC_imm))
 				(aneq1d cpC_sysPre)))
 		(theorem F cpC_span ((M N A C B class)) #"M = N -> (x_span M A C B <-> x_span N A C B)"
-			(fresh '(aneq2d @ !! aleqd i @ imeq2d @ aneqd (aneq2d cpC_rx) (Lsyl Teqeq2 cpC_byte))))
+			'(aneq2d @ !! aleqd i @ imeq2d @ aneqd (aneq2d cpC_rx) (Lsyl Teqeq2 cpC_byte)))
 		(theorem F cpC_write ((M N P R K S B Z D class))
 			#"M = N -> (x_writeStep M P R K S B Z D <-> x_writeStep N P R K S B Z D)"
 			'(aneq1d @ aneq1d @ aneqd cpC_decode @ aneq2d cpC_span))
@@ -49,7 +49,7 @@
 			#"M = N -> (x_movStep M P R I J V L K S <-> x_movStep N P R I J V L K S)"
 			'(aneq1d @ aneq1d cpC_decode))
 		(theorem F cpC_fault ((M N P class)) #"M = N -> (x_faultStep M P <-> x_faultStep N P)"
-			(fresh '(noteqd @ oreqd cpC_sysPre @ !! exeqd i cpC_movPre)))
+			'(noteqd @ oreqd cpC_sysPre @ !! exeqd i cpC_movPre))
 		(theorem F cpC_exit ((M N P R B class)) #"M = N -> (x_exitStep M P R B <-> x_exitStep N P R B)"
 			'(aneq1d @ aneq1d cpC_sysPre))
 		(theorem F cpC_half ((M N I class)) #"M = N -> x_elfHalf M I = x_elfHalf N I"
@@ -89,28 +89,25 @@
 		(theorem F cpC_start ((M N P class)) #"M = N -> (x_start M P <-> x_start N P)"
 			'(aneq1d cpC_elf))
 		(theorem F cpC_state ((M N P R class)) #"M = N -> (x_state M P R <-> x_state N P R)"
-			(fresh '(aneq1d @ aneq1d cpC_seq)))
+			(with-dummies (aux1) '(aneq1d @ aneq1d cpC_seq)))
 		(theorem F cpC_step ((M N class)) #"M = N -> lw_step M = lw_step N"
-			(fresh
-				'(!! out_relCong u w @ !! exeqd p @ !! exeqd r @ !! exeqd t @ !! exeqd p2 @ !! exeqd r2 @ !!
-					exeqd t2 @ aneq2d @ oreqd
-					(aneq2d @ !! exeqd i @ !! exeqd j @ !! exeqd v @ !! exeqd l cpC_mov)
-					(!! exeqd b @ !! exeqd z @ !! exeqd d @ !! exeqd e @ aneq1d cpC_emit))))
+			'(!! out_relCong u w @ !! exeqd p @ !! exeqd r @ !! exeqd t @ !! exeqd p2 @ !! exeqd r2 @ !!
+				exeqd t2 @ aneq2d @ oreqd
+				(aneq2d @ !! exeqd i @ !! exeqd j @ !! exeqd v @ !! exeqd l cpC_mov)
+				(!! exeqd b @ !! exeqd z @ !! exeqd d @ !! exeqd e @ aneq1d cpC_emit)))
 		(theorem F cpC_fold ((R S class) (z n v set)) #"R = S -> (foldVal z R n v <-> foldVal z S n v)"
-			(fresh
+			(with-dummies (aux1)
 				'(!! exeqd c @ aneq2d @ !! aleqd i @ imeq1d @ aneq2d @ !! aleqd n2 @ !! aleqd m @ !! aleqd v2
 					@ !! aleqd w @ imeq2d @ imeq2d @ imeq1d @ !! exeqd p @ aneq2d bCEval)))
 		(theorem F cpC_movable ((M N class) (P R set)) #"M = N -> (lw_movable M P R <-> lw_movable N P R)"
-			(fresh '(!! exeqd i @ !! exeqd j @ !! exeqd v @ !! exeqd l @ !! exeqd q2 @ !! exeqd s2 cpC_mov)))
+			'(!! exeqd i @ !! exeqd j @ !! exeqd v @ !! exeqd l @ !! exeqd q2 @ !! exeqd s2 cpC_mov))
 		(theorem F cpC_writable ((M N class) (P R set)) #"M = N -> (lw_writable M P R <-> lw_writable N P R)"
-			(fresh
-				'(!! exeqd b @ aneqd (aneqd cpC_decode @ aneq1d @ aneq2d cpC_span)
-					(!! aleqd z @ !! aleqd d @ imeq2d @ !! exeqd e @ !! exeqd s2 cpC_emit))))
+			'(!! exeqd b @ aneqd (aneqd cpC_decode @ aneq1d @ aneq2d cpC_span)
+				(!! aleqd z @ !! aleqd d @ imeq2d @ !! exeqd e @ !! exeqd s2 cpC_emit)))
 		(theorem F cpC_reach ((M N class) (p r tr n w set))
 			#"M = N -> (lw_reach M p r tr n w <-> lw_reach N p r tr n w)"
-			(fresh '(!! exeqd c @ aneq2d @ Lsyl cpC_fold cpC_step)))
+			'(!! exeqd c @ aneq2d @ Lsyl cpC_fold cpC_step))
 		(theorem F cpC_trun ((M N class) (p r tr bit set))
 			#"M = N -> (lw_trun M p r tr bit <-> lw_trun N p r tr bit)"
-			(fresh
-				'(!! exeqd n @ !! exeqd w @ !! exeqd q @ !! exeqd s @ !! exeqd t @ aneqd (aneq1d cpC_reach)
-					cpC_exit)))))
+			'(!! exeqd n @ !! exeqd w @ !! exeqd q @ !! exeqd s @ !! exeqd t @ aneqd (aneq1d cpC_reach)
+				cpC_exit))))

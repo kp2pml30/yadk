@@ -2,7 +2,6 @@
 (define-library (R3.1.1 fe xprog)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.1 fe sim) F) R3.1.1/fe/sim:))
 	(export F)
 	(begin

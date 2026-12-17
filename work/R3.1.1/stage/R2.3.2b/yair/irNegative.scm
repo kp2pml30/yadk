@@ -98,19 +98,18 @@
 				(hm #"x = ir_block v S B -> x ec. P") (hc #"ng_rc P B S s -> ng_ra P Bf Gf Qf s")
 				(hs #"sv_a Bf Gf Qf d -> ~ sv_pr P d"))
 			#"~ ir_valid P"
-			(fresh
-				'(mt
-					(mpi hS @ Lcom12 @ !! eex q @ Lcom12 @ exp @ mpi hB @ Lcom12 @ !! eex b @ Lcom12 @ exp @
-						mpi emptySet @ Lcom12 @ !! eex z @ Lcom12 @ exp @ mpi emptySet @ Lcom12 @ !! eex n @
-						Lcom12 @ exp @ mpi ir_tstateExists @ Lcom12 @ !! eex s @ Lcom12 @ exp @ Lmpd
-						(Lsyl hc @ Lmpd (La1i ax_6) @ !! eximd w @ exp @ iand
-							(mpbid (Lsyl reachCongR (Lsyl eqcom anr)) (La1i reachRefl))
-							(Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
-								(iand (iand (iand (mpbid (Lsyl sv_tstCong (Lsyl eqcom anr)) (Lsyl anr anl)) (Lsyl anllr anl)) (Lsyl an3lr anl)) (Lsyl an4lr anl))
-								(Lsyl anlr anl))) @ Lcom12 @ !! eex d @ Lcom12 @ exp @ sylc absurd
-						(Lsyl hs (Lsyl anr anr))
-						(Lmpd (Lsyl anl anr) @ Lmpd anlr @ Lmpd anllr @ Lmpd an3lr @ Lmpd
-							(sylc (ng_blkMem hm) an5lr an4lr) @ Lsyl ir_validE an6l)) (notnot1 tru))))
+			'(mt
+				(mpi hS @ Lcom12 @ !! eex q @ Lcom12 @ exp @ mpi hB @ Lcom12 @ !! eex b @ Lcom12 @ exp @
+					mpi emptySet @ Lcom12 @ !! eex z @ Lcom12 @ exp @ mpi emptySet @ Lcom12 @ !! eex n @
+					Lcom12 @ exp @ mpi ir_tstateExists @ Lcom12 @ !! eex s @ Lcom12 @ exp @ Lmpd
+					(Lsyl hc @ Lmpd (La1i ax_6) @ !! eximd w @ exp @ iand
+						(mpbid (Lsyl reachCongR (Lsyl eqcom anr)) (La1i reachRefl))
+						(Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ iand
+							(iand (iand (iand (mpbid (Lsyl sv_tstCong (Lsyl eqcom anr)) (Lsyl anr anl)) (Lsyl anllr anl)) (Lsyl an3lr anl)) (Lsyl an4lr anl))
+							(Lsyl anlr anl))) @ Lcom12 @ !! eex d @ Lcom12 @ exp @ sylc absurd
+					(Lsyl hs (Lsyl anr anr))
+					(Lmpd (Lsyl anl anr) @ Lmpd anlr @ Lmpd anllr @ Lmpd an3lr @ Lmpd
+						(sylc (ng_blkMem hm) an5lr an4lr) @ Lsyl (!! ir_validE aux1) an6l)) (notnot1 tru)))
 		# Forward steps composed in order, so that each step is elaborated after the state it starts from
 		(define (ng-chain l)
 			(let ((%m0 l))

@@ -2,7 +2,6 @@
 (define-library (R2.3.2 yair typing)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2 yair word) F) R2.3.2/yair/word:))
 	(export F)
 	(begin
@@ -44,37 +43,35 @@
 		(def F tySet ((W E T I A P class)) class
 			#"tyStmt (T = tyTable W E /\ I = tyWord W /\ A = tyOpaque E /\ tyValidated P)")
 		(theorem F tyGateMem ((G wff) (T class) (x set)) #"x ec. tyGate G T <-> G /\ x ec. T"
-			(fresh '(clabE @ aneq2d clCong)))
+			'(!! clabE aux1 @ aneq2d clCong))
 		(theorem F tyGateI ((G wff) (T class) (h #"G")) #"tyGate G T = T"
-			(fresh '(ax_gen @ bitr tyGateMem @ ibii anr (iand (La1i h) Lid))))
+			'(!! ax_gen aux1 @ bitr tyGateMem @ ibii anr (iand (La1i h) Lid)))
 		(theorem F tyGetI ((W E T I class) (h #"T = tyTable W E") (i #"I = tyWord W"))
 			#"tyGet W E T I = tyOpaque E"
 			'(tyGateI (iani h i)))
 		(theorem F tyStmtMem ((G wff) (x set)) #"x ec. tyStmt G <-> zEmpty x /\ G"
-			(fresh '(clabE @ aneq1d emptyCong)))
+			'(!! clabE aux1 @ aneq1d emptyCong))
 		(theorem F tyValidI ((G wff) (h #"G")) #"tyValidated (tyStmt G)"
-			(fresh '(ax_gen @ sylibr tyStmtMem @ iand Lid (La1i h))))
+			'(!! ax_gen aux1 @ sylibr tyStmtMem @ iand Lid (La1i h)))
 		(theorem F tyValidE ((G wff)) #"tyValidated (tyStmt G) -> G"
-			(fresh
-				'(!! eex x
-					(Lcom12 @ syl6 (Lsyl anr (bi1i tyStmtMem)) (!! get y @ bi1d @ imeqd emptyCong clCong))
-					(!! emptySet x))))
+			'(!! eex x
+				(Lcom12 @ syl6 (Lsyl anr (bi1i tyStmtMem)) (!! get y @ bi1d @ imeqd emptyCong clCong))
+				(!! emptySet x)))
 		(theorem F tyNodeMem ((bound t x set) (A B class) (p set))
 			#"p ec. tyNode A B <-> zEmpty p \/ E. t E. x (zOp t x p /\ (zEmpty t /\ x ec. A \/ yT1 t /\ x ec. B))"
-			(fresh '(clabE @ bitrd (oreq1d emptyCong) (oreq2d @ !! exeqd t @ !! exeqd x @ aneq1d opCongP))))
+			'(!! clabE aux1 @ bitrd (oreq1d emptyCong) (oreq2d @ !! exeqd t @ !! exeqd x @ aneq1d opCongP)))
 		(theorem F tyAt ((A B class) (x set) (h #"A = B")) #"x ec. A <-> x ec. B"
-			(fresh '(!! get y (bi1d @ bieqd clCong clCong) h)))
+			'(!! get y (bi1d @ bieqd clCong clCong) h))
 		(theorem F tyProduced ((T A B class) (h #"T = tyNode A B")) #"tyValidated T"
-			(fresh '(ax_gen @ sylibr (tyAt h) @ sylibr tyNodeMem orl)))
+			'(!! ax_gen aux3 @ sylibr (tyAt h) @ sylibr (!! tyNodeMem aux1 aux2) orl))
 		(theorem F tyNodes ((A B C D class) (ha #"A = C") (hb #"B = D")) #"tyNode A B = tyNode C D"
-			(fresh
-				'(ax_gen @ bitr tyNodeMem @ bitr4
-					(oreq2i @ !! exeqi t @ !! exeqi x @ aneq2i @ bitr (oreq1i @ aneq2i (tyAt ha))
-						(oreq2i @ aneq2i (tyAt hb))) tyNodeMem)))
+			'(!! ax_gen aux1 @ bitr tyNodeMem @ bitr4
+				(oreq2i @ !! exeqi t @ !! exeqi x @ aneq2i @ bitr (oreq1i @ aneq2i (tyAt ha))
+					(oreq2i @ aneq2i (tyAt hb))) tyNodeMem))
 		(theorem F tySym ((A B class) (h #"A = B")) #"B = A"
-			(fresh '(ax_gen @ bicom (tyAt h))))
+			'(!! ax_gen aux1 @ bicom (tyAt h)))
 		(theorem F tyTrans ((A B C class) (h #"A = B") (k #"B = C")) #"A = C"
-			(fresh '(ax_gen @ bitr (tyAt h) (tyAt k))))
+			'(!! ax_gen aux1 @ bitr (tyAt h) (tyAt k)))
 		(theorem F tyJumpI ((Target Args S class) (h #"Target = tyCode S") (k #"Args = S"))
 			#"tyValidated (tyIndirect Target Args)"
 			'(tyValidI @ tyTrans h (tyNodes eqcid (tyNodes eqcid (tySym k)))))))

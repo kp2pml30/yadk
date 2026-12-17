@@ -2,7 +2,6 @@
 (define-library (R3.1.3 p3)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.3 fg top) F) R3.1.3/fg/top:)
 		(prefix (only (R3.1.3 fg bnd) F) R3.1.3/fg/bnd:)
 		(prefix (only (R3.1.3 fg xre) F) R3.1.3/fg/xre:)

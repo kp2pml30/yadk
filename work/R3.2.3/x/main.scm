@@ -17,11 +17,11 @@
 			'(ax_mp (ax_mp xc_image7 bkM_okCong) (ax_mp (ax_mp (iani xc_src7 xc_wr7) wr_iteT) Teqtr)))
 		(define (xc-e2e comp world fin)
 			(mm1-lazy
-				(fresh
+				(refine
 					(list 'exp
 						(list 'exp
 							(list 'Lmpd (list 'La1i world)
-								(list 'Lcom12 (list '!! 'eex 'c0 (list '!! 'eex 'w (list 'Lcom12 (list 'exp (list 'Lmpd (list 'Lmpd '(Lsyl anr anl) (list 'Lmpd '(Lsyl anr (Lsyl anl anl)) (list 'Lmpd '(Lsyl anl (Lsyl anl anl)) (list 'Lsyl (list 'bk_refines comp) '(Lsyl anl (Lsyl anl anr)))))) (list 'Lmpd '(Lsyl anr anr) (list 'Lsyl fin '(Lsyl anr (Lsyl anl anr))))))))))))))))
+								(list 'Lcom12 (list '!! 'eex 'c0 (list '!! 'eex 'w (list 'Lcom12 (list 'exp (list 'Lmpd (list 'Lmpd '(Lsyl anr anl) (list 'Lmpd '(Lsyl anr (Lsyl anl anl)) (list 'Lmpd '(Lsyl anl (Lsyl anl anl)) (list 'Lsyl (list '!! 'bk_refines 'aux1 'aux2 comp) '(Lsyl anl (Lsyl anl anr)))))) (list 'Lmpd '(Lsyl anr anr) (list 'Lsyl fin '(Lsyl anr (Lsyl anl anr))))))))))))))))
 		# Every run of the budget-8 image exits 0 as WASM `f(1)` returns under budget 8, of the budget-7 image exits 1 as it traps
 		(theorem F pub xc_e2e8 ((p r tr bit set) (bound k set))
 			#"a64_start xc_elf8 p -> x_state xc_elf8 p r -> a64_run xc_elf8 p r tr bit -> zEmpty tr /\ (bit = mz /\ E. k fe_wRet ws_xMod ws_n8 ws_xArgs k)"

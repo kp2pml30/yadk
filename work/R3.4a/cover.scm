@@ -19,15 +19,14 @@
 					(exp @ Lmpd anr @ Lmpd (Lsyl anr anl) @ Lsyl ordTrans (Lsyl anll anl)))
 				(exp @ mpbird (noteqd (Lsyl word_ltCongL (opsSym anr))) (Lsyl ordIrrefl anll))))
 		(theorem F r34c_seenCong ((B X Y class)) #"X = Y -> (r34_seen B X <-> r34_seen B Y)"
-			(mm1-proof (tac-bind (ws-cw '(r34_seen B X) 'X) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) (ws-cw '(r34_seen B X) 'X))))
 		(theorem F r34c_sqAt ((B class) (x set)) #"x ec. r34c_sq B <-> r34_seen B x"
-			(fresh '(clabE @ Lsyl r34c_seenCong (bi2i mSetEq))))
+			'(!! clabE aux1 @ Lsyl r34c_seenCong (bi2i mSetEq)))
 		(theorem F r34c_elSq ((B C class)) #"ws_isSet C -> r34_seen B C -> C e. r34c_sq B"
-			(fresh
-				'(exp @ Lmpd anl @ !! opsElim x @ exp @ Lsyl (!! iex x) @ iand anr
-					(mpbird (La1i r34c_sqAt) (mpbird (Lsyl r34c_seenCong anr) (Lsyl anr anl))))))
+			'(exp @ Lmpd anl @ !! opsElim x @ exp @ Lsyl (!! iex x) @ iand anr
+				(mpbird (La1i r34c_sqAt) (mpbird (Lsyl r34c_seenCong anr) (Lsyl anr anl)))))
 		(theorem F r34c_elSqE ((B C class)) #"C e. r34c_sq B -> r34_seen B C"
-			(fresh '(!! eex x @ mpbid (Lsyl r34c_seenCong anl) (Lsyl (bi1i r34c_sqAt) anr))))
+			'(!! eex x @ mpbid (Lsyl r34c_seenCong anl) (Lsyl (bi1i r34c_sqAt) anr)))
 		(theorem F r34c_sqSub ((B B2 class) (bound c x set))
 			#"A. c (r34_seen B c -> r34_seen B2 c) -> A. x (x ec. r34c_sq B -> x ec. r34c_sq B2)"
 			'(!! iald x @ exp @ mpbird (La1i r34c_sqAt)
@@ -44,20 +43,17 @@
 			'r34c_cqNat)
 		(theorem F pub r34_cntLe ((M D T B class))
 			#"r34_fam M D T -> pNat (r34_cmax M D T) /\ ~ paLT (r34_cmax M D T) (r34_cnt M D T B)"
-			(fresh
-				'(La1i @ iani r34c_cqNat @ ax_mp (ax_mp (!! ax_gen x (La1i seq_univAt)) r34c_cqLe)
-					(ax_mp r34c_cqNat r34c_leNlt))))
+			'(La1i @ iani r34c_cqNat @ ax_mp (ax_mp (!! ax_gen x (La1i seq_univAt)) r34c_cqLe)
+				(ax_mp r34c_cqNat r34c_leNlt)))
 		(theorem F pub r34_cntMono ((M D T B B2 class) (bound c set))
 			#"r34_fam M D T -> A. c (r34_seen B c -> r34_seen B2 c) -> ~ paLT (r34_cnt M D T B2) (r34_cnt M D T B)"
-			(fresh '(La1i @ Lsyl (ax_mp r34c_cqNat r34c_leNlt) @ Lsyl r34c_cqLe r34c_sqSub)))
+			'(La1i @ Lsyl (ax_mp r34c_cqNat r34c_leNlt) @ Lsyl (!! r34c_cqLe aux1) r34c_sqSub))
 		(theorem F pub r34_cntInc ((M D T B B2 C class) (bound c set))
 			#"ws_valid M -> fg_deep M D -> r34_fam M D T -> A. c (r34_seen B c -> r34_seen B2 c) -> C e. fe_sub M -> r34_seen B2 C -> ~ r34_seen B C -> paLT (r34_cnt M D T B) (r34_cnt M D T B2)"
-			(fresh
-				'(exp @ exp @ exp @ exp @ exp @ exp @ Lmpd (mtd anr (La1i r34c_elSqE)) @ Lmpd
-					(sylc r34c_elSq (Lsyl fgt_tySet anllr) anlr) @ Lmpd
-					(Lmpd anllr @ Lmpd an4lr @ Lsyl r34c_subPos an6l) @ Lsyl r34c_cqLt (Lsyl r34c_sqSub an3lr))))
+			'(exp @ exp @ exp @ exp @ exp @ exp @ Lmpd (mtd anr (La1i r34c_elSqE)) @ Lmpd
+				(sylc r34c_elSq (Lsyl fgt_tySet anllr) anlr) @ Lmpd
+				(Lmpd anllr @ Lmpd an4lr @ Lsyl r34c_subPos an6l) @ Lsyl (!! r34c_cqLt aux1) (Lsyl r34c_sqSub an3lr)))
 		(theorem F pub r34_sep ((M D class))
 			#"ws_valid M -> fg_deep M D -> ~ fe_aEntry e. fe_sub M /\ ~ fe_aZf e. fe_sub M /\ ~ fe_aCp e. fe_sub M /\ ~ fe_aRet e. fe_sub M"
-			(fresh
-				'(exp @ Lmpd (sylc r34c_famEx anl anr) @ !! opsElim t @ exp @ Lsyl r34c_helperOut
-					(iand anll anr))))))
+			'(exp @ Lmpd (sylc r34c_famEx anl anr) @ !! opsElim t @ exp @ Lsyl r34c_helperOut
+				(iand anll anr)))))

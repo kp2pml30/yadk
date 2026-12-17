@@ -2,7 +2,6 @@
 (define-library (R3.4a deepP)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.4a main) F) R3.4a/main:)
 		(prefix (only (R3.4a deep) F) R3.4a/deep:))
 	(export F)

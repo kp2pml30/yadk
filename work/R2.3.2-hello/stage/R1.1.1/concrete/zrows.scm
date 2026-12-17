@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello stage R1.1.1 concrete zrows)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello stage R1.1.1 concrete rows) F) R2.3.2-hello/stage/R1.1.1/concrete/rows:))
 	(export F)
 	(begin
@@ -12,14 +11,13 @@
 			#"word_graph k t (word_tagged c1 A k t \/ word_tagged c8 B k t \/ word_tagged c64 C k t)")
 		(theorem F word_nestedAt ((A B C U N class) (u n k t set))
 			#"(u = U /\ n = N /\ k = wKey U N) -> (yRun (word_nested A B C) k t <-> word_select U (yRun A n t) (yRun B n t) (yRun C n t))"
-			(fresh
-				'(bitrd (La1i (!! word_runEval i j @ oreqd (oreqd word_tagCong word_tagCong) word_tagCong)) @
-					bitrd (oreqd (oreqd word_tagAt word_tagAt) word_tagAt)
-					(word_selectCong anll biidd biidd biidd))))
+			'(bitrd (La1i (!! word_runEval i j @ oreqd (oreqd word_tagCong word_tagCong) word_tagCong)) @
+				bitrd (oreqd (oreqd word_tagAt word_tagAt) word_tagAt)
+				(word_selectCong anll biidd biidd biidd)))
 		(def F word_zPayload ((M N class) (dummy a b set)) class #"word_graph a b (word_zextAt M N a b)")
 		(theorem F word_zPayloadAt ((M N class) (a b set))
 			#"yRun (word_zPayload M N) a b <-> word_zextAt M N a b"
-			(fresh '(!! word_runEval i j @ word_zextAtCong anl anr)))
+			'(!! word_runEval i j @ word_zextAtCong anl anr))
 		(def F word_zRow1 () class
 			#"word_row (word_zPayload word_mod1 word_mod1) (word_zPayload word_mod1 word_mod8) (word_zPayload word_mod1 word_mod64)")
 		(def F word_zRow8 () class

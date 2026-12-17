@@ -67,7 +67,7 @@
 		(theorem F fgxm_n9 () #"ws_nth fgxm_rows fgxm_nine fgxm_r9"
 			(mm1-proof (fgxm-nth 'fgxm_rows 9)))
 		(theorem F fgxm_tys2 () #"ws_tys fgxm_pairI"
-			(fresh '(ws_seqEx (ws_consSeq ws_tyI32 ws_xSeqI))))
+			'(!! ws_seqEx aux1 (ws_consSeq ws_tyI32 ws_xSeqI)))
 		(theorem F fgxm_lastW () #"ws_w32 fgxm_last"
 			'(ian (pSuccNat ws_fillNat) (ordTrans (pSuccNat ws_fillNat) fgxm_staleLast ws_pageLt32)))
 		(theorem F fgxm_w32C ((A B class)) #"A = B -> (ws_w32 A <-> ws_w32 B)"

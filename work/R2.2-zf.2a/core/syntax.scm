@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.2a core syntax)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.1b core cong) F) R2.2-zf.1b/core/cong:))
 	(export F)
 	(begin

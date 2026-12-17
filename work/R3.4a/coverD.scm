@@ -2,7 +2,6 @@
 (define-library (R3.4a coverD)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.4a defs) F) R3.4a/defs:)
 		(prefix (only (R3.1.2 fg ty) F) R3.1.2/fg/ty:)
 		(prefix (only (R3.2.3 bk sNode) F) R3.2.3/bk/sNode:)

@@ -2,7 +2,6 @@
 (define-library (M-hello.1 compose main)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (M-hello.1 compose cong) F) M-hello.1/compose/cong:))
 	(export F)
 	(begin

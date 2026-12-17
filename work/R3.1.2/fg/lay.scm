@@ -2,7 +2,6 @@
 (define-library (R3.1.2 fg lay)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.2 fg layB) F) R3.1.2/fg/layB:)
 		(prefix (only (R3.1.2 fg layS) F) R3.1.2/fg/layS:))
 	(export F)

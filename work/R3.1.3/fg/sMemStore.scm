@@ -19,8 +19,7 @@
 		(import-unit F R3.1.3/fe/memRun:F)
 		# A one-byte write is bounded by the old graph plus the single new pair, even on a non-sequence memory
 		(theorem F fgms_old ((m i b t set)) #"zOp i b t -> bytes_at m i b -> t es. m"
-			(fresh
-				'(!! sem_eexd s @ exp @ sylc memberFlip (sylc opUnique anl anrl) (Lsyl (bi1i mMember) anrr))))
+			'(!! sem_eexd s @ exp @ sylc memberFlip (sylc opUnique anl anrl) (Lsyl (bi1i mMember) anrr)))
 		(theorem F fgms_new ((E X class) (i b t j set))
 			#"pNat E -> zOp i b t -> pAdd E j = i -> bytes_at (bytes_one X) j b -> t = ir_pair E X"
 			'(exp @ exp @ exp @ mEqTrd (Lsyl (bi1i ir_pairOp) anllr) @ sylc ir_pairEq
@@ -29,34 +28,33 @@
 				(Lsyl anr (Lsyl (bi1i bytes_oneAt) anr))))
 		(theorem F fgms_bound ((E X class) (m set) (bound t set))
 			#"pNat E -> t ec. seq_write m E (bytes_one X) (ms mz) -> (t = ir_pair E X \/ t es. m)"
-			(fresh
+			(with-dummies (aux1)
 				'(exp @ Lmpd (Lsyl bytes_cleanRel anr) @ !! sem_eexd i @ !! sem_eexd b @ exp @ Lmpd
 					(Lsyl (bi1i seq_writeAt) @ Lsyl bsEdge (iand anr anlr)) @ eord
 					(!! sem_eexd j @ exp @ Lsyl orl @ Lmpd anrr @ Lmpd (Lsyl anlr anr) @ sylc fgms_new an3l
 						anlr) (exp @ Lsyl orr @ sylc fgms_old anlr anrr))))
 		(theorem F fgms_writeSet ((E X class) (m set))
 			#"pNat E -> ws_isSet X -> ws_isSet (seq_write m E (bytes_one X) (ms mz))"
-			(fresh
-				'(exp @ !! ir_use p (sylc ir_pairIsSet (Lsyl ws_natSet anl) anr) @ !! ir_use u
-					(La1i (! hullExists m p u)) @ Lsyl bsSep @ !! iald t @ exp @ Lmpd
-					(sylc fgms_bound an4l anr) @ eord
-					(exp @ sylc memberFlip (Lsyl (bi1i mSetEq) (sylc Teqtr4 anr an3lr)) (Lsyl anr anllr))
-					(exp @ sylc inclAt (Lsyl anl anllr) anr))))
+			'(exp @ !! ir_use p (sylc ir_pairIsSet (Lsyl ws_natSet anl) anr) @ !! ir_use u
+				(La1i (! hullExists m p u)) @ Lsyl (!! bsSep aux1) @ !! iald t @ exp @ Lmpd
+				(sylc fgms_bound an4l anr) @ eord
+				(exp @ sylc memberFlip (Lsyl (bi1i mSetEq) (sylc Teqtr4 anr an3lr)) (Lsyl anr anllr))
+				(exp @ sylc inclAt (Lsyl anl anllr) anr)))
 		(theorem F fgms_storeSet ((E V class) (m set)) #"pNat E -> pNat V -> ws_isSet (ws_store1 m E V)"
 			'(exp @ sylc fgms_writeSet anl (Lsyl ws_natSet (Lsyl anl (Lsyl anl (Lsyl fem_rem anr))))))
 		(theorem F fgms_agr ((w e set) (Lo Hi Clo Chi class)) #"fem_tsame w e -> fg_agr w e Lo Hi Clo Chi"
-			(fresh '(!! iald h @ !! iald i @ !! iald x @ a1d @ bicomd fem_tsCell)))
+			'(!! iald h @ !! iald i @ !! iald x @ a1d @ bicomd fem_tsCell))
 		(theorem F fgms_world ((P B class) (w e set))
 			#"fem_tsame w e -> fe_world word_V P B w -> fe_world word_V P B e"
 			'(bi2d @ aneqd fem_tsFull fem_tsBud))
 		(theorem F fgms_hrMem ((M A B class) (w set)) #"A = B -> (fg_hr M A w <-> fg_hr M B w)"
-			(mm1-proof (tac-bind (ws-cw '(fg_hr M A w) 'A) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (ws-cw '(fg_hr M A w) 'A))))
 		(theorem F fgms_runMem ((R K V L F U A B class))
 			#"A = B -> ws_run R K V L F U A = ws_run R K V L F U B"
-			(mm1-proof (tac-bind (ws-cc '(ws_run R K V L F U A) 'A) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (ws-cc '(ws_run R K V L F U A) 'A)))
 		(theorem F fgms_sokEx ((Z X E class) (w set) (bound e set))
 			#"fe_heap Z w -> pNat E -> paLT E Z -> ws_w64 Z -> pNat X -> paLT X word_mod8 -> E. e fe_st w E X e"
-			(fresh
+			(with-dummies (aux1 aux2)
 				`(exp @ exp @ exp @ exp @ exp @ Lsyl anr
 					,(fem-app '(! fem_sokI mz Z X E w) '(an5l an4lr an3lr anllr anlr anr)))))
 		(theorem F fgms_ea ((O I R K V L F U Mem A class))
@@ -93,7 +91,7 @@
 						(lambda (%_)
 							(tac-bind
 								(tac-bind (tac-bind (mm1-formula #"G -> E. o E. e (fe_st w E X e /\ fe_go o F)") (lambda (%v4) (mm1-have 'he %v4 '(Lsyl excom (Lmpd hx (eximd (exp (Lmpd (Lsyl fgd_goEx (anwl hf)) (eximd (exp (iand anlr anr))))))))))) mm1-refine-value)
-								(lambda (%_) (tac-bind (fresh '(iand (sem_orN (sem_orN (Lsyl notnot1 hh) (nexd (sylibr notan2 (syld (bi1d hr2) (La1i (eex (Lsyl fek_goNotU anr))))))) (Lsyl notnot1 (Lmpd he (eximd (bi2d hr2))))) (iald (syld (bi1d hr2) (sem_eexd (exp (Lsyl (Lsyl orl orl) (Lmpd anrr (fgd_goJ (syl6 (Lsyl orr (Lsyl orl (Lsyl orl orl))) (Lmpd anrl (anwl hs)))))))))))) mm1-refine-value))))))))
+								(lambda (%_) (tac-bind (with-dummies (aux1 aux2) '(iand (sem_orN (sem_orN (Lsyl notnot1 hh) (nexd (sylibr notan2 (syld (bi1d hr2) (La1i (eex (Lsyl fek_goNotU anr))))))) (Lsyl notnot1 (Lmpd he (eximd (bi2d hr2))))) (iald (syld (bi1d hr2) (sem_eexd (exp (Lsyl (Lsyl orl orl) (Lmpd anrr (fgd_goJ (syl6 (Lsyl orr (Lsyl orl (Lsyl orl orl))) (Lmpd anrl (anwl hs)))))))))))) mm1-refine-value))))))))
 		(theorem F fgms_close
 			((bound ls fs u fp cp e fn cb g z bt q set) (G (wff ls fs u fp cp e fn cb g z bt q))
 				(M B D S d R A K V P class) (SP Mem (class ls fs u fp cp e fn cb g z bt q))
@@ -109,12 +107,11 @@
 				(hd #"G -> d = fe_cfg R SP fp cp u e") (hsp #"G -> SP = pAdd bt (ws_len K)")
 				(hrg #"G -> fe_regs SP fp cp u") (hs #"G -> ws_isSet Mem"))
 			#"G -> fg_rel M B D S d"
-			(fresh
-				'(Lmpd hs @ !! sem_eexd m @ exp @ fgb_close2 (anwl nfs) (anwl hfc) (anwl hlo) (anwl hlc)
-					(anwl hsg) (anwl nbt) (iand (anwl hw) (mpbird (Lsyl fgms_hrMem anr) (anwl hm)))
-					(anwl hder) (anwl hq) (anwl hnP) (anwl hp) (anwl hR)
-					(mEqTrd (anwl hS) (Lsyl fgms_runMem (Lsyl Teqcom anr))) (anwl hV) (anwl hd) (anwl hsp)
-					(anwl hrg))))
+			'(Lmpd hs @ !! sem_eexd m @ exp @ fgb_close2 (anwl nfs) (anwl hfc) (anwl hlo) (anwl hlc)
+				(anwl hsg) (anwl nbt) (iand (anwl hw) (mpbird (Lsyl fgms_hrMem anr) (anwl hm)))
+				(anwl hder) (anwl hq) (anwl hnP) (anwl hp) (anwl hR)
+				(mEqTrd (anwl hS) (Lsyl fgms_runMem (Lsyl Teqcom anr))) (anwl hV) (anwl hd) (anwl hsp)
+				(anwl hrg)))
 		(define (fgms-len s) `(Lsyl fgl_stkLenNat (Lsyl anl (Lsyl fg_segLen ,s))))
 		(define (fgms-inc nb nk len)
 			`(mEqTrd (Lsyl fgd_succ1 (sylc pAddNat ,nb ,nk))

@@ -28,5 +28,5 @@ Repo `/home/kp2pml30/work/personal/ya/yadk`, task dir `.local/work/R3.2.3` (belo
 6. **Final message.** Exports proved (0 axioms left in your files, compile time / peak memory), anything false or
    suspicious, files to integrate. Do not write report `.md` files beyond `NOTES.md`.
 
-Style: R3.2.2 (`.local/work/R3.2.2/a64`, `bk`, `sum`) is the model to copy from; its tactics (`fresh`, `!!`, Lisp
+Style: R3.2.2 (`.local/work/R3.2.2/a64`, `bk`, `sum`) is the model to copy from; its tactics (`with-dummies`, `!!`, Lisp
 `do` blocks) work here. Comments: one line, `--|` before a definition or exported theorem only when useful.

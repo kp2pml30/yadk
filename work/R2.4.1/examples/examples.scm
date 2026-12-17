@@ -2,7 +2,6 @@
 (define-library (R2.4.1 examples examples)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.4.1 sys write) F) R2.4.1/sys/write:)
 		(prefix (only (R2.4.1 sysmem examples) F) R2.4.1/sysmem/examples:)
 		(prefix (only (R1.2.1 literals sample) F) R1.2.1/literals/sample:)
@@ -19,18 +18,17 @@
 		(theorem F hdrRunsD
 			((G wff) (s h z n set) (two #"G -> n = u2") (rq #"G -> sys_request s h z n lit_hdr"))
 			#"G -> sys_hdrRuns s h z n"
-			(fresh
-				'(iand
+			'(iand
+				(iand
 					(iand
-						(iand
-							(iand (iand (iand rq (La1i hdrLt01)) (Lsyl hdrPositiveShort two))
-								(sylc (!! sys_returning e) rq (sylc sys_fullExact (Lsyl sys_requestSeq rq) (Lsyl hdrFits two))))
-							(sylc (!! sys_returning e) rq
-								(Lmpd (Lsyl hdrPositiveShort two) (Lmpd (La1i (gd1 pZeroNat)) (sylc sys_short (Lsyl sys_requestSeq rq) (Lsyl hdrFits two))))))
+						(iand (iand (iand rq (La1i hdrLt01)) (Lsyl hdrPositiveShort two))
+							(sylc (!! sys_returning e) rq (sylc sys_fullExact (Lsyl sys_requestSeq rq) (Lsyl hdrFits two))))
 						(sylc (!! sys_returning e) rq
-							(sylc sys_zeroExact (Lsyl sys_requestSeq rq) (Lsyl hdrFits two))))
+							(Lmpd (Lsyl hdrPositiveShort two) (Lmpd (La1i (gd1 pZeroNat)) (sylc sys_short (Lsyl sys_requestSeq rq) (Lsyl hdrFits two))))))
 					(sylc (!! sys_returning e) rq
-						(sylc sys_errorEintr (Lsyl sys_requestSeq rq) (Lsyl hdrFits two))))))
+						(sylc sys_zeroExact (Lsyl sys_requestSeq rq) (Lsyl hdrFits two))))
+				(sylc (!! sys_returning e) rq
+					(sylc sys_errorEintr (Lsyl sys_requestSeq rq) (Lsyl hdrFits two)))))
 		(theorem F hdrWorld ((h z n set) (bound s set))
 			#"z = mz -> (finiteNat n /\ n = u2) -> E. s (z = mz /\ n = u2 /\ sys_hdrRuns s h z n)"
 			'(exp @ Lmpd

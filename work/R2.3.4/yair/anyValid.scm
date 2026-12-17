@@ -12,7 +12,7 @@
 		(import-unit F R2.3.4/yair/sumValid:F)
 		(import-unit F R2.3.4/yair/anyProg:F)
 		(theorem F av_opqCode ((S class) (h #"ir_isSet S")) #"ir_opq (ir_tCode S)"
-			(fresh '(orl @ orl @ eximi (Lsyl (ir_pairEq mEqId) ir_eqcom) h)))
+			(with-dummies (aux1 aux2 aux3) '(orl @ orl @ eximi (Lsyl (ir_pairEq mEqId) ir_eqcom) h)))
 		(theorem F av_main ((th a0 a1 a2 set))
 			#"sv_gc (any_prog th a0 a1 a2) (any_mainBody th a1 a2) any_sigMain"
 			(mm1-proof

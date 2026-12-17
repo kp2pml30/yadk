@@ -95,6 +95,22 @@ To discover a certificate, omit `:cert`. Search normalizes the left side, then t
 
 Each certificate entry names the side, the one-based argument path (`()` is the root), and the exact oriented rule name. In the example both rewrites are at the first argument of `~`. Replay applies just those steps and checks that the resulting sides are equal, without searching or requiring the current rule priorities. A failed replay reports a stale certificate. The tactic builds an ordinary proof; `mm0-c` is unchanged. See [the simplify tests](ya-elab/tests/simplify/) for more examples.
 
+### Naming dummies
+
+A refine term may need bound variables that the statement does not have. Name them in the source
+
+- An argument of a lemma written in the term: give it there. `(!! LEMMA x ...)` takes the bound arguments first, `(! LEMMA x ...)` all term arguments, `_` for one to be found. A name that is no variable is a new dummy
+- A dummy that no argument stands for, as when unification unfolds a definition, or a term that a procedure makes: `(with-dummies (aux1 aux2) TERM)`, from `(core mm1)`. It refines `TERM`, then every metavariable that the proof so far leaves, those of earlier refines and open `have`s too, becomes a dummy with one of these names, in the order they were made, which is the order in which the error for a wrong list shows them. The list is data as in a quasiquote, so a procedure can take the names as a parameter: `(with-dummies ,names TERM)`. For a term that a tactic gives: `(mm1-proof (mm1-with-dummies (aux1 aux2) TACTIC))`
+
+```scheme
+(theorem F unfolded ((a wff) (h #"impz a") (k #"allp")) #"a"
+	(with-dummies (aux1) '(ax_mp h k)))
+```
+
+`with-dummies` is a tactic, so it does not work in the steps of a `(proof ...)`: write `(!! ...)` or `(! ...)` there
+
+It is an error when the number of names is not the number of metavariables left, when a sort has no dummies, or when a name is a variable already. The message says which arguments are left: one that could have a real value is a forgotten argument, not a dummy. Write `(with-dummies () TERM)` to see them. A dummy that the source never mentions can still show up as `auxN`, also under `(with-dummies () TERM)`: when a goal and the statement that proves it are equal only after unfolding a definition with a dummy of its own, and no argument mentions that dummy, the elaborator names it. The definition fixes it, so no argument was forgotten
+
 ### Specification
 
 Render the specification to HTML, 1 page per document:

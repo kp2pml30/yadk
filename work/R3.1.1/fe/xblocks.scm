@@ -69,7 +69,7 @@
 							(tac-return '(ws_natSet tu100000000)))
 						(#true (let* ((e2 %m21)) (tac-bind (ws-unfold e2) (lambda (%v30) (fex-is %v30)))))
 						(else (mm1-error "match: no arm matches" %m21))))))
-		(define (fex-iset e) (mm1-lazy (tac-bind (fex-is e) (lambda (%v32) (fresh %v32)))))
+		(define (fex-iset e) (mm1-lazy (fex-is e)))
 		# Code values, signatures and bodies of `fe_xProg` are sets
 		(theorem F pub fe_xsInvoke () #"ws_isSet fe_cInvoke"
 			(mm1-proof (fex-iset 'fe_cInvoke)))
@@ -137,12 +137,11 @@
 			(mm1-proof (fex-iset 'fe_tHRet)))
 		# A class pair of R2.2-zf.1b holds the empty set, a Kuratowski pair with a set component does not
 		(theorem F fex_prNeIr ((A B C D class)) #"ir_isSet C -> ~ ws_pr A B = ir_pair C D"
-			(fresh
-				'(!! eex c @ mpi emptySet @ Lcom12 @ !! eex e @ exp @ mtd (Lsyl (!! eal c) anl) @ exp @ Lmpd
-					(Lsyl (bi1i (!! ir_pairMemC c)) @ mpbid (Lsyl bCEval anr)
-						(Lsyl (bi2i ws_prAt) (Lsyl orl anll))) @ eord
-					(exp @ mpbird (Lsyl (!! eal c) anr) (Lsyl anlr anl))
-					(exp @ mpbird (Lsyl (!! eal c) anr) (Lsyl orl (Lsyl anlr anl))))))
+			'(!! eex c @ mpi emptySet @ Lcom12 @ !! eex e @ exp @ mtd (Lsyl (!! eal c) anl) @ exp @ Lmpd
+				(Lsyl (bi1i (!! ir_pairMemC c)) @ mpbid (Lsyl bCEval anr)
+					(Lsyl (bi2i (!! ws_prAt aux1 aux2)) (Lsyl orl anll))) @ eord
+				(exp @ mpbird (Lsyl (!! eal c) anr) (Lsyl anlr anl))
+				(exp @ mpbird (Lsyl (!! eal c) anr) (Lsyl orl (Lsyl anlr anl)))))
 		(theorem F fex_eqCongS ((a b set) (A class)) #"a =s b -> (a = A <-> b = A)"
 			'(ibid (exp @ sylc ir_eqtr (Lsyl ir_eqcom @ Lsyl (bi2i mSetEq) anl) anr)
 				(exp @ sylc ir_eqtr (Lsyl (bi2i mSetEq) anl) anr)))
@@ -228,7 +227,7 @@
 		(define (fex-into i eq) (list 'Lsyl (list 'bi2i fex-mem) (list 'Lsyl (fex-inj i 14) eq)))
 		(define (fex-blk i)
 			(mm1-lazy
-				(fresh
+				(with-dummies (aux1 aux2)
 					(list '!! 'ax_gen 'q
 						(list '!! 'ax_gen 'b
 							(list 'ibii
@@ -236,7 +235,7 @@
 								(list 'Lmpd (list 'La1i (list 'ir_pairIsSet (fex-cs i) '(ir_pairIsSet ir_setIsSet ir_setIsSet))) (list '!! 'eximd 'x (list 'exp (list 'iand 'anr (fex-into i '(mEqTrd anr (Lsyl (sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq anl anr)) anl)))))))))))))
 		(define (fex-has i)
 			(mm1-lazy
-				(fresh
+				(with-dummies (aux1)
 					(list 'ax_mp (fex-bs i)
 						(list '!! 'eximi 'b
 							(list 'Lmpd

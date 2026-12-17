@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.1b tests numbers)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.1b core pair) F) R2.2-zf.1b/core/pair:))
 	(export F)
 	(begin

@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source trace)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2 yair progress) F) R2.3.2/yair/progress:)
 		(prefix (only (R2.3.2-hello stage R2.4.1 sys write) F) R2.3.2-hello/stage/R2.4.1/sys/write:))
 	(export F)
@@ -33,24 +32,22 @@
 			'(!! eex e @ !! eex x @ !! eex t hs))
 		(theorem F pub src_writeExists ((s h a n set) (B R D class) (bound tr x t set) (K (wff x t)))
 			#"sys_request s h a n B -> sys_response B n R D -> x = R -> K -> E. tr src_write s h a n tr B R D x t K"
-			(fresh
-				'(exp @ exp @ exp @ !! opsUse e (sylc sys_returning an3l anllr) @ mpi
-					(!! orderedPairExists tr) @ !! eximd tr @ exp @ Lsyl
-					(imp @ imp @ imp @ !! src_writeIntro e x t) @ iand
-					(iand (iand anlr (anwl @ anwl anlr)) anr) (anwl anlr))))
+			'(exp @ exp @ exp @ !! opsUse e (sylc sys_returning an3l anllr) @ mpi
+				(!! orderedPairExists tr) @ !! eximd tr @ exp @ Lsyl
+				(imp @ imp @ imp @ !! src_writeIntro e x t) @ iand
+				(iand (iand anlr (anwl @ anwl anlr)) anr) (anwl anlr)))
 		(theorem F src_ignoreCons ((s h a n tr set) (B R D class) (bound e x t set) (K (wff t)))
 			#"sys_write1 s h a n s B R D e -> zOp e t tr -> K -> E. x x = R -> src_write s h a n tr B R D x t K"
 			'(exp @ exp @ syl6 (!! iex e) @ !! eximd x @ exp @ Lsyl (!! iex t) @ iand
 				(iand (iand an3l anr) anllr) anlr))
 		(theorem F pub src_ignoreProgress ((s h a n set) (B R D class) (bound tr x t set) (K (wff t)))
 			#"sys_request s h a n B -> sys_response B n R D -> K -> E. tr src_write s h a n tr B R D x t K"
-			(fresh
-				'(exp @ exp @ !! opsUse e (sylc sys_returning anll anlr) @ mpi (!! orderedPairExists tr) @ !!
-					eximd tr @ exp @ Lsyl (imp @ imp @ imp @ !! src_ignoreCons e x t) @ iand
-					(iand (iand anlr anr) anllr)
-					(Lsyl (!! eximi x anr) @ Lsyl sys_resultNat (anwl @ anwl anlr)))))
+			'(exp @ exp @ !! opsUse e (sylc sys_returning anll anlr) @ mpi (!! orderedPairExists tr) @ !!
+				eximd tr @ exp @ Lsyl (imp @ imp @ imp @ !! src_ignoreCons e x t) @ iand
+				(iand (iand anlr anr) anllr)
+				(Lsyl (!! eximi x anr) @ Lsyl sys_resultNat (anwl @ anwl anlr))))
 		(theorem F pub src_writeSafe
 			((s h a n tr o set) (B R D Pc Ct C class) (bound x t set) (K (wff x t))
 				(hk #"x = R -> K -> yGood Pc C Ct o"))
 			#"src_write s h a n tr B R D x t K -> yGood Pc C Ct o"
-			(fresh '(!! src_writeElim e x t @ sylc hk anllr anr)))))
+			'(!! src_writeElim e x t @ sylc hk anllr anr))))

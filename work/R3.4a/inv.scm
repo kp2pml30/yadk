@@ -68,26 +68,24 @@
 		# A state built from its components
 		(theorem F r34t_invSt ((M B W I class))
 			#"ir_isSet B -> ir_isSet W -> ir_isSet I -> r34t_okD M B W I -> r34t_J M B W I -> r34t_inv M (r34_st B W I)"
-			(fresh
-				(begin (define EB '(sylc r34_stB an4l an3lr))
-					(define EB2 '(Lmpd anllr (sylc r34_stB an4l an3lr)))
-					(define EW2 '(Lmpd anllr (sylc r34_stW an4l an3lr)))
-					(define EI2 '(Lmpd anllr (sylc r34_stI an4l an3lr)))
-					`(exp
+			(begin (define EB '(sylc r34_stB an4l an3lr))
+				(define EB2 '(Lmpd anllr (sylc r34_stB an4l an3lr)))
+				(define EW2 '(Lmpd anllr (sylc r34_stW an4l an3lr)))
+				(define EI2 '(Lmpd anllr (sylc r34_stI an4l an3lr)))
+				`(exp
+					(exp
 						(exp
-							(exp
-								(exp (iand (sylc ir_pairEq (Lsyl ir_eqcom ,EB2) (sylc ir_pairEq (Lsyl ir_eqcom ,EW2) (Lsyl ir_eqcom ,EI2))) (iand (mpbird (bitrd (Lsyl r34t_okDB ,EB2) (bitrd (Lsyl r34t_okDW ,EW2) (Lsyl r34t_okDI ,EI2))) anlr) (mpbird (bitrd (Lsyl r34t_JB ,EB2) (bitrd (Lsyl r34t_JW ,EW2) (Lsyl r34t_JI ,EI2))) anr))))))))))
+							(exp (iand (sylc ir_pairEq (Lsyl ir_eqcom ,EB2) (sylc ir_pairEq (Lsyl ir_eqcom ,EW2) (Lsyl ir_eqcom ,EI2))) (iand (mpbird (bitrd (Lsyl r34t_okDB ,EB2) (bitrd (Lsyl r34t_okDW ,EW2) (Lsyl r34t_okDI ,EI2))) anlr) (mpbird (bitrd (Lsyl r34t_JB ,EB2) (bitrd (Lsyl r34t_JW ,EW2) (Lsyl r34t_JI ,EI2))) anr)))))))))
 		# Lists: a nonempty worklist is its top before its rest; pushes
 		(theorem F r34t_lenNat ((S class)) #"pNat (ws_len S)"
-			(fresh
-				'(ax_mp tru @ casesd (La1i @ !! eex n @ mpbird (Lsyl bNatCong ws_lenOf) seq_nat)
-					(La1i @ mpbird
-						(Lsyl bNatCong @ Lsyl (bi2i df_cleq) @ !! iald x @ ibid
-							(exp @ sylc absurd anl (Lsyl (!! eximi n anl) (Lsyl (bi1i ws_lenAt) anr)))
-							(exp @ Lsyl (absurd mNoBits) anr)) (La1i pZeroNat)))))
+			'(ax_mp tru @ casesd (La1i @ !! eex n @ mpbird (Lsyl bNatCong ws_lenOf) seq_nat)
+				(La1i @ mpbird
+					(Lsyl bNatCong @ Lsyl (bi2i df_cleq) @ !! iald x @ ibid
+						(exp @ sylc absurd anl (Lsyl (!! eximi n anl) (Lsyl (bi1i ws_lenAt) anr)))
+						(exp @ Lsyl (absurd mNoBits) anr)) (La1i pZeroNat))))
 		(theorem F r34t_wDecomp ((W class))
 			#"ir_isSet W -> bk_list W (bk_len W) -> ~ W = cz -> W = ir_pair (bk_fst W) (bk_snd W) /\ bk_list (bk_snd W) (bk_len (bk_snd W))"
-			(fresh
+			(with-dummies (aux1)
 				(begin (define LW '(Lsyl anlr anl)) (define (C1 x) `(Lsyl ,x anl))
 					(define (C2 x) `(Lsyl ,x (Lsyl anl anl)))
 					(define Z
@@ -153,52 +151,49 @@
 		(def F r34t_inSub ((M W class) (dummy j x set)) wff #"A. j A. x (bk_nth W j x -> x ec. fe_sub M)")
 		(theorem F r34t_subTail ((M W X R class))
 			#"ir_isSet X -> ir_isSet R -> W = ir_pair X R -> r34t_inSub M W -> r34t_inSub M R"
-			(fresh
-				(begin (define (C x) `(Lsyl ,x (Lsyl anl anl)))
-					(define NTHW
-						`(mpbird (Lsyl bkS_LnthCongL ,(C 'anlr))
-							(mpbird (Lsyl bkS_LnthCongJ anr)
-								(Lmpd anlr (sylc r34t_nthCons ,(C 'an3l) ,(C 'anllr))))))
-					`(exp
+			(begin (define (C x) `(Lsyl ,x (Lsyl anl anl)))
+				(define NTHW
+					`(mpbird (Lsyl bkS_LnthCongL ,(C 'anlr))
+						(mpbird (Lsyl bkS_LnthCongJ anr)
+							(Lmpd anlr (sylc r34t_nthCons ,(C 'an3l) ,(C 'anllr))))))
+				`(exp
+					(exp
 						(exp
-							(exp
-								(!! iald j2 (!! iald x2 (exp (!! ir_use m (La1i (r34t_msS ir_setIsSet)) (Lmpd ,NTHW (Lsyl (!! eal x2) (Lsyl (!! get j (bi1d (!! aleqd x2 (imeq1d (Lsyl bkS_LnthCongJ (Lsyl (bi2i mSetEq) Lid)))))) ,(C 'anr))))))))))))))
+							(!! iald j2 (!! iald x2 (exp (!! ir_use m (La1i (r34t_msS ir_setIsSet)) (Lmpd ,NTHW (Lsyl (!! eal x2) (Lsyl (!! get j (bi1d (!! aleqd x2 (imeq1d (Lsyl bkS_LnthCongJ (Lsyl (bi2i mSetEq) Lid)))))) ,(C 'anr)))))))))))))
 		# Seen or waiting codes through a step
 		(theorem F r34t_swHead ((B X R class)) #"ir_isSet X -> ir_isSet R -> r34t_sw B (ir_pair X R) X"
-			(fresh
-				'(exp @ !! opsUseZero e @ Lsyl orr @ Lsyl (!! iex e) @ mpbird
-					(Lsyl bkS_LnthCongJ (Lsyl mZeroBridge anr))
-					(sylc r34t_nthHead (Lsyl anl anl) (Lsyl anr anl)))))
+			'(exp @ !! opsUseZero e @ Lsyl orr @ Lsyl (!! iex e) @ mpbird
+				(Lsyl bkS_LnthCongJ (Lsyl mZeroBridge anr))
+				(sylc r34t_nthHead (Lsyl anl anl) (Lsyl anr anl))))
 		(theorem F r34t_swCons ((B X R D class))
 			#"ir_isSet X -> ir_isSet R -> r34t_sw B R D -> r34t_sw B (ir_pair X R) D"
-			(fresh
+			(with-dummies (aux1)
 				'(exp @ exp @ Lmpd anr @ eord (La1i orl) @ !! opsElim j @ exp @ !! ir_use m
 					(La1i (r34t_msS ir_setIsSet)) @ Lsyl orr @ Lsyl (!! iex m) @ mpbird
 					(Lsyl bkS_LnthCongJ anr)
 					(Lmpd anlr (sylc r34t_nthCons (Lsyl anll (Lsyl anl anl)) (Lsyl anlr (Lsyl anl anl)))))))
 		(theorem F r34t_swPush ((bound k set) (B C R D class))
 			#"ir_isSet R -> E. k bk_nth R k D -> r34t_sw B (r34_push C R) D"
-			(fresh
-				(begin (define ISR 'anll) (define N4 `(Lmpd anlr (sylc r34t_nthCons (La1i r34t_s4S) ,ISR)))
-					(define N3 `(Lmpd ,N4 (sylc r34t_nthCons (La1i r34t_s3S) ,(r34t-p4 ISR))))
-					(define N2 `(Lmpd ,N3 (sylc r34t_nthCons (La1i r34t_s2S) ,(r34t-p3 ISR))))
-					(define N1 `(Lmpd ,N2 (sylc r34t_nthCons (La1i r34t_s1S) ,(r34t-p2 ISR))))
-					`(Lcom12
-						(!! eex k
-							(Lcom12
-								(exp (!! ir_use j (La1i (r34t_msS (r34t_msS (r34t_msS (r34t_msS ir_setIsSet))))) (Lsyl orr (Lsyl (!! iex j) (mpbird (Lsyl bkS_LnthCongJ anr) ,N1)))))))))))
+			(begin (define ISR 'anll) (define N4 `(Lmpd anlr (sylc r34t_nthCons (La1i r34t_s4S) ,ISR)))
+				(define N3 `(Lmpd ,N4 (sylc r34t_nthCons (La1i r34t_s3S) ,(r34t-p4 ISR))))
+				(define N2 `(Lmpd ,N3 (sylc r34t_nthCons (La1i r34t_s2S) ,(r34t-p3 ISR))))
+				(define N1 `(Lmpd ,N2 (sylc r34t_nthCons (La1i r34t_s1S) ,(r34t-p2 ISR))))
+				`(Lcom12
+					(!! eex k
+						(Lcom12
+							(exp (!! ir_use j (La1i (r34t_msS (r34t_msS (r34t_msS (r34t_msS ir_setIsSet))))) (Lsyl orr (Lsyl (!! iex j) (mpbird (Lsyl bkS_LnthCongJ anr) ,N1))))))))))
 		(theorem F r34t_swP ((B W D class)) #"r34t_sw B cz D -> r34t_sw B W D"
-			(fresh '(eori orl (!! eex j (absurd r34t_nthCz)))))
+			(with-dummies (aux1) '(eori orl (!! eex j (absurd r34t_nthCz)))))
 		(theorem F r34t_swD ((B X R D class))
 			#"ir_isSet X -> ir_isSet R -> r34_seen B X -> r34t_sw B (ir_pair X R) D -> r34t_sw B R D"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(exp @ exp @ exp @ Lmpd anr @ eord (La1i orl) @ !! opsElim j @ exp @ Lmpd
 					(Lmpd anr (sylc r34t_nthPair an4l an3lr)) @ eord
 					(exp @ Lsyl orl @ mpbird (Lsyl r34t_seenCongC anrr) (Lsyl anllr anl))
 					(syl6 orr (La1i (!! eximi k anrr))))))
 		(theorem F r34t_swA ((M B X R D class))
 			#"ir_isSet X -> ir_isSet R -> ir_isSet B -> r34t_sw B (ir_pair X R) D -> r34t_sw (ir_pair (r34_blk M X) B) (r34_push X R) D"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(exp @ exp @ exp @ Lmpd anr @ eord
 					(exp @ Lsyl orl @ Lmpd anr
 						(sylc r34_seenMono (Lsyl r34t_blkS (Lsyl an3l anl)) (Lsyl anlr anl)))
@@ -208,38 +203,36 @@
 						(exp @ sylc r34t_swPush (Lsyl an3lr anl) (Lsyl (!! eximi k anrr) anr))))))
 		(theorem F r34t_swSucc ((B R class) (c d set))
 			#"ir_isSet R -> fe_succ c d -> r34t_sw B (r34_push c R) d"
-			(fresh
-				(begin
-					(define (E i idx)
-						`(exp
-							(!! ir_use j (La1i ,idx)
-								(Lsyl orr (Lsyl (!! iex j) (mpbird (Lsyl bkS_LnthCongJ anr) (mpbird (Lsyl bkS_LnthCongX (Lsyl anr anl)) ,(r34t-hd i '(Lsyl anl (Lsyl anl anl))))))))))
+			(begin
+				(define (E i idx)
 					`(exp
-						(Lmpd (Lsyl (bi1i r34_succIff) anr)
-							(eord
-								(eord (eord ,(E 0 'fev_mzS) ,(E 1 '(r34t_msS fev_mzS))) ,(E 2 '(r34t_msS (r34t_msS fev_mzS))))
-								,(E 3 '(r34t_msS (r34t_msS (r34t_msS fev_mzS))))))))))
+						(!! ir_use j (La1i ,idx)
+							(Lsyl orr (Lsyl (!! iex j) (mpbird (Lsyl bkS_LnthCongJ anr) (mpbird (Lsyl bkS_LnthCongX (Lsyl anr anl)) ,(r34t-hd i '(Lsyl anl (Lsyl anl anl))))))))))
+				`(exp
+					(Lmpd (Lsyl (bi1i r34_succIff) anr)
+						(eord
+							(eord (eord ,(E 0 'fev_mzS) ,(E 1 '(r34t_msS fev_mzS))) ,(E 2 '(r34t_msS (r34t_msS fev_mzS))))
+							,(E 3 '(r34t_msS (r34t_msS (r34t_msS fev_mzS)))))))))
 		(theorem F r34t_pushCases ((C R J D class) (bound k set))
 			#"ir_isSet R -> bk_nth (r34_push C R) J D -> (((D = r34_s1 C \/ D = r34_s2 C) \/ D = r34_s3 C) \/ D = r34_s4 C) \/ E. k bk_nth R k D"
-			(fresh
-				(begin (define I0 'anl) (define I1 '(Lsyl anl anl)) (define I2 '(Lsyl anl (Lsyl anl anl)))
-					(define I3 '(Lsyl anl (Lsyl anl (Lsyl anl anl)))) (define (Z o) `(exp (Lsyl ,o anrr)))
-					(define S4 '(syl6 orr (La1i (!! eximi k anrr))))
-					(define S3
-						`(!! opsElim k3
-							(exp
-								(Lmpd (sylc (r34t_nthPair r34t_s4S) ,I3 (Lsyl anrr anr)) (eord ,(Z '(Lsyl orl orr)) ,S4)))))
-					(define S2
-						`(!! opsElim k2
-							(exp
-								(Lmpd (sylc (r34t_nthPair r34t_s3S) ,(r34t-p4 I2) (Lsyl anrr anr)) (eord ,(Z '(Lsyl orl (Lsyl orl orr))) ,S3)))))
-					(define S1
-						`(!! opsElim k1
-							(exp
-								(Lmpd (sylc (r34t_nthPair r34t_s2S) ,(r34t-p3 I1) (Lsyl anrr anr)) (eord ,(Z '(Lsyl orl (Lsyl orl (Lsyl orl orr)))) ,S2)))))
-					`(exp
-						(Lmpd (sylc (r34t_nthPair r34t_s1S) ,(r34t-p2 I0) anr)
-							(eord ,(Z '(Lsyl orl (Lsyl orl (Lsyl orl orl)))) ,S1))))))
+			(begin (define I0 'anl) (define I1 '(Lsyl anl anl)) (define I2 '(Lsyl anl (Lsyl anl anl)))
+				(define I3 '(Lsyl anl (Lsyl anl (Lsyl anl anl)))) (define (Z o) `(exp (Lsyl ,o anrr)))
+				(define S4 '(syl6 orr (La1i (!! eximi k anrr))))
+				(define S3
+					`(!! opsElim k3
+						(exp
+							(Lmpd (sylc (r34t_nthPair r34t_s4S) ,I3 (Lsyl anrr anr)) (eord ,(Z '(Lsyl orl orr)) ,S4)))))
+				(define S2
+					`(!! opsElim k2
+						(exp
+							(Lmpd (sylc (r34t_nthPair r34t_s3S) ,(r34t-p4 I2) (Lsyl anrr anr)) (eord ,(Z '(Lsyl orl (Lsyl orl orr))) ,S3)))))
+				(define S1
+					`(!! opsElim k1
+						(exp
+							(Lmpd (sylc (r34t_nthPair r34t_s2S) ,(r34t-p3 I1) (Lsyl anrr anr)) (eord ,(Z '(Lsyl orl (Lsyl orl (Lsyl orl orr)))) ,S2)))))
+				`(exp
+					(Lmpd (sylc (r34t_nthPair r34t_s1S) ,(r34t-p2 I0) anr)
+						(eord ,(Z '(Lsyl orl (Lsyl orl (Lsyl orl orl)))) ,S1)))))
 		(theorem F r34t_swPW ((B W W2 D class)) #"W = cz -> r34t_sw B W D -> r34t_sw B W2 D"
 			'(exp @ Lsyl r34t_swP (mpbid (Lsyl r34t_swCongW anl) anr)))
 		(theorem F r34t_nltSucc ((I N class)) #"pNat I -> pNat N -> paLT I N -> ~ paLT N (ms I)"
@@ -250,13 +243,12 @@
 					(mpbid (Lsyl ordLtCongR anr) (Lsyl anlr anl)))))
 		(theorem F r34t_inSubP ((M I class))
 			#"pNat I -> r34t_inSub M (ir_pair (fe_set (ws_body (fe_fn M I))) cz)"
-			(fresh
-				'(!! iald j @ !! iald x @ exp @ Lmpd
-					(Lmpd anr (sylc r34t_nthPair (La1i fev_setS) (La1i ir_czIsSet))) @ eord
-					(exp @ !! ir_use i (Lsyl ws_natSet (Lsyl anl anl)) @ Lsyl fev_subRoot @ Lsyl
-						(fev_rootCall ir_setIsSet) @ mEqTrd (Lsyl anrr anl)
-						(Lsyl fev_bodyEq (Lsyl ir_eqcom anr)))
-					(La1i (!! eex k (Lsyl (absurd r34t_nthCz) anrr))))))
+			'(!! iald j @ !! iald x @ exp @ Lmpd
+				(Lmpd anr (sylc r34t_nthPair (La1i fev_setS) (La1i ir_czIsSet))) @ eord
+				(exp @ !! ir_use i (Lsyl ws_natSet (Lsyl anl anl)) @ Lsyl fev_subRoot @ Lsyl
+					(fev_rootCall ir_setIsSet) @ mEqTrd (Lsyl anrr anl)
+					(Lsyl fev_bodyEq (Lsyl ir_eqcom anr)))
+				(La1i (!! eex k (Lsyl (absurd r34t_nthCz) anrr)))))
 		(define (r34t-L n x) (if (= n 0) x (list 'Lsyl (r34t-L (- n 1) x) 'anl)))
 		(define (r34t-S a x) (list 'Lsyl a x))
 		# Parts of `r34t_okD` and `r34t_J` proofs
@@ -301,7 +293,7 @@
 					(lambda (%v8) (tac-return (list '!! 'iald 'c %v8))))))
 		(theorem F r34t_caseP ((M B W I class))
 			#"r34t_okD M B W I -> r34t_J M B W I -> W = cz -> paLT I (ws_len (ws_funcs M)) -> r34t_okD M B (ir_pair (fe_set (ws_body (fe_fn M I))) cz) (ms I) /\ r34t_J M B (ir_pair (fe_set (ws_body (fe_fn M I))) cz) (ms I)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18)
 				(begin (define O 'an3l) (define J 'anllr) (define WCZ 'anlr) (define PI (r34t-oPI O))
 					(define (tr n x) (list 'Lmpd x (list 'Lsyl 'r34t_swPW (r34t-L n WCZ))))
 					(define OK
@@ -320,7 +312,7 @@
 							(r34t-succs J tr))) (list 'exp (list 'exp (list 'exp (list 'iand OK JJ)))))))
 		(theorem F r34t_caseD ((M B W I class))
 			#"r34t_okD M B W I -> r34t_J M B W I -> ~ W = cz -> r34_seen B (bk_fst W) -> r34t_okD M B (bk_snd W) I /\ r34t_J M B (bk_snd W) I"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36 aux37 aux38)
 				(begin (define O 'an3l) (define J 'anllr) (define NE 'anlr) (define SEEN 'anr)
 					(define DEC (list 'Lmpd NE (list 'sylc 'r34t_wDecomp (r34t-oW O) (r34t-oLW O))))
 					(define WEQ (list 'Lsyl 'anl DEC))
@@ -350,55 +342,52 @@
 			'(Lcom12 @ !! eex k @ Lcom12 @ Lsyl (!! eal x) (!! eal k)))
 		(theorem F r34t_inSubHd ((M R class) (y set))
 			#"ir_isSet R -> r34t_inSub M (ir_pair y R) -> y ec. fe_sub M"
-			(fresh
-				'(exp @ !! opsUseZero e @ Lmpd
-					(mpbird (Lsyl bkS_LnthCongJ (Lsyl mZeroBridge anr))
-						(Lsyl (r34t_nthHead ir_setIsSet) (Lsyl anl anl))) @ Lsyl
-					(!! get y0 (bi1d (imeqd (Lsyl bkS_LnthCongX (Lsyl (bi2i mSetEq) Lid)) ws_elCong))) @ Lsyl
-					(!! eal e) (Lsyl anr anl))))
+			'(exp @ !! opsUseZero e @ Lmpd
+				(mpbird (Lsyl bkS_LnthCongJ (Lsyl mZeroBridge anr))
+					(Lsyl (r34t_nthHead ir_setIsSet) (Lsyl anl anl))) @ Lsyl
+				(!! get y0 (bi1d (imeqd (Lsyl bkS_LnthCongX (Lsyl (bi2i mSetEq) Lid)) ws_elCong))) @ Lsyl
+				(!! eal e) (Lsyl anr anl)))
 		(theorem F r34t_hasHCons ((X B class))
 			#"ir_isSet X -> ir_isSet B -> r34t_hasH B -> r34t_hasH (ir_pair X B)"
-			(fresh
-				(begin (define (C x) `(Lsyl ,x (Lsyl anl (Lsyl anl anr))))
-					(define (A h)
-						`(Lmpd ,h
-							(!! opsElim j
-								(exp (!! ir_use m (La1i (r34t_msS ir_setIsSet)) (!! put j2 (exp (mpbird (Lsyl bkS_LnthCongJ (mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anr anr))) (Lmpd (Lsyl anlr anr) (sylc r34t_nthCons ,(C 'anll) ,(C 'anlr)))))))))))
-					`(exp (exp (iand (iand ,(A '(Lsyl anll anr)) ,(A '(Lsyl anlr anr))) ,(A '(Lsyl anr anr))))))))
+			(begin (define (C x) `(Lsyl ,x (Lsyl anl (Lsyl anl anr))))
+				(define (A h)
+					`(Lmpd ,h
+						(!! opsElim j
+							(exp (!! ir_use m (La1i (r34t_msS ir_setIsSet)) (!! put j2 (exp (mpbird (Lsyl bkS_LnthCongJ (mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anr anr))) (Lmpd (Lsyl anlr anr) (sylc r34t_nthCons ,(C 'anll) ,(C 'anlr)))))))))))
+				`(exp (exp (iand (iand ,(A '(Lsyl anll anr)) ,(A '(Lsyl anlr anr))) ,(A '(Lsyl anr anr)))))))
 		(theorem F r34t_distCons ((M B class) (cc set))
 			#"ir_isSet B -> ~ r34_seen B cc -> r34t_dist B -> r34t_dist (ir_pair (r34_blk M cc) B)"
-			(fresh
-				(begin (define ISBLK '(La1i (r34t_blkS ir_setIsSet))) (define ISB '(Lsyl anll (Lsyl anl anl)))
-					(define NS '(Lsyl anlr (Lsyl anl anl))) (define D '(Lsyl anr (Lsyl anl anl)))
-					(define P1 `(Lmpd anlr (sylc r34t_nthPair ,ISBLK ,ISB)))
-					(define P2 `(Lmpd anr (sylc r34t_nthPair ,ISBLK ,ISB)))
-					(define CEQ '(La1i (r34t_codeEq ir_setIsSet (ir_pairIsSet r34t_S0S r34t_tmplS))))
-					(define ZZ '(exp (sylc ir_eqtr4 (Lsyl anrl anl) anrl)))
-					(define ZS
-						`(!! opsElim k2
-							(exp
-								(sylc absurd ,(r34t-L 2 NS) (mpbid (Lsyl r34t_seenCongC (Lmpd (Lsyl anrr anl) ,CEQ)) (Lsyl (!! iex k2) (Lsyl (!! iex s2) (Lsyl (!! iex t2) (Lsyl anrr anr)))))))))
-					(define SZ
-						`(exp
-							(sylc absurd ,(r34t-L 2 NS)
-								(mpbid (Lsyl r34t_seenCongC (Lmpd anrr ,CEQ)) (Lsyl (!! iex k1) (Lsyl (!! iex s) (Lsyl (!! iex t) (Lsyl anrr (Lsyl anr anl)))))))))
-					(define OLD
-						`(Lmpd (Lsyl anrr anr)
-							(Lmpd (Lsyl anrr (Lsyl anr anl))
-								(Lsyl (!! eal t2) (Lsyl (!! eal s2) (Lsyl (!! eal t) (Lsyl (!! eal s) (Lsyl (!! eal c2) (Lsyl (!! eal k2) (Lsyl (!! eal k1) ,(r34t-L 2 D)))))))))))
-					(define SS
-						`(!! opsElim k2
-							(exp
-								(mEqTrd (Lsyl anrl (Lsyl anr anl)) (mEqTrd (Lsyl Tsuceq ,OLD) (Lsyl ir_eqcom (Lsyl anrl anr)))))))
-					`(exp
+			(begin (define ISBLK '(La1i (r34t_blkS ir_setIsSet))) (define ISB '(Lsyl anll (Lsyl anl anl)))
+				(define NS '(Lsyl anlr (Lsyl anl anl))) (define D '(Lsyl anr (Lsyl anl anl)))
+				(define P1 `(Lmpd anlr (sylc r34t_nthPair ,ISBLK ,ISB)))
+				(define P2 `(Lmpd anr (sylc r34t_nthPair ,ISBLK ,ISB)))
+				(define CEQ '(La1i (r34t_codeEq ir_setIsSet (ir_pairIsSet r34t_S0S r34t_tmplS))))
+				(define ZZ '(exp (sylc ir_eqtr4 (Lsyl anrl anl) anrl)))
+				(define ZS
+					`(!! opsElim k2
 						(exp
-							(!! iald i
-								(!! iald k (!! iald c2 (!! iald s (!! iald t (!! iald s2 (!! iald t2 (exp (exp (Lmpd ,P1 (eord (exp (Lmpd (Lsyl ,P2 anl) (eord ,ZZ ,ZS))) (!! opsElim k1 (exp (Lmpd (Lsyl ,P2 anl) (eord ,SZ ,SS))))))))))))))))))))
+							(sylc absurd ,(r34t-L 2 NS) (mpbid (Lsyl r34t_seenCongC (Lmpd (Lsyl anrr anl) ,CEQ)) (Lsyl (!! iex k2) (Lsyl (!! iex s2) (Lsyl (!! iex t2) (Lsyl anrr anr)))))))))
+				(define SZ
+					`(exp
+						(sylc absurd ,(r34t-L 2 NS)
+							(mpbid (Lsyl r34t_seenCongC (Lmpd anrr ,CEQ)) (Lsyl (!! iex k1) (Lsyl (!! iex s) (Lsyl (!! iex t) (Lsyl anrr (Lsyl anr anl)))))))))
+				(define OLD
+					`(Lmpd (Lsyl anrr anr)
+						(Lmpd (Lsyl anrr (Lsyl anr anl))
+							(Lsyl (!! eal t2) (Lsyl (!! eal s2) (Lsyl (!! eal t) (Lsyl (!! eal s) (Lsyl (!! eal c2) (Lsyl (!! eal k2) (Lsyl (!! eal k1) ,(r34t-L 2 D)))))))))))
+				(define SS
+					`(!! opsElim k2
+						(exp
+							(mEqTrd (Lsyl anrl (Lsyl anr anl)) (mEqTrd (Lsyl Tsuceq ,OLD) (Lsyl ir_eqcom (Lsyl anrl anr)))))))
+				`(exp
+					(exp
+						(!! iald i
+							(!! iald k (!! iald c2 (!! iald s (!! iald t (!! iald s2 (!! iald t2 (exp (exp (Lmpd ,P1 (eord (exp (Lmpd (Lsyl ,P2 anl) (eord ,ZZ ,ZS))) (!! opsElim k1 (exp (Lmpd (Lsyl ,P2 anl) (eord ,SZ ,SS)))))))))))))))))))
 		(theorem F r34t_succCong ((d set) (Xc Yc class)) #"Xc = Yc -> (fe_succ Xc d <-> fe_succ Yc d)"
 			(mm1-proof (r34t-cong bkSc-tab 'fe_succ 0)))
 		(theorem F r34t_caseA1 ((M B class) (cc set) (R I class))
 			#"ir_isSet R -> bk_list R (bk_len R) -> r34t_okD M B (ir_pair cc R) I -> r34t_J M B (ir_pair cc R) I -> ~ r34_seen B cc -> r34t_okD M (ir_pair (r34_blk M cc) B) (r34_push cc R) I /\ r34t_J M (ir_pair (r34_blk M cc) B) (r34_push cc R) I"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30)
 				(begin (define ISR 'an4l) (define LR 'an3lr) (define O 'anllr) (define J 'anlr)
 					(define NS 'anr) (define ISB (r34t-oB O)) (define ISBLK '(La1i (r34t_blkS ir_setIsSet)))
 					(define C0IN (list 'sylc 'r34t_inSubHd ISR (r34t-oIN O)))
@@ -457,7 +446,7 @@
 					(list 'exp (list 'exp (list 'exp (list 'exp (list 'iand OK JJ))))))))
 		(theorem F r34t_caseA ((M B W I class))
 			#"r34t_okD M B W I -> r34t_J M B W I -> ~ W = cz -> ~ r34_seen B (bk_fst W) -> r34t_okD M (ir_pair (r34_blk M (bk_fst W)) B) (r34_push (bk_fst W) (bk_snd W)) I /\ r34t_J M (ir_pair (r34_blk M (bk_fst W)) B) (r34_push (bk_fst W) (bk_snd W)) I"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
 				(begin (define O 'an3l) (define J 'anllr) (define NE 'anlr) (define NS 'anr)
 					(define DEC (list 'Lmpd NE (list 'sylc 'r34t_wDecomp (r34t-oW O) (r34t-oLW O))))
 					(define WC
@@ -479,7 +468,7 @@
 								(list '!! 'ir_use 'c '(La1i r34t_fstS) (list 'iand (list 'mpbid (list 'bitrd (list 'Lsyl 'r34t_okDB BEQ) (list 'Lsyl 'r34t_okDW PEQ)) (list 'Lsyl 'anl RES)) (list 'mpbid (list 'bitrd (list 'Lsyl 'r34t_JB BEQ) (list 'Lsyl 'r34t_JW PEQ)) (list 'Lsyl 'anr RES))))))))))
 		# One step keeps the invariant
 		(theorem F r34t_invNext ((M U class)) #"r34t_inv M U -> r34t_inv M (r34_next M U)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
 				(begin (define O (r34t-L 2 '(Lsyl anl anr))) (define J (r34t-L 2 '(Lsyl anr anr)))
 					(define C1 '(Lsyl anr anl)) (define C2 'anr) (define ISB (r34t-oB O))
 					(define ISI (list 'Lsyl 'ws_natSet (r34t-oPI O)))
@@ -504,7 +493,7 @@
 					(list 'casesd (list 'exp (list 'casesd (list 'exp P) (list 'exp S)))
 						(list 'exp (list 'casesd (list 'exp D) (list 'exp A)))))))
 		(theorem F r34t_invOk ((M U class)) #"r34t_inv M U -> r34_ok M U"
-			(fresh '(iand (iand anl (Lsyl anl (Lsyl anl anr))) (Lsyl anr (Lsyl anl anr)))))
+			(with-dummies (aux1 aux2 aux3 aux4) '(iand (iand anl (Lsyl anl (Lsyl anl anr))) (Lsyl anr (Lsyl anl anr)))))
 		# The start state
 		(theorem F r34t_hzS () #"ir_isSet r34t_hz"
 			(mm1-proof (fev-by '(ir_pairIsSet _ _))))
@@ -518,21 +507,20 @@
 			'(ir_pairIsSet fev_mzS (ir_pairIsSet fev_cRetS ir_czIsSet)))
 		(theorem F r34t_b0X ((J X class))
 			#"bk_nth (ir_pair r34t_hz (ir_pair r34t_hc (ir_pair r34t_hr cz))) J X -> ((J = mz /\ X = r34t_hz) \/ (J = ms mz /\ X = r34t_hc)) \/ (J = ms (ms mz) /\ X = r34t_hr)"
-			(fresh
-				'(Lmpd (Lmpd Lid (sylc r34t_nthPair (La1i r34t_hzS) (La1i r34t_hb1S))) @ eord
-					(La1i @ Lsyl orl @ Lsyl orl Lid)
-					(!! opsElim k1 @ exp @ Lmpd
-						(Lmpd (Lsyl anrr anr)
-							(sylc r34t_nthPair (La1i r34t_hcS) (La1i (ir_pairIsSet r34t_hrS ir_czIsSet)))) @
+			'(Lmpd (Lmpd Lid (sylc r34t_nthPair (La1i r34t_hzS) (La1i r34t_hb1S))) @ eord
+				(La1i @ Lsyl orl @ Lsyl orl Lid)
+				(!! opsElim k1 @ exp @ Lmpd
+					(Lmpd (Lsyl anrr anr)
+						(sylc r34t_nthPair (La1i r34t_hcS) (La1i (ir_pairIsSet r34t_hrS ir_czIsSet)))) @
+					eord
+					(exp @ Lsyl orl @ Lsyl orr @ iand
+						(mEqTrd (Lsyl anrl (Lsyl anr anl)) (Lsyl Tsuceq anrl)) anrr)
+					(!! opsElim k2 @ exp @ Lmpd
+						(Lmpd (Lsyl anrr anr) (sylc r34t_nthPair (La1i r34t_hrS) (La1i ir_czIsSet))) @
 						eord
-						(exp @ Lsyl orl @ Lsyl orr @ iand
-							(mEqTrd (Lsyl anrl (Lsyl anr anl)) (Lsyl Tsuceq anrl)) anrr)
-						(!! opsElim k2 @ exp @ Lmpd
-							(Lmpd (Lsyl anrr anr) (sylc r34t_nthPair (La1i r34t_hrS) (La1i ir_czIsSet))) @
-							eord
-							(exp @ Lsyl orr @ iand
-								(mEqTrd (Lsyl anrl (Lsyl anr (Lsyl anl anl))) (Lsyl Tsuceq (mEqTrd (Lsyl anrl (Lsyl anr anl)) (Lsyl Tsuceq anrl))))
-								anrr) (La1i (!! eex k3 (Lsyl (absurd r34t_nthCz) anrr))))))))
+						(exp @ Lsyl orr @ iand
+							(mEqTrd (Lsyl anrl (Lsyl anr (Lsyl anl anl))) (Lsyl Tsuceq (mEqTrd (Lsyl anrl (Lsyl anr anl)) (Lsyl Tsuceq anrl))))
+							anrr) (La1i (!! eex k3 (Lsyl (absurd r34t_nthCz) anrr)))))))
 		(theorem F r34t_aZfS () #"ir_isSet fe_aZf"
 			(mm1-proof (fev-by '(ir_pairIsSet _ _))))
 		(theorem F r34t_aCpS () #"ir_isSet fe_aCp"
@@ -554,7 +542,7 @@
 				(syl6 anl (Lmpd (La1i r34t_sRetTS) (Lmpd (La1i r34t_aRetS) (sylc ir_pairInjC anl anr))))))
 		(theorem F r34t_ok0 ((M class))
 			#"r34t_okD M (ir_pair r34t_hz (ir_pair r34t_hc (ir_pair r34t_hr cz))) (ir_pair fe_cInvoke (ir_pair mz (ir_pair fe_cRet cz))) mz"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				(begin (define (Zr o) (list 'exp (list 'Lsyl 'fev_subRoot (list 'Lsyl o 'anrr))))
 					(define S3 '(La1i (!! eex k3 (Lsyl (absurd r34t_nthCz) anrr))))
 					(define S2
@@ -579,7 +567,7 @@
 							'(La1i (iani pZeroNat (ordZeroLeast r34t_lenNat))) IN)))))
 		(theorem F r34t_J0 ((M class))
 			#"r34t_J M (ir_pair r34t_hz (ir_pair r34t_hc (ir_pair r34t_hr cz))) (ir_pair fe_cInvoke (ir_pair mz (ir_pair fe_cRet cz))) mz"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				(begin (define (BI x) (list 'r34t_nthCons 'r34t_hzS 'r34t_hb1S x))
 					(define B2 '(ir_pairIsSet r34t_hrS ir_czIsSet))
 					(define (EX idx eq nth)
@@ -653,13 +641,12 @@
 			#"relationClass a b (z = r34_z0 -> r34t_inv M b)")
 		(theorem F r34t_IPAt ((M class) (z m w set))
 			#"iterEdge m w (r34t_IP M z) <-> (z = r34_z0 -> r34t_inv M w)"
-			(fresh '(!! relationAt a b @ exp @ imeq2d (Lsyl r34t_invCong (Lsyl (bi2i mSetEq) anr)))))
+			'(!! relationAt a b @ exp @ imeq2d (Lsyl r34t_invCong (Lsyl (bi2i mSetEq) anr))))
 		(theorem F r34t_IPstable ((M class) (z set)) #"foldStable z (r34_R M) (r34t_IP M z)"
-			(fresh
-				'(iani (!! ax_gen e @ La1i @ mpbir r34t_IPAt @ mpbiri r34t_inv0 (Lsyl r34t_invCong Lid))
-					(!! ax_gen n @ !! ax_gen m @ !! ax_gen v @ !! ax_gen w @ exp @ exp @ Lsyl (bi2i r34t_IPAt)
-						@ exp @ mpbird (Lsyl r34t_invCong (Lsyl (bi1i r34_RAt) (Lsyl anr anl)))
-						(Lsyl r34t_invNext (Lmpd anr (Lsyl (bi1i r34t_IPAt) (Lsyl anll anl))))))))
+			'(iani (!! ax_gen e @ La1i @ mpbir r34t_IPAt @ mpbiri r34t_inv0 (Lsyl r34t_invCong Lid))
+				(!! ax_gen n @ !! ax_gen m @ !! ax_gen v @ !! ax_gen w @ exp @ exp @ Lsyl (bi2i r34t_IPAt)
+					@ exp @ mpbird (Lsyl r34t_invCong (Lsyl (bi1i r34_RAt) (Lsyl anr anl)))
+					(Lsyl r34t_invNext (Lmpd anr (Lsyl (bi1i r34t_IPAt) (Lsyl anll anl)))))))
 		(theorem F r34t_runInv ((M class) (z n s set))
 			#"z = r34_z0 -> foldVal z (r34_R M) n s -> r34t_inv M s"
 			'(Lcom12 (Lsyl (bi1i r34t_IPAt) (foldInduction r34t_IPstable))))

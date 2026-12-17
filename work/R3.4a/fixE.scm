@@ -24,4 +24,4 @@
 						(lambda (%_)
 							(tac-bind
 								(tac-bind (tac-bind (mm1-formula #"x_state r34f_image p r") (lambda (%v2) (mm1-have 'state %v2 '(mpbir (bkR_stateCong hp hr) (r34f_stateIf layout))))) mm1-refine-value)
-								(lambda (%_) (tac-bind (fresh '(Lsyl (anim2 (!! eximi c0 (!! eximi w (anim2 (anim2 (!! eximi c (!! eximi o (anim2 (La1i (iani hb r34f_trap)))))))))) (ax_mp state (ax_mp start (ax_mp layout (ax_mp r34f_exponent (ax_mp r34f_args (ax_mp r34f_depthRoom (ax_mp r34f_noMem (ax_mp r34f_valid r34_refines)))))))))) mm1-refine-value))))))))))
+								(lambda (%_) (tac-bind (refine '(Lsyl (anim2 (!! eximi c0 (!! eximi w (anim2 (anim2 (!! eximi c (!! eximi o (anim2 (La1i (iani hb r34f_trap)))))))))) (ax_mp state (ax_mp start (ax_mp layout (ax_mp r34f_exponent (ax_mp r34f_args (ax_mp r34f_depthRoom (ax_mp r34f_noMem (ax_mp r34f_valid (!! r34_refines _ _ _ _ aux1))))))))))) mm1-refine-value))))))))))

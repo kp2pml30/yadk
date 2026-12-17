@@ -28,29 +28,27 @@
 		(def F local r34b_due ((Y class) (p r bit n set) (dummy tr j w q s m w2 o set)) wff
 			#"A. tr A. j A. w (pNat j -> a64_reach Y p r tr j w -> (~ paLT n j /\ E. q E. s E. m (a64_cfg q s m tr w /\ ((j = n -> x_exitStep m q s bit) /\ (paLT j n -> E. w2 E. o (zOp w w2 o /\ o e. a64_step))))))")
 		(theorem F r34b_mustDue ((Y class) (p r bit set) (bound y n set))
-			#"r34b_must Y p r bit -> E. y y = Y /\ E. n (pNat n /\ r34b_due Y p r bit n)" (fresh 'Lid))
+			#"r34b_must Y p r bit -> E. y y = Y /\ E. n (pNat n /\ r34b_due Y p r bit n)" 'Lid)
 		(theorem F r34b_dueAt ((Y class) (p r bit n set) (bound tr j w q s m w2 o set))
 			#"r34b_due Y p r bit n /\ pNat j /\ a64_reach Y p r tr j w -> ~ paLT n j /\ E. q E. s E. m (a64_cfg q s m tr w /\ ((j = n -> x_exitStep m q s bit) /\ (paLT j n -> E. w2 E. o (zOp w w2 o /\ o e. a64_step))))"
 			'(imp @ imp @ Lsyl eal @ Lsyl eal eal))
 		(theorem F r34b_dueStay ((Y class) (p r bit n set) (bound tr j w set))
 			#"r34b_due Y p r bit n /\ pNat j /\ a64_reach Y p r tr j w -> ~ paLT n j"
-			(fresh '(Lsyl anl r34b_dueAt)))
+			'(Lsyl anl (!! r34b_dueAt _ _ _ aux1 aux2 aux3 aux4 aux5)))
 		(theorem F r34b_dueNext ((Y class) (p r bit n set) (bound tr j w w2 set))
 			#"r34b_due Y p r bit n /\ pNat j /\ a64_reach Y p r tr j w -> paLT j n -> E. w2 iterEdge w w2 a64_step"
-			(fresh
-				'(Lsyl (eex @ eex @ eex @ syl6 (!! eximi w2 (bi1i r34b_edge)) (Lsyl anr anr)) (Lsyl anr r34b_dueAt))))
+			'(Lsyl (!! eex aux1 @ !! eex aux2 @ !! eex aux3 @ syl6 (!! eximi w2 (bi1i (!! r34b_edge aux4))) (Lsyl anr anr)) (Lsyl anr r34b_dueAt)))
 		(theorem F r34b_dueExit ((Y class) (p r bit n set) (bound tr j w q s m set))
 			#"r34b_due Y p r bit n /\ pNat j /\ a64_reach Y p r tr j w -> j = n -> E. q E. s E. m (a64_cfg q s m tr w /\ x_exitStep m q s bit)"
-			(fresh
-				'(exp @ Lmpd (Lsyl (Lsyl anr r34b_dueAt) anl) @ !! eximd q @ !! eximd s @ !! eximd m @ exp @ iand
-					(Lsyl anl anr) (Lmpd (Lsyl anr anl) (Lsyl anl (Lsyl anr anr))))))
+			'(exp @ Lmpd (Lsyl (Lsyl anr (!! r34b_dueAt _ _ _ _ _ _ aux1 aux2)) anl) @ !! eximd q @ !! eximd s @ !! eximd m @ exp @ iand
+				(Lsyl anl anr) (Lmpd (Lsyl anr anl) (Lsyl anl (Lsyl anr anr)))))
 
 		# Some run takes `J` steps, as long as step `n` is not behind
 		(def F local r34b_runs ((Y class) (p r tr n set) (J class) (dummy j w set)) wff
 			#"~ paLT n J -> E. j E. w (j = J /\ a64_reach Y p r tr j w)")
 		(theorem F r34b_runsCong ((Y class) (p r tr n set) (A B class))
 			#"A = B -> (r34b_runs Y p r tr n A <-> r34b_runs Y p r tr n B)"
-			(fresh '(imeqd (noteqd ordLtCongR) (exeqd @ exeqd @ aneq1d Teqeq2))))
+			'(imeqd (noteqd ordLtCongR) (!! exeqd aux1 @ !! exeqd aux2 @ aneq1d Teqeq2)))
 		(theorem F r34b_runs0 ((Y class) (p r tr n set) (bound y c e set)) #"E. y y = Y -> r34b_runs Y p r tr n mz"
 			(proof
 				(start #"y = Y /\ a64_cfg p r y tr c /\ zEmpty e -> r34b_runs Y p r tr n mz"
@@ -78,9 +76,8 @@
 					(anwl (iand (Lsyl (iand anll anr) anll) (Lsyl room side))) anr)))
 		(theorem F r34b_runsAll ((Y class) (p r bit n set) (bound tr y set))
 			#"E. y y = Y /\ (pNat n /\ r34b_due Y p r bit n) -> pNat n -> r34b_runs Y p r tr n n"
-			(fresh
-				'(interpIndD r34b_runsCong r34b_runsCong r34b_runsCong r34b_runsCong (Lsyl r34b_runs0 anl)
-					(Lsyl r34b_runsS (iand (iand (Lsyl anrr anl) (Lsyl anrl anl)) anr)))))
+			'(!! interpIndD aux1 aux4 r34b_runsCong r34b_runsCong r34b_runsCong r34b_runsCong (Lsyl (!! r34b_runs0 _ aux2 aux3) anl)
+				(Lsyl (!! r34b_runsS _ aux5 aux6 aux7 aux8) (iand (iand (Lsyl anrr anl) (Lsyl anrl anl)) anr))))
 		# So some run takes `n` steps, and is at the `exit` call then
 		(theorem F r34b_lastRun ((Y class) (p r bit n set) (bound tr j w y set))
 			#"E. y y = Y /\ (pNat n /\ r34b_due Y p r bit n) -> E. j E. w (j = n /\ a64_reach Y p r tr j w)"
@@ -93,10 +90,9 @@
 			'(!! put t @ exp @ iand (mpbird (Lsyl bkM_cfgT anl) anrl) (mpbird (Lsyl emptyCong anl) anrr)))
 		(theorem F r34b_silentExit ((Y class) (p r bit set) (bound tr j w q s m set))
 			#"zEmpty tr /\ a64_reach Y p r tr j w /\ (a64_cfg q s m tr w /\ x_exitStep m q s bit) -> bkB_nativeExit Y p r bit"
-			(fresh
-				'(Lsyl iex @ iand anll @ Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @
-					Lmpd (Lsyl r34b_noTrace (iand anrl anll)) @ eximd @ exp @ iand
-					(iand (Lsyl anlr anl) anr) (Lsyl anrr anl))))
+			'(Lsyl iex @ iand anll @ Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @ Lsyl iex @
+				Lmpd (Lsyl r34b_noTrace (iand anrl anll)) @ !! eximd aux1 @ exp @ iand
+				(iand (Lsyl anlr anl) anr) (Lsyl anrr anl)))
 		(theorem F pub r34b_mustRun ((Y class) (p r bit set)) #"r34b_must Y p r bit -> bkB_nativeExit Y p r bit"
 			(proof
 				(split #"r34b_must Y p r bit -> E. y y = Y /\ E. n (pNat n /\ r34b_due Y p r bit n)" r34b_mustDue)
@@ -121,9 +117,8 @@
 				(Lsyl r34b_dueStay (iand (iand anlr (mpbird (Lsyl bNatCong anrl) anll)) anrr))))
 		(theorem F r34b_notShorter ((Y class) (p r b1 b2 n1 n2 set) (bound y set))
 			#"E. y y = Y /\ (pNat n1 /\ r34b_due Y p r b1 n1) /\ r34b_due Y p r b2 n2 -> ~ paLT n2 n1"
-			(fresh
-				'(Lmpd (Lsyl r34b_lastRun anl) @ opsElim @ opsElim @ exp @ Lsyl r34b_notBefore @ iand
-					(iand (Lsyl anrl anll) anlr) anr)))
+			'(Lmpd (Lsyl (!! r34b_lastRun aux1) anl) @ !! opsElim aux2 @ !! opsElim aux3 @ exp @ Lsyl r34b_notBefore @ iand
+				(iand (Lsyl anrl anll) anlr) anr))
 		(theorem F pub r34b_mustBit ((Y class) (p r b1 b2 set)) #"r34b_must Y p r b1 -> r34b_must Y p r b2 -> b1 = b2"
 			(proof
 				(split1 #"r34b_must Y p r b1 -> E. y y = Y /\ E. n1 (pNat n1 /\ r34b_due Y p r b1 n1)" r34b_mustDue)
@@ -144,7 +139,7 @@
 				(exp @ !! opsUse n1 (Lsyl anr (Lsyl split1 anl)) @ !! opsUse n2 (Lsyl anr (Lsyl split2 anlr)) @ Lsyl one @
 					iand (iand (Lsyl anl (Lsyl split1 an3l)) anlr) anr)))
 		(theorem F r34b_reachNat ((Y class) (p r tr j w set)) #"a64_reach Y p r tr j w -> pNat j"
-			(fresh '(eex @ eex @ Lsyl (Lsyl indNatCv xi_foldFin) anr)))
+			'(!! eex aux1 @ !! eex aux2 @ Lsyl (Lsyl indNatCv xi_foldFin) anr))
 		(theorem F pub r34b_mustEvery ((Y class) (p r bit b2 set) (bound tr set))
 			#"r34b_must Y p r bit -> a64_run Y p r tr b2 -> zEmpty tr /\ bit = b2"
 			(proof
@@ -203,11 +198,10 @@
 				(Lsyl anlr anll) (Lsyl r34b_start anl)))
 		(theorem F r34b_notAfter ((Y class) (p r bit te n wn a m tr j w b k set))
 			#"r34b_known Y p r bit te n wn a m /\ r34b_other Y p r tr j w b k -> ~ paLT n j"
-			(fresh
-				'(casesd
-					(exp @ Lmpd (Lmpd anr @ Lmpd (Lsyl anr anlr) @ Lsyl nl_cutGet (Lsyl r34b_knownNat anll)) @ !! opsElim v @
-						!! opsElim u @ exp @ sylc absurd (Lsyl nl_exitStuck (Lsyl r34b_exitOf (iand anll anrl))) anrr)
-					(exp anr))))
+			'(casesd
+				(exp @ Lmpd (Lmpd anr @ Lmpd (Lsyl anr anlr) @ Lsyl nl_cutGet (Lsyl r34b_knownNat anll)) @ !! opsElim v @
+					!! opsElim u @ exp @ sylc absurd (Lsyl nl_exitStuck (Lsyl r34b_exitOf (iand anll anrl))) anrr)
+				(exp anr)))
 		(theorem F r34b_atEnd ((Y class) (p r bit te n wn a m tr j w b k set) (bound q s x w2 o set))
 			#"r34b_known Y p r bit te n wn a m /\ r34b_other Y p r tr j w b k /\ j = n -> E. q E. s E. x (a64_cfg q s x tr w /\ ((j = n -> x_exitStep x q s bit) /\ (paLT j n -> E. w2 E. o (zOp w w2 o /\ o e. a64_step))))"
 			(proof
@@ -234,10 +228,9 @@
 				(Lmpd known @ !! opsElim v @ !! opsElim u @ exp @ Lmpd (Lsyl place (iand anll anr)) @ !! eximd q @ !! eximd s @
 					!! eximd x @ exp @ iand anr @ iand (Lsyl absurd (anwll early)) (a1d (Lsyl edge (iand (anwl anll) anlr))))))
 		(theorem F r34b_knownDue ((Y class) (p r bit te n wn a m set)) #"r34b_known Y p r bit te n wn a m -> r34b_due Y p r bit n"
-			(fresh
-				'(iald @ iald @ iald @ a1d @ opsElim @ opsElim @ exp @ iand r34b_notAfter @
-					Lmpd (sylc xi_tri (Lsyl r34b_knownNat anl) (Lsyl r34b_otherNat anr)) @ eord
-					(eord (exp r34b_atEnd) (exp r34b_beforeEnd)) (Lsyl absurd r34b_notAfter))))
+			'(!! iald aux8 @ !! iald aux9 @ !! iald aux10 @ a1d @ !! opsElim aux12 @ !! opsElim aux11 @ exp @ iand r34b_notAfter @
+				Lmpd (sylc xi_tri (Lsyl r34b_knownNat anl) (Lsyl r34b_otherNat anr)) @ eord
+				(eord (exp r34b_atEnd) (exp (!! r34b_beforeEnd aux1 aux2 aux3 aux4 aux5 aux6 aux7))) (Lsyl absurd r34b_notAfter)))
 		(theorem F r34b_runKnown ((Y class) (p r bit te n w t a k set) (bound q s m set))
 			#"nl_words r /\ zEmpty te /\ ((a64_cfg q s m t w /\ zEmpty t) /\ x_exitStep m q s bit) /\ ((k = Y /\ a64_cfg p r k te a) /\ foldVal a a64_step n w) -> r34b_known Y p r bit te n w a k"
 			(proof
@@ -249,7 +242,7 @@
 				(iand anll (iand anr (Lsyl exits (iand anllr anlr))))))
 		(theorem F r34b_knownMust ((Y class) (p r bit te w a set) (bound n k set))
 			#"r34b_known Y p r bit te n w a k -> r34b_must Y p r bit"
-			(fresh '(iand (Lsyl (!! iex k) (Lsyl anll anrl)) (Lsyl (!! iex n) (iand r34b_knownNat r34b_knownDue)))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) '(iand (Lsyl (!! iex k) (Lsyl anll anrl)) (Lsyl (!! iex n) (iand r34b_knownNat r34b_knownDue)))))
 		(theorem F r34b_fromRun ((Y class) (p r bit set))
 			#"nl_words r -> bkB_nativeExit Y p r bit -> r34b_must Y p r bit"
 			(proof

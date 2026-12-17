@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.3 data data)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.3 core syntax) F) R2.2-zf.3/core/syntax:)
 		(prefix (only (R2.2-zf.1b tests numbers) F) R2.2-zf.1b/tests/numbers:))
 	(export F)
@@ -77,15 +76,14 @@
 			#"ws_rest (ws_run (ws_cons (ws_inst O I) R) K V L F U Mem) = R"
 			'(ws_restOf ws_getCode))
 		(theorem F ws_winEq ((A B K class) (i set)) #"A = B -> (seq_win A K i <-> seq_win B K i)"
-			(fresh '(exeqd @ aneq2d @ Teqeq1d @ Lsyl Taddeq1 Lid)))
+			'(!! exeqd aux1 @ aneq2d @ Teqeq1d @ Lsyl Taddeq1 Lid))
 		(theorem F pub ws_writeEq ((S A W T B X K class))
 			#"S = T -> A = B -> W = X -> seq_write S A W K = seq_write T B X K"
-			(fresh
-				'(exp @ exp @ mAbsCond @ exeqd @ exeqd @ aneq2d @ oreqd
-					(exeqd @ aneqd (aneq2d @ Teqeq1d @ Lsyl Taddeq1 (Lsyl anr anl)) (Lsyl seq_edgeCong anr))
-					(aneqd (noteqd @ Lsyl ws_winEq (Lsyl anr anl)) (Lsyl seq_edgeCong (Lsyl anl anl))))))
+			'(exp @ exp @ !! mAbsCond aux1 @ !! exeqd aux3 @ !! exeqd aux4 @ aneq2d @ oreqd
+				(!! exeqd aux2 @ aneqd (aneq2d @ Teqeq1d @ Lsyl Taddeq1 (Lsyl anr anl)) (Lsyl seq_edgeCong anr))
+				(aneqd (noteqd @ Lsyl ws_winEq (Lsyl anr anl)) (Lsyl seq_edgeCong (Lsyl anl anl)))))
 		(theorem F pub ws_remEq ((T U M class)) #"T = U -> ws_rem T M = ws_rem U M"
-			(fresh '(mAbsCond @ exeqd @ aneq1d @ aneq2d word_remCongT)))
+			'(!! mAbsCond aux1 @ !! exeqd aux2 @ aneq1d @ aneq2d word_remCongT))
 		(theorem F pub ws_store1Eq ((Mem Ea X Mem2 Eb Y class))
 			#"Mem = Mem2 -> Ea = Eb -> X = Y -> ws_store1 Mem Ea X = ws_store1 Mem2 Eb Y"
 			'(exp @ exp @ Lmpd (Lsyl seq_oneCong @ Lsyl ws_remEq anr)
@@ -144,40 +142,40 @@
 			((O I R B A K V L F U Mem N class) (ha #"ws_isSet A") (hb #"ws_isSet B")
 				(hk #"seq_of K N seq_univ"))
 			#"ws_cA32 (ws_run (ws_cons (ws_inst O I) R) (seq_cons B (seq_cons A K)) V L F U Mem) = ws_run R (seq_cons (ws_add32 A B) K) V L F U Mem"
-			(fresh '(ws_ruleBin ha hk (opsCong (ws_stkV1 ha hk) (ws_stkV0 ha hb hk)))))
+			'(ws_ruleBin ha hk (!! opsCong aux1 aux2 aux3 (ws_stkV1 ha hk) (ws_stkV0 ha hb hk))))
 		(theorem F pub ws_ruleA64
 			((O I R B A K V L F U Mem N class) (ha #"ws_isSet A") (hb #"ws_isSet B")
 				(hk #"seq_of K N seq_univ"))
 			#"ws_cA64 (ws_run (ws_cons (ws_inst O I) R) (seq_cons B (seq_cons A K)) V L F U Mem) = ws_run R (seq_cons (ws_add64 A B) K) V L F U Mem"
-			(fresh '(ws_ruleBin ha hk (opsCong (ws_stkV1 ha hk) (ws_stkV0 ha hb hk)))))
+			'(ws_ruleBin ha hk (!! opsCong aux1 aux2 aux3 (ws_stkV1 ha hk) (ws_stkV0 ha hb hk))))
 		(theorem F pub ws_ruleS32
 			((O I R B A K V L F U Mem N class) (ha #"ws_isSet A") (hb #"ws_isSet B")
 				(hk #"seq_of K N seq_univ"))
 			#"ws_cS32 (ws_run (ws_cons (ws_inst O I) R) (seq_cons B (seq_cons A K)) V L F U Mem) = ws_run R (seq_cons (ws_sub32 A B) K) V L F U Mem"
-			(fresh '(ws_ruleBin ha hk (opsCong (ws_stkV1 ha hk) (ws_stkV0 ha hb hk)))))
+			'(ws_ruleBin ha hk (!! opsCong aux1 aux2 aux3 (ws_stkV1 ha hk) (ws_stkV0 ha hb hk))))
 		(theorem F pub ws_ruleS64
 			((O I R B A K V L F U Mem N class) (ha #"ws_isSet A") (hb #"ws_isSet B")
 				(hk #"seq_of K N seq_univ"))
 			#"ws_cS64 (ws_run (ws_cons (ws_inst O I) R) (seq_cons B (seq_cons A K)) V L F U Mem) = ws_run R (seq_cons (ws_sub64 A B) K) V L F U Mem"
-			(fresh '(ws_ruleBin ha hk (opsCong (ws_stkV1 ha hk) (ws_stkV0 ha hb hk)))))
+			'(ws_ruleBin ha hk (!! opsCong aux1 aux2 aux3 (ws_stkV1 ha hk) (ws_stkV0 ha hb hk))))
 		(theorem F pub ws_ruleE32
 			((O I R B A K V L F U Mem N class) (ha #"ws_isSet A") (hb #"ws_isSet B")
 				(hk #"seq_of K N seq_univ"))
 			#"ws_cE32 (ws_run (ws_cons (ws_inst O I) R) (seq_cons B (seq_cons A K)) V L F U Mem) = ws_run R (seq_cons (ws_eq32 A B) K) V L F U Mem"
-			(fresh '(ws_ruleBin ha hk (opsCong (ws_stkV1 ha hk) (ws_stkV0 ha hb hk)))))
+			'(ws_ruleBin ha hk (!! opsCong aux1 aux2 aux3 (ws_stkV1 ha hk) (ws_stkV0 ha hb hk))))
 		(theorem F pub ws_ruleE64
 			((O I R B A K V L F U Mem N class) (ha #"ws_isSet A") (hb #"ws_isSet B")
 				(hk #"seq_of K N seq_univ"))
 			#"ws_cE64 (ws_run (ws_cons (ws_inst O I) R) (seq_cons B (seq_cons A K)) V L F U Mem) = ws_run R (seq_cons (ws_eq64 A B) K) V L F U Mem"
-			(fresh '(ws_ruleBin ha hk (opsCong (ws_stkV1 ha hk) (ws_stkV0 ha hb hk)))))
+			'(ws_ruleBin ha hk (!! opsCong aux1 aux2 aux3 (ws_stkV1 ha hk) (ws_stkV0 ha hb hk))))
 		(theorem F pub ws_ruleZ32
 			((O I R B K V L F U Mem N class) (hb #"ws_isSet B") (hk #"seq_of K N seq_univ"))
 			#"ws_cZ32 (ws_run (ws_cons (ws_inst O I) R) (seq_cons B K) V L F U Mem) = ws_run R (seq_cons (ws_eqz32 B) K) V L F U Mem"
-			(fresh '(ws_ruleUn hk (opsCong (ws_stkV0One hb hk) mEqId))))
+			'(ws_ruleUn hk (!! opsCong aux1 aux2 aux3 (ws_stkV0One hb hk) mEqId)))
 		(theorem F pub ws_ruleZ64
 			((O I R B K V L F U Mem N class) (hb #"ws_isSet B") (hk #"seq_of K N seq_univ"))
 			#"ws_cZ64 (ws_run (ws_cons (ws_inst O I) R) (seq_cons B K) V L F U Mem) = ws_run R (seq_cons (ws_eqz64 B) K) V L F U Mem"
-			(fresh '(ws_ruleUn hk (opsCong (ws_stkV0One hb hk) mEqId))))
+			'(ws_ruleUn hk (!! opsCong aux1 aux2 aux3 (ws_stkV0One hb hk) mEqId)))
 		(theorem F pub ws_ruleGet ((O I R K V L F U Mem class))
 			#"ws_cGet (ws_run (ws_cons (ws_inst O I) R) K V L F U Mem) = ws_run R (seq_cons (ws_at V I) K) V L F U Mem"
 			'(ws_runEq ws_getRestR
@@ -232,7 +230,7 @@
 			#"ws_cGrow M (ws_run (ws_cons (ws_inst O I) R) bytes_empty V L F U Mem) = ws_bad Mem"
 			'(mEqTr (ws_ifT ws_getStack) (ws_prEq mEqId ws_getMem)))
 		(theorem F pub ws_repEq ((X N M class)) #"N = M -> seq_rep X N = seq_rep X M"
-			(fresh '(mAbsCond @ exeqd @ exeqd @ aneq2d @ aneq1d @ aneq2d ordLtCongR)))
+			'(!! mAbsCond aux1 @ !! exeqd aux2 @ !! exeqd aux3 @ aneq2d @ aneq1d @ aneq2d ordLtCongR))
 		(theorem F pub ws_grownEq ((Mem D Mem2 E class))
 			#"Mem = Mem2 -> D = E -> ws_grown Mem D = ws_grown Mem2 E"
 			'(exp @ sylc ws_prEq (sylc pAddEq (Lsyl ws_fstEq anl) anr)

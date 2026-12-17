@@ -16,19 +16,17 @@
 		(def F xg_dpre ((V N class) (dummy b c i j set)) class
 			#"relationClass i b (E. c E. j ((word_below N c /\ word_below u8 j) /\ (pAdd (pMul u8 c) j = i /\ bytes_at (wr_le64 (x_at V c)) j b)))")
 		(theorem F xg_preCong ((E N N2 class)) #"N = N2 -> xg_pre E N = xg_pre E N2"
-			(mm1-proof (xic-cong xic-tab 'xg_pre 1)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (xic-cong xic-tab 'xg_pre 1))))
 		(theorem F xg_dpreCong ((V N N2 class)) #"N = N2 -> xg_dpre V N = xg_dpre V N2"
-			(mm1-proof (xic-cong xic-tab 'xg_dpre 1)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (xic-cong xic-tab 'xg_dpre 1))))
 		(theorem F xg_preBit ((E N class) (i b set) (bound k j set))
 			#"bytes_at (xg_pre E N) i b <-> E. k E. j ((word_below N k /\ word_below bk_ten j) /\ (pAdd (pMul bk_ten k) j = i /\ bytes_at (x_at E k) j b))"
-			(fresh
-				'(!! relationAt x y @ exp @ !! exeqd k @ !! exeqd j @ aneq2d @ aneqd
-					(Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr))))
+			'(!! relationAt x y @ exp @ !! exeqd k @ !! exeqd j @ aneq2d @ aneqd
+				(Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr)))
 		(theorem F xg_dpreBit ((V N class) (i b set) (bound c j set))
 			#"bytes_at (xg_dpre V N) i b <-> E. c E. j ((word_below N c /\ word_below u8 j) /\ (pAdd (pMul u8 c) j = i /\ bytes_at (wr_le64 (x_at V c)) j b))"
-			(fresh
-				'(!! relationAt x y @ exp @ !! exeqd c @ !! exeqd j @ aneq2d @ aneqd
-					(Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr))))
+			'(!! relationAt x y @ exp @ !! exeqd c @ !! exeqd j @ aneq2d @ aneqd
+				(Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr)))
 		(define (xg-bodyD at)
 			(let* ((ls '(sylc xi_ltSucc (Lsyl indNatCv (Lsyl anl (Lsyl anll anr))) (Lsyl nn anl))))
 				(let*
@@ -62,15 +60,13 @@
 		(theorem F xg_preSuccD
 			((G wff) (E N class) (n #"G -> pNat N") (s #"G -> bytes_seq (x_at E N) bk_ten"))
 			#"G -> xg_pre E (ms N) = bytes_cat (xg_pre E N) (pMul bk_ten N) (x_at E N)"
-			(fresh
-				'(mAbsCond
-					(exeqd (exeqd (aneq2d (bitrd (xg_preBodyD n s) (oreqd (La1i (bicom xg_preBit)) biidd))))))))
+			'(!! mAbsCond aux1
+				(exeqd (exeqd (aneq2d (bitrd (!! xg_preBodyD aux2 aux3 aux4 aux5 n s) (oreqd (La1i (bicom xg_preBit)) biidd)))))))
 		(theorem F xg_dpreSuccD
 			((G wff) (V N class) (n #"G -> pNat N") (s #"G -> bytes_seq (wr_le64 (x_at V N)) u8"))
 			#"G -> xg_dpre V (ms N) = bytes_cat (xg_dpre V N) (pMul u8 N) (wr_le64 (x_at V N))"
-			(fresh
-				'(mAbsCond
-					(exeqd (exeqd (aneq2d (bitrd (xg_dpreBodyD n s) (oreqd (La1i (bicom xg_dpreBit)) biidd))))))))
+			'(!! mAbsCond aux1
+				(exeqd (exeqd (aneq2d (bitrd (!! xg_dpreBodyD aux2 aux3 aux4 aux5 n s) (oreqd (La1i (bicom xg_dpreBit)) biidd)))))))
 		(theorem F xg_preSucc ((E N class) (n #"pNat N") (s #"bytes_seq (x_at E N) bk_ten"))
 			#"xg_pre E (ms N) = bytes_cat (xg_pre E N) (pMul bk_ten N) (x_at E N)"
 			'(ax_mp tru (xg_preSuccD (La1i n) (La1i s))))
@@ -79,40 +75,36 @@
 			#"xg_dpre V (ms N) = bytes_cat (xg_dpre V N) (pMul u8 N) (wr_le64 (x_at V N))"
 			'(ax_mp tru (xg_dpreSuccD (La1i n) (La1i (ax_mp lv (ax_mp nv wr_le64Seq))))))
 		(theorem F xg_preZero ((E class)) #"xg_pre E mz = bytes_empty"
-			(fresh
-				'(!! ax_gen z
-					(ibii
-						(Lsyl
-							(!! eex a
-								(!! eex b (Lsyl (!! eex k (!! eex j (Lsyl (sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr) (Lsyl anl anl)))) anr)))
-							(bi1i relationBit)) (sylc absurd (La1i mNoBits) Lid)))))
+			'(!! ax_gen z
+				(ibii
+					(Lsyl
+						(!! eex a
+							(!! eex b (Lsyl (!! eex k (!! eex j (Lsyl (sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr) (Lsyl anl anl)))) anr)))
+						(bi1i relationBit)) (sylc absurd (La1i mNoBits) Lid))))
 		(theorem F xg_dpreZero ((V class)) #"xg_dpre V mz = bytes_empty"
-			(fresh
-				'(!! ax_gen z
-					(ibii
-						(Lsyl
-							(!! eex a
-								(!! eex b (Lsyl (!! eex c (!! eex j (Lsyl (sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr) (Lsyl anl anl)))) anr)))
-							(bi1i relationBit)) (sylc absurd (La1i mNoBits) Lid)))))
+			'(!! ax_gen z
+				(ibii
+					(Lsyl
+						(!! eex a
+							(!! eex b (Lsyl (!! eex c (!! eex j (Lsyl (sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr) (Lsyl anl anl)))) anr)))
+						(bi1i relationBit)) (sylc absurd (La1i mNoBits) Lid))))
 		# The code: the slots, then the data cells at octet `10 T`
 		(theorem F xg_codeR ((V T C class) (i b set) (bound c j m set))
 			#"E. c E. j ((word_below C c /\ word_below u8 j) /\ (pAdd (pMul bk_ten T) (pAdd (pMul u8 c) j) = i /\ bytes_at (wr_le64 (x_at V c)) j b)) <-> E. m (bytes_at (xg_dpre V C) m b /\ pAdd (pMul bk_ten T) m = i)"
-			(fresh
-				'(ibii
-					(!! eex c
-						(!! eex j
-							(Lmpd
-								(Lsyl xi_natSet (sylc pAddNat (sylc pMulNat (La1i tu8) (Lsyl indNatCv (Lsyl anl anll))) (Lsyl indNatCv (Lsyl anl anlr))))
-								(!! eximd m (exp (iand (Lsyl (bi2i xg_dpreBit) (Lsyl (!! iex c) (Lsyl (!! iex j) (iand (Lsyl anl anl) (iand (Lsyl Teqcom anr) (Lsyl anrr anl)))))) (mEqTrd (Lsyl Taddeq2 anr) (Lsyl anrl anl))))))))
-					(!! eex m
-						(Lmpd (Lsyl (bi1i xg_dpreBit) anl)
-							(!! eximd c
-								(!! eximd j (exp (iand (Lsyl anl anr) (iand (mEqTrd (Lsyl Taddeq2 (Lsyl anrl anr)) (Lsyl anr anl)) (Lsyl anrr anr)))))))))))
+			'(ibii
+				(!! eex c
+					(!! eex j
+						(Lmpd
+							(Lsyl xi_natSet (sylc pAddNat (sylc pMulNat (La1i tu8) (Lsyl indNatCv (Lsyl anl anll))) (Lsyl indNatCv (Lsyl anl anlr))))
+							(!! eximd m (exp (iand (Lsyl (bi2i xg_dpreBit) (Lsyl (!! iex c) (Lsyl (!! iex j) (iand (Lsyl anl anl) (iand (Lsyl Teqcom anr) (Lsyl anrr anl)))))) (mEqTrd (Lsyl Taddeq2 anr) (Lsyl anrl anl))))))))
+				(!! eex m
+					(Lmpd (Lsyl (bi1i xg_dpreBit) anl)
+						(!! eximd c
+							(!! eximd j (exp (iand (Lsyl anl anr) (iand (mEqTrd (Lsyl Taddeq2 (Lsyl anrl anr)) (Lsyl anr anl)) (Lsyl anrr anr))))))))))
 		(theorem F xg_code ((L D class))
 			#"bk_code L D = bytes_cat (xg_pre (bk_E L D) (bk_total L)) (pMul bk_ten (bk_total L)) (xg_dpre (bk_DV L D) (bk_ncells D))"
-			(fresh
-				'(ax_mp tru
-					(mAbsCond
-						(exeqd
-							(exeqd
-								(aneq2d (La1i (ax_mp tru (oreqd (La1i (bicom xg_preBit)) (La1i xg_codeR)))))))))))))
+			'(ax_mp tru
+				(!! mAbsCond aux1
+					(!! exeqd aux3
+						(!! exeqd aux4
+							(aneq2d (La1i (ax_mp tru (oreqd (La1i (bicom (!! xg_preBit aux2))) (La1i (!! xg_codeR aux5 aux6 aux7)))))))))))))

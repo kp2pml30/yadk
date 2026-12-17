@@ -22,7 +22,7 @@
 			#"seq_of S (ms mz) V -> S = seq_cons (ws_at S mz) bytes_empty /\ ws_nth S mz (ws_at S mz)"
 			(mm1-proof
 				(let* ((AT '(Lmpd (Lsyl mZeroBridge anlr) (sylc ws_atVal anll anr))))
-					(fresh
+					(refine
 						`(!! opsUse e (La1i emptySet)
 							(!! opsUse x
 								(sylc seq_total anl (lit_belowRep (La1i pZeroNat) (La1i (fgt_zeroLt pZeroNat)) (Lsyl mZeroBridge anr)))
@@ -35,7 +35,7 @@
 						(OP
 							'(Lsyl r34v_one
 								(mpbid (Lsyl seq_lenCong (mEqTrd (opsSym (Lsyl fg_stkLen anl)) anr)) (Lsyl fgl_sStkSeqA anl)))))
-					(fresh
+					(refine
 						`(exp (iand (iand (Lsyl anl ,OP) (Lsyl anl ,OA)) (sylc fg_stkAt anl (Lsyl anr ,OP))))))))
 		(theorem F r34v_word ((T X class)) #"fg_vt T X -> fe_set (fg_word T X) = fg_word T X"
 			'(Lsyl ws_ifT (Lsyl ws_natSet (Lsyl anl fg_wordVt))))
@@ -75,4 +75,4 @@
 								(CL `(Lmpd (mpbird (Lsyl ordLtCongR ,SP1) (La1i (ordLtSuccSelf pZeroNat))) (Lsyl anr anl))))
 							(let*
 								((CASE1 `(exp (Lsyl orr (Lmpd ,CL (!! eximd h (!! eximd z (!! eximd x (exp (iand (iand (iand (iand (iand (Lsyl anll anr) (Lsyl anll ,O2)) (Lsyl anlr ,O2)) (Lsyl ,SP1 anl)) (Lsyl anr anr)) (sylc r34v_rep (Lsyl anr ,O2) (Lsyl anlr anr))))))))))))
-								(fresh `(exp (exp (exp (Lmpd (sylc r34_spCases an3l anllr) (eord ,CASE0 ,CASE1))))))))))))))
+								(with-dummies (aux1 aux2 aux3) `(exp (exp (exp (Lmpd (sylc r34_spCases an3l anllr) (eord ,CASE0 ,CASE1))))))))))))))

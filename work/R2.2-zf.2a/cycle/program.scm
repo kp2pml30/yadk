@@ -116,7 +116,7 @@
 				(ws_atCons0 ws_cyBSet (! seq_emptySeq seq_univ))))
 		# 4.4: the module's memory fits, and invocation of export 0 with no arguments is `ws_cyStart`
 		(theorem F ws_cyImageEqD ((D E Z class)) #"D = E -> ws_image D Z = ws_image E Z"
-			(mm1-proof (tac-bind (ws-cc '(ws_image D Z) 'D) (lambda (%v40) (fresh %v40)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (ws-cc '(ws_image D Z) 'D))))
 		(theorem F pub ws_cyFits () #"ws_fits ws_cyM"
 			'(mpbir (ws_leCong (mEqTr (ws_lenEq ws_getData) ws_lenEmpty) mEqId)
 				(ordNonzero (pSuccNat ws_cySizeNat) (pPeano1 ws_cySizeNat))))

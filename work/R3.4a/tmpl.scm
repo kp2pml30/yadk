@@ -33,13 +33,12 @@
 		(theorem F tm_lookP ((bound b set) (M H R S class) (sR #"ir_isSet R") (sS #"ir_isSet S"))
 			#"ws_valid M -> fg_deep M H -> E. b ir_block R S b e. fe_prog M -> tm_look (r34_blocks M) R S"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1)
 					(tac-bind
 						(xic-w tmplLib:xic-tab '(wex b (wcel (ir_block (cv v) (cv s) (cv b)) (fe_prog M))) '((v anlr) (s anr)))
 						(lambda (%u1)
 							(tac-bind (xic-w tmplLib:xic-tab '(tm_look (r34_blocks M) (cv v) (cv s)) '((v anlr) (s anr)))
-								(lambda (%u2) (tac-return `(exp @ !! opsUse v (La1i (!! sv_isE v sR)) @ !! opsUse s (La1i (!! sv_isE s sS)) @ mpbid (imeqd ,%u1 ,%u2) (sylc r34_lookup (Lsyl anl anll) (Lsyl anr anll))))))))
-					(lambda (%v3) (fresh %v3)))))
+								(lambda (%u2) (tac-return `(exp @ !! opsUse v (La1i (!! sv_isE v sR)) @ !! opsUse s (La1i (!! sv_isE s sS)) @ mpbid (imeqd ,%u1 ,%u2) (sylc r34_lookup (Lsyl anl anll) (Lsyl anr anll)))))))))))
 		# A conditional template: the block is one of the two arms
 		(theorem F tm_ifD
 			((G p wff) (L D J V S A B class) (h1 #"G -> p -> bk_at L J = ir_block V S A -> bk_blockOk L D J")
@@ -166,7 +165,7 @@
 		# The block of every reachable code is supported
 		(theorem F tm_codeOk ((M H D J class) (bound c set))
 			#"((((ws_valid M /\ fg_deep M H) /\ r34_imms M) /\ r34_decls D) /\ c ec. fe_sub M) -> bk_at (r34_blocks M) J = ir_block c fe_S0 (fe_tmpl M c) -> bk_blockOk (r34_blocks M) D J"
-			(fresh (list 'tm_ifD tmd-end (list 'exp (tmd-chain tmd-leaves)))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (list 'tm_ifD tmd-end (list 'exp (tmd-chain tmd-leaves)))))
 		(define tmf-g '(Lsyl anl (Lsyl anl anl)))
 		(define tmf-ha '(mEqTrd (Lsyl ir_eqcom (Lsyl anl (Lsyl anr anl))) anr))
 		(define (tmf-look blk sR sS)
@@ -195,7 +194,7 @@
 		# Template acceptance: every block of `r34_blocks M` is supported, for data declaring the 9 frontend tables
 		(theorem F pub r34_templateOk ((M H D class) (bound j set))
 			#"ws_valid M -> fg_deep M H -> r34_imms M -> r34_decls D -> A. j (word_below (bk_nb (r34_blocks M)) j -> bk_blockOk (r34_blocks M) D j)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				(list 'exp
 					(list 'exp
 						(list 'exp
@@ -204,13 +203,12 @@
 		# The source fragment of `r34_blocks M` is accepted once the data are: P1's list facts, the templates, `fe_validProg`
 		(theorem F pub r34_srcOk ((M H D class))
 			#"ws_valid M -> fg_deep M H -> r34_imms M -> bk_dataOk (r34_blocks M) D -> r34_decls D -> bk_src (r34_blocks M) D"
-			(fresh
-				'(exp @ exp @ exp @ exp @ iand
-					(sylc r34_list (Lsyl anl (Lsyl anl anll)) (Lsyl anr (Lsyl anl anll))) @ iand
-					(Lmpd anr
-						(Lmpd (Lsyl anr anll)
-							(sylc r34_templateOk (Lsyl anl (Lsyl anl anll)) (Lsyl anr (Lsyl anl anll))))) @
-					iand (iand (sylc r34_distinct (Lsyl anl (Lsyl anl anll)) (Lsyl anr (Lsyl anl anll))) anlr)
-					(mpbird
-						(Lsyl fev_validP (sylc r34_prog (Lsyl anl (Lsyl anl anll)) (Lsyl anr (Lsyl anl anll))))
-						(La1i fe_validProg)))))))
+			'(exp @ exp @ exp @ exp @ iand
+				(sylc r34_list (Lsyl anl (Lsyl anl anll)) (Lsyl anr (Lsyl anl anll))) @ iand
+				(Lmpd anr
+					(Lmpd (Lsyl anr anll)
+						(sylc r34_templateOk (Lsyl anl (Lsyl anl anll)) (Lsyl anr (Lsyl anl anll))))) @
+				iand (iand (sylc (!! r34_distinct aux1 aux2) (Lsyl anl (Lsyl anl anll)) (Lsyl anr (Lsyl anl anll))) anlr)
+				(mpbird
+					(Lsyl fev_validP (sylc r34_prog (Lsyl anl (Lsyl anl anll)) (Lsyl anr (Lsyl anl anll))))
+					(La1i fe_validProg))))))

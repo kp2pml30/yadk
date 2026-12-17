@@ -2,7 +2,6 @@
 (define-library (R3.1.2 fe run)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.2 fe runA) F) R3.1.2/fe/runA:)
 		(prefix (only (R3.1.2 fe runB) F) R3.1.2/fe/runB:)
 		(prefix (only (R3.1.2 fe runC) F) R3.1.2/fe/runC:)

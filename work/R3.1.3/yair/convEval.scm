@@ -67,24 +67,21 @@
 			'(Lsyl (bi1i mSetEq) @ mEqTrd anl @ mEqTrd (La1i ve_sK) (opsSym anr)))
 		(theorem F ve_shr ((bound k l set) (xv yv set))
 			#"xv = conv_lit -> (E. l E. k (wNum word_V c64 l xv /\ wNum word_V c64 k yv /\ word_div l u100000000 k) <-> yv = Tb1 u100)"
-			(fresh
-				`(den_use ,(fS 13) @ exp @ den_use ir_catL2S @ exp @ bitr3d
-					(Lsyl anr @ sylc ir_semShr32 (Lsyl anr anl) anr)
-					(Lmpd (Lsyl anl anl) @ sylc (ax_mp ve_lt513 @ ax_mp ve_n513 word_shrEnc) (Lsyl anr anl)
-						anr))))
+			`(!! den_use aux2 ,(fS 13) @ exp @ !! den_use aux3 (! ir_catL2S _ aux1) @ exp @ bitr3d
+				(Lsyl anr @ sylc ir_semShr32 (Lsyl anr anl) anr)
+				(Lmpd (Lsyl anl anl) @ sylc (ax_mp ve_lt513 @ ax_mp ve_n513 word_shrEnc) (Lsyl anr anl)
+					anr)))
 		(theorem F ve_trunc ((bound k set) (yv tv set))
 			#"yv = Tb1 u100 -> (E. k (wNum word_V c64 cz k /\ wByte word_V c64 yv k tv) <-> tv = Tb1 mz)"
-			(fresh
-				`(den_use ,(fS 12) @ exp @ den_use ir_catL2S @ exp @ bitr3d
-					(Lsyl anr @ sylc ir_semTrunc8 (Lsyl anr anl) anr)
-					(Lmpd (Lsyl anl anl) @ sylc ve_trunc513 (Lsyl anr anl) anr))))
+			`(!! den_use aux2 ,(fS 12) @ exp @ !! den_use aux3 (! ir_catL2S _ aux1) @ exp @ bitr3d
+				(Lsyl anr @ sylc ir_semTrunc8 (Lsyl anr anl) anr)
+				(Lmpd (Lsyl anl anl) @ sylc ve_trunc513 (Lsyl anr anl) anr)))
 		(theorem F ve_shl ((bound k l set) (zv sv set))
 			#"zv = Tb1 mz -> (E. l E. k (wNum word_V c64 l zv /\ wNum word_V c64 k sv /\ paRem (pMul l u100000000) word_mod64 k) <-> sv = pMul (Tb1 mz) u100000000)"
-			(fresh
-				`(den_use ,(fS 14) @ exp @ den_use ir_catL2S @ exp @ bitr3d
-					(Lsyl anr @ sylc ir_semShl32 (Lsyl anr anl) anr)
-					(Lmpd (Lsyl anl anl) @ sylc (ax_mp ve_lt1K @ ax_mp word_tcOneNat word_shlEnc)
-						(Lsyl anr anl) anr))))
+			`(!! den_use aux2 ,(fS 14) @ exp @ !! den_use aux3 (! ir_catL2S _ aux1) @ exp @ bitr3d
+				(Lsyl anr @ sylc ir_semShl32 (Lsyl anr anl) anr)
+				(Lmpd (Lsyl anl anl) @ sylc (ax_mp ve_lt1K @ ax_mp word_tcOneNat word_shlEnc)
+					(Lsyl anr anl) anr)))
 		(theorem F ve_L6 ((bound v cv set) (o sv kv set))
 			#"sv = pMul (Tb1 mz) u100000000 /\ kv = u100000000 -> (yRes o (wW word_V c64 sv /\ wW word_V c64 kv) cv ((sv =s kv /\ wNum word_V c1 c1 cv \/ ~ sv =s kv /\ wNum word_V c1 cz cv) /\ wW word_V c1 cv) (yExit word_V o cv) <-> E. v (wNum word_V c1 c1 v /\ yExit word_V o v))"
 			'(ce_res (iand (Lsyl ve_w64s anl) (Lsyl ve_w64k anr))
@@ -100,12 +97,11 @@
 					tu100000000) (Lsyl ve_L6 @ iand anl (Lsyl anr @ Lsyl (bi1i word_Num64) @ Lsyl anl anr))))
 		(theorem F ve_L4 ((bound v cv kv sv l k set) (o zv set))
 			#"zv = Tb1 mz -> (yRes o (wW word_V c64 zv) sv (E. l E. k (wNum word_V c64 l zv /\ wNum word_V c64 k sv /\ paRem (pMul l u100000000) word_mod64 k) /\ wW word_V c64 sv) (yRes o T. kv (wNum word_V c64 u100000000 kv /\ wW word_V c64 kv) (yRes o (wW word_V c64 sv /\ wW word_V c64 kv) cv ((sv =s kv /\ wNum word_V c1 c1 cv \/ ~ sv =s kv /\ wNum word_V c1 cz cv) /\ wW word_V c1 cv) (yExit word_V o cv))) <-> E. v (wNum word_V c1 c1 v /\ yExit word_V o v))"
-			(fresh
-				'(ce_res ce_w64one
-					(!! opsUseNat s (La1i ve_nS) @ !! put sv @ exp @ iand
-						(mpbird (Lsyl ve_shl @ Lsyl anl anr) (mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)))
-						(Lsyl ve_w64s @ mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)))
-					(Lsyl ve_L5 @ mpbid (Lsyl ve_shl anl) (Lsyl anl anr)))))
+			'(ce_res ce_w64one
+				(!! opsUseNat s (La1i ve_nS) @ !! put sv @ exp @ iand
+					(mpbird (Lsyl ve_shl @ Lsyl anl anr) (mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)))
+					(Lsyl ve_w64s @ mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)))
+				(Lsyl ve_L5 @ mpbid (Lsyl ve_shl anl) (Lsyl anl anr))))
 		(theorem F ve_L3 ((bound v cv kv sv l k zv set) (o tv set))
 			#"tv = Tb1 mz -> (yRes o (wW word_V c8 tv) zv (wZext word_V c8 c64 tv zv /\ wW word_V c64 zv) (yRes o (wW word_V c64 zv) sv (E. l E. k (wNum word_V c64 l zv /\ wNum word_V c64 k sv /\ paRem (pMul l u100000000) word_mod64 k) /\ wW word_V c64 sv) (yRes o T. kv (wNum word_V c64 u100000000 kv /\ wW word_V c64 kv) (yRes o (wW word_V c64 sv /\ wW word_V c64 kv) cv ((sv =s kv /\ wNum word_V c1 c1 cv \/ ~ sv =s kv /\ wNum word_V c1 cz cv) /\ wW word_V c1 cv) (yExit word_V o cv)))) <-> E. v (wNum word_V c1 c1 v /\ yExit word_V o v))"
 			'(ce_res ce_w8one
@@ -130,11 +126,10 @@
 		# In the word model the body exits with the 1-bit word 1, and with nothing else
 		(theorem F ve_L0 ((bound v set) (o set))
 			#"conv_out word_V o <-> E. v (wNum word_V c1 c1 v /\ yExit word_V o v)"
-			(fresh
-				'(ax_mp tru @ ce_res Lid
-					(La1i @ eximi
-						(Lsyl (iand (sylibr word_Num64 @ iand (ce_below ve_nL ve_ltL) Lid) ve_w64x) anr) ve_nL)
-					(Lsyl ve_L1 @ Lsyl anr @ Lsyl (bi1i word_Num64) @ Lsyl anl anr))))
+			'(ax_mp tru @ ce_res Lid
+				(La1i @ eximi
+					(Lsyl (iand (sylibr word_Num64 @ iand (ce_below ve_nL ve_ltL) Lid) ve_w64x) anr) ve_nL)
+				(Lsyl (! ve_L1 _ aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 _ aux9) @ Lsyl anr @ Lsyl (bi1i word_Num64) @ Lsyl anl anr)))
 		# Every typed entry of the executed conversion example runs to exactly one outcome: exit with the 1-bit word 1
 		(theorem F pub word_convExit ((bound v set) (a c o set))
 			#"c ec. ir_ent word_V (conv_prog a) -> (yRun (ir_machine word_V (conv_prog a)) c o <-> E. v (wNum word_V c1 c1 v /\ yExit word_V o v))"
@@ -142,7 +137,7 @@
 		# The executed conversion example is safe on its typed entries: no UB and no stuck configuration is reachable
 		(theorem F pub word_convSafe ((a set))
 			#"ySafe (ir_machine word_V (conv_prog a)) (ir_dom (conv_prog a)) (ir_ent word_V (conv_prog a))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 				'(yBlockRule @ !! ax_gen c @ iand
 					(iand
 						(Lsyl (eximi @ eximi @ anim2 @ Lsyl (bi2i ir_domMem) (eximi @ eximi anl))
@@ -150,9 +145,8 @@
 					(iald @ sylbid word_convExit @ La1i @ eex @ Lmpd anr @ Lsyl wpExit @ Lsyl orl anl))))
 		# Non-vacuity: the conversion example admits a typed entry
 		(theorem F pub word_convNonvac ((bound c set) (a set)) #"E. c c ec. ir_ent word_V (conv_prog a)"
-			(fresh
-				'(ax_mp emptySet @ !! eex r @ Lmpd (La1i @ !! orderedPairExists e) @ Lcom12 @ !! eex e @
-					Lcom12 @ exp @ Lmpd (La1i @ !! orderedPairExists c) @ !! eximd c @ exp @ sylibr dv_entIff
-					@ !! put v @ exp @ Lsyl (!! iex e) @ iand (mpbird (Lsyl opCongA anl) (Lsyl anr anr)) @
-					iand anl @ !! put x @ exp @ Lsyl (!! iex r) @ iand (Lsyl anl @ Lsyl anl @ Lsyl anr anr)
-					(mpbird (Lsyl opCongA anl) (Lsyl anr @ Lsyl anl @ Lsyl anr anr)))))))
+			'(ax_mp emptySet @ !! eex r @ Lmpd (La1i @ ! orderedPairExists aux1 _ e) @ Lcom12 @ !! eex e @
+				Lcom12 @ exp @ Lmpd (La1i @ !! orderedPairExists c) @ !! eximd c @ exp @ sylibr dv_entIff
+				@ !! put v @ exp @ Lsyl (!! iex e) @ iand (mpbird (Lsyl opCongA anl) (Lsyl anr anr)) @
+				iand anl @ !! put x @ exp @ Lsyl (!! iex r) @ iand (Lsyl anl @ Lsyl anl @ Lsyl anr anr)
+				(mpbird (Lsyl opCongA anl) (Lsyl anr @ Lsyl anl @ Lsyl anr anr))))))

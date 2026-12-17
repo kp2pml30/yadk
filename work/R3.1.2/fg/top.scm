@@ -2,7 +2,6 @@
 (define-library (R3.1.2 fg top)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.2 fg topC) F) R3.1.2/fg/topC:))
 	(export F)
 	(begin

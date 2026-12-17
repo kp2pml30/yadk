@@ -36,7 +36,7 @@
 			#"E. h E. e E. b (h = fe_hM /\ e = E /\ b = B /\ E. k (wNum word_V c64 c1 k /\ store_update word_V c64 c8 w h e k b d))")
 		# Octets in `word_V`: byte 0 of an octet is itself
 		(theorem F fem_byte0 ((x i b set)) #"wByte word_V c8 x i b -> zEmpty i -> wW word_V c8 x -> b = x"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				(begin (define oct '(Lsyl anr (Lsyl (bi1i word_Byte8) anll)))
 					(define bel '(Lsyl (bi1i word_W8) anr))
 					`(exp
@@ -48,19 +48,18 @@
 		# `V mod 256` is an octet and the remainder of `V`
 		(theorem F fem_rem ((V class))
 			#"pNat V -> (pNat (ws_rem V word_mod8) /\ paLT (ws_rem V word_mod8) word_mod8) /\ paRem V word_mod8 (ws_rem V word_mod8)"
-			(fresh
-				(begin
-					(define e
-						'(Lmpd (Lsyl anr anr)
-							(sylc ws_remOf (La1i word_mod8Nat) (Lsyl indNatCv (Lsyl anl anr)))))
-					`(!! opsUse r (Lsyl (ax_mp word_tcM8Pos (ax_mp word_mod8Nat word_remTotal)) Lid)
-						(iand
-							(mpbid (Lsyl fer_belowEq (Lsyl Teqcom ,e))
-								(iand (Lsyl anl anr) (Lsyl anl (Lsyl anr anr))))
-							(mpbird (Lsyl word_remCongR ,e) (Lsyl anr anr)))))))
+			(begin
+				(define e
+					'(Lmpd (Lsyl anr anr)
+						(sylc ws_remOf (La1i word_mod8Nat) (Lsyl indNatCv (Lsyl anl anr)))))
+				`(!! opsUse r (Lsyl (ax_mp word_tcM8Pos (ax_mp word_mod8Nat word_remTotal)) Lid)
+					(iand
+						(mpbid (Lsyl fer_belowEq (Lsyl Teqcom ,e))
+							(iand (Lsyl anl anr) (Lsyl anl (Lsyl anr anr))))
+						(mpbird (Lsyl word_remCongR ,e) (Lsyl anr anr))))))
 		# Operations of the byte templates in `word_V`
 		(theorem F fem_opMem ((V P class) (w set)) #"fer_op V P (ir_fMem fe_hM) (ir_l1 w) fe_hM"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				(begin
 					(define f2
 						'(sylc ir_eqtr (Lsyl anlr anl) (sylc ir_pairEq (La1i mEqId) (Lsyl ir_eqcom anr))))
@@ -75,26 +74,24 @@
 		(define fem-q2 '(sylc ir_eqtr anlr (sylc ir_pairEq (Lsyl ir_eqcom anr) (La1i mEqId))))
 		(theorem F fem_opShr ((P X class) (w set))
 			#"pNat X -> paLT X u100000000 -> fer_op word_V P ir_fShr32 (ir_l2 (pMul X u100000000) w) X"
-			(fresh
-				`(exp @ fer_opId @ exp @ exp @ !! ir_use a
-					(Lsyl ws_natSet @ sylc pMulNat (Lsyl anl anll) (La1i tu100000000)) @ iand
-					(mpbird (Lsyl anl (sylc ir_semShr32 anllr ,fem-q2))
-						(cv_wLit (sylc pMulNat ,fem-n (La1i tu100000000)) (cv_mulLtD ,fem-n ,fem-l) anr))
-					(bitrd (aneqd (cv_shrCore ,fem-n ,fem-l anllr ,fem-q2 anr) (Lsyl ir_gateShr32 anllr))
-						(Lsyl bian2a @ exp @ mpbird (Lsyl fer_w64W anr)
-							(anwl (iand ,fem-n (cv_trD ,fem-n ,fem-l (La1i cv_kM)))))))))
+			`(exp @ !! fer_opId aux5 aux4 aux6 @ exp @ exp @ !! ir_use a
+				(Lsyl ws_natSet @ sylc pMulNat (Lsyl anl anll) (La1i tu100000000)) @ iand
+				(mpbird (Lsyl anl (sylc (! ir_semShr32 aux1 aux2 _ _ _ _ _ aux3) anllr ,fem-q2))
+					(cv_wLit (sylc pMulNat ,fem-n (La1i tu100000000)) (cv_mulLtD ,fem-n ,fem-l) anr))
+				(bitrd (aneqd (cv_shrCore ,fem-n ,fem-l anllr ,fem-q2 anr) (Lsyl ir_gateShr32 anllr))
+					(Lsyl bian2a @ exp @ mpbird (Lsyl fer_w64W anr)
+						(anwl (iand ,fem-n (cv_trD ,fem-n ,fem-l (La1i cv_kM))))))))
 		(theorem F fem_opShl ((P B class) (w set))
 			#"pNat B -> paLT B u100000000 -> fer_op word_V P ir_fShl32 (ir_l2 B w) (pMul B u100000000)"
-			(fresh
-				`(exp @ fer_opId @ exp @ exp @ !! ir_use a (Lsyl ws_natSet (Lsyl anl anll)) @ iand
-					(mpbird (Lsyl anl (sylc ir_semShl32 anllr ,fem-q2))
-						(cv_wLit ,fem-n (cv_trD ,fem-n ,fem-l (La1i cv_kM)) anr))
-					(bitrd (aneqd (cv_shlCore ,fem-n ,fem-l anllr ,fem-q2 anr) (Lsyl ir_gateShl32 anllr))
-						(Lsyl bian2a @ exp @ mpbird (Lsyl fer_w64W anr)
-							(anwl (iand (sylc pMulNat ,fem-n (La1i tu100000000)) (cv_mulLtD ,fem-n ,fem-l))))))))
+			`(exp @ !! fer_opId aux5 aux4 aux6 @ exp @ exp @ !! ir_use a (Lsyl ws_natSet (Lsyl anl anll)) @ iand
+				(mpbird (Lsyl anl (sylc (! ir_semShl32 aux1 aux2 _ _ _ _ _ aux3) anllr ,fem-q2))
+					(cv_wLit ,fem-n (cv_trD ,fem-n ,fem-l (La1i cv_kM)) anr))
+				(bitrd (aneqd (cv_shlCore ,fem-n ,fem-l anllr ,fem-q2 anr) (Lsyl ir_gateShl32 anllr))
+					(Lsyl bian2a @ exp @ mpbird (Lsyl fer_w64W anr)
+						(anwl (iand (sylc pMulNat ,fem-n (La1i tu100000000)) (cv_mulLtD ,fem-n ,fem-l)))))))
 		(theorem F fem_opZext ((P B class) (w set))
 			#"pNat B -> paLT B word_mod8 -> fer_op word_V P ir_fZext8 (ir_l2 B w) B"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				(begin (define sem (list 'sylc 'ir_semZext8 'anllr fem-q2))
 					(define b8 (list 'cv_bLit fem-n fem-l 'anr))
 					(define b64
@@ -106,7 +103,7 @@
 								(exp (!! ir_use a (Lsyl ws_natSet (Lsyl anl anll)) (iand (mpbird (Lsyl anl ,sem) (sylibr word_W8 ,b8)) (bitrd (aneqd (bitrd (Lsyl anr ,sem) (La1i word_Zext8To64)) (Lsyl ir_gateZext8 anllr)) (ibid (exp (sylc ir_eqtr (Lsyl ir_eqcom (Lsyl (bi2i mSetEq) (Lsyl anlr anr))) (anwl anr))) (exp (iand (iand (iand (anwl ,b8) ,b64) (Lsyl (bi1i mSetEq) (sylc ir_eqtr (anwl anr) (Lsyl ir_eqcom anr)))) (sylibr word_W64 ,b64))))))))))))))
 		(theorem F fem_opTrunc ((P V class) (w set))
 			#"pNat V -> paLT V u100000000 -> fer_op word_V P ir_fTrunc8 (ir_l2 V w) (ws_rem V word_mod8)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(begin (define wa (list 'cv_wLit fem-n (list 'cv_trD fem-n fem-l '(La1i cv_kM)) 'anr))
 					(define R (list 'Lsyl 'fem_rem (list 'anwl fem-n)))
 					`(exp
@@ -118,69 +115,62 @@
 		(define (fem-app th ps) (fem-go (list 'Lsyl th (car ps)) (cdr ps)))
 		# One-octet accesses in `word_V`: the offset is 0, the address is the base, the octet is the value
 		(theorem F fem_octCongB ((h q b c set)) #"b =s c -> (yOctet h q b <-> yOctet h q c)"
-			(fresh '(aneqd (exeqd @ aneq1d opCongB) (aleqd @ imeq2d eqeq2))))
+			'(aneqd (!! exeqd aux1 @ aneq1d opCongB) (!! aleqd aux2 @ imeq2d eqeq2)))
 		(theorem F fem_zero ((bound k z set))
 			#"wNum word_V c64 c1 k -> E. z (zEmpty z /\ wNum word_V c64 cz z /\ wLt word_V c64 z k)"
-			(fresh
-				(begin (define nz '(mpbird (La1i (ax_mp fer_w64z fer_num64)) (Lsyl (bi1i ir_emptyCz) anr)))
-					`(Lmpd (La1i emptySet)
-						(!! eximd z (exp (iand (iand anr ,nz) (sylc (eal (eal word_lawZeroLtOne)) ,nz anl))))))))
+			(begin (define nz '(mpbird (La1i (ax_mp fer_w64z fer_num64)) (Lsyl (bi1i ir_emptyCz) anr)))
+				`(Lmpd (La1i emptySet)
+					(!! eximd z (exp (iand (iand anr ,nz) (sylc (eal (eal word_lawZeroLtOne)) ,nz anl)))))))
 		(theorem F fem_addZ ((a z set)) #"wW word_V c64 a -> wNum word_V c64 cz z -> wAdd word_V c64 a z a"
-			(fresh
-				(begin (define ba '(Lsyl (bi1i word_W64) anl)) (define na (list 'word_belowNat ba))
-					`(exp
-						(sylibr word_Add64
-							(iand (iand (iand ,ba (Lsyl word_numBound64 anr)) ,ba)
-								(mpbird (Lsyl word_remCongT (mEqTrd (Lsyl Taddeq2 (mEqTrd (Lsyl word_numValue64 anr) (La1i fe_czMz))) (Lsyl pAdd0 ,na))) (word_remSelfD ,na (La1i word_mod64Nat) (Lsyl anr ,ba)))))))))
+			(begin (define ba '(Lsyl (bi1i word_W64) anl)) (define na (list 'word_belowNat ba))
+				`(exp
+					(sylibr word_Add64
+						(iand (iand (iand ,ba (Lsyl word_numBound64 anr)) ,ba)
+							(mpbird (Lsyl word_remCongT (mEqTrd (Lsyl Taddeq2 (mEqTrd (Lsyl word_numValue64 anr) (La1i fe_czMz))) (Lsyl pAdd0 ,na))) (word_remSelfD ,na (La1i word_mod64Nat) (Lsyl anr ,ba))))))))
 		(theorem F fem_emitOp ((bound e k v t set))
 			#"store_emit word_V c64 c8 e k v t -> wNum word_V c64 c1 k -> wW word_V c8 v -> zOp e v t"
-			(fresh
-				(begin (define lt '(Lsyl anl (Lsyl anll anll))) (define ad '(Lsyl anr (Lsyl anll anll)))
-					(define by '(Lsyl anlr anll)) (define op '(Lsyl anr anll))
-					(define zi
-						(list 'Lsyl '(bi2i ir_emptyCz)
-							(list 'mEqTrd (list 'word_index0 'anlr lt) '(La1i (Teqcom fe_czMz)))))
-					(define qe (list 'Lmpd ad (list 'sylc '(eal (eal (eal (eal word_lawOff0)))) 'anlr lt)))
-					(define bv (list 'Lsyl '(bi1i mSetEq) (fem-app 'fem_byte0 (list by zi 'anr))))
-					`(!! eex i
-						(!! eex q
-							(!! eex b (exp (exp (mpbid (bitrd (Lsyl opCongA ,qe) (Lsyl opCongB ,bv)) ,op)))))))))
+			(begin (define lt '(Lsyl anl (Lsyl anll anll))) (define ad '(Lsyl anr (Lsyl anll anll)))
+				(define by '(Lsyl anlr anll)) (define op '(Lsyl anr anll))
+				(define zi
+					(list 'Lsyl '(bi2i ir_emptyCz)
+						(list 'mEqTrd (list 'word_index0 'anlr lt) '(La1i (Teqcom fe_czMz)))))
+				(define qe (list 'Lmpd ad (list 'sylc '(eal (eal (eal (eal word_lawOff0)))) 'anlr lt)))
+				(define bv (list 'Lsyl '(bi1i mSetEq) (fem-app 'fem_byte0 (list by zi 'anr))))
+				`(!! eex i
+					(!! eex q
+						(!! eex b (exp (exp (mpbid (bitrd (Lsyl opCongA ,qe) (Lsyl opCongB ,bv)) ,op))))))))
 		(theorem F fem_dropOp ((bound e k t c set))
 			#"store_drop word_V c64 e k t -> wNum word_V c64 c1 k -> E. c zOp e c t"
-			(fresh
-				'(!! eex i @ !! eex q @ !! eex b @ exp @ !! put c @ exp @ mpbid
-					(bitrd
-						(Lsyl opCongA @ Lmpd (Lsyl anr (Lsyl anl (Lsyl anl anr))) @ sylc
-							(eal @ eal @ eal @ eal word_lawOff0) (Lsyl anr anr)
-							(Lsyl anl (Lsyl anl (Lsyl anl anr)))) (Lsyl opCongB (Lsyl eqcom anl)))
-					(Lsyl anr (Lsyl anl anr)))))
+			'(!! eex i @ !! eex q @ !! eex b @ exp @ !! put c @ exp @ mpbid
+				(bitrd
+					(Lsyl opCongA @ Lmpd (Lsyl anr (Lsyl anl (Lsyl anl anr))) @ sylc
+						(eal @ eal @ eal @ eal word_lawOff0) (Lsyl anr anr)
+						(Lsyl anl (Lsyl anl (Lsyl anl anr)))) (Lsyl opCongB (Lsyl eqcom anl)))
+				(Lsyl anr (Lsyl anl anr))))
 		(theorem F fem_dropI ((bound e b k t set))
 			#"zOp e b t -> wW word_V c64 e -> wNum word_V c64 c1 k -> store_drop word_V c64 e k t"
-			(fresh
-				`(exp @ exp @ Lmpd (Lsyl fem_zero anr) @ Lcom12 @ !! eex z @ Lcom12 @ exp @ Lsyl store_dropOf
-					@ iand (iand (Lsyl anr anr) ,(fem-app 'fem_addZ '((Lsyl anlr anl) (Lsyl anlr anr))))
-					(Lsyl anll anl))))
+			`(exp @ exp @ Lmpd (Lsyl fem_zero anr) @ Lcom12 @ !! eex z @ Lcom12 @ exp @ Lsyl store_dropOf
+				@ iand (iand (Lsyl anr anr) ,(fem-app 'fem_addZ '((Lsyl anlr anl) (Lsyl anlr anr))))
+				(Lsyl anll anl)))
 		(theorem F fem_emitI ((bound e k v t set))
 			#"zOp e v t -> wW word_V c64 e -> wNum word_V c64 c1 k -> wW word_V c8 v -> store_emit word_V c64 c8 e k v t"
-			(fresh
-				`(exp @ exp @ exp @ Lmpd (Lsyl fem_zero anlr) @ Lcom12 @ !! eex z @ Lcom12 @ exp @ Lsyl
-					store_emitOf @ iand
-					(iand (iand (Lsyl anr anr) ,(fem-app 'fem_addZ '((Lsyl anllr anl) (Lsyl anlr anr))))
-						,(fem-app '(eal (eal (eal word_lawByte0)))
-							'((Lsyl anlr anl) (Lsyl anr anr) (Lsyl anr anl)))) (Lsyl an3l anl))))
+			`(exp @ exp @ exp @ Lmpd (Lsyl fem_zero anlr) @ Lcom12 @ !! eex z @ Lcom12 @ exp @ Lsyl
+				store_emitOf @ iand
+				(iand (iand (Lsyl anr anr) ,(fem-app 'fem_addZ '((Lsyl anllr anl) (Lsyl anlr anr))))
+					,(fem-app '(eal (eal (eal word_lawByte0)))
+						'((Lsyl anlr anl) (Lsyl anr anr) (Lsyl anr anl)))) (Lsyl an3l anl)))
 		# The store of `v` at `e` adds the pair `<e, v>` and removes every other pair at `e`
 		(theorem F fem_contAt ((bound b e k v t set) (m d set))
 			#"store_content word_V c64 c8 m e k v d -> wW word_V c64 e -> wNum word_V c64 c1 k -> wW word_V c8 v -> (t es. d <-> zOp e v t \/ t es. m /\ ~ E. b zOp e b t)"
-			(fresh
-				`(exp @ exp @ exp @ bitrd (Lsyl store_contentAt an3l) @ oreqd
-					(ibid (exp ,(fem-app 'fem_emitOp '(anr (Lsyl anlr anl) (Lsyl anr anl))))
-						(exp ,(fem-app 'fem_emitI '(anr (Lsyl anllr anl) (Lsyl anlr anl) (Lsyl anr anl)))))
-					(aneq2d @ noteqd @ ibid (exp ,(fem-app 'fem_dropOp '(anr (Lsyl anlr anl))))
-						(Lcom12 @ !! eex b @ Lcom12 @ exp
-							,(fem-app 'fem_dropI '(anr (Lsyl anllr anl) (Lsyl anlr anl))))))))
+			`(exp @ exp @ exp @ bitrd (Lsyl store_contentAt an3l) @ oreqd
+				(ibid (exp ,(fem-app 'fem_emitOp '(anr (Lsyl anlr anl) (Lsyl anr anl))))
+					(exp ,(fem-app 'fem_emitI '(anr (Lsyl anllr anl) (Lsyl anlr anl) (Lsyl anr anl)))))
+				(aneq2d @ noteqd @ ibid (exp ,(fem-app 'fem_dropOp '(anr (Lsyl anlr anl))))
+					(Lcom12 @ !! eex b @ Lcom12 @ exp
+						,(fem-app 'fem_dropI '(anr (Lsyl anllr anl) (Lsyl anlr anl)))))))
 		(theorem F fem_octAt ((bound e k v set) (m d set))
 			#"store_content word_V c64 c8 m e k v d -> wW word_V c64 e -> wNum word_V c64 c1 k -> wW word_V c8 v -> yOctet d e v"
-			(fresh
+			(with-dummies (aux1)
 				`(exp @ exp @ exp @ iand
 					(mpi (!! orderedPairExists t) @ !! eximd t @ exp @ iand anr @ mpbird
 						,(fem-app 'fem_contAt
@@ -194,15 +184,14 @@
 							(!! put b (exp @ mpbird (Lsyl opCongB anl) anr)) (Lsyl anrl anl))))))
 		(theorem F fem_awayT ((bound e k v q c t set) (m d set))
 			#"store_content word_V c64 c8 m e k v d -> wW word_V c64 e -> wNum word_V c64 c1 k -> wW word_V c8 v -> ~ q =s e -> zOp q c t -> (t es. d <-> t es. m)"
-			(fresh
-				`(exp @ exp @ exp @ exp @ exp @ bitrd ,(fem-app 'fem_contAt '(an5l an4lr an3lr anllr)) @ ibid
-					(eord (exp @ sylc absurd (Lsyl anlr anl) @ Lsyl anl @ sylc opInject (Lsyl anr anl) anr)
-						(exp @ Lsyl anl anr))
-					(exp @ orrd @ iand anr @ nexd @ mtd (Lsyl anlr anl) @ exp @ Lsyl anl @ sylc opInject
-						(Lsyl anr (Lsyl anl anl)) anr))))
+			`(exp @ exp @ exp @ exp @ exp @ bitrd ,(fem-app 'fem_contAt '(an5l an4lr an3lr anllr)) @ ibid
+				(eord (exp @ sylc absurd (Lsyl anlr anl) @ Lsyl anl @ sylc opInject (Lsyl anr anl) anr)
+					(exp @ Lsyl anl anr))
+				(exp @ orrd @ iand anr @ !! nexd aux1 @ mtd (Lsyl anlr anl) @ exp @ Lsyl anl @ sylc opInject
+					(Lsyl anr (Lsyl anl anl)) anr)))
 		(theorem F fem_byteAway ((bound e k v q c set) (m d set))
 			#"store_content word_V c64 c8 m e k v d -> wW word_V c64 e -> wNum word_V c64 c1 k -> wW word_V c8 v -> ~ q =s e -> (yByte d q c <-> yByte m q c)"
-			(fresh
+			(with-dummies (aux1)
 				(begin
 					(define aw
 						(fem-app 'fem_awayT
@@ -214,9 +203,8 @@
 								(exp (exeqd (ibid (exp (iand anrl (mpbid ,aw anrr))) (exp (iand anrl (mpbird ,aw anrr))))))))))))
 		(theorem F fem_octAway ((bound e k v q c set) (m d set))
 			#"store_content word_V c64 c8 m e k v d -> wW word_V c64 e -> wNum word_V c64 c1 k -> wW word_V c8 v -> ~ q =s e -> (yOctet d q c <-> yOctet m q c)"
-			(fresh
-				`(exp @ exp @ exp @ exp @ aneqd ,(fem-app 'fem_byteAway '(an4l an3lr anllr anlr anr))
-					(aleqd @ imeq1d ,(fem-app 'fem_byteAway '(an4l an3lr anllr anlr anr))))))
+			`(exp @ exp @ exp @ exp @ aneqd ,(fem-app 'fem_byteAway '(an4l an3lr anllr anlr anr))
+				(!! aleqd aux1 @ imeq1d ,(fem-app 'fem_byteAway '(an4l an3lr anllr anlr anr)))))
 		# `p` under `n` more conjuncts
 		(define (fem-up p n) (if (= n 0) p (fem-up (list 'Lsyl p 'anl) (- n 1))))
 		# After a store at `e`: the octets of `n` away from `e` are those of `m`, and `n` adds only the pair `<e, v>` to `m`
@@ -225,13 +213,12 @@
 		(def F fem_new ((e v m n set) (dummy t set)) wff #"A. t (t es. n -> zOp e v t \/ t es. m)")
 		(theorem F fem_bodyCong ((d h e v m n p set))
 			#"n =s p -> (state_mem d h n /\ yOctet n e v /\ fem_away e m n /\ fem_new e v m n <-> state_mem d h p /\ yOctet p e v /\ fem_away e m p /\ fem_new e v m p)"
-			(fresh
-				'(aneqd (aneqd (aneqd state_memCongM octetCongH) (aleqd @ aleqd @ imeq2d @ bieq1d octetCongH))
-					(aleqd @ imeq1d elemEq2))))
+			'(aneqd (aneqd (aneqd state_memCongM octetCongH) (!! aleqd aux1 @ !! aleqd aux2 @ imeq2d @ bieq1d octetCongH))
+				(!! aleqd aux3 @ imeq1d elemEq2)))
 		# A store at `e` gives a memory with `v` at `e`, the old octets elsewhere and only the new pair added
 		(theorem F fem_upMem ((bound h e k v m n set) (w d set))
 			#"store_update word_V c64 c8 w h e k v d -> state_mem w h m -> wW word_V c64 e -> wNum word_V c64 c1 k -> wW word_V c8 v -> E. n (state_mem d h n /\ yOctet n e v /\ fem_away e m n /\ fem_new e v m n)"
-			(fresh
+			(with-dummies (aux1)
 				(begin (define (u k) (list 'Lsyl k 'an4l))
 					(define mm
 						(list 'sylc 'store_memUnique (list 'sylc 'state_memFrom (u 'an4l) (u 'an3lr)) 'an3lr))
@@ -256,14 +243,13 @@
 		# An octet `b` at `e` of a mapped memory: the 1-octet window at `e` is readable and loads exactly `b`
 		(theorem F fem_readable ((bound h e k m b set) (w set))
 			#"state_mem w h m -> yOctet m e b -> wW word_V c8 b -> wW word_V c64 e -> wNum word_V c64 c1 k -> state_readable word_V c64 w h e k"
-			(fresh
-				'(exp @ exp @ exp @ exp @ Lmpd (Lsyl fem_zero anr) @ Lcom12 @ !! eex z @ Lcom12 @ exp @ sylc
-					(store_readCell fem_spanOne)
-					(iand (iand (iand (Lsyl anlr anl) (Lsyl anlr anr)) (Lsyl anr anl)) (Lsyl anllr anl))
-					(sylc store_cellOf (Lsyl an4l anl) (Lsyl an3lr anl)))))
+			'(exp @ exp @ exp @ exp @ Lmpd (Lsyl fem_zero anr) @ Lcom12 @ !! eex z @ Lcom12 @ exp @ sylc
+				(store_readCell fem_spanOne)
+				(iand (iand (iand (Lsyl anlr anl) (Lsyl anlr anr)) (Lsyl anr anl)) (Lsyl anllr anl))
+				(sylc store_cellOf (Lsyl an4l anl) (Lsyl an3lr anl))))
 		(theorem F fem_loadIff ((bound h e k m b x set) (w set))
 			#"state_mem w h m -> yOctet m e b -> wW word_V c8 b -> wW word_V c64 e -> wNum word_V c64 c1 k -> (state_loadV word_V c64 c8 w h e k x <-> x = b)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 				(begin (define (g k n) (fem-up k n)) (define yl (g '(Lsyl anr anr) 2))
 					(define mm (list 'sylc 'store_memUnique (g '(Lsyl anl anr) 2) (g 'an4l 3)))
 					(define lt '(Lsyl anr (Lsyl anr anl))) (define emp '(Lsyl anll (Lsyl anr anl)))
@@ -283,24 +269,22 @@
 			'(ax_mp ir_c1IsSet @ !! eximi k (bi2i (ax_mp fer_w64u fer_num64))))
 		(theorem F fem_readEx ((bound h e m b k set) (w set))
 			#"state_mem w h m -> yOctet m e b -> wW word_V c8 b -> wW word_V c64 e -> E. k (wNum word_V c64 c1 k /\ state_readable word_V c64 w h e k)"
-			(fresh
-				`(exp @ exp @ exp @ Lmpd (La1i fem_one) @ !! eximd k @ exp @ iand anr
-					,(fem-app 'fem_readable
-						'((Lsyl an3l anl) (Lsyl anllr anl) (Lsyl anlr anl) (Lsyl anr anl) anr)))))
+			`(exp @ exp @ exp @ Lmpd (La1i fem_one) @ !! eximd k @ exp @ iand anr
+				,(fem-app 'fem_readable
+					'((Lsyl an3l anl) (Lsyl anllr anl) (Lsyl anlr anl) (Lsyl anr anl) anr))))
 		(theorem F fem_loadEx ((bound h e m b x k set) (w set))
 			#"state_mem w h m -> yOctet m e b -> wW word_V c8 b -> wW word_V c64 e -> (E. k (wNum word_V c64 c1 k /\ state_loadV word_V c64 c8 w h e k x) <-> x = b)"
-			(fresh
-				(begin
-					(define (li n)
-						(fem-app 'fem_loadIff
-							(list (fem-up 'an3l n) (fem-up 'anllr n) (fem-up 'anlr n) (fem-up 'anr n) 'anrl)))
-					`(exp
+			(begin
+				(define (li n)
+					(fem-app 'fem_loadIff
+						(list (fem-up 'an3l n) (fem-up 'anllr n) (fem-up 'anlr n) (fem-up 'anr n) 'anrl)))
+				`(exp
+					(exp
 						(exp
-							(exp
-								(ibid (Lcom12 (!! eex k (Lcom12 (exp (mpbid ,(li 1) anrr))))) (exp (Lmpd (La1i fem_one) (!! eximd k (exp (iand anr (mpbird ,(fem-app 'fem_loadIff (list (fem-up 'an3l 2) (fem-up 'anllr 2) (fem-up 'anlr 2) (fem-up 'anr 2) 'anr)) (Lsyl anr anl))))))))))))))
+							(ibid (Lcom12 (!! eex k (Lcom12 (exp (mpbid ,(li 1) anrr))))) (exp (Lmpd (La1i fem_one) (!! eximd k (exp (iand anr (mpbird ,(fem-app 'fem_loadIff (list (fem-up 'an3l 2) (fem-up 'anllr 2) (fem-up 'anlr 2) (fem-up 'anr 2) 'anr)) (Lsyl anr anl)))))))))))))
 		(theorem F fem_opLoad ((P E B class) (w set))
 			#"fe_hb w E B -> pNat E -> paLT E word_mod64 -> fer_op word_V P ir_fLoad8 (ir_l3 E fe_hM w) B"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 				(begin (define (bd k) (list 'Lsyl k (fem-up '(Lsyl anll anll) 2)))
 					(define hh
 						(list 'Lsyl '(bi1i mSetEq) (list 'sylc 'ir_eqtr (bd 'an5l) '(Lsyl ir_eqcom anr))))
@@ -326,33 +310,31 @@
 		# A one-octet store into a mapped memory exists
 		(theorem F fem_cover ((bound t e k v u set))
 			#"wNum word_V c64 c1 k -> wW word_V c8 v -> E. u A. t (store_emit word_V c64 c8 e k v t -> t es. u)"
-			(fresh
-				`(exp @ mpi (!! orderedPairExists p) @ Lcom12 @ !! eex p @ Lcom12 @ exp @ mpi
-					(! hullExists p p u) @ !! eximd u @ exp @ !! iald t @ exp @ sylc memberFlip
-					(sylc opUnique ,(fem-app 'fem_emitOp '(anr (Lsyl anl an3l) (Lsyl anr an3l))) anllr)
-					(Lsyl anr anlr))))
+			`(exp @ mpi (!! orderedPairExists p) @ Lcom12 @ !! eex p @ Lcom12 @ exp @ mpi
+				(! hullExists p p u) @ !! eximd u @ exp @ !! iald t @ exp @ sylc memberFlip
+				(sylc opUnique ,(fem-app 'fem_emitOp '(anr (Lsyl anl an3l) (Lsyl anr an3l))) anllr)
+				(Lsyl anr anlr)))
 		(theorem F fem_contEx ((bound e k v m n set))
 			#"wNum word_V c64 c1 k -> wW word_V c8 v -> E. n store_content word_V c64 c8 m e k v n"
-			(fresh '(exp @ Lmpd (sylc fem_cover anl anr) @ La1i @ !! eex u @ Lsyl store_patchExists Lid)))
+			'(exp @ Lmpd (sylc (!! fem_cover aux1) anl anr) @ La1i @ !! eex u @ Lsyl store_patchExists Lid))
 		(theorem F fem_stEx ((bound h e k v m d set) (w set))
 			#"state_mem w h m -> wW word_V c64 e -> wNum word_V c64 c1 k -> wW word_V c8 v -> E. d store_update word_V c64 c8 w h e k v d"
-			(fresh
-				'(!! eex g @ !! eex tt @ exp @ exp @ exp @ Lmpd (sylc fem_contEx anlr anr) @ Lcom12 @ !! eex n
-					@ Lcom12 @ exp @ Lsyl store_bankExists @ iand
-					(iand (Lsyl anl (Lsyl an3l anl)) (Lsyl anr (Lsyl an3l anl))) anr)))
+			'(!! eex g @ !! eex tt @ exp @ exp @ exp @ Lmpd (sylc fem_contEx anlr anr) @ Lcom12 @ !! eex n
+				@ Lcom12 @ exp @ Lsyl store_bankExists @ iand
+				(iand (Lsyl anl (Lsyl an3l anl)) (Lsyl anr (Lsyl an3l anl))) anr))
 		(theorem F fem_updCongS ((V N W class) (s h a k v d s2 set))
 			#"s =s s2 -> (store_update V N W s h a k v d <-> store_update V N W s2 h a k v d)"
-			(fresh '(exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq1d @ aneq1d @ aneq1d @ aneq1d opCongP)))
+			'(!! exeqd aux4 @ !! exeqd aux5 @ !! exeqd aux1 @ !! exeqd aux2 @ !! exeqd aux3 @ aneq1d @ aneq1d @ aneq1d @ aneq1d opCongP))
 		(theorem F fem_rdCongS ((V N class) (s h a k s2 set))
 			#"s =s s2 -> (state_readable V N s h a k <-> state_readable V N s2 h a k)"
-			(fresh '(exeqd @ aneq1d state_memCongS)))
+			'(!! exeqd aux1 @ aneq1d state_memCongS))
 		(theorem F fem_rdExCong ((bound k set) (s h a s2 set))
 			#"s =s s2 -> (E. k (wNum word_V c64 c1 k /\ state_readable word_V c64 s h a k) <-> E. k (wNum word_V c64 c1 k /\ state_readable word_V c64 s2 h a k))"
 			'(exeqd @ aneq2d fem_rdCongS))
 		# Store precondition and result in the catalog
 		(theorem F fem_effGSt ((bound c b a k set) (P class) (f q w set))
 			#"f = ir_eStore8 -> q = ir_pair c (ir_l3 b a w) -> E. k (wNum word_V c64 c1 k /\ state_readable word_V c64 w a b k) -> wW word_V c8 c -> ir_effG word_V P f q"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				'(exp @ exp @ exp @ orld @ Lsyl iex @ Lsyl iex @ Lsyl iex @ put @ exp @ iand
 					(iand
 						(iand (Lsyl an3l anr)
@@ -365,7 +347,7 @@
 			'(exeqd @ aneq2d fem_updCongS))
 		(theorem F fem_effRF ((X I class) (f q w d set))
 			#"ir_isSet X -> ir_isSet I -> f = ir_eStore8 -> q = ir_pair X (ir_l3 I fe_hM w) -> ir_effR word_V f q d -> fe_st w I X d"
-			(fresh
+			(with-dummies (aux1)
 				(begin
 					(define ne
 						'(ir_pairNe1 ir_czIsSet ir_czIsSet ir_n1IsSet ir_setIsSet (mt ir_eqcom ir_sNeCz)))
@@ -380,7 +362,7 @@
 								(eord (Lcom12 (!! eex c (!! eex b (!! eex a (!! eex w2 (Lcom12 (exp (Lmpd ,inj (exp (Lsyl iex (Lsyl iex (Lsyl iex (iand (iand (iand ,(ij 'anlr) ,(ij 'anllr)) ,(ij 'an3l)) (mpbid (Lsyl fem_updExCong ,(ij 'anr)) (Lsyl anr (Lsyl anr anl)))))))))))))))) (Lcom12 (!! eex e (!! eex c (!! eex b (!! eex a (!! eex w2 (Lcom12 (exp (sylc absurd (La1i ,ne) (sylc ir_eqtr3 (Lsyl anlr anl) (Lsyl anll anr))))))))))))))))))
 		(theorem F fem_effRB ((X I class) (f q w d set))
 			#"fe_st w I X d -> f = ir_eStore8 -> q = ir_pair X (ir_l3 I fe_hM w) -> ir_effR word_V f q d"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				(begin (define (bd k) (list 'Lsyl k '(Lsyl anll anr)))
 					`(!! eex hh
 						(!! eex ee
@@ -388,13 +370,12 @@
 								(exp (exp (orld (Lsyl iex (Lsyl iex (Lsyl iex (put (exp (iand (iand (Lsyl anlr anr) (sylc ir_eqtr (Lsyl anr anr) (sylc ir_pairEq (Lsyl ir_eqcom ,(bd 'anlr)) (sylc ir_pairEq (Lsyl ir_eqcom ,(bd 'anllr)) (sylc ir_pairEq (Lsyl ir_eqcom ,(bd 'an3l)) (sylc ir_pairEq (Lsyl ir_eqcom (Lsyl (bi2i mSetEq) anl)) (La1i mEqId))))))) (mpbird (Lsyl fem_updExCong anl) ,(bd 'anr)))))))))))))))))
 		(theorem F fem_effRSt ((X I class) (f q w d set))
 			#"ir_isSet X -> ir_isSet I -> f = ir_eStore8 -> q = ir_pair X (ir_l3 I fe_hM w) -> (ir_effR word_V f q d <-> fe_st w I X d)"
-			(fresh
-				`(exp @ exp @ exp @ ibid ,(fem-app 'fem_effRF '(an3l anllr anlr anr))
-					(exp ,(fem-app 'fem_effRB '(anr (Lsyl anlr anl) (Lsyl anr anl)))))))
+			`(exp @ exp @ exp @ ibid ,(fem-app 'fem_effRF '(an3l anllr anlr anr))
+				(exp ,(fem-app 'fem_effRB '(anr (Lsyl anlr anl) (Lsyl anr anl))))))
 		# Octets and addresses of a heap graph
 		(theorem F fem_elsOct ((bound e b set) (Z class) (m set))
 			#"fe_hels Z m -> yOctet m e b -> word_below Z e /\ word_below word_mod8 b"
-			(fresh
+			(with-dummies (aux1)
 				(begin (define inj '(sylc opInject (Lsyl anl (Lsyl anr anl)) (Lsyl anll anr)))
 					(define (bel x b)
 						(list 'mpbird (list 'Lsyl 'fer_belowEq (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl x inj)))
@@ -408,10 +389,10 @@
 			#"ir_isSet X /\ ir_isSet I /\ A. f A. q (f = ir_eStore8 -> q = ir_pair X (ir_l3 I fe_hM w) -> ir_effG word_V P f q) /\ E. d fe_st w I X d")
 		(theorem F fem_sokG ((bound f q set) (P X I class) (w set))
 			#"fem_sok P X I w -> f = ir_eStore8 -> q = ir_pair X (ir_l3 I fe_hM w) -> ir_effG word_V P f q"
-			(fresh '(Lsyl (!! eal q) @ Lsyl (!! eal f) anlr)))
+			(with-dummies (aux1) '(Lsyl (!! eal q) @ Lsyl (!! eal f) anlr)))
 		(theorem F fem_sokI ((P Z X E class) (w set))
 			#"fe_heap Z w -> pNat E -> paLT E Z -> ws_w64 Z -> pNat X -> paLT X word_mod8 -> fem_sok P X E w"
-			(fresh
+			(with-dummies (aux1)
 				(begin (define (c k n) (fem-up k (+ n 3))) (define (hb k n) (list 'Lsyl k (c 'an5l n)))
 					(define (xX n) (fem-up '(Lsyl anr (Lsyl anl anl)) n))
 					(define (eE n) (fem-up '(Lsyl anr anl) n)) (define (hM n) (fem-up 'anr n))
@@ -445,7 +426,7 @@
 				(hok #"H -> fem_sok P X I w")
 				(h #"H /\ fe_st w I X u -> fer_c K G u t -> (ir_out word_V P t o <-> R)"))
 			#"H -> fer_a (ir_pair cz (ir_kEff ir_eStore8 K)) G (ir_pair X (ir_l3 I fe_hM w)) w s -> (ir_out word_V P s o <-> E. u (fe_st w I X u /\ R))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
 				'(exp @ !! ir_use f (La1i (ir_pairIsSet ir_czIsSet ir_czIsSet)) @ !! ir_use k
 					(Lsyl hK (Lsyl anl anl)) @ Lmpd (Lsyl anr anll) @ Lcom12 @ !! eex p @ !! eex b @ !! eex g
 					@ !! eex q @ Lcom12 @ exp @ bitrd
@@ -467,14 +448,14 @@
 						(iand (Lsyl anl @ Lsyl an3l @ Lsyl anl an3l) (Lsyl anr an3l)))
 					(Lsyl fer_resEx @ Lsyl anr @ Lsyl hok @ Lsyl anl @ Lsyl an3l Lid))))
 		(theorem F fem_opCongQ ((V P F Q Q2 X class)) #"Q = Q2 -> (fer_op V P F Q X <-> fer_op V P F Q2 X)"
-			(fresh '(aleqd @ aleqd @ imeq2d @ imeq1d @ Lsyl ir_eqeq2 Lid)))
+			(with-dummies (aux1 aux2 aux3) '(aleqd @ aleqd @ imeq2d @ imeq1d @ Lsyl ir_eqeq2 Lid)))
 		(theorem F fem_opCongX ((V P F Q X X2 class)) #"X = X2 -> (fer_op V P F Q X <-> fer_op V P F Q X2)"
-			(fresh '(aleqd @ aleqd @ imeq2d @ imeq2d @ aneq2d @ aleqd @ bieq2d @ Lsyl ir_eqeq2 Lid)))
+			'(!! aleqd aux1 @ !! aleqd aux2 @ imeq2d @ imeq2d @ aneq2d @ !! aleqd aux3 @ bieq2d @ Lsyl ir_eqeq2 Lid))
 		(theorem F fem_w64Eq ((A B class)) #"A = B -> ws_w64 A -> ws_w64 B"
 			'(exp @ iand (mpbid (Lsyl bNatCong anl) (Lsyl anl anr))
 				(mpbid (Lsyl word_ltCongL anl) (Lsyl anr anr))))
 		(theorem F fem_hbOct ((w set) (E B class)) #"fe_hb w E B -> pNat B /\ paLT B word_mod8"
-			(fresh '(!! eex h @ !! eex m @ !! eex q @ !! eex b @ mpbid (Lsyl fer_belowEq anllr) anlr)))
+			'(!! eex h @ !! eex m @ !! eex q @ !! eex b @ mpbid (Lsyl fer_belowEq anllr) anlr))
 		# `X < 2^32` and its stack word `X * 2^32` are 64-bit words; so is a sum of two numbers below `2^32`
 		(theorem F fem_w32 ((X class)) #"pNat X -> paLT X u100000000 -> ws_w64 X"
 			'(exp @ iand anl (cv_trD anl anr (La1i cv_kM))))

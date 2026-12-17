@@ -149,6 +149,6 @@
 			#"ws_next M B S = ws_cSize M S"
 			(ws-do 20))
 		(theorem F ws_liveCong ((A B class)) #"A = B -> (ws_live A <-> ws_live B)"
-			(mm1-proof (tac-bind (ws-cw '(ws_live A) 'A) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (ws-cw '(ws_live A) 'A)))
 		(theorem F ws_nextCong ((M B S T class)) #"S = T -> ws_next M B S = ws_next M B T"
-			(mm1-proof (tac-bind (ws-cc '(ws_next M B S) 'S) (lambda (%v2) (fresh %v2)))))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24) (ws-cc '(ws_next M B S) 'S))))))

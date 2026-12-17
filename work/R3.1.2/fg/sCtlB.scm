@@ -27,26 +27,25 @@
 			'(Lsyl orr @ iand (La1i (ax_mp mEqId orr)) Lid))
 		# Updates of a typed cell exist (as R3.1.1 `fes_upEx`)
 		(theorem F fgc_ltCongL ((A B C class)) #"A = B -> (paLT A C <-> paLT B C)"
-			(mm1-proof (tac-bind (ws-cw '(paLT A C) 'A) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cw '(paLT A C) 'A))))
 		(theorem F fgc_upI ((bound h i x set) (w d set) (H I X class))
 			#"h = H /\ i = I /\ x = X /\ table_update w h i x d -> fe_up w H I X d"
 			'(Lsyl iex @ Lsyl iex iex))
 		(theorem F fgc_upCell ((bound d x set) (P class) (w h i a t n set))
 			#"E. x (table_cell w h i x /\ ir_val word_V P t x) -> E. d table_update w h n a d"
-			(fresh '(eex @ Lsyl (eex @ Lsyl table_updateExists anl) anl)))
+			'(eex @ Lsyl (!! eex aux1 @ Lsyl table_updateExists anl) anl))
 		(theorem F fgc_upCore ((bound d h t i x n a set) (P H E I X class) (w set))
 			#"(h = H /\ t = E /\ A. i (wW word_V c64 i -> E. x (table_cell w h i x /\ ir_val word_V P t x))) /\ (finiteNat n /\ n = I) /\ paLT I word_mod64 /\ a = X -> E. d fe_up w H I X d"
-			(fresh
-				'(Lmpd
-					(Lmpd
-						(mpbird (La1i word_W64) @ iand (Lsyl anl anllr) @ mpbird
-							(Lsyl fgc_ltCongL @ Lsyl anr anllr) @ Lsyl anr anl) @ Lsyl
-						(get @ exp @ exp @ Lsyl fgc_upCell @ Lmpd (mpbird (Lsyl wWCong anll) anr)
-							(Lsyl anr anl)) @ Lsyl anr an3l) @ eximd @ exp @ Lsyl fgc_upI @ iand
-					(iand (iand (Lsyl anll @ Lsyl an3l anl) (Lsyl anr @ Lsyl anllr anl)) (Lsyl anr anl)) anr)))
+			'(Lmpd
+				(Lmpd
+					(mpbird (La1i word_W64) @ iand (Lsyl anl anllr) @ mpbird
+						(Lsyl fgc_ltCongL @ Lsyl anr anllr) @ Lsyl anr anl) @ Lsyl
+					(get @ exp @ exp @ Lsyl fgc_upCell @ Lmpd (mpbird (Lsyl wWCong anll) anr)
+						(Lsyl anr anl)) @ Lsyl anr an3l) @ eximd @ exp @ Lsyl fgc_upI @ iand
+				(iand (iand (Lsyl anll @ Lsyl an3l anl) (Lsyl anr @ Lsyl anllr anl)) (Lsyl anr anl)) anr))
 		(theorem F fgc_upEx ((bound d set) (P H E I X class) (w set))
 			#"fe_cells word_V P H E w -> ws_w64 I -> ws_isSet X -> E. d fe_up w H I X d"
-			(fresh '(eex @ eex @ impd @ sem_eexd @ exp @ exp @ sem_eexd @ exp fgc_upCore)))
+			'(eex @ eex @ impd @ sem_eexd @ exp @ exp @ sem_eexd @ exp (!! fgc_upCore _ aux1 aux2 aux3 aux4 aux5 aux6)))
 		# The five writes of a label record: they exist and keep the instance world
 		(define (fgc-tab k) (nth (- k 1) '(fgc_wvK fgc_wvN fgc_wvB fgc_wvC1 fgc_wvC2)))
 		(define (fgc-cellp k) (irt-pj 9 (nth (- k 1) '(2 3 4 7 8))))
@@ -64,14 +63,14 @@
 						(irt-up (- k 1) (irt-pj 9 2)) (fgc-set k)) (list 'eximd (list 'exp (fgc-ex5 (+ k 1)))))))
 		(theorem F fgc_ex5 ((bound d1 d2 d3 d4 d5 set) (M B J X1 X2 X3 X4 X5 class) (w set))
 			#"fe_world word_V (fe_prog M) B w -> ws_w64 J -> ws_w64 X1 -> ws_w64 X2 -> ws_w64 X3 -> fe_has (fe_prog M) X4 fe_S0 -> fe_has (fe_prog M) X5 fe_S0 -> ws_isSet X4 -> ws_isSet X5 -> E. d1 E. d2 E. d3 E. d4 E. d5 (fe_up w fe_hK J X1 d1 /\ fe_up d1 fe_hN J X2 d2 /\ fe_up d2 fe_hB J X3 d3 /\ fe_up d3 fe_hC1 J X4 d4 /\ fe_up d4 fe_hC2 J X5 d5)"
-			(fresh (irt-expn 9 (fgc-ex5 1))))
+			(irt-expn 9 (fgc-ex5 1)))
 		(define (fgc-wld8 k)
 			(if (= k 0) (irt-pj 8 1)
 				(irt-app 'fg_worldUp (fgc-wld8 (- k 1)) (list 'Lsyl (irt-pj 5 k) (irt-pj 8 8)) (irt-pj 8 2)
 					(list 'Lsyl (fgc-tab k) (irt-pj 8 (+ 2 k))))))
 		(theorem F fgc_wUp5 ((M B J X1 X2 X3 X4 X5 class) (w d1 d2 d3 d4 d5 set))
 			#"fe_world word_V (fe_prog M) B w -> ws_w64 J -> ws_w64 X1 -> ws_w64 X2 -> ws_w64 X3 -> fe_has (fe_prog M) X4 fe_S0 -> fe_has (fe_prog M) X5 fe_S0 -> (fe_up w fe_hK J X1 d1 /\ fe_up d1 fe_hN J X2 d2 /\ fe_up d2 fe_hB J X3 d3 /\ fe_up d3 fe_hC1 J X4 d4 /\ fe_up d4 fe_hC2 J X5 d5) -> fe_world word_V (fe_prog M) B d5"
-			(fresh (irt-expn 8 (fgc-wld8 5))))
+			(irt-expn 8 (fgc-wld8 5)))
 		# Generic obligation of a block run that writes a label record and jumps to one configuration
 		(theorem F fgc_okUp5
 			((bound o d1 d2 d3 d4 d5 set) (G wff) (M B D S J X1 X2 X3 X4 X5 class) (F (class d5)) (d w set)
@@ -93,31 +92,31 @@
 						(lambda (%_)
 							(tac-bind
 								(tac-bind (mm1-have 'hex (irt-app 'fgc_ex5 'hw 'hj 'h1 'h2 'h3 'h4 'h5 's4 's5)) mm1-refine-value)
-								(lambda (%_) (tac-bind (fresh `(iand (sem_orN (sem_orN (Lsyl notnot1 hh) (nexd (sylibr notan2 (syld (bi1d (Lsyl eal hm)) (La1i (eex (eex (eex (eex (eex (Lsyl fek_goNotU anr))))))))))) (Lsyl notnot1 (Lmpd hex (sem_eexd (sem_eexd (sem_eexd (sem_eexd (sem_eexd (exp (Lmpd (Lsyl fgc_goEx (anwl hf)) (eximd (exp (mpbird (Lsyl eal (Lsyl hm anll)) ,(irt-iexs 5 '(iand (Lsyl anr anl) anr))))))))))))))) (iald (syld (bi1d (Lsyl eal hm)) (sem_eexd (sem_eexd (sem_eexd (sem_eexd (sem_eexd (exp (Lsyl (Lsyl orl orl) (Lmpd (Lsyl anr anr) (fgc_goJ (exp (Lsyl orr (mpbird (Lsyl fgc_inCong anr) (Lsyl hS (iand anll (Lsyl anl (Lsyl anr anl)))))))))))))))))))) mm1-refine-value))))))))
+								(lambda (%_) (tac-bind (with-dummies (aux1 aux2 aux3 aux4) `(iand (sem_orN (sem_orN (Lsyl notnot1 hh) (nexd (sylibr notan2 (syld (bi1d (Lsyl eal hm)) (La1i (eex (eex (eex (eex (eex (Lsyl fek_goNotU anr))))))))))) (Lsyl notnot1 (Lmpd hex (sem_eexd (sem_eexd (sem_eexd (sem_eexd (sem_eexd (exp (Lmpd (Lsyl fgc_goEx (anwl hf)) (eximd (exp (mpbird (Lsyl eal (Lsyl hm anll)) ,(irt-iexs 5 '(iand (Lsyl anr anl) anr))))))))))))))) (iald (syld (bi1d (Lsyl eal hm)) (sem_eexd (sem_eexd (sem_eexd (sem_eexd (sem_eexd (exp (Lsyl (Lsyl orl orl) (Lmpd (Lsyl anr anr) (fgc_goJ (exp (Lsyl orr (mpbird (Lsyl fgc_inCong anr) (Lsyl hS (iand anll (Lsyl anl (Lsyl anr anl)))))))))))))))))))) mm1-refine-value))))))))
 		# Congruences and small facts for the label push
 		(theorem F fgc_keep ((w d set) (H I X G J Y class))
 			#"fe_up w H I X d -> ~ G = H -> fe_cl w G J Y -> fe_cl d G J Y"
 			'(exp @ bi2d @ sylc fe_upOtherT anl anr))
 		(theorem F fgc_fokCb ((M B D class) (w set) (Fs Fn Fp Cb U class))
 			#"fg_fctx M B D w Fs Fn Fp Cb U -> ~ Fs = mz -> ws_le (pAdd Cb D) (pMul (ms D) U)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10)
 				`(exp @ Lmpd (sylc fg_fctxPop anl anr) @ La1i @ eex @ eex @ eex @ eex @ Lsyl ,(irt-pj 8 7) anr)))
 		(theorem F fgc_ctG ((F L R D G G2 C A Z P class))
 			#"G = G2 -> (fg_ct F L R D G C A Z P <-> fg_ct F L R D G2 C A Z P)"
-			(mm1-proof (tac-bind (ws-cw '(fg_ct F L R D G C A Z P) 'G) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (ws-cw '(fg_ct F L R D G C A Z P) 'G))))
 		(theorem F fgc_ctZ ((F L R D G C A Z Z2 P class))
 			#"Z = Z2 -> (fg_ct F L R D G C A Z P <-> fg_ct F L R D G C A Z2 P)"
-			(mm1-proof (tac-bind (ws-cw '(fg_ct F L R D G C A Z P) 'Z) (lambda (%v3) (fresh %v3)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (ws-cw '(fg_ct F L R D G C A Z P) 'Z))))
 		(theorem F fgc_leB ((B B2 P T class)) #"B = B2 -> (ws_le (pAdd B P) T <-> ws_le (pAdd B2 P) T)"
-			(mm1-proof (tac-bind (ws-cw '(ws_le (pAdd B P) T) 'B) (lambda (%v4) (fresh %v4)))))
+			(mm1-proof (ws-cw '(ws_le (pAdd B P) T) 'B)))
 		(theorem F fgc_segB ((w set) (A K Bs Bs2 class)) #"Bs = Bs2 -> (fg_seg w A K Bs <-> fg_seg w A K Bs2)"
-			(mm1-proof (tac-bind (ws-cw '(fg_seg w A K Bs) 'Bs) (lambda (%v5) (fresh %v5)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (ws-cw '(fg_seg w A K Bs) 'Bs))))
 		(theorem F fgc_segK ((w set) (A K K2 Bs class)) #"K = K2 -> (fg_seg w A K Bs <-> fg_seg w A K2 Bs)"
-			(mm1-proof (tac-bind (ws-cw '(fg_seg w A K Bs) 'K) (lambda (%v6) (fresh %v6)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (ws-cw '(fg_seg w A K Bs) 'K))))
 		(theorem F fgc_addL ((A B C class)) #"A = B -> pAdd A C = pAdd B C"
-			(mm1-proof (tac-bind (ws-cc '(pAdd A C) 'A) (lambda (%v7) (fresh %v7)))))
+			(mm1-proof (ws-cc '(pAdd A C) 'A)))
 		(theorem F fgc_w64Cong ((A B class)) #"A = B -> (ws_w64 A <-> ws_w64 B)"
-			(mm1-proof (tac-bind (ws-cw '(ws_w64 A) 'A) (lambda (%v8) (fresh %v8)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (ws-cw '(ws_w64 A) 'A))))
 		(theorem F fgc_le0 ((G wff) (X class) (h #"G -> pNat X")) #"G -> ws_le mz X"
 			'(mpbid (sylc ws_leCong (La1i mEqId) (Dadd01 h)) (fgl_leAdd (La1i pZeroNat) h)))
 		# `fg_actI` with label types, end type, operand base and peak terms
@@ -127,41 +126,41 @@
 				(let*
 					((h (lambda (i) (irt-up 4 (irt-pj 14 i)))) (eg (irt-up 3 'anr)) (ez (irt-up 2 'anr))
 						(eb (irt-up 1 'anr)) (ep 'anr) (r '(La1i mEqId)))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4)
 						(irt-expn 14
 							(list 'Lmpd (irt-pj 14 11)
 								(list 'sem_eexd (list 'exp (list 'Lmpd (irt-up 1 (irt-pj 14 12)) (list 'sem_eexd (list 'exp (list 'Lmpd (irt-up 2 (irt-pj 14 13)) (list 'sem_eexd (list 'exp (list 'Lmpd (irt-up 3 (irt-pj 14 14)) (list 'sem_eexd (list 'exp (irt-app 'fg_actI (h 1) (h 2) (h 3) (list 'mpbird (irt-app 'fgl_fLctxCong r r r r r r eg ez r eb) (h 4)) (list 'mpbird (list 'bitrd (list 'Lsyl 'fgc_ctG eg) (list 'bitrd (list 'Lsyl 'fgc_ctZ ez) (list 'Lsyl 'fgc_ctP ep))) (h 5)) (list 'mpbird (list 'bitrd (list 'Lsyl 'fgc_leB eb) (list 'Lsyl 'fgc_leP ep)) (h 6)) (list 'mpbird (list 'Lsyl 'fgc_segB eb) (h 7)) (list 'mEqTrd (h 8) (list 'Lsyl 'fgc_addL (list 'opsSym eb))) (h 9) (h 10)))))))))))))))))))
 		(theorem F fgc_actLs ((M B D C K V Ls Ls2 Fs U Sp Fp Cp class) (w set))
 			#"Ls = Ls2 -> (fg_act M B D w C K V Ls Fs U Sp Fp Cp <-> fg_act M B D w C K V Ls2 Fs U Sp Fp Cp)"
 			(mm1-proof
-				(tac-bind (ws-cw '(fg_act M B D w C K V Ls Fs U Sp Fp Cp) 'Ls) (lambda (%v9) (fresh %v9)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10) (ws-cw '(fg_act M B D w C K V Ls Fs U Sp Fp Cp) 'Ls))))
 		(theorem F fgc_runLs ((C K V L L2 F U Mm class))
 			#"L = L2 -> ws_run C K V L F U Mm = ws_run C K V L2 F U Mm"
-			(mm1-proof (tac-bind (ws-cc '(ws_run C K V L F U Mm) 'L) (lambda (%v10) (fresh %v10)))))
+			(mm1-proof (ws-cc '(ws_run C K V L F U Mm) 'L)))
 		# `fgc_relI` with a label list term
 		(theorem F fgc_relIL ((bound v fs u m fp cp w set) (M B D S C K Sp Ls class))
 			#"ws_isSet C -> ws_isSet K -> ws_isSet Sp -> ws_isSet Ls -> S = ws_run C K v Ls fs u m -> fe_world word_V (fe_prog M) B w -> fe_regs Sp fp cp u -> fg_act M B D w C K v Ls fs u Sp fp cp -> fg_rel M B D S (fe_cfg C Sp fp cp u w)"
 			(mm1-proof
 				(let* ((h (lambda (i) (list 'Lsyl (irt-pj 8 i) 'anl))))
-					(fresh
+					(with-dummies (aux1)
 						(irt-expn 8
 							(list 'Lmpd (irt-pj 8 4)
 								(list 'sem_eexd (list 'exp (irt-app 'fgc_relI (h 1) (h 2) (h 3) (list 'mEqTrd (h 5) '(Lsyl fgc_runLs (opsSym anr))) (h 6) (h 7) (list 'mpbird '(Lsyl fgc_actLs anr) (h 8)))))))))))
 		(theorem F fgc_cfgCp ((C Sp Fp Cp Cp2 U class) (w set))
 			#"Cp = Cp2 -> fe_cfg C Sp Fp Cp U w = fe_cfg C Sp Fp Cp2 U w"
-			(mm1-proof (tac-bind (ws-cc '(fe_cfg C Sp Fp Cp U w) 'Cp) (lambda (%v11) (fresh %v11)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) (ws-cc '(fe_cfg C Sp Fp Cp U w) 'Cp))))
 		(theorem F fgc_regsCp ((A B C C2 D class)) #"C = C2 -> (fe_regs A B C D <-> fe_regs A B C2 D)"
-			(mm1-proof (tac-bind (ws-cw '(fe_regs A B C D) 'C) (lambda (%v12) (fresh %v12)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (ws-cw '(fe_regs A B C D) 'C))))
 		(theorem F fgc_actCp ((M B D C K V Ls Fs U Sp Fp Cp Cp2 class) (w set))
 			#"Cp = Cp2 -> (fg_act M B D w C K V Ls Fs U Sp Fp Cp <-> fg_act M B D w C K V Ls Fs U Sp Fp Cp2)"
 			(mm1-proof
-				(tac-bind (ws-cw '(fg_act M B D w C K V Ls Fs U Sp Fp Cp) 'Cp) (lambda (%v13) (fresh %v13)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10) (ws-cw '(fg_act M B D w C K V Ls Fs U Sp Fp Cp) 'Cp))))
 		# `fgc_relIL` with a control top term
 		(theorem F fgc_relIL2 ((bound v fs u m fp w set) (M B D S C K Sp Ls Cp class))
 			#"ws_isSet C -> ws_isSet K -> ws_isSet Sp -> ws_isSet Ls -> ws_isSet Cp -> S = ws_run C K v Ls fs u m -> fe_world word_V (fe_prog M) B w -> fe_regs Sp fp Cp u -> fg_act M B D w C K v Ls fs u Sp fp Cp -> fg_rel M B D S (fe_cfg C Sp fp Cp u w)"
 			(mm1-proof
 				(let* ((h (lambda (i) (list 'Lsyl (irt-pj 9 i) 'anl))))
-					(fresh
+					(with-dummies (aux1)
 						(irt-expn 9
 							(list 'Lmpd (irt-pj 9 5)
 								(list 'sem_eexd (list 'exp (list 'mpbid '(Lsyl fgc_relCong (Lsyl fgc_cfgCp anr)) (irt-app 'fgc_relIL (h 1) (h 2) (h 3) (h 4) (h 6) (h 7) (list 'mpbird '(Lsyl fgc_regsCp anr) (h 8)) (list 'mpbird '(Lsyl fgc_actCp anr) (h 9))))))))))))
@@ -254,7 +253,7 @@
 						(lambda (%_)
 							(tac-bind
 								(tac-bind (mm1-have 'hd1 '(mEqTrd hd (Lsyl fgb_cfgC hc))) mm1-refine-value)
-								(lambda (%_) (tac-bind (tac-bind (mm1-have 'hhas (irt-app 'fgc_hasCfg '(Lsyl fg_hasSub hsubc) 'hCs 'hrg 'hd1)) mm1-refine-value) (lambda (%_) (tac-bind (tac-bind (mm1-have 'hblk '(mpbid (Lsyl fgc_blkCong htm) (Lsyl anr (sylc fg_blkSub hH hsubc)))) mm1-refine-value) (lambda (%_) (tac-bind (tac-bind (mm1-have 'hrun (irt-app 'fe_rBlock 'hblk 'hCs 'hd1 'hrg '(Lsyl anl hw) 'hkw 'hNw 'hBds 'hRs '(Lsyl fg_hasSub hBdsub) '(Lsyl fg_hasSub hRsub) 'hcp1 'hm1)) mm1-refine-value) (lambda (%_) (tac-bind (fresh (list 'fgc_okUp5 'hhas 'hrun 'hw 'wcp 'hkw 'hNw 'wsp '(Lsyl fg_hasSub hBdsub) '(Lsyl fg_hasSub hRsub) 'hBds 'hRs '(sylc fgc_cfgSet hBds hrg1) (fgc-cat '(fgc_blkS) (fgc-aw fgc-bhs) '(anr)))) mm1-refine-value))))))))))))))
+								(lambda (%_) (tac-bind (tac-bind (mm1-have 'hhas (irt-app 'fgc_hasCfg '(Lsyl fg_hasSub hsubc) 'hCs 'hrg 'hd1)) mm1-refine-value) (lambda (%_) (tac-bind (tac-bind (mm1-have 'hblk '(mpbid (Lsyl fgc_blkCong htm) (Lsyl anr (sylc fg_blkSub hH hsubc)))) mm1-refine-value) (lambda (%_) (tac-bind (tac-bind (mm1-have 'hrun (irt-app 'fe_rBlock 'hblk 'hCs 'hd1 'hrg '(Lsyl anl hw) 'hkw 'hNw 'hBds 'hRs '(Lsyl fg_hasSub hBdsub) '(Lsyl fg_hasSub hRsub) 'hcp1 'hm1)) mm1-refine-value) (lambda (%_) (tac-bind (refine (list '!! 'fgc_okUp5 'aux1 'aux2 'aux3 'aux4 'aux5 'aux6 'hhas 'hrun 'hw 'wcp 'hkw 'hNw 'wsp '(Lsyl fg_hasSub hBdsub) '(Lsyl fg_hasSub hRsub) 'hBds 'hRs '(sylc fgc_cfgSet hBds hrg1) (fgc-cat '(fgc_blkS) (fgc-aw fgc-bhs) '(anr)))) mm1-refine-value))))))))))))))
 		(theorem F fgc_ne0 ((B class)) #"pNat B -> ~ mz = ms B"
 			'(mtd pPeano1 (La1i Teqcom)))
 		(theorem F fgc_succNe ((A B class)) #"pNat A -> pNat B -> ~ A = B -> ~ ms A = ms B"
@@ -274,12 +273,12 @@
 				(values fgc-blkw fgc-ne)))
 		(theorem F fgc_sBlk1 ((M B D S I R class) (d set))
 			#"fg_hyp M B D -> fg_rel M B D S d -> ws_code S = ws_cons (ws_inst ws_tBlock I) R -> fg_ok M B D S d"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20)
 				(fgc-blkw 4 12 'orl 'fe_czMz '(mpbir (fgc_w64Cong fe_czMz) (iani pZeroNat wasm_zeroLt64))
 					'ws_doBlock #true)))
 		(theorem F fgc_sLoop1 ((M B D S I R class) (d set))
 			#"fg_hyp M B D -> fg_rel M B D S d -> ws_code S = ws_cons (ws_inst ws_tLoop I) R -> fg_ok M B D S d"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20)
 				(fgc-blkw 3 13 'orr 'fe_c1Ms
 					'(mpbir (fgc_w64Cong fe_c1Ms)
 						(iani (pSuccNat pZeroNat) (ordTrans (pSuccNat pZeroNat) wasm_oneLt32 wasm_mod32Lt64)))
@@ -292,7 +291,7 @@
 						(ce
 							'(mEqTrd (Lsyl anr anl)
 								(sylc ws_prEq (sylc ws_prEq (Lsyl anr anl) (La1i mEqId)) (La1i mEqId)))))
-					(fresh
+					(refine
 						(list 'exp
 							(list 'exp
 								(list 'exp (list 'Lmpd (irt-pj 4 3) (list 'eord (list 'exp (irt-app 'fgc_sBlk1 (h 1) (h 2) (list 'mEqTrd (h 4) '(sylc ws_prEq (sylc ws_prEq anr (La1i mEqId)) (La1i mEqId))))) (list 'exp (irt-app 'fgc_sLoop1 (h 1) (h 2) (list 'mEqTrd (h 4) '(sylc ws_prEq (sylc ws_prEq anr (La1i mEqId)) (La1i mEqId))))))))))))))))

@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source fullReturn)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source errnoBounds) F) R2.3.2-hello/source/errnoBounds:))
 	(export F)
 	(begin
@@ -11,10 +10,9 @@
 		(theorem F out_addLt
 			((G wff) (A B E class) (n #"G -> pNat A") (e #"G -> pNat E") (l #"G -> paLT A B"))
 			#"G -> paLT (pAdd A E) (pAdd B E)"
-			(fresh
-				'(!! opsUse k l @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
-					(Lsyl Taddeq1 (opsSym (DaddS1 (anwl n) (anwl e)))) @ mEqTrd
-					(Daddrass (Lsyl pSuccNat (anwl n)) (anwl e) (Lsyl indNatCv anrl)) (Lsyl Taddeq1 anrr))))
+			'(!! opsUse k l @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
+				(Lsyl Taddeq1 (opsSym (DaddS1 (anwl n) (anwl e)))) @ mEqTrd
+				(Daddrass (Lsyl pSuccNat (anwl n)) (anwl e) (Lsyl indNatCv anrl)) (Lsyl Taddeq1 anrr)))
 		(theorem F out_ltNeD ((G wff) (A B class) (n #"G -> pNat A") (l #"G -> paLT A B")) #"G -> ~ A = B"
 			'(mtd (Lsyl ordIrrefl n) @ exp @ mpbird (Lsyl ordLtCongR anr) (anwl l)))
 		(theorem F out_notAdd ((R E class) (e #"pNat E") (b #"paLT (pAdd (ms sys_linuxMax) E) word_mod64"))

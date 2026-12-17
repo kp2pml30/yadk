@@ -2,7 +2,6 @@
 (define-library (R3.1.1 fe accept)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.1 fe defs) F) R3.1.1/fe/defs:))
 	(export F)
 	(begin

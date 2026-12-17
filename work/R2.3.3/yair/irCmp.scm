@@ -2,7 +2,6 @@
 (define-library (R2.3.3 yair irCmp)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 yair irCat) F) R2.3.3/yair/irCat:))
 	(export F)
 	(begin
@@ -40,4 +39,4 @@
 		# The `trunc8` result is an octet when octets of 64-bit words are
 		(theorem F pub ir_truncWord ((bound a x set) (V class) (f q w set) (h #"word_byteTyped V c64"))
 			#"f = ir_fTrunc8 -> q = ir_l2 a w -> ir_opR V f q x -> wW V c8 x"
-			(fresh '(exp @ syl6 (eex @ Lsyl (eal @ eal @ eal h) anr) (bi1d @ Lsyl anr @ imp ir_semTrunc8))))))
+			'(exp @ syl6 (!! eex aux1 @ Lsyl (eal @ eal @ eal h) anr) (bi1d @ Lsyl anr @ imp ir_semTrunc8)))))

@@ -14,16 +14,14 @@
 		(def F zNat ((n set) (dummy D set)) wff #"A. D (zInd D -> n es. D)")
 		(def F zOmega ((O set) (dummy n set)) wff #"A. n (n es. O <-> zNat n)")
 		(theorem F pub naturalZero ((bound z set)) #"zEmpty z -> zNat z"
-			(fresh '(!! iald D @ Lcom12 @ Lsyl (!! eal z) anl)))
+			(with-dummies (aux1 aux2) '(!! iald D @ Lcom12 @ Lsyl (!! eal z) anl)))
 		(theorem F indStepAt ((bound a b set) (D set)) #"zInd D -> a es. D -> zSucc a b -> b es. D"
-			(fresh '(Lsyl (!! eal b) @ Lsyl (!! eal a) anr)))
+			(with-dummies (aux1) '(Lsyl (!! eal b) @ Lsyl (!! eal a) anr)))
 		(theorem F pub naturalStep ((bound a b set)) #"zSucc a b -> zNat a -> zNat b"
-			(fresh
-				'(exp @ !! iald D @ exp @ Lmpd anll @ Lmpd (Lmpd anr (Lsyl (!! eal D) anlr))
-					(Lsyl (!! indStepAt a b) anr))))
+			'(exp @ !! iald D @ exp @ Lmpd anll @ Lmpd (Lmpd anr (Lsyl (!! eal D) anlr))
+				(Lsyl (!! indStepAt a b) anr)))
 		(theorem F pub naturalMinimal ((bound D set) (n set)) #"zInd D -> zNat n -> n es. D"
 			'(Lcom12 eal))
 		(theorem F pub omegaFromInductive ((bound D O set)) #"zInd D -> E. O zOmega O"
-			(fresh
-				'(mpi (! separate D O n (zNat n)) @ eximd @ alimd @ Lsyl (Lcom12 bitr) @ Lsyl bian1a
-					naturalMinimal)))))
+			'(mpi (! separate D O n (zNat n)) @ eximd @ alimd @ Lsyl (Lcom12 bitr) @ Lsyl bian1a
+				naturalMinimal))))

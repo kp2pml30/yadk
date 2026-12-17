@@ -32,9 +32,8 @@
 				(ws_caseStep pZeroNat (ws_rowOkAt r34f_seq r34f_nth r34f_rowOk)
 					(La1i (absurd bytes_noZeroIndex)))))
 		(theorem F r34f_typed () #"ws_typed r34f_fs bytes_empty bytes_empty bytes_empty mz mz"
-			(fresh
-				'(ws_typedI (orl (orl mEqId)) (orl (orl mEqId)) fg_tysEmpty r34f_seq
-					(ian (ws_seqEx r34f_seq) (!! ax_gen i @ !! ax_gen r r34f_rows)) r34f_nth ws_fstPr)))
+			'(ws_typedI (orl (orl mEqId)) (orl (orl mEqId)) fg_tysEmpty r34f_seq
+				(ian (!! ws_seqEx aux1 r34f_seq) (!! ax_gen i @ !! ax_gen r r34f_rows)) r34f_nth ws_fstPr))
 		(theorem F r34f_byte () #"bytes_seq (seq_cons mz bytes_empty) (ms mz)"
 			'(mpbir (wasm_bseqCong (fgt_consOne (ws_natSet pZeroNat))) (bytes_oneSeqC pZeroNat wasm_zeroLt8)))
 		(theorem F pub r34f_valid () #"ws_valid r34f_mod"

@@ -2,7 +2,6 @@
 (define-library (R3.1.3 stage R3.1.2 fg sCtl)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.3 fg sCtlE) F) R3.1.3/fg/sCtlE:))
 	(export F)
 	(begin

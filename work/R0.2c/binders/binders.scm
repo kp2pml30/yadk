@@ -2,7 +2,6 @@
 (define-library (R0.2c binders binders)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R0.2c binders base) F) R0.2c/binders/base:))
 	(export F)
 	(begin
@@ -25,11 +24,10 @@
 		(theorem F pub pAx8 ((A B C class)) #"A = B -> pEl A C -> pEl B C"
 			'(bi1d bEl1))
 		(theorem F bFin ((x y set)) #"x =s y -> (finiteNat x <-> finiteNat y)"
-			(fresh '(!! exeqd C @ aneqd elemEq (!! aleqd I @ imeq2d elemEq))))
+			'(!! exeqd C @ aneqd elemEq (!! aleqd I @ imeq2d elemEq)))
 		(theorem F bElCv ((x set) (C class)) #"pEl x C <-> x ec. C"
-			(fresh
-				'(ibii (!! eex y @ sylc ax_8b (Lsyl (bi1i mSetEq) anl) anr)
-					(!! put y @ exp @ iand (Lsyl (bi2i mSetEq) anl) (sylc (Lsyl ax_8b eqcom) anl anr)))))
+			'(ibii (!! eex y @ sylc ax_8b (Lsyl (bi1i mSetEq) anl) anr)
+				(!! put y @ exp @ iand (Lsyl (bi2i mSetEq) anl) (sylc (Lsyl ax_8b eqcom) anl anr))))
 		(theorem F bEqAt ((y set) (A class) (x set)) #"y = A -> (x = A <-> x =s y)"
 			'(syl6bb mSetEq @ bicomd bEq2))
 		(theorem F bBound ((y set) (A class) (bound x set) (P (wff x)))

@@ -2,7 +2,6 @@
 (define-library (R2.3.2 yair sumLive)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2 yair sumJumps) F) R2.3.2/yair/sumJumps:)
 		(prefix (only (R2.3.2 yair sumProgress) F) R2.3.2/yair/sumProgress:))
 	(export F)
@@ -18,16 +17,13 @@
 			'(sylbi ctrMem @ sylibr ctrMem @ anim2 @ !! alimi v @ !! alimi e @ imim2i h))
 		(theorem F pub sum_admittedTyped ((V class) (heap asum aret c set))
 			#"c ec. sumC V heap asum aret -> c ec. sumTyped V asum aret"
-			(fresh
-				'(sylbi uMem @ sylibr uMem @ orim1 @ ctrForget @ anim2 @ decAForget @ decAForget @ decAForget
-					@ decAForget @ decAForget @ anim2 (La1i tru))))
+			'(sylbi (!! uMem aux1) @ sylibr (!! uMem aux2) @ orim1 @ !! ctrForget aux3 aux5 @ anim2 @ !! decAForget aux4 aux7 @ !! decAForget aux6 aux9 @ !! decAForget aux8 aux11
+				@ !! decAForget aux10 aux14 @ !! decAForget aux12 aux13 @ anim2 (La1i tru)))
 		(theorem F sumTypedHas ((V class) (asum aret c set))
 			#"c ec. sumTyped V asum aret -> yHas (sumD asum aret) c"
-			(fresh
-				'(sylbi uMem @ eor (sylbi ctrMem @ imp @ hasOf @ sylibr dMem @ orld anl)
-					(sylbi ctrMem @ imp @ hasOf @ sylibr dMem @ orrd anl))))
+			'(sylbi (!! uMem aux1) @ eor (sylbi ctrMem @ imp @ !! hasOf aux5 aux4 @ sylibr dMem @ orld anl)
+				(sylbi ctrMem @ imp @ !! hasOf aux3 aux2 @ sylibr dMem @ orrd anl)))
 		(theorem F pub sum_admittedLive ((V class) (heap asum aret c set) (hL #"sumLaws V"))
 			#"c ec. sumC V heap asum aret -> yLive (yMachine (sumPc V heap asum aret) (sumD asum aret) (sumTyped V asum aret)) c"
-			(fresh
-				'(rsyl sum_admittedTyped @ Lmpd sumEntryProgress @ !! eximd o @ exp @ sylibr machine_run @
-					iand (iand (iand (La1i (sum_jumps hL)) anl) (Lsyl sumTypedHas anl)) (orld anr))))))
+			'(rsyl sum_admittedTyped @ Lmpd sumEntryProgress @ !! eximd o @ exp @ sylibr machine_run @
+				iand (iand (iand (La1i (sum_jumps hL)) anl) (Lsyl sumTypedHas anl)) (orld anr)))))

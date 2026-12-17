@@ -1,0 +1,7 @@
+do {
+  (def (kept x) x)
+  (def (gone x) x)
+};
+provable sort wff;
+term t: wff;
+axiom ax: $ t $;

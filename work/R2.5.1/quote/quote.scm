@@ -2,7 +2,6 @@
 (define-library (R2.5.1 quote quote)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.5.1 quote link) F) R2.5.1/quote/link:))
 	(export F)
 	(begin

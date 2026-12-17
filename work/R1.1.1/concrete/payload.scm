@@ -2,7 +2,6 @@
 (define-library (R1.1.1 concrete payload)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.1.1 tags) F) R1.1.1/tags:)
 		(prefix (only (R1.1.1 byte) F) R1.1.1/byte:))
 	(export F)
@@ -22,7 +21,7 @@
 			#"G -> (word_numAt M a b <-> word_numAt M x y)"
 			'(aneqd (Lsyl word_belowCong k) (Teqeqd (word_asClass k) (word_asClass h))))
 		(theorem F word_paLtRight ((A B C class)) #"B = C -> (paLT A B <-> paLT A C)"
-			(fresh '(!! exeqd d @ aneq2d Teqeq2)))
+			'(!! exeqd d @ aneq2d Teqeq2))
 		(theorem F word_ltAtCong ((G wff) (M class) (a b x y set) (h #"G -> a =s x") (k #"G -> b =s y"))
 			#"G -> (word_ltAt M a b <-> word_ltAt M x y)"
 			'(aneqd (aneqd (Lsyl word_belowCong h) (Lsyl word_belowCong k))

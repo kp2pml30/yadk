@@ -2,7 +2,6 @@
 (define-library (R3.1.3 p4frame)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.3 backend frame) F) R3.1.3/backend/frame:))
 	(export F)
 	(begin

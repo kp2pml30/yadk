@@ -2,7 +2,6 @@
 (define-library (R3.4a wrAcc)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.4a decls) F) R3.4a/decls:)
 		(prefix (only (R3.4a wrOk) F) R3.4a/wrOk:))
 	(export F)

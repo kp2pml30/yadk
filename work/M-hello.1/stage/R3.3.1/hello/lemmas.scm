@@ -11,24 +11,22 @@
 		(import-unit F R3.2.1/stage/R3.3.1/writer/writer:F)
 		(import-unit F R3.2.1/stage/R2.1.1/fixture/helpers:F)
 		(theorem F wrHello_atEq ((A B class) (i b set)) #"A = B -> (bytes_at A i b <-> bytes_at B i b)"
-			(fresh '(!! exeqd p @ aneq2d tagElt)))
+			'(!! exeqd p @ aneq2d tagElt))
 		(theorem F wrHello_catEqd
 			((G wff) (A B N M C D class) (ha #"G -> A = B") (hn #"G -> N = M") (hc #"G -> C = D"))
 			#"G -> bytes_cat A N C = bytes_cat B M D"
-			(fresh
-				'(!! mAbsCond p @ !! exeqd i @ !! exeqd b @ aneq2d @ oreqd (Lsyl wrHello_atEq ha) @ !! exeqd j
-					@ aneqd (Lsyl wrHello_atEq hc) (Lsyl Teqeq1 @ Lsyl Taddeq1 hn))))
+			'(!! mAbsCond p @ !! exeqd i @ !! exeqd b @ aneq2d @ oreqd (Lsyl wrHello_atEq ha) @ !! exeqd j
+				@ aneqd (Lsyl wrHello_atEq hc) (Lsyl Teqeq1 @ Lsyl Taddeq1 hn)))
 		(theorem F wrHello_catEq ((A B N M C D class) (ha #"A = B") (hn #"N = M") (hc #"C = D"))
 			#"bytes_cat A N C = bytes_cat B M D"
 			'(ax_mp tru @ wrHello_catEqd (La1i ha) (La1i hn) (La1i hc)))
 		(theorem F wrHello_oneEq ((A B class) (h #"A = B")) #"bytes_one A = bytes_one B"
-			(fresh '(ax_mp h @ !! mAbsCond p @ !! exeqd i @ !! exeqd b @ aneq2d @ aneq2d Teqeq2)))
+			'(ax_mp h @ !! mAbsCond p @ !! exeqd i @ !! exeqd b @ aneq2d @ aneq2d Teqeq2))
 		(theorem F wrHello_offEq ((T K L class)) #"K = L -> wr_off T K = wr_off T L"
-			(fresh
-				'(!! mAbsCond i @ !! exeqd z @ !! exeqd e @ !! exeqd n @ !! exeqd v @ !! exeqd o @ aneq1d @
-					aneq2d @ aneq1d Teqeq2)))
+			'(!! mAbsCond i @ !! exeqd z @ !! exeqd e @ !! exeqd n @ !! exeqd v @ !! exeqd o @ aneq1d @
+				aneq2d @ aneq1d Teqeq2))
 		(theorem F wrHello_codeEq ((T V F N M L class)) #"M = L -> wr_code T V F N M = wr_code T V F N L"
-			(fresh '(!! mAbsCond p @ !! exeqd i @ !! exeqd b @ aneq2d @ !! exeqd k @ aneq1d lit_belowLen)))
+			(with-dummies (aux1) '(!! mAbsCond p @ !! exeqd i @ !! exeqd b @ aneq2d @ !! exeqd k @ aneq1d lit_belowLen)))
 		# One division step, read through an evaluated argument
 		(theorem F wrHello_digit
 			((X Y R Q class) (e #"X = Y") (nr #"pNat R") (lr #"paLT R word_mod8") (nq #"pNat Q")

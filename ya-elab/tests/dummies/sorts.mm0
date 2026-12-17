@@ -1,0 +1,9 @@
+delimiter $ ( ) $;
+provable sort wff;
+free sort ord;
+term al {x: ord} (p: wff x): wff;
+term all {p: wff} (q: wff p): wff;
+axiom gen {x: ord} (p: wff x): $ p $ > $ al x p $;
+axiom inst {x: ord} (p: wff): $ al x p $ > $ p $;
+axiom all_gen {p: wff} (q: wff p): $ q $ > $ all p q $;
+axiom all_elim {p: wff} (q: wff p): $ all p q $ > $ q $;

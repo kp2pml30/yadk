@@ -18,7 +18,7 @@
 			#"{t | E. i E. v (zOp i v t /\ finiteNat i /\ finiteNat v /\ few_sel A K L i v)}")
 		(theorem F few_tabAt ((A K L class) (t set) (bound i v set))
 			#"t ec. few_tab A K L <-> E. i E. v (zOp i v t /\ finiteNat i /\ finiteNat v /\ few_sel A K L i v)"
-			(fresh '(mBeta @ !! exeqd i @ !! exeqd v @ aneq1d @ aneq1d @ aneq1d opOut)))
+			'(!! mBeta aux1 @ !! exeqd i @ !! exeqd v @ aneq1d @ aneq1d @ aneq1d opOut))
 		(theorem F few_selCong ((A K L class) (i j x v set))
 			#"i =s j -> x =s v -> (few_sel A K L i x <-> few_sel A K L j v)"
 			'(exp @ oreqd
@@ -32,37 +32,33 @@
 			((bound t set) (G (wff t)) (A K L class) (O P Q set) (o #"G -> zOmega O")
 				(p #"G -> iPowerBound O P") (q #"G -> iPowerBound P Q"))
 			#"G -> t ec. few_tab A K L -> t es. Q"
-			(fresh
-				'(syl5 (bi1i few_tabAt) @ Lcom12 @ !! eex i @ !! eex v @ Lcom12 @ exp @ Lmpd (Lsyl an3l anr) @
-					bsOp (Lsyl p anl) (Lsyl q anl)
-					(mpbird (Lsyl (!! omegaFinite i) (Lsyl o anl)) (Lsyl anllr anr))
-					(mpbird (Lsyl (!! omegaFinite v) (Lsyl o anl)) (Lsyl anlr anr)))))
+			'(syl5 (bi1i few_tabAt) @ Lcom12 @ !! eex i @ !! eex v @ Lcom12 @ exp @ Lmpd (Lsyl an3l anr) @
+				bsOp (Lsyl p anl) (Lsyl q anl)
+				(mpbird (Lsyl (!! omegaFinite i) (Lsyl o anl)) (Lsyl anllr anr))
+				(mpbird (Lsyl (!! omegaFinite v) (Lsyl o anl)) (Lsyl anlr anr))))
 		(theorem F few_tabSet ((A K L class) (bound s set)) #"E. s s = few_tab A K L"
-			(fresh
-				'(!! eex O
-					(!! eex P
-						(!! eex Q (exp @ exp @ Lsyl (!! bsSep s t) @ !! iald t @ few_tabBound anr anlr anll)
-							(!! powerBound Q)) (!! powerBound P)) (!! omegaExists O))))
+			'(!! eex O
+				(!! eex P
+					(!! eex Q (exp @ exp @ Lsyl (!! bsSep s t) @ !! iald t @ few_tabBound anr anlr anll)
+						(!! powerBound Q)) (!! powerBound P)) (!! omegaExists O)))
 		(theorem F few_tabIn ((A K L class) (s i u t set))
 			#"s = few_tab A K L -> zOp i u t -> t es. s -> finiteNat u /\ few_sel A K L i u"
-			(fresh
-				'(exp @ exp @ Lmpd (Lsyl (bi1i few_tabAt) @ mpbid (Lsyl bCEval anll) (sylibr mMember anr)) @
-					Lcom12 @ !! eex j @ !! eex w @ Lcom12 @ exp @ iand
-					(mpbird (Lsyl finiteCEq @ Lsyl anr @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))
-						(Lsyl anlr anr))
-					(mpbird
-						(sylc few_selCong (Lsyl anl @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))
-							(Lsyl anr @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))) (Lsyl anr anr)))))
+			'(exp @ exp @ Lmpd (Lsyl (bi1i few_tabAt) @ mpbid (Lsyl bCEval anll) (sylibr mMember anr)) @
+				Lcom12 @ !! eex j @ !! eex w @ Lcom12 @ exp @ iand
+				(mpbird (Lsyl finiteCEq @ Lsyl anr @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))
+					(Lsyl anlr anr))
+				(mpbird
+					(sylc few_selCong (Lsyl anl @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))
+						(Lsyl anr @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))) (Lsyl anr anr))))
 		(theorem F few_tabRead ((A K L class) (bound i x set) (s set))
 			#"s = few_tab A K L -> finiteNat i -> finiteNat x -> few_sel A K L i x -> state_at s i x"
-			(fresh
-				'(exp @ exp @ exp @ iand
-					(!! opsUse t (La1i orderedPairExists) @ Lsyl (!! iex t) @ iand anr @ sylib mMember @
-						mpbird (Lsyl bCEval (Lsyl an3l anl)) @ sylibr few_tabAt @ Lsyl (!! iex i) @ Lsyl
-						(!! iex x) @ iand (iand (iand anr (Lsyl anllr anl)) (Lsyl anlr anl)) (Lsyl anr anl))
-					(!! iald u @ exp @ Lmpd anr @ Lcom12 @ !! eex t @ Lcom12 @ exp @ sylc few_selFun
-						(Lsyl anr @ Lmpd anrr @ sylc few_tabIn (Lsyl (Lsyl an3l anl) anl) anrl)
-						(Lsyl (Lsyl anr anl) anl)))))
+			'(exp @ exp @ exp @ iand
+				(!! opsUse t (La1i orderedPairExists) @ Lsyl (!! iex t) @ iand anr @ sylib mMember @
+					mpbird (Lsyl bCEval (Lsyl an3l anl)) @ sylibr few_tabAt @ Lsyl (!! iex i) @ Lsyl
+					(!! iex x) @ iand (iand (iand anr (Lsyl anllr anl)) (Lsyl anlr anl)) (Lsyl anr anl))
+				(!! iald u @ exp @ Lmpd anr @ Lcom12 @ !! eex t @ Lcom12 @ exp @ sylc few_selFun
+					(Lsyl anr @ Lmpd anrr @ sylc few_tabIn (Lsyl (Lsyl an3l anl) anl) anrl)
+					(Lsyl (Lsyl anr anl) anl))))
 		(define (few-nat e)
 			(mm1-lazy
 				(let ((%m4 e))
@@ -101,58 +97,54 @@
 							(else (mm1-error "match: no arm matches" %m14)))))))
 		(define (fl n) (if (= n 1) 'anl (list 'Lsyl 'anl (fl (- n 1)))))
 		(theorem F few_inAb ((y set) (bound z set) (p (wff z))) #"y ec. {z | p} <-> A. z (z =s y -> p)"
-			(fresh '(bitr ax_clab (!! mEval w @ !! aleqd z @ imeq1d eqeq2))))
+			'(bitr ax_clab (!! mEval w @ !! aleqd z @ imeq1d eqeq2)))
 		(theorem F few_v64 ((P K class) (bound t x set) (h #"paLT K word_mod64"))
 			#"t = ir_tWord ir_w64 -> finiteNat x -> x = K -> ir_val word_V P t x"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				'(exp @ exp @ orld @ orld @ orld @ orrd @ iand anll @ sylibr word_W64 @ iand anlr @ mpbird
 					(Lsyl word_ltCongL anr) (La1i h))))
 		(theorem F few_endIn ((bound x s b set))
 			#"x = mz -> s = fe_S0 -> b = fe_tEnd -> ir_block x s b e. fe_xProg"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1)
 					(tac-bind (few-set '(ir_block (mz) (fe_S0) (fe_tEnd)))
 						(lambda (%u21)
 							(tac-return
-								`(exp @ exp @ !! opsUse y (La1i ,%u21) @ Lsyl (!! iex y) @ iand (mEqTrd anr @ Lsyl Teqcom @ sylc ir_pairEq an3l @ sylc ir_pairEq anllr anlr) (sylibr few_inAb @ iald @ exp @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orrd @ mEqTrd (sylibr mSetEq anr) (Lsyl anr anl))))))
-					(lambda (%v22) (fresh %v22)))))
+								`(exp @ exp @ !! opsUse y (La1i ,%u21) @ Lsyl (!! iex y) @ iand (mEqTrd anr @ Lsyl Teqcom @ sylc ir_pairEq an3l @ sylc ir_pairEq anllr anlr) (sylibr few_inAb @ iald @ exp @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orld @ orrd @ mEqTrd (sylibr mSetEq anr) (Lsyl anr anl)))))))))
 		(theorem F few_vEnd ((bound t x set))
 			#"t = ir_tCode fe_S0 -> finiteNat x -> x = mz -> ir_val word_V fe_xProg t x"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2)
 					(tac-bind (few-set '(fe_S0))
 						(lambda (%u23)
 							(tac-bind (few-set '(fe_tEnd))
-								(lambda (%u24) (tac-return `(exp @ exp @ !! opsUse s (La1i ,%u23) @ !! opsUse b (La1i ,%u24) @ orld @ orld @ orrd @ Lsyl (!! iex s) @ iand (mEqTrd (Lsyl anl an3l) @ sylc ir_pairEq (La1i mEqId) (Lsyl Teqcom anlr)) (Lsyl (!! iex b) @ Lmpd anr @ sylc few_endIn anllr anlr)))))))
-					(lambda (%v25) (fresh %v25)))))
+								(lambda (%u24) (tac-return `(exp @ exp @ !! opsUse s (La1i ,%u23) @ !! opsUse b (La1i ,%u24) @ orld @ orld @ orrd @ Lsyl (!! iex s) @ iand (mEqTrd (Lsyl anl an3l) @ sylc ir_pairEq (La1i mEqId) (Lsyl Teqcom anlr)) (Lsyl (!! iex b) @ Lmpd anr @ sylc few_endIn anllr anlr))))))))))
 		(theorem F few_hv
 			((P E A K L class) (bound t i x set) (hk #"pNat K") (hl #"pNat L")
 				(vk #"t = E -> finiteNat x -> x = K -> ir_val word_V P t x")
 				(vl #"t = E -> finiteNat x -> x = L -> ir_val word_V P t x"))
 			#"t = E -> finiteNat i -> E. x (finiteNat x /\ few_sel A K L i x /\ ir_val word_V P t x)"
-			(fresh
-				'(exp @ casesda
-					(Lmpd (La1i hk) @ !! eximd x @ exp @ iand
-						(iand (Lsyl anl anr) (orld @ iand (Lsyl anr anl) (Lsyl anr anr)))
-						(Lmpd (Lsyl anr anr) (sylc vk (Lsyl anll anl) (Lsyl anl anr))))
-					(Lmpd (La1i hl) @ !! eximd x @ exp @ iand
-						(iand (Lsyl anl anr) (orrd @ iand (Lsyl anr anl) (Lsyl anr anr)))
-						(Lmpd (Lsyl anr anr) (sylc vl (Lsyl anll anl) (Lsyl anl anr)))))))
+			'(exp @ casesda
+				(Lmpd (La1i hk) @ !! eximd x @ exp @ iand
+					(iand (Lsyl anl anr) (orld @ iand (Lsyl anr anl) (Lsyl anr anr)))
+					(Lmpd (Lsyl anr anr) (sylc vk (Lsyl anll anl) (Lsyl anl anr))))
+				(Lmpd (La1i hl) @ !! eximd x @ exp @ iand
+					(iand (Lsyl anl anr) (orrd @ iand (Lsyl anr anl) (Lsyl anr anr)))
+					(Lmpd (Lsyl anr anr) (sylc vl (Lsyl anll anl) (Lsyl anl anr))))))
 		# Bank `d` holds table `m` at handle `H`
 		(def F few_at ((d set) (H class) (m set) (dummy h set)) wff #"E. h (h = H /\ state_at d h m)")
 		(theorem F few_cells
 			((P H E A K L class) (bound t i x m set) (g d w set)
 				(hv #"t = E -> finiteNat i -> E. x (finiteNat x /\ few_sel A K L i x /\ ir_val word_V P t x)"))
 			#"zOp g d w -> few_at d H m -> m = few_tab A K L -> ir_isSet E -> fe_cells word_V P H E w"
-			(fresh
-				`(exp @ exp @ exp @ Lmpd (Lsyl anr anll) @ Lcom12 @ !! eex h @ Lcom12 @ exp @ !! opsUse t
-					(Lsyl anr anl) @ Lsyl (!! iex h) @ Lsyl (!! iex t) @ iand (iand (Lsyl anrl anl) anr) @ !!
-					iald i @ exp @ Lmpd (sylc hv (Lsyl anr anl) (Lsyl anl (sylib word_W64 anr))) @ !! eximd x
-					@ exp @ iand
-					(Lsyl (!! table_cellIntro m) @ iand
-						(sylc table_bankFrom (Lsyl an3l ,(fl 4)) (Lsyl anrr ,(fl 3)))
-						(Lmpd (Lsyl anlr anr) @ Lmpd (Lsyl anll anr) @ sylc few_tabRead (Lsyl anlr ,(fl 4))
-							(Lsyl anl (sylib word_W64 (Lsyl anr anl))))) (Lsyl anr anr))))
+			`(exp @ exp @ exp @ Lmpd (Lsyl anr anll) @ Lcom12 @ !! eex h @ Lcom12 @ exp @ !! opsUse t
+				(Lsyl anr anl) @ Lsyl (!! iex h) @ Lsyl (!! iex t) @ iand (iand (Lsyl anrl anl) anr) @ !!
+				iald i @ exp @ Lmpd (sylc hv (Lsyl anr anl) (Lsyl anl (sylib word_W64 anr))) @ !! eximd x
+				@ exp @ iand
+				(Lsyl (!! table_cellIntro m) @ iand
+					(sylc table_bankFrom (Lsyl an3l ,(fl 4)) (Lsyl anrr ,(fl 3)))
+					(Lmpd (Lsyl anlr anr) @ Lmpd (Lsyl anll anr) @ sylc few_tabRead (Lsyl anlr ,(fl 4))
+						(Lsyl anl (sylib word_W64 (Lsyl anr anl))))) (Lsyl anr anr)))
 		(theorem F few_x32Nat () #"pNat (pMul (ms mz) u100000000)"
 			'(pMulNat (pSuccNat pZeroNat) tu100000000))
 		(theorem F few_x32Lt () #"paLT (pMul (ms mz) u100000000) word_mod64"
@@ -170,17 +162,16 @@
 			#"t = ir_tWord ir_w64 -> finiteNat i -> E. x (finiteNat x /\ few_sel (ms mz) B mz i x /\ ir_val word_V fe_xProg t x)"
 			'(few_hv (ax_mp hB anl) pZeroNat (few_v64 (ax_mp hB anr)) (few_v64 wasm_zeroLt64)))
 		(theorem F few_inOne ((z set)) #"z = mz -> z ec. ms mz"
-			(fresh '(Lsyl (bi2i few_inAb) @ iald @ exp @ orrd @ mEqTrd (sylibr mSetEq anr) anl)))
+			'(Lsyl (bi2i few_inAb) @ !! iald aux1 @ exp @ orrd @ mEqTrd (sylibr mSetEq anr) anl))
 		(theorem F few_budVal ((B class) (i x set) (hB #"ws_w64 B"))
 			#"finiteNat x /\ few_sel (ms mz) B mz i x -> i = cz -> wNum word_V c64 B x"
-			(fresh
-				'(exp @ Lmpd (Lsyl anr anl) @ eord
-					(exp @ sylibr word_Num64 @ iand
-						(iand (Lsyl anl anll) (mpbird (Lsyl word_ltCongL anrr) (La1i (ax_mp hB anr)))) anrr)
-					(exp @ sylc absurd anrl (Lsyl few_inOne anlr)))))
+			'(exp @ Lmpd (Lsyl anr anl) @ eord
+				(exp @ sylibr word_Num64 @ iand
+					(iand (Lsyl anl anll) (mpbird (Lsyl word_ltCongL anrr) (La1i (ax_mp hB anr)))) anrr)
+				(exp @ sylc absurd anrl (Lsyl few_inOne anlr))))
 		(theorem F few_budget ((B class) (bound b set) (g d w set) (hB #"ws_w64 B"))
 			#"zOp g d w -> few_at d fe_hBT b -> b = few_tab (ms mz) B mz -> fe_budget word_V B w"
-			(fresh
+			(with-dummies (aux1)
 				`(exp @ exp @ Lmpd anlr @ Lcom12 @ !! eex h @ Lcom12 @ exp @ !! opsUse i (La1i ir_czIsSet) @
 					Lsyl (!! iex h) @ Lsyl (!! iex i) @ iand (iand (Lsyl anrl anl) anr) @ !! iald x @ exp @
 					Lmpd anr @ Lcom12 @ !! eex u @ Lcom12 @ exp @ Lmpd
@@ -234,7 +225,7 @@
 						(begin (define k (- 8 i)) (list '!! 'opsUse (few-h k) (list 'La1i (few-isn k)) acc))))))
 		(define (few-cell k) (if (= k 0) (fl 8) (if (= k 8) 'anr (list 'Lsyl 'anr (fl (- 8 k))))))
 		(theorem F few_bank ((z o b set)) #"few_bankE z o b"
-			(fresh (few-bankPf)))
+			(few-bankPf))
 		(define (few-cellPf k hv E m)
 			(mm1-lazy
 				(tac-bind (tac-bind (few-set E) (lambda (%v28) (tac-return (list 'La1i %v28))))
@@ -245,12 +236,11 @@
 		(theorem F few_world ((B class) (bound z o b set) (g d w set) (hB #"ws_w64 B"))
 			#"zOp g d w -> few_bankP d z o b -> z = few_tab cz mz mz -> o = few_tab (ms mz) (pMul (ms mz) u100000000) mz -> b = few_tab (ms mz) B mz -> fe_world word_V fe_xProg B w"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27)
 					(tac-bind (few-cellPf 0 'few_hvOS '(ir_tWord (ir_w64)) 'anlr)
 						(lambda (%u30)
 							(tac-bind (few-cellPf 1 'few_hvZ64 '(ir_tWord (ir_w64)) 'anllr)
-								(lambda (%u31) (tac-bind (few-cellPf 2 'few_hvZ64 '(ir_tWord (ir_w64)) 'anllr) (lambda (%u32) (tac-bind (few-cellPf 3 'few_hvZ64 '(ir_tWord (ir_w64)) 'anllr) (lambda (%u33) (tac-bind (few-cellPf 4 'few_hvZ64 '(ir_tWord (ir_w64)) 'anllr) (lambda (%u34) (tac-bind (few-cellPf 5 'few_hvZ64 '(ir_tWord (ir_w64)) 'anllr) (lambda (%u35) (tac-bind (few-cellPf 6 'few_hvZC '(ir_tCode (fe_S0)) 'anllr) (lambda (%u36) (tac-bind (few-cellPf 7 'few_hvZC '(ir_tCode (fe_S0)) 'anllr) (lambda (%u37) (tac-bind (few-cellPf 8 '(few_hvBT hB) '(ir_tWord (ir_w64)) 'anr) (lambda (%u38) (tac-return `(exp @ exp @ exp @ exp @ iand (iand (iand (iand (iand (iand (iand (iand (iand ,%u30 ,%u31) ,%u32) ,%u33) ,%u34) ,%u35) ,%u36) ,%u37) ,%u38) (Lmpd anr @ sylc (few_budget hB) an4l (Lsyl ,(few-cell 8) an3lr))))))))))))))))))))))
-					(lambda (%v39) (fresh %v39)))))
+								(lambda (%u31) (tac-bind (few-cellPf 2 'few_hvZ64 '(ir_tWord (ir_w64)) 'anllr) (lambda (%u32) (tac-bind (few-cellPf 3 'few_hvZ64 '(ir_tWord (ir_w64)) 'anllr) (lambda (%u33) (tac-bind (few-cellPf 4 'few_hvZ64 '(ir_tWord (ir_w64)) 'anllr) (lambda (%u34) (tac-bind (few-cellPf 5 'few_hvZ64 '(ir_tWord (ir_w64)) 'anllr) (lambda (%u35) (tac-bind (few-cellPf 6 'few_hvZC '(ir_tCode (fe_S0)) 'anllr) (lambda (%u36) (tac-bind (few-cellPf 7 'few_hvZC '(ir_tCode (fe_S0)) 'anllr) (lambda (%u37) (tac-bind (few-cellPf 8 '(few_hvBT hB) '(ir_tWord (ir_w64)) 'anr) (lambda (%u38) (tac-return `(exp @ exp @ exp @ exp @ iand (iand (iand (iand (iand (iand (iand (iand (iand ,%u30 ,%u31) ,%u32) ,%u33) ,%u34) ,%u35) ,%u36) ,%u37) ,%u38) (Lmpd anr @ sylc (few_budget hB) an4l (Lsyl ,(few-cell 8) an3lr)))))))))))))))))))))))))
 		(theorem F few_params () #"ws_params (fe_fn ws_xMod mz) = ws_xI32"
 			'(mEqTr (ws_fstEq ws_xModF) ws_getParams))
 		(theorem F few_atT () #"ws_at (ws_params (fe_fn ws_xMod mz)) mz = mz"
@@ -267,26 +257,23 @@
 		(theorem F few_entry ((bound o set) (g d w set))
 			#"zOp g d w -> few_at d fe_hOS o -> o = few_tab (ms mz) (pMul (ms mz) u100000000) mz -> few_entE w"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (few-set '(fe_cfg (fe_aEntry) sp (mz) (mz) (mz) w))
-						(lambda (%u40)
-							(tac-return
-								`(exp @ exp @ Lmpd anlr @ Lcom12 @ !! eex h @ Lcom12 @ exp @ !! opsUseNat sp (La1i (pSuccNat pZeroNat)) @ !! opsUseNat z (La1i pZeroNat) @ !! opsUseNat x (La1i few_x32Nat) @ !! opsUse c (La1i ,%u40) @ Lsyl (!! iex c) @ Lsyl (!! iex sp) @ iand anr @ orrd @ Lsyl (!! iex h) @ Lsyl (!! iex z) @ Lsyl (!! iex x) @ iand (iand (iand (iand (iand (iand (Lsyl anrl ,(fl 4)) (Lsyl anrr ,(fl 2))) (La1i few_eqT)) (La1i few_eqK)) (Lsyl anrr ,(fl 3))) (Lsyl (!! table_cellIntro o) @ iand (sylc table_bankFrom (Lsyl anll ,(fl 5)) (Lsyl anrr ,(fl 4))) (Lmpd (orld @ iand (Lsyl few_inOne (Lsyl anrr ,(fl 2))) (Lsyl anrr anl)) @ Lmpd (Lsyl anrl anl) @ sylc few_tabRead (Lsyl anr ,(fl 5)) (Lsyl anrl ,(fl 2))))) (orld @ iand (La1i few_atT) @ mEqTrd (Lsyl anrr anl) (La1i (Teqcom (Tmuleq1 few_atK))))))))
-					(lambda (%v41) (fresh %v41)))))
+				(tac-bind (few-set '(fe_cfg (fe_aEntry) sp (mz) (mz) (mz) w))
+					(lambda (%u40)
+						(tac-return
+							`(exp @ exp @ Lmpd anlr @ Lcom12 @ !! eex h @ Lcom12 @ exp @ !! opsUseNat sp (La1i (pSuccNat pZeroNat)) @ !! opsUseNat z (La1i pZeroNat) @ !! opsUseNat x (La1i few_x32Nat) @ !! opsUse c (La1i ,%u40) @ Lsyl (!! iex c) @ Lsyl (!! iex sp) @ iand anr @ orrd @ Lsyl (!! iex h) @ Lsyl (!! iex z) @ Lsyl (!! iex x) @ iand (iand (iand (iand (iand (iand (Lsyl anrl ,(fl 4)) (Lsyl anrr ,(fl 2))) (La1i few_eqT)) (La1i few_eqK)) (Lsyl anrr ,(fl 3))) (Lsyl (!! table_cellIntro o) @ iand (sylc table_bankFrom (Lsyl anll ,(fl 5)) (Lsyl anrr ,(fl 4))) (Lmpd (orld @ iand (Lsyl few_inOne (Lsyl anrr ,(fl 2))) (Lsyl anrr anl)) @ Lmpd (Lsyl anrl anl) @ sylc few_tabRead (Lsyl anr ,(fl 5)) (Lsyl anrl ,(fl 2))))) (orld @ iand (La1i few_atT) @ mEqTrd (Lsyl anrr anl) (La1i (Teqcom (Tmuleq1 few_atK))))))))))
 		# The goal with its witnesses as dummies
 		(def F few_goal ((B class) (dummy c w set)) wff
 			#"E. c E. w (fe_world word_V fe_xProg B w /\ fe_entry ws_xMod ws_xArgs c w)")
 		(theorem F few_goalT ((B class) (hB #"ws_w64 B")) #"few_goal B"
-			(fresh
-				`(ax_mp tru @ !! opsUse z (La1i (! few_tabSet #"cz" #"mz" #"mz" z)) @ !! opsUse o
-					(La1i (! few_tabSet #"ms mz" #"pMul (ms mz) u100000000" #"mz" o)) @ !! opsUse b
-					(La1i (! few_tabSet #"ms mz" #"B" #"mz" b)) @ !! opsUse d (La1i (! few_bank z o b)) @ !!
-					opsUse g (La1i emptySet) @ !! opsUse w (La1i (! orderedPairExists g d w)) @ Lmpd
-					(Lmpd (Lsyl anr ,(fl 4)) @ sylc few_entry anr (Lsyl ,(few-cell 0) (Lsyl anr anll))) @
-					Lcom12 @ !! eex c @ Lcom12 @ exp @ Lsyl (!! iex c) @ Lsyl (!! iex w) @ iand
-					(Lsyl
-						(Lmpd (Lsyl anr ,(fl 3)) @ Lmpd (Lsyl anr ,(fl 4)) @ Lmpd (Lsyl anr ,(fl 5)) @ sylc
-							(few_world hB) anr (Lsyl anr anll)) anl) anr)))
+			`(ax_mp tru @ !! opsUse z (La1i (! few_tabSet #"cz" #"mz" #"mz" z)) @ !! opsUse o
+				(La1i (! few_tabSet #"ms mz" #"pMul (ms mz) u100000000" #"mz" o)) @ !! opsUse b
+				(La1i (! few_tabSet #"ms mz" #"B" #"mz" b)) @ !! opsUse d (La1i (! few_bank z o b)) @ !!
+				opsUse g (La1i emptySet) @ !! opsUse w (La1i (! orderedPairExists g d w)) @ Lmpd
+				(Lmpd (Lsyl anr ,(fl 4)) @ sylc few_entry anr (Lsyl ,(few-cell 0) (Lsyl anr anll))) @
+				Lcom12 @ !! eex c @ Lcom12 @ exp @ Lsyl (!! iex c) @ Lsyl (!! iex w) @ iand
+				(Lsyl
+					(Lmpd (Lsyl anr ,(fl 3)) @ Lmpd (Lsyl anr ,(fl 4)) @ Lmpd (Lsyl anr ,(fl 5)) @ sylc
+						(few_world hB) anr (Lsyl anr anll)) anl) anr))
 		# Some typed world of budget `B` and an entry exist when `B` is a 64-bit word
 		(theorem F pub fe_xWorld ((bound c w set) (B class) (hB #"ws_w64 B"))
 			#"E. c E. w (fe_world word_V fe_xProg B w /\ fe_entry ws_xMod ws_xArgs c w)"

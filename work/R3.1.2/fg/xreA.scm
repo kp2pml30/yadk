@@ -14,13 +14,13 @@
 		(import-unit F R3.1.2/fe/xsim:F)
 		# Congruences in the program, bottom-up through the YAIR semantics (each registered for the next)
 		(theorem F fgx_reachPc ((Pc Pc2 class) (c d set)) #"Pc = Pc2 -> (yReach Pc c d <-> yReach Pc2 c d)"
-			(mm1-proof (tac-bind (ws-cw '(yReach Pc c d) 'Pc) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (ws-cw '(yReach Pc c d) 'Pc))))
 		(theorem F fgx_runPc ((Pc Pc2 class) (c o set)) #"Pc = Pc2 -> (yRun Pc c o <-> yRun Pc2 c o)"
-			(mm1-proof (tac-bind (reach-cw '(yRun Pc c o) 'Pc) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1) (reach-cw '(yRun Pc c o) 'Pc))))
 		(theorem F fgx_cellsP ((V P P2 H E class) (w set))
 			#"P = P2 -> (fe_cells V P H E w <-> fe_cells V P2 H E w)"
-			(mm1-proof (tac-bind (ws-cw '(fe_cells V P H E w) 'P) (lambda (%v3) (fresh %v3)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (ws-cw '(fe_cells V P H E w) 'P))))
 		(theorem F fgx_worldP ((V P P2 B class) (w set)) #"P = P2 -> (fe_world V P B w <-> fe_world V P2 B w)"
-			(mm1-proof (tac-bind (xre-cw '(fe_world V P B w) 'P) (lambda (%v4) (fresh %v4)))))
+			(mm1-proof (xre-cw '(fe_world V P B w) 'P)))
 		(theorem F fgx_derF ((F F2 L R D J class)) #"F = F2 -> (fg_der F L R D J <-> fg_der F2 L R D J)"
-			(mm1-proof (tac-bind (xre-cw '(fg_der F L R D J) 'F) (lambda (%v5) (fresh %v5)))))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) (xre-cw '(fg_der F L R D J) 'F))))))

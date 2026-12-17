@@ -12,9 +12,9 @@
 		(import-unit F R3.1.3/stage/R2.3.2b/yair/sumValid:F)
 		(import-unit F R3.1.3/yair/convProg:F)
 		(theorem F vv_litSet () #"ir_isSet conv_lit"
-			(fresh '(eximi anr (pMulNat (gd1 tu100) tu100000000))))
+			'(!! eximi aux1 anr (pMulNat (gd1 tu100) tu100000000)))
 		(theorem F vv_kSet () #"ir_isSet u100000000"
-			(fresh '(eximi anr tu100000000)))
+			'(!! eximi aux1 anr tu100000000))
 		(theorem F vv_body ((a set) (hl #"ir_isSet conv_lit") (hk #"ir_isSet u100000000"))
 			#"sv_gc (conv_prog a) conv_body cz"
 			(mm1-proof

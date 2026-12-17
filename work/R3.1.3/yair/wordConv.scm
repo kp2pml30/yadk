@@ -24,18 +24,16 @@
 		(theorem F cv_ltDbl
 			((G wff) (A B class) (na #"G -> pNat A") (nb #"G -> pNat B") (lt #"G -> paLT A B"))
 			#"G -> paLT A (Tb0 B)"
-			(fresh
-				'(!! opsUse k lt @ word_ltI (sylc pAddNat (Lsyl indNatCv anrl) (anwl nb)) @ mEqTrd
-					(opsSym (Daddass (Lsyl pSuccNat (anwl na)) (Lsyl indNatCv anrl) (anwl nb)))
-					(Lsyl Taddeq1 anrr))))
+			'(!! opsUse k lt @ word_ltI (sylc pAddNat (Lsyl indNatCv anrl) (anwl nb)) @ mEqTrd
+				(opsSym (Daddass (Lsyl pSuccNat (anwl na)) (Lsyl indNatCv anrl) (anwl nb)))
+				(Lsyl Taddeq1 anrr)))
 		(theorem F cv_dbl ((A B class) (na #"pNat A") (nb #"pNat B") (lt #"paLT A B")) #"paLT A (Tb0 B)"
 			'(ax_mp tru (cv_ltDbl (La1i na) (La1i nb) (La1i lt))))
 		# `A < A + A` for a nonzero `A`
 		(theorem F cv_ltSelf ((A class) (na #"pNat A") (pos #"paLT mz A")) #"paLT A (Tb0 A)"
-			(fresh
-				'(ax_mp tru @ !! opsUse k (La1i pos) @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
-					(DaddSass (La1i na) (Lsyl indNatCv anrl)) @ Lsyl Taddeq2 @ mEqTrd
-					(opsSym (Dadd11 (Lsyl indNatCv anrl))) anrr)))
+			'(ax_mp tru @ !! opsUse k (La1i pos) @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
+				(DaddSass (La1i na) (Lsyl indNatCv anrl)) @ Lsyl Taddeq2 @ mEqTrd
+				(opsSym (Dadd11 (Lsyl indNatCv anrl))) anrr))
 		# `paLT A 2^j` from `prf: paLT A 2^i`, doubling the bound
 		(define (chain na prf i j) (if (= i j) prf (chain na `(cv_dbl ,na ,(tpw i) ,prf) (+ i 1) j)))
 		(theorem F cv_zeroK () #"paLT mz u100000000"
@@ -65,23 +63,20 @@
 		(theorem F cv_ltPlus
 			((G wff) (A B C class) (na #"G -> pNat A") (nc #"G -> pNat C") (lt #"G -> paLT A B"))
 			#"G -> paLT A (pAdd B C)"
-			(fresh
-				'(!! opsUse k lt @ word_ltI (sylc pAddNat (Lsyl indNatCv anrl) (anwl nc)) @ mEqTrd
-					(opsSym (Daddass (Lsyl pSuccNat (anwl na)) (Lsyl indNatCv anrl) (anwl nc)))
-					(Lsyl Taddeq1 anrr))))
+			'(!! opsUse k lt @ word_ltI (sylc pAddNat (Lsyl indNatCv anrl) (anwl nc)) @ mEqTrd
+				(opsSym (Daddass (Lsyl pSuccNat (anwl na)) (Lsyl indNatCv anrl) (anwl nc)))
+				(Lsyl Taddeq1 anrr)))
 		(theorem F cv_ltAdd ((G wff) (A B class) (na #"G -> pNat A") (pos #"G -> paLT mz B"))
 			#"G -> paLT A (pAdd A B)"
-			(fresh
-				'(!! opsUse k pos @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
-					(DaddSass (anwl na) (Lsyl indNatCv anrl)) @ Lsyl Taddeq2 @ mEqTrd
-					(opsSym (Dadd11 (Lsyl indNatCv anrl))) anrr)))
+			'(!! opsUse k pos @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
+				(DaddSass (anwl na) (Lsyl indNatCv anrl)) @ Lsyl Taddeq2 @ mEqTrd
+				(opsSym (Dadd11 (Lsyl indNatCv anrl))) anrr))
 		(theorem F cv_ltAddR
 			((G wff) (A B C class) (na #"G -> pNat A") (nb #"G -> pNat B") (lt #"G -> paLT A C"))
 			#"G -> paLT (pAdd A B) (pAdd C B)"
-			(fresh
-				'(!! opsUse k lt @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
-					(Lsyl Taddeq1 (opsSym (DaddS1 (anwl na) (anwl nb)))) @ mEqTrd
-					(Daddrass (Lsyl pSuccNat (anwl na)) (anwl nb) (Lsyl indNatCv anrl)) (Lsyl Taddeq1 anrr))))
+			'(!! opsUse k lt @ word_ltI (Lsyl indNatCv anrl) @ mEqTrd
+				(Lsyl Taddeq1 (opsSym (DaddS1 (anwl na) (anwl nb)))) @ mEqTrd
+				(Daddrass (Lsyl pSuccNat (anwl na)) (anwl nb) (Lsyl indNatCv anrl)) (Lsyl Taddeq1 anrr)))
 		(theorem F cv_ltAddL
 			((G wff) (A B C class) (na #"G -> pNat A") (nb #"G -> pNat B") (nc #"G -> pNat C")
 				(lt #"G -> paLT B C"))
@@ -101,14 +96,13 @@
 			((G wff) (A B K class) (na #"G -> pNat A") (nk #"G -> pNat K") (pos #"G -> paLT mz K")
 				(lt #"G -> paLT A B"))
 			#"G -> paLT (pMul A K) (pMul B K)"
-			(fresh
-				'(!! opsUse d lt @ mpbid
-					(Lsyl ordLtCongR @ mEqTrd
-						(opsSym (Daddmul (Lsyl pSuccNat (anwl na)) (Lsyl indNatCv anrl) (anwl nk)))
-						(Lsyl Tmuleq1 anrr)) @ cv_ltPlus (sylc pMulNat (anwl na) (anwl nk))
-					(sylc pMulNat (Lsyl indNatCv anrl) (anwl nk)) @ mpbid
-					(Lsyl ordLtCongR (opsSym (DmulS1 (anwl na) (anwl nk)))) @ cv_ltAdd
-					(sylc pMulNat (anwl na) (anwl nk)) (anwl pos))))
+			'(!! opsUse d lt @ mpbid
+				(Lsyl ordLtCongR @ mEqTrd
+					(opsSym (Daddmul (Lsyl pSuccNat (anwl na)) (Lsyl indNatCv anrl) (anwl nk)))
+					(Lsyl Tmuleq1 anrr)) @ cv_ltPlus (sylc pMulNat (anwl na) (anwl nk))
+				(sylc pMulNat (Lsyl indNatCv anrl) (anwl nk)) @ mpbid
+				(Lsyl ordLtCongR (opsSym (DmulS1 (anwl na) (anwl nk)))) @ cv_ltAdd
+				(sylc pMulNat (anwl na) (anwl nk)) (anwl pos)))
 		# `X < 2^32` gives `X * 2^32 < 2^64`
 		(theorem F cv_mulLtD ((G wff) (X class) (nx #"G -> pNat X") (lt #"G -> paLT X u100000000"))
 			#"G -> paLT (pMul X u100000000) word_mod64"
@@ -118,22 +112,21 @@
 			((G wff) (A B K class) (na #"G -> pNat A") (nk #"G -> pNat K") (pos #"G -> paLT mz K")
 				(e #"G -> pMul A K = pMul B K") (le #"G -> word_le A B"))
 			#"G -> A = B"
-			(fresh
-				'(!! opsUse d le @ Lmpd (Lsyl word_splitNat (Lsyl indNatCv anrl)) @ eord
-					(exp @ opsSym @ mEqTrd (opsSym (anwl anrr)) @ mEqTrd (Lsyl Taddeq2 anr)
-						(Dadd02 (anwll na)))
-					(!! opsElim k @ exp @ !! opsUse j (anwll pos) @ sylc absurd
-						(Lsyl pPeano1
-							(sylc pAddNat (sylc pMulNat (Lsyl indNatCv (Lsyl anl anlr)) (anw3l nk))
-								(Lsyl indNatCv anrl)))
-						(opsSym @ mEqTrd
-							(anwll
-								(Lmpd (mEqTrd (Dadd02 (sylc pMulNat (anwl na) (anwl nk))) @ mEqTrd (anwl e) @ mEqTrd (Lsyl Tmuleq1 (opsSym anrr)) (Daddmul (anwl na) (Lsyl indNatCv anrl) (anwl nk))) @ Lmpd (sylc pMulNat (anwl na) (anwl nk)) @ sylc word_cancel (La1i pZeroNat) (sylc pMulNat (Lsyl indNatCv anrl) (anwl nk))))
-							@ mEqTrd (Lsyl Tmuleq1 (Lsyl anr anlr)) @ mEqTrd
-							(DmulS1 (Lsyl indNatCv (Lsyl anl anlr)) (anw3l nk)) @ mEqTrd
-							(Lsyl Taddeq2 (mEqTrd (opsSym anrr) (Dadd11 (Lsyl indNatCv anrl))))
-							(DaddS2 (sylc pMulNat (Lsyl indNatCv (Lsyl anl anlr)) (anw3l nk))
-								(Lsyl indNatCv anrl)))))))
+			'(!! opsUse d le @ Lmpd (Lsyl word_splitNat (Lsyl indNatCv anrl)) @ eord
+				(exp @ opsSym @ mEqTrd (opsSym (anwl anrr)) @ mEqTrd (Lsyl Taddeq2 anr)
+					(Dadd02 (anwll na)))
+				(!! opsElim k @ exp @ !! opsUse j (anwll pos) @ sylc absurd
+					(Lsyl pPeano1
+						(sylc pAddNat (sylc pMulNat (Lsyl indNatCv (Lsyl anl anlr)) (anw3l nk))
+							(Lsyl indNatCv anrl)))
+					(opsSym @ mEqTrd
+						(anwll
+							(Lmpd (mEqTrd (Dadd02 (sylc pMulNat (anwl na) (anwl nk))) @ mEqTrd (anwl e) @ mEqTrd (Lsyl Tmuleq1 (opsSym anrr)) (Daddmul (anwl na) (Lsyl indNatCv anrl) (anwl nk))) @ Lmpd (sylc pMulNat (anwl na) (anwl nk)) @ sylc word_cancel (La1i pZeroNat) (sylc pMulNat (Lsyl indNatCv anrl) (anwl nk))))
+						@ mEqTrd (Lsyl Tmuleq1 (Lsyl anr anlr)) @ mEqTrd
+						(DmulS1 (Lsyl indNatCv (Lsyl anl anlr)) (anw3l nk)) @ mEqTrd
+						(Lsyl Taddeq2 (mEqTrd (opsSym anrr) (Dadd11 (Lsyl indNatCv anrl))))
+						(DaddS2 (sylc pMulNat (Lsyl indNatCv (Lsyl anl anlr)) (anw3l nk))
+							(Lsyl indNatCv anrl))))))
 		(theorem F cv_mulCan
 			((G wff) (A B K class) (na #"G -> pNat A") (nb #"G -> pNat B") (nk #"G -> pNat K")
 				(pos #"G -> paLT mz K") (e #"G -> pMul A K = pMul B K"))
@@ -156,12 +149,11 @@
 			((G wff) (A B C E class) (na #"G -> pNat A") (ne #"G -> pNat E") (e #"G -> pAdd A E = B")
 				(lt #"G -> paLT B C"))
 			#"G -> paLT A C"
-			(fresh
-				'(!! opsUse d lt @ word_ltI (sylc pAddNat (anwl ne) (Lsyl indNatCv anrl)) @ mEqTrd
-					(opsSym (Daddass (Lsyl pSuccNat (anwl na)) (anwl ne) (Lsyl indNatCv anrl))) @ mEqTrd
-					(Lsyl Taddeq1 (mEqTrd (DaddS1 (anwl na) (anwl ne)) (Tsuceqd (anwl e)))) anrr)))
+			'(!! opsUse d lt @ word_ltI (sylc pAddNat (anwl ne) (Lsyl indNatCv anrl)) @ mEqTrd
+				(opsSym (Daddass (Lsyl pSuccNat (anwl na)) (anwl ne) (Lsyl indNatCv anrl))) @ mEqTrd
+				(Lsyl Taddeq1 (mEqTrd (DaddS1 (anwl na) (anwl ne)) (Tsuceqd (anwl e)))) anrr))
 		(theorem F cv_divCongQ ((X K Q R class)) #"Q = R -> (word_div X K Q <-> word_div X K R)"
-			(fresh '(!! exeqd r @ aneq2d @ Teqeq1d @ Lsyl Taddeq1 Tmuleq1)))
+			'(!! exeqd r @ aneq2d @ Teqeq1d @ Lsyl Taddeq1 Tmuleq1))
 		(theorem F cv_bLit
 			((G wff) (A M class) (x set) (na #"G -> pNat A") (lt #"G -> paLT A M") (e #"G -> x = A"))
 			#"G -> word_below M x"
@@ -175,59 +167,56 @@
 		# `shr32` in the word model: the result is the 64-bit input divided by `2^32`
 		(theorem F pub word_shrVal ((f q a w x set))
 			#"f = ir_fShr32 -> q = ir_l2 a w -> (ir_opR word_V f q x <-> wW word_V c64 a /\ wW word_V c64 x /\ word_div a u100000000 x)"
-			(fresh
-				'(exp @ bitrd (Lsyl anr @ sylc ir_semShr32 anl anr) @ La1i @ ibii
-					(eex @ eex @ iand
-						(iand (sylibr word_W64 @ Lsyl anl @ Lsyl (bi1i word_Num64) anll)
-							(sylibr word_W64 @ Lsyl anl @ Lsyl (bi1i word_Num64) anlr))
-						(mpbid
-							(bitrd (Lsyl word_divCong @ Lsyl Teqcom @ Lsyl anr @ Lsyl (bi1i word_Num64) anll)
-								(Lsyl cv_divCongQ @ Lsyl Teqcom @ Lsyl anr @ Lsyl (bi1i word_Num64) anlr)) anr))
-					(!! put l @ exp @ !! put k @ exp @ iand
-						(iand
-							(sylibr word_Num64 @ iand (Lsyl (bi1i word_W64) @ Lsyl anll anrr)
-								(opsSym @ Lsyl (bi2i mSetEq) anrl))
-							(sylibr word_Num64 @ iand (Lsyl (bi1i word_W64) @ Lsyl anlr anrr)
-								(opsSym @ Lsyl (bi2i mSetEq) anl)))
-						(mpbird
-							(bitrd (Lsyl word_divCong @ Lsyl (bi2i mSetEq) anrl)
-								(Lsyl cv_divCongQ @ Lsyl (bi2i mSetEq) anl)) (Lsyl anr anrr))))))
+			'(exp @ bitrd (Lsyl anr @ sylc ir_semShr32 anl anr) @ La1i @ ibii
+				(eex @ eex @ iand
+					(iand (sylibr word_W64 @ Lsyl anl @ Lsyl (bi1i word_Num64) anll)
+						(sylibr word_W64 @ Lsyl anl @ Lsyl (bi1i word_Num64) anlr))
+					(mpbid
+						(bitrd (Lsyl word_divCong @ Lsyl Teqcom @ Lsyl anr @ Lsyl (bi1i word_Num64) anll)
+							(Lsyl cv_divCongQ @ Lsyl Teqcom @ Lsyl anr @ Lsyl (bi1i word_Num64) anlr)) anr))
+				(!! put l @ exp @ !! put k @ exp @ iand
+					(iand
+						(sylibr word_Num64 @ iand (Lsyl (bi1i word_W64) @ Lsyl anll anrr)
+							(opsSym @ Lsyl (bi2i mSetEq) anrl))
+						(sylibr word_Num64 @ iand (Lsyl (bi1i word_W64) @ Lsyl anlr anrr)
+							(opsSym @ Lsyl (bi2i mSetEq) anl)))
+					(mpbird
+						(bitrd (Lsyl word_divCong @ Lsyl (bi2i mSetEq) anrl)
+							(Lsyl cv_divCongQ @ Lsyl (bi2i mSetEq) anl)) (Lsyl anr anrr)))))
 		# `shl32` in the word model: the result is the 64-bit input times `2^32`, modulo `2^64`
 		(theorem F pub word_shlVal ((f q a w x set))
 			#"f = ir_fShl32 -> q = ir_l2 a w -> (ir_opR word_V f q x <-> wW word_V c64 a /\ wW word_V c64 x /\ paRem (pMul a u100000000) word_mod64 x)"
-			(fresh
-				'(exp @ bitrd (Lsyl anr @ sylc ir_semShl32 anl anr) @ La1i @ ibii
-					(eex @ eex @ iand
-						(iand (sylibr word_W64 @ Lsyl anl @ Lsyl (bi1i word_Num64) anll)
-							(sylibr word_W64 @ Lsyl anl @ Lsyl (bi1i word_Num64) anlr))
-						(mpbid
-							(bitrd
-								(Lsyl word_remCongT @ Lsyl Tmuleq1 @ Lsyl Teqcom @ Lsyl anr @ Lsyl (bi1i word_Num64) anll)
-								(Lsyl word_remCongR @ Lsyl Teqcom @ Lsyl anr @ Lsyl (bi1i word_Num64) anlr))
-							anr))
-					(!! put l @ exp @ !! put k @ exp @ iand
-						(iand
-							(sylibr word_Num64 @ iand (Lsyl (bi1i word_W64) @ Lsyl anll anrr)
-								(opsSym @ Lsyl (bi2i mSetEq) anrl))
-							(sylibr word_Num64 @ iand (Lsyl (bi1i word_W64) @ Lsyl anlr anrr)
-								(opsSym @ Lsyl (bi2i mSetEq) anl)))
-						(mpbird
-							(bitrd (Lsyl word_remCongT @ Lsyl Tmuleq1 @ Lsyl (bi2i mSetEq) anrl)
-								(Lsyl word_remCongR @ Lsyl (bi2i mSetEq) anl)) (Lsyl anr anrr))))))
+			'(exp @ bitrd (Lsyl anr @ sylc ir_semShl32 anl anr) @ La1i @ ibii
+				(eex @ eex @ iand
+					(iand (sylibr word_W64 @ Lsyl anl @ Lsyl (bi1i word_Num64) anll)
+						(sylibr word_W64 @ Lsyl anl @ Lsyl (bi1i word_Num64) anlr))
+					(mpbid
+						(bitrd
+							(Lsyl word_remCongT @ Lsyl Tmuleq1 @ Lsyl Teqcom @ Lsyl anr @ Lsyl (bi1i word_Num64) anll)
+							(Lsyl word_remCongR @ Lsyl Teqcom @ Lsyl anr @ Lsyl (bi1i word_Num64) anlr))
+						anr))
+				(!! put l @ exp @ !! put k @ exp @ iand
+					(iand
+						(sylibr word_Num64 @ iand (Lsyl (bi1i word_W64) @ Lsyl anll anrr)
+							(opsSym @ Lsyl (bi2i mSetEq) anrl))
+						(sylibr word_Num64 @ iand (Lsyl (bi1i word_W64) @ Lsyl anlr anrr)
+							(opsSym @ Lsyl (bi2i mSetEq) anl)))
+					(mpbird
+						(bitrd (Lsyl word_remCongT @ Lsyl Tmuleq1 @ Lsyl (bi2i mSetEq) anrl)
+							(Lsyl word_remCongR @ Lsyl (bi2i mSetEq) anl)) (Lsyl anr anrr)))))
 		(theorem F cv_shrEx ((bound x set) (a set))
 			#"wW word_V c64 a -> E. x (wW word_V c64 a /\ wW word_V c64 x /\ word_div a u100000000 x)"
-			(fresh
-				'(!! opsUse r (Lmpd (cv_natW Lid) @ La1i @ ax_mp cv_zeroK @ ax_mp tu100000000 word_remTotal) @
-					!! opsUse q (Lsyl anr anrr) @ !! opsUse j (La1i cv_zeroK) @ !! put x @ exp @ iand
-					(iand (Lsyl an3l anr)
-						(cv_wLit (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr)
-							(cv_leLt (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr)
-								(sylc pAddNat (sylc pMulNat (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (Lsyl indNatCv @ Lsyl anl @ Lsyl anr anr)) (Lsyl indNatCv @ Lsyl anl @ Lsyl anllr anr))
-								(mEqTrd (opsSym (Daddass (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (sylc pMulNat (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (Lsyl indNatCv @ Lsyl anl @ Lsyl anr anr)) (Lsyl indNatCv @ Lsyl anl @ Lsyl anllr anr))) @ mEqTrd (Lsyl Taddeq1 (Daddcom (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (sylc pMulNat (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (Lsyl indNatCv @ Lsyl anl @ Lsyl anr anr)))) @ mEqTrd (Lsyl Taddeq1 (opsSym (DmulS2 (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (Lsyl indNatCv @ Lsyl anl @ Lsyl anr anr)))) @ mEqTrd (Lsyl Taddeq1 @ Lsyl Tmuleq2 @ mEqTrd (opsSym (Dadd11 (Lsyl indNatCv @ Lsyl anl @ Lsyl anr anr))) (Lsyl anr @ Lsyl anr anr)) (Lsyl anr @ Lsyl anlr anr))
-								(Lsyl anr @ Lsyl (bi1i word_W64) @ Lsyl an3l anr)) (Lsyl (bi2i mSetEq) anl)))
-					(mpbid (Lsyl cv_divCongQ @ opsSym @ Lsyl (bi2i mSetEq) anl) @ Lsyl (!! iex r) @ iand
-						(iand (Lsyl anl @ Lsyl anllr anr) (Lsyl anl @ Lsyl anr @ Lsyl anllr anr))
-						(Lsyl anr @ Lsyl anlr anr)))))
+			'(!! opsUse r (Lmpd (cv_natW Lid) @ La1i @ ax_mp cv_zeroK @ ax_mp tu100000000 word_remTotal) @
+				!! opsUse q (Lsyl anr anrr) @ !! opsUse j (La1i cv_zeroK) @ !! put x @ exp @ iand
+				(iand (Lsyl an3l anr)
+					(cv_wLit (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr)
+						(cv_leLt (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr)
+							(sylc pAddNat (sylc pMulNat (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (Lsyl indNatCv @ Lsyl anl @ Lsyl anr anr)) (Lsyl indNatCv @ Lsyl anl @ Lsyl anllr anr))
+							(mEqTrd (opsSym (Daddass (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (sylc pMulNat (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (Lsyl indNatCv @ Lsyl anl @ Lsyl anr anr)) (Lsyl indNatCv @ Lsyl anl @ Lsyl anllr anr))) @ mEqTrd (Lsyl Taddeq1 (Daddcom (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (sylc pMulNat (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (Lsyl indNatCv @ Lsyl anl @ Lsyl anr anr)))) @ mEqTrd (Lsyl Taddeq1 (opsSym (DmulS2 (Lsyl indNatCv @ Lsyl anl @ Lsyl anlr anr) (Lsyl indNatCv @ Lsyl anl @ Lsyl anr anr)))) @ mEqTrd (Lsyl Taddeq1 @ Lsyl Tmuleq2 @ mEqTrd (opsSym (Dadd11 (Lsyl indNatCv @ Lsyl anl @ Lsyl anr anr))) (Lsyl anr @ Lsyl anr anr)) (Lsyl anr @ Lsyl anlr anr))
+							(Lsyl anr @ Lsyl (bi1i word_W64) @ Lsyl an3l anr)) (Lsyl (bi2i mSetEq) anl)))
+				(mpbid (Lsyl cv_divCongQ @ opsSym @ Lsyl (bi2i mSetEq) anl) @ Lsyl (!! iex r) @ iand
+					(iand (Lsyl anl @ Lsyl anllr anr) (Lsyl anl @ Lsyl anr @ Lsyl anllr anr))
+					(Lsyl anr @ Lsyl anlr anr))))
 		# `shr32` in the word model has a result on any 64-bit word
 		(theorem F pub word_shrTotal ((bound x set) (f q a w set))
 			#"f = ir_fShr32 -> q = ir_l2 a w -> wW word_V c64 a -> E. x ir_opR word_V f q x"
@@ -248,22 +237,21 @@
 			((G wff) (X class) (f q a w x set) (nx #"G -> pNat X") (lx #"G -> paLT X u100000000")
 				(hf #"G -> f = ir_fShr32") (hq #"G -> q = ir_l2 a w") (ha #"G -> a = pMul X u100000000"))
 			#"G -> (ir_opR word_V f q x <-> x = X)"
-			(fresh
-				'(bitrd (sylc word_shrVal hf hq) @ ibid
-					(exp @ !! opsUse r (Lsyl anr anr) @ cv_quo (cv_natW @ Lsyl anlr @ Lsyl anr anl) (anwll nx)
-						(Lsyl indNatCv @ Lsyl anll anr) (La1i pZeroNat) (La1i tu100000000) (Lsyl anlr anr)
-						(La1i cv_zeroK)
-						(mEqTrd (Lsyl anr anr) @ mEqTrd (anwll ha)
-							(opsSym (Dadd02 (sylc pMulNat (anwll nx) (La1i tu100000000))))))
-					(exp @ iand
-						(iand
-							(cv_wLit (sylc pMulNat (anwl nx) (La1i tu100000000))
-								(cv_mulLtD (anwl nx) (anwl lx)) (anwl ha))
-							(cv_wLit (anwl nx) (cv_trD (anwl nx) (anwl lx) (La1i cv_kM)) anr))
-						(!! opsUseNat r (La1i pZeroNat) @ Lsyl (!! iex r) @ iand
-							(iand anrl (mpbird (Lsyl word_ltCongL anrr) (La1i cv_zeroK)))
-							(mEqTrd (sylc pAddEq (Lsyl Tmuleq1 anlr) anrr) @ mEqTrd
-								(Dadd02 (sylc pMulNat (anwll nx) (La1i tu100000000))) (opsSym (anwll ha))))))))
+			'(bitrd (sylc word_shrVal hf hq) @ ibid
+				(exp @ !! opsUse r (Lsyl anr anr) @ cv_quo (cv_natW @ Lsyl anlr @ Lsyl anr anl) (anwll nx)
+					(Lsyl indNatCv @ Lsyl anll anr) (La1i pZeroNat) (La1i tu100000000) (Lsyl anlr anr)
+					(La1i cv_zeroK)
+					(mEqTrd (Lsyl anr anr) @ mEqTrd (anwll ha)
+						(opsSym (Dadd02 (sylc pMulNat (anwll nx) (La1i tu100000000))))))
+				(exp @ iand
+					(iand
+						(cv_wLit (sylc pMulNat (anwl nx) (La1i tu100000000))
+							(cv_mulLtD (anwl nx) (anwl lx)) (anwl ha))
+						(cv_wLit (anwl nx) (cv_trD (anwl nx) (anwl lx) (La1i cv_kM)) anr))
+					(!! opsUseNat r (La1i pZeroNat) @ Lsyl (!! iex r) @ iand
+						(iand anrl (mpbird (Lsyl word_ltCongL anrr) (La1i cv_zeroK)))
+						(mEqTrd (sylc pAddEq (Lsyl Tmuleq1 anlr) anrr) @ mEqTrd
+							(Dadd02 (sylc pMulNat (anwll nx) (La1i tu100000000))) (opsSym (anwll ha)))))))
 		(theorem F cv_shlCore
 			((G wff) (B class) (f q a w x set) (nb #"G -> pNat B") (lb #"G -> paLT B u100000000")
 				(hf #"G -> f = ir_fShl32") (hq #"G -> q = ir_l2 a w") (ha #"G -> a = B"))

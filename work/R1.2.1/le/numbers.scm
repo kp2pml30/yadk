@@ -2,7 +2,6 @@
 (define-library (R1.2.1 le numbers)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.2.1 le le) F) R1.2.1/le/le:))
 	(export F)
 	(begin

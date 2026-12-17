@@ -57,17 +57,16 @@
 								(ir_pairEq (ir_pairEq (r34t_blkEq hC) hB) (ir_pairEq (Teqtr (r34t_pushEq hC) (Teqtr (r34t_pushEqW hT) p)) hI))))
 						mm1-refine-value))))
 		(theorem F r34f_notSeen0 ((C class)) #"~ r34_seen cz C"
-			(fresh '(!! nexi j @ !! nexi s @ !! nexi t r34t_nthCz)))
+			'(!! nexi j @ !! nexi s @ !! nexi t r34t_nthCz))
 		(theorem F r34f_seenCons
 			((B C D P class) (sB #"ir_isSet B") (sC #"ir_isSet C") (sD #"ir_isSet D") (sP #"ir_isSet P"))
 			#"r34_seen (ir_pair (ir_pair D P) B) C -> C = D \/ r34_seen B C"
-			(fresh
-				'(!! eex j @ !! eex s @ !! eex t @ Lsyl
-					(eori
-						(Lsyl orl
-							(Lsyl (Lsyl anl (ir_pairInjC sC (ir_pairIsSet ir_setIsSet ir_setIsSet) sD sP)) anr))
-						(!! eex k @ Lsyl orr @ Lsyl (!! iex k) @ Lsyl (!! iex s) @ Lsyl (!! iex t) anrr))
-					(r34t_nthPair (ir_pairIsSet sD sP) sB))))
+			'(!! eex j @ !! eex s @ !! eex t @ Lsyl
+				(eori
+					(Lsyl orl
+						(Lsyl (Lsyl anl (ir_pairInjC sC (ir_pairIsSet ir_setIsSet ir_setIsSet) sD sP)) anr))
+					(!! eex k @ Lsyl orr @ Lsyl (!! iex k) @ Lsyl (!! iex s) @ Lsyl (!! iex t) anrr))
+				(r34t_nthPair (ir_pairIsSet sD sP) sB)))
 		(theorem F r34f_notSeenCons
 			((B C D P class) (sB #"ir_isSet B") (sC #"ir_isSet C") (sD #"ir_isSet D") (sP #"ir_isSet P")
 				(n #"~ C = D") (b #"~ r34_seen B C"))

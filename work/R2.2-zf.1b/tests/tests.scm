@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.1b tests tests)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.1b run host) F) R2.2-zf.1b/run/host:)
 		(prefix (only (R2.2-zf.1b tests numbers) F) R2.2-zf.1b/tests/numbers:))
 	(export F)
@@ -22,51 +21,46 @@
 		(def F ws_dtEnd ((K Mem class)) class #"ws_run mz K bytes_empty mz mz mz Mem")
 		(theorem F ws_atCatL ((A N B M V W I class))
 			#"seq_of A N V -> seq_of B M W -> pNat I -> paLT I N -> ws_at (bytes_cat A N B) I = ws_at A I"
-			(fresh
-				'(exp @ exp @ exp @ !! opsUseNat i anlr @ Lsyl (bi2i df_cleq) @ !! iald x @ bitrd
-					(Lsyl ws_atPt anrr) @ bitr4d
-					(!! exeqd c @ aneq1d @ sylc seq_catLeftAt (Lsyl anllr anl)
-						(iand anrl (mpbird (Lsyl word_ltCongL anrr) (Lsyl anr anl)))) (Lsyl ws_atPt anrr))))
+			'(exp @ exp @ exp @ !! opsUseNat i anlr @ Lsyl (bi2i df_cleq) @ !! iald x @ bitrd
+				(Lsyl ws_atPt anrr) @ bitr4d
+				(!! exeqd c @ aneq1d @ sylc seq_catLeftAt (Lsyl anllr anl)
+					(iand anrl (mpbird (Lsyl word_ltCongL anrr) (Lsyl anr anl)))) (Lsyl ws_atPt anrr)))
 		(theorem F ws_atCatR ((A N B M V W J I class))
 			#"seq_of A N V -> seq_of B M W -> pNat J -> pAdd N J = I -> ws_at (bytes_cat A N B) I = ws_at B J"
-			(fresh
-				'(exp @ exp @ exp @ !! opsUseNat j anlr @ !! opsUseNat i
-					(mpbid (Lsyl bNatCong (Lsyl anr anl))
-						(sylc pAddNat (Lsyl seq_nat (Lsyl an3l anl)) (Lsyl anlr anl))) @ Lsyl (bi2i df_cleq) @
-					!! iald x @ bitrd (Lsyl ws_atPt anrr) @ bitr4d
-					(!! exeqd c @ aneq1d @ Lmpd
-						(mEqTrd (Lsyl Taddeq2 (Lsyl anrr anl))
-							(mEqTrd (Lsyl anr (Lsyl anl anl)) (opsSym anrr))) @ Lmpd (Lsyl anrl anl) @ sylc
-						seq_catRightAt (Lsyl an3l (Lsyl anl anl)) (Lsyl anllr (Lsyl anl anl)))
-					(Lsyl ws_atPt (Lsyl anrr anl)))))
+			'(exp @ exp @ exp @ !! opsUseNat j anlr @ !! opsUseNat i
+				(mpbid (Lsyl bNatCong (Lsyl anr anl))
+					(sylc pAddNat (Lsyl seq_nat (Lsyl an3l anl)) (Lsyl anlr anl))) @ Lsyl (bi2i df_cleq) @
+				!! iald x @ bitrd (Lsyl ws_atPt anrr) @ bitr4d
+				(!! exeqd c @ aneq1d @ Lmpd
+					(mEqTrd (Lsyl Taddeq2 (Lsyl anrr anl))
+						(mEqTrd (Lsyl anr (Lsyl anl anl)) (opsSym anrr))) @ Lmpd (Lsyl anrl anl) @ sylc
+					seq_catRightAt (Lsyl an3l (Lsyl anl anl)) (Lsyl anllr (Lsyl anl anl)))
+				(Lsyl ws_atPt (Lsyl anrr anl))))
 		(theorem F ws_repAt0 ((K J class)) #"pNat K -> pNat J -> paLT J K -> ws_at (seq_rep mz K) J = mz"
-			(fresh
-				'(exp @ exp @ !! opsUseNat j anlr @ !! opsUse e (La1i emptySet) @ mEqTrd
-					(Lmpd (Lsyl anrr anl) @ Lmpd
-						(Lsyl (bi2i seq_repAt) @ iand
-							(iand (Lsyl anrl anl) (mpbird (Lsyl word_ltCongL (Lsyl anrr anl)) (Lsyl anr anll)))
-							(Lsyl mZeroBridge anr)) @ Lsyl ws_atVal (Lsyl ws_repSeqZ (Lsyl anl an3l)))
-					(Lsyl mZeroBridge anr))))
+			'(exp @ exp @ !! opsUseNat j anlr @ !! opsUse e (La1i emptySet) @ mEqTrd
+				(Lmpd (Lsyl anrr anl) @ Lmpd
+					(Lsyl (bi2i seq_repAt) @ iand
+						(iand (Lsyl anrl anl) (mpbird (Lsyl word_ltCongL (Lsyl anrr anl)) (Lsyl anr anll)))
+						(Lsyl mZeroBridge anr)) @ Lsyl ws_atVal (Lsyl ws_repSeqZ (Lsyl anl an3l)))
+				(Lsyl mZeroBridge anr)))
 		(theorem F ws_ltAsym ((A B class)) #"pNat B -> paLT B A -> ~ paLT A B"
 			'(exp @ mtd (Lsyl ordIrrefl anl) @ exp @ Lmpd anr @ sylc ordTrans (Lsyl anl anl) (Lsyl anr anl)))
 		(theorem F ws_remAt ((T M class) (x set) (bound r set))
 			#"x ec. ws_rem T M <-> E. r (finiteNat r /\ paRem T M r /\ x es. r)"
-			(fresh '(mBeta @ exeqd @ aneq2d elemEq)))
+			'(!! mBeta aux1 @ exeqd @ aneq2d elemEq))
 		(theorem F pub ws_remOf ((T M R class)) #"pNat M -> pNat R -> paRem T M R -> ws_rem T M = R"
-			(fresh
-				'(exp @ exp @ Lsyl (bi2i df_cleq) @ !! iald x @ ibid
-					(syl5 (bi1i ws_remAt) @ Lcom12 @ !! eex k @ Lcom12 @ exp @ mpbid
-						(Lsyl bCEval @ Lmpd (Lsyl anr anl) @ Lmpd (Lsyl anlr anr) @ Lmpd (Lsyl anlr anl) @
-							sylc word_remUnique (Lsyl anll anl) (Lsyl bNatCv (Lsyl anll anr)))
-						(Lsyl (bi2i mMember) anrr))
-					(exp @ !! opsUseNat e (Lsyl anlr anl) @ Lsyl (bi2i ws_remAt) @ Lsyl (!! iex e) @ iand
-						(iand anrl (mpbird (Lsyl word_remCongR anrr) (Lsyl anr (Lsyl anl anl))))
-						(Lsyl (bi1i mMember) @ mpbird (Lsyl bCEval anrr) (Lsyl anr anl))))))
+			'(exp @ exp @ Lsyl (bi2i df_cleq) @ !! iald x @ ibid
+				(syl5 (bi1i ws_remAt) @ Lcom12 @ !! eex k @ Lcom12 @ exp @ mpbid
+					(Lsyl bCEval @ Lmpd (Lsyl anr anl) @ Lmpd (Lsyl anlr anr) @ Lmpd (Lsyl anlr anl) @
+						sylc word_remUnique (Lsyl anll anl) (Lsyl bNatCv (Lsyl anll anr)))
+					(Lsyl (bi2i mMember) anrr))
+				(exp @ !! opsUseNat e (Lsyl anlr anl) @ Lsyl (bi2i ws_remAt) @ Lsyl (!! iex e) @ iand
+					(iand anrl (mpbird (Lsyl word_remCongR anrr) (Lsyl anr (Lsyl anl anl))))
+					(Lsyl (bi1i mMember) @ mpbird (Lsyl bCEval anrr) (Lsyl anr anl)))))
 		(theorem F ws_remSet ((T M class)) #"pNat M -> paLT mz M -> pNat T -> ws_isSet (ws_rem T M)"
-			(fresh
-				'(exp @ exp @ !! opsUse r (Lmpd anr (sylc word_remTotal anll anlr)) @ mpbird
-					(Lsyl ws_isSetCong @ Lmpd (Lsyl anr anr) @ sylc ws_remOf (Lsyl anll anl)
-						(Lsyl bNatCv (Lsyl anl anr))) (La1i ws_setSet))))
+			'(exp @ exp @ !! opsUse r (Lmpd anr (sylc word_remTotal anll anlr)) @ mpbird
+				(Lsyl ws_isSetCong @ Lmpd (Lsyl anr anr) @ sylc ws_remOf (Lsyl anll anl)
+					(Lsyl bNatCv (Lsyl anl anr))) (La1i ws_setSet)))
 		(theorem F pub ws_readAfterWrite ((Mem Ea V class))
 			#"pNat Ea -> pNat V -> ws_at (ws_store1 Mem Ea V) Ea = ws_rem V word_mod8"
 			'(exp @ sylc ws_atWrite (Lsyl (ws_remSet tu100 wasm_zeroLt8) anr) anl))
@@ -76,18 +70,17 @@
 		# Values of the word operations (R2.2-zf.1a relations) at given operands
 		(theorem F ws_add64Read ((bound x y r set) (A B class))
 			#"x = A -> y = B -> i64_add x y r -> r = ws_add64 A B"
-			(fresh
-				'(exp @ exp @ opsAt
-					(exp @ sylc i64_addUnique
-						(mpbid
-							(word_addAtCong (sylc labelUnique (Lsyl anll anr) (Lsyl anll anl))
-								(sylc labelUnique (Lsyl anlr anr) (Lsyl anlr anl)) eqidd) (Lsyl anr anr))
-						(Lsyl anr anl))
-					(opsPack @ iand
-						(iand
-							(iand (mpbird (Lsyl bEqSet1 (Lsyl anl anrr)) (Lsyl anll (Lsyl anr anrr)))
-								(mpbird (Lsyl bEqSet1 anrl) (Lsyl anlr (Lsyl anr anrr))))
-							(mpbird (word_addAtCong (Lsyl anl anrr) anrl anl) (Lsyl anr (Lsyl anr anrr)))) anl))))
+			'(exp @ exp @ !! opsAt aux1 aux2 aux3
+				(exp @ sylc i64_addUnique
+					(mpbid
+						(word_addAtCong (sylc labelUnique (Lsyl anll anr) (Lsyl anll anl))
+							(sylc labelUnique (Lsyl anlr anr) (Lsyl anlr anl)) eqidd) (Lsyl anr anr))
+					(Lsyl anr anl))
+				(opsPack @ iand
+					(iand
+						(iand (mpbird (Lsyl bEqSet1 (Lsyl anl anrr)) (Lsyl anll (Lsyl anr anrr)))
+							(mpbird (Lsyl bEqSet1 anrl) (Lsyl anlr (Lsyl anr anrr))))
+						(mpbird (word_addAtCong (Lsyl anl anrr) anrl anl) (Lsyl anr (Lsyl anr anrr)))) anl)))
 		(theorem F ws_eqzCong ((M class) (a r x s set))
 			#"a =s x -> r =s s -> (wasm_eqz M a r <-> wasm_eqz M x s)"
 			'(exp @ aneqd (Lsyl word_belowCong anl)
@@ -105,41 +98,38 @@
 							(mpbird (Lsyl bEqSet1 anrl) (Lsyl anlr (Lsyl anr anrr))))
 						(mpbird (sylc ws_eqzCong (Lsyl anl anrr) anl) (Lsyl anr (Lsyl anr anrr)))) anl)))
 		(theorem F pub ws_dtAdd64Val () #"ws_add64 ws_m64 u1 = mz"
-			(fresh
-				'(ax_mp tru @ !! opsUseNat x (La1i ws_m64Nat) @ !! opsUseNat y (La1i tu1) @ !! opsUse z
-					(La1i emptySet) @ mEqTrd
-					(opsSym @ Lmpd
+			'(ax_mp tru @ !! opsUseNat x (La1i ws_m64Nat) @ !! opsUseNat y (La1i tu1) @ !! opsUse z
+				(La1i emptySet) @ mEqTrd
+				(opsSym @ Lmpd
+					(iand
 						(iand
-							(iand
-								(iand (iand (Lsyl anrl anll) (mpbird (Lsyl word_ltCongL (Lsyl anrr anll)) (La1i ws_m64Lt))) (iand (Lsyl anl anlr) (mpbird (Lsyl word_ltCongL (Lsyl anr anlr)) (La1i ws_u1Lt64))))
-								(iand (Lsyl finiteZero anr) (mpbird (Lsyl word_ltCongL (Lsyl mZeroBridge anr)) (La1i wasm_zeroLt64))))
-							(mpbird
-								(bitrd (Lsyl word_remCongT (mEqTrd (sylc pAddEq (Lsyl anrr anll) (Lsyl anr anlr)) (La1i ws_m64Inc))) (Lsyl word_remCongR (Lsyl mZeroBridge anr)))
-								(La1i (ws_remSelf tu10000000000000000 wasm_zeroLt64)))) @ Lmpd (Lsyl anr anlr)
-						@ Lsyl ws_add64Read (Lsyl anrr anll)) (Lsyl mZeroBridge anr))))
+							(iand (iand (Lsyl anrl anll) (mpbird (Lsyl word_ltCongL (Lsyl anrr anll)) (La1i ws_m64Lt))) (iand (Lsyl anl anlr) (mpbird (Lsyl word_ltCongL (Lsyl anr anlr)) (La1i ws_u1Lt64))))
+							(iand (Lsyl finiteZero anr) (mpbird (Lsyl word_ltCongL (Lsyl mZeroBridge anr)) (La1i wasm_zeroLt64))))
+						(mpbird
+							(bitrd (Lsyl word_remCongT (mEqTrd (sylc pAddEq (Lsyl anrr anll) (Lsyl anr anlr)) (La1i ws_m64Inc))) (Lsyl word_remCongR (Lsyl mZeroBridge anr)))
+							(La1i (ws_remSelf tu10000000000000000 wasm_zeroLt64)))) @ Lmpd (Lsyl anr anlr)
+					@ Lsyl ws_add64Read (Lsyl anrr anll)) (Lsyl mZeroBridge anr)))
 		(theorem F pub ws_dtEqz64Val () #"ws_eqz64 mz = ms mz"
-			(fresh
-				'(ax_mp tru @ !! opsUse x (La1i emptySet) @ !! opsUse y (La1i emptySet) @ !! opsUse r
-					(La1i (! successorExists x r)) @ mEqTrd
-					(opsSym @ Lmpd
-						(iand
-							(iand (Lsyl finiteZero (Lsyl anr anll))
-								(mpbird (Lsyl word_ltCongL (Lsyl mZeroBridge (Lsyl anr anll))) (La1i wasm_zeroLt64)))
-							(orld @ iand (Lsyl mZeroBridge (Lsyl anr anll))
-								(sylc ws_oneSet (Lsyl anr anll) anr))) @ Lmpd (Lsyl mZeroBridge anlr) @ Lsyl
-						ws_eqzRead (Lsyl mZeroBridge (Lsyl anr anll))) (sylc ws_oneSet (Lsyl anr anll) anr))))
+			'(ax_mp tru @ !! opsUse x (La1i emptySet) @ !! opsUse y (La1i emptySet) @ !! opsUse r
+				(La1i (! successorExists x r)) @ mEqTrd
+				(opsSym @ Lmpd
+					(iand
+						(iand (Lsyl finiteZero (Lsyl anr anll))
+							(mpbird (Lsyl word_ltCongL (Lsyl mZeroBridge (Lsyl anr anll))) (La1i wasm_zeroLt64)))
+						(orld @ iand (Lsyl mZeroBridge (Lsyl anr anll))
+							(sylc ws_oneSet (Lsyl anr anll) anr))) @ Lmpd (Lsyl mZeroBridge anlr) @ Lsyl
+					(!! ws_eqzRead _ _ _ aux1 aux2 aux3) (Lsyl mZeroBridge (Lsyl anr anll))) (sylc ws_oneSet (Lsyl anr anll) anr)))
 		(theorem F pub ws_dtEqz32Val () #"ws_eqz32 u1 = mz"
-			(fresh
-				'(ax_mp tru @ !! opsUseNat x (La1i tu1) @ !! opsUse y (La1i emptySet) @ !! opsUse r
-					(La1i emptySet) @ mEqTrd
-					(opsSym @ Lmpd
-						(iand
-							(iand (Lsyl anrl anll)
-								(mpbird (Lsyl word_ltCongL (Lsyl anrr anll)) (La1i ws_u1Lt32)))
-							(orrd @ iand
-								(mtbird (Lsyl Teqeq1 @ mEqTrd (Lsyl anrr anll) (La1i Tb10)) (La1i (pPeano1 pZeroNat)))
-								(Lsyl mZeroBridge anr))) @ Lmpd (Lsyl mZeroBridge anlr) @ Lsyl ws_eqzRead
-						(Lsyl anrr anll)) (Lsyl mZeroBridge anr))))
+			'(ax_mp tru @ !! opsUseNat x (La1i tu1) @ !! opsUse y (La1i emptySet) @ !! opsUse r
+				(La1i emptySet) @ mEqTrd
+				(opsSym @ Lmpd
+					(iand
+						(iand (Lsyl anrl anll)
+							(mpbird (Lsyl word_ltCongL (Lsyl anrr anll)) (La1i ws_u1Lt32)))
+						(orrd @ iand
+							(mtbird (Lsyl Teqeq1 @ mEqTrd (Lsyl anrr anll) (La1i Tb10)) (La1i (pPeano1 pZeroNat)))
+							(Lsyl mZeroBridge anr))) @ Lmpd (Lsyl mZeroBridge anlr) @ Lsyl (!! ws_eqzRead _ _ _ aux1 aux2 aux3)
+					(Lsyl anrr anll)) (Lsyl mZeroBridge anr)))
 		(theorem F ws_dtSeq1 () #"seq_of (seq_cons u1 bytes_empty) (ms mz) seq_univ"
 			'(ws_consSeq (ws_univ (ws_natSet tu1)) (! seq_emptySeq seq_univ)))
 		(theorem F ws_dtSeq () #"seq_of ws_dtBytes (ms (ms mz)) seq_univ"

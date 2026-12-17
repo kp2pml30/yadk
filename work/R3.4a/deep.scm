@@ -17,55 +17,52 @@
 		# The least label depth of `M` (it exists for a valid `M`)
 		(def F r34_depth ((M class) (dummy m x set)) class #"{x | E. m (r34_dLeast M m /\ x es. m)}")
 		(theorem F r34d_deepCong ((M D D2 class)) #"D = D2 -> (fg_deep M D <-> fg_deep M D2)"
-			(mm1-proof (tac-bind (ws-cw '(fg_deep M D) 'D) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (ws-cw '(fg_deep M D) 'D))))
 		(theorem F r34d_leastCong ((M A B class)) #"A = B -> (r34_dLeast M A <-> r34_dLeast M B)"
-			(mm1-proof (tac-bind (ws-cw '(r34_dLeast M A) 'A) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10) (ws-cw '(r34_dLeast M A) 'A))))
 		(theorem F r34d_leastAt ((M X class) (p set))
 			#"r34_dLeast M X -> finiteNat p -> fg_deep M p -> ~ paLT p X"
-			(fresh
-				'(Lsyl
-					(! get _ p _ _
-						(bi1d @ imeqd bFin @ imeqd (Lsyl r34d_deepCong (bi2i mSetEq)) @ noteqd @ Lsyl
-							word_ltCongL (bi2i mSetEq))) anr)))
+			'(Lsyl
+				(! get aux1 p _ _
+					(bi1d @ imeqd bFin @ imeqd (Lsyl r34d_deepCong (bi2i mSetEq)) @ noteqd @ Lsyl
+						word_ltCongL (bi2i mSetEq))) anr))
 		# Some depth below `N` validating `M` gives a least one
 		(def F local r34d_ls ((M N class) (dummy k m set)) wff
 			#"A. k (word_below N k -> fg_deep M k -> E. m r34_dLeast M m)")
 		(theorem F r34d_lsCong ((M N N2 class)) #"N = N2 -> (r34d_ls M N <-> r34d_ls M N2)"
-			(mm1-proof (tac-bind (ws-cw '(r34d_ls M N) 'N) (lambda (%v3) (fresh %v3)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cw '(r34d_ls M N) 'N))))
 		(theorem F r34d_ls0 ((M class)) #"ws_valid M -> r34d_ls M mz"
-			(fresh '(La1i @ !! ax_gen k @ ax_mp bytes_noZeroIndex absurd)))
+			(with-dummies (aux1) '(La1i @ !! ax_gen k @ ax_mp bytes_noZeroIndex absurd)))
 		(theorem F r34d_lsAt ((M N class) (p set) (bound m set))
 			#"r34d_ls M N -> word_below N p -> fg_deep M p -> E. m r34_dLeast M m"
-			(fresh '(! get _ p _ _ (bi1d @ imeqd seq_belowCong @ imeq1d @ Lsyl r34d_deepCong (bi2i mSetEq)))))
+			'(! get aux1 p _ _ (bi1d @ imeqd seq_belowCong @ imeq1d @ Lsyl r34d_deepCong (bi2i mSetEq))))
 		# Step: a depth `y` validating `M` with no smaller one is the least
 		(theorem F r34d_lsS ((M class) (y set)) #"ws_valid M /\ pNat y -> r34d_ls M y -> r34d_ls M (ms y)"
-			(fresh
-				'(exp @ !! iald k @ exp @ exp @ Lmpd (sylc ws_belowSucc (Lsyl anr an3l) anlr) @ eord
-					(exp @ casesd
-						(!! opsElim j @ exp @ Lmpd (Lsyl anr anr)
-							(sylc r34d_lsAt (Lsyl anllr anll) (Lsyl anl anr)))
-						(exp @ Lsyl
-							(! put m k _ _ (exp @ mpbird (Lsyl r34d_leastCong (Lsyl (bi2i mSetEq) anl)) anr))
-							@ iand (iand (word_belowNat (Lsyl anlr anll)) (Lsyl anr anll)) @ !! iald i @ exp @
-							exp @ mtd (Lsyl anr anll) @ exp @ Lsyl
-							(! put j i _ _
-								(exp @ mpbird (aneqd (Lsyl seq_belowCong anl) (Lsyl r34d_deepCong (Lsyl (bi2i mSetEq) anl))) anr))
-							@ iand (iand anllr (mpbid (Lsyl ordLtCongR (Lsyl anr (Lsyl anl an3l))) anr)) anlr))
-					(exp @ Lmpd (Lsyl anr anl) (sylc r34d_lsAt (Lsyl anllr anl) anr)))))
+			'(exp @ !! iald k @ exp @ exp @ Lmpd (sylc ws_belowSucc (Lsyl anr an3l) anlr) @ eord
+				(exp @ casesd
+					(!! opsElim j @ exp @ Lmpd (Lsyl anr anr)
+						(sylc r34d_lsAt (Lsyl anllr anll) (Lsyl anl anr)))
+					(exp @ Lsyl
+						(! put m k _ _ (exp @ mpbird (Lsyl r34d_leastCong (Lsyl (bi2i mSetEq) anl)) anr))
+						@ iand (iand (word_belowNat (Lsyl anlr anll)) (Lsyl anr anll)) @ !! iald i @ exp @
+						exp @ mtd (Lsyl anr anll) @ exp @ Lsyl
+						(! put j i _ _
+							(exp @ mpbird (aneqd (Lsyl seq_belowCong anl) (Lsyl r34d_deepCong (Lsyl (bi2i mSetEq) anl))) anr))
+						@ iand (iand anllr (mpbid (Lsyl ordLtCongR (Lsyl anr (Lsyl anl an3l))) anr)) anlr))
+				(exp @ Lmpd (Lsyl anr anl) (sylc r34d_lsAt (Lsyl anllr anl) anr))))
 		(theorem F r34d_leastEx ((M class) (bound m set)) #"ws_valid M -> E. m r34_dLeast M m"
-			(fresh
-				'(Lmpd r34d_deepEx @ !! opsElim d @ exp @ Lmpd (Lsyl anr anr) @ Lmpd
-					(iand (Lsyl anl anr) (Lsyl ordLtSuccSelf (Lsyl indNatCv (Lsyl anl anr)))) @ Lsyl r34d_lsAt
-					@ sylc
-					(!! interpIndD x y r34d_lsCong r34d_lsCong r34d_lsCong r34d_lsCong r34d_ls0 r34d_lsS) anl
-					(Lsyl pSuccNat (Lsyl indNatCv (Lsyl anl anr))))))
+			'(Lmpd r34d_deepEx @ !! opsElim d @ exp @ Lmpd (Lsyl anr anr) @ Lmpd
+				(iand (Lsyl anl anr) (Lsyl ordLtSuccSelf (Lsyl indNatCv (Lsyl anl anr)))) @ Lsyl r34d_lsAt
+				@ sylc
+				(!! interpIndD x y r34d_lsCong r34d_lsCong r34d_lsCong r34d_lsCong r34d_ls0 r34d_lsS) anl
+				(Lsyl pSuccNat (Lsyl indNatCv (Lsyl anl anr)))))
 		(define (r34d-pn l) `(Lsyl anll ,l))
 		(define (r34d-fn l) `(Lsyl fgt_natFin ,(r34d-pn l)))
 		(define (r34d-dp l) `(Lsyl anlr ,l))
 		(define r34d-xa '(Lsyl anl (Lsyl anll anl)))
 		(define r34d-xb '(Lsyl anr (Lsyl anll anl)))
 		(theorem F r34d_leastUniq ((M class) (a b set)) #"r34_dLeast M a -> r34_dLeast M b -> a = b"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
 				`(exp @ Lmpd (sylc word_compare (Lsyl anll anl) (Lsyl anll anr)) @ eord
 					(exp @ Lmpd anr @ !! opsElim k @ exp @ Lmpd
 						(sylc ws_belowSucc ,(r34d-pn '(Lsyl anl anll))
@@ -79,19 +76,18 @@
 						(Lmpd ,(r34d-dp '(Lsyl anl anl))
 							(sylc r34d_leastAt (Lsyl anr anl) ,(r34d-fn '(Lsyl anl anl)))) anr))))
 		(theorem F r34d_depthEq ((M class) (a set)) #"r34_dLeast M a -> r34_depth M = a"
-			(fresh
-				'(!! iald x @ bitrd (La1i (! mBeta x _ _ _ (exeqd @ aneq2d elemEq))) @ bitrd
-					(ibid
-						(!! opsElim m @ exp @ mpbid
-							(Lsyl elemEq2 (Lsyl (bi1i mSetEq) (sylc r34d_leastUniq (Lsyl anl anr) anl)))
-							(Lsyl anr anr))
-						(exp @ Lsyl
-							(! put m a _ _
-								(exp @ mpbird (aneqd (Lsyl r34d_leastCong (Lsyl (bi2i mSetEq) anl)) (Lsyl elemEq2 anl)) anr))
-							@ iand anl anr)) (bicomd (La1i mMember)))))
+			'(!! iald x @ bitrd (La1i (! mBeta x aux1 _ _ (exeqd @ aneq2d elemEq))) @ bitrd
+				(ibid
+					(!! opsElim m @ exp @ mpbid
+						(Lsyl elemEq2 (Lsyl (bi1i mSetEq) (sylc r34d_leastUniq (Lsyl anl anr) anl)))
+						(Lsyl anr anr))
+					(exp @ Lsyl
+						(! put m a _ _
+							(exp @ mpbird (aneqd (Lsyl r34d_leastCong (Lsyl (bi2i mSetEq) anl)) (Lsyl elemEq2 anl)) anr))
+						@ iand anl anr)) (bicomd (La1i mMember))))
 		# Every valid module validates at its least label depth `r34_depth M`, a natural
 		(theorem F pub r34_deep ((M class)) #"ws_valid M -> pNat (r34_depth M) /\ fg_deep M (r34_depth M)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(Lmpd r34d_leastEx @ !! opsElim m @ exp @ iand
 					(mpbird (Lsyl bNatCong (Lsyl r34d_depthEq anr)) (Lsyl anll anr))
 					(mpbird (Lsyl r34d_deepCong (Lsyl r34d_depthEq anr)) (Lsyl anlr anr)))))
@@ -105,7 +101,7 @@
 		# `r34_depth M` is at most every depth at which `M` validates
 		(theorem F pub r34_depthLe ((M D class))
 			#"ws_valid M -> pNat D -> fg_deep M D -> r34_depth M = D \/ paLT (r34_depth M) D"
-			(fresh
+			(with-dummies (aux1 aux2)
 				`(exp @ exp @ Lmpd (Lsyl r34d_leastEx anll) @ !! opsElim m @ exp @ Lmpd (Lsyl anlr anl) @ !!
 					opsElim n @ exp @ mpbird
 					(oreqd (Teqeqd (Lsyl r34d_depthEq ,(r34d-lm 'Lid)) (opsSym (Lsyl anr anr)))
@@ -128,7 +124,7 @@
 		# The resource premise at any validating depth `D` holds at `r34_depth M`
 		(theorem F pub r34_room ((M B D class))
 			#"ws_valid M -> fg_deep M D -> fg_room M B D -> fg_room M B (r34_depth M)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22)
 				`(exp @ exp @ iand
 					(iand (iand ,(r34d-pb 'Lid) ,(r34d-pe 'Lid))
 						(Lmpd (Lmpd anlr (sylc r34_depthLe ,(r34d-va 'Lid) ,(r34d-pD 'Lid))) @ eord

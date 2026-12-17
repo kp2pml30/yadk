@@ -2,7 +2,6 @@
 (define-library (R2.3.3 yair sumDefs)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.3 yair int) F) R2.3.3/yair/int:)
 		(prefix (only (R2.3.3 yair sumLaws) F) R2.3.3/yair/sumLaws:))
 	(export F)

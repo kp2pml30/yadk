@@ -2,7 +2,6 @@
 (define-library (R3.3.1 hello hello)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.3.1 writer writer) F) R3.3.1/writer/writer:)
 		(prefix (only (R3.3.1 hello lemmas) F) R3.3.1/hello/lemmas:))
 	(export F)
@@ -1039,7 +1038,7 @@
 								(La1i (mpbird wrHello_insOkEq (La1i wrHello_helloInsOk3)))
 								(wrHello_split wrHello_nat2 wrHello_succ2 Lid (La1i (mpbird wrHello_insOkEq (La1i wrHello_helloInsOk2))) (wrHello_split wrHello_nat1 wrHello_succ1 Lid (La1i (mpbird wrHello_insOkEq (La1i wrHello_helloInsOk1))) (wrHello_split pZeroNat wrHello_succ0 Lid (La1i (mpbird wrHello_insOkEq (La1i wrHello_helloInsOk0))) (wrHello_none Lid))))))))))
 		(theorem F wrHello_helloList () #"wr_list wr_helloT wr_helloV wr_helloF (Tb0 (Tb0 (Tb0 (Tb1 mz))))"
-			(fresh '(iani wrHello_nat8 (!! ax_gen x @ sylc wrHello_helloBelow (Lsyl bNatCv anl) anr))))
+			'(iani wrHello_nat8 (!! ax_gen x @ sylc wrHello_helloBelow (Lsyl bNatCv anl) anr)))
 		(theorem F wrHello_lt0_8 () #"paLT mz (Tb0 (Tb0 (Tb0 (Tb1 mz))))"
 			'(gLt wrHello_nat7
 				(Teqtr (Taddeq1 (Teqcom Tb10))
@@ -2518,7 +2517,7 @@
 								(La1i (mpbird wrHello_insOkEq (La1i wrHello_twoInsOk8)))
 								(wrHello_split wrHello_nat7 wrHello_succ7 Lid (La1i (mpbird wrHello_insOkEq (La1i wrHello_twoInsOk7))) (wrHello_split wrHello_nat6 wrHello_succ6 Lid (La1i (mpbird wrHello_insOkEq (La1i wrHello_twoInsOk6))) (wrHello_split wrHello_nat5 wrHello_succ5 Lid (La1i (mpbird wrHello_insOkEq (La1i wrHello_twoInsOk5))) (wrHello_split wrHello_nat4 wrHello_succ4 Lid (La1i (mpbird wrHello_insOkEq (La1i wrHello_twoInsOk4))) (wrHello_split wrHello_nat3 wrHello_succ3 Lid (La1i (mpbird wrHello_insOkEq (La1i wrHello_twoInsOk3))) (wrHello_split wrHello_nat2 wrHello_succ2 Lid (La1i (mpbird wrHello_insOkEq (La1i wrHello_twoInsOk2))) (wrHello_split wrHello_nat1 wrHello_succ1 Lid (La1i (mpbird wrHello_insOkEq (La1i wrHello_twoInsOk1))) (wrHello_split pZeroNat wrHello_succ0 Lid (La1i (mpbird wrHello_insOkEq (La1i wrHello_twoInsOk0))) (wrHello_none Lid)))))))))))))))
 		(theorem F wrHello_twoList () #"wr_list wr_twoT wr_twoV wr_twoF (Tb1 (Tb0 (Tb1 (Tb1 mz))))"
-			(fresh '(iani wrHello_nat13 (!! ax_gen x @ sylc wrHello_twoBelow (Lsyl bNatCv anl) anr))))
+			'(iani wrHello_nat13 (!! ax_gen x @ sylc wrHello_twoBelow (Lsyl bNatCv anl) anr)))
 		(theorem F wrHello_lt0_13 () #"paLT mz (Tb1 (Tb0 (Tb1 (Tb1 mz))))"
 			'(gLt wrHello_nat12
 				(Teqtr (Taddeq1 (Teqcom Tb10))

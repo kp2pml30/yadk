@@ -2,7 +2,6 @@
 (define-library (R2.4.1 host delivery)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.4.1 host admit) F) R2.4.1/host/admit:)
 		(prefix (only (R1.2.1 sets sets) F) R1.2.1/sets/sets:))
 	(export F)
@@ -11,15 +10,14 @@
 		(import-unit F R2.4.1/host/admit:F)
 		(import-unit F R1.2.1/sets/sets:F)
 		(theorem F pub sys_atEq ((A B class) (i b set)) #"A = B -> (bytes_at A i b <-> bytes_at B i b)"
-			(fresh '(!! exeqd t @ aneq2d (!! eal t))))
+			'(!! exeqd t @ aneq2d (!! eal t)))
 		(theorem F sys_seqEq ((A B N class)) #"A = B -> (bytes_seq A N <-> bytes_seq B N)"
-			(fresh
-				'(aneqd
-					(aneqd
-						(aneqd (aneq2d (!! aleqd t @ imeq1d (!! eal t)))
-							(!! aleqd i @ imeq2d @ !! exeqd b sys_atEq))
-						(!! aleqd i @ !! aleqd b @ imeq1d sys_atEq))
-					(!! aleqd i @ !! aleqd b @ !! aleqd c @ imeqd sys_atEq (imeq1d sys_atEq)))))
+			'(aneqd
+				(aneqd
+					(aneqd (aneq2d (!! aleqd t @ imeq1d (!! eal t)))
+						(!! aleqd i @ imeq2d @ !! exeqd b sys_atEq))
+					(!! aleqd i @ !! aleqd b @ imeq1d sys_atEq))
+				(!! aleqd i @ !! aleqd b @ !! aleqd c @ imeqd sys_atEq (imeq1d sys_atEq))))
 		(theorem F sys_sliceLimit ((N R class)) #"sys_count N R -> (pAdd mz R = N \/ paLT (pAdd mz R) N)"
 			'(mpbird (oreqd (Teqeq1d (Dadd01 anll)) (Lsyl word_ltCongL (Dadd01 anll))) anr))
 		(theorem F pub sys_prefixSeq ((B N R class))
@@ -28,16 +26,15 @@
 				(Lmpd (Lsyl anll anr) (sylc bytes_sliceSeq anl (La1i pZeroNat)))))
 		(theorem F pub sys_prefixAt ((B R class) (i b set))
 			#"bytes_at (bytes_slice B mz R) i b <-> word_below R i /\ bytes_at B i b"
-			(fresh
-				'(ibii
-					(iand (Lsyl anl (bi1i (!! bytes_sliceAt j)))
-						(!! opsUse j (Lsyl anr (bi1i (!! bytes_sliceAt j))) @ mpbid
-							(Lsyl edgeL
-								(Lsyl (bi1i mSetEq) (mEqTrd (opsSym anrl) (Dadd01 (word_belowNat (anwl (Lsyl anl (bi1i (!! bytes_sliceAt k)))))))))
-							anrr))
-					(Lsyl (bi2i (!! bytes_sliceAt j)) @ iand anl @ !! put j @ exp @ iand
-						(mEqTrd (Dadd01 (word_belowNat anrl)) (opsSym (Lsyl (bi2i mSetEq) anl)))
-						(mpbird (Lsyl edgeL anl) anrr)))))
+			'(ibii
+				(iand (Lsyl anl (bi1i (!! bytes_sliceAt j)))
+					(!! opsUse j (Lsyl anr (bi1i (!! bytes_sliceAt j))) @ mpbid
+						(Lsyl edgeL
+							(Lsyl (bi1i mSetEq) (mEqTrd (opsSym anrl) (Dadd01 (word_belowNat (anwl (Lsyl anl (bi1i (!! bytes_sliceAt k)))))))))
+						anrr))
+				(Lsyl (bi2i (!! bytes_sliceAt j)) @ iand anl @ !! put j @ exp @ iand
+					(mEqTrd (Dadd01 (word_belowNat anrl)) (opsSym (Lsyl (bi2i mSetEq) anl)))
+					(mpbird (Lsyl edgeL anl) anrr))))
 		(theorem F pub sys_resultNat ((B N R D class)) #"sys_response B N R D -> pNat R"
 			'(Lsyl (eor an3l an3l) anr))
 		(theorem F pub sys_deliverySeq ((B N R D class))

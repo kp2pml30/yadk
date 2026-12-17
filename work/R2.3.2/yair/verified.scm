@@ -2,7 +2,6 @@
 (define-library (R2.3.2 yair verified)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2 yair sumLive) F) R2.3.2/yair/sumLive:)
 		(prefix (only (R2.3.2 yair sumTyping) F) R2.3.2/yair/sumTyping:)
 		(prefix (only (R2.3.2 yair typingNegative) F) R2.3.2/yair/typingNegative:)

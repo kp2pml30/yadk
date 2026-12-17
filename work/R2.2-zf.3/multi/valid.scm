@@ -81,13 +81,13 @@
 		(theorem F ws_mvcSeqP () #"seq_of ws_mPair ws_mvcTwo ws_types"
 			'(ws_consSeq ws_tyI32 ws_mvcSeqI64))
 		(theorem F ws_mvcTysE () #"ws_tys bytes_empty"
-			(fresh '(ws_seqEx ws_mvcSeqE)))
+			'(!! ws_seqEx aux1 ws_mvcSeqE))
 		(theorem F ws_mvcTysI32 () #"ws_tys ws_mvcI32"
-			(fresh '(ws_seqEx ws_mvcSeqI32)))
+			'(!! ws_seqEx aux1 ws_mvcSeqI32))
 		(theorem F ws_mvcTysR () #"ws_tys ws_mvcR"
-			(fresh '(ws_seqEx ws_mvcSeqR)))
+			'(!! ws_seqEx aux1 ws_mvcSeqR))
 		(theorem F ws_mvcTysP () #"ws_tys ws_mPair"
-			(fresh '(ws_seqEx ws_mvcSeqP)))
+			'(!! ws_seqEx aux1 ws_mvcSeqP))
 		(theorem F ws_mvcRev () #"ws_rev ws_mPair = ws_mvcR"
 			'(ws_revTwo (ws_natSet pZeroNat) (ws_natSet (pSuccNat pZeroNat))))
 		(theorem F ws_mvcAppR () #"ws_app ws_mvcR bytes_empty = ws_mvcR"
@@ -171,7 +171,7 @@
 			#"bytes_at ws_mvcDF i r -> ws_rowOk ws_mvcFs ws_mPair ws_mvcR ws_mvcDF i r"
 			`(Lmpd (Lsyl anl (seq_bound ws_mvcSeqDF)) ,(ws-mvccases 'ws_mvcSeqDF "ws_mvcNthF" "ws_mvcOkF" 3)))
 		(theorem F ws_mvcCertF () #"ws_cert ws_mvcFs ws_mPair ws_mvcR ws_mvcDF"
-			(fresh '(ian (ws_seqEx ws_mvcSeqDF) (!! ax_gen i @ !! ax_gen r ws_mvcRowsF))))
+			'(ian (!! ws_seqEx aux1 ws_mvcSeqDF) (!! ax_gen i @ !! ax_gen r ws_mvcRowsF)))
 		(theorem F ws_mvcTypedF () #"ws_typed ws_mvcFs ws_mPair ws_mPair bytes_empty ws_mvFBody ws_mvcTwo"
 			'(ws_typedI ws_mvcTysP ws_mvcTysP ws_mvcTysE ws_mvcAppP ws_mvcRev ws_mvcSeqDF ws_mvcCertF
 				ws_mvcNthF3 ws_fstPr))
@@ -250,7 +250,7 @@
 			#"bytes_at ws_mvcDG i r -> ws_rowOk ws_mvcFs ws_mPair ws_mvcR ws_mvcDG i r"
 			`(Lmpd (Lsyl anl (seq_bound ws_mvcSeqDG)) ,(ws-mvccases 'ws_mvcSeqDG "ws_mvcNthG" "ws_mvcOkG" 7)))
 		(theorem F ws_mvcCertG () #"ws_cert ws_mvcFs ws_mPair ws_mvcR ws_mvcDG"
-			(fresh '(ian (ws_seqEx ws_mvcSeqDG) (!! ax_gen i @ !! ax_gen r ws_mvcRowsG))))
+			'(ian (!! ws_seqEx aux1 ws_mvcSeqDG) (!! ax_gen i @ !! ax_gen r ws_mvcRowsG)))
 		(theorem F ws_mvcTypedG () #"ws_typed ws_mvcFs ws_mPair ws_mPair bytes_empty ws_mvGBody ws_mvcTwo"
 			'(ws_typedI ws_mvcTysP ws_mvcTysP ws_mvcTysE ws_mvcAppP ws_mvcRev ws_mvcSeqDG ws_mvcCertG
 				ws_mvcNthG7 ws_fstPr))

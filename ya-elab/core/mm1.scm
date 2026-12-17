@@ -1,6 +1,11 @@
 # MM1 compatibility for transpiled proof files (ELABORATOR.md E12.3, tools/mm1-transpile). MM1's
 # builtins the transpiler maps to ya-lisp names need nothing here; this is the rest:
-#   (fresh PRE)                    refine PRE, then every metavariable left is a new dummy auxN
+#   (with-dummies (NAME ...) PRE)  refine PRE, then the metavariables the proof so far leaves are new
+#                                  dummies with these names, in the order they were made, which a
+#                                  wrong list's error shows; NAMES are data as in a quasiquote:
+#                                  (with-dummies ,names PRE). A dummy that only a conversion's
+#                                  unfolding needs is no metavariable: extract names it auxN
+#   (mm1-with-dummies (NAME ...) M)  the same for the proof the tactic M gives
 #   (exact DUMMIES PROOF)          the proof term mm0-rs found, replay-checked only (E12.8)
 #   (frozen-proof DUMMIES PROOF)   its MMU proof as it is, not replay-checked: the MMB writer,
 #                                  mm0-rs and mm0-c judge it (E12.6)
@@ -8,13 +13,13 @@
 #   (mm1-atom? X)                  MM1's atom?, true of a dummy! value too
 #   (mm1-dummy NAME SORT)          MM1's dummy!: (:dummy NAME SORT), which refine makes the dummy
 #                                  NAME of SORT; unlike MM1 it does not shadow a variable NAME
-# and, ported by hand, the Lisp of R0.2b's library/logic.mm1, MM1 tactics on hidden state that the
+# and, ported by hand, foldl and refine-extra-args of R0.2b's library/logic.mm1, which the
 # transpiler maps here instead of translating. MM1 Lisp that reads or changes hidden state runs
 # as tactics on the state, with the builtins of --Effects below (ELABORATOR.md E12.4)
 
 (define-library (core mm1)
 	(import (owl toplevel) (ya store) (mm0 env) (core error) (core context) (core tactic))
-	(export fresh foldl foldl%m refine-extra-args exact frozen-proof mm1-string mm1-nth mm1-atom? mm1-dummy
+	(export with-dummies mm1-with-dummies foldl foldl%m refine-extra-args exact frozen-proof mm1-string mm1-nth mm1-atom? mm1-dummy
 		mm1-undef mm1-def? mm1-no-ref mm1-truthy mm1-not mm1-null? mm1-pair? mm1-fn? mm1-number? mm1-string? mm1-equal? mm1-map-lists mm1-apply-spread mm1-apply-variadic mm1-apply-variadic%m mm1-fix-variadic mm1-lazy mm1-efn mm1-call mm1-apply mm1-map mm1-error
 		mm1-world-empty mm1-enter mm1-leave mm1-world-merge mm1-world-prune
 		mm1-static-ref mm1-static-map mm1-ref? mm1-ref! mm1-get! mm1-set! mm1-atom-map! mm1-lookup mm1-insert!
@@ -22,8 +27,6 @@
 		mm1-get-goals mm1-set-goals mm1-goal-type mm1-get-mvars mm1-local-ctx mm1-infer-type mm1-pp
 		mm1-goal? mm1-goal-value-type mm1-mvar? mm1-mvar-sort mm1-copy-span mm1-set-timeout mm1-set-stack-limit)
 	(begin
-		(define (fresh pre) (tac-then (refine pre) metas-to-dummies))
-
 		(define (exact dummies proof) (list ':exact dummies proof))
 
 		(define (frozen-proof dummies proof) (list ':frozen dummies proof))
@@ -477,6 +480,15 @@
 		# the goals as they are
 		(define (mm1-refine-value v)
 			(λ (s) (if (or (not (defined? v)) (null? (open-goals s))) (ok mm1-undef s) ((mm1-refine v) s))))
+
+		(define-syntax with-dummies
+			(syntax-rules ()
+				((with-dummies names pre) (tac-then (name-dummies (quasiquote names) (refine pre)) (tac-return mm1-undef)))))
+
+		(define-syntax mm1-with-dummies
+			(syntax-rules ()
+				((mm1-with-dummies names m)
+					(tac-then (name-dummies (quasiquote names) (tac-bind m mm1-refine-value)) (tac-return mm1-undef)))))
 
 		# a theorem's proof that runs Lisp: m, then its value refined
 		(define (mm1-proof m)

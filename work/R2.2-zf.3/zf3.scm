@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.3 zf3)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.3 sound safety) F) R2.2-zf.3/sound/safety:))
 	(export F)
 	(begin

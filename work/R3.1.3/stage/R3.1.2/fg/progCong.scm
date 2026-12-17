@@ -11,35 +11,35 @@
 		(import-unit F R3.1.3/fg/top:F)
 		# Program congruence through the YAIR semantics
 		(theorem F fgx_opTyP ((P P2 class) (f q r set)) #"P = P2 -> (ir_opTy P f q r <-> ir_opTy P2 f q r)"
-			(mm1-proof (tac-bind (ws-cw '(ir_opTy P f q r) 'P) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (ws-cw '(ir_opTy P f q r) 'P))))
 		(theorem F fgx_valP ((V P P2 class) (t x set)) #"P = P2 -> (ir_val V P t x <-> ir_val V P2 t x)"
-			(mm1-proof (tac-bind (ws-cw '(ir_val V P t x) 'P) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (ws-cw '(ir_val V P t x) 'P))))
 		(theorem F fgx_gateP ((V P P2 class) (f x set)) #"P = P2 -> (ir_gate V P f x <-> ir_gate V P2 f x)"
-			(mm1-proof (tac-bind (ws-cw '(ir_gate V P f x) 'P) (lambda (%v3) (fresh %v3)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (ws-cw '(ir_gate V P f x) 'P))))
 		(theorem F fgx_effGP ((V P P2 class) (f q set)) #"P = P2 -> (ir_effG V P f q <-> ir_effG V P2 f q)"
-			(mm1-proof (tac-bind (ws-cw '(ir_effG V P f q) 'P) (lambda (%v4) (fresh %v4)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (ws-cw '(ir_effG V P f q) 'P))))
 		(theorem F fgx_tyStepP ((V P P2 class) (c d set))
 			#"P = P2 -> (ir_tyStep V P c d <-> ir_tyStep V P2 c d)"
-			(mm1-proof (tac-bind (ws-cw '(ir_tyStep V P c d) 'P) (lambda (%v5) (fresh %v5)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (ws-cw '(ir_tyStep V P c d) 'P))))
 		(theorem F fgx_tyWP ((V P P2 class)) #"P = P2 -> ir_tyW V P = ir_tyW V P2"
-			(mm1-proof (tac-bind (ws-cc '(ir_tyW V P) 'P) (lambda (%v6) (fresh %v6)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (ws-cc '(ir_tyW V P) 'P))))
 		(theorem F fgx_typedP ((V P P2 class) (l L set)) #"P = P2 -> (ir_typed V P l L <-> ir_typed V P2 l L)"
-			(mm1-proof (tac-bind (ws-cw '(ir_typed V P l L) 'P) (lambda (%v7) (fresh %v7)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12) (ws-cw '(ir_typed V P l L) 'P))))
 		(theorem F fgx_stepP ((V P P2 class) (s d set)) #"P = P2 -> (ir_step V P s d <-> ir_step V P2 s d)"
-			(mm1-proof (tac-bind (ws-cw '(ir_step V P s d) 'P) (lambda (%v8) (fresh %v8)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18) (ws-cw '(ir_step V P s d) 'P))))
 		(theorem F fgx_termP ((V P P2 class) (s o set)) #"P = P2 -> (ir_term V P s o <-> ir_term V P2 s o)"
-			(mm1-proof (tac-bind (ws-cw '(ir_term V P s o) 'P) (lambda (%v9) (fresh %v9)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12) (ws-cw '(ir_term V P s o) 'P))))
 		(theorem F fgx_intP ((V P P2 class)) #"P = P2 -> ir_int V P = ir_int V P2"
-			(mm1-proof (tac-bind (ws-cc '(ir_int V P) 'P) (lambda (%v10) (fresh %v10)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (ws-cc '(ir_int V P) 'P))))
 		(theorem F fgx_outP ((V P P2 class) (s o set)) #"P = P2 -> (ir_out V P s o <-> ir_out V P2 s o)"
-			(mm1-proof (tac-bind (ws-cw '(ir_out V P s o) 'P) (lambda (%v11) (fresh %v11)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (ws-cw '(ir_out V P s o) 'P))))
 		(theorem F fgx_denP ((V P P2 class)) #"P = P2 -> ir_den V P = ir_den V P2"
-			(mm1-proof (tac-bind (ws-cc '(ir_den V P) 'P) (lambda (%v12) (fresh %v12)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (ws-cc '(ir_den V P) 'P))))
 		(theorem F fgx_tstepP ((P P2 class) (s d set)) #"P = P2 -> (ir_tstep P s d <-> ir_tstep P2 s d)"
-			(mm1-proof (tac-bind (ws-cw '(ir_tstep P s d) 'P) (lambda (%v13) (fresh %v13)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15) (ws-cw '(ir_tstep P s d) 'P))))
 		(theorem F fgx_tWP ((P P2 class)) #"P = P2 -> ir_tW P = ir_tW P2"
-			(mm1-proof (tac-bind (ws-cc '(ir_tW P) 'P) (lambda (%v14) (fresh %v14)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (ws-cc '(ir_tW P) 'P))))
 		(theorem F fgx_validP ((P P2 class)) #"P = P2 -> (ir_valid P <-> ir_valid P2)"
-			(mm1-proof (tac-bind (ws-cw '(ir_valid P) 'P) (lambda (%v15) (fresh %v15)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15) (ws-cw '(ir_valid P) 'P))))
 		(theorem F fgx_machP ((V P P2 class)) #"P = P2 -> ir_machine V P = ir_machine V P2"
-			(mm1-proof (tac-bind (ws-cc '(ir_machine V P) 'P) (lambda (%v16) (fresh %v16)))))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cc '(ir_machine V P) 'P))))))

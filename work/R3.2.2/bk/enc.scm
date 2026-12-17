@@ -36,21 +36,20 @@
 			(bkLt 144 256))
 		(theorem F bkE_padAt ((N class) (i b set))
 			#"bytes_at (bk_pad N) i b <-> (word_below N i /\ b = bk_nopB)"
-			(fresh '(!! relationAt j c @ exp @ aneqd (Lsyl xBelowIdx anl) (Lsyl bEqSet1 anr))))
+			'(!! relationAt j c @ exp @ aneqd (Lsyl xBelowIdx anl) (Lsyl bEqSet1 anr)))
 		(theorem F bkE_padSeq ((N class)) #"pNat N -> bytes_seq (bk_pad N) N"
-			(fresh
-				'(iand
-					(iand
-						(iand (iand Lid (La1i (!! ax_gen t bytes_cleanRel)))
-							(!! iald i @ exp @ !! opsUseNat c (La1i bkE_nopNat) @ !! put b
-								(exp @ Lsyl (bi2i bkE_padAt) @ iand (Lsyl anr (Lsyl anl anr)) (sylc Teqtr (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)))))
-						(La1i
-							(!! ax_gen i @ !! ax_gen b @ Lsyl
-								(iand anl @ iand (bytes_catFin (La1i bkE_nopNat) (Lsyl Teqcom anr)) (mpbird (Lsyl word_ltCongL anr) (La1i bkE_nopLt)))
-								(bi1i bkE_padAt))))
+			'(iand
+				(iand
+					(iand (iand Lid (La1i (!! ax_gen t bytes_cleanRel)))
+						(!! iald i @ exp @ !! opsUseNat c (La1i bkE_nopNat) @ !! put b
+							(exp @ Lsyl (bi2i bkE_padAt) @ iand (Lsyl anr (Lsyl anl anr)) (sylc Teqtr (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)))))
 					(La1i
-						(!! ax_gen i @ !! ax_gen b @ !! ax_gen c @ exp @ sylc labelUnique
-							(Lsyl anr (Lsyl (bi1i bkE_padAt) anl)) (Lsyl anr (Lsyl (bi1i bkE_padAt) anr)))))))
+						(!! ax_gen i @ !! ax_gen b @ Lsyl
+							(iand anl @ iand (bytes_catFin (La1i bkE_nopNat) (Lsyl Teqcom anr)) (mpbird (Lsyl word_ltCongL anr) (La1i bkE_nopLt)))
+							(bi1i bkE_padAt))))
+				(La1i
+					(!! ax_gen i @ !! ax_gen b @ !! ax_gen c @ exp @ sylc labelUnique
+						(Lsyl anr (Lsyl (bi1i bkE_padAt) anl)) (Lsyl anr (Lsyl (bi1i bkE_padAt) anr))))))
 		(def F local bkE_is ((M I V class) (dummy b i set)) wff
 			#"A. i A. b (i = I -> (bytes_at M i b <-> b = V))")
 		(def F local bkE_fin ((M class) (dummy b i set)) wff #"A. i A. b (bytes_at M i b -> finiteNat i)")
@@ -65,33 +64,29 @@
 			'(Lsyl (!! eal b) (!! eal i)))
 		(def F local bkE_one ((M class) (i b set) (dummy c set)) wff #"A. c (bytes_at M i c -> c =s b)")
 		(theorem F bkE_rd ((M class) (i b set)) #"bkE_one M i b -> bytes_at M i b -> x_at M i = b"
-			(fresh
-				'(exp @ !! iald k @ bitr3g (bicom (!! x_atEdge c)) (bicom mMember) @ ibid
-					(!! opsElim c @ exp @ sylc ax_9 (Lmpd anrl (Lsyl (!! eal c) anll)) anrr)
-					(exp @ !! put c @ exp @ iand (mpbird (Lsyl edgeR anl) (Lsyl anlr anr))
-						(sylc ax_9 (Lsyl eqcom anl) anrr)))))
+			'(exp @ !! iald k @ bitr3g (bicom (!! x_atEdge c)) (bicom mMember) @ ibid
+				(!! opsElim c @ exp @ sylc ax_9 (Lmpd anrl (Lsyl (!! eal c) anll)) anrr)
+				(exp @ !! put c @ exp @ iand (mpbird (Lsyl edgeR anl) (Lsyl anlr anr))
+					(sylc ax_9 (Lsyl eqcom anl) anrr))))
 		(theorem F bkE_isAt ((M I V class)) #"pNat I -> pNat V -> bkE_is M I V -> x_at M I = V"
-			(fresh
-				'(exp @ exp @ !! opsUseNat i anll @ !! opsUseNat b (Lsyl anlr anl) @ mEqTrd
-					(Lsyl x_atCong (Lsyl Teqcom (Lsyl anrr anl))) @ mEqTrd
-					(sylc bkE_rd
-						(!! iald c @ exp @ sylc labelUnique
-							(mpbid (anwl @ Lmpd (Lsyl anrr anl) @ Lsyl bkE_isUse @ Lsyl anr anll) anr)
-							(anwl anrr)) (mpbird (Lmpd (Lsyl anrr anl) @ Lsyl bkE_isUse @ Lsyl anr anll) anrr))
-					anrr)))
+			'(exp @ exp @ !! opsUseNat i anll @ !! opsUseNat b (Lsyl anlr anl) @ mEqTrd
+				(Lsyl x_atCong (Lsyl Teqcom (Lsyl anrr anl))) @ mEqTrd
+				(sylc bkE_rd
+					(!! iald c @ exp @ sylc labelUnique
+						(mpbid (anwl @ Lmpd (Lsyl anrr anl) @ Lsyl bkE_isUse @ Lsyl anr anll) anr)
+						(anwl anrr)) (mpbird (Lmpd (Lsyl anrr anl) @ Lsyl bkE_isUse @ Lsyl anr anll) anrr))
+				anrr))
 		(theorem F bkE_isOne ((L class)) #"bkE_is (bytes_one L) mz L"
-			(fresh '(!! ax_gen i @ !! ax_gen b @ syl5bb bytes_oneAt bian1)))
+			'(!! ax_gen i @ !! ax_gen b @ syl5bb bytes_oneAt bian1))
 		(theorem F bkE_isPad ((N J class)) #"pNat J -> paLT J N -> bkE_is (bk_pad N) J bk_nopB"
-			(fresh
-				'(exp @ !! iald i @ !! iald b @ exp @ syl5bb bkE_padAt @ Lsyl bian1 @ iand
-					(bytes_catFin anll (Lsyl Teqcom anr)) (mpbird (Lsyl word_ltCongL anr) anlr))))
+			'(exp @ !! iald i @ !! iald b @ exp @ syl5bb bkE_padAt @ Lsyl bian1 @ iand
+				(bytes_catFin anll (Lsyl Teqcom anr)) (mpbird (Lsyl word_ltCongL anr) anlr)))
 		(theorem F bkE_isL ((A N B I V class))
 			#"bkE_fin B -> pNat I -> paLT I N -> bkE_is A I V -> bkE_is (bytes_cat A N B) I V"
-			(fresh
-				'(exp @ exp @ exp @ !! iald i @ !! iald b @ exp @ syl5bb (!! bytes_catAt j) @ bitrd
-					(Lsyl bior2 @ !! nexd j @ inotda @ word_noUp (anwl an3lr)
-						(Lsyl indNatCv @ Lmpd anrl @ anwl @ Lsyl bkE_finUse an4l) (anwl anllr)
-						(mEqTrd anrr (anwl anr))) (Lmpd anr (Lsyl bkE_isUse anlr)))))
+			'(exp @ exp @ exp @ !! iald i @ !! iald b @ exp @ syl5bb (!! bytes_catAt j) @ bitrd
+				(Lsyl bior2 @ !! nexd j @ inotda @ word_noUp (anwl an3lr)
+					(Lsyl indNatCv @ Lmpd anrl @ anwl @ Lsyl bkE_finUse an4l) (anwl anllr)
+					(mEqTrd anrr (anwl anr))) (Lmpd anr (Lsyl bkE_isUse anlr))))
 		(theorem F bkE_isR ((A N B I J V class))
 			#"bkE_bel A N -> bkE_fin B -> pNat N -> pNat J -> pAdd N J = I -> bkE_is B J V -> bkE_is (bytes_cat A N B) I V"
 			(mm1-proof
@@ -101,34 +96,31 @@
 					(let*
 						((jj
 								`(Lmpd (mEqTrd anrr (mEqTrd (anwl anr) (Lsyl Teqcom (anwl anllr)))) (Lmpd (anwl an4lr) (Lmpd (anwl an3lr) (Lsyl word_cancel (Lsyl indNatCv ,fj)))))))
-						(fresh
+						(refine
 							`(exp
 								(exp (exp (exp (exp (!! iald i (!! iald b (exp (syl5bb (!! bytes_catAt j) (bitrd (Lsyl bior1 (inotda (word_noUp (Lsyl indNatCv (Lsyl anl ,wb)) (anwl an3lr) (Lsyl anr ,wb) (mEqTrd (anwl anllr) (Lsyl Teqcom (anwl anr)))))) (ibid (!! opsElim j (exp (mpbid (Lmpd ,jj (Lsyl bkE_isUse (anwl anlr))) anrl))) (exp (!! opsUseNat k (anwl an3lr) (!! put j (exp (iand (mpbird (Lmpd (sylc Teqtr (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)) (Lsyl bkE_isUse (Lsyl anlr (Lsyl anll anr)))) (Lsyl anr (Lsyl anl anr))) (mEqTrd (Lsyl Taddeq2 (sylc Teqtr (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr))) (mEqTrd (Lsyl anllr (Lsyl anll anr)) (Lsyl Teqcom (Lsyl anr (Lsyl anll anr))))))))))))))))))))))))))
 		(theorem F bkE_finOne ((L class)) #"bkE_fin (bytes_one L)"
-			(fresh
-				'(!! ax_gen i @ !! ax_gen b @ Lsyl (bytes_catFin (La1i pZeroNat) (Lsyl Teqcom anl))
-					(bi1i bytes_oneAt))))
+			'(!! ax_gen i @ !! ax_gen b @ Lsyl (bytes_catFin (La1i pZeroNat) (Lsyl Teqcom anl))
+				(bi1i bytes_oneAt)))
 		(theorem F bkE_finPad ((N class)) #"bkE_fin (bk_pad N)"
-			(fresh '(!! ax_gen i @ !! ax_gen b @ Lsyl anll (bi1i bkE_padAt))))
+			'(!! ax_gen i @ !! ax_gen b @ Lsyl anll (bi1i bkE_padAt)))
 		(theorem F bkE_belOne ((L class)) #"bkE_bel (bytes_one L) u1"
-			(fresh
-				`(!! ax_gen i @ !! ax_gen b @ Lsyl
-					(iand (bytes_catFin (La1i pZeroNat) (Lsyl Teqcom anl))
-						(mpbird (Lsyl word_ltCongL anl) (La1i ,(bkLt 0 1)))) (bi1i bytes_oneAt))))
+			`(!! ax_gen i @ !! ax_gen b @ Lsyl
+				(iand (bytes_catFin (La1i pZeroNat) (Lsyl Teqcom anl))
+					(mpbird (Lsyl word_ltCongL anl) (La1i ,(bkLt 0 1)))) (bi1i bytes_oneAt)))
 		(theorem F bkE_finCat ((A N B class)) #"pNat N -> bkE_fin A -> bkE_fin B -> bkE_fin (bytes_cat A N B)"
-			(fresh
-				'(exp @ exp @ !! iald i @ !! iald b @ syl5 (bi1i (!! bytes_catAt j)) @ eord
-					(Lsyl bkE_finUse anlr)
-					(!! opsElim j @ exp @ bytes_catFin
-						(sylc pAddNat (anwl anll) (Lsyl indNatCv @ Lmpd anrl @ anwl @ Lsyl bkE_finUse anr))
-						anrr))))
+			'(exp @ exp @ !! iald i @ !! iald b @ syl5 (bi1i (!! bytes_catAt j)) @ eord
+				(Lsyl bkE_finUse anlr)
+				(!! opsElim j @ exp @ bytes_catFin
+					(sylc pAddNat (anwl anll) (Lsyl indNatCv @ Lmpd anrl @ anwl @ Lsyl bkE_finUse anr))
+					anrr)))
 		(theorem F bkE_belCat ((A N B M K class))
 			#"pNat N -> pNat M -> pAdd N M = K -> bkE_bel A N -> bkE_bel B M -> bkE_bel (bytes_cat A N B) K"
 			(mm1-proof
 				(let*
 					((wa '(Lmpd anr (anwl (Lsyl bkE_belUse anlr))))
 						(wb '(Lmpd anrl (anwl (Lsyl bkE_belUse anr)))))
-					(fresh
+					(refine
 						`(exp
 							(exp
 								(exp (exp (!! iald i (!! iald b (syl5 (bi1i (!! bytes_catAt j)) (eord (exp (iand (Lsyl anl ,wa) (mpbid (Lsyl ordLtCongR (anwl anllr)) (Lmpd (Lsyl anr ,wa) (Lmpd (anwl an3lr) (Lsyl wrW_ltAddR (Lsyl indNatCv (Lsyl anl ,wa)))))))) (!! opsElim j (exp (iand (bytes_catFin (sylc pAddNat (anwl an4l) (Lsyl indNatCv (Lsyl anl ,wb))) anrr) (mpbid (Lsyl word_ltCongL anrr) (mpbid (Lsyl ordLtCongR (anwl anllr)) (Lmpd (Lsyl anr ,wb) (Lmpd (anwl an4l) (Lsyl wrW_ltAddL (Lsyl indNatCv (Lsyl anl ,wb))))))))))))))))))))))
@@ -151,7 +143,7 @@
 		(theorem F bkE_hiBit ((G class)) #"a64_bit (bk_hi G)"
 			'(cases (Lsyl orl wr_iteT) (Lsyl orr wr_iteF)))
 		(theorem F bkE_loNat ((G class)) #"pNat (bk_lo G)"
-			(fresh 'pTheNat))
+			(with-dummies (aux1) 'pTheNat))
 		(theorem F bkE_rexNat ((R B class)) #"pNat R -> pNat B -> pNat (a64_rex R B)"
 			`(exp @ sylc pAddNat (La1i ,(bkNat 72)) (sylc pAddNat (Lsyl (pMulNat tu4) anl) anr)))
 		(theorem F bkE_modrmNat ((G E class)) #"pNat G -> pNat E -> pNat (a64_modrm G E)"
@@ -160,13 +152,12 @@
 			#"finiteNat y -> (pEl y (pAb l (pAdd (pMul u8 (bk_hi G)) l = G)) <-> pAdd (pMul u8 (bk_hi G)) y = G)"
 			'(syl5bb (bitr bElCv (!! mBeta l @ aneqd bFin (Lsyl Teqeq1 @ Lsyl Taddeq2 (bi2i mSetEq)))) bian1))
 		(theorem F bkE_loEq ((G L class)) #"pNat L /\ pAdd (pMul u8 (bk_hi G)) L = G -> bk_lo G = L"
-			(fresh
-				'(sylc (!! pTheid x) anl @ !! iald y @ exp @ bitrd (Lsyl (!! bkE_loAt l) anr) @ bitrd
-					(ibid
-						(exp @ Lmpd (mEqTrd anr (Lsyl Teqcom (Lsyl anr anll))) @ Lmpd
-							(La1i (pMulNat tu8 bkE_hiNat)) @ Lmpd (Lsyl anl anll) @ Lsyl word_cancel
-							(Lsyl bNatCv anlr)) (exp @ mEqTrd (Lsyl Taddeq2 anr) (Lsyl anr anll)))
-					(bicomd (Lsyl bSingleAt anr)))))
+			'(sylc (!! pTheid x) anl @ !! iald y @ exp @ bitrd (Lsyl (!! bkE_loAt l) anr) @ bitrd
+				(ibid
+					(exp @ Lmpd (mEqTrd anr (Lsyl Teqcom (Lsyl anr anll))) @ Lmpd
+						(La1i (pMulNat tu8 bkE_hiNat)) @ Lmpd (Lsyl anl anll) @ Lsyl word_cancel
+						(Lsyl bNatCv anlr)) (exp @ mEqTrd (Lsyl Taddeq2 anr) (Lsyl anr anll)))
+				(bicomd (Lsyl bSingleAt anr))))
 		(theorem F bkE_hiLoOf ((G L class))
 			#"(pNat L /\ paLT L u8) /\ pAdd (pMul u8 (bk_hi G)) L = G -> (a64_bit (bk_hi G) /\ a64_low (bk_lo G)) /\ a64_gpr (bk_hi G) (bk_lo G) = G"
 			(let* ((e '(Lsyl bkE_loEq (iand anll anr))))
@@ -174,18 +165,17 @@
 					(mEqTrd (Lsyl Taddeq2 ,e) anr))))
 		(theorem F bk_hiLo ((G class))
 			#"pNat G -> paLT G u10 -> (a64_bit (bk_hi G) /\ a64_low (bk_lo G)) /\ a64_gpr (bk_hi G) (bk_lo G) = G"
-			(fresh
-				`(exp @ casesd
-					(exp @ Lsyl bkE_hiLoOf @ iand (iand anll anr)
-						(mEqTrd (Lsyl Taddeq1 (Tmuleq2d (Lsyl wr_iteT anr)))
-							(mEqTrd (La1i (Taddeq1 (Tmul0 tu8))) (Dadd01 anll))))
-					(exp @ Lmpd (sylc word_compare anll (La1i tu8)) @ eord
-						(!! opsElim k @ exp @ Lsyl bkE_hiLoOf @ iand
-							(iand (Lsyl indNatCv anrl)
-								(bytes_catUnshift (La1i tu8) (Lsyl indNatCv anrl) (La1i tu8) anrr (mpbid (La1i (ordLtCongR (Teqcom ,(bkAdd 8 8)))) (anwl anlr))))
-							(mEqTrd (Lsyl Taddeq1 (Tmuleq2d (Lsyl wr_iteF (anwl anr))))
-								(mEqTrd (La1i (Taddeq1 ,(bkMul 8 1))) anrr)))
-						(exp @ sylc absurd (anwl anr) anr)))))
+			`(exp @ casesd
+				(exp @ Lsyl bkE_hiLoOf @ iand (iand anll anr)
+					(mEqTrd (Lsyl Taddeq1 (Tmuleq2d (Lsyl wr_iteT anr)))
+						(mEqTrd (La1i (Taddeq1 (Tmul0 tu8))) (Dadd01 anll))))
+				(exp @ Lmpd (sylc word_compare anll (La1i tu8)) @ eord
+					(!! opsElim k @ exp @ Lsyl bkE_hiLoOf @ iand
+						(iand (Lsyl indNatCv anrl)
+							(bytes_catUnshift (La1i tu8) (Lsyl indNatCv anrl) (La1i tu8) anrr (mpbid (La1i (ordLtCongR (Teqcom ,(bkAdd 8 8)))) (anwl anlr))))
+						(mEqTrd (Lsyl Taddeq1 (Tmuleq2d (Lsyl wr_iteF (anwl anr))))
+							(mEqTrd (La1i (Taddeq1 ,(bkMul 8 1))) anrr)))
+					(exp @ sylc absurd (anwl anr) anr))))
 		(theorem F bkE_digGap
 			((T wff) (B H R S K M class) (m #"T -> pNat M") (b #"T -> pNat B") (h #"T -> pNat H")
 				(r #"T -> pNat R") (s #"T -> pNat S") (gapB #"T -> pAdd (ms B) R = M")
@@ -199,12 +189,11 @@
 				(opsSym (DmulS2 m (sylc pAddNat h s))) @ Lsyl Tmuleq2 (mEqTrd (opsSym (DaddS1 h s)) gapH)))
 		(theorem F bkE_dig ((M B H K class))
 			#"pNat M -> pNat B -> paLT B M -> pNat H -> paLT H K -> paLT (pAdd (pMul M H) B) (pMul M K)"
-			(fresh
-				'(exp @ exp @ exp @ exp @ !! opsUse r anllr @ !! opsUse s (anwl anr) @ mpbid
-					(Lsyl word_ltCongL
-						(Daddcom (anwl (anwl an3lr)) (sylc pMulNat (anwl (anwl an4l)) (anwl (anwl anlr))))) @
-					bkE_digGap (anwl (anwl an4l)) (anwl (anwl an3lr)) (anwl (anwl anlr))
-					(anwl (Lsyl indNatCv anrl)) (Lsyl indNatCv anrl) (anwl anrr) anrr)))
+			'(exp @ exp @ exp @ exp @ !! opsUse r anllr @ !! opsUse s (anwl anr) @ mpbid
+				(Lsyl word_ltCongL
+					(Daddcom (anwl (anwl an3lr)) (sylc pMulNat (anwl (anwl an4l)) (anwl (anwl anlr))))) @
+				bkE_digGap (anwl (anwl an4l)) (anwl (anwl an3lr)) (anwl (anwl anlr))
+				(anwl (Lsyl indNatCv anrl)) (Lsyl indNatCv anrl) (anwl anrr) anrr))
 		(theorem F bkE_bitNat ((H class)) #"a64_bit H -> pNat H"
 			'(eori (mpbird (Lsyl bNatCong Lid) (La1i pZeroNat)) (mpbird (Lsyl bNatCong Lid) (La1i tu1))))
 		(theorem F bkE_bitLt ((H class)) #"a64_bit H -> paLT H u2"
@@ -305,7 +294,7 @@
 								`(bytes_catUnshift (La1i ,(bkNat s)) ,nd (La1i ,(bkNat k)) ,eq (mpbid (La1i (ordLtCongR (Teqcom ,(bkAdd s k)))) (anwl anr)))))
 						(let*
 							((is `(Lmpd (sylc bkE_isPad ,nd ,ltd) (Lmpd ,eq (Lmpd ,nd (La1i ,(bkMp 'bkE_isR bel 'bkE_finPad (bkNat s))))))))
-							(fresh
+							(refine
 								`(exp (exp (!! opsUse d anlr (Lmpd ,is (Lmpd (La1i bkE_nopNat) (Lsyl bkE_isAt (anwl anll)))))))))))))
 		(theorem F bkE_e3At ((B C D class) (hb #"pNat B") (hc #"pNat C") (hd #"pNat D"))
 			#"x_at (bk_e3 B C D) mz = B /\ (x_at (bk_e3 B C D) u1 = C /\ x_at (bk_e3 B C D) u2 = D)"
@@ -355,9 +344,8 @@
 				(opsSym (Daddass (La1i bkE_baseNat) (Lsyl (pMulNat ,(bkNat 10)) Lid) (La1i ,(bkNat 10))))))
 		(theorem F bkE_codeBit ((L class) (i b set) (bound k j set))
 			#"bytes_at (bk_code L) i b <-> E. k E. j ((word_below (bk_total L) k /\ word_below bk_ten j) /\ (pAdd (pMul bk_ten k) j = i /\ bytes_at (x_at (bk_E L) k) j b))"
-			(fresh
-				'(!! relationAt x y @ exp @ !! exeqd k @ !! exeqd j @ aneq2d @ aneqd
-					(Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr))))
+			'(!! relationAt x y @ exp @ !! exeqd k @ !! exeqd j @ aneq2d @ aneqd
+				(Lsyl Teqeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl edgeR anr)))
 		(theorem F bkE_codeAt ((L class) (bound k j set) (i b set))
 			#"word_below (bk_total L) k -> word_below bk_ten j -> pAdd (pMul bk_ten k) j = i -> bytes_at (x_at (bk_E L) k) j b -> bytes_at (bk_code L) i b"
 			'(exp @ exp @ exp @ Lsyl (bi2i (!! bkE_codeBit k j)) @ Lsyl (!! iex k) @ Lsyl (!! iex j) @ iand
@@ -376,7 +364,7 @@
 							(sq `(Lsyl anrl ,ok)))
 						(let*
 							((data `(Lmpd (mpbid (Lsyl word_ltCongL anrr) (Lsyl anr (Lsyl anl (sylc bytes_bound ,sq ,ba)))) (Lmpd (anwl ,ni) (Lsyl wr_data ,ok)))))
-							(fresh
+							(refine
 								`(exp (exp (exp (exp (!! opsUseNat i ,ni (iand (Lsyl anl ,data) (mEqTrd (Lsyl anr ,data) (mEqTrd (Lsyl x_atCong (Lsyl Teqcom anrr)) (sylc x_atRead ,sq ,ba)))))))))))))))
 		(theorem F bkE_imgSet ((L K J class) (bound k j b set))
 			#"bk_ok L -> (finiteNat k /\ k = K) -> (finiteNat j /\ j = J) -> word_below (bk_total L) k -> word_below bk_ten j -> bytes_seq (x_at (bk_E L) K) bk_ten -> bytes_at (x_at (bk_E L) K) j b -> a64_at (bk_image L) (pAdd (bk_addr K) J) mz (x_at (x_at (bk_E L) K) J)"
@@ -404,18 +392,18 @@
 						(wj
 							'(iand (Lsyl anl anr)
 								(mpbid (Lsyl word_ltCongL (Lsyl Teqcom (Lsyl anr anr))) (anwll anr)))))
-					(fresh
+					(refine
 						`(exp
 							(exp
 								(exp (exp (exp (!! opsUseNat k an4lr (!! opsUseNat j (anwl anlr) (!! opsUse b (sylc bytes_total (anwll anllr) ,wj) (Lmpd anr (Lmpd (anwl (anwll anllr)) (Lmpd (anwl ,wj) (Lmpd (anwl ,wk) (Lmpd (anwl anr) (Lmpd (anwl anlr) (Lsyl bkE_imgSet (anwl (anwll an5l)))))))))))))))))))))
 		(theorem F bkE_T0At ((i b set)) #"bytes_at bk_T0 i b <-> i = mz /\ b = x_movRax"
-			(fresh '(!! relationAt x y @ exp @ aneqd (Lsyl bEqSet1 anl) (Lsyl bEqSet1 anr))))
+			'(!! relationAt x y @ exp @ aneqd (Lsyl bEqSet1 anl) (Lsyl bEqSet1 anr)))
 		(theorem F bkE_Z0At ((i b set)) #"bytes_at bk_Z0 i b <-> i = mz /\ b = mz"
-			(fresh '(!! relationAt x y @ exp @ aneqd (Lsyl bEqSet1 anl) (Lsyl bEqSet1 anr))))
+			'(!! relationAt x y @ exp @ aneqd (Lsyl bEqSet1 anl) (Lsyl bEqSet1 anr)))
 		(theorem F bkE_T0 () #"x_at bk_T0 mz = x_movRax"
-			(fresh `(bkE_isAt pZeroNat ,(bkNat 184) (!! ax_gen i @ !! ax_gen b @ syl5bb bkE_T0At bian1))))
+			`(bkE_isAt pZeroNat ,(bkNat 184) (!! ax_gen i @ !! ax_gen b @ syl5bb bkE_T0At bian1)))
 		(theorem F bkE_Z0 () #"x_at bk_Z0 mz = mz"
-			(fresh '(bkE_isAt pZeroNat pZeroNat (!! ax_gen i @ !! ax_gen b @ syl5bb bkE_Z0At bian1))))
+			'(bkE_isAt pZeroNat pZeroNat (!! ax_gen i @ !! ax_gen b @ syl5bb bkE_Z0At bian1)))
 		(theorem F bkE_notSys () #"~ wr_sys bk_T0 mz"
 			`(mt (Lsyl (mpbid (Lsyl ordLtCongR Lid) (La1i ,(bkLt 5 184))) (Teqtr (Teqcom bkE_T0)))
 				(ordIrrefl ,(bkNat 5))))
@@ -530,24 +518,22 @@
 		(define (bkE_r x) (list 'sylc 'pMulNat (list 'La1i bkE_n10) x))
 		(theorem F bkE_zeroMul ((G wff) (K class) (nk #"G -> pNat K") (e #"G -> pMul bk_ten K = mz"))
 			#"G -> K = mz"
-			(fresh
-				`(casesd idd @ exp @ !! opsUse d (sylc ordNonzero (anwl nk) anr) @ word_noUp (La1i pZeroNat)
-					,(bkE_r '(Lsyl bNatCv anrl)) (La1i ,(bkLt 0 10)) @ mEqTrd
-					(Daddcom (La1i ,bkE_n10) ,(bkE_r '(Lsyl bNatCv anrl))) @ mEqTrd
-					(opsSym (DmulS2 (La1i ,bkE_n10) (Lsyl bNatCv anrl))) @ mEqTrd
-					(Tmuleq2d @ mEqTrd (Lsyl Tsuceq (opsSym (Dadd01 (Lsyl bNatCv anrl)))) @ mEqTrd
-						(opsSym (DaddS1 (La1i pZeroNat) (Lsyl bNatCv anrl))) anrr) (anwll e))))
+			`(casesd idd @ exp @ !! opsUse d (sylc ordNonzero (anwl nk) anr) @ word_noUp (La1i pZeroNat)
+				,(bkE_r '(Lsyl bNatCv anrl)) (La1i ,(bkLt 0 10)) @ mEqTrd
+				(Daddcom (La1i ,bkE_n10) ,(bkE_r '(Lsyl bNatCv anrl))) @ mEqTrd
+				(opsSym (DmulS2 (La1i ,bkE_n10) (Lsyl bNatCv anrl))) @ mEqTrd
+				(Tmuleq2d @ mEqTrd (Lsyl Tsuceq (opsSym (Dadd01 (Lsyl bNatCv anrl)))) @ mEqTrd
+					(opsSym (DaddS1 (La1i pZeroNat) (Lsyl bNatCv anrl))) anrr) (anwll e)))
 		(theorem F bkE_mulLe
 			((G wff) (A B class) (nb #"G -> pNat B") (le #"G -> word_le B A")
 				(e #"G -> pMul bk_ten A = pMul bk_ten B"))
 			#"G -> A = B"
-			(fresh
-				`(!! opsUse k le @ mEqTrd (opsSym anrr) @ mEqTrd
-					(Lsyl Taddeq2 @ bkE_zeroMul (Lsyl bNatCv anrl) @ wrLe_cancelD ,(bkE_r '(Lsyl bNatCv anrl))
-						(La1i pZeroNat) ,(bkE_r '(anwl nb)) @ mEqTrd
-						(opsSym (Dmuladd (La1i ,bkE_n10) (anwl nb) (Lsyl bNatCv anrl))) @ mEqTrd
-						(Tmuleq2d anrr) @ mEqTrd (anwl e) (opsSym (Dadd02 ,(bkE_r '(anwl nb)))))
-					(Dadd02 (anwl nb)))))
+			`(!! opsUse k le @ mEqTrd (opsSym anrr) @ mEqTrd
+				(Lsyl Taddeq2 @ bkE_zeroMul (Lsyl bNatCv anrl) @ wrLe_cancelD ,(bkE_r '(Lsyl bNatCv anrl))
+					(La1i pZeroNat) ,(bkE_r '(anwl nb)) @ mEqTrd
+					(opsSym (Dmuladd (La1i ,bkE_n10) (anwl nb) (Lsyl bNatCv anrl))) @ mEqTrd
+					(Tmuleq2d anrr) @ mEqTrd (anwl e) (opsSym (Dadd02 ,(bkE_r '(anwl nb)))))
+				(Dadd02 (anwl nb))))
 		(theorem F bkE_mulCancel
 			((G wff) (A B class) (na #"G -> pNat A") (nb #"G -> pNat B")
 				(e #"G -> pMul bk_ten A = pMul bk_ten B"))
@@ -573,34 +559,30 @@
 		(theorem F bkE_sepAt ((U C set) (bound p set)) #"bkE_sep U C -> (p es. U <-> p es. C /\ bkE_fc p)"
 			'(!! eal p))
 		(theorem F bkE_fcFin ((n v p set)) #"bkE_fc p -> zOp n v p -> finiteNat n"
-			(fresh '(!! eex a @ !! eex w @ exp @ mpbid (Lsyl bFin (Lsyl anl (sylc opInject anll anr))) anlr)))
+			'(!! eex a @ !! eex w @ exp @ mpbid (Lsyl bFin (Lsyl anl (sylc opInject anll anr))) anlr))
 		(theorem F bkE_fcI ((bound a w set) (p set)) #"zOp a w p -> finiteNat a -> bkE_fc p"
 			'(exp @ Lsyl (!! iex a) @ Lsyl (!! iex w) Lid))
 		(theorem F bkE_cellFin ((n v U C set)) #"bkE_sep U C -> cell n v U -> finiteNat n"
-			(fresh '(!! opsElim q @ exp @ sylc bkE_fcFin (Lsyl anr (mpbid (Lsyl bkE_sepAt anl) anrr)) anrl)))
+			'(!! opsElim q @ exp @ sylc bkE_fcFin (Lsyl anr (mpbid (Lsyl bkE_sepAt anl) anrr)) anrl))
 		(theorem F bkE_cellIn ((bound m w set) (U C set))
 			#"bkE_sep U C -> finiteNat m -> cell m w C -> cell m w U"
-			(fresh
-				'(exp @ !! opsElim q @ exp @ Lsyl (!! iex q) @ iand anrl
-					(mpbird (Lsyl bkE_sepAt (Lsyl anl anl)) (iand anrr (sylc bkE_fcI anrl (Lsyl anr anl)))))))
+			'(exp @ !! opsElim q @ exp @ Lsyl (!! iex q) @ iand anrl
+				(mpbird (Lsyl bkE_sepAt (Lsyl anl anl)) (iand anrr (sylc bkE_fcI anrl (Lsyl anr anl))))))
 		(theorem F bkE_closed ((U C set) (bound z set) (R class)) #"bkE_sep U C -> foldClosed C U z R"
-			(fresh
-				'(iand (!! iald e @ exp @ sylc bkE_cellIn anl (Lsyl finiteZero anr))
-					(!! iald n @ !! iald m @ !! iald v @ !! iald w @ exp @ exp @ exp @ sylc bkE_cellIn an3l
-						(sylc finiteStep (sylc bkE_cellFin an3l anllr) anlr)))))
+			'(iand (!! iald e @ exp @ sylc bkE_cellIn anl (Lsyl finiteZero anr))
+				(!! iald n @ !! iald m @ !! iald v @ !! iald w @ exp @ exp @ exp @ sylc bkE_cellIn an3l
+					(sylc finiteStep (sylc bkE_cellFin an3l anllr) anlr))))
 		(theorem F bkE_foldFin ((bound z set) (R class) (n v set)) #"foldVal z R n v -> finiteNat n"
-			(fresh
-				'(!! eex C @ mpi (! separate C U p (bkE_fc p)) @ Lcom12 @ !! eex U @ exp @ sylc bkE_cellFin
-					anl (Lmpd (Lsyl bkE_closed anl) (Lsyl (!! eal U) anrr)))))
+			'(!! eex C @ mpi (! separate C U p (bkE_fc p)) @ Lcom12 @ !! eex U @ exp @ sylc bkE_cellFin
+				anl (Lmpd (Lsyl bkE_closed anl) (Lsyl (!! eal U) anrr))))
 		(theorem F bkE_timesFin ((a b c set)) #"zTimes a b c -> finiteNat b"
-			(fresh '(!! eex e @ Lsyl bkE_foldFin anr)))
+			'(!! eex e @ Lsyl bkE_foldFin anr))
 		(theorem F bkE_mulNat ((A B class)) #"pNat A -> pNat (pMul A B)"
-			(fresh
-				'(casesd pMulNat @ La1i @ mpbird
-					(Lsyl bNatCong @ !! iald i @ binthd
-						(mtbird (La1i (!! opsBit a b c)) @ !! nexd a @ !! nexd b @ !! nexd c @ mtd Lid @ La1i
-							@ Lsyl (!! iex b) (iand (Lsyl bkE_timesFin anlr) (Lsyl anr anll))) (La1i mNoBits))
-					(La1i pZeroNat))))
+			'(casesd pMulNat @ La1i @ mpbird
+				(Lsyl bNatCong @ !! iald i @ binthd
+					(mtbird (La1i (!! opsBit a b c)) @ !! nexd a @ !! nexd b @ !! nexd c @ mtd Lid @ La1i
+						@ Lsyl (!! iex b) (iand (Lsyl bkE_timesFin anlr) (Lsyl anr anll))) (La1i mNoBits))
+				(La1i pZeroNat)))
 		(theorem F bk_addrZero ((K class)) #"pAdd (bk_addr K) mz = bk_addr K"
 			`(Tadd0 (pAddNat bkE_baseNat (bkE_mulNat ,bkE_n10))))
 		(theorem F bk_imageElf ((L class)) #"bk_ok L -> x_elf (bk_image L)"

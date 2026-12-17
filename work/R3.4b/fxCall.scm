@@ -59,7 +59,7 @@
 					(ws_caseStep pZeroNat (ws_rowOkAt r34x_cDSeq r34x_cD0 r34x_row0)
 						(La1i (absurd bytes_noZeroIndex))))))
 		(theorem F r34x_cCert () #"ws_cert r34x_cFs (ws_app bytes_empty bytes_empty) bytes_empty r34x_cD"
-			(fresh '(ian (ws_seqEx r34x_cDSeq) (!! ax_gen i @ !! ax_gen r r34x_cRows))))
+			'(ian (!! ws_seqEx aux1 r34x_cDSeq) (!! ax_gen i @ !! ax_gen r r34x_cRows)))
 		(theorem F r34x_gTyped () #"ws_typed r34x_cFs bytes_empty bytes_empty bytes_empty r34x_cC mz"
 			'(ws_typedI (orl (orl mEqId)) (orl (orl mEqId)) fg_tysEmpty r34x_cDSeq r34x_cCert r34x_cD1
 				ws_fstPr))
@@ -81,10 +81,10 @@
 					((ok
 							(lambda (t)
 								(list 'mpbird '(Lsyl ws_funcOkEq (iand (La1i ws_getFuncs) Lid)) (list 'La1i (list 'ws_funcOkI t))))))
-					(fresh
+					(refine
 						(list 'iani
 							'(iani
-								(iani (iani (mtbir (Teqeq1 ws_getFuncs) (ws_consNe r34x_gS)) (mpbir (ws_leCong ws_getPages mEqId) (fgt_zeroLt tu10000))) (ws_bytesEx ws_getData bytes_emptySeq))
+								(iani (iani (mtbir (Teqeq1 ws_getFuncs) (ws_consNe r34x_gS)) (mpbir (ws_leCong ws_getPages mEqId) (fgt_zeroLt tu10000))) (!! ws_bytesEx aux1 ws_getData bytes_emptySeq))
 								(ws_seqEx r34x_cFsSeqM))
 							(list '!! 'ax_gen 'i
 								(list '!! 'ax_gen 'f (list 'Lsyl (list 'eori (ok 'r34x_gTyped) (ok 'r34x_eTyped)) 'r34x_cWhich))))))))
@@ -100,19 +100,18 @@
 		(def F r34x_isK ((A class)) wff #"A = fe_cInvoke \/ A = mz \/ A = fe_cRet \/ A = r34x_cC")
 		(def F r34x_KC ((dummy t set)) class #"{t | r34x_isK t}")
 		(theorem F r34x_isKCong ((A B class)) #"A = B -> (r34x_isK A <-> r34x_isK B)"
-			(mm1-proof (tac-bind (fex-cw '(r34x_isK A) '((A Lid))) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (fex-cw '(r34x_isK A) '((A Lid)))))
 		(theorem F r34x_inKC ((d set)) #"d ec. r34x_KC <-> r34x_isK d"
-			(fresh '(clabE (Lsyl r34x_isKCong (bi2i mSetEq)))))
+			'(!! clabE aux1 (Lsyl r34x_isKCong (bi2i mSetEq))))
 		(theorem F r34x_memK ((s d set)) #"s = r34x_KC -> (d es. s <-> r34x_isK d)"
 			'(syl5bbr mMember (bitrd bCEval (La1i r34x_inKC))))
 		(theorem F r34x_kcSet ((bound s set)) #"E. s s = r34x_KC"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3)
 					(tac-bind (ws-xset 'fe_cRet)
 						(lambda (%u2)
 							(tac-return
-								`(!! eex U (Lsyl (! bsSep r34x_KC U s t) (!! alimi t (imim1i (bi1i r34x_inKC)))) (fex_hGrow (fex_hGrow (fex_hGrow (fex_hBase fex_sInvoke) fex_sMz) ,%u2) r34x_cCS)))))
-					(lambda (%v3) (fresh %v3)))))
+								`(!! eex U (Lsyl (! bsSep r34x_KC U s t) (!! alimi t (imim1i (bi1i r34x_inKC)))) (fex_hGrow (fex_hGrow (fex_hGrow (fex_hBase fex_sInvoke) fex_sMz) ,%u2) r34x_cCS))))))))
 		(theorem F r34x_cLow ((i set)) #"word_below (ws_len (ws_funcs r34x_cMod)) i -> i = mz \/ i = ms mz"
 			'(Lsyl (eori orr (Lsyl orl lit_zeroIndex))
 				(Lsyl (ws_belowSucc (pSuccNat pZeroNat))
@@ -130,10 +129,9 @@
 								(La1i (fex_set ws_getBody fex_sMz))))) r34x_cLow)
 				(Lsyl orr (r34t_rootI r34x_cValid))))
 		(theorem F r34x_cRootK ((d set)) #"fe_root r34x_cMod d -> r34x_isK d"
-			(fresh
-				`(eori (eori (eori ,(fex-inj 1 4) ,(fex-inj 2 4)) ,(fex-inj 3 4)) @ !! eex i @ Lmpd
-					(La1i r34x_cBody) @ eord (exp @ Lsyl ,(fex-inj 4 4) (sylc Teqtr anl anr))
-					(exp @ Lsyl ,(fex-inj 2 4) (sylc Teqtr anl anr)))))
+			`(eori (eori (eori ,(fex-inj 1 4) ,(fex-inj 2 4)) ,(fex-inj 3 4)) @ !! eex i @ Lmpd
+				(La1i r34x_cBody) @ eord (exp @ Lsyl ,(fex-inj 4 4) (sylc Teqtr anl anr))
+				(exp @ Lsyl ,(fex-inj 2 4) (sylc Teqtr anl anr))))
 		(define (r34x-sc op k rest)
 			(list 'eori
 				(list 'eori
@@ -154,34 +152,30 @@
 				(map (lambda (s) (list 'exp (list 'Lsyl s '(mpbid (Lsyl fex_succCong anl) anr))))
 					'(r34x_scInvoke r34x_scMz r34x_scRet r34x_scC))))
 		(theorem F r34x_cClosed ((s set)) #"s = r34x_KC -> fe_closed r34x_cMod s"
-			(fresh
-				'(iand (!! iald d @ exp @ mpbird (Lsyl r34x_memK anl) (Lsyl r34x_cRootK anr))
-					(!! iald c @ !! iald d @ exp @ exp @ mpbird (Lsyl r34x_memK anll)
-						(sylc r34x_succK (mpbid (Lsyl r34x_memK anll) anlr) anr)))))
+			'(iand (!! iald d @ exp @ mpbird (Lsyl r34x_memK anl) (Lsyl r34x_cRootK anr))
+				(!! iald c @ !! iald d @ exp @ exp @ mpbird (Lsyl r34x_memK anll)
+					(sylc r34x_succK (mpbid (Lsyl r34x_memK anll) anlr) anr))))
 		(theorem F r34x_cSubK ((t set) (bound x set)) #"A. x (fe_closed r34x_cMod x -> t es. x) -> r34x_isK t"
-			(fresh
-				'(ax_mp r34x_kcSet
-					(!! eex s @ exp @ mpbid (Lsyl r34x_memK anl)
-						(Lmpd (Lsyl r34x_cClosed anl) (Lsyl fex_inst anr))))))
+			'(ax_mp r34x_kcSet
+				(!! eex s @ exp @ mpbid (Lsyl r34x_memK anl)
+					(Lmpd (Lsyl r34x_cClosed anl) (Lsyl fex_inst anr)))))
 		(theorem F r34x_cNoMem () #"fe_noMem r34x_cMod"
-			(fresh
-				(list '!! 'ax_gen 'c
-					(list 'Lsyl (fex-or (map fex-noMem '((1 _ _ 16) (2 _ _ #false) (3 _ _ 17) (4 _ _ 16))))
-						'(Lsyl r34x_cSubK (bi1i fev_subAt))))))
+			(list '!! 'ax_gen 'c
+				(list 'Lsyl (fex-or (map fex-noMem '((1 _ _ 16) (2 _ _ #false) (3 _ _ 17) (4 _ _ 16))))
+					'(Lsyl r34x_cSubK (bi1i (!! fev_subAt aux1))))))
 		# Label depth 0
 		(theorem F r34x_derFn
 			((F Ps Rs Vs Bd Pk D class) (f set)
 				(hd #"fg_der F (ws_app Ps Vs) Rs D (ws_jdg (seq_cons Rs bytes_empty) Bd bytes_empty Rs Pk)"))
 			#"f = ws_func Ps Rs Vs Bd Pk -> fg_der F (fg_lt f) (ws_results f) D (ws_jdg (seq_cons (ws_results f) bytes_empty) (ws_body f) bytes_empty (ws_results f) (ws_peak f))"
-			(fresh
-				(list 'mpbird
-					(irt-app 'fgl_fDerCong
-						'(mEqTrd (Lsyl fgx_ltC Lid) (La1i (ax_mp ws_getLocals (ax_mp ws_getParams ws_appEq))))
-						'(mEqTrd (Lsyl fgk_resEq Lid) (La1i ws_getResults))
-						'(mEqTrd (Lsyl fgx_jC Lid)
-							(La1i
-								(ax_mp ws_getPeak (ax_mp ws_getResults (ax_mp mEqId (ax_mp ws_getBody (ax_mp (ax_mp ws_getResults seq_consCongX) ws_jdgEq))))))))
-					'(La1i hd))))
+			(list 'mpbird
+				(irt-app 'fgl_fDerCong
+					'(mEqTrd (Lsyl fgx_ltC Lid) (La1i (ax_mp ws_getLocals (ax_mp ws_getParams ws_appEq))))
+					'(mEqTrd (Lsyl fgk_resEq Lid) (La1i ws_getResults))
+					'(mEqTrd (Lsyl fgx_jC Lid)
+						(La1i
+							(ax_mp ws_getPeak (ax_mp ws_getResults (ax_mp mEqId (ax_mp ws_getBody (ax_mp (ax_mp ws_getResults seq_consCongX) ws_jdgEq))))))))
+				'(La1i hd)))
 		(theorem F r34x_cCap () #"fg_capped mz r34x_cD"
 			(mm1-proof
 				(let*
@@ -191,23 +185,21 @@
 						(row
 							(lambda (n)
 								(list 'Lsyl 'fgx_capC (list 'Lmpd 'anr (list 'Lmpd 'anl (list 'La1i (list 'ax_mp 'r34x_cDSeq (list 'ax_mp n 'ws_nthAt)))))))))
-					(fresh
+					(refine
 						(list '!! 'ax_gen 'i
 							(list '!! 'ax_gen 'r
 								(list 'Lmpd '(Lsyl anl (seq_bound r34x_cDSeq)) (list 'ws_caseStep '(pSuccNat pZeroNat) (list 'exp (list 'mpbird (row 'r34x_cD1) len1)) (list 'ws_caseStep 'pZeroNat (list 'exp (list 'mpbird (row 'r34x_cD0) len1)) '(La1i (absurd bytes_noZeroIndex)))))))))))
 		(theorem F r34x_gDer ()
 			#"fg_der r34x_cFs (ws_app bytes_empty bytes_empty) bytes_empty mz (ws_jdg (seq_cons bytes_empty bytes_empty) r34x_cC bytes_empty bytes_empty mz)"
-			(fresh
-				'(ax_mp
-					(iani (iani r34x_cCert r34x_cCap)
-						(ax_mp r34x_cD1
-							(eximi @ eximi @ iand (Lsyl anr anl) (mEqTrd (Lsyl ws_fstEq anr) (La1i ws_fstPr)))))
-					(fgl_fEx1 (La1i (ws_seqSet r34x_cDSeq)) (mpbird (Lsyl fgx_derB anr) anl)))))
+			'(ax_mp
+				(iani (iani r34x_cCert r34x_cCap)
+					(ax_mp r34x_cD1
+						(!! eximi aux1 @ !! eximi aux2 @ iand (Lsyl anr anl) (mEqTrd (Lsyl ws_fstEq anr) (La1i ws_fstPr)))))
+				(!! fgl_fEx1 aux3 (La1i (ws_seqSet r34x_cDSeq)) (mpbird (Lsyl fgx_derB anr) anl))))
 		(theorem F r34x_cDeep () #"fg_deep r34x_cMod mz"
-			(fresh
-				'(!! ax_gen i @ !! ax_gen f @ Lsyl
-					(eori (r34x_derFn (mpbir (fgx_derF ws_getFuncs) r34x_gDer))
-						(r34x_derFn (mpbir (fgx_derF ws_getFuncs) r34x_eDer))) r34x_cWhich)))
+			'(!! ax_gen i @ !! ax_gen f @ Lsyl
+				(eori (r34x_derFn (mpbir (fgx_derF ws_getFuncs) r34x_gDer))
+					(r34x_derFn (mpbir (fgx_derF ws_getFuncs) r34x_eDer))) r34x_cWhich))
 		(theorem F r34x_cDepth () #"r34_depth r34x_cMod = mz"
 			'(r34x_depth0 r34x_cValid r34x_cDeep))
 		# Budget room: both functions cost 2
@@ -215,20 +207,19 @@
 			((B class) (n #"pNat B") (h1 #"paLT (pMul (ms mz) B) word_mod64")
 				(h2 #"paLT (pAdd B (ms (ms mz))) word_mod64"))
 			#"fg_room r34x_cMod B mz"
-			(fresh
-				'(iani (iani (iani n pZeroNat) h1) @ !! ax_gen i @ !! ax_gen f @ mpbird
-					(Lsyl fes_ltCongL
-						(Taddeq2d
-							(Lsyl
-								(eori (mEqTrd (Lsyl ws_costEq Lid) (La1i r34x_cost)) (mEqTrd (Lsyl ws_costEq Lid) (La1i r34x_cost)))
-								r34x_cWhich))) (La1i h2))))
+			'(iani (iani (iani n pZeroNat) h1) @ !! ax_gen i @ !! ax_gen f @ mpbird
+				(Lsyl fes_ltCongL
+					(Taddeq2d
+						(Lsyl
+							(eori (mEqTrd (Lsyl ws_costEq Lid) (La1i r34x_cost)) (mEqTrd (Lsyl ws_costEq Lid) (La1i r34x_cost)))
+							r34x_cWhich))) (La1i h2)))
 		# The block list: entry, `call 1`, `return`, empty code, the call of function 0, the 3 other helpers
 		(def F r34x_cb1 () class #"ir_pair (r34_blk r34x_cMod fe_cInvoke) r34f_b0")
 		(def F r34x_cb2 () class #"ir_pair (r34_blk r34x_cMod mz) r34x_cb1")
 		(def F r34x_cb3 () class #"ir_pair (r34_blk r34x_cMod fe_cRet) r34x_cb2")
 		(def F r34x_cb4 () class #"ir_pair (r34_blk r34x_cMod r34x_cC) r34x_cb3")
 		(theorem F r34x_cCI () #"ir_isSet r34x_cC"
-			(fresh 'r34x_cCS))
+			'r34x_cCS)
 		(theorem F r34x_cb1S () #"ir_isSet r34x_cb1"
 			'(ir_pairIsSet (r34t_blkS fev_cInvS) r34f_b0S))
 		(theorem F r34x_cb2S () #"ir_isSet r34x_cb2"
@@ -246,7 +237,7 @@
 				(ir_pairIsSet r34t_S0S r34t_tmplS) ,(r34f-diff 'fex_op 'fex_op 17 16)
 				(r34f_noHelper fev_cRetS (orr (r34c_prSurj mEqId)))))
 		(theorem F r34x_immEq ((A B class)) #"A = B -> fe_imm A = fe_imm B"
-			(mm1-proof (tac-bind (fex-cc '(fe_imm A) '((A Lid))) (lambda (%v4) (fresh %v4)))))
+			(mm1-proof (fex-cc '(fe_imm A) '((A Lid)))))
 		# `call 1` differs from the invocation `call 0` in its immediate
 		(theorem F r34x_cNeInv () #"~ r34x_cC = fe_cInvoke"
 			'(mt r34x_immEq (mtbir (bitr (Teqeq1 fex_imm) (Teqeq2 fex_imm)) (pPeano1 pZeroNat))))
@@ -332,37 +323,37 @@
 			'(r34t_entS (r34t_blkS r34x_cCI) (r34t_blkS fev_cRetS) (r34t_blkS fev_mzS) (r34t_blkS fev_cInvS)
 				r34t_hzS r34t_hcS r34t_hrS))
 		(theorem F r34x_cNb () #"bk_nb (r34_blocks r34x_cMod) = Tb0 (Tb0 (Tb0 u1))"
-			(fresh (r34x-nb 'r34x_cListing r34x-cEls 8)))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (r34x-nb 'r34x_cListing r34x-cEls 8)))
 		(theorem F r34x_cS0 () #"bk_bsz (r34_blocks r34x_cMod) mz = Tb0 (Tb0 (Tb1 (Tb0 u1)))"
-			(fresh
+			(with-dummies (aux1)
 				(list 'r34x_bszInvoke 'r34t_aEntS (r34x-term 'r34x_cListing r34x-cEls 0 '(ws_ifT r34x_fitsE)))))
 		(theorem F r34x_cS1 ()
 			#"bk_bsz (r34_blocks r34x_cMod) u1 = Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 u1))))))"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(list 'r34f_bszCall 'r34x_cCI 'fev_setS 'fev_setS 'fev_setS 'fev_setS 'fev_setS 'fev_mzS
 					(r34x-term 'r34x_cListing r34x-cEls 1
 						'(fg_tmplCall (ws_natSet (pSuccNat pZeroNat)) fev_mzS r34x_cF1 ws_prNe)))))
 		(theorem F r34x_cS2 () #"bk_bsz (r34_blocks r34x_cMod) u2 = Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u1)))))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				(list 'r34f_bszRet 'fev_cRetS
 					(r34x-term 'r34x_cListing r34x-cEls 2 '(fg_tmplRet fev_mzS fev_mzS)))))
 		(theorem F r34x_cS3 ()
 			#"bk_bsz (r34_blocks r34x_cMod) (Tb1 u1) = Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))"
-			(fresh (list 'r34f_bszEnd 'fev_mzS (r34x-term 'r34x_cListing r34x-cEls 3 'fg_tmplEnd))))
+			(with-dummies (aux1 aux2 aux3 aux4) (list 'r34f_bszEnd 'fev_mzS (r34x-term 'r34x_cListing r34x-cEls 3 'fg_tmplEnd))))
 		(theorem F r34x_cS4 ()
 			#"bk_bsz (r34_blocks r34x_cMod) u4 = Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 u1))))))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5)
 				(list 'r34f_bszCall 'fev_cInvS 'fev_setS 'fev_setS 'fev_setS 'fev_setS 'fev_setS 'fev_mzS
 					(r34x-term 'r34x_cListing r34x-cEls 4 '(fg_tmplCall fev_mzS fev_mzS r34x_cF0 ws_prNe)))))
 		(theorem F r34x_cS5 ()
 			#"bk_bsz (r34_blocks r34x_cMod) (Tb1 u2) = Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 u1)))))"
-			(fresh (list 'r34f_bszZf 'r34t_aZfS (r34x-at 'r34x_cListing r34x-cEls 5))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (list 'r34f_bszZf 'r34t_aZfS (r34x-at 'r34x_cListing r34x-cEls 5))))
 		(theorem F r34x_cS6 ()
 			#"bk_bsz (r34_blocks r34x_cMod) (Tb0 (Tb1 u1)) = Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))"
-			(fresh (list 'r34f_bszCp 'r34t_aCpS (r34x-at 'r34x_cListing r34x-cEls 6))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (list 'r34f_bszCp 'r34t_aCpS (r34x-at 'r34x_cListing r34x-cEls 6))))
 		(theorem F r34x_cS7 ()
 			#"bk_bsz (r34_blocks r34x_cMod) (Tb1 (Tb1 u1)) = Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))"
-			(fresh (list 'r34f_bszHRet 'r34t_aRetS (r34x-at 'r34x_cListing r34x-cEls 7))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) (list 'r34f_bszHRet 'r34t_aRetS (r34x-at 'r34x_cListing r34x-cEls 7))))
 		(theorem F r34x_cTotal ()
 			#"bk_total (r34_blocks r34x_cMod) = Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 mz)))))))))"
 			(mm1-proof
@@ -441,10 +432,9 @@
 			(mm1-proof (xs-pf '(r34x_capOf r34x_cDepth r34x_pw3 (CLT (u4) 8) (CLT (pMul (ms (mz)) (u4)) 8)))))
 		(theorem F r34x_callG ((p r bit set))
 			#"p = x_entry /\ r = mz /\ bit = mz -> bkB_nativeExit (r34b_y r34x_cMod bytes_empty u4 (Tb1 u1)) p r bit"
-			(fresh
-				'(Lmpd anl
-					(Lmpd (Lsyl orl (iand anr (La1i r34x_cRet)))
-						(La1i (r34x_exitOf r34x_callInput r34x_callCap))))))
+			'(Lmpd anl
+				(Lmpd (Lsyl orl (iand anr (La1i (!! r34x_cRet aux1))))
+					(La1i (r34x_exitOf r34x_callInput r34x_callCap)))))
 		# Fixture 3 (successful call): from the loaded start the image of the calling module exits with status 0 and no
 		# event
 		(theorem F pub r34x_call ((bound p r bit set))

@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello source images)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.3.2-hello source imageLiterals) F) R2.3.2-hello/source/imageLiterals:)
 		(prefix (only (R2.3.2-hello stage R2.4.1 sysmem examples) F) R2.3.2-hello/stage/R2.4.1/sysmem/examples:))
 	(export F)
@@ -33,30 +32,27 @@
 			((bound q b set) (G (wff q b)) (m set) (mem #"G -> m = img_two")
 				(hit #"G -> bytes_at img_two q b"))
 			#"G -> sys_at m q b"
-			(fresh
-				'(iand (Lsyl (bi1i sys_edge) (mpbird (Lsyl sys_edgeCong mem) hit)) @ !! iald c @ exp @ Lmpd
-					(anwl hit) @ Lsyl (!! bytes_unique q c b imgSeq) @ mpbid (Lsyl sys_edgeCong (anwl mem))
-					(Lsyl (bi2i sys_edge) anr))))
+			'(iand (Lsyl (bi1i sys_edge) (mpbird (Lsyl sys_edgeCong mem) hit)) @ !! iald c @ exp @ Lmpd
+				(anwl hit) @ Lsyl (!! bytes_unique q c b imgSeq) @ mpbid (Lsyl sys_edgeCong (anwl mem))
+				(Lsyl (bi2i sys_edge) anr)))
 		(theorem F imgPhysical
 			((bound q b set) (G (wff q b)) (i (set q)) (m a set) (mem #"G -> m = img_two")
 				(sum #"G -> pAdd a i = q") (hit #"G -> bytes_at img_two q b"))
 			#"G -> sys_read m a i b"
-			(fresh
-				'(!! put p @ exp @ iand
-					(iand (mEqTrd (anwr sum) (opsSym (Lsyl (bi2i mSetEq) anl)))
-						(mpbird (Lsyl word_belowCong anl)
-							(anwr (Lsyl imgInWord (Lsyl anl (Lsyl (!! bytes_bound q b imgSeq) hit))))))
-					(mpbird (Lsyl sys_atCongQ anl) (anwr (!! imgAt q b mem hit))))))
+			'(!! put p @ exp @ iand
+				(iand (mEqTrd (anwr sum) (opsSym (Lsyl (bi2i mSetEq) anl)))
+					(mpbird (Lsyl word_belowCong anl)
+						(anwr (Lsyl imgInWord (Lsyl anl (Lsyl (!! bytes_bound q b imgSeq) hit))))))
+				(mpbird (Lsyl sys_atCongQ anl) (anwr (!! imgAt q b mem hit)))))
 		(theorem F imgHeadRead
 			((bound i b set) (G (wff i b)) (m f set) (mem #"G -> m = img_two") (off #"G -> f = img_5")
 				(hit #"G -> bytes_at img_head i b"))
 			#"G -> sys_read m f i b"
-			(fresh
-				'(!! opsUseNat q
-					(sylc pAddNat (La1i imgNat5)
-						(word_belowNat (Lsyl anl (Lsyl (!! bytes_bound i b img_headSeq) hit)))) @ !!
-					imgPhysical q b (anwl mem) (mEqTrd (Lsyl Taddeq1 (anwl off)) (opsSym anrr))
-					(sylc (!! bytes_catR i) (anwl hit) (opsSym anrr)))))
+			'(!! opsUseNat q
+				(sylc pAddNat (La1i imgNat5)
+					(word_belowNat (Lsyl anl (Lsyl (!! bytes_bound i b img_headSeq) hit)))) @ !!
+				imgPhysical q b (anwl mem) (mEqTrd (Lsyl Taddeq1 (anwl off)) (opsSym anrr))
+				(sylc (!! bytes_catR i) (anwl hit) (opsSym anrr))))
 		(theorem F imgTailRead
 			((bound i b set) (G (wff i b)) (m z set) (mem #"G -> m = img_two") (off #"G -> z = mz")
 				(hit #"G -> bytes_at img_tail i b"))
@@ -69,18 +65,17 @@
 			((bound m set) (G (wff m)) (s h z f set) (mem #"G -> m = img_two") (world #"G -> sys_mem s h m")
 				(zero #"G -> z = mz") (five #"G -> f = img_5"))
 			#"G -> (sys_request s h f f img_head /\ sys_request s h z f img_tail)"
-			(fresh
-				'(iand
-					(iand
-						(iand (iand (Lsyl imgFive five) (Lsyl imgFive five))
-							(mpbird (Lsyl sys_seqLen five) (La1i img_headSeq)))
-						(Lsyl (!! iex m) @ iand world @ !! iald i @ !! iald b @ exp @ !! imgHeadRead i b
-							(anwl mem) (anwl five) anr))
-					(iand
-						(iand (iand (Lsyl sys_memZeroWord zero) (Lsyl imgFive five))
-							(mpbird (Lsyl sys_seqLen five) (La1i img_tailSeq)))
-						(Lsyl (!! iex m) @ iand world @ !! iald i @ !! iald b @ exp @ !! imgTailRead i b
-							(anwl mem) (anwl zero) anr)))))
+			'(iand
+				(iand
+					(iand (iand (Lsyl imgFive five) (Lsyl imgFive five))
+						(mpbird (Lsyl sys_seqLen five) (La1i img_headSeq)))
+					(Lsyl (!! iex m) @ iand world @ !! iald i @ !! iald b @ exp @ !! imgHeadRead i b
+						(anwl mem) (anwl five) anr))
+				(iand
+					(iand (iand (Lsyl sys_memZeroWord zero) (Lsyl imgFive five))
+						(mpbird (Lsyl sys_seqLen five) (La1i img_tailSeq)))
+					(Lsyl (!! iex m) @ iand world @ !! iald i @ !! iald b @ exp @ !! imgTailRead i b
+						(anwl mem) (anwl zero) anr))))
 		(theorem F pub img_helloHeap ((h z n set) (bound m s set))
 			#"z = mz -> n = img_12 -> E. m E. s (m = img_hello /\ sys_mem s h m /\ sys_request s h z n img_hello)"
 			'(exp @ mpi (!! bytes_materialize m img_helloSeq) @ !! eximd m @ exp @ mpi (!! sys_memExists s) @
@@ -91,7 +86,7 @@
 				eximd s @ exp @ iand (iand anlr anr) (!! imgRequests m anlr anr an3l anllr)))
 		(theorem F pub img_helloWorld ((h z n set) (bound s set))
 			#"z = mz -> n = img_12 -> E. s sys_request s h z n img_hello"
-			(fresh '(exp @ Lsyl (!! eex m (!! eximi s anr)) @ sylc (!! img_helloHeap m s) anl anr)))
+			'(exp @ Lsyl (!! eex m (!! eximi s anr)) @ sylc (!! img_helloHeap m s) anl anr))
 		(theorem F pub img_twoWorld ((h z f set) (bound s set))
 			#"z = mz -> f = img_5 -> E. s (sys_request s h f f img_head /\ sys_request s h z f img_tail)"
-			(fresh '(exp @ Lsyl (!! eex m (!! eximi s anr)) @ sylc (!! img_twoHeap m s) anl anr)))))
+			'(exp @ Lsyl (!! eex m (!! eximi s anr)) @ sylc (!! img_twoHeap m s) anl anr))))

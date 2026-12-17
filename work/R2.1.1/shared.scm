@@ -2,7 +2,6 @@
 (define-library (R2.1.1 shared)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.1.1 sequence) F) R2.1.1/sequence:)
 		(prefix (only (R2.1.1 address) F) R2.1.1/address:))
 	(export F)

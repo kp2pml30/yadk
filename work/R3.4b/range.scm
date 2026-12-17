@@ -27,21 +27,21 @@
 		(import-unit F R3.4a/dataD:F)
 		(import-unit F R3.2.3/x/xiLib:F)
 		(theorem F rgo_reachC ((Pc Pc2 class) (c d set)) #"Pc = Pc2 -> (yReach Pc c d <-> yReach Pc2 c d)"
-			(mm1-proof (tac-bind (ws-cw '(yReach Pc c d) 'Pc) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (ws-cw '(yReach Pc c d) 'Pc))))
 		(theorem F rgo_elC ((A P P2 class)) #"P = P2 -> (A e. P <-> A e. P2)"
-			(mm1-proof (tac-bind (ws-cw '(wcel A P) 'P) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cw '(wcel A P) 'P))))
 		(theorem F rgo_belowC ((M M2 class) (x set)) #"M = M2 -> (word_below M x <-> word_below M2 x)"
-			(mm1-proof (tac-bind (ws-cw '(word_below M x) 'M) (lambda (%v3) (fresh %v3)))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cw '(word_below M x) 'M))))
 		(theorem F rgo_ixB ((s i set)) #"bkB_index s i -> rg_ix s i"
-			(fresh 'Lid))
+			'Lid)
 		# The start is tracked by the frontend simulation
 		(theorem F rgo_start ((M B D Args class) (c w set)) #"c ec. fgo_inv M B D Args c w"
-			(fresh '(mpbir fgo_invAt @ La1i @ ax_mp mEqId orl)))
+			'(mpbir (!! fgo_invAt aux1) @ La1i @ ax_mp mEqId orl))
 		# The range from the per-configuration obligation, over the frontend simulation's reach invariant: every index the
 		# source applies is in the finite prefix
 		(theorem F rgo_rangeOf ((M B D Args K L Dd class) (c0 w set))
 			#"fgo_ctx M B D Args c0 w -> rg_win B c0 -> rgg_obl word_V (fe_prog M) (a64_pow2 K) B (fgo_inv M B D Args c0 w) (fgo_ctx M B D Args c0 w) -> bk_prog L = fe_prog M -> bk_ncell Dd = a64_pow2 K -> bkB_range L Dd c0"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
 				(begin (define (h x) (list 'Lsyl x 'an3l)) (define CTXF (h 'an4l)) (define W0 (h 'an3lr))
 					(define OBL (h 'anllr)) (define PEQ (h 'anlr)) (define NEQ (h 'anr))
 					(define REACH (list 'mpbid (list 'Lsyl 'rgo_reachC (list 'Lsyl 'fgx_machP PEQ)) 'anllr))
@@ -71,21 +71,20 @@
 		# applies only indices below `2^K`
 		(theorem F pub r34b_rangeOf ((M Args B K class) (c0 w set))
 			#"r34b_input M Args B K -> r34b_cap M B K -> bk_init (r34_blocks M) (r34_data M Args B K) c0 w -> fe_world word_V (fe_prog M) B w -> fe_entry M Args c0 w -> rgg_obl word_V (fe_prog M) (a64_pow2 K) B (fgo_inv M B (r34_depth M) Args c0 w) (fgo_ctx M B (r34_depth M) Args c0 w) -> bkB_range (r34_blocks M) (r34_data M Args B K) c0"
-			(fresh
-				(begin (define (i x) (list 'Lsyl x 'an5l)) (define VALID (i 'an5l))
-					(define HYP
+			(begin (define (i x) (list 'Lsyl x 'an5l)) (define VALID (i 'an5l))
+				(define HYP
+					(list 'iand
 						(list 'iand
-							(list 'iand
-								(list 'iand (list 'iand VALID (i 'an4lr)) (list 'Lsyl 'anr (list 'Lsyl 'r34_deep VALID)))
-								(i 'an3lr)) (list 'Lsyl 'fg_bndAll VALID)))
-					(define CTX (list 'iand (list 'iand (list 'iand HYP (i 'anllr)) 'anllr) 'anlr))
-					(define W0
-						(list 'Lmpd 'anlr
-							(list '!! 'sem_eexd 'sp '(exp (mpbird (Lsyl rg_winEq anrl) (La1i rg_winEntry))))))
-					(define NEQ
-						(list 'bkM_pow2D
-							(list 'sylc 'r34_dk (list 'Lsyl 'rgo_expNat (i 'anlr)) '(La1i fgl_nLenNat))))
+							(list 'iand (list 'iand VALID (i 'an4lr)) (list 'Lsyl 'anr (list 'Lsyl 'r34_deep VALID)))
+							(i 'an3lr)) (list 'Lsyl 'fg_bndAll VALID)))
+				(define CTX (list 'iand (list 'iand (list 'iand HYP (i 'anllr)) 'anllr) 'anlr))
+				(define W0
+					(list 'Lmpd 'anlr
+						(list '!! 'sem_eexd 'sp '(exp (mpbird (Lsyl rg_winEq anrl) (La1i rg_winEntry))))))
+				(define NEQ
+					(list 'bkM_pow2D
+						(list 'sylc 'r34_dk (list 'Lsyl 'rgo_expNat (i 'anlr)) '(La1i fgl_nLenNat))))
+				(list 'exp
 					(list 'exp
 						(list 'exp
-							(list 'exp
-								(list 'exp (list 'exp (rgApp 'rgo_rangeOf CTX W0 'anr (list 'Lsyl 'r34_progV VALID) NEQ)))))))))))
+							(list 'exp (list 'exp (rgApp 'rgo_rangeOf CTX W0 'anr (list 'Lsyl 'r34_progV VALID) NEQ))))))))))

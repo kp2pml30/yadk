@@ -2,7 +2,6 @@
 (define-library (R2.2-zf.1a zf1a)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.2-zf.1a words mem) F) R2.2-zf.1a/words/mem:))
 	(export F)
 	(begin

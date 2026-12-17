@@ -2,7 +2,6 @@
 (define-library (R3.2.2 stage R2.1.1 cpu immword)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.2 stage R2.1.1 cpu decode) F) R3.2.2/stage/R2.1.1/cpu/decode:))
 	(export F)
 	(begin
@@ -26,10 +25,9 @@
 		(theorem F x_digitBound
 			((T wff) (B H K class) (b #"T -> x_bound B word_mod8") (h #"T -> x_bound H K"))
 			#"T -> x_bound (x_digit B H) (pMul word_mod8 K)"
-			(fresh
-				'(iand (sylc pAddNat (Lsyl anl b) (x_radixNat (Lsyl anl h))) @ !! opsUse r (Lsyl anr b) @ !!
-					opsUse s (anwl (Lsyl anr h)) @ x_digitGap (anwll (Lsyl anl b)) (anwll (Lsyl anl h))
-					(anwl (Lsyl indNatCv anrl)) (Lsyl indNatCv anrl) (anwl anrr) anrr)))
+			'(iand (sylc pAddNat (Lsyl anl b) (x_radixNat (Lsyl anl h))) @ !! opsUse r (Lsyl anr b) @ !!
+				opsUse s (anwl (Lsyl anr h)) @ x_digitGap (anwll (Lsyl anl b)) (anwll (Lsyl anl h))
+				(anwl (Lsyl indNatCv anrl)) (Lsyl indNatCv anrl) (anwl anrr) anrr))
 		(theorem F x_scaleOne ((A class)) #"pNat A -> pMul u1 A = A"
 			'(mEqTrd (La1i (Tmuleq1 Tb10)) (Dmul11 Lid)))
 		(theorem F x_twice ((A B C class) (b #"pNat B") (e #"pNat A -> pMul B A = C"))

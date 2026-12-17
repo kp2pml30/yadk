@@ -1,0 +1,2 @@
+sorts.scm:16: error[unsolved] in free_sort: with-dummies: sort ord has no dummies; the names are (z), and the metavariables left are 1: ord (argument x of inst)
+sorts.scm: 1 theorems elaborated and replay-checked, 1 errors; proves the first 8 of 8 declarations of tests/dummies/sorts.mm0; 16 unification steps

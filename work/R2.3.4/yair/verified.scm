@@ -37,7 +37,7 @@
 		(import-unit F R2.3.3/stage/R1.1.1/laws/laws:F)
 		# Validation alone types the jumps of the term's denotation, which has no validity guard of its own
 		(theorem F ir_denTyped ((V P class) (hv #"ir_valid P")) #"yTypedJump (ir_den V P) (ir_ent V P)"
-			(fresh '(ax_gen @ La1i @ ax_gen @ !! iald d @ ir_jumpTyped hv)))
+			'(!! ax_gen aux1 @ La1i @ !! ax_gen aux2 @ !! iald d @ ir_jumpTyped hv))
 		# The program term of `sum` passes validation, every jump of the term's denotation enters a configuration
 		# typed by the target's signature, and every admitted entry of the executed machine is safe: no UB and no
 		# stuck configuration is reachable
@@ -59,6 +59,5 @@
 		# Non-vacuity in the word model: the `sum` part of the contract admits an entry
 		(theorem F pub word_sumNonvac ((bound c set) (heap asum aret set))
 			#"E. c c ec. sumCA word_V (ir_machine word_V (sum_prog heap asum aret)) (ir_dom (sum_prog heap asum aret)) (sum_codeOf word_V (sum_prog heap asum aret) sum_sigRet) heap asum"
-			(fresh
-				'(eximi (bi2i (tr_caEq @ tr_preEq tr_retEq (tr_codeEq word_sumLaws)))
-					(sumNonvac word_sumLaws word_lawLtZero))))))
+			'(eximi (bi2i (!! tr_caEq aux1 @ !! tr_preEq aux2 tr_retEq (tr_codeEq word_sumLaws)))
+				(sumNonvac word_sumLaws word_lawLtZero)))))

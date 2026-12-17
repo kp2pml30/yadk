@@ -9,14 +9,14 @@
 		(define F (unit "R3.2.2/bk/main"))
 		(import-unit F R3.2.2/bk/run:F)
 		(theorem F bkM_errEl ((z set)) #"z ec. bk_error <-> z = ir_pair mz mz"
-			(fresh '(!! mBeta x @ Lsyl Teqeq1 (bi2i mSetEq))))
+			'(!! mBeta x @ Lsyl Teqeq1 (bi2i mSetEq)))
 		(theorem F bkM_okEl ((z set) (Y class) (bound y set))
 			#"z ec. bk_okv Y <-> E. y (y ec. Y /\ z = ir_pair u1 y)"
-			(fresh '(!! mBeta x @ !! exeqd y @ aneq2d @ Lsyl Teqeq1 (bi2i mSetEq))))
+			'(!! mBeta x @ !! exeqd y @ aneq2d @ Lsyl Teqeq1 (bi2i mSetEq)))
 		(theorem F bkM_zSet () #"ir_isSet mz"
-			(fresh '(ax_mp ir_czIsSet @ !! eximi a @ mpi (Teqcom bk_mzcz) Teqtr)))
+			'(ax_mp ir_czIsSet @ !! eximi a @ mpi (Teqcom bk_mzcz) Teqtr))
 		(theorem F bkM_oSet () #"ir_isSet u1"
-			(fresh '(ax_mp ir_c1IsSet @ !! eximi a @ mpi (Teqcom bk_u1c1) Teqtr)))
+			'(ax_mp ir_c1IsSet @ !! eximi a @ mpi (Teqcom bk_u1c1) Teqtr))
 		(theorem F bkM_ne01 () #"~ mz = u1"
 			'(mt (mEqTrd (La1i (Teqcom bk_mzcz)) (mEqTrd Lid (La1i bk_u1c1))) word_width0Ne1))
 		(theorem F bkM_pairSet ((y set) (bound z set)) #"E. z z = ir_pair u1 y"
@@ -26,29 +26,27 @@
 		(theorem F bkM_injZ ((y set)) #"ir_pair mz mz = ir_pair u1 y -> mz = u1 /\ mz = y"
 			'(ax_mp ir_setIsSet @ ax_mp bkM_oSet @ ax_mp bkM_zSet @ ax_mp bkM_zSet ir_pairInjC))
 		(theorem F bkM_okNe ((Y class)) #"~ bk_okv Y = bk_error"
-			(fresh
-				'(mt
-					(!! opsUse z (La1i @ ax_mp bkM_zSet @ ax_mp bkM_zSet ir_pairIsSet) @ !! opsUse y
-						(Lsyl (bi1i bkM_okEl) @ mpbird (Lsyl tagElt anl) (Lsyl (bi2i bkM_errEl) anr)) @ Lsyl
-						anl @ Lsyl bkM_injZ @ sylc Teqtr3 (Lsyl anr anl) anrr) bkM_ne01)))
+			'(mt
+				(!! opsUse z (La1i @ ax_mp bkM_zSet @ ax_mp bkM_zSet ir_pairIsSet) @ !! opsUse y
+					(Lsyl (bi1i bkM_okEl) @ mpbird (Lsyl tagElt anl) (Lsyl (bi2i bkM_errEl) anr)) @ Lsyl
+					anl @ Lsyl bkM_injZ @ sylc Teqtr3 (Lsyl anr anl) anrr) bkM_ne01))
 		(theorem F bkM_okSub ((Y W class) (bound y set)) #"bk_okv Y = bk_okv W -> y ec. Y -> y ec. W"
-			(fresh
-				'(exp @ !! opsUse z (La1i bkM_pairSet) @ !! opsUse v
-					(Lsyl (bi1i bkM_okEl) @ mpbid (Lsyl tagElt anll) @ Lsyl (bi2i bkM_okEl) @ Lsyl (!! iex y)
-						@ iand anlr anr) @ mpbird
-					(Lsyl wrOff_ecEq @ Lsyl (bi1i mSetEq) @ Lsyl anr @ Lsyl bkM_injO @ sylc Teqtr3
-						(Lsyl anr anl) anrr) anrl)))
+			'(exp @ !! opsUse z (La1i bkM_pairSet) @ !! opsUse v
+				(Lsyl (bi1i bkM_okEl) @ mpbid (Lsyl tagElt anll) @ Lsyl (bi2i bkM_okEl) @ Lsyl (!! iex y)
+					@ iand anlr anr) @ mpbird
+				(Lsyl wrOff_ecEq @ Lsyl (bi1i mSetEq) @ Lsyl anr @ Lsyl bkM_injO @ sylc Teqtr3
+					(Lsyl anr anl) anrr) anrl))
 		(theorem F bkM_okInj ((Y W class)) #"bk_okv Y = bk_okv W -> Y = W"
-			(fresh '(Lsyl (bi2i df_cleq) @ !! iald y @ ibid (!! bkM_okSub y) (Lsyl (!! bkM_okSub y) Teqcom))))
+			'(Lsyl (bi2i df_cleq) @ !! iald y @ ibid (!! bkM_okSub y) (Lsyl (!! bkM_okSub y) Teqcom)))
 		(theorem F bkM_okCong ((A B class)) #"A = B -> bk_okv A = bk_okv B"
-			(fresh '(mAbsCond @ !! exeqd y @ aneq1d tagElt)))
+			'(!! mAbsCond aux1 @ !! exeqd y @ aneq1d tagElt))
 		(theorem F bkM_compT ((L class)) #"bk_ok L -> bk_compile L = bk_okv (bk_image L)"
 			'wr_iteT)
 		(theorem F bkM_compF ((L class)) #"~ bk_ok L -> bk_compile L = bk_error"
 			'wr_iteF)
 		# Congruence of the R2.1.1 and a64 predicates in the image argument
 		(theorem F bkM_len ((M N class)) #"M = N -> x_len M = x_len N"
-			(fresh '(Lsyl wrCode_theCong @ mAbsCond @ aneq2d wrW_seqCongM)))
+			'(Lsyl wrCode_theCong @ !! mAbsCond aux1 @ aneq2d wrW_seqCongM))
 		(theorem F bkM_seq ((M N class)) #"M = N -> (x_seq M <-> x_seq N)"
 			'(bitrd wrW_seqCongM @ Lsyl xSqCong bkM_len))
 		(theorem F bkM_byte ((M N A class)) #"M = N -> x_byte M A = x_byte N A"
@@ -76,7 +74,7 @@
 			'(oreqd (aneqd bkM_movPre @ aneq1d @ aneqd (Lsyl Teqeq2 bkM_byte) (Lsyl Teqeq2 bkM_imm))
 				(aneq1d bkM_sysPre)))
 		(theorem F bkM_span ((M N A C B class)) #"M = N -> (x_span M A C B <-> x_span N A C B)"
-			(fresh '(aneq2d @ !! aleqd i @ imeq2d @ aneqd (aneq2d bkM_rx) (Lsyl Teqeq2 bkM_byte))))
+			'(aneq2d @ !! aleqd i @ imeq2d @ aneqd (aneq2d bkM_rx) (Lsyl Teqeq2 bkM_byte)))
 		(theorem F bkM_emit ((M N P R K S B Z D class) (e set))
 			#"M = N -> (x_emitStep M P R K S B Z D e <-> x_emitStep N P R K S B Z D e)"
 			'(aneq1d @ aneq1d @ aneq1d @ aneqd bkM_decode (aneq2d bkM_span)))
@@ -119,27 +117,24 @@
 		(theorem F bkM_start ((M N P class)) #"M = N -> (x_start M P <-> x_start N P)"
 			'(aneq1d bkM_elf))
 		(theorem F bkM_state ((M N P R class)) #"M = N -> (x_state M P R <-> x_state N P R)"
-			(fresh '(aneq1d @ aneq1d bkM_seq)))
+			(with-dummies (aux1) '(aneq1d @ aneq1d bkM_seq)))
 		(theorem F bkM_wrap ((A B class)) #"A = B -> a64_wrap A = a64_wrap B"
-			(fresh '(Lsyl wrCode_theCong @ !! mAbsCond r @ aneq2d word_remCongT)))
+			'(Lsyl wrCode_theCong @ !! mAbsCond r @ aneq2d word_remCongT))
 		(theorem F bkM_at ((M N P K B class)) #"M = N -> (a64_at M P K B <-> a64_at N P K B)"
 			'(aneqd bkM_fetch (Lsyl Teqeq1 bkM_byte)))
 		(theorem F bkM_movI ((M N P R K S class)) #"M = N -> (a64_movI M P R K S <-> a64_movI N P R K S)"
-			(fresh
+			(with-dummies (aux1)
 				'(!! exeqd h @ !! exeqd l @ aneq2d @ aneqd (aneqd bkM_at bkM_at)
 					(aneqd bkM_fetchImm @ aneq2d @ aneq1d @ Lsyl Teqeq2 bkM_imm))))
 		(theorem F bkM_movR ((M N P R K S class)) #"M = N -> (a64_movR M P R K S <-> a64_movR N P R K S)"
-			(fresh
-				'(!! exeqd a @ !! exeqd b @ !! exeqd c @ !! exeqd d @ aneq2d @ aneqd (aneqd bkM_at bkM_at)
-					(aneq1d bkM_at))))
+			'(!! exeqd a @ !! exeqd b @ !! exeqd c @ !! exeqd d @ aneq2d @ aneqd (aneqd bkM_at bkM_at)
+				(aneq1d bkM_at)))
 		(theorem F bkM_add ((M N P R K S class)) #"M = N -> (a64_add M P R K S <-> a64_add N P R K S)"
-			(fresh
-				'(!! exeqd a @ !! exeqd b @ !! exeqd c @ !! exeqd d @ aneq2d @ aneqd (aneqd bkM_at bkM_at)
-					(aneq1d bkM_at))))
+			'(!! exeqd a @ !! exeqd b @ !! exeqd c @ !! exeqd d @ aneq2d @ aneqd (aneqd bkM_at bkM_at)
+				(aneq1d bkM_at)))
 		(theorem F bkM_sub ((M N P R K S class)) #"M = N -> (a64_sub M P R K S <-> a64_sub N P R K S)"
-			(fresh
-				'(!! exeqd a @ !! exeqd b @ !! exeqd c @ !! exeqd d @ aneq2d @ aneqd (aneqd bkM_at bkM_at)
-					(aneq1d bkM_at))))
+			'(!! exeqd a @ !! exeqd b @ !! exeqd c @ !! exeqd d @ aneq2d @ aneqd (aneqd bkM_at bkM_at)
+				(aneq1d bkM_at)))
 		(theorem F bkM_rel8 ((P B C K class)) #"B = C -> (a64_rel8 P B K <-> a64_rel8 P C K)"
 			'(aneq2d @ oreqd (aneqd (Lsyl word_ltCongL Lid) (Lsyl Teqeq2 @ Lsyl bkM_wrap @ Lsyl Taddeq2 Lid))
 				(aneqd (noteqd @ Lsyl word_ltCongL Lid) (Lsyl Teqeq2 @ Lsyl bkM_wrap @ Lsyl Taddeq2 Lid))))
@@ -153,24 +148,22 @@
 			'(oreqd (oreqd bkM_movI bkM_movR)
 				(oreqd (oreqd bkM_add bkM_sub) (oreqd bkM_jrcxz (oreqd bkM_jmp bkM_nop)))))
 		(theorem F bkM_step ((M N class)) #"M = N -> a64_step M = a64_step N"
-			(fresh
-				'(wrCode_relCong @ !! exeqd p @ !! exeqd r @ !! exeqd t @ !! exeqd p2 @ !! exeqd r2 @ !! exeqd
-					t2 @ aneq2d @ oreqd (aneq2d bkM_ins)
-					(!! exeqd b @ !! exeqd z @ !! exeqd d @ !! exeqd e @ aneq1d bkM_emit))))
+			'(!! wrCode_relCong aux1 aux2 @ !! exeqd p @ !! exeqd r @ !! exeqd t @ !! exeqd p2 @ !! exeqd r2 @ !! exeqd
+				t2 @ aneq2d @ oreqd (aneq2d bkM_ins)
+				(!! exeqd b @ !! exeqd z @ !! exeqd d @ !! exeqd e @ aneq1d bkM_emit)))
 		(theorem F bkM_edge ((R S class) (a b set)) #"R = S -> (iterEdge a b R <-> iterEdge a b S)"
-			(fresh '(!! exeqd p @ aneq2d tagElt)))
+			'(!! exeqd p @ aneq2d tagElt))
 		(theorem F bkM_fold ((R S class) (z n v set)) #"R = S -> (foldVal z R n v <-> foldVal z S n v)"
-			(fresh
+			(with-dummies (aux1)
 				'(!! exeqd C @ aneq2d @ !! aleqd I @ imeq1d @ aneq2d @ !! aleqd n1 @ !! aleqd m1 @ !! aleqd v1
 					@ !! aleqd w1 @ imeq2d @ imeq2d @ imeq1d bkM_edge)))
 		(theorem F bkM_reach ((M N class) (p r tr n t set))
 			#"M = N -> (a64_reach M p r tr n t <-> a64_reach N p r tr n t)"
-			(fresh '(!! exeqd c @ aneq2d @ Lsyl bkM_fold bkM_step)))
+			'(!! exeqd c @ aneq2d @ Lsyl bkM_fold bkM_step))
 		(theorem F bkM_run ((M N class) (p r tr bit set))
 			#"M = N -> (a64_run M p r tr bit <-> a64_run N p r tr bit)"
-			(fresh
-				'(!! exeqd n @ !! exeqd w @ !! exeqd q @ !! exeqd s @ !! exeqd t @ aneqd (aneq1d bkM_reach)
-					bkM_exit)))
+			'(!! exeqd n @ !! exeqd w @ !! exeqd q @ !! exeqd s @ !! exeqd t @ aneqd (aneq1d bkM_reach)
+				bkM_exit))
 		# The compiler is a total function: `Ok` of the image exactly on the supported fragment, `Error` otherwise
 		(theorem F pub bk_okIff ((L Y class)) #"bk_compile L = bk_okv Y <-> bk_ok L /\ Y = bk_image L"
 			'(ibii
@@ -188,24 +181,24 @@
 			'(Lsyl anr (bi1i bk_okIff)))
 		# Specializing at a regular status: congruence in the status set
 		(theorem F bkM_wNumR ((V N K class) (x y set)) #"x =s y -> (wNum V N K x <-> wNum V N K y)"
-			(fresh '(!! exeqd l @ aneq2d @ !! exeqd t @ aneq1d fOpR)))
+			'(!! exeqd l @ aneq2d @ !! exeqd t @ aneq1d fOpR))
 		(theorem F bkM_upair ((a b u set)) #"a =s b -> (upair a a u <-> upair b b u)"
-			(fresh '(!! aleqd z @ bieq2d @ oreqd eqeq2 eqeq2)))
+			'(!! aleqd z @ bieq2d @ oreqd eqeq2 eqeq2))
 		(theorem F bkM_yX ((o r s set)) #"r =s s -> (yX o r <-> yX o s)"
-			(fresh '(!! exeqd w @ aneq2d @ !! exeqd t @ aneq1d bkM_upair)))
+			'(!! exeqd w @ aneq2d @ !! exeqd t @ aneq1d bkM_upair))
 		(theorem F bkM_yExit ((V class) (o r s set)) #"r =s s -> (yExit V o r <-> yExit V o s)"
 			'(oreqd (oreqd (aneqd bkM_wNumR bkM_yX) (aneqd bkM_wNumR bkM_yX))
 				(aneq1d @ aneqd (noteqd bkM_wNumR) (noteqd bkM_wNumR))))
 		(theorem F bkM_exits ((L class) (c0 a b set)) #"a =s b -> (bk_exits L c0 a <-> bk_exits L c0 b)"
-			(fresh '(!! exeqd c @ !! exeqd o @ aneq2d bkM_yExit)))
+			'(!! exeqd c @ !! exeqd o @ aneq2d bkM_yExit))
 		(theorem F bkM_exitB ((M P R class) (a b set))
 			#"a =s b -> (x_exitStep M P R a <-> x_exitStep M P R b)"
 			'(Lsyl (aneq2d @ aneqd Teqeq2 (oreqd Teqeq1 Teqeq1)) (bi2i mSetEq)))
 		(theorem F bkM_empty ((a b set)) #"a =s b -> (zEmpty a <-> zEmpty b)"
-			(fresh '(!! aleqd i @ noteqd @ ibid ax_9 (Lsyl ax_9 eqcom))))
+			'(!! aleqd i @ noteqd @ ibid ax_9 (Lsyl ax_9 eqcom)))
 		(theorem F bkM_refCore ((L class) (c0 w p r tr bit set) (bound n1 w1 q1 s1 t1 set))
 			#"bk_ok L -> bk_init L c0 w -> x_start (bk_image L) p -> x_state (bk_image L) p r -> (a64_reach (bk_image L) p r tr n1 w1 /\ (a64_cfg q1 s1 t1 w1 /\ zEmpty t1)) /\ x_exitStep (bk_image L) q1 s1 bit -> zEmpty tr /\ bk_exits L c0 bit"
-			(fresh
+			(with-dummies (aux1)
 				(let*
 					((ok '(Lsyl anl (Lsyl anl (Lsyl anl anl)))) (init '(Lsyl anr (Lsyl anl (Lsyl anl anl))))
 						(start '(Lsyl anr (Lsyl anl anl))) (state '(Lsyl anr anl)) (reach '(Lsyl anll anr))
@@ -218,12 +211,11 @@
 								(exp (iand (mpbid (Lsyl bkM_empty (Lsyl (bi1i mSetEq) (sylc bk_invCfg ,inv ,cfg))) ,ze) (Lmpd ,ex (Lmpd ,cfg (Lsyl (!! get b2 (bi1d (imeq2d (imeqd bkM_exitB bkM_exits)))) (Lsyl (!! eal t1) (Lsyl (!! eal s1) (Lsyl (!! eal q1) (Lsyl anr (Lmpd ,inv (Lmpd ,init (Lsyl bk_invNext ,ok))))))))))))))))))
 		(theorem F bkM_ref ((L class) (c0 w p r tr bit set))
 			#"bk_ok L -> bk_init L c0 w -> x_start (bk_image L) p -> x_state (bk_image L) p r -> a64_run (bk_image L) p r tr bit -> zEmpty tr /\ bk_exits L c0 bit"
-			(fresh
-				'(exp @ exp @ exp @ Lcom12 @ !! eex n1 @ !! eex w1 @ !! eex q1 @ !! eex s1 @ !! eex t1 @
-					Lcom12 @ imp @ imp @ imp bkM_refCore)))
+			'(exp @ exp @ exp @ Lcom12 @ !! eex n1 @ !! eex w1 @ !! eex q1 @ !! eex s1 @ !! eex t1 @
+				Lcom12 @ imp @ imp @ imp bkM_refCore))
 		(theorem F bkM_live ((L class) (p r tr n t set) (bound t2 q s bit set))
 			#"bk_ok L -> x_start (bk_image L) p -> x_state (bk_image L) p r -> a64_reach (bk_image L) p r tr n t -> E. t2 iterEdge t t2 (a64_step (bk_image L)) \/ E. q E. s E. bit (a64_cfg q s tr t /\ x_exitStep (bk_image L) q s bit)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(let* ((ok '(Lsyl anl (Lsyl anl (Lsyl anl anl)))))
 					`(exp
 						(exp

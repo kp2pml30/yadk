@@ -25,10 +25,9 @@
 			((G wff) (M N I J V class) (s #"G -> bytes_seq M N") (iN #"pNat I") (vN #"pNat V")
 				(h #"lit_hit M I V") (j #"J = I"))
 			#"G -> x_at M J = V"
-			(fresh
-				'(mEqTrd (La1i (x_atCong j)) @ !! opsUseNat i (La1i iN) @ !! opsUseNat b (La1i vN) @ mEqTrd
-					(Lsyl x_atCong (opsSym (anwl anrr))) @ mEqTrd
-					(Lmpd (sylc (!! lit_get i b h) (anwl anrr) anrr) (Lsyl x_atRead (anwll s))) anrr)))
+			'(mEqTrd (La1i (x_atCong j)) @ !! opsUseNat i (La1i iN) @ !! opsUseNat b (La1i vN) @ mEqTrd
+				(Lsyl x_atCong (opsSym (anwl anrr))) @ mEqTrd
+				(Lmpd (sylc (!! lit_get i b h) (anwl anrr) anrr) (Lsyl x_atRead (anwll s))) anrr))
 		(theorem F wrImg_pl ((A B C D E class) (h #"A = B") (j #"C = D") (k #"pAdd B D = E")) #"pAdd A C = E"
 			'(Teqtr (pAddEq h j) k))
 		(theorem F wrImg_tm ((A B C D E class) (h #"A = B") (j #"C = D") (k #"pMul B D = E")) #"pMul A C = E"
@@ -54,7 +53,7 @@
 			'(Taddeqd (Taddeqd (Taddeqd a (Tmuleq2d b)) (Tmuleq2d (Taddeqd c (Tmuleq2d d))))
 				(Tmuleq2d (Taddeqd (Taddeqd e (Tmuleq2d f)) (Tmuleq2d (Taddeqd g (Tmuleq2d h)))))))
 		(theorem F wrImg_offCong ((T A B class)) #"A = B -> wr_off T A = wr_off T B"
-			(fresh '(mAbsCond @ exeqd @ exeqd @ exeqd @ exeqd @ exeqd @ aneq1d @ aneq2d @ aneq1d Teqeq2)))
+			'(!! mAbsCond aux1 @ !! exeqd aux2 @ !! exeqd aux3 @ !! exeqd aux4 @ !! exeqd aux5 @ !! exeqd aux6 @ aneq1d @ aneq2d @ aneq1d Teqeq2))
 		(theorem F wrImg_nat1 () #"pNat (Tb1 mz)"
 			'(gd1 pZeroNat))
 		(theorem F wrImg_nat3 () #"pNat (Tb1 (Tb1 mz))"
@@ -3263,7 +3262,7 @@
 			'(Tb0eq wrImg_e526))
 		(theorem F wrImg_filesz0 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) = (wr_lo S)"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat96 pTheNat
 					(lit_left
 						(lit_left
@@ -3276,7 +3275,7 @@
 			'(gd1 wrImg_nat48))
 		(theorem F wrImg_filesz1 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (ms (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) = (wr_lo (wr_hi S))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat97 pTheNat
 					(lit_left
 						(lit_left
@@ -3293,7 +3292,7 @@
 			'(gd0 wrImg_nat49))
 		(theorem F wrImg_filesz2 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u2) = (wr_lo (wr_hi (wr_hi S)))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat98 pTheNat
 					(lit_left
 						(lit_left
@@ -3306,7 +3305,7 @@
 			'(Teqtr (Tsuceq wrImg_e852) (Tsucb0 wrImg_nat49)))
 		(theorem F wrImg_filesz3 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (ms (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u2)) = (wr_lo (wr_hi (wr_hi (wr_hi S))))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat99 pTheNat
 					(lit_left
 						(lit_left
@@ -3325,7 +3324,7 @@
 			'(gd0 wrImg_nat50))
 		(theorem F wrImg_filesz4 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u4) = (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi S)))))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat100 pTheNat
 					(lit_left
 						(lit_left
@@ -3340,7 +3339,7 @@
 			'(gd1 wrImg_nat50))
 		(theorem F wrImg_filesz5 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (ms (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u4)) = (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi S))))))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat101 pTheNat
 					(lit_left
 						(lit_left
@@ -3357,7 +3356,7 @@
 			'(gd0 wrImg_nat51))
 		(theorem F wrImg_filesz6 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u4) u2) = (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi S)))))))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat102 pTheNat
 					(lit_left
 						(lit_left
@@ -3372,7 +3371,7 @@
 			'(gd1 wrImg_nat51))
 		(theorem F wrImg_filesz7 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (ms (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) u4) u2)) = (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi S)))))))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat103 pTheNat
 					(lit_left
 						(lit_left
@@ -3391,7 +3390,7 @@
 			'(gd0 wrImg_nat52))
 		(theorem F wrImg_memsz0 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) = (wr_lo S)"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat104 pTheNat
 					(lit_left
 						(lit_right pZeroNat (Tadd0 wrImg_nat104)
@@ -3403,7 +3402,7 @@
 			'(gd1 wrImg_nat52))
 		(theorem F wrImg_memsz1 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (ms (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1))))))) = (wr_lo (wr_hi S))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat105 pTheNat
 					(lit_left
 						(lit_right wrImg_nat1
@@ -3419,7 +3418,7 @@
 			'(gd0 wrImg_nat53))
 		(theorem F wrImg_memsz2 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (pAdd (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) u2) = (wr_lo (wr_hi (wr_hi S)))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat106 pTheNat
 					(lit_left
 						(lit_right wrImg_nat2
@@ -3434,7 +3433,7 @@
 			'(gd1 wrImg_nat53))
 		(theorem F wrImg_memsz3 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (ms (pAdd (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) u2)) = (wr_lo (wr_hi (wr_hi (wr_hi S))))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat107 pTheNat
 					(lit_left
 						(lit_right wrImg_nat3
@@ -3454,7 +3453,7 @@
 			'(gd0 wrImg_nat54))
 		(theorem F wrImg_memsz4 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (pAdd (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) u4) = (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi S)))))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat108 pTheNat
 					(lit_left
 						(lit_right wrImg_nat4
@@ -3469,7 +3468,7 @@
 			'(gd1 wrImg_nat54))
 		(theorem F wrImg_memsz5 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (ms (pAdd (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) u4)) = (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi S))))))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat109 pTheNat
 					(lit_left
 						(lit_right wrImg_nat5
@@ -3487,7 +3486,7 @@
 			'(gd0 wrImg_nat55))
 		(theorem F wrImg_memsz6 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) u4) u2) = (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi S)))))))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat110 pTheNat
 					(lit_left
 						(lit_right wrImg_nat6
@@ -3503,7 +3502,7 @@
 			'(gd1 wrImg_nat55))
 		(theorem F wrImg_memsz7 ((S R class))
 			#"bytes_seq (bytes_cat (wr_header S) x_elf78 R) S -> x_at (bytes_cat (wr_header S) x_elf78 R) (ms (pAdd (pAdd (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))) u4) u2)) = (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi S)))))))"
-			(fresh
+			(with-dummies (aux1)
 				'(wrImg_rd Lid wrImg_nat111 pTheNat
 					(lit_left
 						(lit_right wrImg_nat7
@@ -3523,30 +3522,29 @@
 				(mpbid (La1i (xSqCong wrImg_sum16))
 					(sylc bytes_catSeq (sylc wr_le64Seq anl anr) (La1i wrImg_alignSeq)))))
 		(theorem F wr_sizeNat ((T N D class)) #"pNat N -> pNat (wr_size T N D)"
-			(fresh '(sylc pAddNat (La1i x_elf78Nat) (sylc pAddNat wr_offNat (La1i pTheNat)))))
+			(with-dummies (aux1) '(sylc pAddNat (La1i x_elf78Nat) (sylc pAddNat wr_offNat (La1i pTheNat)))))
 		(theorem F wrImg_okSize ((T V F N D class)) #"wr_ok T V F N D -> pNat (wr_size T N D)"
-			(fresh '(Lsyl wr_sizeNat (Lsyl anl anll))))
+			(with-dummies (aux1) '(Lsyl wr_sizeNat (Lsyl anl anll))))
 		(theorem F pub wr_imageSeq ((T V F N D class))
 			#"wr_ok T V F N D -> bytes_seq (wr_image T V F N D) (wr_size T N D)"
-			(fresh
+			(with-dummies (aux1)
 				'(sylc bytes_catSeq
 					(sylc wr_headerSeq wrImg_okSize
 						(Lmpd (La1i wrImg_ltSize) (sylc ordTrans wrImg_okSize anrr)))
 					(sylc bytes_catSeq (Lmpd (La1i (orl mEqId)) (sylc wr_codeSeq anll (Lsyl anl anll))) anrl))))
 		(theorem F wrImg_offPos ((T N class)) #"pNat N -> ~ N = mz -> paLT mz (wr_off T N)"
-			(fresh
-				'(exp @ !! opsUse d (sylc ordNonzero anl anr) @ mpbird
-					(Lsyl ordLtCongR @ mEqTrd
-						(mEqTrd
-							(Lsyl wrImg_offCong @ opsSym @ mEqTrd
-								(Lsyl Tsuceq (opsSym (Dadd01 (Lsyl indNatCv anrl))))
-								(mEqTrd (opsSym (DaddS1 (La1i pZeroNat) (Lsyl indNatCv anrl))) anrr))
-							(Lsyl wr_offSucc (Lsyl indNatCv anrl)))
-						(Daddcom (Lsyl wr_offNat (Lsyl indNatCv anrl)) (La1i wr_insLenNat)))
-					(bytes_catBoundA (Lsyl wr_offNat (Lsyl indNatCv anrl)) (La1i pZeroNat)
-						(La1i (ordTrans pZeroNat wrImg_lt01 wr_insLenPos))))))
+			'(exp @ !! opsUse d (sylc ordNonzero anl anr) @ mpbird
+				(Lsyl ordLtCongR @ mEqTrd
+					(mEqTrd
+						(Lsyl wrImg_offCong @ opsSym @ mEqTrd
+							(Lsyl Tsuceq (opsSym (Dadd01 (Lsyl indNatCv anrl))))
+							(mEqTrd (opsSym (DaddS1 (La1i pZeroNat) (Lsyl indNatCv anrl))) anrr))
+						(Lsyl wr_offSucc (Lsyl indNatCv anrl)))
+					(Daddcom (Lsyl wr_offNat (Lsyl indNatCv anrl)) (La1i wr_insLenNat)))
+				(bytes_catBoundA (Lsyl wr_offNat (Lsyl indNatCv anrl)) (La1i pZeroNat)
+					(La1i (ordTrans pZeroNat wrImg_lt01 wr_insLenPos)))))
 		(theorem F wrImg_range ((T V F N D class)) #"wr_ok T V F N D -> x_elfRange (wr_image T V F N D)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(iand
 					(mpbird (Lsyl ordLtCongR (Lsyl x_seqLength wr_imageSeq)) @ Lsyl
 						(bi1i (word_ltCongL (Tadd0 x_elf78Nat))) @ bytes_shiftLt (La1i x_elf78Nat)
@@ -3561,7 +3559,7 @@
 				(h
 					#"bytes_seq M S -> A = pAdd (pAdd (pAdd (wr_lo S) (pMul u100 (wr_lo (wr_hi S)))) (pMul u10000 (pAdd (wr_lo (wr_hi (wr_hi S))) (pMul u100 (wr_lo (wr_hi (wr_hi (wr_hi S)))))))) (pMul u100000000 (pAdd (pAdd (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi S))))) (pMul u100 (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi S)))))))) (pMul u10000 (pAdd (wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi S))))))) (pMul u100 (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi S))))))))))))"))
 			#"bytes_seq M S -> A = S"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 				'(mEqTrd h @ mEqTrd
 					(La1i (wr_quad pTheNat pTheNat pTheNat pTheNat pTheNat pTheNat pTheNat pTheNat)) @ Lsyl
 					wr_le64Value xSqNat)))

@@ -2,7 +2,6 @@
 (define-library (R3.2.3 x exit)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.2.3 bk main) F) R3.2.3/bk/main:)
 		(prefix (only (R3.2.3 x xiLib) F) R3.2.3/x/xiLib:))
 	(export F)
@@ -16,9 +15,8 @@
 			'(exp @ exp @ mtd (Lmpd (Lsyl anr anl) (Lsyl (!! eal d) (Lsyl anl anl)))
 				(exp @ orld @ orrd @ Lsyl (!! iex o) @ iand (Lsyl anr anl) anr)))
 		(theorem F xe_exI ((X class) (o bit set)) #"wNum word_V c1 X bit /\ yX o bit -> xe_bitExit X o"
-			(fresh
-				'(Lmpd (La1i (! xi_cp bit r)) @ !! eximd r @ exp @ mpbird
-					(aneqd (Lsyl bkM_wNumR anr) (Lsyl bkM_yX anr)) anl)))
+			'(Lmpd (La1i (! xi_cp bit r)) @ !! eximd r @ exp @ mpbird
+				(aneqd (Lsyl bkM_wNumR anr) (Lsyl bkM_yX anr)) anl))
 		(theorem F xe_exit ((o bit set))
 			#"~ yU o -> yExit word_V o bit -> (bit = mz /\ xe_bitExit cz o) \/ (bit = u1 /\ xe_bitExit c1 o)"
 			'(Lcom12 @ Lsyl

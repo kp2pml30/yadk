@@ -2,7 +2,6 @@
 (define-library (R2.4.1 host admit)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R2.4.1 host ground) F) R2.4.1/host/ground:)
 		(prefix (only (R1.2.1 bytes slice) F) R1.2.1/bytes/slice:))
 	(export F)
@@ -25,10 +24,9 @@
 				(iand (iand anlr (Lmpd (Lsyl sys_fitsWord anllr) (sylc ordTrans anlr anr))) (orrd anr))
 				(sylc sys_countI an3l anllr)))
 		(theorem F sys_zeroLe ((N class)) #"pNat N -> (mz = N \/ paLT mz N)"
-			(fresh
-				'(Lmpd word_splitNat @ eord (La1i (orld (opsSym Lid)))
-					(!! opsElim k @ exp @ orrd @ word_ltI (Lsyl indNatCv anrl)
-						(mEqTrd (Dadd11 (Lsyl indNatCv anrl)) (opsSym anrr))))))
+			'(Lmpd word_splitNat @ eord (La1i (orld (opsSym Lid)))
+				(!! opsElim k @ exp @ orrd @ word_ltI (Lsyl indNatCv anrl)
+					(mEqTrd (Dadd11 (Lsyl indNatCv anrl)) (opsSym anrr)))))
 		(theorem F pub sys_zero ((B N class))
 			#"bytes_seq B N -> sys_fits N -> sys_response B N mz (bytes_slice B mz mz)"
 			'(exp @ Lmpd (iand (La1i (iani pZeroNat sys_zeroWord)) (Lsyl sys_zeroLe anrl))

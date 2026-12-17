@@ -43,12 +43,11 @@
 			`(iani ,(a64f-four 2) ,(a64f-four 6)))
 		(theorem F pub a64f_immValue ((M P G V class) (slot #"bk_slot M P (bk_eMovI G V)") (nv #"pNat V"))
 			#"x_imm M P = V"
-			(fresh
-				`(mEqTr
-					(ax_mp tru @ x_digitEq (La1i ,(a64f-code 2)) @ x_digitEq (La1i ,(a64f-code 3)) @ x_digitEq
-						(La1i ,(a64f-code 4)) @ x_digitEq (La1i ,(a64f-code 5)) @ x_digitEq
-						(La1i ,(a64f-code 6)) @ x_digitEq (La1i ,(a64f-code 7)) @ x_digitEq
-						(La1i ,(a64f-code 8)) (La1i ,(a64f-code 9))) (bkMe_movIImm nv))))
+			`(mEqTr
+				(ax_mp tru @ x_digitEq (La1i ,(a64f-code 2)) @ x_digitEq (La1i ,(a64f-code 3)) @ x_digitEq
+					(La1i ,(a64f-code 4)) @ x_digitEq (La1i ,(a64f-code 5)) @ x_digitEq
+					(La1i ,(a64f-code 6)) @ x_digitEq (La1i ,(a64f-code 7)) @ x_digitEq
+					(La1i ,(a64f-code 8)) (La1i ,(a64f-code 9))) (bkMe_movIImm nv)))
 		(theorem F pub a64f_sys
 			((M P R B class) (slot #"bk_slot M P bk_eSys") (np #"pNat P") (a #"x_reg R x_rax = x_exitNr")
 				(d #"x_reg R x_rdi = B") (b #"B = mz \/ B = u1"))
@@ -63,4 +62,4 @@
 						(lambda (%_)
 							(tac-bind
 								(tac-bind (tac-bind (mm1-formula #"a64_at M P u1 x_syscall") (lambda (%v2) (mm1-have 'j %v2 `(a64f_at slot tu1 ,(bkM-lt 1 10) (bkMe_e2At1 ,(bkM-nat 5)))))) mm1-refine-value)
-								(lambda (%_) (tac-bind (fresh '(iani (iani (iani (iani (mpbi (ax_mp tru (bkM_fetchD (La1i mEqId) (La1i (Tadd02 np)))) (ax_mp h anl)) (ax_mp j anl)) (iani (mEqTr (Teqcom (x_byteCong (Tadd02 np))) (ax_mp h anr)) (Teqcom (ax_mp j anr)))) a) (iani d b))) mm1-refine-value))))))))))
+								(lambda (%_) (tac-bind (refine '(iani (iani (iani (iani (mpbi (ax_mp tru (bkM_fetchD (La1i mEqId) (La1i (Tadd02 np)))) (ax_mp h anl)) (ax_mp j anl)) (iani (mEqTr (Teqcom (x_byteCong (Tadd02 np))) (ax_mp h anr)) (Teqcom (ax_mp j anr)))) a) (iani d b))) mm1-refine-value))))))))))

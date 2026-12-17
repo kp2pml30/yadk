@@ -2,7 +2,6 @@
 (define-library (R3.1.3 stage R3.1.2 fe xfacts)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R3.1.3 fe valid) F) R3.1.3/fe/valid:)
 		(prefix (only (R3.1.3 fe xcompile) F) R3.1.3/fe/xcompile:)
 		(prefix (only (R3.1.3 stage R3.1.2 fe xblocks) F) R3.1.3/stage/R3.1.2/fe/xblocks:))

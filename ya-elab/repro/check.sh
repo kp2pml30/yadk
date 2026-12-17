@@ -11,6 +11,8 @@
 #   and on the cache root2.mm1 (b only) filled: accepted each time, the same MMU
 # - frozen: 2 sibling units importing 1 frozen library (--frozen), as a diamond over it, with no
 #   cache and on the cache: accepted, the same MMU
+# - dummies: a tactic of the file's own walks the metavariables left and sets each to a dummy
+# - exports: a name that a --committed library next to its .mm1 does not export is refused
 # - effects: MM1 Lisp on hidden state, translated to tactics (ELABORATOR.md E12.4); the units it
 #   changes the Lisp world of are not cached
 # - diamond: sibling units over 1 library changing its refs, merged by imports as mm0-rs merges them;
@@ -103,6 +105,21 @@ for run in cold fresh warm; do
 done
 targs=()
 echo "frozen: 2 siblings importing 1 frozen library accepted with no cache, on a fresh cache and warm, the same MMU"
+
+# dummies: a tactic written in MM1 gives each metavariable left a dummy
+prove "$s/dummies" $r/dummies root
+grep -q '((aux1 set))' "$s/dummies/root.mmu" || fail "dummies: same1 has no dummy aux1" "$(<"$s/dummies/root.mmu")"
+echo "dummies: root.mm1's own tactic names the dummy its proof leaves"
+
+# exports: a root using a Lisp global of a committed base: kept.mm1 one its library exports, gone.mm1
+# one that only base/lib.mm1 has
+exports() { "$transpile" --root $r/exports/$1.mm1 --own $r/exports --committed $r/exports/base base --out "$s/exports" --name t >"$s/$1.log" 2>&1; }
+exports kept || fail "exports: kept.mm1:" "$(<"$s/kept.log")"
+code=0
+exports gone || code=$?
+[[ $code == 1 ]] && grep -q 'gone.mm1: gone of base/lib.mm1 is not exported by its committed library' "$s/gone.log" ||
+	fail "exports: gone.mm1: exit $code" "$(<"$s/gone.log")"
+echo "exports: gone.mm1, using what a committed library does not export, refused"
 
 # effects: MM1 Lisp on hidden state (get-decl at load time, an atom map a later file inserts into, a
 # ref counting across theorems and files, focus, a goal walk with set! of metavariables, have, a

@@ -146,7 +146,7 @@
 		(theorem F pub ws_gcModF () #"ws_at (ws_funcs ws_gcMod) mz = ws_gcFunc"
 			'(mEqTr (ws_atEq ws_getFuncs mEqId) (ws_atCons0 ws_gcFuncSet (! seq_emptySeq seq_univ))))
 		(theorem F ws_gcRevZero ((S class)) #"seq_rev S mz = bytes_empty"
-			(fresh 'ws_relZero))
+			(with-dummies (aux1 aux2 aux3) 'ws_relZero))
 		(theorem F ws_gcRevEmpty () #"ws_rev bytes_empty = bytes_empty"
 			'(mEqTr (ws_revEqN mEqId ws_lenEmpty) ws_gcRevZero))
 		(theorem F ws_gcTakeEmpty () #"seq_take bytes_empty (ws_len bytes_empty) = bytes_empty"
@@ -218,7 +218,7 @@
 			'(mEqTr (ws_doEnd ws_runLive ws_getCode) ws_ruleEndRoot))
 		# 4.4: the empty data fits and invocation of export 0 with no arguments is the start state
 		(theorem F ws_gcImageEq ((D E Z class)) #"D = E -> ws_image D Z = ws_image E Z"
-			(mm1-proof (tac-bind (ws-cc '(ws_image D Z) 'D) (lambda (%v40) (fresh %v40)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (ws-cc '(ws_image D Z) 'D))))
 		(theorem F pub ws_gcFits () #"ws_fits ws_gcMod"
 			'(mpbir (ws_leCong (mEqTr (ws_lenEq ws_getData) ws_lenEmpty) ws_gcSize)
 				(ordNonzero (pSuccNat tu10000) (pPeano1 tu10000))))
@@ -228,7 +228,7 @@
 					(ws_memoryEq ws_getPages (ws_gcImageEq ws_getData)))))
 		(theorem F ws_gcStepsCongS ((M B K S S2 T class))
 			#"S = S2 -> (ws_steps M B K S T <-> ws_steps M B K S2 T)"
-			(mm1-proof (tac-bind (ws-cw '(ws_steps M B K S T) 'S) (lambda (%v41) (fresh %v41)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cw '(ws_steps M B K S T) 'S))))
 		(theorem F ws_gcN5le5 () #"ws_le ws_gcN5 ws_gcN5"
 			'(ordLtSuccSelf ws_gcN5Nat))
 		(theorem F ws_gcN5nle4 () #"~ ws_le ws_gcN5 ws_gcN4"

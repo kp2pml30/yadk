@@ -63,17 +63,17 @@
 		(define (ws-mcw p vs ws n) (mm1-lazy (ws-mcwk p vs ws 1 n)))
 		(theorem F ws_rowOkCongY ((F L R D I Y Z class))
 			#"Y = Z -> (ws_rowOk F L R D I Y <-> ws_rowOk F L R D I Z)"
-			(mm1-proof (tac-bind (ws-cw '(ws_rowOk F L R D I Y) 'Y) (lambda (%v5) (fresh %v5)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34) (ws-cw '(ws_rowOk F L R D I Y) 'Y))))
 		(theorem F ws_rowOkCongI ((F L R D I J Y class))
 			#"I = J -> (ws_rowOk F L R D I Y <-> ws_rowOk F L R D J Y)"
-			(mm1-proof (tac-bind (ws-cw '(ws_rowOk F L R D I Y) 'I) (lambda (%v6) (fresh %v6)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15) (ws-cw '(ws_rowOk F L R D I Y) 'I))))
 		(theorem F ws_ruleEq
 			((F L R D I G C A Z P O V Bc K U Q H Fl G2 C2 A2 Z2 P2 O2 V2 Bc2 K2 U2 Q2 H2 Fl2 class))
 			#"G = G2 /\ C = C2 /\ A = A2 /\ Z = Z2 /\ P = P2 /\ O = O2 /\ V = V2 /\ Bc = Bc2 /\ K = K2 /\ U = U2 /\ Q = Q2 /\ H = H2 /\ Fl = Fl2 -> (ws_rule F L R D I G C A Z P O V Bc K U Q H Fl <-> ws_rule F L R D I G2 C2 A2 Z2 P2 O2 V2 Bc2 K2 U2 Q2 H2 Fl2)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34)
 					(ws-mcw '(ws_rule F L R D I G C A Z P O V Bc K U Q H Fl) '(G C A Z P O V Bc K U Q H Fl)
-						'(G2 C2 A2 Z2 P2 O2 V2 Bc2 K2 U2 Q2 H2 Fl2) 13) (lambda (%v7) (fresh %v7)))))
+						'(G2 C2 A2 Z2 P2 O2 V2 Bc2 K2 U2 Q2 H2 Fl2) 13))))
 		(theorem F pub ws_rowOkI ((F L R D I G C A Z P O V Bc K U Q H Fl class))
 			#"ws_rule F L R D I G C A Z P O V Bc K U Q H Fl -> ws_rowOk F L R D I (ws_pr (ws_jdg G C A Z P) (ws_aux O V Bc K U Q H Fl))"
 			'(bi2i @ ws_ruleEq @ ian
@@ -110,45 +110,40 @@
 				(iand (iand (iand (iand (La1i mEqId) (La1i mEqId)) ,(ws-proj 4 7)) ,(ws-proj 5 7))
 					,(ws-proj 6 7)) ,(ws-proj 7 7)))
 		(theorem F ws_typesAt ((x set)) #"x ec. ws_types <-> x = mz \/ x = ms mz"
-			(fresh '(mBeta @ oreqd bEqSet1 bEqSet1)))
+			'(!! mBeta aux1 @ oreqd bEqSet1 bEqSet1))
 		(theorem F ws_tyI32 () #"mz e. ws_types"
 			'(!! eximi a (iand Lid (Lsyl (bi2i ws_typesAt) orl)) (ws_natSet pZeroNat)))
 		(theorem F ws_seqEx ((bound n set) (S N V class)) #"seq_of S N V -> E. n seq_of S n V"
-			(fresh
-				'(!! opsUseNat m seq_nat @ Lsyl
-					(! put n m _ _ (exp @ mpbird (Lsyl seq_lenCong (Lsyl (bi2i mSetEq) anl)) anr)) @ mpbird
-					(Lsyl seq_lenCong (Lsyl anr anr)) anl)))
+			'(!! opsUseNat m seq_nat @ Lsyl
+				(! put n m _ _ (exp @ mpbird (Lsyl seq_lenCong (Lsyl (bi2i mSetEq) anl)) anr)) @ mpbird
+				(Lsyl seq_lenCong (Lsyl anr anr)) anl))
 		(theorem F ws_nthCons0 ((X S N V class)) #"ws_isSet X -> seq_of S N V -> ws_nth (seq_cons X S) mz X"
-			(fresh
-				'(exp @ !! opsUse b anl @ !! opsUse i (La1i emptySet) @ Lsyl (!! iex i) @ Lsyl (!! iex b) @
-					iand
-					(iand (Lsyl mZeroBridge anr)
-						(mpbird (sylc seq_consHead (Lsyl anlr anl) (Lsyl mZeroBridge anr)) (Lsyl anr anl)))
-					(Lsyl anr anl))))
+			'(exp @ !! opsUse b anl @ !! opsUse i (La1i emptySet) @ Lsyl (!! iex i) @ Lsyl (!! iex b) @
+				iand
+				(iand (Lsyl mZeroBridge anr)
+					(mpbird (sylc seq_consHead (Lsyl anlr anl) (Lsyl mZeroBridge anr)) (Lsyl anr anl)))
+				(Lsyl anr anl)))
 		(theorem F ws_nthConsS ((Y S N V I X class))
 			#"seq_of S N V -> ws_nth S I X -> ws_nth (seq_cons Y S) (ms I) X"
-			(fresh
-				'(Lcom12 @ !! eex i @ !! eex b @ Lcom12 @ exp @ !! opsUse j (La1i successorExists) @ Lsyl
-					(!! iex j) @ Lsyl (!! iex b) @ iand
-					(iand (mEqTrd (Lsyl mSuccBridge anr) (Tsuceqd (Lsyl anll (Lsyl anr anl))))
-						(mpbird
-							(Lmpd (Lsyl mSuccBridge anr) @ sylc ws_consTail (Lsyl anl anl)
-								(Lsyl anl @ Lsyl anl @ sylc seq_bound (Lsyl anl anl) (Lsyl anlr (Lsyl anr anl))))
-							(Lsyl anlr (Lsyl anr anl)))) (Lsyl anr (Lsyl anr anl)))))
+			'(Lcom12 @ !! eex i @ !! eex b @ Lcom12 @ exp @ !! opsUse j (La1i successorExists) @ Lsyl
+				(!! iex j) @ Lsyl (!! iex b) @ iand
+				(iand (mEqTrd (Lsyl mSuccBridge anr) (Tsuceqd (Lsyl anll (Lsyl anr anl))))
+					(mpbird
+						(Lmpd (Lsyl mSuccBridge anr) @ sylc ws_consTail (Lsyl anl anl)
+							(Lsyl anl @ Lsyl anl @ sylc seq_bound (Lsyl anl anl) (Lsyl anlr (Lsyl anr anl))))
+						(Lsyl anlr (Lsyl anr anl)))) (Lsyl anr (Lsyl anr anl))))
 		(theorem F ws_nthAt ((D N V K Y class) (i r set))
 			#"ws_nth D K Y -> seq_of D N V -> bytes_at D i r -> i = K -> r = Y"
-			(fresh
-				'(!! eex j @ !! eex b @ exp @ exp @ exp @ mEqTrd
-					(Lsyl (bi2i mSetEq) @ Lmpd
-						(mpbid (Lsyl edgeL @ sylc labelUnique (Lsyl anll (Lsyl anl anll)) anr)
-							(Lsyl anlr (Lsyl anl anll))) @ sylc seq_unique (Lsyl anr anll) anlr)
-					(Lsyl anr (Lsyl anl anll)))))
+			'(!! eex j @ !! eex b @ exp @ exp @ exp @ mEqTrd
+				(Lsyl (bi2i mSetEq) @ Lmpd
+					(mpbid (Lsyl edgeL @ sylc labelUnique (Lsyl anll (Lsyl anl anll)) anr)
+						(Lsyl anlr (Lsyl anl anll))) @ sylc seq_unique (Lsyl anr anll) anlr)
+				(Lsyl anr (Lsyl anl anll))))
 		(theorem F ws_beforeI ((D I J K Y class))
 			#"ws_nth D K Y -> paLT K I -> ws_fst Y = J -> ws_before D I J"
-			(fresh
-				'(!! eex i @ !! eex b @ exp @ exp @ Lsyl (!! iex i) @ Lsyl (!! iex b) @ iand
-					(iand (mpbird (Lsyl word_ltCongL (Lsyl anll anll)) anlr) (Lsyl anlr anll))
-					(mEqTrd (Lsyl ws_fstEq (Lsyl anr anll)) anr))))
+			'(!! eex i @ !! eex b @ exp @ exp @ Lsyl (!! iex i) @ Lsyl (!! iex b) @ iand
+				(iand (mpbird (Lsyl word_ltCongL (Lsyl anll anll)) anlr) (Lsyl anlr anll))
+				(mEqTrd (Lsyl ws_fstEq (Lsyl anr anll)) anr)))
 		(theorem F ws_rowOkAt ((F L R D N V K Y class) (i r set))
 			#"seq_of D N V -> ws_nth D K Y -> ws_rowOk F L R D K Y -> bytes_at D i r -> i = K -> ws_rowOk F L R D i r"
 			`(exp @ exp @ exp @ exp @ mpbird
@@ -174,32 +169,29 @@
 		(theorem F ws_maxEq ((A B C D class)) #"A = C -> B = D -> ws_max A B = ws_max C D"
 			'(exp @ ws_ifEqd (bitrd (Lsyl word_ltCongL anl) (Lsyl ordLtCongR anr)) anr anl))
 		(theorem F ws_nthCongL ((L L2 V X class)) #"L = L2 -> (ws_nth L V X <-> ws_nth L2 V X)"
-			(mm1-proof (tac-bind (ws-cw '(ws_nth L V X) 'L) (lambda (%v8) (fresh %v8)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (ws-cw '(ws_nth L V X) 'L))))
 		(theorem F ws_certCong ((F L R D D2 class)) #"D = D2 -> (ws_cert F L R D <-> ws_cert F L R D2)"
-			(mm1-proof (tac-bind (ws-cw '(ws_cert F L R D) 'D) (lambda (%v9) (fresh %v9)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13) (ws-cw '(ws_cert F L R D) 'D))))
 		(theorem F ws_certEx ((bound d i r set) (F L R D N V K Y J class))
 			#"seq_of D N V -> ws_cert F L R D -> ws_nth D K Y -> ws_fst Y = J -> E. d (ws_cert F L R d /\ E. i E. r (bytes_at d i r /\ ws_fst r = J))"
-			(fresh
-				`(exp @ exp @ exp @ !! opsUse s (Lsyl ws_seqSet ,(ws-proj 1 4)) @ ! put d s _ _ @ exp @ iand
-					(mpbird (Lsyl ws_certCong @ mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anr anr))
-						(Lsyl ,(ws-proj 2 4) (Lsyl anl anr))) @ Lmpd (Lsyl ,(ws-proj 3 4) (Lsyl anl anr)) @ !!
-					eximd i @ !! eximd r @ exp @ iand
-					(mpbird (Lsyl seq_edgeCong @ Lsyl (mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anr anr)) anl)
-						(Lsyl anlr anr))
-					(mEqTrd (Lsyl ws_fstEq (Lsyl anr anr)) (Lsyl ,(ws-proj 4 4) (Lsyl anl (Lsyl anr anl)))))))
+			`(exp @ exp @ exp @ !! opsUse s (Lsyl ws_seqSet ,(ws-proj 1 4)) @ ! put d s _ _ @ exp @ iand
+				(mpbird (Lsyl ws_certCong @ mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anr anr))
+					(Lsyl ,(ws-proj 2 4) (Lsyl anl anr))) @ Lmpd (Lsyl ,(ws-proj 3 4) (Lsyl anl anr)) @ !!
+				eximd i @ !! eximd r @ exp @ iand
+				(mpbird (Lsyl seq_edgeCong @ Lsyl (mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anr anr)) anl)
+					(Lsyl anlr anr))
+				(mEqTrd (Lsyl ws_fstEq (Lsyl anr anr)) (Lsyl ,(ws-proj 4 4) (Lsyl anl (Lsyl anr anl))))))
 		(theorem F pub ws_typedI ((F Ps Rs Vs Body P D N V K Y class))
 			#"ws_sig Ps -> ws_sig Rs -> ws_tys Vs -> seq_of D N V -> ws_cert F (ws_app Ps Vs) Rs D -> ws_nth D K Y -> ws_fst Y = ws_jdg (seq_cons Rs bytes_empty) Body bytes_empty Rs P -> ws_typed F Ps Rs Vs Body P"
-			(fresh
-				`(exp @ exp @ exp @ exp @ exp @ exp @ iand
-					(iand (iand ,(ws-proj 1 7) ,(ws-proj 2 7)) ,(ws-proj 3 7)) @ Lmpd ,(ws-proj 7 7) @ Lmpd
-					,(ws-proj 6 7) @ sylc ws_certEx ,(ws-proj 4 7) ,(ws-proj 5 7))))
+			`(exp @ exp @ exp @ exp @ exp @ exp @ iand
+				(iand (iand ,(ws-proj 1 7) ,(ws-proj 2 7)) ,(ws-proj 3 7)) @ Lmpd ,(ws-proj 7 7) @ Lmpd
+				,(ws-proj 6 7) @ sylc (!! ws_certEx aux1 aux2 aux3) ,(ws-proj 4 7) ,(ws-proj 5 7)))
 		(theorem F ws_typedEq ((F Ps Rs Vs Body P Ps2 Rs2 Vs2 Body2 P2 class))
 			#"Ps = Ps2 /\ Rs = Rs2 /\ Vs = Vs2 /\ Body = Body2 /\ P = P2 -> (ws_typed F Ps Rs Vs Body P <-> ws_typed F Ps2 Rs2 Vs2 Body2 P2)"
 			(mm1-proof
-				(tac-bind (ws-mcw '(ws_typed F Ps Rs Vs Body P) '(Ps Rs Vs Body P) '(Ps2 Rs2 Vs2 Body2 P2) 5)
-					(lambda (%v10) (fresh %v10)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11) (ws-mcw '(ws_typed F Ps Rs Vs Body P) '(Ps Rs Vs Body P) '(Ps2 Rs2 Vs2 Body2 P2) 5))))
 		(theorem F ws_funcOkEq ((F F2 X X2 class)) #"F = F2 /\ X = X2 -> (ws_funcOk F X <-> ws_funcOk F2 X2)"
-			(mm1-proof (tac-bind (ws-mcw '(ws_funcOk F X) '(F X) '(F2 X2) 2) (lambda (%v11) (fresh %v11)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13) (ws-mcw '(ws_funcOk F X) '(F X) '(F2 X2) 2))))
 		(theorem F pub ws_funcOkI ((F Ps Rs Vs Body P class))
 			#"ws_typed F Ps Rs Vs Body P -> ws_funcOk F (ws_func Ps Rs Vs Body P)"
 			'(Lsyl (ian ws_prNe) @ bi2i @ ws_typedEq @ ian
@@ -210,7 +202,7 @@
 		# A one-function module is valid when its function is typed
 		(theorem F pub ws_validOne ((X Pg Dt N class))
 			#"ws_isSet X -> ws_le Pg u10000 -> bytes_seq Dt N -> ws_funcOk (seq_cons X bytes_empty) X -> ws_valid (ws_module (seq_cons X bytes_empty) Pg Dt)"
-			(fresh
+			(with-dummies (aux1)
 				(let*
 					((h (lambda (k) (ws-proj k 4))) (g (lambda (k) (list 'Lsyl (ws-proj k 4) 'anl)))
 						(sq
@@ -221,9 +213,8 @@
 							(exp
 								(exp (iand (iand (iand (iand (mpbird (noteqd (La1i (Teqeq1 ws_getFuncs))) (Lsyl ws_consNe ,(h 1))) (mpbird (La1i (ws_leCong ws_getPages mEqId)) ,(h 2))) (Lsyl (ws_bytesEx ws_getData) ,(h 3))) (Lsyl ws_seqEx (mpbird (La1i (seq_ofCong ws_getFuncs)) ,(sq (h 1))))) (!! iald i (!! iald f (exp (mpbird (Lsyl ws_funcOkEq (iand (La1i ws_getFuncs) (Lmpd (Lsyl lit_zeroIndex (Lsyl anl (sylc seq_bound ,(sq (g 1)) ,at))) (Lmpd ,at (sylc ws_nthAt (sylc ws_nthCons0 ,(g 1) (La1i (! seq_emptySeq seq_univ))) ,(sq (g 1))))))) ,(g 4)))))))))))))
 		(theorem F ws_ltSelfDbl ((B class)) #"pNat B -> paLT mz B -> paLT B (Tb0 B)"
-			(fresh
-				'(!! eximd d @ exp @ iand (Lsyl anl anr) @ mEqTrd
-					(DaddSass anl (Lsyl indNatCv (Lsyl anl anr)))
-					(Taddeq2d @ mEqTrd (opsSym (Dadd11 (Lsyl indNatCv (Lsyl anl anr)))) (Lsyl anr anr)))))
+			'(!! eximd d @ exp @ iand (Lsyl anl anr) @ mEqTrd
+				(DaddSass anl (Lsyl indNatCv (Lsyl anl anr)))
+				(Taddeq2d @ mEqTrd (opsSym (Dadd11 (Lsyl indNatCv (Lsyl anl anr)))) (Lsyl anr anr))))
 		(theorem F ws_ltDbl ((A B class)) #"pNat A -> pNat B -> paLT A B -> paLT A (Tb0 B)"
 			'(exp @ exp @ Lmpd (sylc ws_ltSelfDbl anlr (word_posFromBound anll anr)) @ sylc ordTrans anll anr))))

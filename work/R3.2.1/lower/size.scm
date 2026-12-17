@@ -88,7 +88,7 @@
 							((tab (list 'Lmpd '(La1i quote_setIsSet) (list 'Lmpd '(La1i quote_setIsSet) (list 'Lmpd '(La1i quote_setIsSet) (list 'Lmpd '(Lsyl lwZ_insQNat anrr) '(Lsyl lw_tableAt anrr)))))))
 							(let*
 								((beq (list 'sylc 'Teqtr3 (list 'Lsyl 'anll tab) (list 'mEqTrd (list 'Lsyl 'x_atCong (list 'opsSym keq)) 'an3l))))
-								(fresh `(!! opsUseNat n (La1i ,(lwZ_nat 4)) (Lmpd (Lsyl (bi1i (!! xAtBit j0 b0)) (mpbid (Lsyl bCEval (Lsyl Teqcom anl)) (mpbid (Lsyl bCEval (Lsyl Tsuceq anrr)) (La1i ,mem)))) (Lcom12 (!! eex j0 (!! eex b0 (Lcom12 (exp (Lmpd (Lsyl (bi1i (relationAt ,h)) (Lsyl anlr anr)) (!! eximd j (!! eximd q (!! eximd v (!! eximd f (exp (iand ,keq (mpbid (Lsyl lwZ_insCongT ,beq) anrr))))))))))))))))))))))
+								(refine `(!! opsUseNat n (La1i ,(lwZ_nat 4)) (Lmpd (Lsyl (bi1i (!! xAtBit j0 b0)) (mpbid (Lsyl bCEval (Lsyl Teqcom anl)) (mpbid (Lsyl bCEval (Lsyl Tsuceq anrr)) (La1i ,mem)))) (Lcom12 (!! eex j0 (!! eex b0 (Lcom12 (exp (Lmpd (Lsyl (bi1i (!! relationAt aux1 aux2 ,h)) (Lsyl anlr anr)) (!! eximd j (!! eximd q (!! eximd v (!! eximd f (exp (iand ,keq (mpbid (Lsyl lwZ_insCongT ,beq) anrr))))))))))))))))))))))
 		(theorem F lwZ_posCong ((L A B C D class))
 			#"A = C -> B = D -> ((pNat A /\ paLT A (lw_len L)) /\ B = u4 \/ A = lw_len L /\ B = u2 <-> (pNat C /\ paLT C (lw_len L)) /\ D = u4 \/ C = lw_len L /\ D = u2)"
 			'(exp @ oreqd (aneqd (aneqd (Lsyl bNatCong anl) (Lsyl word_ltCongL anl)) (Lsyl Teqeq1 anr))
@@ -177,12 +177,11 @@
 		# Segment `J <= lw_len L` starts at offset 42 J
 		(theorem F lwZ_seg0 ((G L X J class))
 			#"pNat J -> (J = lw_len L \/ paLT J (lw_len L)) -> wr_off (lw_T G L X) (lw_idx J mz) = pMul J lw_42"
-			(fresh
-				`(!! interpInd x y lwZ_seg0Cong lwZ_seg0Cong lwZ_seg0Cong lwZ_seg0Cong
-					(La1i @ Teqtr (wrW_offCong (Teqtr (Taddeq1 (Tmul01 ,(lwZ_nat 5))) (Tadd0 pZeroNat)))
-						(Teqtr wr_offZero (Teqcom (Tmul01 ,(lwZ_nat 42)))))
-					(exp @ exp @ Lsyl anr @ Lmpd (Lmpd (Lsyl orr (wrCode_predLt anll anr)) anlr)
-						(Lsyl lwZ_inW (iand anll (wrCode_predLt anll anr)))))))
+			`(!! interpInd x y lwZ_seg0Cong lwZ_seg0Cong lwZ_seg0Cong lwZ_seg0Cong
+				(La1i @ Teqtr (wrW_offCong (Teqtr (Taddeq1 (Tmul01 ,(lwZ_nat 5))) (Tadd0 pZeroNat)))
+					(Teqtr wr_offZero (Teqcom (Tmul01 ,(lwZ_nat 42)))))
+				(exp @ exp @ Lsyl anr @ Lmpd (Lmpd (Lsyl orr (wrCode_predLt anll anr)) anlr)
+					(Lsyl lwZ_inW (iand anll (wrCode_predLt anll anr))))))
 		# Offsets inside the exit segment
 		(theorem F lwZ_inE ((G L X class))
 			#"((wr_off (lw_T G L X) (lw_idx (lw_len L) mz) = pAdd (pMul (lw_len L) lw_42) mz /\ wr_off (lw_T G L X) (lw_idx (lw_len L) u1) = pAdd (pMul (lw_len L) lw_42) x_lenMov) /\ wr_off (lw_T G L X) (lw_idx (lw_len L) u2) = pAdd (pMul (lw_len L) lw_42) (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 mz)))))) /\ wr_off (lw_T G L X) (lw_idx (lw_len L) (Tb1 u1)) = pAdd (pMul (lw_len L) lw_42) lw_22"
@@ -255,7 +254,7 @@
 				(exp @ !! put z @ exp @ iand (mpbird (Lsyl bEqSet1 anl) (Lsyl anl anr))
 					(mpbird (Lsyl quote_foldBaseEq anl) (Lsyl anr anr)))))
 		(theorem F lwZ_tlAt ((a b set) (bound w set)) #"iterEdge a b lw_tl <-> E. w zOp w b a"
-			(fresh '(relationAt (exp @ !! exeqd w @ bitrd (Lsyl fOpR anr) (Lsyl pairEqOut anl)))))
+			'(!! relationAt aux2 aux1 (exp @ !! exeqd w @ bitrd (Lsyl fOpR anr) (Lsyl pairEqOut anl))))
 		(theorem F lwZ_tlNE ((z w set)) #"iterEdge z w lw_tl -> ~ zEmpty z"
 			'(Lsyl (!! eex q opNonEmpty) (bi1i lwZ_tlAt)))
 		(theorem F lwZ_tlFun ((s w r v set)) #"zOp w r s -> iterEdge s v lw_tl -> v =s r"
@@ -266,14 +265,13 @@
 			'(!! mBeta x @ oreqd emptyCong (!! exeqd m @ aneq2d succEqR)))
 		(theorem F lwZ_finCases ((bound y m set))
 			#"finiteNat y -> zEmpty y \/ E. m (finiteNat m /\ zSucc m y)"
-			(fresh
-				'(Lsyl (bi1i lwZ_fcAt) @ ax_mp
-					(iani (!! ax_gen z @ Lsyl (bi2i lwZ_fcAt) orl)
-						(!! ax_gen a @ !! ax_gen b @ exp @ Lsyl (bi2i lwZ_fcAt) @ orrd @ Lsyl
-							(!! put m @ exp @ iand (mpbird (Lsyl bFin anl) (Lsyl anl anr))
-								(mpbird (Lsyl succEqL anl) (Lsyl anr anr))) @ iand
-							(Lsyl (eori finiteZero (!! eex m (imp finiteStep))) (Lsyl (bi1i lwZ_fcAt) anl))
-							anr)) finiteInduction)))
+			'(Lsyl (bi1i (!! lwZ_fcAt aux1)) @ ax_mp
+				(iani (!! ax_gen z @ Lsyl (bi2i lwZ_fcAt) orl)
+					(!! ax_gen a @ !! ax_gen b @ exp @ Lsyl (bi2i lwZ_fcAt) @ orrd @ Lsyl
+						(!! put m @ exp @ iand (mpbird (Lsyl bFin anl) (Lsyl anl anr))
+							(mpbird (Lsyl succEqL anl) (Lsyl anr anr))) @ iand
+						(Lsyl (eori finiteZero (!! eex m (imp finiteStep))) (Lsyl (bi1i lwZ_fcAt) anl))
+						anr)) finiteInduction))
 		(theorem F lwZ_restZeroEq ((L class) (bound e l set))
 			#"quote_isSet L -> zEmpty e -> lw_rest L e l -> l = L"
 			'(exp @ !! opsUse s anl @ exp @ mEqTrd
@@ -330,10 +328,9 @@
 								(Lmpd (Lsyl lwZ_finCases anr) (eord (exp (Lmpd anr (Lmpd ,na (Lmpd ,ir (Lsyl lwZ_lenConsZ ,iw))))) (Lcom12 (!! eex m (Lcom12 (exp (bitrd (Lmpd ,ir (Lmpd ,iw (sylc lwZ_lenConsS anrl anrr))) (bitrd (Lmpd anrl (Lsyl (!! get k (bi1d ,cg)) (Lsyl anlr anl))) (bicomd (bitrd (Lsyl Teqeq1 (Lsyl mSuccBridge anrr)) (sylc pPeano2 (Lsyl indNatCv anrl) ,na)))))))))))))))))
 		(theorem F lwZ_lenOf ((L A class) (bound y l set))
 			#"pNat A -> A. y (finiteNat y -> (E. l (lw_rest L y l /\ zEmpty l) <-> y = A)) -> lw_len L = A"
-			(fresh
-				'(exp @ sylc pTheid anl @ Lsyl
-					(alimi @ exp @ bitrd (Lsyl lwZ_abAt anr) @ bitrd (Lmpd anr anl)
-						(bicomd (Lsyl bSingleAt anr))) anr)))
+			'(exp @ sylc (!! pTheid aux2) anl @ Lsyl
+				(alimi @ exp @ bitrd (Lsyl (!! lwZ_abAt aux1) anr) @ bitrd (Lmpd anr anl)
+					(bicomd (Lsyl bSingleAt anr))) anr))
 		(define (lwZ_isPair a b) (list 'ax_mp b (list 'ax_mp a 'quote_pairIsSet)))
 		(define lwZ_isRef0 (lwZ_isPair (lwZ_isNat 1) (lwZ_isNat 0)))
 		(define (lwZ_isW x y) (lwZ_isPair (lwZ_isNat 0) (lwZ_isPair (lwZ_isNat 0) (lwZ_isPair x y))))
@@ -342,12 +339,12 @@
 			(list '!! 'ax_gen v
 				(list 'ax_mp h (list 'ax_mp na (list 'ax_mp isr (list 'ax_mp isw 'lwZ_lenCons))))))
 		(theorem F lwZ_lenHello () #"lw_len quote_helloBody = ms mz"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(list 'ax_mp
 					(lwZ_lenStep 'y (lwZ_isW lwZ_isRef0 (lwZ_isPair (lwZ_isNat 1) (lwZ_isNat 1)))
 						(lwZ_isNat 0) 'pZeroNat 'lwZ_lenNil) '(ax_mp (ax_mp pZeroNat pSuccNat) lwZ_lenOf))))
 		(theorem F lwZ_lenSwap () #"lw_len quote_swapBody = ms (ms mz)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				(let* ((lit5 (lwZ_isPair (lwZ_isNat 0) (lwZ_isNat 5))))
 					(let* ((tl (lwZ_isW (lwZ_isPair (lwZ_isNat 0) (lwZ_isNat 0)) lit5)))
 						(list 'ax_mp

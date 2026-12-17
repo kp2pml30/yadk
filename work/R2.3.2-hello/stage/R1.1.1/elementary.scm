@@ -2,7 +2,6 @@
 (define-library (R2.3.2-hello stage R1.1.1 elementary)
 	(import (owl toplevel)
 		(core file)
-		(core mm1)
 		(prefix (only (R1.1.1 byte) F) R1.1.1/byte:)
 		(prefix (only (R2.3.2-hello stage R1.1.1 tags) F) R2.3.2-hello/stage/R1.1.1/tags:)
 		(prefix (only (R1.1.1 arith laws) F) R1.1.1/arith/laws:))
@@ -46,8 +45,7 @@
 		(theorem F word_indexEmptyD
 			((G wff) (i u set) (ni #"G -> finiteNat i") (lt #"G -> paLT i u") (one #"G -> u = ms mz"))
 			#"G -> zEmpty i"
-			(fresh
-				'(!! opsUseZero e @ mpbird
-					(Lsyl emptyArg
-						(Lsyl (bi1i mSetEq)
-							(mEqTrd (anwl (word_indexZeroD ni lt one)) (opsSym (Lsyl mZeroBridge anr))))) anr)))))
+			'(!! opsUseZero e @ mpbird
+				(Lsyl emptyArg
+					(Lsyl (bi1i mSetEq)
+						(mEqTrd (anwl (word_indexZeroD ni lt one)) (opsSym (Lsyl mZeroBridge anr))))) anr))))

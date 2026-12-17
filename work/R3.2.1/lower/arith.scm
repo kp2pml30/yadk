@@ -76,7 +76,7 @@
 					((red
 							'(word_canonReduce (anwl nm) (anwl na) (anwl nb) (anwl nk) (Lsyl indNatCv anrl)
 								(anwl e) anrr)))
-					(fresh
+					(refine
 						`(!! opsUse d le
 							(mEqTrd (opsSym (Dadd02 (anwl nk)))
 								(mEqTrd (Lsyl Taddeq2 (opsSym (Lmpd (Lsyl word_splitNat (Lsyl indNatCv anrl)) (eord (La1i Lid) (!! opsElim c (exp (lwA_quoGap (anwll na) (anwll nm) (anwll nb) (Lsyl indNatCv anrl) (anwll la) (mEqTrd (anwl ,red) (Lsyl Taddeq1 (Lsyl Tmuleq1 anrr)))))))))) anrr)))))))
@@ -118,13 +118,12 @@
 			((G wff) (A B C class) (na #"G -> pNat A") (nb #"G -> pNat B") (nc #"G -> pNat C")
 				(lt #"G -> paLT (pAdd A B) (pAdd A C)"))
 			#"G -> paLT B C"
-			(fresh
-				'(Lmpd (sylc word_compare nb nc) @ eord
-					(exp @ !! opsUse d anr @ word_noUp (anwll (sylc pAddNat na nb)) (Lsyl indNatCv anrl)
-						(anwll lt) @ mEqTrd (Daddass (anwll na) (anwll nc) (Lsyl indNatCv anrl))
-						(Lsyl Taddeq2 anrr)) idd)))
+			'(Lmpd (sylc word_compare nb nc) @ eord
+				(exp @ !! opsUse d anr @ word_noUp (anwll (sylc pAddNat na nb)) (Lsyl indNatCv anrl)
+					(anwll lt) @ mEqTrd (Daddass (anwll na) (anwll nc) (Lsyl indNatCv anrl))
+					(Lsyl Taddeq2 anrr)) idd))
 		(theorem F lwA_lenNat ((L class)) #"pNat (lw_len L)"
-			(fresh 'pTheNat))
+			(with-dummies (aux1 aux2) 'pTheNat))
 		(theorem F lwA_lt35 () #"paLT (Tb1 u1) lw_five"
 			'(gLt tu1 (Teqtr (Taddeq1 lw_s3) wrW_a41)))
 		# `5 J + Q < 5 K + R` with `R < 5` forces `J <= K`
@@ -134,7 +133,7 @@
 			#"G -> paLT J (ms K)"
 			(mm1-proof
 				(let* ((nA '(sylc pAddNat (sylc pMulNat nj (La1i lw_fiveNat)) nq)))
-					(fresh
+					(refine
 						`(Lmpd (sylc word_compare nj (Lsyl pSuccNat nk))
 							(eord
 								(exp (!! opsUse d anr (sylc absurd (Lsyl ordIrrefl (anwll ,nA)) (lwA_syl3 wrW_ltLe (anwll ,nA) (lwA_syl3 ordTrans (anwll ,nA) (anwll lt) (mpbird (Lsyl ordLtCongR (DmulS1 (anwll nk) (La1i lw_fiveNat))) (lwA_syl3 wrW_ltAddL (anwll nr) (sylc pMulNat (anwll nk) (La1i lw_fiveNat)) (anwll lr)))) (word_leI (sylc pAddNat (sylc pMulNat (Lsyl indNatCv anrl) (La1i lw_fiveNat)) (anwll nq)) (lwA_mulGap (Lsyl pSuccNat (anwll nk)) (Lsyl indNatCv anrl) (anwll nq) anrr))))))
@@ -160,7 +159,7 @@
 			#"lw_seg L J Q -> pNat (lw_idx J Q) /\ paLT (lw_idx J Q) (lw_N L)"
 			(mm1-proof
 				(let* ((nA '(sylc pAddNat (sylc pMulNat anll (La1i lw_fiveNat)) anrl)))
-					(fresh
+					(refine
 						`(eori
 							(!! opsUse d anlr
 								(iand (anwl (sylc lw_idxNat anll anrl)) (lwA_syl3 wrW_ltLe (anwl ,nA) (anwl (mpbird (Lsyl ordLtCongR (DmulS1 anll (La1i lw_fiveNat))) (lwA_syl3 wrW_ltAddL anrl (sylc pMulNat anll (La1i lw_fiveNat)) anrr))) (word_leI (sylc pAddNat (sylc pMulNat (Lsyl indNatCv anrl) (La1i lw_fiveNat)) (La1i (gd1 tu1))) (lwA_mulGap (Lsyl pSuccNat (anwl anll)) (Lsyl indNatCv anrl) (La1i (gd1 tu1)) anrr)))))
