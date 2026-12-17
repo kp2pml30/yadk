@@ -22,4 +22,6 @@
 (theorem F m23 ((a wff) (h #"a")) #"a" '(!! h x))
 (theorem F m24 ((a b wff) (h #"a -> b") (k #"a")) #"b" '(!! ax_mp h k x))
 (theorem F m25 ((bound x nat) (a (wff x)) (h #"a")) #"al x a" '(ax_gen x h))
+(tactic F m28 (λ (goal ctx args cert) (values 'h #f)))
+(theorem F m28 ((a b wff) (h #"a")) #"b" (proof (ax_mp (! ax_1 ?3 ?5) h)))
 (define main (proof-main F))

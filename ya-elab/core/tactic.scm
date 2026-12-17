@@ -234,9 +234,10 @@
 		(define (renumbered metas)
 			(map (λ (x) (cons (car x) (string->symbol (string-append "?_" (number->string (cdr x) 10))))) (ff->list metas)))
 
-		# the metavariables that expressions es show by their index, ?N, for meta-notes
-		(define (shown-metas es)
-			(define (index x) (and (meta-symbol? x) (let ((s (symbol->string x))) (string->number (substring s 1 (string-length s)) 10))))
+		# the metavariables that expressions es show by their index, ?N, for meta-notes. A name of the source
+		# is none
+		(define (shown-metas s es)
+			(define (index x) (and (meta-symbol? x) (not (get (state-get s 'named) x #f)) (let ((s (symbol->string x))) (string->number (substring s 1 (string-length s)) 10))))
 			(define (walk e ff)
 				(cond
 					((pair? e) (fold (λ (ff x) (walk x ff)) ff (cdr e)))
@@ -553,7 +554,7 @@
 									((occurs) "a metavariable would contain itself")
 									(else (msg "out of fuel after " (steps s) " unification steps")))))
 						(fail-at s kind message path
-							'expected (math s shown-e) 'actual (math s shown-a) 'metas (meta-notes s (shown-metas (list shown-e shown-a)))
+							'expected (math s shown-e) 'actual (math s shown-a) 'metas (meta-notes s (shown-metas s (list shown-e shown-a)))
 							'clash clash 'expected-term ee 'actual-term ea)))))
 
 		# a goal inside the goal refine works on, in its scope
@@ -899,7 +900,7 @@
 												(or (state-get s 'extract-memo) empty)))
 										(s (state-put (with-st s st) 'extract-memo memo)))
 									(if (has-meta? e)
-										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path 'metas (meta-notes s (shown-metas (list e)))))
+										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path 'metas (meta-notes s (shown-metas s (list e)))))
 										(values e s))))
 							(define (walk node s within)
 								(case (car node)

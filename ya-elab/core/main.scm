@@ -31,10 +31,13 @@
 					((memq (car cs) '(#\space #\tab)) (loop (cdr cs) '() (flush)))
 					(else (loop (cdr cs) (cons (car cs) cur) out)))))
 
-		(define declaration-heads '("(sort" "(term" "(def" "(axiom" "(theorem" "(prefix" "(infixl" "(infixr" "(coercion" "(notation" "(tactic"))
+		(define declaration-heads '("(sort" "(term" "(def" "(axiom" "(theorem" "(prefix" "(infixl" "(infixr" "(coercion"))
+		# forms that take the name of another declaration, or one that another can have
+		(define naming-heads '("(notation" "(tactic"))
+		(define (naming-key name) (string->symbol (string-append "(" name)))
 
-		# line of the first declaration form (KIND F [VIS] NAME ...) per name, from the source text, and
-		# under generate that of the only generate form
+		# line of the first declaration form (KIND F [VIS] NAME ...) per name, from the source text, that of
+		# the first of naming-heads under its naming-key, and under generate that of the only generate form
 		(define (form-lines text)
 			(let loop ((ls (split-lines text)) (i 1) (out empty))
 				(if (null? ls)
@@ -44,9 +47,9 @@
 							(cond
 								((null? ws) out)
 								((equal? (car ws) "(generate") (put out 'generate (if (get out 'generate #f) 0 i)))
-								((and (>= (length ws) 3) (member (car ws) declaration-heads))
+								((and (>= (length ws) 3) (or (member (car ws) declaration-heads) (member (car ws) naming-heads)))
 									(let* ((rest (cddr ws)) (name (if (and (member (car rest) '("pub" "local" "abstract")) (pair? (cdr rest))) (cadr rest) (car rest)))
-											(key (string->symbol name)))
+											(key (if (member (car ws) naming-heads) (naming-key name) (string->symbol name))))
 										(if (get out key #f) out (put out key i))))
 								(else out)))))))
 
@@ -192,6 +195,7 @@
 		# of a macro or generator, else of the only generate form, or #false
 		(define (decl-line text lines name)
 			(or (get lines name #f)
+				(get lines (naming-key (symbol->string name)) #f)
 				(let ((word (symbol->string name)))
 					(let loop ((ls (split-lines text)) (i 1))
 						(cond ((null? ls) #f) ((member word (words (car ls))) i) (else (loop (cdr ls) (+ i 1))))))

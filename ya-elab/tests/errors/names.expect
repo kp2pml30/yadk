@@ -20,4 +20,5 @@ names.scm:21: error[unify] in m22 at root: the statements do not unify; h is a h
 names.scm:22: error[syntax] in m23 at 1: ! or !! before hypothesis h
 names.scm:23: error[arity] in m24 at 4: too many bound arguments: ax_mp has none, and x, after them, is no proof
 names.scm:24: error[unknown] in m25 at 1: unknown theorem or hypothesis x, which is a variable: arguments that are terms are those of (! THEOREM ARG ...), or (!! THEOREM ARG ...) for the bound ones
-names.scm: 1 theorems elaborated and replay-checked, 19 errors; proves the first 14 of 14 declarations of tests/steps/logic.mm0; 33 unification steps
+names.scm:26: error[unify] in m28 at 1: the statements do not unify; expected ?0 -> b, got ?3 -> ?5 -> ?3 (?0: argument a of ax_mp)
+names.scm: 1 theorems elaborated and replay-checked, 20 errors; proves the first 14 of 14 declarations of tests/steps/logic.mm0; 37 unification steps
