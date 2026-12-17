@@ -1,0 +1,16 @@
+import "r34.mm0";
+import "codes.mm0";
+--| An invocation of `fg2_mod`: the caller passes 1 to a helper that stores an octet, loads it back, then loads at address
+--| 65536, outside of the single page. The budget is 9, the result table has 32 cells
+def tw_data: class = $ r34_data fg2_mod ws_xArgs fgxm_nine (Tb1 u2) $;
+--| The emitted ELF
+def tw_image: class = $ p4c_image (r34_blocks fg2_mod) tw_data $;
+--| The invocation satisfies every premise of `r34_refines`
+theorem tw_premises: $ (ws_valid fg2_mod /\ fg_room fg2_mod fgxm_nine (r34_depth fg2_mod)) /\
+  (fg_stk (ws_params (fe_fn fg2_mod mz)) ws_xArgs /\
+    (paLT (Tb1 u2) u20 /\ paLT (x_addr (p4_extent (p4c_total (r34_blocks fg2_mod)) tw_data)) u80000000)) $;
+--| The backend accepts it, and its image is an ELF with a start state
+theorem tw_accept: $ p4c_compile (r34_blocks fg2_mod) tw_data = bk_okv tw_image /\ (a64_elf tw_image /\ a64_start tw_image x_entry) $;
+--| Every exiting run of the emitted ELF emits no event and exits 1: the access out of bounds is the outcome of WASM
+theorem tw_traps (p r tr bit: set): $ a64_start tw_image p -> x_state tw_image p r -> p4c_run tw_image p r tr bit ->
+  zEmpty tr /\ bit = u1 $;
