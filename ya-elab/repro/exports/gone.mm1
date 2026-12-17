@@ -1,0 +1,2 @@
+import "base/lib.mm1";
+theorem th: $ t $ = (gone 'ax);

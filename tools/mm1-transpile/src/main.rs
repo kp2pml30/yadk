@@ -7,7 +7,9 @@
 //! `--frozen-proof` its MMU proof as it is (a list is the first word of each line; `*` lists every
 //! theorem). Every construct used is counted in the report; one this does not map is an error.
 //! The first word of LIB and of an --extern's PREFIX is a tag; a --committed tree's PREFIX is the
-//! path of DIR, as under work/: (R0.2b library logic) for DIR work/R0.2b. A copy a --canon table
+//! path of DIR, as under work/: (R0.2b library logic) for DIR work/R0.2b. Its libraries are edited
+//! by hand, and one may no longer export a Lisp global of its .mm1: using that is an error, seen
+//! here when the .scm is next to the .mm1, else when the output is loaded. A copy a --canon table
 //! maps is not transpiled: an import of it is one of its original, which must have the same text
 //! but import paths, importing the same files up to copies; a copy with 2 originals, or an
 //! original that is a copy, is an error. --in-place
@@ -897,6 +899,25 @@ impl Out<'_> {
         format!("({})", self.args.lib_words(p).join(" "))
     }
 
+    /// an error when name, which path uses, is a Lisp global of a --committed file def whose library,
+    /// next to it, does not export it
+    fn check_exported(&self, path: &Path, def: &Path, name: &str) -> Res<()> {
+        if !matches!(self.args.place(def), Some(Place::Extern(i)) if !self.args.externs[i].2) {
+            return Ok(());
+        }
+        let scm = self.args.original(def).unwrap_or_else(|| def.to_path_buf()).with_extension("scm");
+        if !scm.exists() {
+            return Ok(());
+        }
+        let text = fs::read_to_string(&scm).map_err(|e| format!("{}: {e}", scm.display()))?;
+        let code = text.lines().filter(|l| !l.trim_start().starts_with('#')).collect::<Vec<_>>().join("\n");
+        let exports = code.split_once("(export").and_then(|(_, rest)| rest.split_once(')')).map_or("", |(names, _)| names);
+        if exports.split_whitespace().any(|x| x == name) {
+            return Ok(());
+        }
+        Err(format!("{}: {name} of {} is not exported by its committed library {}", self.rel(path), self.args.source_name(def), scm.display()))
+    }
+
     /// the prefix an imported file's unit is bound under: R0.2b/library/logic:
     fn prefix(&self, p: &Path) -> String {
         format!("{}:", self.args.path_words(p).join("/"))
@@ -1156,16 +1177,21 @@ impl Out<'_> {
         }
         // Lisp globals from other transpiled files, by the file defining them
         let mut by_file: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        let mut import = |def: &Path, name: String| -> Res<()> {
+            self.check_exported(path, def, &name)?;
+            by_file.entry(self.lib_name(def)).or_default().push(name);
+            Ok(())
+        };
         for g in &tr.used {
             let def = self.globals.resolve(path, g).expect("a used global resolves");
             if def != path {
-                by_file.entry(self.lib_name(&def)).or_default().push(ident(g));
+                import(&def, ident(g))?;
             }
         }
         // the effectful forms of functions given effectful functions; a ported one's is (core mm1)'s
         for g in &tr.used_m {
             if let Some(def) = self.globals.resolve(path, g).filter(|d| d != path) {
-                by_file.entry(self.lib_name(&def)).or_default().push(format!("{}%m", ident(g)));
+                import(&def, format!("{}%m", ident(g)))?;
             }
         }
         // later imports win: (core file)'s sort and (core mm1)'s foldl and exact over Owl's
