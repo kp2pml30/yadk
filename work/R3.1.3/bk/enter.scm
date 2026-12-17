@@ -384,17 +384,37 @@
 			'(exp @ exp @ !! interpIndD x y bkS_fgPCong bkS_fgPCong bkS_fgPCong bkS_fgPCong
 				(La1i bkS_fgP0) p4cS_fgPS))
 		# At a node with an argument of table type the environment fits the frame
+		(theorem F p4cS_fenOps ((L D class) (j M T set) (bound m t set))
+			#"p4c_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> E. m (word_below M m /\ bk_isOp (bk_node L j m mz)) \/ E. t (word_below T t /\ bk_isOp (bk_node L j M t)) -> ~ paLT bk_fs (bk_en L j M T)"
+			(let*
+				((g (lambda (k) (sUp 1 (sH 5 k)))) (nat (lambda (k) `(Lsyl indNatCv (Lsyl anl ,(g k)))))
+					(gP
+						(lambda (d)
+							`(Lmpd ,d
+								(Lmpd (bkS_Tsyl3 ordTrans ,(nat 4) (Lsyl anr ,(g 4)) (Lsyl ordLtSuccSelf (La1i pTheNat)))
+									,(sApp 'p4cS_fenG (g 1) (g 2) (g 3) (nat 4))))))
+					(S
+						`(exp
+							,(gP
+								`(orld
+									(Lmpd anr
+										(Lmpd (bkS_Tsyl3 ordTrans ,(nat 3) (Lsyl anr ,(g 3)) (Lsyl ordLtSuccSelf (La1i (ax_mp pTheNat pSuccNat))))
+											,(sApp 'p4cS_fenS (g 1) (g 2) (nat 3)))))))))
+				(with-dummies (aux1 aux2 aux3) (sExps 5 `(Lmpd ,(sH 5 5) (eord ,S (exp ,(gP '(orrd anr)))))))))
 		(theorem F p4cS_fenTab ((L D class) (j M T x e set))
 			#"p4c_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> p4c_arg L j M T x (ir_tTable ir_w64 e) -> ~ paLT bk_fs (bk_en L j M T)"
-			(mm1-proof
-				(let*
-					((h (lambda (k) (list 'Lsyl (sH 5 k) 'anl))) (g (lambda (k) (list 'Lsyl (sH 5 k) 'anll))))
-					(let* ((nM (lambda (k) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (g k))))))
-						(let*
-							((gP (lambda (k d) (list 'Lmpd d (list 'Lmpd (list 'bkS_Tsyl3 'ordTrans (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (g 4))) (list 'Lsyl 'anr (g 4)) (list 'Lsyl 'ordLtSuccSelf '(La1i pTheNat))) (sApp 'p4cS_fenG (g 1) (g 2) (g 3) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (g 4)))))))))
-							(let*
-								((S (sElim '(m) (gP 4 (list 'orld (list 'Lmpd (list 'Lsyl '(!! iex m) '(Lsyl anl anr)) (list 'Lmpd (list 'bkS_Tsyl3 'ordTrans (nM 3) (list 'Lsyl 'anr (g 3)) (list 'Lsyl 'ordLtSuccSelf '(La1i (ax_mp pTheNat pSuccNat)))) (sApp 'p4cS_fenS (g 1) (g 2) (nM 3)))))))) (G (sElim '(t) (gP 4 (list 'orrd (list 'Lsyl '(!! iex t) '(Lsyl anl anr)))))) (P (sElim '(i) (list 'Lmpd (list 'Lmpd '(Lsyl anll anr) (list 'Lsyl 'eal (list 'Lsyl 'anrr (list 'Lsyl 'anl (sApp 'p4cL_srcBlk (g 1) (g 2)))))) (sElim '(t9) (sApp 'bkS_fvtTab '(Lsyl anr anr) (list 'opsSym (sApp 'bkS_nthFun '(Lsyl anr (Lsyl anr anl)) '(Lsyl anl anr)))))))))
-								(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) (sExps 5 (list 'Lmpd (list 'Lsyl 'p4cS_argTy (sH 5 5)) (sElim '(n) (list 'Lmpd '(Lsyl anrr anr) (list 'eord (list 'eord S G) P))))))))))))
+			(let*
+				((g (lambda (k) (sUp 2 (sH 5 k))))
+					(ops
+						(lambda (or i)
+							(apply sApp `(p4cS_fenOps ,@(map (lambda (k) (sUp 2 (sH 5 k))) '(1 2 3 4)) (Lsyl ,or (Lsyl (!! eximi ,i anl) anr))))))
+					(P
+						(sElim '(i)
+							`(Lmpd (Lmpd (Lsyl anll anr) (Lsyl eal (Lsyl anrr (Lsyl anl ,(sApp 'p4cL_srcBlk (g 1) (g 2))))))
+								,(sElim '(t9) (sApp 'bkS_fvtTab '(Lsyl anr anr) `(opsSym ,(sApp 'bkS_nthFun '(Lsyl anr (Lsyl anr anl)) '(Lsyl anl anr)))))))))
+				(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
+					(sExps 5
+						`(Lmpd (Lsyl p4cS_argTy ,(sH 5 5)) ,(sElim '(n) `(Lmpd (Lsyl anrr anr) (eord (eord (exp ,(ops 'orl 'm)) (exp ,(ops 'orr 't))) ,P))))))))
 		# The arguments of a table `set` node
 		(theorem F p4cS_fsetA ((L D class) (J M T x y z e k set))
 			#"p4c_src L D -> word_below (bk_nb L) J -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T -> bk_node L J M T = ir_eff (ir_eSet e) (ir_l3 x y z) k -> p4c_arg L J M T x (ir_tTable ir_w64 e) /\ (p4c_arg L J M T y (ir_tWord ir_w64) /\ p4c_arg L J M T z e)"
@@ -449,20 +469,37 @@
 							`(!! iald j8 (!! iald y8 (Lsyl table_memoryFrame ,(h 9))))))))))
 		(theorem F p4cS_fvalIr ((L D class) (y0 v set)) #"p4c_val L D y0 v -> ir_val word_V (bk_prog L) y0 v"
 			(with-dummies (aux1 aux2 aux3 aux4 aux5) '(Lsyl (! bkS_fvalIr L (p4_old D) y0 v) anl)))
+		(theorem F p4cS_fframeNext ((L D J class) (M T g m set))
+			#"word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T -> ~ bk_isOp (bk_node L J M T) -> p4c_frame L D J M T g m -> p4c_frame L D J (bk_fwM M T) (bk_fwT T) g m"
+			(let*
+				((h (lambda (k) (sUp 1 (sH 4 k)))) (up2 (lambda (p) (sUp 2 p))) (nM `(Lsyl indNatCv (Lsyl anl ,(h 1)))) (nT `(Lsyl indNatCv (Lsyl anl ,(h 2))))
+					(no0 `(mpbid (noteqd (Lsyl bkS_nisOpCong (Lsyl bkS_nCongT anr))) ,(h 3)))
+					(keep
+						(lambda (en ite ty)
+							(sApp 'p4cS_frameKeep en
+								`(!! iald N7
+									(!! iald Y7
+										(exp
+											(exp
+												(mpbird
+													(bitrd (Lsyl p4cS_ftyCongM (Lsyl ,ite (Lsyl anr anll))) (Lsyl p4cS_ftyCongT (Lsyl ,ite (Lsyl anr anll))))
+													,ty)))))
+								(h 4)))))
+				(sExps 4
+					`(casesd
+						(exp
+							,(keep
+								`(mEqTrd (bkS_nenCongM (Lsyl wr_iteT anr))
+									(mEqTrd (bkS_nenCongT (Lsyl wr_iteT anr)) (mEqTrd ,(sApp 'bkS_enKeepS nM no0) (bkS_nenCongT (Lsyl Teqcom anr)))))
+								'wr_iteT (sApp 'p4cS_tyKeepS (up2 nM) (up2 no0) '(Lsyl anr anl) '(mpbid (Lsyl p4cS_ftyCongT (Lsyl anr anll)) anr))))
+						(exp
+							,(keep
+								`(mEqTrd (bkS_nenCongM (Lsyl wr_iteF anr)) (mEqTrd (bkS_nenCongT (Lsyl wr_iteF anr)) ,(sApp 'bkS_enKeepT nM nT (h 3))))
+								'wr_iteF (sApp 'p4cS_tyKeepT (up2 nM) (up2 nT) (up2 (h 3)) '(Lsyl anr anl) 'anr)))))))
 		(theorem F p4cS_fframeEff ((L D J class) (M T g m m2 set) (C X class))
 			#"p4c_src L D -> word_below (ms (bk_n L J)) M -> word_below (bk_gl L J M) T -> ~ bk_isOp (bk_node L J M T) -> p4c_frame L D J M T g m -> a64_wr m (p4c_ca L C) X m2 -> pNat C -> ~ paLT C (bk_en L J M T) -> p4c_frame L D J (bk_fwM M T) (bk_fwT T) g m2"
-			(mm1-proof
-				(let* ((h (lambda (k) (sUp 1 (sH 8 k)))))
-					(let*
-						((nM (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (h 2))))
-							(nT (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (h 3))))
-							(F2 (sApp 'p4cS_frameWr (h 1) (h 6) (h 7) (h 8) (h 5))))
-						(let*
-							((no0 (list 'mpbid (list 'noteqd (list 'Lsyl 'bkS_nisOpCong '(Lsyl bkS_nCongT anr))) (h 4)))
-								(up2 (lambda (p) (sUp 2 p))))
-							(let*
-								((Z (sApp 'p4cS_frameKeep (list 'mEqTrd (list 'bkS_nenCongM '(Lsyl wr_iteT anr)) (list 'mEqTrd (list 'bkS_nenCongT '(Lsyl wr_iteT anr)) (list 'mEqTrd (sApp 'bkS_enKeepS nM no0) (list 'bkS_nenCongT '(Lsyl Teqcom anr))))) (list '!! 'iald 'N7 (list '!! 'iald 'Y7 (list 'exp (list 'exp (list 'mpbird (list 'bitrd (list 'Lsyl 'p4cS_ftyCongM '(Lsyl wr_iteT (Lsyl anr anll))) (list 'Lsyl 'p4cS_ftyCongT '(Lsyl wr_iteT (Lsyl anr anll)))) (sApp 'p4cS_tyKeepS (up2 nM) (up2 no0) '(Lsyl anr anl) (list 'mpbid '(Lsyl p4cS_ftyCongT (Lsyl anr anll)) 'anr))))))) F2)) (NZ (sApp 'p4cS_frameKeep (list 'mEqTrd (list 'bkS_nenCongM '(Lsyl wr_iteF anr)) (list 'mEqTrd (list 'bkS_nenCongT '(Lsyl wr_iteF anr)) (sApp 'bkS_enKeepT nM nT (h 4)))) (list '!! 'iald 'N7 (list '!! 'iald 'Y7 (list 'exp (list 'exp (list 'mpbird (list 'bitrd (list 'Lsyl 'p4cS_ftyCongM '(Lsyl wr_iteF (Lsyl anr anll))) (list 'Lsyl 'p4cS_ftyCongT '(Lsyl wr_iteF (Lsyl anr anll)))) (sApp 'p4cS_tyKeepT (up2 nM) (up2 nT) (up2 (h 4)) '(Lsyl anr anl) 'anr)))))) F2)))
-								(refine (sExps 8 (list 'casesd (list 'exp Z) (list 'exp NZ))))))))))
+			(let ((h (lambda (k) (sH 8 k))))
+				(sExps 8 (sApp 'p4cS_fframeNext (h 2) (h 3) (h 4) (sApp 'p4cS_frameWr (h 1) (h 6) (h 7) (h 8) (h 5))))))
 		# `p4c_advSet` with the table, the stored value and the updated world given
 		(theorem F p4cS_fsetB
 			((bound u set) (L D class) (c0 J M T g w s m e x y z k vt vi vz m2 d set) (bound r s2 set))
