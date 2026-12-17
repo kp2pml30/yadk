@@ -312,8 +312,9 @@
 		# What a byte operation's support says, and the operations that are not byte operations
 		(def F local p4cS_fnew ((f set) (dummy h set)) wff
 			#"E. h f = ir_fMem h \/ ((f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fTrunc8) \/ f = ir_fZext8 \/ f = ir_fLoad8)")
+		(def F local p4cS_fhas ((L D J M T X class) (dummy r set)) wff #"E. r p4c_direct L D J M T X r")
 		(def F local p4cS_fnewC ((L D J M T class) (f a set) (dummy h r x y set)) wff
-			#"E. h ((f = ir_fMem h /\ a = cz) /\ E. r (word_below (p4_nh D) r /\ p4_handle D r = h)) \/ ((f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fTrunc8) /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w64))) \/ (f = ir_fZext8 /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w8))) \/ (f = ir_fLoad8 /\ E. x E. y (a = ir_l2 x y /\ (E. r p4c_direct L D J M T x r /\ p4c_arg L J M T y (ir_tWord ir_w64))))")
+			#"E. h ((f = ir_fMem h /\ a = cz) /\ E. r (word_below (p4_nh D) r /\ p4_handle D r = h)) \/ ((f = ir_fShr32 \/ f = ir_fShl32 \/ f = ir_fTrunc8) /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w64))) \/ (f = ir_fZext8 /\ E. x (a = ir_l1 x /\ p4c_arg L J M T x (ir_tWord ir_w8))) \/ (f = ir_fLoad8 /\ E. x E. y (a = ir_l2 x y /\ (p4cS_fhas L D J M T x /\ p4c_arg L J M T y (ir_tWord ir_w64))))")
 		(theorem F p4cS_fnewT ((L D J M T class) (f a f1 a1 set)) #"f1 = f -> a1 = a -> p4cS_fnewC L D J M T f1 a1 -> p4cS_fnewC L D J M T f a"
 			(with-dummies (aux1 aux2 aux3 aux4)
 				(let ((F% '(Lsyl Teqeq1 anl)) (A '(Lsyl Teqeq1 anr)))
@@ -504,12 +505,12 @@
 									(syl5 anl (eord (eord ,(no 'ir_fShr32) ,(no 'ir_fShl32)) ,(no 'ir_fTrunc8)))) (syl5 anl ,(no 'ir_fZext8)))
 							(syl5 anl ,(no 'ir_fLoad8))))))))
 		# The result type of a byte operation
-		(theorem F p4cS_fresN ((X Y class) (f a k set) (bound h set))
-			#"X = ir_op f a k -> ((f = ir_fLoad8 \/ f = ir_fTrunc8) /\ Y = ir_tWord ir_w8) \/ (((f = ir_fZext8 \/ f = ir_fShr32 \/ f = ir_fShl32) /\ Y = ir_tWord ir_w64) \/ E. h (f = ir_fMem h /\ Y = ir_tMem ir_w64)) -> p4c_resTy X Y"
+		(theorem F p4cS_fextN ((X Y class) (f a k set) (bound h set))
+			#"X = ir_op f a k -> ((f = ir_fLoad8 \/ f = ir_fTrunc8) /\ Y = ir_tWord ir_w8) \/ (((f = ir_fZext8 \/ f = ir_fShr32 \/ f = ir_fShl32) /\ Y = ir_tWord ir_w64) \/ E. h (f = ir_fMem h /\ Y = ir_tMem ir_w64)) -> p4c_extraTy X Y"
 			(let*
 				((e (lambda (p) `(opsSym (Lsyl (bi2i mSetEq) ,p)))) (F% '(Lsyl Teqeq1 Lid)))
 				`(exp
-					(orrd
+					(Lsyl Lid
 						(!! put f1
 							(exp
 								(!! put a1
@@ -523,6 +524,30 @@
 													(mpbid
 														(Lsyl (oreqd (aneq1d (oreqd ,F% ,F%)) (oreqd (aneq1d (oreqd (oreqd ,F% ,F%) ,F%)) (!! exeqd h (aneq1d ,F%)))) ,(e '(Lsyl anl (Lsyl anr anr))))
 														(Lsyl anr (Lsyl anr (Lsyl anr anr)))))))))))))))
+		(theorem F p4cS_fresN ((X Y class) (f a k set) (bound h set))
+			#"X = ir_op f a k -> ((f = ir_fLoad8 \/ f = ir_fTrunc8) /\ Y = ir_tWord ir_w8) \/ (((f = ir_fZext8 \/ f = ir_fShr32 \/ f = ir_fShl32) /\ Y = ir_tWord ir_w64) \/ E. h (f = ir_fMem h /\ Y = ir_tMem ir_w64)) -> p4c_resTy X Y"
+			'(syl6 orr p4cS_fextN))
+		# The heap argument of a byte access has heap type
+		(theorem F p4cS_defAtO ((L J M T X A B class)) #"A = B -> (p4c_defAt L J M T X A <-> p4c_defAt L J M T X B)"
+			(let ((E '(aneq2d (aneq2d (Lsyl Teqeq1 Lid)))))
+				`(!! exeqd n (aneq2d (aneq2d (oreqd (!! exeqd i ,E) (!! exeqd i ,E)))))))
+		(theorem F p4cS_dirArg ((L D J M T X class) (r set)) #"p4c_direct L D J M T X r -> p4c_arg L J M T X (ir_tMem ir_w64)"
+			(let ((id '(La1i mEqId)))
+				`(Lmpd anr
+					,(sElim '(h k1)
+						`(Lmpd (La1i (ir_pairIsSet ir_n9IsSet ir_setIsSet))
+							,(sElim '(f0)
+								`(Lmpd (La1i ir_czIsSet)
+									,(sElim '(a0)
+										`(Lmpd (La1i (ir_pairIsSet ir_czIsSet (ir_pairIsSet ir_setIsSet (ir_pairIsSet ir_setIsSet ir_setIsSet))))
+											,(sElim '(o)
+												`(orrd
+													(Lsyl (!! iex o)
+														(iand
+															(mpbid
+																(Lsyl p4cS_defAtO (opsSym (mEqTrd anr (sylc ir_pairEq ,id (sylc ir_pairEq ,(sUp 2 'anr) (sylc ir_pairEq ,(sUp 1 'anr) ,id))))))
+																,(sUp 3 'anrr))
+															(sylc (!! p4cS_fextN h) anr (orrd (orrd (Lsyl (!! iex h) (iand ,(sUp 2 'anr) ,id))))))))))))))))))
 		(theorem F p4cS_encMem ((L D W X class) (hW #"ir_isSet W")) #"p4c_enc L D (ir_tMem W) X = p4c_ha L D (p4c_hix D X)"
 			(let ((other (lambda (k t) (tags-ne 2 'hW k t))))
 				`(Teqtr (ax_mp (!! nexi s ,(other 1 'ir_setIsSet)) wr_iteF) @ Teqtr
