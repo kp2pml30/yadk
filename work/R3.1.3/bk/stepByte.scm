@@ -264,4 +264,135 @@
 				(with-dummies (aux1 aux2 aux3 aux4)
 					(sExps 2
 						(env-slot 'p4cK_ld e (ins 14) `(La1i (iani ,(bkM-nat 2) ,(bkM-lt 2 8))) `(Lsyl anl ,xa) `(Lsyl anr ,xa)
-							`(!! iald r2 (!! iald y1 (exp (exp ,(next 14 up2 (gst 15 (up2 low) '(mEqTrd (Lsyl anl anr) (sylc p4cB_byBase (anwll anl) anlr)))))))))))))))
+							`(!! iald r2 (!! iald y1 (exp (exp ,(next 14 up2 (gst 15 (up2 low) '(mEqTrd (Lsyl anl anr) (sylc p4cB_byBase (anwll anl) anlr)))))))))))))
+		# The access
+		(theorem F p4cB_wr8C ((M V W A B class)) #"A = B -> (p4_wr8 M A V W <-> p4_wr8 M B V W)"
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) (bkLc-cong bkLc-tab 'p4_wr8 1))))
+		(theorem F p4cB_wr8V ((M A W V X class)) #"V = X -> (p4_wr8 M A V W <-> p4_wr8 M A X W)"
+			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong bkLc-tab 'p4_wr8 2))))
+		(theorem F p4cB_byIdx ((L D class) (c0 tr p r m t k j M T q f a k1 x y i g w s vm va set))
+			#"p4cB_by L D c0 tr p r m t k j M T q f a k1 x y i g w s vm va -> paLT va (p4_hlen D i) -> x_reg r x_rdx = p4c_ha L D i /\ x_reg r x_rcx = va -> p4_idx r = pAdd (p4c_ha L D i) va"
+			(let*
+				((b (λ (p) `(Lsyl ,p (Lsyl anl anl)))) (ok (b (env 1))) (wb (b `(Lsyl anl ,direct))) (na '(La1i p4cH_haNat)) (nv (b '(Lsyl anl p4cB_byVal)))
+					(nl (b '(Lsyl anl (Lsyl anl p4cB_byLen)))) (ns `(sylc pAddNat ,na ,nv)))
+				(with-dummies (aux1 aux2) (sExps 3
+					`(mEqTrd (Lsyl bkM_wrapCong (mEqTrd (Lsyl Taddeq1 (Lsyl anl anr)) (Lsyl Taddeq2 (Lsyl anr anr))))
+						(sylc bkM_wrapId ,ns
+							,(sApp 'ordTrans ns (sApp 'wrW_ltAddL nv na '(Lsyl anr anl))
+								(sApp 'ordTrans `(sylc pAddNat ,na ,nl) `(sylc p4cH_end ,ok ,wb) `(La1i ,(bkM-lt 2147483648 18446744073709551616))))))))))
+		(define (up3 p) `(Lsyl ,p (Lsyl anl (Lsyl anl anl))))
+		(define (up4 p) (up1 (up3 p)))
+		(define (last up st) (sApp 'p4cB_byTo (up 'anl) (up (q= 16)) `(La1i ,(bkM-nat 16)) `(La1i ,(bkM-add 16 1)) `(La1i ,(bkM-lt 17 18)) `(Lsyl orr (iand (La1i mEqId) (iand ,(up low) ,st)))))
+		(define (e1 i) (up1 (e i)))
+		(define node '(Lsyl anl anr))
+		(define f= '(Lsyl anrl anr))
+		(define a= '(Lsyl anrr anr))
+		(define (stargs up) `(Lsyl anr ,(sApp 'p4cS_fargStore (apply sApp `(p4cS_fstOk ,@(map (λ (p) (up `(Lsyl ,p anl))) at) ,node ,f=)) a=)))
+		(theorem F p4cB_by16 ((L D class) (c0 tr p r m t k j M T q set) (bound f a k1 x y i g w s vm va set))
+			#"p4cB_by L D c0 tr p r m t k j M T q f a k1 x y i g w s vm va -> paLT va (p4_hlen D i) /\ (q = u10 /\ (x_reg r x_rdx = p4c_ha L D i /\ x_reg r x_rcx = va)) -> p4c_next L D c0 tr t"
+			(let*
+				((nv '(Lsyl anl (Lsyl p4cB_byVal anl))) (slot (λ (th) `(Lsyl orr ,(sApp th node f= a= (up1 `(Lsyl ,direct anl)) `(Lsyl orl (Lsyl orr (iand ,(up1 (q= 16)) (La1i mEqId))))))))
+					(idx (sApp 'p4cB_byIdx 'anl low (state 16))) (xa (sApp 'p4cK_xaLt (e1 1) (stargs up1) (up1 '(Lsyl anl (Lsyl p4cB_byArg anl)))))
+					(hb
+						(sApp 'p4cM_memsLoad `(Lsyl anr (Lsyl anr (Lsyl anr (Lsyl ,(by 3) anl)))) `(Lsyl anl (Lsyl ,direct anl)) `(iand (Lsyl bkS_Tfin ,nv) ,low))))
+				(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
+					(sExps 2
+						`(Lmpd (Lsyl ,(by 2) anl)
+							(eord
+								(exp
+									,(sApp 'p4cB_load8 (up1 `(Lsyl ,(by 1) anl)) (slot 'p4cI_insLoad8)
+										`(!! iald r2
+											(exp
+												,(last up2
+													`(Lsyl orl
+														(iand ,(up1 f=)
+															(mpbird
+																(Lsyl fem_hbCongB
+																	(mEqTrd (Lsyl anl anr)
+																		(Lsyl x_atCong (Lsyl x_offsetCong (mEqTrd (Lsyl Taddeq1 ,(up2 idx)) (Dadd02 (sylc pAddNat (La1i p4cH_haNat) ,(up2 nv))))))))
+																,(up2 hb)))))))))
+								,(sElim '(z)
+									(env-slot 'p4cK_ld e1 (slot 'p4cI_insStore8) `(La1i (iani pZeroNat ,(bkM-lt 0 8))) `(Lsyl anl ,xa) `(Lsyl anr ,xa)
+										`(!! iald r2
+											(!! iald y1
+												(exp
+													(exp
+														(Lmpd ,(sApp 'p4cP2_argE (up3 `(Lsyl ,(by 3) anl)) (up2 (stargs up1)) 'anlr)
+															,(sElim '(u)
+																(last up4
+																	`(Lsyl orr
+																		(iand ,(up1 `(iand (mEqTrd ,(keep 2 0) ,(up3 `(Lsyl anl ,(state 16)))) (mEqTrd ,(keep 1 0) ,(up3 `(Lsyl anr ,(state 16))))))
+																			(Lsyl (!! iex z) (Lsyl (!! iex u)
+																					(iand (iand ,(up3 a=) (Lsyl anl anr))
+																						(mEqTrd ,(up1 '(Lsyl anl anr)) (mEqTrd (Lsyl anr anr) (La1i (p4cS_encWord ir_catS1))))))))))))))))))))))))
+		# The result of a load goes to its frame cell, a store changes the heap
+		(define fit `(Lsyl anl ,(apply sApp `(p4cS_fokN ,@(map (λ (p) (up1 `(Lsyl ,p anl))) at) ,node (Lsyl orr (Lsyl orr ,f=))))))
+		(define (done up q isop)
+			(sApp 'p4cP3_fin (up (e 1)) (up (e 6)) (up (e 7)) (up `(Lsyl anl ,(e 8))) (up q) `(La1i ,(bkM-nat 17))
+				`(mEqTrd (La1i ,(bkM-add 17 1)) (opsSym (Lsyl p4cB_bySize ,(up `(Lsyl ,(by 2) anl))))) isop 'anr))
+		(define (adv th up as . more)
+			(apply sApp `(,th ,@(map up (list (e 1) `(Lsyl anl ,(e 7)) `(Lsyl anr ,(e 7)) `(Lsyl anl ,(e 8)) `(Lsyl ,(by 3) anl))) ,(up1 node) ,(up1 f=) ,as
+					,@(map (λ (p) (up `(Lsyl ,p anl))) (list direct look-x look-y)) ,@more)))
+		(theorem F p4cB_by17L ((L D class) (c0 tr p r m t k j M T q set) (bound f a k1 x y i g w s vm va set))
+			#"p4cB_by L D c0 tr p r m t k j M T q f a k1 x y i g w s vm va -> q = Tb1 u8 /\ (paLT va (p4_hlen D i) /\ (f = ir_fLoad8 /\ fe_hb w va (x_reg r x_rax))) -> p4c_next L D c0 tr t"
+			(let*
+				((l8 '(Lsyl anr (Lsyl anr anr))) (en '(La1i bkS_enNat))
+					(cl (sApp 'p4cK_caLt (e1 1) en (sApp 'wrW_ltAddR en '(La1i (ax_mp pTheNat (ax_mp pTheNat pMulNat))) fit))))
+				(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
+					(sExps 2
+						`(Lmpd (Lsyl ,(by 2) anl)
+							(eord
+								(exp
+									,(env-slot 'p4cK_st e1 `(Lsyl orr ,(sApp 'p4cI_insLoad8 node f= a= (up1 `(Lsyl ,direct anl)) `(Lsyl orr (iand ,(up1 '(Lsyl anl anr)) (La1i mEqId)))))
+										`(La1i (iani pZeroNat ,(bkM-lt 0 8))) `(Lsyl anl ,cl) `(Lsyl anr ,cl) `(Lsyl p4cP2_caNlt ,en)
+										`(!! iald m2
+											(exp (Lmpd ,(adv 'p4c_advLoad up2 (up1 a=) (up2 `(Lsyl anr ,l8)) 'anr) ,(sElim '(g2 s2) (done up3 '(Lsyl anl anr) `(Lsyl orl (Lsyl bkS_isOpI ,(up2 node))))))))))
+								,(sElim '(z) `(p4c_clash ,(apart '(ir_fLoad8) '(ir_eStore8)) ,(up1 `(Lsyl anl ,l8)) ,f=))))))))
+		(theorem F p4cB_by17S ((L D class) (c0 tr p r m t k j M T q z u set) (bound f a k1 x y i g w s vm va set))
+			#"p4cB_by L D c0 tr p r m t k j M T q f a k1 x y i g w s vm va -> (q = Tb1 u8 /\ (paLT va (p4_hlen D i) /\ (x_reg r x_rdx = p4c_ha L D i /\ x_reg r x_rcx = va))) /\ ((a = ir_l3 x y z /\ ir_look g z u) /\ x_reg r x_rax = u) -> p4c_next L D c0 tr t"
+			(let*
+				((q17 '(Lsyl anl (Lsyl anl anr))) (lt '(Lsyl anl (Lsyl anr (Lsyl anl anr)))) (l3 '(Lsyl anl (Lsyl anl (Lsyl anr anr)))) (lz '(Lsyl anr (Lsyl anl (Lsyl anr anr))))
+					(nv '(Lsyl anl (Lsyl p4cB_byVal anl)))
+					(u8 `(Lsyl p4cS_fvalW8
+								,(sApp 'p4cS_fargVal (up1 `(Lsyl ,(by 3) anl))
+									`(Lsyl anr ,(sApp 'p4cS_fargStore (apply sApp `(p4cS_fstOk ,@(map (λ (p) (up1 `(Lsyl ,p anl))) at) ,node ,f=)) (up1 l3))) (up1 lz))))
+					(nu `(Lsyl indNatCv (Lsyl anl ,u8)))
+					(al `(mEqTrd ,(up1 '(Lsyl wrCode_loCong (Lsyl anr (Lsyl anr anr)))) (Lsyl wrLe_loEq (iand ,nu (word_remSelfD ,nu (La1i word_mod8Nat) (Lsyl anr ,u8))))))
+					(wr `(mpbid (bitrd (Lsyl p4cB_wr8C ,(up2 (sApp 'p4cB_byIdx 'anl lt '(Lsyl anr (Lsyl anr (Lsyl anl anr)))))) (Lsyl p4cB_wr8V ,(up1 al))) anr)))
+				(with-dummies ()
+					(sExps 2
+						`(Lmpd (Lsyl ,(by 2) anl)
+							(eord (exp (p4c_clash bkP2_l23 ,a= ,(up1 l3)))
+								,(sElim '(z1)
+									(sApp 'p4cB_store8 (up1 `(Lsyl ,(by 1) anl))
+										`(Lsyl orr ,(sApp 'p4cI_insStore8 node f= a= (up1 `(Lsyl ,direct anl)) `(Lsyl orr (iand ,(up1 q17) (La1i mEqId)))))
+										`(!! iald m2
+											(exp
+												(iand ,(sApp 'p4cM_lowMem (sApp 'p4cM_storeLow (up2 nv) wr) (up2 (e 4)))
+													(Lmpd ,(adv 'p4c_advStore up2 (up2 l3) (up2 lz) (up2 lt) wr) ,(sElim '(w2 s2) (done up3 q17 `(Lsyl orr (Lsyl bkL_isEffI ,(up2 node)))))))))))))))))
+		(theorem F p4cB_by17E ((L D class) (c0 tr p r m t k j M T q set) (bound f a k1 x y i g w s vm va z u set))
+			#"E. z E. u ((a = ir_l3 x y z /\ ir_look g z u) /\ x_reg r x_rax = u) -> p4cB_by L D c0 tr p r m t k j M T q f a k1 x y i g w s vm va -> q = Tb1 u8 /\ (paLT va (p4_hlen D i) /\ (x_reg r x_rdx = p4c_ha L D i /\ x_reg r x_rcx = va)) -> p4c_next L D c0 tr t"
+			'(!! eex z (!! eex u (exp (exp (sylc p4cB_by17S anlr (iand anr anll)))))))
+		(theorem F p4c_stepByte ((L D class) (c0 w tr p r m t k j M T q set))
+			#"p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> p = bk_addr k -> k = p4c_idx L j M T q -> (word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) -> (word_below (bk_gl L j M) T /\ word_below (p4c_size L j M T) q) -> p4c_phByte L D c0 j M T q r m -> p4c_next L D c0 tr t"
+			(let*
+				((g (λ (i) (up1 (sH 9 i)))) (env (foldl '(3 4 5 6 7 8 9) (g 1) (λ (a i) `(iand ,a ,(g i)))))
+					(bye `(iand (iand (iand ,env (Lsyl anll anr)) (Lsyl anlr anr)) (Lsyl anrl anr)))
+					(one (λ (i) `(exp ,(sApp (list-ref '(p4cB_by0 p4cB_by1 p4cB_by2 p4cB_by3 p4cB_by4 p4cB_by5 p4cB_by6 p4cB_by7 p4cB_by8 p4cB_by9 p4cB_by10 p4cB_by11 p4cB_by12 p4cB_by13 p4cB_by14 p4cB_by15 p4cB_by16) i)
+									(if (guarded? i) (up3 bye) (up2 bye)) (if (guarded? i) '(iand (Lsyl anl anlr) anr) 'anr)))))
+					(any (λ (i n) (fold (λ (a i) `(eord ,a ,(one i))) (one i) (iota (+ i 1) 1 (+ i n)))))
+					(bound (λ (i n) `(exp (Lmpd (Lsyl anr anr) ,(any i n))))))
+				(with-dummies (aux1 aux2 aux3)
+					(sExps 9
+						(bkP2-ex '(f a k1 x y i g w9 s vm va)
+							`(Lmpd (Lsyl anrr anr)
+								(eord
+									(exp
+										(Lmpd anr
+											(eord
+												(eord ,(any 0 5) ,(fold (λ (a i) `(eord ,a ,(one i))) (bound 5 4) '(9 10 11 12 13)))
+												,(bound 14 3))))
+									(exp
+										(Lmpd (Lsyl anr (Lsyl anr anr))
+											(eord (exp ,(sApp 'p4cB_by17L (up2 bye) '(iand (Lsyl anl anlr) (iand (Lsyl anl (Lsyl anr anlr)) anr))))
+												(exp ,(sApp 'p4cB_by17E '(Lsyl anr anr) (up2 bye) '(iand (Lsyl anl anlr) (iand (Lsyl anl (Lsyl anr anlr)) (Lsyl anl anr)))))))))))))))))
