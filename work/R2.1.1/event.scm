@@ -25,13 +25,11 @@
 		(theorem F x_setTransfer ((C D class) (bound s set)) #"D = C -> E. s s = C -> E. s s = D"
 			'(!! eximd s @ bi2d opsTag))
 		(theorem F x_respSetD ((B N Z D class) (bound s set)) #"sys_response B N Z D -> E. s s = D"
-			(fresh
-				'(Lmpd anr @ eord
-					(exp @ sylc (!! x_setTransfer s) anrr
-						(Lsyl (!! bytes_materialize s) (sylc x_countSlice (anwl anll) anrl)))
-					(La1i (Lsyl (Lcom12 (!! x_setTransfer s) (word_setOfNat pZeroNat)) anr)))))
+			'(Lmpd anr @ eord
+				(exp @ sylc (!! x_setTransfer s) anrr
+					(Lsyl (!! bytes_materialize s) (sylc x_countSlice (anwl anll) anrl)))
+				(La1i (Lsyl (Lcom12 (!! x_setTransfer s) (word_setOfNat pZeroNat)) anr))))
 		(theorem F pub x_responseEvent ((B N Z D class) (bound e set))
 			#"sys_response B N Z D -> E. e sys_writeEvent c1 B Z D e"
-			(fresh
-				'(!! sys_eventBuild e (La1i word_tag1Set) (Lsyl bytes_materialize anll)
-					(Lsyl (!! eximi r anr) x_respNat) x_respSetD)))))
+			'(!! sys_eventBuild e (La1i (!! word_tag1Set aux1)) (Lsyl (!! bytes_materialize aux2) anll)
+				(Lsyl (!! eximi r anr) x_respNat) (!! x_respSetD aux3)))))

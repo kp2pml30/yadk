@@ -12,32 +12,29 @@
 		(define F (unit "R2.2-zf.3/sound/blocks"))
 		(import-unit F R2.2-zf.3/sound/branch:F)
 		(theorem F ws_bkStyCong ((M Root S T class)) #"S = T -> (ws_sty M Root S <-> ws_sty M Root T)"
-			(mm1-proof (tac-bind (ws-cw '(ws_sty M Root S) 'S) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (ws-cw '(ws_sty M Root S) 'S)))
 		(theorem F ws_bkStkCongA ((A B K class)) #"A = B -> (ws_stk A K <-> ws_stk B K)"
-			(mm1-proof (tac-bind (ws-cw '(ws_stk A K) 'A) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (ws-cw '(ws_stk A K) 'A)))
 		(theorem F ws_bkStkCong ((A K K2 class)) #"K = K2 -> (ws_stk A K <-> ws_stk A K2)"
-			(mm1-proof (tac-bind (ws-cw '(ws_stk A K) 'K) (lambda (%v3) (fresh %v3)))))
+			(mm1-proof (ws-cw '(ws_stk A K) 'K)))
 		(theorem F ws_bkCtypeCong ((F L R G C C2 A Z class))
 			#"C = C2 -> (ws_ctype F L R G C A Z <-> ws_ctype F L R G C2 A Z)"
-			(mm1-proof (tac-bind (ws-cw '(ws_ctype F L R G C A Z) 'C) (lambda (%v4) (fresh %v4)))))
+			(mm1-proof (ws-cw '(ws_ctype F L R G C A Z) 'C)))
 		(theorem F ws_bkDerCong ((F L R G C D A Z P C2 A2 P2 class))
 			#"C = C2 -> A = A2 -> P = P2 -> (ws_der F L R (ws_jdg G C D A Z P) <-> ws_der F L R (ws_jdg G C2 D A2 Z P2))"
 			(mm1-proof
-				(tac-bind (ws-ccw '(ws_der F L R (ws_jdg G C D A Z P)) '(C A P) '(C2 A2 P2) 3)
-					(lambda (%v5) (fresh %v5)))))
+				(ws-ccw '(ws_der F L R (ws_jdg G C D A Z P)) '(C A P) '(C2 A2 P2) 3)))
 		(theorem F ws_bkSetEq ((A B class)) #"A = B -> ws_isSet A -> ws_isSet B"
-			(fresh '(!! eximd a @ exp @ mEqTrd anr anl)))
+			'(!! eximd a @ exp @ mEqTrd anr anl))
 		(theorem F ws_bkDerSet ((F L R J class)) #"ws_der F L R J -> ws_isSet J"
-			(fresh
-				'(!! eex t @ Lsyl
-					(!! eex i @ !! eex r @ sylc ws_bkSetEq anr (La1i (ws_fstSet (! ws_setSet r)))) anr)))
+			'(!! eex t @ Lsyl
+				(!! eex i @ !! eex r @ sylc ws_bkSetEq anr (La1i (ws_fstSet (! ws_setSet r)))) anr))
 		(theorem F ws_bkDerEx ((F L R G C D A Z P class) (bound h set))
 			#"ws_der F L R (ws_jdg G C D A Z P) -> E. h ws_der F L R (ws_jdg G C D A Z h)"
-			(fresh
-				'(Lmpd
-					(Lsyl ws_prSetR @ Lsyl ws_prSetR @ Lsyl ws_prSetR @ Lsyl ws_prSetR @ Lsyl ws_prSetR
-						ws_bkDerSet) @ !! eximd h @ exp @ mpbid
-					(Lmpd (Lsyl Teqcom anr) @ sylc ws_bkDerCong (La1i mEqId) (La1i mEqId)) anl)))
+			'(Lmpd
+				(Lsyl ws_prSetR @ Lsyl ws_prSetR @ Lsyl ws_prSetR @ Lsyl ws_prSetR @ Lsyl ws_prSetR
+					ws_bkDerSet) @ !! eximd h @ exp @ mpbid
+				(Lmpd (Lsyl Teqcom anr) @ sylc ws_bkDerCong (La1i mEqId) (La1i mEqId)) anl))
 		(theorem F ws_bkRunSet ((C K V L F U Mem C2 K2 L2 class))
 			#"ws_isSet (ws_run C K V L F U Mem) -> ws_isSet C2 -> ws_isSet K2 -> ws_isSet L2 -> ws_isSet (ws_run C2 K2 V L2 F U Mem)"
 			'(exp @ exp @ exp @ sylc ws_prSet (La1i @ ws_natSet pZeroNat) @ sylc ws_prSet anllr @ sylc
@@ -82,7 +79,7 @@
 				(hb #"H -> ws_der (ws_funcs M) L R (ws_jdg (seq_cons T G) Body mz (ws_rev Ps) (ws_rev Rs) P)")
 				(hq #"H -> ws_der (ws_funcs M) L R (ws_jdg G Bc mz (ws_app (ws_rev Rs) K) Z Q)"))
 			#"H -> ws_sty M Root (ws_run Body (seq_take Kb (ws_len Ps)) W (ws_cons (ws_label Kd (ws_len Rs) Body (seq_drop Kb (ws_len Ps)) Bc) Ls) Fs U0 Mem)"
-			(fresh
+			(with-dummies (aux1)
 				(let*
 					((sp '(Lmpd hk (sylc ws_stkSplit (Lsyl ws_tysRev hp) hkt))) (lr '(Lsyl ws_lenRev hp))
 						(stT `(mpbid (Lsyl ws_bkStkCong (sylc ws_takeEq (La1i mEqId) ,lr)) (Lsyl anll ,sp)))

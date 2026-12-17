@@ -33,15 +33,14 @@
 		(theorem F fxEffect () #"x_movEffect mz x_fixtureBank x_rax x_exitNr"
 			'(x_putMove pZeroNat fx_nat60))
 		(theorem F fxRdi () #"x_reg x_fixtureBank x_rdi = mz"
-			(fresh
-				'(ax_mp tru @ !! opsUseNat j (La1i fx_nat7) @ mEqTrd (Lsyl x_atCong (opsSym anrr)) @ mEqTrd
-					(Lsyl x_putFrame @ mpbird (noteqd (Lsyl Teqeq1 anrr))
-						(La1i (mt Teqcom (lit_lessNe pZeroNat fxZeroLtRdi)))) (La1i x_emptyReg))))
+			'(ax_mp tru @ !! opsUseNat j (La1i fx_nat7) @ mEqTrd (Lsyl x_atCong (opsSym anrr)) @ mEqTrd
+				(Lsyl x_putFrame @ mpbird (noteqd (Lsyl Teqeq1 anrr))
+					(La1i (mt Teqcom (lit_lessNe pZeroNat fxZeroLtRdi)))) (La1i x_emptyReg)))
 		(theorem F pub x_fixtureExitState () #"x_state x_fixture x_entry x_fixtureBank"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(iani (iani (x_seqView fxSequence) x_entryWord)
 					(ax_gen
 						(hPoint (hWordAt (bi2i (hWordCong (anli fxEffect)) (iani fx_nat60 fxExitFits)))
 							(eal (anri fxEffect)) (eal (anr (anri (x_elfInitial x_fixtureElf)))))))))
 		(theorem F pub x_fixtureExit () #"x_exitStep x_fixture x_entry x_fixtureBank mz"
-			(fresh '(iani (iani x_fixtureSys (anli fxEffect)) (iani fxRdi (orl mEqId)))))))
+			(with-dummies (aux1) '(iani (iani x_fixtureSys (anli fxEffect)) (iani fxRdi (orl mEqId)))))))

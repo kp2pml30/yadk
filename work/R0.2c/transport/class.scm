@@ -9,7 +9,7 @@
 		(define F (unit "R0.2c/transport/class"))
 		(import-unit F R0.2b/machine/bridge:F)
 		(theorem F Teqcom ((A B class)) #"A = B -> B = A"
-			(fresh '(!! iald i @ bicomd @ !! eal i)))
+			'(!! iald i @ bicomd @ !! eal i))
 		(theorem F Teqtr ((A B C class)) #"A = B -> B = C -> A = C"
 			'(exp (mEqTrd anl anr)))
 		(theorem F Teqtr2 ((A B C class)) #"A = B -> B = C -> C = A"

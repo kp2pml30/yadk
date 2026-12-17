@@ -85,15 +85,15 @@
 		(theorem F wSubCong1 ((V N class) (a a2 b c set)) #"a =s a2 -> (wSub V N a b c <-> wSub V N a2 b c)"
 			'(!! exeqd s @ aneq2d @ !! exeqd t @ aneq1d opCongA))
 		(theorem F wSubCong2 ((V N class) (a b b2 c set)) #"b =s b2 -> (wSub V N a b c <-> wSub V N a b2 c)"
-			'(!! exeqd s @ ! aneq1d _ _ _ (wex aux1 _) opCongA))
+			(with-dummies (aux1) '(!! exeqd s @ aneq1d opCongA)))
 		(theorem F wLtCong2 ((V N class) (a b b2 set)) #"b =s b2 -> (wLt V N a b <-> wLt V N a b2)"
 			'(!! exeqd t @ aneq1d opCongB))
 		(theorem F wSubCong3 ((V N class) (a b c c2 set)) #"c =s c2 -> (wSub V N a b c <-> wSub V N a b c2)"
-			'(!! exeqd s @ ! aneq1d _ _ _ (wex aux1 _) opCongB))
+			(with-dummies (aux1) '(!! exeqd s @ aneq1d opCongB)))
 		(theorem F wLtCong1 ((V N class) (a a2 b set)) #"a =s a2 -> (wLt V N a b <-> wLt V N a2 b)"
 			'(!! exeqd t @ aneq1d opCongA))
 		(theorem F wNumCong ((V N L class) (x y set)) #"x =s y -> (wNum V N L x <-> wNum V N L y)"
 			'(!! exeqd l @ aneq2d @ !! exeqd t @ aneq1d opCongB))
 		(theorem F wByteCong3 ((V N class) (x i b b2 set))
 			#"b =s b2 -> (wByte V N x i b <-> wByte V N x i b2)"
-			'(!! exeqd s @ ! aneq1d _ _ _ (wex aux1 _) opCongB))))
+			(with-dummies (aux1) '(!! exeqd s @ aneq1d opCongB)))))

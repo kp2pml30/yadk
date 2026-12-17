@@ -122,9 +122,8 @@
 							(exp
 								(exp (exp (sylibr word_Lt64 (iand (iand (Lsyl anlr (Lsyl (bi1i word_Add64) anr)) (Lsyl anlr (Lsyl (bi1i word_Sub64) ,(pj 2)))) (Lmpd (Lsyl (bi1i word_Add64) anr) (Lmpd (Lsyl word_ltValue64 anlr) (Lmpd (Lsyl (bi1i word_Sub64) ,(pj 2)) (Lmpd (word_nonzeroD ,(pj 3) (Lsyl word_numValue64 ,(pj 4))) (Lsyl (word_predAt word_mod64Nat) (Lsyl word_numValue64 ,(pjL 5)))))))))))))))))
 		(theorem F pub word_sumLaws () #"sumLaws word_V"
-			(refine
-				(foldl
-					'(word_lawAddW word_lawSubT word_lawSubW word_lawNum64Z word_lawNum64U word_lawLtW
-						word_lawSucc word_lawPred word_lawLtOne word_lawSelf word_lawZeroLtOne word_lawOff0
-						word_lawByte0 word_lawNum1Z word_lawNum1U word_lawBool word_lawZx) 'word_lawAddT
-					(lambda (a b) (list 'iani a b)))))))
+			(foldl
+				'(word_lawAddW word_lawSubT word_lawSubW word_lawNum64Z word_lawNum64U word_lawLtW
+					word_lawSucc word_lawPred word_lawLtOne word_lawSelf word_lawZeroLtOne word_lawOff0
+					word_lawByte0 word_lawNum1Z word_lawNum1U word_lawBool word_lawZx) 'word_lawAddT
+				(lambda (a b) (list 'iani a b))))))

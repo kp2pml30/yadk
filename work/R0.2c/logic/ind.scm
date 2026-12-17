@@ -16,9 +16,9 @@
 			'(syl5bb bAbsAt @ bitrd (!! aleqd x @ imeq2da @ Lsyl h @ mEqTrd (Lsyl (bi2i mSetEq) anr) anl)
 				(La1i @ !! mEval x @ La1i Lbiid)))
 		(theorem F indNatCv ((t set)) #"finiteNat t -> pNat t"
-			(fresh '(!! put v @ exp @ iand (sylc (bi2d bFin) anl anr) (Lsyl (bi2i mSetEq) anl))))
+			'(!! put v @ exp @ iand (sylc (bi2d bFin) anl anr) (Lsyl (bi2i mSetEq) anl)))
 		(theorem F indNatSelf ((bound v set) (t set)) #"t ec. {v | finiteNat v} <-> finiteNat t"
-			(fresh '(!! mBeta v bFin)))
+			'(!! mBeta v bFin))
 		(theorem F indMeet ((t set) (bound x set) (P (wff x)))
 			#"t ec. pAb x P <-> finiteNat t /\ t ec. {x | P}"
 			'(bitr bAbsAt @ bitr (!! ralan x) @ aneq (!! mEval x bFin) (bicom bAbsAt)))
@@ -38,10 +38,9 @@
 				(ha #"x = A -> (P <-> pa)") (hy #"x = y -> (P <-> py)") (hs #"x = ms y -> (P <-> ps)")
 				(b #"p0") (s #"pNat y -> py -> ps"))
 			#"pNat A -> pa"
-			(fresh
-				'(!! eex t @ mpbid (Lsyl (indBeta ha) anr) @ Lsyl (sylbi indMeet anr) @ Lsyl
-					(finiteInduction
-						(iani (!! ax_gen e @ piBase h0 b) (!! ax_gen y @ !! ax_gen u @ piStep hy hs s))) anl)))
+			'(!! eex t @ mpbid (Lsyl (indBeta ha) anr) @ Lsyl (sylbi indMeet anr) @ Lsyl
+				(finiteInduction
+					(iani (!! ax_gen e @ piBase h0 b) (!! ax_gen y @ !! ax_gen u @ piStep hy hs s))) anl))
 		(theorem F pub interpIndD
 			((bound x y set) (G wff) (A class) (P (wff x)) (p0 pa wff) (py ps (wff y))
 				(h0 #"x = mz -> (P <-> p0)") (ha #"x = A -> (P <-> pa)") (hy #"x = y -> (P <-> py)")

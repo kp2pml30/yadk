@@ -24,8 +24,7 @@
 					(mEqTrd (sylc pAddEq (Lsyl Tmuleq1 hh) ll) (mEqTrd (La1i leExact1234) (opsSym xx))))))
 		(theorem F pub bytes_x1234LE ((bound x z o l h set))
 			#"E. x E. z E. o E. l E. h (x = bytes_x1234 /\ z = mz /\ o = ms mz /\ l = bytes_x34 /\ h = bytes_x12 /\ bytes_at (bytes_le u2 x) z l /\ bytes_at (bytes_le u2 x) o h)"
-			(fresh
-				'(ax_mp leNat1234 @ !! eximi x @ mpi emptySet @ !! eximd z @ exp @ mpi successorExists @ !!
-					eximd o @ exp @ mpi leNat34 @ !! eximd l @ exp @ mpi leNat12 @ !! eximd h @ exp @
-					leFixture (anwll (anwll anl)) (anwll (anwll anr)) (anw3l anr) (anwll anr) (anwl anrl)
-					(anwl anrr) anrl anrr)))))
+			'(ax_mp leNat1234 @ !! eximi x @ mpi emptySet @ !! eximd z @ exp @ mpi successorExists @ !!
+				eximd o @ exp @ mpi leNat34 @ !! eximd l @ exp @ mpi leNat12 @ !! eximd h @ exp @
+				leFixture (anwll (anwll anl)) (anwll (anwll anr)) (anw3l anr) (anwll anr) (anwl anrl)
+				(anwl anrr) anrl anrr))))

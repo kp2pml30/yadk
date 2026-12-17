@@ -12,16 +12,14 @@
 			((bound i set) (G H (wff i)) (B N M V W class) (s #"G -> seq_of B N V") (t #"G -> seq_of B M W")
 				(n #"G -> i = N") (f #"G -> finiteNat i") (lt #"G -> paLT N M"))
 			#"G -> H"
-			(fresh
-				'(!! opsUse b (sylc seq_total t (iand f (mpbird (Lsyl word_ltCongL n) lt))) @ sylc absurd
-					(Lsyl ordIrrefl (anwl (Lsyl seq_nat s)))
-					(mpbid (Lsyl word_ltCongL (anwl n)) (Lsyl anlr (sylc seq_bound (anwl s) anr))))))
+			'(!! opsUse b (sylc seq_total t (iand f (mpbird (Lsyl word_ltCongL n) lt))) @ sylc absurd
+				(Lsyl ordIrrefl (anwl (Lsyl seq_nat s)))
+				(mpbid (Lsyl word_ltCongL (anwl n)) (Lsyl anlr (sylc seq_bound (anwl s) anr)))))
 		(theorem F seq_notShort
 			((G H wff) (B N M V W class) (s #"G -> seq_of B N V") (t #"G -> seq_of B M W")
 				(lt #"G -> paLT N M"))
 			#"G -> H"
-			(fresh
-				'(!! opsUseNat i (Lsyl seq_nat s) @ !! seq_endAbsurd i (anwl s) (anwl t) anrr anrl (anwl lt))))
+			'(!! opsUseNat i (Lsyl seq_nat s) @ !! seq_endAbsurd i (anwl s) (anwl t) anrr anrl (anwl lt)))
 		(theorem F pub seq_lengthUnique ((S N M V W class)) #"seq_of S N V -> seq_of S M W -> N = M"
 			'(exp @ Lmpd (sylc word_compare (Lsyl seq_nat anl) (Lsyl seq_nat anr)) @ eord
 				(exp @ Lmpd (bytes_leCases (Lsyl seq_nat anlr) anr) @ eord (La1i gSym)
@@ -30,23 +28,20 @@
 			((bound t set) (G (wff t)) (A N V B class) (h #"G -> seq_of A N V") (ag #"G -> bsAgrees A B")
 				(hm #"G -> t ec. A"))
 			#"G -> t ec. B"
-			(fresh
-				'(Lmpd (sylc (!! seq_shape t i b) h hm) @ Lcom12 @ !! eex i @ !! eex b @ Lcom12 @ exp @ sylc
-					bsAtMember anr
-					(mpbid (Lsyl bsAgreesAt (Lsyl ag anl)) (Lsyl bsEdge (iand anr (Lsyl hm anl)))))))
+			'(Lmpd (sylc (!! seq_shape t i b) h hm) @ Lcom12 @ !! eex i @ !! eex b @ Lcom12 @ exp @ sylc
+				bsAtMember anr
+				(mpbid (Lsyl bsAgreesAt (Lsyl ag anl)) (Lsyl bsEdge (iand anr (Lsyl hm anl))))))
 		(theorem F pub seq_ext ((A N V B M W class) (bound i b set))
 			#"seq_of A N V -> seq_of B M W -> (A. i A. b (bytes_at A i b <-> bytes_at B i b)) -> A = B"
-			(fresh
-				'(exp @ exp @ !! iald t @ ibid (exp @ seq_incl an3l anlr anr)
-					(exp @ seq_incl anllr (Lsyl bsAgreesCom anlr) anr))))
+			'(exp @ exp @ !! iald t @ ibid (exp @ seq_incl an3l anlr anr)
+				(exp @ seq_incl anllr (Lsyl bsAgreesCom anlr) anr)))
 		(theorem F pub seq_emptySeq ((V class)) #"seq_of bytes_empty mz V"
-			(fresh
-				'(iani
-					(iani
-						(iani (iani pZeroNat (!! ax_gen t @ absurd mNoBits))
-							(!! ax_gen i @ absurd bytes_noZeroIndex))
-						(!! ax_gen i @ !! ax_gen b @ absurd bytes_emptyAt))
-					(!! ax_gen i @ !! ax_gen b @ !! ax_gen c @ absurd bytes_emptyAt))))
+			'(iani
+				(iani
+					(iani (iani pZeroNat (!! ax_gen t @ absurd mNoBits))
+						(!! ax_gen i @ absurd bytes_noZeroIndex))
+					(!! ax_gen i @ !! ax_gen b @ absurd bytes_emptyAt))
+				(!! ax_gen i @ !! ax_gen b @ !! ax_gen c @ absurd bytes_emptyAt)))
 		(theorem F seq_oneBound ((V class) (x i b set))
 			#"x ec. V -> bytes_at (bytes_one x) i b -> word_below (ms mz) i /\ b ec. V"
 			'(exp @ iand
@@ -58,12 +53,11 @@
 			'(!! put b @ exp @ Lsyl (bi2i bytes_oneAt) @ iand (Lsyl lit_zeroIndex anr)
 				(Lsyl (bi2i mSetEq) anl)))
 		(theorem F pub seq_oneSeq ((V class) (x set)) #"x ec. V -> seq_of (bytes_one x) (ms mz) V"
-			(fresh
-				'(iand
-					(iand
-						(iand (iand (La1i (pSuccNat pZeroNat)) (!! iald t @ La1i @ !! lit_relPairs i b))
-							(!! iald i @ La1i @ !! seq_oneTotal b)) (!! iald i @ !! iald b @ seq_oneBound))
-					(!! iald i @ !! iald b @ !! iald c @ La1i lit_oneUnique))))
+			'(iand
+				(iand
+					(iand (iand (La1i (pSuccNat pZeroNat)) (!! iald t @ La1i @ !! lit_relPairs i b))
+						(!! iald i @ La1i @ !! seq_oneTotal b)) (!! iald i @ !! iald b @ seq_oneBound))
+				(!! iald i @ !! iald b @ !! iald c @ La1i lit_oneUnique)))
 		(theorem F seq_catBR
 			((G wff) (N M V class) (i j b set) (nn #"G -> pNat N") (v #"G -> word_below M j /\ b ec. V")
 				(eq #"G -> pAdd N j = i"))
@@ -82,57 +76,52 @@
 			((i b set) (G wff) (A N B M V class) (a #"G -> seq_of A N V") (s #"G -> seq_of B M V")
 				(at #"G -> bytes_at (bytes_cat A N B) i b"))
 			#"G -> word_below (pAdd N M) i /\ b ec. V"
-			(fresh
-				'(!! bytes_catCases j at (seq_catBA (anwl (Lsyl seq_nat s)) (sylc seq_bound (anwl a) anr))
-					(seq_catBR (anwl (Lsyl seq_nat a)) (sylc seq_bound (anwl s) anrl) anrr))))
+			'(!! bytes_catCases j at (seq_catBA (anwl (Lsyl seq_nat s)) (sylc seq_bound (anwl a) anr))
+				(seq_catBR (anwl (Lsyl seq_nat a)) (sylc seq_bound (anwl s) anrl) anrr)))
 		(theorem F seq_catLeftOnly
 			((i b set) (G wff) (A N B M V class) (s #"G -> seq_of B M V") (bi #"G -> word_below N i")
 				(at #"G -> bytes_at (bytes_cat A N B) i b"))
 			#"G -> bytes_at A i b"
-			(fresh
-				'(!! bytes_catCases j at anr
-					(word_noUp (anwl (word_belowNat bi))
-						(word_belowNat (Lsyl anl (sylc seq_bound (anwl s) anrl))) (anwl (Lsyl anr bi)) anrr))))
+			'(!! bytes_catCases j at anr
+				(word_noUp (anwl (word_belowNat bi))
+					(word_belowNat (Lsyl anl (sylc seq_bound (anwl s) anrl))) (anwl (Lsyl anr bi)) anrr)))
 		(theorem F seq_catRightOnly
 			((i b j set) (G wff) (A N B M V W class) (a #"G -> seq_of A N V") (s #"G -> seq_of B M W")
 				(nj #"G -> pNat j") (eq #"G -> pAdd N j = i") (at #"G -> bytes_at (bytes_cat A N B) i b"))
 			#"G -> bytes_at B j b"
-			(fresh
-				'(!! bytes_catCases k at
-					(word_noUp (word_belowNat (Lsyl anl (sylc seq_bound (anwl a) anr))) (anwl nj)
-						(Lsyl anr (Lsyl anl (sylc seq_bound (anwl a) anr))) (anwl eq))
-					(mpbid
-						(Lsyl edgeL @ Lsyl (bi1i mSetEq) @ Lmpd (mEqTrd anrr (opsSym (anwl eq))) @ Lmpd
-							(anwl (Lsyl seq_nat a)) @ sylc word_cancel
-							(word_belowNat (Lsyl anl (sylc seq_bound (anwl s) anrl))) (anwl nj)) anrl))))
+			'(!! bytes_catCases k at
+				(word_noUp (word_belowNat (Lsyl anl (sylc seq_bound (anwl a) anr))) (anwl nj)
+					(Lsyl anr (Lsyl anl (sylc seq_bound (anwl a) anr))) (anwl eq))
+				(mpbid
+					(Lsyl edgeL @ Lsyl (bi1i mSetEq) @ Lmpd (mEqTrd anrr (opsSym (anwl eq))) @ Lmpd
+						(anwl (Lsyl seq_nat a)) @ sylc word_cancel
+						(word_belowNat (Lsyl anl (sylc seq_bound (anwl s) anrl))) (anwl nj)) anrl)))
 		(theorem F seq_catTotal
 			((bound i b set) (G (wff i)) (A N B M V W class) (a #"G -> seq_of A N V") (s #"G -> seq_of B M W")
 				(bi #"G -> word_below (pAdd N M) i"))
 			#"G -> E. b bytes_at (bytes_cat A N B) i b"
-			(fresh
-				'(Lmpd (sylc word_compare (word_belowNat bi) (Lsyl seq_nat a)) @ eord
-					(!! opsElim j @ exp @ Lmpd
-						(sylc (!! seq_total b) (anwl s)
-							(iand anrl
-								(bytes_catUnshift (anwl (Lsyl seq_nat a)) (Lsyl indNatCv anrl) (anwl (Lsyl seq_nat s)) anrr (anwl (Lsyl anr bi)))))
-						@ !! eximd b @ exp @ sylc (!! bytes_catR j) anr (anwl anrr))
-					(exp @ Lsyl (!! eximi b bytes_catL) @ sylc (!! seq_total b) (anwl a)
-						(iand (anwl (Lsyl anl bi)) anr)))))
+			'(Lmpd (sylc word_compare (word_belowNat bi) (Lsyl seq_nat a)) @ eord
+				(!! opsElim j @ exp @ Lmpd
+					(sylc (!! seq_total b) (anwl s)
+						(iand anrl
+							(bytes_catUnshift (anwl (Lsyl seq_nat a)) (Lsyl indNatCv anrl) (anwl (Lsyl seq_nat s)) anrr (anwl (Lsyl anr bi)))))
+					@ !! eximd b @ exp @ sylc (!! bytes_catR j) anr (anwl anrr))
+				(exp @ Lsyl (!! eximi b bytes_catL) @ sylc (!! seq_total b) (anwl a)
+					(iand (anwl (Lsyl anl bi)) anr))))
 		(theorem F seq_catUnique
 			((i b c set) (G wff) (A N B M V W class) (a #"G -> seq_of A N V") (s #"G -> seq_of B M W")
 				(at #"G -> bytes_at (bytes_cat A N B) i b") (au #"G -> bytes_at (bytes_cat A N B) i c"))
 			#"G -> b =s c"
-			(fresh
-				'(!! bytes_catCases j at
-					(Lmpd (seq_catLeftOnly (anwl s) (Lsyl anl (sylc seq_bound (anwl a) anr)) (anwl au)) @ sylc
-						seq_unique (anwl a) anr)
-					(Lmpd
-						(seq_catRightOnly (anwl a) (anwl s)
-							(word_belowNat (Lsyl anl (sylc seq_bound (anwl s) anrl))) anrr (anwl au)) @ sylc
-						seq_unique (anwl s) anrl))))
+			'(!! bytes_catCases j at
+				(Lmpd (seq_catLeftOnly (anwl s) (Lsyl anl (sylc seq_bound (anwl a) anr)) (anwl au)) @ sylc
+					seq_unique (anwl a) anr)
+				(Lmpd
+					(seq_catRightOnly (anwl a) (anwl s)
+						(word_belowNat (Lsyl anl (sylc seq_bound (anwl s) anrl))) anrr (anwl au)) @ sylc
+					seq_unique (anwl s) anrl)))
 		(theorem F pub seq_catSeq ((A N B M V class))
 			#"seq_of A N V -> seq_of B M V -> seq_of (bytes_cat A N B) (pAdd N M) V"
-			(fresh
+			(with-dummies (aux1)
 				'(exp @ iand
 					(iand
 						(iand
@@ -153,30 +142,27 @@
 			((G wff) (A N S K V class) (i set) (bound b set) (seq #"G -> seq_of A N V") (s #"G -> pNat S")
 				(lim #"G -> (pAdd S K = N \/ paLT (pAdd S K) N)") (bi #"G -> word_below K i"))
 			#"G -> E. b bytes_at (bytes_slice A S K) i b"
-			(fresh
-				'(!! opsUseNat j (sylc pAddNat s (word_belowNat bi)) @ Lmpd
-					(sylc (!! seq_totalB j b) (anwl seq)
-						(bytes_sliceBelow (anwl s) (anwl bi) anrr anrl (anwl lim))) @ !! eximd b @ exp @
-					mpbird (Lsyl bytes_sliceIndex (opsSym (anwl anrr))) (iand (anwll bi) anr))))
+			'(!! opsUseNat j (sylc pAddNat s (word_belowNat bi)) @ Lmpd
+				(sylc (!! seq_totalB j b) (anwl seq)
+					(bytes_sliceBelow (anwl s) (anwl bi) anrr anrl (anwl lim))) @ !! eximd b @ exp @
+				mpbird (Lsyl bytes_sliceIndex (opsSym (anwl anrr))) (iand (anwll bi) anr)))
 		(theorem F seq_sliceBound
 			((bound b set) (G (wff b)) (A N S K V class) (i set) (seq #"G -> seq_of A N V")
 				(at #"G -> bytes_at (bytes_slice A S K) i b"))
 			#"G -> word_below K i /\ b ec. V"
-			(fresh
-				'(!! opsUse j (Lsyl anr (Lsyl (bi1i (!! bytes_sliceAt j)) at)) @ iand
-					(anwl (Lsyl anl (Lsyl (bi1i (!! bytes_sliceAt j)) at)))
-					(Lsyl anr (sylc (!! seq_boundB j b) (anwl seq) anrr)))))
+			'(!! opsUse j (Lsyl anr (Lsyl (bi1i (!! bytes_sliceAt j)) at)) @ iand
+				(anwl (Lsyl anl (Lsyl (bi1i (!! bytes_sliceAt j)) at)))
+				(Lsyl anr (sylc (!! seq_boundB j b) (anwl seq) anrr))))
 		(theorem F seq_sliceUniq
 			((bound b c set) (G (wff b c)) (A N S K V class) (i set) (seq #"G -> seq_of A N V")
 				(at #"G -> bytes_at (bytes_slice A S K) i b") (au #"G -> bytes_at (bytes_slice A S K) i c"))
 			#"G -> b =s c"
-			(fresh
-				'(!! opsUse j (Lsyl anr (Lsyl (bi1i (!! bytes_sliceAt j)) at)) @ Lmpd
-					(Lsyl anr (mpbid (Lsyl bytes_sliceIndex anrl) (anwl au))) @ sylc (!! seq_uniqueB j b c)
-					(anwl seq) anrr)))
+			'(!! opsUse j (Lsyl anr (Lsyl (bi1i (!! bytes_sliceAt j)) at)) @ Lmpd
+				(Lsyl anr (mpbid (Lsyl bytes_sliceIndex anrl) (anwl au))) @ sylc (!! seq_uniqueB j b c)
+				(anwl seq) anrr))
 		(theorem F pub seq_sliceSeq ((A N S K V class))
 			#"seq_of A N V -> pNat S -> pNat K -> (pAdd S K = N \/ paLT (pAdd S K) N) -> seq_of (bytes_slice A S K) K V"
-			(fresh
+			(with-dummies (aux1)
 				'(exp @ exp @ exp @ iand
 					(iand
 						(iand (iand anlr (La1i (!! ax_gen t bytes_cleanRel)))
@@ -217,8 +203,7 @@
 			#"A. w (P <-> w ec. S) -> E. s A. w (w es. s <-> P) -> E. s s = S"
 			'(!! eximd s @ exp @ Lsyl seq_eqOf @ sylc (al2imi bitr) anr anl))
 		(theorem F pub seq_materialize ((S N V class) (bound s set)) #"seq_of S N V -> E. s s = S"
-			(fresh
-				'(!! eex O
-					(exp @ sylc seq_repClose
-						(!! iald w @ ibid (La1i seq_repFwd) (sylc (!! seq_repBack w y b) anl anr))
-						(Lsyl (! ax_rep s y w O _) (Lsyl (!! seq_repFun s y w b) anr))) (!! omegaExists O))))))
+			'(!! eex O
+				(exp @ sylc seq_repClose
+					(!! iald w @ ibid (La1i seq_repFwd) (sylc (!! seq_repBack w y b) anl anr))
+					(Lsyl (! ax_rep s y w O _) (Lsyl (!! seq_repFun s y w b) anr))) (!! omegaExists O)))))

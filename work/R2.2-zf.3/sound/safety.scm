@@ -55,7 +55,7 @@
 			#"G -> ws_pr A B = ws_pr C D"
 			'(Lmpd h2 (Lsyl ws_prEq h1)))
 		(theorem F ws_sfStkCong ((A K J class)) #"K = J -> (ws_stk A K <-> ws_stk A J)"
-			(mm1-proof (tac-bind (ws-cw '(ws_stk A K) 'K) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (ws-cw '(ws_stk A K) 'K)))
 		(theorem F ws_sfOkEx ((S Root K Mem class) (bound k m set))
 			#"ws_isSet K -> ws_isSet Mem -> S = ws_ok K Mem /\ ws_stk Root K -> E. k E. m (S = ws_ok k m /\ ws_stk Root k)"
 			'(exp @ exp @ Lmpd anll @ eximd @ exp @ Lmpd (Lsyl anlr anl) @ eximd @ exp @ iand
@@ -64,8 +64,7 @@
 		(theorem F ws_sfTrapCong ((S A B class))
 			#"A = B -> ((S = ws_budget A \/ S = ws_bounds A) <-> (S = ws_budget B \/ S = ws_bounds B))"
 			(mm1-proof
-				(tac-bind (ws-cw '(or (wceq S (ws_budget A)) (wceq S (ws_bounds A))) 'A)
-					(lambda (%v2) (fresh %v2)))))
+				(ws-cw '(or (wceq S (ws_budget A)) (wceq S (ws_bounds A))) 'A)))
 		(theorem F ws_sfTrapEx ((S Mem class) (bound m set))
 			#"ws_isSet Mem -> S = ws_budget Mem \/ S = ws_bounds Mem -> E. m (S = ws_budget m \/ S = ws_bounds m)"
 			'(exp @ Lmpd anl @ eximd @ exp @ mpbird (Lsyl ws_sfTrapCong anr) (Lsyl anr anl)))
@@ -86,9 +85,9 @@
 					(!! eex k1 @ !! eex m1 @ Lsyl orl @ Lsyl orr @ Lsyl (ws_sfOkEx ws_setSet ws_setSet) anl))
 				(!! eex m1 @ Lsyl orr @ Lsyl (ws_sfTrapEx ws_setSet) anl)))
 		(theorem F ws_sfSetCong ((A B class)) #"A = B -> (ws_isSet A <-> ws_isSet B)"
-			(mm1-proof (tac-bind (ws-cw '(ws_isSet A) 'A) (lambda (%v3) (fresh %v3)))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cw '(ws_isSet A) 'A))))
 		(theorem F ws_sfStyEq ((M Root S T class)) #"S = T -> (ws_sty M Root S <-> ws_sty M Root T)"
-			(mm1-proof (tac-bind (ws-cw '(ws_sty M Root S) 'S) (lambda (%v4) (fresh %v4)))))
+			(mm1-proof (ws-cw '(ws_sty M Root S) 'S)))
 		(theorem F ws_sfJdgP ((G C D A Z P class))
 			#"ws_snd (ws_snd (ws_snd (ws_snd (ws_snd (ws_jdg G C D A Z P))))) = P"
 			'(mEqTr
@@ -103,22 +102,21 @@
 			#"S = T -> ws_sty M Root (ws_next M B T) -> ws_sty M Root (ws_next M B S)"
 			'(Lsyl bi2 (Lsyl ws_sfStyEq ws_nextCong)))
 		(theorem F ws_sfStkCongA ((A B K class)) #"A = B -> (ws_stk A K <-> ws_stk B K)"
-			(mm1-proof (tac-bind (ws-cw '(ws_stk A K) 'A) (lambda (%v5) (fresh %v5)))))
+			(mm1-proof (ws-cw '(ws_stk A K) 'A)))
 		(theorem F ws_sfRunCode ((C C2 K W Ls Fs U Mem class))
 			#"C = C2 -> ws_run C K W Ls Fs U Mem = ws_run C2 K W Ls Fs U Mem"
-			(mm1-proof (tac-bind (ws-cc '(ws_run C K W Ls Fs U Mem) 'C) (lambda (%v6) (fresh %v6)))))
+			(mm1-proof (ws-cc '(ws_run C K W Ls Fs U Mem) 'C)))
 		(theorem F ws_sfInstd ((G wff) (O V O2 V2 Bc class) (h1 #"G -> O = O2") (h2 #"G -> V = V2"))
 			#"G -> ws_cons (ws_inst O V) Bc = ws_cons (ws_inst O2 V2) Bc"
 			'(ws_sfPrEqd (ws_sfPrEqd h1 h2) (La1i mEqId)))
 		(theorem F ws_sfDerCong ((F L R G C D A Z P P2 class))
 			#"P = P2 -> (ws_der F L R (ws_jdg G C D A Z P) <-> ws_der F L R (ws_jdg G C D A Z P2))"
-			(mm1-proof (tac-bind (ws-cw '(ws_der F L R (ws_jdg G C D A Z P)) 'P) (lambda (%v7) (fresh %v7)))))
+			(mm1-proof (ws-cw '(ws_der F L R (ws_jdg G C D A Z P)) 'P)))
 		# The peak of a derived judgment is a set
 		(theorem F ws_sfDerSet ((F L R G C D A Z P class)) #"ws_der F L R (ws_jdg G C D A Z P) -> ws_isSet P"
-			(fresh
-				'(!! eex t @ Lsyl
-					(!! eex i @ !! eex r @ Lsyl (bi1i (ws_sfSetCong ws_sfJdgP)) @ Lsyl ws_sfSnd5 @ mpbid
-						(Lsyl ws_sfSetCong anr) (La1i (ws_fstSet (! ws_setSet r)))) anr)))
+			'(!! eex t @ Lsyl
+				(!! eex i @ !! eex r @ Lsyl (bi1i (ws_sfSetCong ws_sfJdgP)) @ Lsyl ws_sfSnd5 @ mpbid
+					(Lsyl ws_sfSetCong anr) (La1i (ws_fstSet (! ws_setSet r)))) anr))
 		(theorem F ws_sfExDer ((F L R G C D A Z Q class) (bound q set))
 			#"ws_isSet Q -> ws_der F L R (ws_jdg G C D A Z Q) -> E. q ws_der F L R (ws_jdg G C D A Z q)"
 			'(!! eex a @ exp @ ! put q a _ _ @ exp @ mpbird
@@ -156,7 +154,7 @@
 						mm1-refine-value))))
 		(theorem F ws_sfCaseSimple ((M B Root L R G Z W Ls Fs Mem C A Kr U0 Kt P O V Bc N U Q Fl class))
 			#"ws_isSet (ws_run C Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem -> ws_stk A Kr -> ws_tys Z -> ws_tys Kt -> (C = ws_cons (ws_inst O V) Bc /\ ws_effect (ws_funcs M) L G O V N U Fl /\ ws_popd mz A N Kt /\ ws_der (ws_funcs M) L R (ws_jdg G Bc mz (ws_app U Kt) Z Q) /\ P = ws_max (ws_height mz (ws_len A)) Q) -> ws_sty M Root (ws_next M B (ws_run C Kr W Ls Fs U0 Mem))"
-			(fresh
+			(with-dummies (aux1)
 				(ws-sf-fin (ws-sf-c 1 5) 'ws_pSimple
 					(list
 						(list 'iand
@@ -234,12 +232,11 @@
 		# A running function whose code is a derived judgment steps to a typed state
 		(theorem F ws_sfDer ((M B Root L R G Z W Ls Fs Mem C A Kr U0 P class))
 			#"ws_isSet (ws_run C Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem -> ws_der (ws_funcs M) L R (ws_jdg G C mz A Z P) -> ws_stk A Kr -> ws_sty M Root (ws_next M B (ws_run C Kr W Ls Fs U0 Mem))"
-			(fresh
+			(list 'exp
 				(list 'exp
 					(list 'exp
-						(list 'exp
-							(list 'Lmpd (list 'Lsyl 'ws_derInv (ws-proj 3 4))
-								(list '!! 'opsElim 'x (list 'exp (list 'Lmpd '(Lsyl anr anr) (ws-sf-eords (map ws-sf-case '(ws_sfCaseEnd ws_sfCaseSimple ws_sfCaseRet ws_sfCaseBr ws_sfCaseTail ws_sfCaseBlock ws_sfCaseLoop ws_sfCaseIf))))))))))))
+						(list 'Lmpd (list 'Lsyl 'ws_derInv (ws-proj 3 4))
+							(list '!! 'opsElim 'x (list 'exp (list 'Lmpd '(Lsyl anr anr) (ws-sf-eords (map ws-sf-case '(ws_sfCaseEnd ws_sfCaseSimple ws_sfCaseRet ws_sfCaseBr ws_sfCaseTail ws_sfCaseBlock ws_sfCaseLoop ws_sfCaseIf)))))))))))
 		(define (ws-sf-form n leaf mid)
 			(let*
 				((re (list 'Lsyl 'ws_sfRunCode (list 'Lsyl (ws-proj 1 n) 'anr)))
@@ -256,12 +253,11 @@
 		# A running function steps to a typed state
 		(theorem F ws_sfGuest ((M B Root L R G Z W Ls Fs Mem C A Kr U0 class))
 			#"ws_isSet (ws_run C Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem -> ws_ctype (ws_funcs M) L R G C A Z -> ws_stk A Kr -> ws_sty M Root (ws_next M B (ws_run C Kr W Ls Fs U0 Mem))"
-			(fresh
+			(list 'exp
 				(list 'exp
 					(list 'exp
-						(list 'exp
-							(list 'Lmpd (ws-proj 3 4)
-								(list 'eord (list 'eord (list '!! 'opsElim 'p (list 'exp (ws-sf-lmpds (list (list 'Lsyl (ws-proj 2 4) 'anl) 'anr (list 'Lsyl (ws-proj 4 4) 'anl)) (list 'Lsyl 'ws_sfDer (list 'Lsyl (ws-proj 1 4) 'anl))))) (list '!! 'opsElim 'd (list '!! 'opsElim 'x (list '!! 'opsElim 'f (list '!! 'opsElim 'k (ws-sf-form 4 'ws_pBr (list (list 'Lsyl (ws-proj 2 4) 'anr)))))))) (list '!! 'opsElim 'x (list '!! 'opsElim 'k (ws-sf-form 3 'ws_pRet '()))))))))))
+						(list 'Lmpd (ws-proj 3 4)
+							(list 'eord (list 'eord (list '!! 'opsElim 'p (list 'exp (ws-sf-lmpds (list (list 'Lsyl (ws-proj 2 4) 'anl) 'anr (list 'Lsyl (ws-proj 4 4) 'anl)) (list 'Lsyl 'ws_sfDer (list 'Lsyl (ws-proj 1 4) 'anl))))) (list '!! 'opsElim 'd (list '!! 'opsElim 'x (list '!! 'opsElim 'f (list '!! 'opsElim 'k (ws-sf-form 4 'ws_pBr (list (list 'Lsyl (ws-proj 2 4) 'anr)))))))) (list '!! 'opsElim 'x (list '!! 'opsElim 'k (ws-sf-form 3 'ws_pRet '())))))))))
 		(theorem F ws_sfTerm ((M B Root S class))
 			#"~ ws_live S -> ws_sty M Root S -> ws_sty M Root (ws_next M B S)"
 			'(exp @ mpbird (Lsyl ws_sfStyEq @ Lsyl ws_ifF anl) anr))
@@ -276,15 +272,14 @@
 		# Preservation: a step from a well-typed state of a validated module gives a well-typed state
 		(theorem F pub ws_preservation ((M B Root S class))
 			#"ws_isSet S -> ws_sty M Root S -> ws_sty M Root (ws_next M B S)"
-			(fresh
-				(list 'exp
-					(list 'Lmpd 'anr
-						(ws-sf-eords
-							(list (ws-sf-elims '(k v u m) (ws-sf-run 5 'ws_pRootCall '(2 3 4 5)))
-								(ws-sf-elims '(k v u m) (ws-sf-run 3 'ws_pRootEnd '(2 3)))
-								(ws-sf-elims '(c k v ls fs u m l r g z a) (ws-sf-run 4 'ws_sfGuest '(2 3 4)))
-								(ws-sf-elims '(k m) '(exp (Lmpd (Lsyl anr anl) (Lsyl ws_sfTerm (mtbird (Lsyl ws_liveCong (Lsyl anll anr)) (La1i ws_okNotLive))))))
-								(ws-sf-elims '(m) '(exp (Lmpd (Lsyl anr anl) (Lsyl ws_sfTerm (Lsyl (eori (mtbird ws_liveCong (La1i ws_budgetNotLive)) (mtbird ws_liveCong (La1i ws_boundsNotLive))) (Lsyl anl anr))))))))))))
+			(list 'exp
+				(list 'Lmpd 'anr
+					(ws-sf-eords
+						(list (ws-sf-elims '(k v u m) (ws-sf-run 5 'ws_pRootCall '(2 3 4 5)))
+							(ws-sf-elims '(k v u m) (ws-sf-run 3 'ws_pRootEnd '(2 3)))
+							(ws-sf-elims '(c k v ls fs u m l r g z a) (ws-sf-run 4 'ws_sfGuest '(2 3 4)))
+							(ws-sf-elims '(k m) '(exp (Lmpd (Lsyl anr anl) (Lsyl ws_sfTerm (mtbird (Lsyl ws_liveCong (Lsyl anll anr)) (La1i ws_okNotLive))))))
+							(ws-sf-elims '(m) '(exp (Lmpd (Lsyl anr anl) (Lsyl ws_sfTerm (Lsyl (eori (mtbird ws_liveCong (La1i ws_budgetNotLive)) (mtbird ws_liveCong (La1i ws_boundsNotLive))) (Lsyl anl anr)))))))))))
 		(theorem F ws_sfStepNext ((M B S T class)) #"ws_step M B S T -> T = ws_next M B S"
 			'anr)
 		(theorem F pub ws_preserveStep ((M B Root S T class))
@@ -304,7 +299,7 @@
 		(theorem F ws_sfSetE () #"ws_isSet bytes_empty"
 			'(ws_seqSet (! seq_emptySeq seq_univ)))
 		(theorem F ws_sfNatCong ((A B class)) #"A = B -> (pNat A <-> pNat B)"
-			(mm1-proof (tac-bind (ws-cw '(pNat A) 'A) (lambda (%v8) (fresh %v8)))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cw '(pNat A) 'A))))
 		(theorem F ws_sfMemSet ((Mem class)) #"ws_memOk Mem -> ws_isSet (ws_mBytes Mem)"
 			'(Lsyl ws_seqSet (bi1i seq_bytes)))
 		# The initial memory of a validated module whose data fits satisfies the invariant
@@ -315,7 +310,7 @@
 					(letrec ((v (lambda (k) (list 'Lsyl (ws-proj k 6) 'anl))))
 						(let ((pn (list 'sylc 'ws_leNat (v 2) (list 'sylc 'ws_leNat (v 3) '(La1i tu10000)))))
 							(tac-bind
-								(fresh (list 'exp (list 'iand (list 'iand (list 'Lmpd (v 4) (list '!! 'opsElim 'n (list 'exp (list 'Lmpd '(Lsyl anr anl) (list 'Lmpd (list 'Lsyl pn 'anl) '(Lsyl ws_memOkBoot anr)))))) (list 'mpbird '(La1i (ws_sfNatCong ws_getMPages)) pn)) (list 'mpbird '(La1i (ws_leCong ws_getMPages mEqId)) (v 2)))))
+								(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14) (list 'exp (list 'iand (list 'iand (list 'Lmpd (v 4) (list '!! 'opsElim 'n (list 'exp (list 'Lmpd '(Lsyl anr anl) (list 'Lmpd (list 'Lsyl pn 'anl) '(Lsyl ws_memOkBoot anr)))))) (list 'mpbird '(La1i (ws_sfNatCong ws_getMPages)) pn)) (list 'mpbird '(La1i (ws_leCong ws_getMPages mEqId)) (v 2)))))
 								mm1-refine-value))))))
 		# Booting a validated module whose data fits, on arguments typed by function 0's parameters
 		(theorem F pub ws_bootTyped ((M Args class))
@@ -329,14 +324,13 @@
 		# Pairs `(n, v)` with `v` well typed, the invariant of the run fold
 		(def F local ws_sfInv ((M Root class) (dummy a b set)) class #"relationClass a b (ws_sty M Root b)")
 		(theorem F ws_sfInvAt ((M Root class) (n v set)) #"iterEdge n v (ws_sfInv M Root) <-> ws_sty M Root v"
-			(fresh '(relationAt @ exp @ Lsyl ws_sfStyEq (Lsyl (bi2i mSetEq) anr))))
+			'(!! relationAt aux1 aux2 @ exp @ Lsyl ws_sfStyEq (Lsyl (bi2i mSetEq) anr)))
 		(theorem F ws_sfStable ((M B Root class) (s set))
 			#"ws_sty M Root s -> foldStable s (ws_edge M B) (ws_sfInv M Root)"
-			(fresh
-				'(iand (!! iald e @ a1d @ Lsyl (bi2i ws_sfInvAt) Lid)
-					(La1i @ !! ax_gen n @ !! ax_gen m @ !! ax_gen v @ !! ax_gen w @ exp @ exp @ Lsyl
-						(bi2i ws_sfInvAt) @ Lmpd (Lsyl (bi1i ws_edgeAt) anr) @ Lmpd
-						(Lsyl (bi1i ws_sfInvAt) anll) @ La1i (ws_preserveStep (! ws_setSet v))))))
+			'(iand (!! iald e @ a1d @ Lsyl (bi2i ws_sfInvAt) Lid)
+				(La1i @ !! ax_gen n @ !! ax_gen m @ !! ax_gen v @ !! ax_gen w @ exp @ exp @ Lsyl
+					(bi2i ws_sfInvAt) @ Lmpd (Lsyl (bi1i ws_edgeAt) anr) @ Lmpd
+					(Lsyl (bi1i ws_sfInvAt) anll) @ La1i (ws_preserveStep (! ws_setSet v)))))
 		# Type safety: every state of every finite run from the boot of a validated module is well typed
 		(theorem F pub ws_runTyped ((M B Args N S class))
 			#"ws_valid M -> ws_fits M -> ws_stk (ws_rev (ws_params (ws_f0 M))) Args -> ws_steps M B N (ws_boot M Args) S -> ws_sty M (ws_rev (ws_results (ws_f0 M))) S"
@@ -346,7 +340,7 @@
 						(let
 							((st (list 'mpbird (list 'Lsyl 'ws_sfStyEq (body 1)) '(Lsyl (Lmpd anr (sylc ws_bootTyped anll anlr)) anl))))
 							(tac-bind
-								(fresh (list 'exp (list 'exp (list '!! 'ws_runE 's 't 'k (list 'mpbid (list 'Lsyl 'ws_sfStyEq (body 2)) (list 'Lsyl '(bi1i ws_sfInvAt) (list 'sylc 'foldInduction (list 'Lsyl 'ws_sfStable st) (body 5))))))))
+								(refine (list 'exp (list 'exp (list '!! 'ws_runE 's 't 'k (list 'mpbid (list 'Lsyl 'ws_sfStyEq (body 2)) (list 'Lsyl '(bi1i ws_sfInvAt) (list 'sylc 'foldInduction (list 'Lsyl 'ws_sfStable st) (body 5))))))))
 								mm1-refine-value))))))
 		# Type safety: no state of a finite run is malformed, and each steps or is a typed success or a trap
 		(theorem F pub ws_typeSafety ((M B Args N S X class) (bound k m set))
@@ -354,9 +348,9 @@
 			'(exp @ exp @ exp @ Lsyl (iand ws_notBad ws_progress) @ Lmpd anr @ Lmpd anlr @ Lmpd anllr @ Lsyl
 				ws_runTyped an3l))
 		(theorem F ws_sfMemInvCong ((M A B class)) #"A = B -> (ws_memInv M A <-> ws_memInv M B)"
-			(mm1-proof (tac-bind (ws-cw '(ws_memInv M A) 'A) (lambda (%v9) (fresh %v9)))))
+			(mm1-proof (ws-cw '(ws_memInv M A) 'A)))
 		(theorem F ws_sfMemCong ((S T class)) #"S = T -> ws_mem S = ws_mem T"
-			(mm1-proof (tac-bind (ws-cc '(ws_mem S) 'S) (lambda (%v10) (fresh %v10)))))
+			(mm1-proof (ws-cc '(ws_mem S) 'S)))
 		(theorem F ws_sfMemOf ((S C K V L F U Mem class)) #"S = ws_run C K V L F U Mem -> ws_mem S = Mem"
 			'(mEqTrd ws_sfMemCong (La1i ws_getMem)))
 		(theorem F ws_sfMemLive ((M Root S class)) #"ws_sty M Root S -> ws_live S -> ws_memInv M (ws_mem S)"
@@ -409,14 +403,14 @@
 			'(exp @ exp @ exp @ Lsyl ws_sfMemOk @ Lmpd anr @ Lmpd anlr @ Lmpd anllr @ Lsyl ws_runTyped an3l))
 		(theorem F ws_sfMemSeq ((Mem class))
 			#"ws_memOk Mem -> seq_of (ws_mBytes Mem) (pMul (ws_mPages Mem) ws_page) seq_univ"
-			(fresh '(sylc seq_widen (bi1i seq_bytes) (La1i @ !! ax_gen x @ La1i (! seq_univAt x)))))
+			'(sylc seq_widen (bi1i seq_bytes) (La1i @ !! ax_gen x @ La1i (! seq_univAt x))))
 		(theorem F ws_sfStackCong ((S T class)) #"S = T -> ws_stack S = ws_stack T"
-			(mm1-proof (tac-bind (ws-cc '(ws_stack S) 'S) (lambda (%v11) (fresh %v11)))))
+			(mm1-proof (ws-cc '(ws_stack S) 'S)))
 		(theorem F ws_sfSeqN ((S N N2 V class)) #"N = N2 -> (seq_of S N V <-> seq_of S N2 V)"
-			(mm1-proof (tac-bind (ws-cw '(seq_of S N V) 'N) (lambda (%v12) (fresh %v12)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (ws-cw '(seq_of S N V) 'N))))
 		(theorem F ws_sfSeqK ((K K2 class))
 			#"K = K2 -> (seq_of K (ws_len K) seq_univ <-> seq_of K2 (ws_len K2) seq_univ)"
-			(mm1-proof (tac-bind (ws-cw '(seq_of K (ws_len K) seq_univ) 'K) (lambda (%v13) (fresh %v13)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (ws-cw '(seq_of K (ws_len K) seq_univ) 'K))))
 		(theorem F ws_sfStkSeq ((A K class)) #"ws_stk A K -> seq_of K (ws_len K) seq_univ"
 			'(mpbird (Lsyl ws_sfSeqN ws_stkLen) ws_stkSeq))
 		(theorem F ws_sfStackTo ((S C K V L F U Mem A class))
@@ -440,15 +434,14 @@
 					(eori (mtbird ws_liveCong (La1i ws_budgetNotLive))
 						(mtbird ws_liveCong (La1i ws_boundsNotLive))) anl)))
 		(theorem F ws_sfAtCong ((S T class) (i b set)) #"S = T -> (bytes_at S i b <-> bytes_at T i b)"
-			(mm1-proof (tac-bind (ws-cw '(bytes_at S i b) 'S) (lambda (%v14) (fresh %v14)))))
+			(mm1-proof (ws-cw '(bytes_at S i b) 'S)))
 		(theorem F ws_sfAt0 ((S X T N V class) (h #"seq_of S N V") (hx #"ws_isSet X") (e #"S = seq_cons X T"))
 			#"ws_at S mz = X"
-			(fresh
-				'(ax_mp (ws_natSet pZeroNat) @ !! eex i @ Lmpd (La1i hx) @ Lcom12 @ !! eex x @ Lcom12 @ exp @
-					mEqTrd
-					(sylc (ws_atVal h)
-						(Lsyl (bi2i (ws_sfAtCong e)) @ Lsyl bytes_catL @ Lsyl (bi2i bytes_oneAt) @ iand anl
-							anr) anl) anr)))
+			'(ax_mp (ws_natSet pZeroNat) @ !! eex i @ Lmpd (La1i hx) @ Lcom12 @ !! eex x @ Lcom12 @ exp @
+				mEqTrd
+				(sylc (ws_atVal h)
+					(Lsyl (bi2i (ws_sfAtCong e)) @ Lsyl bytes_catL @ Lsyl (bi2i bytes_oneAt) @ iand anl
+						anr) anl) anr))
 		# Zero fill on every run: when a reachable state grows the memory by `D` pages within the maximum, the
 		# `D * 65536` new octets of the next state read 0
 		(theorem F pub ws_runGrowZero

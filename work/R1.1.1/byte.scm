@@ -37,5 +37,6 @@
 			'(iand lt (word_quoI (La1i pZeroNat) (mEqTrd (Lsyl Taddeq1 (Dmul01 nm)) (Dadd01 nx)))))
 		(theorem F pub word_octetZero ((x set) (bound i set))
 			#"zEmpty i -> word_below word_mod8 x -> word_octet x i x"
-			'(exp @ iand (iand (iand anrl (Lsyl finiteZero anl)) anrl)
-				(! orld _ _ (wa _ (wex aux1 (wex aux2 _))) (iand anl (word_remSelfD (Lsyl indNatCv anrl) (La1i word_mod8Nat) anrr)))))))
+			(with-dummies (aux1 aux2)
+				'(exp @ iand (iand (iand anrl (Lsyl finiteZero anl)) anrl)
+					(orld (iand anl (word_remSelfD (Lsyl indNatCv anrl) (La1i word_mod8Nat) anrr))))))))

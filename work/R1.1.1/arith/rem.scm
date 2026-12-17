@@ -20,8 +20,9 @@
 		(theorem F word_splitSucc ((A class)) #"pNat A -> word_split (ms A)"
 			'(!! eex k @ orrd @ Lsyl (!! iex k) @ iand anl (opsSym (Tsuceqd anr))))
 		(theorem F word_splitNat ((A class)) #"pNat A -> word_split A"
-			'(!! interpInd x y word_splitCong word_splitCong word_splitCong word_splitCong (! orl _ (wex aux1 _) mEqId)
-				(a1d word_splitSucc)))
+			(with-dummies (aux1)
+				'(!! interpInd x y word_splitCong word_splitCong word_splitCong word_splitCong (orl mEqId)
+					(a1d word_splitSucc))))
 		(def F local word_hasRem ((T M class) (dummy r set)) wff #"E. r (finiteNat r /\ paRem T M r)")
 		(theorem F word_ltCongL ((A B M class)) #"A = B -> (paLT A M <-> paLT B M)"
 			'(!! exeqd d @ aneq2d @ Teqeq1d @ Lsyl Taddeq1 Tsuceq))

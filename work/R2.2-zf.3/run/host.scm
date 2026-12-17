@@ -34,25 +34,23 @@
 				(ordSucc (seq_nat ht) pZeroNat) (ordZeroLeast (seq_nat ht))))
 		(theorem F ws_minusAt ((Z N class) (x set) (bound k set))
 			#"x ec. ws_minus Z N <-> E. k (finiteNat k /\ pAdd N k = Z /\ x es. k)"
-			(fresh '(mBeta @ exeqd @ aneq2d elemEq)))
+			'(!! mBeta aux1 @ exeqd @ aneq2d elemEq))
 		(theorem F pub ws_minusOf ((Z N K class)) #"pNat N -> pNat K -> pAdd N K = Z -> ws_minus Z N = K"
-			(fresh
-				'(exp @ exp @ Lsyl (bi2i df_cleq) @ !! iald x @ ibid
-					(syl5 (bi1i ws_minusAt) @ Lcom12 @ !! eex k @ Lcom12 @ exp @ mpbid
-						(Lsyl bCEval @ Lmpd (sylc Teqtr4 (Lsyl anlr anr) (Lsyl anr anl)) @ Lmpd
-							(Lsyl anll anl) @ sylc word_cancel (Lsyl bNatCv (Lsyl anll anr)) (Lsyl anlr anl))
-						(Lsyl (bi2i mMember) anrr))
-					(exp @ !! opsUseNat e (Lsyl anlr anl) @ Lsyl (bi2i ws_minusAt) @ Lsyl (!! iex e) @ iand
-						(iand anrl (mEqTrd (Lsyl Taddeq2 anrr) (Lsyl anr (Lsyl anl anl))))
-						(Lsyl (bi1i mMember) @ mpbird (Lsyl bCEval anrr) (Lsyl anr anl))))))
+			'(exp @ exp @ Lsyl (bi2i df_cleq) @ !! iald x @ ibid
+				(syl5 (bi1i ws_minusAt) @ Lcom12 @ !! eex k @ Lcom12 @ exp @ mpbid
+					(Lsyl bCEval @ Lmpd (sylc Teqtr4 (Lsyl anlr anr) (Lsyl anr anl)) @ Lmpd
+						(Lsyl anll anl) @ sylc word_cancel (Lsyl bNatCv (Lsyl anll anr)) (Lsyl anlr anl))
+					(Lsyl (bi2i mMember) anrr))
+				(exp @ !! opsUseNat e (Lsyl anlr anl) @ Lsyl (bi2i ws_minusAt) @ Lsyl (!! iex e) @ iand
+					(iand anrl (mEqTrd (Lsyl Taddeq2 anrr) (Lsyl anr (Lsyl anl anl))))
+					(Lsyl (bi1i mMember) @ mpbird (Lsyl bCEval anrr) (Lsyl anr anl)))))
 		(theorem F ws_repEqX ((X Y N class)) #"X = Y -> seq_rep X N = seq_rep Y N"
-			(mm1-proof (tac-bind (ws-cc '(seq_rep X N) 'X) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cc '(seq_rep X N) 'X))))
 		(theorem F ws_minusEqN ((Z N M class)) #"N = M -> ws_minus Z N = ws_minus Z M"
-			(mm1-proof (tac-bind (ws-cc '(ws_minus Z N) 'N) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (ws-cc '(ws_minus Z N) 'N))))
 		(theorem F ws_isSetCong ((A B class)) #"A = B -> (ws_isSet A <-> ws_isSet B)"
-			(fresh '(exeqd Teqeq2)))
+			'(!! exeqd aux1 Teqeq2))
 		(theorem F ws_repSeqZ ((N class)) #"pNat N -> seq_of (seq_rep mz N) N seq_univ"
-			(fresh
-				'(!! opsUse z (La1i emptySet) @ mpbid
-					(Lsyl seq_ofCong (Lsyl ws_repEqX (Lsyl mZeroBridge anr)))
-					(Lmpd (La1i seq_univAt) (Lsyl seq_repSeq anl)))))))
+			'(!! opsUse z (La1i emptySet) @ mpbid
+				(Lsyl seq_ofCong (Lsyl ws_repEqX (Lsyl mZeroBridge anr)))
+				(Lmpd (La1i seq_univAt) (Lsyl seq_repSeq anl))))))

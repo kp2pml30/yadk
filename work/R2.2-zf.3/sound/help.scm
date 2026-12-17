@@ -11,46 +11,42 @@
 		(define F (unit "R2.2-zf.3/sound/help"))
 		(import-unit F R2.2-zf.3/sound/ctx:F)
 		(theorem F ws_hpStkCong ((A K A2 K2 class)) #"A = A2 -> K = K2 -> (ws_stk A K <-> ws_stk A2 K2)"
-			(mm1-proof (tac-bind (ws-ccw '(ws_stk A K) '(A K) '(A2 K2) 2) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (ws-ccw '(ws_stk A K) '(A K) '(A2 K2) 2)))
 		(theorem F ws_hpMemCong ((M X X2 class)) #"X = X2 -> (ws_memInv M X <-> ws_memInv M X2)"
-			(mm1-proof (tac-bind (ws-cw '(ws_memInv M X) 'X) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) (ws-cw '(ws_memInv M X) 'X))))
 		(theorem F ws_cong_ws_memInv ((M X X2 class)) #"X = X2 -> (ws_memInv M X <-> ws_memInv M X2)"
 			'ws_hpMemCong)
 		(theorem F ws_hpFctxCong ((M Root Fs R Fs2 R2 class))
 			#"Fs = Fs2 -> R = R2 -> (ws_fctx M Root Fs R <-> ws_fctx M Root Fs2 R2)"
 			(mm1-proof
-				(tac-bind (ws-ccw '(ws_fctx M Root Fs R) '(Fs R) '(Fs2 R2) 2) (lambda (%v3) (fresh %v3)))))
+				(mm1-with-dummies (aux1 aux2 aux3) (ws-ccw '(ws_fctx M Root Fs R) '(Fs R) '(Fs2 R2) 2))))
 		(theorem F ws_hpLctxCong ((F L R Ls G Z L2 R2 Ls2 G2 Z2 class))
 			#"L = L2 -> R = R2 -> Ls = Ls2 -> G = G2 -> Z = Z2 -> (ws_lctx F L R Ls G Z <-> ws_lctx F L2 R2 Ls2 G2 Z2)"
 			(mm1-proof
-				(tac-bind (ws-ccw '(ws_lctx F L R Ls G Z) '(L R Ls G Z) '(L2 R2 Ls2 G2 Z2) 5)
-					(lambda (%v4) (fresh %v4)))))
+				(ws-ccw '(ws_lctx F L R Ls G Z) '(L R Ls G Z) '(L2 R2 Ls2 G2 Z2) 5)))
 		(theorem F ws_cong_ws_fctx ((M Root Fs R Fs2 R2 class))
 			#"Fs = Fs2 -> R = R2 -> (ws_fctx M Root Fs R <-> ws_fctx M Root Fs2 R2)"
 			'ws_hpFctxCong)
 		(theorem F ws_hpGuestCong ((M Root L R G Z W Ls Fs Mem L2 R2 G2 Z2 W2 Ls2 Fs2 Mem2 class))
 			#"L = L2 -> R = R2 -> G = G2 -> Z = Z2 -> W = W2 -> Ls = Ls2 -> Fs = Fs2 -> Mem = Mem2 -> (ws_guest M Root L R G Z W Ls Fs Mem <-> ws_guest M Root L2 R2 G2 Z2 W2 Ls2 Fs2 Mem2)"
 			(mm1-proof
-				(tac-bind
-					(ws-ccw '(ws_guest M Root L R G Z W Ls Fs Mem) '(L R G Z W Ls Fs Mem)
-						'(L2 R2 G2 Z2 W2 Ls2 Fs2 Mem2) 8) (lambda (%v5) (fresh %v5)))))
+				(ws-ccw '(ws_guest M Root L R G Z W Ls Fs Mem) '(L R G Z W Ls Fs Mem)
+					'(L2 R2 G2 Z2 W2 Ls2 Fs2 Mem2) 8)))
 		(theorem F ws_hpCtypeCong ((F L R G C A Z L2 R2 G2 C2 A2 Z2 class))
 			#"L = L2 -> R = R2 -> G = G2 -> C = C2 -> A = A2 -> Z = Z2 -> (ws_ctype F L R G C A Z <-> ws_ctype F L2 R2 G2 C2 A2 Z2)"
 			(mm1-proof
-				(tac-bind (ws-ccw '(ws_ctype F L R G C A Z) '(L R G C A Z) '(L2 R2 G2 C2 A2 Z2) 6)
-					(lambda (%v6) (fresh %v6)))))
+				(ws-ccw '(ws_ctype F L R G C A Z) '(L R G C A Z) '(L2 R2 G2 C2 A2 Z2) 6)))
 		(theorem F ws_cong_ws_guest ((M Root L R G Z W Ls Fs Mem L2 R2 G2 Z2 W2 Ls2 Fs2 Mem2 class))
 			#"L = L2 -> R = R2 -> G = G2 -> Z = Z2 -> W = W2 -> Ls = Ls2 -> Fs = Fs2 -> Mem = Mem2 -> (ws_guest M Root L R G Z W Ls Fs Mem <-> ws_guest M Root L2 R2 G2 Z2 W2 Ls2 Fs2 Mem2)"
 			'ws_hpGuestCong)
 		(theorem F ws_hpStyCong ((M Root S S2 class)) #"S = S2 -> (ws_sty M Root S <-> ws_sty M Root S2)"
-			(mm1-proof (tac-bind (ws-cw '(ws_sty M Root S) 'S) (lambda (%v7) (fresh %v7)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12) (ws-cw '(ws_sty M Root S) 'S))))
 		(theorem F ws_hpExd
 			((G wff) (bound x set) (A class) (p (wff x)) (q wff) (h #"x = A -> (p <-> q)")
 				(hs #"G -> ws_isSet A") (hq #"G -> q"))
 			#"G -> E. x p"
-			(fresh
-				'(!! opsUse a hs @ ! put x a _ _ @ exp @ mpbird
-					(Lsyl h @ mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anr anr)) (Lsyl hq (Lsyl anl anr)))))
+			'(!! opsUse a hs @ ! put x a _ _ @ exp @ mpbird
+				(Lsyl h @ mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anr anr)) (Lsyl hq (Lsyl anl anr))))
 		(theorem F ws_hpRunSet
 			((G wff) (C K V L F U Mem class) (h1 #"G -> ws_isSet C") (h2 #"G -> ws_isSet K")
 				(h3 #"G -> ws_isSet V") (h4 #"G -> ws_isSet L") (h5 #"G -> ws_isSet F")
@@ -93,24 +89,24 @@
 			#"ws_isSet (ws_run (ws_cons (ws_inst ws_tCall mz) mz) K W mz mz U Mem) -> ws_valid M -> ws_stk (ws_rev (ws_params (ws_f0 M))) K -> Root = ws_rev (ws_results (ws_f0 M)) -> ws_memInv M Mem -> ws_sty M Root (ws_run (ws_cons (ws_inst ws_tCall mz) mz) K W mz mz U Mem)"
 			(mm1-proof
 				(let* ((s (ws-proj 1 5)))
-					(tac-bind
+					(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
 						(tac-bind
 							(ws-hp-intro 1 '(ws_run (ws_cons (ws_inst ws_tCall mz) mz) K W mz mz U Mem)
 								'(K W U Mem) (map (lambda (i) (ws-hp-fld i s)) '(1 2 5 6))
 								(list 'e (ws-proj 2 5) (ws-proj 3 5) (ws-proj 4 5) (ws-proj 5 5)))
-							(lambda (%v20) (tac-return (ws-exps 5 %v20)))) (lambda (%v21) (fresh %v21))))))
+							(lambda (%v20) (tac-return (ws-exps 5 %v20))))))))
 		(theorem F pub ws_styRootEnd ((M Root K W U Mem class))
 			#"ws_isSet (ws_run mz K W mz mz U Mem) -> ws_stk Root K -> ws_memInv M Mem -> ws_sty M Root (ws_run mz K W mz mz U Mem)"
 			(mm1-proof
 				(let* ((s (ws-proj 1 3)))
-					(tac-bind
+					(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
 						(tac-bind
 							(ws-hp-intro 2 '(ws_run mz K W mz mz U Mem) '(K W U Mem)
 								(map (lambda (i) (ws-hp-fld i s)) '(1 2 5 6))
 								(list 'e (ws-proj 2 3) (ws-proj 3 3)))
-							(lambda (%v22) (tac-return (ws-exps 3 %v22)))) (lambda (%v23) (fresh %v23))))))
+							(lambda (%v22) (tac-return (ws-exps 3 %v22))))))))
 		(theorem F ws_hpLctxSet ((F L R Ls G Z class)) #"ws_lctx F L R Ls G Z -> ws_isSet (ws_lc Ls G Z)"
-			(fresh '(!! eex s @ !! eex t @ !! eex k @ Lsyl iex (Lsyl anr anl))))
+			'(!! eex s @ !! eex t @ !! eex k @ Lsyl iex (Lsyl anr anl)))
 		(theorem F pub ws_styGuest ((M Root L R G Z W Ls Fs Mem C A K U class))
 			#"ws_isSet (ws_run C K W Ls Fs U Mem) -> ws_guest M Root L R G Z W Ls Fs Mem -> ws_ctype (ws_funcs M) L R G C A Z -> ws_stk A K -> ws_sty M Root (ws_run C K W Ls Fs U Mem)"
 			(mm1-proof
@@ -119,38 +115,38 @@
 						(lc (list 'Lsyl 'anr (list 'Lsyl 'anl (list 'Lsyl 'anl (ws-proj 2 4)))))
 						(lw (list 'Lsyl 'anr (list 'Lsyl 'anl (ws-proj 2 4))))
 						(ls (list 'Lsyl 'ws_hpLctxSet lc)))
-					(tac-bind
+					(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
 						(tac-bind
 							(ws-hp-intro 3 '(ws_run C K W Ls Fs U Mem) '(C K W Ls Fs U Mem L R G Z A)
 								(ws-cat (map (lambda (i) (ws-hp-fld i s)) '(0 1 2 3 4 5 6)) (list (list 'Lsyl 'ws_tysSet (list 'Lsyl 'ws_stkTys lw)) (list 'Lsyl 'anr (list 'Lsyl 'ws_lctxSeq lc)) (list 'Lsyl 'ws_prSetL (list 'Lsyl 'ws_prSetR ls)) (list 'Lsyl 'ws_prSetR (list 'Lsyl 'ws_prSetR ls)) (list 'Lsyl 'ws_tysSet (list 'Lsyl 'ws_stkTys (ws-proj 4 4)))))
 								(list 'e (ws-proj 2 4) (ws-proj 3 4) (ws-proj 4 4)))
-							(lambda (%v24) (tac-return (ws-exps 4 %v24)))) (lambda (%v25) (fresh %v25))))))
+							(lambda (%v24) (tac-return (ws-exps 4 %v24))))))))
 		(theorem F pub ws_styOk ((M Root K Mem class))
 			#"ws_isSet (ws_ok K Mem) -> ws_stk Root K -> ws_memInv M Mem -> ws_sty M Root (ws_ok K Mem)"
 			(mm1-proof
 				(let* ((s (ws-proj 1 3)))
-					(tac-bind
+					(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
 						(tac-bind
 							(ws-hp-intro 4 '(ws_ok K Mem) '(K Mem)
 								(list (list 'Lsyl 'ws_prSetL (list 'Lsyl 'ws_prSetR s)) (list 'Lsyl 'ws_prSetR (list 'Lsyl 'ws_prSetR s)))
 								(list 'e (ws-proj 2 3) (ws-proj 3 3)))
-							(lambda (%v26) (tac-return (ws-exps 3 %v26)))) (lambda (%v27) (fresh %v27))))))
+							(lambda (%v26) (tac-return (ws-exps 3 %v26))))))))
 		(theorem F pub ws_styBudget ((M Root Mem class))
 			#"ws_isSet Mem -> ws_memInv M Mem -> ws_sty M Root (ws_budget Mem)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
 					(tac-bind
 						(ws-hp-intro 5 '(ws_budget Mem) '(Mem) (list (ws-proj 1 2))
 							(list '(orld (La1i mEqId)) (ws-proj 2 2)))
-						(lambda (%v28) (tac-return (ws-exps 2 %v28)))) (lambda (%v29) (fresh %v29)))))
+						(lambda (%v28) (tac-return (ws-exps 2 %v28)))))))
 		(theorem F pub ws_styBounds ((M Root Mem class))
 			#"ws_isSet Mem -> ws_memInv M Mem -> ws_sty M Root (ws_bounds Mem)"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
 					(tac-bind
 						(ws-hp-intro 5 '(ws_bounds Mem) '(Mem) (list (ws-proj 1 2))
 							(list '(orrd (La1i mEqId)) (ws-proj 2 2)))
-						(lambda (%v30) (tac-return (ws-exps 2 %v30)))) (lambda (%v31) (fresh %v31)))))
+						(lambda (%v30) (tac-return (ws-exps 2 %v30)))))))
 		(theorem F ws_hpLeApp ((R K class)) #"ws_tys R -> ws_tys K -> ws_le (ws_len R) (ws_len (ws_app R K))"
 			(let* ((nn '(Lsyl seq_nat (Lsyl ws_tysSeq anl))) (nj '(Lsyl seq_nat (Lsyl ws_tysSeq anr))))
 				`(exp
@@ -207,7 +203,7 @@
 		# Returning `R ++ K` operands to the top frame gives a typed state
 		(theorem F pub ws_hReturn ((M Root R K Kr Fs Mem class))
 			#"ws_isSet Kr -> ws_isSet Mem -> ws_valid M -> ~ Fs = mz -> ws_fctx M Root Fs R -> ws_stk (ws_app R K) Kr -> ws_tys K -> ws_memInv M Mem -> ws_sty M Root (ws_return Kr Fs Mem)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28)
 				(ws-exps 8
 					`(Lmpd (sylc ws_fctxPop ,(ws-proj 5 8) ,(ws-proj 4 8))
 						(Lcom12

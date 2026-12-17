@@ -210,7 +210,7 @@
 			'(ws_stepsIter ws_xLowSteps))
 		# 4.4: the module's memory fits, and invocation of export 0 with `[1]` is state 0
 		(theorem F ws_imageEqD ((D E Z class)) #"D = E -> ws_image D Z = ws_image E Z"
-			(mm1-proof (tac-bind (ws-cc '(ws_image D Z) 'D) (lambda (%v18) (fresh %v18)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (ws-cc '(ws_image D Z) 'D))))
 		(theorem F pub ws_xInvocation () #"ws_invoke ws_xMod ws_xArgs = ws_xStart"
 			'(ws_runEq mEqId mEqId mEqId mEqId mEqId mEqId (ws_imageEqD ws_getData)))
 		(theorem F pub ws_xFits () #"ws_fits ws_xMod"
@@ -220,4 +220,4 @@
 			'(mEqTr (ws_bootAccept ws_xFits) ws_xInvocation))
 		(theorem F ws_stepsCongS ((M B K S S2 T class))
 			#"S = S2 -> (ws_steps M B K S T <-> ws_steps M B K S2 T)"
-			(mm1-proof (tac-bind (ws-cw '(ws_steps M B K S T) 'S) (lambda (%v19) (fresh %v19)))))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cw '(ws_steps M B K S T) 'S))))))

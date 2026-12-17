@@ -32,21 +32,18 @@
 			#"G -> pNat A"
 			'(Lsyl (!! iex c) (iand f h)))
 		(theorem F pub pZeroNat () #"pNat mz"
-			(fresh '(!! eximi e (iand finiteZero mZeroBridge) emptySet)))
+			'(!! eximi e (iand finiteZero mZeroBridge) emptySet))
 		(theorem F pub pSuccNat ((A class)) #"pNat A -> pNat (ms A)"
-			(fresh
-				'(!! eex x @ !! opsUseSucc y @ !! opsNatI y (sylc finiteStep anll anr)
-					(mEqTrd (Lsyl mSuccBridge anr) (mSuccEqd anlr)))))
+			'(!! eex x @ !! opsUseSucc y @ !! opsNatI y (sylc finiteStep anll anr)
+				(mEqTrd (Lsyl mSuccBridge anr) (mSuccEqd anlr))))
 		(theorem F pub pAddNat ((A B class)) #"pNat A -> pNat B -> pNat (pAdd A B)"
-			(fresh
-				'(exp @ !! opsUseNat x anl @ !! opsUseNat y anlr @ !! opsUsePlus y c anrl @ !! opsNatI c
-					(sylc pPlusFinite (anwll anrl) anr)
-					(!! opsAddPick x y c (anwll anrr) (anwl anrr) (anwl anrl) anr))))
+			'(exp @ !! opsUseNat x anl @ !! opsUseNat y anlr @ !! opsUsePlus y c anrl @ !! opsNatI c
+				(sylc pPlusFinite (anwll anrl) anr)
+				(!! opsAddPick x y c (anwll anrr) (anwl anrr) (anwl anrl) anr)))
 		(theorem F pub pMulNat ((A B class)) #"pNat A -> pNat B -> pNat (pMul A B)"
-			(fresh
-				'(exp @ !! opsUseNat x anl @ !! opsUseNat y anlr @ !! opsUseTimes x y c (anwl anrl) anrl @ !!
-					opsNatI c (sylc pTimesFinite (anwll anrl) anr)
-					(!! opsMulPick x y c (anwll anrr) (anwl anrr) (anwll anrl) (anwl anrl) anr))))
+			'(exp @ !! opsUseNat x anl @ !! opsUseNat y anlr @ !! opsUseTimes x y c (anwl anrl) anrl @ !!
+				opsNatI c (sylc pTimesFinite (anwll anrl) anr)
+				(!! opsMulPick x y c (anwll anrr) (anwl anrr) (anwll anrl) (anwl anrl) anr)))
 		(theorem F opsSame
 			((x y set) (A B class) (G wff) (lx #"G -> x = A") (ly #"G -> y = B") (e #"G -> A = B"))
 			#"G -> x =s y"
@@ -65,7 +62,7 @@
 				(Lsyl emptyArg (opsSame (opsSucTag (anwl sy) (anwl lx)) (Lsyl mZeroBridge (anwl ez)) anr))
 				(anwl ez)))
 		(theorem F pub pPeano1 ((A class)) #"pNat A -> ~ ms A = mz"
-			(fresh '(!! eex x @ !! opsUseSucc y @ !! opsUseZero z @ opsNonzero anllr anlr anr)))
+			'(!! eex x @ !! opsUseSucc y @ !! opsUseZero z @ opsNonzero anllr anlr anr))
 		(theorem F opsInj
 			((x y u v set) (A B class) (G wff) (lx #"G -> x = A") (ly #"G -> y = B") (su #"G -> zSucc x u")
 				(sv #"G -> zSucc y v"))
@@ -75,9 +72,8 @@
 					(Lsyl suR (opsSame (opsSucTag (anwl su) (anwl lx)) (opsSucTag (anwl sv) (anwl ly)) anr))
 					(anwl sv)) (La1i (mSuccEqd Lid))))
 		(theorem F pub pPeano2 ((A B class)) #"pNat A -> pNat B -> (ms A = ms B <-> A = B)"
-			(fresh
-				'(exp @ !! opsUseNat x anl @ !! opsUseNat y anlr @ !! opsUseSucc u @ !! opsUseSucc v @ opsInj
-					(anw3l anrr) (anwll anrr) anlr anr)))
+			'(exp @ !! opsUseNat x anl @ !! opsUseNat y anlr @ !! opsUseSucc u @ !! opsUseSucc v @ opsInj
+				(anw3l anrr) (anwll anrr) anlr anr))
 		(theorem F opsAddBase
 			((bound x z c set) (G (wff x z c)) (A class) (lx #"G -> x = A") (ez #"G -> zEmpty z")
 				(t #"G -> zPlus x z c"))
@@ -91,13 +87,11 @@
 			'(mEqTrd (opsSym (!! opsMulPick x z c lx (Lsyl mZeroBridge ez) fx (Lsyl finiteZero ez) t))
 				(Lsyl mZeroBridge (mpbid (Lsyl timesZero ez) t))))
 		(theorem F pub pAdd0 ((A class)) #"pNat A -> pAdd A mz = A"
-			(fresh
-				'(!! eex x @ !! opsUseZero z @ !! opsUsePlus z c (Lsyl finiteZero anr) @ !! opsAddBase x z c
-					anllr anlr anr)))
+			'(!! eex x @ !! opsUseZero z @ !! opsUsePlus z c (Lsyl finiteZero anr) @ !! opsAddBase x z c
+				anllr anlr anr))
 		(theorem F pub pMul0 ((A class)) #"pNat A -> pMul A mz = mz"
-			(fresh
-				'(!! eex x @ !! opsUseZero z @ !! opsUseTimes x z c anll (Lsyl finiteZero anr) @ !! opsMulBase
-					x z c anllr an3l anlr anr)))
+			'(!! eex x @ !! opsUseZero z @ !! opsUseTimes x z c anll (Lsyl finiteZero anr) @ !! opsMulBase
+				x z c anllr an3l anlr anr))
 		(theorem F opsAddStep
 			((bound x y d u v set) (G (wff x y d u v)) (A B class) (lx #"G -> x = A") (ly #"G -> y = B")
 				(fy #"G -> finiteNat y") (sd #"G -> zSucc y d") (old #"G -> zPlus x y u")
@@ -109,10 +103,9 @@
 						(sylc (!! plusNext y u d v) sd (iand old sv))))
 				(opsSucTag sv (!! opsAddPick x y u lx ly fy old))))
 		(theorem F pub pAddS ((A B class)) #"pNat A -> pNat B -> pAdd A (ms B) = ms (pAdd A B)"
-			(fresh
-				'(exp @ !! opsUseNat x anl @ !! opsUseNat y anlr @ !! opsUseSucc d @ !! opsUsePlus y u
-					(anwl anrl) @ !! opsUseSucc v @ !! opsAddStep x y d u v (anw4l anrr) (anw3l anrr)
-					(anw3l anrl) anllr anlr anr)))
+			'(exp @ !! opsUseNat x anl @ !! opsUseNat y anlr @ !! opsUseSucc d @ !! opsUsePlus y u
+				(anwl anrl) @ !! opsUseSucc v @ !! opsAddStep x y d u v (anw4l anrr) (anw3l anrr)
+				(anw3l anrl) anllr anlr anr))
 		(theorem F opsTimesNext ((bound x y d u v set))
 			#"zSucc y d -> (zTimes x y u /\ zPlus u x v) -> zTimes x d v"
 			'(exp @ sylc (bi2d @ !! timesSucc x y d v u) anl (Lsyl (!! iex u) anr)))
@@ -127,7 +120,6 @@
 						(sylc (!! opsTimesNext x y d u v) sd (iand old sv))))
 				(!! opsAddPick u x v (!! opsMulPick x y u lx ly fx fy old) lx fx sv)))
 		(theorem F pub pMulS ((A B class)) #"pNat A -> pNat B -> pMul A (ms B) = pAdd (pMul A B) A"
-			(fresh
-				'(exp @ !! opsUseNat x anl @ !! opsUseNat y anlr @ !! opsUseSucc d @ !! opsUseTimes x y u
-					(anwll anrl) (anwl anrl) @ !! opsUsePlus x v (anw3l anrl) @ !! opsMulStep x y d u v
-					(anw4l anrr) (anw3l anrr) (anw4l anrl) (anw3l anrl) anllr anlr anr)))))
+			'(exp @ !! opsUseNat x anl @ !! opsUseNat y anlr @ !! opsUseSucc d @ !! opsUseTimes x y u
+				(anwll anrl) (anwl anrl) @ !! opsUsePlus x v (anw3l anrl) @ !! opsMulStep x y d u v
+				(anw4l anrr) (anw3l anrr) (anw4l anrl) (anw3l anrl) anllr anlr anr))))

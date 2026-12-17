@@ -13,38 +13,35 @@
 		(import-unit F R2.2-zf.3/sound/arith:F)
 		# Opaque congruences
 		(theorem F ws_clStyCong ((M Root S T class)) #"S = T -> (ws_sty M Root S <-> ws_sty M Root T)"
-			(mm1-proof (tac-bind (ws-cw '(ws_sty M Root S) 'S) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (ws-cw '(ws_sty M Root S) 'S)))
 		(theorem F ws_clStkCong ((A K A2 K2 class)) #"A = A2 -> K = K2 -> (ws_stk A K <-> ws_stk A2 K2)"
-			(mm1-proof (tac-bind (ws-ccw '(ws_stk A K) '(A K) '(A2 K2) 2) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (ws-ccw '(ws_stk A K) '(A K) '(A2 K2) 2)))
 		(theorem F ws_clCtypeCong ((F L R G C A Z L2 R2 G2 C2 A2 Z2 class))
 			#"L = L2 -> R = R2 -> G = G2 -> C = C2 -> A = A2 -> Z = Z2 -> (ws_ctype F L R G C A Z <-> ws_ctype F L2 R2 G2 C2 A2 Z2)"
 			(mm1-proof
-				(tac-bind (ws-ccw '(ws_ctype F L R G C A Z) '(L R G C A Z) '(L2 R2 G2 C2 A2 Z2) 6)
-					(lambda (%v3) (fresh %v3)))))
+				(ws-ccw '(ws_ctype F L R G C A Z) '(L R G C A Z) '(L2 R2 G2 C2 A2 Z2) 6)))
 		(theorem F ws_clLctxCong ((F L R Ls G Z L2 R2 Ls2 G2 Z2 class))
 			#"L = L2 -> R = R2 -> Ls = Ls2 -> G = G2 -> Z = Z2 -> (ws_lctx F L R Ls G Z <-> ws_lctx F L2 R2 Ls2 G2 Z2)"
 			(mm1-proof
-				(tac-bind (ws-ccw '(ws_lctx F L R Ls G Z) '(L R Ls G Z) '(L2 R2 Ls2 G2 Z2) 5)
-					(lambda (%v4) (fresh %v4)))))
+				(ws-ccw '(ws_lctx F L R Ls G Z) '(L R Ls G Z) '(L2 R2 Ls2 G2 Z2) 5)))
 		(theorem F ws_clCtypeA ((F L R G C A A2 Z class))
 			#"A = A2 -> (ws_ctype F L R G C A Z <-> ws_ctype F L R G C A2 Z)"
-			(mm1-proof (tac-bind (ws-cw '(ws_ctype F L R G C A Z) 'A) (lambda (%v5) (fresh %v5)))))
+			(mm1-proof (ws-cw '(ws_ctype F L R G C A Z) 'A)))
 		(theorem F ws_clFctxR ((M Root Fs R R2 class))
 			#"R = R2 -> (ws_fctx M Root Fs R <-> ws_fctx M Root Fs R2)"
-			(mm1-proof (tac-bind (ws-cw '(ws_fctx M Root Fs R) 'R) (lambda (%v6) (fresh %v6)))))
+			(mm1-proof (ws-cw '(ws_fctx M Root Fs R) 'R)))
 		(theorem F ws_clNextO ((M B O O2 V Bc Kr W Ls Fs U0 Mem class))
 			#"O = O2 -> ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) = ws_next M B (ws_run (ws_cons (ws_inst O2 V) Bc) Kr W Ls Fs U0 Mem)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (ws-cc '(ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) 'O)
-						(lambda (%v7) (tac-return (list 'Lsyl 'ws_nextCong %v7)))) (lambda (%v8) (fresh %v8)))))
+				(tac-bind (ws-cc '(ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) 'O)
+					(lambda (%v7) (tac-return (list 'Lsyl 'ws_nextCong %v7))))))
 		# Sets
 		(theorem F ws_clEx1
 			((G wff) (A class) (bound x set) (P (wff x)) (hA #"G -> ws_isSet A") (h #"G /\ x = A -> P"))
 			#"G -> E. x P"
 			'(Lmpd hA @ eximd @ exp h))
 		(theorem F ws_clSeqSet ((S class)) #"ws_isSeq S -> ws_isSet S"
-			(fresh '(eex ws_seqSet)))
+			'(!! eex aux1 ws_seqSet))
 		(theorem F ws_clRunParts ((C K V L F U Mem class))
 			#"ws_isSet (ws_run C K V L F U Mem) -> ws_isSet C /\ ws_isSet K /\ ws_isSet V /\ ws_isSet L /\ ws_isSet F /\ ws_isSet U /\ ws_isSet Mem"
 			(let*
@@ -67,25 +64,23 @@
 		# `pAdd` is always a set: a fold index is finite, so the sum is unique
 		(theorem F ws_clFinAt ((n v set) (bound a b set))
 			#"iterEdge n v (relationClass a b (finiteNat a)) <-> finiteNat n"
-			(fresh '(relationAt @ a1d opsFiniteEq)))
+			'(relationAt @ a1d opsFiniteEq))
 		(theorem F ws_clPlusFin ((a b c set)) #"zPlus a b c -> finiteNat b"
-			(fresh
-				'(Lsyl (bi1i ws_clFinAt) @ ax_mp
-					(iani (!! ax_gen e @ Lsyl (bi2i ws_clFinAt) finiteZero)
-						(!! ax_gen n @ !! ax_gen m @ !! ax_gen v @ !! ax_gen w @ exp @ exp @ Lsyl
-							(bi2i ws_clFinAt) @ sylc finiteStep (Lsyl (bi1i ws_clFinAt) anll) anlr))
-					foldInduction)))
+			'(Lsyl (bi1i (!! ws_clFinAt aux1 aux2)) @ ax_mp
+				(iani (!! ax_gen e @ Lsyl (bi2i ws_clFinAt) finiteZero)
+					(!! ax_gen n @ !! ax_gen m @ !! ax_gen v @ !! ax_gen w @ exp @ exp @ Lsyl
+						(bi2i ws_clFinAt) @ sylc finiteStep (Lsyl (bi1i ws_clFinAt) anll) anlr))
+				foldInduction))
 		(theorem F ws_clAddSet ((A B class)) #"ws_isSet (pAdd A B)"
-			(fresh
-				'(cases
-					(!! eex a @ !! eex b @ !! eex c @ Lsyl iex @ opsAddPick anll anlr (Lsyl ws_clPlusFin anr)
-						anr)
-					(mpbird
-						(Lsyl ws_isSetCong @ Lsyl (bi2i df_cleq) @ !! iald i @ ibid
-							(syl5
-								(Lsyl (eximi @ eximi @ eximi anl) (bi1i @ mBeta @ exeqd @ exeqd @ exeqd @ aneq2d elemEq))
-								absurd) (La1i @ Lsyl (ax_mp tru (Lcom12 absurd)) (bi1i mEmptyBit)))
-						(La1i (ws_natSet pZeroNat))))))
+			'(cases
+				(!! eex a @ !! eex b @ !! eex c @ Lsyl iex @ opsAddPick anll anlr (Lsyl ws_clPlusFin anr)
+					anr)
+				(mpbird
+					(Lsyl ws_isSetCong @ Lsyl (bi2i df_cleq) @ !! iald i @ ibid
+						(syl5
+							(Lsyl (eximi @ eximi @ eximi anl) (bi1i @ !! mBeta aux1 @ exeqd @ exeqd @ exeqd @ aneq2d elemEq))
+							absurd) (La1i @ Lsyl (ax_mp tru (Lcom12 absurd)) (bi1i mEmptyBit)))
+					(La1i (ws_natSet pZeroNat)))))
 		# `opsUse` for several witnesses at once
 		(theorem F ws_clUse2
 			((bound x y set) (G Q wff) (P (wff x y)) (n #"G -> E. x E. y P") (h #"G /\ P -> Q"))
@@ -102,32 +97,29 @@
 			'(Lmpd n @ Lcom12 @ !! eex x @ !! eex y @ !! eex z @ !! eex w @ Lcom12 @ exp h))
 		# Label types are type lists: an induction over the label pushes
 		(theorem F ws_clTcI ((X class) (bound y set)) #"ws_tys X -> X e. {y | ws_tys y}"
-			(fresh
-				'(!! opsUse a ws_tysSet @ Lsyl (!! iex a) @ iand anr @ mpbird
-					(La1i @ mBeta @ Lsyl ws_tysCong (bi2i mSetEq)) @ mpbird (Lsyl ws_tysCong anr) anl)))
+			'(!! opsUse a ws_tysSet @ Lsyl (!! iex a) @ iand anr @ mpbird
+				(La1i @ mBeta @ Lsyl ws_tysCong (bi2i mSetEq)) @ mpbird (Lsyl ws_tysCong anr) anl))
 		(theorem F ws_clTcE ((S N V X class) (bound y set))
 			#"seq_of S N {y | ws_tys y} -> ws_nth S V X -> ws_tys X"
-			(fresh
-				'(exp @ !! ws_clUse2 i b anr @ mpbid (Lsyl ws_tysCong @ Lsyl anr anr) @ Lsyl
-					(bi1i @ mBeta @ Lsyl ws_tysCong (bi2i mSetEq)) @ anrd @ sylc seq_bound anll
-					(Lsyl anlr anr))))
+			'(exp @ !! ws_clUse2 i b anr @ mpbid (Lsyl ws_tysCong @ Lsyl anr anr) @ Lsyl
+				(bi1i @ mBeta @ Lsyl ws_tysCong (bi2i mSetEq)) @ anrd @ sylc seq_bound anll
+				(Lsyl anlr anr)))
 		(theorem F ws_clSeqLen ((S N V class)) #"seq_of S N V -> seq_of S (ws_len S) V"
 			'(mpbird (Lsyl seq_lenCong ws_lenOf) Lid))
 		(theorem F ws_clLstepCong ((F L R A B A2 B2 class))
 			#"A = A2 -> B = B2 -> (ws_lstep F L R A B <-> ws_lstep F L R A2 B2)"
-			(mm1-proof (tac-bind (ws-ccw '(ws_lstep F L R A B) '(A B) '(A2 B2) 2) (lambda (%v9) (fresh %v9)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (ws-ccw '(ws_lstep F L R A B) '(A B) '(A2 B2) 2))))
 		(theorem F ws_clLrelAt ((F L R class) (u w set))
 			#"iterEdge u w (ws_lrel F L R) <-> ws_lstep F L R u w"
-			(fresh '(relationAt @ exp @ sylc ws_clLstepCong (Lsyl (bi2i mSetEq) anl) (Lsyl (bi2i mSetEq) anr))))
+			'(!! relationAt aux1 aux2 @ exp @ sylc ws_clLstepCong (Lsyl (bi2i mSetEq) anl) (Lsyl (bi2i mSetEq) anr)))
 		(theorem F ws_clInvAt ((u w set) (bound a b y set))
 			#"iterEdge u w (relationClass a b (seq_of (ws_fst (ws_snd b)) (ws_len (ws_fst (ws_snd b))) {y | ws_tys y})) <-> seq_of (ws_fst (ws_snd w)) (ws_len (ws_fst (ws_snd w))) {y | ws_tys y}"
-			(fresh
-				'(relationAt @ exp @ bitrd
-					(Lsyl seq_ofCong @ Lsyl ws_fstEq @ Lsyl ws_sndEq @ Lsyl (bi2i mSetEq) anr)
-					(Lsyl seq_lenCong @ Lsyl ws_lenEq @ Lsyl ws_fstEq @ Lsyl ws_sndEq @ Lsyl (bi2i mSetEq) anr))))
+			'(relationAt @ exp @ bitrd
+				(Lsyl seq_ofCong @ Lsyl ws_fstEq @ Lsyl ws_sndEq @ Lsyl (bi2i mSetEq) anr)
+				(Lsyl seq_lenCong @ Lsyl ws_lenEq @ Lsyl ws_fstEq @ Lsyl ws_sndEq @ Lsyl (bi2i mSetEq) anr)))
 		(theorem F ws_clStable ((F L R class) (s set) (bound a b y set))
 			#"s = ws_lc mz (seq_cons R bytes_empty) R -> ws_tys R -> foldStable s (ws_lrel F L R) (relationClass a b (seq_of (ws_fst (ws_snd b)) (ws_len (ws_fst (ws_snd b))) {y | ws_tys y}))"
-			(fresh
+			(with-dummies (aux1)
 				`(exp @ iand
 					(!! iald e @ exp @ Lsyl (bi2i ws_clInvAt) @ Lsyl ws_clSeqLen @ mpbird
 						(Lsyl seq_ofCong @ mEqTrd (Lsyl ws_fstEq @ Lsyl ws_sndEq @ Lsyl anl anl)
@@ -141,15 +133,14 @@
 							(Lsyl (bi1i ws_clInvAt) @ Lsyl ,(ws-proj 2 4) anl))))))
 		(theorem F ws_clLabTys ((F L R Ls G Z V Fl class))
 			#"ws_lctx F L R Ls G Z -> ws_tys R -> ws_nth G V Fl -> ws_tys Fl"
-			(fresh
-				'(exp @ exp @ !! ws_clUse3 s t k anll @ sylc ws_clTcE
-					(mpbid
-						(Lsyl seq_ofCong @ mEqTrd (Lsyl ws_fstEq @ Lsyl ws_sndEq @ Lsyl anlr anr)
-							(La1i ws_fst1)) @ Lsyl (bi1i ws_clInvAt) @ sylc foldInduction
-						(sylc ws_clStable (Lsyl anll anr) (Lsyl anlr anl)) (Lsyl anr anr)) (Lsyl anr anl))))
+			'(exp @ exp @ !! ws_clUse3 s t k anll @ sylc ws_clTcE
+				(mpbid
+					(Lsyl seq_ofCong @ mEqTrd (Lsyl ws_fstEq @ Lsyl ws_sndEq @ Lsyl anlr anr)
+						(La1i ws_fst1)) @ Lsyl (bi1i (!! ws_clInvAt aux1 aux2 aux3)) @ sylc foldInduction
+					(sylc ws_clStable (Lsyl anll anr) (Lsyl anlr anl)) (Lsyl anr anr)) (Lsyl anr anl)))
 		(theorem F ws_clTysR ((M Root L R G Z W Ls Fs Mem class))
 			#"ws_guest M Root L R G Z W Ls Fs Mem -> ws_tys R"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				`(!! opsUse r (sylc ws_fctxPop ,(ws-proj 3 6) ,(ws-proj 2 6)) @ Lsyl ,(ws-proj 1 3) @ Lsyl anr
 					anr)))
 		# The arity of the top part of a typed split stack fits
@@ -161,7 +152,7 @@
 					(Lsyl ws_lenOf @ sylc ws_appSeq (Lsyl ws_tysSeq anll) (Lsyl ws_tysSeq anlr)))))
 		(theorem F ws_clDerZ ((F L R G C D A Z class) (bound q set))
 			#"E. q ws_der F L R (ws_jdg G C D A Z q) -> ws_tys Z"
-			(fresh `(eex @ Lsyl (eex ,(ws-proj 2 4)) ws_derInv)))
+			`(eex @ Lsyl (!! eex aux1 ,(ws-proj 2 4)) ws_derInv))
 		# `br_if`: an untaken branch continues, a taken one leaves `br` with a never-run continuation
 		(theorem F ws_clBrIfC ((O V Bc Kr W Ls Fs U0 Mem class))
 			#"ws_cBrIf (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) = ws_if (Kr = bytes_empty) (ws_bad Mem) (ws_if (ws_at Kr mz = mz) (ws_run Bc (ws_pop Kr) W Ls Fs U0 Mem) (ws_run (ws_cons (ws_inst ws_tBr V) Bc) (ws_pop Kr) W Ls Fs U0 Mem))"
@@ -193,12 +184,11 @@
 		(theorem F ws_clCallFn ((B Fn Fn2 R K V L F U Mem class))
 			#"Fn = Fn2 -> ws_if (Fn = mz) (ws_bad Mem) (ws_if (ws_le (ws_len (ws_params Fn)) (ws_len K)) (ws_if (ws_le (pAdd U (ws_cost Fn)) B) (ws_run (ws_body Fn) bytes_empty (ws_args Fn K) mz (ws_cons (ws_frame (ws_len (ws_results Fn)) R (seq_drop K (ws_len (ws_params Fn))) V L U) F) (pAdd U (ws_cost Fn)) Mem) (ws_budget Mem)) (ws_bad Mem)) = ws_if (Fn2 = mz) (ws_bad Mem) (ws_if (ws_le (ws_len (ws_params Fn2)) (ws_len K)) (ws_if (ws_le (pAdd U (ws_cost Fn2)) B) (ws_run (ws_body Fn2) bytes_empty (ws_args Fn2 K) mz (ws_cons (ws_frame (ws_len (ws_results Fn2)) R (seq_drop K (ws_len (ws_params Fn2))) V L U) F) (pAdd U (ws_cost Fn2)) Mem) (ws_budget Mem)) (ws_bad Mem))"
 			(mm1-proof
-				(tac-bind
-					(ws-cc
-						'(ws_if (wceq Fn (mz)) (ws_bad Mem)
-							(ws_if (ws_le (ws_len (ws_params Fn)) (ws_len K))
-								(ws_if (ws_le (pAdd U (ws_cost Fn)) B) (ws_run (ws_body Fn) (bytes_empty) (ws_args Fn K) (mz) (ws_cons (ws_frame (ws_len (ws_results Fn)) R (seq_drop K (ws_len (ws_params Fn))) V L U) F) (pAdd U (ws_cost Fn)) Mem) (ws_budget Mem))
-								(ws_bad Mem))) 'Fn) (lambda (%v10) (fresh %v10)))))
+				(ws-cc
+					'(ws_if (wceq Fn (mz)) (ws_bad Mem)
+						(ws_if (ws_le (ws_len (ws_params Fn)) (ws_len K))
+							(ws_if (ws_le (pAdd U (ws_cost Fn)) B) (ws_run (ws_body Fn) (bytes_empty) (ws_args Fn K) (mz) (ws_cons (ws_frame (ws_len (ws_results Fn)) R (seq_drop K (ws_len (ws_params Fn))) V L U) F) (pAdd U (ws_cost Fn)) Mem) (ws_budget Mem))
+							(ws_bad Mem))) 'Fn)))
 		(theorem F ws_clCallAt ((M B O I R K V L F U Mem Fn class))
 			#"ws_at (ws_funcs M) I = Fn -> ws_cCall M B (ws_run (ws_cons (ws_inst O I) R) K V L F U Mem) = ws_if (Fn = mz) (ws_bad Mem) (ws_if (ws_le (ws_len (ws_params Fn)) (ws_len K)) (ws_if (ws_le (pAdd U (ws_cost Fn)) B) (ws_run (ws_body Fn) bytes_empty (ws_args Fn K) mz (ws_cons (ws_frame (ws_len (ws_results Fn)) R (seq_drop K (ws_len (ws_params Fn))) V L U) F) (pAdd U (ws_cost Fn)) Mem) (ws_budget Mem)) (ws_bad Mem))"
 			'(mEqTrd (La1i ws_clCallUnf) ws_clCallFn))
@@ -213,12 +203,11 @@
 		(theorem F ws_clTailFn ((B Fn Fn2 K F Mem class))
 			#"Fn = Fn2 -> ws_if (Fn = mz) (ws_bad Mem) (ws_if (F = mz) (ws_bad Mem) (ws_if (ws_le (ws_len (ws_params Fn)) (ws_len K)) (ws_if (ws_le (pAdd (ws_fUsed (ws_fst F)) (ws_cost Fn)) B) (ws_run (ws_body Fn) bytes_empty (ws_args Fn K) mz F (pAdd (ws_fUsed (ws_fst F)) (ws_cost Fn)) Mem) (ws_budget Mem)) (ws_bad Mem))) = ws_if (Fn2 = mz) (ws_bad Mem) (ws_if (F = mz) (ws_bad Mem) (ws_if (ws_le (ws_len (ws_params Fn2)) (ws_len K)) (ws_if (ws_le (pAdd (ws_fUsed (ws_fst F)) (ws_cost Fn2)) B) (ws_run (ws_body Fn2) bytes_empty (ws_args Fn2 K) mz F (pAdd (ws_fUsed (ws_fst F)) (ws_cost Fn2)) Mem) (ws_budget Mem)) (ws_bad Mem)))"
 			(mm1-proof
-				(tac-bind
-					(ws-cc
-						'(ws_if (wceq Fn (mz)) (ws_bad Mem)
-							(ws_if (wceq F (mz)) (ws_bad Mem)
-								(ws_if (ws_le (ws_len (ws_params Fn)) (ws_len K)) (ws_if (ws_le (pAdd (ws_fUsed (ws_fst F)) (ws_cost Fn)) B) (ws_run (ws_body Fn) (bytes_empty) (ws_args Fn K) (mz) F (pAdd (ws_fUsed (ws_fst F)) (ws_cost Fn)) Mem) (ws_budget Mem)) (ws_bad Mem))))
-						'Fn) (lambda (%v11) (fresh %v11)))))
+				(ws-cc
+					'(ws_if (wceq Fn (mz)) (ws_bad Mem)
+						(ws_if (wceq F (mz)) (ws_bad Mem)
+							(ws_if (ws_le (ws_len (ws_params Fn)) (ws_len K)) (ws_if (ws_le (pAdd (ws_fUsed (ws_fst F)) (ws_cost Fn)) B) (ws_run (ws_body Fn) (bytes_empty) (ws_args Fn K) (mz) F (pAdd (ws_fUsed (ws_fst F)) (ws_cost Fn)) Mem) (ws_budget Mem)) (ws_bad Mem))))
+					'Fn)))
 		(theorem F ws_clTailAt ((M B O I R K V L F U Mem Fn class))
 			#"ws_at (ws_funcs M) I = Fn -> ws_cTail M B (ws_run (ws_cons (ws_inst O I) R) K V L F U Mem) = ws_if (Fn = mz) (ws_bad Mem) (ws_if (F = mz) (ws_bad Mem) (ws_if (ws_le (ws_len (ws_params Fn)) (ws_len K)) (ws_if (ws_le (pAdd (ws_fUsed (ws_fst F)) (ws_cost Fn)) B) (ws_run (ws_body Fn) bytes_empty (ws_args Fn K) mz F (pAdd (ws_fUsed (ws_fst F)) (ws_cost Fn)) Mem) (ws_budget Mem)) (ws_bad Mem)))"
 			'(mEqTrd (La1i ws_clTailUnf) ws_clTailFn))
@@ -226,11 +215,10 @@
 		(theorem F ws_clFokBody ((F R Rn Ls C Ko Vs L G Z K L2 G2 Z2 K2 class))
 			#"L = L2 /\ G = G2 /\ Z = Z2 /\ K = K2 -> (ws_lctx F L R Ls G Z /\ ws_ctype F L R G C (ws_app Rn K) Z /\ ws_stk K Ko /\ ws_stk L Vs <-> ws_lctx F L2 R Ls G2 Z2 /\ ws_ctype F L2 R G2 C (ws_app Rn K2) Z2 /\ ws_stk K2 Ko /\ ws_stk L2 Vs)"
 			(mm1-proof
-				(tac-bind
-					(ws-mcw
-						'(wa
-							(wa (wa (ws_lctx F L R Ls G Z) (ws_ctype F L R G C (ws_app Rn K) Z)) (ws_stk K Ko))
-							(ws_stk L Vs)) '(L G Z K) '(L2 G2 Z2 K2) 4) (lambda (%v12) (fresh %v12)))))
+				(ws-mcw
+					'(wa
+						(wa (wa (ws_lctx F L R Ls G Z) (ws_ctype F L R G C (ws_app Rn K) Z)) (ws_stk K Ko))
+						(ws_stk L Vs)) '(L G Z K) '(L2 G2 Z2 K2) 4)))
 		(theorem F ws_clFokI
 			((H wff) (M Root Fs R N C Ko Vs Ls U Rn L G Z K class) (hr #"H -> ws_tys Rn")
 				(hn #"H -> N = ws_len Rn") (hf #"H -> ~ Fs = mz") (hl #"H -> ws_isSet L")
@@ -239,17 +227,16 @@
 				(h2 #"H -> ws_ctype (ws_funcs M) L R G C (ws_app Rn K) Z") (h3 #"H -> ws_stk K Ko")
 				(h4 #"H -> ws_stk L Vs"))
 			#"H -> ws_fok M Root Fs R (ws_frame N C Ko Vs Ls U) Rn"
-			(fresh
-				`(iand (iand hr (mEqTrd (La1i ws_fstPr) hn)) @ Lsyl orr @ iand hf @ ws_clEx1 hl @ ws_clEx1
-					(Lsyl hg anl) @ ws_clEx1 (Lsyl hz anll) @ ws_clEx1 (Lsyl hk an3l) @ mpbird
-					(Lsyl ws_clFokBody @ iand (iand (iand ,(ws-proj 2 5) ,(ws-proj 3 5)) ,(ws-proj 4 5)) anr)
+			`(iand (iand hr (mEqTrd (La1i ws_fstPr) hn)) @ Lsyl orr @ iand hf @ !! ws_clEx1 aux1 hl @ !! ws_clEx1 aux2
+				(Lsyl hg anl) @ !! ws_clEx1 aux3 (Lsyl hz anll) @ !! ws_clEx1 aux4 (Lsyl hk an3l) @ mpbird
+				(Lsyl ws_clFokBody @ iand (iand (iand ,(ws-proj 2 5) ,(ws-proj 3 5)) ,(ws-proj 4 5)) anr)
+				(iand
 					(iand
 						(iand
-							(iand
-								(mpbird (La1i (ws_clLctxCong mEqId mEqId ws_fst4 mEqId mEqId)) (Lsyl h1 an4l))
-								(mpbird (La1i (ws_clCtypeCong mEqId mEqId mEqId ws_fst1 mEqId mEqId)) (Lsyl h2 an4l)))
-							(mpbird (La1i (ws_clStkCong mEqId ws_fst2)) (Lsyl h3 an4l)))
-						(mpbird (La1i (ws_clStkCong mEqId ws_fst3)) (Lsyl h4 an4l))))))
+							(mpbird (La1i (ws_clLctxCong mEqId mEqId ws_fst4 mEqId mEqId)) (Lsyl h1 an4l))
+							(mpbird (La1i (ws_clCtypeCong mEqId mEqId mEqId ws_fst1 mEqId mEqId)) (Lsyl h2 an4l)))
+						(mpbird (La1i (ws_clStkCong mEqId ws_fst2)) (Lsyl h3 an4l)))
+					(mpbird (La1i (ws_clStkCong mEqId ws_fst3)) (Lsyl h4 an4l)))))
 		# Entering `Fn` on frames `Fs` with slot usage `Uc`, unless the budget `B` refuses it
 		(theorem F ws_clEntry
 			((H wff) (M Root I Fn Fs Kr B Uc Mem S class)
@@ -268,7 +255,7 @@
 				(mpbird (Lsyl ws_clStyCong @ Lsyl ws_ifF anr) @ sylc ws_styBudget (Lsyl hm anl) (Lsyl hi anl))))
 		(theorem F pub ws_pBrIf ((M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V Fl U0 class))
 			#"ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc -> (O = ws_tBrIf /\ ws_nth G V Fl /\ N = seq_cons mz Fl /\ U = Fl) -> ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				(let*
 					((g `(Lsyl ,(ws-proj 1 4) anlr)) (tk `(Lsyl ,(ws-proj 3 4) anlr))
 						(nth `(Lsyl ,(ws-proj 2 4) anr)) (rp '(Lsyl ws_clRunParts anll))
@@ -308,7 +295,7 @@
 								(mpbird (Lsyl ws_clStyCong (mEqTrd (Lsyl ,nx anl) (Lsyl ws_ifF anr))) (Lsyl (Lmpd (Lsyl anr ,un) (Lmpd (Lmpd ,tk (sylc ws_ctypeBr ,bc ,nth)) (sylc ws_styGuest ,sb ,g))) anl))))))))
 		(theorem F pub ws_pCall ((M B Root L R G Z W Ls Fs Mem Kr K N U Bc O V Fl U0 class))
 			#"ws_isSet (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem) -> ws_simple M Root L R G Z W Ls Fs Mem Kr K N U Bc -> (O = ws_tCall /\ ws_nth (ws_funcs M) V Fl /\ N = ws_rev (ws_params Fl) /\ U = ws_rev (ws_results Fl)) -> ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst O V) Bc) Kr W Ls Fs U0 Mem))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36 aux37)
 				(let*
 					((g `(Lsyl ,(ws-proj 1 4) anlr)) (tk `(Lsyl ,(ws-proj 3 4) anlr))
 						(der `(Lsyl ,(ws-proj 4 4) anlr)) (nth `(Lsyl ,(ws-proj 2 4) anr))
@@ -354,30 +341,29 @@
 								(Lsyl ,(ws-proj 6 6) ,g)))))))
 		(theorem F pub ws_pTail ((M B Root L R G Z W Ls Fs Mem Kr K Bc V Fl U0 class))
 			#"ws_isSet (ws_run (ws_cons (ws_inst ws_tTail V) Bc) Kr W Ls Fs U0 Mem) -> ws_guest M Root L R G Z W Ls Fs Mem -> ws_nth (ws_funcs M) V Fl -> ws_rev (ws_results Fl) = R -> ws_stk (ws_app (ws_rev (ws_params Fl)) K) Kr -> ws_tys K -> ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tTail V) Bc) Kr W Ls Fs U0 Mem))"
-			(fresh
-				(let*
-					((g (ws-proj 2 6)) (nth (ws-proj 3 6)) (sk (ws-proj 5 6)) (tk (ws-proj 6 6))
-						(rp `(Lsyl ws_clRunParts ,(ws-proj 1 6)))
-						(vf `(sylc ws_validFunc (Lsyl ,(ws-proj 1 6) ,g) ,nth))
-						(fo `(Lsyl ,(ws-proj 1 3) ,vf)) (tp `(Lsyl ,(ws-proj 1 3) (Lsyl ws_funcOkTys ,fo)))
-						(lr `(Lsyl ws_lenRev ,tp))
-						(sp `(Lmpd ,sk (sylc ws_stkSplit (Lsyl ws_tysRev ,tp) ,tk)))
-						(ka
-							`(mpbid (sylc ws_clStkCong (La1i mEqId) (sylc ws_takeEq (La1i mEqId) ,lr))
-								(Lsyl ,(ws-proj 1 3) ,sp)))
-						(ar
-							`(mpbid (sylc ws_leCong ,lr (La1i mEqId))
-								(Lmpd ,sk (sylc ws_clLe (Lsyl ws_tysRev ,tp) ,tk))))
-						(nx
-							`(mEqTrd (La1i (ws_doTail ws_runLive ws_getCode))
-								(mEqTrd (Lsyl ws_clTailAt (Lsyl ,(ws-proj 2 3) ,vf)) (mEqTrd (Lsyl ws_ifF (Lsyl ws_funcOkNe ,fo)) (mEqTrd (Lsyl ws_ifF (Lsyl ,(ws-proj 2 6) ,g)) (Lsyl ws_ifT ,ar)))))))
-					`(exp
+			(let*
+				((g (ws-proj 2 6)) (nth (ws-proj 3 6)) (sk (ws-proj 5 6)) (tk (ws-proj 6 6))
+					(rp `(Lsyl ws_clRunParts ,(ws-proj 1 6)))
+					(vf `(sylc ws_validFunc (Lsyl ,(ws-proj 1 6) ,g) ,nth))
+					(fo `(Lsyl ,(ws-proj 1 3) ,vf)) (tp `(Lsyl ,(ws-proj 1 3) (Lsyl ws_funcOkTys ,fo)))
+					(lr `(Lsyl ws_lenRev ,tp))
+					(sp `(Lmpd ,sk (sylc ws_stkSplit (Lsyl ws_tysRev ,tp) ,tk)))
+					(ka
+						`(mpbid (sylc ws_clStkCong (La1i mEqId) (sylc ws_takeEq (La1i mEqId) ,lr))
+							(Lsyl ,(ws-proj 1 3) ,sp)))
+					(ar
+						`(mpbid (sylc ws_leCong ,lr (La1i mEqId))
+							(Lmpd ,sk (sylc ws_clLe (Lsyl ws_tysRev ,tp) ,tk))))
+					(nx
+						`(mEqTrd (La1i (ws_doTail ws_runLive ws_getCode))
+							(mEqTrd (Lsyl ws_clTailAt (Lsyl ,(ws-proj 2 3) ,vf)) (mEqTrd (Lsyl ws_ifF (Lsyl ws_funcOkNe ,fo)) (mEqTrd (Lsyl ws_ifF (Lsyl ,(ws-proj 2 6) ,g)) (Lsyl ws_ifT ,ar)))))))
+				`(exp
+					(exp
 						(exp
-							(exp
-								(exp (exp (ws_clEntry ,nx (Lsyl ,(ws-proj 5 7) ,rp) (La1i ws_clAddSet) (Lsyl ,(ws-proj 7 7) ,rp) (Lsyl ,(ws-proj 1 6) ,g) ,nth (Lsyl ,(ws-proj 2 6) ,g) (mpbird (Lsyl ws_clFctxR ,(ws-proj 4 6)) (Lsyl ,(ws-proj 3 6) ,g)) ,ka (Lsyl ,(ws-proj 6 6) ,g))))))))))
+							(exp (exp (ws_clEntry ,nx (Lsyl ,(ws-proj 5 7) ,rp) (La1i ws_clAddSet) (Lsyl ,(ws-proj 7 7) ,rp) (Lsyl ,(ws-proj 1 6) ,g) ,nth (Lsyl ,(ws-proj 2 6) ,g) (mpbird (Lsyl ws_clFctxR ,(ws-proj 4 6)) (Lsyl ,(ws-proj 3 6) ,g)) ,ka (Lsyl ,(ws-proj 6 6) ,g)))))))))
 		(theorem F pub ws_pRootCall ((M B Root Kr W U0 Mem class))
 			#"ws_isSet (ws_run (ws_cons (ws_inst ws_tCall mz) mz) Kr W mz mz U0 Mem) -> ws_valid M -> ws_stk (ws_rev (ws_params (ws_f0 M))) Kr -> Root = ws_rev (ws_results (ws_f0 M)) -> ws_memInv M Mem -> ws_sty M Root (ws_next M B (ws_run (ws_cons (ws_inst ws_tCall mz) mz) Kr W mz mz U0 Mem))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				(let*
 					((sk (ws-proj 3 5)) (re (ws-proj 4 5)) (rp `(Lsyl ws_clRunParts ,(ws-proj 1 5)))
 						(nth `(Lsyl ws_validF0 ,(ws-proj 2 5))) (vf `(sylc ws_validFunc ,(ws-proj 2 5) ,nth))

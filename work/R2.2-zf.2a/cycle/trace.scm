@@ -80,7 +80,7 @@
 			'(ws_runEdge ws_cyOverflow))
 		(theorem F ws_cyStepsCongS ((M B K S S2 T class))
 			#"S = S2 -> (ws_steps M B K S T <-> ws_steps M B K S2 T)"
-			(mm1-proof (tac-bind (ws-cw '(ws_steps M B K S T) 'S) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cw '(ws_steps M B K S T) 'S))))
 		# One lap returns to the same entire configuration: caller frame, memory, locals, labels, operands, usage 2
 		(theorem F pub ws_cyLap () #"ws_steps ws_cyM (ms (ms (ms mz))) (ms (ms mz)) ws_cyAtA ws_cyAtA"
 			'(ws_stepsNext (ws_stepsNext (ws_stepsRefl ws_cyAtASet) ws_cyEdgeAB ws_cyAtBSet) ws_cyEdgeBA

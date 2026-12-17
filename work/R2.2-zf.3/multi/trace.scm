@@ -269,7 +269,7 @@
 							(lambda (%v59) (mm1-refine %v59))) mm1-refine-value))))
 		(theorem F ws_mvStepsS ((M B K S S2 T class))
 			#"S = S2 -> (ws_steps M B K S T <-> ws_steps M B K S2 T)"
-			(mm1-proof (tac-bind (ws-cw '(ws_steps M B K S T) 'S) (lambda (%v60) (fresh %v60)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cw '(ws_steps M B K S T) 'S))))
 		# f(X, Y) from `ws_boot` on host stack `[Y, X]`: 12 edges to results `(X, Y)` (top-first stack `[Y, X]`) / `(0, 0)`
 		(theorem F pub ws_mvThen ((X Y class) (hx #"ws_isSet X") (hy #"ws_isSet Y") (hn #"~ X = mz"))
 			#"ws_steps ws_mvMod ws_mvBudget ws_mvTwelve (ws_boot ws_mvMod (seq_cons Y (seq_cons X bytes_empty))) (ws_ok (seq_cons Y (seq_cons X bytes_empty)) ws_mvMem)"

@@ -61,7 +61,7 @@
 			#"A. X (c es. X -> yClosedIn Pc T X -> d es. X) -> c es. Y -> yClosedIn Pc T Y -> d es. Y"
 			'(!! get X @ bi1d @ imeqd elemEq2 @ imeqd closedCongX elemEq2))
 		(theorem F reachRefl ((Pc class) (c set)) #"yReach Pc c c"
-			'(eximi (iand (! upLeft _ aux1) (La1i (!! ax_gen aux2 ax_1))) (!! pairExists T)))
+			'(eximi (iand upLeft (La1i (!! ax_gen aux2 ax_1))) (! pairExists _ aux1 T)))
 		(theorem F consBody ((bound X set) (Pc class) (T U Y a b d set))
 			#"zInsert T a U -> yStep Pc a b -> b es. T -> A. X (b es. X -> yClosedIn Pc T X -> d es. X) -> a es. Y -> yClosedIn Pc U Y -> d es. Y"
 			'(exp @ exp @ exp @ exp @ exp @ Lmpd

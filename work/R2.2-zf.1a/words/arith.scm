@@ -38,16 +38,15 @@
 			((G wff) (M B C D class) (nm #"G -> pNat M") (nb #"G -> pNat B") (nc #"G -> pNat C")
 				(nd #"G -> pNat D") (m #"G -> word_modEq M (pAdd B C) (pAdd B D)"))
 			#"G -> word_modEq M C D"
-			(fresh
-				'(word_modElim m @ word_modI (Lsyl indNatCv @ Lsyl anll anr) (Lsyl indNatCv @ Lsyl anlr anr) @
-					Lmpd
-					(mEqTrd
-						(opsSym @ Daddlass (sylc pMulNat (Lsyl indNatCv @ Lsyl anll anr) (anwl nm)) (anwl nb)
-							(anwl nc)) @ mEqTrd (Lsyl anr anr)
-						(Daddlass (sylc pMulNat (Lsyl indNatCv @ Lsyl anlr anr) (anwl nm)) (anwl nb) (anwl nd)))
-					@ Lmpd (anwl nb) @ sylc word_cancel
-					(sylc pAddNat (sylc pMulNat (Lsyl indNatCv @ Lsyl anll anr) (anwl nm)) (anwl nc))
-					(sylc pAddNat (sylc pMulNat (Lsyl indNatCv @ Lsyl anlr anr) (anwl nm)) (anwl nd)))))
+			'(!! word_modElim aux1 aux2 m @ word_modI (Lsyl indNatCv @ Lsyl anll anr) (Lsyl indNatCv @ Lsyl anlr anr) @
+				Lmpd
+				(mEqTrd
+					(opsSym @ Daddlass (sylc pMulNat (Lsyl indNatCv @ Lsyl anll anr) (anwl nm)) (anwl nb)
+						(anwl nc)) @ mEqTrd (Lsyl anr anr)
+					(Daddlass (sylc pMulNat (Lsyl indNatCv @ Lsyl anlr anr) (anwl nm)) (anwl nb) (anwl nd)))
+				@ Lmpd (anwl nb) @ sylc word_cancel
+				(sylc pAddNat (sylc pMulNat (Lsyl indNatCv @ Lsyl anll anr) (anwl nm)) (anwl nc))
+				(sylc pAddNat (sylc pMulNat (Lsyl indNatCv @ Lsyl anlr anr) (anwl nm)) (anwl nd))))
 		(theorem F pub wasm_subUnique ((M class) (a b c d set))
 			#"pNat M -> word_subAt M a b c -> word_subAt M a b d -> c =s d"
 			'(exp @ exp @ Lsyl (bi1i mSetEq) @ word_canon anll (word_belowNat @ Lsyl anllr anlr)
@@ -97,12 +96,11 @@
 		(theorem F pub i64_subYair ((a b c set)) #"wSub word_V c64 a b c <-> i64_sub a b c"
 			'word_Sub64)
 		(theorem F pub wasm_boolTotal ((P wff) (bound r set)) #"E. r wasm_bool P r"
-			(fresh
-				'(cases
-					(!! opsUseNat k (La1i (pSuccNat pZeroNat)) @ !! put r @ exp @ orld @ iand (Lsyl anl anr)
-						(mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)))
-					(!! opsUseZero e @ !! put r @ exp @ orrd @ iand (Lsyl anl anr)
-						(mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl mZeroBridge @ Lsyl anr anr))))))
+			'(cases
+				(!! opsUseNat k (La1i (pSuccNat pZeroNat)) @ !! put r @ exp @ orld @ iand (Lsyl anl anr)
+					(mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl anrr anr)))
+				(!! opsUseZero e @ !! put r @ exp @ orrd @ iand (Lsyl anl anr)
+					(mEqTrd (Lsyl (bi2i mSetEq) anl) (Lsyl mZeroBridge @ Lsyl anr anr)))))
 		(theorem F pub wasm_boolUnique ((P wff) (r s set)) #"wasm_bool P r -> wasm_bool P s -> r =s s"
 			'(exp @ Lmpd anl @ eord
 				(exp @ Lmpd (anwl anr) @ eord

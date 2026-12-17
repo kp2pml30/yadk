@@ -58,7 +58,7 @@
 			'(!! clabE aux1 decACongE))
 		(theorem F ldOct ((bound k set) (V class) (h p x set))
 			#"E. k (wNum V c64 c1 k /\ yLoadV V c64 c8 h p k x) -> wW V c8 x"
-			'(!! eex k @ Lsyl (! anl _ (wal aux1 (wi _ (wex aux2 (wex aux3 _))))) anr))
+			(with-dummies (aux1 aux2 aux3) '(!! eex k @ Lsyl anl anr)))
 		(theorem F retEntry ((V class) (acc h b0 b1 e3 set))
 			#"wW V c64 acc /\ zEmpty b0 /\ zOp h b0 b1 /\ zOp acc b1 e3 -> e3 ec. qRet V"
 			`(sylibr qMem @ Lmpd anr @ !! decAOf aux1 aux2 (Lsyl (bi2i sWMem) ,(pjL 3)) @ exp @ exp @ mpbird
@@ -84,9 +84,7 @@
 							(mpbird (Lsyl codeCong ,(pj 3)) ,(ek 5 7)))))))
 		(define-values (lay hk)
 			(letrec
-				((names '((aux8 aux1) (aux9 aux2) (aux3 aux4) (aux10 aux5) (aux7 aux6)))
-					(lay
-						(lambda (k) `(Lmpd ,(ek (- k 1) k) (!! decAOf ,@(list-ref names (- k 1)) ,(hw k) ,(hk k)))))
+				((lay (lambda (k) (list 'Lmpd (ek (- k 1) k) (list 'decAOf (hw k) (hk k)))))
 					(hk
 						(lambda (k)
 							(if (= k 5) (h5)
@@ -95,9 +93,10 @@
 		# Slot `sum-step`: the recursive jump enters an admitted configuration of `sum`
 		(theorem F stepEntry ((bound p2 n2 acc2 ret h z0 m1 m2 m3 m4 e2 c set) (V Pc D class) (asum set))
 			#"wW V c64 p2 /\ wW V c64 n2 /\ wW V c64 acc2 /\ yReadable V c64 h p2 n2 /\ yCode Pc D ret (qRet V) /\ zEmpty z0 /\ zOp h z0 m1 /\ zOp ret m1 m2 /\ zOp acc2 m2 m3 /\ zOp n2 m3 m4 /\ zOp p2 m4 e2 /\ zOp asum e2 c -> c ec. sumCA V Pc D asum"
-			`(sylibr ctrMem @ iand (Lsyl ex2Of anr) @ !! iald v @ !! iald e @ exp @ iand
-				(Lsyl anl @ sylc opInject anr (Lsyl anr anl))
-				(mpbird (Lsyl decACongE @ Lsyl anr @ sylc opInject anr (Lsyl anr anl)) (Lsyl ,(lay 1) anl))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10)
+				`(sylibr ctrMem @ iand (Lsyl ex2Of anr) @ !! iald v @ !! iald e @ exp @ iand
+					(Lsyl anl @ sylc opInject anr (Lsyl anr anl))
+					(mpbird (Lsyl decACongE @ Lsyl anr @ sylc opInject anr (Lsyl anr anl)) (Lsyl ,(lay 1) anl)))))
 		(define (one-w k) (list 'Lsyl (list 'eal (list 'anr (law 12))) (pj k)))
 		(define (rdk)
 			`(Lmpd anr
@@ -105,24 +104,24 @@
 					(Lmpd (Lsyl ,(pj 0) anl)
 						(Lmpd (Lsyl ,(pj 3) anl) (Lsyl (rdHead ,(law 8)) (Lsyl ,(pj 5) anl)))))))
 		(define (arm2pf)
-			`(!! wpRes aux1 (mpi (anl ,(law 12)) (!! eximd k (exp (iand anr ,(rdk)))))
+			`(wpRes (mpi (anl ,(law 12)) (!! eximd k (exp (iand anr ,(rdk)))))
 				(mpi (anl ,(law 12))
 					(Lcom12
 						(!! eex u
 							(Lcom12
 								(exp (Lmpd ,(rdk) (Lmpd anr (Lmpd (Lsyl ,(pj 1) anl) (Lmpd (Lsyl ,(pjL 6) anl) (La1i (ld1Exists ,(law 7) ,(law 6) ,(law 5) ,(law 4) ,(law 17) ,(law 11))))))))))))
 				(exp
-					(!! wpRes aux2 (Lsyl ldOct anr) (Lsyl (eal (anl ,(law 0))) (Lsyl ldOct anr))
+					(wpRes (Lsyl ldOct anr) (Lsyl (eal (anl ,(law 0))) (Lsyl ldOct anr))
 						(exp
-							(!! wpRes aux5 (iand ,(item 4 4) (Lsyl ,(ealN 2 (list 'anr (law 0))) anr))
+							(wpRes (iand ,(item 4 4) (Lsyl ,(ealN 2 (list 'anr (law 0))) anr))
 								(sylc ,(ealN 2 (law 17)) ,(item 4 4) (Lsyl ,(ealN 2 (list 'anr (law 0))) anr))
-								(exp (!! wpRes aux10 (La1i tru) (La1i (anl ,(law 12))) (exp (!! wpRes aux12 (iand ,(item 6 6) ,(one-w 0)) (sylc ,(ealN 2 (law 17)) ,(item 6 6) ,(one-w 0)) (exp (!! wpRes aux11 (iand ,(item 7 5) ,(one-w 1)) (sylc ,(ealN 2 (law 15)) ,(item 7 5) ,(one-w 1)) (exp (!! wpMk0 aux3 (exp (!! wpMk aux4 (exp (!! wpMk aux6 (exp (!! wpMk aux7 (exp (!! wpMk aux8 (exp (!! wpMk aux9 (exp (!! wpJmp c (exp (orld (Lsyl ht (Lsyl stepEntry ,(conjL (list (list 'Lsyl (ealN 3 (law 16)) (pj 8)) (list 'Lsyl (ealN 3 (law 14)) (pj 7)) (list 'Lsyl (ealN 3 (law 16)) (pj 10)) `(Lmpd ,(pj 7) (Lmpd ,(pj 8) (Lmpd ,(pj 9) (Lmpd ,(item 15 1) (Lmpd ,(item 15 0) (Lsyl (rdStep ,(law 10) ,(law 9) ,(law 17) ,(law 14) ,(law 12)) ,(item 15 3))))))) (item 15 2) (pj 6) (pj 5) (pj 4) (pj 3) (pj 2) (pj 1) (pj 0)))))))))))))))))))))))))))))))))
+								(exp (wpRes (La1i tru) (La1i (anl ,(law 12))) (exp (wpRes (iand ,(item 6 6) ,(one-w 0)) (sylc ,(ealN 2 (law 17)) ,(item 6 6) ,(one-w 0)) (exp (wpRes (iand ,(item 7 5) ,(one-w 1)) (sylc ,(ealN 2 (law 15)) ,(item 7 5) ,(one-w 1)) (exp (wpMk0 (exp (wpMk (exp (wpMk (exp (wpMk (exp (wpMk (exp (wpMk (exp (!! wpJmp c (exp (orld (Lsyl ht (Lsyl stepEntry ,(conjL (list (list 'Lsyl (ealN 3 (law 16)) (pj 8)) (list 'Lsyl (ealN 3 (law 14)) (pj 7)) (list 'Lsyl (ealN 3 (law 16)) (pj 10)) `(Lmpd ,(pj 7) (Lmpd ,(pj 8) (Lmpd ,(pj 9) (Lmpd ,(item 15 1) (Lmpd ,(item 15 0) (Lsyl (rdStep ,(law 10) ,(law 9) ,(law 17) ,(law 14) ,(law 12)) ,(item 15 3))))))) (item 15 2) (pj 6) (pj 5) (pj 4) (pj 3) (pj 2) (pj 1) (pj 0)))))))))))))))))))))))))))))))))
 		# The loop arm: load, accumulate, recurse
 		(theorem F arm2Good
 			((bound p n acc ret h o zero c set) (V Pc D Ct class) (asum set) (hL #"sumLaws V")
 				(ht #"c ec. sumCA V Pc D asum -> c ec. Ct"))
 			#"wW V c64 p /\ wW V c64 n /\ wW V c64 acc /\ yReadable V c64 h p n /\ yCode Pc D ret (qRet V) /\ wNum V c64 cz zero /\ ~ n =s zero -> sumArm2 V asum o p n acc ret h -> yGood Pc D Ct o"
-			(arm2pf))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12) (arm2pf)))
 		(theorem F sumCoreGood
 			((bound p n acc ret h o c set) (V Pc D Ct class) (asum set) (hL #"sumLaws V")
 				(ht #"c ec. sumCA V Pc D asum -> c ec. Ct"))
@@ -212,9 +211,9 @@
 			`(ax_mp (anl ,(law 13)) @ !! eex p @ Lmpd (La1i (anl ,(law 13))) @ Lcom12 @ !! eex n @ Lcom12
 				@ exp @ Lmpd (La1i (anl ,(law 13))) @ Lcom12 @ !! eex acc @ Lcom12 @ exp @ Lmpd
 				(La1i (!! ax_6 r)) @ Lcom12 @ !! eex r @ Lcom12 @ exp @ Lmpd (La1i (!! emptySet z0)) @
-				Lcom12 @ !! eex z0 @ Lcom12 @ exp @ Lmpd (La1i (!! orderedPairExists m1)) @ Lcom12 @ !!
+				Lcom12 @ !! eex z0 @ Lcom12 @ exp @ Lmpd (La1i (! orderedPairExists aux1 _ m1)) @ Lcom12 @ !!
 				eex m1 @ Lcom12 @ exp @ Lmpd (La1i (!! orderedPairExists m2)) @ Lcom12 @ !! eex m2 @
 				Lcom12 @ exp @ Lmpd (La1i (!! orderedPairExists m3)) @ Lcom12 @ !! eex m3 @ Lcom12 @ exp @
 				Lmpd (La1i (!! orderedPairExists m4)) @ Lcom12 @ !! eex m4 @ Lcom12 @ exp @ Lmpd
 				(La1i (!! orderedPairExists e)) @ Lcom12 @ !! eex e @ Lcom12 @ exp @ Lmpd
-				(La1i (!! orderedPairExists c)) @ !! eximd c @ exp @ !! witnessIn _ _ _ _ aux1 _ _ _ _ _ _ _ hL hne hz))))
+				(La1i (!! orderedPairExists c)) @ !! eximd c @ exp @ witnessIn hL hne hz))))

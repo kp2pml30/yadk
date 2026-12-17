@@ -51,9 +51,9 @@
 		(theorem F ws_cvSeqE () #"seq_of bytes_empty mz seq_univ"
 			'(! seq_emptySeq seq_univ))
 		(theorem F ws_cvTys0 () #"ws_tys bytes_empty"
-			(fresh '(ws_seqEx (! seq_emptySeq ws_types))))
+			'(!! ws_seqEx aux1 (! seq_emptySeq ws_types)))
 		(theorem F ws_cvTysI () #"ws_tys (seq_cons mz bytes_empty)"
-			(fresh '(ws_seqEx (ws_consSeq ws_tyI32 (! seq_emptySeq ws_types)))))
+			'(!! ws_seqEx aux1 (ws_consSeq ws_tyI32 (! seq_emptySeq ws_types))))
 		(theorem F ws_cvLe () #"ws_le (ms mz) u10000"
 			(list 'ordTrans (ws-cvnk 1)
 				(ws-cvdbl (ws-cvnk 1) 'word_bound1w1
@@ -119,9 +119,9 @@
 			`(Lmpd (Lsyl anl (seq_bound ws_cvSeqDB))
 				,(ws-cvcases 'ws_cvSeqDB '(ws_cvNthB0 ws_cvNthB1) '(ws_cvOkB0 ws_cvOkB1) 1)))
 		(theorem F ws_cvCertA () #"ws_cert ws_cvFs ws_cvLA bytes_empty ws_cvDA"
-			(fresh '(ian (ws_seqEx ws_cvSeqDA) (!! ax_gen i @ !! ax_gen r ws_cvRowsA))))
+			'(ian (!! ws_seqEx aux1 ws_cvSeqDA) (!! ax_gen i @ !! ax_gen r ws_cvRowsA)))
 		(theorem F ws_cvCertB () #"ws_cert ws_cvFs ws_cvLB bytes_empty ws_cvDB"
-			(fresh '(ian (ws_seqEx ws_cvSeqDB) (!! ax_gen i @ !! ax_gen r ws_cvRowsB))))
+			'(ian (!! ws_seqEx aux1 ws_cvSeqDB) (!! ax_gen i @ !! ax_gen r ws_cvRowsB)))
 		(theorem F ws_cvTypedA () #"ws_typed ws_cvFs bytes_empty bytes_empty bytes_empty ws_cyAcode mz"
 			'(ws_typedI ws_cvTys0 ws_cvTys0 ws_cvTys0 mEqId ws_revEmpty ws_cvSeqDA ws_cvCertA ws_cvNthA1
 				ws_fstPr))

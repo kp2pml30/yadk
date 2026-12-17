@@ -42,4 +42,4 @@
 			'(!! exeqd t @ aneq1d opCongB))
 		(theorem F loadVCongK ((V N W class) (h a k k2 x set))
 			#"k =s k2 -> (yLoadV V N W h a k x <-> yLoadV V N W h a k2 x)"
-			'(aneq2d @ !! aleqd i @ ! imeq1d _ _ _ (wex aux1 (wex aux2 _)) wLtCong2))))
+			(with-dummies (aux1 aux2) '(aneq2d @ !! aleqd i @ imeq1d wLtCong2)))))
