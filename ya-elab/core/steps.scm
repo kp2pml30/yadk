@@ -44,7 +44,7 @@
 				((eq? (car x) 'by) (any (λ (y) (if (data? y) #f (list y))) x))
 				(else (any foreign-part x))))
 
-		(define why-stale "in the source is stale, run `ya-elab fix`")
+		(define why-stale "in the source is stale")
 
 		# pre, what tactic tac made with the source's certificate cert or with found, which the source
 		# does not have, against tgt
@@ -56,24 +56,26 @@
 				# a term that does not prove the goal, for a reason of kind
 				(define (wrong kind message)
 					(if cert
-						(fail-at s2 'stale (msg "tactic " tac "'s certificate " why-stale ": its term " message) path)
+						(fail-at s2 'stale (msg "tactic " tac "'s certificate " why-stale ": its term " message) path 'tactic tac 'fixable #t)
 						(fail-at s2 kind (msg "the term of tactic " tac " " message) path)))
 				(cond
 					((not (result-ok? r))
 						(let ((e (result-value r)))
 							(fail
 								(if (and cert (not (eq? (error-kind e) 'fuel)))
-									(pipe e (error-put 'kind 'stale) (error-put 'tactic tac)
+									(pipe e (error-put 'kind 'stale) (error-put 'tactic tac) (error-put 'fixable #t)
 										(error-put 'message (msg "tactic " tac "'s certificate " why-stale ": " (error-get e 'message))))
 									(error-put e 'message (msg "the term of tactic " tac ": " (error-get e 'message))))
 								s2)))
 					((> left 0) (wrong 'tactic (msg "leaves " left " goal" (if (= left 1) "" "s"))))
 					# nothing after it can solve them: they are in no goal, and their names are gone
-					((pair? (node-metas s2 (list (result-value r)))) (wrong 'unsolved "leaves a metavariable without a value"))
+					((let ((ms (node-metas s2 (list (result-value r))))) (and (pair? ms) ms))
+						=> (λ (ms)
+							(wrong 'unsolved (msg "leaves " (length ms) " metavariable" (if (= (length ms) 1) "" "s") " without a value: " (show-metas s2 (list (result-value r)) ms)))))
 					(found
 						(lets ((e s
-									(state-error s2 'uncertified (msg "tactic " tac " found a certificate the source does not have: run `ya-elab fix`") path
-										(list 'tactic tac 'cert found))))
+									(state-error s2 'uncertified (msg "tactic " tac " found a certificate the source does not have") path
+										(list 'tactic tac 'cert found 'fixable #t))))
 							# the rest of the item may have more to say
 							(ok (result-value r) (state-put s 'owed (cons e (state-get s 'owed))))))
 					(else (ok (result-value r) s2)))))
@@ -81,7 +83,9 @@
 		# (by TAC ARG ... [:cert CERT]) for goal, the closed statement of tgt, with tactic proc
 		(define (close tac proc goal args cert tgt path s)
 			(define (bad kind message . fields)
-				(lets ((e s (state-error s kind (msg "tactic " tac " " message) path (append (list 'tactic tac) fields)))) (fail e s)))
+				(lets ((e s
+							(state-error s kind (msg "tactic " tac " " message) path (append (list 'tactic tac 'fixable (eq? kind 'stale)) fields))))
+					(fail e s)))
 			(define ctx
 				(list->ff
 					(list
@@ -116,9 +120,11 @@
 				((not (get tactics tac #f)) (fail-at s 'unknown (msg "unknown tactic " tac) path))
 				((and given (not (and (= (length given) 2) (cadr given)))) (fail-at s 'syntax ":cert takes 1 certificate, the last part of by" path))
 				(else
-					(lets ((goal _ s (renumber s tgt empty)))
+					(lets ((goal metas s (renumber s tgt empty)))
 						(if (has-meta? goal)
-							(fail-at s 'unsolved (msg "state it first: the goal of " tac " is known here only as " (math-text env (elide 'goal goal))) path)
+							(fail-at s 'unsolved
+								(msg "state it first: the goal of " tac " is known here only as " (math-text env (elide 'goal goal))) path
+								'metas (meta-notes s (renumbered metas)))
 							(close tac (cdr (get tactics tac #f)) goal (take args (- (length args) (if given 2 0))) (and given (cadr given)) tgt path s))))))
 
 		# --Items
@@ -127,7 +133,8 @@
 		(define (on-goal s tgt)
 			(lets ((s (pipe s
 							(state-put 'assigned empty) (state-put 'info empty) (state-put 'haves empty) (state-put 'pending '()) (state-put 'next 1)
-							(state-put 'msorts empty) (state-put 'mterms empty) (state-put 'named empty) (state-put 'mnames empty) (state-put 'goal tgt)))
+							(state-put 'msorts empty) (state-put 'mterms empty) (state-put 'named empty) (state-put 'mnames empty) (state-put 'calls '())
+							(state-put 'goal tgt)))
 					(g s (add-goal s 0 #f tgt '() #f (cons (map car (state-get s 'hyps)) '()))))
 				(state-put s 'goals (list g))))
 
@@ -180,6 +187,9 @@
 				((env-thm (ctx-get (state-get s 'ctx) 'env) name) "theorem")
 				(else #f)))
 
+		# (NAME _ TERM): a step whose statement `ya-prove fix` is to write
+		(define (unstated? item) (and (= (length item) 3) (memq (cadr item) '(_ ?)) #t))
+
 		# what is wrong with item as a step, or #false
 		(define (step-problem s item d)
 			(cond
@@ -187,6 +197,7 @@
 				((reserved-symbol? (car item)) (msg (car item) " cannot name a step"))
 				((meaning s (car item) d) => (λ (what) (msg (car item) " is a " what " already")))
 				((or (null? (cdr item)) (and (string? (cadr item)) (null? (cddr item)))) "the step has no term")
+				((unstated? item) "the step has a hole for its statement")
 				((and (pair? (cddr item)) (not (string? (cadr item)))) "the step's statement is not a formula #\"T\"")
 				((and (pair? (cddr item)) (pair? (cdddr item))) "the step has more than 1 term")
 				(else #f)))
@@ -203,6 +214,7 @@
 		#   owed      errors of the item at hand it goes on after
 		#   left      the fuel left when the item at hand began
 		#   stated    whether the item at hand has a statement
+		#   ended     whether the last item is proved
 
 		# m of item k: (values VALUE S). When it fails VALUE is #false, its errors are in S, which else
 		# is s, and the items after it have the fuel it had
@@ -221,8 +233,10 @@
 					(values #f
 						(pipe s (state-put 'st ((store-set-fuel S) ((store-rollback S) st mark) left)) (state-put 'errors errors))))))
 
-		(define (wrong message name)
-			(λ (s) (fail-at (pipe s (state-put 'goal #f) (state-put 'step name)) 'syntax message '())))
+		(define (wrong message name . fields)
+			(λ (s)
+				(lets ((e s (state-error (pipe s (state-put 'goal #f) (state-put 'step name)) 'syntax message '() fields)))
+					(fail e s))))
 
 		# s after step item, the k-th of the proof of declaration d
 		(define (run-step s item k d)
@@ -240,7 +254,8 @@
 			(let ((problem (step-problem s item d)))
 				(cond
 					(problem
-						(lets ((_ s (try (wrong problem (and (pair? item) (symbol? (car item)) (car item))) k s))) (dropped s)))
+						(lets ((_ s (try (wrong problem (and (pair? item) (symbol? (car item)) (car item)) 'fixable (and (list? item) (unstated? item))) k s)))
+							(dropped s)))
 					((pair? (cddr item))
 						(lets ((type s (try (λ (s) (state-type (cadr item) name s)) k s)))
 							(if type
@@ -289,7 +304,7 @@
 											((pair? items) (last-item (car items) concl))
 											(else (wrong "a proof ends with the term for the conclusion" #f)))
 										k s))
-								(errors (reverse (state-get s 'errors))))
+								(s (state-put s 'ended (pair? r))) (errors (reverse (state-get s 'errors))))
 							(if (pair? errors)
 								(fail (error-put (car errors) 'more (cdr errors)) s)
 								(ok (fold (λ (p step) (list ':let (car step) (cdr step) p)) (car r) (state-get s 'proofs)) s)))))))))

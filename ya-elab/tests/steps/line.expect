@@ -1,8 +1,8 @@
 ya-elab/steps-bad.scm:12: error[unknown] in old_by at 0: unknown theorem or hypothesis by
-ya-elab/steps-bad.scm:18: error[unify] in isolated at h3.1: the statements do not unify; expected ?0 -> b, got a
+ya-elab/steps-bad.scm:18: error[unify] in isolated at h3.1: the statements do not unify; expected ?0 -> b, got a (?0: argument a of ax_mp)
 ya-elab/steps-bad.scm:20: error[unify] in isolated at h5.2: the statements do not unify; expected a, got b
 ya-elab/steps-bad.scm:23: error[unify] in isolated at 1: the statements do not unify; expected b, got a
-ya-elab/steps-bad.scm:27: error[unify] in dependent at h3.1: the statements do not unify; expected ?1 -> ?2, got a
+ya-elab/steps-bad.scm:27: error[unify] in dependent at h3.1: the statements do not unify; expected ?1 -> ?2, got a (?1: argument a of ax_mp; ?2: argument b of ax_mp)
 ya-elab/steps-bad.scm:32: error[unify] in dependent at h8: the statements do not unify; expected b, got b /\ b
 ya-elab/steps-bad.scm:37: error[goals] in holes at h2: 1 goal left
 	? at h2: b
@@ -13,7 +13,7 @@ ya-elab/steps-bad.scm:38: error[goals] in holes at h3.1: 1 goal left
 	vars: (a: wff) (b: wff)
 	hyp h1: a
 	hyp h2: b
-ya-elab/steps-bad.scm:39: error[goals] in holes at h4.2: 1 goal left
+ya-elab/steps-bad.scm:39: error[goals] in holes at h4.2: 1 goal left (?_1: argument b of ax_an)
 	?x at h4.2: ?_1
 	vars: (a: wff) (b: wff)
 	hyp h1: a
@@ -32,8 +32,8 @@ ya-elab/steps-bad.scm:41: error[goals] in holes at 1: 1 goal left
 	hyp h2: b
 	hyp h3: a -> b
 	hyp h5: b /\ b
-ya-elab/steps-bad.scm:44: error[unsolved] in unsolved at h2: a metavariable has no value: a -> ?1 -> a
-ya-elab/steps-bad.scm:45: error[unsolved] in unsolved at h3: a metavariable has no value: ?5 -> ?6 -> ?5
+ya-elab/steps-bad.scm:44: error[unsolved] in unsolved at h2: a metavariable has no value: a -> ?1 -> a (?1: argument b of ax_1)
+ya-elab/steps-bad.scm:45: error[unsolved] in unsolved at h3: a metavariable has no value: ?5 -> ?6 -> ?5 (?5: argument a of ax_1; ?6: argument b of ax_1)
 ya-elab/steps-bad.scm:49: error[goals] in disjoint at h1: 1 goal left
 	? at h1: al x (P x -> P x)
 	vars: {x: nat}
@@ -95,35 +95,36 @@ ya-elab/steps-bad.scm:143: error[syntax] in dotted_by at h2: not a proof term: (
 ya-elab/steps-bad.scm:144: error[syntax] in dotted_by at h3: not a proof term: (1 . 2)
 ya-elab/steps-bad.scm:145: error[syntax] in dotted_by at h4: not a proof term: (by exactly . h)
 ya-elab/steps-bad.scm:152: error[unsolved] in metavariables at h2.2: a metavariable has no value: ?x -> b -> ?x
-ya-elab/steps-bad.scm:153: error[unsolved] in metavariables at h3: the term of tactic loose leaves a metavariable without a value
+ya-elab/steps-bad.scm:153: error[unsolved] in metavariables at h3: the term of tactic loose leaves 2 metavariables without a value: wff (argument a of ax_1), wff (argument b of ax_1)
 ya-elab/steps-bad.scm:154: error[tactic] in metavariables at root: tactic mute gave up
-ya-elab/steps-bad.scm:158: error[unsolved] in open_goal at h3.1: state it first: the goal of assumption is known here only as ?_1 -> b
+ya-elab/steps-bad.scm:158: error[unsolved] in open_goal at h3.1: state it first: the goal of assumption is known here only as ?_1 -> b (?_1: argument a of ax_mp)
 ya-elab/steps-bad.scm:163: error[tactic] in gave_up at h2: tactic assumption gave up: no hypothesis states the goal
-ya-elab/steps-bad.scm:164: error[uncertified] in gave_up at h3: tactic search found a certificate the source does not have: run `ya-elab fix`; the one found is :cert (h2 h)
+ya-elab/steps-bad.scm:164: error[uncertified] in gave_up at h3: tactic search found a certificate the source does not have; the one found is :cert (h2 h)
 ya-elab/steps-bad.scm:165: error[tactic] in gave_up at h4: tactic mute gave up
 ya-elab/steps-bad.scm:167: error[tactic] in gave_up at root: tactic show gave up: (b (1 (b c)) ((h a) (h2 (im a b)) (h3 b) (h4 b) (h5 (im (P y) a))) ((reg a wff ()) (reg b wff ()) (bound y nat ())))
-ya-elab/steps-bad.scm:170: error[unify] in tactic_terms at h1: the term of tactic liar: the statements do not unify; expected a, got ?0 -> ?1 -> ?0
+ya-elab/steps-bad.scm:170: error[unify] in tactic_terms at h1: the term of tactic liar: the statements do not unify; expected a, got ?0 -> ?1 -> ?0 (?0: argument a of ax_1; ?1: argument b of ax_1)
 ya-elab/steps-bad.scm:171: error[tactic] in tactic_terms at h2: the term of tactic hole leaves 1 goal
 ya-elab/steps-bad.scm:172: error[tactic] in tactic_terms at h3: the term of tactic short leaves 2 goals
 ya-elab/steps-bad.scm:173: error[tactic] in tactic_terms at h4: tactic procedure made no refine term: a procedure
 ya-elab/steps-bad.scm:174: error[tactic] in tactic_terms at h5: tactic internal made no refine term: (:verb (hyp h) (im a a))
 ya-elab/steps-bad.scm:175: error[syntax] in tactic_terms at h6: the term of tactic nested: by is for the source
 ya-elab/steps-bad.scm:176: error[tactic] in tactic_terms at h7: tactic opaque found a certificate that is not data a source can have
-ya-elab/steps-bad.scm:177: error[unify] in tactic_terms at h8.1: the term of tactic liar: the statements do not unify; expected a, got ?2 -> ?3 -> ?2
-ya-elab/steps-bad.scm:182: error[uncertified] in uncertified at h3: tactic search found a certificate the source does not have: run `ya-elab fix`; the one found is :cert (h1 h2)
-ya-elab/steps-bad.scm:183: error[uncertified] in uncertified at h4.4: tactic search found a certificate the source does not have: run `ya-elab fix`; the one found is :cert (h2)
-ya-elab/steps-bad.scm:183: error[uncertified] in uncertified at h4.5: tactic search found a certificate the source does not have: run `ya-elab fix`; the one found is :cert (h1 h2)
-ya-elab/steps-bad.scm:184: error[uncertified] in uncertified at 2: tactic search found a certificate the source does not have: run `ya-elab fix`; the one found is :cert (h1)
-ya-elab/steps-bad.scm:192: error[uncertified] in printed at h1: tactic long found a certificate the source does not have: run `ya-elab fix`; the one found has 1091 characters, which --errors sexp prints
+ya-elab/steps-bad.scm:177: error[unify] in tactic_terms at h8.1: the term of tactic liar: the statements do not unify; expected a, got ?2 -> ?3 -> ?2 (?2: argument a of ax_1; ?3: argument b of ax_1)
+ya-elab/steps-bad.scm:182: error[uncertified] in uncertified at h3: tactic search found a certificate the source does not have; the one found is :cert (h1 h2)
+ya-elab/steps-bad.scm:183: error[uncertified] in uncertified at h4.4: tactic search found a certificate the source does not have; the one found is :cert (h2)
+ya-elab/steps-bad.scm:183: error[uncertified] in uncertified at h4.5: tactic search found a certificate the source does not have; the one found is :cert (h1 h2)
+ya-elab/steps-bad.scm:184: error[uncertified] in uncertified at 2: tactic search found a certificate the source does not have; the one found is :cert (h1)
+ya-elab/steps-bad.scm:192: error[uncertified] in printed at h1: tactic long found a certificate the source does not have; the one found has 1091 characters, which --errors sexp prints
 ya-elab/steps-bad.scm:193: error[tactic] in printed at h2: tactic spaced found a certificate that is not data a source can have
 ya-elab/steps-bad.scm:194: error[tactic] in printed at h3: tactic unread found a certificate that is not data a source can have
-ya-elab/steps-bad.scm:195: error[uncertified] in printed at root: tactic texts found a certificate the source does not have: run `ya-elab fix`; the one found is :cert ("a\"b\\" 12 #true ())
-ya-elab/steps-bad.scm:199: error[stale] in stale at h1: tactic search refuses its certificate, which in the source is stale, run `ya-elab fix`: the path does not lead to the goal
-ya-elab/steps-bad.scm:200: error[stale] in stale at h2: tactic search refuses its certificate, which in the source is stale, run `ya-elab fix`: the path does not lead to the goal
-ya-elab/steps-bad.scm:202: error[stale] in stale at h4: tactic exactly's certificate in the source is stale, run `ya-elab fix`: the statements do not unify; expected b -> a, got a
-ya-elab/steps-bad.scm:203: error[stale] in stale at h5: tactic restless found another certificate: the one in the source is stale, run `ya-elab fix`; the one found is :cert (new)
-ya-elab/steps-bad.scm:204: error[stale] in stale at h6: tactic assumption takes no certificate: the one in the source is stale, run `ya-elab fix`
-ya-elab/steps-bad.scm:205: error[stale] in stale at root: tactic search refuses its certificate, which in the source is stale, run `ya-elab fix`: the path does not lead to the goal
-ya-elab/steps-bad.scm:212: error[fuel] in fuel at h2.1.1.1.1.1.1.1.1.1: out of fuel after 30 unification steps; expected (a -> a) -> (a -> a) -> a, got ?18 -> ?19
-ya-elab/steps-bad.scm:219: error[fuel] in fuel_cert at root: the term of tactic exactly: out of fuel after 30 unification steps; expected (a -> a) -> (a -> a) -> (a -> a) -> a, got ?21
+ya-elab/steps-bad.scm:195: error[uncertified] in printed at root: tactic texts found a certificate the source does not have; the one found is :cert ("a\"b\\" 12 #true ())
+ya-elab/steps-bad.scm:199: error[stale] in stale at h1: tactic search refuses its certificate, which in the source is stale: the path does not lead to the goal
+ya-elab/steps-bad.scm:200: error[stale] in stale at h2: tactic search refuses its certificate, which in the source is stale: the path does not lead to the goal
+ya-elab/steps-bad.scm:202: error[stale] in stale at h4: tactic exactly's certificate in the source is stale: the statements do not unify; expected b -> a, got a
+ya-elab/steps-bad.scm:203: error[stale] in stale at h5: tactic restless found another certificate: the one in the source is stale; the one found is :cert (new)
+ya-elab/steps-bad.scm:204: error[stale] in stale at h6: tactic assumption takes no certificate: the one in the source is stale
+ya-elab/steps-bad.scm:205: error[stale] in stale at root: tactic search refuses its certificate, which in the source is stale: the path does not lead to the goal
+ya-elab/steps-bad.scm:212: error[fuel] in fuel at h2.1.1.1.1.1.1.1.1.1: out of fuel after 30 unification steps; expected (a -> a) -> (a -> a) -> a, got ?18 -> ?19 (?18: argument a of ok_a1i; ?19: argument b of ok_a1i)
+ya-elab/steps-bad.scm:219: error[fuel] in fuel_cert at root: the term of tactic exactly: out of fuel after 30 unification steps; expected (a -> a) -> (a -> a) -> (a -> a) -> a, got ?21 (?21: argument b of ax_mp)
+fix: to have what the source lacks written, run `ya-prove fix ya-elab/steps-bad.scm`
 ya-elab/steps-bad.scm: 2 theorems elaborated and replay-checked, 99 errors; proves the first 14 of 14 declarations of tests/steps/logic.mm0; 213 unification steps

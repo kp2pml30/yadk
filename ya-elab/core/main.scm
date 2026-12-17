@@ -12,9 +12,9 @@
 	(import (owl toplevel) (owl sexp) (ya store) (ya store reference)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 load)
 		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (core place) (out mmu) (out mmb) (out link)
-		(only (ya sys) sys-export-keys) (only (ya cache) make-cache cache-sweep)
+		(only (ya sys) sys-export-keys sys-library-sources) (only (ya cache) make-cache cache-sweep)
 		(only (ya hash) blake3) (only (ya par) par-jobs))
-	(export proof-main)
+	(export proof-main open-run ready-decls placed form-lines decl-line)
 	(begin
 		(define (split-lines s)
 			(let loop ((cs (string->list s)) (cur '()) (out '()))
@@ -32,19 +32,26 @@
 					(else (loop (cdr cs) (cons (car cs) cur) out)))))
 
 		(define declaration-heads '("(sort" "(term" "(def" "(axiom" "(theorem" "(prefix" "(infixl" "(infixr" "(coercion"))
+		# forms that take the name of another declaration, or one that another can have
+		(define naming-heads '("(notation" "(tactic"))
+		(define (naming-key name) (string->symbol (string-append "(" name)))
 
-		# line of the first declaration form (KIND F [VIS] NAME ...) per name, from the source text
+		# line of the first declaration form (KIND F [VIS] NAME ...) per name, from the source text, that of
+		# the first of naming-heads under its naming-key, and under generate that of the only generate form
 		(define (form-lines text)
 			(let loop ((ls (split-lines text)) (i 1) (out empty))
 				(if (null? ls)
 					out
 					(let ((ws (words (car ls))))
 						(loop (cdr ls) (+ i 1)
-							(if (and (>= (length ws) 3) (member (car ws) declaration-heads))
-								(let* ((rest (cddr ws)) (name (if (and (member (car rest) '("pub" "local" "abstract")) (pair? (cdr rest))) (cadr rest) (car rest)))
-										(key (string->symbol name)))
-									(if (get out key #f) out (put out key i)))
-								out))))))
+							(cond
+								((null? ws) out)
+								((equal? (car ws) "(generate") (put out 'generate (if (get out 'generate #f) 0 i)))
+								((and (>= (length ws) 3) (or (member (car ws) declaration-heads) (member (car ws) naming-heads)))
+									(let* ((rest (cddr ws)) (name (if (and (member (car rest) '("pub" "local" "abstract")) (pair? (cdr rest))) (cadr rest) (car rest)))
+											(key (if (member (car ws) naming-heads) (naming-key name) (string->symbol name))))
+										(if (get out key #f) out (put out key i))))
+								(else out)))))))
 
 		(define (publics entries)
 			(fold (λ (out e) (let ((p (public (cadr e) (car e)))) (if (and p (logical? p)) (cons p out) out))) '() (reverse entries)))
@@ -143,7 +150,7 @@
 				(for-each (λ (x) (let ((key (get keys (car x) #f))) (if (string? key) (write-entry cache key (cdr x))))) new)
 				(if (opt run 'cache-trace)
 					(ff-fold (λ (_ i key) (write-stdout sys (msg "cache-unit " (name i) " " key " " (if (get hits i #f) "hit" "miss") "\n"))) #t keys))
-				(if cache
+				(if (and cache (not (opt run 'quiet)))
 					(lets ((nh (length (ff->list hits))) (n (length (ff->list units)))) (write-stdout sys (msg "cache: " nh " hits, " (- n nh) " misses\n"))))
 				(let loop ((ds decls) (stack '()) (k 0) (placed empty) (out '()))
 					(if (null? ds) (reverse out)
@@ -157,7 +164,79 @@
 									((get placed i #f) (loop (cdr ds) stack k placed out))
 									(else (loop (cdr ds) stack k (put placed i #t) (cons r out)))))))))))
 
+		(define (run-store run) (if (eq? (opt run 'store) 'c) c-store reference-store))
+
+		# the declarations of run as run-decls takes them: with a cache or more than 1 job, units read from
+		# the cache or elaborated in jobs first
+		(define (ready-decls sys run)
+			(if (and (or (opt run 'cache) (> (par-jobs sys) 1)) (not (opt run 'only)))
+				(par-decls sys run (run-store run) (opt run 'decls))
+				(opt run 'decls)))
+
 		(define (say sys . parts) (write-stdout sys (string-append (msg* parts) "\n")))
+
+		# --Places
+
+		# the file of each unit f imports whose library was loaded from one: ((NAME . PATH) ...)
+		(define (unit-paths sys f)
+			(define (by-key xs) (fold (λ (ff x) (if (string? (car x)) (put ff (string->symbol (car x)) (cdr x)) ff)) empty xs))
+			(define paths (by-key (map (λ (x) (cons (car x) (caddr x))) (sys-library-sources sys))))
+			(define keys (list->ff (sys-export-keys sys 'F)))
+			(let walk ((f f) (out '()))
+				(fold
+					(λ (out item)
+						(if (or (not (eq? (car item) 'unit)) (assoc (cadr item) out))
+							out
+							(lets ((g (list-ref item 4)) (key (get keys g #f)))
+								(walk g (cons (cons (cadr item) (and (string? key) (get paths (string->symbol key) #f))) out)))))
+					out (get f 'decls '()))))
+
+		# the line of text with declaration name: of its form, else the first that has it as a word, as that
+		# of a macro or generator, else of the only generate form, or #false
+		(define (decl-line text lines name)
+			(or (get lines name #f)
+				(get lines (naming-key (symbol->string name)) #f)
+				(let ((word (symbol->string name)))
+					(let loop ((ls (split-lines text)) (i 1))
+						(cond ((null? ls) #f) ((member word (words (car ls))) i) (else (loop (cdr ls) (+ i 1))))))
+				(let ((k (get lines 'generate #f))) (and k (> k 0) k))))
+
+		# errors with the file and line of the source of their unit or of the program, those of an item of
+		# a proof form with the item's line
+		(define (placed run errors)
+			(define units (if (any (λ (e) (not (equal? (error-get e 'file) (opt run 'file)))) errors) ((opt run 'units)) '()))
+			(define (path-of e)
+				(let ((x (assoc (error-get e 'file) units))) (if (and x (cdr x)) (cdr x) (error-get e 'file))))
+			# (TEXT LINES . PLACES) of the file at path, or #false
+			(define (source path)
+				(let ((text (read-file-string (opt run 'fs) path))) (and text (cons text (cons (form-lines text) (line-places text))))))
+			(let loop ((es errors) (sources '()) (out '()))
+				(if (null? es)
+					(reverse out)
+					(lets ((e (car es)) (path (path-of e))
+							# no file to fix is known for a unit with no file of its own
+							(e (if (and (equal? path (error-get e 'file)) (not (equal? path (opt run 'file)))) (error-put e 'fixable #f) e))
+							(sources (if (assoc path sources) sources (cons (cons path (source path)) sources)))
+							(src (cdr (assoc path sources)))
+							(line (or (error-get e 'line) (and src (error-get e 'decl) (decl-line (car src) (cadr src) (error-get e 'decl)))))
+							(k (error-get e 'item))
+							(form (and k src line (get (cddr src) line #f)))
+							(lines (and form (item-lines form)))
+							(line (if (and lines (< k (vector-length lines))) (vector-ref lines k) line)))
+						(loop (cdr es) sources (cons (pipe e (error-put 'file path) (error-put 'line line)) out))))))
+
+		# path as a word of a shell
+		(define (shell-word path)
+			(define (plain? c) (or (<= 97 c 122) (<= 64 c 90) (<= 43 c 58) (eq? c 95)))
+			(if (all plain? (string->list path))
+				path
+				(string-append "'" (join "'\\''" (split-char path #\')) "'")))
+
+		# the command that writes what sources lack, for the files of errors
+		(define (say-fix sys run errors)
+			(for-each
+				(λ (path) (say sys "fix: to have what the source lacks written, run `" (or (opt run 'fix-command) "ya-prove fix") " " (shell-word path) "`"))
+				(reverse (fold (λ (out e) (let ((path (error-get e 'file))) (if (or (not (error-get e 'fixable)) (member path out)) out (cons path out)))) '() errors))))
 
 		(define (print-error sys run e)
 			(say sys (if (eq? (opt run 'errors) 'sexp) (error-sexp e) (error-line e)))
@@ -213,6 +292,7 @@
 									((equal? k "--mmu") (loop more (put run 'mmu v)))
 									((equal? k "--variants") (loop more (put run 'variants v)))
 									((equal? k "--param") (loop more (put run 'param v)))
+									((equal? k "--fix-command") (loop more (put run 'fix-command v)))
 									((equal? k "--negative-control") (loop more (put run 'control v)))
 									((equal? k "--expand") (let ((h (parse-handle v))) (if h (loop more (put run 'expand h)) usage)))
 									(else usage))))))))
@@ -252,15 +332,11 @@
 		# elaborate per run; → exit status
 		(define (check-file sys f run)
 			(lets ((fs (sys-fs sys))
-					(S (if (eq? (opt run 'store) 'c) c-store reference-store))
+					(S (run-store run))
 					(mm0-path (opt run 'mm0-path))
 					(loaded (opt run 'mm0-loaded))
 					(t1 (clock-of run))
-					# with more than 1 job, units elaborated in jobs first (par-decls)
-					(decls
-						(if (and (or (opt run 'cache) (> (par-jobs sys) 1)) (not (opt run 'only)))
-							(par-decls sys run S (opt run 'decls))
-							(opt run 'decls)))
+					(decls (ready-decls sys run))
 					(outs pubs prof (run-decls run S decls))
 					(t2 (clock-of run)))
 				(define (bad? o) (or (error? o) (error? (cadr o))))
@@ -269,26 +345,16 @@
 				# nor one written in part
 				(define (unwritten what path) (refuse path what ": cannot write " path))
 				(define failed (map (λ (o) (if (error? o) o (cadr o))) (filter bad? outs)))
-				# an error of an item of a proof form has the line of its theorem, unless it is a unit's
-				(define (item-error? e) (and (error-get e 'line) (error-get e 'item)))
-				(define places (if (any item-error? failed) (line-places (opt run 'text)) empty))
-				# the errors of the declaration whose first is e, those of items at the items' lines
-				(define (all-errors e)
-					(lets ((p (and (item-error? e) (get places (error-get e 'line) #f))) (lines (and p (item-lines p))))
-						(map
-							(λ (e)
-								(let ((k (error-get e 'item)))
-									(if (and lines k (< k (vector-length lines))) (error-put e 'line (vector-ref lines k)) e)))
-							(cons e (or (error-get e 'more) '())))))
 				(lets ((mm0-errors proved
 							(cond
 								((opt run 'only) (values '() #f))
 								((mm0-error? loaded) (values (list (make-error 'io (format-error loaded) 'file (opt run 'file))) 0))
 								((not (eq? loaded #t)) (values (list (make-error 'io (msg "cannot read " mm0-path) 'file (opt run 'file))) 0))
 								(else (compare-mm0 run pubs (opt run 'mm0-flat) (fold (λ (ff o) (if (and (not (error? o)) (error? (cadr o))) (put ff (car o) #t) ff)) empty outs)))))
-						(errors (append (foldr append '() (map all-errors failed)) mm0-errors))
+						(errors (placed run (append (foldr append '() (map (λ (e) (cons e (or (error-get e 'more) '()))) failed)) mm0-errors)))
 						(done (filter (λ (o) (not (bad? o))) outs)))
 					(for-each (λ (e) (print-error sys run e)) errors)
+					(say-fix sys run errors)
 					# a later theorem may use a failed one, so a partial file would be wrong
 					(define emitted
 						(let ((path (opt run 'emit)))
@@ -375,7 +441,7 @@
 											(put 'fuel (if (o 'fuel) (car (o 'fuel)) (opt run 'fuel)))
 											(put 'sealed (o 'sealed))
 											(put 'no-extra-args (and (o 'extra-args) (not (car (o 'extra-args)))))))
-									(S (if (eq? (opt run 'store) 'c) c-store reference-store)))
+									(S (run-store run)))
 								(lets ((outs pubs prof (run-decls run S (opt run 'decls)))
 										(e (and (pair? outs) (let ((o (last outs #f))) (if (error? o) o (and (error? (cadr o)) (cadr o))))))
 										(expect (o 'expect))
@@ -384,40 +450,48 @@
 									(if e (print-error sys run e) (say sys "accepted"))
 									(loop (cdr vs) (if good bad (+ bad 1)) (+ n 1)))))))))
 
+		# run, which has the options of a command line, made ready to elaborate f, the source of which is
+		# file; memo is the result cache's directory, or #false
+		(define (open-run sys f run file memo)
+			(lets ((text (or (read-file-string (sys-fs sys) file) ""))
+					(native (and memo (read-file-chunks (sys-fs sys) "/proc/self/exe")))
+					# what makes an entry: the library of the code, by a value it exports, and the binary
+					(build-of (λ (name value)
+						(let ((x (and native (assq value (sys-export-keys sys name))))) (and x (list (cdr x) (blake3 native))))))
+					(job-build (build-of 'run-units run-units))
+					(model-build (build-of 'load-mm0 load-mm0))
+					(decls origin (file-decls f (if memo (list->ff (sys-export-keys sys 'F)) empty))))
+				(pipe run
+					(put 'base (or (opt run 'base) (directory-of file)))
+					(put 'cache (and job-build model-build memo))
+					(put 'job-build job-build)
+					(put 'model-build model-build)
+					(put 'fs (sys-fs sys))
+					(put 'decls decls)
+					(put 'origin origin)
+					(put 'units (λ () (unit-paths sys f)))
+					(put 'file file)
+					(put 'lines (form-lines text)))))
+
+		(define (run-main sys f)
+			(lets ((t0 (sys-clock sys)) (cl (command-line sys)) (run (parse-args (cdr cl))))
+				(if (string? run)
+					(begin (write-stderr sys (string-append run "\n")) 2)
+					(lets ((memo (and (not (opt run 'only)) (not (opt run 'variants)) (not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)) (opt run 'cache)))
+							(run (open-run sys f run (car cl) memo))
+							(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
+							(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) (opt run 'model-build) mm0-path))
+							(run (pipe run
+									(put 't0 t0)
+									(put 'clock (and (opt run 'profile) (λ () (sys-clock sys))))
+									(put 'mm0-path mm0-path)
+									(put 'mm0-loaded loaded)
+									(put 'mm0-flat flat)
+									(put 'mm0-decls
+										(fold (λ (ff d) (if (and (logical? d) (decl-name d)) (put ff (decl-name d) d) ff)) empty flat)))))
+						(let ((status (if (opt run 'variants) (check-variants sys f run) (check-file sys f run))))
+							(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB"))
+							status)))))
+
 		# (define main (proof-main F))
-		(define (proof-main f)
-			(λ (sys)
-				(lets ((t0 (sys-clock sys)) (cl (command-line sys)) (run (parse-args (cdr cl))))
-					(if (string? run)
-						(begin (write-stderr sys (string-append run "\n")) 2)
-						(lets ((file (car cl))
-								(text (or (read-file-string (sys-fs sys) file) ""))
-								(run (put run 'base (or (opt run 'base) (directory-of file))))
-								(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
-								(memo (and (not (opt run 'only)) (not (opt run 'variants)) (not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)) (opt run 'cache)))
-								(native (and memo (read-file-chunks (sys-fs sys) "/proc/self/exe")))
-								# what makes an entry: the library of the code, by a value it exports, and the binary
-								(build-of (λ (name value)
-									(let ((x (and native (assq value (sys-export-keys sys name))))) (and x (list (cdr x) (blake3 native))))))
-								(job-build (build-of 'run-units run-units))
-								(model-build (build-of 'load-mm0 load-mm0))
-								(run (pipe run (put 'cache (and job-build model-build memo)) (put 'job-build job-build)))
-								(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) model-build mm0-path))
-								(decls origin (file-decls f (if memo (list->ff (sys-export-keys sys 'F)) empty)))
-								(run (pipe run
-										(put 'fs (sys-fs sys))
-										(put 't0 t0)
-										(put 'clock (and (opt run 'profile) (λ () (sys-clock sys))))
-										(put 'decls decls)
-										(put 'origin origin)
-										(put 'file file)
-										(put 'mm0-path mm0-path)
-										(put 'mm0-loaded loaded)
-										(put 'mm0-flat flat)
-										(put 'mm0-decls
-											(fold (λ (ff d) (if (and (logical? d) (decl-name d)) (put ff (decl-name d) d) ff)) empty flat))
-										(put 'text text)
-										(put 'lines (form-lines text)))))
-							(let ((status (if (opt run 'variants) (check-variants sys f run) (check-file sys f run))))
-								(if memo (cache-sweep (make-cache (sys-fs sys) memo) '(("elab" "unit") ("elab" "source") ("mm0") ("elab" "imports")) "YA_ELAB_CACHE_MIB"))
-								status))))))))
+		(define (proof-main f) (λ (sys) (run-main sys f)))))

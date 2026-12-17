@@ -7,6 +7,7 @@
 #   message   1 line
 #   expected actual                     statements, as math
 #   goal hyps                           the goal and the hypotheses (name . statement) at the failure
+#   metas                               what metavariables it shows stand for, ("?5: argument x of T" ...)
 #   holes vars                          goals left: (hole (name N) (path P) (type T) (hyps NAMES))
 #                                       each, and the declaration's variables as MM0 binders
 #   clash     ((x path) (y path)): the pair that did not unify, with paths into expected and actual;
@@ -18,6 +19,8 @@
 # and not printed
 #   item      the index of the failing step or last item in the proof form
 #   more      the errors after this one in the declaration
+#   types     the statements of holes as expressions, in order
+#   fixable   whether `ya-prove fix` may write what the source lacks
 # Terms are elided past a depth and width; an elided subterm prints as a handle FIELD@PATH, which
 # --expand FIELD@PATH prints in full. Both prints are deterministic
 
@@ -181,6 +184,14 @@
 					(string-append "; the one found has " (number->string n) " characters, which --errors sexp prints")
 					(string-append "; the one found is :cert " text))))
 
+		# the metavariables a line explains at most
+		(define max-metas 6)
+
+		(define (metas-text notes)
+			(string-append " ("
+				(join "; " (if (> (length notes) max-metas) (append (take notes max-metas) (list "...")) notes))
+				")"))
+
 		# FILE:LINE: error[KIND] in DECL at PATH: MESSAGE, the certificate found and the holes' lines
 		(define (error-line e)
 			(string-append
@@ -191,10 +202,11 @@
 				(if (error-get e 'expected)
 					(string-append "; expected " (error-get e 'expected) ", got " (or (error-get e 'actual) "?"))
 					"")
+				(if (error-get e 'metas) (metas-text (error-get e 'metas)) "")
 				(if (error-get e 'cert) (cert-text (error-get e 'cert)) "")
 				(if (error-get e 'holes) (holes-text e) "")))
 
-		(define field-order '(kind file line decl path proof message tactic cert expected actual goal hyps vars holes clash trace fuel))
+		(define field-order '(kind file line decl path proof message tactic cert expected actual metas goal hyps vars holes clash trace fuel))
 
 		(define (error-sexp e)
 			(sexp-text
