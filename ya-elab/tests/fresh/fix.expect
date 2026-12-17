@@ -1,4 +1,0 @@
-t/fresh.scm:64: any-term: its runs differ: (), (aux1)
-t/fresh.scm:65: unused: no run reached it
-t/fresh.scm:72: value: not a call
-19 calls without fresh, 3 left
