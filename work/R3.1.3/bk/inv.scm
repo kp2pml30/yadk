@@ -27,11 +27,11 @@
 		(def F p4c_here ((L D class) (c0 set) (J M T class) (g w s m set)) wff
 			#"bk_srcAt L c0 J (bk_node L J M T) g w s /\ (p4c_frame L D J M T g m /\ p4c_world L D w m)")
 		# Phases of a node `(J, M, T)` at phase `Q`, bank `r`, memory `m`
-		# A constant, `addr` or handle: rax gets the machine value `V`
+		# A constant, `addr` or handle, all without arguments: rax gets the machine value `V`
 		(def F p4c_immV ((L D F V class) (dummy e h l s v set)) wff
 			#"E. l ((F = ir_fConst1 l \/ F = ir_fConst64 l) /\ V = l) \/ E. v E. s (F = ir_fAddr v s /\ V = p4c_cv L v) \/ E. h E. e (F = ir_fTable h e /\ V = p4c_ta L D (bk_tix (p4_old D) h)) \/ E. h (F = ir_fMem h /\ V = p4c_ha L D (p4c_hix D h))")
 		(def F p4c_phImm ((L D class) (c0 set) (J M T Q class) (r m set) (dummy a f g k s v w set)) wff
-			#"E. f E. a E. k E. g E. w E. s E. v ((bk_node L J M T = ir_op f a k /\ p4c_here L D c0 J M T g w s m) /\ (p4c_immV L D f v /\ (Q = mz \/ (Q = u1 /\ x_reg r x_rax = v))))")
+			#"E. f E. a E. k E. g E. w E. s E. v ((bk_node L J M T = ir_op f a k /\ p4c_here L D c0 J M T g w s m) /\ ((p4c_immV L D f v /\ a = cz) /\ (Q = mz \/ (Q = u1 /\ x_reg r x_rax = v))))")
 		# `add`, `sub`, `eq` of the values `va`, `vb` of arguments `x`, `y`
 		(def F p4c_phBin ((L D class) (c0 set) (J M T Q class) (r m set) (dummy f g k s va vb w x y set)) wff
 			#"E. f E. x E. y E. k E. g E. w E. s E. va E. vb (((bk_node L J M T = ir_op f (ir_l2 x y) k /\ (f = ir_fAdd64 \/ f = ir_fSub64 \/ f = ir_fEq64)) /\ p4c_here L D c0 J M T g w s m) /\ ((ir_look g x va /\ ir_look g y vb) /\ (Q = mz \/ (Q = u1 /\ x_reg r x_rax = va) \/ (Q = u2 /\ (x_reg r x_rax = va /\ x_reg r x_rcx = vb)) \/ (Q = Tb1 u1 /\ (f = ir_fAdd64 /\ x_reg r x_rax = a64_wrap (pAdd va vb) \/ f = ir_fSub64 /\ (x_word (x_reg r x_rax) /\ a64_wrap (pAdd vb (x_reg r x_rax)) = va) \/ f = ir_fEq64 /\ (x_reg r x_rax = va /\ (x_word (x_reg r x_rcx) /\ a64_wrap (pAdd va (x_reg r x_rcx)) = vb)))) \/ (f = ir_fEq64 /\ ((Q = u4 /\ (x_reg r x_rax = u1 /\ (x_word (x_reg r x_rcx) /\ a64_wrap (pAdd va (x_reg r x_rcx)) = vb))) \/ (Q = Tb1 u2 /\ ~ va = vb) \/ (Q = Tb0 (Tb1 u1) /\ (va = vb /\ x_reg r x_rax = u1 \/ ~ va = vb /\ x_reg r x_rax = mz)))))))")
