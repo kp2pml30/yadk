@@ -1,0 +1,286 @@
+# Edits of a proof source that name in it the dummies (core mm1)'s fresh makes, and drop fresh. In a
+# call (fresh TERM), what (fix record) says of its runs gives each dummy a place in TERM, an argument
+# left out or a term that mentions it: LEMMA becomes !! LEMMA aux1, or ! LEMMA _ (wal aux1 _) when a
+# regular argument shows the dummy, _ for every other argument that has to be written. A run makes the
+# dummies of a name at the same places, so names stay; comments and layout do too, but that the lines
+# of a TERM that began its own line go 1 tab left when fresh goes.
+# No edit is made of a call that
+#   - no run reached
+#   - made other dummies, or at other places, in 2 runs
+#   - made a dummy whose places are all out of TERM as it is written: in what a variable or a call
+#     gives, or after an unquote-splicing
+# and why is said
+
+(define-library (fix fresh)
+	(import (owl toplevel) (fix cst) (only (core error) sexp-text) (only (core text) msg join))
+	(export
+		fresh-sites    # cst → (SITE ...), the evaluated fresh in order
+		site-node      # SITE → the node of the call (fresh TERM), or of the name where it is a value
+		site-owner     # cst SITE → (KIND NAME DIRECT), the theorem form or define it is in, or (#false "" #false); DIRECT: it is the value
+		record-calls   # cst FILE → bytevector: fresh-at of (fix record) for fresh
+		fix-sites)     # cst ((OFFSET DECL DUMMY ...) ...) → (values bytevector ((SITE . WHY) ...)), WHY #false if done
+	(begin
+		(define (atom? x) (eq? (node-kind x) 'atom))
+		(define (text? c x s) (and (atom? x) (equal? (cst-text c x) s)))
+
+		# the text of the symbol at the head of list x, else #false
+		(define (head c x)
+			(and (eq? (node-kind x) 'list) (pair? (node-children x)) (atom? (car (node-children x))) (cst-text c (car (node-children x)))))
+
+		# A site is (CALL? NODE FORM ...), FORM the forms it is in, innermost first
+		(define (site-call? s) (car s))
+		(define (site-node s) (cadr s))
+		(define (site-forms s) (cddr s))
+
+		(define (fresh-sites c)
+			(define (walk x depth forms out)
+				(let ((kind (node-kind x)) (kids (node-children x)))
+					(define (each kids) (fold (λ (out y) (walk y depth (cons x forms) out)) out kids))
+					(cond
+						((eq? kind 'quote) out)
+						((eq? kind 'quasiquote) (walk (car kids) (+ depth 1) forms out))
+						((memq kind '(unquote unquote-splicing)) (walk (car kids) (- depth 1) forms out))
+						((> depth 0) (each kids))
+						((atom? x) (if (text? c x "fresh") (cons (ilist #f x forms) out) out))
+						((member (head c x) '("import" "export" "quote")) out)
+						((equal? (head c x) "fresh")
+							(fold (λ (out y) (walk y depth (cons x forms) out)) (cons (ilist #t x forms) out) (cdr kids)))
+						((equal? (head c x) "define-library") (each (cddr kids)))
+						(else (each kids)))))
+			(sort (λ (a b) (< (node-start (site-node a)) (node-start (site-node b)))) (walk (cst-root c) 0 '() '())))
+
+		(define (site-owner c s)
+			(lets ((forms (site-forms s))
+					(theorem (find (λ (x) (equal? (head c x) "theorem")) forms))
+					(form (or theorem (last (filter (λ (x) (member (head c x) '("define" "define-values"))) forms) #f)))
+					(kids (if form (node-children form) '())))
+				(define (name x) (cst-text c (if (pair? (node-children x)) (car (node-children x)) x)))
+				(cond
+					((not form) (list #f "" #f))
+					(theorem
+						(list 'theorem (name (list-ref kids (if (member (cst-text c (caddr kids)) '("pub" "local")) 3 2)))
+							(eq? (car forms) theorem)))
+					(else (list 'define (name (cadr kids)) (eq? (car forms) form))))))
+
+		(define (record-calls c file)
+			(define (find-import x)
+				(if (equal? (head c x) "core")
+					(and (equal? (cst-text c x) "(core mm1)") x)
+					(any find-import (node-children x))))
+			(let ((sites (fresh-sites c)))
+				(if (null? sites)
+					(cst-bytes c)
+					(splice (cst-bytes c)
+						(cons
+							(let ((end (node-end (find-import (cst-root c))))) (list end end " (fix record)"))
+							(map
+								(λ (s)
+									(let ((x (if (site-call? s) (car (node-children (site-node s))) (site-node s))))
+										(list (node-start x) (node-end x) (msg "(fresh-at " (sexp-text file) " " (node-start (site-node s)) ")"))))
+								sites))))))
+
+		# --The term as written. An item is (CODE? . NODE): data, or code that makes it, 'x, `x or (list x ...)
+
+		(define (item-node i) (cdr i))
+
+		# item i as data when it is quoted, what an unquote has as code
+		(define (opened i)
+			(let ((kind (node-kind (item-node i))) (inner (λ (code?) (cons code? (car (node-children (item-node i)))))))
+				(cond
+					((and (car i) (memq kind '(quote quasiquote))) (inner #f))
+					((and (not (car i)) (eq? kind 'unquote)) (opened (inner #t)))
+					(else i))))
+
+		(define (item-symbol c i)
+			(let ((i (opened i))) (and (not (car i)) (atom? (item-node i)) (cst-text c (item-node i)))))
+
+		(define (take-while* ok? xs) (if (and (pair? xs) (ok? (car xs))) (cons (car xs) (take-while* ok? (cdr xs))) '()))
+
+		# the items of a list as far as they are known, else #false
+		(define (item-elements c i)
+			(let* ((i (opened i)) (x (item-node i)) (kids (node-children x)))
+				(cond
+					((not (eq? (node-kind x) 'list)) #f)
+					((not (car i)) (map (λ (y) (cons #f y)) (take-while* (λ (y) (not (eq? (node-kind y) 'unquote-splicing))) kids)))
+					((equal? (head c x) "list") (map (λ (y) (cons #t y)) (cdr kids)))
+					(else #f))))
+
+		(define (splices? i)
+			(let ((i (opened i)))
+				(and (not (car i)) (any (λ (y) (eq? (node-kind y) 'unquote-splicing)) (node-children (item-node i))))))
+
+		# A part of the term, as refine reads it, is an item or (@ ITEM ...), what follows an @
+		(define (part-items c p) (if (eq? (car p) '@) (cdr p) (item-elements c p)))
+
+		(define (parts c p)
+			(let loop ((is (or (part-items c p) '())))
+				(cond
+					((null? is) '())
+					((and (equal? (item-symbol c (car is)) "@") (pair? (cdr is))) (list (cons '@ (cdr is))))
+					(else (cons (car is) (loop (cdr is)))))))
+
+		(define (part-at c p path)
+			(if (null? path)
+				p
+				(let ((ps (parts c p))) (and (< (car path) (length ps)) (part-at c (list-ref ps (car path)) (cdr path))))))
+
+		# --Places. A use of (fix record) is (THEOREM INDEX BINDERS PATH OWN SAID TERM)
+		(define (use-key u) (list (car u) (cadddr u)))
+		(define (use-index u) (cadr u))
+		(define (use-binders u) (string->list (symbol->string (caddr u))))
+		(define (use-own? u) (list-ref u 4))
+		(define (use-term u) (list-ref u 6))
+
+		# 2 terms with _ in them as 1, or #false
+		(define (merge a b)
+			(cond
+				((eq? a '_) b)
+				((or (eq? b '_) (equal? a b)) a)
+				((and (pair? a) (pair? b) (= (length a) (length b)))
+					(let ((xs (zip merge a b))) (and (all (λ (x) x) xs) xs)))
+				(else #f)))
+
+		(define (drop-blank xs) (if (and (pair? xs) (eq? (car xs) '_)) (drop-blank (cdr xs)) xs))
+
+		# the arguments of binders with the terms of uses, up to the last when last?, else all; #false
+		# when they disagree. After !, or when a regular one has a term, of all binders, else of the bound
+		# ones: (BANG ARG ...)
+		(define (arguments bang binders uses last?)
+			(lets ((bound? (λ (i) (eq? (list-ref binders i) #\b)))
+					(is (iota 0 1 (length binders)))
+					(only-bound (and (not (equal? bang "!")) (all (λ (u) (bound? (use-index u))) uses)))
+					(args (map (λ (i) (fold (λ (t u) (and t (if (= (use-index u) i) (merge t (use-term u)) t))) '_ uses))
+							(if only-bound (filter bound? is) is))))
+				(and (all (λ (x) x) args)
+					(cons (if only-bound "!!" "!")
+						(if last? (reverse (drop-blank (reverse args))) args)))))
+
+		# the edits that give the application p the terms of uses, all of it, or #false
+		(define (name-at c p uses)
+			(lets ((alone (and (not (eq? (car p) '@)) (item-symbol c p)))
+					(items (if alone (list p) (or (part-items c p) '())))
+					(ps (if alone (list p) (parts c p)))
+					(h (and (pair? items) (item-symbol c (car items))))
+					(bang (and (member h '("!" "!!")) h))
+					(lemma (if bang (and (pair? (cdr items)) (cadr items)) (and (pair? items) (car items))))
+					(rest (if bang (if (pair? ps) (drop ps 2) '()) (if (pair? ps) (cdr ps) '())))
+					(text (λ (code? t) (string-append (if code? "'" "") (if (symbol? t) (symbol->string t) (sexp-text t)))))
+					(texts (λ (code? ts) (fold (λ (s t) (string-append s " " (text code? t))) "" ts))))
+				(cond
+					((not (and lemma (equal? (item-symbol c lemma) (symbol->string (car (car uses)))))) #f)
+					((and (not (eq? (car p) '@)) (not alone) (splices? p)) #f)
+					(bang
+						(lets ((args (arguments bang (use-binders (car uses)) uses #t)) (code? (car lemma)))
+							(and args (equal? (car args) bang)
+								(let loop ((args (cdr args)) (rest rest) (end (node-end (item-node lemma))) (edits '()))
+									(cond
+										((null? args) edits)
+										((null? rest) (cons (list end end (texts code? args)) edits))
+										((eq? (car (car rest)) '@) #f)
+										((eq? (car args) '_) (loop (cdr args) (cdr rest) (node-end (item-node (car rest))) edits))
+										((equal? (item-symbol c (car rest)) "_")
+											(let ((x (item-node (car rest))))
+												(loop (cdr args) (cdr rest) (node-end x) (cons (list (node-start x) (node-end x) (text code? (car args))) edits))))
+										(else #f))))))
+					(else
+						(lets ((args (arguments bang (use-binders (car uses)) uses (null? rest))) (x (item-node lemma)) (code? (car lemma)))
+							(and args
+								(if alone
+									(list
+										(list (node-start x) (node-end x)
+											(string-append (if code? "'" "") "(" (car args) " " (item-symbol c lemma) (texts #f (cdr args)) ")")))
+									(list
+										(list (node-start x) (node-start x) (string-append (if code? "'" "") (car args) " "))
+										(list (node-end x) (node-end x) (texts code? (cdr args)))))))))))
+
+		(define (edits-size edits) (fold (λ (n e) (+ n (string-length (caddr e)))) 0 edits))
+
+		# of uses of 1 application, the first that names each dummy
+		(define (once us)
+			(define (names t) (cond ((pair? t) (foldr append '() (map names (cdr t)))) ((eq? t '_) '()) (else (list t))))
+			(let loop ((us us) (seen '()))
+				(cond
+					((null? us) '())
+					((all (λ (x) (memq x seen)) (names (use-term (car us)))) (loop (cdr us) seen))
+					(else (cons (car us) (loop (cdr us) (append (names (use-term (car us))) seen)))))))
+
+		# the edits that name dummies in item, or why there are none. The application that names dummies
+		# with the shortest text for each is taken first, then the next for what is left
+		(define (name-all c item dummies)
+			(define (candidates left)
+				(let ((uses (foldr append '() (map (λ (d) (filter use-own? (cdddr d))) left))))
+					(foldr
+						(λ (key out)
+							(lets ((us (filter (λ (u) (equal? (use-key u) key)) uses)) (p (part-at c item (cadr key))))
+								# all of them, else 1 by 1
+								(append
+									(filter (λ (x) x)
+										(map (λ (us) (let ((es (and p (name-at c p us)))) (and es (cons us es)))) (cons (once us) (map (λ (u) (list u)) us))))
+									out)))
+						'()
+						(fold (λ (ks u) (if (member (use-key u) ks) ks (append ks (list (use-key u))))) '() uses))))
+			(define (named us) (filter (λ (d) (any (λ (u) (memq u us)) (cdddr d))) dummies))
+			(let loop ((left dummies) (taken '()) (edits '()))
+				(if (null? left)
+					edits
+					(lets ((found (filter (λ (x) (not (member (use-key (car (car x))) taken))) (candidates left)))
+							(cost (λ (x) (/ (edits-size (cdr x)) (length (named (car x))))))
+							(best (fold (λ (b x) (if (or (not b) (< (cost x) (cost b))) x b)) #f found)))
+						(if best
+							(let ((done (named (car best))))
+								(loop (filter (λ (d) (not (memq d done))) left) (cons (use-key (car (car best))) taken) (append (cdr best) edits)))
+							(msg (join ", " (map (λ (d) (symbol->string (car d))) left)) ": no place in the term as it is written"))))))
+
+		# --Without fresh
+
+		(define (trivia c start end)
+			(filter (λ (t) (and (<= start (token-start t)) (<= (token-end t) end))) (cst-tokens c)))
+
+		(define (newline-in c start end)
+			(let loop ((i (- end 1))) (cond ((< i start) #f) ((eq? (bytevector-u8-ref (cst-bytes c) i) 10) i) (else (loop (- i 1))))))
+
+		# 1 tab off each line node x has after its first
+		(define (shift-left c x)
+			(foldr
+				(λ (t out)
+					(let ((n (and (eq? (token-kind t) 'space) (newline-in c (token-start t) (token-end t)))))
+						(if (and n (< (+ n 1) (token-end t)) (eq? (bytevector-u8-ref (cst-bytes c) (+ n 1)) 9))
+							(cons (list (+ n 1) (+ n 2) "") out)
+							out)))
+				'() (trivia c (node-start x) (node-end x))))
+
+		# the edits that take fresh off its term: the theorem form refines a term given as data, any
+		# other place has refine
+		(define (drop-fresh c s)
+			(lets ((call (site-node s)) (kids (node-children call)) (name (car kids)) (x (cadr kids)) (owner (site-owner c s))
+					(data? (or (memq (node-kind x) '(quote quasiquote)) (equal? (head c x) "list")))
+					(between (append (trivia c (node-end name) (node-start x)) (trivia c (node-end x) (- (node-end call) 1)))))
+				(if (and (eq? (car owner) 'theorem) (caddr owner) data? (all (λ (t) (eq? (token-kind t) 'space)) between))
+					(append
+						(list (list (node-start call) (node-start x) "") (list (node-end x) (node-end call) ""))
+						(if (newline-in c (node-end name) (node-start x)) (shift-left c x) '()))
+					(list (list (node-start name) (node-end name) "refine")))))
+
+		# the edits of site s from the dummies of each of its runs, or why there are none
+		(define (fix-site c s runs)
+			(cond
+				((null? runs) "no run reached it")
+				((not (site-call? s)) "not a call")
+				((not (= (length (node-children (site-node s))) 2)) "not a call with 1 term")
+				(else
+					(let* ((item (cons #t (cadr (node-children (site-node s))))) (each (map (λ (ds) (name-all c item ds)) runs)))
+						(cond
+							((find string? each) => (λ (why) (if (all (λ (ds) (equal? ds (car runs))) runs) why (string-append "its runs differ; " why))))
+							((not (all (λ (es) (equal? es (car each))) each)) "its runs differ")
+							(else (append (drop-fresh c s) (car each))))))))
+
+		(define (fix-sites c records)
+			(let loop ((ss (fresh-sites c)) (edits '()) (said '()))
+				(if (null? ss)
+					(values (splice (cst-bytes c) edits) (reverse said))
+					(lets ((s (car ss))
+							(runs (map cddr (filter (λ (r) (= (car r) (node-start (site-node s)))) records)))
+							(r (fix-site c s runs)))
+						(if (string? r)
+							(loop (cdr ss) edits (cons (cons s r) said))
+							(loop (cdr ss) (append r edits) (cons (cons s #f) said)))))))))
