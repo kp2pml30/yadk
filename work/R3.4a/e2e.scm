@@ -43,7 +43,7 @@
 						(H2
 							(list 'exp
 								(list 'orrd (list 'iand '(Lsyl anl anr) (list 'Lmpd '(Lsyl anr anr) (list 'Lsyl 'anl (list 'Lsyl CONJ 'anl))))))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4)
 						(list 'exp
 							(list 'exp
 								(list 'iand (list 'iand (list 'iand REACH RUN) '(Lsyl anr anr)) (list 'Lmpd EX (list 'eord H1 H2)))))))))
@@ -51,7 +51,7 @@
 		# is safe and is an outcome of WASM: bit 0 a return with results `k` held at the exiting configuration, bit 1 a trap
 		(theorem F pub r34e_fin ((M B Args L class) (c0 tr bit set) (bound c o k set))
 			#"fe_simAll word_V M (fe_prog M) B Args c0 -> bk_prog L = fe_prog M -> zEmpty tr /\ E. c E. o ((yReach (ir_machine word_V (bk_prog L)) c0 c /\ yRun (ir_machine word_V (bk_prog L)) c o) /\ yExit word_V o bit) -> ySafeAt (ir_machine word_V (fe_prog M)) (ir_dom (fe_prog M)) c0 /\ E. c E. o ((yReach (ir_machine word_V (fe_prog M)) c0 c /\ yRun (ir_machine word_V (fe_prog M)) c o /\ yExit word_V o bit) /\ ((bit = mz /\ E. k (fe_res M k c /\ fe_wRet M B Args k)) \/ (bit = u1 /\ fe_wTrap M B Args)))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				'(exp @ exp @ iand (Lsyl anl (Lsyl anl anl))
 					(Lmpd (Lsyl anr anr) @ Lsyl (!! eximd c @ !! eximd o @ imp r34e_one) anl))))
 		# Forget the exiting configuration

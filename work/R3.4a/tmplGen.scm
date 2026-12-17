@@ -135,67 +135,73 @@
 		(define tm-sig-fe_S0
 			'((ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64))))
 		(theorem F tm_sl_fe_S0 () #"bk_list fe_S0 (Tb0 (Tb0 (Tb1 mz)))"
-			(mm1-proof (xs-pf `(LST ,tm-sig-fe_S0))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (xs-pf `(LST ,tm-sig-fe_S0)))))
 		(theorem F tm_slen_fe_S0 () #"bk_len fe_S0 = (Tb0 (Tb0 (Tb1 mz)))"
 			'(xi_listLen tm_sl_fe_S0))
 		(theorem F tm_sn_fe_S0_0 () #"bk_nth fe_S0 mz (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_S0 0))))
+			(mm1-proof (mm1-with-dummies (aux1) (xs-pf `(NTH ,tm-sig-fe_S0 0)))))
 		(theorem F tm_sn_fe_S0_1 () #"bk_nth fe_S0 (Tb1 mz) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_S0 1))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (xs-pf `(NTH ,tm-sig-fe_S0 1)))))
 		(theorem F tm_sn_fe_S0_2 () #"bk_nth fe_S0 (Tb0 (Tb1 mz)) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_S0 2))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (xs-pf `(NTH ,tm-sig-fe_S0 2)))))
 		(theorem F tm_sn_fe_S0_3 () #"bk_nth fe_S0 (Tb1 (Tb1 mz)) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_S0 3))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (xs-pf `(NTH ,tm-sig-fe_S0 3)))))
 		(theorem F tm_sok_fe_S0 () #"xs_sigOk fe_S0 (Tb0 (Tb0 (Tb1 mz)))"
-			(mm1-proof (xs-pf `(SIGOK fe_S0 ,tm-sig-fe_S0))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16)
+					(xs-pf `(SIGOK fe_S0 ,tm-sig-fe_S0)))))
 		(define tm-sig-fe_sZf
 			'((ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64))
 				(ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tCode (fe_S0))))
 		(theorem F tm_sl_fe_sZf () #"bk_list fe_sZf (Tb1 (Tb1 (Tb1 mz)))"
-			(mm1-proof (xs-pf `(LST ,tm-sig-fe_sZf))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) (xs-pf `(LST ,tm-sig-fe_sZf)))))
 		(theorem F tm_slen_fe_sZf () #"bk_len fe_sZf = (Tb1 (Tb1 (Tb1 mz)))"
 			'(xi_listLen tm_sl_fe_sZf))
 		(theorem F tm_sn_fe_sZf_0 () #"bk_nth fe_sZf mz (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sZf 0))))
+			(mm1-proof (mm1-with-dummies (aux1) (xs-pf `(NTH ,tm-sig-fe_sZf 0)))))
 		(theorem F tm_sn_fe_sZf_1 () #"bk_nth fe_sZf (Tb1 mz) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sZf 1))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (xs-pf `(NTH ,tm-sig-fe_sZf 1)))))
 		(theorem F tm_sn_fe_sZf_2 () #"bk_nth fe_sZf (Tb0 (Tb1 mz)) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sZf 2))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (xs-pf `(NTH ,tm-sig-fe_sZf 2)))))
 		(theorem F tm_sn_fe_sZf_3 () #"bk_nth fe_sZf (Tb1 (Tb1 mz)) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sZf 3))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (xs-pf `(NTH ,tm-sig-fe_sZf 3)))))
 		(theorem F tm_sn_fe_sZf_4 () #"bk_nth fe_sZf (Tb0 (Tb0 (Tb1 mz))) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sZf 4))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (xs-pf `(NTH ,tm-sig-fe_sZf 4)))))
 		(theorem F tm_sn_fe_sZf_5 () #"bk_nth fe_sZf (Tb1 (Tb0 (Tb1 mz))) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sZf 5))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (xs-pf `(NTH ,tm-sig-fe_sZf 5)))))
 		(theorem F tm_sn_fe_sZf_6 () #"bk_nth fe_sZf (Tb0 (Tb1 (Tb1 mz))) (ir_tCode fe_S0)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sZf 6))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (xs-pf `(NTH ,tm-sig-fe_sZf 6)))))
 		(theorem F tm_sok_fe_sZf () #"xs_sigOk fe_sZf (Tb1 (Tb1 (Tb1 mz)))"
-			(mm1-proof (xs-pf `(SIGOK fe_sZf ,tm-sig-fe_sZf))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36 aux37)
+					(xs-pf `(SIGOK fe_sZf ,tm-sig-fe_sZf)))))
 		(define tm-sig-fe_sCp
 			'((ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64))
 				(ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tWord (ir_w64)) (ir_tCode (fe_S0))))
 		(theorem F tm_sl_fe_sCp () #"bk_list fe_sCp (Tb0 (Tb0 (Tb0 (Tb1 mz))))"
-			(mm1-proof (xs-pf `(LST ,tm-sig-fe_sCp))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (xs-pf `(LST ,tm-sig-fe_sCp)))))
 		(theorem F tm_slen_fe_sCp () #"bk_len fe_sCp = (Tb0 (Tb0 (Tb0 (Tb1 mz))))"
 			'(xi_listLen tm_sl_fe_sCp))
 		(theorem F tm_sn_fe_sCp_0 () #"bk_nth fe_sCp mz (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sCp 0))))
+			(mm1-proof (mm1-with-dummies (aux1) (xs-pf `(NTH ,tm-sig-fe_sCp 0)))))
 		(theorem F tm_sn_fe_sCp_1 () #"bk_nth fe_sCp (Tb1 mz) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sCp 1))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (xs-pf `(NTH ,tm-sig-fe_sCp 1)))))
 		(theorem F tm_sn_fe_sCp_2 () #"bk_nth fe_sCp (Tb0 (Tb1 mz)) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sCp 2))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (xs-pf `(NTH ,tm-sig-fe_sCp 2)))))
 		(theorem F tm_sn_fe_sCp_3 () #"bk_nth fe_sCp (Tb1 (Tb1 mz)) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sCp 3))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (xs-pf `(NTH ,tm-sig-fe_sCp 3)))))
 		(theorem F tm_sn_fe_sCp_4 () #"bk_nth fe_sCp (Tb0 (Tb0 (Tb1 mz))) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sCp 4))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (xs-pf `(NTH ,tm-sig-fe_sCp 4)))))
 		(theorem F tm_sn_fe_sCp_5 () #"bk_nth fe_sCp (Tb1 (Tb0 (Tb1 mz))) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sCp 5))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (xs-pf `(NTH ,tm-sig-fe_sCp 5)))))
 		(theorem F tm_sn_fe_sCp_6 () #"bk_nth fe_sCp (Tb0 (Tb1 (Tb1 mz))) (ir_tWord ir_w64)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sCp 6))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) (xs-pf `(NTH ,tm-sig-fe_sCp 6)))))
 		(theorem F tm_sn_fe_sCp_7 () #"bk_nth fe_sCp (Tb1 (Tb1 (Tb1 mz))) (ir_tCode fe_S0)"
-			(mm1-proof (xs-pf `(NTH ,tm-sig-fe_sCp 7))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) (xs-pf `(NTH ,tm-sig-fe_sCp 7)))))
 		(theorem F tm_sok_fe_sCp () #"xs_sigOk fe_sCp (Tb0 (Tb0 (Tb0 (Tb1 mz))))"
-			(mm1-proof (xs-pf `(SIGOK fe_sCp ,tm-sig-fe_sCp))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36 aux37 aux38 aux39 aux40 aux41 aux42 aux43 aux44 aux45 aux46)
+					(xs-pf `(SIGOK fe_sCp ,tm-sig-fe_sCp)))))
 		# Default data: the 9 declarations, no cells
 		(def F tm_Dw () class
 			#"ir_pair mz (ir_pair cz (ir_pair (ir_pair fe_hOS (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hK (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hN (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hB (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hF (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hU (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hC1 (ir_pair (ir_tCode fe_S0) cz)) (ir_pair (ir_pair fe_hC2 (ir_pair (ir_tCode fe_S0) cz)) (ir_pair (ir_pair fe_hBT (ir_pair (ir_tWord ir_w64) cz)) cz))))))))))")
@@ -254,11 +260,11 @@
 								(ir_pair (ir_pair (fe_hOS) (ir_pair (ir_tWord (ir_w64)) (cz))) (ir_pair (ir_pair (fe_hK) (ir_pair (ir_tWord (ir_w64)) (cz))) (ir_pair (ir_pair (fe_hN) (ir_pair (ir_tWord (ir_w64)) (cz))) (ir_pair (ir_pair (fe_hB) (ir_pair (ir_tWord (ir_w64)) (cz))) (ir_pair (ir_pair (fe_hF) (ir_pair (ir_tWord (ir_w64)) (cz))) (ir_pair (ir_pair (fe_hU) (ir_pair (ir_tWord (ir_w64)) (cz))) (ir_pair (ir_pair (fe_hC1) (ir_pair (ir_tCode (fe_S0)) (cz))) (ir_pair (ir_pair (fe_hC2) (ir_pair (ir_tCode (fe_S0)) (cz))) (ir_pair (ir_pair (fe_hBT) (ir_pair (ir_tWord (ir_w64)) (cz))) (cz))))))))))))))))
 		(theorem F tm_dlist ()
 			#"bk_list (ir_pair (ir_pair fe_hOS (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hK (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hN (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hB (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hF (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hU (ir_pair (ir_tWord ir_w64) cz)) (ir_pair (ir_pair fe_hC1 (ir_pair (ir_tCode fe_S0) cz)) (ir_pair (ir_pair fe_hC2 (ir_pair (ir_tCode fe_S0) cz)) (ir_pair (ir_pair fe_hBT (ir_pair (ir_tWord ir_w64) cz)) cz))))))))) (Tb1 (Tb0 (Tb0 (Tb1 mz))))"
-			(mm1-proof (xs-pf `(LSTP ,tm-Dp 9))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10) (xs-pf `(LSTP ,tm-Dp 9)))))
 		(theorem F tm_nt () #"bk_nt tm_Dw = (Tb1 (Tb0 (Tb0 (Tb1 mz))))"
 			'(Teqtr (xi_k_bk_len_0 tm_dt) (xi_listLen tm_dlist)))
 		(theorem F tm_tat0 () #"bk_at (bk_dt tm_Dw) mz = (ir_pair fe_hOS (ir_pair (ir_tWord ir_w64) cz))"
-			(mm1-proof (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 0)))))
+			(mm1-proof (mm1-with-dummies (aux1) (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 0))))))
 		(theorem F tm_th0 () #"bk_th tm_Dw mz = fe_hOS"
 			(mm1-proof
 				(xs-pf
@@ -274,14 +280,15 @@
 						(xi_fst (ISS (ir_tWord (ir_w64))) (ISS (cz)))))))
 		(theorem F tm_wd0 () #"tm_decl tm_Dw fe_hOS (ir_tWord ir_w64)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
-						(lambda (%u1)
-							(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
-								(lambda (%u2) (tac-return `(xs_exN (NAT 0) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 0 9))))) (iand (mEqTrd ,%u1 (La1i tm_th0)) (mEqTrd ,%u2 (La1i tm_te0))))))))))
-					(lambda (%v3) (xs-pf %v3)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
+							(lambda (%u1)
+								(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
+									(lambda (%u2) (tac-return `(xs_exN (NAT 0) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 0 9))))) (iand (mEqTrd ,%u1 (La1i tm_th0)) (mEqTrd ,%u2 (La1i tm_te0))))))))))
+						(lambda (%v3) (xs-pf %v3))))))
 		(theorem F tm_tat1 () #"bk_at (bk_dt tm_Dw) (Tb1 mz) = (ir_pair fe_hK (ir_pair (ir_tWord ir_w64) cz))"
-			(mm1-proof (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 1)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 1))))))
 		(theorem F tm_th1 () #"bk_th tm_Dw (Tb1 mz) = fe_hK"
 			(mm1-proof
 				(xs-pf
@@ -297,15 +304,16 @@
 						(xi_fst (ISS (ir_tWord (ir_w64))) (ISS (cz)))))))
 		(theorem F tm_wd1 () #"tm_decl tm_Dw fe_hK (ir_tWord ir_w64)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
-						(lambda (%u4)
-							(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
-								(lambda (%u5) (tac-return `(xs_exN (NAT 1) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 1 9))))) (iand (mEqTrd ,%u4 (La1i tm_th1)) (mEqTrd ,%u5 (La1i tm_te1))))))))))
-					(lambda (%v6) (xs-pf %v6)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
+							(lambda (%u4)
+								(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
+									(lambda (%u5) (tac-return `(xs_exN (NAT 1) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 1 9))))) (iand (mEqTrd ,%u4 (La1i tm_th1)) (mEqTrd ,%u5 (La1i tm_te1))))))))))
+						(lambda (%v6) (xs-pf %v6))))))
 		(theorem F tm_tat2 ()
 			#"bk_at (bk_dt tm_Dw) (Tb0 (Tb1 mz)) = (ir_pair fe_hN (ir_pair (ir_tWord ir_w64) cz))"
-			(mm1-proof (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 2)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 2))))))
 		(theorem F tm_th2 () #"bk_th tm_Dw (Tb0 (Tb1 mz)) = fe_hN"
 			(mm1-proof
 				(xs-pf
@@ -321,15 +329,16 @@
 						(xi_fst (ISS (ir_tWord (ir_w64))) (ISS (cz)))))))
 		(theorem F tm_wd2 () #"tm_decl tm_Dw fe_hN (ir_tWord ir_w64)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
-						(lambda (%u7)
-							(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
-								(lambda (%u8) (tac-return `(xs_exN (NAT 2) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 2 9))))) (iand (mEqTrd ,%u7 (La1i tm_th2)) (mEqTrd ,%u8 (La1i tm_te2))))))))))
-					(lambda (%v9) (xs-pf %v9)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
+							(lambda (%u7)
+								(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
+									(lambda (%u8) (tac-return `(xs_exN (NAT 2) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 2 9))))) (iand (mEqTrd ,%u7 (La1i tm_th2)) (mEqTrd ,%u8 (La1i tm_te2))))))))))
+						(lambda (%v9) (xs-pf %v9))))))
 		(theorem F tm_tat3 ()
 			#"bk_at (bk_dt tm_Dw) (Tb1 (Tb1 mz)) = (ir_pair fe_hB (ir_pair (ir_tWord ir_w64) cz))"
-			(mm1-proof (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 3)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 3))))))
 		(theorem F tm_th3 () #"bk_th tm_Dw (Tb1 (Tb1 mz)) = fe_hB"
 			(mm1-proof
 				(xs-pf
@@ -345,15 +354,17 @@
 						(xi_fst (ISS (ir_tWord (ir_w64))) (ISS (cz)))))))
 		(theorem F tm_wd3 () #"tm_decl tm_Dw fe_hB (ir_tWord ir_w64)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
-						(lambda (%u10)
-							(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
-								(lambda (%u11) (tac-return `(xs_exN (NAT 3) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 3 9))))) (iand (mEqTrd ,%u10 (La1i tm_th3)) (mEqTrd ,%u11 (La1i tm_te3))))))))))
-					(lambda (%v12) (xs-pf %v12)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
+							(lambda (%u10)
+								(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
+									(lambda (%u11) (tac-return `(xs_exN (NAT 3) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 3 9))))) (iand (mEqTrd ,%u10 (La1i tm_th3)) (mEqTrd ,%u11 (La1i tm_te3))))))))))
+						(lambda (%v12) (xs-pf %v12))))))
 		(theorem F tm_tat4 ()
 			#"bk_at (bk_dt tm_Dw) (Tb0 (Tb0 (Tb1 mz))) = (ir_pair fe_hF (ir_pair (ir_tWord ir_w64) cz))"
-			(mm1-proof (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 4)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 4))))))
 		(theorem F tm_th4 () #"bk_th tm_Dw (Tb0 (Tb0 (Tb1 mz))) = fe_hF"
 			(mm1-proof
 				(xs-pf
@@ -369,15 +380,17 @@
 						(xi_fst (ISS (ir_tWord (ir_w64))) (ISS (cz)))))))
 		(theorem F tm_wd4 () #"tm_decl tm_Dw fe_hF (ir_tWord ir_w64)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
-						(lambda (%u13)
-							(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
-								(lambda (%u14) (tac-return `(xs_exN (NAT 4) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 4 9))))) (iand (mEqTrd ,%u13 (La1i tm_th4)) (mEqTrd ,%u14 (La1i tm_te4))))))))))
-					(lambda (%v15) (xs-pf %v15)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
+							(lambda (%u13)
+								(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
+									(lambda (%u14) (tac-return `(xs_exN (NAT 4) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 4 9))))) (iand (mEqTrd ,%u13 (La1i tm_th4)) (mEqTrd ,%u14 (La1i tm_te4))))))))))
+						(lambda (%v15) (xs-pf %v15))))))
 		(theorem F tm_tat5 ()
 			#"bk_at (bk_dt tm_Dw) (Tb1 (Tb0 (Tb1 mz))) = (ir_pair fe_hU (ir_pair (ir_tWord ir_w64) cz))"
-			(mm1-proof (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 5)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 5))))))
 		(theorem F tm_th5 () #"bk_th tm_Dw (Tb1 (Tb0 (Tb1 mz))) = fe_hU"
 			(mm1-proof
 				(xs-pf
@@ -393,15 +406,18 @@
 						(xi_fst (ISS (ir_tWord (ir_w64))) (ISS (cz)))))))
 		(theorem F tm_wd5 () #"tm_decl tm_Dw fe_hU (ir_tWord ir_w64)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
-						(lambda (%u16)
-							(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
-								(lambda (%u17) (tac-return `(xs_exN (NAT 5) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 5 9))))) (iand (mEqTrd ,%u16 (La1i tm_th5)) (mEqTrd ,%u17 (La1i tm_te5))))))))))
-					(lambda (%v18) (xs-pf %v18)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
+							(lambda (%u16)
+								(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
+									(lambda (%u17) (tac-return `(xs_exN (NAT 5) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 5 9))))) (iand (mEqTrd ,%u16 (La1i tm_th5)) (mEqTrd ,%u17 (La1i tm_te5))))))))))
+						(lambda (%v18) (xs-pf %v18))))))
 		(theorem F tm_tat6 ()
 			#"bk_at (bk_dt tm_Dw) (Tb0 (Tb1 (Tb1 mz))) = (ir_pair fe_hC1 (ir_pair (ir_tCode fe_S0) cz))"
-			(mm1-proof (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 6)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
+					(xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 6))))))
 		(theorem F tm_th6 () #"bk_th tm_Dw (Tb0 (Tb1 (Tb1 mz))) = fe_hC1"
 			(mm1-proof
 				(xs-pf
@@ -417,15 +433,18 @@
 						(xi_fst (ISS (ir_tCode (fe_S0))) (ISS (cz)))))))
 		(theorem F tm_wd6 () #"tm_decl tm_Dw fe_hC1 (ir_tCode fe_S0)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
-						(lambda (%u19)
-							(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
-								(lambda (%u20) (tac-return `(xs_exN (NAT 6) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 6 9))))) (iand (mEqTrd ,%u19 (La1i tm_th6)) (mEqTrd ,%u20 (La1i tm_te6))))))))))
-					(lambda (%v21) (xs-pf %v21)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
+							(lambda (%u19)
+								(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
+									(lambda (%u20) (tac-return `(xs_exN (NAT 6) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 6 9))))) (iand (mEqTrd ,%u19 (La1i tm_th6)) (mEqTrd ,%u20 (La1i tm_te6))))))))))
+						(lambda (%v21) (xs-pf %v21))))))
 		(theorem F tm_tat7 ()
 			#"bk_at (bk_dt tm_Dw) (Tb1 (Tb1 (Tb1 mz))) = (ir_pair fe_hC2 (ir_pair (ir_tCode fe_S0) cz))"
-			(mm1-proof (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 7)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
+					(xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 7))))))
 		(theorem F tm_th7 () #"bk_th tm_Dw (Tb1 (Tb1 (Tb1 mz))) = fe_hC2"
 			(mm1-proof
 				(xs-pf
@@ -441,15 +460,18 @@
 						(xi_fst (ISS (ir_tCode (fe_S0))) (ISS (cz)))))))
 		(theorem F tm_wd7 () #"tm_decl tm_Dw fe_hC2 (ir_tCode fe_S0)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
-						(lambda (%u22)
-							(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
-								(lambda (%u23) (tac-return `(xs_exN (NAT 7) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 7 9))))) (iand (mEqTrd ,%u22 (La1i tm_th7)) (mEqTrd ,%u23 (La1i tm_te7))))))))))
-					(lambda (%v24) (xs-pf %v24)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
+							(lambda (%u22)
+								(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
+									(lambda (%u23) (tac-return `(xs_exN (NAT 7) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 7 9))))) (iand (mEqTrd ,%u22 (La1i tm_th7)) (mEqTrd ,%u23 (La1i tm_te7))))))))))
+						(lambda (%v24) (xs-pf %v24))))))
 		(theorem F tm_tat8 ()
 			#"bk_at (bk_dt tm_Dw) (Tb0 (Tb0 (Tb0 (Tb1 mz)))) = (ir_pair fe_hBT (ir_pair (ir_tWord ir_w64) cz))"
-			(mm1-proof (xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 8)))))
+			(mm1-proof
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(xs-pf `(Teqtr (xi_k_bk_at_0 tm_dt) (ATP ,tm-Dp 8))))))
 		(theorem F tm_th8 () #"bk_th tm_Dw (Tb0 (Tb0 (Tb0 (Tb1 mz)))) = fe_hBT"
 			(mm1-proof
 				(xs-pf
@@ -465,12 +487,13 @@
 						(xi_fst (ISS (ir_tWord (ir_w64))) (ISS (cz)))))))
 		(theorem F tm_wd8 () #"tm_decl tm_Dw fe_hBT (ir_tWord ir_w64)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
-						(lambda (%u25)
-							(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
-								(lambda (%u26) (tac-return `(xs_exN (NAT 8) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 8 9))))) (iand (mEqTrd ,%u25 (La1i tm_th8)) (mEqTrd ,%u26 (La1i tm_te8))))))))))
-					(lambda (%v27) (xs-pf %v27)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (xic-c xic-tab '(bk_th tm_Dw (cv r)) '((r anr)))
+							(lambda (%u25)
+								(tac-bind (xic-c xic-tab '(bk_te tm_Dw (cv r)) '((r anr)))
+									(lambda (%u26) (tac-return `(xs_exN (NAT 8) (iand (iand anl (mpbird (Lsyl word_ltCongL anr) (La1i (mpbir (ordLtCongR tm_nt) (LT 8 9))))) (iand (mEqTrd ,%u25 (La1i tm_th8)) (mEqTrd ,%u26 (La1i tm_te8))))))))))
+						(lambda (%v27) (xs-pf %v27))))))
 		(theorem F tm_declsDw () #"r34_decls tm_Dw"
 			'(iani
 				(iani
@@ -1303,52 +1326,57 @@
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) (Tb0 (Tb1 mz)) (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n12))
-						(lambda (%u232)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u232 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n9)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 12) (Teqcom tm_num12) (tmEnd_e9_2 sV ha) (LT 12 13) (xs_tyP (NAT 3) (LT 3 4) (tmEnd_k sV ha) (tmEnd_e9_2 sV ha) (Teqtr (ADD 13 3) (Teqcom (ADD 12 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v233) (xs-pf %v233)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n12))
+							(lambda (%u232)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u232 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n9)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 12) (Teqcom tm_num12) (tmEnd_e9_2 sV ha) (LT 12 13) (xs_tyP (NAT 3) (LT 3 4) (tmEnd_k sV ha) (tmEnd_e9_2 sV ha) (Teqtr (ADD 13 3) (Teqcom (ADD 12 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v233) (xs-pf %v233))))))
 		(theorem F tmEnd_q9_2_1
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) (Tb0 (Tb1 mz)) (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n11))
-						(lambda (%u234)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u234 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n9)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 11) (Teqcom tm_num11) (tmEnd_e9_2 sV ha) (LT 11 13) (xs_tyP (NAT 2) (LT 2 4) (tmEnd_k sV ha) (tmEnd_e9_2 sV ha) (Teqtr (ADD 13 2) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v235) (xs-pf %v235)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n11))
+							(lambda (%u234)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u234 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n9)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 11) (Teqcom tm_num11) (tmEnd_e9_2 sV ha) (LT 11 13) (xs_tyP (NAT 2) (LT 2 4) (tmEnd_k sV ha) (tmEnd_e9_2 sV ha) (Teqtr (ADD 13 2) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v235) (xs-pf %v235))))))
 		(theorem F tmEnd_q9_2_2
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) (Tb0 (Tb1 mz)) (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u236)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u236 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n9)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEnd_e9_2 sV ha) (LT 10 13) (xs_tyP (NAT 1) (LT 1 4) (tmEnd_k sV ha) (tmEnd_e9_2 sV ha) (Teqtr (ADD 13 1) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v237) (xs-pf %v237)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u236)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u236 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n9)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEnd_e9_2 sV ha) (LT 10 13) (xs_tyP (NAT 1) (LT 1 4) (tmEnd_k sV ha) (tmEnd_e9_2 sV ha) (Teqtr (ADD 13 1) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v237) (xs-pf %v237))))))
 		(theorem F tmEnd_q9_2_3
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) (Tb0 (Tb1 mz)) (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u238)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u238 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n9)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 9) (Teqcom tm_num9) (tmEnd_e9_2 sV ha) (LT 9 13) (xs_tyP (NAT 0) (LT 0 4) (tmEnd_k sV ha) (tmEnd_e9_2 sV ha) (Teqtr (ADD 13 0) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_0)))))))
-					(lambda (%v239) (xs-pf %v239)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u238)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u238 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n9)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 9) (Teqcom tm_num9) (tmEnd_e9_2 sV ha) (LT 9 13) (xs_tyP (NAT 0) (LT 0 4) (tmEnd_k sV ha) (tmEnd_e9_2 sV ha) (Teqtr (ADD 13 0) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_0)))))))
+						(lambda (%v239) (xs-pf %v239))))))
 		(theorem F tmEnd_o9_2 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"bk_endOk L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u240)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (cz))))))
-								(lambda (%u241) (tac-return `(xs_endJmp ,%u240 ,%u241 (ISS (fe_S0)) (tmEnd_d9_2 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEnd_e9_2 sV ha) (LT 0 13) (xs_tyT (NAT 1) (LT 1 2) (tmEnd_r9_1 sV ha) (tmEnd_e9_1 sV ha) (tmEnd_e9_2 sV ha) (ADD1 12 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n12) (ir_n11) (ir_n10) (ir_n9)))) (xs_nfs (tmEnd_e9_2 sV ha) tm_slen_fe_S0 (ADD 13 4) (NAT 17) (LT 17 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (Tb0 (Tb1 (mz))) (ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (cz))))) (fe_S0) (cv t)) (tmEnd_q9_2_0 sV ha) (tmEnd_q9_2_1 sV ha) (tmEnd_q9_2_2 sV ha) (tmEnd_q9_2_3 sV ha))))))))))
-					(lambda (%v242) (xs-pf %v242)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u240)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (cz))))))
+									(lambda (%u241) (tac-return `(xs_endJmp ,%u240 ,%u241 (ISS (fe_S0)) (tmEnd_d9_2 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEnd_e9_2 sV ha) (LT 0 13) (xs_tyT (NAT 1) (LT 1 2) (tmEnd_r9_1 sV ha) (tmEnd_e9_1 sV ha) (tmEnd_e9_2 sV ha) (ADD1 12 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n12) (ir_n11) (ir_n10) (ir_n9)))) (xs_nfs (tmEnd_e9_2 sV ha) tm_slen_fe_S0 (ADD 13 4) (NAT 17) (LT 17 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (Tb0 (Tb1 (mz))) (ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (cz))))) (fe_S0) (cv t)) (tmEnd_q9_2_0 sV ha) (tmEnd_q9_2_1 sV ha) (tmEnd_q9_2_2 sV ha) (tmEnd_q9_2_3 sV ha))))))))))
+						(lambda (%v242) (xs-pf %v242))))))
 		(theorem F tmEnd_o10_0
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd")
 				(hd #"r34_decls D"))
@@ -1374,52 +1402,57 @@
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n13 (ir_pair ir_n6 (ir_pair ir_n11 (ir_pair ir_n10 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n13))
-						(lambda (%u250)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u250 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n6) (ir_n11) (ir_n10)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 13) (Teqcom tm_num13) (tmEnd_e12_0 sV ha) (LT 13 14) (xs_tyP (NAT 3) (LT 3 4) (tmEnd_k sV ha) (tmEnd_e12_0 sV ha) (Teqtr (ADD 14 3) (Teqcom (ADD 13 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v251) (xs-pf %v251)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n13))
+							(lambda (%u250)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u250 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n6) (ir_n11) (ir_n10)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 13) (Teqcom tm_num13) (tmEnd_e12_0 sV ha) (LT 13 14) (xs_tyP (NAT 3) (LT 3 4) (tmEnd_k sV ha) (tmEnd_e12_0 sV ha) (Teqtr (ADD 14 3) (Teqcom (ADD 13 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v251) (xs-pf %v251))))))
 		(theorem F tmEnd_q12_0_1
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n13 (ir_pair ir_n6 (ir_pair ir_n11 (ir_pair ir_n10 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n6))
-						(lambda (%u252)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u252 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n6) (ir_n11) (ir_n10)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 6) (Teqcom tm_num6) (tmEnd_e12_0 sV ha) (LT 6 14) (xs_tyS (NAT 4) (LT 4 12) (tmEnd_r4_0 sV ha) (tmEnd_e4_0 sV ha) (tmEnd_e12_0 sV ha) (ADD1 7 6)))))))
-					(lambda (%v253) (xs-pf %v253)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n6))
+							(lambda (%u252)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u252 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n6) (ir_n11) (ir_n10)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 6) (Teqcom tm_num6) (tmEnd_e12_0 sV ha) (LT 6 14) (xs_tyS (NAT 4) (LT 4 12) (tmEnd_r4_0 sV ha) (tmEnd_e4_0 sV ha) (tmEnd_e12_0 sV ha) (ADD1 7 6)))))))
+						(lambda (%v253) (xs-pf %v253))))))
 		(theorem F tmEnd_q12_0_2
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n13 (ir_pair ir_n6 (ir_pair ir_n11 (ir_pair ir_n10 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n11))
-						(lambda (%u254)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u254 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n6) (ir_n11) (ir_n10)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 11) (Teqcom tm_num11) (tmEnd_e12_0 sV ha) (LT 11 14) (xs_tyP (NAT 1) (LT 1 4) (tmEnd_k sV ha) (tmEnd_e12_0 sV ha) (Teqtr (ADD 14 1) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v255) (xs-pf %v255)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n11))
+							(lambda (%u254)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u254 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n6) (ir_n11) (ir_n10)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 11) (Teqcom tm_num11) (tmEnd_e12_0 sV ha) (LT 11 14) (xs_tyP (NAT 1) (LT 1 4) (tmEnd_k sV ha) (tmEnd_e12_0 sV ha) (Teqtr (ADD 14 1) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v255) (xs-pf %v255))))))
 		(theorem F tmEnd_q12_0_3
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n13 (ir_pair ir_n6 (ir_pair ir_n11 (ir_pair ir_n10 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u256)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u256 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n6) (ir_n11) (ir_n10)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEnd_e12_0 sV ha) (LT 10 14) (xs_tyP (NAT 0) (LT 0 4) (tmEnd_k sV ha) (tmEnd_e12_0 sV ha) (Teqtr (ADD 14 0) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_0)))))))
-					(lambda (%v257) (xs-pf %v257)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u256)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u256 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n6) (ir_n11) (ir_n10)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEnd_e12_0 sV ha) (LT 10 14) (xs_tyP (NAT 0) (LT 0 4) (tmEnd_k sV ha) (tmEnd_e12_0 sV ha) (Teqtr (ADD 14 0) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEnd_sig sV ha)) tm_sn_fe_S0_0)))))))
+						(lambda (%v257) (xs-pf %v257))))))
 		(theorem F tmEnd_o12_0 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"bk_endOk L J (Tb0 (Tb0 (Tb1 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u258)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n13) (ir_pair (ir_n6) (ir_pair (ir_n11) (ir_pair (ir_n10) (cz))))))
-								(lambda (%u259) (tac-return `(xs_endJmp ,%u258 ,%u259 (ISS (fe_S0)) (tmEnd_d12_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEnd_e12_0 sV ha) (LT 0 14) (xs_tyS (NAT 11) (LT 11 12) (tmEnd_r11_0 sV ha) (tmEnd_e11_0 sV ha) (tmEnd_e12_0 sV ha) (ADD1 13 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n13) (ir_n6) (ir_n11) (ir_n10)))) (xs_nfs (tmEnd_e12_0 sV ha) tm_slen_fe_S0 (ADD 14 4) (NAT 18) (LT 18 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb1 (Tb1 (mz))))) (mz) (ir_pair (ir_n13) (ir_pair (ir_n6) (ir_pair (ir_n11) (ir_pair (ir_n10) (cz))))) (fe_S0) (cv t)) (tmEnd_q12_0_0 sV ha) (tmEnd_q12_0_1 sV ha) (tmEnd_q12_0_2 sV ha) (tmEnd_q12_0_3 sV ha))))))))))
-					(lambda (%v260) (xs-pf %v260)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u258)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n13) (ir_pair (ir_n6) (ir_pair (ir_n11) (ir_pair (ir_n10) (cz))))))
+									(lambda (%u259) (tac-return `(xs_endJmp ,%u258 ,%u259 (ISS (fe_S0)) (tmEnd_d12_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEnd_e12_0 sV ha) (LT 0 14) (xs_tyS (NAT 11) (LT 11 12) (tmEnd_r11_0 sV ha) (tmEnd_e11_0 sV ha) (tmEnd_e12_0 sV ha) (ADD1 13 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n13) (ir_n6) (ir_n11) (ir_n10)))) (xs_nfs (tmEnd_e12_0 sV ha) tm_slen_fe_S0 (ADD 14 4) (NAT 18) (LT 18 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb1 (Tb1 (mz))))) (mz) (ir_pair (ir_n13) (ir_pair (ir_n6) (ir_pair (ir_n11) (ir_pair (ir_n10) (cz))))) (fe_S0) (cv t)) (tmEnd_q12_0_0 sV ha) (tmEnd_q12_0_1 sV ha) (tmEnd_q12_0_2 sV ha) (tmEnd_q12_0_3 sV ha))))))))))
+						(lambda (%v260) (xs-pf %v260))))))
 		(theorem F tmEnd_g0 ((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"bk_grpOk L D J mz"
 			(mm1-proof (xs-pf '(xs_grpMid (tmEnd_o0_0 sV ha)))))
@@ -1429,22 +1462,24 @@
 		(theorem F tmEnd_glen2 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"bk_glen L J (Tb0 (Tb1 mz)) (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(xs-pf
-					'(xs_glenI (tmEnd_ibr2_0 sV ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2) (tmEnd_iend2_2 sV ha)
-						(CALL t
-							(wi (paLT (mz) (cv t))
-								(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))))
-							(La1i (ax_mp (ax_mp (tmEnd_iop2_1 sV ha) orr) orl))
-							(La1i (ax_mp (ax_mp (SUC 2) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_glenI (tmEnd_ibr2_0 sV ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2) (tmEnd_iend2_2 sV ha)
+							(CALL t
+								(wi (paLT (mz) (cv t))
+									(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))))
+								(La1i (ax_mp (ax_mp (tmEnd_iop2_1 sV ha) orr) orl))
+								(La1i (ax_mp (ax_mp (SUC 2) orl) orl))))))))
 		(theorem F tmEnd_g2 ((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"bk_grpOk L D J (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u261)
-							(tac-return
-								`(xs_grpBr ,%u261 tmEnd_s2_1 tmEnd_s3_0 (NAT 3) (tmEnd_d2_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEnd_e2_0 sV ha) (LT 0 6) (xs_tyS (NAT 1) (LT 1 2) (tmEnd_r1_0 sV ha) (tmEnd_e1_0 sV ha) (tmEnd_e2_0 sV ha) (ADD1 5 0))) (xs_nfs1 (tmEnd_e2_0 sV ha) (NAT 6) (LT 6 64)) (tmEnd_glen2 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (mz))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (mz))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmEnd_o2_1 sV ha)) orr)) (La1i (ax_mp (iani (SUC 2) (tmEnd_o2_2 sV ha)) orl)))))))
-					(lambda (%v262) (xs-pf %v262)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u261)
+								(tac-return
+									`(xs_grpBr ,%u261 tmEnd_s2_1 tmEnd_s3_0 (NAT 3) (tmEnd_d2_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEnd_e2_0 sV ha) (LT 0 6) (xs_tyS (NAT 1) (LT 1 2) (tmEnd_r1_0 sV ha) (tmEnd_e1_0 sV ha) (tmEnd_e2_0 sV ha) (ADD1 5 0))) (xs_nfs1 (tmEnd_e2_0 sV ha) (NAT 6) (LT 6 64)) (tmEnd_glen2 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (mz))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (mz))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmEnd_o2_1 sV ha)) orr)) (La1i (ax_mp (iani (SUC 2) (tmEnd_o2_2 sV ha)) orl)))))))
+						(lambda (%v262) (xs-pf %v262))))))
 		(theorem F tmEnd_g3 ((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"bk_grpOk L D J (Tb1 (Tb1 mz))"
 			(mm1-proof (xs-pf '(xs_grpMid (tmEnd_o3_0 sV ha)))))
@@ -1468,24 +1503,26 @@
 		(theorem F tmEnd_glen9 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"bk_glen L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(xs-pf
-					'(xs_glenI (tmEnd_ibr9_0 sV ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2) (tmEnd_iend9_2 sV ha)
-						(CALL t
-							(wi (paLT (mz) (cv t))
-								(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (cv t)))) (bk_isEff (bk_node L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (cv t)))))
-							(La1i (ax_mp (ax_mp (tmEnd_iop9_1 sV ha) orr) orl))
-							(La1i (ax_mp (ax_mp (SUC 2) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_glenI (tmEnd_ibr9_0 sV ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2) (tmEnd_iend9_2 sV ha)
+							(CALL t
+								(wi (paLT (mz) (cv t))
+									(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (cv t)))) (bk_isEff (bk_node L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (cv t)))))
+								(La1i (ax_mp (ax_mp (tmEnd_iop9_1 sV ha) orr) orl))
+								(La1i (ax_mp (ax_mp (SUC 2) orl) orl))))))))
 		(theorem F tmEnd_g9
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd")
 				(k0 #"tm_look L fe_aRet fe_S0"))
 			#"bk_grpOk L D J (Tb1 (Tb0 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u263)
-							(tac-return
-								`(xs_grpBr ,%u263 tmEnd_s9_1 tmEnd_s10_0 (NAT 3) (tmEnd_d9_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEnd_e9_0 sV ha) (LT 0 12) (xs_tyS (NAT 8) (LT 8 9) (tmEnd_r8_0 sV ha) (tmEnd_e8_0 sV ha) (tmEnd_e9_0 sV ha) (ADD1 11 0))) (xs_nfs1 (tmEnd_e9_0 sV ha) (NAT 12) (LT 12 64)) (tmEnd_glen9 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmEnd_o9_1 sV ha k0)) orr)) (La1i (ax_mp (iani (SUC 2) (tmEnd_o9_2 sV ha)) orl)))))))
-					(lambda (%v264) (xs-pf %v264)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u263)
+								(tac-return
+									`(xs_grpBr ,%u263 tmEnd_s9_1 tmEnd_s10_0 (NAT 3) (tmEnd_d9_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEnd_e9_0 sV ha) (LT 0 12) (xs_tyS (NAT 8) (LT 8 9) (tmEnd_r8_0 sV ha) (tmEnd_e8_0 sV ha) (tmEnd_e9_0 sV ha) (ADD1 11 0))) (xs_nfs1 (tmEnd_e9_0 sV ha) (NAT 12) (LT 12 64)) (tmEnd_glen9 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmEnd_o9_1 sV ha k0)) orr)) (La1i (ax_mp (iani (SUC 2) (tmEnd_o9_2 sV ha)) orl)))))))
+						(lambda (%v264) (xs-pf %v264))))))
 		(theorem F tmEnd_g10
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd")
 				(hd #"r34_decls D"))
@@ -1497,21 +1534,22 @@
 		(theorem F tmEnd_ch ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"bk_chain L J (Tb0 (Tb0 (Tb1 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 12)
-						(iani (tmEnd_iend12_0 sV ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmEnd_iop0_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmEnd_iop1_0 sV ha) orl) orl) (ax_mp (tmEnd_ibr2_0 sV ha) orr)
-								(ax_mp (ax_mp (tmEnd_iop3_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmEnd_iop4_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmEnd_iop5_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmEnd_iop6_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmEnd_iop7_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmEnd_iop8_0 sV ha) orl) orl) (ax_mp (tmEnd_ibr9_0 sV ha) orr)
-								(ax_mp (ax_mp (tmEnd_iop10_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmEnd_iop11_0 sV ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 12)
+							(iani (tmEnd_iend12_0 sV ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmEnd_iop0_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmEnd_iop1_0 sV ha) orl) orl) (ax_mp (tmEnd_ibr2_0 sV ha) orr)
+									(ax_mp (ax_mp (tmEnd_iop3_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmEnd_iop4_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmEnd_iop5_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmEnd_iop6_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmEnd_iop7_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmEnd_iop8_0 sV ha) orl) orl) (ax_mp (tmEnd_ibr9_0 sV ha) orr)
+									(ax_mp (ax_mp (tmEnd_iop10_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmEnd_iop11_0 sV ha) orl) orl))))))))
 		(theorem F tmEnd_nsp ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tEnd"))
 			#"bk_n L J = (Tb0 (Tb0 (Tb1 (Tb1 mz))))"
 			'(xi_nUniq (tmEnd_ch sV ha)))
@@ -1530,37 +1568,41 @@
 				(k0 #"tm_look L fe_aRet fe_S0") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) tmEnd_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmEnd_ch sV ha)
-						(tmEnd_o12_0 sV ha) (tmEnd_G sV ha k0 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) tmEnd_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmEnd_ch sV ha)
+							(tmEnd_o12_0 sV ha) (tmEnd_G sV ha k0 hd))))))
 		(def F local tmEnd_Lw ((V class)) class
 			#"(ir_pair (ir_block V fe_S0 fe_tEnd) (ir_pair (ir_block fe_aRet fe_S0 cz) cz))")
 		(theorem F tmEnd_wl ((V class) (sV #"ir_isSet V")) #"bk_list (tmEnd_Lw V) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aRet))
-						(lambda (%u265)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u266) (tac-bind (tm-is '(fe_aRet)) (lambda (%u267) (tac-bind (tm-is '(fe_S0)) (lambda (%u268) (tac-bind (tm-is '(fe_aRet)) (lambda (%u269) (tac-bind (tm-is '(fe_S0)) (lambda (%u270) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet ,%u265 (ir_pairIsSet ,%u266 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u267 (ir_pairIsSet ,%u268 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u269 (ir_pairIsSet ,%u270 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v271) (xs-pf %v271)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aRet))
+							(lambda (%u265)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u266) (tac-bind (tm-is '(fe_aRet)) (lambda (%u267) (tac-bind (tm-is '(fe_S0)) (lambda (%u268) (tac-bind (tm-is '(fe_aRet)) (lambda (%u269) (tac-bind (tm-is '(fe_S0)) (lambda (%u270) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet ,%u265 (ir_pairIsSet ,%u266 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u267 (ir_pairIsSet ,%u268 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u269 (ir_pairIsSet ,%u270 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v271) (xs-pf %v271))))))
 		(theorem F tmEnd_wnb ((V class) (sV #"ir_isSet V")) #"bk_nb (tmEnd_Lw V) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmEnd_wl sV)))
 		(theorem F tmEnd_wa ((V class) (sV #"ir_isSet V")) #"bk_at (tmEnd_Lw V) mz = ir_block V fe_S0 fe_tEnd"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aRet))
-						(lambda (%u272)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u273) (tac-bind (tm-is '(fe_aRet)) (lambda (%u274) (tac-bind (tm-is '(fe_S0)) (lambda (%u275) (tac-bind (tm-is '(fe_aRet)) (lambda (%u276) (tac-bind (tm-is '(fe_S0)) (lambda (%u277) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet ,%u272 (ir_pairIsSet ,%u273 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u274 (ir_pairIsSet ,%u275 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u276 (ir_pairIsSet ,%u277 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v278) (xs-pf %v278)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aRet))
+							(lambda (%u272)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u273) (tac-bind (tm-is '(fe_aRet)) (lambda (%u274) (tac-bind (tm-is '(fe_S0)) (lambda (%u275) (tac-bind (tm-is '(fe_aRet)) (lambda (%u276) (tac-bind (tm-is '(fe_S0)) (lambda (%u277) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet ,%u272 (ir_pairIsSet ,%u273 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u274 (ir_pairIsSet ,%u275 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u276 (ir_pairIsSet ,%u277 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v278) (xs-pf %v278))))))
 		(theorem F tmEnd_wk0 ((V class) (sV #"ir_isSet V")) #"tm_look (tmEnd_Lw V) fe_aRet fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aRet))
-						(lambda (%u279)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u280) (tac-bind (tm-is '(fe_aRet)) (lambda (%u281) (tac-bind (tm-is '(fe_S0)) (lambda (%u282) (tac-bind (tm-is '(fe_aRet)) (lambda (%u283) (tac-bind (tm-is '(fe_S0)) (lambda (%u284) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmEnd_wnb sV)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet ,%u279 (ir_pairIsSet ,%u280 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u281 (ir_pairIsSet ,%u282 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u283 (ir_pairIsSet ,%u284 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v285) (xs-pf %v285)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aRet))
+							(lambda (%u279)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u280) (tac-bind (tm-is '(fe_aRet)) (lambda (%u281) (tac-bind (tm-is '(fe_S0)) (lambda (%u282) (tac-bind (tm-is '(fe_aRet)) (lambda (%u283) (tac-bind (tm-is '(fe_S0)) (lambda (%u284) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmEnd_wnb sV)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet ,%u279 (ir_pairIsSet ,%u280 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmEnd_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u281 (ir_pairIsSet ,%u282 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u283 (ir_pairIsSet ,%u284 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v285) (xs-pf %v285))))))
 		(def F local tmEnd_psi ((L D J V class)) wff
 			#"((bk_at L J = ir_block V fe_S0 fe_tEnd) /\ tm_look L fe_aRet fe_S0) /\ r34_decls D")
 		# Template `fe_tEnd`: block `J` of `L` is supported, given its address targets and the declarations
@@ -1568,14 +1610,12 @@
 			#"bk_at L J = ir_block V fe_S0 fe_tEnd -> tm_look L fe_aRet fe_S0 -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u286)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEnd))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u287) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEnd))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u288) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u289) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u290) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u291) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u292) (tac-return `(exp (exp (mpbird ,%u286 (La1i (tmEnd_B sV (cases (mpbid ,%u287 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u288 (La1i (tmEnd_wa sV)))) (cases (mpbid ,%u289 (Lsyl anr anl)) (mpbid ,%u290 (La1i (tmEnd_wk0 sV)))) (cases (mpbid ,%u291 anr) (mpbid ,%u292 (La1i tm_declsDw)))))))))))))))))))))))
-					(lambda (%v293) (fresh %v293)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u286)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEnd))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u287) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEnd))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u288) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u289) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u290) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u291) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u292) (tac-return `(exp (exp (mpbird ,%u286 (La1i (tmEnd_B sV (cases (mpbid ,%u287 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u288 (La1i (tmEnd_wa sV)))) (cases (mpbid ,%u289 (Lsyl anr anl)) (mpbid ,%u290 (La1i (tmEnd_wk0 sV)))) (cases (mpbid ,%u291 anr) (mpbid ,%u292 (La1i tm_declsDw)))))))))))))))))))))))))
 		# Shape `(fe_tConst X R)`
 		(def F local tmConst_n6_0 () class
 			#"ir_jmp cz (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n1 cz))))")
@@ -1999,57 +2039,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tConst X R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) mz (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n1 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u388)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u388 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n1)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 8) (Teqcom tm_num8) (tmConst_e6_0 sV sX sR ha) (LT 8 9) (xs_tyP (NAT 3) (LT 3 4) (tmConst_k sV sX sR ha) (tmConst_e6_0 sV sX sR ha) (Teqtr (ADD 9 3) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmConst_sig sV sX sR ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v389) (xs-pf %v389)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u388)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u388 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n1)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 8) (Teqcom tm_num8) (tmConst_e6_0 sV sX sR ha) (LT 8 9) (xs_tyP (NAT 3) (LT 3 4) (tmConst_k sV sX sR ha) (tmConst_e6_0 sV sX sR ha) (Teqtr (ADD 9 3) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmConst_sig sV sX sR ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v389) (xs-pf %v389))))))
 		(theorem F tmConst_q6_0_1
 			((L J V X R class) (sV #"ir_isSet V") (sX #"ir_isSet X") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tConst X R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) mz (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n1 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n7))
-						(lambda (%u390)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u390 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n1)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 7) (Teqcom tm_num7) (tmConst_e6_0 sV sX sR ha) (LT 7 9) (xs_tyP (NAT 2) (LT 2 4) (tmConst_k sV sX sR ha) (tmConst_e6_0 sV sX sR ha) (Teqtr (ADD 9 2) (Teqcom (ADD 7 4))) (mpbir (xi_k_bk_nth_0 (tmConst_sig sV sX sR ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v391) (xs-pf %v391)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n7))
+							(lambda (%u390)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u390 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n1)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 7) (Teqcom tm_num7) (tmConst_e6_0 sV sX sR ha) (LT 7 9) (xs_tyP (NAT 2) (LT 2 4) (tmConst_k sV sX sR ha) (tmConst_e6_0 sV sX sR ha) (Teqtr (ADD 9 2) (Teqcom (ADD 7 4))) (mpbir (xi_k_bk_nth_0 (tmConst_sig sV sX sR ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v391) (xs-pf %v391))))))
 		(theorem F tmConst_q6_0_2
 			((L J V X R class) (sV #"ir_isSet V") (sX #"ir_isSet X") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tConst X R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) mz (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n1 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n6))
-						(lambda (%u392)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u392 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n1)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 6) (Teqcom tm_num6) (tmConst_e6_0 sV sX sR ha) (LT 6 9) (xs_tyP (NAT 1) (LT 1 4) (tmConst_k sV sX sR ha) (tmConst_e6_0 sV sX sR ha) (Teqtr (ADD 9 1) (Teqcom (ADD 6 4))) (mpbir (xi_k_bk_nth_0 (tmConst_sig sV sX sR ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v393) (xs-pf %v393)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n6))
+							(lambda (%u392)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u392 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n1)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 6) (Teqcom tm_num6) (tmConst_e6_0 sV sX sR ha) (LT 6 9) (xs_tyP (NAT 1) (LT 1 4) (tmConst_k sV sX sR ha) (tmConst_e6_0 sV sX sR ha) (Teqtr (ADD 9 1) (Teqcom (ADD 6 4))) (mpbir (xi_k_bk_nth_0 (tmConst_sig sV sX sR ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v393) (xs-pf %v393))))))
 		(theorem F tmConst_q6_0_3
 			((L J V X R class) (sV #"ir_isSet V") (sX #"ir_isSet X") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tConst X R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) mz (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n1 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n1))
-						(lambda (%u394)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u394 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n1)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 1) (Teqcom tm_num1) (tmConst_e6_0 sV sX sR ha) (LT 1 9) (xs_tyS (NAT 4) (LT 4 6) (tmConst_r4_0 sV sX sR ha) (tmConst_e4_0 sV sX sR ha) (tmConst_e6_0 sV sX sR ha) (ADD1 7 1)))))))
-					(lambda (%v395) (xs-pf %v395)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n1))
+							(lambda (%u394)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u394 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n1)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 1) (Teqcom tm_num1) (tmConst_e6_0 sV sX sR ha) (LT 1 9) (xs_tyS (NAT 4) (LT 4 6) (tmConst_r4_0 sV sX sR ha) (tmConst_e4_0 sV sX sR ha) (tmConst_e6_0 sV sX sR ha) (ADD1 7 1)))))))
+						(lambda (%v395) (xs-pf %v395))))))
 		(theorem F tmConst_o6_0
 			((L J V X R class) (sV #"ir_isSet V") (sX #"ir_isSet X") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tConst X R)"))
 			#"bk_endOk L J (Tb0 (Tb1 (Tb1 mz))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u396)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n8) (ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n1) (cz))))))
-								(lambda (%u397) (tac-return `(xs_endJmp ,%u396 ,%u397 (ISS (fe_S0)) (tmConst_d6_0 sV sX sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmConst_e6_0 sV sX sR ha) (LT 0 9) (xs_tyS (NAT 5) (LT 5 6) (tmConst_r5_0 sV sX sR ha) (tmConst_e5_0 sV sX sR ha) (tmConst_e6_0 sV sX sR ha) (ADD1 8 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n8) (ir_n7) (ir_n6) (ir_n1)))) (xs_nfs (tmConst_e6_0 sV sX sR ha) tm_slen_fe_S0 (ADD 9 4) (NAT 13) (LT 13 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (mz)))) (mz) (ir_pair (ir_n8) (ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n1) (cz))))) (fe_S0) (cv t)) (tmConst_q6_0_0 sV sX sR ha) (tmConst_q6_0_1 sV sX sR ha) (tmConst_q6_0_2 sV sX sR ha) (tmConst_q6_0_3 sV sX sR ha))))))))))
-					(lambda (%v398) (xs-pf %v398)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u396)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n8) (ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n1) (cz))))))
+									(lambda (%u397) (tac-return `(xs_endJmp ,%u396 ,%u397 (ISS (fe_S0)) (tmConst_d6_0 sV sX sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmConst_e6_0 sV sX sR ha) (LT 0 9) (xs_tyS (NAT 5) (LT 5 6) (tmConst_r5_0 sV sX sR ha) (tmConst_e5_0 sV sX sR ha) (tmConst_e6_0 sV sX sR ha) (ADD1 8 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n8) (ir_n7) (ir_n6) (ir_n1)))) (xs_nfs (tmConst_e6_0 sV sX sR ha) tm_slen_fe_S0 (ADD 9 4) (NAT 13) (LT 13 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (mz)))) (mz) (ir_pair (ir_n8) (ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n1) (cz))))) (fe_S0) (cv t)) (tmConst_q6_0_0 sV sX sR ha) (tmConst_q6_0_1 sV sX sR ha) (tmConst_q6_0_2 sV sX sR ha) (tmConst_q6_0_3 sV sX sR ha))))))))))
+						(lambda (%v398) (xs-pf %v398))))))
 		(theorem F tmConst_g0
 			((L D J V X R class) (sV #"ir_isSet V") (sX #"ir_isSet X") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tConst X R)") (hd #"r34_decls D"))
@@ -2085,17 +2130,18 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tConst X R)"))
 			#"bk_chain L J (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 6)
-						(iani (tmConst_iend6_0 sV sX sR ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmConst_iop0_0 sV sX sR ha) orl) orl)
-								(ax_mp (ax_mp (tmConst_iop1_0 sV sX sR ha) orl) orl)
-								(ax_mp (ax_mp (tmConst_ieff2_0 sV sX sR ha) orr) orl)
-								(ax_mp (ax_mp (tmConst_iop3_0 sV sX sR ha) orl) orl)
-								(ax_mp (ax_mp (tmConst_iop4_0 sV sX sR ha) orl) orl)
-								(ax_mp (ax_mp (tmConst_iop5_0 sV sX sR ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 6)
+							(iani (tmConst_iend6_0 sV sX sR ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmConst_iop0_0 sV sX sR ha) orl) orl)
+									(ax_mp (ax_mp (tmConst_iop1_0 sV sX sR ha) orl) orl)
+									(ax_mp (ax_mp (tmConst_ieff2_0 sV sX sR ha) orr) orl)
+									(ax_mp (ax_mp (tmConst_iop3_0 sV sX sR ha) orl) orl)
+									(ax_mp (ax_mp (tmConst_iop4_0 sV sX sR ha) orl) orl)
+									(ax_mp (ax_mp (tmConst_iop5_0 sV sX sR ha) orl) orl))))))))
 		(theorem F tmConst_nsp
 			((L J V X R class) (sV #"ir_isSet V") (sX #"ir_isSet X") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tConst X R)"))
@@ -2117,41 +2163,45 @@
 				(k0 #"tm_look L R fe_S0") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) (tmConst_s0_0 sX sR) ha tm_sl_fe_S0 tm_sok_fe_S0
-						(tmConst_ch sV sX sR ha) (tmConst_o6_0 sV sX sR ha) (tmConst_G sV sX sR ha tX k0 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) (tmConst_s0_0 sX sR) ha tm_sl_fe_S0 tm_sok_fe_S0
+							(tmConst_ch sV sX sR ha) (tmConst_o6_0 sV sX sR ha) (tmConst_G sV sX sR ha tX k0 hd))))))
 		(def F local tmConst_Lw ((V R class)) class
 			#"(ir_pair (ir_block V fe_S0 (fe_tConst mz R)) (ir_pair (ir_block R fe_S0 cz) cz))")
 		(theorem F tmConst_wl ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_list (tmConst_Lw V R) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u399)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u400) (tac-bind (tm-is 'R) (lambda (%u401) (tac-bind (tm-is '(fe_S0)) (lambda (%u402) (tac-bind (tm-is 'R) (lambda (%u403) (tac-bind (tm-is '(fe_S0)) (lambda (%u404) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u399 (ir_pairIsSet ,%u400 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u401 (ir_pairIsSet ,%u402 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u403 (ir_pairIsSet ,%u404 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v405) (xs-pf %v405)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u399)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u400) (tac-bind (tm-is 'R) (lambda (%u401) (tac-bind (tm-is '(fe_S0)) (lambda (%u402) (tac-bind (tm-is 'R) (lambda (%u403) (tac-bind (tm-is '(fe_S0)) (lambda (%u404) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u399 (ir_pairIsSet ,%u400 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u401 (ir_pairIsSet ,%u402 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u403 (ir_pairIsSet ,%u404 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v405) (xs-pf %v405))))))
 		(theorem F tmConst_wnb ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_nb (tmConst_Lw V R) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmConst_wl sV sR)))
 		(theorem F tmConst_wa ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_at (tmConst_Lw V R) mz = ir_block V fe_S0 (fe_tConst mz R)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u406)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u407) (tac-bind (tm-is 'R) (lambda (%u408) (tac-bind (tm-is '(fe_S0)) (lambda (%u409) (tac-bind (tm-is 'R) (lambda (%u410) (tac-bind (tm-is '(fe_S0)) (lambda (%u411) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u406 (ir_pairIsSet ,%u407 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u408 (ir_pairIsSet ,%u409 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u410 (ir_pairIsSet ,%u411 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v412) (xs-pf %v412)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u406)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u407) (tac-bind (tm-is 'R) (lambda (%u408) (tac-bind (tm-is '(fe_S0)) (lambda (%u409) (tac-bind (tm-is 'R) (lambda (%u410) (tac-bind (tm-is '(fe_S0)) (lambda (%u411) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u406 (ir_pairIsSet ,%u407 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u408 (ir_pairIsSet ,%u409 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u410 (ir_pairIsSet ,%u411 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v412) (xs-pf %v412))))))
 		(theorem F tmConst_wk0 ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"tm_look (tmConst_Lw V R) R fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u413)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u414) (tac-bind (tm-is 'R) (lambda (%u415) (tac-bind (tm-is '(fe_S0)) (lambda (%u416) (tac-bind (tm-is 'R) (lambda (%u417) (tac-bind (tm-is '(fe_S0)) (lambda (%u418) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmConst_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u413 (ir_pairIsSet ,%u414 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u415 (ir_pairIsSet ,%u416 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u417 (ir_pairIsSet ,%u418 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v419) (xs-pf %v419)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u413)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u414) (tac-bind (tm-is 'R) (lambda (%u415) (tac-bind (tm-is '(fe_S0)) (lambda (%u416) (tac-bind (tm-is 'R) (lambda (%u417) (tac-bind (tm-is '(fe_S0)) (lambda (%u418) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmConst_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u413 (ir_pairIsSet ,%u414 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmConst_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u415 (ir_pairIsSet ,%u416 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u417 (ir_pairIsSet ,%u418 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v419) (xs-pf %v419))))))
 		(def F local tmConst_psi ((L D J V X R class)) wff
 			#"(((bk_at L J = ir_block V fe_S0 (fe_tConst X R)) /\ tm_lit X) /\ tm_look L R fe_S0) /\ r34_decls D")
 		# Template `(fe_tConst X R)`: block `J` of `L` is supported, given its literals, its address targets and the declarations
@@ -2160,14 +2210,12 @@
 			#"bk_at L J = ir_block V fe_S0 (fe_tConst X R) -> tm_lit X -> tm_look L R fe_S0 -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u420)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tConst X R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (X (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u421) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tConst X R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (X (Lsyl ir_eqcom ws_ifF)))) (lambda (%u422) (tac-bind (xic-w xic-tab '(tm_lit X) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (X (Lsyl ir_eqcom ws_ifT)))) (lambda (%u423) (tac-bind (xic-w xic-tab '(tm_lit X) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (X (Lsyl ir_eqcom ws_ifF)))) (lambda (%u424) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (X (Lsyl ir_eqcom ws_ifT)))) (lambda (%u425) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (X (Lsyl ir_eqcom ws_ifF)))) (lambda (%u426) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (X (Lsyl ir_eqcom ws_ifT)))) (lambda (%u427) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (X (Lsyl ir_eqcom ws_ifF)))) (lambda (%u428) (tac-return `(exp (exp (exp (mpbird ,%u420 (La1i (tmConst_B sV (fev_ifS sX fev_mzS) sR (cases (mpbid ,%u421 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u422 (La1i (tmConst_wa sV sR)))) (cases (mpbid ,%u423 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u424 (La1i tm_lit0))) (cases (mpbid ,%u425 (Lsyl anr anl)) (mpbid ,%u426 (La1i (tmConst_wk0 sV sR)))) (cases (mpbid ,%u427 anr) (mpbid ,%u428 (La1i tm_declsDw))))))))))))))))))))))))))))
-					(lambda (%v429) (fresh %v429)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u420)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tConst X R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (X (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u421) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tConst X R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (X (Lsyl ir_eqcom ws_ifF)))) (lambda (%u422) (tac-bind (xic-w xic-tab '(tm_lit X) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (X (Lsyl ir_eqcom ws_ifT)))) (lambda (%u423) (tac-bind (xic-w xic-tab '(tm_lit X) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (X (Lsyl ir_eqcom ws_ifF)))) (lambda (%u424) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (X (Lsyl ir_eqcom ws_ifT)))) (lambda (%u425) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (X (Lsyl ir_eqcom ws_ifF)))) (lambda (%u426) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (X (Lsyl ir_eqcom ws_ifT)))) (lambda (%u427) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (X (Lsyl ir_eqcom ws_ifF)))) (lambda (%u428) (tac-return `(exp (exp (exp (mpbird ,%u420 (La1i (tmConst_B sV (fev_ifS sX fev_mzS) sR (cases (mpbid ,%u421 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u422 (La1i (tmConst_wa sV sR)))) (cases (mpbid ,%u423 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u424 (La1i tm_lit0))) (cases (mpbid ,%u425 (Lsyl anr anl)) (mpbid ,%u426 (La1i (tmConst_wk0 sV sR)))) (cases (mpbid ,%u427 anr) (mpbid ,%u428 (La1i tm_declsDw))))))))))))))))))))))))))))))
 		# Shape `(fe_tAdd R)`
 		(def F local tmAdd_n9_0 () class
 			#"ir_jmp cz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz))))")
@@ -2774,57 +2822,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tAdd R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n11))
-						(lambda (%u574)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u574 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 11) (Teqcom tm_num11) (tmAdd_e9_0 sV sR ha) (LT 11 12) (xs_tyP (NAT 3) (LT 3 4) (tmAdd_k sV sR ha) (tmAdd_e9_0 sV sR ha) (Teqtr (ADD 12 3) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmAdd_sig sV sR ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v575) (xs-pf %v575)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n11))
+							(lambda (%u574)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u574 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 11) (Teqcom tm_num11) (tmAdd_e9_0 sV sR ha) (LT 11 12) (xs_tyP (NAT 3) (LT 3 4) (tmAdd_k sV sR ha) (tmAdd_e9_0 sV sR ha) (Teqtr (ADD 12 3) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmAdd_sig sV sR ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v575) (xs-pf %v575))))))
 		(theorem F tmAdd_q9_0_1
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tAdd R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u576)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u576 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 10) (Teqcom tm_num10) (tmAdd_e9_0 sV sR ha) (LT 10 12) (xs_tyP (NAT 2) (LT 2 4) (tmAdd_k sV sR ha) (tmAdd_e9_0 sV sR ha) (Teqtr (ADD 12 2) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmAdd_sig sV sR ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v577) (xs-pf %v577)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u576)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u576 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 10) (Teqcom tm_num10) (tmAdd_e9_0 sV sR ha) (LT 10 12) (xs_tyP (NAT 2) (LT 2 4) (tmAdd_k sV sR ha) (tmAdd_e9_0 sV sR ha) (Teqtr (ADD 12 2) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmAdd_sig sV sR ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v577) (xs-pf %v577))))))
 		(theorem F tmAdd_q9_0_2
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tAdd R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u578)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u578 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 9) (Teqcom tm_num9) (tmAdd_e9_0 sV sR ha) (LT 9 12) (xs_tyP (NAT 1) (LT 1 4) (tmAdd_k sV sR ha) (tmAdd_e9_0 sV sR ha) (Teqtr (ADD 12 1) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmAdd_sig sV sR ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v579) (xs-pf %v579)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u578)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u578 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 9) (Teqcom tm_num9) (tmAdd_e9_0 sV sR ha) (LT 9 12) (xs_tyP (NAT 1) (LT 1 4) (tmAdd_k sV sR ha) (tmAdd_e9_0 sV sR ha) (Teqtr (ADD 12 1) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmAdd_sig sV sR ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v579) (xs-pf %v579))))))
 		(theorem F tmAdd_q9_0_3
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tAdd R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n5))
-						(lambda (%u580)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u580 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 5) (Teqcom tm_num5) (tmAdd_e9_0 sV sR ha) (LT 5 12) (xs_tyS (NAT 2) (LT 2 9) (tmAdd_r2_0 sV sR ha) (tmAdd_e2_0 sV sR ha) (tmAdd_e9_0 sV sR ha) (ADD1 6 5)))))))
-					(lambda (%v581) (xs-pf %v581)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n5))
+							(lambda (%u580)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u580 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 5) (Teqcom tm_num5) (tmAdd_e9_0 sV sR ha) (LT 5 12) (xs_tyS (NAT 2) (LT 2 9) (tmAdd_r2_0 sV sR ha) (tmAdd_e2_0 sV sR ha) (tmAdd_e9_0 sV sR ha) (ADD1 6 5)))))))
+						(lambda (%v581) (xs-pf %v581))))))
 		(theorem F tmAdd_o9_0
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tAdd R)"))
 			#"bk_endOk L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u582)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n5) (cz))))))
-								(lambda (%u583) (tac-return `(xs_endJmp ,%u582 ,%u583 (ISS (fe_S0)) (tmAdd_d9_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmAdd_e9_0 sV sR ha) (LT 0 12) (xs_tyS (NAT 8) (LT 8 9) (tmAdd_r8_0 sV sR ha) (tmAdd_e8_0 sV sR ha) (tmAdd_e9_0 sV sR ha) (ADD1 11 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n11) (ir_n10) (ir_n9) (ir_n5)))) (xs_nfs (tmAdd_e9_0 sV sR ha) tm_slen_fe_S0 (ADD 12 4) (NAT 16) (LT 16 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n5) (cz))))) (fe_S0) (cv t)) (tmAdd_q9_0_0 sV sR ha) (tmAdd_q9_0_1 sV sR ha) (tmAdd_q9_0_2 sV sR ha) (tmAdd_q9_0_3 sV sR ha))))))))))
-					(lambda (%v584) (xs-pf %v584)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u582)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n5) (cz))))))
+									(lambda (%u583) (tac-return `(xs_endJmp ,%u582 ,%u583 (ISS (fe_S0)) (tmAdd_d9_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmAdd_e9_0 sV sR ha) (LT 0 12) (xs_tyS (NAT 8) (LT 8 9) (tmAdd_r8_0 sV sR ha) (tmAdd_e8_0 sV sR ha) (tmAdd_e9_0 sV sR ha) (ADD1 11 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n11) (ir_n10) (ir_n9) (ir_n5)))) (xs_nfs (tmAdd_e9_0 sV sR ha) tm_slen_fe_S0 (ADD 12 4) (NAT 16) (LT 16 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n5) (cz))))) (fe_S0) (cv t)) (tmAdd_q9_0_0 sV sR ha) (tmAdd_q9_0_1 sV sR ha) (tmAdd_q9_0_2 sV sR ha) (tmAdd_q9_0_3 sV sR ha))))))))))
+						(lambda (%v584) (xs-pf %v584))))))
 		(theorem F tmAdd_g0
 			((L D J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tAdd R)") (hd #"r34_decls D"))
@@ -2875,20 +2928,21 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tAdd R)"))
 			#"bk_chain L J (Tb1 (Tb0 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 9)
-						(iani (tmAdd_iend9_0 sV sR ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmAdd_iop0_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmAdd_iop1_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmAdd_iop2_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmAdd_iop3_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmAdd_iop4_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmAdd_iop5_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmAdd_iop6_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmAdd_ieff7_0 sV sR ha) orr) orl)
-								(ax_mp (ax_mp (tmAdd_iop8_0 sV sR ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 9)
+							(iani (tmAdd_iend9_0 sV sR ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmAdd_iop0_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmAdd_iop1_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmAdd_iop2_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmAdd_iop3_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmAdd_iop4_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmAdd_iop5_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmAdd_iop6_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmAdd_ieff7_0 sV sR ha) orr) orl)
+									(ax_mp (ax_mp (tmAdd_iop8_0 sV sR ha) orl) orl))))))))
 		(theorem F tmAdd_nsp
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tAdd R)"))
@@ -2908,41 +2962,45 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tAdd R)") (k0 #"tm_look L R fe_S0") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) (tmAdd_s0_0 sR) ha tm_sl_fe_S0 tm_sok_fe_S0
-						(tmAdd_ch sV sR ha) (tmAdd_o9_0 sV sR ha) (tmAdd_G sV sR ha k0 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) (tmAdd_s0_0 sR) ha tm_sl_fe_S0 tm_sok_fe_S0
+							(tmAdd_ch sV sR ha) (tmAdd_o9_0 sV sR ha) (tmAdd_G sV sR ha k0 hd))))))
 		(def F local tmAdd_Lw ((V R class)) class
 			#"(ir_pair (ir_block V fe_S0 (fe_tAdd R)) (ir_pair (ir_block R fe_S0 cz) cz))")
 		(theorem F tmAdd_wl ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_list (tmAdd_Lw V R) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u585)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u586) (tac-bind (tm-is 'R) (lambda (%u587) (tac-bind (tm-is '(fe_S0)) (lambda (%u588) (tac-bind (tm-is 'R) (lambda (%u589) (tac-bind (tm-is '(fe_S0)) (lambda (%u590) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet ,%u585 (ir_pairIsSet ,%u586 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u587 (ir_pairIsSet ,%u588 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u589 (ir_pairIsSet ,%u590 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v591) (xs-pf %v591)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u585)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u586) (tac-bind (tm-is 'R) (lambda (%u587) (tac-bind (tm-is '(fe_S0)) (lambda (%u588) (tac-bind (tm-is 'R) (lambda (%u589) (tac-bind (tm-is '(fe_S0)) (lambda (%u590) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet ,%u585 (ir_pairIsSet ,%u586 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u587 (ir_pairIsSet ,%u588 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u589 (ir_pairIsSet ,%u590 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v591) (xs-pf %v591))))))
 		(theorem F tmAdd_wnb ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_nb (tmAdd_Lw V R) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmAdd_wl sV sR)))
 		(theorem F tmAdd_wa ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_at (tmAdd_Lw V R) mz = ir_block V fe_S0 (fe_tAdd R)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u592)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u593) (tac-bind (tm-is 'R) (lambda (%u594) (tac-bind (tm-is '(fe_S0)) (lambda (%u595) (tac-bind (tm-is 'R) (lambda (%u596) (tac-bind (tm-is '(fe_S0)) (lambda (%u597) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet ,%u592 (ir_pairIsSet ,%u593 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u594 (ir_pairIsSet ,%u595 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u596 (ir_pairIsSet ,%u597 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v598) (xs-pf %v598)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u592)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u593) (tac-bind (tm-is 'R) (lambda (%u594) (tac-bind (tm-is '(fe_S0)) (lambda (%u595) (tac-bind (tm-is 'R) (lambda (%u596) (tac-bind (tm-is '(fe_S0)) (lambda (%u597) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet ,%u592 (ir_pairIsSet ,%u593 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u594 (ir_pairIsSet ,%u595 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u596 (ir_pairIsSet ,%u597 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v598) (xs-pf %v598))))))
 		(theorem F tmAdd_wk0 ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"tm_look (tmAdd_Lw V R) R fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u599)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u600) (tac-bind (tm-is 'R) (lambda (%u601) (tac-bind (tm-is '(fe_S0)) (lambda (%u602) (tac-bind (tm-is 'R) (lambda (%u603) (tac-bind (tm-is '(fe_S0)) (lambda (%u604) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmAdd_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet ,%u599 (ir_pairIsSet ,%u600 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u601 (ir_pairIsSet ,%u602 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u603 (ir_pairIsSet ,%u604 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v605) (xs-pf %v605)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u599)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u600) (tac-bind (tm-is 'R) (lambda (%u601) (tac-bind (tm-is '(fe_S0)) (lambda (%u602) (tac-bind (tm-is 'R) (lambda (%u603) (tac-bind (tm-is '(fe_S0)) (lambda (%u604) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmAdd_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet ,%u599 (ir_pairIsSet ,%u600 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmAdd_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u601 (ir_pairIsSet ,%u602 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u603 (ir_pairIsSet ,%u604 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v605) (xs-pf %v605))))))
 		(def F local tmAdd_psi ((L D J V R class)) wff
 			#"((bk_at L J = ir_block V fe_S0 (fe_tAdd R)) /\ tm_look L R fe_S0) /\ r34_decls D")
 		# Template `(fe_tAdd R)`: block `J` of `L` is supported, given its address targets and the declarations
@@ -2950,14 +3008,12 @@
 			#"bk_at L J = ir_block V fe_S0 (fe_tAdd R) -> tm_look L R fe_S0 -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u606)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tAdd R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u607) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tAdd R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u608) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u609) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u610) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u611) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u612) (tac-return `(exp (exp (mpbird ,%u606 (La1i (tmAdd_B sV sR (cases (mpbid ,%u607 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u608 (La1i (tmAdd_wa sV sR)))) (cases (mpbid ,%u609 (Lsyl anr anl)) (mpbid ,%u610 (La1i (tmAdd_wk0 sV sR)))) (cases (mpbid ,%u611 anr) (mpbid ,%u612 (La1i tm_declsDw)))))))))))))))))))))))
-					(lambda (%v613) (fresh %v613)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u606)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tAdd R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u607) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tAdd R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u608) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u609) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u610) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u611) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u612) (tac-return `(exp (exp (mpbird ,%u606 (La1i (tmAdd_B sV sR (cases (mpbid ,%u607 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u608 (La1i (tmAdd_wa sV sR)))) (cases (mpbid ,%u609 (Lsyl anr anl)) (mpbid ,%u610 (La1i (tmAdd_wk0 sV sR)))) (cases (mpbid ,%u611 anr) (mpbid ,%u612 (La1i tm_declsDw)))))))))))))))))))))))))
 		# Shape `(fe_tSub R)`
 		(def F local tmSub_n9_0 () class
 			#"ir_jmp cz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz))))")
@@ -3564,57 +3620,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSub R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n11))
-						(lambda (%u758)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u758 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 11) (Teqcom tm_num11) (tmSub_e9_0 sV sR ha) (LT 11 12) (xs_tyP (NAT 3) (LT 3 4) (tmSub_k sV sR ha) (tmSub_e9_0 sV sR ha) (Teqtr (ADD 12 3) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmSub_sig sV sR ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v759) (xs-pf %v759)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n11))
+							(lambda (%u758)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u758 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 11) (Teqcom tm_num11) (tmSub_e9_0 sV sR ha) (LT 11 12) (xs_tyP (NAT 3) (LT 3 4) (tmSub_k sV sR ha) (tmSub_e9_0 sV sR ha) (Teqtr (ADD 12 3) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmSub_sig sV sR ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v759) (xs-pf %v759))))))
 		(theorem F tmSub_q9_0_1
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSub R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u760)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u760 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 10) (Teqcom tm_num10) (tmSub_e9_0 sV sR ha) (LT 10 12) (xs_tyP (NAT 2) (LT 2 4) (tmSub_k sV sR ha) (tmSub_e9_0 sV sR ha) (Teqtr (ADD 12 2) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmSub_sig sV sR ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v761) (xs-pf %v761)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u760)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u760 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 10) (Teqcom tm_num10) (tmSub_e9_0 sV sR ha) (LT 10 12) (xs_tyP (NAT 2) (LT 2 4) (tmSub_k sV sR ha) (tmSub_e9_0 sV sR ha) (Teqtr (ADD 12 2) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmSub_sig sV sR ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v761) (xs-pf %v761))))))
 		(theorem F tmSub_q9_0_2
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSub R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u762)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u762 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 9) (Teqcom tm_num9) (tmSub_e9_0 sV sR ha) (LT 9 12) (xs_tyP (NAT 1) (LT 1 4) (tmSub_k sV sR ha) (tmSub_e9_0 sV sR ha) (Teqtr (ADD 12 1) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmSub_sig sV sR ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v763) (xs-pf %v763)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u762)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u762 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 9) (Teqcom tm_num9) (tmSub_e9_0 sV sR ha) (LT 9 12) (xs_tyP (NAT 1) (LT 1 4) (tmSub_k sV sR ha) (tmSub_e9_0 sV sR ha) (Teqtr (ADD 12 1) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmSub_sig sV sR ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v763) (xs-pf %v763))))))
 		(theorem F tmSub_q9_0_3
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSub R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n5 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n5))
-						(lambda (%u764)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u764 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 5) (Teqcom tm_num5) (tmSub_e9_0 sV sR ha) (LT 5 12) (xs_tyS (NAT 2) (LT 2 9) (tmSub_r2_0 sV sR ha) (tmSub_e2_0 sV sR ha) (tmSub_e9_0 sV sR ha) (ADD1 6 5)))))))
-					(lambda (%v765) (xs-pf %v765)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n5))
+							(lambda (%u764)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u764 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n5)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 5) (Teqcom tm_num5) (tmSub_e9_0 sV sR ha) (LT 5 12) (xs_tyS (NAT 2) (LT 2 9) (tmSub_r2_0 sV sR ha) (tmSub_e2_0 sV sR ha) (tmSub_e9_0 sV sR ha) (ADD1 6 5)))))))
+						(lambda (%v765) (xs-pf %v765))))))
 		(theorem F tmSub_o9_0
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSub R)"))
 			#"bk_endOk L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u766)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n5) (cz))))))
-								(lambda (%u767) (tac-return `(xs_endJmp ,%u766 ,%u767 (ISS (fe_S0)) (tmSub_d9_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmSub_e9_0 sV sR ha) (LT 0 12) (xs_tyS (NAT 8) (LT 8 9) (tmSub_r8_0 sV sR ha) (tmSub_e8_0 sV sR ha) (tmSub_e9_0 sV sR ha) (ADD1 11 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n11) (ir_n10) (ir_n9) (ir_n5)))) (xs_nfs (tmSub_e9_0 sV sR ha) tm_slen_fe_S0 (ADD 12 4) (NAT 16) (LT 16 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n5) (cz))))) (fe_S0) (cv t)) (tmSub_q9_0_0 sV sR ha) (tmSub_q9_0_1 sV sR ha) (tmSub_q9_0_2 sV sR ha) (tmSub_q9_0_3 sV sR ha))))))))))
-					(lambda (%v768) (xs-pf %v768)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u766)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n5) (cz))))))
+									(lambda (%u767) (tac-return `(xs_endJmp ,%u766 ,%u767 (ISS (fe_S0)) (tmSub_d9_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmSub_e9_0 sV sR ha) (LT 0 12) (xs_tyS (NAT 8) (LT 8 9) (tmSub_r8_0 sV sR ha) (tmSub_e8_0 sV sR ha) (tmSub_e9_0 sV sR ha) (ADD1 11 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n11) (ir_n10) (ir_n9) (ir_n5)))) (xs_nfs (tmSub_e9_0 sV sR ha) tm_slen_fe_S0 (ADD 12 4) (NAT 16) (LT 16 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n5) (cz))))) (fe_S0) (cv t)) (tmSub_q9_0_0 sV sR ha) (tmSub_q9_0_1 sV sR ha) (tmSub_q9_0_2 sV sR ha) (tmSub_q9_0_3 sV sR ha))))))))))
+						(lambda (%v768) (xs-pf %v768))))))
 		(theorem F tmSub_g0
 			((L D J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSub R)") (hd #"r34_decls D"))
@@ -3665,20 +3726,21 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSub R)"))
 			#"bk_chain L J (Tb1 (Tb0 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 9)
-						(iani (tmSub_iend9_0 sV sR ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmSub_iop0_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSub_iop1_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSub_iop2_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSub_iop3_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSub_iop4_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSub_iop5_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSub_iop6_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSub_ieff7_0 sV sR ha) orr) orl)
-								(ax_mp (ax_mp (tmSub_iop8_0 sV sR ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 9)
+							(iani (tmSub_iend9_0 sV sR ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmSub_iop0_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSub_iop1_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSub_iop2_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSub_iop3_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSub_iop4_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSub_iop5_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSub_iop6_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSub_ieff7_0 sV sR ha) orr) orl)
+									(ax_mp (ax_mp (tmSub_iop8_0 sV sR ha) orl) orl))))))))
 		(theorem F tmSub_nsp
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSub R)"))
@@ -3698,41 +3760,45 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSub R)") (k0 #"tm_look L R fe_S0") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) (tmSub_s0_0 sR) ha tm_sl_fe_S0 tm_sok_fe_S0
-						(tmSub_ch sV sR ha) (tmSub_o9_0 sV sR ha) (tmSub_G sV sR ha k0 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) (tmSub_s0_0 sR) ha tm_sl_fe_S0 tm_sok_fe_S0
+							(tmSub_ch sV sR ha) (tmSub_o9_0 sV sR ha) (tmSub_G sV sR ha k0 hd))))))
 		(def F local tmSub_Lw ((V R class)) class
 			#"(ir_pair (ir_block V fe_S0 (fe_tSub R)) (ir_pair (ir_block R fe_S0 cz) cz))")
 		(theorem F tmSub_wl ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_list (tmSub_Lw V R) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u769)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u770) (tac-bind (tm-is 'R) (lambda (%u771) (tac-bind (tm-is '(fe_S0)) (lambda (%u772) (tac-bind (tm-is 'R) (lambda (%u773) (tac-bind (tm-is '(fe_S0)) (lambda (%u774) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet ,%u769 (ir_pairIsSet ,%u770 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u771 (ir_pairIsSet ,%u772 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u773 (ir_pairIsSet ,%u774 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v775) (xs-pf %v775)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u769)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u770) (tac-bind (tm-is 'R) (lambda (%u771) (tac-bind (tm-is '(fe_S0)) (lambda (%u772) (tac-bind (tm-is 'R) (lambda (%u773) (tac-bind (tm-is '(fe_S0)) (lambda (%u774) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet ,%u769 (ir_pairIsSet ,%u770 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u771 (ir_pairIsSet ,%u772 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u773 (ir_pairIsSet ,%u774 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v775) (xs-pf %v775))))))
 		(theorem F tmSub_wnb ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_nb (tmSub_Lw V R) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmSub_wl sV sR)))
 		(theorem F tmSub_wa ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_at (tmSub_Lw V R) mz = ir_block V fe_S0 (fe_tSub R)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u776)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u777) (tac-bind (tm-is 'R) (lambda (%u778) (tac-bind (tm-is '(fe_S0)) (lambda (%u779) (tac-bind (tm-is 'R) (lambda (%u780) (tac-bind (tm-is '(fe_S0)) (lambda (%u781) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet ,%u776 (ir_pairIsSet ,%u777 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u778 (ir_pairIsSet ,%u779 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u780 (ir_pairIsSet ,%u781 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v782) (xs-pf %v782)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u776)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u777) (tac-bind (tm-is 'R) (lambda (%u778) (tac-bind (tm-is '(fe_S0)) (lambda (%u779) (tac-bind (tm-is 'R) (lambda (%u780) (tac-bind (tm-is '(fe_S0)) (lambda (%u781) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet ,%u776 (ir_pairIsSet ,%u777 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u778 (ir_pairIsSet ,%u779 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u780 (ir_pairIsSet ,%u781 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v782) (xs-pf %v782))))))
 		(theorem F tmSub_wk0 ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"tm_look (tmSub_Lw V R) R fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u783)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u784) (tac-bind (tm-is 'R) (lambda (%u785) (tac-bind (tm-is '(fe_S0)) (lambda (%u786) (tac-bind (tm-is 'R) (lambda (%u787) (tac-bind (tm-is '(fe_S0)) (lambda (%u788) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmSub_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet ,%u783 (ir_pairIsSet ,%u784 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u785 (ir_pairIsSet ,%u786 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u787 (ir_pairIsSet ,%u788 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v789) (xs-pf %v789)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u783)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u784) (tac-bind (tm-is 'R) (lambda (%u785) (tac-bind (tm-is '(fe_S0)) (lambda (%u786) (tac-bind (tm-is 'R) (lambda (%u787) (tac-bind (tm-is '(fe_S0)) (lambda (%u788) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmSub_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet ,%u783 (ir_pairIsSet ,%u784 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSub_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u785 (ir_pairIsSet ,%u786 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u787 (ir_pairIsSet ,%u788 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v789) (xs-pf %v789))))))
 		(def F local tmSub_psi ((L D J V R class)) wff
 			#"((bk_at L J = ir_block V fe_S0 (fe_tSub R)) /\ tm_look L R fe_S0) /\ r34_decls D")
 		# Template `(fe_tSub R)`: block `J` of `L` is supported, given its address targets and the declarations
@@ -3740,14 +3806,12 @@
 			#"bk_at L J = ir_block V fe_S0 (fe_tSub R) -> tm_look L R fe_S0 -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u790)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tSub R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u791) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tSub R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u792) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u793) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u794) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u795) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u796) (tac-return `(exp (exp (mpbird ,%u790 (La1i (tmSub_B sV sR (cases (mpbid ,%u791 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u792 (La1i (tmSub_wa sV sR)))) (cases (mpbid ,%u793 (Lsyl anr anl)) (mpbid ,%u794 (La1i (tmSub_wk0 sV sR)))) (cases (mpbid ,%u795 anr) (mpbid ,%u796 (La1i tm_declsDw)))))))))))))))))))))))
-					(lambda (%v797) (fresh %v797)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u790)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tSub R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u791) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tSub R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u792) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u793) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u794) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u795) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u796) (tac-return `(exp (exp (mpbird ,%u790 (La1i (tmSub_B sV sR (cases (mpbid ,%u791 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u792 (La1i (tmSub_wa sV sR)))) (cases (mpbid ,%u793 (Lsyl anr anl)) (mpbid ,%u794 (La1i (tmSub_wk0 sV sR)))) (cases (mpbid ,%u795 anr) (mpbid ,%u796 (La1i tm_declsDw)))))))))))))))))))))))))
 		# Shape `(fe_tEq u100000000 R)`
 		(def F local tmEq_n7_4 () class
 			#"ir_jmp cz (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n6 cz))))")
@@ -4661,57 +4725,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 mz))) (Tb0 (Tb0 (Tb1 mz))) (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n6 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n12))
-						(lambda (%u1007)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1007 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 12) (Teqcom tm_num12) (tmEq_e7_4 sV sR ha) (LT 12 13) (xs_tyP (NAT 3) (LT 3 4) (tmEq_k sV sR ha) (tmEq_e7_4 sV sR ha) (Teqtr (ADD 13 3) (Teqcom (ADD 12 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v1008) (xs-pf %v1008)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n12))
+							(lambda (%u1007)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1007 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 12) (Teqcom tm_num12) (tmEq_e7_4 sV sR ha) (LT 12 13) (xs_tyP (NAT 3) (LT 3 4) (tmEq_k sV sR ha) (tmEq_e7_4 sV sR ha) (Teqtr (ADD 13 3) (Teqcom (ADD 12 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v1008) (xs-pf %v1008))))))
 		(theorem F tmEq_q7_4_1
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 mz))) (Tb0 (Tb0 (Tb1 mz))) (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n6 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n11))
-						(lambda (%u1009)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1009 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 11) (Teqcom tm_num11) (tmEq_e7_4 sV sR ha) (LT 11 13) (xs_tyP (NAT 2) (LT 2 4) (tmEq_k sV sR ha) (tmEq_e7_4 sV sR ha) (Teqtr (ADD 13 2) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v1010) (xs-pf %v1010)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n11))
+							(lambda (%u1009)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1009 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 11) (Teqcom tm_num11) (tmEq_e7_4 sV sR ha) (LT 11 13) (xs_tyP (NAT 2) (LT 2 4) (tmEq_k sV sR ha) (tmEq_e7_4 sV sR ha) (Teqtr (ADD 13 2) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v1010) (xs-pf %v1010))))))
 		(theorem F tmEq_q7_4_2
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 mz))) (Tb0 (Tb0 (Tb1 mz))) (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n6 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u1011)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1011 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEq_e7_4 sV sR ha) (LT 10 13) (xs_tyP (NAT 1) (LT 1 4) (tmEq_k sV sR ha) (tmEq_e7_4 sV sR ha) (Teqtr (ADD 13 1) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v1012) (xs-pf %v1012)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u1011)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1011 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEq_e7_4 sV sR ha) (LT 10 13) (xs_tyP (NAT 1) (LT 1 4) (tmEq_k sV sR ha) (tmEq_e7_4 sV sR ha) (Teqtr (ADD 13 1) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v1012) (xs-pf %v1012))))))
 		(theorem F tmEq_q7_4_3
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 mz))) (Tb0 (Tb0 (Tb1 mz))) (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n6 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n6))
-						(lambda (%u1013)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1013 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 6) (Teqcom tm_num6) (tmEq_e7_4 sV sR ha) (LT 6 13) (xs_tyS (NAT 2) (LT 2 7) (tmEq_r2_0 sV sR ha) (tmEq_e2_0 sV sR ha) (tmEq_e7_4 sV sR ha) (ADD1 6 6)))))))
-					(lambda (%v1014) (xs-pf %v1014)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n6))
+							(lambda (%u1013)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1013 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 6) (Teqcom tm_num6) (tmEq_e7_4 sV sR ha) (LT 6 13) (xs_tyS (NAT 2) (LT 2 7) (tmEq_r2_0 sV sR ha) (tmEq_e2_0 sV sR ha) (tmEq_e7_4 sV sR ha) (ADD1 6 6)))))))
+						(lambda (%v1014) (xs-pf %v1014))))))
 		(theorem F tmEq_o7_4
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"bk_endOk L J (Tb1 (Tb1 (Tb1 mz))) (Tb0 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u1015)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n6) (cz))))))
-								(lambda (%u1016) (tac-return `(xs_endJmp ,%u1015 ,%u1016 (ISS (fe_S0)) (tmEq_d7_4 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEq_e7_4 sV sR ha) (LT 0 13) (xs_tyT (NAT 3) (LT 3 4) (tmEq_r7_3 sV sR ha) (tmEq_e7_3 sV sR ha) (tmEq_e7_4 sV sR ha) (ADD1 12 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n12) (ir_n11) (ir_n10) (ir_n6)))) (xs_nfs (tmEq_e7_4 sV sR ha) tm_slen_fe_S0 (ADD 13 4) (NAT 17) (LT 17 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb1 (Tb1 (mz)))) (Tb0 (Tb0 (Tb1 (mz)))) (ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n6) (cz))))) (fe_S0) (cv t)) (tmEq_q7_4_0 sV sR ha) (tmEq_q7_4_1 sV sR ha) (tmEq_q7_4_2 sV sR ha) (tmEq_q7_4_3 sV sR ha))))))))))
-					(lambda (%v1017) (xs-pf %v1017)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u1015)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n6) (cz))))))
+									(lambda (%u1016) (tac-return `(xs_endJmp ,%u1015 ,%u1016 (ISS (fe_S0)) (tmEq_d7_4 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEq_e7_4 sV sR ha) (LT 0 13) (xs_tyT (NAT 3) (LT 3 4) (tmEq_r7_3 sV sR ha) (tmEq_e7_3 sV sR ha) (tmEq_e7_4 sV sR ha) (ADD1 12 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n12) (ir_n11) (ir_n10) (ir_n6)))) (xs_nfs (tmEq_e7_4 sV sR ha) tm_slen_fe_S0 (ADD 13 4) (NAT 17) (LT 17 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb1 (Tb1 (mz)))) (Tb0 (Tb0 (Tb1 (mz)))) (ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n6) (cz))))) (fe_S0) (cv t)) (tmEq_q7_4_0 sV sR ha) (tmEq_q7_4_1 sV sR ha) (tmEq_q7_4_2 sV sR ha) (tmEq_q7_4_3 sV sR ha))))))))))
+						(lambda (%v1017) (xs-pf %v1017))))))
 		(theorem F tmEq_o8_0
 			((L D J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
@@ -4748,57 +4817,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n6 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n12))
-						(lambda (%u1026)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1026 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 12) (Teqcom tm_num12) (tmEq_e11_0 sV sR ha) (LT 12 13) (xs_tyP (NAT 3) (LT 3 4) (tmEq_k sV sR ha) (tmEq_e11_0 sV sR ha) (Teqtr (ADD 13 3) (Teqcom (ADD 12 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v1027) (xs-pf %v1027)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n12))
+							(lambda (%u1026)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1026 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 12) (Teqcom tm_num12) (tmEq_e11_0 sV sR ha) (LT 12 13) (xs_tyP (NAT 3) (LT 3 4) (tmEq_k sV sR ha) (tmEq_e11_0 sV sR ha) (Teqtr (ADD 13 3) (Teqcom (ADD 12 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v1027) (xs-pf %v1027))))))
 		(theorem F tmEq_q11_0_1
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n6 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n11))
-						(lambda (%u1028)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1028 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 11) (Teqcom tm_num11) (tmEq_e11_0 sV sR ha) (LT 11 13) (xs_tyP (NAT 2) (LT 2 4) (tmEq_k sV sR ha) (tmEq_e11_0 sV sR ha) (Teqtr (ADD 13 2) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v1029) (xs-pf %v1029)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n11))
+							(lambda (%u1028)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1028 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 11) (Teqcom tm_num11) (tmEq_e11_0 sV sR ha) (LT 11 13) (xs_tyP (NAT 2) (LT 2 4) (tmEq_k sV sR ha) (tmEq_e11_0 sV sR ha) (Teqtr (ADD 13 2) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v1029) (xs-pf %v1029))))))
 		(theorem F tmEq_q11_0_2
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n6 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u1030)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1030 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEq_e11_0 sV sR ha) (LT 10 13) (xs_tyP (NAT 1) (LT 1 4) (tmEq_k sV sR ha) (tmEq_e11_0 sV sR ha) (Teqtr (ADD 13 1) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v1031) (xs-pf %v1031)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u1030)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1030 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEq_e11_0 sV sR ha) (LT 10 13) (xs_tyP (NAT 1) (LT 1 4) (tmEq_k sV sR ha) (tmEq_e11_0 sV sR ha) (Teqtr (ADD 13 1) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEq_sig sV sR ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v1031) (xs-pf %v1031))))))
 		(theorem F tmEq_q11_0_3
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n6 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n6))
-						(lambda (%u1032)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1032 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 6) (Teqcom tm_num6) (tmEq_e11_0 sV sR ha) (LT 6 13) (xs_tyS (NAT 2) (LT 2 11) (tmEq_r2_0 sV sR ha) (tmEq_e2_0 sV sR ha) (tmEq_e11_0 sV sR ha) (ADD1 6 6)))))))
-					(lambda (%v1033) (xs-pf %v1033)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n6))
+							(lambda (%u1032)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1032 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n12) (ir_n11) (ir_n10) (ir_n6)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 6) (Teqcom tm_num6) (tmEq_e11_0 sV sR ha) (LT 6 13) (xs_tyS (NAT 2) (LT 2 11) (tmEq_r2_0 sV sR ha) (tmEq_e2_0 sV sR ha) (tmEq_e11_0 sV sR ha) (ADD1 6 6)))))))
+						(lambda (%v1033) (xs-pf %v1033))))))
 		(theorem F tmEq_o11_0
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"bk_endOk L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u1034)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n6) (cz))))))
-								(lambda (%u1035) (tac-return `(xs_endJmp ,%u1034 ,%u1035 (ISS (fe_S0)) (tmEq_d11_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEq_e11_0 sV sR ha) (LT 0 13) (xs_tyS (NAT 10) (LT 10 11) (tmEq_r10_0 sV sR ha) (tmEq_e10_0 sV sR ha) (tmEq_e11_0 sV sR ha) (ADD1 12 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n12) (ir_n11) (ir_n10) (ir_n6)))) (xs_nfs (tmEq_e11_0 sV sR ha) tm_slen_fe_S0 (ADD 13 4) (NAT 17) (LT 17 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n6) (cz))))) (fe_S0) (cv t)) (tmEq_q11_0_0 sV sR ha) (tmEq_q11_0_1 sV sR ha) (tmEq_q11_0_2 sV sR ha) (tmEq_q11_0_3 sV sR ha))))))))))
-					(lambda (%v1036) (xs-pf %v1036)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u1034)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n6) (cz))))))
+									(lambda (%u1035) (tac-return `(xs_endJmp ,%u1034 ,%u1035 (ISS (fe_S0)) (tmEq_d11_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEq_e11_0 sV sR ha) (LT 0 13) (xs_tyS (NAT 10) (LT 10 11) (tmEq_r10_0 sV sR ha) (tmEq_e10_0 sV sR ha) (tmEq_e11_0 sV sR ha) (ADD1 12 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n12) (ir_n11) (ir_n10) (ir_n6)))) (xs_nfs (tmEq_e11_0 sV sR ha) tm_slen_fe_S0 (ADD 13 4) (NAT 17) (LT 17 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n6) (cz))))) (fe_S0) (cv t)) (tmEq_q11_0_0 sV sR ha) (tmEq_q11_0_1 sV sR ha) (tmEq_q11_0_2 sV sR ha) (tmEq_q11_0_3 sV sR ha))))))))))
+						(lambda (%v1036) (xs-pf %v1036))))))
 		(theorem F tmEq_g0
 			((L D J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)") (hd #"r34_decls D"))
@@ -4839,26 +4913,28 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"bk_glen L J (Tb1 (Tb1 (Tb1 mz))) (Tb1 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(xs-pf
-					'(xs_glenI (tmEq_ibr7_0 sV sR ha) (NAT 5) (LT 1 5) (NAT 4) (SUC 4) (tmEq_iend7_4 sV sR ha)
-						(CALL t
-							(wi (paLT (mz) (cv t))
-								(or (or (wceq (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_isOp (bk_node L J (Tb1 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb1 (Tb1 (Tb1 (mz)))) (cv t)))))
-							(La1i (ax_mp (ax_mp (tmEq_iop7_1 sV sR ha) orr) orl))
-							(La1i (ax_mp (tmEq_ieff7_2 sV sR ha) orr))
-							(La1i (ax_mp (ax_mp (tmEq_iop7_3 sV sR ha) orr) orl))
-							(La1i (ax_mp (ax_mp (SUC 4) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_glenI (tmEq_ibr7_0 sV sR ha) (NAT 5) (LT 1 5) (NAT 4) (SUC 4) (tmEq_iend7_4 sV sR ha)
+							(CALL t
+								(wi (paLT (mz) (cv t))
+									(or (or (wceq (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_isOp (bk_node L J (Tb1 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb1 (Tb1 (Tb1 (mz)))) (cv t)))))
+								(La1i (ax_mp (ax_mp (tmEq_iop7_1 sV sR ha) orr) orl))
+								(La1i (ax_mp (tmEq_ieff7_2 sV sR ha) orr))
+								(La1i (ax_mp (ax_mp (tmEq_iop7_3 sV sR ha) orr) orl))
+								(La1i (ax_mp (ax_mp (SUC 4) orl) orl))))))))
 		(theorem F tmEq_g7
 			((L D J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)") (k0 #"tm_look L R fe_S0"))
 			#"bk_grpOk L D J (Tb1 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u1037)
-							(tac-return
-								`(xs_grpBr ,%u1037 (tmEq_s7_1 sR) (tmEq_s8_0 sR) (NAT 5) (tmEq_d7_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEq_e7_0 sV sR ha) (LT 0 11) (xs_tyS (NAT 6) (LT 6 7) (tmEq_r6_0 sV sR ha) (tmEq_e6_0 sV sR ha) (tmEq_e7_0 sV sR ha) (ADD1 10 0))) (xs_nfs1 (tmEq_e7_0 sV sR ha) (NAT 11) (LT 11 64)) (tmEq_glen7 sV sR ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_endOk L J (Tb1 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_midOk L D J (Tb1 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 5)) (tmEq_o7_1 sV sR ha)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 2)) (LT 3 5)) (tmEq_o7_2 sV sR ha)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 3)) (LT 4 5)) (tmEq_o7_3 sV sR ha k0)) orr)) (La1i (ax_mp (iani (SUC 4) (tmEq_o7_4 sV sR ha)) orl)))))))
-					(lambda (%v1038) (xs-pf %v1038)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u1037)
+								(tac-return
+									`(xs_grpBr ,%u1037 (tmEq_s7_1 sR) (tmEq_s8_0 sR) (NAT 5) (tmEq_d7_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEq_e7_0 sV sR ha) (LT 0 11) (xs_tyS (NAT 6) (LT 6 7) (tmEq_r6_0 sV sR ha) (tmEq_e6_0 sV sR ha) (tmEq_e7_0 sV sR ha) (ADD1 10 0))) (xs_nfs1 (tmEq_e7_0 sV sR ha) (NAT 11) (LT 11 64)) (tmEq_glen7 sV sR ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_endOk L J (Tb1 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_midOk L D J (Tb1 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 5)) (tmEq_o7_1 sV sR ha)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 2)) (LT 3 5)) (tmEq_o7_2 sV sR ha)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 3)) (LT 4 5)) (tmEq_o7_3 sV sR ha k0)) orr)) (La1i (ax_mp (iani (SUC 4) (tmEq_o7_4 sV sR ha)) orl)))))))
+						(lambda (%v1038) (xs-pf %v1038))))))
 		(theorem F tmEq_g8
 			((L D J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
@@ -4879,22 +4955,23 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
 			#"bk_chain L J (Tb1 (Tb1 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 11)
-						(iani (tmEq_iend11_0 sV sR ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmEq_iop0_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEq_iop1_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEq_iop2_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEq_iop3_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEq_iop4_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEq_iop5_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEq_iop6_0 sV sR ha) orl) orl)
-								(ax_mp (tmEq_ibr7_0 sV sR ha) orr)
-								(ax_mp (ax_mp (tmEq_iop8_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEq_ieff9_0 sV sR ha) orr) orl)
-								(ax_mp (ax_mp (tmEq_iop10_0 sV sR ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 11)
+							(iani (tmEq_iend11_0 sV sR ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmEq_iop0_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEq_iop1_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEq_iop2_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEq_iop3_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEq_iop4_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEq_iop5_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEq_iop6_0 sV sR ha) orl) orl)
+									(ax_mp (tmEq_ibr7_0 sV sR ha) orr)
+									(ax_mp (ax_mp (tmEq_iop8_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEq_ieff9_0 sV sR ha) orr) orl)
+									(ax_mp (ax_mp (tmEq_iop10_0 sV sR ha) orl) orl))))))))
 		(theorem F tmEq_nsp
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)"))
@@ -4917,41 +4994,45 @@
 				(hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) (tmEq_s0_0 sR) ha tm_sl_fe_S0 tm_sok_fe_S0 (tmEq_ch sV sR ha)
-						(tmEq_o11_0 sV sR ha) (tmEq_G sV sR ha k0 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) (tmEq_s0_0 sR) ha tm_sl_fe_S0 tm_sok_fe_S0 (tmEq_ch sV sR ha)
+							(tmEq_o11_0 sV sR ha) (tmEq_G sV sR ha k0 hd))))))
 		(def F local tmEq_Lw ((V R class)) class
 			#"(ir_pair (ir_block V fe_S0 (fe_tEq u100000000 R)) (ir_pair (ir_block R fe_S0 cz) cz))")
 		(theorem F tmEq_wl ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_list (tmEq_Lw V R) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1039)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1040) (tac-bind (tm-is 'R) (lambda (%u1041) (tac-bind (tm-is '(fe_S0)) (lambda (%u1042) (tac-bind (tm-is 'R) (lambda (%u1043) (tac-bind (tm-is '(fe_S0)) (lambda (%u1044) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet ,%u1039 (ir_pairIsSet ,%u1040 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1041 (ir_pairIsSet ,%u1042 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1043 (ir_pairIsSet ,%u1044 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v1045) (xs-pf %v1045)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1039)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1040) (tac-bind (tm-is 'R) (lambda (%u1041) (tac-bind (tm-is '(fe_S0)) (lambda (%u1042) (tac-bind (tm-is 'R) (lambda (%u1043) (tac-bind (tm-is '(fe_S0)) (lambda (%u1044) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet ,%u1039 (ir_pairIsSet ,%u1040 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1041 (ir_pairIsSet ,%u1042 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1043 (ir_pairIsSet ,%u1044 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v1045) (xs-pf %v1045))))))
 		(theorem F tmEq_wnb ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_nb (tmEq_Lw V R) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmEq_wl sV sR)))
 		(theorem F tmEq_wa ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_at (tmEq_Lw V R) mz = ir_block V fe_S0 (fe_tEq u100000000 R)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1046)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1047) (tac-bind (tm-is 'R) (lambda (%u1048) (tac-bind (tm-is '(fe_S0)) (lambda (%u1049) (tac-bind (tm-is 'R) (lambda (%u1050) (tac-bind (tm-is '(fe_S0)) (lambda (%u1051) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet ,%u1046 (ir_pairIsSet ,%u1047 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1048 (ir_pairIsSet ,%u1049 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1050 (ir_pairIsSet ,%u1051 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v1052) (xs-pf %v1052)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1046)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1047) (tac-bind (tm-is 'R) (lambda (%u1048) (tac-bind (tm-is '(fe_S0)) (lambda (%u1049) (tac-bind (tm-is 'R) (lambda (%u1050) (tac-bind (tm-is '(fe_S0)) (lambda (%u1051) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet ,%u1046 (ir_pairIsSet ,%u1047 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1048 (ir_pairIsSet ,%u1049 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1050 (ir_pairIsSet ,%u1051 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v1052) (xs-pf %v1052))))))
 		(theorem F tmEq_wk0 ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"tm_look (tmEq_Lw V R) R fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1053)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1054) (tac-bind (tm-is 'R) (lambda (%u1055) (tac-bind (tm-is '(fe_S0)) (lambda (%u1056) (tac-bind (tm-is 'R) (lambda (%u1057) (tac-bind (tm-is '(fe_S0)) (lambda (%u1058) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmEq_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet ,%u1053 (ir_pairIsSet ,%u1054 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1055 (ir_pairIsSet ,%u1056 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1057 (ir_pairIsSet ,%u1058 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v1059) (xs-pf %v1059)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1053)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1054) (tac-bind (tm-is 'R) (lambda (%u1055) (tac-bind (tm-is '(fe_S0)) (lambda (%u1056) (tac-bind (tm-is 'R) (lambda (%u1057) (tac-bind (tm-is '(fe_S0)) (lambda (%u1058) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmEq_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet ,%u1053 (ir_pairIsSet ,%u1054 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEq_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1055 (ir_pairIsSet ,%u1056 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1057 (ir_pairIsSet ,%u1058 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v1059) (xs-pf %v1059))))))
 		(def F local tmEq_psi ((L D J V R class)) wff
 			#"((bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R)) /\ tm_look L R fe_S0) /\ r34_decls D")
 		# Template `(fe_tEq u100000000 R)`: block `J` of `L` is supported, given its address targets and the declarations
@@ -4959,14 +5040,12 @@
 			#"bk_at L J = ir_block V fe_S0 (fe_tEq u100000000 R) -> tm_look L R fe_S0 -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u1060)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEq (u100000000) R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u1061) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEq (u100000000) R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1062) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1063) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1064) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1065) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1066) (tac-return `(exp (exp (mpbird ,%u1060 (La1i (tmEq_B sV sR (cases (mpbid ,%u1061 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u1062 (La1i (tmEq_wa sV sR)))) (cases (mpbid ,%u1063 (Lsyl anr anl)) (mpbid ,%u1064 (La1i (tmEq_wk0 sV sR)))) (cases (mpbid ,%u1065 anr) (mpbid ,%u1066 (La1i tm_declsDw)))))))))))))))))))))))
-					(lambda (%v1067) (fresh %v1067)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u1060)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEq (u100000000) R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u1061) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEq (u100000000) R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1062) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1063) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1064) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1065) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1066) (tac-return `(exp (exp (mpbird ,%u1060 (La1i (tmEq_B sV sR (cases (mpbid ,%u1061 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u1062 (La1i (tmEq_wa sV sR)))) (cases (mpbid ,%u1063 (Lsyl anr anl)) (mpbid ,%u1064 (La1i (tmEq_wk0 sV sR)))) (cases (mpbid ,%u1065 anr) (mpbid ,%u1066 (La1i tm_declsDw)))))))))))))))))))))))))
 		# Shape `(fe_tEqz u100000000 R)`
 		(def F local tmEqz_n6_4 () class
 			#"ir_jmp cz (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 cz))))")
@@ -5769,57 +5848,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb0 (Tb1 mz))) (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n11))
-						(lambda (%u1246)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1246 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n8)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 11) (Teqcom tm_num11) (tmEqz_e6_4 sV sR ha) (LT 11 12) (xs_tyP (NAT 3) (LT 3 4) (tmEqz_k sV sR ha) (tmEqz_e6_4 sV sR ha) (Teqtr (ADD 12 3) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v1247) (xs-pf %v1247)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n11))
+							(lambda (%u1246)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1246 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n8)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 11) (Teqcom tm_num11) (tmEqz_e6_4 sV sR ha) (LT 11 12) (xs_tyP (NAT 3) (LT 3 4) (tmEqz_k sV sR ha) (tmEqz_e6_4 sV sR ha) (Teqtr (ADD 12 3) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v1247) (xs-pf %v1247))))))
 		(theorem F tmEqz_q6_4_1
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb0 (Tb1 mz))) (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u1248)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1248 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n8)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEqz_e6_4 sV sR ha) (LT 10 12) (xs_tyP (NAT 2) (LT 2 4) (tmEqz_k sV sR ha) (tmEqz_e6_4 sV sR ha) (Teqtr (ADD 12 2) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v1249) (xs-pf %v1249)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u1248)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1248 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n8)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEqz_e6_4 sV sR ha) (LT 10 12) (xs_tyP (NAT 2) (LT 2 4) (tmEqz_k sV sR ha) (tmEqz_e6_4 sV sR ha) (Teqtr (ADD 12 2) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v1249) (xs-pf %v1249))))))
 		(theorem F tmEqz_q6_4_2
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb0 (Tb1 mz))) (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u1250)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1250 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n8)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 9) (Teqcom tm_num9) (tmEqz_e6_4 sV sR ha) (LT 9 12) (xs_tyP (NAT 1) (LT 1 4) (tmEqz_k sV sR ha) (tmEqz_e6_4 sV sR ha) (Teqtr (ADD 12 1) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v1251) (xs-pf %v1251)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u1250)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1250 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n8)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 9) (Teqcom tm_num9) (tmEqz_e6_4 sV sR ha) (LT 9 12) (xs_tyP (NAT 1) (LT 1 4) (tmEqz_k sV sR ha) (tmEqz_e6_4 sV sR ha) (Teqtr (ADD 12 1) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v1251) (xs-pf %v1251))))))
 		(theorem F tmEqz_q6_4_3
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb0 (Tb1 mz))) (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u1252)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1252 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n8)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 8) (Teqcom tm_num8) (tmEqz_e6_4 sV sR ha) (LT 8 12) (xs_tyP (NAT 0) (LT 0 4) (tmEqz_k sV sR ha) (tmEqz_e6_4 sV sR ha) (Teqtr (ADD 12 0) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_0)))))))
-					(lambda (%v1253) (xs-pf %v1253)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u1252)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1252 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n11) (ir_n10) (ir_n9) (ir_n8)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 8) (Teqcom tm_num8) (tmEqz_e6_4 sV sR ha) (LT 8 12) (xs_tyP (NAT 0) (LT 0 4) (tmEqz_k sV sR ha) (tmEqz_e6_4 sV sR ha) (Teqtr (ADD 12 0) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_0)))))))
+						(lambda (%v1253) (xs-pf %v1253))))))
 		(theorem F tmEqz_o6_4
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"bk_endOk L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u1254)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (cz))))))
-								(lambda (%u1255) (tac-return `(xs_endJmp ,%u1254 ,%u1255 (ISS (fe_S0)) (tmEqz_d6_4 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEqz_e6_4 sV sR ha) (LT 0 12) (xs_tyT (NAT 3) (LT 3 4) (tmEqz_r6_3 sV sR ha) (tmEqz_e6_3 sV sR ha) (tmEqz_e6_4 sV sR ha) (ADD1 11 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n11) (ir_n10) (ir_n9) (ir_n8)))) (xs_nfs (tmEqz_e6_4 sV sR ha) tm_slen_fe_S0 (ADD 12 4) (NAT 16) (LT 16 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (mz)))) (Tb0 (Tb0 (Tb1 (mz)))) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (cz))))) (fe_S0) (cv t)) (tmEqz_q6_4_0 sV sR ha) (tmEqz_q6_4_1 sV sR ha) (tmEqz_q6_4_2 sV sR ha) (tmEqz_q6_4_3 sV sR ha))))))))))
-					(lambda (%v1256) (xs-pf %v1256)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u1254)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (cz))))))
+									(lambda (%u1255) (tac-return `(xs_endJmp ,%u1254 ,%u1255 (ISS (fe_S0)) (tmEqz_d6_4 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEqz_e6_4 sV sR ha) (LT 0 12) (xs_tyT (NAT 3) (LT 3 4) (tmEqz_r6_3 sV sR ha) (tmEqz_e6_3 sV sR ha) (tmEqz_e6_4 sV sR ha) (ADD1 11 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n11) (ir_n10) (ir_n9) (ir_n8)))) (xs_nfs (tmEqz_e6_4 sV sR ha) tm_slen_fe_S0 (ADD 12 4) (NAT 16) (LT 16 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (mz)))) (Tb0 (Tb0 (Tb1 (mz)))) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (cz))))) (fe_S0) (cv t)) (tmEqz_q6_4_0 sV sR ha) (tmEqz_q6_4_1 sV sR ha) (tmEqz_q6_4_2 sV sR ha) (tmEqz_q6_4_3 sV sR ha))))))))))
+						(lambda (%v1256) (xs-pf %v1256))))))
 		(theorem F tmEqz_o7_0
 			((L D J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
@@ -5847,57 +5931,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u1265)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1265 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEqz_e9_0 sV sR ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmEqz_k sV sR ha) (tmEqz_e9_0 sV sR ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v1266) (xs-pf %v1266)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u1265)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1265 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmEqz_e9_0 sV sR ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmEqz_k sV sR ha) (tmEqz_e9_0 sV sR ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v1266) (xs-pf %v1266))))))
 		(theorem F tmEqz_q9_0_1
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u1267)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1267 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmEqz_e9_0 sV sR ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmEqz_k sV sR ha) (tmEqz_e9_0 sV sR ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v1268) (xs-pf %v1268)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u1267)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1267 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmEqz_e9_0 sV sR ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmEqz_k sV sR ha) (tmEqz_e9_0 sV sR ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v1268) (xs-pf %v1268))))))
 		(theorem F tmEqz_q9_0_2
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u1269)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1269 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmEqz_e9_0 sV sR ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmEqz_k sV sR ha) (tmEqz_e9_0 sV sR ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v1270) (xs-pf %v1270)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u1269)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1269 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmEqz_e9_0 sV sR ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmEqz_k sV sR ha) (tmEqz_e9_0 sV sR ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v1270) (xs-pf %v1270))))))
 		(theorem F tmEqz_q9_0_3
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n7))
-						(lambda (%u1271)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1271 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 7) (Teqcom tm_num7) (tmEqz_e9_0 sV sR ha) (LT 7 11) (xs_tyP (NAT 0) (LT 0 4) (tmEqz_k sV sR ha) (tmEqz_e9_0 sV sR ha) (Teqtr (ADD 11 0) (Teqcom (ADD 7 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_0)))))))
-					(lambda (%v1272) (xs-pf %v1272)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n7))
+							(lambda (%u1271)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1271 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 7) (Teqcom tm_num7) (tmEqz_e9_0 sV sR ha) (LT 7 11) (xs_tyP (NAT 0) (LT 0 4) (tmEqz_k sV sR ha) (tmEqz_e9_0 sV sR ha) (Teqtr (ADD 11 0) (Teqcom (ADD 7 4))) (mpbir (xi_k_bk_nth_0 (tmEqz_sig sV sR ha)) tm_sn_fe_S0_0)))))))
+						(lambda (%v1272) (xs-pf %v1272))))))
 		(theorem F tmEqz_o9_0
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"bk_endOk L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u1273)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))))
-								(lambda (%u1274) (tac-return `(xs_endJmp ,%u1273 ,%u1274 (ISS (fe_S0)) (tmEqz_d9_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEqz_e9_0 sV sR ha) (LT 0 11) (xs_tyS (NAT 8) (LT 8 9) (tmEqz_r8_0 sV sR ha) (tmEqz_e8_0 sV sR ha) (tmEqz_e9_0 sV sR ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n7)))) (xs_nfs (tmEqz_e9_0 sV sR ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))) (fe_S0) (cv t)) (tmEqz_q9_0_0 sV sR ha) (tmEqz_q9_0_1 sV sR ha) (tmEqz_q9_0_2 sV sR ha) (tmEqz_q9_0_3 sV sR ha))))))))))
-					(lambda (%v1275) (xs-pf %v1275)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u1273)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))))
+									(lambda (%u1274) (tac-return `(xs_endJmp ,%u1273 ,%u1274 (ISS (fe_S0)) (tmEqz_d9_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEqz_e9_0 sV sR ha) (LT 0 11) (xs_tyS (NAT 8) (LT 8 9) (tmEqz_r8_0 sV sR ha) (tmEqz_e8_0 sV sR ha) (tmEqz_e9_0 sV sR ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n7)))) (xs_nfs (tmEqz_e9_0 sV sR ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))) (fe_S0) (cv t)) (tmEqz_q9_0_0 sV sR ha) (tmEqz_q9_0_1 sV sR ha) (tmEqz_q9_0_2 sV sR ha) (tmEqz_q9_0_3 sV sR ha))))))))))
+						(lambda (%v1275) (xs-pf %v1275))))))
 		(theorem F tmEqz_g0
 			((L D J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)") (hd #"r34_decls D"))
@@ -5933,27 +6022,29 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"bk_glen L J (Tb0 (Tb1 (Tb1 mz))) (Tb1 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(xs-pf
-					'(xs_glenI (tmEqz_ibr6_0 sV sR ha) (NAT 5) (LT 1 5) (NAT 4) (SUC 4)
-						(tmEqz_iend6_4 sV sR ha)
-						(CALL t
-							(wi (paLT (mz) (cv t))
-								(or (or (wceq (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_isOp (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))))
-							(La1i (ax_mp (ax_mp (tmEqz_iop6_1 sV sR ha) orr) orl))
-							(La1i (ax_mp (tmEqz_ieff6_2 sV sR ha) orr))
-							(La1i (ax_mp (ax_mp (tmEqz_iop6_3 sV sR ha) orr) orl))
-							(La1i (ax_mp (ax_mp (SUC 4) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_glenI (tmEqz_ibr6_0 sV sR ha) (NAT 5) (LT 1 5) (NAT 4) (SUC 4)
+							(tmEqz_iend6_4 sV sR ha)
+							(CALL t
+								(wi (paLT (mz) (cv t))
+									(or (or (wceq (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_isOp (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))))
+								(La1i (ax_mp (ax_mp (tmEqz_iop6_1 sV sR ha) orr) orl))
+								(La1i (ax_mp (tmEqz_ieff6_2 sV sR ha) orr))
+								(La1i (ax_mp (ax_mp (tmEqz_iop6_3 sV sR ha) orr) orl))
+								(La1i (ax_mp (ax_mp (SUC 4) orl) orl))))))))
 		(theorem F tmEqz_g6
 			((L D J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)") (k0 #"tm_look L R fe_S0"))
 			#"bk_grpOk L D J (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u1276)
-							(tac-return
-								`(xs_grpBr ,%u1276 (tmEqz_s6_1 sR) (tmEqz_s7_0 sR) (NAT 5) (tmEqz_d6_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEqz_e6_0 sV sR ha) (LT 0 10) (xs_tyS (NAT 5) (LT 5 6) (tmEqz_r5_0 sV sR ha) (tmEqz_e5_0 sV sR ha) (tmEqz_e6_0 sV sR ha) (ADD1 9 0))) (xs_nfs1 (tmEqz_e6_0 sV sR ha) (NAT 10) (LT 10 64)) (tmEqz_glen6 sV sR ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_endOk L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_midOk L D J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 5)) (tmEqz_o6_1 sV sR ha)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 2)) (LT 3 5)) (tmEqz_o6_2 sV sR ha)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 3)) (LT 4 5)) (tmEqz_o6_3 sV sR ha k0)) orr)) (La1i (ax_mp (iani (SUC 4) (tmEqz_o6_4 sV sR ha)) orl)))))))
-					(lambda (%v1277) (xs-pf %v1277)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u1276)
+								(tac-return
+									`(xs_grpBr ,%u1276 (tmEqz_s6_1 sR) (tmEqz_s7_0 sR) (NAT 5) (tmEqz_d6_0 sV sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmEqz_e6_0 sV sR ha) (LT 0 10) (xs_tyS (NAT 5) (LT 5 6) (tmEqz_r5_0 sV sR ha) (tmEqz_e5_0 sV sR ha) (tmEqz_e6_0 sV sR ha) (ADD1 9 0))) (xs_nfs1 (tmEqz_e6_0 sV sR ha) (NAT 10) (LT 10 64)) (tmEqz_glen6 sV sR ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_endOk L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb0 (Tb1 (mz))))) (bk_midOk L D J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 5)) (tmEqz_o6_1 sV sR ha)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 2)) (LT 3 5)) (tmEqz_o6_2 sV sR ha)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 3)) (LT 4 5)) (tmEqz_o6_3 sV sR ha k0)) orr)) (La1i (ax_mp (iani (SUC 4) (tmEqz_o6_4 sV sR ha)) orl)))))))
+						(lambda (%v1277) (xs-pf %v1277))))))
 		(theorem F tmEqz_g7
 			((L D J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
@@ -5969,20 +6060,21 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
 			#"bk_chain L J (Tb1 (Tb0 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 9)
-						(iani (tmEqz_iend9_0 sV sR ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmEqz_iop0_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEqz_iop1_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEqz_iop2_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEqz_iop3_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEqz_iop4_0 sV sR ha) orl) orl)
-								(ax_mp (ax_mp (tmEqz_iop5_0 sV sR ha) orl) orl)
-								(ax_mp (tmEqz_ibr6_0 sV sR ha) orr)
-								(ax_mp (ax_mp (tmEqz_ieff7_0 sV sR ha) orr) orl)
-								(ax_mp (ax_mp (tmEqz_iop8_0 sV sR ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 9)
+							(iani (tmEqz_iend9_0 sV sR ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmEqz_iop0_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEqz_iop1_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEqz_iop2_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEqz_iop3_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEqz_iop4_0 sV sR ha) orl) orl)
+									(ax_mp (ax_mp (tmEqz_iop5_0 sV sR ha) orl) orl)
+									(ax_mp (tmEqz_ibr6_0 sV sR ha) orr)
+									(ax_mp (ax_mp (tmEqz_ieff7_0 sV sR ha) orr) orl)
+									(ax_mp (ax_mp (tmEqz_iop8_0 sV sR ha) orl) orl))))))))
 		(theorem F tmEqz_nsp
 			((L J V R class) (sV #"ir_isSet V") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)"))
@@ -6004,41 +6096,45 @@
 				(hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) (tmEqz_s0_0 sR) ha tm_sl_fe_S0 tm_sok_fe_S0
-						(tmEqz_ch sV sR ha) (tmEqz_o9_0 sV sR ha) (tmEqz_G sV sR ha k0 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) (tmEqz_s0_0 sR) ha tm_sl_fe_S0 tm_sok_fe_S0
+							(tmEqz_ch sV sR ha) (tmEqz_o9_0 sV sR ha) (tmEqz_G sV sR ha k0 hd))))))
 		(def F local tmEqz_Lw ((V R class)) class
 			#"(ir_pair (ir_block V fe_S0 (fe_tEqz u100000000 R)) (ir_pair (ir_block R fe_S0 cz) cz))")
 		(theorem F tmEqz_wl ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_list (tmEqz_Lw V R) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1278)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1279) (tac-bind (tm-is 'R) (lambda (%u1280) (tac-bind (tm-is '(fe_S0)) (lambda (%u1281) (tac-bind (tm-is 'R) (lambda (%u1282) (tac-bind (tm-is '(fe_S0)) (lambda (%u1283) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet ,%u1278 (ir_pairIsSet ,%u1279 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1280 (ir_pairIsSet ,%u1281 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1282 (ir_pairIsSet ,%u1283 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v1284) (xs-pf %v1284)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1278)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1279) (tac-bind (tm-is 'R) (lambda (%u1280) (tac-bind (tm-is '(fe_S0)) (lambda (%u1281) (tac-bind (tm-is 'R) (lambda (%u1282) (tac-bind (tm-is '(fe_S0)) (lambda (%u1283) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet ,%u1278 (ir_pairIsSet ,%u1279 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1280 (ir_pairIsSet ,%u1281 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1282 (ir_pairIsSet ,%u1283 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v1284) (xs-pf %v1284))))))
 		(theorem F tmEqz_wnb ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_nb (tmEqz_Lw V R) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmEqz_wl sV sR)))
 		(theorem F tmEqz_wa ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_at (tmEqz_Lw V R) mz = ir_block V fe_S0 (fe_tEqz u100000000 R)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1285)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1286) (tac-bind (tm-is 'R) (lambda (%u1287) (tac-bind (tm-is '(fe_S0)) (lambda (%u1288) (tac-bind (tm-is 'R) (lambda (%u1289) (tac-bind (tm-is '(fe_S0)) (lambda (%u1290) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet ,%u1285 (ir_pairIsSet ,%u1286 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1287 (ir_pairIsSet ,%u1288 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1289 (ir_pairIsSet ,%u1290 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v1291) (xs-pf %v1291)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1285)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1286) (tac-bind (tm-is 'R) (lambda (%u1287) (tac-bind (tm-is '(fe_S0)) (lambda (%u1288) (tac-bind (tm-is 'R) (lambda (%u1289) (tac-bind (tm-is '(fe_S0)) (lambda (%u1290) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet ,%u1285 (ir_pairIsSet ,%u1286 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1287 (ir_pairIsSet ,%u1288 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1289 (ir_pairIsSet ,%u1290 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v1291) (xs-pf %v1291))))))
 		(theorem F tmEqz_wk0 ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"tm_look (tmEqz_Lw V R) R fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1292)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1293) (tac-bind (tm-is 'R) (lambda (%u1294) (tac-bind (tm-is '(fe_S0)) (lambda (%u1295) (tac-bind (tm-is 'R) (lambda (%u1296) (tac-bind (tm-is '(fe_S0)) (lambda (%u1297) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmEqz_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet ,%u1292 (ir_pairIsSet ,%u1293 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1294 (ir_pairIsSet ,%u1295 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1296 (ir_pairIsSet ,%u1297 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v1298) (xs-pf %v1298)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1292)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1293) (tac-bind (tm-is 'R) (lambda (%u1294) (tac-bind (tm-is '(fe_S0)) (lambda (%u1295) (tac-bind (tm-is 'R) (lambda (%u1296) (tac-bind (tm-is '(fe_S0)) (lambda (%u1297) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmEqz_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet ,%u1292 (ir_pairIsSet ,%u1293 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmEqz_s0_0 sR))) (ir_pairIsSet (ir_pairIsSet ,%u1294 (ir_pairIsSet ,%u1295 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1296 (ir_pairIsSet ,%u1297 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v1298) (xs-pf %v1298))))))
 		(def F local tmEqz_psi ((L D J V R class)) wff
 			#"((bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R)) /\ tm_look L R fe_S0) /\ r34_decls D")
 		# Template `(fe_tEqz u100000000 R)`: block `J` of `L` is supported, given its address targets and the declarations
@@ -6046,14 +6142,12 @@
 			#"bk_at L J = ir_block V fe_S0 (fe_tEqz u100000000 R) -> tm_look L R fe_S0 -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u1299)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEqz (u100000000) R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u1300) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEqz (u100000000) R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1301) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1302) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1303) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1304) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1305) (tac-return `(exp (exp (mpbird ,%u1299 (La1i (tmEqz_B sV sR (cases (mpbid ,%u1300 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u1301 (La1i (tmEqz_wa sV sR)))) (cases (mpbid ,%u1302 (Lsyl anr anl)) (mpbid ,%u1303 (La1i (tmEqz_wk0 sV sR)))) (cases (mpbid ,%u1304 anr) (mpbid ,%u1305 (La1i tm_declsDw)))))))))))))))))))))))
-					(lambda (%v1306) (fresh %v1306)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u1299)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEqz (u100000000) R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u1300) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tEqz (u100000000) R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1301) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1302) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1303) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1304) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1305) (tac-return `(exp (exp (mpbird ,%u1299 (La1i (tmEqz_B sV sR (cases (mpbid ,%u1300 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u1301 (La1i (tmEqz_wa sV sR)))) (cases (mpbid ,%u1302 (Lsyl anr anl)) (mpbid ,%u1303 (La1i (tmEqz_wk0 sV sR)))) (cases (mpbid ,%u1304 anr) (mpbid ,%u1305 (La1i tm_declsDw)))))))))))))))))))))))))
 		# Shape `(fe_tGet I R)`
 		(def F local tmGet_n8_0 () class
 			#"ir_jmp cz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n1 cz))))")
@@ -6598,57 +6692,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tGet I R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n1 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u1432)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1432 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n1)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmGet_e8_0 sV sI sR ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmGet_k sV sI sR ha) (tmGet_e8_0 sV sI sR ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmGet_sig sV sI sR ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v1433) (xs-pf %v1433)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u1432)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1432 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n1)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmGet_e8_0 sV sI sR ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmGet_k sV sI sR ha) (tmGet_e8_0 sV sI sR ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmGet_sig sV sI sR ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v1433) (xs-pf %v1433))))))
 		(theorem F tmGet_q8_0_1
 			((L J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tGet I R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n1 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u1434)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1434 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n1)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmGet_e8_0 sV sI sR ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmGet_k sV sI sR ha) (tmGet_e8_0 sV sI sR ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmGet_sig sV sI sR ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v1435) (xs-pf %v1435)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u1434)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1434 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n1)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmGet_e8_0 sV sI sR ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmGet_k sV sI sR ha) (tmGet_e8_0 sV sI sR ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmGet_sig sV sI sR ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v1435) (xs-pf %v1435))))))
 		(theorem F tmGet_q8_0_2
 			((L J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tGet I R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n1 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u1436)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1436 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n1)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmGet_e8_0 sV sI sR ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmGet_k sV sI sR ha) (tmGet_e8_0 sV sI sR ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmGet_sig sV sI sR ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v1437) (xs-pf %v1437)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u1436)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1436 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n1)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmGet_e8_0 sV sI sR ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmGet_k sV sI sR ha) (tmGet_e8_0 sV sI sR ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmGet_sig sV sI sR ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v1437) (xs-pf %v1437))))))
 		(theorem F tmGet_q8_0_3
 			((L J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tGet I R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n1 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n1))
-						(lambda (%u1438)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1438 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n1)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 1) (Teqcom tm_num1) (tmGet_e8_0 sV sI sR ha) (LT 1 11) (xs_tyS (NAT 6) (LT 6 8) (tmGet_r6_0 sV sI sR ha) (tmGet_e6_0 sV sI sR ha) (tmGet_e8_0 sV sI sR ha) (ADD1 9 1)))))))
-					(lambda (%v1439) (xs-pf %v1439)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n1))
+							(lambda (%u1438)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1438 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n1)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 1) (Teqcom tm_num1) (tmGet_e8_0 sV sI sR ha) (LT 1 11) (xs_tyS (NAT 6) (LT 6 8) (tmGet_r6_0 sV sI sR ha) (tmGet_e6_0 sV sI sR ha) (tmGet_e8_0 sV sI sR ha) (ADD1 9 1)))))))
+						(lambda (%v1439) (xs-pf %v1439))))))
 		(theorem F tmGet_o8_0
 			((L J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tGet I R)"))
 			#"bk_endOk L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u1440)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n1) (cz))))))
-								(lambda (%u1441) (tac-return `(xs_endJmp ,%u1440 ,%u1441 (ISS (fe_S0)) (tmGet_d8_0 sV sI sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmGet_e8_0 sV sI sR ha) (LT 0 11) (xs_tyS (NAT 7) (LT 7 8) (tmGet_r7_0 sV sI sR ha) (tmGet_e7_0 sV sI sR ha) (tmGet_e8_0 sV sI sR ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n1)))) (xs_nfs (tmGet_e8_0 sV sI sR ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n1) (cz))))) (fe_S0) (cv t)) (tmGet_q8_0_0 sV sI sR ha) (tmGet_q8_0_1 sV sI sR ha) (tmGet_q8_0_2 sV sI sR ha) (tmGet_q8_0_3 sV sI sR ha))))))))))
-					(lambda (%v1442) (xs-pf %v1442)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u1440)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n1) (cz))))))
+									(lambda (%u1441) (tac-return `(xs_endJmp ,%u1440 ,%u1441 (ISS (fe_S0)) (tmGet_d8_0 sV sI sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmGet_e8_0 sV sI sR ha) (LT 0 11) (xs_tyS (NAT 7) (LT 7 8) (tmGet_r7_0 sV sI sR ha) (tmGet_e7_0 sV sI sR ha) (tmGet_e8_0 sV sI sR ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n1)))) (xs_nfs (tmGet_e8_0 sV sI sR ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n1) (cz))))) (fe_S0) (cv t)) (tmGet_q8_0_0 sV sI sR ha) (tmGet_q8_0_1 sV sI sR ha) (tmGet_q8_0_2 sV sI sR ha) (tmGet_q8_0_3 sV sI sR ha))))))))))
+						(lambda (%v1442) (xs-pf %v1442))))))
 		(theorem F tmGet_g0
 			((L D J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tGet I R)") (hd #"r34_decls D"))
@@ -6694,19 +6793,20 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tGet I R)"))
 			#"bk_chain L J (Tb0 (Tb0 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 8)
-						(iani (tmGet_iend8_0 sV sI sR ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmGet_iop0_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmGet_iop1_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmGet_iop2_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmGet_iop3_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmGet_ieff4_0 sV sI sR ha) orr) orl)
-								(ax_mp (ax_mp (tmGet_iop5_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmGet_iop6_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmGet_iop7_0 sV sI sR ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 8)
+							(iani (tmGet_iend8_0 sV sI sR ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmGet_iop0_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmGet_iop1_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmGet_iop2_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmGet_iop3_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmGet_ieff4_0 sV sI sR ha) orr) orl)
+									(ax_mp (ax_mp (tmGet_iop5_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmGet_iop6_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmGet_iop7_0 sV sI sR ha) orl) orl))))))))
 		(theorem F tmGet_nsp
 			((L J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tGet I R)"))
@@ -6728,41 +6828,45 @@
 				(hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) (tmGet_s0_0 sI sR) ha tm_sl_fe_S0 tm_sok_fe_S0
-						(tmGet_ch sV sI sR ha) (tmGet_o8_0 sV sI sR ha) (tmGet_G sV sI sR ha tI k0 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) (tmGet_s0_0 sI sR) ha tm_sl_fe_S0 tm_sok_fe_S0
+							(tmGet_ch sV sI sR ha) (tmGet_o8_0 sV sI sR ha) (tmGet_G sV sI sR ha tI k0 hd))))))
 		(def F local tmGet_Lw ((V R class)) class
 			#"(ir_pair (ir_block V fe_S0 (fe_tGet mz R)) (ir_pair (ir_block R fe_S0 cz) cz))")
 		(theorem F tmGet_wl ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_list (tmGet_Lw V R) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1443)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1444) (tac-bind (tm-is 'R) (lambda (%u1445) (tac-bind (tm-is '(fe_S0)) (lambda (%u1446) (tac-bind (tm-is 'R) (lambda (%u1447) (tac-bind (tm-is '(fe_S0)) (lambda (%u1448) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1443 (ir_pairIsSet ,%u1444 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1445 (ir_pairIsSet ,%u1446 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1447 (ir_pairIsSet ,%u1448 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v1449) (xs-pf %v1449)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1443)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1444) (tac-bind (tm-is 'R) (lambda (%u1445) (tac-bind (tm-is '(fe_S0)) (lambda (%u1446) (tac-bind (tm-is 'R) (lambda (%u1447) (tac-bind (tm-is '(fe_S0)) (lambda (%u1448) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1443 (ir_pairIsSet ,%u1444 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1445 (ir_pairIsSet ,%u1446 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1447 (ir_pairIsSet ,%u1448 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v1449) (xs-pf %v1449))))))
 		(theorem F tmGet_wnb ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_nb (tmGet_Lw V R) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmGet_wl sV sR)))
 		(theorem F tmGet_wa ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_at (tmGet_Lw V R) mz = ir_block V fe_S0 (fe_tGet mz R)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1450)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1451) (tac-bind (tm-is 'R) (lambda (%u1452) (tac-bind (tm-is '(fe_S0)) (lambda (%u1453) (tac-bind (tm-is 'R) (lambda (%u1454) (tac-bind (tm-is '(fe_S0)) (lambda (%u1455) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1450 (ir_pairIsSet ,%u1451 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1452 (ir_pairIsSet ,%u1453 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1454 (ir_pairIsSet ,%u1455 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v1456) (xs-pf %v1456)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1450)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1451) (tac-bind (tm-is 'R) (lambda (%u1452) (tac-bind (tm-is '(fe_S0)) (lambda (%u1453) (tac-bind (tm-is 'R) (lambda (%u1454) (tac-bind (tm-is '(fe_S0)) (lambda (%u1455) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1450 (ir_pairIsSet ,%u1451 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1452 (ir_pairIsSet ,%u1453 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1454 (ir_pairIsSet ,%u1455 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v1456) (xs-pf %v1456))))))
 		(theorem F tmGet_wk0 ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"tm_look (tmGet_Lw V R) R fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1457)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1458) (tac-bind (tm-is 'R) (lambda (%u1459) (tac-bind (tm-is '(fe_S0)) (lambda (%u1460) (tac-bind (tm-is 'R) (lambda (%u1461) (tac-bind (tm-is '(fe_S0)) (lambda (%u1462) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmGet_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1457 (ir_pairIsSet ,%u1458 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1459 (ir_pairIsSet ,%u1460 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1461 (ir_pairIsSet ,%u1462 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v1463) (xs-pf %v1463)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1457)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1458) (tac-bind (tm-is 'R) (lambda (%u1459) (tac-bind (tm-is '(fe_S0)) (lambda (%u1460) (tac-bind (tm-is 'R) (lambda (%u1461) (tac-bind (tm-is '(fe_S0)) (lambda (%u1462) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmGet_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1457 (ir_pairIsSet ,%u1458 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmGet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1459 (ir_pairIsSet ,%u1460 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1461 (ir_pairIsSet ,%u1462 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v1463) (xs-pf %v1463))))))
 		(def F local tmGet_psi ((L D J V I R class)) wff
 			#"(((bk_at L J = ir_block V fe_S0 (fe_tGet I R)) /\ tm_lit I) /\ tm_look L R fe_S0) /\ r34_decls D")
 		# Template `(fe_tGet I R)`: block `J` of `L` is supported, given its literals, its address targets and the declarations
@@ -6771,14 +6875,12 @@
 			#"bk_at L J = ir_block V fe_S0 (fe_tGet I R) -> tm_lit I -> tm_look L R fe_S0 -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u1464)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tGet I R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u1465) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tGet I R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1466) (tac-bind (xic-w xic-tab '(tm_lit I) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1467) (tac-bind (xic-w xic-tab '(tm_lit I) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1468) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1469) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1470) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1471) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1472) (tac-return `(exp (exp (exp (mpbird ,%u1464 (La1i (tmGet_B sV (fev_ifS sI fev_mzS) sR (cases (mpbid ,%u1465 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u1466 (La1i (tmGet_wa sV sR)))) (cases (mpbid ,%u1467 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u1468 (La1i tm_lit0))) (cases (mpbid ,%u1469 (Lsyl anr anl)) (mpbid ,%u1470 (La1i (tmGet_wk0 sV sR)))) (cases (mpbid ,%u1471 anr) (mpbid ,%u1472 (La1i tm_declsDw))))))))))))))))))))))))))))
-					(lambda (%v1473) (fresh %v1473)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u1464)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tGet I R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u1465) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tGet I R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1466) (tac-bind (xic-w xic-tab '(tm_lit I) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1467) (tac-bind (xic-w xic-tab '(tm_lit I) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1468) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1469) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1470) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1471) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1472) (tac-return `(exp (exp (exp (mpbird ,%u1464 (La1i (tmGet_B sV (fev_ifS sI fev_mzS) sR (cases (mpbid ,%u1465 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u1466 (La1i (tmGet_wa sV sR)))) (cases (mpbid ,%u1467 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u1468 (La1i tm_lit0))) (cases (mpbid ,%u1469 (Lsyl anr anl)) (mpbid ,%u1470 (La1i (tmGet_wk0 sV sR)))) (cases (mpbid ,%u1471 anr) (mpbid ,%u1472 (La1i tm_declsDw))))))))))))))))))))))))))))))
 		# Shape `(fe_tSet I R)`
 		(def F local tmSet_n8_0 () class
 			#"ir_jmp cz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz))))")
@@ -7323,57 +7425,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSet I R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u1599)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1599 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmSet_e8_0 sV sI sR ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmSet_k sV sI sR ha) (tmSet_e8_0 sV sI sR ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmSet_sig sV sI sR ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v1600) (xs-pf %v1600)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u1599)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1599 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmSet_e8_0 sV sI sR ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmSet_k sV sI sR ha) (tmSet_e8_0 sV sI sR ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmSet_sig sV sI sR ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v1600) (xs-pf %v1600))))))
 		(theorem F tmSet_q8_0_1
 			((L J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSet I R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u1601)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1601 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmSet_e8_0 sV sI sR ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmSet_k sV sI sR ha) (tmSet_e8_0 sV sI sR ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmSet_sig sV sI sR ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v1602) (xs-pf %v1602)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u1601)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1601 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmSet_e8_0 sV sI sR ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmSet_k sV sI sR ha) (tmSet_e8_0 sV sI sR ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmSet_sig sV sI sR ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v1602) (xs-pf %v1602))))))
 		(theorem F tmSet_q8_0_2
 			((L J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSet I R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u1603)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1603 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmSet_e8_0 sV sI sR ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmSet_k sV sI sR ha) (tmSet_e8_0 sV sI sR ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmSet_sig sV sI sR ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v1604) (xs-pf %v1604)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u1603)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1603 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmSet_e8_0 sV sI sR ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmSet_k sV sI sR ha) (tmSet_e8_0 sV sI sR ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmSet_sig sV sI sR ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v1604) (xs-pf %v1604))))))
 		(theorem F tmSet_q8_0_3
 			((L J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSet I R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n4))
-						(lambda (%u1605)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1605 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 4) (Teqcom tm_num4) (tmSet_e8_0 sV sI sR ha) (LT 4 11) (xs_tyS (NAT 2) (LT 2 8) (tmSet_r2_0 sV sI sR ha) (tmSet_e2_0 sV sI sR ha) (tmSet_e8_0 sV sI sR ha) (ADD1 6 4)))))))
-					(lambda (%v1606) (xs-pf %v1606)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n4))
+							(lambda (%u1605)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1605 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 4) (Teqcom tm_num4) (tmSet_e8_0 sV sI sR ha) (LT 4 11) (xs_tyS (NAT 2) (LT 2 8) (tmSet_r2_0 sV sI sR ha) (tmSet_e2_0 sV sI sR ha) (tmSet_e8_0 sV sI sR ha) (ADD1 6 4)))))))
+						(lambda (%v1606) (xs-pf %v1606))))))
 		(theorem F tmSet_o8_0
 			((L J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSet I R)"))
 			#"bk_endOk L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u1607)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))))
-								(lambda (%u1608) (tac-return `(xs_endJmp ,%u1607 ,%u1608 (ISS (fe_S0)) (tmSet_d8_0 sV sI sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmSet_e8_0 sV sI sR ha) (LT 0 11) (xs_tyS (NAT 7) (LT 7 8) (tmSet_r7_0 sV sI sR ha) (tmSet_e7_0 sV sI sR ha) (tmSet_e8_0 sV sI sR ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n4)))) (xs_nfs (tmSet_e8_0 sV sI sR ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))) (fe_S0) (cv t)) (tmSet_q8_0_0 sV sI sR ha) (tmSet_q8_0_1 sV sI sR ha) (tmSet_q8_0_2 sV sI sR ha) (tmSet_q8_0_3 sV sI sR ha))))))))))
-					(lambda (%v1609) (xs-pf %v1609)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u1607)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))))
+									(lambda (%u1608) (tac-return `(xs_endJmp ,%u1607 ,%u1608 (ISS (fe_S0)) (tmSet_d8_0 sV sI sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmSet_e8_0 sV sI sR ha) (LT 0 11) (xs_tyS (NAT 7) (LT 7 8) (tmSet_r7_0 sV sI sR ha) (tmSet_e7_0 sV sI sR ha) (tmSet_e8_0 sV sI sR ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n4)))) (xs_nfs (tmSet_e8_0 sV sI sR ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))) (fe_S0) (cv t)) (tmSet_q8_0_0 sV sI sR ha) (tmSet_q8_0_1 sV sI sR ha) (tmSet_q8_0_2 sV sI sR ha) (tmSet_q8_0_3 sV sI sR ha))))))))))
+						(lambda (%v1609) (xs-pf %v1609))))))
 		(theorem F tmSet_g0
 			((L D J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSet I R)") (hd #"r34_decls D"))
@@ -7419,19 +7526,20 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSet I R)"))
 			#"bk_chain L J (Tb0 (Tb0 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 8)
-						(iani (tmSet_iend8_0 sV sI sR ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmSet_iop0_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSet_iop1_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSet_iop2_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSet_iop3_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSet_iop4_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSet_iop5_0 sV sI sR ha) orl) orl)
-								(ax_mp (ax_mp (tmSet_ieff6_0 sV sI sR ha) orr) orl)
-								(ax_mp (ax_mp (tmSet_iop7_0 sV sI sR ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 8)
+							(iani (tmSet_iend8_0 sV sI sR ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmSet_iop0_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSet_iop1_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSet_iop2_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSet_iop3_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSet_iop4_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSet_iop5_0 sV sI sR ha) orl) orl)
+									(ax_mp (ax_mp (tmSet_ieff6_0 sV sI sR ha) orr) orl)
+									(ax_mp (ax_mp (tmSet_iop7_0 sV sI sR ha) orl) orl))))))))
 		(theorem F tmSet_nsp
 			((L J V I R class) (sV #"ir_isSet V") (sI #"ir_isSet I") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tSet I R)"))
@@ -7453,41 +7561,45 @@
 				(hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) (tmSet_s0_0 sI sR) ha tm_sl_fe_S0 tm_sok_fe_S0
-						(tmSet_ch sV sI sR ha) (tmSet_o8_0 sV sI sR ha) (tmSet_G sV sI sR ha tI k0 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) (tmSet_s0_0 sI sR) ha tm_sl_fe_S0 tm_sok_fe_S0
+							(tmSet_ch sV sI sR ha) (tmSet_o8_0 sV sI sR ha) (tmSet_G sV sI sR ha tI k0 hd))))))
 		(def F local tmSet_Lw ((V R class)) class
 			#"(ir_pair (ir_block V fe_S0 (fe_tSet mz R)) (ir_pair (ir_block R fe_S0 cz) cz))")
 		(theorem F tmSet_wl ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_list (tmSet_Lw V R) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1610)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1611) (tac-bind (tm-is 'R) (lambda (%u1612) (tac-bind (tm-is '(fe_S0)) (lambda (%u1613) (tac-bind (tm-is 'R) (lambda (%u1614) (tac-bind (tm-is '(fe_S0)) (lambda (%u1615) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1610 (ir_pairIsSet ,%u1611 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1612 (ir_pairIsSet ,%u1613 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1614 (ir_pairIsSet ,%u1615 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v1616) (xs-pf %v1616)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1610)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1611) (tac-bind (tm-is 'R) (lambda (%u1612) (tac-bind (tm-is '(fe_S0)) (lambda (%u1613) (tac-bind (tm-is 'R) (lambda (%u1614) (tac-bind (tm-is '(fe_S0)) (lambda (%u1615) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1610 (ir_pairIsSet ,%u1611 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1612 (ir_pairIsSet ,%u1613 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1614 (ir_pairIsSet ,%u1615 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v1616) (xs-pf %v1616))))))
 		(theorem F tmSet_wnb ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_nb (tmSet_Lw V R) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmSet_wl sV sR)))
 		(theorem F tmSet_wa ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"bk_at (tmSet_Lw V R) mz = ir_block V fe_S0 (fe_tSet mz R)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1617)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1618) (tac-bind (tm-is 'R) (lambda (%u1619) (tac-bind (tm-is '(fe_S0)) (lambda (%u1620) (tac-bind (tm-is 'R) (lambda (%u1621) (tac-bind (tm-is '(fe_S0)) (lambda (%u1622) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1617 (ir_pairIsSet ,%u1618 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1619 (ir_pairIsSet ,%u1620 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1621 (ir_pairIsSet ,%u1622 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v1623) (xs-pf %v1623)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1617)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1618) (tac-bind (tm-is 'R) (lambda (%u1619) (tac-bind (tm-is '(fe_S0)) (lambda (%u1620) (tac-bind (tm-is 'R) (lambda (%u1621) (tac-bind (tm-is '(fe_S0)) (lambda (%u1622) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1617 (ir_pairIsSet ,%u1618 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1619 (ir_pairIsSet ,%u1620 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1621 (ir_pairIsSet ,%u1622 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v1623) (xs-pf %v1623))))))
 		(theorem F tmSet_wk0 ((V R class) (sV #"ir_isSet V") (sR #"ir_isSet R"))
 			#"tm_look (tmSet_Lw V R) R fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u1624)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1625) (tac-bind (tm-is 'R) (lambda (%u1626) (tac-bind (tm-is '(fe_S0)) (lambda (%u1627) (tac-bind (tm-is 'R) (lambda (%u1628) (tac-bind (tm-is '(fe_S0)) (lambda (%u1629) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmSet_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1624 (ir_pairIsSet ,%u1625 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1626 (ir_pairIsSet ,%u1627 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1628 (ir_pairIsSet ,%u1629 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v1630) (xs-pf %v1630)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u1624)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1625) (tac-bind (tm-is 'R) (lambda (%u1626) (tac-bind (tm-is '(fe_S0)) (lambda (%u1627) (tac-bind (tm-is 'R) (lambda (%u1628) (tac-bind (tm-is '(fe_S0)) (lambda (%u1629) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmSet_wnb sV sR)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet ,%u1624 (ir_pairIsSet ,%u1625 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmSet_s0_0 fev_mzS sR))) (ir_pairIsSet (ir_pairIsSet ,%u1626 (ir_pairIsSet ,%u1627 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1628 (ir_pairIsSet ,%u1629 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v1630) (xs-pf %v1630))))))
 		(def F local tmSet_psi ((L D J V I R class)) wff
 			#"(((bk_at L J = ir_block V fe_S0 (fe_tSet I R)) /\ tm_lit I) /\ tm_look L R fe_S0) /\ r34_decls D")
 		# Template `(fe_tSet I R)`: block `J` of `L` is supported, given its literals, its address targets and the declarations
@@ -7496,14 +7608,12 @@
 			#"bk_at L J = ir_block V fe_S0 (fe_tSet I R) -> tm_lit I -> tm_look L R fe_S0 -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u1631)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tSet I R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u1632) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tSet I R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1633) (tac-bind (xic-w xic-tab '(tm_lit I) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1634) (tac-bind (xic-w xic-tab '(tm_lit I) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1635) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1636) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1637) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1638) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1639) (tac-return `(exp (exp (exp (mpbird ,%u1631 (La1i (tmSet_B sV (fev_ifS sI fev_mzS) sR (cases (mpbid ,%u1632 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u1633 (La1i (tmSet_wa sV sR)))) (cases (mpbid ,%u1634 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u1635 (La1i tm_lit0))) (cases (mpbid ,%u1636 (Lsyl anr anl)) (mpbid ,%u1637 (La1i (tmSet_wk0 sV sR)))) (cases (mpbid ,%u1638 anr) (mpbid ,%u1639 (La1i tm_declsDw))))))))))))))))))))))))))))
-					(lambda (%v1640) (fresh %v1640)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u1631)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tSet I R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u1632) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tSet I R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1633) (tac-bind (xic-w xic-tab '(tm_lit I) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1634) (tac-bind (xic-w xic-tab '(tm_lit I) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1635) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1636) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1637) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (I (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1638) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (I (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1639) (tac-return `(exp (exp (exp (mpbird ,%u1631 (La1i (tmSet_B sV (fev_ifS sI fev_mzS) sR (cases (mpbid ,%u1632 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u1633 (La1i (tmSet_wa sV sR)))) (cases (mpbid ,%u1634 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u1635 (La1i tm_lit0))) (cases (mpbid ,%u1636 (Lsyl anr anl)) (mpbid ,%u1637 (La1i (tmSet_wk0 sV sR)))) (cases (mpbid ,%u1638 anr) (mpbid ,%u1639 (La1i tm_declsDw))))))))))))))))))))))))))))))
 		# Shape `(fe_tBlock Kd N Bd R)`
 		(def F local tmBlock_n16_0 () class
 			#"ir_jmp ir_n4 (ir_pair fe_i14 (ir_pair cz (ir_pair ir_n12 (ir_pair ir_n11 cz))))")
@@ -8651,61 +8761,66 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBlock Kd N Bd R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair fe_i14 (ir_pair cz (ir_pair ir_n12 (ir_pair ir_n11 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_i14))
-						(lambda (%u1895)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1895 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (cz) (ir_n12) (ir_n11)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 14) (Teqcom tm_num14) (tmBlock_e16_0 sV sKd sN sBd sR ha) (LT 14 15) (xs_tyP (NAT 3) (LT 3 4) (tmBlock_k sV sKd sN sBd sR ha) (tmBlock_e16_0 sV sKd sN sBd sR ha) (Teqtr (ADD 15 3) (Teqcom (ADD 14 4))) (mpbir (xi_k_bk_nth_0 (tmBlock_sig sV sKd sN sBd sR ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v1896) (xs-pf %v1896)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(fe_i14))
+							(lambda (%u1895)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u1895 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (cz) (ir_n12) (ir_n11)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 14) (Teqcom tm_num14) (tmBlock_e16_0 sV sKd sN sBd sR ha) (LT 14 15) (xs_tyP (NAT 3) (LT 3 4) (tmBlock_k sV sKd sN sBd sR ha) (tmBlock_e16_0 sV sKd sN sBd sR ha) (Teqtr (ADD 15 3) (Teqcom (ADD 14 4))) (mpbir (xi_k_bk_nth_0 (tmBlock_sig sV sKd sN sBd sR ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v1896) (xs-pf %v1896))))))
 		(theorem F tmBlock_q16_0_1
 			((L J V Kd N Bd R class) (sV #"ir_isSet V") (sKd #"ir_isSet Kd") (sN #"ir_isSet N")
 				(sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBlock Kd N Bd R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair fe_i14 (ir_pair cz (ir_pair ir_n12 (ir_pair ir_n11 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u1897)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1897 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (cz) (ir_n12) (ir_n11)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 0) (Teqcom tm_num0) (tmBlock_e16_0 sV sKd sN sBd sR ha) (LT 0 15) (xs_tyS (NAT 15) (LT 15 16) (tmBlock_r15_0 sV sKd sN sBd sR ha) (tmBlock_e15_0 sV sKd sN sBd sR ha) (tmBlock_e16_0 sV sKd sN sBd sR ha) (ADD1 14 0)))))))
-					(lambda (%v1898) (xs-pf %v1898)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u1897)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u1897 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (cz) (ir_n12) (ir_n11)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 0) (Teqcom tm_num0) (tmBlock_e16_0 sV sKd sN sBd sR ha) (LT 0 15) (xs_tyS (NAT 15) (LT 15 16) (tmBlock_r15_0 sV sKd sN sBd sR ha) (tmBlock_e15_0 sV sKd sN sBd sR ha) (tmBlock_e16_0 sV sKd sN sBd sR ha) (ADD1 14 0)))))))
+						(lambda (%v1898) (xs-pf %v1898))))))
 		(theorem F tmBlock_q16_0_2
 			((L J V Kd N Bd R class) (sV #"ir_isSet V") (sKd #"ir_isSet Kd") (sN #"ir_isSet N")
 				(sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBlock Kd N Bd R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair fe_i14 (ir_pair cz (ir_pair ir_n12 (ir_pair ir_n11 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n12))
-						(lambda (%u1899)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1899 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (cz) (ir_n12) (ir_n11)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 12) (Teqcom tm_num12) (tmBlock_e16_0 sV sKd sN sBd sR ha) (LT 12 15) (xs_tyP (NAT 1) (LT 1 4) (tmBlock_k sV sKd sN sBd sR ha) (tmBlock_e16_0 sV sKd sN sBd sR ha) (Teqtr (ADD 15 1) (Teqcom (ADD 12 4))) (mpbir (xi_k_bk_nth_0 (tmBlock_sig sV sKd sN sBd sR ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v1900) (xs-pf %v1900)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n12))
+							(lambda (%u1899)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u1899 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (cz) (ir_n12) (ir_n11)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 12) (Teqcom tm_num12) (tmBlock_e16_0 sV sKd sN sBd sR ha) (LT 12 15) (xs_tyP (NAT 1) (LT 1 4) (tmBlock_k sV sKd sN sBd sR ha) (tmBlock_e16_0 sV sKd sN sBd sR ha) (Teqtr (ADD 15 1) (Teqcom (ADD 12 4))) (mpbir (xi_k_bk_nth_0 (tmBlock_sig sV sKd sN sBd sR ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v1900) (xs-pf %v1900))))))
 		(theorem F tmBlock_q16_0_3
 			((L J V Kd N Bd R class) (sV #"ir_isSet V") (sKd #"ir_isSet Kd") (sN #"ir_isSet N")
 				(sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBlock Kd N Bd R)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair fe_i14 (ir_pair cz (ir_pair ir_n12 (ir_pair ir_n11 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n11))
-						(lambda (%u1901)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1901 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (cz) (ir_n12) (ir_n11)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 11) (Teqcom tm_num11) (tmBlock_e16_0 sV sKd sN sBd sR ha) (LT 11 15) (xs_tyP (NAT 0) (LT 0 4) (tmBlock_k sV sKd sN sBd sR ha) (tmBlock_e16_0 sV sKd sN sBd sR ha) (Teqtr (ADD 15 0) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmBlock_sig sV sKd sN sBd sR ha)) tm_sn_fe_S0_0)))))))
-					(lambda (%v1902) (xs-pf %v1902)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n11))
+							(lambda (%u1901)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u1901 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (cz) (ir_n12) (ir_n11)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 11) (Teqcom tm_num11) (tmBlock_e16_0 sV sKd sN sBd sR ha) (LT 11 15) (xs_tyP (NAT 0) (LT 0 4) (tmBlock_k sV sKd sN sBd sR ha) (tmBlock_e16_0 sV sKd sN sBd sR ha) (Teqtr (ADD 15 0) (Teqcom (ADD 11 4))) (mpbir (xi_k_bk_nth_0 (tmBlock_sig sV sKd sN sBd sR ha)) tm_sn_fe_S0_0)))))))
+						(lambda (%v1902) (xs-pf %v1902))))))
 		(theorem F tmBlock_o16_0
 			((L J V Kd N Bd R class) (sV #"ir_isSet V") (sKd #"ir_isSet Kd") (sN #"ir_isSet N")
 				(sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBlock Kd N Bd R)"))
 			#"bk_endOk L J (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz))))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n4))
-						(lambda (%u1903)
-							(tac-bind
-								(tm-is '(ir_pair (fe_i14) (ir_pair (cz) (ir_pair (ir_n12) (ir_pair (ir_n11) (cz))))))
-								(lambda (%u1904) (tac-return `(xs_endJmp ,%u1903 ,%u1904 (ISS (fe_S0)) (tmBlock_d16_0 sV sKd sN sBd sR ha) (xs_argI (NAT 4) (Teqcom tm_num4) (tmBlock_e16_0 sV sKd sN sBd sR ha) (LT 4 15) (xs_tyS (NAT 9) (LT 9 16) (tmBlock_r9_0 sV sKd sN sBd sR ha) (tmBlock_e9_0 sV sKd sN sBd sR ha) (tmBlock_e16_0 sV sKd sN sBd sR ha) (ADD1 10 4))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((fe_i14) (cz) (ir_n12) (ir_n11)))) (xs_nfs (tmBlock_e16_0 sV sKd sN sBd sR ha) tm_slen_fe_S0 (ADD 15 4) (NAT 19) (LT 19 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (mz)))))) (mz) (ir_pair (fe_i14) (ir_pair (cz) (ir_pair (ir_n12) (ir_pair (ir_n11) (cz))))) (fe_S0) (cv t)) (tmBlock_q16_0_0 sV sKd sN sBd sR ha) (tmBlock_q16_0_1 sV sKd sN sBd sR ha) (tmBlock_q16_0_2 sV sKd sN sBd sR ha) (tmBlock_q16_0_3 sV sKd sN sBd sR ha))))))))))
-					(lambda (%v1905) (xs-pf %v1905)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n4))
+							(lambda (%u1903)
+								(tac-bind
+									(tm-is '(ir_pair (fe_i14) (ir_pair (cz) (ir_pair (ir_n12) (ir_pair (ir_n11) (cz))))))
+									(lambda (%u1904) (tac-return `(xs_endJmp ,%u1903 ,%u1904 (ISS (fe_S0)) (tmBlock_d16_0 sV sKd sN sBd sR ha) (xs_argI (NAT 4) (Teqcom tm_num4) (tmBlock_e16_0 sV sKd sN sBd sR ha) (LT 4 15) (xs_tyS (NAT 9) (LT 9 16) (tmBlock_r9_0 sV sKd sN sBd sR ha) (tmBlock_e9_0 sV sKd sN sBd sR ha) (tmBlock_e16_0 sV sKd sN sBd sR ha) (ADD1 10 4))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((fe_i14) (cz) (ir_n12) (ir_n11)))) (xs_nfs (tmBlock_e16_0 sV sKd sN sBd sR ha) tm_slen_fe_S0 (ADD 15 4) (NAT 19) (LT 19 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 (mz)))))) (mz) (ir_pair (fe_i14) (ir_pair (cz) (ir_pair (ir_n12) (ir_pair (ir_n11) (cz))))) (fe_S0) (cv t)) (tmBlock_q16_0_0 sV sKd sN sBd sR ha) (tmBlock_q16_0_1 sV sKd sN sBd sR ha) (tmBlock_q16_0_2 sV sKd sN sBd sR ha) (tmBlock_q16_0_3 sV sKd sN sBd sR ha))))))))))
+						(lambda (%v1905) (xs-pf %v1905))))))
 		(theorem F tmBlock_g0
 			((L D J V Kd N Bd R class) (sV #"ir_isSet V") (sKd #"ir_isSet Kd") (sN #"ir_isSet N")
 				(sBd #"ir_isSet Bd") (sR #"ir_isSet R")
@@ -8808,27 +8923,28 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBlock Kd N Bd R)"))
 			#"bk_chain L J (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 mz)))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 16)
-						(iani (tmBlock_iend16_0 sV sKd sN sBd sR ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmBlock_iop0_0 sV sKd sN sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmBlock_iop1_0 sV sKd sN sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmBlock_ieff2_0 sV sKd sN sBd sR ha) orr) orl)
-								(ax_mp (ax_mp (tmBlock_iop3_0 sV sKd sN sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmBlock_iop4_0 sV sKd sN sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmBlock_ieff5_0 sV sKd sN sBd sR ha) orr) orl)
-								(ax_mp (ax_mp (tmBlock_iop6_0 sV sKd sN sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmBlock_ieff7_0 sV sKd sN sBd sR ha) orr) orl)
-								(ax_mp (ax_mp (tmBlock_iop8_0 sV sKd sN sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmBlock_iop9_0 sV sKd sN sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmBlock_ieff10_0 sV sKd sN sBd sR ha) orr) orl)
-								(ax_mp (ax_mp (tmBlock_iop11_0 sV sKd sN sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmBlock_iop12_0 sV sKd sN sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmBlock_ieff13_0 sV sKd sN sBd sR ha) orr) orl)
-								(ax_mp (ax_mp (tmBlock_iop14_0 sV sKd sN sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmBlock_iop15_0 sV sKd sN sBd sR ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 16)
+							(iani (tmBlock_iend16_0 sV sKd sN sBd sR ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmBlock_iop0_0 sV sKd sN sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmBlock_iop1_0 sV sKd sN sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmBlock_ieff2_0 sV sKd sN sBd sR ha) orr) orl)
+									(ax_mp (ax_mp (tmBlock_iop3_0 sV sKd sN sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmBlock_iop4_0 sV sKd sN sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmBlock_ieff5_0 sV sKd sN sBd sR ha) orr) orl)
+									(ax_mp (ax_mp (tmBlock_iop6_0 sV sKd sN sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmBlock_ieff7_0 sV sKd sN sBd sR ha) orr) orl)
+									(ax_mp (ax_mp (tmBlock_iop8_0 sV sKd sN sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmBlock_iop9_0 sV sKd sN sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmBlock_ieff10_0 sV sKd sN sBd sR ha) orr) orl)
+									(ax_mp (ax_mp (tmBlock_iop11_0 sV sKd sN sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmBlock_iop12_0 sV sKd sN sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmBlock_ieff13_0 sV sKd sN sBd sR ha) orr) orl)
+									(ax_mp (ax_mp (tmBlock_iop14_0 sV sKd sN sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmBlock_iop15_0 sV sKd sN sBd sR ha) orl) orl))))))))
 		(theorem F tmBlock_nsp
 			((L J V Kd N Bd R class) (sV #"ir_isSet V") (sKd #"ir_isSet Kd") (sN #"ir_isSet N")
 				(sBd #"ir_isSet Bd") (sR #"ir_isSet R")
@@ -8859,51 +8975,56 @@
 				(k0 #"tm_look L Bd fe_S0") (k1 #"tm_look L R fe_S0") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) (tmBlock_s0_0 sKd sN sBd sR) ha tm_sl_fe_S0 tm_sok_fe_S0
-						(tmBlock_ch sV sKd sN sBd sR ha) (tmBlock_o16_0 sV sKd sN sBd sR ha)
-						(tmBlock_G sV sKd sN sBd sR ha tKd tN k0 k1 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) (tmBlock_s0_0 sKd sN sBd sR) ha tm_sl_fe_S0 tm_sok_fe_S0
+							(tmBlock_ch sV sKd sN sBd sR ha) (tmBlock_o16_0 sV sKd sN sBd sR ha)
+							(tmBlock_G sV sKd sN sBd sR ha tKd tN k0 k1 hd))))))
 		(def F local tmBlock_Lw ((V Bd R class)) class
 			#"(ir_pair (ir_block V fe_S0 (fe_tBlock mz mz Bd R)) (ir_pair (ir_block Bd fe_S0 cz) (ir_pair (ir_block R fe_S0 cz) cz)))")
 		(theorem F tmBlock_wl ((V Bd R class) (sV #"ir_isSet V") (sBd #"ir_isSet Bd") (sR #"ir_isSet R"))
 			#"bk_list (tmBlock_Lw V Bd R) (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'Bd)
-						(lambda (%u1906)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1907) (tac-bind (tm-is 'R) (lambda (%u1908) (tac-bind (tm-is '(fe_S0)) (lambda (%u1909) (tac-bind (tm-is 'Bd) (lambda (%u1910) (tac-bind (tm-is '(fe_S0)) (lambda (%u1911) (tac-bind (tm-is 'R) (lambda (%u1912) (tac-bind (tm-is '(fe_S0)) (lambda (%u1913) (tac-bind (tm-is 'Bd) (lambda (%u1914) (tac-bind (tm-is '(fe_S0)) (lambda (%u1915) (tac-bind (tm-is 'R) (lambda (%u1916) (tac-bind (tm-is '(fe_S0)) (lambda (%u1917) (tac-bind (tm-is 'R) (lambda (%u1918) (tac-bind (tm-is '(fe_S0)) (lambda (%u1919) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u1906 (ir_pairIsSet ,%u1907 ir_czIsSet)) (ir_pairIsSet ,%u1908 (ir_pairIsSet ,%u1909 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u1910 (ir_pairIsSet ,%u1911 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1912 (ir_pairIsSet ,%u1913 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u1914 (ir_pairIsSet ,%u1915 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1916 (ir_pairIsSet ,%u1917 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1918 (ir_pairIsSet ,%u1919 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 3))))))))))))))))))))))))))))))
-					(lambda (%v1920) (xs-pf %v1920)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is 'Bd)
+							(lambda (%u1906)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1907) (tac-bind (tm-is 'R) (lambda (%u1908) (tac-bind (tm-is '(fe_S0)) (lambda (%u1909) (tac-bind (tm-is 'Bd) (lambda (%u1910) (tac-bind (tm-is '(fe_S0)) (lambda (%u1911) (tac-bind (tm-is 'R) (lambda (%u1912) (tac-bind (tm-is '(fe_S0)) (lambda (%u1913) (tac-bind (tm-is 'Bd) (lambda (%u1914) (tac-bind (tm-is '(fe_S0)) (lambda (%u1915) (tac-bind (tm-is 'R) (lambda (%u1916) (tac-bind (tm-is '(fe_S0)) (lambda (%u1917) (tac-bind (tm-is 'R) (lambda (%u1918) (tac-bind (tm-is '(fe_S0)) (lambda (%u1919) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u1906 (ir_pairIsSet ,%u1907 ir_czIsSet)) (ir_pairIsSet ,%u1908 (ir_pairIsSet ,%u1909 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u1910 (ir_pairIsSet ,%u1911 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1912 (ir_pairIsSet ,%u1913 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u1914 (ir_pairIsSet ,%u1915 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1916 (ir_pairIsSet ,%u1917 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1918 (ir_pairIsSet ,%u1919 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 3))))))))))))))))))))))))))))))
+						(lambda (%v1920) (xs-pf %v1920))))))
 		(theorem F tmBlock_wnb ((V Bd R class) (sV #"ir_isSet V") (sBd #"ir_isSet Bd") (sR #"ir_isSet R"))
 			#"bk_nb (tmBlock_Lw V Bd R) = (Tb1 (Tb1 mz))"
 			'(xi_listLen (tmBlock_wl sV sBd sR)))
 		(theorem F tmBlock_wa ((V Bd R class) (sV #"ir_isSet V") (sBd #"ir_isSet Bd") (sR #"ir_isSet R"))
 			#"bk_at (tmBlock_Lw V Bd R) mz = ir_block V fe_S0 (fe_tBlock mz mz Bd R)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'Bd)
-						(lambda (%u1921)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1922) (tac-bind (tm-is 'R) (lambda (%u1923) (tac-bind (tm-is '(fe_S0)) (lambda (%u1924) (tac-bind (tm-is 'Bd) (lambda (%u1925) (tac-bind (tm-is '(fe_S0)) (lambda (%u1926) (tac-bind (tm-is 'R) (lambda (%u1927) (tac-bind (tm-is '(fe_S0)) (lambda (%u1928) (tac-bind (tm-is 'Bd) (lambda (%u1929) (tac-bind (tm-is '(fe_S0)) (lambda (%u1930) (tac-bind (tm-is 'R) (lambda (%u1931) (tac-bind (tm-is '(fe_S0)) (lambda (%u1932) (tac-bind (tm-is 'R) (lambda (%u1933) (tac-bind (tm-is '(fe_S0)) (lambda (%u1934) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u1921 (ir_pairIsSet ,%u1922 ir_czIsSet)) (ir_pairIsSet ,%u1923 (ir_pairIsSet ,%u1924 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u1925 (ir_pairIsSet ,%u1926 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1927 (ir_pairIsSet ,%u1928 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u1929 (ir_pairIsSet ,%u1930 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1931 (ir_pairIsSet ,%u1932 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1933 (ir_pairIsSet ,%u1934 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))))))))))))))))))
-					(lambda (%v1935) (xs-pf %v1935)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is 'Bd)
+							(lambda (%u1921)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1922) (tac-bind (tm-is 'R) (lambda (%u1923) (tac-bind (tm-is '(fe_S0)) (lambda (%u1924) (tac-bind (tm-is 'Bd) (lambda (%u1925) (tac-bind (tm-is '(fe_S0)) (lambda (%u1926) (tac-bind (tm-is 'R) (lambda (%u1927) (tac-bind (tm-is '(fe_S0)) (lambda (%u1928) (tac-bind (tm-is 'Bd) (lambda (%u1929) (tac-bind (tm-is '(fe_S0)) (lambda (%u1930) (tac-bind (tm-is 'R) (lambda (%u1931) (tac-bind (tm-is '(fe_S0)) (lambda (%u1932) (tac-bind (tm-is 'R) (lambda (%u1933) (tac-bind (tm-is '(fe_S0)) (lambda (%u1934) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u1921 (ir_pairIsSet ,%u1922 ir_czIsSet)) (ir_pairIsSet ,%u1923 (ir_pairIsSet ,%u1924 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u1925 (ir_pairIsSet ,%u1926 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1927 (ir_pairIsSet ,%u1928 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u1929 (ir_pairIsSet ,%u1930 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1931 (ir_pairIsSet ,%u1932 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1933 (ir_pairIsSet ,%u1934 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))))))))))))))))))
+						(lambda (%v1935) (xs-pf %v1935))))))
 		(theorem F tmBlock_wk0 ((V Bd R class) (sV #"ir_isSet V") (sBd #"ir_isSet Bd") (sR #"ir_isSet R"))
 			#"tm_look (tmBlock_Lw V Bd R) Bd fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'Bd)
-						(lambda (%u1936)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1937) (tac-bind (tm-is 'R) (lambda (%u1938) (tac-bind (tm-is '(fe_S0)) (lambda (%u1939) (tac-bind (tm-is 'Bd) (lambda (%u1940) (tac-bind (tm-is '(fe_S0)) (lambda (%u1941) (tac-bind (tm-is 'R) (lambda (%u1942) (tac-bind (tm-is '(fe_S0)) (lambda (%u1943) (tac-bind (tm-is 'Bd) (lambda (%u1944) (tac-bind (tm-is '(fe_S0)) (lambda (%u1945) (tac-bind (tm-is 'R) (lambda (%u1946) (tac-bind (tm-is '(fe_S0)) (lambda (%u1947) (tac-bind (tm-is 'R) (lambda (%u1948) (tac-bind (tm-is '(fe_S0)) (lambda (%u1949) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmBlock_wnb sV sBd sR)) (LT 1 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u1936 (ir_pairIsSet ,%u1937 ir_czIsSet)) (ir_pairIsSet ,%u1938 (ir_pairIsSet ,%u1939 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u1940 (ir_pairIsSet ,%u1941 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1942 (ir_pairIsSet ,%u1943 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u1944 (ir_pairIsSet ,%u1945 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1946 (ir_pairIsSet ,%u1947 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1948 (ir_pairIsSet ,%u1949 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))))))))))))))))))
-					(lambda (%v1950) (xs-pf %v1950)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is 'Bd)
+							(lambda (%u1936)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1937) (tac-bind (tm-is 'R) (lambda (%u1938) (tac-bind (tm-is '(fe_S0)) (lambda (%u1939) (tac-bind (tm-is 'Bd) (lambda (%u1940) (tac-bind (tm-is '(fe_S0)) (lambda (%u1941) (tac-bind (tm-is 'R) (lambda (%u1942) (tac-bind (tm-is '(fe_S0)) (lambda (%u1943) (tac-bind (tm-is 'Bd) (lambda (%u1944) (tac-bind (tm-is '(fe_S0)) (lambda (%u1945) (tac-bind (tm-is 'R) (lambda (%u1946) (tac-bind (tm-is '(fe_S0)) (lambda (%u1947) (tac-bind (tm-is 'R) (lambda (%u1948) (tac-bind (tm-is '(fe_S0)) (lambda (%u1949) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmBlock_wnb sV sBd sR)) (LT 1 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u1936 (ir_pairIsSet ,%u1937 ir_czIsSet)) (ir_pairIsSet ,%u1938 (ir_pairIsSet ,%u1939 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u1940 (ir_pairIsSet ,%u1941 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1942 (ir_pairIsSet ,%u1943 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u1944 (ir_pairIsSet ,%u1945 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1946 (ir_pairIsSet ,%u1947 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1948 (ir_pairIsSet ,%u1949 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))))))))))))))))))
+						(lambda (%v1950) (xs-pf %v1950))))))
 		(theorem F tmBlock_wk1 ((V Bd R class) (sV #"ir_isSet V") (sBd #"ir_isSet Bd") (sR #"ir_isSet R"))
 			#"tm_look (tmBlock_Lw V Bd R) R fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'Bd)
-						(lambda (%u1951)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u1952) (tac-bind (tm-is 'R) (lambda (%u1953) (tac-bind (tm-is '(fe_S0)) (lambda (%u1954) (tac-bind (tm-is 'Bd) (lambda (%u1955) (tac-bind (tm-is '(fe_S0)) (lambda (%u1956) (tac-bind (tm-is 'R) (lambda (%u1957) (tac-bind (tm-is '(fe_S0)) (lambda (%u1958) (tac-bind (tm-is 'Bd) (lambda (%u1959) (tac-bind (tm-is '(fe_S0)) (lambda (%u1960) (tac-bind (tm-is 'R) (lambda (%u1961) (tac-bind (tm-is '(fe_S0)) (lambda (%u1962) (tac-bind (tm-is 'R) (lambda (%u1963) (tac-bind (tm-is '(fe_S0)) (lambda (%u1964) (tac-return `(tm_lookI (NAT 2) (mpbir (ordLtCongR (tmBlock_wnb sV sBd sR)) (LT 2 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u1951 (ir_pairIsSet ,%u1952 ir_czIsSet)) (ir_pairIsSet ,%u1953 (ir_pairIsSet ,%u1954 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u1955 (ir_pairIsSet ,%u1956 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1957 (ir_pairIsSet ,%u1958 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u1959 (ir_pairIsSet ,%u1960 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1961 (ir_pairIsSet ,%u1962 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1963 (ir_pairIsSet ,%u1964 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2)))))))))))))))))))))))))))))))
-					(lambda (%v1965) (xs-pf %v1965)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is 'Bd)
+							(lambda (%u1951)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u1952) (tac-bind (tm-is 'R) (lambda (%u1953) (tac-bind (tm-is '(fe_S0)) (lambda (%u1954) (tac-bind (tm-is 'Bd) (lambda (%u1955) (tac-bind (tm-is '(fe_S0)) (lambda (%u1956) (tac-bind (tm-is 'R) (lambda (%u1957) (tac-bind (tm-is '(fe_S0)) (lambda (%u1958) (tac-bind (tm-is 'Bd) (lambda (%u1959) (tac-bind (tm-is '(fe_S0)) (lambda (%u1960) (tac-bind (tm-is 'R) (lambda (%u1961) (tac-bind (tm-is '(fe_S0)) (lambda (%u1962) (tac-bind (tm-is 'R) (lambda (%u1963) (tac-bind (tm-is '(fe_S0)) (lambda (%u1964) (tac-return `(tm_lookI (NAT 2) (mpbir (ordLtCongR (tmBlock_wnb sV sBd sR)) (LT 2 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u1951 (ir_pairIsSet ,%u1952 ir_czIsSet)) (ir_pairIsSet ,%u1953 (ir_pairIsSet ,%u1954 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBlock_s0_0 fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u1955 (ir_pairIsSet ,%u1956 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1957 (ir_pairIsSet ,%u1958 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u1959 (ir_pairIsSet ,%u1960 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1961 (ir_pairIsSet ,%u1962 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u1963 (ir_pairIsSet ,%u1964 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2)))))))))))))))))))))))))))))))
+						(lambda (%v1965) (xs-pf %v1965))))))
 		(def F local tmBlock_psi ((L D J V Kd N Bd R class)) wff
 			#"(((((bk_at L J = ir_block V fe_S0 (fe_tBlock Kd N Bd R)) /\ tm_lit Kd) /\ tm_lit N) /\ tm_look L Bd fe_S0) /\ tm_look L R fe_S0) /\ r34_decls D")
 		# Template `(fe_tBlock Kd N Bd R)`: block `J` of `L` is supported, given its literals, its address targets and the declarations
@@ -8913,14 +9034,12 @@
 			#"bk_at L J = ir_block V fe_S0 (fe_tBlock Kd N Bd R) -> tm_lit Kd -> tm_lit N -> tm_look L Bd fe_S0 -> tm_look L R fe_S0 -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u1966)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBlock Kd N Bd R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u1967) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBlock Kd N Bd R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1968) (tac-bind (xic-w xic-tab '(tm_lit Kd) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1969) (tac-bind (xic-w xic-tab '(tm_lit Kd) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1970) (tac-bind (xic-w xic-tab '(tm_lit N) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1971) (tac-bind (xic-w xic-tab '(tm_lit N) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1972) (tac-bind (xic-w xic-tab '(tm_look L Bd (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1973) (tac-bind (xic-w xic-tab '(tm_look L Bd (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1974) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1975) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1976) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1977) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1978) (tac-return `(exp (exp (exp (exp (exp (mpbird ,%u1966 (La1i (tmBlock_B sV (fev_ifS sKd fev_mzS) (fev_ifS sN fev_mzS) sBd sR (cases (mpbid ,%u1967 (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl Lid anl) anl) anl) anl) anl)) (mpbid ,%u1968 (La1i (tmBlock_wa sV sBd sR)))) (cases (mpbid ,%u1969 (Lsyl (Lsyl (Lsyl (Lsyl anr anl) anl) anl) anl)) (mpbid ,%u1970 (La1i tm_lit0))) (cases (mpbid ,%u1971 (Lsyl (Lsyl (Lsyl anr anl) anl) anl)) (mpbid ,%u1972 (La1i tm_lit0))) (cases (mpbid ,%u1973 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u1974 (La1i (tmBlock_wk0 sV sBd sR)))) (cases (mpbid ,%u1975 (Lsyl anr anl)) (mpbid ,%u1976 (La1i (tmBlock_wk1 sV sBd sR)))) (cases (mpbid ,%u1977 anr) (mpbid ,%u1978 (La1i tm_declsDw))))))))))))))))))))))))))))))))))))))
-					(lambda (%v1979) (fresh %v1979)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u1966)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBlock Kd N Bd R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u1967) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBlock Kd N Bd R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1968) (tac-bind (xic-w xic-tab '(tm_lit Kd) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1969) (tac-bind (xic-w xic-tab '(tm_lit Kd) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1970) (tac-bind (xic-w xic-tab '(tm_lit N) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1971) (tac-bind (xic-w xic-tab '(tm_lit N) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1972) (tac-bind (xic-w xic-tab '(tm_look L Bd (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1973) (tac-bind (xic-w xic-tab '(tm_look L Bd (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1974) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1975) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1976) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Kd (Lsyl ir_eqcom ws_ifT)) (N (Lsyl ir_eqcom ws_ifT)))) (lambda (%u1977) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Kd (Lsyl ir_eqcom ws_ifF)) (N (Lsyl ir_eqcom ws_ifF)))) (lambda (%u1978) (tac-return `(exp (exp (exp (exp (exp (mpbird ,%u1966 (La1i (tmBlock_B sV (fev_ifS sKd fev_mzS) (fev_ifS sN fev_mzS) sBd sR (cases (mpbid ,%u1967 (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl Lid anl) anl) anl) anl) anl)) (mpbid ,%u1968 (La1i (tmBlock_wa sV sBd sR)))) (cases (mpbid ,%u1969 (Lsyl (Lsyl (Lsyl (Lsyl anr anl) anl) anl) anl)) (mpbid ,%u1970 (La1i tm_lit0))) (cases (mpbid ,%u1971 (Lsyl (Lsyl (Lsyl anr anl) anl) anl)) (mpbid ,%u1972 (La1i tm_lit0))) (cases (mpbid ,%u1973 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u1974 (La1i (tmBlock_wk0 sV sBd sR)))) (cases (mpbid ,%u1975 (Lsyl anr anl)) (mpbid ,%u1976 (La1i (tmBlock_wk1 sV sBd sR)))) (cases (mpbid ,%u1977 anr) (mpbid ,%u1978 (La1i tm_declsDw))))))))))))))))))))))))))))))))))))))))
 		# Shape `fe_tBr0`
 		(def F local tmBr0_n6_2 () class
 			#"ir_jmp cz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz))))")
@@ -10112,52 +10231,57 @@
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u2291)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u2291 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmBr0_e6_2 sV ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmBr0_k sV ha) (tmBr0_e6_2 sV ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v2292) (xs-pf %v2292)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u2291)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u2291 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmBr0_e6_2 sV ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmBr0_k sV ha) (tmBr0_e6_2 sV ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v2292) (xs-pf %v2292))))))
 		(theorem F tmBr0_q6_2_1
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u2293)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2293 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmBr0_e6_2 sV ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmBr0_k sV ha) (tmBr0_e6_2 sV ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v2294) (xs-pf %v2294)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u2293)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2293 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmBr0_e6_2 sV ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmBr0_k sV ha) (tmBr0_e6_2 sV ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v2294) (xs-pf %v2294))))))
 		(theorem F tmBr0_q6_2_2
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u2295)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2295 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmBr0_e6_2 sV ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmBr0_k sV ha) (tmBr0_e6_2 sV ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v2296) (xs-pf %v2296)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u2295)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2295 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmBr0_e6_2 sV ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmBr0_k sV ha) (tmBr0_e6_2 sV ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v2296) (xs-pf %v2296))))))
 		(theorem F tmBr0_q6_2_3
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n7))
-						(lambda (%u2297)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2297 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 7) (Teqcom tm_num7) (tmBr0_e6_2 sV ha) (LT 7 11) (xs_tyP (NAT 0) (LT 0 4) (tmBr0_k sV ha) (tmBr0_e6_2 sV ha) (Teqtr (ADD 11 0) (Teqcom (ADD 7 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_0)))))))
-					(lambda (%v2298) (xs-pf %v2298)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n7))
+							(lambda (%u2297)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2297 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 7) (Teqcom tm_num7) (tmBr0_e6_2 sV ha) (LT 7 11) (xs_tyP (NAT 0) (LT 0 4) (tmBr0_k sV ha) (tmBr0_e6_2 sV ha) (Teqtr (ADD 11 0) (Teqcom (ADD 7 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_0)))))))
+						(lambda (%v2298) (xs-pf %v2298))))))
 		(theorem F tmBr0_o6_2 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"bk_endOk L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u2299)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))))
-								(lambda (%u2300) (tac-return `(xs_endJmp ,%u2299 ,%u2300 (ISS (fe_S0)) (tmBr0_d6_2 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBr0_e6_2 sV ha) (LT 0 11) (xs_tyT (NAT 1) (LT 1 2) (tmBr0_r6_1 sV ha) (tmBr0_e6_1 sV ha) (tmBr0_e6_2 sV ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n7)))) (xs_nfs (tmBr0_e6_2 sV ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (mz)))) (Tb0 (Tb1 (mz))) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))) (fe_S0) (cv t)) (tmBr0_q6_2_0 sV ha) (tmBr0_q6_2_1 sV ha) (tmBr0_q6_2_2 sV ha) (tmBr0_q6_2_3 sV ha))))))))))
-					(lambda (%v2301) (xs-pf %v2301)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u2299)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))))
+									(lambda (%u2300) (tac-return `(xs_endJmp ,%u2299 ,%u2300 (ISS (fe_S0)) (tmBr0_d6_2 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBr0_e6_2 sV ha) (LT 0 11) (xs_tyT (NAT 1) (LT 1 2) (tmBr0_r6_1 sV ha) (tmBr0_e6_1 sV ha) (tmBr0_e6_2 sV ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n7)))) (xs_nfs (tmBr0_e6_2 sV ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (mz)))) (Tb0 (Tb1 (mz))) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))) (fe_S0) (cv t)) (tmBr0_q6_2_0 sV ha) (tmBr0_q6_2_1 sV ha) (tmBr0_q6_2_2 sV ha) (tmBr0_q6_2_3 sV ha))))))))))
+						(lambda (%v2301) (xs-pf %v2301))))))
 		(theorem F tmBr0_o7_0
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"bk_midOk L D J (Tb1 (Tb1 (Tb1 mz))) mz"
@@ -10214,52 +10338,57 @@
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) (Tb1 (Tb0 (Tb1 mz))) (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n2 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_i14))
-						(lambda (%u2320)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u2320 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (ir_n13) (ir_n12) (ir_n2)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 14) (Teqcom tm_num14) (tmBr0_e8_5 sV ha) (LT 14 15) (xs_tyP (NAT 3) (LT 3 4) (tmBr0_k sV ha) (tmBr0_e8_5 sV ha) (Teqtr (ADD 15 3) (Teqcom (ADD 14 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v2321) (xs-pf %v2321)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(fe_i14))
+							(lambda (%u2320)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u2320 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (ir_n13) (ir_n12) (ir_n2)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 14) (Teqcom tm_num14) (tmBr0_e8_5 sV ha) (LT 14 15) (xs_tyP (NAT 3) (LT 3 4) (tmBr0_k sV ha) (tmBr0_e8_5 sV ha) (Teqtr (ADD 15 3) (Teqcom (ADD 14 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v2321) (xs-pf %v2321))))))
 		(theorem F tmBr0_q8_5_1
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) (Tb1 (Tb0 (Tb1 mz))) (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n2 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n13))
-						(lambda (%u2322)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2322 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (ir_n13) (ir_n12) (ir_n2)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 13) (Teqcom tm_num13) (tmBr0_e8_5 sV ha) (LT 13 15) (xs_tyP (NAT 2) (LT 2 4) (tmBr0_k sV ha) (tmBr0_e8_5 sV ha) (Teqtr (ADD 15 2) (Teqcom (ADD 13 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v2323) (xs-pf %v2323)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n13))
+							(lambda (%u2322)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2322 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (ir_n13) (ir_n12) (ir_n2)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 13) (Teqcom tm_num13) (tmBr0_e8_5 sV ha) (LT 13 15) (xs_tyP (NAT 2) (LT 2 4) (tmBr0_k sV ha) (tmBr0_e8_5 sV ha) (Teqtr (ADD 15 2) (Teqcom (ADD 13 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v2323) (xs-pf %v2323))))))
 		(theorem F tmBr0_q8_5_2
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) (Tb1 (Tb0 (Tb1 mz))) (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n2 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n12))
-						(lambda (%u2324)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2324 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (ir_n13) (ir_n12) (ir_n2)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 12) (Teqcom tm_num12) (tmBr0_e8_5 sV ha) (LT 12 15) (xs_tyP (NAT 1) (LT 1 4) (tmBr0_k sV ha) (tmBr0_e8_5 sV ha) (Teqtr (ADD 15 1) (Teqcom (ADD 12 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v2325) (xs-pf %v2325)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n12))
+							(lambda (%u2324)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2324 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (ir_n13) (ir_n12) (ir_n2)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 12) (Teqcom tm_num12) (tmBr0_e8_5 sV ha) (LT 12 15) (xs_tyP (NAT 1) (LT 1 4) (tmBr0_k sV ha) (tmBr0_e8_5 sV ha) (Teqtr (ADD 15 1) (Teqcom (ADD 12 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v2325) (xs-pf %v2325))))))
 		(theorem F tmBr0_q8_5_3
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) (Tb1 (Tb0 (Tb1 mz))) (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n2 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n2))
-						(lambda (%u2326)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2326 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (ir_n13) (ir_n12) (ir_n2)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 2) (Teqcom tm_num2) (tmBr0_e8_5 sV ha) (LT 2 15) (xs_tyT (NAT 2) (LT 2 5) (tmBr0_r8_2 sV ha) (tmBr0_e8_2 sV ha) (tmBr0_e8_5 sV ha) (ADD1 12 2)))))))
-					(lambda (%v2327) (xs-pf %v2327)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n2))
+							(lambda (%u2326)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2326 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i14) (ir_n13) (ir_n12) (ir_n2)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 2) (Teqcom tm_num2) (tmBr0_e8_5 sV ha) (LT 2 15) (xs_tyT (NAT 2) (LT 2 5) (tmBr0_r8_2 sV ha) (tmBr0_e8_2 sV ha) (tmBr0_e8_5 sV ha) (ADD1 12 2)))))))
+						(lambda (%v2327) (xs-pf %v2327))))))
 		(theorem F tmBr0_o8_5 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"bk_endOk L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) (Tb1 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u2328)
-							(tac-bind
-								(tm-is '(ir_pair (fe_i14) (ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n2) (cz))))))
-								(lambda (%u2329) (tac-return `(xs_endJmp ,%u2328 ,%u2329 (ISS (fe_S0)) (tmBr0_d8_5 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBr0_e8_5 sV ha) (LT 0 15) (xs_tyT (NAT 4) (LT 4 5) (tmBr0_r8_4 sV ha) (tmBr0_e8_4 sV ha) (tmBr0_e8_5 sV ha) (ADD1 14 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((fe_i14) (ir_n13) (ir_n12) (ir_n2)))) (xs_nfs (tmBr0_e8_5 sV ha) tm_slen_fe_S0 (ADD 15 4) (NAT 19) (LT 19 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (Tb1 (Tb0 (Tb1 (mz)))) (ir_pair (fe_i14) (ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n2) (cz))))) (fe_S0) (cv t)) (tmBr0_q8_5_0 sV ha) (tmBr0_q8_5_1 sV ha) (tmBr0_q8_5_2 sV ha) (tmBr0_q8_5_3 sV ha))))))))))
-					(lambda (%v2330) (xs-pf %v2330)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u2328)
+								(tac-bind
+									(tm-is '(ir_pair (fe_i14) (ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n2) (cz))))))
+									(lambda (%u2329) (tac-return `(xs_endJmp ,%u2328 ,%u2329 (ISS (fe_S0)) (tmBr0_d8_5 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBr0_e8_5 sV ha) (LT 0 15) (xs_tyT (NAT 4) (LT 4 5) (tmBr0_r8_4 sV ha) (tmBr0_e8_4 sV ha) (tmBr0_e8_5 sV ha) (ADD1 14 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((fe_i14) (ir_n13) (ir_n12) (ir_n2)))) (xs_nfs (tmBr0_e8_5 sV ha) tm_slen_fe_S0 (ADD 15 4) (NAT 19) (LT 19 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (Tb1 (Tb0 (Tb1 (mz)))) (ir_pair (fe_i14) (ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n2) (cz))))) (fe_S0) (cv t)) (tmBr0_q8_5_0 sV ha) (tmBr0_q8_5_1 sV ha) (tmBr0_q8_5_2 sV ha) (tmBr0_q8_5_3 sV ha))))))))))
+						(lambda (%v2330) (xs-pf %v2330))))))
 		(theorem F tmBr0_o9_0
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0")
 				(hd #"r34_decls D"))
@@ -10358,92 +10487,101 @@
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair ir_n3 (ir_pair fe_i19 (ir_pair fe_i14 (ir_pair fe_i17 (ir_pair ir_n1 (ir_pair ir_n7 (ir_pair ir_n5 (ir_pair ir_n2 cz)))))))) fe_sCp mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n3))
-						(lambda (%u2363)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 7) (NAT 8) tm_slen_fe_sCp (ADD1 7 0) xs_finZ ,%u2363 (ISS (ir_tCode (fe_S0))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 0) tm_sn_fe_sCp_7 (xs_argI (NAT 3) (Teqcom tm_num3) (tmBr0_e18_0 sV ha) (LT 3 20) (xs_tyS (NAT 14) (LT 14 18) (tmBr0_r14_0 sV ha) (tmBr0_e14_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 16 3)))))))
-					(lambda (%v2364) (xs-pf %v2364)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n3))
+							(lambda (%u2363)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 7) (NAT 8) tm_slen_fe_sCp (ADD1 7 0) xs_finZ ,%u2363 (ISS (ir_tCode (fe_S0))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 0) tm_sn_fe_sCp_7 (xs_argI (NAT 3) (Teqcom tm_num3) (tmBr0_e18_0 sV ha) (LT 3 20) (xs_tyS (NAT 14) (LT 14 18) (tmBr0_r14_0 sV ha) (tmBr0_e14_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 16 3)))))))
+						(lambda (%v2364) (xs-pf %v2364))))))
 		(theorem F tmBr0_q18_0_1
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair ir_n3 (ir_pair fe_i19 (ir_pair fe_i14 (ir_pair fe_i17 (ir_pair ir_n1 (ir_pair ir_n7 (ir_pair ir_n5 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_i19))
-						(lambda (%u2365)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 6) (NAT 8) tm_slen_fe_sCp (ADD1 6 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2365 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 1) tm_sn_fe_sCp_6 (xs_argI (NAT 19) (Teqcom tm_num19) (tmBr0_e18_0 sV ha) (LT 19 20) (xs_tyP (NAT 3) (LT 3 4) (tmBr0_k sV ha) (tmBr0_e18_0 sV ha) (Teqtr (ADD 20 3) (Teqcom (ADD 19 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v2366) (xs-pf %v2366)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(fe_i19))
+							(lambda (%u2365)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 6) (NAT 8) tm_slen_fe_sCp (ADD1 6 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2365 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 1) tm_sn_fe_sCp_6 (xs_argI (NAT 19) (Teqcom tm_num19) (tmBr0_e18_0 sV ha) (LT 19 20) (xs_tyP (NAT 3) (LT 3 4) (tmBr0_k sV ha) (tmBr0_e18_0 sV ha) (Teqtr (ADD 20 3) (Teqcom (ADD 19 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v2366) (xs-pf %v2366))))))
 		(theorem F tmBr0_q18_0_2
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair ir_n3 (ir_pair fe_i19 (ir_pair fe_i14 (ir_pair fe_i17 (ir_pair ir_n1 (ir_pair ir_n7 (ir_pair ir_n5 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_i14))
-						(lambda (%u2367)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 5) (NAT 8) tm_slen_fe_sCp (ADD1 5 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2367 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 2) tm_sn_fe_sCp_5 (xs_argI (NAT 14) (Teqcom tm_num14) (tmBr0_e18_0 sV ha) (LT 14 20) (xs_tyS (NAT 1) (LT 1 18) (tmBr0_r1_0 sV ha) (tmBr0_e1_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 5 14)))))))
-					(lambda (%v2368) (xs-pf %v2368)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(fe_i14))
+							(lambda (%u2367)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 5) (NAT 8) tm_slen_fe_sCp (ADD1 5 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2367 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 2) tm_sn_fe_sCp_5 (xs_argI (NAT 14) (Teqcom tm_num14) (tmBr0_e18_0 sV ha) (LT 14 20) (xs_tyS (NAT 1) (LT 1 18) (tmBr0_r1_0 sV ha) (tmBr0_e1_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 5 14)))))))
+						(lambda (%v2368) (xs-pf %v2368))))))
 		(theorem F tmBr0_q18_0_3
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair ir_n3 (ir_pair fe_i19 (ir_pair fe_i14 (ir_pair fe_i17 (ir_pair ir_n1 (ir_pair ir_n7 (ir_pair ir_n5 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_i17))
-						(lambda (%u2369)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 4) (NAT 8) tm_slen_fe_sCp (ADD1 4 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2369 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 3) tm_sn_fe_sCp_4 (xs_argI (NAT 17) (Teqcom tm_num17) (tmBr0_e18_0 sV ha) (LT 17 20) (xs_tyP (NAT 1) (LT 1 4) (tmBr0_k sV ha) (tmBr0_e18_0 sV ha) (Teqtr (ADD 20 1) (Teqcom (ADD 17 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v2370) (xs-pf %v2370)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(fe_i17))
+							(lambda (%u2369)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 4) (NAT 8) tm_slen_fe_sCp (ADD1 4 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2369 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 3) tm_sn_fe_sCp_4 (xs_argI (NAT 17) (Teqcom tm_num17) (tmBr0_e18_0 sV ha) (LT 17 20) (xs_tyP (NAT 1) (LT 1 4) (tmBr0_k sV ha) (tmBr0_e18_0 sV ha) (Teqtr (ADD 20 1) (Teqcom (ADD 17 4))) (mpbir (xi_k_bk_nth_0 (tmBr0_sig sV ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v2370) (xs-pf %v2370))))))
 		(theorem F tmBr0_q18_0_4
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair ir_n3 (ir_pair fe_i19 (ir_pair fe_i14 (ir_pair fe_i17 (ir_pair ir_n1 (ir_pair ir_n7 (ir_pair ir_n5 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb0 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n1))
-						(lambda (%u2371)
-							(tac-return
-								`(xs_jT (NAT 4) (NAT 3) (NAT 8) tm_slen_fe_sCp (ADD1 3 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))) ,%u2371 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 4) tm_sn_fe_sCp_3 (xs_argI (NAT 1) (Teqcom tm_num1) (tmBr0_e18_0 sV ha) (LT 1 20) (xs_tyS (NAT 16) (LT 16 18) (tmBr0_r16_0 sV ha) (tmBr0_e16_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 18 1)))))))
-					(lambda (%v2372) (xs-pf %v2372)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n1))
+							(lambda (%u2371)
+								(tac-return
+									`(xs_jT (NAT 4) (NAT 3) (NAT 8) tm_slen_fe_sCp (ADD1 3 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))) ,%u2371 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 4) tm_sn_fe_sCp_3 (xs_argI (NAT 1) (Teqcom tm_num1) (tmBr0_e18_0 sV ha) (LT 1 20) (xs_tyS (NAT 16) (LT 16 18) (tmBr0_r16_0 sV ha) (tmBr0_e16_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 18 1)))))))
+						(lambda (%v2372) (xs-pf %v2372))))))
 		(theorem F tmBr0_q18_0_5
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair ir_n3 (ir_pair fe_i19 (ir_pair fe_i14 (ir_pair fe_i17 (ir_pair ir_n1 (ir_pair ir_n7 (ir_pair ir_n5 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb1 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n7))
-						(lambda (%u2373)
-							(tac-return
-								`(xs_jT (NAT 5) (NAT 2) (NAT 8) tm_slen_fe_sCp (ADD1 2 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))) ,%u2373 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 5) tm_sn_fe_sCp_2 (xs_argI (NAT 7) (Teqcom tm_num7) (tmBr0_e18_0 sV ha) (LT 7 20) (xs_tyS (NAT 10) (LT 10 18) (tmBr0_r10_0 sV ha) (tmBr0_e10_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 12 7)))))))
-					(lambda (%v2374) (xs-pf %v2374)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n7))
+							(lambda (%u2373)
+								(tac-return
+									`(xs_jT (NAT 5) (NAT 2) (NAT 8) tm_slen_fe_sCp (ADD1 2 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))) ,%u2373 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 5) tm_sn_fe_sCp_2 (xs_argI (NAT 7) (Teqcom tm_num7) (tmBr0_e18_0 sV ha) (LT 7 20) (xs_tyS (NAT 10) (LT 10 18) (tmBr0_r10_0 sV ha) (tmBr0_e10_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 12 7)))))))
+						(lambda (%v2374) (xs-pf %v2374))))))
 		(theorem F tmBr0_q18_0_6
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair ir_n3 (ir_pair fe_i19 (ir_pair fe_i14 (ir_pair fe_i17 (ir_pair ir_n1 (ir_pair ir_n7 (ir_pair ir_n5 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n5))
-						(lambda (%u2375)
-							(tac-return
-								`(xs_jT (NAT 6) (NAT 1) (NAT 8) tm_slen_fe_sCp (ADD1 1 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))))) ,%u2375 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 6) tm_sn_fe_sCp_1 (xs_argI (NAT 5) (Teqcom tm_num5) (tmBr0_e18_0 sV ha) (LT 5 20) (xs_tyS (NAT 12) (LT 12 18) (tmBr0_r12_0 sV ha) (tmBr0_e12_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 14 5)))))))
-					(lambda (%v2376) (xs-pf %v2376)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n5))
+							(lambda (%u2375)
+								(tac-return
+									`(xs_jT (NAT 6) (NAT 1) (NAT 8) tm_slen_fe_sCp (ADD1 1 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))))) ,%u2375 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 6) tm_sn_fe_sCp_1 (xs_argI (NAT 5) (Teqcom tm_num5) (tmBr0_e18_0 sV ha) (LT 5 20) (xs_tyS (NAT 12) (LT 12 18) (tmBr0_r12_0 sV ha) (tmBr0_e12_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 14 5)))))))
+						(lambda (%v2376) (xs-pf %v2376))))))
 		(theorem F tmBr0_q18_0_7
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) mz (ir_pair ir_n3 (ir_pair fe_i19 (ir_pair fe_i14 (ir_pair fe_i17 (ir_pair ir_n1 (ir_pair ir_n7 (ir_pair ir_n5 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb1 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n2))
-						(lambda (%u2377)
-							(tac-return
-								`(xs_jT (NAT 7) (NAT 0) (NAT 8) tm_slen_fe_sCp (ADD1 0 7) (xs_finStep (NAT 6) (SUC 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))))) ,%u2377 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 7) tm_sn_fe_sCp_0 (xs_argI (NAT 2) (Teqcom tm_num2) (tmBr0_e18_0 sV ha) (LT 2 20) (xs_tyS (NAT 15) (LT 15 18) (tmBr0_r15_0 sV ha) (tmBr0_e15_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 17 2)))))))
-					(lambda (%v2378) (xs-pf %v2378)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n2))
+							(lambda (%u2377)
+								(tac-return
+									`(xs_jT (NAT 7) (NAT 0) (NAT 8) tm_slen_fe_sCp (ADD1 0 7) (xs_finStep (NAT 6) (SUC 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))))) ,%u2377 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)) 7) tm_sn_fe_sCp_0 (xs_argI (NAT 2) (Teqcom tm_num2) (tmBr0_e18_0 sV ha) (LT 2 20) (xs_tyS (NAT 15) (LT 15 18) (tmBr0_r15_0 sV ha) (tmBr0_e15_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 17 2)))))))
+						(lambda (%v2378) (xs-pf %v2378))))))
 		(theorem F tmBr0_o18_0 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"bk_endOk L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz))))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u2379)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n3) (ir_pair (fe_i19) (ir_pair (fe_i14) (ir_pair (fe_i17) (ir_pair (ir_n1) (ir_pair (ir_n7) (ir_pair (ir_n5) (ir_pair (ir_n2) (cz))))))))))
-								(lambda (%u2380) (tac-return `(xs_endJmp ,%u2379 ,%u2380 (ISS (fe_sCp)) (tmBr0_d18_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBr0_e18_0 sV ha) (LT 0 20) (xs_tyS (NAT 17) (LT 17 18) (tmBr0_r17_0 sV ha) (tmBr0_e17_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 19 0))) (mpbir (xs_listC1 tm_slen_fe_sCp) (LST ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)))) (xs_nfs (tmBr0_e18_0 sV ha) tm_slen_fe_sCp (ADD 20 8) (NAT 28) (LT 28 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_sCp) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (mz)))))) (mz) (ir_pair (ir_n3) (ir_pair (fe_i19) (ir_pair (fe_i14) (ir_pair (fe_i17) (ir_pair (ir_n1) (ir_pair (ir_n7) (ir_pair (ir_n5) (ir_pair (ir_n2) (cz))))))))) (fe_sCp) (cv t)) (tmBr0_q18_0_0 sV ha) (tmBr0_q18_0_1 sV ha) (tmBr0_q18_0_2 sV ha) (tmBr0_q18_0_3 sV ha) (tmBr0_q18_0_4 sV ha) (tmBr0_q18_0_5 sV ha) (tmBr0_q18_0_6 sV ha) (tmBr0_q18_0_7 sV ha))))))))))
-					(lambda (%v2381) (xs-pf %v2381)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u2379)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n3) (ir_pair (fe_i19) (ir_pair (fe_i14) (ir_pair (fe_i17) (ir_pair (ir_n1) (ir_pair (ir_n7) (ir_pair (ir_n5) (ir_pair (ir_n2) (cz))))))))))
+									(lambda (%u2380) (tac-return `(xs_endJmp ,%u2379 ,%u2380 (ISS (fe_sCp)) (tmBr0_d18_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBr0_e18_0 sV ha) (LT 0 20) (xs_tyS (NAT 17) (LT 17 18) (tmBr0_r17_0 sV ha) (tmBr0_e17_0 sV ha) (tmBr0_e18_0 sV ha) (ADD1 19 0))) (mpbir (xs_listC1 tm_slen_fe_sCp) (LST ((ir_n3) (fe_i19) (fe_i14) (fe_i17) (ir_n1) (ir_n7) (ir_n5) (ir_n2)))) (xs_nfs (tmBr0_e18_0 sV ha) tm_slen_fe_sCp (ADD 20 8) (NAT 28) (LT 28 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_sCp) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (mz)))))) (mz) (ir_pair (ir_n3) (ir_pair (fe_i19) (ir_pair (fe_i14) (ir_pair (fe_i17) (ir_pair (ir_n1) (ir_pair (ir_n7) (ir_pair (ir_n5) (ir_pair (ir_n2) (cz))))))))) (fe_sCp) (cv t)) (tmBr0_q18_0_0 sV ha) (tmBr0_q18_0_1 sV ha) (tmBr0_q18_0_2 sV ha) (tmBr0_q18_0_3 sV ha) (tmBr0_q18_0_4 sV ha) (tmBr0_q18_0_5 sV ha) (tmBr0_q18_0_6 sV ha) (tmBr0_q18_0_7 sV ha))))))))))
+						(lambda (%v2381) (xs-pf %v2381))))))
 		(theorem F tmBr0_g0 ((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"bk_grpOk L D J mz"
 			(mm1-proof (xs-pf '(xs_grpMid (tmBr0_o0_0 sV ha)))))
@@ -10467,51 +10605,55 @@
 		(theorem F tmBr0_glen6 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"bk_glen L J (Tb0 (Tb1 (Tb1 mz))) (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(xs-pf
-					'(xs_glenI (tmBr0_ibr6_0 sV ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2) (tmBr0_iend6_2 sV ha)
-						(CALL t
-							(wi (paLT (mz) (cv t))
-								(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))))
-							(La1i (ax_mp (ax_mp (tmBr0_iop6_1 sV ha) orr) orl))
-							(La1i (ax_mp (ax_mp (SUC 2) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_glenI (tmBr0_ibr6_0 sV ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2) (tmBr0_iend6_2 sV ha)
+							(CALL t
+								(wi (paLT (mz) (cv t))
+									(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))))
+								(La1i (ax_mp (ax_mp (tmBr0_iop6_1 sV ha) orr) orl))
+								(La1i (ax_mp (ax_mp (SUC 2) orl) orl))))))))
 		(theorem F tmBr0_g6
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0")
 				(k0 #"tm_look L fe_aRet fe_S0"))
 			#"bk_grpOk L D J (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u2382)
-							(tac-return
-								`(xs_grpBr ,%u2382 tmBr0_s6_1 tmBr0_s7_0 (NAT 3) (tmBr0_d6_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBr0_e6_0 sV ha) (LT 0 10) (xs_tyS (NAT 5) (LT 5 6) (tmBr0_r5_0 sV ha) (tmBr0_e5_0 sV ha) (tmBr0_e6_0 sV ha) (ADD1 9 0))) (xs_nfs1 (tmBr0_e6_0 sV ha) (NAT 10) (LT 10 64)) (tmBr0_glen6 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmBr0_o6_1 sV ha k0)) orr)) (La1i (ax_mp (iani (SUC 2) (tmBr0_o6_2 sV ha)) orl)))))))
-					(lambda (%v2383) (xs-pf %v2383)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u2382)
+								(tac-return
+									`(xs_grpBr ,%u2382 tmBr0_s6_1 tmBr0_s7_0 (NAT 3) (tmBr0_d6_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBr0_e6_0 sV ha) (LT 0 10) (xs_tyS (NAT 5) (LT 5 6) (tmBr0_r5_0 sV ha) (tmBr0_e5_0 sV ha) (tmBr0_e6_0 sV ha) (ADD1 9 0))) (xs_nfs1 (tmBr0_e6_0 sV ha) (NAT 10) (LT 10 64)) (tmBr0_glen6 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmBr0_o6_1 sV ha k0)) orr)) (La1i (ax_mp (iani (SUC 2) (tmBr0_o6_2 sV ha)) orl)))))))
+						(lambda (%v2383) (xs-pf %v2383))))))
 		(theorem F tmBr0_g7 ((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"bk_grpOk L D J (Tb1 (Tb1 (Tb1 mz)))"
 			(mm1-proof (xs-pf '(xs_grpMid (tmBr0_o7_0 sV ha)))))
 		(theorem F tmBr0_glen8 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"bk_glen L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(xs-pf
-					'(xs_glenI (tmBr0_ibr8_0 sV ha) (NAT 6) (LT 1 6) (NAT 5) (SUC 5) (tmBr0_iend8_5 sV ha)
-						(CALL t
-							(wi (paLT (mz) (cv t))
-								(or (or (wceq (ms (cv t)) (Tb0 (Tb1 (Tb1 (mz))))) (bk_isOp (bk_node L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (cv t)))))
-							(La1i (ax_mp (ax_mp (tmBr0_iop8_1 sV ha) orr) orl))
-							(La1i (ax_mp (ax_mp (tmBr0_iop8_2 sV ha) orr) orl))
-							(La1i (ax_mp (ax_mp (tmBr0_iop8_3 sV ha) orr) orl))
-							(La1i (ax_mp (ax_mp (tmBr0_iop8_4 sV ha) orr) orl))
-							(La1i (ax_mp (ax_mp (SUC 5) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_glenI (tmBr0_ibr8_0 sV ha) (NAT 6) (LT 1 6) (NAT 5) (SUC 5) (tmBr0_iend8_5 sV ha)
+							(CALL t
+								(wi (paLT (mz) (cv t))
+									(or (or (wceq (ms (cv t)) (Tb0 (Tb1 (Tb1 (mz))))) (bk_isOp (bk_node L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (cv t)))))
+								(La1i (ax_mp (ax_mp (tmBr0_iop8_1 sV ha) orr) orl))
+								(La1i (ax_mp (ax_mp (tmBr0_iop8_2 sV ha) orr) orl))
+								(La1i (ax_mp (ax_mp (tmBr0_iop8_3 sV ha) orr) orl))
+								(La1i (ax_mp (ax_mp (tmBr0_iop8_4 sV ha) orr) orl))
+								(La1i (ax_mp (ax_mp (SUC 5) orl) orl))))))))
 		(theorem F tmBr0_g8
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0")
 				(hd #"r34_decls D"))
 			#"bk_grpOk L D J (Tb0 (Tb0 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u2384)
-							(tac-return
-								`(xs_grpBr ,%u2384 tmBr0_s8_1 tmBr0_s9_0 (NAT 6) (tmBr0_d8_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBr0_e8_0 sV ha) (LT 0 11) (xs_tyS (NAT 7) (LT 7 8) (tmBr0_r7_0 sV ha) (tmBr0_e7_0 sV ha) (tmBr0_e8_0 sV ha) (ADD1 10 0))) (xs_nfs1 (tmBr0_e8_0 sV ha) (NAT 11) (LT 11 64)) (tmBr0_glen8 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb0 (Tb1 (Tb1 (mz))))) (bk_endOk L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (cv t))) (wa (paLT (ms (cv t)) (Tb0 (Tb1 (Tb1 (mz))))) (bk_midOk L D J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 6)) (tmBr0_o8_1 sV ha hd)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 2)) (LT 3 6)) (tmBr0_o8_2 sV ha)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 3)) (LT 4 6)) (tmBr0_o8_3 sV ha hd)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 4)) (LT 5 6)) (tmBr0_o8_4 sV ha)) orr)) (La1i (ax_mp (iani (SUC 5) (tmBr0_o8_5 sV ha)) orl)))))))
-					(lambda (%v2385) (xs-pf %v2385)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u2384)
+								(tac-return
+									`(xs_grpBr ,%u2384 tmBr0_s8_1 tmBr0_s9_0 (NAT 6) (tmBr0_d8_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBr0_e8_0 sV ha) (LT 0 11) (xs_tyS (NAT 7) (LT 7 8) (tmBr0_r7_0 sV ha) (tmBr0_e7_0 sV ha) (tmBr0_e8_0 sV ha) (ADD1 10 0))) (xs_nfs1 (tmBr0_e8_0 sV ha) (NAT 11) (LT 11 64)) (tmBr0_glen8 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb0 (Tb1 (Tb1 (mz))))) (bk_endOk L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (cv t))) (wa (paLT (ms (cv t)) (Tb0 (Tb1 (Tb1 (mz))))) (bk_midOk L D J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 6)) (tmBr0_o8_1 sV ha hd)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 2)) (LT 3 6)) (tmBr0_o8_2 sV ha)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 3)) (LT 4 6)) (tmBr0_o8_3 sV ha hd)) orr)) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 4)) (LT 5 6)) (tmBr0_o8_4 sV ha)) orr)) (La1i (ax_mp (iani (SUC 5) (tmBr0_o8_5 sV ha)) orl)))))))
+						(lambda (%v2385) (xs-pf %v2385))))))
 		(theorem F tmBr0_g9
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0")
 				(hd #"r34_decls D"))
@@ -10550,27 +10692,28 @@
 		(theorem F tmBr0_ch ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"bk_chain L J (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 18)
-						(iani (tmBr0_iend18_0 sV ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmBr0_iop0_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop1_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop2_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop3_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop4_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop5_0 sV ha) orl) orl) (ax_mp (tmBr0_ibr6_0 sV ha) orr)
-								(ax_mp (ax_mp (tmBr0_iop7_0 sV ha) orl) orl) (ax_mp (tmBr0_ibr8_0 sV ha) orr)
-								(ax_mp (ax_mp (tmBr0_iop9_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop10_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop11_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop12_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop13_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop14_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop15_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop16_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmBr0_iop17_0 sV ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 18)
+							(iani (tmBr0_iend18_0 sV ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmBr0_iop0_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop1_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop2_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop3_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop4_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop5_0 sV ha) orl) orl) (ax_mp (tmBr0_ibr6_0 sV ha) orr)
+									(ax_mp (ax_mp (tmBr0_iop7_0 sV ha) orl) orl) (ax_mp (tmBr0_ibr8_0 sV ha) orr)
+									(ax_mp (ax_mp (tmBr0_iop9_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop10_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop11_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop12_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop13_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop14_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop15_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop16_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmBr0_iop17_0 sV ha) orl) orl))))))))
 		(theorem F tmBr0_nsp ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tBr0"))
 			#"bk_n L J = (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 mz)))))"
 			'(xi_nUniq (tmBr0_ch sV ha)))
@@ -10590,45 +10733,50 @@
 				(k0 #"tm_look L fe_aRet fe_S0") (k1 #"tm_look L fe_aCp fe_sCp") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) tmBr0_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmBr0_ch sV ha)
-						(tmBr0_o18_0 sV ha) (tmBr0_G sV ha k0 k1 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) tmBr0_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmBr0_ch sV ha)
+							(tmBr0_o18_0 sV ha) (tmBr0_G sV ha k0 k1 hd))))))
 		(def F local tmBr0_Lw ((V class)) class
 			#"(ir_pair (ir_block V fe_S0 fe_tBr0) (ir_pair (ir_block fe_aRet fe_S0 cz) (ir_pair (ir_block fe_aCp fe_sCp cz) cz)))")
 		(theorem F tmBr0_wl ((V class) (sV #"ir_isSet V")) #"bk_list (tmBr0_Lw V) (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aRet))
-						(lambda (%u2386)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u2387) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2388) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2389) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2390) (tac-bind (tm-is '(fe_S0)) (lambda (%u2391) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2392) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2393) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2394) (tac-bind (tm-is '(fe_S0)) (lambda (%u2395) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2396) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2397) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2398) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2399) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet ,%u2386 (ir_pairIsSet ,%u2387 ir_czIsSet)) (ir_pairIsSet ,%u2388 (ir_pairIsSet ,%u2389 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u2390 (ir_pairIsSet ,%u2391 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2392 (ir_pairIsSet ,%u2393 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2394 (ir_pairIsSet ,%u2395 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2396 (ir_pairIsSet ,%u2397 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2398 (ir_pairIsSet ,%u2399 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 3))))))))))))))))))))))))))))))
-					(lambda (%v2400) (xs-pf %v2400)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aRet))
+							(lambda (%u2386)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u2387) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2388) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2389) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2390) (tac-bind (tm-is '(fe_S0)) (lambda (%u2391) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2392) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2393) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2394) (tac-bind (tm-is '(fe_S0)) (lambda (%u2395) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2396) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2397) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2398) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2399) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet ,%u2386 (ir_pairIsSet ,%u2387 ir_czIsSet)) (ir_pairIsSet ,%u2388 (ir_pairIsSet ,%u2389 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u2390 (ir_pairIsSet ,%u2391 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2392 (ir_pairIsSet ,%u2393 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2394 (ir_pairIsSet ,%u2395 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2396 (ir_pairIsSet ,%u2397 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2398 (ir_pairIsSet ,%u2399 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 3))))))))))))))))))))))))))))))
+						(lambda (%v2400) (xs-pf %v2400))))))
 		(theorem F tmBr0_wnb ((V class) (sV #"ir_isSet V")) #"bk_nb (tmBr0_Lw V) = (Tb1 (Tb1 mz))"
 			'(xi_listLen (tmBr0_wl sV)))
 		(theorem F tmBr0_wa ((V class) (sV #"ir_isSet V")) #"bk_at (tmBr0_Lw V) mz = ir_block V fe_S0 fe_tBr0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aRet))
-						(lambda (%u2401)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u2402) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2403) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2404) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2405) (tac-bind (tm-is '(fe_S0)) (lambda (%u2406) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2407) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2408) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2409) (tac-bind (tm-is '(fe_S0)) (lambda (%u2410) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2411) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2412) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2413) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2414) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet ,%u2401 (ir_pairIsSet ,%u2402 ir_czIsSet)) (ir_pairIsSet ,%u2403 (ir_pairIsSet ,%u2404 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u2405 (ir_pairIsSet ,%u2406 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2407 (ir_pairIsSet ,%u2408 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2409 (ir_pairIsSet ,%u2410 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2411 (ir_pairIsSet ,%u2412 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2413 (ir_pairIsSet ,%u2414 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))))))))))))))))))
-					(lambda (%v2415) (xs-pf %v2415)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aRet))
+							(lambda (%u2401)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u2402) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2403) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2404) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2405) (tac-bind (tm-is '(fe_S0)) (lambda (%u2406) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2407) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2408) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2409) (tac-bind (tm-is '(fe_S0)) (lambda (%u2410) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2411) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2412) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2413) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2414) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet ,%u2401 (ir_pairIsSet ,%u2402 ir_czIsSet)) (ir_pairIsSet ,%u2403 (ir_pairIsSet ,%u2404 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u2405 (ir_pairIsSet ,%u2406 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2407 (ir_pairIsSet ,%u2408 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2409 (ir_pairIsSet ,%u2410 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2411 (ir_pairIsSet ,%u2412 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2413 (ir_pairIsSet ,%u2414 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))))))))))))))))))
+						(lambda (%v2415) (xs-pf %v2415))))))
 		(theorem F tmBr0_wk0 ((V class) (sV #"ir_isSet V")) #"tm_look (tmBr0_Lw V) fe_aRet fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aRet))
-						(lambda (%u2416)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u2417) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2418) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2419) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2420) (tac-bind (tm-is '(fe_S0)) (lambda (%u2421) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2422) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2423) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2424) (tac-bind (tm-is '(fe_S0)) (lambda (%u2425) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2426) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2427) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2428) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2429) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmBr0_wnb sV)) (LT 1 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet ,%u2416 (ir_pairIsSet ,%u2417 ir_czIsSet)) (ir_pairIsSet ,%u2418 (ir_pairIsSet ,%u2419 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u2420 (ir_pairIsSet ,%u2421 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2422 (ir_pairIsSet ,%u2423 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2424 (ir_pairIsSet ,%u2425 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2426 (ir_pairIsSet ,%u2427 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2428 (ir_pairIsSet ,%u2429 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))))))))))))))))))
-					(lambda (%v2430) (xs-pf %v2430)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aRet))
+							(lambda (%u2416)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u2417) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2418) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2419) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2420) (tac-bind (tm-is '(fe_S0)) (lambda (%u2421) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2422) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2423) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2424) (tac-bind (tm-is '(fe_S0)) (lambda (%u2425) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2426) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2427) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2428) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2429) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmBr0_wnb sV)) (LT 1 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet ,%u2416 (ir_pairIsSet ,%u2417 ir_czIsSet)) (ir_pairIsSet ,%u2418 (ir_pairIsSet ,%u2419 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u2420 (ir_pairIsSet ,%u2421 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2422 (ir_pairIsSet ,%u2423 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2424 (ir_pairIsSet ,%u2425 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2426 (ir_pairIsSet ,%u2427 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2428 (ir_pairIsSet ,%u2429 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))))))))))))))))))
+						(lambda (%v2430) (xs-pf %v2430))))))
 		(theorem F tmBr0_wk1 ((V class) (sV #"ir_isSet V")) #"tm_look (tmBr0_Lw V) fe_aCp fe_sCp"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aRet))
-						(lambda (%u2431)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u2432) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2433) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2434) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2435) (tac-bind (tm-is '(fe_S0)) (lambda (%u2436) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2437) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2438) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2439) (tac-bind (tm-is '(fe_S0)) (lambda (%u2440) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2441) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2442) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2443) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2444) (tac-return `(tm_lookI (NAT 2) (mpbir (ordLtCongR (tmBr0_wnb sV)) (LT 2 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet ,%u2431 (ir_pairIsSet ,%u2432 ir_czIsSet)) (ir_pairIsSet ,%u2433 (ir_pairIsSet ,%u2434 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u2435 (ir_pairIsSet ,%u2436 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2437 (ir_pairIsSet ,%u2438 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2439 (ir_pairIsSet ,%u2440 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2441 (ir_pairIsSet ,%u2442 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2443 (ir_pairIsSet ,%u2444 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2)))))))))))))))))))))))))))))))
-					(lambda (%v2445) (xs-pf %v2445)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aRet))
+							(lambda (%u2431)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u2432) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2433) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2434) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2435) (tac-bind (tm-is '(fe_S0)) (lambda (%u2436) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2437) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2438) (tac-bind (tm-is '(fe_aRet)) (lambda (%u2439) (tac-bind (tm-is '(fe_S0)) (lambda (%u2440) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2441) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2442) (tac-bind (tm-is '(fe_aCp)) (lambda (%u2443) (tac-bind (tm-is '(fe_sCp)) (lambda (%u2444) (tac-return `(tm_lookI (NAT 2) (mpbir (ordLtCongR (tmBr0_wnb sV)) (LT 2 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet ,%u2431 (ir_pairIsSet ,%u2432 ir_czIsSet)) (ir_pairIsSet ,%u2433 (ir_pairIsSet ,%u2434 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmBr0_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u2435 (ir_pairIsSet ,%u2436 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2437 (ir_pairIsSet ,%u2438 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2439 (ir_pairIsSet ,%u2440 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2441 (ir_pairIsSet ,%u2442 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2443 (ir_pairIsSet ,%u2444 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2)))))))))))))))))))))))))))))))
+						(lambda (%v2445) (xs-pf %v2445))))))
 		(def F local tmBr0_psi ((L D J V class)) wff
 			#"(((bk_at L J = ir_block V fe_S0 fe_tBr0) /\ tm_look L fe_aRet fe_S0) /\ tm_look L fe_aCp fe_sCp) /\ r34_decls D")
 		# Template `fe_tBr0`: block `J` of `L` is supported, given its address targets and the declarations
@@ -10636,14 +10784,12 @@
 			#"bk_at L J = ir_block V fe_S0 fe_tBr0 -> tm_look L fe_aRet fe_S0 -> tm_look L fe_aCp fe_sCp -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u2446)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBr0))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u2447) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBr0))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2448) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2449) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2450) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2451) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2452) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2453) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2454) (tac-return `(exp (exp (exp (mpbird ,%u2446 (La1i (tmBr0_B sV (cases (mpbid ,%u2447 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u2448 (La1i (tmBr0_wa sV)))) (cases (mpbid ,%u2449 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u2450 (La1i (tmBr0_wk0 sV)))) (cases (mpbid ,%u2451 (Lsyl anr anl)) (mpbid ,%u2452 (La1i (tmBr0_wk1 sV)))) (cases (mpbid ,%u2453 anr) (mpbid ,%u2454 (La1i tm_declsDw))))))))))))))))))))))))))))
-					(lambda (%v2455) (fresh %v2455)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u2446)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBr0))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u2447) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBr0))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2448) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2449) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2450) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2451) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2452) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2453) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2454) (tac-return `(exp (exp (exp (mpbird ,%u2446 (La1i (tmBr0_B sV (cases (mpbid ,%u2447 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u2448 (La1i (tmBr0_wa sV)))) (cases (mpbid ,%u2449 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u2450 (La1i (tmBr0_wk0 sV)))) (cases (mpbid ,%u2451 (Lsyl anr anl)) (mpbid ,%u2452 (La1i (tmBr0_wk1 sV)))) (cases (mpbid ,%u2453 anr) (mpbid ,%u2454 (La1i tm_declsDw))))))))))))))))))))))))))))))
 		# Shape `(fe_tBrUp Br)`
 		(def F local tmBrUp_n3_0 () class
 			#"ir_jmp cz (ir_pair ir_n6 (ir_pair ir_n1 (ir_pair ir_n4 (ir_pair ir_n3 cz))))")
@@ -10877,57 +11023,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrUp Br)"))
 			#"xs_jP L J (Tb1 (Tb1 mz)) mz (ir_pair ir_n6 (ir_pair ir_n1 (ir_pair ir_n4 (ir_pair ir_n3 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n6))
-						(lambda (%u2505)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u2505 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n6) (ir_n1) (ir_n4) (ir_n3)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 6) (Teqcom tm_num6) (tmBrUp_e3_0 sV sBr ha) (LT 6 7) (xs_tyP (NAT 3) (LT 3 4) (tmBrUp_k sV sBr ha) (tmBrUp_e3_0 sV sBr ha) (Teqtr (ADD 7 3) (Teqcom (ADD 6 4))) (mpbir (xi_k_bk_nth_0 (tmBrUp_sig sV sBr ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v2506) (xs-pf %v2506)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n6))
+							(lambda (%u2505)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u2505 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n6) (ir_n1) (ir_n4) (ir_n3)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 6) (Teqcom tm_num6) (tmBrUp_e3_0 sV sBr ha) (LT 6 7) (xs_tyP (NAT 3) (LT 3 4) (tmBrUp_k sV sBr ha) (tmBrUp_e3_0 sV sBr ha) (Teqtr (ADD 7 3) (Teqcom (ADD 6 4))) (mpbir (xi_k_bk_nth_0 (tmBrUp_sig sV sBr ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v2506) (xs-pf %v2506))))))
 		(theorem F tmBrUp_q3_0_1
 			((L J V Br class) (sV #"ir_isSet V") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrUp Br)"))
 			#"xs_jP L J (Tb1 (Tb1 mz)) mz (ir_pair ir_n6 (ir_pair ir_n1 (ir_pair ir_n4 (ir_pair ir_n3 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n1))
-						(lambda (%u2507)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2507 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n6) (ir_n1) (ir_n4) (ir_n3)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 1) (Teqcom tm_num1) (tmBrUp_e3_0 sV sBr ha) (LT 1 7) (xs_tyS (NAT 1) (LT 1 3) (tmBrUp_r1_0 sV sBr ha) (tmBrUp_e1_0 sV sBr ha) (tmBrUp_e3_0 sV sBr ha) (ADD1 5 1)))))))
-					(lambda (%v2508) (xs-pf %v2508)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n1))
+							(lambda (%u2507)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2507 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n6) (ir_n1) (ir_n4) (ir_n3)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 1) (Teqcom tm_num1) (tmBrUp_e3_0 sV sBr ha) (LT 1 7) (xs_tyS (NAT 1) (LT 1 3) (tmBrUp_r1_0 sV sBr ha) (tmBrUp_e1_0 sV sBr ha) (tmBrUp_e3_0 sV sBr ha) (ADD1 5 1)))))))
+						(lambda (%v2508) (xs-pf %v2508))))))
 		(theorem F tmBrUp_q3_0_2
 			((L J V Br class) (sV #"ir_isSet V") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrUp Br)"))
 			#"xs_jP L J (Tb1 (Tb1 mz)) mz (ir_pair ir_n6 (ir_pair ir_n1 (ir_pair ir_n4 (ir_pair ir_n3 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n4))
-						(lambda (%u2509)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2509 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n6) (ir_n1) (ir_n4) (ir_n3)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 4) (Teqcom tm_num4) (tmBrUp_e3_0 sV sBr ha) (LT 4 7) (xs_tyP (NAT 1) (LT 1 4) (tmBrUp_k sV sBr ha) (tmBrUp_e3_0 sV sBr ha) (Teqtr (ADD 7 1) (Teqcom (ADD 4 4))) (mpbir (xi_k_bk_nth_0 (tmBrUp_sig sV sBr ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v2510) (xs-pf %v2510)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n4))
+							(lambda (%u2509)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2509 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n6) (ir_n1) (ir_n4) (ir_n3)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 4) (Teqcom tm_num4) (tmBrUp_e3_0 sV sBr ha) (LT 4 7) (xs_tyP (NAT 1) (LT 1 4) (tmBrUp_k sV sBr ha) (tmBrUp_e3_0 sV sBr ha) (Teqtr (ADD 7 1) (Teqcom (ADD 4 4))) (mpbir (xi_k_bk_nth_0 (tmBrUp_sig sV sBr ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v2510) (xs-pf %v2510))))))
 		(theorem F tmBrUp_q3_0_3
 			((L J V Br class) (sV #"ir_isSet V") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrUp Br)"))
 			#"xs_jP L J (Tb1 (Tb1 mz)) mz (ir_pair ir_n6 (ir_pair ir_n1 (ir_pair ir_n4 (ir_pair ir_n3 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n3))
-						(lambda (%u2511)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2511 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n6) (ir_n1) (ir_n4) (ir_n3)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 3) (Teqcom tm_num3) (tmBrUp_e3_0 sV sBr ha) (LT 3 7) (xs_tyP (NAT 0) (LT 0 4) (tmBrUp_k sV sBr ha) (tmBrUp_e3_0 sV sBr ha) (Teqtr (ADD 7 0) (Teqcom (ADD 3 4))) (mpbir (xi_k_bk_nth_0 (tmBrUp_sig sV sBr ha)) tm_sn_fe_S0_0)))))))
-					(lambda (%v2512) (xs-pf %v2512)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n3))
+							(lambda (%u2511)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2511 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n6) (ir_n1) (ir_n4) (ir_n3)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 3) (Teqcom tm_num3) (tmBrUp_e3_0 sV sBr ha) (LT 3 7) (xs_tyP (NAT 0) (LT 0 4) (tmBrUp_k sV sBr ha) (tmBrUp_e3_0 sV sBr ha) (Teqtr (ADD 7 0) (Teqcom (ADD 3 4))) (mpbir (xi_k_bk_nth_0 (tmBrUp_sig sV sBr ha)) tm_sn_fe_S0_0)))))))
+						(lambda (%v2512) (xs-pf %v2512))))))
 		(theorem F tmBrUp_o3_0
 			((L J V Br class) (sV #"ir_isSet V") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrUp Br)"))
 			#"bk_endOk L J (Tb1 (Tb1 mz)) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u2513)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n6) (ir_pair (ir_n1) (ir_pair (ir_n4) (ir_pair (ir_n3) (cz))))))
-								(lambda (%u2514) (tac-return `(xs_endJmp ,%u2513 ,%u2514 (ISS (fe_S0)) (tmBrUp_d3_0 sV sBr ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBrUp_e3_0 sV sBr ha) (LT 0 7) (xs_tyS (NAT 2) (LT 2 3) (tmBrUp_r2_0 sV sBr ha) (tmBrUp_e2_0 sV sBr ha) (tmBrUp_e3_0 sV sBr ha) (ADD1 6 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n6) (ir_n1) (ir_n4) (ir_n3)))) (xs_nfs (tmBrUp_e3_0 sV sBr ha) tm_slen_fe_S0 (ADD 7 4) (NAT 11) (LT 11 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb1 (mz))) (mz) (ir_pair (ir_n6) (ir_pair (ir_n1) (ir_pair (ir_n4) (ir_pair (ir_n3) (cz))))) (fe_S0) (cv t)) (tmBrUp_q3_0_0 sV sBr ha) (tmBrUp_q3_0_1 sV sBr ha) (tmBrUp_q3_0_2 sV sBr ha) (tmBrUp_q3_0_3 sV sBr ha))))))))))
-					(lambda (%v2515) (xs-pf %v2515)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u2513)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n6) (ir_pair (ir_n1) (ir_pair (ir_n4) (ir_pair (ir_n3) (cz))))))
+									(lambda (%u2514) (tac-return `(xs_endJmp ,%u2513 ,%u2514 (ISS (fe_S0)) (tmBrUp_d3_0 sV sBr ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBrUp_e3_0 sV sBr ha) (LT 0 7) (xs_tyS (NAT 2) (LT 2 3) (tmBrUp_r2_0 sV sBr ha) (tmBrUp_e2_0 sV sBr ha) (tmBrUp_e3_0 sV sBr ha) (ADD1 6 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n6) (ir_n1) (ir_n4) (ir_n3)))) (xs_nfs (tmBrUp_e3_0 sV sBr ha) tm_slen_fe_S0 (ADD 7 4) (NAT 11) (LT 11 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (Tb1 (mz))) (mz) (ir_pair (ir_n6) (ir_pair (ir_n1) (ir_pair (ir_n4) (ir_pair (ir_n3) (cz))))) (fe_S0) (cv t)) (tmBrUp_q3_0_0 sV sBr ha) (tmBrUp_q3_0_1 sV sBr ha) (tmBrUp_q3_0_2 sV sBr ha) (tmBrUp_q3_0_3 sV sBr ha))))))))))
+						(lambda (%v2515) (xs-pf %v2515))))))
 		(theorem F tmBrUp_g0
 			((L D J V Br class) (sV #"ir_isSet V") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrUp Br)"))
@@ -10948,14 +11099,15 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrUp Br)"))
 			#"bk_chain L J (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 3)
-						(iani (tmBrUp_iend3_0 sV sBr ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmBrUp_iop0_0 sV sBr ha) orl) orl)
-								(ax_mp (ax_mp (tmBrUp_iop1_0 sV sBr ha) orl) orl)
-								(ax_mp (ax_mp (tmBrUp_iop2_0 sV sBr ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 3)
+							(iani (tmBrUp_iend3_0 sV sBr ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmBrUp_iop0_0 sV sBr ha) orl) orl)
+									(ax_mp (ax_mp (tmBrUp_iop1_0 sV sBr ha) orl) orl)
+									(ax_mp (ax_mp (tmBrUp_iop2_0 sV sBr ha) orl) orl))))))))
 		(theorem F tmBrUp_nsp
 			((L J V Br class) (sV #"ir_isSet V") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrUp Br)"))
@@ -10974,41 +11126,45 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrUp Br)") (k0 #"tm_look L Br fe_S0"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) (tmBrUp_s0_0 sBr) ha tm_sl_fe_S0 tm_sok_fe_S0
-						(tmBrUp_ch sV sBr ha) (tmBrUp_o3_0 sV sBr ha) (tmBrUp_G sV sBr ha k0)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) (tmBrUp_s0_0 sBr) ha tm_sl_fe_S0 tm_sok_fe_S0
+							(tmBrUp_ch sV sBr ha) (tmBrUp_o3_0 sV sBr ha) (tmBrUp_G sV sBr ha k0))))))
 		(def F local tmBrUp_Lw ((V Br class)) class
 			#"(ir_pair (ir_block V fe_S0 (fe_tBrUp Br)) (ir_pair (ir_block Br fe_S0 cz) cz))")
 		(theorem F tmBrUp_wl ((V Br class) (sV #"ir_isSet V") (sBr #"ir_isSet Br"))
 			#"bk_list (tmBrUp_Lw V Br) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'Br)
-						(lambda (%u2516)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u2517) (tac-bind (tm-is 'Br) (lambda (%u2518) (tac-bind (tm-is '(fe_S0)) (lambda (%u2519) (tac-bind (tm-is 'Br) (lambda (%u2520) (tac-bind (tm-is '(fe_S0)) (lambda (%u2521) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet ,%u2516 (ir_pairIsSet ,%u2517 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2518 (ir_pairIsSet ,%u2519 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2520 (ir_pairIsSet ,%u2521 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v2522) (xs-pf %v2522)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is 'Br)
+							(lambda (%u2516)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u2517) (tac-bind (tm-is 'Br) (lambda (%u2518) (tac-bind (tm-is '(fe_S0)) (lambda (%u2519) (tac-bind (tm-is 'Br) (lambda (%u2520) (tac-bind (tm-is '(fe_S0)) (lambda (%u2521) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet ,%u2516 (ir_pairIsSet ,%u2517 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2518 (ir_pairIsSet ,%u2519 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2520 (ir_pairIsSet ,%u2521 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v2522) (xs-pf %v2522))))))
 		(theorem F tmBrUp_wnb ((V Br class) (sV #"ir_isSet V") (sBr #"ir_isSet Br"))
 			#"bk_nb (tmBrUp_Lw V Br) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmBrUp_wl sV sBr)))
 		(theorem F tmBrUp_wa ((V Br class) (sV #"ir_isSet V") (sBr #"ir_isSet Br"))
 			#"bk_at (tmBrUp_Lw V Br) mz = ir_block V fe_S0 (fe_tBrUp Br)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'Br)
-						(lambda (%u2523)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u2524) (tac-bind (tm-is 'Br) (lambda (%u2525) (tac-bind (tm-is '(fe_S0)) (lambda (%u2526) (tac-bind (tm-is 'Br) (lambda (%u2527) (tac-bind (tm-is '(fe_S0)) (lambda (%u2528) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet ,%u2523 (ir_pairIsSet ,%u2524 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2525 (ir_pairIsSet ,%u2526 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2527 (ir_pairIsSet ,%u2528 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v2529) (xs-pf %v2529)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is 'Br)
+							(lambda (%u2523)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u2524) (tac-bind (tm-is 'Br) (lambda (%u2525) (tac-bind (tm-is '(fe_S0)) (lambda (%u2526) (tac-bind (tm-is 'Br) (lambda (%u2527) (tac-bind (tm-is '(fe_S0)) (lambda (%u2528) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet ,%u2523 (ir_pairIsSet ,%u2524 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2525 (ir_pairIsSet ,%u2526 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2527 (ir_pairIsSet ,%u2528 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v2529) (xs-pf %v2529))))))
 		(theorem F tmBrUp_wk0 ((V Br class) (sV #"ir_isSet V") (sBr #"ir_isSet Br"))
 			#"tm_look (tmBrUp_Lw V Br) Br fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'Br)
-						(lambda (%u2530)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u2531) (tac-bind (tm-is 'Br) (lambda (%u2532) (tac-bind (tm-is '(fe_S0)) (lambda (%u2533) (tac-bind (tm-is 'Br) (lambda (%u2534) (tac-bind (tm-is '(fe_S0)) (lambda (%u2535) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmBrUp_wnb sV sBr)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet ,%u2530 (ir_pairIsSet ,%u2531 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2532 (ir_pairIsSet ,%u2533 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2534 (ir_pairIsSet ,%u2535 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v2536) (xs-pf %v2536)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is 'Br)
+							(lambda (%u2530)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u2531) (tac-bind (tm-is 'Br) (lambda (%u2532) (tac-bind (tm-is '(fe_S0)) (lambda (%u2533) (tac-bind (tm-is 'Br) (lambda (%u2534) (tac-bind (tm-is '(fe_S0)) (lambda (%u2535) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmBrUp_wnb sV sBr)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet ,%u2530 (ir_pairIsSet ,%u2531 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrUp_s0_0 sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2532 (ir_pairIsSet ,%u2533 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2534 (ir_pairIsSet ,%u2535 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v2536) (xs-pf %v2536))))))
 		(def F local tmBrUp_psi ((L J V Br class)) wff
 			#"(bk_at L J = ir_block V fe_S0 (fe_tBrUp Br)) /\ tm_look L Br fe_S0")
 		# Template `(fe_tBrUp Br)`: block `J` of `L` is supported, given its address targets
@@ -11016,13 +11172,11 @@
 			#"bk_at L J = ir_block V fe_S0 (fe_tBrUp Br) -> tm_look L Br fe_S0 -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u2537)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBrUp Br))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u2538) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBrUp Br))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2539) (tac-bind (xic-w xic-tab '(tm_look L Br (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2540) (tac-bind (xic-w xic-tab '(tm_look L Br (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2541) (tac-return `(exp (mpbird ,%u2537 (La1i (tmBrUp_B sV sBr (cases (mpbid ,%u2538 (Lsyl Lid anl)) (mpbid ,%u2539 (La1i (tmBrUp_wa sV sBr)))) (cases (mpbid ,%u2540 anr) (mpbid ,%u2541 (La1i (tmBrUp_wk0 sV sBr)))))))))))))))))))
-					(lambda (%v2542) (fresh %v2542)))))
+					(xic-w xic-tab '(bk_blockOk L D J) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u2537)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBrUp Br))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u2538) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBrUp Br))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2539) (tac-bind (xic-w xic-tab '(tm_look L Br (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2540) (tac-bind (xic-w xic-tab '(tm_look L Br (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2541) (tac-return `(exp (mpbird ,%u2537 (La1i (tmBrUp_B sV sBr (cases (mpbid ,%u2538 (Lsyl Lid anl)) (mpbid ,%u2539 (La1i (tmBrUp_wa sV sBr)))) (cases (mpbid ,%u2540 anr) (mpbid ,%u2541 (La1i (tmBrUp_wk0 sV sBr)))))))))))))))))))))
 		# Shape `(fe_tBrIf R Br)`
 		(def F local tmBrIf_n6_2 () class
 			#"ir_jmp cz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz))))")
@@ -11660,57 +11814,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u2680)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u2680 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmBrIf_e6_2 sV sR sBr ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e6_2 sV sR sBr ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v2681) (xs-pf %v2681)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u2680)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u2680 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmBrIf_e6_2 sV sR sBr ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e6_2 sV sR sBr ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v2681) (xs-pf %v2681))))))
 		(theorem F tmBrIf_q6_2_1
 			((L J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u2682)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2682 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmBrIf_e6_2 sV sR sBr ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e6_2 sV sR sBr ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v2683) (xs-pf %v2683)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u2682)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2682 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmBrIf_e6_2 sV sR sBr ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e6_2 sV sR sBr ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v2683) (xs-pf %v2683))))))
 		(theorem F tmBrIf_q6_2_2
 			((L J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u2684)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2684 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmBrIf_e6_2 sV sR sBr ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e6_2 sV sR sBr ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v2685) (xs-pf %v2685)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u2684)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2684 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmBrIf_e6_2 sV sR sBr ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e6_2 sV sR sBr ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v2685) (xs-pf %v2685))))))
 		(theorem F tmBrIf_q6_2_3
 			((L J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n4))
-						(lambda (%u2686)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2686 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 4) (Teqcom tm_num4) (tmBrIf_e6_2 sV sR sBr ha) (LT 4 11) (xs_tyS (NAT 2) (LT 2 6) (tmBrIf_r2_0 sV sR sBr ha) (tmBrIf_e2_0 sV sR sBr ha) (tmBrIf_e6_2 sV sR sBr ha) (ADD1 6 4)))))))
-					(lambda (%v2687) (xs-pf %v2687)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n4))
+							(lambda (%u2686)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2686 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 4) (Teqcom tm_num4) (tmBrIf_e6_2 sV sR sBr ha) (LT 4 11) (xs_tyS (NAT 2) (LT 2 6) (tmBrIf_r2_0 sV sR sBr ha) (tmBrIf_e2_0 sV sR sBr ha) (tmBrIf_e6_2 sV sR sBr ha) (ADD1 6 4)))))))
+						(lambda (%v2687) (xs-pf %v2687))))))
 		(theorem F tmBrIf_o6_2
 			((L J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"bk_endOk L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u2688)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))))
-								(lambda (%u2689) (tac-return `(xs_endJmp ,%u2688 ,%u2689 (ISS (fe_S0)) (tmBrIf_d6_2 sV sR sBr ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBrIf_e6_2 sV sR sBr ha) (LT 0 11) (xs_tyT (NAT 1) (LT 1 2) (tmBrIf_r6_1 sV sR sBr ha) (tmBrIf_e6_1 sV sR sBr ha) (tmBrIf_e6_2 sV sR sBr ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n4)))) (xs_nfs (tmBrIf_e6_2 sV sR sBr ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (mz)))) (Tb0 (Tb1 (mz))) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))) (fe_S0) (cv t)) (tmBrIf_q6_2_0 sV sR sBr ha) (tmBrIf_q6_2_1 sV sR sBr ha) (tmBrIf_q6_2_2 sV sR sBr ha) (tmBrIf_q6_2_3 sV sR sBr ha))))))))))
-					(lambda (%v2690) (xs-pf %v2690)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u2688)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))))
+									(lambda (%u2689) (tac-return `(xs_endJmp ,%u2688 ,%u2689 (ISS (fe_S0)) (tmBrIf_d6_2 sV sR sBr ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBrIf_e6_2 sV sR sBr ha) (LT 0 11) (xs_tyT (NAT 1) (LT 1 2) (tmBrIf_r6_1 sV sR sBr ha) (tmBrIf_e6_1 sV sR sBr ha) (tmBrIf_e6_2 sV sR sBr ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n4)))) (xs_nfs (tmBrIf_e6_2 sV sR sBr ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (mz)))) (Tb0 (Tb1 (mz))) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))) (fe_S0) (cv t)) (tmBrIf_q6_2_0 sV sR sBr ha) (tmBrIf_q6_2_1 sV sR sBr ha) (tmBrIf_q6_2_2 sV sR sBr ha) (tmBrIf_q6_2_3 sV sR sBr ha))))))))))
+						(lambda (%v2690) (xs-pf %v2690))))))
 		(theorem F tmBrIf_o7_0
 			((L D J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)") (k1 #"tm_look L Br fe_S0"))
@@ -11727,57 +11886,62 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u2694)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u2694 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmBrIf_e8_0 sV sR sBr ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e8_0 sV sR sBr ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v2695) (xs-pf %v2695)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u2694)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u2694 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmBrIf_e8_0 sV sR sBr ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e8_0 sV sR sBr ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v2695) (xs-pf %v2695))))))
 		(theorem F tmBrIf_q8_0_1
 			((L J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u2696)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2696 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmBrIf_e8_0 sV sR sBr ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e8_0 sV sR sBr ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v2697) (xs-pf %v2697)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u2696)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u2696 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmBrIf_e8_0 sV sR sBr ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e8_0 sV sR sBr ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v2697) (xs-pf %v2697))))))
 		(theorem F tmBrIf_q8_0_2
 			((L J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u2698)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2698 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmBrIf_e8_0 sV sR sBr ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e8_0 sV sR sBr ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v2699) (xs-pf %v2699)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u2698)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u2698 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmBrIf_e8_0 sV sR sBr ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmBrIf_k sV sR sBr ha) (tmBrIf_e8_0 sV sR sBr ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmBrIf_sig sV sR sBr ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v2699) (xs-pf %v2699))))))
 		(theorem F tmBrIf_q8_0_3
 			((L J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n4 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n4))
-						(lambda (%u2700)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2700 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 4) (Teqcom tm_num4) (tmBrIf_e8_0 sV sR sBr ha) (LT 4 11) (xs_tyS (NAT 2) (LT 2 8) (tmBrIf_r2_0 sV sR sBr ha) (tmBrIf_e2_0 sV sR sBr ha) (tmBrIf_e8_0 sV sR sBr ha) (ADD1 6 4)))))))
-					(lambda (%v2701) (xs-pf %v2701)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n4))
+							(lambda (%u2700)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u2700 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n4)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 4) (Teqcom tm_num4) (tmBrIf_e8_0 sV sR sBr ha) (LT 4 11) (xs_tyS (NAT 2) (LT 2 8) (tmBrIf_r2_0 sV sR sBr ha) (tmBrIf_e2_0 sV sR sBr ha) (tmBrIf_e8_0 sV sR sBr ha) (ADD1 6 4)))))))
+						(lambda (%v2701) (xs-pf %v2701))))))
 		(theorem F tmBrIf_o8_0
 			((L J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"bk_endOk L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u2702)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))))
-								(lambda (%u2703) (tac-return `(xs_endJmp ,%u2702 ,%u2703 (ISS (fe_S0)) (tmBrIf_d8_0 sV sR sBr ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBrIf_e8_0 sV sR sBr ha) (LT 0 11) (xs_tyS (NAT 7) (LT 7 8) (tmBrIf_r7_0 sV sR sBr ha) (tmBrIf_e7_0 sV sR sBr ha) (tmBrIf_e8_0 sV sR sBr ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n4)))) (xs_nfs (tmBrIf_e8_0 sV sR sBr ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))) (fe_S0) (cv t)) (tmBrIf_q8_0_0 sV sR sBr ha) (tmBrIf_q8_0_1 sV sR sBr ha) (tmBrIf_q8_0_2 sV sR sBr ha) (tmBrIf_q8_0_3 sV sR sBr ha))))))))))
-					(lambda (%v2704) (xs-pf %v2704)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u2702)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))))
+									(lambda (%u2703) (tac-return `(xs_endJmp ,%u2702 ,%u2703 (ISS (fe_S0)) (tmBrIf_d8_0 sV sR sBr ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBrIf_e8_0 sV sR sBr ha) (LT 0 11) (xs_tyS (NAT 7) (LT 7 8) (tmBrIf_r7_0 sV sR sBr ha) (tmBrIf_e7_0 sV sR sBr ha) (tmBrIf_e8_0 sV sR sBr ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n4)))) (xs_nfs (tmBrIf_e8_0 sV sR sBr ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n4) (cz))))) (fe_S0) (cv t)) (tmBrIf_q8_0_0 sV sR sBr ha) (tmBrIf_q8_0_1 sV sR sBr ha) (tmBrIf_q8_0_2 sV sR sBr ha) (tmBrIf_q8_0_3 sV sR sBr ha))))))))))
+						(lambda (%v2704) (xs-pf %v2704))))))
 		(theorem F tmBrIf_g0
 			((L D J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)") (hd #"r34_decls D"))
@@ -11813,25 +11977,27 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"bk_glen L J (Tb0 (Tb1 (Tb1 mz))) (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(xs-pf
-					'(xs_glenI (tmBrIf_ibr6_0 sV sR sBr ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2)
-						(tmBrIf_iend6_2 sV sR sBr ha)
-						(CALL t
-							(wi (paLT (mz) (cv t))
-								(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))))
-							(La1i (ax_mp (ax_mp (tmBrIf_iop6_1 sV sR sBr ha) orr) orl))
-							(La1i (ax_mp (ax_mp (SUC 2) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_glenI (tmBrIf_ibr6_0 sV sR sBr ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2)
+							(tmBrIf_iend6_2 sV sR sBr ha)
+							(CALL t
+								(wi (paLT (mz) (cv t))
+									(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))))
+								(La1i (ax_mp (ax_mp (tmBrIf_iop6_1 sV sR sBr ha) orr) orl))
+								(La1i (ax_mp (ax_mp (SUC 2) orl) orl))))))))
 		(theorem F tmBrIf_g6
 			((L D J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)") (k0 #"tm_look L R fe_S0"))
 			#"bk_grpOk L D J (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u2705)
-							(tac-return
-								`(xs_grpBr ,%u2705 (tmBrIf_s6_1 sR) (tmBrIf_s7_0 sBr) (NAT 3) (tmBrIf_d6_0 sV sR sBr ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBrIf_e6_0 sV sR sBr ha) (LT 0 10) (xs_tyS (NAT 5) (LT 5 6) (tmBrIf_r5_0 sV sR sBr ha) (tmBrIf_e5_0 sV sR sBr ha) (tmBrIf_e6_0 sV sR sBr ha) (ADD1 9 0))) (xs_nfs1 (tmBrIf_e6_0 sV sR sBr ha) (NAT 10) (LT 10 64)) (tmBrIf_glen6 sV sR sBr ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmBrIf_o6_1 sV sR sBr ha k0)) orr)) (La1i (ax_mp (iani (SUC 2) (tmBrIf_o6_2 sV sR sBr ha)) orl)))))))
-					(lambda (%v2706) (xs-pf %v2706)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u2705)
+								(tac-return
+									`(xs_grpBr ,%u2705 (tmBrIf_s6_1 sR) (tmBrIf_s7_0 sBr) (NAT 3) (tmBrIf_d6_0 sV sR sBr ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmBrIf_e6_0 sV sR sBr ha) (LT 0 10) (xs_tyS (NAT 5) (LT 5 6) (tmBrIf_r5_0 sV sR sBr ha) (tmBrIf_e5_0 sV sR sBr ha) (tmBrIf_e6_0 sV sR sBr ha) (ADD1 9 0))) (xs_nfs1 (tmBrIf_e6_0 sV sR sBr ha) (NAT 10) (LT 10 64)) (tmBrIf_glen6 sV sR sBr ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmBrIf_o6_1 sV sR sBr ha k0)) orr)) (La1i (ax_mp (iani (SUC 2) (tmBrIf_o6_2 sV sR sBr ha)) orl)))))))
+						(lambda (%v2706) (xs-pf %v2706))))))
 		(theorem F tmBrIf_g7
 			((L D J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)") (k1 #"tm_look L Br fe_S0"))
@@ -11842,19 +12008,20 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
 			#"bk_chain L J (Tb0 (Tb0 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 8)
-						(iani (tmBrIf_iend8_0 sV sR sBr ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmBrIf_iop0_0 sV sR sBr ha) orl) orl)
-								(ax_mp (ax_mp (tmBrIf_iop1_0 sV sR sBr ha) orl) orl)
-								(ax_mp (ax_mp (tmBrIf_iop2_0 sV sR sBr ha) orl) orl)
-								(ax_mp (ax_mp (tmBrIf_iop3_0 sV sR sBr ha) orl) orl)
-								(ax_mp (ax_mp (tmBrIf_iop4_0 sV sR sBr ha) orl) orl)
-								(ax_mp (ax_mp (tmBrIf_iop5_0 sV sR sBr ha) orl) orl)
-								(ax_mp (tmBrIf_ibr6_0 sV sR sBr ha) orr)
-								(ax_mp (ax_mp (tmBrIf_iop7_0 sV sR sBr ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 8)
+							(iani (tmBrIf_iend8_0 sV sR sBr ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmBrIf_iop0_0 sV sR sBr ha) orl) orl)
+									(ax_mp (ax_mp (tmBrIf_iop1_0 sV sR sBr ha) orl) orl)
+									(ax_mp (ax_mp (tmBrIf_iop2_0 sV sR sBr ha) orl) orl)
+									(ax_mp (ax_mp (tmBrIf_iop3_0 sV sR sBr ha) orl) orl)
+									(ax_mp (ax_mp (tmBrIf_iop4_0 sV sR sBr ha) orl) orl)
+									(ax_mp (ax_mp (tmBrIf_iop5_0 sV sR sBr ha) orl) orl)
+									(ax_mp (tmBrIf_ibr6_0 sV sR sBr ha) orr)
+									(ax_mp (ax_mp (tmBrIf_iop7_0 sV sR sBr ha) orl) orl))))))))
 		(theorem F tmBrIf_nsp
 			((L J V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)"))
@@ -11876,50 +12043,55 @@
 				(k1 #"tm_look L Br fe_S0") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) (tmBrIf_s0_0 sR sBr) ha tm_sl_fe_S0 tm_sok_fe_S0
-						(tmBrIf_ch sV sR sBr ha) (tmBrIf_o8_0 sV sR sBr ha) (tmBrIf_G sV sR sBr ha k0 k1 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) (tmBrIf_s0_0 sR sBr) ha tm_sl_fe_S0 tm_sok_fe_S0
+							(tmBrIf_ch sV sR sBr ha) (tmBrIf_o8_0 sV sR sBr ha) (tmBrIf_G sV sR sBr ha k0 k1 hd))))))
 		(def F local tmBrIf_Lw ((V R Br class)) class
 			#"(ir_pair (ir_block V fe_S0 (fe_tBrIf R Br)) (ir_pair (ir_block R fe_S0 cz) (ir_pair (ir_block Br fe_S0 cz) cz)))")
 		(theorem F tmBrIf_wl ((V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br"))
 			#"bk_list (tmBrIf_Lw V R Br) (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u2707)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u2708) (tac-bind (tm-is 'Br) (lambda (%u2709) (tac-bind (tm-is '(fe_S0)) (lambda (%u2710) (tac-bind (tm-is 'R) (lambda (%u2711) (tac-bind (tm-is '(fe_S0)) (lambda (%u2712) (tac-bind (tm-is 'Br) (lambda (%u2713) (tac-bind (tm-is '(fe_S0)) (lambda (%u2714) (tac-bind (tm-is 'R) (lambda (%u2715) (tac-bind (tm-is '(fe_S0)) (lambda (%u2716) (tac-bind (tm-is 'Br) (lambda (%u2717) (tac-bind (tm-is '(fe_S0)) (lambda (%u2718) (tac-bind (tm-is 'Br) (lambda (%u2719) (tac-bind (tm-is '(fe_S0)) (lambda (%u2720) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet ,%u2707 (ir_pairIsSet ,%u2708 ir_czIsSet)) (ir_pairIsSet ,%u2709 (ir_pairIsSet ,%u2710 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2711 (ir_pairIsSet ,%u2712 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2713 (ir_pairIsSet ,%u2714 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2715 (ir_pairIsSet ,%u2716 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2717 (ir_pairIsSet ,%u2718 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2719 (ir_pairIsSet ,%u2720 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 3))))))))))))))))))))))))))))))
-					(lambda (%v2721) (xs-pf %v2721)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u2707)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u2708) (tac-bind (tm-is 'Br) (lambda (%u2709) (tac-bind (tm-is '(fe_S0)) (lambda (%u2710) (tac-bind (tm-is 'R) (lambda (%u2711) (tac-bind (tm-is '(fe_S0)) (lambda (%u2712) (tac-bind (tm-is 'Br) (lambda (%u2713) (tac-bind (tm-is '(fe_S0)) (lambda (%u2714) (tac-bind (tm-is 'R) (lambda (%u2715) (tac-bind (tm-is '(fe_S0)) (lambda (%u2716) (tac-bind (tm-is 'Br) (lambda (%u2717) (tac-bind (tm-is '(fe_S0)) (lambda (%u2718) (tac-bind (tm-is 'Br) (lambda (%u2719) (tac-bind (tm-is '(fe_S0)) (lambda (%u2720) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet ,%u2707 (ir_pairIsSet ,%u2708 ir_czIsSet)) (ir_pairIsSet ,%u2709 (ir_pairIsSet ,%u2710 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2711 (ir_pairIsSet ,%u2712 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2713 (ir_pairIsSet ,%u2714 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2715 (ir_pairIsSet ,%u2716 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2717 (ir_pairIsSet ,%u2718 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2719 (ir_pairIsSet ,%u2720 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 3))))))))))))))))))))))))))))))
+						(lambda (%v2721) (xs-pf %v2721))))))
 		(theorem F tmBrIf_wnb ((V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br"))
 			#"bk_nb (tmBrIf_Lw V R Br) = (Tb1 (Tb1 mz))"
 			'(xi_listLen (tmBrIf_wl sV sR sBr)))
 		(theorem F tmBrIf_wa ((V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br"))
 			#"bk_at (tmBrIf_Lw V R Br) mz = ir_block V fe_S0 (fe_tBrIf R Br)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u2722)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u2723) (tac-bind (tm-is 'Br) (lambda (%u2724) (tac-bind (tm-is '(fe_S0)) (lambda (%u2725) (tac-bind (tm-is 'R) (lambda (%u2726) (tac-bind (tm-is '(fe_S0)) (lambda (%u2727) (tac-bind (tm-is 'Br) (lambda (%u2728) (tac-bind (tm-is '(fe_S0)) (lambda (%u2729) (tac-bind (tm-is 'R) (lambda (%u2730) (tac-bind (tm-is '(fe_S0)) (lambda (%u2731) (tac-bind (tm-is 'Br) (lambda (%u2732) (tac-bind (tm-is '(fe_S0)) (lambda (%u2733) (tac-bind (tm-is 'Br) (lambda (%u2734) (tac-bind (tm-is '(fe_S0)) (lambda (%u2735) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet ,%u2722 (ir_pairIsSet ,%u2723 ir_czIsSet)) (ir_pairIsSet ,%u2724 (ir_pairIsSet ,%u2725 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2726 (ir_pairIsSet ,%u2727 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2728 (ir_pairIsSet ,%u2729 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2730 (ir_pairIsSet ,%u2731 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2732 (ir_pairIsSet ,%u2733 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2734 (ir_pairIsSet ,%u2735 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))))))))))))))))))
-					(lambda (%v2736) (xs-pf %v2736)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u2722)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u2723) (tac-bind (tm-is 'Br) (lambda (%u2724) (tac-bind (tm-is '(fe_S0)) (lambda (%u2725) (tac-bind (tm-is 'R) (lambda (%u2726) (tac-bind (tm-is '(fe_S0)) (lambda (%u2727) (tac-bind (tm-is 'Br) (lambda (%u2728) (tac-bind (tm-is '(fe_S0)) (lambda (%u2729) (tac-bind (tm-is 'R) (lambda (%u2730) (tac-bind (tm-is '(fe_S0)) (lambda (%u2731) (tac-bind (tm-is 'Br) (lambda (%u2732) (tac-bind (tm-is '(fe_S0)) (lambda (%u2733) (tac-bind (tm-is 'Br) (lambda (%u2734) (tac-bind (tm-is '(fe_S0)) (lambda (%u2735) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet ,%u2722 (ir_pairIsSet ,%u2723 ir_czIsSet)) (ir_pairIsSet ,%u2724 (ir_pairIsSet ,%u2725 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2726 (ir_pairIsSet ,%u2727 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2728 (ir_pairIsSet ,%u2729 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2730 (ir_pairIsSet ,%u2731 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2732 (ir_pairIsSet ,%u2733 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2734 (ir_pairIsSet ,%u2735 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))))))))))))))))))
+						(lambda (%v2736) (xs-pf %v2736))))))
 		(theorem F tmBrIf_wk0 ((V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br"))
 			#"tm_look (tmBrIf_Lw V R Br) R fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u2737)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u2738) (tac-bind (tm-is 'Br) (lambda (%u2739) (tac-bind (tm-is '(fe_S0)) (lambda (%u2740) (tac-bind (tm-is 'R) (lambda (%u2741) (tac-bind (tm-is '(fe_S0)) (lambda (%u2742) (tac-bind (tm-is 'Br) (lambda (%u2743) (tac-bind (tm-is '(fe_S0)) (lambda (%u2744) (tac-bind (tm-is 'R) (lambda (%u2745) (tac-bind (tm-is '(fe_S0)) (lambda (%u2746) (tac-bind (tm-is 'Br) (lambda (%u2747) (tac-bind (tm-is '(fe_S0)) (lambda (%u2748) (tac-bind (tm-is 'Br) (lambda (%u2749) (tac-bind (tm-is '(fe_S0)) (lambda (%u2750) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmBrIf_wnb sV sR sBr)) (LT 1 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet ,%u2737 (ir_pairIsSet ,%u2738 ir_czIsSet)) (ir_pairIsSet ,%u2739 (ir_pairIsSet ,%u2740 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2741 (ir_pairIsSet ,%u2742 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2743 (ir_pairIsSet ,%u2744 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2745 (ir_pairIsSet ,%u2746 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2747 (ir_pairIsSet ,%u2748 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2749 (ir_pairIsSet ,%u2750 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))))))))))))))))))
-					(lambda (%v2751) (xs-pf %v2751)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u2737)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u2738) (tac-bind (tm-is 'Br) (lambda (%u2739) (tac-bind (tm-is '(fe_S0)) (lambda (%u2740) (tac-bind (tm-is 'R) (lambda (%u2741) (tac-bind (tm-is '(fe_S0)) (lambda (%u2742) (tac-bind (tm-is 'Br) (lambda (%u2743) (tac-bind (tm-is '(fe_S0)) (lambda (%u2744) (tac-bind (tm-is 'R) (lambda (%u2745) (tac-bind (tm-is '(fe_S0)) (lambda (%u2746) (tac-bind (tm-is 'Br) (lambda (%u2747) (tac-bind (tm-is '(fe_S0)) (lambda (%u2748) (tac-bind (tm-is 'Br) (lambda (%u2749) (tac-bind (tm-is '(fe_S0)) (lambda (%u2750) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmBrIf_wnb sV sR sBr)) (LT 1 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet ,%u2737 (ir_pairIsSet ,%u2738 ir_czIsSet)) (ir_pairIsSet ,%u2739 (ir_pairIsSet ,%u2740 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2741 (ir_pairIsSet ,%u2742 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2743 (ir_pairIsSet ,%u2744 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2745 (ir_pairIsSet ,%u2746 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2747 (ir_pairIsSet ,%u2748 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2749 (ir_pairIsSet ,%u2750 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))))))))))))))))))
+						(lambda (%v2751) (xs-pf %v2751))))))
 		(theorem F tmBrIf_wk1 ((V R Br class) (sV #"ir_isSet V") (sR #"ir_isSet R") (sBr #"ir_isSet Br"))
 			#"tm_look (tmBrIf_Lw V R Br) Br fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u2752)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u2753) (tac-bind (tm-is 'Br) (lambda (%u2754) (tac-bind (tm-is '(fe_S0)) (lambda (%u2755) (tac-bind (tm-is 'R) (lambda (%u2756) (tac-bind (tm-is '(fe_S0)) (lambda (%u2757) (tac-bind (tm-is 'Br) (lambda (%u2758) (tac-bind (tm-is '(fe_S0)) (lambda (%u2759) (tac-bind (tm-is 'R) (lambda (%u2760) (tac-bind (tm-is '(fe_S0)) (lambda (%u2761) (tac-bind (tm-is 'Br) (lambda (%u2762) (tac-bind (tm-is '(fe_S0)) (lambda (%u2763) (tac-bind (tm-is 'Br) (lambda (%u2764) (tac-bind (tm-is '(fe_S0)) (lambda (%u2765) (tac-return `(tm_lookI (NAT 2) (mpbir (ordLtCongR (tmBrIf_wnb sV sR sBr)) (LT 2 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet ,%u2752 (ir_pairIsSet ,%u2753 ir_czIsSet)) (ir_pairIsSet ,%u2754 (ir_pairIsSet ,%u2755 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2756 (ir_pairIsSet ,%u2757 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2758 (ir_pairIsSet ,%u2759 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2760 (ir_pairIsSet ,%u2761 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2762 (ir_pairIsSet ,%u2763 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2764 (ir_pairIsSet ,%u2765 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2)))))))))))))))))))))))))))))))
-					(lambda (%v2766) (xs-pf %v2766)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u2752)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u2753) (tac-bind (tm-is 'Br) (lambda (%u2754) (tac-bind (tm-is '(fe_S0)) (lambda (%u2755) (tac-bind (tm-is 'R) (lambda (%u2756) (tac-bind (tm-is '(fe_S0)) (lambda (%u2757) (tac-bind (tm-is 'Br) (lambda (%u2758) (tac-bind (tm-is '(fe_S0)) (lambda (%u2759) (tac-bind (tm-is 'R) (lambda (%u2760) (tac-bind (tm-is '(fe_S0)) (lambda (%u2761) (tac-bind (tm-is 'Br) (lambda (%u2762) (tac-bind (tm-is '(fe_S0)) (lambda (%u2763) (tac-bind (tm-is 'Br) (lambda (%u2764) (tac-bind (tm-is '(fe_S0)) (lambda (%u2765) (tac-return `(tm_lookI (NAT 2) (mpbir (ordLtCongR (tmBrIf_wnb sV sR sBr)) (LT 2 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet ,%u2752 (ir_pairIsSet ,%u2753 ir_czIsSet)) (ir_pairIsSet ,%u2754 (ir_pairIsSet ,%u2755 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmBrIf_s0_0 sR sBr))) (ir_pairIsSet (ir_pairIsSet ,%u2756 (ir_pairIsSet ,%u2757 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2758 (ir_pairIsSet ,%u2759 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u2760 (ir_pairIsSet ,%u2761 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2762 (ir_pairIsSet ,%u2763 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u2764 (ir_pairIsSet ,%u2765 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2)))))))))))))))))))))))))))))))
+						(lambda (%v2766) (xs-pf %v2766))))))
 		(def F local tmBrIf_psi ((L D J V R Br class)) wff
 			#"(((bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br)) /\ tm_look L R fe_S0) /\ tm_look L Br fe_S0) /\ r34_decls D")
 		# Template `(fe_tBrIf R Br)`: block `J` of `L` is supported, given its address targets and the declarations
@@ -11928,14 +12100,12 @@
 			#"bk_at L J = ir_block V fe_S0 (fe_tBrIf R Br) -> tm_look L R fe_S0 -> tm_look L Br fe_S0 -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u2767)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBrIf R Br))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u2768) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBrIf R Br))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2769) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2770) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2771) (tac-bind (xic-w xic-tab '(tm_look L Br (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2772) (tac-bind (xic-w xic-tab '(tm_look L Br (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2773) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2774) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2775) (tac-return `(exp (exp (exp (mpbird ,%u2767 (La1i (tmBrIf_B sV sR sBr (cases (mpbid ,%u2768 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u2769 (La1i (tmBrIf_wa sV sR sBr)))) (cases (mpbid ,%u2770 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u2771 (La1i (tmBrIf_wk0 sV sR sBr)))) (cases (mpbid ,%u2772 (Lsyl anr anl)) (mpbid ,%u2773 (La1i (tmBrIf_wk1 sV sR sBr)))) (cases (mpbid ,%u2774 anr) (mpbid ,%u2775 (La1i tm_declsDw))))))))))))))))))))))))))))
-					(lambda (%v2776) (fresh %v2776)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u2767)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBrIf R Br))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u2768) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tBrIf R Br))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2769) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2770) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2771) (tac-bind (xic-w xic-tab '(tm_look L Br (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2772) (tac-bind (xic-w xic-tab '(tm_look L Br (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2773) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u2774) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u2775) (tac-return `(exp (exp (exp (mpbird ,%u2767 (La1i (tmBrIf_B sV sR sBr (cases (mpbid ,%u2768 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u2769 (La1i (tmBrIf_wa sV sR sBr)))) (cases (mpbid ,%u2770 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u2771 (La1i (tmBrIf_wk0 sV sR sBr)))) (cases (mpbid ,%u2772 (Lsyl anr anl)) (mpbid ,%u2773 (La1i (tmBrIf_wk1 sV sR sBr)))) (cases (mpbid ,%u2774 anr) (mpbid ,%u2775 (La1i tm_declsDw))))))))))))))))))))))))))))))
 		# Shape `(fe_tCall Np Nl Nr Cc Bd R)`
 		(def F local tmCall_n6_2 () class #"ir_exit cz")
 		(theorem F tmCall_s6_2 () #"ir_isSet tmCall_n6_2"
@@ -14213,97 +14383,105 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz))))) mz (ir_pair ir_n1 (ir_pair fe_i18 (ir_pair ir_n2 (ir_pair ir_n10 (ir_pair ir_n4 (ir_pair ir_n5 (ir_pair fe_i23 cz))))))) fe_sZf mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n1))
-						(lambda (%u3247)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 6) (NAT 7) tm_slen_fe_sZf (ADD1 6 0) xs_finZ ,%u3247 (ISS (ir_tCode (fe_S0))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 0) tm_sn_fe_sZf_6 (xs_argI (NAT 1) (Teqcom tm_num1) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 1 27) (xs_tyS (NAT 28) (LT 28 30) (tmCall_r28_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e28_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 25 1)))))))
-					(lambda (%v3248) (xs-pf %v3248)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n1))
+							(lambda (%u3247)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 6) (NAT 7) tm_slen_fe_sZf (ADD1 6 0) xs_finZ ,%u3247 (ISS (ir_tCode (fe_S0))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 0) tm_sn_fe_sZf_6 (xs_argI (NAT 1) (Teqcom tm_num1) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 1 27) (xs_tyS (NAT 28) (LT 28 30) (tmCall_r28_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e28_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 25 1)))))))
+						(lambda (%v3248) (xs-pf %v3248))))))
 		(theorem F tmCall_q30_0_1
 			((L J V Np Nl Nr Cc Bd R class) (sV #"ir_isSet V") (sNp #"ir_isSet Np") (sNl #"ir_isSet Nl")
 				(sNr #"ir_isSet Nr") (sCc #"ir_isSet Cc") (sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz))))) mz (ir_pair ir_n1 (ir_pair fe_i18 (ir_pair ir_n2 (ir_pair ir_n10 (ir_pair ir_n4 (ir_pair ir_n5 (ir_pair fe_i23 cz))))))) fe_sZf (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_i18))
-						(lambda (%u3249)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 5) (NAT 7) tm_slen_fe_sZf (ADD1 5 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u3249 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 1) tm_sn_fe_sZf_5 (xs_argI (NAT 18) (Teqcom tm_num18) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 18 27) (xs_tyS (NAT 4) (LT 4 30) (tmCall_r4_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e4_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 8 18)))))))
-					(lambda (%v3250) (xs-pf %v3250)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(fe_i18))
+							(lambda (%u3249)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 5) (NAT 7) tm_slen_fe_sZf (ADD1 5 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u3249 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 1) tm_sn_fe_sZf_5 (xs_argI (NAT 18) (Teqcom tm_num18) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 18 27) (xs_tyS (NAT 4) (LT 4 30) (tmCall_r4_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e4_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 8 18)))))))
+						(lambda (%v3250) (xs-pf %v3250))))))
 		(theorem F tmCall_q30_0_2
 			((L J V Np Nl Nr Cc Bd R class) (sV #"ir_isSet V") (sNp #"ir_isSet Np") (sNl #"ir_isSet Nl")
 				(sNr #"ir_isSet Nr") (sCc #"ir_isSet Cc") (sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz))))) mz (ir_pair ir_n1 (ir_pair fe_i18 (ir_pair ir_n2 (ir_pair ir_n10 (ir_pair ir_n4 (ir_pair ir_n5 (ir_pair fe_i23 cz))))))) fe_sZf (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n2))
-						(lambda (%u3251)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 4) (NAT 7) tm_slen_fe_sZf (ADD1 4 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u3251 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 2) tm_sn_fe_sZf_4 (xs_argI (NAT 2) (Teqcom tm_num2) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 2 27) (xs_tyS (NAT 27) (LT 27 30) (tmCall_r27_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e27_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 24 2)))))))
-					(lambda (%v3252) (xs-pf %v3252)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n2))
+							(lambda (%u3251)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 4) (NAT 7) tm_slen_fe_sZf (ADD1 4 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u3251 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 2) tm_sn_fe_sZf_4 (xs_argI (NAT 2) (Teqcom tm_num2) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 2 27) (xs_tyS (NAT 27) (LT 27 30) (tmCall_r27_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e27_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 24 2)))))))
+						(lambda (%v3252) (xs-pf %v3252))))))
 		(theorem F tmCall_q30_0_3
 			((L J V Np Nl Nr Cc Bd R class) (sV #"ir_isSet V") (sNp #"ir_isSet Np") (sNl #"ir_isSet Nl")
 				(sNr #"ir_isSet Nr") (sCc #"ir_isSet Cc") (sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz))))) mz (ir_pair ir_n1 (ir_pair fe_i18 (ir_pair ir_n2 (ir_pair ir_n10 (ir_pair ir_n4 (ir_pair ir_n5 (ir_pair fe_i23 cz))))))) fe_sZf (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u3253)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 3) (NAT 7) tm_slen_fe_sZf (ADD1 3 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u3253 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 3) tm_sn_fe_sZf_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 10 27) (xs_tyS (NAT 15) (LT 15 30) (tmCall_r15_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e15_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 16 10)))))))
-					(lambda (%v3254) (xs-pf %v3254)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u3253)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 3) (NAT 7) tm_slen_fe_sZf (ADD1 3 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u3253 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 3) tm_sn_fe_sZf_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 10 27) (xs_tyS (NAT 15) (LT 15 30) (tmCall_r15_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e15_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 16 10)))))))
+						(lambda (%v3254) (xs-pf %v3254))))))
 		(theorem F tmCall_q30_0_4
 			((L J V Np Nl Nr Cc Bd R class) (sV #"ir_isSet V") (sNp #"ir_isSet Np") (sNl #"ir_isSet Nl")
 				(sNr #"ir_isSet Nr") (sCc #"ir_isSet Cc") (sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz))))) mz (ir_pair ir_n1 (ir_pair fe_i18 (ir_pair ir_n2 (ir_pair ir_n10 (ir_pair ir_n4 (ir_pair ir_n5 (ir_pair fe_i23 cz))))))) fe_sZf (Tb0 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n4))
-						(lambda (%u3255)
-							(tac-return
-								`(xs_jT (NAT 4) (NAT 2) (NAT 7) tm_slen_fe_sZf (ADD1 2 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))) ,%u3255 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 4) tm_sn_fe_sZf_2 (xs_argI (NAT 4) (Teqcom tm_num4) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 4 27) (xs_tyS (NAT 25) (LT 25 30) (tmCall_r25_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e25_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 22 4)))))))
-					(lambda (%v3256) (xs-pf %v3256)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n4))
+							(lambda (%u3255)
+								(tac-return
+									`(xs_jT (NAT 4) (NAT 2) (NAT 7) tm_slen_fe_sZf (ADD1 2 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))) ,%u3255 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 4) tm_sn_fe_sZf_2 (xs_argI (NAT 4) (Teqcom tm_num4) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 4 27) (xs_tyS (NAT 25) (LT 25 30) (tmCall_r25_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e25_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 22 4)))))))
+						(lambda (%v3256) (xs-pf %v3256))))))
 		(theorem F tmCall_q30_0_5
 			((L J V Np Nl Nr Cc Bd R class) (sV #"ir_isSet V") (sNp #"ir_isSet Np") (sNl #"ir_isSet Nl")
 				(sNr #"ir_isSet Nr") (sCc #"ir_isSet Cc") (sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz))))) mz (ir_pair ir_n1 (ir_pair fe_i18 (ir_pair ir_n2 (ir_pair ir_n10 (ir_pair ir_n4 (ir_pair ir_n5 (ir_pair fe_i23 cz))))))) fe_sZf (Tb1 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n5))
-						(lambda (%u3257)
-							(tac-return
-								`(xs_jT (NAT 5) (NAT 1) (NAT 7) tm_slen_fe_sZf (ADD1 1 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))) ,%u3257 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 5) tm_sn_fe_sZf_1 (xs_argI (NAT 5) (Teqcom tm_num5) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 5 27) (xs_tyS (NAT 24) (LT 24 30) (tmCall_r24_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e24_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 21 5)))))))
-					(lambda (%v3258) (xs-pf %v3258)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n5))
+							(lambda (%u3257)
+								(tac-return
+									`(xs_jT (NAT 5) (NAT 1) (NAT 7) tm_slen_fe_sZf (ADD1 1 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))) ,%u3257 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 5) tm_sn_fe_sZf_1 (xs_argI (NAT 5) (Teqcom tm_num5) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 5 27) (xs_tyS (NAT 24) (LT 24 30) (tmCall_r24_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e24_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 21 5)))))))
+						(lambda (%v3258) (xs-pf %v3258))))))
 		(theorem F tmCall_q30_0_6
 			((L J V Np Nl Nr Cc Bd R class) (sV #"ir_isSet V") (sNp #"ir_isSet Np") (sNl #"ir_isSet Nl")
 				(sNr #"ir_isSet Nr") (sCc #"ir_isSet Cc") (sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz))))) mz (ir_pair ir_n1 (ir_pair fe_i18 (ir_pair ir_n2 (ir_pair ir_n10 (ir_pair ir_n4 (ir_pair ir_n5 (ir_pair fe_i23 cz))))))) fe_sZf (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_i23))
-						(lambda (%u3259)
-							(tac-return
-								`(xs_jT (NAT 6) (NAT 0) (NAT 7) tm_slen_fe_sZf (ADD1 0 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))))) ,%u3259 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 6) tm_sn_fe_sZf_0 (xs_argI (NAT 23) (Teqcom tm_num23) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 23 27) (xs_tyP (NAT 0) (LT 0 4) (tmCall_k sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (Teqtr (ADD 27 0) (Teqcom (ADD 23 4))) (mpbir (xi_k_bk_nth_0 (tmCall_sig sV sNp sNl sNr sCc sBd sR ha)) tm_sn_fe_S0_0)))))))
-					(lambda (%v3260) (xs-pf %v3260)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
+					(tac-bind
+						(tac-bind (tm-is '(fe_i23))
+							(lambda (%u3259)
+								(tac-return
+									`(xs_jT (NAT 6) (NAT 0) (NAT 7) tm_slen_fe_sZf (ADD1 0 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))))) ,%u3259 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)) 6) tm_sn_fe_sZf_0 (xs_argI (NAT 23) (Teqcom tm_num23) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 23 27) (xs_tyP (NAT 0) (LT 0 4) (tmCall_k sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (Teqtr (ADD 27 0) (Teqcom (ADD 23 4))) (mpbir (xi_k_bk_nth_0 (tmCall_sig sV sNp sNl sNr sCc sBd sR ha)) tm_sn_fe_S0_0)))))))
+						(lambda (%v3260) (xs-pf %v3260))))))
 		(theorem F tmCall_o30_0
 			((L J V Np Nl Nr Cc Bd R class) (sV #"ir_isSet V") (sNp #"ir_isSet Np") (sNl #"ir_isSet Nl")
 				(sNr #"ir_isSet Nr") (sCc #"ir_isSet Cc") (sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)"))
 			#"bk_endOk L J (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz))))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u3261)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n1) (ir_pair (fe_i18) (ir_pair (ir_n2) (ir_pair (ir_n10) (ir_pair (ir_n4) (ir_pair (ir_n5) (ir_pair (fe_i23) (cz)))))))))
-								(lambda (%u3262) (tac-return `(xs_endJmp ,%u3261 ,%u3262 (ISS (fe_sZf)) (tmCall_d30_0 sV sNp sNl sNr sCc sBd sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 0 27) (xs_tyS (NAT 29) (LT 29 30) (tmCall_r29_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e29_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 26 0))) (mpbir (xs_listC1 tm_slen_fe_sZf) (LST ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)))) (xs_nfs (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) tm_slen_fe_sZf (ADD 27 7) (NAT 34) (LT 34 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_sZf) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (mz)))))) (mz) (ir_pair (ir_n1) (ir_pair (fe_i18) (ir_pair (ir_n2) (ir_pair (ir_n10) (ir_pair (ir_n4) (ir_pair (ir_n5) (ir_pair (fe_i23) (cz)))))))) (fe_sZf) (cv t)) (tmCall_q30_0_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_1 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_2 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_3 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_4 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_5 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_6 sV sNp sNl sNr sCc sBd sR ha))))))))))
-					(lambda (%v3263) (xs-pf %v3263)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u3261)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n1) (ir_pair (fe_i18) (ir_pair (ir_n2) (ir_pair (ir_n10) (ir_pair (ir_n4) (ir_pair (ir_n5) (ir_pair (fe_i23) (cz)))))))))
+									(lambda (%u3262) (tac-return `(xs_endJmp ,%u3261 ,%u3262 (ISS (fe_sZf)) (tmCall_d30_0 sV sNp sNl sNr sCc sBd sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (LT 0 27) (xs_tyS (NAT 29) (LT 29 30) (tmCall_r29_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e29_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 26 0))) (mpbir (xs_listC1 tm_slen_fe_sZf) (LST ((ir_n1) (fe_i18) (ir_n2) (ir_n10) (ir_n4) (ir_n5) (fe_i23)))) (xs_nfs (tmCall_e30_0 sV sNp sNl sNr sCc sBd sR ha) tm_slen_fe_sZf (ADD 27 7) (NAT 34) (LT 34 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_sZf) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (mz)))))) (mz) (ir_pair (ir_n1) (ir_pair (fe_i18) (ir_pair (ir_n2) (ir_pair (ir_n10) (ir_pair (ir_n4) (ir_pair (ir_n5) (ir_pair (fe_i23) (cz)))))))) (fe_sZf) (cv t)) (tmCall_q30_0_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_1 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_2 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_3 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_4 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_5 sV sNp sNl sNr sCc sBd sR ha) (tmCall_q30_0_6 sV sNp sNl sNr sCc sBd sR ha))))))))))
+						(lambda (%v3263) (xs-pf %v3263))))))
 		(theorem F tmCall_g0
 			((L D J V Np Nl Nr Cc Bd R class) (sV #"ir_isSet V") (sNp #"ir_isSet Np") (sNl #"ir_isSet Nl")
 				(sNr #"ir_isSet Nr") (sCc #"ir_isSet Cc") (sBd #"ir_isSet Bd") (sR #"ir_isSet R")
@@ -14346,26 +14524,28 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)"))
 			#"bk_glen L J (Tb0 (Tb1 (Tb1 mz))) (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(xs-pf
-					'(xs_glenI (tmCall_ibr6_0 sV sNp sNl sNr sCc sBd sR ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2)
-						(tmCall_iend6_2 sV sNp sNl sNr sCc sBd sR ha)
-						(CALL t
-							(wi (paLT (mz) (cv t))
-								(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))))
-							(La1i (ax_mp (ax_mp (tmCall_iop6_1 sV sNp sNl sNr sCc sBd sR ha) orr) orl))
-							(La1i (ax_mp (ax_mp (SUC 2) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_glenI (tmCall_ibr6_0 sV sNp sNl sNr sCc sBd sR ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2)
+							(tmCall_iend6_2 sV sNp sNl sNr sCc sBd sR ha)
+							(CALL t
+								(wi (paLT (mz) (cv t))
+									(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))))
+								(La1i (ax_mp (ax_mp (tmCall_iop6_1 sV sNp sNl sNr sCc sBd sR ha) orr) orl))
+								(La1i (ax_mp (ax_mp (SUC 2) orl) orl))))))))
 		(theorem F tmCall_g6
 			((L D J V Np Nl Nr Cc Bd R class) (sV #"ir_isSet V") (sNp #"ir_isSet Np") (sNl #"ir_isSet Nl")
 				(sNr #"ir_isSet Nr") (sCc #"ir_isSet Cc") (sBd #"ir_isSet Bd") (sR #"ir_isSet R")
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)"))
 			#"bk_grpOk L D J (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u3264)
-							(tac-return
-								`(xs_grpBr ,%u3264 tmCall_s6_1 (tmCall_s7_0 sNp sNl sNr sBd sR) (NAT 3) (tmCall_d6_0 sV sNp sNl sNr sCc sBd sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmCall_e6_0 sV sNp sNl sNr sCc sBd sR ha) (LT 0 10) (xs_tyS (NAT 5) (LT 5 6) (tmCall_r5_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e5_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e6_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 9 0))) (xs_nfs1 (tmCall_e6_0 sV sNp sNl sNr sCc sBd sR ha) (NAT 10) (LT 10 64)) (tmCall_glen6 sV sNp sNl sNr sCc sBd sR ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmCall_o6_1 sV sNp sNl sNr sCc sBd sR ha)) orr)) (La1i (ax_mp (iani (SUC 2) (tmCall_o6_2 sV sNp sNl sNr sCc sBd sR ha)) orl)))))))
-					(lambda (%v3265) (xs-pf %v3265)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u3264)
+								(tac-return
+									`(xs_grpBr ,%u3264 tmCall_s6_1 (tmCall_s7_0 sNp sNl sNr sBd sR) (NAT 3) (tmCall_d6_0 sV sNp sNl sNr sCc sBd sR ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmCall_e6_0 sV sNp sNl sNr sCc sBd sR ha) (LT 0 10) (xs_tyS (NAT 5) (LT 5 6) (tmCall_r5_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e5_0 sV sNp sNl sNr sCc sBd sR ha) (tmCall_e6_0 sV sNp sNl sNr sCc sBd sR ha) (ADD1 9 0))) (xs_nfs1 (tmCall_e6_0 sV sNp sNl sNr sCc sBd sR ha) (NAT 10) (LT 10 64)) (tmCall_glen6 sV sNp sNl sNr sCc sBd sR ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmCall_o6_1 sV sNp sNl sNr sCc sBd sR ha)) orr)) (La1i (ax_mp (iani (SUC 2) (tmCall_o6_2 sV sNp sNl sNr sCc sBd sR ha)) orl)))))))
+						(lambda (%v3265) (xs-pf %v3265))))))
 		(theorem F tmCall_g7
 			((L D J V Np Nl Nr Cc Bd R class) (sV #"ir_isSet V") (sNp #"ir_isSet Np") (sNl #"ir_isSet Nl")
 				(sNr #"ir_isSet Nr") (sCc #"ir_isSet Cc") (sBd #"ir_isSet Bd") (sR #"ir_isSet R")
@@ -14511,41 +14691,42 @@
 				(ha #"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)"))
 			#"bk_chain L J (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 mz)))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 30)
-						(iani (tmCall_iend30_0 sV sNp sNl sNr sCc sBd sR ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmCall_iop0_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop1_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop2_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop3_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop4_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop5_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (tmCall_ibr6_0 sV sNp sNl sNr sCc sBd sR ha) orr)
-								(ax_mp (ax_mp (tmCall_iop7_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop8_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_ieff9_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
-								(ax_mp (ax_mp (tmCall_iop10_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop11_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_ieff12_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
-								(ax_mp (ax_mp (tmCall_iop13_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop14_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop15_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_ieff16_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
-								(ax_mp (ax_mp (tmCall_iop17_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_ieff18_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
-								(ax_mp (ax_mp (tmCall_iop19_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_ieff20_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
-								(ax_mp (ax_mp (tmCall_iop21_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop22_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_ieff23_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
-								(ax_mp (ax_mp (tmCall_iop24_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop25_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop26_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop27_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop28_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
-								(ax_mp (ax_mp (tmCall_iop29_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 30)
+							(iani (tmCall_iend30_0 sV sNp sNl sNr sCc sBd sR ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmCall_iop0_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop1_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop2_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop3_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop4_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop5_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (tmCall_ibr6_0 sV sNp sNl sNr sCc sBd sR ha) orr)
+									(ax_mp (ax_mp (tmCall_iop7_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop8_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_ieff9_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
+									(ax_mp (ax_mp (tmCall_iop10_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop11_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_ieff12_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
+									(ax_mp (ax_mp (tmCall_iop13_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop14_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop15_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_ieff16_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
+									(ax_mp (ax_mp (tmCall_iop17_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_ieff18_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
+									(ax_mp (ax_mp (tmCall_iop19_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_ieff20_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
+									(ax_mp (ax_mp (tmCall_iop21_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop22_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_ieff23_0 sV sNp sNl sNr sCc sBd sR ha) orr) orl)
+									(ax_mp (ax_mp (tmCall_iop24_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop25_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop26_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop27_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop28_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl)
+									(ax_mp (ax_mp (tmCall_iop29_0 sV sNp sNl sNr sCc sBd sR ha) orl) orl))))))))
 		(theorem F tmCall_nsp
 			((L J V Np Nl Nr Cc Bd R class) (sV #"ir_isSet V") (sNp #"ir_isSet Np") (sNl #"ir_isSet Nl")
 				(sNr #"ir_isSet Nr") (sCc #"ir_isSet Cc") (sBd #"ir_isSet Bd") (sR #"ir_isSet R")
@@ -14588,61 +14769,67 @@
 				(k1 #"tm_look L Bd fe_S0") (k2 #"tm_look L fe_aZf fe_sZf") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) (tmCall_s0_0 sNp sNl sNr sCc sBd sR) ha tm_sl_fe_S0
-						tm_sok_fe_S0 (tmCall_ch sV sNp sNl sNr sCc sBd sR ha)
-						(tmCall_o30_0 sV sNp sNl sNr sCc sBd sR ha)
-						(tmCall_G sV sNp sNl sNr sCc sBd sR ha tNp tNl tNr tCc k0 k1 k2 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) (tmCall_s0_0 sNp sNl sNr sCc sBd sR) ha tm_sl_fe_S0
+							tm_sok_fe_S0 (tmCall_ch sV sNp sNl sNr sCc sBd sR ha)
+							(tmCall_o30_0 sV sNp sNl sNr sCc sBd sR ha)
+							(tmCall_G sV sNp sNl sNr sCc sBd sR ha tNp tNl tNr tCc k0 k1 k2 hd))))))
 		(def F local tmCall_Lw ((V Bd R class)) class
 			#"(ir_pair (ir_block V fe_S0 (fe_tCall mz mz mz mz Bd R)) (ir_pair (ir_block R fe_S0 cz) (ir_pair (ir_block Bd fe_S0 cz) (ir_pair (ir_block fe_aZf fe_sZf cz) cz))))")
 		(theorem F tmCall_wl ((V Bd R class) (sV #"ir_isSet V") (sBd #"ir_isSet Bd") (sR #"ir_isSet R"))
 			#"bk_list (tmCall_Lw V Bd R) (Tb0 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u3266)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u3267) (tac-bind (tm-is 'Bd) (lambda (%u3268) (tac-bind (tm-is '(fe_S0)) (lambda (%u3269) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3270) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3271) (tac-bind (tm-is 'R) (lambda (%u3272) (tac-bind (tm-is '(fe_S0)) (lambda (%u3273) (tac-bind (tm-is 'Bd) (lambda (%u3274) (tac-bind (tm-is '(fe_S0)) (lambda (%u3275) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3276) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3277) (tac-bind (tm-is 'R) (lambda (%u3278) (tac-bind (tm-is '(fe_S0)) (lambda (%u3279) (tac-bind (tm-is 'Bd) (lambda (%u3280) (tac-bind (tm-is '(fe_S0)) (lambda (%u3281) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3282) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3283) (tac-bind (tm-is 'Bd) (lambda (%u3284) (tac-bind (tm-is '(fe_S0)) (lambda (%u3285) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3286) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3287) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3288) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3289) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u3266 (ir_pairIsSet ,%u3267 ir_czIsSet)) (ir_pairIsSet ,%u3268 (ir_pairIsSet ,%u3269 ir_czIsSet)) (ir_pairIsSet ,%u3270 (ir_pairIsSet ,%u3271 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u3272 (ir_pairIsSet ,%u3273 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3274 (ir_pairIsSet ,%u3275 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3276 (ir_pairIsSet ,%u3277 ir_czIsSet)) ir_czIsSet)))) (ir_pairIsSet (ir_pairIsSet ,%u3278 (ir_pairIsSet ,%u3279 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3280 (ir_pairIsSet ,%u3281 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3282 (ir_pairIsSet ,%u3283 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3284 (ir_pairIsSet ,%u3285 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3286 (ir_pairIsSet ,%u3287 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3288 (ir_pairIsSet ,%u3289 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 4))))))))))))))))))))))))))))))))))))))))))))))))))
-					(lambda (%v3290) (xs-pf %v3290)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u3266)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u3267) (tac-bind (tm-is 'Bd) (lambda (%u3268) (tac-bind (tm-is '(fe_S0)) (lambda (%u3269) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3270) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3271) (tac-bind (tm-is 'R) (lambda (%u3272) (tac-bind (tm-is '(fe_S0)) (lambda (%u3273) (tac-bind (tm-is 'Bd) (lambda (%u3274) (tac-bind (tm-is '(fe_S0)) (lambda (%u3275) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3276) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3277) (tac-bind (tm-is 'R) (lambda (%u3278) (tac-bind (tm-is '(fe_S0)) (lambda (%u3279) (tac-bind (tm-is 'Bd) (lambda (%u3280) (tac-bind (tm-is '(fe_S0)) (lambda (%u3281) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3282) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3283) (tac-bind (tm-is 'Bd) (lambda (%u3284) (tac-bind (tm-is '(fe_S0)) (lambda (%u3285) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3286) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3287) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3288) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3289) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u3266 (ir_pairIsSet ,%u3267 ir_czIsSet)) (ir_pairIsSet ,%u3268 (ir_pairIsSet ,%u3269 ir_czIsSet)) (ir_pairIsSet ,%u3270 (ir_pairIsSet ,%u3271 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u3272 (ir_pairIsSet ,%u3273 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3274 (ir_pairIsSet ,%u3275 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3276 (ir_pairIsSet ,%u3277 ir_czIsSet)) ir_czIsSet)))) (ir_pairIsSet (ir_pairIsSet ,%u3278 (ir_pairIsSet ,%u3279 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3280 (ir_pairIsSet ,%u3281 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3282 (ir_pairIsSet ,%u3283 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3284 (ir_pairIsSet ,%u3285 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3286 (ir_pairIsSet ,%u3287 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3288 (ir_pairIsSet ,%u3289 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 4))))))))))))))))))))))))))))))))))))))))))))))))))
+						(lambda (%v3290) (xs-pf %v3290))))))
 		(theorem F tmCall_wnb ((V Bd R class) (sV #"ir_isSet V") (sBd #"ir_isSet Bd") (sR #"ir_isSet R"))
 			#"bk_nb (tmCall_Lw V Bd R) = (Tb0 (Tb0 (Tb1 mz)))"
 			'(xi_listLen (tmCall_wl sV sBd sR)))
 		(theorem F tmCall_wa ((V Bd R class) (sV #"ir_isSet V") (sBd #"ir_isSet Bd") (sR #"ir_isSet R"))
 			#"bk_at (tmCall_Lw V Bd R) mz = ir_block V fe_S0 (fe_tCall mz mz mz mz Bd R)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u3291)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u3292) (tac-bind (tm-is 'Bd) (lambda (%u3293) (tac-bind (tm-is '(fe_S0)) (lambda (%u3294) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3295) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3296) (tac-bind (tm-is 'R) (lambda (%u3297) (tac-bind (tm-is '(fe_S0)) (lambda (%u3298) (tac-bind (tm-is 'Bd) (lambda (%u3299) (tac-bind (tm-is '(fe_S0)) (lambda (%u3300) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3301) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3302) (tac-bind (tm-is 'R) (lambda (%u3303) (tac-bind (tm-is '(fe_S0)) (lambda (%u3304) (tac-bind (tm-is 'Bd) (lambda (%u3305) (tac-bind (tm-is '(fe_S0)) (lambda (%u3306) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3307) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3308) (tac-bind (tm-is 'Bd) (lambda (%u3309) (tac-bind (tm-is '(fe_S0)) (lambda (%u3310) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3311) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3312) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3313) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3314) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u3291 (ir_pairIsSet ,%u3292 ir_czIsSet)) (ir_pairIsSet ,%u3293 (ir_pairIsSet ,%u3294 ir_czIsSet)) (ir_pairIsSet ,%u3295 (ir_pairIsSet ,%u3296 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u3297 (ir_pairIsSet ,%u3298 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3299 (ir_pairIsSet ,%u3300 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3301 (ir_pairIsSet ,%u3302 ir_czIsSet)) ir_czIsSet)))) (ir_pairIsSet (ir_pairIsSet ,%u3303 (ir_pairIsSet ,%u3304 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3305 (ir_pairIsSet ,%u3306 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3307 (ir_pairIsSet ,%u3308 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3309 (ir_pairIsSet ,%u3310 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3311 (ir_pairIsSet ,%u3312 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3313 (ir_pairIsSet ,%u3314 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))))))))))))))))))))))))))))))))))))))
-					(lambda (%v3315) (xs-pf %v3315)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u3291)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u3292) (tac-bind (tm-is 'Bd) (lambda (%u3293) (tac-bind (tm-is '(fe_S0)) (lambda (%u3294) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3295) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3296) (tac-bind (tm-is 'R) (lambda (%u3297) (tac-bind (tm-is '(fe_S0)) (lambda (%u3298) (tac-bind (tm-is 'Bd) (lambda (%u3299) (tac-bind (tm-is '(fe_S0)) (lambda (%u3300) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3301) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3302) (tac-bind (tm-is 'R) (lambda (%u3303) (tac-bind (tm-is '(fe_S0)) (lambda (%u3304) (tac-bind (tm-is 'Bd) (lambda (%u3305) (tac-bind (tm-is '(fe_S0)) (lambda (%u3306) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3307) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3308) (tac-bind (tm-is 'Bd) (lambda (%u3309) (tac-bind (tm-is '(fe_S0)) (lambda (%u3310) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3311) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3312) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3313) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3314) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u3291 (ir_pairIsSet ,%u3292 ir_czIsSet)) (ir_pairIsSet ,%u3293 (ir_pairIsSet ,%u3294 ir_czIsSet)) (ir_pairIsSet ,%u3295 (ir_pairIsSet ,%u3296 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u3297 (ir_pairIsSet ,%u3298 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3299 (ir_pairIsSet ,%u3300 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3301 (ir_pairIsSet ,%u3302 ir_czIsSet)) ir_czIsSet)))) (ir_pairIsSet (ir_pairIsSet ,%u3303 (ir_pairIsSet ,%u3304 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3305 (ir_pairIsSet ,%u3306 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3307 (ir_pairIsSet ,%u3308 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3309 (ir_pairIsSet ,%u3310 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3311 (ir_pairIsSet ,%u3312 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3313 (ir_pairIsSet ,%u3314 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))))))))))))))))))))))))))))))))))))))
+						(lambda (%v3315) (xs-pf %v3315))))))
 		(theorem F tmCall_wk0 ((V Bd R class) (sV #"ir_isSet V") (sBd #"ir_isSet Bd") (sR #"ir_isSet R"))
 			#"tm_look (tmCall_Lw V Bd R) R fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u3316)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u3317) (tac-bind (tm-is 'Bd) (lambda (%u3318) (tac-bind (tm-is '(fe_S0)) (lambda (%u3319) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3320) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3321) (tac-bind (tm-is 'R) (lambda (%u3322) (tac-bind (tm-is '(fe_S0)) (lambda (%u3323) (tac-bind (tm-is 'Bd) (lambda (%u3324) (tac-bind (tm-is '(fe_S0)) (lambda (%u3325) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3326) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3327) (tac-bind (tm-is 'R) (lambda (%u3328) (tac-bind (tm-is '(fe_S0)) (lambda (%u3329) (tac-bind (tm-is 'Bd) (lambda (%u3330) (tac-bind (tm-is '(fe_S0)) (lambda (%u3331) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3332) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3333) (tac-bind (tm-is 'Bd) (lambda (%u3334) (tac-bind (tm-is '(fe_S0)) (lambda (%u3335) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3336) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3337) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3338) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3339) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmCall_wnb sV sBd sR)) (LT 1 4)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u3316 (ir_pairIsSet ,%u3317 ir_czIsSet)) (ir_pairIsSet ,%u3318 (ir_pairIsSet ,%u3319 ir_czIsSet)) (ir_pairIsSet ,%u3320 (ir_pairIsSet ,%u3321 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u3322 (ir_pairIsSet ,%u3323 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3324 (ir_pairIsSet ,%u3325 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3326 (ir_pairIsSet ,%u3327 ir_czIsSet)) ir_czIsSet)))) (ir_pairIsSet (ir_pairIsSet ,%u3328 (ir_pairIsSet ,%u3329 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3330 (ir_pairIsSet ,%u3331 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3332 (ir_pairIsSet ,%u3333 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3334 (ir_pairIsSet ,%u3335 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3336 (ir_pairIsSet ,%u3337 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3338 (ir_pairIsSet ,%u3339 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))))))))))))))))))))))))))))))))))))))
-					(lambda (%v3340) (xs-pf %v3340)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u3316)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u3317) (tac-bind (tm-is 'Bd) (lambda (%u3318) (tac-bind (tm-is '(fe_S0)) (lambda (%u3319) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3320) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3321) (tac-bind (tm-is 'R) (lambda (%u3322) (tac-bind (tm-is '(fe_S0)) (lambda (%u3323) (tac-bind (tm-is 'Bd) (lambda (%u3324) (tac-bind (tm-is '(fe_S0)) (lambda (%u3325) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3326) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3327) (tac-bind (tm-is 'R) (lambda (%u3328) (tac-bind (tm-is '(fe_S0)) (lambda (%u3329) (tac-bind (tm-is 'Bd) (lambda (%u3330) (tac-bind (tm-is '(fe_S0)) (lambda (%u3331) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3332) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3333) (tac-bind (tm-is 'Bd) (lambda (%u3334) (tac-bind (tm-is '(fe_S0)) (lambda (%u3335) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3336) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3337) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3338) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3339) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmCall_wnb sV sBd sR)) (LT 1 4)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u3316 (ir_pairIsSet ,%u3317 ir_czIsSet)) (ir_pairIsSet ,%u3318 (ir_pairIsSet ,%u3319 ir_czIsSet)) (ir_pairIsSet ,%u3320 (ir_pairIsSet ,%u3321 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u3322 (ir_pairIsSet ,%u3323 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3324 (ir_pairIsSet ,%u3325 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3326 (ir_pairIsSet ,%u3327 ir_czIsSet)) ir_czIsSet)))) (ir_pairIsSet (ir_pairIsSet ,%u3328 (ir_pairIsSet ,%u3329 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3330 (ir_pairIsSet ,%u3331 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3332 (ir_pairIsSet ,%u3333 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3334 (ir_pairIsSet ,%u3335 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3336 (ir_pairIsSet ,%u3337 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3338 (ir_pairIsSet ,%u3339 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))))))))))))))))))))))))))))))))))))))
+						(lambda (%v3340) (xs-pf %v3340))))))
 		(theorem F tmCall_wk1 ((V Bd R class) (sV #"ir_isSet V") (sBd #"ir_isSet Bd") (sR #"ir_isSet R"))
 			#"tm_look (tmCall_Lw V Bd R) Bd fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u3341)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u3342) (tac-bind (tm-is 'Bd) (lambda (%u3343) (tac-bind (tm-is '(fe_S0)) (lambda (%u3344) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3345) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3346) (tac-bind (tm-is 'R) (lambda (%u3347) (tac-bind (tm-is '(fe_S0)) (lambda (%u3348) (tac-bind (tm-is 'Bd) (lambda (%u3349) (tac-bind (tm-is '(fe_S0)) (lambda (%u3350) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3351) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3352) (tac-bind (tm-is 'R) (lambda (%u3353) (tac-bind (tm-is '(fe_S0)) (lambda (%u3354) (tac-bind (tm-is 'Bd) (lambda (%u3355) (tac-bind (tm-is '(fe_S0)) (lambda (%u3356) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3357) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3358) (tac-bind (tm-is 'Bd) (lambda (%u3359) (tac-bind (tm-is '(fe_S0)) (lambda (%u3360) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3361) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3362) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3363) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3364) (tac-return `(tm_lookI (NAT 2) (mpbir (ordLtCongR (tmCall_wnb sV sBd sR)) (LT 2 4)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u3341 (ir_pairIsSet ,%u3342 ir_czIsSet)) (ir_pairIsSet ,%u3343 (ir_pairIsSet ,%u3344 ir_czIsSet)) (ir_pairIsSet ,%u3345 (ir_pairIsSet ,%u3346 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u3347 (ir_pairIsSet ,%u3348 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3349 (ir_pairIsSet ,%u3350 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3351 (ir_pairIsSet ,%u3352 ir_czIsSet)) ir_czIsSet)))) (ir_pairIsSet (ir_pairIsSet ,%u3353 (ir_pairIsSet ,%u3354 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3355 (ir_pairIsSet ,%u3356 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3357 (ir_pairIsSet ,%u3358 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3359 (ir_pairIsSet ,%u3360 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3361 (ir_pairIsSet ,%u3362 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3363 (ir_pairIsSet ,%u3364 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2)))))))))))))))))))))))))))))))))))))))))))))))))))
-					(lambda (%v3365) (xs-pf %v3365)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u3341)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u3342) (tac-bind (tm-is 'Bd) (lambda (%u3343) (tac-bind (tm-is '(fe_S0)) (lambda (%u3344) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3345) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3346) (tac-bind (tm-is 'R) (lambda (%u3347) (tac-bind (tm-is '(fe_S0)) (lambda (%u3348) (tac-bind (tm-is 'Bd) (lambda (%u3349) (tac-bind (tm-is '(fe_S0)) (lambda (%u3350) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3351) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3352) (tac-bind (tm-is 'R) (lambda (%u3353) (tac-bind (tm-is '(fe_S0)) (lambda (%u3354) (tac-bind (tm-is 'Bd) (lambda (%u3355) (tac-bind (tm-is '(fe_S0)) (lambda (%u3356) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3357) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3358) (tac-bind (tm-is 'Bd) (lambda (%u3359) (tac-bind (tm-is '(fe_S0)) (lambda (%u3360) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3361) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3362) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3363) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3364) (tac-return `(tm_lookI (NAT 2) (mpbir (ordLtCongR (tmCall_wnb sV sBd sR)) (LT 2 4)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u3341 (ir_pairIsSet ,%u3342 ir_czIsSet)) (ir_pairIsSet ,%u3343 (ir_pairIsSet ,%u3344 ir_czIsSet)) (ir_pairIsSet ,%u3345 (ir_pairIsSet ,%u3346 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u3347 (ir_pairIsSet ,%u3348 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3349 (ir_pairIsSet ,%u3350 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3351 (ir_pairIsSet ,%u3352 ir_czIsSet)) ir_czIsSet)))) (ir_pairIsSet (ir_pairIsSet ,%u3353 (ir_pairIsSet ,%u3354 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3355 (ir_pairIsSet ,%u3356 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3357 (ir_pairIsSet ,%u3358 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3359 (ir_pairIsSet ,%u3360 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3361 (ir_pairIsSet ,%u3362 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3363 (ir_pairIsSet ,%u3364 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2)))))))))))))))))))))))))))))))))))))))))))))))))))
+						(lambda (%v3365) (xs-pf %v3365))))))
 		(theorem F tmCall_wk2 ((V Bd R class) (sV #"ir_isSet V") (sBd #"ir_isSet Bd") (sR #"ir_isSet R"))
 			#"tm_look (tmCall_Lw V Bd R) fe_aZf fe_sZf"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is 'R)
-						(lambda (%u3366)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u3367) (tac-bind (tm-is 'Bd) (lambda (%u3368) (tac-bind (tm-is '(fe_S0)) (lambda (%u3369) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3370) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3371) (tac-bind (tm-is 'R) (lambda (%u3372) (tac-bind (tm-is '(fe_S0)) (lambda (%u3373) (tac-bind (tm-is 'Bd) (lambda (%u3374) (tac-bind (tm-is '(fe_S0)) (lambda (%u3375) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3376) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3377) (tac-bind (tm-is 'R) (lambda (%u3378) (tac-bind (tm-is '(fe_S0)) (lambda (%u3379) (tac-bind (tm-is 'Bd) (lambda (%u3380) (tac-bind (tm-is '(fe_S0)) (lambda (%u3381) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3382) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3383) (tac-bind (tm-is 'Bd) (lambda (%u3384) (tac-bind (tm-is '(fe_S0)) (lambda (%u3385) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3386) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3387) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3388) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3389) (tac-return `(tm_lookI (NAT 3) (mpbir (ordLtCongR (tmCall_wnb sV sBd sR)) (LT 3 4)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u3366 (ir_pairIsSet ,%u3367 ir_czIsSet)) (ir_pairIsSet ,%u3368 (ir_pairIsSet ,%u3369 ir_czIsSet)) (ir_pairIsSet ,%u3370 (ir_pairIsSet ,%u3371 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u3372 (ir_pairIsSet ,%u3373 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3374 (ir_pairIsSet ,%u3375 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3376 (ir_pairIsSet ,%u3377 ir_czIsSet)) ir_czIsSet)))) (ir_pairIsSet (ir_pairIsSet ,%u3378 (ir_pairIsSet ,%u3379 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3380 (ir_pairIsSet ,%u3381 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3382 (ir_pairIsSet ,%u3383 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3384 (ir_pairIsSet ,%u3385 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3386 (ir_pairIsSet ,%u3387 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3388 (ir_pairIsSet ,%u3389 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 3)))))))))))))))))))))))))))))))))))))))))))))))))))
-					(lambda (%v3390) (xs-pf %v3390)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is 'R)
+							(lambda (%u3366)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u3367) (tac-bind (tm-is 'Bd) (lambda (%u3368) (tac-bind (tm-is '(fe_S0)) (lambda (%u3369) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3370) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3371) (tac-bind (tm-is 'R) (lambda (%u3372) (tac-bind (tm-is '(fe_S0)) (lambda (%u3373) (tac-bind (tm-is 'Bd) (lambda (%u3374) (tac-bind (tm-is '(fe_S0)) (lambda (%u3375) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3376) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3377) (tac-bind (tm-is 'R) (lambda (%u3378) (tac-bind (tm-is '(fe_S0)) (lambda (%u3379) (tac-bind (tm-is 'Bd) (lambda (%u3380) (tac-bind (tm-is '(fe_S0)) (lambda (%u3381) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3382) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3383) (tac-bind (tm-is 'Bd) (lambda (%u3384) (tac-bind (tm-is '(fe_S0)) (lambda (%u3385) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3386) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3387) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3388) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3389) (tac-return `(tm_lookI (NAT 3) (mpbir (ordLtCongR (tmCall_wnb sV sBd sR)) (LT 3 4)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet ,%u3366 (ir_pairIsSet ,%u3367 ir_czIsSet)) (ir_pairIsSet ,%u3368 (ir_pairIsSet ,%u3369 ir_czIsSet)) (ir_pairIsSet ,%u3370 (ir_pairIsSet ,%u3371 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) (tmCall_s0_0 fev_mzS fev_mzS fev_mzS fev_mzS sBd sR))) (ir_pairIsSet (ir_pairIsSet ,%u3372 (ir_pairIsSet ,%u3373 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3374 (ir_pairIsSet ,%u3375 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3376 (ir_pairIsSet ,%u3377 ir_czIsSet)) ir_czIsSet)))) (ir_pairIsSet (ir_pairIsSet ,%u3378 (ir_pairIsSet ,%u3379 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3380 (ir_pairIsSet ,%u3381 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3382 (ir_pairIsSet ,%u3383 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3384 (ir_pairIsSet ,%u3385 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3386 (ir_pairIsSet ,%u3387 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3388 (ir_pairIsSet ,%u3389 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 3)))))))))))))))))))))))))))))))))))))))))))))))))))
+						(lambda (%v3390) (xs-pf %v3390))))))
 		(def F local tmCall_psi ((L D J V Np Nl Nr Cc Bd R class)) wff
 			#"((((((((bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R)) /\ tm_lit Np) /\ tm_lit Nl) /\ tm_lit Nr) /\ tm_lit Cc) /\ tm_look L R fe_S0) /\ tm_look L Bd fe_S0) /\ tm_look L fe_aZf fe_sZf) /\ r34_decls D")
 		# Template `(fe_tCall Np Nl Nr Cc Bd R)`: block `J` of `L` is supported, given its literals, its address targets and the declarations
@@ -14652,14 +14839,12 @@
 			#"bk_at L J = ir_block V fe_S0 (fe_tCall Np Nl Nr Cc Bd R) -> tm_lit Np -> tm_lit Nl -> tm_lit Nr -> tm_lit Cc -> tm_look L R fe_S0 -> tm_look L Bd fe_S0 -> tm_look L fe_aZf fe_sZf -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u3391)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tCall Np Nl Nr Cc Bd R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u3392) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tCall Np Nl Nr Cc Bd R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3393) (tac-bind (xic-w xic-tab '(tm_lit Np) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3394) (tac-bind (xic-w xic-tab '(tm_lit Np) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3395) (tac-bind (xic-w xic-tab '(tm_lit Nl) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3396) (tac-bind (xic-w xic-tab '(tm_lit Nl) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3397) (tac-bind (xic-w xic-tab '(tm_lit Nr) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3398) (tac-bind (xic-w xic-tab '(tm_lit Nr) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3399) (tac-bind (xic-w xic-tab '(tm_lit Cc) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3400) (tac-bind (xic-w xic-tab '(tm_lit Cc) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3401) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3402) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3403) (tac-bind (xic-w xic-tab '(tm_look L Bd (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3404) (tac-bind (xic-w xic-tab '(tm_look L Bd (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3405) (tac-bind (xic-w xic-tab '(tm_look L (fe_aZf) (fe_sZf)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3406) (tac-bind (xic-w xic-tab '(tm_look L (fe_aZf) (fe_sZf)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3407) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3408) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3409) (tac-return `(exp (exp (exp (exp (exp (exp (exp (exp (mpbird ,%u3391 (La1i (tmCall_B sV (fev_ifS sNp fev_mzS) (fev_ifS sNl fev_mzS) (fev_ifS sNr fev_mzS) (fev_ifS sCc fev_mzS) sBd sR (cases (mpbid ,%u3392 (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl Lid anl) anl) anl) anl) anl) anl) anl) anl)) (mpbid ,%u3393 (La1i (tmCall_wa sV sBd sR)))) (cases (mpbid ,%u3394 (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl anr anl) anl) anl) anl) anl) anl) anl)) (mpbid ,%u3395 (La1i tm_lit0))) (cases (mpbid ,%u3396 (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl anr anl) anl) anl) anl) anl) anl)) (mpbid ,%u3397 (La1i tm_lit0))) (cases (mpbid ,%u3398 (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl anr anl) anl) anl) anl) anl)) (mpbid ,%u3399 (La1i tm_lit0))) (cases (mpbid ,%u3400 (Lsyl (Lsyl (Lsyl (Lsyl anr anl) anl) anl) anl)) (mpbid ,%u3401 (La1i tm_lit0))) (cases (mpbid ,%u3402 (Lsyl (Lsyl (Lsyl anr anl) anl) anl)) (mpbid ,%u3403 (La1i (tmCall_wk0 sV sBd sR)))) (cases (mpbid ,%u3404 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u3405 (La1i (tmCall_wk1 sV sBd sR)))) (cases (mpbid ,%u3406 (Lsyl anr anl)) (mpbid ,%u3407 (La1i (tmCall_wk2 sV sBd sR)))) (cases (mpbid ,%u3408 anr) (mpbid ,%u3409 (La1i tm_declsDw)))))))))))))))))))))))))))))))))))))))))))))))))))))
-					(lambda (%v3410) (fresh %v3410)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u3391)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tCall Np Nl Nr Cc Bd R))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u3392) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tCall Np Nl Nr Cc Bd R))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3393) (tac-bind (xic-w xic-tab '(tm_lit Np) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3394) (tac-bind (xic-w xic-tab '(tm_lit Np) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3395) (tac-bind (xic-w xic-tab '(tm_lit Nl) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3396) (tac-bind (xic-w xic-tab '(tm_lit Nl) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3397) (tac-bind (xic-w xic-tab '(tm_lit Nr) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3398) (tac-bind (xic-w xic-tab '(tm_lit Nr) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3399) (tac-bind (xic-w xic-tab '(tm_lit Cc) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3400) (tac-bind (xic-w xic-tab '(tm_lit Cc) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3401) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3402) (tac-bind (xic-w xic-tab '(tm_look L R (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3403) (tac-bind (xic-w xic-tab '(tm_look L Bd (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3404) (tac-bind (xic-w xic-tab '(tm_look L Bd (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3405) (tac-bind (xic-w xic-tab '(tm_look L (fe_aZf) (fe_sZf)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3406) (tac-bind (xic-w xic-tab '(tm_look L (fe_aZf) (fe_sZf)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3407) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (Np (Lsyl ir_eqcom ws_ifT)) (Nl (Lsyl ir_eqcom ws_ifT)) (Nr (Lsyl ir_eqcom ws_ifT)) (Cc (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3408) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)) (Np (Lsyl ir_eqcom ws_ifF)) (Nl (Lsyl ir_eqcom ws_ifF)) (Nr (Lsyl ir_eqcom ws_ifF)) (Cc (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3409) (tac-return `(exp (exp (exp (exp (exp (exp (exp (exp (mpbird ,%u3391 (La1i (tmCall_B sV (fev_ifS sNp fev_mzS) (fev_ifS sNl fev_mzS) (fev_ifS sNr fev_mzS) (fev_ifS sCc fev_mzS) sBd sR (cases (mpbid ,%u3392 (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl Lid anl) anl) anl) anl) anl) anl) anl) anl)) (mpbid ,%u3393 (La1i (tmCall_wa sV sBd sR)))) (cases (mpbid ,%u3394 (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl anr anl) anl) anl) anl) anl) anl) anl)) (mpbid ,%u3395 (La1i tm_lit0))) (cases (mpbid ,%u3396 (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl anr anl) anl) anl) anl) anl) anl)) (mpbid ,%u3397 (La1i tm_lit0))) (cases (mpbid ,%u3398 (Lsyl (Lsyl (Lsyl (Lsyl (Lsyl anr anl) anl) anl) anl) anl)) (mpbid ,%u3399 (La1i tm_lit0))) (cases (mpbid ,%u3400 (Lsyl (Lsyl (Lsyl (Lsyl anr anl) anl) anl) anl)) (mpbid ,%u3401 (La1i tm_lit0))) (cases (mpbid ,%u3402 (Lsyl (Lsyl (Lsyl anr anl) anl) anl)) (mpbid ,%u3403 (La1i (tmCall_wk0 sV sBd sR)))) (cases (mpbid ,%u3404 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u3405 (La1i (tmCall_wk1 sV sBd sR)))) (cases (mpbid ,%u3406 (Lsyl anr anl)) (mpbid ,%u3407 (La1i (tmCall_wk2 sV sBd sR)))) (cases (mpbid ,%u3408 anr) (mpbid ,%u3409 (La1i tm_declsDw)))))))))))))))))))))))))))))))))))))))))))))))))))))))
 		# Shape `fe_tRet`
 		(def F local tmRet_n6_2 () class
 			#"ir_jmp cz (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz))))")
@@ -15198,52 +15383,57 @@
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u3548)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u3548 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmRet_e6_2 sV ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmRet_k sV ha) (tmRet_e6_2 sV ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v3549) (xs-pf %v3549)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u3548)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u3548 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmRet_e6_2 sV ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmRet_k sV ha) (tmRet_e6_2 sV ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v3549) (xs-pf %v3549))))))
 		(theorem F tmRet_q6_2_1
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u3550)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u3550 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmRet_e6_2 sV ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmRet_k sV ha) (tmRet_e6_2 sV ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v3551) (xs-pf %v3551)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u3550)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u3550 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmRet_e6_2 sV ha) (LT 9 11) (xs_tyP (NAT 2) (LT 2 4) (tmRet_k sV ha) (tmRet_e6_2 sV ha) (Teqtr (ADD 11 2) (Teqcom (ADD 9 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v3551) (xs-pf %v3551))))))
 		(theorem F tmRet_q6_2_2
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u3552)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u3552 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmRet_e6_2 sV ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmRet_k sV ha) (tmRet_e6_2 sV ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v3553) (xs-pf %v3553)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u3552)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u3552 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmRet_e6_2 sV ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmRet_k sV ha) (tmRet_e6_2 sV ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v3553) (xs-pf %v3553))))))
 		(theorem F tmRet_q6_2_3
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"xs_jP L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz)) (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n7))
-						(lambda (%u3554)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u3554 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 7) (Teqcom tm_num7) (tmRet_e6_2 sV ha) (LT 7 11) (xs_tyP (NAT 0) (LT 0 4) (tmRet_k sV ha) (tmRet_e6_2 sV ha) (Teqtr (ADD 11 0) (Teqcom (ADD 7 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_0)))))))
-					(lambda (%v3555) (xs-pf %v3555)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n7))
+							(lambda (%u3554)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u3554 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n9) (ir_n8) (ir_n7)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 7) (Teqcom tm_num7) (tmRet_e6_2 sV ha) (LT 7 11) (xs_tyP (NAT 0) (LT 0 4) (tmRet_k sV ha) (tmRet_e6_2 sV ha) (Teqtr (ADD 11 0) (Teqcom (ADD 7 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_0)))))))
+						(lambda (%v3555) (xs-pf %v3555))))))
 		(theorem F tmRet_o6_2 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"bk_endOk L J (Tb0 (Tb1 (Tb1 mz))) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u3556)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))))
-								(lambda (%u3557) (tac-return `(xs_endJmp ,%u3556 ,%u3557 (ISS (fe_S0)) (tmRet_d6_2 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmRet_e6_2 sV ha) (LT 0 11) (xs_tyT (NAT 1) (LT 1 2) (tmRet_r6_1 sV ha) (tmRet_e6_1 sV ha) (tmRet_e6_2 sV ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n7)))) (xs_nfs (tmRet_e6_2 sV ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (mz)))) (Tb0 (Tb1 (mz))) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))) (fe_S0) (cv t)) (tmRet_q6_2_0 sV ha) (tmRet_q6_2_1 sV ha) (tmRet_q6_2_2 sV ha) (tmRet_q6_2_3 sV ha))))))))))
-					(lambda (%v3558) (xs-pf %v3558)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u3556)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))))
+									(lambda (%u3557) (tac-return `(xs_endJmp ,%u3556 ,%u3557 (ISS (fe_S0)) (tmRet_d6_2 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmRet_e6_2 sV ha) (LT 0 11) (xs_tyT (NAT 1) (LT 1 2) (tmRet_r6_1 sV ha) (tmRet_e6_1 sV ha) (tmRet_e6_2 sV ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n9) (ir_n8) (ir_n7)))) (xs_nfs (tmRet_e6_2 sV ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (Tb1 (mz)))) (Tb0 (Tb1 (mz))) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))) (fe_S0) (cv t)) (tmRet_q6_2_0 sV ha) (tmRet_q6_2_1 sV ha) (tmRet_q6_2_2 sV ha) (tmRet_q6_2_3 sV ha))))))))))
+						(lambda (%v3558) (xs-pf %v3558))))))
 		(theorem F tmRet_o7_0
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet")
 				(k1 #"tm_look L fe_cRet fe_S0"))
@@ -15259,52 +15449,57 @@
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n5 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u3562)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u3562 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n5) (ir_n8) (ir_n7)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmRet_e8_0 sV ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmRet_k sV ha) (tmRet_e8_0 sV ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v3563) (xs-pf %v3563)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u3562)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u3562 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n5) (ir_n8) (ir_n7)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmRet_e8_0 sV ha) (LT 10 11) (xs_tyP (NAT 3) (LT 3 4) (tmRet_k sV ha) (tmRet_e8_0 sV ha) (Teqtr (ADD 11 3) (Teqcom (ADD 10 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v3563) (xs-pf %v3563))))))
 		(theorem F tmRet_q8_0_1
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n5 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n5))
-						(lambda (%u3564)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u3564 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n5) (ir_n8) (ir_n7)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 5) (Teqcom tm_num5) (tmRet_e8_0 sV ha) (LT 5 11) (xs_tyS (NAT 1) (LT 1 8) (tmRet_r1_0 sV ha) (tmRet_e1_0 sV ha) (tmRet_e8_0 sV ha) (ADD1 5 5)))))))
-					(lambda (%v3565) (xs-pf %v3565)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n5))
+							(lambda (%u3564)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u3564 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n5) (ir_n8) (ir_n7)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 5) (Teqcom tm_num5) (tmRet_e8_0 sV ha) (LT 5 11) (xs_tyS (NAT 1) (LT 1 8) (tmRet_r1_0 sV ha) (tmRet_e1_0 sV ha) (tmRet_e8_0 sV ha) (ADD1 5 5)))))))
+						(lambda (%v3565) (xs-pf %v3565))))))
 		(theorem F tmRet_q8_0_2
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n5 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u3566)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u3566 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n5) (ir_n8) (ir_n7)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmRet_e8_0 sV ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmRet_k sV ha) (tmRet_e8_0 sV ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v3567) (xs-pf %v3567)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u3566)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u3566 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n5) (ir_n8) (ir_n7)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 8) (Teqcom tm_num8) (tmRet_e8_0 sV ha) (LT 8 11) (xs_tyP (NAT 1) (LT 1 4) (tmRet_k sV ha) (tmRet_e8_0 sV ha) (Teqtr (ADD 11 1) (Teqcom (ADD 8 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v3567) (xs-pf %v3567))))))
 		(theorem F tmRet_q8_0_3
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n10 (ir_pair ir_n5 (ir_pair ir_n8 (ir_pair ir_n7 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n7))
-						(lambda (%u3568)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u3568 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n5) (ir_n8) (ir_n7)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 7) (Teqcom tm_num7) (tmRet_e8_0 sV ha) (LT 7 11) (xs_tyP (NAT 0) (LT 0 4) (tmRet_k sV ha) (tmRet_e8_0 sV ha) (Teqtr (ADD 11 0) (Teqcom (ADD 7 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_0)))))))
-					(lambda (%v3569) (xs-pf %v3569)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n7))
+							(lambda (%u3568)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u3568 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n10) (ir_n5) (ir_n8) (ir_n7)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 7) (Teqcom tm_num7) (tmRet_e8_0 sV ha) (LT 7 11) (xs_tyP (NAT 0) (LT 0 4) (tmRet_k sV ha) (tmRet_e8_0 sV ha) (Teqtr (ADD 11 0) (Teqcom (ADD 7 4))) (mpbir (xi_k_bk_nth_0 (tmRet_sig sV ha)) tm_sn_fe_S0_0)))))))
+						(lambda (%v3569) (xs-pf %v3569))))))
 		(theorem F tmRet_o8_0 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"bk_endOk L J (Tb0 (Tb0 (Tb0 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u3570)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n5) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))))
-								(lambda (%u3571) (tac-return `(xs_endJmp ,%u3570 ,%u3571 (ISS (fe_S0)) (tmRet_d8_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmRet_e8_0 sV ha) (LT 0 11) (xs_tyS (NAT 7) (LT 7 8) (tmRet_r7_0 sV ha) (tmRet_e7_0 sV ha) (tmRet_e8_0 sV ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n5) (ir_n8) (ir_n7)))) (xs_nfs (tmRet_e8_0 sV ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n10) (ir_pair (ir_n5) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))) (fe_S0) (cv t)) (tmRet_q8_0_0 sV ha) (tmRet_q8_0_1 sV ha) (tmRet_q8_0_2 sV ha) (tmRet_q8_0_3 sV ha))))))))))
-					(lambda (%v3572) (xs-pf %v3572)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u3570)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n10) (ir_pair (ir_n5) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))))
+									(lambda (%u3571) (tac-return `(xs_endJmp ,%u3570 ,%u3571 (ISS (fe_S0)) (tmRet_d8_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmRet_e8_0 sV ha) (LT 0 11) (xs_tyS (NAT 7) (LT 7 8) (tmRet_r7_0 sV ha) (tmRet_e7_0 sV ha) (tmRet_e8_0 sV ha) (ADD1 10 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n10) (ir_n5) (ir_n8) (ir_n7)))) (xs_nfs (tmRet_e8_0 sV ha) tm_slen_fe_S0 (ADD 11 4) (NAT 15) (LT 15 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n10) (ir_pair (ir_n5) (ir_pair (ir_n8) (ir_pair (ir_n7) (cz))))) (fe_S0) (cv t)) (tmRet_q8_0_0 sV ha) (tmRet_q8_0_1 sV ha) (tmRet_q8_0_2 sV ha) (tmRet_q8_0_3 sV ha))))))))))
+						(lambda (%v3572) (xs-pf %v3572))))))
 		(theorem F tmRet_g0 ((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"bk_grpOk L D J mz"
 			(mm1-proof (xs-pf '(xs_grpMid (tmRet_o0_0 sV ha)))))
@@ -15328,24 +15523,26 @@
 		(theorem F tmRet_glen6 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"bk_glen L J (Tb0 (Tb1 (Tb1 mz))) (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(xs-pf
-					'(xs_glenI (tmRet_ibr6_0 sV ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2) (tmRet_iend6_2 sV ha)
-						(CALL t
-							(wi (paLT (mz) (cv t))
-								(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))))
-							(La1i (ax_mp (ax_mp (tmRet_iop6_1 sV ha) orr) orl))
-							(La1i (ax_mp (ax_mp (SUC 2) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_glenI (tmRet_ibr6_0 sV ha) (NAT 3) (LT 1 3) (NAT 2) (SUC 2) (tmRet_iend6_2 sV ha)
+							(CALL t
+								(wi (paLT (mz) (cv t))
+									(or (or (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t)))))
+								(La1i (ax_mp (ax_mp (tmRet_iop6_1 sV ha) orr) orl))
+								(La1i (ax_mp (ax_mp (SUC 2) orl) orl))))))))
 		(theorem F tmRet_g6
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet")
 				(k0 #"tm_look L fe_aRet fe_S0"))
 			#"bk_grpOk L D J (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u3573)
-							(tac-return
-								`(xs_grpBr ,%u3573 tmRet_s6_1 tmRet_s7_0 (NAT 3) (tmRet_d6_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmRet_e6_0 sV ha) (LT 0 10) (xs_tyS (NAT 5) (LT 5 6) (tmRet_r5_0 sV ha) (tmRet_e5_0 sV ha) (tmRet_e6_0 sV ha) (ADD1 9 0))) (xs_nfs1 (tmRet_e6_0 sV ha) (NAT 10) (LT 10 64)) (tmRet_glen6 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmRet_o6_1 sV ha k0)) orr)) (La1i (ax_mp (iani (SUC 2) (tmRet_o6_2 sV ha)) orl)))))))
-					(lambda (%v3574) (xs-pf %v3574)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u3573)
+								(tac-return
+									`(xs_grpBr ,%u3573 tmRet_s6_1 tmRet_s7_0 (NAT 3) (tmRet_d6_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmRet_e6_0 sV ha) (LT 0 10) (xs_tyS (NAT 5) (LT 5 6) (tmRet_r5_0 sV ha) (tmRet_e5_0 sV ha) (tmRet_e6_0 sV ha) (ADD1 9 0))) (xs_nfs1 (tmRet_e6_0 sV ha) (NAT 10) (LT 10 64)) (tmRet_glen6 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))) (wa (paLT (ms (cv t)) (Tb1 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (Tb1 (mz)))) (cv t))))) (La1i (ax_mp (iani (mpbir (word_ltCongL (SUC 1)) (LT 2 3)) (tmRet_o6_1 sV ha k0)) orr)) (La1i (ax_mp (iani (SUC 2) (tmRet_o6_2 sV ha)) orl)))))))
+						(lambda (%v3574) (xs-pf %v3574))))))
 		(theorem F tmRet_g7
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet")
 				(k1 #"tm_look L fe_cRet fe_S0"))
@@ -15354,18 +15551,19 @@
 		(theorem F tmRet_ch ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"bk_chain L J (Tb0 (Tb0 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 8)
-						(iani (tmRet_iend8_0 sV ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmRet_iop0_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmRet_iop1_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmRet_iop2_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmRet_iop3_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmRet_iop4_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmRet_iop5_0 sV ha) orl) orl) (ax_mp (tmRet_ibr6_0 sV ha) orr)
-								(ax_mp (ax_mp (tmRet_iop7_0 sV ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 8)
+							(iani (tmRet_iend8_0 sV ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmRet_iop0_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmRet_iop1_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmRet_iop2_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmRet_iop3_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmRet_iop4_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmRet_iop5_0 sV ha) orl) orl) (ax_mp (tmRet_ibr6_0 sV ha) orr)
+									(ax_mp (ax_mp (tmRet_iop7_0 sV ha) orl) orl))))))))
 		(theorem F tmRet_nsp ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tRet"))
 			#"bk_n L J = (Tb0 (Tb0 (Tb0 (Tb1 mz))))"
 			'(xi_nUniq (tmRet_ch sV ha)))
@@ -15383,45 +15581,50 @@
 				(k0 #"tm_look L fe_aRet fe_S0") (k1 #"tm_look L fe_cRet fe_S0") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) tmRet_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmRet_ch sV ha)
-						(tmRet_o8_0 sV ha) (tmRet_G sV ha k0 k1 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) tmRet_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmRet_ch sV ha)
+							(tmRet_o8_0 sV ha) (tmRet_G sV ha k0 k1 hd))))))
 		(def F local tmRet_Lw ((V class)) class
 			#"(ir_pair (ir_block V fe_S0 fe_tRet) (ir_pair (ir_block fe_aRet fe_S0 cz) (ir_pair (ir_block fe_cRet fe_S0 cz) cz)))")
 		(theorem F tmRet_wl ((V class) (sV #"ir_isSet V")) #"bk_list (tmRet_Lw V) (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aRet))
-						(lambda (%u3575)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u3576) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3577) (tac-bind (tm-is '(fe_S0)) (lambda (%u3578) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3579) (tac-bind (tm-is '(fe_S0)) (lambda (%u3580) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3581) (tac-bind (tm-is '(fe_S0)) (lambda (%u3582) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3583) (tac-bind (tm-is '(fe_S0)) (lambda (%u3584) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3585) (tac-bind (tm-is '(fe_S0)) (lambda (%u3586) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3587) (tac-bind (tm-is '(fe_S0)) (lambda (%u3588) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet ,%u3575 (ir_pairIsSet ,%u3576 ir_czIsSet)) (ir_pairIsSet ,%u3577 (ir_pairIsSet ,%u3578 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3579 (ir_pairIsSet ,%u3580 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3581 (ir_pairIsSet ,%u3582 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3583 (ir_pairIsSet ,%u3584 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3585 (ir_pairIsSet ,%u3586 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3587 (ir_pairIsSet ,%u3588 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 3))))))))))))))))))))))))))))))
-					(lambda (%v3589) (xs-pf %v3589)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aRet))
+							(lambda (%u3575)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u3576) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3577) (tac-bind (tm-is '(fe_S0)) (lambda (%u3578) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3579) (tac-bind (tm-is '(fe_S0)) (lambda (%u3580) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3581) (tac-bind (tm-is '(fe_S0)) (lambda (%u3582) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3583) (tac-bind (tm-is '(fe_S0)) (lambda (%u3584) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3585) (tac-bind (tm-is '(fe_S0)) (lambda (%u3586) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3587) (tac-bind (tm-is '(fe_S0)) (lambda (%u3588) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet ,%u3575 (ir_pairIsSet ,%u3576 ir_czIsSet)) (ir_pairIsSet ,%u3577 (ir_pairIsSet ,%u3578 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3579 (ir_pairIsSet ,%u3580 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3581 (ir_pairIsSet ,%u3582 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3583 (ir_pairIsSet ,%u3584 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3585 (ir_pairIsSet ,%u3586 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3587 (ir_pairIsSet ,%u3588 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 3))))))))))))))))))))))))))))))
+						(lambda (%v3589) (xs-pf %v3589))))))
 		(theorem F tmRet_wnb ((V class) (sV #"ir_isSet V")) #"bk_nb (tmRet_Lw V) = (Tb1 (Tb1 mz))"
 			'(xi_listLen (tmRet_wl sV)))
 		(theorem F tmRet_wa ((V class) (sV #"ir_isSet V")) #"bk_at (tmRet_Lw V) mz = ir_block V fe_S0 fe_tRet"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aRet))
-						(lambda (%u3590)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u3591) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3592) (tac-bind (tm-is '(fe_S0)) (lambda (%u3593) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3594) (tac-bind (tm-is '(fe_S0)) (lambda (%u3595) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3596) (tac-bind (tm-is '(fe_S0)) (lambda (%u3597) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3598) (tac-bind (tm-is '(fe_S0)) (lambda (%u3599) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3600) (tac-bind (tm-is '(fe_S0)) (lambda (%u3601) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3602) (tac-bind (tm-is '(fe_S0)) (lambda (%u3603) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet ,%u3590 (ir_pairIsSet ,%u3591 ir_czIsSet)) (ir_pairIsSet ,%u3592 (ir_pairIsSet ,%u3593 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3594 (ir_pairIsSet ,%u3595 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3596 (ir_pairIsSet ,%u3597 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3598 (ir_pairIsSet ,%u3599 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3600 (ir_pairIsSet ,%u3601 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3602 (ir_pairIsSet ,%u3603 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))))))))))))))))))
-					(lambda (%v3604) (xs-pf %v3604)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aRet))
+							(lambda (%u3590)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u3591) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3592) (tac-bind (tm-is '(fe_S0)) (lambda (%u3593) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3594) (tac-bind (tm-is '(fe_S0)) (lambda (%u3595) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3596) (tac-bind (tm-is '(fe_S0)) (lambda (%u3597) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3598) (tac-bind (tm-is '(fe_S0)) (lambda (%u3599) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3600) (tac-bind (tm-is '(fe_S0)) (lambda (%u3601) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3602) (tac-bind (tm-is '(fe_S0)) (lambda (%u3603) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet ,%u3590 (ir_pairIsSet ,%u3591 ir_czIsSet)) (ir_pairIsSet ,%u3592 (ir_pairIsSet ,%u3593 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3594 (ir_pairIsSet ,%u3595 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3596 (ir_pairIsSet ,%u3597 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3598 (ir_pairIsSet ,%u3599 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3600 (ir_pairIsSet ,%u3601 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3602 (ir_pairIsSet ,%u3603 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))))))))))))))))))
+						(lambda (%v3604) (xs-pf %v3604))))))
 		(theorem F tmRet_wk0 ((V class) (sV #"ir_isSet V")) #"tm_look (tmRet_Lw V) fe_aRet fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aRet))
-						(lambda (%u3605)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u3606) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3607) (tac-bind (tm-is '(fe_S0)) (lambda (%u3608) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3609) (tac-bind (tm-is '(fe_S0)) (lambda (%u3610) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3611) (tac-bind (tm-is '(fe_S0)) (lambda (%u3612) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3613) (tac-bind (tm-is '(fe_S0)) (lambda (%u3614) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3615) (tac-bind (tm-is '(fe_S0)) (lambda (%u3616) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3617) (tac-bind (tm-is '(fe_S0)) (lambda (%u3618) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmRet_wnb sV)) (LT 1 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet ,%u3605 (ir_pairIsSet ,%u3606 ir_czIsSet)) (ir_pairIsSet ,%u3607 (ir_pairIsSet ,%u3608 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3609 (ir_pairIsSet ,%u3610 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3611 (ir_pairIsSet ,%u3612 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3613 (ir_pairIsSet ,%u3614 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3615 (ir_pairIsSet ,%u3616 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3617 (ir_pairIsSet ,%u3618 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))))))))))))))))))
-					(lambda (%v3619) (xs-pf %v3619)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aRet))
+							(lambda (%u3605)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u3606) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3607) (tac-bind (tm-is '(fe_S0)) (lambda (%u3608) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3609) (tac-bind (tm-is '(fe_S0)) (lambda (%u3610) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3611) (tac-bind (tm-is '(fe_S0)) (lambda (%u3612) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3613) (tac-bind (tm-is '(fe_S0)) (lambda (%u3614) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3615) (tac-bind (tm-is '(fe_S0)) (lambda (%u3616) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3617) (tac-bind (tm-is '(fe_S0)) (lambda (%u3618) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmRet_wnb sV)) (LT 1 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet ,%u3605 (ir_pairIsSet ,%u3606 ir_czIsSet)) (ir_pairIsSet ,%u3607 (ir_pairIsSet ,%u3608 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3609 (ir_pairIsSet ,%u3610 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3611 (ir_pairIsSet ,%u3612 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3613 (ir_pairIsSet ,%u3614 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3615 (ir_pairIsSet ,%u3616 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3617 (ir_pairIsSet ,%u3618 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))))))))))))))))))
+						(lambda (%v3619) (xs-pf %v3619))))))
 		(theorem F tmRet_wk1 ((V class) (sV #"ir_isSet V")) #"tm_look (tmRet_Lw V) fe_cRet fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aRet))
-						(lambda (%u3620)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u3621) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3622) (tac-bind (tm-is '(fe_S0)) (lambda (%u3623) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3624) (tac-bind (tm-is '(fe_S0)) (lambda (%u3625) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3626) (tac-bind (tm-is '(fe_S0)) (lambda (%u3627) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3628) (tac-bind (tm-is '(fe_S0)) (lambda (%u3629) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3630) (tac-bind (tm-is '(fe_S0)) (lambda (%u3631) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3632) (tac-bind (tm-is '(fe_S0)) (lambda (%u3633) (tac-return `(tm_lookI (NAT 2) (mpbir (ordLtCongR (tmRet_wnb sV)) (LT 2 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet ,%u3620 (ir_pairIsSet ,%u3621 ir_czIsSet)) (ir_pairIsSet ,%u3622 (ir_pairIsSet ,%u3623 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3624 (ir_pairIsSet ,%u3625 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3626 (ir_pairIsSet ,%u3627 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3628 (ir_pairIsSet ,%u3629 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3630 (ir_pairIsSet ,%u3631 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3632 (ir_pairIsSet ,%u3633 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2)))))))))))))))))))))))))))))))
-					(lambda (%v3634) (xs-pf %v3634)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aRet))
+							(lambda (%u3620)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u3621) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3622) (tac-bind (tm-is '(fe_S0)) (lambda (%u3623) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3624) (tac-bind (tm-is '(fe_S0)) (lambda (%u3625) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3626) (tac-bind (tm-is '(fe_S0)) (lambda (%u3627) (tac-bind (tm-is '(fe_aRet)) (lambda (%u3628) (tac-bind (tm-is '(fe_S0)) (lambda (%u3629) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3630) (tac-bind (tm-is '(fe_S0)) (lambda (%u3631) (tac-bind (tm-is '(fe_cRet)) (lambda (%u3632) (tac-bind (tm-is '(fe_S0)) (lambda (%u3633) (tac-return `(tm_lookI (NAT 2) (mpbir (ordLtCongR (tmRet_wnb sV)) (LT 2 3)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet ,%u3620 (ir_pairIsSet ,%u3621 ir_czIsSet)) (ir_pairIsSet ,%u3622 (ir_pairIsSet ,%u3623 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3624 (ir_pairIsSet ,%u3625 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3626 (ir_pairIsSet ,%u3627 ir_czIsSet)) ir_czIsSet))) (ir_pairIsSet (ir_pairIsSet ,%u3628 (ir_pairIsSet ,%u3629 ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3630 (ir_pairIsSet ,%u3631 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3632 (ir_pairIsSet ,%u3633 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2)))))))))))))))))))))))))))))))
+						(lambda (%v3634) (xs-pf %v3634))))))
 		(def F local tmRet_psi ((L D J V class)) wff
 			#"(((bk_at L J = ir_block V fe_S0 fe_tRet) /\ tm_look L fe_aRet fe_S0) /\ tm_look L fe_cRet fe_S0) /\ r34_decls D")
 		# Template `fe_tRet`: block `J` of `L` is supported, given its address targets and the declarations
@@ -15429,14 +15632,12 @@
 			#"bk_at L J = ir_block V fe_S0 fe_tRet -> tm_look L fe_aRet fe_S0 -> tm_look L fe_cRet fe_S0 -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u3635)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tRet))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u3636) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tRet))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3637) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3638) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3639) (tac-bind (xic-w xic-tab '(tm_look L (fe_cRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3640) (tac-bind (xic-w xic-tab '(tm_look L (fe_cRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3641) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3642) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3643) (tac-return `(exp (exp (exp (mpbird ,%u3635 (La1i (tmRet_B sV (cases (mpbid ,%u3636 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u3637 (La1i (tmRet_wa sV)))) (cases (mpbid ,%u3638 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u3639 (La1i (tmRet_wk0 sV)))) (cases (mpbid ,%u3640 (Lsyl anr anl)) (mpbid ,%u3641 (La1i (tmRet_wk1 sV)))) (cases (mpbid ,%u3642 anr) (mpbid ,%u3643 (La1i tm_declsDw))))))))))))))))))))))))))))
-					(lambda (%v3644) (fresh %v3644)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u3635)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tRet))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u3636) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tRet))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3637) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3638) (tac-bind (xic-w xic-tab '(tm_look L (fe_aRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3639) (tac-bind (xic-w xic-tab '(tm_look L (fe_cRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3640) (tac-bind (xic-w xic-tab '(tm_look L (fe_cRet) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3641) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3642) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3643) (tac-return `(exp (exp (exp (mpbird ,%u3635 (La1i (tmRet_B sV (cases (mpbid ,%u3636 (Lsyl (Lsyl (Lsyl Lid anl) anl) anl)) (mpbid ,%u3637 (La1i (tmRet_wa sV)))) (cases (mpbid ,%u3638 (Lsyl (Lsyl anr anl) anl)) (mpbid ,%u3639 (La1i (tmRet_wk0 sV)))) (cases (mpbid ,%u3640 (Lsyl anr anl)) (mpbid ,%u3641 (La1i (tmRet_wk1 sV)))) (cases (mpbid ,%u3642 anr) (mpbid ,%u3643 (La1i tm_declsDw))))))))))))))))))))))))))))))
 		# Shape `fe_tTrap`
 		(def F local tmTrap_n1_0 () class #"ir_exit cz")
 		(theorem F tmTrap_s1_0 () #"ir_isSet tmTrap_n1_0"
@@ -15539,12 +15740,13 @@
 		(theorem F tmTrap_ch ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tTrap"))
 			#"bk_chain L J (Tb1 mz)"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 1)
-						(iani (tmTrap_iend1_0 sV ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmTrap_iop0_0 sV ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 1)
+							(iani (tmTrap_iend1_0 sV ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmTrap_iop0_0 sV ha) orl) orl))))))))
 		(theorem F tmTrap_nsp ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tTrap"))
 			#"bk_n L J = (Tb1 mz)"
 			'(xi_nUniq (tmTrap_ch sV ha)))
@@ -15555,40 +15757,41 @@
 		(theorem F tmTrap_B ((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tTrap"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) tmTrap_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmTrap_ch sV ha)
-						(tmTrap_o1_0 sV ha) (tmTrap_G sV ha)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) tmTrap_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmTrap_ch sV ha)
+							(tmTrap_o1_0 sV ha) (tmTrap_G sV ha))))))
 		(def F local tmTrap_Lw ((V class)) class #"(ir_pair (ir_block V fe_S0 fe_tTrap) cz)")
 		(theorem F tmTrap_wl ((V class) (sV #"ir_isSet V")) #"bk_list (tmTrap_Lw V) (Tb1 mz)"
 			(mm1-proof
-				(xs-pf
-					'(LSTP
-						(((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmTrap_s0_0)))
-							((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmTrap_s0_0)) ir_czIsSet)
-								ir_czIsSet)) 1))))
+				(mm1-with-dummies (aux1 aux2)
+					(xs-pf
+						'(LSTP
+							(((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmTrap_s0_0)))
+								((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmTrap_s0_0)) ir_czIsSet)
+									ir_czIsSet)) 1)))))
 		(theorem F tmTrap_wnb ((V class) (sV #"ir_isSet V")) #"bk_nb (tmTrap_Lw V) = (Tb1 mz)"
 			'(xi_listLen (tmTrap_wl sV)))
 		(theorem F tmTrap_wa ((V class) (sV #"ir_isSet V"))
 			#"bk_at (tmTrap_Lw V) mz = ir_block V fe_S0 fe_tTrap"
 			(mm1-proof
-				(xs-pf
-					'(ATP
-						(((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmTrap_s0_0)))
-							((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmTrap_s0_0)) ir_czIsSet)
-								ir_czIsSet)) 0))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(ATP
+							(((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmTrap_s0_0)))
+								((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmTrap_s0_0)) ir_czIsSet)
+									ir_czIsSet)) 0)))))
 		(def F local tmTrap_psi ((L J V class)) wff #"bk_at L J = ir_block V fe_S0 fe_tTrap")
 		# Template `fe_tTrap`: block `J` of `L` is supported
 		(theorem F pub r34_tOkTrap ((L D J V class) (sV #"ir_isSet V"))
 			#"bk_at L J = ir_block V fe_S0 fe_tTrap -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u3663)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tTrap))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u3664) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tTrap))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3665) (tac-return `(mpbird ,%u3663 (La1i (tmTrap_B sV (cases (mpbid ,%u3664 Lid) (mpbid ,%u3665 (La1i (tmTrap_wa sV))))))))))))))
-					(lambda (%v3666) (fresh %v3666)))))
+					(xic-w xic-tab '(bk_blockOk L D J) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u3663)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tTrap))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u3664) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tTrap))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3665) (tac-return `(mpbird ,%u3663 (La1i (tmTrap_B sV (cases (mpbid ,%u3664 Lid) (mpbid ,%u3665 (La1i (tmTrap_wa sV))))))))))))))))
 		# Shape `fe_tZf`
 		(def F local tmZf_n2_1 () class
 			#"ir_jmp ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 (ir_pair ir_n4 cz))))")
@@ -16062,49 +16265,54 @@
 		(theorem F tmZf_q2_1_0 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"xs_jP L J (Tb0 (Tb1 mz)) (Tb1 mz) (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 (ir_pair ir_n4 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n7))
-						(lambda (%u3788)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u3788 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n7) (ir_n6) (ir_n5) (ir_n4)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 7) (Teqcom tm_num7) (tmZf_e2_1 sV ha) (LT 7 9) (xs_tyP (NAT 5) (LT 5 7) (tmZf_k sV ha) (tmZf_e2_1 sV ha) (Teqtr (ADD 9 5) (Teqcom (ADD 7 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_5)))))))
-					(lambda (%v3789) (xs-pf %v3789)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n7))
+							(lambda (%u3788)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u3788 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n7) (ir_n6) (ir_n5) (ir_n4)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 7) (Teqcom tm_num7) (tmZf_e2_1 sV ha) (LT 7 9) (xs_tyP (NAT 5) (LT 5 7) (tmZf_k sV ha) (tmZf_e2_1 sV ha) (Teqtr (ADD 9 5) (Teqcom (ADD 7 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_5)))))))
+						(lambda (%v3789) (xs-pf %v3789))))))
 		(theorem F tmZf_q2_1_1 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"xs_jP L J (Tb0 (Tb1 mz)) (Tb1 mz) (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 (ir_pair ir_n4 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n6))
-						(lambda (%u3790)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u3790 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n7) (ir_n6) (ir_n5) (ir_n4)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 6) (Teqcom tm_num6) (tmZf_e2_1 sV ha) (LT 6 9) (xs_tyP (NAT 4) (LT 4 7) (tmZf_k sV ha) (tmZf_e2_1 sV ha) (Teqtr (ADD 9 4) (Teqcom (ADD 6 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_4)))))))
-					(lambda (%v3791) (xs-pf %v3791)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n6))
+							(lambda (%u3790)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u3790 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n7) (ir_n6) (ir_n5) (ir_n4)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 6) (Teqcom tm_num6) (tmZf_e2_1 sV ha) (LT 6 9) (xs_tyP (NAT 4) (LT 4 7) (tmZf_k sV ha) (tmZf_e2_1 sV ha) (Teqtr (ADD 9 4) (Teqcom (ADD 6 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_4)))))))
+						(lambda (%v3791) (xs-pf %v3791))))))
 		(theorem F tmZf_q2_1_2 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"xs_jP L J (Tb0 (Tb1 mz)) (Tb1 mz) (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 (ir_pair ir_n4 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n5))
-						(lambda (%u3792)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u3792 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n7) (ir_n6) (ir_n5) (ir_n4)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 5) (Teqcom tm_num5) (tmZf_e2_1 sV ha) (LT 5 9) (xs_tyP (NAT 3) (LT 3 7) (tmZf_k sV ha) (tmZf_e2_1 sV ha) (Teqtr (ADD 9 3) (Teqcom (ADD 5 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_3)))))))
-					(lambda (%v3793) (xs-pf %v3793)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n5))
+							(lambda (%u3792)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u3792 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n7) (ir_n6) (ir_n5) (ir_n4)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 5) (Teqcom tm_num5) (tmZf_e2_1 sV ha) (LT 5 9) (xs_tyP (NAT 3) (LT 3 7) (tmZf_k sV ha) (tmZf_e2_1 sV ha) (Teqtr (ADD 9 3) (Teqcom (ADD 5 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_3)))))))
+						(lambda (%v3793) (xs-pf %v3793))))))
 		(theorem F tmZf_q2_1_3 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"xs_jP L J (Tb0 (Tb1 mz)) (Tb1 mz) (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 (ir_pair ir_n4 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n4))
-						(lambda (%u3794)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u3794 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n7) (ir_n6) (ir_n5) (ir_n4)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 4) (Teqcom tm_num4) (tmZf_e2_1 sV ha) (LT 4 9) (xs_tyP (NAT 2) (LT 2 7) (tmZf_k sV ha) (tmZf_e2_1 sV ha) (Teqtr (ADD 9 2) (Teqcom (ADD 4 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_2)))))))
-					(lambda (%v3795) (xs-pf %v3795)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n4))
+							(lambda (%u3794)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u3794 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n7) (ir_n6) (ir_n5) (ir_n4)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 4) (Teqcom tm_num4) (tmZf_e2_1 sV ha) (LT 4 9) (xs_tyP (NAT 2) (LT 2 7) (tmZf_k sV ha) (tmZf_e2_1 sV ha) (Teqtr (ADD 9 2) (Teqcom (ADD 4 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_2)))))))
+						(lambda (%v3795) (xs-pf %v3795))))))
 		(theorem F tmZf_o2_1 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"bk_endOk L J (Tb0 (Tb1 mz)) (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u3796)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n5) (ir_pair (ir_n4) (cz))))))
-								(lambda (%u3797) (tac-return `(xs_endJmp ,%u3796 ,%u3797 (ISS (fe_S0)) (tmZf_d2_1 sV ha) (xs_argI (NAT 8) (Teqcom tm_num8) (tmZf_e2_1 sV ha) (LT 8 9) (xs_tyP (NAT 6) (LT 6 7) (tmZf_k sV ha) (tmZf_e2_1 sV ha) (Teqtr (ADD 9 6) (Teqcom (ADD 8 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_6))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n7) (ir_n6) (ir_n5) (ir_n4)))) (xs_nfs (tmZf_e2_1 sV ha) tm_slen_fe_S0 (ADD 9 4) (NAT 13) (LT 13 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (mz))) (Tb1 (mz)) (ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n5) (ir_pair (ir_n4) (cz))))) (fe_S0) (cv t)) (tmZf_q2_1_0 sV ha) (tmZf_q2_1_1 sV ha) (tmZf_q2_1_2 sV ha) (tmZf_q2_1_3 sV ha))))))))))
-					(lambda (%v3798) (xs-pf %v3798)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u3796)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n5) (ir_pair (ir_n4) (cz))))))
+									(lambda (%u3797) (tac-return `(xs_endJmp ,%u3796 ,%u3797 (ISS (fe_S0)) (tmZf_d2_1 sV ha) (xs_argI (NAT 8) (Teqcom tm_num8) (tmZf_e2_1 sV ha) (LT 8 9) (xs_tyP (NAT 6) (LT 6 7) (tmZf_k sV ha) (tmZf_e2_1 sV ha) (Teqtr (ADD 9 6) (Teqcom (ADD 8 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_6))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n7) (ir_n6) (ir_n5) (ir_n4)))) (xs_nfs (tmZf_e2_1 sV ha) tm_slen_fe_S0 (ADD 9 4) (NAT 13) (LT 13 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (mz))) (Tb1 (mz)) (ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n5) (ir_pair (ir_n4) (cz))))) (fe_S0) (cv t)) (tmZf_q2_1_0 sV ha) (tmZf_q2_1_1 sV ha) (tmZf_q2_1_2 sV ha) (tmZf_q2_1_3 sV ha))))))))))
+						(lambda (%v3798) (xs-pf %v3798))))))
 		(theorem F tmZf_o3_0
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf")
 				(hd #"r34_decls D"))
@@ -16164,76 +16372,84 @@
 		(theorem F tmZf_q9_0_0 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n1 (ir_pair ir_n2 cz))))))) fe_sZf mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n13))
-						(lambda (%u3818)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 6) (NAT 7) tm_slen_fe_sZf (ADD1 6 0) xs_finZ ,%u3818 (ISS (ir_tCode (fe_S0))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 0) tm_sn_fe_sZf_6 (xs_argI (NAT 13) (Teqcom tm_num13) (tmZf_e9_0 sV ha) (LT 13 14) (xs_tyP (NAT 6) (LT 6 7) (tmZf_k sV ha) (tmZf_e9_0 sV ha) (Teqtr (ADD 14 6) (Teqcom (ADD 13 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_6)))))))
-					(lambda (%v3819) (xs-pf %v3819)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n13))
+							(lambda (%u3818)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 6) (NAT 7) tm_slen_fe_sZf (ADD1 6 0) xs_finZ ,%u3818 (ISS (ir_tCode (fe_S0))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 0) tm_sn_fe_sZf_6 (xs_argI (NAT 13) (Teqcom tm_num13) (tmZf_e9_0 sV ha) (LT 13 14) (xs_tyP (NAT 6) (LT 6 7) (tmZf_k sV ha) (tmZf_e9_0 sV ha) (Teqtr (ADD 14 6) (Teqcom (ADD 13 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_6)))))))
+						(lambda (%v3819) (xs-pf %v3819))))))
 		(theorem F tmZf_q9_0_1 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n1 (ir_pair ir_n2 cz))))))) fe_sZf (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n12))
-						(lambda (%u3820)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 5) (NAT 7) tm_slen_fe_sZf (ADD1 5 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u3820 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 1) tm_sn_fe_sZf_5 (xs_argI (NAT 12) (Teqcom tm_num12) (tmZf_e9_0 sV ha) (LT 12 14) (xs_tyP (NAT 5) (LT 5 7) (tmZf_k sV ha) (tmZf_e9_0 sV ha) (Teqtr (ADD 14 5) (Teqcom (ADD 12 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_5)))))))
-					(lambda (%v3821) (xs-pf %v3821)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n12))
+							(lambda (%u3820)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 5) (NAT 7) tm_slen_fe_sZf (ADD1 5 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u3820 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 1) tm_sn_fe_sZf_5 (xs_argI (NAT 12) (Teqcom tm_num12) (tmZf_e9_0 sV ha) (LT 12 14) (xs_tyP (NAT 5) (LT 5 7) (tmZf_k sV ha) (tmZf_e9_0 sV ha) (Teqtr (ADD 14 5) (Teqcom (ADD 12 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_5)))))))
+						(lambda (%v3821) (xs-pf %v3821))))))
 		(theorem F tmZf_q9_0_2 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n1 (ir_pair ir_n2 cz))))))) fe_sZf (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n11))
-						(lambda (%u3822)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 4) (NAT 7) tm_slen_fe_sZf (ADD1 4 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u3822 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 2) tm_sn_fe_sZf_4 (xs_argI (NAT 11) (Teqcom tm_num11) (tmZf_e9_0 sV ha) (LT 11 14) (xs_tyP (NAT 4) (LT 4 7) (tmZf_k sV ha) (tmZf_e9_0 sV ha) (Teqtr (ADD 14 4) (Teqcom (ADD 11 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_4)))))))
-					(lambda (%v3823) (xs-pf %v3823)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n11))
+							(lambda (%u3822)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 4) (NAT 7) tm_slen_fe_sZf (ADD1 4 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u3822 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 2) tm_sn_fe_sZf_4 (xs_argI (NAT 11) (Teqcom tm_num11) (tmZf_e9_0 sV ha) (LT 11 14) (xs_tyP (NAT 4) (LT 4 7) (tmZf_k sV ha) (tmZf_e9_0 sV ha) (Teqtr (ADD 14 4) (Teqcom (ADD 11 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_4)))))))
+						(lambda (%v3823) (xs-pf %v3823))))))
 		(theorem F tmZf_q9_0_3 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n1 (ir_pair ir_n2 cz))))))) fe_sZf (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n10))
-						(lambda (%u3824)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 3) (NAT 7) tm_slen_fe_sZf (ADD1 3 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u3824 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 3) tm_sn_fe_sZf_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmZf_e9_0 sV ha) (LT 10 14) (xs_tyP (NAT 3) (LT 3 7) (tmZf_k sV ha) (tmZf_e9_0 sV ha) (Teqtr (ADD 14 3) (Teqcom (ADD 10 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_3)))))))
-					(lambda (%v3825) (xs-pf %v3825)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n10))
+							(lambda (%u3824)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 3) (NAT 7) tm_slen_fe_sZf (ADD1 3 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u3824 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 3) tm_sn_fe_sZf_3 (xs_argI (NAT 10) (Teqcom tm_num10) (tmZf_e9_0 sV ha) (LT 10 14) (xs_tyP (NAT 3) (LT 3 7) (tmZf_k sV ha) (tmZf_e9_0 sV ha) (Teqtr (ADD 14 3) (Teqcom (ADD 10 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_3)))))))
+						(lambda (%v3825) (xs-pf %v3825))))))
 		(theorem F tmZf_q9_0_4 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n1 (ir_pair ir_n2 cz))))))) fe_sZf (Tb0 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u3826)
-							(tac-return
-								`(xs_jT (NAT 4) (NAT 2) (NAT 7) tm_slen_fe_sZf (ADD1 2 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))) ,%u3826 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 4) tm_sn_fe_sZf_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmZf_e9_0 sV ha) (LT 9 14) (xs_tyP (NAT 2) (LT 2 7) (tmZf_k sV ha) (tmZf_e9_0 sV ha) (Teqtr (ADD 14 2) (Teqcom (ADD 9 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_2)))))))
-					(lambda (%v3827) (xs-pf %v3827)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u3826)
+								(tac-return
+									`(xs_jT (NAT 4) (NAT 2) (NAT 7) tm_slen_fe_sZf (ADD1 2 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))) ,%u3826 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 4) tm_sn_fe_sZf_2 (xs_argI (NAT 9) (Teqcom tm_num9) (tmZf_e9_0 sV ha) (LT 9 14) (xs_tyP (NAT 2) (LT 2 7) (tmZf_k sV ha) (tmZf_e9_0 sV ha) (Teqtr (ADD 14 2) (Teqcom (ADD 9 7))) (mpbir (xi_k_bk_nth_0 (tmZf_sig sV ha)) tm_sn_fe_sZf_2)))))))
+						(lambda (%v3827) (xs-pf %v3827))))))
 		(theorem F tmZf_q9_0_5 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n1 (ir_pair ir_n2 cz))))))) fe_sZf (Tb1 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n1))
-						(lambda (%u3828)
-							(tac-return
-								`(xs_jT (NAT 5) (NAT 1) (NAT 7) tm_slen_fe_sZf (ADD1 1 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))) ,%u3828 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 5) tm_sn_fe_sZf_1 (xs_argI (NAT 1) (Teqcom tm_num1) (tmZf_e9_0 sV ha) (LT 1 14) (xs_tyS (NAT 7) (LT 7 9) (tmZf_r7_0 sV ha) (tmZf_e7_0 sV ha) (tmZf_e9_0 sV ha) (ADD1 12 1)))))))
-					(lambda (%v3829) (xs-pf %v3829)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n1))
+							(lambda (%u3828)
+								(tac-return
+									`(xs_jT (NAT 5) (NAT 1) (NAT 7) tm_slen_fe_sZf (ADD1 1 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))) ,%u3828 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 5) tm_sn_fe_sZf_1 (xs_argI (NAT 1) (Teqcom tm_num1) (tmZf_e9_0 sV ha) (LT 1 14) (xs_tyS (NAT 7) (LT 7 9) (tmZf_r7_0 sV ha) (tmZf_e7_0 sV ha) (tmZf_e9_0 sV ha) (ADD1 12 1)))))))
+						(lambda (%v3829) (xs-pf %v3829))))))
 		(theorem F tmZf_q9_0_6 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n11 (ir_pair ir_n10 (ir_pair ir_n9 (ir_pair ir_n1 (ir_pair ir_n2 cz))))))) fe_sZf (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n2))
-						(lambda (%u3830)
-							(tac-return
-								`(xs_jT (NAT 6) (NAT 0) (NAT 7) tm_slen_fe_sZf (ADD1 0 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))))) ,%u3830 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 6) tm_sn_fe_sZf_0 (xs_argI (NAT 2) (Teqcom tm_num2) (tmZf_e9_0 sV ha) (LT 2 14) (xs_tyS (NAT 6) (LT 6 9) (tmZf_r6_0 sV ha) (tmZf_e6_0 sV ha) (tmZf_e9_0 sV ha) (ADD1 11 2)))))))
-					(lambda (%v3831) (xs-pf %v3831)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n2))
+							(lambda (%u3830)
+								(tac-return
+									`(xs_jT (NAT 6) (NAT 0) (NAT 7) tm_slen_fe_sZf (ADD1 0 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))))) ,%u3830 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)) 6) tm_sn_fe_sZf_0 (xs_argI (NAT 2) (Teqcom tm_num2) (tmZf_e9_0 sV ha) (LT 2 14) (xs_tyS (NAT 6) (LT 6 9) (tmZf_r6_0 sV ha) (tmZf_e6_0 sV ha) (tmZf_e9_0 sV ha) (ADD1 11 2)))))))
+						(lambda (%v3831) (xs-pf %v3831))))))
 		(theorem F tmZf_o9_0 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"bk_endOk L J (Tb1 (Tb0 (Tb0 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u3832)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n1) (ir_pair (ir_n2) (cz)))))))))
-								(lambda (%u3833) (tac-return `(xs_endJmp ,%u3832 ,%u3833 (ISS (fe_sZf)) (tmZf_d9_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmZf_e9_0 sV ha) (LT 0 14) (xs_tyS (NAT 8) (LT 8 9) (tmZf_r8_0 sV ha) (tmZf_e8_0 sV ha) (tmZf_e9_0 sV ha) (ADD1 13 0))) (mpbir (xs_listC1 tm_slen_fe_sZf) (LST ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)))) (xs_nfs (tmZf_e9_0 sV ha) tm_slen_fe_sZf (ADD 14 7) (NAT 21) (LT 21 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_sZf) (BALL t (xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n1) (ir_pair (ir_n2) (cz)))))))) (fe_sZf) (cv t)) (tmZf_q9_0_0 sV ha) (tmZf_q9_0_1 sV ha) (tmZf_q9_0_2 sV ha) (tmZf_q9_0_3 sV ha) (tmZf_q9_0_4 sV ha) (tmZf_q9_0_5 sV ha) (tmZf_q9_0_6 sV ha))))))))))
-					(lambda (%v3834) (xs-pf %v3834)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u3832)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n1) (ir_pair (ir_n2) (cz)))))))))
+									(lambda (%u3833) (tac-return `(xs_endJmp ,%u3832 ,%u3833 (ISS (fe_sZf)) (tmZf_d9_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmZf_e9_0 sV ha) (LT 0 14) (xs_tyS (NAT 8) (LT 8 9) (tmZf_r8_0 sV ha) (tmZf_e8_0 sV ha) (tmZf_e9_0 sV ha) (ADD1 13 0))) (mpbir (xs_listC1 tm_slen_fe_sZf) (LST ((ir_n13) (ir_n12) (ir_n11) (ir_n10) (ir_n9) (ir_n1) (ir_n2)))) (xs_nfs (tmZf_e9_0 sV ha) tm_slen_fe_sZf (ADD 14 7) (NAT 21) (LT 21 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_sZf) (BALL t (xs_jP L J (Tb1 (Tb0 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n11) (ir_pair (ir_n10) (ir_pair (ir_n9) (ir_pair (ir_n1) (ir_pair (ir_n2) (cz)))))))) (fe_sZf) (cv t)) (tmZf_q9_0_0 sV ha) (tmZf_q9_0_1 sV ha) (tmZf_q9_0_2 sV ha) (tmZf_q9_0_3 sV ha) (tmZf_q9_0_4 sV ha) (tmZf_q9_0_5 sV ha) (tmZf_q9_0_6 sV ha))))))))))
+						(lambda (%v3834) (xs-pf %v3834))))))
 		(theorem F tmZf_g0 ((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"bk_grpOk L D J mz"
 			(mm1-proof (xs-pf '(xs_grpMid (tmZf_o0_0 sV ha)))))
@@ -16243,21 +16459,23 @@
 		(theorem F tmZf_glen2 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"bk_glen L J (Tb0 (Tb1 mz)) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(xs-pf
-					'(xs_glenI (tmZf_ibr2_0 sV ha) (NAT 2) (LT 1 2) (NAT 1) (SUC 1) (tmZf_iend2_1 sV ha)
-						(CALL t
-							(wi (paLT (mz) (cv t))
-								(or (or (wceq (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))))
-							(La1i (ax_mp (ax_mp (SUC 1) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_glenI (tmZf_ibr2_0 sV ha) (NAT 2) (LT 1 2) (NAT 1) (SUC 1) (tmZf_iend2_1 sV ha)
+							(CALL t
+								(wi (paLT (mz) (cv t))
+									(or (or (wceq (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))))
+								(La1i (ax_mp (ax_mp (SUC 1) orl) orl))))))))
 		(theorem F tmZf_g2 ((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"bk_grpOk L D J (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u3835)
-							(tac-return
-								`(xs_grpBr ,%u3835 tmZf_s2_1 tmZf_s3_0 (NAT 2) (tmZf_d2_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmZf_e2_0 sV ha) (LT 0 9) (xs_tyS (NAT 1) (LT 1 2) (tmZf_r1_0 sV ha) (tmZf_e1_0 sV ha) (tmZf_e2_0 sV ha) (ADD1 8 0))) (xs_nfs1 (tmZf_e2_0 sV ha) (NAT 9) (LT 9 64)) (tmZf_glen2 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (mz))) (cv t))) (wa (paLT (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (mz))) (cv t))))) (La1i (ax_mp (iani (SUC 1) (tmZf_o2_1 sV ha)) orl)))))))
-					(lambda (%v3836) (xs-pf %v3836)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u3835)
+								(tac-return
+									`(xs_grpBr ,%u3835 tmZf_s2_1 tmZf_s3_0 (NAT 2) (tmZf_d2_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmZf_e2_0 sV ha) (LT 0 9) (xs_tyS (NAT 1) (LT 1 2) (tmZf_r1_0 sV ha) (tmZf_e1_0 sV ha) (tmZf_e2_0 sV ha) (ADD1 8 0))) (xs_nfs1 (tmZf_e2_0 sV ha) (NAT 9) (LT 9 64)) (tmZf_glen2 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (mz))) (cv t))) (wa (paLT (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (mz))) (cv t))))) (La1i (ax_mp (iani (SUC 1) (tmZf_o2_1 sV ha)) orl)))))))
+						(lambda (%v3836) (xs-pf %v3836))))))
 		(theorem F tmZf_g3
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf")
 				(hd #"r34_decls D"))
@@ -16283,19 +16501,20 @@
 		(theorem F tmZf_ch ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"bk_chain L J (Tb1 (Tb0 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 9)
-						(iani (tmZf_iend9_0 sV ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmZf_iop0_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmZf_iop1_0 sV ha) orl) orl) (ax_mp (tmZf_ibr2_0 sV ha) orr)
-								(ax_mp (ax_mp (tmZf_iop3_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmZf_ieff4_0 sV ha) orr) orl)
-								(ax_mp (ax_mp (tmZf_iop5_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmZf_iop6_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmZf_iop7_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmZf_iop8_0 sV ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 9)
+							(iani (tmZf_iend9_0 sV ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmZf_iop0_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmZf_iop1_0 sV ha) orl) orl) (ax_mp (tmZf_ibr2_0 sV ha) orr)
+									(ax_mp (ax_mp (tmZf_iop3_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmZf_ieff4_0 sV ha) orr) orl)
+									(ax_mp (ax_mp (tmZf_iop5_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmZf_iop6_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmZf_iop7_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmZf_iop8_0 sV ha) orl) orl))))))))
 		(theorem F tmZf_nsp ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sZf fe_tZf"))
 			#"bk_n L J = (Tb1 (Tb0 (Tb0 (Tb1 mz))))"
 			'(xi_nUniq (tmZf_ch sV ha)))
@@ -16313,37 +16532,41 @@
 				(k0 #"tm_look L fe_aZf fe_sZf") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_sZf) tmZf_s0_0 ha tm_sl_fe_sZf tm_sok_fe_sZf (tmZf_ch sV ha)
-						(tmZf_o9_0 sV ha) (tmZf_G sV ha k0 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_sZf) tmZf_s0_0 ha tm_sl_fe_sZf tm_sok_fe_sZf (tmZf_ch sV ha)
+							(tmZf_o9_0 sV ha) (tmZf_G sV ha k0 hd))))))
 		(def F local tmZf_Lw ((V class)) class
 			#"(ir_pair (ir_block V fe_sZf fe_tZf) (ir_pair (ir_block fe_aZf fe_sZf cz) cz))")
 		(theorem F tmZf_wl ((V class) (sV #"ir_isSet V")) #"bk_list (tmZf_Lw V) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aZf))
-						(lambda (%u3837)
-							(tac-bind (tm-is '(fe_sZf))
-								(lambda (%u3838) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3839) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3840) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3841) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3842) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet ,%u3837 (ir_pairIsSet ,%u3838 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3839 (ir_pairIsSet ,%u3840 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3841 (ir_pairIsSet ,%u3842 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v3843) (xs-pf %v3843)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aZf))
+							(lambda (%u3837)
+								(tac-bind (tm-is '(fe_sZf))
+									(lambda (%u3838) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3839) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3840) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3841) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3842) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet ,%u3837 (ir_pairIsSet ,%u3838 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3839 (ir_pairIsSet ,%u3840 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3841 (ir_pairIsSet ,%u3842 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v3843) (xs-pf %v3843))))))
 		(theorem F tmZf_wnb ((V class) (sV #"ir_isSet V")) #"bk_nb (tmZf_Lw V) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmZf_wl sV)))
 		(theorem F tmZf_wa ((V class) (sV #"ir_isSet V")) #"bk_at (tmZf_Lw V) mz = ir_block V fe_sZf fe_tZf"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aZf))
-						(lambda (%u3844)
-							(tac-bind (tm-is '(fe_sZf))
-								(lambda (%u3845) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3846) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3847) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3848) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3849) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet ,%u3844 (ir_pairIsSet ,%u3845 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3846 (ir_pairIsSet ,%u3847 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3848 (ir_pairIsSet ,%u3849 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v3850) (xs-pf %v3850)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aZf))
+							(lambda (%u3844)
+								(tac-bind (tm-is '(fe_sZf))
+									(lambda (%u3845) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3846) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3847) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3848) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3849) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet ,%u3844 (ir_pairIsSet ,%u3845 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3846 (ir_pairIsSet ,%u3847 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3848 (ir_pairIsSet ,%u3849 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v3850) (xs-pf %v3850))))))
 		(theorem F tmZf_wk0 ((V class) (sV #"ir_isSet V")) #"tm_look (tmZf_Lw V) fe_aZf fe_sZf"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aZf))
-						(lambda (%u3851)
-							(tac-bind (tm-is '(fe_sZf))
-								(lambda (%u3852) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3853) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3854) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3855) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3856) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmZf_wnb sV)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet ,%u3851 (ir_pairIsSet ,%u3852 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3853 (ir_pairIsSet ,%u3854 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3855 (ir_pairIsSet ,%u3856 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v3857) (xs-pf %v3857)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aZf))
+							(lambda (%u3851)
+								(tac-bind (tm-is '(fe_sZf))
+									(lambda (%u3852) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3853) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3854) (tac-bind (tm-is '(fe_aZf)) (lambda (%u3855) (tac-bind (tm-is '(fe_sZf)) (lambda (%u3856) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmZf_wnb sV)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet ,%u3851 (ir_pairIsSet ,%u3852 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sZf) tmZf_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u3853 (ir_pairIsSet ,%u3854 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u3855 (ir_pairIsSet ,%u3856 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v3857) (xs-pf %v3857))))))
 		(def F local tmZf_psi ((L D J V class)) wff
 			#"((bk_at L J = ir_block V fe_sZf fe_tZf) /\ tm_look L fe_aZf fe_sZf) /\ r34_decls D")
 		# Template `fe_tZf`: block `J` of `L` is supported, given its address targets and the declarations
@@ -16351,14 +16574,12 @@
 			#"bk_at L J = ir_block V fe_sZf fe_tZf -> tm_look L fe_aZf fe_sZf -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u3858)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_sZf) (fe_tZf))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u3859) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_sZf) (fe_tZf))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3860) (tac-bind (xic-w xic-tab '(tm_look L (fe_aZf) (fe_sZf)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3861) (tac-bind (xic-w xic-tab '(tm_look L (fe_aZf) (fe_sZf)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3862) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3863) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3864) (tac-return `(exp (exp (mpbird ,%u3858 (La1i (tmZf_B sV (cases (mpbid ,%u3859 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u3860 (La1i (tmZf_wa sV)))) (cases (mpbid ,%u3861 (Lsyl anr anl)) (mpbid ,%u3862 (La1i (tmZf_wk0 sV)))) (cases (mpbid ,%u3863 anr) (mpbid ,%u3864 (La1i tm_declsDw)))))))))))))))))))))))
-					(lambda (%v3865) (fresh %v3865)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u3858)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_sZf) (fe_tZf))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u3859) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_sZf) (fe_tZf))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3860) (tac-bind (xic-w xic-tab '(tm_look L (fe_aZf) (fe_sZf)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3861) (tac-bind (xic-w xic-tab '(tm_look L (fe_aZf) (fe_sZf)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3862) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u3863) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u3864) (tac-return `(exp (exp (mpbird ,%u3858 (La1i (tmZf_B sV (cases (mpbid ,%u3859 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u3860 (La1i (tmZf_wa sV)))) (cases (mpbid ,%u3861 (Lsyl anr anl)) (mpbid ,%u3862 (La1i (tmZf_wk0 sV)))) (cases (mpbid ,%u3863 anr) (mpbid ,%u3864 (La1i tm_declsDw)))))))))))))))))))))))))
 		# Shape `fe_tCp`
 		(def F local tmCp_n2_1 () class
 			#"ir_jmp ir_n9 (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 cz))))")
@@ -16918,49 +17139,54 @@
 		(theorem F tmCp_q2_1_0 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb0 (Tb1 mz)) (Tb1 mz) (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n8))
-						(lambda (%u4010)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u4010 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n5)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 8) (Teqcom tm_num8) (tmCp_e2_1 sV ha) (LT 8 10) (xs_tyP (NAT 6) (LT 6 8) (tmCp_k sV ha) (tmCp_e2_1 sV ha) (Teqtr (ADD 10 6) (Teqcom (ADD 8 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_6)))))))
-					(lambda (%v4011) (xs-pf %v4011)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n8))
+							(lambda (%u4010)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u4010 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n5)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 8) (Teqcom tm_num8) (tmCp_e2_1 sV ha) (LT 8 10) (xs_tyP (NAT 6) (LT 6 8) (tmCp_k sV ha) (tmCp_e2_1 sV ha) (Teqtr (ADD 10 6) (Teqcom (ADD 8 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_6)))))))
+						(lambda (%v4011) (xs-pf %v4011))))))
 		(theorem F tmCp_q2_1_1 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb0 (Tb1 mz)) (Tb1 mz) (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n7))
-						(lambda (%u4012)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u4012 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n5)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 7) (Teqcom tm_num7) (tmCp_e2_1 sV ha) (LT 7 10) (xs_tyP (NAT 5) (LT 5 8) (tmCp_k sV ha) (tmCp_e2_1 sV ha) (Teqtr (ADD 10 5) (Teqcom (ADD 7 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_5)))))))
-					(lambda (%v4013) (xs-pf %v4013)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n7))
+							(lambda (%u4012)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u4012 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n5)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 7) (Teqcom tm_num7) (tmCp_e2_1 sV ha) (LT 7 10) (xs_tyP (NAT 5) (LT 5 8) (tmCp_k sV ha) (tmCp_e2_1 sV ha) (Teqtr (ADD 10 5) (Teqcom (ADD 7 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_5)))))))
+						(lambda (%v4013) (xs-pf %v4013))))))
 		(theorem F tmCp_q2_1_2 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb0 (Tb1 mz)) (Tb1 mz) (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n6))
-						(lambda (%u4014)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u4014 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n5)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 6) (Teqcom tm_num6) (tmCp_e2_1 sV ha) (LT 6 10) (xs_tyP (NAT 4) (LT 4 8) (tmCp_k sV ha) (tmCp_e2_1 sV ha) (Teqtr (ADD 10 4) (Teqcom (ADD 6 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_4)))))))
-					(lambda (%v4015) (xs-pf %v4015)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n6))
+							(lambda (%u4014)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u4014 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n5)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 6) (Teqcom tm_num6) (tmCp_e2_1 sV ha) (LT 6 10) (xs_tyP (NAT 4) (LT 4 8) (tmCp_k sV ha) (tmCp_e2_1 sV ha) (Teqtr (ADD 10 4) (Teqcom (ADD 6 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_4)))))))
+						(lambda (%v4015) (xs-pf %v4015))))))
 		(theorem F tmCp_q2_1_3 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb0 (Tb1 mz)) (Tb1 mz) (ir_pair ir_n8 (ir_pair ir_n7 (ir_pair ir_n6 (ir_pair ir_n5 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n5))
-						(lambda (%u4016)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u4016 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n5)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 5) (Teqcom tm_num5) (tmCp_e2_1 sV ha) (LT 5 10) (xs_tyP (NAT 3) (LT 3 8) (tmCp_k sV ha) (tmCp_e2_1 sV ha) (Teqtr (ADD 10 3) (Teqcom (ADD 5 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_3)))))))
-					(lambda (%v4017) (xs-pf %v4017)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n5))
+							(lambda (%u4016)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u4016 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n8) (ir_n7) (ir_n6) (ir_n5)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 5) (Teqcom tm_num5) (tmCp_e2_1 sV ha) (LT 5 10) (xs_tyP (NAT 3) (LT 3 8) (tmCp_k sV ha) (tmCp_e2_1 sV ha) (Teqtr (ADD 10 3) (Teqcom (ADD 5 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_3)))))))
+						(lambda (%v4017) (xs-pf %v4017))))))
 		(theorem F tmCp_o2_1 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"bk_endOk L J (Tb0 (Tb1 mz)) (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u4018)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n8) (ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n5) (cz))))))
-								(lambda (%u4019) (tac-return `(xs_endJmp ,%u4018 ,%u4019 (ISS (fe_S0)) (tmCp_d2_1 sV ha) (xs_argI (NAT 9) (Teqcom tm_num9) (tmCp_e2_1 sV ha) (LT 9 10) (xs_tyP (NAT 7) (LT 7 8) (tmCp_k sV ha) (tmCp_e2_1 sV ha) (Teqtr (ADD 10 7) (Teqcom (ADD 9 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_7))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n8) (ir_n7) (ir_n6) (ir_n5)))) (xs_nfs (tmCp_e2_1 sV ha) tm_slen_fe_S0 (ADD 10 4) (NAT 14) (LT 14 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (mz))) (Tb1 (mz)) (ir_pair (ir_n8) (ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n5) (cz))))) (fe_S0) (cv t)) (tmCp_q2_1_0 sV ha) (tmCp_q2_1_1 sV ha) (tmCp_q2_1_2 sV ha) (tmCp_q2_1_3 sV ha))))))))))
-					(lambda (%v4020) (xs-pf %v4020)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u4018)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n8) (ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n5) (cz))))))
+									(lambda (%u4019) (tac-return `(xs_endJmp ,%u4018 ,%u4019 (ISS (fe_S0)) (tmCp_d2_1 sV ha) (xs_argI (NAT 9) (Teqcom tm_num9) (tmCp_e2_1 sV ha) (LT 9 10) (xs_tyP (NAT 7) (LT 7 8) (tmCp_k sV ha) (tmCp_e2_1 sV ha) (Teqtr (ADD 10 7) (Teqcom (ADD 9 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_7))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n8) (ir_n7) (ir_n6) (ir_n5)))) (xs_nfs (tmCp_e2_1 sV ha) tm_slen_fe_S0 (ADD 10 4) (NAT 14) (LT 14 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb0 (Tb1 (mz))) (Tb1 (mz)) (ir_pair (ir_n8) (ir_pair (ir_n7) (ir_pair (ir_n6) (ir_pair (ir_n5) (cz))))) (fe_S0) (cv t)) (tmCp_q2_1_0 sV ha) (tmCp_q2_1_1 sV ha) (tmCp_q2_1_2 sV ha) (tmCp_q2_1_3 sV ha))))))))))
+						(lambda (%v4020) (xs-pf %v4020))))))
 		(theorem F tmCp_o3_0
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp")
 				(hd #"r34_decls D"))
@@ -17039,92 +17265,101 @@
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair fe_i16 (ir_pair fe_i15 (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n3 cz)))))))) fe_sCp mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_i16))
-						(lambda (%u4048)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 7) (NAT 8) tm_slen_fe_sCp (ADD1 7 0) xs_finZ ,%u4048 (ISS (ir_tCode (fe_S0))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 0) tm_sn_fe_sCp_7 (xs_argI (NAT 16) (Teqcom tm_num16) (tmCp_e11_0 sV ha) (LT 16 17) (xs_tyP (NAT 7) (LT 7 8) (tmCp_k sV ha) (tmCp_e11_0 sV ha) (Teqtr (ADD 17 7) (Teqcom (ADD 16 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_7)))))))
-					(lambda (%v4049) (xs-pf %v4049)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(fe_i16))
+							(lambda (%u4048)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 7) (NAT 8) tm_slen_fe_sCp (ADD1 7 0) xs_finZ ,%u4048 (ISS (ir_tCode (fe_S0))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 0) tm_sn_fe_sCp_7 (xs_argI (NAT 16) (Teqcom tm_num16) (tmCp_e11_0 sV ha) (LT 16 17) (xs_tyP (NAT 7) (LT 7 8) (tmCp_k sV ha) (tmCp_e11_0 sV ha) (Teqtr (ADD 17 7) (Teqcom (ADD 16 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_7)))))))
+						(lambda (%v4049) (xs-pf %v4049))))))
 		(theorem F tmCp_q11_0_1
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair fe_i16 (ir_pair fe_i15 (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n3 cz)))))))) fe_sCp (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_i15))
-						(lambda (%u4050)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 6) (NAT 8) tm_slen_fe_sCp (ADD1 6 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u4050 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 1) tm_sn_fe_sCp_6 (xs_argI (NAT 15) (Teqcom tm_num15) (tmCp_e11_0 sV ha) (LT 15 17) (xs_tyP (NAT 6) (LT 6 8) (tmCp_k sV ha) (tmCp_e11_0 sV ha) (Teqtr (ADD 17 6) (Teqcom (ADD 15 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_6)))))))
-					(lambda (%v4051) (xs-pf %v4051)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(fe_i15))
+							(lambda (%u4050)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 6) (NAT 8) tm_slen_fe_sCp (ADD1 6 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u4050 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 1) tm_sn_fe_sCp_6 (xs_argI (NAT 15) (Teqcom tm_num15) (tmCp_e11_0 sV ha) (LT 15 17) (xs_tyP (NAT 6) (LT 6 8) (tmCp_k sV ha) (tmCp_e11_0 sV ha) (Teqtr (ADD 17 6) (Teqcom (ADD 15 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_6)))))))
+						(lambda (%v4051) (xs-pf %v4051))))))
 		(theorem F tmCp_q11_0_2
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair fe_i16 (ir_pair fe_i15 (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n3 cz)))))))) fe_sCp (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_i14))
-						(lambda (%u4052)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 5) (NAT 8) tm_slen_fe_sCp (ADD1 5 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u4052 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 2) tm_sn_fe_sCp_5 (xs_argI (NAT 14) (Teqcom tm_num14) (tmCp_e11_0 sV ha) (LT 14 17) (xs_tyP (NAT 5) (LT 5 8) (tmCp_k sV ha) (tmCp_e11_0 sV ha) (Teqtr (ADD 17 5) (Teqcom (ADD 14 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_5)))))))
-					(lambda (%v4053) (xs-pf %v4053)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(fe_i14))
+							(lambda (%u4052)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 5) (NAT 8) tm_slen_fe_sCp (ADD1 5 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u4052 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 2) tm_sn_fe_sCp_5 (xs_argI (NAT 14) (Teqcom tm_num14) (tmCp_e11_0 sV ha) (LT 14 17) (xs_tyP (NAT 5) (LT 5 8) (tmCp_k sV ha) (tmCp_e11_0 sV ha) (Teqtr (ADD 17 5) (Teqcom (ADD 14 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_5)))))))
+						(lambda (%v4053) (xs-pf %v4053))))))
 		(theorem F tmCp_q11_0_3
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair fe_i16 (ir_pair fe_i15 (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n3 cz)))))))) fe_sCp (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n13))
-						(lambda (%u4054)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 4) (NAT 8) tm_slen_fe_sCp (ADD1 4 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u4054 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 3) tm_sn_fe_sCp_4 (xs_argI (NAT 13) (Teqcom tm_num13) (tmCp_e11_0 sV ha) (LT 13 17) (xs_tyP (NAT 4) (LT 4 8) (tmCp_k sV ha) (tmCp_e11_0 sV ha) (Teqtr (ADD 17 4) (Teqcom (ADD 13 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_4)))))))
-					(lambda (%v4055) (xs-pf %v4055)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n13))
+							(lambda (%u4054)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 4) (NAT 8) tm_slen_fe_sCp (ADD1 4 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u4054 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 3) tm_sn_fe_sCp_4 (xs_argI (NAT 13) (Teqcom tm_num13) (tmCp_e11_0 sV ha) (LT 13 17) (xs_tyP (NAT 4) (LT 4 8) (tmCp_k sV ha) (tmCp_e11_0 sV ha) (Teqtr (ADD 17 4) (Teqcom (ADD 13 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_4)))))))
+						(lambda (%v4055) (xs-pf %v4055))))))
 		(theorem F tmCp_q11_0_4
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair fe_i16 (ir_pair fe_i15 (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n3 cz)))))))) fe_sCp (Tb0 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n12))
-						(lambda (%u4056)
-							(tac-return
-								`(xs_jT (NAT 4) (NAT 3) (NAT 8) tm_slen_fe_sCp (ADD1 3 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))) ,%u4056 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 4) tm_sn_fe_sCp_3 (xs_argI (NAT 12) (Teqcom tm_num12) (tmCp_e11_0 sV ha) (LT 12 17) (xs_tyP (NAT 3) (LT 3 8) (tmCp_k sV ha) (tmCp_e11_0 sV ha) (Teqtr (ADD 17 3) (Teqcom (ADD 12 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_3)))))))
-					(lambda (%v4057) (xs-pf %v4057)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n12))
+							(lambda (%u4056)
+								(tac-return
+									`(xs_jT (NAT 4) (NAT 3) (NAT 8) tm_slen_fe_sCp (ADD1 3 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))) ,%u4056 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 4) tm_sn_fe_sCp_3 (xs_argI (NAT 12) (Teqcom tm_num12) (tmCp_e11_0 sV ha) (LT 12 17) (xs_tyP (NAT 3) (LT 3 8) (tmCp_k sV ha) (tmCp_e11_0 sV ha) (Teqtr (ADD 17 3) (Teqcom (ADD 12 8))) (mpbir (xi_k_bk_nth_0 (tmCp_sig sV ha)) tm_sn_fe_sCp_3)))))))
+						(lambda (%v4057) (xs-pf %v4057))))))
 		(theorem F tmCp_q11_0_5
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair fe_i16 (ir_pair fe_i15 (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n3 cz)))))))) fe_sCp (Tb1 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n1))
-						(lambda (%u4058)
-							(tac-return
-								`(xs_jT (NAT 5) (NAT 2) (NAT 8) tm_slen_fe_sCp (ADD1 2 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))) ,%u4058 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 5) tm_sn_fe_sCp_2 (xs_argI (NAT 1) (Teqcom tm_num1) (tmCp_e11_0 sV ha) (LT 1 17) (xs_tyS (NAT 9) (LT 9 11) (tmCp_r9_0 sV ha) (tmCp_e9_0 sV ha) (tmCp_e11_0 sV ha) (ADD1 15 1)))))))
-					(lambda (%v4059) (xs-pf %v4059)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n1))
+							(lambda (%u4058)
+								(tac-return
+									`(xs_jT (NAT 5) (NAT 2) (NAT 8) tm_slen_fe_sCp (ADD1 2 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))) ,%u4058 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 5) tm_sn_fe_sCp_2 (xs_argI (NAT 1) (Teqcom tm_num1) (tmCp_e11_0 sV ha) (LT 1 17) (xs_tyS (NAT 9) (LT 9 11) (tmCp_r9_0 sV ha) (tmCp_e9_0 sV ha) (tmCp_e11_0 sV ha) (ADD1 15 1)))))))
+						(lambda (%v4059) (xs-pf %v4059))))))
 		(theorem F tmCp_q11_0_6
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair fe_i16 (ir_pair fe_i15 (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n3 cz)))))))) fe_sCp (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n2))
-						(lambda (%u4060)
-							(tac-return
-								`(xs_jT (NAT 6) (NAT 1) (NAT 8) tm_slen_fe_sCp (ADD1 1 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))))) ,%u4060 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 6) tm_sn_fe_sCp_1 (xs_argI (NAT 2) (Teqcom tm_num2) (tmCp_e11_0 sV ha) (LT 2 17) (xs_tyS (NAT 8) (LT 8 11) (tmCp_r8_0 sV ha) (tmCp_e8_0 sV ha) (tmCp_e11_0 sV ha) (ADD1 14 2)))))))
-					(lambda (%v4061) (xs-pf %v4061)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n2))
+							(lambda (%u4060)
+								(tac-return
+									`(xs_jT (NAT 6) (NAT 1) (NAT 8) tm_slen_fe_sCp (ADD1 1 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))))) ,%u4060 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 6) tm_sn_fe_sCp_1 (xs_argI (NAT 2) (Teqcom tm_num2) (tmCp_e11_0 sV ha) (LT 2 17) (xs_tyS (NAT 8) (LT 8 11) (tmCp_r8_0 sV ha) (tmCp_e8_0 sV ha) (tmCp_e11_0 sV ha) (ADD1 14 2)))))))
+						(lambda (%v4061) (xs-pf %v4061))))))
 		(theorem F tmCp_q11_0_7
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz (ir_pair fe_i16 (ir_pair fe_i15 (ir_pair fe_i14 (ir_pair ir_n13 (ir_pair ir_n12 (ir_pair ir_n1 (ir_pair ir_n2 (ir_pair ir_n3 cz)))))))) fe_sCp (Tb1 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n3))
-						(lambda (%u4062)
-							(tac-return
-								`(xs_jT (NAT 7) (NAT 0) (NAT 8) tm_slen_fe_sCp (ADD1 0 7) (xs_finStep (NAT 6) (SUC 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))))) ,%u4062 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 7) tm_sn_fe_sCp_0 (xs_argI (NAT 3) (Teqcom tm_num3) (tmCp_e11_0 sV ha) (LT 3 17) (xs_tyS (NAT 7) (LT 7 11) (tmCp_r7_0 sV ha) (tmCp_e7_0 sV ha) (tmCp_e11_0 sV ha) (ADD1 13 3)))))))
-					(lambda (%v4063) (xs-pf %v4063)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n3))
+							(lambda (%u4062)
+								(tac-return
+									`(xs_jT (NAT 7) (NAT 0) (NAT 8) tm_slen_fe_sCp (ADD1 0 7) (xs_finStep (NAT 6) (SUC 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))))) ,%u4062 (ISS (ir_tWord (ir_w64))) (NTH ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)) 7) tm_sn_fe_sCp_0 (xs_argI (NAT 3) (Teqcom tm_num3) (tmCp_e11_0 sV ha) (LT 3 17) (xs_tyS (NAT 7) (LT 7 11) (tmCp_r7_0 sV ha) (tmCp_e7_0 sV ha) (tmCp_e11_0 sV ha) (ADD1 13 3)))))))
+						(lambda (%v4063) (xs-pf %v4063))))))
 		(theorem F tmCp_o11_0 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"bk_endOk L J (Tb1 (Tb1 (Tb0 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u4064)
-							(tac-bind
-								(tm-is '(ir_pair (fe_i16) (ir_pair (fe_i15) (ir_pair (fe_i14) (ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n1) (ir_pair (ir_n2) (ir_pair (ir_n3) (cz))))))))))
-								(lambda (%u4065) (tac-return `(xs_endJmp ,%u4064 ,%u4065 (ISS (fe_sCp)) (tmCp_d11_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmCp_e11_0 sV ha) (LT 0 17) (xs_tyS (NAT 10) (LT 10 11) (tmCp_r10_0 sV ha) (tmCp_e10_0 sV ha) (tmCp_e11_0 sV ha) (ADD1 16 0))) (mpbir (xs_listC1 tm_slen_fe_sCp) (LST ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)))) (xs_nfs (tmCp_e11_0 sV ha) tm_slen_fe_sCp (ADD 17 8) (NAT 25) (LT 25 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_sCp) (BALL t (xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (fe_i16) (ir_pair (fe_i15) (ir_pair (fe_i14) (ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n1) (ir_pair (ir_n2) (ir_pair (ir_n3) (cz))))))))) (fe_sCp) (cv t)) (tmCp_q11_0_0 sV ha) (tmCp_q11_0_1 sV ha) (tmCp_q11_0_2 sV ha) (tmCp_q11_0_3 sV ha) (tmCp_q11_0_4 sV ha) (tmCp_q11_0_5 sV ha) (tmCp_q11_0_6 sV ha) (tmCp_q11_0_7 sV ha))))))))))
-					(lambda (%v4066) (xs-pf %v4066)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u4064)
+								(tac-bind
+									(tm-is '(ir_pair (fe_i16) (ir_pair (fe_i15) (ir_pair (fe_i14) (ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n1) (ir_pair (ir_n2) (ir_pair (ir_n3) (cz))))))))))
+									(lambda (%u4065) (tac-return `(xs_endJmp ,%u4064 ,%u4065 (ISS (fe_sCp)) (tmCp_d11_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmCp_e11_0 sV ha) (LT 0 17) (xs_tyS (NAT 10) (LT 10 11) (tmCp_r10_0 sV ha) (tmCp_e10_0 sV ha) (tmCp_e11_0 sV ha) (ADD1 16 0))) (mpbir (xs_listC1 tm_slen_fe_sCp) (LST ((fe_i16) (fe_i15) (fe_i14) (ir_n13) (ir_n12) (ir_n1) (ir_n2) (ir_n3)))) (xs_nfs (tmCp_e11_0 sV ha) tm_slen_fe_sCp (ADD 17 8) (NAT 25) (LT 25 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_sCp) (BALL t (xs_jP L J (Tb1 (Tb1 (Tb0 (Tb1 (mz))))) (mz) (ir_pair (fe_i16) (ir_pair (fe_i15) (ir_pair (fe_i14) (ir_pair (ir_n13) (ir_pair (ir_n12) (ir_pair (ir_n1) (ir_pair (ir_n2) (ir_pair (ir_n3) (cz))))))))) (fe_sCp) (cv t)) (tmCp_q11_0_0 sV ha) (tmCp_q11_0_1 sV ha) (tmCp_q11_0_2 sV ha) (tmCp_q11_0_3 sV ha) (tmCp_q11_0_4 sV ha) (tmCp_q11_0_5 sV ha) (tmCp_q11_0_6 sV ha) (tmCp_q11_0_7 sV ha))))))))))
+						(lambda (%v4066) (xs-pf %v4066))))))
 		(theorem F tmCp_g0 ((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"bk_grpOk L D J mz"
 			(mm1-proof (xs-pf '(xs_grpMid (tmCp_o0_0 sV ha)))))
@@ -17134,21 +17369,23 @@
 		(theorem F tmCp_glen2 ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"bk_glen L J (Tb0 (Tb1 mz)) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(xs-pf
-					'(xs_glenI (tmCp_ibr2_0 sV ha) (NAT 2) (LT 1 2) (NAT 1) (SUC 1) (tmCp_iend2_1 sV ha)
-						(CALL t
-							(wi (paLT (mz) (cv t))
-								(or (or (wceq (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))))
-							(La1i (ax_mp (ax_mp (SUC 1) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_glenI (tmCp_ibr2_0 sV ha) (NAT 2) (LT 1 2) (NAT 1) (SUC 1) (tmCp_iend2_1 sV ha)
+							(CALL t
+								(wi (paLT (mz) (cv t))
+									(or (or (wceq (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_isOp (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))) (bk_isEff (bk_node L J (Tb0 (Tb1 (mz))) (cv t)))))
+								(La1i (ax_mp (ax_mp (SUC 1) orl) orl))))))))
 		(theorem F tmCp_g2 ((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"bk_grpOk L D J (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u4067)
-							(tac-return
-								`(xs_grpBr ,%u4067 tmCp_s2_1 tmCp_s3_0 (NAT 2) (tmCp_d2_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmCp_e2_0 sV ha) (LT 0 10) (xs_tyS (NAT 1) (LT 1 2) (tmCp_r1_0 sV ha) (tmCp_e1_0 sV ha) (tmCp_e2_0 sV ha) (ADD1 9 0))) (xs_nfs1 (tmCp_e2_0 sV ha) (NAT 10) (LT 10 64)) (tmCp_glen2 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (mz))) (cv t))) (wa (paLT (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (mz))) (cv t))))) (La1i (ax_mp (iani (SUC 1) (tmCp_o2_1 sV ha)) orl)))))))
-					(lambda (%v4068) (xs-pf %v4068)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u4067)
+								(tac-return
+									`(xs_grpBr ,%u4067 tmCp_s2_1 tmCp_s3_0 (NAT 2) (tmCp_d2_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmCp_e2_0 sV ha) (LT 0 10) (xs_tyS (NAT 1) (LT 1 2) (tmCp_r1_0 sV ha) (tmCp_e1_0 sV ha) (tmCp_e2_0 sV ha) (ADD1 9 0))) (xs_nfs1 (tmCp_e2_0 sV ha) (NAT 10) (LT 10 64)) (tmCp_glen2 sV ha) (CALL t (wi (paLT (mz) (cv t)) (or (wa (wceq (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_endOk L J (Tb0 (Tb1 (mz))) (cv t))) (wa (paLT (ms (cv t)) (Tb0 (Tb1 (mz)))) (bk_midOk L D J (Tb0 (Tb1 (mz))) (cv t))))) (La1i (ax_mp (iani (SUC 1) (tmCp_o2_1 sV ha)) orl)))))))
+						(lambda (%v4068) (xs-pf %v4068))))))
 		(theorem F tmCp_g3
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp")
 				(hd #"r34_decls D"))
@@ -17180,21 +17417,22 @@
 		(theorem F tmCp_ch ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"bk_chain L J (Tb1 (Tb1 (Tb0 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 11)
-						(iani (tmCp_iend11_0 sV ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmCp_iop0_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmCp_iop1_0 sV ha) orl) orl) (ax_mp (tmCp_ibr2_0 sV ha) orr)
-								(ax_mp (ax_mp (tmCp_iop3_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmCp_iop4_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmCp_ieff5_0 sV ha) orr) orl)
-								(ax_mp (ax_mp (tmCp_iop6_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmCp_iop7_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmCp_iop8_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmCp_iop9_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmCp_iop10_0 sV ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 11)
+							(iani (tmCp_iend11_0 sV ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmCp_iop0_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmCp_iop1_0 sV ha) orl) orl) (ax_mp (tmCp_ibr2_0 sV ha) orr)
+									(ax_mp (ax_mp (tmCp_iop3_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmCp_iop4_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmCp_ieff5_0 sV ha) orr) orl)
+									(ax_mp (ax_mp (tmCp_iop6_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmCp_iop7_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmCp_iop8_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmCp_iop9_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmCp_iop10_0 sV ha) orl) orl))))))))
 		(theorem F tmCp_nsp ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_sCp fe_tCp"))
 			#"bk_n L J = (Tb1 (Tb1 (Tb0 (Tb1 mz))))"
 			'(xi_nUniq (tmCp_ch sV ha)))
@@ -17212,37 +17450,41 @@
 				(k0 #"tm_look L fe_aCp fe_sCp") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_sCp) tmCp_s0_0 ha tm_sl_fe_sCp tm_sok_fe_sCp (tmCp_ch sV ha)
-						(tmCp_o11_0 sV ha) (tmCp_G sV ha k0 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_sCp) tmCp_s0_0 ha tm_sl_fe_sCp tm_sok_fe_sCp (tmCp_ch sV ha)
+							(tmCp_o11_0 sV ha) (tmCp_G sV ha k0 hd))))))
 		(def F local tmCp_Lw ((V class)) class
 			#"(ir_pair (ir_block V fe_sCp fe_tCp) (ir_pair (ir_block fe_aCp fe_sCp cz) cz))")
 		(theorem F tmCp_wl ((V class) (sV #"ir_isSet V")) #"bk_list (tmCp_Lw V) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aCp))
-						(lambda (%u4069)
-							(tac-bind (tm-is '(fe_sCp))
-								(lambda (%u4070) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4071) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4072) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4073) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4074) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet ,%u4069 (ir_pairIsSet ,%u4070 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4071 (ir_pairIsSet ,%u4072 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4073 (ir_pairIsSet ,%u4074 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v4075) (xs-pf %v4075)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aCp))
+							(lambda (%u4069)
+								(tac-bind (tm-is '(fe_sCp))
+									(lambda (%u4070) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4071) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4072) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4073) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4074) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet ,%u4069 (ir_pairIsSet ,%u4070 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4071 (ir_pairIsSet ,%u4072 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4073 (ir_pairIsSet ,%u4074 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v4075) (xs-pf %v4075))))))
 		(theorem F tmCp_wnb ((V class) (sV #"ir_isSet V")) #"bk_nb (tmCp_Lw V) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmCp_wl sV)))
 		(theorem F tmCp_wa ((V class) (sV #"ir_isSet V")) #"bk_at (tmCp_Lw V) mz = ir_block V fe_sCp fe_tCp"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aCp))
-						(lambda (%u4076)
-							(tac-bind (tm-is '(fe_sCp))
-								(lambda (%u4077) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4078) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4079) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4080) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4081) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet ,%u4076 (ir_pairIsSet ,%u4077 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4078 (ir_pairIsSet ,%u4079 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4080 (ir_pairIsSet ,%u4081 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v4082) (xs-pf %v4082)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aCp))
+							(lambda (%u4076)
+								(tac-bind (tm-is '(fe_sCp))
+									(lambda (%u4077) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4078) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4079) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4080) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4081) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet ,%u4076 (ir_pairIsSet ,%u4077 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4078 (ir_pairIsSet ,%u4079 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4080 (ir_pairIsSet ,%u4081 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v4082) (xs-pf %v4082))))))
 		(theorem F tmCp_wk0 ((V class) (sV #"ir_isSet V")) #"tm_look (tmCp_Lw V) fe_aCp fe_sCp"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aCp))
-						(lambda (%u4083)
-							(tac-bind (tm-is '(fe_sCp))
-								(lambda (%u4084) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4085) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4086) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4087) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4088) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmCp_wnb sV)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet ,%u4083 (ir_pairIsSet ,%u4084 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4085 (ir_pairIsSet ,%u4086 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4087 (ir_pairIsSet ,%u4088 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v4089) (xs-pf %v4089)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aCp))
+							(lambda (%u4083)
+								(tac-bind (tm-is '(fe_sCp))
+									(lambda (%u4084) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4085) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4086) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4087) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4088) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmCp_wnb sV)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet ,%u4083 (ir_pairIsSet ,%u4084 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_sCp) tmCp_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4085 (ir_pairIsSet ,%u4086 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4087 (ir_pairIsSet ,%u4088 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v4089) (xs-pf %v4089))))))
 		(def F local tmCp_psi ((L D J V class)) wff
 			#"((bk_at L J = ir_block V fe_sCp fe_tCp) /\ tm_look L fe_aCp fe_sCp) /\ r34_decls D")
 		# Template `fe_tCp`: block `J` of `L` is supported, given its address targets and the declarations
@@ -17250,14 +17492,12 @@
 			#"bk_at L J = ir_block V fe_sCp fe_tCp -> tm_look L fe_aCp fe_sCp -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u4090)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_sCp) (fe_tCp))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u4091) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_sCp) (fe_tCp))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4092) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u4093) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4094) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u4095) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4096) (tac-return `(exp (exp (mpbird ,%u4090 (La1i (tmCp_B sV (cases (mpbid ,%u4091 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u4092 (La1i (tmCp_wa sV)))) (cases (mpbid ,%u4093 (Lsyl anr anl)) (mpbid ,%u4094 (La1i (tmCp_wk0 sV)))) (cases (mpbid ,%u4095 anr) (mpbid ,%u4096 (La1i tm_declsDw)))))))))))))))))))))))
-					(lambda (%v4097) (fresh %v4097)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u4090)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_sCp) (fe_tCp))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u4091) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_sCp) (fe_tCp))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4092) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u4093) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4094) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u4095) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4096) (tac-return `(exp (exp (mpbird ,%u4090 (La1i (tmCp_B sV (cases (mpbid ,%u4091 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u4092 (La1i (tmCp_wa sV)))) (cases (mpbid ,%u4093 (Lsyl anr anl)) (mpbid ,%u4094 (La1i (tmCp_wk0 sV)))) (cases (mpbid ,%u4095 anr) (mpbid ,%u4096 (La1i tm_declsDw)))))))))))))))))))))))))
 		# Shape `fe_tHRet`
 		(def F local tmHRet_n15_0 () class
 			#"ir_jmp cz (ir_pair ir_n3 (ir_pair ir_n5 (ir_pair ir_n13 (ir_pair ir_n7 (ir_pair ir_n1 (ir_pair ir_n11 (ir_pair ir_n9 (ir_pair ir_n2 cz))))))))")
@@ -18158,93 +18398,102 @@
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n3 (ir_pair ir_n5 (ir_pair ir_n13 (ir_pair ir_n7 (ir_pair ir_n1 (ir_pair ir_n11 (ir_pair ir_n9 (ir_pair ir_n2 cz)))))))) fe_sCp mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n3))
-						(lambda (%u4337)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 7) (NAT 8) tm_slen_fe_sCp (ADD1 7 0) xs_finZ ,%u4337 (ISS (ir_tCode (fe_S0))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 0) tm_sn_fe_sCp_7 (xs_argI (NAT 3) (Teqcom tm_num3) (tmHRet_e15_0 sV ha) (LT 3 19) (xs_tyS (NAT 11) (LT 11 15) (tmHRet_r11_0 sV ha) (tmHRet_e11_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 15 3)))))))
-					(lambda (%v4338) (xs-pf %v4338)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n3))
+							(lambda (%u4337)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 7) (NAT 8) tm_slen_fe_sCp (ADD1 7 0) xs_finZ ,%u4337 (ISS (ir_tCode (fe_S0))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 0) tm_sn_fe_sCp_7 (xs_argI (NAT 3) (Teqcom tm_num3) (tmHRet_e15_0 sV ha) (LT 3 19) (xs_tyS (NAT 11) (LT 11 15) (tmHRet_r11_0 sV ha) (tmHRet_e11_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 15 3)))))))
+						(lambda (%v4338) (xs-pf %v4338))))))
 		(theorem F tmHRet_q15_0_1
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n3 (ir_pair ir_n5 (ir_pair ir_n13 (ir_pair ir_n7 (ir_pair ir_n1 (ir_pair ir_n11 (ir_pair ir_n9 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n5))
-						(lambda (%u4339)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 6) (NAT 8) tm_slen_fe_sCp (ADD1 6 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u4339 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 1) tm_sn_fe_sCp_6 (xs_argI (NAT 5) (Teqcom tm_num5) (tmHRet_e15_0 sV ha) (LT 5 19) (xs_tyS (NAT 9) (LT 9 15) (tmHRet_r9_0 sV ha) (tmHRet_e9_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 13 5)))))))
-					(lambda (%v4340) (xs-pf %v4340)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n5))
+							(lambda (%u4339)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 6) (NAT 8) tm_slen_fe_sCp (ADD1 6 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u4339 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 1) tm_sn_fe_sCp_6 (xs_argI (NAT 5) (Teqcom tm_num5) (tmHRet_e15_0 sV ha) (LT 5 19) (xs_tyS (NAT 9) (LT 9 15) (tmHRet_r9_0 sV ha) (tmHRet_e9_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 13 5)))))))
+						(lambda (%v4340) (xs-pf %v4340))))))
 		(theorem F tmHRet_q15_0_2
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n3 (ir_pair ir_n5 (ir_pair ir_n13 (ir_pair ir_n7 (ir_pair ir_n1 (ir_pair ir_n11 (ir_pair ir_n9 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n13))
-						(lambda (%u4341)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 5) (NAT 8) tm_slen_fe_sCp (ADD1 5 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u4341 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 2) tm_sn_fe_sCp_5 (xs_argI (NAT 13) (Teqcom tm_num13) (tmHRet_e15_0 sV ha) (LT 13 19) (xs_tyS (NAT 1) (LT 1 15) (tmHRet_r1_0 sV ha) (tmHRet_e1_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 5 13)))))))
-					(lambda (%v4342) (xs-pf %v4342)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n13))
+							(lambda (%u4341)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 5) (NAT 8) tm_slen_fe_sCp (ADD1 5 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u4341 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 2) tm_sn_fe_sCp_5 (xs_argI (NAT 13) (Teqcom tm_num13) (tmHRet_e15_0 sV ha) (LT 13 19) (xs_tyS (NAT 1) (LT 1 15) (tmHRet_r1_0 sV ha) (tmHRet_e1_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 5 13)))))))
+						(lambda (%v4342) (xs-pf %v4342))))))
 		(theorem F tmHRet_q15_0_3
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n3 (ir_pair ir_n5 (ir_pair ir_n13 (ir_pair ir_n7 (ir_pair ir_n1 (ir_pair ir_n11 (ir_pair ir_n9 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n7))
-						(lambda (%u4343)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 4) (NAT 8) tm_slen_fe_sCp (ADD1 4 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u4343 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 3) tm_sn_fe_sCp_4 (xs_argI (NAT 7) (Teqcom tm_num7) (tmHRet_e15_0 sV ha) (LT 7 19) (xs_tyS (NAT 7) (LT 7 15) (tmHRet_r7_0 sV ha) (tmHRet_e7_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 11 7)))))))
-					(lambda (%v4344) (xs-pf %v4344)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n7))
+							(lambda (%u4343)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 4) (NAT 8) tm_slen_fe_sCp (ADD1 4 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u4343 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 3) tm_sn_fe_sCp_4 (xs_argI (NAT 7) (Teqcom tm_num7) (tmHRet_e15_0 sV ha) (LT 7 19) (xs_tyS (NAT 7) (LT 7 15) (tmHRet_r7_0 sV ha) (tmHRet_e7_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 11 7)))))))
+						(lambda (%v4344) (xs-pf %v4344))))))
 		(theorem F tmHRet_q15_0_4
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n3 (ir_pair ir_n5 (ir_pair ir_n13 (ir_pair ir_n7 (ir_pair ir_n1 (ir_pair ir_n11 (ir_pair ir_n9 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb0 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n1))
-						(lambda (%u4345)
-							(tac-return
-								`(xs_jT (NAT 4) (NAT 3) (NAT 8) tm_slen_fe_sCp (ADD1 3 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))) ,%u4345 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 4) tm_sn_fe_sCp_3 (xs_argI (NAT 1) (Teqcom tm_num1) (tmHRet_e15_0 sV ha) (LT 1 19) (xs_tyS (NAT 13) (LT 13 15) (tmHRet_r13_0 sV ha) (tmHRet_e13_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 17 1)))))))
-					(lambda (%v4346) (xs-pf %v4346)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n1))
+							(lambda (%u4345)
+								(tac-return
+									`(xs_jT (NAT 4) (NAT 3) (NAT 8) tm_slen_fe_sCp (ADD1 3 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))) ,%u4345 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 4) tm_sn_fe_sCp_3 (xs_argI (NAT 1) (Teqcom tm_num1) (tmHRet_e15_0 sV ha) (LT 1 19) (xs_tyS (NAT 13) (LT 13 15) (tmHRet_r13_0 sV ha) (tmHRet_e13_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 17 1)))))))
+						(lambda (%v4346) (xs-pf %v4346))))))
 		(theorem F tmHRet_q15_0_5
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n3 (ir_pair ir_n5 (ir_pair ir_n13 (ir_pair ir_n7 (ir_pair ir_n1 (ir_pair ir_n11 (ir_pair ir_n9 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb1 (Tb0 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n11))
-						(lambda (%u4347)
-							(tac-return
-								`(xs_jT (NAT 5) (NAT 2) (NAT 8) tm_slen_fe_sCp (ADD1 2 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))) ,%u4347 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 5) tm_sn_fe_sCp_2 (xs_argI (NAT 11) (Teqcom tm_num11) (tmHRet_e15_0 sV ha) (LT 11 19) (xs_tyS (NAT 3) (LT 3 15) (tmHRet_r3_0 sV ha) (tmHRet_e3_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 7 11)))))))
-					(lambda (%v4348) (xs-pf %v4348)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n11))
+							(lambda (%u4347)
+								(tac-return
+									`(xs_jT (NAT 5) (NAT 2) (NAT 8) tm_slen_fe_sCp (ADD1 2 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))) ,%u4347 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 5) tm_sn_fe_sCp_2 (xs_argI (NAT 11) (Teqcom tm_num11) (tmHRet_e15_0 sV ha) (LT 11 19) (xs_tyS (NAT 3) (LT 3 15) (tmHRet_r3_0 sV ha) (tmHRet_e3_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 7 11)))))))
+						(lambda (%v4348) (xs-pf %v4348))))))
 		(theorem F tmHRet_q15_0_6
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n3 (ir_pair ir_n5 (ir_pair ir_n13 (ir_pair ir_n7 (ir_pair ir_n1 (ir_pair ir_n11 (ir_pair ir_n9 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb0 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n9))
-						(lambda (%u4349)
-							(tac-return
-								`(xs_jT (NAT 6) (NAT 1) (NAT 8) tm_slen_fe_sCp (ADD1 1 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))))) ,%u4349 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 6) tm_sn_fe_sCp_1 (xs_argI (NAT 9) (Teqcom tm_num9) (tmHRet_e15_0 sV ha) (LT 9 19) (xs_tyS (NAT 5) (LT 5 15) (tmHRet_r5_0 sV ha) (tmHRet_e5_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 9 9)))))))
-					(lambda (%v4350) (xs-pf %v4350)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n9))
+							(lambda (%u4349)
+								(tac-return
+									`(xs_jT (NAT 6) (NAT 1) (NAT 8) tm_slen_fe_sCp (ADD1 1 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)))))) ,%u4349 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 6) tm_sn_fe_sCp_1 (xs_argI (NAT 9) (Teqcom tm_num9) (tmHRet_e15_0 sV ha) (LT 9 19) (xs_tyS (NAT 5) (LT 5 15) (tmHRet_r5_0 sV ha) (tmHRet_e5_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 9 9)))))))
+						(lambda (%v4350) (xs-pf %v4350))))))
 		(theorem F tmHRet_q15_0_7
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"xs_jP L J (Tb1 (Tb1 (Tb1 (Tb1 mz)))) mz (ir_pair ir_n3 (ir_pair ir_n5 (ir_pair ir_n13 (ir_pair ir_n7 (ir_pair ir_n1 (ir_pair ir_n11 (ir_pair ir_n9 (ir_pair ir_n2 cz)))))))) fe_sCp (Tb1 (Tb1 (Tb1 mz)))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n2))
-						(lambda (%u4351)
-							(tac-return
-								`(xs_jT (NAT 7) (NAT 0) (NAT 8) tm_slen_fe_sCp (ADD1 0 7) (xs_finStep (NAT 6) (SUC 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))))) ,%u4351 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 7) tm_sn_fe_sCp_0 (xs_argI (NAT 2) (Teqcom tm_num2) (tmHRet_e15_0 sV ha) (LT 2 19) (xs_tyS (NAT 12) (LT 12 15) (tmHRet_r12_0 sV ha) (tmHRet_e12_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 16 2)))))))
-					(lambda (%v4352) (xs-pf %v4352)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n2))
+							(lambda (%u4351)
+								(tac-return
+									`(xs_jT (NAT 7) (NAT 0) (NAT 8) tm_slen_fe_sCp (ADD1 0 7) (xs_finStep (NAT 6) (SUC 6) (xs_finStep (NAT 5) (SUC 5) (xs_finStep (NAT 4) (SUC 4) (xs_finStep (NAT 3) (SUC 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))))))) ,%u4351 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)) 7) tm_sn_fe_sCp_0 (xs_argI (NAT 2) (Teqcom tm_num2) (tmHRet_e15_0 sV ha) (LT 2 19) (xs_tyS (NAT 12) (LT 12 15) (tmHRet_r12_0 sV ha) (tmHRet_e12_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 16 2)))))))
+						(lambda (%v4352) (xs-pf %v4352))))))
 		(theorem F tmHRet_o15_0
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"bk_endOk L J (Tb1 (Tb1 (Tb1 (Tb1 mz)))) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u4353)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n3) (ir_pair (ir_n5) (ir_pair (ir_n13) (ir_pair (ir_n7) (ir_pair (ir_n1) (ir_pair (ir_n11) (ir_pair (ir_n9) (ir_pair (ir_n2) (cz))))))))))
-								(lambda (%u4354) (tac-return `(xs_endJmp ,%u4353 ,%u4354 (ISS (fe_sCp)) (tmHRet_d15_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmHRet_e15_0 sV ha) (LT 0 19) (xs_tyS (NAT 14) (LT 14 15) (tmHRet_r14_0 sV ha) (tmHRet_e14_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 18 0))) (mpbir (xs_listC1 tm_slen_fe_sCp) (LST ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)))) (xs_nfs (tmHRet_e15_0 sV ha) tm_slen_fe_sCp (ADD 19 8) (NAT 27) (LT 27 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_sCp) (BALL t (xs_jP L J (Tb1 (Tb1 (Tb1 (Tb1 (mz))))) (mz) (ir_pair (ir_n3) (ir_pair (ir_n5) (ir_pair (ir_n13) (ir_pair (ir_n7) (ir_pair (ir_n1) (ir_pair (ir_n11) (ir_pair (ir_n9) (ir_pair (ir_n2) (cz))))))))) (fe_sCp) (cv t)) (tmHRet_q15_0_0 sV ha) (tmHRet_q15_0_1 sV ha) (tmHRet_q15_0_2 sV ha) (tmHRet_q15_0_3 sV ha) (tmHRet_q15_0_4 sV ha) (tmHRet_q15_0_5 sV ha) (tmHRet_q15_0_6 sV ha) (tmHRet_q15_0_7 sV ha))))))))))
-					(lambda (%v4355) (xs-pf %v4355)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u4353)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n3) (ir_pair (ir_n5) (ir_pair (ir_n13) (ir_pair (ir_n7) (ir_pair (ir_n1) (ir_pair (ir_n11) (ir_pair (ir_n9) (ir_pair (ir_n2) (cz))))))))))
+									(lambda (%u4354) (tac-return `(xs_endJmp ,%u4353 ,%u4354 (ISS (fe_sCp)) (tmHRet_d15_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmHRet_e15_0 sV ha) (LT 0 19) (xs_tyS (NAT 14) (LT 14 15) (tmHRet_r14_0 sV ha) (tmHRet_e14_0 sV ha) (tmHRet_e15_0 sV ha) (ADD1 18 0))) (mpbir (xs_listC1 tm_slen_fe_sCp) (LST ((ir_n3) (ir_n5) (ir_n13) (ir_n7) (ir_n1) (ir_n11) (ir_n9) (ir_n2)))) (xs_nfs (tmHRet_e15_0 sV ha) tm_slen_fe_sCp (ADD 19 8) (NAT 27) (LT 27 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_sCp) (BALL t (xs_jP L J (Tb1 (Tb1 (Tb1 (Tb1 (mz))))) (mz) (ir_pair (ir_n3) (ir_pair (ir_n5) (ir_pair (ir_n13) (ir_pair (ir_n7) (ir_pair (ir_n1) (ir_pair (ir_n11) (ir_pair (ir_n9) (ir_pair (ir_n2) (cz))))))))) (fe_sCp) (cv t)) (tmHRet_q15_0_0 sV ha) (tmHRet_q15_0_1 sV ha) (tmHRet_q15_0_2 sV ha) (tmHRet_q15_0_3 sV ha) (tmHRet_q15_0_4 sV ha) (tmHRet_q15_0_5 sV ha) (tmHRet_q15_0_6 sV ha) (tmHRet_q15_0_7 sV ha))))))))))
+						(lambda (%v4355) (xs-pf %v4355))))))
 		(theorem F tmHRet_g0
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"bk_grpOk L D J mz"
@@ -18314,26 +18563,27 @@
 		(theorem F tmHRet_ch ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"bk_chain L J (Tb1 (Tb1 (Tb1 (Tb1 mz))))"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 15)
-						(iani (tmHRet_iend15_0 sV ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmHRet_iop0_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop1_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop2_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop3_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop4_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop5_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop6_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop7_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop8_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop9_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop10_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop11_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop12_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop13_0 sV ha) orl) orl)
-								(ax_mp (ax_mp (tmHRet_iop14_0 sV ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 15)
+							(iani (tmHRet_iend15_0 sV ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmHRet_iop0_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop1_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop2_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop3_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop4_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop5_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop6_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop7_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop8_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop9_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop10_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop11_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop12_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop13_0 sV ha) orl) orl)
+									(ax_mp (ax_mp (tmHRet_iop14_0 sV ha) orl) orl))))))))
 		(theorem F tmHRet_nsp ((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tHRet"))
 			#"bk_n L J = (Tb1 (Tb1 (Tb1 (Tb1 mz))))"
 			'(xi_nUniq (tmHRet_ch sV ha)))
@@ -18352,38 +18602,42 @@
 				(k0 #"tm_look L fe_aCp fe_sCp") (hd #"r34_decls D"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) tmHRet_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmHRet_ch sV ha)
-						(tmHRet_o15_0 sV ha) (tmHRet_G sV ha k0 hd)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) tmHRet_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmHRet_ch sV ha)
+							(tmHRet_o15_0 sV ha) (tmHRet_G sV ha k0 hd))))))
 		(def F local tmHRet_Lw ((V class)) class
 			#"(ir_pair (ir_block V fe_S0 fe_tHRet) (ir_pair (ir_block fe_aCp fe_sCp cz) cz))")
 		(theorem F tmHRet_wl ((V class) (sV #"ir_isSet V")) #"bk_list (tmHRet_Lw V) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aCp))
-						(lambda (%u4356)
-							(tac-bind (tm-is '(fe_sCp))
-								(lambda (%u4357) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4358) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4359) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4360) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4361) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet ,%u4356 (ir_pairIsSet ,%u4357 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4358 (ir_pairIsSet ,%u4359 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4360 (ir_pairIsSet ,%u4361 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v4362) (xs-pf %v4362)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aCp))
+							(lambda (%u4356)
+								(tac-bind (tm-is '(fe_sCp))
+									(lambda (%u4357) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4358) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4359) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4360) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4361) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet ,%u4356 (ir_pairIsSet ,%u4357 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4358 (ir_pairIsSet ,%u4359 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4360 (ir_pairIsSet ,%u4361 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v4362) (xs-pf %v4362))))))
 		(theorem F tmHRet_wnb ((V class) (sV #"ir_isSet V")) #"bk_nb (tmHRet_Lw V) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmHRet_wl sV)))
 		(theorem F tmHRet_wa ((V class) (sV #"ir_isSet V"))
 			#"bk_at (tmHRet_Lw V) mz = ir_block V fe_S0 fe_tHRet"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aCp))
-						(lambda (%u4363)
-							(tac-bind (tm-is '(fe_sCp))
-								(lambda (%u4364) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4365) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4366) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4367) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4368) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet ,%u4363 (ir_pairIsSet ,%u4364 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4365 (ir_pairIsSet ,%u4366 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4367 (ir_pairIsSet ,%u4368 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v4369) (xs-pf %v4369)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aCp))
+							(lambda (%u4363)
+								(tac-bind (tm-is '(fe_sCp))
+									(lambda (%u4364) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4365) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4366) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4367) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4368) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet ,%u4363 (ir_pairIsSet ,%u4364 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4365 (ir_pairIsSet ,%u4366 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4367 (ir_pairIsSet ,%u4368 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v4369) (xs-pf %v4369))))))
 		(theorem F tmHRet_wk0 ((V class) (sV #"ir_isSet V")) #"tm_look (tmHRet_Lw V) fe_aCp fe_sCp"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_aCp))
-						(lambda (%u4370)
-							(tac-bind (tm-is '(fe_sCp))
-								(lambda (%u4371) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4372) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4373) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4374) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4375) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmHRet_wnb sV)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet ,%u4370 (ir_pairIsSet ,%u4371 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4372 (ir_pairIsSet ,%u4373 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4374 (ir_pairIsSet ,%u4375 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v4376) (xs-pf %v4376)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(fe_aCp))
+							(lambda (%u4370)
+								(tac-bind (tm-is '(fe_sCp))
+									(lambda (%u4371) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4372) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4373) (tac-bind (tm-is '(fe_aCp)) (lambda (%u4374) (tac-bind (tm-is '(fe_sCp)) (lambda (%u4375) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmHRet_wnb sV)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet ,%u4370 (ir_pairIsSet ,%u4371 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmHRet_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4372 (ir_pairIsSet ,%u4373 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4374 (ir_pairIsSet ,%u4375 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v4376) (xs-pf %v4376))))))
 		(def F local tmHRet_psi ((L D J V class)) wff
 			#"((bk_at L J = ir_block V fe_S0 fe_tHRet) /\ tm_look L fe_aCp fe_sCp) /\ r34_decls D")
 		# Template `fe_tHRet`: block `J` of `L` is supported, given its address targets and the declarations
@@ -18391,14 +18645,12 @@
 			#"bk_at L J = ir_block V fe_S0 fe_tHRet -> tm_look L fe_aCp fe_sCp -> r34_decls D -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J)
-							'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u4377)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tHRet))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u4378) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tHRet))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4379) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u4380) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4381) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u4382) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4383) (tac-return `(exp (exp (mpbird ,%u4377 (La1i (tmHRet_B sV (cases (mpbid ,%u4378 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u4379 (La1i (tmHRet_wa sV)))) (cases (mpbid ,%u4380 (Lsyl anr anl)) (mpbid ,%u4381 (La1i (tmHRet_wk0 sV)))) (cases (mpbid ,%u4382 anr) (mpbid ,%u4383 (La1i tm_declsDw)))))))))))))))))))))))
-					(lambda (%v4384) (fresh %v4384)))))
+					(xic-w xic-tab '(bk_blockOk L D J)
+						'((L (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u4377)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tHRet))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u4378) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tHRet))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4379) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u4380) (tac-bind (xic-w xic-tab '(tm_look L (fe_aCp) (fe_sCp)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4381) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)) (D (Lsyl ir_eqcom ws_ifT)))) (lambda (%u4382) (tac-bind (xic-w xic-tab '(r34_decls D) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)) (D (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4383) (tac-return `(exp (exp (mpbird ,%u4377 (La1i (tmHRet_B sV (cases (mpbid ,%u4378 (Lsyl (Lsyl Lid anl) anl)) (mpbid ,%u4379 (La1i (tmHRet_wa sV)))) (cases (mpbid ,%u4380 (Lsyl anr anl)) (mpbid ,%u4381 (La1i (tmHRet_wk0 sV)))) (cases (mpbid ,%u4382 anr) (mpbid ,%u4383 (La1i tm_declsDw)))))))))))))))))))))))))
 		# Shape `fe_tInvoke`
 		(def F local tmInvoke_n1_0 () class
 			#"ir_jmp cz (ir_pair ir_n4 (ir_pair ir_n3 (ir_pair ir_n2 (ir_pair ir_n1 cz))))")
@@ -18500,53 +18752,58 @@
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tInvoke"))
 			#"xs_jP L J (Tb1 mz) mz (ir_pair ir_n4 (ir_pair ir_n3 (ir_pair ir_n2 (ir_pair ir_n1 cz)))) fe_S0 mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n4))
-						(lambda (%u4407)
-							(tac-return
-								`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u4407 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n4) (ir_n3) (ir_n2) (ir_n1)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 4) (Teqcom tm_num4) (tmInvoke_e1_0 sV ha) (LT 4 5) (xs_tyP (NAT 3) (LT 3 4) (tmInvoke_k sV ha) (tmInvoke_e1_0 sV ha) (Teqtr (ADD 5 3) (Teqcom (ADD 4 4))) (mpbir (xi_k_bk_nth_0 (tmInvoke_sig sV ha)) tm_sn_fe_S0_3)))))))
-					(lambda (%v4408) (xs-pf %v4408)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n4))
+							(lambda (%u4407)
+								(tac-return
+									`(xs_jT (NAT 0) (NAT 3) (NAT 4) tm_slen_fe_S0 (ADD1 3 0) xs_finZ ,%u4407 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n4) (ir_n3) (ir_n2) (ir_n1)) 0) tm_sn_fe_S0_3 (xs_argI (NAT 4) (Teqcom tm_num4) (tmInvoke_e1_0 sV ha) (LT 4 5) (xs_tyP (NAT 3) (LT 3 4) (tmInvoke_k sV ha) (tmInvoke_e1_0 sV ha) (Teqtr (ADD 5 3) (Teqcom (ADD 4 4))) (mpbir (xi_k_bk_nth_0 (tmInvoke_sig sV ha)) tm_sn_fe_S0_3)))))))
+						(lambda (%v4408) (xs-pf %v4408))))))
 		(theorem F tmInvoke_q1_0_1
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tInvoke"))
 			#"xs_jP L J (Tb1 mz) mz (ir_pair ir_n4 (ir_pair ir_n3 (ir_pair ir_n2 (ir_pair ir_n1 cz)))) fe_S0 (Tb1 mz)"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n3))
-						(lambda (%u4409)
-							(tac-return
-								`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u4409 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n4) (ir_n3) (ir_n2) (ir_n1)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 3) (Teqcom tm_num3) (tmInvoke_e1_0 sV ha) (LT 3 5) (xs_tyP (NAT 2) (LT 2 4) (tmInvoke_k sV ha) (tmInvoke_e1_0 sV ha) (Teqtr (ADD 5 2) (Teqcom (ADD 3 4))) (mpbir (xi_k_bk_nth_0 (tmInvoke_sig sV ha)) tm_sn_fe_S0_2)))))))
-					(lambda (%v4410) (xs-pf %v4410)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n3))
+							(lambda (%u4409)
+								(tac-return
+									`(xs_jT (NAT 1) (NAT 2) (NAT 4) tm_slen_fe_S0 (ADD1 2 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ) ,%u4409 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n4) (ir_n3) (ir_n2) (ir_n1)) 1) tm_sn_fe_S0_2 (xs_argI (NAT 3) (Teqcom tm_num3) (tmInvoke_e1_0 sV ha) (LT 3 5) (xs_tyP (NAT 2) (LT 2 4) (tmInvoke_k sV ha) (tmInvoke_e1_0 sV ha) (Teqtr (ADD 5 2) (Teqcom (ADD 3 4))) (mpbir (xi_k_bk_nth_0 (tmInvoke_sig sV ha)) tm_sn_fe_S0_2)))))))
+						(lambda (%v4410) (xs-pf %v4410))))))
 		(theorem F tmInvoke_q1_0_2
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tInvoke"))
 			#"xs_jP L J (Tb1 mz) mz (ir_pair ir_n4 (ir_pair ir_n3 (ir_pair ir_n2 (ir_pair ir_n1 cz)))) fe_S0 (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n2))
-						(lambda (%u4411)
-							(tac-return
-								`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u4411 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n4) (ir_n3) (ir_n2) (ir_n1)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 2) (Teqcom tm_num2) (tmInvoke_e1_0 sV ha) (LT 2 5) (xs_tyP (NAT 1) (LT 1 4) (tmInvoke_k sV ha) (tmInvoke_e1_0 sV ha) (Teqtr (ADD 5 1) (Teqcom (ADD 2 4))) (mpbir (xi_k_bk_nth_0 (tmInvoke_sig sV ha)) tm_sn_fe_S0_1)))))))
-					(lambda (%v4412) (xs-pf %v4412)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n2))
+							(lambda (%u4411)
+								(tac-return
+									`(xs_jT (NAT 2) (NAT 1) (NAT 4) tm_slen_fe_S0 (ADD1 1 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ)) ,%u4411 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n4) (ir_n3) (ir_n2) (ir_n1)) 2) tm_sn_fe_S0_1 (xs_argI (NAT 2) (Teqcom tm_num2) (tmInvoke_e1_0 sV ha) (LT 2 5) (xs_tyP (NAT 1) (LT 1 4) (tmInvoke_k sV ha) (tmInvoke_e1_0 sV ha) (Teqtr (ADD 5 1) (Teqcom (ADD 2 4))) (mpbir (xi_k_bk_nth_0 (tmInvoke_sig sV ha)) tm_sn_fe_S0_1)))))))
+						(lambda (%v4412) (xs-pf %v4412))))))
 		(theorem F tmInvoke_q1_0_3
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tInvoke"))
 			#"xs_jP L J (Tb1 mz) mz (ir_pair ir_n4 (ir_pair ir_n3 (ir_pair ir_n2 (ir_pair ir_n1 cz)))) fe_S0 (Tb1 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(ir_n1))
-						(lambda (%u4413)
-							(tac-return
-								`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u4413 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n4) (ir_n3) (ir_n2) (ir_n1)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 1) (Teqcom tm_num1) (tmInvoke_e1_0 sV ha) (LT 1 5) (xs_tyP (NAT 0) (LT 0 4) (tmInvoke_k sV ha) (tmInvoke_e1_0 sV ha) (Teqtr (ADD 5 0) (Teqcom (ADD 1 4))) (mpbir (xi_k_bk_nth_0 (tmInvoke_sig sV ha)) tm_sn_fe_S0_0)))))))
-					(lambda (%v4414) (xs-pf %v4414)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
+					(tac-bind
+						(tac-bind (tm-is '(ir_n1))
+							(lambda (%u4413)
+								(tac-return
+									`(xs_jT (NAT 3) (NAT 0) (NAT 4) tm_slen_fe_S0 (ADD1 0 3) (xs_finStep (NAT 2) (SUC 2) (xs_finStep (NAT 1) (SUC 1) (xs_finStep (NAT 0) (SUC 0) xs_finZ))) ,%u4413 (ISS (ir_tWord (ir_w64))) (NTH ((ir_n4) (ir_n3) (ir_n2) (ir_n1)) 3) tm_sn_fe_S0_0 (xs_argI (NAT 1) (Teqcom tm_num1) (tmInvoke_e1_0 sV ha) (LT 1 5) (xs_tyP (NAT 0) (LT 0 4) (tmInvoke_k sV ha) (tmInvoke_e1_0 sV ha) (Teqtr (ADD 5 0) (Teqcom (ADD 1 4))) (mpbir (xi_k_bk_nth_0 (tmInvoke_sig sV ha)) tm_sn_fe_S0_0)))))))
+						(lambda (%v4414) (xs-pf %v4414))))))
 		(theorem F tmInvoke_o1_0
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tInvoke"))
 			#"bk_endOk L J (Tb1 mz) mz"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(cz))
-						(lambda (%u4415)
-							(tac-bind
-								(tm-is '(ir_pair (ir_n4) (ir_pair (ir_n3) (ir_pair (ir_n2) (ir_pair (ir_n1) (cz))))))
-								(lambda (%u4416) (tac-return `(xs_endJmp ,%u4415 ,%u4416 (ISS (fe_S0)) (tmInvoke_d1_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmInvoke_e1_0 sV ha) (LT 0 5) (xs_tyS (NAT 0) (LT 0 1) (tmInvoke_r0_0 sV ha) (tmInvoke_e0_0 sV ha) (tmInvoke_e1_0 sV ha) (ADD1 4 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n4) (ir_n3) (ir_n2) (ir_n1)))) (xs_nfs (tmInvoke_e1_0 sV ha) tm_slen_fe_S0 (ADD 5 4) (NAT 9) (LT 9 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (mz)) (mz) (ir_pair (ir_n4) (ir_pair (ir_n3) (ir_pair (ir_n2) (ir_pair (ir_n1) (cz))))) (fe_S0) (cv t)) (tmInvoke_q1_0_0 sV ha) (tmInvoke_q1_0_1 sV ha) (tmInvoke_q1_0_2 sV ha) (tmInvoke_q1_0_3 sV ha))))))))))
-					(lambda (%v4417) (xs-pf %v4417)))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9)
+					(tac-bind
+						(tac-bind (tm-is '(cz))
+							(lambda (%u4415)
+								(tac-bind
+									(tm-is '(ir_pair (ir_n4) (ir_pair (ir_n3) (ir_pair (ir_n2) (ir_pair (ir_n1) (cz))))))
+									(lambda (%u4416) (tac-return `(xs_endJmp ,%u4415 ,%u4416 (ISS (fe_S0)) (tmInvoke_d1_0 sV ha) (xs_argI (NAT 0) (Teqcom tm_num0) (tmInvoke_e1_0 sV ha) (LT 0 5) (xs_tyS (NAT 0) (LT 0 1) (tmInvoke_r0_0 sV ha) (tmInvoke_e0_0 sV ha) (tmInvoke_e1_0 sV ha) (ADD1 4 0))) (mpbir (xs_listC1 tm_slen_fe_S0) (LST ((ir_n4) (ir_n3) (ir_n2) (ir_n1)))) (xs_nfs (tmInvoke_e1_0 sV ha) tm_slen_fe_S0 (ADD 5 4) (NAT 9) (LT 9 64)) (xs_jall (xs_ballK (Teqcom tm_slen_fe_S0) (BALL t (xs_jP L J (Tb1 (mz)) (mz) (ir_pair (ir_n4) (ir_pair (ir_n3) (ir_pair (ir_n2) (ir_pair (ir_n1) (cz))))) (fe_S0) (cv t)) (tmInvoke_q1_0_0 sV ha) (tmInvoke_q1_0_1 sV ha) (tmInvoke_q1_0_2 sV ha) (tmInvoke_q1_0_3 sV ha))))))))))
+						(lambda (%v4417) (xs-pf %v4417))))))
 		(theorem F tmInvoke_g0
 			((L D J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tInvoke")
 				(k0 #"tm_look L fe_cInvoke fe_S0"))
@@ -18556,12 +18813,13 @@
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tInvoke"))
 			#"bk_chain L J (Tb1 mz)"
 			(mm1-proof
-				(xs-pf
-					'(iani (NAT 1)
-						(iani (tmInvoke_iend1_0 sV ha)
-							(BALL i
-								(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
-								(ax_mp (ax_mp (tmInvoke_iop0_0 sV ha) orl) orl)))))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(iani (NAT 1)
+							(iani (tmInvoke_iend1_0 sV ha)
+								(BALL i
+									(or (or (bk_isOp (bk_node L J (cv i) (mz))) (bk_isEff (bk_node L J (cv i) (mz)))) (bk_isBr (bk_node L J (cv i) (mz))))
+									(ax_mp (ax_mp (tmInvoke_iop0_0 sV ha) orl) orl))))))))
 		(theorem F tmInvoke_nsp
 			((L J V class) (sV #"ir_isSet V") (ha #"bk_at L J = ir_block V fe_S0 fe_tInvoke"))
 			#"bk_n L J = (Tb1 mz)"
@@ -18576,38 +18834,42 @@
 				(k0 #"tm_look L fe_cInvoke fe_S0"))
 			#"bk_blockOk L D J"
 			(mm1-proof
-				(xs-pf
-					'(xs_blockOkI sV (ISS fe_S0) tmInvoke_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmInvoke_ch sV ha)
-						(tmInvoke_o1_0 sV ha) (tmInvoke_G sV ha k0)))))
+				(mm1-with-dummies (aux1)
+					(xs-pf
+						'(xs_blockOkI sV (ISS fe_S0) tmInvoke_s0_0 ha tm_sl_fe_S0 tm_sok_fe_S0 (tmInvoke_ch sV ha)
+							(tmInvoke_o1_0 sV ha) (tmInvoke_G sV ha k0))))))
 		(def F local tmInvoke_Lw ((V class)) class
 			#"(ir_pair (ir_block V fe_S0 fe_tInvoke) (ir_pair (ir_block fe_cInvoke fe_S0 cz) cz))")
 		(theorem F tmInvoke_wl ((V class) (sV #"ir_isSet V")) #"bk_list (tmInvoke_Lw V) (Tb0 (Tb1 mz))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_cInvoke))
-						(lambda (%u4418)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u4419) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4420) (tac-bind (tm-is '(fe_S0)) (lambda (%u4421) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4422) (tac-bind (tm-is '(fe_S0)) (lambda (%u4423) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet ,%u4418 (ir_pairIsSet ,%u4419 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4420 (ir_pairIsSet ,%u4421 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4422 (ir_pairIsSet ,%u4423 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
-					(lambda (%v4424) (xs-pf %v4424)))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(tac-bind
+						(tac-bind (tm-is '(fe_cInvoke))
+							(lambda (%u4418)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u4419) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4420) (tac-bind (tm-is '(fe_S0)) (lambda (%u4421) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4422) (tac-bind (tm-is '(fe_S0)) (lambda (%u4423) (tac-return `(LSTP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet ,%u4418 (ir_pairIsSet ,%u4419 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4420 (ir_pairIsSet ,%u4421 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4422 (ir_pairIsSet ,%u4423 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 2))))))))))))))
+						(lambda (%v4424) (xs-pf %v4424))))))
 		(theorem F tmInvoke_wnb ((V class) (sV #"ir_isSet V")) #"bk_nb (tmInvoke_Lw V) = (Tb0 (Tb1 mz))"
 			'(xi_listLen (tmInvoke_wl sV)))
 		(theorem F tmInvoke_wa ((V class) (sV #"ir_isSet V"))
 			#"bk_at (tmInvoke_Lw V) mz = ir_block V fe_S0 fe_tInvoke"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_cInvoke))
-						(lambda (%u4425)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u4426) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4427) (tac-bind (tm-is '(fe_S0)) (lambda (%u4428) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4429) (tac-bind (tm-is '(fe_S0)) (lambda (%u4430) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet ,%u4425 (ir_pairIsSet ,%u4426 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4427 (ir_pairIsSet ,%u4428 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4429 (ir_pairIsSet ,%u4430 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
-					(lambda (%v4431) (xs-pf %v4431)))))
+				(mm1-with-dummies (aux1)
+					(tac-bind
+						(tac-bind (tm-is '(fe_cInvoke))
+							(lambda (%u4425)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u4426) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4427) (tac-bind (tm-is '(fe_S0)) (lambda (%u4428) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4429) (tac-bind (tm-is '(fe_S0)) (lambda (%u4430) (tac-return `(ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet ,%u4425 (ir_pairIsSet ,%u4426 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4427 (ir_pairIsSet ,%u4428 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4429 (ir_pairIsSet ,%u4430 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 0))))))))))))))
+						(lambda (%v4431) (xs-pf %v4431))))))
 		(theorem F tmInvoke_wk0 ((V class) (sV #"ir_isSet V")) #"tm_look (tmInvoke_Lw V) fe_cInvoke fe_S0"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (tm-is '(fe_cInvoke))
-						(lambda (%u4432)
-							(tac-bind (tm-is '(fe_S0))
-								(lambda (%u4433) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4434) (tac-bind (tm-is '(fe_S0)) (lambda (%u4435) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4436) (tac-bind (tm-is '(fe_S0)) (lambda (%u4437) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmInvoke_wnb sV)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet ,%u4432 (ir_pairIsSet ,%u4433 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4434 (ir_pairIsSet ,%u4435 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4436 (ir_pairIsSet ,%u4437 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
-					(lambda (%v4438) (xs-pf %v4438)))))
+				(mm1-with-dummies (aux1 aux2)
+					(tac-bind
+						(tac-bind (tm-is '(fe_cInvoke))
+							(lambda (%u4432)
+								(tac-bind (tm-is '(fe_S0))
+									(lambda (%u4433) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4434) (tac-bind (tm-is '(fe_S0)) (lambda (%u4435) (tac-bind (tm-is '(fe_cInvoke)) (lambda (%u4436) (tac-bind (tm-is '(fe_S0)) (lambda (%u4437) (tac-return `(tm_lookI (NAT 1) (mpbir (ordLtCongR (tmInvoke_wnb sV)) (LT 1 2)) ir_czIsSet (ATP (((ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet ,%u4432 (ir_pairIsSet ,%u4433 ir_czIsSet))) ((ir_pairIsSet (ir_pairIsSet sV (ir_pairIsSet (ISS fe_S0) tmInvoke_s0_0)) (ir_pairIsSet (ir_pairIsSet ,%u4434 (ir_pairIsSet ,%u4435 ir_czIsSet)) ir_czIsSet)) (ir_pairIsSet (ir_pairIsSet ,%u4436 (ir_pairIsSet ,%u4437 ir_czIsSet)) ir_czIsSet) ir_czIsSet)) 1)))))))))))))))
+						(lambda (%v4438) (xs-pf %v4438))))))
 		(def F local tmInvoke_psi ((L J V class)) wff
 			#"(bk_at L J = ir_block V fe_S0 fe_tInvoke) /\ tm_look L fe_cInvoke fe_S0")
 		# Template `fe_tInvoke`: block `J` of `L` is supported, given its address targets
@@ -18615,10 +18877,8 @@
 			#"bk_at L J = ir_block V fe_S0 fe_tInvoke -> tm_look L fe_cInvoke fe_S0 -> bk_blockOk L D J"
 			(mm1-proof
 				(tac-bind
-					(tac-bind
-						(xic-w xic-tab '(bk_blockOk L D J) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-						(lambda (%u4439)
-							(tac-bind
-								(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tInvoke))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
-								(lambda (%u4440) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tInvoke))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4441) (tac-bind (xic-w xic-tab '(tm_look L (fe_cInvoke) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)))) (lambda (%u4442) (tac-bind (xic-w xic-tab '(tm_look L (fe_cInvoke) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4443) (tac-return `(exp (mpbird ,%u4439 (La1i (tmInvoke_B sV (cases (mpbid ,%u4440 (Lsyl Lid anl)) (mpbid ,%u4441 (La1i (tmInvoke_wa sV)))) (cases (mpbid ,%u4442 anr) (mpbid ,%u4443 (La1i (tmInvoke_wk0 sV)))))))))))))))))))
-					(lambda (%v4444) (fresh %v4444)))))))
+					(xic-w xic-tab '(bk_blockOk L D J) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+					(lambda (%u4439)
+						(tac-bind
+							(xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tInvoke))) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT))))
+							(lambda (%u4440) (tac-bind (xic-w xic-tab '(wceq (bk_at L J) (ir_block V (fe_S0) (fe_tInvoke))) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4441) (tac-bind (xic-w xic-tab '(tm_look L (fe_cInvoke) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifT)) (J (Lsyl ir_eqcom ws_ifT)))) (lambda (%u4442) (tac-bind (xic-w xic-tab '(tm_look L (fe_cInvoke) (fe_S0)) '((L (Lsyl ir_eqcom ws_ifF)) (J (Lsyl ir_eqcom ws_ifF)))) (lambda (%u4443) (tac-return `(exp (mpbird ,%u4439 (La1i (tmInvoke_B sV (cases (mpbid ,%u4440 (Lsyl Lid anl)) (mpbid ,%u4441 (La1i (tmInvoke_wa sV)))) (cases (mpbid ,%u4442 anr) (mpbid ,%u4443 (La1i (tmInvoke_wk0 sV)))))))))))))))))))))))

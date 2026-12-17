@@ -69,23 +69,20 @@
 						(foldl hs (list 'Lsyl f h) (lambda (acc x) (list 'Lmpd x acc)))))))
 		(theorem F r34c_sHAt ((F K N class) (y set))
 			#"r34c_sH F K N -> word_below N y -> (pNat (x_at F y) /\ pNat (x_at K y)) /\ (paLT (x_at F y) (x_at K y) \/ x_at F y = x_at K y)"
-			(fresh
-				(list '!! 'get 'i
-					(list 'bi1d
-						(list 'imeqd 'xBelowIdx
-							(list 'aneqd
-								(list 'aneqd (list 'Lsyl 'bNatCong r34c-ex) (list 'Lsyl 'bNatCong r34c-ex))
-								(list 'oreqd (list 'bitrd (list 'Lsyl 'word_ltCongL r34c-ex) (list 'Lsyl 'ordLtCongR r34c-ex)) (list 'Teqeqd r34c-ex r34c-ex))))))))
+			(list '!! 'get 'i
+				(list 'bi1d
+					(list 'imeqd 'xBelowIdx
+						(list 'aneqd
+							(list 'aneqd (list 'Lsyl 'bNatCong r34c-ex) (list 'Lsyl 'bNatCong r34c-ex))
+							(list 'oreqd (list 'bitrd (list 'Lsyl 'word_ltCongL r34c-ex) (list 'Lsyl 'ordLtCongR r34c-ex)) (list 'Teqeqd r34c-ex r34c-ex)))))))
 		(theorem F r34c_sHDown ((F K N class)) #"pNat N -> r34c_sH F K (ms N) -> r34c_sH F K N"
-			(fresh
-				'(exp @ !! iald i @ exp @ Lmpd (Lmpd anr (bkS_nwbS (Lsyl anl anl))) (Lsyl eal (Lsyl anr anl)))))
+			'(exp @ !! iald i @ exp @ Lmpd (Lmpd anr (bkS_nwbS (Lsyl anl anl))) (Lsyl eal (Lsyl anr anl))))
 		(def F local r34c_sLeP ((F K X class)) wff
 			#"r34c_sH F K X -> (paLT (bk_sum F X) (bk_sum K X) \/ bk_sum F X = bk_sum K X)")
 		(theorem F r34c_sLePCong ((F K X Y class)) #"X = Y -> (r34c_sLeP F K X <-> r34c_sLeP F K Y)"
-			(fresh
-				'(imeqd (!! aleqd i @ imeq1d xBelowBound) @ oreqd
-					(bitrd (Lsyl word_ltCongL bkS_ucong) (Lsyl ordLtCongR bkS_ucong))
-					(Teqeqd bkS_ucong bkS_ucong))))
+			'(imeqd (!! aleqd i @ imeq1d xBelowBound) @ oreqd
+				(bitrd (Lsyl word_ltCongL bkS_ucong) (Lsyl ordLtCongR bkS_ucong))
+				(Teqeqd bkS_ucong bkS_ucong)))
 		(define r34c-l0 '(La1i (La1i (ax_mp (mEqTr bkS_sumZero (ax_mp bkS_sumZero Teqcom)) orr))))
 		(define (r34c-succ ny) (list 'Lsyl 'bkS_sumSucc ny))
 		(define (r34c-wby ny) (list 'iand (list 'Lsyl 'bkS_Tfin ny) (list 'Lsyl 'ordLtSuccSelf ny)))
@@ -113,9 +110,8 @@
 			#"r34c_sH F K X -> word_below X j -> paLT (x_at F j) (x_at K j) -> paLT (bk_sum F X) (bk_sum K X)")
 		(theorem F r34c_sLtPCong ((F K X Y class) (j set))
 			#"X = Y -> (r34c_sLtP F K X j <-> r34c_sLtP F K Y j)"
-			(fresh
-				'(imeqd (!! aleqd i @ imeq1d xBelowBound) @ imeqd xBelowBound @ imeqd biidd @ bitrd
-					(Lsyl word_ltCongL bkS_ucong) (Lsyl ordLtCongR bkS_ucong))))
+			'(imeqd (!! aleqd i @ imeq1d xBelowBound) @ imeqd xBelowBound @ imeqd biidd @ bitrd
+				(Lsyl word_ltCongL bkS_ucong) (Lsyl ordLtCongR bkS_ucong)))
 		(theorem F r34c_sLtP0 ((G wff) (F K class) (j set)) #"G -> r34c_sLtP F K mz j"
 			'(La1i @ La1i @ exp @ sylc absurd (Lsyl ordZeroLeast (word_belowNat anl)) (Lsyl anr anl)))
 		(theorem F r34c_sLtPS ((F K N class) (j y set))
@@ -143,9 +139,8 @@
 				(mpbird (Lsyl bNatCong ws_ifF) (La1i pZeroNat))))
 		(theorem F r34c_sElMono ((Q Q2 X class) (bound x set))
 			#"A. x (x ec. Q -> x ec. Q2) -> X e. Q -> X e. Q2"
-			(fresh
-				'(!! eximd y @ exp @ iand anrl
-					(Lmpd anrr (Lsyl (!! get x (bi1d (imeqd seq_elCong seq_elCong))) anl)))))
+			'(!! eximd y @ exp @ iand anrl
+				(Lmpd anrr (Lsyl (!! get x (bi1d (imeqd seq_elCong seq_elCong))) anl))))
 		(theorem F r34c_sIxLe ((Q Q2 X class) (bound x set))
 			#"A. x (x ec. Q -> x ec. Q2) -> paLT (r34c_ix Q X) (r34c_ix Q2 X) \/ r34c_ix Q X = r34c_ix Q2 X"
 			'(casesd
@@ -167,53 +162,49 @@
 		# Terms of the graphs
 		(theorem F r34c_sKvCong ((Q K L class))
 			#"K = L -> r34c_ix Q (fe_brCode K mz) = r34c_ix Q (fe_brCode L mz)"
-			(mm1-proof (tac-bind (ws-cc '(r34c_ix Q (fe_brCode K mz)) 'K) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cc '(r34c_ix Q (fe_brCode K mz)) 'K))))
 		(theorem F r34c_sRvCong ((Q T R S class)) #"R = S -> r34c_rv Q (ws_at T R) = r34c_rv Q (ws_at T S)"
-			(mm1-proof (tac-bind (ws-cc '(r34c_rv Q (ws_at T R)) 'R) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (ws-cc '(r34c_rv Q (ws_at T R)) 'R))))
 		(theorem F r34c_sFvCong ((Q T I J class))
 			#"I = J -> bk_sum (r34c_rG Q (ws_at T I)) (ws_len (ws_at T I)) = bk_sum (r34c_rG Q (ws_at T J)) (ws_len (ws_at T J))"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5)
 					(tac-bind
 						(tac-bind (ws-cc '(r34c_rG Q (ws_at T I)) 'I)
 							(lambda (%v3) (tac-return (list 'bkS_ncongF %v3))))
 						(lambda (%v5)
 							(tac-bind
 								(tac-bind (ws-cc '(ws_len (ws_at T I)) 'I) (lambda (%v4) (tac-return (list 'Lsyl 'bkS_ucong %v4))))
-								(lambda (%v6) (tac-return (list 'mEqTrd %v5 %v6))))))
-					(lambda (%v7) (fresh %v7)))))
+								(lambda (%v6) (tac-return (list 'mEqTrd %v5 %v6)))))))))
 		(define (r34c-at nat cong)
 			`(bkS_nxatSet (!! eximi e anr ,nat)
 				(!! ax_gen c
 					(!! relationAt k2 v2
 						(exp (Teqeqd (Lsyl (bi2i mSetEq) anr) (Lsyl ,cong (Lsyl (bi2i mSetEq) anl))))))))
 		(theorem F r34c_sKGAt ((Q class) (k set)) #"x_at (r34c_kG Q) k = r34c_ix Q (fe_brCode k mz)"
-			(fresh (r34c-at 'r34c_sIxNat 'r34c_sKvCong)))
+			(r34c-at 'r34c_sIxNat 'r34c_sKvCong))
 		(theorem F r34c_sRGAt ((Q T class) (r set)) #"x_at (r34c_rG Q T) r = r34c_rv Q (ws_at T r)"
-			(fresh (r34c-at 'r34c_sRvNat 'r34c_sRvCong)))
+			(r34c-at 'r34c_sRvNat 'r34c_sRvCong))
 		(theorem F r34c_sFGAt ((Q T class) (i set))
 			#"x_at (r34c_fG Q T) i = bk_sum (r34c_rG Q (ws_at T i)) (ws_len (ws_at T i))"
-			(fresh (r34c-at 'bkS_sumNat 'r34c_sFvCong)))
+			(r34c-at 'bkS_sumNat 'r34c_sFvCong))
 		(theorem F r34c_sPt ((A B C D class))
 			#"A = C -> B = D -> (pNat C /\ pNat D) /\ (paLT C D \/ C = D) -> (pNat A /\ pNat B) /\ (paLT A B \/ A = B)"
 			'(exp @ bi2d @ aneqd (aneqd (Lsyl bNatCong anl) (Lsyl bNatCong anr))
 				(oreqd (bitrd (Lsyl word_ltCongL anl) (Lsyl ordLtCongR anr)) (Teqeqd anl anr))))
 		(theorem F r34c_sKH ((Q Q2 N class) (bound x set))
 			#"A. x (x ec. Q -> x ec. Q2) -> r34c_sH (r34c_kG Q) (r34c_kG Q2) N"
-			(fresh
-				'(!! iald i @ a1d @ Lmpd (iand (iand (La1i r34c_sIxNat) (La1i r34c_sIxNat)) r34c_sIxLe)
-					(sylc r34c_sPt (La1i r34c_sKGAt) (La1i r34c_sKGAt)))))
+			'(!! iald i @ a1d @ Lmpd (iand (iand (La1i r34c_sIxNat) (La1i r34c_sIxNat)) r34c_sIxLe)
+				(sylc r34c_sPt (La1i r34c_sKGAt) (La1i r34c_sKGAt))))
 		(theorem F r34c_sRH ((Q Q2 T N class) (bound x set))
 			#"A. x (x ec. Q -> x ec. Q2) -> r34c_sH (r34c_rG Q T) (r34c_rG Q2 T) N"
-			(fresh
-				'(!! iald i @ a1d @ Lmpd (iand (iand (La1i r34c_sRvNat) (La1i r34c_sRvNat)) r34c_sRvLe)
-					(sylc r34c_sPt (La1i r34c_sRGAt) (La1i r34c_sRGAt)))))
+			'(!! iald i @ a1d @ Lmpd (iand (iand (La1i r34c_sRvNat) (La1i r34c_sRvNat)) r34c_sRvLe)
+				(sylc r34c_sPt (La1i r34c_sRGAt) (La1i r34c_sRGAt))))
 		(theorem F r34c_sFH ((Q Q2 T N class) (bound x set))
 			#"A. x (x ec. Q -> x ec. Q2) -> r34c_sH (r34c_fG Q T) (r34c_fG Q2 T) N"
-			(fresh
-				'(!! iald i @ a1d @ Lmpd
-					(iand (iand (La1i bkS_sumNat) (La1i bkS_sumNat)) (Lsyl r34c_sSumLe2 r34c_sRH))
-					(sylc r34c_sPt (La1i r34c_sFGAt) (La1i r34c_sFGAt)))))
+			'(!! iald i @ a1d @ Lmpd
+				(iand (iand (La1i bkS_sumNat) (La1i bkS_sumNat)) (Lsyl r34c_sSumLe2 r34c_sRH))
+				(sylc r34c_sPt (La1i r34c_sFGAt) (La1i r34c_sFGAt))))
 		# The count is natural, monotone in `Q`, strictly so when a counted code joins `Q`
 		(theorem F r34c_cqNat ((M D T Q class)) #"pNat (r34c_cq M D T Q)"
 			'(pAddNat (pAddNat (pAddNat r34c_sIxNat r34c_sIxNat) r34c_sIxNat) (pAddNat bkS_sumNat bkS_sumNat)))
@@ -270,8 +261,7 @@
 								(list '!! 'opsElim 'r (list 'exp (r34c-tot 'r34c_sA2B (r34c-cstLe sub) (r34c-sums 'r34c_sA2B (r34c-kle sub) OLT))))))))))
 		(theorem F r34c_cqLt ((M D T Q Q2 X class) (bound x set))
 			#"A. x (x ec. Q -> x ec. Q2) -> r34c_pos M D T X -> X e. Q2 -> ~ X e. Q -> paLT (r34c_cq M D T Q) (r34c_cq M D T Q2)"
-			(fresh
-				(bkE 4
-					(list 'Lmpd (bkA 4 2)
-						(list 'eord (list 'eord (list 'eord (list 'eord r34c-C1 r34c-C2) r34c-C3) r34c-CK)
-							r34c-CIR)))))))
+			(bkE 4
+				(list 'Lmpd (bkA 4 2)
+					(list 'eord (list 'eord (list 'eord (list 'eord r34c-C1 r34c-C2) r34c-C3) r34c-CK)
+						r34c-CIR))))))

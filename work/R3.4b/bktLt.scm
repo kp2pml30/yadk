@@ -30,7 +30,7 @@
 					(let
 						((REM
 								(list 'Lmpd 'Lid (list 'Lmpd (list 'La1i pos) (list 'Lmpd (list 'La1i nd) '(La1i word_remTotal))))))
-						(fresh
+						(refine
 							(list 'Lmpd REM
 								'(La1i (Lsyl excom (!! eximi t (Lmpd anrr (!! eximd q (exp (iand (iand (Lsyl indNatCv anrl) (iand (Lsyl indNatCv anll) (Lsyl anl anlr))) (opsSym anrr))))))))))))))
 		(theorem F bkt_quot ((G wff) (X Q T class) (h #"G -> n1f_div X (a64_pow2 bk_sh63) Q T"))
@@ -76,13 +76,13 @@
 			((L D Y class) (p r set) (bound tr set) (j M T b m va vb Dv Qd Td Qb Tb Qa Ta E set)
 				(bound f x y k b2 set))
 			#"bk_ok L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> bk_node L j M T = ir_op f (ir_l2 x y) k -> f = ir_fLtU64 -> bk_mem L D m -> a64f_seen Y p r tr (bk_addr (bk_idx L j M T mz)) b m -> a64_rd m (bk_xa L (bk_en L j M T) x) va -> a64_rd m (bk_xa L (bk_en L j M T) y) vb -> x_word va -> x_word vb -> x_word Dv -> a64_wrap (pAdd vb Dv) = a64_wrap va -> n1f_div Dv (a64_pow2 bk_sh63) Qd Td -> n1f_div vb (a64_pow2 bk_sh63) Qb Tb -> n1f_div va (a64_pow2 bk_sh63) Qa Ta -> x_word E -> a64_wrap (pAdd Qb E) = a64_wrap Qa -> E = mz -> x_word Qd -> E. b2 (a64_wr m (bk_ca L (bk_en L j M T)) Qd (seq_write m (bkt_off L (bk_en L j M T)) (wr_le64 Qd) u8) /\ a64f_seen Y p r tr (bk_addr (bk_idx L j M T bk_ltN)) b2 (seq_write m (bkt_off L (bk_en L j M T)) (wr_le64 Qd) u8))"
-			(mm1-proof (tac-bind (bkt-segLt #true) (lambda (%v457) (fresh %v457)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36) (bkt-segLt #true))))
 		# Template `ltu`, top bits differ: the top bit of `vb` is stored
 		(theorem F pub bkt_segLtF
 			((L D Y class) (p r set) (bound tr set) (j M T b m va vb Dv Qd Td Qb Tb Qa Ta E set)
 				(bound f x y k b2 set))
 			#"bk_ok L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> bk_node L j M T = ir_op f (ir_l2 x y) k -> f = ir_fLtU64 -> bk_mem L D m -> a64f_seen Y p r tr (bk_addr (bk_idx L j M T mz)) b m -> a64_rd m (bk_xa L (bk_en L j M T) x) va -> a64_rd m (bk_xa L (bk_en L j M T) y) vb -> x_word va -> x_word vb -> x_word Dv -> a64_wrap (pAdd vb Dv) = a64_wrap va -> n1f_div Dv (a64_pow2 bk_sh63) Qd Td -> n1f_div vb (a64_pow2 bk_sh63) Qb Tb -> n1f_div va (a64_pow2 bk_sh63) Qa Ta -> x_word E -> a64_wrap (pAdd Qb E) = a64_wrap Qa -> ~ E = mz -> x_word Qb -> E. b2 (a64_wr m (bk_ca L (bk_en L j M T)) Qb (seq_write m (bkt_off L (bk_en L j M T)) (wr_le64 Qb) u8) /\ a64f_seen Y p r tr (bk_addr (bk_idx L j M T bk_ltN)) b2 (seq_write m (bkt_off L (bk_en L j M T)) (wr_le64 Qb) u8))"
-			(mm1-proof (tac-bind (bkt-segLt #false) (lambda (%v458) (fresh %v458)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28 aux29 aux30 aux31 aux32 aux33 aux34 aux35 aux36) (bkt-segLt #false))))
 		(theorem F bkt_wbW ((bound x set)) #"x_word x -> word_below word_mod64 x"
 			'(iand (sylc bkS_fltFin anr (La1i word_mod64Nat)) anr))
 		(define (bkt-stepLt)
@@ -178,4 +178,4 @@
 			((L D class) (c0 set) (Y class) (p r set) (bound tr set) (j M T set)
 				(bound g w s b m f x y k c o set))
 			#"bk_ok L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> a64f_seen Y p r tr (bk_addr (bk_idx L j M T mz)) b m -> bk_mem L D m -> bk_here L D c0 j M T g w s m -> bk_node L j M T = ir_op f (ir_l2 x y) k -> f = ir_fLtU64 -> ir_out word_V (bk_prog L) s o -> bkB_ready (bk_prog L) c s -> yReach (bk_mach L) c0 c -> bkt_q L D c0 Y p r tr (bk_idx L j M T bk_ltN) -> bkt_goal L D c0 Y p r tr o"
-			(fresh (bkt-stepLt)))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19) (bkt-stepLt)))))

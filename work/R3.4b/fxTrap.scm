@@ -24,7 +24,7 @@
 				(mpbir (word_ltCongL (Tmul02 (pSuccNat (ax_mp (ax_mp r34f_valid r34_deep) anl)))) r34x_lt01)))
 		(theorem F r34x_trapG ((p r bit set))
 			#"p = x_entry /\ r = mz /\ bit = u1 -> bkB_nativeExit (r34b_y r34f_mod bytes_empty mz mz) p r bit"
-			(fresh
+			(with-dummies (aux1)
 				'(mpbid
 					(sylc (ax_mp r34x_trapCap (ax_mp r34x_trapInput r34b_terminates))
 						(iand (La1i (ax_mp r34f_accept anrl)) anll)
@@ -33,6 +33,5 @@
 		# Fixture 2 (entry bounds trap): from the loaded start the revised image exits with status 1 and no event
 		(theorem F pub r34x_trap ((bound p r bit set))
 			#"E. p E. r E. bit ((p = x_entry /\ r = mz /\ bit = u1) /\ bkB_nativeExit (r34b_y r34f_mod bytes_empty mz mz) p r bit)"
-			(fresh
-				'(ax_mp (xi_natSet bkI_entryNat) @ !! eximi p @ mpi fev_mzS @ !! eximd r @ exp @ mpi
-					(xi_natSet tu1) @ !! eximd bit @ exp @ iand Lid r34x_trapG)))))
+			'(ax_mp (xi_natSet bkI_entryNat) @ !! eximi p @ mpi fev_mzS @ !! eximd r @ exp @ mpi
+				(xi_natSet tu1) @ !! eximd bit @ exp @ iand Lid r34x_trapG))))

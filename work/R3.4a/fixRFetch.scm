@@ -15,9 +15,9 @@
 		(import-unit F R3.4a/a64fwdRun:F)
 		(def F r34fr_pc ((J class)) class #"pAdd x_entry J")
 		(theorem F r34fr_imS () #"ir_isSet r34f_image"
-			(fresh '(bytes_materialize r34fr_seq)))
+			'(!! bytes_materialize aux1 r34fr_seq))
 		(theorem F r34fr_memS () #"ir_isSet r34fr_mem"
-			(fresh '(bytes_materialize (ax_mp (bk_wrSeq r34fr_write) anl))))
+			'(!! bytes_materialize aux1 (ax_mp (bk_wrSeq r34fr_write) anl)))
 		(theorem F r34fr_mem0 ((m set)) #"m = r34f_image -> bk_mem r34f_blocks r34f_data m"
 			'(ax_mp r34fr_ok bk_imageMem))
 		(theorem F r34fr_aligned () #"~ paLT r34fr_A (bk_ca r34f_blocks mz)"
@@ -32,16 +32,13 @@
 								(lambda (%u4) (tac-bind (xs-cnat '(r34fr_A)) (lambda (%u5) (tac-bind (xs-cnat '(r34fr_A)) (lambda (%u6) (tac-return `(mt (Lmpd (La1i (mpbir (ordLtCongR ,%u2) (mpbir (word_ltCongL (Teqtr (Taddeq1 (pAddEq bkI_base (Tmuleq2 r34f_total))) ,%u4)) ,(bkM-lt 4200834 4200866)))) (ax_mp ,%u5 ordTrans)) (ordIrrefl ,%u6))))))))))))))
 		(theorem F r34fr_mem1 ((w set)) #"w = r34fr_mem -> bk_mem r34f_blocks r34f_data w"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (xs-cnat '(r34fr_A))
-						(lambda (%u7)
-							(tac-return
-								`(!! opsUse m (La1i r34fr_imS) @ Lmpd (La1i r34fr_aligned) @ Lmpd (La1i ,%u7) @ Lmpd (mpbird (bitrd (bkM_wrD anr sem_ceqidd sem_ceqidd) (Lsyl a64f_wrLast anl)) (La1i r34fr_write)) (Lsyl bk_wrMem (Lsyl r34fr_mem0 anr))))))
-					(lambda (%v8) (fresh %v8)))))
+				(tac-bind (xs-cnat '(r34fr_A))
+					(lambda (%u7)
+						(tac-return
+							`(!! opsUse m (La1i r34fr_imS) @ Lmpd (La1i r34fr_aligned) @ Lmpd (La1i ,%u7) @ Lmpd (mpbird (bitrd (bkM_wrD anr sem_ceqidd sem_ceqidd) (Lsyl a64f_wrLast anl)) (La1i r34fr_write)) (Lsyl bk_wrMem (Lsyl r34fr_mem0 anr))))))))
 		(theorem F r34fr_entry () #"bk_slot r34f_image x_entry (bk_eMovI x_rax mz)"
-			(fresh
-				'(!! eex m (mpbid (Lsyl a64f_slotM Lid) (Lsyl (ax_mp r34fr_ok bkI_entrySlot) r34fr_mem0))
-					r34fr_imS)))
+			'(!! eex m (mpbid (Lsyl a64f_slotM Lid) (Lsyl (ax_mp r34fr_ok bkI_entrySlot) r34fr_mem0))
+				r34fr_imS))
 		(define (fr-eq a b)
 			(mm1-lazy
 				(tac-bind (tac-bind (xs-ev a) (lambda (%v14) (tac-return (nth 1 %v14))))
@@ -67,7 +64,7 @@
 								(lambda (%v32) (tac-return (list 'mpbid %v32 (list 'Lsyl 'anl (list 'Lmpd (list 'La1i (list 'mpbir '(ordLtCongR r34f_total) (bkM-lt k 640))) (list 'Lmpd (list 'La1i (bkM-nat k)) (list 'Lsyl '(ax_mp r34fr_ok bk_slotAt) (if (mm1-truthy post) 'r34fr_mem1 'r34fr_mem0)))))))))
 							(lambda (%v33)
 								(tac-return (list '!! 'eex 'm %v33 (if (mm1-truthy post) 'r34fr_memS 'r34fr_imS)))))
-						(lambda (%v34) (fresh %v34))))))
+						(lambda (%v34) (refine %v34))))))
 		(theorem F r34fr_f0 () #"bk_slot r34f_image (r34fr_pc bk_ten) (bk_eMovI x_rax u1)"
 			(mm1-proof (fr-fetch 0 #false)))
 		(theorem F r34fr_f1 () #"bk_slot r34f_image (r34fr_pc (Tb0 bk_ten)) (bk_eSt x_rax r34fr_A)"

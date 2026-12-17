@@ -51,9 +51,8 @@
 				(let ((v '(ax_mp (bk_rdWord rd) anl)))
 					(tac-bind (tac-bind (xs-dbody 'a64_ldx) (lambda (%v1) (tac-return (mm1-nth 2 %v1))))
 						(lambda (ex)
-							(tac-bind
-								(tac-bind (xs-ex a64fwdRegs:xic-tab ex '(V) (list (list 'xi_natSet v)) (list 'iani '(iani mEqId rd) (list 'x_putMove 'pZeroNat v))) (lambda (%u2) (tac-return `(orr (orl (iani mEqId (orl (orr (iani (n1f_idxBytes slot ,(bkM-nat 139)) ,%u2)))))))))
-								(lambda (%v3) (fresh %v3))))))))
+							(mm1-with-dummies (aux1)
+								(tac-bind (xs-ex a64fwdRegs:xic-tab ex '(V) (list (list 'xi_natSet v)) (list 'iani '(iani mEqId rd) (list 'x_putMove 'pZeroNat v))) (lambda (%u2) (tac-return `(orr (orl (iani mEqId (orl (orr (iani (n1f_idxBytes slot ,(bkM-nat 139)) ,%u2)))))))))))))))
 		(theorem F pub n1f_stx
 			((M P R A N T class) (slot #"bk_slot M P bk_eStx") (s #"bytes_seq M N")
 				(v #"x_word (x_reg R x_rax)") (a #"a64_idx R = x_addr A") (na #"pNat A") (nt #"pNat T")

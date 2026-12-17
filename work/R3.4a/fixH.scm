@@ -29,7 +29,7 @@
 		(theorem F r34f_one ((i f set)) #"bytes_at (ws_funcs r34f_mod) i f -> f = r34f_fn"
 			(mm1-proof
 				(let* ((sq '(ws_xOneSeq r34f_fnS)) (at '(mpbid (La1i (ax_mp ws_getFuncs seq_edgeCong)) Lid)))
-					(fresh
+					(refine
 						(list 'mpbid
 							(list 'Lsyl (list 'ax_mp '(! seq_emptySeq seq_univ) 'seq_consHead)
 								(list 'sylc 'fgc_lt1 (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (list 'Lsyl 'anl (list 'Lsyl (list 'seq_bound sq) at)))) (list 'Lsyl 'anr (list 'Lsyl 'anl (list 'Lsyl (list 'seq_bound sq) at)))))
@@ -54,25 +54,20 @@
 		(theorem F r34f_low ((i set)) #"word_below (ws_len (ws_funcs r34f_mod)) i -> i = mz"
 			'(Lsyl lit_zeroIndex (mpbid (La1i (aneq2i (ordLtCongR (ws_lenOf r34f_fsSeq)))) Lid)))
 		(theorem F r34f_body ((i set)) #"fe_set (ws_body (fe_fn r34f_mod i)) = mz"
-			(fresh
-				'(cases
-					(mEqTrd (Lsyl r34t_setBodyEq (mEqTrd r34f_atI (La1i r34f_f0)))
-						(La1i (fex_set ws_getBody fex_sMz))) (Lsyl (r34t_rootI r34f_valid) (con3 r34f_low)))))
+			'(cases
+				(mEqTrd (Lsyl r34t_setBodyEq (mEqTrd r34f_atI (La1i r34f_f0)))
+					(La1i (fex_set ws_getBody fex_sMz))) (Lsyl (r34t_rootI r34f_valid) (con3 r34f_low))))
 		(theorem F r34f_rootK ((d set)) #"fe_root r34f_mod d -> fex_isK d"
-			(fresh
-				`(eori (eori (eori ,(fex-inj 1 10) ,(fex-inj 2 10)) ,(fex-inj 3 10)) @ !! eex i @ Lsyl
-					,(fex-inj 2 10) (mEqTrd Lid (La1i r34f_body)))))
+			`(eori (eori (eori ,(fex-inj 1 10) ,(fex-inj 2 10)) ,(fex-inj 3 10)) @ !! eex i @ Lsyl
+				,(fex-inj 2 10) (mEqTrd Lid (La1i r34f_body))))
 		(theorem F r34f_closed ((s set)) #"s = fex_KC -> fe_closed r34f_mod s"
-			(fresh
-				'(iand (!! iald d @ exp @ mpbird (Lsyl fex_memS anl) (Lsyl r34f_rootK anr))
-					(!! iald c @ !! iald d @ exp @ exp @ mpbird (Lsyl fex_memS anll)
-						(sylc fex_succK (mpbid (Lsyl fex_memS anll) anlr) anr)))))
+			'(iand (!! iald d @ exp @ mpbird (Lsyl fex_memS anl) (Lsyl r34f_rootK anr))
+				(!! iald c @ !! iald d @ exp @ exp @ mpbird (Lsyl fex_memS anll)
+					(sylc fex_succK (mpbid (Lsyl fex_memS anll) anlr) anr))))
 		(theorem F r34f_subK ((t set) (bound x set)) #"A. x (fe_closed r34f_mod x -> t es. x) -> fex_isK t"
-			(fresh
-				'(ax_mp fex_kcSet
-					(!! eex s @ exp @ mpbid (Lsyl fex_memS anl)
-						(Lmpd (Lsyl r34f_closed anl) (Lsyl fex_inst anr))))))
+			'(ax_mp fex_kcSet
+				(!! eex s @ exp @ mpbid (Lsyl fex_memS anl)
+					(Lmpd (Lsyl r34f_closed anl) (Lsyl fex_inst anr)))))
 		(theorem F pub r34f_noMem () #"fe_noMem r34f_mod"
-			(fresh
-				(list '!! 'ax_gen 'c
-					(list 'Lsyl (fex-or (map fex-noMem fex-codes)) '(Lsyl r34f_subK (bi1i fev_subAt))))))))
+			(list '!! 'ax_gen 'c
+				(list 'Lsyl (fex-or (map fex-noMem fex-codes)) '(Lsyl (!! r34f_subK aux1) (bi1i fev_subAt)))))))

@@ -25,10 +25,9 @@
 			((M B Args S Mem N class) (hb #"ws_boot M Args = S") (sm #"ws_isSet Mem") (sn #"pNat N")
 				(h #"ws_steps M B N S (ws_budget Mem)"))
 			#"fe_wTrap M B Args"
-			(fresh
-				'(ax_mp (xi_natSet sn) @ !! eximi n @ mpi sm @ !! eximd m @ exp @ Lsyl orl @ mpbird
-					(bitrd (Lsyl r34x_stepsK anl) (Lsyl r34x_stepsT (sylc ws_prEq (La1i mEqId) anr)))
-					(La1i (mpbir (ws_stepsCongS hb) h)))))
+			'(ax_mp (xi_natSet sn) @ !! eximi n @ mpi sm @ !! eximd m @ exp @ Lsyl orl @ mpbird
+				(bitrd (Lsyl r34x_stepsK anl) (Lsyl r34x_stepsT (sylc ws_prEq (La1i mEqId) anr)))
+				(La1i (mpbir (ws_stepsCongS hb) h))))
 		# Fixture 4: the module of fixture 3 under budget 2: the host call of function 0 uses 2, the call of function 1 would
 		# need 4
 		(theorem F r34x_dE2 () #"ws_next r34x_cMod u2 r34x_c1 = ws_budget r34x_cMem"
@@ -59,7 +58,7 @@
 			(mm1-proof (xs-pf '(r34x_capOf r34x_cDepth r34x_pw3 (CLT (u2) 8) (CLT (pMul (ms (mz)) (u2)) 8)))))
 		(theorem F r34x_denyG ((p r bit set))
 			#"p = x_entry /\ r = mz /\ bit = u1 -> bkB_nativeExit (r34b_y r34x_cMod bytes_empty u2 (Tb1 u1)) p r bit"
-			(fresh
+			(with-dummies (aux1)
 				'(Lmpd anl
 					(Lmpd (Lsyl orr (iand anr (La1i r34x_dTrap)))
 						(La1i (r34x_exitOf r34x_denyInput r34x_denyCap))))))

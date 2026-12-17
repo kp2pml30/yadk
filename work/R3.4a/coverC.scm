@@ -14,15 +14,13 @@
 		(def F local r34c_er ((S X class) (dummy j y set)) wff
 			#"E. j E. y ((bytes_at S j y /\ fg_isSeq (ws_fst (ws_fst y))) /\ X = r34c_code y)")
 		(theorem F r34c_fst0 () #"ws_fst mz = mz"
-			(fresh
-				'(ax_mp tru @ Lsyl (bi2i df_cleq) @ !! iald x @ ibid
-					(La1i @ Lsyl (!! eex t @ !! eex p @ Lsyl (absurd mNoBits) anr) (bi1i ws_fstAt))
-					(La1i @ absurd mNoBits))))
+			'(ax_mp tru @ Lsyl (bi2i df_cleq) @ !! iald x @ ibid
+				(La1i @ Lsyl (!! eex t @ !! eex p @ Lsyl (absurd mNoBits) anr) (bi1i ws_fstAt))
+				(La1i @ absurd mNoBits)))
 		(theorem F r34c_snd0 () #"ws_snd mz = mz"
-			(fresh
-				'(ax_mp tru @ Lsyl (bi2i df_cleq) @ !! iald x @ ibid
-					(La1i @ Lsyl (!! eex t @ !! eex p @ Lsyl (absurd mNoBits) anr) (bi1i ws_sndAt))
-					(La1i @ absurd mNoBits))))
+			'(ax_mp tru @ Lsyl (bi2i df_cleq) @ !! iald x @ ibid
+				(La1i @ Lsyl (!! eex t @ !! eex p @ Lsyl (absurd mNoBits) anr) (bi1i ws_sndAt))
+				(La1i @ absurd mNoBits)))
 		(theorem F r34c_op0 () #"fe_op mz = mz"
 			'(mEqTr (ws_fstEq r34c_fst0) r34c_fst0))
 		(theorem F r34c_setOr ((X class)) #"fe_set X = X \/ fe_set X = mz"
@@ -35,16 +33,16 @@
 			#"fe_op C = O -> ~ O = X -> ~ O = Y -> ~ (fe_op C = X \/ fe_op C = Y)"
 			'(exp @ exp @ mpbird (La1i notor) (iand (sylc fgt_neqTr anlr anll) (sylc fgt_neqTr anr anll))))
 		(theorem F r34c_isSeqCong ((X Y class)) #"X = Y -> (fg_isSeq X <-> fg_isSeq Y)"
-			(mm1-proof (tac-bind (ws-cw '(fg_isSeq X) 'X) (lambda (%v1) (fresh %v1)))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cw '(fg_isSeq X) 'X))))
 		(theorem F r34c_erCong ((S X Y class)) #"X = Y -> (r34c_er S X <-> r34c_er S Y)"
-			(mm1-proof (tac-bind (ws-cw '(r34c_er S X) 'X) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2) (ws-cw '(r34c_er S X) 'X))))
 		(theorem F r34c_codeCong ((X Y class)) #"X = Y -> r34c_code X = r34c_code Y"
-			(mm1-proof (tac-bind (ws-cc '(r34c_code X) 'X) (lambda (%v3) (fresh %v3)))))
+			(mm1-proof (ws-cc '(r34c_code X) 'X)))
 		(theorem F r34c_consSeq ((Y G class)) #"fg_isSeq G -> ws_isSet Y -> fg_isSeq (seq_cons Y G)"
 			'(exp @ Lsyl fgt_isSeqI @ sylc ws_consSeq (Lsyl ws_univ anr) (Lsyl fgt_isSeqLen anl)))
 		(theorem F r34c_certRow ((F L R S class) (bound i r set))
 			#"ws_cert F L R S -> bytes_at S i r -> ws_rowOk F L R S i r"
-			(fresh '(Lsyl eal (Lsyl eal anr))))
+			(with-dummies (aux1) '(Lsyl eal (Lsyl eal anr))))
 		# A row deriving `ws_jdg G X A Z P` with `G` a sequence
 		(theorem F r34c_rowEr ((S G X A Z P class) (bound j y set))
 			#"bytes_at S j y -> ws_fst y = ws_jdg G X A Z P -> fg_isSeq G -> r34c_er S X"
@@ -125,23 +123,23 @@
 		(def F local r34c_pk ((M D T C class) (dummy d set)) wff
 			#"((((C = mz \/ C = ws_pr (ws_fst C) (ws_snd C)) /\ r34c_cov M D T (fe_rest C)) /\ (fe_op C = ws_tBlock \/ fe_op C = ws_tLoop -> r34c_cov M D T (ws_snd (fe_imm C)))) /\ (fe_op C = ws_tBrIf -> A. d (d = fe_set (r34c_bc C) -> r34c_cov M D T d))) /\ (fe_op C = ws_tBr -> ~ fe_imm C = mz -> r34c_cov M D T (fe_brCode (ws_pred (fe_imm C)) mz))")
 		(theorem F r34c_covCong ((M D T X Y class)) #"X = Y -> (r34c_cov M D T X <-> r34c_cov M D T Y)"
-			(mm1-proof (tac-bind (ws-cw '(r34c_cov M D T X) 'X) (lambda (%v4) (fresh %v4)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3) (ws-cw '(r34c_cov M D T X) 'X))))
 		(theorem F r34c_pkCong ((M D T X Y class)) #"X = Y -> (r34c_pk M D T X <-> r34c_pk M D T Y)"
-			(mm1-proof (tac-bind (ws-cw '(r34c_pk M D T X) 'X) (lambda (%v5) (fresh %v5)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11) (ws-cw '(r34c_pk M D T X) 'X))))
 		(theorem F r34c_brCong ((A B R class)) #"A = B -> fe_brCode A R = fe_brCode B R"
-			(mm1-proof (tac-bind (ws-cc '(fe_brCode A R) 'A) (lambda (%v6) (fresh %v6)))))
+			(mm1-proof (ws-cc '(fe_brCode A R) 'A)))
 		(theorem F r34c_covMz ((M D T class)) #"r34c_cov M D T mz"
-			(fresh '(ax_mp mEqId (Lsyl orl (Lsyl orl (Lsyl orl orr))))))
+			(with-dummies (aux1 aux2 aux3) '(ax_mp mEqId (Lsyl orl (Lsyl orl (Lsyl orl orr))))))
 		(theorem F r34c_pred ((V class)) #"pNat V -> ~ V = mz -> V = ms (ws_pred V) /\ pNat (ws_pred V)"
 			(mm1-proof
 				(let* ((nd '(Lsyl indNatCv (Lsyl anl anr))))
 					(let* ((e1 (list 'mEqTrd '(opsSym (Lsyl anr anr)) (list 'Dadd11 nd))))
 						(let* ((ep (list 'mEqTrd (list 'Lsyl 'ws_predEq e1) (list 'Lsyl 'ws_predS nd))))
-							(fresh
+							(refine
 								(list 'exp (list 'Lmpd '(sylc ordNonzero anl anr) (list '!! 'opsElim 'd (list 'exp (list 'iand (list 'mEqTrd e1 (list 'Tsuceqd (list 'opsSym ep))) (list 'mpbird (list 'Lsyl 'bNatCong ep) nd))))))))))))
 		(theorem F r34c_covK ((M D T V class))
 			#"pNat V -> paLT V (ms (ms D)) -> r34c_cov M D T (fe_brCode V mz)"
-			(fresh
+			(with-dummies (aux1 aux2)
 				'(exp @ !! opsUseNat k anl @ Lsyl (Lsyl orl orr) @ Lsyl (!! iex k) @ iand
 					(iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (Lsyl anr anl)))
 					(opsSym (Lsyl r34c_brCong (Lsyl anr anr))))))
@@ -158,7 +156,7 @@
 				(exp @ mpbird (Lsyl r34c_covCong (mEqTrd anlr anr)) (La1i r34c_covMz))))
 		(theorem F r34c_succCov ((M D T class) (bound c d set))
 			#"r34c_pk M D T c -> fe_succ c d -> r34c_cov M D T d"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				'(exp @ Lmpd anr @ eord
 					(eord
 						(eord (exp @ sylc r34c_covSet (Lsyl an3lr anll) anr)
@@ -171,7 +169,7 @@
 			#"C = ws_cons (ws_inst O V) R -> r34c_cov M D T R -> ~ O = ws_tBlock -> ~ O = ws_tLoop -> ~ O = ws_tBrIf -> ~ O = ws_tBr -> r34c_pk M D T C"
 			(mm1-proof
 				(let* ((o1 (r34c-op '(Lsyl an5l anl))))
-					(fresh
+					(with-dummies (aux1)
 						`(exp
 							(exp
 								(exp (exp (exp (iand (iand (iand (iand (Lsyl orr (Lsyl r34c_prSurj an5l)) (mpbird (Lsyl r34c_covCong ,(r34c-rest 'an5l)) an4lr)) (Lsyl absurd (Lmpd anllr (Lmpd an3lr (Lsyl r34c_no2 ,(r34c-op 'an5l)))))) (exp (sylc absurd (Lsyl anlr anl) (sylc Teqtr3 ,o1 anr)))) (exp (sylc absurd (Lsyl anr anl) (sylc Teqtr3 ,o1 anr)))))))))))))
@@ -180,14 +178,14 @@
 			#"C = ws_cons (ws_inst ws_tBr V) R -> r34c_cov M D T R -> pNat V -> paLT V (ms (ms D)) -> r34c_pk M D T C"
 			(mm1-proof
 				(let* ((imm (r34c-imm '(Lsyl an3l anll))))
-					(fresh
+					(with-dummies (aux1)
 						`(exp
 							(exp
 								(exp (iand (iand (iand (iand (Lsyl orr (Lsyl r34c_prSurj an3l)) (mpbird (Lsyl r34c_covCong ,(r34c-rest 'an3l)) anllr)) (Lsyl absurd (Lmpd (La1i ,(fgt-ne 14 13)) (Lmpd (La1i ,(fgt-ne 14 12)) (Lsyl r34c_no2 ,(r34c-op 'an3l)))))) (exp (sylc absurd (La1i ,(fgt-ne 14 15)) (sylc Teqtr3 ,(r34c-op '(Lsyl an3l anl)) anr)))) (exp (exp (mpbird (Lsyl r34c_covCong (Lsyl r34c_brCong (Lsyl ws_predEq ,imm))) (Lmpd (mtd anr (exp (mEqTrd ,(r34c-imm '(Lsyl an3l (Lsyl anll anl))) anr))) (sylc r34c_covBr (Lsyl anlr anll) (Lsyl anr anll))))))))))))))
 		(theorem F r34c_pkMz ((M D T class)) #"r34c_pk M D T mz"
 			(mm1-proof
 				(let* ((o0 '(ax_mp r34c_op0 Teqtr3)))
-					(fresh
+					(with-dummies (aux1)
 						`(iani
 							(iani
 								(iani (iani (orl mEqId) (mpbir (r34c_covCong r34c_snd0) r34c_covMz)) (absurd (ax_mp ,(fgt-ne 0 13) (ax_mp ,(fgt-ne 0 12) (ax_mp r34c_op0 r34c_no2)))))
@@ -200,26 +198,24 @@
 				ax_mp r34c_covMz @ ax_mp mEqId r34c_pkNon))
 		# Rows of certificate `i` enter the cover
 		(theorem F r34c_erSet ((S X class)) #"r34c_er S X -> ws_isSet X"
-			(fresh
-				'(!! eex j @ !! eex y @ sylc fgt_setEq (Lsyl Teqcom anr)
-					(La1i (ax_mp (ax_mp (ax_mp (! ws_setSet y) fgt_fstSet) fgt_sndSet) fgt_fstSet)))))
+			'(!! eex j @ !! eex y @ sylc fgt_setEq (Lsyl Teqcom anr)
+				(La1i (ax_mp (ax_mp (ax_mp (! ws_setSet y) fgt_fstSet) fgt_sndSet) fgt_fstSet))))
 		(theorem F r34c_erCovS ((M D T class) (bound i set) (x set))
 			#"word_below (ws_len (ws_funcs M)) i -> fg_isSeq (ws_at T i) -> r34c_er (ws_at T i) x -> r34c_cov M D T x"
 			(mm1-proof
 				(let* ((stl '(Lsyl fgt_isSeqLen (Lsyl anlr anl))) (at '(Lsyl anll anr)))
 					(let* ((yeq (list 'Lmpd '(La1i mEqId) (list 'sylc 'ws_atVal stl at))))
-						(fresh
+						(with-dummies (aux1)
 							`(exp
 								(exp (Lmpd anr (!! opsElim j (!! opsElim y (exp (Lsyl orr (Lsyl (!! iex i) (Lsyl (!! iex j) (iand (iand (iand (Lsyl anll anl) (Lsyl anl (sylc seq_bound ,stl ,at))) (mpbird (Lsyl r34c_isSeqCong (Lsyl ws_fstEq (Lsyl ws_fstEq ,yeq))) (Lsyl anlr anr))) (orld (mEqTrd (Lsyl anr anr) (Lsyl r34c_codeCong (opsSym ,yeq)))))))))))))))))))
 		(theorem F r34c_erCov ((M D T class) (bound i set) (X (class i)))
 			#"word_below (ws_len (ws_funcs M)) i -> fg_isSeq (ws_at T i) -> r34c_er (ws_at T i) X -> r34c_cov M D T X"
-			(fresh
-				'(exp @ exp @ Lmpd (Lsyl r34c_erSet anr) @ !! opsElim x @ exp @ mpbid (Lsyl r34c_covCong anr)
-					@ Lmpd (mpbird (Lsyl r34c_erCong anr) (Lsyl anr anl)) @ sylc r34c_erCovS (Lsyl anll anl)
-					(Lsyl anlr anl))))
+			'(exp @ exp @ Lmpd (Lsyl r34c_erSet anr) @ !! opsElim x @ exp @ mpbid (Lsyl r34c_covCong anr)
+				@ Lmpd (mpbird (Lsyl r34c_erCong anr) (Lsyl anr anl)) @ sylc r34c_erCovS (Lsyl anll anl)
+				(Lsyl anlr anl)))
 		(theorem F r34c_covR ((M D T X class) (bound i r set))
 			#"word_below (ws_len (ws_funcs M)) i -> word_below (ws_len (ws_at T i)) r -> fg_isSeq (ws_fst (ws_fst (r34c_row T i r))) -> (X = r34c_code (r34c_row T i r) \/ (fe_op (r34c_code (r34c_row T i r)) = ws_tBrIf /\ X = r34c_bc (r34c_code (r34c_row T i r)))) -> r34c_cov M D T X"
-			(fresh
+			(with-dummies (aux1)
 				'(exp @ exp @ exp @ Lsyl orr @ Lsyl (!! iex i) @ Lsyl (!! iex r) @ iand
 					(iand (iand an3l anllr) anlr) anr)))
 		(theorem F r34c_covRS ((M D T class) (bound i r d set))
@@ -231,7 +227,7 @@
 		(def F local r34c_fx ((D S C class)) wff
 			#"(((C = mz \/ C = ws_pr (ws_fst C) (ws_snd C)) /\ (fe_rest C = mz \/ r34c_er S (fe_rest C))) /\ (fe_op C = ws_tBlock \/ fe_op C = ws_tLoop -> r34c_er S (ws_snd (fe_imm C)))) /\ (fe_op C = ws_tBr \/ fe_op C = ws_tBrIf -> pNat (fe_imm C) /\ paLT (fe_imm C) (ms (ms D)))")
 		(theorem F r34c_fxCong ((D S X Y class)) #"X = Y -> (r34c_fx D S X <-> r34c_fx D S Y)"
-			(mm1-proof (tac-bind (ws-cw '(r34c_fx D S X) 'X) (lambda (%v7) (fresh %v7)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) (ws-cw '(r34c_fx D S X) 'X))))
 		(theorem F r34c_fxPk ((M D T class) (bound i d set) (C (class i)))
 			#"word_below (ws_len (ws_funcs M)) i -> fg_isSeq (ws_at T i) -> (fe_op C = ws_tBrIf -> A. d (d = fe_set (r34c_bc C) -> r34c_cov M D T d)) -> r34c_fx D (ws_at T i) C -> r34c_pk M D T C"
 			(let*
@@ -251,7 +247,7 @@
 					(let* ((good '(Lmpd anr (Lsyl eal (Lsyl eal (Lsyl an3lr anl))))))
 						(let* ((cert (list 'Lsyl 'anll good)) (cap (list 'Lsyl 'anlr good)))
 							(let* ((st (list 'Lsyl 'anl cert)))
-								(let* ((stl (list 'Lsyl 'fgt_isSeqLen st))) (tac-bind (tac-bind (tac-bind (mm1-call u 1 stl) (lambda (%v8) (tac-return (list 'sylc 'ws_atVal %v8 'anr)))) (lambda (%v9) (tac-return (list 'Lmpd '(La1i mEqId) %v9)))) (lambda (yeq) (tac-bind (tac-bind (mm1-call u 2 'anr) (lambda (%v10) (tac-return (list 'mpbid (list 'Lsyl 'r34c_isSeqCong (list 'Lsyl 'ws_fstEq (list 'Lsyl 'ws_fstEq yeq))) %v10)))) (lambda (sgy) (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call u 1 cap) (lambda (%v12) (tac-bind (tac-bind (mm1-call u 1 cert) (lambda (%v11) (tac-return (list 'Lsyl 'r34c_rowFacts %v11)))) (lambda (%v13) (tac-return (list 'Lmpd %v12 %v13)))))) (lambda (%v14) (tac-return (list 'Lmpd 'anr %v14)))) (lambda (%v15) (tac-return (list 'Lmpd sgy %v15)))) (lambda (facts) (let* ((fx (list 'mpbid (list 'Lsyl 'r34c_fxCong (list 'Lsyl 'r34c_codeCong (list 'opsSym yeq))) facts))) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call u 4 'anr) (lambda (%v19) (tac-bind (tac-bind (mm1-call u 4 'anlr) (lambda (%v17) (tac-bind (tac-bind (mm1-call u 4 'anllr) (lambda (%v16) (tac-return (list 'Lsyl 'r34c_covRS %v16)))) (lambda (%v18) (tac-return (list 'Lmpd %v17 %v18)))))) (lambda (%v20) (tac-return (list 'Lmpd %v19 %v20)))))) (lambda (%v21) (tac-return (list 'Lmpd '(Lsyl anr anl) %v21)))) (lambda (%v22) (tac-return (list 'Lmpd 'anr %v22)))) (lambda (%v23) (tac-return (list 'exp %v23)))) (lambda (%v24) (tac-return (list '!! 'iald 'd %v24)))) (lambda (%v25) (tac-return (list 'exp %v25)))) (lambda (bch) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call u 1 st) (lambda (%v27) (tac-bind (tac-bind (mm1-call u 2 'anllr) (lambda (%v26) (tac-return (list 'Lsyl 'r34c_fxPk %v26)))) (lambda (%v28) (tac-return (list 'Lmpd %v27 %v28)))))) (lambda (%v29) (tac-return (list 'Lmpd bch %v29)))) (lambda (%v30) (tac-return (list 'Lmpd fx %v30)))) (lambda (%v34) (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call u 1 fx) (lambda (%v31) (tac-return (list 'Lsyl 'anr %v31)))) (lambda (%v32) (tac-return (list 'Lmpd '(Lsyl orr anr) %v32)))) (lambda (%v33) (tac-return (list 'exp %v33)))) (lambda (%v35) (tac-return (list 'iand %v34 %v35)))))) (lambda (%v36) (tac-return (list '!! 'opsUse 'y (list 'sylc 'seq_total stl '(Lsyl anlr anl)) %v36)))) (lambda (%v37) (tac-return (list '!! 'opsUse 'f (list 'sylc 'seq_total '(Lsyl fgt_isSeqLen (Lsyl anlr an4l)) 'anllr) %v37)))) (lambda (%v38) (tac-return (list 'exp %v38)))) (lambda (%v39) (tac-return (list 'exp %v39)))) (lambda (%v40) (tac-return (list 'exp %v40)))) (lambda (%v41) (tac-return (list 'exp %v41)))) (lambda (%v42) (fresh %v42)))))))))))))))))))
+								(let* ((stl (list 'Lsyl 'fgt_isSeqLen st))) (tac-bind (tac-bind (tac-bind (mm1-call u 1 stl) (lambda (%v8) (tac-return (list 'sylc 'ws_atVal %v8 'anr)))) (lambda (%v9) (tac-return (list 'Lmpd '(La1i mEqId) %v9)))) (lambda (yeq) (tac-bind (tac-bind (mm1-call u 2 'anr) (lambda (%v10) (tac-return (list 'mpbid (list 'Lsyl 'r34c_isSeqCong (list 'Lsyl 'ws_fstEq (list 'Lsyl 'ws_fstEq yeq))) %v10)))) (lambda (sgy) (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call u 1 cap) (lambda (%v12) (tac-bind (tac-bind (mm1-call u 1 cert) (lambda (%v11) (tac-return (list 'Lsyl 'r34c_rowFacts %v11)))) (lambda (%v13) (tac-return (list 'Lmpd %v12 %v13)))))) (lambda (%v14) (tac-return (list 'Lmpd 'anr %v14)))) (lambda (%v15) (tac-return (list 'Lmpd sgy %v15)))) (lambda (facts) (let* ((fx (list 'mpbid (list 'Lsyl 'r34c_fxCong (list 'Lsyl 'r34c_codeCong (list 'opsSym yeq))) facts))) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call u 4 'anr) (lambda (%v19) (tac-bind (tac-bind (mm1-call u 4 'anlr) (lambda (%v17) (tac-bind (tac-bind (mm1-call u 4 'anllr) (lambda (%v16) (tac-return (list 'Lsyl 'r34c_covRS %v16)))) (lambda (%v18) (tac-return (list 'Lmpd %v17 %v18)))))) (lambda (%v20) (tac-return (list 'Lmpd %v19 %v20)))))) (lambda (%v21) (tac-return (list 'Lmpd '(Lsyl anr anl) %v21)))) (lambda (%v22) (tac-return (list 'Lmpd 'anr %v22)))) (lambda (%v23) (tac-return (list 'exp %v23)))) (lambda (%v24) (tac-return (list '!! 'iald 'd %v24)))) (lambda (%v25) (tac-return (list 'exp %v25)))) (lambda (bch) (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26 aux27 aux28) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call u 1 st) (lambda (%v27) (tac-bind (tac-bind (mm1-call u 2 'anllr) (lambda (%v26) (tac-return (list 'Lsyl 'r34c_fxPk %v26)))) (lambda (%v28) (tac-return (list 'Lmpd %v27 %v28)))))) (lambda (%v29) (tac-return (list 'Lmpd bch %v29)))) (lambda (%v30) (tac-return (list 'Lmpd fx %v30)))) (lambda (%v34) (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call u 1 fx) (lambda (%v31) (tac-return (list 'Lsyl 'anr %v31)))) (lambda (%v32) (tac-return (list 'Lmpd '(Lsyl orr anr) %v32)))) (lambda (%v33) (tac-return (list 'exp %v33)))) (lambda (%v35) (tac-return (list 'iand %v34 %v35)))))) (lambda (%v36) (tac-return (list '!! 'opsUse 'y (list 'sylc 'seq_total stl '(Lsyl anlr anl)) %v36)))) (lambda (%v37) (tac-return (list '!! 'opsUse 'f (list 'sylc 'seq_total '(Lsyl fgt_isSeqLen (Lsyl anlr an4l)) 'anllr) %v37)))) (lambda (%v38) (tac-return (list 'exp %v38)))) (lambda (%v39) (tac-return (list 'exp %v39)))) (lambda (%v40) (tac-return (list 'exp %v40)))) (lambda (%v41) (tac-return (list 'exp %v41)))))))))))))))))))))
 		(theorem F r34c_covPk ((M D T X class))
 			#"ws_valid M -> r34_fam M D T -> r34c_cov M D T X -> r34c_pk M D T X"
 			(mm1-proof
@@ -260,7 +256,7 @@
 							'(Lmpd (Lsyl anlr anr)
 								(Lmpd (Lsyl anllr anr) (Lmpd (Lsyl an3l anr) (Lmpd (Lsyl anlr anl) (Lsyl r34c_rowPk (Lsyl anll anl))))))))
 					(let* ((rp1 (list 'Lsyl rp 'anl)))
-						(fresh
+						(with-dummies (aux1)
 							(list 'exp
 								(list 'exp (list 'Lmpd 'anr (list 'eord (list 'eord '(eord (eord (exp (mpbird (Lsyl r34c_pkCong anr) (La1i r34c_pkInv))) (exp (mpbird (Lsyl r34c_pkCong anr) (La1i r34c_pkMz)))) (exp (mpbird (Lsyl r34c_pkCong anr) (La1i r34c_pkRet)))) '(!! opsElim k (exp (Lmpd (Lsyl anr (Lsyl anl anr)) (Lmpd (Lsyl indNatCv (Lsyl anl (Lsyl anl anr))) (Lmpd (La1i r34c_covMz) (Lsyl r34c_pkBrC (Lsyl anr anr)))))))) (list '!! 'opsElim 'i (list '!! 'opsElim 'r (list 'exp (list 'Lmpd '(Lsyl anr anr) (list 'eord (list 'exp (list 'mpbird '(Lsyl r34c_pkCong anr) (list 'Lsyl 'anl rp1))) (list 'exp (list 'mpbird '(Lsyl r34c_pkCong (Lsyl anr anr)) (list 'Lmpd (list 'Lsyl 'anr (list 'Lmpd '(Lsyl anl anr) (list 'Lsyl 'anr rp1))) (list 'Lmpd (list 'Lsyl 'anl (list 'Lmpd '(Lsyl anl anr) (list 'Lsyl 'anr rp1))) (list 'Lmpd (list 'Lsyl 'an3lr (list 'Lsyl 'anl rp1)) '(Lsyl r34c_pkBrC (La1i mEqId)))))))))))))))))))))
 		(theorem F r34c_covSucc ((M D T class) (bound c d set))
@@ -268,15 +264,14 @@
 			'(exp @ exp @ exp @ sylc r34c_succCov (Lmpd anlr @ Lmpd anllr @ Lsyl r34c_covPk an3l) anr))
 		# Roots: the constants and the function bodies
 		(theorem F r34c_atNone ((S class) (i set) (bound f set)) #"~ E. f bytes_at S i f -> ws_at S i = mz"
-			(fresh
-				'(Lsyl (bi2i df_cleq) @ !! iald x @ ibid
-					(exp @ sylc absurd anl
-						(Lsyl
-							(!! eex j @ !! eex c @ Lsyl (! put f c _ _ (bi2d edgeR))
-								(mpbid (Lsyl edgeL (Lsyl (bi1i mSetEq) anll)) anlr))
-							(Lsyl (bi1i (!! ws_atAt j c)) anr))) (exp @ Lsyl (absurd mNoBits) anr))))
+			'(Lsyl (bi2i df_cleq) @ !! iald x @ ibid
+				(exp @ sylc absurd anl
+					(Lsyl
+						(!! eex j @ !! eex c @ Lsyl (! put f c _ _ (bi2d edgeR))
+							(mpbid (Lsyl edgeL (Lsyl (bi1i mSetEq) anll)) anlr))
+						(Lsyl (bi1i (!! ws_atAt j c)) anr))) (exp @ Lsyl (absurd mNoBits) anr)))
 		(theorem F r34c_bodyCong ((X Y class)) #"X = Y -> fe_set (ws_body X) = fe_set (ws_body Y)"
-			(mm1-proof (tac-bind (ws-cc '(fe_set (ws_body X)) 'X) (lambda (%v43) (fresh %v43)))))
+			(mm1-proof (mm1-with-dummies (aux1) (ws-cc '(fe_set (ws_body X)) 'X))))
 		(theorem F r34c_covRoot ((M D T class) (bound d set))
 			#"ws_valid M -> r34_fam M D T -> fe_root M d -> r34c_cov M D T d"
 			(mm1-proof
@@ -288,25 +283,24 @@
 								'(ax_mp (ax_mp (ax_mp (! ws_setSet f) fgt_sndSet) fgt_fstSet) (ax_mp (ax_mp (! seq_emptySeq seq_univ) fgt_isSeqI) r34c_consSeq)))
 							(bmz
 								'(mEqTr (ws_fstEq (mEqTr (ws_sndEq (mEqTr (ws_sndEq r34c_snd0) r34c_snd0)) r34c_snd0)) r34c_fst0)))
-						(fresh
+						(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
 							`(exp
 								(exp (Lmpd anr (eord (exp (Lsyl (Lsyl orl orl) anr)) (!! opsElim i (exp (casesd (!! opsElim f (exp (sylc r34c_covSet (Lmpd (Lmpd (Lsyl anr ,good) (!! opsElim j (!! opsElim y (exp (Lmpd (La1i ,seqg) (Lmpd (Lsyl anr anr) (Lsyl r34c_rowEr (Lsyl anl anr)))))))) (sylc r34c_erCov (Lsyl anl (sylc seq_bound ,seqf anr)) (Lsyl anl (Lsyl anll ,good)))) (mEqTrd anlr (Lsyl r34c_bodyCong (Lmpd (La1i mEqId) (sylc ws_atVal ,seqf anr))))))) (exp (sylc r34c_covSet (La1i (mpbir (r34c_covCong ,bmz) r34c_covMz)) (mEqTrd anlr (Lsyl r34c_bodyCong (Lsyl r34c_atNone anr)))))))))))))))))
 		# Every reachable code list is in the cover
 		(theorem F r34c_rootIn ((bound d set) (M class) (x set)) #"fe_closed M x -> fe_root M d -> d es. x"
-			(fresh '(Lsyl (!! eal d) anl)))
+			(with-dummies (aux1) '(Lsyl (!! eal d) anl)))
 		(theorem F r34c_succIn ((bound c d set) (M class) (x set))
 			#"fe_closed M x -> c es. x -> fe_succ c d -> d es. x"
 			'(Lsyl (!! eal d) (Lsyl (!! eal c) anr)))
 		(theorem F r34c_closedCong ((M class) (x y set)) #"x =s y -> (fe_closed M x <-> fe_closed M y)"
-			(fresh
-				'(aneqd (!! aleqd d (imeq2d elemEq2))
-					(!! aleqd c (!! aleqd d (imeqd elemEq2 (imeq2d elemEq2)))))))
+			'(aneqd (!! aleqd d (imeq2d elemEq2))
+				(!! aleqd c (!! aleqd d (imeqd elemEq2 (imeq2d elemEq2))))))
 		(theorem F r34c_inst ((M class) (s t set) (bound x set))
 			#"A. x (fe_closed M x -> t es. x) -> fe_closed M s -> t es. s"
 			'(!! get x (bi1d (imeqd r34c_closedCong elemEq2))))
 		(theorem F r34c_subAt ((M class) (c set) (bound x set))
 			#"c ec. fe_sub M <-> A. x (fe_closed M x -> c es. x)"
-			(fresh '(clabE @ !! aleqd x @ imeq2d elemEq)))
+			'(!! clabE aux1 @ !! aleqd x @ imeq2d elemEq))
 		(theorem F r34c_subCov ((M D T class) (c set))
 			#"ws_valid M -> r34_fam M D T -> c ec. fe_sub M -> r34c_cov M D T c"
 			(mm1-proof
@@ -315,17 +309,16 @@
 							(lambda (v)
 								(list '! 'get 'w v '_ '_ '(bi1d (bieqd elemEq (aneqd elemEq (Lsyl r34c_covCong (bi2i mSetEq))))))))
 						(sep '(Lsyl anr anll)) (esy (list 'mpbid (list 'Lsyl (sp 'e) '(Lsyl anr anll)) 'anlr)))
-					(fresh
+					(refine
 						`(exp
 							(exp
-								(Lmpd (Lsyl fg_bndAll anll) (!! opsElim y (exp (Lmpd (La1i (! separate y s w (r34c_cov M D T w))) (!! opsElim s (exp (Lsyl anr (mpbid (Lsyl ,(sp 'c) anr) (Lmpd (iand (!! iald d (exp (mpbird (Lsyl ,(sp 'd) (Lsyl anr anl)) (iand (sylc r34c_rootIn (Lsyl anlr anl) anr) (Lmpd anr (Lmpd (Lsyl anlr (Lsyl anll anl)) (Lsyl r34c_covRoot (Lsyl anll (Lsyl anll anl))))))))) (!! iald e (!! iald d (exp (exp (mpbird (Lsyl ,(sp 'd) ,sep) (iand (Lmpd anr (Lmpd (Lsyl anl ,esy) (Lsyl r34c_succIn (Lsyl anlr anll)))) (Lmpd anr (Lmpd (Lsyl anr ,esy) (Lmpd (Lsyl anlr (Lsyl anll anll)) (Lsyl r34c_covSucc (Lsyl anll (Lsyl anll anll))))))))))))) (Lsyl r34c_inst (Lsyl (bi1i r34c_subAt) (Lsyl anr anll))))))))))))))))))
+								(Lmpd (Lsyl fg_bndAll anll) (!! opsElim y (exp (Lmpd (La1i (! separate y s w (r34c_cov M D T w))) (!! opsElim s (exp (Lsyl anr (mpbid (Lsyl ,(sp 'c) anr) (Lmpd (iand (!! iald d (exp (mpbird (Lsyl ,(sp 'd) (Lsyl anr anl)) (iand (sylc r34c_rootIn (Lsyl anlr anl) anr) (Lmpd anr (Lmpd (Lsyl anlr (Lsyl anll anl)) (Lsyl r34c_covRoot (Lsyl anll (Lsyl anll anl))))))))) (!! iald e (!! iald d (exp (exp (mpbird (Lsyl ,(sp 'd) ,sep) (iand (Lmpd anr (Lmpd (Lsyl anl ,esy) (Lsyl r34c_succIn (Lsyl anlr anll)))) (Lmpd anr (Lmpd (Lsyl anr ,esy) (Lmpd (Lsyl anlr (Lsyl anll anll)) (Lsyl r34c_covSucc (Lsyl anll (Lsyl anll anll))))))))))))) (Lsyl (!! r34c_inst aux1) (Lsyl (bi1i r34c_subAt) (Lsyl anr anll))))))))))))))))))
 		(theorem F r34c_subCovC ((M D T C class))
 			#"ws_valid M -> r34_fam M D T -> C e. fe_sub M -> r34c_cov M D T C"
-			(fresh
-				'(exp @ exp @ Lmpd anr @ !! opsElim c @ exp @ mpbid (Lsyl r34c_covCong (Lsyl anl anr)) @ Lmpd
-					(Lsyl anr anr) @ Lmpd (Lsyl anlr anl) @ Lsyl r34c_subCov (Lsyl anll anl))))
+			'(exp @ exp @ Lmpd anr @ !! opsElim c @ exp @ mpbid (Lsyl r34c_covCong (Lsyl anl anr)) @ Lmpd
+				(Lsyl anr anr) @ Lmpd (Lsyl anlr anl) @ Lsyl r34c_subCov (Lsyl anll anl)))
 		(theorem F r34c_covPos ((M D T X class)) #"r34c_cov M D T X -> r34c_pos M D T X"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				'(eori orl
 					(Lsyl orr
 						(!! eximi i @ !! eximi r @ iand (Lsyl anl anl) (Lsyl (eori orl (Lsyl orr anr)) anr))))))
@@ -334,23 +327,21 @@
 			'(exp @ exp @ Lsyl r34c_covPos (Lmpd anr @ Lmpd anlr @ Lsyl r34c_subCovC anll)))
 		(theorem F r34c_subShape ((M D T C class))
 			#"ws_valid M -> r34_fam M D T -> C e. fe_sub M -> C = mz \/ C = ws_pr (ws_fst C) (ws_snd C)"
-			(fresh
+			(with-dummies (aux1)
 				'(exp @ exp @ Lsyl an4l
 					(Lmpd (Lmpd anr @ Lmpd anlr @ Lsyl r34c_subCovC anll) @ Lmpd anlr @ Lsyl r34c_covPk anll))))
 		# Helper code values are not reachable
 		(theorem F r34c_prNeIr ((A B C D class)) #"ir_isSet C -> ~ ws_pr A B = ir_pair C D"
-			(fresh
-				'(!! eex c @ mpi emptySet @ Lcom12 @ !! eex e @ exp @ mtd (Lsyl (!! eal c) anl) @ exp @ Lmpd
-					(Lsyl (bi1i (!! ir_pairMemC c)) @ mpbid (Lsyl bCEval anr)
-						(Lsyl (bi2i ws_prAt) (Lsyl orl anll))) @ eord
-					(exp @ mpbird (Lsyl (!! eal c) anr) (Lsyl anlr anl))
-					(exp @ mpbird (Lsyl (!! eal c) anr) (Lsyl orl (Lsyl anlr anl))))))
+			'(!! eex c @ mpi emptySet @ Lcom12 @ !! eex e @ exp @ mtd (Lsyl (!! eal c) anl) @ exp @ Lmpd
+				(Lsyl (bi1i (!! ir_pairMemC c)) @ mpbid (Lsyl bCEval anr)
+					(Lsyl (bi2i (!! ws_prAt aux1 aux2)) (Lsyl orl anll))) @ eord
+				(exp @ mpbird (Lsyl (!! eal c) anr) (Lsyl anlr anl))
+				(exp @ mpbird (Lsyl (!! eal c) anr) (Lsyl orl (Lsyl anlr anl)))))
 		(theorem F r34c_notPair ((C D class))
 			#"C = mz \/ C = ws_pr (ws_fst C) (ws_snd C) -> ~ C = ir_pair cz D"
-			(fresh
-				'(Lmpd Lid @ eord
-					(exp @ mtd (La1i (ir_pairNeCz ir_czIsSet)) @ exp @ sylc Teqtr3 anr (Lsyl anr anl))
-					(exp @ mtd (La1i (r34c_prNeIr ir_czIsSet)) @ exp @ sylc Teqtr3 (Lsyl anr anl) anr))))
+			'(Lmpd Lid @ eord
+				(exp @ mtd (La1i (ir_pairNeCz ir_czIsSet)) @ exp @ sylc Teqtr3 anr (Lsyl anr anl))
+				(exp @ mtd (La1i (r34c_prNeIr ir_czIsSet)) @ exp @ sylc Teqtr3 (Lsyl anr anl) anr)))
 		(theorem F r34c_out ((M D T X Y class) (h #"X = ir_pair cz Y"))
 			#"ws_valid M /\ r34_fam M D T -> ~ X e. fe_sub M"
 			'(mtd (La1i (notnot1 h)) (syl6 r34c_notPair (sylc r34c_subShape anl anr))))

@@ -22,7 +22,7 @@
 			#"{t | E. i E. v (zOp i v t /\ finiteNat i /\ finiteNat v /\ r34w_sel A K L i v)}")
 		(theorem F r34w_tabAt ((A K L class) (t set) (bound i v set))
 			#"t ec. r34w_tab A K L <-> E. i E. v (zOp i v t /\ finiteNat i /\ finiteNat v /\ r34w_sel A K L i v)"
-			(fresh '(mBeta @ !! exeqd i @ !! exeqd v @ aneq1d @ aneq1d @ aneq1d opOut)))
+			'(!! mBeta aux1 @ !! exeqd i @ !! exeqd v @ aneq1d @ aneq1d @ aneq1d opOut))
 		(theorem F r34w_selCong ((A K L class) (i j x v set))
 			#"i =s j -> x =s v -> (r34w_sel A K L i x <-> r34w_sel A K L j v)"
 			'(exp @ oreqd
@@ -37,37 +37,33 @@
 			((bound t set) (G (wff t)) (A K L class) (O P Q set) (o #"G -> zOmega O")
 				(p #"G -> iPowerBound O P") (q #"G -> iPowerBound P Q"))
 			#"G -> t ec. r34w_tab A K L -> t es. Q"
-			(fresh
-				'(syl5 (bi1i r34w_tabAt) @ Lcom12 @ !! eex i @ !! eex v @ Lcom12 @ exp @ Lmpd (Lsyl an3l anr)
-					@ bsOp (Lsyl p anl) (Lsyl q anl)
-					(mpbird (Lsyl (!! omegaFinite i) (Lsyl o anl)) (Lsyl anllr anr))
-					(mpbird (Lsyl (!! omegaFinite v) (Lsyl o anl)) (Lsyl anlr anr)))))
+			'(syl5 (bi1i r34w_tabAt) @ Lcom12 @ !! eex i @ !! eex v @ Lcom12 @ exp @ Lmpd (Lsyl an3l anr)
+				@ bsOp (Lsyl p anl) (Lsyl q anl)
+				(mpbird (Lsyl (!! omegaFinite i) (Lsyl o anl)) (Lsyl anllr anr))
+				(mpbird (Lsyl (!! omegaFinite v) (Lsyl o anl)) (Lsyl anlr anr))))
 		(theorem F r34w_tabSet ((A K L class) (bound s set)) #"E. s s = r34w_tab A K L"
-			(fresh
-				'(!! eex O
-					(!! eex P
-						(!! eex Q (exp @ exp @ Lsyl (!! bsSep s t) @ !! iald t @ r34w_tabBound anr anlr anll)
-							(!! powerBound Q)) (!! powerBound P)) (!! omegaExists O))))
+			'(!! eex O
+				(!! eex P
+					(!! eex Q (exp @ exp @ Lsyl (!! bsSep s t) @ !! iald t @ r34w_tabBound anr anlr anll)
+						(!! powerBound Q)) (!! powerBound P)) (!! omegaExists O)))
 		(theorem F r34w_tabIn ((A K L class) (s i u t set))
 			#"s = r34w_tab A K L -> zOp i u t -> t es. s -> finiteNat u /\ r34w_sel A K L i u"
-			(fresh
-				'(exp @ exp @ Lmpd (Lsyl (bi1i r34w_tabAt) @ mpbid (Lsyl bCEval anll) (sylibr mMember anr)) @
-					Lcom12 @ !! eex j @ !! eex w @ Lcom12 @ exp @ iand
-					(mpbird (Lsyl finiteCEq @ Lsyl anr @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))
-						(Lsyl anlr anr))
-					(mpbird
-						(sylc r34w_selCong (Lsyl anl @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))
-							(Lsyl anr @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))) (Lsyl anr anr)))))
+			'(exp @ exp @ Lmpd (Lsyl (bi1i r34w_tabAt) @ mpbid (Lsyl bCEval anll) (sylibr mMember anr)) @
+				Lcom12 @ !! eex j @ !! eex w @ Lcom12 @ exp @ iand
+				(mpbird (Lsyl finiteCEq @ Lsyl anr @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))
+					(Lsyl anlr anr))
+				(mpbird
+					(sylc r34w_selCong (Lsyl anl @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))
+						(Lsyl anr @ sylc opInject (Lsyl anlr anl) (Lsyl an3l anr))) (Lsyl anr anr))))
 		(theorem F r34w_tabRead ((A K L class) (bound i x set) (s set))
 			#"s = r34w_tab A K L -> finiteNat i -> finiteNat x -> r34w_sel A K L i x -> state_at s i x"
-			(fresh
-				'(exp @ exp @ exp @ iand
-					(!! opsUse t (La1i orderedPairExists) @ Lsyl (!! iex t) @ iand anr @ sylib mMember @
-						mpbird (Lsyl bCEval (Lsyl an3l anl)) @ sylibr r34w_tabAt @ Lsyl (!! iex i) @ Lsyl
-						(!! iex x) @ iand (iand (iand anr (Lsyl anllr anl)) (Lsyl anlr anl)) (Lsyl anr anl))
-					(!! iald u @ exp @ Lmpd anr @ Lcom12 @ !! eex t @ Lcom12 @ exp @ sylc r34w_selFun
-						(Lsyl anr @ Lmpd anrr @ sylc r34w_tabIn (Lsyl (Lsyl an3l anl) anl) anrl)
-						(Lsyl (Lsyl anr anl) anl)))))
+			'(exp @ exp @ exp @ iand
+				(!! opsUse t (La1i orderedPairExists) @ Lsyl (!! iex t) @ iand anr @ sylib mMember @
+					mpbird (Lsyl bCEval (Lsyl an3l anl)) @ sylibr r34w_tabAt @ Lsyl (!! iex i) @ Lsyl
+					(!! iex x) @ iand (iand (iand anr (Lsyl anllr anl)) (Lsyl anlr anl)) (Lsyl anr anl))
+				(!! iald u @ exp @ Lmpd anr @ Lcom12 @ !! eex t @ Lcom12 @ exp @ sylc r34w_selFun
+					(Lsyl anr @ Lmpd anrr @ sylc r34w_tabIn (Lsyl (Lsyl an3l anl) anl) anrl)
+					(Lsyl (Lsyl anr anl) anl))))
 		(define (r34w-nat e)
 			(mm1-lazy
 				(let ((%m4 e))
@@ -107,35 +103,33 @@
 		(define (r34w-h n k)
 			(if (= k 1) (r34w-fl (- n 1)) (if (= k n) 'anr (list 'Lsyl 'anr (r34w-fl (- n k))))))
 		(theorem F r34w_inAb ((y set) (bound z set) (p (wff z))) #"y ec. {z | p} <-> A. z (z =s y -> p)"
-			(fresh '(bitr ax_clab (!! mEval w @ !! aleqd z @ imeq1d eqeq2))))
+			'(bitr ax_clab (!! mEval w @ !! aleqd z @ imeq1d eqeq2)))
 		(theorem F r34w_v64 ((P K class) (bound t x set) (h #"paLT K word_mod64"))
 			#"t = ir_tWord ir_w64 -> finiteNat x -> x = K -> ir_val word_V P t x"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				'(exp @ exp @ orld @ orld @ orld @ orrd @ iand anll @ sylibr word_W64 @ iand anlr @ mpbird
 					(Lsyl word_ltCongL anr) (La1i h))))
 		# The end block `mz` is a block of every program `fe_prog M`
 		(theorem F r34w_vEnd ((M class) (bound t x set))
 			#"t = ir_tCode fe_S0 -> finiteNat x -> x = mz -> ir_val word_V (fe_prog M) t x"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3)
 					(tac-bind (r34w-set '(fe_S0))
 						(lambda (%u21)
 							(tac-return
-								`(exp @ exp @ !! opsUse s (La1i ,%u21) @ orld @ orld @ orrd @ Lsyl (!! iex s) @ iand (mEqTrd an3l @ sylc ir_pairEq (La1i mEqId) (Lsyl Teqcom anr)) (Lmpd (Lsyl fev_blkSub @ Lsyl fev_subRoot @ orld @ orld @ orrd anlr) @ !! eximd b @ exp @ mpbid (sem_celA @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq (Lsyl Teqcom (Lsyl anr anl)) (La1i mEqId)) anr)))))
-					(lambda (%v22) (fresh %v22)))))
+								`(exp @ exp @ !! opsUse s (La1i ,%u21) @ orld @ orld @ orrd @ Lsyl (!! iex s) @ iand (mEqTrd an3l @ sylc ir_pairEq (La1i mEqId) (Lsyl Teqcom anr)) (Lmpd (Lsyl fev_blkSub @ Lsyl fev_subRoot @ orld @ orld @ orrd anlr) @ !! eximd b @ exp @ mpbid (sem_celA @ sylc ir_pairEq (La1i mEqId) @ sylc ir_pairEq (Lsyl Teqcom (Lsyl anr anl)) (La1i mEqId)) anr))))))))
 		(theorem F r34w_hv
 			((P E A K L class) (bound t i x set) (hk #"pNat K") (hl #"pNat L")
 				(vk #"t = E -> finiteNat x -> x = K -> ir_val word_V P t x")
 				(vl #"t = E -> finiteNat x -> x = L -> ir_val word_V P t x"))
 			#"t = E -> finiteNat i -> E. x (finiteNat x /\ r34w_sel A K L i x /\ ir_val word_V P t x)"
-			(fresh
-				'(exp @ casesda
-					(Lmpd (La1i hk) @ !! eximd x @ exp @ iand
-						(iand (Lsyl anl anr) (orld @ iand (Lsyl anr anl) (Lsyl anr anr)))
-						(Lmpd (Lsyl anr anr) (sylc vk (Lsyl anll anl) (Lsyl anl anr))))
-					(Lmpd (La1i hl) @ !! eximd x @ exp @ iand
-						(iand (Lsyl anl anr) (orrd @ iand (Lsyl anr anl) (Lsyl anr anr)))
-						(Lmpd (Lsyl anr anr) (sylc vl (Lsyl anll anl) (Lsyl anl anr)))))))
+			'(exp @ casesda
+				(Lmpd (La1i hk) @ !! eximd x @ exp @ iand
+					(iand (Lsyl anl anr) (orld @ iand (Lsyl anr anl) (Lsyl anr anr)))
+					(Lmpd (Lsyl anr anr) (sylc vk (Lsyl anll anl) (Lsyl anl anr))))
+				(Lmpd (La1i hl) @ !! eximd x @ exp @ iand
+					(iand (Lsyl anl anr) (orrd @ iand (Lsyl anr anl) (Lsyl anr anr)))
+					(Lmpd (Lsyl anr anr) (sylc vl (Lsyl anll anl) (Lsyl anl anr))))))
 		# Bank `d` holds table `m` at handle `H`
 		(def F r34w_at ((d set) (H class) (m set) (dummy h set)) wff #"E. h (h = H /\ state_at d h m)")
 		(theorem F r34w_cellsG
@@ -143,18 +137,17 @@
 				(hv
 					#"G -> t = E -> finiteNat i -> E. x (finiteNat x /\ r34w_sel A K L i x /\ ir_val word_V P t x)"))
 			#"G /\ zOp g d w -> r34w_at d H m -> m = r34w_tab A K L -> ir_isSet E -> fe_cells word_V P H E w"
-			(fresh
-				`(exp @ exp @ exp @ Lmpd (Lsyl anr anll) @ Lcom12 @ !! eex h @ Lcom12 @ exp @ !! opsUse t
-					(Lsyl anr anl) @ Lsyl (!! iex h) @ Lsyl (!! iex t) @ iand (iand (Lsyl anrl anl) anr) @ !!
-					iald i @ exp @ Lmpd
-					(Lmpd (Lsyl anl (sylib word_W64 anr))
-						(Lmpd (Lsyl anr anl) (Lsyl hv (Lsyl anl (Lsyl an3l ,(r34w-fl 3)))))) @ !! eximd x @
-					exp @ iand
-					(Lsyl (!! table_cellIntro m) @ iand
-						(sylc table_bankFrom (Lsyl anr (Lsyl an3l ,(r34w-fl 4))) (Lsyl anrr ,(r34w-fl 3)))
-						(Lmpd (Lsyl anlr anr) @ Lmpd (Lsyl anll anr) @ sylc r34w_tabRead
-							(Lsyl anlr ,(r34w-fl 4)) (Lsyl anl (sylib word_W64 (Lsyl anr anl)))))
-					(Lsyl anr anr))))
+			`(exp @ exp @ exp @ Lmpd (Lsyl anr anll) @ Lcom12 @ !! eex h @ Lcom12 @ exp @ !! opsUse t
+				(Lsyl anr anl) @ Lsyl (!! iex h) @ Lsyl (!! iex t) @ iand (iand (Lsyl anrl anl) anr) @ !!
+				iald i @ exp @ Lmpd
+				(Lmpd (Lsyl anl (sylib word_W64 anr))
+					(Lmpd (Lsyl anr anl) (Lsyl hv (Lsyl anl (Lsyl an3l ,(r34w-fl 3)))))) @ !! eximd x @
+				exp @ iand
+				(Lsyl (!! table_cellIntro m) @ iand
+					(sylc table_bankFrom (Lsyl anr (Lsyl an3l ,(r34w-fl 4))) (Lsyl anrr ,(r34w-fl 3)))
+					(Lmpd (Lsyl anlr anr) @ Lmpd (Lsyl anll anr) @ sylc r34w_tabRead
+						(Lsyl anlr ,(r34w-fl 4)) (Lsyl anl (sylib word_W64 (Lsyl anr anl)))))
+				(Lsyl anr anr)))
 		# Indices below `B`
 		(def F r34w_lt ((B class) (dummy y set)) class #"{y | paLT y B}")
 		(theorem F r34w_hvZ64 ((P class) (bound t i x set))
@@ -164,14 +157,14 @@
 			#"t = ir_tCode fe_S0 -> finiteNat i -> E. x (finiteNat x /\ r34w_sel (r34w_lt mz) mz mz i x /\ ir_val word_V (fe_prog M) t x)"
 			'(r34w_hv pZeroNat pZeroNat r34w_vEnd r34w_vEnd))
 		(theorem F r34w_ltAt ((B class) (i set)) #"i ec. r34w_lt B <-> paLT i B"
-			(fresh '(mBeta @ Lsyl word_ltCongL (bi2i mSetEq))))
+			'(!! mBeta aux1 @ Lsyl word_ltCongL (bi2i mSetEq)))
 		# The budget table: the 64-bit budget at cell 0, zero elsewhere
 		(theorem F r34w_hvBT ((M B class) (bound t i x set))
 			#"ws_w64 B -> t = ir_tWord ir_w64 -> finiteNat i -> E. x (finiteNat x /\ r34w_sel (r34w_lt (ms mz)) (fe_set B) mz i x /\ ir_val word_V (fe_prog M) t x)"
 			(mm1-proof
 				(let*
 					((W64 '(mpbird (Lsyl r34v_w64Eq (Lsyl fg_setId (Lsyl ws_natSet (Lsyl anl an3l)))) an3l)))
-					(fresh
+					(refine
 						`(exp
 							(exp
 								(casesda (Lmpd (Lsyl anl ,W64) (!! eximd x (exp (iand (iand (Lsyl anl anr) (orld (iand (sylibr r34w_ltAt (Lsyl anr anl)) (Lsyl anr anr)))) (mpbird (Lsyl bkS_valW64 (Lsyl anllr anl)) (iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (Lsyl anr (Lsyl ,W64 anl))))))))) (Lmpd (La1i pZeroNat) (!! eximd x (exp (iand (iand (Lsyl anl anr) (orrd (iand (mtd (Lsyl anr anl) (La1i (bi1i r34w_ltAt))) (Lsyl anr anr)))) (mpbird (Lsyl bkS_valW64 (Lsyl anllr anl)) (iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (La1i wasm_zeroLt64)))))))))))))))
@@ -179,13 +172,13 @@
 			#"ws_w64 B -> finiteNat x /\ r34w_sel (r34w_lt (ms mz)) (fe_set B) mz i x -> i = cz -> wNum word_V c64 B x"
 			(mm1-proof
 				(let* ((XB '(mEqTrd anrr (Lsyl fg_setId (Lsyl ws_natSet (Lsyl anl an3l))))))
-					(fresh
+					(refine
 						`(exp
 							(exp
 								(Lmpd (Lsyl anr anlr) (eord (exp (sylibr word_Num64 (iand (iand (Lsyl anl anllr) (mpbird (Lsyl word_ltCongL ,XB) (Lsyl anr an3l))) ,XB))) (exp (sylc absurd anrl (sylibr r34w_ltAt (mpbird (Lsyl word_ltCongL anlr) (La1i (ordLtSuccSelf pZeroNat))))))))))))))
 		(theorem F r34w_budget ((B class) (bound b set) (g d w set))
 			#"ws_w64 B -> zOp g d w -> r34w_at d fe_hBT b -> b = r34w_tab (r34w_lt (ms mz)) (fe_set B) mz -> fe_budget word_V B w"
-			(fresh
+			(with-dummies (aux1)
 				`(exp @ exp @ exp @ Lmpd anlr @ Lcom12 @ !! eex h @ Lcom12 @ exp @ !! opsUse i
 					(La1i ir_czIsSet) @ Lsyl (!! iex h) @ Lsyl (!! iex i) @ iand (iand (Lsyl anrl anl) anr) @
 					!! iald x @ exp @ Lmpd anr @ Lcom12 @ !! eex u @ Lcom12 @ exp @ Lmpd
@@ -240,7 +233,7 @@
 						(begin (define k (- 8 i)) (list '!! 'opsUse (r34w-hn k) (list 'La1i (r34w-isn k)) acc))))))
 		(define (r34w-cell k) (if (= k 0) (r34w-fl 8) (if (= k 8) 'anr (list 'Lsyl 'anr (r34w-fl (- 8 k))))))
 		(theorem F r34w_bank ((z o b set)) #"r34w_bankE z o b"
-			(fresh (r34w-bankPf)))
+			(r34w-bankPf))
 		(define (r34w-cellPf k hv E m)
 			(mm1-lazy
 				(tac-bind (tac-bind (r34w-set E) (lambda (%v25) (tac-return (list 'La1i %v25))))
@@ -264,7 +257,7 @@
 			#"fg_stk (ws_params (fe_fn M mz)) Args /\ ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) -> t = ir_tWord ir_w64 -> finiteNat i -> E. x (finiteNat x /\ r34w_sel (r34w_lt (ws_len Args)) (r34_arg M Args) mz i x /\ ir_val word_V (fe_prog M) t x)"
 			(mm1-proof
 				(let* ((W64 '(Lmpd anr (Lmpd anlr (Lsyl r34w_argW64 an3l)))))
-					(fresh
+					(refine
 						`(exp
 							(exp
 								(casesda (Lmpd (Lsyl anl ,W64) (!! eximd x (exp (iand (iand (Lsyl anl anr) (orld (iand (sylibr r34w_ltAt (Lsyl anr anl)) (Lsyl anr anr)))) (mpbird (Lsyl bkS_valW64 (Lsyl anllr anl)) (iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (Lsyl anr (Lsyl ,W64 anl))))))))) (Lmpd (La1i pZeroNat) (!! eximd x (exp (iand (iand (Lsyl anl anr) (orrd (iand (mtd (Lsyl anr anl) (La1i (bi1i r34w_ltAt))) (Lsyl anr anr)))) (mpbird (Lsyl bkS_valW64 (Lsyl anllr anl)) (iand (Lsyl anl anr) (mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (La1i wasm_zeroLt64)))))))))))))))
@@ -277,21 +270,19 @@
 				(hb #"G -> ws_w64 B"))
 			#"G -> zOp g d w -> r34w_bankP d z o b -> z = r34w_tab (r34w_lt mz) mz mz -> o = r34w_tab (r34w_lt (ws_len Args)) (r34_arg M Args) mz -> b = r34w_tab (r34w_lt (ms mz)) (fe_set B) mz -> fe_world word_V (fe_prog M) B w"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21)
 					(tac-bind (r34w-cellPf 0 'hos '(ir_tWord (ir_w64)) 'anlr)
 						(lambda (%u27)
 							(tac-bind (r34w-cellPf 1 (r34w-hvZ 'r34w_hvZ64) '(ir_tWord (ir_w64)) 'anllr)
-								(lambda (%u28) (tac-bind (r34w-cellPf 2 (r34w-hvZ 'r34w_hvZ64) '(ir_tWord (ir_w64)) 'anllr) (lambda (%u29) (tac-bind (r34w-cellPf 3 (r34w-hvZ 'r34w_hvZ64) '(ir_tWord (ir_w64)) 'anllr) (lambda (%u30) (tac-bind (r34w-cellPf 4 (r34w-hvZ 'r34w_hvZ64) '(ir_tWord (ir_w64)) 'anllr) (lambda (%u31) (tac-bind (r34w-cellPf 5 (r34w-hvZ 'r34w_hvZ64) '(ir_tWord (ir_w64)) 'anllr) (lambda (%u32) (tac-bind (r34w-cellPf 6 (r34w-hvZ 'r34w_hvZC) '(ir_tCode (fe_S0)) 'anllr) (lambda (%u33) (tac-bind (r34w-cellPf 7 (r34w-hvZ 'r34w_hvZC) '(ir_tCode (fe_S0)) 'anllr) (lambda (%u34) (tac-bind (r34w-cellPf 8 'hbt '(ir_tWord (ir_w64)) 'anr) (lambda (%u35) (tac-return `(exp @ exp @ exp @ exp @ exp @ iand (iand (iand (iand (iand (iand (iand (iand (iand ,%u27 ,%u28) ,%u29) ,%u30) ,%u31) ,%u32) ,%u33) ,%u34) ,%u35) (Lmpd anr @ Lmpd (Lsyl ,(r34w-cell 8) an3lr) @ Lmpd (Lsyl anr an4l) @ Lsyl r34w_budget (Lsyl hb an5l))))))))))))))))))))))
-					(lambda (%v36) (fresh %v36)))))
+								(lambda (%u28) (tac-bind (r34w-cellPf 2 (r34w-hvZ 'r34w_hvZ64) '(ir_tWord (ir_w64)) 'anllr) (lambda (%u29) (tac-bind (r34w-cellPf 3 (r34w-hvZ 'r34w_hvZ64) '(ir_tWord (ir_w64)) 'anllr) (lambda (%u30) (tac-bind (r34w-cellPf 4 (r34w-hvZ 'r34w_hvZ64) '(ir_tWord (ir_w64)) 'anllr) (lambda (%u31) (tac-bind (r34w-cellPf 5 (r34w-hvZ 'r34w_hvZ64) '(ir_tWord (ir_w64)) 'anllr) (lambda (%u32) (tac-bind (r34w-cellPf 6 (r34w-hvZ 'r34w_hvZC) '(ir_tCode (fe_S0)) 'anllr) (lambda (%u33) (tac-bind (r34w-cellPf 7 (r34w-hvZ 'r34w_hvZC) '(ir_tCode (fe_S0)) 'anllr) (lambda (%u34) (tac-bind (r34w-cellPf 8 'hbt '(ir_tWord (ir_w64)) 'anr) (lambda (%u35) (tac-return `(exp @ exp @ exp @ exp @ exp @ iand (iand (iand (iand (iand (iand (iand (iand (iand ,%u27 ,%u28) ,%u29) ,%u30) ,%u31) ,%u32) ,%u33) ,%u34) ,%u35) (Lmpd anr @ Lmpd (Lsyl ,(r34w-cell 8) an3lr) @ Lmpd (Lsyl anr an4l) @ Lsyl r34w_budget (Lsyl hb an5l)))))))))))))))))))))))))
 		# A declared cell of a bank table is a cell of the world
 		(theorem F r34w_tc2 ((H A K L class) (g d w h set) (bound m i x set))
 			#"zOp g d w -> r34w_at d H m -> h = H -> m = r34w_tab A K L -> finiteNat i -> finiteNat x -> r34w_sel A K L i x -> table_cell w h i x"
-			(fresh
-				(let* ((D (lambda (k) (list 'Lsyl (r34w-h 7 k) 'anl))))
-					`(exp
+			(let* ((D (lambda (k) (list 'Lsyl (r34w-h 7 k) 'anl))))
+				`(exp
+					(exp
 						(exp
-							(exp
-								(exp (exp (exp (Lmpd ,(r34w-h 7 2) (Lcom12 (!! eex h2 (Lcom12 (exp (Lsyl (!! table_cellIntro m) (iand (sylc table_bankFrom ,(D 1) (mpbid (Lsyl state_atCongH (sylib mSetEq (mEqTrd (Lsyl anl anr) (Lsyl Teqcom ,(D 3))))) (Lsyl anr anr))) (Lmpd ,(D 7) (Lmpd ,(D 6) (Lmpd ,(D 5) (Lsyl r34w_tabRead ,(D 4)))))))))))))))))))))
+							(exp (exp (exp (Lmpd ,(r34w-h 7 2) (Lcom12 (!! eex h2 (Lcom12 (exp (Lsyl (!! table_cellIntro m) (iand (sylc table_bankFrom ,(D 1) (mpbid (Lsyl state_atCongH (sylib mSetEq (mEqTrd (Lsyl anl anr) (Lsyl Teqcom ,(D 3))))) (Lsyl anr anr))) (Lmpd ,(D 7) (Lmpd ,(D 6) (Lmpd ,(D 5) (Lsyl r34w_tabRead ,(D 4))))))))))))))))))))
 		# Host entry: the argument is cell 0 of the stack table
 		(theorem F r34w_entry ((M Args class) (bound o sp set) (g d w c set))
 			#"fg_stk (ws_params (fe_fn M mz)) Args /\ ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) -> zOp g d w -> r34w_at d fe_hOS o -> o = r34w_tab (r34w_lt (ws_len Args)) (r34_arg M Args) mz -> sp = ws_len Args -> c = fe_cfg fe_aEntry sp mz mz mz w -> fe_entry M Args c w"
@@ -305,7 +296,7 @@
 						(let* ((W64 `(Lmpd ,LTI9 (Lmpd (Lsyl anl anr) (Lsyl r34w_argW64 ,(E 9 1))))))
 							(tac-bind
 								(tac-bind (r34w-set '(fe_hOS)) (lambda (%u37) (tac-return `(exp (exp (exp (exp (exp (Lsyl (!! iex sp) (iand anr (Lmpd (exp (Lmpd (La1i ,%u37) (!! eximd h (exp (Lmpd (La1i pZeroNat) (!! eximd i (exp (Lmpd (Lsyl anl ,W64) (!! eximd x (exp (iand (iand (iand ,(E 10 8) (Lsyl anr ,(E 10 9))) (Lsyl anr anr)) (Lmpd (orld (iand (sylibr r34w_ltAt ,LTI) (Lsyl anr anr))) (Lmpd (Lsyl anl anr) (Lmpd (Lsyl anl ,(E 10 9)) (Lmpd ,(E 10 4) (Lmpd ,(E 10 8) (sylc r34w_tc2 ,(E 10 2) ,(E 10 3)))))))))))))))))) (Lmpd ,(E 6 5) (sylc r34_stack (Lsyl anl ,(E 6 1)) (Lsyl anr ,(E 6 1)))))))))))))))
-								(lambda (%v38) (fresh %v38))))))))
+								(lambda (%v38) (refine %v38))))))))
 		# Case split below a successor
 		(theorem F r34w_lt0 ((i set) (Q wff)) #"finiteNat i -> paLT i mz -> Q"
 			'(exp @ sylc absurd (Lsyl ordZeroLeast (Lsyl indNatCv anl)) anr))
@@ -323,7 +314,7 @@
 					((C
 							(lambda (h)
 								`(mpbid (Lsyl bkS_LnthCongJ (Lsyl Teqcom anl)) (mpbid (Lsyl bkS_LnthCongX (Lsyl Teqcom anr)) (La1i ,h))))))
-					(fresh `(Lmpd (La1i s) (!! eximd x (exp (iand ,(C 'h1) ,(C 'h2)))))))))
+					(refine `(Lmpd (La1i s) (!! eximd x (exp (iand ,(C 'h1) ,(C 'h2)))))))))
 		(define (r34w-lst els tail)
 			(if (mm1-null? els) tail (list 'ir_pair (car els) (r34w-lst (cdr els) tail))))
 		(define (r34w-nth els tail k)
@@ -357,12 +348,10 @@
 		(theorem F r34w_ent4 ((sp w set) (bound i x set))
 			#"A. i (word_below (ms (ms (ms (ms mz)))) i -> E. x (bk_nth (ir_pair sp (ir_pair mz (ir_pair mz (ir_pair mz cz)))) i x /\ bk_nth (ir_pair sp (ir_pair mz (ir_pair mz (ir_pair mz (ir_pair w cz))))) i x))"
 			(mm1-proof
-				(tac-bind
-					(tac-bind (r34w-entC 3)
-						(lambda (%u63)
-							(tac-bind (r34w-entC 2)
-								(lambda (%u64) (tac-bind (r34w-entC 1) (lambda (%u65) (tac-bind (r34w-entC 0) (lambda (%u66) (tac-return `(ax_gen @ imp @ r34w_ltSucc (pSuccNat @ pSuccNat @ pSuccNat pZeroNat) ,%u63 @ r34w_ltSucc (pSuccNat @ pSuccNat pZeroNat) ,%u64 @ r34w_ltSucc (pSuccNat pZeroNat) ,%u65 @ r34w_ltSucc pZeroNat ,%u66 r34w_lt0))))))))))
-					(lambda (%v67) (fresh %v67)))))
+				(tac-bind (r34w-entC 3)
+					(lambda (%u63)
+						(tac-bind (r34w-entC 2)
+							(lambda (%u64) (tac-bind (r34w-entC 1) (lambda (%u65) (tac-bind (r34w-entC 0) (lambda (%u66) (tac-return `(ax_gen @ imp @ r34w_ltSucc (pSuccNat @ pSuccNat @ pSuccNat pZeroNat) ,%u63 @ r34w_ltSucc (pSuccNat @ pSuccNat pZeroNat) ,%u64 @ r34w_ltSucc (pSuccNat pZeroNat) ,%u65 @ r34w_ltSucc pZeroNat ,%u66 r34w_lt0))))))))))))
 		(theorem F r34w_drop4 ((sp w set) (bound l n set))
 			#"E. l E. n (bk_drop (ir_pair sp (ir_pair mz (ir_pair mz (ir_pair mz (ir_pair w cz))))) (ms (ms (ms (ms mz)))) l /\ (zOp w n l /\ zEmpty n))"
 			(mm1-proof
@@ -378,7 +367,7 @@
 						(tac-bind
 							(tac-bind (r34w-set '(ir_pair w (cz)))
 								(lambda (%u72) (tac-return `(ax_mp ,%u72 (!! eximi l (Lmpd (La1i emptySet) (!! eximd n (exp (iand (Lsyl (bi2i ,CH) anl) (iand (sylibr ir_pairOp (mEqTrd anl (sylc ir_pairEq (La1i mEqId) (Lsyl Teqcom (Lsyl (bi1i ir_emptyCz) anr))))) anr))))))))))
-							(lambda (%v73) (fresh %v73)))))))
+							(lambda (%v73) (refine %v73)))))))
 		# The entry part of `bk_init`: block 0 at `fe_aEntry` with the entry `sp 0 0 0` then the world
 		(theorem F r34w_ent ((M Args B K class) (sp c w set) (bound v e i x l n set))
 			#"pNat K -> sp = ws_len Args -> finiteNat sp -> c = fe_cfg fe_aEntry sp mz mz mz w -> E. v E. e ((zOp v e c /\ v = bk_bv (r34_blocks M) mz) /\ (A. i (word_below (bk_k (r34_blocks M) mz) i -> E. x (bk_nth (bk_dp (r34_data M Args B K)) i x /\ bk_nth e i x)) /\ E. l E. n (bk_drop e (bk_k (r34_blocks M) mz) l /\ (zOp w n l /\ zEmpty n))))"
@@ -392,7 +381,7 @@
 							(tac-bind
 								(r34w-set '(ir_pair sp (ir_pair (mz) (ir_pair (mz) (ir_pair (mz) (ir_pair w (cz)))))))
 								(lambda (%u74) (tac-bind (r34w-set '(fe_aEntry)) (lambda (%u75) (tac-return `(exp (exp (exp (Lmpd (Lsyl (ax_mp ,%u74 (ax_mp ,%u75 (!! ir_pairOpC v e))) anr) (!! eximd v (!! eximd e (exp (iand (iand (Lsyl anr anr) (mEqTrd (Lsyl anll anr) (La1i (Teqcom r34_bv0)))) (iand (!! iald i (exp (Lmpd (Lmpd (iand (Lsyl anl anr) (mpbid (La1i (ordLtCongR r34_k0)) (Lsyl anr anr))) (La1i (ax_mp r34w_ent4 eal))) (!! eximd x (exp (iand (mpbird (Lsyl bkS_LnthCongL (Lsyl ,DPEQ (Lsyl anl anl))) (Lsyl anl anr)) (mpbird (Lsyl bkS_LnthCongL (Lsyl ,EEQ (Lsyl anl anl))) (Lsyl anr anr)))))))) (Lmpd (La1i r34w_drop4) (!! eximd l (!! eximd n (exp (iand (mpbird (bitrd (Lsyl bkS_LdropCongL (Lsyl ,EEQ anl)) (La1i (bkS_LdropCongJ r34_k0))) (Lsyl anl anr)) (Lsyl anr anr))))))))))))))))))))
-							(lambda (%v76) (fresh %v76)))))))
+							(lambda (%v76) (refine %v76)))))))
 		# From `r34_sel` of the data to `r34w_sel` of the world
 		(theorem F r34w_selOf ((T X Y class) (i x set)) #"r34_sel T X Y i x -> r34w_sel (r34w_lt T) X Y i x"
 			'(eori (orld (iand (Lsyl (bi2i r34w_ltAt) anl) anr))
@@ -410,7 +399,7 @@
 					(let*
 						((SEL
 								`(Lmpd (mpbid (Lsyl bkS_LnthCongL (Lsyl anr ,(C 1))) ,(C 11)) (Lmpd (La1i pTheNat) (sylc r34_tabNth ,(C 5) ,(C 6))))))
-						(fresh
+						(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 							`(exp
 								(exp (exp (exp (exp (exp (exp (exp (exp (exp (Lmpd (Lsyl r34w_selOf ,SEL) (Lmpd (Lmpd ,SEL (Lmpd ,(C 7) (Lsyl r34w_selFin ,(C 8)))) (Lmpd ,(C 9) (Lmpd ,(C 4) (Lmpd (mEqTrd ,(C 10) (Lsyl anll ,(C 1))) (sylc r34w_tc2 ,(C 2) ,(C 3))))))))))))))))))))))
 		# The world context: hypotheses, `w = <g, d>`, the bank `d` of the tables `z o b`
@@ -443,7 +432,7 @@
 			#"r34w_G M Args B K g d w z o b -> word_below (bk_nt (r34_data M Args B K)) r -> word_below (bk_ncell (r34_data M Args B K)) i -> h = bk_th (r34_data M Args B K) r -> bk_nth (bk_tc (r34_data M Args B K) r) i x -> table_cell w h i x"
 			(mm1-proof
 				(let* ((HH `(Lsyl ,(r34w-h 6 1) anl)))
-					(fresh
+					(refine
 						`(exp
 							(Lmpd anl
 								(Lmpd (iand (Lsyl anl anr) (mpbid (Lsyl ordLtCongR (sylc r34_nt (Lsyl anlr ,HH) (Lsyl r34_spNat (Lsyl anl (Lsyl anll ,HH))))) (Lsyl anr anr))) (La1i (r34_rowsAll ,(r34w-rowPf 0 'r34_row0 5 'stack '(fev_setS) 'ir_czIsSet 'pZeroNat) ,(r34w-rowZ 1 'r34_row1) ,(r34w-rowZ 2 'r34_row2) ,(r34w-rowZ 3 'r34_row3) ,(r34w-rowZ 4 'r34_row4) ,(r34w-rowZ 5 'r34_row5) ,(r34w-rowZ 6 'r34_row6) ,(r34w-rowZ 7 'r34_row7) ,(r34w-rowPf 8 'r34_row8 6 'budget 'fev_setS 'ir_czIsSet 'pZeroNat))))))))))
@@ -457,10 +446,9 @@
 					(let*
 						((GF
 								`(iand (iand (iand (iand (iand ,(F% 1) ,(F% 7)) ,(F% 5)) ,(F% 2)) ,(F% 3)) ,(F% 4))))
-						(tac-bind
+						(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
 							(tac-bind (r34w-set '(fe_cfg (fe_aEntry) sp (mz) (mz) (mz) w))
-								(lambda (%u77) (tac-return `(exp (exp (exp (!! opsUse z (La1i (! r34w_tabSet #"r34w_lt mz" #"mz" #"mz" z)) (!! opsUse o (La1i (! r34w_tabSet #"r34w_lt (ws_len Args)" #"r34_arg M Args" #"mz" o)) (!! opsUse b (La1i (! r34w_tabSet #"r34w_lt (ms mz)" #"fe_set B" #"mz" b)) (!! opsUse d (La1i (! r34w_bank z o b)) (!! opsUse g (La1i emptySet) (!! opsUse w (La1i (! orderedPairExists g d w)) (!! opsUseNat sp (Lsyl r34_spNat (Lsyl anl (Lsyl anll ,(r34w-fl 6)))) (!! opsUse c (La1i ,%u77) (Lsyl (!! iex c) (Lsyl (!! iex w) (iand (iand (iand (Lmpd ,(F% 9) (Lmpd (Lsyl anl ,(F% 8)) (Lmpd (Lsyl anr ,(F% 8)) (Lsyl r34w_ent (Lsyl anlr ,(F% 1)))))) (!! iald r (!! iald i (!! iald h (!! iald x (Lsyl r34w_tabs ,GF)))))) (Lmpd ,(F% 4) (Lmpd ,(F% 3) (Lmpd ,(F% 2) (Lmpd ,(F% 5) (Lmpd ,(F% 7) (Lsyl (r34w_world (Lsyl r34w_hvOS anll) (Lsyl r34w_hvBT anr) anr) ,(F% 1)))))))) (Lmpd ,(F% 9) (Lmpd (Lsyl anr ,(F% 8)) (Lmpd ,(F% 3) (Lmpd (Lsyl ,(r34w-cell 0) ,(F% 5)) (Lmpd ,(F% 7) (Lsyl r34w_entry (Lsyl anll ,(F% 1)))))))))))))))))))))))))
-							(lambda (%v78) (fresh %v78)))))))
+								(lambda (%u77) (tac-return `(exp (exp (exp (!! opsUse z (La1i (! r34w_tabSet #"r34w_lt mz" #"mz" #"mz" z)) (!! opsUse o (La1i (! r34w_tabSet #"r34w_lt (ws_len Args)" #"r34_arg M Args" #"mz" o)) (!! opsUse b (La1i (! r34w_tabSet #"r34w_lt (ms mz)" #"fe_set B" #"mz" b)) (!! opsUse d (La1i (! r34w_bank z o b)) (!! opsUse g (La1i emptySet) (!! opsUse w (La1i (! orderedPairExists g d w)) (!! opsUseNat sp (Lsyl r34_spNat (Lsyl anl (Lsyl anll ,(r34w-fl 6)))) (!! opsUse c (La1i ,%u77) (Lsyl (!! iex c) (Lsyl (!! iex w) (iand (iand (iand (Lmpd ,(F% 9) (Lmpd (Lsyl anl ,(F% 8)) (Lmpd (Lsyl anr ,(F% 8)) (Lsyl r34w_ent (Lsyl anlr ,(F% 1)))))) (!! iald r (!! iald i (!! iald h (!! iald x (Lsyl r34w_tabs ,GF)))))) (Lmpd ,(F% 4) (Lmpd ,(F% 3) (Lmpd ,(F% 2) (Lmpd ,(F% 5) (Lmpd ,(F% 7) (Lsyl (r34w_world (Lsyl r34w_hvOS anll) (Lsyl r34w_hvBT anr) anr) ,(F% 1)))))))) (Lmpd ,(F% 9) (Lmpd (Lsyl anr ,(F% 8)) (Lmpd ,(F% 3) (Lmpd (Lsyl ,(r34w-cell 0) ,(F% 5)) (Lmpd ,(F% 7) (Lsyl r34w_entry (Lsyl anll ,(F% 1))))))))))))))))))))))))))))))
 		(theorem F pub r34_start ((M Args B K class) (bound c w set))
 			#"fg_stk (ws_params (fe_fn M mz)) Args -> ws_le (ws_len (ws_params (fe_fn M mz))) (ms mz) -> pNat K -> ws_w64 B -> E. c E. w ((bk_init (r34_blocks M) (r34_data M Args B K) c w /\ fe_world word_V (fe_prog M) B w) /\ fe_entry M Args c w)"
 			'(r34w_goalT))))

@@ -48,16 +48,15 @@
 						(EXS
 							(list 'Lmpd START
 								(list '!! 'eximd 'c0 (list '!! 'eximd 'w (list 'exp (list 'iand '(iand (Lsyl anll anr) (Lsyl anr anr)) FIN)))))))
-					(fresh (r34c-exps 9 (list 'iand ZE EXS))))))
+					(with-dummies (aux1 aux2) (r34c-exps 9 (list 'iand ZE EXS))))))
 		# R3.4a, observable form: an exiting run of the emitted ELF emits no event and exits 0 only when WASM returns, 1 only
 		# when it traps, under the same budget and arguments
 		(theorem F pub r34_e2e ((M Args B K class) (p r tr bit set) (bound k set))
 			#"ws_valid M -> fe_noMem M -> fg_room M B (r34_depth M) -> fg_stk (ws_params (fe_fn M mz)) Args -> paLT K u20 -> paLT (bk_ca (r34_blocks M) (bk_ncells (r34_data M Args B K))) u80000000 -> a64_start (bk_image (r34_blocks M) (r34_data M Args B K)) p -> x_state (bk_image (r34_blocks M) (r34_data M Args B K)) p r -> a64_run (bk_image (r34_blocks M) (r34_data M Args B K)) p r tr bit -> zEmpty tr /\ ((bit = mz /\ E. k fe_wRet M B Args k) \/ (bit = u1 /\ fe_wTrap M B Args))"
-			(fresh
-				(r34c-exps 9
-					(list 'Lsyl
-						'(anim2
-							(!! eex c0
-								(!! eex w (Lsyl (!! eex c (!! eex o (Lsyl r34e_out anr))) (Lsyl anr anr)))))
-						(mm1-apply-variadic r34c-app 'r34_refines
-							(map (lambda (i) (r34p 9 i)) '(1 2 3 4 5 6 7 8 9)))))))))
+			(r34c-exps 9
+				(list 'Lsyl
+					'(anim2
+						(!! eex c0
+							(!! eex w (Lsyl (!! eex c (!! eex o (Lsyl r34e_out anr))) (Lsyl anr anr)))))
+					(mm1-apply-variadic r34c-app 'r34_refines
+						(map (lambda (i) (r34p 9 i)) '(1 2 3 4 5 6 7 8 9))))))))

@@ -37,23 +37,23 @@
 		(define (r34f-term j eq)
 			(list 'Teqtr (r34f-at j) (list 'ir_pairEq 'mEqId (list 'ir_pairEq 'mEqId eq))))
 		(theorem F r34f_nb () #"bk_nb r34f_blocks = Tb1 (Tb1 u1)"
-			(fresh `(Teqtr (xi_k_bk_len_0 r34f_listing) (xi_listLen ,(xs-listP r34f-ps 7)))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) `(Teqtr (xi_k_bk_len_0 r34f_listing) (xi_listLen ,(xs-listP r34f-ps 7)))))
 		(theorem F r34f_b0Size () #"bk_bsz r34f_blocks mz = Tb1 u2"
-			(fresh `(r34f_bszTrap r34t_aEntS ,(r34f-term 0 '(ws_ifF r34f_active)))))
+			(with-dummies (aux1) `(r34f_bszTrap r34t_aEntS ,(r34f-term 0 '(ws_ifF r34f_active)))))
 		(theorem F r34f_b1Size () #"bk_bsz r34f_blocks u1 = Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 u1)))))"
-			(fresh `(r34f_bszRet fev_cRetS ,(r34f-term 1 '(fg_tmplRet fev_mzS fev_mzS)))))
+			(with-dummies (aux1 aux2) `(r34f_bszRet fev_cRetS ,(r34f-term 1 '(fg_tmplRet fev_mzS fev_mzS)))))
 		(theorem F r34f_b2Size () #"bk_bsz r34f_blocks u2 = Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))"
-			(fresh `(r34f_bszEnd fev_mzS ,(r34f-term 2 'fg_tmplEnd))))
+			(with-dummies (aux1 aux2 aux3) `(r34f_bszEnd fev_mzS ,(r34f-term 2 'fg_tmplEnd))))
 		(theorem F r34f_b3Size () #"bk_bsz r34f_blocks (Tb1 u1) = Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 u1))))))"
-			(fresh
+			(with-dummies (aux1 aux2 aux3 aux4)
 				`(r34f_bszCall fev_cInvS fev_setS fev_setS fev_setS fev_setS fev_setS fev_mzS
 					,(r34f-term 3 '(fg_tmplCall fev_mzS fev_mzS r34f_f0 ws_prNe)))))
 		(theorem F r34f_b4Size () #"bk_bsz r34f_blocks u4 = Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 u1)))))"
-			(fresh `(r34f_bszZf r34t_aZfS ,(r34f-at 4))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5) `(r34f_bszZf r34t_aZfS ,(r34f-at 4))))
 		(theorem F r34f_b5Size () #"bk_bsz r34f_blocks (Tb1 u2) = Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))"
-			(fresh `(r34f_bszCp r34t_aCpS ,(r34f-at 5))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) `(r34f_bszCp r34t_aCpS ,(r34f-at 5))))
 		(theorem F r34f_b6Size () #"bk_bsz r34f_blocks (Tb0 (Tb1 u1)) = Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u1)))))"
-			(fresh `(r34f_bszHRet r34t_aRetS ,(r34f-at 6))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7) `(r34f_bszHRet r34t_aRetS ,(r34f-at 6))))
 		(theorem F pub r34f_total () #"bk_total r34f_blocks = r34f_slots"
 			(mm1-proof
 				(let* ((sizes '(5 72 101 168 86 103 105)))
@@ -76,4 +76,4 @@
 		(theorem F pub r34f_headline
 			((p r tr bit set) (bound c0 w c o set) (hp #"p = x_entry") (hr #"r = mz") (hb #"bit = u1"))
 			#"a64_run r34f_image p r tr bit -> zEmpty tr /\ E. c0 E. w ((bk_init r34f_blocks r34f_data c0 w /\ fe_entry r34f_mod bytes_empty c0 w) /\ (ySafeAt (ir_machine word_V (fe_prog r34f_mod)) (ir_dom (fe_prog r34f_mod)) c0 /\ E. c E. o ((yReach (ir_machine word_V (fe_prog r34f_mod)) c0 c /\ yRun (ir_machine word_V (fe_prog r34f_mod)) c o /\ yExit word_V o bit) /\ (bit = u1 /\ fe_wTrap r34f_mod mz bytes_empty))))"
-			(fresh '(r34f_refinesIf r34f_layout hp hr hb)))))
+			'(r34f_refinesIf r34f_layout hp hr hb))))

@@ -16,10 +16,9 @@
 			(mm1-lazy
 				(let* ((n (xs-len specs)))
 					(tac-bind
-						(tac-bind
-							(tac-bind (mm1-call mk (lambda (i) (xsH (+ n 1) (+ i 1))))
-								(lambda (%v1) (tac-return (xs-uses specs %v1))))
-							(lambda (%v2) (tac-return (list 'ax_mp 'tru %v2)))) (lambda (%v3) (fresh %v3))))))
+						(tac-bind (mm1-call mk (lambda (i) (xsH (+ n 1) (+ i 1))))
+							(lambda (%v1) (tac-return (xs-uses specs %v1))))
+						(lambda (%v2) (tac-return (list 'ax_mp 'tru %v2)))))))
 		(define (r34f-node shape vs)
 			(mm1-lazy
 				(tac-bind (tac-bind (xic-c tmplLib:xic-tab shape vs) (lambda (%v6) (tac-return (list 'opsSym %v6))))
@@ -43,34 +42,36 @@
 			((L J M T X K class) (sX #"ir_isSet X") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fConst64 X) cz K"))
 			#"bk_size L J M T = u2"
-			(mm1-proof (r34f-szConst 'ir_fConst64 'ir_n1IsSet 'orr)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (r34f-szConst 'ir_fConst64 'ir_n1IsSet 'orr))))
 		(theorem F r34f_sz1
 			((L J M T X K class) (sX #"ir_isSet X") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fConst1 X) cz K"))
 			#"bk_size L J M T = u2"
-			(mm1-proof (r34f-szConst 'ir_fConst1 'ir_czIsSet 'orl)))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4) (r34f-szConst 'ir_fConst1 'ir_czIsSet 'orl))))
 		(theorem F r34f_szAd
 			((L J M T V S K class) (sV #"ir_isSet V") (sS #"ir_isSet S") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fAddr V S) cz K"))
 			#"bk_size L J M T = u2"
 			(mm1-proof
-				(r34f-sizepf
-					'((f (ir_pairIsSet ir_n8IsSet (ir_pairIsSet sV sS))) (a ir_czIsSet) (k sK) (v sV) (s sS))
-					(mm1-efn
-						(lambda (h)
-							(mm1-lazy
-								(tac-bind (r34f-opNode h) (lambda (%v63) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v51) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v45) (tac-return (list 'v %v45)))) (lambda (%v47) (tac-bind (tac-bind (mm1-call h 5) (lambda (%v46) (tac-return (list 's %v46)))) (lambda (%v48) (tac-return (list %v47 %v48)))))) (lambda (%v49) (xic-c tmplLib:xic-tab '(ir_fAddr (cv v) (cv s)) %v49))) (lambda (%v50) (tac-return (list 'opsSym %v50)))) (lambda (%v52) (tac-return (list 'mEqTrd %v51 %v52)))))) (lambda (%v57) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v53) (tac-return (list 'v %v53)))) (lambda (%v54) (tac-return (list %v54)))) (lambda (%v55) (xic-c tmplLib:xic-tab '(bk_cv L (cv v)) %v55))) (lambda (%v56) (tac-return (list 'opsSym %v56)))) (lambda (%v58) (tac-return (list 'iand %v57 %v58)))))) (lambda (%v59) (tac-return (list 'Lsyl '(!! iex s) %v59)))) (lambda (%v60) (tac-return (list 'Lsyl '(!! iex v) %v60)))) (lambda (%v61) (tac-return (list 'Lsyl 'orr %v61)))) (lambda (%v62) (tac-return (list 'Lsyl 'orl %v62)))) (lambda (%v64) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T (bk_cv L V) f a k) %v63 %v64))))))))))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(r34f-sizepf
+						'((f (ir_pairIsSet ir_n8IsSet (ir_pairIsSet sV sS))) (a ir_czIsSet) (k sK) (v sV) (s sS))
+						(mm1-efn
+							(lambda (h)
+								(mm1-lazy
+									(tac-bind (r34f-opNode h) (lambda (%v63) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v51) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v45) (tac-return (list 'v %v45)))) (lambda (%v47) (tac-bind (tac-bind (mm1-call h 5) (lambda (%v46) (tac-return (list 's %v46)))) (lambda (%v48) (tac-return (list %v47 %v48)))))) (lambda (%v49) (xic-c tmplLib:xic-tab '(ir_fAddr (cv v) (cv s)) %v49))) (lambda (%v50) (tac-return (list 'opsSym %v50)))) (lambda (%v52) (tac-return (list 'mEqTrd %v51 %v52)))))) (lambda (%v57) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v53) (tac-return (list 'v %v53)))) (lambda (%v54) (tac-return (list %v54)))) (lambda (%v55) (xic-c tmplLib:xic-tab '(bk_cv L (cv v)) %v55))) (lambda (%v56) (tac-return (list 'opsSym %v56)))) (lambda (%v58) (tac-return (list 'iand %v57 %v58)))))) (lambda (%v59) (tac-return (list 'Lsyl '(!! iex s) %v59)))) (lambda (%v60) (tac-return (list 'Lsyl '(!! iex v) %v60)))) (lambda (%v61) (tac-return (list 'Lsyl 'orr %v61)))) (lambda (%v62) (tac-return (list 'Lsyl 'orl %v62)))) (lambda (%v64) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T (bk_cv L V) f a k) %v63 %v64)))))))))))))
 		(theorem F r34f_szTb
 			((L J M T H E K class) (sH #"ir_isSet H") (sE #"ir_isSet E") (sK #"ir_isSet K")
 				(hn #"bk_node L J M T = ir_op (ir_fTable H E) cz K"))
 			#"bk_size L J M T = u2"
 			(mm1-proof
-				(r34f-sizepf
-					'((f (ir_pairIsSet ir_n10IsSet (ir_pairIsSet sH sE))) (a ir_czIsSet) (k sK) (h sH) (e sE))
-					(mm1-efn
-						(lambda (h)
-							(mm1-lazy
-								(tac-bind (r34f-opNode h) (lambda (%v82) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v71) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v65) (tac-return (list 'h %v65)))) (lambda (%v67) (tac-bind (tac-bind (mm1-call h 5) (lambda (%v66) (tac-return (list 'e %v66)))) (lambda (%v68) (tac-return (list %v67 %v68)))))) (lambda (%v69) (xic-c tmplLib:xic-tab '(ir_fTable (cv h) (cv e)) %v69))) (lambda (%v70) (tac-return (list 'opsSym %v70)))) (lambda (%v72) (tac-return (list 'mEqTrd %v71 %v72)))))) (lambda (%v77) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v73) (tac-return (list 'h %v73)))) (lambda (%v74) (tac-return (list %v74)))) (lambda (%v75) (xic-c tmplLib:xic-tab '(bk_ta L cz (bk_tix cz (cv h))) %v75))) (lambda (%v76) (tac-return (list 'opsSym %v76)))) (lambda (%v78) (tac-return (list 'iand %v77 %v78)))))) (lambda (%v79) (tac-return (list 'Lsyl '(!! iex e) %v79)))) (lambda (%v80) (tac-return (list 'Lsyl '(!! iex h) %v80)))) (lambda (%v81) (tac-return (list 'Lsyl 'orr %v81)))) (lambda (%v83) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T (bk_ta L cz (bk_tix cz H)) f a k) %v82 %v83))))))))))))
+				(mm1-with-dummies (aux1 aux2 aux3)
+					(r34f-sizepf
+						'((f (ir_pairIsSet ir_n10IsSet (ir_pairIsSet sH sE))) (a ir_czIsSet) (k sK) (h sH) (e sE))
+						(mm1-efn
+							(lambda (h)
+								(mm1-lazy
+									(tac-bind (r34f-opNode h) (lambda (%v82) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v71) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v65) (tac-return (list 'h %v65)))) (lambda (%v67) (tac-bind (tac-bind (mm1-call h 5) (lambda (%v66) (tac-return (list 'e %v66)))) (lambda (%v68) (tac-return (list %v67 %v68)))))) (lambda (%v69) (xic-c tmplLib:xic-tab '(ir_fTable (cv h) (cv e)) %v69))) (lambda (%v70) (tac-return (list 'opsSym %v70)))) (lambda (%v72) (tac-return (list 'mEqTrd %v71 %v72)))))) (lambda (%v77) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 4) (lambda (%v73) (tac-return (list 'h %v73)))) (lambda (%v74) (tac-return (list %v74)))) (lambda (%v75) (xic-c tmplLib:xic-tab '(bk_ta L cz (bk_tix cz (cv h))) %v75))) (lambda (%v76) (tac-return (list 'opsSym %v76)))) (lambda (%v78) (tac-return (list 'iand %v77 %v78)))))) (lambda (%v79) (tac-return (list 'Lsyl '(!! iex e) %v79)))) (lambda (%v80) (tac-return (list 'Lsyl '(!! iex h) %v80)))) (lambda (%v81) (tac-return (list 'Lsyl 'orr %v81)))) (lambda (%v83) (tac-return (list 'sylc '(! bk_sizeImm L cz J M T (bk_ta L cz (bk_tix cz H)) f a k) %v82 %v83)))))))))))))
 		(theorem F r34f_szAS
 			((L J M T F A K class) (sF #"ir_isSet F") (sA #"ir_isSet A") (sK #"ir_isSet K")
 				(hf #"F = ir_fAdd64 \/ F = ir_fSub64") (hn #"bk_node L J M T = ir_op F A K"))
@@ -132,8 +133,9 @@
 				(hn #"bk_node L J M T = ir_jmp X A"))
 			#"bk_size L J M T = pAdd (pMul u4 N) u2"
 			(mm1-proof
-				(r34f-sizepf '((x sX) (a sA))
-					(mm1-efn
-						(lambda (h)
-							(mm1-lazy
-								(tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v98) (tac-return (list 'x %v98)))) (lambda (%v100) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v99) (tac-return (list 'a %v99)))) (lambda (%v101) (tac-return (list %v100 %v101)))))) (lambda (%v102) (r34f-node '(ir_jmp (cv x) (cv a)) %v102))) (lambda (%v103) (tac-return (list 'Lsyl 'bk_sizeJmp %v103)))) (lambda (%v108) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 2) (lambda (%v104) (tac-return (list 'a %v104)))) (lambda (%v105) (tac-return (list %v105)))) (lambda (%v106) (xic-c tmplLib:xic-tab '(pAdd (pMul (u4) (bk_len (cv a))) (u2)) %v106))) (lambda (%v107) (tac-return (list 'mEqTrd %v107 '(La1i (Taddeq1 (Tmuleq2 hl))))))) (lambda (%v109) (tac-return (list 'mEqTrd %v108 %v109))))))))))))))
+				(mm1-with-dummies (aux1 aux2 aux3 aux4)
+					(r34f-sizepf '((x sX) (a sA))
+						(mm1-efn
+							(lambda (h)
+								(mm1-lazy
+									(tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 1) (lambda (%v98) (tac-return (list 'x %v98)))) (lambda (%v100) (tac-bind (tac-bind (mm1-call h 2) (lambda (%v99) (tac-return (list 'a %v99)))) (lambda (%v101) (tac-return (list %v100 %v101)))))) (lambda (%v102) (r34f-node '(ir_jmp (cv x) (cv a)) %v102))) (lambda (%v103) (tac-return (list 'Lsyl 'bk_sizeJmp %v103)))) (lambda (%v108) (tac-bind (tac-bind (tac-bind (tac-bind (tac-bind (mm1-call h 2) (lambda (%v104) (tac-return (list 'a %v104)))) (lambda (%v105) (tac-return (list %v105)))) (lambda (%v106) (xic-c tmplLib:xic-tab '(pAdd (pMul (u4) (bk_len (cv a))) (u2)) %v106))) (lambda (%v107) (tac-return (list 'mEqTrd %v107 '(La1i (Taddeq1 (Tmuleq2 hl))))))) (lambda (%v109) (tac-return (list 'mEqTrd %v108 %v109)))))))))))))))

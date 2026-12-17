@@ -32,7 +32,7 @@
 		# A nonmissing function lookup has word-sized template literals, for any index
 		(def F local r34i_call ((M I class)) wff #"~ fe_fn M I = mz -> tm_fnLit (fe_fn M I)")
 		(theorem F r34i_callSet ((M B H X class)) #"ws_valid M -> fg_room M B H -> r34i_call M (fe_set X)"
-			(fresh
+			(with-dummies (aux1 aux2 aux3)
 				'(exp @ !! opsUse i (La1i fev_setS) @ casesd
 					(!! opsElim f @ exp @ a1d @ Lsyl anl
 						(r34i_frame an3l anllr
@@ -45,7 +45,7 @@
 			#"(((((O = ws_tC32 -> ws_w32 V) /\ (O = ws_tC64 -> ws_w64 V)) /\ (O = ws_tGet -> ws_w64 V)) /\ (O = ws_tSet -> ws_w64 V)) /\ (O = ws_tBlock -> ws_sig (ws_fst V))) /\ (O = ws_tLoop -> ws_sig (ws_fst V))")
 		(theorem F r34i_argsCong ((O O2 V V2 class))
 			#"O = O2 -> V = V2 -> (r34i_args O V <-> r34i_args O2 V2)"
-			(mm1-proof (tac-bind (fgt-ccw '(r34i_args O V) '(O V) '(O2 V2) 2) (lambda (%v2) (fresh %v2)))))
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8) (fgt-ccw '(r34i_args O V) '(O V) '(O2 V2) 2))))
 		(theorem F r34i_codeCong ((C C2 class))
 			#"C = C2 -> (r34i_args (fe_op C) (fe_imm C) <-> r34i_args (fe_op C2) (fe_imm C2))"
 			'(sylc r34i_argsCong (Lsyl ws_fstEq ws_fstEq) (Lsyl ws_sndEq ws_fstEq)))
@@ -99,7 +99,7 @@
 			#"ws_valid M -> fg_room M B H -> r34_fam M J T -> word_below (ws_len (ws_funcs M)) i -> word_below (ws_len (ws_at T i)) r -> r34i_args (fe_op (r34c_code (r34c_row T i r))) (fe_imm (r34c_code (r34c_row T i r)))"
 			(mm1-proof
 				(let* ((good '(Lmpd anr (Lsyl eal (Lsyl eal (Lsyl an3lr Lid))))))
-					(fresh
+					(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13)
 						`(exp
 							(exp
 								(exp (exp (!! opsUse f (sylc seq_total (Lsyl fgt_isSeqLen (Lsyl anlr an4l)) anlr) (!! opsUse y (sylc seq_total (Lsyl fgt_isSeqLen (Lsyl anl (Lsyl anll ,good))) (Lsyl anr anl)) (mpbird (Lsyl r34i_codeCong (Lsyl r34c_codeCong (Lmpd (La1i mEqId) (sylc ws_atVal (Lsyl fgt_isSeqLen (Lsyl anl (Lsyl anll (Lsyl ,good anl)))) anr)))) (sylc r34i_rule (Lsyl anr (r34i_frame (Lsyl an4l anll) (Lsyl an3lr anll) (Lsyl fgs_fnOfI anlr))) (sylc r34c_certRow (Lsyl anll (Lsyl ,good anl)) anr)))))))))))))
@@ -110,7 +110,7 @@
 				(let*
 					((at (lambda (p) (list 'exp (list 'mpbird '(Lsyl r34i_codeCong anr) (list 'La1i p)))))
 						(row (irt-app 'r34i_row 'an3l 'anllr 'anlr '(Lsyl anll anr) '(Lsyl anlr anr))))
-					(fresh
+					(refine
 						`(exp
 							(exp
 								(eord (eord (eord (eord ,(at 'r34i_invoke) ,(at 'r34i_zero)) ,(at 'r34i_ret)) (!! opsElim k (exp (mpbird (Lsyl r34i_codeCong (Lsyl anr anr)) (La1i r34i_br))))) (!! opsElim i (!! opsElim r (exp (Lmpd (Lsyl anr anr) (eord (exp (mpbird (Lsyl r34i_codeCong anr) (anwl ,row))) ,(at 'r34i_br)))))))))))))
@@ -123,8 +123,7 @@
 						'(a1d (sylc r34i_callSet anll anlr)) '(a1d (Lsyl fgd_l32W (Lsyl fg_validPages anll)))))))
 		# Validation and per-function frame room bound every literal in the syntactic code closure
 		(theorem F pub r34_immsValid ((M B H class)) #"ws_valid M -> fg_room M B H -> r34_imms M"
-			(fresh
-				'(exp @ !! opsUse t (sylc r34_famEx anl (Lsyl anr (Lsyl r34_deep anl))) @ !! iald c @ exp @
-					a1d @ Lmpd
-					(Lmpd (Lsyl r34c_covPos (Lmpd anr @ sylc r34c_subCov an3l anlr)) @ Lmpd anlr @ sylc
-						r34i_pos an3l anllr) @ sylc r34i_finish an3l anllr)))))
+			'(exp @ !! opsUse t (sylc r34_famEx anl (Lsyl anr (Lsyl r34_deep anl))) @ !! iald c @ exp @
+				a1d @ Lmpd
+				(Lmpd (Lsyl r34c_covPos (Lmpd anr @ sylc r34c_subCov an3l anlr)) @ Lmpd anlr @ sylc
+					r34i_pos an3l anllr) @ sylc r34i_finish an3l anllr))))

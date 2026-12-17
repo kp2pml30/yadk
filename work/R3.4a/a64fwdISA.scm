@@ -36,50 +36,48 @@
 			#"a64_ins M P R (pAdd P bk_ten) (x_put R G V) M"
 			(mm1-proof
 				(let* ((hl '(bkMe_hiLo g l)))
-					(tac-bind
+					(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
 						(tac-bind
 							(a64f-ex xic-tab 'a64_movI '((bk_hi G) (bk_lo G))
 								'((xi_natSet bkMe_hiNat) (xi_natSet bkMe_loNat))
 								`(iani (ax_mp ,hl anl) (iani (iani ,(a64f-oct 0 '(bkMe_movIAt0 (bkMe_rexNat pZeroNat bkMe_hiNat))) ,(a64f-oct 1 `(bkMe_movIAt1 (pAddNat ,(bkM-nat 184) bkMe_loNat)))) (iani (a64f_immFetch slot) (iani mEqId (mpbir (ax_mp tru (bkM_effD sem_ceqidd sem_ceqidd (La1i (ax_mp ,hl anr)) (La1i (a64f_immValue slot nv)))) (x_putMove g nv)))))))
-							(lambda (%v3) (tac-return (list 'a64f_movI %v3)))) (lambda (%v4) (fresh %v4))))))
+							(lambda (%v3) (tac-return (list 'a64f_movI %v3))))))))
 		(theorem F pub a64f_disp
 			((M P O G A class) (slot #"bk_slot M P (bk_eAbs O G A)") (na #"pNat A") (la #"paLT A u80000000"))
 			#"a64_d32 M P = A"
-			(fresh
-				`(Teqtr
-					(ax_mp tru
-						(x_digitEq (La1i ,(a64f-code 4)) @ x_digitEq (La1i ,(a64f-code 5)) @ x_digitEq
-							(La1i ,(a64f-code 6)) (La1i ,(a64f-code 7))))
-					(bkMe_absD32 (iani na (ordTrans na la ,(bkM-lt 2147483648 4294967296)))))))
+			`(Teqtr
+				(ax_mp tru
+					(x_digitEq (La1i ,(a64f-code 4)) @ x_digitEq (La1i ,(a64f-code 5)) @ x_digitEq
+						(La1i ,(a64f-code 6)) (La1i ,(a64f-code 7))))
+				(bkMe_absD32 (iani na (ordTrans na la ,(bkM-lt 2147483648 4294967296))))))
 		(theorem F pub a64f_abs
 			((M P O G A class) (slot #"bk_slot M P (bk_eAbs O G A)") (op #"pNat O") (g #"a64_low G")
 				(na #"pNat A") (la #"paLT A u80000000"))
 			#"a64_absOp M P O G"
-			(fresh
-				`(iani
-					(iani (iani ,(a64f-oct 0 `(bkMe_absAt0 ,(bkM-nat 72))) ,(a64f-oct 1 '(bkMe_absAt1 op)))
-						(iani ,(a64f-oct 2 '(bkMe_absAt2 (pAddNat (pMulNat tu8 (ax_mp g anl)) tu4)))
-							,(a64f-oct 3 `(bkMe_absAt3 ,(bkM-nat 37)))))
-					(iani ,(a64f-four 4) (mpbir (word_ltCongL (a64f_disp slot na la)) la)))))
+			`(iani
+				(iani (iani ,(a64f-oct 0 `(bkMe_absAt0 ,(bkM-nat 72))) ,(a64f-oct 1 '(bkMe_absAt1 op)))
+					(iani ,(a64f-oct 2 '(bkMe_absAt2 (pAddNat (pMulNat tu8 (ax_mp g anl)) tu4)))
+						,(a64f-oct 3 `(bkMe_absAt3 ,(bkM-nat 37)))))
+				(iani ,(a64f-four 4) (mpbir (word_ltCongL (a64f_disp slot na la)) la))))
 		(theorem F pub a64f_load
 			((M P R G A V class) (slot #"bk_slot M P (bk_eLd G A)") (g #"a64_low G") (na #"pNat A")
 				(la #"paLT A u80000000") (v #"pNat V") (rd #"a64_rd M A V"))
 			#"a64_ins M P R (pAdd P u8) (x_put R G V) M"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
 					(tac-bind
 						(a64f-ex xic-tab 'a64_ld '(G V) '((xi_natSet (ax_mp g anl)) (xi_natSet v))
 							`(iani (iani g (a64f_abs slot ,(bkM-nat 139) g na la))
 								(iani (iani mEqId (mpbir (ax_mp tru (bkM_rdD sem_ceqidd (La1i (a64f_disp slot na la)) sem_ceqidd)) rd)) (x_putMove (ax_mp g anl) v))))
-						(lambda (%v5) (tac-return (list 'a64f_ld %v5)))) (lambda (%v6) (fresh %v6)))))
+						(lambda (%v5) (tac-return (list 'a64f_ld %v5)))))))
 		(theorem F pub a64f_store
 			((M P R G A W class) (slot #"bk_slot M P (bk_eSt G A)") (g #"a64_low G") (na #"pNat A")
 				(la #"paLT A u80000000") (wr #"a64_wr M A (x_reg R G) W"))
 			#"a64_ins M P R (pAdd P u8) R W"
 			(mm1-proof
-				(tac-bind
+				(mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
 					(tac-bind
 						(a64f-ex xic-tab 'a64_st '(G) '((xi_natSet (ax_mp g anl)))
 							`(iani (iani g (a64f_abs slot ,(bkM-nat 137) g na la))
 								(iani (iani mEqId mEqId) (mpbir (ax_mp tru (bkM_wrD sem_ceqidd (La1i (a64f_disp slot na la)) sem_ceqidd)) wr))))
-						(lambda (%v7) (tac-return (list 'a64f_st %v7)))) (lambda (%v8) (fresh %v8)))))))
+						(lambda (%v7) (tac-return (list 'a64f_st %v7)))))))))
