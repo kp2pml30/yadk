@@ -1,0 +1,31 @@
+import "step.mm0";
+--| The helper blocks emitted at the start
+def r34t_hz: class = $ ir_block fe_aZf fe_sZf fe_tZf $;
+def r34t_hc: class = $ ir_block fe_aCp fe_sCp fe_tCp $;
+def r34t_hr: class = $ ir_block fe_aRet fe_S0 fe_tHRet $;
+--| Code `D` has a block in `B` or waits in `W`
+def r34t_sw (B W D: class) (.j: set): wff = $ r34_seen B D \/ E. j bk_nth W j D $;
+--| A listed block: a helper, or the block of a reachable code
+def r34t_cls (M X: class) (.c: set): wff = $ ((X = r34t_hz \/ X = r34t_hc) \/ X = r34t_hr) \/
+  E. c (c ec. fe_sub M /\ X = r34_blk M c) $;
+def r34t_hasH (B: class) (.j: set): wff =
+  $ (E. j bk_nth B j r34t_hz /\ E. j bk_nth B j r34t_hc) /\ E. j bk_nth B j r34t_hr $;
+def r34t_clsAll (M B: class) (.j .x: set): wff = $ A. j A. x (bk_nth B j x -> r34t_cls M x) $;
+def r34t_dist (B: class) (.i .k .c .s .t .s2 .t2: set): wff =
+  $ A. i A. k A. c A. s A. t A. s2 A. t2 (bk_nth B i (ir_block c s t) -> bk_nth B k (ir_block c s2 t2) -> i = k) $;
+def r34t_roots (M B W I: class) (.i: set): wff =
+  $ ((r34t_sw B W fe_cInvoke /\ r34t_sw B W mz) /\ r34t_sw B W fe_cRet) /\
+    A. i (word_below I i -> r34t_sw B W (fe_set (ws_body (fe_fn M i)))) $;
+def r34t_succs (M B W: class) (.c .d .j: set): wff = $ A. c A. d (E. j bk_nth B j (r34_blk M c) ->
+  ~ c = fe_aZf -> ~ c = fe_aCp -> ~ c = fe_aRet -> fe_succ c d -> r34t_sw B W d) $;
+def r34t_J (M B W I: class): wff =
+  $ (r34t_hasH B /\ r34t_clsAll M B) /\ r34t_dist B /\ (r34t_roots M B W I /\ r34t_succs M B W) $;
+--| `r34_ok` without the state equation
+def r34t_okD (M B W I: class) (.j .x: set): wff = $ (ir_isSet B /\ ir_isSet W) /\
+  ((bk_list B (bk_len B) /\ bk_list W (bk_len W)) /\
+   ((pNat I /\ ~ paLT (ws_len (ws_funcs M)) I) /\ A. j A. x (bk_nth W j x -> x ec. fe_sub M))) $;
+--| Invariant of a reached state
+def r34t_inv (M U: class): wff = $ U = r34_st (r34_B U) (r34_W U) (r34_I U) /\
+  (r34t_okD M (r34_B U) (r34_W U) (r34_I U) /\ r34t_J M (r34_B U) (r34_W U) (r34_I U)) $;
+def r34t_inSub (M W: class) (.j .x: set): wff = $ A. j A. x (bk_nth W j x -> x ec. fe_sub M) $;
+theorem r34_runOk (M: class) (z n s: set): $ z = r34_z0 -> foldVal z (r34_R M) n s -> r34_ok M s $;

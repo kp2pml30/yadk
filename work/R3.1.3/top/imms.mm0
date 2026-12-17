@@ -1,0 +1,4 @@
+import "tmpl.mm0";
+import "deep.mm0";
+--| Validation and per-function frame room bound every literal in the syntactic code closure
+theorem r34_immsValid (M B H: class): $ ws_valid M -> fg_room M B H -> r34_imms M $;

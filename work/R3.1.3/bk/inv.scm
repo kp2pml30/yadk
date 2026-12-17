@@ -70,8 +70,9 @@
 		# Slot `K` with bank `r` and memory `m` is in a phase of its node
 		(def F local p4c_ph ((L D class) (c0 set) (K class) (r m set) (dummy M T j q set)) wff
 			#"E. j E. M E. T E. q ((K = p4c_idx L j M T q /\ ((word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) /\ (word_below (bk_gl L j M) T /\ word_below (p4c_size L j M T) q))) /\ (((p4c_phImm L D c0 j M T q r m \/ (p4c_phBin L D c0 j M T q r m \/ p4c_phLt L D c0 j M T q r m)) \/ (p4c_phMem L D c0 j M T q r m \/ (p4c_phExit L D c0 j M T q r m \/ (p4c_phJmp L D c0 j M T q r m \/ p4c_phBr L D c0 j M T q r m)))) \/ (p4c_phUn L D c0 j M T q r m \/ p4c_phByte L D c0 j M T q r m)))")
-		# The simulation invariant: at the entry, at address 0 (after an out-of-range table index; no instruction there), at a
-		# slot start in a phase, or in the NOP padding of slot `k` with the next slot's phase; the remaining trace is `tr`
+		# The simulation invariant: at the entry, at address 0 (after a table index or an octet address out of range; no
+		# instruction there), at a slot start in a phase, or in the NOP padding of slot `k` with the next slot's phase; the
+		# remaining trace is `tr`
 		(def F local p4c_inv ((L D class) (c0 tr t set) (dummy i j k m p r set)) wff
 			#"E. p E. r E. m (a64_cfg p r m tr t /\ ((x_state m p r /\ p4c_mem L D m) /\ ((p = x_entry /\ p4c_ph L D c0 mz r m) \/ p = mz \/ E. k (p = bk_addr k /\ p4c_ph L D c0 k r m) \/ E. k E. j ((word_below (p4c_total L) k /\ (pNat j /\ paLT j bk_ten)) /\ (p = pAdd (bk_addr k) j /\ (bytes_seq (x_at (p4c_E L D) k) bk_ten /\ (A. i (pNat i -> ~ paLT i j -> paLT i bk_ten -> x_at (x_at (p4c_E L D) k) i = bk_nopB) /\ p4c_ph L D c0 (ms k) r m)))))))")
 		# What every invariant configuration satisfies: successors keep the invariant, and an `exit` there is a source `exit`

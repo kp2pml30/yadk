@@ -1,0 +1,38 @@
+import "dataT.mm0";
+import "main.mm0";
+theorem r34_dk (M Args B K: class): $ pNat K -> pNat (ws_len Args) -> bk_dk (r34_tabs M Args B K) = K $;
+theorem r34_dp (M Args B K: class): $ pNat K -> pNat (ws_len Args) ->
+  bk_dp (r34_tabs M Args B K) = ir_pair (ws_len Args) (ir_pair mz (ir_pair mz (ir_pair mz cz))) $;
+theorem r34_nt (M Args B K: class): $ pNat K -> pNat (ws_len Args) ->
+  bk_nt (r34_tabs M Args B K) = ms (ms (ms (ms (ms (ms (ms (ms (ms mz)))))))) $;
+theorem r34_dtList (M Args B K: class): $ pNat K -> pNat (ws_len Args) ->
+  bk_list (bk_dt (r34_tabs M Args B K)) (bk_nt (r34_tabs M Args B K)) $;
+--| Case split over the 9 row indices
+theorem r34_rowsAll {r: set} (P: wff r)
+  (h0: $ r = mz -> P $) (h1: $ r = ms mz -> P $) (h2: $ r = ms (ms mz) -> P $) (h3: $ r = ms (ms (ms mz)) -> P $)
+  (h4: $ r = ms (ms (ms (ms mz))) -> P $) (h5: $ r = ms (ms (ms (ms (ms mz)))) -> P $)
+  (h6: $ r = ms (ms (ms (ms (ms (ms mz))))) -> P $) (h7: $ r = ms (ms (ms (ms (ms (ms (ms mz)))))) -> P $)
+  (h8: $ r = ms (ms (ms (ms (ms (ms (ms (ms mz))))))) -> P $):
+  $ word_below (ms (ms (ms (ms (ms (ms (ms (ms (ms mz))))))))) r -> P $;
+theorem r34_row0 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args) -> r = mz ->
+  r34_rowIs (r34_tabs M Args B K) r fe_hOS (ir_tWord ir_w64) (ws_len Args) (r34_arg M Args) mz K $;
+theorem r34_row1 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args) -> r = ms mz ->
+  r34_rowIs (r34_tabs M Args B K) r fe_hK (ir_tWord ir_w64) mz mz mz K $;
+theorem r34_row2 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args) -> r = ms (ms mz) ->
+  r34_rowIs (r34_tabs M Args B K) r fe_hN (ir_tWord ir_w64) mz mz mz K $;
+theorem r34_row3 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args) -> r = ms (ms (ms mz)) ->
+  r34_rowIs (r34_tabs M Args B K) r fe_hB (ir_tWord ir_w64) mz mz mz K $;
+theorem r34_row4 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args) -> r = ms (ms (ms (ms mz))) ->
+  r34_rowIs (r34_tabs M Args B K) r fe_hF (ir_tWord ir_w64) mz mz mz K $;
+theorem r34_row5 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args) -> r = ms (ms (ms (ms (ms mz)))) ->
+  r34_rowIs (r34_tabs M Args B K) r fe_hU (ir_tWord ir_w64) mz mz mz K $;
+theorem r34_row6 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args) -> r = ms (ms (ms (ms (ms (ms mz))))) ->
+  r34_rowIs (r34_tabs M Args B K) r fe_hC1 (ir_tCode fe_S0) mz mz mz K $;
+theorem r34_row7 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args) -> r = ms (ms (ms (ms (ms (ms (ms mz)))))) ->
+  r34_rowIs (r34_tabs M Args B K) r fe_hC2 (ir_tCode fe_S0) mz mz mz K $;
+theorem r34_row8 (M Args B K: class) (r: set): $ pNat K -> pNat (ws_len Args) -> r = ms (ms (ms (ms (ms (ms (ms (ms mz))))))) ->
+  r34_rowIs (r34_tabs M Args B K) r fe_hBT (ir_tWord ir_w64) (ms mz) (fe_set B) mz K $;
+--| Block 0 of the list: code value, signature `fe_S0` of 4 cells
+theorem r34_bv0 (M: class): $ bk_bv (r34_blocks M) mz = fe_aEntry $;
+theorem r34_sig0 (M: class): $ bk_sig (r34_blocks M) mz = fe_S0 $;
+theorem r34_k0 (M: class): $ bk_k (r34_blocks M) mz = ms (ms (ms (ms mz))) $;

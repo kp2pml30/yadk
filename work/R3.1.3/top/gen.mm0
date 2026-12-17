@@ -1,0 +1,5 @@
+import "tmplLib.mm0";
+--| The data `D` declare the heap `H`
+def tm_heap (D H: class) (.r: set): wff = $ E. r (word_below (p4_nh D) r /\ p4_handle D r = H) $;
+--| The data `D` declare the 9 tables and the heap of the frontend instance
+def tm_declared (D: class): wff = $ r34_decls (p4_old D) /\ tm_heap D fe_hM $;

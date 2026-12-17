@@ -67,8 +67,8 @@
 			'(mpbird (aneqd (Lsyl bkM_elf p4cM_eq) (Lsyl bkM_start p4cM_eq))
 				(iand (Lsyl p4c_imageElf p4cM_ok) (Lsyl (iand Lid (La1i mEqId)) @ Lsyl p4c_imageElf p4cM_ok))))
 		# Refinement: every run of the output from a loaded start (any registers) that ends in the Linux `exit` emits no event
-		# and has a source run from block 0, at the configuration `c0` of a world `w` holding the declared table cells, that
-		# exits with the same status
+		# and has a source run from block 0, at the configuration `c0` of a world `w` holding the declared table cells and heap
+		# octets, that exits with the same status
 		(theorem F pub p4c_refines ((L D Y class) (c0 w p r tr bit set) (bound c o set))
 			#"p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p -> x_state Y p r -> p4c_run Y p r tr bit -> zEmpty tr /\ E. c E. o ((yReach (ir_machine word_V (bk_prog L)) c0 c /\ yRun (ir_machine word_V (bk_prog L)) c o) /\ yExit word_V o bit)"
 			'(mpbird

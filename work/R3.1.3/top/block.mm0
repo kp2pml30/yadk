@@ -1,0 +1,3 @@
+import "rules.mm0";
+--| Block `J` of `L` has less than 64 groups, each of less than 64 nodes
+def tm_small (L J: class) (.m: set): wff = $ paLT (bk_n L J) bk_fs /\ A. m (word_below (ms (bk_n L J)) m -> paLT (bk_gl L J m) bk_fs) $;
