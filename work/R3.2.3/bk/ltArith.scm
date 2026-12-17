@@ -11,8 +11,7 @@
 		# Common addends, half-open ranges, and the quotient of a word by its half modulus.
 		(theorem F bkU_leNot ((G wff) (A B class) (nb #"G -> pNat B") (le #"G -> word_le A B"))
 			#"G -> ~ paLT B A"
-			(fresh
-				'(inotda @ !! opsUse k (anwl le) @ word_noUp (anwll nb) (Lsyl indNatCv anrl) (anwl anr) anrr)))
+			'(inotda @ !! opsUse k (anwl le) @ word_noUp (anwll nb) (Lsyl indNatCv anrl) (anwl anr) anrr))
 		(theorem F bkU_ltOf
 			((G wff) (A B class) (na #"G -> pNat A") (nb #"G -> pNat B") (no #"G -> ~ word_le B A"))
 			#"G -> paLT A B"
@@ -27,21 +26,19 @@
 		(theorem F bkU_addLE
 			((G wff) (X A B class) (nx #"G -> pNat X") (na #"G -> pNat A") (le #"G -> word_le A B"))
 			#"G -> word_le (pAdd X A) (pAdd X B)"
-			(fresh
-				'(!! opsUse k le @ word_leI (Lsyl indNatCv anrl) @ mEqTrd
-					(Daddass (anwl nx) (anwl na) (Lsyl indNatCv anrl)) (Lsyl Taddeq2 anrr))))
+			'(!! opsUse k le @ word_leI (Lsyl indNatCv anrl) @ mEqTrd
+				(Daddass (anwl nx) (anwl na) (Lsyl indNatCv anrl)) (Lsyl Taddeq2 anrr)))
 		(theorem F bkU_leLT
 			((G wff) (A B C class) (na #"G -> pNat A") (le #"G -> word_le A B") (lt #"G -> paLT B C"))
 			#"G -> paLT A C"
-			(fresh
-				'(!! opsUse k le @ !! opsUse j (anwl lt) @ word_ltI
-					(sylc pAddNat (Lsyl indNatCv (anwl anrl)) (Lsyl indNatCv anrl)) @ mEqTrd
-					(opsSym
-						(Daddass (Lsyl pSuccNat (anwll na)) (Lsyl indNatCv (anwl anrl)) (Lsyl indNatCv anrl)))
-					@ mEqTrd
-					(Lsyl Taddeq1
-						(mEqTrd (DaddS1 (anwll na) (Lsyl indNatCv (anwl anrl))) (Lsyl Tsuceq (anwl anrr))))
-					anrr)))
+			'(!! opsUse k le @ !! opsUse j (anwl lt) @ word_ltI
+				(sylc pAddNat (Lsyl indNatCv (anwl anrl)) (Lsyl indNatCv anrl)) @ mEqTrd
+				(opsSym
+					(Daddass (Lsyl pSuccNat (anwll na)) (Lsyl indNatCv (anwl anrl)) (Lsyl indNatCv anrl)))
+				@ mEqTrd
+				(Lsyl Taddeq1
+					(mEqTrd (DaddS1 (anwll na) (Lsyl indNatCv (anwl anrl))) (Lsyl Tsuceq (anwl anrr))))
+				anrr))
 		(theorem F bkU_noUp
 			((G wff) (A B C class) (na #"G -> pNat A") (le #"G -> word_le B A") (lt #"G -> paLT A C"))
 			#"G -> ~ C = B"
@@ -82,7 +79,7 @@
 			#"G -> bk_topBit H X Q"
 			(mm1-proof
 				(let* ((nk '(Lsyl indNatCv anrl)) (e 'anrr))
-					(fresh
+					(refine
 						`(Lmpd (sylc word_compare nx nh)
 							(eord
 								(exp (!! opsUse k anr (orrd (iand (bkU_quot (anwll nh) (anwll nq) (anwll nt) (La1i tu1) ,nk (anwll pos) (anwll lt) (bkU_cancelL (anwll nh) ,nk (anwll nh) (mpbird (Lsyl word_ltCongL ,e) (anwll wx))) (anwll eq) (mEqTrd (opsSym ,e) (Lsyl Taddeq1 (opsSym (mEqTrd (Lsyl Tmuleq1 (La1i Tb10)) (Dmul11 (anwll nh))))))) (anwl (bkU_leNot (anwl nx) anr))))))

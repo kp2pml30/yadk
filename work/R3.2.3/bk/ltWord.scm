@@ -24,10 +24,9 @@
 				(Lsyl anr (Lsyl anlr div)) (Lsyl anr div)))
 		(theorem F bkU_wrapRem ((G wff) (T R class) (nt #"G -> pNat T") (eq #"G -> a64_wrap T = R"))
 			#"G -> paRem T word_mod64 R"
-			(fresh
-				'(!! opsUse r (Lsyl (word_remTotal word_mod64Nat word_m64Positive) nt) @ mpbid
-					(Lsyl word_remCongR
-						(mEqTrd (opsSym (Lsyl bkM_wrapEq (iand (Lsyl indNatCv anrl) anrr))) (anwl eq))) anrr)))
+			'(!! opsUse r (Lsyl (word_remTotal word_mod64Nat word_m64Positive) nt) @ mpbid
+				(Lsyl word_remCongR
+					(mEqTrd (opsSym (Lsyl bkM_wrapEq (iand (Lsyl indNatCv anrl) anrr))) (anwl eq))) anrr))
 		(theorem F bkU_subC
 			((G wff) (X Y D class) (wx #"G -> x_word X") (wy #"G -> x_word Y") (wd #"G -> x_word D")
 				(sub #"G -> a64_wrap (pAdd Y D) = a64_wrap X"))
