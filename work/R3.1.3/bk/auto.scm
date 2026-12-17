@@ -4,7 +4,7 @@
 		(core file)
 		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet ir_numNe)
 		(prefix (only (R3.1.3 bk inv) F) R3.1.3/bk/inv:))
-	(export F pick-term tags-ne apart)
+	(export F form? facts fact pick-term tags-ne apart)
 	(begin
 		(define F (unit "R3.1.3/bk/auto"))
 		(import-unit F R3.1.3/bk/inv:F)
