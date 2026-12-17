@@ -1,0 +1,113 @@
+tests/fix/source.scm:18: statements at h4: would write #"b"
+tests/fix/source.scm:19: statements at h5: would write #"c"
+tests/fix/source.scm:19: statements at h6: would write #"c /\ b"
+tests/fix/source.scm:23: statements at h8: would write #"a /\ a"
+tests/fix/source.scm:28: scope at h3: would write #"al x p"
+tests/fix/source.scm:29: scope at h4: would write #"al z ([] z -> al x p)"
+tests/fix/source.scm:30: scope at h5: would write #"((p -> p) -> p) -> ([] n -> p) -> (p -> p) -> p"
+tests/fix/source.scm:31: scope at h6: would write #"((p -> p) -> p & p -> (p -> p) /\ p) -> ((p -> p) -> p & p) -> (p -> p) -> (p -> p) /\ p"
+tests/fix/source.scm:37: certificates at h4: would write :cert (h3 h1 h2 h1)
+tests/fix/source.scm:38: certificates at h5.1: would write :cert (h3 h1 h2 h1)
+tests/fix/source.scm:38: certificates at h5.2: would write :cert (h2 h1)
+tests/fix/source.scm:39: certificates at h6.1: would write :cert (h3 h1 h2 h1)
+tests/fix/source.scm:40: certificates at h6.2: would write :cert (h2 h1)
+tests/fix/source.scm:41: certificates at h7.2: would write :cert (h2 h1)
+tests/fix/source.scm:42: certificates at h8: would write :cert (h2 h1)
+tests/fix/source.scm:43: certificates at h9: would write :cert (h2 h1)
+tests/fix/source.scm:46: certificates at h10: would remove a certificate that the tactic does not take
+tests/fix/source.scm:47: certificates at h11: would remove a certificate that the tactic does not take
+tests/fix/source.scm:49: certificates at h12: would write #"(a -> b -> a) /\ b"
+tests/fix/source.scm:55: holes at h3.1: would write the step (h2 #"a" ?) for a hole
+tests/fix/source.scm:57: holes at h4.4: would write the step (h8 #"[] y -> a" ?) for a hole
+tests/fix/source.scm:60: holes at h7.1: would write the step (h9 #"a -> b" ?) for a hole
+tests/fix/source.scm:70: stays at h5.1: would write :cert (h2)
+tests/fix/source.scm:80: later at h3: would write #"a /\ a"
+tests/fix/source.scm:85: taken at k1.1: would write the step (h4 #"a" ?) for a hole
+tests/fix/source.scm:94: kept at h5.1: would remove a certificate that the tactic does not take
+tests/fix/source.scm:94: kept at h5.2: would write the step (h7 #"a" ?) for a hole
+tests/fix/source.scm:97: kept at root: would remove a certificate that the tactic does not take
+tests/fix/source.scm:110: last at root: would write :cert (h1)
+tests/fix/source.scm:22: error[unsolved] in statements at h7: a metavariable has no value: ?10 -> c /\ b (?10: argument b of ax_1)
+tests/fix/source.scm:55: error[goals] in holes at h2: 1 goal left
+	? at h2: a
+	vars: (a: wff) (b: wff)
+	hyp h1: a
+tests/fix/source.scm:57: error[goals] in holes at h8: 1 goal left
+	? at h8: [] y -> a
+	vars: (a: wff) (b: wff) .y: nat
+	hyp h1: a
+	hyp h2: a
+	hyp h3: a /\ a
+tests/fix/source.scm:58: error[goals] in holes at h5.2: 1 goal left (?_1: argument b of ax_an)
+	? at h5.2: ?_1
+	vars: (a: wff) (b: wff) .y: nat
+	hyp h1: a
+	hyp h2: a
+	hyp h3: a /\ a
+	hyp h8: [] y -> a
+	hyp h4: al y ([] y -> a)
+tests/fix/source.scm:59: error[goals] in holes at h6: 1 goal left
+	? at h6: b
+	vars: (a: wff) (b: wff) .y: nat
+	hyp h1: a
+	hyp h2: a
+	hyp h3: a /\ a
+	hyp h8: [] y -> a
+	hyp h4: al y ([] y -> a)
+tests/fix/source.scm:60: error[goals] in holes at h9: 1 goal left
+	? at h9: a -> b
+	vars: (a: wff) (b: wff) .y: nat
+	hyp h1: a
+	hyp h2: a
+	hyp h3: a /\ a
+	hyp h8: [] y -> a
+	hyp h4: al y ([] y -> a)
+	hyp h6: b
+tests/fix/source.scm:61: error[goals] in holes at 1: 1 goal left
+	?x at 1: b
+	vars: (a: wff) (b: wff) .y: nat
+	hyp h1: a
+	hyp h2: a
+	hyp h3: a /\ a
+	hyp h8: [] y -> a
+	hyp h4: al y ([] y -> a)
+	hyp h6: b
+	hyp h9: a -> b
+	hyp h7: b
+tests/fix/source.scm:67: error[stale] in stays at h2: tactic search refuses its certificate, which in the source is stale: the path does not lead to the goal; not written: without it, tactic search gave up: no path of depth 5
+tests/fix/source.scm:68: error[uncertified] in stays at h3: tactic restless found a certificate the source does not have; not written: with it, h3 fails: tactic restless found another certificate: the one in the source is stale; the one found is :cert one
+tests/fix/source.scm:69: error[syntax] in stays at h4: by proves a stated goal: give the step its statement, (NAME #"T" TERM)
+tests/fix/source.scm:71: error[syntax] in stays at h6: the step has a hole for its statement, which is not known
+tests/fix/source.scm:72: error[syntax] in stays at h7: the step has a hole for its statement, which is not known
+tests/fix/source.scm:72: error[goals] in stays at h7: 1 goal left (?_1: argument b of ax_an)
+	goal at h7: ?_1
+	vars: (a: wff) (b: wff)
+	hyp h1: a
+	hyp h2: b
+	hyp h3: a
+	hyp h5: b /\ a
+tests/fix/source.scm:79: error[goals] in later at h2.1: 1 goal left; not written: with it, h4 fails: tactic early gave up: too late
+	_ at h2.1: a
+	vars: (a: wff)
+	hyp h1: a
+tests/fix/source.scm:85: error[goals] in taken at h4: 1 goal left
+	? at h4: a
+	vars: (a: wff)
+	hyp h1: a
+tests/fix/source.scm:90: error[stale] in kept at h2: tactic search refuses its certificate, which in the source is stale: the path does not lead to the goal; not written: the one there has a comment in it
+tests/fix/source.scm:92: error[stale] in kept at h3: tactic assumption takes no certificate: the one in the source is stale; not written: it is in no (by ...), a list without a dot, of a step that has its name alone
+tests/fix/source.scm:93: error[unknown] in kept at h4.2: unknown theorem or hypothesis nope
+tests/fix/source.scm:93: error[stale] in kept at h4.1: tactic assumption takes no certificate: the one in the source is stale; not written: its item has another error
+tests/fix/source.scm:94: error[goals] in kept at h7: 1 goal left
+	? at h7: a
+	vars: (a: wff) (b: wff)
+	hyp h1: a
+	hyp h2: a
+	hyp h3: a
+	hyp h4: a /\ b
+tests/fix/source.scm:95: error[uncertified] in kept at h6: tactic search found a certificate the source does not have; not written: it is in no (by ...), a list without a dot, of a step that has its name alone; the one found is :cert (h1)
+tests/fix/source.scm:96: error[syntax] in kept at h6: h6 is a step already
+tests/fix/source.scm:100: error[unknown] in quoted at 0: unknown theorem or hypothesis proof
+tests/fix/source.scm:104: error[uncertified] in by_macro at root: tactic search found a certificate the source does not have; not written: the theorem is not written out in the file as (theorem F NAME ... (proof ...)); the one found is :cert (h1)
+tests/fix/source.scm:107: error[uncertified] in generated at root: tactic search found a certificate the source does not have; not written: the theorem is not written out in the file as (theorem F NAME ... (proof ...)); the one found is :cert (h1)
+tests/fix/source.scm: 29 edits to write, 25 problems left

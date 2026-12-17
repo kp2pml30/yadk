@@ -54,11 +54,40 @@ A theorem's proof is a quoted refine term, or a flat list of steps and the term 
 		(ax_an h6 h4)))
 ```
 
-`(NAME #"T" TERM)` checks `TERM` against `T`, and `(NAME TERM)` takes the statement the term proves; `NAME` is then a hypothesis of the items after it, and may not be the name of anything else. Every step that fails is reported by its name, and those after it are still checked. An error has the step's line when the theorem is in the proof program itself; for one in a unit it has the unit's name and line 0
+`(NAME #"T" TERM)` checks `TERM` against `T`, and `(NAME TERM)` takes the statement the term proves; `NAME` is then a hypothesis of the items after it, and may not be the name of anything else. Every step that fails is reported by its name, and those after it are still checked. An error has the file and the line of the step, in a unit too
 
 - No goal is left to a later step. `_` for a term argument is found by unification within its step; `_` or `?` for a proof fails the build and prints the goal. `(by TACTIC ARG ...)` closes a goal that is stated in full, and never turns it into another one
-- A tactic that searches finds a certificate, which the source has after `:cert`, so that a build checks and does not search. A certificate that is missing or stale fails the build with a message to run `ya-elab fix`, which is not there yet. Until then: when it is missing, the error ends with `:cert C`, to be copied to the end of the `(by ...)`; one longer than 400 characters is printed only with `ya-prove ... --errors sexp`, as the error's `cert`. When it is stale, take `:cert C` out and build again for the new one
+- A tactic that searches finds a certificate, which the source has after `:cert`, so that a build checks and does not search. A certificate that is missing or stale fails the build, which names the command that [writes it](#letting-fix-write); the build itself never changes a source
 - `(tactic F NAME PROCEDURE)` names a tactic for its unit and the units importing it. `ya-elab/core/steps.scm` says what a procedure takes and returns, `ya-elab/tests/steps/logic.scm` has 3. An error in the procedure itself ends the build without the theorem's name
+
+#### Letting `fix` write
+
+`ya-prove fix PROOF.scm...` writes into programs and units what it can compute for their `(proof ...)` forms. It needs no model
+
+```scheme
+(proof
+	(h4 _ (ax_mp h2 h1))
+	(h5 #"b /\ a" (ax_an h4 _))
+	(by search))
+```
+
+becomes
+
+```scheme
+(proof
+	(h4 #"b" (ax_mp h2 h1))
+	(h3 #"a" ?)
+	(h5 #"b /\ a" (ax_an h4 h3))
+	(by search :cert (h1)))
+```
+
+- The statement of `(NAME TERM)`, or of `(NAME _ TERM)` and `(NAME ? TERM)`, which a build refuses
+- `:cert C` for a tactic that has none or a stale one; one that the tactic does not need is removed
+- A step `(hN #"T" ?)` for a hole `_` or `?` inside a step's term, when the hole's goal is known. The build still fails until it is proved
+
+Nothing else in the file changes, and no errors are written into it. Each edit is elaborated before the file is replaced, and is dropped when its text is not read back as the same statement or certificate, or when another step of the proof then fails. What is left is printed as a build prints errors. A statement or certificate of more than 400 characters, or than `--limit N`, is not written: state a smaller step. Only a theorem written out as `(theorem F NAME ... (proof ...))` at the top of the program or library is edited, not one that a macro, a quasiquote or `generate` makes. A tactic procedure that ends the build with an error ends `fix` too, with nothing written
+
+`--check` writes nothing and prints what it would write. The exit status is 0 when nothing is left, or with `--check` nothing to write either, 1 when something is, 2 for a wrong command line. Give a file after those it imports
 
 #### Simplifying both sides of a relation
 
@@ -91,7 +120,7 @@ The rule list is ordinary Scheme data: export it and use `append` to extend it i
 
 Tactic arguments can name global theorems, local hypotheses or earlier proof steps. A name uses its stated direction; `(rev NAME)` reverses it, in both the configuration and the tactic arguments. Local facts match literally, while global theorems match as patterns. Argument rules follow the configured rules in argument order. A local fact cannot shadow any configured proof name or `ax_mp`, which the logic library's `refine-extra-args` hook uses to apply curried proofs.
 
-To discover a certificate, omit `:cert`. Search normalizes the left side, then the right, bottom-up and left-to-right, descending only through registered congruences. At each node it takes the first rule that changes the term and normalizes the replacement again. The two sides share a limit on the number of rewrites (`32` here), not on term or proof size. Avoid rules that expand terms. If successful search rewrites anything, `error[uncertified]` suggests the certificate to put in the proof; no certificate is needed when there are no rewrites.
+To discover a certificate, omit `:cert`. Search normalizes the left side, then the right, bottom-up and left-to-right, descending only through registered congruences. At each node it takes the first rule that changes the term and normalizes the replacement again. The two sides share a limit on the number of rewrites (`32` here), not on term or proof size. Avoid rules that expand terms. If successful search rewrites anything, `error[uncertified]` has the certificate, which `ya-prove fix` writes into the proof; no certificate is needed when there are no rewrites.
 
 Each certificate entry names the side, the one-based argument path (`()` is the root), and the exact oriented rule name. In the example both rewrites are at the first argument of `~`. Replay applies just those steps and checks that the resulting sides are equal, without searching or requiring the current rule priorities. A failed replay reports a stale certificate. The tactic builds an ordinary proof; `mm0-c` is unchanged. See [the simplify tests](ya-elab/tests/simplify/) for more examples.
 

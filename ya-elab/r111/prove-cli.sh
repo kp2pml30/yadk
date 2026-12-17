@@ -47,3 +47,18 @@ status=0
 sed "s/(by named)/(by named $cert)/" "$d/steps.scm" >"$d/certified.scm"
 "$prove" "$d/certified.scm" "$d/out/model.mm0"
 echo 'ya-prove: a missing certificate is printed, and accepted once in the source'
+# The command an error names works as it is
+"$prove" "$d/steps.scm" "$d/out/model.mm0" >"$d/steps.log" 2>&1 && exit 1
+command=$(sed -n 's/^fix: .*, run `\(.*\)`$/\1/p' "$d/steps.log")
+cp "$d/steps.scm" "$d/it's here.scm"
+bash -c "$command" >"$d/fix.log" 2>&1 && cmp "$d/steps.scm" "$d/certified.scm" || { cat "$d/steps.log" "$d/fix.log" >&2; exit 1; }
+"$prove" "$d/it's here.scm" "$d/out/model.mm0" >"$d/steps.log" 2>&1 && exit 1
+command=$(sed -n 's/^fix: .*, run `\(.*\)`$/\1/p' "$d/steps.log")
+bash -c "$command" >"$d/fix.log" 2>&1 && cmp "$d/it's here.scm" "$d/certified.scm" || { cat "$d/steps.log" "$d/fix.log" >&2; exit 1; }
+echo 'ya-prove: the fix command that an error names writes the certificate'
+# A source that cannot be read is an error with its place, also in a library
+sed 's/^(theorem P pub twice/(define (open)\n&/' "$d/certified.scm" >"$d/open.scm"
+status=0
+"$prove" "$d/open.scm" "$d/out/model.mm0" >"$d/open.log" 2>&1 || status=$?
+[[ $status == 1 ]] && grep -q "^$d/open.scm:[0-9]*:1: error\[read\]: an unexpected )\|^$d/open.scm:[0-9]*:1: error\[read\]: an unclosed (: (define" "$d/open.log" || { cat "$d/open.log" >&2; exit 1; }
+echo 'ya-prove: a source that cannot be read is an error with its place'
