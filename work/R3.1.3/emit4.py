@@ -19,6 +19,7 @@ NOP = 0x90
 RAX, RCX, RDX, RDI = 0, 1, 2, 7
 FS = 64
 KB = 4
+NT = 9
 
 
 def ld(g, a):
@@ -131,7 +132,7 @@ def heap_end(base, lengths):
     return end
 
 
-def compile_blocks(blocks, tables, heaps=()):
+def compile_blocks(blocks, tables, heaps=(), kb=KB, alias=None):
     nodes = nodes_of(blocks)
     idx, at = {}, 0
     for j, m, t, node, _ in nodes:
@@ -145,13 +146,13 @@ def compile_blocks(blocks, tables, heaps=()):
         return db + 8 * s
 
     def ta(r):
-        return db + 8 * (FS + r * 2 ** KB)
+        return db + 8 * (FS + r * 2 ** kb)
 
     def addr(k):
         return CODE + 10 * k
 
     heap = {}
-    end = ta(9)
+    end = ta(NT)
     for h, length, data in heaps:
         if h in heap or type(data) is not bytes or len(data) != length:
             raise ValueError('duplicate handle or invalid packed bytes')
@@ -160,7 +161,7 @@ def compile_blocks(blocks, tables, heaps=()):
     heap_end(end, [])
 
     codes = {v: j for j, (v, _, _) in enumerate(blocks)}
-    codes['fe_cRet'] = codes['ws_xRet']
+    codes.update({a: codes[b] for a, b in (alias or {}).items()})
     slots, mem_result = [], {}
     for j, m, t, node, n in nodes:
         def x(i):
@@ -211,14 +212,14 @@ def compile_blocks(blocks, tables, heaps=()):
                 out = [ld(RAX, x(a[0])), ld(RCX, x(a[1])), sub(RAX, RCX), movI(RAX, 1), jrcxz(18), movI(RAX, 0),
                        st(RAX, fa(n))]
             else:
-                out = [ld(RCX, x(a[1])), shr(KB), jrcxz(28), movI(RCX, 0), JMP, ld(RCX, x(a[1])), ld(RDX, x(a[0])),
+                out = [ld(RCX, x(a[1])), shr(kb), jrcxz(28), movI(RCX, 0), JMP, ld(RCX, x(a[1])), ld(RDX, x(a[0])),
                        LDX, st(RAX, fa(n))]
         elif k == 'eff' and node[1][0] == 'store8':
             a = node[2]
             out = guarded(a) + [ld(RAX, x(a[2])), b'\x88\x04\x0a']
         elif k == 'eff':
             a = node[2]
-            out = [ld(RCX, x(a[1])), shr(KB), jrcxz(28), movI(RCX, 0), JMP, ld(RCX, x(a[1])), ld(RDX, x(a[0])),
+            out = [ld(RCX, x(a[1])), shr(kb), jrcxz(28), movI(RCX, 0), JMP, ld(RCX, x(a[1])), ld(RDX, x(a[0])),
                    ld(RAX, x(a[2])), STX]
         elif k == 'exit':
             out = [ld(RDI, x(node[1])), movI(RAX, 60), SYS]
@@ -239,25 +240,25 @@ def compile_blocks(blocks, tables, heaps=()):
     return slots, db, codes, idx
 
 
-def image(blocks, tables, budget, heaps=()):
+def legacy_rows(budget):
+    """Tables of the legacy fixture as rows (T, X, Y): cell i is X below T, else Y; a str is a block's code value"""
+    return [(1, 2 ** 32, 0)] + [(0, 0, 0)] * 5 + [(0, 'mz', 'mz')] * 2 + [(budget, 1, 0)]
+
+
+def image(blocks, tables, budget, heaps=(), kb=KB, rows=None, entry=(1, 0, 0, 0), alias=None):
     heaps = tuple(heaps)
-    slots, db, codes, idx = compile_blocks(blocks, tables, heaps)
+    rows = legacy_rows(budget) if rows is None else rows
+    k0 = len(blocks[0][1])
+    assert len(rows) == NT and len(entry) >= k0
+    slots, db, codes, idx = compile_blocks(blocks, tables, heaps, kb, alias)
     code = b''.join(pad(s) for s in slots)
-    end_block = CODE + 10 * idx[codes['mz'], 0, 0]
-    frame = [1, 0, 0, 0] + [0] * (FS - 4)
-    # entry index i is frame cell K0 - 1 - i: sp fp cp u = 1 0 0 0
-    frame[:4] = [0, 0, 0, 1]
-    cells = []
-    for r in range(9):
-        if r == 0:
-            vals = [2 ** 32] + [0] * 15
-        elif r in (6, 7):
-            vals = [end_block] * 16
-        elif r == 8:
-            vals = [1 if i < budget else 0 for i in range(16)]
-        else:
-            vals = [0] * 16
-        cells += vals
+
+    def enc(v):
+        return CODE + 10 * idx[codes[v], 0, 0] if type(v) is str else v
+
+    # entry index i < K0 is frame cell K0 - 1 - i, the other frame cells 0
+    frame = list(reversed(entry[:k0])) + [0] * (FS - k0)
+    cells = [enc(x if i < t else y) for t, x, y in rows for i in range(2 ** kb)]
     data = b''.join(struct.pack('<Q', v) for v in frame + cells)
     data += b''.join(payload for _, _, payload in heaps)
     size = 0x78 + 10 + len(code) + len(data)
@@ -273,6 +274,6 @@ if __name__ == '__main__':
     bl = xprog.blocks()
     tabs = {h: h for h in range(9)}
     for path, b in zip(sys.argv[1:3], (8, 7)):
-        data, n = image(bl, tabs, b)
+        data, n = image(bl, tabs, b, alias={'fe_cRet': 'ws_xRet'})
         Path(path).write_bytes(data)
         print(f'{path}: {len(data)} octets, {n} slots')
