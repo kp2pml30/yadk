@@ -383,4 +383,119 @@
 			'(exp @ exp @ Lmpd (Lmpd (Lmpd anlr @ Lsyl (!! rec_VCl x y z w i p r w0 s u u2 p2 q2) anll)
 					(Lsyl (bi2d @ !! aleqd x @ !! aleqd y @ imeqd seq_edgeCong @ !! aleqd z @ imeq2d @ !! exeqd w seq_edgeCong) anr))
 				@ Lmpd (Lmpd (Lsyl (!! rec_VSub i p r w) anlr) (Lsyl (!! alimd p @ bi2d @ imeq1d tagElt) anr))
-				@ Lsyl (!! rec_okSub v x y z w r p c r1 s1) anll))))
+				@ Lsyl (!! rec_okSub v x y z w r p c r1 s1) anll))
+
+		# --One more pair: `v` with `(x, y)` added
+		(theorem F rec_insE ((a b x y k v v2 set) (bound p set))
+			#"zInsert v k v2 -> zOp x y k -> iterEdge a b v2 -> iterEdge a b v \/ (a =s x /\ b =s y)"
+			'(exp @ !! opsElim p @ exp @ Lmpd (mpbid (Lsyl insertAt anll) (Lsyl (bi1i mMember) anrr)) @ eord
+				(exp @ orld @ Lsyl (!! iex p) @ iand (Lsyl anrl anl) (Lsyl (bi2i mMember) anr))
+				(exp @ orrd @ sylc opInject (Lsyl anrl anl) (mpbid (Lsyl word_opIs (Lsyl anlr anl)) anr))))
+		(theorem F rec_insL ((a b k v v2 set) (bound p set)) #"zInsert v k v2 -> iterEdge a b v -> iterEdge a b v2"
+			'(!! eximd p @ anim2d @ exp @ Lsyl (bi2i mMember) @ mpbird (Lsyl insertAt anl) @ orld @ Lsyl (bi1i mMember) anr))
+		(theorem F rec_insN ((x y k v v2 set) (bound p set)) #"zInsert v k v2 -> zOp x y k -> iterEdge x y v2"
+			'(exp @ Lsyl (! put p k _ _ @ exp @ iand (mpbid (Lsyl word_opIs anrl) anl) (mpbird (Lsyl rec_ecEq anl) anrr))
+				(iand anr @ Lsyl (bi2i mMember) @ mpbird (Lsyl insertAt anl) @ orrd @ La1i eqid)))
+		(theorem F rec_insAt ((c x y k v v2 set) (bound u w set))
+			#"zInsert v k v2 -> zOp x y k -> ~ E. w iterEdge x w v -> E. w iterEdge c w v -> rec_app v2 c = rec_app v c"
+			'(exp @ exp @ exp @ Lsyl (!! rec_appCong u) @ !! iald u @ ibid
+				(exp @ Lmpd (Lmpd anr @ Lmpd an3lr @ Lsyl (!! rec_insE p) an4l) @ eord (exp anr)
+					(exp @ sylc absurd (Lsyl (Lsyl anr anll) anl) @ mpbid (Lsyl (!! exeqd w edgeL) anrl) (Lsyl anlr anl)))
+				(Lsyl (!! rec_insL p) an3l)))
+		(theorem F rec_insAll ((a k v v2 set) (L class) (bound c w set))
+			#"zInsert v k v2 -> A. c (iterEdge c a L -> E. w iterEdge c w v) -> A. c (iterEdge c a L -> E. w iterEdge c w v2)"
+			'(!! alimd c @ exp @ exp @ Lmpd (Lmpd anr anlr) @ Lsyl (!! eximd w @ !! rec_insL p) anll))
+		(theorem F rec_insT ((T L class) (x y k set) (bound a v v2 c w set))
+			#"rec_loc T L -> zInsert v k v2 -> zOp x y k -> ~ E. w iterEdge x w v -> A. c (iterEdge c a L -> E. w iterEdge c w v) -> rec_app T (ws_pr v2 a) = rec_app T (ws_pr v a)"
+			(proof
+				(h #"(((rec_loc T L /\ zInsert v k v2) /\ zOp x y k) /\ ~ E. w iterEdge x w v) -> A. c (iterEdge c a L -> E. w iterEdge c w v) -> iterEdge c a L -> rec_app v2 c = rec_app v c"
+					(exp (exp (Lmpd (Lmpd anr (Lsyl (!! eal c) anlr)) (Lmpd (Lsyl anr anll) (Lmpd (Lsyl anlr anll)
+						(Lsyl (!! rec_insAt u w) (Lsyl (Lsyl anr anll) anll))))))))
+				(exp (exp (exp (exp (Lmpd (Lmpd anr (Lsyl (!! rec_alimd c h) anl))
+					(Lsyl (!! eal a) (Lsyl (!! eal v) (Lsyl (!! eal v2) an4l))))))))))
+		(theorem F rec_insPt ((T L class) (x y k set) (bound v v2 a b c w set))
+			#"rec_ok T L v -> zInsert v k v2 -> zOp x y k -> y = rec_app T (ws_pr v x) -> A. c (iterEdge c x L -> E. w iterEdge c w v) -> iterEdge a b v2 -> b = rec_app T (ws_pr v a) /\ A. c (iterEdge c a L -> E. w iterEdge c w v)"
+			'(exp @ exp @ exp @ exp @ exp @ Lmpd (Lmpd anr @ Lmpd (Lsyl (Lsyl anr anll) anl) @ Lsyl (!! rec_insE p) (Lsyl an3lr anl)) @ eord
+				(exp @ Lmpd anr @ Lsyl (!! rec_okE v a b c w) (Lsyl (Lsyl an4l anl) anl))
+				(exp @ iand
+					(mEqTrd (Lsyl (bi2i mSetEq) anrr) @ mEqTrd (Lsyl (Lsyl anlr anl) anl) @
+						Lsyl rec_appEqA @ sylc ws_prEq (La1i mEqId) @ Lsyl (bi2i mSetEq) @ Lsyl eqcom anrl)
+					(mpbird (Lsyl (!! aleqd c @ imeq1d edgeR) anrl) (Lsyl (Lsyl anr anl) anl)))))
+		(theorem F rec_okIns ((T L class) (x y k set) (bound v v2 c w set))
+			#"rec_un T L -> rec_ok T L v -> zInsert v k v2 -> zOp x y k -> ~ E. w iterEdge x w v -> y = rec_app T (ws_pr v x) -> A. c (iterEdge c x L -> E. w iterEdge c w v) -> rec_ok T L v2"
+			(proof
+				(pt #"((((((rec_un T L /\ rec_ok T L v) /\ zInsert v k v2) /\ zOp x y k) /\ ~ E. w iterEdge x w v) /\ y = rec_app T (ws_pr v x)) /\ A. c (iterEdge c x L -> E. w iterEdge c w v)) /\ iterEdge a b v2 -> b = rec_app T (ws_pr v a) /\ A. c (iterEdge c a L -> E. w iterEdge c w v)"
+					(Lmpd anr (Lmpd anlr (Lmpd (Lsyl anr anll) (Lmpd (Lsyl anr an4l) (Lmpd (Lsyl anr (Lsyl anl an4l))
+						(Lsyl (!! rec_insPt v v2 a b c w) (Lsyl anr (Lsyl anll an4l)))))))))
+				(fin #"((((((rec_un T L /\ rec_ok T L v) /\ zInsert v k v2) /\ zOp x y k) /\ ~ E. w iterEdge x w v) /\ y = rec_app T (ws_pr v x)) /\ A. c (iterEdge c x L -> E. w iterEdge c w v)) /\ iterEdge a b v2 -> b = rec_app T (ws_pr v2 a) /\ A. c (iterEdge c a L -> E. w iterEdge c w v2)"
+					(iand (mEqTrd (Lsyl anl pt) (opsSym (Lmpd (Lsyl anr pt) (Lmpd an3lr (Lmpd (Lsyl anr an4l) (Lmpd (Lsyl anr (Lsyl anl an4l))
+							(Lsyl (!! rec_insT a v v2 c w) (Lsyl anll (Lsyl anr (Lsyl an3l an4l))))))))))
+						(Lmpd (Lsyl anr pt) (Lsyl (!! rec_insAll c w) (Lsyl anr (Lsyl anl an4l))))))
+				(exp (exp (exp (exp (exp (exp (!! iald a (!! iald b (exp fin)))))))))))
+
+		# --Every point has an attempt, by induction along the calls
+		(def F rec_PE ((T L class) (dummy a set)) class #"{a | rec_un T L -> rec_has T L a}")
+		(theorem F rec_PEAt ((T L class) (b set)) #"b ec. rec_PE T L <-> (rec_un T L -> rec_has T L b)"
+			'(!! mBeta a @ imeq2d @ ! rec_hasCong _ _ _ _ r w))
+		(theorem F rec_VHas ((T L class) (S set) (bound z w set))
+			#"rec_un T L -> z es. S -> rec_has T L z -> E. w iterEdge z w (rec_V T L S)"
+			'(exp @ !! opsElim r @ !! eximd w @ exp @ Lmpd (Lmpd anrr @ Lmpd anrl @ Lsyl (!! rec_KHas r w s v u2 p q) anll)
+				(Lsyl (!! rec_edgeSub p) (Lsyl (!! rec_VK z p) anlr))))
+		(theorem F rec_exStep ((T L class) (bound x z set))
+			#"A. z (iterEdge z x L -> z ec. rec_PE T L) -> x ec. rec_PE T L"
+			(proof
+				(hs #"((A. z (iterEdge z x L -> z ec. rec_PE T L) /\ rec_un T L) /\ A. z (z es. S <-> iterEdge z x L)) -> A. z (z es. S -> rec_has T L z)"
+					(Lmpd (Lmpd anll (Lsyl (!! al2imi z (Lsyl imim1 bi1)) anr))
+						(Lsyl (!! alimd z (exp (exp (Lmpd (Lsyl anl anl) (Lsyl (bi1i rec_PEAt) (Lmpd anr anlr)))))) anlr)))
+				(cl #"(((A. z (iterEdge z x L -> z ec. rec_PE T L) /\ rec_un T L) /\ A. z (z es. S <-> iterEdge z x L)) /\ v = rec_V T L S) -> A. z (iterEdge z x L -> E. w iterEdge z w v)"
+					(Lmpd (Lmpd (Lsyl hs anl) (Lsyl (!! al2imi z (exp (exp (iand (Lmpd anr (Lsyl bi2 anll)) (Lmpd (Lmpd anr (Lsyl bi2 anll)) anlr))))) anlr))
+						(Lsyl (!! alimd z (exp (exp (mpbird (Lsyl (!! exeqd w seq_edgeCong) (Lsyl anr anll))
+							(Lmpd (Lsyl anr (Lmpd anr anlr)) (Lmpd (Lsyl anl (Lmpd anr anlr)) (Lsyl (!! rec_VHas z w) (Lsyl anl anll))))))))
+							(iand (Lsyl anr anll) anr))))
+				(okv #"(((A. z (iterEdge z x L -> z ec. rec_PE T L) /\ rec_un T L) /\ A. z (z es. S <-> iterEdge z x L)) /\ v = rec_V T L S) -> rec_ok T L v"
+					(Lmpd anr (Lmpd (Lsyl hs anl) (Lsyl (!! rec_okV v a b c w z p r ww B u u2 p2 q2 kk r2 s2) (Lsyl anr anll)))))
+				(yes #"(((A. z (iterEdge z x L -> z ec. rec_PE T L) /\ rec_un T L) /\ A. z (z es. S <-> iterEdge z x L)) /\ v = rec_V T L S) /\ E. w iterEdge x w v -> rec_has T L x"
+					(Lsyl (!! iex v) (Lmpd anr (Lsyl (!! eximd w (exp Lid)) (Lsyl okv anl)))))
+				(fin #"((((((A. z (iterEdge z x L -> z ec. rec_PE T L) /\ rec_un T L) /\ A. z (z es. S <-> iterEdge z x L)) /\ v = rec_V T L S) /\ ~ E. w iterEdge x w v) /\ y0 = rec_app T (ws_pr v x)) /\ zOp x y0 k) /\ zInsert v k v2 -> rec_has T L x"
+					(Lsyl (!! iex v2) (Lsyl (!! iex y0) (iand
+						(Lmpd (Lsyl cl an4l) (Lmpd (Lsyl anr anll) (Lmpd an3lr (Lmpd anlr (Lmpd anr (Lmpd (Lsyl okv an4l)
+							(Lsyl (!! rec_okIns v v2 z w) (Lsyl (Lsyl anr anll) an4l))))))))
+						(Lmpd anlr (Lsyl (!! rec_insN p) anr))))))
+				(no #"(((A. z (iterEdge z x L -> z ec. rec_PE T L) /\ rec_un T L) /\ A. z (z es. S <-> iterEdge z x L)) /\ v = rec_V T L S) /\ ~ E. w iterEdge x w v -> rec_has T L x"
+					(Lmpd (Lsyl (!! eal x) (Lsyl (!! eal v) (Lsyl anlr (Lsyl anr (Lsyl (Lsyl anr anll) anl)))))
+						(!! opsElim y0 (exp (Lmpd (La1i (! orderedPairExists x y0 k)) (!! opsElim k (exp (Lmpd (La1i (! insertExists v k v2))
+							(!! opsElim v2 (exp fin))))))))))
+				(c2 #"(A. z (iterEdge z x L -> z ec. rec_PE T L) /\ rec_un T L) /\ A. z (z es. S <-> iterEdge z x L) -> A. p (p es. v <-> p ec. rec_V T L S) -> rec_has T L x"
+					(exp (Lsyl (cases (Lcom12 (exp yes)) (Lcom12 (exp no))) (iand anl (Lsyl rec_setEq anr)))))
+				(Lsyl (bi2i rec_PEAt) (exp (Lmpd (Lsyl (!! eal x) (Lsyl anr (Lsyl anr anr)))
+					(!! opsElim S (exp (Lmpd (Lsyl (!! rec_VSet v z j kk p q r ww B U) hs) (!! opsElim v c2)))))))))
+
+		# --The recursion theorem
+		# The hypotheses: the step is local, gives sets and has a set of calls, and induction along the calls holds
+		(def F rec_hyp ((T L class)) wff #"rec_un T L /\ rec_wf L (rec_PE T L)")
+		(theorem F rec_hasAll ((T L class) (a set)) #"rec_hyp T L -> rec_has T L a"
+			'(Lmpd anl @ Lsyl (bi1i rec_PEAt) @ Lsyl (! get x a _ _ (bi1d rec_ecEq)) @ Lsyl (mpi (!! ax_gen x (!! rec_exStep x z)) Lid) anr))
+		(theorem F pub rec_hypNat ((T L N class)) #"rec_core T L -> rec_dec L N -> rec_hyp T L"
+			'(exp @ iand (iand (Lsyl (!! rec_wfNat x z) anr) anl) (Lsyl (!! rec_wfNat x z) anr)))
+		(theorem F rec_okEr ((T L class) (a y set) (bound r x1 y1 z w set))
+			#"rec_ok T L r -> iterEdge a y r -> y = rec_app T (ws_pr r a) /\ A. z (iterEdge z a L -> E. w iterEdge z w r)"
+			'(Lsyl (! get y1 y _ _ @ bi1d @ imeqd edgeR @ aneq1d bEqSet1)
+				(! get x1 a _ _ @ bi1d @ !! aleqd y1 @ imeqd edgeL @ aneqd
+					(Lsyl Teqeq2 @ Lsyl rec_appEqA @ sylc ws_prEq (La1i mEqId) (bi2i mSetEq))
+					(!! aleqd z @ imeq1d edgeR))))
+		(theorem F pub rec_total ((T L class) (x set) (bound w set)) #"rec_hyp T L -> E. w iterEdge x w (rec_G T L)"
+			'(Lsyl (!! eex r @ !! eximi w @ imp @ !! rec_GI r p) rec_hasAll))
+		(theorem F pub rec_fun ((T L class) (x y v set)) #"rec_hyp T L -> iterEdge x y (rec_G T L) -> iterEdge x v (rec_G T L) -> y =s v"
+			'(Lsyl (!! rec_GFun r s p) anl))
+		(theorem F pub rec_eq ((T L F class) (x set) (bound r z set) (hH #"rec_hyp T L")
+				(hF #"A. r (A. z (iterEdge z x L -> rec_app r z = rec_app (rec_G T L) z) -> rec_app T (ws_pr r x) = F)"))
+			#"rec_app (rec_G T L) x = F"
+			(proof
+				(un #"rec_un T L" (anl hH))
+				(ag #"rec_ok T L r /\ iterEdge x w r -> A. z (iterEdge z x L -> rec_app r z = rec_app (rec_G T L) z)"
+					(!! iald z (exp (Lmpd (Lmpd anr (Lsyl (!! eal z) (Lsyl anr (Lmpd anlr (Lsyl (!! rec_okEr r x1 y1 z w1) anll)))))
+						(Lmpd anll (La1i (!! rec_okAppG r w1 c p r1 s1 un)))))))
+				(val #"rec_ok T L r /\ iterEdge x w r -> rec_app (rec_G T L) x = F"
+					(mEqTrd (Lmpd (Lmpd anr (Lsyl (!! rec_GI r p) anl)) (La1i (!! rec_GApp c r1 s1 p un)))
+						(mEqTrd (Lsyl anl (Lmpd anr (Lsyl (!! rec_okEr r x1 y1 z w1) anl))) (Lmpd ag (La1i (!! eal r hF))))))
+				(!! eex r (!! eex w val) (rec_hasAll hH))))))

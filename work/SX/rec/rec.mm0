@@ -28,3 +28,12 @@ def rec_uq (T L: class) (a: set) (.r .s .y .v: set): wff =
 def rec_PU (T L: class) (.a: set): class = $ {a | rec_core T L -> rec_uq T L a} $;
 def rec_un (T L: class): wff = $ rec_wf L (rec_PU T L) /\ rec_core T L $;
 def rec_has (T L: class) (a: set) (.r .w: set): wff = $ E. r E. w (rec_ok T L r /\ iterEdge a w r) $;
+def rec_PE (T L: class) (.a: set): class = $ {a | rec_un T L -> rec_has T L a} $;
+--| The hypotheses: the step is local, gives sets and has a set of calls, and induction along the calls holds
+def rec_hyp (T L: class): wff = $ rec_un T L /\ rec_wf L (rec_PE T L) $;
+theorem rec_hypNat (T L N: class): $ rec_core T L -> rec_dec L N -> rec_hyp T L $;
+theorem rec_total (T L: class) (x: set) {w: set}: $ rec_hyp T L -> E. w iterEdge x w (rec_G T L) $;
+theorem rec_fun (T L: class) (x y v: set): $ rec_hyp T L -> iterEdge x y (rec_G T L) -> iterEdge x v (rec_G T L) -> y =s v $;
+theorem rec_eq (T L F: class) (x: set) {r z: set} (hH: $ rec_hyp T L $)
+  (hF: $ A. r (A. z (iterEdge z x L -> rec_app r z = rec_app (rec_G T L) z) -> rec_app T (ws_pr r x) = F) $):
+  $ rec_app (rec_G T L) x = F $;
