@@ -8,7 +8,7 @@
 			(define-type Bool (or 'True 'False))
 			(define-type Nat (or 'Z ('B0 Nat) ('B1 Nat)))
 			(define-type Ordering (or 'Lt 'Eq 'Gt))
-			(define-fn (nat-inc (x Nat)) Nat
+			(define-fn (nat-inc (x Nat)) Nat+
 				(match x
 					('Z 1)
 					(('B0 n) `(B1 ,n))
@@ -23,7 +23,8 @@
 					(('B0 a)
 						(match y
 							('Z x)
-							(('B0 b) `(B0 ,(nat-add a b)))
+							# a + b is not Z, but not known to be
+							(('B0 b) (nat-dbl (nat-add a b)))
 							(('B1 b) `(B1 ,(nat-add a b)))))
 					(('B1 a)
 						(match y
