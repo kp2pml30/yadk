@@ -20,7 +20,10 @@ def ex_c2: class = $ ws_cons (ws_inst ws_tC32 ex_v) ex_c3 $;
 def ex_c1: class = $ ws_cons (ws_inst ws_tC32 mz) ex_c2 $;
 def ex_main: class = $ ws_func ws_xI32 ws_xI32 bytes_empty ex_c1 fgxm_two $;
 def ex_fs: class = $ seq_cons ex_main bytes_empty $;
---| The module: function `ex_main`, 1 page, the data segment `0, 1`
-def ex_mod: class = $ ws_module ex_fs fgxm_one ws_dtBytes $;
---| The memory after the store
-def ex_mem: class = $ ws_store1 ws_dtMem mz ex_v $;
+--| The data segment `0, 1`
+def ex_seg: class = $ seq_cons mz (seq_cons u1 bytes_empty) $;
+--| The module: function `ex_main`, 1 page, the data segment at 0
+def ex_mod: class = $ ws_module ex_fs fgxm_one ex_seg $;
+--| The memory at boot, and after the store
+def ex_mem0: class = $ ws_image ex_seg u10000 $;
+def ex_mem: class = $ ws_store1 ex_mem0 mz ex_v $;

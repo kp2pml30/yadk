@@ -80,8 +80,9 @@
 			'(ws_typedI ws_xSig1 ws_xSig1 ws_xTys0 ex_seqD ex_cert ex_n12 ws_fstPr))
 		(theorem F ex_octet ((X class)) #"pNat X -> paLT X word_mod8 -> X e. seq_octets"
 			'(exp @ !! opsUseNat x anl @ Lsyl (!! iex x) @ iand (Lsyl anr anr) @ Lsyl (bi2i seq_octetsAt) @ sylc fga_below anr (Lsyl anr anl)))
-		(theorem F ex_bytes () #"bytes_seq ws_dtBytes (ms (ms mz))"
-			'(mpbir seq_bytes (ws_consSeq (ex_octet pZeroNat wasm_zeroLt8) (ws_consSeq (ex_octet tu1 ws_u1Lt8) (! seq_emptySeq seq_octets)))))
+		(define (octet v) `(ex_octet ,(bkM-nat v) ,(bkM-lt v 256)))
+		(theorem F ex_bytes () #"bytes_seq ex_seg (ms (ms mz))"
+			`(mpbir seq_bytes (ws_consSeq ,(octet 0) (ws_consSeq ,(octet 1) (! seq_emptySeq seq_octets)))))
 		(theorem F pub ex_valid () #"ws_valid ex_mod"
 			'(ws_validOne ex_mainS ws_xLe ex_bytes (ws_funcOkI ex_typed)))
 		(theorem F ex_fsSeqM () #"seq_of (ws_funcs ex_mod) (ms mz) seq_univ" '(mpbir (seq_ofCong ws_getFuncs) ex_fsSeq))

@@ -28,8 +28,10 @@
 		(def F ex_c1 () class #"ws_cons (ws_inst ws_tC32 mz) ex_c2")
 		(def F ex_main () class #"ws_func ws_xI32 ws_xI32 bytes_empty ex_c1 fgxm_two")
 		(def F ex_fs () class #"seq_cons ex_main bytes_empty")
-		(def F ex_mod () class #"ws_module ex_fs fgxm_one ws_dtBytes")
-		(def F ex_mem () class #"ws_store1 ws_dtMem mz ex_v")
+		(def F ex_seg () class #"seq_cons mz (seq_cons u1 bytes_empty)")
+		(def F ex_mod () class #"ws_module ex_fs fgxm_one ex_seg")
+		(def F ex_mem0 () class #"ws_image ex_seg u10000")
+		(def F ex_mem () class #"ws_store1 ex_mem0 mz ex_v")
 		# `wset`, `wseq`, `wnth`: a term is a set, a sequence, the entry at a numeral, by its structure; `known` pairs
 		# terms with proofs that they are sets, as do the hypotheses
 		(define (nat env e)
@@ -83,11 +85,12 @@
 		(theorem F ex_cost () #"ws_cost ex_main = fgxm_five" (fgxm-cost 2))
 		(theorem F ex_size () #"ws_memSize ex_mod = u10000"
 			'(mEqTr (pMulEq ws_getPages mEqId) (Dmul11 (La1i tu10000) tru)))
+		(theorem F ex_segSeq () #"seq_of ex_seg (ms (ms mz)) seq_univ" (proof (by wseq)))
 		(theorem F ex_fit () #"ws_fits ex_mod"
-			'(mpbir (ws_leCong (mEqTr (ws_lenEq ws_getData) (ws_lenOf ws_dtSeq)) ex_size)
+			'(mpbir (ws_leCong (mEqTr (ws_lenEq ws_getData) (ws_lenOf ex_segSeq)) ex_size)
 				(ordTrans (pSuccNat (pSuccNat pZeroNat)) (mpbir (word_ltCongL ws_two) ws_twoLtPage) (ordLtSuccSelf tu10000))))
 		(theorem F ex_imageCong ((D Z Y class)) #"Z = Y -> ws_image D Z = ws_image D Y" (proof (by cong)))
-		(theorem F ex_memImage () #"ws_image (ws_data ex_mod) (ws_memSize ex_mod) = ws_dtMem"
-			'(mEqTr (ws_imageEqD ws_getData) (ex_imageCong (mEqTr ex_size (Teqcom ws_dtSize)))))
-		(theorem F ex_boot () #"ws_boot ex_mod ws_xArgs = ws_run fe_cInvoke ws_xArgs bytes_empty mz mz mz ws_dtMem"
+		(theorem F ex_memImage () #"ws_image (ws_data ex_mod) (ws_memSize ex_mod) = ex_mem0"
+			'(mEqTr (ws_imageEqD ws_getData) (ex_imageCong ex_size)))
+		(theorem F ex_boot () #"ws_boot ex_mod ws_xArgs = ws_run fe_cInvoke ws_xArgs bytes_empty mz mz mz ex_mem0"
 			'(mEqTr (ws_bootAccept ex_fit) (ws_runEq mEqId mEqId mEqId mEqId mEqId mEqId ex_memImage)))))
