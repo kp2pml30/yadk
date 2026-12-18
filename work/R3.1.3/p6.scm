@@ -1,8 +1,8 @@
 (define-library (R3.1.3 p6)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R3.1.3 fwd byte) F) R3.1.3/fwd/byte:))
+		(prefix (only (R3.1.3 fwd un) F) R3.1.3/fwd/un:))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/p6"))
-		(import-unit F R3.1.3/fwd/byte:F)))
+		(import-unit F R3.1.3/fwd/un:F)))

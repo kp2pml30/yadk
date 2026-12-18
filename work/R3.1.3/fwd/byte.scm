@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (R3.1.3 fwd jmp) F) jmp:)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sUp)
-		(only (R3.1.3 fwd src) p4t-p p4t-ls p4t-lv))
+		(only (R3.1.3 fwd src) p4t-p p4t-ls p4t-lv p4t-elx))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fwd/byte"))
@@ -114,4 +114,38 @@
 			((L D class) (c0 set) (Y class) (p r set) (bound tr set) (j M T set)
 				(bound g w s b m f a k h c o set))
 			#"p4c_ok L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> p4f_seen Y p r tr (bk_addr (p4c_idx L j M T mz)) b m -> p4c_mem L D m -> p4c_here L D c0 j M T g w s m -> bk_node L j M T = ir_op f a k -> f = ir_fMem h -> a = cz -> ir_out word_V (bk_prog L) s o -> p4t_ready (bk_prog L) c s -> yReach (bk_mach L) c0 c -> p4t_q L D c0 Y p r tr (p4c_idx L j M T u2) -> p4t_goal L D c0 Y p r tr o"
-			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (p4t-stepM)))))
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9) (p4t-stepM)))
+		(theorem F p4t_l2 ((w a m0 m1 set)) #"m0 = ir_l1 w -> zOp a m0 m1 -> m1 = ir_l2 a w"
+			'(exp @ sylc ir_eqtr (Lsyl (bi1i ir_pairOp) anr) @ sylc ir_pairEq (La1i mEqId) anl))
+		# A unary operation node: the source successor, with its outcomes and its walk
+		(theorem F p4t_rOp1 ((bound g2 s2 o set) (V P F class) (xi a c k t g w s z n set) (hF #"ir_isSet F"))
+			#"fer_op V P F (ir_l2 a w) c -> zEmpty z -> zEmpty n -> ir_look g xi a -> t = ir_op F (ir_l1 xi) k -> ir_state z t g w n s -> E. g2 E. s2 (((zOp c g g2 /\ ir_state z k g2 w n s2) /\ A. o (ir_out V P s o <-> ir_out V P s2 o)) /\ yReach (ir_int V P) s s2)"
+			(let*
+				((h (lambda (D i) (if (= D 0) (sH 6 i) `(Lsyl ,(sH 6 i) ,(mm1-apply-variadic p4t-p (p4t-ls D))))))
+					(lv (lambda (D j . xs) (mm1-apply-variadic p4t-lv D j xs)))
+					(tf `(sylc bkS_deqR ,(h 1 5) (sylc ir_pairEq (La1i mEqId) (sylc ir_pairEq ,(lv 1 1) (La1i mEqId)))))
+					(ENTER (sApp '(p4t_sEnter (ir_pairIsSet ir_setIsSet ir_czIsSet)) (h 1 6) (h 1 2) tf))
+					(ARG (sApp '(p4t_sArg ir_czIsSet (ir_pairIsSet ir_czIsSet (ir_pairIsSet ir_setIsSet ir_setIsSet)))
+						(lv 2 2 'anl 'anr 'anr) (lv 2 2 'anl 'anl 'anl) (lv 2 2 'anl 'anl 'anr) (h 2 4)))
+					(HS (lambda (D) (sApp 'p4cB_use (h D 1) (lv D 1) (sApp 'p4t_l2 (lv D 2 'anl 'anr 'anl) (lv D 3 'anl 'anl 'anr)))))
+					(EX `(Lmpd (La1i ax_6) (!! eximd x (exp (mpbird (Lsyl anr (Lsyl ,(HS 3) anl)) anr)))))
+					(KOP (sApp 'p4t_sKOp (lv 3 3 'anl 'anr) (lv 3 2 'anl 'anl 'anl) (lv 3 3 'anl 'anl 'anl) `(Lsyl anl ,(HS 3)) EX))
+					(xc `(mpbid (Lsyl anr ,(HS 4)) ,(lv 4 4 'anl 'anl)))
+					(opc `(mpbid (Lsyl opCongA ,xc) ,(lv 4 4 'anl 'anr 'anl 'anl 'anr)))
+					(zeq `(sylc bkS_demptyEq ,(lv 4 4 'anl 'anr 'anl 'anl 'anl) ,(h 4 2)))
+					(neq `(sylc bkS_demptyEq ,(lv 4 4 'anl 'anr 'anl 'anr) ,(h 4 3)))
+					(stZ `(mpbid (Lsyl sem_stCq ,neq) (mpbid (Lsyl sem_stCp ,zeq) ,(lv 4 4 'anl 'anr 'anr))))
+					(OUT `(!! iald o ,(sApp '(p4cB_core1 hF)
+						`(iand ,(h 4 1) (iand ,(h 4 4) (iand (iand ,(h 4 2) ,(h 4 3)) (iand ,opc ,stZ)))) (h 4 2) (h 4 5) (h 4 6))))
+					(R (lambda (p) `(Lsyl p4t_rStep ,p)))
+					(reach `(sylc ir_reachTrans (sylc ir_reachTrans ,(R (lv 4 2 'anr)) ,(R (lv 4 3 'anr))) ,(R (lv 4 4 'anr)))))
+				(with-dummies (aux1)
+					(sExps 6
+						`(!! bkS_duse f hF
+							(exp
+								(Lmpd ,ENTER
+									,(sElim '(y0 ce me de)
+										`(Lmpd ,ARG
+											,(sElim '(ca ma da)
+												`(Lmpd ,KOP
+													,(p4t-elx '(x z1 n1) `(!! eximd g2 (!! eximd s2 (exp (iand (iand (iand ,opc ,stZ) ,OUT) ,reach))))))))))))))))))
