@@ -1,7 +1,7 @@
 # Programs the export is tested on: every kind of shape and of body, without recursion
 (define-library (SX export test prog)
 	(import (owl toplevel) (SX lisp sx))
-	(export sx-export-test half bool-not twice quarter or-else pick swap-pt from-left head-or opt-half)
+	(export sx-export-test ins-len half bool-not twice quarter or-else pick swap-pt from-left head-or opt-half)
 	(begin
 		(define-sx sx-export-test ()
 			(define-type Bool (or 'True 'False))
@@ -11,6 +11,10 @@
 			(define-type (Tree t) (or 'Leaf ('Node (Tree t) t (Tree t))))
 			(define-type Pt (or ('pt Nat Bool)))
 			(define-type (Either a b) (or ('Left a) ('Right b)))
+			(define-type Ins (or ('iC Nat) ('iBlk (List Bool) Cod) 'iRet))
+			(define-type Cod (or ('cc Ins Cod) 'cn))
+			(define-type Ty (or ('tW Nat) ('tF (List Ty) Ty)))
+			(define-type (Rose t) (or ('rose t (Option (Rose t)) (List (Rose t)))))
 			(define-fn (half (x Nat)) Nat (match x ('Z 'Z) ((or ('B0 n) ('B1 n)) n)))
 			(define-fn (bool-not (b Bool)) Bool (if b 'False 'True))
 			(define-fn (twice (f (-> Nat Nat)) (x Nat)) Nat (f (f x)))
@@ -23,5 +27,6 @@
 			(define-fn (swap-pt (p Pt)) Pt
 				(match p (('pt n b) (let ((c (bool-not b))) `(pt ,(half n) ,c)))))
 			(define-fn (from-left (e (Either Nat Bool))) Nat (match e (('Left n) n) (('Right _) 0)))
+			(define-fn (ins-len (i Ins)) Nat (match i (('iBlk _ c) (match c ('cn 0) (('cc _ _) 1))) (_ 2)))
 			(define-fn (head-or (l (List Nat))) Nat (match l (('Cons x _) x) ('Nil 0)))
 			(define-fn (opt-half (o (Option Nat))) Nat (match (or-else o 3) ('Z 1) (_ (half (or-else o 2))))))))
