@@ -1,0 +1,54 @@
+{
+	"spec": [
+		[
+			"numeral-leading-zero",
+			"def sym_Z: class = $ Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 mz)))))) $;",
+			"def sym_Z: class = $ Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 mz))))))) $;"
+		],
+		[
+			"symbols-equal",
+			"theorem sym_Z_ne_B0: $ ~ sym_Z = sym_B0 $;",
+			"theorem sym_Z_ne_B0: $ sym_Z = sym_B0 $;"
+		],
+		[
+			"node-inj-crossed",
+			"theorem sx_nodeInj (S A T B: class): $ sx_node S A = sx_node T B <-> S = T /\\ A = B $;",
+			"theorem sx_nodeInj (S A T B: class): $ sx_node S A = sx_node T B <-> S = B /\\ A = T $;"
+		],
+		[
+			"arg2-is-first",
+			"theorem sx_arg2Node (S X1 X2 L: class): $ sx_arg2 (sx_node S (ws_pr X1 (ws_pr X2 L))) = X2 $;",
+			"theorem sx_arg2Node (S X1 X2 L: class): $ sx_arg2 (sx_node S (ws_pr X1 (ws_pr X2 L))) = X1 $;"
+		],
+		[
+			"cons-set-one-part",
+			"theorem sx_Cons_set (X1 X2: class): $ ws_isSet X1 -> ws_isSet X2 -> ws_isSet (sx_Cons X1 X2) $;",
+			"theorem sx_Cons_set (X1 X2: class): $ ws_isSet X1 -> ws_isSet (sx_Cons X1 X2) $;"
+		],
+		[
+			"nat-b0-of-z",
+			"theorem sx_isNat_B0 (X: class): $ sx_isNat X -> ~ X = sx_Z -> sx_isNat (sx_B0 X) $;",
+			"theorem sx_isNat_B0 (X: class): $ sx_isNat X -> sx_isNat (sx_B0 X) $;"
+		],
+		[
+			"option-some-any",
+			"theorem sx_isOption_Some (T X: class): $ X e. T -> sx_isOption T (sx_Some X) $;",
+			"theorem sx_isOption_Some (T X: class): $ sx_isOption T (sx_Some X) $;"
+		],
+		[
+			"natv-z-one",
+			"theorem natv_Z: $ natv sx_Z = mz $;",
+			"theorem natv_Z: $ natv sx_Z = Tb1 mz $;"
+		],
+		[
+			"natv-b0-odd",
+			"theorem natv_B0 (X: class): $ sx_isNat X -> ~ X = sx_Z -> natv (sx_B0 X) = Tb0 (natv X) $;",
+			"theorem natv_B0 (X: class): $ sx_isNat X -> ~ X = sx_Z -> natv (sx_B0 X) = Tb1 (natv X) $;"
+		],
+		[
+			"natv-inj-one-nat",
+			"theorem natvInj (X Y: class): $ sx_isNat X -> sx_isNat Y -> natv X = natv Y -> X = Y $;",
+			"theorem natvInj (X Y: class): $ sx_isNat X -> natv X = natv Y -> X = Y $;"
+		]
+	]
+}
