@@ -1,4 +1,4 @@
-import "../../R2.2-zf.1b/core/pair.mm0";
+import "../../R3.1.3/stage/R2.2-zf.1b/core/pair.mm0";
 theorem sxn_b0inj (A B: class): $ pNat A -> pNat B -> Tb0 A = Tb0 B -> A = B $;
 theorem sxn_b1inj (A B: class): $ pNat A -> pNat B -> Tb1 A = Tb1 B -> A = B $;
 theorem sxn_par (A B: class): $ pNat A -> pNat B -> ~ Tb1 A = Tb0 B $;
