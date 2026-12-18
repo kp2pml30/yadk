@@ -39,6 +39,19 @@
 (define (check name got want)
 	(if (equal? got want) #t (begin (debug-print "FAIL " name ": got " got ", expected " want) #f)))
 
+(define (n x) (number->nat x))
+# the index functions the bridges use, at each node of the mirror's layout
+(define (node-ok e)
+	(let* ((j (list-ref e 0)) (m (list-ref e 1)) (t (list-ref e 2)) (x (c-bk-node blocks (n j) (n m) (n t))))
+		(and
+			(check (list "bk_en" e) (nat->number (c-bk-en blocks (n j) (n m) (n t))) (list-ref e 3))
+			(check (list "p4c_idx" e) (nat->number (c-p4c-idx blocks (n j) (n m) (n t) 'Z)) (list-ref e 4))
+			(check (list "p4c_size" e) (and (eq? (car x) 'Some) (nat->number (c-p4c-size (cadr x)))) (list-ref e 5))
+			(check (list "bk_gl" e) (< t (nat->number (c-bk-gl (cadr (c-bk-node blocks (n j) (n m) 'Z))))) #t))))
+(define (last-m j) (fold (λ (acc e) (if (= (car e) j) (max acc (cadr e)) acc)) 0 ex-nodes))
+(define huge
+	(list 'data (cadr data) (to-irl (list (list 'heap 'cz (number->nat (expt 2 31)) 'Nil)))))
+
 (define (main sys)
 	(let* ((args (command-line sys))
 			(out (list-ref args (- (length args) 1)))
@@ -47,6 +60,11 @@
 			(ok (and
 					(check "total slots" tot 1520)
 					(check "blocks" (nat->number (c-bk-nb blocks)) 19)
+					(all node-ok ex-nodes)
+					(check "bk_n" (map (λ (j) (nat->number (c-bk-n blocks (n j)))) (iota 0 1 19)) (map last-m (iota 0 1 19)))
+					(check "slot table" (nat->number (list-len (c-p4c-E nat-eq blocks data))) tot)
+					(check "data cells" (nat->number (list-len (c-p4c-DV nat-eq blocks data))) (+ 64 (* 9 32)))
+					(check "extent over 2^31" (c-p4c-compile nat-eq blocks huge) 'err)
 					(check "ok" (car r) 'ok))))
 		(if ok
 			(let ((img (from-list (cadr r))))

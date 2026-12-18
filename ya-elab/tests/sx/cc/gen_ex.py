@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, sys.argv[1])
 import asm
+import emit4
 import ex_elf
 
 CONST = {'cz': 0, 'c1': 1, 'c2': 2}
@@ -101,10 +102,17 @@ def term(code, env, val, codes):
 
 def main():
 	calls = []
+	block = ex_elf.block
 	ex_elf.block = lambda value, tmpl, **val: (
-		calls.append((value, tmpl, val)) or (value, None, None)
+		calls.append((value, tmpl, val)) or block(value, tmpl, **val)
 	)
-	order = [v for v, _, _ in ex_elf.blocks(0x2AB, True, False)]
+	bl = ex_elf.blocks(0x2AB, True, False)
+	order = [v for v, _, _ in bl]
+	# (j m t environment-size first-slot slots) of each node, as emit4 lays them out
+	nodes, at = [], 0
+	for j, m, t, node, n in emit4.nodes_of(bl):
+		nodes.append(f'({j} {m} {t} {n} {at} {emit4.size(node)})')
+		at += emit4.size(node)
 	codes = {v: i for i, v in enumerate(order)}
 	made = {v: (t, val) for v, t, val in calls}
 	out = []
@@ -119,11 +127,18 @@ def main():
 	)
 	print(f'# {" ".join(order)}; code value i is the i-th, a host number')
 	print(
-		'\n(define-library (SX cc ex blocks)\n\t(import (owl toplevel))\n\t(export ex-blocks ex-names ex-code-mz)'
+		'\n(define-library (SX cc ex blocks)\n\t(import (owl toplevel))\n\t(export ex-blocks ex-names ex-code-mz ex-nodes)'
 	)
 	print('\t(begin')
 	print(f'\t\t(define ex-names (quote ({" ".join(order)})))')
 	print(f'\t\t(define ex-code-mz {codes["mz"]})')
+	print(
+		'\t\t# (j m t environment-size first-slot slots) of each node, as emit4.py lays them out'
+	)
+	print('\t\t(define ex-nodes (quote (')
+	for i in range(0, len(nodes), 8):
+		print('\t\t\t' + ' '.join(nodes[i : i + 8]))
+	print('\t\t\t)))')
 	print('\t\t(define ex-blocks (quote')
 	for b in out:
 		print(f'\t\t\t(pair {b}')
