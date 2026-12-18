@@ -3,14 +3,16 @@
 # the encoding of (SX enc) and the exported defs; nothing is printed or parsed.
 #   (sx-eval-goals ENV PREFIX GOALS [OPTIONS])   declarations for (generate F ...); a goal is
 #       (NAME EXPR) or (NAME EXPR EXPECTED), and gives pub NAME: EXPR = VALUE, or EXPR = EXPECTED when
-#       EXPECTED unfolds to VALUE; the helpers before it are local PREFIX_cN, PREFIX_kN, PREFIX_nN, PREFIX_fN
+#       EXPECTED unfolds to VALUE, VALUE written out; the helpers before it are local: defs PREFIX_vN,
+#       theorems PREFIX_cN, PREFIX_kN, PREFIX_nN, PREFIX_fN; PREFIX must be unique among the units imported
 #   OPTIONS an alist: (intros NAME ...) typing rules for the premises of equations; (mutation . M),
 #       M "result" claims a wrong value of the first goal with the honest proof (negative control)
 #   (sx-eval-start ENV PREFIX [OPTIONS]) a state; (sx-eval ST EXPR) (values VALUE PROOF ST), PROOF a
 #       refine term of EXPR = VALUE or #false when they are the same; (sx-eval-decls ST) the helpers so
 #       far; (sx-eval-stats ST) an alist of counts
-# A value is a constructor def applied to values, or a symbol def sym_S, which only sx_head gives. A
-# head is, in this order: ws_if, decided by proving its condition or its negation; sx_head, sx_argK;
+# A value is (PREFIX_vN), the def of a constructor applied to values, made once per value; a nullary
+# constructor; or a symbol def sym_S, which only sx_head gives. A head is, in this order: ws_if,
+# decided by proving its condition or its negation; sx_head, sx_argK;
 # a constructor def (body sx_node sym_S (ws_pr X1 .. mz)); a function: H_eq (premises -> H X.. = R) if
 # the environment has it, else a def without dummies, unfolded. Each call of a function on values is
 # proved once, as PREFIX_cN: H VALUES = VALUE, and referred to after, so proofs are DAGs. Arguments
