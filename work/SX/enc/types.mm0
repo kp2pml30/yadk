@@ -21,3 +21,32 @@ def sxr_List (T: class) {.i .y .a .b: set}: class =
 def sx_isList (T X: class): wff = $ sx_ind (sxr_List T) X $;
 theorem sx_isList_Nil (T: class): $ sx_isList T sx_Nil $;
 theorem sx_isList_Cons (T X L: class): $ X e. T -> sx_isList T L -> sx_isList T (sx_Cons X L) $;
+--| Nat: its rule is monotone, so a Nat comes from 1 of the 3 equations
+theorem sxr_NatMono: $ sx_mono sxr_Nat $;
+theorem sx_isNatCases (X: class) {a: set}:
+  $ sx_isNat X -> (X = sx_Z \/ E. a (sx_isNat a /\ (~ a = sx_Z /\ X = sx_B0 a))) \/ E. a (sx_isNat a /\ X = sx_B1 a) $;
+theorem sx_isNat_B0inv (X: class): $ sx_isNat (sx_B0 X) -> sx_isNat X /\ ~ X = sx_Z $;
+theorem sx_isNat_B1inv (X: class): $ sx_isNat (sx_B1 X) -> sx_isNat X $;
+theorem sx_notNat_B0Z: $ ~ sx_isNat (sx_B0 sx_Z) $;
+theorem sx_notNat_mz: $ ~ sx_isNat mz $;
+--| `Bool = (or 'True 'False)`
+def sxr_Bool {.i .y: set}: class = $ relationClass i y (y = sx_True \/ y = sx_False) $;
+def sx_isBool (X: class): wff = $ sx_ind sxr_Bool X $;
+theorem sx_isBool_True: $ sx_isBool sx_True $;
+theorem sx_isBool_False: $ sx_isBool sx_False $;
+--| The classes of the types' values
+def sxt_Bool {.x: set}: class = $ {x | sx_isBool x} $;
+def sxt_Option (T: class) {.x: set}: class = $ {x | sx_isOption T x} $;
+def sxt_List (T: class) {.x: set}: class = $ {x | sx_isList T x} $;
+theorem sx_isNat_el (X: class): $ sx_isNat X -> X e. sxt_Nat $;
+theorem sx_isNat_elE (X: class): $ X e. sxt_Nat -> sx_isNat X $;
+theorem sx_isBool_el (X: class): $ sx_isBool X -> X e. sxt_Bool $;
+theorem sx_isBool_elE (X: class): $ X e. sxt_Bool -> sx_isBool X $;
+theorem sx_isOption_el (T X: class): $ sx_isOption T X -> X e. sxt_Option T $;
+theorem sx_isOption_elE (T X: class): $ X e. sxt_Option T -> sx_isOption T X $;
+theorem sx_isList_el (T X: class): $ sx_isList T X -> X e. sxt_List T $;
+theorem sx_isList_elE (T X: class): $ X e. sxt_List T -> sx_isList T X $;
+theorem sx_isOptionInd (T P X: class) {x: set} (hn: $ sx_None e. P $) (hs: $ x ec. T -> sx_Some x e. P $):
+  $ sx_isOption T X -> X e. P $;
+theorem sx_isListInd (T P X: class) {x l: set} (hn: $ sx_Nil e. P $)
+  (hc: $ x ec. T -> sx_isList T l -> l ec. P -> sx_Cons x l e. P $): $ sx_isList T X -> X e. P $;
