@@ -87,7 +87,7 @@
 			'(mpbir (ws_leCong (mEqTr (ws_lenEq ws_getData) (ws_lenOf ws_dtSeq)) ex_size)
 				(ordTrans (pSuccNat (pSuccNat pZeroNat)) (mpbir (word_ltCongL ws_two) ws_twoLtPage) (ordLtSuccSelf tu10000))))
 		(theorem F ex_imageCong ((D Z Y class)) #"Z = Y -> ws_image D Z = ws_image D Y" (proof (by cong)))
-		(theorem F ex_image () #"ws_image (ws_data ex_mod) (ws_memSize ex_mod) = ws_dtMem"
+		(theorem F ex_memImage () #"ws_image (ws_data ex_mod) (ws_memSize ex_mod) = ws_dtMem"
 			'(mEqTr (ws_imageEqD ws_getData) (ex_imageCong (mEqTr ex_size (Teqcom ws_dtSize)))))
 		(theorem F ex_boot () #"ws_boot ex_mod ws_xArgs = ws_run fe_cInvoke ws_xArgs bytes_empty mz mz mz ws_dtMem"
-			'(mEqTr (ws_bootAccept ex_fit) (ws_runEq mEqId mEqId mEqId mEqId mEqId mEqId ex_image)))))
+			'(mEqTr (ws_bootAccept ex_fit) (ws_runEq mEqId mEqId mEqId mEqId mEqId mEqId ex_memImage)))))
