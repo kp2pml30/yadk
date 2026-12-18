@@ -1,0 +1,4 @@
+import "types.mm0";
+--| The graph of `natv`: `(Z, 0)`, `(B0 x, 2 n)` for `x /= Z`, `(B1 x, 2 n + 1)`, from `(x, n)`
+def sxr_natv {.i .y .p: set}: class =
+  $ relationClass i y ((y = ws_pr sx_Z mz \/ E. p (p es. i /\ (~ ws_fst p = sx_Z /\ (~ ws_snd p = mz /\ (pNat (ws_snd p) /\ y = ws_pr (sx_B0 (ws_fst p)) (Tb0 (ws_snd p))))))) \/ E. p (p es. i /\ (pNat (ws_snd p) /\ y = ws_pr (sx_B1 (ws_fst p)) (Tb1 (ws_snd p))))) $;
