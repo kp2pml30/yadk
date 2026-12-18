@@ -245,7 +245,7 @@
 							((1) (list 'exp (list 'exp (list '!! 'iald 'i (list 'exp edge)))))
 							(else (list 'exp (list 'exp (list 'exp (list '!! 'iald 'i (list 'exp (list 'exp edge)))))))))
 					(set-y (apply-hyps (sym "sx_" (mm (car sh)) "_set")
-							(map (λ (j) (list 'Lsyl (if (eq? (list-ref kinds (- j 1)) 'param) 'sxe_elSet 'sx_indSet) (acc (max m 1) (hyp-of j)))) (iota1 k))))
+							(map (λ (j) (list 'Lsyl (if (eq? (list-ref kinds (- j 1)) 'param) 'sxx_elSet 'sx_indSet) (acc (max m 1) (hyp-of j)))) (iota1 k))))
 					(typ (λ (j) (acc m (hyp-of j))))
 					(main (case r
 							((0) (list 'Lmpd set-y (list '!! 'sx_indI0c 'y step)))

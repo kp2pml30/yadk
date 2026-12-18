@@ -8,5 +8,5 @@
 	(begin
 		(define F (unit "SX/export/base"))
 		(import-unit F SX/enc/ind:F)
-		(theorem F pub sxe_elSet ((A B class)) #"A e. B -> ws_isSet A"
+		(theorem F pub sxx_elSet ((A B class)) #"A e. B -> ws_isSet A"
 			'(!! eximi x anl))))
