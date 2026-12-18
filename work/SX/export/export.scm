@@ -424,10 +424,60 @@
 
 		# --The program
 
-		(define (sx-export-items env prog)
+		# --Prefixes: a program's types and functions renamed PREFIX NAME, its symbols left as they are
+
+		(define (in? c lo hi) (and (<= lo c) (<= c hi)))
+		(define (prefix? p s) (let ((a (string->list p)) (b (string->list s))) (and (<= (length a) (length b)) (equal? a (take b (length a))))))
+		(define (prefix-ok? p)
+			(let ((cs (string->list p)))
+				(or (null? cs)
+					(and (or (in? (car cs) 65 90) (in? (car cs) 97 122))
+						(all (λ (c) (or (in? c 48 57) (in? c 65 90) (in? c 97 122) (= c 95))) cs)))))
+
+		# PROG with its names and its deps' renamed: PROG's by PREFIX, a dep's by its entry in DEP-PREFIXES
+		# ((PROGRAM . PREFIX) ...), else not
+		(define (renamed no prog prefix dep-prefixes)
+			(lets ((prefix-of (λ (p) (cond ((eq? p prog) prefix) ((assq p dep-prefixes) => cdr) (else ""))))
+					(all-progs (append (sx-program-deps prog) (list prog)))
+					(table (append-map
+							(λ (p)
+								(let ((px (prefix-of p)))
+									(if (or (not (prefix-ok? px)) (any (λ (e) (prefix? e px)) '("sx" "sym_" "ws_")))
+										(fail no "the prefix " px " is no MM0 name or one of the encoding's"))
+									(if (and (not (equal? px "")) (find (λ (t) (eq? (sx-type-name t) 'Nat)) (sx-program-types p)))
+										(fail no "Nat is shared: the program that declares it has no prefix"))
+									(map (λ (n) (cons n (string->symbol (string-append px (symbol->string n)))))
+										(append (map sx-type-name (sx-program-types p)) (map sx-fn-name (sx-program-fns p))))))
+							all-progs))
+					(rn (λ (s) (cond ((assq s table) => cdr) (else s)))))
+				(define (ty t)
+					(cond ((symbol? t) (rn t)) ((eq? (car t) '->) (cons '-> (map ty (cdr t)))) (else (cons (rn (car t)) (map ty (cdr t))))))
+				(define (body e)
+					(case (car e)
+						((call) (cons 'call (cons (rn (cadr e)) (map (λ (a) (if (eq? (car a) 'fn) (list 'fn (rn (cadr a))) (body a))) (cddr e)))))
+						((pcall con) (cons (car e) (cons (cadr e) (map body (cddr e)))))
+						((let) (list 'let (cadr e) (ty (caddr e)) (body (list-ref e 3)) (body (list-ref e 4))))
+						((if) (cons 'if (map body (cdr e))))
+						((match) (cons 'match (cons (body (cadr e)) (cons (ty (caddr e)) (map (λ (arm) (list (car arm) (body (cadr arm)))) (cdddr e))))))
+						(else e)))
+				(define (prog-of p)
+					(list 'sx-program '()
+						(map (λ (t) (list 'type (rn (sx-type-name t)) (sx-type-params t)
+								(map (λ (sh) (cons (car sh) (map ty (cdr sh)))) (sx-type-shapes t))))
+							(sx-program-types p))
+						(map (λ (f) (list 'fn (rn (sx-fn-name f)) (list-ref f 2) (map (λ (x) (list (car x) (ty (cadr x)))) (sx-fn-params f))
+								(ty (list-ref f 4)) (sx-fn-fn-params f) (body (sx-fn-body f)) (list-ref f 7)))
+							(sx-program-fns p))
+						(map (λ (i) (list 'instance (rn (cadr i)) (map (λ (b) (cons (car b) (rn (cdr b)))) (caddr i))))
+							(sx-program-instances p))))
+				(let ((mine (prog-of prog)))
+					(list 'sx-program (map prog-of (sx-program-deps prog)) (list-ref mine 2) (list-ref mine 3) (list-ref mine 4)))))
+
+		(define (sx-export-items env prog . opts)
 			(call/cc
 				(λ (no)
-					(lets ((deps (sx-program-deps prog))
+					(lets ((prog (renamed no prog (if (pair? opts) (car opts) "") (if (and (pair? opts) (pair? (cdr opts))) (cadr opts) '())))
+							(deps (sx-program-deps prog))
 							(theirs (append-map sx-program-types deps))
 							(mine (sx-program-types prog))
 							(fns (append (append-map sx-program-fns deps) (sx-program-fns prog)))
@@ -451,4 +501,4 @@
 								(defs (append-map (λ (c) (fn-items no fns (car c) (cdr c))) order)))
 							(fresh-items no env (append (symbol-items no env mine) types defs)))))))
 
-		(define (sx-export prog) (λ (env param) (sx-export-items env prog)))))
+		(define (sx-export prog . opts) (λ (env param) (apply sx-export-items (cons env (cons prog opts)))))))

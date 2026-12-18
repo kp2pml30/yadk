@@ -1,13 +1,16 @@
-# ya-elab -I work ya-elab/tests/sx-export/mm0.scm [--write]: each unit's .mm0 against the one the
-# export prints, or written
+# ya-elab -I work -I ya-elab ya-elab/tests/sx-export/mm0.scm [--write]: each unit's .mm0 against the
+# one the export prints, or written
 (import (owl toplevel) (ya sys)
 	(SX export mm0)
-	(only (SX export test prog) sx-export-test))
+	(only (SX export test prog) sx-export-test)
+	(only (SX export test prefixed) sx-export-prefixed))
 
+# (PATH EXPORT ...), an EXPORT the arguments of sx-export
 (define units
 	(list
-		(list "work/SX/export/test/own.mm0" sx-export-test)
-		(list "work/SX/export/test/reuse.mm0" sx-export-test)))
+		(list "work/SX/export/test/own.mm0" (list sx-export-test))
+		(list "work/SX/export/test/reuse.mm0" (list sx-export-test))
+		(list "work/SX/export/test/prefixed.mm0" (list sx-export-prefixed "c_"))))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))

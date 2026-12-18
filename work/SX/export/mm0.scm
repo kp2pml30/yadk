@@ -1,7 +1,8 @@
 # The .mm0 of a unit that exports SX programs: its import lines, then the public statements the
 # export makes in the environment of those imports, as (mm0 print) prints them. A gate compares it
 # with the committed file, which is the model ya-prove checks the unit against
-#   (sx-export-mm0 sys PATH PROGRAMS)   the text, or #f after a message
+#   (sx-export-mm0 sys PATH EXPORTS)   the text, or #f after a message; an EXPORT is the arguments
+#                                      of sx-export: (PROGRAM [PREFIX [DEP-PREFIXES]])
 (define-library (SX export mm0)
 	(import (owl toplevel) (ya sys)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 load) (mm0 print)
@@ -30,7 +31,7 @@
 							(let loop ((ps programs) (env (car r)) (out (list head)))
 								(if (null? ps)
 									(string-concatenate (reverse out))
-									(let ((items (sx-export-items env (car ps))))
+									(let ((items (apply sx-export-items (cons env (car ps)))))
 										(if (string? items)
 											(begin (say sys path ": " items) #f)
 											(let add ((is items) (env env) (out out))
