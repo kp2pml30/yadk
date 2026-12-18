@@ -4,3 +4,19 @@ def rec_app (R A: class) (.a .y .w: set): class = $ {w | E. a E. y ((a = A /\ it
 --| Induction on `L` from a natural measure `M` that `L` decreases
 theorem rec_ind {x z: set} (P: class) (M: class x) (Mz: class z) (L: wff z x)
   (hW: $ L -> pNat Mz /\ paLT Mz M $) (hM: $ x =s z -> M = Mz $) (h: $ A. z (L -> z ec. P) -> x ec. P $): $ x ec. P $;
+--| `r` is an attempt: every pair `(x, y)` in it has `y` the step at `(r, x)`, and `r` holds a pair at each call of `x`
+def rec_ok (T L: class) (r: set) (.x .y .z .w: set): wff =
+  $ A. x A. y (iterEdge x y r -> y = rec_app T (ws_pr r x) /\ A. z (iterEdge z x L -> E. w iterEdge z w r)) $;
+--| The union of the attempts
+def rec_G (T L: class) (.r .p: set): class = $ {p | E. r (rec_ok T L r /\ p es. r)} $;
+--| The step sees an attempt only at the calls
+def rec_loc (T L: class) (.r .s .x .z: set): wff =
+  $ A. r A. s A. x (A. z (iterEdge z x L -> rec_app r z = rec_app s z) -> rec_app T (ws_pr r x) = rec_app T (ws_pr s x)) $;
+--| The step gives sets
+def rec_sets (T: class) (.r .x .y: set): wff = $ A. r A. x E. y y = rec_app T (ws_pr r x) $;
+--| The calls of each `x` form a set
+def rec_small (L: class) (.x .s .z: set): wff = $ A. x E. s A. z (z es. s <-> iterEdge z x L) $;
+--| Each call decreases the natural measure `N`
+def rec_dec (L N: class) (.x .z: set): wff =
+  $ A. x A. z (iterEdge z x L -> pNat (rec_app N z) /\ paLT (rec_app N z) (rec_app N x)) $;
+def rec_hyp (T L N: class): wff = $ rec_loc T L /\ rec_sets T /\ rec_small L /\ rec_dec L N $;
