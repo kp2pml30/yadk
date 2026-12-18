@@ -37,7 +37,7 @@
 			# `ir_pair Old Heaps`
 			(define-type (Data c) (or ('data (Old c) (IrList Heap))))
 			# `bk_okv Y` (`ir_pair u1 Y`), `bk_error` (`ir_pair mz mz`)
-			(define-type Out (or ('ok (List Nat)) 'error))
+			(define-type Out (or ('ok (List Nat)) 'err))
 			(define-fn (idx-nat (i Idx)) Nat (match i ('cz 0) (('s j) (nat-inc (idx-nat j)))))
 			(define-fn (irl-len (l (IrList t))) Nat (match l ('nil 0) (('pair _ r) (nat-inc (irl-len r)))))
 			# `bk_at`; d where it is the empty class
