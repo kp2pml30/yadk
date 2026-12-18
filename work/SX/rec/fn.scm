@@ -175,4 +175,14 @@
 				(pd #"(pNat A /\ ~ A = mz) /\ (pNat m /\ A = ms m) -> rec_pd A = m"
 					(mEqTrd (Lsyl rec_pdEq anrr) (Lsyl rec_pdS anrl)))
 				(exp (Lmpd (imp (!! rec_pdNz x y m)) (!! opsElim m (exp (iand (mpbird (Lsyl bNatCong pd) anrl)
-					(mpbird (Lsyl word_ltCongL pd) (mpbird (Lsyl ordLtCongR anrr) (Lsyl ordLtSuccSelf anrl))))))))))))
+					(mpbird (Lsyl word_ltCongL pd) (mpbird (Lsyl ordLtCongR anrr) (Lsyl ordLtSuccSelf anrl))))))))))
+		# A call on the predecessor, and on a pair with the predecessor first (fuel), decreases
+		(theorem F pub rec_pdDec ((x z set)) #"pNat x /\ ~ x = mz -> z = rec_pd x -> pNat z /\ paLT z x"
+			'(exp @ iand (mpbird (Lsyl bNatCong anr) (Lsyl anl (Lsyl (imp rec_pdLt) anl)))
+				(mpbird (Lsyl word_ltCongL anr) (Lsyl anr (Lsyl (imp rec_pdLt) anl)))))
+		(theorem F pub rec_fuelDec ((A B class) (z set))
+			#"pNat A /\ ~ A = mz -> z = ws_pr (rec_pd A) B -> pNat (ws_fst z) /\ paLT (ws_fst z) A"
+			(proof
+				(fz #"(pNat A /\ ~ A = mz) /\ z = ws_pr (rec_pd A) B -> ws_fst z = rec_pd A" (mEqTrd (Lsyl ws_fstEq anr) (La1i ws_fstPr)))
+				(exp (iand (mpbird (Lsyl bNatCong fz) (Lsyl anl (Lsyl (imp rec_pdLt) anl)))
+					(mpbird (Lsyl word_ltCongL fz) (Lsyl anr (Lsyl (imp rec_pdLt) anl)))))))))

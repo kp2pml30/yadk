@@ -31,3 +31,6 @@ def rec_pd (N: class) (.w .m: set): class = $ {w | E. m ((pNat m /\ ms m = N) /\
 theorem rec_pdEq (A B: class): $ A = B -> rec_pd A = rec_pd B $;
 theorem rec_pdS (A: class): $ pNat A -> rec_pd (ms A) = A $;
 theorem rec_pdLt (A: class): $ pNat A -> ~ A = mz -> pNat (rec_pd A) /\ paLT (rec_pd A) A $;
+theorem rec_pdDec (x z: set): $ pNat x /\ ~ x = mz -> z = rec_pd x -> pNat z /\ paLT z x $;
+theorem rec_fuelDec (A B: class) (z: set):
+  $ pNat A /\ ~ A = mz -> z = ws_pr (rec_pd A) B -> pNat (ws_fst z) /\ paLT (ws_fst z) A $;
