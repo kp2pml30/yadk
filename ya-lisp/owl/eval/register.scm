@@ -11,8 +11,7 @@ Old code. Scheduled for a rewrite.
 (define-library (owl eval register)
 
    (export
-      allocate-registers
-      n-registers)
+      allocate-registers)
 
    (import
       (owl core)
@@ -27,11 +26,8 @@ Old code. Scheduled for a rewrite.
 
    (begin
 
-      # values above it are moved lower where possible
+      # the allocator moves values above it lower when it can; any byte is a register, see NR in c/ovm.h
       (define highest-register 90)
-
-      # register operands are bytes; the VM has room for all of them, see NR in c/ovm.h
-      (define n-registers 256)
 
       # reg-touch U r -> mark as live -> make sure it has a value
       # (must be in some register)
@@ -220,7 +216,8 @@ Old code. Scheduled for a rewrite.
                (lets
                   ((cont uses (rtl-retard cont))
                    (good (use-list uses to))
-                   (good (if (> to highest-register) (append good (iota 0 1 highest-register)) good))
+                   # R0-R3 hold the mcp, the closure, the literals and the continuation
+                   (good (if (> to highest-register) (append good (iota 4 1 highest-register)) good))
                    (pass (λ () (values (ld val to cont) (del uses to)))))
                   (retarget-first cont to good uses
                      (λ (to-new cont-new)

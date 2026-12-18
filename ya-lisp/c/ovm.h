@@ -24,6 +24,8 @@ typedef uint32_t hval;  /* immediate value, wrapping at its 24 bits */
 #define MAXPAYL              FMAX /* max bytes in a raw object */
 /* registers: an operand is a byte and a call's 255 arguments start at R3, so no bytecode reaches past them */
 #define NR                   259
+/* fewer would let compiled code write past the registers; tests catch that only by chance */
+_Static_assert(NR >= 3 + 255 + 1, "a register for every byte operand and every argument of a call");
 
 #define V(ob)                (*(word *)(ob))
 #define G(ob, n)             (((word *)(ob))[n])

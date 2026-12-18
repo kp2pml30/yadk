@@ -25,7 +25,7 @@ friendliness the bytecode is interned, just like we do with symbols.
       (owl eval data)
       (only (owl eval data) rtl-case)
       (only (owl syscall) error intern)
-      (only (owl eval register) allocate-registers n-registers))
+      (only (owl eval register) allocate-registers))
 
    (begin
 
