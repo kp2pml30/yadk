@@ -16,10 +16,11 @@
 # a constructor def (body sx_node sym_S (ws_pr X1 .. mz)); a function: H_eq (premises -> H X.. = R) if
 # the environment has it, else a def without dummies, unfolded. Each call of a function on values is
 # proved once, as PREFIX_cN: H VALUES = VALUE, and referred to after, so proofs are DAGs. Arguments
-# that are no values are evaluated first and rewritten by congruence: HEq (A = B -> .. -> H A.. = H B..)
-# or H_cong (hypotheses) if the environment has it, else PREFIX_kN, generated from the body of def H
+# that are no values are evaluated first and rewritten by congruence: HEq or H_eq of that shape
+# (A = B -> .. -> H A.. = H B..), or H_cong (hypotheses), if the environment has it, else PREFIX_kN,
+# generated from the body of def H
 (define-library (SX eval eval)
-	(import (owl toplevel) (mm0 env) (only (SX eval standin gen) sx-num-ne))
+	(import (owl toplevel) (mm0 env) (only (SX enc gen) sx-num-ne))
 	(export sx-eval-start sx-eval sx-eval-decls sx-eval-stats sx-eval-goals)
 	(begin
 		(define (sym . parts)
@@ -184,11 +185,12 @@
 			(let ()
 				# (FORM NAME), FORM imp or inf
 				(define (cong-rule st h)
-					(let ((env (env-of st)) (eqn (sym h "Eq")) (cn (sym h "_cong")))
+					(let ((env (env-of st)) (eqn (sym h "Eq")) (ceq (sym h "_eq")) (cn (sym h "_cong")))
 						(cond
 							((assq h base-rules) => (λ (r) (values (cdr r) st)))
 							((memo st 'congs h) => (λ (r) (values r st)))
 							((imp-rule? env h eqn) (values (list 'imp eqn) st))
+							((imp-rule? env h ceq) (values (list 'imp ceq) st))
 							((env-thm env cn) (values (list 'inf cn) st))
 							((def-of env h) (make-cong st h))
 							(else (error "sx-eval: no congruence for" h)))))

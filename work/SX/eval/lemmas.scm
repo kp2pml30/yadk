@@ -2,11 +2,11 @@
 (define-library (SX eval lemmas)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (SX eval standin syms) F) SX/eval/standin/syms:))
+		(prefix (only (SX enc types) F) SX/enc/types:))
 	(export F)
 	(begin
 		(define F (unit "SX/eval/lemmas"))
-		(import-unit F SX/eval/standin/syms:F)
+		(import-unit F SX/enc/types:F)
 		(theorem F pub sxe_sym ((A B class) (h #"A = B")) #"B = A"
 			'(ax_mp h Teqcom))
 		(theorem F pub sxe_neTr ((A B C class) (h #"A = B") (k #"~ B = C")) #"~ A = C"

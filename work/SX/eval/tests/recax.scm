@@ -1,4 +1,4 @@
-# Stand-in until track C: nat-inc as a term with an axiomatic nat_inc_eq and nat_incEq; typing by sethood
+# Stand-in until track C: nat-inc as a term with an axiomatic nat_inc_eq and nat_incEq
 (define-library (SX eval tests recax)
 	(import (owl toplevel)
 		(core file)
@@ -7,10 +7,6 @@
 	(begin
 		(define F (unit "SX/eval/tests/recax"))
 		(import-unit F SX/eval/lemmas:F)
-		(def F sx_isNat ((X class)) wff #"ws_isSet X")
-		(theorem F pub sx_isNat_Z () #"sx_isNat sx_Z" 'sx_Z_set)
-		(theorem F pub sx_isNat_B0 ((X class) (h #"sx_isNat X") (k #"~ X = sx_Z")) #"sx_isNat (sx_B0 X)" '(sx_B0_set h))
-		(theorem F pub sx_isNat_B1 ((X class) (h #"sx_isNat X")) #"sx_isNat (sx_B1 X)" '(sx_B1_set h))
 		(term F nat_inc ((X class)) class)
 		# (match n ('Z '(B1 Z)) (('B0 m) `(B1 ,m)) (('B1 m) `(B0 ,(nat-inc m))))
 		(def F nat_inc_step ((X class)) class

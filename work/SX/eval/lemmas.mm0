@@ -1,4 +1,4 @@
-import "standin/syms.mm0";
+import "../enc/types.mm0";
 theorem sxe_sym (A B: class) (h: $ A = B $): $ B = A $;
 theorem sxe_neTr (A B C: class) (h: $ A = B $) (k: $ ~ B = C $): $ ~ A = C $;
 theorem sxe_eqJoin (A B C: class) (h: $ A = C $) (k: $ B = C $): $ A = B $;

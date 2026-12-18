@@ -1,8 +1,4 @@
 import "../lemmas.mm0";
-def sx_isNat (X: class): wff = $ ws_isSet X $;
-theorem sx_isNat_Z: $ sx_isNat sx_Z $;
-theorem sx_isNat_B0 (X: class) (h: $ sx_isNat X $) (k: $ ~ X = sx_Z $): $ sx_isNat (sx_B0 X) $;
-theorem sx_isNat_B1 (X: class) (h: $ sx_isNat X $): $ sx_isNat (sx_B1 X) $;
 term nat_inc (X: class): class;
 def nat_inc_step (X: class): class =
   $ ws_if (sx_head X = sym_Z) (sx_B1 sx_Z) (ws_if (sx_head X = sym_B0) (sx_B1 (sx_arg1 X)) (sx_B0 (nat_inc (sx_arg1 X)))) $;
