@@ -1,0 +1,65 @@
+{
+	"source": [
+		[
+			"dbl-calls-itself",
+			[
+				[
+					"SX/rec/demo.scm",
+					"(rec_app R (rec_pd X))))) (mz)))",
+					"(rec_app R X)))) (mz)))"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"(ms (ms (rec_app R (rec_pd X))))) mz $;",
+					"(ms (ms (rec_app R X)))) mz $;"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"(rec_pd x1) mz) $;",
+					"x1 mz) $;"
+				]
+			],
+			"SX/rec/demo",
+			"dbl_dec1"
+		],
+		[
+			"dbl-no-domain",
+			[
+				[
+					"SX/rec/demo.scm",
+					"'(ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (ms (ms (rec_app R (rec_pd X))))) (mz))",
+					"'(ws_if (wceq X (mz)) (mz) (ms (ms (rec_app R (rec_pd X)))))"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"$ ws_if (pNat X) (ws_if (X = mz) mz (ms (ms (rec_app R (rec_pd X))))) mz $;",
+					"$ ws_if (X = mz) mz (ms (ms (rec_app R (rec_pd X)))) $;"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"((T. /\\ pNat x1) /\\ ~ x1 = mz)",
+					"(T. /\\ ~ x1 = mz)"
+				]
+			],
+			"SX/rec/demo",
+			"dbl_dec1"
+		],
+		[
+			"run-call-missing",
+			[
+				[
+					"SX/rec/demo.scm",
+					"anl)))) #f))))",
+					"anl)))) \"calls\"))))"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"def run_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs\n  (((T. /\\ pNat (ws_fst x1)) /\\ ~ ws_fst x1 = mz) /\\ ~ ws_snd x1 = ms (ms mz))\n  (ws_pr (rec_pd (ws_fst x1)) (ms (ws_snd x1))) mz) $;",
+					"def run_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. mz) $;"
+				]
+			],
+			"SX/rec/demo",
+			"run_cong"
+		]
+	]
+}
