@@ -1,6 +1,5 @@
 # Two recursive functions made by the generator (SX rec gen): `dbl`, structural on a natural, and `run`, a loop on
-# fuel, `(ws_pr FUEL Y)` counting Y up to 2, the error value `ws_pr mz mz` when the fuel is out.
-# A run with --param self makes `dbl` call itself on its argument, --param calls leaves `run`'s call out of `run_L`
+# fuel, `(ws_pr FUEL Y)` counting Y up to 2, the error value `ws_pr mz mz` when the fuel is out
 (define-library (SX rec demo)
 	(import (owl toplevel)
 		(core file)
@@ -10,8 +9,7 @@
 	(begin
 		(define F (unit "SX/rec/demo"))
 		(import-unit F SX/rec/fn:F)
-		(define (dbl-body m)
-			`(ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (ms (ms (rec_app R ,(if (equal? m "self") 'X '(rec_pd X)))))) (mz)))
+		(define dbl-body '(ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (ms (ms (rec_app R (rec_pd X))))) (mz)))
 		(define run-body
 			'(ws_if (pNat (ws_fst X))
 				(ws_if (wceq (ws_fst X) (mz)) (ws_pr (mz) (mz))
@@ -21,8 +19,8 @@
 		(generate F
 			(λ (env m)
 				(append
-					(rec-fn env rec-cong-table 'dbl (dbl-body m) 'X '((imp (Lsyl rec_pdDec (iand anlr anr)))) #f)
-					(rec-fn env rec-cong-table 'run run-body '(ws_fst X) '((imp (Lsyl rec_fuelDec (Lsyl (iand anlr anr) anl)))) m))))
+					(rec-fn env rec-cong-table 'dbl dbl-body 'X '((imp (Lsyl rec_pdDec (iand anlr anr)))) #f)
+					(rec-fn env rec-cong-table 'run run-body '(ws_fst X) '((imp (Lsyl rec_fuelDec (Lsyl (iand anlr anr) anl)))) #f))))
 		(theorem F pub dbl_zero () #"dbl mz = mz"
 			'(Teqtr (dbl_eqst (ws_natSet pZeroNat))
 				(Teqtr (rec_stEq (Teqtr (ws_ifT pZeroNat) (ws_ifT mEqId))) (rec_stId (ws_natSet pZeroNat)))))

@@ -26,7 +26,7 @@
 		(theorem F pub rec_stSet ((A class) (bound y set)) #"ws_isSet (rec_st A)"
 			'(cases (Lmpd rec_stId (Lcom12 (!! eximd y (bi2d Teqeq2))))
 				(Lsyl (mpi (ws_natSet pZeroNat) (!! eximd y (bi2d Teqeq2))) rec_stZ)))
-		(theorem F rec_setTr ((A B class) (bound y set)) #"A = rec_st B -> ws_isSet A"
+		(theorem F rec_setTr ((A B class) (bound y set)) #"A = rec_st B -> E. y y = A"
 			'(mpi (!! rec_stSet y) (!! eximd y (bi2d Teqeq2))))
 		(theorem F rec_TEq ((A B C D class)) #"A = rec_st C -> B = rec_st D -> C = D -> A = B"
 			'(exp @ exp @ mEqTrd anll (mEqTrd (Lsyl rec_stEq anr) (Lsyl Teqcom anlr))))

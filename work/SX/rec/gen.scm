@@ -41,6 +41,17 @@
 		# equation; call: (d i t) → (values proof i'), for (rec_app R t); i counts the call sites in walk order
 		(define (walk table leaves rec call e kind d i)
 			(define (same) (if (eq? kind 'w) 'biidd '(La1i mEqId)))
+			(define (walk-args table leaves rec call as kinds d i)
+				(cond
+					((null? as) (values (quote ()) i))
+					((eq? (car kinds) (quote -))
+						(if (has? (car as) (append leaves (if rec (list (cons rec #t)) (quote ()))))
+							(error "rec-fn: a fixed argument varies:" (car as))
+							(walk-args table leaves rec call (cdr as) (cdr kinds) d i)))
+					(else
+						(lets ((p i (walk table leaves rec call (car as) (car kinds) d i))
+								(ps i (walk-args table leaves rec call (cdr as) (cdr kinds) d i)))
+							(values (cons p ps) i)))))
 			(cond
 				((assoc e leaves) => (λ (l) (values (at d (cdr l)) i)))
 				((and rec (pair? e) (eq? (car e) 'rec_app) (eq? (cadr e) rec)) (call d i (caddr e)))
@@ -59,17 +70,6 @@
 						(lets ((ps i (walk-args table leaves rec call (cdr e) (cdr r) d i)))
 							(values (chain (car r) ps) i))))
 				(else (error "rec-fn: no congruence for" e))))
-		(define (walk-args table leaves rec call as kinds d i)
-			(cond
-				((null? as) (values '() i))
-				((eq? (car kinds) '-)
-					(if (has? (car as) (append leaves (if rec (list (cons rec #t)) '())))
-						(error "rec-fn: a fixed argument varies:" (car as))
-						(walk-args table leaves rec call (cdr as) (cdr kinds) d i)))
-				(else
-					(lets ((p i (walk table leaves rec call (car as) (car kinds) d i))
-							(ps i (walk-args table leaves rec call (cdr as) (cdr kinds) d i)))
-						(values (cons p ps) i)))))
 
 		# the call sites of body e under guard g, in walk order: ((g . t) ...), e over R and X, results over x
 		(define (sites e g m)
@@ -91,13 +91,13 @@
 		(define (bnd n) (list 'bound n 'set '()))
 
 		(define (rec-fn env table f body measure decs mutation)
-			(lets ((n- (λ parts (apply sym f parts)))
+			(lets ((n- (λ parts (apply sym (cons f parts))))
 					(step (n- "_step")) (fL (n- "_L")) (fT (n- "_T")) (fG (n- "_G"))
 					(Lat (n- "_Lat")) (cong (n- "_cong")) (Tat (n- "_Tat")) (loc (n- "_loc")) (sets (n- "_sets"))
 					(small (n- "_small")) (hM (n- "_hM")) (hyp (n- "_hyp")) (eqx (n- "_eqx")) (eqst (n- "_eqst"))
 					(feq (n- "_eq")) (fEq (n- "Eq"))
 					(cx '(cv x))
-					(all (sites body 'wtru (list (cons 'X cx))))
+					(all (sites body '(wtru) (list (cons 'X cx))))
 					(ss (if (and (equal? mutation "calls") (pair? all)) (reverse (cdr (reverse all))) all))
 					(K (fold (λ (S s) (list 'rec_cs (car s) (cdr s) S)) '(mz) ss))
 					(Kof (λ (v) (subst K (list (cons cx (list 'cv v))))))
@@ -150,12 +150,12 @@
 								(thm 'local (decn i) (list (reg 'x 'set) (reg 'z 'set)) '()
 									(list 'wi (list 'wa (car s) (list 'wceq '(cv z) (cdr s))) (list 'wa (list 'pNat (M 'z)) (list 'paLT (M 'z) (M 'x))))
 									(list-ref decs (- i 1)))))
-						(iota 1 1 (length all)))
+						(iota 1 1 (+ (length all) 1)))
 					(list
 						(thm 'local hyp '() '() (list 'rec_hyp (list fT) (list fL))
 							(list '!! 'rec_hypM 'x 'z (list '!! hM 'x 'z)
 								(list 'Lsyl
-									(fold (λ (p i) (list 'rec_csE (list '! (decn i) 'x 'z) p)) 'rec_mzE (iota 1 1 n))
+									(fold (λ (p i) (list 'rec_csE (list '! (decn i) 'x 'z) p)) 'rec_mzE (iota 1 1 (+ n 1)))
 									(list 'bi1i (list '! Lat 'z 'x)))
 								(list 'iani (list 'iani loc sets) small)))
 						(thm 'local eqx (list (reg 'x 'set)) '() (list 'wceq (list 'rec_app (list fG) cx) (list 'rec_st (list step (list fG) cx)))
