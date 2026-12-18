@@ -1,0 +1,33 @@
+import "rec.mm0";
+--| `A` made a set: `A` if it is one, else empty
+def rec_st (A: class) (.w .y: set): class = $ {w | E. y (y = A /\ w es. y)} $;
+theorem rec_stEq (A B: class): $ A = B -> rec_st A = rec_st B $;
+theorem rec_stId (A: class): $ ws_isSet A -> rec_st A = A $;
+theorem rec_stSet (A: class) {y: set}: $ ws_isSet (rec_st A) $;
+--| The step of a body `F` at `(r, x)`
+def rec_T {r x: set} (F: class r x) (.a .y: set): class = $ relationClass a y (E. r E. x (a = ws_pr r x /\ y = F)) $;
+theorem rec_TAt {r x: set} (F: class r x) (a b: set) (Fab: class) (h: $ r =s a -> x =s b -> F = Fab $):
+  $ rec_app (rec_T r x F) (ws_pr a b) = rec_st Fab $;
+theorem rec_call {z w: set} (G: wff z) (R S L t: class) (x: set)
+  (h1: $ G -> A. z (iterEdge z x L -> rec_app R z = rec_app S z) $) (h2: $ G -> w = t -> iterEdge w x L $):
+  $ G -> rec_app R t = rec_app S t $;
+theorem rec_ifCd (G p q: wff) (A B C D: class) (h: $ G -> (p <-> q) $) (ha: $ G /\ q -> A = C $) (hb: $ G /\ ~ q -> B = D $):
+  $ G -> ws_if p A B = ws_if q C D $;
+--| The call set: `t` added under guard `g` to `S`
+def rec_cs (g: wff) (t S: class) (.z: set): class = $ {z | z ec. S \/ (g /\ z = t)} $;
+theorem rec_csAt (g: wff) (t S: class) (w: set): $ w ec. rec_cs g t S <-> w ec. S \/ (g /\ w = t) $;
+theorem rec_csI1 (g: wff) (t S: class) (w: set): $ g -> w = t -> w ec. rec_cs g t S $;
+theorem rec_csI2 (g: wff) (t S: class) (w: set): $ w ec. S -> w ec. rec_cs g t S $;
+theorem rec_csE (g D: wff) (t S: class) (w: set) (h1: $ g /\ w = t -> D $) (h2: $ w ec. S -> D $): $ w ec. rec_cs g t S -> D $;
+theorem rec_mzE (w: set) (D: wff): $ w ec. mz -> D $;
+theorem rec_csEq (g h: wff) (t u S T: class): $ (g <-> h) -> t = u -> S = T -> rec_cs g t S = rec_cs h u T $;
+theorem rec_csSet (g: wff) (t S: class): $ ws_isSet S -> ws_isSet (rec_cs g t S) $;
+theorem rec_smallK (L: class) {x z s: set} (K: class x) (hL: $ iterEdge z x L <-> z ec. K $) (hs: $ ws_isSet K $):
+  $ rec_small L $;
+theorem rec_hypM (T L: class) {x z: set} (M: class x) (Mz: class z)
+  (hM: $ x =s z -> M = Mz $) (hd: $ iterEdge z x L -> pNat Mz /\ paLT Mz M $): $ rec_core T L -> rec_hyp T L $;
+--| The predecessor of a natural
+def rec_pd (N: class) (.w .m: set): class = $ {w | E. m ((pNat m /\ ms m = N) /\ w es. m)} $;
+theorem rec_pdEq (A B: class): $ A = B -> rec_pd A = rec_pd B $;
+theorem rec_pdS (A: class): $ pNat A -> rec_pd (ms A) = A $;
+theorem rec_pdLt (A: class): $ pNat A -> ~ A = mz -> pNat (rec_pd A) /\ paLT (rec_pd A) A $;
