@@ -1,12 +1,13 @@
 # SX, the typed pure subset of ya-lisp. (define-sx NAME (DEP ...) FORM ...) binds NAME to the checked
-# program, or ends the load with the refusal, and defines its functions as ordinary ya-lisp; import
-# this library whole, the expansion uses sx-checked. DEP are programs whose types and functions FORM
-# uses, their deps included; their functions must be in scope. The data of a program:
+# program, or ends the load with the refusal, and its functions to closures over the checked data:
+# their code is the data's, whatever the scope binds. DEP are programs whose types and functions FORM
+# uses, results of the checker only (a dep is checked again from its sources). The data of a program:
 #   (sx-program (DEP ...) (TYPE ...) (FN ...) (INSTANCE ...)), DEP closed under deps
 #   TYPE      (type NAME (PARAM ...) ((HEAD TYPE ...) ...))
 #   FN        (fn NAME (TVAR ...) ((PARAM TYPE) ...) TYPE (FN-PARAM ...) BODY SOURCE)
 #   INSTANCE  (instance FN ((FN-PARAM . FUNCTION) ...)), a specialization the program reaches
-#   TYPE      NAME | (NAME TYPE ...) | PARAM | TVAR | (-> TYPE ... TYPE), the last as a parameter's only
+#   TYPE      NAME | (NAME TYPE ...) | PARAM | TVAR | (-> TYPE ... TYPE), the last as a parameter's only;
+#             a function's result also Nat+, a non-zero Nat
 #   BODY      (var X) | (con HEAD BODY ...) | (call F ARG ...) | (pcall FN-PARAM BODY ...)
 #             | (let X TYPE BODY BODY) | (if BODY BODY BODY) | (match BODY TYPE (PAT BODY) ...),
 #             ARG for a function parameter (fn F) or (var FN-PARAM), else a BODY
@@ -16,7 +17,7 @@
 (define-library (SX lisp sx)
 	(import (owl toplevel))
 	(export
-		define-sx sx-check sx-checked sx-refused? sx-refusal-key sx-mangle number->nat nat->number
+		define-sx sx-check sx-checked sx-refused? sx-refusal-key sx-mangle sx-reserved-prefixes number->nat nat->number
 		sx-program-deps sx-program-types sx-program-fns sx-program-instances
 		sx-type-name sx-type-params sx-type-shapes
 		sx-fn-name sx-fn-tvars sx-fn-params sx-fn-result sx-fn-fn-params sx-fn-body sx-fn-source)
@@ -50,11 +51,14 @@
 
 		# --Names
 
-		# the generated code uses these; SX names cannot contain the / of its own names
+		# the forms of SX and of ya-lisp
 		(define reserved
 			'(quote quasiquote unquote unquote-splicing if let let* letrec lambda rlambda match define
 				define-type define-fn define-sx or and begin set! receive values _branch _define
-				_define-macro eq? car cdr pair? list error))
+				_define-macro))
+
+		# MM0 names of the encoding and the env of the exported code start so; no generated name may
+		(define sx-reserved-prefixes '("sx_" "sxe_" "sxn_" "sxr_" "sxt_" "sym_" "ws_" "natv" "rec_"))
 
 		(define (letter? c) (or (and (<= 65 c) (<= c 90)) (and (<= 97 c) (<= c 122))))
 		(define (digit? c) (and (<= 48 c) (<= c 57)))
@@ -337,6 +341,7 @@
 				(cond
 					((symbol? ty)
 						(cond
+							((eq? ty 'Nat+) (refuse no 'type "Nat+ is only a function's result type" ty))
 							((tvar? ty) (list 'tv ty))
 							((type-decl cx ty) => (λ (d) (if (pair? (cadr d)) (refuse no 'type "a type without its arguments" ty)) (t-of ty)))
 							(else (refuse no 'type "unknown type" ty))))
@@ -352,7 +357,7 @@
 		# the symbols of a surface type that name no type, in order
 		(define (type-vars cx ty)
 			(if (symbol? ty)
-				(if (type-decl cx ty) '() (list ty))
+				(if (or (type-decl cx ty) (eq? ty 'Nat+)) '() (list ty))
 				(fold (λ (acc x) (append acc (remove (λ (v) (memq v acc)) (type-vars cx x)))) '() (cdr ty))))
 
 		# the constructors of a type, ((HEAD TYPE ...) ...), or #f; Nat+ is a Nat but 'Z, what 'B0 holds
@@ -398,7 +403,7 @@
 				(if (not (= (length (cdr shape)) n)) (refuse no 'arity "wrong number of constructor arguments" where))
 				(map (λ (a) (subst-tv a (zip cons (cadr d) (cddr ty)))) (cdr shape))))
 
-		# a binder hides no variable or function
+		# a binder hides no variable or function; B is (var TYPE NONZERO) or (fnp TYPE #f)
 		(define (bind cx env x b)
 			(let ((no (cx-no cx)))
 				(check-name no "a variable" x)
@@ -407,39 +412,54 @@
 					((assq x (cx-sigs cx)) (refuse no 'shadow "a variable hides a function" x))
 					(else (cons (cons x b) env)))))
 
-		# a pattern against a type: (values CORE ((X . TYPE) ...) S)
-		(define (elab-pat cx p ty s)
+		# a pattern against a type, NONZERO if the value is a non-zero Nat:
+		# (values CORE ((X TYPE NONZERO) ...) S)
+		(define (elab-pat cx p ty nonzero s)
 			(let ((no (cx-no cx)))
 				(case (car p)
 					((pany) (values p '() s))
-					((pvar) (check-name no "a variable" (cadr p)) (values p (list (cons (cadr p) ty)) s))
+					((pvar)
+						(let ((x (cadr p)) (cs (ctors cx ty s)))
+							(check-name no "a variable" x)
+							(if (and cs (assq x cs)) (refuse no 'shadow "a pattern variable named as a constructor of its type" x))
+							(values p (list (list x ty nonzero)) s)))
 					((pnum)
 						(need-type cx 'Nat "a numeral")
-						(elab-pat cx (numeral-pat (cadr p)) ty (unify no ty (t-of 'Nat) s p)))
+						(elab-pat cx (numeral-pat (cadr p)) ty nonzero (unify no ty (t-of 'Nat) s p)))
 					((pcon)
 						(lets ((head (cadr p))
 								(s (case (car (walk ty s))
 									((t) s)
 									((mv) (lets ((oty s (owner-type cx head s))) (unify no ty oty s p)))
-									(else (refuse no 'type "a pattern on a value of an abstract type" p)))))
+									(else (refuse no 'type "a pattern on a value of an abstract type" p))))
+								(under-b0 (and (eq? head 'B0) (eq? (cadr (walk ty s)) 'Nat))))
 							(let loop ((ps (cddr p)) (ts (shape-args cx ty head (length (cddr p)) s p)) (out '()) (binds '()) (s s))
 								(if (null? ps)
 									(values (cons 'pcon (cons head (reverse out))) binds s)
-									(lets ((c bs s (elab-pat cx (car ps) (car ts) s)))
+									(lets ((c bs s (elab-pat cx (car ps) (car ts) under-b0 s)))
 										(let ((d (find (λ (x) (assq x binds)) (map car bs))))
 											(if d (refuse no 'duplicate "a variable twice in 1 pattern" d)))
 										(loop (cdr ps) (cdr ts) (cons c out) (append binds bs) s))))))
 					((por)
-						(lets ((c0 b0 s (elab-pat cx (cadr p) ty s)))
-							(let loop ((ps (cddr p)) (out (list c0)) (s s))
+						(lets ((c0 b0 s (elab-pat cx (cadr p) ty nonzero s)))
+							(let loop ((ps (cddr p)) (out (list c0)) (binds b0) (s s))
 								(if (null? ps)
-									(values (cons 'por (reverse out)) b0 s)
-									(lets ((c bs s (elab-pat cx (car ps) ty s)))
+									(values (cons 'por (reverse out)) binds s)
+									(lets ((c bs s (elab-pat cx (car ps) ty nonzero s)))
 										(if (not (and (= (length bs) (length b0)) (all (λ (b) (assq (car b) b0)) bs)))
 											(refuse no 'or-pattern "alternatives bind different variables" p))
 										(loop (cdr ps) (cons c out)
-											(fold (λ (s b) (unify no (cdr b) (cdr (assq (car b) b0)) s (car b))) s bs)))))))
+											(map (λ (b) (list (car b) (cadr b) (and (caddr b) (caddr (assq (car b) bs))))) binds)
+											(fold (λ (s b) (unify no (cadr b) (cadr (assq (car b) b0)) s (car b))) s bs)))))))
 					(else (refuse no 'syntax "not a pattern" p)))))
+
+		# whether the pattern of a Nat matches 'Z
+		(define (matches-z? p)
+			(case (car p)
+				((pany pvar) #t)
+				((pcon) (and (eq? (cadr p) 'Z) (null? (cddr p))))
+				((por) (any matches-z? (cdr p)))
+				(else #f)))
 
 		(define (pat->source p)
 			(case (car p)
@@ -456,33 +476,60 @@
 				(λ (row) (if (eq? (car (car row)) 'por) (expand-first (map (λ (q) (cons q (cdr row))) (cdr (car row)))) (list row)))
 				rows))
 
+		(define (wilds n) (map (λ (_) '(pany)) (iota 0 1 n)))
+
+		(define (row-heads rows)
+			(fold (λ (acc r) (let ((p (car r))) (if (and (eq? (car p) 'pcon) (not (memq (cadr p) acc))) (cons (cadr p) acc) acc))) '() rows))
+
+		# the rows for values of the constructor HEAD of arity N, its arguments first
+		(define (specialize rows head n)
+			(append-map
+				(λ (r)
+					(let ((p (car r)))
+						(cond
+							((wild? p) (list (append (wilds n) (cdr r))))
+							((eq? (cadr p) head) (list (append (cddr p) (cdr r))))
+							(else '()))))
+				rows))
+
+		(define (defaults rows) (map cdr (filter (λ (r) (wild? (car r))) rows)))
+
 		(define (witness cx rows tys s)
 			(if (null? tys)
 				(if (null? rows) '() #f)
-				(lets ((rows (expand-first rows))
-						(cs (ctors cx (car tys) s))
-						(heads (fold (λ (acc r) (let ((p (car r))) (if (and (eq? (car p) 'pcon) (not (memq (cadr p) acc))) (cons (cadr p) acc) acc))) '() rows))
-						(wilds (λ (n) (map (λ (_) '(pany)) (iota 0 1 n)))))
+				(lets ((rows (expand-first rows)) (cs (ctors cx (car tys) s)) (heads (row-heads rows)))
 					(if (and cs (all (λ (c) (memq (car c) heads)) cs))
 						(let loop ((cs cs))
 							(if (null? cs) #f
 								(let* ((c (car cs)) (n (length (cdr c)))
-										(spec (append-map
-											(λ (r)
-												(let ((p (car r)))
-													(cond
-														((wild? p) (list (append (wilds n) (cdr r))))
-														((eq? (cadr p) (car c)) (list (append (cddr p) (cdr r))))
-														(else '()))))
-											rows))
-										(w (witness cx spec (append (cdr c) (cdr tys)) s)))
+										(w (witness cx (specialize rows (car c) n) (append (cdr c) (cdr tys)) s)))
 									(if w (cons (cons 'pcon (cons (car c) (take w n))) (drop w n)) (loop (cdr cs))))))
-						(let ((w (witness cx (map cdr (filter (λ (r) (wild? (car r))) rows)) (cdr tys) s)))
+						(let ((w (witness cx (defaults rows) (cdr tys) s)))
 							(and w
 								(let ((missing (and cs (pair? heads) (find (λ (c) (not (memq (car c) heads))) cs))))
 									(cons (if missing (cons 'pcon (cons (car missing) (wilds (length (cdr missing))))) '(pany)) w))))))))
 
-		# --Expressions: (values CORE TYPE S); EXPECT a type or #f; ENV ((X var TYPE) | (X fnp TYPE) ...)
+		# whether a value of the types TYS matches the patterns Q and no row
+		(define (useful? cx rows q tys s)
+			(if (null? tys)
+				(null? rows)
+				(let ((rows (expand-first rows)) (p (car q)) (cs (ctors cx (car tys) s)))
+					(case (car p)
+						((por) (any (λ (a) (useful? cx rows (cons a (cdr q)) tys s)) (cdr p)))
+						((pcon)
+							(let ((c (and cs (assq (cadr p) cs))))
+								(and c (useful? cx (specialize rows (car c) (length (cdr c))) (append (cddr p) (cdr q)) (append (cdr c) (cdr tys)) s))))
+						(else
+							(if (and cs (let ((heads (row-heads rows))) (all (λ (c) (memq (car c) heads)) cs)))
+								(any
+									(λ (c)
+										(let ((n (length (cdr c))))
+											(useful? cx (specialize rows (car c) n) (append (wilds n) (cdr q)) (append (cdr c) (cdr tys)) s)))
+									cs)
+								(useful? cx (defaults rows) (cdr q) (cdr tys) s)))))))
+
+		# --Expressions: (values CORE TYPE NONZERO S), NONZERO if the value is known to be a non-zero Nat;
+		# EXPECT a type or #f; ENV ((X var TYPE NONZERO) | (X fnp TYPE #f) ...)
 
 		# an argument for a function parameter: a function parameter, or a top-level function without any
 		(define (fn-arg cx env a ty s)
@@ -507,14 +554,14 @@
 						(case (car e)
 							((num)
 								(need-type cx 'Nat "a numeral")
-								(values (numeral-core (cadr e)) (t-of 'Nat) (expect-unify cx (t-of 'Nat) expect s e)))
+								(values (numeral-core (cadr e)) (t-of 'Nat) (not (eq? (cadr e) 0)) (expect-unify cx (t-of 'Nat) expect s e)))
 							((con) (elab-con cx env e expect s))
 							((ref)
 								(let ((x (cadr e)))
 									(cond
 										((assq x env) => (λ (b)
 											(if (eq? (cadr b) 'fnp) (refuse no 'closure "a function parameter used as a value" x))
-											(values (list 'var x) (caddr b) (expect-unify cx (caddr b) expect s e))))
+											(values (list 'var x) (caddr b) (cadddr b) (expect-unify cx (caddr b) expect s e))))
 										((assq x (cx-sigs cx)) (refuse no 'closure "a function used as a value" x))
 										(else (refuse no 'unbound "unbound variable" x)))))
 							((app)
@@ -524,25 +571,25 @@
 											(if (eq? (cadr b) 'var) (refuse no 'non-sx-call "a variable applied as a function" f))
 											(let ((ty (caddr b)))
 												(check-arity cx f (length (cadr ty)) (cddr e))
-												(lets ((args s (elab-args cx env (cddr e) (cadr ty) s)))
-													(values (cons 'pcall (cons f args)) (caddr ty) (expect-unify cx (caddr ty) expect s e))))))
+												(lets ((args nonzeros s (elab-args cx env (cddr e) (cadr ty) s)))
+													(values (cons 'pcall (cons f args)) (caddr ty) #f (expect-unify cx (caddr ty) expect s e))))))
 										((assq f (cx-sigs cx)) (elab-call cx env e expect s))
 										(else (refuse no 'non-sx-call "not an SX function" f)))))
 							((let let*) (elab-let cx env e expect s))
 							((if)
 								(need-type cx 'Bool "if")
-								(lets ((c ct s (elab cx env (cadr e) (t-of 'Bool) s))
-										(a at s (elab cx env (caddr e) expect s))
-										(b bt s (elab cx env (cadddr e) at s)))
-									(values (list 'if c a b) at s)))
+								(lets ((c ct cn s (elab cx env (cadr e) (t-of 'Bool) s))
+										(a at an s (elab cx env (caddr e) expect s))
+										(b bt bn s (elab cx env (cadddr e) at s)))
+									(values (list 'if c a b) at (and an bn) s)))
 							((match) (elab-match cx env e expect s))
 							(else (refuse no 'syntax "not an expression" e)))))
 
 				(define (elab-args cx env es tys s)
-					(if (null? es) (values '() s)
-						(lets ((a at s (elab cx env (car es) (car tys) s))
-								(rest s (elab-args cx env (cdr es) (cdr tys) s)))
-							(values (cons a rest) s))))
+					(if (null? es) (values '() '() s)
+						(lets ((a at an s (elab cx env (car es) (car tys) s))
+								(rest nonzeros s (elab-args cx env (cdr es) (cdr tys) s)))
+							(values (cons a rest) (cons an nonzeros) s))))
 
 				(define (elab-call cx env e expect s)
 					(lets ((f (cadr e)) (sig (cdr (assq f (cx-sigs cx))))
@@ -551,43 +598,52 @@
 						(check-arity cx f (length (cadr sig)) (cddr e))
 						(let loop ((es (cddr e)) (ps (map (λ (p) (subst-tv p sub)) (cadr sig))) (out '()) (s s))
 							(cond
-								((null? es) (values (cons 'call (cons f (reverse out))) result (expect-unify cx result expect s e)))
+								((null? es) (values (cons 'call (cons f (reverse out))) result (list-ref sig 4) (expect-unify cx result expect s e)))
 								((eq? (car (car ps)) 'fun)
 									(lets ((a s (fn-arg cx env (car es) (car ps) s))) (loop (cdr es) (cdr ps) (cons a out) s)))
 								(else
-									(lets ((a at s (elab cx env (car es) (car ps) s))) (loop (cdr es) (cdr ps) (cons a out) s)))))))
+									(lets ((a at an s (elab cx env (car es) (car ps) s))) (loop (cdr es) (cdr ps) (cons a out) s)))))))
 
 				(define (elab-con cx env e expect s)
 					(lets ((head (cadr e)) (args (cddr e))
 							(target (and expect (walk expect s)))
 							(ty s (if (and target (eq? (car target) 't)) (values target s) (owner-type cx head s)))
-							(cores s (elab-args cx env args (shape-args cx ty head (length args) s e) s)))
-						(if (and (eq? (cadr ty) 'Nat) (eq? head 'B0) (equal? cores '((con Z))))
-							(refuse (cx-no cx) 'canonical "('B0 'Z) is not a Nat" e))
-						(values (cons 'con (cons head cores)) ty (expect-unify cx ty expect s e))))
+							(cores nonzeros s (elab-args cx env args (shape-args cx ty head (length args) s e) s))
+							(nat (eq? (cadr ty) 'Nat)))
+						(if (and nat (eq? head 'B0) (not (car nonzeros)))
+							(refuse (cx-no cx) 'canonical "the argument of 'B0 is not known to be a non-zero Nat" e))
+						(values (cons 'con (cons head cores)) ty (and nat (memq head '(B0 B1)) #t) (expect-unify cx ty expect s e))))
 
 				(define (elab-let cx env e expect s)
 					(let ((bs (cadr e)) (seq (eq? (car e) 'let*)))
 						(let ((d (duplicate (map car bs)))) (if d (refuse (cx-no cx) 'duplicate "a name twice in 1 let" d)))
 						(let loop ((bs bs) (inner env) (done '()) (s s))
 							(if (null? bs)
-								(lets ((body bt s (elab cx inner (caddr e) expect s)))
-									(values (fold (λ (body b) (list 'let (car b) (cadr b) (caddr b) body)) body done) bt s))
-								(lets ((x (car (car bs))) (core ty s (elab cx (if seq inner env) (cadr (car bs)) #f s)))
-									(loop (cdr bs) (bind cx inner x (list 'var ty)) (cons (list x ty core) done) s))))))
+								(lets ((body bt bn s (elab cx inner (caddr e) expect s)))
+									(values (fold (λ (body b) (list 'let (car b) (cadr b) (caddr b) body)) body done) bt bn s))
+								(lets ((x (car (car bs))) (core ty nonzero s (elab cx (if seq inner env) (cadr (car bs)) #f s)))
+									(loop (cdr bs) (bind cx inner x (list 'var ty nonzero)) (cons (list x ty core) done) s))))))
 
 				(define (elab-match cx env e expect s)
-					(lets ((no (cx-no cx)) (scrut sty s (elab cx env (cadr e) #f s)))
+					(lets ((no (cx-no cx)) (scrut sty snz s (elab cx env (cadr e) #f s))
+							# a scrutinee variable of a Nat is non-zero in an arm that 'Z does not reach
+							(nat-var (and (eq? (car scrut) 'var) (eq? (cadr (walk sty s)) 'Nat))))
 						(if (not (eq? (car (walk sty s)) 't)) (refuse no 'type "a match on a value of an abstract type" (cadr e)))
-						(let loop ((arms (cddr e)) (out '()) (rty expect) (s s))
+						(let loop ((arms (cddr e)) (out '()) (rty expect) (nonzero #t) (s s))
 							(if (null? arms)
 								(let ((w (witness cx (map (λ (arm) (list (car arm))) (reverse out)) (list sty) s)))
 									(if w (refuse no 'non-exhaustive "match does not cover" (pat->source (car w))))
-									(values (cons 'match (cons scrut (cons sty (reverse out)))) rty s))
-								(lets ((p binds s (elab-pat cx (car (car arms)) sty s))
-										(inner (fold (λ (env b) (bind cx env (car b) (list 'var (cdr b)))) env binds))
-										(body bty s (elab cx inner (cadr (car arms)) rty s)))
-									(loop (cdr arms) (cons (list p body) out) (or rty bty) s))))))
+									(values (cons 'match (cons scrut (cons sty (reverse out)))) rty nonzero s))
+								(lets ((p binds s (elab-pat cx (car (car arms)) sty snz s))
+										(before (map car out))
+										(inner (fold (λ (env b) (bind cx env (car b) (list 'var (cadr b) (caddr b)))) env binds))
+										(inner (if (and nat-var (not (and (matches-z? p) (not (any matches-z? before)))))
+											(cons (list (cadr scrut) 'var sty #t) inner)
+											inner)))
+									(if (not (useful? cx (map (λ (q) (list q)) before) (list p) (list sty) s))
+										(refuse no 'unreachable "no value reaches the arm" (pat->source p)))
+									(lets ((body bty bn s (elab cx inner (cadr (car arms)) rty s)))
+										(loop (cdr arms) (cons (list p body) out) (or rty bty) (and nonzero bn) s)))))))
 				elab))
 
 		# --Programs
@@ -634,18 +690,22 @@
 								(caddr d))))
 					decls)))
 
-		# (NAME TVARS PARAM-TYPES RESULT FN-PARAMS)
+		# (NAME TVARS PARAM-TYPES RESULT FN-PARAMS NONZERO), NONZERO for the result Nat+
 		# TVARS #f: the symbols that name no type; a dep's are recorded, as a later type may take their names
 		(define (signature cx name tvars params result)
-			(let* ((tvars (or tvars
+			(let* ((nonzero (eq? result 'Nat+))
+					(result (if nonzero 'Nat result))
+					(tvars (or tvars
 						(fold (λ (acc ty) (append acc (remove (λ (v) (memq v acc)) (type-vars cx ty)))) '()
 							(append (map cadr params) (list result)))))
 					(tvar? (λ (x) (memq x tvars))))
+				(if nonzero (need-type cx 'Nat "Nat+"))
 				(for-each (λ (v) (check-name (cx-no cx) "a type variable" v)) tvars)
 				(list name tvars
 					(map (λ (p) (resolve-type cx (cadr p) tvar?)) params)
 					(resolve-type cx result tvar?)
-					(map car (filter (λ (p) (and (pair? (cadr p)) (eq? (car (cadr p)) '->))) params)))))
+					(map car (filter (λ (p) (and (pair? (cadr p)) (eq? (car (cadr p)) '->))) params))
+					nonzero)))
 
 		(define (sub-cores core)
 			(case (car core)
@@ -692,21 +752,86 @@
 			(lets ((no (cx-no cx)) (name (list-ref f 1)) (params (list-ref f 2))
 					(sig (cdr (assq name (cx-sigs cx)))) (ptys (cadr sig)) (result (caddr sig)))
 				(let ((d (duplicate (map car params)))) (if d (refuse no 'duplicate "a parameter twice" d)))
-				(lets ((env (fold (λ (env p) (bind cx env (car p) (list (if (eq? (car (cdr p)) 'fun) 'fnp 'var) (cdr p))))
+				(lets ((env (fold (λ (env p) (bind cx env (car p) (list (if (eq? (car (cdr p)) 'fun) 'fnp 'var) (cdr p) #f)))
 							'() (zip cons (map car params) ptys)))
-						(body bty s (elab cx env (list-ref f 4) result (cons 0 '())))
-						(body (zonk-core no body s))
-						(helpers (let-names body)))
-					(let ((d (duplicate helpers))) (if d (refuse no 'duplicate "a let name twice in 1 function, as a helper def's" d)))
+						(body bty nonzero s (elab cx env (list-ref f 4) result (cons 0 '())))
+						(body (zonk-core no body s)))
+					(if (and (list-ref sig 4) (not nonzero))
+						(refuse no 'canonical "the result is not known to be non-zero, as Nat+ says" name))
+					(let ((d (duplicate (let-names body)))) (if d (refuse no 'duplicate "a let name twice in 1 function, as a helper def's" d)))
 					(check-mangled no "variables" (append (map car params) (binders body)))
+					(list 'fn name (car sig) (map2 (λ (p t) (list (car p) (surface t))) params ptys)
+						(if (list-ref sig 4) 'Nat+ (surface result)) (list-ref sig 3) body (list-ref f 5)))))
+
+		(define (fn-vars f) (append (map car (sx-fn-params f)) (binders (sx-fn-body f))))
+
+		(define (join . parts)
+			(string->symbol (foldr (λ (p acc) (string-append (if (symbol? p) (symbol->string (sx-mangle p)) p) acc)) "" parts)))
+
+		(define (infix? p str)
+			(let ((a (string->list p)))
+				(let loop ((b (string->list str)))
+					(and (<= (length a) (length b)) (or (equal? a (take b (length a))) (loop (cdr b)))))))
+
+		(define (reserved-prefix? m) (any (λ (p) (prefix? p (symbol->string m))) sx-reserved-prefixes))
+
+		(define (heads-of types)
+			(fold (λ (acc h) (if (memq h acc) acc (cons h acc))) '() (append-map (λ (d) (map car (caddr d))) types)))
+
+		# the MM0 names of the types, head symbols and functions, of the encoding and the exporter:
+		# ((NAME . ORIGIN) ...), ORIGIN (type T) (head S) (function F) or (let F X); symbols are mangled
+		(define (mm0-names types fns)
+			(append
+				(append-map
+					(λ (d)
+						(let ((t (car d)) (o (list 'type (car d))))
+							(map (λ (n) (cons n o))
+								(append
+									(list (join "sx_is" t) (join "sxr_" t) (join "sxt_" t) (join "sx_is" t "Ind"))
+									(map (λ (sh) (join "sx_is" t "_" (car sh))) (caddr d))))))
+					types)
+				(append-map
+					(λ (h)
+						(map (λ (n) (cons n (list 'head h)))
+							(list (join "sym_" h) (join "sx_" h) (join "sym_" h "_nat") (join "sx_" h "_set") (join "sx_" h "_eq"))))
+					(heads-of types))
+				(append-map
+					(λ (f)
+						(let ((g (sx-fn-name f)))
+							(append
+								(map (λ (n) (cons n (list 'function g))) (list (join g) (join g "_step") (join g "_eq")))
+								(map (λ (x) (cons (join g "_" x) (list 'let g x))) (let-names (sx-fn-body f))))))
+					fns)))
+
+		# generated MM0 names are distinct and have no prefix of the encoding, and no variable has one
+		(define (check-mm0-names no types fns)
+			(let ((names (mm0-names types fns)))
+				(for-each
+					(λ (h)
+						(if (infix? "_ne_" (string-append (symbol->string (sx-mangle h)) "_"))
+							(refuse no 'mangle "a head symbol's MM0 name holds _ne_ or ends in _ne, as sym_S_ne_T separates 2 heads" h)))
+					(heads-of types))
+				(for-each
+					(λ (n)
+						(if (and (memq (car (cdr n)) '(function let)) (reserved-prefix? (car n)))
+							(refuse no 'name "a generated MM0 name has a prefix of the encoding" (car n) (cdr n))))
+					names)
+				(let ((seen (fold
+							(λ (seen n)
+								(let ((o (get seen (car n) #f)))
+									(if (and o (not (equal? o (cdr n)))) (refuse no 'mangle "2 generated MM0 names are the same" (car n) o (cdr n)))
+									(put seen (car n) (cdr n))))
+							empty names)))
 					(for-each
-						(λ (x)
-							(let ((helper (string->symbol (string-append (symbol->string (sx-mangle name)) "_" (symbol->string (sx-mangle x))))))
-								(if (any (λ (g) (eq? (sx-mangle (car g)) helper)) (cx-sigs cx))
-									(refuse no 'mangle "a let's helper def has a function's MM0 name" name x))))
-						helpers)
-					(list 'fn name (car sig) (map2 (λ (p t) (list (car p) (surface t))) params ptys) (surface result)
-						(list-ref sig 3) body (list-ref f 5)))))
+						(λ (f)
+							(for-each
+								(λ (x)
+									(let ((m (sx-mangle x)))
+										(cond
+											((get seen m #f) => (λ (o) (refuse no 'mangle "a variable has a generated MM0 name" x o)))
+											((reserved-prefix? m) (refuse no 'name "a variable's MM0 name has a prefix of the encoding" x)))))
+								(fn-vars f)))
+						fns))))
 
 		# the specializations reached from the functions of MINE without function parameters
 		(define (instances fns mine)
@@ -730,8 +855,8 @@
 					((member (car todo) done) (loop (cdr todo) done))
 					(else (loop (append (cdr todo) (calls (sx-fn-body (fn-of (cadr (car todo)))) (caddr (car todo)))) (cons (car todo) done))))))
 
-		# (sx-program ...) or a refusal
-		(define (sx-check deps forms)
+		# (sx-program ...) or a refusal; DEPS are checked already
+		(define (check-checked deps forms)
 			(call/cc
 				(λ (no)
 					(lets ((deps (all-deps deps))
@@ -744,110 +869,157 @@
 							(cx0 (list no types '())))
 						(for-each (λ (f) (check-name no "a function" (cadr f))) mine)
 						(let ((d (duplicate names))) (if d (refuse no 'duplicate "a function defined twice" d)))
-						(for-each
-							(λ (f)
-								(if (any (λ (p) (prefix? p (symbol->string (sx-mangle (cadr f))))) '("sx_" "sym_" "ws_"))
-									(refuse no 'name "a function's MM0 name has a prefix of the encoding" (cadr f))))
-							mine)
 						(check-mangled no "functions" names)
 						(lets ((sigs (append
 									(map (λ (f) (signature cx0 (sx-fn-name f) (sx-fn-tvars f) (sx-fn-params f) (sx-fn-result f))) theirs)
 									(map (λ (f) (signature cx0 (cadr f) #f (list-ref f 2) (list-ref f 3))) mine)))
 								(checked (map (λ (f) (check-fn (list no types sigs) f)) mine)))
+							(check-mm0-names no types (append theirs checked))
 							(list 'sx-program deps mine-types checked (instances (append theirs checked) checked)))))))
+
+		(define (type-source t)
+			(list 'define-type
+				(if (null? (sx-type-params t)) (sx-type-name t) (cons (sx-type-name t) (sx-type-params t)))
+				(cons 'or (map (λ (sh) (if (null? (cdr sh)) (list 'quote (car sh)) (cons (list 'quote (car sh)) (cdr sh)))) (sx-type-shapes t)))))
+
+		(define (program-shape? p)
+			(and (list? p) (= (length p) 5) (eq? (car p) 'sx-program) (all list? (cdr p))
+				(all (λ (t) (and (list? t) (= (length t) 4) (eq? (car t) 'type) (list? (sx-type-shapes t)) (all pair? (sx-type-shapes t))))
+					(sx-program-types p))
+				(all (λ (f) (and (list? f) (= (length f) 8) (eq? (car f) 'fn))) (sx-program-fns p))))
+
+		# OK, the deps checked, dep-first, with D's deps and D, if D is what the checker makes of its sources
+		(define (check-dep no ok d)
+			(cond
+				((member d ok) ok)
+				((not (program-shape? d)) (refuse no 'dep "not a program of the checker" d))
+				(else
+					(let* ((ok (fold (λ (ok x) (check-dep no ok x)) ok (sx-program-deps d)))
+							(again (check-checked (sx-program-deps d)
+								(append (map type-source (sx-program-types d)) (map sx-fn-source (sx-program-fns d))))))
+						(if (not (equal? again d))
+							(refuse no 'dep "not what the checker makes of its sources" (map sx-fn-name (sx-program-fns d))))
+						(append ok (list d))))))
+
+		# (sx-program ...) or a refusal
+		(define (sx-check deps forms)
+			(call/cc
+				(λ (no)
+					(if (not (list? deps)) (refuse no 'dep "deps are a list" deps))
+					(fold (λ (ok d) (check-dep no ok d)) '() deps)
+					(check-checked deps forms))))
 
 		(define (sx-checked deps forms)
 			(let ((p (sx-check deps forms)))
 				(if (sx-refused? p) (error "SX refused:" (cdr p)) p)))
 
-		# --Code: the functions as ya-lisp, from the parsed forms. (values LISP N), N the next fresh name
+		# --Code: closures over the cores of the checked functions, no name of a scope in them. A core
+		# compiles to (λ (TAB ENV) VALUE): TAB the vector of the functions, each (λ (TAB ARGS) VALUE),
+		# ENV the values of NAMES
 
-		(define (constant? e) (or (eq? (car e) 'num) (and (eq? (car e) 'con) (all constant? (cddr e)))))
+		(define (index-of x xs) (let loop ((xs xs) (i 0)) (if (eq? (car xs) x) i (loop (cdr xs) (+ i 1)))))
 
-		(define (datum e)
-			(cond
-				((eq? (car e) 'num) (number->nat (cadr e)))
-				((null? (cddr e)) (cadr e))
-				(else (cons (cadr e) (map datum (cddr e))))))
+		(define (core-constant? c) (and (eq? (car c) 'con) (all core-constant? (cddr c))))
 
-		(define (gen-sym prefix n) (string->symbol (string-append prefix (number->string n 10))))
+		(define (core-datum c) (if (null? (cddr c)) (cadr c) (cons (cadr c) (map core-datum (cddr c)))))
 
-		# the alternatives of a pattern: ((TEST ...) ((X . PATH) ...)) ...
-		(define (alternatives p path)
+		# the bindings ((X . VALUE) ...) consed to ACC if P matches V, else #f
+		(define (pmatch p v acc)
 			(case (car p)
-				((pvar) (list (list '() (list (cons (cadr p) path)))))
-				((pnum) (alternatives (numeral-pat (cadr p)) path))
-				((por) (append-map (λ (q) (alternatives q path)) (cdr p)))
+				((pany) acc)
+				((pvar) (cons (cons (cadr p) v) acc))
 				((pcon)
 					(if (null? (cddr p))
-						(list (list (list (list 'eq? path (list 'quote (cadr p)))) '()))
-						(let loop ((ps (cddr p)) (rest (list 'cdr path))
-								(acc (list (list (list (list 'pair? path) (list 'eq? (list 'car path) (list 'quote (cadr p)))) '()))))
-							(if (null? ps) acc
-								(loop (cdr ps) (list 'cdr rest)
-									(append-map
-										(λ (a) (map (λ (b) (list (append (car a) (car b)) (append (cadr a) (cadr b)))) (alternatives (car ps) (list 'car rest))))
-										acc))))))
-				(else (list (list '() '())))))
+						(and (eq? v (cadr p)) acc)
+						(and (pair? v) (eq? (car v) (cadr p))
+							(let loop ((ps (cddr p)) (vs (cdr v)) (acc acc))
+								(cond
+									((null? ps) (and (null? vs) acc))
+									((not (pair? vs)) #f)
+									(else (let ((acc (pmatch (car ps) (car vs) acc))) (and acc (loop (cdr ps) (cdr vs) acc)))))))))
+				((por) (let loop ((ps (cdr p))) (and (pair? ps) (or (pmatch (car ps) v acc) (loop (cdr ps))))))
+				(else #f)))
 
-		(define gen
-			(let ()
-				(define (gen e n)
-					(case (car e)
-						((num) (values (list 'quote (datum e)) n))
-						((con)
-							(if (constant? e)
-								(values (list 'quote (datum e)) n)
-								(lets ((args n (gen-list (cddr e) n))) (values (cons 'list (cons (list 'quote (cadr e)) args)) n))))
-						((ref) (values (cadr e) n))
-						((app) (lets ((args n (gen-list (cddr e) n))) (values (cons (cadr e) args) n)))
-						((let let*)
-							(lets ((rhs n (gen-list (map cadr (cadr e)) n)) (body n (gen (caddr e) n)))
-								(values (list (car e) (map2 (λ (b r) (list (car b) r)) (cadr e) rhs) body) n)))
-						((if)
-							(lets ((cs n (gen-list (cdr e) n)))
-								(values (list 'if (list 'eq? (car cs) ''True) (cadr cs) (caddr cs)) n)))
-						((match)
-							(lets ((v (gen-sym "sx/m" n)) (scrut n (gen (cadr e) (+ n 1))) (arms n (gen-arms (cddr e) v n)))
-								(values (list 'let (list (list v scrut)) arms) n)))))
+		(define (outside tab i n)
+			(λ args
+				(if (= (length args) n)
+					((vector-ref tab i) tab args)
+					(error "sx: wrong number of arguments" args))))
 
-				(define (gen-list es n)
-					(if (null? es) (values '() n)
-						(lets ((a n (gen (car es) n)) (rest n (gen-list (cdr es) n)))
-							(values (cons a rest) n))))
+		# INDEX: an ff from a function's name to (I . ARITY)
+		(define (compile-core core names index)
+			(define (each cs names) (map (λ (c) (compile-core c names index)) cs))
+			(define (values-of cs tab env) (map (λ (c) (c tab env)) cs))
+			(case (car core)
+				((var) (let ((i (index-of (cadr core) names))) (λ (tab env) (list-ref env i))))
+				((con)
+					(if (core-constant? core)
+						(let ((d (core-datum core))) (λ (tab env) d))
+						(let ((h (cadr core)) (cs (each (cddr core) names))) (λ (tab env) (cons h (values-of cs tab env))))))
+				((fn) (let ((g (get index (cadr core) #f))) (λ (tab env) (outside tab (car g) (cdr g)))))
+				((call)
+					(let ((i (car (get index (cadr core) #f))) (cs (each (cddr core) names)))
+						(λ (tab env) ((vector-ref tab i) tab (values-of cs tab env)))))
+				((pcall)
+					(let ((i (index-of (cadr core) names)) (cs (each (cddr core) names)))
+						(λ (tab env) (apply (list-ref env i) (values-of cs tab env)))))
+				((let)
+					(let ((rhs (compile-core (list-ref core 3) names index)) (body (compile-core (list-ref core 4) (cons (cadr core) names) index)))
+						(λ (tab env) (body tab (cons (rhs tab env) env)))))
+				((if)
+					(let ((c (compile-core (cadr core) names index))
+							(a (compile-core (caddr core) names index))
+							(b (compile-core (cadddr core) names index)))
+						(λ (tab env) (if (eq? (c tab env) 'True) (a tab env) (b tab env)))))
+				((match)
+					(let ((scrut (compile-core (cadr core) names index))
+							(arms (map (λ (arm) (let ((xs (pat-vars (car arm)))) (list (car arm) xs (compile-core (cadr arm) (append xs names) index))))
+								(cdddr core))))
+						(λ (tab env)
+							(let ((v (scrut tab env)))
+								(let loop ((arms arms))
+									(if (null? arms)
+										(error "sx: no arm matches" v)
+										(let ((b (pmatch (car (car arms)) v '())))
+											(if b
+												((caddr (car arms)) tab (append (map (λ (x) (cdr (assq x b))) (cadr (car arms))) env))
+												(loop (cdr arms))))))))))
+				(else (error "sx: not a core" core))))
 
-				(define (gen-arms arms v n)
-					(if (null? arms)
-						(values (list 'error "sx: no arm matches" v) n)
-						(lets ((alts (alternatives (car (car arms)) v))
-								(body n (gen (cadr (car arms)) n))
-								(rest n (gen-arms (cdr arms) v n)))
-							(if (null? (cdr alts))
-								(values (list 'if (cons 'and (car (car alts))) (list 'let (map (λ (b) (list (car b) (cdr b))) (cadr (car alts))) body) rest) n)
-								(lets ((k (gen-sym "sx/k" n)) (vars (map car (cadr (car alts)))))
-									(values
-										(list 'let (list (list k (list 'lambda vars body)))
-											(foldr (λ (alt no) (list 'if (cons 'and (car alt)) (cons k (map (λ (x) (cdr (assq x (cadr alt)))) vars)) no)) rest alts))
-										(+ n 1)))))))
-				gen))
+		# the functions FNS as procedures, 1 per function
+		(define (link fns)
+			(lets ((index (let loop ((fns fns) (i 0) (index empty))
+						(if (null? fns) index (loop (cdr fns) (+ i 1) (put index (sx-fn-name (car fns)) (cons i (length (sx-fn-params (car fns)))))))))
+					(tab (list->vector (map (λ (f) (compile-core (sx-fn-body f) (map car (sx-fn-params f)) index)) fns))))
+				(map (λ (f) (let ((g (get index (sx-fn-name f) #f))) (outside tab (car g) (cdr g)))) fns)))
 
-		(define (gen-program name deps sources forms)
-			(let* ((fns (filter (λ (f) (eq? (car f) 'sfn)) forms))
-					(names (map cadr fns))
-					(lambdas (map (λ (f) (lets ((body n (gen (list-ref f 4) 0))) (list (cadr f) (list 'lambda (map car (list-ref f 2)) body)))) fns)))
-				(cons
-					(list 'define name (list 'sx-checked (cons 'list deps) (list 'quote sources)))
-					(if (null? fns) '() (list (list '_define names (list 'letrec lambdas (cons 'list names))))))))
+		# (PROGRAM FUNCTION ...), or the load ends with the refusal
+		(define (sx-load name deps forms)
+			(lets ((p (sx-checked deps forms))
+					(fns (append (append-map sx-program-fns (sx-program-deps p)) (sx-program-fns p)))
+					(r (call/cc
+						(λ (no)
+							(check-name no "a program" name)
+							(if (memq name (map sx-fn-name fns)) (refuse no 'duplicate "the program is named as a function" name))
+							#f))))
+				(if r (error "SX refused:" (cdr r)))
+				(cons p (drop (link fns) (- (length fns) (length (sx-program-fns p)))))))
 
 		(define (expand-sx form)
 			(call/cc
 				(λ (no)
 					(if (not (and (list? form) (>= (length form) 3) (symbol? (cadr form)) (list? (caddr form)) (all symbol? (caddr form))))
 						(refuse no 'syntax "define-sx takes NAME (DEP ...) FORM ..." form))
-					(let ((forms (parse-forms no (cdddr form))))
-						(if (find (λ (f) (and (eq? (car f) 'sfn) (eq? (cadr f) (cadr form)))) forms)
-							(refuse no 'duplicate "the program is named as 1 of its functions" (cadr form)))
-						(list '__repl_begin (list 'quote (gen-program (cadr form) (caddr form) (cdddr form) forms)))))))
+					(lets ((name (cadr form)) (deps (caddr form)) (forms (parse-forms no (cdddr form))))
+						(if (find (λ (f) (and (eq? (car f) 'sfn) (eq? (cadr f) name))) forms)
+							(refuse no 'duplicate "the program is named as 1 of its functions" name))
+						(if (memq name deps) (refuse no 'duplicate "the program is named as 1 of its deps" name))
+						# procedures, not names, so that the scope of the use changes nothing
+						(list '__repl_begin
+							(list 'quote
+								(list
+									(list '_define (cons name (map cadr (filter (λ (f) (eq? (car f) 'sfn)) forms)))
+										(list (list 'quote sx-load) (list 'quote name) (cons (list 'quote (λ xs xs)) deps) (list 'quote (cdddr form)))))))))))
 
 		(_define-macro define-sx
 			(λ (form free)
