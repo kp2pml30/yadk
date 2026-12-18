@@ -21,4 +21,10 @@
 		# (if (nat-odd? n) `(Some (pair ,(quad n) ,(quad n))) 'None)
 		(def F both ((X class)) class #"ws_if (nat_odd_p X = sx_True) (sx_Some (sx_pair (quad X) (quad X))) sx_None")
 		# (if (not (equal? a b)) 'True 'False) on a pair
-		(def F differ ((X class)) class #"ws_if (~ sx_arg1 X = sx_arg2 X) sx_True sx_False")))
+		(def F differ ((X class)) class #"ws_if (~ sx_arg1 X = sx_arg2 X) sx_True sx_False")
+		# (match n ((or 'Z ('B0 _)) 'True) (_ 'False))
+		(def F even_p ((X class)) class #"ws_if (sx_head X = sym_Z \/ sx_head X = sym_B0) sx_True sx_False")
+		# (match p (('pair ('B1 _) ('B1 _)) 'True) (_ 'False)), the pattern a conjunction
+		(def F both_odd ((X class)) class #"ws_if (sx_head (sx_arg1 X) = sym_B1 /\ sx_head (sx_arg2 X) = sym_B1) sx_True sx_False")
+		# a congruence through \/
+		(def F even_dbl ((X class)) class #"even_p (quad_d X)")))

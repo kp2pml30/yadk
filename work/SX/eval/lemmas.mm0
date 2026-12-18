@@ -9,3 +9,9 @@ theorem sxe_neCar (X Y L M: class) (h: $ ~ X = Y $): $ ~ ws_pr X L = ws_pr Y M $
 theorem sxe_neCdr (X Y L M: class) (h: $ ~ L = M $): $ ~ ws_pr X L = ws_pr Y M $;
 theorem sxe_neNode (S A B: class) (h: $ ~ A = B $): $ ~ sx_node S A = sx_node S B $;
 theorem sxe_eqCong (A B C D: class) (h: $ A = C $) (k: $ B = D $): $ A = B <-> C = D $;
+theorem sxe_nanL (a b: wff) (h: $ ~ a $): $ ~ (a /\ b) $;
+theorem sxe_nanR (a b: wff) (h: $ ~ b $): $ ~ (a /\ b) $;
+theorem sxe_orL (a b: wff) (h: $ a $): $ a \/ b $;
+theorem sxe_orR (a b: wff) (h: $ b $): $ a \/ b $;
+theorem sxe_nor (a b: wff) (h: $ ~ a $) (k: $ ~ b $): $ ~ (a \/ b) $;
+theorem sxe_natEl (X: class) (h: $ sx_isNat X $): $ X e. sxt_Nat $;

@@ -10,7 +10,7 @@
 #       such as a recursive call through a graph folded back to the function; (mutation . M),
 #       M "result" claims a wrong value of the first goal with the honest proof (negative control)
 #   (sx-eval-start ENV PREFIX [OPTIONS]) a state; (sx-eval ST EXPR) (values VALUE PROOF ST), PROOF a
-#       refine term of EXPR = VALUE or #false when they are the same; (sx-eval-decls ST) the helpers so
+#       refine term of EXPR = VALUE or #false when they unfold to the same; (sx-eval-decls ST) the helpers so
 #       far; (sx-eval-stats ST) an alist of counts
 # A value is (PREFIX_vN), the def of a constructor applied to values, made once per value; a nullary
 # constructor; or a symbol def sym_S, which only sx_head gives. A nullary term, or def without a body
@@ -181,14 +181,14 @@
 						(and (eq? (car p) (car e)) (= (length p) (length e))
 							(fold (λ (s pq) (match-pat st (car pq) (cdr pq) s vars)) s (zip cons (cdr p) (cdr e))))))))
 
-		# --Proofs: #false is reflexivity
+		# --Proofs: #false when both sides are the same up to unfolding defs, which unification sees
 
 		(define (tr p q) (cond ((not p) q) ((not q) p) (else (list 'mEqTr p q))))
 		(define (refl sort) (if (eq? sort 'wff) 'Lbiid 'mEqId))
 
 		# --Congruence
 
-		(define base-rules '((wceq inf sxe_eqCong) (wn inf noteqi)))
+		(define base-rules '((wceq inf sxe_eqCong) (wn inf noteqi) (wa imp aneq) (or inf oreqi)))
 
 		# (values PROOF ST), PROOF of H A.. = H B.. from ps, of A1 = B1 .. or #false each
 		(define cong
@@ -279,7 +279,7 @@
 						(cond
 							((not (pair? e)) (error "sx-eval: a variable in a closed term:" e))
 							((or (value? st e) (opaque? env e)) (values e #f st))
-							((tree? st e) (lets ((v st (intern-tree st e))) (values v 'mEqId st)))
+							((tree? st e) (lets ((v st (intern-tree st e))) (values v #f st)))
 							((eq? (car e) 'ws_if)
 								(lets ((b pc st (decide st (cadr e)))
 										(v q st (sx-eval (bump st 'ifs) (if b (caddr e) (cadddr e)))))
@@ -293,7 +293,7 @@
 							(vs (map car vps))
 							(c st (cong st h (map cdr vps))))
 						(if (ctor-sym (env-of st) h)
-							(lets ((v st (intern st h vs))) (values v (tr c 'mEqId) st))
+							(lets ((v st (intern st h vs))) (values v c st))
 							(lets ((w name st (call st h vs))) (values w (tr c name) st)))))
 
 				# (values R PROOF ST) by the first of the rules that matches e as it is, else (values #f #f ST)
@@ -327,7 +327,7 @@
 							(lets ((start body st (open st h vs))
 									(w q st (sx-eval st body))
 									(name st (fresh st "c"))
-									(st (emit st 'local name '() '() (list 'wceq e w) (tr start q))))
+									(st (emit st 'local name '() '() (list 'wceq e w) (or (tr start q) 'mEqId))))
 								(values w name (remember st 'calls k (cons name w)))))))
 
 				# (values PROOF BODY ST), PROOF of H vs = BODY
@@ -343,7 +343,7 @@
 									(values (proofs-of eqn hs ps) (subst (caddr c) s) st)))
 							(let ((d (def-of env h)))
 								(if (not (open-body? d)) (error "sx-eval: no equation and no body without dummies for" h))
-								(values 'mEqId (subst (def-value d) (zip cons (def-args d) vs)) st)))))
+								(values #f (subst (def-value d) (zip cons (def-args d) vs)) st)))))
 
 				# (values TRUE? PROOF ST), PROOF of the condition or of its negation
 				(define (decide st c)
@@ -355,11 +355,21 @@
 									(lets ((n st (ne st a b)))
 										(values #f (if (or pa pb) (list 'sxe_neJoin (or pa 'mEqId) (or pb 'mEqId) n) n) st)))))
 						((wn) (lets ((b p st (decide st (cadr c)))) (values (not b) (if b (list 'ax_mp p 'notnot1) p) st)))
+						((wa)
+							(lets ((a pa st (decide st (cadr c))))
+								(if (not a)
+									(values #f (list 'sxe_nanL pa) st)
+									(lets ((b pb st (decide st (caddr c)))) (values b (if b (list 'iani pa pb) (list 'sxe_nanR pb)) st)))))
+						((or)
+							(lets ((a pa st (decide st (cadr c))))
+								(if a
+									(values #t (list 'sxe_orL pa) st)
+									(lets ((b pb st (decide st (caddr c)))) (values b (if b (list 'sxe_orR pb) (list 'sxe_nor pa pb)) st)))))
 						(else (error "sx-eval: no decision for" (car c)))))
 
 				# (values PROOF ST) of a premise: a closed condition, or a fact an intro rule proves, PREFIX_fN once
 				(define (fact st w)
-					(if (memq (car w) '(wceq wn))
+					(if (memq (car w) '(wceq wn wa or))
 						(lets ((b p st (decide st w))) (if b (values p st) (error "sx-eval: a false premise:" w)))
 						(let ((k (key w)) (env (env-of st)))
 							(cond
@@ -398,6 +408,5 @@
 						(lets ((g (car gs)) (v p st (sx-eval st (cadr g))) (t (tree st v))
 								(want (if (pair? (cddr g)) (caddr g) t))
 								(_ (if (not (equal? (expand env want) t)) (error "sx-eval:" (car g) "is" t "not" want)))
-								(rhs (if (and first (equal? m "result")) (wrong want) want))
-								(p (if (equal? want v) p (tr p 'mEqId))))
+								(rhs (if (and first (equal? m "result")) (wrong want) want)))
 							(loop (cdr gs) (emit st 'pub (car g) '() '() (list 'wceq (cadr g) rhs) (or p 'mEqId)) #f))))))))

@@ -21,4 +21,7 @@
 			#"ws_if (sx_head X = sym_Z) (sx_B1 sx_Z) (ws_if (sx_head X = sym_B0) (sx_B1 (sx_arg1 X)) (sx_B0 (app G (sx_arg1 X))))")
 		(axiom F nat_inc2_eq ((X class)) #"sx_isNat X -> nat_inc2 X = nat_inc2_step nat_inc2_g X")
 		(axiom F nat_inc2_app ((X class)) #"app nat_inc2_g X = nat_inc2 X")
-		(axiom F nat_inc2Eq ((X Y class)) #"X = Y -> nat_inc2 X = nat_inc2 Y")))
+		(axiom F nat_inc2Eq ((X Y class)) #"X = Y -> nat_inc2 X = nat_inc2 Y")
+		# an equation typed by an Option of Nat, its element premise X e. sxt_Nat
+		(term F opt_inc ((X class)) class)
+		(axiom F opt_inc_eq ((X class)) #"sx_isOption sxt_Nat X -> opt_inc X = ws_if (sx_head X = sym_None) sx_None (sx_Some (nat_inc (sx_arg1 X)))")))

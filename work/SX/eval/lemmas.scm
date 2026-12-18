@@ -26,4 +26,11 @@
 		(theorem F pub sxe_neNode ((S A B class) (h #"~ A = B")) #"~ sx_node S A = sx_node S B"
 			'(sxe_neCdr h))
 		(theorem F pub sxe_eqCong ((A B C D class) (h #"A = C") (k #"B = D")) #"A = B <-> C = D"
-			'(ax_mp (ax_mp k Teqeq2) (ax_mp (ax_mp h Teqeq1) bitr)))))
+			'(ax_mp (ax_mp k Teqeq2) (ax_mp (ax_mp h Teqeq1) bitr)))
+		(theorem F pub sxe_nanL ((a b wff) (h #"~ a")) #"~ (a /\ b)" '(mt anl h))
+		(theorem F pub sxe_nanR ((a b wff) (h #"~ b")) #"~ (a /\ b)" '(mt anr h))
+		(theorem F pub sxe_orL ((a b wff) (h #"a")) #"a \/ b" '(ax_mp h orl))
+		(theorem F pub sxe_orR ((a b wff) (h #"b")) #"a \/ b" '(ax_mp h orr))
+		(theorem F pub sxe_nor ((a b wff) (h #"~ a") (k #"~ b")) #"~ (a \/ b)" '(mpbir notor (iani h k)))
+		(theorem F pub sxe_natEl ((X class) (h #"sx_isNat X")) #"X e. sxt_Nat"
+			'(ax_mp h (ax_mp (ax_mp h sx_indSet) (!! sx_abI x v sx_indCong))))))
