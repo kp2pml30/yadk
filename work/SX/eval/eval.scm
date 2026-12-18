@@ -431,6 +431,7 @@
 									(values #t (cond ((not pb) (or pa 'mEqId)) ((not pa) (list 'sxe_sym pb)) (else (list 'sxe_eqJoin pa pb))) st)
 									(lets ((n st (ne st a b)))
 										(cond
+											((and (not n) (ground? st a) (ground? st b)) (error "sx-eval: no proof that these differ:" (list a b)))
 											((not n) (values 'unknown #f st))
 											((or pa pb) (values #f (list 'sxe_neJoin (or pa 'mEqId) (or pb 'mEqId) n) st))
 											(else (values #f n st)))))))
