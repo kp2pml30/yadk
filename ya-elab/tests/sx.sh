@@ -26,6 +26,7 @@ refused() {
 refused set set! '(define-fn (f (x Nat)) Nat (set! x 1))'
 refused exhaustive non-exhaustive "(define-fn (f (x Nat)) Nat (match x ('Z x)))"
 refused host non-sx-call '(define-fn (f (x Nat)) Nat (+ x 1))'
+refused name duplicate '(define-fn (p (x Nat)) Nat x)'
 
 # an accepted program loads and runs
 printf '(import (owl toplevel) (SX lisp sx) (SX lisp nat))\n(define-sx p (sx-nat) (define-fn (f (x Nat)) Nat (nat-inc x)))\n(define (main sys) (if (equal? (f (quote (B1 Z))) (quote (B0 (B1 Z)))) 0 1))\n' >"$s/accepted.scm"

@@ -133,13 +133,18 @@
 				(refuse no 'host-number "host numbers do not exist in SX" x)
 				(refuse no 'syntax "not SX" x)))
 
+		# the head of (HEAD ARG ...), which has an argument: a constant is the symbol, as in Lisp
+		(define (list-head no d)
+			(check-name no "a constructor" (car d))
+			(if (null? (cdr d)) (refuse no 'syntax "a constant constructor is a symbol, not a list" d))
+			(car d))
+
 		(define (parse-datum no d)
 			(cond
 				((numeral? d) (list 'num d))
 				((symbol? d) (check-name no "a constructor" d) (list 'con d))
 				((and (list? d) (pair? d) (symbol? (car d)))
-					(check-name no "a constructor" (car d))
-					(cons 'con (cons (car d) (map (λ (x) (parse-datum no x)) (cdr d)))))
+					(cons 'con (cons (list-head no d) (map (λ (x) (parse-datum no x)) (cdr d)))))
 				(else (bad-atom no d))))
 
 		(define (parse-pat-datum no d)
@@ -147,8 +152,7 @@
 				((numeral? d) (list 'pnum d))
 				((symbol? d) (check-name no "a constructor" d) (list 'pcon d))
 				((and (list? d) (pair? d) (symbol? (car d)))
-					(check-name no "a constructor" (car d))
-					(cons 'pcon (cons (car d) (map (λ (x) (parse-pat-datum no x)) (cdr d)))))
+					(cons 'pcon (cons (list-head no d) (map (λ (x) (parse-pat-datum no x)) (cdr d)))))
 				(else (bad-atom no d))))
 
 		(define (parse-pat no p)
@@ -158,8 +162,7 @@
 				((numeral? p) (list 'pnum p))
 				((quoted? p) (parse-pat-datum no (cadr p)))
 				((and (list? p) (head-shape? p))
-					(check-name no "a constructor" (cadar p))
-					(cons 'pcon (cons (cadar p) (map (λ (x) (parse-pat no x)) (cdr p)))))
+					(cons 'pcon (cons (list-head no (cons (cadar p) (cdr p))) (map (λ (x) (parse-pat no x)) (cdr p)))))
 				((and (list? p) (pair? p) (eq? (car p) 'or) (pair? (cdr p)))
 					(cons 'por (map (λ (x) (parse-pat no x)) (cdr p))))
 				(else (if (number? p) (bad-atom no p) (refuse no 'syntax "not a pattern" p)))))
@@ -171,8 +174,7 @@
 					((and (pair? d) (memq (car d) '(unquote unquote-splicing quasiquote)))
 						(refuse no 'syntax "only unquote of 1 expression inside quasiquote" d))
 					((and (list? d) (pair? d) (symbol? (car d)))
-						(check-name no "a constructor" (car d))
-						(cons 'con (cons (car d) (map quasi (cdr d)))))
+						(cons 'con (cons (list-head no d) (map quasi (cdr d)))))
 					(else (parse-datum no d))))
 			(define (bindings bs)
 				(if (not (and (list? bs) (all (λ (b) (and (list? b) (= (length b) 2) (symbol? (car b)))) bs)))
@@ -633,9 +635,11 @@
 					decls)))
 
 		# (NAME TVARS PARAM-TYPES RESULT FN-PARAMS)
-		(define (signature cx name params result)
-			(let* ((tvars (fold (λ (acc ty) (append acc (remove (λ (v) (memq v acc)) (type-vars cx ty)))) '()
-							(append (map cadr params) (list result))))
+		# TVARS #f: the symbols that name no type; a dep's are recorded, as a later type may take their names
+		(define (signature cx name tvars params result)
+			(let* ((tvars (or tvars
+						(fold (λ (acc ty) (append acc (remove (λ (v) (memq v acc)) (type-vars cx ty)))) '()
+							(append (map cadr params) (list result)))))
 					(tvar? (λ (x) (memq x tvars))))
 				(for-each (λ (v) (check-name (cx-no cx) "a type variable" v)) tvars)
 				(list name tvars
@@ -747,8 +751,8 @@
 							mine)
 						(check-mangled no "functions" names)
 						(lets ((sigs (append
-									(map (λ (f) (signature cx0 (sx-fn-name f) (sx-fn-params f) (sx-fn-result f))) theirs)
-									(map (λ (f) (signature cx0 (cadr f) (list-ref f 2) (list-ref f 3))) mine)))
+									(map (λ (f) (signature cx0 (sx-fn-name f) (sx-fn-tvars f) (sx-fn-params f) (sx-fn-result f))) theirs)
+									(map (λ (f) (signature cx0 (cadr f) #f (list-ref f 2) (list-ref f 3))) mine)))
 								(checked (map (λ (f) (check-fn (list no types sigs) f)) mine)))
 							(list 'sx-program deps mine-types checked (instances (append theirs checked) checked)))))))
 
@@ -840,7 +844,10 @@
 				(λ (no)
 					(if (not (and (list? form) (>= (length form) 3) (symbol? (cadr form)) (list? (caddr form)) (all symbol? (caddr form))))
 						(refuse no 'syntax "define-sx takes NAME (DEP ...) FORM ..." form))
-					(list '__repl_begin (list 'quote (gen-program (cadr form) (caddr form) (cdddr form) (parse-forms no (cdddr form))))))))
+					(let ((forms (parse-forms no (cdddr form))))
+						(if (find (λ (f) (and (eq? (car f) 'sfn) (eq? (cadr f) (cadr form)))) forms)
+							(refuse no 'duplicate "the program is named as 1 of its functions" (cadr form)))
+						(list '__repl_begin (list 'quote (gen-program (cadr form) (caddr form) (cdddr form) forms)))))))
 
 		(_define-macro define-sx
 			(λ (form free)

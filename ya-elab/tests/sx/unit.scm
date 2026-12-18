@@ -174,7 +174,13 @@
 		(list "construction by application" (verdict '(define-fn (f (x Nat)) Nat ('B1 x))) 'syntax)
 		(list "unquote-splicing" (verdict '(define-fn (f (x Nat)) Nat `(B1 ,@x))) 'syntax)
 		(list "2 bodies" (verdict '(define-fn (f (x Nat)) Nat x x)) 'syntax)
-		(list "not a form" (verdict '(define (f x) x)) 'syntax)))
+		(list "not a form" (verdict '(define (f x) x)) 'syntax)
+		(list "constant as a list" (verdict '(define-fn (f (x Nat)) Nat '(Z))) 'syntax)
+		(list "constant as a quasiquoted list" (verdict '(define-fn (f (x Nat)) Nat `(Z))) 'syntax)
+		(list "constant as a list pattern" (verdict '(define-fn (f (x Nat)) Nat (match x (('Z) x) (_ x)))) 'syntax)
+		(list "accepted with a dep's type variable named as a type"
+			(sx-refused? (sx-check (list sx-list) '((define-type a (or 'A)) (define-fn (g (l (List Nat))) (List Nat) (list-map nat-inc l)))))
+			#f)))
 
 (define (main sys)
 	(let loop ((ts tests) (failed 0) (n 0))
