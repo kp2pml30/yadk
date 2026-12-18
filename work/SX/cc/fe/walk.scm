@@ -1,13 +1,14 @@
 # The worklist of R3.1.3 `top/defs`: the blocks of a module, `r34_blocks`
 
 (define-library (SX cc fe walk)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc fe wasm) (SX cc fe yair) (SX cc fe tmpl) (SX cc fe front))
+	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
+		(SX cc fe front))
 	(export sx-fe-walk valty-eq seq-eq code-eq r34-s1 r34-s2 r34-s3 r34-s4 r34-push r34-blk r34-seen r34-B r34-W r34-I
 		r34-next r34-z0 r34-done code-size funcs-size r34-fuel r34-iter r34-fin r34-entry r34-blocks)
 	(begin
 		(define-sx sx-fe-walk (sx-fe-front)
 			# `r34_st B W I`: `ir_pair B (ir_pair W I)`
-			(define-type State (or ('st (IrList Block) (IrList Code) Nat)))
+			(define-type State (or ('st (IrList (Block CodeVal)) (IrList Code) Nat)))
 			(define-fn (valty-eq (a ValTy) (b ValTy)) Bool
 				(match a
 					('I32 (match b ('I32 'True) ('I64 'False)))
@@ -63,16 +64,16 @@
 				(match c (('CCons ('Br d) _) (match d ('Z (r34-s1 c)) (_ (fe-brCode (nat-pred d) 'CNil)))) (_ (r34-s1 c))))
 			(define-fn (r34-push (c Code) (w (IrList Code))) (IrList Code)
 				`(pair ,(r34-s1 c) (pair ,(r34-s2 c) (pair ,(r34-s3 c) (pair ,(r34-s4 c) ,w)))))
-			(define-fn (r34-blk (m Module) (c Code)) Block `(block (vCode ,c) ,(fe-S0) ,(fe-tmpl m c)))
+			(define-fn (r34-blk (m Module) (c Code)) (Block CodeVal) `(block (vCode ,c) ,(fe-S0) ,(fe-tmpl m c)))
 			# some block of `b` has code value `c`; a helper's is never a code list
-			(define-fn (r34-seen (b (IrList Block)) (c Code)) Bool
+			(define-fn (r34-seen (b (IrList (Block CodeVal))) (c Code)) Bool
 				(match b
 					('nil 'False)
 					(('pair ('block v _ _) rest)
 						(match v
 							(('vCode d) (if (code-eq d c) 'True (r34-seen rest c)))
 							(('vHelper _) (r34-seen rest c))))))
-			(define-fn (r34-B (u State)) (IrList Block) (match u (('st b _ _) b)))
+			(define-fn (r34-B (u State)) (IrList (Block CodeVal)) (match u (('st b _ _) b)))
 			(define-fn (r34-W (u State)) (IrList Code) (match u (('st _ w _) w)))
 			(define-fn (r34-I (u State)) Nat (match u (('st _ _ i) i)))
 			# an empty worklist takes the body of function `I`, or stays when there is none; otherwise the top code is
@@ -127,10 +128,10 @@
 			# `r34_fin`: the stop reached from `r34_z0`; `None` if the fuel runs out
 			(define-fn (r34-fin (m Module)) (Option State)
 				(let ((u (r34-iter m (r34-fuel m) (r34-z0)))) (if (r34-done m u) `(Some ,u) 'None)))
-			(define-fn (r34-entry (m Module)) Block
+			(define-fn (r34-entry (m Module)) (Block CodeVal)
 				`(block ,(fe-aEntry) ,(fe-S0) ,(if (fits m) (fe-tInvoke) (fe-tTrap))))
 			# the entry, the reachable code blocks in reverse visiting order, the other helpers
-			(define-fn (r34-blocks (m Module)) (Option (IrList Block))
+			(define-fn (r34-blocks (m Module)) (Option (IrList (Block CodeVal)))
 				(match (r34-fin m)
 					(('Some u) `(Some (pair ,(r34-entry m) ,(r34-B u))))
 					('None 'None))))))

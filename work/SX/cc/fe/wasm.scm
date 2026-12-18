@@ -1,12 +1,11 @@
 # The WASM syntax the frontend reads (R2.2-zf.1b `core/syntax`), its accessors and the helpers of `fe_tmpl`
 
 (define-library (SX cc fe wasm)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat))
-	(export sx-fe-wasm nat-lt nat-pred seq-len seq-at mod-funcs mod-pages mod-data fn-params fn-results fn-locals
-		fn-body fn-peak w64? mem-size fits func-cost)
+	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base))
+	(export sx-fe-wasm seq-len seq-at mod-funcs mod-pages mod-data fn-params fn-results fn-locals fn-body fn-peak w64?
+		mem-size fits func-cost)
 	(begin
-		(define-sx sx-fe-wasm (sx-nat)
-			(define-type (Option t) (or ('Some t) 'None))
+		(define-sx sx-fe-wasm (sx-cc-base)
 			# 0 = i32 `mz`, 1 = i64 `ms mz`
 			(define-type ValTy (or 'I32 'I64))
 			# a sequence (R2.2-zf.1a): `seq_cons X L`, `bytes_empty`
@@ -23,15 +22,6 @@
 			(define-type Func (or ('Func (Seq ValTy) (Seq ValTy) (Seq ValTy) Code Nat)))
 			# `ws_module Fs Pages Data`, data octets as `natv`
 			(define-type Module (or ('Module (Seq Func) Nat (Seq Nat))))
-			# `paLT`
-			(define-fn (nat-lt (x Nat) (y Nat)) Bool
-				(match (nat-cmp x y) ('Lt 'True) ((or 'Eq 'Gt) 'False)))
-			# `ws_pred`: `mz` has none, so `Z` gives `Z`
-			(define-fn (nat-pred (x Nat)) Nat
-				(match x
-					((or 'Z ('B1 'Z)) 'Z)
-					(('B1 n) `(B0 ,n))
-					(('B0 n) `(B1 ,(nat-pred n)))))
 			(define-fn (seq-len (s (Seq t))) Nat
 				(match s
 					('SNil 0)

@@ -2,7 +2,7 @@
 # arguments (oracle.scm). ya-elab -I work -I ya-elab/tests/sx ya-elab/tests/sx/fe.scm prints each failure and a
 # summary
 
-(import (owl toplevel) (ya sys) (SX lisp sx) (SX lisp nat) (SX cc fe wasm) (SX cc fe yair) (SX cc fe tmpl)
+(import (owl toplevel) (ya sys) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
 	(SX cc fe front) (SX cc fe walk) (oracle))
 
 (define zf1b "work/R3.1.1/stage/R2.2-zf.1b/")
