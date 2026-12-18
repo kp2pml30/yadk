@@ -1,0 +1,33 @@
+{
+	"spec": [
+		["returns-exit-one",
+			"p4c_run ex_image p r tr bit ->\n  zEmpty tr /\\ bit = mz $;",
+			"p4c_run ex_image p r tr bit ->\n  zEmpty tr /\\ bit = u1 $;"],
+		["must-status-one",
+			"theorem ex_must (p r bit: set): $ a64_start ex_image p -> x_state ex_image p r -> bit = mz ->",
+			"theorem ex_must (p r bit: set): $ a64_start ex_image p -> x_state ex_image p r -> bit = u1 ->"],
+		["exits-status-one",
+			"theorem ex_exits (p r bit: set): $ a64_start ex_image p -> x_state ex_image p r -> bit = mz ->",
+			"theorem ex_exits (p r bit: set): $ a64_start ex_image p -> x_state ex_image p r -> bit = u1 ->"],
+		["wasm-returns-one",
+			"theorem ex_ret: $ fe_wRet ex_mod fgxm_nine ws_xArgs ws_xZero $;",
+			"theorem ex_ret: $ fe_wRet ex_mod fgxm_nine ws_xArgs (seq_cons u1 bytes_empty) $;"],
+		["data-octet-two",
+			"def ex_seg: class = $ seq_cons mz (seq_cons u1 bytes_empty) $;",
+			"def ex_seg: class = $ seq_cons mz (seq_cons u2 bytes_empty) $;"]
+	],
+	"source": [
+		["wrong-stored-octet", [
+			["R3.1.3/ex/defs.mm0", "def ex_v: class = $ Tb1 (Tb1 (Tb0", "def ex_v: class = $ Tb0 (Tb1 (Tb0"],
+			["R3.1.3/ex/defs.scm", "(def F ex_v () class #\"Tb1 (Tb1 (Tb0", "(def F ex_v () class #\"Tb0 (Tb1 (Tb0"],
+			["R3.1.3/ex/ty.scm", "(fgxm-const (w32 427))", "(fgxm-const (w32 426))"],
+			["R3.1.3/ex/run.scm", "(ws_readAfterWrite pZeroNat ,(bkM-nat 427))", "(ws_readAfterWrite pZeroNat ,(bkM-nat 426))"],
+			["R3.1.3/ex/run.scm", "(ws_natSet ,(bkM-nat 427))", "(ws_natSet ,(bkM-nat 426))"]],
+			"R3.1.3/p7", "ex_rem"],
+		["data-octet-changed", [
+			["R3.1.3/ex/defs.mm0", "def ex_seg: class = $ seq_cons mz (seq_cons u1 bytes_empty) $;", "def ex_seg: class = $ seq_cons mz (seq_cons u2 bytes_empty) $;"],
+			["R3.1.3/ex/defs.scm", "(def F ex_seg () class #\"seq_cons mz (seq_cons u1 bytes_empty)\")", "(def F ex_seg () class #\"seq_cons mz (seq_cons u2 bytes_empty)\")"],
+			["R3.1.3/ex/ty.scm", "(ws_consSeq ,(octet 1) (! seq_emptySeq seq_octets))", "(ws_consSeq ,(octet 2) (! seq_emptySeq seq_octets))"]],
+			"R3.1.3/p7", "ex_at1"]
+	]
+}
