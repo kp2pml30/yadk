@@ -142,29 +142,33 @@
 			'(!! aleqd r @ !! aleqd s @ imeq2d @ imeq2d @ !! aleqd y @ !! aleqd v @ imeqd edgeL @ imeq1d edgeL))
 		(theorem F rec_PUAt ((T L class) (b set)) #"b ec. rec_PU T L <-> (rec_core T L -> rec_uq T L b)"
 			'(!! mBeta a @ imeq2d rec_uqCong))
-		(theorem F rec_uqE ((T L class) (bound a r s y v set))
+		(theorem F rec_uqYV ((a y v set) (r s set) (bound y1 v1 set))
+			#"A. y1 A. v1 (iterEdge a y1 r -> iterEdge a v1 s -> y1 =s v1) -> iterEdge a y r -> iterEdge a v s -> y =s v"
+			'(Lsyl (! get v1 v _ _ (bi1d @ imeq2d @ imeqd edgeR eqeq2))
+				(! get y1 y _ _ (bi1d @ !! aleqd v1 @ imeqd edgeR @ imeq2d eqeq1))))
+		(theorem F rec_uqE ((T L class) (a y v set) (bound r s y1 v1 set))
 			#"rec_uq T L a -> rec_ok T L r -> rec_ok T L s -> iterEdge a y r -> iterEdge a v s -> y =s v"
-			'(exp @ exp @ Lsyl (Lsyl (!! eal v) (!! eal y)) @ imp @ imp @ Lsyl (!! eal s) (!! eal r)))
-		(theorem F rec_uqFun ((T L class) (bound a r y v set))
+			'(exp @ exp @ Lsyl (!! rec_uqYV y1 v1) @ imp @ imp @ Lsyl (!! eal s) (!! eal r)))
+		(theorem F rec_uqFun ((T L class) (a y v set) (bound r s y1 v1 set))
 			#"rec_uq T L a -> rec_ok T L r -> iterEdge a y r -> iterEdge a v r -> y =s v"
 			(proof
-				(rr #"rec_uq T L a -> rec_ok T L r -> rec_ok T L r -> A. y A. v (iterEdge a y r -> iterEdge a v r -> y =s v)"
+				(rr #"rec_uq T L a -> rec_ok T L r -> rec_ok T L r -> A. y1 A. v1 (iterEdge a y1 r -> iterEdge a v1 r -> y1 =s v1)"
 					(Lsyl (! get s r _ _ (bi1d (imeq2d (imeqd rec_okCong
-						(!! aleqd y @ !! aleqd v @ imeq2d @ imeq1d @ Lsyl seq_edgeCong (bi2i mSetEq)))))) (!! eal r)))
-				(syl6 (Lsyl (!! eal v) (!! eal y)) (Lsyl Limidm rr))))
+						(!! aleqd y1 @ !! aleqd v1 @ imeq2d @ imeq1d @ Lsyl seq_edgeCong (bi2i mSetEq)))))) (!! eal r)))
+				(syl6 (!! rec_uqYV y1 v1) (Lsyl Limidm rr))))
 		(theorem F rec_uqAgree ((T L class) (bound z r s w1 w2 v set))
 			#"rec_uq T L z -> rec_ok T L r -> rec_ok T L s -> iterEdge z w1 r -> iterEdge z w2 s -> rec_app r z = rec_app s z"
 			(proof
 				(f1 #"rec_uq T L z /\ rec_ok T L r /\ rec_ok T L s /\ iterEdge z w1 r /\ iterEdge z w2 s -> iterEdge z v r -> v =s w1"
-					(Lmpd anlr (com23 (Lmpd an3lr (Lsyl (!! rec_uqFun z r v w1) an4l)))))
+					(Lmpd anlr (com23 (Lmpd an3lr (Lsyl (! rec_uqFun _ _ z v w1 r s1 y1 v1) an4l)))))
 				(a1 #"rec_uq T L z /\ rec_ok T L r /\ rec_ok T L s /\ iterEdge z w1 r /\ iterEdge z w2 s -> rec_app r z = w1"
 					(sylc rec_appVal anlr (!! iald v f1)))
 				(f2 #"rec_uq T L z /\ rec_ok T L r /\ rec_ok T L s /\ iterEdge z w1 r /\ iterEdge z w2 s -> iterEdge z v s -> v =s w2"
-					(Lmpd anr (com23 (Lmpd (Lsyl anlr anl) (Lsyl (!! rec_uqFun z s v w2) an4l)))))
+					(Lmpd anr (com23 (Lmpd (Lsyl anlr anl) (Lsyl (! rec_uqFun _ _ z v w2 s s1 y1 v1) an4l)))))
 				(a2 #"rec_uq T L z /\ rec_ok T L r /\ rec_ok T L s /\ iterEdge z w1 r /\ iterEdge z w2 s -> rec_app s z = w2"
 					(sylc rec_appVal anr (!! iald v f2)))
 				(e12 #"rec_uq T L z /\ rec_ok T L r /\ rec_ok T L s /\ iterEdge z w1 r /\ iterEdge z w2 s -> w1 =s w2"
-					(Lmpd anr (Lmpd anlr (Lmpd (Lsyl anlr anl) (Lmpd an3lr (Lsyl (!! rec_uqE z r s w1 w2) an4l))))))
+					(Lmpd anr (Lmpd anlr (Lmpd (Lsyl anlr anl) (Lmpd an3lr (Lsyl (! rec_uqE _ _ z w1 w2 r s y1 v1) an4l))))))
 				(exp (exp (exp (exp (mEqTrd a1 (mEqTrd (Lsyl (bi2i mSetEq) e12) (opsSym a2)))))))))
 		(theorem F rec_uqStep ((T L class) (bound x z r s y v q w1 w2 set))
 			#"A. z (iterEdge z x L -> z ec. rec_PU T L) -> x ec. rec_PU T L"
@@ -188,8 +192,82 @@
 				(fin #"(((((A. z (iterEdge z x L -> z ec. rec_PU T L)) /\ rec_core T L) /\ rec_ok T L r) /\ rec_ok T L s) /\ iterEdge x y r) /\ iterEdge x v s -> y =s v"
 					(Lsyl (bi1i mSetEq) (mEqTrd (Lsyl anl ur) (mEqTrd lc (opsSym (Lsyl anl us))))))
 				(Lsyl (bi2i rec_PUAt) (exp (!! iald r @ !! iald s @ exp @ exp @ !! iald y @ !! iald v @ exp @ exp fin)))))
-		(theorem F rec_uqAll ((T L class) (bound x z r s y v q w1 w2 set)) #"rec_wf L (rec_PU T L) -> x ec. rec_PU T L"
-			'(Lsyl (!! eal x) (mpi (!! ax_gen x (!! rec_uqStep x z r s y v q w1 w2)) Lid)))
-		(theorem F rec_uniq ((T L class) (bound x r s y v set))
-			#"rec_wf L (rec_PU T L) /\ rec_core T L -> rec_ok T L r -> rec_ok T L s -> iterEdge x y r -> iterEdge x v s -> y =s v"
-			'(Lsyl (!! rec_uqE x r s y v) (Lmpd anr (Lsyl (bi1i rec_PUAt) (Lsyl (!! rec_uqAll x z r s y v q w1 w2) anl)))))))
+		(def F rec_un ((T L class)) wff #"rec_wf L (rec_PU T L) /\ rec_core T L")
+		(theorem F rec_uqAt ((T L class) (a set) (bound x z r s y v q w1 w2 set)) #"rec_wf L (rec_PU T L) -> a ec. rec_PU T L"
+			'(Lsyl (! get x a _ _ (bi1d rec_ecEq)) (mpi (!! ax_gen x (!! rec_uqStep x z r s y v q w1 w2)) Lid)))
+		(theorem F rec_uq1 ((T L class) (a set) (bound x z r s y v q w1 w2 set)) #"rec_un T L -> rec_uq T L a"
+			'(Lmpd anr (Lsyl (bi1i rec_PUAt) (Lsyl (!! rec_uqAt x z r s y v q w1 w2) anl))))
+		(theorem F rec_uniq ((T L class) (x y v set) (bound r s set))
+			#"rec_un T L -> rec_ok T L r -> rec_ok T L s -> iterEdge x y r -> iterEdge x v s -> y =s v"
+			'(Lsyl (!! rec_uqE r s y1 v1) (!! rec_uq1 x1 z1 r1 s1 y2 v2 q1 w1 w2)))
+		(theorem F rec_uniq1 ((T L class) (x y v set) (bound r set))
+			#"rec_un T L -> rec_ok T L r -> iterEdge x y r -> iterEdge x v r -> y =s v"
+			'(Lsyl (!! rec_uqFun r s1 y1 v1) (!! rec_uq1 x1 z1 r1 s2 y2 v2 q1 w1 w2)))
+
+		# --The graph is functional and holds the attempts
+		(theorem F rec_GAt ((T L class) (q set) (bound r set)) #"q ec. rec_G T L <-> E. r (rec_ok T L r /\ q es. r)"
+			'(!! mBeta p @ !! exeqd r @ aneq2d elemEq))
+		(theorem F rec_GI ((T L class) (bound r a b p set)) #"rec_ok T L r -> iterEdge a b r -> iterEdge a b (rec_G T L)"
+			'(!! eximd p @ anim2d @ exp @ Lsyl (bi2i rec_GAt) @ Lsyl (!! iex r) @ iand anl @ Lsyl (bi1i mMember) anr))
+		(theorem F rec_GE ((T L class) (bound r a b p set)) #"iterEdge a b (rec_G T L) -> E. r (rec_ok T L r /\ iterEdge a b r)"
+			'(!! eex p @ Lsyl (imp @ !! eximd r @ exp @ iand anrl @ Lsyl (!! iex p) @ iand anl @ Lsyl (bi2i mMember) anrr)
+				(anim2 (bi1i rec_GAt))))
+		(theorem F rec_GFun ((T L class) (bound a b c r s p set))
+			#"rec_un T L -> iterEdge a b (rec_G T L) -> iterEdge a c (rec_G T L) -> b =s c"
+			'(exp @ exp @ Lmpd (Lsyl (!! rec_GE r a b p) anlr) @ !! opsElim r @ exp @ Lmpd (Lsyl (!! rec_GE s a c p) (Lsyl anr anl)) @
+				!! opsElim s @ exp @ Lmpd anrr @ Lmpd (Lsyl anr anlr) @ Lmpd anrl @ Lmpd (Lsyl anl anlr) @
+					Lsyl (!! rec_uniq r s) an4l))
+		(theorem F rec_GApp ((T L class) (bound a b c r s p set)) #"rec_un T L -> iterEdge a b (rec_G T L) -> rec_app (rec_G T L) a = b"
+			'(exp @ sylc rec_appVal anr @ !! iald c @ exp @ Lsyl eqcom @ Lmpd anr @ Lmpd anlr @ Lsyl (!! rec_GFun a b c r s p) anll))
+		(theorem F rec_okApp ((T L class) (bound r a b c set)) #"rec_un T L -> rec_ok T L r -> iterEdge a b r -> rec_app r a = b"
+			'(exp @ exp @ sylc rec_appVal anr @ !! iald c @ exp @ Lmpd anlr @ Lmpd anr @ Lmpd (Lsyl anr anll) @
+				Lsyl (!! rec_uniq1 r) an3l))
+
+		# --The least attempt holding `z`: the meet of the attempts holding it
+		(def F local rec_K ((T L class) (z set) (dummy r w p set)) class #"{p | A. r (rec_ok T L r -> E. w iterEdge z w r -> p es. r)}")
+		(theorem F rec_KAt ((T L class) (z q set) (bound r w set))
+			#"q ec. rec_K T L z <-> A. r (rec_ok T L r -> E. w iterEdge z w r -> q es. r)"
+			'(!! mBeta p @ !! aleqd r @ imeq2d @ imeq2d elemEq))
+		(theorem F rec_KSub ((T L class) (bound r z w p set)) #"rec_ok T L r -> iterEdge z w r -> p ec. rec_K T L z -> p es. r"
+			'(exp @ exp @ Lmpd (Lsyl (!! iex w) anlr) @ Lmpd anll @ Lsyl (!! eal r) @ Lsyl (bi1i rec_KAt) anr))
+		(theorem F rec_KEdge ((T L class) (bound r z w a b p set))
+			#"rec_ok T L r -> iterEdge z w r -> iterEdge a b (rec_K T L z) -> iterEdge a b r"
+			'(exp @ !! eximd p @ anim2d @ exp @ Lsyl (bi2i mMember) @ Lmpd anr @ Lmpd anlr @ Lsyl (!! rec_KSub r z w p) anll))
+		(theorem F rec_KSet ((T L class) (bound r z w p k set))
+			#"rec_ok T L r -> iterEdge z w r -> E. k A. p (p es. k <-> p ec. rec_K T L z)"
+			'(exp @ mpi (! separate r k p #"p ec. rec_K T L z") @ !! eximd k @ !! alimd p @
+				Lsyl (Lcom12 bitr) @ Lsyl bian1a @ imp @ !! rec_KSub r z w p))
+		(theorem F rec_KG ((T L class) (bound r z w p set)) #"rec_ok T L r -> iterEdge z w r -> p ec. rec_K T L z -> p ec. rec_G T L"
+			'(exp @ exp @ Lsyl (bi2i rec_GAt) @ Lsyl (!! iex r) @ iand anll @ Lmpd anr @ Lmpd anlr @ Lsyl (!! rec_KSub r z w p) anll))
+		# A pair at `c` of an attempt `r` is in the meet once every attempt holding `z` holds a pair at `c`
+		(theorem F rec_KIn ((T L class) (z c u set) (bound r s v u2 p q set))
+			#"rec_un T L -> rec_ok T L r -> iterEdge c u r -> A. s (rec_ok T L s -> E. v iterEdge z v s -> E. u2 iterEdge c u2 s) -> iterEdge c u (rec_K T L z)"
+			(proof
+				(wv #"((((rec_un T L /\ rec_ok T L r) /\ iterEdge c u r) /\ (zOp c u p /\ p ec. r)) /\ rec_ok T L s) /\ iterEdge c u2 s -> u =s u2"
+					(Lmpd anr (Lmpd (Lsyl anlr anll) (Lmpd anlr (Lmpd (Lsyl (Lsyl anr anll) anll)
+						(Lsyl (!! rec_uniq r s) (Lsyl an3l anll)))))))
+				(ps #"((((rec_un T L /\ rec_ok T L r) /\ iterEdge c u r) /\ (zOp c u p /\ p ec. r)) /\ rec_ok T L s) /\ iterEdge c u2 s -> p es. s"
+					(Lmpd (mpbird (Lsyl edgeR wv) anr) (!! opsElim q (exp
+						(sylc memberFlip (sylc opUnique (Lsyl (Lsyl anl (Lsyl anr anll)) anl) anrl) (Lsyl (bi1i mMember) anrr))))))
+				(hh #"((rec_un T L /\ rec_ok T L r) /\ iterEdge c u r) /\ (zOp c u p /\ p ec. r) -> A. s (rec_ok T L s -> E. v iterEdge z v s -> E. u2 iterEdge c u2 s) -> rec_ok T L s -> E. v iterEdge z v s -> p es. s"
+					(exp (exp (exp (Lmpd (Lmpd anr (Lmpd anlr (Lsyl (!! eal s) (Lsyl anr anll))))
+						(Lsyl (!! opsElim u2 (exp ps)) (iand (Lsyl anl anll) anlr)))))))
+				(hm #"((rec_un T L /\ rec_ok T L r) /\ iterEdge c u r) /\ A. s (rec_ok T L s -> E. v iterEdge z v s -> E. u2 iterEdge c u2 s) -> (zOp c u p /\ p ec. r) -> (zOp c u p /\ p ec. rec_K T L z)"
+					(exp (iand (Lsyl anl anr) (Lsyl (bi2i rec_KAt) (Lmpd (Lsyl anr anl) (Lsyl (!! rec_alimd s hh) (iand (Lsyl anl anl) anr)))))))
+				(exp (exp (exp (Lmpd anlr (!! eximd p hm)))))))
+		(theorem F rec_KHas ((T L class) (bound r z w s v u2 p q set)) #"rec_un T L -> rec_ok T L r -> iterEdge z w r -> iterEdge z w (rec_K T L z)"
+			'(exp @ exp @ Lmpd (La1i @ !! ax_gen s @ La1i @ !! eex v @ ! put u2 v _ _ @ bi2d edgeR) @ Lmpd anr @ Lmpd anlr @
+				Lsyl (!! rec_KIn r s v u2 p q) anll))
+		(theorem F rec_KCl ((T L class) (bound r z w a b c u s v u2 p q set))
+			#"rec_un T L -> rec_ok T L r -> iterEdge z w r -> iterEdge a b (rec_K T L z) -> iterEdge c a L -> E. u iterEdge c u (rec_K T L z)"
+			(proof
+				(eab #"(((rec_un T L /\ rec_ok T L r) /\ iterEdge z w r) /\ iterEdge a b (rec_K T L z)) /\ iterEdge c a L -> iterEdge a b r"
+					(Lmpd anlr (Lmpd (Lsyl anr anll) (Lsyl (!! rec_KEdge r z w a b p) an3lr))))
+				(ecu #"(((rec_un T L /\ rec_ok T L r) /\ iterEdge z w r) /\ iterEdge a b (rec_K T L z)) /\ iterEdge c a L -> E. u iterEdge c u r"
+					(Lmpd anr (Lsyl (!! eal c) (Lsyl anr (Lmpd eab (Lsyl (!! rec_okE r a b c u) an3lr))))))
+				(ce #"(((rec_un T L /\ rec_ok T L r) /\ iterEdge z w r) /\ iterEdge a b (rec_K T L z)) /\ iterEdge c a L -> rec_ok T L s -> E. v iterEdge z v s -> E. u2 iterEdge c u2 s"
+					(exp (!! opsElim v (exp (Lmpd (Lsyl anr anll) (Lsyl (!! eal c) (Lsyl anr
+						(Lmpd (Lmpd (Lsyl anlr anll) (Lmpd anr (Lsyl (!! rec_KEdge s z v a b p) anlr))) (Lsyl (!! rec_okE s a b c u2) anlr)))))))))
+				(h #"(((rec_un T L /\ rec_ok T L r) /\ iterEdge z w r) /\ iterEdge a b (rec_K T L z)) /\ iterEdge c a L -> iterEdge c u r -> iterEdge c u (rec_K T L z)"
+					(exp (Lmpd (Lsyl (!! iald s ce) anl) (Lmpd anr (Lmpd (Lsyl an3lr anl) (Lsyl (!! rec_KIn r s v u2 p q) (Lsyl an4l anl)))))))
+				(exp (exp (exp (exp (Lmpd ecu (!! eximd u h))))))))))
