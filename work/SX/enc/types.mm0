@@ -1,0 +1,20 @@
+import "ind.mm0";
+--| `Nat = (or 'Z ('B0 Nat) ('B1 Nat))`, least significant bit first, no `('B0 'Z)`
+def sxr_Nat {.i .y .a: set}: class =
+  $ relationClass i y ((y = sx_Z \/ E. a (a es. i /\ (~ a = sx_Z /\ y = sx_B0 a))) \/ E. a (a es. i /\ y = sx_B1 a)) $;
+def sx_isNat (X: class): wff = $ sx_ind sxr_Nat X $;
+def sxt_Nat {.x: set}: class = $ {x | sx_isNat x} $;
+theorem sx_isNat_Z: $ sx_isNat sx_Z $;
+theorem sx_isNat_B0 (X: class): $ sx_isNat X -> ~ X = sx_Z -> sx_isNat (sx_B0 X) $;
+theorem sx_isNat_B1 (X: class): $ sx_isNat X -> sx_isNat (sx_B1 X) $;
+--| `(Option t) = (or ('Some t) 'None)`, `T` the class of the values of `t`
+def sxr_Option (T: class) {.i .y .a: set}: class = $ relationClass i y (y = sx_None \/ E. a (a ec. T /\ y = sx_Some a)) $;
+def sx_isOption (T X: class): wff = $ sx_ind (sxr_Option T) X $;
+theorem sx_isOption_None (T: class): $ sx_isOption T sx_None $;
+theorem sx_isOption_Some (T X: class): $ X e. T -> sx_isOption T (sx_Some X) $;
+--| `(List t) = (or ('Cons t (List t)) 'Nil)`
+def sxr_List (T: class) {.i .y .a .b: set}: class =
+  $ relationClass i y (y = sx_Nil \/ E. a E. b (a ec. T /\ (b es. i /\ y = sx_Cons a b))) $;
+def sx_isList (T X: class): wff = $ sx_ind (sxr_List T) X $;
+theorem sx_isList_Nil (T: class): $ sx_isList T sx_Nil $;
+theorem sx_isList_Cons (T X L: class): $ X e. T -> sx_isList T L -> sx_isList T (sx_Cons X L) $;

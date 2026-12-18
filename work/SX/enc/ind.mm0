@@ -1,0 +1,21 @@
+import "syms.mm0";
+--| Rule `R` is a class of edges: `iterEdge i y R` says `y` is derived in 1 step from the set `i`.
+--| `i` holds what `R` derives from it within `c`
+def sx_lc (R: class) (c i: set) {.y: set}: wff = $ A. y (y es. c -> iterEdge i y R -> y es. i) $;
+def sx_in (R: class) (c x: set) {.i: set}: wff = $ x es. c /\ A. i (sx_lc R c i -> x es. i) $;
+--| `X` is in the least class closed under `R`
+def sx_ind (R X: class) {.c .x: set}: wff = $ E. c E. x (x = X /\ sx_in R c x) $;
+--| `y` is derived from no premise, from `a`, from `a` and `b`
+def sx_step0 (R: class) (y: set) {.i: set}: wff = $ A. i iterEdge i y R $;
+def sx_step1 (R: class) (a y: set) {.i: set}: wff = $ A. i (a es. i -> iterEdge i y R) $;
+def sx_step2 (R: class) (a b y: set) {.i: set}: wff = $ A. i (a es. i -> b es. i -> iterEdge i y R) $;
+--| `P` is closed under `R`
+def sx_indHyp (R P: class) {.i .y: set}: wff = $ A. i (A. y (y es. i -> y ec. P) -> A. y (iterEdge i y R -> y ec. P)) $;
+theorem sx_indCong (R X Y: class): $ X = Y -> (sx_ind R X <-> sx_ind R Y) $;
+theorem sx_indSet (R X: class): $ sx_ind R X -> ws_isSet X $;
+theorem sx_indI0c (G: wff) (R Y: class) {y: set} (h: $ G -> y = Y -> sx_step0 R y $): $ G -> ws_isSet Y -> sx_ind R Y $;
+theorem sx_indI1c (G: wff) (R X Y: class) {x y: set} (h: $ G -> x = X -> y = Y -> sx_step1 R x y $):
+  $ G -> sx_ind R X -> ws_isSet Y -> sx_ind R Y $;
+theorem sx_indI2c (G: wff) (R X Z Y: class) {x z y: set} (h: $ G -> x = X -> z = Z -> y = Y -> sx_step2 R x z y $):
+  $ G -> sx_ind R X -> sx_ind R Z -> ws_isSet Y -> sx_ind R Y $;
+theorem sx_indInd (R P X: class): $ sx_indHyp R P -> sx_ind R X -> X e. P $;
