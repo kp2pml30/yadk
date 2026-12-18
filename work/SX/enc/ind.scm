@@ -96,4 +96,9 @@
 		(theorem F pub sx_elAt ((q set) (P class)) #"q e. P -> q ec. P"
 			'(!! eex x @ sylc ax_8b (Lsyl (bi1i mSetEq) anl) anr))
 		(theorem F pub sx_elEq ((y set) (A P class)) #"y = A -> A e. P -> y ec. P"
-			'(Lcom12 @ !! eex v @ exp @ sylc ax_8b (Lsyl (bi1i mSetEq) (sylc Teqtr4 anll anr)) anlr))))
+			'(Lcom12 @ !! eex v @ exp @ sylc ax_8b (Lsyl (bi1i mSetEq) (sylc Teqtr4 anll anr)) anlr))
+		(theorem F pub sx_abE ((A class) (bound x v set) (P (wff x)) (q wff) (h #"x = A -> (P <-> q)")) #"A e. {x | P} -> q"
+			'(!! eex v @ mpbid (Lsyl (indBeta h) anl) anr))
+		(theorem F pub sx_abI ((A class) (bound x v set) (P (wff x)) (q wff) (h #"x = A -> (P <-> q)"))
+			#"ws_isSet A -> q -> A e. {x | P}"
+			'(exp @ !! opsUse v anl @ Lsyl (!! iex v) @ iand anr (mpbird (Lsyl (indBeta h) anr) (Lsyl anr anl))))))

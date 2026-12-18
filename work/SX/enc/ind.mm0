@@ -25,3 +25,5 @@ theorem sx_indInd2 (R P X: class) {i y z: set} (h: $ A. z (z es. i -> z ec. P) -
   $ sx_ind R X -> X e. P $;
 theorem sx_elAt (q: set) (P: class): $ q e. P -> q ec. P $;
 theorem sx_elEq (y: set) (A P: class): $ y = A -> A e. P -> y ec. P $;
+theorem sx_abE (A: class) {x v: set} (P: wff x) (q: wff) (h: $ x = A -> (P <-> q) $): $ A e. {x | P} -> q $;
+theorem sx_abI (A: class) {x v: set} (P: wff x) (q: wff) (h: $ x = A -> (P <-> q) $): $ ws_isSet A -> q -> A e. {x | P} $;

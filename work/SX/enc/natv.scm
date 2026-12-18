@@ -137,4 +137,80 @@
 				!! sx_indInd2 i y z ,fun-step))
 		(theorem F sxv_inj ((Q class)) #"sx_ind sxr_natv Q -> sxv_in Q"
 			`(Lsyl (!! eex v @ mpbid (Lsyl sxv_inCong anl) (Lsyl (bi1i (!! sxv_inPAt w)) anr)) @
-				!! sx_indInd2 i y z ,inj-step))))
+				!! sx_indInd2 i y z ,inj-step))
+		(def F natv ((X class) (dummy z n set)) class #"{z | E. n (sx_ind sxr_natv (ws_pr X n) /\ z es. n)}")
+		(theorem F pub natvEq ((X Y class)) #"X = Y -> natv X = natv Y"
+			'(!! mAbsCond z @ !! exeqd n @ aneq1d @ Lsyl sx_indCong (sylc ws_prEq Lid (La1i mEqId))))
+		(theorem F sxv_mem ((X class) (x set) (bound m set)) #"x ec. natv X <-> E. m (sx_ind sxr_natv (ws_pr X m) /\ x es. m)"
+			'(!! mBeta z @ !! exeqd m @ aneq2d @ ibid ax_8 (Lsyl ax_8 eqcom)))
+		(define sxv-at-to
+			`(Lcom12 @ !! eex m @ exp @ sylc ax_9
+				(Lsyl (bi1i mSetEq) ,(tr '(La1i (ax_mp ws_sndPr Teqcom))
+					'(sxn_syl3 sxv_fnE (Lsyl sxv_fun anr) (Lsyl anl anl) (La1i (mEqTr ws_fstPr (ax_mp ws_fstPr Teqcom))))
+					'(La1i ws_sndPr)))
+				(Lsyl anr anl)))
+		(define sxv-at-from
+			'(exp @ !! put m @ exp @ iand (mpbird (Lsyl sx_indCong (sylc ws_prEq (La1i mEqId) (Lsyl (bi2i mSetEq) anl))) (Lsyl anl anr))
+				(sylc ax_9 (Lsyl eqcom anl) (Lsyl anr anr))))
+		(theorem F sxv_at ((X class) (n set)) #"sx_ind sxr_natv (ws_pr X n) -> natv X = n"
+			`(!! iald x @ bitrd (La1i (!! sxv_mem m)) @ bitr4d (ibid ,sxv-at-to ,sxv-at-from) (La1i mMember)))
+		(theorem F sxv_atC ((X N class)) #"pNat N -> sx_ind sxr_natv (ws_pr X N) -> natv X = N"
+			'(exp @ !! opsUse n (Lsyl ws_natSet anl) @
+				mEqTrd (Lsyl sxv_at (mpbird (Lsyl sx_indCong (sylc ws_prEq (La1i mEqId) anr)) (Lsyl anr anl))) anr))
+		(theorem F sxv_cZ () #"sx_ind sxr_natv (ws_pr sx_Z mz)"
+			'(ax_mp (ax_mp sx_nilSet (ax_mp sx_Z_set ws_prSet)) (ax_mp (ax_mp sx_nilSet (ax_mp sx_Z_set ws_prSet))
+				(!! sx_indI0c y (La1i (!! iald i @ Lsyl (bi2i (!! sxr_natvAt p)) @ Lsyl orl @ Lsyl orl Lid))))))
+		(theorem F sxv_cB0 ((X N class))
+			#"ws_isSet X -> sx_ind sxr_natv (ws_pr X N) -> ~ X = sx_Z -> ~ N = mz -> pNat N -> sx_ind sxr_natv (ws_pr (sx_B0 X) (Tb0 N))"
+			`(exp @ exp @ exp @ exp @ sxn_syl3
+				(!! sx_indI1c p y @ exp @ exp @ !! iald i @ exp @ Lsyl (bi2i (!! sxr_natvAt p)) @ Lsyl orl @ Lsyl orr @
+					Lsyl (!! iex p) @ iand anr @ iand (mtbird (Lsyl Teqeq1 ,(fst 'anllr)) an5lr) @
+					iand (mtbird (Lsyl Teqeq1 ,(snd 'anllr)) an4lr) @ iand (mpbird (Lsyl bNatCong ,(snd 'anllr)) an3lr)
+						,(tr 'anlr (sym `(sylc ws_prEq (Lsyl sx_B0_eq ,(fst 'anllr)) (Lsyl Tb0eq ,(snd 'anllr))))))
+				Lid an3lr (sylc ws_prSet (Lsyl sx_B0_set an4l) (Lsyl ws_natSet (Lsyl Tb0Nat anr)))))
+		(theorem F sxv_cB1 ((X N class))
+			#"ws_isSet X -> sx_ind sxr_natv (ws_pr X N) -> pNat N -> sx_ind sxr_natv (ws_pr (sx_B1 X) (Tb1 N))"
+			`(exp @ exp @ sxn_syl3
+				(!! sx_indI1c p y @ exp @ exp @ !! iald i @ exp @ Lsyl (bi2i (!! sxr_natvAt p)) @ Lsyl orr @
+					Lsyl (!! iex p) @ iand anr @ iand (mpbird (Lsyl bNatCong ,(snd 'anllr)) an3lr)
+						,(tr 'anlr (sym `(sylc ws_prEq (Lsyl sx_B1_eq ,(fst 'anllr)) (Lsyl Tb1eq ,(snd 'anllr))))))
+				Lid anlr (sylc ws_prSet (Lsyl sx_B1_set anll) (Lsyl ws_natSet (Lsyl sxn_b1NatI anr)))))
+		(theorem F pub natv_Z () #"natv sx_Z = mz"
+			'(ax_mp sxv_cZ (ax_mp pZeroNat sxv_atC)))
+		# the graph holds `(X, natv X)` for every `Nat`
+		(def F local sxv_ok ((X class)) wff #"sx_ind sxr_natv (ws_pr X (natv X)) /\ (pNat (natv X) /\ (~ X = sx_Z -> ~ natv X = mz))")
+		(theorem F sxv_okCong ((X Y class)) #"X = Y -> (sxv_ok X <-> sxv_ok Y)"
+			'(aneqd (Lsyl sx_indCong (sylc ws_prEq Lid natvEq))
+				(aneqd (Lsyl bNatCong natvEq) (imeqd (noteqd Teqeq1) (noteqd (Lsyl Teqeq1 natvEq))))))
+		(theorem F sxv_okPAt ((t set) (bound w set)) #"t ec. {w | sxv_ok w} <-> sxv_ok t"
+			'(!! mBeta w @ Lsyl sxv_okCong (bi2i mSetEq)))
+		(define (ok-step bset ok g pn nnz tbnat cb ntb)
+			(lets ((gb `(Lmpd ,pn ,(if nnz `(Lmpd ,nnz (Lmpd anr (Lmpd ,g (La1i (ax_mp ws_setSet ,cb))))) `(Lmpd ,g (La1i (ax_mp ws_setSet ,cb))))))
+					(eq `(sylc sxv_atC (Lsyl ,tbnat ,pn) ,gb)))
+				`(sylc (!! sx_abI w v sxv_okCong) (La1i (ax_mp ws_setSet ,bset))
+					(iand (mpbird (Lsyl sx_indCong (sylc ws_prEq (La1i mEqId) ,eq)) ,gb)
+						(iand (mpbird (Lsyl bNatCong ,eq) (Lsyl ,tbnat ,pn)) (Lsyl ax_1 (mtbird (Lsyl Teqeq1 ,eq) ,ntb)))))))
+		(theorem F sxv_okI ((X class)) #"sx_isNat X -> sxv_ok X"
+			(lets ((ok0 '(Lsyl (bi1i (!! sxv_okPAt w)) anlr)) (ok1 '(Lsyl (bi1i (!! sxv_okPAt w)) anr)))
+				`(Lsyl (!! sx_abE w v sxv_okCong) @ !! sx_isNatInd x
+					(ax_mp (iani (ax_mp sxv_cZ (bi2i (ax_mp (ax_mp natv_Z (ax_mp mEqId ws_prEq)) sx_indCong)))
+						(iani (ax_mp pZeroNat (bi2i (ax_mp natv_Z bNatCong))) (ax_mp mEqId (Lcom12 absurd))))
+						(ax_mp sx_Z_set (!! sx_abI w v sxv_okCong)))
+					(exp @ exp ,(ok-step 'sx_B0_set ok0 `(Lsyl anl ,ok0) `(Lsyl anrl ,ok0) `(Lmpd anr (Lsyl anrr ,ok0)) 'Tb0Nat 'sxv_cB0
+						`(mtd (Lmpd anr (Lsyl anrr ,ok0)) (Lsyl sxv_b0z (Lsyl anrl ,ok0)))))
+					(exp ,(ok-step 'sx_B1_set ok1 `(Lsyl anl ,ok1) `(Lsyl anrl ,ok1) #f 'sxn_b1NatI 'sxv_cB1
+						`(Lsyl sxv_b1z (Lsyl anrl ,ok1)))))))
+		(theorem F pub natvNat ((X class)) #"sx_isNat X -> pNat (natv X)"
+			'(Lsyl anrl sxv_okI))
+		(theorem F pub natv_B0 ((X class)) #"sx_isNat X -> ~ X = sx_Z -> natv (sx_B0 X) = Tb0 (natv X)"
+			(lets ((ok '(Lsyl sxv_okI anl)) (pn `(Lsyl anrl ,ok)))
+				`(exp @ sylc sxv_atC (Lsyl Tb0Nat ,pn)
+					(Lmpd ,pn (Lmpd (Lmpd anr (Lsyl anrr ,ok)) (Lmpd anr (Lmpd (Lsyl anl ,ok) (Lsyl sxv_cB0 (Lsyl sx_indSet anl)))))))))
+		(theorem F pub natv_B1 ((X class)) #"sx_isNat X -> natv (sx_B1 X) = Tb1 (natv X)"
+			'(sylc sxv_atC (Lsyl sxn_b1NatI (Lsyl anrl sxv_okI))
+				(Lmpd (Lsyl anrl sxv_okI) (Lmpd (Lsyl anl sxv_okI) (Lsyl sxv_cB1 sx_indSet)))))
+		(theorem F pub natvInj ((X Y class)) #"sx_isNat X -> sx_isNat Y -> natv X = natv Y -> X = Y"
+			`(exp (exp ,(tr '(La1i (ax_mp ws_fstPr Teqcom))
+				`(sxn_syl3 sxv_inE (Lsyl sxv_inj (Lsyl anl (Lsyl sxv_okI anlr))) (Lsyl anl (Lsyl sxv_okI anll))
+					,(tr '(La1i ws_sndPr) 'anr '(La1i (ax_mp ws_sndPr Teqcom))))
+				'(La1i ws_fstPr)))))))
