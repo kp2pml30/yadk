@@ -4,7 +4,7 @@
 #   (sx-eval-goals ENV PREFIX GOALS [OPTIONS])   declarations for (generate F ...); a goal is
 #       (NAME EXPR) or (NAME EXPR EXPECTED), and gives pub NAME: EXPR = VALUE, or EXPR = EXPECTED when
 #       EXPECTED unfolds to VALUE, VALUE written out; the helpers before it are local: defs PREFIX_vN,
-#       theorems PREFIX_cN, PREFIX_kN, PREFIX_nN, PREFIX_fN; PREFIX must be unique among the units imported
+#       theorems PREFIX_cN, PREFIX_sN, PREFIX_kN, PREFIX_nN, PREFIX_fN; PREFIX must be unique among the units imported
 #   OPTIONS an alist: (intros NAME ...) typing rules for the premises of equations; (rules NAME ...)
 #       theorems PREMISES -> L = R that rewrite a term matching L as it is, before any other head,
 #       such as a recursive call through a graph folded back to the function; (mutation . M),
@@ -21,7 +21,9 @@
 # proved once, as PREFIX_cN: H VALUES = VALUE, and referred to after, so proofs are DAGs. Arguments
 # that are no values are evaluated first and rewritten by congruence: HEq or H_eq of that shape
 # (A = B -> .. -> H A.. = H B..), or H_cong (hypotheses), if the environment has it, else PREFIX_kN,
-# generated from the body of def H
+# generated from the body of def H. A call on a compound value goes through the case lemma of H at
+# its shape, one constructor deep, made once: PREFIX_sN (premises) (zi: CALL = Zi): H SHAPE = R, the
+# body evaluated over variables as far as the shape decides, the calls left in it by hypotheses
 (define-library (SX eval eval)
 	(import (owl toplevel) (mm0 env) (only (SX enc gen) sx-num-ne))
 	(export sx-eval-start sx-eval sx-eval-decls sx-eval-stats sx-eval-goals)
@@ -143,28 +145,36 @@
 		# --Values: a compound value is (PREFIX_vN), a local def made once per value, so that statements
 		# and the values in them stay small; a nullary constructor and a symbol stand as they are
 
-		(define (view st v) (or (memo st 'vals (car v)) v))
+		(define (view st v) (or (and (pair? v) (memo st 'vals (car v))) v))
 
 		(define (value? st e)
 			(and (pair? e) (null? (cdr e)) (symbol? (car e))
 				(or (memo st 'vals (car e)) (sym-def? (env-of st) (car e)) (and (ctor-sym (env-of st) (car e)) #t))))
 
+		# the variables of a case lemma being made (svars) stand for values; a term with one is not ground
+		(define (svar? st e) (and (symbol? e) (memq e (get st 'svars '())) #t))
+		(define (ground? st e) (if (pair? e) (all (λ (x) (ground? st x)) (cdr e)) (not (svar? st e))))
+
+		# a constructor over values that are not all ground is a tree, without a def
 		(define (intern st h vs)
-			(if (null? vs)
-				(values (list h) st)
+			(cond
+				((null? vs) (values (list h) st))
+				((not (all (λ (x) (ground? st x)) vs)) (values (cons h vs) st))
+				(else
 				(let* ((n (cons h vs)) (k (key n)) (m (memo st 'vnames k)))
 					(if m
 						(values m st)
 						(lets ((name st (fresh st "v")) (v (list name))
 								(st (put st 'out (cons (list 'local (list 'def name '() '(class ()) '() n) #f) (get st 'out '())))))
-							(values v (remember (remember st 'vals name n) 'vnames k v)))))))
+							(values v (remember (remember st 'vals name n) 'vnames k v))))))))
 
 		# e is constructors over values
 		(define (tree? st e)
-			(and (pair? e) (or (value? st e) (and (ctor-sym (env-of st) (car e)) (all (λ (x) (tree? st x)) (cdr e))))))
+			(or (svar? st e)
+				(and (pair? e) (or (value? st e) (and (ctor-sym (env-of st) (car e)) (all (λ (x) (tree? st x)) (cdr e)))))))
 
 		(define (intern-tree st e)
-			(if (value? st e) (values e st) (lets ((vs st (gather st intern-tree (cdr e)))) (intern st (car e) vs))))
+			(if (or (svar? st e) (value? st e)) (values e st) (lets ((vs st (gather st intern-tree (cdr e)))) (intern st (car e) vs))))
 
 		(define (tree st v) (let ((n (view st v))) (cons (car n) (map (λ (x) (tree st x)) (cdr n)))))
 
@@ -258,32 +268,63 @@
 										(sx-num-ne (def-value (def-of env s)) (def-value (def-of env t))))
 									'nes k name)))))))
 
-		# (values PROOF ST), PROOF of ~ a = b for distinct values
+		# (values PROOF ST), PROOF of ~ a = b, or #false when a and b are not values known to differ
 		(define (ne st a b)
-			(let ((env (env-of st)) (a (view st a)) (b (view st b)))
-				(if (sym-def? env (car a))
-					(ne-sym st (car a) (car b))
-					(let ((sa (ctor-sym env (car a))) (sb (ctor-sym env (car b))))
-						(if (not (eq? sa sb))
-							(lets ((n st (ne-sym st sa sb))) (values (list 'sx_nodeNeHead n) st))
-							(let loop ((xs (cdr a)) (ys (cdr b)) (wrap (λ (p) (list 'sxe_neNode p))))
-								(cond
-									((null? xs) (error "sx-eval: equal values" a))
-									((equal? (car xs) (car ys)) (loop (cdr xs) (cdr ys) (λ (p) (wrap (list 'sxe_neCdr p)))))
-									(else (lets ((n st (ne st (car xs) (car ys)))) (values (wrap (list 'sxe_neCar n)) st))))))))))
+			(let* ((env (env-of st)) (a (view st a)) (b (view st b))
+					(sa (and (pair? a) (ctor-sym env (car a)))) (sb (and (pair? b) (ctor-sym env (car b)))))
+				(cond
+					((and (pair? a) (pair? b) (sym-def? env (car a)) (sym-def? env (car b)))
+						(if (eq? (car a) (car b)) (values #f st) (ne-sym st (car a) (car b))))
+					((not (and sa sb)) (values #f st))
+					((not (eq? sa sb)) (lets ((n st (ne-sym st sa sb))) (values (list 'sx_nodeNeHead n) st)))
+					(else
+						(let loop ((xs (cdr a)) (ys (cdr b)) (wrap (λ (p) (list 'sxe_neNode p))))
+							(cond
+								((null? xs) (values #f st))
+								((equal? (car xs) (car ys)) (loop (cdr xs) (cdr ys) (λ (p) (wrap (list 'sxe_neCdr p)))))
+								(else (lets ((n st (ne st (car xs) (car ys)))) (values (and n (wrap (list 'sxe_neCar n))) st)))))))))
+
+		# (values ARGS SUBST): the shape of values vs, each compound one as its constructor over fresh
+		# variables Y1 .., and the children those stand for
+		(define (shape-of st vs)
+			(let loop ((vs vs) (i 1) (shape '()) (s '()))
+				(if (null? vs)
+					(values (reverse shape) s)
+					(let ((n (memo st 'vals (car (car vs)))))
+						(if n
+							(let ((ys (map (λ (j) (sym "Y" (+ i j))) (iota 0 1 (length (cdr n))))))
+								(loop (cdr vs) (+ i (length ys)) (cons (cons (car n) ys) shape) (append (zip cons ys (cdr n)) s)))
+							(loop (cdr vs) i (cons (car vs) shape) s))))))
+
+		# (values NAME HYPS PREMISES BODY): H vs = BODY by equation NAME under its hypotheses and
+		# premises, or by unfolding def H, NAME #false
+		(define (unfold-at env h vs)
+			(let* ((eqn (sym h "_eq")) (t (env-thm env eqn)))
+				(if t
+					(lets ((r (premises (list-ref t 4))) (c (cdr r)) (lhs (cadr c)))
+						(if (not (and (eq? (car c) 'wceq) (pair? lhs) (eq? (car lhs) h) (all symbol? (cdr lhs)) (= (length (cdr lhs)) (length vs))))
+							(error "sx-eval: not H X.. = R:" eqn))
+						(let ((s (zip cons (cdr lhs) vs)))
+							(values eqn (map (λ (h) (subst (cadr h) s)) (cadddr t)) (map (λ (p) (subst p s)) (car r)) (subst (caddr c) s))))
+					(let ((d (def-of env h)))
+						(if (not (open-body? d)) (error "sx-eval: no equation and no body without dummies for" h))
+						(values #f '() '() (subst (def-value d) (zip cons (def-args d) vs)))))))
 
 		(define sx-eval
 			(let ()
 				(define (sx-eval st e)
 					(let ((env (env-of st)) (st (bump st 'evals)))
 						(cond
+							((svar? st e) (values e #f st))
 							((not (pair? e)) (error "sx-eval: a variable in a closed term:" e))
 							((or (value? st e) (opaque? env e)) (values e #f st))
 							((tree? st e) (lets ((v st (intern-tree st e))) (values v #f st)))
 							((eq? (car e) 'ws_if)
-								(lets ((b pc st (decide st (cadr e)))
-										(v q st (sx-eval (bump st 'ifs) (if b (caddr e) (cadddr e)))))
-									(values v (tr (list (if b 'sxe_ifT 'sxe_ifF) pc) q) st)))
+								(lets ((b pc st (decide st (cadr e))))
+									(if (eq? b 'unknown)
+										(values e #f st)
+										(lets ((v q st (sx-eval (bump st 'ifs) (if b (caddr e) (cadddr e)))))
+											(values v (tr (list (if b 'sxe_ifT 'sxe_ifF) pc) q) st)))))
 							((or (eq? (car e) 'sx_head) (arg-index (car e))) (project st e))
 							(else (lets ((r pr st (rewrite st e))) (if r (lets ((v q st (sx-eval st r))) (values v (tr pr q) st)) (apply-head st e)))))))
 
@@ -292,9 +333,22 @@
 							(vps st (gather st (λ (st x) (lets ((v p st (sx-eval st x))) (values (cons v p) st))) (cdr e)))
 							(vs (map car vps))
 							(c st (cong st h (map cdr vps))))
-						(if (ctor-sym (env-of st) h)
-							(lets ((v st (intern st h vs))) (values v c st))
-							(lets ((w name st (call st h vs))) (values w (tr c name) st)))))
+						(cond
+							((ctor-sym (env-of st) h) (lets ((v st (intern st h vs))) (values v c st)))
+							((all (λ (v) (ground? st v)) vs) (lets ((w name st (call st h vs))) (values w (tr c name) st)))
+							# a case lemma being made: a def at a constructor shape is unfolded, any other call kept
+							((let ((d (def-of (env-of st) h)))
+									(and (open-body? d) (not (env-thm (env-of st) (sym h "_eq")))
+										(any (λ (v) (and (pair? v) (ctor-sym (env-of st) (car v)) (pair? (cdr v)))) vs)))
+								(lets ((name hs ps body (unfold-at (env-of st) h vs)) (w q st (sx-eval st body))) (values w (tr c q) st)))
+							# any other call there: its value a fresh variable Zi, hypothesis zi: call = Zi
+							(else
+								(lets ((t (cons h vs)) (zs (get st 'zcalls '())) (b (assoc t zs)))
+									(if b
+										(values (cadr b) (tr c (caddr b)) st)
+										(lets ((i (+ 1 (length zs))) (z (sym "Z" i)) (hz (sym "z" i)))
+											(values z (tr c hz)
+												(put (put st 'svars (append (get st 'svars '()) (list z))) 'zcalls (append zs (list (list t z hz))))))))))))
 
 				# (values R PROOF ST) by the first of the rules that matches e as it is, else (values #f #f ST)
 				(define (rewrite st e)
@@ -304,27 +358,27 @@
 							(lets ((t (env-thm (env-of st) (car rs))) (r (premises (list-ref t 4))) (c (cdr r))
 									(s (and (eq? (car c) 'wceq) (pair? (cadr c)) (eq? (car (cadr c)) (car e))
 										(match-pat st (cadr c) e '() (map binder-name (caddr t))))))
-								(if (not s)
+								(if (not (and s (all (λ (p) (ground? st (subst p s))) (append (map cadr (cadddr t)) (car r)))))
 									(loop (cdr rs))
 									(lets ((hs st (gather st (λ (st h) (fact st (subst (cadr h) s))) (cadddr t)))
 											(ps st (gather st (λ (st p) (fact st (subst p s))) (car r))))
 										(values (subst (caddr c) s) (proofs-of (car rs) hs ps) st)))))))
 
 				(define (project st e)
-					(lets ((env (env-of st)) (x p st (sx-eval st (cadr e))) (n (view st x)) (s (ctor-sym env (car n))) (k (arg-index (car e))))
+					(lets ((env (env-of st)) (x p st (sx-eval st (cadr e))) (n (view st x)) (s (and (pair? n) (ctor-sym env (car n))))
+							(k (arg-index (car e))) (c st (cong st (car e) (list p))))
 						(cond
-							((not s) (error "sx-eval: a projection of no node:" n))
+							((and (not s) (ground? st x)) (error "sx-eval: a projection of no node:" n))
+							((not s) (values (list (car e) x) c st))
 							((and k (> k (length (cdr n)))) (error "sx-eval: no argument" k "of" n))
-							(else
-								(lets ((c st (cong st (car e) (list p))))
-									(values (if k (list-ref n k) (list s)) (tr c (if k (sym "sx_arg" k "Node") 'sx_headNode)) st))))))
+							(else (values (if k (list-ref n k) (list s)) (tr c (if k (sym "sx_arg" k "Node") 'sx_headNode)) st)))))
 
 				# (values VALUE NAME ST): H applied to values vs, proved once
 				(define (call st h vs)
 					(lets ((e (cons h vs)) (k (key e)) (m (memo st 'calls k)))
 						(if m
 							(values (cdr m) (car m) st)
-							(lets ((start body st (open st h vs))
+							(lets ((start body st (if (any (λ (v) (memo st 'vals (car v))) vs) (by-lemma st h vs) (open st h vs)))
 									(w q st (sx-eval st body))
 									(name st (fresh st "c"))
 									(st (emit st 'local name '() '() (list 'wceq e w) (or (tr start q) 'mEqId))))
@@ -332,20 +386,43 @@
 
 				# (values PROOF BODY ST), PROOF of H vs = BODY
 				(define (open st h vs)
-					(let* ((env (env-of st)) (eqn (sym h "_eq")) (t (env-thm env eqn)))
-						(if t
-							(lets ((r (premises (list-ref t 4))) (c (cdr r)) (lhs (cadr c)))
-								(if (not (and (eq? (car c) 'wceq) (pair? lhs) (eq? (car lhs) h) (all symbol? (cdr lhs)) (= (length (cdr lhs)) (length vs))))
-									(error "sx-eval: not H X.. = R:" eqn))
-								(lets ((s (zip cons (cdr lhs) vs))
-										(hs st (gather st (λ (st h) (fact st (subst (cadr h) s))) (cadddr t)))
-										(ps st (gather st (λ (st p) (fact st (subst p s))) (car r))))
-									(values (proofs-of eqn hs ps) (subst (caddr c) s) st)))
-							(let ((d (def-of env h)))
-								(if (not (open-body? d)) (error "sx-eval: no equation and no body without dummies for" h))
-								(values #f (subst (def-value d) (zip cons (def-args d) vs)) st)))))
+					(lets ((name hs ps body (unfold-at (env-of st) h vs))
+							(hps st (gather st fact hs))
+							(pps st (gather st fact ps)))
+						(values (and name (proofs-of name hps pps)) body st)))
 
-				# (values TRUE? PROOF ST), PROOF of the condition or of its negation
+				# (values PROOF BODY ST) by the case lemma of H at the shape of vs, made at its first call:
+				# PREFIX_sN (Y.. Z..) (h1: PREMISE) .. (z1: CALL = Z1) ..: H SHAPE = R, R evaluated as far as
+				# the shape decides, the calls left in it by their values Zi
+				(define (by-lemma st h vs)
+					(lets ((shape s (shape-of st vs)) (k (key (cons h shape)))
+							(lm st (let ((m (memo st 'lemmas k))) (if m (values m st) (make-lemma st h shape (map car s) k))))
+							(fs st (gather st (λ (st p) (fact st (subst p s))) (cadr lm)))
+							(zs st (gather st (λ (st zc) (lets ((w p st (sx-eval st (subst (car zc) s)))) (values (cons w (or p 'mEqId)) st))) (cadddr lm)))
+							(ps (append fs (map cdr zs))))
+						(values (if (null? ps) (car lm) (cons (car lm) ps))
+							(subst (caddr lm) (append (zip (λ (zc w) (cons (cadr zc) (car w))) (cadddr lm) zs) s)) st)))
+
+				(define (make-lemma st h shape vars k)
+					(lets ((outer (get st 'svars '())) (outer-z (get st 'zcalls '()))
+							(name hs ps body (unfold-at (env-of st) h shape))
+							(prems (append hs ps))
+							(hn (map (λ (i) (sym "h" i)) (iota 1 1 (+ 1 (length prems)))))
+							(start (and name (proofs-of name (take hn (length hs)) (drop hn (length hs)))))
+							(w q st (sx-eval (put (put st 'svars vars) 'zcalls '()) body))
+							(binders (get st 'svars '())) (zcalls (get st 'zcalls '()))
+							(st (put (put st 'svars outer) 'zcalls outer-z))
+							(lname st (fresh st "s"))
+							(lm (list lname prems w zcalls)))
+						(values lm
+							(remember
+								(emit st 'local lname (map (λ (y) (list 'reg y 'class '())) binders)
+									(append (zip (λ (h p) (list h p)) hn prems) (map (λ (zc) (list (caddr zc) (list 'wceq (car zc) (cadr zc)))) zcalls))
+									(list 'wceq (cons h shape) w) (or (tr start q) 'mEqId))
+								'lemmas k lm))))
+
+				# (values TRUE? PROOF ST), TRUE? unknown when a case lemma's variables leave it open, else
+				# PROOF of the condition or of its negation
 				(define (decide st c)
 					(case (car c)
 						((wceq)
@@ -353,25 +430,37 @@
 								(if (equal? a b)
 									(values #t (cond ((not pb) (or pa 'mEqId)) ((not pa) (list 'sxe_sym pb)) (else (list 'sxe_eqJoin pa pb))) st)
 									(lets ((n st (ne st a b)))
-										(values #f (if (or pa pb) (list 'sxe_neJoin (or pa 'mEqId) (or pb 'mEqId) n) n) st)))))
-						((wn) (lets ((b p st (decide st (cadr c)))) (values (not b) (if b (list 'ax_mp p 'notnot1) p) st)))
+										(cond
+											((not n) (values 'unknown #f st))
+											((or pa pb) (values #f (list 'sxe_neJoin (or pa 'mEqId) (or pb 'mEqId) n) st))
+											(else (values #f n st)))))))
+						((wn)
+							(lets ((b p st (decide st (cadr c))))
+								(cond ((eq? b 'unknown) (values b #f st)) (b (values #f (list 'ax_mp p 'notnot1) st)) (else (values #t p st)))))
 						((wa)
 							(lets ((a pa st (decide st (cadr c))))
-								(if (not a)
-									(values #f (list 'sxe_nanL pa) st)
-									(lets ((b pb st (decide st (caddr c)))) (values b (if b (list 'iani pa pb) (list 'sxe_nanR pb)) st)))))
+								(cond
+									((eq? a 'unknown) (values a #f st))
+									((not a) (values #f (list 'sxe_nanL pa) st))
+									(else
+										(lets ((b pb st (decide st (caddr c))))
+											(cond ((eq? b 'unknown) (values b #f st)) (b (values #t (list 'iani pa pb) st)) (else (values #f (list 'sxe_nanR pb) st))))))))
 						((or)
 							(lets ((a pa st (decide st (cadr c))))
-								(if a
-									(values #t (list 'sxe_orL pa) st)
-									(lets ((b pb st (decide st (caddr c)))) (values b (if b (list 'sxe_orR pb) (list 'sxe_nor pa pb)) st)))))
+								(cond
+									((eq? a 'unknown) (values a #f st))
+									(a (values #t (list 'sxe_orL pa) st))
+									(else
+										(lets ((b pb st (decide st (caddr c))))
+											(cond ((eq? b 'unknown) (values b #f st)) (b (values #t (list 'sxe_orR pb) st)) (else (values #f (list 'sxe_nor pa pb) st))))))))
 						(else (error "sx-eval: no decision for" (car c)))))
 
 				# (values PROOF ST) of a premise: a closed condition, or a fact an intro rule proves, PREFIX_fN once
 				(define (fact st w)
 					(if (memq (car w) '(wceq wn wa or))
-						(lets ((b p st (decide st w))) (if b (values p st) (error "sx-eval: a false premise:" w)))
-						(let ((k (key w)) (env (env-of st)))
+						(lets ((b p st (decide st w))) (if (eq? b #t) (values p st) (error "sx-eval: a false premise:" w)))
+						(lets ((args st (gather st (λ (st x) (if (tree? st x) (intern-tree st x) (values x st))) (cdr w)))
+								(w (cons (car w) args)) (k (key w)) (env (env-of st)))
 							(cond
 								((memo st 'facts k) => (λ (n) (values n st)))
 								(else
