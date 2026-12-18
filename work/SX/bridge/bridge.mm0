@@ -1,0 +1,23 @@
+import "nth.mm0";
+theorem sxb_b1nz (X: class): $ ~ sx_B1 X = sx_Z $;
+theorem sxb_b0nz (X: class): $ ~ sx_B0 X = sx_Z $;
+theorem sxb_natT (X: class): $ sx_isNat X -> X e. sxt_Nat $;
+--| Nat to its numeral, as a graph; lists of Nat to `ir_pair` chains ending in `cz`
+def sxb_natE {.x: set}: class = $ sxb_fn x (natv x) $;
+def sxb_irK {.a .d: set}: class = $ sxb_fn2 a d (ir_pair a d) $;
+def sxb_natl (X: class): class = $ sxb_lst sym_Nil sxb_natE sxb_irK cz X $;
+theorem sxb_natEAt (X: class): $ sx_isNat X -> sxb_ap sxb_natE X = natv X $;
+theorem sxb_irKAt (A D: class): $ ws_isSet A -> ws_isSet D -> sxb_ap sxb_irK (ws_pr A D) = ir_pair A D $;
+theorem sxb_natlNil: $ sxb_natl sx_Nil = cz $;
+theorem sxb_natlCons (H L: class): $ sx_isNat H -> sx_isList sxt_Nat L -> sxb_natl (sx_Cons H L) = ir_pair (natv H) (sxb_natl L) $;
+theorem sxb_nthEqJ (L J K Y: class): $ J = K -> (bk_nth L J Y <-> bk_nth L K Y) $;
+--| (b) slot graph: a lookup in a cons chain is at the head or in the tail
+theorem sxb_slot (A R J Y: class) {k: set}: $ ir_isSet A -> ir_isSet R ->
+  (bk_nth (ir_pair A R) J Y <-> (J = mz /\ Y = A) \/ E. k (finiteNat k /\ (J = ms k /\ bk_nth R k Y))) $;
+theorem sxb_slotLast (A J Y: class): $ ir_isSet A -> (bk_nth (ir_pair A cz) J Y <-> J = mz /\ Y = A) $;
+--| (a) index graph of a decoded list
+def sxb_ix (L: class) {.i .b: set}: class = $ relationClass i b (bk_nth L i b) $;
+--| Hand-written in the export's shape: `(define-fn (c-x-movRax) Nat #xB8)`, `(define-fn (c-bk-T0) (List Nat) (Cons (c-x-movRax) Nil))`
+def c_x_movRax: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))) $;
+def c_bk_T0: class = $ sx_Cons c_x_movRax sx_Nil $;
+theorem sxb_bkT0: $ sxb_ix (sxb_natl c_bk_T0) = bk_T0 $;
