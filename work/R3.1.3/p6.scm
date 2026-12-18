@@ -2,9 +2,9 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R3.1.3 fwd term) F) R3.1.3/fwd/term:)
-		(prefix (only (R3.1.3 fwd range) F) R3.1.3/fwd/range:))
+		(prefix (only (R3.1.3 fwd rangeO) F) R3.1.3/fwd/rangeO:))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/p6"))
 		(import-unit F R3.1.3/fwd/term:F)
-		(import-unit F R3.1.3/fwd/range:F)))
+		(import-unit F R3.1.3/fwd/rangeO:F)))

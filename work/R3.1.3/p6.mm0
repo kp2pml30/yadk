@@ -1,2 +1,2 @@
 import "fwd/term.mm0";
-import "fwd/range.mm0";
+import "fwd/rangeO.mm0";
