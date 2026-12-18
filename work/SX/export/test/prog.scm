@@ -28,5 +28,7 @@
 				(match p (('pt n b) (let ((c (bool-not b))) `(pt ,(half n) ,c)))))
 			(define-fn (from-left (e (Either Nat Bool))) Nat (match e (('Left n) n) (('Right _) 0)))
 			(define-fn (ins-len (i Ins)) Nat (match i (('iBlk _ c) (match c ('cn 0) (('cc _ _) 1))) (_ 2)))
+			(define-fn (same-half? (x Nat) (y Nat)) Bool (sx-equal? (half x) (half y)))
+			(define-fn (if-same (x Ty) (y Ty)) Nat (if (sx-equal? x y) 1 (if (same-half? 2 3) 0 2)))
 			(define-fn (head-or (l (List Nat))) Nat (match l (('Cons x _) x) ('Nil 0)))
 			(define-fn (opt-half (o (Option Nat))) Nat (match (or-else o 3) ('Z 1) (_ (half (or-else o 2))))))))

@@ -13,7 +13,7 @@
 	(import (owl toplevel)
 		(mm0 env)
 		(only (SX lisp sx) sx-mangle sx-program-deps sx-program-types sx-program-fns sx-program-instances
-			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-params sx-fn-fn-params sx-fn-body)
+			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-params sx-fn-fn-params sx-fn-body sx-reserved-prefixes)
 		(only (SX enc gen) sx-symbol-decls sx-sym-ne-decls))
 	(export sx-export sx-export-items)
 	(begin
@@ -27,6 +27,7 @@
 		(define (zip-all ls) (if (null? (car ls)) '() (cons (map car ls) (zip-all (map cdr ls)))))
 		(define (mapn f . ls) (map (λ (xs) (apply f xs)) (zip-all ls)))
 		(define (iota1 n) (iota 1 1 (+ n 1)))
+		(define (prefix? p s) (let ((a (string->list p)) (b (string->list s))) (and (<= (length a) (length b)) (equal? a (take b (length a))))))
 		(define (duplicate xs) (cond ((null? xs) #f) ((memq (car xs) (cdr xs)) (car xs)) (else (duplicate (cdr xs)))))
 		(define (index-of x l) (let loop ((l l) (i 1)) (cond ((null? l) #f) ((equal? (car l) x) i) (else (loop (cdr l) (+ i 1))))))
 		(define (mm s) (sx-mangle s))
@@ -110,6 +111,7 @@
 		(define (check-name no what s)
 			(let ((m (mm s)))
 				(if (or (memq m mm0-words) (binder-like? m)) (fail no what " " s " has the MM0 name of a keyword or of a variable"))
+				(if (any (λ (p) (prefix? p (symbol->string m))) sx-reserved-prefixes) (fail no what " " s " has a reserved prefix, with its program's"))
 				m))
 
 		# --Types: TYPES ((NAME PARAMS SHAPES) ...), deps' and own
@@ -402,7 +404,7 @@
 				((pcall) (cons (cons (fn-of fns (cdr (assq (cadr body) fpmap))) '()) (append-map (λ (a) (body-calls fns a fpmap)) (cddr body))))
 				((con) (append-map (λ (a) (body-calls fns a fpmap)) (cddr body)))
 				((let) (append (body-calls fns (list-ref body 3) fpmap) (body-calls fns (list-ref body 4) fpmap)))
-				((if) (append-map (λ (a) (body-calls fns a fpmap)) (cdr body)))
+				((if equal) (append-map (λ (a) (body-calls fns a fpmap)) (cdr body)))
 				((match) (append (body-calls fns (cadr body) fpmap) (append-map (λ (arm) (body-calls fns (cadr arm) fpmap)) (cdddr body))))
 				(else '())))
 
@@ -461,8 +463,10 @@
 							(lets ((v st (tr (list-ref e 3) env st)) (h st (helper (sym name "_" (mm (cadr e))) v st)))
 								(tr (list-ref e 4) (cons (cons (cadr e) h) env) st)))
 						((if)
-							(lets ((cs st (tr-list (cdr e) env st)))
-								(values (list 'ws_if (list 'wceq (car cs) '(sx_True)) (cadr cs) (caddr cs)) st)))
+							(lets ((c st (cond-of (cadr e) env st)) (bs st (tr-list (cddr e) env st)))
+								(values (list 'ws_if c (car bs) (cadr bs)) st)))
+						((equal)
+							(lets ((c st (cond-of e env st))) (values (list 'ws_if c '(sx_True) '(sx_False)) st)))
 						((match)
 							(lets ((t st (if (eq? (car (cadr e)) 'var)
 										(tr (cadr e) env st)
@@ -475,6 +479,11 @@
 											(values body st)
 											(lets ((rest st (arms (cdr as) st))) (values (list 'ws_if test body rest) st)))))))
 						(else (error "sx-export: not a body" e))))
+				# the wff of a Bool condition: A = B for an equality, else C = sx_True
+				(define (cond-of e env st)
+					(if (eq? (car e) 'equal)
+						(lets ((ab st (tr-list (cdr e) env st))) (values (cons 'wceq ab) st))
+						(lets ((c st (tr e env st))) (values (list 'wceq c '(sx_True)) st))))
 				(check-name no "function" (sx-fn-name f))
 				(lets ((value st (tr (sx-fn-body f) (mapn (λ (p x) (cons (car p) x)) (value-params f) xs) (cons '() 0))))
 					(reverse (cons (list 'pub (list 'def name binders '(class ()) '() value) #f) (car st))))))
@@ -504,7 +513,6 @@
 		# --Prefixes: a program's types and functions renamed PREFIX NAME, its symbols left as they are
 
 		(define (in? c lo hi) (and (<= lo c) (<= c hi)))
-		(define (prefix? p s) (let ((a (string->list p)) (b (string->list s))) (and (<= (length a) (length b)) (equal? a (take b (length a))))))
 		(define (prefix-ok? p)
 			(let ((cs (string->list p)))
 				(or (null? cs)
@@ -519,7 +527,7 @@
 					(table (append-map
 							(λ (p)
 								(let ((px (prefix-of p)))
-									(if (or (not (prefix-ok? px)) (any (λ (e) (prefix? e px)) '("sx" "sym_" "ws_")))
+									(if (or (not (prefix-ok? px)) (any (λ (e) (prefix? e px)) (cons "sx" sx-reserved-prefixes)))
 										(fail no "the prefix " px " is no MM0 name or one of the encoding's"))
 									(if (and (not (equal? px "")) (find (λ (t) (eq? (sx-type-name t) 'Nat)) (sx-program-types p)))
 										(fail no "Nat is shared: the program that declares it has no prefix"))
@@ -534,7 +542,7 @@
 						((call) (cons 'call (cons (rn (cadr e)) (map (λ (a) (if (eq? (car a) 'fn) (list 'fn (rn (cadr a))) (body a))) (cddr e)))))
 						((pcall con) (cons (car e) (cons (cadr e) (map body (cddr e)))))
 						((let) (list 'let (cadr e) (ty (caddr e)) (body (list-ref e 3)) (body (list-ref e 4))))
-						((if) (cons 'if (map body (cdr e))))
+						((if equal) (cons (car e) (map body (cdr e))))
 						((match) (cons 'match (cons (body (cadr e)) (cons (ty (caddr e)) (map (λ (arm) (list (car arm) (body (cadr arm)))) (cdddr e))))))
 						(else e)))
 				(define (prog-of p)

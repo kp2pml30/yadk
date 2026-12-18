@@ -144,6 +144,8 @@ def swap_pt_c (X1: class): class = $ bool_not (sx_arg2 X1) $;
 def swap_pt (X1: class): class = $ sx_pt (half (sx_arg1 X1)) (swap_pt_c X1) $;
 def from_left (X1: class): class = $ ws_if (sx_head X1 = sym_Left) (sx_arg1 X1) sx_Z $;
 def ins_len (X1: class): class = $ ws_if (sx_head X1 = sym_iBlk) (ws_if (sx_head (sx_arg2 X1) = sym_cn) sx_Z (sx_B1 sx_Z)) (sx_B0 (sx_B1 sx_Z)) $;
+def same_half_p (X1: class) (X2: class): class = $ ws_if (half X1 = half X2) sx_True sx_False $;
+def if_same (X1: class) (X2: class): class = $ ws_if (X1 = X2) (sx_B1 sx_Z) (ws_if (same_half_p (sx_B0 (sx_B1 sx_Z)) (sx_B1 (sx_B1 sx_Z)) = sx_True) sx_Z (sx_B0 (sx_B1 sx_Z))) $;
 def head_or (X1: class): class = $ ws_if (sx_head X1 = sym_Cons) (sx_arg1 X1) sx_Z $;
 def opt_half_1 (X1: class): class = $ or_else X1 (sx_B1 (sx_B1 sx_Z)) $;
 def opt_half (X1: class): class = $ ws_if (sx_head (opt_half_1 X1) = sym_Z) (sx_B1 sx_Z) (half (or_else X1 (sx_B0 (sx_B1 sx_Z)))) $;
