@@ -101,4 +101,46 @@
 			'(!! eex v @ mpbid (Lsyl (indBeta h) anl) anr))
 		(theorem F pub sx_abI ((A class) (bound x v set) (P (wff x)) (q wff) (h #"x = A -> (P <-> q)"))
 			#"ws_isSet A -> q -> A e. {x | P}"
-			'(exp @ !! opsUse v anl @ Lsyl (!! iex v) @ iand anr (mpbird (Lsyl (indBeta h) anr) (Lsyl anr anl))))))
+			'(exp @ !! opsUse v anl @ Lsyl (!! iex v) @ iand anr (mpbird (Lsyl (indBeta h) anr) (Lsyl anr anl))))
+		(theorem F pub sx_elOf ((x set) (T class)) #"x ec. T -> x e. T"
+			'(!! put v @ exp @ iand (Lsyl (bi2i mSetEq) anl) (sylc ax_8b (Lsyl eqcom anl) anr)))
+		(theorem F pub sx_allAt ((R class) (j a set) (bound z set)) #"A. z (z es. j -> sx_ind R z) -> a es. j -> sx_ind R a"
+			'(!! get z @ exp @ exp @ mpbid (Lsyl sx_indCong (Lsyl (bi2i mSetEq) anll)) @ Lmpd (sylc ax_8 (Lsyl eqcom anll) anr) anlr))
+		# inversion: a rule that keeps its edges on larger sets derives `X` from a set of derived elements
+		(def F sx_mono ((R class) (dummy i j y z set)) wff
+			#"A. i A. j (A. z (z es. i -> z es. j) -> A. y (iterEdge i y R -> iterEdge j y R))")
+		(theorem F sx_monoAt ((R class) (bound a b v set)) #"sx_mono R -> incl a b -> iterEdge a v R -> iterEdge b v R"
+			'(exp @ Lsyl (!! eal v) @ Lmpd anr @ Lsyl (!! eal b) @ Lsyl (!! eal a) anl))
+		(theorem F sx_sepAt ((P class) (j c a set) (bound w set))
+			#"A. w (w es. j <-> w es. c /\ w ec. P) -> a es. j -> a es. c /\ a ec. P"
+			(let ((x '(Lmpd (sylc ax_8 (Lsyl eqcom anll) anr) (Lsyl Lbi1 anlr))))
+				`(!! get w @ exp @ exp @ iand (sylc ax_8 anll (Lsyl anl ,x)) (sylc ax_8b anll (Lsyl anr ,x)))))
+		(theorem F sx_sepIn ((P class) (j c a set) (bound w set))
+			#"A. w (w es. j <-> w es. c /\ w ec. P) -> a es. c /\ a ec. P -> a es. j"
+			'(!! get w @ exp @ exp @ sylc ax_8 anll @ Lmpd
+				(iand (sylc ax_8 (Lsyl eqcom anll) (Lsyl anl anr)) (sylc ax_8b (Lsyl eqcom anll) (Lsyl anr anr))) (Lsyl Lbi2 anlr)))
+		(theorem F sx_P1At ((R class) (c a set) (bound t set)) #"a ec. {t | sx_in R c t} <-> sx_in R c a"
+			'(!! mBeta t @ ibid sx_inCong (Lsyl sx_inCong eqcom)))
+		(theorem F sx_P2At ((R class) (j a set) (bound t set)) #"a ec. {t | iterEdge j t R} <-> iterEdge j a R"
+			'(!! mBeta t edgeR))
+		(theorem F sx_invJsub ((R class) (c j set) (bound i w t set))
+			#"A. w (w es. j <-> w es. c /\ w ec. {t | sx_in R c t}) -> sx_lc R c i -> incl j i"
+			'(exp @ !! iald v @ exp @ sylc sx_inLeast (Lsyl (bi1i sx_P1At) (Lsyl anr (sylc sx_sepAt anll anr))) anlr))
+		(theorem F sx_invKsub ((R class) (c set) (bound j k w u t set))
+			#"sx_mono R -> A. w (w es. j <-> w es. c /\ w ec. {t | sx_in R c t}) -> A. u (u es. k <-> u es. c /\ u ec. {t | iterEdge j t R}) -> incl k j"
+			(lets ((zk '(sylc sx_sepAt anlr anr)) (zc `(Lsyl anl ,zk)) (ejz `(Lsyl (bi1i sx_P2At) (Lsyl anr ,zk))))
+				`(exp @ exp @ !! iald z @ exp @ sylc sx_sepIn anllr @ iand ,zc @ Lsyl (bi2i sx_P1At) @ iand ,zc @
+					!! iald i @ exp @ sxn_syl3 sx_lcAt anr (Lsyl ,zc anl)
+						(sxn_syl3 sx_monoAt (Lsyl an3l anl) (sylc sx_invJsub (Lsyl anllr anl) anr) (Lsyl ,ejz anl)))))
+		(theorem F pub sx_indInvS ((R class) (x set) (bound j z set))
+			#"sx_mono R -> sx_ind R x -> E. j (A. z (z es. j -> sx_ind R z) /\ iterEdge j x R)"
+			'(exp @ !! opsUse c (Lsyl (bi1i sx_indS) anr) @ !! opsUse s (La1i (!! separate s w)) @ !! opsUse k (La1i (!! separate k u)) @
+				Lsyl (!! put j @ bi2d @ aneqd (!! aleqd z @ imeq1d @ ibid ax_9 (Lsyl ax_9 eqcom)) edgeL) @ iand
+					(!! iald z @ exp @ Lsyl (!! sx_indOf c) @ Lsyl (bi1i (!! sx_P1At t)) @ Lsyl anr @ sylc sx_sepAt (Lsyl anlr anl) anr)
+					(Lsyl (bi1i (!! sx_P2At t)) @ Lsyl anr @ sylc sx_sepAt anr @ sylc sx_inLeast anllr @
+						!! iald y @ exp @ exp @ sylc sx_sepIn (Lsyl anr anll) @ iand anlr @ Lsyl (bi2i (!! sx_P2At t)) @
+							sxn_syl3 sx_monoAt (Lsyl an4l anll) (sxn_syl3 sx_invKsub (Lsyl an4l anll) (Lsyl anlr anll) (Lsyl anr anll)) anr)))
+		(theorem F pub sx_indInv ((R X class) (bound x j z set))
+			#"sx_mono R -> sx_ind R X -> E. x (x = X /\ E. j (A. z (z es. j -> sx_ind R z) /\ iterEdge j x R))"
+			'(exp @ Lmpd (Lsyl sx_indSet anr) @ !! eximd x @ exp @ iand anr
+				(sylc sx_indInvS (Lsyl anl anl) (mpbird (Lsyl sx_indCong anr) (Lsyl anr anl)))))))
