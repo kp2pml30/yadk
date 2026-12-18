@@ -35,6 +35,21 @@
 					(exp @ exp @ !! iald i @ exp @ Lsyl (bi2i (!! sxr_NatAt x)) @ Lsyl orr @ Lsyl (!! iex x) @
 						iand anr (mEqTrd anlr (Lsyl sx_B1_eq (Lsyl Teqcom anllr)))))
 				Lid Lid (Lsyl sx_B1_set sx_indSet)))
+		(theorem F sxt_NatPAt ((P class) (t set) (bound w set)) #"t ec. {w | sx_isNat w /\ w ec. P} <-> sx_isNat t /\ t ec. P"
+			'(!! mBeta w @ aneqd (Lsyl sx_indCong (bi2i mSetEq)) ws_elCong))
+		(define nat-ind-step
+			(lets ((xp '(Lsyl (bi1i (!! sxt_NatPAt w)) (sylc sx_hypAt (Lsyl anl anl) (Lsyl anl anr))))
+					(case (λ (yeq isn yep) `(Lcom12 @ !! eex x @ Lcom12 @ exp @ iand (mpbird (Lsyl sx_indCong ,yeq) ,isn) (sylc sx_elEq ,yeq ,yep)))))
+				`(exp @ Lsyl (bi2i (!! sxt_NatPAt w)) @ Lmpd (Lsyl (bi1i (!! sxr_NatAt x)) anr) @ eord
+					(eord (exp @ iand (mpbird (Lsyl sx_indCong anr) (La1i sx_isNat_Z)) (sylc sx_elEq anr (La1i hz)))
+						,(case '(Lsyl anrr anr) `(sylc sx_isNat_B0 (Lsyl anl ,xp) (Lsyl anrl anr))
+							`(sxn_syl3 h0 (Lsyl anl ,xp) (Lsyl anr ,xp) (Lsyl anrl anr))))
+					,(case '(Lsyl anr anr) `(Lsyl sx_isNat_B1 (Lsyl anl ,xp)) `(sylc h1 (Lsyl anl ,xp) (Lsyl anr ,xp))))))
+		(theorem F pub sx_isNatInd
+			((P X class) (bound x set) (hz #"sx_Z e. P") (h0 #"sx_isNat x -> x ec. P -> ~ x = sx_Z -> sx_B0 x e. P")
+				(h1 #"sx_isNat x -> x ec. P -> sx_B1 x e. P"))
+			#"sx_isNat X -> X e. P"
+			`(Lsyl (!! eximi v @ iand anl @ Lsyl anr @ Lsyl (bi1i (!! sxt_NatPAt w)) anr) @ !! sx_indInd2 i y z ,nat-ind-step))
 		# `(Option t) = (or ('Some t) 'None)`, `T` the class of values of `t`
 		(def F sxr_Option ((T class) (dummy i y a set)) class #"relationClass i y (y = sx_None \/ E. a (a ec. T /\ y = sx_Some a))")
 		(theorem F sxr_OptionAt ((T class) (i y set) (bound a set))

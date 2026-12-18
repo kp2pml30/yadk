@@ -19,3 +19,9 @@ theorem sx_indI1c (G: wff) (R X Y: class) {x y: set} (h: $ G -> x = X -> y = Y -
 theorem sx_indI2c (G: wff) (R X Z Y: class) {x z y: set} (h: $ G -> x = X -> z = Z -> y = Y -> sx_step2 R x z y $):
   $ G -> sx_ind R X -> sx_ind R Z -> ws_isSet Y -> sx_ind R Y $;
 theorem sx_indInd (R P X: class): $ sx_indHyp R P -> sx_ind R X -> X e. P $;
+theorem sx_hypAt (i p: set) (P: class) {z: set}: $ A. z (z es. i -> z ec. P) -> p es. i -> p ec. P $;
+--| Induction with the hypothesis in the context of 1 rule edge
+theorem sx_indInd2 (R P X: class) {i y z: set} (h: $ A. z (z es. i -> z ec. P) -> iterEdge i y R -> y ec. P $):
+  $ sx_ind R X -> X e. P $;
+theorem sx_elAt (q: set) (P: class): $ q e. P -> q ec. P $;
+theorem sx_elEq (y: set) (A P: class): $ y = A -> A e. P -> y ec. P $;
