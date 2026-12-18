@@ -1,3 +1,19 @@
 import "../enc/ind.mm0";
 --| The lemmas of the export's proofs
 theorem sxx_elSet (A B: class): $ A e. B -> ws_isSet A $;
+theorem sxx_elEq (A B K: class): $ A = B -> (A e. K <-> B e. K) $;
+theorem sxx_ifT (G p: wff) (A B K: class) (h1: $ G -> p $) (h2: $ G -> A e. K $): $ G -> ws_if p A B e. K $;
+theorem sxx_ifF (G p: wff) (A B K: class) (h1: $ G -> ~ p $) (h2: $ G -> B e. K $): $ G -> ws_if p A B e. K $;
+theorem sxx_ifEl (G p: wff) (A B K: class) (h1: $ G /\ p -> A e. K $) (h2: $ G /\ ~ p -> B e. K $):
+  $ G -> ws_if p A B e. K $;
+--| 2 classes of other heads differ
+theorem sxx_neHead (G: wff) (X Y S T: class) (h1: $ G -> sx_head X = S $) (h2: $ G -> sx_head Y = T $)
+  (h3: $ G -> ~ S = T $): $ G -> ~ X = Y $;
+theorem sxx_arg1Eq (X Y: class): $ X = Y -> sx_arg1 X = sx_arg1 Y $;
+theorem sxx_arg2Eq (X Y: class): $ X = Y -> sx_arg2 X = sx_arg2 Y $;
+theorem sxx_arg3Eq (X Y: class): $ X = Y -> sx_arg3 X = sx_arg3 Y $;
+theorem sxx_arg4Eq (X Y: class): $ X = Y -> sx_arg4 X = sx_arg4 Y $;
+theorem sxx_arg5Eq (X Y: class): $ X = Y -> sx_arg5 X = sx_arg5 Y $;
+theorem sxx_arg6Eq (X Y: class): $ X = Y -> sx_arg6 X = sx_arg6 Y $;
+theorem sxx_arg7Eq (X Y: class): $ X = Y -> sx_arg7 X = sx_arg7 Y $;
+theorem sxx_arg8Eq (X Y: class): $ X = Y -> sx_arg8 X = sx_arg8 Y $;
