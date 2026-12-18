@@ -59,6 +59,17 @@
 								(all (λ (x) (let ((v (get vars x #f))) (and v (eq? (binder-kind v) 'bound)))) (binder-deps (car bs)))))
 							(bad "not a binder: " (car bs)))
 						(else (loop (cdr bs) (put vars (binder-name (car bs)) (car bs)))))))
+			# the binders with the dummies (NAME SORT) as bound variables, or a fault, as the parser checks them
+			(define (dummies-ok vars ds)
+				(let loop ((ds ds) (vars vars))
+					(cond
+						((null? ds) vars)
+						((not (and (list? (car ds)) (= (length (car ds)) 2) (symbol? (caar ds)) (env-sort env (cadar ds))))
+							(bad "not a dummy: " (car ds)))
+						((get vars (caar ds) #f) (bad "a dummy named as another variable: " (caar ds)))
+						((any (λ (m) (memq m (env-sort env (cadar ds)))) '(strict free))
+							(bad "sort " (cadar ds) " has no dummy variables"))
+						(else (loop (cdr ds) (put vars (caar ds) (list 'bound (caar ds) (cadar ds) '())))))))
 			(define (provable e vars)
 				(let ((s (expr-sort env vars e)))
 					(cond
@@ -69,11 +80,12 @@
 				((not (and (list? d) (pair? d) (memq (decl-kind d) '(def theorem)) (symbol? (decl-name d)) (list? (caddr d))))
 					(bad "not a def or theorem: " d))
 				((eq? (decl-kind d) 'def)
-					(let ((vars (if (= (length d) 6) (binders-ok (caddr d)) 'bad)))
+					(let* ((args (if (and (= (length d) 6) (list? (list-ref d 4))) (binders-ok (caddr d)) 'bad))
+							(vars (if (or (eq? args 'bad) (fault? args)) args (dummies-ok args (list-ref d 4)))))
 						(cond
 							((eq? vars 'bad) (bad "not a def: " d))
 							((fault? vars) vars)
-							((pair? (list-ref d 4)) (bad "definitions with dummy variables are not supported yet"))
+							((and (pair? (list-ref d 4)) (not (list-ref d 5))) (bad "a def without a value has no dummies"))
 							((not (and (list? (cadddr d)) (= (length (cadddr d)) 2) (env-sort env (car (cadddr d))))) (bad "not a type: " (cadddr d)))
 							((not (list-ref d 5)) d)
 							(else
