@@ -19,6 +19,7 @@
 		(let ((a y) (b x)) `(Cons ,a (Cons ,b Nil))))
 	(define-fn (small? (x Nat)) Bool
 		(match x ((or 0 1 2) 'True) (_ 'False)))
+	(define-fn (same? (a (List Nat)) (b (List Nat))) Bool (sx-equal? a b))
 	(define-fn (one-or-three? (x Nat)) Bool
 		(match x (('B1 (or 'Z ('B1 'Z))) 'True) (_ 'False))))
 
@@ -238,6 +239,16 @@
 		(list "arm twice" (verdict '(define-fn (f (x Nat)) Nat (match x ('Z x) ('Z x) (_ x)))) 'unreachable)
 		(list "arm on B0 Z" (verdict '(define-fn (f (x Nat)) Nat (match x (('B0 'Z) x) (_ x)))) 'unreachable)
 		(list "arm covered by an or" (verdict '(define-fn (f (x Nat)) Nat (match x ((or 'Z ('B1 _)) x) (('B1 'Z) x) (_ x)))) 'unreachable)
+		# structural equality
+		(list "sx-equal?" (map (λ (p) (same? (to-list (car p)) (to-list (cdr p)))) '(((1 2) . (1 2)) ((1 2) . (1 3)) ((1) . (1 0)) (() . ())))
+			'(True False False True))
+		(list "sx-equal? data" (sx-fn-body (fn-of sx-list 'same?)) '(equal (var a) (var b)))
+		(list "sx-equal? of a type variable" (verdict '(define-fn (f (a t) (b t)) Bool (sx-equal? a b))) 'accepted)
+		(list "sx-equal? of 2 types" (verdict '(define-fn (f (x Nat)) Bool (sx-equal? x 'True))) 'type)
+		(list "sx-equal? of 1" (verdict '(define-fn (f (x Nat)) Bool (sx-equal? x))) 'syntax)
+		(list "sx-equal? is not Nat" (verdict '(define-fn (f (x Nat)) Nat (sx-equal? x x))) 'type)
+		(list "sx-equal? without Bool" (sx-refusal-key (sx-check '() '((define-type U (or 'U)) (define-fn (f (x U)) U (match (sx-equal? x x) (_ x)))))) 'type)
+		(list "sx-equal? as a name" (verdict '(define-fn (sx-equal? (x Nat)) Nat x)) 'name)
 		(list "constructor-like variable" (verdict '(define-fn (f (x Nat)) Nat (match x (Z x)))) 'shadow)
 		(list "accepted with a dep's type variable named as a type"
 			(sx-refused? (sx-check (list sx-list) '((define-type a (or 'A)) (define-fn (g (l (List Nat))) (List Nat) (list-map nat-inc l)))))

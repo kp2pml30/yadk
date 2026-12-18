@@ -9,7 +9,8 @@
 #   TYPE      NAME | (NAME TYPE ...) | PARAM | TVAR | (-> TYPE ... TYPE), the last as a parameter's only;
 #             a function's result also Nat+, a non-zero Nat
 #   BODY      (var X) | (con HEAD BODY ...) | (call F ARG ...) | (pcall FN-PARAM BODY ...)
-#             | (let X TYPE BODY BODY) | (if BODY BODY BODY) | (match BODY TYPE (PAT BODY) ...),
+#             | (let X TYPE BODY BODY) | (if BODY BODY BODY) | (match BODY TYPE (PAT BODY) ...)
+#             | (equal BODY BODY), structural equality of 2 values of 1 type, a Bool,
 #             ARG for a function parameter (fn F) or (var FN-PARAM), else a BODY
 #   PAT       (pany) | (pvar X) | (pcon HEAD PAT ...) | (por PAT ...)
 # A refusal is (sx-refused KEY MESSAGE (DATUM ...))
@@ -55,7 +56,7 @@
 		(define reserved
 			'(quote quasiquote unquote unquote-splicing if let let* letrec lambda rlambda match define
 				define-type define-fn define-sx or and begin set! receive values _branch _define
-				_define-macro))
+				_define-macro sx-equal?))
 
 		# MM0 names of the encoding and the env of the exported code start so; no generated name may
 		(define sx-reserved-prefixes '("sx_" "sxe_" "sxn_" "sxr_" "sxt_" "sym_" "ws_" "natv" "rec_"))
@@ -126,7 +127,7 @@
 
 		# --Syntax. Forms parse to (type NAME PARAMS ((HEAD TYPE ...) ...)) and
 		# (sfn NAME ((P TYPE) ...) TYPE EXPR SOURCE), expressions to (num N) (con S E ...) (ref X)
-		# (app F E ...) (let|let* ((X E) ...) E) (if E E E) (match E (PAT E) ...), patterns to (pany)
+		# (app F E ...) (let|let* ((X E) ...) E) (if E E E) (match E (PAT E) ...) (equal E E), patterns to (pany)
 		# (pvar X) (pnum N) (pcon S PAT ...) (por PAT ...)
 
 		(define (quoted? x) (and (list? x) (= (length x) 2) (eq? (car x) 'quote)))
@@ -200,6 +201,9 @@
 				((eq? (car e) 'if)
 					(arity 4 "if takes a condition and 2 branches")
 					(cons 'if (map (λ (x) (parse-expr no x)) (cdr e))))
+				((eq? (car e) 'sx-equal?)
+					(arity 3 "sx-equal? takes 2 values")
+					(cons 'equal (map (λ (x) (parse-expr no x)) (cdr e))))
 				((eq? (car e) 'match)
 					(if (< (length e) 3) (refuse no 'syntax "match takes an expression and arms" e))
 					(cons 'match
@@ -583,6 +587,11 @@
 										(b bt bn s (elab cx env (cadddr e) at s)))
 									(values (list 'if c a b) at (and an bn) s)))
 							((match) (elab-match cx env e expect s))
+							((equal)
+								(need-type cx 'Bool "sx-equal?")
+								(lets ((a at an s (elab cx env (cadr e) #f s))
+										(b bt bn s (elab cx env (caddr e) at s)))
+									(values (list 'equal a b) (t-of 'Bool) #f (expect-unify cx (t-of 'Bool) expect s e))))
 							(else (refuse no 'syntax "not an expression" e)))))
 
 				(define (elab-args cx env es tys s)
@@ -711,7 +720,7 @@
 			(case (car core)
 				((let) (list (list-ref core 3) (list-ref core 4)))
 				((con call pcall) (cddr core))
-				((if) (cdr core))
+				((if equal) (cdr core))
 				((match) (cons (cadr core) (map cadr (cdddr core))))
 				(else '())))
 
@@ -740,7 +749,7 @@
 			(case (car core)
 				((let) (list 'let (cadr core) (ty (caddr core) (cadr core)) (z (list-ref core 3)) (z (list-ref core 4))))
 				((con call pcall) (cons (car core) (cons (cadr core) (map z (cddr core)))))
-				((if) (cons 'if (map z (cdr core))))
+				((if equal) (cons (car core) (map z (cdr core))))
 				((match) (cons 'match (cons (z (cadr core)) (cons (ty (caddr core) 'match) (map (λ (arm) (list (car arm) (z (cadr arm)))) (cdddr core))))))
 				(else core)))
 
@@ -971,6 +980,9 @@
 							(a (compile-core (caddr core) names index))
 							(b (compile-core (cadddr core) names index)))
 						(λ (tab env) (if (eq? (c tab env) 'True) (a tab env) (b tab env)))))
+				((equal)
+					(let ((a (compile-core (cadr core) names index)) (b (compile-core (caddr core) names index)))
+						(λ (tab env) (if (equal? (a tab env) (b tab env)) 'True 'False))))
 				((match)
 					(let ((scrut (compile-core (cadr core) names index))
 							(arms (map (λ (arm) (let ((xs (pat-vars (car arm)))) (list (car arm) xs (compile-core (cadr arm) (append xs names) index))))
