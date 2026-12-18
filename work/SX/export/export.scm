@@ -582,7 +582,9 @@
 			(let ((cs (string->list p)))
 				(or (null? cs)
 					(and (or (in? (car cs) 65 90) (in? (car cs) 97 122))
-						(all (λ (c) (or (in? c 48 57) (in? c 65 90) (in? c 97 122) (= c 95))) cs)))))
+						(all (λ (c) (or (in? c 48 57) (in? c 65 90) (in? c 97 122) (= c 95))) cs)
+						# __ is the mangling's
+						(not (let loop ((cs cs)) (and (pair? cs) (pair? (cdr cs)) (or (and (= (car cs) 95) (= (cadr cs) 95)) (loop (cdr cs))))))))))
 
 		# PROG with its names and its deps' renamed: PROG's by PREFIX, a dep's by its entry in DEP-PREFIXES
 		# ((PROGRAM . PREFIX) ...), else not
@@ -596,7 +598,8 @@
 										(fail no "the prefix " px " is no MM0 name or one of the encoding's"))
 									(if (and (not (equal? px "")) (find (λ (t) (eq? (sx-type-name t) 'Nat)) (sx-program-types p)))
 										(fail no "Nat is shared: the program that declares it has no prefix"))
-									(map (λ (n) (cons n (string->symbol (string-append px (symbol->string n)))))
+									# the SX spelling of the prefix, _ as -, so that it mangles back
+									(map (λ (n) (cons n (string->symbol (string-append (list->string (map (λ (c) (if (= c 95) 45 c)) (string->list px))) (symbol->string n)))))
 										(append (map sx-type-name (sx-program-types p)) (map sx-fn-name (sx-program-fns p))))))
 							all-progs))
 					(rn (λ (s) (cond ((assq s table) => cdr) (else s)))))

@@ -43,7 +43,9 @@
 		(list "a prefix that makes a reserved name" '() '((define-type Bool (or 'True 'False)) (define-fn (x-f (b Bool)) Bool b))
 			"sx-f has a reserved prefix" '("s"))
 		(list "a reserved prefix" '() '((define-type Bool (or 'True 'False)) (define-fn (f (b Bool)) Bool b))
-			"the prefix rec_g is no MM0 name or one of the encoding's" '("rec_g"))))
+			"the prefix rec_g is no MM0 name or one of the encoding's" '("rec_g"))
+		(list "a prefix with __" '() '((define-type Bool (or 'True 'False)) (define-fn (f (b Bool)) Bool b))
+			"the prefix c__ is no MM0 name" '("c__"))))
 
 (define (main sys)
 	(lets ((r c a (load-file (sys-fs sys) empty-cache empty-atoms "work/SX/export/base.mm0")) (env (car r)))
