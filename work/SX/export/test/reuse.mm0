@@ -81,6 +81,7 @@ def sx_isTree (T: class) (X: class): wff = $ sx_ind (sxr_Tree T) X $;
 def sxt_Tree (T: class) (.x: set): class = $ {x | sx_isTree T x} $;
 theorem sx_isTree_Leaf (T: class): $ sx_isTree T sx_Leaf $;
 theorem sx_isTree_Node (T: class) (X1: class) (X2: class) (X3: class): $ sx_isTree T X1 -> X2 e. T -> sx_isTree T X3 -> sx_isTree T (sx_Node X1 X2 X3) $;
+theorem sx_isTreeInd (T: class) (P: class) (X: class) {a: set} {b: set} {c: set} (h_Leaf: $ sx_Leaf e. P $) (h_Node: $ sx_isTree T a -> a ec. P -> b ec. T -> sx_isTree T c -> c ec. P -> sx_Node a b c e. P $): $ sx_isTree T X -> X e. P $;
 def sxr_Pt (.i: set) (.y: set) (.a: set) (.b: set): class = $ relationClass i y (E. a E. b (sx_isNat a /\ (sx_isBool b /\ y = sx_pt a b))) $;
 def sx_isPt (X: class): wff = $ sx_ind sxr_Pt X $;
 def sxt_Pt (.x: set): class = $ {x | sx_isPt x} $;
