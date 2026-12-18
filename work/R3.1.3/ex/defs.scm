@@ -7,7 +7,7 @@
 		(only (R3.1.3 fg xmemDefs) fgxm-cost)
 		(prefix (only (R3.1.3 top auto) F) R3.1.3/top/auto:)
 		(prefix (only (R3.1.3 fg xmem2) F) R3.1.3/fg/xmem2:))
-	(export F)
+	(export F ex-set)
 	(begin
 		(define F (unit "R3.1.3/ex/defs"))
 		(import-unit F R3.1.3/fg/xmem2:F)
@@ -67,6 +67,7 @@
 				(if (= k 0) `(ws_nthCons0 ,(set env known (cadr e)) ,(seq env known (caddr e)))
 					`(ws_nthConsS ,(seq env known (caddr e)) ,(nth env known (caddr e) (- k 1))))
 				(nth env known (or (unfold env e 0) (error "no sequence " e)) k)))
+		(define ex-set set)
 		(define (known ctx args)
 			(append args (filter self (map (λ (h) (and (eq? (car (cadr h)) 'ws_isSet) (list (cadr (cadr h)) (car h)))) (get ctx 'hyps '())))))
 		(tactic F wset (λ (goal ctx args cert) (values (set (get ctx 'env #f) (known ctx args) (cadr goal)) #f)))
