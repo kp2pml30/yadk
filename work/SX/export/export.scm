@@ -326,7 +326,7 @@
 			(let loop ((k 1) (pf acc))
 				(cond ((= k n) pf) ((= k j) (list 'Lsyl 'anl pf)) (else (loop (+ k 1) (list 'Lsyl 'anr pf))))))
 
-		# induction over the values of a 1-member recursive type: sxt_KPAt (local) and sx_isKInd
+		# induction over the values of a 1-member type, cases in rule order: sxt_KPAt (local) and sx_isKInd
 		(define (induction key pvars pmap shapes member-kinds-of order)
 			(lets ((kinds-of (λ (sh) (map (λ (k) (if (pair? k) 'rec k)) (member-kinds-of sh))))
 					(is (sym "sx_is" key)) (pat (sym "sxt_" key "PAt"))
@@ -346,7 +346,7 @@
 								(take letters (length (cdr sh))) (cdr sh) (kinds-of sh)))
 							(if (canonical-b0? key sh) (list '(wn (wceq (cv a) (sx_Z)))) '()))))
 					(con (λ (sh) (cons (sym "sx_" (mm (car sh))) (map (λ (a) (list 'cv a)) (take letters (length (cdr sh)))))))
-					(hyps (map (λ (sh) (list (hname sh) (implies (hyps-of sh) (list 'wcel (con sh) 'P)))) shapes))
+					(hyps (map (λ (sh) (list (hname sh) (implies (hyps-of sh) (list 'wcel (con sh) 'P)))) order))
 					# the case of a shape: G -> disjunct -> isK y /\ y ec. P, G = H /\ edge, ctx = G /\ body
 					(case-of (λ (sh)
 						(lets ((k (length (cdr sh))) (as (take letters k)) (kinds (kinds-of sh))
@@ -357,7 +357,7 @@
 								(arg-pfs (λ (j for-intro)
 									(case (list-ref kinds (- j 1))
 										((rec) (if for-intro (list (list 'Lsyl 'anl (xp j))) (list (list 'Lsyl 'anl (xp j)) (list 'Lsyl 'anr (xp j)))))
-										((param) (list (if for-intro (list 'Lsyl '(!! sxx_elI w) (c j)) (c j))))
+										((param) (list (if for-intro (list 'Lsyl 'sx_elOf (c j)) (c j))))
 										(else (list (c j))))))
 								(b0 (if (canonical-b0? key sh) (list (c m)) '()))
 								(intro-pfs (append (append-map (λ (j) (arg-pfs j #t)) (iota1 k)) b0))
@@ -420,7 +420,7 @@
 					(append-map (λ (m) (map (λ (sh) (intro (car m) pvars pmap sh (kinds-of m sh) order members tagged gkey)) (caddr m))) members)
 					# a type made in an imported unit gets its induction there
 					(let ((m (car members)))
-						(if (or tagged (env-term env (sym "sx_is" gkey)) (not (any (λ (sh) (any pair? (kinds-of m sh))) (caddr m))))
+						(if (or tagged (env-term env (sym "sx_is" gkey)))
 							'()
 							(induction gkey pvars pmap (caddr m) (λ (sh) (kinds-of m sh)) (rule-order (caddr m))))))))
 

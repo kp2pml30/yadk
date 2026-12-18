@@ -97,11 +97,13 @@ def sxr_Pt (.i: set) (.y: set) (.a: set) (.b: set): class = $ relationClass i y 
 def sx_isPt (X: class): wff = $ sx_ind sxr_Pt X $;
 def sxt_Pt (.x: set): class = $ {x | sx_isPt x} $;
 theorem sx_isPt_pt (X1: class) (X2: class): $ sx_isNat X1 -> sx_isBool X2 -> sx_isPt (sx_pt X1 X2) $;
+theorem sx_isPtInd (P: class) (X: class) {a: set} {b: set} (h_pt: $ sx_isNat a -> sx_isBool b -> sx_pt a b e. P $): $ sx_isPt X -> X e. P $;
 def sxr_Either (T1: class) (T2: class) (.i: set) (.y: set) (.a: set): class = $ relationClass i y (E. a (a ec. T1 /\ y = sx_Left a) \/ E. a (a ec. T2 /\ y = sx_Right a)) $;
 def sx_isEither (T1: class) (T2: class) (X: class): wff = $ sx_ind (sxr_Either T1 T2) X $;
 def sxt_Either (T1: class) (T2: class) (.x: set): class = $ {x | sx_isEither T1 T2 x} $;
 theorem sx_isEither_Left (T1: class) (T2: class) (X1: class): $ X1 e. T1 -> sx_isEither T1 T2 (sx_Left X1) $;
 theorem sx_isEither_Right (T1: class) (T2: class) (X1: class): $ X1 e. T2 -> sx_isEither T1 T2 (sx_Right X1) $;
+theorem sx_isEitherInd (T1: class) (T2: class) (P: class) (X: class) {a: set} (h_Left: $ a ec. T1 -> sx_Left a e. P $) (h_Right: $ a ec. T2 -> sx_Right a e. P $): $ sx_isEither T1 T2 X -> X e. P $;
 def sxr_Ins (.i: set) (.y: set) (.a: set) (.b: set): class = $ relationClass i y (y = sx_iRet \/ E. a (sx_isNat a /\ y = sx_iC a) \/ E. a E. b (sx_isList sxt_Bool a /\ (b es. i /\ ((sx_head b = sym_cc \/ sx_head b = sym_cn) /\ y = sx_iBlk a b))) \/ y = sx_cn \/ E. a E. b (a es. i /\ ((sx_head a = sym_iC \/ sx_head a = sym_iBlk \/ sx_head a = sym_iRet) /\ (b es. i /\ ((sx_head b = sym_cc \/ sx_head b = sym_cn) /\ y = sx_cc a b))))) $;
 def sx_isIns (X: class): wff = $ sx_ind sxr_Ins X /\ (sx_head X = sym_iC \/ sx_head X = sym_iBlk \/ sx_head X = sym_iRet) $;
 def sxt_Ins (.x: set): class = $ {x | sx_isIns x} $;
