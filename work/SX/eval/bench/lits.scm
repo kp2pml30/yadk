@@ -1,0 +1,11 @@
+# Goals of bench/incK: nat_inc on 2^K - 1, the longest carry chain of K bits
+(define-library (SX eval bench lits)
+	(import (owl toplevel) (only (SX eval eval) sx-eval-goals))
+	(export inc-decls)
+	(begin
+		(define (ones k) (if (= k 0) '(sx_Z) (list 'sx_B1 (ones (- k 1)))))
+		(define (pow k) (if (= k 0) '(sx_B1 (sx_Z)) (list 'sx_B0 (pow (- k 1)))))
+		(define (inc-decls env k)
+			(sx-eval-goals env 'sxi
+				(list (list (string->symbol (string-append "inc" (number->string k 10))) (list 'nat_inc (ones k)) (pow k)))
+				'((intros sx_isNat_Z sx_isNat_B0 sx_isNat_B1))))))
