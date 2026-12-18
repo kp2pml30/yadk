@@ -17,3 +17,6 @@ theorem sxb_spEx (R C S0 N RT X: class) {i y z b: set} (hT: $ iterEdge i y RT ->
 theorem sxb_spS (R C S0 N RT X: class) {i y z b: set} (hT: $ iterEdge i y RT -> ~ sx_head y = S0 -> sxb_ap R y e. i $)
   (hs: $ iterEdge i y RT -> ~ sx_head y = S0 -> ws_isSet (sxb_ap C (ws_pr y b)) $) (hN: $ ws_isSet N $):
   $ sx_ind RT X -> ~ sx_head X = S0 -> sxb_sp R C S0 N X = sxb_ap C (ws_pr X (sxb_sp R C S0 N (sxb_ap R X))) $;
+theorem sxb_spSet (R C S0 N RT X: class) {i y z b: set} (hT: $ iterEdge i y RT -> ~ sx_head y = S0 -> sxb_ap R y e. i $)
+  (hs: $ iterEdge i y RT -> ~ sx_head y = S0 -> ws_isSet (sxb_ap C (ws_pr y b)) $) (hN: $ ws_isSet N $):
+  $ sx_ind RT X -> ws_isSet (sxb_sp R C S0 N X) $;

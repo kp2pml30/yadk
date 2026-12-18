@@ -1,0 +1,21 @@
+import "spine.mm0";
+--| The rule of a list type `(or ('Cs t L) 'Nl)`, `T` the class of the values of `t`
+def sxbr_lt (Nl Cs T: class) {.i .y .a .b: set}: class =
+  $ relationClass i y (y = sx_node Nl mz \/ E. a E. b (a ec. T /\ (b es. i /\ y = sx_node Cs (ws_pr a (ws_pr b mz))))) $;
+theorem sxb_isList (T: class): $ sxr_List T = sxbr_lt sym_Nil sym_Cons T $;
+theorem sxbr_ltNil (Nl Cs T: class): $ ws_isSet Nl -> sx_ind (sxbr_lt Nl Cs T) (sx_node Nl mz) $;
+theorem sxbr_ltCons (Nl Cs T H L: class):
+  $ ws_isSet Cs -> H e. T -> sx_ind (sxbr_lt Nl Cs T) L -> sx_ind (sxbr_lt Nl Cs T) (sx_node Cs (ws_pr H (ws_pr L mz))) $;
+theorem sxb_elEq (A B P: class): $ A = B -> (A e. P <-> B e. P) $;
+theorem sxb_apSet1 (E A: class) {a: set} (h: $ ws_isSet (sxb_ap E a) $): $ ws_isSet A -> ws_isSet (sxb_ap E A) $;
+theorem sxb_apSet2 (K A D: class) {a d: set} (h: $ ws_isSet (sxb_ap K (ws_pr a d)) $):
+  $ ws_isSet A -> ws_isSet D -> ws_isSet (sxb_ap K (ws_pr A D)) $;
+--| The list decoder: `Nl` to `N`, `('Cs x l)` to `K` at `(E at x, decoded l)`
+def sxbr_lR {.y: set}: class = $ sxb_fn y (sx_arg2 y) $;
+def sxbr_lC (E K: class) {.y .d: set}: class = $ sxb_fn2 y d (sxb_ap K (ws_pr (sxb_ap E (sx_arg1 y)) d)) $;
+def sxb_lst (Nl E K N X: class): class = $ sxb_sp sxbr_lR (sxbr_lC E K) Nl N X $;
+theorem sxb_lstNil (Nl E K N: class): $ ws_isSet Nl -> ws_isSet N -> sxb_lst Nl E K N (sx_node Nl mz) = N $;
+theorem sxb_lstCons (Nl Cs T E K N H L: class) {i y z b a c d: set}
+  (hE: $ ws_isSet (sxb_ap E a) $) (hK: $ ws_isSet (sxb_ap K (ws_pr a d)) $) (hN: $ ws_isSet N $):
+  $ ws_isSet Cs -> ~ Cs = Nl -> H e. T -> sx_ind (sxbr_lt Nl Cs T) L ->
+    sxb_lst Nl E K N (sx_node Cs (ws_pr H (ws_pr L mz))) = sxb_ap K (ws_pr (sxb_ap E H) (sxb_lst Nl E K N L)) $;

@@ -197,4 +197,9 @@
 						`(Lsyl sxb_spValQ ,(st 0 'anr))))
 					(step (ex3 'y2 'p2 'v2 (tr '(La1i (ax_mp ws_sndPr Teqcom)) (snd (st 4 'anr)) (st 3 'anr)
 						`(sylc sxb_apEq ,refl (sylc ws_prEq ,(sym (xy (st 4 'anr))) ,(sym sp)))))))
-				`(exp @ Lmpd (Lsyl sxb_spInvI (Lsyl (!! sxb_spEx i y z b hT hs hN) anl)) @ eord ,base ,step)))))
+				`(exp @ Lmpd (Lsyl sxb_spInvI (Lsyl (!! sxb_spEx i y z b hT hs hN) anl)) @ eord ,base ,step)))
+		(theorem F pub sxb_spSet ((R C S0 N RT X class) (bound i y z b set)
+				(hT #"iterEdge i y RT -> ~ sx_head y = S0 -> sxb_ap R y e. i")
+				(hs #"iterEdge i y RT -> ~ sx_head y = S0 -> ws_isSet (sxb_ap C (ws_pr y b))") (hN #"ws_isSet N"))
+			#"sx_ind RT X -> ws_isSet (sxb_sp R C S0 N X)"
+			'(Lsyl (sylc sxb_setEq (La1i ws_sndPr) (Lsyl anr sxb_spPair)) (!! sxb_spEx i y z b hT hs hN)))))
