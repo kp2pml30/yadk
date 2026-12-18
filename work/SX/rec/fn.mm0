@@ -30,6 +30,7 @@ theorem rec_hypM (T L: class) {x z: set} (M: class x) (Mz: class z)
 def rec_pd (N: class) (.w .m: set): class = $ {w | E. m ((pNat m /\ ms m = N) /\ w es. m)} $;
 theorem rec_pdEq (A B: class): $ A = B -> rec_pd A = rec_pd B $;
 theorem rec_pdS (A: class): $ pNat A -> rec_pd (ms A) = A $;
+theorem rec_pdNz (A: class) {x y m: set}: $ pNat A -> ~ A = mz -> E. m (pNat m /\ A = ms m) $;
 theorem rec_pdLt (A: class): $ pNat A -> ~ A = mz -> pNat (rec_pd A) /\ paLT (rec_pd A) A $;
 theorem rec_pdDec (x z: set): $ pNat x /\ ~ x = mz -> z = rec_pd x -> pNat z /\ paLT z x $;
 theorem rec_fuelDec (A B: class) (z: set):
