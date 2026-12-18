@@ -1,0 +1,6 @@
+import "../../R2.2-zf.1b/core/pair.mm0";
+--| The value of relation `R` at `A`: the union of every `y` with `(A, y)` in `R`
+def rec_app (R A: class) (.a .y .w: set): class = $ {w | E. a E. y ((a = A /\ iterEdge a y R) /\ w es. y)} $;
+--| Induction on `L` from a natural measure `M` that `L` decreases
+theorem rec_ind {x z: set} (P: class) (M: class x) (Mz: class z) (L: wff z x)
+  (hW: $ L -> pNat Mz /\ paLT Mz M $) (hM: $ x =s z -> M = Mz $) (h: $ A. z (L -> z ec. P) -> x ec. P $): $ x ec. P $;
