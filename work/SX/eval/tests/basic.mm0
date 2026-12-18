@@ -1,0 +1,10 @@
+import "fns.mm0";
+theorem ev_dbl: $ nat_dbl (sx_B1 sx_Z) = sx_B0 (sx_B1 sx_Z) $;
+theorem ev_dblZ: $ nat_dbl sx_Z = sx_Z $;
+theorem ev_half: $ nat_half (sx_B0 (sx_B1 sx_Z)) = sx_B1 sx_Z $;
+theorem ev_quad: $ quad (sx_B1 (sx_B1 sx_Z)) = sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))) $;
+theorem ev_swap: $ swap (sx_pair sx_Z (sx_B1 sx_Z)) = sx_pair (sx_B1 sx_Z) sx_Z $;
+theorem ev_both: $ both (sx_B1 sx_Z) = sx_Some (sx_pair (sx_B0 (sx_B0 (sx_B1 sx_Z))) (sx_B0 (sx_B0 (sx_B1 sx_Z)))) $;
+theorem ev_bothN: $ both (sx_B0 (sx_B1 sx_Z)) = sx_None $;
+theorem ev_differ: $ differ (sx_pair (sx_B1 sx_Z) (sx_B1 (sx_B1 sx_Z))) = sx_True $;
+theorem ev_same: $ differ (sx_pair (sx_B1 sx_Z) (sx_B1 sx_Z)) = sx_False $;

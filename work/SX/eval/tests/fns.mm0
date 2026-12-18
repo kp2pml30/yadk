@@ -1,0 +1,9 @@
+import "../lemmas.mm0";
+def nat_dbl (X: class): class = $ ws_if (sx_head X = sym_Z) sx_Z (sx_B0 X) $;
+def nat_half (X: class): class = $ ws_if (sx_head X = sym_Z) sx_Z (ws_if (sx_head X = sym_B0) (sx_arg1 X) (sx_arg1 X)) $;
+def nat_odd_p (X: class): class = $ ws_if (sx_head X = sym_B1) sx_True sx_False $;
+def quad_d (X: class): class = $ nat_dbl X $;
+def quad (X: class): class = $ nat_dbl (quad_d X) $;
+def swap (X: class): class = $ sx_pair (sx_arg2 X) (sx_arg1 X) $;
+def both (X: class): class = $ ws_if (nat_odd_p X = sx_True) (sx_Some (sx_pair (quad X) (quad X))) sx_None $;
+def differ (X: class): class = $ ws_if (~ sx_arg1 X = sx_arg2 X) sx_True sx_False $;

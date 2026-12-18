@@ -1,0 +1,11 @@
+import "standin/syms.mm0";
+theorem sxe_sym (A B: class) (h: $ A = B $): $ B = A $;
+theorem sxe_neTr (A B C: class) (h: $ A = B $) (k: $ ~ B = C $): $ ~ A = C $;
+theorem sxe_eqJoin (A B C: class) (h: $ A = C $) (k: $ B = C $): $ A = B $;
+theorem sxe_neJoin (A B C D: class) (h: $ A = C $) (k: $ B = D $) (n: $ ~ C = D $): $ ~ A = B $;
+theorem sxe_ifT (p: wff) (A B: class) (h: $ p $): $ ws_if p A B = A $;
+theorem sxe_ifF (p: wff) (A B: class) (h: $ ~ p $): $ ws_if p A B = B $;
+theorem sxe_neCar (X Y L M: class) (h: $ ~ X = Y $): $ ~ ws_pr X L = ws_pr Y M $;
+theorem sxe_neCdr (X Y L M: class) (h: $ ~ L = M $): $ ~ ws_pr X L = ws_pr Y M $;
+theorem sxe_neNode (S A B: class) (h: $ ~ A = B $): $ ~ sx_node S A = sx_node S B $;
+theorem sxe_eqCong (A B C D: class) (h: $ A = C $) (k: $ B = D $): $ A = B <-> C = D $;
