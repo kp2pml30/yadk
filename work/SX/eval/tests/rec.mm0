@@ -1,0 +1,3 @@
+import "recax.mm0";
+theorem ev_inc3: $ nat_inc (sx_B1 (sx_B1 sx_Z)) = sx_B0 (sx_B0 (sx_B1 sx_Z)) $;
+theorem ev_inc2: $ nat_inc (sx_B0 (sx_B1 sx_Z)) = sx_B1 (sx_B1 sx_Z) $;
