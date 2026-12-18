@@ -207,6 +207,7 @@
 				((symbol? (car e))
 					(if (memq (car e) reserved) (refuse no 'non-sx-call "not an SX form" e))
 					(cons 'app (cons (car e) (map (λ (x) (parse-expr no x)) (cdr e)))))
+				((and (pair? (car e)) (memq (car (car e)) '(lambda rlambda))) (refuse no 'closure "closures are outside SX" e))
 				(else (refuse no 'syntax "the head of an application is a function name" e))))
 
 		# a type's shape; the checker resolves its names
@@ -670,13 +671,13 @@
 
 		# the final types of let and match, which must be known
 		(define (zonk-core no core s)
-			(define (ty t) (let ((t (zonk t s))) (if (not (closed? t)) (refuse no 'type "a type is not determined" core)) (surface t)))
+			(define (ty t what) (let ((t (zonk t s))) (if (not (closed? t)) (refuse no 'type "a type is not determined" what (surface t))) (surface t)))
 			(define (z c) (zonk-core no c s))
 			(case (car core)
-				((let) (list 'let (cadr core) (ty (caddr core)) (z (list-ref core 3)) (z (list-ref core 4))))
+				((let) (list 'let (cadr core) (ty (caddr core) (cadr core)) (z (list-ref core 3)) (z (list-ref core 4))))
 				((con call pcall) (cons (car core) (cons (cadr core) (map z (cddr core)))))
 				((if) (cons 'if (map z (cdr core))))
-				((match) (cons 'match (cons (z (cadr core)) (cons (ty (caddr core)) (map (λ (arm) (list (car arm) (z (cadr arm)))) (cdddr core))))))
+				((match) (cons 'match (cons (z (cadr core)) (cons (ty (caddr core) 'match) (map (λ (arm) (list (car arm) (z (cadr arm)))) (cdddr core))))))
 				(else core)))
 
 		(define (prefix? p str)
