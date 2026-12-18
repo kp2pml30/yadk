@@ -76,12 +76,6 @@
 							(sym-def? env (car (cadr v))) (cons-list? (caddr v) (def-args d))
 							(car (cadr v)))))))
 
-		(define (literal? env e)
-			(and (pair? e) (symbol? (car e))
-				(if (null? (cdr e))
-					(or (sym-def? env (car e)) (and (ctor-sym env (car e)) #t))
-					(and (ctor-sym env (car e)) (all (λ (x) (literal? env x)) (cdr e))))))
-
 		# K for sx_argK
 		(define (arg-index h)
 			(let ((s (symbol->string h)))
@@ -107,16 +101,6 @@
 										(eq? (cadr (car ps)) (car as)) (eq? (caddr (car ps)) (car bs))
 										(loop (cdr ps) (cdr as) (cdr bs))))))))))
 
-		(define (match-pat p e s vars)
-			(cond
-				((not s) #f)
-				((and (symbol? p) (memq p vars))
-					(let ((b (assq p s))) (if b (and (equal? (cdr b) e) s) (cons (cons p e) s))))
-				((symbol? p) (and (eq? p e) s))
-				((and (pair? e) (eq? (car p) (car e)) (= (length p) (length e)))
-					(fold (λ (s pq) (match-pat (car pq) (cdr pq) s vars)) s (zip cons (cdr p) (cdr e))))
-				(else #f)))
-
 		# --The state
 
 		(define (sx-eval-start env prefix . options)
@@ -124,7 +108,7 @@
 				(list->ff
 					(list (cons 'env env) (cons 'prefix prefix) (cons 'n 0) (cons 'out '())
 						(cons 'intros (let ((x (assq 'intros o))) (if x (cdr x) '())))
-						(cons 'calls empty) (cons 'congs empty) (cons 'nes empty) (cons 'facts empty)
+						(cons 'calls empty) (cons 'congs empty) (cons 'nes empty) (cons 'facts empty) (cons 'vals empty) (cons 'vnames empty)
 						(cons 'ifs 0) (cons 'evals 0)))))
 
 		(define (env-of st) (get st 'env #f))
@@ -142,6 +126,47 @@
 		(define (sx-eval-decls st) (reverse (get st 'out '())))
 
 		(define (sx-eval-stats st) (map (λ (f) (cons f (get st f 0))) '(n ifs evals)))
+
+		# --Values: a compound value is (PREFIX_vN), a local def made once per value, so that statements
+		# and the values in them stay small; a nullary constructor and a symbol stand as they are
+
+		(define (view st v) (or (memo st 'vals (car v)) v))
+
+		(define (value? st e)
+			(and (pair? e) (null? (cdr e)) (symbol? (car e))
+				(or (memo st 'vals (car e)) (sym-def? (env-of st) (car e)) (and (ctor-sym (env-of st) (car e)) #t))))
+
+		(define (intern st h vs)
+			(if (null? vs)
+				(values (list h) st)
+				(let* ((n (cons h vs)) (k (key n)) (m (memo st 'vnames k)))
+					(if m
+						(values m st)
+						(lets ((name st (fresh st "v")) (v (list name))
+								(st (put st 'out (cons (list 'local (list 'def name '() '(class ()) '() n) #f) (get st 'out '())))))
+							(values v (remember (remember st 'vals name n) 'vnames k v)))))))
+
+		# e is constructors over values
+		(define (tree? st e)
+			(and (pair? e) (or (value? st e) (and (ctor-sym (env-of st) (car e)) (all (λ (x) (tree? st x)) (cdr e))))))
+
+		(define (intern-tree st e)
+			(if (value? st e) (values e st) (lets ((vs st (gather st intern-tree (cdr e)))) (intern st (car e) vs))))
+
+		(define (tree st v) (let ((n (view st v))) (cons (car n) (map (λ (x) (tree st x)) (cdr n)))))
+
+		# s extended so that p is e, a value in e seen through its def
+		(define (match-pat st p e s vars)
+			(cond
+				((not s) #f)
+				((and (symbol? p) (memq p vars))
+					(let ((b (assq p s))) (if b (and (equal? (cdr b) e) s) (cons (cons p e) s))))
+				((symbol? p) (and (eq? p e) s))
+				((not (pair? e)) #f)
+				(else
+					(let ((e (if (value? st e) (view st e) e)))
+						(and (eq? (car p) (car e)) (= (length p) (length e))
+							(fold (λ (s pq) (match-pat st (car pq) (cdr pq) s vars)) s (zip cons (cdr p) (cdr e))))))))
 
 		# --Proofs: #false is reflexivity
 
@@ -221,7 +246,7 @@
 
 		# (values PROOF ST), PROOF of ~ a = b for distinct values
 		(define (ne st a b)
-			(let ((env (env-of st)))
+			(let ((env (env-of st)) (a (view st a)) (b (view st b)))
 				(if (sym-def? env (car a))
 					(ne-sym st (car a) (car b))
 					(let ((sa (ctor-sym env (car a))) (sb (ctor-sym env (car b))))
@@ -239,7 +264,8 @@
 					(let ((env (env-of st)) (st (bump st 'evals)))
 						(cond
 							((not (pair? e)) (error "sx-eval: a variable in a closed term:" e))
-							((literal? env e) (values e #f st))
+							((value? st e) (values e #f st))
+							((tree? st e) (lets ((v st (intern-tree st e))) (values v 'mEqId st)))
 							((eq? (car e) 'ws_if)
 								(lets ((b pc st (decide st (cadr e)))
 										(v q st (sx-eval (bump st 'ifs) (if b (caddr e) (cadddr e)))))
@@ -251,17 +277,17 @@
 										(vs (map car vps))
 										(c st (cong st h (map cdr vps))))
 									(if (ctor-sym env h)
-										(values (cons h vs) c st)
+										(lets ((v st (intern st h vs))) (values v (tr c 'mEqId) st))
 										(lets ((w name st (call st h vs))) (values w (tr c name) st))))))))
 
 				(define (project st e)
-					(lets ((env (env-of st)) (x p st (sx-eval st (cadr e))) (s (ctor-sym env (car x))) (k (arg-index (car e))))
+					(lets ((env (env-of st)) (x p st (sx-eval st (cadr e))) (n (view st x)) (s (ctor-sym env (car n))) (k (arg-index (car e))))
 						(cond
-							((not s) (error "sx-eval: a projection of no node:" x))
-							((and k (> k (length (cdr x)))) (error "sx-eval: no argument" k "of" x))
+							((not s) (error "sx-eval: a projection of no node:" n))
+							((and k (> k (length (cdr n)))) (error "sx-eval: no argument" k "of" n))
 							(else
 								(lets ((c st (cong st (car e) (list p))))
-									(values (if k (list-ref x k) (list s)) (tr c (if k (sym "sx_arg" k "Node") 'sx_headNode)) st))))))
+									(values (if k (list-ref n k) (list s)) (tr c (if k (sym "sx_arg" k "Node") 'sx_headNode)) st))))))
 
 				# (values VALUE NAME ST): H applied to values vs, proved once
 				(define (call st h vs)
@@ -312,7 +338,7 @@
 									(let loop ((rs (get st 'intros '())))
 										(if (null? rs) (error "sx-eval: no intro rule proves" w))
 										(lets ((t (env-thm env (car rs))) (r (premises (list-ref t 4)))
-												(s (match-pat (cdr r) w '() (map binder-name (caddr t)))))
+												(s (match-pat st (cdr r) w '() (map binder-name (caddr t)))))
 											(if (not s)
 												(loop (cdr rs))
 												(lets ((hs st (gather st (λ (st h) (fact st (subst (cadr h) s))) (cadddr t)))
@@ -328,7 +354,7 @@
 		(define (expand env e)
 			(cond
 				((not (pair? e)) e)
-				((or (literal? env e) (pair? (cdr e))) (cons (car e) (map (λ (x) (expand env x)) (cdr e))))
+				((or (pair? (cdr e)) (ctor-sym env (car e)) (sym-def? env (car e))) (cons (car e) (map (λ (x) (expand env x)) (cdr e))))
 				((def-of env (car e)) => (λ (d) (if (def-value d) (expand env (def-value d)) e)))
 				(else e)))
 
@@ -339,9 +365,9 @@
 				(let loop ((gs goals) (st (sx-eval-start env prefix o)) (first #t))
 					(if (null? gs)
 						(sx-eval-decls st)
-						(lets ((g (car gs)) (v p st (sx-eval st (cadr g)))
-								(want (if (pair? (cddr g)) (caddr g) v))
-								(_ (if (not (equal? (expand env want) v)) (error "sx-eval:" (car g) "is" v "not" want)))
+						(lets ((g (car gs)) (v p st (sx-eval st (cadr g))) (t (tree st v))
+								(want (if (pair? (cddr g)) (caddr g) t))
+								(_ (if (not (equal? (expand env want) t)) (error "sx-eval:" (car g) "is" t "not" want)))
 								(rhs (if (and first (equal? m "result")) (wrong want) want))
-								(p (if (eq? want v) p (tr p 'mEqId))))
+								(p (if (equal? want v) p (tr p 'mEqId))))
 							(loop (cdr gs) (emit st 'pub (car g) '() '() (list 'wceq (cadr g) rhs) (or p 'mEqId)) #f))))))))
