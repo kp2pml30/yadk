@@ -27,9 +27,11 @@ Old code. Scheduled for a rewrite.
 
    (begin
 
+      # values above it are moved lower where possible
       (define highest-register 90)
 
-      (define n-registers (+ highest-register 1)) # see also c/ovm.c:/define.NR/
+      # register operands are bytes; the VM has room for all of them, see NR in c/ovm.h
+      (define n-registers 256)
 
       # reg-touch U r -> mark as live -> make sure it has a value
       # (must be in some register)
@@ -179,8 +181,6 @@ Old code. Scheduled for a rewrite.
                (cond
                   ((eq? a b)
                      (rtl-retard more)) # drop useless instruction
-                  ((> b highest-register)
-                     (error "out of registers in move: " b))
                   (else
                      (lets
                         ((more uses (rtl-retard more))

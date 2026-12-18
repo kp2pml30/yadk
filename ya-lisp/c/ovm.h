@@ -22,7 +22,8 @@ typedef uint32_t hval;  /* immediate value, wrapping at its 24 bits */
 #define FMAX                 ((1 << FBITS) - 1) /* greatest fixnum */
 #define MAXOBJ               FMAX /* max words in an object, header included, so sizes are fixnums */
 #define MAXPAYL              FMAX /* max bytes in a raw object */
-#define NR                   98 /* registers, see n-registers in owl/eval/register.scm */
+/* registers: an operand is a byte and a call's 255 arguments start at R3, so no bytecode reaches past them */
+#define NR                   259
 
 #define V(ob)                (*(word *)(ob))
 #define G(ob, n)             (((word *)(ob))[n])
