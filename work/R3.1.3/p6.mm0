@@ -1,1 +1,1 @@
-import "fwd/load8.mm0";
+import "fwd/store8.mm0";
