@@ -5,13 +5,16 @@
 #       (NAME EXPR) or (NAME EXPR EXPECTED), and gives pub NAME: EXPR = VALUE, or EXPR = EXPECTED when
 #       EXPECTED unfolds to VALUE, VALUE written out; the helpers before it are local: defs PREFIX_vN,
 #       theorems PREFIX_cN, PREFIX_kN, PREFIX_nN, PREFIX_fN; PREFIX must be unique among the units imported
-#   OPTIONS an alist: (intros NAME ...) typing rules for the premises of equations; (mutation . M),
+#   OPTIONS an alist: (intros NAME ...) typing rules for the premises of equations; (rules NAME ...)
+#       theorems PREMISES -> L = R that rewrite a term matching L as it is, before any other head,
+#       such as a recursive call through a graph folded back to the function; (mutation . M),
 #       M "result" claims a wrong value of the first goal with the honest proof (negative control)
 #   (sx-eval-start ENV PREFIX [OPTIONS]) a state; (sx-eval ST EXPR) (values VALUE PROOF ST), PROOF a
 #       refine term of EXPR = VALUE or #false when they are the same; (sx-eval-decls ST) the helpers so
 #       far; (sx-eval-stats ST) an alist of counts
 # A value is (PREFIX_vN), the def of a constructor applied to values, made once per value; a nullary
-# constructor; or a symbol def sym_S, which only sx_head gives. A head is, in this order: ws_if,
+# constructor; or a symbol def sym_S, which only sx_head gives. A nullary term, or def without a body
+# free of dummies (a graph), stands for itself. Else a head is, in this order: a rule; ws_if,
 # decided by proving its condition or its negation; sx_head, sx_argK;
 # a constructor def (body sx_node sym_S (ws_pr X1 .. mz)); a function: H_eq (premises -> H X.. = R) if
 # the environment has it, else a def without dummies, unfolded. Each call of a function on values is
@@ -79,6 +82,12 @@
 							(sym-def? env (car (cadr v))) (cons-list? (caddr v) (def-args d))
 							(car (cadr v)))))))
 
+		# a nullary term or def that cannot be unfolded, such as a graph: passed on as it is
+		(define (opaque? env e)
+			(and (null? (cdr e))
+				(let ((d (env-term env (car e))))
+					(and d (null? (caddr d)) (or (eq? (car d) 'term) (not (open-body? d)))))))
+
 		# K for sx_argK
 		(define (arg-index h)
 			(let ((s (symbol->string h)))
@@ -111,6 +120,7 @@
 				(list->ff
 					(list (cons 'env env) (cons 'prefix prefix) (cons 'n 0) (cons 'out '())
 						(cons 'intros (let ((x (assq 'intros o))) (if x (cdr x) '())))
+						(cons 'rules (let ((x (assq 'rules o))) (if x (cdr x) '())))
 						(cons 'calls empty) (cons 'congs empty) (cons 'nes empty) (cons 'facts empty) (cons 'vals empty) (cons 'vnames empty)
 						(cons 'ifs 0) (cons 'evals 0)))))
 
@@ -268,21 +278,37 @@
 					(let ((env (env-of st)) (st (bump st 'evals)))
 						(cond
 							((not (pair? e)) (error "sx-eval: a variable in a closed term:" e))
-							((value? st e) (values e #f st))
+							((or (value? st e) (opaque? env e)) (values e #f st))
 							((tree? st e) (lets ((v st (intern-tree st e))) (values v 'mEqId st)))
 							((eq? (car e) 'ws_if)
 								(lets ((b pc st (decide st (cadr e)))
 										(v q st (sx-eval (bump st 'ifs) (if b (caddr e) (cadddr e)))))
 									(values v (tr (list (if b 'sxe_ifT 'sxe_ifF) pc) q) st)))
 							((or (eq? (car e) 'sx_head) (arg-index (car e))) (project st e))
-							(else
-								(lets ((h (car e))
-										(vps st (gather st (λ (st x) (lets ((v p st (sx-eval st x))) (values (cons v p) st))) (cdr e)))
-										(vs (map car vps))
-										(c st (cong st h (map cdr vps))))
-									(if (ctor-sym env h)
-										(lets ((v st (intern st h vs))) (values v (tr c 'mEqId) st))
-										(lets ((w name st (call st h vs))) (values w (tr c name) st))))))))
+							(else (lets ((r pr st (rewrite st e))) (if r (lets ((v q st (sx-eval st r))) (values v (tr pr q) st)) (apply-head st e)))))))
+
+				(define (apply-head st e)
+					(lets ((h (car e))
+							(vps st (gather st (λ (st x) (lets ((v p st (sx-eval st x))) (values (cons v p) st))) (cdr e)))
+							(vs (map car vps))
+							(c st (cong st h (map cdr vps))))
+						(if (ctor-sym (env-of st) h)
+							(lets ((v st (intern st h vs))) (values v (tr c 'mEqId) st))
+							(lets ((w name st (call st h vs))) (values w (tr c name) st)))))
+
+				# (values R PROOF ST) by the first of the rules that matches e as it is, else (values #f #f ST)
+				(define (rewrite st e)
+					(let loop ((rs (get st 'rules '())))
+						(if (null? rs)
+							(values #f #f st)
+							(lets ((t (env-thm (env-of st) (car rs))) (r (premises (list-ref t 4))) (c (cdr r))
+									(s (and (eq? (car c) 'wceq) (pair? (cadr c)) (eq? (car (cadr c)) (car e))
+										(match-pat st (cadr c) e '() (map binder-name (caddr t))))))
+								(if (not s)
+									(loop (cdr rs))
+									(lets ((hs st (gather st (λ (st h) (fact st (subst (cadr h) s))) (cadddr t)))
+											(ps st (gather st (λ (st p) (fact st (subst p s))) (car r))))
+										(values (subst (caddr c) s) (proofs-of (car rs) hs ps) st)))))))
 
 				(define (project st e)
 					(lets ((env (env-of st)) (x p st (sx-eval st (cadr e))) (n (view st x)) (s (ctor-sym env (car n))) (k (arg-index (car e))))
