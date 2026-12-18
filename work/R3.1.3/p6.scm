@@ -2,11 +2,9 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (R3.1.3 fwd term) F) R3.1.3/fwd/term:)
-		(prefix (only (R3.1.3 fwd budget) F) R3.1.3/fwd/budget:)
-		(prefix (only (R3.1.3 fwd rangeM) F) R3.1.3/fwd/rangeM:))
+		(prefix (only (R3.1.3 fwd range) F) R3.1.3/fwd/range:))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/p6"))
 		(import-unit F R3.1.3/fwd/term:F)
-		(import-unit F R3.1.3/fwd/budget:F)
-		(import-unit F R3.1.3/fwd/rangeM:F)))
+		(import-unit F R3.1.3/fwd/range:F)))
