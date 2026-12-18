@@ -1,6 +1,7 @@
 """Untrusted: `ex_image` of `ex/top.mm0`, the blocks `r34_blocks ex_mod` from the template forms of `asm.py` and the data
 `r34_data ex_mod ws_xArgs fgxm_nine (Tb1 u2)`, written by `emit4`.
-Usage: python3 -I ex_elf.py OUT [--store V] [--seg O,...]  (V the stored constant, O the data segment octets)
+Usage: python3 -I ex_elf.py OUT [--store V] [--seg O,...] [--wide]  (V the stored constant, O the data segment octets,
+--wide a store of all 4 octets)
 """
 import argparse
 import sys
@@ -78,8 +79,10 @@ def order(rest, body):
     return b
 
 
-def blocks(store, fits):
-    code = [('C32', 0), ('C32', store), ('Store', 0), ('C32', 0), ('Load', 0), ('C32', 0xAB), ('S32', None),
+def blocks(store, fits, wide):
+    # `wide`: the code of a compiler that also writes octets 1..3 of the stored value
+    high = [x for i in (1, 2, 3) for x in (('C32', i), ('C32', store >> 8 * i & 0xFF), ('Store', 0))] if wide else []
+    code = [('C32', 0), ('C32', store), ('Store', 0), *high, ('C32', 0), ('Load', 0), ('C32', 0xAB), ('S32', None),
             ('Load', PAGE - 1), ('Load', 1), ('C32', 1), ('S32', None), ('Load', PAGE - 1)]
     names = [f'ex_c{i + 1}' for i in range(len(code))] + ['mz']
     params, nl, peak = 1, 0, 2
@@ -98,11 +101,12 @@ def blocks(store, fits):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('out')
-    ap.add_argument('--store', type=lambda s: int(s, 0), default=0x1AB)
+    ap.add_argument('--store', type=lambda s: int(s, 0), default=0x2AB)
     ap.add_argument('--seg', type=lambda s: bytes(int(x, 0) for x in s.split(',')), default=bytes([0, 1]))
+    ap.add_argument('--wide', action='store_true')
     a = ap.parse_args()
     fits = len(a.seg) <= PAGE
-    bl = blocks(a.store, fits)
+    bl = blocks(a.store, fits, a.wide)
     rows = [(1, ARG << 32, 0)] + [(0, 0, 0)] * 5 + [(0, 'mz', 'mz')] * 2 + [(1, BUDGET, 0)]
     heap = (0, PAGE, (a.seg if fits else b'') + bytes(PAGE - (len(a.seg) if fits else 0)))
     img, n = emit4.image(bl, {h: h for h in range(emit4.NT)}, None, [heap], K, rows, (1, 0, 0, 0))

@@ -13,7 +13,7 @@
 		(import-unit F R3.1.3/fg/xmem2:F)
 		(import-unit F R3.1.3/top/auto:F)
 		(def F ex_ab () class #"Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz)))))))")
-		(def F ex_v () class #"Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz))))))))")
+		(def F ex_v () class #"Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz)))))))))")
 		(def F ex_c12 () class #"ws_cons (ws_inst ws_tLoad (ws_pr mz fgxm_last)) mz")
 		(def F ex_c11 () class #"ws_cons (ws_inst ws_tS32 mz) ex_c12")
 		(def F ex_c10 () class #"ws_cons (ws_inst ws_tC32 u1) ex_c11")

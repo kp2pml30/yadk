@@ -61,7 +61,7 @@
 				(list 'ws_xTys1 'ws_xTys0 14 (fgxm-mem zero) 'fgxm_pk12)
 				(list 'ws_xTys0 'ws_xTys0 0 (fgxm-const zero) 'fgxm_pk02)
 				(list 'fgxm_tys2 'ws_xTys0 15 (fgxm-mem zero) 'ex_pk22)
-				(list 'ws_xTys1 'ws_xTys1 0 (fgxm-const (w32 427)) 'fgxm_pk12)
+				(list 'ws_xTys1 'ws_xTys1 0 (fgxm-const (w32 683)) 'fgxm_pk12)
 				(list 'ws_xTys0 'ws_xTys0 0 (fgxm-const zero) 'fgxm_pk02)))
 		(define (row-ok k)
 			(if (= k 0) '(ws_rowOkI (iani (iani (iani ws_xTys1 ws_xTys1) ws_xTys0) (orl @ orl @ orl @ orl @ orl @ ian (ian mEqId mEqId) (Teqcom ws_xLenI))))

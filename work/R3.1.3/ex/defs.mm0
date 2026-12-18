@@ -1,11 +1,11 @@
 import "../fg/xmem2.mm0";
 import "../stagebe/R3.2.3/bk/bkLcong.mm0";
---| `0xAB` and `0x1AB`
+--| `0xAB` and `0x2AB`: a store of all 4 octets would put 2 over the data octet 1
 def ex_ab: class = $ Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz))))))) $;
-def ex_v: class = $ Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 mz)))))))) $;
---| The body, by its suffixes: `i32.store8 (0, 0x1AB)`; `load8 0 - 0xAB` and then `load8 0 - 1` (the data octet) as
---| the base of a `load8` at offset 65535, which is in the page only for a difference of 0. The first check's octet,
---| read at 65535, is the base of the second check's load at offset 1
+def ex_v: class = $ Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 (Tb0 (Tb1 mz))))))))) $;
+--| The body: `i32.store8 (0, 0x2AB)`; then `load8 0 - 0xAB` as the base of a `load8` at offset 65535, in the page
+--| only for a difference of 0; the octet read there, 0, is the base of a `load8` at offset 1 (the data octet); that
+--| octet `- 1` is the base of a last `load8` at offset 65535
 def ex_c12: class = $ ws_cons (ws_inst ws_tLoad (ws_pr mz fgxm_last)) mz $;
 def ex_c11: class = $ ws_cons (ws_inst ws_tS32 mz) ex_c12 $;
 def ex_c10: class = $ ws_cons (ws_inst ws_tC32 u1) ex_c11 $;

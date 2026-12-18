@@ -27,7 +27,7 @@
 				(ws_atConsS pZeroNat ex_tailSeq) (ws_atCons0 (ws_natSet tu1) (! seq_emptySeq seq_univ))))
 		(theorem F ex_rem () #"ws_rem ex_v word_mod8 = ex_ab"
 			`(ws_remOf word_mod8Nat ,(bkM-nat 171)
-				(gWrap mEqId (mEqTr (pAddEq ,(bkM-mul 1 256) mEqId) ,(bkM-add 256 171)) ,(bkM-lt 171 256) tu1)))
+				(gWrap mEqId (mEqTr (pAddEq ,(bkM-mul 2 256) mEqId) ,(bkM-add 512 171)) ,(bkM-lt 171 256) ,(bkM-nat 2))))
 		(theorem F ex_mem0Set () #"ws_isSet ex_mem0" '(ws_seqSet ex_mem0Seq))
 		(theorem F ex_memSet () #"ws_isSet ex_mem"
 			`(ws_seqSet @ seq_writeSeq ex_mem0Seq (ws_oneSeqC (mpbir (ws_isSetCong ex_rem) (ws_natSet ,(bkM-nat 171))))
@@ -61,7 +61,7 @@
 			'(mpbir (bitr (ws_inCong ex_eaWide) (ordLtCongR ex_size)) ws_oneLtPage))
 		# The octets the run reads: the stored one, then the last one of the page, then the data segment's second
 		(theorem F ex_read0 () #"ws_at ex_mem mz = ex_ab"
-			`(mEqTr (ws_readAfterWrite pZeroNat ,(bkM-nat 427)) ex_rem))
+			`(mEqTr (ws_readAfterWrite pZeroNat ,(bkM-nat 683)) ex_rem))
 		(theorem F ex_readLast () #"ws_at ex_mem fgxm_last = mz"
 			`(mEqTr (fg_atWriteOther pZeroNat (pSuccNat ws_fillNat) (pPeano1 ws_fillNat)) @ mEqTr (ws_atEq ex_mem0Cat mEqId) @ mEqTr
 				(ws_atCatR ex_segSeq (ws_repSeqZ ws_fillNat) ,(bkM-nat 65533)
@@ -80,7 +80,7 @@
 					(ws_runEq mEqId (seq_consCongX (ex_subSelf ,w)) mEqId mEqId mEqId mEqId mEqId))))
 		(define store
 			`(mEqTr (ws_doStore ws_runLive ws_getCode)
-				(mEqTr (ws_ruleStoreHit (ws_natSet pZeroNat) (ws_natSet ,(bkM-nat 427)) (! seq_emptySeq seq_univ) ex_in0)
+				(mEqTr (ws_ruleStoreHit (ws_natSet pZeroNat) (ws_natSet ,(bkM-nat 683)) (! seq_emptySeq seq_univ) ex_in0)
 					(ws_runEq mEqId mEqId mEqId mEqId mEqId mEqId (ws_store1Eq mEqId ws_dtEa0 mEqId)))))
 		(define ret
 			'(mEqTr (ws_doEnd ws_runLive ws_getCode)
