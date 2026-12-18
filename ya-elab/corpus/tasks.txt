@@ -23,6 +23,7 @@ R2.3.4 fast none R2.3.4/yair/verified R2.3.4/yair/verified.mm0
 R3.1.3 fast none R3.1.3/yair/verified R3.1.3/yair/verified.mm0
 R3.2.2 fast none R3.2.2/r322 R3.2.2/r322.mm0
 M-hello.1 fast none M-hello.1/compose/m1 M-hello.1/compose/m1.mm0
+SX-enc fast none SX/enc/enc SX/enc/enc.mm0
 R3.1.1 all none R3.1.1/r311 R3.1.1/r311.mm0
 R3.1.2 all none R3.1.2/r312 R3.1.2/r312.mm0
 R3.1.2-instance all none R3.1.2/r311 R3.1.2/r311.mm0
