@@ -1,1 +1,2 @@
 import "fwd/term.mm0";
+import "fwd/budget.mm0";
