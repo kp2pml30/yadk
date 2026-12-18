@@ -186,8 +186,10 @@
 				(list '!! 'iald 'bit
 					(list 'exp
 						(list 'exp
-							(list 'sylc 'absurd (list 'Lsyl 'irt_exitNJ 'anlr)
-								(list 'Lsyl (lv 7 7 'anr) 'anll))))))
+							(list 'exp
+								(list 'Lsyl
+									(list 'sylc 'absurd (list 'Lsyl 'irt_exitNJ 'anlr) (list 'Lsyl (lv 7 7 'anr) 'anll))
+									'(iand (iand (Lsyl anll anl) anlr) anr)))))))
 			(define GOAL (list 'iand (list '!! 'iald 'd (list 'exp ENT)) EXITN))
 			(sExps 9
 				(list 'Lmpd (sApp 'p4cS_jEnd (src 0) (h 0 2) (h 0 3) (h 0 4) (h 0 8))
