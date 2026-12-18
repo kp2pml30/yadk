@@ -7,7 +7,7 @@
 #   (sx-num-ne a b)                   a term proving ~ a = b for distinct numerals a, b
 #   (sx-sym-ne 'Some 'None)           a term proving ~ sym_Some = sym_None
 #   (sx-arg-decls k)                  sx_arg1 .. sx_argk and their lemmas sx_argINode
-#   (sx-symbol-decls '((Some 1) ..))  per symbol sym_S, sx_S, sym_S_nat, sx_S_set
+#   (sx-symbol-decls '((Some 1) ..))  per symbol sym_S, sx_S, sym_S_nat, sx_S_set, sx_S_eq (arity > 0)
 #   (sx-sym-ne-decls '((Some None) ..)) per pair sym_S_ne_T
 (define-library (SX enc gen)
 	(import (owl toplevel))
@@ -78,23 +78,40 @@
 								(list 'mEqTr (list 'ax_mp chain 'ws_fstEq) 'ws_fstPr)))))
 				(iota 1 1 (+ kmax 1))))
 
+		# hypothesis i of a left-nested conjunction of n, and the n - 1 currying steps around a proof from it
+		(define (acc n i) (if (= n 1) 'Lid (if (= i n) 'anr (list 'anwl (acc (- n 1) i)))))
+		(define (curry n pf) (if (<= n 1) pf (list 'exp (curry (- n 1) pf))))
+		(define (implies hyps concl) (fold (λ (c h) (list 'wi h c)) concl (reverse hyps)))
+
 		(define (sx-symbol-decls symbols)
 			(let ((bad (filter (λ (s) (not (sx-mangle (car s)))) symbols)))
 				(if (pair? bad)
 					(string-append "sx-symbol-decls: no MM0 name for " (symbol->string (caar bad)))
 					(append-map
 						(λ (s)
-							(lets ((m (sx-mangle (car s))) (k (cadr s)) (vs (xs k)) (hs (map (λ (i) (sym "h" i)) (iota 1 1 (+ k 1))))
-									(sy (sym "sym_" m)) (cn (sym "sx_" m)) (nat (sym "sym_" m "_nat")))
-								(list
-									(list 'pub (list 'def sy '() '(class ()) '() (sx-sym-num (car s))) #f)
-									(list 'pub (list 'def cn (classes vs) '(class ()) '() (list 'sx_node (list sy) (cons-list vs '(mz)))) #f)
-									(list 'pub (list 'theorem nat '() '() (list 'pNat (list sy))) (sx-num-nat (sx-sym-num (car s))))
-									(list 'pub
-										(list 'theorem (sym "sx_" m "_set") (classes vs) (map (λ (i) (list (sym "h" i) (list 'ws_isSet (sym "X" i)))) (iota 1 1 (+ k 1)))
-											(list 'ws_isSet (cons cn vs)))
-										(list 'sx_nodeSet (list 'ax_mp nat 'ws_natSet)
-											(fold (λ (p h) (list 'sx_consSet h p)) 'sx_nilSet (reverse hs)))))))
+							(lets ((m (sx-mangle (car s))) (k (cadr s)) (vs (xs k)) (ws (map (λ (i) (sym "Y" i)) (iota 1 1 (+ k 1))))
+									(sy (sym "sym_" m)) (cn (sym "sx_" m)) (nat (sym "sym_" m "_nat"))
+									(head-set (list 'ax_mp nat 'ws_natSet))
+									(list-set (fold (λ (p i) (list 'sylc 'ws_prSet (acc k i) p)) '(La1i sx_nilSet) (reverse (iota 1 1 (+ k 1)))))
+									(list-eq (fold (λ (p i) (list 'sylc 'ws_prEq (acc k i) p)) '(La1i mEqId) (reverse (iota 1 1 (+ k 1))))))
+								(append
+									(list
+										(list 'pub (list 'def sy '() '(class ()) '() (sx-sym-num (car s))) #f)
+										(list 'pub (list 'def cn (classes vs) '(class ()) '() (list 'sx_node (list sy) (cons-list vs '(mz)))) #f)
+										(list 'pub (list 'theorem nat '() '() (list 'pNat (list sy))) (sx-num-nat (sx-sym-num (car s))))
+										(list 'pub
+											(list 'theorem (sym "sx_" m "_set") (classes vs) '()
+												(implies (map (λ (x) (list 'ws_isSet x)) vs) (list 'ws_isSet (cons cn vs))))
+											(if (= k 0)
+												(list 'ax_mp 'sx_nilSet (list 'ax_mp head-set 'ws_prSet))
+												(curry k (list 'sylc 'ws_prSet (list 'La1i head-set) list-set)))))
+									(if (= k 0)
+										'()
+										(list
+											(list 'pub
+												(list 'theorem (sym "sx_" m "_eq") (classes (append vs ws)) '()
+													(implies (map (λ (i) (list 'wceq (sym "X" i) (sym "Y" i))) (iota 1 1 (+ k 1))) (list 'wceq (cons cn vs) (cons cn ws))))
+												(curry k (list 'Lsyl '(ax_mp mEqId sx_nodeEq) list-eq))))))))
 						symbols))))
 
 		(define (sx-sym-ne-decls pairs)
