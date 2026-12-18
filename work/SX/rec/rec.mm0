@@ -27,3 +27,4 @@ def rec_uq (T L: class) (a: set) (.r .s .y .v: set): wff =
   $ A. r A. s (rec_ok T L r -> rec_ok T L s -> A. y A. v (iterEdge a y r -> iterEdge a v s -> y =s v)) $;
 def rec_PU (T L: class) (.a: set): class = $ {a | rec_core T L -> rec_uq T L a} $;
 def rec_un (T L: class): wff = $ rec_wf L (rec_PU T L) /\ rec_core T L $;
+def rec_has (T L: class) (a: set) (.r .w: set): wff = $ E. r E. w (rec_ok T L r /\ iterEdge a w r) $;
