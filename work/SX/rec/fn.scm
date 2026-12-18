@@ -158,7 +158,7 @@
 								(Lsyl Tsuceq (mpbird (Lsyl bEqSet1 anl) (Lsyl anr anr))))
 							(Lsyl (bi1i mMember) (mpbird (Lsyl bCEval (mpbird (Lsyl bEqSet1 anl) (Lsyl anr anr))) (Lsyl anlr anr))))))))))
 				(!! iald w (bitrd (La1i (!! rec_pdAt m)) (ibid fw (exp bw))))))
-		(theorem F rec_pdNz ((A class) (bound x y m set)) #"pNat A -> ~ A = mz -> E. m (pNat m /\ A = ms m)"
+		(theorem F pub rec_pdNz ((A class) (bound x y m set)) #"pNat A -> ~ A = mz -> E. m (pNat m /\ A = ms m)"
 			(proof
 				(s #"pNat y -> E. m (pNat m /\ ms y = ms m)"
 					(! put m y _ _ (exp (iand (mpbird (Lsyl bNatCong (Lsyl (bi2i mSetEq) anl)) anr)

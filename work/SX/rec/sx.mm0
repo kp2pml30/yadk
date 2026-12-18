@@ -1,0 +1,30 @@
+import "fn.mm0";
+import "../enc/enc.mm0";
+theorem rec_lt2 (A: class): $ pNat A -> paLT A (ms (Tb0 A)) $;
+theorem rec_ltB0 (A: class): $ pNat A -> ~ A = mz -> paLT A (Tb0 A) $;
+--| A natural measure moved along equations
+theorem rec_mdT (A B C D: class): $ A = B -> C = D -> pNat B /\ paLT B D -> pNat A /\ paLT A C $;
+--| `natv` decreases from a node to its argument
+theorem rec_natvB0 (X: class): $ sx_isNat X -> ~ X = sx_Z -> pNat (natv X) /\ paLT (natv X) (natv (sx_B0 X)) $;
+theorem rec_natvB1 (X: class): $ sx_isNat X -> pNat (natv X) /\ paLT (natv X) (natv (sx_B1 X)) $;
+theorem rec_arg1Eq (X Y: class): $ X = Y -> sx_arg1 X = sx_arg1 Y $;
+theorem rec_natvArg0 (X: class) {a: set}:
+  $ sx_isNat X -> sx_head X = sym_B0 -> pNat (natv (sx_arg1 X)) /\ paLT (natv (sx_arg1 X)) (natv X) $;
+theorem rec_natvArg1 (X: class) {a: set}:
+  $ sx_isNat X -> sx_head X = sym_B1 -> pNat (natv (sx_arg1 X)) /\ paLT (natv (sx_arg1 X)) (natv X) $;
+theorem rec_natvDec0 (x z: set): $ sx_isNat x /\ sx_head x = sym_B0 -> z = sx_arg1 x -> pNat (natv z) /\ paLT (natv z) (natv x) $;
+theorem rec_natvDec1 (x z: set): $ sx_isNat x /\ sx_head x = sym_B1 -> z = sx_arg1 x -> pNat (natv z) /\ paLT (natv z) (natv x) $;
+--| The number of 1 bits of a Nat
+def popc_step (R X: class): class = $ ws_if (sx_isNat X)
+  (ws_if (sx_head X = sym_B0) (rec_app R (sx_arg1 X)) (ws_if (sx_head X = sym_B1) (ms (rec_app R (sx_arg1 X))) mz)) mz $;
+def popc_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs
+  ((T. /\ sx_isNat x1) /\ ~ sx_head x1 = sym_B0 /\ sx_head x1 = sym_B1) (sx_arg1 x1)
+  (rec_cs ((T. /\ sx_isNat x1) /\ sx_head x1 = sym_B0) (sx_arg1 x1) mz)) $;
+def popc_T (.r .x: set): class = $ rec_T r x (popc_step r x) $;
+def popc_G: class = $ rec_G popc_T popc_L $;
+def popc (X: class): class = $ rec_app popc_G X $;
+theorem popc_cong (R S X: class) (x: set) {z: set}:
+  $ X = x -> A. z (iterEdge z x popc_L -> rec_app R z = rec_app S z) -> popc_step R X = popc_step S x $;
+theorem popc_eqst (X: class): $ ws_isSet X -> popc X = rec_st (popc_step popc_G X) $;
+theorem popc_eq (X: class): $ ws_isSet X -> ws_isSet (popc_step popc_G X) -> popc X = popc_step popc_G X $;
+theorem popcEq (X Y: class): $ X = Y -> popc X = popc Y $;
