@@ -1,0 +1,12 @@
+import "types.mm0";
+--| The graph of `natv`: `(Z, 0)`, `(B0 x, 2 n)` for `x /= Z`, `(B1 x, 2 n + 1)`, from `(x, n)`
+def sxr_natv {.i .y .p: set}: class =
+  $ relationClass i y ((y = ws_pr sx_Z mz \/ E. p (p es. i /\ (~ ws_fst p = sx_Z /\ (~ ws_snd p = mz /\ (pNat (ws_snd p) /\ y = ws_pr (sx_B0 (ws_fst p)) (Tb0 (ws_snd p))))))) \/ E. p (p es. i /\ (pNat (ws_snd p) /\ y = ws_pr (sx_B1 (ws_fst p)) (Tb1 (ws_snd p))))) $;
+--| The ZF natural of a `Nat`
+def natv (X: class) {.z .n: set}: class = $ {z | E. n (sx_ind sxr_natv (ws_pr X n) /\ z es. n)} $;
+theorem natvEq (X Y: class): $ X = Y -> natv X = natv Y $;
+theorem natv_Z: $ natv sx_Z = mz $;
+theorem natvNat (X: class): $ sx_isNat X -> pNat (natv X) $;
+theorem natv_B0 (X: class): $ sx_isNat X -> ~ X = sx_Z -> natv (sx_B0 X) = Tb0 (natv X) $;
+theorem natv_B1 (X: class): $ sx_isNat X -> natv (sx_B1 X) = Tb1 (natv X) $;
+theorem natvInj (X Y: class): $ sx_isNat X -> sx_isNat Y -> natv X = natv Y -> X = Y $;

@@ -85,4 +85,20 @@
 			'(Lcom12 @ !! eex c @ !! eex x @ exp @ !! opsUse i (La1i sx_sepEx) @ Lsyl (!! iex x) @ iand (Lsyl anl anll) @
 				Lsyl anr @ mpbid (Lsyl meetAt anr) @ sylc sx_inLeast (Lsyl anr anll) @
 				!! iald y @ exp @ exp @ mpbird (Lsyl meetAt (Lsyl anr anll)) @ iand anlr @ Lmpd anr @ Lsyl (!! eal y) @ Lsyl
-					(Lmpd (!! iald y @ exp @ Lsyl anr @ mpbid (Lsyl meetAt anlr) anr) (Lsyl sx_indHypAt anlr)) anll))))
+					(Lmpd (!! iald y @ exp @ Lsyl anr @ mpbid (Lsyl meetAt anlr) anr) (Lsyl sx_indHypAt anlr)) anll))
+		(theorem F pub sx_hypAt ((i p set) (P class) (bound z set)) #"A. z (z es. i -> z ec. P) -> p es. i -> p ec. P"
+			'(!! get z @ exp @ exp @ sylc ax_8b anll @ Lmpd (sylc ax_8 (Lsyl eqcom anll) anr) anlr))
+		# induction with the hypothesis in the context of 1 rule edge
+		(theorem F pub sx_indInd2
+			((R P X class) (bound i y z set) (h #"A. z (z es. i -> z ec. P) -> iterEdge i y R -> y ec. P"))
+			#"sx_ind R X -> X e. P"
+			'(ax_mp (!! ax_gen i @ Lsyl (!! iald y h) (!! iald z (!! sx_hypAt y))) sx_indInd))
+		(theorem F pub sx_elAt ((q set) (P class)) #"q e. P -> q ec. P"
+			'(!! eex x @ sylc ax_8b (Lsyl (bi1i mSetEq) anl) anr))
+		(theorem F pub sx_elEq ((y set) (A P class)) #"y = A -> A e. P -> y ec. P"
+			'(Lcom12 @ !! eex v @ exp @ sylc ax_8b (Lsyl (bi1i mSetEq) (sylc Teqtr4 anll anr)) anlr))
+		(theorem F pub sx_abE ((A class) (bound x v set) (P (wff x)) (q wff) (h #"x = A -> (P <-> q)")) #"A e. {x | P} -> q"
+			'(!! eex v @ mpbid (Lsyl (indBeta h) anl) anr))
+		(theorem F pub sx_abI ((A class) (bound x v set) (P (wff x)) (q wff) (h #"x = A -> (P <-> q)"))
+			#"ws_isSet A -> q -> A e. {x | P}"
+			'(exp @ !! opsUse v anl @ Lsyl (!! iex v) @ iand anr (mpbird (Lsyl (indBeta h) anr) (Lsyl anr anl))))))
