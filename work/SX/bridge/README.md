@@ -2,7 +2,8 @@
 
 A bridge of an exported def `g` to an old def `o` is `to_Y (g X) = o (to_X X)` (or `<->` when `o` is a wff) for
 typed `X`, where `to_T` decodes an SX value into the old encoding. Gate: `ya-elab/corpus/check.sh --test SX-bridge`.
-Check 1 unit: `ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (the files must be in the Git index).
+Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
+`.local/prove/bin/ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (new files must be in the Git index).
 
 | Unit | Contents |
 | --- | --- |
@@ -30,21 +31,30 @@ Check 1 unit: `ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (th
 
 ## The 4 generic theorems, by the shape of the old def
 
-- (a) `relationClass i b (P i b)` over indices: `!! wrCode_relCong i b` reduces it to `bk_nth L i b <-> P`;
-  compute the lookup by `sxb_slot`/`sxb_slotLast`. Demo `sxc_bk_T0` in `cc/layout.scm`
-- (b) a relation `(Q = k0 /\ E = A0) \/ (Q = u1 /\ ..) \/ ..`: unfold `sxb_slot` once per slot, numerals by
-  `sxb_u1`, `sxb_u2`. Demo `sxb_p4cSlots`, and `sxb_p4c` from the exported 3-element list
+- (a) `relationClass i b (P i b)` over indices: `!! wrCode_relCong i b`, with `i b` the old def's own binder names
+  (`i t` for `bk_T0`), reduces it to `bk_nth L i b <-> P`; compute the lookup by `sxb_slot`/`sxb_slotLast`. Demo
+  `sxc_bk_T0` in `cc/layout.scm`
+- (b) a relation `(Q = k0 /\ E = A0) \/ (Q = u1 /\ ..) \/ ..`: unfold, once per slot,
+  `sxb_slot: ir_isSet A -> ir_isSet R -> (bk_nth (ir_pair A R) J Y <-> (J = mz /\ Y = A) \/ E. k (finiteNat k /\
+  (J = ms k /\ bk_nth R k Y)))`, the last slot by `sxb_slotLast`. Numerals: Lisp `(sxb-num n)` is the text of
+  numeral n (`u1`, `u2`, `u4` .. unfold to it), `(sxb-ms n)` proves `NUM n = ms NUM (n - 1)`, `(sxb-unary n)`
+  proves `NUM n = ms (.. mz)` (`sxb_num15`); `sxb_u1`, `sxb_u2`. Demo `sxb_p4cSlots`, and `sxb_p4c` from the
+  exported 3-element list
 - (c) `pThe (pAb n P)`: `sxb_theI` with the congruences `hs`, `hA` and uniqueness `hu` under a context `G`; with
   no witness `pThe0` gives `mz`, so the SX side must return the old junk value there. Demo `sxb_bkLo`
-- (d) `bk_sum F N` (`foldVal`): `sxb_sum`, the SX side as a Nat recursion (`A 0 = 0`, `A (y+1) = A y + x_at F y`),
-  `x_at` of a graph by its `..At` lemma (e.g. `bkL_szAt`). Demo `sxb_bkNs`
+- (d) `bk_sum F N` (`foldVal`): `sxb_sum`, a unary snoc recursion over ZF Nat (`A 0 = 0`, `A (y+1) = A y + x_at F y`),
+  `x_at` of a graph by its `..At` lemma (e.g. `bkL_szAt`). Demo `sxb_bkNs` takes that recursion as premises: the real
+  SX sums are cons-step list recursions over binary Nat (`c-p4c-ns`), whose form is not here yet
 
 ## Writing the bridge of 1 def
 
-1. Find `g` (exported, e.g. `c_bk_T0`) and `o` (e.g. `bk_T0` in `work/R3.1.3/stagebe/R3.2.3/bk/defs.scm`)
+1. Find `g` (exported, e.g. `sxb_cT0`) and `o` (e.g. `bk_T0` in `work/R3.1.3/stagebe/R3.2.3/bk/defs.scm`)
 2. Pick the decoders of the arguments and the result; state
    `theorem g_br (X..): $ typing of X -> DECODE (g X..) = o (DECODE X)..$`
-3. Unfold `g`: a non-recursive def unfolds by itself; a recursive one by its `f_eq` (track C)
+3. Unfold `g`: a non-recursive def unfolds by itself; a recursive one is `def f (X) = rec_app f_G X` (track C,
+   `work/SX/rec`), several arguments packed as `ws_pr X1 (ws_pr X2 ..)`, unfolded by
+   `f_eq: ws_isSet X -> ws_isSet (f_step f_G X) -> f X = f_step f_G X` (the body, calls written `f t`), or
+   `f_eqst` without the body's sethood; callee bridges are proved by induction on the typed argument
 4. Rewrite with the decoder equations (`..Nil`, `..Cons`, `natv_..`, `sxb_caseT`) and the bridges of the
    callees, then close with the generic theorem of `o`'s shape
 5. Add the theorem to the unit's `.mm0` in the same order as in the `.scm`; run `ya-prove`
@@ -69,5 +79,5 @@ even bound (take a fresh name through `opsUse`, eliminate before adding the hypo
 bound variables of a lemma go first after `!!`; an unnamed def dummy needs `(with-dummies (y) ..)`; a bound
 variable named only in a hypothesis is still listed in the binders; do not name a Lisp variable `cons`.
 
-Until track C lands, recursive callees (`nat-sub`, list sums) have no `f_eq`, so their bridges enter the demos as
-premises (`sxb_bkLo`, `sxb_bkNs`, `sxb_p4c`).
+The demos `sxb_bkLo`, `sxb_bkNs` and `sxb_p4c` take the bridges of recursive callees (`nat-sub`, list sums) as
+premises, written before track C gave them `f_eq`.
