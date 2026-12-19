@@ -28,9 +28,11 @@ SX-bridge fast none SX/bridge/bridge SX/bridge/bridge.mm0
 SX-bridge-nat fast none SX/bridge/nat/inj SX/bridge/nat/inj.mm0
 SX-bridge-tab fast none SX/bridge/cc/tab SX/bridge/cc/tab.mm0
 SX-wave1 fast none SX/bridge/cc/wave1 SX/bridge/cc/wave1.mm0
-SX-bytes fast none SX/bridge/cc/emitw SX/bridge/cc/emitw.mm0
+SX-bytes fast none SX/bridge/cc/wrw SX/bridge/cc/wrw.mm0
 SX-wave2 fast none SX/bridge/cc/wave2 SX/bridge/cc/wave2.mm0
-SX-wave3 fast none SX/bridge/cc/image SX/bridge/cc/image.mm0
+SX-wave3 fast none SX/bridge/cc/pimage SX/bridge/cc/pimage.mm0
+SX-row3 fast none SX/bridge/cc/cv SX/bridge/cc/cv.mm0
+SX-blob fast none SX/bridge/cc/blob SX/bridge/cc/blob.mm0
 SX-top fast none SX/top/final SX/top/final.mm0
 R3.1.1 all none R3.1.1/r311 R3.1.1/r311.mm0
 R3.1.2 all none R3.1.2/r312 R3.1.2/r312.mm0
