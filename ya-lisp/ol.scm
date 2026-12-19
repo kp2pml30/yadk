@@ -194,9 +194,31 @@ accidental dependencies.
             (print-load-error (cons "error:" why))
             (io-exit-process error-status)))))
 
+# with YA_PROF, the code of what the image's user libraries export named, then the code it
+# reaches, unsampled
+(define (profile-image-libraries)
+   (define (each f)
+      (for-each
+         (λ (lib)
+            (for-each
+               (λ (name)
+                  (let ((value (env-get (cdr lib) name #false)))
+                     (if (function? value) (f name (car lib) value))))
+               (env-keys (cdr lib))))
+         user-libraries))
+   (io-profile-pause)
+   (io-profile-name "run-file ol.scm" run-file)
+   (each (λ (name lib value) (io-profile-name (bytes->string (render name (cons #\space (render lib #n)))) value)))
+   (io-profile-claim run-file)
+   (each (λ (name lib value) (io-profile-claim value)))
+   (io-profile-resume))
+
 # --bootstrap gives main the argument list, not a sys value, as its (ya sys) is a fresh copy
 (define (start vm-args preloaded make-entry)
    (let ((args (cdr vm-args)))
+      # images are built as without YA_PROF, their code unlabelled
+      (if (and (pair? args) (member (car args) '("--bootstrap" "--preload")))
+         (io-profile-off))
       (cond
          ((null? args)
             (io-print-to stderr usage)
@@ -220,6 +242,13 @@ accidental dependencies.
                   ((null? args) (exit-on-error usage #n))
                   ((equal? (car args) "-I")
                      (if (pair? (cdr args)) (loop (cddr args) (cons (cadr args) dirs)) (exit-on-error usage #n)))
+                  ((io-profiling?)
+                     # libraries are compiled with their labels (owl load), cached apart, never preloaded
+                     (profile-image-libraries)
+                     (let ((roots (reverse (cons (directory-of (car args)) dirs)))
+                           (cache (let ((d (cache-directory))) (and d (string-append d "/profile")))))
+                        (run-file (make-loader user-kernel *features* roots cache)
+                           user-environment (car args) (cdr args) make-sys cache)))
                   (else
                      (let ((roots (reverse (cons (directory-of (car args)) dirs))) (cache (cache-directory)))
                         (run-file (make-loader user-kernel *features* roots cache)

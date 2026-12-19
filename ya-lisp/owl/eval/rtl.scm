@@ -34,7 +34,7 @@ after which the number of VM registers could be reduced.
       (owl lazy)
       (owl sort)
       (prefix (owl eval data) rtl-)
-      (only (owl eval env) primop-of)
+      (only (owl eval env) primop-of env-get profile-label-key)
       (owl eval assemble)
       (owl eval closure))
 
@@ -537,27 +537,29 @@ after which the number of VM registers could be reduced.
                (error "rtl-plain-lambda: bad node " exp))))
 
       # proc = #(procedure-header <code-ptr> l0 ... ln)
-      # env node → env' owl-func
-      (define (rtl-procedure node)
-         (tuple-case node
-            ((closure-var fixed? formals body clos literals)
-               (rtl-plain-lambda rtl-procedure
-                  (tuple 'lambda-var fixed? formals body)
-                  clos (rtl-literals rtl-procedure literals) #n))
-            (else
-               (error "rtl-procedure: bad input: " node))))
+      # tail → (env node → env' owl-func), each code ending with the bytes of tail, never run
+      (define (rtl-procedure tail)
+         (define (procedure node)
+            (tuple-case node
+               ((closure-var fixed? formals body clos literals)
+                  (rtl-plain-lambda procedure
+                     (tuple 'lambda-var fixed? formals body)
+                     clos (rtl-literals procedure literals) tail))
+               (else
+                  (error "rtl-procedure: bad input: " node))))
+         procedure)
 
-      # exp → exp'
-      (define (rtl-exp exp)
+      # exp tail → exp'
+      (define (rtl-exp exp tail)
          (tuple-case exp
             ((closure-var fixed? formals body clos literals)
                (if (null? clos)
-                  (rtl-procedure exp)
+                  ((rtl-procedure tail) exp)
                   (error "rtl-exp: free variables in entry closure: " clos)))
             (else
                #false)))
 
       # todo: exit via fail cont on errors
       (define (compile exp env)
-         (rtl-ok (rtl-exp exp) env))
+         (rtl-ok (rtl-exp exp (env-get env profile-label-key #n)) env))
 ))

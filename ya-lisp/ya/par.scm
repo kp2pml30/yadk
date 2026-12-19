@@ -17,14 +17,15 @@ DEPs in their order. The nodes are jobs on the threads of 1 worker image, in the
 levels, a node's level 1 above its deepest dependency; a job starts once its dependencies' results
 are there, which go to it as the bytes their jobs gave. With 1 job or 1 node the worker needs no extra thread.
 An error is that of the lowest failing node in that order; a cycle, an unknown dependency or a key
-twice is an error.
+twice is an error. `(par-dag f nodes share)` gives a node's dependents `(share RESULT)` in place of
+its result, computed in its job, so that they take less than the caller keeps.
 |#
 
 (define-library (ya par)
 
 	(export
 		par-map  # f (x ...) → (y ...), as map
-		par-dag  # f ((key dep ...) ...) → ((f key dep-results) ...)
+		par-dag  # f ((key dep ...) ...) [share] → ((f key dep-results) ...)
 		par-jobs) # sys → the threads a par-map uses, 1 in a job
 
 	(import
@@ -73,15 +74,20 @@ twice is an error.
 		(define (message-string e)
 			(fold (λ (s x) (string-append s " " (str* x))) (str (car e)) (cdr e)))
 
-		# a worker's loop: jobs until none is left, a job's argument from what par-take gives by decode
-		(define (worker interner f decode)
+		# a worker's loop: jobs until none is left, a job's argument from what par-take gives by decode,
+		# its result's (share result) for its dependents, if share
+		(define (worker interner f decode share)
 			(let ((take (declared "par-take")) (put (declared "par-put")))
 				(let loop ((interner interner))
 					(let ((blob (ext take #f #f #f)))
 						(if blob
-							(lets ((ok value interner (try interner (λ () (fasl-encode (f (decode blob)))))))
+							(lets ((ok value interner
+										(try interner
+											(λ ()
+												(let ((y (f (decode blob))))
+													(cons (fasl-encode y) (and share (fasl-encode (share y)))))))))
 								(if ok
-									(ext put #true value #f)
+									(ext put #true (car value) (cdr value))
 									(lets ((ok blob interner (try interner (λ () (fasl-encode value)))))
 										(ext put #false (if ok blob (fasl-encode (list (message-string value)))) #f)))
 								(loop interner))
@@ -89,8 +95,8 @@ twice is an error.
 
 		# a fasl image of a closure running f's jobs, with an interner of the symbols it holds, as
 		# (owl fasl) writes images, in C (c/par.c)
-		(define (worker-image f decode)
-			(let ((entry (λ (symbols) (λ (args) (worker (make-interner symbols #n) f decode)))))
+		(define (worker-image f decode share)
+			(let ((entry (λ (symbols) (λ (args) (worker (make-interner symbols #n) f decode share)))))
 				(ext (declared "image-encode") (entry (ext (declared "image-symbols") entry #f #f)) #f #f)))
 
 		(define (par-jobs sys)
@@ -109,13 +115,13 @@ twice is an error.
 		(define (par-map f xs)
 			(if (null? xs)
 				'()
-				(par-call (worker-image f fasl-decode) (map fasl-encode xs) #f)))
+				(par-call (worker-image f fasl-decode #f) (map fasl-encode xs) #f)))
 
 		(define (index-of key keyed)
 			(let ((x (find (λ (k) (equal? (car k) key)) keyed)))
 				(if x (cdr x) (error "par-dag: an unknown dependency" key))))
 
-		(define (par-dag f nodes)
+		(define (par-dag f nodes . share)
 			(lets ((n (length nodes))
 					(node (fold (λ (ff k) (put ff (cdr k) (car k))) empty (zip cons nodes (iota 0 1 n))))
 					(keyed (zip cons (map car nodes) (iota 0 1 n)))
@@ -145,7 +151,8 @@ twice is an error.
 							empty
 							(lets ((pos (fold (λ (ff ip) (put ff (car ip) (cdr ip))) empty (zip cons order (iota 0 1 n))))
 									(ys (par-call
-											(worker-image (λ (x) (f (car x) (cdr x))) (λ (blobs) (cons (fasl-decode (car blobs)) (map fasl-decode (cdr blobs)))))
+											(worker-image (λ (x) (f (car x) (cdr x))) (λ (blobs) (cons (fasl-decode (car blobs)) (map fasl-decode (cdr blobs))))
+												(and (pair? share) (car share)))
 											(map (λ (i) (fasl-encode (car (get node i #f)))) order)
 											(map (λ (i) (map (λ (j) (get pos j #f)) (get deps i '()))) order))))
 								(fold (λ (rs iy) (put rs (car iy) (cdr iy))) empty (zip cons order ys))))))

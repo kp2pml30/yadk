@@ -716,7 +716,7 @@ const struct ext exts[] = {
    { "par-jobs", 0, { 0 }, 0, par_jobs },
    { "par-run", 3, { K_ANY, K_ANY, K_ANY }, 0, par_run, par_run_room },
    { "par-take", 0, { 0 }, 0, par_take, par_take_room },
-   { "par-put", 2, { K_ANY, K_ANY }, 0, par_put },
+   { "par-put", 3, { K_ANY, K_ANY, K_ANY }, 0, par_put },
    { "image-encode", 1, { K_ANY }, 0, image_encode, image_encode_room },
    { "image-symbols", 1, { K_ANY }, 0, image_symbols, image_symbols_room },
    { "store-free", 1, { K_STATE }, 0, f_free },

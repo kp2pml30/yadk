@@ -1,0 +1,100 @@
+import "fn.mm0";
+import "../enc/enc.mm0";
+--| The graph of `sx_size`, over keys `(0, node)` and `(1, argument list)`
+def sxz_R {.i .y .p .r .q .s: set}: class = $ relationClass i y ((y = ws_pr (ws_pr (ms mz) mz) mz \/
+  E. p E. r (p es. i /\ (r es. i /\ (ws_fst p = ws_pr mz (ws_snd (ws_fst p)) /\ (ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) /\
+    (pNat (ws_snd p) /\ (pNat (ws_snd r) /\
+      y = ws_pr (ws_pr (ms mz) (ws_pr (ws_snd (ws_fst p)) (ws_snd (ws_fst r)))) (pAdd (ms (ws_snd p)) (ws_snd r))))))))) \/
+  E. q E. s (q es. i /\ (ws_fst q = ws_pr (ms mz) (ws_snd (ws_fst q)) /\
+    (pNat (ws_snd q) /\ y = ws_pr (ws_pr mz (ws_pr s (ws_snd (ws_fst q)))) (ms (ws_snd q)))))) $;
+--| The value at a key of the graph: the size of the element with it, else 0
+def sxz_val (K: class) {.w .n: set}: class = $ {w | E. n (sx_ind sxz_R (ws_pr K n) /\ w es. n)} $;
+--| The size of an SX node and of an argument list
+def sx_size (X: class): class = $ sxz_val (ws_pr mz X) $;
+def sx_lsize (L: class): class = $ sxz_val (ws_pr (ms mz) L) $;
+theorem sxz_valEq (K L: class): $ K = L -> sxz_val K = sxz_val L $;
+theorem sx_sizeEq (X Y: class): $ X = Y -> sx_size X = sx_size Y $;
+theorem sx_lsizeEq (X Y: class): $ X = Y -> sx_lsize X = sx_lsize Y $;
+theorem sxz_valNat (K: class): $ pNat (sxz_val K) $;
+--| Sized: in the graph, every hereditarily finite SX value
+def sx_sized (X: class): wff = $ sx_ind sxz_R (ws_pr (ws_pr mz X) (sx_size X)) $;
+def sx_lsized (L: class): wff = $ sx_ind sxz_R (ws_pr (ws_pr (ms mz) L) (sx_lsize L)) $;
+theorem sx_sizedEq (X Y: class): $ X = Y -> (sx_sized X <-> sx_sized Y) $;
+theorem sx_lsizedEq (X Y: class): $ X = Y -> (sx_lsized X <-> sx_lsized Y) $;
+theorem sx_sizeZ: $ sx_size mz = mz $;
+theorem sx_lsizedZ: $ sx_lsized mz $;
+theorem sx_lsizeZ: $ sx_lsize mz = mz $;
+--| The decrease from a sized value to its argument K, 0 past its list
+theorem sx_sizeArg1 (X Z: class): $ sx_sized X -> Z = sx_arg1 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg2 (X Z: class): $ sx_sized X -> Z = sx_arg2 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg3 (X Z: class): $ sx_sized X -> Z = sx_arg3 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg4 (X Z: class): $ sx_sized X -> Z = sx_arg4 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg5 (X Z: class): $ sx_sized X -> Z = sx_arg5 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg6 (X Z: class): $ sx_sized X -> Z = sx_arg6 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg7 (X Z: class): $ sx_sized X -> Z = sx_arg7 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg8 (X Z: class): $ sx_sized X -> Z = sx_arg8 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+--| A node and a cons of sized sets are sized
+theorem sx_sizedNode (S L: class): $ ws_isSet S -> ws_isSet L -> sx_lsized L -> sx_sized (sx_node S L) /\ sx_size (sx_node S L) = ms (sx_lsize L) $;
+theorem sx_lsizedCons (A T: class): $ ws_isSet A -> ws_isSet T -> sx_sized A -> sx_lsized T ->
+  sx_lsized (ws_pr A T) /\ sx_lsize (ws_pr A T) = pAdd (ms (sx_size A)) (sx_lsize T) $;
+theorem sx_natSized (X: class): $ sx_isNat X -> sx_sized X $;
+--| The decrease at `z = sx_argK x` under a sized `x`
+theorem rec_sizeDec1 (x z: set): $ sx_sized x -> z = sx_arg1 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec2 (x z: set): $ sx_sized x -> z = sx_arg2 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec3 (x z: set): $ sx_sized x -> z = sx_arg3 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec4 (x z: set): $ sx_sized x -> z = sx_arg4 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec5 (x z: set): $ sx_sized x -> z = sx_arg5 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec6 (x z: set): $ sx_sized x -> z = sx_arg6 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec7 (x z: set): $ sx_sized x -> z = sx_arg7 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec8 (x z: set): $ sx_sized x -> z = sx_arg8 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+--| The depth of the first-argument chain of a sized value, down to a `Z` head
+def sdep_step (R X: class): class = $ ws_if (sx_sized X) (ws_if (sx_head X = sym_Z) mz (ms (rec_app R (sx_arg1 X)))) mz $;
+def sdep_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs ((T. /\ sx_sized x1) /\ ~ sx_head x1 = sym_Z) (sx_arg1 x1) mz) $;
+def sdep_T (.r .x: set): class = $ rec_T r x (sdep_step r x) $;
+def sdep_G: class = $ rec_G sdep_T sdep_L $;
+def sdep (X: class): class = $ rec_app sdep_G X $;
+theorem sdep_cong (R S X: class) (x: set) {z: set}:
+  $ X = x -> A. z (iterEdge z x sdep_L -> rec_app R z = rec_app S z) -> sdep_step R X = sdep_step S x $;
+theorem sdep_eqst (X: class): $ ws_isSet X -> sdep X = rec_st (sdep_step sdep_G X) $;
+theorem sdep_eq (X: class): $ ws_isSet X -> ws_isSet (sdep_step sdep_G X) -> sdep X = sdep_step sdep_G X $;
+theorem sdep_set (X: class): $ ws_isSet (sdep X) $;
+theorem sdepEq (X Y: class): $ X = Y -> sdep X = sdep Y $;
+theorem sdep_stepSet (X: class): $ ws_isSet X -> ws_isSet (sdep_step sdep_G X) $;
+theorem sdep_Z: $ sdep sx_Z = mz $;
+--| 3 arguments packed by `ws_pr`, measured on the second
+def sdep3_step (R X: class): class = $ ws_if (sx_sized (ws_fst (ws_snd X)))
+  (ws_if (sx_head (ws_fst (ws_snd X)) = sym_Z) (ws_fst X)
+    (ms (rec_app R (ws_pr (ws_fst X) (ws_pr (sx_arg1 (ws_fst (ws_snd X))) (ws_snd (ws_snd X))))))) mz $;
+def sdep3_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs ((T. /\ sx_sized (ws_fst (ws_snd x1))) /\
+  ~ sx_head (ws_fst (ws_snd x1)) = sym_Z) (ws_pr (ws_fst x1) (ws_pr (sx_arg1 (ws_fst (ws_snd x1))) (ws_snd (ws_snd x1)))) mz) $;
+def sdep3_T (.r .x: set): class = $ rec_T r x (sdep3_step r x) $;
+def sdep3_G: class = $ rec_G sdep3_T sdep3_L $;
+def sdep3 (X: class): class = $ rec_app sdep3_G X $;
+theorem sdep3_cong (R S X: class) (x: set) {z: set}:
+  $ X = x -> A. z (iterEdge z x sdep3_L -> rec_app R z = rec_app S z) -> sdep3_step R X = sdep3_step S x $;
+theorem sdep3_eqst (X: class): $ ws_isSet X -> sdep3 X = rec_st (sdep3_step sdep3_G X) $;
+theorem sdep3_eq (X: class): $ ws_isSet X -> ws_isSet (sdep3_step sdep3_G X) -> sdep3 X = sdep3_step sdep3_G X $;
+theorem sdep3_set (X: class): $ ws_isSet (sdep3 X) $;
+theorem sdep3Eq (X Y: class): $ X = Y -> sdep3 X = sdep3 Y $;
+--| Every value of a type rule is sized, from its parameters' values
+theorem rec_sizedNat (X: class) {i y z w v x a: set}: $ sx_ind sxr_Nat X -> sx_sized X $;
+theorem rec_sizedBool (X: class) {i y z w v x: set}: $ sx_ind sxr_Bool X -> sx_sized X $;
+theorem rec_sizedOption (T X: class) {i y z w v x a: set}: $ A. x (x ec. T -> sx_sized x) -> sx_ind (sxr_Option T) X -> sx_sized X $;
+theorem rec_sizedList (T X: class) {i y z w v x a b: set}: $ A. x (x ec. T -> sx_sized x) -> sx_ind (sxr_List T) X -> sx_sized X $;
+--| Decreases for list functions: a non-empty list's tail, and a node's argument list
+theorem rec_lsizeTail (x z: set): $ sx_lsized x /\ ~ x = mz -> z = ws_snd x -> pNat (sx_lsize z) /\ paLT (sx_lsize z) (sx_lsize x) $;
+theorem rec_sizeArgs (x z: set): $ sx_sized x -> z = sx_args x -> pNat (sx_lsize z) /\ paLT (sx_lsize z) (sx_size x) $;
+--| The length of an argument list
+def llen_step (R X: class): class = $ ws_if (sx_lsized X) (ws_if (X = mz) mz (ms (rec_app R (ws_snd X)))) mz $;
+def llen_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs ((T. /\ sx_lsized x1) /\ ~ x1 = mz) (ws_snd x1) mz) $;
+def llen_T (.r .x: set): class = $ rec_T r x (llen_step r x) $;
+def llen_G: class = $ rec_G llen_T llen_L $;
+def llen (X: class): class = $ rec_app llen_G X $;
+theorem llen_cong (R S X: class) (x: set) {z: set}:
+  $ X = x -> A. z (iterEdge z x llen_L -> rec_app R z = rec_app S z) -> llen_step R X = llen_step S x $;
+theorem llen_eqst (X: class): $ ws_isSet X -> llen X = rec_st (llen_step llen_G X) $;
+theorem llen_eq (X: class): $ ws_isSet X -> ws_isSet (llen_step llen_G X) -> llen X = llen_step llen_G X $;
+theorem llen_set (X: class): $ ws_isSet (llen X) $;
+theorem llenEq (X Y: class): $ X = Y -> llen X = llen Y $;
+theorem llen_stepSet (X: class): $ ws_isSet X -> ws_isSet (llen_step llen_G X) $;
+theorem llen_nil: $ llen mz = mz $;
