@@ -6,3 +6,7 @@ gendefs-bad.scm:14: error[statement] in free_sort: statement: not a dummy list: 
 gendefs-bad.scm: 0 theorems elaborated and replay-checked, 1 errors; proves the first 8 of 8 declarations of tests/dummies/gendefs.mm0; 0 unification steps
 gendefs-bad.scm:14: error[statement] in free_bound: statement: the value depends on y, not on the type's variables: (def free_bound ((bound y set ())) (wff ()) () (el y y))
 gendefs-bad.scm: 0 theorems elaborated and replay-checked, 1 errors; proves the first 8 of 8 declarations of tests/dummies/gendefs.mm0; 0 unification steps
+gendefs-bad.scm:14: error[statement] in rdep_dummy: statement: the type depends on x, not a bound binder: (def rdep_dummy () (wff (x)) ((x set)) (el x x))
+gendefs-bad.scm: 0 theorems elaborated and replay-checked, 1 errors; proves the first 8 of 8 declarations of tests/dummies/gendefs.mm0; 0 unification steps
+gendefs-bad.scm:14: error[statement] in rdep_reg: statement: the type depends on p, not a bound binder: (def rdep_reg ((reg p wff ())) (wff (p)) () p)
+gendefs-bad.scm: 0 theorems elaborated and replay-checked, 1 errors; proves the first 8 of 8 declarations of tests/dummies/gendefs.mm0; 0 unification steps

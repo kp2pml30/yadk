@@ -101,8 +101,13 @@
 							((eq? vars 'bad) (bad "not a def: " d))
 							((fault? vars) vars)
 							((and (pair? (list-ref d 4)) (not (list-ref d 5))) (bad "a def without a value has no dummies"))
-							((not (and (list? (cadddr d)) (= (length (cadddr d)) 2) (env-sort env (car (cadddr d))))) (bad "not a type: " (cadddr d)))
+							((not (and (list? (cadddr d)) (= (length (cadddr d)) 2) (env-sort env (car (cadddr d))) (list? (cadr (cadddr d))))) (bad "not a type: " (cadddr d)))
+							((find (λ (v) (not (any (λ (b) (and (eq? (binder-name b) v) (eq? (binder-kind b) 'bound))) (caddr d)))) (cadr (cadddr d)))
+								=> (λ (v) (bad "the type depends on " v ", not a bound binder")))
 							((not (list-ref d 5)) d)
+							# mm0-c's limit of bound variables in a declaration
+							((> (+ (length (filter (λ (b) (eq? (binder-kind b) 'bound)) (caddr d))) (length (list-ref d 4))) 55)
+								(bad "a def with more than 55 bound variables and dummies, mm0-c's limit"))
 							(else
 								(let ((s (expr-sort env vars (list-ref d 5))))
 									(cond
