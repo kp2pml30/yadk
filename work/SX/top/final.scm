@@ -9,6 +9,7 @@
 		(prefix (only (SX bridge cc blocks) F) SX/bridge/cc/blocks:)
 		(prefix (only (SX bridge cc rdata) F) SX/bridge/cc/rdata:)
 		(prefix (only (SX bridge cc pcong) F) SX/bridge/cc/pcong:)
+		(prefix (only (SX bridge cc pej3) F) SX/bridge/cc/pej3:)
 		(prefix (only (SX cc full top compile) F) SX/cc/full/top/compile:))
 	(export F)
 	(begin
@@ -18,6 +19,7 @@
 		(import-unit F SX/bridge/cc/blocks:F)
 		(import-unit F SX/bridge/cc/rdata:F)
 		(import-unit F SX/bridge/cc/pcong:F)
+		(import-unit F SX/bridge/cc/pej3:F)
 		(import-unit F SX/cc/full/top/compile:F)
 		(define (app f h . hs) (fold (λ (acc h) (list 'Lmpd h acc)) (list 'Lsyl f h) hs))
 		(define (hyp n i) (if (= i n) (if (= n 1) 'Lid 'anr) (list 'Lsyl (hyp (- n 1) i) 'anl)))
@@ -57,21 +59,18 @@
 		(define El (s "(sxb_bytes (sx_arg1 " R "))"))
 		# The main theorem for the SX compiler: at typed `m`, `args`, `bb`, `kk`, when `c_r34_compile` returns `ok`,
 		# every exiting run of the ELF of its octets emits no event and exits 0 only when WASM returns, 1 only when it
-		# traps. Partial: `r34-fin` returns a state `V` (premise 5). Premise 6 is the one bridge not yet proved: the
-		# backend's slot facts at the invocation's blocks and data
-		(define Gl (s "(sxb_gl (sxb_blkG sxb_codeG) " L ")"))
-		(define Gd (s "(sxb_data (sxb_cvG sxb_codeG) " D ")"))
-		(theorem F pub sxtop_final ((m args bb kk V class) (p r tr bit set) (bound k set))
+		# traps. Partial: `r34-fin` returns a state `V` (premise 5). The hypothesis `hB` is the one bridge not yet
+		# proved: the bundles `sxbt_bun` of the slot table at the invocation's blocks and data
+		(theorem F pub sxtop_final ((m args bb kk V class) (p r tr bit set) (bound k set)
+				(hB #"sxbt_bun sxb_bytesG (sxb_data (sxb_cvG sxb_codeG) (c_r34_data m args bb kk)) (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)"))
 			(s (pre "sx_isc_Module m" "sx_isc_Seq sxt_Nat args" "sx_isNat bb" "sx_isNat kk" "c_r34_fin m = sx_Some V"
-					(s "A. k (word_below (p4c_total " Gl ") k -> x_at (p4c_E " Gl " " Gd ") k = "
-						"bk_at (sxb_irl sxb_bytesG (c_p4c_E__at_cv_eq " L " " D ")) k)")
 					(s "ws_valid " M) (s "fg_room " M " (natv bb) (r34_depth " M ")")
 					(s "fg_stk (ws_params (fe_fn " M " mz)) (sxb_nats args)") "paLT (natv kk) u20"
 					(s "sx_head " R " = sym_ok") (s "a64_start " El " p") (s "x_state " El " p r")
 					(s "p4c_run " El " p r tr bit"))
 				"zEmpty tr /\\ ((bit = mz /\\ E. k fe_wRet " M " (natv bb) (sxb_nats args) k) \\/ (bit = u1 /\\ fe_wTrap "
 				M " (natv bb) (sxb_nats args)))")
-			(let* ((q (λ (i) (hyp 14 i)))
+			(let* ((q (λ (i) (hyp 13 i)))
 					(finG (app 'sxc_r34_finG (q 1) (q 5)))
 					(stV `(Lsyl sx_isc_State_elE (Lsyl anl ,finG)))
 					(lbC (app 'sxc_lbConsE (q 1) stV `(Lsyl sxc_r34_entryB ,(q 1))))
@@ -83,12 +82,14 @@
 							(glE (app 'sxc_r34_blocksG (w 1) (w 5) bl))
 							(dE (d4 'sxc_r34_data w))
 							(src `(mpbird (Lsyl sxc_pc_p4c_src_0 ,glE) (mpbird (Lsyl sxc_pc_p4c_src_1 ,dE) anr)))
-							(top (app 'sxc_p4c_compileTop (w 1) (w 2) (w 3) (w 4) '(La1i mEqId) bl (w 6)
+							(slot `(!! iald k ,(app '(!! sxbt_E k a2 j2 m2 t2 q2 (!! sxc_bytesGSet a2) hB p4c_EAt)
+								(app 'sxbv_blkTy (w 1) bl) (d4 'c_r34_dataTy w) src)))
+							(top (app 'sxc_p4c_compileTop (w 1) (w 2) (w 3) (w 4) '(La1i mEqId) bl slot
 								`(Lsyl sxpb_hOkData ,(w 1)) src)))
 						`(exp (exp (exp (mEqTrd ,top (mEqTrd (Lsyl sxc_pc_p4c_compile_0 ,glE) (Lsyl sxc_pc_p4c_compile_1 ,dE))))))))
 					(o (λ (i) (cond
 						((<= i 4) (q i)) ((= i 5) `(iand ,(q 5) ,finG)) ((= i 6) `(Lsyl sxc_r34_blocksD ,(q 1)))
-						((= i 7) lbC) ((= i 8) '(La1i sxc_r34_BG)) ((= i 9) dd) ((= i 10) cvI) (else (q (- i 4))))))
+						((= i 7) lbC) ((= i 8) '(La1i sxc_r34_BG)) ((= i 9) dd) ((= i 10) cvI) (else (q (- i 5))))))
 					(c (λ (i) `(Lsyl ,(o i) (Lsyl anl (Lsyl anl (Lsyl anl anl))))))
 					(tyR (λ (q) (app 'c_r34_compileTy (q 1) (q 2) (q 3) (q 4))))
 					(od (λ (q) `(Lsyl sxtop_outAt ,(tyR q))))
@@ -97,4 +98,4 @@
 					(p7 (curry 5 `(mEqTrd ,(od c) (mEqTrd (Lsyl sxtop_outEq (Lsyl sxtop_compileAt ,hBl)) ,cv))))
 					(hs (append (list (o 1) (o 5) (o 6) (o 7) (o 8) (o 9) p7) (map o (iota 11 1 15)) (list (od o))
 						(map o (iota 15 1 19)))))
-				(with-dummies (a1 c1 u1) (curry 14 (apply app (cons 'sxtop_modI hs))))))))
+				(with-dummies (a1 c1 u1) (curry 13 (apply app (cons 'sxtop_modI hs))))))))
