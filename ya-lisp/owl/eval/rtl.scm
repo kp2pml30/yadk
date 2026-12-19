@@ -257,12 +257,7 @@ after which the number of VM registers could be reduced.
 
 
       (define (rtl-make-moves sequence tail)
-         (foldr
-            (λ (move rest)
-               (if (eq? (car move) (cdr move))
-                  rest
-                  (rtl-move (car move) (cdr move) rest)))
-            tail sequence))
+         (foldr (λ (move rest) (rtl-move (car move) (cdr move) rest)) tail sequence))
 
       # (from ...) -> ((from . to) ...)
       (define (rtl-add-targets args)
@@ -283,8 +278,8 @@ after which the number of VM registers could be reduced.
                   (loop (+ hp 1) (cons hp safe) (- n 1))))))
 
       # the parallel moves of call's registers to the argument registers in sequence, then rest: a move
-      # goes once no other pending one reads its target; when each target is read, all are on cycles,
-      # and the source of one is saved to a free register first
+      # goes once no other pending one reads its target. When every target is still read, the pending
+      # moves are disjoint cycles: the source of one is saved to a free register, and its readers read that
       (define (rtl-make-jump call free rest)
          (let loop
             ((pending (remove (λ (move) (eq? (car move) (cdr move))) (rtl-add-targets call)))
