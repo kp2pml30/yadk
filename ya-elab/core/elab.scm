@@ -99,7 +99,9 @@
 							((eq? vars 'bad) (bad "not a def: " d))
 							((fault? vars) vars)
 							((eq? (dummies-ok vars (list-ref d 4)) (quote bad)) (bad "not a dummy list: " (list-ref d 4)))
-							((not (and (list? (cadddr d)) (= (length (cadddr d)) 2) (env-sort env (car (cadddr d))))) (bad "not a type: " (cadddr d)))
+							((not (and (list? (cadddr d)) (= (length (cadddr d)) 2) (env-sort env (car (cadddr d))) (list? (cadr (cadddr d))))) (bad "not a type: " (cadddr d)))
+							((find (λ (v) (not (any (λ (b) (and (eq? (binder-name b) v) (eq? (binder-kind b) 'bound))) (caddr d)))) (cadr (cadddr d)))
+								=> (λ (v) (bad "the type depends on " v ", not a bound binder")))
 							((not (list-ref d 5)) d)
 							(else
 								(let ((s (expr-sort env (dummies-ok vars (list-ref d 4)) (list-ref d 5))))
