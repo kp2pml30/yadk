@@ -338,7 +338,7 @@
 		(theorem F pub sxc_r34_I ((K U class)) #"sx_isc_State U -> natv (c_r34_I U) = r34_I (sxb_st K U)"
 			(sym `(mEqTrd (Lsyl sxb_sndCg (sylc sxb_sndPr ,st-b ,(ps st-w st-i))) (sylc sxb_sndPr ,st-w ,st-i))))
 		# the value of a graph at any `Y` is a set: `E` at `Y` or empty
-		(theorem F sxw_apSet ((bound y set) (E (class y)) (Y EY class) (h #"y = Y -> E = EY")) #"ws_isSet (sxb_ap (sxb_fn y E) Y)"
+		(theorem F pub sxw_apSet ((bound y set) (E (class y)) (Y EY class) (h #"y = Y -> E = EY")) #"ws_isSet (sxb_ap (sxb_fn y E) Y)"
 			(lets ((inj '(Lsyl ws_prInj (sylc Teqtr (Lsyl Teqcom anll) anr)))
 					(res `(iand (sylc sxb_setEq (Lsyl Teqcom (Lsyl anl ,inj)) (La1i ws_setSet))
 						(sylc sxb_setEq (mEqTrd (Lsyl anr ,inj) (Lsyl h (Lsyl Teqcom (Lsyl anl ,inj)))) (La1i ws_setSet))))
@@ -347,7 +347,7 @@
 						(bi1i (!! sxb_apAt w p))))
 					(apz `(Lsyl (bi2i (!! df_cleq z)) @ !! iald z @ ibid (exp @ sylc absurd anl (Lsyl ,kk anr)) (La1i @ absurd mNoBits))))
 				`(cases (sylc sxb_setEq ,(sym '(sylc (sxb_apFn h) anl anr)) anr) (sylc sxb_setEq ,(sym apz) (La1i ,mzs)))))
-		(theorem F sxw_cvSet ((K X class)) #"ws_isSet (sxb_ap (sxb_cvG K) X)" (with-dummies (x) '(sxw_apSet sxb_cvCg)))
+		(theorem F pub sxw_cvSet ((K X class)) #"ws_isSet (sxb_ap (sxb_cvG K) X)" (with-dummies (x) '(sxw_apSet sxb_cvCg)))
 		(theorem F sxw_iltCg ((X Y class)) #"X = Y -> (sx_isc_IrList__c_Ty X <-> sx_isc_IrList__c_Ty Y)"
 			`(aneqd sx_indCong (oreqd ,(hq 'Lid) ,(hq 'Lid))))
 		(theorem F sxw_iltT ((X class)) #"sx_isc_IrList sxt_c_Ty X -> sx_isc_IrList__c_Ty X"
@@ -366,6 +366,10 @@
 		(theorem F pub sxc_bk_bvAt ((K B L J class))
 			#"bk_at L J = sxb_blk K B -> sx_isc_Block sxt_c_CodeVal B -> bk_bv L J = sxb_ap (sxb_cvG K) (c_bk_bv B)"
 			'(exp (mEqTrd (Lsyl sxb_fstCg anl) (Lsyl sxc_bk_bv anr))))
+		(theorem F pub sxb_blkSet ((T K X class)) #"sx_isc_Block T X -> ws_isSet (sxb_blk K X)"
+			(ps '(La1i sxw_cvSet)
+				(ps '(Lsyl sxb_tySet (Lsyl anl (Lsyl sxw_iltT (Lsyl anl (Lsyl anr (Lsyl anr sx_isc_BlockInv))))))
+					'(Lsyl sxb_tmSet (Lsyl anr (Lsyl anr (Lsyl anr sx_isc_BlockInv)))))))
 		(theorem F sxw_instrNN ((I class)) #"sx_isc_Instr I -> ~ sx_head I = sym_CNil"
 			`(Lsyl ,(fold (λ (acc K) `(eori ,acc ,(ne1 'Lid K 'CNil))) (ne1 'Lid (car tags) 'CNil) (cdr tags)) anr))
 		# `fe_tmpl` at any code: split the code, then its first instruction, onto the per-shape bridges of `front`
