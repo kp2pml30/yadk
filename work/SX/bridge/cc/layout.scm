@@ -1,0 +1,22 @@
+# Bridges of R3.1.3's `bk/defs` layout constants: the one-slot index graphs `bk_T0`, `bk_Z0`
+(define-library (SX bridge cc layout)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (SX bridge bridge) sxb-isnat sxb-natv)
+		(prefix (only (SX bridge cc bk) F) SX/bridge/cc/bk:)
+		(prefix (only (SX cc full bk layout) F) SX/cc/full/bk/layout:))
+	(export F)
+	(begin
+		(define F (unit "SX/bridge/cc/layout"))
+		(import-unit F SX/bridge/cc/bk:F)
+		(import-unit F SX/cc/full/bk/layout:F)
+		# `sxb_ix (sxb_natl [n]) = relationClass i t (i = mz /\ t = natv n)` in the context of a true premise
+		(define (one n)
+			(lets ((nv (sxb-natv n))
+					(d `(mEqTrd (La1i (ax_mp sx_isList_Nil (ax_mp ,(sxb-isnat n) sxb_natlCons)))
+						(sylc ir_pairEq ,nv (La1i sxb_natlNil))))
+					(sa `(sylc sxb_setEq ,nv (La1i (ax_mp (ax_mp ,(sxb-isnat n) natvNat) ws_natSet)))))
+				`(ax_mp sx_isNat_Z @ !! wrCode_relCong i t @ bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa))))
+		(theorem F pub sxc_bk_T0 () #"sxb_ix (sxb_natl c_bk_T0) = bk_T0" (one #xB8))
+		(theorem F pub sxc_bk_Z0 () #"sxb_ix (sxb_natl c_bk_Z0) = bk_Z0" (one 0))))

@@ -1,0 +1,121 @@
+{
+	"source": [
+		[
+			"src-inslen-3",
+			[
+				["SX/cc/wr.scm", "(if (c-wr-sys t k) 2 (c-x-lenMov))", "(if (c-wr-sys t k) 3 (c-x-lenMov))"],
+				["SX/cc/full/wr.mm0", "(sx_B0 (sx_B1 sx_Z)) c_x_lenMov $;", "(sx_B1 (sx_B1 sx_Z)) c_x_lenMov $;"]
+			],
+			"SX/bridge/cc/wrw",
+			"sxc_wr_insLen"
+		],
+		[
+			"src-e2-swapped",
+			[
+				["SX/cc/bk/emit.scm", "`(Cons ,b (Cons ,c ,(c-bk-pad 8)))", "`(Cons ,c (Cons ,b ,(c-bk-pad 8)))"],
+				["SX/cc/full/bk/emit.mm0", "sx_Cons X1 (sx_Cons X2 (c_bk_pad (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))", "sx_Cons X2 (sx_Cons X1 (c_bk_pad (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))"]
+			],
+			"SX/bridge/cc/emit",
+			"sxc_bk_e2"
+		],
+		[
+			"src-le32-swapped",
+			[
+				["SX/cc/bk/emit.scm", "(c-bk-4 (c-wr-lo a) (c-wr-lo (c-wr-hi a))", "(c-bk-4 (c-wr-lo (c-wr-hi a)) (c-wr-lo a)"],
+				["SX/cc/full/bk/emit.mm0", "c_bk_4 (c_wr_lo X1) (c_wr_lo (c_wr_hi X1))", "c_bk_4 (c_wr_lo (c_wr_hi X1)) (c_wr_lo X1)"]
+			],
+			"SX/bridge/cc/emit",
+			"sxc_bk_le32W"
+		],
+		[
+			"src-le64-swapped",
+			[
+				["SX/cc/wr.scm", "(Cons ,(c-wr-lo h1) (Cons ,(c-wr-lo h2)", "(Cons ,(c-wr-lo h2) (Cons ,(c-wr-lo h1)"],
+				["SX/cc/full/wr.mm0", "(sx_Cons (c_wr_lo (c_wr_le64_h1 X1)) (sx_Cons (c_wr_lo (c_wr_le64_h2 X1))", "(sx_Cons (c_wr_lo (c_wr_le64_h2 X1)) (sx_Cons (c_wr_lo (c_wr_le64_h1 X1))"]
+			],
+			"SX/bridge/cc/emit",
+			"sxc_wr_le64W"
+		],
+		[
+			"src-eadd-swapped",
+			[
+				["SX/cc/bk/emit.scm", "(c-bk-hi d)) 1 (c-a64-modrm (c-bk-lo s) (c-bk-lo d))", "(c-bk-hi d)) 1 (c-a64-modrm (c-bk-lo d) (c-bk-lo s))"],
+				["SX/cc/full/bk/emit.mm0", "(sx_B1 sx_Z) (c_a64_modrm (c_bk_lo X1) (c_bk_lo X2))", "(sx_B1 sx_Z) (c_a64_modrm (c_bk_lo X2) (c_bk_lo X1))"]
+			],
+			"SX/bridge/cc/emit",
+			"sxc_bk_eAddS"
+		],
+		[
+			"src-align-32",
+			[
+				["SX/cc/wr.scm", "`(Cons 0 (Cons 16 (Cons 0", "`(Cons 0 (Cons 32 (Cons 0"],
+				["SX/cc/full/wr.mm0", "def c_wr_align: class = $ sx_Cons sx_Z (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))", "def c_wr_align: class = $ sx_Cons sx_Z (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))"]
+			],
+			"SX/bridge/cc/wr",
+			"sxc_wr_align"
+		],
+		[
+			"src-ehdr-126",
+			[
+				["SX/cc/wr.scm", "`(Cons 127 (Cons 69", "`(Cons 126 (Cons 69"],
+				["SX/cc/full/wr.mm0", "def c_wr_ehdr: class = $ sx_Cons (sx_B1 (sx_B1", "def c_wr_ehdr: class = $ sx_Cons (sx_B0 (sx_B1"]
+			],
+			"SX/bridge/cc/wr",
+			"sxc_wr_ehdr"
+		],
+		[
+			"src-encsys-swapped",
+			[
+				["SX/cc/wr.scm", "`(Cons ,(c-x-escape) (Cons ,(c-x-syscall) Nil))", "`(Cons ,(c-x-syscall) (Cons ,(c-x-escape) Nil))"],
+				["SX/cc/full/wr.mm0", "def c_wr_encSys: class = $ sx_Cons c_x_escape (sx_Cons c_x_syscall sx_Nil) $;", "def c_wr_encSys: class = $ sx_Cons c_x_syscall (sx_Cons c_x_escape sx_Nil) $;"]
+			],
+			"SX/bridge/cc/wr",
+			"sxc_wr_encSys"
+		],
+		[
+			"src-bk4-swapped",
+			[
+				["SX/cc/bk/emit.scm", "`(Cons ,b (Cons ,c (Cons ,d (Cons ,e Nil))))", "`(Cons ,c (Cons ,b (Cons ,d (Cons ,e Nil))))"],
+				["SX/cc/full/bk/emit.mm0", "def c_bk_4 (X1: class) (X2: class) (X3: class) (X4: class): class = $ sx_Cons X1 (sx_Cons X2 (sx_Cons X3 (sx_Cons X4 sx_Nil))) $;", "def c_bk_4 (X1: class) (X2: class) (X3: class) (X4: class): class = $ sx_Cons X2 (sx_Cons X1 (sx_Cons X3 (sx_Cons X4 sx_Nil))) $;"]
+			],
+			"SX/bridge/cc/bytes",
+			"sxc_bk_4"
+		],
+		[
+			"src-e3-pad-6",
+			[
+				["SX/cc/bk/emit.scm", "(Cons ,d ,(c-bk-pad 7))", "(Cons ,d ,(c-bk-pad 6))"],
+				["SX/cc/full/bk/emit.mm0", "(sx_Cons X3 (c_bk_pad (sx_B1 (sx_B1 (sx_B1 sx_Z)))))", "(sx_Cons X3 (c_bk_pad (sx_B0 (sx_B1 (sx_B1 sx_Z)))))"]
+			],
+			"SX/bridge/cc/emit",
+			"sxc_bk_e3"
+		],
+		[
+			"src-pad-zeros",
+			[
+				["SX/cc/bk/emit.scm", "(list-rep n (c-bk-nopB))", "(list-rep n 0)"],
+				["SX/cc/full/bk/emit.mm0", "def c_bk_pad (X1: class): class = $ list_rep X1 c_bk_nopB $;", "def c_bk_pad (X1: class): class = $ list_rep X1 sx_Z $;"]
+			],
+			"SX/bridge/cc/emit",
+			"sxc_bk_pad"
+		],
+		[
+			"src-header-align-first",
+			[
+				["SX/cc/wr.scm", "(list-append (c-wr-ehdr) (list-append (c-wr-le64 s) (list-append (c-wr-le64 s) (c-wr-align))))", "(list-append (c-wr-ehdr) (list-append (c-wr-align) (list-append (c-wr-le64 s) (c-wr-le64 s))))"],
+				["SX/cc/full/wr.mm0", "$ list_append c_wr_ehdr (list_append (c_wr_le64 X1) (list_append (c_wr_le64 X1) c_wr_align)) $;", "$ list_append c_wr_ehdr (list_append c_wr_align (list_append (c_wr_le64 X1) (c_wr_le64 X1))) $;"]
+			],
+			"SX/bridge/cc/emit",
+			"sxc_wr_headerW"
+		],
+		[
+			"src-rex-r-times-8",
+			[
+				["SX/cc/x86.scm", "(nat-add (c-x-rexW) (nat-add (nat-mul 4 r) b))", "(nat-add (c-x-rexW) (nat-add (nat-mul 8 r) b))"],
+				["SX/cc/full/x86.mm0", "$ nat_add c_x_rexW (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B1 sx_Z))) X1) X2) $;", "$ nat_add c_x_rexW (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) X1) X2) $;"]
+			],
+			"SX/bridge/cc/emitv",
+			"sxc_rexV"
+		]
+	]
+}

@@ -42,71 +42,23 @@ theorem sx_sizedArg5 (X: class): $ sx_sized X -> sx_sized (sx_arg5 X) \/ sx_arg5
 theorem sx_sizedArg6 (X: class): $ sx_sized X -> sx_sized (sx_arg6 X) \/ sx_arg6 X = mz $;
 theorem sx_sizedArg7 (X: class): $ sx_sized X -> sx_sized (sx_arg7 X) \/ sx_arg7 X = mz $;
 theorem sx_sizedArg8 (X: class): $ sx_sized X -> sx_sized (sx_arg8 X) \/ sx_arg8 X = mz $;
---| The decrease from a sized value to argument J of its argument I
-theorem sx_sizeChain11 (X Z: class): $ sx_sized X -> Z = sx_arg1 (sx_arg1 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain12 (X Z: class): $ sx_sized X -> Z = sx_arg2 (sx_arg1 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain13 (X Z: class): $ sx_sized X -> Z = sx_arg3 (sx_arg1 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain14 (X Z: class): $ sx_sized X -> Z = sx_arg4 (sx_arg1 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain15 (X Z: class): $ sx_sized X -> Z = sx_arg5 (sx_arg1 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain16 (X Z: class): $ sx_sized X -> Z = sx_arg6 (sx_arg1 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain17 (X Z: class): $ sx_sized X -> Z = sx_arg7 (sx_arg1 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain18 (X Z: class): $ sx_sized X -> Z = sx_arg8 (sx_arg1 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain21 (X Z: class): $ sx_sized X -> Z = sx_arg1 (sx_arg2 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain22 (X Z: class): $ sx_sized X -> Z = sx_arg2 (sx_arg2 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain23 (X Z: class): $ sx_sized X -> Z = sx_arg3 (sx_arg2 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain24 (X Z: class): $ sx_sized X -> Z = sx_arg4 (sx_arg2 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain25 (X Z: class): $ sx_sized X -> Z = sx_arg5 (sx_arg2 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain26 (X Z: class): $ sx_sized X -> Z = sx_arg6 (sx_arg2 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain27 (X Z: class): $ sx_sized X -> Z = sx_arg7 (sx_arg2 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain28 (X Z: class): $ sx_sized X -> Z = sx_arg8 (sx_arg2 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain31 (X Z: class): $ sx_sized X -> Z = sx_arg1 (sx_arg3 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain32 (X Z: class): $ sx_sized X -> Z = sx_arg2 (sx_arg3 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain33 (X Z: class): $ sx_sized X -> Z = sx_arg3 (sx_arg3 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain34 (X Z: class): $ sx_sized X -> Z = sx_arg4 (sx_arg3 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain35 (X Z: class): $ sx_sized X -> Z = sx_arg5 (sx_arg3 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain36 (X Z: class): $ sx_sized X -> Z = sx_arg6 (sx_arg3 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain37 (X Z: class): $ sx_sized X -> Z = sx_arg7 (sx_arg3 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain38 (X Z: class): $ sx_sized X -> Z = sx_arg8 (sx_arg3 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain41 (X Z: class): $ sx_sized X -> Z = sx_arg1 (sx_arg4 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain42 (X Z: class): $ sx_sized X -> Z = sx_arg2 (sx_arg4 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain43 (X Z: class): $ sx_sized X -> Z = sx_arg3 (sx_arg4 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain44 (X Z: class): $ sx_sized X -> Z = sx_arg4 (sx_arg4 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain45 (X Z: class): $ sx_sized X -> Z = sx_arg5 (sx_arg4 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain46 (X Z: class): $ sx_sized X -> Z = sx_arg6 (sx_arg4 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain47 (X Z: class): $ sx_sized X -> Z = sx_arg7 (sx_arg4 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain48 (X Z: class): $ sx_sized X -> Z = sx_arg8 (sx_arg4 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain51 (X Z: class): $ sx_sized X -> Z = sx_arg1 (sx_arg5 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain52 (X Z: class): $ sx_sized X -> Z = sx_arg2 (sx_arg5 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain53 (X Z: class): $ sx_sized X -> Z = sx_arg3 (sx_arg5 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain54 (X Z: class): $ sx_sized X -> Z = sx_arg4 (sx_arg5 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain55 (X Z: class): $ sx_sized X -> Z = sx_arg5 (sx_arg5 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain56 (X Z: class): $ sx_sized X -> Z = sx_arg6 (sx_arg5 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain57 (X Z: class): $ sx_sized X -> Z = sx_arg7 (sx_arg5 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain58 (X Z: class): $ sx_sized X -> Z = sx_arg8 (sx_arg5 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain61 (X Z: class): $ sx_sized X -> Z = sx_arg1 (sx_arg6 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain62 (X Z: class): $ sx_sized X -> Z = sx_arg2 (sx_arg6 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain63 (X Z: class): $ sx_sized X -> Z = sx_arg3 (sx_arg6 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain64 (X Z: class): $ sx_sized X -> Z = sx_arg4 (sx_arg6 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain65 (X Z: class): $ sx_sized X -> Z = sx_arg5 (sx_arg6 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain66 (X Z: class): $ sx_sized X -> Z = sx_arg6 (sx_arg6 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain67 (X Z: class): $ sx_sized X -> Z = sx_arg7 (sx_arg6 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain68 (X Z: class): $ sx_sized X -> Z = sx_arg8 (sx_arg6 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain71 (X Z: class): $ sx_sized X -> Z = sx_arg1 (sx_arg7 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain72 (X Z: class): $ sx_sized X -> Z = sx_arg2 (sx_arg7 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain73 (X Z: class): $ sx_sized X -> Z = sx_arg3 (sx_arg7 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain74 (X Z: class): $ sx_sized X -> Z = sx_arg4 (sx_arg7 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain75 (X Z: class): $ sx_sized X -> Z = sx_arg5 (sx_arg7 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain76 (X Z: class): $ sx_sized X -> Z = sx_arg6 (sx_arg7 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain77 (X Z: class): $ sx_sized X -> Z = sx_arg7 (sx_arg7 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain78 (X Z: class): $ sx_sized X -> Z = sx_arg8 (sx_arg7 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain81 (X Z: class): $ sx_sized X -> Z = sx_arg1 (sx_arg8 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain82 (X Z: class): $ sx_sized X -> Z = sx_arg2 (sx_arg8 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain83 (X Z: class): $ sx_sized X -> Z = sx_arg3 (sx_arg8 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain84 (X Z: class): $ sx_sized X -> Z = sx_arg4 (sx_arg8 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain85 (X Z: class): $ sx_sized X -> Z = sx_arg5 (sx_arg8 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain86 (X Z: class): $ sx_sized X -> Z = sx_arg6 (sx_arg8 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain87 (X Z: class): $ sx_sized X -> Z = sx_arg7 (sx_arg8 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
-theorem sx_sizeChain88 (X Z: class): $ sx_sized X -> Z = sx_arg8 (sx_arg8 X) -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+--| Argument K of a sized value X, and argument K of a value Y on a chain from X: sized or mz, smaller than X
+theorem sx_sizeBase1 (X Z: class): $ sx_sized X -> Z = sx_arg1 X -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeBase2 (X Z: class): $ sx_sized X -> Z = sx_arg2 X -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeBase3 (X Z: class): $ sx_sized X -> Z = sx_arg3 X -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeBase4 (X Z: class): $ sx_sized X -> Z = sx_arg4 X -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeBase5 (X Z: class): $ sx_sized X -> Z = sx_arg5 X -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeBase6 (X Z: class): $ sx_sized X -> Z = sx_arg6 X -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeBase7 (X Z: class): $ sx_sized X -> Z = sx_arg7 X -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeBase8 (X Z: class): $ sx_sized X -> Z = sx_arg8 X -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeStep1 (X Y Z: class): $ sx_sized X -> (sx_sized Y \/ Y = mz) /\ (pNat (sx_size Y) /\ paLT (sx_size Y) (sx_size X)) -> Z = sx_arg1 Y -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeStep2 (X Y Z: class): $ sx_sized X -> (sx_sized Y \/ Y = mz) /\ (pNat (sx_size Y) /\ paLT (sx_size Y) (sx_size X)) -> Z = sx_arg2 Y -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeStep3 (X Y Z: class): $ sx_sized X -> (sx_sized Y \/ Y = mz) /\ (pNat (sx_size Y) /\ paLT (sx_size Y) (sx_size X)) -> Z = sx_arg3 Y -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeStep4 (X Y Z: class): $ sx_sized X -> (sx_sized Y \/ Y = mz) /\ (pNat (sx_size Y) /\ paLT (sx_size Y) (sx_size X)) -> Z = sx_arg4 Y -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeStep5 (X Y Z: class): $ sx_sized X -> (sx_sized Y \/ Y = mz) /\ (pNat (sx_size Y) /\ paLT (sx_size Y) (sx_size X)) -> Z = sx_arg5 Y -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeStep6 (X Y Z: class): $ sx_sized X -> (sx_sized Y \/ Y = mz) /\ (pNat (sx_size Y) /\ paLT (sx_size Y) (sx_size X)) -> Z = sx_arg6 Y -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeStep7 (X Y Z: class): $ sx_sized X -> (sx_sized Y \/ Y = mz) /\ (pNat (sx_size Y) /\ paLT (sx_size Y) (sx_size X)) -> Z = sx_arg7 Y -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
+theorem sx_sizeStep8 (X Y Z: class): $ sx_sized X -> (sx_sized Y \/ Y = mz) /\ (pNat (sx_size Y) /\ paLT (sx_size Y) (sx_size X)) -> Z = sx_arg8 Y -> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)) $;
 --| A node and a cons of sized sets are sized
 theorem sx_sizedNode (S L: class): $ ws_isSet S -> ws_isSet L -> sx_lsized L -> sx_sized (sx_node S L) /\ sx_size (sx_node S L) = ms (sx_lsize L) $;
 theorem sx_lsizedCons (A T: class): $ ws_isSet A -> ws_isSet T -> sx_sized A -> sx_lsized T ->
@@ -163,6 +115,20 @@ theorem cdep_eq (X: class): $ ws_isSet X -> ws_isSet (cdep_step cdep_G X) -> cde
 theorem cdep_set (X: class): $ ws_isSet (cdep X) $;
 theorem cdepEq (X Y: class): $ X = Y -> cdep X = cdep Y $;
 theorem cdep_stepSet (X: class): $ ws_isSet X -> ws_isSet (cdep_step cdep_G X) $;
+--| A call 3 arguments deep, packed
+def c3dep_step (R X: class): class = $ ws_if (sx_sized (ws_snd X)) (ws_if (sx_head (ws_snd X) = sym_Z) (ws_fst X)
+  (rec_app R (ws_pr (ws_fst X) (sx_arg8 (sx_arg1 (sx_arg3 (ws_snd X))))))) mz $;
+def c3dep_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs ((T. /\ sx_sized (ws_snd x1)) /\
+  ~ sx_head (ws_snd x1) = sym_Z) (ws_pr (ws_fst x1) (sx_arg8 (sx_arg1 (sx_arg3 (ws_snd x1))))) mz) $;
+def c3dep_T (.r .x: set): class = $ rec_T r x (c3dep_step r x) $;
+def c3dep_G: class = $ rec_G c3dep_T c3dep_L $;
+def c3dep (X: class): class = $ rec_app c3dep_G X $;
+theorem c3dep_cong (R S X: class) (x: set) {z: set}:
+  $ X = x -> A. z (iterEdge z x c3dep_L -> rec_app R z = rec_app S z) -> c3dep_step R X = c3dep_step S x $;
+theorem c3dep_eqst (X: class): $ ws_isSet X -> c3dep X = rec_st (c3dep_step c3dep_G X) $;
+theorem c3dep_eq (X: class): $ ws_isSet X -> ws_isSet (c3dep_step c3dep_G X) -> c3dep X = c3dep_step c3dep_G X $;
+theorem c3dep_set (X: class): $ ws_isSet (c3dep X) $;
+theorem c3depEq (X Y: class): $ X = Y -> c3dep X = c3dep Y $;
 --| Every value of a type rule is sized, from its parameters' values
 theorem rec_sizedNat (X: class) {i y z w v x a: set}: $ sx_ind sxr_Nat X -> sx_sized X $;
 theorem rec_sizedBool (X: class) {i y z w v x: set}: $ sx_ind sxr_Bool X -> sx_sized X $;

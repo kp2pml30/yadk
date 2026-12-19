@@ -220,12 +220,50 @@
 			[
 				[
 					"SX/rec/size.scm",
-					"(exp @ mpbird (aneqd (Lsyl bNatCong ,e) (sylc sxz_ltEq ,e (La1i mEqId))) (Lsyl ,lt1 anl))",
-					"(exp @ iand (Lsyl anl ,lt2) ,(mp* 'ordTrans (list `(Lsyl anl ,lt2) `(Lsyl anr ,lt2) `(Lsyl anr (Lsyl ,lt1 anl)))))"
+					"(exp @ mpbird (Lsyl sxz_SEq ,(tr (arg-cong k 'anr) `(La1i ,(arg-z k)) (sym 'anr))) ,s1)",
+					"(exp @ mpbird (Lsyl sxz_SEq ,(tr (arg-cong k 'anr) (sym 'anr))) ,s1)"
 				]
 			],
 			"SX/rec/check",
-			"sx_sizeChain11"
+			"sx_sizeStep1"
+		],
+		[
+			"gen-chain-no-base",
+			[
+				[
+					"SX/rec/gen.scm",
+					"(list '! (k- \"sx_sizeBase\" (caar ks)) P (cdar ks))",
+					"(list '! (k- \"sx_sizeStep\" (caar ks)) P P (cdar ks))"
+				]
+			],
+			"SX/rec/check",
+			"cdep_dec1",
+			"paLT (sx_size x) (sx_size x)"
+		],
+		[
+			"group-calls-fold-to-self",
+			[
+				["SX/rec/gen.scm", "(rhs (tr (cadr m) 'X (λ (h t) (list h t))))", "(rhs (tr (cadr m) 'X (λ (h t) (list g t))))"],
+				["SX/rec/group.mm0", "(ws_if (X = mz) (ms mz) (od (rec_pd X))) mz $;", "(ws_if (X = mz) (ms mz) (ev (rec_pd X))) mz $;"],
+				["SX/rec/group.mm0", "(ws_if (X = mz) mz (ev (rec_pd X))) mz $;", "(ws_if (X = mz) mz (od (rec_pd X))) mz $;"],
+				["SX/rec/group.mm0", "$ ws_isSet X -> top X = cnt X $;", "$ ws_isSet X -> top X = top X $;"]
+			],
+			"SX/rec/check",
+			"ev_eq",
+			"expected ms mz = mz"
+		],
+		[
+			"tag-worker-after-wrapper",
+			[
+				[
+					"SX/rec/group.scm",
+					"'((cnt (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (ms (rec_app (R cnt) (rec_pd X)))) (mz)))\n\t\t\t\t\t\t(top (rec_app (R cnt) X)))",
+					"'((top (rec_app (R cnt) X))\n\t\t\t\t\t\t(cnt (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (ms (rec_app (R cnt) (rec_pd X)))) (mz))))"
+				]
+			],
+			"SX/rec/check",
+			"-",
+			"rec-group wk: a call raises the tag"
 		]
 	]
 }

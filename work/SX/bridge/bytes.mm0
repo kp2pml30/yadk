@@ -1,0 +1,78 @@
+import "bridge.mm0";
+theorem sxb_seqN (S N M V: class): $ N = M -> (seq_of S N V <-> seq_of S M V) $;
+--| The decoder: a cons is `seq_cons` where that is a set, else `mz` (never on typed values)
+def sxb_scG (A D: class): class = $ ws_if (ws_isSet (seq_cons A D)) (seq_cons A D) mz $;
+def sxb_byK {.a .d: set}: class = $ sxb_fn2 a d (sxb_scG a d) $;
+def sxb_bytes (X: class): class = $ sxb_lst sym_Nil sxb_natE sxb_byK bytes_empty X $;
+theorem sxb_bytesEq (X Y: class): $ X = Y -> sxb_bytes X = sxb_bytes Y $;
+theorem sxb_bytesNil: $ sxb_bytes sx_Nil = bytes_empty $;
+theorem sxb_elT (T H: class) {a: set} (hT: $ a ec. T -> sx_isNat a $): $ H e. T -> sx_isNat H $;
+theorem sxb_elV (T V H: class) {a: set} (hV: $ a ec. T -> natv a e. V $): $ H e. T -> natv H e. V $;
+--| A typed list decodes to a sequence of its length, the elements in `V`
+def sxbr_ok (V X: class): wff = $ seq_of (sxb_bytes X) (ws_len (sxb_bytes X)) V $;
+theorem sxb_bytesSeq (T V X: class) {i y z b a c d x l w v: set} (hT: $ a ec. T -> sx_isNat a $) (hV: $ a ec. T -> natv a e. V $):
+  $ sx_isList T X -> seq_of (sxb_bytes X) (ws_len (sxb_bytes X)) V $;
+theorem sxb_bytesCons (T H L: class) {i y z b a c d x l w v: set} (hT: $ a ec. T -> sx_isNat a $):
+  $ H e. T -> sx_isList T L -> sxb_bytes (sx_Cons H L) = seq_cons (natv H) (sxb_bytes L) $;
+theorem sxb_bytesSet (T X: class) {i y z b a c d x l w v: set} (hT: $ a ec. T -> sx_isNat a $): $ sx_isList T X -> ws_isSet (sxb_bytes X) $;
+theorem sxb_bytesLenNil: $ ws_len (sxb_bytes sx_Nil) = mz $;
+theorem sxb_bytesLen (T H L: class) {i y z b a c d x l w v: set} (hT: $ a ec. T -> sx_isNat a $):
+  $ H e. T -> sx_isList T L -> ws_len (sxb_bytes (sx_Cons H L)) = ms (ws_len (sxb_bytes L)) $;
+--| The SX type `(List Nat)`
+theorem sxb_natTE {a: set}: $ a ec. sxt_Nat -> sx_isNat a $;
+theorem sxb_bytesNCons (H L: class) {i y z b a c d x l w v: set}:
+  $ sx_isNat H -> sx_isList sxt_Nat L -> sxb_bytes (sx_Cons H L) = seq_cons (natv H) (sxb_bytes L) $;
+--| `bytes_cat`: units and associativity (the right part's indices natural)
+theorem sxb_catNil (B M V: class): $ seq_of B M V -> bytes_cat bytes_empty mz B = B $;
+theorem sxb_catNilR (A N V: class): $ seq_of A N V -> bytes_cat A N bytes_empty = A $;
+theorem sxb_catAss (A N B M C K V: class) {i b j k m w: set}:
+  $ pNat N -> pNat M -> seq_of C K V -> bytes_cat (bytes_cat A N B) (pAdd N M) C = bytes_cat A N (bytes_cat B M C) $;
+theorem sxb_catCons (X S N T M V: class) {i b j k m w: set}:
+  $ pNat N -> seq_of T M V -> bytes_cat (seq_cons X S) (ms N) T = seq_cons X (bytes_cat S N T) $;
+theorem sxb_oneCons (X: class) {i b j: set}: $ bytes_one X = seq_cons X bytes_empty $;
+--| `seq_rep`: a sequence of one value, additive in its length
+theorem sxb_repX (X Y N: class): $ X = Y -> seq_rep X N = seq_rep Y N $;
+theorem sxb_repSeq (X N: class): $ pNat N -> ws_isSet X -> seq_of (seq_rep X N) N seq_univ $;
+theorem sxb_repOne (X: class): $ seq_rep X (ms mz) = bytes_one X $;
+theorem sxb_repAdd (X N M: class): $ pNat N -> pNat M -> ws_isSet X -> bytes_cat (seq_rep X N) N (seq_rep X M) = seq_rep X (pAdd N M) $;
+--| Extensionality of byte graphs: classes of pairs with the same `bytes_at` are equal
+def sxb_rel (A: class) (.t .i .b: set): wff = $ A. t (t ec. A -> E. i E. b zOp i b t) $;
+theorem sxb_relExt (A B: class) {i b: set}: $ sxb_rel A -> sxb_rel B -> A. i A. b (bytes_at A i b <-> bytes_at B i b) -> A = B $;
+theorem sxb_graphRel {x y: set} (P: wff x y): $ sxb_rel (relationClass x y P) $;
+theorem sxb_seqRel (S N V: class): $ seq_of S N V -> sxb_rel S $;
+theorem sxb_graphExt {x y i b: set} (P Q: wff x y):
+  $ A. i A. b (bytes_at (relationClass x y P) i b <-> bytes_at (relationClass x y Q) i b) -> relationClass x y P = relationClass x y Q $;
+--| Lookup: a typed list decodes to the index graph `sxb_ix` of its `ir_pair` chain
+theorem sxb_nthEqY (L J Y Z: class): $ Y = Z -> (bk_nth L J Y <-> bk_nth L J Z) $;
+theorem sxb_ixEq (L M: class): $ L = M -> sxb_ix L = sxb_ix M $;
+theorem sxb_atIx (R: class) (i b: set): $ bytes_at (sxb_ix R) i b <-> bk_nth R i b $;
+theorem sxb_ixNil: $ sxb_ix cz = mz $;
+theorem sxb_consAt (X S N V: class) (i b: set) {k: set}:
+  $ seq_of S N V -> (bytes_at (seq_cons X S) i b <-> (i = mz /\ b = X) \/ E. k (finiteNat k /\ (i = ms k /\ bytes_at S k b))) $;
+def sxbr_ix (X: class): wff = $ sxb_bytes X = sxb_ix (sxb_natl X) /\ ir_isSet (sxb_natl X) $;
+theorem sxb_bytesIx (X: class) {i y z b a c d x l w v k: set}: $ sx_isList sxt_Nat X -> sxb_bytes X = sxb_ix (sxb_natl X) $;
+theorem sxb_bytesAt (X: class) (i b: set): $ sx_isList sxt_Nat X -> (bytes_at (sxb_bytes X) i b <-> bk_nth (sxb_natl X) i b) $;
+--| Injectivity on `(List Nat)`, by induction on the left list and, inside, on the right one
+theorem sxb_consInj (X S N V Y T M W: class) {x y: set}:
+  $ ws_isSet X -> ws_isSet Y -> seq_of S N V -> seq_of T M W -> seq_cons X S = seq_cons Y T -> X = Y /\ S = T $;
+theorem sxb_bytesNe (H L: class): $ sx_isNat H -> sx_isList sxt_Nat L -> ~ sxb_bytes (sx_Cons H L) = bytes_empty $;
+def sxbr_inj (X: class) {.y: set}: wff = $ A. y (sx_isList sxt_Nat y -> sxb_bytes X = sxb_bytes y -> X = y) $;
+def sxbr_inj1 (X Y: class): wff = $ sxb_bytes X = sxb_bytes Y -> X = Y $;
+def sxbr_inj2 (H L Y: class): wff = $ (sx_isNat H /\ sx_isList sxt_Nat L) /\ sxbr_inj L -> sxbr_inj1 (sx_Cons H L) Y $;
+theorem sxb_bytesInj (X Y: class): $ sx_isList sxt_Nat X -> sx_isList sxt_Nat Y -> sxb_bytes X = sxb_bytes Y -> X = Y $;
+--| Append: the list fold with `Cons`, ending in the right list (`mz` where that is no set), decodes to `ws_app`
+def sxb_idE {.x: set}: class = $ sxb_fn x x $;
+def sxb_consK {.a .d: set}: class = $ sxb_fn2 a d (sx_Cons a d) $;
+def sxb_app (A B: class): class = $ sxb_lst sym_Nil sxb_idE sxb_consK (sxb_sg B) A $;
+theorem sxb_appEq (X Y B: class): $ X = Y -> sxb_app X B = sxb_app Y B $;
+theorem sxb_appNil (B: class): $ ws_isSet B -> sxb_app sx_Nil B = B $;
+theorem sxb_appCons (T H L B: class) {i y z b a c d: set}:
+  $ H e. T -> sx_isList T L -> sxb_app (sx_Cons H L) B = sx_Cons H (sxb_app L B) $;
+theorem sxb_wsAppEq1 (X Y B: class): $ X = Y -> ws_app X B = ws_app Y B $;
+theorem sxb_appConsS (X S N V T M W: class) {i b j k m w: set}:
+  $ X e. V -> seq_of S N V -> seq_of T M W -> ws_app (seq_cons X S) T = seq_cons X (ws_app S T) $;
+def sxbr_ap (A B: class): wff =
+  $ sx_isList sxt_Nat B -> sx_isList sxt_Nat (sxb_app A B) /\ sxb_bytes (sxb_app A B) = ws_app (sxb_bytes A) (sxb_bytes B) $;
+theorem sxb_appT (A B: class): $ sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sx_isList sxt_Nat (sxb_app A B) $;
+theorem sxb_bytesApp (A B: class):
+  $ sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sxb_bytes (sxb_app A B) = ws_app (sxb_bytes A) (sxb_bytes B) $;

@@ -1,0 +1,67 @@
+{
+	"spec": [
+		[
+			"iterD-not-stopped",
+			"  c_r34_done M (c_r34_iter M F U) = sx_True -> sxb_st sxb_codeG (c_r34_iter M F U) = r34_fin (sxb_mod M) $;",
+			"  sxb_st sxb_codeG (c_r34_iter M F U) = r34_fin (sxb_mod M) $;"
+		],
+		[
+			"iterD-any-start",
+			"theorem sxc_r34_iterD (M F U: class): $ sx_isc_Module M -> sx_isNat F -> sx_isc_State U -> sxb_st sxb_codeG U = r34_z0 ->",
+			"theorem sxc_r34_iterD (M F U: class): $ sx_isc_Module M -> sx_isNat F -> sx_isc_State U ->"
+		],
+		[
+			"iter-out-of-fuel-steps",
+			"~c_r34_done M U = sx_True -> c_r34_iter M sx_Z U = U $;",
+			"~c_r34_done M U = sx_True -> c_r34_iter M sx_Z U = c_r34_next M U $;"
+		],
+		[
+			"blocks-of-the-start",
+			"  c_r34_blocks M = sx_Some (sx_pair (c_r34_entry M) (sxb_ap sxc_bfG V)) $;",
+			"  c_r34_blocks M = sx_Some (sx_pair (c_r34_entry M) (sxb_ap sxc_bfG c_r34_z0)) $;"
+		]
+	],
+	"source": [
+		[
+			"step-case-without-fuel-test",
+			[
+				[
+					"SX/bridge/cc/fin.scm",
+					"(wn (wceq (c_r34_done M U) (sx_True))) (wn (wceq (sx_head F) (sym_Z))))))",
+					"(wn (wceq (c_r34_done M U) (sx_True))))))"
+				],
+				[
+					"SX/bridge/cc/fin.mm0",
+					"~c_r34_done M U = sx_True -> ~sx_head F = sym_Z -> c_r34_iter M F U",
+					"~c_r34_done M U = sx_True -> c_r34_iter M F U"
+				]
+			],
+			"SX/bridge/cc/fin",
+			"-",
+			"rec-case sxc_r34_iterStep: undecided"
+		],
+		[
+			"stop-test-inverted",
+			[
+				[
+					"SX/bridge/cc/fin.scm",
+					"#\"{v | c_r34_done M v = sx_True}\")",
+					"#\"{v | c_r34_done M v = sx_False}\")"
+				],
+				[
+					"SX/bridge/cc/fin.scm",
+					"#\"u ec. sxf_D M <-> c_r34_done M u = sx_True\"",
+					"#\"u ec. sxf_D M <-> c_r34_done M u = sx_False\""
+				],
+				[
+					"SX/bridge/cc/fin.scm",
+					"#\"ws_isSet X -> c_r34_done M X = sx_True -> X e. sxf_D M\"",
+					"#\"ws_isSet X -> c_r34_done M X = sx_False -> X e. sxf_D M\""
+				]
+			],
+			"SX/bridge/cc/fin",
+			"sxf_hd",
+			"sx_False"
+		]
+	]
+}

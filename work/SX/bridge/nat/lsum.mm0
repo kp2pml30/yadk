@@ -1,0 +1,28 @@
+import "lcase.mm0";
+--| Induction on a list for every Nat
+theorem sxa_listAll (T P L Y: class) {x l y u: set} (hN: $ sx_isNat y -> ws_pr sx_Nil y e. P $)
+  (hC: $ x ec. T -> sx_isList T l -> A. u (sx_isNat u -> ws_pr l u e. P) -> sx_isNat y -> ws_pr (sx_Cons x l) y e. P $):
+  $ sx_isList T L -> sx_isNat Y -> ws_pr L Y e. P $;
+theorem sxa_headZ (B: class): $ sx_isNat B -> sx_head B = sym_Z -> B = sx_Z $;
+theorem sxa_nzHead (B: class): $ sx_isNat B -> ~ B = sx_Z -> ~ sx_head B = sym_Z $;
+theorem sxa_incPred (K: class): $ sx_isNat K -> ~ K = sx_Z -> nat_inc (nat_pred K) = K $;
+theorem sxa_predInc (K: class): $ sx_isNat K -> nat_pred (nat_inc K) = K $;
+theorem sxa_lsized (T L: class) {x: set} (hT: $ x ec. T -> sx_sized x $): $ sx_isList T L -> sx_sized L $;
+theorem sxa_consSized (H L: class): $ ws_isSet H -> ws_isSet L -> sx_sized H -> sx_sized L -> sx_sized (sx_Cons H L) $;
+theorem sxa_takeZL (T L: class) {x: set} (hT: $ x ec. T -> sx_sized x $):
+  $ sx_isList T L -> list_take L sx_Z = sx_Nil $;
+theorem sxa_takeTy (T L K: class) {x: set} (hT: $ x ec. T -> sx_sized x $):
+  $ sx_isList T L -> sx_isNat K -> sx_isList T (list_take L K) $;
+theorem sxa_incInd (P Y: class) {k: set} (hZ: $ sx_Z e. P $) (hS: $ sx_isNat k -> ~ k = sx_Z -> nat_pred k e. P -> k ec. P $):
+  $ sx_isNat Y -> Y e. P $;
+theorem sxa_allNat (K: class) {k a: set} (ph: wff k) (ps: wff) (h: $ k = K -> (ph <-> ps) $):
+  $ A. k (sx_isNat k -> ph) -> sx_isNat K -> ps $;
+theorem sxa_bkSumEq (F G A B: class): $ F = G -> A = B -> bk_sum F A = bk_sum G B $;
+theorem sxa_nilLt (K: class): $ sx_isNat K -> ~ paLT (natv K) (natv (list_len sx_Nil)) $;
+theorem sxa_ltCons (A B: class):
+  $ sx_isNat A -> ~ A = sx_Z -> sx_isNat B -> paLT (natv A) (natv (nat_inc B)) -> paLT (natv (nat_pred A)) (natv B) $;
+theorem sxa_lenTy (T L: class) {x: set} (hT: $ x ec. T -> sx_sized x $): $ sx_isList T L -> sx_isNat (list_len L) $;
+theorem sxa_nthTy (T L K: class) {x: set} (hT: $ x ec. T -> sx_sized x $):
+  $ sx_isList T L -> sx_isNat K -> paLT (natv K) (natv (list_len L)) -> list_nth_or L K sx_Z e. T $;
+theorem sxa_xatG (N EN: class) {t s m c: set} (E: class t) (Em: class m) (hEm: $ t = m -> E = Em $) (hmN: $ m = N -> Em = EN $):
+  $ pNat N -> pNat EN -> x_at (relationClass t s (s = E)) N = EN $;

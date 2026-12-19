@@ -1,0 +1,9 @@
+import "seen.mm0";
+--| The Idx, Ty and CodeVal decoders are injective on typed values
+theorem sxc_idxInj (X Y: class): $ sx_isc_Idx X -> sx_isc_Idx Y -> sxb_idx X = sxb_idx Y -> X = Y $;
+theorem sxc_tyInj (X Y: class): $ sx_isc_Ty X -> sx_isc_Ty Y -> sxb_ty X = sxb_ty Y -> X = Y $;
+theorem sxc_cvInj (X Y: class): $ sx_isc_CodeVal X -> sx_isc_CodeVal Y ->
+  sxb_ap (sxb_cvG sxb_codeG) X = sxb_ap (sxb_cvG sxb_codeG) Y -> X = Y $;
+--| The key of `c-bk-blk`: the old block's value is V exactly when the SX block's is
+theorem sxc_bk_bvIff (B L J V: class): $ bk_at L J = sxb_blk sxb_codeG B -> sx_isc_Block sxt_c_CodeVal B -> sx_isc_CodeVal V ->
+  (bk_bv L J = sxb_ap (sxb_cvG sxb_codeG) V <-> c_bk_bv B = V) $;

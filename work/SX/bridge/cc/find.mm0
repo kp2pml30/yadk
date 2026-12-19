@@ -1,0 +1,16 @@
+import "gl.mm0";
+import "range.mm0";
+import "../../cc/full/bk/cv.mm0";
+import "../../../R3.1.3/stagebe/R3.2.3/bk/table.mm0";
+--| The block whose value SX finds, given distinct old block values
+theorem sxbn_blk (K L V: class) {i j: set}:
+  $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> ws_isSet V -> sx_head (c_bk_blk__1__at_cv_eq L V) = sym_Some ->
+    A. i A. j (word_below (bk_nb (sxb_gl (sxb_blkG K) L)) i -> word_below (bk_nb (sxb_gl (sxb_blkG K) L)) j ->
+      bk_bv (sxb_gl (sxb_blkG K) L) i = bk_bv (sxb_gl (sxb_blkG K) L) j -> i = j) ->
+    bk_blk (sxb_gl (sxb_blkG K) L) (sxb_ap (sxb_cvG K) V) = natv (c_bk_blk__at_cv_eq L V) $;
+--| The table whose handle SX finds, given distinct old table handles
+theorem sxbn_tix (T G D V: class) {i j: set} (hS: $ sxx_allSized T $):
+  $ sx_isc_Old T D -> ws_isSet V -> sx_head (c_bk_tix__1 D V) = sym_Some ->
+    A. i A. j (word_below (bk_nt (sxb_old G D)) i -> word_below (bk_nt (sxb_old G D)) j ->
+      bk_th (sxb_old G D) i = bk_th (sxb_old G D) j -> i = j) ->
+    bk_tix (sxb_old G D) (sxb_idx V) = natv (c_bk_tix D V) $;

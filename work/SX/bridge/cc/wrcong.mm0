@@ -1,0 +1,11 @@
+import "wrw.mm0";
+--| `wr_image`'s congruences, argument by argument
+theorem sxc_wrImgT (B C N X Xc Yc: class): $ Xc = Yc -> wr_image Xc B C N X = wr_image Yc B C N X $;
+theorem sxc_wrImgV (A C N X Xc Yc: class): $ Xc = Yc -> wr_image A Xc C N X = wr_image A Yc C N X $;
+theorem sxc_wrImgF (A B N X Xc Yc: class): $ Xc = Yc -> wr_image A B Xc N X = wr_image A B Yc N X $;
+theorem sxc_wrImgN (A B C X Xc Yc: class): $ Xc = Yc -> wr_image A B C Xc X = wr_image A B C Yc X $;
+theorem sxc_wrImgD (A B C N Xc Yc: class): $ Xc = Yc -> wr_image A B C N Xc = wr_image A B C N Yc $;
+theorem sxc_patchEq (A B: class): $ A = B -> bk_patch A = bk_patch B $;
+--| The writer call of `c_p4_image` and `bk_image` with the SX constants decoded
+theorem sxc_wrImgBk (X Y: class): $ X = Y ->
+  wr_image (sxb_bytes c_bk_T0) (sxb_bytes c_bk_Z0) (sxb_bytes c_bk_Z0) (natv (sx_B1 sx_Z)) X = wr_image bk_T0 bk_Z0 bk_Z0 u1 Y $;

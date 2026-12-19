@@ -115,14 +115,6 @@
 				(ibid (eord (exp anr) (Lcom12 @ !! eex k @ Lcom12 @ exp @ sylc absurd (La1i sxb_nthNil) (Lsyl anr anrr))) (La1i orl))))
 		# (a) index graph of a decoded list
 		(def F sxb_ix ((L class) (dummy i b set)) class #"relationClass i b (bk_nth L i b)")
-		(def F sxb_cMovRax () class (sxb-lit 184))
-		(def F sxb_cT0 () class #"sx_Cons sxb_cMovRax sx_Nil")
-		(theorem F pub sxb_bkT0 () #"sxb_ix (sxb_natl sxb_cT0) = bk_T0"
-			(lets ((nv (sxb-natv 184))
-					(d (tr `(La1i (ax_mp sx_isList_Nil (ax_mp ,(sxb-isnat 184) sxb_natlCons)))
-						`(sylc ir_pairEq ,nv (La1i sxb_natlNil))))
-					(sa `(sylc sxb_setEq ,nv (La1i (ax_mp (ax_mp ,(sxb-isnat 184) natvNat) ws_natSet)))))
-				`(ax_mp sx_isNat_Z @ !! wrCode_relCong i t @ bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa))))
 		# the slots of `p4c_ucode` as a lookup in a 3-element chain; `s k b`: set `k` of the context at path `b`
 		(define (s k b)
 			(case k
@@ -200,4 +192,11 @@
 		(def F sxb_opt ((E N X class)) class #"sxb_case sym_Some (sxb_ap E (sx_arg1 X)) N X")
 		(theorem F pub sxb_optSome ((E N Y class)) #"sxb_opt E N (sx_Some Y) = sxb_ap E Y"
 			`(ax_mp sx_Z_set ,(tr '(La1i sxb_caseT) `(sylc sxb_apEq ,refl (La1i sx_arg1Node)))))
-		(theorem F pub sxb_optNone ((E N class)) #"sxb_opt E N sx_None = N" '(ax_mp (sxn_necom sym_Some_ne_None) sxb_caseF))))
+		(theorem F pub sxb_optNone ((E N class)) #"sxb_opt E N sx_None = N" '(ax_mp (sxn_necom sym_Some_ne_None) sxb_caseF))
+		# `A` where it is a set, else `mz`: a decoder's value with its sethood for free
+		(def F sxb_sg ((A class)) class #"ws_if (ws_isSet A) A mz")
+		(theorem F pub sxb_sgSet ((A class)) #"ws_isSet (sxb_sg A)"
+			'(cases (sylc sxb_setEq (Lsyl Teqcom ws_ifT) Lid) (sylc sxb_setEq (Lsyl Teqcom ws_ifF) (La1i sx_nilSet))))
+		(theorem F pub sxb_sgT ((A class)) #"ws_isSet A -> sxb_sg A = A" 'ws_ifT)
+		(theorem F pub sxb_sgEq ((A B class)) #"A = B -> sxb_sg A = sxb_sg B"
+			'(sxn_syl3 ws_ifEq (ibid sxb_setEq (Lsyl sxb_setEq Teqcom)) Lid (La1i mEqId)))))

@@ -1,0 +1,5 @@
+import "bk.mm0";
+import "../../cc/full/bk/layout.mm0";
+--| The SX list `c_bk_T0` of one octet decodes to R3.1.3's index graph `bk_T0`
+theorem sxc_bk_T0: $ sxb_ix (sxb_natl c_bk_T0) = bk_T0 $;
+theorem sxc_bk_Z0: $ sxb_ix (sxb_natl c_bk_Z0) = bk_Z0 $;

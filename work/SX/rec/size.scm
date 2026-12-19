@@ -317,7 +317,7 @@
 		(theorem F pub sx_sizeArg7 ((X Z class)) (dec-stmt 7) (dec-proof 7))
 		(theorem F pub sx_sizeArg8 ((X Z class)) (dec-stmt 8) (dec-proof 8))
 
-		# --Chains: argument K of a sized value is sized or mz, so argument J of argument I is smaller too
+		# --Chains: argument K of a sized value is sized or mz
 		(theorem F sxz_lfst ((L class)) #"sx_lsized L -> sx_sized (ws_fst L) \/ ws_fst L = mz"
 			'(Lmpd sxz_lcase (eord (exp (Lsyl orr (mEqTrd (Lsyl ws_fstEq anr) (La1i sxz_fstZ))))
 				(exp (Lsyl orl (Lsyl anl (Lsyl sxz_consInv (mpbid (Lsyl sx_lsizedEq anr) anl))))))))
@@ -338,25 +338,38 @@
 		(define (arg-cong j h) (let loop ((i 0) (p h)) (if (= i j) `(Lsyl ws_fstEq ,p) (loop (+ i 1) `(Lsyl ws_sndEq ,p)))))
 		(define (arg-z j)
 			(let loop ((i 1) (e 'sxz_sndZ)) (if (= i j) `(Teqtr (ax_mp ,e ws_fstEq) sxz_fstZ) (loop (+ i 1) `(Teqtr (ax_mp ,e ws_sndEq) sxz_sndZ)))))
-		(define (chain-proof i j)
-			(lets ((lem (λ (s k) (string->symbol (string-append s (num k)))))
-					(lt1 `(sylc ,(lem "sx_sizeArg" i) anl (La1i mEqId)))
-					(lt2 `(sylc ,(lem "sx_sizeArg" j) anr (Lsyl anr anl)))
-					(e `(Lsyl sx_sizeEq ,(tr '(Lsyl anr anl) (arg-cong j 'anr) `(La1i ,(arg-z j)) (sym 'anr)))))
-				`(exp @ Lmpd (Lsyl ,(lem "sx_sizedArg" i) anl) @ eord
-					(exp @ iand (Lsyl anl ,lt2) ,(mp* 'ordTrans (list `(Lsyl anl ,lt2) `(Lsyl anr ,lt2) `(Lsyl anr (Lsyl ,lt1 anl)))))
-					(exp @ mpbird (aneqd (Lsyl bNatCong ,e) (sylc sxz_ltEq ,e (La1i mEqId))) (Lsyl ,lt1 anl)))))
-		(define (arg k) (string->symbol (string-append "sx_arg" (num k))))
-		(generate F
-			(λ (env m)
-				(apply append (map
-					(λ (i) (map (λ (j)
-							(list 'pub
-								(list 'theorem (string->symbol (string-append "sx_sizeChain" (num i) (num j))) '((reg X class ()) (reg Z class ())) '()
-									`(wi (sx_sized X) (wi (wceq Z (,(arg j) (,(arg i) X))) (wa (pNat (sx_size Z)) (paLT (sx_size Z) (sx_size X))))))
-								(chain-proof i j)))
-						'(1 2 3 4 5 6 7 8)))
-					'(1 2 3 4 5 6 7 8)))))
+		(define (lem s k) (string->symbol (string-append s (num k))))
+		# S(X, Y): Y sized or mz and smaller than X; it holds at argument K of X and stays along any chain of arguments
+		(theorem F sxz_SEq ((X Y Z class))
+			#"Y = Z -> ((sx_sized Y \/ Y = mz) /\ (pNat (sx_size Y) /\ paLT (sx_size Y) (sx_size X)) <-> (sx_sized Z \/ Z = mz) /\ (pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X)))"
+			'(aneqd (oreqd (Lsyl sx_sizedEq Lid) (Lsyl Teqeq1 Lid)) (aneqd (Lsyl bNatCong (Lsyl sx_sizeEq Lid)) (sylc sxz_ltEq (Lsyl sx_sizeEq Lid) (La1i mEqId)))))
+		(define (s-of y) (string-append "(sx_sized " y " \\/ " y " = mz) /\\ (pNat (sx_size " y ") /\\ paLT (sx_size " y ") (sx_size X))"))
+		(define (base-proof k)
+			`(exp (mpbird (Lsyl sxz_SEq anr) (iand (Lsyl ,(lem "sx_sizedArg" k) anl) (sylc ,(lem "sx_sizeArg" k) anl (La1i mEqId))))))
+		(define (step-proof k)
+			(lets ((s1 '(Lsyl anr (Lsyl anl anl))) (a `(sylc ,(lem "sx_sizeArg" k) anr (La1i mEqId))))
+				`(exp @ exp @ mpbird (Lsyl sxz_SEq anr) @ Lmpd (Lsyl anl (Lsyl anr anl)) @ eord
+					(exp @ iand (Lsyl ,(lem "sx_sizedArg" k) anr)
+						(iand (Lsyl anl ,a) ,(mp* 'ordTrans (list `(Lsyl anl ,a) `(Lsyl anr ,a) `(Lsyl anr (Lsyl anr ,s1))))))
+					(exp @ mpbird (Lsyl sxz_SEq ,(tr (arg-cong k 'anr) `(La1i ,(arg-z k)) (sym 'anr))) ,s1))))
+		(define (base-stmt k) (string-append "sx_sized X -> Z = sx_arg" (num k) " X -> " (s-of "Z")))
+		(define (step-stmt k) (string-append "sx_sized X -> " (s-of "Y") " -> Z = sx_arg" (num k) " Y -> " (s-of "Z")))
+		(theorem F pub sx_sizeBase1 ((X Z class)) (base-stmt 1) (base-proof 1))
+		(theorem F pub sx_sizeBase2 ((X Z class)) (base-stmt 2) (base-proof 2))
+		(theorem F pub sx_sizeBase3 ((X Z class)) (base-stmt 3) (base-proof 3))
+		(theorem F pub sx_sizeBase4 ((X Z class)) (base-stmt 4) (base-proof 4))
+		(theorem F pub sx_sizeBase5 ((X Z class)) (base-stmt 5) (base-proof 5))
+		(theorem F pub sx_sizeBase6 ((X Z class)) (base-stmt 6) (base-proof 6))
+		(theorem F pub sx_sizeBase7 ((X Z class)) (base-stmt 7) (base-proof 7))
+		(theorem F pub sx_sizeBase8 ((X Z class)) (base-stmt 8) (base-proof 8))
+		(theorem F pub sx_sizeStep1 ((X Y Z class)) (step-stmt 1) (step-proof 1))
+		(theorem F pub sx_sizeStep2 ((X Y Z class)) (step-stmt 2) (step-proof 2))
+		(theorem F pub sx_sizeStep3 ((X Y Z class)) (step-stmt 3) (step-proof 3))
+		(theorem F pub sx_sizeStep4 ((X Y Z class)) (step-stmt 4) (step-proof 4))
+		(theorem F pub sx_sizeStep5 ((X Y Z class)) (step-stmt 5) (step-proof 5))
+		(theorem F pub sx_sizeStep6 ((X Y Z class)) (step-stmt 6) (step-proof 6))
+		(theorem F pub sx_sizeStep7 ((X Y Z class)) (step-stmt 7) (step-proof 7))
+		(theorem F pub sx_sizeStep8 ((X Y Z class)) (step-stmt 8) (step-proof 8))
 
 		# --Intro at classes: a node and a cons of sized parts are sized
 		(theorem F sxz_nodeI0 ((S L class) (bound r y s set))
@@ -448,6 +461,14 @@
 				(rec-fn env rec-cong-table 'cdep
 					'(ws_if (sx_sized X) (ws_if (wceq (sx_head X) (sym_Z)) (mz) (ms (rec_app R (sx_arg2 (sx_arg1 X))))) (mz))
 					'(sx_size X)
+					'auto)))
+		# 3 deep, packed: measured on the second component
+		(generate F
+			(λ (env m)
+				(rec-fn env rec-cong-table 'c3dep
+					'(ws_if (sx_sized (ws_snd X)) (ws_if (wceq (sx_head (ws_snd X)) (sym_Z)) (ws_fst X)
+						(rec_app R (ws_pr (ws_fst X) (sx_arg8 (sx_arg1 (sx_arg3 (ws_snd X))))))) (mz))
+					'(sx_size (ws_snd X))
 					'auto)))
 
 		# --Every value of a type rule is sized, by (SX rec sized)

@@ -1,13 +1,14 @@
 # Case equations of exported SX functions, proved by evaluating their bodies:
-#   (sxn-case ENV NAME F ARGS HYPS RHS [UNFOLD])   the item of `theorem NAME: H1 -> .. -> F ARGS = RHS`
+#   (sxn-case ENV NAME F ARGS HYPS RHS [UNFOLD [VIA-EQ]])   the item of `theorem NAME: H1 -> .. -> F ARGS = RHS`
 # HYPS (at least 1) are wffs over the class variables of ARGS; a hypothesis `E = C` rewrites E. The body (F's, or
-# for a recursive F its step at F's graph) is evaluated: tests by heads, types and the facts, `ws_fst`/`ws_snd`/
-# `sx_arg1`/`sx_head` of a pair or node by their equations, a call of the graph folded back to F's def, the helpers
-# in UNFOLD unfolded. The value reached must be RHS. Types `sx_isNat`, `sx_isBool`, `sx_isOrdering` come from the
-# hypotheses, constructors and the `Ty`/`Nz` theorems
+# for a recursive F its step at F's graph) is evaluated: tests by heads, types, the facts, `/\` and `\/`, `ws_fst`/
+# `ws_snd`/`sx_arg1..3`/`sx_head` of a pair or node by their equations, a call of the graph folded back to F's def,
+# the helpers in UNFOLD unfolded. The value reached must be RHS. Types `sx_isNat`, `sx_isBool`, `sx_isOrdering` come
+# from the hypotheses, constructors and the `Ty`/`Nz` theorems. A recursive F is unfolded by `F__rc_eqst`, which
+# needs RHS a set; with VIA-EQ by E's `F_eq`, which needs only ARGS sets
 (define-library (SX bridge nat eqs)
 	(import (owl toplevel) (mm0 env))
-	(export sxn-case sxn-cases)
+	(export sxn-case sxn-cases sxl-cases)
 	(begin
 		(define (sym . parts)
 			(string->symbol (apply string-append (map (λ (p) (if (symbol? p) (symbol->string p) p)) parts))))
@@ -35,6 +36,7 @@
 
 		(define (sxn-case env name f args hyps rhs . opt)
 			(define unfold-names (if (pair? opt) (car opt) '()))
+			(define via-eq (and (pair? opt) (pair? (cdr opt)) (cadr opt)))
 			(define (fail . xs) (error "sxn-case:" (cons name xs)))
 			(define n (length hyps))
 			(define (hyp k) (let loop ((m n)) (cond ((= m 1) 'Lid) ((= k m) 'anr) (else (list 'Lsyl (loop (- m 1)) 'anl)))))
@@ -91,9 +93,16 @@
 					(cond
 						((and (eq? h 'ws_fst) (pair? a) (eq? (car a) 'ws_pr)) (values (cadr a) (closed 'ws_fstPr)))
 						((and (eq? h 'ws_snd) (pair? a) (eq? (car a) 'ws_pr)) (values (caddr a) (closed 'ws_sndPr)))
-						((and (eq? h 'sx_arg1) (node-of a))
-							=> (λ (b) (if (and (pair? (caddr b)) (eq? (car (caddr b)) 'ws_pr)) (values (cadr (caddr b)) (closed 'sx_arg1Node)) (values e #f))))
+						((and (assq h '((sx_arg1 . 1) (sx_arg2 . 2) (sx_arg3 . 3))) (node-of a))
+							=> (λ (b)
+								(let loop ((l (caddr b)) (k (cdr (assq h '((sx_arg1 . 1) (sx_arg2 . 2) (sx_arg3 . 3))))))
+									(cond
+										((not (and (pair? l) (eq? (car l) 'ws_pr))) (values e #f))
+										((= k 1) (values (cadr l) (closed (sym h "Node"))))
+										(else (loop (caddr l) (- k 1)))))))
 						((and (eq? h 'sx_head) (node-of a)) => (λ (b) (values (cadr b) (closed 'sx_headNode))))
+						((and (eq? h (quote sx_arg2)) (node-of a))
+							=> (λ (b) (let ((r (caddr b))) (if (and (pair? r) (eq? (car r) (quote ws_pr)) (pair? (caddr r)) (eq? (car (caddr r)) (quote ws_pr))) (values (cadr (caddr r)) (closed (quote sxa_arg2Node))) (values e #f)))))
 						((fact e) (values e #f))
 						((memq h unfold-names) (values (body-at (def-of h) (cdr e)) (closed 'mEqId)))
 						(else (values e #f)))))
@@ -116,6 +125,10 @@
 						(if (eq? (car s) 'wi)
 							(loop (caddr s) (cons (prove (subst (cadr s) m)) ps))
 							(app lemma (reverse ps))))))
+			# G -> P E from a hypothesis P E' with E normal at E', or #f
+			(define (rewritten c)
+				(lets ((e p (norm (cadr c))) (h (and p (assoc (list (car c) e) hyp-of))))
+					(and h (list 'mpbird (list 'Lsyl (sym (car c) "Eq") p) (cdr h)))))
 			(define (prove c) (lets ((b p (decide c))) (if b p (fail "false" c))))
 			# (values #t G -> C) or (values #f G -> ~ C)
 			(define (decide c)
@@ -123,16 +136,34 @@
 					((assoc c hyp-of) => (λ (h) (values #t (cdr h))))
 					((assoc (list 'wn c) hyp-of) => (λ (h) (values #f (cdr h))))
 					((eq? (car c) 'wn) (lets ((b p (decide (cadr c)))) (if b (fail "a negation that fails" c) (values #t p))))
+					((eq? (car c) 'sx_sized)
+						(lets ((e2 p (norm (cadr c))) (h (assoc (list 'sx_sized e2) hyp-of)))
+							(if (not h) (fail "not sized" c))
+							(values #t (if p (list 'mpbird (list 'Lsyl 'sx_sizedEq p) (cdr h)) (cdr h)))))
+					((eq? (car c) 'wa)
+						(lets ((b1 p1 (decide (cadr c))))
+							(if (not b1)
+								(values #f (list 'mtd p1 '(La1i anl)))
+								(lets ((b2 p2 (decide (caddr c)))) (if b2 (values #t (list 'iand p1 p2)) (values #f (list 'mtd p2 '(La1i anr))))))))
+					((eq? (car c) 'or)
+						(lets ((b1 p1 (decide (cadr c))))
+							(if b1
+								(values #t (list 'Lsyl 'orl p1))
+								(lets ((b2 p2 (decide (caddr c))))
+									(if b2 (values #t (list 'Lsyl 'orr p2)) (values #f (list 'Lsyl '(bi2i notor) (list 'iand p1 p2))))))))
+					((and (pair? (cdr c)) (null? (cddr c)) (thm (sym (car c) "Eq")) (rewritten c)) => (λ (p) (values #t p)))
 					((memq (car c) '(sx_isNat sx_isBool sx_isOrdering)) (let ((p (type-proof (car c) (cadr c)))) (if p (values #t p) (fail "no type" c))))
 					((eq? (car c) 'wceq)
 						(lets ((l pl (norm (cadr c))) (r pr (norm (caddr c))))
 							(if (equal? l r)
 								(values #t (tr pl (if pr (list 'Lsyl 'Teqcom pr) (closed 'mEqId))))
-								(let ((q (ne l r)))
+								(let* ((h (assoc (list 'wceq l r) hyp-of))
+										(q (or h (assoc (list 'wn (list 'wceq l r)) hyp-of)))
+										(q (if q (cdr q) (ne l r))))
 									(if (not q) (fail "undecided" c l r))
-									(values #f
-										(let ((q (if pr (list 'mtbird (list 'Lsyl 'Teqeq2 pr) q) q)))
-											(if pl (list 'mtbird (list 'Lsyl 'Teqeq1 pl) q) q)))))))
+									(values (and h #t)
+										(let ((q (if pr (list (if h 'mpbird 'mtbird) (list 'Lsyl 'Teqeq2 pr) q) q)))
+											(if pl (list (if h 'mpbird 'mtbird) (list 'Lsyl 'Teqeq1 pl) q) q)))))))
 					(else (fail "undecided" c))))
 			# G -> P E, or #f
 			(define (type-proof P e)
@@ -159,18 +190,22 @@
 					((and (pair? e) (eq? (car e) 'ws_pr)) (list 'sylc 'ws_prSet (set-proof (cadr e)) (set-proof (caddr e))))
 					((assoc (list 'ws_isSet e) hyp-of) => cdr)
 					((and (pair? e) (eq? (car e) 'ws_if)) (list 'sylc 'sxx_ifSet (set-proof (caddr e)) (set-proof (cadddr e))))
+					((and (pair? e) (or (thm (sym (car e) "_set")) (and (pair? (cdr e)) (thm (sym (car e) "Set")))))
+						=> (λ (t) (app (list-ref t 1) (map set-proof (cdr e)))))
 					((any (λ (P) (type-proof P e)) '(sx_isNat sx_isBool sx_isOrdering)) => (λ (p) (list 'Lsyl 'sx_indSet p)))
 					((and (pair? e) (def-of (car e))) => (λ (d) (set-proof (body-at d (cdr e)))))
 					(else (fail "no sethood" e))))
 			(lets ((rc (sym f "__rc"))
 					(step (def-of (sym rc "_step")))
 					(start (if step (body-at step (list (list (sym rc "_G")) (pack args))) (body-at (def-of f) args)))
+					# a LEAF other than RHS is left to the proof check, which rejects it in NAME
 					(leaf pl (norm start))
-					(_ (if (not (equal? leaf rhs)) (fail "reaches" leaf "not" rhs)))
-					(core (if step
-							(tr (list 'Lsyl (sym rc "_eqst") (set-proof (pack args)))
-								(tr (list 'Lsyl 'rec_stEq (or pl (closed 'mEqId))) (list 'Lsyl 'rec_stId (set-proof leaf))))
-							(or pl (closed 'mEqId))))
+					(core (cond
+							((and step via-eq) (tr (app (sym f "_eq") (map set-proof args)) pl))
+							(step
+								(tr (list 'Lsyl (sym rc "_eqst") (set-proof (pack args)))
+									(tr (list 'Lsyl 'rec_stEq (or pl (closed 'mEqId))) (list 'Lsyl 'rec_stId (set-proof leaf)))))
+							(else (or pl (closed 'mEqId)))))
 					(concl (fold (λ (c h) (list 'wi h c)) (list 'wceq (cons f args) rhs) (reverse hyps)))
 					(proof (if (= n 0) (list 'ax_mp 'tru core) (let loop ((p core) (k n)) (if (<= k 1) p (loop (list 'exp p) (- k 1))))))
 					(bs (map (λ (v) (list 'reg v 'class '())) (fold (λ (acc t) (vars t acc)) '() (append args hyps (list rhs))))))
@@ -263,10 +298,50 @@
 				(c 'sxa_pow2Z 'nat_pow2 (list Z) '() (B1 Z))
 				(c 'sxa_pow20 'nat_pow2 (list (B0 'A)) (list N Az) '(nat_mul (nat_pow2 A) (nat_pow2 A)) '(nat_pow2__1 nat_pow2_p))
 				(c 'sxa_pow21 'nat_pow2 (list (B1 'A)) (list N) '(nat_dbl (nat_mul (nat_pow2 A) (nat_pow2 A))) '(nat_pow2__2 nat_pow2_q))
-				(c 'sxa_shrZ 'nat_shr (list Z 'B) (list M) Z)
+				(c 'sxa_shrZZ 'nat_shr (list Z Z) '() Z)
+				(c 'sxa_shrZ0 'nat_shr (list Z (B0 'B)) (list M Bz) Z)
+				(c 'sxa_shrZ1 'nat_shr (list Z (B1 'B)) (list M) Z)
 				(c 'sxa_shr0Z 'nat_shr (list (B0 'A) Z) (list N Az) (B0 'A))
 				(c 'sxa_shr1Z 'nat_shr (list (B1 'A) Z) (list N) (B1 'A))
 				(c 'sxa_shr00 'nat_shr (list (B0 'A) (B0 'B)) (list N Az M Bz) (list 'nat_shr 'A (list 'nat_pred (B0 'B))))
 				(c 'sxa_shr01 'nat_shr (list (B0 'A) (B1 'B)) (list N Az M) (list 'nat_shr 'A (list 'nat_pred (B1 'B))))
 				(c 'sxa_shr10 'nat_shr (list (B1 'A) (B0 'B)) (list N M Bz) (list 'nat_shr 'A (list 'nat_pred (B0 'B))))
-				(c 'sxa_shr11 'nat_shr (list (B1 'A) (B1 'B)) (list N M) (list 'nat_shr 'A (list 'nat_pred (B1 'B))))))))
+				(c 'sxa_shr11 'nat_shr (list (B1 'A) (B1 'B)) (list N M) (list 'nat_shr 'A (list 'nat_pred (B1 (quote B)))))))
+		# lists: H, L sets, the list node sized
+		(define SH '(ws_isSet H))
+		(define SL '(ws_isSet L))
+		(define (sized X) (list 'sx_sized X))
+		(define CL '(sx_Cons H L))
+		(define NL '(sx_Nil))
+		(define PL '(sx_pair H L))
+		(define NI '(sx_nil))
+		(define HB '(wn (wceq (sx_head B) (sym_Z))))
+		(define sxl-cases
+			(list
+				(c 'sxa_takeN 'list_take (list NL 'B) (list (sized NL) '(ws_isSet B)) NL)
+				(c 'sxa_takeZ 'list_take (list CL Z) (list SH SL (sized CL)) NL)
+				(c 'sxa_take0 'list_take (list CL (B0 'B)) (list SH SL (sized CL) M Bz) (list 'sx_Cons 'H (list 'list_take 'L (list 'nat_pred (B0 'B)))))
+				(c 'sxa_take1 'list_take (list CL (B1 'B)) (list SH SL (sized CL) M) (list 'sx_Cons 'H (list 'list_take 'L (list 'nat_pred (B1 'B)))))
+				(c 'sxa_takeS 'list_take (list CL 'B) (list SH SL (sized CL) M HB) (list 'sx_Cons 'H (list 'list_take 'L '(nat_pred B))))
+				(c 'sxa_nthS 'list_nth_or (list CL 'B 'D) (list SH SL (sized CL) '(ws_isSet D) M HB) (list 'list_nth_or 'L '(nat_pred B) 'D))
+				(c 'sxa_nthN 'list_nth_or (list NL 'B 'D) (list (sized NL) '(ws_isSet B) '(ws_isSet D)) 'D)
+				(c 'sxa_nthZ 'list_nth_or (list CL Z 'D) (list SH SL (sized CL) '(ws_isSet D)) 'H)
+				(c 'sxa_nth0 'list_nth_or (list CL (B0 'B) 'D) (list SH SL (sized CL) '(ws_isSet D) M Bz) (list 'list_nth_or 'L (list 'nat_pred (B0 'B)) 'D))
+				(c 'sxa_nth1 'list_nth_or (list CL (B1 'B) 'D) (list SH SL (sized CL) '(ws_isSet D) M) (list 'list_nth_or 'L (list 'nat_pred (B1 'B)) 'D))
+				(c 'sxa_lenN 'list_len (list NL) (list (sized NL)) Z)
+				(c 'sxa_lenC 'list_len (list CL) (list SH SL (sized CL)) (list 'nat_inc '(list_len L)))
+				(c 'sxa_ssumN 'c_p4c_size_sum (list NL) (list (sized NL)) Z)
+				(c 'sxa_ssumC 'c_p4c_size_sum (list CL) (list SH SL (sized CL)) (list 'nat_add '(c_p4c_size H) '(c_p4c_size_sum L)))
+				(c 'sxa_gsumN 'c_p4c_gs_spine (list NL) (list (sized NL)) Z)
+				(c 'sxa_gsumC 'c_p4c_gs_spine (list CL) (list SH SL (sized CL)) (list 'nat_add '(c_p4c_gsz H) '(c_p4c_gs_spine L)))
+				(c 'sxa_osumN 'c_bk_op1_sum (list NL) (list (sized NL)) Z)
+				(c 'sxa_osumC 'c_bk_op1_sum (list CL) (list SH SL (sized CL)) (list 'nat_add '(c_bk_op1 H) '(c_bk_op1_sum L)))
+				(c 'sxa_irlLenN 'c_irl_len (list NI) (list (sized NI)) Z)
+				(c 'sxa_irlLenC 'c_irl_len (list PL) (list SH SL (sized PL)) (list 'nat_inc '(c_irl_len L)))
+				(c 'sxa_irlNthN 'c_irl_nth_or (list NI 'B 'D) (list (sized NI) '(ws_isSet B) '(ws_isSet D)) 'D)
+				(c 'sxa_irlNthZ 'c_irl_nth_or (list PL Z 'D) (list SH SL (sized PL) '(ws_isSet D)) 'H)
+				(c 'sxa_irlNthS 'c_irl_nth_or (list PL 'B 'D) (list SH SL (sized PL) '(ws_isSet D) M HB) (list 'c_irl_nth_or 'L '(nat_pred B) 'D))
+				(c 'sxa_bsN 'c_p4c_bs_blocks (list NI 'B) (list (sized NI) '(ws_isSet B)) Z)
+				(c 'sxa_bsZ 'c_p4c_bs_blocks (list PL Z) (list SH SL (sized PL)) Z)
+				(c 'sxa_bsS 'c_p4c_bs_blocks (list PL 'B) (list SH SL (sized PL) M HB)
+					(list 'nat_add '(c_p4c_bsz H) (list 'c_p4c_bs_blocks 'L '(nat_pred B))))))))
