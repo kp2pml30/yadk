@@ -7,13 +7,13 @@
 		(only (SX bridge bytes) sxb-bridge sxb-lit-elem sxb-sx-list sxb-sx-numv sxb-decl-value sxb-proj sxb-exps)
 		(prefix (only (SX bridge bytes) F) SX/bridge/bytes:)
 		(prefix (only (SX bridge cc x86) F) SX/bridge/cc/x86:)
-		(prefix (only (SX cc export wr) F) SX/cc/export/wr:))
+		(prefix (only (SX cc full wr) F) SX/cc/full/wr:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/wr"))
 		(import-unit F SX/bridge/bytes:F)
 		(import-unit F SX/bridge/cc/x86:F)
-		(import-unit F SX/cc/export/wr:F)
+		(import-unit F SX/cc/full/wr:F)
 		# a list of literals against the old tree of the same name
 		(define (lits sx old)
 			(mm1-proof

@@ -1,5 +1,5 @@
 import "nat.mm0";
-import "../../cc/export/yair.mm0";
+import "../../cc/full/yair.mm0";
 --| The Idx decoder: `cz` to `cz`, `(s x)` to `ir_s x`
 def sxb_idxR {.y: set}: class = $ sxb_fn y (sx_arg1 y) $;
 def sxb_idxC {.y .d: set}: class = $ sxb_fn2 y d (ir_pair cz d) $;

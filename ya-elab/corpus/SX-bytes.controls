@@ -56,7 +56,7 @@
 			"src-align-32",
 			[
 				["SX/cc/wr.scm", "`(Cons 0 (Cons 16 (Cons 0", "`(Cons 0 (Cons 32 (Cons 0"],
-				["SX/cc/export/wr.mm0", "def c_wr_align: class = $ sx_Cons sx_Z (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))", "def c_wr_align: class = $ sx_Cons sx_Z (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))"]
+				["SX/cc/full/wr.mm0", "def c_wr_align: class = $ sx_Cons sx_Z (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))", "def c_wr_align: class = $ sx_Cons sx_Z (sx_Cons (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))"]
 			],
 			"SX/bridge/cc/wr",
 			"sxc_wr_align"
@@ -65,7 +65,7 @@
 			"src-ehdr-126",
 			[
 				["SX/cc/wr.scm", "`(Cons 127 (Cons 69", "`(Cons 126 (Cons 69"],
-				["SX/cc/export/wr.mm0", "def c_wr_ehdr: class = $ sx_Cons (sx_B1 (sx_B1", "def c_wr_ehdr: class = $ sx_Cons (sx_B0 (sx_B1"]
+				["SX/cc/full/wr.mm0", "def c_wr_ehdr: class = $ sx_Cons (sx_B1 (sx_B1", "def c_wr_ehdr: class = $ sx_Cons (sx_B0 (sx_B1"]
 			],
 			"SX/bridge/cc/wr",
 			"sxc_wr_ehdr"
@@ -74,7 +74,7 @@
 			"src-encsys-swapped",
 			[
 				["SX/cc/wr.scm", "`(Cons ,(c-x-escape) (Cons ,(c-x-syscall) Nil))", "`(Cons ,(c-x-syscall) (Cons ,(c-x-escape) Nil))"],
-				["SX/cc/export/wr.mm0", "def c_wr_encSys: class = $ sx_Cons c_x_escape (sx_Cons c_x_syscall sx_Nil) $;", "def c_wr_encSys: class = $ sx_Cons c_x_syscall (sx_Cons c_x_escape sx_Nil) $;"]
+				["SX/cc/full/wr.mm0", "def c_wr_encSys: class = $ sx_Cons c_x_escape (sx_Cons c_x_syscall sx_Nil) $;", "def c_wr_encSys: class = $ sx_Cons c_x_syscall (sx_Cons c_x_escape sx_Nil) $;"]
 			],
 			"SX/bridge/cc/wr",
 			"sxc_wr_encSys"
@@ -83,7 +83,7 @@
 			"src-bk4-swapped",
 			[
 				["SX/cc/bk/emit.scm", "`(Cons ,b (Cons ,c (Cons ,d (Cons ,e Nil))))", "`(Cons ,c (Cons ,b (Cons ,d (Cons ,e Nil))))"],
-				["SX/cc/export/bk/emit.mm0", "def c_bk_4 (X1: class) (X2: class) (X3: class) (X4: class): class = $ sx_Cons X1 (sx_Cons X2 (sx_Cons X3 (sx_Cons X4 sx_Nil))) $;", "def c_bk_4 (X1: class) (X2: class) (X3: class) (X4: class): class = $ sx_Cons X2 (sx_Cons X1 (sx_Cons X3 (sx_Cons X4 sx_Nil))) $;"]
+				["SX/cc/full/bk/emit.mm0", "def c_bk_4 (X1: class) (X2: class) (X3: class) (X4: class): class = $ sx_Cons X1 (sx_Cons X2 (sx_Cons X3 (sx_Cons X4 sx_Nil))) $;", "def c_bk_4 (X1: class) (X2: class) (X3: class) (X4: class): class = $ sx_Cons X2 (sx_Cons X1 (sx_Cons X3 (sx_Cons X4 sx_Nil))) $;"]
 			],
 			"SX/bridge/cc/bytes",
 			"sxc_bk_4"
