@@ -1,5 +1,7 @@
 import "image.mm0";
 import "wrcong.mm0";
+import "p4img.mm0";
+import "../nat/p4c.mm0";
 theorem sxc_cg_p4_image_1 (E V D Xc Yc: class): $ Xc = Yc -> p4_image E Xc V D = p4_image E Yc V D $;
 --| `p4c_image` at E's instance from the image bridge at the slot count `natv (c_p4c_total L)`
 theorem sxc_p4c_imageCv (G L Ld D: class): $ natv (c_p4c_total L) = p4c_total Ld ->
@@ -11,4 +13,17 @@ theorem sxc_p4c_compileImg (G L Ld D: class): $ sx_isc_Data sxt_c_CodeVal D -> s
   natv (c_p4c_total L) = p4c_total Ld ->
   sxb_bytes (c_p4_image (c_p4c_E__at_cv_eq L D) (c_p4c_total L) (c_p4c_DV__at_cv_eq L D) D) =
     p4_image (p4c_E Ld (sxb_data G D)) (natv (c_p4c_total L)) (p4c_DV Ld (sxb_data G D)) (sxb_data G D) ->
+  p4c_src Ld (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile Ld (sxb_data G D) $;
+--| With sx-bytes' `sxc_p4_image` and G's `sxa_p4cTotal` at E's instance: their premises are left
+theorem sxc_p4c_compileFull (G L Ld D: class) {k: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L ->
+  sx_isc_Data sxt_c_CodeVal D -> natv (c_bk_nb L) = bk_nb Ld ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len L)) -> p4c_gs Ld (natv k) (ms (bk_n Ld (natv k))) = natv (c_p4c_bsz (c_irl_nth_or L k sx_Z))) ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_p4c_E__at_cv_eq L D))) ->
+    x_at (p4c_E Ld (sxb_data G D)) (natv k) = sxb_bytes (c_bk_slot (list_nth_or (c_p4c_E__at_cv_eq L D) k sx_Nil))) ->
+  paLT (natv (c_p4c_total L)) (ms (natv (list_len (c_p4c_E__at_cv_eq L D)))) ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_p4c_DV__at_cv_eq L D))) ->
+    x_at (p4c_DV Ld (sxb_data G D)) (natv k) = natv (list_nth_or (c_p4c_DV__at_cv_eq L D) k sx_Z)) ->
+  paLT (natv (c_bk_ncells (c_p4_old D))) (ms (natv (list_len (c_p4c_DV__at_cv_eq L D)))) ->
+  sxb_bytes (c_p4_blob D (c_p4_nh D)) = p4_blob (sxb_data G D) (p4_nh (sxb_data G D)) ->
+  p4_parts (p4c_E Ld (sxb_data G D)) (natv (c_p4c_total L)) (p4c_DV Ld (sxb_data G D)) (sxb_data G D) ->
   p4c_src Ld (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile Ld (sxb_data G D) $;

@@ -1,6 +1,11 @@
 {
 	"spec": [
 		[
+			"p4-image-cong-swapped",
+			"$ Xc = Yc -> p4_image E Xc V D = p4_image E Yc V D $;",
+			"$ Xc = Yc -> p4_image E Xc V D = p4_image E Yc D V $;"
+		],
+		[
 			"ca-cell-shifted",
 			"sx_isNat (c_p4c_ca N C) /\\ natv (c_p4c_ca N C) = p4c_ca L (natv C) $;",
 			"sx_isNat (c_p4c_ca N C) /\\ natv (c_p4c_ca N C) = p4c_ca L (ms (natv C)) $;"
