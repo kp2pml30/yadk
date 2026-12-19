@@ -33,3 +33,8 @@ theorem sx_sizeArg5 (X Z: class): $ sx_sized X -> Z = sx_arg5 X -> pNat (sx_size
 theorem sx_sizeArg6 (X Z: class): $ sx_sized X -> Z = sx_arg6 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
 theorem sx_sizeArg7 (X Z: class): $ sx_sized X -> Z = sx_arg7 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
 theorem sx_sizeArg8 (X Z: class): $ sx_sized X -> Z = sx_arg8 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+--| A node and a cons of sized sets are sized
+theorem sx_sizedNode (S L: class): $ ws_isSet S -> ws_isSet L -> sx_lsized L -> sx_sized (sx_node S L) /\ sx_size (sx_node S L) = ms (sx_lsize L) $;
+theorem sx_lsizedCons (A T: class): $ ws_isSet A -> ws_isSet T -> sx_sized A -> sx_lsized T ->
+  sx_lsized (ws_pr A T) /\ sx_lsize (ws_pr A T) = pAdd (ms (sx_size A)) (sx_lsize T) $;
+theorem sx_natSized (X: class): $ sx_isNat X -> sx_sized X $;

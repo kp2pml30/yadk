@@ -313,4 +313,59 @@
 		(theorem F pub sx_sizeArg5 ((X Z class)) (dec-stmt 5) (dec-proof 5))
 		(theorem F pub sx_sizeArg6 ((X Z class)) (dec-stmt 6) (dec-proof 6))
 		(theorem F pub sx_sizeArg7 ((X Z class)) (dec-stmt 7) (dec-proof 7))
-		(theorem F pub sx_sizeArg8 ((X Z class)) (dec-stmt 8) (dec-proof 8))))
+		(theorem F pub sx_sizeArg8 ((X Z class)) (dec-stmt 8) (dec-proof 8))
+
+		# --Intro at classes: a node and a cons of sized parts are sized
+		(theorem F sxz_nodeI0 ((S L class) (bound r y s set))
+			#"ws_isSet S -> ws_isSet L -> sx_lsized L -> sx_ind sxz_R (ws_pr (ws_pr mz (ws_pr S L)) (ms (sx_lsize L)))"
+			(lets ((g '(Lsyl anl (Lsyl anl anl))) (er '(Lsyl anr (Lsyl anl anl))) (es '(Lsyl anr anl)) (ey 'anr)
+					(fr (fst er)) (sfr (snd fr)) (sr (snd er))
+					(ss '(Lsyl anl (Lsyl anl (Lsyl anl anl)))) (sl '(Lsyl anr (Lsyl anl (Lsyl anl anl)))))
+				`(exp @ exp @ !! opsUse r (Lsyl sx_indSet anr) @ !! opsUse s (Lsyl anl (Lsyl anl anl)) @
+					!! opsUse y (sylc ws_prSet (sylc ws_prSet (La1i sx_nilSet) (sylc ws_prSet ,ss ,sl)) (La1i (ws_natSet (pSuccNat sxz_valNat)))) @
+					mpbid (Lsyl sx_indCong ,ey)
+						,(mp* 'sxz_iNode (list `(mpbird (Lsyl sx_indCong ,er) (Lsyl anr ,g))
+							(tr fr `(sylc ws_prEq (La1i mEqId) ,(sym sfr)))
+							`(mpbird (Lsyl bNatCong ,sr) (La1i sxz_valNat))
+							(tr ey `(sylc ws_prEq (sylc ws_prEq (La1i mEqId) (sylc ws_prEq ,(sym es) ,(sym sfr))) (Lsyl Tsuceq ,(sym sr)))))))))
+		(theorem F sxz_nodeI ((S L class))
+			#"ws_isSet S -> ws_isSet L -> sx_lsized L -> sx_ind sxz_R (ws_pr (ws_pr mz (ws_pr S L)) (ms (sx_lsize L)))"
+			(with-dummies (r y s) (quote sxz_nodeI0)))
+		(theorem F pub sx_sizedNode ((S L class))
+			#"ws_isSet S -> ws_isSet L -> sx_lsized L -> sx_sized (sx_node S L) /\ sx_size (sx_node S L) = ms (sx_lsize L)"
+			(lets ((n (mp* 'sxz_nodeI '((Lsyl anl anl) (Lsyl anr anl) anr))))
+				`(exp @ exp @ iand (Lsyl sxz_sizedI ,n) (Lsyl sxz_atN ,n))))
+		(theorem F sxz_consI0 ((A T class) (bound p r y set))
+			#"ws_isSet A -> ws_isSet T -> sx_sized A -> sx_lsized T -> sx_ind sxz_R (ws_pr (ws_pr (ms mz) (ws_pr A T)) (pAdd (ms (sx_size A)) (sx_lsize T)))"
+			(lets ((g '(Lsyl anl (Lsyl anl anl))) (ep '(Lsyl anr (Lsyl anl anl))) (er '(Lsyl anr anl)) (ey 'anr)
+					(fp (fst ep)) (sfp (snd fp)) (sp (snd ep)) (fr (fst er)) (sfr (snd fr)) (sr (snd er))
+					(sa '(Lsyl anl (Lsyl anl (Lsyl anl (Lsyl anl anl))))) (st '(Lsyl anr (Lsyl anl (Lsyl anl (Lsyl anl anl))))))
+				`(exp @ exp @ exp @ !! opsUse p (Lsyl sx_indSet (Lsyl anr anl)) @ !! opsUse r (Lsyl sx_indSet (Lsyl anr anl)) @
+					!! opsUse y (sylc ws_prSet (sylc ws_prSet (La1i (ws_natSet (pSuccNat pZeroNat))) (sylc ws_prSet ,sa ,st))
+						(La1i (ws_natSet (pAddNat (pSuccNat sxz_valNat) sxz_valNat)))) @
+					mpbid (Lsyl sx_indCong ,ey)
+						,(mp* 'sxz_iCons (list `(mpbird (Lsyl sx_indCong ,ep) (Lsyl anr (Lsyl anl ,g))) `(mpbird (Lsyl sx_indCong ,er) (Lsyl anr ,g))
+							(tr fp `(sylc ws_prEq (La1i mEqId) ,(sym sfp))) (tr fr `(sylc ws_prEq (La1i mEqId) ,(sym sfr)))
+							`(mpbird (Lsyl bNatCong ,sp) (La1i sxz_valNat)) `(mpbird (Lsyl bNatCong ,sr) (La1i sxz_valNat))
+							(tr ey `(sylc ws_prEq (sylc ws_prEq (La1i mEqId) (sylc ws_prEq ,(sym sfp) ,(sym sfr)))
+								(sylc pAddEq (Lsyl Tsuceq ,(sym sp)) ,(sym sr)))))))))
+		(theorem F sxz_consI ((A T class))
+			#"ws_isSet A -> ws_isSet T -> sx_sized A -> sx_lsized T -> sx_ind sxz_R (ws_pr (ws_pr (ms mz) (ws_pr A T)) (pAdd (ms (sx_size A)) (sx_lsize T)))"
+			(with-dummies (p r y) (quote sxz_consI0)))
+		(theorem F pub sx_lsizedCons ((A T class))
+			#"ws_isSet A -> ws_isSet T -> sx_sized A -> sx_lsized T -> sx_lsized (ws_pr A T) /\ sx_lsize (ws_pr A T) = pAdd (ms (sx_size A)) (sx_lsize T)"
+			(lets ((n (mp* 'sxz_consI '((Lsyl anl (Lsyl anl anl)) (Lsyl anr (Lsyl anl anl)) (Lsyl anr anl) anr))))
+				`(exp @ exp @ exp @ iand (Lsyl sxz_lsizedI ,n) (Lsyl sxz_atN ,n))))
+
+		# --Types are sized, by their induction; Nat as the pattern
+		(define (bit-in sym ctx sx)
+			`(sylc (sx_abI sx_sizedEq) (La1i (ax_mp ws_setSet ,(string->symbol (string-append "sx_" sym "_set"))))
+				(Lsyl anl ,(mp* 'sx_sizedNode (list `(La1i (ws_natSet ,(string->symbol (string-append "sym_" sym "_nat"))))
+					'(La1i (ws_prSet ws_setSet sx_nilSet))
+					`(Lsyl anl ,(mp* 'sx_lsizedCons (list '(La1i ws_setSet) '(La1i sx_nilSet) `(Lsyl (bi1i (mBeta (Lsyl sx_sizedEq (bi2i mSetEq)))) ,sx)
+						'(La1i sx_lsizedZ)))))))))
+		(theorem F pub sx_natSized ((X class)) #"sx_isNat X -> sx_sized X"
+			(with-dummies (v1 v2 v3 v4 y x) `(Lsyl (sx_abE sx_sizedEq) @ sx_isNatInd
+				(sx_abI sx_sizedEq sx_Z_set (ax_mp (sx_sizedNode (ws_natSet sym_Z_nat) sx_nilSet sx_lsizedZ) anl))
+				(exp @ exp ,(bit-in "B0" 3 '(Lsyl anr anl)))
+				(exp ,(bit-in "B1" 2 'anr)))))))
