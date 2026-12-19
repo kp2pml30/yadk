@@ -5,8 +5,9 @@ A committed task's mutation controls (ya-elab/corpus/TASK.controls, JSON), run b
 AFTER, BEFORE null replaces the whole text. mm0-c must reject it against the task's MMB.
 "source": [NAME, [[FILE, BEFORE, AFTER]...], UNIT, CULPRIT, REASON?]: FILE a committed .scm or a .mm0 under
 work/ (paths from work/), BEFORE once replaced by AFTER; ya-elab, proving UNIT's library against work/UNIT.mm0,
-must reject theorem CULPRIT, an error line of it holding the text REASON if given; CULPRIT "-": the library fails
-before its proofs, a generator refusing, its output holding REASON.
+must reject theorem CULPRIT in its proof, an error line of it holding the text REASON if given; CULPRIT "-": the
+library fails before its proofs, a generator refusing, its output holding REASON; REASON "statement" (a program
+edited, its .mm0 not): reject the declaration CULPRIT as differing from the .mm0.
 "audit": {"script": SCRIPT, "accept": ACCEPT, "leaks": [[NAME, [[FILE, BEFORE, AFTER]...], UNIT, REJECT]...]}:
 SCRIPT (a Python file under work/, run on an MMB) accepts the task's MMB, exit 0 and the text ACCEPT on its
 stdout; for each leak, ya-elab proves UNIT's library
@@ -60,6 +61,8 @@ def main(cmd, controls, *rest):
 		for name, _, unit, culprit, *why in c.get('source', []):
 			if len(why) > 1 or (why and '\n' in why[0]) or (culprit == '-' and not why):
 				sys.exit(f'controls.py: source {name}: REASON must be 1 line, and given for CULPRIT "-"')
+			if culprit == '-' and why == ['statement']:
+				sys.exit(f'controls.py: source {name}: REASON "statement" needs a CULPRIT')
 			print(name, unit, culprit, *why)
 	elif cmd == 'audit-joined':
 		work, joined, owner = rest

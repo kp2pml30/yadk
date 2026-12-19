@@ -1,0 +1,4 @@
+import "a64fwdShift.mm0";
+theorem n1f_sub (M P R G H: class) {v: set} (slot: $ bk_slot M P (bk_eSub G H) $) (ng: $ pNat G $) (lg: $ paLT G u10 $)
+  (nh: $ pNat H $) (lh: $ paLT H u10 $) (x: $ x_word (x_reg R H) $) (y: $ x_word (x_reg R G) $):
+  $ E. v (x_word v /\ a64_ins M P R (pAdd P (Tb1 u1)) (n1f_bank R H v) M) $;

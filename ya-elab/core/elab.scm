@@ -59,6 +59,7 @@
 								(all (λ (x) (let ((v (get vars x #f))) (and v (eq? (binder-kind v) 'bound)))) (binder-deps (car bs)))))
 							(bad "not a binder: " (car bs)))
 						(else (loop (cdr bs) (put vars (binder-name (car bs)) (car bs)))))))
+			(define (bound-count bs) (length (filter (λ (b) (eq? (binder-kind b) 'bound)) bs)))
 			# the bound variables free in e, a well-sorted expression; a regular variable has its deps free
 			(define (free vars e)
 				(cond
@@ -104,10 +105,9 @@
 							((not (and (list? (cadddr d)) (= (length (cadddr d)) 2) (env-sort env (car (cadddr d))) (list? (cadr (cadddr d))))) (bad "not a type: " (cadddr d)))
 							((find (λ (v) (not (any (λ (b) (and (eq? (binder-name b) v) (eq? (binder-kind b) 'bound))) (caddr d)))) (cadr (cadddr d)))
 								=> (λ (v) (bad "the type depends on " v ", not a bound binder")))
-							((not (list-ref d 5)) d)
-							# mm0-c's limit of bound variables in a declaration
-							((> (+ (length (filter (λ (b) (eq? (binder-kind b) 'bound)) (caddr d))) (length (list-ref d 4))) 55)
+							((> (+ (bound-count (caddr d)) (length (list-ref d 4))) 55)
 								(bad "a def with more than 55 bound variables and dummies, mm0-c's limit"))
+							((not (list-ref d 5)) d)
 							(else
 								(let ((s (expr-sort env vars (list-ref d 5))))
 									(cond
@@ -123,6 +123,7 @@
 							((fault? vars) vars)
 							((not (and (list? (cadddr d)) (all (λ (h) (and (list? h) (= (length h) 2) (symbol? (car h)))) (cadddr d))))
 								(bad "not a hypothesis list: " (cadddr d)))
+							((> (bound-count (caddr d)) 55) (bad "a theorem with more than 55 bound variables, mm0-c's limit"))
 							(else
 								(let ((m (any (λ (e) (provable e vars)) (append (map cadr (cadddr d)) (list (list-ref d 4))))))
 									(if m (bad m) d))))))))

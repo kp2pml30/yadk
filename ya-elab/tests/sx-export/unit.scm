@@ -71,6 +71,8 @@
 			"keyword or of a variable")
 		(list "a binder's name" '() (append bool-nat '((define-fn (X2 (x Nat)) Nat x)))
 			"keyword or of a variable")
+		(list "the induction's class binder" '() (append bool-nat '((define-fn (P (x Nat)) Nat x)))
+			"keyword or of a variable")
 		(list "a scrutinee's helper and a function f-1" '() (append bool-nat '((define-fn (fn-1 (x Nat)) Nat x) (define-fn (fn (x Nat)) Nat (match (fn-1 x) (_ x)))))
 			'(made fn__1 fn_1))
 		(list "an instance's helper and an instance at g-x" '()

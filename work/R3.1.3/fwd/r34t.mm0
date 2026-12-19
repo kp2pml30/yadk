@@ -1,0 +1,18 @@
+import "rangeD.mm0";
+import "term.mm0";
+import "../fg/term.mm0";
+import "../top/r34.mm0";
+--| The image emitted for module `M`, arguments `Args`, budget `B` and table exponent `K`
+def r34b_y (M Args B K: class): class = $ p4c_image (r34_blocks M) (r34_data M Args B K) $;
+--| WASM returns (bit 0) or traps (bit 1) under budget `B` and arguments `Args`
+def r34b_srcExit (M B Args: class) (bit .k: set): wff =
+  $ (bit = mz /\ E. k fe_wRet M B Args k) \/ (bit = u1 /\ fe_wTrap M B Args) $;
+--| B1.C: for an accepted invocation within the static capacity, from every loaded start the emitted image has a run that
+--| makes the Linux `exit` call with status `bit` and no event exactly when WASM returns (bit 0) or traps (bit 1)
+theorem r34b_terminates (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->
+  a64_start (r34b_y M Args B K) p -> x_state (r34b_y M Args B K) p r ->
+  (r34b_srcExit M B Args bit <-> p4t_nativeExit (r34b_y M Args B K) p r bit) $;
+--| B1.C, unlabelled: the emitted image exits with some status exactly when WASM returns or traps
+theorem r34b_terminatesE (M Args B K: class) (p r: set) {bit: set}: $ r34b_input M Args B K -> r34b_cap M B K ->
+  a64_start (r34b_y M Args B K) p -> x_state (r34b_y M Args B K) p r ->
+  (E. bit r34b_srcExit M B Args bit <-> E. bit p4t_nativeExit (r34b_y M Args B K) p r bit) $;
