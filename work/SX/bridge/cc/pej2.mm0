@@ -6,7 +6,7 @@ import "insn.mm0";
 def sxbt_defs (X1 J M T B: class) (.u .o: set): wff =
   $ A. u A. o (u ec. sxt_c_Idx -> p4c_defAt (sxb_gl (sxb_blkG sxb_codeG) X1) (natv J) (natv M) (natv T) (sxb_idx u) o ->
     (sx_head (list_nth_or B (c_idx_nat u) sx_None) = sym_Some /\
-      o = sxb_tm (sxbb_tmG sxb_codeG) (sx_arg1 (list_nth_or B (c_idx_nat u) sx_None)))) $;
+      o = sxb_tm (sxb_cvG sxb_codeG) (sx_arg1 (list_nth_or B (c_idx_nat u) sx_None)))) $;
 --| A definitions env, the empty list where it is not one
 def sxbt_fx (B: class): class = $ ws_if (sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) B) B sx_Nil $;
 --| The instruction bundles of `sxbu_ins` for every counter, index, value and node position, the env as `sxbt_fx`

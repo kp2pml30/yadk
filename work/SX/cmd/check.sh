@@ -83,7 +83,8 @@ rejected ax-weak 'at ax_mp: hypothesis number mismatch' "$mm0c" "$s/sqrt/proof.m
 # the extractor on its own: the .mm0 it reads must be the shipped files' and the claim's, with ZF's axioms
 # and the expected numerals and pairs
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
-root=$PWD/work
+# the shipped files are the work/ next to the ya-elab sources ya-prove runs (sx.sh), not this checkout's
+root=$(realpath -e -- "$(sed -n 's/^runtime=//p' "$prove")/../work")
 mapfile -t request <"$s/sqrt/request"
 extract() { "$lisp" -I ya-elab ya-elab/sx-cmd/extract.scm "$1" "$2" "$3" "${request[0]}" "${request[1]}" "$s/sqrt.in" "$s/sqrt/untrusted.out" "$s/$4.out"; }
 extract "$s/sqrt/joined.mm0" "$s/sqrt/trusted.mm0" "$root" x-ok >"$s/x-ok.log" || { cat "$s/x-ok.log" >&2; fail x-ok; }

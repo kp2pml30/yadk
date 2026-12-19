@@ -4,7 +4,8 @@
 # sxp_mod and the theorem sxp_premises; sxp_mod's body, read back as zf1b's syntax (prem.scm's lit-func), must be
 # the 1 datum of MODULE, and sxp_premises state the premises for it with B, K and the ARGs. With --decoders CLAIM's
 # own are the theorems sxp_decMod, sxp_decArgs, sxp_decB, sxp_decK instead: the decoders take the SX terms of
-# MODULE, the ARGs as a Seq, B and K to MODULE read back so, the ARGs' seq_cons list, B and K. Independent of
+# MODULE, the ARGs as a Seq, B and K to MODULE read back so, the ARGs' seq_cons list, B and K; then sxp_tyMod,
+# sxp_tyArgs, sxp_tyB, sxp_tyK: those SX terms are a Module, a Seq of Nat and Nats. Independent of
 # prem.scm and of the proof. Exit status 1 on any mismatch
 (import (mm0 env) (sx-cmd trust))
 
@@ -18,7 +19,7 @@
 		(ws_tE64 . E64) (ws_tZ32 . Z32) (ws_tZ64 . Z64) (ws_tGet . Get) (ws_tSet . Set) (ws_tBlock . Block) (ws_tLoop . Loop)
 		(ws_tBr . Br) (ws_tBrIf . BrIf) (ws_tCall . Call) (ws_tRet . Ret) (ws_tLoad . Load) (ws_tStore . Store) (ws_tSize . Size)))
 
-(define dec-names '(sxp_decMod sxp_decArgs sxp_decB sxp_decK))
+(define dec-names '(sxp_decMod sxp_decArgs sxp_decB sxp_decK sxp_tyMod sxp_tyArgs sxp_tyB sxp_tyK))
 
 (define (premises-own? ds)
 	(and (= (length ds) 2)
@@ -107,13 +108,17 @@
 												(list 'wceq (list 'sxb_nats (sx-term (foldr (λ (a acc) (list 'SCons a acc)) 'SNil ins)))
 													(foldr (λ (a acc) (list 'seq_cons (num a) acc)) '(bytes_empty) ins)))
 											(cons 'sxp_decB (list 'wceq (list 'natv (sx-term b)) (num b)))
-											(cons 'sxp_decK (list 'wceq (list 'natv (sx-term k)) (num k))))))
+											(cons 'sxp_decK (list 'wceq (list 'natv (sx-term k)) (num k)))
+											(cons 'sxp_tyMod (list 'sx_isc_Module (sx-term m)))
+											(cons 'sxp_tyArgs (list 'sx_isc_Seq '(sxt_Nat) (sx-term (foldr (λ (a acc) (list 'SCons a acc)) 'SNil ins))))
+											(cons 'sxp_tyB (list 'sx_isNat (sx-term b)))
+											(cons 'sxp_tyK (list 'sx_isNat (sx-term k))))))
 								(cond
 									((not (and (pair? dm) (eq? (car dm) 'wceq) (= (length dm) 3) (equal? (cadr dm) (list 'sxb_mod (sx-term m)))))
 										(fail "sxp_decMod is not the decoder on the module of " module ": " dm))
 									((not (equal? (read-back (caddr dm)) m)) (fail "sxp_decMod does not decode to the module of " module))
 									((find (λ (ne) (not (equal? (closed (car ne)) (cdr ne)))) want)
-										=> (λ (ne) (fail (car ne) " is not the decoder on the inputs: " (closed (car ne)))))
+										=> (λ (ne) (fail (car ne) " does not state the inputs: " (closed (car ne)))))
 									(else (say sys "sx-prem check: the decoders on " module ", B " b ", K " k ", arguments " ins) 0)))
 							(lets ((p (only 'theorem 'sxp_premises))
 									(premises
