@@ -1,0 +1,5 @@
+import "../lemmas.mm0";
+import "../../rec/demo.mm0";
+theorem ev_dbl2: $ dbl (ms (ms mz)) = ms (ms (ms (ms mz))) $;
+theorem ev_run: $ run (ws_pr (ms (ms (ms mz))) mz) = rec_done (ms (ms mz)) $;
+theorem ev_runOut: $ run (ws_pr (ms mz) mz) = rec_fail $;
