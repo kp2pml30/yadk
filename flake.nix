@@ -134,7 +134,10 @@
                     ./ya-elab/fix
                     ./ya-elab/sx-cmd
                     ./ya-elab/mm0-join.scm
+                    ./ya-elab/mm0-prune.scm
                     ./ya-elab/mmu-mmb.scm
+                    # what ya-prove sx and sx-prem judge their claims against
+                    (lib.fileset.fileFilter (file: file.hasExt "mm0") ./work)
                     ./ya-elab/hello-audit.scm
                     ./ya-elab/library-paths.scm
                     ./ya-elab/proof-gate.sh

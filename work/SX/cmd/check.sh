@@ -32,6 +32,11 @@ grep -q '^def sx_cmd_o3: ' "$s/demo-deep/joined.mm0" || fail "demo-deep: not in 
 # the pilot: isqrt by structural recursion, exported by track E
 case_ sqrt "$t/sqrt.scm" 998001 "(Some 999)"
 case_ sqrt-none "$t/sqrt.scm" 1000003 None
+# a compiler stage, exported under SX/cc/full: r34-tabs on the octet example module
+printf '%s\n' "$(<ya-elab/tests/sx/data/mods/ex.sxv)" '(SCons 1 SNil) 9 5' >"$s/tabs.in"
+"$prove" sx "$t/tabs.scm" "$s/tabs.in" "$s/tabs.out" --keep "$s/tabs" >"$s/tabs.log" 2>&1 || { cat "$s/tabs.log" >&2; fail tabs; }
+grep -q '^theorem sx_cmd_result: \$ r34_tabs ' "$s/tabs/joined.mm0" || fail "tabs: not about r34_tabs"
+echo "ok: tabs"
 
 # rejected NAME REASON COMMAND ...: COMMAND fails, its output has REASON and no output file is written
 rejected() {
@@ -42,11 +47,21 @@ rejected() {
 	[[ ! -e $s/$name.out ]] || fail "control $name wrote its output"
 	echo "ok: control $name rejected"
 }
+# judged NAME REASON: control NAME, which the prover refused for REASON, mm0-c rejected with the honest proofs
+judged() {
+	grep -qF -- "$2" "$s/$1.log" || { cat "$s/$1.log" >&2; fail "control $1 refused by the prover for another reason"; }
+	grep -qF -- 'sx: control: mm0-c rejects the claim with the honest proofs' "$s/$1.log" || { cat "$s/$1.log" >&2; fail "control $1 not judged by mm0-c"; }
+	grep -q '^at sx_cmd_result: ' "$s/$1.log" || { cat "$s/$1.log" >&2; fail "control $1: mm0-c rejects another theorem"; }
+	echo "ok: control $1 rejected by mm0-c"
+}
 rejected out 'error[statement] in sx_cmd_result' "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/out.out" --control out
+judged out 'error[statement] in sx_cmd_result'
 rejected result 'error[unify] in sx_cmd_result' "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/result.out" --control result
+judged result 'error[unify] in sx_cmd_result'
 rejected differ "the theorem's output differs from the run's" "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/differ.out" --control differ
 printf '998001\n' >"$s/sqrt.in"
 rejected sqrt-out 'error[statement] in sx_cmd_result' "$prove" sx "$t/sqrt.scm" "$s/sqrt.in" "$s/sqrt-out.out" --control out
+judged sqrt-out 'error[statement] in sx_cmd_result'
 rejected input "the theorem's arguments are not the values of" "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/input.out" --control input
 mm0c=$(nix build --no-link --print-out-paths .#mm0-c)/bin/mm0-c
 sed 's|^\(theorem sx_cmd_result: .*\) = .* \$;$|\1 = sx_B0 (sx_B1 sx_Z) $;|' "$s/demo/joined.mm0" >"$s/spec.mm0"
@@ -65,4 +80,34 @@ sed 's/^\(axiom ax_mp .*\)$/\1\naxiom ax_extra (ph: wff): $ ph $;/' "$s/sqrt/joi
 rejected ax-add 'expecting an axiom' "$mm0c" "$s/sqrt/proof.mmb" <"$s/ax-add.mm0"
 sed 's/^axiom ax_mp (ph ps: wff): \$ ph \$ > /axiom ax_mp (ph ps: wff): /' "$s/sqrt/joined.mm0" >"$s/ax-weak.mm0"
 rejected ax-weak 'at ax_mp: hypothesis number mismatch' "$mm0c" "$s/sqrt/proof.mmb" <"$s/ax-weak.mm0"
+# the extractor on its own: the .mm0 it reads must be the shipped files' and the claim's, with ZF's axioms
+# and the expected numerals and pairs
+lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
+root=$PWD/work
+mapfile -t request <"$s/sqrt/request"
+extract() { "$lisp" -I ya-elab ya-elab/sx-cmd/extract.scm "$1" "$2" "$3" "${request[0]}" "${request[1]}" "$s/sqrt.in" "$s/sqrt/untrusted.out" "$s/$4.out"; }
+extract "$s/sqrt/joined.mm0" "$s/sqrt/trusted.mm0" "$root" x-ok >"$s/x-ok.log" || { cat "$s/x-ok.log" >&2; fail x-ok; }
+cmp -s "$s/x-ok.out" "$s/sqrt.out" || fail "x-ok: another output"
+echo "ok: x-ok"
+rejected x-spec 'not declarations of' extract "$s/ax-weak.mm0" "$s/sqrt/trusted.mm0" "$root" x-spec
+rejected x-root ', not under ' extract "$s/sqrt/joined.mm0" "$s/sqrt/trusted.mm0" "$root/SX/cc" x-root
+sed 's/^theorem sx_cmd_result:/def sx_other: class = $ mz $;\n&/' "$s/sqrt/trusted.mm0" >"$s/x-claim.mm0"
+"$lisp" ya-elab/mm0-join.scm "$s/x-claim.mm0" "$s/x-claim.joined.mm0"
+rejected x-claim "its own declarations are not a claim's" extract "$s/x-claim.joined.mm0" "$s/x-claim.mm0" "$root" x-claim
+# tree NAME: a copy of the shipped tree as $s/NAME, and NAME.mm0 the sqrt claim importing it
+tree() {
+	cp -r work "$s/$1"
+	local claim
+	claim=$(<"$s/sqrt/trusted.mm0")
+	printf '%s\n' "${claim//\"$root\//\"$s/$1/}" >"$s/$1.mm0"
+}
+tree x-axiom
+printf 'axiom ax_bad (ph: wff): $ ph $;\n' >>"$s/x-axiom/SX/eval/lemmas.mm0"
+"$lisp" ya-elab/mm0-join.scm "$s/x-axiom.mm0" "$s/x-axiom.joined.mm0"
+rejected x-axiom 'axiom ax_bad is not 1 of ZF' extract "$s/x-axiom.joined.mm0" "$s/x-axiom.mm0" "$s/x-axiom" x-axiom
+tree x-pinned
+find "$s/x-pinned" -name '*.mm0' -exec sed -i 's/^def Tb0 (A:class): class = \$ pAdd A A \$;$/def Tb0 (A:class): class = $ pAdd A (ms A) $;/' {} +
+"$lisp" ya-elab/mm0-join.scm "$s/x-pinned.mm0" "$s/x-pinned.joined.mm0"
+grep -q '^def Tb0 (A:class): class = \$ pAdd A (ms A) \$;$' "$s/x-pinned.joined.mm0" || fail "x-pinned: unchanged"
+rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.mm0" "$s/x-pinned.mm0" "$s/x-pinned" x-pinned
 echo OK
