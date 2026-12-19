@@ -16,3 +16,18 @@ theorem sxc_bk_eSys: $ sxb_bytes c_bk_eSys = bk_eSys $;
 theorem sxc_bk_eLdx: $ sxb_bytes c_bk_eLdx = bk_eLdx $;
 theorem sxc_bk_eStx: $ sxb_bytes c_bk_eStx = bk_eStx $;
 theorem sxc_bk_eShr (K: class): $ sx_isNat K -> sxb_bytes (c_bk_eShr K) = bk_eShr (natv K) $;
+theorem sxc_bk_eAddS (S D: class): $ sx_isNat S -> sx_isNat D ->
+  natv (c_bk_hi S) = bk_hi (natv S) -> natv (c_bk_hi D) = bk_hi (natv D) -> natv (c_bk_lo S) = bk_lo (natv S) -> natv (c_bk_lo D) = bk_lo (natv D) ->
+  natv (c_a64_rex (c_bk_hi S) (c_bk_hi D)) = a64_rex (natv (c_bk_hi S)) (natv (c_bk_hi D)) ->
+  natv (c_a64_modrm (c_bk_lo S) (c_bk_lo D)) = a64_modrm (natv (c_bk_lo S)) (natv (c_bk_lo D)) ->
+  sxb_bytes (c_bk_eAdd S D) = bk_eAdd (natv S) (natv D) $;
+theorem sxc_bk_eSubS (S D: class): $ sx_isNat S -> sx_isNat D ->
+  natv (c_bk_hi S) = bk_hi (natv S) -> natv (c_bk_hi D) = bk_hi (natv D) -> natv (c_bk_lo S) = bk_lo (natv S) -> natv (c_bk_lo D) = bk_lo (natv D) ->
+  natv (c_a64_rex (c_bk_hi S) (c_bk_hi D)) = a64_rex (natv (c_bk_hi S)) (natv (c_bk_hi D)) ->
+  natv (c_a64_modrm (c_bk_lo S) (c_bk_lo D)) = a64_modrm (natv (c_bk_lo S)) (natv (c_bk_lo D)) ->
+  sxb_bytes (c_bk_eSub S D) = bk_eSub (natv S) (natv D) $;
+theorem sxc_bk_eMovRS (S D: class): $ sx_isNat S -> sx_isNat D ->
+  natv (c_bk_hi S) = bk_hi (natv S) -> natv (c_bk_hi D) = bk_hi (natv D) -> natv (c_bk_lo S) = bk_lo (natv S) -> natv (c_bk_lo D) = bk_lo (natv D) ->
+  natv (c_a64_rex (c_bk_hi S) (c_bk_hi D)) = a64_rex (natv (c_bk_hi S)) (natv (c_bk_hi D)) ->
+  natv (c_a64_modrm (c_bk_lo S) (c_bk_lo D)) = a64_modrm (natv (c_bk_lo S)) (natv (c_bk_lo D)) ->
+  sxb_bytes (c_bk_eMovR S D) = bk_eMovR (natv S) (natv D) $;

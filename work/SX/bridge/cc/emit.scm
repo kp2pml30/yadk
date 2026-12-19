@@ -122,4 +122,24 @@
 		(theorem F pub sxc_bk_eLdx () #"sxb_bytes c_bk_eLdx = bk_eLdx" (sxe-emit '(c_bk_eLdx) (cons 'c_bk_eLdx emits) '(bk_eLdx) (cons 'bk_eLdx olds) 0 '()))
 		(theorem F pub sxc_bk_eStx () #"sxb_bytes c_bk_eStx = bk_eStx" (sxe-emit '(c_bk_eStx) (cons 'c_bk_eStx emits) '(bk_eStx) (cons 'bk_eStx olds) 0 '()))
 		(theorem F pub sxc_bk_eShr ((K class)) #"sx_isNat K -> sxb_bytes (c_bk_eShr K) = bk_eShr (natv K)"
-			(sxe-emit '(c_bk_eShr K) (cons 'c_bk_eShr emits) '(bk_eShr (natv K)) (cons 'bk_eShr olds) 1 (vars '(K))))))
+			(sxe-emit '(c_bk_eShr K) (cons 'c_bk_eShr emits) '(bk_eShr (natv K)) (cons 'bk_eShr olds) 1 (vars '(K))))
+		(define ab-cong `(exp @ sylc pAddEq ,refl (sylc pAddEq (sylc pMulEq ,refl anl) anr)))
+		(theorem F sxc_rexCong ((A B C D class)) #"A = C -> B = D -> a64_rex A B = a64_rex C D" ab-cong)
+		(theorem F sxc_modrmCong ((A B C D class)) #"A = C -> B = D -> a64_modrm A B = a64_modrm C D" ab-cong)
+		# register-register emitters, the Nat bridges of `c-bk-hi`, `c-bk-lo`, `c-a64-rex`, `c-a64-modrm` as premises
+		(define (two-reg sx old)
+			(lets ((p (λ (k) (sxb-proj k 8))))
+				(sxe-emit `(,sx S D) (list sx 'c_bk_e3) `(,old (natv S) (natv D)) (list old 'bk_e3) 8
+					`(((c_a64_rex (c_bk_hi S) (c_bk_hi D)) (sylc c_a64_rexTy (Lsyl c_bk_hiTy ,(p 1)) (Lsyl c_bk_hiTy ,(p 2)))
+							(mEqTrd ,(p 7) (sylc sxc_rexCong ,(p 3) ,(p 4))))
+						((c_a64_modrm (c_bk_lo S) (c_bk_lo D)) (sylc c_a64_modrmTy (Lsyl c_bk_loTy ,(p 1)) (Lsyl c_bk_loTy ,(p 2)))
+							(mEqTrd ,(p 8) (sylc sxc_modrmCong ,(p 5) ,(p 6))))))))
+		(theorem F pub sxc_bk_eAddS ((S D class))
+			#"sx_isNat S -> sx_isNat D -> natv (c_bk_hi S) = bk_hi (natv S) -> natv (c_bk_hi D) = bk_hi (natv D) -> natv (c_bk_lo S) = bk_lo (natv S) -> natv (c_bk_lo D) = bk_lo (natv D) -> natv (c_a64_rex (c_bk_hi S) (c_bk_hi D)) = a64_rex (natv (c_bk_hi S)) (natv (c_bk_hi D)) -> natv (c_a64_modrm (c_bk_lo S) (c_bk_lo D)) = a64_modrm (natv (c_bk_lo S)) (natv (c_bk_lo D)) -> sxb_bytes (c_bk_eAdd S D) = bk_eAdd (natv S) (natv D)"
+			(two-reg 'c_bk_eAdd 'bk_eAdd))
+		(theorem F pub sxc_bk_eSubS ((S D class))
+			#"sx_isNat S -> sx_isNat D -> natv (c_bk_hi S) = bk_hi (natv S) -> natv (c_bk_hi D) = bk_hi (natv D) -> natv (c_bk_lo S) = bk_lo (natv S) -> natv (c_bk_lo D) = bk_lo (natv D) -> natv (c_a64_rex (c_bk_hi S) (c_bk_hi D)) = a64_rex (natv (c_bk_hi S)) (natv (c_bk_hi D)) -> natv (c_a64_modrm (c_bk_lo S) (c_bk_lo D)) = a64_modrm (natv (c_bk_lo S)) (natv (c_bk_lo D)) -> sxb_bytes (c_bk_eSub S D) = bk_eSub (natv S) (natv D)"
+			(two-reg 'c_bk_eSub 'bk_eSub))
+		(theorem F pub sxc_bk_eMovRS ((S D class))
+			#"sx_isNat S -> sx_isNat D -> natv (c_bk_hi S) = bk_hi (natv S) -> natv (c_bk_hi D) = bk_hi (natv D) -> natv (c_bk_lo S) = bk_lo (natv S) -> natv (c_bk_lo D) = bk_lo (natv D) -> natv (c_a64_rex (c_bk_hi S) (c_bk_hi D)) = a64_rex (natv (c_bk_hi S)) (natv (c_bk_hi D)) -> natv (c_a64_modrm (c_bk_lo S) (c_bk_lo D)) = a64_modrm (natv (c_bk_lo S)) (natv (c_bk_lo D)) -> sxb_bytes (c_bk_eMovR S D) = bk_eMovR (natv S) (natv D)"
+			(two-reg 'c_bk_eMovR 'bk_eMovR))))
