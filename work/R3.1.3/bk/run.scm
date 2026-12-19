@@ -113,7 +113,7 @@
 		# Every configuration reached from the start satisfies the invariant
 		(theorem F p4c_invReach ((L D class) (c0 w tr p r m c n t set))
 			#"p4c_ok L D -> p4c_init L D c0 w -> a64_start (p4c_image L D) p -> x_state (p4c_image L D) p r -> m = p4c_image L D -> a64_cfg p r m tr c -> foldVal c p4c_step n t -> p4c_inv L D c0 tr t"
-			(with-dummies (aux1 aux2 aux3 aux4 aux5)
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
 				(let*
 					((h (lambda (i) (bkR-h 7 i))) (gc (lambda (i) (list 'Lsyl (bkR-h 7 i) '(Lsyl anl anl))))
 						(sv (list 'mpbid (list 'Lsyl 'bkR_stateM (list 'Lsyl 'Teqcom (h 4))) (h 3))))
@@ -121,14 +121,27 @@
 						(exp
 							(exp
 								(exp (exp (exp (Lsyl (bi1i (!! relationAt a b (La1i p4cR_invCong))) (Lmpd ,(h 6) (Lsyl foldInduction (iand (!! iald e1 (a1d (Lsyl (bi2i (!! relationAt a b (La1i p4cR_invCong))) ,(bkR-ap 'p4c_invInit (h 0) (h 1) (h 2) sv (h 4) (h 5))))) (!! iald n1 (!! iald m1 (!! iald v1 (!! iald w1 (exp (a1d (exp (Lsyl (bi2i (!! relationAt a b (La1i p4cR_invCong))) (Lmpd anr (Lsyl (!! eal w1) (Lsyl anl (Lmpd (Lsyl (bi1i (!! relationAt a b (La1i p4cR_invCong))) anlr) ,(bkR-ap 'p4c_invNext (gc 0) (gc 1)))))))))))))))))))))))))))
+		(theorem F p4cR_mmEq ((M K P Q R S class) (bound p2 r2 m2 set))
+			#"M = K -> P = Q -> R = S -> (E. p2 E. r2 E. m2 x_mmapStep M P R p2 r2 m2 <-> E. p2 E. r2 E. m2 x_mmapStep K Q S p2 r2 m2)"
+			'(exp (exp (!! exeqd p2 (!! exeqd r2 (!! exeqd m2 (p4cX_mmD anll anlr anr)))))))
+		# The `mmap` conjunct of `p4c_next` at configuration `q s k v`, one variable at a time
+		(theorem F p4cR_mmE4 ((L D class) (p r m u t q s k v set) (bound p2 r2 m2 set))
+			#"u =s v -> (a64_cfg p r m u t -> E. p2 E. r2 E. m2 x_mmapStep m p r p2 r2 m2 -> m = p4c_image L D) -> m =s k -> r =s s -> p =s q -> a64_cfg q s k v t -> E. p2 E. r2 E. m2 x_mmapStep k q s p2 r2 m2 -> k = p4c_image L D"
+			(let* ((h (λ (i) (bkR-h 7 i))) (eq (λ (i) `(Lsyl (bi2i mSetEq) ,(h i))))
+					(cf `(mpbird (bitrd (Lsyl bkM_cfgT ,(h 0)) ,(bkS_nApp 'bkR_cfgPRM (list (h 4) (h 3) (h 2)))) ,(h 5)))
+					(mm `(mpbird ,(bkS_nApp 'p4cR_mmEq (list (eq 2) (eq 4) (eq 3))) ,(h 6))))
+				`(exp (exp (exp (exp (exp (exp (mEqTrd (opsSym ,(eq 2)) (Lmpd ,mm (Lmpd ,cf ,(h 1))))))))))))
+		(theorem F p4cR_mmGet ((L D class) (t q s k v set) (bound p r m u p2 r2 m2 set))
+			#"A. p A. r A. m A. u (a64_cfg p r m u t -> E. p2 E. r2 E. m2 x_mmapStep m p r p2 r2 m2 -> m = p4c_image L D) -> a64_cfg q s k v t -> E. p2 E. r2 E. m2 x_mmapStep k q s p2 r2 m2 -> k = p4c_image L D"
+			'(!! get p (Lcom12 (!! get r (Lcom12 (!! get m (Lcom12 (!! get u p4cR_mmE4))))))))
 		# Only the image calls `mmap`: a configuration reached from the start with an `mmap` step has the image as memory
 		(theorem F p4c_reachMm ((L D class) (c0 w tr p r m c n t q s k u set) (bound p2 r2 m2 set))
 			#"p4c_ok L D -> p4c_init L D c0 w -> a64_start (p4c_image L D) p -> x_state (p4c_image L D) p r -> m = p4c_image L D -> a64_cfg p r m tr c -> foldVal c p4c_step n t -> a64_cfg q s k u t -> E. p2 E. r2 E. m2 x_mmapStep k q s p2 r2 m2 -> k = p4c_image L D"
 			(let* ((h (λ (i) (bkR-h 9 i)))
-					(inv (bkS_nApp 'p4c_invReach (list (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7))))
-					(nx (bkS_nApp 'p4c_invNext (list (h 1) (h 2) inv))))
-				`(exp (exp (exp (exp (exp (exp (exp (exp
-					(Lmpd ,(h 9) (Lmpd ,(h 8) (Lsyl (!! eal u) (Lsyl (!! eal k) (Lsyl (!! eal s) (Lsyl (!! eal q) (Lsyl anrr ,nx)))))))))))))))))
+					(inv (bkS_nApp 'p4c_invReach (list (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (h 6))))
+					(nx (bkS_nApp 'p4c_invNext (list (h 0) (h 1) inv))))
+				(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
+					`(exp (exp (exp (exp (exp (exp (exp (exp (Lmpd ,(h 8) (Lmpd ,(h 7) (Lsyl p4cR_mmGet (Lsyl anrr ,nx)))))))))))))))
 		(theorem F p4c_invCfg ((L D class) (c0 tr t p r m u set))
 			#"p4c_inv L D c0 tr t -> a64_cfg p r m u t -> u = tr"
 			(with-dummies (aux1 aux2 aux3)

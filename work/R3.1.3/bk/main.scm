@@ -47,7 +47,7 @@
 							(exp (exp (exp ,(bkR-ap 'p4c_invReach (h 1) (h 2) (h 3) (h 4) (list 'Lsyl 'anll b) (list 'Lsyl 'anlr b) (list 'Lsyl 'anr b))))))))))
 		(theorem F p4cM_refCore ((L D class) (c0 w p r tr bit set) (bound n1 w1 q1 s1 m1 t1 set))
 			#"p4c_ok L D -> p4c_init L D c0 w -> a64_start (p4c_image L D) p -> x_state (p4c_image L D) p r -> (p4c_reach (p4c_image L D) p r tr n1 w1 /\ (a64_cfg q1 s1 m1 t1 w1 /\ zEmpty t1)) /\ x_exitStep m1 q1 s1 bit -> zEmpty tr /\ bk_exits L c0 bit"
-			(with-dummies (aux1)
+			(with-dummies (aux1 aux2 aux3 aux4)
 				(let*
 					((ok '(Lsyl anl (Lsyl anl (Lsyl anl anl)))) (init '(Lsyl anr (Lsyl anl (Lsyl anl anl))))
 						(start '(Lsyl anr (Lsyl anl anl))) (state '(Lsyl anr anl)) (reach '(Lsyl anll anr))

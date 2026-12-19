@@ -37,8 +37,7 @@
 			#"a64_cfg p r m tr t -> ~ E. p2 E. r2 E. m2 x_mmapStep m p r p2 r2 m2 -> A. p3 A. r3 A. m3 A. u (a64_cfg p3 r3 m3 u t -> E. p2 E. r2 E. m2 x_mmapStep m3 p3 r3 p2 r2 m2 -> m3 = p4c_image L D)"
 			(let ((inj '(sylc bk_cfgInj (anwll anl) anlr)))
 				`(exp (!! iald p3 (!! iald r3 (!! iald m3 (!! iald u (exp (exp (sylc absurd (anwll anr)
-					(mpbird (!! exeqd p2 (!! exeqd r2 (!! exeqd m2
-						(p4cX_mmD (Lsyl anrl (Lsyl anr ,inj)) (Lsyl anl ,inj) (Lsyl anl (Lsyl anr ,inj)))))) anr)))))))))))
+					(mpbird (Lsyl (!! exeqd p2 (!! exeqd r2 (!! exeqd m2 (p4cX_mmD (Lsyl anrl anr) anl (Lsyl anl anr))))) ,inj) anr)))))))))))
 		(theorem F p4cK_mmIm ((L D class) (tr p r m t set) (bound p3 r3 m3 u p2 r2 m2 set))
 			#"a64_cfg p r m tr t -> m = p4c_image L D -> A. p3 A. r3 A. m3 A. u (a64_cfg p3 r3 m3 u t -> E. p2 E. r2 E. m2 x_mmapStep m3 p3 r3 p2 r2 m2 -> m3 = p4c_image L D)"
 			'(exp (!! iald p3 (!! iald r3 (!! iald m3 (!! iald u (exp (exp (mEqTrd (opsSym (Lsyl anrl (Lsyl anr (sylc bk_cfgInj (anwll anl) anlr)))) (anwll anr))))))))))

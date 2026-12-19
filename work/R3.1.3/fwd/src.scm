@@ -186,7 +186,12 @@
 							(lambda (h1)
 								(tac-bind (ded (lambda (e) (list 'Lsyl 'bkK_wordC e)) (H 2) XW0) (lambda (h2) (tac-bind (ded (lambda (e) (list 'Lsyl 'bNatCong e)) (H 3) 'pZeroNat) (lambda (h3) (tac-bind (ded (lambda (e) (list 'Lsyl 'bNatCong e)) (H 4) 'pZeroNat) (lambda (h4) (tac-bind (ded (lambda (e) (list 'Teqeqd (list 'sylc 'pAddEq (list 'sylc 'pAddEq e '(La1i mEqId)) e) e)) (H 5) (list 'Teqtr (list 'pAddEq (bkM-add 0 8) 'mEqId) '(ax_mp tu8 pAdd0))) (lambda (h5) (let ((core (list 'a64f_store64 h1 h2 h3 h4 h5))) (let ((m2 (list 'mEqTrd '(Lsyl p4t_cSW0 wr_iteT) (list 'mEqTrd '(Lsyl p4t_cSW1 wr_iteT) '(Lsyl p4t_cSW2 (Lsyl p4t_cLe wr_iteT)))))) (refine (sExps 5 (list 'mpbid (list 'bitrd '(bkM_wrD wr_iteT (Lsyl Taddeq2 wr_iteT) wr_iteT) (list 'Lsyl 'p4t_cWr3 m2)) (list 'La1i core))))))))))))))))))))
 		# p4t-addE, p4t-subE, p4t-subRE: tactics, run where used
-		# Storing a word into data cell `C` of a memory holding the image: the cell ends before the heaps, which end the image
+		# The image's heap data starts at heap 0 and ends the file
+		(theorem F p4t_hEnd ((L D class)) #"p4c_ok L D -> pAdd (p4_hstart (p4c_total L) D mz) (p4_blobLen D) = p4_fileEnd (p4c_total L) D"
+			(let ((nO '(Lsyl bytes_nat (Lsyl p4_oldSeq (Lsyl anl p4cI_layout)))))
+				`(mEqTrd (Lsyl Taddeq1 (Taddeq2d (mEqTrd (Taddeq2d (La1i bkS_sumZero)) (Dadd02 ,nO))))
+					(Daddass (La1i p4_hdrNat) ,nO (La1i bkS_sumNat)))))
+		# Storing a word into data cell `C` of a memory holding the image: the cell ends before heap 0, within the image
 		(theorem F p4t_storeW ((L D class) (m set) (C V class))
 			#"p4c_ok L D -> p4c_mem L D m -> pNat C -> paLT C (bk_ncells (p4_old D)) -> x_word V -> a64_wr m (p4c_ca L C) V (seq_write m (p4cM_off L C) (wr_le64 V) u8)"
 			(let* ((h (lambda (i) `(Lsyl ,(sH 5 i) (Lsyl anl anl)))) (mem (h 2)) (seq `(Lsyl anll ,mem))
@@ -195,13 +200,15 @@
 					(nI `(mpbird (Lsyl bNatCong ,len) (Lsyl (Lsyl p4_fileNat (Lsyl anl p4cI_layout)) ,(sH 5 1))))
 					(le `(Lmpd (sylc word_compare ,nX ,nI) (eord (exp anr) (exp (sylc absurd (anwl (Lsyl anlr ,(sH 5 2))) anr)))))
 					(no `(Lsyl p4cM_offNat ,(h 3))) (n8 `(sylc pAddNat ,no (La1i tu8)))
-					(n1 '(Lsyl indNatCv (Lsyl anl (Lsyl anr anl)))) (n2 '(Lsyl indNatCv anrl))
-					(eq `(mEqTrd (opsSym (Daddass ,n8 ,n1 ,n2))
-						(mEqTrd (Lsyl Taddeq1 (mEqTrd (Lsyl anr (Lsyl anr anl)) (opsSym (Lsyl ,len (Lsyl anl anl))))) anrr)))
-					(st (sApp 'p4t_store64 seq (h 5) no `(sylc pAddNat ,n1 ,n2) eq)))
+					(n1 '(Lsyl indNatCv (Lsyl anl (Lsyl anr anl)))) (n2 '(Lsyl indNatCv anrl)) (nB '(La1i bkS_sumNat))
+					(n1B `(sylc pAddNat ,n1 ,nB))
+					(img `(mEqTrd (opsSym (Daddass ,n8 ,n1 ,nB))
+						(mEqTrd (Lsyl Taddeq1 (Lsyl anr (Lsyl anr anl))) (mEqTrd (Lsyl p4t_hEnd ,(h 1)) (opsSym (Lsyl ,len (Lsyl anl anl)))))))
+					(eq `(mEqTrd (opsSym (Daddass ,n8 ,n1B ,n2)) (mEqTrd (Lsyl Taddeq1 ,img) anrr)))
+					(st (sApp 'p4t_store64 seq (h 5) no `(sylc pAddNat ,n1B ,n2) eq)))
 				(with-dummies (aux1 aux2 aux3 aux4 aux5)
 					(sExps 5
-						`(opsUse (sylc (! p4cM_offFit L D C (p4_nh D)) ,(sH 5 3) ,(sH 5 4))
+						`(opsUse (sylc (! p4cM_offFit L D C mz) ,(sH 5 3) ,(sH 5 4))
 							(opsUse (Lsyl ,le anl) (mpbid (bkM_wrD (La1i mEqId) (opsSym (Lsyl p4cM_caOff ,(h 3))) (La1i mEqId)) ,st)))))))
 		# Advancing past an operation with an explicit next environment `g2` (R3.2.3's `p4cS_fadvV` hides it)
 		(theorem F p4t_advX ((L D class) (c0 J M T g w s m f a k m2 g2 set) (bound x y0 s2 set))

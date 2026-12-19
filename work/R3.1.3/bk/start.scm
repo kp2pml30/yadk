@@ -40,7 +40,7 @@
 						(bkE 6
 							`(iand
 								(!! iald t2 (exp (Lmpd (sylc p4c_stepCases (anwl ,cf) anr) (eord ,(each ok 'p4cK_okU) (eord (exp (sylc absurd (anwll ,ne) anr)) ,(each mm 'p4cT_okM))))))
-								(iand (!! iald p3 (!! iald r3 (!! iald m3 (!! iald u (!! iald bit (exp (exp (sylc absurd (Lsyl (!! get b (bi1d (noteqd bkK_exitB))) (anwll ,nx)) (mpbird (bkS_Tsyl3 bkK_exitC (Lsyl anrl (Lsyl anr (sylc bk_cfgInj (anwll ,cf) anlr))) (Lsyl anl (sylc bk_cfgInj (anwll ,cf) anlr)) (Lsyl anl (Lsyl anr (sylc bk_cfgInj (anwll ,cf) anlr)))) anr))))))))) (sylc p4cK_mmIm ,cf ,im))))))))
+								(iand (!! iald p3 (!! iald r3 (!! iald m3 (!! iald u (!! iald bit (exp (exp (sylc absurd (Lsyl (!! get b (bi1d (noteqd bkK_exitB))) (anwll ,nx)) (mpbird (bkS_Tsyl3 bkK_exitC (Lsyl anrl (Lsyl anr (sylc bk_cfgInj (anwll ,cf) anlr))) (Lsyl anl (sylc bk_cfgInj (anwll ,cf) anlr)) (Lsyl anl (Lsyl anr (sylc bk_cfgInj (anwll ,cf) anlr)))) anr))))))))) (sylc (!! p4cK_mmIm p3 r3 m3 u p2 r2 m2) ,cf ,im))))))))
 		(theorem F p4cT_trapN ((M P N class)) #"x_trap M P N -> N = pAdd P u2"
 			'(Lmpd Lid (eord (exp (Lsyl (absurd bkM_ne2a) (Lsyl anrl (Lsyl anr anr)))) (exp (Lsyl anrr (Lsyl anr anr))))))
 		(theorem F p4cT_slotSys ((M P class)) #"bk_slot M P bk_eSys -> pNat P -> x_sysPrefix M P"

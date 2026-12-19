@@ -316,7 +316,7 @@
 						(ins (sApp 'p4t_moveD slot '(La1i pZeroNat) `(La1i ,(bkM-lt 0 16)) '(La1i pZeroNat)))
 						(sR '(La1i (a64f_bankSet ir_setIsSet (bkLc_natSet pZeroNat) (bkLc_natSet pZeroNat))))
 						(seen1 (sApp 'p4t_adv ins '(La1i (bkLc_natSet (mpbi (bNatCong bkI_addr0) (bk_addrNat pZeroNat)))) sR `(Lsyl (!! iex m) ,meq8) seen0))
-						(boot (sApp 'p4tB_boot ok8 mimg8 sR `(mpbird (Lsyl p4t_seenCongP (La1i bkI_addr0)) ,seen1)))
+						(boot (sApp 'p4tB_boot ok8 mimg8 sR `(mpbird (bitrd (Lsyl p4t_seenCongP (La1i bkI_addr0)) ,(sApp 'p4t_seenCongSM '(La1i mEqId) meq8)) ,seen1)))
 						(ok (okAt 11)) (init `(Lsyl ,(sH 3 2) ,(H 1))) (B1 (H 3)) (B2 (H 4)) (j0eq `(Lsyl anr ,(H 8)))
 						(gr `(Lsyl anl ,(H 9))) (src `(Lsyl anl ,ok)) (ENT `(Lsyl anl (Lsyl anr ,B1))) (H2 `(Lsyl anr (Lsyl anr ,B1)))
 						(TYPED (sApp 'bkS_ftyped (sApp 'p4cS_fiH1 src ENT `(Lsyl anll ,B2)) H2 `(Lsyl anr ,B2)))
