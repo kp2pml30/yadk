@@ -278,7 +278,7 @@
 		(define (defs-body J M T B)
 			(let ((E (string-append "(list_nth_or " B " (c_idx_nat u) sx_None)")))
 				(string-append "A. u A. o (u ec. sxt_c_Idx -> p4c_defAt " Lo " (natv " J ") (natv " M ") (natv " T ") (sxb_idx u) o -> "
-					"(sx_head " E " = sym_Some /\\ o = sxb_tm (sxbb_tmG sxb_codeG) (sx_arg1 " E ")))")))
+					"(sx_head " E " = sym_Some /\\ o = sxb_tm (sxb_cvG sxb_codeG) (sx_arg1 " E ")))")))
 		(def F pub sxbt_defs ((X1 J M T B class) (dummy u o set)) wff (defs-body "J" "M" "T" "B"))
 		# a definitions env, the empty list where it is not one
 		(def F pub sxbt_fx ((B class)) class (string-append "ws_if (sx_isList " TOs " B) B sx_Nil"))
