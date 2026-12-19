@@ -50,8 +50,19 @@
 			#"c_r34_blocks M = sx_Some L -> c_r34_compile M A B K = c_p4c_compile__at_cv_eq L (c_r34_data M A B K)"
 			'(mEqTrd (Lsyl ws_ifT (mEqTrd (Lsyl sx_headEq Lid) (La1i sx_headNode)))
 				(sylc c_p4c_compile__at_cv_eqEq (mEqTrd (Lsyl sxtop_arg1Eq Lid) (La1i sx_arg1Node)) (La1i mEqId))))
+		# `ok` from `r34-compile` means `r34-blocks`, so `r34-fin`, returned `Some`
+		(theorem F sxtop_finOk ((M A B K class))
+			#"sx_head (c_r34_compile M A B K) = sym_ok -> c_r34_fin M = sx_Some (c_r34_fin_u M)"
+			(let* ((ne (λ (n eq) `(sylc absurd (La1i ,n) ,eq)))
+					(hd (λ (h x) `(mEqTrd (Lsyl Teqcom ,h) (mEqTrd (Lsyl sx_headEq ,x) (La1i sx_headNode)))))
+					(fN '(Lsyl ws_ifF (Lsyl anr anl)))
+					(bN '(Lsyl ws_ifF (Lsyl anr anl)))
+					(err (ne 'sym_ok_ne_err (hd '(Lsyl anl (Lsyl anl anl)) '(Lsyl ws_ifF anr)))))
+				`(casesd (exp (Lsyl ws_ifT anr))
+					(exp (casesd (exp ,(ne 'sym_Some_ne_None (hd 'anr fN)))
+						(exp (casesd (exp ,(ne 'sym_Some_ne_None (hd 'anr bN))) (exp ,err))))))))
 		(define M "(sxb_mod m)")
-		(define L "(sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V))")
+		(define L "(sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m)))")
 		(define R "(c_r34_compile m args bb kk)")
 		(define D "(c_r34_data m args bb kk)")
 		(define dat (s "r34_data " M " (sxb_nats args) (natv bb) (natv kk)"))
@@ -89,18 +100,19 @@
 					(Lsyl natvEq (sylc c_p4_hlenEq Lid (La1i mEqId))))))))
 		# The main theorem for the SX compiler: at typed `m`, `args`, `bb`, `kk`, when `c_r34_compile` returns `ok`,
 		# every exiting run of the ELF of its octets emits no event and exits 0 only when WASM returns, 1 only when it
-		# traps. Partial: `r34-fin` returns a state `V` (premise 5). The hypothesis `hB` is the statement of wave 3's
-		# `sxc_bun` at the guarded blocks and data, until it lands
-		(theorem F pub sxtop_final ((m args bb kk V class) (p r tr bit set) (bound k set)
-				(hB #"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)) -> sx_isc_Data sxt_c_CodeVal (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)) -> sxbt_bun sxb_bytesG (sxb_data (sxb_cvG sxb_codeG) (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk))) (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)) (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk))"))
-			(s (pre "sx_isc_Module m" "sx_isc_Seq sxt_Nat args" "sx_isNat bb" "sx_isNat kk" "c_r34_fin m = sx_Some V"
+		# traps. `r34-fin`'s state is `c_r34_fin_u m` (`ok` means it returned). The hypothesis `hB` is the statement
+		# of wave 3's `sxc_bun` at the guarded blocks and data, until it lands
+		(theorem F pub sxtop_final ((m args bb kk class) (p r tr bit set) (bound k set)
+				(hB #"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk)) -> sx_isc_Data sxt_c_CodeVal (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk)) -> sxbt_bun sxb_bytesG (sxb_data (sxb_cvG sxb_codeG) (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk))) (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk)) (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk))"))
+			(s (pre "sx_isc_Module m" "sx_isc_Seq sxt_Nat args" "sx_isNat bb" "sx_isNat kk"
 					(s "ws_valid " M) (s "fg_room " M " (natv bb) (r34_depth " M ")")
 					(s "fg_stk (ws_params (fe_fn " M " mz)) (sxb_nats args)") "paLT (natv kk) u20"
 					(s "sx_head " R " = sym_ok") (s "a64_start " El " p") (s "x_state " El " p r")
 					(s "p4c_run " El " p r tr bit"))
 				"zEmpty tr /\\ ((bit = mz /\\ E. k fe_wRet " M " (natv bb) (sxb_nats args) k) \\/ (bit = u1 /\\ fe_wTrap "
 				M " (natv bb) (sxb_nats args)))")
-			(let* ((q (λ (i) (hyp 13 i)))
+			# the old premise 5, `r34-fin` returning, from `ok` (premise 9)
+			(let* ((q (λ (i) (cond ((<= i 4) (hyp 12 i)) ((= i 5) `(Lsyl sxtop_finOk ,(hyp 12 9))) (else (hyp 12 (- i 1))))))
 					(finG (app 'sxc_r34_finG (q 1) (q 5)))
 					(stV `(Lsyl sx_isc_State_elE (Lsyl anl ,finG)))
 					(lbC (app 'sxc_lbConsE (q 1) stV `(Lsyl sxc_r34_entryB ,(q 1))))
@@ -136,4 +148,4 @@
 					(p7 (curry 5 `(mEqTrd ,(od c) (mEqTrd (Lsyl sxtop_outEq (Lsyl sxtop_compileAt ,hBl)) ,cv))))
 					(hs (append (list (o 1) (o 5) (o 6) (o 7) (o 8) (o 9) p7) (map o (iota 11 1 15)) (list (od o))
 						(map o (iota 15 1 19)))))
-				(with-dummies (a1 c1 u1) (curry 13 (apply app (cons 'sxtop_modI hs))))))))
+				(with-dummies (a1 c1 u1) (curry 12 (apply app (cons 'sxtop_modI hs))))))))
