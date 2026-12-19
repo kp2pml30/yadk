@@ -22,6 +22,8 @@ goal() {
 			x=$prev
 		fi
 		printf 'theorem dbl%s: $ nat_dbl (%s) = sx_B0 (%s) $;\n' "$2" "$x" "$x" ;;
+	isqrt) printf 'import "%s";\ntheorem isqrt%s: $ isqrt (%s) = %s $;\n' "$PWD/$d/tests/pilot.mm0" "$2" "$(nest sx_B1 "$2" sx_Z)" \
+		"$(nest sx_B1 $(($2 / 2)) sx_Z)" ;;
 	cdbl) printf 'import "%s";\ntheorem cdbl%s: $ dbl (%s) = %s $;\n' "$PWD/$d/tests/crec.mm0" "$2" "$(nest ms "$2" mz)" \
 		"$(nest ms $(($2 * 2)) mz)" ;;
 	esac
