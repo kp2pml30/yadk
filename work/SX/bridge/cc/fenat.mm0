@@ -4,3 +4,9 @@ import "../nat/xlen.mm0";
 import "../../cc/full/top/data.mm0";
 theorem sxc_le (X Y: class): $ sx_isNat X -> sx_isNat Y -> (nat_lt X (nat_inc Y) = sx_True <-> ws_le (natv X) (natv Y)) $;
 theorem sxc_leNlt (A B: class): $ pNat A -> pNat B -> ws_le A B -> ~ paLT B A $;
+theorem sxc_seqList (D: class): $ sx_isc_Seq sxt_Nat D -> sxb_bytes (c_seq_list D) = sxb_nats D $;
+--| The memory image: the data octets padded with zeros to the memory size, when they fit
+theorem sxc_image (D Z B W: class): $ sx_isc_Seq sxt_Nat D -> sx_isNat Z -> sxb_nats D = B -> natv Z = W -> ws_le (ws_len B) W ->
+  sxb_bytes (list_take_pad (c_seq_list D) Z sx_Z) = ws_image B W $;
+theorem sxc_memImage (M: class): $ sx_isc_Module M -> c_fits M = sx_True ->
+  sxb_bytes (list_take_pad (c_seq_list (c_mod_data M)) (c_mem_size M) sx_Z) = ws_image (ws_data (sxb_mod M)) (ws_memSize (sxb_mod M)) $;
