@@ -1,36 +1,43 @@
-# Wave 4c: the image `p4c_image` composed from its parts' bridges: the writer's `sxc_wr_image` here, the body and the
-# patch at E's `cv-eq` instance as premises (per-part, so no flat byte tree), and `p4c_compile` from it
+# Wave 4c: `p4c_image` at E's `cv-eq` instance from the image bridge of `c_p4_image` (sx-bytes' `sxc_p4_image`, a
+# premise here), and `p4c_compile` from it
 (define-library (SX bridge cc pimage)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
 		(SX bridge nat tac)
-		(only (SX bridge bridge) sxb-isnat)
+		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-lemma bkLc-cong)
 		(prefix (only (SX bridge cc image) F) SX/bridge/cc/image:)
-		(prefix (only (SX bridge cc wrw) F) SX/bridge/cc/wrw:))
+		(prefix (only (SX bridge cc wrcong) F sxc-wr-tab) SX/bridge/cc/wrcong:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/pimage"))
 		(import-unit F SX/bridge/cc/image:F)
-		(import-unit F SX/bridge/cc/wrw:F)
+		(import-unit F SX/bridge/cc/wrcong:F)
 		(define (proj k n) (if (= n 1) 'Lid (apply an (if (= k (- n 1)) '(r) (append (map (λ (_) 'l) (iota 0 1 (- n 1 k))) (if (= k 0) '() '(r)))))))
 		(define (curried n f) (fold (λ (p _) `(exp ,p)) (f (λ (k) (proj k n))) (iota 1 1 n)))
-		(def F pub sxc_bodyCv ((L D class)) class
-			#"c_p4_body (c_p4c_E__at_cv_eq L D) (c_p4c_total L) (c_p4c_DV__at_cv_eq L D) D")
-		(def F pub sxc_wimgCv ((L D class)) class #"c_wr_image c_bk_T0 c_bk_Z0 c_bk_Z0 (sx_B1 sx_Z) (sxc_bodyCv L D)")
-		(theorem F sxc_patchEq ((A B class)) #"A = B -> bk_patch A = bk_patch B" '(:steps (by cong)))
-		(theorem F sxc_wrImgEq ((A B C N X A1 B1 C1 N1 X1 class))
-			#"A = A1 -> B = B1 -> C = C1 -> N = N1 -> X = X1 -> wr_image A B C N X = wr_image A1 B1 C1 N1 X1" '(:steps (by cong)))
-		(theorem F sxc_natv1 () #"natv (sx_B1 sx_Z) = u1" '(mEqTr (ax_mp sx_isNat_Z natv_B1) (ax_mp natv_Z Tb1eq)))
-		(theorem F sxc_T0b () #"sxb_bytes c_bk_T0 = bk_T0" '(mEqTr (ax_mp c_bk_T0Ty sxb_bytesIx) sxc_bk_T0))
-		(theorem F sxc_Z0b () #"sxb_bytes c_bk_Z0 = bk_Z0" '(mEqTr (ax_mp c_bk_Z0Ty sxb_bytesIx) sxc_bk_Z0))
+		(define t0 SX/bridge/cc/wrcong:sxc-wr-tab)
+		# `p4_image`'s congruence in the slot count
+		(theorem F sxc_cg_xg_pre_1 ((E Xc Yc class)) #"Xc = Yc -> xg_pre E Xc = xg_pre E Yc"
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5) (bkLc-cong t0 'xg_pre 1))))
+		(define t0 (bkLc-lemma t0 'xg_pre mm1-undef 'sxc_cg_xg_pre_1))
+		(theorem F sxc_cg_p4_slotsLen_0 ((Xc Yc class)) #"Xc = Yc -> p4_slotsLen Xc = p4_slotsLen Yc"
+			(mm1-proof (bkLc-cong t0 'p4_slotsLen 0)))
+		(define t0 (bkLc-lemma t0 'p4_slotsLen 'sxc_cg_p4_slotsLen_0))
+		(theorem F sxc_cg_p4_oldLen_0 ((D Xc Yc class)) #"Xc = Yc -> p4_oldLen Xc D = p4_oldLen Yc D"
+			(mm1-proof (bkLc-cong t0 'p4_oldLen 0)))
+		(define t0 (bkLc-lemma t0 'p4_oldLen 'sxc_cg_p4_oldLen_0 mm1-undef))
+		(theorem F sxc_cg_p4_oldBody_1 ((E V D Xc Yc class)) #"Xc = Yc -> p4_oldBody E Xc V D = p4_oldBody E Yc V D"
+			(mm1-proof (bkLc-cong t0 'p4_oldBody 1)))
+		(define t0 (bkLc-lemma t0 'p4_oldBody mm1-undef 'sxc_cg_p4_oldBody_1 mm1-undef mm1-undef))
+		(theorem F sxc_cg_p4_body_1 ((E V D Xc Yc class)) #"Xc = Yc -> p4_body E Xc V D = p4_body E Yc V D"
+			(mm1-proof (bkLc-cong t0 'p4_body 1)))
+		(define t0 (bkLc-lemma t0 'p4_body mm1-undef 'sxc_cg_p4_body_1 mm1-undef mm1-undef))
+		(theorem F pub sxc_cg_p4_image_1 ((E V D Xc Yc class)) #"Xc = Yc -> p4_image E Xc V D = p4_image E Yc V D"
+			(mm1-proof (bkLc-cong t0 'p4_image 1)))
 		(theorem F pub sxc_p4c_imageCv ((G L Ld D class))
-			#"sx_isList sxa_byteT (sxc_bodyCv L D) -> sxb_bytes (sxc_bodyCv L D) = p4_body (p4c_E Ld (sxb_data G D)) (p4c_total Ld) (p4c_DV Ld (sxb_data G D)) (sxb_data G D) -> sxb_bytes (c_bk_patch (sxc_wimgCv L D)) = bk_patch (sxb_bytes (sxc_wimgCv L D)) -> sxb_bytes (c_p4c_image__at_cv_eq L D) = p4c_image Ld (sxb_data G D)"
-			(curried 3 (λ (h)
-				(let ((wr (mp* 'sxc_wr_image '(La1i c_bk_T0Ty) '(La1i c_bk_Z0Ty) '(La1i c_bk_Z0Ty) `(La1i ,(sxb-isnat 1)) (h 0)))
-						(args (mp* 'sxc_wrImgEq '(La1i sxc_T0b) '(La1i sxc_Z0b) '(La1i sxc_Z0b) '(La1i sxc_natv1) (h 1))))
-					(tr (h 2) `(Lsyl sxc_patchEq ,(tr wr args)))))))
+			#"natv (c_p4c_total L) = p4c_total Ld -> sxb_bytes (c_p4_image (c_p4c_E__at_cv_eq L D) (c_p4c_total L) (c_p4c_DV__at_cv_eq L D) D) = p4_image (p4c_E Ld (sxb_data G D)) (natv (c_p4c_total L)) (p4c_DV Ld (sxb_data G D)) (sxb_data G D) -> sxb_bytes (c_p4c_image__at_cv_eq L D) = p4c_image Ld (sxb_data G D)"
+			(curried 2 (λ (h) (tr (h 1) `(Lsyl sxc_cg_p4_image_1 ,(h 0))))))
 		(theorem F pub sxc_p4c_compileImg ((G L Ld D class))
-			#"sx_isc_Data sxt_c_CodeVal D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld -> sx_isList sxa_byteT (sxc_bodyCv L D) -> sxb_bytes (sxc_bodyCv L D) = p4_body (p4c_E Ld (sxb_data G D)) (p4c_total Ld) (p4c_DV Ld (sxb_data G D)) (sxb_data G D) -> sxb_bytes (c_bk_patch (sxc_wimgCv L D)) = bk_patch (sxb_bytes (sxc_wimgCv L D)) -> p4c_src Ld (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile Ld (sxb_data G D)"
-			(curried 7 (λ (h)
-				(mp* 'sxc_p4c_compileCv (h 0) (h 1) (h 2) `(Lsyl ax_1 ,(mp* 'sxc_p4c_imageCv (h 3) (h 4) (h 5))) (h 6)))))))
+			#"sx_isc_Data sxt_c_CodeVal D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld -> sxb_bytes (c_p4_image (c_p4c_E__at_cv_eq L D) (c_p4c_total L) (c_p4c_DV__at_cv_eq L D) D) = p4_image (p4c_E Ld (sxb_data G D)) (natv (c_p4c_total L)) (p4c_DV Ld (sxb_data G D)) (sxb_data G D) -> p4c_src Ld (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile Ld (sxb_data G D)"
+			(curried 5 (λ (h)
+				(mp* 'sxc_p4c_compileCv (h 0) (h 1) (h 2) `(Lsyl ax_1 ,(mp* 'sxc_p4c_imageCv (h 2) (h 3))) (h 4)))))))
