@@ -13,7 +13,7 @@
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 load)
 		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (core place) (out mmu) (out mmb) (out link)
 		(only (ya sys) sys-export-keys sys-library-sources) (only (ya cache) make-cache cache-sweep)
-		(only (ya hash) blake3) (only (ya par) par-jobs))
+		(only (ya hash) blake3))
 	(export proof-main open-run ready-decls placed form-lines decl-line)
 	(begin
 		(define (split-lines s)
@@ -166,10 +166,10 @@
 
 		(define (run-store run) (if (eq? (opt run 'store) 'c) c-store reference-store))
 
-		# the declarations of run as run-decls takes them: with a cache or more than 1 job, units read from
-		# the cache or elaborated in jobs first
+		# the declarations of run as run-decls takes them: units read from the cache or elaborated in jobs
+		# first, even with 1 job and no cache, so that the run holds each unit's pieces, not its proofs
 		(define (ready-decls sys run)
-			(if (and (or (opt run 'cache) (> (par-jobs sys) 1)) (not (opt run 'only)))
+			(if (not (opt run 'only))
 				(par-decls sys run (run-store run) (opt run 'decls))
 				(opt run 'decls)))
 
