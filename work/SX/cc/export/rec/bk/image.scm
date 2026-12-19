@@ -1,0 +1,15 @@
+# sx-cc-bk-image with its recursive functions, over the cut export and yair's names with c_
+(define-library (SX cc export rec bk image)
+	(import (owl toplevel)
+		(core file)
+		(only (SX export export) sx-export)
+		(only (SX cc yair) sx-cc-yair)
+		(only (SX cc bk image) sx-cc-bk-image)
+		(prefix (only (SX cc export bk image) F) SX/cc/export/bk/image:)
+		(prefix (only (SX cc export rec bk layout) F) SX/cc/export/rec/bk/layout:))
+	(export F)
+	(begin
+		(define F (unit "SX/cc/export/rec/bk/image"))
+		(import-unit F SX/cc/export/bk/image:F)
+		(import-unit F SX/cc/export/rec/bk/layout:F)
+		(generate F (sx-export sx-cc-bk-image "" (list (cons sx-cc-yair "c_")) 'best))))
