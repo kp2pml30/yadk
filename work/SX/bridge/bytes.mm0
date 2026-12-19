@@ -35,6 +35,13 @@ theorem sxb_repX (X Y N: class): $ X = Y -> seq_rep X N = seq_rep Y N $;
 theorem sxb_repSeq (X N: class): $ pNat N -> ws_isSet X -> seq_of (seq_rep X N) N seq_univ $;
 theorem sxb_repOne (X: class): $ seq_rep X (ms mz) = bytes_one X $;
 theorem sxb_repAdd (X N M: class): $ pNat N -> pNat M -> ws_isSet X -> bytes_cat (seq_rep X N) N (seq_rep X M) = seq_rep X (pAdd N M) $;
+--| Extensionality of byte graphs: classes of pairs with the same `bytes_at` are equal
+def sxb_rel (A: class) (.t .i .b: set): wff = $ A. t (t ec. A -> E. i E. b zOp i b t) $;
+theorem sxb_relExt (A B: class) {i b: set}: $ sxb_rel A -> sxb_rel B -> A. i A. b (bytes_at A i b <-> bytes_at B i b) -> A = B $;
+theorem sxb_graphRel {x y: set} (P: wff x y): $ sxb_rel (relationClass x y P) $;
+theorem sxb_seqRel (S N V: class): $ seq_of S N V -> sxb_rel S $;
+theorem sxb_graphExt {x y i b: set} (P Q: wff x y):
+  $ A. i A. b (bytes_at (relationClass x y P) i b <-> bytes_at (relationClass x y Q) i b) -> relationClass x y P = relationClass x y Q $;
 --| Lookup: a typed list decodes to the index graph `sxb_ix` of its `ir_pair` chain
 theorem sxb_nthEqY (L J Y Z: class): $ Y = Z -> (bk_nth L J Y <-> bk_nth L J Z) $;
 theorem sxb_ixEq (L M: class): $ L = M -> sxb_ix L = sxb_ix M $;

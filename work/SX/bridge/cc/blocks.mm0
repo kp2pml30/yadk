@@ -1,0 +1,8 @@
+import "fin.mm0";
+import "tmpl.mm0";
+import "wasmfn.mm0";
+--| `r34-entry`: the decoded entry block is the old one
+theorem sxc_r34_entryB (X: class): $ sx_isc_Module X -> sxb_ap (sxb_blkG sxb_codeG) (c_r34_entry X) = r34_entry (sxb_mod X) $;
+--| `r34-blocks` at a returned state: the decoded block list is `r34_blocks`
+theorem sxc_r34_blocksG (M V X: class): $ sx_isc_Module M -> c_r34_fin M = sx_Some V -> c_r34_blocks M = sx_Some X ->
+  sxb_gl (sxb_blkG sxb_codeG) X = r34_blocks (sxb_mod M) $;
