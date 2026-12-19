@@ -45,6 +45,8 @@ libraries load from their sources or from `profile/` of the library cache, never
 preloaded. Code of the image's libraries is named by what they export, `#<code N
 bytes shared by ...>` code several of them reach. Total follows a continuation to
 the first closed value that takes 1 argument, so it may stop early, and tail
-calls leave no frame. `--bootstrap` and `--preload` ignore `YA_PROF`. Off, the
+calls leave no frame. `YA_PROF_CALLERS=NAME`, NAME a row's name such as `get
+(owl ff)`, adds a table of NAME's self samples by the nearest pending definition
+of another name, found the same way. `--bootstrap` and `--preload` ignore `YA_PROF`. Off, the
 cost is a thread-local load and a branch per call and return: 1.9% more
 instructions for `(fib 32)`, little but calls and returns.

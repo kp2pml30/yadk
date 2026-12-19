@@ -32,6 +32,7 @@ static _Thread_local int timed_here; /* whether a profile's timer ticks for this
 static struct prof *profile;
 static struct prof *parked;   /* the profiles of workers that ended, under merging */
 static pthread_mutex_t merging = PTHREAD_MUTEX_INITIALIZER;
+static char *callers_of;      /* $YA_PROF_CALLERS, the name whose self samples go to its callers */
 
 /* a key's counts: of a procedure, by its code and literals, or of a code, by its bytes alone, for
    the code of procedures made at run time and code no procedure key names */
@@ -49,6 +50,7 @@ struct entry {
 struct name {
    char *label;
    word total, stamp;
+   word calls;                 /* self samples of callers_of with this as its nearest other name */
 };
 
 struct prof {
@@ -61,7 +63,8 @@ struct prof {
    int32_t *byname;            /* open addressing by label: name + 1, 0 for a free slot */
    size_t capbyname;
    word samples, worker_samples, stacks, gc_ticks, collections, truncated;
-   word stamp;                 /* of the last stack sample, which entries and names count once */
+   word called, uncalled;      /* self samples of callers_of, those with no named caller */
+   word stamp;                /* of the last stack sample, which entries and names count once */
    uint64_t gc_ns, alloc;
    size_t alloc_mark;          /* the heap's used words after the last collection */
    struct timespec cpu0;
@@ -257,7 +260,7 @@ static int32_t add_name(struct prof *p, const char *label, size_t len) {
    }
    if (!(p->names[p->nnames].label = strndup(label, len)))
       oom();
-   p->names[p->nnames].total = p->names[p->nnames].stamp = 0;
+   p->names[p->nnames].total = p->names[p->nnames].stamp = p->names[p->nnames].calls = 0;
    p->byname[i] = p->nnames + 1;
    return p->nnames++;
 }
@@ -371,6 +374,7 @@ static void merge(struct prof *p, struct prof *w) {
    for (size_t i = 0; i < w->nnames; i++) {
       int32_t name = name_from(p, w, i);
       p->names[name].total += w->names[i].total;
+      p->names[name].calls += w->names[i].calls;
    }
    for (size_t i = 0; i < w->cap; i++) {
       struct entry *we = &w->entries[i], *e;
@@ -388,6 +392,7 @@ static void merge(struct prof *p, struct prof *w) {
    }
    p->samples += w->samples, p->worker_samples += w->samples, p->stacks += w->stacks;
    p->gc_ticks += w->gc_ticks, p->collections += w->collections, p->truncated += w->truncated;
+   p->called += w->called, p->uncalled += w->uncalled;
    p->gc_ns += w->gc_ns, p->alloc += w->alloc;
 }
 
@@ -405,7 +410,7 @@ void prof_merged(struct vm *v) {
 }
 
 void prof_start(struct vm *v, const char *path) {
-   const char *top = getenv("YA_PROF_TOP");
+   const char *top = getenv("YA_PROF_TOP"), *of = getenv("YA_PROF_CALLERS");
    struct sigaction sa = { 0 };
    const char *pid = strstr(path, "%p");
    size_t len = strlen(path) + 24;
@@ -422,6 +427,8 @@ void prof_start(struct vm *v, const char *path) {
    else
       memcpy(p->path, path, strlen(path) + 1);
    p->top = top && atol(top) > 0 ? atol(top) : 30;
+   if (of && *of && !(callers_of = strdup(of)))
+      oom();
    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &p->cpu0);
    profile = p;
 }
@@ -464,6 +471,26 @@ static void stack(struct prof *p, const word *code, word callable, word cont, wo
    }
 }
 
+/* self ticks of name, callers_of, counted for the first continuation from cont of another name */
+static void called(struct prof *p, int32_t name, word cont, word ticks) {
+   p->called += ticks;
+   for (uint depth = 0; procp(cont) && code_of(cont) && depth < DEPTH; depth++) {
+      word n = objsize(V(cont)), next = IFALSE;
+      int32_t caller = running(p, code_of(cont), cont)->name;
+      if (caller != name) {
+         if (caller < 0)
+            break;
+         p->names[caller].calls += ticks;
+         return;
+      }
+      for (word i = 2; i < n && next == IFALSE; i++)
+         if (contp(G(cont, i)))
+            next = G(cont, i);
+      cont = next;
+   }
+   p->uncalled += ticks;
+}
+
 /* the ticks taken, and those of C functions the code ran, counted for code run by callable, with
    continuation cont pending */
 static void take(struct vm *v, const word *code, word callable, word cont) {
@@ -474,8 +501,12 @@ static void take(struct vm *v, const word *code, word callable, word cont) {
       return;
    }
    if (ticks) {
-      running(p, code, callable)->self += ticks;
+      struct entry *e = running(p, code, callable);
+      int32_t name = e->name;
+      e->self += ticks;
       p->samples += ticks;
+      if (callers_of && name >= 0 && !strcmp(p->names[name].label, callers_of))
+         called(p, name, cont, ticks);
    }
    stack(p, code, callable, cont, ticks + prof_pending);
    prof_pending = 0;
@@ -631,6 +662,27 @@ static void table(FILE *out, const char *title, struct row *rows, size_t n, stru
          percent(rows[i].total, p->stacks), (unsigned long)rows[i].total, rows[i].label ? rows[i].label : rows[i].own);
 }
 
+static int by_calls(const void *a, const void *b) {
+   const struct name *x = *(struct name *const *)a, *y = *(struct name *const *)b;
+   return x->calls != y->calls ? (x->calls < y->calls ? 1 : -1) : strcmp(x->label, y->label);
+}
+
+static void callers(FILE *out, struct prof *p) {
+   struct name **rows = calloc(p->nnames + 1, sizeof *rows);
+   size_t n = 0;
+   if (!rows)
+      oom();
+   for (size_t i = 0; i < p->nnames; i++)
+      if (p->names[i].calls)
+         rows[n++] = &p->names[i];
+   qsort(rows, n, sizeof *rows, by_calls);
+   fprintf(out, "\ncallers of %s: %lu self samples, %lu with no named caller\n  calls%%    calls  caller\n", callers_of,
+      (unsigned long)p->called, (unsigned long)p->uncalled);
+   for (size_t i = 0; i < n && i < (size_t)p->top; i++)
+      fprintf(out, "%7.2f %8lu  %s\n", percent(rows[i]->calls, p->called), (unsigned long)rows[i]->calls, rows[i]->label);
+   free(rows);
+}
+
 static void report(struct prof *p, FILE *out) {
    struct timespec cpu;
    size_t n = p->nnames, k = 0;
@@ -675,6 +727,8 @@ static void report(struct prof *p, FILE *out) {
    table(out, "by self", rows, n, p);
    qsort(rows, n, sizeof *rows, by_total);
    table(out, "by total", rows, n, p);
+   if (callers_of)
+      callers(out, p);
    free(rows);
 }
 
@@ -691,7 +745,8 @@ static void finish(struct vm *v, FILE *out) {
          fclose(out);
    }
    free_prof(p);
-   profile = v->prof = NULL;
+   free(callers_of);
+   profile = v->prof = NULL, callers_of = NULL;
 }
 
 void prof_finish(struct vm *v) {

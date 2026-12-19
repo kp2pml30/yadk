@@ -178,6 +178,25 @@ blake=$(awk '/^by self/ { t = 1 } t && / \(C\)$/ { print $1, $NF, $(NF - 1); exi
 [[ $blake == *' (C) blake3' ]] && awk -v s="${blake%% *}" 'BEGIN { exit !(s > 50) }' ||
 	fail "ext: the hash is not the top C row: $blake" "$(<"${reports[0]}")"
 
+# YA_PROF_CALLERS: spin's samples by its callers, 1 to 2, in jobs too
+cat >callers.scm <<'EOF'
+(import (owl toplevel) (ya par) (prof hot))
+
+(define (few n) (+ 1 (spin n 0)))
+(define (many n) (+ 1 (spin (* 2 n) 0)))
+
+(define (main sys)
+   (debug-print (fold + 0 (par-map (λ (n) (+ (few n) (many n))) '(1000000 1000000))))
+   0)
+EOF
+YA_LISP_JOBS=2 YA_PROF=callers.txt YA_PROF_CALLERS='spin (prof hot)' "$lisp" callers.scm 2>callers.err ||
+	fail "callers: $(<callers.err)"
+calls() { awk -v name="$1" '/^callers of / { t = 1; next } t && substr($0, 19) == name { print $1; exit }' callers.txt; }
+few=$(calls few) many=$(calls many)
+awk -v f="$few" -v m="$many" 'BEGIN { exit !(f > 25 && f < 41 && m > 59 && m < 75) }' ||
+	fail "callers: few $few%, many $many%:" "$(<callers.txt)"
+! grep -q '^callers of' loop.txt || fail "callers reported without YA_PROF_CALLERS"
+
 code=0
 YA_PROF=missing/report.txt "$lisp" main.scm 2>missing.err || code=$?
 [[ $code == 3 ]] && grep -q 'YA_PROF: cannot write missing/report.txt' missing.err || fail "unwritable: $code $(<missing.err)"
