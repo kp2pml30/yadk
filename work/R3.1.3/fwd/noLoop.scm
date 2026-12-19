@@ -10,11 +10,12 @@
 		(define F (unit "R3.1.3/fwd/noLoop"))
 		(import-unit F R3.1.3/fwd/r34t:F)
 		(import-unit F R3.1.3/fwd/det:F)
-		# From rip `p` and bank `r`, every run of image `Y` stays silent, does not stop before step `n`, takes no more than `n`
-		# steps, and at step `n` is at the Linux `exit` call with status `bit`. So no run diverges, emits an event or gets stuck.
-		# `Y` is a set, so that a run exists at all
+		# From rip `p` and bank `r`, every run of image `Y` on the byte machine stays silent, takes no more than `n` steps, and
+		# either faults at startup, on a `ud2` within its first 256 steps (a failed `mmap`), or does not stop before step `n`
+		# and at step `n` is at the Linux `exit` call with status `bit`. So no run diverges, emits an event or gets stuck
+		# elsewhere. `Y` is a set, so that a run exists at all
 		(def F r34b_must ((Y class) (p r bit set) (dummy y n tr j w q s m w2 o set)) wff
-			#"E. y y = Y /\ E. n (pNat n /\ A. tr A. j A. w (pNat j -> p4c_reach Y p r tr j w -> (~ paLT n j /\ E. q E. s E. m (a64_cfg q s m tr w /\ ((j = n -> x_exitStep m q s bit) /\ (paLT j n -> E. w2 E. o (zOp w w2 o /\ o e. p4c_step)))))))")
+			#"E. y y = Y /\ E. n (pNat n /\ A. tr A. j A. w (pNat j -> p4c_reach Y p r tr j w -> (~ paLT n j /\ E. q E. s E. m (a64_cfg q s m tr w /\ ((paLT j u100 /\ x_ud2 m q) \/ ((j = n -> x_exitStep m q s bit) /\ (paLT j n -> E. w2 E. o (zOp w w2 o /\ o e. p4c_step))))))))")
 
 		(theorem F r34b_edge ((w w2 set) (bound o set))
 			#"E. o (zOp w w2 o /\ o e. p4c_step) <-> iterEdge w w2 p4c_step"
@@ -164,8 +165,8 @@
 				(split #"r34b_must Y p r bit -> E. y y = Y /\ E. n (pNat n /\ r34b_due Y p r bit n)" r34b_mustDue)
 				(!! opsUse n (Lsyl anr split) @ !! opsElim j @ !! opsElim w @ !! opsElim q @ !! opsElim s @ !! opsElim m @
 					!! opsElim t @ exp @ Lsyl one (iand (anwl (iand (Lsyl anr anr) (Lsyl anl anr))) anr))))
-		(theorem F pub r34b_mustBound ((Y class) (p r bit set) (bound n tr j w w2 o set))
-			#"r34b_must Y p r bit -> E. n (pNat n /\ A. tr A. j A. w (p4c_reach Y p r tr j w -> ~ paLT n j /\ (paLT j n -> E. w2 E. o (zOp w w2 o /\ o e. p4c_step))))"
+		(theorem F pub r34b_mustBound ((Y class) (p r bit set) (bound n tr j w q s m w2 o set))
+			#"r34b_must Y p r bit -> E. n (pNat n /\ A. tr A. j A. w (p4c_reach Y p r tr j w -> ~ paLT n j /\ (paLT j n -> E. q E. s E. m (a64_cfg q s m tr w /\ (paLT j u100 /\ x_ud2 m q)) \/ E. w2 E. o (zOp w w2 o /\ o e. p4c_step))))"
 			(proof
 				(at #"r34b_due Y p r bit n /\ p4c_reach Y p r tr j w -> r34b_due Y p r bit n /\ pNat j /\ p4c_reach Y p r tr j w"
 					(iand (iand anl (Lsyl r34b_reachNat anr)) anr))

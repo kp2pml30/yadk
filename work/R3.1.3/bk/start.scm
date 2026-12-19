@@ -71,7 +71,7 @@
 					`(!! opsUseNat k ,(bkA 3 1)
 						(mEqTrd (opsSym (Lsyl x_atCong anrr))
 							(mEqTrd (Lmpd ,keep (Lsyl (!! eal k) (Lsyl anr (Lsyl ,(bkA 3 2) anl)))) (Lsyl x_atCong anrr)))))))
-		(theorem F p4cT_callSt ((M N R S Z class) (bound j set))
+		(theorem F p4cT_callSt ((M N R S Z class) (bound i j set))
 			#"x_seq M -> x_word N -> A. j (word_below (ms u10) j -> x_word (x_reg R j)) -> x_word Z -> x_callEffect R S Z -> x_state M N S"
 			(letrec*
 				((h (λ (k) (bkA 5 k))) (lift (λ (d t) (if (= d 0) t (lift (- d 1) (list 'anwl t)))))
@@ -81,10 +81,10 @@
 					(kept `(mpbird (Lsyl bkK_wordC (Lmpd (iand (iand ,(neg 1) ,(neg 2)) (iand ,(neg 3) ,(neg 4))) (Lsyl (!! eal i) (Lsyl anr ,(lift 5 (h 5))))))
 						(sylc bkK_regsAt ,(lift 5 (h 3)) ,(at 4))))
 					(by (λ (d sel) `(exp (mpbird (Lsyl bkK_wordC (Lsyl x_atCong anr)) ,(ce d sel))))))
-				(bkE 5
+				(with-dummies (aux1 aux2 aux3 aux4) (bkE 5
 					`(iand (iand ,(h 1) ,(h 2))
 						(!! iald i (exp (casesd (exp (mpbird (Lsyl bkK_wordC (mEqTrd (Lsyl x_atCong anr) ,(ce 2 'anll))) ,(lift 2 (h 4))))
-							(exp (casesd ,(by 3 'anlr) (exp (casesd ,(by 4 'anrl) (exp (casesd ,(by 5 'anrr) (exp ,kept))))))))))))))
+							(exp (casesd ,(by 3 'anlr) (exp (casesd ,(by 4 'anrl) (exp (casesd ,(by 5 'anrr) (exp ,kept)))))))))))))))
 		(theorem F p4cT_regW ((M P R J class)) #"x_state M P R -> pNat J -> paLT J u10 -> x_word (x_reg R J)"
 			(let* ((h (λ (k) (list 'anwl (bkA 3 k)))) (nj `(mpbird (Lsyl bNatCong anrr) ,(h 2)))
 					(below `(iand (Lsyl anl anr)
@@ -92,11 +92,11 @@
 				(bkE 3
 					`(!! opsUseNat j ,(bkA 3 2)
 						(mpbid (Lsyl bkK_wordC (Lsyl x_atCong anrr)) (Lmpd ,below (Lsyl (!! eal j) (Lsyl anr ,(h 1)))))))))
-		(theorem F p4cT_outR ((L D R S class) (m set)) #"x_reg S x_rax = x_reg R x_rax -> p4c_sOut L D R m -> p4c_sOut L D S m"
+		(theorem F p4cT_outR ((L D class) (r s m set)) #"x_reg s x_rax = x_reg r x_rax -> p4c_sOut L D r m -> p4c_sOut L D s m"
 			'(exp @ mpbird (imeqd (Teqeq1d anl) biidd) anr))
 		(theorem F p4cT_leLt ((A B C class)) #"pNat A -> paLT B C -> word_le A B -> paLT A C"
 			(let ((lt '(mpbird (Lsyl word_ltCongL (Lsyl anr anr)) (Lsyl anlr anl))))
-				`(exp @ exp @ !! opsUse k anr @ Lmpd (sylc bkL_addLe (Lsyl anll anl) (Lsyl anl anr)) @ eord
+				`(exp @ exp @ !! opsUse k anr @ Lmpd (sylc bkL_addLe (Lsyl anll anl) (Lsyl indNatCv (Lsyl anl anr))) @ eord
 					(exp @ bkS_Tsyl3 ordTrans (anwl @ Lsyl anll anl) anr (anwl ,lt)) (exp @ mpbird (Lsyl word_ltCongL anr) (anwl ,lt)))))
 		(theorem F p4cT_extLt ((L D class)) #"p4c_ok L D -> paLT (p4_extent (p4c_total L) D) u80000000"
 			(let* ((ne '(Lsyl p4_extentNat (Lsyl anl p4cI_layout))) (nb `(La1i ,(bkM-nat 4194304)))
@@ -114,20 +114,20 @@
 					(sum `(Teqtr (ax_mp ,(bkM-add 2147483648 4096) Taddeq1) ,(bkM-add 2147487744 4194304)))
 					(top `(mpbird (La1i (ax_mp ,sum word_ltCongL)) (La1i ,(bkM-lt 2151682048 18446744073709551616))))
 					(nma `(sylc pAddNat ,nb ,npu)))
-				`(iand ,nma (bkS_Tsyl3 ordTrans ,nma ,ma ,top))))
+				(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) `(iand ,nma (bkS_Tsyl3 ordTrans ,nma ,ma ,top)))))
 		# A slot in a startup phase or a node phase is a slot of the table
 		(theorem F p4cT_paLt ((L D class) (c0 set) (K class) (r m set))
 			#"p4c_pa L D c0 K r m -> p4c_ok L D -> paLT K (p4c_total L)"
 			(let* ((lt (λ (n) `(La1i (ax_mp ,(bkM-lt n 21) (ax_mp ,(bkM-nat n) p4cL_stTotal)))))
 					(leaf (λ (n) `(exp (mpbird (Lsyl word_ltCongL ,(if (null? (list-ref p4c-facts n)) 'anl '(Lsyl anl anl))) ,(lt n)))))
-					(ls (map leaf (iota (length p4c-facts))))
+					(ls (map leaf (iota 0 1 (length p4c-facts))))
 					(rng '(Lsyl anlr anl))
 					(il (bkS_nApp 'p4c_idxLt (list '(Lsyl anl anr) `(Lsyl anll ,rng) `(Lsyl anlr ,rng) `(Lsyl anrl ,rng) `(Lsyl anrr ,rng)))))
 				`(eori ,(fold (λ (acc x) (list 'eori acc x)) (car ls) (cdr ls))
 					(!! eex j (!! eex M (!! eex T (!! eex q (exp (mpbird (Lsyl word_ltCongL (Lsyl anll anl)) (Lsyl anr ,il))))))))))
 		# A `syscall` slot `k` with rax 9: an `mmap` call reaching the NOP padding, with the next slot's phase
-		(theorem F p4cT_sysE ((L D class) (c0 tr p r m t k set) (bound p2 r2 m2 set))
-			#"p4c_ok L D -> a64_cfg p r m tr t -> x_state m p r -> p = bk_addr k -> pNat k -> paLT k (p4c_total L) -> x_at (p4c_E L D) k = bk_eSys -> p4c_mem L D m -> x_reg r x_rax = x_mmapNr -> A. p2 A. r2 A. m2 (x_mmapStep m p r p2 r2 m2 -> x_seq m2 /\ (p4c_mem L D m2 /\ p4c_pa L D c0 (ms k) r2 m2)) -> p4c_next L D c0 tr t"
+		(theorem F p4cT_sysE ((L D class) (c0 tr p r m t k set) (bound p3 r3 m3 set))
+			#"p4c_ok L D -> a64_cfg p r m tr t -> x_state m p r -> p = bk_addr k -> pNat k -> paLT k (p4c_total L) -> x_at (p4c_E L D) k = bk_eSys -> p4c_mem L D m -> x_reg r x_rax = x_mmapNr -> A. p3 A. r3 A. m3 (x_mmapStep m p r p3 r3 m3 -> x_seq m3 /\ (p4c_mem L D m3 /\ p4c_pa L D c0 (ms k) r3 m3)) -> p4c_next L D c0 tr t"
 			(mm1-proof
 				(let* ((h (λ (n) (bkA 9 n))) (V (λ (x) (list 'Lsyl x '(Lsyl anl (Lsyl anl anl)))))
 						(sl (bkS_nApp 'p4c_slotAt (list (h 1) (h 8) (h 5) (h 6))))
@@ -168,7 +168,7 @@
 						(nops `(mpbird (sylc bkK_nopC ,(h 7) (La1i mEqId)) (La1i (!! ax_gen i bk_padE3))))
 						(pos (bkS_nApp 'p4cK_posPadA (list (K `(iand (Lsyl bkS_Tfin ,nk) ,lk)) `(La1i ,(bkM-nat 3)) `(La1i ,(bkM-lt 3 10)) p2 (K `(Lsyl anr ,sl)) (K nops) ph)))
 						(t1 `(!! alimd r2 (exp (!! iald p2 (!! iald m2 (exp (exp (iand (iand ,st (mpbid (Lsyl p4cK_mM ,mm) ,(K (h 8)))) ,pos)))))))))
-					(refine
+					(with-dummies (aux1 aux2)
 						(bkE 8
 							`(exp ,(bkS_nApp 'p4cK_stepE (list `(anwl ,(h 1)) `(anwl ,(h 2)) `(anwl ,(h 4)) `(anwl ,nk) `(anwl ,lk) `(anwl ,(h 7)) `(anwl ,(h 8)) '(La1i bk_nsSub) `(Lsyl alcom (Lmpd anr (anwl ,t1)))))))))))
 		# The check `JRCXZ +18`: to the slot 2 ahead when rcx is 0, else into the padding before the next slot
@@ -179,7 +179,7 @@
 						(rip (bkS_nApp 'p4cK_ripLt (list (h 1) n2 (bkS_nApp 'p4cT_paLt (list (h 9) (h 1))) '(La1i pZeroNat) `(La1i ,(bkM-lt 0 10)))))
 						(p2 `(mEqTrd ,(h 8) (mEqTrd (Lsyl Taddeq1 (Lsyl Taddeq1 ,(h 4))) (mEqTrd (Daddass ,na (La1i tu2) (La1i ,(bkM-nat 18))) (mEqTrd (La1i (ax_mp (Teqtr ,(bkM-add 2 18) (Teqcom ,(bkM-mul 10 2))) Taddeq2)) (sylc bk_addrPlus ,(h 5) (La1i tu2)))))))
 						(w `(mpbird (Lsyl bkK_wordC (mEqTrd ,p2 (opsSym (Dadd02 (Lsyl bk_addrNat ,n2))))) (sylc bkK_31w (Lsyl anl ,rip) (Lsyl anr ,rip)))))
-					(refine
+					(with-dummies (aux1 aux2)
 						(bkE 9
 							`(iand (iand (mpbid (Lsyl bkK_k_x_state_0 ,mm) ,(bkS_nApp 'bkK_stSame (list `(Lsyl anll ,(h 2)) w `(Lsyl anr ,(h 2)) (h 6)))) (mpbid (Lsyl p4cK_mM ,mm) ,(h 3)))
 								(!! opsUseNat k2 ,n2 ,(bkS_nApp 'p4cK_posSlotA (list `(mEqTrd (anwl ,p2) (Lsyl bkLc_k_bk_addr_0 (opsSym anrr))) `(mpbid (Lsyl p4cK_paC (opsSym anrr)) (anwl (mpbid (Lsyl p4cK_paM ,mm) (mpbid (Lsyl p4cK_paR (opsSym ,(h 6))) ,(h 9))))))))))))))
@@ -190,7 +190,7 @@
 						(rip (bkS_nApp 'p4cK_ripLt (list (h 1) nk `(Lsyl anr ,(h 5)) '(La1i tu2) `(La1i ,(bkM-lt 2 10)))))
 						(p2 `(mEqTrd ,(h 10) (Lsyl Taddeq1 ,(h 4))))
 						(w `(mpbird (Lsyl bkK_wordC ,p2) (sylc bkK_31w (Lsyl anl ,rip) (Lsyl anr ,rip)))))
-					(refine
+					(with-dummies (aux1 aux2)
 						(bkE 11
 							`(iand (iand (mpbid (Lsyl bkK_k_x_state_0 ,mm) ,(bkS_nApp 'bkK_stSame (list `(Lsyl anll ,(h 2)) w `(Lsyl anr ,(h 2)) (h 8)))) (mpbid (Lsyl p4cK_mM ,mm) ,(h 3)))
 								,(bkS_nApp 'p4cK_posPadA (list (h 5) '(La1i tu2) `(La1i ,(bkM-lt 2 10)) p2 (h 6) (h 7) `(mpbid (Lsyl p4cK_paM ,mm) (mpbid (Lsyl p4cK_paR (opsSym ,(h 8))) ,(h 11)))))))))))
@@ -220,7 +220,7 @@
 						(at1 (bkx-at slot 1 (bkx-v 'bkMe_e2At1 11)))
 						(ud `(iand ,(bkx-at slot 0 (bkx-v 'bkMe_e2At0 15)) ,at1))
 						(nx `(sylc p4cX_noExit ,at1 (La1i ,(bkM-ne 11 5)))))
-					(refine
+					(with-dummies (aux1)
 						(bkE 7
 							(bkS_nApp 'p4cK_next
 								(list (h 2) `(!! iald b (Lsyl anl ,nx)) `(Lsyl anr ,nx) `(Lsyl p4c_noMmap (Lsyl x_ud2Sys ,ud))
@@ -281,7 +281,7 @@
 						((sys)
 							(let* ((u2 (λ (t) `(Lsyl ,t (Lsyl anl anl)))) (u3 (λ (t) `(Lsyl ,t (Lsyl anl (Lsyl anl anl)))))
 									(ce '(Lsyl anrl (Lsyl anl (Lsyl anr anl)))) (rdx '(Lsyl anlr (Lsyl anl anr)))
-									(seq (λ (u e) `(mpbird (Lsyl bkM_seq ,e) (Lsyl anll ,(u (h 3))))))
+									(seq (λ (u e) `(mpbird (Lsyl bkK_k_x_seq_0 ,e) (Lsyl anll ,(u (h 3))))))
 									(mem (λ (u e) `(mpbird (Lsyl p4cK_mM ,e) ,(u (h 4)))))
 									(no (λ (a b f) `(sylc absurd (La1i ,(bkM-ne a b)) (mEqTrd (opsSym ,(u2 (get f fh))) ,rdx))))
 									(cases
@@ -298,9 +298,9 @@
 													(exp (Lmpd (Lsyl anr anr)
 														(eord
 															(exp (iand (Lsyl anll ,gr) (iand (sylc p4c_grownMem ,(u3 (h 1)) ,gr) ,(p4cT-suc k (list `(exp (anwl ,gr)))))))
-															(exp (iand ,(seq u3 e) (iand ,(mem u3 e) ,(p4cT-suc k (list fail))))))))))))))
+															(exp (iand ,(seq u3 e) (iand ,(mem u3 e) ,(p4cT-suc k (list fail)))))))))))))
 								(bkS_nApp 'p4cT_sysE
-									(append base (list (get 'rax9 fh) `(!! iald p2 (!! iald r2 (!! iald m2 (exp (Lmpd (Lsyl anr anr) ,cases))))))))))
+									(append base (list (get 'rax9 fh) `(!! iald p3 (!! iald r3 (!! iald m3 (exp (Lmpd (Lsyl anr anr) ,cases))))))))))
 						((sub)
 							(let* ((ar '(Lsyl anl anr)) (up (λ (t) (list 'anwl t)))
 									(o (λ (j) `(mEqTrd ,(bkS_nApp 'bkP3_arO (list `(La1i ,(bkM-nat j)) ar `(La1i ,(bkM-ne j 1)) `(La1i ,(bkM-ne j 16)))) ,(up (get (if (= j 7) 'rdi 'r9) fh)))))
