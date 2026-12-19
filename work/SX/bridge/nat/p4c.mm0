@@ -51,6 +51,7 @@ theorem sxa_p4cBsSnoc (L K: class): $ sx_isc_IrList sxa_p4cBsT L -> sx_isNat K -
 theorem sxa_p4cBsTake (F L N: class) {k: set}: $ sx_isNat N -> sx_isc_IrList sxa_p4cBsT L ->
   A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len L)) -> x_at F (natv k) = natv (c_p4c_bsz (c_irl_nth_or L k sx_Z))) ->
   paLT (natv N) (ms (natv (c_irl_len L))) -> natv (c_p4c_bs_blocks L N) = bk_sum F (natv N) $;
+theorem sxa_p4cBsI (T X: class): $ sx_isc_IrList (sxt_c_Block T) X -> sxx_allSized T -> sx_isc_IrList sxa_p4cBsT X $;
 --| E's c_p4c_bs and c_p4c_total against the old p4c_bs and p4c_total, given the decoded blocks' sizes
 theorem sxa_p4cBs (X L N: class) {k: set}: $ sx_isNat N -> sx_isc_IrList sxa_p4cBsT X ->
   A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len X)) -> p4c_gs L (natv k) (ms (bk_n L (natv k))) = natv (c_p4c_bsz (c_irl_nth_or X k sx_Z))) ->

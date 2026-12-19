@@ -66,6 +66,66 @@
 			"sxb_bytes (c_xg_pre X N) = xg_dpre V (natv N)"
 		],
 		[
+			"gl-is-size",
+			"bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_gl X)",
+			"bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_size X)"
+		],
+		[
+			"p4csize-is-bksize",
+			"p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_p4c_size X)",
+			"p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_bk_size X)"
+		],
+		[
+			"tix-pred",
+			"bk_tix (sxb_old G D) (sxb_idx V) = natv (c_bk_tix D V)",
+			"bk_tix (sxb_old G D) (sxb_idx V) = natv (nat_pred (c_bk_tix D V))"
+		],
+		[
+			"dvcell-shifted",
+			"p4c_dcell L D (natv K) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) K sx_Z)) $",
+			"p4c_dcell L D (natv K) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) (nat_inc K) sx_Z)) $"
+		],
+		[
+			"ins-exit-shifted",
+			"(sx_exit U))) Q E <-> p4c_ins L D J M T Q E",
+			"(sx_exit U))) Q E <-> p4c_ins L D J M T (ms Q) E"
+		],
+		[
+			"ins-jmp-shifted",
+			"(sx_jmp U A))) Q E <-> p4c_ins L D J M T Q E",
+			"(sx_jmp U A))) Q E <-> p4c_ins L D J M T (ms Q) E"
+		],
+		[
+			"ins-br-shifted",
+			"(sx_br U B C))) Q E <-> p4c_ins L D J M T Q E",
+			"(sx_br U B C))) Q E <-> p4c_ins L D J M T (ms Q) E"
+		],
+		[
+			"jcode-0-based",
+			"finiteNat q -> (bk_nth (sxb_irl Ed (c_p4c_jcode X1 X2 X)) q E <-> p4c_jcode L N (sxbj_il Id X) (ms q) E)",
+			"finiteNat q -> (bk_nth (sxb_irl Ed (c_p4c_jcode X1 X2 X)) q E <-> p4c_jcode L N (sxbj_il Id X) q E)"
+		],
+		[
+			"blk-pred",
+			"= natv (c_bk_blk__at_cv_eq L V)",
+			"= natv (nat_pred (c_bk_blk__at_cv_eq L V))"
+		],
+		[
+			"xgpre-one-more",
+			"sxb_bytes (c_xg_pre X N) = xg_pre E (natv N)",
+			"sxb_bytes (c_xg_pre X N) = xg_pre E (ms (natv N))"
+		],
+		[
+			"bnode-swapped",
+			"bk_node (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = sxb_opt (sxbb_tmG K) mz (c_bk_node L J M N)",
+			"bk_node (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = sxb_opt (sxbb_tmG K) mz (c_bk_node L J N M)"
+		],
+		[
+			"tx-is-spine",
+			"sxbw_tn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_tx X)) N sx_None)",
+			"sxbw_tn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_spine X)) N sx_None)"
+		],
+		[
 			"spine-is-tx",
 			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_spine X)) N sx_None)",
 			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_tx X)) N sx_None)"
