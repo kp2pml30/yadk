@@ -1,0 +1,2 @@
+import "../lemmas.mm0";
+theorem ty_bad: $ sx_isNat (sx_B0 sx_Z) $;
