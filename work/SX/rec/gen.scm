@@ -11,7 +11,8 @@
 # else is unfolded. A decrease DEC_i proves f_dec<i>: g_i /\ z = t_i -> pNat M[z] /\ paLT M[z] M[x] (x z sets);
 # `auto` (or DECS `auto`) picks the first lemma of the option dec-lemmas whose premises are conjuncts of g_i
 # (rec-fn env table NAME BODY MEASURE DECS OPTION...), OPTION (unary U) (helpers DECL...) (dec-lemmas L...)
-# (set-rules (HEAD LEMMA K...)...) (mutation "calls"), "calls" leaving the last call site out of f_L
+# (set-rules (HEAD LEMMA K...)...) (mutation "calls"), "calls" leaving the last call site out of f_L; rec-fn-try
+# returns (rec-refused MESSAGE DATA...) where rec-fn ends the load
 (define-library (SX rec gen)
 	(import (owl toplevel) (mm0 env) (SX rec names))
 	(export rec-fn rec-fn-try rec-cong-table rec-cong-add rec-fn-suffixes rec-fn-suffix? rec-dec-lemmas rec-set-rules)
