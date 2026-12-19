@@ -1,5 +1,7 @@
-# The output a checked `ya-prove sx` theorem names, from the joined .mm0 alone (as hello-extract.scm):
-#   ya-elab ya-elab/sx-cmd/extract.scm SPEC.mm0 FN MODE IN UNTRUSTED OUT
+# The output a checked `ya-prove sx` theorem names, from the .mm0 mm0-c judged (as hello-extract.scm):
+#   ya-elab ya-elab/sx-cmd/extract.scm SPEC.mm0 CLAIM.mm0 ROOT FN MODE IN UNTRUSTED OUT
+# SPEC's declarations must be CLAIM's and the shipped files' under ROOT ((sx-cmd trust): ZF's axioms, the
+# expected numerals and pairs), CLAIM's own nullary defs sx_cmd_oK and, last, theorem sx_cmd_result.
 # SPEC must have theorem sx_cmd_result: FN A1 .. An = V, no binders and no hypotheses, FN a def. The
 # Ai and V must be values: a constructor def sx_S (X1 .. Xk) = sx_node sym_S (ws_pr X1 (.. (ws_pr Xk
 # mz))) applied to values, sx_node (S A) = ws_pr S A, the name of S the UTF-8 octets that are the
@@ -10,12 +12,18 @@
 # octets (Cons/Nil of Nats below 256); octets-ok, ('ok L), L as for octets. OUT is written only when
 # those octets are UNTRUSTED's. SPEC is what mm0-c accepted with the MMB, so the output is the checked
 # theorem's. Independent of the SX tools and of the evaluator. Exit status 1 on any mismatch
-(import (mm0 error) (mm0 load) (mm0 env) (only (mm0 lex) empty-atoms))
+(import (mm0 env) (sx-cmd trust))
 
 (define (say sys . parts)
 	(write-stdout sys (string-append (string-concatenate (map (λ (x) (if (string? x) x (str x))) parts)) "\n")))
 
-(define usage "usage: ya-elab ya-elab/sx-cmd/extract.scm SPEC.mm0 FN MODE IN UNTRUSTED OUT")
+(define usage "usage: ya-elab ya-elab/sx-cmd/extract.scm SPEC.mm0 CLAIM.mm0 ROOT FN MODE IN UNTRUSTED OUT")
+
+(define (own? ds)
+	(and (pair? ds) (eq? (decl-kind (last ds #f)) 'theorem) (eq? (decl-name (last ds #f)) 'sx_cmd_result)
+		(all (λ (d) (and (eq? (decl-kind d) 'def) (prefix? "sx_cmd_o" (symbol->string (decl-name d)))
+					(null? (caddr d)) (equal? (cadddr d) '(class ())) (null? (list-ref d 4))))
+			(reverse (cdr (reverse ds))))))
 
 (define (nat->value n) (if (= n 0) 'Z (list (if (even? n) 'B0 'B1) (nat->value (quotient n 2)))))
 
@@ -33,20 +41,19 @@
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (fs (sys-fs sys)))
-		(if (not (= (length args) 6))
+		(if (not (= (length args) 8))
 			(begin (write-stderr sys (string-append usage "\n")) 2)
 			(call/cc
 				(λ (ret)
 					(define (fail . parts) (apply say (cons sys (cons "sx extract: " parts))) (ret 1))
-					(lets ((spec (list-ref args 0)) (fn (string->symbol (list-ref args 1))) (mode (list-ref args 2))
-							(in (list-ref args 3)) (untrusted (list-ref args 4)) (out (list-ref args 5))
-							(loaded cache atoms (load-file fs empty-cache empty-atoms spec)))
+					(lets ((spec (list-ref args 0)) (claim (list-ref args 1)) (root (list-ref args 2))
+							(fn (string->symbol (list-ref args 3))) (mode (list-ref args 4))
+							(in (list-ref args 5)) (untrusted (list-ref args 6)) (out (list-ref args 7))
+							(decls (trusted-decls fs spec claim root own?)))
 						(cond
-							((string? loaded) (fail spec ": " loaded))
-							((mm0-error? loaded) (fail (format-error loaded)))
-							((not (pair? loaded)) (fail "cannot read " spec))
-							((any (λ (d) (eq? (decl-kind d) 'import)) (cdr loaded)) (fail spec " has imports: join it first")))
-						(lets ((decls (cdr loaded))
+							((string? decls) (fail decls))
+							((prefix? "sx_cmd_" (symbol->string fn)) (fail fn " is a def of the claim")))
+						(lets (
 								(key (λ (kind name) (string->symbol (string-append (symbol->string kind) " " (symbol->string name)))))
 								(index (fold (λ (ff d) (let ((k (key (decl-kind d) (decl-name d)))) (put ff k (cons d (get ff k '()))))) empty
 									(filter (λ (d) (memq (decl-kind d) '(def theorem))) decls))))
@@ -105,7 +112,7 @@
 									(fail "sx_cmd_result is not " fn " .. = V without binders and hypotheses"))
 								(lookup 'def fn)
 								(lets ((src (or (read-file-string fs in) (fail "cannot read " in)))
-										(ins (map input (force-ll (read-ll src))))
+										(ins (map input (let ((r (read-ll src))) (if r (force-ll r) (fail in ": not read as data")))))
 										(args (map value (cdr (cadr c))))
 										(v (value (caddr c)))
 										(bytes

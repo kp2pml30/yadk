@@ -5,13 +5,17 @@
 #   1. run    F on the values of IN in ya-lisp (stage.scm): the claim .mm0 and the proof program
 #   2. prove  the claim by (SX eval eval) over the export unit, results cached per unit (ya-elab check),
 #             the MMB pruned to what sx_cmd_result refers to (check --prune)
-#   3. judge  the MMB against the joined claim cut to the same declarations (mm0-prune.scm) with mm0-c
-#   4. read   the output back from the joined .mm0 (extract.scm) and write OUT
-# --keep DIR keeps claim.mm0, joined.mm0, proof.mmb and the logs in DIR; --control C is a negative
-# control (stage.scm), for gates; --cold as for ya-prove. It needs ya-elab and mm0-c
+#   3. judge  the MMB with mm0-c against the claim joined with the shipped .mm0 files (the work/ next to
+#             this ya-elab, not RUNNER's) and cut to the MMB's declarations (mm0-prune.scm)
+#   4. read   the output back from the judged .mm0 (extract.scm, which checks it against the shipped
+#             files itself) and write OUT, by a rename
+# --keep DIR keeps claim.mm0, joined.mm0, proof.mmb and the logs in DIR, 1 run at a time; --control C is
+# a negative control (stage.scm), for gates; --cold as for ya-prove. It needs ya-elab and mm0-c
 set -euo pipefail
-runtime=${runtime:-$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")}
+here=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
+runtime=${runtime:-$here}
 libraries=${libraries:-$runtime}
+spec=$(realpath -m -- "$here/../work")
 
 usage() {
 	echo 'usage: ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--control out|result|differ|input]' >&2
@@ -33,6 +37,7 @@ while (($#)); do
 	esac
 	shift
 done
+[[ -d $spec/SX ]] || { echo "sx: no shipped .mm0 files in $spec" >&2; exit 2; }
 work=$runner
 while [[ $work != / && ! ( $(basename "$work") == work && -d $(dirname "$work")/ya-elab ) ]]; do work=$(dirname "$work"); done
 [[ $work != / ]] || { echo "sx: $runner is not under a work/ directory" >&2; exit 2; }
@@ -40,19 +45,23 @@ rel=${runner#"$work"/}
 rel=${rel%.scm}
 [[ $rel =~ ^[A-Za-z0-9_.+/-]+$ ]] || { echo "sx: not a library name: $rel" >&2; exit 2; }
 lib=${rel//\// }
+rm -f -- "$out"
+tmp=$(mktemp "$out.XXXXXX")
 if [[ -n $keep ]]; then
 	mkdir -p -- "$keep"
+	mkdir -- "$keep/.lock" 2>/dev/null || { rm -f -- "$tmp"; echo "sx: $keep is in use by another run (else delete $keep/.lock)" >&2; exit 2; }
 	s=$keep
+	trap 'rm -f -- "$tmp"; rmdir -- "$s/.lock"' EXIT
+	rm -f -- "$s/claim.mm0" "$s/trusted.mm0" "$s/full.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/proof.mmb.keep" "$s/untrusted.out" "$s/request" "$s/honest/proof.mmb" "$s/control.mm0"
 else
 	s=$(mktemp -d)
-	trap 'rm -rf -- "$s"' EXIT
+	trap 'rm -f -- "$tmp"; rm -rf -- "$s"' EXIT
 fi
-rm -f -- "$s/claim.mm0" "$s/full.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/proof.mmb.keep" "$s/untrusted.out" "$s/request"
 export RUST_MIN_STACK=67108864
 lisp=$(command -v ya-elab)
 
 now() { date +%s.%N; }
-# timed NAME COMMAND...: COMMAND, its time on stderr as NAME
+# timed NAME COMMAND...: COMMAND, its time on stderr as NAME, its status
 timed() {
 	local name=$1 t0 status=0
 	shift
@@ -61,25 +70,58 @@ timed() {
 	awk -v n="$name" -v a="$t0" -v b="$(now)" 'BEGIN { printf "sx: time %s %.2f s\n", n, b - a }' >&2
 	return "$status"
 }
-run() { "$lisp" -I "$runtime" -I "$work" "$s/stage.scm" "$in" "$s" "$work" ${control:+"$control"}; }
+# the steps run where set -e does not hold (timed's caller tests them): each status is tested
+run() { "$lisp" -I "$runtime" -I "$work" "$s/stage.scm" "$in" "$s" "$work" ${control:+"$control"} || return 1; }
 prove() {
 	local opts=()
 	[[ -z $cache ]] || opts+=(--cache "$cache")
 	"$lisp" -I "$libraries" -I "$work" -I "$s" -I "$runtime" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
 }
 judge() {
-	"$lisp" "$runtime/mm0-join.scm" "$s/claim.mm0" "$s/full.mm0"
-	"$lisp" "$runtime/mm0-prune.scm" "$s/full.mm0" "$s/proof.mmb.keep" "$s/joined.mm0" >"$s/prune.log"
+	join_trusted || return 1
+	"$lisp" "$runtime/mm0-prune.scm" "$s/full.mm0" "$s/proof.mmb.keep" "$s/joined.mm0" >"$s/prune.log" || return 1
 	mm0-c "$s/proof.mmb" <"$s/joined.mm0" >"$s/judge.log" 2>&1 || { cat "$s/judge.log" >&2; return 1; }
 }
+# join_trusted: trusted.mm0, the claim importing the shipped files, and full.mm0 joined of it
+join_trusted() {
+	local claim
+	claim=$(<"$s/claim.mm0") || return 1
+	printf '%s\n' "${claim//\"$work\//\"$spec/}" >"$s/trusted.mm0" || return 1
+	"$lisp" "$runtime/mm0-join.scm" "$s/trusted.mm0" "$s/full.mm0" || return 1
+}
+# a control the prover refused (out, result): the honest run's MMB judged by mm0-c against the control's
+# claim, cut as that MMB: status 0 when mm0-c rejects
+control_judge() {
+	local opts=()
+	[[ -z $cache ]] || opts+=(--cache "$cache")
+	mkdir -p -- "$s/honest" || return 1
+	"$lisp" -I "$runtime" -I "$work" "$s/stage.scm" "$in" "$s/honest" "$work" || return 1
+	"$lisp" -I "$libraries" -I "$work" -I "$s/honest" -I "$runtime" "$s/honest/proof.scm" check --base "$s/honest" --errors line --out "$s/honest/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/honest/prove.log" 2>&1 || { cat "$s/honest/prove.log" >&2; return 1; }
+	join_trusted || return 1
+	"$lisp" "$runtime/mm0-prune.scm" "$s/full.mm0" "$s/honest/proof.mmb.keep" "$s/control.mm0" >"$s/prune.log" || return 1
+	if mm0-c "$s/honest/proof.mmb" <"$s/control.mm0" >"$s/judge.log" 2>&1; then
+		echo "sx: mm0-c accepts the control" >&2
+		return 1
+	fi
+	cat "$s/judge.log" >&2
+}
 read_back() {
-	mapfile -t request <"$s/request"
-	"$lisp" -I "$runtime" "$runtime/sx-cmd/extract.scm" "$s/joined.mm0" "${request[0]}" "${request[1]}" "$in" "$s/untrusted.out" "$out"
+	local request
+	mapfile -t request <"$s/request" || return 1
+	((${#request[@]} == 2)) || return 1
+	"$lisp" -I "$runtime" "$runtime/sx-cmd/extract.scm" "$s/joined.mm0" "$s/trusted.mm0" "$spec" "${request[0]}" "${request[1]}" "$in" "$s/untrusted.out" "$tmp" || return 1
+	mv -f -- "$tmp" "$out" || return 1
 }
 
 printf '(import (owl toplevel) (sx-cmd stage) (only (%s) cmd))\n(define (main sys) (sx-stage sys cmd))\n' "$lib" >"$s/stage.scm"
 timed run run || { echo "sx: the run failed" >&2; exit 1; }
-timed prove prove || { echo "sx: no proof of the claim" >&2; exit 1; }
+if ! timed prove prove; then
+	echo "sx: no proof of the claim" >&2
+	if [[ $control == out || $control == result ]]; then
+		timed control control_judge && echo "sx: control: mm0-c rejects the claim with the honest proofs" >&2
+	fi
+	exit 1
+fi
 timed judge judge || { echo "sx: mm0-c rejects the proof" >&2; exit 1; }
 timed read read_back || { echo "sx: nothing written" >&2; exit 1; }
 echo "sx: MMB $(stat -c %s "$s/proof.mmb") bytes, joined .mm0 $(stat -c %s "$s/joined.mm0") bytes" >&2

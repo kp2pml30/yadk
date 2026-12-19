@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # The gate of `ya-prove sx-prem`: the main theorem's premises proved and accepted by mm0-c for valid modules of
-# ya-elab/tests/sx/data/mods and .../prem, invalid ones refused by the generator, and the negative controls rejected
-# by the proof check: the claim's module is not the proved one (claim), a certificate row states a wrong peak (row).
-# YA_PROVE is the ya-prove to run, else the flake's; the times and sizes of each run go to its log in the scratch
-# directory
+# ya-elab/tests/sx/data/mods and .../prem, invalid ones and module files of other than 1 datum refused by the
+# generator, and the negative controls rejected: by the proof check, the claim's module is not the proved one (claim,
+# then by mm0-c with the honest MMB), a certificate row states a wrong peak (row); by mm0-c, ex's MMB against premises
+# for another budget (spec) or another module (piece); by the read-back (prem-check.scm), another module, budget,
+# table exponent or argument than asked for, or a .mm0 that is not the shipped files' (r-*). YA_PROVE is the ya-prove
+# to run, else the flake's, YA_ELAB the ya-elab; the times and sizes of each run go to its log in the scratch directory
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
 prove=${YA_PROVE:-$(nix build --no-link --print-out-paths .#ya-prove)/bin/ya-prove}
@@ -44,5 +46,40 @@ rejected ops-mods "Z64 without its operands" "$mods/ops.sxv" 9 5 7
 rejected flow-mods "BrIf without its operands" "$mods/flow.sxv" 9 5 3
 rejected args "0 arguments for 1 parameters" "$mods/ex.sxv" 9 5
 rejected table "a table exponent past 31" "$mods/ex.sxv" 9 32 1
+printf '%s\n' "$(<"$mods/ex.sxv")" SNil >"$s/trailing.sxv"
+rejected trailing "2 data, not 1" "$s/trailing.sxv" 9 5 1
+printf '(Module\n' >"$s/open.sxv"
+rejected open "not read as data" "$s/open.sxv" 9 5 1
 rejected claim "no proof of the premises" "$mods/ex.sxv" 9 5 1 --control claim
+grep -qF 'sx-prem: control: mm0-c rejects the claim with the honest proofs' "$s/claim.log" || { cat "$s/claim.log" >&2; fail "claim: not judged by mm0-c"; }
+grep -q '^at sxp_mod: ' "$s/claim.log" || { cat "$s/claim.log" >&2; fail "claim: mm0-c rejects another declaration"; }
+echo "ok: claim rejected by mm0-c"
 rejected row "no proof of the premises" "$mods/ex.sxv" 9 5 1 --control row
+
+# judged NAME REASON COMMAND...: COMMAND fails with REASON
+judged() {
+	local name=$1 reason=$2
+	shift 2
+	if "$@" >"$s/$name.log" 2>&1; then fail "control $name accepted"; fi
+	grep -qF -- "$reason" "$s/$name.log" || { cat "$s/$name.log" >&2; fail "control $name rejected for another reason"; }
+	echo "ok: $name rejected"
+}
+# ex's MMB against its joined .mm0 with the premises for another budget (spec), or another peak in sxp_mod (piece)
+mm0c=$(nix build --no-link --print-out-paths .#mm0-c)/bin/mm0-c
+sed 's/^\(theorem sxp_premises: \$ (ws_valid sxp_mod \/\\ fg_room sxp_mod\) (Tb1 (Tb0 (Tb0 (Tb1 mz))))/\1 (Tb0 (Tb0 (Tb0 (Tb1 mz))))/' "$s/ex/joined.mm0" >"$s/spec.mm0"
+! cmp -s "$s/ex/joined.mm0" "$s/spec.mm0" || fail "spec control unchanged"
+judged spec 'at sxp_premises: ' "$mm0c" "$s/ex/proof.mmb" <"$s/spec.mm0"
+sed '/^def sxp_mod: /s/ (Tb0 (Tb1 mz))) bytes_empty) / (Tb1 (Tb1 mz))) bytes_empty) /' "$s/ex/joined.mm0" >"$s/piece.mm0"
+! cmp -s "$s/ex/joined.mm0" "$s/piece.mm0" || fail "piece control unchanged"
+judged piece 'at sxp_mod: ' "$mm0c" "$s/ex/proof.mmb" <"$s/piece.mm0"
+# the read-back on its own, on ex's judged pair: another module, budget, table exponent or argument
+lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
+check() { "$lisp" -I ya-elab ya-elab/sx-cmd/prem-check.scm "$s/ex/joined.mm0" "$s/ex/trusted.mm0" "$PWD/work" "$@"; }
+check "$mods/ex.sxv" 9 5 1 >"$s/r-ok.log" || { cat "$s/r-ok.log" >&2; fail r-ok; }
+echo "ok: r-ok"
+judged r-module 'sxp_mod is not the module of' check "$prem/ops.sxv" 9 5 1
+judged r-budget 'is for the budget 9, not 8' check "$mods/ex.sxv" 8 5 1
+judged r-table 'is for the table exponent 5, not 4' check "$mods/ex.sxv" 9 4 1
+judged r-args 'is for the arguments (1), not (2)' check "$mods/ex.sxv" 9 5 2
+judged r-spec 'not declarations of' "$lisp" -I ya-elab ya-elab/sx-cmd/prem-check.scm "$s/piece.mm0" "$s/ex/trusted.mm0" "$PWD/work" "$mods/ex.sxv" 9 5 1
+echo OK

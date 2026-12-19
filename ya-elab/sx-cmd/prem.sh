@@ -1,22 +1,28 @@
 # `ya-prove sx-prem`, which ya-elab/prove.sh runs: the main theorem's premises (work/SX/cmd/e2e.mm0's `sxc_e2e`)
 # for a literal module, by a proof that prem.scm generates and mm0-c checks:
-#   1. gen    MODULE (an SX value datum of type Module) → claim.mm0 (def sxp_mod, theorem sxp_premises) and proof.scm
+#   1. gen    MODULE (1 SX value datum of type Module) → claim.mm0 (def sxp_mod, theorem sxp_premises) and proof.scm
 #   2. prove  the proof program, results cached per unit (ya-elab check), the MMB pruned to what sxp_premises
 #             refers to (check --prune)
-#   3. judge  the MMB against the joined claim cut to the same declarations (mm0-prune.scm) with mm0-c
-# B is the budget, K the table exponent, ARG... function 0's arguments. --keep DIR keeps the files in DIR; --control
-# claim|row is a negative control (prem.scm), for gates. It needs ya-elab, mm0-c and the repository's work/: WORK,
-# else the first above the current directory, else next to ya-elab
+#   3. judge  the MMB with mm0-c against the claim joined with the shipped .mm0 files (the work/ next to this
+#             ya-elab) and cut to the MMB's declarations (mm0-prune.scm)
+#   4. check  that the judged .mm0 is the shipped files' and states the premises of MODULE, B, K and the ARGs
+#             (prem-check.scm, which reads sxp_mod back)
+# B is the budget, K the table exponent, ARG... function 0's arguments. --keep DIR keeps the files in DIR, 1 run at
+# a time; --control claim|row is a negative control (prem.scm), for gates: refused by the prover, then for claim
+# the honest run's MMB judged by mm0-c against the control's claim (row's wrong row is in the proof alone). It needs ya-elab, mm0-c and the proof libraries under work/: WORK, else the first above the
+# current directory, else next to ya-elab
 set -euo pipefail
 here=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
 runtime=${runtime:-$here}
 libraries=${libraries:-$runtime}
+spec=$(realpath -m -- "$here/../work")
 work=${WORK:-}
 if [[ -z $work ]]; then
 	d=$PWD
 	while [[ $d != / && ! -f $d/work/SX/cmd/prem/lemmas.mm0 ]]; do d=$(dirname "$d"); done
-	work=$([[ $d != / ]] && echo "$d/work" || realpath -m "$here/../work")
+	work=$([[ $d != / ]] && echo "$d/work" || echo "$spec")
 fi
+work=$(realpath -m -- "$work")
 
 usage() {
 	echo 'usage: ya-prove sx-prem MODULE B K [ARG...] [--keep DIR] [--cold] [--control claim|row]' >&2
@@ -39,19 +45,23 @@ while (($#)); do
 	esac
 	shift
 done
+[[ -f $spec/SX/cmd/prem/lemmas.mm0 ]] || { echo "sx-prem: no shipped $spec/SX/cmd/prem/lemmas.mm0" >&2; exit 2; }
 [[ -f $work/SX/cmd/prem/lemmas.mm0 ]] || { echo "sx-prem: no $work/SX/cmd/prem/lemmas.mm0" >&2; exit 2; }
 if [[ -n $keep ]]; then
 	mkdir -p -- "$keep"
+	mkdir -- "$keep/.lock" 2>/dev/null || { echo "sx-prem: $keep is in use by another run (else delete $keep/.lock)" >&2; exit 2; }
 	s=$keep
+	trap 'rmdir -- "$s/.lock"' EXIT
+	rm -f -- "$s/honest/proof.mmb" "$s/claim.mm0" "$s/trusted.mm0" "$s/full.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/proof.mmb.keep" "$s/proof.scm" "$s/control.mm0"
 else
 	s=$(mktemp -d)
 	trap 'rm -rf -- "$s"' EXIT
 fi
-rm -f -- "$s/claim.mm0" "$s/full.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/proof.mmb.keep" "$s/proof.scm"
 export RUST_MIN_STACK=67108864
 lisp=$(command -v ya-elab)
 
 now() { date +%s.%N; }
+# timed NAME COMMAND...: COMMAND, its time on stderr as NAME, its status
 timed() {
 	local name=$1 t0 status=0
 	shift
@@ -60,16 +70,44 @@ timed() {
 	awk -v n="$name" -v a="$t0" -v b="$(now)" 'BEGIN { printf "sx-prem: time %s %.2f s\n", n, b - a }' >&2
 	return "$status"
 }
-gen() { "$lisp" -I "$here" "$s/gen.scm" "$module" "$s" "$work/SX/cmd/prem/lemmas.mm0" "$control" "$b" "$k" ${args[@]+"${args[@]}"}; }
-prove() {
-	local opts=()
+# the steps run where set -e does not hold (timed's caller tests them): each status is tested
+# gen DIR CONTROL: the claim and the proof program into DIR
+gen() { "$lisp" -I "$here" "$s/gen.scm" "$module" "$1" "$work/SX/cmd/prem/lemmas.mm0" "$2" "$b" "$k" ${args[@]+"${args[@]}"} || return 1; }
+# check_ DIR OUT [OPTION...]: the proof program of DIR checked, written to OUT
+check_() {
+	local dir=$1 out=$2 opts=()
+	shift 2
 	[[ -z $cache ]] || opts+=(--cache "$cache")
-	"$lisp" -I "$libraries" -I "$work" -I "$s" -I "$runtime" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune sxp_premises "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
+	"$lisp" -I "$libraries" -I "$work" -I "$dir" -I "$runtime" "$dir/proof.scm" check --base "$dir" --errors line --out "$out" "$@" "${opts[@]}"
+}
+prove() { check_ "$s" "$s/proof.mmb" --prune sxp_premises >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }; }
+# join_trusted: trusted.mm0, the claim importing the shipped files, and full.mm0 joined of it
+join_trusted() {
+	local claim
+	claim=$(<"$s/claim.mm0") || return 1
+	printf '%s\n' "${claim//\"$work\//\"$spec/}" >"$s/trusted.mm0" || return 1
+	"$lisp" "$runtime/mm0-join.scm" "$s/trusted.mm0" "$s/full.mm0" || return 1
 }
 judge() {
-	"$lisp" "$runtime/mm0-join.scm" "$s/claim.mm0" "$s/full.mm0"
-	"$lisp" "$runtime/mm0-prune.scm" "$s/full.mm0" "$s/proof.mmb.keep" "$s/joined.mm0" >"$s/prune.log"
+	join_trusted || return 1
+	"$lisp" "$runtime/mm0-prune.scm" "$s/full.mm0" "$s/proof.mmb.keep" "$s/joined.mm0" >"$s/prune.log" || return 1
 	mm0-c "$s/proof.mmb" <"$s/joined.mm0" >"$s/judge.log" 2>&1 || { cat "$s/judge.log" >&2; return 1; }
+}
+read_back() {
+	"$lisp" -I "$runtime" "$runtime/sx-cmd/prem-check.scm" "$s/joined.mm0" "$s/trusted.mm0" "$spec" "$module" "$b" "$k" ${args[@]+"${args[@]}"} >&2 || return 1
+}
+# the honest run's MMB judged by mm0-c against the control's claim, cut as that MMB: status 0 when mm0-c rejects
+control_judge() {
+	mkdir -p -- "$s/honest" || return 1
+	gen "$s/honest" - || return 1
+	check_ "$s/honest" "$s/honest/proof.mmb" --prune sxp_premises >"$s/honest/prove.log" 2>&1 || { cat "$s/honest/prove.log" >&2; return 1; }
+	join_trusted || return 1
+	"$lisp" "$runtime/mm0-prune.scm" "$s/full.mm0" "$s/honest/proof.mmb.keep" "$s/control.mm0" >"$s/prune.log" || return 1
+	if mm0-c "$s/honest/proof.mmb" <"$s/control.mm0" >"$s/judge.log" 2>&1; then
+		echo "sx-prem: mm0-c accepts the control" >&2
+		return 1
+	fi
+	cat "$s/judge.log" >&2
 }
 
 cat >"$s/gen.scm" <<'EOF'
@@ -77,21 +115,37 @@ cat >"$s/gen.scm" <<'EOF'
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (fs (sys-fs sys)) (dir (cadr args))
 			(src (read-file-string fs (car args)))
+			(data (and src (read-ll src)))
+			(data (and data (force-ll data)))
 			(num (λ (s) (string->number s 10)))
-			(r (sx-prem (car (force-ll (read-ll src))) (num (list-ref args 4)) (num (list-ref args 5)) (map num (list-tail args 6))
-				(if (equal? (list-ref args 3) "-") #false (string->symbol (list-ref args 3))))))
+			(r (cond
+					((not src) (string-append "cannot read " (car args)))
+					((not data) (string-append (car args) ": not read as data"))
+					((not (= (length data) 1)) (string-append (car args) ": " (number->string (length data) 10) " data, not 1"))
+					(else
+						(sx-prem (car data) (num (list-ref args 4)) (num (list-ref args 5)) (map num (list-tail args 6))
+							(if (equal? (list-ref args 3) "-") #false (string->symbol (list-ref args 3))))))))
 		(if (pair? r)
 			(lets ((claim (car r)) (proof (cdr r)))
-				(write-file fs (string-append dir "/claim.mm0") (string->bytes (string-append "import \"" (list-ref args 2) "\";\n" claim)))
-				(write-file fs (string-append dir "/proof.scm")
-					(string->bytes
-						(string-append "(import (owl toplevel) (core file) (core main) (core mm1) (prefix (only (SX cmd prem lemmas) F) lemmas:))\n"
-							"(define P (proof-file \"claim.mm0\"))\n(import-unit P lemmas:F)\n" proof "\n(define main (proof-main P))\n")))
-				0)
+				(if (not (and
+							(write-file fs (string-append dir "/claim.mm0") (string->bytes (string-append "import \"" (list-ref args 2) "\";\n" claim)))
+							(write-file fs (string-append dir "/proof.scm")
+								(string->bytes
+									(string-append "(import (owl toplevel) (core file) (core main) (core mm1) (prefix (only (SX cmd prem lemmas) F) lemmas:))\n"
+										"(define P (proof-file \"claim.mm0\"))\n(import-unit P lemmas:F)\n" proof "\n(define main (proof-main P))\n")))))
+					(begin (write-stderr sys "sx-prem: cannot write the claim\n") 1)
+					0))
 			(begin (write-stderr sys (string-append "sx-prem: refused: " r "\n")) 1))))
 EOF
-timed gen gen || { echo "sx-prem: no claim" >&2; exit 1; }
-timed prove prove || { echo "sx-prem: no proof of the premises" >&2; exit 1; }
+timed gen gen "$s" "$control" || { echo "sx-prem: no claim" >&2; exit 1; }
+if ! timed prove prove; then
+	echo "sx-prem: no proof of the premises" >&2
+	if [[ $control == claim ]]; then
+		timed control control_judge && echo "sx-prem: control: mm0-c rejects the claim with the honest proofs" >&2
+	fi
+	exit 1
+fi
 timed judge judge || { echo "sx-prem: mm0-c rejects the proof" >&2; exit 1; }
+timed check read_back || { echo "sx-prem: the theorem is not the premises asked for" >&2; exit 1; }
 echo "sx-prem: MMB $(stat -c %s "$s/proof.mmb") bytes, joined .mm0 $(stat -c %s "$s/joined.mm0") bytes" >&2
 echo OK
