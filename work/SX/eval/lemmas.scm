@@ -43,4 +43,27 @@
 			'(ax_mp (ax_mp l (ax_mp k (ax_mp h sx_sizedNode))) anl))
 		(theorem F pub sxe_lsized ((A T class) (h #"ws_isSet A") (k #"ws_isSet T") (l #"sx_sized A") (m #"sx_lsized T"))
 			#"sx_lsized (ws_pr A T)"
-			'(ax_mp (ax_mp m (ax_mp l (ax_mp k (ax_mp h sx_lsizedCons)))) anl))))
+			'(ax_mp (ax_mp m (ax_mp l (ax_mp k (ax_mp h sx_lsizedCons)))) anl))
+		# a value's sethood and size as 1 fact, sxe_okN for a constructor of N arguments
+		(def F sxe_ok ((X class)) wff #"ws_isSet X /\ sx_sized X")
+		(def F local sxe_lok ((L class)) wff #"ws_isSet L /\ sx_lsized L")
+		(theorem F pub sxe_okSet ((X class) (h #"sxe_ok X")) #"ws_isSet X" '(ax_mp h anl))
+		(theorem F pub sxe_okSized ((X class) (h #"sxe_ok X")) #"sx_sized X" '(ax_mp h anr))
+		(theorem F local sxe_lokZ () #"sxe_lok mz" '(iani sx_nilSet sx_lsizedZ))
+		(theorem F local sxe_lokC ((A T class) (a #"sxe_ok A") (t #"sxe_lok T")) #"sxe_lok (ws_pr A T)"
+			'(iani (ax_mp (ax_mp t anl) (ax_mp (sxe_okSet a) ws_prSet))
+				(sxe_lsized (sxe_okSet a) (ax_mp t anl) (sxe_okSized a) (ax_mp t anr))))
+		(theorem F local sxe_okN ((S L class) (h #"ws_isSet S") (l #"sxe_lok L")) #"sxe_ok (sx_node S L)"
+			'(iani (ax_mp (ax_mp l anl) (ax_mp h ws_prSet)) (sxe_sized h (ax_mp l anl) (ax_mp l anr))))
+		(define (ok-sym s i) (string->symbol (string-append s (number->string i))))
+		(generate F
+			(λ (env m)
+				(map
+					(λ (n)
+						(let ((is (iota 1 1 (+ n 1))))
+							(list 'pub
+								(list 'theorem (ok-sym "sxe_ok" n) (map (λ (x) (list 'reg x 'class '())) (cons 'S (map (λ (i) (ok-sym "A" i)) is)))
+									(cons '(h (ws_isSet S)) (map (λ (i) (list (ok-sym "a" i) (list 'sxe_ok (ok-sym "A" i)))) is))
+									(list 'sxe_ok (list 'sx_node 'S (fold (λ (l i) (list 'ws_pr (ok-sym "A" i) l)) '(mz) (reverse is)))))
+								(list 'sxe_okN 'h (fold (λ (p i) (list 'sxe_lokC (ok-sym "a" i) p)) 'sxe_lokZ (reverse is))))))
+					(iota 0 1 7))))))

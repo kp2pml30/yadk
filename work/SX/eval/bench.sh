@@ -19,7 +19,8 @@ export RUST_MIN_STACK=67108864
 (($#)) || set -- inc:8 inc:64 inc:512
 d=work/SX/eval
 s=$(mktemp -d /var/tmp/sx-eval-bench.XXXXXX)
-trap 'rm -rf -- "$s"' EXIT
+# KEEP set: the runs' MMBs stay in the scratch dir, named on stderr
+if [[ -n ${KEEP:-} ]]; then echo "bench: kept in $s" >&2; else trap 'rm -rf -- "$s"' EXIT; fi
 
 calc() { awk "BEGIN { print $1 }"; }
 

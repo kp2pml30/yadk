@@ -183,8 +183,10 @@
 				empty (zip cons (iota 0 1 (length names)) names)))
 
 		# intros added to the option's, those in the environment: sx_sized of values ((SX eval lemmas))
-		# by structure, before any option's, as sx_isTSized would search every type T; then by Nats
-		(define sized-first '(sxe_sized sxe_lsized sx_lsizedZ))
+		# by structure, before any option's, as sx_isTSized would search every type T; then by Nats. A
+		# node's sethood and size are 1 fact, sxe_ok
+		(define sized-first
+			'(sxe_okSet sxe_okSized sxe_ok0 sxe_ok1 sxe_ok2 sxe_ok3 sxe_ok4 sxe_ok5 sxe_ok6 sxe_sized sxe_lsized sx_lsizedZ))
 		(define sized-intros '(sx_natSized ws_natSet pZeroNat sxe_tb0Nat sxe_tb1Nat))
 
 		(define (sx-eval-start env prefix . options)
@@ -233,7 +235,9 @@
 
 		(define (sx-eval-decls st) (reverse (get st 'out '())))
 
-		(define (sx-eval-stats st) (map (λ (f) (cons f (get st f 0))) '(n ifs evals)))
+		(define (sx-eval-stats st)
+			(append (map (λ (f) (cons f (get st f 0))) '(n ifs evals))
+				(list (cons 'applies (sort (λ (a b) (> (cdr a) (cdr b))) (ff->list (get st 'applies empty)))))))
 
 		# --Values: a compound value is (PREFIX_vN), a local def made once per value, so that statements
 		# and the values in them stay small; a nullary constructor and a symbol stand as they are
@@ -737,6 +741,7 @@
 
 				(define (apply-head st e)
 					(lets ((h (car e))
+							(st (remember st 'applies h (+ 1 (or (memo st 'applies h) 0))))
 							(vps st (gather st (λ (st x) (lets ((v p st (sx-eval st x))) (values (cons v p) st))) (cdr e)))
 							(vs (map car vps))
 							(c st (cong st h (map cdr vps)))

@@ -71,7 +71,7 @@ step ne basic evb_ sxe_neCar sxe_neCdr
 step lemma basic evb_s sym_Z_ne_B1 sym_Z_ne_B0
 step rec-if rec evr_s sxe_ifT sxe_ifF
 step rec-eq rec evr_ list_nth_or__rc_eq list_take__rc_eq
-step rec-fact rec evr_ sx_Some_set sx_None_set
+step rec-fact rec evr_ sxe_okSet sxe_okSized
 mmb crec
 step crec-if crec evc_ sxe_ifT sxe_ifF
 step crec-eq crec evc_ dbl_eqst run_eqst
@@ -105,5 +105,5 @@ rejected deep-part "at dbl_c5: unify failure" mm0-c "$s/dbl9000.mmb" <"$s/deep.p
 goal pad 6 >"$s/pad6.mm0"
 mmb pad6 "$PWD/$d/bench/pad6.scm" "$s/pad6.mm0"
 echo "ok: pad6"
-step pad-batch pad6 pad6 sx_Cons_set sx_Nil_set middle
+step pad-batch pad6 pad6 sxe_ok2 sxe_ok1 middle
 echo OK
