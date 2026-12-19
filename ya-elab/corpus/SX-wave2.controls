@@ -14,6 +14,46 @@
 			"exit-has-then-edge",
 			"$ ir_isSet X -> x = ir_exit X -> ~ iterEdge x k bk_tx $;",
 			"$ ir_isSet X -> x = ir_exit X -> iterEdge x k bk_tx $;"
+		],
+		[
+			"jmp-has-spine-edge",
+			"$ ir_isSet X -> ir_isSet A -> x = ir_jmp X A -> ~ iterEdge x k bk_sx $;",
+			"$ ir_isSet X -> ir_isSet A -> x = ir_jmp X A -> iterEdge x k bk_sx $;"
+		],
+		[
+			"tzero-no-empty-node",
+			"$ pNat T -> bk_node L J M T = mz -> pNat K -> bk_node L J M (pAdd T K) = mz $;",
+			"$ pNat T -> pNat K -> bk_node L J M (pAdd T K) = mz $;"
+		],
+		[
+			"slotofv-no-u1",
+			"pAdd (pAdd S I) u1 = N -> bk_slotOf N (bk_num I) = S",
+			"pAdd S I = N -> bk_slotOf N (bk_num I) = S"
+		],
+		[
+			"slotofn-args-swapped",
+			"sx_isNat N -> sx_isNat X -> bk_slotOf (natv N) (bk_num (natv X)) = natv (c_bk_slotOf N X)",
+			"sx_isNat N -> sx_isNat X -> bk_slotOf (natv N) (bk_num (natv X)) = natv (c_bk_slotOf X N)"
+		],
+		[
+			"txbr-else-arm",
+			"c_bk_tx X = sx_Cons X (c_bk_tx (sx_arg2 X))",
+			"c_bk_tx X = sx_Cons X (c_bk_tx (sx_arg3 X))"
+		],
+		[
+			"nths-no-pred",
+			"list_nth_or L N D = list_nth_or (sx_arg2 L) (nat_pred N) D",
+			"list_nth_or L N D = list_nth_or (sx_arg2 L) N D"
+		],
+		[
+			"snb-then-arm",
+			"sxbw_sn (ir_br I C K) (ms M) = sxbw_sn K M",
+			"sxbw_sn (ir_br I C K) (ms M) = sxbw_sn C M"
+		],
+		[
+			"tnb-else-arm",
+			"sxbw_tn (ir_br I K C) (ms T) = sxbw_tn K T",
+			"sxbw_tn (ir_br I K C) (ms T) = sxbw_tn C T"
 		]
 	],
 	"source": [
@@ -43,6 +83,33 @@
 			],
 			"SX/bridge/cc/slotof",
 			"sxbs_slotOf"
+		],
+		[
+			"src-ucode-ld-st-swapped",
+			[
+				["SX/cc/bk/image.scm", "`(Cons ,(c-bk-eLd (c-p4c-ureg f) x) (Cons ,(c-p4c-uop f) (Cons ,(c-bk-eSt (c-p4c-ureg f) z) Nil))))", "`(Cons ,(c-bk-eLd (c-p4c-ureg f) z) (Cons ,(c-p4c-uop f) (Cons ,(c-bk-eSt (c-p4c-ureg f) x) Nil))))"],
+				["SX/cc/full/bk/image.mm0", "sx_Cons (c_bk_eLd (c_p4c_ureg X1) X2) (sx_Cons (c_p4c_uop X1) (sx_Cons (c_bk_eSt (c_p4c_ureg X1) X3) sx_Nil))", "sx_Cons (c_bk_eLd (c_p4c_ureg X1) X3) (sx_Cons (c_p4c_uop X1) (sx_Cons (c_bk_eSt (c_p4c_ureg X1) X2) sx_Nil))"]
+			],
+			"SX/bridge/cc/codes",
+			"sxbs_ucodeL"
+		],
+		[
+			"src-mcode-rdx-from-y",
+			[
+				["SX/cc/bk/image.scm", "(Cons ,(c-bk-eLd (c-x-rdx) (c-p4c-xa tot n x)) Nil)", "(Cons ,(c-bk-eLd (c-x-rdx) (c-p4c-xa tot n y)) Nil)"],
+				["SX/cc/full/bk/image.mm0", "(c_bk_eLd c_x_rdx (c_p4c_xa X1 X3 X4))", "(c_bk_eLd c_x_rdx (c_p4c_xa X1 X3 X5))"]
+			],
+			"SX/bridge/cc/codes",
+			"sxbs_mcodeL"
+		],
+		[
+			"src-tx-end-twice",
+			[
+				["SX/cc/bk/layout.scm", "((or ('jmp _ _) ('exit _)) `(Cons ,s Nil))))", "((or ('jmp _ _) ('exit _)) `(Cons ,s (Cons ,s Nil)))))"],
+				["SX/cc/full/bk/layout.mm0", "(sx_Cons X (rec_app R (sx_arg2 X))) (sx_Cons X sx_Nil))) mz $;", "(sx_Cons X (rec_app R (sx_arg2 X))) (sx_Cons X (sx_Cons X sx_Nil)))) mz $;"]
+			],
+			"SX/bridge/cc/eqs",
+			"sxbe_txEnd"
 		]
 	]
 }
