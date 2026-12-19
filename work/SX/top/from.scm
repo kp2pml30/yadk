@@ -5,12 +5,14 @@
 		(core file)
 		(core mm1)
 		(only (R3.1.3 fe valid) fev-by fev-code)
-		(prefix (only (SX top iter) F) SX/top/iter:)
+		(prefix (only (SX top fuel) F) SX/top/fuel:)
+		(prefix (only (SX bridge ap) F) SX/bridge/ap:)
 		(prefix (only (SX top e2e) F) SX/top/e2e:))
 	(export F)
 	(begin
 		(define F (unit "SX/top/from"))
-		(import-unit F SX/top/iter:F)
+		(import-unit F SX/top/fuel:F)
+		(import-unit F SX/bridge/ap:F)
 		(import-unit F SX/top/e2e:F)
 		(define (app f h . hs) (fold (λ (acc h) (list 'Lmpd h acc)) (list 'Lsyl f h) hs))
 		(define (hyp n i) (if (= i n) (if (= n 1) 'Lid 'anr) (list 'Lsyl (hyp (- n 1) i) 'anl)))
@@ -18,6 +20,14 @@
 		(define (up d p) (if (= d 0) p (list 'Lsyl (up (- d 1) p) 'anl)))
 		(define (ap-eq e) `(sylc sxb_apEq (La1i mEqId) ,e))
 		(define (s . l) (apply string-append l))
+		# A universal over a type at a class of it
+		(theorem F sxtop_inst ((T U class) (bound u w set) (P (wff u)) (Q wff) (h #"u = U -> (P <-> Q)"))
+			#"A. u (u ec. T -> P) -> U e. T -> Q"
+			(let* ((uw '(Lsyl anl anl))
+					(uT `(sylc ax_8b (Lsyl eqcom ,uw) (Lsyl anr anr)))
+					(uU `(mEqTrd (Lsyl (bi2i mSetEq) ,uw) (Lsyl anl anr))))
+				`(!! opsElim w @ exp @ Lmpd anr @ Lsyl (!! get u @ exp @ exp @ mpbid (Lsyl h ,uU) (Lmpd ,uT (Lsyl anr anl)))
+					anl)))
 		# The initial worklist has the 3 roots
 		(theorem F sxtop_cRetS () #"ir_isSet fe_cRet" (fev-code 17))
 		(theorem F sxtop_cInvS () #"ir_isSet fe_cInvoke" (fev-code 16))
@@ -28,7 +38,8 @@
 		(theorem F sxtop_b0S ()
 			#"ir_isSet (ir_pair (ir_block fe_aZf fe_sZf fe_tZf) (ir_pair (ir_block fe_aCp fe_sCp fe_tCp) (ir_pair (ir_block fe_aRet fe_S0 fe_tHRet) cz)))"
 			(mm1-proof (fev-by '(ir_pairIsSet _ _))))
-		(theorem F sxtop_z0W () #"bk_len (r34_W r34_z0) = ms (ms (ms mz))"
+		# The start worklist has length 3, the constant of `sxtop_fuel`'s bound
+		(theorem F pub sxtop_z0W () #"bk_len (r34_W r34_z0) = ms (ms (ms mz))"
 			(let* ((l1 '(ax_mp r34t_listCz (ax_mp ir_czIsSet (ax_mp sxtop_cRetS r34t_listCons))))
 					(l2 `(ax_mp ,l1 (ax_mp sxtop_w1S (ax_mp fev_mzS r34t_listCons))))
 					(l3 `(ax_mp ,l2 (ax_mp sxtop_w2S (ax_mp sxtop_cInvS r34t_listCons))))
@@ -45,34 +56,6 @@
 			#"Fin = sx_Some V /\ (V e. T /\ sxb_ap St V = r34_fin M)")
 		# Some list of length `N` holds every reachable code
 		(def F sxtop_covN ((M N class) (dummy p set)) wff #"E. p (sxtop_cov M p /\ bk_len p = N)")
-		(define U "(sxb_ap It (ws_pr Fu Z0))")
-		(define u3 "(ms (ms (ms mz)))")
-		(define nF "(ws_len (ws_funcs M))")
-		# The `r34-fin` bridge for the current binary `r34-iter`, from the bridges of `r34-next`, `r34-done`, `r34-z0`,
-		# `r34-fuel`, the `r34-iter` equations and the cover by `code-size`
-		(theorem F pub sxtop_finIter ((M T St Nx Dn It Z0 Fu Fs Fin class))
-			(s "sxtop_hNx M T St Nx -> sxtop_hDn M T St Dn -> sxtop_hIt T Nx Dn It -> "
-				"Z0 e. T -> sxb_ap St Z0 = r34_z0 -> sx_isNat Fu -> "
-				"natv Fu = pAdd (pAdd (Tb0 " nF ") " u3 ") (pMul sxtop_k4 (pAdd " u3 " (natv Fs))) -> "
-				"sxtop_covN M (pAdd " u3 " (natv Fs)) -> "
-				"Fin = ws_if (sxb_ap Dn " U " = sx_True) (sx_Some " U ") sx_None -> sxtop_hFin M T St Fin " U)
-			(let* ((q (λ (i) (up 1 (hyp 9 i))))
-					(cov '(Lsyl anl anr)) (lenP '(Lsyl anr anr))
-					(pF '(La1i fgt_lenNat)) (pa `(sylc pAddNat ,pF ,pF))
-					(p3 '(La1i (ax_mp (ax_mp (ax_mp pZeroNat pSuccNat) pSuccNat) pSuccNat)))
-					(pc '(sylc pMulNat (La1i sxtop_k4Nat) (La1i r34h_lenNat)))
-					(R `(mEqTrd (Lsyl Taddeq1 (Daddcom ,pa ,p3)) (mEqTrd (Daddass ,p3 ,pa ,pc)
-						(mEqTrd (Taddeq2d (Daddcom ,pa ,pc)) (mEqTrd (opsSym (Daddass ,p3 ,pc ,pa))
-							(Lsyl Taddeq1 (Lsyl Taddeq1 (La1i (ax_mp sxtop_z0W Teqcom)))))))))
-					(E `(mEqTrd ,(q 7) (mEqTrd (Taddeq2d (Tmuleq2d (opsSym ,lenP))) ,R)))
-					(pFu `(Lsyl natvNat ,(q 6)))
-					(leBF `(r34h_leEq (r34h_leRefl ,pFu) ,E (La1i mEqId)))
-					(nlt `(mtd (Lsyl r34h_leNo ,pFu) (exp (r34h_leTr (Lsyl pSuccNat ,(up 1 pFu)) anr ,(up 1 leBF)))))
-					(it (app 'sxtop_iter (q 1) (q 2) (q 3) (q 4) (q 5) (q 6) cov nlt))
-					(tU (app 'sxtop_itT (q 3) (q 4) (q 6)))
-					(dn `(mpbird ,(app 'sxtop_dn (q 2) tU) (Lsyl anl ,it))))
-				(curry 9 `(Lmpd ,(hyp 9 8) @ !! opsElim p @ exp @
-					iand (mEqTrd ,(q 9) (Lsyl ws_ifT ,dn)) (iand ,tU (opsSym (Lsyl anr ,it)))))))
 		(define L "(sx_pair En (sxb_ap Bf V))")
 		(define old "(r34_blocks M) (r34_data M Args B K)")
 		(define bridges

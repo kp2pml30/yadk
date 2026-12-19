@@ -6,9 +6,9 @@
 			"theorem sxtop_fuel (M P N: class): $ pNat N ->"
 		],
 		[
-			"iter-any-start",
-			"sxtop_hIt T Nx Dn It -> Z0 e. T -> sxb_ap St Z0 = r34_z0 ->",
-			"sxtop_hIt T Nx Dn It -> Z0 e. T ->"
+			"fits-strict",
+			"$ sx_isc_Module X -> (c_fits X = sx_True <-> ws_fits (sxb_mod X)) $;",
+			"$ sx_isc_Module X -> (c_fits X = sx_True <-> paLT (ws_len (ws_data (sxb_mod X))) (ws_memSize (sxb_mod X))) $;"
 		],
 		[
 			"fin-is-start",
