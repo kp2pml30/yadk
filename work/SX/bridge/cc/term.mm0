@@ -1,0 +1,54 @@
+import "ty.mm0";
+theorem sxc_idxT (X: class): $ sx_isc_Idx X -> X e. sxt_c_Idx $;
+theorem sxc_tyT (X: class): $ sx_isc_Ty X -> X e. sxt_c_Ty $;
+theorem sxb_idxEq (X Y: class): $ X = Y -> sxb_idx X = sxb_idx Y $;
+--| `A` if it is a set, else `cz`
+def sxb_sg (A: class): class = $ ws_if (ws_isSet A) A cz $;
+theorem sxb_sgSet (A: class): $ ws_isSet (sxb_sg A) $;
+theorem sxb_sgT (A: class): $ ws_isSet A -> sxb_sg A = A $;
+theorem sxb_sgEq (A B: class): $ A = B -> sxb_sg A = sxb_sg B $;
+--| `IrList Idx`
+def sxb_idxE {.x: set}: class = $ sxb_fn x (sxb_idx x) $;
+def sxb_il (X: class): class = $ sxb_lst sym_nil sxb_idxE sxb_irK cz X $;
+theorem sxb_ilEq (X Y: class): $ X = Y -> sxb_il X = sxb_il Y $;
+theorem sxb_ilNil: $ sxb_il sx_nil = cz $;
+theorem sxb_ilSet (X: class): $ sx_isc_IrList sxt_c_Idx X -> ws_isSet (sxb_il X) $;
+theorem sxb_ilCons (H L: class): $ sx_isc_Idx H -> sx_isc_IrList sxt_c_Idx L -> sxb_il (sx_pair H L) = ir_pair (sxb_idx H) (sxb_il L) $;
+--| `Op c`, `G` the decoding graph of `c`
+def sxb_op (G X: class): class = $ ws_if (sx_head X = sym_fConst1) (ir_fConst1 (natv (sx_arg1 X))) (ws_if (sx_head X = sym_fConst64) (ir_fConst64 (natv (sx_arg1 X))) (ws_if (sx_head X = sym_fEq64) ir_fEq64 (ws_if (sx_head X = sym_fAdd64) ir_fAdd64 (ws_if (sx_head X = sym_fSub64) ir_fSub64 (ws_if (sx_head X = sym_fZext8) ir_fZext8 (ws_if (sx_head X = sym_fLoad8) ir_fLoad8 (ws_if (sx_head X = sym_fGet) (ir_fGet (sxb_ty (sx_arg1 X))) (ws_if (sx_head X = sym_fAddr) (ir_fAddr (sxb_ap G (sx_arg1 X)) (sxb_ty (sx_arg2 X))) (ws_if (sx_head X = sym_fMem) (ir_fMem (sxb_idx (sx_arg1 X))) (ws_if (sx_head X = sym_fTable) (ir_fTable (sxb_idx (sx_arg1 X)) (sxb_ty (sx_arg2 X))) (ws_if (sx_head X = sym_fLtU64) ir_fLtU64 (ws_if (sx_head X = sym_fTrunc8) ir_fTrunc8 (ws_if (sx_head X = sym_fShr32) ir_fShr32 ir_fShl32))))))))))))) $;
+theorem sxb_opCg (G X Y: class): $ X = Y -> sxb_op G X = sxb_op G Y $;
+theorem sxb_opConst1 (G L: class): $ sxb_op G (sx_fConst1 L) = ir_fConst1 (natv L) $;
+theorem sxb_opConst64 (G L: class): $ sxb_op G (sx_fConst64 L) = ir_fConst64 (natv L) $;
+theorem sxb_opEq64 (G: class): $ sxb_op G sx_fEq64 = ir_fEq64 $;
+theorem sxb_opAdd64 (G: class): $ sxb_op G sx_fAdd64 = ir_fAdd64 $;
+theorem sxb_opSub64 (G: class): $ sxb_op G sx_fSub64 = ir_fSub64 $;
+theorem sxb_opZext8 (G: class): $ sxb_op G sx_fZext8 = ir_fZext8 $;
+theorem sxb_opLoad8 (G: class): $ sxb_op G sx_fLoad8 = ir_fLoad8 $;
+theorem sxb_opGet (G E: class): $ sxb_op G (sx_fGet E) = ir_fGet (sxb_ty E) $;
+theorem sxb_opAddr (G V S: class): $ sxb_op G (sx_fAddr V S) = ir_fAddr (sxb_ap G V) (sxb_ty S) $;
+theorem sxb_opMem (G H: class): $ sxb_op G (sx_fMem H) = ir_fMem (sxb_idx H) $;
+theorem sxb_opTable (G H E: class): $ sxb_op G (sx_fTable H E) = ir_fTable (sxb_idx H) (sxb_ty E) $;
+theorem sxb_opLtU64 (G: class): $ sxb_op G sx_fLtU64 = ir_fLtU64 $;
+theorem sxb_opTrunc8 (G: class): $ sxb_op G sx_fTrunc8 = ir_fTrunc8 $;
+theorem sxb_opShr32 (G: class): $ sxb_op G sx_fShr32 = ir_fShr32 $;
+theorem sxb_opShl32 (G: class): $ sxb_op G sx_fShl32 = ir_fShl32 $;
+--| `Eff`
+def sxb_ef (X: class): class = $ ws_if (sx_head X = sym_eStore8) ir_eStore8 (ir_eSet (sxb_ty (sx_arg1 X))) $;
+theorem sxb_efCg (X Y: class): $ X = Y -> sxb_ef X = sxb_ef Y $;
+theorem sxb_efStore8: $ sxb_ef sx_eStore8 = ir_eStore8 $;
+theorem sxb_efSet (E: class): $ sxb_ef (sx_eSet E) = ir_eSet (sxb_ty E) $;
+--| `Term c` on `sxb_tr`: R1 the continuation of `op`/`eff` and the `then` of `br`, R2 the `else` of `br`
+def sxb_tmR1v (Y: class): class = $ ws_if (sx_head Y = sym_op) (sx_arg3 Y) (ws_if (sx_head Y = sym_eff) (sx_arg3 Y) (ws_if (sx_head Y = sym_br) (sx_arg2 Y) sx_nil)) $;
+def sxb_tmR2v (Y: class): class = $ ws_if (sx_head Y = sym_br) (sx_arg3 Y) sx_nil $;
+def sxb_tmCv (G Y D: class): class = $ ws_if (sx_head Y = sym_op) (ir_op (sxb_op G (sx_arg1 Y)) (sxb_il (sx_arg2 Y)) (ws_fst D)) (ws_if (sx_head Y = sym_eff) (ir_eff (sxb_ef (sx_arg1 Y)) (sxb_il (sx_arg2 Y)) (ws_fst D)) (ws_if (sx_head Y = sym_br) (ir_br (sxb_idx (sx_arg1 Y)) (ws_fst D) (ws_snd D)) (ws_if (sx_head Y = sym_jmp) (ir_jmp (sxb_idx (sx_arg1 Y)) (sxb_il (sx_arg2 Y))) (ir_exit (sxb_idx (sx_arg1 Y)))))) $;
+def sxb_tmR1 {.y: set}: class = $ sxb_fn y (sxb_tmR1v y) $;
+def sxb_tmR2 {.y: set}: class = $ sxb_fn y (sxb_tmR2v y) $;
+def sxb_tmC (G: class) {.y .d: set}: class = $ sxb_fn2 y d (sxb_sg (sxb_tmCv G y d)) $;
+def sxb_tm (G X: class): class = $ sxb_tr sxb_tmR1 sxb_tmR2 (sxb_tmC G) sym_nil cz X $;
+theorem sxb_tmNil (G: class): $ sxb_tm G sx_nil = cz $;
+theorem sxb_tmSet (T G X: class): $ sx_isc_Term T X -> ws_isSet (sxb_tm G X) $;
+theorem sxb_tmOp (T G A B K: class): $ sx_isc_Op T A -> sx_isc_IrList sxt_c_Idx B -> sx_isc_Term T K -> ws_isSet (sxb_op G A) -> sxb_tm G (sx_op A B K) = ir_op (sxb_op G A) (sxb_il B) (sxb_tm G K) $;
+theorem sxb_tmEff (T G A B K: class): $ sx_isc_Eff A -> sx_isc_IrList sxt_c_Idx B -> sx_isc_Term T K -> ws_isSet (sxb_ef A) -> sxb_tm G (sx_eff A B K) = ir_eff (sxb_ef A) (sxb_il B) (sxb_tm G K) $;
+theorem sxb_tmBr (T G I B C: class): $ sx_isc_Idx I -> sx_isc_Term T B -> sx_isc_Term T C -> sxb_tm G (sx_br I B C) = ir_br (sxb_idx I) (sxb_tm G B) (sxb_tm G C) $;
+theorem sxb_tmJmp (G I A: class): $ sx_isc_Idx I -> sx_isc_IrList sxt_c_Idx A -> sxb_tm G (sx_jmp I A) = ir_jmp (sxb_idx I) (sxb_il A) $;
+theorem sxb_tmExit (G I: class): $ sx_isc_Idx I -> sxb_tm G (sx_exit I) = ir_exit (sxb_idx I) $;
