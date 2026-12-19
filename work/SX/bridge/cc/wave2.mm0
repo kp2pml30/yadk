@@ -11,3 +11,4 @@ import "gl.mm0";
 import "size.mm0";
 import "find.mm0";
 import "dv.mm0";
+import "ins.mm0";
