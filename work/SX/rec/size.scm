@@ -5,6 +5,7 @@
 		(core file)
 		(core mm1)
 		(only (SX rec gen) rec-fn rec-cong-table)
+		(only (SX rec sized) rec-sized)
 		(prefix (only (SX rec fn) F) SX/rec/fn:)
 		(prefix (only (SX enc enc) F) SX/enc/enc:))
 	(export F)
@@ -389,4 +390,44 @@
 					'(sx_size X)
 					'auto)))
 		(theorem F pub sdep_Z () #"sdep sx_Z = mz"
-			'(Teqtr (sdep_eq sx_Z_set (sdep_stepSet sx_Z_set)) (Teqtr (ws_ifT (sx_natSized sx_isNat_Z)) (ws_ifT sx_headNode))))))
+			'(Teqtr (sdep_eq sx_Z_set (sdep_stepSet sx_Z_set)) (Teqtr (ws_ifT (sx_natSized sx_isNat_Z)) (ws_ifT sx_headNode))))
+		# 3 arguments packed by ws_pr, measured on the second
+		(generate F
+			(λ (env m)
+				(rec-fn env rec-cong-table 'sdep3
+					'(ws_if (sx_sized (ws_fst (ws_snd X)))
+						(ws_if (wceq (sx_head (ws_fst (ws_snd X))) (sym_Z)) (ws_fst X)
+							(ms (rec_app R (ws_pr (ws_fst X) (ws_pr (sx_arg1 (ws_fst (ws_snd X))) (ws_snd (ws_snd X)))))))
+						(mz))
+					'(sx_size (ws_fst (ws_snd X)))
+					'auto)))
+
+		# --Every value of a type rule is sized, by (SX rec sized)
+		(theorem F sxz_inT ((a set) (T class) (bound x set)) #"A. x (x ec. T -> sx_sized x) -> a ec. T -> sx_sized a"
+			'(!! get x @ exp @ exp @ mpbid (Lsyl sx_sizedEq (Lsyl (bi2i mSetEq) (Lsyl anl anl))) (Lmpd (sylc ax_8b (Lsyl eqcom (Lsyl anl anl)) anr) (Lsyl anr anl))))
+		(generate F
+			(λ (env m)
+				(append (rec-sized env 'rec_sizedNat 'sxr_NatAt '()) (rec-sized env 'rec_sizedBool 'sxr_BoolAt '())
+					(rec-sized env 'rec_sizedOption 'sxr_OptionAt '()) (rec-sized env 'rec_sizedList 'sxr_ListAt '()))))
+
+		# --Lists: the tail of a non-empty list and a node's argument list are smaller
+		(theorem F sxz_ltT2 ((A T class)) #"pNat A -> pNat T -> paLT T (pAdd (ms A) T)"
+			'(exp @ sylc sxz_ltI anl (mEqTrd (DaddSass anr anl) (Daddcom anr (Lsyl pSuccNat anl)))))
+		(theorem F pub rec_lsizeTail ((x z set)) #"sx_lsized x /\ ~ x = mz -> z = ws_snd x -> pNat (sx_lsize z) /\ paLT (sx_lsize z) (sx_lsize x)"
+			(lets ((e '(Lmpd (Lsyl sxz_lcase (Lsyl anl anl)) (eord (exp (sylc absurd (Lsyl anr (Lsyl anl anl)) anr)) (exp anr))))
+					(ci `(Lsyl sxz_consInv (mpbid (Lsyl sx_lsizedEq ,e) (Lsyl anl anl)))))
+				`(exp @ iand (La1i sxz_valNat) @ mpbird (sylc sxz_ltEq (Lsyl sx_lsizeEq anr) ,(tr `(Lsyl sx_lsizeEq ,e) `(Lsyl anr (Lsyl anr ,ci))))
+					(sylc sxz_ltT2 (La1i sxz_valNat) (La1i sxz_valNat)))))
+		(theorem F pub rec_sizeArgs ((x z set)) #"sx_sized x -> z = sx_args x -> pNat (sx_lsize z) /\ paLT (sx_lsize z) (sx_size x)"
+			'(exp @ iand (La1i sxz_valNat) @ mpbird (sylc sxz_ltEq (Lsyl sx_lsizeEq anr) (Lsyl anr (Lsyl anr (Lsyl sxz_nodeInv anl))))
+				(La1i (ax_mp sxz_valNat ordLtSuccSelf))))
+
+		# --Demo: the length of an argument list, by its tails
+		(generate F
+			(λ (env m)
+				(rec-fn env rec-cong-table 'llen
+					'(ws_if (sx_lsized X) (ws_if (wceq X (mz)) (mz) (ms (rec_app R (ws_snd X)))) (mz))
+					'(sx_lsize X)
+					'auto)))
+		(theorem F pub llen_nil () #"llen mz = mz"
+			'(Teqtr (llen_eq sx_nilSet (llen_stepSet sx_nilSet)) (Teqtr (ws_ifT sx_lsizedZ) (ws_ifT mEqId))))))

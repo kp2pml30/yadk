@@ -26,6 +26,11 @@
 			"theorem sx_sizeArg1 (X Z: class): $ sx_sized X -> Z = sx_arg1 X -> pNat (sx_size Z) /\\ paLT (sx_size X) (sx_size Z) $;"
 		],
 		[
+			"fold-fuel-short",
+			"    rec_app G (ws_pr (pAdd (ms J) n) z) = rec_done (rec_app O t) $;",
+			"    rec_app G (ws_pr (pAdd J n) z) = rec_done (rec_app O t) $;"
+		],
+		[
 			"size-nil-one",
 			"theorem sx_lsizeZ: $ sx_lsize mz = mz $;",
 			"theorem sx_lsizeZ: $ sx_lsize mz = ms mz $;"
@@ -124,6 +129,18 @@
 			],
 			"SX/rec/check",
 			"sdep_dec1"
+		],
+		[
+			"sized-no-induction",
+			[
+				[
+					"SX/rec/sized.scm",
+					"(sylc (!! sx_hypAt z) ,ih ,p)",
+					"(sylc (!! sx_hypAt z) ,ctx ,p)"
+				]
+			],
+			"SX/rec/check",
+			"rec_sizedNat"
 		],
 		[
 			"gen-guard-proof-kept",
