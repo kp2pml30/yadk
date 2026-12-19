@@ -64,9 +64,18 @@ rejected sqrt-out 'error[statement] in sx_cmd_result' "$prove" sx "$t/sqrt.scm" 
 judged sqrt-out 'error[statement] in sx_cmd_result'
 rejected input "the theorem's arguments are not the values of" "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/input.out" --control input
 mm0c=$(nix build --no-link --print-out-paths .#mm0-c)/bin/mm0-c
+# --strip: the MMB without its index, which mm0-c accepts against the claim and, as spec-strip below,
+# rejects against a wrong one
+printf '20\n' >"$s/strip.in"
+"$prove" sx "$t/demo.scm" "$s/strip.in" "$s/strip.out" --keep "$s/strip" --strip >"$s/strip.log" 2>&1 || { cat "$s/strip.log" >&2; fail strip; }
+[[ $(<"$s/strip.out") == 5 ]] || fail "strip: $(<"$s/strip.out"), not 5"
+[[ $(wc -c <"$s/strip/proof.mmb") -lt $(wc -c <"$s/demo/proof.mmb") ]] || fail "strip: an MMB no smaller than with the index"
+"$mm0c" "$s/strip/proof.mmb" <"$s/strip/joined.mm0" >/dev/null || fail "strip: mm0-c rejects the stripped MMB"
+echo "ok: strip, $(wc -c <"$s/strip/proof.mmb") of $(wc -c <"$s/demo/proof.mmb") bytes"
 sed 's|^\(theorem sx_cmd_result: .*\) = .* \$;$|\1 = sx_B0 (sx_B1 sx_Z) $;|' "$s/demo/joined.mm0" >"$s/spec.mm0"
 ! cmp -s "$s/demo/joined.mm0" "$s/spec.mm0" || fail "spec control unchanged"
 rejected spec 'at sx_cmd_result: expression mismatch' "$mm0c" "$s/demo/proof.mmb" <"$s/spec.mm0"
+rejected spec-strip 'expression mismatch' "$mm0c" "$s/strip/proof.mmb" <"$s/spec.mm0"
 # a piece of the result one bit off
 sed '/^def sx_cmd_o0: /s/sx_B0 (/sx_B1 (/' "$s/demo-deep/joined.mm0" >"$s/piece.mm0"
 ! cmp -s "$s/demo-deep/joined.mm0" "$s/piece.mm0" || fail "piece control unchanged"
