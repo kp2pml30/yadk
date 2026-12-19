@@ -9,6 +9,10 @@ theorem sxx_ifEl (G p: wff) (A B K: class) (h1: $ G /\ p -> A e. K $) (h2: $ G /
 --| 2 classes of other heads differ
 theorem sxx_neHead (G: wff) (X Y S T: class) (h1: $ G -> sx_head X = S $) (h2: $ G -> sx_head Y = T $)
   (h3: $ G -> ~ S = T $): $ G -> ~ X = Y $;
+theorem sxx_fstSet (P: class): $ ws_isSet P -> ws_isSet (ws_fst P) $;
+theorem sxx_sndSet (P: class): $ ws_isSet P -> ws_isSet (ws_snd P) $;
+theorem sxx_setEq (X Y: class): $ X = Y -> ws_isSet X -> ws_isSet Y $;
+theorem sxx_ifSet (p: wff) (A B: class): $ ws_isSet A -> ws_isSet B -> ws_isSet (ws_if p A B) $;
 theorem sxx_arg1Eq (X Y: class): $ X = Y -> sx_arg1 X = sx_arg1 Y $;
 theorem sxx_arg2Eq (X Y: class): $ X = Y -> sx_arg2 X = sx_arg2 Y $;
 theorem sxx_arg3Eq (X Y: class): $ X = Y -> sx_arg3 X = sx_arg3 Y $;

@@ -24,6 +24,32 @@
 				(h3 #"G -> ~ S = T"))
 			#"G -> ~ X = Y"
 			'(mtd h3 (exp (mEqTrd (mEqTrd (Lsyl Teqcom (Lsyl h1 anl)) (Lsyl sx_headEq anr)) (Lsyl h2 anl)))))
+		# the components of a set pair are sets (as R2.2-zf.3/sound/vals)
+		(theorem F sxx_unAt ((q U w p set) (bound y z set))
+			#"A. y (E. z (y es. z /\ z es. q) -> y es. U) -> w es. p -> p es. q -> w es. U"
+			'(!! get y @ exp @ exp @ exp @ sylc memberFlip (Lsyl eqcom an3l) @ Lmpd
+				(Lsyl (!! put z @ exp @ iand (sylc memberFrom anl anrl) (sylc memberFlip anl anrr))
+					(iand (sylc memberFlip an3l anlr) anr)) anllr))
+		(theorem F sxx_compIn ((t a p q U V set) (bound y z set))
+			#"zOp t a p -> A. y (E. z (y es. z /\ z es. q) -> y es. U) -> A. y (E. z (y es. z /\ z es. U) -> y es. V) -> p es. q -> a es. V"
+			'(!! eex s @ !! eex w @ exp @ exp @ exp @ Lmpd
+				(Lmpd anr @ Lmpd (Lsyl upRight (Lsyl anr an3l)) @ Lsyl sxx_unAt anllr) @ Lmpd
+				(Lsyl upRight (Lsyl anlr an3l)) @ Lsyl sxx_unAt anlr))
+		(theorem F sxx_projSet
+			((P C class) (bound a t p set) (R (wff t))
+				(h #"a ec. C <-> E. t E. p (R /\ zOp t a p /\ p ec. P)"))
+			#"ws_isSet P -> ws_isSet C"
+			'(!! eex q @ !! opsUse U (La1i (! ax_un U y z q)) @ !! opsUse V (La1i (! ax_un V y z U)) @
+				Lsyl (!! bsSep aux1) @ !! iald a @ exp @ Lmpd (Lsyl (bi1i h) anr) @ !! opsElim t @ !! opsElim p @
+				exp @ Lmpd (Lsyl (bi1i mMember) (mpbird (Lsyl bCEval (Lsyl an3l anl)) (Lsyl anr anr))) @
+				Lmpd (Lsyl anlr anl) @ Lmpd (Lsyl anllr anl) @ Lsyl sxx_compIn (Lsyl anlr anr)))
+		(theorem F pub sxx_fstSet ((P class)) #"ws_isSet P -> ws_isSet (ws_fst P)" '(!! sxx_projSet aux1 aux2 aux3 ws_fstAt))
+		(theorem F pub sxx_sndSet ((P class)) #"ws_isSet P -> ws_isSet (ws_snd P)" '(!! sxx_projSet aux1 aux2 aux3 ws_sndAt))
+		(theorem F pub sxx_setEq ((X Y class)) #"X = Y -> ws_isSet X -> ws_isSet Y" '(!! eximd aux1 @ Lcom12 Teqtr))
+		(theorem F pub sxx_ifSet ((p wff) (A B class)) #"ws_isSet A -> ws_isSet B -> ws_isSet (ws_if p A B)"
+			'(exp @ Lmpd (La1i em) @ eord
+				(exp @ sylc sxx_setEq (Lsyl Teqcom (Lsyl ws_ifT anr)) (Lsyl anl anl))
+				(exp @ sylc sxx_setEq (Lsyl Teqcom (Lsyl ws_ifF anr)) (Lsyl anr anl))))
 		(theorem F pub sxx_arg1Eq ((X Y class)) #"X = Y -> sx_arg1 X = sx_arg1 Y" '(Lsyl ws_fstEq sx_argsEq))
 		(theorem F pub sxx_arg2Eq ((X Y class)) #"X = Y -> sx_arg2 X = sx_arg2 Y" '(Lsyl ws_fstEq @ Lsyl ws_sndEq sx_argsEq))
 		(theorem F pub sxx_arg3Eq ((X Y class)) #"X = Y -> sx_arg3 X = sx_arg3 Y"
