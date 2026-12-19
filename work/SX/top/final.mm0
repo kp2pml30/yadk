@@ -4,6 +4,7 @@ import "../bridge/cc/blocks.mm0";
 import "../bridge/cc/rdata.mm0";
 import "../bridge/cc/pcong.mm0";
 import "../bridge/cc/pej3.mm0";
+import "../bridge/cc/bun.mm0";
 import "../cc/full/top/compile.mm0";
 --| The decoder of the compiler's results as a graph
 def sxtop_outG (.x: set): class = $ sxb_fn x (sxc_out x) $;
@@ -19,20 +20,19 @@ def sxtop_wL (L D: class): class =
 def sxtop_wD (L D: class): class =
   $ ws_if (sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L /\ sx_isc_Data sxt_c_CodeVal D) D
     (c_r34_data sxtop_M0 sx_SNil sx_Z sx_Z) $;
+--| `sxtop_final` at any name `Elf` of its ELF
+theorem sxtop_finalAt (m args bb kk Elf: class) (p r tr bit: set) {k: set}:
+  $ sx_isc_Module m -> sx_isc_Seq sxt_Nat args -> sx_isNat bb -> sx_isNat kk ->
+    ws_valid (sxb_mod m) -> fg_room (sxb_mod m) (natv bb) (r34_depth (sxb_mod m)) ->
+    fg_stk (ws_params (fe_fn (sxb_mod m) mz)) (sxb_nats args) -> paLT (natv kk) u20 ->
+    sx_head (c_r34_compile m args bb kk) = sym_ok -> sxb_bytes (sx_arg1 (c_r34_compile m args bb kk)) = Elf ->
+    a64_start Elf p -> x_state Elf p r -> p4c_run Elf p r tr bit ->
+    zEmpty tr /\ ((bit = mz /\ E. k fe_wRet (sxb_mod m) (natv bb) (sxb_nats args) k) \/
+      (bit = u1 /\ fe_wTrap (sxb_mod m) (natv bb) (sxb_nats args))) $;
 --| The main theorem for the SX compiler: at a typed module `m` (decoded by `sxb_mod`), Nat values `args`, `bb`, `kk`,
 --| when `c_r34_compile` returns `ok`, every exiting run of the ELF of its octets emits no event and exits 0 only when
---| WASM returns, 1 only when it traps. `r34-fin`'s state is `c_r34_fin_u m` (`ok` means it returned). The
---| hypothesis `hB` is the statement of wave 3's `sxc_bun` at the guarded blocks and data, until it lands
-theorem sxtop_final (m args bb kk: class) (p r tr bit: set) {k: set}
-  (hB: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal)
-      (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk)) ->
-    sx_isc_Data sxt_c_CodeVal
-      (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk)) ->
-    sxbt_bun sxb_bytesG
-      (sxb_data (sxb_cvG sxb_codeG)
-        (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk)))
-      (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk))
-      (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk)) $):
+--| WASM returns, 1 only when it traps
+theorem sxtop_final (m args bb kk: class) (p r tr bit: set) {k: set}:
   $ sx_isc_Module m -> sx_isc_Seq sxt_Nat args -> sx_isNat bb -> sx_isNat kk ->
     ws_valid (sxb_mod m) -> fg_room (sxb_mod m) (natv bb) (r34_depth (sxb_mod m)) ->
     fg_stk (ws_params (fe_fn (sxb_mod m) mz)) (sxb_nats args) -> paLT (natv kk) u20 ->

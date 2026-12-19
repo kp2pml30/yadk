@@ -1,5 +1,5 @@
 # The headline: the main theorem for the generated compiler `c_r34_compile` itself, its result decoded by wave 3's
-# `sxc_out`; the bridges not proved yet are premises over the real defs
+# `sxc_out`
 (define-library (SX top final)
 	(import (owl toplevel)
 		(core file)
@@ -10,6 +10,7 @@
 		(prefix (only (SX bridge cc rdata) F) SX/bridge/cc/rdata:)
 		(prefix (only (SX bridge cc pcong) F) SX/bridge/cc/pcong:)
 		(prefix (only (SX bridge cc pej3) F) SX/bridge/cc/pej3:)
+		(prefix (only (SX bridge cc bun) F) SX/bridge/cc/bun:)
 		(prefix (only (SX cc full top compile) F) SX/cc/full/top/compile:))
 	(export F)
 	(begin
@@ -20,6 +21,7 @@
 		(import-unit F SX/bridge/cc/rdata:F)
 		(import-unit F SX/bridge/cc/pcong:F)
 		(import-unit F SX/bridge/cc/pej3:F)
+		(import-unit F SX/bridge/cc/bun:F)
 		(import-unit F SX/cc/full/top/compile:F)
 		(define (app f h . hs) (fold (λ (acc h) (list 'Lmpd h acc)) (list 'Lsyl f h) hs))
 		(define (hyp n i) (if (= i n) (if (= n 1) 'Lid 'anr) (list 'Lsyl (hyp (- n 1) i) 'anl)))
@@ -98,21 +100,23 @@
 			'(!! aleqd k (imeq2d (imeqd (Lsyl ordLtCongR (Lsyl natvEq (Lsyl c_p4_nhEq Lid)))
 				(Teqeqd (Lsyl natvEq (Lsyl list_lenEq (sylc c_p4_hbytesEq Lid (La1i mEqId))))
 					(Lsyl natvEq (sylc c_p4_hlenEq Lid (La1i mEqId))))))))
-		# The main theorem for the SX compiler: at typed `m`, `args`, `bb`, `kk`, when `c_r34_compile` returns `ok`,
-		# every exiting run of the ELF of its octets emits no event and exits 0 only when WASM returns, 1 only when it
-		# traps. `r34-fin`'s state is `c_r34_fin_u m` (`ok` means it returned). The hypothesis `hB` is the statement
-		# of wave 3's `sxc_bun` at the guarded blocks and data, until it lands
-		(theorem F pub sxtop_final ((m args bb kk class) (p r tr bit set) (bound k set)
-				(hB #"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk)) -> sx_isc_Data sxt_c_CodeVal (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk)) -> sxbt_bun sxb_bytesG (sxb_data (sxb_cvG sxb_codeG) (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk))) (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk)) (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG (c_r34_fin_u m))) (c_r34_data m args bb kk))"))
-			(s (pre "sx_isc_Module m" "sx_isc_Seq sxt_Nat args" "sx_isNat bb" "sx_isNat kk"
-					(s "ws_valid " M) (s "fg_room " M " (natv bb) (r34_depth " M ")")
-					(s "fg_stk (ws_params (fe_fn " M " mz)) (sxb_nats args)") "paLT (natv kk) u20"
-					(s "sx_head " R " = sym_ok") (s "a64_start " El " p") (s "x_state " El " p r")
-					(s "p4c_run " El " p r tr bit"))
+		(define (sxtop-stmt El . eq)
+			(s (apply pre (append (list "sx_isc_Module m" "sx_isc_Seq sxt_Nat args" "sx_isNat bb" "sx_isNat kk"
+						(s "ws_valid " M) (s "fg_room " M " (natv bb) (r34_depth " M ")")
+						(s "fg_stk (ws_params (fe_fn " M " mz)) (sxb_nats args)") "paLT (natv kk) u20"
+						(s "sx_head " R " = sym_ok"))
+					eq (list (s "a64_start " El " p") (s "x_state " El " p r") (s "p4c_run " El " p r tr bit"))))
 				"zEmpty tr /\\ ((bit = mz /\\ E. k fe_wRet " M " (natv bb) (sxb_nats args) k) \\/ (bit = u1 /\\ fe_wTrap "
-				M " (natv bb) (sxb_nats args)))")
-			# the old premise 5, `r34-fin` returning, from `ok` (premise 9)
-			(let* ((q (λ (i) (cond ((<= i 4) (hyp 12 i)) ((= i 5) `(Lsyl sxtop_finOk ,(hyp 12 9))) (else (hyp 12 (- i 1))))))
+				M " (natv bb) (sxb_nats args)))"))
+		(theorem F sxtop_bkEq ((X Y class)) #"X = Y -> bk_okv X = bk_okv Y" '(:steps (by cong)))
+		(theorem F sxtop_okvEq ((ph wff) (X Y class)) #"X = Y -> ws_if ph (bk_okv X) bk_error = ws_if ph (bk_okv Y) bk_error"
+			(app 'ws_ifEq '(La1i biid) 'sxtop_bkEq '(La1i mEqId)))
+		# `sxtop_final` at any name `Elf` of its ELF
+		(theorem F pub sxtop_finalAt ((m args bb kk Elf class) (p r tr bit set) (bound k set))
+			(sxtop-stmt "Elf" (s El " = Elf"))
+			# the old premise 5, `r34-fin` returning, from `ok` (premise 9); premise 10 names the ELF
+			(let* ((q (λ (i) (cond ((<= i 4) (hyp 13 i)) ((= i 5) `(Lsyl sxtop_finOk ,(hyp 13 9)))
+						((<= i 10) (hyp 13 (- i 1))) (else (hyp 13 i)))))
 					(finG (app 'sxc_r34_finG (q 1) (q 5)))
 					(stV `(Lsyl sx_isc_State_elE (Lsyl anl ,finG)))
 					(lbC (app 'sxc_lbConsE (q 1) stV `(Lsyl sxc_r34_entryB ,(q 1))))
@@ -128,7 +132,8 @@
 							(eL `(Lsyl sxtop_wLEq ,cnd)) (eD `(Lsyl sxtop_wDEq ,cnd))
 							(glW `(mEqTrd (Lsyl sxtop_glEq ,eL) ,glE)) (dW `(mEqTrd (Lsyl sxtop_dataEq ,eD) ,dE))
 							(src `(mpbird (Lsyl sxc_pc_p4c_src_0 ,glW) (mpbird (Lsyl sxc_pc_p4c_src_1 ,dW) anr)))
-							(hBc '(ax_mp sxtop_wDTy (ax_mp sxtop_wLTy hB)))
+							(hBc '(ax_mp sxtop_wDTy (ax_mp sxtop_wLTy
+								(!! sxc_bunTy n3 u3 s3 g3 j3 m3 t3 ga3 gb3 q3 o3 r3 x3 y3 z3 a3 b3 c3 v3))))
 							(slot `(!! iald k ,(app `(!! sxbt_E k a2 j2 m2 t2 q2 (!! sxc_bytesGSet a2) ,hBc p4c_EAt)
 								'(La1i sxtop_wLTy) '(La1i sxtop_wDTy) src)))
 							(blW `(mEqTrd ,bl (Lsyl sxtop_someEq (Lsyl Teqcom ,eL))))
@@ -146,6 +151,12 @@
 					(hBl '(Lsyl anr (Lsyl anl (Lsyl anl anl)))) (hLb '(Lsyl anr (Lsyl anl anl))) (hDd '(Lsyl anr anl))
 					(cv `(Lmpd anr (Lmpd ,hDd (Lmpd ,hLb ,(c 10)))))
 					(p7 (curry 5 `(mEqTrd ,(od c) (mEqTrd (Lsyl sxtop_outEq (Lsyl sxtop_compileAt ,hBl)) ,cv))))
-					(hs (append (list (o 1) (o 5) (o 6) (o 7) (o 8) (o 9) p7) (map o (iota 11 1 15)) (list (od o))
-						(map o (iota 15 1 19)))))
-				(with-dummies (a1 c1 u1) (curry 12 (apply app (cons 'sxtop_modI hs))))))))
+					(hs (append (list (o 1) (o 5) (o 6) (o 7) (o 8) (o 9) p7) (map o (iota 11 1 15))
+						(list `(mEqTrd ,(od o) (Lsyl sxtop_okvEq ,(hyp 13 10)))) (map o (iota 15 1 19)))))
+				(with-dummies (a1 c1 u1) (curry 13 (apply app (cons 'sxtop_modI hs))))))
+		# The main theorem for the SX compiler: at typed `m`, `args`, `bb`, `kk`, when `c_r34_compile` returns `ok`,
+		# every exiting run of the ELF of its octets emits no event and exits 0 only when WASM returns, 1 only when it
+		# traps
+		(theorem F pub sxtop_final ((m args bb kk class) (p r tr bit set) (bound k set)) (sxtop-stmt El)
+			(curry 12 (apply app (cons '(!! sxtop_finalAt k)
+				(append (map (λ (i) (hyp 12 i)) (iota 1 1 10)) (list '(La1i mEqId)) (map (λ (i) (hyp 12 i)) (iota 10 1 13)))))))))
