@@ -211,10 +211,14 @@
 				(else #f)))
 
 		# the intro lemma of shape sh: statement and proof
-		(define (intro key pvars pmap sh kinds order members tagged gkey)
+		# OTHER-HEADS: the number of heads of another type whose predicate is tagged by heads, else #f
+		(define (intro key pvars pmap sh kinds order members tagged gkey other-heads)
 			(lets ((k (length (cdr sh))) (xs (map (λ (j) (sym "X" j)) (iota1 k)))
 					(pred (λ (mkey x) (append (list (sym "sx_is" mkey)) pvars (list x))))
 					(kind-of (λ (j) (let ((kd (list-ref kinds (- j 1)))) (if (pair? kd) 'rec kd))))
+					(other-n (λ (j) (other-heads (list-ref (cdr sh) (- j 1)))))
+					# ws_isSet of an other arg from its type's hypothesis H
+					(other-set (λ (j h) (list 'Lsyl 'sx_indSet (if (other-n j) (list 'Lsyl 'anl h) h))))
 					(hyps (apply append
 							(mapn
 								(λ (x ty kd)
@@ -257,7 +261,13 @@
 										(list (list 'mpbird (heads-cong j (cadr (list-ref kinds (- j 1)))) (list 'Lsyl 'anr (of-g (g-hyp j)))))
 										'())))
 							((param) (list (in-ctx (other-pos j) 'anr)))
-							(else (list (list 'mpbird (list 'Lsyl 'sx_indCong (eq-of j)) (of-g (g-hyp j))))))))
+							(else
+								(let* ((ind (list 'Lsyl 'sx_indCong (eq-of j)))
+										(atom (list 'Lsyl 'Teqeq1 (list 'Lsyl 'sx_headEq (eq-of j))))
+										(cong (if (other-n j)
+											(list 'aneqd ind (fold (λ (pf _) (list 'oreqd pf atom)) atom (iota 1 1 (other-n j))))
+											ind)))
+									(list (list 'mpbird cong (of-g (g-hyp j)))))))))
 					(heq (apply-hyps (sym "sx_" (mm (car sh)) "_eq") (map (λ (j) (list 'Lsyl 'Teqcom (eq-of j))) (iota1 k))))
 					(yeq (acc n (+ r 2)))
 					(eqpf (if (= k 0) yeq (list 'mEqTrd yeq heq)))
@@ -274,7 +284,7 @@
 										(list 'Lmpd
 											(if (eq? (kind-of j) 'param)
 												(list 'Lsyl (list 'bi1i (list '!! 'df_clel (ap j))) h)
-												(list 'Lsyl 'sx_indSet h))
+												(other-set j h))
 											(list '!! 'eximd (ap j) (list 'exp pf))))))
 							body (iota1 k)))
 					(at (cons '!! (cons (sym "sxr_" gkey "At") (take letters (apply max (cons 0 (map (λ (s) (length (cddr s))) order)))))))
@@ -288,7 +298,7 @@
 									(case (kind-of j)
 										((param) (list 'Lsyl 'sxx_elSet (g-hyp j)))
 										((rec) (list 'Lsyl 'sx_indSet (ind-of (g-hyp j))))
-										(else (list 'Lsyl 'sx_indSet (g-hyp j)))))
+										(else (other-set j (g-hyp j)))))
 								(iota1 k))))
 					(typ (λ (j) (ind-of (g-hyp j))))
 					(ind (case r
@@ -460,7 +470,7 @@
 						(list 'sylc (list '!! 'sx_indInv 'x 'j 'z) (list 'La1i (sym "sxr_" key "Mono")) 'Lid)))))
 
 		# the declarations of 1 group, names its own types, tdecls all the types
-		(define (type-items no env names tdecls)
+		(define (type-items no env names tdecls other-heads)
 			(lets ((members (group-members no names tdecls))
 					(params (cadr (assq (car names) tdecls)))
 					(pvars (param-vars params)) (pmap (mapn cons params pvars))
@@ -496,7 +506,7 @@
 							(list 'theorem (sym rule "At") (append pargs (list (reg 'i 'set) (reg 'y 'set)) (map (λ (a) (list 'bound a 'set '())) (take letters arity))) '()
 								(list 'wb (list 'iterEdge 'i 'y (cons rule pvars)) phi))
 							(list '!! 'relationAt 'p 'q (list 'exp (congruence phi)))))
-					(append-map (λ (m) (map (λ (sh) (intro (car m) pvars pmap sh (kinds-of m sh) order members tagged gkey)) (caddr m))) members)
+					(append-map (λ (m) (map (λ (sh) (intro (car m) pvars pmap sh (kinds-of m sh) order members tagged gkey other-heads)) (caddr m))) members)
 					(append-map (λ (m) (el-items (car m) pvars members tagged)) members)
 					(list (mono-item gkey pvars (map (λ (ks) (let ((m (assq (car ks) members))) (list (car ks) (cdr ks) (kinds-of m (cdr ks))))) order) tagged arity))
 					(let ((m (car members)))
@@ -1390,7 +1400,19 @@
 							(append-map sx-program-fns deps))
 						(for-each (λ (t) (check-name no "type" (sx-type-name t))) mine)
 						(let* ((tdecls (map (λ (t) (list (sx-type-name t) (sx-type-params t) (sx-type-shapes t))) (append theirs mine)))
-								(types (append-map (λ (g) (type-items no env g tdecls)) (type-groups mine)))
+								(groups (type-groups mine))
+								# types whose predicate is tagged by heads: own ones in groups of more than 1 member, a dep's
+								# whose def is a conjunction
+								(tagged-names (append
+										(append-map (λ (g) (if (pair? (cdr (group-members no g tdecls))) g '())) groups)
+										(filter
+											(λ (n) (let ((d (env-term env (sym "sx_is" (mm n)))))
+												(and d (> (length d) 5) (pair? (list-ref d 5)) (eq? (car (list-ref d 5)) 'wa))))
+											(map sx-type-name theirs))))
+								(other-heads (λ (ty)
+									(let ((n (if (symbol? ty) ty (car ty))))
+										(and (memq n tagged-names) (length (caddr (assq n tdecls)))))))
+								(types (append-map (λ (g) (type-items no env g tdecls other-heads)) groups))
 								(roots (append
 										(map (λ (f) (cons f '())) (filter (λ (f) (null? (sx-fn-fn-params f))) own))
 										(map (λ (i) (cons (fn-of fns (cadr i)) (caddr i))) (sx-program-instances prog))))
@@ -1400,7 +1422,7 @@
 								(w (make-world no tdecls (append theirs mine) (λ (s) (or (env-thm env s) (memq s names)))))
 								(dep-fns (filter (λ (f) (null? (sx-fn-fn-params f))) (append-map sx-program-fns deps)))
 								# the deps' defs in ENV are the ones their export makes
-								(_ (let* ((titems (append-map (λ (g) (type-items no env g tdecls)) (type-groups theirs)))
+								(_ (let* ((titems (append-map (λ (g) (type-items no env g tdecls other-heads)) (type-groups theirs)))
 											(dfns (append-map sx-program-fns deps))
 											(fitems (let loop ((cs (fn-order no fns dfns (map (λ (f) (cons f '())) dep-fns))) (items '()) (table (base-table env w tdecls '())))
 													(if (null? cs)
