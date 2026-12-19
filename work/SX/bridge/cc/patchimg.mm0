@@ -1,0 +1,6 @@
+import "patch.mm0";
+import "wrw.mm0";
+--| The flag patch of the writer's image is the old patch of the old image
+theorem sxc_bk_patchImage (T V F N D: class): $ sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N ->
+  sx_isList sxa_byteT D ->
+  sxb_bytes (c_bk_patch (c_wr_image T V F N D)) = bk_patch (wr_image (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (sxb_bytes D)) $;
