@@ -43,7 +43,7 @@
 		# the cells as `sxc_cellsTop` has them, at any typed blocks and data: wave 2's `sxbv_dvCellCv`, bsz's `sxz_blk`
 		(theorem F sxc_bkCells ((Li Di class) (bound k a c j s t set))
 			(string-append blk " -> " dat " -> " hJ " -> " hT " -> " src " -> " cells)
-			(with-dummies (z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 z17 z18 z19) (curried 5 (λ (h)
+			(with-dummies (z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15) (curried 5 (λ (h)
 				(lets ((w2 (λ (p) `(Lsyl ,p (Lsyl anl anl))))
 						(nK '(Lsyl anr anl))
 						(bs `(!! iald a (exp (exp ,(mp* '(!! sxz_blk c sxt_c_CodeValSized (La1i sxw_cvSet)) (w2 (h 0)) nK 'anr)))))
