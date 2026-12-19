@@ -13,7 +13,7 @@
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 load)
 		(core error) (core text) (core form) (core elab) (core entry) (core model) (core job) (core cache) (core place) (out mmu) (out mmb) (out link)
 		(only (ya sys) sys-export-keys sys-library-sources) (only (ya cache) make-cache cache-sweep)
-		(only (ya hash) blake3))
+		(only (ya hash) blake3) (only (ya par) par-jobs))
 	(export proof-main open-run ready-decls placed form-lines decl-line)
 	(begin
 		(define (split-lines s)
@@ -167,9 +167,12 @@
 		(define (run-store run) (if (eq? (opt run 'store) 'c) c-store reference-store))
 
 		# the declarations of run as run-decls takes them: units read from the cache or elaborated in jobs
-		# first, even with 1 job and no cache, so that the run holds each unit's pieces, not its proofs
+		# first, even with 1 job and no cache, so that the run holds each unit's pieces, not its proofs.
+		# But for --profile and (fix main)'s watch, which jobs have not, those go in the run itself, with
+		# 1 job and no cache
 		(define (ready-decls sys run)
-			(if (not (opt run 'only))
+			(if (and (not (opt run 'only))
+					(or (opt run 'cache) (> (par-jobs sys) 1) (not (or (opt run 'profile) (opt run 'watch)))))
 				(par-decls sys run (run-store run) (opt run 'decls))
 				(opt run 'decls)))
 
@@ -262,6 +265,7 @@
 			(lets ((out (opt run 'out)) (mmb? (and out (string-suffix? ".mmb" out))))
 				(cond
 					((and (opt run 'strip) (not mmb?)) "--strip is for --out FILE.mmb")
+					((and (opt run 'repeat) (not (opt run 'only))) "--repeat is for --only NAME")
 					((and (opt run 'control) mmb?) "--negative-control writes MMU only, not --out FILE.mmb")
 					(else (put run 'format (if (or mmb? (not out)) 'mmb 'mmu))))))
 
