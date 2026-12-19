@@ -15,9 +15,27 @@ theorem sxc_pow2 (X1: class): $ sxc_hPow2 -> sx_isNat X1 -> natv (c_a64_pow2 X1)
 def sxc_hLen (E T: class) {.x1: set}: wff =
   $ A. x1 (sx_isc_IrList T x1 -> sx_isNat (c_irl_len x1) /\ natv (c_irl_len x1) = bk_len (sxb_gl E x1)) $;
 theorem sxc_len (E T X1: class): $ sxc_hLen E T -> sx_isc_IrList T X1 -> sx_isNat (c_irl_len X1) /\ natv (c_irl_len X1) = bk_len (sxb_gl E X1) $;
+--| The prefix sums of the heap lengths, the list-sum bridge of `c_p4_prefix` (not written: needs a sum shift lemma)
+def sxc_hPre (G T: class) {.x1 .x2: set}: wff = $ A. x1 A. x2 (sx_isc_Data T x1 -> sx_isNat x2 ->
+  sx_isNat (c_p4_prefix x1 x2) /\ natv (c_p4_prefix x1 x2) = p4_prefix (sxb_data G x1) (natv x2)) $;
+theorem sxc_pre (G T X1 X2: class): $ sxc_hPre G T -> sx_isc_Data T X1 -> sx_isNat X2 ->
+  sx_isNat (c_p4_prefix X1 X2) /\ natv (c_p4_prefix X1 X2) = p4_prefix (sxb_data G X1) (natv X2) $;
+--| The code offsets, the sum bridge of `c_wr_off` over `nat_range` (not written: needs `nat_range`'s snoc law)
+def sxc_hOff {.x1 .x2: set}: wff = $ A. x1 A. x2 (sx_isList sxt_Nat x1 -> sx_isNat x2 ->
+  sx_isNat (c_wr_off x1 x2) /\ natv (c_wr_off x1 x2) = wr_off (sxb_ix (sxb_natl x1)) (natv x2)) $;
+theorem sxc_off (X1 X2: class): $ sxc_hOff -> sx_isList sxt_Nat X1 -> sx_isNat X2 ->
+  sx_isNat (c_wr_off X1 X2) /\ natv (c_wr_off X1 X2) = wr_off (sxb_ix (sxb_natl X1)) (natv X2) $;
+--| The frame cell of an index, the `pThe` bridge of `c_bk_slotOf` (a request)
+def sxc_hSlot {.x1 .x2: set}: wff =
+  $ A. x1 A. x2 (sx_isNat x1 -> sx_isNat x2 -> natv (c_bk_slotOf x1 x2) = bk_slotOf (natv x1) (bk_num (natv x2))) $;
+theorem sxc_slot (X1 X2: class): $ sxc_hSlot -> sx_isNat X1 -> sx_isNat X2 -> natv (c_bk_slotOf X1 X2) = bk_slotOf (natv X1) (bk_num (natv X2)) $;
+--| An index as a number, the bridge of `c_idx_nat` (a request)
+def sxc_hIdx {.x1: set}: wff = $ A. x1 (sx_isc_Idx x1 -> sx_isNat (c_idx_nat x1) /\ bk_num (natv (c_idx_nat x1)) = sxb_idx x1) $;
+theorem sxc_idx (X1: class): $ sxc_hIdx -> sx_isc_Idx X1 -> sx_isNat (c_idx_nat X1) /\ bk_num (natv (c_idx_nat X1)) = sxb_idx X1 $;
 --| The premises of the bridges below, `G` the code value decoder of the data and `T` the class of its code values
 def sxc_hyp (G T: class): wff =
-  $ (sxc_hAdd /\ sxc_hMul) /\ (sxc_hPow2 /\ (sxc_hLen (sxb_tabG G) (sxt_c_Tab T) /\ sxc_hLen sxb_heapG sxt_c_Heap)) $;
+  $ ((sxc_hAdd /\ sxc_hMul) /\ (sxc_hPow2 /\ (sxc_hLen (sxb_tabG G) (sxt_c_Tab T) /\ sxc_hLen sxb_heapG sxt_c_Heap))) /\
+    ((sxc_hPre G T /\ sxc_hOff) /\ (sxc_hSlot /\ sxc_hIdx)) $;
 theorem sxc_bk_ncell (G T X: class): $ sxc_hyp G T -> sx_isc_Old T X -> natv (c_bk_ncell X) = bk_ncell (sxb_old G X) $;
 theorem sxc_bk_nt (G T X: class): $ sxc_hyp G T -> sx_isc_Old T X -> sx_isNat (c_bk_nt X) /\ natv (c_bk_nt X) = bk_nt (sxb_old G X) $;
 theorem sxc_bk_ncells (G T X: class):
@@ -27,3 +45,23 @@ theorem sxc_p4_cellsLen (G T X: class):
 theorem sxc_p4_nh (G T X: class): $ sxc_hyp G T -> sx_isc_Data T X -> sx_isNat (c_p4_nh X) /\ natv (c_p4_nh X) = p4_nh (sxb_data G X) $;
 theorem sxc_p4_oldLen (G T N X: class): $ sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X ->
   sx_isNat (c_p4_oldLen N X) /\ natv (c_p4_oldLen N X) = p4_oldLen (natv N) (sxb_data G X) $;
+theorem sxc_p4_hstart (G T N X R: class): $ sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X -> sx_isNat R ->
+  sx_isNat (c_p4_hstart N X R) /\ natv (c_p4_hstart N X R) = p4_hstart (natv N) (sxb_data G X) (natv R) $;
+theorem sxc_p4_extent (G T N X: class): $ sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X ->
+  sx_isNat (c_p4_extent N X) /\ natv (c_p4_extent N X) = p4_extent (natv N) (sxb_data G X) $;
+--| `N` stands for `p4c_total L`, as the SX code takes the total slot count instead of the blocks
+theorem sxc_p4c_ha (G T N L X R: class): $ sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isc_Data T X -> sx_isNat R ->
+  natv (c_p4c_ha N X R) = p4c_ha L (sxb_data G X) (natv R) $;
+theorem sxc_bk_base (G T: class): $ sxc_hyp G T -> sx_isNat c_bk_base /\ natv c_bk_base = bk_base $;
+theorem sxc_bk_addr (G T K: class): $ sxc_hyp G T -> sx_isNat K -> sx_isNat (c_bk_addr K) /\ natv (c_bk_addr K) = bk_addr (natv K) $;
+theorem sxc_p4c_ca (G T N L C: class): $ sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isNat C ->
+  sx_isNat (c_p4c_ca N C) /\ natv (c_p4c_ca N C) = p4c_ca L (natv C) $;
+theorem sxc_p4c_ta (G T N L X R: class): $ sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isc_Data T X -> sx_isNat R ->
+  sx_isNat (c_p4c_ta N X R) /\ natv (c_p4c_ta N X R) = p4c_ta L (sxb_data G X) (natv R) $;
+theorem sxc_p4c_xa (G T N L M X: class): $ sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isNat M -> sx_isc_Idx X ->
+  sx_isNat (c_p4c_xa N M X) /\ natv (c_p4c_xa N M X) = p4c_xa L (natv M) (sxb_idx X) $;
+--| `c_p4c_idx` given the bridges of its parts `c_p4c_bs` and `c_p4c_idx_gn` (waves 3a, 3b), `Ld` the decoded blocks
+theorem sxc_p4c_idx (G T L Ld J M N Q: class): $ sxc_hyp G T ->
+  sx_isNat (c_p4c_bs L J) -> natv (c_p4c_bs L J) = p4c_bs Ld (natv J) ->
+  sx_isNat (c_p4c_idx_gn L J M N) -> natv (c_p4c_idx_gn L J M N) = pAdd (p4c_gs Ld (natv J) (natv M)) (p4c_ns Ld (natv J) (natv M) (natv N)) ->
+  sx_isNat Q -> sx_isNat (c_p4c_idx L J M N Q) /\ natv (c_p4c_idx L J M N Q) = p4c_idx Ld (natv J) (natv M) (natv N) (natv Q) $;
