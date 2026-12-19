@@ -29,11 +29,13 @@ theorem run_eqst (X: class): $ ws_isSet X -> run X = rec_st (run_step run_G X) $
 theorem run_eq (X: class): $ ws_isSet X -> ws_isSet (run_step run_G X) -> run X = run_step run_G X $;
 theorem run_set (X: class): $ ws_isSet (run X) $;
 theorem runEq (X Y: class): $ X = Y -> run X = run Y $;
---| A helper taking the function, and a call in a condition; the unary def named `hlp1`
-def hlp_h (R X: class): class = $ ms (rec_app R (rec_pd X)) $;
-def hlp_step (R X: class): class = $ ws_if (pNat X) (ws_if (X = mz) mz (ws_if (rec_app R (rec_pd X) = mz) (hlp_h R X) mz)) mz $;
-def hlp_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs ((T. /\ pNat x1) /\ ~ x1 = mz) (rec_pd x1)
-  (rec_cs ((T. /\ pNat x1) /\ ~ x1 = mz) (rec_pd x1) mz)) $;
+--| A fuel loop with a helper taking the function and a call in a condition; the unary def named `hlp1`
+def hlp_h (R X: class): class = $ ms (rec_app R (ws_pr (rec_pd (ws_fst X)) (ms (ws_snd X)))) $;
+def hlp_step (R X: class): class = $ ws_if (pNat (ws_fst X))
+  (ws_if (ws_fst X = mz) mz (ws_if (rec_app R (ws_pr (rec_pd (ws_fst X)) (ws_snd X)) = mz) (hlp_h R X) mz)) mz $;
+def hlp_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs ((T. /\ pNat (ws_fst x1)) /\ ~ ws_fst x1 = mz)
+  (ws_pr (rec_pd (ws_fst x1)) (ms (ws_snd x1)))
+  (rec_cs ((T. /\ pNat (ws_fst x1)) /\ ~ ws_fst x1 = mz) (ws_pr (rec_pd (ws_fst x1)) (ws_snd x1)) mz)) $;
 def hlp_T (.r .x: set): class = $ rec_T r x (hlp_step r x) $;
 def hlp_G: class = $ rec_G hlp_T hlp_L $;
 def hlp1 (X: class): class = $ rec_app hlp_G X $;
@@ -48,4 +50,4 @@ theorem dbl_zero: $ dbl mz = mz $;
 theorem dbl_one: $ dbl (ms mz) = ms (ms mz) $;
 theorem run_out: $ run (ws_pr mz mz) = rec_fail $;
 theorem run_two: $ run (ws_pr (ms mz) (ms (ms mz))) = rec_done (ms (ms mz)) $;
-theorem hlp_one: $ hlp1 (ms mz) = ms mz $;
+theorem hlp_one: $ hlp1 (ws_pr (ms mz) mz) = ms mz $;
