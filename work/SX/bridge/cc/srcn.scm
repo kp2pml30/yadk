@@ -8,7 +8,7 @@
 		(only (SX bridge cc srcv) hyp curry up hdIs)
 		(only (SX enc gen) sx-sym-ne)
 		(prefix (only (SX bridge cc srcb) F) SX/bridge/cc/srcb:))
-	(export F)
+	(export F body-term spine-at not-none)
 	(begin
 		(define F (unit "SX/bridge/cc/srcn"))
 		(import-unit F SX/bridge/cc/srcb:F)
