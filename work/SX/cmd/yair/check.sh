@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The gate of the YAIR entry (work/SX/cmd/yair.scm, yaircc.sh): the octet example's frontend output written as YAIR
 # (ex.yair) translates to exactly the blocks and data the frontend computes (dump.scm); hello.yair to its pinned term;
-# each refusal names its reason and writes nothing. --e2e also runs yaircc.sh on hello.yair and load.yair (a
+# each refusal names its reason and writes nothing. --e2e also runs yaircc.sh on hello.yair, load.yair and tab.yair (a
 # certifying `ya-prove sx` run of the backend each, about 25 min warm) and runs the ELFs, which must exit 0. YA_ELAB /
 # YA_PROVE as in work/SX/cmd/check.sh
 set -euo pipefail
@@ -66,10 +66,48 @@ refused bad-fill 'table t: not a (bv 64): garbage' '(table t 64 (bv 64) (init 1)
 refused cells-log2 'needs a natural K below 32' '(cells-log2 32) (block main () (let z (const 1 0)) (exit z))'
 refused frame 'past R3'"'"'s frame of 64 cells' "$(blk "$(printf '(let a%d (const 64 0)) ' $(seq 0 64))(let z (const 1 0)) (exit z)")"
 
-# (d) e2e NAME: yaircc.sh compiles NAME.yair with its theorem, and the ELF exits 0
+# bkprem.scm states the premises of hello at its term, and leaves NAME's open for REASON
+"$lisp" -I work work/SX/cmd/bkprem.scm "$t/hello.term" "$s" "$PWD/work" || fail "bkprem: hello"
+grep -qF "theorem sxy_tyL: \$ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sx_pair (sx_block (sx_vHelper sx_cz) sx_nil " "$s/claim.mm0" ||
+	fail "bkprem: hello's claim"
+[[ $(tail -n 1 "$s/claim.mm0") == "theorem sxy_premises: \$ sxc_bkPrem (sx_pair (sx_block (sx_vHelper sx_cz) sx_nil "* ]] ||
+	fail "bkprem: no sxy_premises last"
+"$lisp" -I work work/SX/cmd/bkprem.scm "$t/hello.yair" "$s" "$PWD/work" 2>/dev/null && fail "bkprem: took a .yair for a term"
+echo "ok: bkprem hello"
+# tab.yair's entry values (a code value first, sig and entry reversed) and its 2 cells, each by its kind
+yair "$t/tab.yair" "$s/tab.in" || fail "tab: refused"
+mkdir -- "$s/tab"
+"$lisp" -I work work/SX/cmd/bkprem.scm "$s/tab.in" "$s/tab" "$PWD/work" || fail "bkprem: tab"
+for g in 'sxy_hy0: .* = sym_tCode [$];$' 'sxy_hv0: .* = sym_codeV [$];$' 'sxy_hy1: .* = sym_tWord [$];$' \
+	'sxy_te0: .* = sym_tCode [$];$' 'sxy_tc0x1: .* = sym_codeV [$];$' 'sxy_inc1: [$] nat_inc (sx_B1 sx_Z) = sx_B0 (sx_B1 sx_Z) [$];$'; do
+	grep -q "^theorem $g" "$s/tab/claim.mm0" || fail "bkprem tab: no $g"
+done
+echo "ok: bkprem tab"
+# untrue NAME REASON OLD NEW: tab's term with OLD replaced by NEW, a false premise bkprem refuses (exit 1) for REASON
+untrue() {
+	local term
+	term=$(<"$s/tab.in")
+	[[ $term == *"$3"* ]] || fail "bkprem $1: no $3 in tab's term"
+	mkdir -- "$s/$1"
+	printf '%s\n' "${term/"$3"/"$4"}" >"$s/$1/term.in"
+	local status=0
+	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD/work" 2>"$s/$1/err" || status=$?
+	((status == 1)) || fail "bkprem $1: exit $status, not 1"
+	grep -qF -- "$2" "$s/$1/err" || { cat "$s/$1/err" >&2; fail "bkprem $1: not for $2"; }
+	[[ ! -e $s/$1/claim.mm0 ]] || fail "bkprem $1: wrote a claim"
+	echo "ok: bkprem $1 refused"
+}
+untrue entry-kind 'not of its parameter'"'"'s kind: hJ is false' '(old 1 (pair (codeV (vCode (CCons (C32 7) CNil)))' '(old 1 (pair (wordV 0)'
+untrue entry-fewer 'the entry gives 1: hJ is false' '(pair (wordV 5) nil)' 'nil'
+untrue entry-more 'the entry gives 3: hJ is not proved here' '(pair (wordV 5) nil)' '(pair (wordV 5) (pair (wordV 5) nil))'
+untrue cells-fewer 'fewer than 4 cells: hT is false' '(old 1 ' '(old 2 '
+untrue cells-more 'more than 1 cells: hT is not proved here' '(old 1 ' '(old 0 '
+
+# (d) e2e NAME: yaircc.sh compiles NAME.yair with its theorem and the premises it proves, and the ELF exits 0
 e2e() {
 	work/SX/cmd/yaircc.sh "$t/$1.yair" "$s/$1.elf" >"$s/$1.e2e.log" 2>&1 || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: yaircc"; }
 	grep -q '^yaircc: theorem: theorem sx_cmd_result: \$ p4c_compile_cv ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: no theorem"; }
+	grep -q '^yaircc: premises proved: hL hD hJ hT hH ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: premises not proved"; }
 	local status=0
 	"$s/$1.elf" || status=$?
 	(( status == 0 )) || fail "e2e $1: the ELF exited $status"
@@ -78,5 +116,6 @@ e2e() {
 if [[ ${1-} == --e2e ]]; then
 	e2e hello
 	e2e load
+	e2e tab
 fi
 echo OK

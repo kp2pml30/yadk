@@ -3,7 +3,8 @@
 # the encoding of (SX enc) and the exported defs; nothing is printed or parsed.
 #   (sx-eval-goals ENV PREFIX GOALS [OPTIONS])   declarations for (generate F ...); a goal is
 #       (NAME EXPR) or (NAME EXPR EXPECTED), and gives pub NAME: EXPR = VALUE, or EXPR = EXPECTED when
-#       EXPECTED unfolds to VALUE, VALUE written out; the helpers before it are local: defs PREFIX_vN,
+#       EXPECTED unfolds to VALUE, VALUE written out; or (NAME (fact W)), pub NAME: W, a wff proved as a
+#       premise is, its arguments evaluated; the helpers before it are local: defs PREFIX_vN,
 #       theorems PREFIX_cN, PREFIX_sN, PREFIX_kN, PREFIX_nN, PREFIX_fN, PREFIX_bN; names taken are skipped
 #   OPTIONS an alist: (intros NAME ...) rules PREMISES -> FACT for the premises, tried in order with
 #       backtracking; (rules NAME ...) theorems PREMISES -> L = R that rewrite a term matching L, as it
@@ -719,7 +720,7 @@
 								((and closed (not cut)) (values #f (remember st 'facts k '(none))))
 								(else (values #f st))))))))
 
-		(define sx-eval
+		(define sx-eval+condition
 			(let ()
 				(define (sx-eval st e)
 					(let ((env (env-of st)) (st (bump st 'evals)))
@@ -927,7 +928,10 @@
 								(values #f st)
 								(lets ((ps st (all-facts st (cdr ws)))) (values (and ps (cons p ps)) st))))))
 
-				sx-eval))
+				(cons sx-eval condition)))
+
+		(define sx-eval (car sx-eval+condition))
+		(define sx-eval-condition (cdr sx-eval+condition))
 
 		# --Goals
 
@@ -950,13 +954,18 @@
 		(define (sx-eval-goals env prefix goals . options)
 			(let* ((o (if (pair? options) (car options) '())) (m (let ((x (assq 'mutation o))) (and x (cdr x)))))
 				(let loop ((gs goals) (st (put (sx-eval-start env prefix o) 'reserved (map car goals))) (first #t))
-					(if (null? gs)
-						(sx-eval-decls st)
-						(lets ((g (car gs)) (v p st (sx-eval st (cadr g))) (t (tree st v))
-								(want (if (pair? (cddr g)) (caddr g) t))
-								(_ (if (not (equal? (canon env (expand st want)) (canon env t))) (error "sx-eval:" (car g) "is" t "not" want)))
-								(rhs (if (and first (equal? m "result")) (wrong want) want))
-								# the expected side evaluated too: a deep literal or a def naming part of one
-								(w q st (sx-eval st want))
-								(p (tr p (and q (list 'sxe_sym q)))))
-							(loop (cdr gs) (emit st 'pub (car g) '() '() (list 'wceq (cadr g) rhs) (or p 'mEqId)) #f))))))))
+					(cond
+						((null? gs) (sx-eval-decls st))
+						((and (pair? (cadr (car gs))) (eq? (car (cadr (car gs))) 'fact))
+							(lets ((g (car gs)) (w (cadr (cadr g))) (p st (sx-eval-condition st w)))
+								(if (not p) (error "sx-eval: no proof of the fact" (car g) w))
+								(loop (cdr gs) (emit st 'pub (car g) '() '() w p) #f)))
+						(else
+							(lets ((g (car gs)) (v p st (sx-eval st (cadr g))) (t (tree st v))
+									(want (if (pair? (cddr g)) (caddr g) t))
+									(_ (if (not (equal? (canon env (expand st want)) (canon env t))) (error "sx-eval:" (car g) "is" t "not" want)))
+									(rhs (if (and first (equal? m "result")) (wrong want) want))
+									# the expected side evaluated too: a deep literal or a def naming part of one
+									(w q st (sx-eval st want))
+									(p (tr p (and q (list 'sxe_sym q)))))
+								(loop (cdr gs) (emit st 'pub (car g) '() '() (list 'wceq (cadr g) rhs) (or p 'mEqId)) #f)))))))))
