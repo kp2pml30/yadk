@@ -1,0 +1,5 @@
+import "eqs.mm0";
+import "gn.mm0";
+--| Entry `K` of a list's options is `Some` of its entry `K`
+theorem sxo_optNth (T L K: class) {x: set} (hS: $ sxx_allSized T $): $ sx_isList (sxt_c_Term T) L -> sx_isNat K ->
+  paLT (natv K) (natv (list_len L)) -> list_nth_or (c_bk_opt_list L) K sx_None = sx_Some (list_nth_or L K sx_Z) $;
