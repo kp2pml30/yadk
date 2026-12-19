@@ -1,0 +1,31 @@
+import "node.mm0";
+--| A first step in front of an `n`-step fold gives an `n + 1`-step fold
+theorem sxbw_foldCons {z w: set} (R: class) {n m v: set}:
+  $ iterEdge z w R -> finiteNat n -> foldVal w R n v -> zSucc n m -> foldVal z R m v $;
+--| The first step of an `n + 1`-step fold
+theorem sxbw_foldUncons {z: set} (R: class) {n m v w: set}:
+  $ finiteNat n -> zSucc n m -> foldVal z R m v -> E. w (iterEdge z w R /\ foldVal w R n v) $;
+--| A fold is empty or starts with an edge
+theorem sxbw_first (R: class) {z m v a w: set}:
+  $ foldVal z R m v -> (zEmpty m /\ v =s z) \/ E. a E. w ((finiteNat a /\ zSucc a m) /\ (iterEdge z w R /\ foldVal w R a v)) $;
+theorem sxbw_stepEq (R: class) {x k n m v: set}:
+  $ rightUnique R -> iterEdge x k R -> finiteNat n -> zSucc n m -> (foldVal x R m v <-> foldVal k R n v) $;
+--| Spine node `M` and then-arm node `M` from the term `B`
+def sxbw_sn (B M: class) (.z .b .m .s: set): class = $ {z | E. b E. m E. s ((b = B /\ m = M) /\ (foldVal b bk_sx m s /\ z es. s))} $;
+def sxbw_tn (B M: class) (.z .b .m .s: set): class = $ {z | E. b E. m E. s ((b = B /\ m = M) /\ (foldVal b bk_tx m s /\ z es. s))} $;
+theorem sxbw_sn0 (B: class): $ ir_isSet B -> sxbw_sn B mz = B $;
+theorem sxbw_tn0 (B: class): $ ir_isSet B -> sxbw_tn B mz = B $;
+--| One node peeled at the start: the spine follows a branch's else-arm, a then-arm its then-arm
+theorem sxbw_snO (F A K M: class): $ pNat M -> ir_isSet F -> ir_isSet A -> ir_isSet K -> sxbw_sn (ir_op F A K) (ms M) = sxbw_sn K M $;
+theorem sxbw_snE (F A K M: class): $ pNat M -> ir_isSet F -> ir_isSet A -> ir_isSet K -> sxbw_sn (ir_eff F A K) (ms M) = sxbw_sn K M $;
+theorem sxbw_snB (I C K M: class): $ pNat M -> ir_isSet I -> ir_isSet C -> ir_isSet K -> sxbw_sn (ir_br I C K) (ms M) = sxbw_sn K M $;
+theorem sxbw_tnO (F A K T: class): $ pNat T -> ir_isSet F -> ir_isSet A -> ir_isSet K -> sxbw_tn (ir_op F A K) (ms T) = sxbw_tn K T $;
+theorem sxbw_tnE (F A K T: class): $ pNat T -> ir_isSet F -> ir_isSet A -> ir_isSet K -> sxbw_tn (ir_eff F A K) (ms T) = sxbw_tn K T $;
+theorem sxbw_tnB (I K C T: class): $ pNat T -> ir_isSet I -> ir_isSet K -> ir_isSet C -> sxbw_tn (ir_br I K C) (ms T) = sxbw_tn K T $;
+--| Past a terminator the walk is empty
+theorem sxbw_snJ (X A M: class): $ pNat M -> ir_isSet X -> ir_isSet A -> sxbw_sn (ir_jmp X A) (ms M) = mz $;
+theorem sxbw_snX (X M: class): $ pNat M -> ir_isSet X -> sxbw_sn (ir_exit X) (ms M) = mz $;
+theorem sxbw_tnJ (X A T: class): $ pNat T -> ir_isSet X -> ir_isSet A -> sxbw_tn (ir_jmp X A) (ms T) = mz $;
+theorem sxbw_tnX (X T: class): $ pNat T -> ir_isSet X -> sxbw_tn (ir_exit X) (ms T) = mz $;
+--| Node `(M, T)` of block `J`
+theorem sxbw_node (L J M T: class): $ bk_node L J M T = sxbw_tn (sxbw_sn (bk_body L J) M) T $;

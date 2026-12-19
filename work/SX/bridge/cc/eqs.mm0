@@ -1,0 +1,22 @@
+import "../../cc/full/bk/layout.mm0";
+theorem sxbe_spineOp (X: class): $ ws_isSet X -> sx_sized X -> sx_head X = sym_op -> c_bk_spine X = sx_Cons X (c_bk_spine (sx_arg3 X)) $;
+theorem sxbe_spineEff (X: class): $ ws_isSet X -> sx_sized X -> sx_head X = sym_eff -> c_bk_spine X = sx_Cons X (c_bk_spine (sx_arg3 X)) $;
+theorem sxbe_spineBr (X: class): $ ws_isSet X -> sx_sized X -> sx_head X = sym_br -> c_bk_spine X = sx_Cons X (c_bk_spine (sx_arg3 X)) $;
+theorem sxbe_spineEnd (X: class): $ ws_isSet X -> sx_sized X -> ~ sx_head X = sym_op -> ~ sx_head X = sym_eff -> ~ sx_head X = sym_br ->
+  c_bk_spine X = sx_Cons X sx_Nil $;
+theorem sxbe_txOp (X: class): $ ws_isSet X -> sx_sized X -> sx_head X = sym_op -> c_bk_tx X = sx_Cons X (c_bk_tx (sx_arg3 X)) $;
+theorem sxbe_txEff (X: class): $ ws_isSet X -> sx_sized X -> sx_head X = sym_eff -> c_bk_tx X = sx_Cons X (c_bk_tx (sx_arg3 X)) $;
+theorem sxbe_txBr (X: class): $ ws_isSet X -> sx_sized X -> sx_head X = sym_br -> c_bk_tx X = sx_Cons X (c_bk_tx (sx_arg2 X)) $;
+theorem sxbe_txEnd (X: class): $ ws_isSet X -> sx_sized X -> ~ sx_head X = sym_op -> ~ sx_head X = sym_eff -> ~ sx_head X = sym_br ->
+  c_bk_tx X = sx_Cons X sx_Nil $;
+theorem sxbe_optNil (X: class): $ ws_isSet X -> sx_sized X -> sx_head X = sym_Nil -> c_bk_opt_list X = sx_Nil $;
+theorem sxbe_optCons (X: class): $ ws_isSet X -> sx_sized X -> ~ sx_head X = sym_Nil ->
+  c_bk_opt_list X = sx_Cons (sx_Some (sx_arg1 X)) (c_bk_opt_list (sx_arg2 X)) $;
+theorem sxbe_blocksNil (X: class): $ ws_isSet X -> sx_sized X -> sx_head X = sym_nil -> c_bk_opt_blocks X = sx_nil $;
+theorem sxbe_blocksPair (X: class): $ ws_isSet X -> sx_sized X -> ~ sx_head X = sym_nil ->
+  c_bk_opt_blocks X = sx_pair (sx_Some (sx_arg1 X)) (c_bk_opt_blocks (sx_arg2 X)) $;
+theorem sxbe_irlNil (L N D: class): $ ws_isSet L -> ws_isSet N -> ws_isSet D -> sx_sized L -> sx_head L = sym_nil -> c_irl_nth_or L N D = D $;
+theorem sxbe_irlZ (L N D: class): $ ws_isSet L -> ws_isSet N -> ws_isSet D -> sx_sized L -> ~ sx_head L = sym_nil -> sx_head N = sym_Z ->
+  c_irl_nth_or L N D = sx_arg1 L $;
+theorem sxbe_irlS (L N D: class): $ ws_isSet L -> ws_isSet N -> ws_isSet D -> sx_sized L -> ~ sx_head L = sym_nil -> ~ sx_head N = sym_Z ->
+  c_irl_nth_or L N D = c_irl_nth_or (sx_arg2 L) (nat_pred N) D $;

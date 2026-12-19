@@ -1,0 +1,6 @@
+import "range.mm0";
+import "../../cc/full/bk/cv.mm0";
+--| The slot at `k` below the total, by its node `(j, m, t)` and offset `q`, given R3.1.3's `p4c_EAt`
+theorem sxbe_at (L D X1 X2 Ed: class) (k: set) {j m t q: set}
+  (hEAt: $ p4c_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) m -> word_below (bk_gl L j m) t -> word_below (p4c_size L j m t) q -> p4c_ins L D j m t q (bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq X1 X2)) (p4c_idx L j m t q)) -> x_at (p4c_E L D) (p4c_idx L j m t q) = bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq X1 X2)) (p4c_idx L j m t q) $):
+  $ p4c_src L D -> (word_below (p4c_total L) k -> E. j E. m E. t E. q (((word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) m) /\ (word_below (bk_gl L j m) t /\ word_below (p4c_size L j m t) q)) /\ (k = p4c_idx L j m t q /\ p4c_ins L D j m t q (bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq X1 X2)) (p4c_idx L j m t q))))) -> word_below (p4c_total L) k -> x_at (p4c_E L D) k = bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq X1 X2)) k $;
