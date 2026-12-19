@@ -6,6 +6,8 @@
 		(prefix (only (SX bridge cc layout) F) SX/bridge/cc/layout:)
 		(prefix (only (SX bridge cc walk) F) SX/bridge/cc/walk:)
 		(prefix (only (SX bridge cc pred) F) SX/bridge/cc/pred:)
+		(prefix (only (SX bridge cc front) F) SX/bridge/cc/front:)
+		(prefix (only (SX bridge cc seen) F) SX/bridge/cc/seen:)
 		(prefix (only (SX cc export bk image) F) SX/cc/export/bk/image:))
 	(export F)
 	(begin
@@ -14,4 +16,6 @@
 		(import-unit F SX/bridge/cc/layout:F)
 		(import-unit F SX/bridge/cc/walk:F)
 		(import-unit F SX/bridge/cc/pred:F)
+		(import-unit F SX/bridge/cc/front:F)
+		(import-unit F SX/bridge/cc/seen:F)
 		(import-unit F SX/cc/export/bk/image:F)))
