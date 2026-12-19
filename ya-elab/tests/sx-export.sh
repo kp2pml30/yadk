@@ -9,4 +9,5 @@ cd "$(dirname "$0")/../.."
 "$lisp" -I work -I ya-elab ya-elab/tests/sx-export/unit.scm
 "$lisp" -I work -I ya-elab ya-elab/tests/sx-export/mm0.scm
 "$lisp" -I work -I ya-elab ya-elab/tests/sx-export/eval.scm
+"$lisp" -I work -I ya-elab ya-elab/tests/sx-cc-export/mm0.scm
 echo "sx-export: OK"

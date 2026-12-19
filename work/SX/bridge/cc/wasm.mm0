@@ -1,0 +1,70 @@
+import "ty.mm0";
+import "../../cc/export/fe/wasm.mm0";
+import "../../../R3.1.3/stage/R2.2-zf.1b/core/syntax.mm0";
+--| ValTy: `I32` to `mz`, `I64` to `ms mz`
+def sxb_vt (X: class): class = $ sxb_case sym_I32 mz (ms mz) X $;
+theorem sxb_vtI32: $ sxb_vt sx_I32 = mz $;
+theorem sxb_vtI64: $ sxb_vt sx_I64 = ms mz $;
+theorem sxb_vtSet (X: class): $ ws_isSet (sxb_vt X) $;
+def sxb_vtE {.x: set}: class = $ sxb_fn x (sxb_vt x) $;
+--| Seq: `SNil` to `bytes_empty`, `SCons x l` to `seq_cons`, guarded by sethood
+def sxb_seqKv (A D: class): class = $ sxb_sg (seq_cons A D) $;
+def sxb_seqK {.a .d: set}: class = $ sxb_fn2 a d (sxb_seqKv a d) $;
+def sxb_seq (E X: class): class = $ sxb_lst sym_SNil E sxb_seqK bytes_empty X $;
+theorem sxb_seqNil (E: class): $ sxb_seq E sx_SNil = bytes_empty $;
+theorem sxb_seqSet (T E X: class) {i y z b a c d: set} (hE: $ a ec. T -> ws_isSet (sxb_ap E a) $):
+  $ sx_isc_Seq T X -> ws_isSet (sxb_seq E X) $;
+theorem sxb_seqCons (T E H L: class) {i y z b a c d p q v x: set} (hE: $ a ec. T -> ws_isSet (sxb_ap E a) $):
+  $ H e. T -> sx_isc_Seq T L -> sxb_seq E (sx_SCons H L) = seq_cons (sxb_ap E H) (sxb_seq E L) $;
+def sxb_vts (X: class): class = $ sxb_seq sxb_vtE X $;
+theorem sxb_vtsNil: $ sxb_vts sx_SNil = bytes_empty $;
+theorem sxb_vtsSet (X: class): $ sx_isc_Seq sxt_c_ValTy X -> ws_isSet (sxb_vts X) $;
+theorem sxb_vtsCons (H L: class): $ sx_isc_ValTy H -> sx_isc_Seq sxt_c_ValTy L -> sxb_vts (sx_SCons H L) = seq_cons (sxb_vt H) (sxb_vts L) $;
+--| The Code/Instr group: R1 the Instr of `CCons` and the body of `Block`/`Loop`, R2 the tail of `CCons`, else `CNil`
+def sxb_codeR1v (Y: class): class = $ ws_if (sx_head Y = sym_CCons) (sx_arg1 Y) (ws_if (sx_head Y = sym_Block) (sx_arg2 Y) (ws_if (sx_head Y = sym_Loop) (sx_arg2 Y) sx_CNil)) $;
+def sxb_codeR2v (Y: class): class = $ ws_if (sx_head Y = sym_CCons) (sx_arg2 Y) sx_CNil $;
+def sxb_codeCw (Y D: class): class = $ ws_if (sx_head Y = sym_CCons) (ws_cons (ws_fst D) (ws_snd D)) (ws_if (sx_head Y = sym_C32) (ws_inst ws_tC32 (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_C64) (ws_inst ws_tC64 (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_A32) (ws_inst ws_tA32 mz) (ws_if (sx_head Y = sym_A64) (ws_inst ws_tA64 mz) (ws_if (sx_head Y = sym_S32) (ws_inst ws_tS32 mz) (ws_if (sx_head Y = sym_S64) (ws_inst ws_tS64 mz) (ws_if (sx_head Y = sym_E32) (ws_inst ws_tE32 mz) (ws_if (sx_head Y = sym_E64) (ws_inst ws_tE64 mz) (ws_if (sx_head Y = sym_Z32) (ws_inst ws_tZ32 mz) (ws_if (sx_head Y = sym_Z64) (ws_inst ws_tZ64 mz) (ws_if (sx_head Y = sym_Get) (ws_inst ws_tGet (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_Set) (ws_inst ws_tSet (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_Block) (ws_inst ws_tBlock (ws_pr (sxb_vts (sx_arg1 Y)) (ws_fst D))) (ws_if (sx_head Y = sym_Loop) (ws_inst ws_tLoop (ws_pr (sxb_vts (sx_arg1 Y)) (ws_fst D))) (ws_if (sx_head Y = sym_Br) (ws_inst ws_tBr (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_BrIf) (ws_inst ws_tBrIf (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_Call) (ws_inst ws_tCall (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_Ret) (ws_inst ws_tRet mz) (ws_if (sx_head Y = sym_Load) (ws_inst ws_tLoad (ws_pr (natv (sx_arg1 Y)) (natv (sx_arg2 Y)))) (ws_if (sx_head Y = sym_Store) (ws_inst ws_tStore (ws_pr (natv (sx_arg1 Y)) (natv (sx_arg2 Y)))) (ws_inst ws_tSize mz))))))))))))))))))))) $;
+def sxb_codeCv (Y D: class): class = $ sxb_sg (sxb_codeCw Y D) $;
+def sxb_codeR1 {.y: set}: class = $ sxb_fn y (sxb_codeR1v y) $;
+def sxb_codeR2 {.y: set}: class = $ sxb_fn y (sxb_codeR2v y) $;
+def sxb_codeC {.y .d: set}: class = $ sxb_fn2 y d (sxb_codeCv y d) $;
+def sxb_code (X: class): class = $ sxb_tr sxb_codeR1 sxb_codeR2 sxb_codeC sym_CNil mz X $;
+theorem sxb_codeNil: $ sxb_code sx_CNil = mz $;
+theorem sxb_codeSet (X: class): $ sx_ind sxr_c_Instr X -> ws_isSet (sxb_code X) $;
+theorem sxb_codeCons (I C: class): $ sx_isc_Instr I -> sx_isc_Code C -> sxb_code (sx_CCons I C) = ws_cons (sxb_code I) (sxb_code C) $;
+theorem sxb_instC32 (N: class): $ sx_isNat N -> sxb_code (sx_C32 N) = ws_inst ws_tC32 (natv N) $;
+theorem sxb_instC64 (N: class): $ sx_isNat N -> sxb_code (sx_C64 N) = ws_inst ws_tC64 (natv N) $;
+theorem sxb_instA32: $ sxb_code sx_A32 = ws_inst ws_tA32 mz $;
+theorem sxb_instA64: $ sxb_code sx_A64 = ws_inst ws_tA64 mz $;
+theorem sxb_instS32: $ sxb_code sx_S32 = ws_inst ws_tS32 mz $;
+theorem sxb_instS64: $ sxb_code sx_S64 = ws_inst ws_tS64 mz $;
+theorem sxb_instE32: $ sxb_code sx_E32 = ws_inst ws_tE32 mz $;
+theorem sxb_instE64: $ sxb_code sx_E64 = ws_inst ws_tE64 mz $;
+theorem sxb_instZ32: $ sxb_code sx_Z32 = ws_inst ws_tZ32 mz $;
+theorem sxb_instZ64: $ sxb_code sx_Z64 = ws_inst ws_tZ64 mz $;
+theorem sxb_instGet (N: class): $ sx_isNat N -> sxb_code (sx_Get N) = ws_inst ws_tGet (natv N) $;
+theorem sxb_instSet (N: class): $ sx_isNat N -> sxb_code (sx_Set N) = ws_inst ws_tSet (natv N) $;
+theorem sxb_instBlock (S C: class): $ sx_isc_Seq sxt_c_ValTy S -> sx_isc_Code C -> sxb_code (sx_Block S C) = ws_inst ws_tBlock (ws_pr (sxb_vts S) (sxb_code C)) $;
+theorem sxb_instLoop (S C: class): $ sx_isc_Seq sxt_c_ValTy S -> sx_isc_Code C -> sxb_code (sx_Loop S C) = ws_inst ws_tLoop (ws_pr (sxb_vts S) (sxb_code C)) $;
+theorem sxb_instBr (N: class): $ sx_isNat N -> sxb_code (sx_Br N) = ws_inst ws_tBr (natv N) $;
+theorem sxb_instBrIf (N: class): $ sx_isNat N -> sxb_code (sx_BrIf N) = ws_inst ws_tBrIf (natv N) $;
+theorem sxb_instCall (N: class): $ sx_isNat N -> sxb_code (sx_Call N) = ws_inst ws_tCall (natv N) $;
+theorem sxb_instRet: $ sxb_code sx_Ret = ws_inst ws_tRet mz $;
+theorem sxb_instLoad (A B: class): $ sx_isNat A -> sx_isNat B -> sxb_code (sx_Load A B) = ws_inst ws_tLoad (ws_pr (natv A) (natv B)) $;
+theorem sxb_instStore (A B: class): $ sx_isNat A -> sx_isNat B -> sxb_code (sx_Store A B) = ws_inst ws_tStore (ws_pr (natv A) (natv B)) $;
+theorem sxb_instSize: $ sxb_code sx_Size = ws_inst ws_tSize mz $;
+--| Func and Module, and Seqs of them; a `Seq Nat` decodes each element by `natv`
+def sxb_fun (X: class): class = $ ws_func (sxb_vts (sx_arg1 X)) (sxb_vts (sx_arg2 X)) (sxb_vts (sx_arg3 X)) (sxb_code (sx_arg4 X)) (natv (sx_arg5 X)) $;
+theorem sxb_func (P R V B K: class): $ sxb_fun (sx_Func P R V B K) = ws_func (sxb_vts P) (sxb_vts R) (sxb_vts V) (sxb_code B) (natv K) $;
+theorem sxb_funSet (X: class): $ sx_isc_Func X -> ws_isSet (sxb_fun X) $;
+def sxb_funE {.x: set}: class = $ sxb_fn x (sxb_fun x) $;
+def sxb_funs (X: class): class = $ sxb_seq sxb_funE X $;
+theorem sxb_funsNil: $ sxb_funs sx_SNil = bytes_empty $;
+theorem sxb_funsSet (X: class): $ sx_isc_Seq sxt_c_Func X -> ws_isSet (sxb_funs X) $;
+theorem sxb_funsCons (H L: class): $ sx_isc_Func H -> sx_isc_Seq sxt_c_Func L -> sxb_funs (sx_SCons H L) = seq_cons (sxb_fun H) (sxb_funs L) $;
+def sxb_nats (X: class): class = $ sxb_seq sxb_natE X $;
+theorem sxb_natsNil: $ sxb_nats sx_SNil = bytes_empty $;
+theorem sxb_natsSet (X: class): $ sx_isc_Seq sxt_Nat X -> ws_isSet (sxb_nats X) $;
+theorem sxb_natsCons (H L: class): $ sx_isNat H -> sx_isc_Seq sxt_Nat L -> sxb_nats (sx_SCons H L) = seq_cons (natv H) (sxb_nats L) $;
+def sxb_mod (X: class): class = $ ws_module (sxb_funs (sx_arg1 X)) (natv (sx_arg2 X)) (sxb_nats (sx_arg3 X)) $;
+theorem sxb_module (Fs P Ds: class): $ sxb_mod (sx_Module Fs P Ds) = ws_module (sxb_funs Fs) (natv P) (sxb_nats Ds) $;

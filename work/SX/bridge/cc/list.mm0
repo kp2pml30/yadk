@@ -1,0 +1,9 @@
+import "../bytes.mm0";
+import "../../cc/export/base.mm0";
+theorem sxc_listAppend (T A B: class) {a: set} (hS: $ a ec. T -> sx_sized a $):
+  $ sx_isList T A -> ws_isSet B -> list_append A B = sxb_app A B $;
+theorem sxc_bytesAppend (A B: class):
+  $ sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sxb_bytes (list_append A B) = ws_app (sxb_bytes A) (sxb_bytes B) $;
+theorem sxc_appendT (A B: class): $ sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sx_isList sxt_Nat (list_append A B) $;
+theorem sxc_listRep (N D: class): $ sx_isNat N -> sx_isNat D ->
+  sx_isList sxt_Nat (list_rep N D) /\ sxb_bytes (list_rep N D) = seq_rep (natv D) (natv N) $;

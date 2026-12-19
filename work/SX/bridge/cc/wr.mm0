@@ -1,0 +1,12 @@
+import "../bytes.mm0";
+import "x86.mm0";
+import "../../cc/export/wr.mm0";
+theorem sxc_wr_ehdr: $ sxb_bytes c_wr_ehdr = wr_ehdr $;
+theorem sxc_wr_align: $ sxb_bytes c_wr_align = wr_align $;
+theorem sxc_wr_le64S (X A0 A1 A2 A3 A4 A5 A6 A7: class):
+  $ sx_isNat A0 -> sx_isNat A1 -> sx_isNat A2 -> sx_isNat A3 -> sx_isNat A4 -> sx_isNat A5 -> sx_isNat A6 -> sx_isNat A7 ->
+    natv A0 = wr_lo X -> natv A1 = wr_lo (wr_hi X) -> natv A2 = wr_lo (wr_hi (wr_hi X)) -> natv A3 = wr_lo (wr_hi (wr_hi (wr_hi X))) ->
+    natv A4 = wr_lo (wr_hi (wr_hi (wr_hi (wr_hi X)))) -> natv A5 = wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X))))) ->
+    natv A6 = wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))) -> natv A7 = wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))) ->
+    sxb_bytes (sx_Cons A0 (sx_Cons A1 (sx_Cons A2 (sx_Cons A3 (sx_Cons A4 (sx_Cons A5 (sx_Cons A6 (sx_Cons A7 sx_Nil)))))))) = wr_le64 X $;
+theorem sxc_wr_encSys: $ sxb_bytes c_wr_encSys = wr_encSys $;

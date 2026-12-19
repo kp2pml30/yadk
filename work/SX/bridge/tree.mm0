@@ -1,0 +1,28 @@
+import "list.mm0";
+--| The least graph closed under `X |-> N` at a node of head `S0` and `X |-> C at (X, (value at (R1 at X), value at (R2 at X)))` elsewhere
+def sxbr_tr (R1 R2 C S0 N: class) {.i .q .y .p .r .v: set}: class =
+  $ relationClass i q (E. y E. v (sx_head y = S0 /\ (v = N /\ q = ws_pr y v)) \/ E. y E. p E. r E. v (p es. i /\ (r es. i /\ (~ sx_head y = S0 /\ (ws_fst p = sxb_ap R1 y /\ (ws_fst r = sxb_ap R2 y /\ (v = sxb_ap C (ws_pr y (ws_pr (ws_snd p) (ws_snd r))) /\ q = ws_pr y v))))))) $;
+--| A decoder by recursion along 2 arguments
+def sxb_tr (R1 R2 C S0 N X: class) {.z .n: set}: class = $ {z | E. n (sx_ind (sxbr_tr R1 R2 C S0 N) (ws_pr X n) /\ z es. n)} $;
+theorem sxb_trEq (R1 R2 C S0 N X Y: class): $ X = Y -> sxb_tr R1 R2 C S0 N X = sxb_tr R1 R2 C S0 N Y $;
+theorem sxb_trI0 (R1 R2 C S0 N Y: class): $ ws_isSet Y -> ws_isSet N -> sx_head Y = S0 -> sx_ind (sxbr_tr R1 R2 C S0 N) (ws_pr Y N) $;
+theorem sxb_trI1 (R1 R2 C S0 N Y P Q: class):
+  $ ws_isSet Y -> ~ sx_head Y = S0 -> ws_fst P = sxb_ap R1 Y -> ws_fst Q = sxb_ap R2 Y -> ws_isSet (sxb_ap C (ws_pr Y (ws_pr (ws_snd P) (ws_snd Q)))) -> sx_ind (sxbr_tr R1 R2 C S0 N) P -> sx_ind (sxbr_tr R1 R2 C S0 N) Q -> sx_ind (sxbr_tr R1 R2 C S0 N) (ws_pr Y (sxb_ap C (ws_pr Y (ws_pr (ws_snd P) (ws_snd Q))))) $;
+theorem sxb_trVal (R1 R2 C S0 N X V: class): $ ws_isSet V -> sx_ind (sxbr_tr R1 R2 C S0 N) (ws_pr X V) -> sxb_tr R1 R2 C S0 N X = V $;
+theorem sxb_trValQ (R1 R2 C S0 N Q: class): $ sx_ind (sxbr_tr R1 R2 C S0 N) Q -> sxb_tr R1 R2 C S0 N (ws_fst Q) = ws_snd Q $;
+theorem sxb_trZ (R1 R2 C S0 N X: class): $ ws_isSet X -> ws_isSet N -> sx_head X = S0 -> sxb_tr R1 R2 C S0 N X = N $;
+theorem sxb_trEx (R1 R2 C S0 N RT X: class) {i y z b c: set}
+  (hT1: $ iterEdge i y RT -> ~ sx_head y = S0 -> sxb_ap R1 y e. i \/ (ws_isSet (sxb_ap R1 y) /\ sx_head (sxb_ap R1 y) = S0) $)
+  (hT2: $ iterEdge i y RT -> ~ sx_head y = S0 -> sxb_ap R2 y e. i \/ (ws_isSet (sxb_ap R2 y) /\ sx_head (sxb_ap R2 y) = S0) $)
+  (hs: $ iterEdge i y RT -> ~ sx_head y = S0 -> ws_isSet (sxb_ap C (ws_pr y (ws_pr b c))) $) (hN: $ ws_isSet N $):
+  $ sx_ind RT X -> sx_ind (sxbr_tr R1 R2 C S0 N) (ws_pr X (sxb_tr R1 R2 C S0 N X)) $;
+theorem sxb_trS (R1 R2 C S0 N RT X: class) {i y z b c: set}
+  (hT1: $ iterEdge i y RT -> ~ sx_head y = S0 -> sxb_ap R1 y e. i \/ (ws_isSet (sxb_ap R1 y) /\ sx_head (sxb_ap R1 y) = S0) $)
+  (hT2: $ iterEdge i y RT -> ~ sx_head y = S0 -> sxb_ap R2 y e. i \/ (ws_isSet (sxb_ap R2 y) /\ sx_head (sxb_ap R2 y) = S0) $)
+  (hs: $ iterEdge i y RT -> ~ sx_head y = S0 -> ws_isSet (sxb_ap C (ws_pr y (ws_pr b c))) $) (hN: $ ws_isSet N $):
+  $ sx_ind RT X -> ~ sx_head X = S0 -> sxb_tr R1 R2 C S0 N X = sxb_ap C (ws_pr X (ws_pr (sxb_tr R1 R2 C S0 N (sxb_ap R1 X)) (sxb_tr R1 R2 C S0 N (sxb_ap R2 X)))) $;
+theorem sxb_trSet (R1 R2 C S0 N RT X: class) {i y z b c: set}
+  (hT1: $ iterEdge i y RT -> ~ sx_head y = S0 -> sxb_ap R1 y e. i \/ (ws_isSet (sxb_ap R1 y) /\ sx_head (sxb_ap R1 y) = S0) $)
+  (hT2: $ iterEdge i y RT -> ~ sx_head y = S0 -> sxb_ap R2 y e. i \/ (ws_isSet (sxb_ap R2 y) /\ sx_head (sxb_ap R2 y) = S0) $)
+  (hs: $ iterEdge i y RT -> ~ sx_head y = S0 -> ws_isSet (sxb_ap C (ws_pr y (ws_pr b c))) $) (hN: $ ws_isSet N $):
+  $ sx_ind RT X -> ws_isSet (sxb_tr R1 R2 C S0 N X) $;
