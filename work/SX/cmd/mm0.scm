@@ -2,8 +2,6 @@
 # commands against the one the export prints, or written
 (import (owl toplevel) (ya sys)
 	(SX export mm0)
-	(only (SX lisp nat) sx-nat)
-	(only (SX lisp sqrt) sx-sqrt)
 	(only (SX cc base) sx-cc-base)
 	(only (SX cc yair) sx-cc-yair)
 	(only (SX cc x86) sx-cc-x86)
@@ -21,8 +19,6 @@
 # (PATH EXPORT ...), an EXPORT the arguments of sx-export
 (define units
 	(list
-		(list "work/SX/cmd/pilot/nat.mm0" (list sx-nat))
-		(list "work/SX/cmd/pilot/sqrt.mm0" (list sx-sqrt))
 		(cons "work/SX/cmd/cc/top.mm0"
 			(map (λ (p) (list p))
 				(list sx-cc-base sx-cc-yair sx-cc-x86 sx-cc-wr sx-cc-bk-emit sx-cc-bk-layout sx-cc-bk-image

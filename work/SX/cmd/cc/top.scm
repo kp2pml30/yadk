@@ -16,11 +16,11 @@
 		(only (SX cc fe walk) sx-fe-walk)
 		(only (SX cc top data) sx-top-data)
 		(only (SX cc top compile) sx-top-compile)
-		(prefix (only (SX cmd pilot nat) F) SX/cmd/pilot/nat:))
+		(prefix (only (SX cc pilot nat) F) SX/cc/pilot/nat:))
 	(export F)
 	(begin
 		(define F (unit "SX/cmd/cc/top"))
-		(import-unit F SX/cmd/pilot/nat:F)
+		(import-unit F SX/cc/pilot/nat:F)
 		(for-each (λ (p) (generate F (sx-export p)))
 			(list sx-cc-base sx-cc-yair sx-cc-x86 sx-cc-wr sx-cc-bk-emit sx-cc-bk-layout sx-cc-bk-image
 				sx-fe-wasm sx-fe-tmpl sx-fe-front sx-fe-walk sx-top-data sx-top-compile))))
