@@ -12,7 +12,6 @@ Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
 | `list` | list types `sxbr_lt Nl Cs T` (`sxb_isList`), the list decoder `sxb_lst Nl E K N` with `sxb_lstNil`, `sxb_lstCons` |
 | `nth` | `bk_nth` on `ir_pair` chains: `sxb_nthZ`, `sxb_nthS`, `sxb_nthNil`, `sxb_nthEq` |
 | `bridge` | the decoders below, the 4 generic bridge theorems and their demos |
-| `bytes` | `(List Nat)` to byte strings `sxb_bytes`, `bytes_cat` laws, lookup, injectivity, append, the `sxb-bridge` tactic |
 
 ## Decoders
 
@@ -22,9 +21,6 @@ Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
   `sxb_fn x (natv x)`; `sxb_irlNil`, `sxb_irlCons` (premise `hE`: `a ec. T -> ws_isSet (sxb_ap Ed a)`).
   `sxb_natl` = `sxb_irl sxb_natE`, `sxb_natlCons`. Other chains: `sxb_lst Nl E K N` with your own `K`
 - List to index-defined sequence: `sxb_ix (sxb_irl Ed X)` = `relationClass i b (bk_nth .. i b)`
-- `(List Nat)` to byte string (`seq_cons` chain ending in `bytes_empty`): `sxb_bytes X` (`bytes`), `sxb_bytesNCons`,
-  `sxb_bytesSeq`; `sxb_bytesIx` relates it to `sxb_ix (sxb_natl X)`. Lisp `(sxb-bridge ELEMS T)` proves
-  `G -> sxb_bytes L = T` for an old `bytes_cat` tree `T` and SX Cons chain `L` of elements `(G -> sx_isNat e . G -> natv e = X)`
 - Enum to tags (IR unary tags `ir_s`, WASM tags): chain `sxb_case S A B X` per constructor; `sxb_caseT`,
   `sxb_caseF` with `sym_S_ne_T` (and `sxn_necom`)
 - Bool: the export writes `if C A B` as `ws_if (C = sx_True) A B`, the wff decoder is `C = sx_True`; `sxb_iteIf`
@@ -63,21 +59,17 @@ Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
    callees, then close with the generic theorem of `o`'s shape
 5. Add the theorem to the unit's `.mm0` in the same order as in the `.scm`; run `ya-prove`
 
-Worked example, (a) on `bk_T0 = relationClass i t (i = mz /\ t = x_movRax)`, SX `(Cons (c-x-movRax) Nil)`, in
-`cc/layout.scm` (`one` with `n` = #xB8):
+Worked example, (a) on `bk_T0 = relationClass i t (i = mz /\ t = x_movRax)`, SX `(Cons (c-x-movRax) Nil)`:
 
 ```scheme
-(lets ((nv (sxb-natv n)) # natv n = its numeral
-		(d `(mEqTrd (La1i (ax_mp sx_isList_Nil (ax_mp ,(sxb-isnat n) sxb_natlCons)))
-			(sylc ir_pairEq ,nv (La1i sxb_natlNil)))) # decoded list = ir_pair numeral cz
-		(sa `(sylc sxb_setEq ,nv (La1i (ax_mp (ax_mp ,(sxb-isnat n) natvNat) ws_natSet)))))
-	`(ax_mp sx_isNat_Z @ !! wrCode_relCong i t @ # (a): equal relations by equal lookups
-		bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa))) # lookup in a 1-element chain
+(theorem F pub sxb_bkT0 () #"sxb_ix (sxb_natl sxb_cT0) = bk_T0"
+	(lets ((nv (sxb-natv 184)) # natv #xB8 = x_movRax
+			(d (tr `(La1i (ax_mp sx_isList_Nil (ax_mp ,(sxb-isnat 184) sxb_natlCons)))
+				`(sylc ir_pairEq ,nv (La1i sxb_natlNil)))) # decoded list = ir_pair x_movRax cz
+			(sa `(sylc sxb_setEq ,nv (La1i (ax_mp (ax_mp ,(sxb-isnat 184) natvNat) ws_natSet)))))
+		`(ax_mp sx_isNat_Z @ !! wrCode_relCong i t @ # (a): equal relations by equal lookups
+			bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa)))) # lookup in a 1-element chain
 ```
-
-The bridges of the generated SX compiler (`work/SX/cc/export`) are under `cc/`, 1 unit per old source file; a Nat
-constant is `natv c_K = K`, by `sxb-natv` or, for `nat_dbl`, by `sxc_natDbl` (`cc/x86.scm`). Byte-string bridges
-of `bk/defs` are in `cc/bytes`, not `cc/bk`, to keep them out of `SX-wave1`'s closure.
 
 Pitfalls: ya-elab checks disjoint variables syntactically, so `eex x`/`iald x` fail while `x` occurs in the context,
 even bound (take a fresh name through `opsUse`, eliminate before adding the hypothesis, as `ex2` in `spine.scm`);
@@ -90,7 +82,7 @@ its body's SX form decodes to the old def, the callees' bridges as premises (`sx
 
 ## Nat arithmetic (`nat/`)
 
-The export units (`SX/cc/export` here, E's `SX/cc/full` on `sx-bridge`) export the compiler's functions; `nat/arith`
+E's `SX/cc/full` exports the compiler's functions; `nat/arith`
 and `nat/shift` give each
 its value under `natv` (names and statements in `nat/*.mm0`). A def built from them bridges by rewriting with these,
 as `nat/demo` does for `c_bk_lo`:
@@ -103,3 +95,25 @@ as `nat/demo` does for `c_bk_lo`:
    `pThe` with `sxb_theI` and uniqueness (`word_remUnique`)
 4. A new function by binary recursion: prove its cases with `sxn-case` (in `nat/eqs.scm`, listed in `sxn-cases`),
    then induct with `ind1` (1 Nat) or `sxa_ind2`/`sxa_indAll` (2 Nats) as `sxa_addV`/`sxa_shrV` do
+
+## List sums and list facts (`nat/lcase`, `nat/lsum`, `nat/p4c`)
+
+An SX sum over a list, `S Nil = Z`, `S (Cons H L) = nat_add (V H) (S L)`, against an old `bk_sum F N`:
+
+1. Add its 2 case equations to `sxl-cases` in `nat/eqs.scm` (copy `sxa_ssumN`/`sxa_ssumC`); regenerate with
+   `ya-elab/tests/sx-bridge/mm0.scm --write`
+2. In `nat/p4c.scm`, copy the 8 forms of 1 instance (`ls-parts` and its `def`/`theorem` lines) with the new names, and
+   their statements into `p4c.mm0`; `..Take` then gives `natv (S (list_take L N)) = bk_sum F (natv N)` for lists of
+   `{w | sx_sized w /\ sx_isNat (V w)}`, given `x_at F (natv k) = natv (V (list_nth_or L k sx_Z))` below the length
+3. Turn that premise into the old def's terms with `sxa_xatG` (an index graph `relationClass t s (s = E t)` at a Nat),
+   as `hf-conv` does for `sxa_p4cNs` and `sxa_bkEnSpine`
+
+A sum that recurses on its 2nd argument, `G l Z = Z`, `G (cons H l) K = nat_add (V H) (G l (nat_pred K))`, takes
+`ls-parts-g` with a record of `G`'s builders instead (`GB` in `nat/p4c.scm` for `c_p4c_bs_blocks`). The list type is a
+kind: `KL` (`sx_Cons`, `nat/lsum`) or `KI` (IrLists `sx_pair`, `nat/irl`: `sxa_irlAll`, `sxa_irlSized`,
+`sxa_irlLenTy`, `sxa_irlNthTy`).
+
+Other list facts by induction: `sxa_listAll` (a list for every Nat), `sxa_incInd` (a Nat by its predecessor),
+`sxa_allNat` (instantiate `A. k (sx_isNat k -> ..)` at a class); in Lisp `lst-all` builds the induction from its 2
+cases. A bound variable that a context mentions cannot be generalized (`iald`) or substituted: hide the predicate in a
+local def (`sxa_qN`, `sxa_iq`) or use a fresh variable.

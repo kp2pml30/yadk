@@ -6,12 +6,14 @@
 		(core mm1)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE bkS_nApp)
 		(prefix (only (SX bridge cc slots) F) SX/bridge/cc/slots:)
-		(prefix (only (SX cc full bk layout) F) SX/cc/full/bk/layout:))
+		(prefix (only (SX cc full bk layout) F) SX/cc/full/bk/layout:)
+		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/slotof"))
 		(import-unit F SX/bridge/cc/slots:F)
 		(import-unit F SX/cc/full/bk/layout:F)
+		(import-unit F SX/bridge/nat/arith:F)
 		(theorem F sxbs_theEmpty ((bound n y set) (P (wff n)) (Q (wff y)) (hs #"n =s y -> (P <-> Q)"))
 			#"A. y (finiteNat y -> ~ Q) -> pThe (pAb n P) = mz"
 			'(Lsyl (!! pThe0 aux1) @ Lsyl notnot1 @ alimi @ exp @ mtand (Lmpd anr anl) @ mpbid
@@ -65,4 +67,13 @@
 						(opsSym (Lsyl natvEq (Lsyl ws_ifT (mpbird ,(h 3) anr))))))
 					(no `(mEqTrd (sylc sxbs_slotOf0 ,px anr)
 						(opsSym (mEqTrd (Lsyl natvEq (Lsyl ws_ifF (mtbird ,(h 3) anr))) (La1i natv_Z))))))
-				(bkE 5 `(casesd (exp ,yes) (exp ,no)))))))
+				(bkE 5 `(casesd (exp ,yes) (exp ,no)))))
+		(theorem F pub sxbs_slotOfN ((N X class))
+			#"sx_isNat N -> sx_isNat X -> bk_slotOf (natv N) (bk_num (natv X)) = natv (c_bk_slotOf N X)"
+			(lets ((sub (λ (n x) `(sylc nat_subTy ,n ,x)))
+					(lt '(sylc sxa_ltV anr anl))
+					(ge `(exp (mEqTrd (Daddcom (Lsyl natvNat ,(sub '(Lsyl anl anl) '(Lsyl anr anl))) (Lsyl natvNat (Lsyl anr anl)))
+						(Lmpd anr (sylc sxa_subV (Lsyl anl anl) (Lsyl anr anl))))))
+					(nz `(mtd anr (exp (mEqTrd (Lsyl natvEq anr) (La1i natv_Z)))))
+					(pr `(exp (sylc sxa_predV ,(sub '(Lsyl anl anl) '(Lsyl anr anl)) ,nz))))
+				(bkE 2 (fold (λ (acc p) `(Lmpd ,p ,acc)) '(La1i sxbs_slotOf) (list 'anl 'anr lt ge pr)))))))
