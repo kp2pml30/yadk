@@ -35,7 +35,7 @@ SX-row3 fast none SX/bridge/cc/cv SX/bridge/cc/cv.mm0
 SX-blob fast none SX/bridge/cc/blob SX/bridge/cc/blob.mm0
 SX-bridge-bsz fast none SX/bridge/cc/bsz SX/bridge/cc/bsz.mm0
 SX-top fast none SX/top/final SX/top/final.mm0
-SX-src fast none SX/bridge/cc/srcr SX/bridge/cc/srcr.mm0
+SX-src fast none SX/bridge/cc/srcb SX/bridge/cc/srcb.mm0
 R3.1.1 all none R3.1.1/r311 R3.1.1/r311.mm0
 R3.1.2 all none R3.1.2/r312 R3.1.2/r312.mm0
 R3.1.2-instance all none R3.1.2/r311 R3.1.2/r311.mm0
