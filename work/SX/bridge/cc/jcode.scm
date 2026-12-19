@@ -522,9 +522,13 @@
 			(exps 3 `(Lsyl (!! get q2 (exp (mpbid (Lsyl (!! sxbj_ihOIx k) anl) anr))) (Lsyl anr (Lsyl anr ,(outA 'E))))))
 		(theorem F sxbj_exor2 ((bound t set) (p r s (wff t))) #"E. t (p /\ (r \/ s)) <-> E. t (p /\ r) \/ E. t (p /\ s)"
 			'(ax_mp (!! exor t) (ax_mp (!! exeqi t andi) bitr)))
-		# the whole table, slot `q` at `p4c_jcode`'s 1-based `ms q`; `nat_range` as premises
+		(theorem F sxbj_raIx ((M L class) (r k set))
+			#"r =s k -> ((word_below M r -> bk_at L r = r) <-> (word_below M k -> bk_at L k = k))"
+			'(imeqd (aneqd bFin (Lsyl word_ltCongL (bi2i mSetEq)))
+				(bitrd (Lsyl Teqeq1 (Lsyl bkLc_k_bk_at_1 (bi2i mSetEq))) (Lsyl Teqeq2 (bi2i mSetEq)))))
+		# the whole table, slot `q` at `p4c_jcode`'s 1-based `ms q`; `nat_range`'s length and values as premises
 		(theorem F pub sxbj_jcode ((T Ed Ti Id X1 X2 N L E X class) (q set)
-				(bound i y z b a c d x l w v t u m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2 q2 x4 l4 w4 v4 p1 j9 k3 n3 set)
+				(bound i y z b a c d x l w v t u m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2 q2 x4 l4 w4 v4 p1 j9 k3 n3 r9 set)
 				(hE #"a ec. T -> ws_isSet (sxb_ap Ed a)") (hS #"a ec. T -> sx_sized a")
 				(hI #"a ec. Ti -> ws_isSet (sxb_ap Id a)") (hIs #"a ec. Ti -> sx_sized a")
 				(hLT #"x ec. Ti -> c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x) e. T")
@@ -534,10 +538,9 @@
 				(hOLT #"sx_isNat t -> c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T")
 				(hOLD #"sx_isNat t -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eLd x_rax (p4c_ca L (pAdd N (natv t)))")
 				(hOST #"sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 t) e. T")
-				(hOSD #"sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 t)) = bk_eSt x_rax (p4c_ca L (natv t))")
-				(hRA #"word_below (bk_len (sxbj_il Id X)) k -> bk_at (sxb_natl (nat_range (c_irl_len X))) k = k"))
-			#"ws_isSet X1 -> ws_isSet X2 -> sx_isc_IrList Ti X -> bk_len (sxb_natl (nat_range (c_irl_len X))) = bk_len (sxbj_il Id X) -> finiteNat q -> (bk_nth (sxb_irl Ed (c_p4c_jcode X1 X2 X)) q E <-> p4c_jcode L N (sxbj_il Id X) (ms q) E)"
-			(lets ((G (λ (k) (h k 5)))
+				(hOSD #"sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 t)) = bk_eSt x_rax (p4c_ca L (natv t))"))
+			#"ws_isSet X1 -> ws_isSet X2 -> sx_isc_IrList Ti X -> bk_len (sxb_natl (nat_range (c_irl_len X))) = bk_len (sxbj_il Id X) -> A. r9 (word_below (bk_len (sxbj_il Id X)) r9 -> bk_at (sxb_natl (nat_range (c_irl_len X))) r9 = r9) -> finiteNat q -> (bk_nth (sxb_irl Ed (c_p4c_jcode X1 X2 X)) q E <-> p4c_jcode L N (sxbj_il Id X) (ms q) E)"
+			(lets ((G (λ (k) (h k 6)))
 					(rT `(Lsyl nat_rangeTy (sylc c_irl_lenTy ,(G 3) (La1i (!! ax_gen a hIs)))))
 					(isIn `(sxn_syl3 (! sxbj_inT T Ed Ti Id X1 X2 N L X ,@in-bv ,@in-hs) ,(G 1) ,(G 2) ,(G 3)))
 					(isOut `(sxn_syl3 (! sxbj_outT T Ed X1 X2 N L (nat_range (c_irl_len X)) ,@out-bv ,@out-hs) ,(G 1) ,(G 2) ,rT))
@@ -547,13 +550,13 @@
 					(l1 `(sylc (!! sxbl_app i y z b a c d x l w v x4 l4 w4 v4 q2 j9 p1 m n hE hS) ,isIn ,isOut))
 					(l2 `(oreqd ,inN (!! exeqd p1 (aneq2d (aneqd (Lsyl Teqeq2 (Lsyl Taddeq1 ,inLen)) ,outN)))))
 					(l3 '(oreq2d (La1i (!! sxbj_exi p1 k3 k n3 sxbj_ldOCg sxbj_stOCg))))
-					(at '(Lsyl hRA anr))
+					(at `(Lmpd anr (Lsyl (!! get r9 (exp (mpbid (Lsyl sxbj_raIx anl) anr))) (Lsyl ,(G 5) anl))))
 					(l4 `(oreq2d (bitrd (!! exeqd k (aneq1d (aneq2d (Lsyl word_paLtRight ,(G 4)))))
 						(!! sxbj_exP k (exp (oreqd (aneq2d (Lsyl Teqeq2 (Lsyl bkLc_k_bk_eLd_1 (Lsyl sxbj_caCg (Taddeq2d ,at)))))
 							(aneq2d (Lsyl Teqeq2 (Lsyl bkLc_k_bk_eSt_1 (Lsyl sxbj_caCg ,at))))))))))
 					(lhs `(bitrd ,l1 (bitrd ,l2 (bitrd ,l3 ,l4))))
 					(pt '(Lsyl indNatCv (Lsyl anl anr)))
-					(pq `(Lsyl indNatCv (Lsyl ,(G 5) anl)))
+					(pq `(Lsyl indNatCv (Lsyl ,(G 6) anl)))
 					(pM '(La1i bkL_lenNat))
 					(pS `(sylc pAddNat ,pM ,pt))
 					(c1 `(bitrd (Lsyl Teqeq2 (mEqTrd (Lsyl bkL_qO ,pt) (opsSym (Dsucb0 ,pt)))) (sylc pPeano2 ,pq (Lsyl Tb0Nat ,pt))))
@@ -564,7 +567,7 @@
 						(sylc pPeano2 ,pq (sylc pAddNat (Lsyl Tb0Nat ,pM) (Lsyl bkL_b1Nat ,pt)))))
 					(rhs `(bitrd (!! sxbj_exP k (exp (bitrd (oreqd (oreqd (oreqd (aneq1d ,c1) (aneq1d ,c2)) (aneq1d ,c3)) (aneq1d ,c4)) (La1i orass))))
 						(La1i (!! sxbj_exor2 k)))))
-				(exps 5 `(bitr4d ,lhs ,rhs))))
+				(exps 6 `(bitr4d ,lhs ,rhs))))
 		# lengths add up over an append
 		(def F local sxbj_lA ((T Ed Y X class)) wff
 			#"sx_isList T Y -> bk_len (sxb_irl Ed (list_append X Y)) = pAdd (bk_len (sxb_irl Ed X)) (bk_len (sxb_irl Ed Y))")

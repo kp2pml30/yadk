@@ -87,7 +87,7 @@ theorem sxbj_outNth (T Ed X1 X2 N L E X: class) (q: set) {i y z b a c d t l w v 
 --| The whole table: slot `q` of `c_p4c_jcode` is `p4c_jcode`'s 1-based `ms q`, given the length and the values of
 --| `nat_range (c_irl_len X)`
 theorem sxbj_jcode (T Ed Ti Id X1 X2 N L E X: class) (q: set)
-  {i y z b a c d x l w v t u m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2 q2 x4 l4 w4 v4 p1 j9 k3 n3: set}
+  {i y z b a c d x l w v t u m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2 q2 x4 l4 w4 v4 p1 j9 k3 n3 r9: set}
   (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $) (hS: $ a ec. T -> sx_sized a $)
   (hI: $ a ec. Ti -> ws_isSet (sxb_ap Id a) $) (hIs: $ a ec. Ti -> sx_sized a $)
   (hLT: $ x ec. Ti -> c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x) e. T $)
@@ -97,10 +97,9 @@ theorem sxbj_jcode (T Ed Ti Id X1 X2 N L E X: class) (q: set)
   (hOLT: $ sx_isNat t -> c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
   (hOLD: $ sx_isNat t -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eLd x_rax (p4c_ca L (pAdd N (natv t))) $)
   (hOST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 t) e. T $)
-  (hOSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 t)) = bk_eSt x_rax (p4c_ca L (natv t)) $)
-  (hRA: $ word_below (bk_len (sxbj_il Id X)) k -> bk_at (sxb_natl (nat_range (c_irl_len X))) k = k $):
+  (hOSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 t)) = bk_eSt x_rax (p4c_ca L (natv t)) $):
   $ ws_isSet X1 -> ws_isSet X2 -> sx_isc_IrList Ti X -> bk_len (sxb_natl (nat_range (c_irl_len X))) = bk_len (sxbj_il Id X) ->
-    finiteNat q -> (bk_nth (sxb_irl Ed (c_p4c_jcode X1 X2 X)) q E <-> p4c_jcode L N (sxbj_il Id X) (ms q) E) $;
+    A. r9 (word_below (bk_len (sxbj_il Id X)) r9 -> bk_at (sxb_natl (nat_range (c_irl_len X))) r9 = r9) -> finiteNat q -> (bk_nth (sxb_irl Ed (c_p4c_jcode X1 X2 X)) q E <-> p4c_jcode L N (sxbj_il Id X) (ms q) E) $;
 theorem sxbj_lenApp (T Ed X Y: class) {i y z b a c d x l w v x2 l2 w2 v2 x3 l3 w3 v3 x5 l5 w5 v5: set}
   (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $) (hS: $ a ec. T -> sx_sized a $):
   $ sx_isList T X -> sx_isList T Y ->
