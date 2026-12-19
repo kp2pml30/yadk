@@ -10,3 +10,7 @@ theorem sxa_p4cSzSnoc (L K: class): $ sx_isList sxa_p4cSzT L -> sx_isNat K -> pa
 theorem sxa_p4cSzTake (F L N: class) {k: set}: $ sx_isNat N -> sx_isList sxa_p4cSzT L ->
   A. k (sx_isNat k -> paLT (natv k) (natv (list_len L)) -> x_at F (natv k) = natv (c_p4c_size (list_nth_or L k sx_Z))) ->
   paLT (natv N) (ms (natv (list_len L))) -> natv (c_p4c_size_sum (list_take L N)) = bk_sum F (natv N) $;
+--| Demo: E's c_p4c_ns against the old p4c_ns, given the sizes of the decoded spine
+theorem sxa_p4cNs (X L J M N: class) {k: set}: $ sx_isNat N -> sx_isList sxa_p4cSzT (c_bk_tx X) ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_bk_tx X))) -> p4c_size L J M (natv k) = natv (c_p4c_size (list_nth_or (c_bk_tx X) k sx_Z))) ->
+  paLT (natv N) (ms (natv (list_len (c_bk_tx X)))) -> natv (c_p4c_ns X N) = p4c_ns L J M (natv N) $;

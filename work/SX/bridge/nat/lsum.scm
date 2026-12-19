@@ -209,6 +209,14 @@
 						`(sylc pAddEq ,ihe (Lsyl Teqcom ,hfp)) (sym `(Lsyl bkS_sumSucc (Lsyl natvNat ,npz))) `(Lsyl bkS_ucong (sylc sxa_predV ,nj ,nz))))
 					(hs `(exp @ exp @ Lsyl sx_elAt @ sylc (!! sx_abI i v ,cj) (La1i ws_setSet) (exp @ exp @ exp ,body))))
 				(with-hT Tz `(Lsyl (!! sx_abE i v ,cj) (! sxa_incInd (,Qd F L ,(ls-hf (quote F) (quote L) V)) N j ,hz ,hs)))))
+		# an index graph at a Nat
+		(theorem F pub sxa_xatG ((N EN class) (bound t s m c set) (E (class t)) (Em (class m))
+				(hEm #"t = m -> E = Em") (hmN #"m = N -> Em = EN"))
+			#"pNat N -> pNat EN -> x_at (relationClass t s (s = E)) N = EN"
+			(lets ((h0 '(exp (Teqeqd (Lsyl (bi2i mSetEq) anr) (Lsyl hEm (Lsyl (bi2i mSetEq) anl)))))
+					(body `(bitrd (La1i (!! relationAt t s ,h0)) (Teqeqd (La1i mEqId) (Lsyl hmN ,(an 'r 'r))))))
+				`(exp @ !! opsUseNat m anl @ mEqTrd (Lsyl x_atCong (Lsyl Teqcom ,(an 'r 'r)))
+					(sylc (!! xi_xatSet c e) (Lsyl xi_natSet ,(an 'l 'r)) (!! iald c ,body)))))
 		# the parts of 1 instance: (key text proof), keys td tz tv ty snoc qd take
 		(define (ls-parts S V SN SC TD TZ TV TY SNOC QD)
 			(let ((hf (str "A. k (sx_isNat k -> paLT (natv k) (natv (list_len L)) -> x_at F (natv k) = natv (" V " (list_nth_or L k sx_Z)))"))
