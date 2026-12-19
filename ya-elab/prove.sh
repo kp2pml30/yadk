@@ -1,11 +1,17 @@
 usage() {
 	echo 'usage: ya-prove PROOF.scm MODEL.mm0 [--allow FILE] [--cold] [--errors line|sexp]' >&2
 	echo '   or: ya-prove fix [--check] [--limit N] [--cold] PROOF.scm...' >&2
+	echo '   or: ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold]' >&2
 	exit 2
 }
 if [[ ${1-} == fix ]]; then
 	shift
 	exec bash "$runtime/fix/fix.sh" "$@"
+fi
+if [[ ${1-} == sx ]]; then
+	shift
+	export runtime libraries
+	exec bash "$runtime/sx-cmd/sx.sh" "$@"
 fi
 (($# >= 2)) || usage
 out_format=

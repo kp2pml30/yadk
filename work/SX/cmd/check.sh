@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# The gate of `ya-prove sx`: each case's output file, read back from the theorem mm0-c accepted, is the
+# expected one; then the negative controls, each refused for its reason with no output written: the
+# claim states another value than the run (out), the evaluator claims a wrong value under the honest
+# proof (result), the run's octets differ from the theorem's (differ), the kept MMB judged against a
+# joined .mm0 whose theorem states another value (spec). YA_PROVE is the ya-prove to run, else the
+# flake's; the times and sizes of each run go to the log of the case in the scratch directory
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+prove=${YA_PROVE:-$(nix build --no-link --print-out-paths .#ya-prove)/bin/ya-prove}
+t=work/SX/cmd
+s=$(mktemp -d)
+trap 'rm -rf -- "$s"' EXIT
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+# case NAME RUNNER INPUT EXPECTED: the output of RUNNER on the text INPUT is the text EXPECTED
+case_() {
+	printf '%s\n' "$3" >"$s/$1.in"
+	"$prove" sx "$2" "$s/$1.in" "$s/$1.out" --keep "$s/$1" >"$s/$1.log" 2>&1 || { cat "$s/$1.log" >&2; fail "$1"; }
+	[[ $(<"$s/$1.out") == "$4" ]] || fail "$1: $(<"$s/$1.out"), not $4"
+	echo "ok: $1"
+}
+case_ demo "$t/demo.scm" 20 5
+case_ demo-zero "$t/demo.scm" 0 0
+case_ demo-big "$t/demo.scm" 1000003 250000
+
+# rejected NAME REASON COMMAND ...: COMMAND fails, its output has REASON and no output file is written
+rejected() {
+	local name=$1 reason=$2
+	shift 2
+	if "$@" >"$s/$name.log" 2>&1; then fail "control $name accepted"; fi
+	grep -qF -- "$reason" "$s/$name.log" || { cat "$s/$name.log" >&2; fail "control $name rejected for another reason"; }
+	[[ ! -e $s/$name.out ]] || fail "control $name wrote its output"
+	echo "ok: control $name rejected"
+}
+rejected out 'error[statement] in sx_cmd_result' "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/out.out" --control out
+rejected result 'error[unify] in sx_cmd_result' "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/result.out" --control result
+rejected differ "the theorem's output differs from the run's" "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/differ.out" --control differ
+mm0c=$(nix build --no-link --print-out-paths .#mm0-c)/bin/mm0-c
+sed 's|^\(theorem sx_cmd_result: .*\) = .* \$;$|\1 = sx_B0 (sx_B1 sx_Z) $;|' "$s/demo/joined.mm0" >"$s/spec.mm0"
+! cmp -s "$s/demo/joined.mm0" "$s/spec.mm0" || fail "spec control unchanged"
+rejected spec 'at sx_cmd_result: expression mismatch' "$mm0c" "$s/demo/proof.mmb" <"$s/spec.mm0"
+echo OK
