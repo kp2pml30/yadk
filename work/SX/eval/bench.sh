@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cost of the evaluator per run FAMILY:N of bench/FAMILYN.scm: inc, nat_inc (2^N - 1) = 2^N (N
 # recursive calls, over tests/recax); dbl, nat_dbl on N B1-nodes (1 call on a literal N deep, over
-# tests/fns; past 8192 nodes the literal is named by defs of 4096 nodes each); cdbl, track C's dbl
+# tests/fns; past 8192 nodes the literal is named by defs of 1024 nodes each); cdbl, track C's dbl
 # on N (N recursive calls, over tests/crec). The steps of ya-prove run by hand to keep the MMB; the
 # result cache primed once per family with its base unit, copied per run so that only the bench unit
 # is elaborated. Prints per run:
@@ -28,7 +28,7 @@ goal() {
 	case $1 in
 	inc) printf 'import "%s";\ntheorem inc%s: $ nat_inc (%s) = %s $;\n' "$PWD/$d/tests/recax.mm0" "$2" "$(nest sx_B1 "$2" sx_Z)" \
 		"$(nest sx_B0 "$2" 'sx_B1 sx_Z')" ;;
-	dbl) local x n=$2 c=4096 i prev=sx_Z
+	dbl) local x n=$2 c=1024 i prev=sx_Z
 		printf 'import "%s";\n' "$PWD/$d/tests/fns.mm0"
 		if ((n <= 8192)); then
 			x=$(nest sx_B1 "$n" sx_Z)
