@@ -201,6 +201,23 @@
 		(define (intern-tree st e)
 			(if (or (svar? st e) (value? st e)) (values e st) (lets ((vs st (gather st intern-tree (cdr e)))) (intern st (car e) vs))))
 
+		# the depth of e above the values in it
+		(define (lit-depth st e)
+			(if (or (not (pair? e)) (value? st e)) 0 (+ 1 (fold (λ (m x) (max m (lit-depth st x))) 0 (cdr e)))))
+
+		# deeper literals than this are tied to their values by a theorem: the conversion of a literal
+		# met twice in a declaration is shared, and mm0-c's stack holds each level of shared ones
+		(define bridge-depth 256)
+
+		# (values PROOF ST): PROOF of e = v for closed e that unfolds to v, PREFIX_bN once when e is deep
+		(define (bridge st e v)
+			(cond
+				((or (not (ground? st e)) (<= (lit-depth st e) bridge-depth)) (values #f st))
+				((memo st 'bridges (key e)) => (λ (n) (values n st)))
+				(else
+					(lets ((name st (fresh st "b")))
+						(values name (remember (emit st 'local name '() '() (list 'wceq e v) 'mEqId) 'bridges (key e) name))))))
+
 		(define (tree st v) (let ((n (view st v))) (cons (car n) (map (λ (x) (tree st x)) (cdr n)))))
 
 		# s extended so that p is e, a value in e seen through its def
@@ -371,7 +388,7 @@
 							((svar? st e) (values e #f st))
 							((not (pair? e)) (error "sx-eval: a variable in a closed term:" e))
 							((or (value? st e) (opaque? env e)) (values e #f st))
-							((tree? st e) (lets ((v st (intern-tree st e))) (values v #f st)))
+							((tree? st e) (lets ((v st (intern-tree st e)) (p st (bridge st e v))) (values v p st)))
 							((eq? (car e) 'ws_if)
 								(lets ((b pc st (decide st (cadr e))))
 									(if (eq? b 'unknown)
@@ -598,5 +615,7 @@
 						(lets ((g (car gs)) (v p st (sx-eval st (cadr g))) (t (tree st v))
 								(want (if (pair? (cddr g)) (caddr g) t))
 								(_ (if (not (equal? (canon env (expand env want)) (canon env t))) (error "sx-eval:" (car g) "is" t "not" want)))
-								(rhs (if (and first (equal? m "result")) (wrong want) want)))
+								(rhs (if (and first (equal? m "result")) (wrong want) want))
+								(b st (bridge st want v))
+								(p (tr p (and b (list 'sxe_sym b)))))
 							(loop (cdr gs) (emit st 'pub (car g) '() '() (list 'wceq (cadr g) rhs) (or p 'mEqId)) #f))))))))
