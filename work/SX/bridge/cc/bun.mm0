@@ -5,6 +5,7 @@ import "pcong.mm0";
 import "hlen.mm0";
 import "uix.mm0";
 import "dir.mm0";
+import "inslen.mm0";
 --| An SX element whose octets are the old ones is a bundle element at `sxb_bytesG`
 theorem sxc_bunE (S O: class): $ sx_isList sxt_Nat S -> sxb_bytes S = O -> sxbu_el (sxt_List sxt_Nat) sxb_bytesG S O $;
 theorem sxc_bun_eLd (R A Ro Ao: class): $ sx_isNat R -> sx_isNat A -> natv R = Ro -> natv A = Ao ->
@@ -78,3 +79,7 @@ theorem sxc_bun (X1 X2: class) {n u s g j m t ga gb q o r x y z a b c v: set}: $
     paLT q (natv (list_len (c_p4c_ins__at_cv_eq X1 X2 (c_p4c_total X1) j m ga (sxbt_fx gb)
       (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)) t sx_Z))))) ->
   sxbt_bun sxb_bytesG (sxb_data (sxb_cvG sxb_codeG) X2) X1 X2 $;
+--| The same with the slot-count conjunct from `sxbt_insLenD`: top's `hB`
+theorem sxc_bunTy (X1 X2: class) {n u s g j m t ga gb q o r x y z a b c v: set}:
+  $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+    sxbt_bun sxb_bytesG (sxb_data (sxb_cvG sxb_codeG) X2) X1 X2 $;
