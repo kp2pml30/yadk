@@ -27,6 +27,15 @@
 			],
 			"SX/cc/pilot/nat",
 			"nat_inc__rc_stepSet"
+		],
+		[
+			"src-program-only",
+			[
+				["SX/lisp/nat.scm", "('Z 'Z)\n\t\t\t\t\t((or ('B0 _) ('B1 _)) `(B0 ,x))", "('Z x)\n\t\t\t\t\t((or ('B0 _) ('B1 _)) `(B0 ,x))"]
+			],
+			"SX/cc/pilot/nat",
+			"nat_dbl",
+			"statement"
 		]
 	]
 }

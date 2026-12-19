@@ -1,5 +1,6 @@
 import "encv.mm0";
 import "tabinv.mm0";
+import "bsz.mm0";
 
 --| `sxbv_dvCellCv` at the invocation's data `c_r34_data M A B K`: its table premise from the rows' exact lengths and kinds
 theorem sxbv_dvCellData (M A B K X2 X1 N: class) {g x l y u a i j r s t k b n p v m c d: set}:
@@ -20,3 +21,26 @@ theorem sxbv_dvCellTop (M A B K X2 X1 N: class) {g x l y u a i j r s t k b n p v
     (ms (bk_n (sxb_gl (sxb_blkG sxb_codeG) X1) (natv k))) = natv (c_p4c_bsz (c_irl_nth_or X1 k sx_Z))) ->
   sx_isNat N -> paLT (natv N) (natv (list_len (c_p4c_DV__at_cv_eq X1 X2))) ->
   p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv N) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) N sx_Z)) $;
+
+--| `sxbv_dvCellTop` with the block sizes from sx-bsz's `sxz_blk`: typing, the data and the blocks only
+theorem sxbv_dvCellTopZ (M A B K X2 X1 N: class) {g x l y u a i j r s t k b n p v m c d w: set}:
+  $ sx_isc_Module M -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat K -> X2 = c_r34_data M A B K ->
+  c_r34_blocks M = sx_Some X1 ->
+  sx_isNat N -> paLT (natv N) (natv (list_len (c_p4c_DV__at_cv_eq X1 X2))) ->
+  p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv N) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) N sx_Z)) $;
+
+--| `sxbd_dvLen` at the compiled blocks and the invocation's data
+theorem sxbv_dvLenTop (M A B K X2 X1: class) {x l y u a: set}:
+  $ sx_isc_Module M -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat K -> X2 = c_r34_data M A B K ->
+  c_r34_blocks M = sx_Some X1 ->
+  natv (list_len (c_p4c_DV__at_cv_eq X1 X2)) = bk_ncells (p4_old (sxb_data (sxb_cvG sxb_codeG) X2)) $;
+
+--| `sxbd_dvU` at the compiled blocks and the invocation's data: given the cell relation functional, each SX cell is the only one
+theorem sxbv_dvCellTopU (M A B K X2 X1: class) {g x l y u a i j r s t k b n p v m c d w e: set}:
+  $ sx_isc_Module M -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat K -> X2 = c_r34_data M A B K ->
+  c_r34_blocks M = sx_Some X1 ->
+  A. k (sx_isNat k -> A. v A. w (p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv k) v ->
+    p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv k) w -> v = w)) ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_p4c_DV__at_cv_eq X1 X2))) ->
+    A. c (p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv k) c <->
+      c = natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) k sx_Z))) $;

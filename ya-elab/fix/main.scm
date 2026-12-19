@@ -484,7 +484,7 @@
 					(bv (read-file fs (arg 1)))
 					# the source is the program, also when it is a unit
 					(run (open-run sys (put f 'name #f) (put (list->ff '((store . c) (errors . line))) 'base (arg 3)) (arg 1) cache))
-					(run (pipe run (put 'file file) (put 'quiet #t)))
+					(run (pipe run (put 'file file) (put 'quiet #t) (put 'watch watch)))
 					(decls (ready-decls sys run))
 					(skip (read (arg 9)))
 					(ts (filter (λ (t) (not (memq (get t 'name #f) skip))) (own-forms (read-cst bv) (read (arg 4)) (read (arg 5)) (own-theorems decls))))

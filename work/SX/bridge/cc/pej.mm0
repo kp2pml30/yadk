@@ -1,0 +1,4 @@
+import "pe.mm0";
+--| A slot list's length is its decoded one
+theorem sxbt_lenB (Ed X: class) {a x l w v x6 i2 y2 z2 b2 c2 d2 x2 l2 w2 v2: set} (hE: $ a ec. sxt_List sxt_Nat -> ws_isSet (sxb_ap Ed a) $):
+  $ sx_isList (sxt_List sxt_Nat) X -> natv (list_len X) = bk_len (sxb_irl Ed X) $;

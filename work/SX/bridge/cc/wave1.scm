@@ -18,6 +18,8 @@
 		(prefix (only (SX bridge cc rdata) F) SX/bridge/cc/rdata:)
 		(prefix (only (SX bridge cc blocks) F) SX/bridge/cc/blocks:)
 		(prefix (only (SX bridge cc cveq) F) SX/bridge/cc/cveq:)
+		(prefix (only (SX bridge cc isa) F) SX/bridge/cc/isa:)
+		(prefix (only (SX bridge cc dir) F) SX/bridge/cc/dir:)
 		(prefix (only (SX cc full all) F) SX/cc/full/all:))
 	(export F)
 	(begin
@@ -37,4 +39,6 @@
 		(import-unit F SX/bridge/cc/rdata:F)
 		(import-unit F SX/bridge/cc/blocks:F)
 		(import-unit F SX/bridge/cc/cveq:F)
+		(import-unit F SX/bridge/cc/isa:F)
+		(import-unit F SX/bridge/cc/dir:F)
 		(import-unit F SX/cc/full/all:F)))

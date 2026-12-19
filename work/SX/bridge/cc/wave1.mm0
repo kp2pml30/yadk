@@ -13,4 +13,6 @@ import "tabs.mm0";
 import "rdata.mm0";
 import "blocks.mm0";
 import "cveq.mm0";
+import "isa.mm0";
+import "dir.mm0";
 import "../../cc/full/all.mm0";
