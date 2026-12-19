@@ -1,0 +1,11 @@
+import "pow.mm0";
+import "../bytes.mm0";
+--| SX Nats below 256, and the old byte values
+def sxa_byteT {.w: set}: class = $ {w | sx_isNat w /\ paLT (natv w) word_mod8} $;
+def sxa_byteV {.w: set}: class = $ {w | word_below word_mod8 w} $;
+theorem sxa_byteNat {a: set}: $ a ec. sxa_byteT -> sx_isNat a $;
+theorem sxa_byteIn {a: set}: $ a ec. sxa_byteT -> natv a e. sxa_byteV $;
+theorem sxa_seqBytes (S N: class): $ seq_of S N sxa_byteV -> bytes_seq S N $;
+theorem sxa_listSub (T U L: class) {x: set} (h: $ x ec. T -> x e. U $): $ sx_isList T L -> sx_isList U L $;
+theorem sxa_bytesLenV (L: class): $ sx_isList sxt_Nat L -> ws_len (sxb_bytes L) = natv (list_len L) $;
+theorem sxa_xLenV (L: class): $ sx_isList sxa_byteT L -> natv (c_x_len L) = x_len (sxb_ix (sxb_natl L)) $;
