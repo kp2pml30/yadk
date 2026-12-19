@@ -15,3 +15,7 @@ theorem ev_bothOdd: $ both_odd (sx_pair (sx_B1 sx_Z) (sx_B1 (sx_B1 sx_Z))) = sx_
 theorem ev_bothOddN: $ both_odd (sx_pair (sx_B1 sx_Z) sx_Z) = sx_False $;
 theorem ev_bothOddN2: $ both_odd (sx_pair sx_Z (sx_B1 sx_Z)) = sx_False $;
 theorem ev_evenDbl: $ even_dbl (sx_B1 sx_Z) = sx_True $;
+theorem ev_sameB1: $ same_b1 sx_Z = sx_Z $;
+theorem ev_arity: $ arity_ne sx_Z = sx_B1 sx_Z $;
+theorem ev_arity2: $ arity_ne2 sx_Z = sx_B1 sx_Z $;
+theorem ev_sameB1b: $ same_b1 (sx_B1 sx_Z) = sx_Z $;

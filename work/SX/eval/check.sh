@@ -10,7 +10,7 @@ t=work/SX/eval/tests
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 
-for u in basic rec; do
+for u in basic rec reuse; do
 	"$prove" "$t/$u.scm" "$t/$u.mm0" >"$s/$u" 2>&1 || { cat "$s/$u" >&2; echo "FAIL: $u" >&2; exit 1; }
 	echo "ok: $u"
 done

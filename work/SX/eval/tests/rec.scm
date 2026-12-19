@@ -10,7 +10,7 @@
 		(import-unit F SX/eval/tests/recax:F)
 		(generate F
 			(λ (env mutation)
-				(sx-eval-goals env 'sxr
+				(sx-eval-goals env 'evr
 					'((ev_inc3 (nat_inc (sx_B1 (sx_B1 (sx_Z)))))
 						(ev_inc2 (nat_inc (sx_B0 (sx_B1 (sx_Z)))))
 						(ev_inc2g (nat_inc2 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_Z)))))))
