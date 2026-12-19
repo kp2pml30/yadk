@@ -179,7 +179,8 @@
 				empty (zip cons (iota 0 1 (length names)) names)))
 
 		# intros added to the option's, those in the environment: sx_sized of values ((SX eval lemmas))
-		(define sized-intros '(sx_natSized sxe_sized sxe_lsized sx_lsizedZ ws_natSet pZeroNat sxe_tb0Nat sxe_tb1Nat))
+		# by structure first: on a case lemma's variables, sx_natSized would assume them Nats
+		(define sized-intros '(sxe_sized sxe_lsized sx_lsizedZ sx_natSized ws_natSet pZeroNat sxe_tb0Nat sxe_tb1Nat))
 
 		(define (sx-eval-start env prefix . options)
 			(let* ((o (if (pair? options) (car options) '()))
@@ -188,6 +189,8 @@
 				(for-each (λ (n) (if (not (env-thm env n)) (error "sx-eval: no theorem" n))) (append (opt 'intros) (opt 'equations) (opt 'congs)))
 				(list->ff
 					(list (cons 'env env) (cons 'prefix prefix) (cons 'n 0) (cons 'out '())
+						(cons 'csyms (fold (λ (m n) (let ((s (ctor-sym env n))) (if s (put m n s) m))) empty (cadr (env-names env))))
+						(cons 'sdefs (fold (λ (m n) (if (sym-def? env n) (put m n #t) m)) empty (cadr (env-names env))))
 						(cons 'intros (intro-index env (append (opt 'intros) (filter (λ (n) (and (env-thm env n) (not (memq n (opt 'intros))))) sized-intros)))) (cons 'ctors (opt 'ctors))
 						(cons 'rules (by-lhs (map (λ (n) (rule-of env n)) (opt 'rules))))
 						(cons 'nerules (by-lhs (map (λ (n) (rule-of env n)) (opt 'nes))))
@@ -230,12 +233,16 @@
 		(define (view st v) (or (and (pair? v) (memo st 'vals (car v))) v))
 		(define sx-eval-view view)
 
+		# ctor-sym and sym-def?, of the tables made at the start
+		(define (csym st h) (get (get st 'csyms empty) h #f))
+		(define (sdef? st h) (get (get st 'sdefs empty) h #f))
+
 		# a constructor: of the encoding, or named in the option ctors
-		(define (ctor? st h) (or (and (ctor-sym (env-of st) h) #t) (and (memq h (get st 'ctors '())) #t)))
+		(define (ctor? st h) (or (and (csym st h) #t) (and (memq h (get st 'ctors '())) #t)))
 
 		(define (value? st e)
 			(and (pair? e) (null? (cdr e)) (symbol? (car e))
-				(or (memo st 'vals (car e)) (sym-def? (env-of st) (car e)) (ctor? st (car e)))))
+				(or (memo st 'vals (car e)) (sdef? st (car e)) (ctor? st (car e)))))
 
 		# the variables of a case lemma being made (svars) stand for values; a term with one is not ground
 		(define (svar? st e) (and (symbol? e) (memq e (get st 'svars '())) #t))
@@ -250,24 +257,46 @@
 		(define (open-on st t) (if (y-in? st t) (put st 'shallow #t) st))
 		(define (ground? st e) (if (pair? e) (all (λ (x) (ground? st x)) (cdr e)) (not (svar? st e))))
 
+		# the node of v, a ground value of a constructor applied to some: its def's body or v kept a term
+		(define (compound st v)
+			(and (pair? v) (or (memo st 'vals (car v)) (and (pair? (cdr v)) (ctor? st (car v)) (ground? st v) v))))
+
 		# a constructor over values that are not all ground is a tree, without a def
 		# keyed by symbol and arity: constructors of the same body make the same value
-		(define (vkey st h vs) (let ((s (ctor-sym (env-of st) h))) (key (cons (if s (sym s "/" (length vs)) h) vs))))
+		(define (vkey st h vs) (let ((s (csym st h))) (key (cons (if s (sym s "/" (length vs)) h) vs))))
 
-		# a nullary constructor is the first one met of its symbol, so that values of 2 such are 1
+		# whether term p has fewer than n nodes
+		(define (small? p n)
+			(let loop ((ps (list p)) (n n))
+				(cond
+					((null? ps) #t)
+					((<= n 0) #f)
+					((pair? (car ps)) (loop (append (car ps) (cdr ps)) (- n 1)))
+					(else (loop (cdr ps) n)))))
+
+		# a value of fewer nodes stays a term, a batch of steps over it proved without a def
+		(define value-inline 24)
+
+		# a nullary constructor, or the head of a value kept a term, is the first one met of its symbol
+		# and arity, so that values of 2 such are 1
 		(define (intern st h vs)
 			(cond
 				((null? vs)
-					(let* ((s (ctor-sym (env-of st) h)) (m (and s (memo st 'nulls s))))
+					(let* ((s (csym st h)) (m (and s (memo st 'nulls s))))
 						(cond (m (values m st)) (s (values (list h) (remember st 'nulls s (list h)))) (else (values (list h) st)))))
 				((not (all (λ (x) (ground? st x)) vs)) (values (cons h vs) st))
 				(else
-					(let* ((n (cons h vs)) (k (vkey st h vs)) (m (memo st 'vnames k)))
-						(if m
-							(values m st)
-							(lets ((name st (fresh st "v")) (v (list name))
-									(st (put st 'out (cons (list 'local (list 'def name '() '(class ()) '() n) #f) (get st 'out '())))))
-								(values v (remember (remember st 'vals name n) 'vnames k v))))))))
+					(lets ((s (csym st h)) (hk (and s (sym s "/" (length vs))))
+							(h st (cond ((and hk (memo st 'heads hk)) => (λ (h) (values h st))) (hk (values h (remember st 'heads hk h))) (else (values h st))))
+							(n (cons h vs)))
+						(if (small? n value-inline)
+							(values n st)
+							(lets ((k (vkey st h vs)) (m (memo st 'vnames k)))
+								(if m
+									(values m st)
+									(lets ((name st (fresh st "v")) (v (list name))
+											(st (put st 'out (cons (list 'local (list 'def name '() '(class ()) '() n) #f) (get st 'out '())))))
+										(values v (remember (remember st 'vals name n) 'vnames k v))))))))))
 
 		# e is constructors over values
 		(define (tree? st e)
@@ -284,7 +313,7 @@
 
 		# a nullary def whose body is a constructor
 		(define (lit-def? st e)
-			(and (pair? e) (null? (cdr e)) (not (ctor? st (car e))) (not (sym-def? (env-of st) (car e)))
+			(and (pair? e) (null? (cdr e)) (not (ctor? st (car e))) (not (sdef? st (car e)))
 				(let ((d (def-of (env-of st) (car e))))
 					(and (open-body? d) (null? (def-args d)) (pair? (def-value d)) (ctor? st (car (def-value d)))))))
 
@@ -297,6 +326,8 @@
 						(cond
 							((null? vs) (intern st (car b) '()))
 							((not (all (λ (x) x) vs)) (values #f st))
+							# small, the term intern makes, not e, so that 1 value has 1 form
+							((small? (cons (car b) vs) value-inline) (intern st (car b) vs))
 							((memo st 'vnames (vkey st (car b) vs)) => (λ (m) (values m st)))
 							(else (values e (remember (remember st 'vals (car e) (cons (car b) vs)) 'vnames (vkey st (car b) vs) e))))))
 
@@ -332,7 +363,7 @@
 							((and (eq? (car p) (car e)) (= (length p) (length e)))
 								(fold (λ (s pq) (match-pat st (car pq) (cdr pq) s vars)) s (zip cons (cdr p) (cdr e))))
 							# a constructor or symbol matches as its body, sx_node S L or a numeral
-							((and (not (eq? (car p) (car e))) (or (ctor? st (car e)) (sym-def? (env-of st) (car e))) (open-body? d))
+							((and (not (eq? (car p) (car e))) (or (ctor? st (car e)) (sdef? st (car e))) (open-body? d))
 								(match-pat st p (subst (def-value d) (zip cons (def-args d) (cdr e))) s vars))
 							(else #f))))))
 
@@ -340,17 +371,10 @@
 
 		(define (tr p q) (cond ((not p) q) ((not q) p) (else (list 'mEqTr p q))))
 
-		# a call's proof of fewer nodes is inlined at its first use
-		(define call-inline 64)
+		# a call's proof of fewer nodes is inlined at its first use: the calls it makes, inlined too, are a
+		# batch proved in the theorem that first holds more, far below mm0-c's 65536 heap per declaration
+		(define call-inline 1024)
 
-		# whether term p has fewer than n nodes
-		(define (small? p n)
-			(let loop ((ps (list p)) (n n))
-				(cond
-					((null? ps) #t)
-					((<= n 0) #f)
-					((pair? (car ps)) (loop (append (car ps) (cdr ps)) (- n 1)))
-					(else (loop (cdr ps) n)))))
 		(define (refl sort) (if (eq? sort 'wff) 'Lbiid 'mEqId))
 
 		# --Congruence
@@ -470,12 +494,17 @@
 		(define (same? st a b)
 			(or (equal? a b)
 				(and (pair? a) (pair? b) (null? (cdr a)) (null? (cdr b))
-					(let ((s (ctor-sym (env-of st) (car a)))) (and s (eq? s (ctor-sym (env-of st) (car b))))))))
+					(let ((s (csym st (car a)))) (and s (eq? s (csym st (car b))))))
+				# a value as its def and as a term
+				(let ((m (compound st a)) (n (compound st b)))
+					(and m n (= (length m) (length n))
+						(or (eq? (car m) (car n)) (let ((s (csym st (car m)))) (and s (eq? s (csym st (car n))))))
+						(all (λ (xy) (same? st (car xy) (cdr xy))) (zip cons (cdr m) (cdr n)))))))
 
 		# (values ARGS SUBST): the shape of values vs d constructors deep, the values below as fresh
 		# variables Y1 .., and the values those stand for
 		(define (shape-at st v d i s)
-			(let ((n (and (pair? v) (memo st 'vals (car v)))))
+			(let ((n (compound st v)))
 				(cond
 					((= d 0) (let ((y (sym "Y" i))) (values y (+ i 1) (cons (cons y v) s))))
 					((not n) (values v i s))
@@ -528,9 +557,9 @@
 			(let ()
 				(define (ne st a b facts)
 					(let* ((env (env-of st)) (a (view st a)) (b (view st b))
-							(sa (and (pair? a) (ctor-sym env (car a)))) (sb (and (pair? b) (ctor-sym env (car b)))))
+							(sa (and (pair? a) (csym st (car a)))) (sb (and (pair? b) (csym st (car b)))))
 						(cond
-							((and (pair? a) (pair? b) (sym-def? env (car a)) (sym-def? env (car b)))
+							((and (pair? a) (pair? b) (sdef? st (car a)) (sdef? st (car b)))
 								(if (eq? (car a) (car b)) (values #f st) (ne-sym st (car a) (car b))))
 							((and sa sb (not (eq? sa sb))) (lets ((n st (ne-sym st sa sb))) (values (list 'sx_nodeNeHead n) st)))
 							((and (or sa sb) (not (and sa sb))) (values #f st))
@@ -610,7 +639,7 @@
 		(define (intros-for st w)
 			(lets ((idx (get st 'intros empty)) (env (env-of st))
 					(a (and (pair? (cdr w)) (let ((x (cadr w))) (if (pair? x) (view st x) x))))
-					(d (and (pair? a) (or (ctor? st (car a)) (sym-def? env (car a))) (def-of env (car a))))
+					(d (and (pair? a) (or (ctor? st (car a)) (sdef? st (car a))) (def-of env (car a))))
 					(b (and (open-body? d) (pair? (def-value d)) (car (def-value d))))
 					(keys (filter (λ (x) x) (list (and (pair? a) (car a)) (and b (not (eq? b (car a))) b) "*")))
 					(ins (apply append (map (λ (h) (get idx (sym (car w) "/" h) '())) keys))))
@@ -631,6 +660,12 @@
 									(values (proofs-of (car rs) (take ps (length hs)) (drop ps (length hs))) st)
 									(loop (cdr rs) st))))))))
 
+		# a fact's proof of fewer nodes is inlined at each use, copied rather than declared
+		(define fact-inline 8)
+
+		(define (emit-fact st k w p)
+			(lets ((name st (fresh st "f"))) (values name (remember (emit st 'local name '() '() w p) 'facts k name))))
+
 		# in a case lemma being made, its hypothesis ai: w
 		(define (hyp st w)
 			(let* ((zs (get st 'zfacts '())) (b (assoc w zs)) (a (sym "a" (+ 1 (length zs)))))
@@ -642,20 +677,23 @@
 				(let ((xs (cdr (cadr w))))
 					(and (all (λ (x) (or (svar? st x) (ground? st x))) xs) (any (λ (x) (svar? st x)) xs)))))
 
-		# (values PROOF ST) of fact w on values: by an intro rule, PREFIX_fN once when closed; in a case
-		# lemma being made, on its variables, its hypothesis ai when no rule proves it
+		# (values PROOF ST) of fact w on values: by an intro rule, inlined as a call's proof is, else
+		# PREFIX_fN once when closed; in a case lemma being made, on its variables, its hypothesis ai when no
+		# rule proves it
 		(define (fact-on st w facts)
 			(lets ((args st (gather st (λ (st x) (if (tree? st x) (intern-tree st x) (values x st))) (cdr w)))
-					(w (cons (car w) args)) (k (key w)) (closed (ground? st w)))
+					(w (cons (car w) args)) (k (key w)) (closed (ground? st w)) (m (and closed (memo st 'facts k))))
 				(cond
-					((and closed (memo st 'facts k)) => (λ (n) (values n st)))
+					((and m (pair? m)) (values (cadr m) st))
+					(m (values m st))
 					((assoc w (get st 'zfacts '())) => (λ (b) (values (cadr b) st)))
+					# on bare variables the fact itself: an intro would assume its premises, which may be false
+					((and (pair? args) (all (λ (x) (svar? st x)) args)) (hyp st w))
 					(else
 						(lets ((p st (by-intros st w facts)))
 							(cond
-								((and p closed)
-									(lets ((name st (fresh st "f")))
-										(values name (remember (emit st 'local name '() '() w p) 'facts k name))))
+								((and p closed (small? p fact-inline)) (values p (remember st 'facts k (list 'inline p))))
+								((and p closed) (emit-fact st k w p))
 								(p (values p st))
 								((and (not closed) (all (λ (x) (or (svar? st x) (ground? st x))) args)) (hyp st w))
 								(else (values #f st))))))))
@@ -709,7 +747,7 @@
 					(if (or (ctor? st h) (all not (map cdr vps))) (values #f #f st) (rewrite st (cons h (map car vps)) all-facts)))
 
 				(define (project st e)
-					(lets ((env (env-of st)) (x p st (sx-eval st (cadr e))) (n (view st x)) (s (and (pair? n) (ctor-sym env (car n))))
+					(lets ((env (env-of st)) (x p st (sx-eval st (cadr e))) (n (view st x)) (s (and (pair? n) (csym st (car n))))
 							(k (arg-index (car e))) (c st (cong st (car e) (list p))))
 						(cond
 							((and (not s) (ground? st x)) (error "sx-eval: a projection of no node:" n))
@@ -725,7 +763,7 @@
 							((and m (eq? (car m) 'inline)) (emit-call st k e (caddr m) (cadr m)))
 							(m (values (cdr m) (car m) st))
 							(else
-								(lets ((start body st (if (any (λ (v) (memo st 'vals (car v))) vs) (by-lemma st h vs) (values #f #f st)))
+								(lets ((start body st (if (any (λ (v) (compound st v)) vs) (by-lemma st h vs) (values #f #f st)))
 										(start body st (if body (values start body st) (open st h vs)))
 										(w q st (sx-eval st body))
 										(p (or (tr start q) 'mEqId)))
@@ -872,7 +910,7 @@
 			(let ((d (and (pair? e) (def-of (env-of st) (car e)))))
 				(cond
 					((not (pair? e)) e)
-					((and (open-body? d) (not (ctor? st (car e))) (not (sym-def? (env-of st) (car e))))
+					((and (open-body? d) (not (ctor? st (car e))) (not (sdef? st (car e))))
 						(expand st (subst (def-value d) (zip cons (def-args d) (cdr e)))))
 					(else (cons (car e) (map (λ (x) (expand st x)) (cdr e)))))))
 

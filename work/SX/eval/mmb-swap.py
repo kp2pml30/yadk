@@ -1,6 +1,7 @@
 """
-mmb-swap.py IN.mmb OUT.mmb PREFIX FROM TO: IN with the first theorem step citing FROM, in the first
-theorem named PREFIX.. that has one, citing TO instead; prints that theorem's name. For the negative
+mmb-swap.py IN.mmb OUT.mmb PREFIX FROM TO [middle]: IN with the first theorem step citing FROM, in the
+first theorem named PREFIX.. that has one, citing TO instead; with middle, the middle such step of the
+theorem named PREFIX.. with the most, a step inside a batch; prints that theorem's name. For the negative
 controls of check.sh: exit status 1 if there is none"""
 
 import sys
@@ -35,31 +36,46 @@ def command(b, pos):
 	return b[pos] & 0x3F, width, le(b, pos + 1, width), pos + 1 + width
 
 
-def swap(b, prefix, old, new):
-	names = theorem_names(b)
-	old, new = names.index(old), names.index(new)
+# (NAME, [(AT, NEXT, WIDTH) ...]) per theorem named PREFIX.., its steps citing old
+def citing(b, names, prefix, old):
 	pos, k = le(b, P_PROOF, 4), 0
 	while b[pos]:
 		code, _, size, start = command(b, pos)
 		if code in THM_STMTS:
 			if names[k].startswith(prefix):
-				at = start
+				at, steps = start, []
 				while at < pos + size and b[at]:
 					c, width, data, nxt = command(b, at)
 					if c in THM_STEPS and data == old:
-						if new >= 1 << (8 * width):
-							raise ValueError(f'{names[k]}: the index of {names[new]} does not fit')
-						b[at + 1 : nxt] = new.to_bytes(width, 'little')
-						return names[k]
+						steps.append((at, nxt, width))
 					at = nxt
+				if steps:
+					yield names[k], steps
 			k += 1
 		pos += size
+
+
+def swap(b, prefix, old, new, middle=None):
+	names = theorem_names(b)
+	old, new = names.index(old), names.index(new)
+	found = citing(b, names, prefix, old)
+	if middle:
+		found = sorted(found, key=lambda t: -len(t[1]))[:1]
+		pick = lambda steps: steps[len(steps) // 2]
+	else:
+		pick = lambda steps: steps[0]
+	for name, steps in found:
+		at, nxt, width = pick(steps)
+		if new >= 1 << (8 * width):
+			raise ValueError(f'{name}: the index of {names[new]} does not fit')
+		b[at + 1 : nxt] = new.to_bytes(width, 'little')
+		return name
 	return None
 
 
 if __name__ == '__main__':
 	b = bytearray(Path(sys.argv[1]).read_bytes())
-	name = swap(b, *sys.argv[3:6])
+	name = swap(b, *sys.argv[3:7])
 	if name is None:
 		sys.exit(1)
 	Path(sys.argv[2]).write_bytes(b)
