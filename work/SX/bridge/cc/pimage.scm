@@ -10,7 +10,8 @@
 		(prefix (only (SX bridge cc wrcong) F sxc-wr-tab) SX/bridge/cc/wrcong:)
 		(prefix (only (SX bridge cc p4img) F) SX/bridge/cc/p4img:)
 		(prefix (only (SX bridge nat p4c) F) SX/bridge/nat/p4c:)
-		(prefix (only (SX bridge cc walk) F) SX/bridge/cc/walk:))
+		(prefix (only (SX bridge cc walk) F) SX/bridge/cc/walk:)
+		(prefix (only (SX bridge cc blob) F) SX/bridge/cc/blob:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/pimage"))
@@ -19,6 +20,7 @@
 		(import-unit F SX/bridge/cc/p4img:F)
 		(import-unit F SX/bridge/nat/p4c:F)
 		(import-unit F SX/bridge/cc/walk:F)
+		(import-unit F SX/bridge/cc/blob:F)
 		(define (proj k n) (if (= n 1) 'Lid (apply an (if (= k (- n 1)) '(r) (append (map (λ (_) 'l) (iota 0 1 (- n 1 k))) (if (= k 0) '() '(r)))))))
 		(define (curried n f) (fold (λ (p _) `(exp ,p)) (f (λ (k) (proj k n))) (iota 1 1 n)))
 		(define t0 SX/bridge/cc/wrcong:sxc-wr-tab)
@@ -64,4 +66,10 @@
 		(theorem F sxc_blkAll ((a set)) #"a ec. sxt_c_Block sxt_c_CodeVal -> sx_sized a"
 			(with-dummies (x1) '(ax_mp (ax_mp sxt_c_CodeValSized sxt_c_BlockSized) sxx_inT)))
 		(theorem F pub sxc_bk_nb ((K L class)) #"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> natv (c_bk_nb L) = bk_nb (sxb_gl (sxb_blkG K) L)"
-			(with-dummies (a1 b1 w1 v1) '(Lsyl anr (sxc_irlLen sxc_blkEl sxc_blkAll))))))
+			(with-dummies (a1 b1 w1 v1) '(Lsyl anr (sxc_irlLen sxc_blkEl sxc_blkAll))))
+		# at the decoded blocks, with the block count and sx-blob's blob bridge
+		(theorem F pub sxc_p4c_compileK ((G K L D class) (bound k set))
+			#"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_Data sxt_c_CodeVal D -> A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len L)) -> p4c_gs (sxb_gl (sxb_blkG K) L) (natv k) (ms (bk_n (sxb_gl (sxb_blkG K) L) (natv k))) = natv (c_p4c_bsz (c_irl_nth_or L k sx_Z))) -> A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_p4c_E__at_cv_eq L D))) -> x_at (p4c_E (sxb_gl (sxb_blkG K) L) (sxb_data G D)) (natv k) = sxb_bytes (c_bk_slot (list_nth_or (c_p4c_E__at_cv_eq L D) k sx_Nil))) -> paLT (natv (c_p4c_total L)) (ms (natv (list_len (c_p4c_E__at_cv_eq L D)))) -> A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_p4c_DV__at_cv_eq L D))) -> x_at (p4c_DV (sxb_gl (sxb_blkG K) L) (sxb_data G D)) (natv k) = natv (list_nth_or (c_p4c_DV__at_cv_eq L D) k sx_Z)) -> paLT (natv (c_bk_ncells (c_p4_old D))) (ms (natv (list_len (c_p4c_DV__at_cv_eq L D)))) -> sxpb_hOk D -> p4_parts (p4c_E (sxb_gl (sxb_blkG K) L) (sxb_data G D)) (natv (c_p4c_total L)) (p4c_DV (sxb_gl (sxb_blkG K) L) (sxb_data G D)) (sxb_data G D) -> p4c_src (sxb_gl (sxb_blkG K) L) (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile (sxb_gl (sxb_blkG K) L) (sxb_data G D)"
+			(curried 10 (λ (h)
+				(mp* 'sxc_p4c_compileFull (h 0) (h 1) `(Lsyl sxc_bk_nb ,(h 0)) (h 2) (h 3) (h 4) (h 5) (h 6)
+					`(sylc sxpb_blobNh ,(h 1) ,(h 7)) (h 8) (h 9)))))))

@@ -3,6 +3,7 @@ import "wrcong.mm0";
 import "p4img.mm0";
 import "../nat/p4c.mm0";
 import "walk.mm0";
+import "blob.mm0";
 theorem sxc_cg_p4_image_1 (E V D Xc Yc: class): $ Xc = Yc -> p4_image E Xc V D = p4_image E Yc V D $;
 --| `p4c_image` at E's instance from the image bridge at the slot count `natv (c_p4c_total L)`
 theorem sxc_p4c_imageCv (G L Ld D: class): $ natv (c_p4c_total L) = p4c_total Ld ->
@@ -30,3 +31,18 @@ theorem sxc_p4c_compileFull (G L Ld D: class) {k: set}: $ sx_isc_IrList (sxt_c_B
   p4c_src Ld (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile Ld (sxb_data G D) $;
 --| The block count at the decoded blocks
 theorem sxc_bk_nb (K L: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> natv (c_bk_nb L) = bk_nb (sxb_gl (sxb_blkG K) L) $;
+--| At the decoded blocks, the block count and sx-blob's blob bridge discharged
+theorem sxc_p4c_compileK (G K L D: class) {k: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L ->
+  sx_isc_Data sxt_c_CodeVal D ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len L)) ->
+    p4c_gs (sxb_gl (sxb_blkG K) L) (natv k) (ms (bk_n (sxb_gl (sxb_blkG K) L) (natv k))) = natv (c_p4c_bsz (c_irl_nth_or L k sx_Z))) ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_p4c_E__at_cv_eq L D))) ->
+    x_at (p4c_E (sxb_gl (sxb_blkG K) L) (sxb_data G D)) (natv k) = sxb_bytes (c_bk_slot (list_nth_or (c_p4c_E__at_cv_eq L D) k sx_Nil))) ->
+  paLT (natv (c_p4c_total L)) (ms (natv (list_len (c_p4c_E__at_cv_eq L D)))) ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_p4c_DV__at_cv_eq L D))) ->
+    x_at (p4c_DV (sxb_gl (sxb_blkG K) L) (sxb_data G D)) (natv k) = natv (list_nth_or (c_p4c_DV__at_cv_eq L D) k sx_Z)) ->
+  paLT (natv (c_bk_ncells (c_p4_old D))) (ms (natv (list_len (c_p4c_DV__at_cv_eq L D)))) ->
+  sxpb_hOk D ->
+  p4_parts (p4c_E (sxb_gl (sxb_blkG K) L) (sxb_data G D)) (natv (c_p4c_total L)) (p4c_DV (sxb_gl (sxb_blkG K) L) (sxb_data G D)) (sxb_data G D) ->
+  p4c_src (sxb_gl (sxb_blkG K) L) (sxb_data G D) ->
+  sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile (sxb_gl (sxb_blkG K) L) (sxb_data G D) $;
