@@ -16,9 +16,15 @@ theorem sxc_wr_enc (T V F N K: class): $ sx_isList sxt_Nat T -> sx_isList sxt_Na
   sxb_bytes (c_wr_enc T V F N K) = wr_enc (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv K) $;
 theorem sxc_wr_size (T N D: class): $ sx_isList sxt_Nat T -> sx_isNat N -> sx_isList sxa_byteT D ->
   natv (c_wr_size T N D) = wr_size (sxb_bytes T) (natv N) (sxb_bytes D) $;
---| The image, given the code's bridge and its length
+theorem sxc_codeAtN (T V F N: class): $ ws_isSet T -> ws_isSet V -> ws_isSet F -> ws_isSet N -> sx_sized sx_Nil ->
+  c_wr_code_at T V F N sx_Nil = sx_Nil $;
+theorem sxc_codeAtC (T V F N H L: class): $ ws_isSet T -> ws_isSet V -> ws_isSet F -> ws_isSet N -> ws_isSet H -> ws_isSet L ->
+  sx_sized (sx_Cons H L) -> c_wr_code_at T V F N (sx_Cons H L) = list_append (c_wr_enc T V F N H) (c_wr_code_at T V F N L) $;
+--| The code, by binary induction over the shifted ranges, and its length
+theorem sxc_wr_code (T V F N M: class): $ sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isNat M ->
+  sxb_bytes (c_wr_code T V F N M) = wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv M) $;
+theorem sxc_wr_codeLen (T V F N M: class): $ sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isNat M ->
+  ws_len (sxb_bytes (c_wr_code T V F N M)) = wr_off (sxb_bytes T) (natv M) $;
 theorem sxc_wr_image (T V F N D: class): $ sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N ->
   sx_isList sxa_byteT D ->
-  sxb_bytes (c_wr_code T V F N N) = wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv N) ->
-  ws_len (sxb_bytes (c_wr_code T V F N N)) = wr_off (sxb_bytes T) (natv N) ->
   sxb_bytes (c_wr_image T V F N D) = wr_image (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (sxb_bytes D) $;
