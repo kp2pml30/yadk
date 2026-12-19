@@ -326,37 +326,46 @@
 
 		# the id of a subproof whose head and kids hash to key and whose terms are data: equal terms
 		# under an equal key are found by equal?, so terms are never hashed node by node.
-		# st: (HC BUCKETS NEXT), BUCKETS key → ((DATA . ID) ...)
+		# st: (HC BUCKETS NEXT SEEN), BUCKETS key → ((DATA . ID) ...), SEEN as annotate's
 		(define (subproof-id key data st)
 			(lets ((k hst (hc (cons (atoms data 24) key) (car st)))
 					(bucket (get (cadr st) k '()))
 					(old (assoc data bucket)))
 				(if old
-					(values (cdr old) (list hst (cadr st) (caddr st)))
+					(values (cdr old) (cons hst (cdr st)))
 					(let ((id (caddr st)))
-						(values id (list hst (put (cadr st) k (cons (cons data id) bucket)) (+ id 1)))))))
+						(values id (list hst (put (cadr st) k (cons (cons data id) bucket)) (+ id 1) (cadddr st)))))))
 
-		(define annotate-empty (list hc-empty empty 1))
+		(define annotate-empty (list hc-empty empty 1 empty))
 
 		# an annotated subproof: (ID KIND NODE KIDS), KIND hyp app conv. bound is an ff of the names that
 		# :let around p binds → their annotated subproofs, which take their place, so no name is left to
-		# clash with those share-proof gives and what was shared is annotated once
+		# clash with those share-proof gives and what was shared is annotated once. A subproof used again
+		# (eq?) is annotated once: SEEN maps it to its (BOUND . ANNOTATED)s
 		(define (annotate p bound st)
-			(cond
-				((symbol? p)
-					(let ((q (get bound p #f)))
-						(if q (values q st) (lets ((id st (subproof-id (list ':hyp p) '() st))) (values (list id 'hyp p '()) st)))))
-				((eq? (car p) ':let)
-					(lets ((q st (annotate (caddr p) bound st))) (annotate (cadddr p) (put bound (cadr p) q) st)))
-				((eq? (car p) ':conv)
-					(lets ((k st (annotate (cadddr p) bound st))
-							(id st (subproof-id (list ':conv (car k)) (cons (cadr p) (caddr p)) st)))
-						(values (list id 'conv p (list k)) st)))
-				(else
-					(lets ((ks st (let loop ((ps (cddr p)) (st st))
-									(if (null? ps) (values '() st) (lets ((k st (annotate (car ps) bound st)) (ks st (loop (cdr ps) st))) (values (cons k ks) st)))))
-							(id st (subproof-id (cons (car p) (map car ks)) (cadr p) st)))
-						(values (list id 'app p ks) st)))))
+			(define (of p bound st)
+				(cond
+					((symbol? p)
+						(let ((q (get bound p #f)))
+							(if q (values q st) (lets ((id st (subproof-id (list ':hyp p) '() st))) (values (list id 'hyp p '()) st)))))
+					((eq? (car p) ':let)
+						(lets ((q st (annotate (caddr p) bound st))) (annotate (cadddr p) (put bound (cadr p) q) st)))
+					((eq? (car p) ':conv)
+						(lets ((k st (annotate (cadddr p) bound st))
+								(id st (subproof-id (list ':conv (car k)) (cons (cadr p) (caddr p)) st)))
+							(values (list id 'conv p (list k)) st)))
+					(else
+						(lets ((ks st (let loop ((ps (cddr p)) (st st))
+										(if (null? ps) (values '() st) (lets ((k st (annotate (car ps) bound st)) (ks st (loop (cdr ps) st))) (values (cons k ks) st)))))
+								(id st (subproof-id (cons (car p) (map car ks)) (cadr p) st)))
+							(values (list id 'app p ks) st)))))
+			(if (pair? p)
+				(let ((seen (assq bound (get (cadddr st) p '()))))
+					(if seen
+						(values (cdr seen) st)
+						(lets ((a st (of p bound st)) (memo (cadddr st)))
+							(values a (list (car st) (cadr st) (caddr st) (put memo p (cons (cons bound a) (get memo p '()))))))))
+				(of p bound st)))
 
 		# uses of each subproof in the DAG, and the subproofs in an order where uses come first
 		(define (dag-uses ann)

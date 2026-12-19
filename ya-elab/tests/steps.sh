@@ -158,6 +158,21 @@ good "$s/tree/doubled.scm" doubled
 size=$(stat -c %s "$s/doubled.mmb")
 ((size < 4096)) || fail "60 doubling steps are an MMB of $size bytes"
 echo "steps: 60 doubling steps are an MMB of $size bytes"
+# the same as 1 term whose parts are used again (eq?), 2^200 as a tree: refine, extract, replay and
+# the writers take each part once
+unit shared '' "
+(theorem F dup ((a wff) (h1 #\"a\") (h2 #\"a\")) #\"a\" '(ax_mp (ax_mp ax_1 h1) h2))
+(define (doubling k p) (if (= k 0) p (doubling (- k 1) (list 'dup p p))))
+(theorem F doubled ((a wff) (h0 #\"a\")) #\"a\" (doubling 200 'h0))"
+program shared shared
+for format in mmb mmu; do
+	code=0
+	timeout 120 "$lisp" "$s/tree/shared.scm" check --out "$s/shared.$format" >"$s/shared.log" 2>&1 || code=$?
+	[[ $code == 0 ]] && grep -q '; [0-9]\{1,3\} unification steps$' "$s/shared.log" ||
+		fail "200 doublings in 1 term, $format: exit $code or not linear" "$(<"$s/shared.log")"
+done
+mm0-c "$s/shared.mmb" <"$model" >/dev/null 2>&1 || fail "mm0-c rejects 200 doublings in 1 term"
+echo "steps: 200 doublings in 1 term are an MMB of $(stat -c %s "$s/shared.mmb") bytes"
 
 # tactics. error NAME WANT: the program fails with a line that has WANT
 error() {

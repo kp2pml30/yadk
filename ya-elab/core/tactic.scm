@@ -23,6 +23,7 @@
 #   steps0        the store's unification steps when the declaration began
 #   proof goal    the term refine works on and the goal it is for, for errors
 #   scope         that goal's (HYPS . INSIDE), which the goals refine makes take
+#   shared        the parts of its term refine has proved: part → ((TARGET . NODE) ...)
 #   step          the step of a proof form being proved (core steps), the first of an error's path, or
 #                 #false
 #   taken         names of a proof form that no auxN takes, #false in other proofs
@@ -588,7 +589,26 @@
 		# when a tactic of a proof form made it, and then no part of it has
 		(define (elab-proof pre tgt path virtual s)
 			(define (inner virtual) (and (eq? virtual 'made) virtual))
+			# a part used again (eq?) at the same target is its node again, unless it left goals: 'shared
+			# maps each part to its (target . node)s, by the targets resolved, as unification only binds more
 			(define (proof pre tgt path virtual s)
+				(if (pair? pre)
+					(lets ((S (state-get s 'S))
+							(t st ((store-resolve S) (state-get s 'st) tgt))
+							(s (with-st s st))
+							(memo (or (state-get s 'shared) empty))
+							(seen (assq t (get memo pre '()))))
+						(if seen
+							(ok (cdr seen) s)
+							(let ((r (proof-of pre tgt path virtual s)))
+								(if (and (result-ok? r) (eq? (state-get (result-state r) 'pending) (state-get s 'pending)))
+									(lets ((s (result-state r))
+											(t st ((store-resolve S) (state-get s 'st) tgt))
+											(memo (or (state-get s 'shared) empty)))
+										(ok (result-value r) (state-put (with-st s st) 'shared (put memo pre (cons (cons t (result-value r)) (get memo pre '()))))))
+									r))))
+					(proof-of pre tgt path virtual s)))
+			(define (proof-of pre tgt path virtual s)
 				(cond
 					((and (pair? pre) (eq? (car pre) ':at)) (proof (caddr pre) tgt (cadr pre) (inner virtual) s))
 					((and (pair? pre) (eq? (car pre) ':verb)) (coerce s tgt (caddr pre) (cadr pre) path))
@@ -684,15 +704,25 @@
 			(proof pre tgt path virtual s))
 
 		# MM1's (f x @ g y) is (f x (g y)); transpiled proofs keep the @ their source wrote. A list with
-		# head data stays as it is
+		# head data stays as it is. A part used again (eq?) is desugared once, and a part with no @ is
+		# itself, so refine sees the sharing
 		(define (at-desugar pre data)
-			(if (or (not (and (pair? pre) (list? pre))) (and data (eq? (car pre) data)))
-				pre
-				(let loop ((xs pre) (out '()))
-					(cond
-						((null? xs) (reverse out))
-						((and (eq? (car xs) '@) (pair? (cdr xs))) (reverse (cons (at-desugar (cdr xs) data) out)))
-						(else (loop (cdr xs) (cons (at-desugar (car xs) data) out)))))))
+			(define (walk pre memo)
+				(cond
+					((or (not (and (pair? pre) (list? pre))) (and data (eq? (car pre) data))) (values pre memo))
+					((get memo pre #f) => (λ (x) (values x memo)))
+					(else
+						(let loop ((xs pre) (out '()) (memo memo))
+							(cond
+								((null? xs)
+									(let* ((ys (reverse out))
+											(x (if (let same ((a pre) (b ys)) (or (null? a) (and (eq? (car a) (car b)) (same (cdr a) (cdr b))))) pre ys)))
+										(values x (put memo pre x))))
+								((and (eq? (car xs) '@) (pair? (cdr xs)))
+									(lets ((x memo (walk (cdr xs) memo)) (x (append (reverse out) (list x))))
+										(values x (put memo pre x))))
+								(else (lets ((x memo (walk (car xs) memo))) (loop (cdr xs) (cons x out) memo))))))))
+			(lets ((x memo (walk pre empty))) x))
 
 		# refine pre against the first goal; the goals it leaves come first
 		(define (refine-term pre)
@@ -703,7 +733,7 @@
 							(fail-at s 'tactic "refine: no goals" #f)
 							(lets ((g (car goals))
 									(s0 s)
-									(s (pipe s (put 'goals (cdr goals)) (put 'pending '()) (put 'proof pre) (put 'goal (goal-target g))
+									(s (pipe s (put 'goals (cdr goals)) (put 'pending '()) (put 'proof pre) (put 'shared #f) (put 'goal (goal-target g))
 										(put 'scope (goal-scope s (goal-id g)))))
 									(r (elab-proof pre (goal-target g) '() #f s)))
 								(if (result-ok? r)
@@ -714,6 +744,7 @@
 												(put 'goals (append (reverse (state-get s 'pending)) (cdr goals)))
 												(put 'pending '())
 												(put 'proof (state-get s0 'proof))
+												(put 'shared (state-get s0 'shared))
 												(put 'goal (state-get s0 'goal))
 												(put 'scope (state-get s0 'scope)))))
 									r)))))))
@@ -812,7 +843,13 @@
 		# set-goals may drop one), as ids in order
 		(define (open-goals s)
 			(define assigned (state-get s 'assigned))
+			# seen: goal ids and, as refine shares them, app and conv nodes
 			(define (visit node seen out)
+				(case (car node)
+					((app conv)
+						(if (get seen node #f) (values seen out) (visit-parts node (put seen node #t) out)))
+					(else (visit-parts node seen out))))
+			(define (visit-parts node seen out)
 				(case (car node)
 					((goal)
 						(let ((id (cadr node)))
@@ -902,7 +939,16 @@
 									(if (has-meta? e)
 										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path 'metas (meta-notes s (shown-metas s (list e)))))
 										(values e s))))
+							# a node refine shared is 1 proof again: 'extract-walk maps it to its (within . proof)s
 							(define (walk node s within)
+								(if (memq (car node) '(app conv))
+									(let* ((memo (or (state-get s 'extract-walk) empty)) (seen (assq within (get memo node '()))))
+										(if seen
+											(values (cdr seen) s)
+											(lets ((p s (walk-node node s within)) (memo (or (state-get s 'extract-walk) empty)))
+												(values p (state-put s 'extract-walk (put memo node (cons (cons within p) (get memo node '()))))))))
+									(walk-node node s within)))
+							(define (walk-node node s within)
 								(case (car node)
 									((goal)
 										(let ((p (get (state-get s 'assigned) (cadr node) #f)))
