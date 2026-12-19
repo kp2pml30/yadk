@@ -9,3 +9,6 @@ theorem sxbn_sNo(G: wff) (L J M: class) (x: set) {k: set} (hn: $ G -> ~ iterEdge
   $ G -> pNat M -> bk_node L J M mz = x -> bk_node L J (ms M) mz = mz $;
 theorem sxbn_tNo (G: wff) (L J M T: class) (x: set) {k: set} (hn: $ G -> ~ iterEdge x k bk_tx $):
   $ G -> pNat T -> bk_node L J M T = x -> bk_node L J M (ms T) = mz $;
+--| Past an empty node every node is empty
+theorem sxbn_sZero (L J M K: class): $ pNat M -> bk_node L J M mz = mz -> pNat K -> bk_node L J (pAdd M K) mz = mz $;
+theorem sxbn_tZero (L J M T K: class): $ pNat T -> bk_node L J M T = mz -> pNat K -> bk_node L J M (pAdd T K) = mz $;

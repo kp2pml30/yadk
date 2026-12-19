@@ -73,4 +73,25 @@
 					(xv `(mEqTrd (opsSym (Lsyl anr ,g)) ,nv))
 					(edge `(mpbird (Lsyl edgeL (Lsyl (bi1i mSetEq) ,xv)) (Lsyl anr ,p))))
 				`(exp @ exp @ Lsyl xi_nodeNone @ !! nexd b @ !! nexd m @ !! nexd s @ !! nexd t @ !! nexd k @
-					mtd (Lsyl hn (Lsyl anl anl)) @ exp @ !! opsUseNat n ,(L 'anr 'anl 'anl) @ !! opsUseSucc y @ !! opsUse v ,ev ,edge)))))
+					mtd (Lsyl hn (Lsyl anl anl)) @ exp @ !! opsUseNat n ,(L 'anr 'anl 'anl) @ !! opsUseSucc y @ !! opsUse v ,ev ,edge)))
+		(theorem F sxbn_cgS ((L J M A class) (x set))
+			#"x = A -> (bk_node L J (pAdd M x) mz = mz <-> bk_node L J (pAdd M A) mz = mz)"
+			'(Lsyl Teqeq1 @ Lsyl xi_k_bk_node_2 @ sylc pAddEq (La1i mEqId) Lid))
+		(theorem F sxbn_cgT ((L J M T A class) (x set))
+			#"x = A -> (bk_node L J M (pAdd T x) = mz <-> bk_node L J M (pAdd T A) = mz)"
+			'(Lsyl Teqeq1 @ Lsyl xi_k_bk_node_3 @ sylc pAddEq (La1i mEqId) Lid))
+		# empty from (M, 0) or (M, T) on: by induction, each step by sxbn_sNo, sxbn_tNo at the empty node
+		(define (zero cg kn no ne)
+			(lets ((ez '(Lsyl mZeroBridge anr)) (pm (L 'anl 'anl 'anl 'anl)) (py (L 'anr 'anl 'anl))
+					(pv (L 'anr 'anl)))
+				`(exp @ !! interpIndD x y ,cg ,cg ,cg ,cg (mEqTrd (Lsyl ,kn (Lsyl pAdd0 anl)) anr) @
+					exp @ !! opsUseZero e @
+					mEqTrd (Lsyl ,kn (sylc pAddS ,pm ,py)) @
+					Lmpd (mEqTrd ,pv (opsSym ,ez)) @ Lmpd (sylc pAddNat ,pm ,py) @
+					!! ,no k (Lsyl (ax_mp ,ne Lcon2) ,ez))))
+		(theorem F pub sxbn_sZero ((L J M K class))
+			#"pNat M -> bk_node L J M mz = mz -> pNat K -> bk_node L J (pAdd M K) mz = mz"
+			(zero 'sxbn_cgS 'xi_k_bk_node_2 'sxbn_sNo 'xi_sxNe))
+		(theorem F pub sxbn_tZero ((L J M T K class))
+			#"pNat T -> bk_node L J M T = mz -> pNat K -> bk_node L J M (pAdd T K) = mz"
+			(zero 'sxbn_cgT 'xi_k_bk_node_3 'sxbn_tNo 'xi_txNe))))
