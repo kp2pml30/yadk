@@ -20,5 +20,5 @@
 					'auto
 					'(dec-lemmas rec_pdDecC))))
 		(theorem F pub ev_zero () #"ev mz = ms mz"
-			'(Teqtr (ev_eq rec_mzSet (eo_stepSet (ws_prSet (ws_natSet pZeroNat) rec_mzSet)))
+			'(Teqtr (ev_eq rec_mzSet)
 				(Teqtr (ws_ifT pZeroNat) (ws_ifT mEqId))))))

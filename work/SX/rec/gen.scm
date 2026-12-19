@@ -362,8 +362,8 @@
 
 		# --Mutual recursion: MEMBERS ((g BODY) ...), a call `g t` written (rec_app (R g) t), 1 MEASURE over X for all;
 		# 1 function NAME over (ws_pr TAG_g X), TAG_g the g's index as a numeral, made by rec-fn, then per member
-		# def g (X) = NAME (ws_pr TAG_g X), pub g_eq: ws_isSet X -> ws_isSet (NAME_step NAME_G (ws_pr TAG_g X)) -> g X =
-		# BODY (calls as `g t`), gEq; DECS per call site of NAME (members in order)
+		# def g (X) = NAME (ws_pr TAG_g X), pub g_eq: ws_isSet X -> g X = BODY (calls as `g t`; with no NAME_stepSet
+		# also ws_isSet (NAME_step NAME_G (ws_pr TAG_g X)) ->), gEq; DECS per call site of NAME (members in order)
 		(define (tag k) (if (= k 0) '(mz) (list 'ms (tag (- k 1)))))
 		(define (tag-nat k) (if (= k 0) 'pZeroNat (list 'pSuccNat (tag-nat (- k 1)))))
 		# ~ TAG_k = TAG_j, j < k
@@ -393,7 +393,8 @@
 					(_ (for-each (λ (g) (if (or (env-term env g) (env-thm env g) (env-thm env (n- g "_eq")) (env-thm env (n- g "Eq")) (memq g (cons name (cdr (memq g names)))))
 							(no (list "the name is taken:" g)))) names))
 					(items (rec-fn-in no env table name hbody hm decs opts))
-					(step (n- name "_step")) (G (n- name "_G")) (heq (n- name "_eq")) (hEq (n- name "Eq"))
+					(step (n- name "_step")) (G (n- name "_G")) (heq (n- name "_eq")) (hEq (n- name "Eq")) (sset (n- name "_stepSet"))
+					(sset? (any (λ (it) (and (eq? (car (cadr it)) 'theorem) (eq? (cadr (cadr it)) sset))) items))
 					(u (unfolder env '())))
 				(let ((per (map
 						(λ (mk)
@@ -409,10 +410,16 @@
 									(wp i (walk no env u table (list (cons (list 'ws_snd X2) '(La1i ws_sndPr))) #f #f bk 'c '() 1)))
 								(list
 									(def g (list (reg 'X 'class)) '() (list name X2))
-									(thm 'pub (n- g "_eq") (list (reg 'X 'class)) '()
-										(list 'wi '(ws_isSet X) (list 'wi (list 'ws_isSet (list step (list G) X2)) (list 'wceq (list g 'X) rhs)))
-										(list 'exp (list 'mEqTrd (list 'sylc heq (list 'sylc 'ws_prSet (list 'La1i (list 'ws_natSet (tag-nat k))) 'anl) 'anr)
-											(list 'mEqTrd sel wp))))
+									# with NAME_stepSet the step's sethood is no premise
+									(if sset?
+										(lets ((px (list 'sylc 'ws_prSet (list 'La1i (list 'ws_natSet (tag-nat k))) 'Lid)))
+											(thm 'pub (n- g "_eq") (list (reg 'X 'class)) '()
+												(list 'wi '(ws_isSet X) (list 'wceq (list g 'X) rhs))
+												(list 'mEqTrd (list 'sylc heq px (list 'Lsyl sset px)) (list 'mEqTrd sel wp))))
+										(thm 'pub (n- g "_eq") (list (reg 'X 'class)) '()
+											(list 'wi '(ws_isSet X) (list 'wi (list 'ws_isSet (list step (list G) X2)) (list 'wceq (list g 'X) rhs)))
+											(list 'exp (list 'mEqTrd (list 'sylc heq (list 'sylc 'ws_prSet (list 'La1i (list 'ws_natSet (tag-nat k))) 'anl) 'anr)
+												(list 'mEqTrd sel wp)))))
 									(thm 'pub (n- g "Eq") (list (reg 'X 'class) (reg 'Y 'class)) '() (list 'wi '(wceq X Y) (list 'wceq (list g 'X) (list g 'Y)))
 										(list 'Lsyl hEq '(sylc ws_prEq (La1i mEqId) Lid))))))
 						(zip members (iota 0 1 n)))))

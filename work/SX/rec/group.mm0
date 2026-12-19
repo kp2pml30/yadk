@@ -19,10 +19,10 @@ theorem eoEq (X Y: class): $ X = Y -> eo X = eo Y $;
 theorem eo_stepSet (X: class): $ ws_isSet X -> ws_isSet (eo_step eo_G X) $;
 def ev (X: class): class = $ eo (ws_pr mz X) $;
 def od (X: class): class = $ eo (ws_pr (ms mz) X) $;
-theorem ev_eq (X: class): $ ws_isSet X -> ws_isSet (eo_step eo_G (ws_pr mz X)) ->
+theorem ev_eq (X: class): $ ws_isSet X ->
   ev X = ws_if (pNat X) (ws_if (X = mz) (ms mz) (od (rec_pd X))) mz $;
 theorem evEq (X Y: class): $ X = Y -> ev X = ev Y $;
-theorem od_eq (X: class): $ ws_isSet X -> ws_isSet (eo_step eo_G (ws_pr (ms mz) X)) ->
+theorem od_eq (X: class): $ ws_isSet X ->
   od X = ws_if (pNat X) (ws_if (X = mz) mz (ev (rec_pd X))) mz $;
 theorem odEq (X Y: class): $ X = Y -> od X = od Y $;
 theorem ev_zero: $ ev mz = ms mz $;
