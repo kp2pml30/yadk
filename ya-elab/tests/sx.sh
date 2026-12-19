@@ -66,4 +66,28 @@ accepted hygiene "(import (owl toplevel) (SX lisp sx) (SX lisp nat))
 	(define-fn (f (x Nat)) Nat
 		(match x ('Z 'Z) (('B0 n) (if (nat-eq n 1) \`(B1 ,n) 'Z)) (('B1 n) \`(B0 (B1 ,n))))))
 (define (main sys) (if (and (equal? (f '(B0 (B1 Z))) '(B1 (B1 Z))) (equal? (f '(B1 Z)) '(B0 (B1 Z)))) 0 1))"
+# the code is expanded where define-sx is used: host macros of the names of its variables, functions,
+# temporaries and of ya-lisp's forms do not change it
+accepted hygiene-macros "(import (owl toplevel) (SX lisp sx) (SX lisp nat))
+(define-syntax if (syntax-rules () ((if . x) 'Z)))
+(define-syntax let (syntax-rules () ((let . x) 'Z)))
+(define-syntax and (syntax-rules () ((and . x) #f)))
+(define-syntax n (syntax-rules () ((n . x) 'Z)))
+(define-syntax f (syntax-rules () ((f . x) 'Z)))
+(define-syntax nat-eq (syntax-rules () ((nat-eq . x) 'False)))
+(define-syntax sx/m0 (syntax-rules () ((sx/m0 . x) 'Z)))
+(define-syntax sx/k0 (syntax-rules () ((sx/k0 . x) 'Z)))
+(define (cons a b) 'Z)
+(define-sx p (sx-nat)
+	(define-fn (f (x Nat)) Nat
+		(match (nat-inc x)
+			('Z 'Z)
+			(('B0 n) (if (nat-eq n 1) \`(B1 ,n) (let ((m (nat-inc n))) m)))
+			((or ('B1 'Z) ('B1 ('B0 _))) x)
+			(('B1 n) \`(B0 (B1 ,n))))))
+(define (main sys)
+	(_branch 0 (equal? (f '(B1 Z)) '(B1 (B1 Z))) #f 1
+		(_branch 0 (equal? (f '(B1 (B1 Z))) '(B1 (B1 Z))) #f 2
+			(_branch 0 (equal? (f 'Z) 'Z) #f 3
+				(_branch 0 (equal? (f '(B0 (B0 (B1 Z)))) '(B0 (B0 (B1 Z)))) #f 4 0)))))"
 echo "sx: OK"
