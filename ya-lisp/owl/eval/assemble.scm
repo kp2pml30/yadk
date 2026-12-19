@@ -25,7 +25,7 @@ friendliness the bytecode is interned, just like we do with symbols.
       (owl eval data)
       (only (owl eval data) rtl-case)
       (only (owl syscall) error intern)
-      (only (owl eval register) allocate-registers n-registers))
+      (only (owl eval register) allocate-registers))
 
    (begin
 
@@ -230,8 +230,9 @@ friendliness the bytecode is interned, just like we do with symbols.
                          (len (length bytes)))
                         (if (> len #xffff)
                            (error "too much bytecode: " len))
-                        (if (not (every (λ (b) (and (fixnum? b) (<= 0 b 255))) bytes))
-                           (fail (list "not a byte in " bytes)))
+                        (let ((bad (remove (λ (b) (and (fixnum? b) (<= 0 b 255))) bytes)))
+                           (if (pair? bad)
+                              (fail (list "an operand is not a byte, too many arguments or values in one procedure?" (car bad)))))
                         (bytes->bytecode
                            (if fixed?
                               (ilist 60 arity (append bytes tail))
