@@ -42,8 +42,8 @@ Accepted as a direction, 2026-12-19. Concerns #doc-ref("sx") and #doc-ref("ya-li
 			#strong{ADR19.12} The old definitions of R3 are bridged, not rewritten: a decoder per type, and per exported
 			definition #code{decode (c_f x) = old_f (decode x)}
 		#item
-			#strong{ADR19.13} First compiler: YAIR to an x86 baseline, then a ya-lisp frontend for bootstrap; WASM is put
-			off
+			#strong{ADR19.13} First compiler: YAIR to an x86 baseline, then a ya-lisp frontend for bootstrap. The migration
+			takes R3 whole: its backend is that baseline, and its WASM frontend, which exists already, comes with it
 
 #section{Reasons}
 	#list(style: "-")
@@ -88,5 +88,5 @@ Accepted as a direction, 2026-12-19. Concerns #doc-ref("sx") and #doc-ref("ya-li
 			#strong{ADR19.26} R3's encodings stay as they are; SX values reach them only through decoders, and a theorem
 			about SX output is stated through them
 		#item
-			#strong{ADR19.27} The pilot migrates R3's existing compiler, WASM to amd64, through bridges, ahead of the order of
-			ADR19.13
+			#strong{ADR19.27} R3's backend half is the YAIR to x86 baseline of ADR19.13, with an entry of its own for YAIR
+			input; R3's WASM frontend stays, as migrating it cost less than dropping it
