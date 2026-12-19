@@ -26,6 +26,12 @@
 			`(exp ,(lin '(La1i c_x_rexWTy) '(La1i sxc_x_rexW) 4 'anl 'anr)))
 		(theorem F pub sxc_modrmV ((A B class)) #"sx_isNat A -> sx_isNat B -> natv (c_a64_modrm A B) = a64_modrm (natv A) (natv B)"
 			`(exp ,(lin `(La1i ,(sxb-isnat 192)) (sxb-natv 192) 8 'anl 'anr)))
+		(theorem F pub sxc_digitV ((B H class)) #"sx_isNat B -> sx_isNat H -> natv (c_x_digit B H) = x_digit (natv B) (natv H)"
+			(lets ((lt `(La1i ,(sxb-isnat 256))))
+				`(exp @ mEqTrd (sylc sxa_addV anl (sylc nat_mulTy ,lt anr))
+					(sylc pAddEq ,refl (mEqTrd (sylc sxa_mulV ,lt anr) (sylc pMulEq ,(sxb-natv 256) ,refl))))))
+		(theorem F pub sxc_addrV ((I class)) #"sx_isNat I -> natv (c_x_addr I) = x_addr (natv I)"
+			`(mEqTrd (sylc sxa_addV (La1i ,(sxb-isnat #x400000)) Lid) (sylc pAddEq ,(sxb-natv #x400000) ,refl)))
 		(define (two-reg t)
 			`(exp ,(app t (list 'anl 'anr '(Lsyl sxa_hiV anl) '(Lsyl sxa_hiV anr) '(Lsyl sxa_loV anl) '(Lsyl sxa_loV anr)
 				'(sylc sxc_rexV (Lsyl c_bk_hiTy anl) (Lsyl c_bk_hiTy anr)) '(sylc sxc_modrmV (Lsyl c_bk_loTy anl) (Lsyl c_bk_loTy anr))))))
