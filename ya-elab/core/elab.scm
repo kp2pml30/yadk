@@ -536,7 +536,8 @@
 			(if (not (and (pair? out) (eq? (car out) ':proof)))
 				(values out ctx)
 				(lets ((index (or (ctx-get ctx 'objects) (list '() empty empty empty)))
-						# pubs only grows, so the index's are a tail of them, else it starts again
+						# pubs grows, and a leave that rewrites it moves the index (objects-moved), so the
+						# index's are a tail of them; else it starts again
 						(new (let loop ((ps pubs) (acc '()))
 								(if (or (null? ps) (eq? ps (car index))) (cons ps acc) (loop (cdr ps) (cons (cadr (car ps)) acc)))))
 						(base (if (eq? (car new) (car index)) (cdr index) (list empty empty empty)))
@@ -547,6 +548,17 @@
 												(mmb-piece (list (car sd) (cdr sd) (caddr base) empty-atoms) (λ (m) (k #f)) (if (eq? vis 'local) 'local 'pub) d #f out)))
 										(cons (list ':object pieces shared) (caddr st)))))))
 					(values (if r (car r) out) (ctx-put ctx 'objects (list pubs (car sd) (cdr sd) (if r (cdr r) (caddr base))))))))
+
+		# ctx's 'objects on new, pubs with the same declarations in the same places
+		(define (objects-moved ctx pubs new)
+			(let ((index (ctx-get ctx 'objects)))
+				(if (or (not index) (eq? pubs new))
+					ctx
+					(let loop ((ps pubs) (ns new))
+						(cond
+							((eq? ps (car index)) (ctx-put ctx 'objects (cons ns (cdr index))))
+							((null? ps) ctx)
+							(else (loop (cdr ps) (cdr ns))))))))
 
 		(define (run-decls-in run S decls initial)
 			(let loop ((ds decls) (ctx (scope-start ctx-empty #f #f)) (st initial) (outs '()) (pubs '()))
@@ -608,11 +620,11 @@
 										(else (loop (cdr ds) (ctx-put ctx 'tactics (put tactics vis (cons unit proof))) st outs pubs)))))
 							((eq? kind 'enter) (loop (cdr ds) (scope-enter ctx name proof) st outs pubs))
 							((eq? kind 'leave)
-								(let ((key (ctx-get ctx 'unit-key)))
-									(loop (cdr ds) (scope-leave ctx) st outs
-										(if (and key (ctx-get ctx 'dirty))
-											(map (λ (p) (if (equal? (cadddr p) key) (append (take p 3) (list #f) (list-tail p 4)) p)) pubs)
-											pubs))))
+								(lets ((key (ctx-get ctx 'unit-key))
+										(new (if (and key (ctx-get ctx 'dirty))
+												(map (λ (p) (if (equal? (cadddr p) key) (append (take p 3) (list #f) (list-tail p 4)) p)) pubs)
+												pubs)))
+									(loop (cdr ds) (objects-moved (scope-leave ctx) pubs new) st outs new)))
 							((eq? kind 'lisp)
 								(lets ((s (mm1-enter (lisp-state S st ctx (or (ctx-get ctx 'unit) (opt run 'file))) (ctx-get ctx 'world)))
 										(r (proof s))
