@@ -112,7 +112,7 @@
 										((not (eq? s (car (cadddr d)))) (bad "the value has sort " s ", not " (car (cadddr d))))
 										((find (λ (v) (not (memq v (cadr (cadddr d))))) (value-deps vars (list-ref d 5)))
 											=> (λ (v) (bad "the value depends on " v ", which the type " (cadddr d) " does not list")))
-										(else d))))))))
+										(else d)))))))
 				(else
 					(let ((vars (if (= (length d) 5) (binders-ok (caddr d)) 'bad)))
 						(cond
