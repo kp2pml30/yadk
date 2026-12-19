@@ -91,7 +91,8 @@
 
 		# the options of a run a unit's elaboration depends on, which its key covers; a job gets no others
 		# but proofs, whether its outcomes keep their proofs, which only --emit and --mmu read: its
-		# pieces are its output, and --negative-control reads failed outcomes, which keep theirs
+		# pieces are its output, and --negative-control reads only those of failed theorems, whose unit
+		# the run elaborates itself
 		(define result-options '(store fuel param format))
 
 		(define (proofs? run) (and (or (opt run 'emit) (opt run 'mmu)) #t))
