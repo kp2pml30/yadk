@@ -1,0 +1,2 @@
+(pair (block (vHelper cz) nil (op (fMem cz) nil (op (fConst64 0) nil (op (fConst64 104) nil (op fTrunc8 (pair cz nil) (eff eStore8 (pair (s (s (s cz))) (pair (s (s cz)) (pair cz nil))) (op (fConst64 1) nil (op (fConst64 105) nil (op fTrunc8 (pair cz nil) (eff eStore8 (pair (s (s (s (s (s (s cz)))))) (pair (s (s cz)) (pair cz nil))) (op (fConst1 0) nil (exit cz)))))))))))) nil)
+(data (old 0 nil nil) (pair (heap cz 2 (Cons 0 (Cons 0 Nil))) nil))
