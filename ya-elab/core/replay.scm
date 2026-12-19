@@ -81,8 +81,15 @@
 											(loop (cdr bs) (cdr xs) memo))))))))
 					(define (bound-var? x)
 						(and (symbol? x) (let ((b (get vars x #f))) (and b (eq? (binder-kind b) 'bound)))))
-					# the statement p proves → (values statement memo'), memo as sort-of's
+					# the statement p proves → (values statement memo'), memo as sort-of's and the proofs checked
+					# so far, by identity, to their statements, as extract shares them
 					(define (stmt p memo)
+						(cond
+							((and (pair? p) (get memo p #f)) => (λ (e) (values e memo)))
+							((pair? p)
+								(lets ((e memo (stmt-of p memo))) (values e (put memo p e))))
+							(else (stmt-of p memo))))
+					(define (stmt-of p memo)
 						(cond
 							((symbol? p)
 								(let ((h (assq p hyps)))
