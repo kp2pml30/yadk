@@ -3,10 +3,11 @@
 
 (define-library (SX cc yair)
 	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base))
-	(export sx-cc-yair idx-nat irl-len irl-nth-or)
+	(export sx-cc-yair idx-nat irl-len irl-nth-or ir-n1 ir-n2 ir-n3 ir-n4 ir-n5 ir-n6 ir-n7 ir-n8 ir-n9 ir-n10 ir-n11 ir-n12
+		ir-n13 ir-n14)
 	(begin
 		(define-sx sx-cc-yair (sx-cc-base)
-			# `cz`, `ir_s I`: de Bruijn indices and handles, unary
+			# `cz`, `ir_s I`: de Bruijn indices and handles, unary; `ir_n1` .. `ir_n14` below
 			(define-type Idx (or 'cz ('s Idx)))
 			# `ir_pair X L`, `cz`
 			(define-type (IrList t) (or ('pair t (IrList t)) 'nil))
@@ -44,4 +45,18 @@
 			(define-fn (irl-nth-or (l (IrList t)) (i Nat) (d t)) t
 				(match l
 					('nil d)
-					(('pair x r) (match i ('Z x) ((or ('B0 _) ('B1 _)) (irl-nth-or r (nat-pred i) d)))))))))
+					(('pair x r) (match i ('Z x) ((or ('B0 _) ('B1 _)) (irl-nth-or r (nat-pred i) d))))))
+			(define-fn (ir-n1) Idx '(s cz))
+			(define-fn (ir-n2) Idx `(s ,(ir-n1)))
+			(define-fn (ir-n3) Idx `(s ,(ir-n2)))
+			(define-fn (ir-n4) Idx `(s ,(ir-n3)))
+			(define-fn (ir-n5) Idx `(s ,(ir-n4)))
+			(define-fn (ir-n6) Idx `(s ,(ir-n5)))
+			(define-fn (ir-n7) Idx `(s ,(ir-n6)))
+			(define-fn (ir-n8) Idx `(s ,(ir-n7)))
+			(define-fn (ir-n9) Idx `(s ,(ir-n8)))
+			(define-fn (ir-n10) Idx `(s ,(ir-n9)))
+			(define-fn (ir-n11) Idx `(s ,(ir-n10)))
+			(define-fn (ir-n12) Idx `(s ,(ir-n11)))
+			(define-fn (ir-n13) Idx `(s ,(ir-n12)))
+			(define-fn (ir-n14) Idx `(s ,(ir-n13))))))

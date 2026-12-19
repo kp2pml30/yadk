@@ -49,6 +49,127 @@
 			"natv-inj-one-nat",
 			"theorem natvInj (X Y: class): $ sx_isNat X -> sx_isNat Y -> natv X = natv Y -> X = Y $;",
 			"theorem natvInj (X Y: class): $ sx_isNat X -> natv X = natv Y -> X = Y $;"
+		],
+		[
+			"long-names-equal",
+			"theorem sym_c_bk_abcdefghijklmnopqrstuvwxy_ne_c_bk_abcdefghijklmnopqrstuvwxz: $ ~ sym_c_bk_abcdefghijklmnopqrstuvwxy = sym_c_bk_abcdefghijklmnopqrstuvwxz $;",
+			"theorem sym_c_bk_abcdefghijklmnopqrstuvwxy_ne_c_bk_abcdefghijklmnopqrstuvwxz: $ sym_c_bk_abcdefghijklmnopqrstuvwxy = sym_c_bk_abcdefghijklmnopqrstuvwxz $;"
+		],
+		[
+			"t8-inj-wrong-arg",
+			"theorem sx_t8_inj8 (X1 X2 X3 X4 X5 X6 X7 X8 Y1 Y2 Y3 Y4 Y5 Y6 Y7 Y8: class): $ sx_t8 X1 X2 X3 X4 X5 X6 X7 X8 = sx_t8 Y1 Y2 Y3 Y4 Y5 Y6 Y7 Y8 -> X8 = Y8 $;",
+			"theorem sx_t8_inj8 (X1 X2 X3 X4 X5 X6 X7 X8 Y1 Y2 Y3 Y4 Y5 Y6 Y7 Y8: class): $ sx_t8 X1 X2 X3 X4 X5 X6 X7 X8 = sx_t8 Y1 Y2 Y3 Y4 Y5 Y6 Y7 Y8 -> X7 = Y8 $;"
+		],
+		[
+			"b0z-is-nat",
+			"theorem sx_notNat_B0Z: $ ~ sx_isNat (sx_B0 sx_Z) $;",
+			"theorem sx_notNat_B0Z: $ sx_isNat (sx_B0 sx_Z) $;"
+		],
+		[
+			"b0inv-no-nonzero",
+			"theorem sx_isNat_B0inv (X: class): $ sx_isNat (sx_B0 X) -> sx_isNat X /\\ ~ X = sx_Z $;",
+			"theorem sx_isNat_B0inv (X: class): $ sx_isNat (sx_B0 X) -> sx_isNat X /\\ X = sx_Z $;"
+		]
+	],
+	"source": [
+		[
+			"nat-rule-allows-b0z",
+			[
+				[
+					"SX/enc/types.scm",
+					"(y = sx_Z \\/ E. a (a es. i /\\ (~ a = sx_Z /\\ y = sx_B0 a))) \\/ E. a (a es. i /\\ y = sx_B1 a))\")",
+					"(y = sx_Z \\/ E. a (a es. i /\\ y = sx_B0 a)) \\/ E. a (a es. i /\\ y = sx_B1 a))\")"
+				],
+				[
+					"SX/enc/types.scm",
+					"#\"iterEdge i y sxr_Nat <-> (y = sx_Z \\/ E. a (a es. i /\\ (~ a = sx_Z /\\ y = sx_B0 a)))",
+					"#\"iterEdge i y sxr_Nat <-> (y = sx_Z \\/ E. a (a es. i /\\ y = sx_B0 a))"
+				],
+				[
+					"SX/enc/types.scm",
+					"(aneq2d (Lsyl (Lsyl Teqeq1 (bi2i mSetEq)) anr))))",
+					"(Lsyl (Lsyl Teqeq1 (bi2i mSetEq)) anr)))"
+				],
+				[
+					"SX/enc/types.mm0",
+					"relationClass i y ((y = sx_Z \\/ E. a (a es. i /\\ (~ a = sx_Z /\\ y = sx_B0 a)))",
+					"relationClass i y ((y = sx_Z \\/ E. a (a es. i /\\ y = sx_B0 a))"
+				]
+			],
+			"SX/enc/types",
+			"sx_isNatCases"
+		],
+		[
+			"symbol-double-dash",
+			[
+				[
+					"SX/enc/check.scm",
+					"(a-to-b 0)))))",
+					"(a-to-b 0) (a--b 0)))))"
+				]
+			],
+			"SX/enc/check",
+			"generate"
+		],
+		[
+			"symbol-twice",
+			[
+				[
+					"SX/enc/check.scm",
+					"(a-to-b 0)))))",
+					"(a-to-b 0) (t3 1)))))"
+				]
+			],
+			"SX/enc/check",
+			"generate"
+		],
+		[
+			"symbol-arity-9",
+			[
+				[
+					"SX/enc/check.scm",
+					"(a-to-b 0)))))",
+					"(a-to-b 0) (t9 9)))))"
+				]
+			],
+			"SX/enc/check",
+			"generate"
+		],
+		[
+			"symbol-reserved-name",
+			[
+				[
+					"SX/enc/check.scm",
+					"(a-to-b 0)))))",
+					"(a-to-b 0) (head 0)))))"
+				]
+			],
+			"SX/enc/check",
+			"generate"
+		],
+		[
+			"symbol-reserved-suffix",
+			[
+				[
+					"SX/enc/check.scm",
+					"(a-to-b 0)))))",
+					"(a-to-b 0) (Some-set 0)))))"
+				]
+			],
+			"SX/enc/check",
+			"generate"
+		],
+		[
+			"pair-bad-name",
+			[
+				[
+					"SX/enc/check.scm",
+					"(a->b a-to-b)))))))",
+					"(a->b a-to-b) (x--y foo?)))))))"
+				]
+			],
+			"SX/enc/check",
+			"generate"
 		]
 	]
 }
