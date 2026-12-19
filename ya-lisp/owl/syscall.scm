@@ -51,4 +51,13 @@ end the program.
 
       # string → symbol, (string ...) → (symbol ...) in 1 call, or bytecode → its first equal copy
       (define (intern x)
-         (syscall syscall-intern x #false))))
+         (let loop ((xs x))
+            (cond
+               ((pair? xs)
+                  (if (let ((t (type (car xs))))
+                        (or (eq? t type-string) (eq? t type-string-wide) (eq? t type-string-dispatch)))
+                     (loop (cdr xs))
+                     (error "string->symbol: not a string:" (car xs))))
+               ((null? xs) (syscall syscall-intern x #false))
+               ((eq? xs x) (syscall syscall-intern x #false))
+               (else (error "string->symbol: not a list of strings:" x)))))))
