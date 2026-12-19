@@ -254,6 +254,30 @@
 						(rhs `(Lmpd ,qk (Lmpd ,pk (!! sxb_theI r y ,hs-q sxf_qCong ,hu))))
 						(uniq `(!! opsUse k (Lsyl (!! sxf_exOf k) (Lsyl anr anl)) ,(tr lhs (sym rhs)))))
 					`(casesd (exp ,none-case) (exp (casesd (exp ,two-case) (exp ,uniq))))))))
+		(theorem F sxf_twoZ ((D N HH class) (bound r set))
+			#"(pNat N /\ ~ sxf_none D N HH) /\ sxf_two D N HH -> pThe (pAb r (sxf_q D N HH r)) = mz"
+			(lets ((hx '(aneqd (Lsyl sxf_qCong Lid) (Lsyl noteq (Lsyl Teqeq1 Lid))))
+					(wit (λ (q n) `(sylc (!! sxf_exI z ,hx) (La1i ws_setSet) (iand ,q ,n))))
+					(wj (wit (an 'l 'r 'l 'r) `(mtd ,(an 'l 'r 'r) (exp ,(tr (an 'l 'r) (sym 'anr))))))
+					(wk (wit (an 'l 'r 'l 'l) 'anr)))
+				`(Lsyl (!! sxf_theNoQ r y z) (!! iald y @ exp ,(use2 (an 'l 'r) `(casesd (exp ,wj) (exp ,wk)))))))
+		(theorem F sxf_noneTh ((D N HH class) (bound r set)) #"pNat N /\ sxf_none D N HH -> pThe (pAb r (sxf_q D N HH r)) = mz"
+			`(Lsyl (!! sxf_theNoQ r y z) (!! iald y @ exp @ sylc absurd (sylc ,spec-nq (La1i ws_setSet) (Lsyl anr anl)) anr)))
+		(theorem F sxf_theLt ((D N HH class) (bound r set)) #"pNat N -> paLT (pThe (pAb r (sxf_q D N HH r))) (ms N)"
+			(curried 1 (λ (h)
+				(lets ((to0 (λ (eq n) `(mpbird (Lsyl word_ltCongL ,eq) (sylc ordNonzero (Lsyl pSuccNat ,n) (Lsyl pPeano1 ,n)))))
+						(none-case (to0 `(!! sxf_noneTh r) (o (h 0) 'anl)))
+						(two-case (to0 `(!! sxf_twoZ r) (o (h 0) (an 'l 'l))))
+						(qk 'anr)
+						(pk '(Lsyl anll anr))
+						(two (mp* 'sxf_twoOf '(La1i ws_setSet) '(La1i ws_setSet)
+							`(iand (iand ,(an 'l 'l 'r) ,(an 'l 'r)) (mtd anr (exp (Lsyl Teqcom anr))))))
+						(unk `(!! iald w @ exp @ casesd (exp anr) (exp (sylc absurd ,(an 'l 'l 'l 'r) ,two))))
+						(hu `(exp @ exp @ Lmpd anr ,(spec-un-at '(La1i ws_setSet) (o unk (an 'l 'l)))))
+						(rhs `(Lmpd ,qk (Lmpd ,pk (!! sxb_theI r y ,hs-q sxf_qCong ,hu))))
+						(lt (mp* 'ordTrans pk '(Lsyl anlr anr) `(Lsyl ordLtSuccSelf ,(o (h 0) (an 'l 'l 'l)))))
+						(uniq `(!! opsUse k (Lsyl (!! sxf_exOf k) (Lsyl anr anl)) (mpbird (Lsyl word_ltCongL ,rhs) ,lt))))
+					`(casesd (exp ,none-case) (exp (casesd (exp ,two-case) (exp ,uniq))))))))
 		# the result of a search from F = Some X (rS) and from F = None at the counter V (rN), against the matches
 		(def F local sxf_rS ((D N HH X G class)) wff #"(sxf_none D N HH -> G = sx_Some X) /\ (~ sxf_none D N HH -> G = sx_None)")
 		(def F local sxf_rN ((D N HH V G class)) wff
@@ -486,4 +510,11 @@
 		(theorem F sxf_blkcMiss ((H A B R F class)) (st blk-d 'cMiss) (pf blk-d 'cMiss))
 		(theorem F sxf_blkS ((H X L Y class) (bound x l y u set)) (st blk-d 'S) (pf blk-d 'S))
 		(theorem F sxf_blkN ((H L Y class) (bound x l y u set)) (st blk-d 'N) (pf blk-d 'N))
-		(theorem F pub sxf_bk_blk ((L H class) (bound j set)) (st blk-d 'fin) (pf blk-d 'fin))))
+		(theorem F pub sxf_bk_blk ((L H class) (bound j set)) (st blk-d 'fin) (pf blk-d 'fin))
+		(theorem F pub sxf_blkLt ((L H class) (bound j set))
+			#"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_CodeVal H -> paLT (natv (c_bk_blk__at_cv_eq L H)) (ms (natv (c_irl_len L)))"
+			(curried 2 (λ (h)
+				(lets ((lenp `(Lsyl (!! sxc_irlLen a1 b1 w1 v1 sxf_blkEl sxf_blkSz) ,(h 0)))
+						(the (mp* '(!! sxf_oldThe j) refl `(Lsyl anr ,lenp)))
+						(eqb (tr (mp* '(!! sxf_bk_blk j) (h 0) (h 1)) (sym the))))
+					`(mpbird (Lsyl word_ltCongL ,eqb) ,(mp* '(!! sxf_theLt j) `(Lsyl natvNat (Lsyl anl ,lenp))))))))))

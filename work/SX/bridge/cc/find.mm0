@@ -11,3 +11,5 @@ theorem sxf_p4c_hix (T G O H: class) {r: set}:
   $ sx_isc_Data T O -> sx_isc_Idx H -> natv (c_p4c_hix O H) = p4c_hix (sxb_data G O) (sxb_idx H) $;
 theorem sxf_bk_blk (L H: class) {j: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_CodeVal H ->
   natv (c_bk_blk__at_cv_eq L H) = bk_blk (sxb_gl (sxb_blkG sxb_codeG) L) (sxb_ap (sxb_cvG sxb_codeG) H) $;
+theorem sxf_blkLt (L H: class) {j: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_CodeVal H ->
+  paLT (natv (c_bk_blk__at_cv_eq L H)) (ms (natv (c_irl_len L))) $;
