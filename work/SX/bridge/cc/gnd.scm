@@ -70,16 +70,16 @@
 						(xt `(Lsyl sx_isc_Term_elE (sylc sxo_someEl (Lsyl sx_isOption_elE ,it) ,(h 5)))))
 					(tr `(Lsyl ws_ifF ,(not-none (h 4))) `(Lsyl ws_ifF ,(not-none (h 5)))
 						(mp* '(!! sxo_optNth x hS) (mp* 'c_bk_txTy xt hs) (h 3) (h 6)))))))
-		# gn's node premise from the nonzero SX sizes, by sx-wave2's sxbn_p4cSize
-		(theorem F pub sxo_gnNode ((T K L J M class) (bound i k g x set) (hS #"sxx_allSized T") (hG #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"))
-			(string-append "sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_head (c_bk_body L J) = sym_Some -> sx_head (c_p4c_idx__2 L J M) = sym_Some -> "
-				"A. i (sx_isNat i -> paLT (natv i) (natv (list_len (" X "))) -> ~ c_p4c_size (list_nth_or (" X ") i sx_Z) = sx_Z) -> "
-				"A. k (sx_isNat k -> paLT (natv k) (natv (list_len (" X "))) -> p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv k) = natv (c_p4c_size (list_nth_or (" X ") k sx_Z)))")
-			(curried 6 (λ (h)
+		# gn's node premise at spine node `X`, by sx-wave2's sxbn_p4cSize0
+		(theorem F pub sxo_gnNode ((T K L J M X class) (bound k g x set) (hS #"sxx_allSized T") (hG #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"))
+			(string-append "sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_head (c_bk_body L J) = sym_Some -> c_p4c_idx__2 L J M = sx_Some X -> "
+				"A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_bk_tx X))) -> p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv k) = natv (c_p4c_size (list_nth_or (c_bk_tx X) k sx_Z)))")
+			(curried 5 (λ (h)
 				(lets ((g (λ (i) (o (h i) (an 'l 'l))))
 						(nk (an 'l 'r)) (lt 'anr)
-						(nd (mp* '(!! sxo_node x hS) (g 0) (g 1) (g 2) nk (g 3) (g 4) lt))
-						(phic `(imeqd (Lsyl word_ltCongL (Lsyl natvEq Lid))
-							(Lsyl noteq (Lsyl Teqeq1 (Lsyl c_p4c_sizeEq ,(mp* 'list_nth_orEq refl 'Lid refl))))))
-						(nz `(Lmpd ,lt (sylc (!! sxa_allNat i a ,phic) ,(g 5) ,nk))))
-					`(!! iald k (exp @ exp ,(mp* '(!! sxbn_p4cSize g hS hG) (g 0) (g 1) (g 2) nk nd nz)))))))))
+						(hI (tr `(Lsyl sx_headEq ,(g 4)) '(La1i sx_headNode)))
+						(ea (tr `(Lsyl sxx_arg1Eq ,(g 4)) '(La1i sx_arg1Node)))
+						(lt2 `(mpbird (Lsyl ordLtCongR (Lsyl natvEq (Lsyl list_lenEq (Lsyl c_bk_txEq ,ea)))) ,lt))
+						(nd (tr (mp* '(!! sxo_node x hS) (g 0) (g 1) (g 2) nk (g 3) hI lt2)
+							`(Lsyl sx_SomeEq ,(mp* 'list_nth_orEq `(Lsyl c_bk_txEq ,ea) refl refl)))))
+					`(!! iald k (exp @ exp ,(mp* '(!! sxbn_p4cSize0 g hS hG) (g 0) (g 1) (g 2) nk nd)))))))))
