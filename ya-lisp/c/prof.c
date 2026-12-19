@@ -64,6 +64,11 @@ struct prof {
    word stamp;                 /* of the last stack sample, which entries and names count once */
    uint64_t gc_ns, alloc;
    size_t alloc_mark;          /* the heap's used words after the last collection */
+   size_t peak, heap_peak;     /* the most words used after a collection, and of the heap */
+   size_t census_at;           /* the words used at the census, the peak's within an eighth */
+   word full;                  /* the VM's full collections at the last collection */
+   uint64_t peak_ns;           /* the profile's CPU time at the census */
+   word census[128];           /* words by type, raw ones from 64 */
    struct timespec cpu0;
    timer_t timer;              /* of the CPU time of the thread running the VM, if timed */
    int timed;
@@ -389,6 +394,12 @@ static void merge(struct prof *p, struct prof *w) {
    p->samples += w->samples, p->worker_samples += w->samples, p->stacks += w->stacks;
    p->gc_ticks += w->gc_ticks, p->collections += w->collections, p->truncated += w->truncated;
    p->gc_ns += w->gc_ns, p->alloc += w->alloc;
+   if (w->heap_peak > p->heap_peak)
+      p->heap_peak = w->heap_peak;
+   if (w->peak > p->peak) {
+      p->peak = w->peak, p->census_at = w->census_at, p->peak_ns = w->peak_ns;
+      memcpy(p->census, w->census, sizeof p->census);
+   }
 }
 
 void prof_merged(struct vm *v) {
@@ -513,11 +524,28 @@ void prof_ext(struct vm *v, const char *name) {
 
 void prof_collected(struct vm *v, uint64_t t0, size_t used) {
    struct prof *p = v->prof;
-   int ticks = took();
+   int ticks;
    p->collections++;
-   p->gc_ns += prof_now() - t0;
    p->alloc += used - p->alloc_mark;
    p->alloc_mark = v->fp - v->memstart;
+   if ((size_t)(v->memend - v->memstart) > p->heap_peak)
+      p->heap_peak = v->memend - v->memstart;
+   /* after a full collection the heap in use is live; a census each time that grows by an eighth:
+      O(heap) per walk, so O(peak) in all */
+   if (v->full != p->full && p->alloc_mark > p->peak)
+      p->peak = p->alloc_mark;
+   if (v->full != p->full && p->alloc_mark > p->census_at + p->census_at / 8) {
+      struct timespec cpu;
+      p->census_at = p->alloc_mark;
+      memset(p->census, 0, sizeof p->census);
+      for (word *ob = v->memstart; ob < v->fp; ob += objsize(*ob))
+         p->census[(*ob >> TPOS & 63) | (rawp(*ob) ? 64 : 0)] += objsize(*ob);
+      clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &cpu);
+      p->peak_ns = (uint64_t)(cpu.tv_sec - p->cpu0.tv_sec) * 1000000000u + (cpu.tv_nsec - p->cpu0.tv_nsec);
+   }
+   p->full = v->full;
+   p->gc_ns += prof_now() - t0;
+   ticks = took();
    if (!p->paused)
       p->gc_ticks += ticks;
    rearm();
@@ -631,6 +659,69 @@ static void table(FILE *out, const char *title, struct row *rows, size_t n, stru
          percent(rows[i].total, p->stacks), (unsigned long)rows[i].total, rows[i].label ? rows[i].label : rows[i].own);
 }
 
+static const char *type_name(int t) {
+   switch (t) {
+   case TPAIR: return "pairs";
+   case TTUPLE: return "tuples and vectors";
+   case TPROC: return "procedures";
+   case TCLOS: return "closures";
+   case TFFB: case TFFR: return "ff nodes";
+   case TINTPOS: case TINTPOS + 1: return "bignums";
+   case 64 | TSTRING: case 64 | TSTRINGWIDE: return "strings";
+   case 64 | TBYTECODE: return "bytecode";
+   case 64 | TBVEC: return "bytevectors";
+   default: return NULL;
+   }
+}
+
+struct kind {
+   word words;
+   int type;                   /* the first of its name's */
+};
+
+static int by_words(const void *a, const void *b) {
+   const struct kind *x = a, *y = b;
+   return x->words != y->words ? (x->words < y->words ? 1 : -1) : 0;
+}
+
+/* the live heap at the census, by type, the types of 1 name together */
+static void census(struct prof *p, FILE *out) {
+   struct kind rows[128];
+   size_t n = 0;
+   fprintf(out, "# heap: at most %.1f MiB, at the peak %.1f MiB live after a full collection; at %.1f MiB, %.1f s of CPU in:",
+      p->heap_peak * W / 1048576.0, p->peak * W / 1048576.0, p->census_at * W / 1048576.0, p->peak_ns / 1e9);
+   for (int t = 0; t < 128; t++) {
+      const char *name = type_name(t);
+      size_t i = 0;
+      if (!p->census[t])
+         continue;
+      while (i < n && !(name ? type_name(rows[i].type) && !strcmp(type_name(rows[i].type), name) : rows[i].type == t))
+         i++;
+      if (i == n)
+         rows[n++] = (struct kind){ 0, t };
+      rows[i].words += p->census[t];
+   }
+   qsort(rows, n, sizeof *rows, by_words);
+   /* the types of 1% or more, then the rest together */
+   for (size_t i = 0; i < n; i++) {
+      const char *name = type_name(rows[i].type);
+      word rest = 0;
+      if (rows[i].words * 100 < p->census_at) {
+         while (i < n)
+            rest += rows[i++].words;
+         fprintf(out, ", others %.1f MiB", rest * W / 1048576.0);
+         break;
+      }
+      fprintf(out, "%s ", i ? "," : "");
+      if (name)
+         fputs(name, out);
+      else
+         fprintf(out, "%stype %d", rows[i].type & 64 ? "raw " : "", rows[i].type & 63);
+      fprintf(out, " %.1f MiB", rows[i].words * W / 1048576.0);
+   }
+   fputc('\n', out);
+}
+
 static void report(struct prof *p, FILE *out) {
    struct timespec cpu;
    size_t n = p->nnames, k = 0;
@@ -667,6 +758,8 @@ static void report(struct prof *p, FILE *out) {
       percent(p->gc_ticks, all), (unsigned long)p->worker_samples, percent(p->worker_samples, all));
    fprintf(out, "# collections %lu in %.1f ms of CPU; %.1f MiB allocated\n", (unsigned long)p->collections, p->gc_ns / 1e6,
       p->alloc * W / 1048576.0);
+   if (p->peak)
+      census(p, out);
    fprintf(out, "# self: of the code samples, the procedure running; total: of %lu stack samples, the procedure\n"
       "# running or a continuation of it pending, %lu cut at %d continuations. Continuations and\n"
       "# lambdas count as the definition they are in; a continuation's caller is guessed\n",
