@@ -1,9 +1,13 @@
 import "emitw.mm0";
 import "../nat/xlen.mm0";
+import "rip.mm0";
+import "range.mm0";
 --| `c_x_at` is the old lookup everywhere: past the end both are `mz`; `c_x_atTy` types it
 theorem sxc_x_at (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> natv (c_x_at T K) = x_at (sxb_bytes T) (natv K) $;
 theorem sxc_wr_sys (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> (c_wr_sys T K = sx_True <-> wr_sys (sxb_bytes T) (natv K)) $;
 theorem sxc_wr_insLen (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> natv (c_wr_insLen T K) = wr_insLen (sxb_bytes T) (natv K) $;
+--| The offset, by binary induction over the shifted ranges
+theorem sxc_wr_off (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> natv (c_wr_off T K) = wr_off (sxb_bytes T) (natv K) $;
 --| The callers of `c_wr_off`, its bridge at the offset used as the last premise
 theorem sxc_wr_rip (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> natv (c_wr_off T K) = wr_off (sxb_bytes T) (natv K) ->
   natv (c_wr_rip T K) = wr_rip (sxb_bytes T) (natv K) $;
