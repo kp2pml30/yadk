@@ -332,4 +332,64 @@
 			(lets ((lu '(mpbird (Lsyl sx_indCong anr) (Lsyl anlr anl)))
 					(bu (tr '(Lsyl anr anl) (sym '(Lsyl sxb_bytesEq anr)))))
 				`(exp @ exp @ !! opsUse u (Lsyl (!! sxb_setE u) (Lsyl sx_indSet anlr)) @
-					mEqTrd (sxn_syl3 (!! get y2 ,inst-h) (Lsyl sxb_bytesInjA (Lsyl anll anl)) ,lu ,bu) anr)))))
+					mEqTrd (sxn_syl3 (!! get y2 ,inst-h) (Lsyl sxb_bytesInjA (Lsyl anll anl)) ,lu ,bu) anr)))
+		# append: the list fold with `Cons`, ending in the right list (`mz` where that is no set), decodes to `ws_app`
+		(def F sxb_idE ((dummy x set)) class #"sxb_fn x x")
+		(def F sxb_consK ((dummy a d set)) class #"sxb_fn2 a d (sx_Cons a d)")
+		(def F sxb_sg ((B class)) class #"ws_if (ws_isSet B) B mz")
+		(def F sxb_app ((A B class)) class #"sxb_lst sym_Nil sxb_idE sxb_consK (sxb_sg B) A")
+		(theorem F sxb_idAt ((X class)) #"ws_isSet X -> sxb_ap sxb_idE X = X" (with-dummies (x) '(sylc (sxb_apFn Lid) Lid Lid)))
+		(theorem F sxb_idEs ((T class) (bound a set)) #"a ec. T -> ws_isSet (sxb_ap sxb_idE a)"
+			'(La1i (ax_mp ws_setSet (sylc sxb_setEq (Lsyl Teqcom sxb_idAt) Lid))))
+		(theorem F sxb_consKAt ((A D class)) #"ws_isSet A -> ws_isSet D -> sxb_ap sxb_consK (ws_pr A D) = sx_Cons A D"
+			(with-dummies (a d) '(exp @ sxn_syl3 (sxb_apFn2 (exp @ sylc sx_Cons_eq anl anr)) anl anr (sylc sx_Cons_set anl anr))))
+		(theorem F sxb_consKs ((bound a d set)) #"ws_isSet (sxb_ap sxb_consK (ws_pr a d))"
+			'(ax_mp ws_setSet @ sylc sxb_setEq (Lsyl Teqcom (sylc sxb_consKAt Lid (La1i ws_setSet))) (sylc sx_Cons_set Lid (La1i ws_setSet))))
+		(theorem F sxb_sgSet ((B class)) #"ws_isSet (sxb_sg B)"
+			'(cases (sylc sxb_setEq (Lsyl Teqcom ws_ifT) Lid) (sylc sxb_setEq (Lsyl Teqcom ws_ifF) (La1i sx_nilSet))))
+		(theorem F pub sxb_appEq ((X Y B class)) #"X = Y -> sxb_app X B = sxb_app Y B" 'sxb_spEq)
+		(theorem F pub sxb_appNil ((B class)) #"ws_isSet B -> sxb_app sx_Nil B = B"
+			'(mEqTrd (La1i (ax_mp sxb_sgSet (ax_mp (ax_mp sym_Nil_nat ws_natSet) sxb_lstNil))) ws_ifT))
+		(theorem F pub sxb_appCons ((T H L B class) (bound i y z b a c d set))
+			#"H e. T -> sx_isList T L -> sxb_app (sx_Cons H L) B = sx_Cons H (sxb_app L B)"
+			(lets ((hE '(!! sxb_idEs a)) (hK '(!! sxb_consKs a d))
+					(lc `(!! sxb_lstCons i y z b a c d ,hE ,hK sxb_sgSet))
+					(setV `(Lsyl (!! sxb_spSet i y z b (!! sxbr_lT a c) (!! sxbr_lS a c d ,hE ,hK) sxb_sgSet) anr)))
+				`(exp ,(tr `(Lmpd anr (Lmpd anl (Lmpd (La1i sym_Cons_ne_Nil) (Lmpd (La1i (ax_mp sym_Cons_nat ws_natSet)) (La1i ,lc)))))
+					`(sylc sxb_consKAt (Lsyl (sxb_apSet1T ,hE) anl) ,setV)
+					`(sylc sx_Cons_eq (Lsyl sxb_idAt (Lsyl sx_elSet anl)) ,refl)))))
+		(theorem F pub sxb_wsAppEq1 ((X Y B class)) #"X = Y -> ws_app X B = ws_app Y B"
+			`(sxn_syl3 ws_catEq Lid (Lsyl ws_lenEq Lid) ,refl))
+		(theorem F pub sxb_appConsS ((X S N V T M W class) (bound i b j k m w set))
+			#"X e. V -> seq_of S N V -> seq_of T M W -> ws_app (seq_cons X S) T = seq_cons X (ws_app S T)"
+			`(exp @ exp ,(tr `(sxn_syl3 ws_catEq ,refl (Lsyl ws_lenOf (sylc ws_consSeq anll anlr)) ,refl)
+				'(sylc (!! sxb_catCons i b j k m w) (Lsyl seq_nat anlr) anr)
+				`(sylc ws_consEq2 ,refl (sxn_syl3 ws_catEq ,refl ,(sym '(Lsyl ws_lenOf anlr)) ,refl)))))
+		(def F sxbr_ap ((A B class)) wff
+			#"sx_isList sxt_Nat B -> sx_isList sxt_Nat (sxb_app A B) /\ sxb_bytes (sxb_app A B) = ws_app (sxb_bytes A) (sxb_bytes B)")
+		(theorem F sxbr_apCong ((X Y B class)) #"X = Y -> (sxbr_ap X B <-> sxbr_ap Y B)"
+			'(imeq2d (aneqd (Lsyl sx_indCong sxb_appEq)
+				(bitrd (Lsyl Teqeq1 (Lsyl sxb_bytesEq sxb_appEq)) (Lsyl Teqeq2 (Lsyl sxb_wsAppEq1 sxb_bytesEq))))))
+		(theorem F sxbr_apPAt ((B class) (t set) (bound w set)) #"t ec. {w | sxbr_ap w B} <-> sxbr_ap t B"
+			'(!! mBeta w @ Lsyl sxbr_apCong (bi2i mSetEq)))
+		(theorem F sxbr_apNil ((B class)) #"sxbr_ap sx_Nil B"
+			(lets ((an '(Lsyl sxb_appNil sx_indSet)))
+				`(iand (mpbird (Lsyl sx_indCong ,an) Lid)
+					,(tr `(Lsyl sxb_bytesEq ,an) (sym (tr '(La1i (ax_mp sxb_bytesNil sxb_wsAppEq1)) `(Lsyl ws_appEmptyL ,(n-seq 'Lid))))))))
+		(theorem F sxb_appInd ((A B class)) #"sx_isList sxt_Nat A -> sxbr_ap A B"
+			(lets ((xT '(Lsyl anll anl)) (ll '(Lsyl anlr anl))
+					(ih '(Lmpd anr (Lsyl (bi1i (!! sxbr_apPAt w)) (Lsyl anr anl))))
+					(nx `(Lsyl sxb_natTE ,xT))
+					(ac `(sylc (!! sxb_appCons i y z b a c d) (Lsyl sx_elOf ,xT) ,ll))
+					(typ `(mpbird (Lsyl sx_indCong ,ac) (sylc sx_isList_Cons (Lsyl sx_elOf ,xT) (Lsyl anl ,ih))))
+					(byt (tr `(Lsyl sxb_bytesEq ,ac) (n-cons nx `(Lsyl anl ,ih)) `(sylc ws_consEq2 ,refl (Lsyl anr ,ih))
+						(sym `(sxn_syl3 (!! sxb_appConsS i b j k m w) (Lsyl ws_univ ,(n-set nx)) ,(n-seq ll) ,(n-seq 'anr)))
+						`(Lsyl sxb_wsAppEq1 ,(sym (n-cons nx ll))))))
+				`(Lsyl (!! sx_abE w v sxbr_apCong) @ !! sx_isListInd x l
+					(ax_mp sxbr_apNil (ax_mp sx_Nil_set (!! sx_abI w v sxbr_apCong)))
+					(exp @ exp @ sylc (!! sx_abI w v sxbr_apCong) ,cons-set (exp @ iand ,typ ,byt)))))
+		(theorem F pub sxb_appT ((A B class)) #"sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sx_isList sxt_Nat (sxb_app A B)"
+			'(exp @ Lsyl anl (Lmpd anr (Lsyl sxb_appInd anl))))
+		(theorem F pub sxb_bytesApp ((A B class))
+			#"sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sxb_bytes (sxb_app A B) = ws_app (sxb_bytes A) (sxb_bytes B)"
+			'(exp @ Lsyl anr (Lmpd anr (Lsyl sxb_appInd anl))))))

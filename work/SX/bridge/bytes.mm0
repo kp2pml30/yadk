@@ -48,3 +48,20 @@ def sxbr_inj (X: class) {.y: set}: wff = $ A. y (sx_isList sxt_Nat y -> sxb_byte
 def sxbr_inj1 (X Y: class): wff = $ sxb_bytes X = sxb_bytes Y -> X = Y $;
 def sxbr_inj2 (H L Y: class): wff = $ (sx_isNat H /\ sx_isList sxt_Nat L) /\ sxbr_inj L -> sxbr_inj1 (sx_Cons H L) Y $;
 theorem sxb_bytesInj (X Y: class): $ sx_isList sxt_Nat X -> sx_isList sxt_Nat Y -> sxb_bytes X = sxb_bytes Y -> X = Y $;
+--| Append: the list fold with `Cons`, ending in the right list (`mz` where that is no set), decodes to `ws_app`
+def sxb_idE {.x: set}: class = $ sxb_fn x x $;
+def sxb_consK {.a .d: set}: class = $ sxb_fn2 a d (sx_Cons a d) $;
+def sxb_sg (B: class): class = $ ws_if (ws_isSet B) B mz $;
+def sxb_app (A B: class): class = $ sxb_lst sym_Nil sxb_idE sxb_consK (sxb_sg B) A $;
+theorem sxb_appEq (X Y B: class): $ X = Y -> sxb_app X B = sxb_app Y B $;
+theorem sxb_appNil (B: class): $ ws_isSet B -> sxb_app sx_Nil B = B $;
+theorem sxb_appCons (T H L B: class) {i y z b a c d: set}:
+  $ H e. T -> sx_isList T L -> sxb_app (sx_Cons H L) B = sx_Cons H (sxb_app L B) $;
+theorem sxb_wsAppEq1 (X Y B: class): $ X = Y -> ws_app X B = ws_app Y B $;
+theorem sxb_appConsS (X S N V T M W: class) {i b j k m w: set}:
+  $ X e. V -> seq_of S N V -> seq_of T M W -> ws_app (seq_cons X S) T = seq_cons X (ws_app S T) $;
+def sxbr_ap (A B: class): wff =
+  $ sx_isList sxt_Nat B -> sx_isList sxt_Nat (sxb_app A B) /\ sxb_bytes (sxb_app A B) = ws_app (sxb_bytes A) (sxb_bytes B) $;
+theorem sxb_appT (A B: class): $ sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sx_isList sxt_Nat (sxb_app A B) $;
+theorem sxb_bytesApp (A B: class):
+  $ sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sxb_bytes (sxb_app A B) = ws_app (sxb_bytes A) (sxb_bytes B) $;
