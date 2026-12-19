@@ -3,4 +3,7 @@ import "walk.mm0";
 import "pred.mm0";
 import "front.mm0";
 import "seen.mm0";
+import "top.mm0";
+import "inj.mm0";
+import "tabinv.mm0";
 import "../../cc/export/bk/image.mm0";

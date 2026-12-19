@@ -8,6 +8,9 @@
 		(prefix (only (SX bridge cc pred) F) SX/bridge/cc/pred:)
 		(prefix (only (SX bridge cc front) F) SX/bridge/cc/front:)
 		(prefix (only (SX bridge cc seen) F) SX/bridge/cc/seen:)
+		(prefix (only (SX bridge cc top) F) SX/bridge/cc/top:)
+		(prefix (only (SX bridge cc inj) F) SX/bridge/cc/inj:)
+		(prefix (only (SX bridge cc tabinv) F) SX/bridge/cc/tabinv:)
 		(prefix (only (SX cc export bk image) F) SX/cc/export/bk/image:))
 	(export F)
 	(begin
@@ -18,4 +21,7 @@
 		(import-unit F SX/bridge/cc/pred:F)
 		(import-unit F SX/bridge/cc/front:F)
 		(import-unit F SX/bridge/cc/seen:F)
+		(import-unit F SX/bridge/cc/top:F)
+		(import-unit F SX/bridge/cc/inj:F)
+		(import-unit F SX/bridge/cc/tabinv:F)
 		(import-unit F SX/cc/export/bk/image:F)))
