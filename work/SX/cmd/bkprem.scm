@@ -60,7 +60,8 @@
 		((eq? v 'Nil) 0)
 		((and (list? v) (= (length v) 3) (eq? (car v) 'Cons)) (let ((n (sx-length (caddr v)))) (and n (+ n 1))))
 		(else #false)))
-(define (heap-ok? h) (and (list? h) (= (length h) 4) (eq? (car h) 'heap) (integer? (list-ref h 2)) (sx-length (list-ref h 3))))
+(define (heap-ok? h)
+	(and (list? h) (= (length h) 4) (eq? (car h) 'heap) (integer? (list-ref h 2)) (>= (list-ref h 2) 0) (sx-length (list-ref h 3))))
 
 # the length of an (IrList T), #false if not one
 (define (irl-length v)
@@ -117,7 +118,7 @@
 							((not (all cells-ok? rows)) (err 1 "a table cell not of its table's kind: hT is false"))
 							((any (λ (r) (> (length (cells r)) ncell)) rows) (err 1 "a table of more than " ncell " cells: hT is not proved here"))
 							(else
-								# L and D literal once each, in the defs sxy_L and sxy_D that the goals but the typing name
+								# L and D literal in the defs sxy_L and sxy_D, which every goal but the typing ones names
 								(lets ((L* (term l)) (D* (term d)) (Lt (mm L*)) (Dt (mm D*))
 										(L '(sxy_L)) (D '(sxy_D)) (Dn "sxy_D")
 										(Old `(c_p4_old ,D))

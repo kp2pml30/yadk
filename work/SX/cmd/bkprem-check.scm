@@ -3,9 +3,9 @@
 #   ya-elab -I RUNTIME work/SX/cmd/bkprem-check.scm SPEC.mm0 CLAIM.mm0 ROOT BK.mm0
 # SPEC's declarations must be CLAIM's and the shipped files' under ROOT ((sx-cmd trust): ZF's axioms, the pinned
 # defs), CLAIM's own the defs sxy_L, sxy_D and the theorems sxy_*, closed, the last sxy_premises: sxc_bkPrem L D
-# (at the literal L D, so not by the defs). BK is the .mm0 that `ya-prove
-# sx` judged, its sx_cmd_result: p4c_compile_cv L D = sx_ok O at the same L D. Independent of bkprem.scm and of the
-# proof. Exit status 1 on any mismatch, 2 bad usage
+# (at the literal L D, so not by the defs). BK is the .mm0 that `ya-prove sx` judged, its sx_cmd_result:
+# p4c_compile_cv L D = sx_ok O at the same L D. Independent of bkprem.scm and of the proof. Exit status 1 on any
+# mismatch, 2 bad usage
 (import (mm0 env) (mm0 error) (mm0 load) (only (mm0 lex) empty-atoms) (sx-cmd trust))
 
 (define (say sys . parts)

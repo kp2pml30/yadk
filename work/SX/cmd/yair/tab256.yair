@@ -1,5 +1,5 @@
 # A table of 256 words, 3 set and the rest 7: main reads cell 200 and exits 0 when it is 7, else 1. The size test of
-# the premises proof, whose claim states the blocks and data once
+# the premises proof, whose claim states the blocks and data a fixed number of times
 (dialect int)
 (cells-log2 8)
 (table t 64 (bv 64) (init 1 2 3) (fill 7))
