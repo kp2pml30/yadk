@@ -110,4 +110,6 @@ find "$s/x-pinned" -name '*.mm0' -exec sed -i 's/^def Tb0 (A:class): class = \$ 
 "$lisp" ya-elab/mm0-join.scm "$s/x-pinned.mm0" "$s/x-pinned.joined.mm0"
 grep -q '^def Tb0 (A:class): class = \$ pAdd A (ms A) \$;$' "$s/x-pinned.joined.mm0" || fail "x-pinned: unchanged"
 rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.mm0" "$s/x-pinned.mm0" "$s/x-pinned" x-pinned
+# wasmcc.sh: its decoder; its end to end run with WASMCC_E2E=1
+YA_PROVE=$prove bash "$t/wasmcc-check.sh"
 echo OK
