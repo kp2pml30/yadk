@@ -1,1 +1,14 @@
 import "srcr.mm0";
+
+--| `p4c_src` of a True run from 2 bridges per block: the terminator check's and the groups'
+theorem sxs_srcParts (L D: class) {n m: set}: $
+  A. n (sx_isNat n -> paLT (natv n) (bk_nb (sxb_gl (sxb_blkG sxb_codeG) L)) ->
+    sx_head (c_src_end L n (c_bk_n L n) sx_Z) = sym_True ->
+    p4c_endOk (sxb_gl (sxb_blkG sxb_codeG) L) (natv n) (bk_n (sxb_gl (sxb_blkG sxb_codeG) L) (natv n)) mz) ->
+  A. n (sx_isNat n -> paLT (natv n) (bk_nb (sxb_gl (sxb_blkG sxb_codeG) L)) ->
+    sx_head (c_src_grps__at_cv_eq (nat_range (c_bk_n L n)) L D n) = sym_True ->
+    A. m (word_below (bk_n (sxb_gl (sxb_blkG sxb_codeG) L) (natv n)) m ->
+      p4c_grpOk (sxb_gl (sxb_blkG sxb_codeG) L) (sxb_data (sxb_cvG sxb_codeG) D) (natv n) m)) ->
+  sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_Data sxt_c_CodeVal D ->
+  ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) L)) -> p4c_src_cv L D = sx_True ->
+  p4c_src (sxb_gl (sxb_blkG sxb_codeG) L) (sxb_data (sxb_cvG sxb_codeG) D) $;
