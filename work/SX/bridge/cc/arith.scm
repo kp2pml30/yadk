@@ -1,6 +1,6 @@
 # Wave 3c: the backend's layout arithmetic (R3.1.3 `backend/layout`, `backend/packed`, `backend/packedWriter`,
-# `stagebe/R3.2.3/bk/defs`): `natv` of the exported defs against the old ones. The Nat homomorphisms and the
-# bridges of other waves enter as premises `sxc_h*`, universal over sets
+# `stagebe/R3.2.3/bk/defs`): `natv` of the exported defs against the old ones, over wave 3a's `sxa_addV`, `sxa_mulV`.
+# The bridges of other waves not written yet enter as premises `sxc_h*`, universal over sets
 (define-library (SX bridge cc arith)
 	(import (owl toplevel)
 		(core file)
@@ -12,13 +12,15 @@
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(prefix (only (R3.1.3 top auto) F) R3.1.3/top/auto:)
 		(prefix (only (SX bridge cc layout) F) SX/bridge/cc/layout:)
-		(prefix (only (SX bridge cc data) F) SX/bridge/cc/data:))
+		(prefix (only (SX bridge cc data) F) SX/bridge/cc/data:)
+		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/arith"))
 		(import-unit F R3.1.3/top/auto:F)
 		(import-unit F SX/bridge/cc/layout:F)
 		(import-unit F SX/bridge/cc/data:F)
+		(import-unit F SX/bridge/nat/arith:F)
 		(define refl '(La1i mEqId))
 		(define (str . xs) (apply string-append (map (λ (x) (if (symbol? x) (symbol->string x) x)) xs)))
 		(define (sp xs) (if (null? xs) "" (fold (λ (a x) (str a " " x)) (car xs) (cdr xs))))
@@ -76,19 +78,14 @@
 		(define (nat-hom op hop)
 			(λ (v) (str "sx_isNat " (car v) " -> sx_isNat " (cadr v) " -> natv (" op " " (car v) " " (cadr v) ") = " hop " (natv "
 				(car v) ") (natv " (cadr v) ")")))
-		(def F pub sxc_hAdd ((dummy x1 x2 set)) wff (def-body '(x1 x2) (nat-hom "nat_add" "pAdd")))
-		(generate F (λ (env _) (premise env 'sxc_hAdd '() 2 2 '(0 1) (nat-hom "nat_add" "pAdd") 'sxc_add)))
-		(def F pub sxc_hMul ((dummy x1 x2 set)) wff (def-body '(x1 x2) (nat-hom "nat_mul" "pMul")))
-		(generate F (λ (env _) (premise env 'sxc_hMul '() 2 2 '(0 1) (nat-hom "nat_mul" "pMul") 'sxc_mul)))
-		(theorem F pub sxc_x_addr ((X class)) #"sxc_hAdd -> sx_isNat X -> natv (c_x_addr X) = x_addr (natv X)"
-			`(exp ,(tr (mp* 'sxc_add 'anl `(La1i ,(sxb-isnat #x400000)) 'anr)
-				`(sylc pAddEq (La1i (ax_mp sx_isNat_Z ,(sxb-natv #x400000))) ,refl))))
-		(theorem F pub sxc_p4_entryEnd () #"sxc_hAdd -> natv c_p4_entryEnd = p4_entryEnd"
-			(tr (mp* 'sxc_add 'Lid '(La1i c_x_elf78Ty) '(La1i c_x_lenMovTy))
-				'(sylc pAddEq (La1i sxc_x_elf78) (La1i sxc_x_lenMov))))
-		(theorem F pub sxc_p4_slotsLen ((X class))
-			#"sxc_hMul -> sx_isNat X -> natv (c_p4_slotsLen X) = p4_slotsLen (natv X)"
-			`(exp ,(tr (mp* 'sxc_mul 'anl '(La1i c_x_lenMovTy) 'anr) '(sylc pMulEq (La1i sxc_bk_ten) (La1i mEqId)))))
+		(theorem F pub sxc_x_addr ((X class)) #"sx_isNat X -> natv (c_x_addr X) = x_addr (natv X)"
+			(tr (mp* 'sxa_addV `(La1i ,(sxb-isnat #x400000)) 'Lid) `(sylc pAddEq (La1i (ax_mp sx_isNat_Z ,(sxb-natv #x400000))) ,refl)))
+		# a closed equation from one in any context, here `sx_isNat sx_Z`
+		(define (closed p) `(ax_mp sx_isNat_Z ,p))
+		(theorem F pub sxc_p4_entryEnd () #"natv c_p4_entryEnd = p4_entryEnd"
+			(closed (tr (mp* 'sxa_addV '(La1i c_x_elf78Ty) '(La1i c_x_lenMovTy)) '(sylc pAddEq (La1i sxc_x_elf78) (La1i sxc_x_lenMov)))))
+		(theorem F pub sxc_p4_slotsLen ((X class)) #"sx_isNat X -> natv (c_p4_slotsLen X) = p4_slotsLen (natv X)"
+			(tr (mp* 'sxa_mulV '(La1i c_x_lenMovTy) 'Lid) '(sylc pMulEq (La1i sxc_bk_ten) (La1i mEqId))))
 		(def F pub sxc_hPow2 ((dummy x1 set)) wff
 			(def-body '(x1) (λ (v) (str "sx_isNat " (car v) " -> natv (c_a64_pow2 " (car v) ") = a64_pow2 (natv " (car v) ")"))))
 		(generate F (λ (env _) (premise env 'sxc_hPow2 '() 1 1 '(0)
@@ -147,12 +144,10 @@
 				`(Lsyl ,(string->symbol (str "sxc_" f "Eq")) ,(if (null? (cdr ps)) (car ps) (lnest 'iand ps)))))
 		# the premises of the bridges below, `G` the code value decoder of the data and `T` the class of its code values
 		(def F pub sxc_hyp ((G T class)) wff
-			#"((sxc_hAdd /\ sxc_hMul) /\ (sxc_hPow2 /\ (sxc_hLen (sxb_tabG G) (sxt_c_Tab T) /\ sxc_hLen sxb_heapG sxt_c_Heap))) /\ ((sxc_hPre G T /\ sxc_hOff) /\ (sxc_hSlot /\ sxc_hIdx))")
-		(theorem F sxc_yAdd ((G T class)) #"sxc_hyp G T -> sxc_hAdd" '(Lsyl anl (Lsyl anl anl)))
-		(theorem F sxc_yMul ((G T class)) #"sxc_hyp G T -> sxc_hMul" '(Lsyl anr (Lsyl anl anl)))
-		(theorem F sxc_yPow2 ((G T class)) #"sxc_hyp G T -> sxc_hPow2" '(Lsyl anl (Lsyl anr anl)))
-		(theorem F sxc_yTabs ((G T class)) #"sxc_hyp G T -> sxc_hLen (sxb_tabG G) (sxt_c_Tab T)" '(Lsyl anl (Lsyl anr (Lsyl anr anl))))
-		(theorem F sxc_yHeaps ((G T class)) #"sxc_hyp G T -> sxc_hLen sxb_heapG sxt_c_Heap" '(Lsyl anr (Lsyl anr (Lsyl anr anl))))
+			#"(sxc_hPow2 /\ (sxc_hLen (sxb_tabG G) (sxt_c_Tab T) /\ sxc_hLen sxb_heapG sxt_c_Heap)) /\ ((sxc_hPre G T /\ sxc_hOff) /\ (sxc_hSlot /\ sxc_hIdx))")
+		(theorem F sxc_yPow2 ((G T class)) #"sxc_hyp G T -> sxc_hPow2" '(Lsyl anl anl))
+		(theorem F sxc_yTabs ((G T class)) #"sxc_hyp G T -> sxc_hLen (sxb_tabG G) (sxt_c_Tab T)" '(Lsyl anl (Lsyl anr anl)))
+		(theorem F sxc_yHeaps ((G T class)) #"sxc_hyp G T -> sxc_hLen sxb_heapG sxt_c_Heap" '(Lsyl anr (Lsyl anr anl)))
 		(theorem F sxc_yPre ((G T class)) #"sxc_hyp G T -> sxc_hPre G T" '(Lsyl anl (Lsyl anl anr)))
 		(theorem F sxc_yOff ((G T class)) #"sxc_hyp G T -> sxc_hOff" '(Lsyl anr (Lsyl anl anr)))
 		(theorem F sxc_ySlot ((G T class)) #"sxc_hyp G T -> sxc_hSlot" '(Lsyl anl (Lsyl anr anr)))
@@ -172,14 +167,14 @@
 			(lets ((nt (mp* 'sxc_bk_nt 'anl 'anr)) (ntT `(Lsyl anl ,nt))
 					(ncT '(Lsyl c_a64_pow2Ty (Lsyl c_bk_dkTy anr))))
 				`(exp (iand (sylc nat_addTy (La1i c_bk_fsTy) (sylc nat_mulTy ,ntT ,ncT))
-					,(tr (mp* 'sxc_add (y 'sxc_yAdd 'anl) '(La1i c_bk_fsTy) `(sylc nat_mulTy ,ntT ,ncT))
+					,(tr (mp* 'sxa_addV '(La1i c_bk_fsTy) `(sylc nat_mulTy ,ntT ,ncT))
 						`(sylc pAddEq (La1i sxc_bk_fs)
-							,(tr (mp* 'sxc_mul (y 'sxc_yMul 'anl) ntT ncT) `(sylc pMulEq (Lsyl anr ,nt) ,(mp* 'sxc_bk_ncell 'anl 'anr)))))))))
+							,(tr (mp* 'sxa_mulV ntT ncT) `(sylc pMulEq (Lsyl anr ,nt) ,(mp* 'sxc_bk_ncell 'anl 'anr)))))))))
 		(theorem F pub sxc_p4_cellsLen ((G T X class))
 			#"sxc_hyp G T -> sx_isc_Data T X -> sx_isNat (c_p4_cellsLen X) /\ natv (c_p4_cellsLen X) = p4_cellsLen (sxb_data G X)"
 			(lets ((c (mp* 'sxc_bk_ncells 'anl '(Lsyl c_p4_oldTy anr))))
 				`(exp (iand (sylc nat_mulTy ,(natty 8) (Lsyl anl ,c))
-					,(tr (mp* 'sxc_mul (y 'sxc_yMul 'anl) (natty 8) `(Lsyl anl ,c))
+					,(tr (mp* 'sxa_mulV (natty 8) `(Lsyl anl ,c))
 						`(sylc pMulEq ,(natlit 8) ,(tr `(Lsyl anr ,c) '(Lsyl sxc_bk_ncellsEq (Lsyl sxc_p4_old anr)))))))))
 		(theorem F pub sxc_p4_nh ((G T X class))
 			#"sxc_hyp G T -> sx_isc_Data T X -> sx_isNat (c_p4_nh X) /\ natv (c_p4_nh X) = p4_nh (sxb_data G X)"
@@ -189,8 +184,8 @@
 			#"sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X -> sx_isNat (c_p4_oldLen N X) /\ natv (c_p4_oldLen N X) = p4_oldLen (natv N) (sxb_data G X)"
 			(lets ((h (an 'l 'l)) (c (mp* 'sxc_p4_cellsLen h 'anr)) (sT `(sylc nat_mulTy (La1i c_bk_tenTy) ,(an 'l 'r))))
 				`(exp @ exp @ iand (sylc nat_addTy ,sT (Lsyl anl ,c))
-					,(tr (mp* 'sxc_add (y 'sxc_yAdd h) sT `(Lsyl anl ,c))
-						`(sylc pAddEq ,(mp* 'sxc_p4_slotsLen (y 'sxc_yMul h) (an 'l 'r)) (Lsyl anr ,c))))))
+					,(tr (mp* 'sxa_addV sT `(Lsyl anl ,c))
+						`(sylc pAddEq ,(mp* 'sxc_p4_slotsLen (an 'l 'r)) (Lsyl anr ,c))))))
 		# a proof over n curried premises, `(h k)` the k-th (0-based) in its context
 		(define (curried n f) (fold (λ (p _) `(exp ,p)) (f (λ (k) (proj k n))) (iota 1 1 n)))
 		(define (fst p) `(Lsyl anl ,p))
@@ -201,9 +196,9 @@
 				(lets ((o (mp* 'sxc_p4_oldLen (h 0) (h 1) (h 2))) (p (mp* 'sxc_pre (y 'sxc_yPre (h 0)) (h 2) (h 3)))
 						(iT `(sylc nat_addTy ,(fst o) ,(fst p))))
 					`(iand (sylc nat_addTy (La1i c_p4_entryEndTy) ,iT)
-						,(tr (mp* 'sxc_add (y 'sxc_yAdd (h 0)) '(La1i c_p4_entryEndTy) iT)
-							`(sylc pAddEq (Lsyl sxc_p4_entryEnd ,(y 'sxc_yAdd (h 0)))
-								,(tr (mp* 'sxc_add (y 'sxc_yAdd (h 0)) (fst o) (fst p)) `(sylc pAddEq ,(snd o) ,(snd p))))))))))
+						,(tr (mp* 'sxa_addV '(La1i c_p4_entryEndTy) iT)
+							`(sylc pAddEq (La1i sxc_p4_entryEnd)
+								,(tr (mp* 'sxa_addV (fst o) (fst p)) `(sylc pAddEq ,(snd o) ,(snd p))))))))))
 		(theorem F pub sxc_p4_extent ((G T N X class))
 			#"sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X -> sx_isNat (c_p4_extent N X) /\ natv (c_p4_extent N X) = p4_extent (natv N) (sxb_data G X)"
 			(curried 3 (λ (h)
@@ -213,31 +208,31 @@
 			#"sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isc_Data T X -> sx_isNat R -> natv (c_p4c_ha N X R) = p4c_ha L (sxb_data G X) (natv R)"
 			(curried 5 (λ (h)
 				(let ((hs (mp* 'sxc_p4_hstart (h 0) (h 1) (h 3) (h 4))))
-					(tr (mp* 'sxc_x_addr (y 'sxc_yAdd (h 0)) (fst hs)) (cg 'x_addr (tr (snd hs) (cg 'p4_hstart (h 2) #f #f))))))))
+					(tr (mp* 'sxc_x_addr (fst hs)) (cg 'x_addr (tr (snd hs) (cg 'p4_hstart (h 2) #f #f))))))))
 		(theorem F pub sxc_bk_base ((G T class))
 			#"sxc_hyp G T -> sx_isNat c_bk_base /\ natv c_bk_base = bk_base"
 			(lets ((off (mp* 'sxc_off (y 'sxc_yOff 'Lid) '(La1i c_bk_T0Ty) (natty 1)))
 					(sT `(sylc nat_addTy (La1i c_x_elf78Ty) ,(fst off))))
 				`(iand (Lsyl c_x_addrTy ,sT)
-					,(tr (mp* 'sxc_x_addr (y 'sxc_yAdd 'Lid) sT)
-						(cg 'x_addr (tr (mp* 'sxc_add (y 'sxc_yAdd 'Lid) '(La1i c_x_elf78Ty) (fst off))
+					,(tr (mp* 'sxc_x_addr sT)
+						(cg 'x_addr (tr (mp* 'sxa_addV '(La1i c_x_elf78Ty) (fst off))
 							`(sylc pAddEq (La1i sxc_x_elf78) ,(tr (snd off) (cg 'wr_off '(La1i sxc_bk_T0) (natlit 1))))))))))
 		(theorem F pub sxc_bk_addr ((G T K class))
 			#"sxc_hyp G T -> sx_isNat K -> sx_isNat (c_bk_addr K) /\ natv (c_bk_addr K) = bk_addr (natv K)"
 			(curried 2 (λ (h)
 				(lets ((b (mp* 'sxc_bk_base (h 0))) (mT `(sylc nat_mulTy (La1i c_bk_tenTy) ,(h 1))))
 					`(iand (sylc nat_addTy ,(fst b) ,mT)
-						,(tr (mp* 'sxc_add (y 'sxc_yAdd (h 0)) (fst b) mT)
-							`(sylc pAddEq ,(snd b) ,(tr (mp* 'sxc_mul (y 'sxc_yMul (h 0)) '(La1i c_bk_tenTy) (h 1))
+						,(tr (mp* 'sxa_addV (fst b) mT)
+							`(sylc pAddEq ,(snd b) ,(tr (mp* 'sxa_mulV '(La1i c_bk_tenTy) (h 1))
 								`(sylc pMulEq (La1i sxc_bk_ten) ,refl)))))))))
 		(theorem F pub sxc_p4c_ca ((G T N L C class))
 			#"sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isNat C -> sx_isNat (c_p4c_ca N C) /\ natv (c_p4c_ca N C) = p4c_ca L (natv C)"
 			(curried 4 (λ (h)
 				(lets ((a (mp* 'sxc_bk_addr (h 0) (h 1))) (mT `(sylc nat_mulTy ,(natty 8) ,(h 3))))
 					`(iand (sylc nat_addTy ,(fst a) ,mT)
-						,(tr (mp* 'sxc_add (y 'sxc_yAdd (h 0)) (fst a) mT)
+						,(tr (mp* 'sxa_addV (fst a) mT)
 							`(sylc pAddEq ,(tr (snd a) (cg 'bk_addr (h 2)))
-								,(tr (mp* 'sxc_mul (y 'sxc_yMul (h 0)) (natty 8) (h 3)) `(sylc pMulEq ,(natlit 8) ,refl)))))))))
+								,(tr (mp* 'sxa_mulV (natty 8) (h 3)) `(sylc pMulEq ,(natlit 8) ,refl)))))))))
 		(theorem F pub sxc_p4c_ta ((G T N L X R class))
 			#"sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isc_Data T X -> sx_isNat R -> sx_isNat (c_p4c_ta N X R) /\ natv (c_p4c_ta N X R) = p4c_ta L (sxb_data G X) (natv R)"
 			(curried 5 (λ (h)
@@ -249,8 +244,8 @@
 						(ca (mp* 'sxc_p4c_ca (h 0) (h 1) (h 2) oT)))
 					`(iand ,(fst ca)
 						,(tr (snd ca)
-							(list 'Lsyl 'p4cLc_k_ca_1 (tr (mp* 'sxc_add (y 'sxc_yAdd (h 0)) '(La1i c_bk_fsTy) mT)
-								`(sylc pAddEq (La1i sxc_bk_fs) ,(tr (mp* 'sxc_mul (y 'sxc_yMul (h 0)) (h 4) ncT) `(sylc pMulEq ,refl ,nc)))))))))))
+							(list 'Lsyl 'p4cLc_k_ca_1 (tr (mp* 'sxa_addV '(La1i c_bk_fsTy) mT)
+								`(sylc pAddEq (La1i sxc_bk_fs) ,(tr (mp* 'sxa_mulV (h 4) ncT) `(sylc pMulEq ,refl ,nc)))))))))))
 		(theorem F pub sxc_p4c_xa ((G T N L M X class))
 			#"sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isNat M -> sx_isc_Idx X -> sx_isNat (c_p4c_xa N M X) /\ natv (c_p4c_xa N M X) = p4c_xa L (natv M) (sxb_idx X)"
 			(curried 5 (λ (h)
@@ -259,12 +254,12 @@
 					`(iand ,(fst ca)
 						,(tr (snd ca) (list 'Lsyl 'p4cLc_k_ca_1 (tr (mp* 'sxc_slot (y 'sxc_ySlot (h 0)) (h 3) (fst i)) (cg 'bk_slotOf #f (snd i))))))))))
 		# `c_p4c_idx` given the bridges of its parts `c_p4c_bs` and `c_p4c_idx_gn` (waves 3a and 3b), `Ld` the decoded blocks
-		(theorem F pub sxc_p4c_idx ((G T L Ld J M N Q class))
-			#"sxc_hyp G T -> sx_isNat (c_p4c_bs L J) -> natv (c_p4c_bs L J) = p4c_bs Ld (natv J) -> sx_isNat (c_p4c_idx_gn L J M N) -> natv (c_p4c_idx_gn L J M N) = pAdd (p4c_gs Ld (natv J) (natv M)) (p4c_ns Ld (natv J) (natv M) (natv N)) -> sx_isNat Q -> sx_isNat (c_p4c_idx L J M N Q) /\ natv (c_p4c_idx L J M N Q) = p4c_idx Ld (natv J) (natv M) (natv N) (natv Q)"
-			(curried 6 (λ (h)
-				(lets ((hA (y 'sxc_yAdd (h 0))) (iT `(sylc nat_addTy ,(h 3) ,(h 5))))
-					`(iand (sylc nat_addTy ,(h 1) ,iT)
-						,(tr (mp* 'sxc_add hA (h 1) iT)
-							`(sylc pAddEq ,(h 2)
-								,(tr (mp* 'sxc_add hA (h 3) (h 5)) `(sylc pAddEq ,(h 4) ,refl)
-									`(Daddass (La1i bkS_sumNat) (La1i bkS_sumNat) (Lsyl natvNat ,(h 5)))))))))))))
+		(theorem F pub sxc_p4c_idx ((L Ld J M N Q class))
+			#"sx_isNat (c_p4c_bs L J) -> natv (c_p4c_bs L J) = p4c_bs Ld (natv J) -> sx_isNat (c_p4c_idx_gn L J M N) -> natv (c_p4c_idx_gn L J M N) = pAdd (p4c_gs Ld (natv J) (natv M)) (p4c_ns Ld (natv J) (natv M) (natv N)) -> sx_isNat Q -> sx_isNat (c_p4c_idx L J M N Q) /\ natv (c_p4c_idx L J M N Q) = p4c_idx Ld (natv J) (natv M) (natv N) (natv Q)"
+			(curried 5 (λ (h)
+				(let ((iT `(sylc nat_addTy ,(h 2) ,(h 4))))
+					`(iand (sylc nat_addTy ,(h 0) ,iT)
+						,(tr (mp* 'sxa_addV (h 0) iT)
+							`(sylc pAddEq ,(h 1)
+								,(tr (mp* 'sxa_addV (h 2) (h 4)) `(sylc pAddEq ,(h 3) ,refl)
+									`(Daddass (La1i bkS_sumNat) (La1i bkS_sumNat) (Lsyl natvNat ,(h 4)))))))))))))

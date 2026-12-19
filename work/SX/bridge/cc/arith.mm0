@@ -1,14 +1,11 @@
 import "../../../R3.1.3/stagebe/R3.2.3/bk/bkLcong.mm0";
 import "layout.mm0";
 import "data.mm0";
---| The Nat homomorphisms the bridges take as premises (wave 3a's `sxa_addV`, `sxa_mulV`)
-def sxc_hAdd {.x1 .x2: set}: wff = $ A. x1 A. x2 (sx_isNat x1 -> sx_isNat x2 -> natv (nat_add x1 x2) = pAdd (natv x1) (natv x2)) $;
-theorem sxc_add (X1 X2: class): $ sxc_hAdd -> sx_isNat X1 -> sx_isNat X2 -> natv (nat_add X1 X2) = pAdd (natv X1) (natv X2) $;
-def sxc_hMul {.x1 .x2: set}: wff = $ A. x1 A. x2 (sx_isNat x1 -> sx_isNat x2 -> natv (nat_mul x1 x2) = pMul (natv x1) (natv x2)) $;
-theorem sxc_mul (X1 X2: class): $ sxc_hMul -> sx_isNat X1 -> sx_isNat X2 -> natv (nat_mul X1 X2) = pMul (natv X1) (natv X2) $;
-theorem sxc_x_addr (X: class): $ sxc_hAdd -> sx_isNat X -> natv (c_x_addr X) = x_addr (natv X) $;
-theorem sxc_p4_entryEnd: $ sxc_hAdd -> natv c_p4_entryEnd = p4_entryEnd $;
-theorem sxc_p4_slotsLen (X: class): $ sxc_hMul -> sx_isNat X -> natv (c_p4_slotsLen X) = p4_slotsLen (natv X) $;
+import "../nat/arith.mm0";
+theorem sxc_x_addr (X: class): $ sx_isNat X -> natv (c_x_addr X) = x_addr (natv X) $;
+theorem sxc_p4_entryEnd: $ natv c_p4_entryEnd = p4_entryEnd $;
+theorem sxc_p4_slotsLen (X: class): $ sx_isNat X -> natv (c_p4_slotsLen X) = p4_slotsLen (natv X) $;
+--| The bridges of other waves the ones below take as premises: `a64_pow2` (wave 3a's, a request)
 def sxc_hPow2 {.x1: set}: wff = $ A. x1 (sx_isNat x1 -> natv (c_a64_pow2 x1) = a64_pow2 (natv x1)) $;
 theorem sxc_pow2 (X1: class): $ sxc_hPow2 -> sx_isNat X1 -> natv (c_a64_pow2 X1) = a64_pow2 (natv X1) $;
 --| The length of a decoded IrList, the bridge of `c_irl_len` (not written: a request)
@@ -34,7 +31,7 @@ def sxc_hIdx {.x1: set}: wff = $ A. x1 (sx_isc_Idx x1 -> sx_isNat (c_idx_nat x1)
 theorem sxc_idx (X1: class): $ sxc_hIdx -> sx_isc_Idx X1 -> sx_isNat (c_idx_nat X1) /\ bk_num (natv (c_idx_nat X1)) = sxb_idx X1 $;
 --| The premises of the bridges below, `G` the code value decoder of the data and `T` the class of its code values
 def sxc_hyp (G T: class): wff =
-  $ ((sxc_hAdd /\ sxc_hMul) /\ (sxc_hPow2 /\ (sxc_hLen (sxb_tabG G) (sxt_c_Tab T) /\ sxc_hLen sxb_heapG sxt_c_Heap))) /\
+  $ (sxc_hPow2 /\ (sxc_hLen (sxb_tabG G) (sxt_c_Tab T) /\ sxc_hLen sxb_heapG sxt_c_Heap)) /\
     ((sxc_hPre G T /\ sxc_hOff) /\ (sxc_hSlot /\ sxc_hIdx)) $;
 theorem sxc_bk_ncell (G T X: class): $ sxc_hyp G T -> sx_isc_Old T X -> natv (c_bk_ncell X) = bk_ncell (sxb_old G X) $;
 theorem sxc_bk_nt (G T X: class): $ sxc_hyp G T -> sx_isc_Old T X -> sx_isNat (c_bk_nt X) /\ natv (c_bk_nt X) = bk_nt (sxb_old G X) $;
@@ -61,7 +58,6 @@ theorem sxc_p4c_ta (G T N L X R: class): $ sxc_hyp G T -> sx_isNat N -> natv N =
 theorem sxc_p4c_xa (G T N L M X: class): $ sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isNat M -> sx_isc_Idx X ->
   sx_isNat (c_p4c_xa N M X) /\ natv (c_p4c_xa N M X) = p4c_xa L (natv M) (sxb_idx X) $;
 --| `c_p4c_idx` given the bridges of its parts `c_p4c_bs` and `c_p4c_idx_gn` (waves 3a, 3b), `Ld` the decoded blocks
-theorem sxc_p4c_idx (G T L Ld J M N Q: class): $ sxc_hyp G T ->
-  sx_isNat (c_p4c_bs L J) -> natv (c_p4c_bs L J) = p4c_bs Ld (natv J) ->
+theorem sxc_p4c_idx (L Ld J M N Q: class): $ sx_isNat (c_p4c_bs L J) -> natv (c_p4c_bs L J) = p4c_bs Ld (natv J) ->
   sx_isNat (c_p4c_idx_gn L J M N) -> natv (c_p4c_idx_gn L J M N) = pAdd (p4c_gs Ld (natv J) (natv M)) (p4c_ns Ld (natv J) (natv M) (natv N)) ->
   sx_isNat Q -> sx_isNat (c_p4c_idx L J M N Q) /\ natv (c_p4c_idx L J M N Q) = p4c_idx Ld (natv J) (natv M) (natv N) (natv Q) $;
