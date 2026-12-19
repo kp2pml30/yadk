@@ -219,7 +219,7 @@
 				((= kind 0) (if (< i nfuncs) (values (cons nm i) p) (fail "export of function " i ": no such function")))
 				((= kind 2) (if (< i mems) (values (cons nm #f) p) (fail "export of memory " i ": no such memory")))
 				(else
-					(fail "export of a " (cdr (or (assv kind '((1 . "table") (3 . "global") (4 . "tag"))) (cons 0 "kind " (str kind))))
+					(fail "export of a " (cdr (or (assv kind '((1 . "table") (3 . "global") (4 . "tag"))) (cons 0 (string-append "kind " (str kind)))))
 						": outside the subset")))))
 	(define (data-segment p lim pages)
 		(lets ((flag p (u32 p lim "data segment flags")))
