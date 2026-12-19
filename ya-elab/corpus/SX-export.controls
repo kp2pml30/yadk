@@ -1,6 +1,11 @@
 {
 	"spec": [
 		[
+			"group-named-ne-false",
+			"theorem sxr_c_Gr__ne1: $ ~sym_Left = sym_Some $;",
+			"theorem sxr_c_Gr__ne1: $ ~sym_Left = sym_Left $;"
+		],
+		[
 			"nat-b0-of-z",
 			"theorem sx_isNat_B0 (X1: class): $ sx_isNat X1 -> ~X1 = sx_Z -> sx_isNat (sx_B0 X1) $;",
 			"theorem sx_isNat_B0 (X1: class): $ sx_isNat X1 -> sx_isNat (sx_B0 X1) $;"
