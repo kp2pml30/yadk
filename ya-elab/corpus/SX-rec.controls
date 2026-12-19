@@ -1,6 +1,11 @@
 {
 	"spec": [
 		[
+			"od-calls-od",
+			"  od X = ws_if (pNat X) (ws_if (X = mz) mz (ev (rec_pd X))) mz $;",
+			"  od X = ws_if (pNat X) (ws_if (X = mz) mz (od (rec_pd X))) mz $;"
+		],
+		[
 			"dbl-one-wrong",
 			"theorem dbl_one: $ dbl (ms mz) = ms (ms mz) $;",
 			"theorem dbl_one: $ dbl (ms mz) = ms mz $;"
@@ -197,6 +202,18 @@
 			],
 			"SX/rec/check",
 			"hlp_cong"
+		],
+		[
+			"group-branch-taken",
+			[
+				[
+					"SX/rec/gen.scm",
+					"(list 'La1i (list 'ws_ifF (list 'mtbir '(Teqeq1 ws_fstPr) (tag-ne j k))))",
+					"(list 'La1i '(ws_ifT ws_fstPr))"
+				]
+			],
+			"SX/rec/check",
+			"od_eq"
 		]
 	]
 }

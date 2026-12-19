@@ -16,7 +16,7 @@
 # returns (rec-refused MESSAGE DATA...) where rec-fn ends the load
 (define-library (SX rec gen)
 	(import (owl toplevel) (mm0 env) (SX rec names))
-	(export rec-fn rec-fn-try rec-cong-table rec-cong-add rec-fn-suffixes rec-fn-suffix? rec-dec-lemmas rec-set-rules)
+	(export rec-fn rec-fn-try rec-group rec-group-try rec-cong-table rec-cong-add rec-fn-suffixes rec-fn-suffix? rec-dec-lemmas rec-set-rules)
 	(begin
 		(define (sym . parts)
 			(string->symbol (string-concatenate (map (λ (p) (cond ((string? p) p) ((symbol? p) (symbol->string p)) (else (number->string p 10)))) parts))))
@@ -334,4 +334,67 @@
 			(call/cc (λ (k) (rec-fn-in (λ (m) (k (cons (quote rec-refused) m))) env table f body measure decs opts))))
 		(define (rec-fn . args)
 			(let ((r (apply rec-fn-try args)))
-				(if (and (pair? r) (eq? (car r) (quote rec-refused))) (error "rec-fn:" (cdr r)) r)))))
+				(if (and (pair? r) (eq? (car r) (quote rec-refused))) (error "rec-fn:" (cdr r)) r)))
+
+		# --Mutual recursion: MEMBERS ((g BODY) ...), a call `g t` written (rec_app (R g) t), 1 MEASURE over X for all;
+		# 1 function NAME over (ws_pr TAG_g X), TAG_g the g's index as a numeral, made by rec-fn, then per member
+		# def g (X) = NAME (ws_pr TAG_g X), pub g_eq: ws_isSet X -> ws_isSet (NAME_step NAME_G (ws_pr TAG_g X)) -> g X =
+		# BODY (calls as `g t`), gEq; DECS per call site of NAME (members in order)
+		(define (tag k) (if (= k 0) '(mz) (list 'ms (tag (- k 1)))))
+		(define (tag-nat k) (if (= k 0) 'pZeroNat (list 'pSuccNat (tag-nat (- k 1)))))
+		# ~ TAG_k = TAG_j, j < k
+		(define (tag-ne j k)
+			(if (= j 0) (list 'pPeano1 (tag-nat (- k 1)))
+				(list 'mtbir (list 'pPeano2 (tag-nat (- k 1)) (tag-nat (- j 1))) (tag-ne (- j 1) (- k 1)))))
+		(define (rec-group-in no env table name members measure decs opts)
+			(lets ((names (map car members))
+					(idx (λ (g) (let loop ((ns names) (k 0)) (cond ((null? ns) (no (list "a call of no member:" g))) ((eq? (car ns) g) k) (else (loop (cdr ns) (+ k 1)))))))
+					# CALL: (λ (g t) term) for (rec_app (R g) t); X becomes XT
+					(tr (λ (e XT call)
+						(let go ((e e))
+							(cond
+								((eq? e 'X) XT)
+								((and (pair? e) (eq? (car e) 'rec_app) (pair? (cadr e)) (eq? (car (cadr e)) 'R))
+									(call (cadr (cadr e)) (go (caddr e))))
+								((and (pair? e) (memq 'R e)) (no (list "R outside a call (rec_app (R g) t):" e)))
+								((pair? e) (cons (car e) (map go (cdr e))))
+								(else e)))))
+					(hcall (λ (g t) (list 'rec_app 'R (list 'ws_pr (tag (idx g)) t))))
+					(n (length members))
+					(hbody (let loop ((ms members) (k 0))
+						(let ((b (tr (cadar ms) '(ws_snd X) hcall)))
+							(if (null? (cdr ms)) b (list 'ws_if (list 'wceq '(ws_fst X) (tag k)) b (loop (cdr ms) (+ k 1)))))))
+					(hm (tr measure '(ws_snd X) hcall))
+					(items (rec-fn-in no env table name hbody hm decs opts))
+					(n- (λ (h . parts) (apply sym (cons h parts))))
+					(step (n- name "_step")) (G (n- name "_G")) (heq (n- name "_eq")) (hEq (n- name "Eq"))
+					(u (unfolder env '())))
+				(for-each (λ (g) (if (or (env-term env g) (env-thm env g) (env-thm env (n- g "_eq")) (env-thm env (n- g "Eq")) (memq g (cons name (cdr (memq g names)))))
+						(no (list "the name is taken:" g)))) names)
+				(let ((per (map
+						(λ (mk)
+							(lets ((m (car mk)) (k (cdr mk)) (g (car m)) (X2 (list 'ws_pr (tag k) 'X))
+									(rhs (tr (cadr m) 'X (λ (h t) (list h t))))
+									# the branch of member k: the tests before it fail, its own holds unless it is the last
+									(sel (let loop ((j 0) (acc '(La1i mEqId)))
+										(cond
+											((< j k) (loop (+ j 1) (list 'mEqTrd acc (list 'La1i (list 'ws_ifF (list 'mtbir '(Teqeq1 ws_fstPr) (tag-ne j k)))))))
+											((< k (- n 1)) (list 'mEqTrd acc '(La1i (ws_ifT ws_fstPr))))
+											(else acc))))
+									(bk (subst (tr (cadr m) (list 'ws_snd X2) hcall) (list (cons 'R (list G)))))
+									(wp i (walk no env u table (list (cons (list 'ws_snd X2) '(La1i ws_sndPr))) #f #f bk 'c '() 1)))
+								(list
+									(def g (list (reg 'X 'class)) '() (list name X2))
+									(thm 'pub (n- g "_eq") (list (reg 'X 'class)) '()
+										(list 'wi '(ws_isSet X) (list 'wi (list 'ws_isSet (list step (list G) X2)) (list 'wceq (list g 'X) rhs)))
+										(list 'exp (list 'mEqTrd (list 'sylc heq (list 'sylc 'ws_prSet (list 'La1i (list 'ws_natSet (tag-nat k))) 'anl) 'anr)
+											(list 'mEqTrd sel wp))))
+									(thm 'pub (n- g "Eq") (list (reg 'X 'class) (reg 'Y 'class)) '() (list 'wi '(wceq X Y) (list 'wceq (list g 'X) (list g 'Y)))
+										(list 'Lsyl hEq '(sylc ws_prEq (La1i mEqId) Lid))))))
+						(zip members (iota 0 1 n)))))
+					(append items (map car per) (apply append (map cdr per))))))
+		(define (rec-group-try env table name members measure decs . opts)
+			(call/cc (λ (k) (rec-group-in (λ (m) (k (cons (quote rec-refused) m))) env table name members measure decs opts))))
+		(define (rec-group . args)
+			(let ((r (apply rec-group-try args)))
+				(if (and (pair? r) (eq? (car r) (quote rec-refused))) (error "rec-group:" (cdr r)) r)))))
