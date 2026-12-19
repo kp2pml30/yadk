@@ -1,0 +1,75 @@
+# Wave 4c: the compiler's result decoded against R3.1.3 `bk/defs`' `p4c_compile`, over the layout bridges of `arith`.
+# The result enters by its unfolding `ws_if (c_p4c_ok L D = sx_True) (sx_ok I) sx_err` (the `cv-eq` instance is not
+# exported yet), the image bridge a premise
+(define-library (SX bridge cc image)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(SX bridge nat tac)
+		(only (SX bridge bridge) sxb-isnat sxb-natv)
+		(prefix (only (R3.1.3 top auto) F) R3.1.3/top/auto:)
+		(prefix (only (SX bridge cc arith) F) SX/bridge/cc/arith:)
+		(prefix (only (SX cc export bk image) F) SX/cc/export/bk/image:)
+		(prefix (only (SX bridge bytes) F) SX/bridge/bytes:))
+	(export F)
+	(begin
+		(define F (unit "SX/bridge/cc/image"))
+		(import-unit F R3.1.3/top/auto:F)
+		(import-unit F SX/bridge/cc/arith:F)
+		(import-unit F SX/cc/export/bk/image:F)
+		(import-unit F SX/bridge/bytes:F)
+		(define refl '(La1i mEqId))
+		(define (fst p) `(Lsyl anl ,p))
+		(define (snd p) `(Lsyl anr ,p))
+		(define (proj k n) (if (= n 1) 'Lid (apply an (if (= k (- n 1)) '(r) (append (map (λ (_) 'l) (iota 0 1 (- n 1 k))) (if (= k 0) '() '(r)))))))
+		(define (curried n f) (fold (λ (p _) `(exp ,p)) (f (λ (k) (proj k n))) (iota 1 1 n)))
+		# the compiler's output: `ok` bytes to `bk_okv` of them, else `bk_error`
+		(def F pub sxc_out ((X class)) class #"sxb_case sym_ok (bk_okv (sxb_bytes (sx_arg1 X))) bk_error X")
+		(theorem F sxc_okvEq ((A B class)) #"A = B -> bk_okv A = bk_okv B" '(:steps (by cong)))
+		(theorem F pub sxc_outOk ((X class)) #"sxc_out (sx_ok X) = bk_okv (sxb_bytes X)"
+			'(mEqTr sxb_caseT (ax_mp (ax_mp sx_arg1Node sxb_bytesEq) sxc_okvEq)))
+		(theorem F pub sxc_outErr () #"sxc_out sx_err = bk_error" '(ax_mp (sxn_necom sym_ok_ne_err) sxb_caseF))
+		(theorem F sxc_outEq ((A B class)) #"A = B -> sxc_out A = sxc_out B" '(:steps (by cong)))
+		# sethood of the 2 results: a singleton by `upair`, `bk_okv` by replacement
+		(theorem F sxc_seqS ((a b set) (A class)) #"a =s b -> (a = A <-> b = A)"
+			'(ibid (exp (mEqTrd (Lsyl Teqcom (Lsyl (bi2i mSetEq) anl)) anr)) (exp (mEqTrd (Lsyl (bi2i mSetEq) anl) anr))))
+		(theorem F sxc_eq2 ((A B C class)) #"A = B -> (C = A <-> C = B)" '(:steps (by cong)))
+		(theorem F sxc_snEq ((a u set) (A class) (bound w z set)) #"a = A -> upair a a u -> u = {z | z = A}"
+			'(exp (!! iald w (bitrd (La1i mMember) (bitrd (Lsyl eal (Lsyl (bi1i ir_singleAt) anr))
+				(bitrd (Lsyl sxc_eq2 anl) (La1i (bicom (!! mBeta z sxc_seqS)))))))))
+		(theorem F pub sxc_snSet ((A class) (bound a u z set)) #"ws_isSet A -> ws_isSet {z | z = A}"
+			(with-dummies (w) '(!! eex a (mpi (! pairExists a a u) (!! eximd u sxc_snEq)))))
+		(theorem F pub sxc_errSet () #"ws_isSet bk_error"
+			(with-dummies (a u z) '(ax_mp (ax_mp sx_nilSet (ax_mp sx_nilSet ir_pairIsSet)) sxc_snSet)))
+		(theorem F sxc_okvFun ((bound x y z set)) #"A. y E. x A. z (z = ir_pair u1 y -> z =s x)"
+			'(!! ax_gen y (!! eximi x (!! iald z (exp (Lsyl (bi1i mSetEq) (mEqTrd anr (Lsyl Teqcom anl)))))
+				(ax_mp ir_setIsSet (ax_mp (ax_mp tu1 ws_natSet) ir_pairIsSet)))))
+		(theorem F sxc_okvMem ((Y class) (t set) (bound y z set)) #"t ec. bk_okv Y <-> E. y (y ec. Y /\ t = ir_pair u1 y)"
+			'(!! mBeta z (!! exeqd y (aneq2d sxc_seqS))))
+		(theorem F sxc_okvS ((a set) (bound x y z set)) #"ws_isSet (bk_okv a)"
+			(with-dummies (w) '(!! eximi x (!! alimi z (bitrd (La1i mMember)
+					(bitrd Lid (La1i (bitr (!! exeqi y (aneq1i (bicom mMember))) (bicom sxc_okvMem))))))
+				(ax_mp sxc_okvFun (! ax_rep x y z a _)))))
+		(theorem F pub sxc_okvSet ((Y class) (bound a set)) #"ws_isSet Y -> ws_isSet (bk_okv Y)"
+			(with-dummies (x y z) '(!! eex a (sylc sxb_setEq (Lsyl sxc_okvEq Lid) (La1i sxc_okvS)))))
+		(theorem F sxc_outIf ((p wff) (X Y class)) #"sxc_out (ws_if p X Y) = ws_if p (sxc_out X) (sxc_out Y)"
+			'(cases (mEqTrd (Lsyl sxc_outEq ws_ifT) (Lsyl Teqcom ws_ifT)) (mEqTrd (Lsyl sxc_outEq ws_ifF) (Lsyl Teqcom ws_ifF))))
+		(theorem F sxc_lt ((A B C D class)) #"A = C /\ B = D -> (paLT A B <-> paLT C D)" '(:steps (by cong)))
+		(theorem F sxc_p4_extentEq ((A B D class)) #"A = B -> p4_extent A D = p4_extent B D" '(:steps (by cong)))
+		# the check of `c_p4c_ok` is `p4c_ok`'s bound
+		(theorem F pub sxc_p4c_ok ((G T L Ld D class))
+			#"sxc_hyp G T -> sx_isc_Data T D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld -> (c_p4c_ok L D = sx_True <-> paLT (x_addr (p4_extent (p4c_total Ld) (sxb_data G D))) u80000000)"
+			(curried 4 (λ (h)
+				(lets ((e (mp* 'sxc_p4_extent (h 0) (h 2) (h 1)))
+						(aT `(Lsyl c_x_addrTy ,(fst e)))
+						(a (tr (mp* 'sxc_x_addr (fst e)) `(Lsyl sxc_x_addrEq ,(tr (snd e) `(Lsyl sxc_p4_extentEq ,(h 3)))))))
+					`(bitrd ,(mp* 'sxa_ltV aT `(La1i ,(sxb-isnat #x80000000)))
+						(Lsyl sxc_lt (iand ,a (La1i (ax_mp sx_isNat_Z ,(sxb-natv #x80000000))))))))))
+		# under `p4c_src` the decoded result `X` is `p4c_compile`, given the decoded total slot count and the image bridge
+		(theorem F pub sxc_p4c_compile ((G T L Ld D X I class))
+			#"sxc_hyp G T -> sx_isc_Data T D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld -> X = ws_if (c_p4c_ok L D = sx_True) (sx_ok I) sx_err -> sxb_bytes I = p4c_image Ld (sxb_data G D) -> p4c_src Ld (sxb_data G D) -> sxc_out X = p4c_compile Ld (sxb_data G D)"
+			(curried 7 (λ (h)
+				(let ((ok `(bitrd ,(mp* 'sxc_p4c_ok (h 0) (h 1) (h 2) (h 3)) (bicomd (Lsyl bian1 ,(h 6))))))
+					(tr `(Lsyl sxc_outEq ,(h 4)) '(La1i sxc_outIf)
+						`(Lmpd (La1i sxc_outErr) (sylc ws_ifEq ,ok (mEqTrd (La1i sxc_outOk) (Lsyl sxc_okvEq ,(h 5)))))
+						'(La1i sxb_iteIf))))))))
