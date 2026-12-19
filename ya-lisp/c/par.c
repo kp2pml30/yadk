@@ -545,17 +545,53 @@ word image_encode(const word *args) {
    return res;
 }
 
+/* the length of a symbol's name, a flat string, or -1 */
+static long name_len(word sym) {
+   word s = G(sym, 1), h = allocp(s) ? V(s) : 0;
+   if (!h)
+      return -1;
+   if (rawp(h))
+      return (h >> TPOS & 31) == TSTRING ? (long)payl_len(h) : -1;
+   return (h >> TPOS & 63) == TSTRINGWIDE ? (long)objsize(h) - 1 : -1;
+}
+
+static word name_at(word s, long i) {
+   return rawp(V(s)) ? ((byte *)s)[W + i] : immval(G(s, i + 1));
+}
+
+/* by name as (owl intern) orders them, symbols of other names last */
+static int by_name(const void *a, const void *b) {
+   word x = *(const word *)a, y = *(const word *)b;
+   long nx = name_len(x), ny = name_len(y);
+   if (nx < 0 || ny < 0)
+      return (nx < 0) - (ny < 0);
+   word s = G(x, 1), t = G(y, 1);
+   for (long i = 0; i < nx && i < ny; i++) {
+      word c = name_at(s, i), d = name_at(t, i);
+      if (c != d)
+         return c < d ? -1 : 1;
+   }
+   return (nx > ny) - (nx < ny);
+}
+
 static uint symbols_of(word root, int cons, word *out) {
    struct reach r;
    uint n = 0;
    reach(&r, root);
+   word *syms = cons ? malloc(r.n * sizeof(word) + 1) : NULL;
    for (size_t i = 0; i < r.n; i++)
       if (!rawp(V(r.all[i])) && (V(r.all[i]) >> TPOS & 63) == 4) {
+         if (syms)
+            syms[n] = r.all[i];
          n++;
-         if (cons)
-            *out = ext_cons(r.all[i], *out);
       }
    reach_free(&r);
+   if (syms) {
+      qsort(syms, n, sizeof(word), by_name);
+      for (uint i = 0; i < n; i++) /* the greatest first, as (owl intern) builds its tree fastest */
+         *out = ext_cons(syms[i], *out);
+      free(syms);
+   }
    return n;
 }
 
@@ -563,7 +599,7 @@ word image_symbols_room(const word *args) {
    return 3 * (word)symbols_of(args[0], 0, NULL);
 }
 
-/* x → the symbols it reaches */
+/* x → the symbols it reaches, by name descending */
 word image_symbols(const word *args) {
    word res = INULL;
    symbols_of(args[0], 1, &res);
