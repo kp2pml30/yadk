@@ -34,16 +34,15 @@ for the reader, entry, fixed point, upstream and project tool tests.
 
 `YA_PROF=FILE ya-lisp PROGRAM ...` (or `ya-elab`) writes a profile to FILE when
 the process ends, its first `%p` the process id, `-` for stderr; `YA_PROF_TOP`
-rows per table, 30 by default. A CPU timer samples every millisecond
-(`c/prof.c`): self is the definition whose code runs, total the definitions
-running or waiting in a continuation, both in percent and samples, by self and
-by total; collections, allocation, declared C functions (`NAME (C)`) and
-`par-map` jobs are counted too. Lambdas and continuations count as the
-definition they are in: while profiling, the code compiled for a definition ends
-with its label, `name (library)` (`owl/load.scm`), so the libraries load from
-their sources or from `$YA_LISP_CACHE/profile`, never preloaded, and ya-elab's
-result cache misses once. Code of the image's libraries is named by what they
-export; `NAME and others` is code several definitions share. Total follows a
-continuation to the first closed value that takes 1 argument, so it may stop
-early, and tail calls leave no frame. Off, the cost is a load and a branch per
-call and return.
+rows per table, 30 by default. A timer samples every millisecond of each VM
+thread's CPU time (`c/prof.c`): self is the definition whose code runs, total
+the definitions running or waiting in a continuation, both in percent and
+samples, by self and by total; collections, allocation, declared C functions
+(`NAME (C)`) and `par-map` jobs are counted too. Lambdas and continuations count
+as the definition they are in: while profiling, the code compiled for a
+definition ends with its label, `name (library)` (`owl/load.scm`), so the
+libraries load from their sources or from `profile/` of the library cache, never
+preloaded. Code of the image's libraries is named by what they export; `NAME and
+others` is code several definitions share. Total follows a continuation to the
+first closed value that takes 1 argument, so it may stop early, and tail calls
+leave no frame. Off, the cost is a load and a branch per call and return.
