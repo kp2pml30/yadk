@@ -43,4 +43,7 @@ theorem sxc_fe_fn (M I: class): $ sx_isc_Module M -> sx_isNat I -> sxb_opt sxb_f
 theorem sxc_fe_tCallOfG (M I R Y Z: class): $ sx_isc_Module M -> sx_isNat I -> sx_isc_Code R -> natv I = Y -> sxb_ap sxb_codeG R = Z -> sxb_tm (sxb_cvG sxb_codeG) (c_fe_tCallOf M I R) = fe_tCallOf (sxb_mod M) Y Z $;
 theorem sxc_tmplCall (M V R C: class): $ sx_isc_Module M -> sx_isNat V -> sx_isc_Code R -> C = sx_CCons (sx_Call V) R -> sxb_tm (sxb_cvG sxb_codeG) (c_fe_tmpl M C) = fe_tmpl (sxb_mod M) (sxb_code C) $;
 theorem sxc_tmplBr (M V R C: class): $ sx_isNat V -> sx_isc_Code R -> C = sx_CCons (sx_Br V) R -> sxb_tm (sxb_cvG sxb_codeG) (c_fe_tmpl M C) = fe_tmpl (sxb_mod M) (sxb_code C) $;
+--| `ws_at` does not see a zero padding: its cells are `mz`, which hold nothing
+theorem sxc_wsAtPad (A N K I: class) {x i b j: set}: $ ws_at (bytes_cat A N (seq_rep mz K)) I = ws_at A I $;
+theorem sxc_wsAtImage (D Z I: class): $ ws_at (ws_image D Z) I = ws_at D I $;
 theorem sxc_fe_hval (M I: class): $ sx_isc_Module M -> sx_isNat I -> natv (c_fe_hval M I) = fe_hval (sxb_mod M) (natv I) $;

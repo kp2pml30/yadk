@@ -283,11 +283,11 @@
 		(theorem F sxc_padNo ((K N class) (i b x set) (bound j set))
 			#"x es. b -> ~ E. j (bytes_at (seq_rep mz K) j b /\ pAdd N j = i)"
 			'(ax_mp (!! eex j (Lsyl sxc_mzNo (Lsyl anr (Lsyl (bi1i seq_repAt) anl)))) con2))
-		(theorem F sxc_wsAtPad ((A N K I class) (bound x i b j set)) #"ws_at (bytes_cat A N (seq_rep mz K)) I = ws_at A I"
+		(theorem F pub sxc_wsAtPad ((A N K I class) (bound x i b j set)) #"ws_at (bytes_cat A N (seq_rep mz K)) I = ws_at A I"
 			'(!! mAbsCong x (!! exeqi i (!! exeqi b (ibii
 				(iand (iand (Lsyl anl anl) (mpbid (Lsyl bior2 (Lsyl (!! sxc_padNo j) anr)) (Lsyl (bi1i (!! bytes_catAt j)) (Lsyl anr anl)))) anr)
 				(iand (iand (Lsyl anl anl) (Lsyl (bi2i (!! bytes_catAt j)) (Lsyl orl (Lsyl anr anl)))) anr))))))
-		(theorem F sxc_wsAtImage ((D Z I class)) #"ws_at (ws_image D Z) I = ws_at D I" '(!! sxc_wsAtPad x i b j))
+		(theorem F pub sxc_wsAtImage ((D Z I class)) #"ws_at (ws_image D Z) I = ws_at D I" '(!! sxc_wsAtPad x i b j))
 		(theorem F pub sxc_fe_hval ((M I class))
 			#"sx_isc_Module M -> sx_isNat I -> natv (c_fe_hval M I) = fe_hval (sxb_mod M) (natv I)"
 			(lets ((L (λ (p) `(Lsyl ,p anl)))
