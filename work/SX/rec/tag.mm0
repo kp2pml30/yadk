@@ -1,0 +1,12 @@
+import "fn.mm0";
+--| Induction on `L` from a tag-major lexicographic measure: each step lowers the natural `ws_fst`, or keeps it
+--| and lowers the natural `M`
+theorem rec_indTag {x z: set} (P: class) (M: class x) (Mz: class z) (L: wff z x)
+  (hW: $ L -> (pNat (ws_fst z) /\ paLT (ws_fst z) (ws_fst x)) \/
+    ((ws_fst z = ws_fst x /\ pNat (ws_fst x)) /\ (pNat Mz /\ paLT Mz M)) $)
+  (hM: $ x =s z -> M = Mz $) (h: $ A. z (L -> z ec. P) -> x ec. P $): $ x ec. P $;
+--| A recursion's hypothesis from a tag-major lexicographic measure on its calls
+theorem rec_hypTag (T L: class) {x z: set} (M: class x) (Mz: class z) (hM: $ x =s z -> M = Mz $)
+  (hd: $ iterEdge z x L -> (pNat (ws_fst z) /\ paLT (ws_fst z) (ws_fst x)) \/
+    ((ws_fst z = ws_fst x /\ pNat (ws_fst x)) /\ (pNat Mz /\ paLT Mz M)) $):
+  $ rec_core T L -> rec_hyp T L $;

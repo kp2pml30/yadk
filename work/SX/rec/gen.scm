@@ -255,6 +255,8 @@
 					(helpers (opt opts 'helpers '()))
 					(u (unfolder env helpers))
 					(mutation (let ((m (opt opts 'mutation '()))) (and (pair? m) (car m))))
+					# (tag-site PROC): termination by rec_hypTag, PROC of a call site gives (lower . PROOF) or (same . PROOF)
+					(tag-site (let ((o (opt opts 'tag-site #f))) (and o (car o))))
 					(step (n- "_step")) (fL (n- "_L")) (fT (n- "_T")) (fG (n- "_G"))
 					(Lat (n- "_Lat")) (cong (n- "_cong")) (Tat (n- "_Tat")) (loc (n- "_loc")) (sets (n- "_sets"))
 					(small (n- "_small")) (hM (n- "_hM")) (hyp (n- "_hyp")) (eqx (n- "_eqx")) (eqst (n- "_eqst"))
@@ -320,18 +322,27 @@
 						(thm 'local hM (list (bnd 'x) (bnd 'z)) '() (list 'wi '(weq x z) (list 'wceq (M 'x) (M 'z))) mp))
 					(map (λ (i)
 							(lets ((s (list-ref all (- i 1))) (d (list-ref decs (- i 1)))
-									(p (if (eq? d 'auto)
+									(p (λ () (if (eq? d 'auto)
 											(or (fold (λ (p l) (or p (dec-by env l (car s) (cdr s) M))) #f (opt opts 'dec-lemmas rec-dec-lemmas))
 												(dec-chain env (car s) (cdr s) M)
 												(no (list "no decrease lemma for call site" i (cdr s))))
 											d)))
+									(md (list 'wa (list 'pNat (M 'z)) (list 'paLT (M 'z) (M 'x))))
+									(fz '(ws_fst (cv z))) (fx '(ws_fst (cv x))))
 								(thm 'local (decn i) (list (reg 'x 'set) (reg 'z 'set)) '()
-									(list 'wi (list 'wa (car s) (list 'wceq '(cv z) (cdr s))) (list 'wa (list 'pNat (M 'z)) (list 'paLT (M 'z) (M 'x))))
-									p)))
+									(list 'wi (list 'wa (car s) (list 'wceq '(cv z) (cdr s)))
+										(if tag-site
+											(list 'or (list 'wa (list 'pNat fz) (list 'paLT fz fx))
+												(list 'wa (list 'wa (list 'wceq fz fx) (list 'pNat fx)) md))
+											md))
+									(if tag-site
+										(let ((r (tag-site s)))
+											(if (eq? (car r) 'lower) (list 'orld (cdr r)) (list 'orrd (list 'iand (cdr r) (p)))))
+										(p)))))
 						(iota 1 1 (+ (length all) 1)))
 					(list
 						(thm 'local hyp '() '() (list 'rec_hyp (list fT) (list fL))
-							(list '!! 'rec_hypM 'x 'z (list '!! hM 'x 'z)
+							(list '!! (if tag-site 'rec_hypTag 'rec_hypM) 'x 'z (list '!! hM 'x 'z)
 								(list 'Lsyl
 									(fold (λ (p i) (list 'rec_csE (list '! (decn i) 'x 'z) p)) 'rec_mzE (iota 1 1 (+ n 1)))
 									(list 'bi1i (list '! Lat 'z 'x)))
@@ -362,8 +373,10 @@
 
 		# --Mutual recursion: MEMBERS ((g BODY) ...), a call `g t` written (rec_app (R g) t), 1 MEASURE over X for all;
 		# 1 function NAME over (ws_pr TAG_g X), TAG_g the g's index as a numeral, made by rec-fn, then per member
-		# def g (X) = NAME (ws_pr TAG_g X), pub g_eq: ws_isSet X -> ws_isSet (NAME_step NAME_G (ws_pr TAG_g X)) -> g X =
-		# BODY (calls as `g t`), gEq; DECS per call site of NAME (members in order)
+		# def g (X) = NAME (ws_pr TAG_g X), pub g_eq: ws_isSet X -> g X = BODY (calls as `g t`; with no NAME_stepSet
+		# also ws_isSet (NAME_step NAME_G (ws_pr TAG_g X)) ->), gEq; DECS per call site of NAME (members in order).
+		# Option (tag), for a unit on SX/rec/tag: a call on an earlier member takes any argument, on its own member a
+		# smaller MEASURE (its DEC), on a later one it is refused
 		(define (tag k) (if (= k 0) '(mz) (list 'ms (tag (- k 1)))))
 		(define (tag-nat k) (if (= k 0) 'pZeroNat (list 'pSuccNat (tag-nat (- k 1)))))
 		# ~ TAG_k = TAG_j, j < k
@@ -385,15 +398,46 @@
 								(else e)))))
 					(hcall (λ (g t) (list 'rec_app 'R (list 'ws_pr (tag (idx g)) t))))
 					(n (length members))
+					# (tag): a call lowers the tag (any argument) or keeps it and lowers MEASURE; every branch tests its tag
+					(lex (and (assq 'tag opts) #t))
 					(hbody (let loop ((ms members) (k 0))
 						(let ((b (tr (cadar ms) '(ws_snd X) hcall)))
-							(if (null? (cdr ms)) b (list 'ws_if (list 'wceq '(ws_fst X) (tag k)) b (loop (cdr ms) (+ k 1)))))))
+							(if (and (null? (cdr ms)) (not lex)) b
+								(list 'ws_if (list 'wceq '(ws_fst X) (tag k)) b (if (null? (cdr ms)) '(mz) (loop (cdr ms) (+ k 1))))))))
+					(tag-of (λ (e) (let loop ((e e) (k 0))
+						(cond ((equal? e '(mz)) k) ((and (pair? e) (eq? (car e) 'ms) (pair? (cdr e))) (loop (cadr e) (+ k 1))) (else #f)))))
+					# GUARD -> its conjunct ws_fst x = TAG: (TAG . PROOF)
+					(tag-conj (λ (g)
+						(let loop ((g g) (pf 'Lid))
+							(and (pair? g) (eq? (car g) 'wa)
+								(let ((c (caddr g)))
+									(if (and (pair? c) (eq? (car c) 'wceq) (equal? (cadr c) '(ws_fst (cv x))) (tag-of (caddr c)))
+										(cons (caddr c) (list 'Lsyl 'anr pf))
+										(loop (cadr g) (list 'Lsyl 'anl pf))))))))
+					(tag-lt (λ (j k)
+						(let loop ((k k))
+							(if (= k (+ j 1)) (list 'ax_mp (tag-nat j) 'ordLtSuccSelf)
+								(list 'ax_mp (list 'ax_mp (tag-nat (- k 1)) 'ordLtSuccSelf)
+									(list 'ax_mp (loop (- k 1)) (list 'ax_mp (tag-nat j) 'ordTrans)))))))
+					(tag-site (λ (s)
+						(lets ((a (cdr s)) (c (tag-conj (car s)))
+								(j (and (pair? a) (eq? (car a) 'ws_pr) (tag-of (cadr a)))))
+							(if (not (and c j)) (no (list "a call site with no tag:" a)))
+							(lets ((k (tag-of (car c))) (fx (list 'Lsyl (cdr c) 'anl)) (fz '(mEqTrd (Lsyl ws_fstEq anr) (La1i ws_fstPr))))
+								(cond
+									((< j k)
+										(cons 'lower (list 'iand (list 'mpbird '(Lsyl bNatCong (mEqTrd (Lsyl ws_fstEq anr) (La1i ws_fstPr))) (list 'La1i (tag-nat j)))
+											(list 'mpbird (list 'Lsyl 'word_ltCongL fz) (list 'mpbird (list 'Lsyl 'ordLtCongR fx) (list 'La1i (tag-lt j k)))))))
+									((= j k)
+										(cons 'same (list 'iand (list 'mEqTrd fz (list 'Lsyl 'Teqcom fx)) (list 'mpbird (list 'Lsyl 'bNatCong fx) (list 'La1i (tag-nat k))))))
+									(else (no (list "a call raises the tag, member" k "calls member" j))))))))
 					(hm (tr measure '(ws_snd X) hcall))
 					(n- (λ (h . parts) (apply sym (cons h parts))))
 					(_ (for-each (λ (g) (if (or (env-term env g) (env-thm env g) (env-thm env (n- g "_eq")) (env-thm env (n- g "Eq")) (memq g (cons name (cdr (memq g names)))))
 							(no (list "the name is taken:" g)))) names))
-					(items (rec-fn-in no env table name hbody hm decs opts))
-					(step (n- name "_step")) (G (n- name "_G")) (heq (n- name "_eq")) (hEq (n- name "Eq"))
+					(items (rec-fn-in no env table name hbody hm decs (if lex (cons (list 'tag-site tag-site) opts) opts)))
+					(step (n- name "_step")) (G (n- name "_G")) (heq (n- name "_eq")) (hEq (n- name "Eq")) (sset (n- name "_stepSet"))
+					(sset? (any (λ (it) (and (eq? (car (cadr it)) 'theorem) (eq? (cadr (cadr it)) sset))) items))
 					(u (unfolder env '())))
 				(let ((per (map
 						(λ (mk)
@@ -403,16 +447,22 @@
 									(sel (let loop ((j 0) (acc '(La1i mEqId)))
 										(cond
 											((< j k) (loop (+ j 1) (list 'mEqTrd acc (list 'La1i (list 'ws_ifF (list 'mtbir '(Teqeq1 ws_fstPr) (tag-ne j k)))))))
-											((< k (- n 1)) (list 'mEqTrd acc '(La1i (ws_ifT ws_fstPr))))
+											((or lex (< k (- n 1))) (list 'mEqTrd acc '(La1i (ws_ifT ws_fstPr))))
 											(else acc))))
 									(bk (subst (tr (cadr m) (list 'ws_snd X2) hcall) (list (cons 'R (list G)))))
 									(wp i (walk no env u table (list (cons (list 'ws_snd X2) '(La1i ws_sndPr))) #f #f bk 'c '() 1)))
 								(list
 									(def g (list (reg 'X 'class)) '() (list name X2))
-									(thm 'pub (n- g "_eq") (list (reg 'X 'class)) '()
-										(list 'wi '(ws_isSet X) (list 'wi (list 'ws_isSet (list step (list G) X2)) (list 'wceq (list g 'X) rhs)))
-										(list 'exp (list 'mEqTrd (list 'sylc heq (list 'sylc 'ws_prSet (list 'La1i (list 'ws_natSet (tag-nat k))) 'anl) 'anr)
-											(list 'mEqTrd sel wp))))
+									# with NAME_stepSet the step's sethood is no premise
+									(if sset?
+										(lets ((px (list 'sylc 'ws_prSet (list 'La1i (list 'ws_natSet (tag-nat k))) 'Lid)))
+											(thm 'pub (n- g "_eq") (list (reg 'X 'class)) '()
+												(list 'wi '(ws_isSet X) (list 'wceq (list g 'X) rhs))
+												(list 'mEqTrd (list 'sylc heq px (list 'Lsyl sset px)) (list 'mEqTrd sel wp))))
+										(thm 'pub (n- g "_eq") (list (reg 'X 'class)) '()
+											(list 'wi '(ws_isSet X) (list 'wi (list 'ws_isSet (list step (list G) X2)) (list 'wceq (list g 'X) rhs)))
+											(list 'exp (list 'mEqTrd (list 'sylc heq (list 'sylc 'ws_prSet (list 'La1i (list 'ws_natSet (tag-nat k))) 'anl) 'anr)
+												(list 'mEqTrd sel wp)))))
 									(thm 'pub (n- g "Eq") (list (reg 'X 'class) (reg 'Y 'class)) '() (list 'wi '(wceq X Y) (list 'wceq (list g 'X) (list g 'Y)))
 										(list 'Lsyl hEq '(sylc ws_prEq (La1i mEqId) Lid))))))
 						(zip members (iota 0 1 n)))))

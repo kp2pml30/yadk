@@ -24,3 +24,5 @@ theorem sxa_ltCons (A B: class):
 theorem sxa_lenTy (T L: class) {x: set} (hT: $ x ec. T -> sx_sized x $): $ sx_isList T L -> sx_isNat (list_len L) $;
 theorem sxa_nthTy (T L K: class) {x: set} (hT: $ x ec. T -> sx_sized x $):
   $ sx_isList T L -> sx_isNat K -> paLT (natv K) (natv (list_len L)) -> list_nth_or L K sx_Z e. T $;
+theorem sxa_xatG (N EN: class) {t s m c: set} (E: class t) (Em: class m) (hEm: $ t = m -> E = Em $) (hmN: $ m = N -> Em = EN $):
+  $ pNat N -> pNat EN -> x_at (relationClass t s (s = E)) N = EN $;
