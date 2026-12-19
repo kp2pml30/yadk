@@ -13,6 +13,8 @@
 		(import-unit F xreC:F)
 		(theorem F sxp_tyI64 () #"ms mz e. ws_types"
 			'(!! eximi a (iand Lid (Lsyl (bi2i ws_typesAt) orr)) (ws_natSet (pSuccNat pZeroNat))))
+		(theorem F sxp_octet ((X class)) #"pNat X -> paLT X word_mod8 -> X e. seq_octets"
+			'(exp @ !! opsUseNat x anl @ Lsyl (!! iex x) @ iand (Lsyl anr anr) @ Lsyl (bi2i seq_octetsAt) @ sylc fga_below anr (Lsyl anr anl)))
 		(theorem F sxp_nthV ((L V W X class)) #"V = W -> (ws_nth L V X <-> ws_nth L W X)" (proof (by cong)))
 		(theorem F sxp_w32C ((A B class)) #"A = B -> (ws_w32 A <-> ws_w32 B)" '(aneqd bNatCong word_ltCongL))
 		# The empty code, `br` and `loop`, and `block` with its hypotheses apart
