@@ -7,7 +7,7 @@
 	(import (owl toplevel) (ya store)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
 		(core error) (core context) (core conv) (core tactic) (core steps) (core replay) (core mm1) (core text) (out mmu) (out mmb))
-	(export opt decl-error public flat-decls notation-kinds unshare run-decls entries-pieces)
+	(export opt decl-error public flat-decls notation-kinds unshare run-decls entries-pieces proof-names)
 	(begin
 		# a run: the options of the command line and what the file sets
 		(define (opt run k) (get run k #f))

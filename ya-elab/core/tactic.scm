@@ -589,8 +589,17 @@
 		# when a tactic of a proof form made it, and then no part of it has
 		(define (elab-proof pre tgt path virtual s)
 			(define (inner virtual) (and (eq? virtual 'made) virtual))
-			# a part used again (eq?) at the same target is its node again, unless it left goals: 'shared
-			# maps each part to its (target . node)s, by the targets resolved, as unification only binds more
+			# a part used again (eq?) at the same target is its node again, unless it left goals or
+			# metavariables it made without a value, which each use has its own of (with-dummies counts
+			# them): 'shared maps each part to its (target . node)s, by the targets resolved, as
+			# unification only binds more
+			(define (metas-made s) (caddr ((store-stats (state-get s 'S)) (state-get s 'st))))
+			(define (bound-since? s from)
+				(lets ((S (state-get s 'S)) (st (state-get s 'st)) (mterms (or (state-get s 'mterms) empty)))
+					(let loop ((i from) (to (metas-made s)))
+						(or (>= i to)
+							(let ((m (get mterms i #f)))
+								(and m (lets ((kind x ts ((store-view S) st ((store-deref S) st m)))) (not (eq? kind 'meta))) (loop (+ i 1) to)))))))
 			(define (proof pre tgt path virtual s)
 				(if (pair? pre)
 					(lets ((S (state-get s 'S))
@@ -600,8 +609,8 @@
 							(seen (assq t (get memo pre '()))))
 						(if seen
 							(ok (cdr seen) s)
-							(let ((r (proof-of pre tgt path virtual s)))
-								(if (and (result-ok? r) (eq? (state-get (result-state r) 'pending) (state-get s 'pending)))
+							(let* ((m0 (metas-made s)) (r (proof-of pre tgt path virtual s)))
+								(if (and (result-ok? r) (eq? (state-get (result-state r) 'pending) (state-get s 'pending)) (bound-since? (result-state r) m0))
 									(lets ((s (result-state r))
 											(t st ((store-resolve S) (state-get s 'st) tgt))
 											(memo (or (state-get s 'shared) empty)))
@@ -940,14 +949,15 @@
 										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path 'metas (meta-notes s (shown-metas s (list e)))))
 										(values e s))))
 							# a node refine shared, or a have's proof used again, is 1 proof again: 'extract-walk maps
-							# it to its (within . proof)s
+							# it to its proof. A walked node reaches no have being walked, whatever within is: a cycle
+							# through it fails the first walk, which goes round it once more before the memo has it
 							(define (walk node s within)
 								(if (memq (car node) '(app conv))
-									(let* ((memo (or (state-get s 'extract-walk) empty)) (seen (assoc within (get memo node '()))))
-										(if seen
-											(values (cdr seen) s)
-											(lets ((p s (walk-node node s within)) (memo (or (state-get s 'extract-walk) empty)))
-												(values p (state-put s 'extract-walk (put memo node (cons (cons within p) (get memo node '()))))))))
+									(let ((p (get (or (state-get s 'extract-walk) empty) node #f)))
+										(if p
+											(values p s)
+											(lets ((p s (walk-node node s within)))
+												(values p (state-put s 'extract-walk (put (or (state-get s 'extract-walk) empty) node p))))))
 									(walk-node node s within)))
 							(define (walk-node node s within)
 								(case (car node)
