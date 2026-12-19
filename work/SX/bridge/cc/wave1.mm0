@@ -7,4 +7,4 @@ import "top.mm0";
 import "inj.mm0";
 import "tabinv.mm0";
 import "next.mm0";
-import "../../cc/export/bk/image.mm0";
+import "../../cc/full/all.mm0";

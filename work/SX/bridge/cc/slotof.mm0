@@ -1,0 +1,9 @@
+import "slots.mm0";
+import "../../cc/full/bk/layout.mm0";
+theorem sxbs_slotOfV (N I S: class): $ pNat I -> pNat S -> pAdd (pAdd S I) u1 = N -> bk_slotOf N (bk_num I) = S $;
+theorem sxbs_slotOf0 (N I: class): $ pNat I -> ~ paLT I N -> bk_slotOf N (bk_num I) = mz $;
+--| `c_bk_slotOf` under instances of the homomorphisms of `nat_lt`, `nat_sub`, `nat_pred`
+theorem sxbs_slotOf (N X: class): $ sx_isNat N -> sx_isNat X -> (nat_lt X N = sx_True <-> paLT (natv X) (natv N)) ->
+  (~ paLT (natv N) (natv X) -> pAdd (natv (nat_sub N X)) (natv X) = natv N) ->
+  (~ natv (nat_sub N X) = mz -> ms (natv (nat_pred (nat_sub N X))) = natv (nat_sub N X)) ->
+  bk_slotOf (natv N) (bk_num (natv X)) = natv (c_bk_slotOf N X) $;

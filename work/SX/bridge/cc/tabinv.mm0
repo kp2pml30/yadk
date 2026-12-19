@@ -1,6 +1,6 @@
 import "data.mm0";
 import "wasmfn.mm0";
-import "../../cc/export/top/data.mm0";
+import "../../cc/full/top/data.mm0";
 --| the values a row of type `Y` may hold, by the constructor of `Y`
 def sxb_vfit (Y: class) {.x: set}: class = $ {x | (sx_head Y = sym_tCode -> sx_head x = sym_codeV) /\ (sx_head Y = sym_tTable -> sx_head x = sym_handleV) /\ (sx_head Y = sym_tMem -> sx_head x = sym_handleV) /\ (sx_head Y = sym_tWord -> sx_head x = sym_wordV)} $;
 --| a `Tab c` whose values all fit its type

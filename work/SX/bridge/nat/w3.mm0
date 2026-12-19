@@ -1,0 +1,9 @@
+import "shift.mm0";
+--| Wave 3a: `wr_lo`/`wr_hi`, `nat_half`
+theorem sxa_m256inj (A B: class): $ pNat A -> pNat B -> pMul word_mod8 A = pMul word_mod8 B -> A = B $;
+theorem sxa_halfV (X: class): $ sx_isNat X -> word_div (natv X) u2 (natv (nat_half X)) $;
+theorem sxa_wrLoV (X: class): $ sx_isNat X -> natv (c_wr_lo X) = wr_lo (natv X) $;
+theorem sxa_wrHiEx (X: class): $ sx_isNat X -> x_digit (wr_lo (natv X)) (natv (nat_hi8 X)) = natv X $;
+theorem sxa_wrHiV (X: class): $ sx_isNat X -> natv (c_wr_hi X) = wr_hi (natv X) $;
+theorem sxa_arg2Node (S A B L: class): $ sx_arg2 (sx_node S (ws_pr A (ws_pr B L))) = B $;
+theorem sxa_nilSized: $ sx_sized sx_Nil $;
