@@ -7,7 +7,7 @@
 #ifndef PROF_H
 #define PROF_H
 
-#include <stdatomic.h>
+#include <signal.h>
 #include <stddef.h>
 
 #include "ovm.h"
@@ -15,7 +15,7 @@
 struct vm;
 struct prof;
 
-extern atomic_int prof_tick;         /* 1 after a tick, until a VM takes it */
+extern _Thread_local volatile sig_atomic_t prof_tick; /* 1 after a tick of this thread's CPU timer, until its VM takes it */
 extern _Thread_local int prof_pending; /* whether this thread's VM took a tick and waits for a ret */
 
 /* profiling v, its report to be written to path, "-" for stderr, its first %p the process id */

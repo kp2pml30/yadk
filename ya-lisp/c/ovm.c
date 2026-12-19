@@ -795,7 +795,7 @@ apply: /* apply something at ob to values in regs */
          A2 = G(A0, ip[1]);
          NEXT(3);
       case 3: /* goto f nargs */
-         if (__builtin_expect(atomic_load_explicit(&prof_tick, memory_order_relaxed), 0))
+         if (__builtin_expect(prof_tick, 0))
             prof_take(v, ob, R[1], 0);
          ob = (word *)A0;
          acc = ip[1];
@@ -910,7 +910,7 @@ apply: /* apply something at ob to values in regs */
          R[ip[p]] = (word)tuple;
          NEXT(s + 1); }
       case 24: /* ret val == implicit call r3 with 1 arg */
-         if (__builtin_expect(atomic_load_explicit(&prof_tick, memory_order_relaxed) | prof_pending, 0))
+         if (__builtin_expect(prof_tick | prof_pending, 0))
             prof_take(v, ob, R[1], R[3]);
          ob = (word *)R[3];
          R[3] = A0;
@@ -1070,7 +1070,7 @@ apply: /* apply something at ob to values in regs */
             room += e->room_of((word[]){ A1, A2, A3 });
          ROOM(room + sizeof msg / W + 2);
          res = ext_call(v, e, (word[]){ A1, A2, A3 }, msg, sizeof msg, &culprit);
-         if (__builtin_expect(atomic_load_explicit(&prof_tick, memory_order_relaxed), 0))
+         if (__builtin_expect(prof_tick, 0))
             prof_ext(v, e->name);
          if (!res)
             error(62, mkstring(v, msg), culprit);

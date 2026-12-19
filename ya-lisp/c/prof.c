@@ -1,17 +1,19 @@
-#define _POSIX_C_SOURCE 200809L
+#define _GNU_SOURCE /* sigev_notify_thread_id, gettid */
 
 #include <pthread.h>
 #include <signal.h>
-#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
 
 #include "prof.h"
 #include "vm.h"
+
+#ifndef sigev_notify_thread_id /* glibc before 2.41 */
+#define sigev_notify_thread_id _sigev_un._tid
+#endif
 
 #define TICK_US              1000
 #define DEPTH                4096 /* continuations followed in a stack sample */
@@ -20,7 +22,7 @@
 #define PROCHDR              make_header(0, TPROC)
 #define CLOSHDR              make_header(0, TCLOS)
 
-atomic_int prof_tick;
+_Thread_local volatile sig_atomic_t prof_tick;
 _Thread_local int prof_pending;
 static struct prof *profile;  /* the main VM's, which par-map workers' profiles are merged into */
 static pthread_mutex_t merging = PTHREAD_MUTEX_INITIALIZER;
@@ -54,11 +56,21 @@ struct prof {
    uint64_t gc_ns, alloc;
    size_t alloc_mark;          /* the heap's used words after the last collection */
    struct timespec cpu0;
+   timer_t timer;              /* of the CPU time of the thread running the VM, if timed */
+   int timed;
 };
 
 static void oom(void) {
    fputs("error: out of memory\n", stderr);
    exit(1);
+}
+
+/* whether a tick came, the tick taken */
+static int took(void) {
+   if (!prof_tick)
+      return 0;
+   prof_tick = 0;
+   return 1;
 }
 
 uint64_t prof_now(void) {
@@ -259,21 +271,33 @@ static struct entry *running(struct prof *p, const word *code, word callable) {
    return e;
 }
 
+/* delivered to the thread whose CPU timer ticked */
 static void on_tick(int sig) {
    (void)sig;
-   atomic_store_explicit(&prof_tick, 1, memory_order_relaxed);
+   prof_tick = 1;
 }
 
+/* v's profile, with a timer of this thread's CPU time */
 static struct prof *new_prof(struct vm *v) {
    struct prof *p = calloc(1, sizeof *p);
+   struct sigevent ev = { .sigev_notify = SIGEV_THREAD_ID, .sigev_signo = SIGPROF };
+   struct itimerspec every = { { 0, TICK_US * 1000 }, { 0, TICK_US * 1000 } };
    if (!p || !(p->entries = calloc(p->cap = 1 << 14, sizeof *p->entries)))
       oom();
+   ev.sigev_notify_thread_id = gettid();
    p->alloc_mark = v->fp - v->memstart;
+   p->timed = timer_create(CLOCK_THREAD_CPUTIME_ID, &ev, &p->timer) == 0 && timer_settime(p->timer, 0, &every, NULL) == 0;
+   if (!p->timed)
+      fputs("error: YA_PROF: no CPU timer for a thread, it goes unsampled\n", stderr);
+   prof_tick = prof_pending = 0;
    v->prof = p;
    return p;
 }
 
 static void free_prof(struct prof *p) {
+   if (p->timed)
+      timer_delete(p->timer);
+   prof_tick = prof_pending = 0;
    for (size_t i = 0; i < p->nnames; i++)
       free(p->names[i].label);
    free(p->names), free(p->byname), free(p->entries), free(p->path), free(p);
@@ -312,12 +336,16 @@ void prof_merge(struct vm *v) {
 }
 
 void prof_start(struct vm *v, const char *path) {
-   struct prof *p = new_prof(v);
    const char *top = getenv("YA_PROF_TOP");
    struct sigaction sa = { 0 };
-   struct itimerval it = { { 0, TICK_US }, { 0, TICK_US } };
    const char *pid = strstr(path, "%p");
    size_t len = strlen(path) + 24;
+   struct prof *p;
+   sa.sa_handler = on_tick;
+   sa.sa_flags = SA_RESTART;
+   sigemptyset(&sa.sa_mask);
+   sigaction(SIGPROF, &sa, NULL);
+   p = new_prof(v);
    if (!(p->path = malloc(len)))
       oom();
    if (pid)
@@ -327,11 +355,6 @@ void prof_start(struct vm *v, const char *path) {
    p->top = top && atol(top) > 0 ? atol(top) : 30;
    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &p->cpu0);
    profile = p;
-   sa.sa_handler = on_tick;
-   sa.sa_flags = SA_RESTART;
-   sigemptyset(&sa.sa_mask);
-   sigaction(SIGPROF, &sa, NULL);
-   setitimer(ITIMER_PROF, &it, NULL);
 }
 
 static void count(struct prof *p, const word *code, word callable, word stamp) {
@@ -373,7 +396,7 @@ static void stack(struct prof *p, const word *code, word callable, word cont) {
 
 void prof_take(struct vm *v, const word *code, word callable, word cont) {
    struct prof *p = v->prof;
-   if (atomic_exchange_explicit(&prof_tick, 0, memory_order_relaxed) && p) {
+   if (took() && p) {
       running(p, code, callable)->self++;
       p->samples++;
       prof_pending = 1;
@@ -388,7 +411,7 @@ void prof_take(struct vm *v, const word *code, word callable, word cont) {
 void prof_ext(struct vm *v, const char *name) {
    struct prof *p = v->prof;
    char label[96];
-   if (!atomic_exchange_explicit(&prof_tick, 0, memory_order_relaxed) || !p)
+   if (!took() || !p)
       return;
    snprintf(label, sizeof label, "%s (C)", name);
    struct entry *e = entry(p, mix(label_key(label, strlen(label)), 2), 0);
@@ -405,7 +428,7 @@ void prof_collected(struct vm *v, uint64_t t0, size_t used) {
    p->gc_ns += prof_now() - t0;
    p->alloc += used - p->alloc_mark;
    p->alloc_mark = v->fp - v->memstart;
-   if (atomic_exchange_explicit(&prof_tick, 0, memory_order_relaxed))
+   if (took())
       p->gc_ticks++;
 }
 
@@ -553,13 +576,13 @@ static void report(struct prof *p, FILE *out) {
 
 void prof_finish(struct vm *v) {
    struct prof *p = v->prof;
-   struct itimerval off = { 0 };
    FILE *out;
    if (!p)
       return;
-   setitimer(ITIMER_PROF, &off, NULL);
+   if (p->timed)
+      timer_delete(p->timer);
+   p->timed = 0;
    signal(SIGPROF, SIG_IGN);
-   atomic_store(&prof_tick, 0);
    p->alloc += (v->fp - v->memstart) - p->alloc_mark;
    out = strcmp(p->path, "-") ? fopen(p->path, "w") : stderr;
    if (out) {
