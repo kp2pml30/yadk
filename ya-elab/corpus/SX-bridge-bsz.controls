@@ -7,8 +7,8 @@
 		],
 		[
 			"cv-is-offset",
-			"natv (c_p4c_cv__at_cv_eq X H) = p4c_cv (sxb_gl (sxb_blkG sxb_codeG) X) (sxb_ap (sxb_cvG sxb_codeG) H) $;",
-			"natv (c_p4c_cv__at_cv_eq X H) = p4c_bs (sxb_gl (sxb_blkG sxb_codeG) X) (sxb_ap (sxb_cvG sxb_codeG) H) $;"
+			"sx_isc_CodeVal H ->\n  natv (c_p4c_cv__at_cv_eq X H) = p4c_cv (sxb_gl (sxb_blkG sxb_codeG) X) (sxb_ap (sxb_cvG sxb_codeG) H) $;",
+			"sx_isc_CodeVal H ->\n  natv (c_p4c_cv__at_cv_eq X H) = p4c_bs (sxb_gl (sxb_blkG sxb_codeG) X) (sxb_ap (sxb_cvG sxb_codeG) H) $;"
 		]
 	],
 	"source": [

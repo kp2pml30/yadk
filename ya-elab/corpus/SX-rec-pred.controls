@@ -43,7 +43,7 @@
 			[["SX/rec/gen.scm", "rec_natPredDec rec_natPredDecH))", "rec_natPredDec))"]],
 			"SX/rec/pred",
 			"-",
-			"no decrease lemma for call site"
+			"rec-fn plp: no decrease lemma for call site"
 		],
 		[
 			"plp-zero-fuel-called",
@@ -56,7 +56,7 @@
 			],
 			"SX/rec/pred",
 			"-",
-			"no decrease lemma for call site"
+			"rec-fn plp: no decrease lemma for call site"
 		]
 	]
 }

@@ -31,8 +31,17 @@ spread() {
 	printf '(define (tally . xs) (length xs))\n(define (spread f x) (f %s))\n' "$(seq -f '(+ x %g)' -s ' ' 0 $(($1 - 1)))"
 	printf '(define (main sys) (debug-print (spread tally 1)) 0)\n'
 }
-check call-248 0 248 "$(spread 248)"
-check call-249 1 "$too_many" "$(spread 249)"
+check call-249 0 249 "$(spread 249)"
+check call-250 1 "$too_many" "$(spread 250)"
+
+# N parameters passed on rotated, one cycle through all argument registers: its save takes the
+# register past them, the last that fits a byte at 248
+rotate() {
+	printf '(define (g . xs) xs)\n(define (f %s) (g %s p0))\n' "$(seq -f 'p%g' -s ' ' 0 $(($1 - 1)))" "$(seq -f 'p%g' -s ' ' 1 $(($1 - 1)))"
+	printf '(define (main sys) (let ((r (f %s))) (debug-print (list (length r) (car r) (list-ref r %d)))) 0)\n' "$(seq -s ' ' 0 $(($1 - 1)))" $(($1 - 1))
+}
+check rotate-248 0 '(248 1 0)' "$(rotate 248)"
+check rotate-249 1 "$too_many" "$(rotate 249)"
 
 # var-args stores the rest list in the register past the fixed ones: R[acc + 3]
 check var-args-248 0 '(0 245 2 (246 247))' "(define (g $(seq -f 'a%g' -s ' ' 0 245) . rest) (list a0 a245 (length rest) rest))

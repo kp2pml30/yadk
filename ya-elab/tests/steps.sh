@@ -5,7 +5,8 @@
 #   elaborates its units itself; steps-bad.scm's reports in both formats, as tests/steps/*.expect
 #   pins them
 # - theorems in steps are the same MMB and MMU as with the nested terms; 60 steps that each use the
-#   one before twice stay small; --profile times units; a negative control for a unit's theorem
+#   one before twice stay small, as do 200 doublings in 1 term and 60 Fibonacci haves, in every mode;
+#   --profile times units; a negative control for a unit's theorem
 # - tactics are in scope as declarations are, each name once; a proof whose tactic has no certificate
 #   writes nothing and is reported again from the cache, as the certificate reported makes it pass
 # Usage: steps.sh YA-LISP SCRATCH
@@ -27,7 +28,7 @@ check() {
 	local file=$1 name=$2
 	shift 2
 	code=0
-	"$lisp" "$file" check "$@" >"$s/$name.log" 2>&1 || code=$?
+	timeout "${limit:-600}" "$lisp" "$file" check "$@" >"$s/$name.log" 2>&1 || code=$?
 }
 
 # good FILE NAME: FILE elaborates in every mode to the same output, NAME.mmb and NAME.mmu
@@ -158,6 +159,26 @@ good "$s/tree/doubled.scm" doubled
 size=$(stat -c %s "$s/doubled.mmb")
 ((size < 4096)) || fail "60 doubling steps are an MMB of $size bytes"
 echo "steps: 60 doubling steps are an MMB of $size bytes"
+# the same as 1 term whose parts are used again (eq?), 2^200 as a tree: refine, extract, replay and
+# the writers take each part once
+unit shared '' "
+(theorem F dup ((a wff) (h1 #\"a\") (h2 #\"a\")) #\"a\" '(ax_mp (ax_mp ax_1 h1) h2))
+(define (doubling k p) (if (= k 0) p (doubling (- k 1) (list 'dup p p))))
+(theorem F doubled ((a wff) (h0 #\"a\")) #\"a\" (doubling 200 'h0))"
+# and as 60 haves, each proved from the 2 before it, reached by paths of other haves: extract walks
+# each have's proof once. Each check takes a second, and a part taken once per use, 2^200 or
+# fib(60) of them, would never end: the limit of 60 s and the unification steps are the bound
+haves=" (have 'h1 \"a\" (refine '(dup h0 h0)))"
+for i in {2..60}; do haves+=" (have 'h$i \"a\" (refine '(dup h$((i - 1)) h$((i - 2)))))"; done
+unit haved '' "
+(theorem F dup ((a wff) (h1 #\"a\") (h2 #\"a\")) #\"a\" '(ax_mp (ax_mp ax_1 h1) h2))
+(theorem F haved ((a wff) (h0 #\"a\")) #\"a\" (tac-then$haves (refine '(dup h60 h59))))"
+for name in shared haved; do
+	program $name $name
+	limit=60 good "$s/tree/$name.scm" $name
+	grep -q '; [0-9]\{1,3\} unification steps$' "$s/$name.log" || fail "$name: not linear" "$(<"$s/$name.log")"
+done
+echo "steps: 200 doublings in 1 term and 60 Fibonacci haves are MMBs of $(stat -c %s "$s/shared.mmb") and $(stat -c %s "$s/haved.mmb") bytes, on both stores, 1 and 3 jobs, a cache and --emit"
 
 # tactics. error NAME WANT: the program fails with a line that has WANT
 error() {

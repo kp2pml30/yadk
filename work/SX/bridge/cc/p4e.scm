@@ -1,0 +1,18 @@
+# The byte-access elements `c-p4-eLoad8`, `c-p4-eStore8`, `c-p4-eZx8`, `c-p4-eShl32` against R3.1.3's
+(define-library (SX bridge cc p4e)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (SX bridge cc emit) sxe-emit)
+		(prefix (only (SX bridge cc emit) F) SX/bridge/cc/emit:))
+	(export F)
+	(begin
+		(define F (unit "SX/bridge/cc/p4e"))
+		(import-unit F SX/bridge/cc/emit:F)
+		(define emits '(c_bk_e2 c_bk_e3 c_bk_e4 c_bk_4 c_x_rexW c_x_escape c_p4_b6 c_p4_b88 c_p4_bc0 c_p4_bc1 c_p4_be1))
+		(define olds '(bk_e2 bk_e3 bk_e4 bk_4 p4_b6 p4_b88 p4_bc0 p4_bc1 p4_be1))
+		(define (el sx old) (sxe-emit (list sx) (cons sx emits) (list old) (cons old olds) 0 '(((c_bk_ten) (La1i c_bk_tenTy) (La1i sxc_bk_ten)))))
+		(theorem F pub sxc_p4_eLoad8 () #"sxb_bytes c_p4_eLoad8 = p4_eLoad8" (el 'c_p4_eLoad8 'p4_eLoad8))
+		(theorem F pub sxc_p4_eStore8 () #"sxb_bytes c_p4_eStore8 = p4_eStore8" (el 'c_p4_eStore8 'p4_eStore8))
+		(theorem F pub sxc_p4_eZx8 () #"sxb_bytes c_p4_eZx8 = p4_eZx8" (el 'c_p4_eZx8 'p4_eZx8))
+		(theorem F pub sxc_p4_eShl32 () #"sxb_bytes c_p4_eShl32 = p4_eShl32" (el 'c_p4_eShl32 'p4_eShl32))))

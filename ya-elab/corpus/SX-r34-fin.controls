@@ -38,7 +38,7 @@
 			],
 			"SX/bridge/cc/fin",
 			"-",
-			"undecided"
+			"rec-case sxc_r34_iterStep: undecided"
 		],
 		[
 			"stop-test-inverted",
