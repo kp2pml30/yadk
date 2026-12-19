@@ -2,6 +2,8 @@ import "fold.mm0";
 import "eqs.mm0";
 import "pred.mm0";
 import "nat.mm0";
+import "body.mm0";
+import "../nat/lcase.mm0";
 import "../nat/arith.mm0";
 --| The term decoder as a graph, for the Option of a node
 def sxbn_tmG (G: class) {.x: set}: class = $ sxb_fn x (sxb_tm G x) $;
@@ -18,3 +20,7 @@ theorem sxbn_node (T G L J M N LL JJ: class) {g: set} (hG: $ g ec. T -> ws_isSet
   $ sxx_allSized T -> sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_isNat N ->
     bk_body LL JJ = sxb_opt (sxbn_tmG G) mz (c_bk_body L J) ->
     bk_node LL JJ (natv M) (natv N) = sxb_opt (sxbn_tmG G) mz (c_bk_node L J M N) $;
+--| The same over the decoded block list
+theorem sxbn_bnode (T K L J M N: class) {g: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+  $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_isNat N ->
+    bk_node (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = sxb_opt (sxbb_tmG K) mz (c_bk_node L J M N) $;

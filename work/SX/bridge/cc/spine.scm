@@ -10,7 +10,8 @@
 		(prefix (only (SX bridge cc eqs) F) SX/bridge/cc/eqs:)
 		(prefix (only (SX bridge cc pred) F) SX/bridge/cc/pred:)
 		(prefix (only (SX bridge cc nat) F) SX/bridge/cc/nat:)
-		(only (SX bridge nat eqs) sxn-case)
+		(prefix (only (SX bridge cc body) F) SX/bridge/cc/body:)
+		(prefix (only (SX bridge nat lcase) F) SX/bridge/nat/lcase:)
 		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:))
 	(export F)
 	(begin
@@ -19,6 +20,8 @@
 		(import-unit F SX/bridge/cc/eqs:F)
 		(import-unit F SX/bridge/cc/pred:F)
 		(import-unit F SX/bridge/cc/nat:F)
+		(import-unit F SX/bridge/cc/body:F)
+		(import-unit F SX/bridge/nat/lcase:F)
 		(import-unit F SX/bridge/nat/arith:F)
 		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
 		(define (tr . l) (trl l))
@@ -35,14 +38,6 @@
 		(define (node h n) `(La1i ,(mpl (string->symbol (string-append "sx_" (symbol->string h) "_set")) (rep 'ws_setSet n))))
 		(define hd '(mEqTrd (Lsyl sx_headEq (La1i mEqId)) (La1i sx_headNode)))
 		(define (hne h k) `(mtbird (Lsyl Teqeq1 ,hd) (La1i ,(sx-sym-ne h k))))
-		# `list_nth_or` at Nil, node 0 and past it, as G's `sxa_nth*` (SX/bridge/nat/lcase)
-		(define (nth-case . xs) (λ (env) (cons 'local (cdr (apply sxn-case (cons env xs))))))
-		(define nth-cons '((ws_isSet H) (ws_isSet L) (sx_sized (sx_Cons H L)) (ws_isSet D)))
-		(generate F (λ (env m) (map (λ (c) (c env)) (list
-			(nth-case 'sxbp_nthN 'list_nth_or '((sx_Nil) B D) '((sx_sized (sx_Nil)) (ws_isSet B) (ws_isSet D)) 'D)
-			(nth-case 'sxbp_nthZ 'list_nth_or '((sx_Cons H L) (sx_Z) D) nth-cons 'H)
-			(nth-case 'sxbp_nthS 'list_nth_or '((sx_Cons H L) B D) (append nth-cons '((sx_isNat B) (wn (wceq (sx_head B) (sym_Z)))))
-				'(list_nth_or L (nat_pred B) D))))))
 		# the decoded Option of a term
 		(def F sxbn_tmG ((G class) (dummy x set)) class #"sxb_fn x (sxb_tm G x)")
 		(theorem F sxbp_tmGAt ((G X class)) #"ws_isSet X -> ws_isSet (sxb_tm G X) -> sxb_ap (sxbn_tmG G) X = sxb_tm G X"
@@ -57,7 +52,7 @@
 			'(ax_mp sx_headNode (ax_mp sxbp_nilSz (ax_mp sx_Nil_set sxbe_optNil))))
 		(theorem F sxbp_nthNil ((J class)) #"ws_isSet J -> list_nth_or (c_bk_opt_list sx_Nil) J sx_None = sx_None"
 			`(mEqTrd (sxn_syl3 list_nth_orEq (La1i sxbp_optNil) ,refl ,refl)
-				,(app 'sxbp_nthN '(La1i sxbp_nilSz) 'Lid '(La1i sx_None_set))))
+				,(app 'sxa_nthN '(La1i sxbp_nilSz) 'Lid '(La1i sx_None_set))))
 		(theorem F sxbp_nilR ((E J class))
 			#"sx_isNat J -> sxb_opt E mz (list_nth_or (c_bk_opt_list sx_Nil) (nat_pred J) sx_None) = mz"
 			'(mEqTrd (Lsyl sxbp_optCg (Lsyl sxbp_nthNil (Lsyl sx_indSet nat_predTy))) (La1i sxb_optNone)))
@@ -80,12 +75,12 @@
 			#"sxx_allSized T -> sx_isc_Term T X -> sx_isList (sxt_c_Term T) R -> list_nth_or (c_bk_opt_list (sx_Cons X R)) sx_Z sx_None = sx_Some X"
 			(lets ((h (λ (i) (pj 3 i))) (c `(sxn_syl3 sxbp_cons ,(h 1) ,(h 2) ,(h 3))))
 				(wrap 3 `(mEqTrd (sxn_syl3 list_nth_orEq (Lsyl anl ,c) ,refl ,refl)
-					,(apply app (append (cons 'sxbp_nthZ (cons-sets h)) (list `(Lsyl anr ,c) '(La1i sx_None_set))))))))
+					,(apply app (append (cons 'sxa_nthZ (cons-sets h)) (list `(Lsyl anr ,c) '(La1i sx_None_set))))))))
 		(theorem F sxbp_nS ((T X R J class))
 			#"sxx_allSized T -> sx_isc_Term T X -> sx_isList (sxt_c_Term T) R -> sx_isNat J -> ~ J = sx_Z -> list_nth_or (c_bk_opt_list (sx_Cons X R)) J sx_None = list_nth_or (c_bk_opt_list R) (nat_pred J) sx_None"
 			(lets ((h (λ (i) (pj 5 i))) (c `(sxn_syl3 sxbp_cons ,(h 1) ,(h 2) ,(h 3))))
 				(wrap 5 `(mEqTrd (sxn_syl3 list_nth_orEq (Lsyl anl ,c) ,refl ,refl)
-					,(apply app (append (cons 'sxbp_nthS (cons-sets h))
+					,(apply app (append (cons 'sxa_nthS (cons-sets h))
 						(list `(Lsyl anr ,c) '(La1i sx_None_set) (h 4) `(sylc sxbp_nzHead ,(h 4) ,(h 5)))))))))
 		(theorem F sxbp_pv ((J class)) #"sx_isNat J -> ~ J = sx_Z -> natv J = ms (natv (nat_pred J))"
 			'(exp @ Lsyl Teqcom @ sylc sxa_predV anl anr))
@@ -317,4 +312,10 @@
 			(lets ((h (λ (i) (pj 6 i))))
 				(wrap 6 (tr '(La1i sxbw_node) `(sylc sxbp_tnCg (sylc sxbp_snCg ,(h 6) ,refl) ,refl)
 					(app '(!! sxbp_head g hG) (h 1) `(sxn_syl3 c_bk_bodyTy ,(h 2) ,(h 3) ,(h 1)) (h 4) (h 5))
-					(sym `(Lsyl sxbp_optCg (La1i sxbp_ndAt)))))))))
+					(sym `(Lsyl sxbp_optCg (La1i sxbp_ndAt)))))))
+		# over the decoded block list, by the body's bridge
+		(theorem F pub sxbn_bnode ((T K L J M N class) (bound g set) (hS #"sxx_allSized T")
+				(hG #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"))
+			#"sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_isNat N -> bk_node (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = sxb_opt (sxbb_tmG K) mz (c_bk_node L J M N)"
+			(lets ((h (λ (i) (pj 4 i))))
+				(wrap 4 (app '(!! sxbn_node g hG) '(La1i hS) (h 1) (h 2) (h 3) (h 4) (app '(!! sxbb_body g hS hG) (h 1) (h 2))))))))
