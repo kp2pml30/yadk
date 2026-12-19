@@ -90,11 +90,12 @@
 						(and (= (length (car x)) (length ds)) (all (λ (p) (mmb-object? (car p) (cdr p))) (zip cons (car x) ds)))))))
 
 		# the options of a run a unit's elaboration depends on, which its key covers; a job gets no others
-		# but proofs, whether its outcomes keep their proofs, which only --emit, --mmu and
-		# --negative-control read: its pieces are its output
+		# but proofs, whether its outcomes keep their proofs, which only --emit and --mmu read: its
+		# pieces are its output, and --negative-control reads only those of failed theorems, whose unit
+		# the run elaborates itself
 		(define result-options '(store fuel param format))
 
-		(define (proofs? run) (and (or (opt run 'emit) (opt run 'mmu) (opt run 'control)) #t))
+		(define (proofs? run) (and (or (opt run 'emit) (opt run 'mmu)) #t))
 
 		# an outcome (NAME PROOF STEPS PUBLIC DECL) without its proof
 		(define (proofless o) (if (or (error? o) (error? (cadr o))) o (cons (car o) (cons #t (cddr o)))))
