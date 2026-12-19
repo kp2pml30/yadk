@@ -12,7 +12,6 @@ def sx_isc_State (X: class): wff = $ sx_ind sxr_c_State X $;
 def sxt_c_State (.x: set): class = $ {x | sx_isc_State x} $;
 theorem sx_isc_State_st (X1: class) (X2: class) (X3: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_IrList sxt_c_Code X2 -> sx_isNat X3 -> sx_isc_State (sx_st X1 X2 X3) $;
 theorem sx_isc_StateInd (P: class) (X: class) {a: set} {b: set} {c: set} (h_st: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) a -> sx_isc_IrList sxt_c_Code b -> sx_isNat c -> sx_st a b c e. P $): $ sx_isc_State X -> X e. P $;
-def c_valty_eq (X1: class) (X2: class): class = $ ws_if (sx_head X1 = sym_I32) (ws_if (sx_head X2 = sym_I32) sx_True sx_False) (ws_if (sx_head X2 = sym_I64) sx_True sx_False) $;
 def c_r34_s1 (X1: class): class = $ ws_if (sx_head X1 = sym_CNil) sx_CNil (sx_arg2 X1) $;
 def c_r34_s2 (X1: class): class = $ ws_if (sx_head X1 = sym_CCons /\ sx_head (sx_arg1 X1) = sym_Block \/ sx_head X1 = sym_CCons /\ sx_head (sx_arg1 X1) = sym_Loop) (sx_arg2 (sx_arg1 X1)) (c_r34_s1 X1) $;
 def c_r34_s3 (X1: class): class = $ ws_if (sx_head X1 = sym_CCons /\ sx_head (sx_arg1 X1) = sym_BrIf) (c_fe_brCode (sx_arg1 (sx_arg1 X1)) (sx_arg2 X1)) (c_r34_s1 X1) $;

@@ -1,5 +1,6 @@
 import "emit.mm0";
 import "../yair.mm0";
+def c_idx_eq (X1: class) (X2: class): class = $ ws_if (X1 = X2) sx_True sx_False $;
 def c_ir_l2__p (X1: class): class = $ ws_if (sx_head X1 = sym_pair /\ (sx_head (sx_arg2 X1) = sym_pair /\ sx_head (sx_arg2 (sx_arg2 X1)) = sym_nil)) sx_True sx_False $;
 def c_bk_isOp (X1: class): class = $ ws_if (sx_head X1 = sym_op) sx_True sx_False $;
 def c_bk_isBr (X1: class): class = $ ws_if (sx_head X1 = sym_br) sx_True sx_False $;
