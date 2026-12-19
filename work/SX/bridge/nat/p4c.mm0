@@ -10,6 +10,15 @@ theorem sxa_p4cSzSnoc (L K: class): $ sx_isList sxa_p4cSzT L -> sx_isNat K -> pa
 theorem sxa_p4cSzTake (F L N: class) {k: set}: $ sx_isNat N -> sx_isList sxa_p4cSzT L ->
   A. k (sx_isNat k -> paLT (natv k) (natv (list_len L)) -> x_at F (natv k) = natv (c_p4c_size (list_nth_or L k sx_Z))) ->
   paLT (natv N) (ms (natv (list_len L))) -> natv (c_p4c_size_sum (list_take L N)) = bk_sum F (natv N) $;
+def sxa_p4cGsT {.w: set}: class = $ {w | sx_sized w /\ sx_isNat (c_p4c_gsz w)} $;
+theorem sxa_p4cGsTz {x: set}: $ x ec. sxa_p4cGsT -> sx_sized x $;
+theorem sxa_p4cGsTv (X: class): $ X e. sxa_p4cGsT -> sx_isNat (c_p4c_gsz X) $;
+theorem sxa_p4cGsTy (L: class): $ sx_isList sxa_p4cGsT L -> sx_isNat (c_p4c_gs_spine L) $;
+theorem sxa_p4cGsSnoc (L K: class): $ sx_isList sxa_p4cGsT L -> sx_isNat K -> paLT (natv K) (natv (list_len L)) ->
+  natv (c_p4c_gs_spine (list_take L (nat_inc K))) = pAdd (natv (c_p4c_gs_spine (list_take L K))) (natv (c_p4c_gsz (list_nth_or L K sx_Z))) $;
+theorem sxa_p4cGsTake (F L N: class) {k: set}: $ sx_isNat N -> sx_isList sxa_p4cGsT L ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (list_len L)) -> x_at F (natv k) = natv (c_p4c_gsz (list_nth_or L k sx_Z))) ->
+  paLT (natv N) (ms (natv (list_len L))) -> natv (c_p4c_gs_spine (list_take L N)) = bk_sum F (natv N) $;
 --| Demo: E's c_p4c_ns against the old p4c_ns, given the sizes of the decoded spine
 theorem sxa_p4cNs (X L J M N: class) {k: set}: $ sx_isNat N -> sx_isList sxa_p4cSzT (c_bk_tx X) ->
   A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_bk_tx X))) -> p4c_size L J M (natv k) = natv (c_p4c_size (list_nth_or (c_bk_tx X) k sx_Z))) ->

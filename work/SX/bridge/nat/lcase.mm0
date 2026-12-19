@@ -14,3 +14,5 @@ theorem sxa_lenN: $ sx_sized sx_Nil -> list_len sx_Nil = sx_Z $;
 theorem sxa_lenC (H: class) (L: class): $ ws_isSet H -> ws_isSet L -> sx_sized (sx_Cons H L) -> list_len (sx_Cons H L) = nat_inc (list_len L) $;
 theorem sxa_ssumN: $ sx_sized sx_Nil -> c_p4c_size_sum sx_Nil = sx_Z $;
 theorem sxa_ssumC (H: class) (L: class): $ ws_isSet H -> ws_isSet L -> sx_sized (sx_Cons H L) -> c_p4c_size_sum (sx_Cons H L) = nat_add (c_p4c_size H) (c_p4c_size_sum L) $;
+theorem sxa_gsumN: $ sx_sized sx_Nil -> c_p4c_gs_spine sx_Nil = sx_Z $;
+theorem sxa_gsumC (H: class) (L: class): $ ws_isSet H -> ws_isSet L -> sx_sized (sx_Cons H L) -> c_p4c_gs_spine (sx_Cons H L) = nat_add (c_p4c_gsz H) (c_p4c_gs_spine L) $;
