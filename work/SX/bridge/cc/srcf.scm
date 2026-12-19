@@ -96,4 +96,13 @@
 					(dist (mp* 'sxs_dist `(Lsyl Teqcom ,dtE1) (up t2 1) wZ))
 					(c2 `(!! iald r (exp (iand (Lsyl anl ,tr2) (iand ,dist (Lsyl anr ,tr2)))))))
 				(with-dummies (i1 x1 t1 j1 i2 k2 j2 x3 t3 j4) (curry 3 `(iand (iand ,a1 ,a2) (iand (iand (iand ,b1a ,b1b) ,b2c) (iand ,c1 ,c2)))))))
+		# `p4c_src` from a True run, but for the blocks clause and `ir_valid`
+		(define Dd (s "(sxb_data " G " D)"))
+		(define nb (s "(bk_nb " Ld ")"))
+		(theorem F pub sxs_srcB ((L D class) (bound j set))
+			(s irlT " L -> sx_isc_Data sxt_c_CodeVal D -> (sx_head (c_src_blocks__at_cv_eq (nat_range (c_bk_nb L)) L D) = sym_True -> A. j (word_below "
+				nb " j -> p4c_blockOk " Ld " " Dd " j)) -> ir_valid (bk_prog " Ld ") -> p4c_src_cv L D = sx_True -> p4c_src " Ld " " Dd)
+			(lets ((h (λ (n) (hyp 5 n))))
+				(with-dummies (y1 i1 r1 j1 x1 t1 p1 q1 i2)
+					(curry 5 (mp* 'sxs_srcFrom (h 1) (h 3) `(Lsyl sxs_bvs ,(h 1)) `(sylc sxs_data ,(h 1) ,(h 2)) `(Lsyl sxs_heaps ,(h 2)) (h 4) (h 5))))))
 		))

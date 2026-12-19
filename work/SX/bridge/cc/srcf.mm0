@@ -1,1 +1,10 @@
 import "srcu.mm0";
+
+--| `p4c_src` of a run whose checker said True, given the blocks clause and `ir_valid`
+theorem sxs_srcB (L D: class) {j: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L ->
+  sx_isc_Data sxt_c_CodeVal D ->
+  (sx_head (c_src_blocks__at_cv_eq (nat_range (c_bk_nb L)) L D) = sym_True ->
+    A. j (word_below (bk_nb (sxb_gl (sxb_blkG sxb_codeG) L)) j ->
+      p4c_blockOk (sxb_gl (sxb_blkG sxb_codeG) L) (sxb_data (sxb_cvG sxb_codeG) D) j)) ->
+  ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) L)) -> p4c_src_cv L D = sx_True ->
+  p4c_src (sxb_gl (sxb_blkG sxb_codeG) L) (sxb_data (sxb_cvG sxb_codeG) D) $;
