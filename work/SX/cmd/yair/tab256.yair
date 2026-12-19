@@ -1,0 +1,18 @@
+# A table of 256 words, 3 set and the rest 7: main reads cell 200 and exits 0 when it is 7, else 1. The size test of
+# the premises proof, whose claim states the blocks and data once
+(dialect int)
+(cells-log2 8)
+(table t 64 (bv 64) (init 1 2 3) (fill 7))
+
+(block main
+	()
+	(let h (handle t))
+	(let i (const 64 200))
+	(let v (table-get h i))
+	(let seven (const 64 7))
+	(let same (int_eq v seven))
+	(branch same
+		((let ok (const 1 0))
+			(exit ok))
+		((let bad (const 1 1))
+			(exit bad))))

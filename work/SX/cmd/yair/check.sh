@@ -74,6 +74,25 @@ grep -qF "theorem sxy_tyL: \$ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sx_pair
 	fail "bkprem: no sxy_premises last"
 "$lisp" -I work work/SX/cmd/bkprem.scm "$t/hello.yair" "$s" "$PWD/work" 2>/dev/null && fail "bkprem: took a .yair for a term"
 echo "ok: bkprem hello"
+# 2 heaps, hello's term with a second one (yair.scm writes at most 1, as R3's p4c_src wants; bkprem takes any): each
+# heap's length stated, and a heap shorter than declared refused
+h1='(pair (heap cz 2 (Cons 0 (Cons 0 Nil))) nil)'
+hello=$(<"$t/hello.term")
+[[ $hello == *"$h1"* ]] || fail "bkprem heap2: no heap in hello's term"
+heaps() {
+	mkdir -- "$s/$1"
+	printf '%s\n' "${hello/"$h1"/"(pair (heap cz 2 (Cons 0 (Cons 0 Nil))) (pair (heap (s cz) $2 (Cons 9 Nil)) nil))"}" >"$s/$1/term.in"
+	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD/work" 2>"$s/$1/err"
+}
+heaps heap2 1 || { cat "$s/heap2/err" >&2; fail "bkprem: heap2"; }
+grep -q '^theorem sxy_hl1: [$] list_len (c_p4_hbytes sxy_D (sx_B1 sx_Z)) = c_p4_hlen sxy_D (sx_B1 sx_Z) [$];$' "$s/heap2/claim.mm0" &&
+	grep -q '^theorem sxy_nh: [$] c_p4_nh sxy_D = sx_B0 (sx_B1 sx_Z) [$];$' "$s/heap2/claim.mm0" || fail "bkprem heap2: no 2 heaps' goals"
+echo "ok: bkprem heap2"
+status=0
+heaps heap-short 2 || status=$?
+((status == 1)) && grep -qF 'not of its declared length: hH is false' "$s/heap-short/err" || { cat "$s/heap-short/err" >&2; fail "bkprem heap-short: exit $status"; }
+[[ ! -e $s/heap-short/claim.mm0 ]] || fail "bkprem heap-short: wrote a claim"
+echo "ok: bkprem heap-short refused"
 # tab.yair's entry values (a code value first, sig and entry reversed) and its 2 cells, each by its kind
 yair "$t/tab.yair" "$s/tab.in" || fail "tab: refused"
 mkdir -- "$s/tab"

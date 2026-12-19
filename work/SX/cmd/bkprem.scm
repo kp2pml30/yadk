@@ -1,13 +1,13 @@
 # The per-run premises of sxc_bk_e2e (work/SX/cmd/bke2e.mm0) at the backend input that yair.scm wrote: writes into
-# DIR claim.mm0 (the evaluator's facts and equations at the literal blocks and data, as `ya-prove sx` states them,
-# then theorem sxy_premises: sxc_bkPrem L D) and proof.scm, its proof by (SX eval eval) and bke2e's lemmas: hJ and
-# hT index by index from the heads of each entry value, table cell and their types, hH by sxc_bkH0 or sxc_bkH1.
-# Untrusted: mm0-c judges the claim. Each head goal restates the literal L or D, so the claim grows with the cells
-# times D
+# DIR claim.mm0 (the defs sxy_L and sxy_D of the literal blocks and data, the evaluator's facts and equations at
+# them, as `ya-prove sx` states them, then theorem sxy_premises: sxc_bkPrem L D at the literals) and proof.scm, its
+# proof by (SX eval eval) and bke2e's lemmas: hJ, hT and hH index by index from the heads of each entry value,
+# table cell and their types and from each heap's length. Untrusted: mm0-c judges the claim. The goals name L and D
+# by the defs, so the claim grows linearly with them
 # Usage: ya-elab -I work work/SX/cmd/bkprem.scm TERM.in DIR WORK
-# Exit 0 written; 1 no such proof here: more than 1 heap, more entry values or cells than used, or a premise false
-# (fewer, or one not of its kind); 2 bad usage; 3 TERM.in not the blocks and data, a table not (tab H E CELLS), K
-# not below 32 with tables, or DIR not written
+# Exit 0 written; 1 no such proof here: more entry values or cells than used, or a premise false (fewer, one not of
+# its kind, a heap not of its declared length); 2 bad usage; 3 TERM.in not the blocks and data, a table not (tab H E
+# CELLS), a heap not (heap H N OCTETS), K not below 32 with tables, or DIR not written
 (import (owl toplevel) (ya sys) (only (SX lisp sx) sx-mangle))
 
 (define (text x) (cond ((string? x) x) ((symbol? x) (symbol->string x)) ((number? x) (number->string x 10)) (else (str x))))
@@ -54,6 +54,13 @@
 (define (irl-items v) (if (eq? v 'nil) '() (cons (cadr v) (irl-items (caddr v)))))
 (define (name . parts) (string->symbol (string-concatenate (map text parts))))
 (define (concat-map f l) (foldr append '() (map f l)))
+# the length of a Cons/Nil list, #false if not one
+(define (sx-length v)
+	(cond
+		((eq? v 'Nil) 0)
+		((and (list? v) (= (length v) 3) (eq? (car v) 'Cons)) (let ((n (sx-length (caddr v)))) (and n (+ n 1))))
+		(else #false)))
+(define (heap-ok? h) (and (list? h) (= (length h) 4) (eq? (car h) 'heap) (integer? (list-ref h 2)) (sx-length (list-ref h 3))))
 
 # the length of an (IrList T), #false if not one
 (define (irl-length v)
@@ -95,7 +102,9 @@
 							(cells-ok? (λ (r) (all (λ (c) (kind (caddr r) c)) (take (cells r) ncell)))))
 						# hJ and hT hold with more entry values or cells than used, but bke2e's lemmas want them equal
 						(cond
-							((> heaps 1) (err 1 heaps " heaps: hH is left open"))
+							((not (all heap-ok? (irl-items (caddr d)))) (err 3 (car args) ": a heap not (heap H N OCTETS)"))
+							((not (all (λ (h) (= (sx-length (list-ref h 3)) (list-ref h 2))) (irl-items (caddr d))))
+								(err 1 "a heap not of its declared length: hH is false"))
 							((< (length dp) (length sig))
 								(err 1 "block 0 takes " (length sig) " values, the entry gives " (length dp) ": hJ is false"))
 							((not (all (λ (n) (kind (list-ref sig n) (list-ref dp n))) (iota 0 1 (length sig))))
@@ -108,28 +117,31 @@
 							((not (all cells-ok? rows)) (err 1 "a table cell not of its table's kind: hT is false"))
 							((any (λ (r) (> (length (cells r)) ncell)) rows) (err 1 "a table of more than " ncell " cells: hT is not proved here"))
 							(else
-								(lets ((L (term l)) (D (term d)) (Lt (mm L)) (Dt (mm D))
+								# L and D literal once each, in the defs sxy_L and sxy_D that the goals but the typing name
+								(lets ((L* (term l)) (D* (term d)) (Lt (mm L*)) (Dt (mm D*))
+										(L '(sxy_L)) (D '(sxy_D)) (Dn "sxy_D")
 										(Old `(c_p4_old ,D))
 										(k (length sig)) (nt (length rows))
 										(row (λ (s) `(c_irl_nth_or (c_bk_dt ,Old) ,(term s) (sx_Z))))
 										(top (λ (e) (let ((x (mm e))) (if (null? (cdr e)) x (substring x 1 (- (string-length x) 1))))))
 										(eqn (λ (n e v) (list n (list e v) (string-append (top e) " = " (top v)))))
-										(nmax (max k nt (if (> nt 0) ncell 0)))
+										(nmax (max k nt heaps (if (> nt 0) ncell 0)))
 										# (NAME GOAL STATEMENT)
 										(goals
 											(append
 												(list
-													(list 'sxy_tyL `(fact (sx_isc_IrList (sxt_c_Block (sxt_c_CodeVal)) ,L))
+													(list 'sxy_tyL `(fact (sx_isc_IrList (sxt_c_Block (sxt_c_CodeVal)) ,L*))
 														(string-append "sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) " Lt))
-													(list 'sxy_tyD `(fact (sx_isc_Data (sxt_c_CodeVal) ,D)) (string-append "sx_isc_Data sxt_c_CodeVal " Dt))
+													(list 'sxy_tyD `(fact (sx_isc_Data (sxt_c_CodeVal) ,D*)) (string-append "sx_isc_Data sxt_c_CodeVal " Dt))
 													(eqn 'sxy_k `(c_bk_k ,L (sx_Z)) (term k))
 													(eqn 'sxy_dp `(c_irl_len (c_bk_dp ,Old)) (term k))
 													(eqn 'sxy_nt `(c_irl_len (c_bk_dt ,Old)) (term nt))
-													(list 'sxy_nh `((c_p4_nh ,D) ,(term heaps)) (string-append "c_p4_nh " Dt " = " (mm (term heaps)))))
-												(if (= heaps 1)
-													(list (list 'sxy_hl `(fact (wceq (list_len (c_p4_hbytes ,D (sx_Z))) (c_p4_hlen ,D (sx_Z))))
-														(string-append "list_len (c_p4_hbytes " Dt " sx_Z) = c_p4_hlen " Dt " sx_Z")))
-													'())
+													(eqn 'sxy_nh `(c_p4_nh ,D) (term heaps)))
+												(map
+													(λ (n)
+														(list (name "sxy_hl" n) `(fact (wceq (list_len (c_p4_hbytes ,D ,(term n))) (c_p4_hlen ,D ,(term n))))
+															(string-append "list_len (c_p4_hbytes " Dn " " (mm (term n)) ") = c_p4_hlen " Dn " " (mm (term n)))))
+													(iota 0 1 heaps))
 												(if (> nt 0) (list (eqn 'sxy_nc `(c_bk_ncell ,Old) (term ncell))) '())
 												(concat-map
 													(λ (n)
@@ -186,11 +198,25 @@
 											`(ax_mp
 												,(chain 'sxc_bkOB0 'sxc_bkOS (λ (s) `(ax_mp ,(cell-bound s) (ax_mp ,(name "sxy_tl" s) sxc_bkTat))) nt)
 												(ax_mp sxy_nc (ax_mp sxy_nt (!! sxc_bkTn s t))))))
-										(hH (if (= heaps 1) '(ax_mp sxy_hl (ax_mp sxy_nh sxc_bkH1)) '(ax_mp sxy_nh sxc_bkH0)))
-										(proof `(iani (iani (iani (iani sxy_tyL sxy_tyD) ,hJ) ,hT) ,hH))
+										(hH `(ax_mp
+											,(chain 'sxc_bkHB0 'sxc_bkHS
+												(λ (n)
+													`(ax_mp (!! ax_gen k (exp (mEqTrd (mEqTrd (Lsyl sxc_bkHk2 anr) (La1i (ax_mp ,(name "sxy_hl" n) natvEq)))
+														(Lsyl Teqcom (Lsyl sxc_bkHl2 anr)))))
+														(!! sxc_bkHIi k)))
+												heaps)
+											(ax_mp sxy_nh (!! sxc_bkHn k))))
+										(proof `(ax_mp (iani (iani (iani (iani (ax_mp sxy_tyL sxy_cvL) (ax_mp sxy_tyD sxy_cvD)) ,hJ) ,hT) ,hH) sxy_cv))
+										# the literal statements to those at sxy_L and sxy_D and back, by unfolding
+										(conv
+											(λ (n from to)
+												(string-append "(theorem P " n " () #\"" from " -> " to "\" 'Lid)\n")))
+										(tyL (λ (x) (string-append "sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) " x)))
+										(tyD (λ (x) (string-append "sx_isc_Data sxt_c_CodeVal " x)))
 										(fs (sys-fs sys))
 										(claim
 											(string-append "import \"" work "/SX/eval/lemmas.mm0\";\nimport \"" work "/SX/cmd/bke2e.mm0\";\n"
+												"def sxy_L: class = $ " Lt " $;\ndef sxy_D: class = $ " Dt " $;\n"
 												(string-concatenate
 													(map (λ (g) (string-append "theorem " (symbol->string (car g)) ": $ " (caddr g) " $;\n")) goals))
 												"theorem sxy_premises: $ " prem " $;\n"))
@@ -199,10 +225,14 @@
 												"(import (owl toplevel) (core file) (core main) (only (SX eval eval) sx-eval-goals) (only (sx-cmd chunk) auto-options) "
 												"(prefix (only (SX eval lemmas) F) lemmas:) (prefix (only (SX cmd bke2e) F) bke2e:))\n"
 												"(define P (proof-file \"claim.mm0\"))\n(import-unit P lemmas:F)\n(import-unit P bke2e:F)\n"
+												"(def P pub sxy_L () class #\"" Lt "\")\n(def P pub sxy_D () class #\"" Dt "\")\n"
 												# the parametric types among the constructors, as a fact's arguments are evaluated
 												"(generate P (λ (env param) (sx-eval-goals env 'sxy '" (str eval-goals) "\n"
 												"\t(let ((o (auto-options env))) (cons (cons 'ctors (append '(sxt_c_Block sxt_c_Seq) (cdr (assq 'ctors o))))\n"
 												"\t\t(cons (cons 'intros (append '" (str intros) " (cdr (assq 'intros o)))) o))))))\n"
+												(conv "sxy_cvL" (tyL Lt) (tyL "sxy_L"))
+												(conv "sxy_cvD" (tyD Dt) (tyD "sxy_D"))
+												(conv "sxy_cv" "sxc_bkPrem sxy_L sxy_D" prem)
 												"(theorem P pub sxy_premises () #\"" prem "\" '" (str proof) ")\n"
 												"(define main (proof-main P))\n")))
 									(cond

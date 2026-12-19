@@ -2,7 +2,8 @@
 # data of the backend theorem:
 #   ya-elab -I RUNTIME work/SX/cmd/bkprem-check.scm SPEC.mm0 CLAIM.mm0 ROOT BK.mm0
 # SPEC's declarations must be CLAIM's and the shipped files' under ROOT ((sx-cmd trust): ZF's axioms, the pinned
-# defs), CLAIM's own the theorems sxy_*, closed, the last sxy_premises: sxc_bkPrem L D. BK is the .mm0 that `ya-prove
+# defs), CLAIM's own the defs sxy_L, sxy_D and the theorems sxy_*, closed, the last sxy_premises: sxc_bkPrem L D
+# (at the literal L D, so not by the defs). BK is the .mm0 that `ya-prove
 # sx` judged, its sx_cmd_result: p4c_compile_cv L D = sx_ok O at the same L D. Independent of bkprem.scm and of the
 # proof. Exit status 1 on any mismatch, 2 bad usage
 (import (mm0 env) (mm0 error) (mm0 load) (only (mm0 lex) empty-atoms) (sx-cmd trust))
@@ -12,9 +13,12 @@
 
 (define (closed? d) (and (eq? (decl-kind d) 'theorem) (null? (caddr d)) (null? (cadddr d))))
 
+# the abbreviations sxy_L, sxy_D: nullary class defs, conservative, which sxy_premises does not name
+(define (abbrev? d) (and (eq? (decl-kind d) 'def) (memq (decl-name d) '(sxy_L sxy_D)) (null? (caddr d)) (equal? (cadddr d) '(class ()))))
+
 (define (own? ds)
 	(and (pair? ds) (eq? (decl-name (last ds #f)) 'sxy_premises)
-		(all (λ (d) (and (closed? d) (prefix? "sxy_" (symbol->string (decl-name d))))) ds)))
+		(all (λ (d) (or (abbrev? d) (and (closed? d) (prefix? "sxy_" (symbol->string (decl-name d)))))) ds)))
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (fs (sys-fs sys)))
