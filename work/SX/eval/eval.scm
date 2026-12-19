@@ -306,13 +306,30 @@
 				((symbol? p) (and (eq? p e) s))
 				((not (pair? e)) #f)
 				(else
-					(let ((e (if (value? st e) (view st e) e)))
-						(and (eq? (car p) (car e)) (= (length p) (length e))
-							(fold (λ (s pq) (match-pat st (car pq) (cdr pq) s vars)) s (zip cons (cdr p) (cdr e))))))))
+					(let* ((e (if (value? st e) (view st e) e)) (d (def-of (env-of st) (car e))))
+						(cond
+							((and (eq? (car p) (car e)) (= (length p) (length e)))
+								(fold (λ (s pq) (match-pat st (car pq) (cdr pq) s vars)) s (zip cons (cdr p) (cdr e))))
+							# a constructor or symbol matches as its body, sx_node S L or a numeral
+							((and (not (eq? (car p) (car e))) (or (ctor? st (car e)) (sym-def? (env-of st) (car e))) (open-body? d))
+								(match-pat st p (subst (def-value d) (zip cons (def-args d) (cdr e))) s vars))
+							(else #f))))))
 
 		# --Proofs: #false when both sides are the same up to unfolding defs, which unification sees
 
 		(define (tr p q) (cond ((not p) q) ((not q) p) (else (list 'mEqTr p q))))
+
+		# a call's proof of fewer nodes is inlined at its first use
+		(define call-inline 64)
+
+		# whether term p has fewer than n nodes
+		(define (small? p n)
+			(let loop ((ps (list p)) (n n))
+				(cond
+					((null? ps) #t)
+					((<= n 0) #f)
+					((pair? (car ps)) (loop (append (car ps) (cdr ps)) (- n 1)))
+					(else (loop (cdr ps) n)))))
 		(define (refl sort) (if (eq? sort 'wff) 'Lbiid 'mEqId))
 
 		# --Congruence
@@ -668,17 +685,25 @@
 							((and k (> k (length (cdr n)))) (error "sx-eval: no argument" k "of" n))
 							(else (values (if k (list-ref n k) (list s)) (tr c (if k (sym "sx_arg" k "Node") 'sx_headNode)) st)))))
 
-				# (values VALUE NAME ST): H applied to values vs, proved once
+				# (values VALUE PROOF ST) of call h vs: a proof under call-inline nodes is inlined, kept as
+				# (inline PROOF VALUE); the call met again, or a larger proof, is PREFIX_cN: h vs = VALUE
 				(define (call st h vs)
 					(lets ((e (cons h vs)) (k (key e)) (m (memo st 'calls k)))
-						(if m
-							(values (cdr m) (car m) st)
-							(lets ((start body st (if (any (λ (v) (memo st 'vals (car v))) vs) (by-lemma st h vs) (values #f #f st)))
-									(start body st (if body (values start body st) (open st h vs)))
-									(w q st (sx-eval st body))
-									(name st (fresh st "c"))
-									(st (emit st 'local name '() '() (list 'wceq e w) (or (tr start q) 'mEqId))))
-								(values w name (remember st 'calls k (cons name w)))))))
+						(cond
+							((and m (eq? (car m) 'inline)) (emit-call st k e (caddr m) (cadr m)))
+							(m (values (cdr m) (car m) st))
+							(else
+								(lets ((start body st (if (any (λ (v) (memo st 'vals (car v))) vs) (by-lemma st h vs) (values #f #f st)))
+										(start body st (if body (values start body st) (open st h vs)))
+										(w q st (sx-eval st body))
+										(p (or (tr start q) 'mEqId)))
+									(if (small? p call-inline)
+										(values w p (remember st 'calls k (list 'inline p w)))
+										(emit-call st k e w p)))))))
+
+				(define (emit-call st k e w p)
+					(lets ((name st (fresh st "c")) (st (emit st 'local name '() '() (list 'wceq e w) p)))
+						(values w name (remember st 'calls k (cons name w)))))
 
 				# (values PROOF BODY ST), PROOF of H vs = BODY
 				(define (open st h vs)
