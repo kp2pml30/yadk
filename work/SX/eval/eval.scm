@@ -164,6 +164,19 @@
 			(fold (λ (m r) (let ((h (car (list-ref r 4)))) (put m h (append (get m h '()) (list r))))) empty
 				(filter (λ (r) (pair? (list-ref r 4))) rs)))
 
+		# PRED/HEAD of a fact: its predicate and the head of its first argument, * for a variable or none
+		(define (intro-key pred a vars)
+			(sym pred "/" (cond ((pair? a) (car a)) ((and a (not (memq a vars))) a) (else "*"))))
+
+		# intros by intro-key of their conclusion: ((POSITION . NAME) ...), in their order
+		(define (intro-index env names)
+			(fold
+				(λ (m in)
+					(lets ((t (env-thm env (cdr in))) (c (cdr (premises (list-ref t 4))))
+							(k (intro-key (car c) (and (pair? (cdr c)) (cadr c)) (map binder-name (caddr t)))))
+						(put m k (append (get m k '()) (list in)))))
+				empty (zip cons (iota 0 1 (length names)) names)))
+
 		# intros added to the option's, those in the environment: sx_sized of values ((SX eval lemmas))
 		(define sized-intros '(sx_natSized sxe_sized sxe_lsized sx_lsizedZ ws_natSet pZeroNat sxe_tb0Nat sxe_tb1Nat))
 
@@ -174,7 +187,7 @@
 				(for-each (λ (n) (if (not (env-thm env n)) (error "sx-eval: no theorem" n))) (append (opt 'intros) (opt 'equations) (opt 'congs)))
 				(list->ff
 					(list (cons 'env env) (cons 'prefix prefix) (cons 'n 0) (cons 'out '())
-						(cons 'intros (append (opt 'intros) (filter (λ (n) (and (env-thm env n) (not (memq n (opt 'intros))))) sized-intros))) (cons 'ctors (opt 'ctors))
+						(cons 'intros (intro-index env (append (opt 'intros) (filter (λ (n) (and (env-thm env n) (not (memq n (opt 'intros))))) sized-intros)))) (cons 'ctors (opt 'ctors))
 						(cons 'rules (by-lhs (map (λ (n) (rule-of env n)) (opt 'rules))))
 						(cons 'nerules (by-lhs (map (λ (n) (rule-of env n)) (opt 'nes))))
 						(cons 'eqs (by-head (opt 'equations) (λ (n) n)))
@@ -590,9 +603,20 @@
 
 				rewrite))
 
+		# the names of the intros that may conclude w, in their order: those of the head of w's first
+		# argument, of that head's body when it is a constructor or symbol, and of any argument
+		(define (intros-for st w)
+			(lets ((idx (get st 'intros empty)) (env (env-of st))
+					(a (and (pair? (cdr w)) (let ((x (cadr w))) (if (pair? x) (view st x) x))))
+					(d (and (pair? a) (or (ctor? st (car a)) (sym-def? env (car a))) (def-of env (car a))))
+					(b (and (open-body? d) (pair? (def-value d)) (car (def-value d))))
+					(keys (filter (λ (x) x) (list (and (pair? a) (car a)) (and b (not (eq? b (car a))) b) "*")))
+					(ins (apply append (map (λ (h) (get idx (sym (car w) "/" h) '())) keys))))
+				(map cdr (sort (λ (x y) (< (car x) (car y))) ins))))
+
 		# (values PROOF ST) of fact w by the first intro rule whose premises have proofs, PROOF #false if none
 		(define (by-intros st w facts)
-			(let loop ((rs (get st 'intros '())) (st st))
+			(let loop ((rs (intros-for st w)) (st st))
 				(if (null? rs)
 					(values #f st)
 					(lets ((t (env-thm (env-of st) (car rs))) (r (premises (list-ref t 4)))
