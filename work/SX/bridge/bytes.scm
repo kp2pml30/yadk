@@ -96,4 +96,41 @@
 		(theorem F pub sxb_natTE ((bound a set)) #"a ec. sxt_Nat -> sx_isNat a" '(Lsyl sx_isNat_elE sx_elOf))
 		(theorem F pub sxb_bytesNCons ((H L class) (bound i y z b a c d x l w v set))
 			#"sx_isNat H -> sx_isList sxt_Nat L -> sxb_bytes (sx_Cons H L) = seq_cons (natv H) (sxb_bytes L)"
-			'(Lsyl (!! sxb_bytesCons i y z b a c d x l w v sxb_natTE) sx_isNat_el))))
+			'(Lsyl (!! sxb_bytesCons i y z b a c d x l w v sxb_natTE) sx_isNat_el))
+		# `bytes_cat`: units and associativity (the right part's indices natural)
+		(theorem F pub sxb_catNil ((B M V class)) #"seq_of B M V -> bytes_cat bytes_empty mz B = B"
+			'(mEqTrd (La1i (ax_mp mEqId (ax_mp (ax_mp ws_lenEmpty Teqcom) (ax_mp mEqId ws_catEq)))) ws_appEmptyL))
+		(theorem F pub sxb_catNilR ((A N V class)) #"seq_of A N V -> bytes_cat A N bytes_empty = A"
+			`(mEqTrd (sxn_syl3 ws_catEq ,refl (Lsyl Teqcom ws_lenOf) ,refl) ws_appEmptyR))
+		(theorem F sxbr_catC ((N M C K V class) (i b set) (bound j k m w set))
+			#"pNat N -> pNat M -> seq_of C K V -> (E. k (bytes_at C k b /\ pAdd (pAdd N M) k = i) <-> E. j (E. m (bytes_at C m b /\ pAdd M m = j) /\ pAdd N j = i))"
+			(lets ((nat (λ (seq at) `(Lsyl bNatCv (Lsyl anl (Lsyl anl (sylc seq_bound ,seq ,at))))))
+					# `x =s t -> (at C t b /\ A + t = Y) -> (at C x b /\ A + x = Y)`, renaming the index
+					(hx '(exp @ iand (mpbird (Lsyl edgeL anl) (Lsyl anl anr)) (mEqTrd (Lsyl Taddeq2 (Lsyl (bi2i mSetEq) anl)) (Lsyl anr anr))))
+					(hj '(exp @ iand (mpbird (Lsyl (!! exeqd m @ aneq2d @ Lsyl Teqeq2 (bi2i mSetEq)) anl) (Lsyl anl anr))
+						(mpbird (Lsyl Teqeq1 (Lsyl Taddeq2 (Lsyl (bi2i mSetEq) anl))) (Lsyl anr anr))))
+					# forward, context `((G /\ phi) /\ w = M + k)`, `G` = `(pNat N /\ pNat M) /\ seq_of C K V`
+					(pN '(Lsyl anl anll)) (pM '(Lsyl anr anll)) (nk (nat 'anlr '(Lsyl anl anr)))
+					(mk `(sylc pAddNat ,pM ,nk))
+					(p1 `(Lsyl (!! put m ,hx) (iand (Lsyl anl (Lsyl anr anl)) (Lsyl Teqcom anr))))
+					(p2 (tr '(Lsyl Taddeq2 anr) (sym `(Daddass (Lsyl ,pN anl) (Lsyl ,pM anl) (Lsyl ,nk anl))) '(Lsyl anr (Lsyl anr anl))))
+					(fwd `(Lcom12 @ !! eex k @ Lcom12 @ exp @ !! opsUse w (Lsyl (!! sxb_setE w) (Lsyl ws_natSet ,mk))
+						(Lsyl (!! put j ,hj) (iand ,p1 ,p2))))
+					# backward, context `((psi /\ N + j = i) /\ G)`
+					(at '(Lsyl anl anll)) (qN '(Lsyl anll anr)) (qM '(Lsyl anlr anr)) (qm (nat '(Lsyl anr anr) at))
+					(q2 (tr `(Daddass ,qN ,qM ,qm) '(Lsyl Taddeq2 (Lsyl anr anll)) 'anlr))
+					(bwd `(Lcom12 @ !! eex j @ imp @ !! eex m @ exp @ exp @ Lsyl (!! put k ,hx) (iand ,at ,q2))))
+				`(exp @ exp @ ibid ,fwd ,bwd)))
+		(theorem F pub sxb_catAss ((A N B M C K V class) (bound i b j k m w set))
+			#"pNat N -> pNat M -> seq_of C K V -> bytes_cat (bytes_cat A N B) (pAdd N M) C = bytes_cat A N (bytes_cat B M C)"
+			(lets ((lhs '(bitrd (La1i (oreq1i (!! bytes_catAt j))) (La1i orass)))
+					(rhs '(oreq2d (bitrd (bitrd (!! exeqd j @ aneq1d @ La1i @ !! bytes_catAt m) (!! exeqd j @ La1i andir)) (La1i exor))))
+					(cp '(sxn_syl3 (!! sxbr_catC j k m w) anll anlr anr)))
+				`(exp @ exp @ !! wrCode_relCong i b @ bitrd ,lhs (bicomd (bitrd ,rhs (oreq2d (oreq2d (bicomd ,cp))))))))
+		(theorem F pub sxb_catCons ((X S N T M V class) (bound i b j k m w set))
+			#"pNat N -> seq_of T M V -> bytes_cat (seq_cons X S) (ms N) T = seq_cons X (bytes_cat S N T)"
+			`(exp @ mEqTrd (sxn_syl3 ws_catEq ,refl ,(sym '(Dadd11 anl)) ,refl)
+				(sxn_syl3 (!! sxb_catAss i b j k m w) (La1i (ax_mp pZeroNat pSuccNat)) anl anr)))
+		(theorem F pub sxb_oneCons ((X class) (bound i b j set)) #"bytes_one X = seq_cons X bytes_empty"
+			'(ax_mp tru @ !! wrCode_relCong i b @ La1i @ bicom @
+				bitr (ax_mp (mt (!! eex j (sylc absurd (La1i bytes_emptyAt) anl)) (ax_mp (! mEqId (mz)) notnot1)) bior2) bytes_oneAt))))

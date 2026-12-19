@@ -22,3 +22,11 @@ theorem sxb_bytesLen (T H L: class) {i y z b a c d x l w v: set} (hT: $ a ec. T 
 theorem sxb_natTE {a: set}: $ a ec. sxt_Nat -> sx_isNat a $;
 theorem sxb_bytesNCons (H L: class) {i y z b a c d x l w v: set}:
   $ sx_isNat H -> sx_isList sxt_Nat L -> sxb_bytes (sx_Cons H L) = seq_cons (natv H) (sxb_bytes L) $;
+--| `bytes_cat`: units and associativity (the right part's indices natural)
+theorem sxb_catNil (B M V: class): $ seq_of B M V -> bytes_cat bytes_empty mz B = B $;
+theorem sxb_catNilR (A N V: class): $ seq_of A N V -> bytes_cat A N bytes_empty = A $;
+theorem sxb_catAss (A N B M C K V: class) {i b j k m w: set}:
+  $ pNat N -> pNat M -> seq_of C K V -> bytes_cat (bytes_cat A N B) (pAdd N M) C = bytes_cat A N (bytes_cat B M C) $;
+theorem sxb_catCons (X S N T M V: class) {i b j k m w: set}:
+  $ pNat N -> seq_of T M V -> bytes_cat (seq_cons X S) (ms N) T = seq_cons X (bytes_cat S N T) $;
+theorem sxb_oneCons (X: class) {i b j: set}: $ bytes_one X = seq_cons X bytes_empty $;
