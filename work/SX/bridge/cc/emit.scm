@@ -123,6 +123,30 @@
 		(theorem F pub sxc_bk_eStx () #"sxb_bytes c_bk_eStx = bk_eStx" (sxe-emit '(c_bk_eStx) (cons 'c_bk_eStx emits) '(bk_eStx) (cons 'bk_eStx olds) 0 '()))
 		(theorem F pub sxc_bk_eShr ((K class)) #"sx_isNat K -> sxb_bytes (c_bk_eShr K) = bk_eShr (natv K)"
 			(sxe-emit '(c_bk_eShr K) (cons 'c_bk_eShr emits) '(bk_eShr (natv K)) (cons 'bk_eShr olds) 1 (vars '(K))))
+		# little-endian octets: `c-wr-lo`, `c-wr-hi` against `wr_lo`, `wr_hi` at each step as premises
+		(theorem F sxc_loEq ((X Y class)) #"X = Y -> wr_lo X = wr_lo Y"
+			'(Lsyl wrCode_theCong @ !! mAbsCond r @ aneq2d @ aneq2d @ !! exeqd q @ aneq2d Teqeq2))
+		(theorem F sxc_hiEq ((X Y class)) #"X = Y -> wr_hi X = wr_hi Y"
+			`(Lsyl wrCode_theCong @ !! mAbsCond q @ aneq2d @ bitrd (Lsyl Teqeq1 (sylc pAddEq (Lsyl sxc_loEq Lid) ,refl)) (Lsyl Teqeq2 Lid)))
+		(def F sxc_wrOct ((X class)) wff #"natv (c_wr_lo X) = wr_lo (natv X) /\ natv (c_wr_hi X) = wr_hi (natv X)")
+		# the rows of the octets `c_wr_lo H0 .. c_wr_lo H(K-1)` and, if TOP, `HK`, `H(j+1) = c_wr_hi Hj`, `H0` X; premise 1
+		# `sx_isNat X`, premise j + 2 `sxc_wrOct Hj`, of N
+		(define (octs x k top n)
+			(let loop ((j 0) (h x) (tp (sxb-proj 1 n)) (v refl))
+				(lets ((oct (sxb-proj (+ j 2) n))
+						(lo (list (list 'c_wr_lo h) `(Lsyl c_wr_loTy ,tp) `(mEqTrd (Lsyl anl ,oct) (Lsyl sxc_loEq ,v)))))
+					(cond
+						((< j (- k 1))
+							(cons lo (loop (+ j 1) (list 'c_wr_hi h) `(Lsyl c_wr_hiTy ,tp) `(mEqTrd (Lsyl anr ,oct) (Lsyl sxc_hiEq ,v)))))
+						(top (list lo (list (list 'c_wr_hi h) `(Lsyl c_wr_hiTy ,tp) `(mEqTrd (Lsyl anr ,oct) (Lsyl sxc_hiEq ,v)))))
+						(else (list lo))))))
+		(theorem F pub sxc_wr_le64 ((X class))
+			#"sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X))))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))))) -> sxb_bytes (c_wr_le64 X) = wr_le64 (natv X)"
+			(sxe-emit '(c_wr_le64 X) '(c_wr_le64 c_wr_le64_h1 c_wr_le64_h2 c_wr_le64_h3 c_wr_le64_h4 c_wr_le64_h5 c_wr_le64_h6 c_wr_le64_h7)
+				'(wr_le64 (natv X)) '(wr_le64) 8 (octs 'X 7 #t 8)))
+		(theorem F pub sxc_bk_le32 ((X class))
+			#"sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) -> sxb_bytes (c_bk_le32 X) = bk_le32 (natv X)"
+			(sxe-emit '(c_bk_le32 X) '(c_bk_le32 c_bk_4) '(bk_le32 (natv X)) '(bk_le32 bk_4) 5 (octs 'X 4 #f 5)))
 		(define ab-cong `(exp @ sylc pAddEq ,refl (sylc pAddEq (sylc pMulEq ,refl anl) anr)))
 		(theorem F sxc_rexCong ((A B C D class)) #"A = C -> B = D -> a64_rex A B = a64_rex C D" ab-cong)
 		(theorem F sxc_modrmCong ((A B C D class)) #"A = C -> B = D -> a64_modrm A B = a64_modrm C D" ab-cong)
