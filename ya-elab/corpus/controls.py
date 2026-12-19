@@ -3,10 +3,11 @@ A committed task's mutation controls (ya-elab/corpus/TASK.controls, JSON), run b
 
 "spec": [NAME, BEFORE, AFTER]: the joined .mm0 with BEFORE (once) replaced by AFTER; BEFORE "" appends
 AFTER, BEFORE null replaces the whole text. mm0-c must reject it against the task's MMB.
-"source": [NAME, [[FILE, BEFORE, AFTER]...], UNIT, CULPRIT, KIND?]: FILE a committed .scm or a .mm0 under work/
-(paths from work/), BEFORE once replaced by AFTER; ya-elab, proving UNIT's library against work/UNIT.mm0,
-must reject theorem CULPRIT in its proof; with KIND "statement" (a program edited, its .mm0 not), reject the
-declaration CULPRIT as differing from the .mm0.
+"source": [NAME, [[FILE, BEFORE, AFTER]...], UNIT, CULPRIT, REASON?]: FILE a committed .scm or a .mm0 under
+work/ (paths from work/), BEFORE once replaced by AFTER; ya-elab, proving UNIT's library against work/UNIT.mm0,
+must reject theorem CULPRIT in its proof, an error line of it holding the text REASON if given; CULPRIT "-": the
+library fails before its proofs, a generator refusing, its output holding REASON; REASON "statement" (a program
+edited, its .mm0 not): reject the declaration CULPRIT as differing from the .mm0.
 "audit": {"script": SCRIPT, "accept": ACCEPT, "leaks": [[NAME, [[FILE, BEFORE, AFTER]...], UNIT, REJECT]...]}:
 SCRIPT (a Python file under work/, run on an MMB) accepts the task's MMB, exit 0 and the text ACCEPT on its
 stdout; for each leak, ya-elab proves UNIT's library
@@ -19,7 +20,7 @@ file with no input, exit STATUS with no output.
 Any other key is an error.
 
 spec CONTROLS JOINED OUT: writes OUT/NAME.mm0, prints NAME and the file per line.
-source CONTROLS: prints NAME UNIT CULPRIT KIND per line, KIND proof or statement.
+source CONTROLS: prints NAME UNIT CULPRIT REASON per line, REASON maybe empty.
 audit CONTROLS: prints SCRIPT, ACCEPT, then NAME UNIT REJECT per leak; nothing with no audit.
 edit CONTROLS NAME TREE: the source control or leak NAME's edits in TREE, its libraries at their paths under
 work/ and its .mm0 files under TREE/work/. Exit status 1 on a BEFORE not found exactly once.
@@ -57,10 +58,12 @@ def main(cmd, controls, *rest):
 			(out / f'{name}.mm0').write_text(replace(joined, before, after, name))
 			print(name, out / f'{name}.mm0')
 	elif cmd == 'source':
-		for name, _, unit, culprit, *kind in c.get('source', []):
-			if kind not in ([], ['statement']):
-				sys.exit(f'controls.py: source {name}: KIND is "statement" or absent')
-			print(name, unit, culprit, kind[0] if kind else 'proof')
+		for name, _, unit, culprit, *why in c.get('source', []):
+			if len(why) > 1 or (why and '\n' in why[0]) or (culprit == '-' and not why):
+				sys.exit(f'controls.py: source {name}: REASON must be 1 line, and given for CULPRIT "-"')
+			if culprit == '-' and why == ['statement']:
+				sys.exit(f'controls.py: source {name}: REASON "statement" needs a CULPRIT')
+			print(name, unit, culprit, *why)
 	elif cmd == 'audit-joined':
 		work, joined, owner = rest
 		if script := c.get('audit', {}).get('joined'):
