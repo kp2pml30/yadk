@@ -461,6 +461,105 @@
 					(lets ((c st (add-frozen S (ctx-put c 'env (cdr (car ps))) st (car (car ps)))))
 						(loop (cdr ps) c st)))))
 
+		# A run makes pieces of its format, mmu or mmb: chunks of MMU, or objects of (out mmb), which are
+		# linked to the file. A maker of pieces (MAKE ST FAIL VIS D X P) gives those of declaration D:
+		# (values PIECES SHARED ST). X is its frozen item or #false, P a theorem's outcome, else #false;
+		# SHARED counts its shared subproofs, ST is the maker's own, #false at first
+
+		(define (proof-names d dummies) (append (map binder-name (caddr d)) (map car (cadddr d)) (map car dummies)))
+
+		# frozen ones are as they were read
+		(define (mmu-pieces st fail vis d x p)
+			(cond
+				(x (values (item-chunks x) 0 st))
+				((not p) (values (list (text-bytes (decl-mmu d vis))) 0 st))
+				# --negative-control: another file's proof bytes under this statement
+				((eq? (car p) ':raw)
+					(values (cons (text-bytes (theorem-mmu d vis)) (append (item-proof-chunks (cadr p)) (list decl-end))) 0 st))
+				(else
+					(lets ((dummies (cadr p)) (chars shared (proof-mmu (caddr p) (proof-names d dummies))))
+						(values (append (chars-chunks (string-append (theorem-mmu d vis) (sexp-text dummies) "\n") chars) (list decl-end)) shared st)))))
+
+		# the lookup of (out mmb) in sorts and decls, ffs of name → declaration, and thms, of name → info
+		(define (mmb-lookup sorts decls thms fail)
+			(define (lookup kind name)
+				(case kind
+					((sort) (and (get sorts name #f) #t))
+					((term)
+						(let ((d (get decls name #f)))
+							(and d (memq (decl-kind d) '(term def)) (mmb-info lookup fail d))))
+					(else (get thms name #f))))
+			lookup)
+
+		# the sorts and the other logical declarations of ds by name, added to those ffs
+		(define (mmb-index ds sorts decls)
+			(fold
+				(λ (sd d)
+					(cond
+						((not (logical? d)) sd)
+						((eq? (decl-kind d) 'sort) (cons (put (car sd) (decl-name d) d) (cdr sd)))
+						(else (cons (car sd) (put (cdr sd) (decl-name d) d)))))
+				(cons sorts decls) ds))
+
+		# the maker of mmb-pieces on its state st, (SORTS DECLS THMS ATOMS): what entries declare by name,
+		# the infos of the theorems cited so far and the reader's names
+		(define (mmb-piece st fail vis d x p)
+			(lets ((sorts (car st)) (decls (cadr st)) (atoms (cadddr st))
+					(bindings body (if (or x (not p)) (values '() #f) (share-proof (caddr p) (proof-names d (cadr p)))))
+					(pf atoms
+						(cond
+							(x (item-proof-pair x atoms fail))
+							(p (values (list (cadr p) (foldr (λ (b q) (list ':let (car b) (cadr b) q)) body bindings)) atoms))
+							(else (values #f atoms))))
+					(thms
+						(fold
+							(λ (thms name)
+								(let ((cited (and (not (get thms name #f)) (get decls name #f))))
+									(if (and cited (memq (decl-kind cited) '(axiom theorem)))
+										(put thms name (mmb-info (mmb-lookup sorts decls empty fail) fail cited))
+										thms)))
+							(caddr st) (if pf (mmb-cites (cadr pf) '()) '())))
+					(object _ (mmb-compile (mmb-lookup sorts decls thms fail) fail (mmu-decl d) vis pf)))
+				(values (list object) (length bindings) (list sorts decls thms atoms))))
+
+		# its state made for the first declaration compiled
+		(define (mmb-pieces entries)
+			(define (start)
+				(let ((sd (mmb-index (map cadr entries) empty empty))) (list (car sd) (cdr sd) empty empty-atoms)))
+			(λ (st fail vis d x p) (mmb-piece (or st (start)) fail vis d x p)))
+
+		# under the run's 'objects, theorem d's outcome (:proof DUMMIES PROOF) as (:object PIECES SHARED),
+		# its MMB object compiled on what pubs declare, so that its proof is not held to the end; the
+		# index of pubs and the theorems cited so far are ctx's 'objects, (PUBS SORTS DECLS THMS). As it
+		# was when compiling fails, which entries-pieces then reports: (values outcome ctx)
+		(define (early-object ctx pubs vis d out)
+			(if (not (and (pair? out) (eq? (car out) ':proof)))
+				(values out ctx)
+				(lets ((index (or (ctx-get ctx 'objects) (list '() empty empty empty)))
+						# pubs grows, and a leave that rewrites it moves the index (objects-moved), so the
+						# index's are a tail of them; else it starts again
+						(new (let loop ((ps pubs) (acc '()))
+								(if (or (null? ps) (eq? ps (car index))) (cons ps acc) (loop (cdr ps) (cons (cadr (car ps)) acc)))))
+						(base (if (eq? (car new) (car index)) (cdr index) (list empty empty empty)))
+						(sd (mmb-index (cdr new) (car base) (cadr base)))
+						(r (call/cc
+								(λ (k)
+									(lets ((pieces shared st
+												(mmb-piece (list (car sd) (cdr sd) (caddr base) empty-atoms) (λ (m) (k #f)) (if (eq? vis 'local) 'local 'pub) d #f out)))
+										(cons (list ':object pieces shared) (caddr st)))))))
+					(values (if r (car r) out) (ctx-put ctx 'objects (list pubs (car sd) (cdr sd) (if r (cdr r) (caddr base))))))))
+
+		# ctx's 'objects on new, pubs with the same declarations in the same places
+		(define (objects-moved ctx pubs new)
+			(let ((index (ctx-get ctx 'objects)))
+				(if (or (not index) (eq? pubs new))
+					ctx
+					(let loop ((ps pubs) (ns new))
+						(cond
+							((eq? ps (car index)) (ctx-put ctx 'objects (cons ns (cdr index))))
+							((null? ps) ctx)
+							(else (loop (cdr ps) (cdr ns))))))))
+
 		(define (run-decls-in run S decls initial)
 			(let loop ((ds decls) (ctx (scope-start ctx-empty #f #f)) (st initial) (outs '()) (pubs '()))
 				(define flushed
@@ -521,11 +620,11 @@
 										(else (loop (cdr ds) (ctx-put ctx 'tactics (put tactics vis (cons unit proof))) st outs pubs)))))
 							((eq? kind 'enter) (loop (cdr ds) (scope-enter ctx name proof) st outs pubs))
 							((eq? kind 'leave)
-								(let ((key (ctx-get ctx 'unit-key)))
-									(loop (cdr ds) (scope-leave ctx) st outs
-										(if (and key (ctx-get ctx 'dirty))
-											(map (λ (p) (if (equal? (cadddr p) key) (append (take p 3) (list #f) (list-tail p 4)) p)) pubs)
-											pubs))))
+								(lets ((key (ctx-get ctx 'unit-key))
+										(new (if (and key (ctx-get ctx 'dirty))
+												(map (λ (p) (if (equal? (cadddr p) key) (append (take p 3) (list #f) (list-tail p 4)) p)) pubs)
+												pubs)))
+									(loop (cdr ds) (objects-moved (scope-leave ctx) pubs new) st outs new)))
 							((eq? kind 'lisp)
 								(lets ((s (mm1-enter (lisp-state S st ctx (or (ctx-get ctx 'unit) (opt run 'file))) (ctx-get ctx 'world)))
 										(r (proof s))
@@ -608,6 +707,7 @@
 																			(if (= k 0) st (lets ((o n st w (prove run S st ctx d proof))) (again (- k 1) st)))))
 																	(out steps st world (prove run S st ctx d proof))
 																	(ctx (if world (pipe ctx (ctx-put 'world world) (ctx-put 'dirty #t)) ctx))
+																	(out ctx (if (opt run 'objects) (early-object ctx pubs vis d out) (values out ctx)))
 																	(info st (thm-info S st ctx d)))
 																(next (ctx-add-thm ctx name info) st (cons (list name out steps (public d vis) d) outs) pubs)))))
 													(else (loop (cdr ds) ctx st outs pubs))))))))))))))
@@ -616,65 +716,6 @@
 		(define (run-decls run S decls)
 			(let ((r ((store-with S) (λ (st) (run-decls-in run S decls st)))))
 				(values (car r) (cadr r) (caddr r))))
-
-		# A run makes pieces of its format, mmu or mmb: chunks of MMU, or objects of (out mmb), which are
-		# linked to the file. A maker of pieces (MAKE ST FAIL VIS D X P) gives those of declaration D:
-		# (values PIECES SHARED ST). X is its frozen item or #false, P a theorem's outcome, else #false;
-		# SHARED counts its shared subproofs, ST is the maker's own, #false at first
-
-		(define (proof-names d dummies) (append (map binder-name (caddr d)) (map car (cadddr d)) (map car dummies)))
-
-		# frozen ones are as they were read
-		(define (mmu-pieces st fail vis d x p)
-			(cond
-				(x (values (item-chunks x) 0 st))
-				((not p) (values (list (text-bytes (decl-mmu d vis))) 0 st))
-				# --negative-control: another file's proof bytes under this statement
-				((eq? (car p) ':raw)
-					(values (cons (text-bytes (theorem-mmu d vis)) (append (item-proof-chunks (cadr p)) (list decl-end))) 0 st))
-				(else
-					(lets ((dummies (cadr p)) (chars shared (proof-mmu (caddr p) (proof-names d dummies))))
-						(values (append (chars-chunks (string-append (theorem-mmu d vis) (sexp-text dummies) "\n") chars) (list decl-end)) shared st)))))
-
-		# the lookup of (out mmb) in sorts and decls, ffs of name → declaration, and thms, of name → info
-		(define (mmb-lookup sorts decls thms fail)
-			(define (lookup kind name)
-				(case kind
-					((sort) (and (get sorts name #f) #t))
-					((term)
-						(let ((d (get decls name #f)))
-							(and d (memq (decl-kind d) '(term def)) (mmb-info lookup fail d))))
-					(else (get thms name #f))))
-			lookup)
-
-		# the maker's state, made for the first declaration compiled, is (SORTS DECLS THMS ATOMS): what
-		# entries declare by name, the infos of the theorems cited so far and the reader's names
-		(define (mmb-pieces entries)
-			(define (start)
-				(let loop ((ds (map cadr entries)) (sorts empty) (decls empty))
-					(cond
-						((null? ds) (list sorts decls empty empty-atoms))
-						((not (logical? (car ds))) (loop (cdr ds) sorts decls))
-						((eq? (decl-kind (car ds)) 'sort) (loop (cdr ds) (put sorts (decl-name (car ds)) (car ds)) decls))
-						(else (loop (cdr ds) sorts (put decls (decl-name (car ds)) (car ds)))))))
-			(λ (st fail vis d x p)
-				(lets ((st (or st (start))) (sorts (car st)) (decls (cadr st)) (atoms (cadddr st))
-						(bindings body (if (or x (not p)) (values '() #f) (share-proof (caddr p) (proof-names d (cadr p)))))
-						(pf atoms
-							(cond
-								(x (item-proof-pair x atoms fail))
-								(p (values (list (cadr p) (foldr (λ (b q) (list ':let (car b) (cadr b) q)) body bindings)) atoms))
-								(else (values #f atoms))))
-						(thms
-							(fold
-								(λ (thms name)
-									(let ((cited (and (not (get thms name #f)) (get decls name #f))))
-										(if (and cited (memq (decl-kind cited) '(axiom theorem)))
-											(put thms name (mmb-info (mmb-lookup sorts decls empty fail) fail cited))
-											thms)))
-								(caddr st) (if pf (mmb-cites (cadr pf) '()) '())))
-						(object _ (mmb-compile (mmb-lookup sorts decls thms fail) fail (mmu-decl d) vis pf)))
-					(values (list object) (length bindings) (list sorts decls thms atoms)))))
 
 		# the pieces of every declaration of entries in run's format: (PIECES DECLARATIONS SHARED UNITS),
 		# or a message; done gives the proofs of those that are not frozen
@@ -703,9 +744,10 @@
 											(k (msg "def " (decl-name d) " has no value, which MMU and MMB cannot express")))
 										(else
 											(lets ((pieces k-shared st
-														(if made
-															(values (cadr x) (if (pair? (cddr x)) (caddr x) 0) st)
-															(make st k (if (eq? vis 'local) 'local 'pub) d x p))))
+														(cond
+															(made (values (cadr x) (if (pair? (cddr x)) (caddr x) 0) st))
+															((and (pair? p) (eq? (car p) ':object)) (values (cadr p) (caddr p) st))
+															(else (make st k (if (eq? vis 'local) 'local 'pub) d x p)))))
 												(loop (cdr es) (append (reverse pieces) out) (+ n 1) (+ shared k-shared)
 													(cond
 														((not key) units)

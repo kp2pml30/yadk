@@ -589,10 +589,10 @@
 		# when a tactic of a proof form made it, and then no part of it has
 		(define (elab-proof pre tgt path virtual s)
 			(define (inner virtual) (and (eq? virtual 'made) virtual))
-			# a part used again (eq?) at the same target is its node again, unless it left goals or
-			# metavariables it made without a value, which each use has its own of (with-dummies counts
-			# them): 'shared maps each part to its (target . node)s, by the targets resolved, as
-			# unification only binds more
+			# a part used again (eq?) at the same target is its node again, unless it left goals or made
+			# metavariables still unbound: each use needs its own of those, as with-dummies counts them.
+			# 'shared maps each part to its (target . node)s by resolved target, as unification only binds
+			# more
 			(define (metas-made s) (caddr ((store-stats (state-get s 'S)) (state-get s 'st))))
 			(define (bound-since? s from)
 				(lets ((S (state-get s 'S)) (st (state-get s 'st)) (mterms (or (state-get s 'mterms) empty)))

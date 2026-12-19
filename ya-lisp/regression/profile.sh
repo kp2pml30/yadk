@@ -134,6 +134,29 @@ code=0
 YA_PROF=- "$lisp" main.scm 2>stderr.txt || code=$?
 [[ $code == 3 ]] && grep -q '^6000003$' stderr.txt && grep -q '^by total$' stderr.txt || fail "YA_PROF=-: $code" "$(<stderr.txt)"
 
+# the live heap by type after a full collection, at its peak: 8 bytevectors of 1 MB held all along,
+# and of 2 lists of 1M pairs (3 words, 22.9 MiB) the first while the second grows, which collections
+# that are full see in part
+cat >heap.scm <<'EOF'
+(import (owl toplevel))
+
+(define (build n acc) (if (eq? n 0) acc (build (- n 1) (cons n acc))))
+
+(define (main sys)
+   (lets ((bs (map (λ (_) (make-bytevector 1000000 7)) (build 8 '())))
+          (a (build 1000000 '()))
+          (b (build 1000000 '())))
+      (debug-print (+ (length bs) (length a) (length b))))
+   (debug-print (length (build 10 '())))
+   0)
+EOF
+YA_PROF=heap.txt "$lisp" heap.scm 2>heap.err || fail "heap: $(<heap.err)"
+[[ $(<heap.err) == $'2000008\n10' ]] || fail "heap: $(<heap.err)"
+heap=$(grep '^# heap: ' heap.txt) || fail "heap: no census:" "$(<heap.txt)"
+mib() { sed -n "s/.*[:,] $1 \([0-9.]*\) MiB.*/\1/p" <<<"$heap"; }
+awk -v p="$(mib pairs)" -v b="$(mib bytevectors)" 'BEGIN { exit !(p >= 22.5 && p < 47 && b >= 7.6 && b < 8.5) }' ||
+	fail "heap: not the pairs and bytevectors held:" "$heap"
+
 # par-map jobs, on 2 threads, profiled into the main report
 cat >jobs.scm <<'EOF'
 (import (owl toplevel) (ya par) (prof hot))
