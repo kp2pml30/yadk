@@ -31,7 +31,7 @@ theorem sxbj_ilLenC (T Id H L: class) {i y z b a c d x l w v: set} (hI: $ a ec. 
   $ H e. T -> sx_isc_IrList T L -> bk_len (sxbj_il Id (sx_pair H L)) = ms (bk_len (sxbj_il Id L)) $;
 --| The in-half from counter 0: typing, length and slots, a load of the `k`-th index at `2 k` and a store to
 --| `N + k` at `2 k + 1`
-theorem sxbj_inT (T Ed Ti Id X1 X2 N L E X: class)
+theorem sxbj_inT (T Ed Ti Id X1 X2 N L X: class)
   {i y z b a c d x l w v t u m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2: set}
   (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $) (hI: $ a ec. Ti -> ws_isSet (sxb_ap Id a) $) (hIs: $ a ec. Ti -> sx_sized a $)
   (hLT: $ x ec. Ti -> c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x) e. T $)
@@ -39,7 +39,7 @@ theorem sxbj_inT (T Ed Ti Id X1 X2 N L E X: class)
   (hST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
   (hSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eSt x_rax (p4c_ca L (pAdd N (natv t))) $):
   $ ws_isSet X1 -> ws_isSet X2 -> sx_isc_IrList Ti X -> sx_isList T (c_p4c_jcode_in X1 X2 X sx_Z) $;
-theorem sxbj_inLen (T Ed Ti Id X1 X2 N L E X: class)
+theorem sxbj_inLen (T Ed Ti Id X1 X2 N L X: class)
   {i y z b a c d x l w v t u m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2: set}
   (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $) (hI: $ a ec. Ti -> ws_isSet (sxb_ap Id a) $) (hIs: $ a ec. Ti -> sx_sized a $)
   (hLT: $ x ec. Ti -> c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x) e. T $)
@@ -58,3 +58,64 @@ theorem sxbj_inNth (T Ed Ti Id X1 X2 N L E X: class) (q: set)
   $ ws_isSet X1 -> ws_isSet X2 -> sx_isc_IrList Ti X -> (bk_nth (sxb_irl Ed (c_p4c_jcode_in X1 X2 X sx_Z)) q E <->
     E. k (word_below (bk_len (sxbj_il Id X)) k /\ ((q = Tb0 k /\ E = bk_eLd x_rax (p4c_xa L N (bk_at (sxbj_il Id X) k))) \/
       (q = Tb1 k /\ E = bk_eSt x_rax (p4c_ca L (pAdd N k)))))) $;
+--| The out-half over a Nat list `X`: typing, length and slots, a load of `N + X_k` at `2 k` and a store to `X_k` at
+--| `2 k + 1`
+theorem sxbj_outT (T Ed X1 X2 N L X: class) {i y z b a c d t l w v m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2: set}
+  (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $)
+  (hOLT: $ sx_isNat t -> c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
+  (hOLD: $ sx_isNat t -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eLd x_rax (p4c_ca L (pAdd N (natv t))) $)
+  (hOST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 t) e. T $)
+  (hOSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 t)) = bk_eSt x_rax (p4c_ca L (natv t)) $):
+  $ ws_isSet X1 -> ws_isSet X2 -> sx_isList sxt_Nat X -> sx_isList T (c_p4c_jcode_out X1 X2 X) $;
+theorem sxbj_outLen (T Ed X1 X2 N L X: class) {i y z b a c d t l w v m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2: set}
+  (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $)
+  (hOLT: $ sx_isNat t -> c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
+  (hOLD: $ sx_isNat t -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eLd x_rax (p4c_ca L (pAdd N (natv t))) $)
+  (hOST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 t) e. T $)
+  (hOSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 t)) = bk_eSt x_rax (p4c_ca L (natv t)) $):
+  $ ws_isSet X1 -> ws_isSet X2 -> sx_isList sxt_Nat X ->
+    bk_len (sxb_irl Ed (c_p4c_jcode_out X1 X2 X)) = Tb0 (bk_len (sxb_natl X)) $;
+theorem sxbj_outNth (T Ed X1 X2 N L E X: class) (q: set) {i y z b a c d t l w v m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2 q2: set}
+  (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $)
+  (hOLT: $ sx_isNat t -> c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
+  (hOLD: $ sx_isNat t -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eLd x_rax (p4c_ca L (pAdd N (natv t))) $)
+  (hOST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 t) e. T $)
+  (hOSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 t)) = bk_eSt x_rax (p4c_ca L (natv t)) $):
+  $ ws_isSet X1 -> ws_isSet X2 -> sx_isList sxt_Nat X -> (bk_nth (sxb_irl Ed (c_p4c_jcode_out X1 X2 X)) q E <->
+    E. k (word_below (bk_len (sxb_natl X)) k /\ ((q = Tb0 k /\ E = bk_eLd x_rax (p4c_ca L (pAdd N (bk_at (sxb_natl X) k)))) \/
+      (q = Tb1 k /\ E = bk_eSt x_rax (p4c_ca L (bk_at (sxb_natl X) k)))))) $;
+--| The whole table: slot `q` of `c_p4c_jcode` is `p4c_jcode`'s 1-based `ms q`, given the length and the values of
+--| `nat_range (c_irl_len X)`
+theorem sxbj_jcode (T Ed Ti Id X1 X2 N L E X: class) (q: set)
+  {i y z b a c d x l w v t u m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2 q2 x4 l4 w4 v4 p1 j9 k3 n3 r9: set}
+  (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $) (hS: $ a ec. T -> sx_sized a $)
+  (hI: $ a ec. Ti -> ws_isSet (sxb_ap Id a) $) (hIs: $ a ec. Ti -> sx_sized a $)
+  (hLT: $ x ec. Ti -> c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x) e. T $)
+  (hLD: $ x ec. Ti -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x)) = bk_eLd x_rax (p4c_xa L N (sxb_ap Id x)) $)
+  (hST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
+  (hSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eSt x_rax (p4c_ca L (pAdd N (natv t))) $)
+  (hOLT: $ sx_isNat t -> c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
+  (hOLD: $ sx_isNat t -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eLd x_rax (p4c_ca L (pAdd N (natv t))) $)
+  (hOST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 t) e. T $)
+  (hOSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 t)) = bk_eSt x_rax (p4c_ca L (natv t)) $):
+  $ ws_isSet X1 -> ws_isSet X2 -> sx_isc_IrList Ti X -> bk_len (sxb_natl (nat_range (c_irl_len X))) = bk_len (sxbj_il Id X) ->
+    A. r9 (word_below (bk_len (sxbj_il Id X)) r9 -> bk_at (sxb_natl (nat_range (c_irl_len X))) r9 = r9) -> finiteNat q -> (bk_nth (sxb_irl Ed (c_p4c_jcode X1 X2 X)) q E <-> p4c_jcode L N (sxbj_il Id X) (ms q) E) $;
+theorem sxbj_lenApp (T Ed X Y: class) {i y z b a c d x l w v x2 l2 w2 v2 x3 l3 w3 v3 x5 l5 w5 v5: set}
+  (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $) (hS: $ a ec. T -> sx_sized a $):
+  $ sx_isList T X -> sx_isList T Y ->
+    bk_len (sxb_irl Ed (list_append X Y)) = pAdd (bk_len (sxb_irl Ed X)) (bk_len (sxb_irl Ed Y)) $;
+--| The table's length, four slots per index
+theorem sxbj_jcodeLen (T Ed Ti Id X1 X2 N L X: class)
+  {i y z b a c d x l w v t u m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2 q2 x4 l4 w4 v4 p1 j9 k3 n3: set}
+  (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $) (hS: $ a ec. T -> sx_sized a $)
+  (hI: $ a ec. Ti -> ws_isSet (sxb_ap Id a) $) (hIs: $ a ec. Ti -> sx_sized a $)
+  (hLT: $ x ec. Ti -> c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x) e. T $)
+  (hLD: $ x ec. Ti -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x)) = bk_eLd x_rax (p4c_xa L N (sxb_ap Id x)) $)
+  (hST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
+  (hSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eSt x_rax (p4c_ca L (pAdd N (natv t))) $)
+  (hOLT: $ sx_isNat t -> c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
+  (hOLD: $ sx_isNat t -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eLd x_rax (p4c_ca L (pAdd N (natv t))) $)
+  (hOST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 t) e. T $)
+  (hOSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 t)) = bk_eSt x_rax (p4c_ca L (natv t)) $):
+  $ ws_isSet X1 -> ws_isSet X2 -> sx_isc_IrList Ti X -> bk_len (sxb_natl (nat_range (c_irl_len X))) = bk_len (sxbj_il Id X) ->
+    bk_len (sxb_irl Ed (c_p4c_jcode X1 X2 X)) = Tb0 (Tb0 (bk_len (sxbj_il Id X))) $;

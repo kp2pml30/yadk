@@ -1,8 +1,12 @@
 import "prefix.mm0";
 import "../nat/pow.mm0";
 import "slotof.mm0";
+import "tab.mm0";
 theorem sxc_hPow2P: $ sxc_hPow2 $;
 theorem sxc_hSlotP: $ sxc_hSlot $;
 theorem sxc_hHeapsP: $ sxc_hLen sxb_heapG sxt_c_Heap $;
 --| `arith`'s premises but the lengths of the tables
 theorem sxc_hypP (G T: class): $ sxc_hLen (sxb_tabG G) (sxt_c_Tab T) -> sxc_hyp G T $;
+theorem sxc_hTabsP (G: class): $ sxc_hLen (sxb_tabG G) (sxt_c_Tab sxt_c_CodeVal) $;
+--| All of `arith`'s premises at E's code values
+theorem sxc_hypCv (G: class): $ sxc_hyp G sxt_c_CodeVal $;
