@@ -29,10 +29,11 @@
 			(with-dummies (i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1) '(sxb_bytesSet sxb_natTE)))
 		# A typed result decodes to a set
 		(theorem F sxtop_outSet ((X class)) #"sx_isc_Out X -> ws_isSet (sxc_out X)"
-			`(casesd
-				(exp (sylc sxb_setEq (Lsyl Teqcom (Lsyl ws_ifT anr))
-					(Lsyl sxc_okvSet (Lsyl sxtop_bySet (sylc sxtop_okL anr anl)))))
-				(exp (sylc sxb_setEq (Lsyl Teqcom (Lsyl ws_ifF anr)) (La1i sxc_errSet)))))
+			(with-dummies (a1)
+				'(casesd
+					(exp (sylc sxb_setEq (Lsyl Teqcom (Lsyl ws_ifT anr))
+						(Lsyl sxc_okvSet (Lsyl sxtop_bySet (sylc sxtop_okL anr anl)))))
+					(exp (sylc sxb_setEq (Lsyl Teqcom (Lsyl ws_ifF anr)) (La1i sxc_errSet))))))
 		(def F pub sxtop_outG ((dummy x set)) class #"sxb_fn x (sxc_out x)")
 		(theorem F pub sxtop_outAt ((X class)) #"sx_isc_Out X -> sxb_ap sxtop_outG X = sxc_out X"
 			(with-dummies (x1) '(sylc (sxb_apFn sxtop_outEq) sx_indSet sxtop_outSet)))

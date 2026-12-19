@@ -16,9 +16,9 @@
 			"(V e. sxt_c_State /\\ sxb_ap St V = r34_z0) $;"
 		],
 		[
-			"mod-trap-exits-0",
-			"(bit = u1 /\\ fe_wTrap (sxb_mod m)",
-			"(bit = mz /\\ fe_wTrap (sxb_mod m)"
+			"final-ret-exits-1",
+			"p4c_run (sxb_bytes (sx_arg1 (c_r34_compile m args bb kk))) p r tr bit ->\n    zEmpty tr /\\ ((bit = mz",
+			"p4c_run (sxb_bytes (sx_arg1 (c_r34_compile m args bb kk))) p r tr bit ->\n    zEmpty tr /\\ ((bit = u1"
 		]
 	],
 	"source": [
@@ -57,6 +57,18 @@
 			],
 			"SX/top/mod",
 			"sxtop_entry"
+		],
+		[
+			"ok-from-err",
+			[
+				[
+					"SX/top/final.scm",
+					"#\"sx_head X = sym_ok -> sx_isc_Out X -> sx_isList sxt_Nat (sx_arg1 X)\"",
+					"#\"sx_head X = sym_err -> sx_isc_Out X -> sx_isList sxt_Nat (sx_arg1 X)\""
+				]
+			],
+			"SX/top/final",
+			"sxtop_okL"
 		]
 	]
 }
