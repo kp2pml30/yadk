@@ -1,0 +1,12 @@
+(Module
+	(SCons
+		(Func (SCons I32 SNil) (SCons I32 SNil) (SCons I64 SNil)
+			(CCons
+				(Block (SCons I32 SNil)
+					(CCons (Loop SNil (CCons (Get 0) (CCons (BrIf 1) (CCons (Br 0) CNil))))
+						(CCons (C32 1) (CCons (Br 0) CNil))))
+				(CCons (Call 0) (CCons (Call 7) (CCons E32 (CCons Ret CNil)))))
+			4)
+		(SCons (Func SNil SNil SNil CNil 0) SNil))
+	1
+	(SCons 9 SNil))
