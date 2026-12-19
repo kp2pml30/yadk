@@ -9,3 +9,21 @@ theorem sxc_mul (X1 X2: class): $ sxc_hMul -> sx_isNat X1 -> sx_isNat X2 -> natv
 theorem sxc_x_addr (X: class): $ sxc_hAdd -> sx_isNat X -> natv (c_x_addr X) = x_addr (natv X) $;
 theorem sxc_p4_entryEnd: $ sxc_hAdd -> natv c_p4_entryEnd = p4_entryEnd $;
 theorem sxc_p4_slotsLen (X: class): $ sxc_hMul -> sx_isNat X -> natv (c_p4_slotsLen X) = p4_slotsLen (natv X) $;
+def sxc_hPow2 {.x1: set}: wff = $ A. x1 (sx_isNat x1 -> natv (c_a64_pow2 x1) = a64_pow2 (natv x1)) $;
+theorem sxc_pow2 (X1: class): $ sxc_hPow2 -> sx_isNat X1 -> natv (c_a64_pow2 X1) = a64_pow2 (natv X1) $;
+--| The length of a decoded IrList, the bridge of `c_irl_len` (not written: a request)
+def sxc_hLen (E T: class) {.x1: set}: wff =
+  $ A. x1 (sx_isc_IrList T x1 -> sx_isNat (c_irl_len x1) /\ natv (c_irl_len x1) = bk_len (sxb_gl E x1)) $;
+theorem sxc_len (E T X1: class): $ sxc_hLen E T -> sx_isc_IrList T X1 -> sx_isNat (c_irl_len X1) /\ natv (c_irl_len X1) = bk_len (sxb_gl E X1) $;
+--| The premises of the bridges below, `G` the code value decoder of the data and `T` the class of its code values
+def sxc_hyp (G T: class): wff =
+  $ (sxc_hAdd /\ sxc_hMul) /\ (sxc_hPow2 /\ (sxc_hLen (sxb_tabG G) (sxt_c_Tab T) /\ sxc_hLen sxb_heapG sxt_c_Heap)) $;
+theorem sxc_bk_ncell (G T X: class): $ sxc_hyp G T -> sx_isc_Old T X -> natv (c_bk_ncell X) = bk_ncell (sxb_old G X) $;
+theorem sxc_bk_nt (G T X: class): $ sxc_hyp G T -> sx_isc_Old T X -> sx_isNat (c_bk_nt X) /\ natv (c_bk_nt X) = bk_nt (sxb_old G X) $;
+theorem sxc_bk_ncells (G T X: class):
+  $ sxc_hyp G T -> sx_isc_Old T X -> sx_isNat (c_bk_ncells X) /\ natv (c_bk_ncells X) = bk_ncells (sxb_old G X) $;
+theorem sxc_p4_cellsLen (G T X: class):
+  $ sxc_hyp G T -> sx_isc_Data T X -> sx_isNat (c_p4_cellsLen X) /\ natv (c_p4_cellsLen X) = p4_cellsLen (sxb_data G X) $;
+theorem sxc_p4_nh (G T X: class): $ sxc_hyp G T -> sx_isc_Data T X -> sx_isNat (c_p4_nh X) /\ natv (c_p4_nh X) = p4_nh (sxb_data G X) $;
+theorem sxc_p4_oldLen (G T N X: class): $ sxc_hyp G T -> sx_isNat N -> sx_isc_Data T X ->
+  sx_isNat (c_p4_oldLen N X) /\ natv (c_p4_oldLen N X) = p4_oldLen (natv N) (sxb_data G X) $;
