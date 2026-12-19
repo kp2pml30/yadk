@@ -1,0 +1,50 @@
+{
+	"spec": [
+		[
+			"bsz-shifted",
+			"p4c_gs (sxb_gl (sxb_blkG K) X) (natv J) (ms (bk_n (sxb_gl (sxb_blkG K) X) (natv J))) = natv (c_p4c_bsz (c_irl_nth_or X J sx_Z)) $;",
+			"p4c_gs (sxb_gl (sxb_blkG K) X) (natv J) (bk_n (sxb_gl (sxb_blkG K) X) (natv J)) = natv (c_p4c_bsz (c_irl_nth_or X J sx_Z)) $;"
+		],
+		[
+			"cv-is-offset",
+			"natv (c_p4c_cv__at_cv_eq X H) = p4c_cv (sxb_gl (sxb_blkG sxb_codeG) X) (sxb_ap (sxb_cvG sxb_codeG) H) $;",
+			"natv (c_p4c_cv__at_cv_eq X H) = p4c_bs (sxb_gl (sxb_blkG sxb_codeG) X) (sxb_ap (sxb_cvG sxb_codeG) H) $;"
+		]
+	],
+	"source": [
+		[
+			"src-bsz-tx",
+			[
+				[
+					"SX/cc/bk/layout.scm",
+					"(c-p4c-gs-spine (c-bk-spine t))",
+					"(c-p4c-gs-spine (c-bk-tx t))"
+				],
+				[
+					"SX/cc/full/bk/layout.mm0",
+					"def c_p4c_bsz (X1: class): class = $ c_p4c_gs_spine (c_bk_spine (sx_arg3 X1)) $;",
+					"def c_p4c_bsz (X1: class): class = $ c_p4c_gs_spine (c_bk_tx (sx_arg3 X1)) $;"
+				]
+			],
+			"SX/bridge/cc/bsz",
+			"sxz_blk"
+		],
+		[
+			"src-gsz-inc",
+			[
+				[
+					"SX/cc/bk/layout.scm",
+					"(c-p4c-ns s (c-bk-gl s))",
+					"(c-p4c-ns s (nat-inc (c-bk-gl s)))"
+				],
+				[
+					"SX/cc/full/bk/layout.mm0",
+					"def c_p4c_gsz (X1: class): class = $ c_p4c_ns X1 (c_bk_gl X1) $;",
+					"def c_p4c_gsz (X1: class): class = $ c_p4c_ns X1 (nat_inc (c_bk_gl X1)) $;"
+				]
+			],
+			"SX/bridge/cc/bsz",
+			"sxz_gsNode"
+		]
+	]
+}

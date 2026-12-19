@@ -9,11 +9,9 @@ theorem sxo_node (T L J M N: class) {x: set} (hS: $ sxx_allSized T $): $ sx_isc_
   sx_isNat M -> sx_isNat N -> sx_head (c_bk_body L J) = sym_Some -> sx_head (c_p4c_idx__2 L J M) = sym_Some ->
   paLT (natv N) (natv (list_len (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))))) ->
   c_bk_node L J M N = sx_Some (list_nth_or (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))) N sx_Z) $;
---| `sxg_gn`'s node premise from the nonzero SX node sizes
-theorem sxo_gnNode (T K L J M: class) {i k g x: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+--| `sxg_gn`'s node premise at spine node `X`
+theorem sxo_gnNode (T K L J M X: class) {k g x: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
   $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_head (c_bk_body L J) = sym_Some ->
-    sx_head (c_p4c_idx__2 L J M) = sym_Some ->
-    A. i (sx_isNat i -> paLT (natv i) (natv (list_len (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))))) ->
-      ~ c_p4c_size (list_nth_or (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))) i sx_Z) = sx_Z) ->
-    A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))))) ->
-      p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv k) = natv (c_p4c_size (list_nth_or (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))) k sx_Z))) $;
+    c_p4c_idx__2 L J M = sx_Some X ->
+    A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_bk_tx X))) ->
+      p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv k) = natv (c_p4c_size (list_nth_or (c_bk_tx X) k sx_Z))) $;
