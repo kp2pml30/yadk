@@ -1,0 +1,26 @@
+import "emit.mm0";
+import "../nat/demo.mm0";
+--| `c_a64_rex`, `c_a64_modrm` against `a64_rex`, `a64_modrm`
+theorem sxc_rexV (A B: class): $ sx_isNat A -> sx_isNat B -> natv (c_a64_rex A B) = a64_rex (natv A) (natv B) $;
+theorem sxc_modrmV (A B: class): $ sx_isNat A -> sx_isNat B -> natv (c_a64_modrm A B) = a64_modrm (natv A) (natv B) $;
+theorem sxc_digitV (B H: class): $ sx_isNat B -> sx_isNat H -> natv (c_x_digit B H) = x_digit (natv B) (natv H) $;
+theorem sxc_addrV (I: class): $ sx_isNat I -> natv (c_x_addr I) = x_addr (natv I) $;
+--| The register-register emitters, no premise but `sx_isNat`
+theorem sxc_bk_eAdd (S D: class): $ sx_isNat S -> sx_isNat D -> sxb_bytes (c_bk_eAdd S D) = bk_eAdd (natv S) (natv D) $;
+theorem sxc_bk_eSub (S D: class): $ sx_isNat S -> sx_isNat D -> sxb_bytes (c_bk_eSub S D) = bk_eSub (natv S) (natv D) $;
+theorem sxc_bk_eMovR (S D: class): $ sx_isNat S -> sx_isNat D -> sxb_bytes (c_bk_eMovR S D) = bk_eMovR (natv S) (natv D) $;
+--| The emitters with `c_wr_le64` or `c_bk_le32` octets, only those premises left
+theorem sxc_bk_eMovIW (G X: class): $ sx_isNat G -> sx_isNat X ->
+  sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) ->
+  sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X))))) ->
+  sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))))) ->
+  sxb_bytes (c_bk_eMovI G X) = bk_eMovI (natv G) (natv X) $;
+theorem sxc_bk_eAbsW (O G A: class): $ sx_isNat O -> sx_isNat G -> sx_isNat A ->
+  sxc_wrOct A -> sxc_wrOct (c_wr_hi A) -> sxc_wrOct (c_wr_hi (c_wr_hi A)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi A))) ->
+  sxb_bytes (c_bk_eAbs O G A) = bk_eAbs (natv O) (natv G) (natv A) $;
+theorem sxc_bk_eLdW (G A: class): $ sx_isNat G -> sx_isNat A ->
+  sxc_wrOct A -> sxc_wrOct (c_wr_hi A) -> sxc_wrOct (c_wr_hi (c_wr_hi A)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi A))) ->
+  sxb_bytes (c_bk_eLd G A) = bk_eLd (natv G) (natv A) $;
+theorem sxc_bk_eStW (G A: class): $ sx_isNat G -> sx_isNat A ->
+  sxc_wrOct A -> sxc_wrOct (c_wr_hi A) -> sxc_wrOct (c_wr_hi (c_wr_hi A)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi A))) ->
+  sxb_bytes (c_bk_eSt G A) = bk_eSt (natv G) (natv A) $;

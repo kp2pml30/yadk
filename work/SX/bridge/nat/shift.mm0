@@ -1,0 +1,24 @@
+import "demo.mm0";
+--| Powers of 2 by their recursion, `nat_shr` as `word_div`, `nat_mod2k` as `paRem`
+theorem sxa_divEq (X K Q Y L R: class): $ X = Y -> K = L -> Q = R -> (word_div X K Q <-> word_div Y L R) $;
+theorem sxa_divI (X K Q R: class): $ pNat R -> paLT R K -> pAdd (pMul Q K) R = X -> word_div X K Q $;
+theorem sxa_remI (T M R Q: class): $ pNat Q -> paLT R M -> pAdd (pMul Q M) R = T -> paRem T M R $;
+theorem sxa_mulNz (A B: class): $ pNat A -> pNat B -> ~ A = mz -> ~ B = mz -> ~ pMul A B = mz $;
+theorem sxa_p2Z: $ natv (nat_pow2 sx_Z) = u1 $;
+theorem sxa_p2S (K: class): $ sx_isNat K -> natv (nat_pow2 (nat_inc K)) = Tb0 (natv (nat_pow2 K)) $;
+theorem sxa_p2P (K: class): $ sx_isNat K -> ~ K = sx_Z -> natv (nat_pow2 K) = Tb0 (natv (nat_pow2 (nat_pred K))) $;
+theorem sxa_p2N (K: class): $ sx_isNat K -> paLT mz (natv (nat_pow2 K)) $;
+theorem sxa_shrS0 (A B: class): $ sx_isNat A -> ~ A = sx_Z -> sx_isNat B -> ~ B = sx_Z -> nat_shr (sx_B0 A) B = nat_shr A (nat_pred B) $;
+theorem sxa_shrS1 (A B: class): $ sx_isNat A -> sx_isNat B -> ~ B = sx_Z -> nat_shr (sx_B1 A) B = nat_shr A (nat_pred B) $;
+theorem sxa_allAt (P X Y: class) {y: set}: $ A. y (sx_isNat y -> ws_pr X y e. P) -> sx_isNat Y -> ws_pr X Y e. P $;
+theorem sxa_indAll (P X Y: class) {x y u: set} (hZ: $ sx_isNat y -> ws_pr sx_Z y e. P $)
+  (h0: $ sx_isNat x -> ~ x = sx_Z -> A. u (sx_isNat u -> ws_pr x u e. P) -> sx_isNat y -> ws_pr (sx_B0 x) y e. P $)
+  (h1: $ sx_isNat x -> A. u (sx_isNat u -> ws_pr x u e. P) -> sx_isNat y -> ws_pr (sx_B1 x) y e. P $):
+  $ sx_isNat X -> sx_isNat Y -> ws_pr X Y e. P $;
+theorem sxa_shrV (X K: class): $ sx_isNat X -> sx_isNat K -> word_div (natv X) (natv (nat_pow2 K)) (natv (nat_shr X K)) $;
+theorem sxa_shlV (X K: class): $ sx_isNat X -> sx_isNat K -> natv (nat_shl X K) = pMul (natv X) (natv (nat_pow2 K)) $;
+theorem sxa_modV (X K: class): $ sx_isNat X -> sx_isNat K -> paRem (natv X) (natv (nat_pow2 K)) (natv (nat_mod2k X K)) $;
+theorem sxa_remEqM (T M N R: class): $ M = N -> (paRem T M R <-> paRem T N R) $;
+theorem sxa_p2_8: $ natv (nat_pow2 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) = u100 $;
+theorem sxa_lo8V (X: class): $ sx_isNat X -> paRem (natv X) word_mod8 (natv (nat_lo8 X)) $;
+theorem sxa_hi8V (X: class): $ sx_isNat X -> word_div (natv X) word_mod8 (natv (nat_hi8 X)) $;

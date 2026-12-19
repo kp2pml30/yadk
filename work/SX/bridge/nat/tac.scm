@@ -39,7 +39,7 @@
 										((wb) (list 'bieqd (car ps) (cadr ps)))
 										((wn) (list 'noteqd (car ps)))
 										((sx_isNat sx_isBool sx_isOrdering) (list 'Lsyl 'sx_indCong (car ps)))
-										((sx_isList) (list 'Lsyl 'sx_indCong (cadr ps)))
+										((sx_isList sx_isc_IrList) (list 'Lsyl 'sx_indCong (cadr ps)))
 										((wcel) (list 'Lsyl 'sxx_elEq (car ps)))
 										((x_at) (list 'Lsyl 'x_atCong (cadr ps)))
 										((pNat) (list 'Lsyl 'bNatCong (car ps)))

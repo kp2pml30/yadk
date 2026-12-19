@@ -25,8 +25,11 @@ R3.2.2 fast none R3.2.2/r322 R3.2.2/r322.mm0
 M-hello.1 fast none M-hello.1/compose/m1 M-hello.1/compose/m1.mm0
 SX-enc fast none SX/enc/check SX/enc/check.mm0
 SX-bridge fast none SX/bridge/bridge SX/bridge/bridge.mm0
+SX-bridge-nat-inj fast none SX/bridge/nat/inj SX/bridge/nat/inj.mm0
+SX-bridge-tab fast none SX/bridge/cc/tab SX/bridge/cc/tab.mm0
 SX-wave1 fast none SX/bridge/cc/wave1 SX/bridge/cc/wave1.mm0
-SX-bytes fast none SX/bridge/cc/bytes SX/bridge/cc/bytes.mm0
+SX-bytes fast none SX/bridge/cc/emitw SX/bridge/cc/emitw.mm0
+SX-wave2 fast none SX/bridge/cc/wave2 SX/bridge/cc/wave2.mm0
 R3.1.1 all none R3.1.1/r311 R3.1.1/r311.mm0
 R3.1.2 all none R3.1.2/r312 R3.1.2/r312.mm0
 R3.1.2-instance all none R3.1.2/r311 R3.1.2/r311.mm0

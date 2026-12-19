@@ -1,0 +1,47 @@
+import "jcode.mm0";
+
+theorem sxbg_shiftNil (X K: class): $ ws_isSet X -> ws_isSet K -> sx_sized X -> sx_head X = sym_Nil -> list_shift X K = sx_Nil $;
+theorem sxbg_shiftCons (X K: class): $ ws_isSet X -> ws_isSet K -> sx_sized X -> ~ sx_head X = sym_Nil ->
+  list_shift X K = sx_Cons (nat_add (sx_arg1 X) K) (list_shift (sx_arg2 X) K) $;
+theorem sxbg_rangeZ: $ nat_range sx_Z = sx_Nil $;
+theorem sxbg_range0 (A: class): $ sx_isNat A -> ~ A = sx_Z ->
+  nat_range (sx_B0 A) = list_append (nat_range A) (list_shift (nat_range A) A) $;
+theorem sxbg_range1 (A: class): $ sx_isNat A ->
+  nat_range (sx_B1 A) = list_append (nat_range A) (list_append (list_shift (nat_range A) A) (sx_Cons (nat_dbl A) sx_Nil)) $;
+--| `nat_range n` decodes to the `natv n` indices below it
+theorem sxbg_rangeLen (Y: class) {e j k n d v w u i y z b a c x l x2 l2 w2 v2 x3 l3 w3 v3 x5 l5 w5 v5 q2 j9 m k2 n2: set}:
+  $ sx_isNat Y -> bk_len (sxb_natl (nat_range Y)) = natv Y $;
+theorem sxbg_rangeAt (Y: class) {k e j k4 n d v w u i y z b a c x l x2 l2 w2 v2 x3 l3 w3 v3 x5 l5 w5 v5 q2 j9 m k2 n2: set}:
+  $ sx_isNat Y -> word_below (natv Y) k -> bk_at (sxb_natl (nat_range Y)) k = k $;
+--| The decoded IrList's length is `natv` of `c_irl_len`
+theorem sxbg_ilLen (T Id X: class) {i y z b a c d x l w v x3 l3 w3 v3: set}
+  (hI: $ a ec. T -> ws_isSet (sxb_ap Id a) $) (hIs: $ a ec. T -> sx_sized a $):
+  $ sx_isc_IrList T X -> bk_len (sxbj_il Id X) = natv (c_irl_len X) $;
+--| The whole table and its length, given only the elements' typing and decoding
+theorem sxbg_jcode (T Ed Ti Id X1 X2 N L E X: class) (q: set)
+  {i y z b a c d x l w v t u m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2 q2 x4 l4 w4 v4 p1 j9 k3 n3 r9 e x5 l5 w5 v5 n2: set}
+  (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $) (hS: $ a ec. T -> sx_sized a $)
+  (hI: $ a ec. Ti -> ws_isSet (sxb_ap Id a) $) (hIs: $ a ec. Ti -> sx_sized a $)
+  (hLT: $ x ec. Ti -> c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x) e. T $)
+  (hLD: $ x ec. Ti -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x)) = bk_eLd x_rax (p4c_xa L N (sxb_ap Id x)) $)
+  (hST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
+  (hSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eSt x_rax (p4c_ca L (pAdd N (natv t))) $)
+  (hOLT: $ sx_isNat t -> c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
+  (hOLD: $ sx_isNat t -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eLd x_rax (p4c_ca L (pAdd N (natv t))) $)
+  (hOST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 t) e. T $)
+  (hOSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 t)) = bk_eSt x_rax (p4c_ca L (natv t)) $):
+  $ ws_isSet X1 -> ws_isSet X2 -> sx_isc_IrList Ti X -> finiteNat q ->
+    (bk_nth (sxb_irl Ed (c_p4c_jcode X1 X2 X)) q E <-> p4c_jcode L N (sxbj_il Id X) (ms q) E) $;
+theorem sxbg_jcodeLen (T Ed Ti Id X1 X2 N L X: class)
+  {i y z b a c d x l w v t u m x3 l3 w3 v3 j m2 i2 n k k2 t2 z2 x2 u2 q2 x4 l4 w4 v4 p1 j9 k3 n3 e x5 l5 w5 v5 n2: set}
+  (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $) (hS: $ a ec. T -> sx_sized a $)
+  (hI: $ a ec. Ti -> ws_isSet (sxb_ap Id a) $) (hIs: $ a ec. Ti -> sx_sized a $)
+  (hLT: $ x ec. Ti -> c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x) e. T $)
+  (hLD: $ x ec. Ti -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_xa X1 X2 x)) = bk_eLd x_rax (p4c_xa L N (sxb_ap Id x)) $)
+  (hST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
+  (hSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eSt x_rax (p4c_ca L (pAdd N (natv t))) $)
+  (hOLT: $ sx_isNat t -> c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t)) e. T $)
+  (hOLD: $ sx_isNat t -> sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_ca X1 (nat_add X2 t))) = bk_eLd x_rax (p4c_ca L (pAdd N (natv t))) $)
+  (hOST: $ sx_isNat t -> c_bk_eSt c_x_rax (c_p4c_ca X1 t) e. T $)
+  (hOSD: $ sx_isNat t -> sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X1 t)) = bk_eSt x_rax (p4c_ca L (natv t)) $):
+  $ ws_isSet X1 -> ws_isSet X2 -> sx_isc_IrList Ti X -> bk_len (sxb_irl Ed (c_p4c_jcode X1 X2 X)) = Tb0 (Tb0 (bk_len (sxbj_il Id X))) $;

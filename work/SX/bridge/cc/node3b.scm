@@ -1,0 +1,163 @@
+# R3.1.3's descriptions of a block's layout by their uniqueness theorems: `bk_n` is the SX `c_bk_n`, the spine
+# terminator's position, by term induction of the spine walk's chain over every old natural
+(define-library (SX bridge cc node3b)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (SX enc gen) sx-sym-ne)
+		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet)
+		(prefix (only (SX bridge cc spine) F) SX/bridge/cc/spine:)
+		(prefix (only (SX bridge nat lsum) F) SX/bridge/nat/lsum:))
+	(export F)
+	(begin
+		(define F (unit "SX/bridge/cc/node3b"))
+		(import-unit F SX/bridge/cc/spine:F)
+		(import-unit F SX/bridge/nat/lsum:F)
+		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
+		(define (tr . l) (trl l))
+		(define (sym h) `(Lsyl Teqcom ,h))
+		(define refl '(La1i mEqId))
+		(define (rep x k) (if (= k 0) '() (cons x (rep x (- k 1)))))
+		(define (app thm . ps) (fold (λ (acc p) `(Lmpd ,p ,acc)) `(La1i ,thm) ps))
+		(define (mpl thm hs) (fold (λ (acc h) `(ax_mp ,h ,acc)) thm hs))
+		(define (pj n i) (cond ((= n 1) 'Lid) ((= i n) 'anr) (else `(Lsyl ,(pj (- n 1) i) anl))))
+		(define (wrap n body) (if (= n 1) body `(exp ,(wrap (- n 1) body))))
+		(define (base k) (if (= k 1) 'anl `(Lsyl anl ,(base (- k 1)))))
+		(define (at k x) `(Lsyl ,x ,(base k)))
+		(define (node h n) `(La1i ,(mpl (string->symbol (string-append "sx_" (symbol->string h) "_set")) (rep 'ws_setSet n))))
+		(define (p a b) `(sylc ir_pairEq ,a ,b))
+		(define (ps a b) `(sylc ir_pairIsSet ,a ,b))
+		# an old natural is zero or a successor
+		(def F local sxbq_cP ((dummy i j set)) class #"{i | i = mz \/ E. j i = ms j}")
+		(theorem F sxbq_cAt ((n set) (bound j set)) #"n ec. sxbq_cP <-> n = mz \/ E. j n = ms j"
+			'(!! mBeta x @ oreqd (Lsyl Teqeq1 (bi2i mSetEq)) (!! exeqd j (Lsyl Teqeq1 (bi2i mSetEq)))))
+		(theorem F sxbq_cBase ((bound e set)) #"zEmpty e -> e ec. sxbq_cP" '(Lsyl (bi2i (!! sxbq_cAt j)) (Lsyl orl mZeroBridge)))
+		(theorem F sxbq_cStep ((bound a b set)) #"a ec. sxbq_cP -> zSucc a b -> b ec. sxbq_cP"
+			'(exp @ Lsyl (bi2i sxbq_cAt) @ Lsyl orr @ Lsyl (!! iex a) @ Lsyl mSuccBridge anr))
+		(theorem F sxbq_cInd () #"zIndC sxbq_cP" '(iani (!! ax_gen e sxbq_cBase) (!! ax_gen a @ !! ax_gen b sxbq_cStep)))
+		(theorem F sxbq_pn ((y set)) #"finiteNat y -> pNat y"
+			'(!! put n @ exp @ iand (sylc (bi2d bFin) anl anr) (Lsyl (bi2i mSetEq) anl)))
+		(theorem F sxbq_nat ((bound i j set)) #"finiteNat i -> i = mz \/ E. j (finiteNat j /\ i = ms j)"
+			`(Lmpd (Lsyl (bi1i sxbq_cAt) (ax_mp sxbq_cInd finiteInduction))
+				(eord (exp (Lsyl orl anr))
+					(exp (Lsyl orr (sylc (eximd (exp (iand (sylc xi_finPred (Lsyl sxbq_pn anl) (opsSym anr)) anr))) anl anr))))))
+		(theorem F sxbq_ltL ((A B C class)) #"A = B -> (paLT A C <-> paLT B C)"
+			'(!! exeqd d @ aneq2d @ Lsyl Teqeq1 @ sylc pAddEq (Lsyl Tsuceq Lid) (La1i mEqId)))
+		# the effect kind, as pred's for the others
+		(theorem F sxbq_isEffCg ((A B class)) #"A = B -> (bk_isEff A <-> bk_isEff B)" '(!! exeqd f @ !! exeqd a @ !! exeqd k Teqeq1))
+		(theorem F sxbq_effI ((F A K class)) #"ir_isSet F -> ir_isSet A -> ir_isSet K -> bk_isEff (ir_eff F A K)"
+			`(exp @ exp @ !! ir_use f anll @ !! ir_use a (Lsyl anlr anl) @ !! ir_use k (Lsyl anr (Lsyl anl anl)) @
+				Lsyl (!! iex f) @ Lsyl (!! iex a) @ Lsyl (!! iex k) @ Lsyl Teqcom ,(p refl (p '(Lsyl anr (Lsyl anl anl)) (p '(Lsyl anr anl) 'anr)))))
+		# `bk_chain`'s node conditions on the walks from a term `B`, terminator at `N`
+		(def F local sxbq_ch ((B N class) (dummy i set)) wff
+			#"bk_isEnd (sxbw_tn (sxbw_sn B N) mz) /\ A. i (word_below N i -> bk_isOp (sxbw_tn (sxbw_sn B i) mz) \/ bk_isEff (sxbw_tn (sxbw_sn B i) mz) \/ bk_isBr (sxbw_tn (sxbw_sn B i) mz))")
+		(theorem F sxbq_chEnd ((B N class)) #"sxbq_ch B N -> bk_isEnd (sxbw_tn (sxbw_sn B N) mz)" (with-dummies (i) 'anl))
+		(theorem F sxbq_chAll ((B N class) (bound i set))
+			#"sxbq_ch B N -> A. i (word_below N i -> bk_isOp (sxbw_tn (sxbw_sn B i) mz) \/ bk_isEff (sxbw_tn (sxbw_sn B i) mz) \/ bk_isBr (sxbw_tn (sxbw_sn B i) mz))"
+			'anr)
+		(define (kinds e) `(oreqd (oreqd (Lsyl sxc_isOpCg ,e) (Lsyl sxbq_isEffCg ,e)) (Lsyl sxc_isBrCg ,e)))
+		(define (nd-eq b m) `(sylc sxbp_tnCg (sylc sxbp_snCg ,b ,m) ,refl))
+		(theorem F sxbq_chCg ((B C N M class)) #"B = C -> N = M -> (sxbq_ch B N <-> sxbq_ch C M)"
+			`(exp @ aneqd (Lsyl sxc_isEndCg ,(nd-eq 'anl 'anr))
+				(!! aleqd i @ imeqd (Lsyl xBelowBound anr) ,(kinds (nd-eq 'anl refl)))))
+		(theorem F sxbq_chainAt ((L J B N class)) #"bk_body L J = B -> (bk_chain L J N <-> pNat N /\ sxbq_ch B N)"
+			(lets ((e `(mEqTrd (La1i sxbw_node) ,(nd-eq 'Lid refl))))
+				`(aneq2d @ aneqd (Lsyl sxc_isEndCg ,e) (!! aleqd i @ imeq2d ,(kinds e)))))
+		# one node peeled: node 0 is the node itself, node `i + 1` the continuation's node `i`
+		(define (st-pf old tag intro cg disj)
+			(lets ((h (λ (i) (pj 5 i)))
+					(ns (λ (h) (ps `(La1i ,(ir_numSet tag)) (ps (h 1) (ps (h 2) (h 3))))))
+					(peq (λ (h pM) `(sylc sxbp_tnCg ,(app old pM (h 1) (h 2) (h 3)) ,refl)))
+					(endp `(mpbird (Lsyl sxc_isEndCg ,(peq h (h 4))) (Lsyl sxbq_chEnd ,(h 5))))
+					(hs (λ (k) (at 2 (h k))))
+					(e0 (tr (nd-eq refl 'anr) `(sylc sxbp_tnCg (Lsyl sxbw_sn0 ,(ns hs)) ,refl) `(Lsyl sxbw_tn0 ,(ns hs))))
+					(zero `(Lsyl ,disj (mpbird (Lsyl ,cg ,e0) ,(app intro (hs 1) (hs 2) (hs 3)))))
+					(fj '(Lsyl anl anr)) (ij '(Lsyl anr anr)) (wb '(Lsyl anr anl))
+					(pjN `(Lsyl sxbq_pn ,fj))
+					(lt `(mpbid (sylc ordSucc ,pjN ,(hs 4)) (mpbid (Lsyl sxbq_ltL ,ij) (Lsyl anr ,wb))))
+					(hinst `(bi1d (imeqd xBelowIdx ,(kinds (nd-eq refl '(bi2i mSetEq))))))
+					(ihj `(Lmpd (iand ,fj ,lt) (Lsyl (!! get u ,hinst) (Lsyl sxbq_chAll ,(hs 5)))))
+					(ej `(mEqTrd ,(nd-eq refl ij) ,(peq hs pjN)))
+					(succ `(Lcom12 @ !! eex j @ Lcom12 @ exp (mpbird ,(kinds ej) ,ihj))))
+				(wrap 5 `(iand ,endp (!! iald i @ exp @ Lmpd (Lsyl sxbq_nat (Lsyl anl anr)) (eord (exp ,zero) ,succ))))))
+		(theorem F sxbq_stO ((F A K N class)) #"ir_isSet F -> ir_isSet A -> ir_isSet K -> pNat N -> sxbq_ch K N -> sxbq_ch (ir_op F A K) (ms N)"
+			(st-pf 'sxbw_snO 0 'sxc_opI 'sxc_isOpCg '(Lsyl orl orl)))
+		(theorem F sxbq_stE ((F A K N class)) #"ir_isSet F -> ir_isSet A -> ir_isSet K -> pNat N -> sxbq_ch K N -> sxbq_ch (ir_eff F A K) (ms N)"
+			(st-pf 'sxbw_snE 1 'sxbq_effI 'sxbq_isEffCg '(Lsyl orl orr)))
+		(theorem F sxbq_stB ((I C K N class)) #"ir_isSet I -> ir_isSet C -> ir_isSet K -> pNat N -> sxbq_ch K N -> sxbq_ch (ir_br I C K) (ms N)"
+			(st-pf 'sxbw_snB 2 'sxc_brI 'sxc_isBrCg 'orr))
+		# a terminator: node 0 ends, nothing is below 0
+		(define (end-pf n ns intro)
+			(lets ((h (λ (i) (pj n i)))
+					(e0 (tr `(sylc sxbp_tnCg (Lsyl sxbw_sn0 ,(ns h)) ,refl) `(Lsyl sxbw_tn0 ,(ns h))))
+					(pn '(Lsyl sxbq_pn (Lsyl anl anr))))
+				(wrap n `(iand (mpbird (Lsyl sxc_isEndCg ,e0) ,(apply app (cons intro (map h (if (= n 2) '(1 2) '(1))))))
+					(!! iald i @ exp @ Lmpd (Lsyl anr anr) (Lsyl absurd (Lsyl ordZeroLeast ,pn)))))))
+		(theorem F sxbq_stJ ((X A class)) #"ir_isSet X -> ir_isSet A -> sxbq_ch (ir_jmp X A) mz"
+			(end-pf 2 (λ (h) (ps `(La1i ,(ir_numSet 3)) (ps (h 1) (h 2)))) 'sxc_jmpI))
+		(theorem F sxbq_stX ((X class)) #"ir_isSet X -> sxbq_ch (ir_exit X) mz"
+			(end-pf 1 (λ (h) (ps `(La1i ,(ir_numSet 4)) (h 1))) 'sxc_exitI))
+		# the SX side: the spine's terminator position from its length
+		(def F local sxbq_nx ((X class)) class #"natv (nat_pred (list_len (c_bk_spine X)))")
+		(theorem F sxbq_nxCg ((X Y class)) #"X = Y -> sxbq_nx X = sxbq_nx Y" '(Lsyl natvEq @ Lsyl nat_predEq @ Lsyl list_lenEq c_bk_spineEq))
+		(theorem F sxbq_lx ((T X R class))
+			#"sxx_allSized T -> sx_isc_Term T X -> c_bk_spine X = sx_Cons X R -> sx_isList (sxt_c_Term T) R -> ms (sxbq_nx X) = natv (list_len (c_bk_spine X)) /\ sxbq_nx X = natv (list_len R)"
+			(lets ((h (λ (i) (pj 4 i)))
+					(sz `(mpbid (Lsyl sx_sizedEq ,(h 3)) (sylc sx_isListSized (Lsyl sxt_c_TermSized ,(h 1)) (sylc c_bk_spineTy ,(h 2) ,(h 1)))))
+					(lc `(mEqTrd (Lsyl list_lenEq ,(h 3)) ,(app 'sxa_lenC `(Lsyl sx_indSet ,(h 2)) `(Lsyl sx_indSet ,(h 4)) sz)))
+					(nR `(sylc list_lenTy ,(h 4) (Lsyl sxt_c_TermSized ,(h 1))))
+					(e2 `(Lsyl natvEq (mEqTrd (Lsyl nat_predEq ,lc) (Lsyl sxa_predInc ,nR))))
+					(e1 (tr `(Lsyl Tsuceq ,e2) (sym `(Lsyl sxa_incV ,nR)) (sym `(Lsyl natvEq ,lc)))))
+				(wrap 4 `(iand ,e1 ,e2))))
+		(define (P X) (string-append "sxx_allSized T -> ms (sxbq_nx " X ") = natv (list_len (c_bk_spine " X ")) /\\ sxbq_ch (sxb_tm G " X ") (sxbq_nx " X ")"))
+		(theorem F sxbq_PCg ((T G X Y class)) (string-append "X = Y -> (" (P "X") " <-> " (P "Y") ")")
+			'(imeq2d @ aneqd (Teqeqd (Lsyl Tsuceq sxbq_nxCg) (Lsyl natvEq (Lsyl list_lenEq c_bk_spineEq))) (sylc sxbq_chCg sxb_trEq sxbq_nxCg)))
+		# per `Term` rule: head, premises, arity, the rule's typing, its decoding equation, the old step with its sethoods,
+		# the SX walk equation, the continuation's term and hypothesis premises
+		(define (ind-pf)
+			(define (case-pf h n ar ti tis eq ens st sts w cont)
+				(lets ((pr (λ (i) (at 1 (pj n i)))) (as 'anr)
+						(sets (λ (s) (case (car s)
+							((op) `(Lsyl (!! sxc_opSet g hG) ,(pr (cadr s))))
+							((ef) `(Lsyl sxc_efS ,(pr (cadr s))))
+							((il) `(Lsyl sxb_ilSet ,(pr (cadr s))))
+							((ix) `(Lsyl sxb_idxSet ,(pr (cadr s))))
+							(else `(Lsyl sxb_tmSet ,(pr (cadr s)))))))
+						(tX (apply app (cons ti (map pr tis))))
+						(eqB (apply app (cons eq (append (map pr ens) (if (eq? h 'op) (list (sets '(op 1))) (if (eq? h 'eff) (list (sets '(ef 1))) '()))))))
+						(weq `(sylc ,w ,as ,tX))
+						(lR (if cont `(sylc c_bk_spineTy ,(pr (car cont)) ,as) '(La1i sx_isList_Nil)))
+						(lx (app 'sxbq_lx as tX weq lR))
+						(ih (and cont `(Lmpd ,as (Lsyl (bi1i (!! mBeta x (Lsyl sxbq_PCg (bi2i mSetEq)))) ,(pr (cdr cont))))))
+						(eqN (if cont `(mEqTrd (Lsyl anr ,lx) ,(sym `(Lsyl anl ,ih)))
+							(tr `(Lsyl anr ,lx) '(La1i (ax_mp (ax_mp sxbp_nilSz sxa_lenN) natvEq)) '(La1i natv_Z))))
+						(step (apply app (cons st (append (map sets sts)
+							(if cont (list `(Lsyl natvNat (Lsyl nat_predTy (sylc list_lenTy ,lR (Lsyl sxt_c_TermSized ,as)))) `(Lsyl anr ,ih)) '()))))))
+					(wrap n `(sylc (!! sx_abI x v sxbq_PCg) ,(node h ar)
+						(exp (iand (Lsyl anl ,lx) (mpbird (sylc sxbq_chCg ,eqB ,eqN) ,step)))))))
+			`(Lsyl (!! sx_abE x v sxbq_PCg) (!! sx_isc_TermInd a b c
+				,(case-pf 'op 4 3 'sx_isc_Term_op '(1 2 3) 'sxb_tmOp '(1 2 3) 'sxbq_stO '((op 1) (il 2) (tm 3)) 'sxbp_snWop '(3 . 4))
+				,(case-pf 'eff 4 3 'sx_isc_Term_eff '(1 2 3) 'sxb_tmEff '(1 2 3) 'sxbq_stE '((ef 1) (il 2) (tm 3)) 'sxbp_snWeff '(3 . 4))
+				,(case-pf 'br 5 3 'sx_isc_Term_br '(1 2 4) 'sxb_tmBr '(1 2 4) 'sxbq_stB '((ix 1) (tm 2) (tm 4)) 'sxbp_snWbr '(4 . 5))
+				,(case-pf 'jmp 2 2 'sx_isc_Term_jmp '(1 2) 'sxb_tmJmp '(1 2) 'sxbq_stJ '((ix 1) (il 2)) 'sxbp_snWjmp #f)
+				,(case-pf 'exit 1 1 'sx_isc_Term_exit '(1) 'sxb_tmExit '(1) 'sxbq_stX '((ix 1)) 'sxbp_snWexit #f))))
+		(theorem F sxbq_ind ((T G X class) (bound a b c g set) (hG #"g ec. T -> ws_isSet (sxb_ap G g)"))
+			(string-append "sx_isc_Term T X -> " (P "X")) (ind-pf))
+		# `bk_n` of a block with a body
+		(theorem F sxbq_nAt ((L J class))
+			#"c_bk_n L J = ws_if (sx_head (c_bk_body L J) = sym_None) sx_Z (nat_pred (list_len (c_bk_spine (sx_arg1 (c_bk_body L J)))))" 'mEqId)
+		(theorem F pub sxbn_n ((T K L J class) (bound g set) (hS #"sxx_allSized T") (hG #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"))
+			#"sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_head (c_bk_body L J) = sym_Some -> bk_n (sxb_gl (sxb_blkG K) L) (natv J) = natv (c_bk_n L J)"
+			(lets ((h (λ (i) (pj 3 i)))
+					(opt `(sxn_syl3 c_bk_bodyTy ,(h 1) ,(h 2) (La1i hS)))
+					(no `(Lmpd (mEqTrd (opsSym (Lsyl ,(h 3) anl)) (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode)))
+						(La1i (ax_mp ,(sx-sym-ne 'Some 'None) absurd))))
+					(el `(Lmpd (Lsyl sx_isOptionInv ,opt) (eord (exp ,no) (exp (Lsyl anr anr)))))
+					(tA `(Lsyl sx_isc_Term_elE ,el))
+					(body (tr (app '(!! sxbb_body g hS hG) (h 1) (h 2)) `(Lsyl sxbp_optS ,(h 3))
+						`(sylc sxbb_tmGAt (Lsyl sx_indSet ,tA) (Lsyl sxb_tmSet ,tA))))
+					(ind `(sylc (!! sxbq_ind a b c g hG) ,tA (La1i hS)))
+					(pN `(Lsyl natvNat (Lsyl nat_predTy (sylc list_lenTy (sylc c_bk_spineTy ,tA (La1i hS)) (La1i (ax_mp hS sxt_c_TermSized))))))
+					(chain `(mpbird (Lsyl sxbq_chainAt ,body) (iand ,pN (Lsyl anr ,ind))))
+					(nEq `(Lsyl natvEq (mEqTrd (La1i sxbq_nAt) (Lsyl sxbp_ifS ,(h 3))))))
+				(wrap 3 (tr `(Lsyl xi_nUniq ,chain) (sym nEq)))))))

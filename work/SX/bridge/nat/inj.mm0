@@ -1,0 +1,5 @@
+import "xlen.mm0";
+--| The list decoder is injective on typed lists where its element decoder is
+theorem sxb_irlInj (T Ed L M: class) {i y z b a c d e f: set} (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $)
+  (hI: $ e ec. T -> f ec. T -> sxb_ap Ed e = sxb_ap Ed f -> e = f $):
+  $ sx_isList T L -> sx_isList T M -> sxb_irl Ed L = sxb_irl Ed M -> L = M $;
