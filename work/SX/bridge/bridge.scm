@@ -133,4 +133,31 @@
 							`(sylc ir_pairEq ,(list-ref e 1) ,(tr `(sylc ,irlc ,(list-ref t 2) ,isl2)
 								`(sylc ir_pairEq ,(list-ref e 2) (La1i sxb_irlNil))))))))
 					(st (λ (k) `(sylc sxb_setEq ,(list-ref e k) (Lsyl (sxb_apSet1T hE) ,(list-ref t k))))))
-				`(exp @ exp @ exp @ exp @ exp @ bitrd (Lsyl sxb_nthEq ,eq) (sxn_syl3 sxb_p4cSlots ,(st 0) ,(st 1) ,(st 2)))))))
+				`(exp @ exp @ exp @ exp @ exp @ bitrd (Lsyl sxb_nthEq ,eq) (sxn_syl3 sxb_p4cSlots ,(st 0) ,(st 1) ,(st 2)))))
+		# (c) `pThe` of a predicate is its witness when the witness is unique under `G`
+		(theorem F pub sxb_theI ((bound n y set) (G wff) (P (wff n)) (Q (wff y)) (A class) (QA wff)
+				(hs #"n =s y -> (P <-> Q)") (hA #"y = A -> (Q <-> QA)") (hu #"G -> finiteNat y -> Q -> y = A"))
+			#"G -> pNat A -> QA -> pThe (pAb n P) = A"
+			'(exp @ exp @ sylc (bkS_Tthe hs) anlr @ !! iald y @ exp @
+				ibid (exp @ sxn_syl3 hu (Lsyl anll anll) (Lsyl anr anl) anr) (exp @ mpbird (Lsyl hA anr) (Lsyl anr anll))))
+		(theorem F pub sxb_hiNat ((G class)) #"pNat (bk_hi G)"
+			'(cases (mpbird (Lsyl bNatCong wr_iteT) (La1i pZeroNat)) (mpbird (Lsyl bNatCong wr_iteF) (La1i tu1))))
+		(theorem F pub sxb_bkLo ((G V class) (bound l y set)) #"pNat V /\ pAdd (pMul u8 (bk_hi G)) V = G -> bk_lo G = V"
+			(lets ((q '(Lsyl Teqeq1 (Lsyl Taddeq2 (bi2i mSetEq))))
+					(hu `(exp @ exp @ Lmpd ,(tr 'anr (sym '(Lsyl anr anll)))
+						(sxn_syl3 word_cancel (Lsyl bNatCv anlr) (Lsyl anl anll) (La1i (ax_mp sxb_hiNat (ax_mp tu8 pMulNat)))))))
+				`(sxn_syl3 (!! sxb_theI l y ,q (Lsyl Teqeq1 Taddeq2) ,hu) Lid anl anr)))
+		# (d) a sum by `foldVal` is the Nat recursion `A 0 = 0`, `A (y + 1) = A y + F at y`
+		(define (sum-cong e) `(bitrd (Lsyl Teqeq1 ,e) (Lsyl Teqeq2 bkS_ucong)))
+		(theorem F pub sxb_sum ((bound x y set) (A (class x)) (Ay As (class y)) (A0 AN F N class)
+				(e0 #"x = mz -> A = A0") (ey #"x = y -> A = Ay") (es #"x = ms y -> A = As") (eN #"x = N -> A = AN")
+				(h0 #"A0 = mz") (hs #"pNat y -> As = pAdd Ay (x_at F y)"))
+			#"pNat N -> AN = bk_sum F N"
+			`(interpInd ,(sum-cong 'e0) ,(sum-cong 'eN) ,(sum-cong 'ey) ,(sum-cong 'es)
+				(ax_mp pZeroNat ,(tr '(La1i h0) '(La1i (ax_mp bkS_sumZero Teqcom))))
+				(exp ,(tr '(Lsyl hs anl) '(Lsyl Taddeq1 anr) (sym '(Lsyl bkS_sumSucc anl))))))
+		(theorem F pub sxb_bkNs ((bound x y set) (A (class x)) (Ay As (class y)) (A0 AN L J M N class)
+				(e0 #"x = mz -> A = A0") (ey #"x = y -> A = Ay") (es #"x = ms y -> A = As") (eN #"x = N -> A = AN")
+				(h0 #"A0 = mz") (hs #"pNat y -> As = pAdd Ay (x_at (bk_szG L J M) y)"))
+			#"pNat N -> AN = bk_ns L J M N"
+			'(sxb_sum e0 ey es eN h0 hs))))

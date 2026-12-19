@@ -35,3 +35,16 @@ theorem sxb_p4c (F X Z Q E T Ed V0 V1 V2: class) {i y z b a c d: set} (hE: $ a e
   $ V0 e. T -> V1 e. T -> V2 e. T -> sxb_ap Ed V0 = bk_eLd (p4c_ureg F) X -> sxb_ap Ed V1 = p4c_uop F ->
     sxb_ap Ed V2 = bk_eSt (p4c_ureg F) Z ->
     (bk_nth (sxb_irl Ed (sx_Cons V0 (sx_Cons V1 (sx_Cons V2 sx_Nil)))) Q E <-> p4c_ucode F X Z Q E) $;
+--| (c) `pThe` of a predicate is its witness when the witness is unique under `G`; with none, `pThe0` gives `mz`
+theorem sxb_theI {n y: set} (G: wff) (P: wff n) (Q: wff y) (A: class) (QA: wff)
+  (hs: $ n =s y -> (P <-> Q) $) (hA: $ y = A -> (Q <-> QA) $) (hu: $ G -> finiteNat y -> Q -> y = A $):
+  $ G -> pNat A -> QA -> pThe (pAb n P) = A $;
+theorem sxb_hiNat (G: class): $ pNat (bk_hi G) $;
+theorem sxb_bkLo (G V: class) {l y: set}: $ pNat V /\ pAdd (pMul u8 (bk_hi G)) V = G -> bk_lo G = V $;
+--| (d) a sum by `foldVal` is the Nat recursion `A 0 = 0`, `A (y + 1) = A y + F at y`
+theorem sxb_sum {x y: set} (A: class x) (Ay As: class y) (A0 AN F N: class)
+  (e0: $ x = mz -> A = A0 $) (ey: $ x = y -> A = Ay $) (es: $ x = ms y -> A = As $) (eN: $ x = N -> A = AN $)
+  (h0: $ A0 = mz $) (hs: $ pNat y -> As = pAdd Ay (x_at F y) $): $ pNat N -> AN = bk_sum F N $;
+theorem sxb_bkNs {x y: set} (A: class x) (Ay As: class y) (A0 AN L J M N: class)
+  (e0: $ x = mz -> A = A0 $) (ey: $ x = y -> A = Ay $) (es: $ x = ms y -> A = As $) (eN: $ x = N -> A = AN $)
+  (h0: $ A0 = mz $) (hs: $ pNat y -> As = pAdd Ay (x_at (bk_szG L J M) y) $): $ pNat N -> AN = bk_ns L J M N $;
