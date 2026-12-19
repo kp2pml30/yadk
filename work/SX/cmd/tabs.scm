@@ -1,5 +1,5 @@
 # A compiler stage as a command of `ya-prove sx`: `r34-tabs M Args B K` (work/SX/cc/top/data), exported under
-# SX/cc/full; IN has the module, Args (a Seq Nat), B and K
+# SX/cc/full with prefix c_; IN has the module, Args (a Seq Nat), B and K
 (define-library (SX cmd tabs)
 	(import (owl toplevel) (SX cc top data))
 	(export cmd)
@@ -7,7 +7,7 @@
 		(define cmd
 			(list 'sx-command
 				'(unit SX cc full top data)
-				(cons 'prefix "")
+				(cons 'prefix "c_")
 				(cons 'program sx-top-data)
 				(cons 'fn 'r34-tabs)
 				(cons 'code r34-tabs)

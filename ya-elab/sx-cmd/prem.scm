@@ -1,15 +1,19 @@
-# The main theorem's premises for a literal module, by a generated proof. (sx-prem MODULE B K ARGS CONTROL), MODULE
-# an SX value datum of type Module (numerals for naturals), B the budget, K the table exponent, ARGS function 0's
-# arguments (numerals) → (CLAIM . PROOF), the declarations of the claim .mm0 after its imports and the forms of its
-# proof file after its imports, or a string saying why the module is refused. CONTROL is #false or a negative
+# The main theorem's premises for a literal module, by a generated proof. (sx-prem MODULE B K ARGS CONTROL DECODERS),
+# MODULE an SX value datum of type Module (numerals for naturals), B the budget, K the table exponent, ARGS function
+# 0's arguments (numerals) → (CLAIM . PROOF), the declarations of the claim .mm0 after its imports and the forms of
+# its proof file after its imports, or a string saying why the module is refused. CONTROL is #false or a negative
 # control: claim, the claim's module has function 0's peak 1 higher than the proof's; row, row 0 of function 0 states
 # a peak 1 higher than its proof. The claim:
 #   def sxp_mod: class = $ M $;   M the module in zf1b's syntax, naturals in binary (Tb0, Tb1), as the bridges decode
 #   theorem sxp_premises: $ (ws_valid sxp_mod /\ fg_room sxp_mod B (r34_depth sxp_mod)) /\
 #     (fg_stk (ws_params (fe_fn sxp_mod mz)) ARGS /\ paLT K u20) $;
-# the hypothesis of work/SX/cmd/e2e.mm0's `sxc_e2e` but its extent bound. A function's certificate is a WASM type
-# check under zf1b's `ws_rule`: a row per code suffix, each judgment's labels and stacks known from the top, its peak
-# from below, then each row proved by its rule. Untrusted: a wrong row fails the check
+# With DECODERS, instead the decoders on the inputs as `ya-prove sx` states them, M' A' B' K' (SX terms), by (sx-cmd dec):
+#   theorem sxp_decMod: $ sxb_mod M' = M $;   sxp_decArgs: $ sxb_nats A' = ARGS $;   sxp_decB: $ natv B' = B $;
+#   sxp_decK: $ natv K' = K $;
+# the premises are the hypothesis of work/SX/cmd/e2e.mm0's `sxc_e2e` but its extent bound, the decoders take it
+# there. A function's certificate is a WASM type check under zf1b's `ws_rule`: a row per code suffix, each
+# judgment's labels and stacks known from the top, its peak from below, then each row proved by its rule.
+# Untrusted: a wrong row fails the check
 (define-library (sx-cmd prem)
 	(import (owl toplevel))
 	(export sx-prem)
@@ -142,7 +146,7 @@
 		(define (thm name binders s pf) (cat "(theorem P " name " " binders " #\"" s "\" '" (txt pf) ")"))
 		(define (with-set name body) (list (def name body) (thm (sym name "_S") "()" (cat "ws_isSet " name) (set-of body))))
 
-		(define (sx-prem module b k args control)
+		(define (sx-prem module b k args control decoders)
 			(call/cc
 				(λ (ret)
 					(define (refuse . xs) (ret (apply cat xs)))
@@ -387,6 +391,25 @@
 											'fg_stkEmpty (reverse (zip cons ps0 args)))))
 								(cat "(theorem P pub sxp_premises () #\"" premises "\" '"
 									(txt (list 'iani (list 'iani 'sxp_valid (list 'ax_mp 'sxp_room (list 'ax_mp 'sxp_deep (list 'ax_mp 'sxp_valid 'r34_room)))) (list 'iani 'sxp_stk (lt k 32)))) ")"))))
-					(cons
-						(cat "def sxp_mod: class = $ " (stmt mod-term) " $;\ntheorem sxp_premises: $ " premises " $;\n")
-						(join "\n" decls)))))))
+					(define (sx-term d)
+						(cond
+							((eqv? d 0) '(sx_Z))
+							((integer? d) (list (if (odd? d) 'sx_B1 'sx_B0) (sx-term (quotient d 2))))
+							((symbol? d) (list (sym "sx_" d)))
+							(else (cons (sym "sx_" (car d)) (map sx-term (cdr d))))))
+					(define decs
+						(list
+							(list 'sxp_decMod (list 'sxb_mod (sx-term module)) mod-term)
+							(list 'sxp_decArgs (list 'sxb_nats (sx-term (foldr (λ (a acc) (list 'SCons a acc)) 'SNil args))) args-term)
+							(list 'sxp_decB (list 'natv (sx-term b)) (num b))
+							(list 'sxp_decK (list 'natv (sx-term k)) (num k))))
+					(define (dec-stmt d) (cat (txt (cadr d)) " = " (txt (caddr d))))
+					(if decoders
+						(cons
+							(string-concatenate (map (λ (d) (cat "theorem " (car d) ": $ " (dec-stmt d) " $;\n")) decs))
+							(join "\n"
+								(cons (cat "(generate P (λ (env param) (sx-cmd-dec env '" (txt (map (λ (d) (list (sym (car d) "V") (cadr d))) decs)) ")))")
+									(map (λ (d) (cat "(theorem P pub " (car d) " () #\"" (dec-stmt d) "\" '" (car d) "V)")) decs))))
+						(cons
+							(cat "def sxp_mod: class = $ " (stmt mod-term) " $;\ntheorem sxp_premises: $ " premises " $;\n")
+							(join "\n" decls))))))))
