@@ -18,21 +18,21 @@
 			#"p es. i /\ (r es. i /\ (ws_fst p = ws_pr mz (ws_snd (ws_fst p)) /\ (ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) /\ (pNat (ws_snd p) /\ (pNat (ws_snd r) /\ y = ws_pr (ws_pr (ms mz) (ws_pr (ws_snd (ws_fst p)) (ws_snd (ws_fst r)))) (pAdd (ms (ws_snd p)) (ws_snd r)))))))")
 		(def F local sxz_node ((i y r s set)) wff
 			#"r es. i /\ (ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) /\ (pNat (ws_snd r) /\ y = ws_pr (ws_pr mz (ws_pr s (ws_snd (ws_fst r)))) (ms (ws_snd r))))")
-		(def F sxz_R ((dummy i y p r s set)) class
-			#"relationClass i y ((y = ws_pr (ws_pr (ms mz) mz) mz \/ E. p E. r (p es. i /\ (r es. i /\ (ws_fst p = ws_pr mz (ws_snd (ws_fst p)) /\ (ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) /\ (pNat (ws_snd p) /\ (pNat (ws_snd r) /\ y = ws_pr (ws_pr (ms mz) (ws_pr (ws_snd (ws_fst p)) (ws_snd (ws_fst r)))) (pAdd (ms (ws_snd p)) (ws_snd r))))))))) \/ E. r E. s (r es. i /\ (ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) /\ (pNat (ws_snd r) /\ y = ws_pr (ws_pr mz (ws_pr s (ws_snd (ws_fst r)))) (ms (ws_snd r))))))")
+		(def F sxz_R ((dummy i y p r q s set)) class
+			#"relationClass i y ((y = ws_pr (ws_pr (ms mz) mz) mz \/ E. p E. r (p es. i /\ (r es. i /\ (ws_fst p = ws_pr mz (ws_snd (ws_fst p)) /\ (ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) /\ (pNat (ws_snd p) /\ (pNat (ws_snd r) /\ y = ws_pr (ws_pr (ms mz) (ws_pr (ws_snd (ws_fst p)) (ws_snd (ws_fst r)))) (pAdd (ms (ws_snd p)) (ws_snd r))))))))) \/ E. q E. s (q es. i /\ (ws_fst q = ws_pr (ms mz) (ws_snd (ws_fst q)) /\ (pNat (ws_snd q) /\ y = ws_pr (ws_pr mz (ws_pr s (ws_snd (ws_fst q)))) (ms (ws_snd q))))))")
 		(define eqy '(Lsyl (Lsyl Teqeq1 (bi2i mSetEq)) anr))
 		(define memi '(Lsyl (ibid ax_9 (Lsyl ax_9 eqcom)) anl))
 		(define eqi '(Lsyl (Lsyl Teqeq2 (bi2i mSetEq)) anr))
-		(theorem F sxz_RAt ((i y set) (bound p r s set))
-			#"iterEdge i y sxz_R <-> (y = sxz_nilY \/ E. p E. r sxz_cons i y p r) \/ E. r E. s sxz_node i y r s"
+		(theorem F sxz_RAt ((i y set) (bound p r q s set))
+			#"iterEdge i y sxz_R <-> (y = sxz_nilY \/ E. p E. r sxz_cons i y p r) \/ E. q E. s sxz_node i y q s"
 			`(!! relationAt j k @ exp @ oreqd (oreqd ,eqy (!! exeqd p @ !! exeqd r @ aneqd ,memi @ aneqd ,memi @ aneq2d @ aneq2d @ aneq2d @ aneq2d ,eqy))
-				(!! exeqd r @ !! exeqd s @ aneqd ,memi @ aneq2d @ aneq2d ,eqy)))
+				(!! exeqd q @ !! exeqd s @ aneqd ,memi @ aneq2d @ aneq2d ,eqy)))
 		(theorem F sxz_mono () #"sx_mono sxz_R"
 			(lets ((inc (λ (m) `(sylc inclAt (Lsyl anl anl) ,m)))
 					(bc `(!! eximd p @ !! eximd r @ exp @ iand ,(inc '(Lsyl anl anr)) (iand ,(inc '(Lsyl anl (Lsyl anr anr))) (Lsyl anr (Lsyl anr anr)))))
-					(bn `(!! eximd r @ !! eximd s @ exp @ iand ,(inc '(Lsyl anl anr)) (Lsyl anr anr))))
-				(with-dummies (z) `(!! ax_gen i @ !! ax_gen j @ !! iald y @ exp @ Lsyl (bi2i (!! sxz_RAt p r s)) @
-					Lmpd (Lsyl (bi1i (!! sxz_RAt p r s)) anr) @ orimd (orimd (La1i Lid) ,bc) ,bn))))
+					(bn `(!! eximd q @ !! eximd s @ exp @ iand ,(inc '(Lsyl anl anr)) (Lsyl anr anr))))
+				(with-dummies (z) `(!! ax_gen i @ !! ax_gen j @ !! iald y @ exp @ Lsyl (bi2i (!! sxz_RAt p r q s)) @
+					Lmpd (Lsyl (bi1i (!! sxz_RAt p r q s)) anr) @ orimd (orimd (La1i Lid) ,bc) ,bn))))
 
 		# proof terms: hypothesis k of n in a context of n, conjunct k of m, equations of pairs
 		(define (hk1 n) (let loop ((j n) (p 'Lid)) (if (= j 1) p (loop (- j 1) (if (eq? p 'Lid) 'anl (list 'Lsyl p 'anl))))))
@@ -48,15 +48,15 @@
 
 		# --Intro: the 3 equations
 		(theorem F sxz_iNil ((bound y set)) #"y = sxz_nilY -> sx_ind sxz_R y"
-			'(Lsyl sx_indI0 @ !! iald i @ Lsyl (bi2i (!! sxz_RAt p r s)) @ Lsyl orl @ Lsyl orl Lid))
+			'(Lsyl sx_indI0 @ !! iald i @ Lsyl (bi2i (!! sxz_RAt p r q s)) @ Lsyl orl @ Lsyl orl Lid))
 		(theorem F sxz_iCons ((bound p r y set))
 			#"sx_ind sxz_R p -> sx_ind sxz_R r -> ws_fst p = ws_pr mz (ws_snd (ws_fst p)) -> ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) -> pNat (ws_snd p) -> pNat (ws_snd r) -> y = ws_pr (ws_pr (ms mz) (ws_pr (ws_snd (ws_fst p)) (ws_snd (ws_fst r)))) (pAdd (ms (ws_snd p)) (ws_snd r)) -> sx_ind sxz_R y"
-			(exps 6 `(sxn_syl3 sx_indI2 ,(hk 7 1) ,(hk 7 2) @ !! iald i @ exp @ exp @ Lsyl (bi2i (!! sxz_RAt p r s)) @ Lsyl orl @ Lsyl orr @
+			(exps 6 `(sxn_syl3 sx_indI2 ,(hk 7 1) ,(hk 7 2) @ !! iald i @ exp @ exp @ Lsyl (bi2i (!! sxz_RAt p r q s)) @ Lsyl orl @ Lsyl orr @
 				Lsyl (!! iex p) @ Lsyl (!! iex r) @ iand anlr @ iand anr @ iand (Lsyl ,(hk 7 3) anll) @ iand (Lsyl ,(hk 7 4) anll) @
 				iand (Lsyl ,(hk 7 5) anll) @ iand (Lsyl ,(hk 7 6) anll) (Lsyl ,(hk 7 7) anll))))
 		(theorem F sxz_iNode ((bound r y s set))
 			#"sx_ind sxz_R r -> ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) -> pNat (ws_snd r) -> y = ws_pr (ws_pr mz (ws_pr s (ws_snd (ws_fst r)))) (ms (ws_snd r)) -> sx_ind sxz_R y"
-			(exps 3 `(sylc sx_indI1 ,(hk 4 1) @ !! iald i @ exp @ Lsyl (bi2i (!! sxz_RAt p r s)) @ Lsyl orr @
+			(exps 3 `(sylc sx_indI1 ,(hk 4 1) @ !! iald i @ exp @ Lsyl (bi2i (!! sxz_RAt p q r s)) @ Lsyl orr @
 				Lsyl (!! iex r) @ Lsyl (!! iex s) @ iand anr @ iand (Lsyl ,(hk 4 2) anl) @ iand (Lsyl ,(hk 4 3) anl) (Lsyl ,(hk 4 4) anl))))
 
 		# --Functional: 2 elements with 1 key have 1 size
@@ -99,15 +99,51 @@
 					# r's 3 cases in the context of y's case C
 					(r-cases (λ (rn rc rd)
 						`(Lmpd (sylc (!! sx_indInvS j z) (La1i sxz_mono) (Lsyl ,(hk 4 3) anl)) ,(ex 'j
-							`(Lmpd (Lsyl (bi1i (!! sxz_RAt a b t)) (Lsyl anr anr)) (eord (eord (exp ,rn) ,(ex 'a `(imp ,(ex 'b rc))))
-								,(ex 'b `(imp ,(ex 't rd)))))))))
+							`(Lmpd (Lsyl (bi1i (!! sxz_RAt a b b1 t)) (Lsyl anr anr)) (eord (eord (exp ,rn) ,(ex 'a `(imp ,(ex 'b rc))))
+								,(ex 'b1 `(imp ,(ex 't rd)))))))))
 					(y-nil (r-cases (tr (snd 'anr) (sym (snd c))) (no 'sxz_neNC (kn c) (kc 'anr)) (no 'sxz_ne01 (kn c) (kd 'anr))))
 					(y-cons (r-cases (no '(sxn_necom sxz_neNC) (kc c) (kn 'anr))
 						(mp* 'sxz_cc (list (fn-at (cj 7 1 c)) (fn-at (cj 7 2 c)) c (g-at (cj 7 1 'anr)) (g-at (cj 7 2 'anr)) 'anr e))
 						(no 'sxz_ne01 (kc c) (kd 'anr))))
 					(y-node (r-cases (no 'sxz_ne10 (kd c) (kn 'anr)) (no 'sxz_ne10 (kd c) (kc 'anr))
 						(mp* 'sxz_nn (list (fn-at (cj 4 1 c)) c (g-at (cj 4 1 'anr)) 'anr e)))))
-				`(exp @ Lsyl (bi2i (!! sxz_fnPAt w)) @ !! iald r @ exp @ exp @ Lmpd (Lsyl (bi1i (!! sxz_RAt p q s)) (Lsyl anr anll)) @
-					eord (eord (exp ,y-nil) ,(ex 'p `(imp ,(ex 'q y-cons)))) ,(ex 'q `(imp ,(ex 's y-node))))))
+				`(exp @ Lsyl (bi2i (!! sxz_fnPAt w)) @ !! iald r @ exp @ exp @ Lmpd (Lsyl (bi1i (!! sxz_RAt p q q1 s)) (Lsyl anr anll)) @
+					eord (eord (exp ,y-nil) ,(ex 'p `(imp ,(ex 'q y-cons)))) ,(ex 'q1 `(imp ,(ex 's y-node))))))
 		(theorem F sxz_fun ((Q class)) #"sx_ind sxz_R Q -> sxz_fn Q"
-			`(Lsyl (!! eex v @ mpbid (Lsyl sxz_fnCong anl) (Lsyl (bi1i (!! sxz_fnPAt w)) anr)) @ !! sx_indInd2 i y z ,fun-step))))
+			`(Lsyl (!! eex v @ mpbid (Lsyl sxz_fnCong anl) (Lsyl (bi1i (!! sxz_fnPAt w)) anr)) @ !! sx_indInd2 i y z ,fun-step))
+
+		# --Inversion: the shape of an element, of a node's and of a list's
+		(theorem F sxz_prS ((q set) (A B class)) #"q = ws_pr A B -> q = ws_pr (ws_fst q) (ws_snd q)"
+			`(mEqTrd Lid (sylc ws_prEq ,(sym (fst 'Lid)) ,(sym (snd 'Lid)))))
+		# the 3 cases of the edge of an element e of the graph, from G -> E. e (e = X /\ ..)
+		(define (e-cases names inv rn rc rd)
+			`(Lmpd ,inv ,(ex 'e `(Lsyl (imp ,(ex 'j `(Lmpd (Lsyl (bi1i (!! sxz_RAt ,@names)) (Lsyl anr anr)) (eord (eord ,rn ,rc) ,rd))))
+				(iand (iand anl (Lsyl anl anr)) (Lsyl anr anr))))))
+		# a case D -> C -> goal from a proof (D /\ C') -> goal, C' the case without its existentials; or a map into
+		# a goal E. a E. b ..
+		(define (c-nil body) `(exp ,body))
+		(define (c-ex2 a b body) (ex a `(imp ,(ex b body))))
+		(define (c-map2 a b body) `(!! eximd ,a @ !! eximd ,b @ exp ,body))
+		(define inv-at '(sylc (!! sx_indInv e j z) (La1i sxz_mono) Lid))
+		# in a case: e = X, the rule's set j, the case
+		(define ee '(Lsyl anr (Lsyl anl anl)))
+		(define ej '(Lsyl anl (Lsyl anr anl)))
+		(theorem F sxz_shape ((Q class)) #"sx_ind sxz_R Q -> Q = ws_pr (ws_fst Q) (ws_snd Q)"
+			(lets ((at (λ (h) `(mEqTrd ,(sym ee) (mEqTrd (Lsyl sxz_prS ,h) (sylc ws_prEq (Lsyl ws_fstEq ,ee) (Lsyl ws_sndEq ,ee)))))))
+				(e-cases '(p r q s) inv-at (c-nil (at 'anr)) (c-ex2 'p 'r (at (cj 7 7 'anr))) (c-ex2 'q 's (at (cj 4 4 'anr))))))
+		(theorem F sxz_ninv ((X N class) (bound r s set))
+			#"sx_ind sxz_R (ws_pr (ws_pr mz X) N) -> E. r E. s (sx_ind sxz_R r /\ (ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) /\ (pNat (ws_snd r) /\ (X = ws_pr s (ws_snd (ws_fst r)) /\ N = ms (ws_snd r)))))"
+			(lets ((no (λ (h) `(Lsyl (absurd sxz_ne10) ,(tr (sym (fst h)) (fst ee)))))
+					(c (cj 4 4 'anr)))
+				(e-cases '(p a r s) inv-at (c-nil (no 'anr)) (c-ex2 'p 'a (no (cj 7 7 'anr)))
+					(c-map2 'r 's `(iand (sylc sx_allAt ,ej ,(cj 4 1 'anr)) @ iand ,(cj 4 2 'anr) @ iand ,(cj 4 3 'anr) @
+						iand (Lsyl anr (Lsyl ws_prInj ,(tr (sym (fst ee)) (fst c)))) ,(tr (sym (snd ee)) (snd c)))))))
+		(theorem F sxz_linv ((L N class) (bound p r s set))
+			#"sx_ind sxz_R (ws_pr (ws_pr (ms mz) L) N) -> (L = mz /\ N = mz) \/ E. p E. r (sx_ind sxz_R p /\ (sx_ind sxz_R r /\ (ws_fst p = ws_pr mz (ws_snd (ws_fst p)) /\ (ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) /\ (pNat (ws_snd p) /\ (pNat (ws_snd r) /\ (L = ws_pr (ws_snd (ws_fst p)) (ws_snd (ws_fst r)) /\ N = pAdd (ms (ws_snd p)) (ws_snd r))))))))"
+			(lets ((c (cj 7 7 'anr)))
+				(e-cases '(p r q s) inv-at
+					(c-nil `(Lsyl orl @ iand (Lsyl anr (Lsyl ws_prInj ,(tr (sym (fst ee)) (fst 'anr)))) ,(tr (sym (snd ee)) (snd 'anr))))
+					`(exp @ Lsyl orr @ imp ,(c-map2 'p 'r `(iand (sylc sx_allAt ,ej ,(cj 7 1 'anr)) @ iand (sylc sx_allAt ,ej ,(cj 7 2 'anr)) @
+						iand ,(cj 7 3 'anr) @ iand ,(cj 7 4 'anr) @ iand ,(cj 7 5 'anr) @ iand ,(cj 7 6 'anr) @
+						iand (Lsyl anr (Lsyl ws_prInj ,(tr (sym (fst ee)) (fst c)))) ,(tr (sym (snd ee)) (snd c)))))
+					(c-ex2 'q 's `(Lsyl (absurd sxz_ne01) ,(tr (sym (fst (cj 4 4 'anr))) (fst ee)))))))))
