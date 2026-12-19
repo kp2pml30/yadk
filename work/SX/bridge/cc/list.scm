@@ -1,0 +1,56 @@
+# Bridges of base's exported list functions: `list_append` is `sxb_app`, so it decodes to `ws_app`
+(define-library (SX bridge cc list)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (SX bridge bytes) F) SX/bridge/bytes:)
+		(prefix (only (SX cc export rec base) F) SX/cc/export/rec/base:))
+	(export F)
+	(begin
+		(define F (unit "SX/bridge/cc/list"))
+		(import-unit F SX/bridge/bytes:F)
+		(import-unit F SX/cc/export/rec/base:F)
+		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
+		(define (tr . l) (trl l))
+		(define (sym h) `(Lsyl Teqcom ,h))
+		(define refl '(La1i mEqId))
+		# `list_append` of a sized set at its step: the head test, the tail call as `list_append`
+		(theorem F sxc_laStep ((X B class))
+			#"sx_sized X -> ws_isSet X -> ws_isSet B -> list_append X B = ws_if (sx_head X = sym_Nil) B (sx_Cons (sx_arg1 X) (list_append (sx_arg2 X) B))"
+			(lets ((fx '(La1i ws_fstPr))
+					(sz '(mpbird (La1i (ax_mp ws_fstPr sx_sizedEq)) anll))
+					(hd `(Lsyl Teqeq1 (Lsyl sx_headEq ,fx)))
+					(a1 `(Lsyl ws_fstEq (Lsyl ws_sndEq ,fx)))
+					(a2 `(Lsyl ws_fstEq (Lsyl ws_sndEq (Lsyl ws_sndEq ,fx))))
+					(tl (tr '(La1i list_append__rc_app) `(sylc list_appendEq ,a2 (La1i ws_sndPr)))))
+				`(exp @ exp ,(tr '(sylc list_append_eq anlr anr) `(Lsyl ws_ifT ,sz)
+					`(sxn_syl3 ws_ifEq ,hd (La1i ws_sndPr) (sylc sx_Cons_eq ,a1 ,tl))))))
+		(def F local sxcr_la((A B class)) wff #"ws_isSet B -> list_append A B = sxb_app A B")
+		(theorem F sxcr_laCong ((X Y B class)) #"X = Y -> (sxcr_la X B <-> sxcr_la Y B)"
+			`(imeq2d (bitrd (Lsyl Teqeq1 (sylc list_appendEq Lid ,refl)) (Lsyl Teqeq2 sxb_appEq))))
+		(theorem F sxcr_laPAt ((B class) (t set) (bound w set)) #"t ec. {w | sxcr_la w B} <-> sxcr_la t B"
+			'(!! mBeta w @ Lsyl sxcr_laCong (bi2i mSetEq)))
+		(theorem F pub sxc_listAppend ((T A B class) (bound a set) (hS #"a ec. T -> sx_sized a"))
+			#"sx_isList T A -> ws_isSet B -> list_append A B = sxb_app A B"
+			(lets ((sized '(ax_mp (ax_gen hS) (!! rec_sizedList e1 e2 e3 e4 e5 a e6 e7)))
+					(lset '(La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_Cons_set))))
+					(hn `(ax_mp (mEqTrd (sxn_syl3 sxc_laStep (La1i (ax_mp sx_isList_Nil ,sized)) (La1i sx_Nil_set) Lid)
+							,(tr '(Lsyl ws_ifT (La1i sx_headNode)) (sym 'sxb_appNil)))
+						(ax_mp sx_Nil_set (!! sx_abI w v sxcr_laCong))))
+					# context `(D /\ ws_isSet B)`, D the step's `(x ec. T /\ sx_isList T l) /\ l ec. P`
+					(xT '(Lsyl sx_elOf (Lsyl anll anl))) (ll '(Lsyl anlr anl))
+					(ih '(Lmpd anr (Lsyl (bi1i (!! sxcr_laPAt w)) (Lsyl anr anl))))
+					(ne '(La1i (mtbir (ax_mp sx_headNode Teqeq1) sym_Cons_ne_Nil)))
+					(body (tr `(sxn_syl3 sxc_laStep (Lsyl ,sized (sylc sx_isList_Cons ,xT ,ll)) ,lset anr) `(Lsyl ws_ifF ,ne)
+						`(sylc sx_Cons_eq (La1i sx_arg1Node) (mEqTrd (sylc list_appendEq (La1i sx_arg2Node) ,refl) ,ih))
+						(sym `(sylc (!! sxb_appCons i y z b e8 c d) ,xT ,ll))))
+					(hc `(exp @ exp @ sylc (!! sx_abI w v sxcr_laCong) ,lset (exp ,body))))
+				`(exp @ Lmpd anr @ Lsyl (Lsyl (!! sx_abE w v sxcr_laCong) @ !! sx_isListInd x l ,hn ,hc) anl)))
+		(theorem F pub sxc_bytesAppend ((A B class))
+			#"sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sxb_bytes (list_append A B) = ws_app (sxb_bytes A) (sxb_bytes B)"
+			'(exp @ mEqTrd (Lsyl sxb_bytesEq (sylc (!! sxc_listAppend a (Lsyl sx_natSized sxb_natTE)) anl (Lsyl sx_indSet anr)))
+				(sylc sxb_bytesApp anl anr)))
+		(theorem F pub sxc_appendT ((A B class))
+			#"sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sx_isList sxt_Nat (list_append A B)"
+			'(exp @ mpbird (Lsyl sx_indCong (sylc (!! sxc_listAppend a (Lsyl sx_natSized sxb_natTE)) anl (Lsyl sx_indSet anr)))
+				(sylc sxb_appT anl anr)))))
