@@ -90,7 +90,7 @@ its body's SX form decodes to the old def, the callees' bridges as premises (`sx
 
 ## Nat arithmetic (`nat/`)
 
-The export units (`SX/cc/export` here, E's `SX/cc/full` on `sx-bridge`) export the compiler's functions; `nat/arith`
+E's `SX/cc/full` exports the compiler's functions; `nat/arith`
 and `nat/shift` give each
 its value under `natv` (names and statements in `nat/*.mm0`). A def built from them bridges by rewriting with these,
 as `nat/demo` does for `c_bk_lo`:
@@ -103,3 +103,20 @@ as `nat/demo` does for `c_bk_lo`:
    `pThe` with `sxb_theI` and uniqueness (`word_remUnique`)
 4. A new function by binary recursion: prove its cases with `sxn-case` (in `nat/eqs.scm`, listed in `sxn-cases`),
    then induct with `ind1` (1 Nat) or `sxa_ind2`/`sxa_indAll` (2 Nats) as `sxa_addV`/`sxa_shrV` do
+
+## List sums and list facts (`nat/lcase`, `nat/lsum`, `nat/p4c`)
+
+An SX sum over a list, `S Nil = Z`, `S (Cons H L) = nat_add (V H) (S L)`, against an old `bk_sum F N`:
+
+1. Add its 2 case equations to `sxl-cases` in `nat/eqs.scm` (copy `sxa_ssumN`/`sxa_ssumC`); regenerate with
+   `ya-elab/tests/sx-bridge/mm0.scm --write`
+2. In `nat/p4c.scm`, copy the 8 forms of 1 instance (`ls-parts` and its `def`/`theorem` lines) with the new names, and
+   their statements into `p4c.mm0`; `..Take` then gives `natv (S (list_take L N)) = bk_sum F (natv N)` for lists of
+   `{w | sx_sized w /\ sx_isNat (V w)}`, given `x_at F (natv k) = natv (V (list_nth_or L k sx_Z))` below the length
+3. Turn that premise into the old def's terms with `sxa_xatG` (an index graph `relationClass t s (s = E t)` at a Nat),
+   as `hf-conv` does for `sxa_p4cNs` and `sxa_bkEnSpine`
+
+Other list facts by induction: `sxa_listAll` (a list for every Nat), `sxa_incInd` (a Nat by its predecessor),
+`sxa_allNat` (instantiate `A. k (sx_isNat k -> ..)` at a class); in Lisp `lst-all` builds the induction from its 2
+cases. A bound variable that a context mentions cannot be generalized (`iald`) or substituted: hide the predicate in a
+local def (`sxa_qN`, `sxa_iq`) or use a fresh variable.
