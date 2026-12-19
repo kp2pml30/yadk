@@ -1,0 +1,16 @@
+import "image.mm0";
+import "wrw.mm0";
+--| The body and the writer's image at E's `cv-eq` instance
+def sxc_bodyCv (L D: class): class = $ c_p4_body (c_p4c_E__at_cv_eq L D) (c_p4c_total L) (c_p4c_DV__at_cv_eq L D) D $;
+def sxc_wimgCv (L D: class): class = $ c_wr_image c_bk_T0 c_bk_Z0 c_bk_Z0 (sx_B1 sx_Z) (sxc_bodyCv L D) $;
+--| `p4c_image` from the body's bytes and the patch's bridge
+theorem sxc_p4c_imageCv (G L Ld D: class): $ sx_isList sxa_byteT (sxc_bodyCv L D) ->
+  sxb_bytes (sxc_bodyCv L D) = p4_body (p4c_E Ld (sxb_data G D)) (p4c_total Ld) (p4c_DV Ld (sxb_data G D)) (sxb_data G D) ->
+  sxb_bytes (c_bk_patch (sxc_wimgCv L D)) = bk_patch (sxb_bytes (sxc_wimgCv L D)) ->
+  sxb_bytes (c_p4c_image__at_cv_eq L D) = p4c_image Ld (sxb_data G D) $;
+--| `sxc_p4c_compileCv` with its image premise so discharged
+theorem sxc_p4c_compileImg (G L Ld D: class): $ sx_isc_Data sxt_c_CodeVal D -> sx_isNat (c_p4c_total L) ->
+  natv (c_p4c_total L) = p4c_total Ld -> sx_isList sxa_byteT (sxc_bodyCv L D) ->
+  sxb_bytes (sxc_bodyCv L D) = p4_body (p4c_E Ld (sxb_data G D)) (p4c_total Ld) (p4c_DV Ld (sxb_data G D)) (sxb_data G D) ->
+  sxb_bytes (c_bk_patch (sxc_wimgCv L D)) = bk_patch (sxb_bytes (sxc_wimgCv L D)) ->
+  p4c_src Ld (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile Ld (sxb_data G D) $;
