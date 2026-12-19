@@ -35,3 +35,16 @@ theorem rec_pdLt (A: class): $ pNat A -> ~ A = mz -> pNat (rec_pd A) /\ paLT (re
 theorem rec_pdDec (x z: set): $ pNat x /\ ~ x = mz -> z = rec_pd x -> pNat z /\ paLT z x $;
 theorem rec_fuelDec (A B: class) (z: set):
   $ pNat A /\ ~ A = mz -> z = ws_pr (rec_pd A) B -> pNat (ws_fst z) /\ paLT (ws_fst z) A $;
+--| Sethood of values: a function's value is always a set
+theorem rec_appNSet (R A: class): $ ~ ws_isSet A -> rec_app R A = mz $;
+theorem rec_appSet (R A B: class) {y: set} (h: $ ws_isSet A -> rec_app R A = rec_st B $): $ ws_isSet (rec_app R A) $;
+theorem rec_ifSet (p: wff) (A B: class) {y: set}: $ ws_isSet A -> ws_isSet B -> ws_isSet (ws_if p A B) $;
+theorem rec_msSet (A: class) {a b: set}: $ ws_isSet A -> ws_isSet (ms A) $;
+theorem rec_mzSet: $ ws_isSet mz $;
+--| Results of a fuel loop: done with a value, or failed when the fuel is out
+def rec_fail: class = $ ws_pr mz mz $;
+def rec_done (V: class): class = $ ws_pr (ms mz) V $;
+theorem rec_doneNe (V: class): $ ~ rec_done V = rec_fail $;
+theorem rec_doneInj (V W: class): $ rec_done V = rec_done W -> V = W $;
+theorem rec_failSet: $ ws_isSet rec_fail $;
+theorem rec_doneSet (V: class): $ ws_isSet V -> ws_isSet (rec_done V) $;

@@ -27,4 +27,6 @@ theorem popc_cong (R S X: class) (x: set) {z: set}:
   $ X = x -> A. z (iterEdge z x popc_L -> rec_app R z = rec_app S z) -> popc_step R X = popc_step S x $;
 theorem popc_eqst (X: class): $ ws_isSet X -> popc X = rec_st (popc_step popc_G X) $;
 theorem popc_eq (X: class): $ ws_isSet X -> ws_isSet (popc_step popc_G X) -> popc X = popc_step popc_G X $;
+theorem popc_set (X: class): $ ws_isSet (popc X) $;
 theorem popcEq (X Y: class): $ X = Y -> popc X = popc Y $;
+theorem popc_stepSet (X: class): $ ws_isSet X -> ws_isSet (popc_step popc_G X) $;
