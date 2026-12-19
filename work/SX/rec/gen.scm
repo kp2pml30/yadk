@@ -10,7 +10,8 @@
 # out of the guards below it. A head without a rule in TABLE takes the theorem <h>_eq or <h>Eq of the environment,
 # else is unfolded. A decrease DEC_i proves f_dec<i>: g_i /\ z = t_i -> pNat M[z] /\ paLT M[z] M[x] (x z sets);
 # `auto` (or DECS `auto`) picks the first lemma of the option dec-lemmas whose premises are conjuncts of g_i; a
-# lemma P.. -> Z = T -> C with Z a class is used at the projection of z that M takes (packed arguments)
+# lemma P.. -> Z = T -> C with Z a class is used at the projection of z that M takes (packed arguments); with none,
+# a call on any chain of sx_argK of P under M = sx_size P and a guard with sx_sized P decreases by (SX rec size)
 # (rec-fn env table NAME BODY MEASURE DECS OPTION...), OPTION (unary U) (helpers DECL...) (dec-lemmas L...)
 # (set-rules (HEAD LEMMA K...)...) (mutation "calls"), "calls" leaving the last call site out of f_L; rec-fn-try
 # returns (rec-refused MESSAGE DATA...) where rec-fn ends the load
@@ -36,13 +37,10 @@
 			'((ws_pr ws_prSet s s) (ms (!! rec_msSet a b) s) (mz rec_mzSet) (rec_fail rec_failSet) (rec_done rec_doneSet s)
 				(rec_st (!! rec_stSet y) -)))
 		(define rec-dec-lemmas
-			(append
-				'(rec_pdDec rec_fuelDec rec_natvDec0 rec_natvDec1
-					rec_sizeDec1 rec_sizeDec2 rec_sizeDec3 rec_sizeDec4 rec_sizeDec5 rec_sizeDec6 rec_sizeDec7 rec_sizeDec8 rec_lsizeTail
-					sx_sizeArg1 sx_sizeArg2 sx_sizeArg3 sx_sizeArg4 sx_sizeArg5 sx_sizeArg6 sx_sizeArg7 sx_sizeArg8
-					rec_natPredDec rec_natPredDecH)
-				# sx_sizeChainIJ: argument J of argument I
-				(apply append (map (λ (i) (map (λ (j) (string->symbol (string-append "sx_sizeChain" (number->string i) (number->string j)))) '(1 2 3 4 5 6 7 8))) '(1 2 3 4 5 6 7 8)))))
+			'(rec_pdDec rec_fuelDec rec_natvDec0 rec_natvDec1
+				rec_sizeDec1 rec_sizeDec2 rec_sizeDec3 rec_sizeDec4 rec_sizeDec5 rec_sizeDec6 rec_sizeDec7 rec_sizeDec8 rec_lsizeTail
+				sx_sizeArg1 sx_sizeArg2 sx_sizeArg3 sx_sizeArg4 sx_sizeArg5 sx_sizeArg6 sx_sizeArg7 sx_sizeArg8
+				rec_natPredDec rec_natPredDecH))
 
 		(define (zip a b) (if (or (null? a) (null? b)) (quote ()) (cons (cons (car a) (car b)) (zip (cdr a) (cdr b)))))
 		(define (subst e m)
@@ -194,6 +192,28 @@
 										(list 'Lmpd (if red (cdr red) 'anr)
 											(list 'Lsyl (cons '! (cons lem (map (λ (v) (let ((o (assq v (cdr p)))) (if o (cdr o) '_))) vars))) (car p)))))))))))
 
+		# the decrease of a call on a chain of arguments of a sized P under the measure sx_size P, any depth, by
+		# sx_sizeBaseK, sx_sizeStepK of unit (SX rec size): a proof of g /\ z = t -> C, or #f
+		(define (arg-k h) (let ((o (assq h '((sx_arg1 . 1) (sx_arg2 . 2) (sx_arg3 . 3) (sx_arg4 . 4) (sx_arg5 . 5) (sx_arg6 . 6) (sx_arg7 . 7) (sx_arg8 . 8))))) (and o (cdr o))))
+		(define (dec-chain env g t M)
+			(lets ((mz (M 'z)) (mx (M 'x)) (k- (λ (s k) (sym s k))))
+				(and (pair? mz) (eq? (car mz) 'sx_size) (pair? mx) (eq? (car mx) 'sx_size) (thm-of env 'sx_sizeStep1)
+					(lets ((P (cadr mx)) (red (proj-red (cadr mz) t))
+							(hs (let loop ((cs (conjs g))) (and (pair? cs) (if (equal? (caar cs) (list 'sx_sized P)) (list 'Lsyl (cdar cs) 'anl) (loop (cdr cs)))))))
+						(and red hs
+							# ((K . T) ...) from P outwards
+							(let walk ((T (car red)) (ks '()))
+								(cond
+									((equal? T P)
+										(and (pair? ks)
+											(lets ((s0 (list 'sylc (list '! (k- "sx_sizeBase" (caar ks)) P (cdar ks)) hs '(La1i mEqId)))
+													(sd (fold (λ (s kt) (cons (cdr kt) (list 'Lmpd '(La1i mEqId) (list 'sylc (list '! (k- "sx_sizeStep" (car kt)) P (car s) (cdr kt)) hs (cdr s)))))
+														(cons (cdar ks) s0) (cdr ks)))
+													(e (list 'Lsyl 'sx_sizeEq (cdr red))))
+												(list 'mpbird (list 'aneqd (list 'Lsyl 'bNatCong e) (list 'sylc 'sxz_ltEq e '(La1i mEqId))) (list 'Lsyl 'anr (cdr sd))))))
+									((and (pair? T) (= (length T) 2) (arg-k (car T))) (walk (cadr T) (cons (cons (arg-k (car T)) T) ks)))
+									(else #f))))))))
+
 		# sethood of e (over X, calls of R as f): a proof of ws_isSet X -> ws_isSet e, or #f
 		(define (set-proof env u rules f-set e)
 			(define (env-set h)
@@ -302,6 +322,7 @@
 							(lets ((s (list-ref all (- i 1))) (d (list-ref decs (- i 1)))
 									(p (if (eq? d 'auto)
 											(or (fold (λ (p l) (or p (dec-by env l (car s) (cdr s) M))) #f (opt opts 'dec-lemmas rec-dec-lemmas))
+												(dec-chain env (car s) (cdr s) M)
 												(no (list "no decrease lemma for call site" i (cdr s))))
 											d)))
 								(thm 'local (decn i) (list (reg 'x 'set) (reg 'z 'set)) '()
@@ -359,7 +380,7 @@
 								((eq? e 'X) XT)
 								((and (pair? e) (eq? (car e) 'rec_app) (pair? (cadr e)) (eq? (car (cadr e)) 'R))
 									(call (cadr (cadr e)) (go (caddr e))))
-								((and (pair? e) (memq 'R e)) (no (list "R outside a call (rec_app (R g) t):" e)))
+								((or (eq? e 'R) (and (pair? e) (memq 'R e))) (no (list "R outside a call (rec_app (R g) t):" e)))
 								((pair? e) (cons (car e) (map go (cdr e))))
 								(else e)))))
 					(hcall (λ (g t) (list 'rec_app 'R (list 'ws_pr (tag (idx g)) t))))
@@ -368,12 +389,12 @@
 						(let ((b (tr (cadar ms) '(ws_snd X) hcall)))
 							(if (null? (cdr ms)) b (list 'ws_if (list 'wceq '(ws_fst X) (tag k)) b (loop (cdr ms) (+ k 1)))))))
 					(hm (tr measure '(ws_snd X) hcall))
-					(items (rec-fn-in no env table name hbody hm decs opts))
 					(n- (λ (h . parts) (apply sym (cons h parts))))
+					(_ (for-each (λ (g) (if (or (env-term env g) (env-thm env g) (env-thm env (n- g "_eq")) (env-thm env (n- g "Eq")) (memq g (cons name (cdr (memq g names)))))
+							(no (list "the name is taken:" g)))) names))
+					(items (rec-fn-in no env table name hbody hm decs opts))
 					(step (n- name "_step")) (G (n- name "_G")) (heq (n- name "_eq")) (hEq (n- name "Eq"))
 					(u (unfolder env '())))
-				(for-each (λ (g) (if (or (env-term env g) (env-thm env g) (env-thm env (n- g "_eq")) (env-thm env (n- g "Eq")) (memq g (cons name (cdr (memq g names)))))
-						(no (list "the name is taken:" g)))) names)
 				(let ((per (map
 						(λ (mk)
 							(lets ((m (car mk)) (k (cdr mk)) (g (car m)) (X2 (list 'ws_pr (tag k) 'X))

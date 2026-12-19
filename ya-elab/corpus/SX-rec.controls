@@ -220,12 +220,24 @@
 			[
 				[
 					"SX/rec/size.scm",
-					"(exp @ mpbird (aneqd (Lsyl bNatCong ,e) (sylc sxz_ltEq ,e (La1i mEqId))) (Lsyl ,lt1 anl))",
-					"(exp @ iand (Lsyl anl ,lt2) ,(mp* 'ordTrans (list `(Lsyl anl ,lt2) `(Lsyl anr ,lt2) `(Lsyl anr (Lsyl ,lt1 anl)))))"
+					"(exp @ mpbird (Lsyl sxz_SEq ,(tr (arg-cong k 'anr) `(La1i ,(arg-z k)) (sym 'anr))) ,s1)",
+					"(exp @ mpbird (Lsyl sxz_SEq ,(tr (arg-cong k 'anr) (sym 'anr))) ,s1)"
 				]
 			],
 			"SX/rec/check",
-			"sx_sizeChain11"
+			"sx_sizeStep1"
+		],
+		[
+			"gen-chain-no-base",
+			[
+				[
+					"SX/rec/gen.scm",
+					"(list '! (k- \"sx_sizeBase\" (caar ks)) P (cdar ks))",
+					"(list '! (k- \"sx_sizeStep\" (caar ks)) P P (cdar ks))"
+				]
+			],
+			"SX/rec/check",
+			"cdep_dec1"
 		]
 	]
 }

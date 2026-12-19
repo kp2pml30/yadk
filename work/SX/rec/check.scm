@@ -74,9 +74,15 @@
 					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
 							'(ws_if (sx_isNat X) (rec_app R (sx_arg2 (sx_arg1 X))) (mz)) '(sx_size X) 'auto)
 						"no decrease lemma for call site")))
-				(cons "a chain of 3 arguments has no decrease lemma"
+				(cons "a chain of arguments of another value than the measured one has no decrease"
 					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
-							'(ws_if (sx_sized X) (rec_app R (sx_arg1 (sx_arg2 (sx_arg1 X)))) (mz)) '(sx_size X) 'auto)
+							'(ws_if (wa (sx_sized (ws_fst X)) (sx_sized (ws_snd X)))
+								(rec_app R (ws_pr (ws_fst X) (sx_arg1 (sx_arg2 (ws_fst X))))) (mz))
+							'(sx_size (ws_snd X)) 'auto)
+						"no decrease lemma for call site")))
+				(cons "a chain through a non-argument has no decrease"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (sx_sized X) (rec_app R (sx_arg1 (sx_head (sx_arg1 X)))) (mz)) '(sx_size X) 'auto)
 						"no decrease lemma for call site")))
 				(cons "a member's call on the same argument has no decrease lemma"
 					(λ (env) (refused? (rec-group-try env rec-cong-table 'chk
