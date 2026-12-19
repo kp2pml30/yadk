@@ -1,0 +1,12 @@
+import "hlen.mm0";
+import "pred.mm0";
+import "ins.mm0";
+import "uix.mm0";
+--| `p4c_direct` at index `U` holds exactly at `c_p4c_direct`'s heap index, given distinct handles, a direct handle
+--| there, and that every definition at `U` is the `Some` entry of `X7` decoded by `G`
+theorem sxh_dir (Tt G Gd L J M T X2 X7 U: class) {g o r: set} (hG: $ g ec. Tt -> ws_isSet (sxb_ap G g) $):
+  $ sx_isc_Data Tt X2 -> sx_isList (sxt_Option (sxt_c_Term Tt)) X7 -> sx_isc_Idx U -> sxx_allSized Tt ->
+    p4c_unique (sxb_data Gd X2) -> E. r p4c_direct L (sxb_data Gd X2) J M T (sxb_idx U) r ->
+    A. o (p4c_defAt L J M T (sxb_idx U) o -> sx_head (list_nth_or X7 (c_idx_nat U) sx_None) = sym_Some /\
+      o = sxb_tm G (sx_arg1 (list_nth_or X7 (c_idx_nat U) sx_None))) ->
+    sxbi_dir L (sxb_data Gd X2) J M T (sxb_idx U) (natv (c_p4c_direct X2 X7 U)) $;
