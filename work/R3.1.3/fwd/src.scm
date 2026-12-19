@@ -206,7 +206,7 @@
 						(mEqTrd (Lsyl Taddeq1 (Lsyl anr (Lsyl anr anl))) (mEqTrd (Lsyl p4t_hEnd ,(h 1)) (opsSym (Lsyl ,len (Lsyl anl anl)))))))
 					(eq `(mEqTrd (opsSym (Daddass ,n8 ,n1B ,n2)) (mEqTrd (Lsyl Taddeq1 ,img) anrr)))
 					(st (sApp 'p4t_store64 seq (h 5) no `(sylc pAddNat ,n1B ,n2) eq)))
-				(with-dummies (aux1 aux2 aux3 aux4 aux5)
+				(with-dummies (aux1 aux2 aux3 aux4)
 					(sExps 5
 						`(opsUse (sylc (! p4cM_offFit L D C mz) ,(sH 5 3) ,(sH 5 4))
 							(opsUse (Lsyl ,le anl) (mpbid (bkM_wrD (La1i mEqId) (opsSym (Lsyl p4cM_caOff ,(h 3))) (La1i mEqId)) ,st)))))))
