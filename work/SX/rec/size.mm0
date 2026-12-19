@@ -66,3 +66,20 @@ theorem rec_sizedNat (X: class) {i y z w v x a: set}: $ sx_ind sxr_Nat X -> sx_s
 theorem rec_sizedBool (X: class) {i y z w v x: set}: $ sx_ind sxr_Bool X -> sx_sized X $;
 theorem rec_sizedOption (T X: class) {i y z w v x a: set}: $ A. x (x ec. T -> sx_sized x) -> sx_ind (sxr_Option T) X -> sx_sized X $;
 theorem rec_sizedList (T X: class) {i y z w v x a b: set}: $ A. x (x ec. T -> sx_sized x) -> sx_ind (sxr_List T) X -> sx_sized X $;
+--| Decreases for list functions: a non-empty list's tail, and a node's argument list
+theorem rec_lsizeTail (x z: set): $ sx_lsized x /\ ~ x = mz -> z = ws_snd x -> pNat (sx_lsize z) /\ paLT (sx_lsize z) (sx_lsize x) $;
+theorem rec_sizeArgs (x z: set): $ sx_sized x -> z = sx_args x -> pNat (sx_lsize z) /\ paLT (sx_lsize z) (sx_size x) $;
+--| The length of an argument list
+def llen_step (R X: class): class = $ ws_if (sx_lsized X) (ws_if (X = mz) mz (ms (rec_app R (ws_snd X)))) mz $;
+def llen_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs ((T. /\ sx_lsized x1) /\ ~ x1 = mz) (ws_snd x1) mz) $;
+def llen_T (.r .x: set): class = $ rec_T r x (llen_step r x) $;
+def llen_G: class = $ rec_G llen_T llen_L $;
+def llen (X: class): class = $ rec_app llen_G X $;
+theorem llen_cong (R S X: class) (x: set) {z: set}:
+  $ X = x -> A. z (iterEdge z x llen_L -> rec_app R z = rec_app S z) -> llen_step R X = llen_step S x $;
+theorem llen_eqst (X: class): $ ws_isSet X -> llen X = rec_st (llen_step llen_G X) $;
+theorem llen_eq (X: class): $ ws_isSet X -> ws_isSet (llen_step llen_G X) -> llen X = llen_step llen_G X $;
+theorem llen_set (X: class): $ ws_isSet (llen X) $;
+theorem llenEq (X Y: class): $ X = Y -> llen X = llen Y $;
+theorem llen_stepSet (X: class): $ ws_isSet X -> ws_isSet (llen_step llen_G X) $;
+theorem llen_nil: $ llen mz = mz $;

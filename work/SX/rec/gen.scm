@@ -36,7 +36,7 @@
 				(rec_st (!! rec_stSet y) -)))
 		(define rec-dec-lemmas
 			'(rec_pdDec rec_fuelDec rec_natvDec0 rec_natvDec1
-				rec_sizeDec1 rec_sizeDec2 rec_sizeDec3 rec_sizeDec4 rec_sizeDec5 rec_sizeDec6 rec_sizeDec7 rec_sizeDec8))
+				rec_sizeDec1 rec_sizeDec2 rec_sizeDec3 rec_sizeDec4 rec_sizeDec5 rec_sizeDec6 rec_sizeDec7 rec_sizeDec8 rec_lsizeTail))
 
 		(define (zip a b) (if (or (null? a) (null? b)) (quote ()) (cons (cons (car a) (car b)) (zip (cdr a) (cdr b)))))
 		(define (subst e m)

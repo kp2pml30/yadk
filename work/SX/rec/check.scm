@@ -48,6 +48,10 @@
 					(λ (env) (let ((ds (rec-fn-try env rec-cong-table 'chk
 								'(ws_if (sx_sized X) (rec_app R (sx_arg2 X)) (mz)) '(sx_size X) 'auto)))
 							(and (pair? ds) (not (eq? (car ds) 'rec-refused))))))
+				(cons "the tail of a list that may be empty has no decrease lemma"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (sx_lsized X) (ms (rec_app R (ws_snd X))) (mz)) '(sx_lsize X) 'auto)
+						"no decrease lemma for call site")))
 				(cons "sizedness needs a rule lemma"
 					(λ (env) (refused? (rec-sized-try env 'chk 'sx_sizeArg1 '()) "not a rule lemma:")))
 				(cons "sizedness refuses a rule whose cases build no constructor"
