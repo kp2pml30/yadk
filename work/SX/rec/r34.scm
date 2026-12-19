@@ -40,4 +40,22 @@
 						Lmpd (Lmpd (Lsyl anr (Lsyl anl anl)) (Lmpd (Lsyl anr (Lsyl anl (Lsyl anl anl)))
 							(Lsyl (!! rec_fuelFold f u y w z e t n k hd hz hs hp hW hb2) (Lsyl anl (Lsyl anl (Lsyl anl anl))))))
 						@ !! opsElim x @ exp @ Lmpd (Lsyl (bi1i rec_reachAt) (Lsyl anr anr)) @ !! opsElim n @ exp
-						(mEqTrd (Lsyl Teqcom ,xE) (Lsyl Teqcom ,fin))))))))
+						(mEqTrd (Lsyl Teqcom ,xE) (Lsyl Teqcom ,fin))))))
+		# the same from an SX stop `D` that decodes to a stop, the loop's result a well-formed state
+		(theorem F pub sxb_r34FinD ((G A Dc W D F M class) (q set) (bound r f u y w z e t n k x set) (N (class u)) (Pd (class f))
+				(hd #"sx_isNat f -> u ec. W -> u ec. D -> rec_app G (ws_pr A (ws_pr f u)) = u")
+				(hz #"u ec. W -> ~ u ec. D -> rec_app G (ws_pr A (ws_pr sx_Z u)) = u")
+				(hs #"sx_isNat f -> ~ f = sx_Z -> u ec. W -> ~ u ec. D -> rec_app G (ws_pr A (ws_pr f u)) = rec_app G (ws_pr A (ws_pr Pd N))")
+				(hp #"sx_isNat f -> ~ f = sx_Z -> sx_isNat Pd /\ paLT (natv Pd) (natv f)")
+				(hW #"u ec. W -> ~ u ec. D -> N e. W")
+				(hb #"u ec. W -> ~ u ec. D -> rec_app Dc N = r34_next M (rec_app Dc u)")
+				(hD #"u ec. W -> u ec. D -> r34_done M (rec_app Dc u)"))
+			#"sx_isNat F -> q ec. W -> r = rec_app Dc q -> r = r34_z0 -> rec_app G (ws_pr A (ws_pr F q)) e. W -> rec_app G (ws_pr A (ws_pr F q)) e. D -> rec_app Dc (rec_app G (ws_pr A (ws_pr F q))) = r34_fin M"
+			(lets ((uI '(Lsyl anl (Lsyl anr anl))) (yI '(Lsyl anl anr))
+					(uD `(sylc ax_8b (Lsyl (bi1i mSetEq) (mEqTrd ,yI (Lsyl Teqcom ,uI))) (Lsyl anr anr)))
+					(dn `(mpbid (Lsyl sxb_doneEq (Lsyl rec_appEqA ,uI)) (Lmpd ,uD (Lsyl hD (Lsyl anr (Lsyl anr anl)))))))
+				`(exp @ exp @ exp @ exp @ exp @
+					Lmpd (Lmpd (Lsyl anr anl) (!! opsElim u @ exp @ Lmpd (Lsyl anr anl) @ !! opsElim y @ exp ,dn))
+					@ Lmpd (Lsyl anr (Lsyl anl anl)) @ Lmpd (Lsyl anr (Lsyl anl (Lsyl anl anl)))
+					@ Lmpd (Lsyl anr (Lsyl anl (Lsyl anl (Lsyl anl anl))))
+					@ Lsyl (!! sxb_r34Fin r f u y w z e t n k x hd hz hs hp hW hb) (Lsyl anl (Lsyl anl (Lsyl anl (Lsyl anl anl)))))))))

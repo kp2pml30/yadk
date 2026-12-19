@@ -2,11 +2,6 @@ import "ty.mm0";
 theorem sxc_idxT (X: class): $ sx_isc_Idx X -> X e. sxt_c_Idx $;
 theorem sxc_tyT (X: class): $ sx_isc_Ty X -> X e. sxt_c_Ty $;
 theorem sxb_idxEq (X Y: class): $ X = Y -> sxb_idx X = sxb_idx Y $;
---| `A` if it is a set, else `cz`
-def sxb_sg (A: class): class = $ ws_if (ws_isSet A) A cz $;
-theorem sxb_sgSet (A: class): $ ws_isSet (sxb_sg A) $;
-theorem sxb_sgT (A: class): $ ws_isSet A -> sxb_sg A = A $;
-theorem sxb_sgEq (A B: class): $ A = B -> sxb_sg A = sxb_sg B $;
 --| `IrList Idx`
 def sxb_idxE {.x: set}: class = $ sxb_fn x (sxb_idx x) $;
 def sxb_il (X: class): class = $ sxb_lst sym_nil sxb_idxE sxb_irK cz X $;

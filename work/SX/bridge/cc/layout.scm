@@ -5,12 +5,12 @@
 		(core mm1)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(prefix (only (SX bridge cc bk) F) SX/bridge/cc/bk:)
-		(prefix (only (SX cc export bk layout) F) SX/cc/export/bk/layout:))
+		(prefix (only (SX cc full bk layout) F) SX/cc/full/bk/layout:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/layout"))
 		(import-unit F SX/bridge/cc/bk:F)
-		(import-unit F SX/cc/export/bk/layout:F)
+		(import-unit F SX/cc/full/bk/layout:F)
 		# `sxb_ix (sxb_natl [n]) = relationClass i t (i = mz /\ t = natv n)` in the context of a true premise
 		(define (one n)
 			(lets ((nv (sxb-natv n))

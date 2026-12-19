@@ -1,16 +1,4 @@
 {
-	"spec": [
-		[
-			"code-ind-member",
-			"sx_isc_Code X -> X e. P2",
-			"sx_isc_Code X -> X e. P1"
-		],
-		[
-			"list-append-no-decrease",
-			"(sx_Cons (sx_arg1 (ws_fst X)) (rec_app R (ws_pr (sx_arg2 (ws_fst X)) (ws_snd X))))",
-			"(sx_Cons (sx_arg1 (ws_fst X)) (rec_app R (ws_pr (ws_fst X) (ws_snd X))))"
-		]
-	],
 	"source": [
 		[
 			"src-group-member",
@@ -27,6 +15,22 @@
 			],
 			"SX/cc/full/yair",
 			"sxr_c_TyInd"
+		],
+		[
+			"src-sized-rest",
+			[
+				["SX/export/export.scm", "(list '(La1i ws_setSet) (list 'La1i (arg-set (cdr as))) (car ps)", "(list '(La1i ws_setSet) (list 'La1i (arg-set as)) (car ps)"]
+			],
+			"SX/cc/full/yair",
+			"sx_isc_IdxSized"
+		],
+		[
+			"src-member-inv-disjunct",
+			[
+				["SX/export/export.scm", "(inject d (length shapes) dpf)", "(inject 1 (length shapes) dpf)"]
+			],
+			"SX/cc/full/yair",
+			"sx_isc_TyInv"
 		]
 	]
 }

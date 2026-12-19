@@ -5,12 +5,12 @@
 		(core mm1)
 		(only (SX bridge bytes) sxb-bridge sxb-proj sxb-exps sxb-decl-value)
 		(prefix (only (SX bridge cc wr) F) SX/bridge/cc/wr:)
-		(prefix (only (SX cc export bk emit) F) SX/cc/export/bk/emit:))
+		(prefix (only (SX cc full bk emit) F) SX/cc/full/bk/emit:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/bytes"))
 		(import-unit F SX/bridge/cc/wr:F)
-		(import-unit F SX/cc/export/bk/emit:F)
+		(import-unit F SX/cc/full/bk/emit:F)
 		(theorem F pub sxc_bk_4 ((B C D E class))
 			#"sx_isNat B -> sx_isNat C -> sx_isNat D -> sx_isNat E -> sxb_bytes (c_bk_4 B C D E) = bk_4 (natv B) (natv C) (natv D) (natv E)"
 			(mm1-proof

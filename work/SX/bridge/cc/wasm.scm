@@ -6,13 +6,13 @@
 		(only (SX enc gen) sx-sym-ne)
 		(only (SX bridge cc ty) sxc-arg sxc-case)
 		(prefix (only (SX bridge cc ty) F) SX/bridge/cc/ty:)
-		(prefix (only (SX cc export fe wasm) F) SX/cc/export/fe/wasm:)
+		(prefix (only (SX cc full fe wasm) F) SX/cc/full/fe/wasm:)
 		(prefix (only (R3.1.1 stage R2.2-zf.1b core syntax) F) R3.1.1/stage/R2.2-zf.1b/core/syntax:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/wasm"))
 		(import-unit F SX/bridge/cc/ty:F)
-		(import-unit F SX/cc/export/fe/wasm:F)
+		(import-unit F SX/cc/full/fe/wasm:F)
 		(import-unit F R3.1.1/stage/R2.2-zf.1b/core/syntax:F)
 		(define (Ll l) (if (null? (cdr l)) (car l) `(Lsyl ,(car l) ,(Ll (cdr l)))))
 		(define (L . l) (Ll l))
@@ -31,13 +31,7 @@
 		(define (ifq c a b) `(sxn_syl3 ws_ifEq ,c ,a ,b))
 		(define (hq h) `(Lsyl Teqeq1 (Lsyl sx_headEq ,h)))
 		(define ms0s '(ax_mp (ax_mp pZeroNat pSuccNat) ws_natSet))
-		# `A` where it is a set, else `mz`
-		(def F sxc_g ((A class)) class #"ws_if (ws_isSet A) A mz")
 		(theorem F sxc_setCong ((A B class)) #"A = B -> (ws_isSet A <-> ws_isSet B)" '(!! exeqd a Teqeq2))
-		(theorem F pub sxc_gSet ((A class)) #"ws_isSet (sxc_g A)"
-			`(cases (sylc sxb_setEq ,(sym 'ws_ifT) Lid) (sylc sxb_setEq ,(sym 'ws_ifF) (La1i sx_nilSet))))
-		(theorem F pub sxc_gT ((A class)) #"ws_isSet A -> sxc_g A = A" 'ws_ifT)
-		(theorem F sxc_gEq ((A B class)) #"A = B -> sxc_g A = sxc_g B" (ifq '(Lsyl sxc_setCong Lid) 'Lid refl))
 		# ValTy: `I32` to `mz`, `I64` to `ms mz`
 		(def F sxb_vt ((X class)) class #"sxb_case sym_I32 mz (ms mz) X")
 		(theorem F pub sxb_vtI32 () #"sxb_vt sx_I32 = mz" 'sxb_caseT)
@@ -51,15 +45,15 @@
 			'(La1i (ax_mp ws_setSet (sylc sxb_setEq (Lsyl Teqcom sxb_vtEAt) (La1i sxb_vtSet)))))
 		(theorem F sxb_vtT ((X class)) #"sx_isc_ValTy X -> X e. sxt_c_ValTy" '(sylc (!! sx_abI x v sx_indCong) sx_indSet Lid))
 		# Seq: `SNil` to `bytes_empty`, `SCons x l` to `seq_cons`, guarded by sethood
-		(def F sxb_seqKv ((A D class)) class #"sxc_g (seq_cons A D)")
+		(def F sxb_seqKv ((A D class)) class #"sxb_sg (seq_cons A D)")
 		(theorem F sxb_seqKvEq ((X Y D E class)) #"X = Y -> D = E -> sxb_seqKv X D = sxb_seqKv Y E"
-			'(exp @ Lsyl sxc_gEq (sylc ws_consEq2 anl anr)))
+			'(exp @ Lsyl sxb_sgEq (sylc ws_consEq2 anl anr)))
 		(def F sxb_seqK ((dummy a d set)) class #"sxb_fn2 a d (sxb_seqKv a d)")
 		(def F sxb_seq ((E X class)) class #"sxb_lst sym_SNil E sxb_seqK bytes_empty X")
 		(theorem F sxb_seqKAt ((A D class)) #"ws_isSet A -> ws_isSet D -> sxb_ap sxb_seqK (ws_pr A D) = sxb_seqKv A D"
-			(with-dummies (a d) '(exp @ sxn_syl3 (sxb_apFn2 sxb_seqKvEq) anl anr (La1i sxc_gSet))))
+			(with-dummies (a d) '(exp @ sxn_syl3 (sxb_apFn2 sxb_seqKvEq) anl anr (La1i sxb_sgSet))))
 		(theorem F sxbr_seqKs ((bound a d set)) #"ws_isSet (sxb_ap sxb_seqK (ws_pr a d))"
-			'(ax_mp ws_setSet @ sylc sxb_setEq (Lsyl Teqcom (sylc sxb_seqKAt Lid (La1i ws_setSet))) (La1i sxc_gSet)))
+			'(ax_mp ws_setSet @ sylc sxb_setEq (Lsyl Teqcom (sylc sxb_seqKAt Lid (La1i ws_setSet))) (La1i sxb_sgSet)))
 		(theorem F pub sxb_seqNil ((E class)) #"sxb_seq E sx_SNil = bytes_empty"
 			'(ax_mp sx_nilSet (ax_mp (ax_mp sym_SNil_nat ws_natSet) sxb_lstNil)))
 		(define seq-hT '(!! sxbr_lT a c))
@@ -75,7 +69,7 @@
 					(cs `(Lsyl ws_seqSet (sylc ws_consSeq (Lsyl ws_univ ,setA) anr))))
 				`(exp @ exp ,(tr `(Lmpd anlr (Lmpd anll (Lmpd (La1i sym_SCons_ne_SNil) (Lmpd (La1i (ax_mp sym_SCons_nat ws_natSet)) (La1i ,lc)))))
 					`(sylc sxb_seqKAt ,setA ,setD)
-					`(Lsyl sxc_gT ,cs)))))
+					`(Lsyl sxb_sgT ,cs)))))
 		(def F local sxbr_seqOk ((E X class)) wff #"seq_of (sxb_seq E X) (ws_len (sxb_seq E X)) seq_univ")
 		(theorem F sxbr_seqOkCong ((E X Y class)) #"X = Y -> (sxbr_seqOk E X <-> sxbr_seqOk E Y)"
 			'(bitrd (Lsyl seq_ofCong sxb_spEq) (Lsyl seq_lenCong (Lsyl ws_lenEq sxb_spEq))))
@@ -109,7 +103,7 @@
 		(def F sxb_codeR2v ((Y class)) class #"ws_if (sx_head Y = sym_CCons) (sx_arg2 Y) sx_CNil")
 		(def F sxb_codeCw ((Y D class)) class
 			#"ws_if (sx_head Y = sym_CCons) (ws_cons (ws_fst D) (ws_snd D)) (ws_if (sx_head Y = sym_C32) (ws_inst ws_tC32 (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_C64) (ws_inst ws_tC64 (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_A32) (ws_inst ws_tA32 mz) (ws_if (sx_head Y = sym_A64) (ws_inst ws_tA64 mz) (ws_if (sx_head Y = sym_S32) (ws_inst ws_tS32 mz) (ws_if (sx_head Y = sym_S64) (ws_inst ws_tS64 mz) (ws_if (sx_head Y = sym_E32) (ws_inst ws_tE32 mz) (ws_if (sx_head Y = sym_E64) (ws_inst ws_tE64 mz) (ws_if (sx_head Y = sym_Z32) (ws_inst ws_tZ32 mz) (ws_if (sx_head Y = sym_Z64) (ws_inst ws_tZ64 mz) (ws_if (sx_head Y = sym_Get) (ws_inst ws_tGet (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_Set) (ws_inst ws_tSet (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_Block) (ws_inst ws_tBlock (ws_pr (sxb_vts (sx_arg1 Y)) (ws_fst D))) (ws_if (sx_head Y = sym_Loop) (ws_inst ws_tLoop (ws_pr (sxb_vts (sx_arg1 Y)) (ws_fst D))) (ws_if (sx_head Y = sym_Br) (ws_inst ws_tBr (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_BrIf) (ws_inst ws_tBrIf (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_Call) (ws_inst ws_tCall (natv (sx_arg1 Y))) (ws_if (sx_head Y = sym_Ret) (ws_inst ws_tRet mz) (ws_if (sx_head Y = sym_Load) (ws_inst ws_tLoad (ws_pr (natv (sx_arg1 Y)) (natv (sx_arg2 Y)))) (ws_if (sx_head Y = sym_Store) (ws_inst ws_tStore (ws_pr (natv (sx_arg1 Y)) (natv (sx_arg2 Y)))) (ws_inst ws_tSize mz)))))))))))))))))))))")
-		(def F sxb_codeCv ((Y D class)) class #"sxc_g (sxb_codeCw Y D)")
+		(def F sxb_codeCv ((Y D class)) class #"sxb_sg (sxb_codeCw Y D)")
 		(def F sxb_codeR1 ((dummy y set)) class #"sxb_fn y (sxb_codeR1v y)")
 		(def F sxb_codeR2 ((dummy y set)) class #"sxb_fn y (sxb_codeR2v y)")
 		(def F sxb_codeC ((dummy y d set)) class #"sxb_fn2 y d (sxb_codeCv y d)")
@@ -137,7 +131,7 @@
 							(else `(sylc ws_prEq ,refl (sylc ws_prEq ,(nv 1) ,(nv 2))))))))
 				`(exp ,(fold (λ (acc c) (ifq (hq 'anl) (br (cdr c)) acc)) refl (reverse c-kinds)))))
 		(theorem F sxb_codeCvEq ((X Y D E class)) #"X = Y -> D = E -> sxb_codeCv X D = sxb_codeCv Y E"
-			'(exp @ Lsyl sxc_gEq (sylc sxb_codeCwEq anl anr)))
+			'(exp @ Lsyl sxb_sgEq (sylc sxb_codeCwEq anl anr)))
 		(theorem F sxb_codeR1At ((X class)) #"ws_isSet X -> ws_isSet (sxb_codeR1v X) -> sxb_ap sxb_codeR1 X = sxb_codeR1v X"
 			(with-dummies (y) '(sxb_apFn sxb_codeR1vEq)))
 		(theorem F sxb_codeR2At ((X class)) #"ws_isSet X -> ws_isSet (sxb_codeR2v X) -> sxb_ap sxb_codeR2 X = sxb_codeR2v X"
@@ -148,8 +142,8 @@
 		(define prs0 '(ax_mp ws_setSet (ax_mp ws_setSet ws_prSet)))
 		(theorem F sxbr_codeS ((i y b c set))
 			#"iterEdge i y sxr_c_Instr -> ~ sx_head y = sym_CNil -> ws_isSet (sxb_ap sxb_codeC (ws_pr y (ws_pr b c)))"
-			(lets ((at `(ax_mp sxc_gSet (ax_mp ,prs0 (ax_mp ws_setSet sxb_codeCAt)))))
-				`(La1i (La1i (ax_mp sxc_gSet (ax_mp (ax_mp ,at Teqcom) sxb_setEq))))))
+			(lets ((at `(ax_mp sxb_sgSet (ax_mp ,prs0 (ax_mp ws_setSet sxb_codeCAt)))))
+				`(La1i (La1i (ax_mp sxb_sgSet (ax_mp (ax_mp ,at Teqcom) sxb_setEq))))))
 		# the rule's disjuncts in order: (shape bound-variables head)
 		(define code-shapes
 			(append
@@ -230,8 +224,8 @@
 					(nhd `(mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i ,(sx-sym-ne K 'CNil)))))
 				(tr `(sylc sxb_codeS ,ind ,nhd)
 					`(sylc sxb_apEq ,refl (sylc ws_prEq ,refl ,d))
-					`(sxn_syl3 sxb_codeCAt ,sX ,dset (La1i sxc_gSet))
-					`(Lsyl sxc_gT (sylc sxb_setEq ,(sym cw) ,rset))
+					`(sxn_syl3 sxb_codeCAt ,sX ,dset (La1i sxb_sgSet))
+					`(Lsyl sxb_sgT (sylc sxb_setEq ,(sym cw) ,rset))
 					cw)))
 		(define f1 '(La1i ws_fstPr))
 		(define s1 '(La1i ws_sndPr))
@@ -283,7 +277,7 @@
 		(theorem F pub sxb_instStore ((A B class))
 			#"sx_isNat A -> sx_isNat B -> sxb_code (sx_Store A B) = ws_inst ws_tStore (ws_pr (natv A) (natv B))" (inst-n2 'Store))
 		(theorem F pub sxb_instSize () #"sxb_code sx_Size = ws_inst ws_tSize mz" (inst-z 'Size))
-		# Func and Module, and their sequences (Seq Nat as `natv`)
+		# Func and Module, and Seqs of them; a `Seq Nat` decodes each element by `natv`
 		(def F sxb_fun ((X class)) class
 			#"ws_func (sxb_vts (sx_arg1 X)) (sxb_vts (sx_arg2 X)) (sxb_vts (sx_arg3 X)) (sxb_code (sx_arg4 X)) (natv (sx_arg5 X))")
 		(theorem F pub sxb_func ((P R V B K class))
@@ -301,9 +295,9 @@
 				`(Lsyl (!! sx_abE x v (Lsyl sxc_setCong sxb_funEq))
 					(!! sx_isc_FuncInd a b c d e (exp @ exp @ exp @ exp @ sylc (!! sx_abI x v (Lsyl sxc_setCong sxb_funEq)) (La1i ,fs) ,vs)))))
 		(def F sxb_funE ((dummy x set)) class #"sxb_fn x (sxb_fun x)")
-		(theorem F sxb_funEAt ((X class)) #"sx_isc_Func X -> sxb_ap sxb_funE X = sxb_fun X"
+		(theorem F pub sxb_funEAt ((X class)) #"sx_isc_Func X -> sxb_ap sxb_funE X = sxb_fun X"
 			(with-dummies (x) '(sylc (sxb_apFn sxb_funEq) sx_indSet sxb_funSet)))
-		(theorem F sxb_funEs ((bound a set)) #"a ec. sxt_c_Func -> ws_isSet (sxb_ap sxb_funE a)"
+		(theorem F pub sxb_funEs ((bound a set)) #"a ec. sxt_c_Func -> ws_isSet (sxb_ap sxb_funE a)"
 			'(Lsyl (sylc sxb_setEq (Lsyl Teqcom sxb_funEAt) sxb_funSet) (bi1i (!! mBeta x (Lsyl sx_indCong (bi2i mSetEq))))))
 		(theorem F sxb_funT ((X class)) #"sx_isc_Func X -> X e. sxt_c_Func" '(sylc (!! sx_abI x v sx_indCong) sx_indSet Lid))
 		(def F sxb_funs ((X class)) class #"sxb_seq sxb_funE X")

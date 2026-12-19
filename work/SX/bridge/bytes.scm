@@ -347,7 +347,6 @@
 		# append mirrored (SX `list-append` is not exported): the fold with `Cons` ending in the right list decodes to `ws_app`
 		(def F sxb_idE ((dummy x set)) class #"sxb_fn x x")
 		(def F sxb_consK ((dummy a d set)) class #"sxb_fn2 a d (sx_Cons a d)")
-		(def F sxb_sg ((B class)) class #"ws_if (ws_isSet B) B mz")
 		(def F sxb_app ((A B class)) class #"sxb_lst sym_Nil sxb_idE sxb_consK (sxb_sg B) A")
 		(theorem F sxb_idAt ((X class)) #"ws_isSet X -> sxb_ap sxb_idE X = X" (with-dummies (x) '(sylc (sxb_apFn Lid) Lid Lid)))
 		(theorem F sxb_idEs ((T class) (bound a set)) #"a ec. T -> ws_isSet (sxb_ap sxb_idE a)"
@@ -356,8 +355,6 @@
 			(with-dummies (a d) '(exp @ sxn_syl3 (sxb_apFn2 (exp @ sylc sx_Cons_eq anl anr)) anl anr (sylc sx_Cons_set anl anr))))
 		(theorem F sxb_consKs ((bound a d set)) #"ws_isSet (sxb_ap sxb_consK (ws_pr a d))"
 			'(ax_mp ws_setSet @ sylc sxb_setEq (Lsyl Teqcom (sylc sxb_consKAt Lid (La1i ws_setSet))) (sylc sx_Cons_set Lid (La1i ws_setSet))))
-		(theorem F sxb_sgSet ((B class)) #"ws_isSet (sxb_sg B)"
-			'(cases (sylc sxb_setEq (Lsyl Teqcom ws_ifT) Lid) (sylc sxb_setEq (Lsyl Teqcom ws_ifF) (La1i sx_nilSet))))
 		(theorem F pub sxb_appEq ((X Y B class)) #"X = Y -> sxb_app X B = sxb_app Y B" 'sxb_spEq)
 		(theorem F pub sxb_appNil ((B class)) #"ws_isSet B -> sxb_app sx_Nil B = B"
 			'(mEqTrd (La1i (ax_mp sxb_sgSet (ax_mp (ax_mp sym_Nil_nat ws_natSet) sxb_lstNil))) ws_ifT))

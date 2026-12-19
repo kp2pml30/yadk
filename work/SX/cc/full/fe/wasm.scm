@@ -9,4 +9,4 @@
 	(begin
 		(define F (unit "SX/cc/full/fe/wasm"))
 		(import-unit F SX/cc/full/base:F)
-		(generate F (sx-export sx-fe-wasm "c_" '() 'best))))
+		(generate F (sx-export sx-fe-wasm "c_" '()))))

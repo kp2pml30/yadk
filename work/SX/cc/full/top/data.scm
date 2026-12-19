@@ -13,4 +13,4 @@
 	(begin
 		(define F (unit "SX/cc/full/top/data"))
 		(import-unit F SX/cc/full/fe/front:F)
-		(generate F (sx-export sx-top-data "" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_") (cons sx-fe-front "c_")) 'best))))
+		(generate F (sx-export sx-top-data "c_" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_") (cons sx-fe-front "c_"))))))

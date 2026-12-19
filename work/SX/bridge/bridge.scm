@@ -192,4 +192,11 @@
 		(def F sxb_opt ((E N X class)) class #"sxb_case sym_Some (sxb_ap E (sx_arg1 X)) N X")
 		(theorem F pub sxb_optSome ((E N Y class)) #"sxb_opt E N (sx_Some Y) = sxb_ap E Y"
 			`(ax_mp sx_Z_set ,(tr '(La1i sxb_caseT) `(sylc sxb_apEq ,refl (La1i sx_arg1Node)))))
-		(theorem F pub sxb_optNone ((E N class)) #"sxb_opt E N sx_None = N" '(ax_mp (sxn_necom sym_Some_ne_None) sxb_caseF))))
+		(theorem F pub sxb_optNone ((E N class)) #"sxb_opt E N sx_None = N" '(ax_mp (sxn_necom sym_Some_ne_None) sxb_caseF))
+		# `A` where it is a set, else `mz`: a decoder's value with its sethood for free
+		(def F sxb_sg ((A class)) class #"ws_if (ws_isSet A) A mz")
+		(theorem F pub sxb_sgSet ((A class)) #"ws_isSet (sxb_sg A)"
+			'(cases (sylc sxb_setEq (Lsyl Teqcom ws_ifT) Lid) (sylc sxb_setEq (Lsyl Teqcom ws_ifF) (La1i sx_nilSet))))
+		(theorem F pub sxb_sgT ((A class)) #"ws_isSet A -> sxb_sg A = A" 'ws_ifT)
+		(theorem F pub sxb_sgEq ((A B class)) #"A = B -> sxb_sg A = sxb_sg B"
+			'(sxn_syl3 ws_ifEq (ibid sxb_setEq (Lsyl sxb_setEq Teqcom)) Lid (La1i mEqId)))))

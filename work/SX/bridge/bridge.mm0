@@ -64,3 +64,8 @@ theorem sxb_iteIf (p: wff) (A B: class): $ ws_if p A B = wr_ite p A B $;
 def sxb_opt (E N X: class): class = $ sxb_case sym_Some (sxb_ap E (sx_arg1 X)) N X $;
 theorem sxb_optSome (E N Y: class): $ sxb_opt E N (sx_Some Y) = sxb_ap E Y $;
 theorem sxb_optNone (E N: class): $ sxb_opt E N sx_None = N $;
+--| `A` where it is a set, else `mz`: a decoder's value with its sethood for free
+def sxb_sg (A: class): class = $ ws_if (ws_isSet A) A mz $;
+theorem sxb_sgSet (A: class): $ ws_isSet (sxb_sg A) $;
+theorem sxb_sgT (A: class): $ ws_isSet A -> sxb_sg A = A $;
+theorem sxb_sgEq (A B: class): $ A = B -> sxb_sg A = sxb_sg B $;

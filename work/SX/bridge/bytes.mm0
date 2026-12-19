@@ -51,7 +51,6 @@ theorem sxb_bytesInj (X Y: class): $ sx_isList sxt_Nat X -> sx_isList sxt_Nat Y 
 --| Append: the list fold with `Cons`, ending in the right list (`mz` where that is no set), decodes to `ws_app`
 def sxb_idE {.x: set}: class = $ sxb_fn x x $;
 def sxb_consK {.a .d: set}: class = $ sxb_fn2 a d (sx_Cons a d) $;
-def sxb_sg (B: class): class = $ ws_if (ws_isSet B) B mz $;
 def sxb_app (A B: class): class = $ sxb_lst sym_Nil sxb_idE sxb_consK (sxb_sg B) A $;
 theorem sxb_appEq (X Y B: class): $ X = Y -> sxb_app X B = sxb_app Y B $;
 theorem sxb_appNil (B: class): $ ws_isSet B -> sxb_app sx_Nil B = B $;
