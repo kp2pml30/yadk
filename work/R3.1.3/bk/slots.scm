@@ -124,7 +124,7 @@
 					(let*
 						((BLK
 								(sApp 'p4cS_jBlkEq SRC WB (list 'Lsyl 'anl (list 'Lsyl 'bkS_fblockParts '(Lsyl anr anr)))))
-							(AW (sApp 'p4cS_addrW 'anl '(La1i bkS_sumNat) (sApp 'p4cS_bsLe SRC WB))))
+							(AW (sApp 'p4cS_addrW 'anl '(La1i p4cL_bsNat) (sApp 'p4cS_bsLe SRC WB))))
 						(refine
 							(sElim '(j b)
 								(list 'mpbird (list 'Lsyl 'bkS_xwCong (list 'Lsyl 'bkL_addrCong (list 'Lsyl 'p4cLc_k_bs_1 BLK))) (list 'sylc 'bkS_31w (list 'Lsyl 'anl AW) (list 'Lsyl 'anr AW)))))))))
@@ -357,7 +357,7 @@
 								(A7 (list 'opsSym (list 'mEqTrd (list 'Lsyl 'bkS_sumSucc nj) (list 'Taddeq2d (list 'Lsyl 'p4cL_bszAt nj)))))
 								(A8 (sApp 'bkS_sumLe (list 'Lsyl 'pSuccNat nj) '(La1i bkL_lenNat) '(La1i p4cL_bszH) (sApp 'bkI_ltSle nj '(La1i bkL_lenNat) (list 'Lsyl 'anr (h 2))))))
 							(let* ((A5 (sApp 'bkI_leTr nGS (RW A3 (sApp 'bkI_leAdd nS nS A1)) A4)))
-								(let* ((A9 (sApp 'bkI_leTr (list 'sylc 'pAddNat nS nGS) (RW A7 (sApp 'bkI_leAdd nGS nS A5)) A8)) (IE '(opsSym (Taddeq2d (Taddeq2d (Dadd02 (La1i bkS_sumNat))))))) (with-dummies (aux1 aux2 aux3 aux4 aux5) (iExps 6 (list 'sylc 'bkS_leW '(La1i (bkS_TaddNat bkS_sumNat)) (list 'mpbid (list 'oreqd (list 'Lsyl 'word_ltCongL IE) (list 'Lsyl 'Teqeq1 IE)) A9)))))))))))
+								(let* ((A9 (sApp 'bkI_leTr (list 'sylc 'pAddNat nS nGS) (RW A7 (sApp 'bkI_leAdd nGS nS A5)) A8)) (IE '(opsSym (Taddeq2d (Taddeq2d (Dadd02 (La1i bkS_sumNat))))))) (let* ((nX '(La1i (bkS_TaddNat bkS_sumNat))) (KE (list 'opsSym (list 'Daddass '(La1i p4cL_k0Nat) nS nX)))) (with-dummies (aux1 aux2 aux3 aux4 aux5) (iExps 6 (list 'sylc 'bkS_leW '(La1i (bkS_TaddNat p4cL_bsNat)) (list 'mpbid (list 'oreqd (list 'Lsyl 'word_ltCongL KE) (list 'Lsyl 'Teqeq1 KE)) (list 'sylc 'p4cL_k0Le nX (list 'mpbid (list 'oreqd (list 'Lsyl 'word_ltCongL IE) (list 'Lsyl 'Teqeq1 IE)) A9))))))))))))))
 		(theorem F p4cI_brW ((L D T class))
 			#"p4c_layout L D -> pNat T -> word_le T (p4c_total L) -> x_word (bk_addr T)"
 			(let* ((AW (iApp 'p4cS_addrW (iH 3 1) (iH 3 2) (iH 3 3))))
@@ -367,7 +367,7 @@
 			(mm1-proof
 				(let*
 					((SRC (list 'Lsyl 'anl (iH 6 1))) (nM (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (iH 6 3))))
-						(NI '(La1i (bkS_TaddNat bkS_sumNat))))
+						(NI '(La1i (bkS_TaddNat p4cL_bsNat))))
 					(let*
 						((BRS
 								(iApp 'p4c_idxBr SRC (iH 6 2) (iH 6 3) (list 'Lsyl 'bkL_isBrI (list 'mEqTrd (list 'Lsyl 'bkLc_k_bk_node_3 (list 'opsSym (iH 6 4))) (iH 6 5))))))

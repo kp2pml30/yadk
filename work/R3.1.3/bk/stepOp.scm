@@ -41,9 +41,10 @@
 			#"p4c_src L D -> word_below (bk_nb L) r -> word_le (p4c_bs L r) (p4c_total L)"
 			(with-dummies (aux1)
 				(list 'exp
-					(list 'sylc 'bkP3_leW '(La1i bkS_sumNat)
-						(sApp 'bkP3_sumLe '(Lsyl indNatCv (Lsyl anl anr)) '(La1i bkL_lenNat) '(La1i p4cL_bszH)
-							'(orld (Lsyl anr anr)))))))
+					(list 'sylc 'bkP3_leW '(La1i p4cL_bsNat)
+						(list 'sylc 'p4cL_k0Le '(La1i bkS_sumNat)
+							(sApp 'bkP3_sumLe '(Lsyl indNatCv (Lsyl anl anr)) '(La1i bkL_lenNat) '(La1i p4cL_bszH)
+								'(orld (Lsyl anr anr))))))))
 		(theorem F p4cP3_ca0Lt ((L D class)) #"p4c_ok L D -> paLT (p4c_ca L mz) u80000000"
 			(let* ((nca '(sylc p4c_caNat anl (La1i pZeroNat))))
 				(list 'bkS_Tsyl3 'ordTrans nca
@@ -102,7 +103,7 @@
 								(SRC (list 'Lsyl 'anl (G 1))))
 							(let*
 								((VV (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anl (INJ 'ir_catS8)))) (HH (list 'Lsyl '(bi2i mSetEq) (list 'Lsyl 'anl (INJ 'ir_catS10)))) (PARTS '(Lsyl bkS_fblockParts (Lsyl anr anr))))
-								(let* ((BLK (sApp 'p4cS_jBlkEq SRC WB (list 'mEqTrd (list 'Lsyl 'anl PARTS) (list 'opsSym VV)))) (AW (sApp 'p4cP3_addrW (G 1) '(La1i bkS_sumNat) (sApp 'p4cP3_bsLe SRC WB))) (TIX (sApp 'p4cS_ftix SRC WB (list 'mEqTrd '(Lsyl anrl anr) (list 'opsSym HH))))) (let* ((CA (sElim '(v s) (list 'Lmpd (sApp 'p4cS_fokSAddr '(Lsyl anl anr) (fok 'anl 'ir_fAddr '(Lsyl anl anr))) (sElimC '(v2 s2) '(j b) (list 'mpbird (list 'Lsyl 'bkK_wordC (list 'mEqTrd VX (list 'Lsyl 'bkLc_k_bk_addr_0 (list 'Lsyl 'p4cLc_k_bs_1 BLK)))) (list 'sylc 'bkK_31w (list 'Lsyl 'anl AW) (list 'Lsyl 'anr AW))))))) (CT (sElim '(h e) (list 'Lmpd (sApp 'p4cS_fokSTab '(Lsyl anl anr) (fok 'anl 'ir_fTable '(Lsyl anl anr))) (sElimC '(h2 e2) '(r) (list 'mpbird (list 'Lsyl 'bkK_wordC (list 'mEqTrd VX (list 'Lsyl 'p4cLc_k_ta_2 TIX))) (sApp 'p4cP3_taW (G 1) WB))))))) (refine (bkE 3 (list 'Lmpd (bkA 3 3) (list 'eord (list 'eord (list 'eord C1 CA) CT) CM))))))))))))
+								(let* ((BLK (sApp 'p4cS_jBlkEq SRC WB (list 'mEqTrd (list 'Lsyl 'anl PARTS) (list 'opsSym VV)))) (AW (sApp 'p4cP3_addrW (G 1) '(La1i p4cL_bsNat) (sApp 'p4cP3_bsLe SRC WB))) (TIX (sApp 'p4cS_ftix SRC WB (list 'mEqTrd '(Lsyl anrl anr) (list 'opsSym HH))))) (let* ((CA (sElim '(v s) (list 'Lmpd (sApp 'p4cS_fokSAddr '(Lsyl anl anr) (fok 'anl 'ir_fAddr '(Lsyl anl anr))) (sElimC '(v2 s2) '(j b) (list 'mpbird (list 'Lsyl 'bkK_wordC (list 'mEqTrd VX (list 'Lsyl 'bkLc_k_bk_addr_0 (list 'Lsyl 'p4cLc_k_bs_1 BLK)))) (list 'sylc 'bkK_31w (list 'Lsyl 'anl AW) (list 'Lsyl 'anr AW))))))) (CT (sElim '(h e) (list 'Lmpd (sApp 'p4cS_fokSTab '(Lsyl anl anr) (fok 'anl 'ir_fTable '(Lsyl anl anr))) (sElimC '(h2 e2) '(r) (list 'mpbird (list 'Lsyl 'bkK_wordC (list 'mEqTrd VX (list 'Lsyl 'p4cLc_k_ta_2 TIX))) (sApp 'p4cP3_taW (G 1) WB))))))) (refine (bkE 3 (list 'Lmpd (bkA 3 3) (list 'eord (list 'eord (list 'eord C1 CA) CT) CM))))))))))))
 		# `p4c_phImm`, `p4c_phBin` follow their node position, and give the slot's phase
 		(theorem F p4cP3_k_phImm_3 ((L D M T Q class) (c0 r m set) (Xc Yc class))
 			#"Xc = Yc -> (p4c_phImm L D c0 Xc M T Q r m <-> p4c_phImm L D c0 Yc M T Q r m)"
@@ -169,7 +170,7 @@
 						(let*
 							((IP (bkS_nApp 'p4c_idxPlus (list (h 1) (list 'Lsyl 'anl (h 3)) (list 'Lsyl 'anr (h 3)) (h 4) nq '(La1i tu1)))))
 							(let*
-								((KE (list 'mEqTrd (list 'opsSym (list 'bkS_nadd1 (list 'mpbird (list 'Lsyl 'bNatCong (h 2)) '(La1i (bkS_TaddNat bkS_sumNat))))) (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 2)) (list 'mEqTrd (list 'opsSym IP) (list 'mEqTrd (list 'Lsyl 'p4cLc_k_idx_4 (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 5)) (h 7))) (list 'Lsyl 'p4cLc_k_idx_4 (list 'opsSym qe))))))))
+								((KE (list 'mEqTrd (list 'opsSym (list 'bkS_nadd1 (list 'mpbird (list 'Lsyl 'bNatCong (h 2)) '(La1i (bkS_TaddNat p4cL_bsNat))))) (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 2)) (list 'mEqTrd (list 'opsSym IP) (list 'mEqTrd (list 'Lsyl 'p4cLc_k_idx_4 (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 5)) (h 7))) (list 'Lsyl 'p4cLc_k_idx_4 (list 'opsSym qe))))))))
 								(refine (bkE 9 (list '!! 'opsUseNat 'q2 (list 'mpbid (list 'Lsyl 'bNatCong (bkA 9 7)) (list 'sylc 'pAddNat (bkA 9 6) '(La1i tu1))) (bkS_nApp phI (list KE (list 'iand (h 3) (list 'iand (h 4) (list 'iand 'anrl (list 'mpbird (list 'Lsyl 'word_ltCongL qe) (h 8))))) (list 'mpbird (list 'Lsyl k6 qe) (h 9)))))))))))))
 		(define (bkP3-plus phI k6)
 			(mm1-lazy
@@ -224,7 +225,7 @@
 							((NX (bkS_nApp 'p4c_idxNext (list src wj wM (h 4) (h 8))))
 								(nq (list 'mpbird (list 'Lsyl 'bNatCong (h 5)) (h 6))))
 							(let* ((IP (bkS_nApp 'p4c_idxPlus (list src wj wM (h 4) nq '(La1i tu1)))))
-								(let* ((KE (list 'mEqTrd (list 'opsSym (list 'bkS_nadd1 (list 'mpbird (list 'Lsyl 'bNatCong (h 2)) '(La1i (bkS_TaddNat bkS_sumNat))))) (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 2)) (list 'mEqTrd (list 'opsSym IP) (list 'mEqTrd (list 'Lsyl 'p4cLc_k_idx_4 (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 5)) (h 7))) (list 'Lsyl 'anl NX))))))) (let* ((PH (bkS_nApp 'p4c_enterPh (list (h 1) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl wj)) (list 'Lsyl 'anr wj) (list 'Lsyl 'anll (list 'Lsyl 'anr NX)) (list 'Lsyl 'anlr (list 'Lsyl 'anr NX)) (list 'Lsyl 'anrl (list 'Lsyl 'anr NX)) (list 'Lsyl 'anrr (list 'Lsyl 'anr NX)) (h 9))))) (refine (bkE 9 (list 'mpbird (list 'Lsyl 'p4cK_phC KE) PH)))))))))))
+								(let* ((KE (list 'mEqTrd (list 'opsSym (list 'bkS_nadd1 (list 'mpbird (list 'Lsyl 'bNatCong (h 2)) '(La1i (bkS_TaddNat p4cL_bsNat))))) (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 2)) (list 'mEqTrd (list 'opsSym IP) (list 'mEqTrd (list 'Lsyl 'p4cLc_k_idx_4 (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 5)) (h 7))) (list 'Lsyl 'anl NX))))))) (let* ((PH (bkS_nApp 'p4c_enterPh (list (h 1) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl wj)) (list 'Lsyl 'anr wj) (list 'Lsyl 'anll (list 'Lsyl 'anr NX)) (list 'Lsyl 'anlr (list 'Lsyl 'anr NX)) (list 'Lsyl 'anrl (list 'Lsyl 'anr NX)) (list 'Lsyl 'anrr (list 'Lsyl 'anr NX)) (h 9))))) (refine (bkE 9 (list 'mpbird (list 'Lsyl 'p4cK_phC KE) PH)))))))))))
 		# Constants, `addr`, handles: the slots, a phase from its parts
 		(define (mem-slot e side)
 			`(Lsyl orr (Lsyl orl (Lsyl (!! iex f) (Lsyl (!! iex a) (Lsyl (!! iex k) (iand (Lsyl anll anl) (Lsyl orl (Lsyl orl (Lsyl (!! iex h) (iand (Lsyl anl anr) (Lsyl ,side ,e))))))))))))

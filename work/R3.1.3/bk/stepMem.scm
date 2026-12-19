@@ -121,7 +121,7 @@
 						(let*
 							((IP (bkS_nApp 'p4c_idxPlus (list (h 1) (list 'Lsyl 'anl (h 3)) (list 'Lsyl 'anr (h 3)) (h 4) nq '(La1i tu1)))))
 							(let*
-								((KE (list 'mEqTrd (list 'opsSym (list 'bkS_nadd1 (list 'mpbird (list 'Lsyl 'bNatCong (h 2)) '(La1i (bkS_TaddNat bkS_sumNat))))) (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 2)) (list 'mEqTrd (list 'opsSym IP) (list 'mEqTrd (list 'Lsyl 'p4cLc_k_idx_4 (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 5)) (h 7))) (list 'Lsyl 'p4cLc_k_idx_4 (list 'opsSym qe))))))))
+								((KE (list 'mEqTrd (list 'opsSym (list 'bkS_nadd1 (list 'mpbird (list 'Lsyl 'bNatCong (h 2)) '(La1i (bkS_TaddNat p4cL_bsNat))))) (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 2)) (list 'mEqTrd (list 'opsSym IP) (list 'mEqTrd (list 'Lsyl 'p4cLc_k_idx_4 (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 5)) (h 7))) (list 'Lsyl 'p4cLc_k_idx_4 (list 'opsSym qe))))))))
 								(refine (bkE 9 (list '!! 'opsUseNat 'q2 (list 'mpbid (list 'Lsyl 'bNatCong (bkA 9 7)) (list 'sylc 'pAddNat (bkA 9 6) '(La1i tu1))) (bkS_nApp 'p4cK_phMemI (list KE (list 'iand (h 3) (list 'iand (h 4) (list 'iand 'anrl (list 'mpbird (list 'Lsyl 'word_ltCongL qe) (h 8))))) (list 'mpbird (list 'Lsyl 'p4cK_k_phMem_6 qe) (h 9)))))))))))))
 		# The phase `C + N` of the node is that of the slot `N` later
 		(theorem F p4cP2_plus ((L D class) (c0 r m k j M T q set) (C N C1 class))
@@ -153,7 +153,7 @@
 				(let*
 					((nN '(La1i pTheNat)) (nr (list 'Lsyl 'indNatCv (list 'Lsyl 'anl (bkA 4 2))))
 						(ni (bkA 4 3)) (nfs '(La1i tu40)) (n8 '(La1i tu8)))
-					(let* ((nRN (list 'sylc 'pMulNat nr nN)) (nA0 '(La1i (ax_mp bkS_sumNat bk_addrNat))))
+					(let* ((nRN (list 'sylc 'pMulNat nr nN)) (nA0 '(La1i (ax_mp p4cL_bsNat bk_addrNat))))
 						(let* ((nC (list 'sylc 'pAddNat nfs nRN)) (nRNI (list 'sylc 'pAddNat nRN ni)))
 							(let*
 								((EQ (list 'mEqTrd (list 'Daddass nA0 (list 'sylc 'pMulNat n8 nC) (list 'sylc 'pMulNat n8 ni)) (list 'mEqTrd (list 'Lsyl 'Taddeq2 (list 'opsSym (list 'Dmuladd n8 nC ni))) (list 'Lsyl 'Taddeq2 (list 'Lsyl 'Tmuleq2 (list 'Daddass nfs nRN ni)))))) (CL (bkS_nApp 'p4cK_caLt (list (bkA 4 1) (list 'sylc 'pAddNat nfs nRNI) (bkS_nApp 'wrW_ltAddL (list nRNI nfs (bkS_nApp 'bkS_fcellLt (list nN (list 'Lsyl 'anl (bkA 4 2)) (list 'Lsyl 'anr (bkA 4 2)) ni (bkA 4 4)))))))))
@@ -292,10 +292,10 @@
 							((NX (bkS_nApp 'p4c_idxNext (list src wj wM (h 4) (h 7))))
 								(nq (list 'mpbird (list 'Lsyl 'bNatCong (h 5)) (list 'La1i (bkM-nat 8)))))
 							(let* ((IP (bkS_nApp 'p4c_idxPlus (list src wj wM (h 4) nq '(La1i tu1)))))
-								(let* ((KE (list 'mEqTrd (list 'opsSym (list 'bkS_nadd1 (list 'mpbird (list 'Lsyl 'bNatCong (h 2)) '(La1i (bkS_TaddNat bkS_sumNat))))) (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 2)) (list 'mEqTrd (list 'opsSym IP) (list 'mEqTrd (list 'Lsyl 'p4cLc_k_idx_4 (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 5)) (list 'mEqTrd (list 'La1i (bkM-add 8 1)) (list 'opsSym (h 6))))) (list 'Lsyl 'anl NX))))))) (let* ((PH (bkS_nApp 'p4c_enterPh (list (h 1) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl wj)) (list 'Lsyl 'anr wj) (list 'Lsyl 'anll (list 'Lsyl 'anr NX)) (list 'Lsyl 'anlr (list 'Lsyl 'anr NX)) (list 'Lsyl 'anrl (list 'Lsyl 'anr NX)) (list 'Lsyl 'anrr (list 'Lsyl 'anr NX)) (h 8))))) (refine (bkE 8 (list 'mpbird (list 'Lsyl 'p4cK_phC KE) PH)))))))))))
+								(let* ((KE (list 'mEqTrd (list 'opsSym (list 'bkS_nadd1 (list 'mpbird (list 'Lsyl 'bNatCong (h 2)) '(La1i (bkS_TaddNat p4cL_bsNat))))) (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 2)) (list 'mEqTrd (list 'opsSym IP) (list 'mEqTrd (list 'Lsyl 'p4cLc_k_idx_4 (list 'mEqTrd (list 'Lsyl 'Taddeq1 (h 5)) (list 'mEqTrd (list 'La1i (bkM-add 8 1)) (list 'opsSym (h 6))))) (list 'Lsyl 'anl NX))))))) (let* ((PH (bkS_nApp 'p4c_enterPh (list (h 1) (list 'Lsyl 'indNatCv (list 'Lsyl 'anl wj)) (list 'Lsyl 'anr wj) (list 'Lsyl 'anll (list 'Lsyl 'anr NX)) (list 'Lsyl 'anlr (list 'Lsyl 'anr NX)) (list 'Lsyl 'anrl (list 'Lsyl 'anr NX)) (list 'Lsyl 'anrr (list 'Lsyl 'anr NX)) (h 8))))) (refine (bkE 8 (list 'mpbird (list 'Lsyl 'p4cK_phC KE) PH)))))))))))
 		(theorem F p4cP2_caNlt ((L C class)) #"pNat C -> ~ paLT (p4c_ca L C) (p4c_ca L mz)"
 			(mm1-proof
-				(let* ((nA0 '(La1i (ax_mp bkS_sumNat bk_addrNat))))
+				(let* ((nA0 '(La1i (ax_mp p4cL_bsNat bk_addrNat))))
 					(refine
 						(list 'mpbird
 							(list 'noteqd
