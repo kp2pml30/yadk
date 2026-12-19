@@ -1,0 +1,38 @@
+{
+	"spec": [
+		[
+			"fuel-no-cover",
+			"theorem sxtop_fuel (M P N: class): $ sxtop_cov M P -> pNat N ->",
+			"theorem sxtop_fuel (M P N: class): $ pNat N ->"
+		],
+		[
+			"iter-any-start",
+			"sxtop_hIt T Nx Dn It -> Z0 e. T -> sxb_ap St Z0 = r34_z0 ->",
+			"sxtop_hIt T Nx Dn It -> Z0 e. T ->"
+		],
+		[
+			"fin-is-start",
+			"(V e. T /\\ sxb_ap St V = r34_fin M) $;",
+			"(V e. sxt_c_State /\\ sxb_ap St V = r34_z0) $;"
+		],
+		[
+			"main-not-accepted",
+			"bk_error -> H -> a64_start El p",
+			"bk_error -> a64_start El p"
+		]
+	],
+	"source": [
+		[
+			"four-roots",
+			[
+				[
+					"SX/top/from.scm",
+					"#\"bk_len (r34_W r34_z0) = ms (ms (ms mz))\"",
+					"#\"bk_len (r34_W r34_z0) = ms (ms (ms (ms mz)))\""
+				]
+			],
+			"SX/top/from",
+			"sxtop_z0W"
+		]
+	]
+}

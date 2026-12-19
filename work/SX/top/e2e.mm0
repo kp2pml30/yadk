@@ -1,0 +1,15 @@
+import "../../R3.1.3/top/r34.mm0";
+--| A compiler result `ws_if H (bk_okv El) bk_error` equal to the old compile, under the old premises but the extent
+--| bound: it accepts (`H`) exactly within the bound, and then its ELF `El` is the old image
+theorem sxtop_accept (H: wff) (El M Args B K: class):
+  $ ws_if H (bk_okv El) bk_error = p4c_compile (r34_blocks M) (r34_data M Args B K) ->
+    ws_valid M -> fg_room M B (r34_depth M) -> fg_stk (ws_params (fe_fn M mz)) Args -> paLT K u20 ->
+    (H <-> paLT (x_addr (p4_extent (p4c_total (r34_blocks M)) (r34_data M Args B K))) u80000000) /\
+    (H -> El = p4c_image (r34_blocks M) (r34_data M Args B K)) $;
+--| The main theorem for such a compiler: every exiting run of the accepted ELF emits no event and exits 0 only when
+--| WASM returns, 1 only when it traps, under the same budget and arguments
+theorem sxtop_e2e (H: wff) (El M Args B K: class) (p r tr bit: set) {k: set}:
+  $ ws_if H (bk_okv El) bk_error = p4c_compile (r34_blocks M) (r34_data M Args B K) ->
+    ws_valid M -> fg_room M B (r34_depth M) -> fg_stk (ws_params (fe_fn M mz)) Args -> paLT K u20 -> H ->
+    a64_start El p -> x_state El p r -> p4c_run El p r tr bit ->
+    zEmpty tr /\ ((bit = mz /\ E. k fe_wRet M B Args k) \/ (bit = u1 /\ fe_wTrap M B Args)) $;

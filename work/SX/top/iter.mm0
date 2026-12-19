@@ -1,0 +1,24 @@
+import "fuel.mm0";
+import "../bridge/ap.mm0";
+--| The bridge of `r34-next`: on states of type `T` decoded by `St`, the SX step `Nx` keeps the type and decodes to
+--| `r34_next`
+def sxtop_hNx (M T St Nx: class) (.u: set): wff =
+  $ A. u (u ec. T -> (sxb_ap Nx u e. T /\ sxb_ap St (sxb_ap Nx u) = r34_next M (sxb_ap St u))) $;
+--| The bridge of `r34-done`
+def sxtop_hDn (M T St Dn: class) (.u: set): wff =
+  $ A. u (u ec. T -> (sxb_ap Dn u = sx_True <-> r34_done M (sxb_ap St u))) $;
+--| The equations of `r34-iter` as the graph `It` on `(fuel, state)`: typed, the state at a stop, else `Z` gives the
+--| state, `B0 f` 2 runs on `f`, `B1 f` a step and 2 runs
+def sxtop_hIt (T Nx Dn It: class) (.u .f: set): wff =
+  $ A. u (u ec. T -> ((A. f (sx_isNat f -> sxb_ap It (ws_pr f u) e. T) /\
+    (sxb_ap Dn u = sx_True -> A. f (sx_isNat f -> sxb_ap It (ws_pr f u) = u))) /\
+    (~ sxb_ap Dn u = sx_True -> (sxb_ap It (ws_pr sx_Z u) = u /\ A. f (sx_isNat f ->
+      (sxb_ap It (ws_pr (sx_B0 f) u) = sxb_ap It (ws_pr f (sxb_ap It (ws_pr f u))) /\
+      sxb_ap It (ws_pr (sx_B1 f) u) = sxb_ap It (ws_pr f (sxb_ap It (ws_pr f (sxb_ap Nx u)))))))))) $;
+--| The iteration with fuel `F` from the state decoding to `r34_z0`, `F` past the bound of `sxtop_fuel`, reaches the
+--| old stop `r34_fin`
+theorem sxtop_iter (M T St Nx Dn It Z0 F P: class):
+  $ sxtop_hNx M T St Nx -> sxtop_hDn M T St Dn -> sxtop_hIt T Nx Dn It -> Z0 e. T -> sxb_ap St Z0 = r34_z0 ->
+    sx_isNat F -> sxtop_cov M P ->
+    ~ paLT (natv F) (pAdd (pAdd (bk_len (r34_W r34_z0)) (pMul sxtop_k4 (bk_len P))) (pAdd (ws_len (ws_funcs M)) (ws_len (ws_funcs M)))) ->
+    r34_done M (sxb_ap St (sxb_ap It (ws_pr F Z0))) /\ r34_fin M = sxb_ap St (sxb_ap It (ws_pr F Z0)) $;
