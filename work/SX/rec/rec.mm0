@@ -1,4 +1,4 @@
-import "../../R2.2-zf.1b/core/pair.mm0";
+import "../../R3.1.3/stage/R2.2-zf.1b/core/pair.mm0";
 --| The value of relation `R` at `A`: the union of every `y` with `(A, y)` in `R`
 def rec_app (R A: class) (.a .y .w: set): class = $ {w | E. a E. y ((a = A /\ iterEdge a y R) /\ w es. y)} $;
 --| Induction on `L` from a natural measure `M` that `L` decreases

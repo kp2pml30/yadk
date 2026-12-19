@@ -1,0 +1,9 @@
+delimiter $ ( ) $;
+provable sort wff;
+free sort ord;
+sort set;
+strict sort nm;
+term al {x: set} (p: wff x): wff;
+term el (a b: set): wff;
+term nmw (n: nm): wff;
+def ex {.x: set}: wff = $ al x (el x x) $;

@@ -16,7 +16,7 @@
 # A refusal is (sx-refused KEY MESSAGE (DATUM ...))
 
 (define-library (SX lisp sx)
-	(import (owl toplevel) (prefix (only (SX enc gen) sx-mangle sx-symbol-error) enc:))
+	(import (owl toplevel) (SX rec names) (prefix (only (SX enc gen) sx-mangle sx-symbol-error) enc:))
 	(export
 		define-sx sx-check sx-checked sx-refused? sx-refusal-key sx-mangle sx-reserved-prefixes number->nat nat->number
 		sx-program-deps sx-program-types sx-program-fns sx-program-instances
@@ -798,7 +798,7 @@
 					(λ (f)
 						(let ((g (sx-fn-name f)))
 							(append
-								(map (λ (n) (cons n (list 'function g))) (list (join g) (join g "_step") (join g "_eq")))
+								(map (λ (n) (cons n (list 'function g))) (cons (join g) (map (λ (s) (join g s)) rec-fn-suffixes)))
 								(map (λ (x) (cons (join g "_" x) (list 'let g x))) (let-names (sx-fn-body f))))))
 					fns)))
 
@@ -814,7 +814,9 @@
 				(for-each
 					(λ (n)
 						(if (and (memq (car (cdr n)) '(function let)) (reserved-prefix? (car n)))
-							(refuse no 'name "a generated MM0 name has a prefix of the encoding" (car n) (cdr n))))
+							(refuse no 'name "a generated MM0 name has a prefix of the encoding" (car n) (cdr n)))
+						(if (and (eq? (car (cdr n)) 'let) (rec-fn-suffix? (string-append "_" (symbol->string (sx-mangle (caddr (cdr n)))))))
+							(refuse no 'mangle "a helper is named as a name of (SX rec gen)" (car n) (cdr n))))
 					names)
 				(let ((seen (fold
 							(λ (seen n)
