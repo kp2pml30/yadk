@@ -1,5 +1,7 @@
 import "range.mm0";
 import "../../cc/full/bk/cv.mm0";
+import "../nat/p4c.mm0";
+import "../nat/arith.mm0";
 --| Slot `k` of the group loop from state `(A, B)` over the nodes `W` at offset `O`: slot `tq` of a node `th` at a
 --| state `(t6, t7)` and offset `to` the invariant `I` holds at, given `I` follows the loop's steps
 theorem sxbt_grp (X1 X2 X3 X4 X5 Ed E I A B W O: class) {k a sh sr s6 s7 so t6 t7 th tr to tq: set}
@@ -34,6 +36,29 @@ theorem sxbt_blk (X1 X2 X3 Ed E I A W O: class) {k a sh sr s4 so t4 th tr to tq:
     ws_pr A (ws_pr W O) e. I -> bk_nth (sxb_irl Ed (c_p4c_E_blocks__at_cv_eq X1 X2 X3 A W)) k E ->
     E. t4 E. th E. tr E. to E. tq ((sx_isNat t4 /\ (th e. (sxt_c_Block sxt_c_CodeVal) /\ ws_pr t4 (ws_pr (sx_pair th tr) to) e. I)) /\
       (pAdd O k = pAdd to tq /\ bk_nth (sxb_irl Ed (c_p4c_E_spine__at_cv_eq X1 X2 X3 t4 sx_Z (c_irl_len (sx_arg2 th)) (list_rep (c_irl_len (sx_arg2 th)) sx_None) (c_bk_spine (sx_arg3 th)))) tq E)) $;
+--| Slot-list lengths: an append's add up, a repeat and a padded take have their counts
+theorem sxbt_lenApp (X Y: class): $ sx_isList (sxt_List sxt_Nat) X -> sx_isList (sxt_List sxt_Nat) Y ->
+  natv (list_len (list_append X Y)) = pAdd (natv (list_len X)) (natv (list_len Y)) $;
+theorem sxbt_repLen (N: class): $ sx_isNat N -> natv (list_len (list_rep N sx_Nil)) = natv N $;
+theorem sxbt_tpLen (X N: class): $ sx_isList (sxt_List sxt_Nat) X -> sx_isNat N -> natv (list_len (list_take_pad X N sx_Nil)) = natv N $;
+--| The group loop's length is its nodes' sizes, the spine loop's its groups', from any state
+theorem sxbt_grpLen (X1 X2 X3 X4 X5 A B W: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+  sx_isNat X3 -> sx_isNat X4 -> sx_isNat X5 -> sx_isList (sxt_c_Term sxt_c_CodeVal) W -> sx_isNat A -> sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) B ->
+  natv (list_len (c_p4c_group__at_cv_eq X1 X2 X3 X4 X5 A B W)) = natv (c_p4c_size_sum W) $;
+theorem sxbt_spnLen (X1 X2 X3 X4 A B C W: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+  sx_isNat X3 -> sx_isNat X4 -> sx_isList (sxt_c_Term sxt_c_CodeVal) W -> sx_isNat A -> sx_isNat B -> sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) C ->
+  natv (list_len (c_p4c_E_spine__at_cv_eq X1 X2 X3 X4 A B C W)) = natv (c_p4c_gs_spine W) $;
+--| The blocks loop's length is its blocks' sizes from any block index; the slot list's is the total
+theorem sxbt_blkLen (X1 X2 X3 A W: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 -> sx_isNat X3 ->
+  sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) W -> sx_isNat A ->
+  natv (list_len (c_p4c_E_blocks__at_cv_eq X1 X2 X3 A W)) = natv (c_p4c_bs_blocks W (c_irl_len W)) $;
+theorem sxbt_ELenV (X1 X2: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+  natv (list_len (c_p4c_E__at_cv_eq X1 X2)) = natv (c_p4c_total X1) $;
+--| The same against the old total, given `sxa_p4cTotal`'s block count and block sizes
+theorem sxbt_ELen (X1 X2 Ld: class) {k: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+  natv (c_bk_nb X1) = bk_nb Ld ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len X1)) -> p4c_gs Ld (natv k) (ms (bk_n Ld (natv k))) = natv (c_p4c_bsz (c_irl_nth_or X1 k sx_Z))) ->
+  natv (list_len (c_p4c_E__at_cv_eq X1 X2)) = p4c_total Ld $;
 --| The slot at `k` below the total, by its node `(j, m, t)` and offset `q`, given R3.1.3's `p4c_EAt`
 theorem sxbt_at (L D X1 X2 Ed: class) (k: set) {j m t q: set}
   (hEAt: $ p4c_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) m -> word_below (bk_gl L j m) t -> word_below (p4c_size L j m t) q -> p4c_ins L D j m t q (bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq X1 X2)) (p4c_idx L j m t q)) -> x_at (p4c_E L D) (p4c_idx L j m t q) = bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq X1 X2)) (p4c_idx L j m t q) $):
