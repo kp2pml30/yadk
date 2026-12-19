@@ -35,13 +35,6 @@
 			(sxc-memT (λ (h) (let ((e (hq h))) `(aneqd ,(indcg h) (oreqd (oreqd (oreqd ,e ,e) ,e) ,e))))
 				'(Lsyl sx_indSet anl)))
 		(theorem F pub sxb_idxEq ((X Y class)) #"X = Y -> sxb_idx X = sxb_idx Y" 'sxb_spEq)
-		# `A` if it is a set, else `cz`
-		(def F sxb_sg ((A class)) class #"ws_if (ws_isSet A) A cz")
-		(theorem F pub sxb_sgSet ((A class)) #"ws_isSet (sxb_sg A)"
-			'(cases (sylc sxb_setEq (Lsyl Teqcom ws_ifT) Lid) (sylc sxb_setEq (Lsyl Teqcom ws_ifF) (La1i ir_czIsSet))))
-		(theorem F pub sxb_sgT ((A class)) #"ws_isSet A -> sxb_sg A = A" 'ws_ifT)
-		(theorem F pub sxb_sgEq ((A B class)) #"A = B -> sxb_sg A = sxb_sg B"
-			'(sxn_syl3 ws_ifEq (ibid sxb_setEq (Lsyl sxb_setEq Teqcom)) Lid (La1i mEqId)))
 		# `IrList Idx`
 		(def F sxb_idxE ((dummy x set)) class #"sxb_fn x (sxb_idx x)")
 		(def F sxb_il ((X class)) class #"sxb_lst sym_nil sxb_idxE sxb_irK cz X")

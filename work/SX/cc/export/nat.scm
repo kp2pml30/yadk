@@ -6,10 +6,12 @@
 		(only (SX cc export slice) sx-cc-slice)
 		(only (SX lisp nat) sx-nat)
 		(prefix (only (SX enc enc) F) SX/enc/enc:)
-		(prefix (only (SX export base) F) SX/export/base:))
+		(prefix (only (SX export base) F) SX/export/base:)
+		(prefix (only (SX export rec) F) SX/export/rec:))
 	(export F)
 	(begin
 		(define F (unit "SX/cc/export/nat"))
 		(import-unit F SX/enc/enc:F)
 		(import-unit F SX/export/base:F)
+		(import-unit F SX/export/rec:F)
 		(generate F (apply sx-export (sx-cc-slice sx-nat)))))

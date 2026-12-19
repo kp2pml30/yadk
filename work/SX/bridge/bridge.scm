@@ -5,7 +5,7 @@
 		(core mm1)
 		(prefix (only (SX bridge nth) F) SX/bridge/nth:)
 		(prefix (only (R3.1.3 bk defs) F) R3.1.3/bk/defs:))
-	(export F sxb-lit sxb-isnat sxb-natv)
+	(export F sxb-lit sxb-isnat sxb-natv sxb-num sxb-pnat sxb-ms sxb-unary)
 	(begin
 		(define F (unit "SX/bridge/bridge"))
 		(import-unit F SX/bridge/nth:F)
@@ -36,9 +36,6 @@
 			`(ax_mp (sxn_necom ,ne) (con3 (mEqTrd (La1i (ax_mp sx_headNode Teqcom)) (mEqTrd (Lsyl sx_headEq Lid) (La1i sx_headNode))))))
 		(theorem F pub sxb_b1nz ((X class)) #"~ sx_B1 X = sx_Z" (head-ne 'sym_Z_ne_B1))
 		(theorem F pub sxb_b0nz ((X class)) #"~ sx_B0 X = sx_Z" (head-ne 'sym_Z_ne_B0))
-		(theorem F pub sxb_natT ((X class)) #"sx_isNat X -> X e. sxt_Nat"
-			'(!! opsUse u (Lsyl (!! sxb_setE u) sx_indSet) @ Lsyl (bi2i (!! df_clel u)) @ Lsyl (!! iex u) @
-				iand anr (Lsyl (bi2i (!! mBeta x (Lsyl sx_indCong (bi2i mSetEq)))) (mpbird (Lsyl sx_indCong anr) anl))))
 		# Nat to its numeral, as a graph; lists of Nat to `ir_pair` chains ending in `cz`
 		(def F sxb_natE ((dummy x set)) class #"sxb_fn x (natv x)")
 		(def F sxb_irK ((dummy a d set)) class #"sxb_fn2 a d (ir_pair a d)")
@@ -61,10 +58,45 @@
 					(setV '(Lsyl (!! sxb_spSet i y z b (!! sxbr_lT a c) (!! sxbr_lS a c d hE sxb_irKs) ir_czIsSet) anr)))
 				`(exp ,(tr `(Lmpd anr (Lmpd anl (Lmpd (La1i sym_Cons_ne_Nil) (Lmpd (La1i (ax_mp sym_Cons_nat ws_natSet)) (La1i ,lc)))))
 					`(sylc sxb_irKAt (Lsyl (sxb_apSet1T hE) anl) ,setV)))))
+		(theorem F pub sxb_irlSet ((T Ed L class) (bound i y z b a c d set) (hE #"a ec. T -> ws_isSet (sxb_ap Ed a)"))
+			#"sx_isList T L -> ws_isSet (sxb_irl Ed L)"
+			'(!! sxb_spSet i y z b (!! sxbr_lT a c) (!! sxbr_lS a c d hE sxb_irKs) ir_czIsSet))
+		# binary carries of `natv`, for the bridges of the SX Nat arithmetic
+		(theorem F pub sxb_add00 ((A B class)) #"pNat A -> pNat B -> pAdd (Tb0 A) (Tb0 B) = Tb0 (pAdd A B)"
+			'(exp @ Dadd4 anl anl anr anr))
+		(theorem F pub sxb_addS1 ((A B class)) #"pNat A -> pNat B -> pAdd (ms A) B = ms (pAdd A B)"
+			`(exp ,(tr '(Daddcom (Lsyl pSuccNat anl) anr) '(sylc pAddS anr anl) '(Lsyl Tsuceq (Daddcom anr anl)))))
+		(define (n0 p) `(sylc pAddNat ,p ,p))
+		(theorem F pub sxb_add01 ((A B class)) #"pNat A -> pNat B -> pAdd (Tb0 A) (Tb1 B) = Tb1 (pAdd A B)"
+			`(exp @ mEqTrd (sylc pAddS ,(n0 'anl) ,(n0 'anr)) (Lsyl Tsuceq (sylc sxb_add00 anl anr))))
+		(theorem F pub sxb_add10 ((A B class)) #"pNat A -> pNat B -> pAdd (Tb1 A) (Tb0 B) = Tb1 (pAdd A B)"
+			`(exp @ mEqTrd (sylc sxb_addS1 ,(n0 'anl) ,(n0 'anr)) (Lsyl Tsuceq (sylc sxb_add00 anl anr))))
+		(theorem F pub sxb_tb0S ((A class)) #"pNat A -> Tb0 (ms A) = ms (ms (Tb0 A))"
+			`(mEqTrd (sylc pAddS (Lsyl pSuccNat Lid) Lid) (Lsyl Tsuceq (sylc sxb_addS1 Lid Lid))))
+		(theorem F pub sxb_add11 ((A B class)) #"pNat A -> pNat B -> pAdd (Tb1 A) (Tb1 B) = Tb0 (ms (pAdd A B))"
+			`(exp ,(tr `(sylc pAddS (Lsyl pSuccNat ,(n0 'anl)) ,(n0 'anr)) `(Lsyl Tsuceq (sylc sxb_addS1 ,(n0 'anl) ,(n0 'anr)))
+				'(Lsyl Tsuceq (Lsyl Tsuceq (sylc sxb_add00 anl anr))) (sym '(Lsyl sxb_tb0S (sylc pAddNat anl anr))))))
+		(theorem F pub sxb_u1 () #"u1 = ms mz" '(ax_mp (Tadd0 pZeroNat) Tsuceq))
+		(theorem F pub sxb_u2 () #"u2 = ms u1" '(ax_mp tu1 (bkS_nadd1 Lid)))
+		# numerals `NUM n` (as `natv` gives them, = `u1`, `u2`, `u4` ..) and `NUM n = ms (NUM (n - 1))`, for slots
+		(define (sxb-num n)
+			(cond ((= n 0) "mz") ((odd? n) (string-append "Tb1 (" (sxb-num (quotient n 2)) ")"))
+				(else (string-append "Tb0 (" (sxb-num (quotient n 2)) ")"))))
+		(define (sxb-pnat n)
+			(cond ((= n 0) 'pZeroNat) ((odd? n) `(sxn_nat_b1 ,(sxb-pnat (quotient n 2))))
+				(else `(sxn_nat_b0 ,(sxb-pnat (quotient n 2))))))
+		(define (sxb-ms n)
+			(let ((h (quotient n 2)))
+				(cond ((= n 1) '(La1i sxb_u1)) ((odd? n) refl)
+					(else `(mEqTrd (Lsyl Tb0eq ,(sxb-ms h)) (La1i (ax_mp ,(sxb-pnat (- h 1)) sxb_tb0S)))))))
+		(define (sxb-unary n) (if (= n 0) refl `(mEqTrd ,(sxb-ms n) (Lsyl Tsuceq ,(sxb-unary (- n 1))))))
+		(define (ms-str n) (if (= n 0) "mz" (string-append "ms (" (ms-str (- n 1)) ")")))
+		(theorem F pub sxb_num15 () (string-append (sxb-num 15) " = " (ms-str 15)) `(ax_mp pZeroNat ,(sxb-unary 15)))
+		(theorem F pub sxb_num12 () (string-append (sxb-num 12) " = " (ms-str 12)) `(ax_mp pZeroNat ,(sxb-unary 12)))
 		(theorem F pub sxb_natlNil () #"sxb_natl sx_Nil = cz" 'sxb_irlNil)
 		(theorem F pub sxb_natlCons ((H L class))
 			#"sx_isNat H -> sx_isList sxt_Nat L -> sxb_natl (sx_Cons H L) = ir_pair (natv H) (sxb_natl L)"
-			`(exp ,(tr '(sylc (!! sxb_irlCons i y z b a c d sxb_natEs) (Lsyl sxb_natT anl) anr) `(sylc ir_pairEq (Lsyl sxb_natEAt anl) ,refl))))
+			`(exp ,(tr '(sylc (!! sxb_irlCons i y z b a c d sxb_natEs) (Lsyl sx_isNat_el anl) anr) `(sylc ir_pairEq (Lsyl sxb_natEAt anl) ,refl))))
 		# (b) slot graph: lookup in a cons chain is `J = 0 /\ Y = head` or a lookup in the tail
 		(theorem F pub sxb_nthEqJ ((L J K Y class)) #"J = K -> (bk_nth L J Y <-> bk_nth L K Y)"
 			'(!! exeqd l @ !! exeqd r @ !! exeqd x @ aneq1d @ aneq1d sxb_dropEqJ))
@@ -83,8 +115,6 @@
 				(ibid (eord (exp anr) (Lcom12 @ !! eex k @ Lcom12 @ exp @ sylc absurd (La1i sxb_nthNil) (Lsyl anr anrr))) (La1i orl))))
 		# (a) index graph of a decoded list
 		(def F sxb_ix ((L class) (dummy i b set)) class #"relationClass i b (bk_nth L i b)")
-		(theorem F pub sxb_u1 () #"u1 = ms mz" '(ax_mp (Tadd0 pZeroNat) Tsuceq))
-		(theorem F pub sxb_u2 () #"u2 = ms u1" '(ax_mp tu1 (bkS_nadd1 Lid)))
 		# the slots of `p4c_ucode` as a lookup in a 3-element chain; `s k b`: set `k` of the context at path `b`
 		(define (s k b)
 			(case k
@@ -162,4 +192,11 @@
 		(def F sxb_opt ((E N X class)) class #"sxb_case sym_Some (sxb_ap E (sx_arg1 X)) N X")
 		(theorem F pub sxb_optSome ((E N Y class)) #"sxb_opt E N (sx_Some Y) = sxb_ap E Y"
 			`(ax_mp sx_Z_set ,(tr '(La1i sxb_caseT) `(sylc sxb_apEq ,refl (La1i sx_arg1Node)))))
-		(theorem F pub sxb_optNone ((E N class)) #"sxb_opt E N sx_None = N" '(ax_mp (sxn_necom sym_Some_ne_None) sxb_caseF))))
+		(theorem F pub sxb_optNone ((E N class)) #"sxb_opt E N sx_None = N" '(ax_mp (sxn_necom sym_Some_ne_None) sxb_caseF))
+		# `A` where it is a set, else `mz`: a decoder's value with its sethood for free
+		(def F sxb_sg ((A class)) class #"ws_if (ws_isSet A) A mz")
+		(theorem F pub sxb_sgSet ((A class)) #"ws_isSet (sxb_sg A)"
+			'(cases (sylc sxb_setEq (Lsyl Teqcom ws_ifT) Lid) (sylc sxb_setEq (Lsyl Teqcom ws_ifF) (La1i sx_nilSet))))
+		(theorem F pub sxb_sgT ((A class)) #"ws_isSet A -> sxb_sg A = A" 'ws_ifT)
+		(theorem F pub sxb_sgEq ((A B class)) #"A = B -> sxb_sg A = sxb_sg B"
+			'(sxn_syl3 ws_ifEq (ibid sxb_setEq (Lsyl sxb_setEq Teqcom)) Lid (La1i mEqId)))))

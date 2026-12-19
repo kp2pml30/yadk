@@ -1,15 +1,15 @@
-# Bridges of base's exported list functions: `list_append` is `sxb_app`, so it decodes to `ws_app`
+# Bridges of base's exported list functions: `list_append` is `sxb_app`, so it decodes to `ws_app`; `list_rep` to `seq_rep`
 (define-library (SX bridge cc list)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
 		(prefix (only (SX bridge bytes) F) SX/bridge/bytes:)
-		(prefix (only (SX cc export rec base) F) SX/cc/export/rec/base:))
+		(prefix (only (SX cc export base) F) SX/cc/export/base:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/list"))
 		(import-unit F SX/bridge/bytes:F)
-		(import-unit F SX/cc/export/rec/base:F)
+		(import-unit F SX/cc/export/base:F)
 		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
 		(define (tr . l) (trl l))
 		(define (sym h) `(Lsyl Teqcom ,h))
@@ -82,7 +82,7 @@
 					(hz `(ax_mp (iand (mpbird (Lsyl sx_indCong ,ev0) (La1i sx_isList_Nil))
 							,(tr `(Lsyl sxb_bytesEq ,ev0) '(La1i sxb_bytesNil) (sym '(La1i (mEqTr (ax_mp natv_Z ws_repEq) ws_repZero)))))
 						(ax_mp sx_Z_set ,abI)))
-					# the halves `r = list_rep x D` and their append, NX NXZ ND XP the premises in a step's context
+					# the halves `r = list_rep x D` and their append, NX XP ND the premises in a step's context
 					(half (λ (nx xp nd)
 						(lets ((ih `(Lmpd ,nd (Lsyl (bi1i (!! sxcr_repPAt w)) ,xp)))
 								(ihT `(Lsyl anl ,ih)) (pv `(Lsyl natvNat ,nx)) (sd `(Lsyl ws_natSet (Lsyl natvNat ,nd))))

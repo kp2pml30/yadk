@@ -44,13 +44,11 @@
 					('Z 1)
 					(('B0 m) (let ((p (nat-pow2 m))) (nat-mul p p)))
 					(('B1 m) (let ((q (nat-pow2 m))) (nat-dbl (nat-mul q q))))))
-			# x div 2^k, 1 bit of x per call: no call nests, which (SX rec gen) refuses
+			# x div 2^k, by x's bits: no call nests in another
 			(define-fn (nat-shr (x Nat) (k Nat)) Nat
-				(match k
-					('Z x)
-					(_ (match x
-						('Z 'Z)
-						((or ('B0 n) ('B1 n)) (nat-shr n (nat-pred k)))))))
+				(match x
+					('Z 'Z)
+					((or ('B0 a) ('B1 a)) (match k ('Z x) ((or ('B0 _) ('B1 _)) (nat-shr a (nat-pred k)))))))
 			(define-fn (nat-shl (x Nat) (k Nat)) Nat (nat-mul x (nat-pow2 k)))
 			# x mod 2^k
 			(define-fn (nat-mod2k (x Nat) (k Nat)) Nat (nat-sub x (nat-shl (nat-shr x k) k)))

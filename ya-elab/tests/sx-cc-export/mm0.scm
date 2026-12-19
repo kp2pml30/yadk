@@ -32,7 +32,8 @@
 		(list "work/SX/cc/export/bk/image.mm0" (sx-cc-slice sx-cc-bk-image "" yair-c))
 		(list "work/SX/cc/export/fe/wasm.mm0" (sx-cc-slice sx-fe-wasm "c_"))
 		(list "work/SX/cc/export/fe/tmpl.mm0" (sx-cc-slice sx-fe-tmpl "c_" fe-c))
-		(list "work/SX/cc/export/fe/walk.mm0" (sx-cc-slice sx-fe-walk "c_" fe-c))))
+		(list "work/SX/cc/export/fe/front.mm0" (sx-cc-slice sx-fe-front "c_" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_"))))
+		(list "work/SX/cc/export/fe/walk.mm0" (sx-cc-slice sx-fe-walk "c_" fe-c '(code-size r34-iter)))))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))

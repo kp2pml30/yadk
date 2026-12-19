@@ -1,7 +1,6 @@
 import "bytes.mm0";
 import "bk.mm0";
 import "list.mm0";
-import "../../cc/export/rec/bk/emit.mm0";
 theorem sxc_padEq (A B: class): $ A = B -> bk_pad A = bk_pad B $;
 theorem sxc_padSeq (N: class): $ pNat N -> seq_of (bk_pad N) N seq_univ $;
 theorem sxc_bk_pad (N: class): $ sx_isNat N -> sx_isList sxt_Nat (c_bk_pad N) /\ sxb_bytes (c_bk_pad N) = bk_pad (natv N) $;
@@ -16,7 +15,7 @@ theorem sxc_bk_eSys: $ sxb_bytes c_bk_eSys = bk_eSys $;
 theorem sxc_bk_eLdx: $ sxb_bytes c_bk_eLdx = bk_eLdx $;
 theorem sxc_bk_eStx: $ sxb_bytes c_bk_eStx = bk_eStx $;
 theorem sxc_bk_eShr (K: class): $ sx_isNat K -> sxb_bytes (c_bk_eShr K) = bk_eShr (natv K) $;
---| Little-endian octets, `c-wr-lo`, `c-wr-hi` against `wr_lo`, `wr_hi` at each step as premises
+--| Little-endian octets, `c_wr_lo`, `c_wr_hi` against `wr_lo`, `wr_hi` at each step as premises
 def sxc_wrOct (X: class): wff = $ natv (c_wr_lo X) = wr_lo (natv X) /\ natv (c_wr_hi X) = wr_hi (natv X) $;
 theorem sxc_wr_le64 (X: class): $ sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) ->
   sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))) ->

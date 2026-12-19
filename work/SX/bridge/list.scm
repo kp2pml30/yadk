@@ -39,8 +39,6 @@
 		(theorem F pub sxb_elEq ((A B P class)) #"A = B -> (A e. P <-> B e. P)" '(!! exeqd y @ aneq1d Teqeq2))
 		(theorem F pub sxb_apSet1 ((E A class) (bound a set) (h #"ws_isSet (sxb_ap E a)")) #"ws_isSet A -> ws_isSet (sxb_ap E A)"
 			`(!! opsUse a (!! sxb_setE a) @ sylc sxb_setEq (sylc sxb_apEq ,refl anr) (La1i h)))
-		(theorem F sxb_ecEl ((a set) (T class) (bound x set)) #"a ec. T -> a e. T"
-			'(Lsyl (bi2i (!! df_clel x)) @ put @ exp @ iand (Lsyl (bi2i mSetEq) anl) (sylc ax_8b (Lsyl eqcom anl) anr)))
 		(theorem F pub sxb_apSet1T ((T E A class) (bound a set) (h #"a ec. T -> ws_isSet (sxb_ap E a)"))
 			#"A e. T -> ws_isSet (sxb_ap E A)"
 			`(Lsyl (!! eex a @ sylc sxb_setEq (sylc sxb_apEq ,refl anl) (Lsyl h anr)) (bi1i (!! df_clel a))))
@@ -76,7 +74,7 @@
 				(edge-cases `(mpbird (Lsyl sxb_elEq ,eq) (Lsyl (!! sxb_esEl x) (Lsyl anl anrr))))))
 		(theorem F sxbr_lS ((Nl Cs T E K class) (i y b set) (bound a c d set) (hE #"a ec. T -> ws_isSet (sxb_ap E a)") (hK #"ws_isSet (sxb_ap K (ws_pr a d))"))
 			#"iterEdge i y (sxbr_lt Nl Cs T) -> ~ sx_head y = Nl -> ws_isSet (sxb_ap (sxbr_lC E K) (ws_pr y b))"
-			(edge-cases `(sxn_syl3 (sxbr_lCSet hE hK) (La1i ws_setSet) (mpbird (Lsyl sxb_elEq ,(on-arg 1 yeq)) (Lsyl (!! sxb_ecEl x) (Lsyl anl anr))) (La1i ws_setSet))))
+			(edge-cases `(sxn_syl3 (sxbr_lCSet hE hK) (La1i ws_setSet) (mpbird (Lsyl sxb_elEq ,(on-arg 1 yeq)) (Lsyl sx_elOf (Lsyl anl anr))) (La1i ws_setSet))))
 		(theorem F pub sxb_lstNil ((Nl E K N class)) #"ws_isSet Nl -> ws_isSet N -> sxb_lst Nl E K N (sx_node Nl mz) = N"
 			'(exp @ sxn_syl3 sxb_spZ (sylc ws_prSet anl (La1i sx_nilSet)) anr (La1i sx_headNode)))
 		(theorem F pub sxb_lstCons ((Nl Cs T E K N H L class) (bound i y z b a c d set)

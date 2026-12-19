@@ -7,15 +7,13 @@
 		(only (SX bridge bytes) sxb-bridge sxb-sx-numv sxb-numv sxb-num-nat sxb-decl-value sxb-proj sxb-exps)
 		(prefix (only (SX bridge cc bytes) F) SX/bridge/cc/bytes:)
 		(prefix (only (SX bridge cc bk) F) SX/bridge/cc/bk:)
-		(prefix (only (SX bridge cc list) F) SX/bridge/cc/list:)
-		(prefix (only (SX cc export rec bk emit) F) SX/cc/export/rec/bk/emit:))
+		(prefix (only (SX bridge cc list) F) SX/bridge/cc/list:))
 	(export F sxe-emit)
 	(begin
 		(define F (unit "SX/bridge/cc/emit"))
 		(import-unit F SX/bridge/cc/bytes:F)
 		(import-unit F SX/bridge/cc/bk:F)
 		(import-unit F SX/bridge/cc/list:F)
-		(import-unit F SX/cc/export/rec/bk/emit:F)
 		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
 		(define (tr . l) (trl l))
 		(define (sym h) `(Lsyl Teqcom ,h))
@@ -79,6 +77,8 @@
 					(br (if (equal? (cadr r) '(sx_Nil)) (sxb-bridge elems old)
 						(lets ((tl (tail-of (cadr r))) (blk (rightmost old)))
 							(if (not (and (pair? blk) (eq? (car blk) 'bk_pad))) (error "sxe: the old tree ends in no pad:" old))
+							(if (not (= (sxb-sx-numv (cadr (cadr r))) (sxb-numv (cadr blk))))
+								(error "sxe: the pads' lengths differ:" (cadr r) blk))
 							(sxb-bridge elems old
 								(list (car tl) (cadr tl) blk `(La1i (ax_mp ,(sxb-num-nat (sxb-numv (cadr blk))) sxc_padSeq))))))))
 				`(mEqTrd (Lsyl sxb_bytesEq ,(caddr r)) ,br)))
@@ -94,8 +94,8 @@
 						(if (null? l) (tac-return '())
 							(tac-bind (ex (car l)) (λ (h) (tac-bind (exs (cdr l)) (λ (r) (tac-return (cons h r))))))))))
 				(ex t)))
-		# the proof of `sx_isNat V1 -> .. -> sxb_bytes SX = OLD` for N premises: VARS `(V TP EP)` of the elements V,
-		# SNAMES ONAMES the defs to expand on either side
+		# the proof of `P1 -> .. -> PN -> sxb_bytes SX = OLD`: TBL rows `(TERM TP EP)` prove each non-literal element's
+		# `sx_isNat` and `natv` from the premises, SNAMES ONAMES the defs to expand on either side
 		(define (sxe-emit sx snames old onames n tbl)
 			(mm1-proof
 				(mm1-lazy
@@ -178,7 +178,7 @@
 						((nat_add (c_x_movRax) (c_bk_lo G)) (sylc nat_addTy (La1i c_x_movRaxTy) (Lsyl c_bk_loTy ,(p 1)))
 							(mEqTrd ,(p 6) (sylc pAddEq (La1i sxc_x_movRax) ,(p 4))))
 						,@(octs-at 'X 7 #t 2 7 13)))))
-		# `bk_eAbs`: the displacement octet `8 G + 4` by the Nat bridges of `nat_mul`, `nat_add`, the address by `bk_le32`'s
+		# `bk_eAbs`: the displacement octet `8 G + 4` by the Nat bridges of `nat_mul`, `nat_add`, the address as in `bk_le32`
 		(define l8 '(sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_Z))))))
 		(define l4 '(sx_B0 (sx_B0 (sx_B1 (sx_Z)))))
 		(define (disp g tp mul add)
