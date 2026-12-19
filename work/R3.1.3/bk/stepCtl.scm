@@ -114,7 +114,7 @@
 						(bkE 5
 							`(iand
 								(!! iald t2 (exp (Lmpd (sylc p4c_stepCases (anwl ,cf) anr) (eord (exp (Lmpd anr (Lsyl (Lsyl (!! bkK_al2ex p2) (alimi (Lsyl (!! bkK_al2ex r2) (alimi (Lsyl (!! bkK_al2ex m2) (alimi p4cK_okU)))))) (anwll ,ok)))) (eord (exp (sylc absurd (anwll ,ne) anr)) (exp (sylc absurd (anwll ,nm) (Lsyl p4c_mmEx anr))))))))
-								,(bkA 5 5)))))))
+								(iand ,(bkA 5 5) (sylc p4cK_mmNo ,cf ,nm))))))))
 		# The phases of `exit`. Hypotheses: 1 ok, 2 configuration, 3 state, 4 memory, 5 rip, 6 slot index, 7-8 position,
 		# 9 node, 10 here, 11 the bit, then the phase
 		(define (bkP4-XE n)

@@ -135,6 +135,6 @@
 		(def F local p4c_inv ((L D class) (c0 tr t set) (dummy i j k m p r set)) wff
 			#"E. p E. r E. m (a64_cfg p r m tr t /\ ((x_state m p r /\ p4c_mem L D m) /\ ((p = x_entry /\ m = p4c_image L D) \/ p = mz \/ E. k (p = bk_addr k /\ p4c_pa L D c0 k r m) \/ E. k E. j ((word_below (p4c_total L) k /\ (pNat j /\ paLT j bk_ten)) /\ (p = pAdd (bk_addr k) j /\ (bytes_seq (x_at (p4c_E L D) k) bk_ten /\ (A. i (pNat i -> ~ paLT i j -> paLT i bk_ten -> x_at (x_at (p4c_E L D) k) i = bk_nopB) /\ p4c_pa L D c0 (ms k) r m)))))))")
 		# What every invariant configuration satisfies: successors keep the invariant, and an `exit` there is a source `exit`
-		# with the same status
-		(def F local p4c_next ((L D class) (c0 tr t set) (dummy bit m p r t2 u set)) wff
-			#"A. t2 (iterEdge t t2 p4c_step -> p4c_inv L D c0 tr t2) /\ A. p A. r A. m A. u A. bit (a64_cfg p r m u t -> x_exitStep m p r bit -> bk_exits L c0 bit)")))
+		# with the same status, and an `mmap` call there is from the image
+		(def F local p4c_next ((L D class) (c0 tr t set) (dummy bit m p r t2 u p2 r2 m2 set)) wff
+			#"A. t2 (iterEdge t t2 p4c_step -> p4c_inv L D c0 tr t2) /\ (A. p A. r A. m A. u A. bit (a64_cfg p r m u t -> x_exitStep m p r bit -> bk_exits L c0 bit) /\ A. p A. r A. m A. u (a64_cfg p r m u t -> E. p2 E. r2 E. m2 x_mmapStep m p r p2 r2 m2 -> m = p4c_image L D))")))

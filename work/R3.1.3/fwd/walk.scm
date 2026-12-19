@@ -282,38 +282,9 @@
 			#"S = S2 -> M = M2 -> (p4f_seen I p r tr P S M <-> p4f_seen I p r tr P S2 M2)"
 			'(exp @ !! exeqd n @ !! exeqd w @ !! exeqd q @ !! exeqd s @ !! exeqd m @ aneqd
 				(aneq2d (Lsyl Teqeq2 anl)) (Lsyl Teqeq2 anr)))
-		# The loaded image runs its entry `mov rax, 0` and stands at the native entry of the source start
-		(theorem F p4t_start ((L D Y class) (c0 w p r set) (bound tr set))
-			#"p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p -> p4t_ent L D c0 Y p r tr c0"
-			(mm1-proof
-				(let*
-					((H (lambda (i) (sH 10 i)))
-						(okAt
-							(lambda (n)
-								(list 'Lsyl 'anl (list 'Lsyl '(bi1i p4c_okIff) (list 'Lsyl (sH 3 1) (sH n 1)))))))
-					(let ((ok (okAt 10)))
-						(let
-							((yeq (list 'Lsyl 'anr (list 'Lsyl '(bi1i p4c_okIff) (list 'Lsyl (sH 3 1) (H 1))))))
-							(let ((init (list 'Lsyl (sH 3 2) (H 1))))
-								(let ((peq (list 'Lsyl 'anr (list 'Lsyl (sH 3 3) (H 1))))) (let ((meq (H 2))) (let ((B1 (H 3))) (let ((B2 (H 4))) (let ((j0eq (list 'Lsyl 'anr (H 8)))) (let ((mimg (list 'mEqTrd meq yeq))) (let ((mem (sApp 'p4c_imageMem ok mimg))) (let ((src (list 'Lsyl 'anl ok))) (let ((ENT (list 'Lsyl 'anl (list 'Lsyl 'anr B1)))) (let ((H2 (list 'Lsyl 'anr (list 'Lsyl 'anr B1)))) (let ((TYPED (sApp 'bkS_ftyped (sApp 'p4cS_fiH1 src ENT (list 'Lsyl 'anll B2)) H2 (list 'Lsyl 'anr B2)))) (let ((HERE (list 'iand (sApp 'bkS_fiSrcAt (list 'Lsyl 'anlr B1) (list 'Lsyl 'anll B1) (list 'Lsyl 'anll B2) TYPED (list 'Lsyl 'anlr B2) (H 5) (sApp 'bkS_fiLast '(La1i pTheNat) H2)) (list 'iand (sApp 'p4cS_fiFrame ok ENT mimg) (sApp 'p4cS_fiWorld ok (list 'Lsyl 'anlr init) (list 'Lsyl 'anr init) mimg))))) (let ((here (list 'mpbird (list 'bitrd (list 'Lsyl 'p4cSc_hereCw (H 10)) (list 'Lsyl 'p4cSc_k_here_3 j0eq)) HERE))) (let ((seen0 (sApp 'p4f_startI meq (H 6) (H 7) peq '(La1i mEqId)))) (let ((slot (list 'mpbid (list 'Lsyl 'a64f_slotM meq) (sApp 'p4cI_entrySlot ok mem)))) (let ((ins (sApp 'p4t_moveD slot '(La1i pZeroNat) (list 'La1i (bkM-lt 0 16)) '(La1i pZeroNat)))) (let ((seen1 (sApp 'p4t_adv ins '(La1i (bkLc_natSet (mpbi (bNatCong bkI_addr0) (bk_addrNat pZeroNat)))) '(La1i (a64f_bankSet ir_setIsSet (bkLc_natSet pZeroNat) (bkLc_natSet pZeroNat))) (list 'Lsyl '(!! iex m) meq) seen0))) (let ((addr (list 'mEqTrd (list 'Lsyl 'bkSc_k_bk_addr_0 (list 'mEqTrd (list 'Lsyl 'p4cLc_k_bs_1 j0eq) '(La1i p4c_bsZero))) '(La1i bkI_addr0)))) (let ((seen2 (list 'mpbird (list 'bitrd (list 'Lsyl 'p4t_seenCongP addr) (sApp 'p4t_seenCongSM (H 9) meq)) seen1))) (let ((jb (list 'iand (list 'Lsyl 'anl (H 8)) (list 'mpbird (list 'Lsyl 'word_ltCongL j0eq) (list 'Lsyl 'anlr src))))) (let ((vpart (list 'Lsyl '(!! iex v1) (list 'iand (list 'mEqTrd (list 'Lsyl 'anlr B1) (list 'Lsyl 'bkLc_k_bk_bv_1 (list 'opsSym j0eq))) (list 'Lsyl 'anll B1))))) (let ((bpart (list 'Lsyl '(!! iex b1) (list 'iand (list 'mEqTrd (list 'opsSym (list 'Lsyl 'anlr B2)) (list 'Lsyl 'bkLc_k_bk_body_1 (list 'opsSym j0eq))) (H 5))))) (let ((at (list 'iand (list 'iand jb vpart) (list 'iand bpart (list 'iand mem here))))) (let ((fin (sIexs '(j0 e1 w2 s9 k m) (list 'iand seen2 at)))) (with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12 aux13 aux14 aux15 aux16 aux17 aux18 aux19 aux20 aux21 aux22 aux23 aux24 aux25 aux26) (sExps 3 (list 'Lmpd (list 'Lsyl 'bytes_materialize (list 'Lsyl 'anll (list 'Lsyl 'anl (list 'Lsyl 'anl (sH 3 3))))) (sElim '(m) (list 'Lmpd (list 'Lsyl 'anll (list 'Lsyl (sH 3 2) (sH 2 1))) (sElim '(v1 e1) (list 'Lmpd (sApp 'p4cS_fblk0 (list 'Lsyl 'anl (okAt 3))) (sElim '(s1 b1) (list 'Lmpd (list 'Lsyl 'bkS_startExists (sApp 'bkS_fiLast '(La1i pTheNat) (list 'Lsyl 'anr (list 'Lsyl 'anr (sH 4 3))))) (sElim '(s9) (list 'Lmpd '(La1i bk_cfgExists) (sElim '(c) (list 'Lmpd '(La1i emptySet) (sElim '(e) (list '!! 'opsUseNat 'j0 '(La1i pZeroNat) (list 'Lmpd '(La1i (a64f_bankSet ir_setIsSet (bkLc_natSet pZeroNat) (bkLc_natSet pZeroNat))) (sElim '(k) (list '!! 'opsUse 'w2 '(La1i bkS_Lcp) fin))))))))))))))))))))))))))))))))))))))))))))))))
 		# The premises of the backend termination used by the native construction
 		(def F local p4t_pre ((L D Y class) (c0 w p set)) wff
 			#"((p4c_compile L D = bk_okv Y /\ p4c_init L D c0 w) /\ a64_start Y p) /\ p4t_range L D c0")
-		# The backend termination from the step of one node: the remaining obligation is `step`, one case per template
-		(theorem F p4t_termOf
-			((L D Y class) (c0 w p r bit set) (bound tr o k k2 c s set)
-				(step
-					#"p4t_pre L D Y c0 w p -> yReach (bk_mach L) c0 c -> p4t_node L D c0 Y p r tr c s k -> ir_out word_V (bk_prog L) s o -> A. k2 (paLT k k2 -> p4t_q L D c0 Y p r tr k2) -> p4t_goal L D c0 Y p r tr o"))
-			#"p4c_compile L D = bk_okv Y -> p4c_init L D c0 w -> a64_start Y p -> p4t_range L D c0 -> bk_exits L c0 bit -> (bit = mz \/ bit = u1) -> p4t_nativeExit Y p r bit"
-			(mm1-proof
-				(let*
-					((ok '(Lsyl anl (Lsyl (bi1i p4c_okIff) (Lsyl anl (Lsyl anll anl)))))
-						(st (sApp 'p4t_start '(Lsyl anl (Lsyl anll anl)) '(Lsyl anr (Lsyl anll anl)) '(Lsyl anr (Lsyl anl anl)))))
-					(let ((pre (list 'iand (list 'iand (list 'iand (list 'iand (sH 7 1) (sH 7 2)) (sH 7 3)) (sH 7 4)) (sH 7 6))))
-						(let
-							((run (list 'Lmpd (sH 7 7) (list 'Lmpd (sH 7 5) (list 'Lsyl (list 'p4t_close ok st 'anr '(Lsyl step anl)) pre)))))
-							(refine
-								(sExps 6 (list 'Lmpd '(La1i emptySet) (sElim '(tr) (list 'Lsyl '(!! iex tr) (list 'iand (sH 7 7) run)))))))))))
 		# Slot octets of phase `Q` of a node, and the padding, exit and final-run steps in deduction form
 		(theorem F p4t_slotE ((M P E E2 class)) #"E = E2 -> (bk_slot M P E <-> bk_slot M P E2)"
 			'(!! aleqd aux1 @ imeq2d @ aneq2d @ Lsyl Teqeq2 bkR_atCongM))

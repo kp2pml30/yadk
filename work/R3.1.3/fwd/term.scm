@@ -4,12 +4,14 @@
 		(core file)
 		(core mm1)
 		(prefix (only (R3.1.3 fwd store8) F) store8:)
+		(prefix (only (R3.1.3 fwd boot) F) boot:)
 		(only (R3.2.3 a64 sem) bkM-lt bkM-nat bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sUp))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/fwd/term"))
 		(import-unit F store8:F)
+		(import-unit F boot:F)
 		(define (tpth b xs) (if (null? xs) b (tpth (list 'Lsyl (car xs) b) (cdr xs))))
 		# The context with each conjunct at a path in `ps` replaced by its sibling
 		(define (tRep ps)
@@ -35,7 +37,7 @@
 			(sExps 3
 				`(mpbid (bitrd (Lsyl word_ltCongL (Dadd01 ,(sH 3 1))) (Lsyl ordLtCongR (Daddcom ,(sH 3 2) ,(sH 3 1))))
 					,(sApp 'bkP4_ltAddR '(La1i pZeroNat) (sH 3 1) (sH 3 3)))))
-		(define (tnI q) `(sylc pAddNat (La1i bkS_sumNat) (sylc pAddNat (La1i bkS_sumNat) (sylc pAddNat (La1i bkS_sumNat) ,q))))
+		(define (tnI q) `(sylc pAddNat (La1i p4cL_bsNat) (sylc pAddNat (La1i bkS_sumNat) (sylc pAddNat (La1i bkS_sumNat) ,q))))
 		# Phase `Q > 0` of a node lies after its phase 0
 		(theorem F p4t_ihQ ((L D class) (c0 set) (Y class) (p r tr j M T set) (Q class) (bound k2 set))
 			#"p4c_src L D -> word_below (bk_nb L) j -> word_below (ms (bk_n L j)) M -> word_below (bk_gl L j M) T -> pNat Q -> paLT mz Q -> A. k2 (paLT (p4c_idx L j M T mz) k2 -> p4t_q L D c0 Y p r tr k2) -> p4t_q L D c0 Y p r tr (p4c_idx L j M T Q)"
@@ -58,12 +60,13 @@
 					(EQI `(mEqTrd (Taddeq2d (Taddeq2d ,nsZ)) (Taddeq2d (Dadd02 ,SN))))
 					(GSS `(mEqTrd (Lsyl bkS_sumSucc ,nM) (Taddeq2d (Lsyl p4cL_gszAt ,nM))))
 					(EQ2 `(mEqTrd ,EQI (Taddeq2d ,GSS)))
-					(LT2 (sApp 'bkP4_ltAddR SN SN (sApp 'p4t_ltPlus SN SN POS))))
+					(BS '(La1i p4cL_bsNat))
+					(LT2 (sApp 'bkP4_ltAddR SN BS (sApp 'p4t_ltPlus SN SN POS))))
 				(with-dummies (aux1)
 					(sExps 5
 						`(mpbid
-							(bitrd (Lsyl word_ltCongL (mEqTrd (Daddcom ,SN ,SN) (opsSym ,EQI)))
-								(Lsyl ordLtCongR (mEqTrd (Daddcom (sylc pAddNat ,SN ,SN) ,SN) (opsSym ,EQ2))))
+							(bitrd (Lsyl word_ltCongL (mEqTrd (Daddcom ,SN ,BS) (opsSym ,EQI)))
+								(Lsyl ordLtCongR (mEqTrd (Daddcom (sylc pAddNat ,SN ,SN) ,BS) (opsSym ,EQ2))))
 							,LT2)))))
 		(theorem F p4t_ihEq ((L D class) (c0 set) (Y class) (p r tr set) (K K2 class) (bound k2 set))
 			#"K = K2 -> (A. k2 (paLT K k2 -> p4t_q L D c0 Y p r tr k2) <-> A. k2 (paLT K2 k2 -> p4t_q L D c0 Y p r tr k2))"

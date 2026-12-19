@@ -57,7 +57,7 @@
 					`(exp
 						(exp
 							(exp
-								(exp (iand (mpbid (Lsyl bkM_empty (Lsyl (bi1i mSetEq) (sylc p4c_invCfg ,inv ,cfg))) ,ze) (Lmpd ,ex (Lmpd ,cfg (Lsyl (!! get b2 (bi1d (imeq2d (imeqd bkM_exitB bkM_exits)))) (Lsyl (!! eal t1) (Lsyl (!! eal m1) (Lsyl (!! eal s1) (Lsyl (!! eal q1) (Lsyl anr (Lmpd ,inv (Lmpd ,init (Lsyl p4c_invNext ,ok)))))))))))))))))))
+								(exp (iand (mpbid (Lsyl bkM_empty (Lsyl (bi1i mSetEq) (sylc p4c_invCfg ,inv ,cfg))) ,ze) (Lmpd ,ex (Lmpd ,cfg (Lsyl (!! get b2 (bi1d (imeq2d (imeqd bkM_exitB bkM_exits)))) (Lsyl (!! eal t1) (Lsyl (!! eal m1) (Lsyl (!! eal s1) (Lsyl (!! eal q1) (Lsyl anrl (Lmpd ,inv (Lmpd ,init (Lsyl p4c_invNext ,ok)))))))))))))))))))
 		(theorem F p4cM_ref ((L D class) (c0 w p r tr bit set))
 			#"p4c_ok L D -> p4c_init L D c0 w -> a64_start (p4c_image L D) p -> x_state (p4c_image L D) p r -> p4c_run (p4c_image L D) p r tr bit -> zEmpty tr /\ bk_exits L c0 bit"
 			'(exp @ exp @ exp @ Lcom12 @ !! eex n1 @ !! eex w1 @ !! eex q1 @ !! eex s1 @ !! eex m1 @ !!

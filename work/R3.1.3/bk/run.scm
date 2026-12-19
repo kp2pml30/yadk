@@ -121,6 +121,14 @@
 						(exp
 							(exp
 								(exp (exp (exp (Lsyl (bi1i (!! relationAt a b (La1i p4cR_invCong))) (Lmpd ,(h 6) (Lsyl foldInduction (iand (!! iald e1 (a1d (Lsyl (bi2i (!! relationAt a b (La1i p4cR_invCong))) ,(bkR-ap 'p4c_invInit (h 0) (h 1) (h 2) sv (h 4) (h 5))))) (!! iald n1 (!! iald m1 (!! iald v1 (!! iald w1 (exp (a1d (exp (Lsyl (bi2i (!! relationAt a b (La1i p4cR_invCong))) (Lmpd anr (Lsyl (!! eal w1) (Lsyl anl (Lmpd (Lsyl (bi1i (!! relationAt a b (La1i p4cR_invCong))) anlr) ,(bkR-ap 'p4c_invNext (gc 0) (gc 1)))))))))))))))))))))))))))
+		# Only the image calls `mmap`: a configuration reached from the start with an `mmap` step has the image as memory
+		(theorem F p4c_reachMm ((L D class) (c0 w tr p r m c n t q s k u set) (bound p2 r2 m2 set))
+			#"p4c_ok L D -> p4c_init L D c0 w -> a64_start (p4c_image L D) p -> x_state (p4c_image L D) p r -> m = p4c_image L D -> a64_cfg p r m tr c -> foldVal c p4c_step n t -> a64_cfg q s k u t -> E. p2 E. r2 E. m2 x_mmapStep k q s p2 r2 m2 -> k = p4c_image L D"
+			(let* ((h (λ (i) (bkR-h 9 i)))
+					(inv (bkS_nApp 'p4c_invReach (list (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7))))
+					(nx (bkS_nApp 'p4c_invNext (list (h 1) (h 2) inv))))
+				`(exp (exp (exp (exp (exp (exp (exp (exp
+					(Lmpd ,(h 9) (Lmpd ,(h 8) (Lsyl (!! eal u) (Lsyl (!! eal k) (Lsyl (!! eal s) (Lsyl (!! eal q) (Lsyl anrr ,nx)))))))))))))))))
 		(theorem F p4c_invCfg ((L D class) (c0 tr t p r m u set))
 			#"p4c_inv L D c0 tr t -> a64_cfg p r m u t -> u = tr"
 			(with-dummies (aux1 aux2 aux3)

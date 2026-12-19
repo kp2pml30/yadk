@@ -32,6 +32,16 @@
 			#"(p4_ins m p r p2 r2 m2 -> A. t3 (a64_cfg p2 r2 m2 tr t3 -> p4c_inv L D c0 tr t3)) -> a64_cfg p2 r2 m2 tr t2 /\ p4_ins m p r p2 r2 m2 -> p4c_inv L D c0 tr t2"
 			'(exp @ Lmpd (Lsyl anl anr) @ Lsyl (!! get t3 @ bi1d @ imeqd bkK_cfgC p4cK_invC) @ Lmpd
 				(Lsyl anr anr) anl))
+		# An `mmap` call at the configuration of `p r m` is from the image: there is none, or `m` is the image
+		(theorem F p4cK_mmNo ((L D class) (tr p r m t set) (bound p3 r3 m3 u p2 r2 m2 set))
+			#"a64_cfg p r m tr t -> ~ E. p2 E. r2 E. m2 x_mmapStep m p r p2 r2 m2 -> A. p3 A. r3 A. m3 A. u (a64_cfg p3 r3 m3 u t -> E. p2 E. r2 E. m2 x_mmapStep m3 p3 r3 p2 r2 m2 -> m3 = p4c_image L D)"
+			(let ((inj '(sylc bk_cfgInj (anwll anl) anlr)))
+				`(exp (!! iald p3 (!! iald r3 (!! iald m3 (!! iald u (exp (exp (sylc absurd (anwll anr)
+					(mpbird (!! exeqd p2 (!! exeqd r2 (!! exeqd m2
+						(p4cX_mmD (Lsyl anrl (Lsyl anr ,inj)) (Lsyl anl ,inj) (Lsyl anl (Lsyl anr ,inj)))))) anr)))))))))))
+		(theorem F p4cK_mmIm ((L D class) (tr p r m t set) (bound p3 r3 m3 u p2 r2 m2 set))
+			#"a64_cfg p r m tr t -> m = p4c_image L D -> A. p3 A. r3 A. m3 A. u (a64_cfg p3 r3 m3 u t -> E. p2 E. r2 E. m2 x_mmapStep m3 p3 r3 p2 r2 m2 -> m3 = p4c_image L D)"
+			'(exp (!! iald p3 (!! iald r3 (!! iald m3 (!! iald u (exp (exp (mEqTrd (opsSym (Lsyl anrl (Lsyl anr (sylc bk_cfgInj (anwll anl) anlr)))) (anwll anr))))))))))
 		# A configuration whose instruction is silent and keeps the invariant, and which is no `exit`, write or `mmap` call
 		(theorem F p4cK_next ((L D class) (c0 tr p r m t set) (bound t3 p2 r2 m2 b z d e set))
 			#"a64_cfg p r m tr t -> A. b ~ x_exitStep m p r b -> ~ E. p2 E. r2 E. b E. z E. d E. e x_emitStep m p r p2 r2 b z d e -> ~ E. p2 E. r2 E. m2 x_mmapStep m p r p2 r2 m2 -> A. p2 A. r2 A. m2 (p4_ins m p r p2 r2 m2 -> A. t3 (a64_cfg p2 r2 m2 tr t3 -> p4c_inv L D c0 tr t3)) -> p4c_next L D c0 tr t"
@@ -41,7 +51,7 @@
 						(bkE 5
 							`(iand
 								(!! iald t2 (exp (Lmpd (sylc p4c_stepCases (anwl ,cf) anr) (eord (exp (Lmpd anr (Lsyl (Lsyl (!! bkK_al2ex p2) (alimi (Lsyl (!! bkK_al2ex r2) (alimi (Lsyl (!! bkK_al2ex m2) (alimi p4cK_okU)))))) (anwll ,ok)))) (eord (exp (sylc absurd (anwll ,ne) anr)) (exp (sylc absurd (anwll ,nm) (Lsyl p4c_mmEx anr))))))))
-								(!! iald p3 (!! iald r3 (!! iald m3 (!! iald u (!! iald bit (exp (exp (sylc absurd (Lsyl (!! get b (bi1d (noteqd bkK_exitB))) (anwll ,nx)) (mpbird (bkS_Tsyl3 bkK_exitC (Lsyl anrl (Lsyl anr (sylc bk_cfgInj (anwll ,cf) anlr))) (Lsyl anl (sylc bk_cfgInj (anwll ,cf) anlr)) (Lsyl anl (Lsyl anr (sylc bk_cfgInj (anwll ,cf) anlr)))) anr)))))))))))))))
+								(iand (!! iald p3 (!! iald r3 (!! iald m3 (!! iald u (!! iald bit (exp (exp (sylc absurd (Lsyl (!! get b (bi1d (noteqd bkK_exitB))) (anwll ,nx)) (mpbird (bkS_Tsyl3 bkK_exitC (Lsyl anrl (Lsyl anr (sylc bk_cfgInj (anwll ,cf) anlr))) (Lsyl anl (sylc bk_cfgInj (anwll ,cf) anlr)) (Lsyl anl (Lsyl anr (sylc bk_cfgInj (anwll ,cf) anlr)))) anr))))))))) (sylc p4cK_mmNo ,cf ,nm))))))))
 		# After the instruction of slot `k`, rip `p` is in its NOP padding at offset `J` with the next slot's phase
 		(theorem F p4cK_phC ((L D class) (c0 r m set) (Xc Yc class))
 			#"Xc = Yc -> (p4c_ph L D c0 Xc r m <-> p4c_ph L D c0 Yc r m)"
