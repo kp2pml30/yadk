@@ -5,6 +5,7 @@
 		(core file)
 		(core mm1)
 		(SX bridge nat tac)
+		(only (SX enc gen) sx-sym-ne)
 		(only (SX bridge cc srcv) hyp curry up hdIs tf ex-case)
 		(prefix (only (SX bridge cc srce) F) SX/bridge/cc/srce:))
 	(export F cx)
@@ -168,4 +169,45 @@
 					(ax_mp (!! sxs_tnNil l) (ax_mp sx_nil_set ,ab))
 					(exp (exp (sylc ,ab (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_pair_set)))
 						,(mp* '(!! sxs_tnStep l k) '(Lsyl sx_elOf anll) 'anlr `(Lsyl ,ae (Lsyl sx_elOf anr))))))))))
+		# `c_src_valTy U`: U decodes to a value type
+		(theorem F sxs_vtD ((U class))
+			"sx_head (c_src_valTy U) = sym_True -> ((sx_head U = sym_tWord /\\ sx_head (sx_arg1 U) = sym_w1) \\/ (sx_head U = sym_tWord /\\ sx_head (sx_arg1 U) = sym_w64)) \\/ sx_head U = sym_tCode"
+			'(Lmpd (Lsyl sxs_ifTA Lid) (eord (exp (Lsyl orl (Lsyl orl anr)))
+				(exp (Lmpd (Lsyl sxs_ifTA anr) (eord (exp (Lsyl orl (Lsyl orr anr))) (exp (Lsyl orr (Lsyl sxs_ifTFp anr)))))))))
+		(theorem F sxs_vTCg ((A B class)) "A = B -> (bk_valTy A <-> bk_valTy B)"
+			(with-dummies (s1) '(oreqd (oreqd Teqeq1 Teqeq1) (exeqd Teqeq1))))
+		(def F local sxs_vtQ ((U class)) wff "sx_head (c_src_valTy U) = sym_True -> bk_valTy (sxb_ty U)")
+		(theorem F sxs_vtQCg ((A B class)) "A = B -> (sxs_vtQ A <-> sxs_vtQ B)"
+			'(imeqd (Lsyl Teqeq1 (Lsyl sx_headEq (Lsyl c_src_valTyEq Lid))) (Lsyl sxs_vTCg (Lsyl sxs_tyCg Lid))))
+		(define (clash a b ea eb) `(sylc absurd (La1i ,(sx-sym-ne a b)) (mEqTrd (Lsyl Teqcom ,ea) ,eb)))
+		(define (no-head k) (λ (c) (clash k c '(La1i sx_headNode) (if (eq? c 'tCode) 'anr '(Lsyl anl anr)))))
+		(define (vt-cases b1 b2 b3) `(Lmpd (Lsyl sxs_vtD anr) (eord (eord (exp ,b1) (exp ,b2)) (exp ,b3))))
+		(theorem F sxs_vtWord ((W class)) "sx_isc_Width W -> sxs_vtQ (sx_tWord W)"
+			(lets ((hW `(mEqTrd (Lsyl sx_headEq (La1i (ax_mp sx_arg1Node Teqcom))) (Lsyl anr anr)))
+					(ty (λ (k) `(mEqTrd (Lsyl sxb_tyWord (Lsyl anl (Lsyl anl anl)))
+						(Lsyl sxs_twCg (mEqTrd (Lsyl sxb_wdEq anr) (La1i ,(if (= k 1) 'sxb_wd1 'sxb_wd64)))))))
+					(ws (λ (k) (case k ((1) 'w1) ((8) 'w8) (else 'w64))))
+					(br (λ (k)
+						(let ((c (λ (j) (if (= j k)
+									`(exp ,(if (= k 1) `(Lsyl orl (Lsyl orl ,(ty 1))) `(Lsyl orl (Lsyl orr ,(ty 64)))))
+									`(exp ,(clash (ws k) (ws j) (up hW 1) (hdIs 'anr)))))))
+							`(Lmpd (Lsyl sx_isc_WidthInv (Lsyl anl anl)) (eord (eord ,(c 1) ,(c 8)) ,(c 64)))))))
+				(with-dummies (s1 s2) (curry 2 (vt-cases (br 1) (br 64) ((no-head 'tWord) 'tCode))))))
+		(theorem F sxs_vtCode ((S class) (bound s set)) "sx_isc_IrList__c_Ty S -> sxs_vtQ (sx_tCode S)"
+			(lets ((ty '(Lsyl sxb_tyCode (Lsyl anl anl)))
+					(b3 `(Lsyl orr (Lmpd (Lsyl sxb_tySet (Lsyl anl (Lsyl anl anl))) (!! eximd s (exp (mEqTrd ,(up ty 1) (Lsyl sxs_tcCg (Lsyl Teqcom anr)))))))))
+				(curry 2 (vt-cases ((no-head 'tCode) 'tWord) ((no-head 'tCode) 'tWord) b3))))
+		(theorem F sxs_vtMem ((W class)) "sx_isc_Width W -> sxs_vtQ (sx_tMem W)"
+			(let ((n (no-head 'tMem))) (curry 2 (vt-cases (n 'tWord) (n 'tWord) (n 'tCode)))))
+		(theorem F sxs_vtTable ((W E class)) "sx_isc_Width W -> sx_isc_Ty E -> sxs_vtQ (sx_tTable W E)"
+			(let ((n (no-head 'tTable))) (curry 3 (vt-cases (n 'tWord) (n 'tWord) (n 'tCode)))))
+		(theorem F sxs_vtAll ((U class) (bound a b x v s set)) "sx_isc_Ty U -> sxs_vtQ U"
+			(lets ((ab '(!! sx_abI x v sxs_vtQCg)) (ae '(!! sx_abE x v sxs_vtQCg)))
+				`(Lsyl ,ae (!! sx_isc_TyInd a b
+					(sylc ,ab (La1i (ax_mp ws_setSet sx_tWord_set)) sxs_vtWord)
+					(exp (sylc ,ab (La1i (ax_mp ws_setSet sx_tCode_set)) (Lsyl (!! sxs_vtCode s) anl)))
+					(sylc ,ab (La1i (ax_mp ws_setSet sx_tMem_set)) sxs_vtMem)
+					(exp (exp (sylc ,ab (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_tTable_set))) (sylc sxs_vtTable (Lsyl anl anl) (Lsyl anr anl)))))
+					(ax_mp sx_isc_IrList__c_Ty_nil sx_isc_IrList__c_Ty_el)
+					(exp (exp (exp (Lsyl sx_isc_IrList__c_Ty_el (sylc sx_isc_IrList__c_Ty_pair (Lsyl anl (Lsyl anl anl)) (Lsyl anr anl))))))))))
 		))
