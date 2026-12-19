@@ -6,7 +6,7 @@
 		(core mm1)
 		(SX bridge nat tac)
 		(prefix (only (SX bridge nat p4c) F) SX/bridge/nat/p4c:))
-	(export F)
+	(export F hf-conv)
 	(begin
 		(define F (unit "SX/bridge/cc/gn"))
 		(import-unit F SX/bridge/nat/p4c:F)

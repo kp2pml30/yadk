@@ -1,0 +1,30 @@
+import "gnd.mm0";
+import "gl.mm0";
+import "cv.mm0";
+--| `sxg_gn`'s group premise: a spine node's `p4c_ns` up to its group length is its SX group size
+theorem sxz_gsNode (T K L J: class) {k g: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+  $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_head (c_bk_body L J) = sym_Some ->
+    A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_bk_spine (sx_arg1 (c_bk_body L J))))) ->
+      p4c_ns (sxb_gl (sxb_blkG K) L) (natv J) (natv k) (bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv k)) =
+        natv (c_p4c_gsz (list_nth_or (c_bk_spine (sx_arg1 (c_bk_body L J))) k sx_Z))) $;
+--| Row 3's `sxg_gn` with no size premise
+theorem sxz_gn (T K L J M N: class) {g: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+  $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_isNat N -> sx_head (c_bk_body L J) = sym_Some ->
+    paLT (natv M) (natv (list_len (c_bk_spine (sx_arg1 (c_bk_body L J))))) ->
+    paLT (natv N) (ms (natv (list_len (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M)))))) ->
+    sx_isNat (c_p4c_idx_gn L J M N) /\ natv (c_p4c_idx_gn L J M N) =
+      pAdd (p4c_gs (sxb_gl (sxb_blkG K) L) (natv J) (natv M)) (p4c_ns (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N)) $;
+--| Block `J`'s size: the old `p4c_gs` up to the spine terminator is the SX `c_p4c_bsz`
+theorem sxz_blk (T K X J: class) {g: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+  $ sx_isc_IrList (sxt_c_Block T) X -> sx_isNat J -> paLT (natv J) (natv (c_irl_len X)) ->
+    p4c_gs (sxb_gl (sxb_blkG K) X) (natv J) (ms (bk_n (sxb_gl (sxb_blkG K) X) (natv J))) = natv (c_p4c_bsz (c_irl_nth_or X J sx_Z)) $;
+--| sx-bridge's `sxa_p4cBs` and `sxa_p4cTotal` with typing as the only size premise
+theorem sxz_p4cBs (T K X N: class) {g: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+  $ sx_isc_IrList (sxt_c_Block T) X -> sx_isNat N -> paLT (natv N) (ms (natv (c_irl_len X))) ->
+    natv (c_p4c_bs X N) = p4c_bs (sxb_gl (sxb_blkG K) X) (natv N) $;
+theorem sxz_p4cTotal (T K X: class) {g: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+  $ sx_isc_IrList (sxt_c_Block T) X -> natv (c_bk_nb X) = bk_nb (sxb_gl (sxb_blkG K) X) ->
+    natv (c_p4c_total X) = p4c_total (sxb_gl (sxb_blkG K) X) $;
+--| Row 3's `sxr_p4c_cv` with no premise but typing
+theorem sxz_p4c_cv (X H: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X -> sx_isc_CodeVal H ->
+  natv (c_p4c_cv__at_cv_eq X H) = p4c_cv (sxb_gl (sxb_blkG sxb_codeG) X) (sxb_ap (sxb_cvG sxb_codeG) H) $;
