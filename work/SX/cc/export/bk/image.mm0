@@ -1,2 +1,5 @@
 import "layout.mm0";
 def c_p4c_ureg (X1: class): class = $ ws_if (sx_head X1 = sym_fShr32 \/ sx_head X1 = sym_fShl32) c_x_rcx c_x_rax $;
+theorem c_p4c_uregEq (X1: class) (Y1: class): $ X1 = Y1 -> c_p4c_ureg X1 = c_p4c_ureg Y1 $;
+theorem c_p4c_uregSet (X1: class): $ ws_isSet X1 -> ws_isSet (c_p4c_ureg X1) $;
+theorem c_p4c_uregTy (T: class) (X1: class): $ sx_isc_Op T X1 -> sx_isNat (c_p4c_ureg X1) $;

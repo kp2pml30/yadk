@@ -1422,7 +1422,7 @@
 								(w (make-world no tdecls (append theirs mine) (λ (s) (or (env-thm env s) (memq s names)))))
 								(dep-fns (filter (λ (f) (null? (sx-fn-fn-params f))) (append-map sx-program-fns deps)))
 								# the deps' defs in ENV are the ones their export makes
-								(_ (let* ((titems (append-map (λ (g) (type-items no env g tdecls)) (type-groups theirs)))
+								(_ (let* ((titems (append-map (λ (g) (type-items no env g tdecls other-heads)) (type-groups theirs)))
 											(dfns (append-map sx-program-fns deps))
 											(fitems (let loop ((cs (fn-order no fns dfns (map (λ (f) (cons f '())) dep-fns))) (items '()) (table (base-table env w tdecls '())))
 													(if (null? cs)
