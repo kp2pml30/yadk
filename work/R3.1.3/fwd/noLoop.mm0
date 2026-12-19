@@ -26,13 +26,14 @@ theorem r34b_mustBound (Y: class) (p r bit: set) {n tr j w q s m w2 o: set}: $ r
     (E. q E. s E. m (a64_cfg q s m tr w /\ ((paLT j u100 /\ x_ud2 m q) \/ x_exitStep m q s bit)) \/
       E. w2 E. o (zOp w w2 o /\ o e. p4c_step)))) $;
 --| For an accepted invocation within the static capacity, WASM returns (bit 0) or traps (bit 1) exactly when every run of
---| the emitted image from a loaded start is bound to the `exit` call with that status, unless it faults at startup
+--| the emitted image from a loaded start is bound to the `exit` call with that status, unless it faults at
+--| startup
 theorem r34b_mustIff (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->
   a64_start (r34b_y M Args B K) p -> x_state (r34b_y M Args B K) p r ->
   (r34b_srcExit M B Args bit <-> r34b_must (r34b_y M Args B K) p r bit) $;
 --| No new loop: for an accepted invocation within the static capacity, when WASM returns (bit 0) or traps (bit 1), every
---| run of the emitted image from a loaded start is silent and, unless it faults at startup, makes the Linux `exit` call
---| with that status
+--| run of the emitted image from a loaded start is silent and, unless it faults at startup, makes the Linux `exit`
+--| call with that status
 theorem r34b_noNewLoop (M Args B K: class) (p r bit: set): $ r34b_input M Args B K -> r34b_cap M B K ->
   a64_start (r34b_y M Args B K) p -> x_state (r34b_y M Args B K) p r ->
   r34b_srcExit M B Args bit -> r34b_must (r34b_y M Args B K) p r bit $;
