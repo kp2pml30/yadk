@@ -190,12 +190,13 @@
 					(('tCode s) (match v (('codeV c) (c-src-blockAt eqv l c s)) (_ 'False)))
 					(_ 'True)))
 			# block 0's entry values against its signature
-			(define-fn (c-src-entry (eqv (-> c c Bool)) (is (List Nat)) (l (IrList (Block c))) (s (IrList Ty)) (p (IrList (Val c)))) Bool
-				(match is
-					('Nil 'True)
-					(('Cons i r)
-						(if (c-src-val eqv l (irl-nth-or s i '(tWord w1)) (irl-nth-or p i '(wordV 0)))
-							(c-src-entry eqv r l s p) 'False))))
+			(define-fn (c-src-entry (eqv (-> c c Bool)) (s (IrList Ty)) (p (IrList (Val c))) (l (IrList (Block c)))) Bool
+				(match s
+					('nil 'True)
+					(('pair u r)
+						(match p
+							(('pair v q) (if (c-src-val eqv l u v) (c-src-entry eqv r q l) 'False))
+							(_ 'False)))))
 			(define-fn (c-src-cells (eqv (-> c c Bool)) (vs (IrList (Val c))) (l (IrList (Block c))) (u Ty)) Bool
 				(match vs ('nil 'True) (('pair v r) (if (c-src-val eqv l u v) (c-src-cells eqv r l u) 'False))))
 			(define-fn (c-src-thNot (ts (IrList (Tab c))) (h Idx)) Bool
@@ -213,7 +214,7 @@
 				(let ((o (c-p4-old d)))
 					(bool-and (nat-lt (c-bk-dk o) 32)
 						(bool-and (bool-and (nat-le (c-bk-k l 0) (c-bk-fs)) (bool-and (nat-eq (irl-len (c-bk-dp o)) (c-bk-k l 0))
-							(c-src-entry eqv (nat-range (c-bk-k l 0)) l (c-bk-sig l 0) (c-bk-dp o))))
+							(c-src-entry eqv (c-bk-sig l 0) (c-bk-dp o) l)))
 							(c-src-tabs eqv (c-bk-dt o) l (c-bk-ncell o))))))
 			(define-fn (c-src-bytes (bs (List Nat))) Bool
 				(match bs ('Nil 'True) (('Cons b r) (if (nat-lt b 256) (c-src-bytes r) 'False))))
