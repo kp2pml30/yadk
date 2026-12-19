@@ -531,10 +531,13 @@
 		# under the run's 'objects, theorem d's outcome (:proof DUMMIES PROOF) as (:object PIECES SHARED),
 		# its MMB object compiled on what pubs declare, so that its proof is not held to the end; the
 		# index of pubs and the theorems cited so far are ctx's 'objects, (PUBS SORTS DECLS THMS). As it
-		# was when compiling fails, which entries-pieces then reports: (values outcome ctx)
+		# was when compiling fails, which entries-pieces then reports: (values outcome ctx). After a theorem
+		# failed, 'objects is failed and none is made, as nothing of the run is written
 		(define (early-object ctx pubs vis d out)
-			(if (not (and (pair? out) (eq? (car out) ':proof)))
-				(values out ctx)
+			(cond
+				((error? out) (values out (ctx-put ctx 'objects 'failed)))
+				((or (not (and (pair? out) (eq? (car out) ':proof))) (eq? (ctx-get ctx 'objects) 'failed)) (values out ctx))
+				(else
 				(lets ((index (or (ctx-get ctx 'objects) (list '() empty empty empty)))
 						# pubs grows, and a leave that rewrites it moves the index (objects-moved), so the
 						# index's are a tail of them; else it starts again
@@ -547,12 +550,12 @@
 									(lets ((pieces shared st
 												(mmb-piece (list (car sd) (cdr sd) (caddr base) empty-atoms) (λ (m) (k #f)) (if (eq? vis 'local) 'local 'pub) d #f out)))
 										(cons (list ':object pieces shared) (caddr st)))))))
-					(values (if r (car r) out) (ctx-put ctx 'objects (list pubs (car sd) (cdr sd) (if r (cdr r) (caddr base))))))))
+					(values (if r (car r) out) (ctx-put ctx 'objects (list pubs (car sd) (cdr sd) (if r (cdr r) (caddr base)))))))))
 
 		# ctx's 'objects on new, pubs with the same declarations in the same places
 		(define (objects-moved ctx pubs new)
 			(let ((index (ctx-get ctx 'objects)))
-				(if (or (not index) (eq? pubs new))
+				(if (or (not (pair? index)) (eq? pubs new))
 					ctx
 					(let loop ((ps pubs) (ns new))
 						(cond
