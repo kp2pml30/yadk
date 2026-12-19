@@ -28,6 +28,9 @@ case_ demo-big "$t/demo.scm" 1000003 250000
 # a result 298 deep, stated in pieces sx_cmd_oK
 case_ demo-deep "$t/demo.scm" "$(python3 -c 'print(2**300 + 5)')" "$(python3 -c 'print((2**300 + 5) // 4)')"
 grep -q '^def sx_cmd_o3: ' "$s/demo-deep/joined.mm0" || fail "demo-deep: not in pieces"
+# the pilot: isqrt by structural recursion, exported by track E
+case_ sqrt "$t/sqrt.scm" 998001 "(Some 999)"
+case_ sqrt-none "$t/sqrt.scm" 1000003 None
 
 # rejected NAME REASON COMMAND ...: COMMAND fails, its output has REASON and no output file is written
 rejected() {
@@ -41,6 +44,8 @@ rejected() {
 rejected out 'error[statement] in sx_cmd_result' "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/out.out" --control out
 rejected result 'error[unify] in sx_cmd_result' "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/result.out" --control result
 rejected differ "the theorem's output differs from the run's" "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/differ.out" --control differ
+printf '998001\n' >"$s/sqrt.in"
+rejected sqrt-out 'error[statement] in sx_cmd_result' "$prove" sx "$t/sqrt.scm" "$s/sqrt.in" "$s/sqrt-out.out" --control out
 rejected input "the theorem's arguments are not the values of" "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/input.out" --control input
 mm0c=$(nix build --no-link --print-out-paths .#mm0-c)/bin/mm0-c
 sed 's|^\(theorem sx_cmd_result: .*\) = .* \$;$|\1 = sx_B0 (sx_B1 sx_Z) $;|' "$s/demo/joined.mm0" >"$s/spec.mm0"
