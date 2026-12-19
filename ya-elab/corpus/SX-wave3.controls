@@ -87,6 +87,23 @@
 			],
 			"SX/bridge/cc/image",
 			"sxc_p4c_ok"
+		],
+		[
+			"src-prefix-no-length",
+			[
+				[
+					"SX/cc/bk/layout.scm",
+					"(nat-add n (c-p4-prefix-heaps rest (nat-pred r)))",
+					"(c-p4-prefix-heaps rest (nat-pred r))"
+				],
+				[
+					"SX/cc/full/bk/layout.mm0",
+					"(nat_add (sx_arg2 (sx_arg1 (ws_fst X))) (rec_app R (ws_pr (sx_arg2 (ws_fst X)) (nat_pred (ws_snd X)))))",
+					"(rec_app R (ws_pr (sx_arg2 (ws_fst X)) (nat_pred (ws_snd X))))"
+				]
+			],
+			"SX/bridge/cc/prefix",
+			"sxc_preS"
 		]
 	]
 }
