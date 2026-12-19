@@ -273,6 +273,27 @@
 					(ltS `(mpbid (Lsyl ordLtCongR ,(tr (sym `(Lsyl ,lenB-at ,tpT)) `(sylc sxbt_tpLen ,insT ,szN))) ,(mp* '(!! sxbt_nthLt a hE) tpT nthT)))
 					(ltI `(mpbid (Lsyl ordLtCongR (Lsyl ,lenB-at ,insT)) (Lmpd ,ltS ,(c 13)))))
 				(exps 13 `(mpbid ,iff ,(mp* '(!! sxbt_tpSlot a hE) insT szN ltI nthT)))))
+		# the def-site direction at `(J, M, T)` of the definitions env `B`, as `sxh_dir` takes it
+		(define TOs "(sxt_Option (sxt_c_Term sxt_c_CodeVal))")
+		(define (defs-body J M T B)
+			(let ((E (string-append "(list_nth_or " B " (c_idx_nat u) sx_None)")))
+				(string-append "A. u A. o (u ec. sxt_c_Idx -> p4c_defAt " Lo " (natv " J ") (natv " M ") (natv " T ") (sxb_idx u) o -> "
+					"(sx_head " E " = sym_Some /\\ o = sxb_tm (sxbb_tmG sxb_codeG) (sx_arg1 " E ")))")))
+		(def F pub sxbt_defs ((X1 J M T B class) (dummy u o set)) wff (defs-body "J" "M" "T" "B"))
+		# a definitions env, the empty list where it is not one
+		(def F pub sxbt_fx ((B class)) class (string-append "ws_if (sx_isList " TOs " B) B sx_Nil"))
+		# the instruction bundles of `sxbu_ins` for every counter, index, value and node position, the env as `sxbt_fx`
+		(define (bnd-s J M T) (apply string-append (list "sx_isNat " J " -> sx_isNat " M " -> sx_isNat " T " -> paLT (natv " J ") (natv (c_irl_len X1)) -> "
+			"paLT (natv " M ") (natv (list_len (" (sp-s J) "))) -> paLT (natv " T ") (natv (list_len (" (gr-s J M) "))) -> p4c_src " Lo " D -> ")))
+		(define bun-s (apply string-append (list
+			"((A. n A. u (sx_isNat n -> u ec. sxt_c_Idx -> sxbu_okX " LN " Ed " Lo " " Tot " n u) /\\ "
+			"A. gb A. u (u ec. sxt_c_Idx -> sxbu_okH " LN " Ed " Lo " D X2 " Tot " (sxbt_fx gb) u)) /\\ "
+			"(A. s (sx_isNat s -> sxbu_okT " LN " Ed " Lo " " Tot " s) /\\ A. g (g ec. sxt_c_CodeVal -> sxbu_okC " LN " Ed " Lo " X1 (sxb_cvG sxb_codeG) g))) /\\ "
+			"(A. j A. m A. t (" (bnd-s "j" "m" "t") "sxbu_okK " LN " Ed " Lo " D (natv j) (natv m) X1 X2 j m) /\\ "
+			"(A. j A. m A. t A. gb (" (bnd-s "j" "m" "t") "sx_isList " TOs " gb -> sxbt_defs X1 j m t gb -> sxbu_okD " Lo " D (natv j) (natv m) (natv t) X2 (sxbt_fx gb) (" (h-s "j" "m" "t") ")) /\\ "
+			"A. j A. m A. t A. ga A. gb A. q (" (bnd-s "j" "m" "t") "sx_isNat ga -> sx_isList " TOs " gb -> paLT q (natv (c_p4c_size (" (h-s "j" "m" "t") "))) -> "
+			"paLT q (natv (list_len (c_p4c_ins__at_cv_eq X1 X2 " Tot " j m ga (sxbt_fx gb) (" (h-s "j" "m" "t") ")))))))")))
+		(def F pub sxbt_bun ((Ed D X1 X2 class) (dummy n u s g j m t ga gb q set)) wff bun-s)
 		# congruences of the old layout terms, and a Nat's set witness
 		(theorem F sxbt_bknCg ((L A B class)) #"A = B -> bk_n L A = bk_n L B" '(:steps (by cong)))
 		(theorem F sxbt_gl1 ((L A B C class)) #"A = B -> bk_gl L A C = bk_gl L B C" '(:steps (by cong)))
