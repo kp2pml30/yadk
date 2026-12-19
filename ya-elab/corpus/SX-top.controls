@@ -7,8 +7,8 @@
 		],
 		[
 			"fits-strict",
-			"$ sx_isc_Module X -> (c_fits X = sx_True <-> ws_fits (sxb_mod X)) $;",
-			"$ sx_isc_Module X -> (c_fits X = sx_True <-> paLT (ws_len (ws_data (sxb_mod X))) (ws_memSize (sxb_mod X))) $;"
+			"sxtop_fits (X: class): $ sx_isc_Module X -> (c_fits X = sx_True <-> ws_fits (sxb_mod X)) $;",
+			"sxtop_fits (X: class): $ sx_isc_Module X -> (c_fits X = sx_True <-> paLT (ws_len (ws_data (sxb_mod X))) (ws_memSize (sxb_mod X))) $;"
 		],
 		[
 			"fin-is-start",
