@@ -40,7 +40,7 @@
 		(theorem F sxbt_kd3 ((L D A B C E class)) #"A = B -> (sxbt_kd L D C E A <-> sxbt_kd L D C E B)" '(:steps (by cong)))
 		(theorem F sxbt_kdCg ((L D A B C E F G class)) #"A = B -> C = E -> F = G -> (sxbt_kd L D A C F <-> sxbt_kd L D B E G)"
 			'(exp (exp (bitrd (Lsyl sxbt_kd1 anll) (bitrd (Lsyl sxbt_kd2 anlr) (Lsyl sxbt_kd3 anr))))))
-		# the kinds at a node of Nat positions below the old bounds
+		# the kinds at a node of Nat positions below `bk_nb`, `bk_n` and `bk_gl`
 		(theorem F sxbt_kdV ((L D J M T class) (bound j m t x b c set))
 			#"p4c_src L D -> pNat J -> pNat M -> pNat T -> paLT J (bk_nb L) -> paLT M (ms (bk_n L J)) -> paLT T (bk_gl L J M) -> sxbt_kd L D J M T"
 			(lets ((g (λ (k) `(Lsyl ,(h k 7) (Lsyl anl (Lsyl anl anl)))))
@@ -287,7 +287,6 @@
 			"bk_node L J M T = ir_eff (sxb_ef " F ") (sxb_il B) (sxb_tm G C) -> sxbt_kd L D J M T -> " (concl (cat "(sx_eff " F " B C)"))))
 		(define (ins-cong e) (apply app (cons 'c_p4c_ins__at_cv_eqEq (append (rep refl 7) (list e)))))
 		# the case's goal: `c` the 7 premises at the lift `L`, `eqC` the instructions as a chain of `n`, `szE` the size's numeral
-		# the equation and the chain's typing are hypotheses below, each proof used once
 		(define (wf-goal c L tm eqC n szE)
 			(lets ((x (λ (k) (L `(Lsyl ,(h k 7) ,(c 4)))))
 					(insT (app 'c_p4c_ins__at_cv_eqTy (x 1) (x 2) (x 3) (x 4) (x 5) (x 6) (x 7) (L tm)))
@@ -493,7 +492,7 @@
 						`(Tsuceqd (Tsuceqd ,ih)) `(Tsuceqd (Dsucb0 ,pM)) `(Dsucb1 ,pM) `(Lsyl Tb0eq ,(sym bl))))
 					(pair `(exp (exp (sylc ,abI (sylc sx_Cons_set (La1i ws_setSet) (Lsyl sx_indSet anlr)) (exp (exp ,lenJ)))))))
 				`(Lsyl ,abE (!! sx_isListInd x l ,nil ,pair))))
-		# mm0-c takes at most 55 bound variables and dummies a theorem: the lemmas below share these 33
+		# mm0-c takes at most 55 bound variables and dummies per theorem: the lemmas below share these 33
 		(define rg-bv '(w v x l t u t2 x6 zq zr x3 l3 w3 v3 i y z b c d xx xl xw xv y1 y2 y3 y4 r1 r2 r3 r4 r5))
 		# a jump node: 1 + 4 per operand + 1 instructions, its size
 		(define (Pt X) (cat "sxbt_cx X1 X2 X3 X4 X5 X6 X7 -> bk_node L J M T = sxb_tm G " X " -> sxbt_kd L D J M T -> " (concl X)))
