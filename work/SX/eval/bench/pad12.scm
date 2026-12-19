@@ -1,0 +1,11 @@
+# list_take_pad Nil 2^12 Z by the evaluator (bench.sh)
+(define-library (SX eval bench pad12)
+	(import (owl toplevel)
+		(core file)
+		(only (SX eval bench clits) pad-decls)
+		(prefix (only (SX eval bench padbase) F) SX/eval/bench/padbase:))
+	(export F)
+	(begin
+		(define F (unit "SX/eval/bench/pad12"))
+		(import-unit F SX/eval/bench/padbase:F)
+		(generate F (λ (env mutation) (pad-decls env 12)))))
