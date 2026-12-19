@@ -58,12 +58,12 @@
 			`(!! iald j (exp (exp ,(vac (an 'l 'l) 'anr (an 'l 'r))))))
 		(theorem F pub sxc_bkT0 ((Di class) (bound s t set)) (string-append "c_irl_len (c_bk_dt " old ") = sx_Z -> " hT)
 			`(!! iald s (exp (!! iald t (exp (exp (exp ,(vac (an 'l 'l 'l 'l) (an 'l 'r) (an 'l 'l 'l 'r)))))))))
-		(theorem F pub sxc_bkH0 ((Di class) (bound k set)) #"c_p4_nh Di = sx_Z -> sxpb_hOk Di"
+		(theorem F pub sxc_bkH0 ((Di class)) #"c_p4_nh Di = sx_Z -> sxpb_hOk Di"
 			`(!! iald k (exp (exp ,(vac (an 'l 'l) 'anr (an 'l 'r))))))
 		(theorem F sxc_bkHk ((X K class)) #"K = sx_Z -> natv (list_len (c_p4_hbytes X K)) = natv (list_len (c_p4_hbytes X sx_Z))"
 			'(:steps (by cong)))
 		(theorem F sxc_bkHl ((X K class)) #"K = sx_Z -> natv (c_p4_hlen X K) = natv (c_p4_hlen X sx_Z)" '(:steps (by cong)))
-		(theorem F pub sxc_bkH1 ((Di class) (bound k set))
+		(theorem F pub sxc_bkH1 ((Di class))
 			#"c_p4_nh Di = sx_B1 sx_Z -> list_len (c_p4_hbytes Di sx_Z) = c_p4_hlen Di sx_Z -> sxpb_hOk Di"
 			(curried 2 (λ (h)
 				(lets ((g1 (an 'l 'l 'l)) (g2 (an 'l 'l 'r)) (nk (an 'l 'r))
@@ -90,4 +90,18 @@
 					# under hc's statement: p4c_compile Lo Do = sxc_out (backend) = sxc_out (sx_ok O) = bk_okv (sxb_bytes O)
 					(out '(Lsyl sxc_bkOutEq (mEqTrd (La1i sxc_bkCv) Lid)))
 					(eq `(ax_mp hc (mEqTrd (La1i (ax_mp ,br Teqcom)) (mEqTrd ,out (La1i sxc_outOk))))))
-				`(ax_mp ,eq (!! p4c_refines c o))))))
+				`(ax_mp ,eq (!! p4c_refines c o))))
+		# the premises a run proves (yaircc.sh's sxy_premises), as 1
+		(def F pub sxc_bkPrem ((Li Di class) (dummy j s t set)) wff
+			(string-append "(((" blk " /\\ " dat ") /\\ " hJ ") /\\ " hT ") /\\ sxpb_hOk Di"))
+		(theorem F sxc_bkPremE ((Li Di class) (bound j s t set))
+			(string-append "sxc_bkPrem Li Di -> (((" blk " /\\ " dat ") /\\ " hJ ") /\\ " hT ") /\\ sxpb_hOk Di") 'Lid)
+		(theorem F pub sxc_bk_e2eP ((Li Di O class) (c0 w p r tr bit set) (bound k a c o j s t set)
+				(hc #"p4c_compile_cv Li Di = sx_ok O")
+				(hP #"sxc_bkPrem Li Di")
+				(hS #"p4c_src (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di)"))
+			(string-append "p4c_init " Lo " " Do " c0 w -> a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> "
+				"p4c_run (sxb_bytes O) p r tr bit -> zEmpty tr /\\ E. c E. o ((yReach (ir_machine word_V (bk_prog " Lo ")) c0 c /\\ "
+				"yRun (ir_machine word_V (bk_prog " Lo ")) c o) /\\ yExit word_V o bit)")
+			(lets ((p (λ (path) `(ax_mp (ax_mp hP (!! sxc_bkPremE j s t)) ,path))))
+				`(!! sxc_bk_e2e k a c o j s t hc ,(p (an 'l 'l 'l 'l)) ,(p (an 'l 'l 'l 'r)) ,(p (an 'l 'l 'r)) ,(p (an 'l 'r)) ,(p 'anr) hS)))))

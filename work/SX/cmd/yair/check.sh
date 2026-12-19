@@ -70,7 +70,9 @@ refused frame 'past R3'"'"'s frame of 64 cells' "$(blk "$(printf '(let a%d (cons
 "$lisp" -I work work/SX/cmd/bkprem.scm "$t/hello.term" "$s" "$PWD/work" || fail "bkprem: hello"
 grep -qF "theorem sxy_tyL: \$ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sx_pair (sx_block (sx_vHelper sx_cz) sx_nil " "$s/claim.mm0" ||
 	fail "bkprem: hello's claim"
-grep -q '^theorem sxy_premises {j s t: set}: ' "$s/claim.mm0" || fail "bkprem: no sxy_premises"
+[[ $(tail -n 1 "$s/claim.mm0") == "theorem sxy_premises: \$ sxc_bkPrem (sx_pair (sx_block (sx_vHelper sx_cz) sx_nil "* ]] ||
+	fail "bkprem: no sxy_premises last"
+"$lisp" -I work work/SX/cmd/bkprem.scm "$t/hello.yair" "$s" "$PWD/work" 2>/dev/null && fail "bkprem: took a .yair for a term"
 echo "ok: bkprem hello"
 open() {
 	mkdir -- "$s/$1"

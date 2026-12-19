@@ -13,8 +13,8 @@ theorem sxc_bkT0 (Di: class) {s t: set}: $ c_irl_len (c_bk_dt (c_p4_old Di)) = s
     paLT (natv t) (natv (c_irl_len (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)))) /\
     sxbv_kd (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z))
       (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)) t (sx_wordV sx_Z)))) $;
-theorem sxc_bkH0 (Di: class) {k: set}: $ c_p4_nh Di = sx_Z -> sxpb_hOk Di $;
-theorem sxc_bkH1 (Di: class) {k: set}: $ c_p4_nh Di = sx_B1 sx_Z -> list_len (c_p4_hbytes Di sx_Z) = c_p4_hlen Di sx_Z -> sxpb_hOk Di $;
+theorem sxc_bkH0 (Di: class): $ c_p4_nh Di = sx_Z -> sxpb_hOk Di $;
+theorem sxc_bkH1 (Di: class): $ c_p4_nh Di = sx_B1 sx_Z -> list_len (c_p4_hbytes Di sx_Z) = c_p4_hlen Di sx_Z -> sxpb_hOk Di $;
 --| The end-to-end corollary of `ya-prove sx` on the backend (work/SX/cmd/bk.scm): its theorem `p4c_compile_cv Li Di =
 --| sx_ok O` over cc/full/bk/cv's export, typed blocks and data, the kinds of block 0's entry values (hJ) and of the
 --| table cells (hT), the heaps' widths (hH) and the source fragment at the decoded blocks `sxb_gl (sxb_blkG sxb_codeG)
@@ -33,6 +33,24 @@ theorem sxc_bk_e2e (Li Di O: class) (c0 w p r tr bit: set) {k a c o j s t: set}
     sxbv_kd (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z))
       (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)) t (sx_wordV sx_Z)))) $)
   (hH: $ sxpb_hOk Di $)
+  (hS: $ p4c_src (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) $):
+  $ p4c_init (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) c0 w ->
+    a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> p4c_run (sxb_bytes O) p r tr bit ->
+    zEmpty tr /\ E. c E. o ((yReach (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c0 c /\
+      yRun (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c o) /\ yExit word_V o bit) $;
+--| hL, hD, hJ, hT and hH of sxc_bk_e2e as 1, which yaircc.sh proves per run (`sxy_premises`)
+def sxc_bkPrem (Li Di: class) {.j .s .t: set}: wff =
+  $ (((sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) Li /\ sx_isc_Data sxt_c_CodeVal Di) /\
+    A. j (sx_isNat j -> paLT (natv j) (natv (c_bk_k Li sx_Z)) -> paLT (natv j) (natv (c_irl_len (c_bk_dp (c_p4_old Di)))) /\
+      sxbv_kd (c_irl_nth_or (c_bk_sig Li sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old Di)) j (sx_wordV sx_Z)))) /\
+    A. s (sx_isNat s -> A. t (sx_isNat t -> paLT (natv s) (natv (c_irl_len (c_bk_dt (c_p4_old Di)))) ->
+      paLT (natv t) (natv (c_bk_ncell (c_p4_old Di))) ->
+      paLT (natv t) (natv (c_irl_len (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)))) /\
+      sxbv_kd (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z))
+        (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)) t (sx_wordV sx_Z))))) /\ sxpb_hOk Di $;
+--| sxc_bk_e2e with the premises a run proves as sxc_bkPrem
+theorem sxc_bk_e2eP (Li Di O: class) (c0 w p r tr bit: set) {k a c o j s t: set}
+  (hc: $ p4c_compile_cv Li Di = sx_ok O $) (hP: $ sxc_bkPrem Li Di $)
   (hS: $ p4c_src (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) $):
   $ p4c_init (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) c0 w ->
     a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> p4c_run (sxb_bytes O) p r tr bit ->
