@@ -9,7 +9,8 @@
 # is unfolded for the call sites and the congruence walk; f_step keeps it. A condition with a call in it is left
 # out of the guards below it. A head without a rule in TABLE takes the theorem <h>_eq or <h>Eq of the environment,
 # else is unfolded. A decrease DEC_i proves f_dec<i>: g_i /\ z = t_i -> pNat M[z] /\ paLT M[z] M[x] (x z sets);
-# `auto` (or DECS `auto`) picks the first lemma of the option dec-lemmas whose premises are conjuncts of g_i
+# `auto` (or DECS `auto`) picks the first lemma of the option dec-lemmas whose premises are conjuncts of g_i; a
+# lemma P.. -> Z = T -> C with Z a class is used at the projection of z that M takes (packed arguments)
 # (rec-fn env table NAME BODY MEASURE DECS OPTION...), OPTION (unary U) (helpers DECL...) (dec-lemmas L...)
 # (set-rules (HEAD LEMMA K...)...) (mutation "calls"), "calls" leaving the last call site out of f_L; rec-fn-try
 # returns (rec-refused MESSAGE DATA...) where rec-fn ends the load
@@ -36,7 +37,8 @@
 				(rec_st (!! rec_stSet y) -)))
 		(define rec-dec-lemmas
 			'(rec_pdDec rec_fuelDec rec_natvDec0 rec_natvDec1
-				rec_sizeDec1 rec_sizeDec2 rec_sizeDec3 rec_sizeDec4 rec_sizeDec5 rec_sizeDec6 rec_sizeDec7 rec_sizeDec8 rec_lsizeTail))
+				rec_sizeDec1 rec_sizeDec2 rec_sizeDec3 rec_sizeDec4 rec_sizeDec5 rec_sizeDec6 rec_sizeDec7 rec_sizeDec8 rec_lsizeTail
+				sx_sizeArg1 sx_sizeArg2 sx_sizeArg3 sx_sizeArg4 sx_sizeArg5 sx_sizeArg6 sx_sizeArg7 sx_sizeArg8))
 
 		(define (zip a b) (if (or (null? a) (null? b)) (quote ()) (cons (cons (car a) (car b)) (zip (cdr a) (cdr b)))))
 		(define (subst e m)
@@ -150,15 +152,33 @@
 				((and (pair? p) (pair? e) (= (length p) (length e))) (fold (λ (b pe) (match (car pe) (cdr pe) vars b)) b (zip p e)))
 				((equal? p e) b)
 				(else #f)))
-		# the decrease of site (g . t) by lemma LEM (P.. -> z = T -> C): a proof of g /\ z = t -> C, or #f
-		(define (dec-by env lem g t)
+		# Q, ws_fst/ws_snd over (cv z), at z = t: (R . PROOF of g /\ z = t -> Q = R), R with the projections of ws_pr done
+		(define (proj-red Q t)
+			(cond
+				((equal? Q '(cv z)) (cons t 'anr))
+				((and (pair? Q) (memq (car Q) '(ws_fst ws_snd)) (= (length Q) 2))
+					(let ((r (proj-red (cadr Q) t)) (fst (eq? (car Q) 'ws_fst)))
+						(and r
+							(let ((p (list 'Lsyl (if fst 'ws_fstEq 'ws_sndEq) (cdr r))))
+								(if (and (pair? (car r)) (eq? (car (car r)) 'ws_pr))
+									(cons (if fst (cadr (car r)) (caddr (car r))) (list 'mEqTrd p (list 'La1i (if fst 'ws_fstPr 'ws_sndPr))))
+									(cons (list (car Q) (car r)) p))))))
+				(else #f)))
+		# the decrease of site (g . t), measure M, by lemma LEM (P.. -> z = T -> C), or (P.. -> Z = T -> C) with Z a class
+		# variable that C at M's z and x makes a projection of z: a proof of g /\ z = t -> C, or #f
+		(define (dec-by env lem g t M)
 			(let ((s (thm-of env lem)))
 				(and s (null? (cadr s))
 					(let ((c (caddr s)) (vars (map binder-name (car s))) (cs (conjs g)))
 						(and (pair? c) (eq? (car c) 'wi) (pair? (caddr c)) (eq? (car (caddr c)) 'wi) (pair? (cadr (caddr c)))
 							(eq? (car (cadr (caddr c))) 'wceq)
-							(lets ((ant (cadr c)) (tgt (caddr (cadr (caddr c))))
-									(b (match (cadr (cadr (caddr c))) '(cv z) vars (match tgt t vars '()))))
+							(lets ((ant (cadr c)) (tgt (caddr (cadr (caddr c)))) (lhs (cadr (cadr (caddr c))))
+									(b0 (and (symbol? lhs) (memq lhs vars)
+										(match (caddr (caddr c)) (list 'wa (list 'pNat (M 'z)) (list 'paLT (M 'z) (M 'x))) vars '())))
+									(red (and b0 (assq lhs b0) (proj-red (cdr (assq lhs b0)) t)))
+									(b (if b0
+										(and red (match tgt (car red) vars b0))
+										(match lhs '(cv z) vars (match tgt t vars '())))))
 								# premises: a conjunct of g, or a conjunction of such
 								(define (prem a b)
 									(or (let loop ((cs cs)) (and (pair? cs) (let ((b2 (match a (caar cs) vars b))) (if b2 (cons (list 'Lsyl (cdar cs) 'anl) b2) (loop (cdr cs))))))
@@ -167,7 +187,7 @@
 												(and l (let ((r (prem (caddr a) (cdr l)))) (and r (cons (list 'iand (car l) (car r)) (cdr r)))))))))
 								(let ((p (and b (prem ant b))))
 									(and p
-										(list 'Lmpd 'anr
+										(list 'Lmpd (if red (cdr red) 'anr)
 											(list 'Lsyl (cons '! (cons lem (map (λ (v) (let ((o (assq v (cdr p)))) (if o (cdr o) '_))) vars))) (car p)))))))))))
 
 		# sethood of e (over X, calls of R as f): a proof of ws_isSet X -> ws_isSet e, or #f
@@ -277,7 +297,7 @@
 					(map (λ (i)
 							(lets ((s (list-ref all (- i 1))) (d (list-ref decs (- i 1)))
 									(p (if (eq? d 'auto)
-											(or (fold (λ (p l) (or p (dec-by env l (car s) (cdr s)))) #f (opt opts 'dec-lemmas rec-dec-lemmas))
+											(or (fold (λ (p l) (or p (dec-by env l (car s) (cdr s) M))) #f (opt opts 'dec-lemmas rec-dec-lemmas))
 												(no (list "no decrease lemma for call site" i (cdr s))))
 											d)))
 								(thm 'local (decn i) (list (reg 'x 'set) (reg 'z 'set)) '()

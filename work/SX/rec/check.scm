@@ -54,6 +54,16 @@
 					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
 							'(ws_if (sx_lsized X) (ms (rec_app R (ws_snd X))) (mz)) '(sx_lsize X) 'auto)
 						"no decrease lemma for call site")))
+				(cons "a packed argument that shrinks another component than the measured one has no decrease lemma"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (wa (sx_sized (ws_fst X)) (sx_sized (ws_snd X))) (rec_app R (ws_pr (sx_arg1 (ws_fst X)) (ws_snd X))) (mz))
+							'(sx_size (ws_snd X)) 'auto)
+						"no decrease lemma for call site")))
+				(cons "a packed argument's measured component decreases only when it is sized"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (sx_sized (ws_fst X)) (rec_app R (ws_pr (ws_fst X) (sx_arg1 (ws_snd X)))) (mz))
+							'(sx_size (ws_snd X)) 'auto)
+						"no decrease lemma for call site")))
 				(cons "sizedness needs a rule lemma"
 					(λ (env) (refused? (rec-sized-try env 'chk 'sx_sizeArg1 '()) "not a rule lemma:")))
 				(cons "sizedness refuses a rule whose cases build no constructor"
