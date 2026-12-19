@@ -33,4 +33,6 @@
 		(def F sx_B1p ((X Y class)) class #"sx_node sym_B1 (ws_pr X (ws_pr Y mz))")
 		(def F same_b1 ((X class)) class #"ws_if (sx_B1b X = sx_B1 X) sx_Z (sx_B1 sx_Z)")
 		(def F arity_ne ((X class)) class #"ws_if (sx_B1p X X = sx_B1 X) sx_Z (sx_B1 sx_Z)")
-		(def F arity_ne2 ((X class)) class #"ws_if (sx_B1 X = sx_B1p X X) sx_Z (sx_B1 sx_Z)")))
+		(def F arity_ne2 ((X class)) class #"ws_if (sx_B1 X = sx_B1p X X) sx_Z (sx_B1 sx_Z)")
+		# a test 2 constructors deep
+		(def F deep2 ((X class)) class #"ws_if (sx_head (sx_arg1 X) = sym_B1) sx_Z (sx_B1 sx_Z)")))

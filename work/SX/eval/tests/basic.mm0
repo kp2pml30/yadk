@@ -19,3 +19,6 @@ theorem ev_sameB1: $ same_b1 sx_Z = sx_Z $;
 theorem ev_arity: $ arity_ne sx_Z = sx_B1 sx_Z $;
 theorem ev_arity2: $ arity_ne2 sx_Z = sx_B1 sx_Z $;
 theorem ev_sameB1b: $ same_b1 (sx_B1 sx_Z) = sx_Z $;
+theorem ev_deep: $ deep2 (sx_B1 (sx_B1 sx_Z)) = sx_Z $;
+theorem ev_deepN: $ deep2 (sx_B1 (sx_B0 (sx_B1 sx_Z))) = sx_B1 sx_Z $;
+theorem ev_deepZ: $ deep2 (sx_B1 sx_Z) = sx_B1 sx_Z $;

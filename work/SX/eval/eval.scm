@@ -26,9 +26,10 @@
 # that are no values are evaluated first and rewritten by congruence: HEq or H_eq of that shape
 # (A = B -> .. -> H A.. = H B..), or H_cong (hypotheses), if the environment has it, else PREFIX_kN,
 # generated from the body of def H. A call on a compound value goes through the case lemma of H at
-# its shape, one constructor deep, made once: PREFIX_sN (premises) (zi: CALL = Zi): H SHAPE = R, the
-# body evaluated over variables as far as the shape decides, the calls left in it by hypotheses, and
-# facts on the variables no rule proves by hypotheses (ai)
+# its shape, made once: PREFIX_sN (premises) (zi: CALL = Zi): H SHAPE = R, the body evaluated over
+# variables as far as the shape decides, the calls left in it by hypotheses, and facts on the
+# variables no rule proves by hypotheses (ai). The shape is 1 constructor deep, or per function as deep
+# as its tests go, up to 3: a lemma left open on the shape's variables is dropped and made 1 deeper
 (define-library (SX eval eval)
 	(import (owl toplevel) (mm0 env) (only (SX enc gen) sx-num-ne))
 	(export sx-eval-start sx-eval sx-eval-decls sx-eval-stats sx-eval-goals)
@@ -191,6 +192,15 @@
 
 		# the variables of a case lemma being made (svars) stand for values; a term with one is not ground
 		(define (svar? st e) (and (symbol? e) (memq e (get st 'svars '())) #t))
+
+		# st marked when a case lemma being made leaves t open on a variable of its shape (Yi, not a
+		# call's Zi): the shape is too shallow
+		(define (y-in? st t)
+			(if (pair? t)
+				(any (λ (x) (y-in? st x)) (cdr t))
+				(and (svar? st t) (eq? (string-ref (symbol->string t) 0) #\Y))))
+
+		(define (open-on st t) (if (y-in? st t) (put st 'shallow #t) st))
 		(define (ground? st e) (if (pair? e) (all (λ (x) (ground? st x)) (cdr e)) (not (svar? st e))))
 
 		# a constructor over values that are not all ground is a tree, without a def
@@ -372,17 +382,24 @@
 				(and (pair? a) (pair? b) (null? (cdr a)) (null? (cdr b))
 					(let ((s (ctor-sym (env-of st) (car a)))) (and s (eq? s (ctor-sym (env-of st) (car b))))))))
 
-		# (values ARGS SUBST): the shape of values vs, each compound one as its constructor over fresh
-		# variables Y1 .., and the children those stand for
-		(define (shape-of st vs)
+		# (values ARGS SUBST): the shape of values vs d constructors deep, the values below as fresh
+		# variables Y1 .., and the values those stand for
+		(define (shape-at st v d i s)
+			(let ((n (and (pair? v) (memo st 'vals (car v)))))
+				(cond
+					((= d 0) (let ((y (sym "Y" i))) (values y (+ i 1) (cons (cons y v) s))))
+					((not n) (values v i s))
+					(else
+						(let loop ((xs (cdr n)) (i i) (s s) (ts '()))
+							(if (null? xs)
+								(values (cons (car n) (reverse ts)) i s)
+								(lets ((t i s (shape-at st (car xs) (- d 1) i s))) (loop (cdr xs) i s (cons t ts)))))))))
+
+		(define (shape-of st vs d)
 			(let loop ((vs vs) (i 1) (shape '()) (s '()))
 				(if (null? vs)
-					(values (reverse shape) s)
-					(let ((n (memo st 'vals (car (car vs)))))
-						(if n
-							(let ((ys (map (λ (j) (sym "Y" (+ i j))) (iota 0 1 (length (cdr n))))))
-								(loop (cdr vs) (+ i (length ys)) (cons (cons (car n) ys) shape) (append (zip cons ys (cdr n)) s)))
-							(loop (cdr vs) i (cons (car vs) shape) s))))))
+					(values (reverse shape) (reverse s))
+					(lets ((t i s (shape-at st (car vs) d i s))) (loop (cdr vs) i (cons t shape) s)))))
 
 		# the equation of H: given in the option equations, else H_eq unless it is a congruence
 		(define (equation st h)
@@ -581,7 +598,7 @@
 							(k (arg-index (car e))) (c st (cong st (car e) (list p))))
 						(cond
 							((and (not s) (ground? st x)) (error "sx-eval: a projection of no node:" n))
-							((not s) (values (list (car e) x) c st))
+							((not s) (values (list (car e) x) c (open-on st x)))
 							((and k (> k (length (cdr n)))) (error "sx-eval: no argument" k "of" n))
 							(else (values (if k (list-ref n k) (list s)) (tr c (if k (sym "sx_arg" k "Node") 'sx_headNode)) st)))))
 
@@ -609,9 +626,14 @@
 				# evaluated as far as the shape decides, the calls left in it by their values Zi, the facts it
 				# assumed on Y.. Z.. by ai; BODY #false when a premise or fact fails at vs
 				(define (by-lemma st h vs)
-					(lets ((shape s (shape-of st vs)) (k (key (cons h shape)))
-							(lm st (let ((m (memo st 'lemmas k))) (if m (values m st) (make-lemma st h shape (map car s) k))))
-							(fs st (all-facts st (map (λ (p) (subst p s)) (list-ref lm 1)))))
+					(lets ((d (or (memo st 'ldepth h) 1)) (shape s (shape-of st vs d)) (k (key (cons h shape)))
+							(lm st (let ((m (memo st 'lemmas k))) (if m (values m st) (make-lemma st h shape (map car s) k d)))))
+						(if (eq? lm 'shallow)
+							(by-lemma (remember st 'ldepth h (+ d 1)) h vs)
+							(by-lemma-at st lm s))))
+
+				(define (by-lemma-at st lm s)
+					(lets ((fs st (all-facts st (map (λ (p) (subst p s)) (list-ref lm 1)))))
 						# a call's argument may hold the values of the calls before it
 						(let loop ((zcs (list-ref lm 3)) (s s) (zps '()) (st st))
 							(if (null? zcs)
@@ -623,25 +645,29 @@
 								(lets ((w p st (sx-eval st (subst (car (car zcs)) s))))
 									(loop (cdr zcs) (cons (cons (cadr (car zcs)) w) s) (cons (or p 'mEqId) zps) st))))))
 
-				(define (make-lemma st h shape vars k)
-					(lets ((outer (map (λ (f) (cons f (get st f '()))) '(svars zcalls zfacts)))
-							(name hs ps body (unfold-at st h shape))
+				# 'shallow, and the state before, when the body is open on the shape's variables and d < 3
+				(define (make-lemma st0 h shape vars k d)
+					(lets ((outer (cons (cons 'shallow (get st0 'shallow #f)) (map (λ (f) (cons f (get st0 f '()))) '(svars zcalls zfacts))))
+							(name hs ps body (unfold-at st0 h shape))
 							(prems (append hs ps))
 							(hn (map (λ (i) (sym "h" i)) (iota 1 1 (+ 1 (length prems)))))
 							(start (and name (proofs-of name (take hn (length hs)) (drop hn (length hs)))))
-							(w q st (sx-eval (put (put (put st 'svars vars) 'zcalls '()) 'zfacts '()) body))
+							(w q st (sx-eval (put (put (put (put st0 'svars vars) 'zcalls '()) 'zfacts '()) 'shallow #f) body))
 							(binders (get st 'svars '())) (zcalls (get st 'zcalls '())) (zfacts (get st 'zfacts '()))
+							(shallow (get st 'shallow #f))
 							(st (fold (λ (st b) (put st (car b) (cdr b))) st outer))
 							(lname st (fresh st "s"))
 							(lm (list lname prems w zcalls (map car zfacts))))
-						(values lm
-							(remember
-								(emit st 'local lname (map (λ (y) (list 'reg y 'class '())) binders)
-									(append (zip (λ (h p) (list h p)) hn prems)
-										(map (λ (zc) (list (caddr zc) (list 'wceq (car zc) (cadr zc)))) zcalls)
-										(map (λ (f) (list (cadr f) (car f))) zfacts))
-									(list 'wceq (cons h shape) w) (or (tr start q) 'mEqId))
-								'lemmas k lm))))
+						(if (and shallow (< d 3))
+							(values 'shallow st0)
+							(values lm
+								(remember
+									(emit st 'local lname (map (λ (y) (list 'reg y 'class '())) binders)
+										(append (zip (λ (h p) (list h p)) hn prems)
+											(map (λ (zc) (list (caddr zc) (list 'wceq (car zc) (cadr zc)))) zcalls)
+											(map (λ (f) (list (cadr f) (car f))) zfacts))
+										(list 'wceq (cons h shape) w) (or (tr start q) 'mEqId))
+									'lemmas k lm)))))
 
 				# (values TRUE? PROOF ST), TRUE? unknown when a case lemma's variables leave it open, else
 				# PROOF of the condition or of its negation
@@ -654,7 +680,7 @@
 									(lets ((n st (ne st a b all-facts)))
 										(cond
 											((and (not n) (ground? st a) (ground? st b)) (error "sx-eval: no proof that these differ:" (list a b)))
-											((not n) (values 'unknown #f st))
+											((not n) (values 'unknown #f (open-on st (list 'wceq a b))))
 											((or pa pb) (values #f (list 'sxe_neJoin (or pa 'mEqId) (or pb 'mEqId) n) st))
 											(else (values #f n st)))))))
 						((wn)
