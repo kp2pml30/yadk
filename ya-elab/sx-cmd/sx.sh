@@ -10,7 +10,9 @@
 #   4. read   the output back from the judged .mm0 (extract.scm, which checks it against the shipped
 #             files itself) and write OUT, by a rename
 # --keep DIR keeps claim.mm0, joined.mm0, proof.mmb and the logs in DIR, 1 run at a time; --control C is
-# a negative control (stage.scm), for gates; --cold as for ya-prove. It needs ya-elab and mm0-c
+# a negative control (stage.scm), for gates; --cold as for ya-prove; --unit PATH, a path under RUNNER's work/
+# without extension, writes the claim and its proof as the unit PATH (unit.sh) once OUT is written. It needs
+# ya-elab and mm0-c
 set -euo pipefail
 here=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
 runtime=${runtime:-$here}
@@ -18,7 +20,7 @@ libraries=${libraries:-$runtime}
 spec=$(realpath -m -- "$here/../work")
 
 usage() {
-	echo 'usage: ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--control out|result|differ|input]' >&2
+	echo 'usage: ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--control out|result|differ|input] [--unit PATH]' >&2
 	exit 2
 }
 (($# >= 3)) || usage
@@ -27,10 +29,11 @@ in=$(realpath -e -- "$2")
 out=$(realpath -m -- "$3")
 shift 3
 cache=$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")
-keep= control=
+keep= control= unit=
 while (($#)); do
 	case $1 in
 	--keep) (($# >= 2)) || usage; keep=$(realpath -m -- "$2"); shift ;;
+	--unit) (($# >= 2)) || usage; unit=$(realpath -m -- "$2"); shift ;;
 	--cold) cache= ;;
 	--control) [[ ${2-} =~ ^(out|result|differ|input)$ ]] || usage; control=$2; shift ;;
 	*) usage ;;
@@ -58,6 +61,8 @@ else
 	trap 'rm -f -- "$tmp"; rm -rf -- "$s"' EXIT
 fi
 export RUST_MIN_STACK=67108864
+# a cold run elaborates a unit per thread, each with its own heap: at the 16 cores' default ex's premises took 10.5 GB
+export YA_LISP_JOBS=${YA_LISP_JOBS:-4}
 lisp=$(command -v ya-elab)
 
 now() { date +%s.%N; }
@@ -124,5 +129,11 @@ if ! timed prove prove; then
 fi
 timed judge judge || { echo "sx: mm0-c rejects the proof" >&2; exit 1; }
 timed read read_back || { echo "sx: nothing written" >&2; exit 1; }
+if [[ -n $unit ]]; then
+	# shellcheck source=unit.sh
+	source "$runtime/sx-cmd/unit.sh"
+	write_unit "$s" "$work" "$unit" || { echo "sx: the unit $unit not written" >&2; exit 1; }
+	echo "sx: unit $unit.scm, $unit.mm0" >&2
+fi
 echo "sx: MMB $(stat -c %s "$s/proof.mmb") bytes, joined .mm0 $(stat -c %s "$s/joined.mm0") bytes" >&2
 echo OK

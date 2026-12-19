@@ -9,8 +9,10 @@
 #             (prem-check.scm, which reads sxp_mod back)
 # B is the budget, K the table exponent, ARG... function 0's arguments. --keep DIR keeps the files in DIR, 1 run at
 # a time; --control claim|row is a negative control (prem.scm), for gates: refused by the prover, then for claim
-# the honest run's MMB judged by mm0-c against the control's claim (row's wrong row is in the proof alone). It needs ya-elab, mm0-c and the proof libraries under work/: WORK, else the first above the
-# current directory, else next to ya-elab
+# the honest run's MMB judged by mm0-c against the control's claim (row's wrong row is in the proof alone). --unit
+# PATH, a path under work/ without extension, writes the claim and its proof as the unit PATH (unit.sh). It needs
+# ya-elab, mm0-c and the proof libraries under work/: WORK, else the first above the current directory, else next
+# to ya-elab
 set -euo pipefail
 here=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
 runtime=${runtime:-$here}
@@ -25,7 +27,7 @@ fi
 work=$(realpath -m -- "$work")
 
 usage() {
-	echo 'usage: ya-prove sx-prem MODULE B K [ARG...] [--keep DIR] [--cold] [--control claim|row]' >&2
+	echo 'usage: ya-prove sx-prem MODULE B K [ARG...] [--keep DIR] [--cold] [--control claim|row] [--unit PATH]' >&2
 	exit 2
 }
 (($# >= 3)) || usage
@@ -34,10 +36,11 @@ b=$2 k=$3
 shift 3
 [[ $b =~ ^[0-9]+$ && $k =~ ^[0-9]+$ ]] || usage
 cache=$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")
-keep= args=() control=-
+keep= args=() control=- unit=
 while (($#)); do
 	case $1 in
 	--keep) (($# >= 2)) || usage; keep=$(realpath -m -- "$2"); shift ;;
+	--unit) (($# >= 2)) || usage; unit=$(realpath -m -- "$2"); shift ;;
 	--cold) cache= ;;
 	--control) [[ ${2-} =~ ^(claim|row)$ ]] || usage; control=$2; shift ;;
 	[0-9]*) [[ $1 =~ ^[0-9]+$ ]] || usage; args+=("$1") ;;
@@ -58,6 +61,8 @@ else
 	trap 'rm -rf -- "$s"' EXIT
 fi
 export RUST_MIN_STACK=67108864
+# a cold run elaborates a unit per thread, each with its own heap: at the 16 cores' default ex took 10.5 GB
+export YA_LISP_JOBS=${YA_LISP_JOBS:-4}
 lisp=$(command -v ya-elab)
 
 now() { date +%s.%N; }
@@ -147,5 +152,11 @@ if ! timed prove prove; then
 fi
 timed judge judge || { echo "sx-prem: mm0-c rejects the proof" >&2; exit 1; }
 timed check read_back || { echo "sx-prem: the theorem is not the premises asked for" >&2; exit 1; }
+if [[ -n $unit ]]; then
+	# shellcheck source=unit.sh
+	source "$here/sx-cmd/unit.sh"
+	write_unit "$s" "$work" "$unit" || { echo "sx-prem: the unit $unit not written" >&2; exit 1; }
+	echo "sx-prem: unit $unit.scm, $unit.mm0" >&2
+fi
 echo "sx-prem: MMB $(stat -c %s "$s/proof.mmb") bytes, joined .mm0 $(stat -c %s "$s/joined.mm0") bytes" >&2
 echo OK

@@ -25,6 +25,15 @@ case_() {
 	echo "ok: $name"
 }
 case_ ex "$mods/ex.sxv" 9 5 1
+# ex again as a unit for others to import, written under work/ and removed after
+unit=work/SX/cmd/prem/gate-unit-$$
+trap 'rm -f -- "$unit.scm" "$unit.mm0"; rm -rf -- "$s"' EXIT
+"$prove" sx-prem "$mods/ex.sxv" 9 5 1 --unit "$unit" >"$s/unit.log" 2>&1 || { cat "$s/unit.log" >&2; fail unit; }
+[[ $(head -1 "$unit.mm0") == 'import "lemmas.mm0";' ]] || fail "unit: its import is not relative"
+grep -q '^theorem sxp_premises: ' "$unit.mm0" || fail "unit: no sxp_premises"
+grep -qF "(define F (unit \"SX/cmd/prem/gate-unit-$$\"))" "$unit.scm" || fail "unit: not the unit"
+! grep -q '^(\(def\|theorem\|import-unit\|generate\) P ' "$unit.scm" || fail "unit: a form on P"
+echo "ok: unit"
 case_ empty "$mods/empty.sxv" 1 1
 case_ unfit "$mods/unfit.sxv" 9 5
 case_ ops "$prem/ops.sxv" 9 5 7
