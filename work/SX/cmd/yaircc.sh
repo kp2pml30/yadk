@@ -3,7 +3,7 @@
 # amd64 ELF OUT. yair.scm translates IN (untrusted) to the backend's blocks L and data D; `ya-prove sx
 # work/SX/cmd/bk.scm` proves `sx_cmd_result: p4c_compile_cv L D = sx_ok O`, which mm0-c checks, and writes OUT
 # from that theorem. work/SX/cmd/bke2e's `sxc_bk_e2e` turns it into R3's `p4c_refines` for OUT under the premises
-# printed as left, none of them proved per run.
+# printed as left (Li, Di, O there: the theorem's blocks, data and octets), none of them proved per run.
 # Usage: yaircc.sh IN.yair OUT.elf [--keep DIR]
 # DIR (default OUT.proof) gets term.in (the translated L and D, to audit) and bk/ (claim.mm0, joined.mm0,
 # proof.mmb, logs). Nothing is written unless all succeeds. Exit 1 IN refused, 2 usage, 3 the prover or mm0-c
@@ -33,6 +33,10 @@ if ! "$prove" sx work/SX/cmd/bk.scm "$s/term.in" "$s/out.elf" --keep "$s/bk" >"$
 fi
 theorem=$(grep '^theorem sx_cmd_result: ' "$s/bk/joined.mm0") || err "no sx_cmd_result in the judged .mm0" 3
 [[ $theorem == "theorem sx_cmd_result: \$ p4c_compile_cv "* ]] || err "the theorem is not about p4c_compile_cv" 3
+# the premises of sxc_bk_e2e but its hc, which the theorem above is
+premises=$(awk '/^theorem sxc_bk_e2e /{on=1} on{printf "%s ", $0} on&&/[$];$/{exit}' work/SX/cmd/bke2e.mm0 | tr -s ' ' |
+	grep -o '(h[A-Za-z]*: [$][^$]*[$])' | grep -v '^(hc:' | sed 's/^(\(h[A-Za-z]*\): [$] \(.*\) [$])$/  - \1: \2/') ||
+	err "no premises of sxc_bk_e2e in work/SX/cmd/bke2e.mm0" 3
 mv -- "$s/bk.log" "$s/bk/ya-prove.log"
 chmod +x "$s/out.elf"
 mv -T -- "$s/out.elf" "$out"
@@ -40,8 +44,6 @@ mv -T -- "$s" "$keep"
 trap - EXIT
 echo "$me: term: $keep/term.in"
 echo "$me: theorem: $theorem"
-# the premises of sxc_bk_e2e but its hc, which the theorem above is
 echo "$me: premises left:"
-awk '/^theorem sxc_bk_e2e /{on=1} on{printf "%s ", $0} on&&/\$;$/{exit}' work/SX/cmd/bke2e.mm0 | tr -s ' ' |
-	grep -o '(h[A-Za-z]*: \$[^$]*\$)' | grep -v '^(hc:' | sed 's/^(\(h[A-Za-z]*\): \$ \(.*\) \$)$/  - \1: \2/'
+echo "$premises"
 echo "$me: wrote $out ($(wc -c <"$out") octets)"
