@@ -7,6 +7,13 @@ def sxb_idx (X: class): class = $ sxb_sp sxb_idxR sxb_idxC sym_cz cz X $;
 theorem sxb_idxZ: $ sxb_idx sx_cz = cz $;
 theorem sxb_idxSet (X: class): $ sx_isc_Idx X -> ws_isSet (sxb_idx X) $;
 theorem sxb_idxS (X: class): $ sx_isc_Idx X -> sxb_idx (sx_s X) = ir_s (sxb_idx X) $;
+theorem sxc_ifSet (p: wff) (A B: class): $ ws_isSet A -> ws_isSet B -> ws_isSet (ws_if p A B) $;
+--| Width: `w1 w8 w64` to `ir_w1 ir_w8 ir_w64`
+def sxb_wd (X: class): class = $ sxb_case sym_w1 ir_w1 (sxb_case sym_w8 ir_w8 ir_w64 X) X $;
+theorem sxb_wd1: $ sxb_wd sx_w1 = ir_w1 $;
+theorem sxb_wd8: $ sxb_wd sx_w8 = ir_w8 $;
+theorem sxb_wd64: $ sxb_wd sx_w64 = ir_w64 $;
+theorem sxb_wdSet (X: class): $ ws_isSet (sxb_wd X) $;
 theorem sxc_ir_n1: $ sxb_idx c_ir_n1 = ir_n1 $;
 theorem sxc_ir_n2: $ sxb_idx c_ir_n2 = ir_n2 $;
 theorem sxc_ir_n3: $ sxb_idx c_ir_n3 = ir_n3 $;

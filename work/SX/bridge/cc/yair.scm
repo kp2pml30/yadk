@@ -51,6 +51,19 @@
 						(mtbird (Lsyl Teqeq1 (La1i sx_headNode)) (La1i (sxn_necom sym_cz_ne_s))))))
 				(tr S `(sylc sxb_apEq ,refl (sylc ws_prEq ,refl (Lsyl sxb_spEq ,rX)))
 					`(sylc sxb_idxCAt ,sX sxb_idxSet))))
+		(theorem F pub sxc_ifSet ((p wff) (A B class)) #"ws_isSet A -> ws_isSet B -> ws_isSet (ws_if p A B)"
+			'(exp @ casesd (exp @ sylc sxb_setEq (Lsyl Teqcom (Lsyl ws_ifT anr)) anll)
+				(exp @ sylc sxb_setEq (Lsyl Teqcom (Lsyl ws_ifF anr)) anlr)))
+		# Width: `w1 w8 w64` to `ir_w1 ir_w8 ir_w64`
+		(def F sxb_wd ((X class)) class #"sxb_case sym_w1 ir_w1 (sxb_case sym_w8 ir_w8 ir_w64 X) X")
+		(theorem F pub sxb_wd1 () #"sxb_wd sx_w1 = ir_w1" 'sxb_caseT)
+		(theorem F pub sxb_wd8 () #"sxb_wd sx_w8 = ir_w8" '(mEqTr (ax_mp (sxn_necom sym_w1_ne_w8) sxb_caseF) sxb_caseT))
+		(theorem F pub sxb_wd64 () #"sxb_wd sx_w64 = ir_w64"
+			'(mEqTr (ax_mp (sxn_necom sym_w1_ne_w64) sxb_caseF) (ax_mp (sxn_necom sym_w8_ne_w64) sxb_caseF)))
+		(theorem F pub sxb_wdSet ((X class)) #"ws_isSet (sxb_wd X)"
+			(lets ((n1 '(ax_mp ir_czIsSet (ax_mp ir_czIsSet ir_pairIsSet)))
+					(n2 `(ax_mp ,n1 (ax_mp ir_czIsSet ir_pairIsSet))))
+				`(ax_mp (ax_mp ,n2 (ax_mp ,n1 sxc_ifSet)) (ax_mp ir_czIsSet sxc_ifSet))))
 		# the Idx constant `(s P)`, P with k `s` over `cz`, from the bridge `pb` of P
 		(define (sxc-idx k pb)
 			(let loop ((k k) (t 'sx_isc_Idx_cz))
