@@ -165,7 +165,11 @@
 			(fold (λ (m r) (let ((h (car (list-ref r 4)))) (put m h (append (get m h '()) (list r))))) empty
 				(filter (λ (r) (pair? (list-ref r 4))) rs)))
 
-		# PRED/HEAD of a fact: its predicate and the head of its first argument, * for a variable or none
+		# the argument intros are indexed by: the class of X e. T, as X is mostly a variable; else the first
+		(define (intro-arg pred args)
+			(cond ((null? args) #f) ((and (eq? pred 'wcel) (pair? (cdr args))) (cadr args)) (else (car args))))
+
+		# PRED/HEAD of a fact: its predicate and the head of its intro-arg, * for a variable or none
 		(define (intro-key pred a vars)
 			(sym pred "/" (cond ((pair? a) (car a)) ((and a (not (memq a vars))) a) (else "*"))))
 
@@ -174,7 +178,7 @@
 			(fold
 				(λ (m in)
 					(lets ((t (env-thm env (cdr in))) (c (cdr (premises (list-ref t 4))))
-							(k (intro-key (car c) (and (pair? (cdr c)) (cadr c)) (map binder-name (caddr t)))))
+							(k (intro-key (car c) (intro-arg (car c) (cdr c)) (map binder-name (caddr t)))))
 						(put m k (append (get m k '()) (list in)))))
 				empty (zip cons (iota 0 1 (length names)) names)))
 
@@ -638,7 +642,7 @@
 		# argument, of that head's body when it is a constructor or symbol, and of any argument
 		(define (intros-for st w)
 			(lets ((idx (get st 'intros empty)) (env (env-of st))
-					(a (and (pair? (cdr w)) (let ((x (cadr w))) (if (pair? x) (view st x) x))))
+					(a (let ((x (intro-arg (car w) (cdr w)))) (if (pair? x) (view st x) x)))
 					(d (and (pair? a) (or (ctor? st (car a)) (sdef? st (car a))) (def-of env (car a))))
 					(b (and (open-body? d) (pair? (def-value d)) (car (def-value d))))
 					(keys (filter (λ (x) x) (list (and (pair? a) (car a)) (and b (not (eq? b (car a))) b) "*")))
@@ -684,18 +688,27 @@
 			(lets ((args st (gather st (λ (st x) (if (tree? st x) (intern-tree st x) (values x st))) (cdr w)))
 					(w (cons (car w) args)) (k (key w)) (closed (ground? st w)) (m (and closed (memo st 'facts k))))
 				(cond
+					((equal? m '(none)) (values #f st))
 					((and m (pair? m)) (values (cadr m) st))
 					(m (values m st))
 					((assoc w (get st 'zfacts '())) => (λ (b) (values (cadr b) st)))
 					# on bare variables the fact itself: an intro would assume its premises, which may be false
 					((and (pair? args) (all (λ (x) (svar? st x)) args)) (hyp st w))
+					# a fact its own search needs (intros that conclude each other) is cut there, and a failure
+					# below a cut not remembered
+					((get (get st 'pending empty) k #f) (values #f (put st 'cut #t)))
 					(else
-						(lets ((p st (by-intros st w facts)))
+						(lets ((pend (get st 'pending empty)) (cut0 (get st 'cut #f))
+								(p st (by-intros (put (put st 'pending (put pend k #t)) 'cut #f) w facts))
+								(cut (get st 'cut #f))
+								(st (put (put st 'pending pend) 'cut (or cut0 cut))))
 							(cond
 								((and p closed (small? p fact-inline)) (values p (remember st 'facts k (list 'inline p))))
 								((and p closed) (emit-fact st k w p))
 								(p (values p st))
 								((and (not closed) (all (λ (x) (or (svar? st x) (ground? st x))) args)) (hyp st w))
+								# a closed fact no intro proves is not searched again
+								((and closed (not cut)) (values #f (remember st 'facts k '(none))))
 								(else (values #f st))))))))
 
 		(define sx-eval
