@@ -5,3 +5,5 @@ theorem sxc_irlLen (T E X: class) {a b w v: set} (hE: $ a ec. T -> ws_isSet (sxb
   $ sx_isc_IrList T X -> sx_isNat (c_irl_len X) /\ natv (c_irl_len X) = bk_len (sxb_gl E X) $;
 theorem sxc_hLenP (T E: class) {a b w v x: set} (hE: $ a ec. T -> ws_isSet (sxb_ap E a) $) (hS: $ a ec. T -> sx_sized a $):
   $ sxc_hLen E T $;
+theorem sxc_irlList (T E X: class) {a b w v: set} (hE: $ a ec. T -> ws_isSet (sxb_ap E a) $) (hS: $ a ec. T -> sx_sized a $):
+  $ sx_isc_IrList T X -> bk_list (sxb_gl E X) (bk_len (sxb_gl E X)) $;

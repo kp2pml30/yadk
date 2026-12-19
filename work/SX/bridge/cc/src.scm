@@ -47,6 +47,14 @@
 					(e2 `(sylc sxa_ltV ,z ,nN))
 					(p1 `(mpbid (bitrd ,e1 ,e2) anr)))
 				`(exp (mpbid (bitrd (La1i (ax_mp natv_Z sxs_ltCgL)) (Lsyl ordLtCongR (Lsyl sxc_bk_nb anl))) ,p1))))
+		(theorem F sxs_blkEl ((a set)) #"a ec. sxt_c_Block sxt_c_CodeVal -> ws_isSet (sxb_ap (sxb_blkG sxb_codeG) a)"
+			(let ((bs '(Lsyl sxb_blkSet (Lsyl sx_isc_Block_elE sx_elOf))))
+				`(sylc sxb_setEq (Lsyl Teqcom (sylc sxb_blkGAt (La1i ws_setSet) ,bs)) ,bs)))
+		(theorem F sxs_blkAll ((a set)) #"a ec. sxt_c_Block sxt_c_CodeVal -> sx_sized a"
+			(with-dummies (x1) '(ax_mp (ax_mp sxt_c_CodeValSized sxt_c_BlockSized) sxx_inT)))
+		(theorem F pub sxs_list ((L class))
+			(s "sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> bk_list " Ld " " nb)
+			(with-dummies (a1 b1 w1 v1) '(sxc_irlList sxs_blkEl sxs_blkAll)))
 		(define (hyp n i) (if (= i n) (if (= n 1) 'Lid 'anr) (list 'Lsyl (hyp (- n 1) i) 'anl)))
 		(define (curry n pf) (if (<= n 1) pf (list 'exp (curry (- n 1) pf))))
 		(define (at path pf) (fold (λ (acc p) (list 'Lsyl p acc)) pf path))
@@ -54,15 +62,15 @@
 		(theorem F pub sxs_srcFrom ((L D class) (bound i j set))
 			(s "sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> (" blk " -> A. j (" (wb "j") " -> p4c_blockOk " Ld " " Dd " j)) -> ("
 				bvs " -> A. i A. j (" (wb "i") " -> " (wb "j") " -> bk_bv " Ld " i = bk_bv " Ld " j -> i = j)) -> ("
-				dat " -> bk_dataOk " Ld " (p4_old " Dd ")) -> (" hps " -> p4c_heapsOk " Dd ") -> bk_list " Ld " " nb
-				" -> ir_valid (bk_prog " Ld ") -> p4c_src_cv L D = sx_True -> p4c_src " Ld " " Dd)
-			(lets ((h (λ (i) (hyp 8 i)))
-					(sp `(Lsyl sxs_split ,(h 8)))
+				dat " -> bk_dataOk " Ld " (p4_old " Dd ")) -> (" hps " -> p4c_heapsOk " Dd
+				") -> ir_valid (bk_prog " Ld ") -> p4c_src_cv L D = sx_True -> p4c_src " Ld " " Dd)
+			(lets ((h (λ (i) (hyp 7 i)))
+					(sp `(Lsyl sxs_split ,(h 7)))
 					(c (λ path (at path sp)))
 					(pos `(sylc sxs_nbPos ,(h 1) ,(c 'anl)))
 					(blkOk `(Lmpd ,(c 'anr 'anl 'anl) ,(h 2)))
 					(bvOk `(Lmpd ,(c 'anr 'anl 'anr) ,(h 3)))
 					(dOk `(Lmpd ,(c 'anr 'anr 'anl) ,(h 4)))
 					(hOk `(Lmpd ,(c 'anr 'anr 'anr) ,(h 5))))
-				(curry 8 `(iand (iand ,(h 6) ,pos) (iand ,blkOk (iand (iand ,bvOk (iand ,dOk ,hOk)) ,(h 7)))))))
+				(curry 7 `(iand (iand (Lsyl sxs_list ,(h 1)) ,pos) (iand ,blkOk (iand (iand ,bvOk (iand ,dOk ,hOk)) ,(h 6)))))))
 		))
