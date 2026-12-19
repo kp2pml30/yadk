@@ -5,6 +5,9 @@ import "../nat/p4c.mm0";
 import "walk.mm0";
 import "blob.mm0";
 import "p4imgc.mm0";
+import "bsz.mm0";
+import "pe.mm0";
+import "encd.mm0";
 theorem sxc_cg_p4_image_1 (E V D Xc Yc: class): $ Xc = Yc -> p4_image E Xc V D = p4_image E Yc V D $;
 --| `p4c_image` at E's instance from the image bridge at the slot count `natv (c_p4c_total L)`
 theorem sxc_p4c_imageCv (G L Ld D: class): $ natv (c_p4c_total L) = p4c_total Ld ->
@@ -50,9 +53,6 @@ theorem sxc_p4c_compileK (G K L D: class) {k: set}: $ sx_isc_IrList (sxt_c_Block
 --| With sx-bytes' `sxc_p4_imageB` under `p4c_ok`: the slot and cell facts in wave 2's shapes
 theorem sxc_p4c_compileC (G K L D: class) {k a c: set}:
   $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_Data sxt_c_CodeVal D ->
-  A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len L)) ->
-    p4c_gs (sxb_gl (sxb_blkG K) L) (natv k) (ms (bk_n (sxb_gl (sxb_blkG K) L) (natv k))) = natv (c_p4c_bsz (c_irl_nth_or L k sx_Z))) ->
-  natv (list_len (c_p4c_E__at_cv_eq L D)) = p4c_total (sxb_gl (sxb_blkG K) L) ->
   A. k (word_below (p4c_total (sxb_gl (sxb_blkG K) L)) k ->
     x_at (p4c_E (sxb_gl (sxb_blkG K) L) (sxb_data G D)) k = bk_at (sxb_irl sxb_bytesG (c_p4c_E__at_cv_eq L D)) k) ->
   natv (list_len (c_p4c_DV__at_cv_eq L D)) = bk_ncells (p4_old (sxb_data G D)) ->
@@ -60,3 +60,11 @@ theorem sxc_p4c_compileC (G K L D: class) {k a c: set}:
     A. c (p4c_dcell (sxb_gl (sxb_blkG K) L) (sxb_data G D) (natv k) c <-> c = natv (list_nth_or (c_p4c_DV__at_cv_eq L D) k sx_Z))) ->
   sxpb_hOk D -> p4c_src (sxb_gl (sxb_blkG K) L) (sxb_data G D) ->
   sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile (sxb_gl (sxb_blkG K) L) (sxb_data G D) $;
+--| At the invocation's blocks and data: the cells from wave 2's `sxbv_dvCellTop`, the block sizes from bsz's `sxz_blk`
+theorem sxc_p4c_compileTop (M A B K X2 X1: class) {k a c: set}:
+  $ sx_isc_Module M -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat K -> X2 = c_r34_data M A B K ->
+  c_r34_blocks M = sx_Some X1 ->
+  A. k (word_below (p4c_total (sxb_gl (sxb_blkG sxb_codeG) X1)) k ->
+    x_at (p4c_E (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2)) k = bk_at (sxb_irl sxb_bytesG (c_p4c_E__at_cv_eq X1 X2)) k) ->
+  sxpb_hOk X2 -> p4c_src (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) ->
+  sxc_out (c_p4c_compile__at_cv_eq X1 X2) = p4c_compile (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) $;
