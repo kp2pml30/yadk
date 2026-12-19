@@ -1,6 +1,4 @@
 import "nat.mm0";
-theorem sxr_OptionMono (T: class): $ sx_mono (sxr_Option T) $;
-theorem sx_isOptionInv (T: class) (X: class): $ sx_isOption T X -> X = sx_None \/ sx_head X = sym_Some /\ sx_arg1 X e. T $;
 def isqrt_r (C1: class): class = $ nat_dbl C1 $;
 theorem isqrt_rEq (C1: class) (Y1: class): $ C1 = Y1 -> isqrt_r C1 = isqrt_r Y1 $;
 theorem isqrt_rSet (C1: class): $ ws_isSet C1 -> ws_isSet (isqrt_r C1) $;

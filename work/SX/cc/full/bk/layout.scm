@@ -12,4 +12,4 @@
 		(define F (unit "SX/cc/full/bk/layout"))
 		(import-unit F SX/cc/full/bk/emit:F)
 		(import-unit F SX/cc/full/yair:F)
-		(generate F (sx-export sx-cc-bk-layout "" (list (cons sx-cc-yair "c_")) 'best))))
+		(generate F (sx-export sx-cc-bk-layout "" (list (cons sx-cc-yair "c_"))))))
