@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cost of the evaluator per run FAMILY:N of bench/FAMILYN.scm: inc, nat_inc (2^N - 1) = 2^N (N
-# recursive calls, over tests/recax); dbl, nat_dbl on N B1-nodes (1 call on a literal N deep, over
+# recursive calls, track E's export over tests/pilot); dbl, nat_dbl on N B1-nodes (1 call on a literal N deep, over
 # tests/fns; past 8192 nodes the literal is named by defs of 1024 nodes each); cdbl, track C's dbl
 # on N (N recursive calls, over tests/crec); isqrt, track E's isqrt (2^N - 1) = 2^(N/2) - 1, N even
 # (over tests/pilot); tmpl:0, tests/tmpl (frontend templates over E's cc/full/fe/tmpl), per call; pad,
@@ -26,7 +26,7 @@ calc() { awk "BEGIN { print $1 }"; }
 source "$d/bench/lits.sh"
 
 # base_of FAMILY: the unit the runs are measured over; unit_of FAMILY N: the run's unit
-base_of() { case $1 in inc) echo $d/tests/recax ;; dbl) echo $d/tests/fns ;; cdbl) echo $d/tests/crec ;; isqrt) echo $d/tests/pilot ;; tmpl) echo work/SX/cc/full/fe/tmpl ;; pad) echo $d/bench/padbase ;; esac; }
+base_of() { case $1 in inc) echo $d/tests/pilot ;; dbl) echo $d/tests/fns ;; cdbl) echo $d/tests/crec ;; isqrt) echo $d/tests/pilot ;; tmpl) echo work/SX/cc/full/fe/tmpl ;; pad) echo $d/bench/padbase ;; esac; }
 unit_of() { case $1 in tmpl) echo $d/tests/tmpl ;; *) echo $d/bench/$1$2 ;; esac; }
 
 # run PROOF MODEL OUT: elaborate on a copy of the primed cache, judge with mm0-c; OUT/elab, OUT/check seconds

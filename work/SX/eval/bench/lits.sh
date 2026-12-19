@@ -6,7 +6,7 @@ nest() { awk -v h="$1" -v n="$2" -v l="$3" 'BEGIN { for (i = 0; i < n; i++) prin
 # goal FAMILY N: the .mm0 of bench/FAMILYN
 goal() {
 	case $1 in
-	inc) printf 'import "%s";\ntheorem inc%s: $ nat_inc (%s) = %s $;\n' "$PWD/$d/tests/recax.mm0" "$2" "$(nest sx_B1 "$2" sx_Z)" \
+	inc) printf 'import "%s";\ntheorem inc%s: $ nat_inc (%s) = %s $;\n' "$PWD/$d/tests/pilot.mm0" "$2" "$(nest sx_B1 "$2" sx_Z)" \
 		"$(nest sx_B0 "$2" 'sx_B1 sx_Z')" ;;
 	dbl) local x n=$2 c=1024 i prev=sx_Z
 		printf 'import "%s";\n' "$PWD/$d/tests/fns.mm0"
