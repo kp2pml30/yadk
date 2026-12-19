@@ -69,6 +69,23 @@
 			"sxf_bk_blk"
 		],
 		[
+			"src-blk-first-match",
+			[
+				[
+					"SX/cc/bk/layout.scm",
+					"(Some ,j))) (('Some _) 'None))",
+					"(Some ,j))) (('Some _) found))"
+				],
+				[
+					"SX/cc/full/bk/cv.mm0",
+					"sx_Some (ws_fst (ws_snd (ws_snd X)))))))) sx_None) (rec_app R",
+					"sx_Some (ws_fst (ws_snd (ws_snd X)))))))) (ws_snd (ws_snd (ws_snd X)))) (rec_app R"
+				]
+			],
+			"SX/bridge/cc/findeq",
+			"sxf_blkHitS"
+		],
+		[
 			"src-cv-no-addr",
 			[
 				[
