@@ -1,0 +1,24 @@
+import "enc.mm0";
+import "cv.mm0";
+import "hyp.mm0";
+import "jcode.mm0";
+--| The case equation of `c_irl_list` on a pair
+theorem sxbv_ilC (X: class): $ ws_isSet X -> sx_sized X -> ~ sx_head X = sym_nil -> c_irl_list X = sx_Cons (sx_arg1 X) (c_irl_list (sx_arg2 X)) $;
+--| A data cell's kind: its value's tag as its type's
+def sxbv_kd (Y V: class): wff =
+  $ (((sx_head Y = sym_tWord -> sx_head V = sym_wordV) /\ (sx_head Y = sym_tCode -> sx_head V = sym_codeV)) /\
+    (sx_head Y = sym_tTable -> sx_head V = sym_handleV)) /\ (sx_head Y = sym_tMem -> sx_head V = sym_handleV) $;
+--| `sxbv_dvCellD` at code values: the decoded blocks' sizes, and each frame and table cell in its row and of its type's kind
+theorem sxbv_dvCellCv (X1 X2 N: class) {g x l y u a i j r s t k b n p v m c d: set}:
+  $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len X1)) -> p4c_gs (sxb_gl (sxb_blkG sxb_codeG) X1) (natv k)
+    (ms (bk_n (sxb_gl (sxb_blkG sxb_codeG) X1) (natv k))) = natv (c_p4c_bsz (c_irl_nth_or X1 k sx_Z))) ->
+  A. j (sx_isNat j -> paLT (natv j) (natv (c_bk_k X1 sx_Z)) -> paLT (natv j) (natv (c_irl_len (c_bk_dp (c_p4_old X2)))) /\
+    sxbv_kd (c_irl_nth_or (c_bk_sig X1 sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old X2)) j (sx_wordV sx_Z))) ->
+  A. s (sx_isNat s -> A. t (sx_isNat t -> paLT (natv s) (natv (c_irl_len (c_bk_dt (c_p4_old X2)))) ->
+    paLT (natv t) (natv (c_bk_ncell (c_p4_old X2))) ->
+    paLT (natv t) (natv (c_irl_len (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old X2)) s sx_Z)))) /\
+    sxbv_kd (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old X2)) s sx_Z))
+      (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old X2)) s sx_Z)) t (sx_wordV sx_Z)))) ->
+  sx_isNat N -> paLT (natv N) (natv (list_len (c_p4c_DV__at_cv_eq X1 X2))) ->
+  p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv N) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) N sx_Z)) $;
