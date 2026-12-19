@@ -1,4 +1,4 @@
-# The case equations of the node walks `c_bk_spine`, `c_bk_tx`, `c_bk_opt_list` and of `list_nth_or`, by E's `F_eq`
+# The case equations of the node walks `c_bk_spine`, `c_bk_tx`, `c_bk_opt_list`, `c_bk_opt_blocks` and of `list_nth_or`, `c_irl_nth_or`, by E's `F_eq`
 (define-library (SX bridge cc eqs)
 	(import (owl toplevel)
 		(core file)
@@ -33,5 +33,14 @@
 						(list '(ws_isSet L) '(ws_isSet N) '(ws_isSet D) '(sx_sized L) (isnt 'L 'sym_Nil) (is 'N 'sym_Z)) '(sx_arg1 L))
 					(c 'sxbe_nthS 'list_nth_or '(L N D)
 						(list '(ws_isSet L) '(ws_isSet N) '(ws_isSet D) '(sx_sized L) (isnt 'L 'sym_Nil) (isnt 'N 'sym_Z))
-						'(list_nth_or (sx_arg2 L) (nat_pred N) D)))))
+						'(list_nth_or (sx_arg2 L) (nat_pred N) D))
+					(c 'sxbe_blocksNil 'c_bk_opt_blocks '(X) (list '(ws_isSet X) '(sx_sized X) (is 'X 'sym_nil)) '(sx_nil))
+					(c 'sxbe_blocksPair 'c_bk_opt_blocks '(X) (list '(ws_isSet X) '(sx_sized X) (isnt 'X 'sym_nil))
+						'(sx_pair (sx_Some (sx_arg1 X)) (c_bk_opt_blocks (sx_arg2 X))))
+					(c 'sxbe_irlNil 'c_irl_nth_or '(L N D) (list '(ws_isSet L) '(ws_isSet N) '(ws_isSet D) '(sx_sized L) (is 'L 'sym_nil)) 'D)
+					(c 'sxbe_irlZ 'c_irl_nth_or '(L N D)
+						(list '(ws_isSet L) '(ws_isSet N) '(ws_isSet D) '(sx_sized L) (isnt 'L 'sym_nil) (is 'N 'sym_Z)) '(sx_arg1 L))
+					(c 'sxbe_irlS 'c_irl_nth_or '(L N D)
+						(list '(ws_isSet L) '(ws_isSet N) '(ws_isSet D) '(sx_sized L) (isnt 'L 'sym_nil) (isnt 'N 'sym_Z))
+						'(c_irl_nth_or (sx_arg2 L) (nat_pred N) D)))))
 		(generate F (λ (env m) (map (λ (c) (c env)) cases)))))

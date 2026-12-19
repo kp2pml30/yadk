@@ -17,3 +17,11 @@ theorem sxbe_nthZ (L N D: class): $ ws_isSet L -> ws_isSet N -> ws_isSet D -> sx
   list_nth_or L N D = sx_arg1 L $;
 theorem sxbe_nthS (L N D: class): $ ws_isSet L -> ws_isSet N -> ws_isSet D -> sx_sized L -> ~ sx_head L = sym_Nil -> ~ sx_head N = sym_Z ->
   list_nth_or L N D = list_nth_or (sx_arg2 L) (nat_pred N) D $;
+theorem sxbe_blocksNil (X: class): $ ws_isSet X -> sx_sized X -> sx_head X = sym_nil -> c_bk_opt_blocks X = sx_nil $;
+theorem sxbe_blocksPair (X: class): $ ws_isSet X -> sx_sized X -> ~ sx_head X = sym_nil ->
+  c_bk_opt_blocks X = sx_pair (sx_Some (sx_arg1 X)) (c_bk_opt_blocks (sx_arg2 X)) $;
+theorem sxbe_irlNil (L N D: class): $ ws_isSet L -> ws_isSet N -> ws_isSet D -> sx_sized L -> sx_head L = sym_nil -> c_irl_nth_or L N D = D $;
+theorem sxbe_irlZ (L N D: class): $ ws_isSet L -> ws_isSet N -> ws_isSet D -> sx_sized L -> ~ sx_head L = sym_nil -> sx_head N = sym_Z ->
+  c_irl_nth_or L N D = sx_arg1 L $;
+theorem sxbe_irlS (L N D: class): $ ws_isSet L -> ws_isSet N -> ws_isSet D -> sx_sized L -> ~ sx_head L = sym_nil -> ~ sx_head N = sym_Z ->
+  c_irl_nth_or L N D = c_irl_nth_or (sx_arg2 L) (nat_pred N) D $;
