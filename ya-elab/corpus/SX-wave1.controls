@@ -1,6 +1,21 @@
 {
 	"spec": [
 		[
+			"tconst-table",
+			"def c_fe_tConst (X1: class) (X2: class): class = $ sx_op (sx_fTable c_fe_hOS",
+			"def c_fe_tConst (X1: class) (X2: class): class = $ sx_op (sx_fTable c_fe_hK"
+		],
+		[
+			"op-shr-tag",
+			"(ws_if (sx_head X = sym_fShr32) ir_fShr32 ir_fShl32)",
+			"(ws_if (sx_head X = sym_fShr32) ir_fShl32 ir_fShl32)"
+		],
+		[
+			"z0-code-order",
+			"(sx_pair c_fe_cInvoke (sx_pair sx_CNil",
+			"(sx_pair c_fe_cRet (sx_pair sx_CNil"
+		],
+		[
 			"t0-two-elements",
 			"def c_bk_T0: class = $ sx_Cons c_x_movRax sx_Nil $;",
 			"def c_bk_T0: class = $ sx_Cons c_x_movRax (sx_Cons c_x_movRax sx_Nil) $;"

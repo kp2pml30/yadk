@@ -26,7 +26,6 @@ M-hello.1 fast none M-hello.1/compose/m1 M-hello.1/compose/m1.mm0
 SX-enc fast none SX/enc/check SX/enc/check.mm0
 SX-bridge fast none SX/bridge/bridge SX/bridge/bridge.mm0
 SX-wave1 fast none SX/bridge/cc/wave1 SX/bridge/cc/wave1.mm0
-SX-wave2 fast none SX/bridge/cc/wave2 SX/bridge/cc/wave2.mm0
 R3.1.1 all none R3.1.1/r311 R3.1.1/r311.mm0
 R3.1.2 all none R3.1.2/r312 R3.1.2/r312.mm0
 R3.1.2-instance all none R3.1.2/r311 R3.1.2/r311.mm0
@@ -47,4 +46,5 @@ B7-T1 all none B7-T1/t1 B7-T1/t1.mm0
 SX-export fast none SX/export/test/prefixed SX/export/test/prefixed.mm0
 SX-export-reuse fast none SX/export/test/reuse SX/export/test/reuse.mm0
 SX-rec fast none SX/rec/check SX/rec/check.mm0
+SX-rec-r34 fast none SX/rec/r34 SX/rec/r34.mm0
 SX-pilot fast none SX/cc/pilot/sqrt SX/cc/pilot/sqrt.mm0

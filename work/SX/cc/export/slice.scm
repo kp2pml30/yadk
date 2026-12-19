@@ -1,8 +1,7 @@
-# The part of an SX program the export takes before recursion (track C): its types and the functions that
-# reach no recursive function, its deps cut the same way; instances only of such functions
-#   (sx-cc-slice PROGRAM [PREFIX [((DEP-PROGRAM . PREFIX) ...)]])   the arguments of sx-export for that part,
-#                                                                    typing best-effort
-#   (sx-cc-blocked PROGRAM)                                          ((F . RECURSIVE-CALLEES) ...) left out
+# The part of an SX program the export takes: its types and the functions that reach none of BLOCKED (functions the
+# export cannot take yet), its deps cut the same way; instances only of such functions; best-effort typing
+#   (sx-cc-slice PROGRAM [PREFIX [((DEP-PROGRAM . PREFIX) ...) [BLOCKED]]])   the arguments of sx-export for that part
+#   (sx-cc-blocked PROGRAM)                                                  ((F . RECURSIVE-CALLEES) ...)
 (define-library (SX cc export slice)
 	(import (owl toplevel)
 		(only (SX lisp sx) sx-program-deps sx-program-types sx-program-fns sx-program-instances sx-fn-name sx-fn-body))
@@ -46,7 +45,9 @@
 				(filter (λ (e) (memq (car e) own)) (blocked (call-graph prog)))))
 
 		(define (sx-cc-slice prog . opts)
-			(lets ((out (map car (blocked (call-graph prog))))
+			(lets ((graph (call-graph prog))
+					(roots (if (and (pair? opts) (pair? (cdr opts)) (pair? (cddr opts))) (caddr opts) '()))
+					(out (filter (λ (f) (or (memq f roots) (any (λ (g) (memq g roots)) (reach graph f)))) (map car graph)))
 					(keep? (λ (f) (not (memq (sx-fn-name f) out))))
 					(cut1 (λ (p deps)
 						(list 'sx-program deps (sx-program-types p) (filter keep? (sx-program-fns p))
