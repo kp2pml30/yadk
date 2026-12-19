@@ -166,20 +166,24 @@
 			(fold (λ (m r) (let ((h (car (list-ref r 4)))) (put m h (append (get m h '()) (list r))))) empty
 				(filter (λ (r) (pair? (list-ref r 4))) rs)))
 
-		# the argument intros are indexed by: the class of X e. T, as X is mostly a variable; else the first
-		(define (intro-arg pred args)
-			(cond ((null? args) #f) ((and (eq? pred 'wcel) (pair? (cdr args))) (cadr args)) (else (car args))))
+		# an intro is indexed by PRED/I/HEAD, its conclusion's first argument I that is no variable and its
+		# head; by PRED/* when all are variables, tried after the others as such a rule fits any fact
+		(define (intro-key pred args vars)
+			(let loop ((as args) (i 0))
+				(cond
+					((null? as) (sym pred "/*"))
+					((pair? (car as)) (sym pred "/" i "/" (car (car as))))
+					((not (memq (car as) vars)) (sym pred "/" i "/" (car as)))
+					(else (loop (cdr as) (+ i 1))))))
 
-		# PRED/HEAD of a fact: its predicate and the head of its intro-arg, * for a variable or none
-		(define (intro-key pred a vars)
-			(sym pred "/" (cond ((pair? a) (car a)) ((and a (not (memq a vars))) a) (else "*"))))
-
-		# intros by intro-key of their conclusion: ((POSITION . NAME) ...), in their order
-		(define (intro-index env names)
+		# intros by intro-key of their conclusion: ((POSITION . NAME) ...), in their order; of the first LEAD
+		# names, those that fit any fact are PRED/^, tried with the keyed ones
+		(define (intro-index env names lead)
 			(fold
 				(λ (m in)
 					(lets ((t (env-thm env (cdr in))) (c (cdr (premises (list-ref t 4))))
-							(k (intro-key (car c) (intro-arg (car c) (cdr c)) (map binder-name (caddr t)))))
+							(k (intro-key (car c) (cdr c) (map binder-name (caddr t))))
+							(k (if (and (eq? k (sym (car c) "/*")) (< (car in) lead)) (sym (car c) "/^") k)))
 						(put m k (append (get m k '()) (list in)))))
 				empty (zip cons (iota 0 1 (length names)) names)))
 
@@ -201,7 +205,7 @@
 						(cons 'sdefs (fold (λ (m n) (if (sym-def? env n) (put m n #t) m)) empty (cadr (env-names env))))
 						(cons 'intros
 							(let ((have (λ (ns) (filter (λ (n) (and (env-thm env n) (not (memq n (opt 'intros))))) ns))))
-								(intro-index env (append (have sized-first) (opt 'intros) (have sized-intros)))))
+								(intro-index env (append (have sized-first) (opt 'intros) (have sized-intros)) (length (have sized-first)))))
 						(cons 'ctors (opt 'ctors))
 						(cons 'rules (by-lhs (map (λ (n) (rule-of env n)) (opt 'rules))))
 						(cons 'nerules (by-lhs (map (λ (n) (rule-of env n)) (opt 'nes))))
@@ -647,16 +651,23 @@
 
 				rewrite))
 
-		# the names of the intros that may conclude w, in their order: those of the head of w's first
-		# argument, of that head's body when it is a constructor or symbol, and of any argument
+		# the names of the intros that may conclude w: in their order those of PRED/^ and those keyed by an
+		# argument of w, its head or that head's body when it is a constructor or symbol; then those of PRED/*
 		(define (intros-for st w)
 			(lets ((idx (get st 'intros empty)) (env (env-of st))
-					(a (let ((x (intro-arg (car w) (cdr w)))) (if (pair? x) (view st x) x)))
-					(d (and (pair? a) (or (ctor? st (car a)) (sdef? st (car a))) (def-of env (car a))))
-					(b (and (open-body? d) (pair? (def-value d)) (car (def-value d))))
-					(keys (filter (λ (x) x) (list (and (pair? a) (car a)) (and b (not (eq? b (car a))) b) "*")))
-					(ins (apply append (map (λ (h) (get idx (sym (car w) "/" h) '())) keys))))
-				(map cdr (sort (λ (x y) (< (car x) (car y))) ins))))
+					(heads
+						(λ (x)
+							(lets ((a (if (pair? x) (view st x) x))
+									(d (and (pair? a) (or (ctor? st (car a)) (sdef? st (car a))) (def-of env (car a))))
+									(b (and (open-body? d) (pair? (def-value d)) (car (def-value d)))))
+								(cond ((not (pair? a)) '()) ((and b (not (eq? b (car a)))) (list (car a) b)) (else (list (car a)))))))
+					(keyed
+						(let loop ((as (cdr w)) (i 0) (acc '()))
+							(if (null? as)
+								acc
+								(loop (cdr as) (+ i 1) (append acc (apply append (map (λ (h) (get idx (sym (car w) "/" i "/" h) '())) (heads (car as)))))))))
+					(order (λ (ins) (map cdr (sort (λ (x y) (< (car x) (car y))) ins)))))
+				(append (order (append (get idx (sym (car w) "/^") '()) keyed)) (order (get idx (sym (car w) "/*") '())))))
 
 		# (values PROOF ST) of fact w by the first intro rule whose premises have proofs, PROOF #false if none
 		(define (by-intros st w facts)
