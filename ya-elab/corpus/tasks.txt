@@ -56,5 +56,7 @@ SX-export-sized fast none SX/export/test/sized SX/export/test/sized.mm0
 SX-rec fast none SX/rec/check SX/rec/check.mm0
 SX-rec-r34 fast none SX/rec/r34 SX/rec/r34.mm0
 SX-rec-pred fast none SX/rec/pred SX/rec/pred.mm0
+SX-rec-cases fast none SX/rec/cases/test SX/rec/cases/test.mm0
+SX-r34-fin fast none SX/bridge/cc/fin SX/bridge/cc/fin.mm0
 SX-pilot fast none SX/cc/pilot/sqrt SX/cc/pilot/sqrt.mm0
 SX-full fast none SX/cc/full/all SX/cc/full/all.mm0

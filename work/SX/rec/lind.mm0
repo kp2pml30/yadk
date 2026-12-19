@@ -1,0 +1,6 @@
+import "fn.mm0";
+import "../enc/enc.mm0";
+--| List induction under a context `G`
+theorem rec_listIndG (G: wff) (T P X: class) {x l: set}
+  (hn: $ G -> sx_Nil e. P $) (hc: $ G -> x ec. T -> sx_isList T l -> l ec. P -> sx_Cons x l e. P $):
+  $ G -> sx_isList T X -> X e. P $;

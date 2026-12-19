@@ -17,13 +17,14 @@
 		(theorem F pub rec_natPredDecH ((X Z class))
 			#"sx_isNat X /\ ~ sx_head X = sym_Z -> Z = nat_pred X -> pNat (natv Z) /\ paLT (natv Z) (natv X)"
 			'(Lsyl rec_natPredDec (iand anl (mtd anr (La1i (mEqTrd (Lsyl sx_headEq Lid) (La1i sx_headNode)))))))
-		# a loop shaped as `r34-iter`, arguments (A (fuel state)), fuel down by `nat_pred`: the decrease is `auto`
+		# a loop shaped as `r34-iter`, arguments (A (fuel state)), a done test, fuel down by `nat_pred`: the decrease is `auto`
 		(generate F
 			(λ (env m)
 				(rec-fn env rec-cong-table 'plp
-					'(ws_if (sx_isNat (ws_fst (ws_snd X)))
-						(ws_if (wceq (sx_head (ws_fst (ws_snd X))) (sym_Z)) (ws_snd (ws_snd X))
-							(rec_app R (ws_pr (ws_fst X) (ws_pr (nat_pred (ws_fst (ws_snd X))) (ws_snd (ws_snd X))))))
-						(mz))
+					'(ws_if (wceq (sx_head (nat_lt (ws_fst X) (ws_snd (ws_snd X)))) (sym_True)) (ws_snd (ws_snd X))
+						(ws_if (sx_isNat (ws_fst (ws_snd X)))
+							(ws_if (wceq (sx_head (ws_fst (ws_snd X))) (sym_Z)) (ws_snd (ws_snd X))
+								(rec_app R (ws_pr (ws_fst X) (ws_pr (nat_pred (ws_fst (ws_snd X))) (ws_snd (ws_snd X))))))
+							(mz)))
 					'(natv (ws_fst (ws_snd X)))
 					'auto)))))
