@@ -1,0 +1,3 @@
+import "p4c.mm0";
+theorem sxa_pow2V (K: class): $ sx_isNat K -> natv (nat_pow2 K) = a64_pow2 (natv K) $;
+theorem sxa_a64Pow2V (K: class): $ sx_isNat K -> natv (c_a64_pow2 K) = a64_pow2 (natv K) $;

@@ -3,9 +3,9 @@
 	(import (owl toplevel)
 		(core file)
 		(only (SX bridge nat eqs) sxn-cases)
-		(prefix (only (SX bridge nat base) F) SX/bridge/nat/base:))
+		(prefix (only (SX cc full base) F) SX/cc/full/base:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/nat/case"))
-		(import-unit F SX/bridge/nat/base:F)
+		(import-unit F SX/cc/full/base:F)
 		(generate F (λ (env m) (map (λ (c) (c env)) sxn-cases)))))
