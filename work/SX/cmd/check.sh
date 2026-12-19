@@ -4,7 +4,8 @@
 # claim states another value than the run (out), the evaluator claims a wrong value under the honest
 # proof (result), the run's octets differ from the theorem's (differ), the theorem is about another
 # input (input), the kept MMB judged against a
-# joined .mm0 whose theorem states another value (spec) or 1 of whose pieces is another (piece). YA_PROVE is the ya-prove to run, else the
+# joined .mm0 whose theorem states another value (spec) or 1 of whose pieces is another (piece), and the
+# pruned pair with an axiom dropped, added or weakened (ax-*). YA_PROVE is the ya-prove to run, else the
 # flake's; the times and sizes of each run go to the log of the case in the scratch directory
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -55,4 +56,13 @@ rejected spec 'at sx_cmd_result: expression mismatch' "$mm0c" "$s/demo/proof.mmb
 sed '/^def sx_cmd_o0: /s/sx_B0 (/sx_B1 (/' "$s/demo-deep/joined.mm0" >"$s/piece.mm0"
 ! cmp -s "$s/demo-deep/joined.mm0" "$s/piece.mm0" || fail "piece control unchanged"
 rejected piece 'sx_cmd_o0' "$mm0c" "$s/demo-deep/proof.mmb" <"$s/piece.mm0"
+# the pruned pair's axiom list tampered: 1 dropped, 1 added, 1 weakened
+[[ $(wc -c <"$s/sqrt/joined.mm0") -lt $(wc -c <"$s/sqrt/full.mm0") ]] || fail "sqrt: not pruned"
+grep -q '^axiom ax_mp (ph ps: wff): \$ ph \$ > \$ ph -> ps \$ > \$ ps \$;$' "$s/sqrt/joined.mm0" || fail "sqrt: no ax_mp to tamper"
+sed '/^axiom ax_mp /d' "$s/sqrt/joined.mm0" >"$s/ax-drop.mm0"
+rejected ax-drop 'at ax_mp: expecting a theorem' "$mm0c" "$s/sqrt/proof.mmb" <"$s/ax-drop.mm0"
+sed 's/^\(axiom ax_mp .*\)$/\1\naxiom ax_extra (ph: wff): $ ph $;/' "$s/sqrt/joined.mm0" >"$s/ax-add.mm0"
+rejected ax-add 'expecting an axiom' "$mm0c" "$s/sqrt/proof.mmb" <"$s/ax-add.mm0"
+sed 's/^axiom ax_mp (ph ps: wff): \$ ph \$ > /axiom ax_mp (ph ps: wff): /' "$s/sqrt/joined.mm0" >"$s/ax-weak.mm0"
+rejected ax-weak 'at ax_mp: hypothesis number mismatch' "$mm0c" "$s/sqrt/proof.mmb" <"$s/ax-weak.mm0"
 echo OK

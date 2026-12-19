@@ -1,8 +1,9 @@
 # `ya-prove sx-prem`, which ya-elab/prove.sh runs: the main theorem's premises (work/SX/cmd/e2e.mm0's `sxc_e2e`)
 # for a literal module, by a proof that prem.scm generates and mm0-c checks:
 #   1. gen    MODULE (an SX value datum of type Module) → claim.mm0 (def sxp_mod, theorem sxp_premises) and proof.scm
-#   2. prove  the proof program, results cached per unit (ya-elab check)
-#   3. judge  the MMB against the joined claim with mm0-c
+#   2. prove  the proof program, results cached per unit (ya-elab check), the MMB pruned to what sxp_premises
+#             refers to (check --prune)
+#   3. judge  the MMB against the joined claim cut to the same declarations (mm0-prune.scm) with mm0-c
 # B is the budget, K the table exponent, ARG... function 0's arguments. --keep DIR keeps the files in DIR; --control
 # claim|row is a negative control (prem.scm), for gates. It needs ya-elab, mm0-c and the repository's work/: WORK,
 # else the first above the current directory, else next to ya-elab
@@ -46,7 +47,7 @@ else
 	s=$(mktemp -d)
 	trap 'rm -rf -- "$s"' EXIT
 fi
-rm -f -- "$s/claim.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/proof.scm"
+rm -f -- "$s/claim.mm0" "$s/full.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/proof.mmb.keep" "$s/proof.scm"
 export RUST_MIN_STACK=67108864
 lisp=$(command -v ya-elab)
 
@@ -63,10 +64,11 @@ gen() { "$lisp" -I "$here" "$s/gen.scm" "$module" "$s" "$work/SX/cmd/prem/lemmas
 prove() {
 	local opts=()
 	[[ -z $cache ]] || opts+=(--cache "$cache")
-	"$lisp" -I "$libraries" -I "$work" -I "$s" -I "$runtime" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
+	"$lisp" -I "$libraries" -I "$work" -I "$s" -I "$runtime" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune sxp_premises "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
 }
 judge() {
-	"$lisp" "$runtime/mm0-join.scm" "$s/claim.mm0" "$s/joined.mm0"
+	"$lisp" "$runtime/mm0-join.scm" "$s/claim.mm0" "$s/full.mm0"
+	"$lisp" "$runtime/mm0-prune.scm" "$s/full.mm0" "$s/proof.mmb.keep" "$s/joined.mm0" >"$s/prune.log"
 	mm0-c "$s/proof.mmb" <"$s/joined.mm0" >"$s/judge.log" 2>&1 || { cat "$s/judge.log" >&2; return 1; }
 }
 

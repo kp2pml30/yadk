@@ -3,8 +3,9 @@
 # written (stage.scm). The run is untrusted; the output file is written from the theorem
 # `sx_cmd_result: F IN = OUT` that mm0-c accepts, refused when it differs from the run's:
 #   1. run    F on the values of IN in ya-lisp (stage.scm): the claim .mm0 and the proof program
-#   2. prove  the claim by (SX eval eval) over the export unit, results cached per unit (ya-elab check)
-#   3. judge  the MMB against the joined claim with mm0-c
+#   2. prove  the claim by (SX eval eval) over the export unit, results cached per unit (ya-elab check),
+#             the MMB pruned to what sx_cmd_result refers to (check --prune)
+#   3. judge  the MMB against the joined claim cut to the same declarations (mm0-prune.scm) with mm0-c
 #   4. read   the output back from the joined .mm0 (extract.scm) and write OUT
 # --keep DIR keeps claim.mm0, joined.mm0, proof.mmb and the logs in DIR; --control C is a negative
 # control (stage.scm), for gates; --cold as for ya-prove. It needs ya-elab and mm0-c
@@ -46,7 +47,7 @@ else
 	s=$(mktemp -d)
 	trap 'rm -rf -- "$s"' EXIT
 fi
-rm -f -- "$s/claim.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/untrusted.out" "$s/request"
+rm -f -- "$s/claim.mm0" "$s/full.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/proof.mmb.keep" "$s/untrusted.out" "$s/request"
 export RUST_MIN_STACK=67108864
 lisp=$(command -v ya-elab)
 
@@ -64,10 +65,11 @@ run() { "$lisp" -I "$runtime" -I "$work" "$s/stage.scm" "$in" "$s" "$work" ${con
 prove() {
 	local opts=()
 	[[ -z $cache ]] || opts+=(--cache "$cache")
-	"$lisp" -I "$libraries" -I "$work" -I "$s" -I "$runtime" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
+	"$lisp" -I "$libraries" -I "$work" -I "$s" -I "$runtime" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" --prune sx_cmd_result "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
 }
 judge() {
-	"$lisp" "$runtime/mm0-join.scm" "$s/claim.mm0" "$s/joined.mm0"
+	"$lisp" "$runtime/mm0-join.scm" "$s/claim.mm0" "$s/full.mm0"
+	"$lisp" "$runtime/mm0-prune.scm" "$s/full.mm0" "$s/proof.mmb.keep" "$s/joined.mm0" >"$s/prune.log"
 	mm0-c "$s/proof.mmb" <"$s/joined.mm0" >"$s/judge.log" 2>&1 || { cat "$s/judge.log" >&2; return 1; }
 }
 read_back() {
