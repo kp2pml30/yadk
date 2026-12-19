@@ -12,6 +12,9 @@
 # in the order the metavariables were made, whatever the names are
 (theorem F two ((a b wff) (h #"a") (k #"b")) #"a /\ b"
 	(with-dummies (aux2 aux1) '(ax_an (ax_inst (ax_gen (ax_1 h))) (ax_inst (ax_gen (ax_1 k))))))
+# a part used twice (eq?) at 1 target, each use with its own metavariable
+(theorem F twice ((a wff) (h #"a")) #"a /\ a"
+	(let ((p '(ax_inst (ax_gen (ax_1 h))))) (with-dummies (aux2 aux1) (list 'ax_an p p))))
 # next to a dummy the term names
 (theorem F beside ((a b wff) (h #"a") (k #"b")) #"a /\ b"
 	(with-dummies (aux1) '(ax_an (ax_inst (ax_gen (ax_1 h))) (!! ax_inst aux2 (ax_gen (ax_1 k))))))

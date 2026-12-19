@@ -11,6 +11,8 @@
 (theorem F one ((a wff) (h #"a")) #"a" '(!! ax_inst y (ax_gen (ax_1 h))))
 (theorem F two ((a b wff) (h #"a") (k #"b")) #"a /\ b"
 	'(ax_an (!! ax_inst aux2 (ax_gen (ax_1 h))) (!! ax_inst aux1 (ax_gen (ax_1 k)))))
+(theorem F twice ((a wff) (h #"a")) #"a /\ a"
+	'(ax_an (!! ax_inst aux2 (ax_gen (ax_1 h))) (!! ax_inst aux1 (ax_gen (ax_1 h)))))
 (theorem F beside ((a b wff) (h #"a") (k #"b")) #"a /\ b"
 	'(ax_an (!! ax_inst aux1 (ax_gen (ax_1 h))) (!! ax_inst aux2 (ax_gen (ax_1 k)))))
 (theorem F helper ((a wff) (h #"a")) #"a" '(!! ax_inst z (ax_gen (ax_1 h))))
