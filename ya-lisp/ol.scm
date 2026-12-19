@@ -206,7 +206,7 @@ accidental dependencies.
                (env-keys (cdr lib))))
          *libraries*))
    (io-profile-name "run-file ol.scm" run-file)
-   (each (λ (name lib value) (io-profile-name (list->string (render name (cons #\space (render lib #n)))) value)))
+   (each (λ (name lib value) (io-profile-name (bytes->string (render name (cons #\space (render lib #n)))) value)))
    (io-profile-claim run-file)
    (each (λ (name lib value) (io-profile-claim value))))
 

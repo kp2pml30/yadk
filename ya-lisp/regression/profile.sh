@@ -72,6 +72,24 @@ code=0
 YA_PROF=- "$lisp" main.scm 2>stderr.txt || code=$?
 [[ $code == 3 ]] && grep -q '^6000003$' stderr.txt && grep -q '^by total$' stderr.txt || fail "YA_PROF=-: $code" "$(<stderr.txt)"
 
+# par-map jobs, on 2 threads, profiled into the main report
+cat >jobs.scm <<'EOF'
+(import (owl toplevel) (ya par) (prof hot))
+
+(define (job n) (+ 1 (spin n 0)))
+
+(define (main sys)
+   (debug-print (fold + 0 (par-map job '(1000000 1000000 1000000 1000000))))
+   0)
+EOF
+YA_LISP_JOBS=2 YA_PROF=jobs.txt "$lisp" jobs.scm 2>jobs.err || fail "jobs: $(<jobs.err)"
+[[ $(<jobs.err) == 4000004 ]] || fail "jobs: $(<jobs.err)"
+spin=$(column self 1 'spin (prof hot)' jobs.txt) job=$(column total 3 job jobs.txt)
+in_jobs=$(sed -n 's/^# samples .*; in par-map jobs [0-9]* (\(.*\)%)$/\1/p' jobs.txt)
+[[ -n $spin && -n $job && -n $in_jobs ]] || fail "jobs: a definition is not named:" "$(<jobs.txt)"
+awk -v s="$spin" -v j="$job" -v p="$in_jobs" 'BEGIN { exit !(s > 50 && j > 50 && p > 50) }' ||
+	fail "jobs: spin self $spin%, job total $job%, in jobs $in_jobs%:" "$(<jobs.txt)"
+
 code=0
 YA_PROF=missing/report.txt "$lisp" main.scm 2>missing.err || code=$?
 [[ $code == 3 ]] && grep -q 'YA_PROF: cannot write missing/report.txt' missing.err || fail "unwritable: $code $(<missing.err)"

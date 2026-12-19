@@ -674,7 +674,7 @@ that is run unchecked.
       (define (profile-env env name)
          (if (profiling?)
             (lets ((lib (env-get env current-library-key #false))
-                   (label (string->bytes (list->string (render name (if lib (cons #\space (render lib #n)) #n)))))
+                   (label (render name (if lib (cons #\space (render lib #n)) #n)))
                    (label (if (> (length label) 255) (take label 255) label)))
                (env-set env profile-label-key (append label (list (length label) 0 #xff #xfe #x50 #x46))))
             env))

@@ -13,6 +13,7 @@
 #include <unistd.h>
 
 #include "ext.h"
+#include "prof.h"
 #include "vm.h"
 
 #define MAXJOBS              256 /* threads */
@@ -165,7 +166,9 @@ static void *worker(void *arg) {
       struct vm *v = vm_new(p->image, p->image_len, 0, NULL);
       v->par = p;
       v->job = NONE;
+      prof_worker(v);
       status = vm_run(v);
+      prof_merge(v);
       if ((j = v->job) != NONE || (!v->took && (j = take(p)) != NONE)) {
          snprintf(text, sizeof text, "par-map: the job's VM ended with status %d", status);
          fail(p, j, FAILED_TEXT, text);

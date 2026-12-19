@@ -7,7 +7,7 @@
 #ifndef PROF_H
 #define PROF_H
 
-#include <signal.h>
+#include <stdatomic.h>
 #include <stddef.h>
 
 #include "ovm.h"
@@ -15,11 +15,14 @@
 struct vm;
 struct prof;
 
-/* 1 after a tick, 2 while its stack waits for a ret, else 0 */
-extern volatile sig_atomic_t prof_tick;
+extern atomic_int prof_tick;         /* 1 after a tick, until a VM takes it */
+extern _Thread_local int prof_pending; /* whether this thread's VM took a tick and waits for a ret */
 
 /* profiling v, its report to be written to path, "-" for stderr */
 void prof_start(struct vm *v, const char *path);
+/* a par-map worker v profiled when the main VM is, its profile merged into the main one */
+void prof_worker(struct vm *v);
+void prof_merge(struct vm *v);
 /* at a goto (cont 0) or a ret to cont, code running, called as callable unless that is stale */
 void prof_take(struct vm *v, const word *code, word callable, word cont);
 uint64_t prof_now(void); /* monotonic nanoseconds */

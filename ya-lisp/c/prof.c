@@ -1,5 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 
+#include <pthread.h>
+#include <signal.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,8 +19,10 @@
 #define PROCHDR              make_header(0, TPROC)
 #define CLOSHDR              make_header(0, TCLOS)
 
-volatile sig_atomic_t prof_tick;
-static atomic_ulong par_ticks; /* ticks taken by par-map workers, which keep no profile */
+atomic_int prof_tick;
+_Thread_local int prof_pending;
+static struct prof *profile;  /* the main VM's, which par-map workers' profiles are merged into */
+static pthread_mutex_t merging = PTHREAD_MUTEX_INITIALIZER;
 
 /* a key's counts: of a procedure, by its code and literals, or of a code, by its bytes alone, for
    the code of procedures made at run time and code no procedure key names */
@@ -45,7 +49,7 @@ struct prof {
    size_t nnames, capnames;
    int32_t *byname;            /* open addressing by label: name + 1, 0 for a free slot */
    size_t capbyname;
-   word samples, stacks, gc_ticks, collections, truncated;
+   word samples, worker_samples, stacks, gc_ticks, collections, truncated;
    uint64_t gc_ns, alloc;
    size_t alloc_mark;          /* the heap's used words after the last collection */
    struct timespec cpu0;
@@ -161,13 +165,13 @@ static struct entry *find(struct prof *p, uint64_t key) {
 }
 
 /* valid until the next call */
-static struct entry *entry(struct prof *p, uint64_t key, const word *code) {
+static struct entry *entry(struct prof *p, uint64_t key, uint32_t bytes) {
    size_t i;
    if (2 * (p->n + 1) > p->cap)
       grow(p);
    for (i = key & (p->cap - 1); p->entries[i].key && p->entries[i].key != key; i = (i + 1) & (p->cap - 1));
    if (!p->entries[i].key) {
-      p->entries[i] = (struct entry){ .key = key, .name = -1, .bytes = payl_len(*code) };
+      p->entries[i] = (struct entry){ .key = key, .name = -1, .bytes = bytes };
       p->n++;
    }
    return &p->entries[i];
@@ -233,14 +237,11 @@ static long trailer(const word *code, const char **label) {
 
 /* code's own entry, named by its label if it has one; valid until the next call */
 static struct entry *code_entry(struct prof *p, const word *code) {
-   struct entry *e = entry(p, code_key(code), code);
+   struct entry *e = entry(p, code_key(code), payl_len(*code));
    const char *label;
    long len;
-   if (e->name < 0 && (len = trailer(code, &label)) >= 0) {
-      int32_t name = add_name(p, label, len);
-      e = entry(p, code_key(code), code);
-      e->name = name, e->labelled = 1;
-   }
+   if (e->name < 0 && (len = trailer(code, &label)) >= 0)
+      e->name = add_name(p, label, len), e->labelled = 1;
    return e;
 }
 
@@ -259,20 +260,66 @@ static struct entry *running(struct prof *p, const word *code, word callable) {
 
 static void on_tick(int sig) {
    (void)sig;
-   prof_tick = 1;
+   atomic_store_explicit(&prof_tick, 1, memory_order_relaxed);
+}
+
+static struct prof *new_prof(struct vm *v) {
+   struct prof *p = calloc(1, sizeof *p);
+   if (!p || !(p->entries = calloc(p->cap = 1 << 14, sizeof *p->entries)))
+      oom();
+   p->alloc_mark = v->fp - v->memstart;
+   v->prof = p;
+   return p;
+}
+
+static void free_prof(struct prof *p) {
+   for (size_t i = 0; i < p->nnames; i++)
+      free(p->names[i].label);
+   free(p->names), free(p->byname), free(p->entries), free(p->path), free(p);
+}
+
+void prof_worker(struct vm *v) {
+   if (profile)
+      new_prof(v);
+}
+
+void prof_merge(struct vm *v) {
+   struct prof *w = v->prof, *p = profile;
+   if (!w)
+      return;
+   w->alloc += (v->fp - v->memstart) - w->alloc_mark;
+   pthread_mutex_lock(&merging);
+   for (size_t i = 0; i < w->nnames; i++)
+      p->names[add_name(p, w->names[i].label, strlen(w->names[i].label))].total += w->names[i].total;
+   for (size_t i = 0; i < w->cap; i++) {
+      struct entry *we = &w->entries[i], *e;
+      if (!we->key || (!we->self && !we->total))
+         continue;
+      int32_t name = we->labelled ? add_name(p, w->names[we->name].label, strlen(w->names[we->name].label)) : -1;
+      e = entry(p, we->key, we->bytes);
+      if (e->name < 0 && we->labelled)
+         e->name = name, e->labelled = 1;
+      e->self += we->self;
+      e->total += we->total;
+   }
+   p->samples += w->samples, p->worker_samples += w->samples, p->stacks += w->stacks;
+   p->gc_ticks += w->gc_ticks, p->collections += w->collections, p->truncated += w->truncated;
+   p->gc_ns += w->gc_ns, p->alloc += w->alloc;
+   pthread_mutex_unlock(&merging);
+   free_prof(w);
+   v->prof = NULL;
 }
 
 void prof_start(struct vm *v, const char *path) {
-   struct prof *p = calloc(1, sizeof *p);
+   struct prof *p = new_prof(v);
    const char *top = getenv("YA_PROF_TOP");
    struct sigaction sa = { 0 };
    struct itimerval it = { { 0, TICK_US }, { 0, TICK_US } };
-   if (!p || !(p->path = strdup(path)) || !(p->entries = calloc(p->cap = 1 << 14, sizeof *p->entries)))
+   if (!(p->path = strdup(path)))
       oom();
    p->top = top && atol(top) > 0 ? atol(top) : 30;
-   p->alloc_mark = v->fp - v->memstart;
    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &p->cpu0);
-   v->prof = p;
+   profile = p;
    sa.sa_handler = on_tick;
    sa.sa_flags = SA_RESTART;
    sigemptyset(&sa.sa_mask);
@@ -319,21 +366,14 @@ static void stack(struct prof *p, const word *code, word callable, word cont) {
 
 void prof_take(struct vm *v, const word *code, word callable, word cont) {
    struct prof *p = v->prof;
-   if (!p) {
-      if (prof_tick == 1)
-         atomic_fetch_add(&par_ticks, 1);
-      prof_tick = 0;
-      return;
-   }
-   if (prof_tick == 1) {
+   if (atomic_exchange_explicit(&prof_tick, 0, memory_order_relaxed) && p) {
       running(p, code, callable)->self++;
       p->samples++;
+      prof_pending = 1;
    }
-   if (cont) {
+   if (cont && prof_pending) {
       stack(p, code, callable, cont);
-      prof_tick = 0;
-   } else {
-      prof_tick = 2;
+      prof_pending = 0;
    }
 }
 
@@ -343,10 +383,8 @@ void prof_collected(struct vm *v, uint64_t t0, size_t used) {
    p->gc_ns += prof_now() - t0;
    p->alloc += used - p->alloc_mark;
    p->alloc_mark = v->fp - v->memstart;
-   if (prof_tick == 1) {
+   if (atomic_exchange_explicit(&prof_tick, 0, memory_order_relaxed))
       p->gc_ticks++;
-      prof_tick = 0;
-   }
 }
 
 /* the keys of f, a procedure, closure or bytecode, named name where unnamed → whether its
@@ -357,7 +395,7 @@ static int name_keys(struct prof *p, word f, int32_t name) {
    int fresh = 0;
    struct entry *e;
    if (proc) {
-      e = entry(p, proc_key(proc), code);
+      e = entry(p, proc_key(proc), payl_len(*code));
       if (e->name < 0)
          e->name = name, fresh = 1;
       else if (e->name != name)
@@ -450,7 +488,7 @@ static void report(struct prof *p, FILE *out) {
    struct timespec cpu;
    size_t n = p->nnames, k = 0;
    struct row *rows = calloc(p->nnames + p->n + 1, sizeof *rows);
-   word par = atomic_load(&par_ticks), all = p->samples + p->gc_ticks + par;
+   word all = p->samples + p->gc_ticks;
    if (!rows)
       oom();
    for (size_t i = 0; i < p->nnames; i++)
@@ -475,9 +513,9 @@ static void report(struct prof *p, FILE *out) {
    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &cpu);
    fprintf(out, "# ya-lisp profile: a sample per %d us of CPU time, %.1f s of CPU in all\n", TICK_US,
       (double)(cpu.tv_sec - p->cpu0.tv_sec) + (cpu.tv_nsec - p->cpu0.tv_nsec) / 1e9);
-   fprintf(out, "# samples %lu: code %lu (%.1f%%), collections %lu (%.1f%%), par-map jobs %lu (%.1f%%)\n",
+   fprintf(out, "# samples %lu: code %lu (%.1f%%), collections %lu (%.1f%%); in par-map jobs %lu (%.1f%%)\n",
       (unsigned long)all, (unsigned long)p->samples, percent(p->samples, all), (unsigned long)p->gc_ticks,
-      percent(p->gc_ticks, all), (unsigned long)par, percent(par, all));
+      percent(p->gc_ticks, all), (unsigned long)p->worker_samples, percent(p->worker_samples, all));
    fprintf(out, "# collections %lu in %.1f ms; %.1f MiB allocated\n", (unsigned long)p->collections, p->gc_ns / 1e6,
       p->alloc * W / 1048576.0);
    fprintf(out, "# self: of the code samples, the procedure running; total: of %lu stack samples, the procedure\n"
@@ -499,7 +537,7 @@ void prof_finish(struct vm *v) {
       return;
    setitimer(ITIMER_PROF, &off, NULL);
    signal(SIGPROF, SIG_IGN);
-   prof_tick = 0;
+   atomic_store(&prof_tick, 0);
    p->alloc += (v->fp - v->memstart) - p->alloc_mark;
    out = strcmp(p->path, "-") ? fopen(p->path, "w") : stderr;
    if (out) {
@@ -509,8 +547,6 @@ void prof_finish(struct vm *v) {
    } else {
       fprintf(stderr, "error: YA_PROF: cannot write %s\n", p->path);
    }
-   for (size_t i = 0; i < p->nnames; i++)
-      free(p->names[i].label);
-   free(p->names), free(p->byname), free(p->entries), free(p->path), free(p);
-   v->prof = NULL;
+   free_prof(p);
+   profile = v->prof = NULL;
 }
