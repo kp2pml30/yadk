@@ -388,14 +388,20 @@ for t in "${tasks[@]}"; do
 		done < <(python3 -I -B $d/controls.py spec "$d/$t.controls" "$o/joined.mm0" "$o/spec" || echo "! controls.py")
 		lap spec
 		m=0
-		while read -r cn cu cc; do
+		while read -r cn cu cc why; do
 			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
 			edited "$cn" "$cu"
 			code=0
 			"$lisp" "$ct/top.scm" check "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
-			# rejected in its proof: a statement error would be the edit's .mm0 side disagreeing
-			[[ $code == 1 ]] && grep -E "error\[[a-z-]*\] in $cc( |:)" "$ct/elab.out" | grep -qv 'error\[statement\]' ||
-				fail "$t: source control $cn: exit $code, $cc not rejected" "$(grep -m3 error "$ct/elab.out")"
+			if [[ $cc == - ]]; then
+				# a generator refusing: the library fails with no proof error
+				((code != 0)) && ! grep -q 'error\[' "$ct/elab.out" && grep -qF -- "$why" "$ct/elab.out" ||
+					fail "$t: source control $cn: exit $code, not refused with: $why" "$(grep -m3 -i error "$ct/elab.out")"
+			else
+				# rejected in its proof, for REASON if given: a statement error would be the edit's .mm0 side disagreeing
+				[[ $code == 1 ]] && grep -E "error\[[a-z-]*\] in $cc( |:)" "$ct/elab.out" | grep -v 'error\[statement\]' | grep -qF -- "$why" ||
+					fail "$t: source control $cn: exit $code, $cc not rejected${why:+ with: $why}" "$(grep -m3 error "$ct/elab.out")"
+			fi
 			m=$((m + 1))
 			lap source "$ct/elab.out"
 		done < <(python3 -I -B $d/controls.py source "$d/$t.controls" || echo "! controls.py")
