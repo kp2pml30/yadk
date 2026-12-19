@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The proof form (issue #7, I7.2; core/steps.scm):
 # - steps-unit.scm on both stores, with 1 and 3 jobs, with and without a cache, to MMB and MMU: the
-#   same bytes, which mm0-c accepts; steps-bad.scm's reports in both formats, as tests/steps/*.expect
-#   pins them
+#   same bytes, which mm0-c accepts, and the same --emit proofs; steps-bad.scm's reports in both
+#   formats, as tests/steps/*.expect pins them
 # - theorems in steps are the same MMB and MMU as with the nested terms; 60 steps that each use the
 #   one before twice stay small
 # - tactics are in scope as declarations are, each name once; a proof whose tactic has no certificate
@@ -48,6 +48,12 @@ good() {
 			done
 		done
 	done
+	# jobs keep their outcomes' proofs for --emit alone
+	YA_LISP_JOBS=1 check "$1" emit --emit "$s/$2.proofs"
+	[[ $code == 0 ]] || fail "$2: --emit, 1 job: exit $code" "$(<"$s/emit.log")"
+	YA_LISP_JOBS=3 check "$1" emit --emit "$s/again.proofs" --cache "$s/cache-$2-emit"
+	[[ $code == 0 && -s $s/$2.proofs ]] && cmp "$s/$2.proofs" "$s/again.proofs" ||
+		fail "$2: --emit, 3 jobs and a cache: exit $code or other proofs" "$(<"$s/emit.log")"
 	"$lisp" ya-elab/mmu-mmb.scm "$s/$2.mmu" "$s/again.mmb" >"$s/again.log" 2>&1 && cmp "$s/$2.mmb" "$s/again.mmb" || fail "$2: the MMU is not the MMB" "$(<"$s/again.log")"
 	mm0-c "$s/$2.mmb" <$model >"$s/again.log" 2>&1 || fail "$2: mm0-c exit $?" "$(<"$s/again.log")"
 }

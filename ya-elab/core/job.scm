@@ -90,7 +90,14 @@
 						(and (= (length (car x)) (length ds)) (all (λ (p) (mmb-object? (car p) (cdr p))) (zip cons (car x) ds)))))))
 
 		# the options of a run a unit's elaboration depends on, which its key covers; a job gets no others
+		# but proofs, whether its outcomes keep their proofs, which only --emit, --mmu and
+		# --negative-control read: its pieces are its output
 		(define result-options '(store fuel param format))
+
+		(define (proofs? run) (and (or (opt run 'emit) (opt run 'mmu) (opt run 'control)) #t))
+
+		# an outcome (NAME PROOF STEPS PUBLIC DECL) without its proof
+		(define (proofless o) (if (or (error? o) (error? (cadr o))) o (cons (car o) (cons #t (cddr o)))))
 
 		# a job: unit i elaborated on the results of the jobs it depends on, rs. → 'world when an importer
 		# cannot go by the unit's steps: it, or one of those, changed its Lisp world, or stopped at a
@@ -114,7 +121,7 @@
 							(cond
 								((or (null? own) (any error? outs)) 'world)
 								(failed (list (list (cons i (map (λ (e) (take e 2)) own))) #f))
-								(entry (list (list (cons i (reverse (cadr entry)))) (list (reverse (car entry)) outs (caddr r))))
+								(entry (list (list (cons i (reverse (cadr entry)))) (list (reverse (car entry)) (if (opt run 'proofs) outs (map proofless outs)) (caddr r))))
 								(else 'world)))))))
 
 		# what a job gives the jobs depending on it: 'world, or its own (INDEX . STEPS) list, not its pieces
@@ -160,7 +167,7 @@
 					# the job units of i's closure, each of whose jobs gives it only its own steps
 					(deps (λ (i) (reverse (ff-fold (λ (out k v) (if (get job k #f) (cons k out) out)) '() (get closure i empty)))))
 					(js (filter (λ (i) (get job i #f)) is))
-					(jrun (fold (λ (ff k) (put ff k (opt run k))) empty result-options))
+					(jrun (fold (λ (ff k) (put ff k (opt run k))) (put empty 'proofs (proofs? run)) result-options))
 					(rs (zip cons js (if (null? js) '() (par-dag (λ (i rs) (unit-job jrun S table i rs)) (map (λ (i) (cons i (deps i))) js) job-share))))
 					# an entry is of a run in which no import changed its Lisp world, which its key, of
 					# the interfaces of the imports, does not say
