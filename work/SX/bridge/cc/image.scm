@@ -30,6 +30,28 @@
 			'(mEqTr sxb_caseT (ax_mp (ax_mp sx_arg1Node sxb_bytesEq) sxc_okvEq)))
 		(theorem F pub sxc_outErr () #"sxc_out sx_err = bk_error" '(ax_mp (sxn_necom sym_ok_ne_err) sxb_caseF))
 		(theorem F sxc_outEq ((A B class)) #"A = B -> sxc_out A = sxc_out B" '(:steps (by cong)))
+		# sethood of the 2 results: a singleton by `upair`, `bk_okv` by replacement
+		(theorem F sxc_seqS ((a b set) (A class)) #"a =s b -> (a = A <-> b = A)"
+			'(ibid (exp (mEqTrd (Lsyl Teqcom (Lsyl (bi2i mSetEq) anl)) anr)) (exp (mEqTrd (Lsyl (bi2i mSetEq) anl) anr))))
+		(theorem F sxc_eq2 ((A B C class)) #"A = B -> (C = A <-> C = B)" '(:steps (by cong)))
+		(theorem F sxc_snEq ((a u set) (A class) (bound w z set)) #"a = A -> upair a a u -> u = {z | z = A}"
+			'(exp (!! iald w (bitrd (La1i mMember) (bitrd (Lsyl eal (Lsyl (bi1i ir_singleAt) anr))
+				(bitrd (Lsyl sxc_eq2 anl) (La1i (bicom (!! mBeta z sxc_seqS)))))))))
+		(theorem F pub sxc_snSet ((A class) (bound a u z set)) #"ws_isSet A -> ws_isSet {z | z = A}"
+			(with-dummies (w) '(!! eex a (mpi (! pairExists a a u) (!! eximd u sxc_snEq)))))
+		(theorem F pub sxc_errSet () #"ws_isSet bk_error"
+			(with-dummies (a u z) '(ax_mp (ax_mp sx_nilSet (ax_mp sx_nilSet ir_pairIsSet)) sxc_snSet)))
+		(theorem F sxc_okvFun ((bound x y z set)) #"A. y E. x A. z (z = ir_pair u1 y -> z =s x)"
+			'(!! ax_gen y (!! eximi x (!! iald z (exp (Lsyl (bi1i mSetEq) (mEqTrd anr (Lsyl Teqcom anl)))))
+				(ax_mp ir_setIsSet (ax_mp (ax_mp tu1 ws_natSet) ir_pairIsSet)))))
+		(theorem F sxc_okvMem ((Y class) (t set) (bound y z set)) #"t ec. bk_okv Y <-> E. y (y ec. Y /\ t = ir_pair u1 y)"
+			'(!! mBeta z (!! exeqd y (aneq2d sxc_seqS))))
+		(theorem F sxc_okvS ((a set) (bound x y z set)) #"ws_isSet (bk_okv a)"
+			(with-dummies (w) '(!! eximi x (!! alimi z (bitrd (La1i mMember)
+					(bitrd Lid (La1i (bitr (!! exeqi y (aneq1i (bicom mMember))) (bicom sxc_okvMem))))))
+				(ax_mp sxc_okvFun (! ax_rep x y z a _)))))
+		(theorem F pub sxc_okvSet ((Y class) (bound a set)) #"ws_isSet Y -> ws_isSet (bk_okv Y)"
+			(with-dummies (x y z) '(!! eex a (sylc sxb_setEq (Lsyl sxc_okvEq Lid) (La1i sxc_okvS)))))
 		(theorem F sxc_outIf ((p wff) (X Y class)) #"sxc_out (ws_if p X Y) = ws_if p (sxc_out X) (sxc_out Y)"
 			'(cases (mEqTrd (Lsyl sxc_outEq ws_ifT) (Lsyl Teqcom ws_ifT)) (mEqTrd (Lsyl sxc_outEq ws_ifF) (Lsyl Teqcom ws_ifF))))
 		(theorem F sxc_lt ((A B C D class)) #"A = C /\ B = D -> (paLT A B <-> paLT C D)" '(:steps (by cong)))

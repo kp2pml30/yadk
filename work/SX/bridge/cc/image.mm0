@@ -5,6 +5,9 @@ import "../bytes.mm0";
 def sxc_out (X: class): class = $ sxb_case sym_ok (bk_okv (sxb_bytes (sx_arg1 X))) bk_error X $;
 theorem sxc_outOk (X: class): $ sxc_out (sx_ok X) = bk_okv (sxb_bytes X) $;
 theorem sxc_outErr: $ sxc_out sx_err = bk_error $;
+theorem sxc_snSet (A: class) {a u z: set}: $ ws_isSet A -> ws_isSet {z | z = A} $;
+theorem sxc_errSet: $ ws_isSet bk_error $;
+theorem sxc_okvSet (Y: class) {a: set}: $ ws_isSet Y -> ws_isSet (bk_okv Y) $;
 --| The check of `c_p4c_ok` is `p4c_ok`'s bound
 theorem sxc_p4c_ok (G T L Ld D: class): $ sxc_hyp G T -> sx_isc_Data T D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld ->
   (c_p4c_ok L D = sx_True <-> paLT (x_addr (p4_extent (p4c_total Ld) (sxb_data G D))) u80000000) $;
