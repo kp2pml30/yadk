@@ -1,0 +1,25 @@
+# Stores "i" at address 1, jumps to a second block with the address and the octet expected, loads it back and exits
+# 0 when it is that octet, else 1
+(dialect int)
+(memory heap 64 (size 2))
+
+(block main
+	()
+	(let m (handle heap))
+	(let a (const 64 1))
+	(let c (const 64 #x69))
+	(let o (int_trunc 8 c))
+	(store m a 1 o na)
+	(jump check (a c)))
+
+(block check
+	((a (bv 64)) (want (bv 64)))
+	(let m (handle heap))
+	(let o (load m a 1 na))
+	(let x (int_zext 64 o))
+	(let same (int_eq x want))
+	(branch same
+		((let ok (const 1 0))
+			(exit ok))
+		((let bad (const 1 1))
+			(exit bad))))

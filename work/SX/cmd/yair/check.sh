@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # The gate of the YAIR entry (work/SX/cmd/yair.scm, yaircc.sh): the octet example's frontend output written as YAIR
 # (ex.yair) translates to exactly the blocks and data the frontend computes (dump.scm); hello.yair to its pinned term;
-# each refusal names its reason and writes nothing. --e2e also runs yaircc.sh on hello.yair (a certifying
-# `ya-prove sx` run of the backend) and runs the ELF, which must exit 0. YA_ELAB / YA_PROVE as in work/SX/cmd/check.sh
+# each refusal names its reason and writes nothing. --e2e also runs yaircc.sh on hello.yair and load.yair (a
+# certifying `ya-prove sx` run of the backend each, about 25 min warm) and runs the ELFs, which must exit 0. YA_ELAB /
+# YA_PROVE as in work/SX/cmd/check.sh
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
@@ -65,13 +66,17 @@ refused bad-fill 'table t: not a (bv 64): garbage' '(table t 64 (bv 64) (init 1)
 refused cells-log2 'needs a natural K below 32' '(cells-log2 32) (block main () (let z (const 1 0)) (exit z))'
 refused frame 'past R3'"'"'s frame of 64 cells' "$(blk "$(printf '(let a%d (const 64 0)) ' $(seq 0 64))(let z (const 1 0)) (exit z)")"
 
+# (d) e2e NAME: yaircc.sh compiles NAME.yair with its theorem, and the ELF exits 0
+e2e() {
+	work/SX/cmd/yaircc.sh "$t/$1.yair" "$s/$1.elf" >"$s/$1.e2e.log" 2>&1 || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: yaircc"; }
+	grep -q '^yaircc: theorem: theorem sx_cmd_result: \$ p4c_compile_cv ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: no theorem"; }
+	local status=0
+	"$s/$1.elf" || status=$?
+	(( status == 0 )) || fail "e2e $1: the ELF exited $status"
+	echo "ok: e2e $1, the ELF exits 0"
+}
 if [[ ${1-} == --e2e ]]; then
-	work/SX/cmd/yaircc.sh "$t/hello.yair" "$s/hello.elf" --keep "$s/hello.proof" >"$s/e2e.log" 2>&1 || { cat "$s/e2e.log" >&2; fail "e2e: yaircc"; }
-	grep -q '^yaircc: theorem: theorem sx_cmd_result: \$ p4c_compile_cv ' "$s/e2e.log" || { cat "$s/e2e.log" >&2; fail "e2e: no theorem"; }
-	chmod +x "$s/hello.elf"
-	status=0
-	"$s/hello.elf" || status=$?
-	(( status == 0 )) || fail "e2e: the ELF exited $status"
-	echo "ok: e2e hello ELF exits 0"
+	e2e hello
+	e2e load
 fi
 echo OK
