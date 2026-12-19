@@ -15,3 +15,16 @@ theorem sxb_r34Fin (G A Dc W D F M: class) (q: set) {r f u y w z e t n k x: set}
   $ sx_isNat F -> q ec. W -> r = rec_app Dc q -> r = r34_z0 ->
     r34_done M (rec_app Dc (rec_app G (ws_pr A (ws_pr F q)))) ->
     rec_app Dc (rec_app G (ws_pr A (ws_pr F q))) = r34_fin M $;
+--| The same from an SX stop `D` that decodes to a stop, the loop's result a well-formed state
+theorem sxb_r34FinD (G A Dc W D F M: class) (q: set) {r f u y w z e t n k x: set} (N: class u) (Pd: class f)
+  (hd: $ sx_isNat f -> u ec. W -> u ec. D -> rec_app G (ws_pr A (ws_pr f u)) = u $)
+  (hz: $ u ec. W -> ~ u ec. D -> rec_app G (ws_pr A (ws_pr sx_Z u)) = u $)
+  (hs: $ sx_isNat f -> ~ f = sx_Z -> u ec. W -> ~ u ec. D ->
+    rec_app G (ws_pr A (ws_pr f u)) = rec_app G (ws_pr A (ws_pr Pd N)) $)
+  (hp: $ sx_isNat f -> ~ f = sx_Z -> sx_isNat Pd /\ paLT (natv Pd) (natv f) $)
+  (hW: $ u ec. W -> ~ u ec. D -> N e. W $)
+  (hb: $ u ec. W -> ~ u ec. D -> rec_app Dc N = r34_next M (rec_app Dc u) $)
+  (hD: $ u ec. W -> u ec. D -> r34_done M (rec_app Dc u) $):
+  $ sx_isNat F -> q ec. W -> r = rec_app Dc q -> r = r34_z0 ->
+    rec_app G (ws_pr A (ws_pr F q)) e. W -> rec_app G (ws_pr A (ws_pr F q)) e. D ->
+    rec_app Dc (rec_app G (ws_pr A (ws_pr F q))) = r34_fin M $;

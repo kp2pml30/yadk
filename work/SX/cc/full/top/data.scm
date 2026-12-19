@@ -1,0 +1,16 @@
+# The whole compiler's export: sx-top-data
+(define-library (SX cc full top data)
+	(import (owl toplevel)
+		(core file)
+		(only (SX export export) sx-export)
+		(only (SX cc top data) sx-top-data)
+		(only (SX cc yair) sx-cc-yair)
+		(only (SX cc fe wasm) sx-fe-wasm)
+		(only (SX cc fe tmpl) sx-fe-tmpl)
+		(only (SX cc fe front) sx-fe-front)
+		(prefix (only (SX cc full fe front) F) SX/cc/full/fe/front:))
+	(export F)
+	(begin
+		(define F (unit "SX/cc/full/top/data"))
+		(import-unit F SX/cc/full/fe/front:F)
+		(generate F (sx-export sx-top-data "c_" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_") (cons sx-fe-front "c_"))))))

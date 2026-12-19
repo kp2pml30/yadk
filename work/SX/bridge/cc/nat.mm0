@@ -1,5 +1,5 @@
 import "../bridge.mm0";
-import "../../cc/export/base.mm0";
+import "../../cc/full/base.mm0";
 theorem sxc_natHeadZ (X: class): $ sx_isNat X -> sx_head X = sym_Z -> X = sx_Z $;
 theorem sxc_tb0z: $ Tb0 mz = mz $;
 --| `nat_dbl` is `Tb0`

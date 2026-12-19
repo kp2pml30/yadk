@@ -1,6 +1,9 @@
 import "data.mm0";
 import "tmpl.mm0";
-import "../../cc/export/fe/walk.mm0";
+import "front.mm0";
+import "../../cc/full/fe/walk.mm0";
+import "../../cc/full/bk/layout.mm0";
+import "../nat/arith.mm0";
 import "../../../R3.1.3/top/defs.mm0";
 --| `Block c`, `K` the decoding graph of wasm code
 def sxb_blk (K X: class): class = $ ir_block (sxb_ap (sxb_cvG K) (sx_arg1 X)) (sxb_ty (sx_arg2 X)) (sxb_tm (sxb_cvG K) (sx_arg3 X)) $;
@@ -12,3 +15,20 @@ theorem sxc_codeT (X: class): $ sx_isc_Code X -> X e. sxt_c_Code $;
 --| the traversal state: blocks, worklist of code, next function index
 def sxb_st (K X: class): class = $ r34_st (sxb_gl (sxb_blkG K) (sx_arg1 X)) (sxb_gl K (sx_arg2 X)) (natv (sx_arg3 X)) $;
 theorem sxc_r34_z0: $ sxb_st sxb_codeG c_r34_z0 = r34_z0 $;
+theorem sxc_r34_s1 (C: class): $ sx_isc_Code C -> sxb_code (c_r34_s1 C) = r34_s1 (sxb_code C) $;
+theorem sxc_r34_s2 (C: class): $ sx_isc_Code C -> sxb_code (c_r34_s2 C) = r34_s2 (sxb_code C) $;
+theorem sxc_r34_s3 (C: class): $ sx_isc_Code C -> sxb_code (c_r34_s3 C) = r34_s3 (sxb_code C) $;
+theorem sxc_r34_s4 (C: class): $ sx_isc_Code C -> sxb_code (c_r34_s4 C) = r34_s4 (sxb_code C) $;
+theorem sxc_r34_push (C W: class): $ sx_isc_Code C -> sx_isc_IrList sxt_c_Code W ->
+  sxb_gl sxb_codeG (c_r34_push C W) = r34_push (sxb_code C) (sxb_gl sxb_codeG W) $;
+theorem sxc_r34_B (K U: class): $ sx_isc_State U -> sxb_gl (sxb_blkG K) (c_r34_B U) = r34_B (sxb_st K U) $;
+theorem sxc_r34_W (K U: class): $ sx_isc_State U -> sxb_gl K (c_r34_W U) = r34_W (sxb_st K U) $;
+theorem sxc_r34_I (K U: class): $ sx_isc_State U -> natv (c_r34_I U) = r34_I (sxb_st K U) $;
+theorem sxw_apSet {y: set} (E: class y) (Y EY: class) (h: $ y = Y -> E = EY $): $ ws_isSet (sxb_ap (sxb_fn y E) Y) $;
+theorem sxw_cvSet (K X: class): $ ws_isSet (sxb_ap (sxb_cvG K) X) $;
+theorem sxc_bk_bv (K B: class): $ sx_isc_Block sxt_c_CodeVal B -> bk_fst (sxb_blk K B) = sxb_ap (sxb_cvG K) (c_bk_bv B) $;
+theorem sxc_bk_bvAt (K B L J: class): $ bk_at L J = sxb_blk K B -> sx_isc_Block sxt_c_CodeVal B ->
+  bk_bv L J = sxb_ap (sxb_cvG K) (c_bk_bv B) $;
+theorem sxb_blkSet (T K X: class): $ sx_isc_Block T X -> ws_isSet (sxb_blk K X) $;
+theorem sxc_fe_tmpl (M C: class): $ sx_isc_Module M -> sx_isc_Code C ->
+  sxb_tm (sxb_cvG sxb_codeG) (c_fe_tmpl M C) = fe_tmpl (sxb_mod M) (sxb_code C) $;

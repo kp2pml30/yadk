@@ -1,0 +1,14 @@
+import "walk.mm0";
+theorem sxb_stSet (K U: class): $ sx_isc_State U -> ws_isSet (sxb_st K U) $;
+def sxc_stG {.y: set}: class = $ sxb_fn y (sxb_st sxb_codeG y) $;
+def sxc_bfG {.y: set}: class = $ sxb_fn y (c_r34_B y) $;
+def sxc_lbG {.y: set}: class = $ sxb_fn y (sxb_gl (sxb_blkG sxb_codeG) y) $;
+theorem sxc_stGAt (U: class): $ sx_isc_State U -> sxb_ap sxc_stG U = sxb_st sxb_codeG U $;
+theorem sxc_bfGAt (U: class): $ sx_isc_State U -> sxb_ap sxc_bfG U = c_r34_B U $;
+theorem sxc_lbGAt (T X: class): $ sx_isc_IrList T X -> sxb_ap sxc_lbG X = sxb_gl (sxb_blkG sxb_codeG) X $;
+theorem sxc_r34_BG {u: set}: $ A. u (u ec. sxt_c_State -> sxb_ap sxc_lbG (sxb_ap sxc_bfG u) = r34_B (sxb_ap sxc_stG u)) $;
+theorem sxc_cvGSet (T K: class) {g: set}: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $;
+theorem sxb_heapSet (X: class): $ sx_isc_Heap X -> ws_isSet (sxb_heap X) $;
+def sxc_dnG (M: class) {.y: set}: class = $ sxb_fn y (c_r34_done M y) $;
+theorem sxc_r34_doneG (M: class) {u: set}: $ sx_isc_Module M ->
+  A. u (u ec. sxt_c_State -> (sxb_ap (sxc_dnG M) u = sx_True <-> r34_done (sxb_mod M) (sxb_ap sxc_stG u))) $;

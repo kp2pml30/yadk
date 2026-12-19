@@ -1,5 +1,5 @@
 import "x86.mm0";
-import "../../cc/export/bk/emit.mm0";
+import "../../cc/full/bk/emit.mm0";
 theorem sxc_bk_fs: $ natv c_bk_fs = bk_fs $;
 theorem sxc_bk_ltN: $ natv c_bk_ltN = bk_ltN $;
 theorem sxc_bk_ten: $ natv c_bk_ten = bk_ten $;
