@@ -1,6 +1,7 @@
 import "mod.mm0";
-import "../bridge/cc/image.mm0";
-import "../bridge/cc/fin.mm0";
+import "../bridge/cc/pimage.mm0";
+import "../bridge/cc/blocks.mm0";
+import "../bridge/cc/rdata.mm0";
 import "../cc/full/top/compile.mm0";
 --| The decoder of the compiler's results as a graph
 def sxtop_outG (.x: set): class = $ sxb_fn x (sxc_out x) $;
@@ -11,18 +12,14 @@ theorem sxtop_compileAt (M A B K L: class):
 --| The main theorem for the SX compiler: at a typed module `m` (decoded by `sxb_mod`), Nat values `args`, `bb`, `kk`,
 --| when `c_r34_compile` returns `ok`, every exiting run of the ELF of its octets emits no event and exits 0 only when
 --| WASM returns, 1 only when it traps. Partial: `r34-fin` returns a state `V` (premise 5; the evaluator proves it per
---| run). Premises 6 to 8 are the bridges not yet proved: the block list decoder `sxc_lbG` at a cons, `r34-data` (`Dd`
---| the data decoder), the backend's `c-p4c-compile__cv-eq`
-theorem sxtop_final (m args bb kk V Dd: class) (p r tr bit: set) {k: set}:
+--| run). Premise 6 is the one bridge not yet proved: the backend's slot facts at the invocation's blocks and data
+theorem sxtop_final (m args bb kk V: class) (p r tr bit: set) {k: set}:
   $ sx_isc_Module m -> sx_isc_Seq sxt_Nat args -> sx_isNat bb -> sx_isNat kk -> c_r34_fin m = sx_Some V ->
-    sxb_ap sxc_lbG (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) =
-      ir_pair (r34_entry (sxb_mod m)) (sxb_ap sxc_lbG (sxb_ap sxc_bfG V)) ->
-    sxb_ap Dd (c_r34_data m args bb kk) = r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk) ->
-    (sxb_ap sxc_lbG (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) = r34_blocks (sxb_mod m) ->
-      sxb_ap Dd (c_r34_data m args bb kk) = r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk) ->
-      p4c_src (r34_blocks (sxb_mod m)) (r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk)) ->
-      sxc_out (c_p4c_compile__at_cv_eq (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)) =
-        p4c_compile (r34_blocks (sxb_mod m)) (r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk))) ->
+    A. k (word_below (p4c_total (sxb_gl (sxb_blkG sxb_codeG) (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)))) k ->
+      x_at (p4c_E (sxb_gl (sxb_blkG sxb_codeG) (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)))
+        (sxb_data (sxb_cvG sxb_codeG) (c_r34_data m args bb kk))) k =
+      bk_at (sxb_irl sxb_bytesG (c_p4c_E__at_cv_eq (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V))
+        (c_r34_data m args bb kk))) k) ->
     ws_valid (sxb_mod m) -> fg_room (sxb_mod m) (natv bb) (r34_depth (sxb_mod m)) ->
     fg_stk (ws_params (fe_fn (sxb_mod m) mz)) (sxb_nats args) -> paLT (natv kk) u20 ->
     sx_head (c_r34_compile m args bb kk) = sym_ok ->

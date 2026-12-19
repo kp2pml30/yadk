@@ -5,15 +5,17 @@
 		(core file)
 		(core mm1)
 		(prefix (only (SX top mod) F) SX/top/mod:)
-		(prefix (only (SX bridge cc image) F) SX/bridge/cc/image:)
-		(prefix (only (SX bridge cc fin) F) SX/bridge/cc/fin:)
+		(prefix (only (SX bridge cc pimage) F) SX/bridge/cc/pimage:)
+		(prefix (only (SX bridge cc blocks) F) SX/bridge/cc/blocks:)
+		(prefix (only (SX bridge cc rdata) F) SX/bridge/cc/rdata:)
 		(prefix (only (SX cc full top compile) F) SX/cc/full/top/compile:))
 	(export F)
 	(begin
 		(define F (unit "SX/top/final"))
 		(import-unit F SX/top/mod:F)
-		(import-unit F SX/bridge/cc/image:F)
-		(import-unit F SX/bridge/cc/fin:F)
+		(import-unit F SX/bridge/cc/pimage:F)
+		(import-unit F SX/bridge/cc/blocks:F)
+		(import-unit F SX/bridge/cc/rdata:F)
 		(import-unit F SX/cc/full/top/compile:F)
 		(define (app f h . hs) (fold (λ (acc h) (list 'Lmpd h acc)) (list 'Lsyl f h) hs))
 		(define (hyp n i) (if (= i n) (if (= n 1) 'Lid 'anr) (list 'Lsyl (hyp (- n 1) i) 'anl)))
@@ -53,26 +55,42 @@
 		(define El (s "(sxb_bytes (sx_arg1 " R "))"))
 		# The main theorem for the SX compiler: at typed `m`, `args`, `bb`, `kk`, when `c_r34_compile` returns `ok`,
 		# every exiting run of the ELF of its octets emits no event and exits 0 only when WASM returns, 1 only when it
-		# traps. Partial: `r34-fin` returns a state `V` (premise 5). Premises 6 to 8 are the bridges not yet proved:
-		# the block list decoder `sxc_lbG` at a cons, `r34-data` (`Dd` the data decoder), the backend's
-		# `c-p4c-compile__cv-eq`
-		(theorem F pub sxtop_final ((m args bb kk V Dd class) (p r tr bit set) (bound k set))
+		# traps. Partial: `r34-fin` returns a state `V` (premise 5). Premise 6 is the one bridge not yet proved: the
+		# backend's slot facts at the invocation's blocks and data
+		(define Gl (s "(sxb_gl (sxb_blkG sxb_codeG) " L ")"))
+		(define Gd (s "(sxb_data (sxb_cvG sxb_codeG) " D ")"))
+		(theorem F sxtop_srcCong ((A B C E class)) #"A = B /\ C = E -> (p4c_src A C <-> p4c_src B E)"
+			(proof (by cong)))
+		(theorem F sxtop_compCong ((A B C E class)) #"A = B /\ C = E -> p4c_compile A C = p4c_compile B E"
+			(proof (by cong)))
+		(theorem F pub sxtop_final ((m args bb kk V class) (p r tr bit set) (bound k set))
 			(s (pre "sx_isc_Module m" "sx_isc_Seq sxt_Nat args" "sx_isNat bb" "sx_isNat kk" "c_r34_fin m = sx_Some V"
-					(s "sxb_ap sxc_lbG " L " = ir_pair (r34_entry " M ") (sxb_ap sxc_lbG (sxb_ap sxc_bfG V))")
-					(s "sxb_ap Dd " D " = " dat)
-					(s "(sxb_ap sxc_lbG " L " = r34_blocks " M " -> sxb_ap Dd " D " = " dat " -> p4c_src " old
-						" -> sxc_out (c_p4c_compile__at_cv_eq " L " " D ") = p4c_compile " old ")")
+					(s "A. k (word_below (p4c_total " Gl ") k -> x_at (p4c_E " Gl " " Gd ") k = "
+						"bk_at (sxb_irl sxb_bytesG (c_p4c_E__at_cv_eq " L " " D ")) k)")
 					(s "ws_valid " M) (s "fg_room " M " (natv bb) (r34_depth " M ")")
 					(s "fg_stk (ws_params (fe_fn " M " mz)) (sxb_nats args)") "paLT (natv kk) u20"
 					(s "sx_head " R " = sym_ok") (s "a64_start " El " p") (s "x_state " El " p r")
 					(s "p4c_run " El " p r tr bit"))
 				"zEmpty tr /\\ ((bit = mz /\\ E. k fe_wRet " M " (natv bb) (sxb_nats args) k) \\/ (bit = u1 /\\ fe_wTrap "
 				M " (natv bb) (sxb_nats args)))")
-			(let* ((q (λ (i) (hyp 16 i)))
-					(fin `(iand ,(q 5) ,(app 'sxc_r34_finG (q 1) (q 5))))
+			(let* ((q (λ (i) (hyp 14 i)))
+					(finG (app 'sxc_r34_finG (q 1) (q 5)))
+					(stV `(Lsyl sx_isc_State_elE (Lsyl anl ,finG)))
+					(lbC (app 'sxc_lbConsE (q 1) stV `(Lsyl sxc_r34_entryB ,(q 1))))
+					(d4 (λ (t q) (app t (q 1) (q 2) (q 3) (q 4))))
+					(dd `(mEqTrd (Lsyl sxc_ddGAt ,(d4 'c_r34_dataTy q)) ,(d4 'sxc_r34_data q)))
+					# under the 3 antecedents of the `cv-eq` premise, the last `p4c_src` of the old blocks and data
+					(cvI (let* ((w (λ (i) `(Lsyl ,(q i) (Lsyl anl (Lsyl anl anl)))))
+							(bl (app 'sxc_r34_blocksD (w 1) (w 5)))
+							(glE (app 'sxc_r34_blocksG (w 1) (w 5) bl))
+							(dE (d4 'sxc_r34_data w))
+							(src `(mpbird (Lsyl sxtop_srcCong (iand ,glE ,dE)) anr))
+							(top (app 'sxc_p4c_compileTop (w 1) (w 2) (w 3) (w 4) '(La1i mEqId) bl (w 6)
+								`(Lsyl sxpb_hOkData ,(w 1)) src)))
+						`(exp (exp (exp (mEqTrd ,top (Lsyl sxtop_compCong (iand ,glE ,dE))))))))
 					(o (λ (i) (cond
-						((<= i 4) (q i)) ((= i 5) fin) ((= i 6) `(Lsyl sxc_r34_blocksD ,(q 1))) ((= i 7) (q 6))
-						((= i 8) '(La1i sxc_r34_BG)) (else (q (- i 2))))))
+						((<= i 4) (q i)) ((= i 5) `(iand ,(q 5) ,finG)) ((= i 6) `(Lsyl sxc_r34_blocksD ,(q 1)))
+						((= i 7) lbC) ((= i 8) '(La1i sxc_r34_BG)) ((= i 9) dd) ((= i 10) cvI) (else (q (- i 4))))))
 					(c (λ (i) `(Lsyl ,(o i) (Lsyl anl (Lsyl anl (Lsyl anl anl))))))
 					(tyR (λ (q) (app 'c_r34_compileTy (q 1) (q 2) (q 3) (q 4))))
 					(od (λ (q) `(Lsyl sxtop_outAt ,(tyR q))))
@@ -81,4 +99,4 @@
 					(p7 (curry 5 `(mEqTrd ,(od c) (mEqTrd (Lsyl sxtop_outEq (Lsyl sxtop_compileAt ,hBl)) ,cv))))
 					(hs (append (list (o 1) (o 5) (o 6) (o 7) (o 8) (o 9) p7) (map o (iota 11 1 15)) (list (od o))
 						(map o (iota 15 1 19)))))
-				(with-dummies (u1) (curry 16 (apply app (cons 'sxtop_modI hs))))))))
+				(with-dummies (a1 c1 u1) (curry 14 (apply app (cons 'sxtop_modI hs))))))))
