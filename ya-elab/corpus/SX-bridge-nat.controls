@@ -56,7 +56,7 @@
 			"sx-hi-threshold-9",
 			[
 				["SX/cc/bk/emit.scm", "(if (nat-lt g 8) 0 1)", "(if (nat-lt g 9) 0 1)"],
-				["SX/cc/export/bk/emit.mm0", "(nat_lt X1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)", "(nat_lt X1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)"]
+				["SX/cc/full/bk/emit.mm0", "(nat_lt X1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)", "(nat_lt X1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)"]
 			],
 			"SX/bridge/nat/demo",
 			"sxa_hiV"
