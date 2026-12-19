@@ -1,5 +1,5 @@
 import "term.mm0";
-import "../../cc/export/bk/layout.mm0";
+import "../../cc/full/bk/layout.mm0";
 --| `IrList t` by an element graph `E`, each element value made a set
 def sxb_gE (E: class) {.x: set}: class = $ sxb_fn x (sxb_sg (sxb_ap E x)) $;
 def sxb_gl (E X: class): class = $ sxb_lst sym_nil (sxb_gE E) sxb_irK cz X $;

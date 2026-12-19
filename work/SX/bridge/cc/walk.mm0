@@ -1,8 +1,8 @@
 import "data.mm0";
 import "tmpl.mm0";
 import "front.mm0";
-import "../../cc/export/fe/walk.mm0";
-import "../../cc/export/bk/layout.mm0";
+import "../../cc/full/fe/walk.mm0";
+import "../../cc/full/bk/layout.mm0";
 import "../nat/arith.mm0";
 import "../../../R3.1.3/top/defs.mm0";
 --| `Block c`, `K` the decoding graph of wasm code

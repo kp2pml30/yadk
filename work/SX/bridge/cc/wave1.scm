@@ -12,10 +12,9 @@
 		(prefix (only (SX bridge cc inj) F) SX/bridge/cc/inj:)
 		(prefix (only (SX bridge cc tabinv) F) SX/bridge/cc/tabinv:)
 		(prefix (only (SX bridge cc next) F) SX/bridge/cc/next:)
-		(prefix (only (SX cc export bk image) F) SX/cc/export/bk/image:))
+		(prefix (only (SX cc full all) F) SX/cc/full/all:))
 	(export F)
 	(begin
-		# with the export units no bridge imports yet
 		(define F (unit "SX/bridge/cc/wave1"))
 		(import-unit F SX/bridge/cc/layout:F)
 		(import-unit F SX/bridge/cc/walk:F)
@@ -26,4 +25,4 @@
 		(import-unit F SX/bridge/cc/inj:F)
 		(import-unit F SX/bridge/cc/tabinv:F)
 		(import-unit F SX/bridge/cc/next:F)
-		(import-unit F SX/cc/export/bk/image:F)))
+		(import-unit F SX/cc/full/all:F)))
