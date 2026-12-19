@@ -94,6 +94,8 @@
 		# the premises a run proves (yaircc.sh's sxy_premises), as 1
 		(def F pub sxc_bkPrem ((Li Di class) (dummy j s t set)) wff
 			(string-append "(((" blk " /\\ " dat ") /\\ " hJ ") /\\ " hT ") /\\ sxpb_hOk Di"))
+		(theorem F sxc_bkPremE ((Li Di class) (bound j s t set))
+			(string-append "sxc_bkPrem Li Di -> (((" blk " /\\ " dat ") /\\ " hJ ") /\\ " hT ") /\\ sxpb_hOk Di") 'Lid)
 		(theorem F pub sxc_bk_e2eP ((Li Di O class) (c0 w p r tr bit set) (bound k a c o j s t set)
 				(hc #"p4c_compile_cv Li Di = sx_ok O")
 				(hP #"sxc_bkPrem Li Di")
@@ -101,5 +103,5 @@
 			(string-append "p4c_init " Lo " " Do " c0 w -> a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> "
 				"p4c_run (sxb_bytes O) p r tr bit -> zEmpty tr /\\ E. c E. o ((yReach (ir_machine word_V (bk_prog " Lo ")) c0 c /\\ "
 				"yRun (ir_machine word_V (bk_prog " Lo ")) c o) /\\ yExit word_V o bit)")
-			(lets ((p (λ (path) `(ax_mp hP ,path))))
+			(lets ((p (λ (path) `(ax_mp (ax_mp hP (!! sxc_bkPremE j s t)) ,path))))
 				`(!! sxc_bk_e2e k a c o j s t hc ,(p (an 'l 'l 'l 'l)) ,(p (an 'l 'l 'l 'r)) ,(p (an 'l 'l 'r)) ,(p (an 'l 'r)) ,(p 'anr) hS)))))
