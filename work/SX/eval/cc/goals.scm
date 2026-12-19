@@ -1,13 +1,15 @@
 # The goals of tests/tmpl, tests/front and tests/emit: the frontend's templates on literals; the
 # frontend on the octet example module (ya-elab/tests/sx/data/mods/ex.sxv), a template per suffix of
-# its body, its memory; the backend's encoders of the instructions the example compiles to
+# its body, its memory; the backend's encoders of the instructions the example compiles to; the base's
+# recursion (track C's, as E exports it) over lists and options of Nat
 (define-library (SX eval cc goals)
 	(import (owl toplevel) (only (SX lisp sx) number->nat) (only (SX eval cc lits) cc-goal)
 		(only (SX cc fe tmpl) fe-tAdd fe-tConst fe-tGet fe-tBlock fe-tCall fe-brCode fe-cRet fe-i23)
 		(only (SX cc fe front) fe-tmpl fe-hval fe-hz)
 		(only (SX cc bk emit) c-bk-eMovI c-bk-eMovR c-bk-eAdd c-bk-eLd c-bk-eSt c-bk-le32 c-bk-eShr c-bk-pad c-p4-eLoad8
-			c-p4-eStore8 c-bk-eJrcxz))
-	(export tmpl-goals front-goals emit-goals)
+			c-p4-eStore8 c-bk-eJrcxz)
+		(only (SX cc base) bool-and nat-sub list-len list-nth-or list-concat list-take list-rep list-append))
+	(export tmpl-goals front-goals emit-goals rec-goals)
 	(begin
 		(define (n k) (number->nat k))
 		(define (sym . parts) (string->symbol (string-concatenate (map (λ (p) (if (symbol? p) (symbol->string p) p)) parts))))
@@ -62,4 +64,19 @@
 				(cc-goal 'ev_pad "" 'c-bk-pad c-bk-pad (n 10))
 				(cc-goal 'ev_load8 "" 'c-p4-eLoad8 c-p4-eLoad8)
 				(cc-goal 'ev_store8 "" 'c-p4-eStore8 c-p4-eStore8)
-				(cc-goal 'ev_jrcxz "" 'c-bk-eJrcxz c-bk-eJrcxz (n 12))))))
+				(cc-goal 'ev_jrcxz "" 'c-bk-eJrcxz c-bk-eJrcxz (n 12))))
+
+		(define los (value '(Cons (Some 1) (Cons None (Cons (Some 3) Nil)))))
+
+		(define rec-goals
+			(list
+				(cc-goal 'ev_and "" 'bool-and bool-and 'True 'False)
+				(cc-goal 'ev_sub "" 'nat-sub nat-sub (n 9) (n 5))
+				(cc-goal 'ev_subLt "" 'nat-sub nat-sub (n 5) (n 9))
+				(cc-goal 'ev_len "" 'list-len list-len los)
+				(cc-goal 'ev_nth "" 'list-nth-or list-nth-or los (n 2) 'None)
+				(cc-goal 'ev_nthOut "" 'list-nth-or list-nth-or los (n 7) (value '(Some 0)))
+				(cc-goal 'ev_take "" 'list-take list-take los (n 2))
+				(cc-goal 'ev_rep "" 'list-rep list-rep (n 3) (value '(Some 2)))
+				(cc-goal 'ev_app "" 'list-append list-append los los)
+				(cc-goal 'ev_concat "" 'list-concat list-concat (value `(Cons ,los (Cons Nil (Cons (Cons None Nil) Nil)))))))))

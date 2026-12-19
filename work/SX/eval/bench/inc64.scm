@@ -3,9 +3,9 @@
 	(import (owl toplevel)
 		(core file)
 		(only (SX eval bench lits) inc-decls)
-		(prefix (only (SX eval tests recax) F) SX/eval/tests/recax:))
+		(prefix (only (SX eval tests pilot) F) SX/eval/tests/pilot:))
 	(export F)
 	(begin
 		(define F (unit "SX/eval/bench/inc64"))
-		(import-unit F SX/eval/tests/recax:F)
+		(import-unit F SX/eval/tests/pilot:F)
 		(generate F (λ (env mutation) (inc-decls env 64)))))
