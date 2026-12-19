@@ -1,5 +1,5 @@
 # Wave 4c: `p4c_image` at E's `cv-eq` instance from the image bridge of `c_p4_image`, and `p4c_compile` from it with
-# sx-bytes' `sxc_p4_image`/`sxc_p4_imageC`, G's `sxa_p4cTotal` and sx-blob's `sxpb_blobNh`, their premises left
+# sx-bytes' `sxc_p4_image`/`sxc_p4_imageB`, G's `sxa_p4cTotal` and sx-blob's `sxpb_blobNh`, their premises left
 (define-library (SX bridge cc pimage)
 	(import (owl toplevel)
 		(core file)
@@ -75,17 +75,16 @@
 			(curried 10 (λ (h)
 				(mp* 'sxc_p4c_compileFull (h 0) (h 1) `(Lsyl sxc_bk_nb ,(h 0)) (h 2) (h 3) (h 4) (h 5) (h 6)
 					`(sylc sxpb_blobNh ,(h 1) ,(h 7)) (h 8) (h 9)))))
-		# with sx-bytes' `sxc_p4_imageC` under `p4c_ok`: the slot and cell facts in wave 2's shapes
-		(theorem F pub sxc_p4c_compileC ((G K L D Ed class) (bound k a c set)
-				(hE #"a ec. sxt_List sxt_Nat -> ws_isSet (sxb_ap Ed a)"))
-			#"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_Data sxt_c_CodeVal D -> A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len L)) -> p4c_gs (sxb_gl (sxb_blkG K) L) (natv k) (ms (bk_n (sxb_gl (sxb_blkG K) L) (natv k))) = natv (c_p4c_bsz (c_irl_nth_or L k sx_Z))) -> natv (list_len (c_p4c_E__at_cv_eq L D)) = p4c_total (sxb_gl (sxb_blkG K) L) -> A. a (a ec. sxt_List sxt_Nat -> sxb_ap Ed a = sxb_bytes a) -> A. k (word_below (p4c_total (sxb_gl (sxb_blkG K) L)) k -> x_at (p4c_E (sxb_gl (sxb_blkG K) L) (sxb_data G D)) k = bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq L D)) k) -> natv (list_len (c_p4c_DV__at_cv_eq L D)) = bk_ncells (p4_old (sxb_data G D)) -> A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_p4c_DV__at_cv_eq L D))) -> A. c (p4c_dcell (sxb_gl (sxb_blkG K) L) (sxb_data G D) (natv k) c <-> c = natv (list_nth_or (c_p4c_DV__at_cv_eq L D) k sx_Z))) -> sxpb_hOk D -> p4c_src (sxb_gl (sxb_blkG K) L) (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile (sxb_gl (sxb_blkG K) L) (sxb_data G D)"
-			(curried 10 (λ (h)
+		# with sx-bytes' `sxc_p4_imageB` under `p4c_ok`: the slot and cell facts in wave 2's shapes
+		(theorem F pub sxc_p4c_compileC ((G K L D class) (bound k a c set))
+			#"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isc_Data sxt_c_CodeVal D -> A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len L)) -> p4c_gs (sxb_gl (sxb_blkG K) L) (natv k) (ms (bk_n (sxb_gl (sxb_blkG K) L) (natv k))) = natv (c_p4c_bsz (c_irl_nth_or L k sx_Z))) -> natv (list_len (c_p4c_E__at_cv_eq L D)) = p4c_total (sxb_gl (sxb_blkG K) L) -> A. k (word_below (p4c_total (sxb_gl (sxb_blkG K) L)) k -> x_at (p4c_E (sxb_gl (sxb_blkG K) L) (sxb_data G D)) k = bk_at (sxb_irl sxb_bytesG (c_p4c_E__at_cv_eq L D)) k) -> natv (list_len (c_p4c_DV__at_cv_eq L D)) = bk_ncells (p4_old (sxb_data G D)) -> A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_p4c_DV__at_cv_eq L D))) -> A. c (p4c_dcell (sxb_gl (sxb_blkG K) L) (sxb_data G D) (natv k) c <-> c = natv (list_nth_or (c_p4c_DV__at_cv_eq L D) k sx_Z))) -> sxpb_hOk D -> p4c_src (sxb_gl (sxb_blkG K) L) (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile (sxb_gl (sxb_blkG K) L) (sxb_data G D)"
+			(curried 9 (λ (h)
 				(lets ((sz '(La1i sxt_c_CodeValSized))
 						(nT `(sylc c_p4c_totalTy ,(h 0) ,sz))
 						(tot (mp* 'sxa_p4cTotal `(sylc sxa_p4cBsI ,(h 0) ,sz) `(Lsyl sxc_bk_nb ,(h 0)) (h 2)))
 						(w (λ (p) `(Lsyl ,p anl)))
-						(img (mp* '(sxc_p4_imageC hE) (w '(La1i sxc_hypCv)) (w `(sylc c_p4c_E__at_cv_eqTy ,(h 0) ,(h 1))) (w nT)
+						(img (mp* '(!! sxc_p4_imageB k a c) (w '(La1i sxc_hypCv)) (w `(sylc c_p4c_E__at_cv_eqTy ,(h 0) ,(h 1))) (w nT)
 							(w `(sylc c_p4c_DV__at_cv_eqTy ,(h 0) ,(h 1))) (w (h 1)) (w sz) (w tot) (w (h 3)) (w (h 4)) (w (h 5))
-							(w (h 6)) (w (h 7)) (w `(sylc sxpb_blobNh ,(h 1) ,(h 8))) 'anr))
+							(w (h 6)) (w `(sylc sxpb_blobNh ,(h 1) ,(h 7))) 'anr))
 						(ic `(exp ,(mp* 'sxc_p4c_imageCv (w tot) img))))
-					(mp* 'sxc_p4c_compileCv (h 1) nT tot ic (h 9))))))))
+					(mp* 'sxc_p4c_compileCv (h 1) nT tot ic (h 8))))))))
