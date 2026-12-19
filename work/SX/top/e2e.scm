@@ -1,5 +1,5 @@
 # The main theorem of R3.1.3 for a compiler whose result decodes to `ws_if H (bk_okv El) bk_error`: `H` says it
-# accepted, `El` is its ELF. Instantiated at the decoded SX compiler by `SX/top/top`
+# accepted, `El` is its ELF. Instantiated at the SX compiler by `SX/top/final`
 (define-library (SX top e2e)
 	(import (owl toplevel)
 		(core file)

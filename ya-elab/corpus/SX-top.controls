@@ -23,16 +23,28 @@
 	],
 	"source": [
 		[
-			"four-roots",
+			"potential-inverted",
 			[
 				[
-					"SX/top/from.scm",
-					"#\"bk_len (r34_W r34_z0) = ms (ms (ms mz))\"",
-					"#\"bk_len (r34_W r34_z0) = ms (ms (ms (ms mz)))\""
+					"SX/top/fuel.scm",
+					"wff #\"r34_done M U \\/ word_le (r34h_T N U) (sxtop_pot P C U)\"",
+					"wff #\"r34_done M U \\/ word_le (sxtop_pot P C U) (r34h_T N U)\""
 				]
 			],
-			"SX/top/from",
-			"sxtop_z0W"
+			"SX/top/fuel",
+			"sxtop_step"
+		],
+		[
+			"len-of-funcs",
+			[
+				[
+					"SX/top/len.scm",
+					"seq_of (sxb_nats X) (natv (c_seq_len X)) seq_univ\")",
+					"seq_of (sxb_funs X) (natv (c_seq_len X)) seq_univ\")"
+				]
+			],
+			"SX/top/len",
+			"sxtop_ok0"
 		],
 		[
 			"entry-traps-always",
