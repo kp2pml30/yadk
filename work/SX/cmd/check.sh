@@ -2,7 +2,8 @@
 # The gate of `ya-prove sx`: each case's output file, read back from the theorem mm0-c accepted, is the
 # expected one; then the negative controls, each refused for its reason with no output written: the
 # claim states another value than the run (out), the evaluator claims a wrong value under the honest
-# proof (result), the run's octets differ from the theorem's (differ), the kept MMB judged against a
+# proof (result), the run's octets differ from the theorem's (differ), the theorem is about another
+# input (input), the kept MMB judged against a
 # joined .mm0 whose theorem states another value (spec). YA_PROVE is the ya-prove to run, else the
 # flake's; the times and sizes of each run go to the log of the case in the scratch directory
 set -euo pipefail
@@ -37,6 +38,7 @@ rejected() {
 rejected out 'error[statement] in sx_cmd_result' "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/out.out" --control out
 rejected result 'error[unify] in sx_cmd_result' "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/result.out" --control result
 rejected differ "the theorem's output differs from the run's" "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/differ.out" --control differ
+rejected input "the theorem's arguments are not the values of" "$prove" sx "$t/demo.scm" "$s/demo.in" "$s/input.out" --control input
 mm0c=$(nix build --no-link --print-out-paths .#mm0-c)/bin/mm0-c
 sed 's|^\(theorem sx_cmd_result: .*\) = .* \$;$|\1 = sx_B0 (sx_B1 sx_Z) $;|' "$s/demo/joined.mm0" >"$s/spec.mm0"
 ! cmp -s "$s/demo/joined.mm0" "$s/spec.mm0" || fail "spec control unchanged"

@@ -11,7 +11,8 @@
 # proof.scm (the proof program that proves it by (SX eval eval)), untrusted.out (the run's output),
 # request (the MM0 name of F, then the mode). CONTROL is a negative control: out, the claim states
 # another value than the run; result, the evaluator claims a wrong value with the honest proof, and
-# the claim states it; differ, untrusted.out is not the run's
+# the claim states it; differ, untrusted.out is not the run's; input, the run and the claim are on
+# another first argument than IN's
 (define-library (sx-cmd stage)
 	(import (owl toplevel) (ya sys)
 		(only (SX lisp sx) sx-mangle number->nat nat->number sx-program-deps sx-program-types sx-program-fns
@@ -122,7 +123,8 @@
 				(if (not (and (null? (sx-fn-tvars fn)) (null? (sx-fn-fn-params fn)))) (fail f ": a type variable or function parameter"))
 				(if (not (= (length ins) (length (sx-fn-params fn)))) (fail in ": " (length ins) " values for " (length (sx-fn-params fn)) " parameters of " f))
 				(map2 (λ (v p) (if (not (typed? types v (cadr p))) (fail in ": not a value of " (cadr p) ": " (sx-value-datum v)))) ins (sx-fn-params fn))
-				(lets ((v (apply (field cmd 'code) ins))
+				(lets ((ins (if (equal? control "input") (cons (bump (car ins)) (cdr ins)) ins))
+						(v (apply (field cmd 'code) ins))
 						(claimed (if (equal? control "out") (bump v) v))
 						(call (cons name (map term ins)))
 						(rhs (if (equal? control "result") (wrong (term claimed)) (term claimed)))

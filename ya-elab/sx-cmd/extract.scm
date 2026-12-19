@@ -24,8 +24,11 @@
 
 (define (datum v) (cond ((nat? v) (value->nat v)) ((pair? v) (cons (car v) (map datum (cdr v)))) (else v)))
 
-# the octets of name's UTF-8 → the symbol, or #false
 (define (digits n) (if (= n 0) '() (cons (remainder n 256) (digits (quotient n 256)))))
+
+# an SX name: a letter, then letters, digits, -, ? and >
+(define (letter? c) (or (<= 65 c 90) (<= 97 c 122)))
+(define (name? cs) (and (pair? cs) (letter? (car cs)) (all (λ (c) (or (letter? c) (<= 48 c 57) (memv c '(45 63 62)))) cs)))
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (fs (sys-fs sys)))
@@ -68,7 +71,8 @@
 										(fail h " is not a constructor"))
 									(lets ((n (number (body (lookup 'def (car (cadr b))))))
 											(s (bytes->string (digits n))))
-										(if (not s) (fail h ": the name is not UTF-8"))
+										(if (not (and s (equal? (string->bytes s) (digits n)) (name? (string->list s))))
+											(fail h ": the name of its symbol is not an SX name"))
 										(string->symbol s))))
 							(define (value e)
 								(if (not (and (pair? e) (symbol? (car e)))) (fail "not a value: " e))
@@ -86,7 +90,8 @@
 									((symbol? d) d)
 									((and (pair? d) (list? d) (symbol? (car d)) (pair? (cdr d))) (cons (car d) (map input (cdr d))))
 									(else (fail in ": not a value: " d))))
-							(if (not (equal? (body (lookup 'def 'sx_node)) '(ws_pr S A))) (fail "sx_node is not ws_pr S A"))
+							(let ((d (lookup 'def 'sx_node)))
+								(if (not (and (equal? (vars d) '(S A)) (equal? (body d) '(ws_pr S A)))) (fail "sx_node is not ws_pr S A")))
 							(lets ((t (lookup 'theorem 'sx_cmd_result)) (c (list-ref t 4)))
 								(if (not (and (null? (caddr t)) (null? (cadddr t)) (eq? (car c) 'wceq) (pair? (cadr c)) (eq? (car (cadr c)) fn)))
 									(fail "sx_cmd_result is not " fn " .. = V without binders and hypotheses"))

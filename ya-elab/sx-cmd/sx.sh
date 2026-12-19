@@ -13,7 +13,7 @@ runtime=${runtime:-$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")}
 libraries=${libraries:-$runtime}
 
 usage() {
-	echo 'usage: ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--control out|result|differ]' >&2
+	echo 'usage: ya-prove sx RUNNER.scm IN OUT [--keep DIR] [--cold] [--control out|result|differ|input]' >&2
 	exit 2
 }
 (($# >= 3)) || usage
@@ -27,7 +27,7 @@ while (($#)); do
 	case $1 in
 	--keep) (($# >= 2)) || usage; keep=$(realpath -m -- "$2"); shift ;;
 	--cold) cache= ;;
-	--control) [[ ${2-} == out || ${2-} == result || ${2-} == differ ]] || usage; control=$2; shift ;;
+	--control) [[ ${2-} =~ ^(out|result|differ|input)$ ]] || usage; control=$2; shift ;;
 	*) usage ;;
 	esac
 	shift
