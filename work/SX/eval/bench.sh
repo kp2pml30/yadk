@@ -3,7 +3,8 @@
 # recursive calls, over tests/recax); dbl, nat_dbl on N B1-nodes (1 call on a literal N deep, over
 # tests/fns; past 8192 nodes the literal is named by defs of 1024 nodes each); cdbl, track C's dbl
 # on N (N recursive calls, over tests/crec); isqrt, track E's isqrt (2^N - 1) = 2^(N/2) - 1, N even
-# (over tests/pilot); tmpl:0, tests/tmpl (frontend templates over E's cc/full/fe/tmpl), per call. The
+# (over tests/pilot); tmpl:0, tests/tmpl (frontend templates over E's cc/full/fe/tmpl), per call; pad,
+# E's list_take_pad Nil 2^N Z (2^N recursive calls, over bench/padbase), per call. The
 # steps of ya-prove run by hand to keep the MMB; the
 # result cache primed once per family with its base unit, copied per run so that only the bench unit
 # is elaborated. Prints per run:
@@ -25,7 +26,7 @@ calc() { awk "BEGIN { print $1 }"; }
 source "$d/bench/lits.sh"
 
 # base_of FAMILY: the unit the runs are measured over; unit_of FAMILY N: the run's unit
-base_of() { case $1 in inc) echo $d/tests/recax ;; dbl) echo $d/tests/fns ;; cdbl) echo $d/tests/crec ;; isqrt) echo $d/tests/pilot ;; tmpl) echo work/SX/cc/full/fe/tmpl ;; esac; }
+base_of() { case $1 in inc) echo $d/tests/recax ;; dbl) echo $d/tests/fns ;; cdbl) echo $d/tests/crec ;; isqrt) echo $d/tests/pilot ;; tmpl) echo work/SX/cc/full/fe/tmpl ;; pad) echo $d/bench/padbase ;; esac; }
 unit_of() { case $1 in tmpl) echo $d/tests/tmpl ;; *) echo $d/bench/$1$2 ;; esac; }
 
 # run PROOF MODEL OUT: elaborate on a copy of the primed cache, judge with mm0-c; OUT/elab, OUT/check seconds
@@ -75,6 +76,7 @@ for item in "$@"; do
 	e=$(calc "$(cat "$s/r$f$k/elab") - $base_e") c=$(calc "$(cat "$s/r$f$k/check") - $base_c")
 	# the evaluator's call theorems PREFIX_cN, named in the MMB's index; N 0 is per call
 	calls=$(strings -n 4 "$s/r$f$k/proof.mmb" | grep -cE '^ev[a-z]_c[0-9]+$' || true) n=$k
+	[[ $f != pad ]] || n=$((1 << k))
 	((n > 0)) || n=$((calls > 0 ? calls : 1))
 	printf '%10s %10.2f %12s %10.3f %8s %12s %14s %10.2f\n' "$item" "$e" "$bytes" "$c" "$calls" $((bytes / n)) $((stripped / n)) "$(calc "1000 * $e / $n")"
 done
