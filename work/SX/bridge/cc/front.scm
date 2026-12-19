@@ -66,6 +66,16 @@
 				(mEqTrd (sylc pMulEq ,refl ,(sxb-natv n32)) ,(sym '(Lsyl ws_ifT natvNat)))))
 		(theorem F sxc_pNatEq ((A B class)) #"A = B -> (pNat A <-> pNat B)" '(!! exeqd n (aneq2d Teqeq2)))
 		(theorem F sxc_l32Eq ((A B class)) #"A = B -> fe_l32 A = fe_l32 B" `(sxn_syl3 ws_ifEq sxc_pNatEq (sylc pMulEq Lid ,refl) ,refl))
+		(theorem F sxc_w64Eq ((A B class)) #"A = B -> (ws_w64 A <-> ws_w64 B)"
+			`(aneqd sxc_pNatEq (!! exeqd d (aneq2d (Lsyl Teqeq1 (sylc pAddEq (Lsyl Tsuceq Lid) ,refl))))))
+		(theorem F sxc_litEq ((A B class)) #"A = B -> fe_lit A = fe_lit B" `(sxn_syl3 ws_ifEq sxc_w64Eq Lid ,refl))
+		(theorem F pub sxc_fe_lit ((X class)) #"sx_isNat X -> natv (c_fe_lit X) = fe_lit (natv X)"
+			`(casesd
+				(exp (mEqTrd (Lsyl natvEq (Lsyl ws_ifT anr)) ,(sym '(Lsyl ws_ifT (mpbid (Lsyl sxc_w64 anl) anr)))))
+				(exp (mEqTrd (mEqTrd (Lsyl natvEq (Lsyl ws_ifF anr)) (La1i natv_Z))
+					,(sym '(Lsyl ws_ifF (mtbird (Lsyl bicom (Lsyl sxc_w64 anl)) anr)))))))
+		(theorem F pub sxc_fe_hz ((M class)) #"sx_isc_Module M -> natv (c_fe_hz M) = fe_hz (sxb_mod M)"
+			'(mEqTrd (Lsyl sxc_fe_lit c_mem_sizeTy) (Lsyl sxc_litEq sxc_mem_size)))
 		# `fe_tmpl` at one instruction: the SX `ws_if` chain on heads and the old one on tags take the same arm
 		(define (app thm . hs) (fold (λ (acc h) `(Lmpd ,h ,acc)) `(La1i ,thm) hs))
 		(define (ws-nat n) (if (= n 0) 'pZeroNat `(pSuccNat ,(ws-nat (- n 1)))))
@@ -185,4 +195,58 @@
 				(λ (h immK restK re)
 					(lets ((hM (h 'M)) (hR (h 'R)) (pT `(Lsyl c_fe_l32Ty (Lsyl c_mod_pagesTy ,hM)))
 							(e1 `(mEqTrd (Lsyl sxc_fe_l32 (Lsyl c_mod_pagesTy ,hM)) (Lsyl sxc_l32Eq (Lsyl sxc_mod_pages ,hM)))))
-						(list `(sylc c_fe_tConstEq ,refl ,a2) (app 'sxc_fe_tConstG pT hR (kset hR) (fs e1 (natset pT)) re))))))))
+						(list `(sylc c_fe_tConstEq ,refl ,a2) (app 'sxc_fe_tConstG pT hR (kset hR) (fs e1 (natset pT)) re))))))
+		# `Block` and `Loop`: the result count and the body from the immediate pair
+		(define (block-case K k nT nE)
+			(tcase K k '(S B R)
+				(λ (h) `(sylc ,(string->symbol (string-append "sx_isc_Instr_" (symbol->string K))) ,(h 'S) ,(h 'B)))
+				(λ (h) `(sylc ,(string->symbol (string-append "sxb_inst" (symbol->string K))) ,(h 'S) ,(h 'B)))
+				(λ (h immK restK re)
+					(lets ((hS (h 'S)) (hB (h 'B)) (hR (h 'R)) (lT `(Lsyl sxc_vtsLenT ,hS))
+							(fstI `(mEqTrd (Lsyl ws_fstEq ,immK) (La1i ws_fstPr)))
+							(sndI `(mEqTrd (Lsyl ws_sndEq ,immK) (La1i ws_sndPr)))
+							(e2 (fs `(mEqTrd (Lsyl sxc_vtsLen ,hS) (Lsyl ws_lenEq ,(sym fstI))) (natset lT)))
+							(e3 (fs `(mEqTrd (Lsyl sxb_codeGAt ,hB) ,(sym sndI)) (kset hB))))
+						(list (app 'c_fe_tBlockEq refl `(Lsyl c_seq_lenEq ,a11) a12 a2)
+							(app 'sxc_fe_tBlockG nT lT hB (kset hB) hR (kset hR) nE e2 e3 re))))))
+		(theorem F pub sxc_tmplBlock ((M S B R class))
+			#"sx_isc_Seq sxt_c_ValTy S -> sx_isc_Code B -> sx_isc_Code R -> sxb_tm (sxb_cvG sxb_codeG) (c_fe_tmpl M (sx_CCons (sx_Block S B) R)) = fe_tmpl (sxb_mod M) (sxb_code (sx_CCons (sx_Block S B) R))"
+			(block-case 'Block 12 '(La1i sx_isNat_Z) `(mEqTrd (La1i natv_Z) ,(sym '(La1i fe_czMz)))))
+		(theorem F pub sxc_tmplLoop ((M S B R class))
+			#"sx_isc_Seq sxt_c_ValTy S -> sx_isc_Code B -> sx_isc_Code R -> sxb_tm (sxb_cvG sxb_codeG) (c_fe_tmpl M (sx_CCons (sx_Loop S B) R)) = fe_tmpl (sxb_mod M) (sxb_code (sx_CCons (sx_Loop S B) R))"
+			(block-case 'Loop 13 `(La1i ,(sxb-isnat 1)) `(mEqTrd ,(sxb-natv 1) (mEqTrd (La1i sxb_u1) ,(sym '(La1i fe_c1Ms))))))
+		# `Load` and `Store`: the offset through `fe_lit`, the heap size of the module
+		(define (mem-case K k cg g)
+			(tcase K k '(M A V R)
+				(λ (h) `(sylc ,(string->symbol (string-append "sx_isc_Instr_" (symbol->string K))) ,(h 'A) ,(h 'V)))
+				(λ (h) `(sylc ,(string->symbol (string-append "sxb_inst" (symbol->string K))) ,(h 'A) ,(h 'V)))
+				(λ (h immK restK re)
+					(lets ((hM (h 'M)) (hV (h 'V)) (hR (h 'R))
+							(sndI `(mEqTrd (Lsyl ws_sndEq ,immK) (La1i ws_sndPr)))
+							(e1 `(mEqTrd (Lsyl sxc_fe_lit ,hV) (Lsyl sxc_litEq ,(sym sndI)))))
+						(list (app cg `(Lsyl c_fe_litEq ,a12) refl a2)
+							(app g `(Lsyl c_fe_litTy ,hV) `(Lsyl c_fe_hzTy ,hM) hR (kset hR) e1 `(Lsyl sxc_fe_hz ,hM) re))))))
+		(theorem F pub sxc_tmplLoad ((M A V R class))
+			#"sx_isc_Module M -> sx_isNat A -> sx_isNat V -> sx_isc_Code R -> sxb_tm (sxb_cvG sxb_codeG) (c_fe_tmpl M (sx_CCons (sx_Load A V) R)) = fe_tmpl (sxb_mod M) (sxb_code (sx_CCons (sx_Load A V) R))"
+			(mem-case 'Load 18 'c_fe_tLoadEq 'sxc_fe_tLoadG))
+		(theorem F pub sxc_tmplStore ((M A V R class))
+			#"sx_isc_Module M -> sx_isNat A -> sx_isNat V -> sx_isc_Code R -> sxb_tm (sxb_cvG sxb_codeG) (c_fe_tmpl M (sx_CCons (sx_Store A V) R)) = fe_tmpl (sxb_mod M) (sxb_code (sx_CCons (sx_Store A V) R))"
+			(mem-case 'Store 19 'c_fe_tStoreEq 'sxc_fe_tStoreG))
+		# `Br`: depth 0 exits, any other branches up through the code of the one-less branch
+		(theorem F pub sxc_tmplBr ((M V R class))
+			#"sx_isNat V -> sx_isc_Code R -> sxb_tm (sxb_cvG sxb_codeG) (c_fe_tmpl M (sx_CCons (sx_Br V) R)) = fe_tmpl (sxb_mod M) (sxb_code (sx_CCons (sx_Br V) R))"
+			(case1 'Br 14 "Br" (λ (h immK restK re)
+				(lets ((hV `(Lsyl ,(h 'V) anl)) (hz 'anr) (pT `(Lsyl nat_predTy ,hV))
+						(immZ `(mEqTrd (Lsyl ,immK anl) (Lsyl natvEq ,hz)))
+						(z `(mEqTrd (Lsyl sxb_trEq (Lsyl ws_ifT (mEqTrd (Lsyl sx_headEq ,hz) (La1i sx_headNode))))
+							(mEqTrd (La1i sxc_fe_tBr0) ,(sym `(Lsyl ws_ifT (mEqTrd ,immZ (La1i natv_Z)))))))
+						(pV `(sylc sxa_predV ,hV ,hz))
+						(predE `(mEqTrd (Lsyl ws_predEq (mEqTrd (Lsyl ,immK anl) ,(sym pV))) (Lsyl ws_predS (Lsyl natvNat ,pT))))
+						(bT `(sylc sx_isc_Code_CCons (Lsyl sx_isc_Instr_Br ,pT) (La1i sx_isc_Code_CNil)))
+						(bC `(mEqTrd (sylc sxb_codeCons (Lsyl sx_isc_Instr_Br ,pT) (La1i sx_isc_Code_CNil))
+							(sylc ws_prEq (mEqTrd (Lsyl sxb_instBr ,pT) (sylc ws_prEq ,refl ,(sym predE))) (La1i sxb_codeNil))))
+						(up (app 'sxc_fe_tBrUpG bT (kset bT) (fs `(mEqTrd (Lsyl sxb_codeGAt ,bT) ,bC) (kset bT))))
+						(nz `(mEqTrd (Lsyl sxb_trEq (Lsyl ws_ifF (sylc sxc_headNz ,hV ,hz)))
+							(mEqTrd ,up ,(sym `(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 (mEqTrd (Lsyl ,immK anl) ,(sym pV))) (Lsyl pPeano1 (Lsyl natvNat ,pT)))))))))
+					(list `(sxn_syl3 ws_ifEq (Lsyl Teqeq1 (Lsyl sx_headEq ,a11)) ,refl (Lsyl c_fe_tBrUpEq (sylc c_fe_brCodeEq (Lsyl nat_predEq ,a11) ,refl)))
+						`(casesd (exp ,z) (exp ,nz)))))))))

@@ -212,4 +212,9 @@
 						,(tr `(sylc sxa_addV ,t1 ,kT)
 							`(sylc pAddEq ,(tr `(sylc sxa_addV ,(n pT) ,(n lT)) `(sylc pAddEq ,(v pT 'sxc_fn_params) ,(v lT 'sxc_fn_locals)))
 								sxc_fn_peak))
-						,two))))))
+						,two))))
+		(theorem F pub sxc_vtsLenT ((X class)) #"sx_isc_Seq sxt_c_ValTy X -> sx_isNat (c_seq_len X)"
+			`(Lsyl anl ,(len-of 'sxb_vtEs vt-sz)))
+		(theorem F pub sxc_vtsLen ((X class)) #"sx_isc_Seq sxt_c_ValTy X -> natv (c_seq_len X) = ws_len (sxb_vts X)"
+			(len-v 'sxb_vtEs vt-sz))
+		(theorem F pub sxc_headNz ((I class)) #"sx_isNat I -> ~ I = sx_Z -> ~ sx_head I = sym_Z" 'sxbr_headNz)))

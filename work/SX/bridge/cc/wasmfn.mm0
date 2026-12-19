@@ -19,3 +19,6 @@ theorem sxc_w64 (X: class): $ sx_isNat X -> (c_w64__p X = sx_True <-> ws_w64 (na
 theorem sxc_mem_size (X: class): $ sx_isc_Module X -> natv (c_mem_size X) = ws_memSize (sxb_mod X) $;
 theorem sxc_fits (X: class): $ sx_isc_Module X -> (c_fits X = sx_True <-> ws_fits (sxb_mod X)) $;
 theorem sxc_func_cost (F: class): $ sx_isc_Func F -> natv (c_func_cost F) = ws_cost (sxb_fun F) $;
+theorem sxc_vtsLenT (X: class): $ sx_isc_Seq sxt_c_ValTy X -> sx_isNat (c_seq_len X) $;
+theorem sxc_vtsLen (X: class): $ sx_isc_Seq sxt_c_ValTy X -> natv (c_seq_len X) = ws_len (sxb_vts X) $;
+theorem sxc_headNz (I: class): $ sx_isNat I -> ~ I = sx_Z -> ~ sx_head I = sym_Z $;
