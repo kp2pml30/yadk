@@ -40,3 +40,19 @@ theorem sxc_fxTy (B: class): $ sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal))
 theorem sxc_bunH (X1 X2 B: class) (u: set) {a r: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
   sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) B -> u ec. sxt_c_Idx ->
   sxbu_okH (sxt_List sxt_Nat) sxb_bytesG (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) X2 (c_p4c_total X1) B u $;
+--| Node 1 of spine node `M`'s group, and the next group's first node, the block's end included
+theorem sxc_bunI1 (X1 J M T: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isNat J -> paLT (natv J) (natv (c_irl_len X1)) ->
+  sx_isNat M -> paLT (natv M) (natv (list_len (c_bk_spine (sx_arg3 (c_irl_nth_or X1 J sx_Z))))) -> sx_isNat T ->
+  paLT (natv T) (natv (list_len (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 J sx_Z))) M sx_Z)))) ->
+  sx_isNat (c_p4c_idx X1 J M (sx_B1 sx_Z) sx_Z) /\
+    natv (c_p4c_idx X1 J M (sx_B1 sx_Z) sx_Z) = p4c_idx (sxb_gl (sxb_blkG sxb_codeG) X1) (natv J) (natv M) u1 mz $;
+theorem sxc_bunINext (X1 J M: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isNat J -> paLT (natv J) (natv (c_irl_len X1)) ->
+  sx_isNat M -> paLT (natv M) (natv (list_len (c_bk_spine (sx_arg3 (c_irl_nth_or X1 J sx_Z))))) ->
+  sx_isNat (c_p4c_idx X1 J (nat_inc M) sx_Z sx_Z) /\
+    natv (c_p4c_idx X1 J (nat_inc M) sx_Z sx_Z) = p4c_idx (sxb_gl (sxb_blkG sxb_codeG) X1) (natv J) (ms (natv M)) mz mz $;
+--| The node's operand-free elements
+theorem sxc_bunK (X1 X2 J M T: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+  sx_isNat J -> sx_isNat M -> sx_isNat T -> paLT (natv J) (natv (c_irl_len X1)) ->
+  paLT (natv M) (natv (list_len (c_bk_spine (sx_arg3 (c_irl_nth_or X1 J sx_Z))))) ->
+  paLT (natv T) (natv (list_len (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 J sx_Z))) M sx_Z)))) ->
+  sxbu_okK (sxt_List sxt_Nat) sxb_bytesG (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv J) (natv M) X1 X2 J M $;
