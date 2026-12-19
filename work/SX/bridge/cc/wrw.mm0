@@ -1,0 +1,6 @@
+import "emitw.mm0";
+import "../nat/xlen.mm0";
+--| `c_x_at` is the old lookup everywhere: past the end both are `mz`; `c_x_atTy` types it
+theorem sxc_x_at (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> natv (c_x_at T K) = x_at (sxb_bytes T) (natv K) $;
+theorem sxc_wr_sys (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> (c_wr_sys T K = sx_True <-> wr_sys (sxb_bytes T) (natv K)) $;
+theorem sxc_wr_insLen (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> natv (c_wr_insLen T K) = wr_insLen (sxb_bytes T) (natv K) $;
