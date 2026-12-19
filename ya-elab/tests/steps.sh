@@ -5,7 +5,8 @@
 #   elaborates its units itself; steps-bad.scm's reports in both formats, as tests/steps/*.expect
 #   pins them
 # - theorems in steps are the same MMB and MMU as with the nested terms; 60 steps that each use the
-#   one before twice stay small; --profile times units; a negative control for a unit's theorem
+#   one before twice stay small, as do 200 doublings in 1 term and 60 in haves, in every mode;
+#   --profile times units; a negative control for a unit's theorem
 # - tactics are in scope as declarations are, each name once; a proof whose tactic has no certificate
 #   writes nothing and is reported again from the cache, as the certificate reported makes it pass
 # Usage: steps.sh YA-LISP SCRATCH
@@ -27,7 +28,7 @@ check() {
 	local file=$1 name=$2
 	shift 2
 	code=0
-	"$lisp" "$file" check "$@" >"$s/$name.log" 2>&1 || code=$?
+	timeout 600 "$lisp" "$file" check "$@" >"$s/$name.log" 2>&1 || code=$?
 }
 
 # good FILE NAME: FILE elaborates in every mode to the same output, NAME.mmb and NAME.mmu
@@ -164,15 +165,19 @@ unit shared '' "
 (theorem F dup ((a wff) (h1 #\"a\") (h2 #\"a\")) #\"a\" '(ax_mp (ax_mp ax_1 h1) h2))
 (define (doubling k p) (if (= k 0) p (doubling (- k 1) (list 'dup p p))))
 (theorem F doubled ((a wff) (h0 #\"a\")) #\"a\" (doubling 200 'h0))"
-program shared shared
-for format in mmb mmu; do
-	code=0
-	timeout 120 "$lisp" "$s/tree/shared.scm" check --out "$s/shared.$format" >"$s/shared.log" 2>&1 || code=$?
-	[[ $code == 0 ]] && grep -q '; [0-9]\{1,3\} unification steps$' "$s/shared.log" ||
-		fail "200 doublings in 1 term, $format: exit $code or not linear" "$(<"$s/shared.log")"
+# and as 60 haves, each proved from the one before twice, the last used twice: extract walks each
+# have's proof once
+haves=
+for i in {1..60}; do haves+=" (have 'h$i \"a\" (refine '(dup h$((i - 1)) h$((i - 1)))))"; done
+unit haved '' "
+(theorem F dup ((a wff) (h1 #\"a\") (h2 #\"a\")) #\"a\" '(ax_mp (ax_mp ax_1 h1) h2))
+(theorem F haved ((a wff) (h0 #\"a\")) #\"a\" (tac-then$haves (refine '(dup h60 h60))))"
+for name in shared haved; do
+	program $name $name
+	good "$s/tree/$name.scm" $name
+	grep -q '; [0-9]\{1,3\} unification steps$' "$s/$name.log" || fail "$name: not linear" "$(<"$s/$name.log")"
 done
-mm0-c "$s/shared.mmb" <"$model" >/dev/null 2>&1 || fail "mm0-c rejects 200 doublings in 1 term"
-echo "steps: 200 doublings in 1 term are an MMB of $(stat -c %s "$s/shared.mmb") bytes"
+echo "steps: 200 doublings in 1 term and 60 in haves are MMBs of $(stat -c %s "$s/shared.mmb") and $(stat -c %s "$s/haved.mmb") bytes, on both stores, 1 and 3 jobs, a cache and --emit"
 
 # tactics. error NAME WANT: the program fails with a line that has WANT
 error() {

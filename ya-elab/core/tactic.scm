@@ -939,10 +939,11 @@
 									(if (has-meta? e)
 										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path 'metas (meta-notes s (shown-metas s (list e)))))
 										(values e s))))
-							# a node refine shared is 1 proof again: 'extract-walk maps it to its (within . proof)s
+							# a node refine shared, or a have's proof used again, is 1 proof again: 'extract-walk maps
+							# it to its (within . proof)s
 							(define (walk node s within)
 								(if (memq (car node) '(app conv))
-									(let* ((memo (or (state-get s 'extract-walk) empty)) (seen (assq within (get memo node '()))))
+									(let* ((memo (or (state-get s 'extract-walk) empty)) (seen (assoc within (get memo node '()))))
 										(if seen
 											(values (cdr seen) s)
 											(lets ((p s (walk-node node s within)) (memo (or (state-get s 'extract-walk) empty)))
@@ -1000,4 +1001,4 @@
 												# the store gave a dummy of an unfolding a variable the arguments use
 												(if clash (k (fail-at s 'dv clash path)))
 												(values (if c (list ':conv et c p) p) s))))))
-							(lets ((p s (walk (list 'goal 0) s '()))) (ok p s)))))))))
+							(lets ((p s (walk (list 'goal 0) (state-put s 'extract-walk #f) '()))) (ok p s)))))))))
