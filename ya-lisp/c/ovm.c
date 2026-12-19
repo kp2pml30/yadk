@@ -16,6 +16,7 @@
 
 #include "ext.h"
 #include "hash.h"
+#include "prof.h"
 #include "vm.h"
 
 _Static_assert(sizeof(word) == 8, "headers keep sizes up to MAXOBJ only in 64 bits");
@@ -29,6 +30,10 @@ static const byte heap[] = {
 #define SLACK                (1024 * 8) /* words a function body may allocate before the next call */
 #define MEMPAD               ((NR + 2) * 8) /* words after memend, for starting a collection */
 #define MINGEN               (1024 * 32) /* free words below which a collection is a full one */
+/* A full collection leaves half the live words free, at least NURSERY and at most the larger of HEADROOM
+   and an eighth of them: past 2 GiB live the heap still grows geometrically */
+#define NURSERY              ((intptr_t)(16 << 20) / W) /* words of 16 MiB */
+#define HEADROOM             ((intptr_t)(256 << 20) / W) /* words of 256 MiB */
 #define INITCELLS            100000
 #define allocate(v, size, to) (to = (v)->fp, (v)->fp += size)
 #define A0                   R[*ip]
@@ -176,13 +181,16 @@ static word *gc(struct vm *v, word size, word *regs) {
    if (v->genstart == v->memstart) {
       intptr_t heapsize = v->memend - v->memstart;
       intptr_t nused = heapsize - nfree;
+      intptr_t cap = nused / 8 > HEADROOM ? nused / 8 : HEADROOM;
+      intptr_t want = nused / 2 < cap ? nused / 2 : cap;
+      want = want > NURSERY ? want : NURSERY;
       nfree -= size + MEMPAD; /* what could be cut off */
-      if (nfree < heapsize / 3)
-         /* grow by the request and ~10% of the heap when less than a third is free */
-         regs = adjust_heap(v, regs, size + nused / 10 + 4096);
-      else if (nfree > heapsize / 2)
-         /* shrink by 10% of the free space when more than half is free */
-         regs = adjust_heap(v, regs, -(nfree / 10));
+      if (nfree < want)
+         /* grow to leave the request and want free */
+         regs = adjust_heap(v, regs, want - nfree + 4096);
+      else if (nfree > 3 * want)
+         /* shrink halfway to 2 * want free */
+         regs = adjust_heap(v, regs, -((nfree - 2 * want) / 2));
       v->genstart = regs; /* always start new generation */
    } else if (nfree < MINGEN || nfree < (intptr_t)(size * 2)) {
       v->genstart = v->memstart; /* start full generation */
@@ -196,10 +204,14 @@ static word *gc(struct vm *v, word size, word *regs) {
 /* collect with the registers and the running code ob as roots, leaving n free words, → ob moved */
 static word *collect(struct vm *v, word *R, word *ob, word n) {
    word *fp = v->fp;
+   uint64_t t0 = v->prof ? prof_now() : 0;
+   size_t used = fp - v->memstart;
    *fp = make_header(NR + 2, TTUPLE);
    memcpy(fp + 1, R, NR * W);
    fp[NR + 1] = (word)ob;
    v->fp = fp = gc(v, n, fp);
+   if (v->prof)
+      prof_collected(v, t0, used);
    ob = (word *)fp[NR + 1];
    memcpy(R, fp + 1, NR * W);
    if (v->memend - fp <= (intptr_t)n)
@@ -492,6 +504,15 @@ static word write_file_atomic(const char *path, word chunks) {
 
 #include "cache-sweep.h"
 
+/* a b → #false if a's bytes sort first, 0 if equal, 1 if after, 2 unless both are raw */
+static inline word bytes_compare(word a, word b) {
+   if (!allocp(a) || !allocp(b) || !rawp(V(a)) || !rawp(V(b)))
+      return F(2);
+   size_t na = payl_len(V(a)), nb = payl_len(V(b));
+   int c = memcmp((byte *)a + W, (byte *)b + W, na < nb ? na : nb);
+   return c < 0 || (!c && na < nb) ? IFALSE : !c && na == nb ? F(0) : F(1);
+}
+
 /* Keep infrequent filesystem paths, including cache collection, out of the opcode loop. */
 [[gnu::cold, gnu::noinline]] static word prim_sys(word op, word a, word b) {
    const char *path;
@@ -511,6 +532,17 @@ static word write_file_atomic(const char *path, word chunks) {
       case 8: /* immediate x type → the value of x as an immediate of type, never a userdata */
          return immediatep(a) && !is_type(a, TUSER) && fixnump(b) && immval(b) < 64 && immval(b) != TUSER
             ? make_immediate(immval(a), immval(b)) : IFALSE;
+      case 13: /* profiling → bool, whether YA_PROF profiles this run */
+         return BOOL(cur_vm->prof);
+      case 14: /* profile-name label value → bool */
+         return cur_vm->prof && (path = cstring(a)) ? prof_name(cur_vm->prof, path, b) : IFALSE;
+      case 15: /* profile-claim value → bool */
+         return cur_vm->prof ? prof_claim(cur_vm->prof, a) : IFALSE;
+      case 16: /* profile-control op → bool: 0 ends the profile unreported, 1 pauses it, 2 resumes it */
+         if (!cur_vm->prof || !fixnump(a) || immval(a) > 2)
+            return IFALSE;
+         prof_control(cur_vm, immval(a));
+         return ITRUE;
       default:
          return IFALSE;
    }
@@ -784,6 +816,8 @@ apply: /* apply something at ob to values in regs */
          A2 = G(A0, ip[1]);
          NEXT(3);
       case 3: /* goto f nargs */
+         if (__builtin_expect(prof_tick, 0))
+            prof_goto(v, ob, R[1], A0, R[3]);
          ob = (word *)A0;
          acc = ip[1];
          goto apply;
@@ -897,6 +931,8 @@ apply: /* apply something at ob to values in regs */
          R[ip[p]] = (word)tuple;
          NEXT(s + 1); }
       case 24: /* ret val == implicit call r3 with 1 arg */
+         if (__builtin_expect(prof_tick, 0))
+            prof_ret(v, ob, R[1], R[3]);
          ob = (word *)R[3];
          R[3] = A0;
          acc = 1;
@@ -1055,11 +1091,17 @@ apply: /* apply something at ob to values in regs */
             room += e->room_of((word[]){ A1, A2, A3 });
          ROOM(room + sizeof msg / W + 2);
          res = ext_call(v, e, (word[]){ A1, A2, A3 }, msg, sizeof msg, &culprit);
+         if (__builtin_expect(prof_tick, 0))
+            prof_ext(v, e->name);
          if (!res)
             error(62, mkstring(v, msg), culprit);
          A4 = res;
          NEXT(5); }
       case 63: /* sys-prim op a b c r */
+         if (A0 == F(17)) { /* bytes-compare, hot in interning: no effect, so jobs may call it too */
+            A4 = bytes_compare(A1, A2);
+            NEXT(5);
+         }
          if (v->par && A0 != F(7) && A0 != F(8)) { /* a par-map job has no effects but writing to a port */
             ROOM(8);
             error(62, mkstring(v, "par-map: a system call in a job"), A0);
@@ -1301,6 +1343,7 @@ const byte *vm_embedded_image(size_t *len) {
 int main(int nargs, char **argv) {
    const byte *image;
    byte *file = NULL;
+   const char *prof;
    size_t len;
    struct vm *v;
    int status;
@@ -1321,7 +1364,10 @@ int main(int nargs, char **argv) {
    }
    v = vm_new(image, len, nargs, argv);
    free(file);
+   if ((prof = getenv("YA_PROF")) && *prof)
+      prof_start(v, prof);
    status = vm_run(v);
+   prof_finish(v);
    vm_free(v);
    return status;
 }

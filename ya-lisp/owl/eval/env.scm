@@ -13,6 +13,7 @@ defines operations on the environment structure used by the compiler.
       apply-env env-fold
       verbose-vm-error prim-opcodes opcode->wrapper primop-of primitive?
       current-library-key
+      profile-label-key
       env-set-macro *tabula-rasa* env-del
       env-get # env key default → val | default
       env-del # env key → env'
@@ -46,6 +47,8 @@ defines operations on the environment structure used by the compiler.
       (define env-del del)
 
       (define current-library-key '*owl-source*) # toplevel value storing what is being loaded atm
+
+      (define profile-label-key 1) # with YA_PROF, the bytes the code of a definition ends with
 
       (define lookup # <- to be replaced with env-get
          (let ((undefined (tuple 'undefined)))
