@@ -5,7 +5,7 @@
 		(SX bridge nat tac)
 		(prefix (only (SX bridge nat case) F) SX/bridge/nat/case:)
 		(prefix (only (SX bridge bridge) F) SX/bridge/bridge:))
-	(export F ind1 ih-w pr-C pr-I pr-E nv0 nv1 pn nat0 nat1 nveq set-of up)
+	(export F)
 	(begin
 		(define F (unit "SX/bridge/nat/arith"))
 		(import-unit F SX/bridge/nat/case:F)
