@@ -1,0 +1,5 @@
+import "lcase.mm0";
+--| Induction on a list for every Nat
+theorem sxa_listAll (T P L Y: class) {x l y u: set} (hN: $ sx_isNat y -> ws_pr sx_Nil y e. P $)
+  (hC: $ x ec. T -> sx_isList T l -> A. u (sx_isNat u -> ws_pr l u e. P) -> sx_isNat y -> ws_pr (sx_Cons x l) y e. P $):
+  $ sx_isList T L -> sx_isNat Y -> ws_pr L Y e. P $;
