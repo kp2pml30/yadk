@@ -1,20 +1,40 @@
 import "packed.mm0";
-theorem p4_blobSeq (D: class): $ p4_heapOk D -> bytes_seq (p4_blob D (p4_nh D)) (p4_prefix D (p4_nh D)) $;
+import "sys.mm0";
+theorem p4_blobSeq (D: class): $ p4_heapOk D -> bytes_seq (p4_blob D (p4_nh D)) (p4_blobLen D) $;
+--| The heaps' octets in the image are no more than their lengths
+theorem p4_blobLe (D: class): $ p4_heapOk D -> ~ paLT (p4_prefix D (p4_nh D)) (p4_blobLen D) $;
 def p4_slotsLen (T: class): class = $ pMul bk_ten T $;
 def p4_cellsLen (D: class): class = $ pMul u8 (bk_ncells (p4_old D)) $;
 def p4_oldLen (T D: class): class = $ pAdd (p4_slotsLen T) (p4_cellsLen D) $;
 def p4_oldBody (E T V D: class): class = $ bytes_cat (xg_pre E T) (p4_slotsLen T) (xg_dpre V (bk_ncells (p4_old D))) $;
 def p4_body (E T V D: class): class = $ bytes_cat (p4_oldBody E T V D) (p4_oldLen T D) (p4_blob D (p4_nh D)) $;
-def p4_bodyLen (T D: class): class = $ pAdd (p4_oldLen T D) (p4_prefix D (p4_nh D)) $;
+def p4_bodyLen (T D: class): class = $ pAdd (p4_oldLen T D) (p4_blobLen D) $;
 def p4_entryEnd: class = $ pAdd x_elf78 x_lenMov $;
 def p4_hstart (T D R: class): class = $ pAdd p4_entryEnd (pAdd (p4_oldLen T D) (p4_prefix D R)) $;
+--| One past the last heap octet, and one past the last octet of the file
 def p4_extent (T D: class): class = $ p4_hstart T D (p4_nh D) $;
+def p4_fileEnd (T D: class): class = $ pAdd p4_entryEnd (p4_bodyLen T D) $;
+--| The startup asks for `p4_extent` zero octets at the first page boundary from the end of the file
+def p4_ma (T D: class): class = $ x_addr (x_pageUp (p4_fileEnd T D)) $;
+--| The length of memory after the startup
+def p4_mlen (T D: class): class = $ pAdd (x_pageUp (p4_fileEnd T D)) (x_pageUp (p4_extent T D)) $;
+def p4_eUd2: class = $ bk_e2 x_escape x_ud2b $;
+--| Startup slot `Q` is `E`: `mmap` the zero pages, rax 9, rdi `p4_ma`, rsi `p4_extent`, rdx, r10, r9; r11 cleared; rcx
+--| is the address minus the result, 0 on success, which jumps 3 slots to block 0; else `ud2`
+def p4_st (T D Q E: class): wff =
+  $ ((Q = mz /\ E = bk_eMovI x_rax x_mmapNr) \/ (Q = u1 /\ E = bk_eMovI x_rdi (p4_ma T D)) \/
+      (Q = u2 /\ E = bk_eMovI x_rsi (p4_extent T D)) \/ (Q = Tb1 u1 /\ E = bk_eMovI x_rdx x_protRW)) \/
+    ((Q = u4 /\ E = bk_eMovI x_r10 x_mapAnonFixed) \/ (Q = Tb1 u2 /\ E = bk_eMovI x_r9 mz) \/
+      (Q = Tb0 (Tb1 u1) /\ E = bk_eSys) \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eMovI x_r11 mz)) \/
+    ((Q = u8 /\ E = bk_eMovI x_rcx (p4_ma T D)) \/ (Q = Tb1 u4 /\ E = bk_eSub x_rax x_rcx) \/
+      (Q = Tb0 (Tb1 u2) /\ E = bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((Q = Tb1 (Tb1 u2) \/ Q = Tb0 (Tb0 (Tb1 u1))) /\ E = p4_eUd2)) $;
 def p4_image (E T V D: class): class = $ bk_patch (wr_image bk_T0 bk_Z0 bk_Z0 u1 (p4_body E T V D)) $;
 def p4_parts (E T V D: class): wff = $ (pNat T /\ r34w_slotsOk E T) /\ (r34w_cellsW V (bk_ncells (p4_old D)) /\ p4_heapOk D) $;
 def p4_layout (E T V D: class): wff = $ p4_parts E T V D /\ paLT (x_addr (p4_extent T D)) u80000000 $;
 theorem p4_bodySeq (E T V D: class): $ p4_parts E T V D -> bytes_seq (p4_body E T V D) (p4_bodyLen T D) $;
-theorem p4_size (E T V D: class): $ p4_parts E T V D -> wr_size bk_T0 u1 (p4_body E T V D) = p4_extent T D $;
+theorem p4_fileLe (E T V D: class): $ p4_parts E T V D -> ~ paLT (p4_extent T D) (p4_fileEnd T D) $;
+theorem p4_size (E T V D: class): $ p4_parts E T V D -> wr_size bk_T0 u1 (p4_body E T V D) = p4_fileEnd T D $;
 theorem p4_writerOk (E T V D: class): $ p4_layout E T V D -> wr_ok bk_T0 bk_Z0 bk_Z0 u1 (p4_body E T V D) $;
 theorem p4_imageElf (E T V D: class): $ p4_layout E T V D -> a64_elf (p4_image E T V D) $;
-theorem p4_exact (E T V D: class): $ p4_layout E T V D -> bytes_seq (p4_image E T V D) (p4_extent T D) $;
-theorem p4_imageLen (E T V D: class): $ p4_layout E T V D -> x_len (p4_image E T V D) = p4_extent T D $;
+theorem p4_exact (E T V D: class): $ p4_layout E T V D -> bytes_seq (p4_image E T V D) (p4_fileEnd T D) $;
+theorem p4_imageLen (E T V D: class): $ p4_layout E T V D -> x_len (p4_image E T V D) = p4_fileEnd T D $;

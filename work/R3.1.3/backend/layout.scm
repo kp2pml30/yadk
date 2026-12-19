@@ -28,7 +28,9 @@
 		(def F p4c_gs ((L J M class)) class #"bk_sum (p4c_gszG L J) M")
 		(def F p4c_bszG ((L class) (dummy j s set)) class
 			#"relationClass j s (s = p4c_gs L j (ms (bk_n L j)))")
-		(def F p4c_bs ((L J class)) class #"bk_sum (p4c_bszG L) J")
+		# The startup's slots, before block 0
+		(def F p4_k0 () class #"Tb1 (Tb0 (Tb1 u1))")
+		(def F p4c_bs ((L J class)) class #"pAdd p4_k0 (bk_sum (p4c_bszG L) J)")
 		(def F p4c_total ((L class)) class #"p4c_bs L (bk_nb L)")
 		(def F p4c_idx ((L J M T Q class)) class
 			#"pAdd (p4c_bs L J) (pAdd (p4c_gs L J M) (pAdd (p4c_ns L J M T) Q))")

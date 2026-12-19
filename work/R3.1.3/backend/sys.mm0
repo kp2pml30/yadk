@@ -11,6 +11,8 @@ def x_mapAnonFixed: class = $ pAdd u100000 (pAdd u20 u2) $;
 --| The least multiple of the page size 4096 not below `X`
 def x_pageUp (X: class) {.y .q: set}: class =
   $ pThe (pAb y (E. q (pNat q /\ y = pMul u1000 q) /\ (~ paLT y X /\ paLT y (pAdd X u1000)))) $;
+theorem x_pageUpSpec (X: class) {q: set}: $ pNat X -> (pNat (x_pageUp X) /\ E. q (pNat q /\ x_pageUp X = pMul u1000 q)) /\
+  (~ paLT (x_pageUp X) X /\ paLT (x_pageUp X) (pAdd X u1000)) $;
 --| The `mmap` arguments of bank `R` ask for private anonymous pages at the first page boundary from the end of memory
 --| `M`. The length is rsi; the descriptor r8 is ignored for `MAP_ANONYMOUS`, the offset r9 must be 0
 def x_mmapAsk (M R: class): wff = $ (x_reg R x_rdi = x_addr (x_pageUp (x_len M)) /\ x_reg R x_rdx = x_protRW) /\
