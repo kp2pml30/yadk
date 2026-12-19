@@ -16,9 +16,9 @@
 			"(V e. sxt_c_State /\\ sxb_ap St V = r34_z0) $;"
 		],
 		[
-			"main-not-accepted",
-			"bk_error -> H -> a64_start El p",
-			"bk_error -> a64_start El p"
+			"mod-trap-exits-0",
+			"(bit = u1 /\\ fe_wTrap (sxb_mod m)",
+			"(bit = mz /\\ fe_wTrap (sxb_mod m)"
 		]
 	],
 	"source": [
@@ -33,6 +33,18 @@
 			],
 			"SX/top/from",
 			"sxtop_z0W"
+		],
+		[
+			"entry-traps-always",
+			[
+				[
+					"SX/top/mod.scm",
+					"(ws_ifEq Lbiid sxc_fe_tInvoke sxc_fe_tTrap)",
+					"(ws_ifEq Lbiid sxc_fe_tTrap sxc_fe_tTrap)"
+				]
+			],
+			"SX/top/mod",
+			"sxtop_entry"
 		]
 	]
 }
