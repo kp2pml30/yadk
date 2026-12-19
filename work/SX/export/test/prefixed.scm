@@ -10,6 +10,8 @@
 	(begin
 		(define-sx sx-export-prefixed (sx-export-test)
 			(define-type Two (or ('pair Nat Nat)))
+			# a group of 2 deps' instances: their heads' distinctness is named by the group
+			(define-type Gr (or ('gr (Either Gr Nat) (Option Gr)) 'g0))
 			(define-fn (fst (p Two)) Nat (match p (('pair a _) (half a))))
 			(define-fn (sixteenth (x Nat)) Nat (twice quarter x)))
 		(define F (unit "SX/export/test/prefixed"))
