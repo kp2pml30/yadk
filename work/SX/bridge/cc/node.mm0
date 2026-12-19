@@ -1,3 +1,11 @@
 import "../../../R3.1.3/stagebe/R3.2.3/x/xiLib.mm0";
-theorem sxbn_sNo (L J M: class) (x: set) {k: set} (hn: $ ~ iterEdge x k bk_sx $):
-  $ pNat M -> bk_node L J M mz = x -> bk_node L J (ms M) mz = mz $;
+--| Terminators have no edge
+theorem sxbn_jmpS (X A: class) (x k: set): $ ir_isSet X -> ir_isSet A -> x = ir_jmp X A -> ~ iterEdge x k bk_sx $;
+theorem sxbn_jmpT (X A: class) (x k: set): $ ir_isSet X -> ir_isSet A -> x = ir_jmp X A -> ~ iterEdge x k bk_tx $;
+theorem sxbn_exitS (X: class) (x k: set): $ ir_isSet X -> x = ir_exit X -> ~ iterEdge x k bk_sx $;
+theorem sxbn_exitT (X: class) (x k: set): $ ir_isSet X -> x = ir_exit X -> ~ iterEdge x k bk_tx $;
+--| Past a node with no edge there is no node
+theorem sxbn_sNo(G: wff) (L J M: class) (x: set) {k: set} (hn: $ G -> ~ iterEdge x k bk_sx $):
+  $ G -> pNat M -> bk_node L J M mz = x -> bk_node L J (ms M) mz = mz $;
+theorem sxbn_tNo (G: wff) (L J M T: class) (x: set) {k: set} (hn: $ G -> ~ iterEdge x k bk_tx $):
+  $ G -> pNat T -> bk_node L J M T = x -> bk_node L J M (ms T) = mz $;
