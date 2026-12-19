@@ -50,6 +50,19 @@ sed -i 's/(quote h))$/(quote h))(theorem F good ((a wff) (h #"a")) #"a" (quote h
 code=0
 "$lisp" unit.scm check >unit.log 2>&1 || code=$?
 [[ $code == 1 ]] && grep -q "^\./t/u.scm:7: error\[statement\] in good: " unit.log || fail "a name there twice in a unit: exit $code" "$(<unit.log)"
+# generated defs mm0-c would refuse: a value over a variable its type does not list, 56 dummies
+printf '(define-library (t g)\n\t(import (owl toplevel) (core file) (prefix (tests steps logic) logic:))\n\t(export F)\n\t(begin
+		(define F (unit "g"))\n\t\t(import-unit F logic:F)
+		(generate F (λ (env param) (list (list (quote local) DEF #f))))))\n' >t/g.scm
+sed 's/(t u)/(t g)/' unit.scm >g.scm
+for c in "deps|(quote (def d ((bound x nat ())) (wff ()) () (P x)))|the value depends on x" \
+	"dummies|(list (quote def) (quote d) (quote ()) (quote (wff ())) (map (λ (i) (list (string->symbol (str \"y\" i)) (quote nat))) (iota 0 1 56)) (quote (P (zero))))|more than 55 bound variables"; do
+	IFS='|' read -r name def part <<<"$c"
+	sed -i "s|(list (quote local) .* #f)|(list (quote local) $def #f)|; s|DEF|$def|" t/g.scm
+	code=0
+	"$lisp" g.scm check >g.log 2>&1 || code=$?
+	[[ $code == 1 ]] && grep -q "error\[statement\] in d: .*$part" g.log || fail "a generated def, $name: exit $code" "$(<g.log)"
+done
 # a unit of the program itself has no file that a command could name
 printf '(define-library (inner)\n\t(import (owl toplevel) (core file) (prefix (tests steps logic) logic:))\n\t(export F)\n\t(begin
 		(define F (unit "inner"))\n\t\t(import-unit F logic:F)\n\t\t(theorem F x ((a wff) (h #"a")) #"a" (proof (by search)))))\n' >inner.scm

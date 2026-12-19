@@ -1,0 +1,2 @@
+import "basic.mm0";
+theorem ev_reuse: $ quad (sx_B1 sx_Z) = sx_B0 (sx_B0 (sx_B1 sx_Z)) $;

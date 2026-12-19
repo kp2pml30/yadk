@@ -1,0 +1,11 @@
+# nat_inc (2^64 - 1) = 2^64 by the evaluator (bench.sh)
+(define-library (SX eval bench inc64)
+	(import (owl toplevel)
+		(core file)
+		(only (SX eval bench lits) inc-decls)
+		(prefix (only (SX eval tests recax) F) SX/eval/tests/recax:))
+	(export F)
+	(begin
+		(define F (unit "SX/eval/bench/inc64"))
+		(import-unit F SX/eval/tests/recax:F)
+		(generate F (λ (env mutation) (inc-decls env 64)))))
