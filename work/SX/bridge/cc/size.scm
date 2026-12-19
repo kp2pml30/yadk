@@ -1,6 +1,6 @@
 # R3.1.3's `bk_size` and `p4c_size` of a decoded node against SX `c_bk_size` and `c_p4c_size`: the first by the old
-# per-kind size theorems, the second by its 3 tests before `bk_size`; a node SX sizes 0 has no old size and is
-# excluded by premise
+# per-kind size theorems, the second by its 3 tests before `bk_size`. A node SX sizes 0 has no old size: `bk_size`
+# excludes it by premise; for `p4c_size` the only such node, `fMem` with arguments, has the old `pThe`'s 0
 (define-library (SX bridge cc size)
 	(import (owl toplevel)
 		(core file)
@@ -271,6 +271,52 @@
 			#"ir_isSet F -> ir_isSet P -> ~ F = ir_n13 -> ~ F = ir_n14 -> ~ F = ir_n5 -> ~ F = ir_n12 -> ~ p4c_unary (ir_pair F P)"
 			(lets ((h (λ (i) (pj 6 i))) (ne (λ (t i) (app 'ir_pairNe1 (h 1) (h 2) (tset t) cz1 (h i)))))
 				(wrap 6 (nor (nor (nor (ne 13 3) (ne 14 4)) (ne 5 5)) (ne 12 6)))))
+		(theorem F sxbz_nO3a ((L J M N F P A K class))
+			#"ir_isSet F -> ir_isSet P -> ir_isSet A -> ir_isSet K -> bk_node L J M N = ir_op (ir_pair F P) A K -> sxbz_q3 L J M N -> A = cz"
+			(fn-pf 6 6 '(h k) (λ (pr fp ak fn)
+				(lets ((fs (ps (nset 9) st1)) (as (ps cz1 st1))
+						(l1 `(Lsyl anr ,(pinj (nset 0) (ps (fp 1) (ak 1)) (nset 0) (ps fs as) `(mEqTrd ,(sym (pr 1 5)) anr))))
+						(l2 `(Lsyl anr ,(pinj (fp 1) (ak 1) fs as l1))))
+					`(Lsyl anl ,(pinj (pr 1 3) (pr 1 4) cz1 st1 l2))))))
+		# a `fMem` with arguments has no old size: `bk_size` is a `pThe` without witness
+		(theorem F sxbz_theEmpty ((bound n y set) (P (wff n)) (Q (wff y)) (hs #"n =s y -> (P <-> Q)"))
+			#"A. y (finiteNat y -> ~ Q) -> pThe (pAb n P) = mz"
+			'(Lsyl (!! pThe0 aux1) @ Lsyl notnot1 @ alimi @ exp @ mtand (Lmpd anr anl) @ mpbid
+				(Lsyl (syl5bb (bitr bElCv (!! mBeta n @ aneqd bFin hs)) bian1) (Lsyl anr anl)) @ mpbird
+				(sylc bPEval anr (Lsyl anr anl)) (mpbird (Lsyl bSingleAt (Lsyl anr anl)) (La1i mEqId))))
+		# `~ bkL_szf f y` for `f` equal to a function of tag 9, `pset` its payload's set
+		(define (szf-no hf pset)
+			(lets ((ne (λ (k lset) `(mtbird (Lsyl Teqeq1 ,hf) ,(app 'ir_pairNe1 (nset 9) pset (nset k) lset (tag-ne 9 k)))))
+					(ex (λ (x) `(nexd ,x))))
+				`(sem_orN
+					(sem_orN
+						(sem_orN
+							(sem_orN
+								(sem_nanl (sem_orN (sem_orN ,(ex (ne 0 st1)) ,(ex (ne 1 st1))) (sem_orN ,(ex (ex (ne 8 s2))) ,(ex (ex (ne 10 s2))))))
+								(sem_nanl (sem_orN ,(ne 3 cz1) ,(ne 4 cz1))))
+							(sem_nanl ,(ne 2 cz1)))
+						(sem_nanl ,(ex (ne 7 st1))))
+					(sem_nanl ,(ne 11 cz1)))))
+		(theorem F sxbz_sMem ((L J M N P A K class) (bound n y set))
+			#"ir_isSet P -> ir_isSet A -> ir_isSet K -> bk_node L J M N = ir_op (ir_pair ir_n9 P) A K -> bk_size L J M N = mz"
+			(with-dummies (d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14)
+				(uses 4 (list (cons 'f0 (λ (hy e) (ps (nset 9) (hy 1)))) (cons 'a0 (λ (hy e) (hy 2))) (cons 'k0 (λ (hy e) (hy 3))))
+					(λ (hy e)
+						(lets ((nd `(mEqTrd ,(hy 4) ,(sym (p refl (p (e 0) (p (e 1) (e 2)))))))
+								(u (λ (x) `(Lsyl ,x anl))))
+							`(Lsyl (!! sxbz_theEmpty n y bkL_szBc)
+								(!! iald y (exp (mtbird (Lsyl bkL_szO ,(u nd)) ,(szf-no (u (e 0)) (u (hy 1))))))))))))
+		# a nonempty index list decodes to a pair
+		(theorem F sxbz_ilCg ((X Y class))
+			#"X = Y -> ((~ sx_head X = sym_nil -> ~ sxb_il X = cz) <-> (~ sx_head Y = sym_nil -> ~ sxb_il Y = cz))"
+			'(imeqd (noteqd (Lsyl Teqeq1 sx_headEq)) (noteqd (Lsyl Teqeq1 sxb_ilEq))))
+		(theorem F sxbz_ilNz ((B class) (bound a b x v set)) #"sx_isc_IrList sxt_c_Idx B -> ~ sx_head B = sym_nil -> ~ sxb_il B = cz"
+			(lets ((nil `(ax_mp ir_czIsSet (sylc (!! sx_abI x v sxbz_ilCg) (La1i sx_nil_set)
+						(exp (Lmpd (La1i sx_headNode) (Lsyl absurd anr))))))
+					(ix '(Lsyl sx_isc_Idx_elE (Lsyl sx_elOf (Lsyl anll anl))))
+					(pr (wrap 3 `(sylc (!! sx_abI x v sxbz_ilCg) (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_pair_set)))
+						(exp (mtbird (Lsyl Teqeq1 ,(app 'sxb_ilCons ix '(Lsyl anlr anl))) (Lsyl ir_pairNeCz (Lsyl sxb_idxSet ,ix))))))))
+				`(Lsyl (!! sx_abE x v sxbz_ilCg) (!! sx_isc_IrListInd a b ,nil ,pr))))
 		# `c_p4c_size` per node shape
 		(define (cp4 name x hyps v) (c name 'c_p4c_size (list x) hyps (if (number? v) (lit v) v) '(c_p4c_unary__p)))
 		(define (cpo name f v) (cp4 name (list 'sx_op f 'B 'C) '((ws_isSet B)) (or v (list 'c_bk_size (list 'sx_op f 'B 'C)))))
@@ -293,22 +339,22 @@
 						(cp4 'sxbz_pB '(sx_br I B C) '((ws_isSet B)) '(c_bk_size (sx_br I B C)))))))
 		# per `Op` rule: the decoded op `F`'s `p4c_size`
 		(define (P4o X)
-			(string-append "ws_isSet B -> sx_isc_IrList sxt_c_Idx B -> ir_isSet K -> ~ c_p4c_size (sx_op " X
-				" B C) = sx_Z -> bk_node L J M N = ir_op (sxb_op G " X ") (sxb_il B) K -> p4c_size L J M N = natv (c_p4c_size (sx_op " X " B C))"))
+			(string-append "ws_isSet B -> sx_isc_IrList sxt_c_Idx B -> ir_isSet K -> bk_node L J M N = ir_op (sxb_op G " X
+				") (sxb_il B) K -> p4c_size L J M N = natv (c_p4c_size (sx_op " X " B C))"))
 		(theorem F sxbz_P4oCg ((G L J M N K B C X Y class)) (string-append "X = Y -> (" (P4o "X") " <-> " (P4o "Y") ")")
 			(let ((sz `(Lsyl c_p4c_sizeEq (sylc sx_nodeEq ,refl (sylc ws_prEq Lid ,refl)))))
-				`(imeq2d @ imeq2d @ imeq2d @ imeqd (noteqd (Lsyl Teqeq1 ,sz))
-					(imeqd (Lsyl Teqeq2 ,(p refl (p '(Lsyl sxb_opCg Lid) refl))) (Lsyl Teqeq2 (Lsyl natvEq ,sz))))))
+				`(imeq2d @ imeq2d @ imeq2d @
+					imeqd (Lsyl Teqeq2 ,(p refl (p '(Lsyl sxb_opCg Lid) refl))) (Lsyl Teqeq2 (Lsyl natvEq ,sz)))))
 		# per rule: head, premises, decoding, tag, payload set, kind, and per kind: unary's proof of `p4c_unary`, or
 		# the old size, `c_bk_size` and its value
 		(define (un-pf t) (case t ((13) '(Lsyl orl (Lsyl orl (Lsyl orl (La1i mEqId))))) ((14) '(Lsyl orl (Lsyl orl (Lsyl orr (La1i mEqId)))))
 			((5) '(Lsyl orl (Lsyl orr (La1i mEqId)))) (else '(Lsyl orr (La1i mEqId)))))
 		(define (p4-res kind n tag pay opq pe old ce val d)
-			(lets ((cp (λ (i) (at (+ 5 d) (pj n i))))
-					(i (λ (j) (at (+ (- 5 j) d) 'anr)))
+			(lets ((cp (λ (i) (at (+ 4 d) (pj n i))))
+					(i (λ (j) (at (+ (- 4 j) d) 'anr)))
 					(as `(Lsyl sxb_ilSet ,(i 2)))
 					(ps1 (if pay ((car pay) cp) cz1))
-					(ndx `(mEqTrd ,(i 5) ,(p refl (p `(La1i ,opq) refl))))
+					(ndx `(mEqTrd ,(i 4) ,(p refl (p `(La1i ,opq) refl))))
 					(fs (list (tset tag) ps1 as (i 3) ndx))
 					(nq1 `(mtd ,(tag-ne tag 6) ,(apply app (cons 'sxbz_nO1 fs))))
 					(nq2 `(mtd ,(app 'sxbz_nUn (tset tag) ps1 (tag-ne tag 13) (tag-ne tag 14) (tag-ne tag 5) (tag-ne tag 12))
@@ -320,10 +366,12 @@
 					((mem)
 						(lets ((hb `(mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode)))
 								(acz `(mEqTrd (Lsyl sxb_ilEq anr) (La1i sxb_ilNil)))
-								(ndm `(mEqTrd ,(i 5) ,(p refl (p `(La1i ,opq) (p acz refl)))))
+								(ndm `(mEqTrd ,(i 4) ,(p refl (p `(La1i ,opq) (p acz refl)))))
 								(rnil `(mEqTrd ,(app 'sxbz_p2 nq1 nq2 (app 'sxbz_y3 ps1 (i 3) ndm)) ,(sym (pv pe 2 hb))))
 								(nh `(mtbird (Lsyl Teqeq1 (Lsyl anl anr)) (La1i ,(sx-sym-ne 'pair 'nil))))
-								(rpair `(Lmpd (mEqTrd ,(app 'sxbz_pMc (i 1) nh) ,(app 'sxbz_cMm (i 1))) (Lsyl absurd ,(i 4)))))
+								(nq3 `(mtd ,(app '(!! sxbz_ilNz a2 b2 x2 v2) (i 2) nh) ,(apply app (cons 'sxbz_nO3a fs))))
+								(v0 (tr `(Lsyl natvEq ,(app 'sxbz_pMc (i 1) nh)) `(Lsyl natvEq ,(app 'sxbz_cMm (i 1))) '(La1i natv_Z)))
+								(rpair (tr (app 'sxbz_pb nq1 nq2 nq3) (app '(!! sxbz_sMem n2 y2) ps1 as (i 3) ndx) (sym v0))))
 							(list rnil rpair)))
 					(else
 						(lets ((nq3 `(mtd ,(tag-ne tag 9) ,(apply app (cons 'sxbz_nO3 fs))))
@@ -358,76 +406,78 @@
 			(lets ((res (λ (d) (p4-res kind n tag (pay-of fs) opq pe old ce val d)))
 					(body (if (eq? kind 'mem)
 						(lets ((r (res 1)))
-							`(Lmpd (Lsyl sx_isc_IrListInv ,(at 3 'anr)) (eord (exp ,(car r)) (exp ,(cadr r)))))
+							`(Lmpd (Lsyl sx_isc_IrListInv ,(at 2 'anr)) (eord (exp ,(car r)) (exp ,(cadr r)))))
 						(res 0))))
-				(wrap n `(sylc (!! sx_abI x v sxbz_P4oCg) ,(node h n) (exp @ exp @ exp @ exp @ exp ,body)))))
+				(wrap n `(sylc (!! sx_abI x v sxbz_P4oCg) ,(node h n) (exp @ exp @ exp @ exp ,body)))))
 		(theorem F sxbz_p4op ((T G L J M N K B C F class) (bound a b g x v set) (hG #"g ec. T -> ws_isSet (sxb_ap G g)"))
 			(string-append "sx_isc_Op T F -> " (P4o "F"))
 			`(Lsyl (!! sx_abE x v sxbz_P4oCg) (!! sx_isc_OpInd a b ,@(map (λ (c) (apply op4-case c)) op4-cases))))
 		# per `Eff` rule
 		(define (P4e X)
-			(string-append "ws_isSet B -> ir_isSet A -> ir_isSet K -> ~ c_p4c_size (sx_eff " X
-				" B C) = sx_Z -> bk_node L J M N = ir_eff (sxb_ef " X ") A K -> p4c_size L J M N = natv (c_p4c_size (sx_eff " X " B C))"))
+			(string-append "ws_isSet B -> ir_isSet A -> ir_isSet K -> bk_node L J M N = ir_eff (sxb_ef " X
+				") A K -> p4c_size L J M N = natv (c_p4c_size (sx_eff " X " B C))"))
 		(theorem F sxbz_P4eCg ((L J M N A K B C X Y class)) (string-append "X = Y -> (" (P4e "X") " <-> " (P4e "Y") ")")
 			(let ((sz `(Lsyl c_p4c_sizeEq (sylc sx_nodeEq ,refl (sylc ws_prEq Lid ,refl)))))
-				`(imeq2d @ imeq2d @ imeq2d @ imeqd (noteqd (Lsyl Teqeq1 ,sz))
-					(imeqd (Lsyl Teqeq2 ,(p refl (p '(Lsyl sxb_efCg Lid) refl))) (Lsyl Teqeq2 (Lsyl natvEq ,sz))))))
+				`(imeq2d @ imeq2d @ imeq2d @
+					imeqd (Lsyl Teqeq2 ,(p refl (p '(Lsyl sxb_efCg Lid) refl))) (Lsyl Teqeq2 (Lsyl natvEq ,sz)))))
 		(define (ef4-case h n)
-			(lets ((cp (λ (i) (at 5 (pj n i))))
-					(i (λ (j) (at (- 5 j) 'anr)))
+			(lets ((cp (λ (i) (at 4 (pj n i))))
+					(i (λ (j) (at (- 4 j) 'anr)))
 					(res (if (eq? h 'eStore8)
-						`(mEqTrd ,(app 'sxbz_p18 (app 'sxbz_y1E (i 2) (i 3) `(mEqTrd ,(i 5) ,(p refl (p '(La1i sxb_efStore8) refl)))))
+						`(mEqTrd ,(app 'sxbz_p18 (app 'sxbz_y1E (i 2) (i 3) `(mEqTrd ,(i 4) ,(p refl (p '(La1i sxb_efStore8) refl)))))
 							,(sym `(mEqTrd (Lsyl natvEq ,(app 'sxbz_pSt (i 1))) ,(sxb-natv 18))))
 						(lets ((ps1 `(Lsyl sxb_tySet (Lsyl anl ,(cp 1))))
-								(nde `(mEqTrd ,(i 5) ,(p refl (p '(La1i sxb_efSet) refl))))
+								(nde `(mEqTrd ,(i 4) ,(p refl (p '(La1i sxb_efSet) refl))))
 								(rs (ps (ps (nset 1) ps1) (ps (i 2) (i 3))))
 								(nq1 `(mtd ,(tag-ne 1 0) ,(app 'sxbz_nE1 (nset 1) ps1 (i 2) (i 3) nde)))
 								(nq2 `(mtd ,(tag-ne 1 0) ,(app 'sxbz_nT2 (nset 1) rs nde)))
 								(nq3 `(mtd ,(tag-ne 1 0) ,(app 'sxbz_nT3 (nset 1) rs nde)))
 								(v (tr `(Lsyl natvEq ,(app 'sxbz_pES (i 1))) `(Lsyl natvEq ,(app 'sxbz_cE (i 1))) (sxb-natv 9))))
 							(tr (app 'sxbz_pb nq1 nq2 nq3) (app 'sxbz_sE (ps (nset 1) ps1) (i 2) (i 3) nde) (sym v))))))
-				(wrap n `(sylc (!! sx_abI x v sxbz_P4eCg) ,(node h n) (exp @ exp @ exp @ exp @ exp ,res)))))
+				(wrap n `(sylc (!! sx_abI x v sxbz_P4eCg) ,(node h n) (exp @ exp @ exp @ exp ,res)))))
 		(theorem F sxbz_p4ef ((L J M N A K B C F class) (bound a x v set))
 			(string-append "sx_isc_Eff F -> " (P4e "F"))
 			`(Lsyl (!! sx_abE x v sxbz_P4eCg) (!! sx_isc_EffInd a ,(ef4-case 'eStore8 0) ,(ef4-case 'eSet 1))))
 		# per `Term` rule: a decoded node's `p4c_size`
 		(define (P4 X)
-			(string-append "~ c_p4c_size " X " = sx_Z -> bk_node L J M N = sxb_tm G " X " -> p4c_size L J M N = natv (c_p4c_size " X ")"))
+			(string-append "bk_node L J M N = sxb_tm G " X " -> p4c_size L J M N = natv (c_p4c_size " X ")"))
 		(theorem F sxbz_P4Cg ((G L J M N X Y class)) (string-append "X = Y -> (" (P4 "X") " <-> " (P4 "Y") ")")
-			'(imeqd (noteqd (Lsyl Teqeq1 c_p4c_sizeEq)) (imeqd (Lsyl Teqeq2 sxb_trEq) (Lsyl Teqeq2 (Lsyl natvEq c_p4c_sizeEq)))))
+			'(imeqd (Lsyl Teqeq2 sxb_trEq) (Lsyl Teqeq2 (Lsyl natvEq c_p4c_sizeEq))))
 		(define (tm4-case h n ar res)
-			(lets ((r (λ (i) (at 2 (pj n i)))))
-				(wrap n `(sylc (!! sx_abI x v sxbz_P4Cg) ,(node h ar) (exp @ exp ,(res r))))))
-		# a branch, jump or exit node `ir_pair T R`: none of the tests, so `bk_size`
-		(define (end4 r h tag rs ty pe de)
+			(lets ((r (λ (i) (at 1 (pj n i)))))
+				(wrap n `(sylc (!! sx_abI x v sxbz_P4Cg) ,(node h ar) (exp ,(res r))))))
+		# a branch, jump or exit node `ir_pair T R`: none of the tests, so `bk_size`, the old size `bk` of its kind
+		(define (end4 tag rs pe de bk)
 			(lets ((nd (ndeq de))
 					(eq (app pe ws1))
 					(nq1 `(mtd ,(nor (tag-ne tag 0) (tag-ne tag 1)) ,(app 'sxbz_nT1 (nset tag) rs nd)))
 					(nq2 `(mtd ,(tag-ne tag 0) ,(app 'sxbz_nT2 (nset tag) rs nd)))
-					(nq3 `(mtd ,(tag-ne tag 0) ,(app 'sxbz_nT3 (nset tag) rs nd)))
-					(bk (app '(!! sxbz_tm a2 b2 c2 g p2 q2 x2 v2 hG) ty `(mtbird (Lsyl Teqeq1 ,(sym eq)) (Lsyl anr anl)) 'anr)))
+					(nq3 `(mtd ,(tag-ne tag 0) ,(app 'sxbz_nT3 (nset tag) rs nd))))
 				(tr (app 'sxbz_pb nq1 nq2 nq3) bk (sym `(Lsyl natvEq ,eq)))))
 		(theorem F sxbz_p4tm ((T G L J M N X class) (bound a b c g p q x v set) (hG #"g ec. T -> ws_isSet (sxb_ap G g)"))
 			(string-append "sx_isc_Term T X -> " (P4 "X"))
 			(lets ((ix (λ (r i) `(Lsyl sxb_idxSet ,(r i)))) (tm (λ (r i) `(Lsyl sxb_tmSet ,(r i)))) (il (λ (r i) `(Lsyl sxb_ilSet ,(r i)))))
 				`(Lsyl (!! sx_abE x v sxbz_P4Cg) (!! sx_isc_TermInd a b c
 					,(tm4-case 'op 4 3 (λ (r)
-						(app '(!! sxbz_p4op p q g x v hG) (r 1) ws1 (r 2) (tm r 3) '(Lsyl anr anl)
+						(app '(!! sxbz_p4op p q g x v hG) (r 1) ws1 (r 2) (tm r 3)
 							(ndeq (app 'sxb_tmOp (r 1) (r 2) (r 3) `(Lsyl (!! sxc_opSet g hG) ,(r 1)))))))
 					,(tm4-case 'eff 4 3 (λ (r)
-						(app '(!! sxbz_p4ef p x v) (r 1) ws1 (il r 2) (tm r 3) '(Lsyl anr anl)
+						(app '(!! sxbz_p4ef p x v) (r 1) ws1 (il r 2) (tm r 3)
 							(ndeq (app 'sxb_tmEff (r 1) (r 2) (r 3) `(Lsyl sxc_efS ,(r 1)))))))
 					,(tm4-case 'br 5 3 (λ (r)
-						(end4 r 'br 2 (ps (ix r 1) (ps (tm r 2) (tm r 4))) (app 'sx_isc_Term_br (r 1) (r 2) (r 4)) 'sxbz_pB
-							(app 'sxb_tmBr (r 1) (r 2) (r 4)))))
+						(lets ((de (app 'sxb_tmBr (r 1) (r 2) (r 4))))
+							(end4 2 (ps (ix r 1) (ps (tm r 2) (tm r 4))) 'sxbz_pB de
+								(kind-res (app 'sxbz_sB (ix r 1) (tm r 2) (tm r 4) (ndeq de)) (lit-val 'sxbz_cB 6))))))
 					,(tm4-case 'jmp 2 2 (λ (r)
-						(end4 r 'jmp 3 (ps (ix r 1) (il r 2)) (app 'sx_isc_Term_jmp (r 1) (r 2)) 'sxbz_pJ (app 'sxb_tmJmp (r 1) (r 2)))))
+						(lets ((de (app 'sxb_tmJmp (r 1) (r 2))))
+							(end4 3 (ps (ix r 1) (il r 2)) 'sxbz_pJ de (kind-res (app 'sxbz_sJ (ix r 1) (il r 2) (ndeq de)) (jmp-val r))))))
 					,(tm4-case 'exit 1 1 (λ (r)
-						(end4 r 'exit 4 (ix r 1) (app 'sx_isc_Term_exit (r 1)) 'sxbz_pX (app 'sxb_tmExit (r 1)))))))))
+						(lets ((de (app 'sxb_tmExit (r 1))))
+							(end4 4 (ix r 1) 'sxbz_pX de (kind-res (app 'sxbz_sX (ix r 1) (ndeq de)) (lit-val 'sxbz_cX 3))))))))))
 		# a node of the decoded block list, where SX finds one: `bk_size` and `p4c_size`
 		(define node-hyps "sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_isNat N -> c_bk_node L J M N = sx_Some X -> ")
-		(define (node-pf tm-thm sz-eq)
-			(lets ((h (λ (i) (pj 6 i)))
+		(define (node-pf tm-thm sz-eq n)
+			(lets ((h (λ (i) (pj n i)))
 					(hZ `(mEqTrd (Lsyl sx_headEq ,(h 5)) (La1i sx_headNode)))
 					(no `(Lmpd (mEqTrd (opsSym (Lsyl ,hZ anl)) (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode)))
 						(La1i (ax_mp ,(sx-sym-ne 'Some 'None) absurd))))
@@ -437,11 +487,15 @@
 					(arg `(mEqTrd (Lsyl sxx_arg1Eq ,(h 5)) (La1i sx_arg1Node)))
 					(nd (tr (app '(!! sxbn_bnode g hS hG) (h 1) (h 2) (h 3) (h 4)) `(Lsyl sxbp_optS ,hZ)
 						`(sylc sxbb_tmGAt (Lsyl sx_indSet ,tA) (Lsyl sxb_tmSet ,tA))))
-					(nz `(mtbird (Lsyl Teqeq1 (Lsyl ,sz-eq ,arg)) ,(h 6))))
-				(wrap 6 (tr (app `(!! ,tm-thm a b c g p q x v hG) tA nz nd) `(Lsyl natvEq (Lsyl ,sz-eq ,arg))))))
+					(nz (if (= n 6) (list `(mtbird (Lsyl Teqeq1 (Lsyl ,sz-eq ,arg)) ,(h 6))) '())))
+				(wrap n (tr (apply app (append (list `(!! ,tm-thm a b c g p q x v hG) tA) nz (list nd))) `(Lsyl natvEq (Lsyl ,sz-eq ,arg))))))
 		(theorem F pub sxbn_size ((T K L J M N X class) (bound g set) (hS #"sxx_allSized T") (hG #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"))
 			(string-append node-hyps "~ c_bk_size X = sx_Z -> bk_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_bk_size X)")
-			(node-pf 'sxbz_tm 'c_bk_sizeEq))
+			(node-pf 'sxbz_tm 'c_bk_sizeEq 6))
+		# no premise on the size: where SX sizes a node 0 (`fMem` with arguments), the old `pThe` has no witness either
+		(theorem F pub sxbn_p4cSize0 ((T K L J M N X class) (bound g set) (hS #"sxx_allSized T") (hG #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"))
+			(string-append node-hyps "p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_p4c_size X)")
+			(node-pf 'sxbz_p4tm 'c_p4c_sizeEq 5))
 		(theorem F pub sxbn_p4cSize ((T K L J M N X class) (bound g set) (hS #"sxx_allSized T") (hG #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"))
 			(string-append node-hyps "~ c_p4c_size X = sx_Z -> p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_p4c_size X)")
-			(node-pf 'sxbz_p4tm 'c_p4c_sizeEq))))
+			(wrap 6 (apply app (cons '(!! sxbn_p4cSize0 g hS hG) (map (λ (i) (pj 6 i)) '(1 2 3 4 5))))))))

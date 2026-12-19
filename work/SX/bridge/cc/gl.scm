@@ -7,11 +7,13 @@
 		(only (SX enc gen) sx-sym-ne)
 		(only (SX bridge nat eqs) sxn-case)
 		(only (R3.1.3 stage R2.3.2b yair irData) ir_numSet)
-		(prefix (only (SX bridge cc node3b) F) SX/bridge/cc/node3b:))
+		(prefix (only (SX bridge cc node3b) F) SX/bridge/cc/node3b:)
+		(prefix (only (R3.1.3 stagebe R3.2.3 bk table) F) R3.1.3/stagebe/R3.2.3/bk/table:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/gl"))
 		(import-unit F SX/bridge/cc/node3b:F)
+		(import-unit F R3.1.3/stagebe/R3.2.3/bk/table:F)
 		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
 		(define (tr . l) (trl l))
 		(define (sym h) `(Lsyl Teqcom ,h))
@@ -76,36 +78,50 @@
 		(define hinst `(bi1d (imeqd xBelowIdx ,(kinds (tn-eq refl '(bi2i mSetEq))))))
 		(theorem F sxbl2_gcCg ((D E N M class)) #"D = E -> N = M -> (sxbl2_gc D N <-> sxbl2_gc E M)"
 			`(exp @ aneqd (Lsyl sxc_isEndCg ,(tn-eq 'anl 'anr)) (!! aleqd i @ imeqd (Lsyl xBelowBound anr) ,(kinds (tn-eq 'anl refl)))))
-		# one op or eff node in front
-		(define (st-pf old tag intro disj)
+		# the then-arm walk from `D`: op or eff nodes below `N`, a branch at `N`
+		(def F local sxbl2_bc ((D N class) (dummy i set)) wff
+			#"bk_isBr (sxbw_tn D N) /\ A. i (word_below N i -> bk_isOp (sxbw_tn D i) \/ bk_isEff (sxbw_tn D i))")
+		(theorem F sxbl2_bcBr ((D N class)) #"sxbl2_bc D N -> bk_isBr (sxbw_tn D N)" (with-dummies (i) 'anl))
+		(theorem F sxbl2_bcAll ((D N class) (bound i set))
+			#"sxbl2_bc D N -> A. i (word_below N i -> bk_isOp (sxbw_tn D i) \/ bk_isEff (sxbw_tn D i))" 'anr)
+		(theorem F sxbl2_bcCg ((D E N M class)) #"D = E -> N = M -> (sxbl2_bc D N <-> sxbl2_bc E M)"
+			`(exp @ aneqd (Lsyl sxc_isBrCg ,(tn-eq 'anl 'anr)) (!! aleqd i @ imeqd (Lsyl xBelowBound anr) ,(kinds (tn-eq 'anl refl)))))
+		# one op or eff node in front; `kcg`, `fst`, `all` the walk's last node's kind congruence and projections
+		(define (st-pf old tag intro disj kcg fst all)
 			(lets ((h (λ (i) (pj 5 i)))
 					(ns (λ (h) (ps `(La1i ,(ir_numSet tag)) (ps (h 1) (ps (h 2) (h 3))))))
 					(peq (λ (h pM) (app old pM (h 1) (h 2) (h 3))))
-					(endp `(mpbird (Lsyl sxc_isEndCg ,(peq h (h 4))) (Lsyl sxbl2_gcEnd ,(h 5))))
+					(endp `(mpbird (Lsyl ,kcg ,(peq h (h 4))) (Lsyl ,fst ,(h 5))))
 					(hs (λ (k) (at 2 (h k))))
 					(e0 (tr (tn-eq refl 'anr) `(Lsyl sxbw_tn0 ,(ns hs))))
 					(zero `(Lsyl ,disj (mpbird (Lsyl ,(if (eq? disj 'orl) 'sxc_isOpCg 'sxbq_isEffCg) ,e0) ,(app intro (hs 1) (hs 2) (hs 3)))))
 					(fj '(Lsyl anl anr)) (ij '(Lsyl anr anr)) (wb '(Lsyl anr anl))
 					(pjN `(Lsyl sxbq_pn ,fj))
 					(lt `(mpbid (sylc ordSucc ,pjN ,(hs 4)) (mpbid (Lsyl sxbq_ltL ,ij) (Lsyl anr ,wb))))
-					(ihj `(Lmpd (iand ,fj ,lt) (Lsyl (!! get u ,hinst) (Lsyl sxbl2_gcAll ,(hs 5)))))
+					(ihj `(Lmpd (iand ,fj ,lt) (Lsyl (!! get u ,hinst) (Lsyl ,all ,(hs 5)))))
 					(ej `(mEqTrd ,(tn-eq refl ij) ,(peq hs pjN)))
 					(succ `(Lcom12 @ !! eex j @ Lcom12 @ exp (mpbird ,(kinds ej) ,ihj))))
 				(wrap 5 `(iand ,endp (!! iald i @ exp @ Lmpd (Lsyl sxbq_nat (Lsyl anl anr)) (eord (exp ,zero) ,succ))))))
 		(theorem F sxbl2_gO ((F A K N class)) #"ir_isSet F -> ir_isSet A -> ir_isSet K -> pNat N -> sxbl2_gc K N -> sxbl2_gc (ir_op F A K) (ms N)"
-			(st-pf 'sxbw_tnO 0 'sxc_opI 'orl))
+			(st-pf 'sxbw_tnO 0 'sxc_opI 'orl 'sxc_isEndCg 'sxbl2_gcEnd 'sxbl2_gcAll))
 		(theorem F sxbl2_gE ((F A K N class)) #"ir_isSet F -> ir_isSet A -> ir_isSet K -> pNat N -> sxbl2_gc K N -> sxbl2_gc (ir_eff F A K) (ms N)"
-			(st-pf 'sxbw_tnE 1 'sxbq_effI 'orr))
-		# a terminator at node 0
-		(define (end-pf n ns intro)
+			(st-pf 'sxbw_tnE 1 'sxbq_effI 'orr 'sxc_isEndCg 'sxbl2_gcEnd 'sxbl2_gcAll))
+		(theorem F sxbl2_bO ((F A K N class)) #"ir_isSet F -> ir_isSet A -> ir_isSet K -> pNat N -> sxbl2_bc K N -> sxbl2_bc (ir_op F A K) (ms N)"
+			(st-pf 'sxbw_tnO 0 'sxc_opI 'orl 'sxc_isBrCg 'sxbl2_bcBr 'sxbl2_bcAll))
+		(theorem F sxbl2_bE ((F A K N class)) #"ir_isSet F -> ir_isSet A -> ir_isSet K -> pNat N -> sxbl2_bc K N -> sxbl2_bc (ir_eff F A K) (ms N)"
+			(st-pf 'sxbw_tnE 1 'sxbq_effI 'orr 'sxc_isBrCg 'sxbl2_bcBr 'sxbl2_bcAll))
+		# the walk's last node at node 0
+		(define (end-pf n ns intro kcg)
 			(lets ((h (λ (i) (pj n i)))
 					(pn '(Lsyl sxbq_pn (Lsyl anl anr))))
-				(wrap n `(iand (mpbird (Lsyl sxc_isEndCg (Lsyl sxbw_tn0 ,(ns h))) ,(apply app (cons intro (map h (if (= n 2) '(1 2) '(1))))))
+				(wrap n `(iand (mpbird (Lsyl ,kcg (Lsyl sxbw_tn0 ,(ns h))) ,(apply app (cons intro (map h (cdr (assv n '((1 1) (2 1 2) (3 1 2 3))))))))
 					(!! iald i @ exp @ Lmpd (Lsyl anr anr) (Lsyl absurd (Lsyl ordZeroLeast ,pn)))))))
 		(theorem F sxbl2_gJ ((X A class)) #"ir_isSet X -> ir_isSet A -> sxbl2_gc (ir_jmp X A) mz"
-			(end-pf 2 (λ (h) (ps `(La1i ,(ir_numSet 3)) (ps (h 1) (h 2)))) 'sxc_jmpI))
+			(end-pf 2 (λ (h) (ps `(La1i ,(ir_numSet 3)) (ps (h 1) (h 2)))) 'sxc_jmpI 'sxc_isEndCg))
 		(theorem F sxbl2_gX ((X class)) #"ir_isSet X -> sxbl2_gc (ir_exit X) mz"
-			(end-pf 1 (λ (h) (ps `(La1i ,(ir_numSet 4)) (h 1))) 'sxc_exitI))
+			(end-pf 1 (λ (h) (ps `(La1i ,(ir_numSet 4)) (h 1))) 'sxc_exitI 'sxc_isEndCg))
+		(theorem F sxbl2_bB ((I B C class)) #"ir_isSet I -> ir_isSet B -> ir_isSet C -> sxbl2_bc (ir_br I B C) mz"
+			(end-pf 3 (λ (h) (ps `(La1i ,(ir_numSet 2)) (ps (h 1) (ps (h 2) (h 3))))) 'sxc_brI 'sxc_isBrCg))
 		# the count of list `X` from `Q`: `Q + K + 1` when it is not Z, the walk from `R` ending at `K`
 		(def F local sxbl2_lx ((X Q R class) (dummy k set)) wff
 			#"E. k (pNat k /\ (natv (c_bk_glen X Q) = pAdd (ms k) (natv Q) /\ sxbl2_gc R k))")
@@ -116,17 +132,20 @@
 		(theorem F sxbl2_lcCgQ ((X Q P R class)) #"Q = P -> (sxbl2_lc X Q R <-> sxbl2_lc X P R)"
 			`(imeqd (noteqd (Lsyl Teqeq1 (sylc c_bk_glenEq ,refl Lid)))
 				(!! exeqd k @ aneq2d @ aneq1d (Teqeqd (Lsyl natvEq (sylc c_bk_glenEq ,refl Lid)) (sylc pAddEq ,refl (Lsyl natvEq Lid))))))
-		(theorem F sxbl2_inst ((X Q R class) (bound p set))
-			#"ws_isSet Q -> A. p (sx_isNat p -> sxbl2_lc X p R) -> sx_isNat Q -> sxbl2_lc X Q R"
-			(lets ((cj 'sxbl2_lcCgQ)
-					(h `(exp @ exp @ mpbid (Lsyl ,cj (Lsyl (bi2i mSetEq) anll))
+		# a claim over every Nat at a Nat `Q`, `cj` its congruence in `Q`
+		(define (inst-pf cj)
+			(lets ((h `(exp @ exp @ mpbid (Lsyl ,cj (Lsyl (bi2i mSetEq) anll))
 						(Lmpd (mpbird (Lsyl sx_indCong (Lsyl (bi2i mSetEq) anll)) anr) anlr)))
 					(qk `(Lsyl (!! get p ,h) (Lsyl anlr anl)))
 					(nk '(mpbird (Lsyl sx_indCong anr) (Lsyl anr anl))))
 				`(exp @ exp @ !! opsUse k (Lsyl (!! sxb_setE k) anll) @ mpbid (Lsyl ,cj anr) (Lmpd ,nk ,qk))))
+		(define (alpha-pf inst) `(!! iald q @ exp @ sxn_syl3 ,inst (La1i ws_setSet) anl anr))
+		(theorem F sxbl2_inst ((X Q R class) (bound p set))
+			#"ws_isSet Q -> A. p (sx_isNat p -> sxbl2_lc X p R) -> sx_isNat Q -> sxbl2_lc X Q R"
+			(inst-pf 'sxbl2_lcCgQ))
 		(theorem F sxbl2_alpha ((X R class) (bound p q set))
 			#"A. p (sx_isNat p -> sxbl2_lc X p R) -> A. q (sx_isNat q -> sxbl2_lc X q R)"
-			'(!! iald q @ exp @ sxn_syl3 sxbl2_inst (La1i ws_setSet) anl anr))
+			(alpha-pf 'sxbl2_inst))
 		(theorem F sxbl2_lcB ((L Q D class)) #"c_bk_glen L Q = sx_Z -> sxbl2_lc L Q D" '(exp @ Lmpd anl (Lsyl absurd anr)))
 		# an op or eff cell counts 1 more than the rest from `Q + 1`
 		(define (lcs-pf g-step)
@@ -168,10 +187,58 @@
 		(theorem F sxbl2_lcX ((X L Q class))
 			#"ir_isSet X -> sx_isNat Q -> c_bk_glen L Q = nat_inc Q -> sxbl2_lc L Q (ir_exit X)"
 			(lcj-pf 3 'sxbl2_gX '(1)))
-		# the then-arm claim over every Nat `q`, by term induction
-		(define (P1 X) (string-append "sxx_allSized T -> A. q (sx_isNat q -> sxbl2_lc (c_bk_tx " X ") q (sxb_tm G " X "))"))
+		# the count of list `X` from `Q` is Z only where the walk from `R` meets a branch at some `K`
+		(def F local sxbl2_lzx ((R class) (dummy k set)) wff #"E. k (pNat k /\ sxbl2_bc R k)")
+		(def F local sxbl2_lz ((X Q R class)) wff #"c_bk_glen X Q = sx_Z -> sxbl2_lzx R")
+		(theorem F sxbl2_lzxCg ((R S class)) #"R = S -> (sxbl2_lzx R <-> sxbl2_lzx S)"
+			`(!! exeqd k @ aneq2d (sylc sxbl2_bcCg Lid ,refl)))
+		(theorem F sxbl2_lzCg ((X Y Q R S class)) #"X = Y -> R = S -> (sxbl2_lz X Q R <-> sxbl2_lz Y Q S)"
+			`(exp @ imeqd (Lsyl Teqeq1 (sylc c_bk_glenEq anl ,refl)) (Lsyl sxbl2_lzxCg anr)))
+		(theorem F sxbl2_lzCgQ ((X Q P R class)) #"Q = P -> (sxbl2_lz X Q R <-> sxbl2_lz X P R)"
+			`(imeq1d (Lsyl Teqeq1 (sylc c_bk_glenEq ,refl Lid))))
+		(theorem F sxbl2_lzInst ((X Q R class) (bound p set))
+			#"ws_isSet Q -> A. p (sx_isNat p -> sxbl2_lz X p R) -> sx_isNat Q -> sxbl2_lz X Q R"
+			(inst-pf 'sxbl2_lzCgQ))
+		(theorem F sxbl2_lzAlpha ((X R class) (bound p q set))
+			#"A. p (sx_isNat p -> sxbl2_lz X p R) -> A. q (sx_isNat q -> sxbl2_lz X q R)"
+			(alpha-pf 'sxbl2_lzInst))
+		# an op or eff cell: the branch of the rest, 1 node further
+		(define (lzs-pf b-step)
+			(lets ((h (λ (i) (pj 6 i)))
+					(c (λ (i) (at 1 (h i))))
+					(ex `(Lmpd (mEqTrd ,(sym (c 5)) anr) ,(c 6)))
+					(pjj '(Lsyl anl anr))
+					(e (λ (i) (at 3 (h i))))
+					(pj3 (up pjj)) (bc3 (up '(Lsyl anr anr)))
+					(pm `(mpbird (Lsyl sxbl2_pNatEq anr) (Lsyl pSuccNat ,pj3)))
+					(bcm `(mpbird (sylc sxbl2_bcCg ,refl anr) ,(app b-step (e 1) (e 2) (e 3) pj3 bc3))))
+				(wrap 6 `(exp @ Lmpd ,ex @ Lcom12 @ !! eex j @ Lcom12 @ exp @
+					!! opsUse k (Lsyl (!! sxb_setE k) (Lsyl ws_natSet (Lsyl pSuccNat ,pjj))) @ Lsyl (!! iex k) (iand ,pm ,bcm)))))
+		(theorem F sxbl2_lzO ((F A K L R Q class))
+			#"ir_isSet F -> ir_isSet A -> ir_isSet K -> sx_isNat Q -> c_bk_glen L Q = c_bk_glen R (nat_inc Q) -> sxbl2_lz R (nat_inc Q) K -> sxbl2_lz L Q (ir_op F A K)"
+			(lzs-pf 'sxbl2_bO))
+		(theorem F sxbl2_lzE ((F A K L R Q class))
+			#"ir_isSet F -> ir_isSet A -> ir_isSet K -> sx_isNat Q -> c_bk_glen L Q = c_bk_glen R (nat_inc Q) -> sxbl2_lz R (nat_inc Q) K -> sxbl2_lz L Q (ir_eff F A K)"
+			(lzs-pf 'sxbl2_bE))
+		(theorem F sxbl2_lzB ((L Q I B C class)) #"ir_isSet I -> ir_isSet B -> ir_isSet C -> sxbl2_lz L Q (ir_br I B C)"
+			(lets ((e (λ (i) (at 2 (pj 3 i))))
+					(pm '(mpbird (Lsyl sxbl2_pNatEq anr) (La1i pZeroNat)))
+					(bcm `(mpbird (sylc sxbl2_bcCg ,refl anr) ,(app 'sxbl2_bB (e 1) (e 2) (e 3)))))
+				(wrap 3 `(exp @ !! opsUse k (Lsyl (!! sxb_setE k) (La1i (ax_mp pZeroNat ws_natSet))) @ Lsyl (!! iex k) (iand ,pm ,bcm)))))
+		# a terminator cell counts `Q + 1`, never Z
+		(theorem F sxbl2_lzJ ((L Q R class)) #"sx_isNat Q -> c_bk_glen L Q = nat_inc Q -> sxbl2_lz L Q R"
+			(lets ((nQ '(Lsyl anl anl))
+					(z (tr (sym '(Lsyl anr anl)) 'anr))
+					(nz `(mtd (Lsyl pPeano1 (Lsyl natvNat ,nQ)) (exp ,(tr (sym `(Lsyl sxa_incV ,(up nQ))) '(Lsyl natvEq anr) '(La1i natv_Z))))))
+				(wrap 2 `(exp (Lmpd ,z (Lsyl absurd ,nz))))))
+		# the then-arm claims over every Nat `q`, by term induction
+		(define (P1g claim X) (string-append "sxx_allSized T -> A. q (sx_isNat q -> " claim " (c_bk_tx " X ") q (sxb_tm G " X "))"))
+		(define (P1 X) (P1g "sxbl2_lc" X))
 		(theorem F sxbl2_P1Cg ((T G X Y class) (bound q set)) (string-append "X = Y -> (" (P1 "X") " <-> " (P1 "Y") ")")
 			'(imeq2d @ !! aleqd q @ imeq2d (sylc sxbl2_lcCg c_bk_txEq sxb_trEq)))
+		(define (P1z X) (P1g "sxbl2_lz" X))
+		(theorem F sxbl2_P1zCg ((T G X Y class) (bound q set)) (string-append "X = Y -> (" (P1z "X") " <-> " (P1z "Y") ")")
+			'(imeq2d @ !! aleqd q @ imeq2d (sylc sxbl2_lzCg c_bk_txEq sxb_trEq)))
 		(define op-set (λ (r) `(Lsyl (!! sxc_opSet g hG) ,(r 1))))
 		(define ef-set (λ (r) `(Lsyl sxc_efS ,(r 1))))
 		(define (ix i) (λ (r) `(Lsyl sxb_idxSet ,(r i))))
@@ -179,8 +246,10 @@
 		(define (tm i) (λ (r) `(Lsyl sxb_tmSet ,(r i))))
 		# per `Term` rule: head, premises, arity, typing with its premises, the tx walk, the cell equation, the
 		# continuation premise or #f, the decoding with its premises and sethoods, the claim's step with its sethoods
-		(define (ind1-pf)
-			(define (case-pf h n ar ti tis w gl cont dec ens dsets step ssets)
+		# per claim: its induction congruence, alpha and instance lemmas, cell congruence, the branch cell's result, the
+		# terminator cells' result or #f (then by the step), the steps per kind
+		(define (ind1-pf pcg alpha inst cg br-res end-res steps)
+			(define (case-pf h n ar ti tis w gl cont dec ens dsets ssets)
 				(lets ((r (λ (i) (at 2 (pj n i)))) (as '(Lsyl anr anl)) (nq 'anr)
 						(tX (apply app (cons ti (map r tis))))
 						(weq `(sylc ,w ,as ,tX))
@@ -188,23 +257,34 @@
 						(sC (if cont `(Lsyl sx_indSet ,lC) '(La1i sx_Nil_set)))
 						(szC `(mpbid (Lsyl sx_sizedEq ,weq) (sylc sx_isListSized (Lsyl sxt_c_TermSized ,as) (sylc c_bk_txTy ,tX ,as))))
 						(geq (tr `(sylc c_bk_glenEq ,weq ,refl) (apply app (append (list gl (node h ar) sC `(Lsyl sx_indSet ,nq) szC) (gl-heads h)))))
-						(res (if (eq? h 'br)
-							(app 'sxbl2_lcB geq)
-							(lets ((de (apply app (cons dec (append (map r ens) (map (λ (s) (s r)) dsets)))))
-									(rest (if cont
-										(lets ((ih `(Lmpd ,as (Lsyl (bi1i (!! mBeta x (Lsyl sxbl2_P1Cg (bi2i mSetEq)))) ,(r (+ cont 1))))))
-											(list nq geq (app 'sxbl2_inst `(Lsyl sx_indSet (Lsyl nat_incTy ,nq)) ih `(Lsyl nat_incTy ,nq))))
-										(list nq geq))))
-								`(mpbird (sylc sxbl2_lcCg ,refl ,de) ,(apply app (cons step (append (map (λ (s) (s r)) ssets) rest))))))))
-					(wrap n `(sylc (!! sx_abI x v sxbl2_P1Cg) ,(node h ar) (exp @ Lsyl sxbl2_alpha @ !! iald p @ exp ,res)))))
-			`(Lsyl (!! sx_abE x v sxbl2_P1Cg) (!! sx_isc_TermInd a b c
-				,(case-pf 'op 4 3 'sx_isc_Term_op '(1 2 3) 'sxbp_tnWop 'sxbl2_glO 3 'sxb_tmOp '(1 2 3) (list op-set) 'sxbl2_lcO (list op-set (il 2) (tm 3)))
-				,(case-pf 'eff 4 3 'sx_isc_Term_eff '(1 2 3) 'sxbp_tnWeff 'sxbl2_glE 3 'sxb_tmEff '(1 2 3) (list ef-set) 'sxbl2_lcE (list ef-set (il 2) (tm 3)))
-				,(case-pf 'br 5 3 'sx_isc_Term_br '(1 2 4) 'sxbp_tnWbr 'sxbl2_glB 2 #f '() '() #f '())
-				,(case-pf 'jmp 2 2 'sx_isc_Term_jmp '(1 2) 'sxbp_tnWjmp 'sxbl2_glJ #f 'sxb_tmJmp '(1 2) '() 'sxbl2_lcJ (list (ix 1) (il 2)))
-				,(case-pf 'exit 1 1 'sx_isc_Term_exit '(1) 'sxbp_tnWexit 'sxbl2_glX #f 'sxb_tmExit '(1) '() 'sxbl2_lcX (list (ix 1))))))
+						(res (cond
+							((eq? h 'br) (br-res r geq))
+							((and end-res (not cont)) (end-res nq geq))
+							(else
+								(lets ((de (apply app (cons dec (append (map r ens) (map (λ (s) (s r)) dsets)))))
+										(rest (if cont
+											(lets ((ih `(Lmpd ,as (Lsyl (bi1i (!! mBeta x (Lsyl ,pcg (bi2i mSetEq)))) ,(r (+ cont 1))))))
+												(list nq geq (app inst `(Lsyl sx_indSet (Lsyl nat_incTy ,nq)) ih `(Lsyl nat_incTy ,nq))))
+											(list nq geq))))
+									`(mpbird (sylc ,cg ,refl ,de) ,(apply app (cons (cdr (assq h steps)) (append (map (λ (s) (s r)) ssets) rest)))))))))
+					(wrap n `(sylc (!! sx_abI x v ,pcg) ,(node h ar) (exp @ Lsyl ,alpha @ !! iald p @ exp ,res)))))
+			`(Lsyl (!! sx_abE x v ,pcg) (!! sx_isc_TermInd a b c
+				,(case-pf 'op 4 3 'sx_isc_Term_op '(1 2 3) 'sxbp_tnWop 'sxbl2_glO 3 'sxb_tmOp '(1 2 3) (list op-set) (list op-set (il 2) (tm 3)))
+				,(case-pf 'eff 4 3 'sx_isc_Term_eff '(1 2 3) 'sxbp_tnWeff 'sxbl2_glE 3 'sxb_tmEff '(1 2 3) (list ef-set) (list ef-set (il 2) (tm 3)))
+				,(case-pf 'br 5 3 'sx_isc_Term_br '(1 2 4) 'sxbp_tnWbr 'sxbl2_glB 2 #f '() '() '())
+				,(case-pf 'jmp 2 2 'sx_isc_Term_jmp '(1 2) 'sxbp_tnWjmp 'sxbl2_glJ #f 'sxb_tmJmp '(1 2) '() (list (ix 1) (il 2)))
+				,(case-pf 'exit 1 1 'sx_isc_Term_exit '(1) 'sxbp_tnWexit 'sxbl2_glX #f 'sxb_tmExit '(1) '() (list (ix 1))))))
 		(theorem F sxbl2_ind ((T G X class) (bound a b c g q set) (hG #"g ec. T -> ws_isSet (sxb_ap G g)"))
-			(string-append "sx_isc_Term T X -> " (P1 "X")) (ind1-pf))
+			(string-append "sx_isc_Term T X -> " (P1 "X"))
+			(ind1-pf 'sxbl2_P1Cg 'sxbl2_alpha 'sxbl2_inst 'sxbl2_lcCg (λ (r geq) (app 'sxbl2_lcB geq)) #f
+				'((op . sxbl2_lcO) (eff . sxbl2_lcE) (jmp . sxbl2_lcJ) (exit . sxbl2_lcX))))
+		(theorem F sxbl2_indZ ((T G X class) (bound a b c g q set) (hG #"g ec. T -> ws_isSet (sxb_ap G g)"))
+			(string-append "sx_isc_Term T X -> " (P1z "X"))
+			(ind1-pf 'sxbl2_P1zCg 'sxbl2_lzAlpha 'sxbl2_lzInst 'sxbl2_lzCg
+				(λ (r geq) `(mpbird (sylc sxbl2_lzCg ,refl ,(app 'sxb_tmBr (r 1) (r 2) (r 4)))
+					,(app 'sxbl2_lzB ((ix 1) r) ((tm 2) r) ((tm 4) r))))
+				(λ (nq geq) (app 'sxbl2_lzJ nq geq))
+				'((op . sxbl2_lzO) (eff . sxbl2_lzE))))
 		# `bk_glen` over the walk from a decoded spine node `D`
 		(def F local sxbl2_gx ((D V class) (dummy t set)) wff #"E. t (ms t = V /\ bk_isEnd (sxbw_tn D t))")
 		(def F local sxbl2_gd ((D V class) (dummy t set)) wff
@@ -294,12 +374,94 @@
 				,(case-pf 'exit 1 1 4 'sxb_tmExit '(1) '() 'sxbl2_nBX (list (ix 1))))))
 		(theorem F sxbl2_gdInd ((T G X class) (bound a b c g set) (hG #"g ec. T -> ws_isSet (sxb_ap G g)"))
 			(string-append "sx_isc_Term T X -> " (P2 "X")) (ind2-pf))
+		# a branch whose then-arm meets a branch before a terminator has no group length
+		(theorem F sxbl2_nEB ((x y z set)) #"~ bk_isEff (ir_br x y z)"
+			'(mt (!! eex f @ !! eex a @ !! eex k @ Lsyl (absurd sem_neEB) ir_eqcom) (notnot1 tru)))
+		(theorem F sxbl2_brNot ((X class)) #"bk_isBr X -> ~ (bk_isOp X \/ bk_isEff X)"
+			'(!! eex i @ !! eex b @ !! eex c @
+				sem_orN (mtbird (Lsyl sxc_isOpCg Lid) (La1i xi_nOB)) (mtbird (Lsyl sxbq_isEffCg Lid) (La1i sxbl2_nEB))))
+		(theorem F sxbl2_gdNo ((I B C K V class))
+			#"ir_isSet I -> ir_isSet B -> ir_isSet C -> pNat K -> sxbl2_bc B K -> ~ sxbl2_gd (ir_br I B C) V"
+			(lets ((h (λ (i) (pj 5 i)))
+					(lift (λ (k x) (if (= k 0) x (at k x))))
+					(g (λ (d i) (lift d (h i))))
+					(brS (λ (d) (ps `(La1i ,(ir_numSet 2)) (ps (g d 1) (ps (g d 2) (g d 3))))))
+					(isb (λ (d) `(mpbird (Lsyl sxc_isBrCg (Lsyl sxbw_tn0 ,(brS d))) ,(app 'sxc_brI (g d 1) (g d 2) (g d 3)))))
+					(tnB (λ (d pT) (app 'sxbw_tnB pT (g d 1) (g d 2) (g d 3))))
+					# under the second disjunct, then its terminator `t`
+					(gx1 '(Lsyl anl (Lsyl anr (Lsyl anr anr)))) (all1 '(Lsyl anr (Lsyl anr (Lsyl anr anr))))
+					(pV1 '(Lsyl anl (Lsyl anl (Lsyl anr anr))))
+					(et '(Lsyl anl anr)) (en '(Lsyl anr anr))
+					(pt (app 'xs_sucNat '(La1i ir_setIsSet) `(mpbird (Lsyl sxbl2_pNatEq ,et) ,(up pV1))))
+					(zero (app 'xi_endNot (up en) `(Lsyl orr (mpbird (Lsyl sxc_isBrCg ,(tn-eq refl 'anr)) ,(isb 3)))))
+					# `t = j + 1`, by `j` against `K`
+					(fj '(Lsyl anl anr)) (tj '(Lsyl anr anr)) (pj `(Lsyl sxbq_pn ,fj))
+					(endj `(mpbid (Lsyl sxc_isEndCg ,(tr (tn-eq refl tj) (tnB 3 pj))) ,(up en)))
+					(eq (app 'xi_endNot (up endj) `(Lsyl orr (mpbird (Lsyl sxc_isBrCg ,(tn-eq refl 'anr)) (Lsyl sxbl2_bcBr ,(g 4 5))))))
+					(lt (app 'xi_endNot (up endj)
+						`(Lsyl orl (Lmpd (iand ,(up fj) anr) (Lsyl (!! get w ,hinst) (Lsyl sxbl2_bcAll ,(g 4 5)))))))
+					# `K < j`: node `K + 1` is the branch, below the terminator
+					(pK5 (g 5 4)) (pmK `(Lsyl pSuccNat ,pK5))
+					(pu `(mpbird (Lsyl sxbl2_pNatEq anr) ,pmK))
+					(pt5 (lift 3 pt)) (et5 (lift 3 et))
+					(mKt `(mpbird (Lsyl ordLtCongR ,(lift 2 tj)) (mpbird (sylc ordSucc ,pK5 ,(lift 2 pj)) (Lsyl anr anl))))
+					(mKV (app 'ordTrans pmK mKt `(mpbid (Lsyl ordLtCongR ,et5) (Lsyl ordLtSuccSelf ,pt5))))
+					(zlu `(mpbird (Lsyl ordLtCongR anr) ,(app 'ordNonzero pmK `(Lsyl pPeano1 ,pK5))))
+					(tq0 (tn-eq refl '(bi2i mSetEq)))
+					(hu `(bi1d (imeqd xBelowIdx (imeqd (Lsyl ordLtCongR (bi2i mSetEq))
+						(oreqd (oreqd (Lsyl Teqeq1 (Lsyl Tsuceq (bi2i mSetEq))) (Lsyl sxc_isOpCg ,tq0)) (Lsyl sxbq_isEffCg ,tq0))))))
+					(disj `(Lmpd ,zlu (Lmpd (iand (Lsyl sxb_natFin ,pu) (mpbird (Lsyl sxbq_ltL anr) ,mKV)) (Lsyl (!! get w ,hu) ,(lift 4 all1)))))
+					(brK `(mpbird (Lsyl sxc_isBrCg ,(tr (tn-eq refl 'anr) (tnB 5 pK5))) (Lsyl sxbl2_bcBr ,(g 5 5))))
+					(ut `(mpbid (sylc pPeano2 ,(up pu) ,(up pt5)) ,(tr 'anr (sym (up et5)))))
+					(msv `(Lmpd (mpbid (Lsyl sxbq_ltL ,(tr (sym '(Lsyl anr anl)) ut)) ,(up mKt)) (Lsyl absurd (Lsyl ordIrrefl ,(up pt5)))))
+					(oe (λ (d) `(Lmpd (Lsyl ,d anr) (Lsyl absurd (Lsyl sxbl2_brNot ,(up brK))))))
+					(gt `(!! opsUse u (Lsyl (!! sxb_setE u) (Lsyl ws_natSet (Lsyl pSuccNat ,(g 4 4))))
+						(Lmpd ,disj (eord (eord (exp ,msv) (exp ,(oe 'orl))) (exp ,(oe 'orr))))))
+					(succ `(Lmpd (sylc bkS_Ttri ,(g 3 4) ,pj) (eord (eord (exp ,eq) (exp ,lt)) (exp ,gt))))
+					(body2 `(Lmpd (Lsyl sxbq_nat (Lsyl sxb_natFin ,pt)) (eord (exp ,zero) (Lcom12 @ !! eex j @ Lcom12 @ exp ,succ))))
+					(body1 `(Lmpd ,gx1 (Lcom12 @ !! eex t @ Lcom12 @ exp ,body2))))
+				(wrap 5 `(sem_orN (sem_nanl (Lsyl notnot1 ,(isb 0))) (inotda ,body1)))))
+		(theorem F sxbl2_gd0Br ((T G I B C V class) (bound g set) (hG #"g ec. T -> ws_isSet (sxb_ap G g)"))
+			#"sxx_allSized T -> sx_isc_Idx I -> sx_isc_Term T B -> sx_isc_Term T C -> c_bk_gl (sx_br I B C) = sx_Z -> ~ sxbl2_gd (sxb_tm G (sx_br I B C)) V"
+			(lets ((h (λ (i) (pj 5 i)))
+					(c (λ (i) (at 1 (h i))))
+					(glb (tr `(Lsyl ws_ifT ,hd) '(La1i (ax_mp mEqId (ax_mp (ax_mp sx_arg2Node c_bk_txEq) c_bk_glenEq)))))
+					(ex `(Lmpd (mEqTrd ,(sym glb) ,(h 5))
+						,(app 'sxbl2_lzInst `(Lsyl sx_indSet ,hB1) `(sylc (!! sxbl2_indZ a b c g q hG) ,(h 3) ,(h 1)) hB1)))
+					(gdn (app 'sxbl2_gdNo `(Lsyl sxb_idxSet ,(c 2)) `(Lsyl sxb_tmSet ,(c 3)) `(Lsyl sxb_tmSet ,(c 4)) '(Lsyl anl anr) '(Lsyl anr anr))))
+				(wrap 5 `(mtbird (sylc sxbl2_gdCg ,(app 'sxb_tmBr (h 2) (h 3) (h 4)) ,refl)
+					(Lmpd ,ex (Lcom12 @ !! eex k @ Lcom12 @ exp ,gdn))))))
+		(define (P2z X) (string-append "sxx_allSized T -> c_bk_gl " X " = sx_Z -> ~ sxbl2_gd (sxb_tm G " X ") V"))
+		(theorem F sxbl2_P2zCg ((T G V X Y class)) (string-append "X = Y -> (" (P2z "X") " <-> " (P2z "Y") ")")
+			`(imeq2d @ imeqd (Lsyl Teqeq1 c_bk_glEq) (noteqd (sylc sxbl2_gdCg sxb_trEq ,refl))))
+		(define b1nz `(mtd (La1i ,(sx-sym-ne 'B1 'Z)) (exp ,(tr (sym '(La1i sx_headNode)) '(Lsyl sx_headEq anr) '(La1i sx_headNode)))))
+		(define (ind2z-pf)
+			(define (case-pf h n ar)
+				(lets ((r (λ (i) (at 2 (pj n i))))
+						(res (if (eq? h 'br)
+							(app '(!! sxbl2_gd0Br g hG) '(Lsyl anr anl) (r 1) (r 2) (r 4) 'anr)
+							`(Lmpd anr (Lsyl absurd (mtbird (Lsyl Teqeq1 (Lsyl ws_ifF ,(hne h 'br))) ,b1nz))))))
+					(wrap n `(sylc (!! sx_abI x v sxbl2_P2zCg) ,(node h ar) (exp @ exp ,res)))))
+			`(Lsyl (!! sx_abE x v sxbl2_P2zCg) (!! sx_isc_TermInd a b c
+				,(case-pf 'op 4 3) ,(case-pf 'eff 4 3) ,(case-pf 'br 5 3) ,(case-pf 'jmp 2 2) ,(case-pf 'exit 1 1))))
+		(theorem F sxbl2_gdInd0 ((T G V X class) (bound a b c g set) (hG #"g ec. T -> ws_isSet (sxb_ap G g)"))
+			(string-append "sx_isc_Term T X -> " (P2z "X")) (ind2z-pf))
+		(theorem F sxbl2_glenAtR ((L J M V class)) #"bk_glen L J M V -> sxbl2_gd (sxbw_sn (bk_body L J) M) V"
+			`(mpbid ,(gd-cg '(La1i sxbw_node) '(La1i sxbw_node) refl) Lid))
+		# `pThe` with no witness
+		(theorem F sxbl2_theEmpty ((bound n y set) (P (wff n)) (Q (wff y)) (hs #"n =s y -> (P <-> Q)"))
+			#"A. y (finiteNat y -> ~ Q) -> pThe (pAb n P) = mz"
+			'(Lsyl (!! pThe0 aux1) @ Lsyl notnot1 @ alimi @ exp @ mtand (Lmpd anr anl) @ mpbid
+				(Lsyl (syl5bb (bitr bElCv (!! mBeta n @ aneqd bFin hs)) bian1) (Lsyl anr anl)) @ mpbird
+				(sylc bPEval anr (Lsyl anr anl)) (mpbird (Lsyl bSingleAt (Lsyl anr anl)) (La1i mEqId))))
+		(theorem F sxbl2_glenS ((L J M class) (n y set)) #"n =s y -> (bk_glen L J M n <-> bk_glen L J M y)"
+			'(Lsyl bkL_glenC (bi2i mSetEq)))
 		# `bk_glen` and `bk_gl` of the group at decoded spine node `X`
-		(define gl-hyps "sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_head (c_bk_body L J) = sym_Some -> list_nth_or (c_bk_opt_list (c_bk_spine (sx_arg1 (c_bk_body L J)))) M sx_None = sx_Some X -> ~ c_bk_gl X = sx_Z -> ")
-		(theorem F pub sxbn_glen ((T K L J M X class) (bound g set) (hS #"sxx_allSized T") (hG #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"))
-			(string-append gl-hyps "bk_glen (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv (c_bk_gl X))")
-			(lets ((h (λ (i) (pj 6 i)))
-					(no (λ (hs) `(Lmpd (mEqTrd (opsSym (Lsyl ,hs anl)) (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode)))
+		(define gl-hyps0 "sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_head (c_bk_body L J) = sym_Some -> list_nth_or (c_bk_opt_list (c_bk_spine (sx_arg1 (c_bk_body L J)))) M sx_None = sx_Some X -> ")
+		(define gl-hyps (string-append gl-hyps0 "~ c_bk_gl X = sx_Z -> "))
+		# from the first 5 premises: the spine node's typing, the decoded spine node, `c_bk_gl` of it as of `X`
+		(define (glen-parts h)
+			(lets ((no (λ (hs) `(Lmpd (mEqTrd (opsSym (Lsyl ,hs anl)) (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode)))
 						(La1i (ax_mp ,(sx-sym-ne 'Some 'None) absurd)))))
 					(opt `(sxn_syl3 c_bk_bodyTy ,(h 1) ,(h 2) (La1i hS)))
 					(el `(Lmpd (Lsyl sx_isOptionInv ,opt) (eord (exp ,(no (h 4))) (exp (Lsyl anr anr)))))
@@ -312,10 +474,25 @@
 					(elA `(Lmpd (Lsyl sx_isOptionInv (Lsyl sx_isOption_elE ,elZ)) (eord (exp ,(no hZ)) (exp (Lsyl anr anr)))))
 					(st `(Lsyl sxbp_someT (iand ,hZ ,elA)))
 					(deq (tr `(sylc sxbp_snCg ,body ,refl) (app '(!! sxbn_spine g hG) '(La1i hS) tA (h 3)) `(Lsyl anl ,st)))
-					(glZ `(Lsyl c_bk_glEq (mEqTrd (Lsyl sxx_arg1Eq ,(h 5)) (La1i sx_arg1Node))))
-					(gdZ `(Lmpd (mtbird (Lsyl Teqeq1 ,glZ) ,(h 6)) (sylc (!! sxbl2_gdInd a b c g hG) (Lsyl sx_isc_Term_elE ,elA) (La1i hS))))
+					(glZ `(Lsyl c_bk_glEq (mEqTrd (Lsyl sxx_arg1Eq ,(h 5)) (La1i sx_arg1Node)))))
+				(values `(Lsyl sx_isc_Term_elE ,elA) deq glZ)))
+		(theorem F pub sxbn_glen ((T K L J M X class) (bound g set) (hS #"sxx_allSized T") (hG #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"))
+			(string-append gl-hyps "bk_glen (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv (c_bk_gl X))")
+			(lets ((h (λ (i) (pj 6 i)))
+					(tA deq glZ (glen-parts h))
+					(gdZ `(Lmpd (mtbird (Lsyl Teqeq1 ,glZ) ,(h 6)) (sylc (!! sxbl2_gdInd a b c g hG) ,tA (La1i hS))))
 					(gd1 `(mpbird (sylc sxbl2_gdCg ,deq ,(sym `(Lsyl natvEq ,glZ))) ,gdZ)))
 				(wrap 6 `(Lsyl sxbl2_glenAt ,gd1))))
 		(theorem F pub sxbn_gl ((T K L J M X class) (bound g set) (hS #"sxx_allSized T") (hG #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"))
 			(string-append gl-hyps "bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_gl X)")
-			(wrap 6 `(Lsyl xi_glUniq ,(apply app (cons '(!! sxbn_glen g hS hG) (map (λ (i) (pj 6 i)) '(1 2 3 4 5 6)))))))))
+			(wrap 6 `(Lsyl xi_glUniq ,(apply app (cons '(!! sxbn_glen g hS hG) (map (λ (i) (pj 6 i)) '(1 2 3 4 5 6)))))))
+		# a Z group length: old `bk_gl` has no witness, its `pThe` is 0 = `natv sx_Z`
+		(theorem F pub sxbn_gl0 ((T K L J M X class) (bound g set) (hS #"sxx_allSized T") (hG #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"))
+			(string-append gl-hyps0 "bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_gl X)")
+			(lets ((h1 (λ (i) (at 1 (pj 5 i))))
+					(tA deq glZ (glen-parts h1))
+					(nogd `(Lmpd (mEqTrd ,glZ anr) (sylc (!! sxbl2_gdInd0 a b c g hG) ,tA (La1i hS))))
+					(noy `(!! iald y @ exp @ mtd (mtbird (sylc sxbl2_gdCg ,(up deq) ,refl) ,(up nogd)) (La1i sxbl2_glenAtR)))
+					(zero (tr `(Lsyl (!! sxbl2_theEmpty n y sxbl2_glenS) ,noy) (sym '(La1i natv_Z)) (sym '(Lsyl natvEq anr))))
+					(nz `(Lsyl xi_glUniq ,(apply app (cons '(!! sxbn_glen g hS hG) (append (map h1 '(1 2 3 4 5)) '(anr)))))))
+				(wrap 5 `(casesd (exp ,zero) (exp ,nz)))))))
