@@ -75,7 +75,7 @@ Worked example, (a) on `bk_T0 = relationClass i t (i = mz /\ t = x_movRax)`, SX 
 		bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa))) # lookup in a 1-element chain
 ```
 
-The bridges of the generated SX compiler (`work/SX/cc/full`, E's export) are under `cc/`, 1 unit per old source file; a Nat
+The bridges of the generated SX compiler (`work/SX/cc/export`) are under `cc/`, 1 unit per old source file; a Nat
 constant is `natv c_K = K`, by `sxb-natv` or, for `nat_dbl`, by `sxc_natDbl` (`cc/x86.scm`). Byte-string bridges
 of `bk/defs` are in `cc/bytes`, not `cc/bk`, to keep them out of `SX-wave1`'s closure.
 
