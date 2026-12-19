@@ -1,0 +1,15 @@
+import "fn.mm0";
+import "../enc/enc.mm0";
+--| The states `foldVal` of `O` reaches from `s`
+def rec_reach (O: class) (s: set) {.v .n: set}: class = $ {v | E. n foldVal s O n v} $;
+theorem rec_reachAt (O: class) (s b: set) {n: set}: $ b ec. rec_reach O s <-> E. n foldVal s O n b $;
+--| A fuel loop `G` at `(A, (fuel, state))`: whatever it returns, decoded by `Dc`, is reached by `foldVal` of `O`
+theorem rec_fuelFold (G A Dc O W D F: class) (q r: set) {f u y w z e t n k: set} (N: class u) (Pd: class f)
+  (hd: $ sx_isNat f -> u ec. W -> u ec. D -> rec_app G (ws_pr A (ws_pr f u)) = u $)
+  (hz: $ u ec. W -> ~ u ec. D -> rec_app G (ws_pr A (ws_pr sx_Z u)) = u $)
+  (hs: $ sx_isNat f -> ~ f = sx_Z -> u ec. W -> ~ u ec. D ->
+    rec_app G (ws_pr A (ws_pr f u)) = rec_app G (ws_pr A (ws_pr Pd N)) $)
+  (hp: $ sx_isNat f -> ~ f = sx_Z -> sx_isNat Pd /\ paLT (natv Pd) (natv f) $)
+  (hW: $ u ec. W -> ~ u ec. D -> N e. W $)
+  (hb: $ u ec. W -> ~ u ec. D -> y = rec_app Dc u -> E. w (w = rec_app Dc N /\ iterEdge y w O) $):
+  $ sx_isNat F -> q ec. W -> r = rec_app Dc q -> rec_app Dc (rec_app G (ws_pr A (ws_pr F q))) e. rec_reach O r $;
