@@ -1,6 +1,6 @@
 # Wave 4c: the compiler's result decoded against R3.1.3 `bk/defs`' `p4c_compile`, over the layout bridges of `arith`.
-# The result enters by its unfolding `ws_if (c_p4c_ok L D = sx_True) (sx_ok I) sx_err` (the `cv-eq` instance is not
-# exported yet), the image bridge a premise
+# The result enters by its unfolding `ws_if (c_p4c_ok L D = sx_True) (sx_ok I) sx_err`, E's `cv-eq` instance
+# `c_p4c_compile__at_cv_eq` one such; the image bridge is a premise
 (define-library (SX bridge cc image)
 	(import (owl toplevel)
 		(core file)
@@ -8,15 +8,15 @@
 		(SX bridge nat tac)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(prefix (only (R3.1.3 top auto) F) R3.1.3/top/auto:)
-		(prefix (only (SX bridge cc arith) F) SX/bridge/cc/arith:)
-		(prefix (only (SX cc export bk image) F) SX/cc/export/bk/image:)
+		(prefix (only (SX bridge cc hyp) F) SX/bridge/cc/hyp:)
+		(prefix (only (SX cc full bk cv) F) SX/cc/full/bk/cv:)
 		(prefix (only (SX bridge bytes) F) SX/bridge/bytes:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/image"))
+		(import-unit F SX/bridge/cc/hyp:F)
 		(import-unit F R3.1.3/top/auto:F)
-		(import-unit F SX/bridge/cc/arith:F)
-		(import-unit F SX/cc/export/bk/image:F)
+		(import-unit F SX/cc/full/bk/cv:F)
 		(import-unit F SX/bridge/bytes:F)
 		(define refl '(La1i mEqId))
 		(define (fst p) `(Lsyl anl ,p))
@@ -65,11 +65,23 @@
 						(a (tr (mp* 'sxc_x_addr (fst e)) `(Lsyl sxc_x_addrEq ,(tr (snd e) `(Lsyl sxc_p4_extentEq ,(h 3)))))))
 					`(bitrd ,(mp* 'sxa_ltV aT `(La1i ,(sxb-isnat #x80000000)))
 						(Lsyl sxc_lt (iand ,a (La1i (ax_mp sx_isNat_Z ,(sxb-natv #x80000000))))))))))
+		# an `ws_if` whose then-branches are equal only where the test holds
+		(theorem F sxc_ifEqC ((p q wff) (A B C D class)) #"(p <-> q) -> (q -> A = B) -> C = D -> ws_if p A C = ws_if q B D"
+			(curried 3 (λ (h)
+				(let ((u (λ (k) `(Lsyl ,(h k) anl))))
+					`(casesd
+						(exp ,(tr `(Lsyl ws_ifT (mpbird ,(u 0) anr)) `(Lmpd anr ,(u 1)) '(Lsyl Teqcom (Lsyl ws_ifT anr))))
+						(exp ,(tr `(Lsyl ws_ifF (mtbird ,(u 0) anr)) (u 2) '(Lsyl Teqcom (Lsyl ws_ifF anr)))))))))
 		# under `p4c_src` the decoded result `X` is `p4c_compile`, given the decoded total slot count and the image bridge
+		# where the size check passes
 		(theorem F pub sxc_p4c_compile ((G T L Ld D X I class))
-			#"sxc_hyp G T -> sx_isc_Data T D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld -> X = ws_if (c_p4c_ok L D = sx_True) (sx_ok I) sx_err -> sxb_bytes I = p4c_image Ld (sxb_data G D) -> p4c_src Ld (sxb_data G D) -> sxc_out X = p4c_compile Ld (sxb_data G D)"
+			#"sxc_hyp G T -> sx_isc_Data T D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld -> X = ws_if (c_p4c_ok L D = sx_True) (sx_ok I) sx_err -> (p4c_ok Ld (sxb_data G D) -> sxb_bytes I = p4c_image Ld (sxb_data G D)) -> p4c_src Ld (sxb_data G D) -> sxc_out X = p4c_compile Ld (sxb_data G D)"
 			(curried 7 (λ (h)
 				(let ((ok `(bitrd ,(mp* 'sxc_p4c_ok (h 0) (h 1) (h 2) (h 3)) (bicomd (Lsyl bian1 ,(h 6))))))
 					(tr `(Lsyl sxc_outEq ,(h 4)) '(La1i sxc_outIf)
-						`(Lmpd (La1i sxc_outErr) (sylc ws_ifEq ,ok (mEqTrd (La1i sxc_outOk) (Lsyl sxc_okvEq ,(h 5)))))
-						'(La1i sxb_iteIf))))))))
+						(mp* 'sxc_ifEqC ok `(Lsyl (imim2i (mEqTrd (La1i sxc_outOk) sxc_okvEq)) ,(h 5)) '(La1i sxc_outErr))
+						'(La1i sxb_iteIf))))))
+		# E's instance at code values, the premises of `arith` discharged
+		(theorem F pub sxc_p4c_compileCv ((G L Ld D class))
+			#"sx_isc_Data sxt_c_CodeVal D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld -> (p4c_ok Ld (sxb_data G D) -> sxb_bytes (c_p4c_image__at_cv_eq L D) = p4c_image Ld (sxb_data G D)) -> p4c_src Ld (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile Ld (sxb_data G D)"
+			(curried 5 (λ (h) (mp* 'sxc_p4c_compile '(La1i sxc_hypCv) (h 0) (h 1) (h 2) refl (h 3) (h 4)))))))
