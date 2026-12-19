@@ -22,3 +22,7 @@ theorem sxc_func_cost (F: class): $ sx_isc_Func F -> natv (c_func_cost F) = ws_c
 theorem sxc_vtsLenT (X: class): $ sx_isc_Seq sxt_c_ValTy X -> sx_isNat (c_seq_len X) $;
 theorem sxc_vtsLen (X: class): $ sx_isc_Seq sxt_c_ValTy X -> natv (c_seq_len X) = ws_len (sxb_vts X) $;
 theorem sxc_headNz (I: class): $ sx_isNat I -> ~ I = sx_Z -> ~ sx_head I = sym_Z $;
+theorem sxc_vtsSized (X: class) {a b x v: set}: $ sx_isc_Seq sxt_c_ValTy X -> sx_sized X $;
+theorem sxc_codeSized (X: class) {a b x v p q r s: set}: $ sx_isc_Code X -> sx_sized X $;
+theorem sxc_funcSized (X: class) {a b c d e x v p q r s t u w y: set}: $ sx_isc_Func X -> sx_sized X $;
+theorem sxc_funSz {a x b c d e f g v p q r s t u w y: set}: $ a ec. sxt_c_Func -> sx_sized a $;

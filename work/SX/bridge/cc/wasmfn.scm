@@ -217,4 +217,44 @@
 			`(Lsyl anl ,(len-of 'sxb_vtEs vt-sz)))
 		(theorem F pub sxc_vtsLen ((X class)) #"sx_isc_Seq sxt_c_ValTy X -> natv (c_seq_len X) = ws_len (sxb_vts X)"
 			(len-v 'sxb_vtEs vt-sz))
-		(theorem F pub sxc_headNz ((I class)) #"sx_isNat I -> ~ I = sx_Z -> ~ sx_head I = sym_Z" 'sxbr_headNz)))
+		(theorem F pub sxc_headNz ((I class)) #"sx_isNat I -> ~ I = sx_Z -> ~ sx_head I = sym_Z" 'sxbr_headNz)
+		# sizedness of typed Code and Func values, by the group's induction over the sized values
+		(define (app thm . hs) (fold (λ (acc h) `(Lmpd ,h ,acc)) `(La1i ,thm) hs))
+		(define (hk n k) (if (= k 1) (let loop ((j n) (p 'Lid)) (if (= j 1) p (loop (- j 1) (if (eq? p 'Lid) 'anl (list 'Lsyl p 'anl)))))
+			(let loop ((j n) (p 'anr)) (if (= j k) p (loop (- j 1) (list 'Lsyl p 'anl))))))
+		(define (exps n p) (if (= n 0) p (list 'exp (exps (- n 1) p))))
+		(define (nsz s szs)
+			(let loop ((as (reverse szs)) (setL '(La1i sx_nilSet)) (lsL '(La1i sx_lsizedZ)))
+				(if (null? as)
+					`(Lsyl anl ,(app 'sx_sizedNode `(La1i (ax_mp ,s ws_natSet)) setL lsL))
+					(loop (cdr as) `(sylc ws_prSet ,sets ,setL) `(Lsyl anl ,(app 'sx_lsizedCons sets setL (car as) lsL))))))
+		(define abI '(!! sx_abI x v sx_sizedEq))
+		(define abE '(!! sx_abE x v sx_sizedEq))
+		(define ih (mem-at 'sx_sizedEq))
+		# constructor `c` with `n` hypotheses, its arguments sized by `szs` (functions of the hypothesis paths)
+		(define (szcase c n szs)
+			(lets ((h (λ (k) (hk n k)))
+					(sym-nat (string->symbol (string-append "sym_" c "_nat")))
+					(cset (string->symbol (string-append "sx_" c "_set")))
+					(p `(sylc ,abI ,(if (null? szs) `(La1i ,cset) (apply app (cons cset (map (λ (_) sets) szs))))
+						,(nsz sym-nat (map (λ (f) (f h)) szs)))))
+				(if (= n 0) `(ax_mp sx_nilSet ,p) (exps (- n 1) p))))
+		(define (nat k) (λ (h) `(Lsyl sx_natSized ,(h k))))
+		(define (vts k) (λ (h) `(Lsyl (!! sxc_vtsSized p q r s) ,(h k))))
+		(define (by-ih k) (λ (h) `(Lsyl ,ih ,(h k))))
+		(theorem F pub sxc_vtsSized ((X class) (bound a b x v set)) #"sx_isc_Seq sxt_c_ValTy X -> sx_sized X"
+			`(!! sxbr_seqSized a b x v ,vt-sz))
+		(theorem F pub sxc_codeSized ((X class) (bound a b x v p q r s set)) #"sx_isc_Code X -> sx_sized X"
+			`(Lsyl ,abE (!! sx_isc_CodeInd a b
+				,@(map (λ (c) (szcase c 0 '())) '("A32" "A64" "S32" "S64" "E32" "E64" "Z32" "Z64" "Ret" "Size"))
+				,@(map (λ (c) (szcase c 1 (list (nat 1)))) '("C32" "C64" "Get" "Set"))
+				,@(map (λ (c) (szcase c 3 (list (vts 1) (by-ih 3)))) '("Block" "Loop"))
+				,@(map (λ (c) (szcase c 1 (list (nat 1)))) '("Br" "BrIf" "Call"))
+				,@(map (λ (c) (szcase c 2 (list (nat 1) (nat 2)))) '("Load" "Store"))
+				,(szcase "CNil" 0 '())
+				,(szcase "CCons" 4 (list (by-ih 2) (by-ih 4))))))
+		(theorem F pub sxc_funcSized ((X class) (bound a b c d e x v p q r s t u w y set)) #"sx_isc_Func X -> sx_sized X"
+			`(Lsyl ,abE (!! sx_isc_FuncInd a b c d e
+				,(szcase "Func" 5 (list (vts 1) (vts 2) (vts 3) (λ (h) `(Lsyl (!! sxc_codeSized p q r s t u w y) ,(h 4))) (nat 5))))))
+		(theorem F pub sxc_funSz ((bound a x b c d e f g v p q r s t u w y set)) #"a ec. sxt_c_Func -> sx_sized a"
+			`(Lsyl (!! sxc_funcSized b c d e f g v p q r s t u w y) ,(mem-at 'sx_indCong)))))
