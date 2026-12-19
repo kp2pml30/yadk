@@ -15,8 +15,8 @@ theorem sxc_p4c_ok (G T L Ld D: class): $ sxc_hyp G T -> sx_isc_Data T D -> sx_i
 theorem sxc_p4c_compile (G T L Ld D X I: class): $ sxc_hyp G T -> sx_isc_Data T D -> sx_isNat (c_p4c_total L) ->
   natv (c_p4c_total L) = p4c_total Ld -> X = ws_if (c_p4c_ok L D = sx_True) (sx_ok I) sx_err ->
   (p4c_ok Ld (sxb_data G D) -> sxb_bytes I = p4c_image Ld (sxb_data G D)) -> p4c_src Ld (sxb_data G D) -> sxc_out X = p4c_compile Ld (sxb_data G D) $;
---| E's instance at code values, the premises of `arith` but the tables' lengths discharged
-theorem sxc_p4c_compileCv (G L Ld D: class): $ sxc_hLen (sxb_tabG G) (sxt_c_Tab sxt_c_CodeVal) -> sx_isc_Data sxt_c_CodeVal D ->
+--| E's instance at code values, the premises of `arith` discharged
+theorem sxc_p4c_compileCv (G L Ld D: class): $ sx_isc_Data sxt_c_CodeVal D ->
   sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld ->
   (p4c_ok Ld (sxb_data G D) -> sxb_bytes (c_p4c_image__at_cv_eq L D) = p4c_image Ld (sxb_data G D)) ->
   p4c_src Ld (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile Ld (sxb_data G D) $;

@@ -81,7 +81,7 @@
 					(tr `(Lsyl sxc_outEq ,(h 4)) '(La1i sxc_outIf)
 						(mp* 'sxc_ifEqC ok `(Lsyl (imim2i (mEqTrd (La1i sxc_outOk) sxc_okvEq)) ,(h 5)) '(La1i sxc_outErr))
 						'(La1i sxb_iteIf))))))
-		# E's instance at code values, the premises of `arith` but the tables' lengths discharged
+		# E's instance at code values, the premises of `arith` discharged
 		(theorem F pub sxc_p4c_compileCv ((G L Ld D class))
-			#"sxc_hLen (sxb_tabG G) (sxt_c_Tab sxt_c_CodeVal) -> sx_isc_Data sxt_c_CodeVal D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld -> (p4c_ok Ld (sxb_data G D) -> sxb_bytes (c_p4c_image__at_cv_eq L D) = p4c_image Ld (sxb_data G D)) -> p4c_src Ld (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile Ld (sxb_data G D)"
-			(curried 6 (λ (h) (mp* 'sxc_p4c_compile `(Lsyl sxc_hypP ,(h 0)) (h 1) (h 2) (h 3) refl (h 4) (h 5)))))))
+			#"sx_isc_Data sxt_c_CodeVal D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld -> (p4c_ok Ld (sxb_data G D) -> sxb_bytes (c_p4c_image__at_cv_eq L D) = p4c_image Ld (sxb_data G D)) -> p4c_src Ld (sxb_data G D) -> sxc_out (c_p4c_compile__at_cv_eq L D) = p4c_compile Ld (sxb_data G D)"
+			(curried 5 (λ (h) (mp* 'sxc_p4c_compile '(La1i sxc_hypCv) (h 0) (h 1) (h 2) refl (h 3) (h 4)))))))

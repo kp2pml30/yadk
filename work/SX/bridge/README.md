@@ -108,6 +108,11 @@ An SX sum over a list, `S Nil = Z`, `S (Cons H L) = nat_add (V H) (S L)`, agains
 3. Turn that premise into the old def's terms with `sxa_xatG` (an index graph `relationClass t s (s = E t)` at a Nat),
    as `hf-conv` does for `sxa_p4cNs` and `sxa_bkEnSpine`
 
+A sum that recurses on its 2nd argument, `G l Z = Z`, `G (cons H l) K = nat_add (V H) (G l (nat_pred K))`, takes
+`ls-parts-g` with a record of `G`'s builders instead (`GB` in `nat/p4c.scm` for `c_p4c_bs_blocks`). The list type is a
+kind: `KL` (`sx_Cons`, `nat/lsum`) or `KI` (IrLists `sx_pair`, `nat/irl`: `sxa_irlAll`, `sxa_irlSized`,
+`sxa_irlLenTy`, `sxa_irlNthTy`).
+
 Other list facts by induction: `sxa_listAll` (a list for every Nat), `sxa_incInd` (a Nat by its predecessor),
 `sxa_allNat` (instantiate `A. k (sx_isNat k -> ..)` at a class); in Lisp `lst-all` builds the induction from its 2
 cases. A bound variable that a context mentions cannot be generalized (`iald`) or substituted: hide the predicate in a

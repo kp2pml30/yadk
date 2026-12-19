@@ -46,6 +46,26 @@
 			"c_irl_nth_or L N D = c_irl_nth_or (sx_arg2 L) N D"
 		],
 		[
+			"range-at-succ",
+			"word_below (natv Y) k -> bk_at (sxb_natl (nat_range Y)) k = k $",
+			"word_below (natv Y) k -> bk_at (sxb_natl (nat_range Y)) k = ms k $"
+		],
+		[
+			"jcode-len-once",
+			"sx_isc_IrList Ti X -> bk_len (sxb_irl Ed (c_p4c_jcode X1 X2 X)) = Tb0 (Tb0 (bk_len (sxbj_il Id X)))",
+			"sx_isc_IrList Ti X -> bk_len (sxb_irl Ed (c_p4c_jcode X1 X2 X)) = Tb0 (bk_len (sxbj_il Id X))"
+		],
+		[
+			"n-is-pred",
+			"bk_n (sxb_gl (sxb_blkG K) L) (natv J) = natv (c_bk_n L J) $",
+			"bk_n (sxb_gl (sxb_blkG K) L) (natv J) = natv (nat_pred (c_bk_n L J)) $"
+		],
+		[
+			"dpre-is-pre",
+			"sxb_bytes (c_xg_dpre X N) = xg_dpre V (natv N)",
+			"sxb_bytes (c_xg_pre X N) = xg_dpre V (natv N)"
+		],
+		[
 			"spine-is-tx",
 			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_spine X)) N sx_None)",
 			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_tx X)) N sx_None)"
