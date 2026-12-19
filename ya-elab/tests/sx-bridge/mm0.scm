@@ -4,10 +4,12 @@
 	(only (SX export mm0) items-mm0)
 	(only (SX bridge nat eqs) sxn-cases sxl-cases))
 
+(define (one gens) (map (λ (g) (λ (env) (list (g env)))) gens))
+
 (define units
 	(list
-		(cons "work/SX/bridge/nat/case.mm0" (λ (sys p) (items-mm0 sys p (map (λ (g) (λ (env) (list (g env)))) sxn-cases))))
-		(cons "work/SX/bridge/nat/lcase.mm0" (λ (sys p) (items-mm0 sys p (map (λ (g) (λ (env) (list (g env)))) sxl-cases))))))
+		(cons "work/SX/bridge/nat/case.mm0" (λ (sys p) (items-mm0 sys p (one sxn-cases))))
+		(cons "work/SX/bridge/nat/lcase.mm0" (λ (sys p) (items-mm0 sys p (one sxl-cases))))))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))
