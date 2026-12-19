@@ -1,0 +1,30 @@
+# Hand-written functions in the exporter's shape (SX-pilot.md): match as ws_if on head tests, let as a helper def
+(define-library (SX eval tests fns)
+	(import (owl toplevel)
+		(core file)
+		(prefix (only (SX eval lemmas) F) SX/eval/lemmas:))
+	(export F)
+	(begin
+		(define F (unit "SX/eval/tests/fns"))
+		(import-unit F SX/eval/lemmas:F)
+		# (match n ('Z 'Z) (_ `(B0 ,n)))
+		(def F nat_dbl ((X class)) class #"ws_if (sx_head X = sym_Z) sx_Z (sx_B0 X)")
+		# (match n ('Z 'Z) (('B0 m) m) (('B1 m) m))
+		(def F nat_half ((X class)) class #"ws_if (sx_head X = sym_Z) sx_Z (ws_if (sx_head X = sym_B0) (sx_arg1 X) (sx_arg1 X))")
+		# (match n (('B1 _) 'True) (_ 'False))
+		(def F nat_odd_p ((X class)) class #"ws_if (sx_head X = sym_B1) sx_True sx_False")
+		# (let ((d (nat-dbl n))) (nat-dbl d))
+		(def F quad_d ((X class)) class #"nat_dbl X")
+		(def F quad ((X class)) class #"nat_dbl (quad_d X)")
+		# (match p (('pair a b) `(pair ,b ,a)))
+		(def F swap ((X class)) class #"sx_pair (sx_arg2 X) (sx_arg1 X)")
+		# (if (nat-odd? n) `(Some (pair ,(quad n) ,(quad n))) 'None)
+		(def F both ((X class)) class #"ws_if (nat_odd_p X = sx_True) (sx_Some (sx_pair (quad X) (quad X))) sx_None")
+		# (if (not (equal? a b)) 'True 'False) on a pair
+		(def F differ ((X class)) class #"ws_if (~ sx_arg1 X = sx_arg2 X) sx_True sx_False")
+		# (match n ((or 'Z ('B0 _)) 'True) (_ 'False))
+		(def F even_p ((X class)) class #"ws_if (sx_head X = sym_Z \/ sx_head X = sym_B0) sx_True sx_False")
+		# (match p (('pair ('B1 _) ('B1 _)) 'True) (_ 'False)), the pattern a conjunction
+		(def F both_odd ((X class)) class #"ws_if (sx_head (sx_arg1 X) = sym_B1 /\ sx_head (sx_arg2 X) = sym_B1) sx_True sx_False")
+		# a congruence through \/
+		(def F even_dbl ((X class)) class #"even_p (quad_d X)")))
