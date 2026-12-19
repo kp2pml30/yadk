@@ -1,0 +1,6 @@
+import "srch.mm0";
+--| The code values clause: a `True` `c_src_bvs` gives distinct code values at the decoded blocks
+theorem sxs_bvs (X: class) {i j: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X ->
+  sx_head (c_src_bvs__at_cv_eq X) = sym_True ->
+  A. i A. j (word_below (bk_nb (sxb_gl (sxb_blkG sxb_codeG) X)) i -> word_below (bk_nb (sxb_gl (sxb_blkG sxb_codeG) X)) j ->
+    bk_bv (sxb_gl (sxb_blkG sxb_codeG) X) i = bk_bv (sxb_gl (sxb_blkG sxb_codeG) X) j -> i = j) $;

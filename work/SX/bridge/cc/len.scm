@@ -79,4 +79,13 @@
 							'(Lsyl hS (Lsyl anl anl)) '(La1i ws_setSet) `(Lsyl ,ae (Lsyl sx_elOf anr)))))))))))
 		(theorem F pub sxc_hLenP ((T E class) (bound a b w v x set)
 				(hE #"a ec. T -> ws_isSet (sxb_ap E a)") (hS #"a ec. T -> sx_sized a"))
-			#"sxc_hLen E T" '(!! ax_gen x (!! sxc_irlLen a b w v hE hS)))))
+			#"sxc_hLen E T" '(!! ax_gen x (!! sxc_irlLen a b w v hE hS)))
+		(theorem F pub sxc_irlList ((T E X class) (bound a b w v set)
+				(hE #"a ec. T -> ws_isSet (sxb_ap E a)") (hS #"a ec. T -> sx_sized a"))
+			#"sx_isc_IrList T X -> bk_list (sxb_gl E X) (bk_len (sxb_gl E X))"
+			(let ((ab '(!! sx_abI w v sxc_lenPCong)) (ae '(!! sx_abE w v sxc_lenPCong)) (q '(Lsyl anr anr)))
+				`(Lsyl (mpbid (Lsyl sxc_listCongN (Lsyl Teqcom (Lsyl bkS_listLen ,q))) ,q) (Lsyl ,ae (!! sx_isc_IrListInd a b
+					(ax_mp sxc_lenP0 (ax_mp sx_nil_set ,ab))
+					(exp (exp (sylc ,ab (sylc sx_pair_set (La1i ws_setSet) (Lsyl sx_indSet (Lsyl anr anl)))
+						,(mp* 'sxc_lenPS '(Lsyl sx_elOf (Lsyl anl anl)) '(Lsyl anr anl) '(Lsyl hE (Lsyl anl anl))
+							'(Lsyl hS (Lsyl anl anl)) '(La1i ws_setSet) `(Lsyl ,ae (Lsyl sx_elOf anr)))))))))))))
