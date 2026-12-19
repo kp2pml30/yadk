@@ -8,7 +8,8 @@
 		(prefix (only (SX bridge cc tmpl) F) SX/bridge/cc/tmpl:)
 		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:)
 		(prefix (only (SX bridge cc wasmfn) F) SX/bridge/cc/wasmfn:)
-		(prefix (only (SX cc full fe front) F) SX/cc/full/fe/front:))
+		(prefix (only (SX cc full fe front) F) SX/cc/full/fe/front:)
+		(prefix (only (R3.1.3 fe mem) F) R3.1.3/fe/mem:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/front"))
@@ -16,6 +17,7 @@
 		(import-unit F SX/bridge/cc/wasmfn:F)
 		(import-unit F SX/bridge/nat/arith:F)
 		(import-unit F SX/cc/full/fe/front:F)
+		(import-unit F R3.1.3/fe/mem:F)
 		(define (sym h) `(Lsyl Teqcom ,h))
 		(define refl '(La1i mEqId))
 		(define (Ll l) (if (null? (cdr l)) (car l) `(Lsyl ,(car l) ,(Ll (cdr l)))))
@@ -275,4 +277,36 @@
 						(nz `(mEqTrd (Lsyl sxb_trEq (Lsyl ws_ifF (sylc sxc_headNz ,hV ,hz)))
 							(mEqTrd ,up ,(sym `(Lsyl ws_ifF (mtbird (Lsyl Teqeq1 (mEqTrd (Lsyl ,immK anl) ,(sym pV))) (Lsyl pPeano1 (Lsyl natvNat ,pT)))))))))
 					(list `(sxn_syl3 ws_ifEq (Lsyl Teqeq1 (Lsyl sx_headEq ,a11)) ,refl (Lsyl c_fe_tBrUpEq (sylc c_fe_brCodeEq (Lsyl nat_predEq ,a11) ,refl)))
-						`(casesd (exp ,z) (exp ,nz)))))))))
+						`(casesd (exp ,z) (exp ,nz)))))))
+		# `fe_hval`: the zero padding of the data image holds no value at any index
+		(theorem F sxc_mzNo ((b x set)) #"b = mz -> ~ x es. b" '(mtbird (syl5bbr mMember bCEval) (La1i mNoBits)))
+		(theorem F sxc_padNo ((K N class) (i b x set) (bound j set))
+			#"x es. b -> ~ E. j (bytes_at (seq_rep mz K) j b /\ pAdd N j = i)"
+			'(ax_mp (!! eex j (Lsyl sxc_mzNo (Lsyl anr (Lsyl (bi1i seq_repAt) anl)))) con2))
+		(theorem F sxc_wsAtPad ((A N K I class) (bound x i b j set)) #"ws_at (bytes_cat A N (seq_rep mz K)) I = ws_at A I"
+			'(!! mAbsCong x (!! exeqi i (!! exeqi b (ibii
+				(iand (iand (Lsyl anl anl) (mpbid (Lsyl bior2 (Lsyl (!! sxc_padNo j) anr)) (Lsyl (bi1i (!! bytes_catAt j)) (Lsyl anr anl)))) anr)
+				(iand (iand (Lsyl anl anl) (Lsyl (bi2i (!! bytes_catAt j)) (Lsyl orl (Lsyl anr anl)))) anr))))))
+		(theorem F sxc_wsAtImage ((D Z I class)) #"ws_at (ws_image D Z) I = ws_at D I" '(!! sxc_wsAtPad x i b j))
+		(theorem F pub sxc_fe_hval ((M I class))
+			#"sx_isc_Module M -> sx_isNat I -> natv (c_fe_hval M I) = fe_hval (sxb_mod M) (natv I)"
+			(lets ((L (λ (p) `(Lsyl ,p anl)))
+					(nat-sz '(!! sxbr_natSz a x))
+					# in the context `((M /\ I) /\ fits) /\ some`
+					(hM (L (L 'anl))) (hI (L (L 'anr))) (hF (L 'anr))
+					(sa `(mEqTrd (sylc (!! sxc_seq_at a (!! sxb_natEs a) ,nat-sz) (Lsyl c_mod_dataTy ,hM) ,hI)
+						(sylc ws_atEq (Lsyl sxc_mod_data ,hM) ,refl)))
+					(rhs `(mEqTrd (Lsyl ws_ifT ,hF) (mEqTrd (La1i sxc_wsAtImage) ,(sym sa))))
+					(tT `(sylc (!! sxc_seq_atT a ,nat-sz) (Lsyl c_mod_dataTy ,hM) ,hI))
+					(nb `(sylc absurd
+						(mtbird (Lsyl Teqeq1 (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode))) (La1i ,(sx-sym-ne 'None 'Some)))
+						(Lsyl anr anl)))
+					(isN `(Lmpd ,tT (eord (exp ,nb) (exp (Lsyl sx_isNat_elE (Lsyl anr anr))))))
+					(some `(mEqTrd (Lsyl natvEq (Lsyl ws_ifT anr))
+						,(sym `(mEqTrd ,rhs (mEqTrd (Lsyl ws_ifT anr) (Lsyl sxb_natEAt ,isN))))))
+					(none `(mEqTrd (mEqTrd (Lsyl natvEq (Lsyl ws_ifF anr)) (La1i natv_Z)) ,(sym `(mEqTrd ,rhs (Lsyl ws_ifF anr)))))
+					(fits `(mEqTrd (Lsyl natvEq (Lsyl ws_ifT (mpbird (Lsyl sxc_fits (Lsyl anl anl)) anr)))
+						(casesd (exp ,some) (exp ,none))))
+					(nofits `(mEqTrd (mEqTrd (Lsyl natvEq (Lsyl ws_ifF (mtbird (Lsyl sxc_fits (Lsyl anl anl)) anr))) (La1i natv_Z))
+						,(sym '(Lsyl ws_ifF anr)))))
+				`(exp (casesd (exp ,fits) (exp ,nofits)))))))
