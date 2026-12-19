@@ -76,12 +76,13 @@
 							(cond
 								((not h) (list 'u (need-path w ctx (cadr A))))
 								((eq? (car h) (car B)) (list 't (cdr h)))
-								(else (list 'f (list 'mtbird (list 'Lsyl 'Teqeq1 (cdr h)) (list 'La1i (ne w (car h) (car B)))))))))
+								((ne w (car h) (car B)) => (λ (n) (list 'f (list 'mtbird (list 'Lsyl 'Teqeq1 (cdr h)) (list 'La1i n)))))
+								(else '(u #f)))))
 					((or (con-head w A) (con-head w B))
 						(let ((ha (head-of w ctx A)) (hb (head-of w ctx B)))
 							(cond
 								((and ha hb (not (eq? (car ha) (car hb))))
-									(list 'f (list 'sxx_neHead (cdr ha) (cdr hb) (list 'La1i (ne w (car ha) (car hb))))))
+									(let ((n (ne w (car ha) (car hb)))) (if n (list 'f (list 'sxx_neHead (cdr ha) (cdr hb) (list 'La1i n))) '(u #f))))
 								((not ha) (list 'u (need-path w ctx A)))
 								((not hb) (list 'u (need-path w ctx B)))
 								(else '(u #f)))))
@@ -97,7 +98,7 @@
 							(let ((a (ev w ctx (cadr phi) #t)))
 								(case (car a) ((t) (list 'f (list 'Lsyl 'notnot1 (cadr a)))) ((f) (list 't (cadr a))) (else a))))
 						((wa)
-							(let ((a (ev w ctx (cadr phi) #t)) (b (ev w ctx (caddr phi) #t)))
+							(let* ((a (ev w ctx (cadr phi) #t)) (b (if (eq? (car a) 'f) a (ev w ctx (caddr phi) #t))))
 								(cond
 									((eq? (car a) 'f) (list 'f (list 'mtd (cadr a) '(La1i anl))))
 									((eq? (car b) 'f) (list 'f (list 'mtd (cadr b) '(La1i anr))))
@@ -105,7 +106,7 @@
 									((eq? (car a) 'u) a)
 									(else b))))
 						((or)
-							(let ((a (ev w ctx (cadr phi) #t)) (b (ev w ctx (caddr phi) #t)))
+							(let* ((a (ev w ctx (cadr phi) #t)) (b (if (eq? (car a) 't) a (ev w ctx (caddr phi) #t))))
 								(cond
 									((eq? (car a) 't) (list 't (list 'Lsyl 'orl (cadr a))))
 									((eq? (car b) 't) (list 't (list 'Lsyl 'orr (cadr b))))
@@ -124,9 +125,8 @@
 				(or
 					(any (λ (f) (any (λ (g)
 								(and (equal? (cadr (car f)) (cadr (car g))) (not (equal? (caddr (car f)) (caddr (car g))))
-									(list 'sylc 'absurd
-										(list 'mtbird (list 'Lsyl 'Teqeq1 (cdr f)) (list 'La1i (ne w (car (caddr (car f))) (car (caddr (car g))))))
-										(cdr g))))
+									(let ((n (ne w (car (caddr (car f))) (car (caddr (car g))))))
+										(and n (list 'sylc 'absurd (list 'mtbird (list 'Lsyl 'Teqeq1 (cdr f)) (list 'La1i n)) (cdr g))))))
 							heads))
 						heads)
 					(any (λ (f)

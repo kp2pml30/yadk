@@ -1,0 +1,82 @@
+# The generator of `sx_ind RULE X -> sx_sized X` for a type rule, from its lemma `iterEdge i y RULE <-> BODY`
+#   (rec-sized env NAME AT KNOWN): NAME's declaration, or (rec-refused MSG ..). BODY is a tree of `\/`, `E.` and
+#   `/\` with `y = sx_S (cv a) ..` in each case; an argument `a` is sized by `a es. i` (the induction), `a ec. T`
+#   (T a parameter of the rule: premise `A. x (x ec. T -> sx_sized x)`), or `(PRED .. (cv a))` with a lemma
+#   `(PRED . LEMMA)` in KNOWN, LEMMA: `PRED .. a -> sx_sized a`. Other conjuncts are ignored
+(define-library (SX rec sized)
+	(import (owl toplevel) (mm0 env))
+	(export rec-sized rec-sized-try)
+	(begin
+		(define (sym . parts)
+			(string->symbol (string-concatenate (map (λ (p) (if (symbol? p) (symbol->string p) p)) parts))))
+		(define (reg n s) (list 'reg n s '()))
+		(define (bnd n) (list 'bound n 'set '()))
+		(define (exps n p) (if (= n 0) p (list 'exp (exps (- n 1) p))))
+		(define (hk n k) (if (= k 1) (let loop ((j n) (p 'Lid)) (if (= j 1) p (loop (- j 1) (if (eq? p 'Lid) 'anl (list 'Lsyl p 'anl)))))
+			(let loop ((j n) (p 'anr)) (if (= j k) p (loop (- j 1) (list 'Lsyl p 'anl))))))
+		(define (mp* lem args) (fold (λ (acc p) (list 'Lmpd p acc)) (list 'Lsyl lem (car args)) (cdr args)))
+		(define (index x l) (let loop ((l l) (k 1)) (cond ((null? l) #f) ((eq? (car l) x) k) (else (loop (cdr l) (+ k 1))))))
+		(define hs '(Lsyl sx_sizedEq (bi2i mSetEq)))
+
+		(define (rec-sized-try env name at known)
+			(call/cc (λ (ret)
+				(define (no . msg) (ret (cons 'rec-refused msg)))
+				(lets ((t (env-thm env at))
+						(t (if (and t (eq? (decl-kind t) 'theorem)) (cddr t) (no "no rule lemma:" at)))
+						(bs (car t)) (st (caddr t))
+						(params (map binder-name (filter (λ (b) (eq? (binder-sort b) 'class)) bs)))
+						(letters (map binder-name (filter (λ (b) (eq? (binder-kind b) 'bound)) bs)))
+						(_ (if (not (and (pair? st) (eq? (car st) 'wb) (pair? (cadr st)) (eq? (car (cadr st)) 'iterEdge))) (no "not a rule lemma:" at)))
+						(rule (list-ref (cadr st) 3))
+						(n (length params))
+						# the context of a case: ((CTX /\ IH) /\ edge) /\ conjunction, CTX the premises /\ sx_ind
+						(ctx '(Lsyl anl (Lsyl anl anl)))
+						(ih '(Lsyl anr (Lsyl anl anl))))
+					(define (param-hyp k) (if (= n 0) (no "no parameter") (list 'Lsyl (hk n k) (list 'Lsyl 'anl ctx))))
+					# facts of a conjunction at path p: ((var . proof of sx_sized var) ...) and the equation's proof
+					(define (facts e p)
+						(cond
+							((and (pair? e) (eq? (car e) 'wa)) (let ((l (facts (cadr e) (list 'Lsyl 'anl p))) (r (facts (caddr e) (list 'Lsyl 'anr p))))
+								(cons (append (car l) (car r)) (or (cdr l) (cdr r)))))
+							((and (pair? e) (eq? (car e) 'wceq) (equal? (cadr e) '(cv y))) (cons '() (cons (caddr e) p)))
+							((and (pair? e) (eq? (car e) 'wel) (eq? (caddr e) 'i))
+								(cons (list (cons (cadr e) `(Lsyl (bi1i (!! mBeta w ,hs)) (sylc (!! sx_hypAt z) ,ih ,p)))) #f))
+							((and (pair? e) (eq? (car e) 'welc) (index (caddr e) params))
+								(cons (list (cons (cadr e) (mp* '(!! sxz_inT x) (list (param-hyp (index (caddr e) params)) p)))) #f))
+							((and (pair? e) (assq (car e) known) (pair? (last e)) (eq? (car (last e)) 'cv))
+								(cons (list (cons (cadr (last e)) (list 'Lsyl (cdr (assq (car e) known)) p))) #f))
+							(else (cons '() #f))))
+					(define (arg-set args) (if (null? args) 'sx_nilSet (list 'ws_prSet 'ws_setSet (arg-set (cdr args)))))
+					(define (lsized args fs)
+						(if (null? args) '(La1i sx_lsizedZ)
+							(let ((a (car args)))
+								(if (not (and (pair? a) (eq? (car a) 'cv) (assq (cadr a) fs))) (no "an argument not known sized:" a))
+								(list 'Lsyl 'anl (mp* 'sx_lsizedCons
+									(list '(La1i ws_setSet) (list 'La1i (arg-set (cdr args))) (cdr (assq (cadr a) fs)) (lsized (cdr args) fs)))))))
+					(define (leaf e)
+						(lets ((f (facts e 'anr)) (eq (or (cdr f) (no "a case with no equation for y:" e)))
+								(term (car eq)) (h (and (pair? term) (symbol->string (car term))))
+								(_ (if (not (and h (> (string-length h) 3) (string=? (substring h 0 3) "sx_"))) (no "not a constructor:" term)))
+								(s-nat (sym "sym_" (substring h 3 (string-length h)) "_nat"))
+								(node (list 'Lsyl 'anl (mp* 'sx_sizedNode
+									(list (list 'La1i (list 'ax_mp s-nat 'ws_natSet)) (list 'La1i (arg-set (cdr term))) (lsized (cdr term) (car f)))))))
+							(list 'exp (list 'mpbird (list 'Lsyl 'sx_sizedEq (cdr eq)) node))))
+					# a proof of C -> e -> sx_sized y, C the context before the case's conjunction
+					(define (walk e)
+						(cond
+							((and (pair? e) (eq? (car e) 'or)) (list 'eord (walk (cadr e)) (walk (caddr e))))
+							((and (pair? e) (eq? (car e) 'wex)) `(Lcom12 (!! eex ,(cadr e) (Lcom12 ,(walk (caddr e))))))
+							(else (leaf e))))
+					(lets ((pv (map (λ (k) (sym "T" (number->string k))) (iota 1 1 (+ n 1))))
+							(prem (map (λ (p) (list 'wal 'x (list 'wi (list 'welc 'x p) '(sx_sized (cv x))))) params))
+							(concl (fold (λ (c p) (list 'wi p c)) (list 'wi (list 'sx_ind rule 'X) '(sx_sized X)) (reverse prem)))
+							(ind (if (= n 0) 'Lid 'anr))
+							(step `(Lsyl (bi2i (!! mBeta w ,hs)) (Lmpd (Lsyl (bi1i (!! ,at ,@letters)) anr) ,(walk (caddr st)))))
+							(proof `(Lsyl (!! sx_abE w v sx_sizedEq) (sylc sx_indInd (!! iald i (exp (sylc (exp (!! iald y (exp ,step))) anl (Lsyl (!! iald z (! sx_hypAt i z _ y)) anr)))) ,ind))))
+						(list (list 'pub
+							(list 'theorem name (append (map (λ (p) (reg p 'class)) params) (list (reg 'X 'class)) (map bnd (append '(i y z w v x) letters)))
+								'() concl)
+							(exps n proof))))))))
+		(define (rec-sized env name at known)
+			(let ((r (rec-sized-try env name at known)))
+				(if (and (pair? r) (eq? (car r) 'rec-refused)) (error "rec-sized:" (cdr r)) r)))))

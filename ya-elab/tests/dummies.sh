@@ -38,7 +38,8 @@ done
 mm0-c "$s/gendefs.mmb" <"$t/gendefs.mm0" >"$s/gendefs.log" 2>&1 || fail "gendefs: mm0-c: exit $?" "$(<"$s/gendefs.log")"
 : >"$s/gendefs.out"
 for bad in "free_dummy () (wff ()) ((x set)) (el x x)" "strict_dummy () (wff ()) ((n nm)) (nmw n)" \
-		"free_sort () (wff ()) ((o ord)) (al o (el o o))" "free_bound ((bound y set ())) (wff ()) () (el y y)"; do
+		"free_sort () (wff ()) ((o ord)) (al o (el o o))" "free_bound ((bound y set ())) (wff ()) () (el y y)" \
+		"rdep_dummy () (wff (x)) ((x set)) (el x x)" "rdep_reg ((reg p wff ())) (wff (p)) () p"; do
 	sed "s/^# BAD$/(generate F (λ (env m) '((pub (def $bad) #f))))/" "$t/gendefs.scm" >"$s/tree/gendefs-bad.scm"
 	code=0
 	(cd "$s/tree" && "$lisp" gendefs-bad.scm check) >>"$s/gendefs.out" 2>&1 || code=$?

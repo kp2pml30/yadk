@@ -1,15 +1,17 @@
-# What exported recursive functions and typing theorems stand on: base, the recursion (SX rec sx) and
-# the encoding (SX enc enc)
+# What exported recursive functions and typing theorems stand on: base, the recursion (SX rec sx), sizes
+# (SX rec size) and the encoding (SX enc enc)
 (define-library (SX export rec)
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (SX export base) F) SX/export/base:)
-		(prefix (only (SX rec sx) F) SX/rec/sx:))
+		(prefix (only (SX rec sx) F) SX/rec/sx:)
+		(prefix (only (SX rec size) F) SX/rec/size:))
 	(export F)
 	(begin
 		(define F (unit "SX/export/rec"))
 		(import-unit F SX/export/base:F)
 		(import-unit F SX/rec/sx:F)
+		(import-unit F SX/rec/size:F)
 		(theorem F pub sxx_ltTr ((A B C class)) #"pNat A /\ paLT A B -> pNat B /\ paLT B C -> pNat A /\ paLT A C"
 			'(exp (iand (Lsyl anl anl) (Lmpd (Lsyl anr anr) (Lmpd (Lsyl anr anl) (Lsyl ordTrans (Lsyl anl anl)))))))
 		# the values of Nat+

@@ -1,5 +1,6 @@
 import "base.mm0";
 import "../rec/sx.mm0";
+import "../rec/size.mm0";
 theorem sxx_ltTr (A B C: class): $ pNat A /\ paLT A B -> pNat B /\ paLT B C -> pNat A /\ paLT A C $;
 --| The values of Nat+
 def sxx_natP {.x: set}: class = $ {x | sx_isNat x /\ ~ x = sx_Z} $;
