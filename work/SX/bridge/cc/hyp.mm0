@@ -1,0 +1,8 @@
+import "prefix.mm0";
+import "../nat/pow.mm0";
+import "slotof.mm0";
+theorem sxc_hPow2P: $ sxc_hPow2 $;
+theorem sxc_hSlotP: $ sxc_hSlot $;
+theorem sxc_hHeapsP: $ sxc_hLen sxb_heapG sxt_c_Heap $;
+--| `arith`'s premises but the lengths of the tables
+theorem sxc_hypP (G T: class): $ sxc_hLen (sxb_tabG G) (sxt_c_Tab T) -> sxc_hyp G T $;

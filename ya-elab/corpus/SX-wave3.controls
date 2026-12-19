@@ -41,7 +41,7 @@
 					"(define-fn (c-p4c-ca (tot Nat) (k Nat)) Nat (nat-add (c-bk-addr tot) (nat-mul 4 k)))"
 				],
 				[
-					"SX/cc/export/bk/layout.mm0",
+					"SX/cc/full/bk/layout.mm0",
 					"def c_p4c_ca (X1: class) (X2: class): class = $ nat_add (c_bk_addr X1) (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) X2) $;",
 					"def c_p4c_ca (X1: class) (X2: class): class = $ nat_add (c_bk_addr X1) (nat_mul (sx_B0 (sx_B0 (sx_B1 sx_Z))) X2) $;"
 				]
@@ -58,7 +58,7 @@
 					"(define-fn (c-bk-ncells (o (Old c))) Nat (nat-mul (c-bk-nt o) (c-bk-ncell o)))"
 				],
 				[
-					"SX/cc/export/bk/layout.mm0",
+					"SX/cc/full/bk/layout.mm0",
 					"def c_bk_ncells (X1: class): class = $ nat_add c_bk_fs (nat_mul (c_bk_nt X1) (c_bk_ncell X1)) $;",
 					"def c_bk_ncells (X1: class): class = $ nat_mul (c_bk_nt X1) (c_bk_ncell X1) $;"
 				]
@@ -75,12 +75,12 @@
 					"(nat-lt (c-x-addr (c-p4-extent (c-p4c-total l) d)) #x40000000)"
 				],
 				[
-					"SX/cc/export/bk/image.mm0",
+					"SX/cc/full/bk/image.mm0",
 					"X2)) (sx_B0 (sx_B0",
 					"X2)) (sx_B0"
 				],
 				[
-					"SX/cc/export/bk/image.mm0",
+					"SX/cc/full/bk/image.mm0",
 					"(sx_B1 sx_Z)))))))))))))))))))))))))))))))) $;",
 					"(sx_B1 sx_Z))))))))))))))))))))))))))))))) $;"
 				]

@@ -144,12 +144,11 @@
 				`(Lsyl ,(string->symbol (str "sxc_" f "Eq")) ,(if (null? (cdr ps)) (car ps) (lnest 'iand ps)))))
 		# the premises of the bridges below, `G` the code value decoder of the data and `T` the class of its code values
 		(def F pub sxc_hyp ((G T class)) wff
-			#"(sxc_hPow2 /\ (sxc_hLen (sxb_tabG G) (sxt_c_Tab T) /\ sxc_hLen sxb_heapG sxt_c_Heap)) /\ ((sxc_hPre G T /\ sxc_hOff) /\ (sxc_hSlot /\ sxc_hIdx))")
+			#"(sxc_hPow2 /\ (sxc_hLen (sxb_tabG G) (sxt_c_Tab T) /\ sxc_hLen sxb_heapG sxt_c_Heap)) /\ (sxc_hPre G T /\ (sxc_hSlot /\ sxc_hIdx))")
 		(theorem F sxc_yPow2 ((G T class)) #"sxc_hyp G T -> sxc_hPow2" '(Lsyl anl anl))
 		(theorem F sxc_yTabs ((G T class)) #"sxc_hyp G T -> sxc_hLen (sxb_tabG G) (sxt_c_Tab T)" '(Lsyl anl (Lsyl anr anl)))
 		(theorem F sxc_yHeaps ((G T class)) #"sxc_hyp G T -> sxc_hLen sxb_heapG sxt_c_Heap" '(Lsyl anr (Lsyl anr anl)))
-		(theorem F sxc_yPre ((G T class)) #"sxc_hyp G T -> sxc_hPre G T" '(Lsyl anl (Lsyl anl anr)))
-		(theorem F sxc_yOff ((G T class)) #"sxc_hyp G T -> sxc_hOff" '(Lsyl anr (Lsyl anl anr)))
+		(theorem F sxc_yPre ((G T class)) #"sxc_hyp G T -> sxc_hPre G T" '(Lsyl anl anr))
 		(theorem F sxc_ySlot ((G T class)) #"sxc_hyp G T -> sxc_hSlot" '(Lsyl anl (Lsyl anr anr)))
 		(theorem F sxc_yIdx ((G T class)) #"sxc_hyp G T -> sxc_hIdx" '(Lsyl anr (Lsyl anr anr)))
 		(define (y k p) `(Lsyl ,k ,p))
@@ -188,6 +187,8 @@
 						`(sylc pAddEq ,(mp* 'sxc_p4_slotsLen (an 'l 'r)) (Lsyl anr ,c))))))
 		# a proof over n curried premises, `(h k)` the k-th (0-based) in its context
 		(define (curried n f) (fold (λ (p _) `(exp ,p)) (f (λ (k) (proj k n))) (iota 1 1 n)))
+		# the same after a leading `sxc_hOff`, given to f apart
+		(define (curried-off n f) (curried (+ n 1) (λ (h) (f (h 0) (λ (k) (h (+ k 1)))))))
 		(define (fst p) `(Lsyl anl ,p))
 		(define (snd p) `(Lsyl anr ,p))
 		(theorem F pub sxc_p4_hstart ((G T N X R class))
@@ -234,23 +235,23 @@
 							`(sylc pAddEq ,(tr (snd a) (cg 'bk_addr (h 2)))
 								,(tr (mp* 'sxa_mulV (natty 8) (h 3)) `(sylc pMulEq ,(natlit 8) ,refl)))))))))
 		(theorem F pub sxc_p4c_ta ((G T N L X R class))
-			#"sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isc_Data T X -> sx_isNat R -> sx_isNat (c_p4c_ta N X R) /\ natv (c_p4c_ta N X R) = p4c_ta L (sxb_data G X) (natv R)"
-			(curried 5 (λ (h)
+			#"sxc_hOff -> sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isc_Data T X -> sx_isNat R -> sx_isNat (c_p4c_ta N X R) /\ natv (c_p4c_ta N X R) = p4c_ta L (sxb_data G X) (natv R)"
+			(curried-off 5 (λ (off h)
 				(lets ((o `(Lsyl c_p4_oldTy ,(h 3)))
 						(ncT `(Lsyl c_a64_pow2Ty (Lsyl c_bk_dkTy ,o)))
 						(nc (tr (mp* 'sxc_bk_ncell (h 0) o) (cg 'bk_ncell `(Lsyl sxc_p4_old ,(h 3)))))
 						(mT `(sylc nat_mulTy ,(h 4) ,ncT))
 						(oT `(sylc nat_addTy (La1i c_bk_fsTy) ,mT))
-						(ca (mp* 'sxc_p4c_ca (y 'sxc_yOff (h 0)) (h 1) (h 2) oT)))
+						(ca (mp* 'sxc_p4c_ca off (h 1) (h 2) oT)))
 					`(iand ,(fst ca)
 						,(tr (snd ca)
 							(list 'Lsyl 'sxc_p4c_caEq (tr (mp* 'sxa_addV '(La1i c_bk_fsTy) mT)
 								`(sylc pAddEq (La1i sxc_bk_fs) ,(tr (mp* 'sxa_mulV (h 4) ncT) `(sylc pMulEq ,refl ,nc)))))))))))
 		(theorem F pub sxc_p4c_xa ((G T N L M X class))
-			#"sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isNat M -> sx_isc_Idx X -> sx_isNat (c_p4c_xa N M X) /\ natv (c_p4c_xa N M X) = p4c_xa L (natv M) (sxb_idx X)"
-			(curried 5 (λ (h)
+			#"sxc_hOff -> sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isNat M -> sx_isc_Idx X -> sx_isNat (c_p4c_xa N M X) /\ natv (c_p4c_xa N M X) = p4c_xa L (natv M) (sxb_idx X)"
+			(curried-off 5 (λ (off h)
 				(lets ((i (mp* 'sxc_idx (y 'sxc_yIdx (h 0)) (h 4)))
-						(ca (mp* 'sxc_p4c_ca (y 'sxc_yOff (h 0)) (h 1) (h 2) `(sylc c_bk_slotOfTy ,(h 3) ,(fst i)))))
+						(ca (mp* 'sxc_p4c_ca off (h 1) (h 2) `(sylc c_bk_slotOfTy ,(h 3) ,(fst i)))))
 					`(iand ,(fst ca)
 						,(tr (snd ca) (list 'Lsyl 'sxc_p4c_caEq (tr (mp* 'sxc_slot (y 'sxc_ySlot (h 0)) (h 3) (fst i)) (cg 'bk_slotOf #f (snd i))))))))))
 		# `c_p4c_idx` given the bridges of its parts `c_p4c_bs` and `c_p4c_idx_gn` (waves 3a and 3b), `Ld` the decoded blocks
