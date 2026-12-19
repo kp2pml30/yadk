@@ -19,10 +19,10 @@
 			"sxc_bk_le32W"
 		],
 		[
-			"src-le64-top-masked",
+			"src-le64-swapped",
 			[
-				["SX/cc/wr.scm", "(Cons ,h7 Nil)", "(Cons ,(c-wr-lo h7) Nil)"],
-				["SX/cc/full/wr.mm0", "(sx_Cons (c_wr_le64_h7 X1) sx_Nil)", "(sx_Cons (c_wr_lo (c_wr_le64_h7 X1)) sx_Nil)"]
+				["SX/cc/wr.scm", "(Cons ,(c-wr-lo h1) (Cons ,(c-wr-lo h2)", "(Cons ,(c-wr-lo h2) (Cons ,(c-wr-lo h1)"],
+				["SX/cc/full/wr.mm0", "(sx_Cons (c_wr_lo (c_wr_le64_h1 X1)) (sx_Cons (c_wr_lo (c_wr_le64_h2 X1))", "(sx_Cons (c_wr_lo (c_wr_le64_h2 X1)) (sx_Cons (c_wr_lo (c_wr_le64_h1 X1))"]
 			],
 			"SX/bridge/cc/emit",
 			"sxc_wr_le64W"
