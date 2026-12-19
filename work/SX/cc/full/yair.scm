@@ -9,4 +9,4 @@
 	(begin
 		(define F (unit "SX/cc/full/yair"))
 		(import-unit F SX/cc/full/base:F)
-		(generate F (sx-export sx-cc-yair "c_" '() 'best))))
+		(generate F (sx-export sx-cc-yair "c_" '()))))

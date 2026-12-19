@@ -1,0 +1,28 @@
+import "fn.mm0";
+theorem rec_pdDecC (X Z: class): $ pNat X /\ ~ X = mz -> Z = rec_pd X -> pNat Z /\ paLT Z X $;
+--| Even and odd, 1 function over `ws_pr TAG X`
+def eo_step (R X: class): class = $ ws_if (ws_fst X = mz)
+  (ws_if (pNat (ws_snd X)) (ws_if (ws_snd X = mz) (ms mz) (rec_app R (ws_pr (ms mz) (rec_pd (ws_snd X))))) mz)
+  (ws_if (pNat (ws_snd X)) (ws_if (ws_snd X = mz) mz (rec_app R (ws_pr mz (rec_pd (ws_snd X))))) mz) $;
+def eo_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec.
+  rec_cs (((T. /\ ~ ws_fst x1 = mz) /\ pNat (ws_snd x1)) /\ ~ ws_snd x1 = mz) (ws_pr mz (rec_pd (ws_snd x1)))
+  (rec_cs (((T. /\ ws_fst x1 = mz) /\ pNat (ws_snd x1)) /\ ~ ws_snd x1 = mz) (ws_pr (ms mz) (rec_pd (ws_snd x1))) mz)) $;
+def eo_T (.r .x: set): class = $ rec_T r x (eo_step r x) $;
+def eo_G: class = $ rec_G eo_T eo_L $;
+def eo (X: class): class = $ rec_app eo_G X $;
+theorem eo_cong (R S X: class) (x: set) {z: set}:
+  $ X = x -> A. z (iterEdge z x eo_L -> rec_app R z = rec_app S z) -> eo_step R X = eo_step S x $;
+theorem eo_eqst (X: class): $ ws_isSet X -> eo X = rec_st (eo_step eo_G X) $;
+theorem eo_eq (X: class): $ ws_isSet X -> ws_isSet (eo_step eo_G X) -> eo X = eo_step eo_G X $;
+theorem eo_set (X: class): $ ws_isSet (eo X) $;
+theorem eoEq (X Y: class): $ X = Y -> eo X = eo Y $;
+theorem eo_stepSet (X: class): $ ws_isSet X -> ws_isSet (eo_step eo_G X) $;
+def ev (X: class): class = $ eo (ws_pr mz X) $;
+def od (X: class): class = $ eo (ws_pr (ms mz) X) $;
+theorem ev_eq (X: class): $ ws_isSet X -> ws_isSet (eo_step eo_G (ws_pr mz X)) ->
+  ev X = ws_if (pNat X) (ws_if (X = mz) (ms mz) (od (rec_pd X))) mz $;
+theorem evEq (X Y: class): $ X = Y -> ev X = ev Y $;
+theorem od_eq (X: class): $ ws_isSet X -> ws_isSet (eo_step eo_G (ws_pr (ms mz) X)) ->
+  od X = ws_if (pNat X) (ws_if (X = mz) mz (ev (rec_pd X))) mz $;
+theorem odEq (X Y: class): $ X = Y -> od X = od Y $;
+theorem ev_zero: $ ev mz = ms mz $;

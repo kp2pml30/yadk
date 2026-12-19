@@ -2,7 +2,8 @@
 
 A bridge of an exported def `g` to an old def `o` is `to_Y (g X) = o (to_X X)` (or `<->` when `o` is a wff) for
 typed `X`, where `to_T` decodes an SX value into the old encoding. Gate: `ya-elab/corpus/check.sh --test SX-bridge`.
-Check 1 unit: `ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (the files must be in the Git index).
+Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
+`.local/prove/bin/ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (new files must be in the Git index).
 
 | Unit | Contents |
 | --- | --- |
@@ -11,6 +12,7 @@ Check 1 unit: `ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (th
 | `list` | list types `sxbr_lt Nl Cs T` (`sxb_isList`), the list decoder `sxb_lst Nl E K N` with `sxb_lstNil`, `sxb_lstCons` |
 | `nth` | `bk_nth` on `ir_pair` chains: `sxb_nthZ`, `sxb_nthS`, `sxb_nthNil`, `sxb_nthEq` |
 | `bridge` | the decoders below, the 4 generic bridge theorems and their demos |
+| `bytes` | `(List Nat)` to byte strings `sxb_bytes`, `bytes_cat` laws, lookup, injectivity, append, the `sxb-bridge` tactic |
 
 ## Decoders
 
@@ -20,6 +22,9 @@ Check 1 unit: `ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (th
   `sxb_fn x (natv x)`; `sxb_irlNil`, `sxb_irlCons` (premise `hE`: `a ec. T -> ws_isSet (sxb_ap Ed a)`).
   `sxb_natl` = `sxb_irl sxb_natE`, `sxb_natlCons`. Other chains: `sxb_lst Nl E K N` with your own `K`
 - List to index-defined sequence: `sxb_ix (sxb_irl Ed X)` = `relationClass i b (bk_nth .. i b)`
+- `(List Nat)` to byte string (`seq_cons` chain ending in `bytes_empty`): `sxb_bytes X` (`bytes`), `sxb_bytesNCons`,
+  `sxb_bytesSeq`; `sxb_bytesIx` relates it to `sxb_ix (sxb_natl X)`. Lisp `(sxb-bridge ELEMS T)` proves
+  `G -> sxb_bytes L = T` for an old `bytes_cat` tree `T` and SX Cons chain `L` of elements `(G -> sx_isNat e . G -> natv e = X)`
 - Enum to tags (IR unary tags `ir_s`, WASM tags): chain `sxb_case S A B X` per constructor; `sxb_caseT`,
   `sxb_caseF` with `sym_S_ne_T` (and `sxn_necom`)
 - Bool: the export writes `if C A B` as `ws_if (C = sx_True) A B`, the wff decoder is `C = sx_True`; `sxb_iteIf`
@@ -30,21 +35,30 @@ Check 1 unit: `ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (th
 
 ## The 4 generic theorems, by the shape of the old def
 
-- (a) `relationClass i b (P i b)` over indices: `!! wrCode_relCong i b` reduces it to `bk_nth L i b <-> P`;
-  compute the lookup by `sxb_slot`/`sxb_slotLast`. Demo `sxc_bk_T0` in `cc/layout.scm`
-- (b) a relation `(Q = k0 /\ E = A0) \/ (Q = u1 /\ ..) \/ ..`: unfold `sxb_slot` once per slot, numerals by
-  `sxb_u1`, `sxb_u2`. Demo `sxb_p4cSlots`, and `sxb_p4c` from the exported 3-element list
+- (a) `relationClass i b (P i b)` over indices: `!! wrCode_relCong i b`, with `i b` the old def's own binder names
+  (`i t` for `bk_T0`), reduces it to `bk_nth L i b <-> P`; compute the lookup by `sxb_slot`/`sxb_slotLast`. Demo
+  `sxc_bk_T0` in `cc/layout.scm`
+- (b) a relation `(Q = k0 /\ E = A0) \/ (Q = u1 /\ ..) \/ ..`: unfold, once per slot,
+  `sxb_slot: ir_isSet A -> ir_isSet R -> (bk_nth (ir_pair A R) J Y <-> (J = mz /\ Y = A) \/ E. k (finiteNat k /\
+  (J = ms k /\ bk_nth R k Y)))`, the last slot by `sxb_slotLast`. Numerals: Lisp `(sxb-num n)` is the text of
+  numeral n (`u1`, `u2`, `u4` .. unfold to it), `(sxb-ms n)` proves `NUM n = ms NUM (n - 1)`, `(sxb-unary n)`
+  proves `NUM n = ms (.. mz)` (`sxb_num15`); `sxb_u1`, `sxb_u2`. Demo `sxb_p4cSlots`, and `sxb_p4c` from the
+  exported 3-element list
 - (c) `pThe (pAb n P)`: `sxb_theI` with the congruences `hs`, `hA` and uniqueness `hu` under a context `G`; with
   no witness `pThe0` gives `mz`, so the SX side must return the old junk value there. Demo `sxb_bkLo`
-- (d) `bk_sum F N` (`foldVal`): `sxb_sum`, the SX side as a Nat recursion (`A 0 = 0`, `A (y+1) = A y + x_at F y`),
-  `x_at` of a graph by its `..At` lemma (e.g. `bkL_szAt`). Demo `sxb_bkNs`
+- (d) `bk_sum F N` (`foldVal`): `sxb_sum`, a unary snoc recursion over ZF Nat (`A 0 = 0`, `A (y+1) = A y + x_at F y`),
+  `x_at` of a graph by its `..At` lemma (e.g. `bkL_szAt`). Demo `sxb_bkNs` takes that recursion as premises: the real
+  SX sums are cons-step list recursions over binary Nat (`c-p4c-ns`), whose form is not here yet
 
 ## Writing the bridge of 1 def
 
-1. Find `g` (exported, e.g. `c_bk_T0`) and `o` (e.g. `bk_T0` in `work/R3.1.3/stagebe/R3.2.3/bk/defs.scm`)
+1. Find `g` (exported, e.g. `sxb_cT0`) and `o` (e.g. `bk_T0` in `work/R3.1.3/stagebe/R3.2.3/bk/defs.scm`)
 2. Pick the decoders of the arguments and the result; state
    `theorem g_br (X..): $ typing of X -> DECODE (g X..) = o (DECODE X)..$`
-3. Unfold `g`: a non-recursive def unfolds by itself; a recursive one by its `f_eq` (track C)
+3. Unfold `g`: a non-recursive def unfolds by itself; a recursive one is `def f (X) = rec_app f_G X` (track C,
+   `work/SX/rec`), several arguments packed as `ws_pr X1 (ws_pr X2 ..)`, unfolded by
+   `f_eq: ws_isSet X -> ws_isSet (f_step f_G X) -> f X = f_step f_G X` (the body, calls written `f t`), or
+   `f_eqst` without the body's sethood; callee bridges are proved by induction on the typed argument
 4. Rewrite with the decoder equations (`..Nil`, `..Cons`, `natv_..`, `sxb_caseT`) and the bridges of the
    callees, then close with the generic theorem of `o`'s shape
 5. Add the theorem to the unit's `.mm0` in the same order as in the `.scm`; run `ya-prove`
@@ -62,12 +76,14 @@ Worked example, (a) on `bk_T0 = relationClass i t (i = mz /\ t = x_movRax)`, SX 
 ```
 
 The bridges of the generated SX compiler (`work/SX/cc/export`) are under `cc/`, 1 unit per old source file; a Nat
-constant is `natv c_K = K`, by `sxb-natv` or, for `nat_dbl`, by `sxc_natDbl` (`cc/x86.scm`).
+constant is `natv c_K = K`, by `sxb-natv` or, for `nat_dbl`, by `sxc_natDbl` (`cc/x86.scm`). Byte-string bridges
+of `bk/defs` are in `cc/bytes`, not `cc/bk`, to keep them out of `SX-wave1`'s closure.
 
 Pitfalls: ya-elab checks disjoint variables syntactically, so `eex x`/`iald x` fail while `x` occurs in the context,
 even bound (take a fresh name through `opsUse`, eliminate before adding the hypothesis, as `ex2` in `spine.scm`);
 bound variables of a lemma go first after `!!`; an unnamed def dummy needs `(with-dummies (y) ..)`; a bound
 variable named only in a hypothesis is still listed in the binders; do not name a Lisp variable `cons`.
 
-Until track C lands, recursive callees (`nat-sub`, list sums) have no `f_eq`, so their bridges enter the demos as
-premises (`sxb_bkLo`, `sxb_bkNs`, `sxb_p4c`).
+The demos `sxb_bkLo`, `sxb_bkNs` and `sxb_p4c` take the bridges of recursive callees (`nat-sub`, list sums) as
+premises, written before track C gave them `f_eq`. A def that is not exported at all gets a shape theorem `sxc_..S`:
+its body's SX form decodes to the old def, the callees' bridges as premises (`sxc_wr_le64S`, `sxc_bk_le32S`).

@@ -1,5 +1,0 @@
-import "nat.mm0";
-def bool_and (X1: class) (X2: class): class = $ ws_if (sx_head X1 = sym_True) X2 sx_False $;
-def bool_or (X1: class) (X2: class): class = $ ws_if (sx_head X1 = sym_True) sx_True X2 $;
-def bool_not (X1: class): class = $ ws_if (sx_head X1 = sym_True) sx_False sx_True $;
-def nat_half (X1: class): class = $ ws_if (sx_head X1 = sym_Z) sx_Z (sx_arg1 X1) $;

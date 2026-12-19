@@ -9,4 +9,4 @@
 	(begin
 		(define F (unit "SX/cc/full/bk/emit"))
 		(import-unit F SX/cc/full/wr:F)
-		(generate F (sx-export sx-cc-bk-emit "" '() 'best))))
+		(generate F (sx-export sx-cc-bk-emit "" '()))))

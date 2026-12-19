@@ -3,14 +3,16 @@
 (import (owl toplevel) (ya sys)
 	(SX export mm0)
 	(only (SX export test prog) sx-export-test)
-	(only (SX export test prefixed) sx-export-prefixed))
+	(only (SX export test prefixed) sx-export-prefixed)
+	(only (SX export test sized) sx-export-sized))
 
 # (PATH EXPORT ...), an EXPORT the arguments of sx-export
 (define units
 	(list
 		(list "work/SX/export/test/own.mm0" (list sx-export-test))
 		(list "work/SX/export/test/reuse.mm0" (list sx-export-test))
-		(list "work/SX/export/test/prefixed.mm0" (list sx-export-prefixed "c_"))))
+		(list "work/SX/export/test/prefixed.mm0" (list sx-export-prefixed "c_"))
+		(list "work/SX/export/test/sized.mm0" (list sx-export-sized))))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))

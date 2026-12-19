@@ -1,2 +1,0 @@
-import "layout.mm0";
-def c_p4c_ureg (X1: class): class = $ ws_if (sx_head X1 = sym_fShr32 \/ sx_head X1 = sym_fShl32) c_x_rcx c_x_rax $;

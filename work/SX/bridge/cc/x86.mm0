@@ -1,5 +1,5 @@
 import "nat.mm0";
-import "../../cc/export/x86.mm0";
+import "../../cc/full/x86.mm0";
 theorem sxc_x_movRax: $ natv c_x_movRax = x_movRax $;
 theorem sxc_x_syscall: $ natv c_x_syscall = x_syscall $;
 theorem sxc_x_rexW: $ natv c_x_rexW = x_rexW $;

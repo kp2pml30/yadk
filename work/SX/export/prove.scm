@@ -10,10 +10,14 @@
 #   class-of-pred (PRED-WFF) → the class K of a type fact
 #   intro (K E) → (LEMMA HYP ...) for a constructor term E of class K, LEMMA: HYP -> .. -> PRED E
 #   call (W CTX E K) → a goal's result for a function call, helper or recursive call, else #f
-#   typeof (E) → the class of a helper or call E, proven when a split needs it, else #f
+#   typeof (W CTX E) → the class of a helper or call E, proven when a split needs it, else #f
+#   sized (W CTX E) → a proof of G -> sx_sized E from E's type fact, else #f
+#   all-sized (W CTX K) → a proof of G -> sxx_allSized K, else #f
+#   twin (K) → (PRED . LEMMA): for a class of 2 names, a nested member's and its instance's, the other's
+#              predicate of a term and LEMMA from it to K's, else #f
 (define-library (SX export prove)
 	(import (owl toplevel) (SX export util))
-	(export ctx-of ctx-extend ctx-fact solve eval-wff tymem head-of nonzero prove-hyp seq)
+	(export ctx-of ctx-extend ctx-fact solve eval-wff tymem head-of nonzero prove-hyp seq need-path)
 	(begin
 		(define (w-get w key) (cdr (assq key w)))
 		(define (ok pf) (list 'ok pf))
@@ -60,7 +64,7 @@
 		(define (need-path w ctx P)
 			(cond
 				((and (type-fact w ctx P) (not (head-of w ctx P))) P)
-				((and (not (type-fact w ctx P)) (not (head-of w ctx P)) ((w-get w 'typeof) P))
+				((and (not (type-fact w ctx P)) (not (head-of w ctx P)) ((w-get w 'typeof) w ctx P))
 					=> (λ (K) (and (not (ctx-fact ctx (list 'wcel P K))) P)))
 				((and (pair? P) (memq (car P) arg-sels) (pair? (cdr P))) (need-path w ctx (cadr P)))
 				(else #f)))
@@ -114,6 +118,8 @@
 									((eq? (car a) 'u) a)
 									(else b))))
 						((wceq) (eq (cadr phi) (caddr phi)))
+						((sx_sized)
+							(let ((pf ((w-get w 'sized) w ctx (cadr phi)))) (if pf (list 't pf) (list 'u (need-path w ctx (cadr phi))))))
 						(else '(u #f))))))
 		(define (eval-wff w ctx phi) (ev w ctx phi #t))
 
@@ -165,7 +171,7 @@
 			(define (step P)
 				(cond
 					((splittable? w ctx P) (split P))
-					((and P (not (type-fact w ctx P)) ((w-get w 'typeof) P))
+					((and P (not (type-fact w ctx P)) ((w-get w 'typeof) w ctx P))
 						=> (λ (K) (and (not (ctx-fact ctx (list 'wcel P K))) (cut P K))))
 					(else #f)))
 			(cond
@@ -187,6 +193,8 @@
 		(define (hyp-in w ctx h tymem)
 			(cond
 				((eq? (car h) 'wcel) (tymem w ctx (cadr h) (caddr h)))
+				((eq? (car h) 'sxx_allSized)
+					(let ((pf ((w-get w 'all-sized) w ctx (cadr h)))) (if pf (ok pf) (list 'fail (str "not known sized: " (cadr h))))))
 				((and (eq? (car h) 'wn) (eq? (car (cadr h)) 'wceq) (equal? (caddr (cadr h)) '(sx_Z))) (tymem w ctx (cadr (cadr h)) 'nz))
 				(else
 					(let ((c ((w-get w 'class-of-pred) h)))
@@ -209,11 +217,14 @@
 								((cadr e) (list 'need (cadr e)))
 								(via-natp (let ((r (tymem w ctx E '(sxx_natP)))) (if (ok? r) (ok (list 'Lsyl 'sxx_natPE2 (cadr r))) r)))
 								(else (list 'fail (str "not known to be non-zero: " E))))))))
-			(let ((cl (and (pair? K) ((w-get w 'class) K))))
+			(lets ((cl (and (pair? K) ((w-get w 'class) K)))
+					(tw (and cl ((w-get w 'twin) K)))
+					(tw-pf (and tw (ctx-fact ctx ((car tw) E)))))
 				(cond
 					((eq? K 'nz) (nonzero #t))
 					((ctx-fact ctx (list 'wcel E K)) => ok)
 					((and cl (ctx-fact ctx ((car cl) E))) => (λ (pf) (ok (list 'Lsyl (cadr cl) pf))))
+					(tw-pf (ok (list 'Lsyl (cadr cl) (list 'Lsyl (cdr tw) tw-pf))))
 					((and (pair? E) (eq? (car E) 'ws_if))
 						(let ((c (eval-wff w ctx (cadr E))))
 							(case (car c)
