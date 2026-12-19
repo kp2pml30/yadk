@@ -233,6 +233,56 @@
 		(theorem F pub sxb_oneCons ((X class) (bound i b j set)) #"bytes_one X = seq_cons X bytes_empty"
 			'(ax_mp tru @ !! wrCode_relCong i b @ La1i @ bicom @
 				bitr (ax_mp (mt (!! eex j (sylc absurd (La1i bytes_emptyAt) anl)) (ax_mp (! mEqId (mz)) notnot1)) bior2) bytes_oneAt))
+		# `seq_rep`: a sequence of one value, additive in its length
+		(theorem F sxb_natFin ((y set)) #"pNat y -> finiteNat y" '(!! eex n @ mpbid (Lsyl bFin (Lsyl (bi1i mSetEq) anr)) anl))
+		(theorem F sxb_ltI ((A B D class)) #"pNat D -> pAdd (ms A) D = B -> paLT A B"
+			'(!! eex d @ exp @ Lsyl (!! iex d) @ iand (Lsyl anl anl) @ mEqTrd (sylc pAddEq (La1i mEqId) (Lsyl anr anl)) anr))
+		(theorem F sxb_ltAdd ((A B C class)) #"pNat A -> pNat C -> paLT A B -> paLT A (pAdd B C)"
+			(lets ((pd '(Lsyl bNatCv (Lsyl anl anl))) (pA '(Lsyl anl anr)) (pC '(Lsyl anr anr)))
+				`(exp @ Lcom12 @ !! eex d @ exp @ sylc sxb_ltI (sylc pAddNat ,pd ,pC)
+					,(tr (sym `(Daddass (Lsyl pSuccNat ,pA) ,pd ,pC)) `(sylc pAddEq (Lsyl anr anl) ,refl)))))
+		(theorem F sxb_ltAddL ((N J M class)) #"pNat N -> pNat J -> paLT J M -> paLT (pAdd N J) (pAdd N M)"
+			(lets ((pd '(Lsyl bNatCv (Lsyl anl anl))) (pN '(Lsyl anl anr)) (pJ '(Lsyl anr anr)))
+				`(exp @ Lcom12 @ !! eex d @ exp @ sylc sxb_ltI ,pd
+					,(tr `(sylc pAddEq ,(sym `(DaddS2 ,pN ,pJ)) ,refl) `(Daddass ,pN (Lsyl pSuccNat ,pJ) ,pd) '(Lsyl Taddeq2 (Lsyl anr anl))))))
+		(theorem F sxb_seqIncl ((A N V B W class) (bound i b c set))
+			#"seq_of A N V -> seq_of B N W -> A. i A. b (bytes_at A i b -> bytes_at B i b) -> A = B"
+			# the inclusion at fresh `p q`, by renaming its quantified `i b`
+			(lets ((inst '(Lsyl (!! get b (bi1d (imeqd edgeR edgeR))) (!! get i (bi1d (!! aleqd b (imeqd edgeL edgeL))))))
+					(sB '(Lsyl anlr anl)) (atB 'anr)
+					(wb `(Lsyl anl (sylc seq_bound ,sB ,atB)))
+					(atBc `(Lmpd anr (Lsyl ,inst (Lsyl anr anll))))
+					(uniq `(sxn_syl3 seq_unique (Lsyl ,sB anl) (Lsyl ,atB anl) ,atBc))
+					(bwd `(exp @ !! opsUse c (sylc (!! seq_total c) (Lsyl anll anl) ,wb) (mpbird (Lsyl edgeR ,uniq) anr))))
+				`(exp @ exp @ sxn_syl3 (!! seq_ext p q) anll anlr (!! iald p @ !! iald q @ ibid (Lsyl ,inst anr) ,bwd))))
+		(theorem F pub sxb_repX ((X Y N class)) #"X = Y -> seq_rep X N = seq_rep Y N"
+			'(!! wrCode_relCong i b (aneq2d Teqeq2)))
+		(theorem F pub sxb_repSeq ((X N class)) #"pNat N -> ws_isSet X -> seq_of (seq_rep X N) N seq_univ"
+			'(exp @ !! opsUse w (Lsyl (!! sxb_setE w) anr)
+				(mpbid (Lsyl seq_ofCong (Lsyl sxb_repX anr)) (sylc seq_repSeq (Lsyl anl anl) (La1i seq_univAt)))))
+		(theorem F pub sxb_repOne ((X class)) #"seq_rep X (ms mz) = bytes_one X"
+			(lets ((fwd '(sylc ordLtOne (Lsyl bNatCv anl) anr))
+					(bwd '(iand (Lsyl sxb_natFin (mpbird (Lsyl bNatCong Lid) (La1i pZeroNat)))
+						(mpbird (Lsyl word_ltCongL Lid) (La1i (ax_mp pZeroNat ordLtSuccSelf))))))
+				`(ax_mp tru @ !! wrCode_relCong i b @ La1i @ aneq1i @ ibii ,fwd ,bwd)))
+		(theorem F pub sxb_repAdd ((X N M class))
+			#"pNat N -> pNat M -> ws_isSet X -> bytes_cat (seq_rep X N) N (seq_rep X M) = seq_rep X (pAdd N M)"
+			(begin
+				(lets ((seqR (λ (n) `(sylc sxb_repSeq ,n anr)))
+						(up (λ (p) `(Lsyl ,p (Lsyl anl anl))))
+						(at '(bi2i seq_repAt))
+						# case contexts `(C /\ at cat i b) /\ ..`, C the premises
+						(r1 '(Lsyl (bi1i seq_repAt) anr))
+						(c1 `(exp @ Lsyl ,at @ iand (iand (Lsyl anl (Lsyl anl ,r1))
+							(sxn_syl3 sxb_ltAdd (Lsyl bNatCv (Lsyl anl (Lsyl anl ,r1))) ,(up 'anlr) (Lsyl anr (Lsyl anl ,r1)))) (Lsyl anr ,r1)))
+						(r2 '(Lsyl (bi1i seq_repAt) (Lsyl anl anr))) (eqi '(Lsyl anr anr))
+						(pj `(Lsyl bNatCv (Lsyl anl (Lsyl anl ,r2))))
+						(lti `(mpbid (Lsyl word_ltCongL ,eqi) (sxn_syl3 sxb_ltAddL ,(up 'anll) ,pj (Lsyl anr (Lsyl anl ,r2)))))
+						(fin `(Lsyl sxb_natFin (mpbid (Lsyl bNatCong ,eqi) (sylc pAddNat ,(up 'anll) ,pj))))
+						(c2 `(Lcom12 @ !! eex j @ Lcom12 @ exp @ Lsyl ,at @ iand (iand ,fin ,lti) (Lsyl anr ,r2)))
+						(incl `(!! iald i @ !! iald b @ exp @ Lmpd (Lsyl (bi1i (!! bytes_catAt j)) anr) (eord ,c1 ,c2))))
+					`(exp @ exp @ sxn_syl3 (!! sxb_seqIncl i b c) (sylc seq_catSeq ,(seqR 'anll) ,(seqR 'anlr))
+						,(seqR '(sylc pAddNat anll anlr)) ,incl))))
 		# lookup: a typed list decodes to the index graph `sxb_ix` of its `ir_pair` chain
 		(theorem F pub sxb_nthEqY ((L J Y Z class)) #"Y = Z -> (bk_nth L J Y <-> bk_nth L J Z)"
 			'(!! exeqd l @ !! exeqd r @ !! exeqd x @ aneq1d @ aneq2d Teqeq2))
