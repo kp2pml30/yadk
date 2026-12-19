@@ -1,34 +1,9 @@
-import "slots.mm0";
-import "../../cc/full/base.mm0";
-theorem sxbl_appNil (X Y: class): $ ws_isSet X -> ws_isSet Y -> sx_sized X -> sx_head X = sym_Nil -> list_append X Y = Y $;
-theorem sxbl_appCons (X Y: class): $ ws_isSet X -> ws_isSet Y -> sx_sized X -> ~ sx_head X = sym_Nil ->
-  list_append X Y = sx_Cons (sx_arg1 X) (list_append (sx_arg2 X) Y) $;
-theorem sxbl_sizedCons (H L: class): $ ws_isSet H -> ws_isSet L -> sx_sized H -> sx_sized L -> sx_sized (sx_Cons H L) $;
-theorem sxbl_sizedNil: $ sx_sized sx_Nil $;
-theorem sxbl_szT (T H: class) {a: set} (hS: $ a ec. T -> sx_sized a $): $ H e. T -> sx_sized H $;
---| A list is sized when its elements are
-theorem sxbl_sized (T X: class) {x l w v a: set} (hS: $ a ec. T -> sx_sized a $): $ sx_isList T X -> sx_sized X $;
-theorem sxbl_appN (Y: class): $ ws_isSet Y -> list_append sx_Nil Y = Y $;
-theorem sxbl_appC (H L Y: class): $ ws_isSet H -> ws_isSet L -> ws_isSet Y -> sx_sized H -> sx_sized L ->
-  list_append (sx_Cons H L) Y = sx_Cons H (list_append L Y) $;
-theorem sxbl_appCT (T H L Y: class) {x l w v a: set} (hS: $ a ec. T -> sx_sized a $):
-  $ H e. T -> sx_isList T L -> ws_isSet Y -> list_append (sx_Cons H L) Y = sx_Cons H (list_append L Y) $;
-theorem sxbl_appT (T X Y: class) {x l w v a x2 l2 w2 v2: set} (hS: $ a ec. T -> sx_sized a $):
-  $ sx_isList T X -> sx_isList T Y -> sx_isList T (list_append X Y) $;
-theorem sxbl_irlEq (Ed X Z: class): $ X = Z -> sxb_irl Ed X = sxb_irl Ed Z $;
-theorem sxbl_listCongL (L K N: class): $ L = K -> (bk_list L N <-> bk_list K N) $;
-theorem sxbl_listCongN (L N K: class): $ N = K -> (bk_list L N <-> bk_list L K) $;
-theorem sxbl_list0: $ bk_list cz mz $;
-theorem sxbl_lenP (A R: class): $ ir_isSet A -> ir_isSet R -> bk_list R (bk_len R) ->
-  bk_list (ir_pair A R) (bk_len (ir_pair A R)) /\ bk_len (ir_pair A R) = ms (bk_len R) $;
---| Lengths of decoded lists
-theorem sxbl_lenNil (Ed: class): $ bk_len (sxb_irl Ed sx_Nil) = mz $;
-theorem sxbl_len (T Ed X: class) {i y z b a c d x l w v: set} (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $):
-  $ sx_isList T X -> bk_list (sxb_irl Ed X) (bk_len (sxb_irl Ed X)) $;
-theorem sxbl_lenC (T Ed H L: class) {i y z b a c d x l w v: set} (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $):
-  $ H e. T -> sx_isList T L -> bk_len (sxb_irl Ed (sx_Cons H L)) = ms (bk_len (sxb_irl Ed L)) $;
---| A slot of an append is in the left part or past its length in the right one
-theorem sxbl_app (T Ed X Y E: class) (q: set) {i y z b a c d x l w v x2 l2 w2 v2 q2 j k m n: set}
-  (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $) (hS: $ a ec. T -> sx_sized a $):
-  $ sx_isList T X -> sx_isList T Y -> (bk_nth (sxb_irl Ed (list_append X Y)) q E <-> bk_nth (sxb_irl Ed X) q E \/
-    E. k (finiteNat k /\ (q = pAdd (bk_len (sxb_irl Ed X)) k /\ bk_nth (sxb_irl Ed Y) k E))) $;
+import "../bytes.mm0";
+import "../../cc/export/base.mm0";
+theorem sxc_listAppend (T A B: class) {a: set} (hS: $ a ec. T -> sx_sized a $):
+  $ sx_isList T A -> ws_isSet B -> list_append A B = sxb_app A B $;
+theorem sxc_bytesAppend (A B: class):
+  $ sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sxb_bytes (list_append A B) = ws_app (sxb_bytes A) (sxb_bytes B) $;
+theorem sxc_appendT (A B: class): $ sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> sx_isList sxt_Nat (list_append A B) $;
+theorem sxc_listRep (N D: class): $ sx_isNat N -> sx_isNat D ->
+  sx_isList sxt_Nat (list_rep N D) /\ sxb_bytes (list_rep N D) = seq_rep (natv D) (natv N) $;

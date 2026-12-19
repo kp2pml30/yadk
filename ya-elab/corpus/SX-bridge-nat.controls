@@ -34,6 +34,36 @@
 			"lo8-is-hi8",
 			"paRem (natv X) word_mod8 (natv (nat_lo8 X)) $;",
 			"paRem (natv X) word_mod8 (natv (nat_hi8 X)) $;"
+		],
+		[
+			"wr-hi-is-lo",
+			"$ sx_isNat X -> natv (c_wr_hi X) = wr_hi (natv X) $;",
+			"$ sx_isNat X -> natv (c_wr_hi X) = wr_lo (natv X) $;"
+		],
+		[
+			"sum-one-more",
+			"natv (c_p4c_size_sum (list_take L N)) = bk_sum F (natv N) $;",
+			"natv (c_p4c_size_sum (list_take L N)) = bk_sum F (ms (natv N)) $;"
+		],
+		[
+			"en-no-tops",
+			"natv (c_bk_en_spine K S M T) = bk_en L J (natv M) (natv T) $;",
+			"natv (c_bk_en_spine K S M T) = bk_en L J (natv M) mz $;"
+		],
+		[
+			"pow2-shifted",
+			"natv (nat_pow2 K) = a64_pow2 (natv K) $;",
+			"natv (nat_pow2 K) = a64_pow2 (ms (natv K)) $;"
+		],
+		[
+			"xlen-one-more",
+			"natv (c_x_len L) = x_len (sxb_ix (sxb_natl L)) $;",
+			"ms (natv (c_x_len L)) = x_len (sxb_ix (sxb_natl L)) $;"
+		],
+		[
+			"inj-any-decoder",
+			"(hI: $ e ec. T -> f ec. T -> sxb_ap Ed e = sxb_ap Ed f -> e = f $):",
+			"(hI: $ e ec. T -> f ec. T -> e = f $):"
 		]
 	],
 	"source": [

@@ -24,6 +24,31 @@
 			"le64-top-masked",
 			"natv A7 = wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))) ->",
 			"natv A7 = wr_lo (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi (wr_hi X)))))) ->"
+		],
+		[
+			"e2-swapped",
+			"sxb_bytes (c_bk_e2 B C) = bk_e2 (natv B) (natv C) $;",
+			"sxb_bytes (c_bk_e2 B C) = bk_e2 (natv C) (natv B) $;"
+		],
+		[
+			"pad-longer",
+			"sx_isList sxt_Nat (c_bk_pad N) /\\ sxb_bytes (c_bk_pad N) = bk_pad (natv N) $;",
+			"sx_isList sxt_Nat (c_bk_pad N) /\\ sxb_bytes (c_bk_pad N) = bk_pad (ms (natv N)) $;"
+		],
+		[
+			"eadd-swapped",
+			"theorem sxc_bk_eAdd (S D: class): $ sx_isNat S -> sx_isNat D -> sxb_bytes (c_bk_eAdd S D) = bk_eAdd (natv S) (natv D) $;",
+			"theorem sxc_bk_eAdd (S D: class): $ sx_isNat S -> sx_isNat D -> sxb_bytes (c_bk_eAdd S D) = bk_eAdd (natv D) (natv S) $;"
+		],
+		[
+			"le64-is-le32",
+			"theorem sxc_wr_le64 (X: class): $ sx_isNat X -> sxb_bytes (c_wr_le64 X) = wr_le64 (natv X) $;",
+			"theorem sxc_wr_le64 (X: class): $ sx_isNat X -> sxb_bytes (c_wr_le64 X) = bk_le32 (natv X) $;"
+		],
+		[
+			"rep-add-twice",
+			"bytes_cat (seq_rep X N) N (seq_rep X M) = seq_rep X (pAdd N M) $;",
+			"bytes_cat (seq_rep X N) N (seq_rep X M) = seq_rep X (pAdd N N) $;"
 		]
 	],
 	"source": [
@@ -62,6 +87,42 @@
 			],
 			"SX/bridge/cc/bytes",
 			"sxc_bk_4"
+		],
+		[
+			"src-e3-pad-6",
+			[
+				["SX/cc/bk/emit.scm", "(Cons ,d ,(c-bk-pad 7))", "(Cons ,d ,(c-bk-pad 6))"],
+				["SX/cc/export/bk/emit.mm0", "(sx_Cons X3 (c_bk_pad (sx_B1 (sx_B1 (sx_B1 sx_Z)))))", "(sx_Cons X3 (c_bk_pad (sx_B0 (sx_B1 (sx_B1 sx_Z)))))"]
+			],
+			"SX/bridge/cc/emit",
+			"sxc_bk_e3"
+		],
+		[
+			"src-pad-zeros",
+			[
+				["SX/cc/bk/emit.scm", "(list-rep n (c-bk-nopB))", "(list-rep n 0)"],
+				["SX/cc/export/bk/emit.mm0", "def c_bk_pad (X1: class): class = $ list_rep X1 c_bk_nopB $;", "def c_bk_pad (X1: class): class = $ list_rep X1 sx_Z $;"]
+			],
+			"SX/bridge/cc/emit",
+			"sxc_bk_pad"
+		],
+		[
+			"src-header-align-first",
+			[
+				["SX/cc/wr.scm", "(list-append (c-wr-ehdr) (list-append (c-wr-le64 s) (list-append (c-wr-le64 s) (c-wr-align))))", "(list-append (c-wr-ehdr) (list-append (c-wr-align) (list-append (c-wr-le64 s) (c-wr-le64 s))))"],
+				["SX/cc/export/wr.mm0", "$ list_append c_wr_ehdr (list_append (c_wr_le64 X1) (list_append (c_wr_le64 X1) c_wr_align)) $;", "$ list_append c_wr_ehdr (list_append c_wr_align (list_append (c_wr_le64 X1) (c_wr_le64 X1))) $;"]
+			],
+			"SX/bridge/cc/emit",
+			"sxc_wr_headerW"
+		],
+		[
+			"src-rex-r-times-8",
+			[
+				["SX/cc/x86.scm", "(nat-add (c-x-rexW) (nat-add (nat-mul 4 r) b))", "(nat-add (c-x-rexW) (nat-add (nat-mul 8 r) b))"],
+				["SX/cc/export/x86.mm0", "$ nat_add c_x_rexW (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B1 sx_Z))) X1) X2) $;", "$ nat_add c_x_rexW (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) X1) X2) $;"]
+			],
+			"SX/bridge/cc/emitv",
+			"sxc_rexV"
 		]
 	]
 }
