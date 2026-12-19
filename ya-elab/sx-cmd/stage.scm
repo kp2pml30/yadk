@@ -70,14 +70,19 @@
 				(cons (string->symbol (string-append "sx_" (mm (car v)))) (map term (cdr v)))
 				(list (string->symbol (string-append "sx_" (mm v))))))
 
+		# in linear time: the pieces are joined once
 		(define (text e)
-			(cond
-				((symbol? e) (symbol->string e))
-				((null? (cdr e)) (symbol->string (car e)))
-				(else
-					(string-concatenate
-						(cons (symbol->string (car e))
-							(map (λ (x) (if (and (pair? x) (pair? (cdr x))) (string-append " (" (text x) ")") (string-append " " (text x)))) (cdr e)))))))
+			(string-concatenate
+				(reverse
+					(let walk ((e e) (out '()))
+						(cond
+							((symbol? e) (cons (symbol->string e) out))
+							((null? (cdr e)) (cons (symbol->string (car e)) out))
+							(else
+								(fold
+									(λ (out x) (if (and (pair? x) (pair? (cdr x))) (cons ")" (walk x (cons " (" out))) (walk x (cons " " out))))
+									(cons (symbol->string (car e)) out)
+									(cdr e))))))))
 
 		# the evaluator's wrong value under (mutation . "result")
 		(define (wrong t) (if (pair? (cdr t)) (cadr t) (list 'ws_pr t t)))
