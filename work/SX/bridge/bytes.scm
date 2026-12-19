@@ -80,9 +80,8 @@
 							((even? a) `(mEqTr (Taddb01 ,pa ,pb) (ax_mp ,s Tb1eq)))
 							((even? b) `(mEqTr (Taddb10 ,pa ,pb) (ax_mp ,s Tb1eq)))
 							(else `(mEqTr (Taddb11 ,pa ,pb) (ax_mp (mEqTr (ax_mp ,s Tsuceq) ,(num-suc (+ a2 b2))) Tb0eq))))))))
-		# `G -> T = seq_cons X1 (.. E)`, E `bytes_empty` or BLK's term; SETP of leaf k (from 0) proves its
-		# `G -> ws_isSet X`. Every part is a proof of `G /\ S -> EQ /\ S'`, S and S' the sequences after and from it,
-		# used once and composed by `Lmpd`, so the proof is linear in T's size
+		# `G -> T = seq_cons X1 (.. E)`, E `bytes_empty` or BLK's term, SETP of leaf k (from 0) its `G -> ws_isSet X`;
+		# each part proves `G /\ S -> EQ /\ S'` (S, S' the sequences after and from it) and is used once
 		(define (sxb-flat t setp . blk)
 			(lets ((blk (if (pair? blk) (car blk) #f))
 					(cons-sq (λ (k) `(sylc ws_consSeq (Lsyl ws_univ (Lsyl ,(setp k) anl)) anr)))
@@ -90,6 +89,7 @@
 					(node (λ (pb pa mk)
 						`(Lmpd ,pb (exp (Lmpd (Lsyl ,pa (iand anll (Lsyl anr anr)))
 							(exp (iand ,(mk '(Lsyl anl anlr) '(Lsyl anl anr) '(Lsyl anr anll)) (Lsyl anr anr)))))))))
+				# the labels checked
 				(leaves-of t blk)
 				(letrec
 					# EQ `bytes_cat T L R = seq_cons ..R`, L = |T|; K the index of T's first leaf
@@ -112,19 +112,16 @@
 										(node (top (cadddr t) (+ k n)) (go (cadr t) n k)
 											(λ (eb ea sq) `(mEqTrd (sxn_syl3 ws_catEq ,refl ,refl ,eb) ,ea)))))))))
 					`(Lsyl anl (Lmpd ,(if blk (cdr blk) '(La1i seq_emptySeq)) (exp ,(top t 0)))))))
-		# `G -> sx_isList sxt_Nat L /\ sxb_bytes L = seq_cons ..` for ELEMS `(TP . EP)` of L and BASE that of its tail,
-		# each step using the last once
+		# `G -> sx_isList sxt_Nat L /\ sxb_bytes L = seq_cons ..` for ELEMS `(TP . EP)` of L and BASE that of its tail
 		(define (sx-chain elems base)
 			(if (null? elems) base
 				(lets ((tp `(Lsyl ,(caar elems) anl)) (ep `(Lsyl ,(cdar elems) anl)))
 					`(Lmpd ,(sx-chain (cdr elems) base)
 						(exp (iand (sylc sx_isList_Cons (Lsyl sx_isNat_el ,tp) (Lsyl anl anr))
 							(mEqTrd (sylc (!! sxb_bytesNCons i y z b a c d x l w v) ,tp (Lsyl anl anr)) (sylc ws_consEq2 ,ep (Lsyl anr anr)))))))))
-		# `(TYPING . PROOF)`, `G -> sx_isList sxt_Nat L` and `G -> sxb_bytes L = seq_cons ..`, for ELEMS and BASE the
-		# pair of the tail
+		# that conjunction for ELEMS and BASE `(TYPING . PROOF)` of the tail, by default `sx_Nil`'s
 		(define (sxb-sx-chain elems . base)
-			(let ((c (sx-chain elems (if (pair? base) `(iand ,(caar base) ,(cdar base)) '(iand (La1i sx_isList_Nil) (La1i sxb_bytesNil))))))
-				(cons `(Lsyl anl ,c) `(Lsyl anr ,c))))
+			(sx-chain elems (if (pair? base) `(iand ,(caar base) ,(cdar base)) '(iand (La1i sx_isList_Nil) (La1i sxb_bytesNil)))))
 		# a bridge `G -> sxb_bytes L = T`: the SX side by ELEMS, the old tree T flattened, leaves' sethood from ELEMS;
 		# TAIL `(TYPING BYTES TERM SEQ)` for an L ending in a block whose bytes are TERM, the end of T
 		(define (sxb-bridge elems t . tail)
@@ -137,7 +134,7 @@
 						(error "sxb-bridge: lengths differ:" (length leaves) (length elems))))
 					(fl (sxb-flat t (λ (k) (vector-ref tbl k)) blk)))
 				(if (and blk (not (ends-in? t blk))) (error "sxb-bridge: the tree does not end in the tail block:" t))
-				`(mEqTrd ,(cdr sx) ,(sym fl))))
+				`(mEqTrd (Lsyl anr ,sx) ,(sym fl))))
 		# an element that is the literal n, and the literals of an SX list term
 		(define (sxb-lit-elem n) (cons `(La1i ,(sxb-isnat n)) (sxb-natv n)))
 		(define (sxb-sx-list t)
