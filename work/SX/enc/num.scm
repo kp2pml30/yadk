@@ -76,4 +76,21 @@
 		(theorem F pub sxn_ne_00 ((A B class) (ha #"pNat A") (hb #"pNat B") (k #"~ A = B")) #"~ Tb0 A = Tb0 B"
 			'(mt (ax_mp hb (ax_mp ha sxn_b0inj)) k))
 		(theorem F pub sxn_ne_11 ((A B class) (ha #"pNat A") (hb #"pNat B") (k #"~ A = B")) #"~ Tb1 A = Tb1 B"
-			'(mt (ax_mp hb (ax_mp ha sxn_b1inj)) k))))
+			'(mt (ax_mp hb (ax_mp ha sxn_b1inj)) k))
+		# the linear decision: `pNat A /\ (pNat B /\ ~ A = B)` from the bits below
+		(theorem F sxn_b0z ((A class)) #"pNat A -> Tb0 A = mz -> A = mz"
+			'(exp @ sylc (ax_mp pZeroNat (Lcom12 sxn_b0inj)) anl (Lsyl (ax_mp Tb00 (Lcom12 Teqtr4)) anr)))
+		(theorem F sxn_t00 ((A B class)) #"pNat A /\ (pNat B /\ ~ A = B) -> pNat (Tb0 A) /\ (pNat (Tb0 B) /\ ~ Tb0 A = Tb0 B)"
+			'(iand (Lsyl Tb0Nat anl) @ iand (Lsyl Tb0Nat anrl) (mtd anrr (sylc sxn_b0inj anl anrl))))
+		(theorem F sxn_t11 ((A B class)) #"pNat A /\ (pNat B /\ ~ A = B) -> pNat (Tb1 A) /\ (pNat (Tb1 B) /\ ~ Tb1 A = Tb1 B)"
+			'(iand (Lsyl sxn_b1NatI anl) @ iand (Lsyl sxn_b1NatI anrl) (mtd anrr (sylc sxn_b1inj anl anrl))))
+		(theorem F sxn_t01 ((A B class)) #"pNat A -> pNat B -> pNat (Tb0 A) /\ (pNat (Tb1 B) /\ ~ Tb0 A = Tb1 B)"
+			'(exp @ iand (Lsyl Tb0Nat anl) @ iand (Lsyl sxn_b1NatI anr) (Lsyl (ax_mp Teqcom con3) (sylc sxn_par anr anl))))
+		(theorem F sxn_t10 ((A B class)) #"pNat A -> pNat B -> pNat (Tb1 A) /\ (pNat (Tb0 B) /\ ~ Tb1 A = Tb0 B)"
+			'(exp @ iand (Lsyl sxn_b1NatI anl) @ iand (Lsyl Tb0Nat anr) (sylc sxn_par anl anr)))
+		(theorem F sxn_t1z ((A class)) #"pNat A -> pNat (Tb1 A) /\ (pNat mz /\ ~ Tb1 A = mz)"
+			'(iand sxn_b1NatI @ iand (La1i pZeroNat) (Lsyl pPeano1 Tb0Nat)))
+		(theorem F sxn_t0z ((A class)) #"pNat A /\ (pNat mz /\ ~ A = mz) -> pNat (Tb0 A) /\ (pNat mz /\ ~ Tb0 A = mz)"
+			'(iand (Lsyl Tb0Nat anl) @ iand anrl (mtd anrr (Lsyl sxn_b0z anl))))
+		(theorem F sxn_tcom ((A B class)) #"pNat A /\ (pNat B /\ ~ A = B) -> pNat B /\ (pNat A /\ ~ B = A)"
+			'(iand anrl @ iand anl (Lsyl (ax_mp Teqcom con3) anrr)))))

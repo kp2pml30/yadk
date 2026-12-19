@@ -27,4 +27,5 @@ bash ya-elab/tests/errors.sh "$lisp" "$scratch"
 bash ya-elab/tests/fix.sh "$lisp" "$scratch"
 bash ya-elab/tests/sx.sh "$lisp" "$scratch"
 bash ya-elab/tests/sx-cc.sh "$lisp" "$scratch"
+bash ya-elab/tests/sx-fe.sh "$lisp"
 echo OK

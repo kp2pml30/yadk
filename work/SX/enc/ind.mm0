@@ -27,3 +27,11 @@ theorem sx_elAt (q: set) (P: class): $ q e. P -> q ec. P $;
 theorem sx_elEq (y: set) (A P: class): $ y = A -> A e. P -> y ec. P $;
 theorem sx_abE (A: class) {x v: set} (P: wff x) (q: wff) (h: $ x = A -> (P <-> q) $): $ A e. {x | P} -> q $;
 theorem sx_abI (A: class) {x v: set} (P: wff x) (q: wff) (h: $ x = A -> (P <-> q) $): $ ws_isSet A -> q -> A e. {x | P} $;
+theorem sx_elOf (x: set) (T: class): $ x ec. T -> x e. T $;
+theorem sx_allAt (R: class) (j a: set) {z: set}: $ A. z (z es. j -> sx_ind R z) -> a es. j -> sx_ind R a $;
+--| `R` keeps its edges on larger sets
+def sx_mono (R: class) {.i .j .y .z: set}: wff = $ A. i A. j (A. z (z es. i -> z es. j) -> A. y (iterEdge i y R -> iterEdge j y R)) $;
+--| Inversion: a derived element has an edge from a set of derived elements
+theorem sx_indInvS (R: class) (x: set) {j z: set}: $ sx_mono R -> sx_ind R x -> E. j (A. z (z es. j -> sx_ind R z) /\ iterEdge j x R) $;
+theorem sx_indInv (R X: class) {x j z: set}:
+  $ sx_mono R -> sx_ind R X -> E. x (x = X /\ E. j (A. z (z es. j -> sx_ind R z) /\ iterEdge j x R)) $;

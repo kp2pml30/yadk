@@ -16,10 +16,7 @@
 		c-p4-slotsLen c-p4-cellsLen c-p4-oldLen c-p4-entryEnd c-p4-hstart c-p4-extent c-p4c-ha)
 	(begin
 		(define-sx sx-cc-bk-layout (sx-cc-bk-emit sx-cc-yair)
-			(define-fn (c-idx-eq (a Idx) (b Idx)) Bool
-				(match a
-					('cz (match b ('cz 'True) (('s _) 'False)))
-					(('s x) (match b ('cz 'False) (('s y) (c-idx-eq x y))))))
+			(define-fn (c-idx-eq (a Idx) (b Idx)) Bool (sx-equal? a b))
 			# `a = ir_l2 x y`
 			(define-fn (c-ir-l2? (a (IrList Idx))) Bool
 				(match a (('pair _ ('pair _ 'nil)) 'True) (_ 'False)))
