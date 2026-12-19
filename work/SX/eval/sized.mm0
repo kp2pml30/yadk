@@ -1,5 +1,0 @@
-import "../rec/size.mm0";
-theorem sxe_tb0Nat (A: class) (h: $ pNat A $): $ pNat (Tb0 A) $;
-theorem sxe_tb1Nat (A: class) (h: $ pNat A $): $ pNat (Tb1 A) $;
-theorem sxe_sized (S L: class) (h: $ ws_isSet S $) (k: $ ws_isSet L $) (l: $ sx_lsized L $): $ sx_sized (sx_node S L) $;
-theorem sxe_lsized (A T: class) (h: $ ws_isSet A $) (k: $ ws_isSet T $) (l: $ sx_sized A $) (m: $ sx_lsized T $): $ sx_lsized (ws_pr A T) $;

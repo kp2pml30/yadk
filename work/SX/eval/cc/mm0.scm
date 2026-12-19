@@ -4,9 +4,9 @@
 
 (define units
 	(list
-		(list "work/SX/eval/tests/tmpl.mm0" '("../lemmas.mm0" "../sized.mm0" "../../cc/full/fe/tmpl.mm0") tmpl-goals)
-		(list "work/SX/eval/tests/front.mm0" '("../lemmas.mm0" "../sized.mm0" "../../cc/full/fe/front.mm0") front-goals)
-		(list "work/SX/eval/tests/emit.mm0" '("../lemmas.mm0" "../sized.mm0" "../../cc/full/bk/emit.mm0") emit-goals)))
+		(list "work/SX/eval/tests/tmpl.mm0" '("../lemmas.mm0" "../../cc/full/fe/tmpl.mm0") tmpl-goals)
+		(list "work/SX/eval/tests/front.mm0" '("../lemmas.mm0" "../../cc/full/fe/front.mm0") front-goals)
+		(list "work/SX/eval/tests/emit.mm0" '("../lemmas.mm0" "../../cc/full/bk/emit.mm0") emit-goals)))
 
 (define (main sys)
 	(for-each (λ (u) (write-file-string (sys-fs sys) (car u) (cc-mm0 (cadr u) (caddr u)))) units)

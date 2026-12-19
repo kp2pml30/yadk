@@ -40,8 +40,6 @@
 					(cons 'intros
 						(append (uniq (append '(sx_Z_set sx_B0_set sx_B1_set) sets))
 							'(sx_isNat_Z sx_isNat_B0 sx_isNat_B1 sx_isNat_el ws_prSet)
-							# sx_sized of values, (SX eval sized)
-							'(sx_natSized sxe_sized sxe_lsized sx_lsizedZ ws_natSet pZeroNat sxe_tb0Nat sxe_tb1Nat)
 							(each "__rc_set") (each "__rc_stepSet")))
 					(cons 'rules (append '(ws_fstPr ws_sndPr) (each "__rc_app")))
 					(cons 'congs (append '(sx_indCong rec_appEqA) (each "__rcEq")))

@@ -7,12 +7,10 @@
 		(only (SX eval cc goals) front-goals)
 		(only (SX cc fe front) sx-fe-front)
 		(prefix (only (SX eval lemmas) F) SX/eval/lemmas:)
-		(prefix (only (SX eval sized) F) SX/eval/sized:)
 		(prefix (only (SX cc full fe front) F) SX/cc/full/fe/front:))
 	(export F)
 	(begin
 		(define F (unit "SX/eval/tests/front"))
 		(import-unit F SX/eval/lemmas:F)
-		(import-unit F SX/eval/sized:F)
 		(import-unit F SX/cc/full/fe/front:F)
 		(generate F (λ (env mutation) (sx-eval-goals env 'evf front-goals (cons (cons 'mutation mutation) (cc-options env '("" "c_") (list sx-fe-front))))))))

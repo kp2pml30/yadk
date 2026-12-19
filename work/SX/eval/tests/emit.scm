@@ -7,12 +7,10 @@
 		(only (SX eval cc goals) emit-goals)
 		(only (SX cc bk emit) sx-cc-bk-emit)
 		(prefix (only (SX eval lemmas) F) SX/eval/lemmas:)
-		(prefix (only (SX eval sized) F) SX/eval/sized:)
 		(prefix (only (SX cc full bk emit) F) SX/cc/full/bk/emit:))
 	(export F)
 	(begin
 		(define F (unit "SX/eval/tests/emit"))
 		(import-unit F SX/eval/lemmas:F)
-		(import-unit F SX/eval/sized:F)
 		(import-unit F SX/cc/full/bk/emit:F)
 		(generate F (λ (env mutation) (sx-eval-goals env 'eve emit-goals (cons (cons 'mutation mutation) (cc-options env '("" "c_") (list sx-cc-bk-emit))))))))

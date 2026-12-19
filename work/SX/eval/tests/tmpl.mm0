@@ -1,5 +1,4 @@
 import "../lemmas.mm0";
-import "../sized.mm0";
 import "../../cc/full/fe/tmpl.mm0";
 theorem ev_i23: $ c_fe_i23 = sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s (sx_s sx_cz)))))))))))))))))))))) $;
 theorem ev_brCode: $ c_fe_brCode (sx_B1 sx_Z) sx_CNil = sx_CCons (sx_Br (sx_B1 sx_Z)) sx_CNil $;
