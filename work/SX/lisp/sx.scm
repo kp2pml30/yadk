@@ -1,5 +1,5 @@
 # SX, the typed pure subset of ya-lisp. (define-sx NAME (DEP ...) FORM ...) binds NAME to the checked
-# program, or ends the load with the refusal, and its functions to closures over the checked data:
+# program, or ends the load with the refusal, and its functions to code compiled from the checked data:
 # their code is the data's, whatever the scope binds. DEP are programs whose types and functions FORM
 # uses, results of the checker only (a dep is checked again from its sources). The data of a program:
 #   (sx-program (DEP ...) (TYPE ...) (FN ...) (INSTANCE ...)), DEP closed under deps
@@ -913,100 +913,167 @@
 			(let ((p (sx-check deps forms)))
 				(if (sx-refused? p) (error "SX refused:" (cdr p)) p)))
 
-		# --Code: closures over the cores of the checked functions, no name of a scope in them. A core
-		# compiles to (λ (TAB ENV) VALUE): TAB the vector of the functions, each (λ (TAB ARGS) VALUE),
-		# ENV the values of NAMES
-
-		(define (index-of x xs) (let loop ((xs xs) (i 0)) (if (eq? (car xs) x) i (loop (cdr xs) (+ i 1)))))
+		# --Code: ya-lisp made from the cores of the checked functions, compiled where define-sx is used.
+		# It holds the special forms lambda rlambda _branch quote, variables it binds itself and the
+		# procedures of this library as values, so no name of the scope of the use is in it
 
 		(define (core-constant? c) (and (eq? (car c) 'con) (all core-constant? (cddr c))))
 
 		(define (core-datum c) (if (null? (cddr c)) (cadr c) (cons (cadr c) (map core-datum (cddr c)))))
 
-		# the bindings ((X . VALUE) ...) consed to ACC if P matches V, else #f
-		(define (pmatch p v acc)
+		(define (gen-sym prefix d) (string->symbol (string-append prefix (number->string d 10))))
+
+		# a test is (eq A B) or (pair A)
+		(define (gen-branch test then otherwise)
+			(if (eq? (car test) 'eq)
+				(list '_branch 0 (cadr test) (caddr test) then otherwise)
+				(list '_branch 0 (list pair? (cadr test)) #f otherwise then)))
+
+		# #t if all TESTS hold, else #f
+		(define (gen-and tests)
+			(gen-branch (car tests) (if (null? (cdr tests)) #t (gen-and (cdr tests))) #f))
+
+		# THEN if 1 of the alternatives' tests ALTS all hold, else OTHERWISE
+		(define (gen-test alts then otherwise)
+			(cond
+				((any null? alts) then)
+				((and (null? (cdr alts)) (null? (cdr (car alts)))) (gen-branch (car (car alts)) then otherwise))
+				(else (list '_branch 0 (foldr (λ (tests rest) (if rest (list '_branch 0 (gen-and tests) #f rest #t) (gen-and tests))) #f alts) #f otherwise then))))
+
+		# the alternatives of P at the value PATH: ((TEST ...) ((X . PATH) ...)) ...; PATH a value of P's type,
+		# so a head decides its arguments' shape
+		(define (alternatives p path)
 			(case (car p)
-				((pany) acc)
-				((pvar) (cons (cons (cadr p) v) acc))
+				((pany) (list (list '() '())))
+				((pvar) (list (list '() (list (cons (cadr p) path)))))
+				((por) (append-map (λ (q) (alternatives q path)) (cdr p)))
 				((pcon)
 					(if (null? (cddr p))
-						(and (eq? v (cadr p)) acc)
-						(and (pair? v) (eq? (car v) (cadr p))
-							(let loop ((ps (cddr p)) (vs (cdr v)) (acc acc))
-								(cond
-									((null? ps) (and (null? vs) acc))
-									((not (pair? vs)) #f)
-									(else (let ((acc (pmatch (car ps) (car vs) acc))) (and acc (loop (cdr ps) (cdr vs) acc)))))))))
-				((por) (let loop ((ps (cdr p))) (and (pair? ps) (or (pmatch (car ps) v acc) (loop (cdr ps))))))
-				(else #f)))
+						(list (list (list (list 'eq path (list 'quote (cadr p)))) '()))
+						(let loop ((ps (cddr p)) (rest (list cdr path))
+								(acc (list (list (list (list 'pair path) (list 'eq (list car path) (list 'quote (cadr p)))) '()))))
+							(if (null? ps)
+								acc
+								(loop (cdr ps) (list cdr rest)
+									(append-map
+										(λ (a)
+											(map (λ (b) (list (append (car a) (car b)) (append (cadr a) (cadr b))))
+												(alternatives (car ps) (list car rest))))
+										acc))))))
+				(else (error "sx: not a pattern" p))))
 
-		(define (outside tab i n)
-			(λ args
-				(if (= (length args) n)
-					((vector-ref tab i) tab args)
-					(error "sx: wrong number of arguments" args))))
-
-		# INDEX: an ff from a function's name to (I . ARITY)
-		(define (compile-core core names index)
-			(define (each cs names) (map (λ (c) (compile-core c names index)) cs))
-			(define (values-of cs tab env) (map (λ (c) (c tab env)) cs))
+		# the code of a core; D the depth of matches, which names the temporaries sx/mD and sx/kD; FN the code
+		# of a function's name
+		(define (gen-core core d fn)
+			(define (gen c) (gen-core c d fn))
 			(case (car core)
-				((var) (let ((i (index-of (cadr core) names))) (λ (tab env) (list-ref env i))))
+				((var) (cadr core))
+				((fn) (fn (cadr core)))
 				((con)
 					(if (core-constant? core)
-						(let ((d (core-datum core))) (λ (tab env) d))
-						(let ((h (cadr core)) (cs (each (cddr core) names))) (λ (tab env) (cons h (values-of cs tab env))))))
-				((fn) (let ((g (get index (cadr core) #f))) (λ (tab env) (outside tab (car g) (cdr g)))))
-				((call)
-					(let ((i (car (get index (cadr core) #f))) (cs (each (cddr core) names)))
-						(λ (tab env) ((vector-ref tab i) tab (values-of cs tab env)))))
-				((pcall)
-					(let ((i (index-of (cadr core) names)) (cs (each (cddr core) names)))
-						(λ (tab env) (apply (list-ref env i) (values-of cs tab env)))))
-				((let)
-					(let ((rhs (compile-core (list-ref core 3) names index)) (body (compile-core (list-ref core 4) (cons (cadr core) names) index)))
-						(λ (tab env) (body tab (cons (rhs tab env) env)))))
+						(list 'quote (core-datum core))
+						(list cons (list 'quote (cadr core)) (foldr (λ (c acc) (list cons (gen c) acc)) ''() (cddr core)))))
+				((call) (cons (fn (cadr core)) (map gen (cddr core))))
+				((pcall) (cons (cadr core) (map gen (cddr core))))
+				((let) (list (list 'lambda (list (cadr core)) (gen (list-ref core 4))) (gen (list-ref core 3))))
 				((if)
-					(let ((c (compile-core (cadr core) names index))
-							(a (compile-core (caddr core) names index))
-							(b (compile-core (cadddr core) names index)))
-						(λ (tab env) (if (eq? (c tab env) 'True) (a tab env) (b tab env)))))
-				((equal)
-					(let ((a (compile-core (cadr core) names index)) (b (compile-core (caddr core) names index)))
-						(λ (tab env) (if (equal? (a tab env) (b tab env)) 'True 'False))))
+					(let ((c (cadr core)))
+						(if (eq? (car c) 'equal)
+							(list '_branch 0 (list equal? (gen (cadr c)) (gen (caddr c))) #f (gen (cadddr core)) (gen (caddr core)))
+							(list '_branch 0 (gen c) ''True (gen (caddr core)) (gen (cadddr core))))))
+				((equal) (list '_branch 0 (list equal? (gen (cadr core)) (gen (caddr core))) #f ''False ''True))
 				((match)
-					(let ((scrut (compile-core (cadr core) names index))
-							(arms (map (λ (arm) (let ((xs (pat-vars (car arm)))) (list (car arm) xs (compile-core (cadr arm) (append xs names) index))))
+					(let* ((scrut (cadr core))
+							(v (if (eq? (car scrut) 'var) (cadr scrut) (gen-sym "sx/m" d)))
+							(k (gen-sym "sx/k" d))
+							(arms (foldr
+								(λ (arm rest)
+									(lets ((alts (alternatives (car arm) v)) (body (gen-core (cadr arm) (+ d 1) fn)) (xs (pat-vars (car arm))))
+										(cond
+											((null? xs) (gen-test (map car alts) body rest))
+											((null? (cdr alts))
+												(let ((binds (cadr (car alts))))
+													(gen-test (list (car (car alts))) (cons (list 'lambda (map car binds) body) (map cdr binds)) rest)))
+											(else
+												# 1 procedure of the variables for all alternatives
+												(list (list 'lambda (list k)
+														(foldr (λ (alt rest) (gen-test (list (car alt)) (cons k (map (λ (x) (cdr (assq x (cadr alt)))) xs)) rest)) rest alts))
+													(list 'lambda xs body))))))
+								(list error "sx: no arm matches" v)
 								(cdddr core))))
-						(λ (tab env)
-							(let ((v (scrut tab env)))
-								(let loop ((arms arms))
-									(if (null? arms)
-										(error "sx: no arm matches" v)
-										(let ((b (pmatch (car (car arms)) v '())))
-											(if b
-												((caddr (car arms)) tab (append (map (λ (x) (cdr (assq x b))) (cadr (car arms))) env))
-												(loop (cdr arms))))))))))
+						(if (eq? (car scrut) 'var) arms (list (list 'lambda (list v) arms) (gen scrut)))))
 				(else (error "sx: not a core" core))))
 
-		# the functions FNS as procedures, 1 per function
-		(define (link fns)
-			(lets ((index (let loop ((fns fns) (i 0) (index empty))
-						(if (null? fns) index (loop (cdr fns) (+ i 1) (put index (sx-fn-name (car fns)) (cons i (length (sx-fn-params (car fns)))))))))
-					(tab (list->vector (map (λ (f) (compile-core (sx-fn-body f) (map car (sx-fn-params f)) index)) fns))))
-				(map (λ (f) (let ((g (get index (sx-fn-name f) #f))) (outside tab (car g) (cdr g)))) fns)))
+		# the strongly connected components of the graph ((NODE SUCCESSOR ...) ...) reached from ROOTS,
+		# successors first (Tarjan); a state is (N INDEX LOW STACK OUT)
+		(define (components graph roots)
+			# LOW of V at most X
+			(define (lower v x st)
+				(apply (λ (n index low stack out) (list n index (put low v (min (get low v #f) x)) stack out)) st))
+			(define (visit v st)
+				(let ((st (fold
+							(λ (st w)
+								(cond
+									((not (get (cadr st) w #f)) (let ((st (visit w st))) (lower v (get (caddr st) w #f) st)))
+									((memq w (cadddr st)) (lower v (get (cadr st) w #f) st))
+									(else st)))
+							(apply (λ (n index low stack out) (list (+ n 1) (put index v n) (put low v n) (cons v stack) out)) st)
+							(cdr (assq v graph)))))
+					(apply
+						(λ (n index low stack out)
+							(if (= (get low v #f) (get index v #f))
+								(let loop ((s stack) (c '()))
+									(if (eq? (car s) v)
+										(list n index low (cdr s) (cons (cons v c) out))
+										(loop (cdr s) (cons (car s) c))))
+								st))
+						st)))
+			(reverse
+				(list-ref
+					(fold (λ (st v) (if (get (cadr st) v #f) st (visit v st))) (list 0 empty empty '() '()) roots)
+					4)))
 
-		# (PROGRAM FUNCTION ...), or the load ends with the refusal
-		(define (sx-load name deps forms)
-			(lets ((p (sx-checked deps forms))
-					(fns (append (append-map sx-program-fns (sx-program-deps p)) (sx-program-fns p)))
-					(r (call/cc
-						(λ (no)
-							(check-name no "a program" name)
-							(if (memq name (map sx-fn-name fns)) (refuse no 'duplicate "the program is named as a function" name))
-							#f))))
-				(if r (error "SX refused:" (cdr r)))
-				(cons p (drop (link fns) (- (length fns) (length (sx-program-fns p)))))))
+		(define (callees core)
+			(append (if (memq (car core) '(call fn)) (list (cadr core)) '()) (append-map callees (sub-cores core))))
+
+		# a macro whose expansion defines NAME and the functions MINE of P, compiling 1 component of the call
+		# graph at a time into a definition of macro NAME again: its expression is the component's code, in
+		# which the functions DONE ((FUNCTION . PROCEDURE) ...) are values, the next stage taking the result
+		(define (sx-stage name p fns mine components done)
+			(λ (form free)
+				(cons
+					(if (null? components)
+						(list '_define (cons name mine) (list 'quote (cons p (map (λ (f) (cdr (assq f done))) mine))))
+						(lets ((c (car components))
+								(fn (λ (g) (if (memq g c) g (cdr (assq g done)))))
+								(code (list 'rlambda c
+									(map (λ (g) (let ((f (find (λ (f) (eq? (sx-fn-name f) g)) fns))) (list 'lambda (map car (sx-fn-params f)) (gen-core (sx-fn-body f) 0 fn)))) c)
+									(foldr (λ (g acc) (list cons g acc)) ''() c))))
+							(list '__repl_begin
+								(list 'quote
+									(list
+										(list '_define-macro name
+											(list (λ (procs) (sx-stage name p fns mine (cdr components) (append (zip cons c procs) done))) code))
+										(list name))))))
+					free)))
+
+		# the macro of define-sx at load: the stages over the functions the program reaches, or 1 expanding to
+		# a call of error with the refusal
+		(define (sx-code name deps forms)
+			(let* ((p (sx-check deps forms))
+					(fns (if (sx-refused? p) '() (append (append-map sx-program-fns (sx-program-deps p)) (sx-program-fns p))))
+					(r (if (sx-refused? p)
+						p
+						(call/cc
+							(λ (no)
+								(check-name no "a program" name)
+								(if (memq name (map sx-fn-name fns)) (refuse no 'duplicate "the program is named as a function" name))
+								#f)))))
+				(if r
+					(λ (form free) (cons (list error "SX refused:" (list 'quote (cdr r))) free))
+					(let ((graph (map (λ (f) (cons (sx-fn-name f) (callees (sx-fn-body f)))) fns))
+							(mine (map sx-fn-name (sx-program-fns p))))
+						(sx-stage name p fns mine (components graph mine) '())))))
 
 		(define (expand-sx form)
 			(call/cc
@@ -1017,12 +1084,13 @@
 						(if (find (λ (f) (and (eq? (car f) 'sfn) (eq? (cadr f) name))) forms)
 							(refuse no 'duplicate "the program is named as 1 of its functions" name))
 						(if (memq name deps) (refuse no 'duplicate "the program is named as 1 of its deps" name))
-						# procedures, not names, so that the scope of the use changes nothing
+						# NAME is first the macro made by sx-code from the deps' values at load, then the program
 						(list '__repl_begin
 							(list 'quote
 								(list
-									(list '_define (cons name (map cadr (filter (λ (f) (eq? (car f) 'sfn)) forms)))
-										(list (list 'quote sx-load) (list 'quote name) (cons (list 'quote (λ xs xs)) deps) (list 'quote (cdddr form)))))))))))
+									(list '_define-macro name
+										(list (list 'quote sx-code) (list 'quote name) (cons (list 'quote (λ xs xs)) deps) (list 'quote (cdddr form))))
+									(list name))))))))
 
 		(_define-macro define-sx
 			(λ (form free)

@@ -1,7 +1,7 @@
 # `fe_tmpl` of R3.1.3 `fe/defs`: the block body of a code list, and its helpers; `fe_hval` of `fe/mem`
 
 (define-library (SX cc fe front)
-	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc fe wasm) (SX cc fe yair) (SX cc fe tmpl))
+	(import (owl toplevel) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl))
 	(export sx-fe-front fe-l32 fe-lit fe-hz fe-fn fe-tCallOf fe-tmpl fe-hval)
 	(begin
 		(define-sx sx-fe-front (sx-fe-tmpl)
@@ -12,14 +12,14 @@
 			(define-fn (fe-hz (m Module)) Nat (fe-lit (mem-size m)))
 			# function `i` of `m`; `None` where the old def gives `mz`
 			(define-fn (fe-fn (m Module) (i Nat)) (Option Func) (seq-at (mod-funcs m) i))
-			(define-fn (fe-tCallOf (m Module) (i Nat) (r Code)) Term
+			(define-fn (fe-tCallOf (m Module) (i Nat) (r Code)) (Term CodeVal)
 				(match (fe-fn m i)
 					('None (fe-tTrap))
 					(('Some f)
 						(fe-tCall (seq-len (fn-params f)) (seq-len (fn-locals f)) (seq-len (fn-results f)) (func-cost f)
 							(fn-body f) r))))
 			# the arms in the order of the old `ws_if` chain; every instruction has one, so no `fe_tTrap` default
-			(define-fn (fe-tmpl (m Module) (c Code)) Term
+			(define-fn (fe-tmpl (m Module) (c Code)) (Term CodeVal)
 				(match c
 					('CNil (fe-tEnd))
 					(('CCons ins rest)

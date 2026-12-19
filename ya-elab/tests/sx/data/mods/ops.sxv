@@ -1,0 +1,12 @@
+(Module
+	(SCons
+		(Func (SCons I64 SNil) (SCons I32 SNil) (SCons I32 (SCons I64 SNil))
+			(CCons (C64 18446744073709551615) (CCons (Get 0) (CCons A64 (CCons (Set 2) (CCons (C32 7) (CCons (C32 9) (CCons A32
+				(CCons (C32 1) (CCons S32 (CCons (Get 2) (CCons (C64 1) (CCons S64 (CCons (C64 3) (CCons E64 (CCons Z32 (CCons Z64
+				(CCons (Loop (SCons I32 SNil) (CCons (C32 0) (CCons (BrIf 0) (CCons Size CNil))))
+				(CCons (Block SNil (CCons (C32 3) (CCons (BrIf 0) (CCons (Br 1) CNil))))
+				(CCons (C32 5) (CCons (C32 200) (CCons (Store 0 3) (CCons (C32 5) (CCons (Load 0 3) (CCons Ret CNil))))))))))))))))))))))))
+			6)
+		SNil)
+	1
+	(SCons 4 (SCons 5 (SCons 6 SNil))))
