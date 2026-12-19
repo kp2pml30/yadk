@@ -391,6 +391,16 @@
 					'auto)))
 		(theorem F pub sdep_Z () #"sdep sx_Z = mz"
 			'(Teqtr (sdep_eq sx_Z_set (sdep_stepSet sx_Z_set)) (Teqtr (ws_ifT (sx_natSized sx_isNat_Z)) (ws_ifT sx_headNode))))
+		# 3 arguments packed by ws_pr, measured on the second
+		(generate F
+			(λ (env m)
+				(rec-fn env rec-cong-table 'sdep3
+					'(ws_if (sx_sized (ws_fst (ws_snd X)))
+						(ws_if (wceq (sx_head (ws_fst (ws_snd X))) (sym_Z)) (ws_fst X)
+							(ms (rec_app R (ws_pr (ws_fst X) (ws_pr (sx_arg1 (ws_fst (ws_snd X))) (ws_snd (ws_snd X)))))))
+						(mz))
+					'(sx_size (ws_fst (ws_snd X)))
+					'auto)))
 
 		# --Every value of a type rule is sized, by (SX rec sized)
 		(theorem F sxz_inT ((a set) (T class) (bound x set)) #"A. x (x ec. T -> sx_sized x) -> a ec. T -> sx_sized a"

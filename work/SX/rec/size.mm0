@@ -61,6 +61,21 @@ theorem sdep_set (X: class): $ ws_isSet (sdep X) $;
 theorem sdepEq (X Y: class): $ X = Y -> sdep X = sdep Y $;
 theorem sdep_stepSet (X: class): $ ws_isSet X -> ws_isSet (sdep_step sdep_G X) $;
 theorem sdep_Z: $ sdep sx_Z = mz $;
+--| 3 arguments packed by `ws_pr`, measured on the second
+def sdep3_step (R X: class): class = $ ws_if (sx_sized (ws_fst (ws_snd X)))
+  (ws_if (sx_head (ws_fst (ws_snd X)) = sym_Z) (ws_fst X)
+    (ms (rec_app R (ws_pr (ws_fst X) (ws_pr (sx_arg1 (ws_fst (ws_snd X))) (ws_snd (ws_snd X))))))) mz $;
+def sdep3_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs ((T. /\ sx_sized (ws_fst (ws_snd x1))) /\
+  ~ sx_head (ws_fst (ws_snd x1)) = sym_Z) (ws_pr (ws_fst x1) (ws_pr (sx_arg1 (ws_fst (ws_snd x1))) (ws_snd (ws_snd x1)))) mz) $;
+def sdep3_T (.r .x: set): class = $ rec_T r x (sdep3_step r x) $;
+def sdep3_G: class = $ rec_G sdep3_T sdep3_L $;
+def sdep3 (X: class): class = $ rec_app sdep3_G X $;
+theorem sdep3_cong (R S X: class) (x: set) {z: set}:
+  $ X = x -> A. z (iterEdge z x sdep3_L -> rec_app R z = rec_app S z) -> sdep3_step R X = sdep3_step S x $;
+theorem sdep3_eqst (X: class): $ ws_isSet X -> sdep3 X = rec_st (sdep3_step sdep3_G X) $;
+theorem sdep3_eq (X: class): $ ws_isSet X -> ws_isSet (sdep3_step sdep3_G X) -> sdep3 X = sdep3_step sdep3_G X $;
+theorem sdep3_set (X: class): $ ws_isSet (sdep3 X) $;
+theorem sdep3Eq (X Y: class): $ X = Y -> sdep3 X = sdep3 Y $;
 --| Every value of a type rule is sized, from its parameters' values
 theorem rec_sizedNat (X: class) {i y z w v x a: set}: $ sx_ind sxr_Nat X -> sx_sized X $;
 theorem rec_sizedBool (X: class) {i y z w v x: set}: $ sx_ind sxr_Bool X -> sx_sized X $;
