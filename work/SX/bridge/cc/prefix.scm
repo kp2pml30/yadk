@@ -120,8 +120,9 @@
 		(theorem F sxc_split ((A B K class))
 			#"ir_isSet A -> ir_isSet B -> pNat (sxc_hl (ir_pair A B) mz) -> sxc_natsP B -> pNat K -> sxc_splitP A B K"
 			(with-dummies (x1 y1) 'sxc_splitB))
-		(theorem F sxc_finNat ((k set) (bound n set)) #"finiteNat k -> pNat k"
+		(theorem F sxc_finNatB ((k set) (bound n set)) #"finiteNat k -> pNat k"
 			'(!! put n (exp (iand (mpbird (Lsyl bFin anl) anr) (Lsyl (bi2i mSetEq) anl)))))
+		(theorem F sxc_finNat ((k set)) #"finiteNat k -> pNat k" (with-dummies (n1) 'sxc_finNatB))
 		# a decoded heap is a set whose length field is the SX one's
 		(theorem F sxc_heapEq ((A B class)) #"A = B -> sxb_heap A = sxb_heap B" '(:steps (by cong)))
 		(theorem F sxc_natlS ((X class)) #"sx_isList sxt_Nat X -> ws_isSet (sxb_ix (sxb_natl X))"
@@ -164,4 +165,89 @@
 						`(Lsyl ws_ifT (mpbird (La1i (ax_mp ws_fstPr sx_sizedEq)) ,(h 3))) not-nil
 						`(Lsyl ws_ifF (mpbird (noteqd (La1i (ax_mp (ax_mp ws_sndPr sx_headEq) Teqeq1))) ,(h 4)))
 						`(La1i (ax_mp (mEqTr c_p4_prefix_heaps__rc_app (ax_mp (ax_mp (ax_mp ws_sndPr nat_predEq) (ax_mp ,a2 ws_prEq)) c_p4_prefix_heaps__rcEq))
-							(ax_mp (ax_mp ,a1 sxx_arg2Eq) nat_addEq))))))))))
+							(ax_mp (ax_mp ,a1 sxx_arg2Eq) nat_addEq))))))))
+		# the induction on the heap list, for every Nat `r`
+		(def F sxc_preR ((L R class)) wff
+			#"sx_isNat (c_p4_prefix_heaps L R) /\ natv (c_p4_prefix_heaps L R) = bk_sum (sxc_fl (sxb_gl sxb_heapG L)) (natv R)")
+		(theorem F sxc_preRCong ((L A B class)) #"A = B -> (sxc_preR L A <-> sxc_preR L B)"
+			'(aneqd (Lsyl sx_indCong (sylc c_p4_prefix_heapsEq (La1i mEqId) Lid))
+				(Teqeqd (Lsyl natvEq (sylc c_p4_prefix_heapsEq (La1i mEqId) Lid)) (Lsyl bkS_ucong (Lsyl natvEq Lid)))))
+		(theorem F sxc_preRIB ((L K class) (bound r x set)) #"A. r (sx_isNat r -> sxc_preR L r) -> sx_isNat K -> sxc_preR L K"
+			(lets ((eq '(mEqTrd (Lsyl (bi2i mSetEq) (Lsyl anl (Lsyl anl anl))) (Lsyl anr anl)))
+					(h `(exp (exp (exp (mpbid (Lsyl sxc_preRCong ,eq)
+						(Lmpd (mpbird (Lsyl sx_indCong ,eq) anr) (Lsyl anr (Lsyl anl anl)))))))))
+				`(exp (!! opsUse x (Lsyl sx_indSet anr) ,(mp* `(!! get r ,h) '(Lsyl anl anl) 'anr '(Lsyl anr anl))))))
+		(theorem F sxc_preRI ((L K class) (bound r set)) #"A. r (sx_isNat r -> sxc_preR L r) -> sx_isNat K -> sxc_preR L K"
+			(with-dummies (x1) '(!! sxc_preRIB r)))
+		(def F sxc_preA ((X class) (dummy r set)) wff #"A. r (sx_isNat r -> sxc_preR X r)")
+		(def F sxc_preQ ((X class)) wff #"sx_sized X /\ (sxc_natsP (sxb_gl sxb_heapG X) /\ sxc_preA X)")
+		(theorem F sxc_preRCongL ((A B R class)) #"A = B -> (sxc_preR A R <-> sxc_preR B R)" '(:steps (by cong)))
+		(theorem F sxc_natsPCong ((A B class)) #"A = B -> (sxc_natsP A <-> sxc_natsP B)" '(:steps (by cong)))
+		(theorem F sxc_preACong ((A B class)) #"A = B -> (sxc_preA A <-> sxc_preA B)" '(:steps (by cong)))
+		(theorem F sxc_preQCong ((A B class)) #"A = B -> (sxc_preQ A <-> sxc_preQ B)" '(:steps (by cong)))
+		(theorem F sxc_preAIB ((X K class) (bound r set)) #"sxc_preA X -> sx_isNat K -> sxc_preR X K" '(!! sxc_preRI r))
+		(theorem F sxc_preQA ((X K class)) #"sxc_preQ X -> sx_isNat K -> sxc_preR X K"
+			(with-dummies (r1) '(exp (sylc sxc_preAIB (Lsyl anr (Lsyl anr anl)) anr))))
+		(theorem F sxc_heapD ((X class))
+			#"sx_isc_Heap X -> ws_isSet (sxb_ap sxb_heapG X) /\ bk_fst (bk_snd (sxb_ap sxb_heapG X)) = natv (sx_arg2 X)"
+			(with-dummies (y1) 'sxc_heapDec))
+		(theorem F sxc_preQ0B ((bound i r set)) #"sxc_preQ sx_nil"
+			(lets ((c '(Lsyl sxc_preNil sx_indSet))
+					(eqv (tr `(Lsyl natvEq ,c) '(La1i natv_Z) (sym '(Lsyl sxc_sumCz natvNat))
+						'(La1i (ax_mp (ax_mp (ax_mp sxb_glNil Teqcom) sxc_flEq) bkLc_k_bk_sum_0)))))
+				`(iani sxc_nilSized (iani
+					(!! ax_gen i (a1i (mpbir (ax_mp (mEqTr (ax_mp sxb_glNil sxc_hlEqL) sxc_hlCz) bNatCong) pZeroNat)))
+					(!! ax_gen r (iand (mpbird (Lsyl sx_indCong ,c) (La1i sx_isNat_Z)) ,eqv))))))
+		(theorem F sxc_preQ0 () #"sxc_preQ sx_nil" (with-dummies (i1 r1) 'sxc_preQ0B))
+		(define (up p n) (if (= n 0) p `(Lsyl ,(up p (- n 1)) anl)))
+		(theorem F sxc_preQSB ((H L class) (bound i k r set))
+			#"sx_isc_Heap H -> sx_isc_IrList sxt_c_Heap L -> sxc_preQ L -> sxc_preQ (sx_pair H L)"
+			(curried 3 (λ (h)
+				(lets ((setH `(Lsyl sx_indSet ,(h 0))) (setL `(Lsyl sx_indSet ,(h 1)))
+						(szP (mp* 'sxc_pairSized setH setL `(Lsyl sxc_heapSz ,(h 0)) `(Lsyl anl ,(h 2))))
+						(natsL `(Lsyl anl (Lsyl anr ,(h 2)))) (dec `(Lsyl sxc_heapD ,(h 0))) (setHd `(Lsyl anl ,dec))
+						(nA2 `(Lsyl anl (Lsyl anr (Lsyl anr (Lsyl sx_isc_HeapInv ,(h 0))))))
+						(setTl `(Lsyl sxb_glSet ,(h 1)))
+						(glC (mp* 'sxb_glCons `(Lsyl sx_isc_Heap_el ,(h 0)) (h 1) setHd))
+						(hl0b (tr (mp* 'sxc_hl0 setHd setTl) `(Lsyl anr ,dec)))
+						(hl0 (tr `(Lsyl sxc_hlEqL ,glC) hl0b))
+						# indices: C /\ pNat i, then i = mz or i = ms k
+						(cz `(exp (mpbird (Lsyl bNatCong ,(tr '(Lsyl sxc_hlEq anr) (up hl0 2))) (Lsyl natvNat ,(up nA2 2)))))
+						(cs (lets ((pk (quote (Lsyl sxc_finNat (Lsyl anl anl)))) (ik '(Lsyl anr anl)) (c2 (λ (p) `(Lsyl ,p (Lsyl anl anr)))))
+							`(Lcom12 (!! eex k (exp (mpbird (Lsyl bNatCong ,(tr `(Lsyl sxc_hlEqL ,(c2 glC)) `(Lsyl sxc_hlEq ,ik)
+									(mp* 'sxc_hlS (c2 setHd) (c2 setTl) pk)))
+								(sylc sxc_natsI ,(c2 natsL) ,pk)))))))
+						(nats `(!! iald i (exp (Lmpd (Lsyl r34t_natCase anr) (eord ,cz ,cs)))))
+						# Nats r: C /\ sx_isNat r, then r = sx_Z or not
+						(rz (lets ((c (tr '(sylc c_p4_prefix_heapsEq (La1i mEqId) anr) (mp* 'sxc_preZ (up setH 2) (up setL 2) (up szP 2)))))
+							`(exp (iand (mpbird (Lsyl sx_indCong ,c) (La1i sx_isNat_Z))
+								,(tr `(Lsyl natvEq ,c) '(La1i natv_Z) '(La1i (ax_mp bkS_sumZero Teqcom))
+									`(Lsyl bkS_ucong ,(sym (tr '(Lsyl natvEq anr) '(La1i natv_Z)))))))))
+						(rs (lets ((nr '(Lsyl anr anl)) (nz 'anr) (u (λ (p) (up p 2)))
+								(c (mp* 'sxc_preS (u setH) (u setL) `(Lsyl sx_indSet ,nr) (u szP) (mp* 'sxc_nzHead nr nz)))
+								(pr `(Lsyl nat_predTy ,nr))
+								(ih `(sylc sxc_preQA ,(u (h 2)) ,pr))
+								(pnH `(mpbird (Lsyl bNatCong ,(u hl0b)) (Lsyl natvNat ,(u nA2))))
+								(sp (mp* 'sxc_split (u setHd) (u setTl) pnH (u natsL) `(Lsyl natvNat ,pr))))
+							`(exp (iand (mpbird (Lsyl sx_indCong ,c) (sylc nat_addTy ,(u nA2) (Lsyl anl ,ih)))
+								,(tr `(Lsyl natvEq ,c) `(sylc sxa_addV ,(u nA2) (Lsyl anl ,ih)) `(Taddeq2d (Lsyl anr ,ih))
+									`(sylc pAddEq ,(sym (u hl0b)) (La1i mEqId)) (sym sp)
+									`(Lsyl bkS_ucong (sylc sxa_predV ,nr ,nz))
+									`(Lsyl bkLc_k_bk_sum_0 (Lsyl sxc_flEq ,(sym (u glC)))))))))
+						(all `(!! iald r (exp (casesd ,rz ,rs)))))
+					`(iand ,szP (iand ,nats ,all))))))
+		(theorem F sxc_preQS ((H L class)) #"sx_isc_Heap H -> sx_isc_IrList sxt_c_Heap L -> sxc_preQ L -> sxc_preQ (sx_pair H L)"
+			(with-dummies (i1 k1 r1) 'sxc_preQSB))
+		(theorem F sxc_preAllB ((X class) (bound a b w v set)) #"sx_isc_IrList sxt_c_Heap X -> sxc_preQ X"
+			(let ((ab '(!! sx_abI w v sxc_preQCong)) (ae '(!! sx_abE w v sxc_preQCong)))
+				`(Lsyl ,ae (!! sx_isc_IrListInd a b (ax_mp sxc_preQ0 (ax_mp sx_nil_set ,ab))
+					(exp (exp (sylc ,ab (sylc sx_pair_set (La1i ws_setSet) (Lsyl sx_indSet (Lsyl anr anl)))
+						,(mp* 'sxc_preQS '(Lsyl sx_isc_Heap_elE (Lsyl sx_elOf (Lsyl anl anl))) '(Lsyl anr anl) `(Lsyl ,ae (Lsyl sx_elOf anr))))))))))
+		(theorem F sxc_preAll ((X class)) #"sx_isc_IrList sxt_c_Heap X -> sxc_preQ X" (with-dummies (a1 b1 w1 v1) 'sxc_preAllB))
+		(theorem F pub sxc_pre0 ((G T X R class))
+			#"sx_isc_Data T X -> sx_isNat R -> sx_isNat (c_p4_prefix X R) /\ natv (c_p4_prefix X R) = p4_prefix (sxb_data G X) (natv R)"
+			(curried 2 (λ (h)
+				(lets ((q `(Lsyl sxc_preAll (Lsyl c_p4_heapsTy ,(h 0))))
+						(p `(sylc sxc_preQA ,q ,(h 1))))
+					`(iand (Lsyl anl ,p) ,(tr `(Lsyl anr ,p) `(Lsyl bkLc_k_bk_sum_0 (Lsyl sxc_flEq (Lsyl sxc_p4_heaps ,(h 0))))))))))
+		(theorem F pub sxc_hPreP ((G T class)) #"sxc_hPre G T" (with-dummies (x1 y1) '(ax_gen (ax_gen sxc_pre0))))))
