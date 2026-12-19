@@ -1,5 +1,7 @@
 import "xg.mm0";
 import "hyp.mm0";
+import "../nat/xlen.mm0";
+import "../../cc/full/top/data.mm0";
 theorem sxpb_bhN (X N: class): $ ws_isSet X -> ws_isSet N -> sx_sized X -> sx_head X = sym_nil -> c_p4_blob_heaps X N = sx_Nil $;
 theorem sxpb_bhZ (X N: class): $ ws_isSet X -> ws_isSet N -> sx_sized X -> ~ sx_head X = sym_nil -> sx_head N = sym_Z -> c_p4_blob_heaps X N = sx_Nil $;
 theorem sxpb_bhC (X N: class): $ ws_isSet X -> ws_isSet N -> sx_sized X -> ~ sx_head X = sym_nil -> ~ sx_head N = sym_Z ->
@@ -12,3 +14,8 @@ theorem sxpb_blob (G T X N: class): $ sx_isc_Data T X -> sxpb_hOk X -> sx_isNat 
   sxb_bytes (c_p4_blob X N) = p4_blob (sxb_data G X) (natv N) $;
 theorem sxpb_blobNh (G T X: class): $ sx_isc_Data T X -> sxpb_hOk X ->
   sxb_bytes (c_p4_blob X (c_p4_nh X)) = p4_blob (sxb_data G X) (p4_nh (sxb_data G X)) $;
+--| The compiler's data meets it: its 1 heap is the memory image, padded or repeated to its width
+theorem sxpb_hOkData (M A B K: class): $ sx_isc_Module M -> sxpb_hOk (c_r34_data M A B K) $;
+theorem sxpb_blobData (G M A B K: class): $ sx_isc_Module M -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat K ->
+  sxb_bytes (c_p4_blob (c_r34_data M A B K) (c_p4_nh (c_r34_data M A B K))) =
+  p4_blob (sxb_data G (c_r34_data M A B K)) (p4_nh (sxb_data G (c_r34_data M A B K))) $;
