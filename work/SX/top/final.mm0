@@ -1,0 +1,34 @@
+import "mod.mm0";
+import "../bridge/cc/image.mm0";
+import "../cc/full/top/compile.mm0";
+--| The decoder of the compiler's results as a graph
+def sxtop_outG (.x: set): class = $ sxb_fn x (sxc_out x) $;
+theorem sxtop_outAt (X: class): $ sx_isc_Out X -> sxb_ap sxtop_outG X = sxc_out X $;
+--| `r34-compile`: when `r34-blocks` gives blocks, the backend's instance at them and the data
+theorem sxtop_compileAt (M A B K L: class):
+  $ c_r34_blocks M = sx_Some L -> c_r34_compile M A B K = c_p4c_compile__at_cv_eq L (c_r34_data M A B K) $;
+--| The main theorem for the SX compiler: at a typed module `m` (decoded by `sxb_mod`), Nat values `args`, `bb`, `kk`,
+--| when `c_r34_compile` returns `ok`, every exiting run of the ELF of its octets emits no event and exits 0 only when
+--| WASM returns, 1 only when it traps. Premises 5 to 10 are the bridges not yet proved: `r34-fin` (`T`, `St` the
+--| state type and decoder), `r34-blocks` (`Bf` the graph of `r34-B`), the block list decoder `Lb` at a cons, `r34-B`,
+--| `r34-data` (`Dd` the data decoder), the backend's `c-p4c-compile__cv-eq`
+theorem sxtop_final (m args bb kk T St Bf V Lb Dd: class) (p r tr bit: set) {u k: set}:
+  $ sx_isc_Module m -> sx_isc_Seq sxt_Nat args -> sx_isNat bb -> sx_isNat kk ->
+    sxtop_hFin (sxb_mod m) T St (c_r34_fin m) V ->
+    (c_r34_fin m = sx_Some V -> c_r34_blocks m = sx_Some (sx_pair (c_r34_entry m) (sxb_ap Bf V))) ->
+    sxb_ap Lb (sx_pair (c_r34_entry m) (sxb_ap Bf V)) = ir_pair (r34_entry (sxb_mod m)) (sxb_ap Lb (sxb_ap Bf V)) ->
+    A. u (u ec. T -> sxb_ap Lb (sxb_ap Bf u) = r34_B (sxb_ap St u)) ->
+    sxb_ap Dd (c_r34_data m args bb kk) = r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk) ->
+    (sxb_ap Lb (sx_pair (c_r34_entry m) (sxb_ap Bf V)) = r34_blocks (sxb_mod m) ->
+      sxb_ap Dd (c_r34_data m args bb kk) = r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk) ->
+      p4c_src (r34_blocks (sxb_mod m)) (r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk)) ->
+      sxc_out (c_p4c_compile__at_cv_eq (sx_pair (c_r34_entry m) (sxb_ap Bf V)) (c_r34_data m args bb kk)) =
+        p4c_compile (r34_blocks (sxb_mod m)) (r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk))) ->
+    ws_valid (sxb_mod m) -> fg_room (sxb_mod m) (natv bb) (r34_depth (sxb_mod m)) ->
+    fg_stk (ws_params (fe_fn (sxb_mod m) mz)) (sxb_nats args) -> paLT (natv kk) u20 ->
+    sx_head (c_r34_compile m args bb kk) = sym_ok ->
+    a64_start (sxb_bytes (sx_arg1 (c_r34_compile m args bb kk))) p ->
+    x_state (sxb_bytes (sx_arg1 (c_r34_compile m args bb kk))) p r ->
+    p4c_run (sxb_bytes (sx_arg1 (c_r34_compile m args bb kk))) p r tr bit ->
+    zEmpty tr /\ ((bit = mz /\ E. k fe_wRet (sxb_mod m) (natv bb) (sxb_nats args) k) \/
+      (bit = u1 /\ fe_wTrap (sxb_mod m) (natv bb) (sxb_nats args))) $;
