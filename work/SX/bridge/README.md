@@ -12,6 +12,7 @@ Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
 | `list` | list types `sxbr_lt Nl Cs T` (`sxb_isList`), the list decoder `sxb_lst Nl E K N` with `sxb_lstNil`, `sxb_lstCons` |
 | `nth` | `bk_nth` on `ir_pair` chains: `sxb_nthZ`, `sxb_nthS`, `sxb_nthNil`, `sxb_nthEq` |
 | `bridge` | the decoders below, the 4 generic bridge theorems and their demos |
+| `bytes` | `(List Nat)` to byte strings `sxb_bytes`, `bytes_cat` laws, lookup, injectivity, append, the `sxb-bridge` tactic |
 
 ## Decoders
 
@@ -21,6 +22,9 @@ Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
   `sxb_fn x (natv x)`; `sxb_irlNil`, `sxb_irlCons` (premise `hE`: `a ec. T -> ws_isSet (sxb_ap Ed a)`).
   `sxb_natl` = `sxb_irl sxb_natE`, `sxb_natlCons`. Other chains: `sxb_lst Nl E K N` with your own `K`
 - List to index-defined sequence: `sxb_ix (sxb_irl Ed X)` = `relationClass i b (bk_nth .. i b)`
+- `(List Nat)` to byte string (`seq_cons` chain ending in `bytes_empty`): `sxb_bytes X` (`bytes`), `sxb_bytesNCons`,
+  `sxb_bytesSeq`; `sxb_bytesIx` relates it to `sxb_ix (sxb_natl X)`. Lisp `(sxb-bridge ELEMS T)` proves
+  `G -> sxb_bytes L = T` for an old `bytes_cat` tree `T` and SX Cons chain `L` of elements `(G -> sx_isNat e . G -> natv e = X)`
 - Enum to tags (IR unary tags `ir_s`, WASM tags): chain `sxb_case S A B X` per constructor; `sxb_caseT`,
   `sxb_caseF` with `sym_S_ne_T` (and `sxn_necom`)
 - Bool: the export writes `if C A B` as `ws_if (C = sx_True) A B`, the wff decoder is `C = sx_True`; `sxb_iteIf`
@@ -72,7 +76,8 @@ Worked example, (a) on `bk_T0 = relationClass i t (i = mz /\ t = x_movRax)`, SX 
 ```
 
 The bridges of the generated SX compiler (`work/SX/cc/export`) are under `cc/`, 1 unit per old source file; a Nat
-constant is `natv c_K = K`, by `sxb-natv` or, for `nat_dbl`, by `sxc_natDbl` (`cc/x86.scm`).
+constant is `natv c_K = K`, by `sxb-natv` or, for `nat_dbl`, by `sxc_natDbl` (`cc/x86.scm`). Byte-string bridges
+of `bk/defs` are in `cc/bytes`, not `cc/bk`, to keep them out of `SX-wave1`'s closure.
 
 Pitfalls: ya-elab checks disjoint variables syntactically, so `eex x`/`iald x` fail while `x` occurs in the context,
 even bound (take a fresh name through `opsUse`, eliminate before adding the hypothesis, as `ex2` in `spine.scm`);
@@ -80,4 +85,5 @@ bound variables of a lemma go first after `!!`; an unnamed def dummy needs `(wit
 variable named only in a hypothesis is still listed in the binders; do not name a Lisp variable `cons`.
 
 The demos `sxb_bkLo`, `sxb_bkNs` and `sxb_p4c` take the bridges of recursive callees (`nat-sub`, list sums) as
-premises, written before track C gave them `f_eq`.
+premises, written before track C gave them `f_eq`. A def that is not exported at all gets a shape theorem `sxc_..S`:
+its body's SX form decodes to the old def, the callees' bridges as premises (`sxc_wr_le64S`, `sxc_bk_le32S`).
