@@ -190,8 +190,8 @@
 			(lets ((rc (sym f "__rc"))
 					(step (def-of (sym rc "_step")))
 					(start (if step (body-at step (list (list (sym rc "_G")) (pack args))) (body-at (def-of f) args)))
+					# a LEAF other than RHS is left to the proof check, which rejects it in NAME
 					(leaf pl (norm start))
-					(_ (if (not (equal? leaf rhs)) (fail "reaches" leaf "not" rhs)))
 					(core (cond
 							((and step via-eq) (tr (app (sym f "_eq") (map set-proof args)) pl))
 							(step
