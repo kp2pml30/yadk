@@ -9,7 +9,9 @@ theorem sxa_incPred (K: class): $ sx_isNat K -> ~ K = sx_Z -> nat_inc (nat_pred 
 theorem sxa_predInc (K: class): $ sx_isNat K -> nat_pred (nat_inc K) = K $;
 theorem sxa_lsized (T L: class) {x: set} (hT: $ x ec. T -> sx_sized x $): $ sx_isList T L -> sx_sized L $;
 theorem sxa_consSized (H L: class): $ ws_isSet H -> ws_isSet L -> sx_sized H -> sx_sized L -> sx_sized (sx_Cons H L) $;
-theorem sxa_takeZL (T L: class) {x l y u: set} (hT: $ x ec. T -> sx_sized x $):
+theorem sxa_takeZL (T L: class) {x: set} (hT: $ x ec. T -> sx_sized x $):
   $ sx_isList T L -> list_take L sx_Z = sx_Nil $;
-theorem sxa_takeTy (T L K: class) {x l y u: set} (hT: $ x ec. T -> sx_sized x $):
+theorem sxa_takeTy (T L K: class) {x: set} (hT: $ x ec. T -> sx_sized x $):
   $ sx_isList T L -> sx_isNat K -> sx_isList T (list_take L K) $;
+theorem sxa_incInd (P Y: class) {k: set} (hZ: $ sx_Z e. P $) (hS: $ sx_isNat k -> ~ k = sx_Z -> nat_pred k e. P -> k ec. P $):
+  $ sx_isNat Y -> Y e. P $;
