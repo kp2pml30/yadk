@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The evaluator's gate: tests/basic, tests/rec and tests/reuse proved by ya-prove (mm0-c judges the
+# The evaluator's gate: tests/basic, tests/rec, tests/reuse and tests/crec (track C's generated
+# functions) proved by ya-prove (mm0-c judges the
 # MMB) on the primitives allowed, then the negative controls, each rejected for its reason. ya-elab
 # rejects a wrong value in the .mm0, the honest proof under a wrong claimed value (tests/bad-result), a
 # goal whose expected value is wrong (tests/bad-claim); mm0-c rejects a wrong value in the joined .mm0
@@ -13,7 +14,7 @@ s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 
 # the primitives the joined .mm0 rests on: ZFC, and the axioms of the stand-in tests/recax for rec
-for u in basic rec reuse; do
+for u in basic rec reuse crec; do
 	allow=ya-elab/hello/primitives.allow
 	[[ $u != rec ]] || allow=$t/rec.allow
 	"$prove" "$t/$u.scm" "$t/$u.mm0" --allow "$allow" >"$s/$u" 2>&1 || { cat "$s/$u" >&2; echo "FAIL: $u" >&2; exit 1; }
@@ -70,10 +71,14 @@ step lemma basic evb_s sym_Z_ne_B1 sym_Z_ne_B0
 step rec-if rec evr_s sxe_ifT sxe_ifF
 step rec-lemma rec evr_s nat_inc_eq nat_inc2_eq
 step rec-fact rec evr_f sx_isNat_B1 sx_isNat_el
-for u in basic rec; do
-	goal=ev_dbl
-	[[ $u == basic ]] || goal=ev_inc3
-	awk -v g="theorem $goal:" 'index($0, g) == 1 { sub(/ = /, " = sx_B1 ("); sub(/ \$;$/, ") $;") } { print }' "$s/$u.joined.mm0" >"$s/$u.spec.mm0"
+mmb crec
+step crec-if crec evc_ sxe_ifT sxe_ifF
+step crec-eq crec evc_ dbl_eqst run_eqst
+step crec-ne crec evc_ pPeano1 ws_prNe
+for u in basic rec crec; do
+	case $u in basic) goal=ev_dbl w=sx_B1 ;; rec) goal=ev_inc3 w=sx_B1 ;; crec) goal=ev_dbl2 w=ms ;; esac
+	awk -v g="theorem $goal:" -v w="$w" 'index($0, g) == 1 { sub(/ = /, " = " w " ("); sub(/ \$;$/, ") $;") } { print }' \
+		"$s/$u.joined.mm0" >"$s/$u.spec.mm0"
 	! cmp -s "$s/$u.joined.mm0" "$s/$u.spec.mm0" || { echo "FAIL: control $u-spec unchanged" >&2; exit 1; }
 	rejected "$u-spec" "$goal" mm0-c "$s/$u.mmb" <"$s/$u.spec.mm0"
 done

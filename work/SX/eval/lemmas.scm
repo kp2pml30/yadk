@@ -31,4 +31,6 @@
 		(theorem F pub sxe_nanR ((a b wff) (h #"~ b")) #"~ (a /\ b)" '(mt anr h))
 		(theorem F pub sxe_orL ((a b wff) (h #"a")) #"a \/ b" '(ax_mp h orl))
 		(theorem F pub sxe_orR ((a b wff) (h #"b")) #"a \/ b" '(ax_mp h orr))
-		(theorem F pub sxe_nor ((a b wff) (h #"~ a") (k #"~ b")) #"~ (a \/ b)" '(mpbir notor (iani h k)))))
+		(theorem F pub sxe_nor ((a b wff) (h #"~ a") (k #"~ b")) #"~ (a \/ b)" '(mpbir notor (iani h k)))
+		(theorem F pub sxe_msNe ((A B class) (h #"pNat A") (k #"pNat B") (n #"~ A = B")) #"~ ms A = ms B"
+			'(mt (ax_mp (ax_mp k (ax_mp h pPeano2)) bi1) n))))
