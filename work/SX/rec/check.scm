@@ -90,10 +90,10 @@
 						"a call of no member:")))
 				(cons "a bare R in a member is refused"
 					(λ (env) (refused? (rec-group-try env rec-cong-table 'chk '((ca (ws_if (pNat X) R (mz)))) 'X 'auto)
-						"R outside a call")))
+						"R outside a call (rec_app (R g) t):")))
 				(cons "a bare R as the group's measure is refused"
 					(λ (env) (refused? (rec-group-try env rec-cong-table 'chk '((ca (mz))) 'R 'auto)
-						"R outside a call")))
+						"R outside a call (rec_app (R g) t):")))
 				(cons "a member's name is checked"
 					(λ (env) (refused? (rec-group-try env rec-cong-table 'chk
 							'((ev (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (rec_app (R ev) (rec_pd X))) (mz)))) 'X 'auto '(dec-lemmas rec_pdDecC))
