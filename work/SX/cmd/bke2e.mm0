@@ -1,0 +1,28 @@
+import "../bridge/cc/pimage.mm0";
+import "../cc/full/bk/cv.mm0";
+import "../../R3.1.3/bk/main.mm0";
+theorem sxc_bkOutEq (X Y: class): $ X = Y -> sxc_out X = sxc_out Y $;
+theorem sxc_bkCv (X Y: class): $ c_p4c_compile__at_cv_eq X Y = p4c_compile_cv X Y $;
+--| The end-to-end corollary of `ya-prove sx` on the backend (work/SX/cmd/bk.scm): its theorem `p4c_compile_cv Li Di =
+--| sx_ok O` over cc/full/bk/cv's export, typed blocks and data, the backend bridge's premises at the decoded blocks
+--| `sxb_gl (sxb_blkG sxb_codeG) Li` and data `sxb_data (sxb_cvG sxb_codeG) Di` (the slot facts hE, the data cells hN
+--| and hC, the heaps' widths hH, the source fragment hS) give R3's `p4c_refines` for the ELF `sxb_bytes O`: every
+--| exiting run of it from a loaded start emits no event and has a source run from block 0 at a configuration `c0` of
+--| a world `w` holding the declared cells and octets, exiting with the same status
+theorem sxc_bk_e2e (Li Di O: class) (c0 w p r tr bit: set) {k a c o: set}
+  (hc: $ p4c_compile_cv Li Di = sx_ok O $)
+  (hL: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) Li $)
+  (hD: $ sx_isc_Data sxt_c_CodeVal Di $)
+  (hE: $ A. k (word_below (p4c_total (sxb_gl (sxb_blkG sxb_codeG) Li)) k ->
+    x_at (p4c_E (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di)) k =
+    bk_at (sxb_irl sxb_bytesG (c_p4c_E__at_cv_eq Li Di)) k) $)
+  (hN: $ natv (list_len (c_p4c_DV__at_cv_eq Li Di)) = bk_ncells (p4_old (sxb_data (sxb_cvG sxb_codeG) Di)) $)
+  (hC: $ A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_p4c_DV__at_cv_eq Li Di))) ->
+    A. c (p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) (natv k) c <->
+      c = natv (list_nth_or (c_p4c_DV__at_cv_eq Li Di) k sx_Z))) $)
+  (hH: $ sxpb_hOk Di $)
+  (hS: $ p4c_src (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) $):
+  $ p4c_init (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) c0 w ->
+    a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> p4c_run (sxb_bytes O) p r tr bit ->
+    zEmpty tr /\ E. c E. o ((yReach (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c0 c /\
+      yRun (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c o) /\ yExit word_V o bit) $;
