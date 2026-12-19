@@ -13,4 +13,4 @@
 		(define F (unit "SX/cc/full/fe/tmpl"))
 		(import-unit F SX/cc/full/yair:F)
 		(import-unit F SX/cc/full/fe/wasm:F)
-		(generate F (sx-export sx-fe-tmpl "c_" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_")) 'best))))
+		(generate F (sx-export sx-fe-tmpl "c_" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_"))))))

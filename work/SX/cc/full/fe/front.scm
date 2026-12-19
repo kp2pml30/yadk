@@ -12,4 +12,4 @@
 	(begin
 		(define F (unit "SX/cc/full/fe/front"))
 		(import-unit F SX/cc/full/fe/tmpl:F)
-		(generate F (sx-export sx-fe-front "c_" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_")) 'best))))
+		(generate F (sx-export sx-fe-front "c_" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_"))))))
