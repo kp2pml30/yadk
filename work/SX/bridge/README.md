@@ -1,7 +1,10 @@
 # Bridges from exported SX defs to the old defs
 
 A bridge of an exported def `g` to an old def `o` is `to_Y (g X) = o (to_X X)` (or `<->` when `o` is a wff) for
-typed `X`, where `to_T` decodes an SX value into the old encoding. Gate: `ya-elab/corpus/check.sh --test SX-bridge`.
+typed `X`, where `to_T` decodes an SX value into the old encoding. Gate: `ya-elab/corpus/check.sh --test SX-bridge
+SX-bridge-nat SX-bridge-nat-inj` (the Nat library `nat/`: `SX-bridge-nat` headline `nat/demo`, `SX-bridge-nat-inj`
+headline `nat/inj`, over the compiler's `cc/full/base` and `cc/full/bk/emit`); the generated `nat/case.mm0` and
+`nat/lcase.mm0` against their items: `ya-elab/tests/sx-bridge/mm0.scm`, run by `ya-elab/tests/sx-export.sh`.
 Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
 `.local/prove/bin/ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (new files must be in the Git index).
 
@@ -75,7 +78,7 @@ Worked example, (a) on `bk_T0 = relationClass i t (i = mz /\ t = x_movRax)`, SX 
 		bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa))) # lookup in a 1-element chain
 ```
 
-The bridges of the generated SX compiler (`work/SX/cc/export`) are under `cc/`, 1 unit per old source file; a Nat
+The bridges of the generated SX compiler (`work/SX/cc/full`, E's export) are under `cc/`, 1 unit per old source file; a Nat
 constant is `natv c_K = K`, by `sxb-natv` or, for `nat_dbl`, by `sxc_natDbl` (`cc/x86.scm`). Byte-string bridges
 of `bk/defs` are in `cc/bytes`, not `cc/bk`, to keep them out of `SX-wave1`'s closure.
 
