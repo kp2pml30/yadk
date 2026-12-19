@@ -146,4 +146,41 @@
 					`(exp @ Lsyl orr @ imp ,(c-map2 'p 'r `(iand (sylc sx_allAt ,ej ,(cj 7 1 'anr)) @ iand (sylc sx_allAt ,ej ,(cj 7 2 'anr)) @
 						iand ,(cj 7 3 'anr) @ iand ,(cj 7 4 'anr) @ iand ,(cj 7 5 'anr) @ iand ,(cj 7 6 'anr) @
 						iand (Lsyl anr (Lsyl ws_prInj ,(tr (sym (fst ee)) (fst c)))) ,(tr (sym (snd ee)) (snd c)))))
-					(c-ex2 'q 's `(Lsyl (absurd sxz_ne01) ,(tr (sym (fst (cj 4 4 'anr))) (fst ee)))))))))
+					(c-ex2 'q 's `(Lsyl (absurd sxz_ne01) ,(tr (sym (fst (cj 4 4 'anr))) (fst ee)))))))
+
+		# --The value at a key: the size of the element with it, else 0
+		(def F sxz_val ((K class) (dummy w n set)) class #"{w | E. n (sx_ind sxz_R (ws_pr K n) /\ w es. n)}")
+		(def F sx_size ((X class)) class #"sxz_val (ws_pr mz X)")
+		(def F sx_lsize ((L class)) class #"sxz_val (ws_pr (ms mz) L)")
+		(theorem F pub sxz_valEq ((K L class)) #"K = L -> sxz_val K = sxz_val L"
+			'(!! mAbsCond w @ !! exeqd n @ aneq1d @ Lsyl sx_indCong (sylc ws_prEq Lid (La1i mEqId))))
+		(theorem F pub sx_sizeEq ((X Y class)) #"X = Y -> sx_size X = sx_size Y" '(Lsyl sxz_valEq (sylc ws_prEq (La1i mEqId) Lid)))
+		(theorem F pub sx_lsizeEq ((X Y class)) #"X = Y -> sx_lsize X = sx_lsize Y" '(Lsyl sxz_valEq (sylc ws_prEq (La1i mEqId) Lid)))
+		(theorem F sxz_fnE ((W Q class)) #"sxz_fn W -> sx_ind sxz_R Q -> ws_fst Q = ws_fst W -> ws_snd Q = ws_snd W"
+			'(exp @ !! opsUse q (Lsyl sx_indSet anr) @ Lmpd (Lsyl anr anl) @
+				mpbid (Lsyl (imeqd sx_indCong @ imeqd (Lsyl Teqeq1 ws_fstEq) (Lsyl Teqeq1 ws_sndEq)) anr) (Lsyl sxz_fnEs (Lsyl anl anl))))
+		(theorem F sxz_mem ((K class) (x set) (bound m set)) #"x ec. sxz_val K <-> E. m (sx_ind sxz_R (ws_pr K m) /\ x es. m)"
+			'(!! mBeta w @ !! exeqd m @ aneq2d @ ibid ax_8 (Lsyl ax_8 eqcom)))
+		(theorem F sxz_at ((K class) (n set)) #"sx_ind sxz_R (ws_pr K n) -> sxz_val K = n"
+			(lets ((to `(Lcom12 @ !! eex m @ exp @ sylc ax_9
+						(Lsyl (bi1i mSetEq) ,(tr '(La1i (ax_mp ws_sndPr Teqcom))
+							'(sxn_syl3 sxz_fnE (Lsyl sxz_fun anr) (Lsyl anl anl) (La1i (mEqTr ws_fstPr (ax_mp ws_fstPr Teqcom))))
+							'(La1i ws_sndPr)))
+						(Lsyl anr anl)))
+					(from '(exp @ !! put m @ exp @ iand (mpbird (Lsyl sx_indCong (sylc ws_prEq (La1i mEqId) (Lsyl (bi2i mSetEq) anl))) (Lsyl anl anr))
+						(sylc ax_9 (Lsyl eqcom anl) (Lsyl anr anr)))))
+				`(!! iald x @ bitrd (La1i (!! sxz_mem m)) @ bitr4d (ibid ,to ,from) (La1i mMember))))
+		(theorem F sxz_atC ((K N class)) #"pNat N -> sx_ind sxz_R (ws_pr K N) -> sxz_val K = N"
+			'(exp @ !! opsUse n (Lsyl ws_natSet anl) @
+				mEqTrd (Lsyl sxz_at (mpbird (Lsyl sx_indCong (sylc ws_prEq (La1i mEqId) anr)) (Lsyl anr anl))) anr))
+		(theorem F sxz_valNS ((K class) (bound n set)) #"~ E. n sx_ind sxz_R (ws_pr K n) -> sxz_val K = mz"
+			'(!! mAbsCond w @ ibid (exp (sylc absurd anl (Lsyl (!! eximi n anl) anr))) (exp (sylc absurd anr (La1i eqid)))))
+		(theorem F sxz_nat ((Q class)) #"sx_ind sxz_R Q -> pNat (ws_snd Q)"
+			(lets ((at (λ (h p) `(mpbird (Lsyl bNatCong ,(tr (sym '(Lsyl ws_sndEq (Lsyl anr (Lsyl anl anl)))) (snd h))) ,p))))
+				(e-cases '(p r q s) inv-at (c-nil (at 'anr '(La1i pZeroNat)))
+					(c-ex2 'p 'r (at (cj 7 7 'anr) `(sylc pAddNat (Lsyl pSuccNat ,(cj 7 5 'anr)) ,(cj 7 6 'anr))))
+					(c-ex2 'q 's (at (cj 4 4 'anr) `(Lsyl pSuccNat ,(cj 4 3 'anr)))))))
+		(theorem F pub sxz_valNat ((K class)) #"pNat (sxz_val K)"
+			(with-dummies (v) `(cases
+				(eex @ mpbird (Lsyl bNatCong sxz_at) (mpbid (La1i (bNatCong ws_sndPr)) sxz_nat))
+				(mpbird (Lsyl bNatCong sxz_valNS) (La1i pZeroNat)))))))

@@ -7,3 +7,12 @@ def sxz_R {.i .y .p .r .q .s: set}: class = $ relationClass i y ((y = ws_pr (ws_
       y = ws_pr (ws_pr (ms mz) (ws_pr (ws_snd (ws_fst p)) (ws_snd (ws_fst r)))) (pAdd (ms (ws_snd p)) (ws_snd r))))))))) \/
   E. q E. s (q es. i /\ (ws_fst q = ws_pr (ms mz) (ws_snd (ws_fst q)) /\
     (pNat (ws_snd q) /\ y = ws_pr (ws_pr mz (ws_pr s (ws_snd (ws_fst q)))) (ms (ws_snd q)))))) $;
+--| The value at a key of the graph: the size of the element with it, else 0
+def sxz_val (K: class) {.w .n: set}: class = $ {w | E. n (sx_ind sxz_R (ws_pr K n) /\ w es. n)} $;
+--| The size of an SX node and of an argument list
+def sx_size (X: class): class = $ sxz_val (ws_pr mz X) $;
+def sx_lsize (L: class): class = $ sxz_val (ws_pr (ms mz) L) $;
+theorem sxz_valEq (K L: class): $ K = L -> sxz_val K = sxz_val L $;
+theorem sx_sizeEq (X Y: class): $ X = Y -> sx_size X = sx_size Y $;
+theorem sx_lsizeEq (X Y: class): $ X = Y -> sx_lsize X = sx_lsize Y $;
+theorem sxz_valNat (K: class): $ pNat (sxz_val K) $;
