@@ -1,5 +1,6 @@
 import "../../../R3.1.3/top/step.mm0";
 import "heap.mm0";
+import "../bytes.mm0";
 def sxc_hl (L I: class): class = $ bk_fst (bk_snd (bk_at L I)) $;
 def sxc_fl (L: class) (.i .n: set): class = $ relationClass i n (n = sxc_hl L i) $;
 def sxc_natsP (L: class) (.i: set): wff = $ A. i (pNat i -> pNat (sxc_hl L i)) $;

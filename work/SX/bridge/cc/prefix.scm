@@ -8,12 +8,14 @@
 		(core mm1)
 		(SX bridge nat tac)
 		(prefix (only (R3.1.3 top step) F) R3.1.3/top/step:)
-		(prefix (only (SX bridge cc heap) F) SX/bridge/cc/heap:))
+		(prefix (only (SX bridge cc heap) F) SX/bridge/cc/heap:)
+		(prefix (only (SX bridge bytes) F) SX/bridge/bytes:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/prefix"))
 		(import-unit F R3.1.3/top/step:F)
 		(import-unit F SX/bridge/cc/heap:F)
+		(import-unit F SX/bridge/bytes:F)
 		(define (proj k n) (if (= n 1) 'Lid (apply an (if (= k (- n 1)) '(r) (append (map (λ (_) 'l) (iota 0 1 (- n 1 k))) (if (= k 0) '() '(r)))))))
 		(define (curried n f) (fold (λ (p _) `(exp ,p)) (f (λ (k) (proj k n))) (iota 1 1 n)))
 		# the length at index I of a heap chain L, and the graph of all of them (`p4_hlen`, `p4_lengths` at `p4_heaps D`)
@@ -117,4 +119,49 @@
 				(curried 5 (λ (h) `(sylc ,ind (iand (iand (iand ,(h 0) ,(h 1)) ,(h 2)) ,(h 3)) ,(h 4))))))
 		(theorem F sxc_split ((A B K class))
 			#"ir_isSet A -> ir_isSet B -> pNat (sxc_hl (ir_pair A B) mz) -> sxc_natsP B -> pNat K -> sxc_splitP A B K"
-			(with-dummies (x1 y1) 'sxc_splitB))))
+			(with-dummies (x1 y1) 'sxc_splitB))
+		(theorem F sxc_finNat ((k set) (bound n set)) #"finiteNat k -> pNat k"
+			'(!! put n (exp (iand (mpbird (Lsyl bFin anl) anr) (Lsyl (bi2i mSetEq) anl)))))
+		# a decoded heap is a set whose length field is the SX one's
+		(theorem F sxc_heapEq ((A B class)) #"A = B -> sxb_heap A = sxb_heap B" '(:steps (by cong)))
+		(theorem F sxc_natlS ((X class)) #"sx_isList sxt_Nat X -> ws_isSet (sxb_ix (sxb_natl X))"
+			(with-dummies (i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1 i2 y2 z2 b2 a2 c2 d2 x2 l2 w2 v2 k2)
+				'(sylc sxb_setEq sxb_bytesIx (sxb_bytesSet sxb_natTE))))
+		(theorem F sxc_heapDec ((X class) (bound y set))
+			#"sx_isc_Heap X -> ws_isSet (sxb_ap sxb_heapG X) /\ bk_fst (bk_snd (sxb_ap sxb_heapG X)) = natv (sx_arg2 X)"
+			(lets ((inv '(Lsyl anr sx_isc_HeapInv))
+					(sI `(Lsyl sxb_idxSet (Lsyl anl ,inv)))
+					(sN `(Lsyl ws_natSet (Lsyl natvNat (Lsyl anl (Lsyl anr ,inv)))))
+					(sB `(Lsyl sxc_natlS (Lsyl anr (Lsyl anr ,inv))))
+					(sP `(sylc ir_pairIsSet ,sN ,sB))
+					(sH `(sylc ir_pairIsSet ,sI ,sP))
+					(ap `(sylc (!! sxb_apFn y sxc_heapEq) sx_indSet ,sH)))
+				`(iand (sylc sxb_setEq (Lsyl Teqcom ,ap) ,sH)
+					,(tr `(Lsyl bkS_ffstCong (Lsyl bkS_fsndCong ,ap)) `(Lsyl bkS_ffstCong (sylc r34t_fsnd ,sI ,sP)) `(sylc r34t_ffst ,sN ,sB)))))
+		(theorem F sxc_heapSz ((X class)) #"sx_isc_Heap X -> sx_sized X" (with-dummies (i1 y1 z1 w1 v1 x1 a1 b1 c1) 'sxc_heapSized))
+		(theorem F sxc_nzHead ((X class)) #"sx_isNat X -> ~ X = sx_Z -> ~ sx_head X = sym_Z"
+			(let ((c (λ (s) `(exp (mpbird (noteqd (Lsyl Teqeq1 (Lsyl anl anr))) (La1i (sxn_necom ,s)))))))
+				`(exp (Lmpd (Lsyl sx_isNatInv anl)
+					(eord (eord (exp (sylc absurd (Lsyl anr anl) anr)) ,(c 'sym_Z_ne_B0)) ,(c 'sym_Z_ne_B1))))))
+		# the case equations of `c_p4_prefix_heaps`
+		(theorem F sxc_preNil ((R class)) #"ws_isSet R -> c_p4_prefix_heaps sx_nil R = sx_Z"
+			(tr '(sylc c_p4_prefix_heaps_eq (La1i sx_nil_set) Lid)
+				'(La1i (ax_mp (mpbir (ax_mp ws_fstPr sx_sizedEq) sxc_nilSized) ws_ifT))
+				'(La1i (ax_mp (mEqTr (ax_mp ws_fstPr sx_headEq) sx_headNode) ws_ifT))))
+		(define pair-head '(mEqTr (ax_mp ws_fstPr sx_headEq) sx_headNode))
+		(define not-nil `(La1i (ax_mp (mtbir (ax_mp ,pair-head Teqeq1) sym_pair_ne_nil) ws_ifF)))
+		(theorem F sxc_preZ ((H L class))
+			#"ws_isSet H -> ws_isSet L -> sx_sized (sx_pair H L) -> c_p4_prefix_heaps (sx_pair H L) sx_Z = sx_Z"
+			(curried 3 (λ (h)
+				(tr `(sylc c_p4_prefix_heaps_eq (sylc sx_pair_set ,(h 0) ,(h 1)) (La1i sx_Z_set))
+					`(Lsyl ws_ifT (mpbird (La1i (ax_mp ws_fstPr sx_sizedEq)) ,(h 2))) not-nil
+					'(La1i (ax_mp (mEqTr (ax_mp ws_sndPr sx_headEq) sx_headNode) ws_ifT))))))
+		(theorem F sxc_preS ((H L R class))
+			#"ws_isSet H -> ws_isSet L -> ws_isSet R -> sx_sized (sx_pair H L) -> ~ sx_head R = sym_Z -> c_p4_prefix_heaps (sx_pair H L) R = nat_add (sx_arg2 H) (c_p4_prefix_heaps L (nat_pred R))"
+			(curried 5 (λ (h)
+				(let ((a1 '(mEqTr (ax_mp ws_fstPr sxx_arg1Eq) sx_arg1Node)) (a2 '(mEqTr (ax_mp ws_fstPr sxx_arg2Eq) sx_arg2Node)))
+					(tr `(sylc c_p4_prefix_heaps_eq (sylc sx_pair_set ,(h 0) ,(h 1)) ,(h 2))
+						`(Lsyl ws_ifT (mpbird (La1i (ax_mp ws_fstPr sx_sizedEq)) ,(h 3))) not-nil
+						`(Lsyl ws_ifF (mpbird (noteqd (La1i (ax_mp (ax_mp ws_sndPr sx_headEq) Teqeq1))) ,(h 4)))
+						`(La1i (ax_mp (mEqTr c_p4_prefix_heaps__rc_app (ax_mp (ax_mp (ax_mp ws_sndPr nat_predEq) (ax_mp ,a2 ws_prEq)) c_p4_prefix_heaps__rcEq))
+							(ax_mp (ax_mp ,a1 sxx_arg2Eq) nat_addEq))))))))))
