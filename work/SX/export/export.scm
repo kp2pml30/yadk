@@ -788,13 +788,25 @@
 		(define (ok? r) (eq? (car r) 'ok))
 
 		# the recursive calls of a step body in (SX rec gen)'s order: ((GUARD . ARG) ...)
-		(define (rec-sites e g)
-			(cond
-				((not (pair? e)) '())
-				((and (eq? (car e) 'rec_app) (eq? (cadr e) 'R)) (list (cons g (caddr e))))
-				((eq? (car e) 'ws_if)
-					(append (rec-sites (cadr e) g) (rec-sites (caddr e) (list 'wa g (cadr e))) (rec-sites (cadddr e) (list 'wa g (list 'wn (cadr e))))))
-				(else (append-map (λ (a) (rec-sites a g)) (cdr e)))))
+		# as (SX rec gen) sees them: a def of ENV applied to a call unfolded, a condition with a call no guard
+		(define (rec-sites env e g)
+			(define (has-R? e) (or (and (pair? e) (eq? (car e) 'rec_app) (eq? (cadr e) 'R)) (and (pair? e) (any has-R? (cdr e)))))
+			(define (unfold e)
+				(let ((d (and (symbol? (car e)) (any has-R? (cdr e)) (env-term env (car e)))))
+					(and d (eq? (decl-kind d) 'def) (= (length d) 6) (list-ref d 5) (null? (list-ref d 4))
+						(all (λ (b) (eq? (binder-kind b) 'reg)) (caddr d))
+						(subst-term (list-ref d 5) (mapn cons (map binder-name (caddr d)) (cdr e))))))
+			(let loop ((e e) (g g))
+				(cond
+					((not (pair? e)) '())
+					((and (eq? (car e) 'rec_app) (eq? (cadr e) 'R)) (list (cons g (caddr e))))
+					((eq? (car e) 'ws_if)
+						(append (loop (cadr e) g)
+							(if (has-R? (cadr e))
+								(append (loop (caddr e) g) (loop (cadddr e) g))
+								(append (loop (caddr e) (list 'wa g (cadr e))) (loop (cadddr e) (list 'wa g (list 'wn (cadr e))))))))
+					((unfold e) => (λ (u) (loop u g)))
+					(else (append-map (λ (a) (loop a g)) (cdr e))))))
 
 		# K where T is sx_arg1^K P, K > 0, else #f
 		(define (arg1-depth T P) (let loop ((T T) (k 0)) (cond ((equal? T P) (and (> k 0) k)) ((and (pair? T) (eq? (car T) 'sx_arg1)) (loop (cadr T) (+ k 1))) (else #f))))
@@ -1076,11 +1088,11 @@
 							# (SX rec gen)'s f__rc_.. names: no let helper f_x or instance has __r
 							(lets ((rname (sym name "__rc"))
 									(px (mapn (λ (x j) (cons x (proj j n 'X))) xs (iota1 n)))
-									(sites (rec-sites (subst-term value px) '(wtru)))
+									(sites (rec-sites env (subst-term value px) '(wtru)))
 									(m (or (rec-measure f sites n) (fail no "function " (sx-fn-name f) ": no Nat parameter that every recursive call takes to a part of it")))
 									(j (car m)) (P (proj j n 'X))
 									(body (list 'ws_if (list 'sx_isNat P) (subst-term value px) '(mz)))
-									(sites (rec-sites body '(wtru)))
+									(sites (rec-sites env body '(wtru)))
 									(decs (if dep? '() (mapn (λ (s k) (dec-proof no w (sx-fn-name f) s j n k)) sites (cdr m))))
 									(its (if dep?
 											(list (list 'pub (list 'def (sym rname "_step") (list (reg 'R 'class) (reg 'X 'class)) '(class ()) '() body) #f))
