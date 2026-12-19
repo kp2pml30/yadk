@@ -1,6 +1,6 @@
 # Unique index searches: the SX `c_bk_tix`, `c_p4c_hix`, `c_bk_blk__at_cv_eq` against R3.1.3's `pThe` of the
 # index whose entry's first component is the key (0 where none or several), by induction on the searched IrList
-(define-library (SX bridge cc find)
+(define-library (SX bridge cc uix)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
@@ -13,7 +13,7 @@
 		(prefix (only (SX bridge cc hyp) F) SX/bridge/cc/hyp:))
 	(export F)
 	(begin
-		(define F (unit "SX/bridge/cc/find"))
+		(define F (unit "SX/bridge/cc/uix"))
 		(import-unit F SX/bridge/cc/findeq:F)
 		(import-unit F SX/bridge/nat/irl:F)
 		(import-unit F SX/bridge/cc/body:F)

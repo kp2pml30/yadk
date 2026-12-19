@@ -31,7 +31,7 @@
 					"(sx_arg1 (c_bk_tix__1 X1 X2)) (sx_B1 sx_Z) $;"
 				]
 			],
-			"SX/bridge/cc/find",
+			"SX/bridge/cc/uix",
 			"sxf_bk_tix"
 		],
 		[
@@ -48,7 +48,7 @@
 					"(sx_arg1 (c_p4c_hix__1 X1 X2)) (sx_B1 sx_Z) $;"
 				]
 			],
-			"SX/bridge/cc/find",
+			"SX/bridge/cc/uix",
 			"sxf_p4c_hix"
 		],
 		[
@@ -65,7 +65,7 @@
 					"(sx_arg1 (c_bk_blk__1__at_cv_eq X1 X2)) (sx_B1 sx_Z) $;"
 				]
 			],
-			"SX/bridge/cc/find",
+			"SX/bridge/cc/uix",
 			"sxf_bk_blk"
 		],
 		[
