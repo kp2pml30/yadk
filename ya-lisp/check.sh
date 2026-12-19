@@ -12,6 +12,7 @@ bash ya-lisp/regression/entry.sh "$package/bin/ya-lisp"
 bash ya-lisp/regression/hash.sh "$package/bin/ya-lisp"
 bash ya-lisp/regression/library-cache.sh "$package/bin/ya-lisp"
 bash ya-lisp/regression/many-arguments.sh "$package/bin/ya-lisp"
+bash ya-lisp/regression/call-moves.sh "$package/bin/ya-lisp"
 bash ya-lisp/regression/profile.sh "$package/bin/ya-lisp"
 "$package/bin/ya-lisp" ya-lisp/regression/fasl-properties.scm
 "$package/bin/ya-lisp" ya-lisp/regression/string-equality.scm
