@@ -940,14 +940,15 @@
 										(k (fail-at s 'unsolved (msg "a metavariable has no value: " (math s e)) path 'metas (meta-notes s (shown-metas s (list e)))))
 										(values e s))))
 							# a node refine shared, or a have's proof used again, is 1 proof again: 'extract-walk maps
-							# it to its (within . proof)s
+							# it to its proof. A walked node reaches no have being walked, whatever within is: a cycle
+							# through it fails the first walk, which goes round it once more before the memo has it
 							(define (walk node s within)
 								(if (memq (car node) '(app conv))
-									(let* ((memo (or (state-get s 'extract-walk) empty)) (seen (assoc within (get memo node '()))))
-										(if seen
-											(values (cdr seen) s)
-											(lets ((p s (walk-node node s within)) (memo (or (state-get s 'extract-walk) empty)))
-												(values p (state-put s 'extract-walk (put memo node (cons (cons within p) (get memo node '()))))))))
+									(let ((p (get (or (state-get s 'extract-walk) empty) node #f)))
+										(if p
+											(values p s)
+											(lets ((p s (walk-node node s within)))
+												(values p (state-put s 'extract-walk (put (or (state-get s 'extract-walk) empty) node p))))))
 									(walk-node node s within)))
 							(define (walk-node node s within)
 								(case (car node)

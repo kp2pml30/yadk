@@ -81,7 +81,7 @@
 		# a theorem as MMU writes it, on 1 line, a subproof used more than once in a (:let H P BODY)
 		(define (mmu-line d vis proof)
 			(lets ((dummies (cadr proof))
-					(bindings body (share-proof (caddr proof) (append (map binder-name (list-ref d 2)) (map car (list-ref d 3)) (map car dummies)))))
+					(bindings body (share-proof (caddr proof) (proof-names d dummies))))
 				(sexp-text
 					(append (if (eq? vis 'pub) (list 'theorem) (list 'local 'theorem))
 						(list (decl-name d) (binders-sexp (list-ref d 2)) (list-ref d 3) (list-ref d 4) dummies
