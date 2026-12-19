@@ -143,4 +143,27 @@
 					(nl3 `(Lsyl natvNat (sylc list_lenTy ,(p 4) ,nat-all)))
 					(bC `(mpbird (Lsyl word_ltCongL ,ncEq) (Lsyl ordLtSuccSelf ,nl3)))
 					(pX `(mpbird (Lsyl sxpc_partsT ,(p 7)) ,parts)))
-				(sxb-exps 13 (appl 'sxc_p4_image (list (p 1) (p 2) (p 3) (p 4) (p 5) (p 6) slots bS cells bC (p 13) pX)))))))
+				(sxb-exps 13 (appl 'sxc_p4_image (list (p 1) (p 2) (p 3) (p 4) (p 5) (p 6) slots bS cells bC (p 13) pX)))))
+		(def F sxb_bytesG ((dummy x set)) class #"sxb_fn x (sxb_bytes x)")
+		(theorem F pub sxc_bytesGAt ((X class)) #"sx_isList sxt_Nat X -> sxb_ap sxb_bytesG X = sxb_bytes X"
+			(with-dummies (x0 i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1)
+				'(sylc (sxb_apFn sxb_bytesEq) sx_indSet (sxb_bytesSet sxb_natTE))))
+		(theorem F sxc_bytesGSet ((bound a set)) #"a ec. sxt_List sxt_Nat -> ws_isSet (sxb_ap sxb_bytesG a)"
+			(with-dummies (i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1)
+				'(Lsyl (sylc sxb_setEq (Lsyl Teqcom (Lsyl sxc_bytesGAt anl)) anr)
+					(Lsyl (iand Lid (sxb_bytesSet sxb_natTE)) (Lsyl sx_isList_elE sx_elOf)))))
+		(theorem F sxpc_edB ((bound a set)) #"A. a (a ec. sxt_List sxt_Nat -> sxb_ap sxb_bytesG a = sxb_bytes a)"
+			'(!! ax_gen a (Lsyl sxc_bytesGAt (Lsyl sx_isList_elE sx_elOf))))
+		(theorem F pub sxc_p4_imageB ((G T Ld X1 X2 X3 X4 class) (bound k a c set))
+			(string-append "sxc_hyp G T -> sx_isList (sxt_List sxt_Nat) X1 -> sx_isNat X2 -> sx_isList sxt_Nat X3 -> sx_isc_Data T X4 -> sxx_allSized T -> "
+				"natv X2 = p4c_total Ld -> natv (list_len X1) = p4c_total Ld -> "
+				"A. k (word_below (p4c_total Ld) k -> x_at (p4c_E Ld (sxb_data G X4)) k = bk_at (sxb_irl sxb_bytesG X1) k) -> "
+				"natv (list_len X3) = bk_ncells (p4_old (sxb_data G X4)) -> "
+				"A. k (sx_isNat k -> paLT (natv k) (natv (list_len X3)) -> A. c (p4c_dcell Ld (sxb_data G X4) (natv k) c <-> c = natv (list_nth_or X3 k sx_Z))) -> "
+				"sxb_bytes (c_p4_blob X4 (c_p4_nh X4)) = p4_blob (sxb_data G X4) (p4_nh (sxb_data G X4)) -> "
+				"p4c_ok Ld (sxb_data G X4) -> "
+				"sxb_bytes (c_p4_image X1 X2 X3 X4) = p4_image (p4c_E Ld (sxb_data G X4)) (natv X2) (p4c_DV Ld (sxb_data G X4)) (sxb_data G X4)")
+			(lets ((p (λ (k) (sxb-proj k 13)))
+					(ed '(La1i (!! sxpc_edB a))))
+				(sxb-exps 12 (appl '(!! sxc_p4_imageC k a c (!! sxc_bytesGSet a))
+					(list (p 1) (p 2) (p 3) (p 4) (p 5) (p 6) (p 7) (p 8) ed (p 9) (p 10) (p 11) (p 12) (p 13))))))))
