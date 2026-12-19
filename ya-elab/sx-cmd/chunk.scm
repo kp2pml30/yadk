@@ -6,7 +6,7 @@
 # sx_cmd_oK = W (W the evaluator's value at that place, by the congruences sx_S_eq of the encoding)
 # and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
 (define-library (sx-cmd chunk)
-	(import (owl toplevel) (only (SX eval eval) sx-eval-start sx-eval sx-eval-decls))
+	(import (owl toplevel) (only (mm0 env) env-names) (only (SX eval eval) sx-eval-start sx-eval sx-eval-decls))
 	(export sx-cmd-cut sx-cmd-goals sx-cmd-wrong)
 	(begin
 		(define height 64)
@@ -36,8 +36,36 @@
 
 		(define (ax-mps name ps) (fold (λ (acc p) (list 'ax_mp p acc)) name ps))
 
+		(define (starts? s p) (and (>= (string-length s) (string-length p)) (equal? (substring s 0 (string-length p)) p)))
+		(define (ends? s p)
+			(let ((n (string-length s)) (m (string-length p))) (and (>= n m) (equal? (substring s (- n m) n) p))))
+
+		# the options of an export as track F's pilot-options (work/SX/eval/tests/pilot.scm), from the names of ENV:
+		# a type's intros sx_isT_C and sx_isT_el, constructors' sx_C_set, and per recursive function f its f__rc_set,
+		# f__rc_stepSet, f__rc_app and f__rcEq
+		(define (auto-options env)
+			(lets ((names (map symbol->string (caddr (env-names env))))
+					(pick (λ (ok?) (map string->symbol (filter ok? names))))
+					(intro?
+						(λ (s)
+							(and (starts? s "sx_is") (not (ends? s "inv")) (not (ends? s "elE"))
+								(let loop ((i 5))
+									(cond
+										((>= (+ i 1) (string-length s)) #f)
+										((eqv? (string-ref s i) #\_)
+											(let ((c (string-ref s (+ i 1)))) (or (ends? s "_el") (and (char<=? #\A c) (char<=? c #\Z)))))
+										(else (loop (+ i 1)))))))))
+				(list
+					(cons 'intros
+						(append (pick intro?) (pick (λ (s) (and (starts? s "sx_") (ends? s "_set") (not (ends? s "__rc_set")))))
+							'(ws_prSet) (pick (λ (s) (ends? s "__rc_set"))) (pick (λ (s) (ends? s "__rc_stepSet")))))
+					(cons 'rules (append '(ws_fstPr ws_sndPr) (pick (λ (s) (ends? s "__rc_app")))))
+					(cons 'congs (append '(sx_indCong rec_appEqA) (pick (λ (s) (ends? s "__rcEq")))))
+					'(ctors ws_pr))))
+
 		(define (sx-cmd-goals env call options wrong)
-			(lets ((st (sx-eval-start env 'sxcmd options))
+			(lets ((options (if (assq 'auto options) (append (auto-options env) (filter (λ (o) (not (eq? (car o) 'auto))) options)) options))
+					(st (sx-eval-start env 'sxcmd options))
 					(v p st (sx-eval st call))
 					(decls (sx-eval-decls st))
 					(vals (fold (λ (ff d) (let ((x (cadr d))) (if (eq? (car x) 'def) (put ff (cadr x) (list-ref x 5)) ff))) empty decls))
