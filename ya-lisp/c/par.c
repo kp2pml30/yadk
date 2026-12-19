@@ -22,8 +22,8 @@
 enum { DONE, FAILED, FAILED_TEXT }; /* a job's result: a value, an error blob, an error message */
 
 struct job {
-   byte *in, *out;
-   size_t in_len, out_len;
+   byte *in, *out, *share; /* share: what its dependents take, if not out */
+   size_t in_len, out_len, share_len;
    int status;
    size_t *deps, ndeps; /* jobs before it whose results it takes */
    int started, finished;
@@ -193,7 +193,7 @@ void par_free(struct par *p) {
    if (!p)
       return;
    for (size_t i = 0; i < p->n; i++)
-      free(p->jobs[i].in), free(p->jobs[i].out), free(p->jobs[i].deps);
+      free(p->jobs[i].in), free(p->jobs[i].out), free(p->jobs[i].share), free(p->jobs[i].deps);
    free(p->jobs);
    free(p->image);
    pthread_mutex_destroy(&p->lock);
@@ -332,8 +332,10 @@ word par_take_room(const word *args) {
    struct job *job = &v->par->jobs[v->job];
    word room = blob_room(job->in_len);
    if (v->par->dag)
-      for (size_t d = 0; d < job->ndeps; d++)
-         room += 3 + blob_room(v->par->jobs[job->deps[d]].out_len);
+      for (size_t d = 0; d < job->ndeps; d++) {
+         const struct job *dep = &v->par->jobs[job->deps[d]];
+         room += 3 + blob_room(dep->share ? dep->share_len : dep->out_len);
+      }
    return room + 3;
 }
 
@@ -353,12 +355,13 @@ word par_take(const word *args) {
    word res = INULL;
    for (size_t d = job->ndeps; d--;) {
       struct job *dep = &v->par->jobs[job->deps[d]];
-      res = ext_cons(bytes_blob(dep->out, dep->out_len), res);
+      res = ext_cons(dep->share ? bytes_blob(dep->share, dep->share_len) : bytes_blob(dep->out, dep->out_len), res);
    }
    return ext_cons(in, res);
 }
 
-/* ok? blob → #true: the job in flight's result blob, or its error blob */
+/* ok? blob share → #true: the job in flight's result blob, or its error blob; share #false or the
+   blob its dependents take instead of the result */
 word par_put(const word *args) {
    struct vm *v = cur_vm;
    struct job *job;
@@ -367,6 +370,10 @@ word par_put(const word *args) {
    job = &v->par->jobs[v->job];
    if (!blob_bytes(args[1], &job->out, &job->out_len))
       return ext_fail("not a blob", args[1]);
+   if (args[2] != IFALSE && !blob_bytes(args[2], &job->share, &job->share_len)) {
+      free(job->out), job->out = NULL;
+      return ext_fail("not a blob", args[2]);
+   }
    pthread_mutex_lock(&v->par->lock);
    if (args[0] == IFALSE) {
       job->status = FAILED;
