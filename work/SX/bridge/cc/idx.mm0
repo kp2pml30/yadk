@@ -2,4 +2,5 @@ import "arith.mm0";
 def sxc_idxP (X: class): wff = $ sx_sized X /\ (sx_isNat (c_idx_nat X) /\ bk_num (natv (c_idx_nat X)) = sxb_idx X) $;
 --| An index counted in binary is `bk_num` of its count
 theorem sxc_idxNat (X: class) {w v a: set}: $ sx_isc_Idx X -> sx_isNat (c_idx_nat X) /\ bk_num (natv (c_idx_nat X)) = sxb_idx X $;
+theorem sxc_idxSized (X: class) {w v a: set}: $ sx_isc_Idx X -> sx_sized X $;
 theorem sxc_hIdxP {x w v a: set}: $ sxc_hIdx $;
