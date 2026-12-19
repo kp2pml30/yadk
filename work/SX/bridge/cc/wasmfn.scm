@@ -257,4 +257,36 @@
 			`(Lsyl ,abE (!! sx_isc_FuncInd a b c d e
 				,(szcase "Func" 5 (list (vts 1) (vts 2) (vts 3) (λ (h) `(Lsyl (!! sxc_codeSized p q r s t u w y) ,(h 4))) (nat 5))))))
 		(theorem F pub sxc_funSz ((bound a x b c d e f g v p q r s t u w y set)) #"a ec. sxt_c_Func -> sx_sized a"
-			`(Lsyl (!! sxc_funcSized b c d e f g v p q r s t u w y) ,(mem-at 'sx_indCong)))))
+			`(Lsyl (!! sxc_funcSized b c d e f g v p q r s t u w y) ,(mem-at 'sx_indCong)))
+		# the typing of `seq-at`: `None`, or `Some` of an element, by the induction of `sxbr_atS0`
+		(theorem F sxbr_tyCong ((T Y Z class))
+			#"Y = Z -> (Y = sx_None \/ sx_head Y = sym_Some /\ sx_arg1 Y e. T <-> Z = sx_None \/ sx_head Z = sym_Some /\ sx_arg1 Z e. T)"
+			'(oreqd (Lsyl Teqeq1 Lid) (aneqd (Lsyl Teqeq1 (Lsyl sx_headEq Lid)) (Lsyl sxx_elEq (Lsyl ws_fstEq (Lsyl sx_argsEq Lid))))))
+		(def F local sxbr_atTOk ((T X class) (dummy j set)) wff
+			#"A. j (sx_isNat j -> c_seq_at X j = sx_None \/ sx_head (c_seq_at X j) = sym_Some /\ sx_arg1 (c_seq_at X j) e. T)")
+		(theorem F sxbr_atTBodyCong ((T X I J class))
+			#"I = J -> ((sx_isNat I -> c_seq_at X I = sx_None \/ sx_head (c_seq_at X I) = sym_Some /\ sx_arg1 (c_seq_at X I) e. T) <-> (sx_isNat J -> c_seq_at X J = sx_None \/ sx_head (c_seq_at X J) = sym_Some /\ sx_arg1 (c_seq_at X J) e. T))"
+			'(imeqd (Lsyl sx_indCong Lid) (Lsyl sxbr_tyCong (sylc c_seq_atEq (La1i mEqId) Lid))))
+		(theorem F sxbr_atTOkCong ((T X Y class)) #"X = Y -> (sxbr_atTOk T X <-> sxbr_atTOk T Y)"
+			'(!! aleqd j (imeqd (La1i biid) (Lsyl sxbr_tyCong (sylc c_seq_atEq Lid (La1i mEqId))))))
+		(theorem F sxbr_atTUse ((T X K class) (bound j k set))
+			#"sxbr_atTOk T X -> sx_isNat K -> c_seq_at X K = sx_None \/ sx_head (c_seq_at X K) = sym_Some /\ sx_arg1 (c_seq_at X K) e. T"
+			(let ((inst '(!! get j (exp (mpbid (Lsyl sxbr_atTBodyCong (Lsyl (bi2i mSetEq) anl)) anr)))))
+				`(exp (!! opsUse k (Lsyl sx_indSet anr)
+					(Lmpd (Lsyl anr anl) (mpbid (Lsyl sxbr_atTBodyCong anr) (Lsyl ,inst (Lsyl anl anl))))))))
+		(theorem F sxbr_atTS0 ((T X class) (bound a b x v p q e f g j r s set) (hS #"a ec. T -> sx_sized a"))
+			#"sx_isc_Seq T X -> sxbr_atTOk T X"
+			(lets ((ok0 '(!! iald j (exp (mpbird (Lsyl sxbr_tyCong (Lsyl sxbr_atNil (Lsyl sx_indSet anr))) (La1i (ax_mp mEqId orl))))))
+					(h0 `(ax_mp sx_SNil_set (sylc (!! sx_abI x v sxbr_atTOkCong) Lid ,ok0)))
+					(okq `(Lsyl ,(mem-at 'sxbr_atTOkCong) anr))
+					(zs '(Lsyl (!! sxbr_seqSized a e f g hS) (sylc sx_isc_Seq_SCons (Lsyl sx_elOf anll) anlr)))
+					(nj '(Lsyl anr anl))
+					(cz `(mpbird (Lsyl sxbr_tyCong (mEqTrd (sylc c_seq_atEq ,refl anr) (sxn_syl3 sxbr_atZ ,sets ,sets ,(up2 zs))))
+						(Lsyl orr (iand (La1i sx_headNode) (mpbird (Lsyl sxx_elEq (La1i sx_arg1Node)) ,(up2 '(Lsyl sx_elOf anll)))))))
+					(cn `(mpbird (Lsyl sxbr_tyCong (Lmpd anr (Lmpd ,nj (sxn_syl3 sxbr_atS ,sets ,sets ,(up2 zs)))))
+						(sylc (!! sxbr_atTUse r s) ,(up2 okq) (Lsyl nat_predTy ,nj))))
+					(h1 `(exp (exp (sylc (!! sx_abI x v sxbr_atTOkCong) ,set-scons (!! iald j (exp (casesda ,cz ,cn))))))))
+				`(Lsyl (!! sx_abE x v sxbr_atTOkCong) (!! sx_isc_SeqInd p q ,h0 ,h1))))
+		(theorem F pub sxc_seq_atT ((T X I class) (bound a set) (hS #"a ec. T -> sx_sized a"))
+			#"sx_isc_Seq T X -> sx_isNat I -> c_seq_at X I = sx_None \/ sx_head (c_seq_at X I) = sym_Some /\ sx_arg1 (c_seq_at X I) e. T"
+			'(Lsyl (!! sxbr_atTUse j k) (!! sxbr_atTS0 a b x v p q e f g j r s hS)))))
