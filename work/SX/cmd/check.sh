@@ -122,4 +122,6 @@ grep -q '^def Tb0 (A:class): class = \$ pAdd A (ms A) \$;$' "$s/x-pinned.joined.
 rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.mm0" "$s/x-pinned.mm0" "$s/x-pinned" x-pinned
 # wasmcc.sh: its decoder; its end to end run with WASMCC_E2E=1
 YA_PROVE=$prove bash "$t/wasmcc-check.sh"
+# yaircc.sh: its translation and refusals; its end to end runs with YAIRCC_E2E=1
+YA_ELAB=$lisp YA_PROVE=$prove bash "$t/yair/check.sh" ${YAIRCC_E2E:+--e2e}
 echo OK
