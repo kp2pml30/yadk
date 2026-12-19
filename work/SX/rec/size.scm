@@ -183,4 +183,79 @@
 		(theorem F pub sxz_valNat ((K class)) #"pNat (sxz_val K)"
 			(with-dummies (v) `(cases
 				(eex @ mpbird (Lsyl bNatCong sxz_at) (mpbid (La1i (bNatCong ws_sndPr)) sxz_nat))
-				(mpbird (Lsyl bNatCong sxz_valNS) (La1i pZeroNat)))))))
+				(mpbird (Lsyl bNatCong sxz_valNS) (La1i pZeroNat)))))
+		(theorem F sxz_atN ((K N class)) #"sx_ind sxz_R (ws_pr K N) -> sxz_val K = N"
+			'(sylc sxz_atC (mpbid (La1i (bNatCong ws_sndPr)) sxz_nat) Lid))
+
+		# --Sized values: those in the graph
+		(def F sx_sized ((X class)) wff #"sx_ind sxz_R (ws_pr (ws_pr mz X) (sx_size X))")
+		(def F sx_lsized ((L class)) wff #"sx_ind sxz_R (ws_pr (ws_pr (ms mz) L) (sx_lsize L))")
+		(theorem F sxz_sizedI ((X N class)) #"sx_ind sxz_R (ws_pr (ws_pr mz X) N) -> sx_sized X"
+			'(mpbird (Lsyl sx_indCong (sylc ws_prEq (La1i mEqId) sxz_atN)) Lid))
+		(theorem F sxz_lsizedI ((L N class)) #"sx_ind sxz_R (ws_pr (ws_pr (ms mz) L) N) -> sx_lsized L"
+			'(mpbird (Lsyl sx_indCong (sylc ws_prEq (La1i mEqId) sxz_atN)) Lid))
+		(theorem F pub sx_sizedEq ((X Y class)) #"X = Y -> (sx_sized X <-> sx_sized Y)"
+			'(Lsyl sx_indCong (sylc ws_prEq (sylc ws_prEq (La1i mEqId) Lid) (Lsyl sx_sizeEq Lid))))
+		(theorem F pub sx_lsizedEq ((X Y class)) #"X = Y -> (sx_lsized X <-> sx_lsized Y)"
+			'(Lsyl sx_indCong (sylc ws_prEq (sylc ws_prEq (La1i mEqId) Lid) (Lsyl sx_lsizeEq Lid))))
+		(theorem F sxz_ltEq ((A B C D class) (bound d set)) #"A = B -> C = D -> (paLT A C <-> paLT B D)"
+			'(exp @ !! exeqd d @ aneq2d @ Teqeqd (sylc pAddEq (Lsyl Tsuceq anl) (La1i mEqId)) anr))
+
+		# --Empty: mz has no projections, no size and is the empty list
+		(theorem F sxz_fstZ ((bound t p a set)) #"ws_fst mz = mz"
+			'(ax_mp (! mEqId mz) @ !! mAbsCond a @ ibid (La1i (!! eex t @ !! eex p @ Lsyl rec_mzE anr)) (La1i (sylc absurd Lid (La1i eqid)))))
+		(theorem F sxz_sndZ ((bound t p a set)) #"ws_snd mz = mz"
+			'(ax_mp (! mEqId mz) @ !! mAbsCond a @ ibid (La1i (!! eex t @ !! eex p @ Lsyl rec_mzE anr)) (La1i (sylc absurd Lid (La1i eqid)))))
+		(theorem F sxz_sizeZ ((bound n r s set)) #"sx_size mz = mz"
+			`(ax_mp (mt (!! eex n @ Lsyl (!! eex r @ !! eex s @ Lsyl (absurd sx_nodeNe) (Lsyl Teqcom ,(cj 5 4 'Lid))) sxz_ninv) (! sx_nodeNe mz mz))
+				(!! sxz_valNS n)))
+		(theorem F pub sx_sizeZ () #"sx_size mz = mz" (with-dummies (n r s) (quote sxz_sizeZ)))
+		(theorem F sxz_nilI0 ((bound y set)) #"sx_ind sxz_R sxz_nilY"
+			'(ax_mp (ws_prSet (ws_prSet (ws_natSet (pSuccNat pZeroNat)) sx_nilSet) sx_nilSet)
+				(!! opsUse y Lid (mpbid (Lsyl sx_indCong anr) (Lsyl sxz_iNil anr)))))
+		(theorem F sxz_nilI () #"sx_ind sxz_R sxz_nilY" (with-dummies (y) (quote sxz_nilI0)))
+		(theorem F pub sx_lsizedZ () #"sx_lsized mz" '(ax_mp sxz_nilI sxz_lsizedI))
+		(theorem F pub sx_lsizeZ () #"sx_lsize mz = mz" '(ax_mp sxz_nilI sxz_atN))
+
+		# --Arithmetic of the decrease: `paLT A (ms B)` is A <= B
+		(theorem F sxz_ltI0 ((A B D class) (bound n set)) #"pNat D -> pAdd (ms A) D = B -> paLT A B"
+			'(exp @ !! opsUse n anl @ Lsyl (!! iex n) @ iand (Lsyl anl anr) @ mEqTrd (sylc pAddEq (La1i mEqId) (Lsyl anr anr)) (Lsyl anr anl)))
+		(theorem F sxz_ltI ((A B D class)) #"pNat D -> pAdd (ms A) D = B -> paLT A B" (with-dummies (n) (quote sxz_ltI0)))
+		(theorem F sxz_leTr ((A B C class) (bound d e set)) #"pNat A -> paLT A (ms B) -> paLT B (ms C) -> paLT A (ms C)"
+			(lets ((na '(Lsyl anl (Lsyl anl (Lsyl anl anl))))
+					(nd '(Lsyl bNatCv (Lsyl anl (Lsyl anr anl)))) (ed '(Lsyl anr (Lsyl anr anl)))
+					(ne '(Lsyl bNatCv (Lsyl anl anr))) (ee '(Lsyl anr anr)))
+				`(exp @ exp @ !! opsUse d (Lsyl anr anl) @ !! opsUse e (Lsyl anr anl) @ sylc sxz_ltI (sylc pAddNat ,nd ,ne)
+					,(tr (sym `(Daddass (Lsyl pSuccNat ,na) ,nd ,ne)) `(sylc pAddEq ,ed (La1i mEqId)) ee))))
+		(theorem F sxz_ltH ((A T class)) #"pNat A -> pNat T -> paLT A (ms (pAdd (ms A) T))"
+			'(exp @ sylc sxz_ltI (Lsyl pSuccNat anr) (sylc pAddS (Lsyl pSuccNat anl) anr)))
+		(theorem F sxz_ltT ((A T class)) #"pNat A -> pNat T -> paLT T (ms (pAdd (ms A) T))"
+			(lets ((na 'anl) (nt 'anr))
+				`(exp @ sylc sxz_ltI (Lsyl pSuccNat ,na)
+					,(tr `(sylc pAddS (Lsyl pSuccNat ,nt) ,na) `(Lsyl Tsuceq (DaddS1 ,nt ,na)) `(Lsyl Tsuceq (Lsyl Tsuceq (Daddcom ,nt ,na)))
+						(sym `(Lsyl Tsuceq (DaddS1 ,na ,nt)))))))
+
+		# --Inversion at classes
+		(theorem F sxz_nodeInv ((X class) (bound r s set))
+			#"sx_sized X -> X = ws_pr (ws_fst X) (ws_snd X) /\ (sx_lsized (ws_snd X) /\ sx_size X = ms (sx_lsize (ws_snd X)))"
+			(lets ((xe (cj 5 4 'Lid))
+					(re (tr '(Lsyl sxz_shape anl) `(sylc ws_prEq ,(tr (cj 5 2 'Lid) `(sylc ws_prEq (La1i mEqId) ,(sym (snd xe)))) (La1i mEqId))))
+					(ind `(mpbid (Lsyl sx_indCong ,re) anl)))
+				`(Lsyl (!! eex r @ !! eex s @ iand ,(tr xe `(sylc ws_prEq ,(sym (fst xe)) ,(sym (snd xe)))) @
+						iand (Lsyl sxz_lsizedI ,ind) ,(tr (cj 5 5 'Lid) `(Lsyl Tsuceq ,(sym `(Lsyl sxz_atN ,ind)))))
+					sxz_ninv)))
+		(theorem F sxz_consInv ((A T class) (bound p r s set))
+			#"sx_lsized (ws_pr A T) -> sx_sized A /\ (sx_lsized T /\ sx_lsize (ws_pr A T) = pAdd (ms (sx_size A)) (sx_lsize T))"
+			(lets ((le (cj 8 7 'Lid))
+					(ae (tr (sym '(La1i ws_fstPr)) (fst le))) (te (tr (sym '(La1i ws_sndPr)) (snd le)))
+					(pe (tr `(Lsyl sxz_shape ,(cj 8 1 'Lid)) `(sylc ws_prEq ,(tr (cj 8 3 'Lid) `(sylc ws_prEq (La1i mEqId) ,(sym ae))) (La1i mEqId))))
+					(re (tr `(Lsyl sxz_shape ,(cj 8 2 'Lid)) `(sylc ws_prEq ,(tr (cj 8 4 'Lid) `(sylc ws_prEq (La1i mEqId) ,(sym te))) (La1i mEqId))))
+					(ip `(mpbid (Lsyl sx_indCong ,pe) ,(cj 8 1 'Lid))) (ir `(mpbid (Lsyl sx_indCong ,re) ,(cj 8 2 'Lid))))
+				`(Lsyl (eor (Lsyl (absurd sx_nodeNe) anl)
+						(!! eex p @ !! eex r @ iand (Lsyl sxz_sizedI ,ip) @ iand (Lsyl sxz_lsizedI ,ir)
+							,(tr (cj 8 8 'Lid) `(sylc pAddEq (Lsyl Tsuceq ,(sym `(Lsyl sxz_atN ,ip))) ,(sym `(Lsyl sxz_atN ,ir))))))
+					(!! sxz_linv p r s))))
+		(theorem F sxz_lcase ((L class) (bound p r s set)) #"sx_lsized L -> L = mz \/ L = ws_pr (ws_fst L) (ws_snd L)"
+			(lets ((le (cj 8 7 'Lid)))
+				`(Lsyl (eor (Lsyl orl anl) (!! eex p @ !! eex r @ Lsyl orr ,(tr le `(sylc ws_prEq ,(sym (fst le)) ,(sym (snd le))))))
+					(!! sxz_linv p r s))))))
