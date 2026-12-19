@@ -246,4 +246,59 @@
 					anl anr)))
 		(theorem F pub sxa_cmpT ((X Y class))
 			#"sx_isNat X -> sx_isNat Y -> ((nat_cmp X Y = sx_Lt -> paLT (natv X) (natv Y)) /\ (nat_cmp X Y = sx_Eq -> natv X = natv Y)) /\ (nat_cmp X Y = sx_Gt -> paLT (natv Y) (natv X))"
-			cmp-proof)))
+			cmp-proof)
+		# T of nat_cmp X Y in a context where X, Y are Nats at paths px py
+		(define (cT px py) `(sylc sxa_cmpT ,px ,py))
+		(define (tL t) `(Lsyl anll ,t)) (define (tE t) `(Lsyl anlr ,t)) (define (tG t) `(Lsyl anr ,t))
+		(define (irr pa lt) `(sylc absurd (Lsyl ordIrrefl ,pa) ,lt))
+		(theorem F pub sxa_cmpLtI ((X Y class)) #"sx_isNat X -> sx_isNat Y -> paLT (natv X) (natv Y) -> nat_cmp X Y = sx_Lt"
+			(lets ((t (up (cT (an 'l 'l) (an 'l 'r)))) (pa (up (pn (an 'l 'l)))) (lt (up 'anr)))
+				`(exp @ exp @ sxa_ord3 (sylc nat_cmpTy anll anlr) (exp anr)
+					(exp ,(irr pa `(mpbid (Lsyl ordLtCongR ,(sym `(Lmpd anr ,(tE t)))) ,lt)))
+					(exp ,(irr pa (mp* 'ordTrans pa lt `(Lmpd anr ,(tG t))))))))
+		(theorem F pub sxa_neTF () #"~ sx_True = sx_False" '(ax_mp tru (sxx_neHead (La1i sx_headNode) (La1i sx_headNode) (La1i sym_True_ne_False))))
+		# in ((X, Y Nats /\ H) /\ cmp = K): T, the Nats, H
+		(define t3 (cT (an (quote l) (quote l) (quote l)) (an (quote l) (quote l) (quote r))))
+		(define pa3 (pn (an (quote l) (quote l) (quote l))))
+		(theorem F pub sxa_ltV ((X Y class)) #"sx_isNat X -> sx_isNat Y -> (nat_lt X Y = sx_True <-> paLT (natv X) (natv Y))"
+			`(exp @ ibid
+				(exp @ sxa_ord3 (sylc nat_cmpTy anll anlr) (exp @ Lmpd anr ,(tL t3))
+					(exp ,(contra 'sxa_neTF (up 'anr) '(Lsyl sxa_ltEq anr)))
+					(exp ,(contra 'sxa_neTF (up 'anr) '(Lsyl sxa_ltGt anr))))
+				(exp @ Lsyl sxa_ltLt ,(mp* 'sxa_cmpLtI (an 'l 'l) (an 'l 'r) 'anr))))
+		(theorem F pub sxa_leV ((X Y class)) #"sx_isNat X -> sx_isNat Y -> (nat_le X Y = sx_True <-> ~ paLT (natv Y) (natv X))"
+			`(exp @ ibid
+				(exp @ sxa_ord3 (sylc nat_cmpTy anll anlr)
+					(exp @ mtd (Lsyl ordIrrefl ,pa3) @ exp ,(mp* 'ordTrans (up pa3) `(Lmpd ,(an 'l 'r) ,(up (tL t3))) 'anr))
+					(exp @ mtd (Lsyl ordIrrefl ,pa3) @ exp @ mpbid (Lsyl word_ltCongL ,(sym `(Lmpd ,(an 'l 'r) ,(up (tE t3))))) anr)
+					(exp ,(contra 'sxa_neTF (up 'anr) '(Lsyl sxa_leGt anr))))
+				(exp @ sxa_ord3 (sylc nat_cmpTy anll anlr) (exp @ Lsyl sxa_leLt anr) (exp @ Lsyl sxa_leEq anr)
+					(exp @ sylc absurd ,(up 'anr) (Lmpd anr ,(tG t3))))))
+		(theorem F pub sxa_b0inj ((A B class)) #"A = B <-> sx_B0 A = sx_B0 B"
+			'(ibii (sylc sx_nodeEq (La1i mEqId) (sylc ws_prEq Lid (La1i mEqId)))
+				(mEqTrd (La1i (ax_mp sx_arg1Node Teqcom)) (mEqTrd (Lsyl sxx_arg1Eq Lid) (La1i sx_arg1Node)))))
+		(theorem F pub sxa_b1inj ((A B class)) #"A = B <-> sx_B1 A = sx_B1 B"
+			'(ibii (sylc sx_nodeEq (La1i mEqId) (sylc ws_prEq Lid (La1i mEqId)))
+				(mEqTrd (La1i (ax_mp sx_arg1Node Teqcom)) (mEqTrd (Lsyl sxx_arg1Eq Lid) (La1i sx_arg1Node)))))
+		(define (both-true p q) `(ibid (Lsyl ax_1 ,q) (Lsyl ax_1 ,p)))
+		(define (both-false np nq) `(ibid (Lsyl absurd ,np) (Lsyl absurd ,nq)))
+		(define (not-true p) `(mtbird (Lsyl Teqeq1 ,p) (La1i (sxn_necom sxa_neTF))))
+		(define (ne-heads s t) `(sxx_neHead (La1i sx_headNode) (La1i sx_headNode) (La1i ,(if (pair? s) s (list 'ax_mp 'tru (list 'La1i s))))))
+		(define (eq-psi) '(wb (wceq (nat_eq (ws_fst (cv p)) (ws_snd (cv p))) (sx_True)) (wceq (ws_fst (cv p)) (ws_snd (cv p)))))
+		(define (eqZ-phi) '(wb (wceq (nat_eq (sx_Z) (cv w)) (sx_True)) (wceq (sx_Z) (cv w))))
+		(define (nh s) `(sxx_neHead (La1i sx_headNode) (La1i sx_headNode) (La1i ,s)))
+		(theorem F pub sxa_eqV ((X Y class)) #"sx_isNat X -> sx_isNat Y -> (nat_eq X Y = sx_True <-> X = Y)"
+			(lets ((ih (pr-E (eq-psi) 'anr))
+					(diag (λ (k lemma inj) `(bitrd (Lsyl Teqeq1 ,(case-eq lemma k)) (bitrd ,ih (La1i ,inj))))))
+				`(exp @ Lsyl (!! sx_abE p v ,(pr-C (eq-psi))) @ sylc ,(ind2 (eq-psi) 'X 'Y
+					`(Lsyl (ax_mp tru ,(ind1 '(wtru) (eqZ-phi) 'y
+						(both-true '(La1i sxa_eqZZ) '(La1i mEqId))
+						(both-false (not-true `(sylc sxa_eqZ0 ,(an 'l 'l 'r) anr)) (nh 'sym_Z_ne_B0))
+						(both-false (not-true `(Lsyl sxa_eqZ1 ,(an 'l 'r))) (nh 'sym_Z_ne_B1)))) Lid)
+					(both-false (not-true '(sylc sxa_eq0Z anl anr)) '(La1i sxb_b0nz))
+					(diag 'oo 'sxa_eq00 'sxa_b0inj)
+					(both-false (not-true (case-eq 'sxa_eq01 'oi)) (nh 'sym_B0_ne_B1))
+					(both-false (not-true '(Lsyl sxa_eq1Z Lid)) '(La1i sxb_b1nz))
+					(both-false (not-true (case-eq 'sxa_eq10 'io)) (nh '(sxn_necom sym_B0_ne_B1)))
+					(diag 'ii 'sxa_eq11 'sxa_b1inj))
+					anl anr)))))

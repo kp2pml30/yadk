@@ -32,3 +32,10 @@ theorem sxa_ord3 (G ph: wff) (C: class) (hT: $ G -> sx_isOrdering C $) (hL: $ G 
 theorem sxa_nvz (X: class): $ sx_isNat X -> ~ X = sx_Z -> ~ natv X = mz $;
 theorem sxa_vnz (X: class): $ sx_isNat X -> ~ X = sx_Z -> paLT (natv sx_Z) (natv X) $;
 theorem sxa_cmpT (X Y: class): $ sx_isNat X -> sx_isNat Y -> ((nat_cmp X Y = sx_Lt -> paLT (natv X) (natv Y)) /\ (nat_cmp X Y = sx_Eq -> natv X = natv Y)) /\ (nat_cmp X Y = sx_Gt -> paLT (natv Y) (natv X)) $;
+theorem sxa_cmpLtI (X Y: class): $ sx_isNat X -> sx_isNat Y -> paLT (natv X) (natv Y) -> nat_cmp X Y = sx_Lt $;
+theorem sxa_neTF: $ ~ sx_True = sx_False $;
+theorem sxa_ltV (X Y: class): $ sx_isNat X -> sx_isNat Y -> (nat_lt X Y = sx_True <-> paLT (natv X) (natv Y)) $;
+theorem sxa_leV (X Y: class): $ sx_isNat X -> sx_isNat Y -> (nat_le X Y = sx_True <-> ~ paLT (natv Y) (natv X)) $;
+theorem sxa_b0inj (A B: class): $ A = B <-> sx_B0 A = sx_B0 B $;
+theorem sxa_b1inj (A B: class): $ A = B <-> sx_B1 A = sx_B1 B $;
+theorem sxa_eqV (X Y: class): $ sx_isNat X -> sx_isNat Y -> (nat_eq X Y = sx_True <-> X = Y) $;
