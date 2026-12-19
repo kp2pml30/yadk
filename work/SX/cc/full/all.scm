@@ -3,9 +3,11 @@
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (SX cc full top data) F) SX/cc/full/top/data:)
-		(prefix (only (SX cc full bk image) F) SX/cc/full/bk/image:))
+		(prefix (only (SX cc full bk image) F) SX/cc/full/bk/image:)
+		(prefix (only (SX cc full bk cv) F) SX/cc/full/bk/cv:))
 	(export F)
 	(begin
 		(define F (unit "SX/cc/full/all"))
 		(import-unit F SX/cc/full/top/data:F)
-		(import-unit F SX/cc/full/bk/image:F)))
+		(import-unit F SX/cc/full/bk/image:F)
+		(import-unit F SX/cc/full/bk/cv:F)))
