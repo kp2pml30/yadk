@@ -1,5 +1,5 @@
 import "slots.mm0";
-import "../../cc/export/rec/bk/layout.mm0";
+import "../../cc/full/bk/layout.mm0";
 theorem sxbs_slotOfV (N I S: class): $ pNat I -> pNat S -> pAdd (pAdd S I) u1 = N -> bk_slotOf N (bk_num I) = S $;
 theorem sxbs_slotOf0 (N I: class): $ pNat I -> ~ paLT I N -> bk_slotOf N (bk_num I) = mz $;
 --| `c_bk_slotOf` under instances of the homomorphisms of `nat_lt`, `nat_sub`, `nat_pred`

@@ -1,5 +1,5 @@
 import "slots.mm0";
-import "../../cc/export/rec/bk/image.mm0";
+import "../../cc/full/bk/image.mm0";
 theorem sxbs_ucodeL (F X Z X1 X2 X3 Q E: class) (T Ed: class) {i y z b a c d: set} (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $):
   $ (c_bk_eLd (c_p4c_ureg X1) X2) e. T -> (c_p4c_uop X1) e. T -> (c_bk_eSt (c_p4c_ureg X1) X3) e. T -> sxb_ap Ed (c_bk_eLd (c_p4c_ureg X1) X2) = bk_eLd (p4c_ureg F) X -> sxb_ap Ed (c_p4c_uop X1) = p4c_uop F -> sxb_ap Ed (c_bk_eSt (c_p4c_ureg X1) X3) = bk_eSt (p4c_ureg F) Z -> (bk_nth (sxb_irl Ed (c_p4c_ucode X1 X2 X3)) Q E <-> p4c_ucode F X Z Q E) $;
 theorem sxbs_ltCodeL (X Y Z X1 X2 X3 Q E: class) (T Ed: class) {i y z b a c d: set} (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $):

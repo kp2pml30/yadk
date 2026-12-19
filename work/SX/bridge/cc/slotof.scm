@@ -6,12 +6,12 @@
 		(core mm1)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE bkS_nApp)
 		(prefix (only (SX bridge cc slots) F) SX/bridge/cc/slots:)
-		(prefix (only (SX cc export rec bk layout) F) SX/cc/export/rec/bk/layout:))
+		(prefix (only (SX cc full bk layout) F) SX/cc/full/bk/layout:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/slotof"))
 		(import-unit F SX/bridge/cc/slots:F)
-		(import-unit F SX/cc/export/rec/bk/layout:F)
+		(import-unit F SX/cc/full/bk/layout:F)
 		(theorem F sxbs_theEmpty ((bound n y set) (P (wff n)) (Q (wff y)) (hs #"n =s y -> (P <-> Q)"))
 			#"A. y (finiteNat y -> ~ Q) -> pThe (pAb n P) = mz"
 			'(Lsyl (!! pThe0 aux1) @ Lsyl notnot1 @ alimi @ exp @ mtand (Lmpd anr anl) @ mpbid
