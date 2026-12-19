@@ -1,0 +1,14 @@
+import "pej2.mm0";
+
+--| A node's instructions fill its size at every position of the decoded blocks under `p4c_src` of the decoded data:
+--| `sxbt_bun`'s last conjunct at `sxb_data (sxb_cvG sxb_codeG) X2`
+theorem sxbt_insLenD (X1 X2: class) {j m t ga gb q: set}:
+  $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+    A. j A. m A. t A. ga A. gb A. q (sx_isNat j -> sx_isNat m -> sx_isNat t -> paLT (natv j) (natv (c_irl_len X1)) ->
+      paLT (natv m) (natv (list_len (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))))) ->
+      paLT (natv t) (natv (list_len (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)))) ->
+      p4c_src (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) ->
+      sx_isNat ga -> sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) gb ->
+      paLT q (natv (c_p4c_size (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)) t sx_Z))) ->
+      paLT q (natv (list_len (c_p4c_ins__at_cv_eq X1 X2 (c_p4c_total X1) j m ga (sxbt_fx gb)
+        (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)) t sx_Z))))) $;
