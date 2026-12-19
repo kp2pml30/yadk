@@ -81,7 +81,7 @@ have no `f_eq` yet, so their bridges enter the demos as premises (`sxb_bkLo`, `s
 
 ## Nat arithmetic (`nat/`)
 
-`nat/base` and `nat/lohi` are E's export of the compiler's Nat functions; `nat/arith` and `nat/shift` give each
+E's `SX/cc/full` exports the compiler's functions; `nat/arith` and `nat/shift` give each
 its value under `natv` (names and statements in `nat/*.mm0`). A def built from them bridges by rewriting with these,
 as `nat/demo` does for `c_bk_lo`:
 

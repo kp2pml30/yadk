@@ -48,3 +48,4 @@ theorem sxa_subbV (X Y: class): $ sx_isNat X -> sx_isNat Y -> ((~ nat_cmp X Y = 
 theorem sxa_ltF (X Y: class): $ sx_isNat X -> sx_isNat Y -> ~ nat_cmp X Y = sx_Lt -> nat_lt X Y = sx_False $;
 theorem sxa_subV (X Y: class): $ sx_isNat X -> sx_isNat Y -> ~ paLT (natv X) (natv Y) -> pAdd (natv Y) (natv (nat_sub X Y)) = natv X $;
 theorem sxa_subZ (X Y: class): $ sx_isNat X -> sx_isNat Y -> paLT (natv X) (natv Y) -> nat_sub X Y = sx_Z $;
+theorem sxa_shrZ (B: class): $ sx_isNat B -> nat_shr sx_Z B = sx_Z $;
