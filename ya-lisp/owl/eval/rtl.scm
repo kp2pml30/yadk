@@ -31,16 +31,12 @@ after which the number of VM registers could be reduced.
       (owl symbol)
       (owl list-extra)
       (owl eval ast)
-      (owl lazy)
-      (owl sort)
       (prefix (owl eval data) rtl-)
       (only (owl eval env) primop-of env-get profile-label-key)
       (owl eval assemble)
       (owl eval closure))
 
    (begin
-
-      (define try-n-perms 1000) # how many load permutations to try before evicting more registers
 
       # regs = (node ...), biggest id first
       # node = #(var <sym> id)                   ;; <- convert to sum type
@@ -268,14 +264,6 @@ after which the number of VM registers could be reduced.
                   (rtl-move (car move) (cdr move) rest)))
             tail sequence))
 
-      (define (rtl-moves-ok? moves)
-         (cond
-            ((null? moves) #true)
-            ((assq (cdar moves) (cdr moves))
-               #false)
-            (else
-               (rtl-moves-ok? (cdr moves)))))
-
       # (from ...) -> ((from . to) ...)
       (define (rtl-add-targets args)
          (zip cons args
@@ -294,55 +282,27 @@ after which the number of VM registers could be reduced.
                (else
                   (loop (+ hp 1) (cons hp safe) (- n 1))))))
 
-      # -> replace the to-save registers in call
-      (define (apply-saves to-save safes call)
-         (let ((new (zip cons to-save safes)))
-            (map
-               (λ (reg)
-                  (let ((node (assq reg new)))
-                     (if node (cdr node) reg)))
-               call)))
-
-      (define (rtl-check-moves perms n)
-         (call/cc
-            (λ (ret)
-               (lfor 0 perms
-                  (λ (nth perm)
-                     (cond
-                        ((rtl-moves-ok? perm) (ret perm))
-                        ((eq? nth try-n-perms) (ret #false))
-                        (else (+ nth 1)))))
-                  #false)))
-
-      # find the first set of saves that works
-      (define (rtl-try-saves saves free call rest)
-         (lets
-            ((call-prime (apply-saves saves free call))
-             (call-prime (rtl-add-targets call-prime))
-             (call-prime
-               (remove
-                  (λ (move) (eq? (car move) (cdr move)))
-                  call-prime))
-             (call-prime (sort (λ (a b) (< (car a) (car b))) call-prime))
-             (perms (permutations call-prime))
-             (ok-moves (rtl-check-moves perms 1)))
-            (if ok-moves
-               (rtl-make-moves
-                  (append (zip cons saves free) ok-moves)
-                  rest)
-               #false)))
-
+      # the parallel moves of call's registers to the argument registers in sequence, then rest: a move
+      # goes once no other pending one reads its target; when each target is read, all are on cycles,
+      # and the source of one is saved to a free register first
       (define (rtl-make-jump call free rest)
-         (call/cc
-            (λ (ret)
-               (or
-                  (lfor #false (subsets call)
-                     (λ (foo subset)
-                        (cond
-                           ((rtl-try-saves subset free call rest) => ret)
-                           (else #false))))
-                  # has never happened in practice
-                  (error "failed to compile call: " call)))))
+         (let loop
+            ((pending (remove (λ (move) (eq? (car move) (cdr move))) (rtl-add-targets call)))
+             (free free)
+             (done #n))
+            (cond
+               ((null? pending)
+                  (rtl-make-moves (reverse done) rest))
+               ((first (λ (move) (not (assq (cdr move) pending))) pending #false)
+                  => (λ (move) (loop (remove (λ (m) (eq? m move)) pending) free (cons move done))))
+               ((null? free)
+                  (error "failed to compile call: " call))
+               (else
+                  (lets ((from (car (car pending))) (to (car free)))
+                     (loop
+                        (map (λ (move) (if (eq? (car move) from) (cons to (cdr move)) move)) pending)
+                        (cdr free)
+                        (cons (cons from to) done)))))))
 
       (define (maybe-arity obj)
          (let ((op (ref obj 0)))
