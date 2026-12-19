@@ -1,0 +1,24 @@
+# Entry values and a code table: main gets the value 5 and a code value, jumps through cell 1 of the table to fin
+# with the 5, which exits 0 when it got 5, else 1. fin's code value is a vCode
+(dialect int)
+(cells-log2 1)
+(table jt 64 (code (bv 64)) (init fin) (fill fin))
+(entry 5 fin)
+
+(block main
+	((w (bv 64)) (next (code (bv 64))))
+	(let t (handle jt))
+	(let i (const 64 1))
+	(let c (table-get t i))
+	(jump-indirect c (w)))
+
+(block fin
+	(value (vCode (CCons (C32 7) CNil)))
+	((w (bv 64)))
+	(let five (const 64 5))
+	(let same (int_eq w five))
+	(branch same
+		((let ok (const 1 0))
+			(exit ok))
+		((let bad (const 1 1))
+			(exit bad))))

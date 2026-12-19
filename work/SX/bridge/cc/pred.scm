@@ -6,7 +6,7 @@
 		(core mm1)
 		(only (SX enc gen) sx-sym-ne)
 		(only (SX bridge bridge) sxb-natv)
-		(only (R3.1.3 stage R2.3.2b yair irData) ir_numNe ir_numSet)
+		(SX bridge cc cases)
 		(prefix (only (SX bridge cc term) F) SX/bridge/cc/term:)
 		(prefix (only (SX bridge cc x86) F) SX/bridge/cc/x86:)
 		(prefix (only (SX cc full bk image) F) SX/cc/full/bk/image:))
@@ -20,25 +20,10 @@
 		(define (tr . l) (trl l))
 		(define (sym h) `(Lsyl Teqcom ,h))
 		(define refl '(La1i mEqId))
-		(define (rep x k) (if (= k 0) '() (cons x (rep x (- k 1)))))
 		(define (p a b) `(sylc ir_pairEq ,a ,b))
-		(define (ps a b) `(sylc ir_pairIsSet ,a ,b))
-		(define (hq h) `(Lsyl Teqeq1 (Lsyl sx_headEq ,h)))
-		(define (appl thm hs) (fold (λ (acc h) `(Lmpd ,h ,acc)) `(La1i ,thm) hs))
-		(define (app thm . hs) (appl thm hs))
-		(define (mpl thm hs) (fold (λ (acc h) `(ax_mp ,h ,acc)) thm hs))
-		(define cz1 '(La1i ir_czIsSet))
-		(define st1 '(La1i ir_setIsSet))
 		(theorem F sxc_n14Set () #"ir_isSet ir_n14" '(ir_sIsSet ir_n13IsSet))
-		(define (nset k) `(La1i ,(if (= k 14) 'sxc_n14Set (ir_numSet k))))
-		(define (nne m n) `(La1i ,(ir_numNe m n)))
-		# in a context, `sx_head Y = S` of a node `Y` of head `S`, and `~ sx_head Y = sym_K` for its head `h`
-		(define hd '(mEqTrd (Lsyl sx_headEq (La1i mEqId)) (La1i sx_headNode)))
+		# in a context, `~ sx_head Y = sym_K` of a node `Y` of head `h`
 		(define (hne h k) `(mtbird (Lsyl Teqeq1 ,hd) (La1i ,(sx-sym-ne h k))))
-		# premise `i` of `n` in the context `exp` makes of `n` premises
-		(define (pj n i) (cond ((= n 1) 'Lid) ((= i n) 'anr) (else `(Lsyl ,(pj (- n 1) i) anl))))
-		(define (wrap n body) (cond ((= n 0) `(ax_mp ir_czIsSet ,body)) ((= n 1) body) (else `(exp ,(wrap (- n 1) body)))))
-		(define (node h n) `(La1i ,(mpl (string->symbol (string-append "sx_" (symbol->string h) "_set")) (rep 'ws_setSet n))))
 		# Bool and `natv` of an `if`
 		(theorem F sxc_tf () #"~ sx_False = sx_True"
 			`(ax_mp ,(sx-sym-ne 'False 'True) (con3 (mEqTrd (La1i (ax_mp sx_headNode Teqcom)) (mEqTrd (Lsyl sx_headEq Lid) (La1i sx_headNode))))))
@@ -95,27 +80,6 @@
 			`(Lsyl (!! sx_abE x v sxc_efSetCg) (!! sx_isc_EffInd a
 				(ax_mp ir_czIsSet (sylc (!! sx_abI x v sxc_efSetCg) ,(node 'eStore8 0) (sylc sxb_setEq (La1i (ax_mp sxb_efStore8 Teqcom)) ,(ps cz1 cz1))))
 				(sylc (!! sx_abI x v sxc_efSetCg) ,(node 'eSet 1) (sylc sxb_setEq (La1i (ax_mp sxb_efSet Teqcom)) ,(ps (nset 1) '(Lsyl sxb_tySet anl)))))))
-		# per `Op` rule in `sx_isc_OpInd`'s order: head, premises, equation `sxb_op G (sx_K ..) = ir_fK ..`, tag
-		(define op-cases
-			'((fEq64 0 sxb_opEq64 2) (fAdd64 0 sxb_opAdd64 3) (fSub64 0 sxb_opSub64 4) (fZext8 0 sxb_opZext8 5) (fLoad8 0 sxb_opLoad8 6)
-				(fLtU64 0 sxb_opLtU64 11) (fTrunc8 0 sxb_opTrunc8 12) (fShr32 0 sxb_opShr32 13) (fShl32 0 sxb_opShl32 14)
-				(fConst1 1 sxb_opConst1 0) (fConst64 1 sxb_opConst64 1) (fGet 1 sxb_opGet 7) (fAddr 2 sxb_opAddr 8) (fMem 1 sxb_opMem 9)
-				(fTable 2 sxb_opTable 10)))
-		# sethood of the decoded op's second component
-		(define (op-rest h)
-			(case h
-				((fConst1 fConst64) '(Lsyl ws_natSet (Lsyl natvNat Lid)))
-				((fGet) '(Lsyl sxb_tySet anl))
-				((fAddr) (ps '(Lsyl (!! sxb_apSet1T g hG) (Lsyl sx_elOf anl)) '(Lsyl sxb_tySet (Lsyl anl (Lsyl sxc_iltT anr)))))
-				((fMem) '(Lsyl sxb_idxSet Lid))
-				((fTable) (ps '(Lsyl sxb_idxSet anl) '(Lsyl sxb_tySet (Lsyl anl anr))))
-				(else cz1)))
-		# `sx_isc_Op T X -> q X` by `q`'s congruence `cg`, `body h e tag rest` the case's `q` from its equation `e`
-		(define (op-ind cg body)
-			`(Lsyl (!! sx_abE x v ,cg) (!! sx_isc_OpInd a b
-				,@(map (λ (c) (lets ((h (car c)) (n (cadr c)))
-						(wrap n `(sylc (!! sx_abI x v ,cg) ,(node h n) ,(body h `(La1i ,(caddr c)) (cadddr c) (op-rest h))))))
-					op-cases))))
 		(theorem F sxc_opSetCg ((G X Y class)) #"X = Y -> (ws_isSet (sxb_op G X) <-> ws_isSet (sxb_op G Y))"
 			'(ibid (Lsyl sxb_setEq sxb_opCg) (Lsyl sxb_setEq (Lsyl sxb_opCg Teqcom))))
 		(theorem F sxc_opSet ((T G A class) (bound g set) (hG #"g ec. T -> ws_isSet (sxb_ap G g)"))
@@ -145,20 +109,6 @@
 			#"sx_isc_Op T X -> (sx_head X = sym_fZext8 <-> sxb_op G X = ir_fZext8)" (op-is 'fZext8))
 		(theorem F sxc_isfTrunc8 ((T G X class) (bound g set) (hG #"g ec. T -> ws_isSet (sxb_ap G g)"))
 			#"sx_isc_Op T X -> (sx_head X = sym_fTrunc8 <-> sxb_op G X = ir_fTrunc8)" (op-is 'fTrunc8))
-		# per `Term` rule in `sx_isc_TermInd`'s order: (head premises); `tm-info` gives the case's equation
-		# `sxb_tm G (sx_K ..) = ir_K ..`, the sethoods of the components, the tag, the second component's sethood, the arity
-		(define tm-cases '((op 4) (eff 4) (br 5) (jmp 2) (exit 1)))
-		(define (tm-info h n)
-			(lets ((q (λ (i) (pj n i)))
-					(ix (λ (i) `(Lsyl sxb_idxSet ,(q i)))) (il (λ (i) `(Lsyl sxb_ilSet ,(q i)))) (tm (λ (i) `(Lsyl sxb_tmSet ,(q i)))))
-				(case h
-					((op eff)
-						(let ((o (if (eq? h 'op) `(Lsyl (!! sxc_opSet g hG) ,(q 1)) `(Lsyl sxc_efS ,(q 1)))))
-							(list (app (if (eq? h 'op) 'sxb_tmOp 'sxb_tmEff) (q 1) (q 2) (q 3) o) (list o (il 2) (tm 3))
-								(if (eq? h 'op) 0 1) (ps o (ps (il 2) (tm 3))) 3)))
-					((br) (list (app 'sxb_tmBr (q 1) (q 2) (q 4)) (list (ix 1) (tm 2) (tm 4)) 2 (ps (ix 1) (ps (tm 2) (tm 4))) 3))
-					((jmp) (list (app 'sxb_tmJmp (q 1) (q 2)) (list (ix 1) (il 2)) 3 (ps (ix 1) (il 2)) 2))
-					(else (list (app 'sxb_tmExit (q 1)) (list (ix 1)) 4 (ix 1) 1)))))
 		# `sx_isc_Term T X -> (L X <-> K (sxb_tm G X))`, `kcg` the congruence of `K`, `heads` where `L` holds
 		(define (tm-pred cg kcg heads lt lf pos neg)
 			`(Lsyl (!! sx_abE x v ,cg) (!! sx_isc_TermInd a b c

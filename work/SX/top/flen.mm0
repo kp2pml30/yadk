@@ -1,0 +1,7 @@
+import "len.mm0";
+--| `seq-len` of a function sequence: a Nat, the length of the decoded sequence
+theorem sxtop_funsLen (X: class):
+  $ sx_isc_Seq sxt_c_Func X -> sx_isNat (c_seq_len X) /\ natv (c_seq_len X) = ws_len (sxb_funs X) $;
+--| The number of functions of a typed module is `seq-len` of its function sequence
+theorem sxtop_nFuncs (X: class): $ sx_isc_Module X ->
+  sx_isNat (c_seq_len (sx_arg1 X)) /\ natv (c_seq_len (sx_arg1 X)) = ws_len (ws_funcs (sxb_mod X)) $;

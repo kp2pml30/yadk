@@ -1,0 +1,17 @@
+# Stores "hi" at the start of the memory, then exits 0
+(dialect int)
+(memory heap 64 (size 2))
+
+(block main
+	()
+	(let m (handle heap))
+	(let a0 (const 64 0))
+	(let c0 (const 64 #x68))
+	(let o0 (int_trunc 8 c0))
+	(store m a0 1 o0 na)
+	(let a1 (const 64 1))
+	(let c1 (const 64 #x69))
+	(let o1 (int_trunc 8 c1))
+	(store m a1 1 o1 na)
+	(let ok (const 1 0))
+	(exit ok))

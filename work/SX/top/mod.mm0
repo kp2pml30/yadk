@@ -1,0 +1,26 @@
+import "from.mm0";
+import "len.mm0";
+--| `r34-entry`
+theorem sxtop_entry (X: class):
+  $ sx_isc_Module X -> sxb_ap (sxb_blkG sxb_codeG) (c_r34_entry X) = r34_entry (sxb_mod X) $;
+--| The interface the headline `sxtop_final` instantiates, not itself the headline: at a module `m` (decoded by
+--| `sxb_mod`), with the values and decoders free, under the bridges but that of `r34-entry`, with its decoded result
+--| `ws_if H (bk_okv El) bk_error`, every exiting run of the ELF emits no event and exits 0 only when WASM returns, 1
+--| only when it traps
+theorem sxtop_modI (m args bb kk T St Bf V Fin Bl Lb Dt Dd Od Res: class) (H: wff) (El: class)
+  (p r tr bit: set) {u k: set}:
+  $ sx_isc_Module m ->
+    sxtop_hFin (sxb_mod m) T St Fin V -> (Fin = sx_Some V -> Bl = sx_Some (sx_pair (c_r34_entry m) (sxb_ap Bf V))) ->
+    sxb_ap Lb (sx_pair (c_r34_entry m) (sxb_ap Bf V)) = ir_pair (r34_entry (sxb_mod m)) (sxb_ap Lb (sxb_ap Bf V)) ->
+    A. u (u ec. T -> sxb_ap Lb (sxb_ap Bf u) = r34_B (sxb_ap St u)) ->
+    sxb_ap Dd Dt = r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk) ->
+    (Bl = sx_Some (sx_pair (c_r34_entry m) (sxb_ap Bf V)) ->
+      sxb_ap Lb (sx_pair (c_r34_entry m) (sxb_ap Bf V)) = r34_blocks (sxb_mod m) ->
+      sxb_ap Dd Dt = r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk) ->
+      p4c_src (r34_blocks (sxb_mod m)) (r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk)) ->
+      sxb_ap Od Res = p4c_compile (r34_blocks (sxb_mod m)) (r34_data (sxb_mod m) (sxb_nats args) (natv bb) (natv kk))) ->
+    ws_valid (sxb_mod m) -> fg_room (sxb_mod m) (natv bb) (r34_depth (sxb_mod m)) ->
+    fg_stk (ws_params (fe_fn (sxb_mod m) mz)) (sxb_nats args) -> paLT (natv kk) u20 ->
+    sxb_ap Od Res = ws_if H (bk_okv El) bk_error -> H -> a64_start El p -> x_state El p r -> p4c_run El p r tr bit ->
+    zEmpty tr /\ ((bit = mz /\ E. k fe_wRet (sxb_mod m) (natv bb) (sxb_nats args) k) \/
+      (bit = u1 /\ fe_wTrap (sxb_mod m) (natv bb) (sxb_nats args))) $;

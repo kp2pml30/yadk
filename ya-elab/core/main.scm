@@ -87,25 +87,52 @@
 						(list (decl-name d) (binders-sexp (list-ref d 2)) (list-ref d 3) (list-ref d 4) dummies
 							(foldr (λ (b body) (list ':let (car b) (cadr b) body)) body bindings))))))
 
-		# the file of entries in run's format: (CHUNKS DECLARATIONS SHARED), or a message, which says when
-		# the declaration that does not link was read from the cache
+		# the objects that roots refer to, transitively, in order, every sort kept: (OBJECTS . NAMES), or a
+		# message naming a root that is no term or theorem
+		(define (prune objects roots)
+			(lets ((by (fold (λ (ff o) (if (eq? (car o) 'sort) ff (put ff (cadr o) o))) empty objects))
+					(missing (filter (λ (n) (not (get by n #f))) roots)))
+				(if (pair? missing)
+					(msg "--prune: no declaration " (car missing))
+					(let loop ((todo roots) (keep empty))
+						(cond
+							((null? todo)
+								(let ((kept (filter (λ (o) (or (eq? (car o) 'sort) (get keep (cadr o) #f))) objects)))
+									(cons kept (map cadr (filter (λ (o) (not (eq? (car o) 'sort))) kept)))))
+							((get keep (car todo) #f) (loop (cdr todo) keep))
+							(else
+								(let ((o (get by (car todo) #f)))
+									(if o
+										(loop (fold (λ (t r) (cons (cdr r) t)) (cdr todo) (caddr o)) (put keep (car todo) #t))
+										(loop (cdr todo) keep)))))))))
+
+		# the file of entries in run's format: (CHUNKS DECLARATIONS SHARED ...), or a message, which says when
+		# the declaration that does not link was read from the cache; with --prune ROOTS only what they refer
+		# to, transitively, and (CHUNKS DECLARATIONS SHARED (kept NAME ...)), the names of its terms and theorems
 		(define (output run entries done)
 			(let ((r (entries-pieces run entries done)))
 				(define (cached? name)
 					(any (λ (e) (and (eq? (cadddr e) 'cached) (logical? (cadr e)) (eq? (decl-name (cadr e)) name))) entries))
-				(if (or (string? r) (eq? (opt run 'format) 'mmu))
-					r
+				(let* ((p (if (and (pair? r) (opt run 'prune)) (prune (car r) (opt run 'prune)) (cons (and (pair? r) (car r)) #f)))
+						(objects (if (pair? p) (car p) p)) (kept (and (pair? p) (cdr p))))
+				(cond
+					((or (string? r) (eq? (opt run 'format) 'mmu)) r)
+					((string? p) p)
+					(else
 					(let ((mmb
 								(call/cc
 									(λ (k)
-										(mmb-link (car r) (opt run 'strip)
+										(mmb-link objects (opt run 'strip)
 											(λ (m name)
 												(k
 													(if (cached? name)
 														(msg m "; " name " is from the result cache " (opt run 'cache)
 															": run with no cache, or delete that directory to have it made again")
 														m))))))))
-						(if (string? mmb) mmb (cons mmb (cdr r)))))))
+						(cond
+							((string? mmb) mmb)
+							(kept (list mmb (length objects) (caddr r) (cons 'kept kept)))
+							(else (cons mmb (cdr r))))))))))
 
 		(define (strip-conv p)
 			(cond
@@ -261,7 +288,7 @@
 						(and (all number? path) (memq field '(expected actual))
 							(list (if (eq? field 'expected) 'expected-term 'actual-term) field path))))))
 
-		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--profile] [--emit FILE] [--out FILE.mmu | --out FILE.mmb [--strip]] [--cache DIR] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING] [--negative-control FILE.mmu]")
+		(define usage "usage: ya-lisp PROOF-FILE check [--only NAME [--repeat N]] [--store c|ref] [--errors line|sexp] [--fuel N] [--steps] [--profile] [--emit FILE] [--out FILE.mmu | --out FILE.mmb [--strip] [--prune NAME,...]] [--cache DIR] [--mmu FILE] [--variants FILE] [--expand FIELD@PATH] [--param STRING] [--negative-control FILE.mmu]")
 
 		# run with its format, that of --out's file, MMB when there is none; or a message
 		(define (with-format run)
@@ -294,6 +321,13 @@
 									((equal? k "--repeat") (let ((n (string->number v 10))) (if (and n (>= n 0)) (loop more (put run 'repeat n)) usage)))
 									((equal? k "--emit") (loop more (put run 'emit v)))
 									((equal? k "--out") (loop more (put run 'out v)))
+									((equal? k "--prune")
+										(let ((names (let split ((cs (string->list v)) (cur '()) (out '()))
+													(cond
+														((null? cs) (reverse (if (null? cur) out (cons (list->string (reverse cur)) out))))
+														((eqv? (car cs) #\,) (split (cdr cs) '() (if (null? cur) out (cons (list->string (reverse cur)) out))))
+														(else (split (cdr cs) (cons (car cs) cur) out))))))
+											(if (null? names) usage (loop more (put run 'prune (map string->symbol names))))))
 									((equal? k "--base") (loop more (put run 'base v)))
 									((equal? k "--cache") (loop more (put run 'cache v)))
 									((equal? k "--mmu") (loop more (put run 'mmu v)))
@@ -395,12 +429,17 @@
 								((pair? errors) (refuse path "out: " path " not written, " (length errors) " errors") #f)
 								((opt run 'only) (refuse path "out: " path " not written: --only elaborates 1 theorem") #f)
 								(else
-									(let ((r (output run pubs done)))
+									(lets ((r (output run pubs done))
+											(kept (and (pair? r) (pair? (cdddr r)) (pair? (cadddr r)) (eq? (car (cadddr r)) 'kept) (cdr (cadddr r)))))
 										(cond
 											((string? r) (refuse path "out: " path " not written: " r) #f)
+											((and kept
+													(not (write-file-string fs (string-append path ".keep")
+														(string-concatenate (map (λ (n) (string-append (symbol->string n) "\n")) kept)))))
+												(unwritten "out" (string-append path ".keep")) #f)
 											((write-file fs path (car r))
 												(say sys "out: " path ": " (cadr r) " declarations, " (fold + 0 (map bytevector-length (car r))) " bytes, "
-													(caddr r) " shared subproofs")
+													(caddr r) " shared subproofs" (if kept (msg ", pruned to the closure of " (opt run 'prune) ", their names in " path ".keep") ""))
 												#t)
 											(else (unwritten "out" path) #f)))))))
 					(say sys (opt run 'file) ": " (length done) " theorems elaborated and replay-checked, " (length errors) " errors"

@@ -1,0 +1,112 @@
+import "../bridge/cc/pimage.mm0";
+import "../bridge/cc/bun.mm0";
+import "../bridge/cc/pej3.mm0";
+import "../cc/full/bk/cv.mm0";
+import "../../R3.1.3/bk/main.mm0";
+--| sxc_bk_e2e's hJ, hT and hH by equations a run decides: no entry values, no tables, no heap or 1 of its declared length
+theorem sxc_bkJ0 (Li Di: class) {j: set}: $ c_bk_k Li sx_Z = sx_Z ->
+  A. j (sx_isNat j -> paLT (natv j) (natv (c_bk_k Li sx_Z)) -> paLT (natv j) (natv (c_irl_len (c_bk_dp (c_p4_old Di)))) /\
+    sxbv_kd (c_irl_nth_or (c_bk_sig Li sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old Di)) j (sx_wordV sx_Z))) $;
+theorem sxc_bkT0 (Di: class) {s t: set}: $ c_irl_len (c_bk_dt (c_p4_old Di)) = sx_Z ->
+  A. s (sx_isNat s -> A. t (sx_isNat t -> paLT (natv s) (natv (c_irl_len (c_bk_dt (c_p4_old Di)))) ->
+    paLT (natv t) (natv (c_bk_ncell (c_p4_old Di))) ->
+    paLT (natv t) (natv (c_irl_len (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)))) /\
+    sxbv_kd (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z))
+      (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)) t (sx_wordV sx_Z)))) $;
+theorem sxc_bkH0 (Di: class): $ c_p4_nh Di = sx_Z -> sxpb_hOk Di $;
+theorem sxc_bkH1 (Di: class): $ c_p4_nh Di = sx_B1 sx_Z -> list_len (c_p4_hbytes Di sx_Z) = c_p4_hlen Di sx_Z -> sxpb_hOk Di $;
+--| The end-to-end corollary of `ya-prove sx` on the backend (work/SX/cmd/bk.scm): its theorem `p4c_compile_cv Li Di =
+--| sx_ok O` over cc/full/bk/cv's export, typed blocks and data, the kinds of block 0's entry values (hJ) and of the
+--| table cells (hT), the heaps' widths (hH) and the source fragment at the decoded blocks `sxb_gl (sxb_blkG sxb_codeG)
+--| Li` and data `sxb_data (sxb_cvG sxb_codeG) Di` (hS) give R3's `p4c_refines` for the ELF `sxb_bytes O`: every exiting
+--| run of it from a loaded start emits no event and has a source run from block 0 at a configuration `c0` of a world
+--| `w` holding the declared cells and octets, exiting with the same status
+theorem sxc_bk_e2e (Li Di O: class) (c0 w p r tr bit: set) {k a c o j s t: set}
+  (hc: $ p4c_compile_cv Li Di = sx_ok O $)
+  (hL: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) Li $)
+  (hD: $ sx_isc_Data sxt_c_CodeVal Di $)
+  (hJ: $ A. j (sx_isNat j -> paLT (natv j) (natv (c_bk_k Li sx_Z)) -> paLT (natv j) (natv (c_irl_len (c_bk_dp (c_p4_old Di)))) /\
+    sxbv_kd (c_irl_nth_or (c_bk_sig Li sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old Di)) j (sx_wordV sx_Z))) $)
+  (hT: $ A. s (sx_isNat s -> A. t (sx_isNat t -> paLT (natv s) (natv (c_irl_len (c_bk_dt (c_p4_old Di)))) ->
+    paLT (natv t) (natv (c_bk_ncell (c_p4_old Di))) ->
+    paLT (natv t) (natv (c_irl_len (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)))) /\
+    sxbv_kd (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z))
+      (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)) t (sx_wordV sx_Z)))) $)
+  (hH: $ sxpb_hOk Di $)
+  (hS: $ p4c_src (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) $):
+  $ p4c_init (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) c0 w ->
+    a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> p4c_run (sxb_bytes O) p r tr bit ->
+    zEmpty tr /\ E. c E. o ((yReach (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c0 c /\
+      yRun (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c o) /\ yExit word_V o bit) $;
+--| hL, hD, hJ, hT and hH of sxc_bk_e2e as 1, which yaircc.sh proves per run (`sxy_premises`)
+def sxc_bkPrem (Li Di: class) {.j .s .t: set}: wff =
+  $ (((sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) Li /\ sx_isc_Data sxt_c_CodeVal Di) /\
+    A. j (sx_isNat j -> paLT (natv j) (natv (c_bk_k Li sx_Z)) -> paLT (natv j) (natv (c_irl_len (c_bk_dp (c_p4_old Di)))) /\
+      sxbv_kd (c_irl_nth_or (c_bk_sig Li sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old Di)) j (sx_wordV sx_Z)))) /\
+    A. s (sx_isNat s -> A. t (sx_isNat t -> paLT (natv s) (natv (c_irl_len (c_bk_dt (c_p4_old Di)))) ->
+      paLT (natv t) (natv (c_bk_ncell (c_p4_old Di))) ->
+      paLT (natv t) (natv (c_irl_len (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)))) /\
+      sxbv_kd (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z))
+        (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)) t (sx_wordV sx_Z))))) /\ sxpb_hOk Di $;
+--| sxc_bk_e2e with the premises a run proves as sxc_bkPrem
+theorem sxc_bk_e2eP (Li Di O: class) (c0 w p r tr bit: set) {k a c o j s t: set}
+  (hc: $ p4c_compile_cv Li Di = sx_ok O $) (hP: $ sxc_bkPrem Li Di $)
+  (hS: $ p4c_src (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) $):
+  $ p4c_init (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) c0 w ->
+    a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> p4c_run (sxb_bytes O) p r tr bit ->
+    zEmpty tr /\ E. c E. o ((yReach (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c0 c /\
+      yRun (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c o) /\ yExit word_V o bit) $;
+--| hJ and hT with entry values and tables: sxbv_kd from the heads of a type and a value
+theorem sxc_kdW (Y V: class): $ sx_head Y = sym_tWord -> sx_head V = sym_wordV -> sxbv_kd Y V $;
+theorem sxc_kdC (Y V: class): $ sx_head Y = sym_tCode -> sx_head V = sym_codeV -> sxbv_kd Y V $;
+theorem sxc_kdT (Y V: class): $ sx_head Y = sym_tTable -> sx_head V = sym_handleV -> sxbv_kd Y V $;
+theorem sxc_kdM (Y V: class): $ sx_head Y = sym_tMem -> sx_head V = sym_handleV -> sxbv_kd Y V $;
+theorem sxc_kdH (Y Y2 V V2: class): $ sx_head Y = sx_head Y2 -> sx_head V = sx_head V2 -> sxbv_kd Y2 V2 -> sxbv_kd Y V $;
+theorem sxc_bkJhY (Li J N: class): $ J = N ->
+  sx_head (c_irl_nth_or (c_bk_sig Li sx_Z) J (sx_tWord sx_w1)) = sx_head (c_irl_nth_or (c_bk_sig Li sx_Z) N (sx_tWord sx_w1)) $;
+theorem sxc_bkJhV (Di J N: class): $ J = N ->
+  sx_head (c_irl_nth_or (c_bk_dp (c_p4_old Di)) J (sx_wordV sx_Z)) = sx_head (c_irl_nth_or (c_bk_dp (c_p4_old Di)) N (sx_wordV sx_Z)) $;
+theorem sxc_bkThV (Di S J N: class): $ J = N ->
+  sx_head (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) S sx_Z)) J (sx_wordV sx_Z)) =
+    sx_head (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) S sx_Z)) N (sx_wordV sx_Z)) $;
+--| Bounds `B .. N`: block 0's entry values below N of their parameters' kinds (J), table S's cells below N of its
+--| kind (C), the tables below N of C cells each, of their kinds (O); `I .. N` the case N alone. B at 0, and B at N
+--| and I at N give B at N + 1
+def sxc_bkJB (Li Di N: class) {.j: set}: wff = $ A. j (sx_isNat j -> paLT (natv j) (natv N) ->
+  sxbv_kd (c_irl_nth_or (c_bk_sig Li sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old Di)) j (sx_wordV sx_Z))) $;
+def sxc_bkJI (Li Di N: class) {.j: set}: wff = $ A. j (sx_isNat j -> j = N ->
+  sxbv_kd (c_irl_nth_or (c_bk_sig Li sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old Di)) j (sx_wordV sx_Z))) $;
+theorem sxc_bkJIi (Li Di N: class) {j: set}: $ A. j (sx_isNat j -> j = N ->
+  sxbv_kd (c_irl_nth_or (c_bk_sig Li sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old Di)) j (sx_wordV sx_Z))) ->
+  sxc_bkJI Li Di N $;
+theorem sxc_bkJB0 (Li Di: class): $ sxc_bkJB Li Di sx_Z $;
+theorem sxc_bkJS (Li Di N M: class): $ sx_isNat N -> nat_inc N = M -> sxc_bkJB Li Di N -> sxc_bkJI Li Di N -> sxc_bkJB Li Di M $;
+def sxc_bkCB (Di S N: class) {.t: set}: wff = $ A. t (sx_isNat t -> paLT (natv t) (natv N) ->
+  sxbv_kd (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) S sx_Z)) (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) S sx_Z)) t (sx_wordV sx_Z))) $;
+def sxc_bkCI (Di S N: class) {.t: set}: wff = $ A. t (sx_isNat t -> t = N ->
+  sxbv_kd (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) S sx_Z)) (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) S sx_Z)) t (sx_wordV sx_Z))) $;
+theorem sxc_bkCIi (Di S N: class) {t: set}: $ A. t (sx_isNat t -> t = N ->
+  sxbv_kd (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) S sx_Z)) (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) S sx_Z)) t (sx_wordV sx_Z))) ->
+  sxc_bkCI Di S N $;
+theorem sxc_bkCB0 (Di S: class): $ sxc_bkCB Di S sx_Z $;
+theorem sxc_bkCS (Di S N M: class): $ sx_isNat N -> nat_inc N = M -> sxc_bkCB Di S N -> sxc_bkCI Di S N -> sxc_bkCB Di S M $;
+def sxc_bkOB (Di C N: class) {.s: set}: wff = $ A. s (sx_isNat s -> paLT (natv s) (natv N) ->
+  c_irl_len (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)) = C /\ sxc_bkCB Di s C) $;
+def sxc_bkOI (Di C N: class) {.s: set}: wff = $ A. s (sx_isNat s -> s = N ->
+  c_irl_len (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)) = C /\ sxc_bkCB Di s C) $;
+theorem sxc_bkOB0 (Di C: class): $ sxc_bkOB Di C sx_Z $;
+theorem sxc_bkOS (Di C N M: class): $ sx_isNat N -> nat_inc N = M -> sxc_bkOB Di C N -> sxc_bkOI Di C N -> sxc_bkOB Di C M $;
+--| hJ from block 0's K parameters and K entry values, each of its parameter's kind
+theorem sxc_bkJn (Li Di K: class) {j: set}: $ c_bk_k Li sx_Z = K -> c_irl_len (c_bk_dp (c_p4_old Di)) = K -> sxc_bkJB Li Di K ->
+  A. j (sx_isNat j -> paLT (natv j) (natv (c_bk_k Li sx_Z)) -> paLT (natv j) (natv (c_irl_len (c_bk_dp (c_p4_old Di)))) /\
+    sxbv_kd (c_irl_nth_or (c_bk_sig Li sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old Di)) j (sx_wordV sx_Z))) $;
+--| hT from NT tables of C cells each, each cell of its table's kind: table S's case, and the assembly
+theorem sxc_bkTat (Di S C: class): $ c_irl_len (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) S sx_Z)) = C ->
+  sxc_bkCB Di S C -> sxc_bkOI Di C S $;
+theorem sxc_bkTn (Di NT C: class) {s t: set}: $ c_irl_len (c_bk_dt (c_p4_old Di)) = NT -> c_bk_ncell (c_p4_old Di) = C ->
+  sxc_bkOB Di C NT ->
+  A. s (sx_isNat s -> A. t (sx_isNat t -> paLT (natv s) (natv (c_irl_len (c_bk_dt (c_p4_old Di)))) ->
+    paLT (natv t) (natv (c_bk_ncell (c_p4_old Di))) ->
+    paLT (natv t) (natv (c_irl_len (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)))) /\
+    sxbv_kd (sx_arg2 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z))
+      (c_irl_nth_or (sx_arg3 (c_irl_nth_or (c_bk_dt (c_p4_old Di)) s sx_Z)) t (sx_wordV sx_Z)))) $;

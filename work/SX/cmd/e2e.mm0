@@ -1,0 +1,12 @@
+import "../top/final.mm0";
+--| The command's theorem on the compiler, `c_r34_compile Mi Ai Bi Ki = sx_ok O` (the typed SX module, arguments,
+--| budget and table exponent, O the octets written), and the old premises for the decoded module give
+--| `sxtop_final` for the ELF `sxb_bytes O`: every exiting run of it is silent and a return or a trap of WASM
+theorem sxc_e2e (Mi Ai Bi Ki O: class) (p r tr bit: set) {k: set}
+  (hc: $ c_r34_compile Mi Ai Bi Ki = sx_ok O $)
+  (hMi: $ sx_isc_Module Mi $) (hAi: $ sx_isc_Seq sxt_Nat Ai $) (hBi: $ sx_isNat Bi $) (hKi: $ sx_isNat Ki $)
+  (hp: $ (ws_valid (sxb_mod Mi) /\ fg_room (sxb_mod Mi) (natv Bi) (r34_depth (sxb_mod Mi))) /\
+    (fg_stk (ws_params (fe_fn (sxb_mod Mi) mz)) (sxb_nats Ai) /\ paLT (natv Ki) u20) $):
+  $ a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> p4c_run (sxb_bytes O) p r tr bit ->
+    zEmpty tr /\ ((bit = mz /\ E. k fe_wRet (sxb_mod Mi) (natv Bi) (sxb_nats Ai) k) \/
+      (bit = u1 /\ fe_wTrap (sxb_mod Mi) (natv Bi) (sxb_nats Ai))) $;

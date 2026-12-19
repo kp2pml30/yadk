@@ -1,0 +1,6 @@
+import "../lemmas.mm0";
+import "../../cc/full/fe/wasm.mm0";
+theorem ty_nat: $ sx_isNat (sx_B0 (sx_B0 (sx_B1 sx_Z))) $;
+theorem ty_mod: $ sx_isc_Module (sx_Module (sx_SCons (sx_Func (sx_SCons sx_I32 sx_SNil) sx_SNil sx_SNil
+  (sx_CCons (sx_C32 (sx_B0 (sx_B1 sx_Z))) (sx_CCons (sx_Block sx_SNil (sx_CCons (sx_Br sx_Z) sx_CNil)) sx_CNil)) (sx_B1 sx_Z)) sx_SNil)
+  (sx_B1 sx_Z) (sx_SCons (sx_B0 (sx_B1 sx_Z)) sx_SNil)) $;

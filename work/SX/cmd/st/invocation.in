@@ -1,0 +1,12 @@
+(Module
+	(SCons
+		(Func (SCons I32 SNil) (SCons I32 SNil) SNil
+			(CCons (C32 0) (CCons (C32 683) (CCons (Store 0 0) (CCons (C32 0) (CCons (Load 0 0) (CCons (C32 171) (CCons S32
+				(CCons (Load 0 65535) (CCons (Load 0 1) (CCons (C32 1) (CCons S32 (CCons (Load 0 65535) CNil))))))))))))
+			2)
+		SNil)
+	1
+	(SCons 0 (SCons 1 SNil)))
+(SCons 1 SNil)
+9
+5
