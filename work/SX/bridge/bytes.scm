@@ -5,7 +5,7 @@
 		(core mm1)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(prefix (only (SX bridge bridge) F) SX/bridge/bridge:))
-	(export F sxb-numv sxb-num-nat sxb-flat sxb-sx-chain sxb-sx-numv sxb-proj sxb-exps sxb-decl-value sxb-bridge sxb-lit-elem sxb-sx-list)
+	(export F sxb-numv sxb-num-nat sxb-flat sxb-sx-chain sxb-sx-numv sxb-proj sxb-exps sxb-decl-value sxb-bridge sxb-lit-elem sxb-sx-list num-add)
 	(begin
 		(define F (unit "SX/bridge/bytes"))
 		(import-unit F SX/bridge/bridge:F)

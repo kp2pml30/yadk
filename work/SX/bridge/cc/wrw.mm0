@@ -4,3 +4,20 @@ import "../nat/xlen.mm0";
 theorem sxc_x_at (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> natv (c_x_at T K) = x_at (sxb_bytes T) (natv K) $;
 theorem sxc_wr_sys (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> (c_wr_sys T K = sx_True <-> wr_sys (sxb_bytes T) (natv K)) $;
 theorem sxc_wr_insLen (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> natv (c_wr_insLen T K) = wr_insLen (sxb_bytes T) (natv K) $;
+--| The callers of `c_wr_off`, its bridge at the offset used as the last premise
+theorem sxc_wr_rip (T K: class): $ sx_isList sxt_Nat T -> sx_isNat K -> natv (c_wr_off T K) = wr_off (sxb_bytes T) (natv K) ->
+  natv (c_wr_rip T K) = wr_rip (sxb_bytes T) (natv K) $;
+theorem sxc_wr_imm (T V F N K: class): $ sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isNat K ->
+  natv (c_wr_off T N) = wr_off (sxb_bytes T) (natv N) ->
+  natv (c_wr_imm T V F N K) = wr_imm (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv K) $;
+theorem sxc_wr_enc (T V F N K: class): $ sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isNat K ->
+  natv (c_wr_off T N) = wr_off (sxb_bytes T) (natv N) ->
+  sxb_bytes (c_wr_enc T V F N K) = wr_enc (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv K) $;
+theorem sxc_wr_size (T N D: class): $ sx_isList sxt_Nat T -> sx_isNat N -> sx_isList sxa_byteT D ->
+  natv (c_wr_off T N) = wr_off (sxb_bytes T) (natv N) -> natv (c_wr_size T N D) = wr_size (sxb_bytes T) (natv N) (sxb_bytes D) $;
+--| The image, given also the code's bridge and its length
+theorem sxc_wr_image (T V F N D: class): $ sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N ->
+  sx_isList sxa_byteT D -> natv (c_wr_off T N) = wr_off (sxb_bytes T) (natv N) ->
+  sxb_bytes (c_wr_code T V F N N) = wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv N) ->
+  ws_len (sxb_bytes (c_wr_code T V F N N)) = wr_off (sxb_bytes T) (natv N) ->
+  sxb_bytes (c_wr_image T V F N D) = wr_image (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (sxb_bytes D) $;
