@@ -183,8 +183,9 @@
 				empty (zip cons (iota 0 1 (length names)) names)))
 
 		# intros added to the option's, those in the environment: sx_sized of values ((SX eval lemmas))
-		# by structure first: on a case lemma's variables, sx_natSized would assume them Nats
-		(define sized-intros '(sxe_sized sxe_lsized sx_lsizedZ sx_natSized ws_natSet pZeroNat sxe_tb0Nat sxe_tb1Nat))
+		# by structure, before any option's, as sx_isTSized would search every type T; then by Nats
+		(define sized-first '(sxe_sized sxe_lsized sx_lsizedZ))
+		(define sized-intros '(sx_natSized ws_natSet pZeroNat sxe_tb0Nat sxe_tb1Nat))
 
 		(define (sx-eval-start env prefix . options)
 			(let* ((o (if (pair? options) (car options) '()))
@@ -195,7 +196,10 @@
 					(list (cons 'env env) (cons 'prefix prefix) (cons 'n 0) (cons 'out '())
 						(cons 'csyms (fold (λ (m n) (let ((s (ctor-sym env n))) (if s (put m n s) m))) empty (cadr (env-names env))))
 						(cons 'sdefs (fold (λ (m n) (if (sym-def? env n) (put m n #t) m)) empty (cadr (env-names env))))
-						(cons 'intros (intro-index env (append (opt 'intros) (filter (λ (n) (and (env-thm env n) (not (memq n (opt 'intros))))) sized-intros)))) (cons 'ctors (opt 'ctors))
+						(cons 'intros
+							(let ((have (λ (ns) (filter (λ (n) (and (env-thm env n) (not (memq n (opt 'intros))))) ns))))
+								(intro-index env (append (have sized-first) (opt 'intros) (have sized-intros)))))
+						(cons 'ctors (opt 'ctors))
 						(cons 'rules (by-lhs (map (λ (n) (rule-of env n)) (opt 'rules))))
 						(cons 'nerules (by-lhs (map (λ (n) (rule-of env n)) (opt 'nes))))
 						(cons 'eqs (by-head (opt 'equations) (λ (n) n)))
