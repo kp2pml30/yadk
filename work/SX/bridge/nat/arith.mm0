@@ -11,3 +11,6 @@ theorem sxn_ind2 (P X Y: class) {x y: set} (hZ: $ sx_isNat y -> ws_pr sx_Z y e. 
   (h10: $ sx_isNat x -> sx_isNat y -> ~ y = sx_Z -> ws_pr x y e. P -> ws_pr (sx_B1 x) (sx_B0 y) e. P $)
   (h11: $ sx_isNat x -> sx_isNat y -> ws_pr x y e. P -> ws_pr (sx_B1 x) (sx_B1 y) e. P $):
   $ sx_isNat X -> sx_isNat Y -> ws_pr X Y e. P $;
+theorem sxn_dblV (X: class): $ sx_isNat X -> natv (nat_dbl X) = Tb0 (natv X) $;
+theorem sxn_incV (X: class): $ sx_isNat X -> natv (nat_inc X) = ms (natv X) $;
+theorem sxn_addV (X Y: class): $ sx_isNat X -> sx_isNat Y -> natv (nat_add X Y) = pAdd (natv X) (natv Y) $;
