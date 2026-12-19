@@ -1,0 +1,11 @@
+# #false if a sorts first, 0 if equal, else 1: bytes unsigned, a proper prefix first
+(print (bytes-compare (bytevector 1 2) (bytevector 1 2)))
+(print (bytes-compare (bytevector 1 2) (bytevector 1 3)))
+(print (bytes-compare (bytevector 1 3) (bytevector 1 2)))
+(print (bytes-compare (bytevector 1) (bytevector 1 0)))
+(print (bytes-compare (bytevector 1 0) (bytevector 1)))
+(print (bytes-compare (bytevector) (bytevector)))
+(print (bytes-compare (bytevector 255) (bytevector 1)))
+(print (bytes-compare "hyp10" "hyp9"))
+(print (bytes-compare "ab" "abc"))
+(print (bytes-compare "z" (bytevector 200)))

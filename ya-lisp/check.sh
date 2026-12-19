@@ -15,6 +15,7 @@ bash ya-lisp/regression/many-arguments.sh "$package/bin/ya-lisp"
 bash ya-lisp/regression/profile.sh "$package/bin/ya-lisp"
 "$package/bin/ya-lisp" ya-lisp/regression/fasl-properties.scm
 "$package/bin/ya-lisp" ya-lisp/regression/string-equality.scm
+"$package/bin/ya-lisp" ya-lisp/regression/heap.scm
 
 # Owl's runner and the build write under the source root. Use a private working copy.
 scratch=$(mktemp -d)

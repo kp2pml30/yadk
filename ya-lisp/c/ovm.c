@@ -30,6 +30,10 @@ static const byte heap[] = {
 #define SLACK                (1024 * 8) /* words a function body may allocate before the next call */
 #define MEMPAD               ((NR + 2) * 8) /* words after memend, for starting a collection */
 #define MINGEN               (1024 * 32) /* free words below which a collection is a full one */
+/* A full collection leaves half the live words free, at least NURSERY and at most the larger of HEADROOM
+   and an eighth of them: past 2 GiB live the heap still grows geometrically */
+#define NURSERY              ((intptr_t)(16 << 20) / W) /* words of 16 MiB */
+#define HEADROOM             ((intptr_t)(256 << 20) / W) /* words of 256 MiB */
 #define INITCELLS            100000
 #define allocate(v, size, to) (to = (v)->fp, (v)->fp += size)
 #define A0                   R[*ip]
@@ -177,13 +181,16 @@ static word *gc(struct vm *v, word size, word *regs) {
    if (v->genstart == v->memstart) {
       intptr_t heapsize = v->memend - v->memstart;
       intptr_t nused = heapsize - nfree;
+      intptr_t cap = nused / 8 > HEADROOM ? nused / 8 : HEADROOM;
+      intptr_t want = nused / 2 < cap ? nused / 2 : cap;
+      want = want > NURSERY ? want : NURSERY;
       nfree -= size + MEMPAD; /* what could be cut off */
-      if (nfree < heapsize / 3)
-         /* grow by the request and ~10% of the heap when less than a third is free */
-         regs = adjust_heap(v, regs, size + nused / 10 + 4096);
-      else if (nfree > heapsize / 2)
-         /* shrink by 10% of the free space when more than half is free */
-         regs = adjust_heap(v, regs, -(nfree / 10));
+      if (nfree < want)
+         /* grow to leave the request and want free */
+         regs = adjust_heap(v, regs, want - nfree + 4096);
+      else if (nfree > 3 * want)
+         /* shrink halfway to 2 * want free */
+         regs = adjust_heap(v, regs, -((nfree - 2 * want) / 2));
       v->genstart = regs; /* always start new generation */
    } else if (nfree < MINGEN || nfree < (intptr_t)(size * 2)) {
       v->genstart = v->memstart; /* start full generation */
@@ -496,6 +503,15 @@ static word write_file_atomic(const char *path, word chunks) {
 }
 
 #include "cache-sweep.h"
+
+/* a b → #false if a's bytes sort first, 0 if equal, 1 if after, 2 unless both are raw */
+static inline word bytes_compare(word a, word b) {
+   if (!allocp(a) || !allocp(b) || !rawp(V(a)) || !rawp(V(b)))
+      return F(2);
+   size_t na = payl_len(V(a)), nb = payl_len(V(b));
+   int c = memcmp((byte *)a + W, (byte *)b + W, na < nb ? na : nb);
+   return c < 0 || (!c && na < nb) ? IFALSE : !c && na == nb ? F(0) : F(1);
+}
 
 /* Keep infrequent filesystem paths, including cache collection, out of the opcode loop. */
 [[gnu::cold, gnu::noinline]] static word prim_sys(word op, word a, word b) {
@@ -1082,6 +1098,10 @@ apply: /* apply something at ob to values in regs */
          A4 = res;
          NEXT(5); }
       case 63: /* sys-prim op a b c r */
+         if (A0 == F(17)) { /* bytes-compare, hot in interning: no effect, so jobs may call it too */
+            A4 = bytes_compare(A1, A2);
+            NEXT(5);
+         }
          if (v->par && A0 != F(7) && A0 != F(8)) { /* a par-map job has no effects but writing to a port */
             ROOM(8);
             error(62, mkstring(v, "par-map: a system call in a job"), A0);

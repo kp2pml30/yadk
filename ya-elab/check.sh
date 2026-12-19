@@ -30,4 +30,5 @@ bash ya-elab/tests/sx-cc.sh "$lisp" "$scratch"
 bash ya-elab/tests/sx-fe.sh "$lisp"
 bash ya-elab/tests/sx-export.sh "$lisp"
 bash ya-elab/tests/sx-rec.sh "$lisp"
+bash work/SX/eval/check.sh
 echo OK

@@ -1,7 +1,10 @@
 # Bridges from exported SX defs to the old defs
 
 A bridge of an exported def `g` to an old def `o` is `to_Y (g X) = o (to_X X)` (or `<->` when `o` is a wff) for
-typed `X`, where `to_T` decodes an SX value into the old encoding. Gate: `ya-elab/corpus/check.sh --test SX-bridge`.
+typed `X`, where `to_T` decodes an SX value into the old encoding. Gate: `ya-elab/corpus/check.sh --test SX-bridge
+SX-bridge-nat` (`SX-bridge-nat` the Nat library `nat/`, headline `nat/demo`, over the compiler's `cc/full/base` and
+`cc/full/bk/emit`); the generated `nat/case.mm0` against its items: `ya-elab/tests/sx-bridge/mm0.scm`, run by
+`ya-elab/tests/sx-export.sh`.
 Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
 `.local/prove/bin/ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (new files must be in the Git index).
 

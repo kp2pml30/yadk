@@ -22,8 +22,8 @@
 enum { DONE, FAILED, FAILED_TEXT }; /* a job's result: a value, an error blob, an error message */
 
 struct job {
-   byte *in, *out;
-   size_t in_len, out_len;
+   byte *in, *out, *share; /* share: what its dependents take, if not out */
+   size_t in_len, out_len, share_len;
    int status;
    size_t *deps, ndeps; /* jobs before it whose results it takes */
    int started, finished;
@@ -193,7 +193,7 @@ void par_free(struct par *p) {
    if (!p)
       return;
    for (size_t i = 0; i < p->n; i++)
-      free(p->jobs[i].in), free(p->jobs[i].out), free(p->jobs[i].deps);
+      free(p->jobs[i].in), free(p->jobs[i].out), free(p->jobs[i].share), free(p->jobs[i].deps);
    free(p->jobs);
    free(p->image);
    pthread_mutex_destroy(&p->lock);
@@ -332,8 +332,10 @@ word par_take_room(const word *args) {
    struct job *job = &v->par->jobs[v->job];
    word room = blob_room(job->in_len);
    if (v->par->dag)
-      for (size_t d = 0; d < job->ndeps; d++)
-         room += 3 + blob_room(v->par->jobs[job->deps[d]].out_len);
+      for (size_t d = 0; d < job->ndeps; d++) {
+         const struct job *dep = &v->par->jobs[job->deps[d]];
+         room += 3 + blob_room(dep->share ? dep->share_len : dep->out_len);
+      }
    return room + 3;
 }
 
@@ -353,12 +355,13 @@ word par_take(const word *args) {
    word res = INULL;
    for (size_t d = job->ndeps; d--;) {
       struct job *dep = &v->par->jobs[job->deps[d]];
-      res = ext_cons(bytes_blob(dep->out, dep->out_len), res);
+      res = ext_cons(dep->share ? bytes_blob(dep->share, dep->share_len) : bytes_blob(dep->out, dep->out_len), res);
    }
    return ext_cons(in, res);
 }
 
-/* ok? blob → #true: the job in flight's result blob, or its error blob */
+/* ok? blob share → #true: the job in flight's result blob, or its error blob; share #false or the
+   blob its dependents take instead of the result */
 word par_put(const word *args) {
    struct vm *v = cur_vm;
    struct job *job;
@@ -367,6 +370,10 @@ word par_put(const word *args) {
    job = &v->par->jobs[v->job];
    if (!blob_bytes(args[1], &job->out, &job->out_len))
       return ext_fail("not a blob", args[1]);
+   if (args[2] != IFALSE && !blob_bytes(args[2], &job->share, &job->share_len)) {
+      free(job->out), job->out = NULL;
+      return ext_fail("not a blob", args[2]);
+   }
    pthread_mutex_lock(&v->par->lock);
    if (args[0] == IFALSE) {
       job->status = FAILED;
@@ -538,17 +545,53 @@ word image_encode(const word *args) {
    return res;
 }
 
+/* the length of a symbol's name, a flat string, or -1 */
+static long name_len(word sym) {
+   word s = G(sym, 1), h = allocp(s) ? V(s) : 0;
+   if (!h)
+      return -1;
+   if (rawp(h))
+      return (h >> TPOS & 31) == TSTRING ? (long)payl_len(h) : -1;
+   return (h >> TPOS & 63) == TSTRINGWIDE ? (long)objsize(h) - 1 : -1;
+}
+
+static word name_at(word s, long i) {
+   return rawp(V(s)) ? ((byte *)s)[W + i] : immval(G(s, i + 1));
+}
+
+/* by name as (owl intern) orders them, symbols of other names last */
+static int by_name(const void *a, const void *b) {
+   word x = *(const word *)a, y = *(const word *)b;
+   long nx = name_len(x), ny = name_len(y);
+   if (nx < 0 || ny < 0)
+      return (nx < 0) - (ny < 0);
+   word s = G(x, 1), t = G(y, 1);
+   for (long i = 0; i < nx && i < ny; i++) {
+      word c = name_at(s, i), d = name_at(t, i);
+      if (c != d)
+         return c < d ? -1 : 1;
+   }
+   return (nx > ny) - (nx < ny);
+}
+
 static uint symbols_of(word root, int cons, word *out) {
    struct reach r;
    uint n = 0;
    reach(&r, root);
+   word *syms = cons ? malloc(r.n * sizeof(word) + 1) : NULL;
    for (size_t i = 0; i < r.n; i++)
       if (!rawp(V(r.all[i])) && (V(r.all[i]) >> TPOS & 63) == 4) {
+         if (syms)
+            syms[n] = r.all[i];
          n++;
-         if (cons)
-            *out = ext_cons(r.all[i], *out);
       }
    reach_free(&r);
+   if (syms) {
+      qsort(syms, n, sizeof(word), by_name);
+      for (uint i = 0; i < n; i++) /* the greatest first, as (owl intern) builds its tree fastest */
+         *out = ext_cons(syms[i], *out);
+      free(syms);
+   }
    return n;
 }
 
@@ -556,7 +599,7 @@ word image_symbols_room(const word *args) {
    return 3 * (word)symbols_of(args[0], 0, NULL);
 }
 
-/* x → the symbols it reaches */
+/* x → the symbols it reaches, by name descending */
 word image_symbols(const word *args) {
    word res = INULL;
    symbols_of(args[0], 1, &res);

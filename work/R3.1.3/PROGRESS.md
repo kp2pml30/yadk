@@ -90,7 +90,9 @@ Brief: `.local/roadmap/tasks/R3.1.3-P2.md`. `stagefe.py` stages R2.2-zf.1b and R
 ## WASM With Byte Memory To amd64 (P5)
 
 - 2026-12-18: `top/` joins P3 and P4b: `r34_refines`, `r34_e2e` (`top/r34.mm0`, root `p5`) are R3.4a's statements without
-  `fe_noMem`, over `p4c_*`. The extent premise is the last octet of the image below `2^31`. The templates are accepted by
+  `fe_noMem`, over `p4c_*`. The extent premise bounds the address one past the last octet of the image by `2^31`, so
+  not every module of R3.4a is covered: one that declares 32,704 pages or more and never accesses them is refused here,
+  as its memory is in the image. The templates are accepted by
   typing rules (`top/rules.scm`, `top/kinds.scm`, `top/ends.scm`) that `top/gen.scm` applies, not by generated proofs
 - 2026-12-18: `top/witness.mm0`: `fg2_mod`, with a store, loads and an access out of bounds, meets every premise at budget
   9 and tables of 32 cells; every exiting run of its image exits 1. `top/size.scm` bounds a block by `2^21` slots,

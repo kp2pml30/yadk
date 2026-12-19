@@ -1,0 +1,24 @@
+{
+	"spec": [
+		[
+			"tree-inv-arg",
+			"(sx_arg2 X e. T /\\ sx_isTree T (sx_arg3 X))",
+			"(sx_arg3 X e. T /\\ sx_isTree T (sx_arg3 X))"
+		],
+		[
+			"pt-inv-head",
+			"$ sx_isPt X -> sx_head X = sym_pt /\\",
+			"$ sx_isPt X -> sx_head X = sym_Left /\\"
+		],
+		[
+			"half-value",
+			"def half (X1: class): class = $ ws_if (sx_head X1 = sym_Z) sx_Z (sx_arg1 X1) $;",
+			"def half (X1: class): class = $ ws_if (sx_head X1 = sym_Z) sx_Z X1 $;"
+		],
+		[
+			"specialized-twice",
+			"def twice__at_half (X1: class): class = $ half (half X1) $;",
+			"def twice__at_half (X1: class): class = $ half X1 $;"
+		]
+	]
+}
