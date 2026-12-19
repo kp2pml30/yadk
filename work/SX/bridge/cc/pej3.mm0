@@ -1,0 +1,16 @@
+import "pej2.mm0";
+
+--| R3.1.3's slots below the old total of the block layout, given `p4c_EAt` there and the bundles
+theorem sxbt_E (Ed D X1 X2: class) {k a j2 m2 t2 q2: set}
+  (hE: $ a ec. sxt_List sxt_Nat -> ws_isSet (sxb_ap Ed a) $)
+  (hB: $ sxbt_bun Ed D X1 X2 $)
+  (hEAt: $ p4c_src (sxb_gl (sxb_blkG sxb_codeG) X1) D -> word_below (bk_nb (sxb_gl (sxb_blkG sxb_codeG) X1)) j2 ->
+    word_below (ms (bk_n (sxb_gl (sxb_blkG sxb_codeG) X1) j2)) m2 -> word_below (bk_gl (sxb_gl (sxb_blkG sxb_codeG) X1) j2 m2) t2 ->
+    word_below (p4c_size (sxb_gl (sxb_blkG sxb_codeG) X1) j2 m2 t2) q2 ->
+    p4c_ins (sxb_gl (sxb_blkG sxb_codeG) X1) D j2 m2 t2 q2
+      (bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq X1 X2)) (p4c_idx (sxb_gl (sxb_blkG sxb_codeG) X1) j2 m2 t2 q2)) ->
+    x_at (p4c_E (sxb_gl (sxb_blkG sxb_codeG) X1) D) (p4c_idx (sxb_gl (sxb_blkG sxb_codeG) X1) j2 m2 t2 q2) =
+      bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq X1 X2)) (p4c_idx (sxb_gl (sxb_blkG sxb_codeG) X1) j2 m2 t2 q2) $):
+  $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
+    p4c_src (sxb_gl (sxb_blkG sxb_codeG) X1) D -> word_below (p4c_total (sxb_gl (sxb_blkG sxb_codeG) X1)) k ->
+    x_at (p4c_E (sxb_gl (sxb_blkG sxb_codeG) X1) D) k = bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq X1 X2)) k $;

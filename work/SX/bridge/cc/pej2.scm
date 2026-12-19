@@ -278,7 +278,7 @@
 		(define (defs-body J M T B)
 			(let ((E (string-append "(list_nth_or " B " (c_idx_nat u) sx_None)")))
 				(string-append "A. u A. o (u ec. sxt_c_Idx -> p4c_defAt " Lo " (natv " J ") (natv " M ") (natv " T ") (sxb_idx u) o -> "
-					"(sx_head " E " = sym_Some /\\ o = sxb_tm (sxbb_tmG sxb_codeG) (sx_arg1 " E ")))")))
+					"(sx_head " E " = sym_Some /\\ o = sxb_tm (sxb_cvG sxb_codeG) (sx_arg1 " E ")))")))
 		(def F pub sxbt_defs ((X1 J M T B class) (dummy u o set)) wff (defs-body "J" "M" "T" "B"))
 		# a definitions env, the empty list where it is not one
 		(def F pub sxbt_fx ((B class)) class (string-append "ws_if (sx_isList " TOs " B) B sx_Nil"))
@@ -294,6 +294,7 @@
 			"A. j A. m A. t A. ga A. gb A. q (" (bnd-s "j" "m" "t") "sx_isNat ga -> sx_isList " TOs " gb -> paLT q (natv (c_p4c_size (" (h-s "j" "m" "t") "))) -> "
 			"paLT q (natv (list_len (c_p4c_ins__at_cv_eq X1 X2 " Tot " j m ga (sxbt_fx gb) (" (h-s "j" "m" "t") ")))))))")))
 		(def F pub sxbt_bun ((Ed D X1 X2 class) (dummy n u s g j m t ga gb q set)) wff bun-s)
+		(theorem F sxbt_bunE ((Ed D X1 X2 class) (bound n u s g j m t ga gb q set)) (string-append "sxbt_bun Ed D X1 X2 -> " bun-s) 'Lid)
 		# congruences of the old layout terms, and a Nat's set witness
 		(theorem F sxbt_bknCg ((L A B class)) #"A = B -> bk_n L A = bk_n L B" '(:steps (by cong)))
 		(theorem F sxbt_gl1 ((L A B C class)) #"A = B -> bk_gl L A C = bk_gl L B C" '(:steps (by cong)))
@@ -322,15 +323,16 @@
 			(exps 4 `(bitrd (Lsyl sxbt_in1 ,(pj 5 1)) (bitrd (Lsyl sxbt_in2 ,(pj 5 2)) (bitrd (Lsyl sxbt_in3 ,(pj 5 3))
 				(bitrd (Lsyl sxbt_in4 ,(pj 5 4)) (Lsyl sxbt_in5 ,(pj 5 5))))))))
 		(theorem F sxbt_pNatX ((A class) (bound x set)) #"pNat A -> E. x (finiteNat x /\ x = A)" 'Lid)
-		# the slots below the old total are R3.1.3's, given its `p4c_EAt`, the class `V` of the SX loop states with its
-		# steps, at each state the bundles of `sxbu_ins` and a slot below the size an instruction
+		(theorem F sxbt_fxTy ((B class)) (string-append "sx_isList " TOs " (sxbt_fx B)")
+			'(ax_mp sx_isNat_Z (casesd (exp (Lsyl sx_isList_elE (sxx_ifT anr (Lsyl sx_isList_el anr))))
+				(exp (Lsyl sx_isList_elE (sxx_ifF anr (La1i (ax_mp sx_isList_Nil sx_isList_el))))))))
+		(theorem F sxbt_fxE ((B class)) (string-append "sx_isList " TOs " B -> sxbt_fx B = B") 'ws_ifT)
+		# the slots below the old total are R3.1.3's, given its `p4c_EAt`, the bundles, and a class `V` of the SX loop
+		# states with their steps, at each state the old counter and the def-site direction
 		(theorem F sxbt_atV ((Ed D X1 X2 V class) (bound k a n u s g j m t ga gb q j2 m2 t2 q2 set)
 				(hE #"a ec. sxt_List sxt_Nat -> ws_isSet (sxb_ap Ed a)")
-				(hX #"sx_isNat n -> u ec. sxt_c_Idx -> sxbu_okX (sxt_List sxt_Nat) Ed (sxb_gl (sxb_blkG sxb_codeG) X1) (c_p4c_total X1) n u")
-				(hH #"u ec. sxt_c_Idx -> sxbu_okH (sxt_List sxt_Nat) Ed (sxb_gl (sxb_blkG sxb_codeG) X1) D X2 (c_p4c_total X1) gb u")
-				(hT #"sx_isNat s -> sxbu_okT (sxt_List sxt_Nat) Ed (sxb_gl (sxb_blkG sxb_codeG) X1) (c_p4c_total X1) s")
-				(hC #"g ec. sxt_c_CodeVal -> sxbu_okC (sxt_List sxt_Nat) Ed (sxb_gl (sxb_blkG sxb_codeG) X1) X1 (sxb_cvG sxb_codeG) g")
-				(hW #"ws_pr j (ws_pr m (ws_pr t (ws_pr ga gb))) e. V -> ((natv ga = bk_en (sxb_gl (sxb_blkG sxb_codeG) X1) (natv j) (natv m) (natv t) /\ sxbu_okK (sxt_List sxt_Nat) Ed (sxb_gl (sxb_blkG sxb_codeG) X1) D (natv j) (natv m) X1 X2 j m) /\ (sxbu_okD (sxb_gl (sxb_blkG sxb_codeG) X1) D (natv j) (natv m) (natv t) X2 gb (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)) t sx_Z) /\ (paLT q (natv (c_p4c_size (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)) t sx_Z))) -> paLT q (natv (list_len (c_p4c_ins__at_cv_eq X1 X2 (c_p4c_total X1) j m ga gb (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)) t sx_Z)))))))")
+				(hB #"sxbt_bun Ed D X1 X2")
+				(hV #"ws_pr j (ws_pr m (ws_pr t (ws_pr ga gb))) e. V -> natv ga = bk_en (sxb_gl (sxb_blkG sxb_codeG) X1) (natv j) (natv m) (natv t) /\ sxbt_defs X1 j m t gb")
 				(hEAt #"p4c_src (sxb_gl (sxb_blkG sxb_codeG) X1) D -> word_below (bk_nb (sxb_gl (sxb_blkG sxb_codeG) X1)) j2 -> word_below (ms (bk_n (sxb_gl (sxb_blkG sxb_codeG) X1) j2)) m2 -> word_below (bk_gl (sxb_gl (sxb_blkG sxb_codeG) X1) j2 m2) t2 -> word_below (p4c_size (sxb_gl (sxb_blkG sxb_codeG) X1) j2 m2 t2) q2 -> p4c_ins (sxb_gl (sxb_blkG sxb_codeG) X1) D j2 m2 t2 q2 (bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq X1 X2)) (p4c_idx (sxb_gl (sxb_blkG sxb_codeG) X1) j2 m2 t2 q2)) -> x_at (p4c_E (sxb_gl (sxb_blkG sxb_codeG) X1) D) (p4c_idx (sxb_gl (sxb_blkG sxb_codeG) X1) j2 m2 t2 q2) = bk_at (sxb_irl Ed (c_p4c_E__at_cv_eq X1 X2)) (p4c_idx (sxb_gl (sxb_blkG sxb_codeG) X1) j2 m2 t2 q2)"))
 			(apply string-append (list "sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 -> sxbt_vB X1 V -> sxbt_vS X1 V -> sxbt_vG X1 V -> "
 				"p4c_src " Lo " D -> word_below (p4c_total " Lo ") k -> x_at (p4c_E " Lo " D) k = " Ek))
@@ -344,7 +346,14 @@
 					(keq (Q_ 'l 'r 'l 'l)) (vt (Q_ 'l 'r 'l 'r)) (nth (Q_ 'l 'r 'r))
 					(jb (Q_ 'r 'l 'l 'l 'l 'l)) (mb (Q_ 'r 'l 'l 'l 'l 'r)) (tb (Q_ 'r 'l 'l 'l 'r 'l)) (szE (Q_ 'r 'l 'l 'l 'r 'r))
 					(idxE (Q_ 'r 'l 'l 'r)) (nodeE (Q_ 'r 'l 'r)) (pq (Q_ 'r 'r))
-					(W `(Lsyl hW ,vt))
+					(W `(Lsyl hV ,vt))
+					(inst (λ (p vs) (fold (λ (acc v) `(ax_mp ,acc (!! eal ,v))) `(ax_mp (ax_mp hB (!! sxbt_bunE n u s g j m t ga gb q)) ,p) vs)))
+					(src (g 6)) (pos (list jN mN tN jLt mLt tLt src))
+					(okK (apply mp* (cons (inst '(Lsyl anl anr) '(j m t)) pos)))
+					(okD (apply mp* (cons (inst '(Lsyl anl (Lsyl anr anr)) '(j m t gb)) (append pos (list gbT `(Lsyl anr ,W))))))
+					(insL (apply mp* (cons (inst '(Lsyl anr (Lsyl anr anr)) '(j m t ga gb q)) (append pos (list gaN gbT)))))
+					(fxE `(Lsyl sxbt_fxE ,gbT))
+					(nthF `(mpbid (Lsyl sxb_nthEq (Lsyl sxbl_irlEq ,(app 'c_p4c_node_slots__at_cv_eqEq refl refl refl refl refl refl (sym fxE) refl))) ,nth))
 					(htb '(ax_mp (ax_mp sxt_c_CodeValSized sxt_c_BlockSized) (!! eal x)))
 					(htt '(ax_mp (ax_mp sxt_c_CodeValSized sxt_c_TermSized) (!! eal x)))
 					(bT (mp* `(!! sxa_irlNthTy x ,htb) (g 1) jN jLt))
@@ -359,8 +368,9 @@
 					(nsT (app 'c_p4c_node_slots__at_cv_eqTy (g 1) (g 2) totN jN mN gaN gbT hTm))
 					(lenNs (tr (sym `(Lsyl ,lenB-at ,nsT)) '(Lsyl natvEq (Lsyl list_lenEq (La1i sxbt_nsE2))) `(sylc sxbt_tpLen ,insT ,szN)))
 					(ltSz `(mpbid (Lsyl ordLtCongR ,lenNs) ,(mp* '(!! sxbt_nthLt a hE) nsT nth)))
-					(slot (mp* '(!! sxbt_slotIns a n u s g hE hX hH hT hC) (g 1) (g 2) jN mN tN nodeE hTm gaN gbT
-						`(Lsyl anl (Lsyl anl ,W)) `(Lsyl anr (Lsyl anl ,W)) `(Lsyl anl (Lsyl anr ,W)) `(Lsyl anr (Lsyl anr ,W)) nth))
+					(slot (mp* `(!! sxbt_slotIns a n u s g hE ,(inst '(Lsyl anl (Lsyl anl anl)) '(n u)) ,(inst '(Lsyl anr (Lsyl anl anl)) '(gb u))
+							,(inst '(Lsyl anl (Lsyl anr anl)) '(s)) ,(inst '(Lsyl anr (Lsyl anr anl)) '(g)))
+						(g 1) (g 2) jN mN tN nodeE hTm gaN '(La1i sxbt_fxTy) `(Lsyl anl ,W) okK okD insL nthF))
 					# at ((((B, j2), m2), t2), q2), each `finiteNat x /\ x = natv ..`
 					(L (λ (p) `(Lsyl ,p (Lsyl anl (Lsyl anl (Lsyl anl anl))))))
 					(aj '(Lsyl anr (Lsyl anl (Lsyl anl anl)))) (am '(Lsyl anr (Lsyl anl anl))) (at '(Lsyl anr anl)) (aq 'anr)
