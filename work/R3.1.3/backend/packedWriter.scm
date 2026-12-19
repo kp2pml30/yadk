@@ -67,22 +67,29 @@
 		(def F p4_bodyLen ((T D class)) class #"pAdd (p4_oldLen T D) (p4_blobLen D)")
 		(def F p4_entryEnd () class #"pAdd x_elf78 x_lenMov")
 		(def F p4_hstart ((T D R class)) class #"pAdd p4_entryEnd (pAdd (p4_oldLen T D) (p4_prefix D R))")
-		# One past the last heap octet, and one past the last octet of the file
+		# One past the last heap octet
 		(def F p4_extent ((T D class)) class #"p4_hstart T D (p4_nh D)")
+		# One past the last octet of the file
 		(def F p4_fileEnd ((T D class)) class #"pAdd p4_entryEnd (p4_bodyLen T D)")
-		# The startup asks for `p4_extent` zero octets at the first page boundary from the end of the file
+		# The startup's mappings start at the first page boundary from the end of the file
 		(def F p4_ma ((T D class)) class #"x_addr (x_pageUp (p4_fileEnd T D))")
+		# The reservation's length: an offset in the image past every heap grown to its most, so from `p4_ma`, which is past
+		# the image's start, it reaches further
+		(def F p4_rend ((T D class)) class #"pAdd (p4_hstart T D mz) (p4_maxSum D)")
+		# The reservation is a word and holds the commit of `p4_extent` octets
+		(def F p4_resOk ((T D class)) wff #"x_word (p4_rend T D) /\ ~ paLT (p4_rend T D) (p4_extent T D)")
 		# The length of memory after the startup
 		(def F p4_mlen ((T D class)) class #"pAdd (x_pageUp (p4_fileEnd T D)) (x_pageUp (p4_extent T D))")
 		(def F p4_eUd2 () class #"bk_e2 x_escape x_ud2b")
-		# Startup slot `Q` is `E`: `mmap` the zero pages, rax 9, rdi `p4_ma`, rsi `p4_extent`, rdx, r10, r9; r11 cleared; rcx
-		# is the address minus the result, 0 on success, which jumps 3 slots to block 0; else `ud2`
+		# Startup slot `Q` is `E`: reserve `p4_rend` octets at `p4_ma` (rax 9, rdi, rsi, rdx, r10, r9); rcx is the address
+		# minus the result, 0 on success, which jumps over a `ud2`; commit `p4_extent` of them (rdi, r9 kept); clear r11,
+		# which the call leaves as any word, so that block 0 starts from 1 bank; check alike, to block 0 or a `ud2`
 		(def F p4_st ((T D Q E class)) wff
-			#"((Q = mz /\ E = bk_eMovI x_rax x_mmapNr) \/ (Q = u1 /\ E = bk_eMovI x_rdi (p4_ma T D)) \/ (Q = u2 /\ E = bk_eMovI x_rsi (p4_extent T D)) \/ (Q = Tb1 u1 /\ E = bk_eMovI x_rdx x_protRW)) \/ ((Q = u4 /\ E = bk_eMovI x_r10 x_mapAnonFixed) \/ (Q = Tb1 u2 /\ E = bk_eMovI x_r9 mz) \/ (Q = Tb0 (Tb1 u1) /\ E = bk_eSys) \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eMovI x_r11 mz)) \/ ((Q = u8 /\ E = bk_eMovI x_rcx (p4_ma T D)) \/ (Q = Tb1 u4 /\ E = bk_eSub x_rax x_rcx) \/ (Q = Tb0 (Tb1 u2) /\ E = bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1))))) \/ ((Q = Tb1 (Tb1 u2) \/ Q = Tb0 (Tb0 (Tb1 u1))) /\ E = p4_eUd2))")
+			#"((Q = mz /\ E = bk_eMovI x_rax x_mmapNr) \/ (Q = u1 /\ E = bk_eMovI x_rdi (p4_ma T D)) \/ (Q = u2 /\ E = bk_eMovI x_rsi (p4_rend T D)) \/ (Q = Tb1 u1 /\ E = bk_eMovI x_rdx mz) \/ (Q = u4 /\ E = bk_eMovI x_r10 x_mapReserve) \/ (Q = Tb1 u2 /\ E = bk_eMovI x_r9 mz) \/ (Q = Tb0 (Tb1 u1) /\ E = bk_eSys)) \/ ((Q = Tb1 (Tb1 u1) /\ E = bk_eMovI x_rcx (p4_ma T D)) \/ (Q = u8 /\ E = bk_eSub x_rax x_rcx) \/ (Q = Tb1 u4 /\ E = bk_eJrcxz (Tb0 (Tb1 u4))) \/ (Q = Tb0 (Tb1 u2) /\ E = p4_eUd2)) \/ ((Q = Tb1 (Tb1 u2) /\ E = bk_eMovI x_rax x_mmapNr) \/ (Q = Tb0 (Tb0 (Tb1 u1)) /\ E = bk_eMovI x_rsi (p4_extent T D)) \/ (Q = Tb1 (Tb0 (Tb1 u1)) /\ E = bk_eMovI x_rdx x_protRW) \/ (Q = Tb0 (Tb1 (Tb1 u1)) /\ E = bk_eMovI x_r10 x_mapCommit) \/ (Q = Tb1 (Tb1 (Tb1 u1)) /\ E = bk_eSys)) \/ ((Q = u10 /\ E = bk_eMovI x_r11 mz) \/ (Q = Tb1 u8 /\ E = bk_eMovI x_rcx (p4_ma T D)) \/ (Q = Tb0 (Tb1 u4) /\ E = bk_eSub x_rax x_rcx) \/ (Q = Tb1 (Tb1 u4) /\ E = bk_eJrcxz (Tb0 (Tb1 u4))) \/ (Q = Tb0 (Tb0 (Tb1 u2)) /\ E = p4_eUd2))")
 		(def F p4_image ((E T V D class)) class #"bk_patch (wr_image bk_T0 bk_Z0 bk_Z0 u1 (p4_body E T V D))")
 		(def F p4_parts ((E T V D class)) wff
 			#"(pNat T /\ r34w_slotsOk E T) /\ (r34w_cellsW V (bk_ncells (p4_old D)) /\ p4_heapOk D)")
-		(def F p4_layout ((E T V D class)) wff #"p4_parts E T V D /\ paLT (x_addr (p4_extent T D)) u80000000")
+		(def F p4_layout ((E T V D class)) wff #"p4_parts E T V D /\ (paLT (x_addr (p4_extent T D)) u80000000 /\ p4_resOk T D)")
 		(theorem F p4_oldCountNat ((D class)) #"pNat (bk_ncells (p4_old D))"
 			(with-dummies (aux1 aux2 aux3) '(pAddNat tu40 (pMulNat bkL_lenNat pTheNat))))
 		(theorem F p4_slotsSeq ((E T V D class)) #"p4_parts E T V D -> bytes_seq (xg_pre E T) (p4_slotsLen T)"
@@ -143,7 +150,7 @@
 										(Lmpd (sylc xi_tri ,ns (Lsyl p4_fileNat anl)) @ eord
 											(eord (exp @ Lsyl orr anr) (exp @ Lsyl orl anr))
 											(exp @ sylc absurd (Lsyl p4_fileLe anll) anr))
-										(bkS_Tsyl3 bkL_leLt ,ns ,LE anr))
+										(bkS_Tsyl3 bkL_leLt ,ns ,LE anrl))
 									(La1i (ax_mp tu80000000 ordLtSuccSelf)))))))))
 		(theorem F p4_raw68 ((P class))
 			#"wr_ok bk_T0 bk_Z0 bk_Z0 u1 P -> paLT (Tb0 (Tb0 (Tb1 u8))) (wr_size bk_T0 u1 P)"

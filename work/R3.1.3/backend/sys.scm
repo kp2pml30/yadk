@@ -15,8 +15,10 @@
 		(def F x_mmapNr () class #"Tb1 u4")
 		# `PROT_READ | PROT_WRITE`
 		(def F x_protRW () class #"Tb1 u1")
-		# `MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE`
-		(def F x_mapAnonFixed () class #"pAdd u100000 (pAdd u20 u2)")
+		# `MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED_NOREPLACE`
+		(def F x_mapReserve () class #"pAdd u100000 (pAdd u4000 (pAdd u20 u2))")
+		# `MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED`
+		(def F x_mapCommit () class #"pAdd u20 (pAdd u10 u2)")
 		# The least multiple of the page size 4096 not below `X`
 		(def F x_pageUp ((X class) (dummy y q set)) class
 			#"pThe (pAb y (E. q (pNat q /\ y = pMul u1000 q) /\ (~ paLT y X /\ paLT y (pAdd X u1000))))")
@@ -117,22 +119,29 @@
 					(Lmpd (sylc pAddNat Lid ,nJ) (La1i (ax_mp ,(bkM-lt 0 4096) (ax_mp tu1000 (!! word_remTotal aux1)))))
 					@ !! opsUse aux2 (Lsyl anr (Lsyl anr anr)) @ Lsyl (iand (iand anl anrl) anrr)
 					(mpbird (aneqd (Lsyl bNatCong ,eq) (Lsyl (!! x_puCong q) ,eq)) ,pr))))
-		# The `mmap` arguments of bank `R` ask for private anonymous pages at the first page boundary from the end of memory
-		# `M`. The length is rsi; the descriptor r8 is ignored for `MAP_ANONYMOUS`, the offset r9 must be 0
-		(def F x_mmapAsk ((M R class)) wff
-			#"(x_reg R x_rdi = x_addr (x_pageUp (x_len M)) /\ x_reg R x_rdx = x_protRW) /\ (x_reg R x_r10 = x_mapAnonFixed /\ x_reg R x_r9 = mz)")
+		# The `mmap` arguments of bank `R` ask for anonymous pages at the first page boundary from the end of memory `M`,
+		# with protection `T` and flags `X`. The length is rsi; the descriptor r8 is ignored for `MAP_ANONYMOUS`, the offset
+		# r9 is 0
+		(def F x_mmapAsk ((M R T X class)) wff
+			#"(x_reg R x_rdi = x_addr (x_pageUp (x_len M)) /\ x_reg R x_rdx = T) /\ (x_reg R x_r10 = X /\ x_reg R x_r9 = mz)")
 		# `M2` is `M` followed by zero octets up to the end of the `L` octets asked for, rounded up to a page. The octets from
-		# the end of `M` to the page boundary are zero too: the end of the file is the end of its mapping (mmap(2): "the
-		# remaining bytes in the partial page at the end of the mapping are zeroed")
+		# the end of `M` to the page boundary are zero too, as memory is the file or ends at a page: stores keep its length,
+		# only this changes it, and the end of the file is the end of its mapping (mmap(2): "the remaining bytes in the
+		# partial page at the end of the mapping are zeroed")
 		(def F x_grown ((M L M2 class) (dummy i set)) wff
 			#"(x_seq M2 /\ x_len M2 = pAdd (x_pageUp (x_len M)) (x_pageUp L)) /\ A. i (pNat i -> (paLT i (x_len M) -> x_at M2 i = x_at M i) /\ (~ paLT i (x_len M) -> x_at M2 i = mz))")
-		# mmap(2), syscall 9, at rip `P` with memory `M` and bank `R`; next rip `N`, bank `S`, memory `M2`. Asked as
-		# `x_mmapAsk` says, it may succeed: rax is the address asked for and memory grows by zero octets. Otherwise, or asked
-		# in any other way, memory is unchanged, and an asked call returns another word: `-errno`, or an address elsewhere
-		# when the kernel (before 4.17) treats `MAP_FIXED_NOREPLACE` as a hint; a mapping not at the end of memory is not
-		# modelled
+		# A reservation: `PROT_NONE` pages past memory `M`, so `M2` is `M`; they are not readable or writable, and rax is any
+		# word: the address asked for, `-errno`, or elsewhere when the kernel (before 4.17) treats `MAP_FIXED_NOREPLACE` as a
+		# hint
+		(def F x_reserveOut ((M R M2 class)) wff #"x_mmapAsk M R mz x_mapReserve /\ M2 = M")
+		# A commit: fresh zero pages past memory `M`, replacing whatever was mapped there, as `MAP_FIXED` does. On success rax
+		# is the address asked for and memory grows by zero octets; else memory is unchanged and rax is `-errno`
+		(def F x_commitOut ((M R S M2 class)) wff
+			#"x_mmapAsk M R x_protRW x_mapCommit /\ ((x_reg S x_rax = x_reg R x_rdi /\ x_grown M (x_reg R x_rsi) M2) \/ (M2 = M /\ ~ x_reg S x_rax = x_reg R x_rdi))")
+		# mmap(2), syscall 9, at rip `P` with memory `M` and bank `R`; next rip `N`, bank `S`, memory `M2`: a reservation or a
+		# commit. Asked in any other way it has no step
 		(def F x_mmapStep ((M P R N S M2 class)) wff
-			#"((x_trap M P N /\ x_reg R x_rax = x_mmapNr) /\ (x_callEffect R S (x_reg S x_rax) /\ x_word (x_reg S x_rax))) /\ ((x_mmapAsk M R /\ (x_reg S x_rax = x_reg R x_rdi /\ x_grown M (x_reg R x_rsi) M2)) \/ (M2 = M /\ (x_mmapAsk M R -> ~ x_reg S x_rax = x_reg R x_rdi)))")
+			#"((x_trap M P N /\ x_reg R x_rax = x_mmapNr) /\ (x_callEffect R S (x_reg S x_rax) /\ x_word (x_reg S x_rax))) /\ (x_reserveOut M R M2 \/ x_commitOut M R S M2)")
 		(def F x_ud2b () class #"Tb1 (Tb1 (Tb0 u1))")
 		# SDM vol. 2B UD2, `0F 0B`: raises #UD, which Linux delivers as SIGILL. No step leaves it
 		(def F x_ud2 ((M P class)) wff #"a64_at M P mz x_escape /\ a64_at M P u1 x_ud2b")

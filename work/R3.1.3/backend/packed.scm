@@ -14,13 +14,17 @@
 		(def F p4_nh ((D class)) class #"bk_len (p4_heaps D)")
 		(def F p4_handle ((D R class)) class #"bk_fst (bk_at (p4_heaps D) R)")
 		(def F p4_hlen ((D R class)) class #"bk_fst (bk_snd (bk_at (p4_heaps D) R))")
-		(def F p4_hbytes ((D R class)) class #"bk_snd (bk_snd (bk_at (p4_heaps D) R))")
+		# The most octets heap `R` may grow to
+		(def F p4_hmax ((D R class)) class #"bk_fst (bk_snd (bk_snd (bk_at (p4_heaps D) R)))")
+		(def F p4_hbytes ((D R class)) class #"bk_snd (bk_snd (bk_snd (bk_at (p4_heaps D) R)))")
 		(def F p4_lengths ((D class) (dummy i n set)) class #"relationClass i n (n = p4_hlen D i)")
 		(def F p4_prefix ((D R class)) class #"bk_sum (p4_lengths D) R")
 		# Heap `R` keeps its first `p4_dlen D R` octets in the image; the startup maps the rest as zeros
 		(def F p4_dlen ((D R class)) class #"x_len (p4_hbytes D R)")
 		(def F p4_dlens ((D class) (dummy i n set)) class #"relationClass i n (n = p4_dlen D i)")
 		(def F p4_blobLen ((D class)) class #"bk_sum (p4_dlens D) (p4_nh D)")
+		(def F p4_hmaxs ((D class) (dummy i n set)) class #"relationClass i n (n = p4_hmax D i)")
+		(def F p4_maxSum ((D class)) class #"bk_sum (p4_hmaxs D) (p4_nh D)")
 		# At most 1 heap, as only the last one may end before its length
 		(def F p4_heapOk ((D class) (dummy i set)) wff
 			#"bk_list (p4_heaps D) (p4_nh D) /\ (paLT (p4_nh D) u2 /\ A. i (word_below (p4_nh D) i -> x_seq (p4_hbytes D i) /\ (pNat (p4_hlen D i) /\ ~ paLT (p4_hlen D i) (p4_dlen D i))))")
