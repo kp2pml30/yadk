@@ -12,7 +12,9 @@
 		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-mul bkM-nat bkM-ne bkM-suc)
 		(only (R3.1.3 stagebe R3.2.3 bk exec) bkx-at bkx-v)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE bkS_nApp)
-		(only (R3.1.3 bk inv) p4c-num p4c-paren p4c-inj p4c-st p4c-facts p4c-fact p4c-join))
+		(only (R3.1.3 bk inv) p4c-num p4c-paren p4c-st p4c-facts p4c-fact p4c-join)
+		(only (R3.1.3 bk stepK) p4cK-sinj)
+		(only (R3.1.3 bk table) p4cL-stE))
 	(export F p4cT-slot)
 	(begin
 		(define F (unit "R3.1.3/bk/start"))
@@ -115,10 +117,12 @@
 					(top `(mpbird (La1i (ax_mp ,sum word_ltCongL)) (La1i ,(bkM-lt 2151682048 18446744073709551616))))
 					(nma `(sylc pAddNat ,nb ,npu)))
 				(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6) `(iand ,nma (bkS_Tsyl3 ordTrans ,nma ,ma ,top)))))
+		# `G -> paLT n (p4c_total L)` for a startup slot `n`
+		(define (p4cT-stLt n) `(La1i (ax_mp ,(bkM-lt n (length p4c-st)) (ax_mp ,(bkM-nat n) p4cL_stTotal))))
 		# A slot in a startup phase or a node phase is a slot of the table
 		(theorem F p4cT_paLt ((L D class) (c0 set) (K class) (r m set))
 			#"p4c_pa L D c0 K r m -> p4c_ok L D -> paLT K (p4c_total L)"
-			(let* ((lt (λ (n) `(La1i (ax_mp ,(bkM-lt n 21) (ax_mp ,(bkM-nat n) p4cL_stTotal)))))
+			(let* ((lt p4cT-stLt)
 					(leaf (λ (n) `(exp (mpbird (Lsyl word_ltCongL ,(if (null? (list-ref p4c-facts n)) 'anl '(Lsyl anl anl))) ,(lt n)))))
 					(ls (map leaf (iota 0 1 (length p4c-facts))))
 					(rng '(Lsyl anlr anl))
@@ -173,7 +177,7 @@
 					(with-dummies (aux1 aux2)
 						(bkE 8
 							`(exp ,(bkS_nApp 'p4cK_stepE (list `(anwl ,(h 1)) `(anwl ,(h 2)) `(anwl ,(h 4)) `(anwl ,nk) `(anwl ,lk) `(anwl ,(h 7)) `(anwl ,(h 8)) '(La1i bk_nsSub) `(Lsyl alcom (Lmpd anr (anwl ,t1)))))))))))
-		# The check `JRCXZ +18`: to the slot 2 ahead when rcx is 0, else into the padding before the next slot
+		# `JRCXZ +18` taken: at the slot 2 ahead
 		(theorem F p4cT_jzZ ((L D class) (c0 p r m k p2 r2 m2 set))
 			#"p4c_ok L D -> x_state m p r -> p4c_mem L D m -> p = bk_addr k -> pNat k -> r2 = r -> m2 = m -> p2 = pAdd (pAdd p u2) (Tb0 (Tb1 u4)) -> p4c_pa L D c0 (pAdd k u2) r m -> (x_state m2 p2 r2 /\ p4c_mem L D m2) /\ p4cK_pos L D c0 p2 r2 m2"
 			(mm1-proof
@@ -185,6 +189,7 @@
 						(bkE 9
 							`(iand (iand (mpbid (Lsyl bkK_k_x_state_0 ,mm) ,(bkS_nApp 'bkK_stSame (list `(Lsyl anll ,(h 2)) w `(Lsyl anr ,(h 2)) (h 6)))) (mpbid (Lsyl p4cK_mM ,mm) ,(h 3)))
 								(!! opsUseNat k2 ,n2 ,(bkS_nApp 'p4cK_posSlotA (list `(mEqTrd (anwl ,p2) (Lsyl bkLc_k_bk_addr_0 (opsSym anrr))) `(mpbid (Lsyl p4cK_paC (opsSym anrr)) (anwl (mpbid (Lsyl p4cK_paM ,mm) (mpbid (Lsyl p4cK_paR (opsSym ,(h 6))) ,(h 9))))))))))))))
+		# Not taken: in the padding before the next slot
 		(theorem F p4cT_jzN ((L D class) (c0 p r m k p2 r2 m2 set) (bound i set))
 			#"p4c_ok L D -> x_state m p r -> p4c_mem L D m -> p = bk_addr k -> word_below (p4c_total L) k -> bytes_seq (x_at (p4c_E L D) k) bk_ten -> A. i (pNat i -> ~ paLT i u2 -> paLT i bk_ten -> x_at (x_at (p4c_E L D) k) i = bk_nopB) -> r2 = r -> m2 = m -> p2 = pAdd p u2 -> p4c_pa L D c0 (ms k) r m -> (x_state m2 p2 r2 /\ p4c_mem L D m2) /\ p4cK_pos L D c0 p2 r2 m2"
 			(mm1-proof
@@ -196,6 +201,7 @@
 						(bkE 11
 							`(iand (iand (mpbid (Lsyl bkK_k_x_state_0 ,mm) ,(bkS_nApp 'bkK_stSame (list `(Lsyl anll ,(h 2)) w `(Lsyl anr ,(h 2)) (h 8)))) (mpbid (Lsyl p4cK_mM ,mm) ,(h 3)))
 								,(bkS_nApp 'p4cK_posPadA (list (h 5) '(La1i tu2) `(La1i ,(bkM-lt 2 10)) p2 (h 6) (h 7) `(mpbid (Lsyl p4cK_paM ,mm) (mpbid (Lsyl p4cK_paR (opsSym ,(h 8))) ,(h 11)))))))))))
+		# The check `JRCXZ +18`: to the slot 2 ahead when rcx is 0, else into the padding before the next slot
 		(theorem F p4cT_jzE ((L D class) (c0 tr p r m t k set))
 			#"p4c_ok L D -> a64_cfg p r m tr t -> x_state m p r -> p = bk_addr k -> pNat k -> paLT k (p4c_total L) -> x_at (p4c_E L D) k = bk_eJrcxz (Tb0 (Tb1 u4)) -> p4c_mem L D m -> (x_reg r x_rcx = mz -> p4c_pa L D c0 (pAdd k u2) r m) -> (~ x_reg r x_rcx = mz -> p4c_pa L D c0 (ms k) r m) -> p4c_next L D c0 tr t"
 			(mm1-proof
@@ -230,7 +236,6 @@
 							(bkS_nApp 'p4cK_next
 								(list (h 2) `(!! iald b (Lsyl anl ,nx)) `(Lsyl p4cT_ud2No ,at1) `(Lsyl p4c_noMmap (Lsyl x_ud2Sys ,ud))
 									`(!! iald p2 (!! iald r2 (!! iald m2 (exp (sylc absurd (Lsyl x_ud2Ins (anwl ,ud)) anr))))))))))))
-		# Each startup slot `k` from its facts, generated from the slot table
 		(define (p4cT-slot k) (string->symbol (string-append "p4cT_s" (number->string k))))
 		(define (p4cT-index x l) (let loop ((l l) (i 0)) (if (eq? (car l) x) i (loop (cdr l) (+ i 1)))))
 		# The proof of fact `f` from the proof `h` of the facts `fs`
@@ -249,7 +254,7 @@
 		# Slot `j`'s phase from the proofs `ts` of its facts, as `p4c_pa` at `K` with `K = j` by `e`
 		(define (p4cT-pa j e ts)
 			`(mpbird (Lsyl p4cK_paC ,e)
-				(Lsyl orl ,(p4c-inj j (length p4c-facts) (if (null? ts) '(La1i mEqId) `(iand (La1i mEqId) ,(p4cT-and ts)))))))
+				(Lsyl orl ,(p4cK-sinj j (if (null? ts) '(La1i mEqId) `(iand (La1i mEqId) ,(p4cT-and ts)))))))
 		# The next slot's phase, `ke` proving `k` is slot `n`
 		(define (p4cT-suc n ke ts) (p4cT-pa (+ n 1) `(mEqTrd (Lsyl Tsuceq ,ke) (La1i ,(bkM-suc n))) ts))
 		(define (p4cT-word x h1)
@@ -263,10 +268,14 @@
 						=> (λ (p) `(mpbird (La1i (ax_mp ,(sum (cdr p)) bkK_wordC)) ,(small (apply + (cdr p))))))
 					((equal? x "p4_rend (p4c_total L) D") `(Lsyl (Lsyl anl anrr) ,h1))
 					((equal? x "p4_extent (p4c_total L) D") `(Lsyl (sylc bkK_31w (Lsyl p4_extentNat (Lsyl anl p4cI_layout)) p4cT_extLt) ,h1))
-					(else `(Lsyl p4cT_maW ,h1)))))
-		# The bound variables slot `k`'s proof leaves open: a kept register's, the state's and the growth's index
+					((equal? x "p4_ma (p4c_total L) D") `(Lsyl p4cT_maW ,h1))
+					(else (error "p4cT-word: no word proof for" x)))))
+		# Bound variables left open: a `mov` by a kept register's index unless only `out` follows; an `mmap` by the state's, a commit also by the growth's
 		(define (p4cT-aux k)
-			(take '(aux1 aux2) (case (car (list-ref p4c-st k)) ((mov) (if (= k 16) 0 1)) ((sys) (if (= k 6) 1 2)) (else 0))))
+			(let ((nx (if (< (+ k 1) (length p4c-facts)) (list-ref p4c-facts (+ k 1)) '())))
+				(take '(aux1 aux2)
+					(case (car (list-ref p4c-st k))
+						((mov) (if (equal? nx '(out)) 0 1)) ((sys) (if (memq 'rdx0 (list-ref p4c-facts k)) 1 2)) (else 0)))))
 		(define (p4cT-proof k)
 			(let* ((s (list-ref p4c-st k)) (fs (list-ref p4c-facts k)) (nx (if (< (+ k 1) (length p4c-facts)) (list-ref p4c-facts (+ k 1)) '()))
 					(n (+ 6 (if (= k 19) 1 0) (if (null? fs) 0 1))) (h (λ (i) (bkA n i))) (fh (h n))
@@ -274,8 +283,8 @@
 					(ke (λ (d) (let loop ((d d) (t (h 6))) (if (= d 0) t (loop (- d 1) (list 'anwl t))))))
 					(suc (λ (d ts) (p4cT-suc k (ke d) ts)))
 					(nk `(mpbird (Lsyl bNatCong ,(h 6)) (La1i ,(bkM-nat k))))
-					(lk `(mpbird (Lsyl word_ltCongL ,(h 6)) (La1i (ax_mp ,(bkM-lt k 21) (ax_mp ,(bkM-nat k) p4cL_stTotal)))))
-					(ek `(mEqTrd (Lsyl x_atCong ,(h 6)) (La1i ,(string->symbol (string-append "p4cL_stE" (number->string k))))))
+					(lk `(mpbird (Lsyl word_ltCongL ,(h 6)) ,(p4cT-stLt k)))
+					(ek `(mEqTrd (Lsyl x_atCong ,(h 6)) (La1i ,(p4cL-stE k))))
 					(base (list (h 1) (h 2) (h 3) (h 5) nk lk ek (h 4))))
 				(with-dummies ,(p4cT-aux k) (bkE n
 					(case (car s)
@@ -335,7 +344,7 @@
 											(p4cT-pa (+ k 2) e2 (list `(anwl ,fh))))))
 								(bkS_nApp 'p4cT_jzE (append base (list `(exp ,taken) `(exp ,(suc 1 '())))))))
 						(else (bkS_nApp 'p4cT_ud2E (list (h 1) (h 2) (h 5) nk lk ek (h 4)))))))))
-		# Slot `k` is the set variable, its numeral a hypothesis
+		# Each startup slot `k` from its facts, generated from the slot table; `k` is a variable, its numeral a hypothesis
 		(define (p4cT-stmt k)
 			(let ((fs (list-ref p4c-facts k)))
 				(string-append "p4c_ok L D -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> p = bk_addr k -> k = " (p4c-paren (p4c-num k)) " -> "
