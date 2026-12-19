@@ -1,0 +1,11 @@
+import "../../../R3.1.3/stagebe/R3.2.3/bk/bkLcong.mm0";
+import "layout.mm0";
+import "data.mm0";
+--| The Nat homomorphisms the bridges take as premises (wave 3a's `sxa_addV`, `sxa_mulV`)
+def sxc_hAdd {.x1 .x2: set}: wff = $ A. x1 A. x2 (sx_isNat x1 -> sx_isNat x2 -> natv (nat_add x1 x2) = pAdd (natv x1) (natv x2)) $;
+theorem sxc_add (X1 X2: class): $ sxc_hAdd -> sx_isNat X1 -> sx_isNat X2 -> natv (nat_add X1 X2) = pAdd (natv X1) (natv X2) $;
+def sxc_hMul {.x1 .x2: set}: wff = $ A. x1 A. x2 (sx_isNat x1 -> sx_isNat x2 -> natv (nat_mul x1 x2) = pMul (natv x1) (natv x2)) $;
+theorem sxc_mul (X1 X2: class): $ sxc_hMul -> sx_isNat X1 -> sx_isNat X2 -> natv (nat_mul X1 X2) = pMul (natv X1) (natv X2) $;
+theorem sxc_x_addr (X: class): $ sxc_hAdd -> sx_isNat X -> natv (c_x_addr X) = x_addr (natv X) $;
+theorem sxc_p4_entryEnd: $ sxc_hAdd -> natv c_p4_entryEnd = p4_entryEnd $;
+theorem sxc_p4_slotsLen (X: class): $ sxc_hMul -> sx_isNat X -> natv (c_p4_slotsLen X) = p4_slotsLen (natv X) $;
