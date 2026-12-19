@@ -1,0 +1,12 @@
+import "node3b.mm0";
+--| The node count of group `M` of block `J` of `L` meets `bk_glen`, given its decoded spine node `X` and, for a branch,
+--| a then-arm that ends in a terminator
+theorem sxbn_glen (T K L J M X: class) {g: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+  $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_head (c_bk_body L J) = sym_Some ->
+    list_nth_or (c_bk_opt_list (c_bk_spine (sx_arg1 (c_bk_body L J)))) M sx_None = sx_Some X -> ~ c_bk_gl X = sx_Z ->
+    bk_glen (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv (c_bk_gl X)) $;
+--| The same as `bk_gl`
+theorem sxbn_gl (T K L J M X: class) {g: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+  $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_head (c_bk_body L J) = sym_Some ->
+    list_nth_or (c_bk_opt_list (c_bk_spine (sx_arg1 (c_bk_body L J)))) M sx_None = sx_Some X -> ~ c_bk_gl X = sx_Z ->
+    bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_gl X) $;
