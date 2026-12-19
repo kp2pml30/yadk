@@ -1,4 +1,4 @@
-import "fn.mm0";
+import "tag.mm0";
 theorem rec_pdDecC (X Z: class): $ pNat X /\ ~ X = mz -> Z = rec_pd X -> pNat Z /\ paLT Z X $;
 --| Even and odd, 1 function over `ws_pr TAG X`
 def eo_step (R X: class): class = $ ws_if (ws_fst X = mz)
@@ -19,10 +19,29 @@ theorem eoEq (X Y: class): $ X = Y -> eo X = eo Y $;
 theorem eo_stepSet (X: class): $ ws_isSet X -> ws_isSet (eo_step eo_G X) $;
 def ev (X: class): class = $ eo (ws_pr mz X) $;
 def od (X: class): class = $ eo (ws_pr (ms mz) X) $;
-theorem ev_eq (X: class): $ ws_isSet X -> ws_isSet (eo_step eo_G (ws_pr mz X)) ->
+theorem ev_eq (X: class): $ ws_isSet X ->
   ev X = ws_if (pNat X) (ws_if (X = mz) (ms mz) (od (rec_pd X))) mz $;
 theorem evEq (X Y: class): $ X = Y -> ev X = ev Y $;
-theorem od_eq (X: class): $ ws_isSet X -> ws_isSet (eo_step eo_G (ws_pr (ms mz) X)) ->
+theorem od_eq (X: class): $ ws_isSet X ->
   od X = ws_if (pNat X) (ws_if (X = mz) mz (ev (rec_pd X))) mz $;
 theorem odEq (X Y: class): $ X = Y -> od X = od Y $;
 theorem ev_zero: $ ev mz = ms mz $;
+--| A wrapper and its worker, terminating by the tag: `top` calls `cnt` at its own argument
+def wk_step (R: class) (X: class): class = $ ws_if (ws_fst X = mz) (ws_if (pNat (ws_snd X)) (ws_if (ws_snd X = mz) mz (ms (rec_app R (ws_pr mz (rec_pd (ws_snd X)))))) mz) (ws_if (ws_fst X = ms mz) (rec_app R (ws_pr mz (ws_snd X))) mz) $;
+def wk_L (.z1: set) (.x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs (T. /\ ~ws_fst x1 = mz /\ ws_fst x1 = ms mz) (ws_pr mz (ws_snd x1)) (rec_cs (T. /\ ws_fst x1 = mz /\ pNat (ws_snd x1) /\ ~ws_snd x1 = mz) (ws_pr mz (rec_pd (ws_snd x1))) mz)) $;
+def wk_T (.r: set) (.x: set): class = $ rec_T r x (wk_step r x) $;
+def wk_G: class = $ rec_G wk_T wk_L $;
+def wk (X: class): class = $ rec_app wk_G X $;
+theorem wk_cong (R: class) (S: class) (X: class) (x: set) {z: set}: $ X = x -> A. z (iterEdge z x wk_L -> rec_app R z = rec_app S z) -> wk_step R X = wk_step S x $;
+theorem wk_eqst (X: class): $ ws_isSet X -> wk X = rec_st (wk_step wk_G X) $;
+theorem wk_eq (X: class): $ ws_isSet X -> ws_isSet (wk_step wk_G X) -> wk X = wk_step wk_G X $;
+theorem wk_set (X: class): $ ws_isSet (wk X) $;
+theorem wkEq (X: class) (Y: class): $ X = Y -> wk X = wk Y $;
+theorem wk_stepSet (X: class): $ ws_isSet X -> ws_isSet (wk_step wk_G X) $;
+def cnt (X: class): class = $ wk (ws_pr mz X) $;
+def top (X: class): class = $ wk (ws_pr (ms mz) X) $;
+theorem cnt_eq (X: class): $ ws_isSet X -> cnt X = ws_if (pNat X) (ws_if (X = mz) mz (ms (cnt (rec_pd X)))) mz $;
+theorem cntEq (X: class) (Y: class): $ X = Y -> cnt X = cnt Y $;
+theorem top_eq (X: class): $ ws_isSet X -> top X = cnt X $;
+theorem topEq (X: class) (Y: class): $ X = Y -> top X = top Y $;
+theorem top_zero: $ top mz = mz $;
