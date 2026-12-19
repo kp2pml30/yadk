@@ -25,11 +25,14 @@
 		# Tables of invocation `(M, Args, B, K)`: entry `sp 0 0 0`, `sp` the argument count; the stack table holds the argument at cell 0; zero tables; code tables of the end block `mz`; the budget `B` at cell 0 of its table
 		(def F r34_tabs ((M Args B K class)) class
 			#"ir_pair K (ir_pair (ir_pair (ws_len Args) (ir_pair mz (ir_pair mz (ir_pair mz cz)))) (ir_pair (r34_row fe_hOS (ir_tWord ir_w64) (ws_len Args) (r34_arg M Args) mz K) (ir_pair (r34_row fe_hK (ir_tWord ir_w64) mz mz mz K) (ir_pair (r34_row fe_hN (ir_tWord ir_w64) mz mz mz K) (ir_pair (r34_row fe_hB (ir_tWord ir_w64) mz mz mz K) (ir_pair (r34_row fe_hF (ir_tWord ir_w64) mz mz mz K) (ir_pair (r34_row fe_hU (ir_tWord ir_w64) mz mz mz K) (ir_pair (r34_row fe_hC1 (ir_tCode fe_S0) mz mz mz K) (ir_pair (r34_row fe_hC2 (ir_tCode fe_S0) mz mz mz K) (ir_pair (r34_row fe_hBT (ir_tWord ir_w64) (ms mz) (fe_set B) mz K) cz))))))))))")
-		# Initial octets of the linear memory: the data image if the data fits, else zeros
-		(def F r34_mem ((M class) (dummy b i set)) class #"relationClass i b (word_below (fe_hz M) i /\ b = fe_hval M i)")
-		# Data of invocation `(M, Args, B, K)`: its tables, then the heap `fe_hM` of the memory's length with its initial octets
+		# The linear memory's octets kept in the image: the data if it fits, else none; the rest of it starts as zeros
+		(def F r34_mem ((M class)) class #"ws_if (ws_fits M) (ws_data M) bytes_empty")
+		# R3.1.3's modules declare no maximum, so a memory may grow to WASM's 65536 pages
+		(def F r34_hmax () class #"u100000000")
+		# Data of invocation `(M, Args, B, K)`: its tables, then the heap `fe_hM` of the memory's length, its most octets and
+		# its data
 		(def F r34_data ((M Args B K class)) class
-			#"ir_pair (r34_tabs M Args B K) (ir_pair (ir_pair fe_hM (ir_pair (fe_hz M) (r34_mem M))) cz)")
+			#"ir_pair (r34_tabs M Args B K) (ir_pair (ir_pair fe_hM (ir_pair (fe_hz M) (ir_pair r34_hmax (r34_mem M)))) cz)")
 		# Row `R` of the data `D` declares handle `H`, element type `E` and the cells `r34_tab T X Y (2^K)`
 		(def F r34_rowIs ((D R H E T X Y K class)) wff
 			#"(bk_th D R = H /\ bk_te D R = E) /\ bk_tc D R = r34_tab T X Y (a64_pow2 K)")))

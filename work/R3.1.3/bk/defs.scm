@@ -88,9 +88,10 @@
 		(def F p4c_dcell ((L D C V class) (dummy i r set)) wff
 			#"(paLT C bk_fs /\ (E. i ((word_below (bk_k L mz) i /\ pAdd (pAdd C i) u1 = bk_k L mz) /\ V = p4c_enc L D (bk_at (bk_sig L mz) i) (bk_at (bk_dp (p4_old D)) i)) \/ (~ paLT C (bk_k L mz) /\ V = mz))) \/ E. r E. i ((word_below (bk_nt (p4_old D)) r /\ word_below (bk_ncell (p4_old D)) i) /\ (C = pAdd bk_fs (pAdd (pMul r (bk_ncell (p4_old D))) i) /\ V = p4c_enc L D (bk_te (p4_old D) r) (bk_at (bk_tc (p4_old D) r) i)))")
 		(def F p4c_DV ((L D class) (dummy c v set)) class #"relationClass c v (p4c_dcell L D c v)")
-		# The ELF: the slots, the cells, then the heaps' octets. Accepted: the fragment, and every octet below `2^31`
+		# The ELF: the slots, the cells, then the heaps' data. Accepted: the fragment, every octet below `2^31`, and a
+		# reservation that is a word and holds the commit
 		(def F p4c_image ((L D class)) class #"p4_image (p4c_E L D) (p4c_total L) (p4c_DV L D) D")
-		(def F p4c_ok ((L D class)) wff #"p4c_src L D /\ paLT (x_addr (p4_extent (p4c_total L) D)) u80000000")
+		(def F p4c_ok ((L D class)) wff #"p4c_src L D /\ (paLT (x_addr (p4_extent (p4c_total L) D)) u80000000 /\ p4_resOk (p4c_total L) D)")
 		(def F p4c_compile ((L D class)) class #"wr_ite (p4c_ok L D) (bk_okv (p4c_image L D)) bk_error")
 		# The source start: as `bk_init`, and every declared heap holds its declared octets and no others
 		(def F p4c_init ((L D class) (c0 w set) (dummy i r set)) wff
