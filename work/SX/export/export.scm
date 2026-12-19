@@ -1,7 +1,8 @@
 # Export of a checked SX program (SX lisp sx) to MM0 declarations (ELABORATOR.md E6.1, SX-pilot.md):
 #   (generate F (sx-export PROGRAM [PREFIX [DEP-PREFIXES [TYPING]]]))   adds the program's declarations to F
 #   (sx-export-items ENV PROGRAM ..)   ((VIS DECL PROOF) ...) to add after ENV, or a message
-# TYPING (default #t) makes the typing theorems, refusing a function it cannot type. A name already in ENV
+# TYPING (default #t) makes the typing theorems, refusing a function it cannot type; 'best leaves such a
+# function, and so its callers, untyped. A name already in ENV
 # is taken when its declaration is the one made here, up to the names of variables, else the export
 # fails: programs share symbols and types through the units they import. A dep's defs must be in ENV as
 # its export makes them. Names (S a head, T a type, f a function, all mangled):
@@ -19,7 +20,7 @@
 			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-tvars sx-fn-params sx-fn-result sx-fn-fn-params sx-fn-body
 			sx-reserved-prefixes)
 		(only (SX enc gen) sx-symbol-decls sx-sym-ne-decls)
-		(only (SX rec gen) rec-fn rec-cong-table rec-cong-add rec-set-rules)
+		(only (SX rec gen) rec-fn-try rec-cong-table rec-cong-add rec-set-rules)
 		(only (core mm1) with-dummies)
 		(SX export util)
 		(SX export prove))
@@ -864,13 +865,25 @@
 		(define (ok? r) (eq? (car r) 'ok))
 
 		# the recursive calls of a step body in (SX rec gen)'s order: ((GUARD . ARG) ...)
-		(define (rec-sites e g)
-			(cond
-				((not (pair? e)) '())
-				((and (eq? (car e) 'rec_app) (eq? (cadr e) 'R)) (list (cons g (caddr e))))
-				((eq? (car e) 'ws_if)
-					(append (rec-sites (cadr e) g) (rec-sites (caddr e) (list 'wa g (cadr e))) (rec-sites (cadddr e) (list 'wa g (list 'wn (cadr e))))))
-				(else (append-map (λ (a) (rec-sites a g)) (cdr e)))))
+		# as (SX rec gen) finds them: ENV's defs applied to an argument with R unfolded, a condition with R in it
+		# no guard
+		(define (has-R? e) (or (eq? e 'R) (and (pair? e) (any has-R? (cdr e)))))
+		(define (rec-inline env e)
+			(if (pair? e)
+				(let ((e (cons (car e) (map (λ (a) (rec-inline env a)) (cdr e)))))
+					(cond ((and (any has-R? (cdr e)) (env-unfold env e)) => (λ (u) (rec-inline env u))) (else e)))
+				e))
+		(define (rec-sites env e g)
+			(let walk ((e (rec-inline env e)) (g g))
+				(cond
+					((not (pair? e)) '())
+					((and (eq? (car e) 'rec_app) (eq? (cadr e) 'R)) (list (cons g (caddr e))))
+					((eq? (car e) 'ws_if)
+						(append (walk (cadr e) g)
+							(if (has-R? (cadr e))
+								(append (walk (caddr e) g) (walk (cadddr e) g))
+								(append (walk (caddr e) (list 'wa g (cadr e))) (walk (cadddr e) (list 'wa g (list 'wn (cadr e))))))))
+					(else (append-map (λ (a) (walk a g)) (cdr e))))))
 
 		# K where T is sx_arg1^K P, K > 0, else #f
 		(define (arg1-depth T P) (let loop ((T T) (k 0)) (cond ((equal? T P) (and (> k 0) k)) ((and (pair? T) (eq? (car T) 'sx_arg1)) (loop (cadr T) (+ k 1))) (else #f))))
@@ -897,6 +910,15 @@
 								(let ((step (list 'sylc (list '!! (sym "rec_natvArg" (b0-b1 (car h))) 'a) nq (cdr h))))
 									(loop (+ i 1) (list 'sx_arg1 Q) (if prev (list 'sylc 'sxx_ltTr step prev) step))))
 							(else (list 'fail (str "the measure does not decrease at " Q ", of head " (car h)))))))))
+
+		# the parameter J every call takes to an argument sx_argK of, measured by sx_size; #f when none
+		(define arg-heads '(sx_arg1 sx_arg2 sx_arg3 sx_arg4 sx_arg5 sx_arg6 sx_arg7 sx_arg8))
+		(define (size-measure sites n)
+			(find
+				(λ (j)
+					(all (λ (s) (let ((t (list-ref (unpack (cdr s) n) (- j 1)))) (and (pair? t) (memq (car t) arg-heads) (equal? (cdr t) (list (proj j n 'X))))))
+						sites))
+				(iota1 n)))
 
 		# the measure parameter J and per call its depth: (J K ...), or #f
 		(define (rec-measure f sites n)
@@ -1151,15 +1173,20 @@
 							# (SX rec gen)'s f__rc_.. names: no let helper f_x or instance has __r
 							(lets ((rname (sym name "__rc"))
 									(px (mapn (λ (x j) (cons x (proj j n 'X))) xs (iota1 n)))
-									(sites (rec-sites (subst-term value px) '(wtru)))
-									(m (or (rec-measure f sites n) (fail no "function " (sx-fn-name f) ": no Nat parameter that every recursive call takes to a part of it")))
-									(j (car m)) (P (proj j n 'X))
-									(body (list 'ws_if (list 'sx_isNat P) (subst-term value px) '(mz)))
-									(sites (rec-sites body '(wtru)))
-									(decs (if dep? '() (mapn (λ (s k) (dec-proof no w (sx-fn-name f) s j n k)) sites (cdr m))))
+									(sites (rec-sites env (subst-term value px) '(wtru)))
+									# natv of a Nat parameter, else sx_size of any, C's decreases picked by 'auto
+									(m (rec-measure f sites n))
+									(j (or (and m (car m)) (size-measure sites n)
+										(fail no "function " (sx-fn-name f) ": no parameter that every recursive call takes to a part of it, "
+											"sx_arg1^K of a Nat or sx_argK of any")))
+									(P (proj j n 'X))
+									(body (list 'ws_if (list (if m 'sx_isNat 'sx_sized) P) (subst-term value px) '(mz)))
+									(sites (rec-sites env body '(wtru)))
+									(decs (cond (dep? '()) (m (mapn (λ (s k) (dec-proof no w (sx-fn-name f) s j n k)) sites (cdr m))) (else 'auto)))
 									(its (if dep?
 											(list (list 'pub (list 'def (sym rname "_step") (list (reg 'R 'class) (reg 'X 'class)) '(class ()) '() body) #f))
-											(rec-fn env table rname body (list 'natv P) decs)))
+											(let ((r (rec-fn-try env table rname body (list (if m 'natv 'sx_size) P) decs)))
+												(if (and (pair? r) (eq? (car r) 'rec-refused)) (fail no "function " (sx-fn-name f) ": " (cdr r)) r))))
 									(step-set (sym rname "_stepSet"))
 									# C's walk does not see the helpers of this export
 									(its (if (or dep? (any (λ (it) (eq? (cadr (cadr it)) step-set)) its))
@@ -1243,7 +1270,7 @@
 					(cons 'ne
 						(λ (s t)
 							(let ((a (sym s "_ne_" (strip-sym t))) (b (sym t "_ne_" (strip-sym s))))
-								(cond ((known? a) a) ((known? b) (list 'sxn_necom b)) (else (fail no "no lemma " a))))))
+								(cond ((known? a) a) ((known? b) (list 'sxn_necom b)) (else #f)))))
 					(cons 'con (λ (h) (cond ((assq h cons-of) => cdr) (else #f))))
 					(cons 'derive
 						(λ (F)
@@ -1408,14 +1435,25 @@
 													(if (and (eq? (car d) 'def) (not (let ((old (env-term env (cadr d)))) (and old (alpha-decl? d old)))))
 														(fail no "def " (cadr d) " of a dep is not in the imports as the dep's export makes it"))))
 											(append titems fitems))))
+								# 'best: what NO would refuse in a typed run, a string
+								(attempt (λ (run) (call/cc (λ (k) (run (λ (m) (k m)))))))
 								(tys (if typing
-										(append-map (λ (f) (let ((i (car (fn-info no fns f '())))) (if (env-thm env (car i)) (list (cons (mm (sx-fn-name f)) i)) '()))) dep-fns)
+										(append-map
+											(λ (f)
+												(let ((i (if (eq? typing 'best) (attempt (λ (no) (car (fn-info no fns f '())))) (car (fn-info no fns f '())))))
+													(if (and (pair? i) (env-thm env (car i))) (list (cons (mm (sx-fn-name f)) i)) '())))
+											dep-fns)
 										'()))
+								(decls (λ (no f table tys typing)
+										(lets ((its table tys (fn-decls no env w fns (car f) (cdr f) table tys typing #f))) (list its table tys))))
 								(defs (let loop ((cs order) (items '()) (table (register-sets (base-table env w tdecls dep-fns) (append syms types))) (tys tys))
 										(if (null? cs)
 											items
-											(lets ((its table tys (fn-decls no env w fns (car (car cs)) (cdr (car cs)) table tys typing #f)))
-												(loop (cdr cs) (append items its) table tys))))))
+											(let* ((r (if (eq? typing 'best)
+														(let ((r (attempt (λ (no2) (decls no2 (car cs) table tys #t)))))
+															(if (string? r) (decls no (car cs) table tys #f) r))
+														(decls no (car cs) table tys typing))))
+												(loop (cdr cs) (append items (car r)) (cadr r) (caddr r)))))))
 							(fresh-items no env (append syms types defs)))))))
 
 		(define (sx-export prog . opts) (λ (env param) (apply sx-export-items (cons env (cons prog opts)))))))
