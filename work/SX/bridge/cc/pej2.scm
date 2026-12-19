@@ -170,4 +170,32 @@
 					(pa (nat (mp* 'c_p4c_bsTy h0 h1 cv0))) (pb (nat (mp* 'c_p4c_gsTy b3T h3 cv0))) (pc (nat (mp* 'c_p4c_nsTy ndTm h5 cv0)))
 					(idxE (tr `(Daddass (sylc pAddNat ,pa ,pb) ,pc ,h7) `(Daddass ,pa ,pb (sylc pAddNat ,pc ,h7))
 						`(sylc pAddEq ,bsE (sylc pAddEq ,gsE (sylc pAddEq ,nsE ,refl))) (sym '(La1i sxbt_idxE)))))
-				(exps 7 `(iand (iand (iand ,jb ,mb) (iand ,tb ,sizeE)) ,idxE))))))
+				(exps 7 `(iand (iand (iand ,jb ,mb) (iand ,tb ,sizeE)) ,idxE))))
+		# cc/pej's `sxbt_jB` at the slot `k` below the old total, its node at the old bounds and index
+		(define El "(c_p4c_E__at_cv_eq X1 X2)")
+		(define Ek (string-append "(bk_at (sxb_irl Ed " El ") k)"))
+		(define (psi-s j m t ga gb q)
+			(apply string-append (list "((((sx_isNat " j " /\\ paLT (natv " j ") (natv (c_irl_len X1))) /\\ (sx_isNat " m " /\\ paLT (natv " m ") (natv (list_len ("
+				(sp-s j) "))))) /\\ ((sx_isNat " t " /\\ paLT (natv " t ") (natv (list_len (" (gr-s j m) ")))) /\\ (sx_isNat " ga
+				" /\\ sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) " gb "))) /\\ ((k = pAdd (pAdd (pAdd (natv (c_p4c_bs X1 " j ")) (natv (c_p4c_gs (sx_arg3 (c_irl_nth_or X1 "
+				j " sx_Z)) " m "))) (natv (c_p4c_ns (" (nd-s j m) ") " t "))) " q " /\\ ws_pr " j " (ws_pr " m " (ws_pr " t " (ws_pr " ga " " gb "))) e. V) /\\ "
+				"bk_nth (sxb_irl Ed (c_p4c_node_slots__at_cv_eq X1 X2 (c_p4c_total X1) " j " " m " " ga " " gb " (" (h-s j m t) "))) " q " " Ek "))")))
+		(theorem F sxbt_split ((X1 X2 V Ed class) (bound k a j m t ga gb q set) (hE #"a ec. sxt_List sxt_Nat -> ws_isSet (sxb_ap Ed a)"))
+			(apply string-append (list "sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 -> sxbt_vB X1 V -> sxbt_vS X1 V -> sxbt_vG X1 V -> "
+				"word_below (p4c_total " Lo ") k -> E. j E. m E. t E. ga E. gb E. q (" (psi-s "j" "m" "t" "ga" "gb" "q") " /\\ (" (old-s "j" "m" "t" "q") " /\\ pNat q))"))
+			(lets ((c (λ (i) (pj 6 i)))
+					(pk `(Lsyl sxbq_pn (Lsyl anl ,(c 6))))
+					(nbE (tr `(Lsyl anr (Lsyl (!! sxc_irlLen a2 b w v sxbt_blkEl sxbt_blkSz) ,(c 1))) '(La1i sxbt_nbE)))
+					(totE (mp* `(!! sxz_p4cTotal g sxt_c_CodeValSized ,hG) (c 1) nbE))
+					(ElT `(sylc c_p4c_E__at_cv_eqTy ,(c 1) ,(c 2)))
+					(lenE (tr (sym totE) (sym `(sylc sxbt_ELenV ,(c 1) ,(c 2))) `(Lsyl ,lenB-at ,ElT)))
+					(ltk `(mpbid (Lsyl ordLtCongR ,lenE) (Lsyl anr ,(c 6))))
+					(ex (mp* '(!! bkS_listNth e9) `(Lsyl (!! sxbl_len i2 y2 z2 b2 a c2 d2 x2 l2 w2 v2 hE) ,ElT) pk ltk))
+					# at the slot `e9`, then at the bk_at of `k` it is
+					(J (mp* '(!! sxbt_jB k a j m t ga gb q hE) (up (c 1)) (up (c 2)) (up pk) (up (c 3)) (up (c 4)) (up (c 5)) 'anr))
+					(P (λ ps `(Lsyl ,(apply an ps) anr)))
+					(nth `(mpbird (Lsyl sxb_nthEqY (Lsyl sxbj_atIs (Lsyl anr anl))) ,(P 'r 'r)))
+					(pq `(Lsyl bkS_snthNat ,nth))
+					(old (mp* 'sxbt_old `(Lsyl ,(c 1) (Lsyl anl anl)) (P 'l 'l 'l 'l) (P 'l 'l 'l 'r) (P 'l 'l 'r 'l) (P 'l 'l 'r 'r) (P 'l 'r 'l 'l) (P 'l 'r 'l 'r) pq))
+					(body `(iand (iand ,(P 'l) (iand ,(P 'r 'l) ,nth)) (iand ,old ,pq))))
+				(exps 5 `(Lmpd ,ex (!! opsElim e9 (exp (Lmpd ,J ,(fold (λ (acc v) `(!! eximd ,v ,acc)) `(exp ,body) '(q gb ga t m j)))))))))))
