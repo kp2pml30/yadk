@@ -1,6 +1,4 @@
-# Bytes: SX octet lists `(List Nat)` decoded to R1.2.1's byte strings (`seq_cons` chains ending in `bytes_empty`),
-# `bytes_cat` laws, the decoded `append`, lookup as `bk_nth` of the `ir_pair` chain, and flattening of old
-# `bytes_cat` trees
+# `(List Nat)` decoded to R1.2.1's byte strings: `bytes_cat` laws, lookup, injectivity, append, flattening tactics
 (define-library (SX bridge bytes)
 	(import (owl toplevel)
 		(core file)
@@ -15,12 +13,12 @@
 		(define (tr . l) (trl l))
 		(define (sym h) `(Lsyl Teqcom ,h))
 		(define refl '(La1i mEqId))
-		# Numerals: the value of a `Tb0`/`Tb1` term over `mz` (or `u1 u2 u4 u8`), `pNat` of the canonical term of n,
-		# and `ms (n - 1) = n` reversed: `N = ms N'` for the canonical terms
+		# numerals: the value of a canonical `Tb0`/`Tb1` term over `mz` or `u1 u2 u4 u8`; `pNat` of the canonical term
 		(define (sxb-numv t)
 			(cond
 				((equal? t '(mz)) 0)
-				((and (pair? t) (eq? (car t) 'Tb0)) (* 2 (sxb-numv (cadr t))))
+				((and (pair? t) (eq? (car t) 'Tb0))
+					(let ((v (sxb-numv (cadr t)))) (if (= v 0) (error "sxb-numv: Tb0 of zero:" t) (* 2 v))))
 				((and (pair? t) (eq? (car t) 'Tb1)) (+ 1 (* 2 (sxb-numv (cadr t)))))
 				((assoc t '(((u1) . 1) ((u2) . 2) ((u4) . 4) ((u8) . 8))) => cdr)
 				(else (error "sxb-numv: not a numeral:" t))))
@@ -28,6 +26,7 @@
 			(cond ((= n 0) 'pZeroNat)
 				((odd? n) `(ax_mp ,(sxb-num-nat (quotient n 2)) sxn_b1NatI))
 				(else `(ax_mp ,(sxb-num-nat (quotient n 2)) Tb0Nat))))
+		# `ms M = M'` for the canonical terms of m and m + 1
 		(define (num-suc m)
 			(let ((k (quotient m 2)))
 				(cond ((= m 0) '(ax_mp Tb10 Teqcom))
@@ -43,12 +42,20 @@
 		# premise k (from 1) of n, in the context `((p1 /\ p2) /\ ..) /\ pn`
 		(define (anls m) (if (= m 1) 'anl `(Lsyl ,(anls (- m 1)) anl)))
 		(define (sxb-proj k n)
-			(cond ((= n 1) 'Lid) ((= k n) 'anr) ((= k 1) (anls (- n 1))) (else `(Lsyl anr ,(anls (- n k))))))
-		# P in the context of n premises as a proof of their implication chain: n - 1 `exp`
+			(cond ((or (< k 1) (> k n)) (error "sxb-proj: no premise" k n))
+				((= n 1) 'Lid) ((= k n) 'anr) ((= k 1) (anls (- n 1))) (else `(Lsyl anr ,(anls (- n k))))))
+		# P in the context of m + 1 premises as a proof of their implication chain
 		(define (sxb-exps m p) (if (= m 0) p `(exp ,(sxb-exps (- m 1) p))))
-		# Flattening, in a context G: `(sxb-flat T SETP)` for an old tree T of `bytes_cat A N B` and `bytes_one X`
-		# (numeral labels N) gives `(LEAVES . PROOF)`, PROOF of `G -> T = seq_cons X1 (.. bytes_empty)`; SETP of a leaf
-		# proves `G -> ws_isSet X`
+		# the leaves of an old `bytes_cat`/`bytes_one` tree, each label checked to be the left part's length
+		(define (leaves-of t)
+			(cond
+				((and (pair? t) (eq? (car t) 'bytes_one)) (list (cadr t)))
+				((and (pair? t) (eq? (car t) 'bytes_cat))
+					(let ((l (leaves-of (cadr t))))
+						(if (= (sxb-numv (caddr t)) (length l)) (append l (leaves-of (cadddr t)))
+							(error "sxb-flat: a label is not the length:" t))))
+				(else (error "sxb-flat: not a bytes_cat tree:" t))))
+		# `G -> T = seq_cons X1 (.. bytes_empty)` for an old tree T, SETP of a leaf X proving `G -> ws_isSet X`
 		(define (seq-of leaves setp)
 			(if (null? leaves) '(La1i seq_emptySeq)
 				`(sylc ws_consSeq (Lsyl ws_univ ,(setp (car leaves))) ,(seq-of (cdr leaves) setp))))
@@ -58,16 +65,12 @@
 					(mEqTrd (sylc (!! sxb_catCons i b j k m w) (La1i ,(sxb-num-nat (- n 1))) ,sq)
 						(sylc ws_consEq2 ,refl ,(push (- n 1) sq))))))
 		(define (sxb-flat t setp)
-			(cond
-				((and (pair? t) (eq? (car t) 'bytes_one)) (cons (list (cadr t)) '(La1i (!! sxb_oneCons i b j))))
-				((and (pair? t) (eq? (car t) 'bytes_cat))
-					(lets ((l (sxb-flat (cadr t) setp)) (n (sxb-numv (caddr t))) (r (sxb-flat (cadddr t) setp)))
-						(if (not (= n (length (car l)))) (error "sxb-flat: a label is not the length:" t))
-						(cons (append (car l) (car r))
-							`(mEqTrd (sxn_syl3 ws_catEq ,(cdr l) ,refl ,(cdr r)) ,(push n (seq-of (car r) setp))))))
-				(else (error "sxb-flat: not a bytes_cat tree:" t))))
-		# the SX side in a context G: ELEMS a list of `(TP . EP)`, `G -> sx_isNat e` and `G -> natv e = X`, gives
-		# `(TYPING . PROOF)`: `G -> sx_isList sxt_Nat L` and `G -> sxb_bytes L = seq_cons X1 (.. bytes_empty)`
+			(leaves-of t)
+			(let flat ((t t))
+				(if (eq? (car t) 'bytes_one) '(La1i (!! sxb_oneCons i b j))
+					(lets ((n (sxb-numv (caddr t))) (r (cadddr t)))
+						`(mEqTrd (sxn_syl3 ws_catEq ,(flat (cadr t)) ,refl ,(flat r)) ,(push n (seq-of (leaves-of r) setp)))))))
+		# `(TYPING . PROOF)`, `G -> sx_isList sxt_Nat L` and `G -> sxb_bytes L = seq_cons ..`, for ELEMS `(TP . EP)` of L
 		(define (sxb-sx-chain elems)
 			(if (null? elems) '((La1i sx_isList_Nil) . (La1i sxb_bytesNil))
 				(lets ((r (sxb-sx-chain (cdr elems))) (tp (caar elems)) (ep (cdar elems)))
@@ -76,7 +79,7 @@
 		# a bridge `G -> sxb_bytes L = T`: the SX side by ELEMS, the old tree T flattened, leaves' sethood from ELEMS
 		(define (sxb-bridge elems t)
 			(lets ((sx (sxb-sx-chain elems))
-					(leaves (car (sxb-flat t (λ (x) '_))))
+					(leaves (leaves-of t))
 					(tbl (if (= (length leaves) (length elems))
 						(let zip ((ls leaves) (es elems))
 							(if (null? ls) '()
@@ -84,24 +87,30 @@
 									(zip (cdr ls) (cdr es)))))
 						(error "sxb-bridge: lengths differ:" (length leaves) (length elems))))
 					(fl (sxb-flat t (λ (x) (cdr (assoc x tbl))))))
-				`(mEqTrd ,(cdr sx) ,(sym (cdr fl)))))
+				`(mEqTrd ,(cdr sx) ,(sym fl))))
 		# an element that is the literal n, and the literals of an SX list term
 		(define (sxb-lit-elem n) (cons `(La1i ,(sxb-isnat n)) (sxb-natv n)))
 		(define (sxb-sx-list t)
 			(cond ((equal? t '(sx_Nil)) '())
 				((and (pair? t) (eq? (car t) 'sx_Cons)) (cons (cadr t) (sxb-sx-list (caddr t))))
 				(else (error "sxb-sx-list: not a list literal:" t))))
-		# the value of def NAME at ARGS, as a tactic
+		# the value of def NAME at ARGS, as a tactic; a def with dummies or no value is refused
 		(define (sxb-decl-value name args)
 			(mm1-lazy
 				(tac-bind (mm1-get-decl name)
 					(λ (d)
 						(let ((ps (map car (mm1-nth 2 d))))
-							(tac-return
-								(let sub ((t (mm1-nth 6 d)))
-									(cond ((and (symbol? t) (memq t ps)) (list-ref args (- (length ps) (length (memq t ps)))))
-										((pair? t) (cons (car t) (map sub (cdr t))))
-										(else t)))))))))
+							(cond
+								((not (and (pair? d) (eq? (car d) 'def) (= (length d) 7) (pair? (mm1-nth 6 d))))
+									(mm1-error (string-append "sxb-decl-value: no value: " (mm1-string name))))
+								((not (null? (mm1-nth 5 d))) (mm1-error (string-append "sxb-decl-value: dummies: " (mm1-string name))))
+								((not (= (length ps) (length args))) (mm1-error (string-append "sxb-decl-value: arity: " (mm1-string name))))
+								(else
+									(tac-return
+										(let sub ((t (mm1-nth 6 d)))
+											(cond ((and (symbol? t) (memq t ps)) (list-ref args (- (length ps) (length (memq t ps)))))
+												((pair? t) (cons (car t) (map sub (cdr t))))
+												(else t)))))))))))
 		(theorem F pub sxb_seqN ((S N M V class)) #"N = M -> (seq_of S N V <-> seq_of S M V)"
 			(with-dummies (t c)
 				(lets ((wb '(aneq2d @ !! exeqd p @ aneq2d Teqeq2)))
@@ -335,7 +344,7 @@
 					(bu (tr '(Lsyl anr anl) (sym '(Lsyl sxb_bytesEq anr)))))
 				`(exp @ exp @ !! opsUse u (Lsyl (!! sxb_setE u) (Lsyl sx_indSet anlr)) @
 					mEqTrd (sxn_syl3 (!! get y2 ,inst-h) (Lsyl sxb_bytesInjA (Lsyl anll anl)) ,lu ,bu) anr)))
-		# append: the list fold with `Cons`, ending in the right list (`mz` where that is no set), decodes to `ws_app`
+		# append mirrored (SX `list-append` is not exported): the fold with `Cons` ending in the right list decodes to `ws_app`
 		(def F sxb_idE ((dummy x set)) class #"sxb_fn x x")
 		(def F sxb_consK ((dummy a d set)) class #"sxb_fn2 a d (sx_Cons a d)")
 		(def F sxb_sg ((B class)) class #"ws_if (ws_isSet B) B mz")
