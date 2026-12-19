@@ -10,7 +10,10 @@
 # With DECODERS, instead the decoders on the inputs as `ya-prove sx` states them, M' A' B' K' (SX terms), by (sx-cmd dec):
 #   theorem sxp_decMod: $ sxb_mod M' = M $;   sxp_decArgs: $ sxb_nats A' = ARGS $;   sxp_decB: $ natv B' = B $;
 #   sxp_decK: $ natv K' = K $;
-# the premises are the hypothesis `hp` of work/SX/cmd/e2e.mm0's `sxc_e2e`, the decoders take it there. A
+# and the inputs' types, by the constructors' typing rules of (SX cc full fe wasm):
+#   theorem sxp_tyMod: $ sx_isc_Module M' $;   sxp_tyArgs: $ sx_isc_Seq sxt_Nat A' $;   sxp_tyB: $ sx_isNat B' $;
+#   sxp_tyK: $ sx_isNat K' $;
+# the premises are the hypothesis `hp` of work/SX/cmd/e2e.mm0's `sxc_e2e`, the decoders and typings take it there. A
 # function's certificate is a WASM type check under zf1b's `ws_rule`: a row per code suffix, each judgment's labels
 # and stacks known from the top, its peak from below, then each row proved by its rule.
 # Untrusted: a wrong row fails the check
@@ -404,12 +407,41 @@
 							(list 'sxp_decB (list 'natv (sx-term b)) (num b))
 							(list 'sxp_decK (list 'natv (sx-term k)) (num k))))
 					(define (dec-stmt d) (cat (txt (cadr d)) " = " (txt (caddr d))))
+					(define (ty-nat n)
+						(cond
+							((= n 0) 'sx_isNat_Z)
+							((odd? n) (list 'sx_isNat_B1 (ty-nat (quotient n 2))))
+							(else (list 'sx_isNat_B0 (ty-nat (quotient n 2)) (if (odd? (quotient n 2)) 'sxb_b1nz 'sxb_b0nz)))))
+					(define (ty-seq el d) (if (eq? d 'SNil) 'sx_isc_Seq_SNil (list 'sx_isc_Seq_SCons (el (cadr d)) (ty-seq el (caddr d)))))
+					(define (el-vt d) (list 'sx_isc_ValTy_el (sym "sx_isc_ValTy_" d)))
+					(define (ty-code d) (if (eq? d 'CNil) 'sx_isc_Code_CNil (list 'sx_isc_Code_CCons (ty-instr (cadr d)) (ty-code (caddr d)))))
+					(define (ty-instr d)
+						(cond
+							((symbol? d) (sym "sx_isc_Instr_" d))
+							((memq (car d) '(Block Loop)) (list (sym "sx_isc_Instr_" (car d)) (ty-seq el-vt (cadr d)) (ty-code (caddr d))))
+							(else (cons (sym "sx_isc_Instr_" (car d)) (map ty-nat (cdr d))))))
+					(define (ty-func d)
+						(list 'sx_isc_Func_Func (ty-seq el-vt (list-ref d 1)) (ty-seq el-vt (list-ref d 2)) (ty-seq el-vt (list-ref d 3))
+							(ty-code (list-ref d 4)) (ty-nat (list-ref d 5))))
+					(define (el-nat n) (list 'sx_isNat_el (ty-nat n)))
+					(define tys
+						(list
+							(list 'sxp_tyMod (list 'sx_isc_Module (sx-term module))
+								(list 'sx_isc_Module_Module (ty-seq (λ (f) (list 'sx_isc_Func_el (ty-func f))) (cadr module)) (ty-nat (caddr module))
+									(ty-seq el-nat (cadddr module))))
+							(list 'sxp_tyArgs (list 'sx_isc_Seq '(sxt_Nat) (sx-term (foldr (λ (a acc) (list 'SCons a acc)) 'SNil args)))
+								(ty-seq el-nat (foldr (λ (a acc) (list 'SCons a acc)) 'SNil args)))
+							(list 'sxp_tyB (list 'sx_isNat (sx-term b)) (ty-nat b))
+							(list 'sxp_tyK (list 'sx_isNat (sx-term k)) (ty-nat k))))
 					(if decoders
 						(cons
-							(string-concatenate (map (λ (d) (cat "theorem " (car d) ": $ " (dec-stmt d) " $;\n")) decs))
+							(string-concatenate
+								(append (map (λ (d) (cat "theorem " (car d) ": $ " (dec-stmt d) " $;\n")) decs)
+									(map (λ (d) (cat "theorem " (car d) ": $ " (txt (cadr d)) " $;\n")) tys)))
 							(join "\n"
 								(cons (cat "(generate P (λ (env param) (sx-cmd-dec env '" (txt (map (λ (d) (list (sym (car d) "V") (cadr d))) decs)) ")))")
-									(map (λ (d) (cat "(theorem P pub " (car d) " () #\"" (dec-stmt d) "\" '" (car d) "V)")) decs))))
+									(append (map (λ (d) (cat "(theorem P pub " (car d) " () #\"" (dec-stmt d) "\" '" (car d) "V)")) decs)
+										(map (λ (d) (cat "(theorem P pub " (car d) " () #\"" (txt (cadr d)) "\" '" (txt (caddr d)) ")")) tys)))))
 						(cons
 							(cat "def sxp_mod: class = $ " (stmt mod-term) " $;\ntheorem sxp_premises: $ " premises " $;\n")
 							(join "\n" decls))))))))
