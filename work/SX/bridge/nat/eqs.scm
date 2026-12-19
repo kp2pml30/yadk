@@ -1,10 +1,11 @@
 # Case equations of exported SX functions, proved by evaluating their bodies:
-#   (sxn-case ENV NAME F ARGS HYPS RHS [UNFOLD])   the item of `theorem NAME: H1 -> .. -> F ARGS = RHS`
+#   (sxn-case ENV NAME F ARGS HYPS RHS [UNFOLD [VIA-EQ]])   the item of `theorem NAME: H1 -> .. -> F ARGS = RHS`
 # HYPS (at least 1) are wffs over the class variables of ARGS; a hypothesis `E = C` rewrites E. The body (F's, or
-# for a recursive F its step at F's graph) is evaluated: tests by heads, types and the facts, `ws_fst`/`ws_snd`/
-# `sx_arg1`/`sx_head` of a pair or node by their equations, a call of the graph folded back to F's def, the helpers
-# in UNFOLD unfolded. The value reached must be RHS. Types `sx_isNat`, `sx_isBool`, `sx_isOrdering` come from the
-# hypotheses, constructors and the `Ty`/`Nz` theorems
+# for a recursive F its step at F's graph) is evaluated: tests by heads, types, the facts, `/\` and `\/`, `ws_fst`/
+# `ws_snd`/`sx_arg1..3`/`sx_head` of a pair or node by their equations, a call of the graph folded back to F's def,
+# the helpers in UNFOLD unfolded. The value reached must be RHS. Types `sx_isNat`, `sx_isBool`, `sx_isOrdering` come
+# from the hypotheses, constructors and the `Ty`/`Nz` theorems. A recursive F is unfolded by `F__rc_eqst`, which
+# needs RHS a set; with VIA-EQ by E's `F_eq`, which needs only ARGS sets
 (define-library (SX bridge nat eqs)
 	(import (owl toplevel) (mm0 env))
 	(export sxn-case sxn-cases)
@@ -35,6 +36,7 @@
 
 		(define (sxn-case env name f args hyps rhs . opt)
 			(define unfold-names (if (pair? opt) (car opt) '()))
+			(define via-eq (and (pair? opt) (pair? (cdr opt)) (cadr opt)))
 			(define (fail . xs) (error "sxn-case:" (cons name xs)))
 			(define n (length hyps))
 			(define (hyp k) (let loop ((m n)) (cond ((= m 1) 'Lid) ((= k m) 'anr) (else (list 'Lsyl (loop (- m 1)) 'anl)))))
@@ -91,8 +93,13 @@
 					(cond
 						((and (eq? h 'ws_fst) (pair? a) (eq? (car a) 'ws_pr)) (values (cadr a) (closed 'ws_fstPr)))
 						((and (eq? h 'ws_snd) (pair? a) (eq? (car a) 'ws_pr)) (values (caddr a) (closed 'ws_sndPr)))
-						((and (eq? h 'sx_arg1) (node-of a))
-							=> (λ (b) (if (and (pair? (caddr b)) (eq? (car (caddr b)) 'ws_pr)) (values (cadr (caddr b)) (closed 'sx_arg1Node)) (values e #f))))
+						((and (assq h '((sx_arg1 . 1) (sx_arg2 . 2) (sx_arg3 . 3))) (node-of a))
+							=> (λ (b)
+								(let loop ((l (caddr b)) (k (cdr (assq h '((sx_arg1 . 1) (sx_arg2 . 2) (sx_arg3 . 3))))))
+									(cond
+										((not (and (pair? l) (eq? (car l) 'ws_pr))) (values e #f))
+										((= k 1) (values (cadr l) (closed (sym h "Node"))))
+										(else (loop (caddr l) (- k 1)))))))
 						((and (eq? h 'sx_head) (node-of a)) => (λ (b) (values (cadr b) (closed 'sx_headNode))))
 						((fact e) (values e #f))
 						((memq h unfold-names) (values (body-at (def-of h) (cdr e)) (closed 'mEqId)))
@@ -116,6 +123,10 @@
 						(if (eq? (car s) 'wi)
 							(loop (caddr s) (cons (prove (subst (cadr s) m)) ps))
 							(app lemma (reverse ps))))))
+			# G -> P E from a hypothesis P E' with E normal at E', or #f
+			(define (rewritten c)
+				(lets ((e p (norm (cadr c))) (h (and p (assoc (list (car c) e) hyp-of))))
+					(and h (list 'mpbird (list 'Lsyl (sym (car c) "Eq") p) (cdr h)))))
 			(define (prove c) (lets ((b p (decide c))) (if b p (fail "false" c))))
 			# (values #t G -> C) or (values #f G -> ~ C)
 			(define (decide c)
@@ -123,16 +134,30 @@
 					((assoc c hyp-of) => (λ (h) (values #t (cdr h))))
 					((assoc (list 'wn c) hyp-of) => (λ (h) (values #f (cdr h))))
 					((eq? (car c) 'wn) (lets ((b p (decide (cadr c)))) (if b (fail "a negation that fails" c) (values #t p))))
+					((eq? (car c) 'wa)
+						(lets ((b1 p1 (decide (cadr c))))
+							(if (not b1)
+								(values #f (list 'mtd p1 '(La1i anl)))
+								(lets ((b2 p2 (decide (caddr c)))) (if b2 (values #t (list 'iand p1 p2)) (values #f (list 'mtd p2 '(La1i anr))))))))
+					((eq? (car c) 'or)
+						(lets ((b1 p1 (decide (cadr c))))
+							(if b1
+								(values #t (list 'Lsyl 'orl p1))
+								(lets ((b2 p2 (decide (caddr c))))
+									(if b2 (values #t (list 'Lsyl 'orr p2)) (values #f (list 'Lsyl '(bi2i notor) (list 'iand p1 p2))))))))
+					((and (pair? (cdr c)) (null? (cddr c)) (thm (sym (car c) "Eq")) (rewritten c)) => (λ (p) (values #t p)))
 					((memq (car c) '(sx_isNat sx_isBool sx_isOrdering)) (let ((p (type-proof (car c) (cadr c)))) (if p (values #t p) (fail "no type" c))))
 					((eq? (car c) 'wceq)
 						(lets ((l pl (norm (cadr c))) (r pr (norm (caddr c))))
 							(if (equal? l r)
 								(values #t (tr pl (if pr (list 'Lsyl 'Teqcom pr) (closed 'mEqId))))
-								(let ((q (ne l r)))
+								(let* ((h (assoc (list 'wceq l r) hyp-of))
+										(q (or h (assoc (list 'wn (list 'wceq l r)) hyp-of)))
+										(q (if q (cdr q) (ne l r))))
 									(if (not q) (fail "undecided" c l r))
-									(values #f
-										(let ((q (if pr (list 'mtbird (list 'Lsyl 'Teqeq2 pr) q) q)))
-											(if pl (list 'mtbird (list 'Lsyl 'Teqeq1 pl) q) q)))))))
+									(values (and h #t)
+										(let ((q (if pr (list (if h 'mpbird 'mtbird) (list 'Lsyl 'Teqeq2 pr) q) q)))
+											(if pl (list (if h 'mpbird 'mtbird) (list 'Lsyl 'Teqeq1 pl) q) q)))))))
 					(else (fail "undecided" c))))
 			# G -> P E, or #f
 			(define (type-proof P e)
@@ -167,10 +192,12 @@
 					(start (if step (body-at step (list (list (sym rc "_G")) (pack args))) (body-at (def-of f) args)))
 					(leaf pl (norm start))
 					(_ (if (not (equal? leaf rhs)) (fail "reaches" leaf "not" rhs)))
-					(core (if step
-							(tr (list 'Lsyl (sym rc "_eqst") (set-proof (pack args)))
-								(tr (list 'Lsyl 'rec_stEq (or pl (closed 'mEqId))) (list 'Lsyl 'rec_stId (set-proof leaf))))
-							(or pl (closed 'mEqId))))
+					(core (cond
+							((and step via-eq) (tr (app (sym f "_eq") (map set-proof args)) pl))
+							(step
+								(tr (list 'Lsyl (sym rc "_eqst") (set-proof (pack args)))
+									(tr (list 'Lsyl 'rec_stEq (or pl (closed 'mEqId))) (list 'Lsyl 'rec_stId (set-proof leaf)))))
+							(else (or pl (closed 'mEqId)))))
 					(concl (fold (λ (c h) (list 'wi h c)) (list 'wceq (cons f args) rhs) (reverse hyps)))
 					(proof (if (= n 0) (list 'ax_mp 'tru core) (let loop ((p core) (k n)) (if (<= k 1) p (loop (list 'exp p) (- k 1))))))
 					(bs (map (λ (v) (list 'reg v 'class '())) (fold (λ (acc t) (vars t acc)) '() (append args hyps (list rhs))))))
