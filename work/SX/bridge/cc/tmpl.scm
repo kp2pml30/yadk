@@ -56,8 +56,8 @@
 		(def F sxb_codeG ((dummy x set)) class #"sxb_fn x (sxb_code x)")
 		(theorem F pub sxb_codeGAt ((R class)) #"sx_isc_Code R -> sxb_ap sxb_codeG R = sxb_code R"
 			(with-dummies (x) '(sylc (sxb_apFn sxb_trEq) (Lsyl sx_indSet anl) (Lsyl sxb_codeSet anl))))
-		(theorem F sxc_cInvokeT () #"sx_isc_Code c_fe_cInvoke" '(ax_mp sx_isc_Code_CNil (ax_mp (ax_mp sx_isNat_Z sx_isc_Instr_Call) sx_isc_Code_CCons)))
-		(theorem F sxc_cRetT () #"sx_isc_Code c_fe_cRet" '(ax_mp sx_isc_Code_CNil (ax_mp sx_isc_Instr_Ret sx_isc_Code_CCons)))
+		(theorem F pub sxc_cInvokeT () #"sx_isc_Code c_fe_cInvoke" '(ax_mp sx_isc_Code_CNil (ax_mp (ax_mp sx_isNat_Z sx_isc_Instr_Call) sx_isc_Code_CCons)))
+		(theorem F pub sxc_cRetT () #"sx_isc_Code c_fe_cRet" '(ax_mp sx_isc_Code_CNil (ax_mp sx_isc_Instr_Ret sx_isc_Code_CCons)))
 		(theorem F pub sxc_fe_cInvoke () #"sxb_code c_fe_cInvoke = fe_cInvoke"
 			'(mEqTr (ax_mp sx_isc_Code_CNil (ax_mp (ax_mp sx_isNat_Z sx_isc_Instr_Call) sxb_codeCons))
 				(ax_mp sxb_codeNil (ax_mp (mEqTr (ax_mp sx_isNat_Z sxb_instCall) (ax_mp natv_Z (ax_mp mEqId ws_prEq))) ws_prEq))))
@@ -73,10 +73,10 @@
 					`(ax_mp ,sc (ax_mp ,b sxb_setEq)))))
 		(theorem F sxc_cvInvokeM () #"sx_vCode c_fe_cInvoke e. sxt_c_CodeVal" (car (cv-thms 'sxc_cInvokeT 'sxc_fe_cInvoke)))
 		(theorem F sxc_cvInvoke () #"sxb_ap (sxb_cvG sxb_codeG) (sx_vCode c_fe_cInvoke) = fe_cInvoke" (cadr (cv-thms 'sxc_cInvokeT 'sxc_fe_cInvoke)))
-		(theorem F sxc_cInvokeS () #"ws_isSet fe_cInvoke" (caddr (cv-thms 'sxc_cInvokeT 'sxc_fe_cInvoke)))
+		(theorem F pub sxc_cInvokeS () #"ws_isSet fe_cInvoke" (caddr (cv-thms 'sxc_cInvokeT 'sxc_fe_cInvoke)))
 		(theorem F sxc_cvRetM () #"sx_vCode c_fe_cRet e. sxt_c_CodeVal" (car (cv-thms 'sxc_cRetT 'sxc_fe_cRet)))
 		(theorem F sxc_cvRet () #"sxb_ap (sxb_cvG sxb_codeG) (sx_vCode c_fe_cRet) = fe_cRet" (cadr (cv-thms 'sxc_cRetT 'sxc_fe_cRet)))
-		(theorem F sxc_cRetS () #"ws_isSet fe_cRet" (caddr (cv-thms 'sxc_cRetT 'sxc_fe_cRet)))
+		(theorem F pub sxc_cRetS () #"ws_isSet fe_cRet" (caddr (cv-thms 'sxc_cRetT 'sxc_fe_cRet)))
 		(define code-consts '((fe-cInvoke sxc_cvInvokeM sxc_cvInvoke sxc_cInvokeS) (fe-cRet sxc_cvRetM sxc_cvRet sxc_cRetS)))
 		# the leaves' typings at `T = sxt_c_CodeVal`, which fixes `T` in every typing of a template
 		(theorem F sxc_tmJmpCV ((I A class)) #"sx_isc_Idx I -> sx_isc_IrList sxt_c_Idx A -> sx_isc_Term sxt_c_CodeVal (sx_jmp I A)" 'sx_isc_Term_jmp)
@@ -211,7 +211,7 @@
 									(lets ((e (cdr (assq (cadr r) env))) (t (car e)) (k (cadr e)))
 										(list `(Lsyl sxc_cvT (Lsyl sx_isc_CodeVal_vCode ,t)) `(sylc sxb_cvCode (Lsyl sx_indSet (Lsyl anl ,t)) ,k) k))
 									(map (λ (t) `(La1i ,t)) (cdr (assq (cadr r) code-consts)))))))))
-			(λ (v) (cadr (w v 'Term))))
+			w)
 		# the template's proof: hypotheses `sx_isNat` per Nat parameter, `sx_isc_Code` and the sethood of its decoding per Code one
 		(define (tmpl-proof f)
 			(lets ((fn (let loop ((l fns)) (if (eq? (sx-fn-name (car l)) f) (car l) (loop (cdr l)))))
@@ -221,8 +221,22 @@
 					(idx (λ (h) (let loop ((l hs) (k 0)) (if (equal? (car l) h) k (loop (cdr l) (+ k 1))))))
 					(env (map (λ (pr) (if (eq? (cadr pr) 'Nat) (list (car pr) (path (idx (list (car pr)))))
 							(list (car pr) (path (idx (list (car pr)))) (path (idx (list (car pr) 'k)))))) (sx-fn-params fn)))
-					(eq ((walk env) (sx-fn-body fn))))
+					(eq (cadr ((walk env) (sx-fn-body fn) 'Term))))
 				(if (= m 0) `(ax_mp ir_czIsSet ,eq) (fold (λ (acc _) `(exp ,acc)) eq (cdr hs)))))
+		# component `k` of the walk of the nullary `f` at type `ty`
+		(define (const-at f ty k) `(ax_mp ir_czIsSet ,(list-ref ((walk '()) `(call ,f) ty) k)))
+		(theorem F pub sxc_fe_aZfT () #"c_fe_aZf e. sxt_c_CodeVal" (const-at 'fe-aZf 'CV 0))
+		(theorem F pub sxc_fe_aCpT () #"c_fe_aCp e. sxt_c_CodeVal" (const-at 'fe-aCp 'CV 0))
+		(theorem F pub sxc_fe_aRetT () #"c_fe_aRet e. sxt_c_CodeVal" (const-at 'fe-aRet 'CV 0))
+		(theorem F pub sxc_fe_aZfS () #"ws_isSet fe_aZf" (const-at 'fe-aZf 'CV 2))
+		(theorem F pub sxc_fe_aCpS () #"ws_isSet fe_aCp" (const-at 'fe-aCp 'CV 2))
+		(theorem F pub sxc_fe_aRetS () #"ws_isSet fe_aRet" (const-at 'fe-aRet 'CV 2))
+		(theorem F pub sxc_fe_S0T () #"sx_isc_IrList sxt_c_Ty c_fe_S0" (const-at 'fe-S0 'ILTP 0))
+		(theorem F pub sxc_fe_sZfT () #"sx_isc_IrList sxt_c_Ty c_fe_sZf" (const-at 'fe-sZf 'ILTP 0))
+		(theorem F pub sxc_fe_sCpT () #"sx_isc_IrList sxt_c_Ty c_fe_sCp" (const-at 'fe-sCp 'ILTP 0))
+		(theorem F pub sxc_fe_S0S () #"ws_isSet fe_S0" (const-at 'fe-S0 'ILT 2))
+		(theorem F pub sxc_fe_sZfS () #"ws_isSet fe_sZf" (const-at 'fe-sZf 'ILT 2))
+		(theorem F pub sxc_fe_sCpS () #"ws_isSet fe_sCp" (const-at 'fe-sCp 'ILT 2))
 		(theorem F pub sxc_fe_tConst ((K A1 A2 class))
 			#"sx_isNat A1 -> sx_isc_Code A2 -> ws_isSet (sxb_ap K A2) -> sxb_tm (sxb_cvG K) (c_fe_tConst A1 A2) = fe_tConst (natv A1) (sxb_ap K A2)"
 			(tmpl-proof 'fe-tConst))
@@ -259,6 +273,9 @@
 		(theorem F pub sxc_fe_tHRet ((K class))
 			#"sxb_tm (sxb_cvG K) c_fe_tHRet = fe_tHRet"
 			(tmpl-proof 'fe-tHRet))
+		(theorem F pub sxc_fe_tZfT () #"sx_isc_Term sxt_c_CodeVal c_fe_tZf" (const-at 'fe-tZf 'Term 0))
+		(theorem F pub sxc_fe_tCpT () #"sx_isc_Term sxt_c_CodeVal c_fe_tCp" (const-at 'fe-tCp 'Term 0))
+		(theorem F pub sxc_fe_tHRetT () #"sx_isc_Term sxt_c_CodeVal c_fe_tHRet" (const-at 'fe-tHRet 'Term 0))
 		(theorem F pub sxc_fe_tBlock ((K A1 A2 A3 A4 class))
 			#"sx_isNat A1 -> sx_isNat A2 -> sx_isc_Code A3 -> ws_isSet (sxb_ap K A3) -> sx_isc_Code A4 -> ws_isSet (sxb_ap K A4) -> sxb_tm (sxb_cvG K) (c_fe_tBlock A1 A2 A3 A4) = fe_tBlock (natv A1) (natv A2) (sxb_ap K A3) (sxb_ap K A4)"
 			(tmpl-proof 'fe-tBlock))
