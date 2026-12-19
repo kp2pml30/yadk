@@ -1,0 +1,39 @@
+{
+	"spec": [
+		[
+			"ltcode-args-swapped",
+			"(bk_nth (sxb_irl Ed (c_bk_ltCode X1 X2 X3)) Q E <-> bk_ltCode X Y Z Q E)",
+			"(bk_nth (sxb_irl Ed (c_bk_ltCode X1 X2 X3)) Q E <-> bk_ltCode Y X Z Q E)"
+		],
+		[
+			"szero-no-empty-node",
+			"$ pNat M -> bk_node L J M mz = mz -> pNat K -> bk_node L J (pAdd M K) mz = mz $;",
+			"$ pNat M -> pNat K -> bk_node L J (pAdd M K) mz = mz $;"
+		],
+		[
+			"exit-has-then-edge",
+			"$ ir_isSet X -> x = ir_exit X -> ~ iterEdge x k bk_tx $;",
+			"$ ir_isSet X -> x = ir_exit X -> iterEdge x k bk_tx $;"
+		]
+	],
+	"source": [
+		[
+			"src-ltcode-jrcxz-19",
+			[
+				["SX/cc/bk/image.scm", "(Cons ,(c-bk-eShr (c-bk-sh63)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 18)", "(Cons ,(c-bk-eShr (c-bk-sh63)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 19)"],
+				["SX/cc/export/rec/bk/image.mm0", "c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))", "c_bk_eJrcxz (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))"]
+			],
+			"SX/bridge/cc/codes",
+			"sxbs_ltCodeL"
+		],
+		[
+			"src-gcode-movi-0",
+			[
+				["SX/cc/bk/image.scm", "(Cons ,(c-bk-eMovI (c-x-rax) 1) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 28)", "(Cons ,(c-bk-eMovI (c-x-rax) 0) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 28)"],
+				["SX/cc/export/rec/bk/image.mm0", "c_bk_eMovI c_x_rax (sx_B1 sx_Z)", "c_bk_eMovI c_x_rax sx_Z"]
+			],
+			"SX/bridge/cc/codes",
+			"sxbs_gcodeL"
+		]
+	]
+}

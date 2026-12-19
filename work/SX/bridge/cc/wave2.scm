@@ -1,0 +1,10 @@
+# The bridges of SX wave 2: node flattening and the slot tables of the generated SX backend to the old defs
+(define-library (SX bridge cc wave2)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (SX bridge cc codes) F) SX/bridge/cc/codes:))
+	(export F)
+	(begin
+		(define F (unit "SX/bridge/cc/wave2"))
+		(import-unit F SX/bridge/cc/codes:F)))
