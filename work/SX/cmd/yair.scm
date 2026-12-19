@@ -12,7 +12,7 @@
 #   (table NAME 64 TYPE [(init V ...)] [(fill V)])
 #                                       handles cz, (s cz), .. in order; 2^K cells: the init values, then fill (0
 #                                       for words; a code table shorter than 2^K needs it)
-#   (cells-log2 K)                      K < 20, default 0: every table has 2^K cells
+#   (cells-log2 K)                      K < 32 (bk_dataOk's u20, hexadecimal), default 0: every table has 2^K cells
 #   (entry V ...)                       the values of block 0's parameters, in their order; needed iff it has any
 #   (block NAME [(value CV)] ((x TYPE) ...) [(ghost)] ITEM ...)
 #                                       the first block is block 0, where the run starts. CV is the block's code
@@ -69,8 +69,8 @@
 			(_ (if (null? blocks) (fail "no block: R3's backend needs block 0")))
 			(kform (one-of 'cells-log2))
 			(k (if kform
-					(if (and (= (length kform) 2) (integer? (cadr kform)) (>= (cadr kform) 0) (< (cadr kform) 20)) (cadr kform)
-						(fail "(cells-log2 K) needs a natural K below 20: " kform))
+					(if (and (= (length kform) 2) (integer? (cadr kform)) (>= (cadr kform) 0) (< (cadr kform) 32)) (cadr kform)
+						(fail "(cells-log2 K) needs a natural K below 32: " kform))
 					0))
 			(name-of (λ (f) (if (and (pair? (cdr f)) (symbol? (cadr f))) (cadr f) (fail "a name expected: " f))))
 			(globals (map name-of (append mems tabs blocks)))
@@ -135,6 +135,11 @@
 						(list 'codeV (cadr info))))
 				(else (fail where ": no values of type " (show-ty t)))))
 
+		# the clauses L of declaration NAME, each of a head in KNOWN and at most once
+		(define (clauses-of what name l known)
+			(for-each (λ (c) (if (not (and (pair? c) (list? c) (memq (car c) known))) (fail what " " name ": unknown clause " c))) l)
+			(let ((d (duplicate (map car l)))) (if d (fail what " " name ": 2 clauses (" d " ...)")))
+			l)
 		(define tables
 			(map
 				(λ (f)
@@ -142,18 +147,17 @@
 							(_ (if (not (and (>= (length f) 4) (eqv? (caddr f) 64))) (fail "table " name ": (table NAME 64 TYPE ...)")))
 							(e (ty (cadddr f)))
 							(_ (if (not (val-ty? e)) (fail "table " name ": element type " (cadddr f) ": R3's tables hold (bv 1), (bv 64) or code")))
-							(clauses (list-tail f 4))
-							(_ (for-each (λ (c) (if (not (and (pair? c) (memq (car c) '(init fill)))) (fail "table " name ": unknown clause " c))) clauses))
-							(init (let ((c (assq 'init clauses))) (if c (cdr c) '())))
+							(clauses (clauses-of "table" name (list-tail f 4) '(init fill)))
+							(where (string-append "table " (symbol->string name)))
+							(init (map (λ (v) (value e v where)) (let ((c (assq 'init clauses))) (if c (cdr c) '()))))
 							(fill (let ((c (assq 'fill clauses)))
-									(cond (c (if (= (length c) 2) (cadr c) (fail "table " name ": (fill V) takes 1 value")))
-										((eq? (car e) 'tWord) 0)
+									(cond (c (if (= (length c) 2) (value e (cadr c) where) (fail "table " name ": (fill V) takes 1 value")))
+										((eq? (car e) 'tWord) (value e 0 where))
 										(else #false))))
 							(n (expt 2 k))
 							(_ (if (> (length init) n) (fail "table " name ": " (length init) " values for 2^" k " cells")))
-							(_ (if (and (< (length init) n) (not fill)) (fail "table " name ": " (length init) " values for 2^" k " cells and no (fill V)")))
-							(where (string-append "table " (symbol->string name))))
-						(list name e (map (λ (v) (value e v where)) (append init (count (- n (length init)) fill))))))
+							(_ (if (and (< (length init) n) (not fill)) (fail "table " name ": " (length init) " values for 2^" k " cells and no (fill V)"))))
+						(list name e (append init (count (- n (length init)) fill)))))
 				tabs))
 
 		(define heaps
@@ -161,8 +165,7 @@
 				(λ (f)
 					(lets ((name (cadr f))
 							(_ (if (not (and (>= (length f) 4) (eqv? (caddr f) 64))) (fail "memory " name ": (memory NAME 64 (size N) ...)")))
-							(clauses (cdddr f))
-							(_ (for-each (λ (c) (if (not (and (pair? c) (memq (car c) '(size init)))) (fail "memory " name ": unknown clause " c))) clauses))
+							(clauses (clauses-of "memory" name (cdddr f) '(size init)))
 							(size (let ((c (assq 'size clauses)))
 									(if (and c (= (length c) 2) (integer? (cadr c)) (>= (cadr c) 0)) (cadr c) (fail "memory " name ": needs (size N), N a natural"))))
 							(init (let ((c (assq 'init clauses))) (if c (cdr c) '()))))
@@ -272,12 +275,10 @@
 						(arity f 5)
 						(lit f 3 (λ (v) (eqv? v 1)) "R3 stores 1 octet")
 						(lit f 5 (λ (v) (eq? v 'na)) "R3 has only the order na")
-						(frame (+ en 1) f)
 						(list 'eff 'eStore8 (irl (list (typed f (cadr f) '(tMem w64)) (typed f (caddr f) w64) (typed f (list-ref f 4) w8)))
 							(body bname rest env then?)))
 					((table-set)
 						(arity f 3)
-						(frame (+ en 1) f)
 						(let ((t (table-of f (cadr f))))
 							(list 'eff (list 'eSet (cdr t)) (irl (list (car t) (typed f (caddr f) w64) (typed f (cadddr f) (cdr t))))
 								(body bname rest env then?))))
@@ -288,15 +289,16 @@
 						(arity f 2) (last)
 						(let ((r (ref (cadr f))) (l (args-of f (caddr f))))
 							(if (not (eq? (car (cdr r)) 'tCode)) (fail "block " bname ": (jump-indirect " (cadr f) " ..): not a code value"))
-							(frame (+ en (length l)) f)
-							(list 'jmp (car r) (jump-args env f (cadr (cdr r)) l))))
+							(let ((a (jump-args env f (cadr (cdr r)) l)))
+								(frame (+ en (length l)) f)
+								(list 'jmp (car r) a))))
 					# R3 jumps through a code value only: the target's address first, then a jump to index 0
 					((jump)
 						(arity f 2) (last)
-						(lets ((info (block-info (cadr f))) (s (sig-of info)) (l (args-of f (caddr f))))
+						(lets ((info (block-info (cadr f))) (s (sig-of info)) (l (args-of f (caddr f)))
+								(a (jump-args (cons (cons #false (list 'tCode s)) env) f s l)))
 							(frame (+ en 1 (length l)) f)
-							(list 'op (list 'fAddr (cadr info) s) 'nil
-								(list 'jmp 'cz (jump-args (cons (cons #false (list 'tCode s)) env) f s l)))))
+							(list 'op (list 'fAddr (cadr info) s) 'nil (list 'jmp 'cz a))))
 					((branch)
 						(arity f 3) (last) (frame en f)
 						(if then? (fail "block " bname ": a branch in the then-arm of a branch: R3 branches only on the else side (the spine)"))

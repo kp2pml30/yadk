@@ -60,6 +60,9 @@ refused unknown-form 'unknown module form (function ...)' "$pre (function f) (bl
 refused import 'R3'"'"'s backend compiles 1 closed module' "$pre (import f) (block main () (let z (const 1 0)) (exit z))"
 refused unknown-type 'unknown type (bv 32)' "$pre (block main ((x (bv 32))) (let z (const 1 0)) (exit z))"
 refused table-fill 'and no (fill V)' "$pre (cells-log2 1) (table t 64 (code)) (block main () (let z (const 1 0)) (exit z))"
+refused twice-clause '2 clauses (size ...)' '(memory heap 64 (size 1) (size 5)) (block main () (let z (const 1 0)) (exit z))'
+refused bad-fill 'table t: not a (bv 64): garbage' '(table t 64 (bv 64) (init 1) (fill garbage)) (block main () (let z (const 1 0)) (exit z))'
+refused cells-log2 'needs a natural K below 32' '(cells-log2 32) (block main () (let z (const 1 0)) (exit z))'
 refused frame 'past R3'"'"'s frame of 64 cells' "$(blk "$(printf '(let a%d (const 64 0)) ' $(seq 0 64))(let z (const 1 0)) (exit z)")"
 
 if [[ ${1-} == --e2e ]]; then
