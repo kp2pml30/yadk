@@ -1,0 +1,6 @@
+import "xg.mm0";
+import "hyp.mm0";
+theorem sxpb_bhN (X N: class): $ ws_isSet X -> ws_isSet N -> sx_sized X -> sx_head X = sym_nil -> c_p4_blob_heaps X N = sx_Nil $;
+theorem sxpb_bhZ (X N: class): $ ws_isSet X -> ws_isSet N -> sx_sized X -> ~ sx_head X = sym_nil -> sx_head N = sym_Z -> c_p4_blob_heaps X N = sx_Nil $;
+theorem sxpb_bhC (X N: class): $ ws_isSet X -> ws_isSet N -> sx_sized X -> ~ sx_head X = sym_nil -> ~ sx_head N = sym_Z ->
+  c_p4_blob_heaps X N = list_append (list_take_pad (sx_arg3 (sx_arg1 X)) (sx_arg2 (sx_arg1 X)) sx_Z) (c_p4_blob_heaps (sx_arg2 X) (nat_pred N)) $;
