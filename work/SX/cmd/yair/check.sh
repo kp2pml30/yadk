@@ -66,10 +66,31 @@ refused bad-fill 'table t: not a (bv 64): garbage' '(table t 64 (bv 64) (init 1)
 refused cells-log2 'needs a natural K below 32' '(cells-log2 32) (block main () (let z (const 1 0)) (exit z))'
 refused frame 'past R3'"'"'s frame of 64 cells' "$(blk "$(printf '(let a%d (const 64 0)) ' $(seq 0 64))(let z (const 1 0)) (exit z)")"
 
-# (d) e2e NAME: yaircc.sh compiles NAME.yair with its theorem, and the ELF exits 0
+# bkprem.scm states the premises of hello at its term, and leaves NAME's open for REASON
+"$lisp" -I work work/SX/cmd/bkprem.scm "$t/hello.term" "$s" "$PWD/work" || fail "bkprem: hello"
+grep -qF "theorem sxy_tyL: \$ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sx_pair (sx_block (sx_vHelper sx_cz) sx_nil " "$s/claim.mm0" ||
+	fail "bkprem: hello's claim"
+grep -q '^theorem sxy_premises {j s t: set}: ' "$s/claim.mm0" || fail "bkprem: no sxy_premises"
+echo "ok: bkprem hello"
+open() {
+	mkdir -- "$s/$1"
+	printf '%s\n' "$3" >"$s/$1/in.yair"
+	yair "$s/$1/in.yair" "$s/$1/term.in" || fail "bkprem $1: not translated"
+	local status=0
+	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/$1/term.in" "$s/$1" "$PWD/work" 2>"$s/$1/err" || status=$?
+	((status == 1)) || fail "bkprem $1: exit $status, not 1"
+	grep -qF -- "$2" "$s/$1/err" || { cat "$s/$1/err" >&2; fail "bkprem $1: not for $2"; }
+	[[ ! -e $s/$1/claim.mm0 ]] || fail "bkprem $1: wrote a claim"
+	echo "ok: bkprem $1 left open"
+}
+open entry 'hJ is left open' "$pre (entry 7) (block main ((x (bv 64))) (let z (const 1 0)) (exit z))"
+open table 'hT is left open' "$pre (table t 64 (bv 64) (fill 0)) (block main () (let z (const 1 0)) (exit z))"
+
+# (d) e2e NAME: yaircc.sh compiles NAME.yair with its theorem and the premises it proves, and the ELF exits 0
 e2e() {
 	work/SX/cmd/yaircc.sh "$t/$1.yair" "$s/$1.elf" >"$s/$1.e2e.log" 2>&1 || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: yaircc"; }
 	grep -q '^yaircc: theorem: theorem sx_cmd_result: \$ p4c_compile_cv ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: no theorem"; }
+	grep -q '^yaircc: premises proved: hL hD hJ hT hH ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: premises not proved"; }
 	local status=0
 	"$s/$1.elf" || status=$?
 	(( status == 0 )) || fail "e2e $1: the ELF exited $status"

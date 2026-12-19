@@ -7,7 +7,7 @@
 # and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
 (define-library (sx-cmd chunk)
 	(import (owl toplevel) (only (mm0 env) env-names) (only (SX eval eval) sx-eval-start sx-eval sx-eval-decls sx-eval-view))
-	(export sx-cmd-cut sx-cmd-goals sx-cmd-wrong)
+	(export sx-cmd-cut sx-cmd-goals sx-cmd-wrong auto-options)
 	(begin
 		(define height 64)
 
