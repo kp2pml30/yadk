@@ -41,6 +41,11 @@
 			"theorem sxc_bk_eAdd (S D: class): $ sx_isNat S -> sx_isNat D -> sxb_bytes (c_bk_eAdd S D) = bk_eAdd (natv D) (natv S) $;"
 		],
 		[
+			"le64-is-le32",
+			"theorem sxc_wr_le64 (X: class): $ sx_isNat X -> sxb_bytes (c_wr_le64 X) = wr_le64 (natv X) $;",
+			"theorem sxc_wr_le64 (X: class): $ sx_isNat X -> sxb_bytes (c_wr_le64 X) = bk_le32 (natv X) $;"
+		],
+		[
 			"rep-add-twice",
 			"bytes_cat (seq_rep X N) N (seq_rep X M) = seq_rep X (pAdd N M) $;",
 			"bytes_cat (seq_rep X N) N (seq_rep X M) = seq_rep X (pAdd N N) $;"
@@ -108,7 +113,7 @@
 				["SX/cc/export/wr.mm0", "$ list_append c_wr_ehdr (list_append (c_wr_le64 X1) (list_append (c_wr_le64 X1) c_wr_align)) $;", "$ list_append c_wr_ehdr (list_append c_wr_align (list_append (c_wr_le64 X1) (c_wr_le64 X1))) $;"]
 			],
 			"SX/bridge/cc/emit",
-			"sxc_wr_header"
+			"sxc_wr_headerW"
 		],
 		[
 			"src-rex-r-times-8",

@@ -17,11 +17,11 @@ theorem sxc_bk_eStx: $ sxb_bytes c_bk_eStx = bk_eStx $;
 theorem sxc_bk_eShr (K: class): $ sx_isNat K -> sxb_bytes (c_bk_eShr K) = bk_eShr (natv K) $;
 --| Little-endian octets, `c_wr_lo`, `c_wr_hi` against `wr_lo`, `wr_hi` at each step as premises
 def sxc_wrOct (X: class): wff = $ natv (c_wr_lo X) = wr_lo (natv X) /\ natv (c_wr_hi X) = wr_hi (natv X) $;
-theorem sxc_wr_le64 (X: class): $ sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) ->
+theorem sxc_wr_le64W (X: class): $ sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) ->
   sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))) ->
   sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X))))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))))) ->
   sxb_bytes (c_wr_le64 X) = wr_le64 (natv X) $;
-theorem sxc_bk_le32 (X: class): $ sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) ->
+theorem sxc_bk_le32W (X: class): $ sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) ->
   sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) -> sxb_bytes (c_bk_le32 X) = bk_le32 (natv X) $;
 theorem sxc_bk_eAddS (S D: class): $ sx_isNat S -> sx_isNat D ->
   natv (c_bk_hi S) = bk_hi (natv S) -> natv (c_bk_hi D) = bk_hi (natv D) -> natv (c_bk_lo S) = bk_lo (natv S) -> natv (c_bk_lo D) = bk_lo (natv D) ->
@@ -64,13 +64,13 @@ theorem sxc_bk_eStS (G A: class): $ sx_isNat G -> sx_isNat A ->
     pAdd (natv (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G)) (natv (sx_B0 (sx_B0 (sx_B1 sx_Z)))) ->
   sxc_wrOct A -> sxc_wrOct (c_wr_hi A) -> sxc_wrOct (c_wr_hi (c_wr_hi A)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi A))) ->
   sxb_bytes (c_bk_eSt G A) = bk_eSt (natv G) (natv A) $;
---| The writer's byte strings over `c-wr-le64`
-theorem sxc_wr_encMov (I X: class): $ sx_isNat I -> sx_isNat X ->
+--| The writer's byte strings over `c_wr_le64`
+theorem sxc_wr_encMovW (I X: class): $ sx_isNat I -> sx_isNat X ->
   sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) ->
   sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X))))) ->
   sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))))) ->
   sxb_bytes (c_wr_encMov I X) = wr_encMov (natv I) (natv X) $;
-theorem sxc_wr_header (S: class): $ sx_isNat S ->
+theorem sxc_wr_headerW (S: class): $ sx_isNat S ->
   sxc_wrOct S -> sxc_wrOct (c_wr_hi S) -> sxc_wrOct (c_wr_hi (c_wr_hi S)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi S))) ->
   sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi S)))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi S))))) ->
   sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi S)))))) ->

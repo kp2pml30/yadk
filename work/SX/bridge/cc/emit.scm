@@ -142,11 +142,11 @@
 						(else (list lo))))))
 		(define (octs x k top n) (octs-at x k top 1 2 n))
 		(define le64s '(c_wr_le64 c_wr_le64_h1 c_wr_le64_h2 c_wr_le64_h3 c_wr_le64_h4 c_wr_le64_h5 c_wr_le64_h6 c_wr_le64_h7))
-		(theorem F pub sxc_wr_le64 ((X class))
+		(theorem F pub sxc_wr_le64W ((X class))
 			#"sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X))))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))))) -> sxb_bytes (c_wr_le64 X) = wr_le64 (natv X)"
 			(sxe-emit '(c_wr_le64 X) '(c_wr_le64 c_wr_le64_h1 c_wr_le64_h2 c_wr_le64_h3 c_wr_le64_h4 c_wr_le64_h5 c_wr_le64_h6 c_wr_le64_h7)
 				'(wr_le64 (natv X)) '(wr_le64) 8 (octs 'X 7 #t 8)))
-		(theorem F pub sxc_bk_le32 ((X class))
+		(theorem F pub sxc_bk_le32W ((X class))
 			#"sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) -> sxb_bytes (c_bk_le32 X) = bk_le32 (natv X)"
 			(sxe-emit '(c_bk_le32 X) '(c_bk_le32 c_bk_4) '(bk_le32 (natv X)) '(bk_le32 bk_4) 5 (octs 'X 4 #f 5)))
 		(define ab-cong `(exp @ sylc pAddEq ,refl (sylc pAddEq (sylc pMulEq ,refl anl) anr)))
@@ -202,11 +202,11 @@
 			#"sx_isNat G -> sx_isNat A -> natv (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G) = pMul (natv (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (natv G) -> natv (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G) (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = pAdd (natv (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G)) (natv (sx_B0 (sx_B0 (sx_B1 sx_Z)))) -> sxc_wrOct A -> sxc_wrOct (c_wr_hi A) -> sxc_wrOct (c_wr_hi (c_wr_hi A)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi A))) -> sxb_bytes (c_bk_eSt G A) = bk_eSt (natv G) (natv A)"
 			(abs-at 'c_bk_eSt 'bk_eSt))
 		# the writer's byte strings over `c-wr-le64`
-		(theorem F pub sxc_wr_encMov ((I X class))
+		(theorem F pub sxc_wr_encMovW ((I X class))
 			#"sx_isNat I -> sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X))))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))))) -> sxb_bytes (c_wr_encMov I X) = wr_encMov (natv I) (natv X)"
 			(sxe-emit '(c_wr_encMov I X) (cons 'c_wr_encMov (cons 'c_x_rexW le64s)) '(wr_encMov (natv I) (natv X)) '(wr_encMov wr_le64) 9
 				`((I ,(sxb-proj 1 9) ,refl) ,@(octs-at 'X 7 #t 2 3 9))))
-		(theorem F pub sxc_wr_header ((S class))
+		(theorem F pub sxc_wr_headerW ((S class))
 			#"sx_isNat S -> sxc_wrOct S -> sxc_wrOct (c_wr_hi S) -> sxc_wrOct (c_wr_hi (c_wr_hi S)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi S))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi S)))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi S))))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi S)))))) -> sxb_bytes (c_wr_header S) = wr_header (natv S)"
 			(sxe-emit '(c_wr_header S) (cons 'c_wr_header (cons 'c_wr_ehdr (cons 'c_wr_align le64s))) '(wr_header (natv S))
 				'(wr_header wr_ehdr wr_align wr_le64) 8 (octs 'S 7 #t 8)))))
