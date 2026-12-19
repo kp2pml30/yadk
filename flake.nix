@@ -132,6 +132,7 @@
                     ./ya-elab/mm0
                     ./ya-elab/out
                     ./ya-elab/fix
+                    ./ya-elab/sx-cmd
                     ./ya-elab/mm0-join.scm
                     ./ya-elab/mmu-mmb.scm
                     ./ya-elab/hello-audit.scm
