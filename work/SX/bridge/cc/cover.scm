@@ -1,5 +1,5 @@
 # Fuel of the worklist: `3 + funcs-size` codes list every code the traversal of a module reaches
-(define-library (SX bridge cc size)
+(define-library (SX bridge cc cover)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
@@ -15,7 +15,7 @@
 		(prefix (only (SX bridge cc wasm) F) SX/bridge/cc/wasm:))
 	(export F)
 	(begin
-		(define F (unit "SX/bridge/cc/size"))
+		(define F (unit "SX/bridge/cc/cover"))
 		(import-unit F SX/bridge/cc/walk:F)
 		(import-unit F R3.1.3/top/term:F)
 		(import-unit F R3.1.3/top/step:F)
