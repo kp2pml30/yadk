@@ -10,12 +10,12 @@
 		(define F (unit "R3.1.3/fwd/noLoop"))
 		(import-unit F R3.1.3/fwd/r34t:F)
 		(import-unit F R3.1.3/fwd/det:F)
-		# From rip `p` and bank `r`, every run of image `Y` on the byte machine stays silent and either faults at startup, on
-		# a `ud2` within its first 256 steps (a failed `mmap`), or takes no more than `n` steps, does not stop before step `n`
-		# and at step `n` is at the Linux `exit` call with status `bit`; some silent run makes that call. So no run diverges,
-		# emits an event or gets stuck elsewhere. `Y` is a set, so that a run exists at all
+		# From rip `p` and bank `r`, every run of image `Y` on the byte machine stays silent. In its first 256 steps a state
+		# steps on, or is a `ud2` where a failed `mmap` faults; else it is within `n` steps, steps on before step `n`, and at
+		# step `n` is at the Linux `exit` call with status `bit`; some silent run makes that call. So no run diverges, emits an
+		# event or gets stuck elsewhere. `Y` is a set, so that a run exists at all
 		(def F r34b_must ((Y class) (p r bit set) (dummy y n tr j w q s m w2 o set)) wff
-			#"E. y y = Y /\ E. n ((pNat n /\ E. tr E. w ((zEmpty tr /\ p4c_reach Y p r tr n w) /\ E. q E. s E. m (a64_cfg q s m tr w /\ x_exitStep m q s bit))) /\ A. tr A. j A. w (pNat j -> p4c_reach Y p r tr j w -> E. q E. s E. m (a64_cfg q s m tr w /\ ((paLT j u100 /\ x_ud2 m q) \/ ((~ paLT n j /\ (j = n -> x_exitStep m q s bit)) /\ (paLT j n -> E. w2 E. o (zOp w w2 o /\ o e. p4c_step)))))))")
+			#"E. y y = Y /\ E. n ((pNat n /\ E. tr E. w ((zEmpty tr /\ p4c_reach Y p r tr n w) /\ E. q E. s E. m (a64_cfg q s m tr w /\ x_exitStep m q s bit))) /\ A. tr A. j A. w (pNat j -> p4c_reach Y p r tr j w -> E. q E. s E. m (a64_cfg q s m tr w /\ ((paLT j u100 /\ (x_ud2 m q \/ E. w2 E. o (zOp w w2 o /\ o e. p4c_step))) \/ ((~ paLT n j /\ (j = n -> x_exitStep m q s bit)) /\ (paLT j n -> E. w2 E. o (zOp w w2 o /\ o e. p4c_step)))))))")
 
 		(theorem F r34b_edge ((w w2 set) (bound o set))
 			#"E. o (zOp w w2 o /\ o e. p4c_step) <-> iterEdge w w2 p4c_step"
