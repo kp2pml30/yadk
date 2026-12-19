@@ -76,6 +76,11 @@
 			"p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_bk_size X)"
 		],
 		[
+			"tix-pred",
+			"bk_tix (sxb_old G D) (sxb_idx V) = natv (c_bk_tix D V)",
+			"bk_tix (sxb_old G D) (sxb_idx V) = natv (nat_pred (c_bk_tix D V))"
+		],
+		[
 			"spine-is-tx",
 			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_spine X)) N sx_None)",
 			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_tx X)) N sx_None)"
