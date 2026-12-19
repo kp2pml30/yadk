@@ -1,0 +1,60 @@
+{
+	"spec": [
+		[
+			"ca-cell-shifted",
+			"sx_isNat (c_p4c_ca N C) /\\ natv (c_p4c_ca N C) = p4c_ca L (natv C) $;",
+			"sx_isNat (c_p4c_ca N C) /\\ natv (c_p4c_ca N C) = p4c_ca L (ms (natv C)) $;"
+		],
+		[
+			"hstart-next-heap",
+			"natv (c_p4_hstart N X R) = p4_hstart (natv N) (sxb_data G X) (natv R) $;",
+			"natv (c_p4_hstart N X R) = p4_hstart (natv N) (sxb_data G X) (ms (natv R)) $;"
+		],
+		[
+			"entry-end-is-elf78",
+			"theorem sxc_p4_entryEnd: $ natv c_p4_entryEnd = p4_entryEnd $;",
+			"theorem sxc_p4_entryEnd: $ natv c_p4_entryEnd = x_elf78 $;"
+		],
+		[
+			"idx-drops-q",
+			"natv (c_p4c_idx L J M N Q) = p4c_idx Ld (natv J) (natv M) (natv N) (natv Q) $;",
+			"natv (c_p4c_idx L J M N Q) = p4c_idx Ld (natv J) (natv M) (natv N) mz $;"
+		]
+	],
+	"source": [
+		[
+			"src-ca-cell-4",
+			[
+				[
+					"SX/cc/bk/layout.scm",
+					"(define-fn (c-p4c-ca (tot Nat) (k Nat)) Nat (nat-add (c-bk-addr tot) (nat-mul 8 k)))",
+					"(define-fn (c-p4c-ca (tot Nat) (k Nat)) Nat (nat-add (c-bk-addr tot) (nat-mul 4 k)))"
+				],
+				[
+					"SX/cc/export/bk/layout.mm0",
+					"def c_p4c_ca (X1: class) (X2: class): class = $ nat_add (c_bk_addr X1) (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) X2) $;",
+					"def c_p4c_ca (X1: class) (X2: class): class = $ nat_add (c_bk_addr X1) (nat_mul (sx_B0 (sx_B0 (sx_B1 sx_Z))) X2) $;"
+				]
+			],
+			"SX/bridge/cc/arith",
+			"sxc_p4c_ca"
+		],
+		[
+			"src-ncells-no-frame",
+			[
+				[
+					"SX/cc/bk/layout.scm",
+					"(define-fn (c-bk-ncells (o (Old c))) Nat (nat-add (c-bk-fs) (nat-mul (c-bk-nt o) (c-bk-ncell o))))",
+					"(define-fn (c-bk-ncells (o (Old c))) Nat (nat-mul (c-bk-nt o) (c-bk-ncell o)))"
+				],
+				[
+					"SX/cc/export/bk/layout.mm0",
+					"def c_bk_ncells (X1: class): class = $ nat_add c_bk_fs (nat_mul (c_bk_nt X1) (c_bk_ncell X1)) $;",
+					"def c_bk_ncells (X1: class): class = $ nat_mul (c_bk_nt X1) (c_bk_ncell X1) $;"
+				]
+			],
+			"SX/bridge/cc/arith",
+			"sxc_bk_ncells"
+		]
+	]
+}
