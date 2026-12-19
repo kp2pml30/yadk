@@ -37,10 +37,10 @@
 			"sxc_wr_le64W"
 		],
 		[
-			"src-eadd-swapped",
+			"src-eadd-op-3",
 			[
-				["SX/cc/bk/emit.scm", "(c-bk-hi d)) 1 (c-a64-modrm (c-bk-lo s) (c-bk-lo d))", "(c-bk-hi d)) 1 (c-a64-modrm (c-bk-lo d) (c-bk-lo s))"],
-				["SX/cc/full/bk/emit.mm0", "(sx_B1 sx_Z) (c_a64_modrm (c_bk_lo X1) (c_bk_lo X2))", "(sx_B1 sx_Z) (c_a64_modrm (c_bk_lo X2) (c_bk_lo X1))"]
+				["SX/cc/bk/emit.scm", "(c-bk-hi d)) 1 (c-a64-modrm (c-bk-lo s) (c-bk-lo d))", "(c-bk-hi d)) 3 (c-a64-modrm (c-bk-lo s) (c-bk-lo d))"],
+				["SX/cc/full/bk/emit.mm0", "(sx_B1 sx_Z) (c_a64_modrm (c_bk_lo X1) (c_bk_lo X2))", "(sx_B1 (sx_B1 sx_Z)) (c_a64_modrm (c_bk_lo X1) (c_bk_lo X2))"]
 			],
 			"SX/bridge/cc/emit",
 			"sxc_bk_eAddS"
@@ -82,10 +82,10 @@
 			"sxc_bk_4"
 		],
 		[
-			"src-e3-pad-6",
+			"src-e3-swapped",
 			[
-				["SX/cc/bk/emit.scm", "(Cons ,d ,(c-bk-pad 7))", "(Cons ,d ,(c-bk-pad 6))"],
-				["SX/cc/full/bk/emit.mm0", "(sx_Cons X3 (c_bk_pad (sx_B1 (sx_B1 (sx_B1 sx_Z)))))", "(sx_Cons X3 (c_bk_pad (sx_B0 (sx_B1 (sx_B1 sx_Z)))))"]
+				["SX/cc/bk/emit.scm", "`(Cons ,b (Cons ,c (Cons ,d ,(c-bk-pad 7))))", "`(Cons ,c (Cons ,b (Cons ,d ,(c-bk-pad 7))))"],
+				["SX/cc/full/bk/emit.mm0", "sx_Cons X1 (sx_Cons X2 (sx_Cons X3 (c_bk_pad", "sx_Cons X2 (sx_Cons X1 (sx_Cons X3 (c_bk_pad"]
 			],
 			"SX/bridge/cc/emit",
 			"sxc_bk_e3"
