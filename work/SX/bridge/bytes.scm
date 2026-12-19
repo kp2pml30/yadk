@@ -273,4 +273,63 @@
 					(exp @ exp @ sylc (!! sx_abI w v sxbr_ixCong) ,set ,okc))))
 		(theorem F pub sxb_bytesAt ((X class) (i b set))
 			#"sx_isList sxt_Nat X -> (bytes_at (sxb_bytes X) i b <-> bk_nth (sxb_natl X) i b)"
-			'(bitrd (Lsyl seq_edgeCong (!! sxb_bytesIx e1 y z e2 a c d x l w v k)) (La1i sxb_atIx)))))
+			'(bitrd (Lsyl seq_edgeCong (!! sxb_bytesIx e1 y z e2 a c d x l w v k)) (La1i sxb_atIx)))
+		# injectivity on `(List Nat)`, by induction on the left list and, inside, on the right one
+		(theorem F pub sxb_consInj ((X S N V Y T M W class) (bound x y set))
+			#"ws_isSet X -> ws_isSet Y -> seq_of S N V -> seq_of T M W -> seq_cons X S = seq_cons Y T -> X = Y /\ S = T"
+			(lets ((g (λ (k) `(Lsyl ,(sxb-proj k 5) anll)))
+					(eq (tr '(Lsyl seq_consCongX anlr) (g 5) (sym '(Lsyl seq_consCongX anr))))
+					(hx `(sxn_syl3 seq_consInjX ,(g 3) ,(g 4) ,eq))
+					(hs `(sxn_syl3 seq_consInjS ,(g 3) ,(g 4) ,eq)))
+				`(exp @ exp @ exp @ exp @ !! opsUse x (Lsyl (!! sxb_setE x) ,(sxb-proj 1 5)) @
+					!! opsUse y (Lsyl (!! sxb_setE y) (Lsyl ,(sxb-proj 2 5) anl)) @
+					iand ,(tr (sym '(Lsyl anr anl)) hx 'anr) ,hs)))
+		(define (n-cons h l) `(sylc (!! sxb_bytesNCons f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11) ,h ,l))
+		(define (n-seq l) `(Lsyl (!! sxb_bytesSeq f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 sxb_natTE (!! sxb_univV f5 sxb_natTE)) ,l))
+		(define (n-set h) `(Lsyl ws_natSet (Lsyl natvNat ,h)))
+		(theorem F pub sxb_bytesNe ((H L class)) #"sx_isNat H -> sx_isList sxt_Nat L -> ~ sxb_bytes (sx_Cons H L) = bytes_empty"
+			`(exp @ mtbird (Lsyl Teqeq1 ,(n-cons 'anl 'anr)) (Lsyl ws_consNe ,(n-set 'anl))))
+		(def F sxbr_inj ((X class) (dummy y set)) wff #"A. y (sx_isList sxt_Nat y -> sxb_bytes X = sxb_bytes y -> X = y)")
+		(def F sxbr_inj1 ((X Y class)) wff #"sxb_bytes X = sxb_bytes Y -> X = Y")
+		(def F sxbr_inj2 ((H L Y class)) wff #"(sx_isNat H /\ sx_isList sxt_Nat L) /\ sxbr_inj L -> sxbr_inj1 (sx_Cons H L) Y")
+		(theorem F sxbr_injCong ((X Y class)) #"X = Y -> (sxbr_inj X <-> sxbr_inj Y)"
+			'(!! aleqd y @ imeq2d @ imeqd (Lsyl Teqeq1 sxb_bytesEq) Teqeq1))
+		(theorem F sxbr_injPAt ((t set) (bound w set)) #"t ec. {w | sxbr_inj w} <-> sxbr_inj t"
+			'(!! mBeta w @ Lsyl sxbr_injCong (bi2i mSetEq)))
+		(theorem F sxbr_inj1Cong ((X Y Z class)) #"Y = Z -> (sxbr_inj1 X Y <-> sxbr_inj1 X Z)"
+			'(imeqd (Lsyl Teqeq2 sxb_bytesEq) Teqeq2))
+		(theorem F sxbr_inj2Cong ((H L Y Z class)) #"Y = Z -> (sxbr_inj2 H L Y <-> sxbr_inj2 H L Z)"
+			'(imeq2d sxbr_inj1Cong))
+		(define cons-set '(sylc sx_Cons_set (La1i ws_setSet) (Lsyl sx_indSet anlr)))
+		# `G -> ~ sxb_bytes A = sxb_bytes B` for `G -> ~ sxb_bytes C = bytes_empty`, A or B the `sx_Nil`
+		(define (ne-nil ne nil-left)
+			`(mtd ,ne (La1i ,(if nil-left '(mEqTrd Teqcom (La1i sxb_bytesNil)) '(mEqTrd Lid (La1i sxb_bytesNil))))))
+		(theorem F sxbr_injNil () #"sxbr_inj sx_Nil"
+			(lets ((ne (ne-nil '(sylc sxb_bytesNe (Lsyl sxb_natTE anll) anlr) #t)))
+				`(!! ax_gen y @ Lsyl (!! sx_abE w v sxbr_inj1Cong) @ !! sx_isListInd x l
+					(ax_mp (ax_mp mEqId ax_1) (ax_mp sx_Nil_set (!! sx_abI w v sxbr_inj1Cong)))
+					(exp @ exp @ sylc (!! sx_abI w v sxbr_inj1Cong) ,cons-set (Lsyl absurd ,ne)))))
+		# `y =s t -> (sx_isList sxt_Nat y -> sxb_bytes X = sxb_bytes y -> X = y) -> (.. t ..)`, for `get`
+		(define inst-h '(exp @ mpbid (Lsyl (imeqd sx_indCong (imeqd (Lsyl Teqeq2 sxb_bytesEq) Teqeq2)) (Lsyl (bi2i mSetEq) anl)) anr))
+		(theorem F sxbr_injCons ((H L class)) #"sx_isNat H -> sx_isList sxt_Nat L -> sxbr_inj L -> sxbr_inj (sx_Cons H L)"
+			(lets ((hn `(ax_mp (Lsyl absurd ,(ne-nil '(sylc sxb_bytesNe anll anlr) #f)) (ax_mp sx_Nil_set (!! sx_abI w v sxbr_inj2Cong))))
+					# context `((D /\ C0) /\ eq)`, D the step's `((x ec. T /\ sx_isList T l) /\ l ec. Q)`, C0 the lemma's
+					(c0 (λ (k) `(Lsyl ,(sxb-proj k 3) anlr))) (d (λ (k) `(Lsyl ,(sxb-proj k 3) anll)))
+					(nx `(Lsyl sxb_natTE ,(d 1)))
+					(eq (tr (sym (n-cons (c0 1) (c0 2))) 'anr (n-cons nx (d 2))))
+					(ci `(Lmpd ,eq (Lmpd ,(n-seq (d 2)) (Lmpd ,(n-seq (c0 2)) (sylc (!! sxb_consInj e1 e2) ,(n-set (c0 1)) ,(n-set nx))))))
+					(hd `(sxn_syl3 natvInj ,(c0 1) ,nx (Lsyl anl ,ci)))
+					(tl `(sxn_syl3 (!! get y2 ,inst-h) ,(c0 3) ,(d 2) (Lsyl anr ,ci)))
+					(hc `(exp @ exp @ sylc (!! sx_abI w v sxbr_inj2Cong) ,cons-set (exp @ exp @ sylc sx_Cons_eq ,hd ,tl))))
+				`(exp @ exp @ !! iald y @ Lcom12 @ Lsyl (!! sx_abE w v sxbr_inj2Cong) @ !! sx_isListInd x l ,hn ,hc)))
+		(theorem F sxb_bytesInjA ((X class)) #"sx_isList sxt_Nat X -> sxbr_inj X"
+			(lets ((okc '(sxn_syl3 sxbr_injCons (Lsyl sxb_natTE anll) anlr (Lsyl (bi1i (!! sxbr_injPAt w)) anr))))
+				`(Lsyl (!! sx_abE w v sxbr_injCong) @ !! sx_isListInd x l
+					(ax_mp sxbr_injNil (ax_mp sx_Nil_set (!! sx_abI w v sxbr_injCong)))
+					(exp @ exp @ sylc (!! sx_abI w v sxbr_injCong) ,cons-set ,okc))))
+		(theorem F pub sxb_bytesInj ((X Y class))
+			#"sx_isList sxt_Nat X -> sx_isList sxt_Nat Y -> sxb_bytes X = sxb_bytes Y -> X = Y"
+			(lets ((lu '(mpbird (Lsyl sx_indCong anr) (Lsyl anlr anl)))
+					(bu (tr '(Lsyl anr anl) (sym '(Lsyl sxb_bytesEq anr)))))
+				`(exp @ exp @ !! opsUse u (Lsyl (!! sxb_setE u) (Lsyl sx_indSet anlr)) @
+					mEqTrd (sxn_syl3 (!! get y2 ,inst-h) (Lsyl sxb_bytesInjA (Lsyl anll anl)) ,lu ,bu) anr)))))

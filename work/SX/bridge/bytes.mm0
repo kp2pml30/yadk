@@ -40,3 +40,11 @@ theorem sxb_consAt (X S N V: class) (i b: set) {k: set}:
 def sxbr_ix (X: class): wff = $ sxb_bytes X = sxb_ix (sxb_natl X) /\ ir_isSet (sxb_natl X) $;
 theorem sxb_bytesIx (X: class) {i y z b a c d x l w v k: set}: $ sx_isList sxt_Nat X -> sxb_bytes X = sxb_ix (sxb_natl X) $;
 theorem sxb_bytesAt (X: class) (i b: set): $ sx_isList sxt_Nat X -> (bytes_at (sxb_bytes X) i b <-> bk_nth (sxb_natl X) i b) $;
+--| Injectivity on `(List Nat)`, by induction on the left list and, inside, on the right one
+theorem sxb_consInj (X S N V Y T M W: class) {x y: set}:
+  $ ws_isSet X -> ws_isSet Y -> seq_of S N V -> seq_of T M W -> seq_cons X S = seq_cons Y T -> X = Y /\ S = T $;
+theorem sxb_bytesNe (H L: class): $ sx_isNat H -> sx_isList sxt_Nat L -> ~ sxb_bytes (sx_Cons H L) = bytes_empty $;
+def sxbr_inj (X: class) {.y: set}: wff = $ A. y (sx_isList sxt_Nat y -> sxb_bytes X = sxb_bytes y -> X = y) $;
+def sxbr_inj1 (X Y: class): wff = $ sxb_bytes X = sxb_bytes Y -> X = Y $;
+def sxbr_inj2 (H L Y: class): wff = $ (sx_isNat H /\ sx_isList sxt_Nat L) /\ sxbr_inj L -> sxbr_inj1 (sx_Cons H L) Y $;
+theorem sxb_bytesInj (X Y: class): $ sx_isList sxt_Nat X -> sx_isList sxt_Nat Y -> sxb_bytes X = sxb_bytes Y -> X = Y $;
