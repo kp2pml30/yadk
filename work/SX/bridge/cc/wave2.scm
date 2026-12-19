@@ -1,5 +1,5 @@
 # The bridges of SX wave 2: the slot tables and frame slots of the generated SX backend to the old defs, with the
-# old-side node lemmas (`node`, through `slots`) the case equations of the node walks (`eqs`), the old walks peeled at the start (`fold`), the block-list lookups (`body`)
+# old-side node lemmas (`node`, through `slots`) the case equations of the node walks (`eqs`), the old walks peeled at the start (`fold`), the block-list lookups (`body`), the node walks (`spine`)
 (define-library (SX bridge cc wave2)
 	(import (owl toplevel)
 		(core file)
@@ -8,7 +8,8 @@
 		(prefix (only (SX bridge cc slotof) F) SX/bridge/cc/slotof:)
 		(prefix (only (SX bridge cc eqs) F) SX/bridge/cc/eqs:)
 		(prefix (only (SX bridge cc fold) F) SX/bridge/cc/fold:)
-		(prefix (only (SX bridge cc body) F) SX/bridge/cc/body:))
+		(prefix (only (SX bridge cc body) F) SX/bridge/cc/body:)
+		(prefix (only (SX bridge cc spine) F) SX/bridge/cc/spine:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/wave2"))
@@ -16,4 +17,5 @@
 		(import-unit F SX/bridge/cc/slotof:F)
 		(import-unit F SX/bridge/cc/eqs:F)
 		(import-unit F SX/bridge/cc/fold:F)
-		(import-unit F SX/bridge/cc/body:F)))
+		(import-unit F SX/bridge/cc/body:F)
+		(import-unit F SX/bridge/cc/spine:F)))
