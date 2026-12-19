@@ -64,7 +64,7 @@ run() { "$lisp" -I "$runtime" -I "$work" "$s/stage.scm" "$in" "$s" "$work" ${con
 prove() {
 	local opts=()
 	[[ -z $cache ]] || opts+=(--cache "$cache")
-	"$lisp" -I "$libraries" -I "$work" -I "$s" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
+	"$lisp" -I "$libraries" -I "$work" -I "$s" -I "$runtime" "$s/proof.scm" check --base "$s" --errors line --out "$s/proof.mmb" "${opts[@]}" >"$s/prove.log" 2>&1 || { cat "$s/prove.log" >&2; return 1; }
 }
 judge() {
 	"$lisp" "$runtime/mm0-join.scm" "$s/claim.mm0" "$s/joined.mm0"

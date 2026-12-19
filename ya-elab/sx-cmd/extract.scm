@@ -3,7 +3,8 @@
 # SPEC must have theorem sx_cmd_result: FN A1 .. An = V, no binders and no hypotheses, FN a def. The
 # Ai and V must be values: a constructor def sx_S (X1 .. Xk) = sx_node sym_S (ws_pr X1 (.. (ws_pr Xk
 # mz))) applied to values, sx_node (S A) = ws_pr S A, the name of S the UTF-8 octets that are the
-# base-256 digits, least significant first, of sym_S's numeral. The Ai must be the values of IN (1
+# base-256 digits, least significant first, of sym_S's numeral; or a nullary def of such a value
+# (mm0-c checked its body, there are no cycles). The Ai must be the values of IN (1
 # datum per argument: numerals are Nats, symbols constant constructors, (H X ...) constructors). V is
 # written as MODE says: value, its datum with Nats as numerals and a newline; octets, a list of
 # octets (Cons/Nil of Nats below 256); octets-ok, ('ok L), L as for octets. OUT is written only when
@@ -45,9 +46,12 @@
 							((mm0-error? loaded) (fail (format-error loaded)))
 							((not (pair? loaded)) (fail "cannot read " spec))
 							((any (λ (d) (eq? (decl-kind d) 'import)) (cdr loaded)) (fail spec " has imports: join it first")))
-						(lets ((decls (cdr loaded)))
+						(lets ((decls (cdr loaded))
+								(key (λ (kind name) (string->symbol (string-append (symbol->string kind) " " (symbol->string name)))))
+								(index (fold (λ (ff d) (let ((k (key (decl-kind d) (decl-name d)))) (put ff k (cons d (get ff k '()))))) empty
+									(filter (λ (d) (memq (decl-kind d) '(def theorem))) decls))))
 							(define (lookup kind name)
-								(let ((ds (filter (λ (d) (and (eq? (decl-kind d) kind) (eq? (decl-name d) name))) decls)))
+								(let ((ds (get index (key kind name) '())))
 									(if (= (length ds) 1) (car ds) (fail kind " " name ": " (length ds) " declarations, not 1"))))
 							(define (vars d) (map binder-name (caddr d)))
 							(define (body d)
@@ -74,10 +78,14 @@
 										(if (not (and s (equal? (string->bytes s) (digits n)) (name? (string->list s))))
 											(fail h ": the name of its symbol is not an SX name"))
 										(string->symbol s))))
+							# a nullary def that is no constructor stands for its body: the theorem's value in pieces
 							(define (value e)
 								(if (not (and (pair? e) (symbol? (car e)))) (fail "not a value: " e))
-								(let ((h (ctor (car e))))
-									(if (null? (cdr e)) h (cons h (map value (cdr e))))))
+								(let ((b (and (null? (cdr e)) (body (lookup 'def (car e))))))
+									(if (and b (not (and (pair? b) (eq? (car b) 'sx_node))))
+										(value b)
+										(let ((h (ctor (car e))))
+											(if (null? (cdr e)) h (cons h (map value (cdr e))))))))
 							(define (octets v)
 								(let loop ((v v) (o '()))
 									(cond

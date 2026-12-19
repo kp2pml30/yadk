@@ -4,7 +4,7 @@
 # claim states another value than the run (out), the evaluator claims a wrong value under the honest
 # proof (result), the run's octets differ from the theorem's (differ), the theorem is about another
 # input (input), the kept MMB judged against a
-# joined .mm0 whose theorem states another value (spec). YA_PROVE is the ya-prove to run, else the
+# joined .mm0 whose theorem states another value (spec) or 1 of whose pieces is another (piece). YA_PROVE is the ya-prove to run, else the
 # flake's; the times and sizes of each run go to the log of the case in the scratch directory
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -25,6 +25,9 @@ case_() {
 case_ demo "$t/demo.scm" 20 5
 case_ demo-zero "$t/demo.scm" 0 0
 case_ demo-big "$t/demo.scm" 1000003 250000
+# a result 298 deep, stated in pieces sx_cmd_oK
+case_ demo-deep "$t/demo.scm" "$(python3 -c 'print(2**300 + 5)')" "$(python3 -c 'print((2**300 + 5) // 4)')"
+grep -q '^def sx_cmd_o3: ' "$s/demo-deep/joined.mm0" || fail "demo-deep: not in pieces"
 
 # rejected NAME REASON COMMAND ...: COMMAND fails, its output has REASON and no output file is written
 rejected() {
@@ -43,4 +46,8 @@ mm0c=$(nix build --no-link --print-out-paths .#mm0-c)/bin/mm0-c
 sed 's|^\(theorem sx_cmd_result: .*\) = .* \$;$|\1 = sx_B0 (sx_B1 sx_Z) $;|' "$s/demo/joined.mm0" >"$s/spec.mm0"
 ! cmp -s "$s/demo/joined.mm0" "$s/spec.mm0" || fail "spec control unchanged"
 rejected spec 'at sx_cmd_result: expression mismatch' "$mm0c" "$s/demo/proof.mmb" <"$s/spec.mm0"
+# a piece of the result one bit off
+sed '/^def sx_cmd_o0: /s/sx_B0 (/sx_B1 (/' "$s/demo-deep/joined.mm0" >"$s/piece.mm0"
+! cmp -s "$s/demo-deep/joined.mm0" "$s/piece.mm0" || fail "piece control unchanged"
+rejected piece 'sx_cmd_o0' "$mm0c" "$s/demo-deep/proof.mmb" <"$s/piece.mm0"
 echo OK

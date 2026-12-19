@@ -14,7 +14,7 @@
 # the claim states it; differ, untrusted.out is not the run's; input, the run and the claim are on
 # another first argument than IN's
 (define-library (sx-cmd stage)
-	(import (owl toplevel) (ya sys)
+	(import (owl toplevel) (ya sys) (only (sx-cmd chunk) sx-cmd-cut sx-cmd-wrong)
 		(only (SX lisp sx) sx-mangle number->nat nat->number sx-program-deps sx-program-types sx-program-fns
 			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-params sx-fn-tvars sx-fn-fn-params))
 	(export sx-stage sx-value-datum)
@@ -84,9 +84,6 @@
 									(cons (symbol->string (car e)) out)
 									(cdr e))))))))
 
-		# the evaluator's wrong value under (mutation . "result")
-		(define (wrong t) (if (pair? (cdr t)) (cadr t) (list 'ws_pr t t)))
-
 		# another value: the first Nat in v plus 1
 		(define (bump v)
 			(call/cc
@@ -132,7 +129,8 @@
 						(v (apply (field cmd 'code) ins))
 						(claimed (if (equal? control "out") (bump v) v))
 						(call (cons name (map term ins)))
-						(rhs (if (equal? control "result") (wrong (term claimed)) (term claimed)))
+						(top defs (sx-cmd-cut (term claimed)))
+						(rhs (if (equal? control "result") (sx-cmd-wrong top) top))
 						(run (output mode v))
 						(run (if (equal? control "differ") (let ((r (reverse run))) (reverse (cons (remainder (+ 1 (car r)) 256) (cdr r)))) run))
 						(unit-path (string-concatenate (cons work (map (λ (p) (string-append "/" (symbol->string p))) lib))))
@@ -141,15 +139,16 @@
 					(put-file "claim.mm0"
 						(string->bytes
 							(string-append "import \"" work "/SX/eval/lemmas.mm0\";\nimport \"" unit-path ".mm0\";\n"
+								(string-concatenate
+									(map (λ (d) (string-append "def " (symbol->string (car d)) ": class = $ " (text (cadr d)) " $;\n")) defs))
 								"theorem sx_cmd_result: $ " (text call) " = " (text rhs) " $;\n")))
 					(put-file "proof.scm"
 						(string->bytes
-							(string-append "(import (owl toplevel) (core file) (core main) (only (SX eval eval) sx-eval-goals) "
+							(string-append "(import (owl toplevel) (core file) (core main) (only (sx-cmd chunk) sx-cmd-goals) "
 								"(prefix (only (SX eval lemmas) F) lemmas:) (prefix (only " (str lib) " F) top:))\n"
 								"(define P (proof-file \"claim.mm0\"))\n"
 								"(import-unit P lemmas:F)\n(import-unit P top:F)\n"
-								"(generate P (λ (env param) (sx-eval-goals env 'sxcmd '" (str (list (list 'sx_cmd_result call)))
-								" (cons (cons 'mutation " (if mutation "\"result\"" "#false") ") '" (str (field cmd 'options)) "))))\n"
+								"(generate P (λ (env param) (sx-cmd-goals env '" (str call) " '" (str (field cmd 'options)) " " (if mutation "#true" "#false") ")))\n"
 								"(define main (proof-main P))\n")))
 					(put-file "untrusted.out" run)
 					(put-file "request" (string->bytes (string-append (symbol->string name) "\n" (symbol->string mode) "\n")))
