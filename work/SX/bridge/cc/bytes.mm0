@@ -1,0 +1,4 @@
+import "wr.mm0";
+import "../../cc/export/bk/emit.mm0";
+theorem sxc_bk_4 (B C D E: class):
+  $ sx_isNat B -> sx_isNat C -> sx_isNat D -> sx_isNat E -> sxb_bytes (c_bk_4 B C D E) = bk_4 (natv B) (natv C) (natv D) (natv E) $;
