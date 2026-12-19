@@ -1,0 +1,38 @@
+# The .mm0 of a unit of generated items: its import lines, then the public statements of each generator
+# (λ (env) ITEMS) in turn, as (mm0 print) prints them; a gate compares it with the committed file
+#   (rec-unit-mm0 sys PATH GENERATORS)   the text, or #f after a message
+(define-library (SX rec print)
+	(import (owl toplevel) (ya sys)
+		(mm0 error) (mm0 lex) (mm0 env) (mm0 load) (mm0 print))
+	(export rec-unit-mm0)
+	(begin
+		(define (lines s)
+			(let loop ((cs (string->list s)) (line '()) (out '()))
+				(cond
+					((null? cs) (reverse (if (null? line) out (cons (list->string (reverse line)) out))))
+					((eqv? (car cs) 10) (loop (cdr cs) '() (cons (list->string (reverse line)) out)))
+					(else (loop (cdr cs) (cons (car cs) line) out)))))
+		(define (import-line? l) (and (> (string-length l) 7) (equal? (substring l 0 7) "import ")))
+		(define (say sys . parts) (write-stderr sys (string-append (string-concatenate parts) "\n")))
+
+		(define (rec-unit-mm0 sys path gens)
+			(let ((text (read-file-string (sys-fs sys) path)))
+				(if (not text)
+					(begin (say sys path ": cannot read") #f)
+					(lets ((head (string-concatenate (map (λ (l) (string-append l "\n")) (filter import-line? (lines text)))))
+							(r cache atoms (load-bytes (sys-fs sys) empty-cache empty-atoms path (list->bytevector (string->bytes head)))))
+						(if (mm0-error? r)
+							(begin (say sys path ": " (format-error r)) #f)
+							(let loop ((gs gens) (env (car r)) (out (list head)))
+								(if (null? gs)
+									(string-concatenate (reverse out))
+									(let ((items ((car gs) env)))
+										(if (and (pair? items) (eq? (car items) 'rec-refused))
+											(begin (say sys path ": refused: " (str* (cdr items))) #f)
+											(let add ((is items) (env env) (out out))
+												(if (null? is)
+													(loop (cdr gs) env out)
+													(let* ((d (cadr (car is))) (env2 (env-add env d)))
+														(if (fault? env2)
+															(begin (say sys path ": " (fault-message env2)) #f)
+															(add (cdr is) env2 (if (eq? (car (car is)) 'pub) (cons (print-decl env d) out) out)))))))))))))))))

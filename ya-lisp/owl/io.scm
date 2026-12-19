@@ -20,7 +20,13 @@ library.
       write-bytes             # port (byte ...) → bool
       print-to                # port x ... → bool, rendered as by display, with a newline
       exit-status?            # x → bool, 0-255
-      exit-process)           # status → never returns
+      exit-process            # status → never returns
+      profiling?              # → bool, whether YA_PROF profiles this run
+      profile-name            # label value → bool, the code of procedure value named label in the profile
+      profile-claim           # value → bool, the code value reaches through procedures, unnamed so far, named as value
+      profile-off             # → bool, the profile ended unreported, for runs that build an image
+      profile-pause           # → bool, ticks uncounted until profile-resume
+      profile-resume)         # → bool
 
    (import
       (owl core)
@@ -102,4 +108,18 @@ library.
          (and (fixnum? x) (< -1 x) (< x 256)))
 
       (define (exit-process status)
-         (sys-prim 6 status #f #f))))
+         (sys-prim 6 status #f #f))
+
+      (define (profiling?)
+         (sys-prim 13 #f #f #f))
+
+      (define (profile-name label value)
+         (let ((label (c-path label)))
+            (and label (sys-prim 14 label value #f))))
+
+      (define (profile-claim value)
+         (sys-prim 15 value #f #f))
+
+      (define (profile-off) (sys-prim 16 0 #f #f))
+      (define (profile-pause) (sys-prim 16 1 #f #f))
+      (define (profile-resume) (sys-prim 16 2 #f #f))))

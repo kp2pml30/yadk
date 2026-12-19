@@ -4,14 +4,27 @@
 			"pred-grows",
 			"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X -> pNat (natv Z) /\\ paLT (natv Z) (natv X) $;",
 			"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X -> pNat (natv Z) /\\ paLT (natv X) (natv Z) $;"
-		],
-		[
-			"pred-at-zero",
-			"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X",
-			"theorem rec_natPredDec (X Z: class): $ sx_isNat X -> Z = nat_pred X"
 		]
 	],
 	"source": [
+		[
+			"pred-at-zero",
+			[
+				[
+					"SX/rec/pred.scm",
+					"#\"sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X -> pNat (natv Z) /\\ paLT (natv Z) (natv X)\"",
+					"#\"sx_isNat X /\\ T. -> Z = nat_pred X -> pNat (natv Z) /\\ paLT (natv Z) (natv X)\""
+				],
+				[
+					"SX/rec/pred.mm0",
+					"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X",
+					"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ T. -> Z = nat_pred X"
+				]
+			],
+			"SX/rec/pred",
+			"rec_natPredDec",
+			"~X = sx_Z"
+		],
 		[
 			"pred-not-below",
 			[
@@ -22,7 +35,28 @@
 				]
 			],
 			"SX/rec/pred",
-			"rec_natPredDec"
+			"rec_natPredDec",
+			"paLT (natv (nat_pred X)) (natv X)"
+		],
+		[
+			"plp-pred-lemma-missing",
+			[["SX/rec/gen.scm", "rec_natPredDec rec_natPredDecH))", "rec_natPredDec))"]],
+			"SX/rec/pred",
+			"-",
+			"no decrease lemma for call site"
+		],
+		[
+			"plp-zero-fuel-called",
+			[
+				[
+					"SX/rec/pred.scm",
+					"(ws_if (wceq (sx_head (ws_fst (ws_snd X))) (sym_Z)) (ws_snd (ws_snd X))",
+					"(ws_if (wceq (sx_head (ws_fst (ws_snd X))) (sym_B0)) (ws_snd (ws_snd X))"
+				]
+			],
+			"SX/rec/pred",
+			"-",
+			"no decrease lemma for call site"
 		]
 	]
 }

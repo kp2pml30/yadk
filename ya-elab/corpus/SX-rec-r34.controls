@@ -38,6 +38,24 @@
 			],
 			"SX/rec/r34",
 			"sxb_r34Fin"
+		],
+		[
+			"r34-finD-stop-unused",
+			[
+				[
+					"SX/rec/r34.scm",
+					"(hD #\"u ec. W -> u ec. D -> r34_done M (rec_app Dc u)\"))",
+					"(hD #\"u ec. W -> u ec. D -> u ec. W\"))"
+				],
+				[
+					"SX/rec/r34.mm0",
+					"(hD: $ u ec. W -> u ec. D -> r34_done M (rec_app Dc u) $):",
+					"(hD: $ u ec. W -> u ec. D -> u ec. W $):"
+				]
+			],
+			"SX/rec/r34",
+			"sxb_r34FinD",
+			"u ec. D -> r34_done"
 		]
 	]
 }
