@@ -39,6 +39,7 @@
 										((wb) (list 'bieqd (car ps) (cadr ps)))
 										((wn) (list 'noteqd (car ps)))
 										((sx_isNat sx_isBool sx_isOrdering) (list 'Lsyl 'sx_indCong (car ps)))
+										((sx_isList) (list 'Lsyl 'sx_indCong (cadr ps)))
 										((pNat) (list 'Lsyl 'bNatCong (car ps)))
 										((paLT) (list 'bitrd (list 'Lsyl 'word_ltCongL (car ps)) (list 'Lsyl 'ordLtCongR (cadr ps))))
 										(else (app (eq-lemma (car e)) ps))))))))))

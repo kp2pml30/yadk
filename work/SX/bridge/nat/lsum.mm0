@@ -3,3 +3,13 @@ import "lcase.mm0";
 theorem sxa_listAll (T P L Y: class) {x l y u: set} (hN: $ sx_isNat y -> ws_pr sx_Nil y e. P $)
   (hC: $ x ec. T -> sx_isList T l -> A. u (sx_isNat u -> ws_pr l u e. P) -> sx_isNat y -> ws_pr (sx_Cons x l) y e. P $):
   $ sx_isList T L -> sx_isNat Y -> ws_pr L Y e. P $;
+theorem sxa_headZ (B: class): $ sx_isNat B -> sx_head B = sym_Z -> B = sx_Z $;
+theorem sxa_nzHead (B: class): $ sx_isNat B -> ~ B = sx_Z -> ~ sx_head B = sym_Z $;
+theorem sxa_incPred (K: class): $ sx_isNat K -> ~ K = sx_Z -> nat_inc (nat_pred K) = K $;
+theorem sxa_predInc (K: class): $ sx_isNat K -> nat_pred (nat_inc K) = K $;
+theorem sxa_lsized (T L: class) {x: set} (hT: $ x ec. T -> sx_sized x $): $ sx_isList T L -> sx_sized L $;
+theorem sxa_consSized (H L: class): $ ws_isSet H -> ws_isSet L -> sx_sized H -> sx_sized L -> sx_sized (sx_Cons H L) $;
+theorem sxa_takeZL (T L: class) {x l y u: set} (hT: $ x ec. T -> sx_sized x $):
+  $ sx_isList T L -> list_take L sx_Z = sx_Nil $;
+theorem sxa_takeTy (T L K: class) {x l y u: set} (hT: $ x ec. T -> sx_sized x $):
+  $ sx_isList T L -> sx_isNat K -> sx_isList T (list_take L K) $;
