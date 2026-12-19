@@ -304,4 +304,6 @@
 				(c 'sxa_ssumN 'c_p4c_size_sum (list NL) (list (sized NL)) Z)
 				(c 'sxa_ssumC 'c_p4c_size_sum (list CL) (list SH SL (sized CL)) (list 'nat_add '(c_p4c_size H) '(c_p4c_size_sum L)))
 				(c 'sxa_gsumN 'c_p4c_gs_spine (list NL) (list (sized NL)) Z)
-				(c 'sxa_gsumC 'c_p4c_gs_spine (list CL) (list SH SL (sized CL)) (list 'nat_add '(c_p4c_gsz H) '(c_p4c_gs_spine L)))))))
+				(c 'sxa_gsumC 'c_p4c_gs_spine (list CL) (list SH SL (sized CL)) (list 'nat_add '(c_p4c_gsz H) '(c_p4c_gs_spine L)))
+				(c 'sxa_osumN 'c_bk_op1_sum (list NL) (list (sized NL)) Z)
+				(c 'sxa_osumC 'c_bk_op1_sum (list CL) (list SH SL (sized CL)) (list 'nat_add '(c_bk_op1 H) '(c_bk_op1_sum L)))))))
