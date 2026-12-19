@@ -24,4 +24,6 @@
 		(axiom F nat_inc2Eq ((X Y class)) #"X = Y -> nat_inc2 X = nat_inc2 Y")
 		# an equation typed by an Option of Nat, its element premise X e. sxt_Nat
 		(term F opt_inc ((X class)) class)
-		(axiom F opt_inc_eq ((X class)) #"sx_isOption sxt_Nat X -> opt_inc X = ws_if (sx_head X = sym_None) sx_None (sx_Some (nat_inc (sx_arg1 X)))")))
+		(axiom F opt_inc_eq ((X class)) #"sx_isOption sxt_Nat X -> opt_inc X = ws_if (sx_head X = sym_None) sx_None (sx_Some (nat_inc (sx_arg1 X)))")
+		# a call on the value of a call
+		(def F nat_incc ((X class)) class #"ws_if (sx_head X = sym_Z) sx_Z (sx_B0 (nat_inc (nat_inc (sx_arg1 X))))")))

@@ -1,0 +1,11 @@
+# nat_dbl on 30 B1-nodes by the evaluator (bench.sh)
+(define-library (SX eval bench dbl30)
+	(import (owl toplevel)
+		(core file)
+		(only (SX eval bench lits) dbl-decls)
+		(prefix (only (SX eval tests fns) F) SX/eval/tests/fns:))
+	(export F)
+	(begin
+		(define F (unit "SX/eval/bench/dbl30"))
+		(import-unit F SX/eval/tests/fns:F)
+		(generate F (λ (env mutation) (dbl-decls env 30)))))
