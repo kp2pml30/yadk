@@ -8,4 +8,6 @@ import "inj.mm0";
 import "tabinv.mm0";
 import "next.mm0";
 import "size.mm0";
+import "mem.mm0";
+import "tabs.mm0";
 import "../../cc/full/all.mm0";
