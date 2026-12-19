@@ -1,15 +1,19 @@
-# What exported recursive functions and typing theorems stand on: base, the recursion (SX rec sx) and
-# the encoding (SX enc enc)
+# What exported recursive functions and typing theorems stand on: base, the recursion (SX rec sx), sizes
+# (SX rec size) and the encoding (SX enc enc)
 (define-library (SX export rec)
 	(import (owl toplevel)
 		(core file)
 		(prefix (only (SX export base) F) SX/export/base:)
-		(prefix (only (SX rec sx) F) SX/rec/sx:))
-	(export F)
+		(prefix (only (SX rec sx) F) SX/rec/sx:)
+		(prefix (only (SX rec size) F) SX/rec/size:)
+		(SX lisp sx)
+		(only (SX export export) sx-export))
+	(export F sx-enc-types)
 	(begin
 		(define F (unit "SX/export/rec"))
 		(import-unit F SX/export/base:F)
 		(import-unit F SX/rec/sx:F)
+		(import-unit F SX/rec/size:F)
 		(theorem F pub sxx_ltTr ((A B C class)) #"pNat A /\ paLT A B -> pNat B /\ paLT B C -> pNat A /\ paLT A C"
 			'(exp (iand (Lsyl anl anl) (Lmpd (Lsyl anr anr) (Lmpd (Lsyl anr anl) (Lsyl ordTrans (Lsyl anl anl)))))))
 		# the values of Nat+
@@ -44,4 +48,15 @@
 				(h1 #"G -> A. z (iterEdge z x L -> z ec. P)") (h2 #"G -> w = t -> iterEdge w x L") (h3 #"G -> ws_isSet t"))
 			#"G -> t e. P"
 			'(Lmpd h3 (!! eximd w (exp (iand anr
-				(Lmpd (sylc h2 anl anr) (Lsyl (! get z w _ _ (bi1d (imeqd edgeL ws_elCong))) (Lsyl h1 anl))))))))))
+				(Lmpd (sylc h2 anl anr) (Lsyl (! get z w _ _ (bi1d (imeqd edgeL ws_elCong))) (Lsyl h1 anl))))))))
+		# every value of T is sized
+		(def F sxx_allSized ((T class) (dummy x set)) wff #"A. x (x ec. T -> sx_sized x)")
+		(theorem F pub sxx_inT ((a set) (T class) (bound x set)) #"sxx_allSized T -> a ec. T -> sx_sized a"
+			'(!! get x @ exp @ exp @ mpbid (Lsyl sx_sizedEq (Lsyl (bi2i mSetEq) (Lsyl anl anl))) (Lmpd (sylc ax_8b (Lsyl eqcom (Lsyl anl anl)) anr) (Lsyl anr anl))))
+		# the encoding's types: what an export makes for them (Mono, Inv, Sized, ..) is made here once
+		(define-sx sx-enc-types ()
+			(define-type Bool (or 'True 'False))
+			(define-type Nat (or 'Z ('B0 Nat) ('B1 Nat)))
+			(define-type (Option t) (or ('Some t) 'None))
+			(define-type (List t) (or ('Cons t (List t)) 'Nil)))
+		(generate F (sx-export sx-enc-types))))

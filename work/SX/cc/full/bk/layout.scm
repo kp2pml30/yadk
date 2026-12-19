@@ -1,0 +1,15 @@
+# The whole compiler's export: sx-cc-bk-layout
+(define-library (SX cc full bk layout)
+	(import (owl toplevel)
+		(core file)
+		(only (SX export export) sx-export)
+		(only (SX cc bk layout) sx-cc-bk-layout)
+		(only (SX cc yair) sx-cc-yair)
+		(prefix (only (SX cc full bk emit) F) SX/cc/full/bk/emit:)
+		(prefix (only (SX cc full yair) F) SX/cc/full/yair:))
+	(export F)
+	(begin
+		(define F (unit "SX/cc/full/bk/layout"))
+		(import-unit F SX/cc/full/bk/emit:F)
+		(import-unit F SX/cc/full/yair:F)
+		(generate F (sx-export sx-cc-bk-layout "" (list (cons sx-cc-yair "c_"))))))
