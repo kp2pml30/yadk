@@ -2,8 +2,8 @@
 	"spec": [
 		[
 			"group-named-ne-false",
-			"theorem sxr_c_Gr__ne1: $ ~sym_Left = sym_Some $;",
-			"theorem sxr_c_Gr__ne1: $ ~sym_Left = sym_Left $;"
+			"theorem sym_Left_ne_Some__at_c_Gr: $ ~sym_Left = sym_Some $;",
+			"theorem sym_Left_ne_Some__at_c_Gr: $ ~sym_Left = sym_Left $;"
 		],
 		[
 			"nat-b0-of-z",

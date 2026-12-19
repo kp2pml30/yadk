@@ -2,6 +2,8 @@
 # against their items, or written
 (import (owl toplevel) (ya sys)
 	(mm0 error) (mm0 lex) (mm0 env) (mm0 load) (mm0 print)
+	(SX export mm0)
+	(only (SX bridge nat prog) sx-bk-lohi)
 	(only (SX bridge nat eqs) sxn-cases))
 
 (define (lines s)
@@ -33,7 +35,8 @@
 
 (define units
 	(list
-		(cons "work/SX/bridge/nat/case.mm0" (λ (sys p) (items-mm0 sys p sxn-cases)))))
+		(cons "work/SX/bridge/nat/case.mm0" (λ (sys p) (items-mm0 sys p sxn-cases)))
+		(cons "work/SX/bridge/nat/lohi.mm0" (λ (sys p) (sx-export-mm0 sys p (list (list sx-bk-lohi)))))))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))
