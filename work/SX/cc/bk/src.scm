@@ -217,16 +217,16 @@
 							(c-src-tabs eqv (c-bk-dt o) l (c-bk-ncell o))))))
 			(define-fn (c-src-bytes (bs (List Nat))) Bool
 				(match bs ('Nil 'True) (('Cons b r) (if (nat-lt b 256) (c-src-bytes r) 'False))))
-			# `p4c_heapsOk`: each heap of handle `fe_hM` (`cz`, so at most 1) with its declared length of octets
-			(define-fn (c-src-heaps (hs (IrList Heap)) (seen Bool)) Bool
+			# `p4c_heapsOk`: every heap has handle `fe_hM` (`cz`), so there is at most 1, with its declared length of octets
+			(define-fn (c-src-heaps (hs (IrList Heap))) Bool
 				(match hs
 					('nil 'True)
 					(('pair ('heap h n bs) r)
-						(if (bool-and (bool-and (bool-not seen) (c-idx-eq h 'cz)) (bool-and (nat-eq (list-len bs) n) (c-src-bytes bs)))
-							(c-src-heaps r 'True) 'False))))
+						(bool-and (bool-and (c-idx-eq h 'cz) (nat-eq (list-len bs) n))
+							(bool-and (c-src-bytes bs) (match r ('nil 'True) (_ 'False)))))))
 			# `p4c_src` but `ir_valid (bk_prog L)`
 			(define-fn (c-p4c-src? (eqv (-> c c Bool)) (l (IrList (Block c))) (d (Data c))) Bool
 				(bool-and (nat-lt 0 (c-bk-nb l))
 					(bool-and (bool-and (c-src-blocks eqv (nat-range (c-bk-nb l)) l d) (c-src-bvs eqv l))
-						(bool-and (c-src-data eqv l d) (c-src-heaps (c-p4-heaps d) 'False)))))
+						(bool-and (c-src-data eqv l d) (c-src-heaps (c-p4-heaps d))))))
 			(define-fn (p4c-src-cv (l (IrList (Block CodeVal))) (d (Data CodeVal))) Bool (c-p4c-src? cv-eq l d)))))
