@@ -1,6 +1,6 @@
 import "../bytes.mm0";
 import "x86.mm0";
-import "../../cc/export/wr.mm0";
+import "../../cc/full/wr.mm0";
 theorem sxc_wr_ehdr: $ sxb_bytes c_wr_ehdr = wr_ehdr $;
 theorem sxc_wr_align: $ sxb_bytes c_wr_align = wr_align $;
 theorem sxc_wr_le64S (X A0 A1 A2 A3 A4 A5 A6 A7: class):

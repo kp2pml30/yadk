@@ -11,7 +11,7 @@
 			"src-elf78-two-doublings",
 			[
 				["SX/cc/x86.scm", "(define-fn (c-x-elf78) Nat (nat-dbl (nat-dbl (nat-dbl (c-x-elfF)))))", "(define-fn (c-x-elf78) Nat (nat-dbl (nat-dbl (c-x-elfF))))"],
-				["SX/cc/export/x86.mm0", "def c_x_elf78: class = $ nat_dbl (nat_dbl (nat_dbl c_x_elfF)) $;", "def c_x_elf78: class = $ nat_dbl (nat_dbl c_x_elfF) $;"]
+				["SX/cc/full/x86.mm0", "def c_x_elf78: class = $ nat_dbl (nat_dbl (nat_dbl c_x_elfF)) $;", "def c_x_elf78: class = $ nat_dbl (nat_dbl c_x_elfF) $;"]
 			],
 			"SX/bridge/cc/x86",
 			"sxc_x_elf78"
@@ -20,7 +20,7 @@
 			"src-fs-63",
 			[
 				["SX/cc/bk/emit.scm", "(define-fn (c-bk-fs) Nat 64)", "(define-fn (c-bk-fs) Nat 63)"],
-				["SX/cc/export/bk/emit.mm0", "def c_bk_fs: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) $;", "def c_bk_fs: class = $ sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) $;"]
+				["SX/cc/full/bk/emit.mm0", "def c_bk_fs: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) $;", "def c_bk_fs: class = $ sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) $;"]
 			],
 			"SX/bridge/cc/bk",
 			"sxc_bk_fs"
@@ -29,7 +29,7 @@
 			"src-tadd-subtracts",
 			[
 				["SX/cc/fe/tmpl.scm", "(op fAdd64 (pair cz (pair ,(ir-n2) nil))", "(op fSub64 (pair cz (pair ,(ir-n2) nil))"],
-				["SX/cc/export/fe/tmpl.mm0", "(sx_op sx_fAdd64 (sx_pair sx_cz (sx_pair c_ir_n2 sx_nil))", "(sx_op sx_fSub64 (sx_pair sx_cz (sx_pair c_ir_n2 sx_nil))"]
+				["SX/cc/full/fe/tmpl.mm0", "(sx_op sx_fAdd64 (sx_pair sx_cz (sx_pair c_ir_n2 sx_nil))", "(sx_op sx_fSub64 (sx_pair sx_cz (sx_pair c_ir_n2 sx_nil))"]
 			],
 			"SX/bridge/cc/tmpl",
 			"sxc_fe_tAdd"
@@ -38,7 +38,7 @@
 			"src-z0-worklist-swapped",
 			[
 				["SX/cc/fe/walk.scm", "(pair ,(fe-cInvoke) (pair CNil (pair ,(fe-cRet) nil)))", "(pair ,(fe-cRet) (pair CNil (pair ,(fe-cInvoke) nil)))"],
-				["SX/cc/export/fe/walk.mm0", "(sx_pair c_fe_cInvoke (sx_pair sx_CNil (sx_pair c_fe_cRet sx_nil)))", "(sx_pair c_fe_cRet (sx_pair sx_CNil (sx_pair c_fe_cInvoke sx_nil)))"]
+				["SX/cc/full/fe/walk.mm0", "(sx_pair c_fe_cInvoke (sx_pair sx_CNil (sx_pair c_fe_cRet sx_nil)))", "(sx_pair c_fe_cRet (sx_pair sx_CNil (sx_pair c_fe_cInvoke sx_nil)))"]
 			],
 			"SX/bridge/cc/walk",
 			"sxc_r34_z0"

@@ -4,12 +4,12 @@
 		(core file)
 		(core mm1)
 		(prefix (only (SX bridge bridge) F) SX/bridge/bridge:)
-		(prefix (only (SX cc export base) F) SX/cc/export/base:))
+		(prefix (only (SX cc full base) F) SX/cc/full/base:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/nat"))
 		(import-unit F SX/bridge/bridge:F)
-		(import-unit F SX/cc/export/base:F)
+		(import-unit F SX/cc/full/base:F)
 		(define (sym h) `(Lsyl Teqcom ,h))
 		(theorem F pub sxc_natHeadZ ((X class)) #"sx_isNat X -> sx_head X = sym_Z -> X = sx_Z"
 			(lets ((contra (λ (xe ne)
