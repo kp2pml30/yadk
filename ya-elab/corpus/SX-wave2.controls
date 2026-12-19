@@ -34,6 +34,15 @@
 			],
 			"SX/bridge/cc/codes",
 			"sxbs_gcodeL"
+		],
+		[
+			"src-slotof-no-pred",
+			[
+				["SX/cc/bk/layout.scm", "(if (nat-lt x n) (nat-pred (nat-sub n x)) 0)", "(if (nat-lt x n) (nat-sub n x) 0)"],
+				["SX/cc/export/rec/bk/layout.mm0", "ws_if (nat_lt X2 X1 = sx_True) (nat_pred (nat_sub X1 X2)) sx_Z $;", "ws_if (nat_lt X2 X1 = sx_True) (nat_sub X1 X2) sx_Z $;"]
+			],
+			"SX/bridge/cc/slotof",
+			"sxbs_slotOf"
 		]
 	]
 }
