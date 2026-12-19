@@ -97,9 +97,11 @@
 								(e1 (cons (car e) (map car rs)))
 								(p1 (if (any cdr rs) (cong (car e) (map cdr rs)) #f))
 								(e2 p2 (reduce e1)))
-							(if p2
-								(lets ((e3 p3 (norm e2))) (values e3 (tr p1 (tr p2 p3))))
-								(values e1 p1))))))
+							(cond
+								(p2 (lets ((e3 p3 (norm e2))) (values e3 (tr p1 (tr p2 p3)))))
+								# a premise E = V about the normalized term
+								((and p1 (fact e1)) => (λ (h) (lets ((e3 p3 (norm (caddr h)))) (values e3 (tr p1 (tr (cdr (assoc h hyp-of)) p3))))))
+								(else (values e1 p1)))))))
 			(define (reduce e)
 				(let ((h (car e)) (a (and (pair? (cdr e)) (cadr e))))
 					(cond
@@ -170,11 +172,14 @@
 						(lets ((l pl (norm (cadr c))) (r pr (norm (caddr c))))
 							(if (equal? l r)
 								(values #t (tr pl (if pr (list 'Lsyl 'Teqcom pr) (closed 'mEqId))))
-								(let ((q (ne l r)))
-									(if (not q) (need (list 'wceq l r) pol))
-									(values #f
-										(let ((q (if pr (list 'mtbird (list 'Lsyl 'Teqeq2 pr) q) q)))
-											(if pl (list 'mtbird (list 'Lsyl 'Teqeq1 pl) q) q)))))))
+								(let ((q (or (ne l r) (let ((h (assoc (list 'wn (list 'wceq l r)) hyp-of))) (and h (cdr h))))))
+									(cond
+										((and (not q) (assoc (list 'wceq l r) hyp-of))
+											=> (λ (h) (values #t (tr pl (tr (cdr h) (if pr (list 'Lsyl 'Teqcom pr) #f))))))
+										((not q) (need (list 'wceq l r) pol))
+										(else (values #f
+											(let ((q (if pr (list 'mtbird (list 'Lsyl 'Teqeq2 pr) q) q)))
+												(if pl (list 'mtbird (list 'Lsyl 'Teqeq1 pl) q) q)))))))))
 					(else (need c pol))))
 			# G -> P E; NEED? asks for a premise where no proof is found, else #f
 			(define (type-proof P e need?)
