@@ -4,7 +4,7 @@
 # Needs sx-cmd's `ya-prove sx`; YA_PROVE as in work/SX/eval/check.sh. Each run under a 4 GB scope (MEM),
 # timeout TIMEOUT (3600 s); its log, result and kept steps in OUT (TMPDIR/sx-st)
 set -uo pipefail
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../../.."
 prove=${YA_PROVE:-$(nix build --no-link --print-out-paths .#ya-prove)/bin/ya-prove}
 time=$(nix build --no-link --print-out-paths nixpkgs#time)/bin/time
 out=${OUT:-${TMPDIR:-/var/tmp}/sx-st}
