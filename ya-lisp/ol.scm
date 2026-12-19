@@ -237,11 +237,12 @@ accidental dependencies.
                   ((equal? (car args) "-I")
                      (if (pair? (cdr args)) (loop (cddr args) (cons (cadr args) dirs)) (exit-on-error usage #n)))
                   ((io-profiling?)
-                     # every library loads from its source, so that the hook of (owl load) names its definitions
+                     # libraries are compiled with their labels (owl load), cached apart, never preloaded
                      (profile-image-libraries)
-                     (let ((roots (reverse (cons (directory-of (car args)) dirs))))
-                        (run-file (make-loader user-kernel *features* roots #false)
-                           user-environment (car args) (cdr args) make-sys #false)))
+                     (let ((roots (reverse (cons (directory-of (car args)) dirs)))
+                           (cache (let ((d (cache-directory))) (and d (string-append d "/profile")))))
+                        (run-file (make-loader user-kernel *features* roots cache)
+                           user-environment (car args) (cdr args) make-sys cache)))
                   (else
                      (let ((roots (reverse (cons (directory-of (car args)) dirs))) (cache (cache-directory)))
                         (run-file (make-loader user-kernel *features* roots cache)

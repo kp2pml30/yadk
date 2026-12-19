@@ -1,6 +1,8 @@
 /* The sampling profiler of YA_PROF=FILE: a CPU timer tick is taken at the next goto or ret, the
    running code counted as self, and at the next ret the code and its continuations as total. Code
-   is keyed by a hash of its bytes, which no collection moves, and named by the runtime */
+   is keyed by a hash of its bytes, which no collection moves, and procedures by that of their code
+   and literals. Code compiled while profiling ends with the label of its definition (owl load);
+   the runtime names what the image's libraries export, and the code they reach */
 
 #ifndef PROF_H
 #define PROF_H

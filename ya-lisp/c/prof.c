@@ -27,6 +27,7 @@ struct entry {
    int32_t name;               /* -1 while unnamed, the first if shared */
    uint32_t bytes;             /* of the code */
    int shared;                 /* whether definitions of other names reach it too */
+   int labelled;               /* whether named by its code's label */
    word self, total, stamp;    /* total: stack samples while unnamed or shared */
 };
 
@@ -42,6 +43,8 @@ struct prof {
    size_t n, cap;
    struct name *names;
    size_t nnames, capnames;
+   int32_t *byname;            /* open addressing by label: name + 1, 0 for a free slot */
+   size_t capbyname;
    word samples, stacks, gc_ticks, collections, truncated;
    uint64_t gc_ns, alloc;
    size_t alloc_mark;          /* the heap's used words after the last collection */
@@ -170,27 +173,88 @@ static struct entry *entry(struct prof *p, uint64_t key, const word *code) {
    return &p->entries[i];
 }
 
-/* where a sample of code run by callable counts: its procedure's when that is named, else its code's */
-static struct entry *running(struct prof *p, const word *code, word callable) {
-   word proc = proc_of(callable);
-   if (proc && code_of(proc) == code) {
-      struct entry *e = find(p, proc_key(proc));
-      if (e && e->name >= 0)
-         return e;
-   }
-   return entry(p, code_key(code), code);
+static uint64_t label_key(const char *label, size_t len) {
+   uint64_t h = len;
+   for (size_t i = 0; i < len; i++)
+      h = mix(h, (byte)label[i]);
+   return h;
 }
 
-static int32_t add_name(struct prof *p, const char *label) {
+/* the name of the label of len bytes, made once */
+static int32_t add_name(struct prof *p, const char *label, size_t len) {
+   size_t i;
+   if (2 * (p->nnames + 1) > p->capbyname) {
+      size_t cap = p->capbyname ? p->capbyname * 2 : 2048;
+      int32_t *byname = calloc(cap, sizeof *byname);
+      if (!byname)
+         oom();
+      for (size_t j = 0; j < p->nnames; j++) {
+         const char *l = p->names[j].label;
+         for (i = label_key(l, strlen(l)) & (cap - 1); byname[i]; i = (i + 1) & (cap - 1));
+         byname[i] = j + 1;
+      }
+      free(p->byname);
+      p->byname = byname, p->capbyname = cap;
+   }
+   for (i = label_key(label, len) & (p->capbyname - 1); p->byname[i]; i = (i + 1) & (p->capbyname - 1)) {
+      const char *l = p->names[p->byname[i] - 1].label;
+      if (strlen(l) == len && !memcmp(l, label, len))
+         return p->byname[i] - 1;
+   }
    if (p->nnames == p->capnames) {
       p->capnames = p->capnames ? p->capnames * 2 : 1024;
       if (!(p->names = realloc(p->names, p->capnames * sizeof *p->names)))
          oom();
    }
-   if (!(p->names[p->nnames].label = strdup(label)))
+   if (!(p->names[p->nnames].label = strndup(label, len)))
       oom();
    p->names[p->nnames].total = p->names[p->nnames].stamp = 0;
+   p->byname[i] = p->nnames + 1;
    return p->nnames++;
+}
+
+/* the label (owl load) ends the code of a definition with: its bytes, their count in 2 bytes and
+   FF FE 50 46 → its length, or -1 when code has none */
+static long trailer(const word *code, const char **label) {
+   static const byte magic[] = { 0xff, 0xfe, 0x50, 0x46 };
+   const byte *b = (const byte *)code + W;
+   size_t n = payl_len(*code), len;
+   if (n < 6 || memcmp(b + n - 4, magic, 4))
+      return -1;
+   len = b[n - 6] | (size_t)b[n - 5] << 8;
+   if (len + 6 > n)
+      return -1;
+   for (size_t i = n - 6 - len; i < n - 6; i++)
+      if (b[i] < 0x20)
+         return -1;
+   *label = (const char *)b + n - 6 - len;
+   return len;
+}
+
+/* code's own entry, named by its label if it has one; valid until the next call */
+static struct entry *code_entry(struct prof *p, const word *code) {
+   struct entry *e = entry(p, code_key(code), code);
+   const char *label;
+   long len;
+   if (e->name < 0 && (len = trailer(code, &label)) >= 0) {
+      int32_t name = add_name(p, label, len);
+      e = entry(p, code_key(code), code);
+      e->name = name, e->labelled = 1;
+   }
+   return e;
+}
+
+/* where a sample of code run by callable counts: its label's, else its procedure's when that is
+   named, else its code's */
+static struct entry *running(struct prof *p, const word *code, word callable) {
+   word proc = proc_of(callable);
+   struct entry *e = code_entry(p, code);
+   if (!e->labelled && proc && code_of(proc) == code) {
+      struct entry *pe = find(p, proc_key(proc));
+      if (pe && pe->name >= 0)
+         return pe;
+   }
+   return e;
 }
 
 static void on_tick(int sig) {
@@ -299,10 +363,10 @@ static int name_keys(struct prof *p, word f, int32_t name) {
       else if (e->name != name)
          e->shared = 1;
    }
-   e = entry(p, code_key(code), code);
+   e = code_entry(p, code);
    if (e->name < 0)
       e->name = name;
-   else if (e->name != name)
+   else if (e->name != name && !e->labelled)
       e->shared = 1;
    return fresh;
 }
@@ -326,7 +390,7 @@ word prof_name(struct prof *p, const char *label, word value) {
       return IFALSE;
    e = find(p, proc ? proc_key(proc) : code_key(code));
    if (!e || e->name < 0)
-      name_keys(p, value, add_name(p, label));
+      name_keys(p, value, add_name(p, label, strlen(label)));
    return ITRUE;
 }
 
@@ -447,6 +511,6 @@ void prof_finish(struct vm *v) {
    }
    for (size_t i = 0; i < p->nnames; i++)
       free(p->names[i].label);
-   free(p->names), free(p->entries), free(p->path), free(p);
+   free(p->names), free(p->byname), free(p->entries), free(p->path), free(p);
    v->prof = NULL;
 }
