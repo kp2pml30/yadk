@@ -1,7 +1,7 @@
 import "r34.mm0";
 import "codes.mm0";
---| An invocation of `fg2_mod`: the caller passes 1 to a helper that stores an octet, loads it back, then loads at address
---| 65536, outside of the single page. The budget is 9, the result table has 32 cells
+--| An invocation of `fg2_mod`: the caller passes 1 to a helper that stores an octet, loads it back, then loads at the
+--| loaded octet plus 65535, address 65536, just past the single page. The budget is 9, the result table has 32 cells
 def tw_data: class = $ r34_data fg2_mod ws_xArgs fgxm_nine (Tb1 u2) $;
 --| The emitted ELF
 def tw_image: class = $ p4c_image (r34_blocks fg2_mod) tw_data $;

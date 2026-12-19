@@ -40,6 +40,8 @@ R3.1.3-p4ref all none R3.1.3/p4ref R3.1.3/p4ref.mm0
 R3.1.3-p4writer all none R3.1.3/p4writer R3.1.3/p4writer.mm0
 R3.1.3-p4bk all none R3.1.3/p4bk R3.1.3/p4bk.mm0
 R3.1.3-p5 all none R3.1.3/p5 R3.1.3/p5.mm0
+R3.1.3-p6 all none R3.1.3/p6 R3.1.3/p6.mm0
+R3.1.3-p7 all none R3.1.3/p7 R3.1.3/p7.mm0
 R3.1.3-layout all none R3.1.3/backend/layout R3.1.3/backend/layout.mm0
 B7-T1 all none B7-T1/t1 B7-T1/t1.mm0
 SX-export fast none SX/export/test/prefixed SX/export/test/prefixed.mm0

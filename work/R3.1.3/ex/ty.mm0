@@ -1,0 +1,19 @@
+import "defs.mm0";
+--| The typing certificate: the end, then the suffixes from the last instruction to the first
+def ex_r12: class = $ fgxm_row ex_c12 ws_xI32 fgxm_one ws_tLoad (ws_pr mz fgxm_last) mz bytes_empty ws_xI32 fgxm_one mz $;
+def ex_r11: class = $ fgxm_row ex_c11 fgxm_pairI fgxm_two ws_tS32 mz ex_c12 bytes_empty ws_xI32 fgxm_one mz $;
+def ex_r10: class = $ fgxm_row ex_c10 ws_xI32 fgxm_two ws_tC32 u1 ex_c11 ws_xI32 fgxm_pairI fgxm_two mz $;
+def ex_r9: class = $ fgxm_row ex_c9 ws_xI32 fgxm_two ws_tLoad ws_dtWide ex_c10 bytes_empty ws_xI32 fgxm_two mz $;
+def ex_r8: class = $ fgxm_row ex_c8 ws_xI32 fgxm_two ws_tLoad (ws_pr mz fgxm_last) ex_c9 bytes_empty ws_xI32 fgxm_two mz $;
+def ex_r7: class = $ fgxm_row ex_c7 fgxm_pairI fgxm_two ws_tS32 mz ex_c8 bytes_empty ws_xI32 fgxm_two mz $;
+def ex_r6: class = $ fgxm_row ex_c6 ws_xI32 fgxm_two ws_tC32 ex_ab ex_c7 ws_xI32 fgxm_pairI fgxm_two mz $;
+def ex_r5: class = $ fgxm_row ex_c5 ws_xI32 fgxm_two ws_tLoad ws_dtArg ex_c6 bytes_empty ws_xI32 fgxm_two mz $;
+def ex_r4: class = $ fgxm_row ex_c4 bytes_empty fgxm_two ws_tC32 mz ex_c5 bytes_empty ws_xI32 fgxm_two mz $;
+def ex_r3: class = $ fgxm_row ex_c3 fgxm_pairI fgxm_two ws_tStore ws_dtArg ex_c4 bytes_empty bytes_empty fgxm_two mz $;
+def ex_r2: class = $ fgxm_row ex_c2 ws_xI32 fgxm_two ws_tC32 ex_v ex_c3 ws_xI32 fgxm_pairI fgxm_two mz $;
+def ex_r1: class = $ fgxm_row ex_c1 bytes_empty fgxm_two ws_tC32 mz ex_c2 bytes_empty ws_xI32 fgxm_two mz $;
+def ex_rows: class = $ seq_cons fgxm_r0 (seq_cons ex_r12 (seq_cons ex_r11 (seq_cons ex_r10 (seq_cons ex_r9
+  (seq_cons ex_r8 (seq_cons ex_r7 (seq_cons ex_r6 (seq_cons ex_r5 (seq_cons ex_r4 (seq_cons ex_r3 (seq_cons ex_r2
+  (seq_cons ex_r1 bytes_empty)))))))))))) $;
+theorem ex_valid: $ ws_valid ex_mod $;
+theorem ex_deep: $ fg_deep ex_mod (ms mz) $;
