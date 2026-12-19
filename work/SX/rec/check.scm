@@ -70,6 +70,14 @@
 					(λ (env) (refused? (rec-sized-try env 'chk 'sx_sizeArg1 '()) "not a rule lemma:")))
 				(cons "sizedness refuses a rule whose cases build no constructor"
 					(λ (env) (refused? (rec-sized-try env 'chk 'sxz_RAt '()) "not a constructor:")))
+				(cons "a chain of 2 arguments of a value not known sized has no decrease lemma"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (sx_isNat X) (rec_app R (sx_arg2 (sx_arg1 X))) (mz)) '(sx_size X) 'auto)
+						"no decrease lemma for call site")))
+				(cons "a chain of 3 arguments has no decrease lemma"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (sx_sized X) (rec_app R (sx_arg1 (sx_arg2 (sx_arg1 X)))) (mz)) '(sx_size X) 'auto)
+						"no decrease lemma for call site")))
 				(cons "a member's call on the same argument has no decrease lemma"
 					(λ (env) (refused? (rec-group-try env rec-cong-table 'chk
 							'((ca (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (rec_app (R cb) (rec_pd X))) (mz)))

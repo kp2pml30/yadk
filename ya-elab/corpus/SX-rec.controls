@@ -128,8 +128,8 @@
 				],
 				[
 					"SX/rec/size.mm0",
-					"((T. /\\ sx_sized x1) /\\ ~ sx_head x1 = sym_Z)",
-					"(T. /\\ ~ sx_head x1 = sym_Z)"
+					"((T. /\\ sx_sized x1) /\\ ~ sx_head x1 = sym_Z) (sx_arg1 x1)",
+					"(T. /\\ ~ sx_head x1 = sym_Z) (sx_arg1 x1)"
 				]
 			],
 			"SX/rec/check",
@@ -214,6 +214,18 @@
 			],
 			"SX/rec/check",
 			"od_eq"
+		],
+		[
+			"chain-mz-case-dropped",
+			[
+				[
+					"SX/rec/size.scm",
+					"(exp @ mpbird (aneqd (Lsyl bNatCong ,e) (sylc sxz_ltEq ,e (La1i mEqId))) (Lsyl ,lt1 anl))",
+					"(exp @ iand (Lsyl anl ,lt2) ,(mp* 'ordTrans (list `(Lsyl anl ,lt2) `(Lsyl anr ,lt2) `(Lsyl anr (Lsyl ,lt1 anl)))))"
+				]
+			],
+			"SX/rec/check",
+			"sx_sizeChain11"
 		]
 	]
 }
