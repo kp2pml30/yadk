@@ -1,0 +1,11 @@
+import "../bridge/cc/walk.mm0";
+import "../bridge/bytes.mm0";
+import "../bridge/nat/arith.mm0";
+--| Every value of a sequence type of sized elements is sized
+theorem sxtop_seqSized (T X: class) {i y z w v x a b: set}:
+  $ A. x (x ec. T -> sx_sized x) -> sx_ind (sxr_c_Seq T) X -> sx_sized X $;
+--| `seq-len` of a Nat sequence: a Nat, the length of the decoded sequence
+theorem sxtop_natsLen (X: class):
+  $ sx_isc_Seq sxt_Nat X -> sx_isNat (c_seq_len X) /\ natv (c_seq_len X) = ws_len (sxb_nats X) $;
+--| `fits`: the data no longer than the memory
+theorem sxtop_fits (X: class): $ sx_isc_Module X -> (c_fits X = sx_True <-> ws_fits (sxb_mod X)) $;
