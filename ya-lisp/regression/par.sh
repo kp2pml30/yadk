@@ -38,9 +38,10 @@ check() {
 		done
 		expect "$lisp" $jobs vm-error 1 'error: car on non-pair 7'
 		# par-dag against sequential evaluation, in par-dag.scm
-		for mode in diamond chain wide all; do
+		for mode in diamond chain wide all shared; do
 			expect "$lisp" $jobs dag-$mode 0 '(*'
 		done
+		expect "$lisp" $jobs dag-share-error 1 "error: share failed: 'b"
 		expect "$lisp" $jobs dag-empty 0 '()'
 		expect "$lisp" $jobs dag-cycle 1 "error: par-dag: a cycle through 'a"
 		expect "$lisp" $jobs dag-unknown 1 "error: par-dag: an unknown dependency 'z"
@@ -49,7 +50,7 @@ check() {
 			expect "$lisp" $jobs dag-error 1 "error: node failed: '(\"w\" 3)"
 		done
 	done
-	for mode in map nested dag-diamond dag-chain dag-wide dag-all; do
+	for mode in map nested dag-diamond dag-chain dag-wide dag-all dag-shared; do
 		cmp "$out/$mode.1" "$out/$mode.2"
 		cmp "$out/$mode.1" "$out/$mode.8"
 	done
