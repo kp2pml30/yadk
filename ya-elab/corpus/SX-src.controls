@@ -1,14 +1,19 @@
 {
 	"spec": [
 		[
-			"src-from-false",
-			"ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) L)) -> p4c_src_cv L D = sx_True ->",
-			"ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) L)) -> p4c_src_cv L D = sx_False ->"
+			"block-check-false",
+			"sx_head (c_src_block__at_cv_eq L D n) = sym_True ->",
+			"sx_head (c_src_block__at_cv_eq L D n) = sym_False ->"
 		],
 		[
-			"no-ir-valid",
-			"sx_isc_Data sxt_c_CodeVal D ->\n  ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) L)) -> p4c_src_cv",
-			"sx_isc_Data sxt_c_CodeVal D ->\n  p4c_src_cv"
+			"end-check-false",
+			"sx_head (c_src_end L n (c_bk_n L n) sx_Z) = sym_True ->",
+			"sx_head (c_src_end L n (c_bk_n L n) sx_Z) = sym_False ->"
+		],
+		[
+			"group-zero-only",
+			"(sxb_data (sxb_cvG sxb_codeG) D) (natv n) m)) ->",
+			"(sxb_data (sxb_cvG sxb_codeG) D) (natv n) mz)) ->"
 		]
 	],
 	"source": [
@@ -35,6 +40,18 @@
 			],
 			"SX/bridge/cc/srcf",
 			"sxs_dist"
+		],
+		[
+			"loop-cons-true",
+			[
+				[
+					"SX/bridge/cc/rloop.scm",
+					"(loop \"R\") \" sx_False\")",
+					"(loop \"R\") \" sx_True\")"
+				]
+			],
+			"SX/bridge/cc/srcb",
+			"sxs_sgCons"
 		]
 	]
 }

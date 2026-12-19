@@ -42,6 +42,7 @@
 						(check (string-append name ": heap length off")
 							(c-p4c-src? eqv l (list 'data old (list 'pair (list 'heap 'cz (number->nat 3) (list 'Cons 'Z (list 'Cons 'Z 'Nil))) 'nil))) 'False)
 						(check (string-append name ": 2 heaps")
-							(c-p4c-src? eqv l (list 'data old (list 'pair (cadr (caddr d)) (caddr d)))) 'False)
+							(let ((h (list 'heap 'cz (number->nat 1) (list 'Cons 'Z 'Nil))))
+								(c-p4c-src? eqv l (list 'data old (list 'pair h (list 'pair h 'nil))))) 'False)
 						(check (string-append name ": octet 256")
 							(c-p4c-src? eqv l (list 'data old (list 'pair (list 'heap 'cz (number->nat 1) (list 'Cons (number->nat 256) 'Nil)) 'nil))) 'False)))))))

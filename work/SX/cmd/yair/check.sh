@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # The gate of the YAIR entry (work/SX/cmd/yair.scm, yaircc.sh): the octet example's frontend output written as YAIR
 # (ex.yair) translates to exactly the blocks and data the frontend computes (dump.scm); hello.yair to its pinned term;
-# each refusal names its reason and writes nothing. --e2e also runs yaircc.sh on hello.yair, load.yair and tab.yair (a
-# certifying `ya-prove sx` run of the backend each, about 25 min warm) and runs the ELFs, which must exit 0. YA_ELAB /
-# YA_PROVE as in work/SX/cmd/check.sh
+# SX's c-p4c-src? holds on hello, load and tab and fails on their mutations (ya-elab/tests/sx/cc/src.scm); each refusal
+# names its reason and writes nothing. --e2e also runs yaircc.sh on hello.yair, load.yair and tab.yair (a certifying
+# `ya-prove sx` run of the backend each, about 25 min warm) and runs the ELFs, which must exit 0. YA_ELAB / YA_PROVE as
+# in work/SX/cmd/check.sh
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
 lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
@@ -26,6 +27,12 @@ echo "ok: ex round trip"
 yair "$t/hello.yair" "$s/hello.in" || fail "hello: refused"
 cmp -s "$s/hello.in" "$t/hello.term" || fail "hello: not the pinned term"
 echo "ok: hello"
+
+# SX's source check c-p4c-src?: True on each translation, False on each mutation breaking a clause of p4c_src; not on ex,
+# whose 600 kB term takes the interpreter beyond 20 min
+for m in load tab; do yair "$t/$m.yair" "$s/$m.in" || fail "$m: refused"; done
+"$lisp" -I work ya-elab/tests/sx/cc/src.scm "$s/hello.in" "$s/load.in" "$s/tab.in" || fail "source check"
+echo "ok: source check"
 
 # (c) refused NAME REASON TEXT: TEXT is refused (exit 1) for REASON and no output is written
 refused() {
