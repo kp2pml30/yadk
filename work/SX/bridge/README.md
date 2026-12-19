@@ -31,7 +31,7 @@ Check 1 unit: `ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (th
 ## The 4 generic theorems, by the shape of the old def
 
 - (a) `relationClass i b (P i b)` over indices: `!! wrCode_relCong i b` reduces it to `bk_nth L i b <-> P`;
-  compute the lookup by `sxb_slot`/`sxb_slotLast`. Demo `sxb_bkT0`
+  compute the lookup by `sxb_slot`/`sxb_slotLast`. Demo `sxc_bk_T0` in `cc/layout.scm`
 - (b) a relation `(Q = k0 /\ E = A0) \/ (Q = u1 /\ ..) \/ ..`: unfold `sxb_slot` once per slot, numerals by
   `sxb_u1`, `sxb_u2`. Demo `sxb_p4cSlots`, and `sxb_p4c` from the exported 3-element list
 - (c) `pThe (pAb n P)`: `sxb_theI` with the congruences `hs`, `hA` and uniqueness `hu` under a context `G`; with
@@ -49,23 +49,25 @@ Check 1 unit: `ya-prove work/SX/bridge/bridge.scm work/SX/bridge/bridge.mm0` (th
    callees, then close with the generic theorem of `o`'s shape
 5. Add the theorem to the unit's `.mm0` in the same order as in the `.scm`; run `ya-prove`
 
-Worked example, (a) on `bk_T0 = relationClass i t (i = mz /\ t = x_movRax)`, SX `(Cons (c-x-movRax) Nil)`:
+Worked example, (a) on `bk_T0 = relationClass i t (i = mz /\ t = x_movRax)`, SX `(Cons (c-x-movRax) Nil)`, in
+`cc/layout.scm` (`one` with `n` = #xB8):
 
 ```scheme
-(theorem F pub sxb_bkT0 () #"sxb_ix (sxb_natl c_bk_T0) = bk_T0"
-	(lets ((nv (sxb-natv 184)) # natv #xB8 = x_movRax
-			(d (tr `(La1i (ax_mp sx_isList_Nil (ax_mp ,(sxb-isnat 184) sxb_natlCons)))
-				`(sylc ir_pairEq ,nv (La1i sxb_natlNil)))) # decoded list = ir_pair x_movRax cz
-			(sa `(sylc sxb_setEq ,nv (La1i (ax_mp (ax_mp ,(sxb-isnat 184) natvNat) ws_natSet)))))
-		`(ax_mp sx_isNat_Z @ !! wrCode_relCong i t @ # (a): equal relations by equal lookups
-			bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa)))) # lookup in a 1-element chain
+(lets ((nv (sxb-natv n)) # natv n = its numeral
+		(d `(mEqTrd (La1i (ax_mp sx_isList_Nil (ax_mp ,(sxb-isnat n) sxb_natlCons)))
+			(sylc ir_pairEq ,nv (La1i sxb_natlNil)))) # decoded list = ir_pair numeral cz
+		(sa `(sylc sxb_setEq ,nv (La1i (ax_mp (ax_mp ,(sxb-isnat n) natvNat) ws_natSet)))))
+	`(ax_mp sx_isNat_Z @ !! wrCode_relCong i t @ # (a): equal relations by equal lookups
+		bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa))) # lookup in a 1-element chain
 ```
+
+The bridges of the generated SX compiler (`work/SX/cc/export`) are under `cc/`, 1 unit per old source file; a Nat
+constant is `natv c_K = K`, by `sxb-natv` or, for `nat_dbl`, by `sxc_natDbl` (`cc/x86.scm`).
 
 Pitfalls: ya-elab checks disjoint variables syntactically, so `eex x`/`iald x` fail while `x` occurs in the context,
 even bound (take a fresh name through `opsUse`, eliminate before adding the hypothesis, as `ex2` in `spine.scm`);
 bound variables of a lemma go first after `!!`; an unnamed def dummy needs `(with-dummies (y) ..)`; a bound
 variable named only in a hypothesis is still listed in the binders; do not name a Lisp variable `cons`.
 
-Assumptions until the export and track C land: an exported constant is `def c_x_movRax: class = $ LITERAL $` and a
-list constant `sx_Cons .. sx_Nil` (E's recorded shape, hand-written here); recursive callees (`nat-sub`, list sums)
-have no `f_eq` yet, so their bridges enter the demos as premises (`sxb_bkLo`, `sxb_bkNs`, `sxb_p4c`).
+Until track C lands, recursive callees (`nat-sub`, list sums) have no `f_eq`, so their bridges enter the demos as
+premises (`sxb_bkLo`, `sxb_bkNs`, `sxb_p4c`).

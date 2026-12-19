@@ -1,0 +1,14 @@
+import "nat.mm0";
+import "../../cc/export/x86.mm0";
+theorem sxc_x_movRax: $ natv c_x_movRax = x_movRax $;
+theorem sxc_x_syscall: $ natv c_x_syscall = x_syscall $;
+theorem sxc_x_rexW: $ natv c_x_rexW = x_rexW $;
+theorem sxc_x_escape: $ natv c_x_escape = x_escape $;
+theorem sxc_x_lenMov: $ natv c_x_lenMov = x_lenMov $;
+theorem sxc_x_rax: $ natv c_x_rax = x_rax $;
+theorem sxc_x_rcx: $ natv c_x_rcx = x_rcx $;
+theorem sxc_x_rdx: $ natv c_x_rdx = x_rdx $;
+theorem sxc_x_rdi: $ natv c_x_rdi = x_rdi $;
+theorem sxc_x_exitNr: $ natv c_x_exitNr = x_exitNr $;
+theorem sxc_x_elfF: $ natv c_x_elfF = x_elfF $;
+theorem sxc_x_elf78: $ natv c_x_elf78 = x_elf78 $;

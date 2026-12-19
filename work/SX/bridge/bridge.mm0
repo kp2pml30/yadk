@@ -22,10 +22,6 @@ theorem sxb_slot (A R J Y: class) {k: set}: $ ir_isSet A -> ir_isSet R ->
 theorem sxb_slotLast (A J Y: class): $ ir_isSet A -> (bk_nth (ir_pair A cz) J Y <-> J = mz /\ Y = A) $;
 --| (a) index graph of a decoded list
 def sxb_ix (L: class) {.i .b: set}: class = $ relationClass i b (bk_nth L i b) $;
---| Hand-written in the export's shape: `(define-fn (c-x-movRax) Nat #xB8)`, `(define-fn (c-bk-T0) (List Nat) (Cons (c-x-movRax) Nil))`
-def c_x_movRax: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))) $;
-def c_bk_T0: class = $ sx_Cons c_x_movRax sx_Nil $;
-theorem sxb_bkT0: $ sxb_ix (sxb_natl c_bk_T0) = bk_T0 $;
 theorem sxb_u1: $ u1 = ms mz $;
 theorem sxb_u2: $ u2 = ms u1 $;
 theorem sxb_p4cSlots (F X Z Q E: class): $ ir_isSet (bk_eLd (p4c_ureg F) X) -> ir_isSet (p4c_uop F) -> ir_isSet (bk_eSt (p4c_ureg F) Z) ->

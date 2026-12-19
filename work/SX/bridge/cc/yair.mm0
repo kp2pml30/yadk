@@ -1,0 +1,30 @@
+import "nat.mm0";
+import "../../cc/export/yair.mm0";
+--| The Idx decoder: `cz` to `cz`, `(s x)` to `ir_s x`
+def sxb_idxR {.y: set}: class = $ sxb_fn y (sx_arg1 y) $;
+def sxb_idxC {.y .d: set}: class = $ sxb_fn2 y d (ir_pair cz d) $;
+def sxb_idx (X: class): class = $ sxb_sp sxb_idxR sxb_idxC sym_cz cz X $;
+theorem sxb_idxZ: $ sxb_idx sx_cz = cz $;
+theorem sxb_idxSet (X: class): $ sx_isc_Idx X -> ws_isSet (sxb_idx X) $;
+theorem sxb_idxS (X: class): $ sx_isc_Idx X -> sxb_idx (sx_s X) = ir_s (sxb_idx X) $;
+theorem sxc_ifSet (p: wff) (A B: class): $ ws_isSet A -> ws_isSet B -> ws_isSet (ws_if p A B) $;
+--| Width: `w1 w8 w64` to `ir_w1 ir_w8 ir_w64`
+def sxb_wd (X: class): class = $ sxb_case sym_w1 ir_w1 (sxb_case sym_w8 ir_w8 ir_w64 X) X $;
+theorem sxb_wd1: $ sxb_wd sx_w1 = ir_w1 $;
+theorem sxb_wd8: $ sxb_wd sx_w8 = ir_w8 $;
+theorem sxb_wd64: $ sxb_wd sx_w64 = ir_w64 $;
+theorem sxb_wdSet (X: class): $ ws_isSet (sxb_wd X) $;
+theorem sxc_ir_n1: $ sxb_idx c_ir_n1 = ir_n1 $;
+theorem sxc_ir_n2: $ sxb_idx c_ir_n2 = ir_n2 $;
+theorem sxc_ir_n3: $ sxb_idx c_ir_n3 = ir_n3 $;
+theorem sxc_ir_n4: $ sxb_idx c_ir_n4 = ir_n4 $;
+theorem sxc_ir_n5: $ sxb_idx c_ir_n5 = ir_n5 $;
+theorem sxc_ir_n6: $ sxb_idx c_ir_n6 = ir_n6 $;
+theorem sxc_ir_n7: $ sxb_idx c_ir_n7 = ir_n7 $;
+theorem sxc_ir_n8: $ sxb_idx c_ir_n8 = ir_n8 $;
+theorem sxc_ir_n9: $ sxb_idx c_ir_n9 = ir_n9 $;
+theorem sxc_ir_n10: $ sxb_idx c_ir_n10 = ir_n10 $;
+theorem sxc_ir_n11: $ sxb_idx c_ir_n11 = ir_n11 $;
+theorem sxc_ir_n12: $ sxb_idx c_ir_n12 = ir_n12 $;
+theorem sxc_ir_n13: $ sxb_idx c_ir_n13 = ir_n13 $;
+theorem sxc_ir_n14: $ sxb_idx c_ir_n14 = ir_n14 $;

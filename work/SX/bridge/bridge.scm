@@ -83,14 +83,6 @@
 				(ibid (eord (exp anr) (Lcom12 @ !! eex k @ Lcom12 @ exp @ sylc absurd (La1i sxb_nthNil) (Lsyl anr anrr))) (La1i orl))))
 		# (a) index graph of a decoded list
 		(def F sxb_ix ((L class) (dummy i b set)) class #"relationClass i b (bk_nth L i b)")
-		(def F c_x_movRax () class (sxb-lit 184))
-		(def F c_bk_T0 () class #"sx_Cons c_x_movRax sx_Nil")
-		(theorem F pub sxb_bkT0 () #"sxb_ix (sxb_natl c_bk_T0) = bk_T0"
-			(lets ((nv (sxb-natv 184))
-					(d (tr `(La1i (ax_mp sx_isList_Nil (ax_mp ,(sxb-isnat 184) sxb_natlCons)))
-						`(sylc ir_pairEq ,nv (La1i sxb_natlNil))))
-					(sa `(sylc sxb_setEq ,nv (La1i (ax_mp (ax_mp ,(sxb-isnat 184) natvNat) ws_natSet)))))
-				`(ax_mp sx_isNat_Z @ !! wrCode_relCong i t @ bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa))))
 		(theorem F pub sxb_u1 () #"u1 = ms mz" '(ax_mp (Tadd0 pZeroNat) Tsuceq))
 		(theorem F pub sxb_u2 () #"u2 = ms u1" '(ax_mp tu1 (bkS_nadd1 Lid)))
 		# the slots of `p4c_ucode` as a lookup in a 3-element chain; `s k b`: set `k` of the context at path `b`
