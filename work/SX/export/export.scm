@@ -14,37 +14,13 @@
 		(mm0 env)
 		(only (SX lisp sx) sx-mangle sx-program-deps sx-program-types sx-program-fns sx-program-instances
 			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-params sx-fn-fn-params sx-fn-body sx-reserved-prefixes)
-		(only (SX enc gen) sx-symbol-decls sx-sym-ne-decls))
+		(only (SX enc gen) sx-symbol-decls sx-sym-ne-decls)
+		(only (SX rec gen) rec-fn rec-cong-table rec-cong-add)
+		(only (core mm1) with-dummies)
+		(SX export util)
+		(SX export prove))
 	(export sx-export sx-export-items)
 	(begin
-		(define (sym . parts)
-			(string->symbol
-				(string-concatenate
-					(map (λ (p) (cond ((string? p) p) ((symbol? p) (symbol->string p)) (else (number->string p 10)))) parts))))
-
-		(define (append-map f l) (foldr (λ (x acc) (append (f x) acc)) '() l))
-		# map over lists of 1 length
-		(define (zip-all ls) (if (null? (car ls)) '() (cons (map car ls) (zip-all (map cdr ls)))))
-		(define (mapn f . ls) (map (λ (xs) (apply f xs)) (zip-all ls)))
-		(define (iota1 n) (iota 1 1 (+ n 1)))
-		(define (prefix? p s) (let ((a (string->list p)) (b (string->list s))) (and (<= (length a) (length b)) (equal? a (take b (length a))))))
-		(define (duplicate xs) (cond ((null? xs) #f) ((memq (car xs) (cdr xs)) (car xs)) (else (duplicate (cdr xs)))))
-		(define (index-of x l) (let loop ((l l) (i 1)) (cond ((null? l) #f) ((equal? (car l) x) i) (else (loop (cdr l) (+ i 1))))))
-		(define (mm s) (sx-mangle s))
-		(define (fail no . parts) (no (string-concatenate (cons "sx-export: " (map (λ (p) (if (string? p) p (str p))) parts)))))
-
-		(define (reg x sort) (list 'reg x sort '()))
-		(define (implies hyps concl) (foldr (λ (h c) (list 'wi h c)) concl hyps))
-		(define (conj fs) (if (null? fs) #t (fold (λ (a b) (list 'wa a b)) (car fs) (cdr fs))))
-		(define (disj fs) (fold (λ (a b) (list 'or a b)) (car fs) (cdr fs)))
-
-		# --Proof terms over a context, a left-nested conjunction of N facts
-
-		# fact I of N
-		(define (acc n i) (if (= n 1) 'Lid (if (= i n) 'anr (list 'anwl (acc (- n 1) i)))))
-		(define (curry n pf) (if (<= n 1) pf (list 'exp (curry (- n 1) pf))))
-		# G -> F from G -> h1, .., G -> hk and the lemma h1 -> .. -> hk -> F
-		(define (apply-hyps lemma pfs) (fold (λ (acc pf) (list 'Lmpd pf acc)) (list 'La1i lemma) pfs))
 
 		# --Equality up to the names of variables
 
@@ -226,9 +202,6 @@
 				((wel) (and (eq? (caddr f) 'i) '(Lsyl (ibid ax_9 (Lsyl ax_9 eqcom)) anl)))
 				(else #f)))
 
-		# disjunct D of N, left-nested, from a proof of it
-		(define (inject d n pf) (cond ((= n 1) pf) ((= d n) (list 'Lsyl 'orr pf)) (else (list 'Lsyl 'orl (inject d (- n 1) pf)))))
-
 		# the intro lemma of shape sh: statement and proof
 		(define (intro key pvars pmap sh kinds order members tagged gkey)
 			(lets ((k (length (cdr sh))) (xs (map (λ (j) (sym "X" j)) (iota1 k)))
@@ -321,11 +294,6 @@
 					(list 'theorem (sym "sx_is" key "_" (mm (car sh))) (append (map (λ (v) (reg v 'class)) pvars) (map (λ (x) (reg x 'class)) xs)) '() stmt)
 					(if (= m 0) (list 'ax_mp (sym "sx_" (mm (car sh)) "_set") main) (curry m main)))))
 
-		# the nth (1-based) of a right-nested conjunction of n, at ctx -> conj by acc
-		(define (conj-at j n acc)
-			(let loop ((k 1) (pf acc))
-				(cond ((= k n) pf) ((= k j) (list 'Lsyl 'anl pf)) (else (loop (+ k 1) (list 'Lsyl 'anr pf))))))
-
 		# induction over the values of a 1-member type, cases in rule order: sxt_KPAt (local) and sx_isKInd
 		(define (induction key pvars pmap shapes member-kinds-of order)
 			(lets ((kinds-of (λ (sh) (map (λ (k) (if (pair? k) 'rec k)) (member-kinds-of sh))))
@@ -380,6 +348,109 @@
 						(list 'Lsyl (list '!! 'eximi 'v (list 'iand 'anl (list 'Lsyl 'anr (list 'Lsyl (list 'bi1i (list '!! pat 'w)) 'anr))))
 							(list '!! 'sx_indInd2 'i 'y 'z step))))))
 
+		# a shape's conditions in the rule's disjunct, in order: (rec J) (heads J) (param J) (other J) (b0)
+		(define (cond-tags key sh kinds tagged)
+			(append
+				(apply append
+					(mapn (λ (j kd) (cond ((pair? kd) (if tagged (list (list 'rec j) (list 'heads j)) (list (list 'rec j)))) ((eq? kd 'param) (list (list 'param j))) (else (list (list 'other j)))))
+						(iota1 (length (cdr sh))) kinds))
+				(if (canonical-b0? key sh) '((b0)) '())))
+
+		(define (el-names key) (cons (sym "sx_is" key "_el") (sym "sx_is" key "_elE")))
+
+		# X e. sxt_K and back, per member
+		(define (el-items key pvars members tagged)
+			(lets ((pargs (map (λ (v) (reg v 'class)) pvars))
+					(pred (append (cons (sym "sx_is" key) pvars) '(X)))
+					(cl (cons (sym "sxt_" key) pvars))
+					(hc (λ (key) (fold (λ (pf _) (list 'oreqd pf '(Lsyl Teqeq1 sx_headEq))) '(Lsyl Teqeq1 sx_headEq) (cdr (caddr (assq key members))))))
+					(cong (if tagged (list 'aneqd 'sx_indCong (hc key)) 'sx_indCong)))
+				(list
+					(list 'pub (list 'theorem (car (el-names key)) (append pargs (list (reg 'X 'class))) '() (list 'wi pred (list 'wcel 'X cl)))
+						(list 'sylc (list '!! 'sx_abI 'x 'v cong) (if tagged '(Lsyl sx_indSet anl) 'sx_indSet) 'Lid))
+					(list 'pub (list 'theorem (cdr (el-names key)) (append pargs (list (reg 'X 'class))) '() (list 'wi (list 'wcel 'X cl) pred))
+						(list '!! 'sx_abE 'x 'v cong)))))
+
+		(define (type-key-of ty) (mm (if (symbol? ty) ty (car ty))))
+
+		# 1 disjunct's step from i to a larger j; KS (KEY SHAPE KINDS)
+		(define (mono-case ks tagged)
+			(lets ((sh (cadr ks)) (as (take letters (length (cdr sh))))
+					(tags (cond-tags (car ks) sh (caddr ks) tagged)) (m (length tags))
+					(comp (λ (j) (conj-at j (+ m 1) 'anr)))
+					(parts (append (mapn (λ (t j) (if (eq? (car t) 'rec) (list 'sylc 'inclAt '(Lsyl anl anl) (comp j)) (comp j))) tags (iota1 m))
+							(list (comp (+ m 1)))))
+					(rebuild (foldr (λ (p acc) (list 'iand p acc)) (last parts #f) (take parts m))))
+				(if (null? as)
+					'(La1i Lid)
+					(foldr (λ (a pf) (list '!! 'eximd a pf)) (list 'exp rebuild) as))))
+
+		# the rule keeps its edges on larger sets; ORDER ((KEY SHAPE KINDS) ...) as the rule's disjuncts
+		(define (mono-item gkey pvars order tagged arity)
+			(lets ((at (cons '!! (cons (sym "sxr_" gkey "At") (take letters arity))))
+					(cases (map (λ (ks) (mono-case ks tagged)) order))
+					(tree (fold (λ (acc c) (list 'orimd acc c)) (car cases) (cdr cases))))
+				(list 'pub
+					(list 'theorem (sym "sxr_" gkey "Mono") (map (λ (v) (reg v 'class)) pvars) '() (list 'sx_mono (cons (sym "sxr_" gkey) pvars)))
+					(with-dummies (z)
+						(list '!! 'ax_gen 'i (list '!! 'ax_gen 'j (list '!! 'iald 'y
+							(list 'exp (list 'Lsyl (list 'bi2i at) (list 'Lmpd (list 'Lsyl (list 'bi1i at) 'anr) tree))))))))))
+
+		# the disjuncts of sx_isKInv at X: X = sx_S, or sx_head X = sym_S /\ facts of its arguments
+		(define (inv-disjuncts key pvars pmap shapes kinds-of X)
+			(map (λ (sh)
+					(if (constant? sh)
+						(list 'wceq X (list (sym "sx_" (mm (car sh)))))
+						(rconj (append
+							(cons (list 'wceq (list 'sx_head X) (list (sym "sym_" (mm (car sh)))))
+								(mapn (λ (j ty kd)
+										(let ((a (list (sym "sx_arg" j) X)))
+											(cond
+												((pair? kd) (append (cons (sym "sx_is" key) pvars) (list a)))
+												((eq? kd 'param) (list 'wcel a (cdr (assq ty pmap))))
+												(else (type-pred ty a pmap)))))
+									(iota1 (length (cdr sh))) (cdr sh) (kinds-of sh)))
+							(if (canonical-b0? key sh) (list (list 'wn (list 'wceq (list 'sx_arg1 X) '(sx_Z)))) '())))))
+				(rule-order shapes)))
+
+		# sx_isK T.. X -> D1 \/ .., through the monotone rule, for a 1-member group
+		(define (inv-item key pvars pmap shapes kinds-of arity)
+			(lets ((order (rule-order shapes)) (n (length order))
+					(pred (append (cons (sym "sx_is" key) pvars) '(X)))
+					(xx '(Lsyl Teqcom (Lsyl anl anl)))
+					(case-of (λ (d sh)
+						(lets ((as (take letters (length (cdr sh))))
+								(tags (cond-tags key sh (kinds-of sh) #f)) (m (length tags))
+								(comp (λ (j) (conj-at j (+ m 1) 'anr)))
+								(xeq (if (null? as) (list 'mEqTrd xx 'anr) (list 'mEqTrd xx (comp (+ m 1)))))
+								(head (list 'mEqTrd (list 'Lsyl 'sx_headEq xeq) '(La1i sx_headNode)))
+								(argeq (λ (j) (list 'mEqTrd (list 'Lsyl (sym "sxx_arg" j "Eq") xeq) (list 'La1i (sym "sx_arg" j "Node")))))
+								(pos (λ (tag) (index-of tag tags)))
+								(facts (mapn (λ (j ty kd)
+											(cond
+												((pair? kd)
+													(list 'mpbird (list 'Lsyl 'sx_indCong (argeq j))
+														(list 'sylc 'sx_allAt '(Lsyl anl (Lsyl anr anl)) (comp (pos (list 'rec j))))))
+												((eq? kd 'param) (list 'mpbird (list 'Lsyl 'sxx_elEq (argeq j)) (list 'Lsyl 'sx_elOf (comp (pos (list 'param j))))))
+												(else
+													(let ((el (el-names (type-key-of ty))))
+														(list 'Lsyl (cdr el) (list 'mpbird (list 'Lsyl 'sxx_elEq (argeq j)) (list 'Lsyl (car el) (comp (pos (list 'other j))))))))))
+										(iota1 (length (cdr sh))) (cdr sh) (kinds-of sh)))
+								(b0 (if (canonical-b0? key sh) (list (list 'mtbird (list 'Lsyl 'Teqeq1 (argeq 1)) (comp (pos '(b0))))) '()))
+								(all (cons head (append facts b0)))
+								(body (inject d n (if (null? as) xeq (foldr (λ (p acc) (list 'iand p acc)) (last all #f) (take all (- (length all) 1)))))))
+							(foldr (λ (a pf) (list 'Lcom12 (list '!! 'eex a (list 'Lcom12 pf)))) (list 'exp body) as))))
+					(cases (mapn case-of (iota1 n) order))
+					(tree (fold (λ (acc c) (list 'eord acc c)) (car cases) (cdr cases)))
+					(at (cons '!! (cons (sym "sxr_" key "At") (take letters arity)))))
+				(list 'pub
+					(list 'theorem (sym "sx_is" key "Inv") (append (map (λ (v) (reg v 'class)) pvars) (list (reg 'X 'class))) '()
+						(list 'wi pred (disj (inv-disjuncts key pvars pmap shapes kinds-of 'X))))
+					(list 'Lsyl
+						(list '!! 'eex 'x (list 'imp (list 'Lcom12 (list '!! 'eex 'j (list 'Lcom12 (list 'exp
+							(list 'Lmpd (list 'Lsyl (list 'bi1i at) '(Lsyl anr anr)) tree)))))))
+						(list 'sylc (list '!! 'sx_indInv 'x 'j 'z) (list 'La1i (sym "sxr_" key "Mono")) 'Lid)))))
+
 		# the declarations of 1 group, names its own types, tdecls all the types
 		(define (type-items no env names tdecls)
 			(lets ((members (group-members no names tdecls))
@@ -418,6 +489,10 @@
 								(list 'wb (list 'iterEdge 'i 'y (cons rule pvars)) phi))
 							(list '!! 'relationAt 'p 'q (list 'exp (congruence phi)))))
 					(append-map (λ (m) (map (λ (sh) (intro (car m) pvars pmap sh (kinds-of m sh) order members tagged gkey)) (caddr m))) members)
+					(append-map (λ (m) (el-items (car m) pvars members tagged)) members)
+					(list (mono-item gkey pvars (map (λ (ks) (let ((m (assq (car ks) members))) (list (car ks) (cdr ks) (kinds-of m (cdr ks))))) order) tagged arity))
+					(let ((m (car members)))
+						(if tagged '() (list (inv-item gkey pvars pmap (caddr m) (λ (sh) (kinds-of m sh)) arity))))
 					# a type made in an imported unit gets its induction there
 					(let ((m (car members)))
 						(if (or tagged (env-term env (sym "sx_is" gkey)))
