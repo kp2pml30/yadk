@@ -185,4 +185,26 @@
 			(proof
 				(fz #"(pNat A /\ ~ A = mz) /\ z = ws_pr (rec_pd A) B -> ws_fst z = rec_pd A" (mEqTrd (Lsyl ws_fstEq anr) (La1i ws_fstPr)))
 				(exp (iand (mpbird (Lsyl bNatCong fz) (Lsyl anl (Lsyl (imp rec_pdLt) anl)))
-					(mpbird (Lsyl word_ltCongL fz) (Lsyl anr (Lsyl (imp rec_pdLt) anl)))))))))
+					(mpbird (Lsyl word_ltCongL fz) (Lsyl anr (Lsyl (imp rec_pdLt) anl)))))))
+
+		# --Sethood of values: a function's value is always a set
+		(theorem F pub rec_appNSet ((R A class)) #"~ ws_isSet A -> rec_app R A = mz"
+			'(!! mAbsCond w @ ibid (exp (sylc absurd anl (Lsyl (!! eximi a (!! eex y (Lsyl anl anl))) anr))) (exp (sylc absurd anr (La1i eqid)))))
+		(theorem F pub rec_appSet ((R A B class) (bound y set) (h #"ws_isSet A -> rec_app R A = rec_st B")) #"ws_isSet (rec_app R A)"
+			'(cases (Lsyl (!! rec_setTr y) h) (Lsyl (mpi (ws_natSet pZeroNat) (!! eximd y (bi2d Teqeq2))) rec_appNSet)))
+		(theorem F pub rec_ifSet ((p wff) (A B class) (bound y set)) #"ws_isSet A -> ws_isSet B -> ws_isSet (ws_if p A B)"
+			'(cases
+				(exp @ exp @ Lmpd (Lsyl anr anl) (Lsyl (!! eximd y (bi2d Teqeq2)) (Lsyl ws_ifT anll)))
+				(exp @ exp @ Lmpd anr (Lsyl (!! eximd y (bi2d Teqeq2)) (Lsyl ws_ifF anll)))))
+		(theorem F pub rec_msSet ((A class) (bound a b set)) #"ws_isSet A -> ws_isSet (ms A)"
+			'(!! eex a (mpi (!! eximi b mSuccBridge (! successorExists a b)) (Lsyl (!! eximd b (bi2d Teqeq2)) (Lsyl Tsuceq Teqcom)))))
+		(theorem F pub rec_mzSet () #"ws_isSet mz" '(ws_natSet pZeroNat))
+
+		# --Results of a fuel loop: done with a value, or failed when the fuel is out
+		(def F rec_fail () class #"ws_pr mz mz")
+		(def F rec_done ((V class)) class #"ws_pr (ms mz) V")
+		(theorem F pub rec_doneNe ((V class)) #"~ rec_done V = rec_fail"
+			'(con3 (Lsyl anl ws_prInj) (pPeano1 pZeroNat)))
+		(theorem F pub rec_doneInj ((V W class)) #"rec_done V = rec_done W -> V = W" '(Lsyl anr ws_prInj))
+		(theorem F pub rec_failSet () #"ws_isSet rec_fail" '(ws_prSet rec_mzSet rec_mzSet))
+		(theorem F pub rec_doneSet ((V class)) #"ws_isSet V -> ws_isSet (rec_done V)" '(ws_prSet (!! rec_msSet a b rec_mzSet)))))

@@ -9,12 +9,14 @@ theorem dbl_cong (R S X: class) (x: set) {z: set}:
   $ X = x -> A. z (iterEdge z x dbl_L -> rec_app R z = rec_app S z) -> dbl_step R X = dbl_step S x $;
 theorem dbl_eqst (X: class): $ ws_isSet X -> dbl X = rec_st (dbl_step dbl_G X) $;
 theorem dbl_eq (X: class): $ ws_isSet X -> ws_isSet (dbl_step dbl_G X) -> dbl X = dbl_step dbl_G X $;
+theorem dbl_set (X: class): $ ws_isSet (dbl X) $;
 theorem dblEq (X Y: class): $ X = Y -> dbl X = dbl Y $;
---| A loop on fuel: `(fuel, y)` counts `y` up to 2, `(mz, mz)` when the fuel is out
+theorem dbl_stepSet (X: class): $ ws_isSet X -> ws_isSet (dbl_step dbl_G X) $;
+--| A loop on fuel: `(fuel, y)` counts `y` up to 2, failing when the fuel is out
 def run_step (R X: class): class = $ ws_if (pNat (ws_fst X))
-  (ws_if (ws_fst X = mz) (ws_pr mz mz)
-    (ws_if (ws_snd X = ms (ms mz)) (ws_pr (ms mz) (ws_snd X)) (rec_app R (ws_pr (rec_pd (ws_fst X)) (ms (ws_snd X))))))
-  (ws_pr mz mz) $;
+  (ws_if (ws_fst X = mz) rec_fail
+    (ws_if (ws_snd X = ms (ms mz)) (rec_done (ws_snd X)) (rec_app R (ws_pr (rec_pd (ws_fst X)) (ms (ws_snd X))))))
+  rec_fail $;
 def run_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs
   (((T. /\ pNat (ws_fst x1)) /\ ~ ws_fst x1 = mz) /\ ~ ws_snd x1 = ms (ms mz))
   (ws_pr (rec_pd (ws_fst x1)) (ms (ws_snd x1))) mz) $;
@@ -25,7 +27,27 @@ theorem run_cong (R S X: class) (x: set) {z: set}:
   $ X = x -> A. z (iterEdge z x run_L -> rec_app R z = rec_app S z) -> run_step R X = run_step S x $;
 theorem run_eqst (X: class): $ ws_isSet X -> run X = rec_st (run_step run_G X) $;
 theorem run_eq (X: class): $ ws_isSet X -> ws_isSet (run_step run_G X) -> run X = run_step run_G X $;
+theorem run_set (X: class): $ ws_isSet (run X) $;
 theorem runEq (X Y: class): $ X = Y -> run X = run Y $;
+--| A fuel loop with a helper taking the function and a call in a condition; the unary def named `hlp1`
+def hlp_h (R X: class): class = $ ms (rec_app R (ws_pr (rec_pd (ws_fst X)) (ms (ws_snd X)))) $;
+def hlp_step (R X: class): class = $ ws_if (pNat (ws_fst X))
+  (ws_if (ws_fst X = mz) mz (ws_if (rec_app R (ws_pr (rec_pd (ws_fst X)) (ws_snd X)) = mz) (hlp_h R X) mz)) mz $;
+def hlp_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs ((T. /\ pNat (ws_fst x1)) /\ ~ ws_fst x1 = mz)
+  (ws_pr (rec_pd (ws_fst x1)) (ms (ws_snd x1)))
+  (rec_cs ((T. /\ pNat (ws_fst x1)) /\ ~ ws_fst x1 = mz) (ws_pr (rec_pd (ws_fst x1)) (ws_snd x1)) mz)) $;
+def hlp_T (.r .x: set): class = $ rec_T r x (hlp_step r x) $;
+def hlp_G: class = $ rec_G hlp_T hlp_L $;
+def hlp1 (X: class): class = $ rec_app hlp_G X $;
+theorem hlp_cong (R S X: class) (x: set) {z: set}:
+  $ X = x -> A. z (iterEdge z x hlp_L -> rec_app R z = rec_app S z) -> hlp_step R X = hlp_step S x $;
+theorem hlp_eqst (X: class): $ ws_isSet X -> hlp1 X = rec_st (hlp_step hlp_G X) $;
+theorem hlp_eq (X: class): $ ws_isSet X -> ws_isSet (hlp_step hlp_G X) -> hlp1 X = hlp_step hlp_G X $;
+theorem hlp_set (X: class): $ ws_isSet (hlp1 X) $;
+theorem hlpEq (X Y: class): $ X = Y -> hlp1 X = hlp1 Y $;
+theorem hlp_stepSet (X: class): $ ws_isSet X -> ws_isSet (hlp_step hlp_G X) $;
 theorem dbl_zero: $ dbl mz = mz $;
 theorem dbl_one: $ dbl (ms mz) = ms (ms mz) $;
-theorem run_out: $ run (ws_pr mz mz) = ws_pr mz mz $;
+theorem run_out: $ run (ws_pr mz mz) = rec_fail $;
+theorem run_two: $ run (ws_pr (ms mz) (ms (ms mz))) = rec_done (ms (ms mz)) $;
+theorem hlp_one: $ hlp1 (ws_pr (ms mz) mz) = ms mz $;

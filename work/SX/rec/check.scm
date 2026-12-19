@@ -1,0 +1,55 @@
+# The gate's headline: the demos, and what the generator refuses or makes, checked when the unit is built
+(define-library (SX rec check)
+	(import (owl toplevel)
+		(core file)
+		(only (SX rec gen) rec-fn-try rec-cong-table rec-fn-suffix?)
+		(prefix (only (SX rec demo) F) SX/rec/demo:)
+		(prefix (only (SX rec sx) F) SX/rec/sx:)
+		(prefix (only (SX rec size) F) SX/rec/size:))
+	(export F)
+	(begin
+		(define F (unit "SX/rec/check"))
+		(import-unit F SX/rec/demo:F)
+		(import-unit F SX/rec/sx:F)
+		(import-unit F SX/rec/size:F)
+		(define (refused? r msg) (and (pair? r) (eq? (car r) 'rec-refused) (equal? (cadr r) msg)))
+		(define nat-body (λ (call) (list 'ws_if '(pNat X) (list 'ws_if '(wceq X (mz)) '(mz) call) '(mz))))
+		(define (def-value ds name)
+			(let ((d (find (λ (d) (and (eq? (car (cadr d)) 'def) (eq? (cadr (cadr d)) name))) ds))) (and d (list-ref (cadr d) 5))))
+		(define (count-cs e) (if (pair? e) (+ (if (eq? (car e) 'rec_cs) 1 0) (fold + 0 (map count-cs (cdr e)))) 0))
+		(define helper '(def chk_h ((reg R class ()) (reg X class ())) (class ()) () (ms (rec_app R (rec_pd X)))))
+		(define tests
+			(list
+				(cons "a nested call is refused"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk (nat-body '(rec_app R (rec_app R (rec_pd X)))) 'X 'auto) "a call inside a call's argument:")))
+				(cons "a call on X itself has no decrease lemma"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk (nat-body '(rec_app R X)) 'X 'auto) "no decrease lemma for call site")))
+				(cons "a name of fn (rec_T) is taken"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'rec (nat-body '(rec_app R (rec_pd X))) 'X 'auto) "the name is taken:")))
+				(cons "a function made twice"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'dbl (nat-body '(rec_app R (rec_pd X))) 'X 'auto) "the name is taken:")))
+				(cons "the unary def's name is taken too"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk (nat-body '(rec_app R (rec_pd X))) 'X 'auto '(unary dbl)) "the name is taken:")))
+				(cons "a head with no congruence"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk (nat-body '(rec_G (rec_app R (rec_pd X)) X)) 'X 'auto) "no congruence for")))
+				(cons "decreases are counted"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk (nat-body '(rec_app R (rec_pd X))) 'X '()) "call sites and decreases differ:")))
+				(cons "a helper's call is a call site, a condition with a call is no guard"
+					(λ (env)
+						(let ((ds (rec-fn-try env rec-cong-table 'chk
+									(nat-body '(ws_if (wceq (rec_app R (rec_pd X)) (mz)) (chk_h R X) (mz))) 'X 'auto (list 'helpers helper))))
+							(and (pair? ds) (not (eq? (car ds) 'rec-refused)) (= (count-cs (def-value ds 'chk_L)) 2)))))
+				(cons "an argument of a value not known sized has no decrease lemma"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (sx_isNat X) (ws_if (wceq (sx_head X) (sym_Z)) (mz) (rec_app R (sx_arg2 X))) (mz)) '(sx_size X) 'auto)
+						"no decrease lemma for call site")))
+				(cons "a sized value's argument 2 decreases"
+					(λ (env) (let ((ds (rec-fn-try env rec-cong-table 'chk
+								'(ws_if (sx_sized X) (rec_app R (sx_arg2 X)) (mz)) '(sx_size X) 'auto)))
+							(and (pair? ds) (not (eq? (car ds) 'rec-refused))))))
+				(cons "reserved suffixes"
+					(λ (env) (and (rec-fn-suffix? "_step") (rec-fn-suffix? "_dec12") (rec-fn-suffix? "Eq") (not (rec-fn-suffix? "_dec")) (not (rec-fn-suffix? "_x")))))))
+		(generate F
+			(λ (env m)
+				(for-each (λ (t) (if (not ((cdr t) env)) (error "SX/rec/check: failed:" (car t)))) tests)
+				'()))))

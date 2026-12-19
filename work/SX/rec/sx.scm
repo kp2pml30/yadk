@@ -2,10 +2,10 @@
 (define-library (SX rec sx)
 	(import (owl toplevel)
 		(core file)
-		(only (SX rec gen) rec-fn rec-cong-table rec-cong-add)
+		(only (SX rec gen) rec-fn rec-cong-table)
 		(prefix (only (SX rec fn) F) SX/rec/fn:)
 		(prefix (only (SX enc enc) F) SX/enc/enc:))
-	(export F sx-cong-table)
+	(export F)
 	(begin
 		(define F (unit "SX/rec/sx"))
 		(import-unit F SX/rec/fn:F)
@@ -75,14 +75,12 @@
 			'(exp @ Lmpd (Lsyl (imp (!! rec_natvArg1 a)) anl) (sylc rec_mdT (Lsyl natvEq anr) (La1i mEqId))))
 
 		# --Demo: the number of 1 bits of a Nat
-		(define sx-cong-table (rec-cong-add rec-cong-table '((sx_head sx_headEq c) (sx_arg1 rec_arg1Eq c) (sx_isNat sx_indCong c) (natv natvEq c))))
 		(generate F
 			(λ (env m)
-				(rec-fn env sx-cong-table 'popc
+				(rec-fn env rec-cong-table 'popc
 					'(ws_if (sx_isNat X)
 						(ws_if (wceq (sx_head X) (sym_B0)) (rec_app R (sx_arg1 X))
 							(ws_if (wceq (sx_head X) (sym_B1)) (ms (rec_app R (sx_arg1 X))) (mz)))
 						(mz))
 					'(natv X)
-					'((imp (Lsyl rec_natvDec0 (iand anlr anr))) (imp (Lsyl rec_natvDec1 (iand (Lsyl anlr anl) anr))))
-					#f)))))
+					'auto)))))

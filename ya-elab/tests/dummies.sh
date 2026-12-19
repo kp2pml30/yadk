@@ -32,4 +32,17 @@ for run in bad sorts; do
 	[[ $code == 1 ]] || fail "$run.scm: exit $code" "$(<"$s/$run.out")"
 	diff "$t/$run.expect" "$s/$run.out" >&2 || fail "the report differs from $t/$run.expect"
 done
-echo 'dummies: names and order as in explicit terms, the same MMB on both stores, accepted by mm0-c; 20 errors as pinned'
+
+# generated defs: gendefs.scm is accepted by mm0-c; a dummy or bound binder free in the value but not in the type, or a dummy of a strict or free sort, is refused
+(cd "$s/tree" && "$lisp" gendefs.scm check --out "$s/gendefs.mmb") >"$s/gendefs.log" 2>&1 || fail "gendefs:" "$(<"$s/gendefs.log")"
+mm0-c "$s/gendefs.mmb" <"$t/gendefs.mm0" >"$s/gendefs.log" 2>&1 || fail "gendefs: mm0-c: exit $?" "$(<"$s/gendefs.log")"
+: >"$s/gendefs.out"
+for bad in "free_dummy () (wff ()) ((x set)) (el x x)" "strict_dummy () (wff ()) ((n nm)) (nmw n)" \
+		"free_sort () (wff ()) ((o ord)) (al o (el o o))" "free_bound ((bound y set ())) (wff ()) () (el y y)"; do
+	sed "s/^# BAD$/(generate F (λ (env m) '((pub (def $bad) #f))))/" "$t/gendefs.scm" >"$s/tree/gendefs-bad.scm"
+	code=0
+	(cd "$s/tree" && "$lisp" gendefs-bad.scm check) >>"$s/gendefs.out" 2>&1 || code=$?
+	[[ $code == 1 ]] || fail "gendefs, $bad: exit $code" "$(<"$s/gendefs.out")"
+done
+diff "$t/gendefs.expect" "$s/gendefs.out" >&2 || fail "the report differs from $t/gendefs.expect"
+echo 'dummies: names and order as in explicit terms, the same MMB on both stores, accepted by mm0-c; 20 errors as pinned; generated defs checked'

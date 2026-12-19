@@ -59,20 +59,21 @@
 								(all (λ (x) (let ((v (get vars x #f))) (and v (eq? (binder-kind v) 'bound)))) (binder-deps (car bs)))))
 							(bad "not a binder: " (car bs)))
 						(else (loop (cdr bs) (put vars (binder-name (car bs)) (car bs)))))))
-			# the bound variables free in e: a bound variable, a regular one's deps, an application's
-			# arguments in regular positions but the bound arguments their binders depend on
-			(define (value-deps vars e)
-				(if (symbol? e)
-					(let ((b (get vars e #f))) (cond ((not b) '()) ((eq? (binder-kind b) 'bound) (list e)) (else (binder-deps b))))
-					(let* ((bxs (zip cons (term-args (env-term env (car e))) (cdr e)))
-							(at (λ (n) (let ((p (find (λ (bx) (eq? (binder-name (car bx)) n)) bxs))) (and p (cdr p))))))
-						(fold
-							(λ (acc bx)
-								(if (eq? (binder-kind (car bx)) 'bound)
-									acc
-									(let ((bound (map at (binder-deps (car bx)))))
-										(append acc (remove (λ (v) (or (memq v acc) (memq v bound))) (value-deps vars (cdr bx)))))))
-							'() bxs))))
+			# the bound variables free in e, a well-sorted expression; a regular variable has its deps free
+			(define (free vars e)
+				(cond
+					((symbol? e) (let ((b (get vars e #f))) (if (eq? (binder-kind b) 'bound) (list e) (binder-deps b))))
+					((pair? e)
+						(let* ((t (env-term env (car e))) (bs (term-args t))
+								(at (λ (n) (let loop ((bs bs) (as (cdr e))) (if (eq? (binder-name (car bs)) n) (car as) (loop (cdr bs) (cdr as)))))))
+							(let loop ((bs bs) (as (cdr e)) (out (map at (cadr (term-ret t)))))
+								(cond
+									((null? bs) out)
+									((eq? (binder-kind (car bs)) 'bound) (loop (cdr bs) (cdr as) out))
+									(else
+										(let ((inner (map at (binder-deps (car bs)))))
+											(loop (cdr bs) (cdr as) (append (filter (λ (v) (not (memq v inner))) (free vars (car as))) out))))))))
+					(else '())))
 			# the binders with the dummies (NAME SORT) as bound variables, or a fault, as the parser checks them
 			(define (dummies-ok vars ds)
 				(let loop ((ds ds) (vars vars))
@@ -110,8 +111,8 @@
 									(cond
 										((string? s) (bad s))
 										((not (eq? s (car (cadddr d)))) (bad "the value has sort " s ", not " (car (cadddr d))))
-										((find (λ (v) (not (memq v (cadr (cadddr d))))) (value-deps vars (list-ref d 5)))
-											=> (λ (v) (bad "the value depends on " v ", which the type " (cadddr d) " does not list")))
+										((filter (λ (v) (not (memq v (cadr (cadddr d))))) (free vars (list-ref d 5)))
+											=> (λ (vs) (if (null? vs) d (bad "the value depends on " (car vs) ", not on the type's variables"))))
 										(else d)))))))
 				(else
 					(let ((vars (if (= (length d) 5) (binders-ok (caddr d)) 'bad)))
