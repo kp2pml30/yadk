@@ -1039,8 +1039,8 @@
 							(cons typ (typing-thms name info 'pub (cadr r))))))))
 
 		# the items of 1 function and its helpers; TABLE with their congruences, TYS with their typing:
-		# (values ITEMS TABLE TYS)
-		(define (fn-decls no env w fns f fpmap table tys typing)
+		# (values ITEMS TABLE TYS); DEP? only the defs a dep's export makes here, a recursive one's step for (SX rec gen)'s
+		(define (fn-decls no env w fns f fpmap table tys typing dep?)
 			(lets ((name (def-name f fpmap))
 					(n (length (value-params f)))
 					(xs (map (λ (j) (sym "X" j)) (iota1 n)))
@@ -1081,8 +1081,10 @@
 									(j (car m)) (P (proj j n 'X))
 									(body (list 'ws_if (list 'sx_isNat P) (subst-term value px) '(mz)))
 									(sites (rec-sites body '(wtru)))
-									(decs (mapn (λ (s k) (dec-proof no w (sx-fn-name f) s j n k)) sites (cdr m)))
-									(its (rec-fn env table rname body (list 'natv P) decs #f))
+									(decs (if dep? '() (mapn (λ (s k) (dec-proof no w (sx-fn-name f) s j n k)) sites (cdr m))))
+									(its (if dep?
+											(list (list 'pub (list 'def (sym rname "_step") (list (reg 'R 'class) (reg 'X 'class)) '(class ()) '() body) #f))
+											(rec-fn env table rname body (list 'natv P) decs)))
 									(table (put table rname (list (sym rname "Eq") 'c)))
 									(wrap table
 										(lets ((wrap table (def-items no table name xs (list rname (pack xs))))
@@ -1290,7 +1292,7 @@
 											(fitems (let loop ((cs (fn-order no fns dfns (map (λ (f) (cons f '())) dep-fns))) (items '()) (table (base-table env w tdecls '())))
 													(if (null? cs)
 														items
-														(lets ((its table _ (fn-decls no env w fns (car (car cs)) (cdr (car cs)) table '() #f)))
+														(lets ((its table _ (fn-decls no env w fns (car (car cs)) (cdr (car cs)) table '() #f #t)))
 															(loop (cdr cs) (append items its) table))))))
 										(for-each
 											(λ (it)
@@ -1304,7 +1306,7 @@
 								(defs (let loop ((cs order) (items '()) (table (base-table env w tdecls dep-fns)) (tys tys))
 										(if (null? cs)
 											items
-											(lets ((its table tys (fn-decls no env w fns (car (car cs)) (cdr (car cs)) table tys typing)))
+											(lets ((its table tys (fn-decls no env w fns (car (car cs)) (cdr (car cs)) table tys typing #f)))
 												(loop (cdr cs) (append items its) table tys))))))
 							(fresh-items no env (append syms types defs)))))))
 

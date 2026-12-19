@@ -15,6 +15,7 @@ def isqrt__rc (X: class): class = $ rec_app isqrt__rc_G X $;
 theorem isqrt__rc_cong (R: class) (S: class) (X: class) (x: set) {z: set}: $ X = x -> A. z (iterEdge z x isqrt__rc_L -> rec_app R z = rec_app S z) -> isqrt__rc_step R X = isqrt__rc_step S x $;
 theorem isqrt__rc_eqst (X: class): $ ws_isSet X -> isqrt__rc X = rec_st (isqrt__rc_step isqrt__rc_G X) $;
 theorem isqrt__rc_eq (X: class): $ ws_isSet X -> ws_isSet (isqrt__rc_step isqrt__rc_G X) -> isqrt__rc X = isqrt__rc_step isqrt__rc_G X $;
+theorem isqrt__rc_set (X: class): $ ws_isSet (isqrt__rc X) $;
 theorem isqrt__rcEq (X: class) (Y: class): $ X = Y -> isqrt__rc X = isqrt__rc Y $;
 def isqrt (X1: class): class = $ isqrt__rc X1 $;
 theorem isqrtEq (X1: class) (Y1: class): $ X1 = Y1 -> isqrt X1 = isqrt Y1 $;

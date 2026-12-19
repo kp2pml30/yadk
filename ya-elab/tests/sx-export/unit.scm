@@ -14,6 +14,7 @@
 
 (define d-box (sx-check '() (append bool-nat '((define-type c-Box (or ('k Nat)))))))
 (define d-box2 (sx-check '() (append bool-nat '((define-type c-Box (or ('k Bool)))))))
+(define (d-walk b1) (sx-check '() (append bool-nat `((define-fn (walk (x Nat)) Nat (match x ('Z 'Z) (('B0 n) (walk n)) (('B1 n) ,b1)))))))
 
 # NAME DEPS FORMS PART [OPTS [PRE]]: the export of the program, after PRE's exports, refused with a message
 # holding PART; PART (made NAME ..) the export makes those declarations, (not NAME) none mentions NAME
@@ -51,6 +52,8 @@
 			'(not sx_isc_flip) '("c_"))
 		(list "a prefixed type named as a dep's" (list d-box) '((define-type Box (or ('m Bool))))
 			"after the prefixes" '("c_") (list d-box))
+		(list "a recursive dep's step in the imports is another" (list (d-walk '(walk n))) '((define-fn (w2 (x Nat)) Nat (walk x)))
+			"def walk__rc_step of a dep is not in the imports" '() (list (d-walk ''Z)))
 		(list "a dep's type in the imports is another" (list d-box) '((define-fn (unk (b c-Box)) Nat (match b (('k n) n))))
 			"def sxr_c_Box of a dep is not in the imports" '() (list d-box2))
 		(list "group of other parameters" '() (append bool-nat '((define-type (A t) (or 'A0 ('A1 t B))) (define-type B (or 'B9 ('B2 (A Nat))))))
