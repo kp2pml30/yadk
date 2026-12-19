@@ -24,3 +24,12 @@ theorem sx_lsizedEq (X Y: class): $ X = Y -> (sx_lsized X <-> sx_lsized Y) $;
 theorem sx_sizeZ: $ sx_size mz = mz $;
 theorem sx_lsizedZ: $ sx_lsized mz $;
 theorem sx_lsizeZ: $ sx_lsize mz = mz $;
+--| The decrease from a sized value to its argument K, 0 past its list
+theorem sx_sizeArg1 (X Z: class): $ sx_sized X -> Z = sx_arg1 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg2 (X Z: class): $ sx_sized X -> Z = sx_arg2 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg3 (X Z: class): $ sx_sized X -> Z = sx_arg3 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg4 (X Z: class): $ sx_sized X -> Z = sx_arg4 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg5 (X Z: class): $ sx_sized X -> Z = sx_arg5 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg6 (X Z: class): $ sx_sized X -> Z = sx_arg6 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg7 (X Z: class): $ sx_sized X -> Z = sx_arg7 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;
+theorem sx_sizeArg8 (X Z: class): $ sx_sized X -> Z = sx_arg8 X -> pNat (sx_size Z) /\ paLT (sx_size Z) (sx_size X) $;

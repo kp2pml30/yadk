@@ -198,14 +198,17 @@
 			'(Lsyl sx_indCong (sylc ws_prEq (sylc ws_prEq (La1i mEqId) Lid) (Lsyl sx_sizeEq Lid))))
 		(theorem F pub sx_lsizedEq ((X Y class)) #"X = Y -> (sx_lsized X <-> sx_lsized Y)"
 			'(Lsyl sx_indCong (sylc ws_prEq (sylc ws_prEq (La1i mEqId) Lid) (Lsyl sx_lsizeEq Lid))))
-		(theorem F sxz_ltEq ((A B C D class) (bound d set)) #"A = B -> C = D -> (paLT A C <-> paLT B D)"
+		(theorem F sxz_ltEq0 ((A B C D class) (bound d set)) #"A = B -> C = D -> (paLT A C <-> paLT B D)"
 			'(exp @ !! exeqd d @ aneq2d @ Teqeqd (sylc pAddEq (Lsyl Tsuceq anl) (La1i mEqId)) anr))
+		(theorem F sxz_ltEq ((A B C D class)) #"A = B -> C = D -> (paLT A C <-> paLT B D)" (with-dummies (d) (quote sxz_ltEq0)))
 
 		# --Empty: mz has no projections, no size and is the empty list
-		(theorem F sxz_fstZ ((bound t p a set)) #"ws_fst mz = mz"
+		(theorem F sxz_fstZ0 ((bound t p a set)) #"ws_fst mz = mz"
 			'(ax_mp (! mEqId mz) @ !! mAbsCond a @ ibid (La1i (!! eex t @ !! eex p @ Lsyl rec_mzE anr)) (La1i (sylc absurd Lid (La1i eqid)))))
-		(theorem F sxz_sndZ ((bound t p a set)) #"ws_snd mz = mz"
+		(theorem F sxz_fstZ () #"ws_fst mz = mz" (with-dummies (t p a) (quote sxz_fstZ0)))
+		(theorem F sxz_sndZ0 ((bound t p a set)) #"ws_snd mz = mz"
 			'(ax_mp (! mEqId mz) @ !! mAbsCond a @ ibid (La1i (!! eex t @ !! eex p @ Lsyl rec_mzE anr)) (La1i (sylc absurd Lid (La1i eqid)))))
+		(theorem F sxz_sndZ () #"ws_snd mz = mz" (with-dummies (t p a) (quote sxz_sndZ0)))
 		(theorem F sxz_sizeZ ((bound n r s set)) #"sx_size mz = mz"
 			`(ax_mp (mt (!! eex n @ Lsyl (!! eex r @ !! eex s @ Lsyl (absurd sx_nodeNe) (Lsyl Teqcom ,(cj 5 4 'Lid))) sxz_ninv) (! sx_nodeNe mz mz))
 				(!! sxz_valNS n)))
@@ -221,12 +224,14 @@
 		(theorem F sxz_ltI0 ((A B D class) (bound n set)) #"pNat D -> pAdd (ms A) D = B -> paLT A B"
 			'(exp @ !! opsUse n anl @ Lsyl (!! iex n) @ iand (Lsyl anl anr) @ mEqTrd (sylc pAddEq (La1i mEqId) (Lsyl anr anr)) (Lsyl anr anl)))
 		(theorem F sxz_ltI ((A B D class)) #"pNat D -> pAdd (ms A) D = B -> paLT A B" (with-dummies (n) (quote sxz_ltI0)))
-		(theorem F sxz_leTr ((A B C class) (bound d e set)) #"pNat A -> paLT A (ms B) -> paLT B (ms C) -> paLT A (ms C)"
+		(theorem F sxz_leTr0 ((A B C class) (bound d e set)) #"pNat A -> paLT A (ms B) -> paLT B (ms C) -> paLT A (ms C)"
 			(lets ((na '(Lsyl anl (Lsyl anl (Lsyl anl anl))))
 					(nd '(Lsyl bNatCv (Lsyl anl (Lsyl anr anl)))) (ed '(Lsyl anr (Lsyl anr anl)))
 					(ne '(Lsyl bNatCv (Lsyl anl anr))) (ee '(Lsyl anr anr)))
 				`(exp @ exp @ !! opsUse d (Lsyl anr anl) @ !! opsUse e (Lsyl anr anl) @ sylc sxz_ltI (sylc pAddNat ,nd ,ne)
 					,(tr (sym `(Daddass (Lsyl pSuccNat ,na) ,nd ,ne)) `(sylc pAddEq ,ed (La1i mEqId)) ee))))
+		(theorem F sxz_leTr ((A B C class)) #"pNat A -> paLT A (ms B) -> paLT B (ms C) -> paLT A (ms C)"
+			(with-dummies (d e) (quote sxz_leTr0)))
 		(theorem F sxz_ltH ((A T class)) #"pNat A -> pNat T -> paLT A (ms (pAdd (ms A) T))"
 			'(exp @ sylc sxz_ltI (Lsyl pSuccNat anr) (sylc pAddS (Lsyl pSuccNat anl) anr)))
 		(theorem F sxz_ltT ((A T class)) #"pNat A -> pNat T -> paLT T (ms (pAdd (ms A) T))"
@@ -236,7 +241,7 @@
 						(sym `(Lsyl Tsuceq (DaddS1 ,na ,nt)))))))
 
 		# --Inversion at classes
-		(theorem F sxz_nodeInv ((X class) (bound r s set))
+		(theorem F sxz_nodeInv0 ((X class) (bound r s set))
 			#"sx_sized X -> X = ws_pr (ws_fst X) (ws_snd X) /\ (sx_lsized (ws_snd X) /\ sx_size X = ms (sx_lsize (ws_snd X)))"
 			(lets ((xe (cj 5 4 'Lid))
 					(re (tr '(Lsyl sxz_shape anl) `(sylc ws_prEq ,(tr (cj 5 2 'Lid) `(sylc ws_prEq (La1i mEqId) ,(sym (snd xe)))) (La1i mEqId))))
@@ -244,7 +249,10 @@
 				`(Lsyl (!! eex r @ !! eex s @ iand ,(tr xe `(sylc ws_prEq ,(sym (fst xe)) ,(sym (snd xe)))) @
 						iand (Lsyl sxz_lsizedI ,ind) ,(tr (cj 5 5 'Lid) `(Lsyl Tsuceq ,(sym `(Lsyl sxz_atN ,ind)))))
 					sxz_ninv)))
-		(theorem F sxz_consInv ((A T class) (bound p r s set))
+		(theorem F sxz_nodeInv ((X class))
+			#"sx_sized X -> X = ws_pr (ws_fst X) (ws_snd X) /\ (sx_lsized (ws_snd X) /\ sx_size X = ms (sx_lsize (ws_snd X)))"
+			(with-dummies (r s) (quote sxz_nodeInv0)))
+		(theorem F sxz_consInv0 ((A T class) (bound p r s set))
 			#"sx_lsized (ws_pr A T) -> sx_sized A /\ (sx_lsized T /\ sx_lsize (ws_pr A T) = pAdd (ms (sx_size A)) (sx_lsize T))"
 			(lets ((le (cj 8 7 'Lid))
 					(ae (tr (sym '(La1i ws_fstPr)) (fst le))) (te (tr (sym '(La1i ws_sndPr)) (snd le)))
@@ -255,7 +263,54 @@
 						(!! eex p @ !! eex r @ iand (Lsyl sxz_sizedI ,ip) @ iand (Lsyl sxz_lsizedI ,ir)
 							,(tr (cj 8 8 'Lid) `(sylc pAddEq (Lsyl Tsuceq ,(sym `(Lsyl sxz_atN ,ip))) ,(sym `(Lsyl sxz_atN ,ir))))))
 					(!! sxz_linv p r s))))
-		(theorem F sxz_lcase ((L class) (bound p r s set)) #"sx_lsized L -> L = mz \/ L = ws_pr (ws_fst L) (ws_snd L)"
+		(theorem F sxz_consInv ((A T class))
+			#"sx_lsized (ws_pr A T) -> sx_sized A /\ (sx_lsized T /\ sx_lsize (ws_pr A T) = pAdd (ms (sx_size A)) (sx_lsize T))"
+			(with-dummies (p r s) (quote sxz_consInv0)))
+		(theorem F sxz_lcase0 ((L class) (bound p r s set)) #"sx_lsized L -> L = mz \/ L = ws_pr (ws_fst L) (ws_snd L)"
 			(lets ((le (cj 8 7 'Lid)))
 				`(Lsyl (eor (Lsyl orl anl) (!! eex p @ !! eex r @ Lsyl orr ,(tr le `(sylc ws_prEq ,(sym (fst le)) ,(sym (snd le))))))
-					(!! sxz_linv p r s))))))
+					(!! sxz_linv p r s))))
+		(theorem F sxz_lcase ((L class)) #"sx_lsized L -> L = mz \/ L = ws_pr (ws_fst L) (ws_snd L)" (with-dummies (p r s) (quote sxz_lcase0)))
+
+		# --A list's head and tail are at most its size
+		(define c-inv '(Lsyl sxz_consInv Lid))
+		(define v-nat '(La1i sxz_valNat))
+		(theorem F sxz_headC ((A T class)) #"sx_lsized (ws_pr A T) -> paLT (sx_size (ws_fst (ws_pr A T))) (ms (sx_lsize (ws_pr A T)))"
+			`(mpbird (sylc sxz_ltEq (La1i (ax_mp ws_fstPr sx_sizeEq)) (Lsyl Tsuceq (Lsyl anr (Lsyl anr ,c-inv)))) (sylc sxz_ltH ,v-nat ,v-nat)))
+		(theorem F sxz_tailC ((A T class))
+			#"sx_lsized (ws_pr A T) -> sx_lsized (ws_snd (ws_pr A T)) /\ paLT (sx_lsize (ws_snd (ws_pr A T))) (ms (sx_lsize (ws_pr A T)))"
+			`(iand (mpbird (La1i (ax_mp ws_sndPr sx_lsizedEq)) (Lsyl anl (Lsyl anr ,c-inv)))
+				(mpbird (sylc sxz_ltEq (La1i (ax_mp ws_sndPr sx_lsizeEq)) (Lsyl Tsuceq (Lsyl anr (Lsyl anr ,c-inv)))) (sylc sxz_ltT ,v-nat ,v-nat))))
+		(define (l-cases tp at-nil at-cons)
+			`(Lmpd sxz_lcase (eord (exp (mpbird ,tp ,at-nil)) (exp (mpbird ,tp (Lsyl ,at-cons (mpbid (Lsyl sx_lsizedEq anr) anl)))))))
+		(define le-z `(La1i (ax_mp pZeroNat ordLtSuccSelf)))
+		(theorem F sxz_head ((L class)) #"sx_lsized L -> paLT (sx_size (ws_fst L)) (ms (sx_lsize L))"
+			(l-cases '(sylc sxz_ltEq (Lsyl sx_sizeEq (Lsyl ws_fstEq anr)) (Lsyl Tsuceq (Lsyl sx_lsizeEq anr)))
+				`(mpbird (sylc sxz_ltEq ,(tr '(La1i (ax_mp sxz_fstZ sx_sizeEq)) '(La1i sx_sizeZ)) (La1i (ax_mp sx_lsizeZ Tsuceq))) ,le-z)
+				'sxz_headC))
+		(theorem F sxz_tail ((L class)) #"sx_lsized L -> sx_lsized (ws_snd L) /\ paLT (sx_lsize (ws_snd L)) (ms (sx_lsize L))"
+			(l-cases '(aneqd (Lsyl sx_lsizedEq (Lsyl ws_sndEq anr)) (sylc sxz_ltEq (Lsyl sx_lsizeEq (Lsyl ws_sndEq anr)) (Lsyl Tsuceq (Lsyl sx_lsizeEq anr))))
+				`(iand (mpbird (La1i (ax_mp sxz_sndZ sx_lsizedEq)) (La1i sx_lsizedZ))
+					(mpbird (sylc sxz_ltEq ,(tr '(La1i (ax_mp sxz_sndZ sx_lsizeEq)) '(La1i sx_lsizeZ)) (La1i (ax_mp sx_lsizeZ Tsuceq))) ,le-z))
+				'sxz_tailC))
+
+		# --The decrease: argument K of a sized value is smaller, junk arguments past its list too
+		(define (dec-proof k)
+			(lets ((ni '(Lsyl sxz_nodeInv anl))
+					(lsd (let loop ((i 0) (p `(Lsyl anl (Lsyl anr ,ni))) (acc '()))
+						(if (= i k) (reverse acc) (loop (+ i 1) `(Lsyl anl (Lsyl sxz_tail ,p)) (cons p acc)))))
+					(le (λ (i) `(Lsyl anr (Lsyl sxz_tail ,(list-ref lsd (- i 1))))))
+					(acc (let loop ((i (- k 1)) (acc `(Lsyl sxz_head ,(list-ref lsd (- k 1)))))
+						(if (= i 0) acc (loop (- i 1) (mp* 'sxz_leTr (list v-nat acc (le i)))))))
+					(lt `(mpbird (Lsyl ordLtCongR (Lsyl anr (Lsyl anr ,ni))) ,acc)))
+				`(exp @ iand ,v-nat @ mpbird (sylc sxz_ltEq (Lsyl sx_sizeEq anr) (La1i mEqId)) ,lt)))
+		(define (dec-stmt k)
+			(string-append "sx_sized X -> Z = sx_arg" (number->string k) " X -> pNat (sx_size Z) /\\ paLT (sx_size Z) (sx_size X)"))
+		(theorem F pub sx_sizeArg1 ((X Z class)) (dec-stmt 1) (dec-proof 1))
+		(theorem F pub sx_sizeArg2 ((X Z class)) (dec-stmt 2) (dec-proof 2))
+		(theorem F pub sx_sizeArg3 ((X Z class)) (dec-stmt 3) (dec-proof 3))
+		(theorem F pub sx_sizeArg4 ((X Z class)) (dec-stmt 4) (dec-proof 4))
+		(theorem F pub sx_sizeArg5 ((X Z class)) (dec-stmt 5) (dec-proof 5))
+		(theorem F pub sx_sizeArg6 ((X Z class)) (dec-stmt 6) (dec-proof 6))
+		(theorem F pub sx_sizeArg7 ((X Z class)) (dec-stmt 7) (dec-proof 7))
+		(theorem F pub sx_sizeArg8 ((X Z class)) (dec-stmt 8) (dec-proof 8))))
