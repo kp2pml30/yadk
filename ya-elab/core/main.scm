@@ -78,11 +78,14 @@
 
 		(define (binders-sexp args) (map (λ (b) (list (binder-name b) (binder-sort b) (binder-deps b))) args))
 
-		# a theorem as MMU writes it, on 1 line
+		# a theorem as MMU writes it, on 1 line, a subproof used more than once in a (:let H P BODY)
 		(define (mmu-line d vis proof)
-			(sexp-text
-				(append (if (eq? vis 'pub) (list 'theorem) (list 'local 'theorem))
-					(list (decl-name d) (binders-sexp (list-ref d 2)) (list-ref d 3) (list-ref d 4) (cadr proof) (caddr proof)))))
+			(lets ((dummies (cadr proof))
+					(bindings body (share-proof (caddr proof) (append (map binder-name (list-ref d 2)) (map car (list-ref d 3)) (map car dummies)))))
+				(sexp-text
+					(append (if (eq? vis 'pub) (list 'theorem) (list 'local 'theorem))
+						(list (decl-name d) (binders-sexp (list-ref d 2)) (list-ref d 3) (list-ref d 4) dummies
+							(foldr (λ (b body) (list ':let (car b) (cadr b) body)) body bindings))))))
 
 		# the file of entries in run's format: (CHUNKS DECLARATIONS SHARED), or a message, which says when
 		# the declaration that does not link was read from the cache
