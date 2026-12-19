@@ -63,7 +63,7 @@
 		(theorem F sxbt_kO ((L D J M T class) (f0 a0 k0 set) (bound x b c a set))
 			#"bk_node L J M T = ir_op f0 a0 k0 -> sxbt_kd L D J M T -> p4c_midOk L D J M T"
 			(with-dummies ,(dums 5) (k-mid 'sem_neOB 'sem_neOJ 'sem_neOX)))
-		(theorem F sxbt_kE ((L D J M T class) (f0 a0 k0 set) (bound x b c a set))
+		(theorem F sxbt_ilKE ((L D J M T class) (f0 a0 k0 set) (bound x b c a set))
 			#"bk_node L J M T = ir_eff f0 a0 k0 -> sxbt_kd L D J M T -> p4c_midOk L D J M T"
 			(with-dummies ,(dums 5) (k-mid 'sem_neEB 'sem_neEJ 'sem_neEX)))
 		# the operation tags by number and payload (none, a set, a pair of sets), and their distinctness
@@ -187,7 +187,7 @@
 			(exps 5 (opsUses '(f0 a0 k0) 5 (app '(!! sxbt_kO x b c a) (nd3 5) (cls-last 5)))))
 		(theorem F sxbt_kEc ((L D J M T F0 A0 K0 class) (bound f0 a0 k0 x b c a set))
 			#"bk_node L J M T = ir_eff F0 A0 K0 -> ir_isSet F0 -> ir_isSet A0 -> ir_isSet K0 -> sxbt_kd L D J M T -> p4c_midOk L D J M T"
-			(exps 5 (opsUses '(f0 a0 k0) 5 (app '(!! sxbt_kE x b c a) (nd3 5) (cls-last 5)))))
+			(exps 5 (opsUses '(f0 a0 k0) 5 (app '(!! sxbt_ilKE x b c a) (nd3 5) (cls-last 5)))))
 		# the operand-count split of an operand list, its malformed counts left to `hO`
 		(define (iota1 n) (let loop ((i n) (acc '())) (if (= i 0) acc (loop (- i 1) (cons i acc)))))
 		(define (appG pf . ps) (fold (λ (acc p) `(Lmpd ,p ,acc)) pf ps))
@@ -410,7 +410,7 @@
 		# a jump's instructions: an append's length, and the jump code's halves of 2 per operand
 		(def F local sxbt_aL ((X Y class)) wff (cat "sx_isList " LN " Y -> natv (list_len (list_append X Y)) = pAdd (natv (list_len X)) (natv (list_len Y))"))
 		(theorem F sxbt_aLCg ((X Y Z class)) #"X = Z -> (sxbt_aL X Y <-> sxbt_aL Z Y)" '(:steps (by cong)))
-		(theorem F sxbt_appLen ((X Y class) (bound w v x l xx xl xw xv x6 y1 y2 y3 y4 set)) (cat "sx_isList " LN " X -> sxbt_aL X Y")
+		(theorem F sxbt_ilAppLen ((X Y class) (bound w v x l xx xl xw xv x6 y1 y2 y3 y4 set)) (cat "sx_isList " LN " X -> sxbt_aL X Y")
 			(lets ((abI '(!! sx_abI w v sxbt_aLCg)) (abE '(!! sx_abE w v sxbt_aLCg))
 					(nil (tr `(Lsyl natvEq (Lsyl list_lenEq ,(app 'sxbl_appN '(Lsyl sx_indSet Lid))))
 						(sym (tr `(Lsyl Taddeq1 ,len0) `(Dadd01 (Lsyl natvNat ,(lenTy 'Lid)))))))
@@ -507,7 +507,7 @@
 					(outT (app 'c_p4c_jcode_outTy (x 3) (x 6) rT))
 					(jT (app 'c_p4c_jcodeTy (x 3) (x 6) (c 2)))
 					(jmpT '(sylc sx_isList_Cons (La1i (ax_mp c_bk_eJmpTy sx_isList_el)) (La1i sx_isList_Nil)))
-					(aL '(!! sxbt_appLen w v x l xx xl xw xv x6 y1 y2 y3 y4))
+					(aL '(!! sxbt_ilAppLen w v x l xx xl xw xv x6 y1 y2 y3 y4))
 					(lenOut (tr (app '(!! sxbt_outAll w v x l x6 zq zr x3 l3 w3 v3 i y z b c d) rT (x 3) (x 6))
 						`(Lsyl Tb0eq (Lsyl (!! sxbg_rangeLen ,@rg-bv) ,nA))))
 					(lenJC (tr (app aL inT outT) `(Lsyl Taddeq1 ,(app '(!! sxbt_inZ w v x l t u t2 x6 zq zr x3 l3 w3 v3) (x 3) (x 6) (c 2)))
