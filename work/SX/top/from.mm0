@@ -1,20 +1,13 @@
-import "iter.mm0";
+import "fuel.mm0";
+import "../bridge/ap.mm0";
 import "e2e.mm0";
+--| The start worklist has length 3, the constant of `sxtop_fuel`'s bound
+theorem sxtop_z0W: $ bk_len (r34_W r34_z0) = ms (ms (ms mz)) $;
 --| The shape of the `r34-fin` bridge (`sxb_r34Fin` of track C): `r34-fin` gives `Some V`, `V` a state of type `T`
 --| decoding by `St` to the old stop `r34_fin M`
 def sxtop_hFin (M T St Fin V: class): wff = $ Fin = sx_Some V /\ (V e. T /\ sxb_ap St V = r34_fin M) $;
 --| Some list of length `N` holds every code reachable in `M`
 def sxtop_covN (M N: class) (.p: set): wff = $ E. p (sxtop_cov M p /\ bk_len p = N) $;
---| The `r34-fin` bridge for the current binary `r34-iter` (`It` its graph on `(fuel, state)`, `Nx`, `Dn` those of
---| `r34-next`, `r34-done`; `Z0`, `Fu`, `Fs`, `Fin` the values of `r34-z0`, `r34-fuel`, `funcs-size`, `r34-fin`; `T`
---| the state type), from their bridges and the cover of the reachable codes by `code-size`
-theorem sxtop_finIter (M T St Nx Dn It Z0 Fu Fs Fin: class):
-  $ sxtop_hNx M T St Nx -> sxtop_hDn M T St Dn -> sxtop_hIt T Nx Dn It ->
-    Z0 e. T -> sxb_ap St Z0 = r34_z0 -> sx_isNat Fu ->
-    natv Fu = pAdd (pAdd (Tb0 (ws_len (ws_funcs M))) (ms (ms (ms mz)))) (pMul sxtop_k4 (pAdd (ms (ms (ms mz))) (natv Fs))) ->
-    sxtop_covN M (pAdd (ms (ms (ms mz))) (natv Fs)) ->
-    Fin = ws_if (sxb_ap Dn (sxb_ap It (ws_pr Fu Z0)) = sx_True) (sx_Some (sxb_ap It (ws_pr Fu Z0))) sx_None ->
-    sxtop_hFin M T St Fin (sxb_ap It (ws_pr Fu Z0)) $;
 --| The composite bridge from the per-def bridges at the SX values of the run on the decoded module `M` (`Fin`, `En`,
 --| `Bl`, `Dt`, `Res` the values of `r34-fin`, `r34-entry`, `r34-blocks`, `r34-data`, `r34-compile`; `Bf`, `Cc` the
 --| graphs of `r34-B`, `c-p4c-compile__cv-eq`; `St`, `Bd`, `Lb`, `Dd`, `Od` the decoders of states, blocks, block
