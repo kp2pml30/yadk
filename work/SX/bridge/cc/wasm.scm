@@ -320,7 +320,7 @@
 			'(!! sxb_seqSet i y z b a c d sxb_natEs))
 		(theorem F pub sxb_natsCons ((H L class))
 			#"sx_isNat H -> sx_isc_Seq sxt_Nat L -> sxb_nats (sx_SCons H L) = seq_cons (natv H) (sxb_nats L)"
-			`(exp ,(tr '(sylc (!! sxb_seqCons i y z b a c d p q v x sxb_natEs) (Lsyl sxb_natT anl) anr)
+			`(exp ,(tr '(sylc (!! sxb_seqCons i y z b a c d p q v x sxb_natEs) (Lsyl sx_isNat_el anl) anr)
 				`(sylc ws_consEq2 (Lsyl sxb_natEAt anl) ,refl))))
 		(def F sxb_mod ((X class)) class #"ws_module (sxb_funs (sx_arg1 X)) (natv (sx_arg2 X)) (sxb_nats (sx_arg3 X))")
 		(theorem F pub sxb_module ((Fs P Ds class))
