@@ -1,2 +1,3 @@
 import "pej.mm0";
 import "bsz.mm0";
+import "insn.mm0";
