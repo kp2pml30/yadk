@@ -55,13 +55,13 @@
 			(define-fn (code-size (c Code)) Nat
 				(match c
 					('CNil 1)
+					# the match on i heads the arm: a recursive call's argument is no value bound inside a leaf
 					(('CCons i r)
-						(nat-add (nat-inc (code-size r))
-							(match i
-								((or ('Block _ b) ('Loop _ b)) (code-size b))
-								(('Br d) d)
-								(('BrIf d) (nat-inc d))
-								(_ 0))))))
+						(match i
+							((or ('Block _ b) ('Loop _ b)) (nat-add (nat-inc (code-size r)) (code-size b)))
+							(('Br d) (nat-add (nat-inc (code-size r)) d))
+							(('BrIf d) (nat-add (nat-inc (code-size r)) (nat-inc d)))
+							(_ (nat-add (nat-inc (code-size r)) 0))))))
 			(define-fn (funcs-size (fs (Seq Func))) Nat
 				(match fs ('SNil 0) (('SCons f r) (nat-add (code-size (fn-body f)) (funcs-size r)))))
 			# steps to the stop: each function body loaded once, each code popped once, a code emitted at most once and
@@ -75,8 +75,7 @@
 					u
 					(match f
 						('Z u)
-						(('B0 n) (r34-iter m n (r34-iter m n u)))
-						(('B1 n) (r34-iter m n (r34-iter m n (r34-next m u)))))))
+						(_ (r34-iter m (nat-pred f) (r34-next m u))))))
 			# `r34_fin`: the stop reached from `r34_z0`; `None` if the fuel runs out
 			(define-fn (r34-fin (m Module)) (Option State)
 				(let ((u (r34-iter m (r34-fuel m) (r34-z0)))) (if (r34-done m u) `(Some ,u) 'None)))

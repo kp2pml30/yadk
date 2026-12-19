@@ -6,13 +6,15 @@
 		(only (SX rec sized) rec-sized-try)
 		(prefix (only (SX rec demo) F) SX/rec/demo:)
 		(prefix (only (SX rec sx) F) SX/rec/sx:)
-		(prefix (only (SX rec size) F) SX/rec/size:))
+		(prefix (only (SX rec size) F) SX/rec/size:)
+		(prefix (only (SX rec fold) F) SX/rec/fold:))
 	(export F)
 	(begin
 		(define F (unit "SX/rec/check"))
 		(import-unit F SX/rec/demo:F)
 		(import-unit F SX/rec/sx:F)
 		(import-unit F SX/rec/size:F)
+		(import-unit F SX/rec/fold:F)
 		(define (refused? r msg) (and (pair? r) (eq? (car r) 'rec-refused) (equal? (cadr r) msg)))
 		(define nat-body (λ (call) (list 'ws_if '(pNat X) (list 'ws_if '(wceq X (mz)) '(mz) call) '(mz))))
 		(define (def-value ds name)
@@ -51,6 +53,16 @@
 				(cons "the tail of a list that may be empty has no decrease lemma"
 					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
 							'(ws_if (sx_lsized X) (ms (rec_app R (ws_snd X))) (mz)) '(sx_lsize X) 'auto)
+						"no decrease lemma for call site")))
+				(cons "a packed argument that shrinks another component than the measured one has no decrease lemma"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (wa (sx_sized (ws_fst X)) (sx_sized (ws_snd X))) (rec_app R (ws_pr (sx_arg1 (ws_fst X)) (ws_snd X))) (mz))
+							'(sx_size (ws_snd X)) 'auto)
+						"no decrease lemma for call site")))
+				(cons "a packed argument's measured component decreases only when it is sized"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (sx_sized (ws_fst X)) (rec_app R (ws_pr (ws_fst X) (sx_arg1 (ws_snd X)))) (mz))
+							'(sx_size (ws_snd X)) 'auto)
 						"no decrease lemma for call site")))
 				(cons "sizedness needs a rule lemma"
 					(λ (env) (refused? (rec-sized-try env 'chk 'sx_sizeArg1 '()) "not a rule lemma:")))

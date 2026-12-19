@@ -1,4 +1,4 @@
-# The export's refusals, over the environment of work/SX/export/base.mm0.
+# The export's refusals, over the environment of work/SX/export/rec.mm0.
 # ya-elab -I work -I ya-elab ya-elab/tests/sx-export/unit.scm prints each failure and a summary
 
 (import (owl toplevel) (ya sys)
@@ -21,9 +21,27 @@
 (define cases
 	(list
 		(list "recursion without a measure" '() (append bool-nat '((define-fn (fr (x Nat)) Nat (match x ('Z x) (_ (fr x))))))
-			"function fr: no Nat parameter that every recursive call takes")
+			"function fr: no parameter that every recursive call takes")
 		(list "a measure on 1 call only" '() (append bool-nat '((define-fn (fr (x Nat) (y Nat)) Nat (match x ('Z y) (('B0 n) (fr n y)) (('B1 n) (fr x n))))))
-			"function fr: no Nat parameter")
+			"function fr: no parameter that every recursive call takes")
+		(list "structural recursion on a list, by size" '()
+			(append bool-nat '((define-type (List t) (or ('Cons t (List t)) 'Nil))
+				(define-fn (ln (l (List Nat)) (k Nat)) Nat (match l ('Nil k) (('Cons _ r) (ln r k))))))
+			'(made ln__rc_step ln__rc_eq ln_eq) '("" () #f))
+		(list "mutual induction of a group" '()
+			(append bool-nat '((define-type Tr (or ('Node Fr) 'Leaf)) (define-type Fr (or ('FCons Tr Fr) 'FNil))))
+			'(made sx_isTrInd sx_isFrInd sym_Node_ne_FCons sym_Leaf_ne_FNil))
+		(list "mutual induction of a group with a parameter" '()
+			(append bool-nat '((define-type (Tp t) (or ('PNode t (Fp t)) 'PLeaf)) (define-type (Fp t) (or ('PCons (Tp t) (Fp t)) 'PNil))))
+			'(made sx_isTpInd sx_isFpInd))
+		(let ((d (sx-check '() (append bool-nat '((define-type (Opt t) (or ('Sm t) 'Nn)) (define-type (Lst t) (or ('Cs t (Lst t)) 'Nl)))))))
+			(list "a group's pairs of 2 deps' heads are named by the group" (list d)
+				'((define-type (Rose t) (or ('rose t (Opt (Rose t)) (Lst (Rose t))))))
+				'(made sxr_Rose__ne1 sxr_Rose__ne4 sym_rose_ne_Sm sx_isRoseInd) '() (list d)))
+		(list "a size measure 2 constructors deep" '()
+			(append bool-nat '((define-type (List t) (or ('Cons t (List t)) 'Nil))
+				(define-fn (dd (l (List Nat))) Nat (match l (('Cons _ ('Cons _ r)) (dd r)) (_ 0)))))
+			"function dd: no parameter that every recursive call takes")
 		(list "a recursive call in a recursive call" '() (append bool-nat '((define-fn (fr (x Nat)) Nat (match x ('Z x) (('B0 n) (fr (fr n))) (('B1 n) n)))))
 			"a recursive call in a recursive call's argument")
 		(list "a recursive call on a recursive result" '()
@@ -76,7 +94,7 @@
 			"the prefix c__ is no MM0 name" '("c__"))))
 
 (define (main sys)
-	(lets ((r c a (load-file (sys-fs sys) empty-cache empty-atoms "work/SX/export/base.mm0")) (env (car r)))
+	(lets ((r c a (load-file (sys-fs sys) empty-cache empty-atoms "work/SX/export/rec.mm0")) (env (car r)))
 		(let loop ((cs cases) (failed 0))
 			(if (null? cs)
 				(begin

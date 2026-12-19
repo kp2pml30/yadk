@@ -1,0 +1,32 @@
+{
+	"spec": [
+		[
+			"code-ind-member",
+			"sx_isc_Code X -> X e. P2",
+			"sx_isc_Code X -> X e. P1"
+		],
+		[
+			"list-append-no-decrease",
+			"(sx_Cons (sx_arg1 (ws_fst X)) (rec_app R (ws_pr (sx_arg2 (ws_fst X)) (ws_snd X))))",
+			"(sx_Cons (sx_arg1 (ws_fst X)) (rec_app R (ws_pr (ws_fst X) (ws_snd X))))"
+		]
+	],
+	"source": [
+		[
+			"src-group-member",
+			[
+				["SX/export/export.scm", "(conj-at (index-of kj keys) nm qa)", "(conj-at 1 nm qa)"]
+			],
+			"SX/cc/full/fe/wasm",
+			"sxr_c_InstrInd"
+		],
+		[
+			"src-cross-ne",
+			[
+				["SX/export/export.scm", "(list 'La1i (ne (car sh) (car t)))", "(list 'La1i (ne (car t) (car sh)))"]
+			],
+			"SX/cc/full/yair",
+			"sxr_c_TyInd"
+		]
+	]
+}
