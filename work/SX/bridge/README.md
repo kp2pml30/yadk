@@ -87,3 +87,41 @@ variable named only in a hypothesis is still listed in the binders; do not name 
 The demos `sxb_bkLo`, `sxb_bkNs` and `sxb_p4c` take the bridges of recursive callees (`nat-sub`, list sums) as
 premises, written before track C gave them `f_eq`. A def that is not exported at all gets a shape theorem `sxc_..S`:
 its body's SX form decodes to the old def, the callees' bridges as premises (`sxc_wr_le64S`, `sxc_bk_le32S`).
+
+## Nat arithmetic (`nat/`)
+
+E's `SX/cc/full` exports the compiler's functions; `nat/arith`
+and `nat/shift` give each
+its value under `natv` (names and statements in `nat/*.mm0`). A def built from them bridges by rewriting with these,
+as `nat/demo` does for `c_bk_lo`:
+
+1. Rewrite `natv` of each call: `sxa_addV`, `sxa_mulV`, `sxa_subV` (with `~ paLT`), `sxa_shlV`; a test
+   `nat_lt X Y = sx_True` becomes `paLT` by `sxa_ltV`, then `ws_ifT`/`ws_ifF` against `wr_iteT`/`wr_iteF`
+2. Literals: `sxb-natv N` (Lisp) proves `natv` of the SX numeral equal to the `Tb0`/`Tb1` numeral, which unfolds to
+   `u8`, `u100` ..; `sxb-isnat N` proves its `sx_isNat`
+3. Shifts and masks are relations: `sxa_shrV` gives `word_div`, `sxa_modV` and `sxa_lo8V` give `paRem`; close an old
+   `pThe` with `sxb_theI` and uniqueness (`word_remUnique`)
+4. A new function by binary recursion: prove its cases with `sxn-case` (in `nat/eqs.scm`, listed in `sxn-cases`),
+   then induct with `ind1` (1 Nat) or `sxa_ind2`/`sxa_indAll` (2 Nats) as `sxa_addV`/`sxa_shrV` do
+
+## List sums and list facts (`nat/lcase`, `nat/lsum`, `nat/p4c`)
+
+An SX sum over a list, `S Nil = Z`, `S (Cons H L) = nat_add (V H) (S L)`, against an old `bk_sum F N`:
+
+1. Add its 2 case equations to `sxl-cases` in `nat/eqs.scm` (copy `sxa_ssumN`/`sxa_ssumC`); regenerate with
+   `ya-elab/tests/sx-bridge/mm0.scm --write`
+2. In `nat/p4c.scm`, copy the 8 forms of 1 instance (`ls-parts` and its `def`/`theorem` lines) with the new names, and
+   their statements into `p4c.mm0`; `..Take` then gives `natv (S (list_take L N)) = bk_sum F (natv N)` for lists of
+   `{w | sx_sized w /\ sx_isNat (V w)}`, given `x_at F (natv k) = natv (V (list_nth_or L k sx_Z))` below the length
+3. Turn that premise into the old def's terms with `sxa_xatG` (an index graph `relationClass t s (s = E t)` at a Nat),
+   as `hf-conv` does for `sxa_p4cNs` and `sxa_bkEnSpine`
+
+A sum that recurses on its 2nd argument, `G l Z = Z`, `G (cons H l) K = nat_add (V H) (G l (nat_pred K))`, takes
+`ls-parts-g` with a record of `G`'s builders instead (`GB` in `nat/p4c.scm` for `c_p4c_bs_blocks`). The list type is a
+kind: `KL` (`sx_Cons`, `nat/lsum`) or `KI` (IrLists `sx_pair`, `nat/irl`: `sxa_irlAll`, `sxa_irlSized`,
+`sxa_irlLenTy`, `sxa_irlNthTy`).
+
+Other list facts by induction: `sxa_listAll` (a list for every Nat), `sxa_incInd` (a Nat by its predecessor),
+`sxa_allNat` (instantiate `A. k (sx_isNat k -> ..)` at a class); in Lisp `lst-all` builds the induction from its 2
+cases. A bound variable that a context mentions cannot be generalized (`iald`) or substituted: hide the predicate in a
+local def (`sxa_qN`, `sxa_iq`) or use a fresh variable.

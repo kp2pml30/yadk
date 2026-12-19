@@ -1,0 +1,13 @@
+import "emitv.mm0";
+import "../nat/w3.mm0";
+theorem sxc_wrOctV (X: class): $ sx_isNat X -> sxc_wrOct X $;
+--| The writers over `c_wr_le64` and `c_bk_le32`, `sx_isNat` premises only
+theorem sxc_wr_le64 (X: class): $ sx_isNat X -> sxb_bytes (c_wr_le64 X) = wr_le64 (natv X) $;
+theorem sxc_bk_le32 (X: class): $ sx_isNat X -> sxb_bytes (c_bk_le32 X) = bk_le32 (natv X) $;
+theorem sxc_wr_encMov (I X: class): $ sx_isNat I -> sx_isNat X -> sxb_bytes (c_wr_encMov I X) = wr_encMov (natv I) (natv X) $;
+theorem sxc_wr_header (S: class): $ sx_isNat S -> sxb_bytes (c_wr_header S) = wr_header (natv S) $;
+theorem sxc_bk_eMovI (G X: class): $ sx_isNat G -> sx_isNat X -> sxb_bytes (c_bk_eMovI G X) = bk_eMovI (natv G) (natv X) $;
+theorem sxc_bk_eAbs (O G A: class): $ sx_isNat O -> sx_isNat G -> sx_isNat A ->
+  sxb_bytes (c_bk_eAbs O G A) = bk_eAbs (natv O) (natv G) (natv A) $;
+theorem sxc_bk_eLd (G A: class): $ sx_isNat G -> sx_isNat A -> sxb_bytes (c_bk_eLd G A) = bk_eLd (natv G) (natv A) $;
+theorem sxc_bk_eSt (G A: class): $ sx_isNat G -> sx_isNat A -> sxb_bytes (c_bk_eSt G A) = bk_eSt (natv G) (natv A) $;
