@@ -16,6 +16,16 @@
 			"theorem sxc_p4_entryEnd: $ natv c_p4_entryEnd = x_elf78 $;"
 		],
 		[
+			"out-err-is-ok",
+			"theorem sxc_outErr: $ sxc_out sx_err = bk_error $;",
+			"theorem sxc_outErr: $ sxc_out sx_err = bk_okv bytes_empty $;"
+		],
+		[
+			"ok-bound-2-30",
+			"(c_p4c_ok L D = sx_True <-> paLT (x_addr (p4_extent (p4c_total Ld) (sxb_data G D))) u80000000) $;",
+			"(c_p4c_ok L D = sx_True <-> paLT (x_addr (p4_extent (p4c_total Ld) (sxb_data G D))) u40000000) $;"
+		],
+		[
 			"idx-drops-q",
 			"natv (c_p4c_idx L J M N Q) = p4c_idx Ld (natv J) (natv M) (natv N) (natv Q) $;",
 			"natv (c_p4c_idx L J M N Q) = p4c_idx Ld (natv J) (natv M) (natv N) mz $;"
@@ -55,6 +65,28 @@
 			],
 			"SX/bridge/cc/arith",
 			"sxc_bk_ncells"
+		],
+		[
+			"src-ok-bound-2-30",
+			[
+				[
+					"SX/cc/bk/image.scm",
+					"(nat-lt (c-x-addr (c-p4-extent (c-p4c-total l) d)) #x80000000)",
+					"(nat-lt (c-x-addr (c-p4-extent (c-p4c-total l) d)) #x40000000)"
+				],
+				[
+					"SX/cc/export/bk/image.mm0",
+					"X2)) (sx_B0 (sx_B0",
+					"X2)) (sx_B0"
+				],
+				[
+					"SX/cc/export/bk/image.mm0",
+					"(sx_B1 sx_Z)))))))))))))))))))))))))))))))) $;",
+					"(sx_B1 sx_Z))))))))))))))))))))))))))))))) $;"
+				]
+			],
+			"SX/bridge/cc/image",
+			"sxc_p4c_ok"
 		]
 	]
 }
