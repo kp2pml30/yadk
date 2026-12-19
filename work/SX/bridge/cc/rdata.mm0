@@ -2,6 +2,10 @@ import "top.mm0";
 import "mem.mm0";
 import "tabs.mm0";
 theorem sxc_heapGAt (X: class): $ sx_isc_Heap X -> sxb_ap sxb_heapG X = sxb_heap X $;
+theorem sxc_dataSet (T G X: class): $ sx_isc_Data T X -> ws_isSet (sxb_data G X) $;
+--| The data decoder as a graph, sx-top's `Dd`
+def sxc_ddG {.x: set}: class = $ sxb_fn x (sxb_data (sxb_cvG sxb_codeG) x) $;
+theorem sxc_ddGAt (X: class): $ sx_isc_Data sxt_c_CodeVal X -> sxb_ap sxc_ddG X = sxb_data (sxb_cvG sxb_codeG) X $;
 --| The data of an invocation decodes to the old `r34_data`: the tables, then the heap of the initial memory
 theorem sxc_r34_data (M A B K: class): $ sx_isc_Module M -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat K ->
   sxb_data (sxb_cvG sxb_codeG) (c_r34_data M A B K) = r34_data (sxb_mod M) (sxb_nats A) (natv B) (natv K) $;

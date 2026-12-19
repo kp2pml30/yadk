@@ -21,6 +21,15 @@
 			`(sylc ir_pairEq (Lsyl sxb_idxEq ,a1) (sylc ir_pairEq (Lsyl natvEq ,a2) (Lsyl sxb_ixEq (Lsyl sxb_spEq ,a3)))))
 		(theorem F pub sxc_heapGAt ((X class)) #"sx_isc_Heap X -> sxb_ap sxb_heapG X = sxb_heap X"
 			(with-dummies (y) '(sylc (sxb_apFn sxc_heapCg) sx_indSet sxb_heapSet)))
+		(theorem F sxc_oldCg ((G X Y class)) #"X = Y -> sxb_old G X = sxb_old G Y"
+			`(sylc ir_pairEq (Lsyl natvEq ,a1) (sylc ir_pairEq (Lsyl sxb_spEq ,a2) (Lsyl sxb_spEq ,a3))))
+		(theorem F sxc_dataCg ((G X Y class)) #"X = Y -> sxb_data G X = sxb_data G Y"
+			`(sylc ir_pairEq (Lsyl sxc_oldCg ,a1) (Lsyl sxb_spEq ,a2)))
+		(theorem F pub sxc_dataSet ((T G X class)) #"sx_isc_Data T X -> ws_isSet (sxb_data G X)"
+			'(sylc ir_pairIsSet (Lsyl sxb_oldSet (Lsyl anl sxb_dataInv)) (Lsyl sxb_glSet (Lsyl anr sxb_dataInv))))
+		(def F sxc_ddG ((dummy x set)) class #"sxb_fn x (sxb_data (sxb_cvG sxb_codeG) x)")
+		(theorem F pub sxc_ddGAt ((X class)) #"sx_isc_Data sxt_c_CodeVal X -> sxb_ap sxc_ddG X = sxb_data (sxb_cvG sxb_codeG) X"
+			(with-dummies (y) '(sylc (sxb_apFn sxc_dataCg) sx_indSet sxc_dataSet)))
 		(theorem F pub sxc_r34_data ((M A B K class))
 			#"sx_isc_Module M -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat K -> sxb_data (sxb_cvG sxb_codeG) (c_r34_data M A B K) = r34_data (sxb_mod M) (sxb_nats A) (natv B) (natv K)"
 			(lets ((hK 'anr) (hB '(Lsyl anr anl)) (hA '(Lsyl anr (Lsyl anl anl))) (hM '(Lsyl anl (Lsyl anl anl)))
