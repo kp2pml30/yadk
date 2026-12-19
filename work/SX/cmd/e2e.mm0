@@ -1,0 +1,9 @@
+import "../../R3.1.3/top/r34.mm0";
+--| The command's theorem C, the composite bridge from C to the image IMG and the premises of the main theorem
+--| give `r34_e2e` for IMG: every exiting run of it is silent and a return or a trap of WASM
+theorem sxc_e2e (C: wff) (IMG M Args B K: class) (p r tr bit: set) {k: set}
+  (hc: $ C $) (hb: $ C -> IMG = p4c_image (r34_blocks M) (r34_data M Args B K) $)
+  (hp: $ (ws_valid M /\ fg_room M B (r34_depth M)) /\ (fg_stk (ws_params (fe_fn M mz)) Args /\
+    (paLT K u20 /\ paLT (x_addr (p4_extent (p4c_total (r34_blocks M)) (r34_data M Args B K))) u80000000)) $):
+  $ a64_start IMG p -> x_state IMG p r -> p4c_run IMG p r tr bit ->
+    zEmpty tr /\ ((bit = mz /\ E. k fe_wRet M B Args k) \/ (bit = u1 /\ fe_wTrap M B Args)) $;
