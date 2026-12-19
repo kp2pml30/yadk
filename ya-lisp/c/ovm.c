@@ -32,6 +32,7 @@ static const byte heap[] = {
 #define MINGEN               (1024 * 32) /* free words below which a collection is a full one */
 #define NURSERY              (1024 * 1024 * 2) /* free words a full collection leaves at least */
 #define FREE_RATIO           2 /* and at least the live words over this */
+#define HEADROOM             (1024 * 1024 * 32) /* but at most this many words, 256 MiB */
 #define INITCELLS            100000
 #define allocate(v, size, to) (to = (v)->fp, (v)->fp += size)
 #define A0                   R[*ip]
@@ -179,10 +180,11 @@ static word *gc(struct vm *v, word size, word *regs) {
    if (v->genstart == v->memstart) {
       intptr_t heapsize = v->memend - v->memstart;
       intptr_t nused = heapsize - nfree;
-      intptr_t want = nused / FREE_RATIO > NURSERY ? nused / FREE_RATIO : NURSERY;
+      intptr_t share = nused / FREE_RATIO < HEADROOM ? nused / FREE_RATIO : HEADROOM;
+      intptr_t want = share > NURSERY ? share : NURSERY;
       nfree -= size + MEMPAD; /* what could be cut off */
       if (nfree < want)
-         /* grow to leave the request and want free: the larger of a nursery and a share of the live data */
+         /* grow to leave the request and want free: a share of the live data, within a nursery and the headroom */
          regs = adjust_heap(v, regs, want - nfree + 4096);
       else if (nfree > 3 * want)
          /* shrink halfway to 2 * want free */
