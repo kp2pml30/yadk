@@ -1,6 +1,7 @@
 # The part of an SX program the export takes before recursion (track C): its types and the functions that
 # reach no recursive function, its deps cut the same way; instances only of such functions
-#   (sx-cc-slice PROGRAM [PREFIX [((DEP-PROGRAM . PREFIX) ...)]])   the arguments of sx-export for that part
+#   (sx-cc-slice PROGRAM [PREFIX [((DEP-PROGRAM . PREFIX) ...)]])   the arguments of sx-export for that part,
+#                                                                    typing best-effort
 #   (sx-cc-blocked PROGRAM)                                          ((F . RECURSIVE-CALLEES) ...) left out
 (define-library (SX cc export slice)
 	(import (owl toplevel)
@@ -56,4 +57,5 @@
 					(prefix (if (pair? opts) (car opts) ""))
 					(dep-prefixes (if (and (pair? opts) (pair? (cdr opts))) (cadr opts) '())))
 				(list (cut1 prog (map cdr deps)) prefix
-					(map (λ (e) (cons (cond ((assoc (car e) deps) => cdr) (else (car e))) (cdr e))) dep-prefixes))))))
+					(map (λ (e) (cons (cond ((assoc (car e) deps) => cdr) (else (car e))) (cdr e))) dep-prefixes)
+					'best)))))
