@@ -1,4 +1,5 @@
 import "../enc/types.mm0";
+import "../rec/size.mm0";
 theorem sxe_sym (A B: class) (h: $ A = B $): $ B = A $;
 theorem sxe_neTr (A B C: class) (h: $ A = B $) (k: $ ~ B = C $): $ ~ A = C $;
 theorem sxe_eqJoin (A B C: class) (h: $ A = C $) (k: $ B = C $): $ A = B $;
@@ -15,3 +16,7 @@ theorem sxe_orL (a b: wff) (h: $ a $): $ a \/ b $;
 theorem sxe_orR (a b: wff) (h: $ b $): $ a \/ b $;
 theorem sxe_nor (a b: wff) (h: $ ~ a $) (k: $ ~ b $): $ ~ (a \/ b) $;
 theorem sxe_msNe (A B: class) (h: $ pNat A $) (k: $ pNat B $) (n: $ ~ A = B $): $ ~ ms A = ms B $;
+theorem sxe_tb0Nat (A: class) (h: $ pNat A $): $ pNat (Tb0 A) $;
+theorem sxe_tb1Nat (A: class) (h: $ pNat A $): $ pNat (Tb1 A) $;
+theorem sxe_sized (S L: class) (h: $ ws_isSet S $) (k: $ ws_isSet L $) (l: $ sx_lsized L $): $ sx_sized (sx_node S L) $;
+theorem sxe_lsized (A T: class) (h: $ ws_isSet A $) (k: $ ws_isSet T $) (l: $ sx_sized A $) (m: $ sx_lsized T $): $ sx_lsized (ws_pr A T) $;
