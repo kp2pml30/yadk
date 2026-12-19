@@ -5,7 +5,7 @@
 		(core mm1)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(prefix (only (SX bridge bridge) F) SX/bridge/bridge:))
-	(export F sxb-numv sxb-num-nat sxb-flat sxb-sx-chain sxb-sx-numv sxb-proj sxb-exps sxb-decl-value sxb-bridge sxb-lit-elem sxb-sx-list num-add)
+	(export F sxb-numv sxb-num-nat sxb-flat sxb-sx-chain sxb-sx-numv sxb-proj sxb-exps sxb-decl-value sxb-bridge sxb-lit-elem sxb-sx-list sxb-num-add)
 	(begin
 		(define F (unit "SX/bridge/bytes"))
 		(import-unit F SX/bridge/bridge:F)
@@ -70,11 +70,11 @@
 						(mEqTrd (sylc (!! sxb_catCons i b j k m w) (La1i ,(sxb-num-nat (- n 1))) anr)
 							(sylc ws_consEq2 ,refl ,(step (- n 1))))))))))
 		# `pAdd A B = C` for the canonical terms of a, b and a + b
-		(define (num-add a b)
+		(define (sxb-num-add a b)
 			(cond ((= a 0) `(Tadd01 ,(sxb-num-nat b)))
 				((= b 0) `(Tadd02 ,(sxb-num-nat a)))
 				(else
-					(lets ((a2 (quotient a 2)) (b2 (quotient b 2)) (pa (sxb-num-nat a2)) (pb (sxb-num-nat b2)) (s (num-add a2 b2)))
+					(lets ((a2 (quotient a 2)) (b2 (quotient b 2)) (pa (sxb-num-nat a2)) (pb (sxb-num-nat b2)) (s (sxb-num-add a2 b2)))
 						(cond
 							((and (even? a) (even? b)) `(mEqTr (Taddb00 ,pa ,pb) (ax_mp ,s Tb0eq)))
 							((even? a) `(mEqTr (Taddb01 ,pa ,pb) (ax_mp ,s Tb1eq)))
@@ -99,7 +99,7 @@
 								(lets ((n (sxb-numv (caddr t))) (m (- l n)))
 									(node (go (cadddr t) m (+ k n)) (go (cadr t) n k)
 										(λ (eb ea sq)
-											(tr `(sxn_syl3 ws_catEq ,refl (La1i (ax_mp ,(num-add n m) Teqcom)) ,refl)
+											(tr `(sxn_syl3 ws_catEq ,refl (La1i (ax_mp ,(sxb-num-add n m) Teqcom)) ,refl)
 												`(sxn_syl3 (!! sxb_catAss i b j k m w) (La1i ,(sxb-num-nat n)) (La1i ,(sxb-num-nat m)) ,sq)
 												`(sxn_syl3 ws_catEq ,refl ,refl ,eb) ea)))))))
 						# EQ `T = seq_cons ..E`

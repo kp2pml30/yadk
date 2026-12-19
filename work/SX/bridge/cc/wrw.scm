@@ -6,7 +6,7 @@
 		(SX bridge nat tac)
 		(only (SX bridge nat eqs) sxn-case)
 		(only (SX bridge bridge) sxb-isnat sxb-natv sxb-num sxb-unary)
-		(only (SX bridge bytes) sxb-proj sxb-exps num-add)
+		(only (SX bridge bytes) sxb-proj sxb-exps sxb-num-add)
 		(only (SX bridge nat arith) up)
 		(only (SX bridge nat lsum) lst-all ih with-sets tsub ws-x)
 		(prefix (only (SX bridge cc emitw) F) SX/bridge/cc/emitw:)
@@ -22,19 +22,16 @@
 		(import-unit F SX/bridge/cc/range:F)
 		(define refl '(La1i mEqId))
 		# `x_at` is `ws_at`, whose cons laws `ws_atCons0`, `ws_atConsS` give the lookup by induction on the list
-		(theorem F sxw_xatWs ((M I class)) #"x_at M I = ws_at M I" 'mEqId)
-		(theorem F sxw_atAt ((S I class) (x set) (bound i b set))
-			#"x ec. ws_at S I <-> E. i E. b (i = I /\ bytes_at S i b /\ x es. b)"
-			'(!! mBeta aux1 @ !! exeqd i @ !! exeqd b @ aneq2d elemEq))
-		(theorem F sxw_atNil ((I class) (bound x i b set)) #"ws_at bytes_empty I = mz"
-			'(!! ax_gen x (ibii (Lsyl (!! eex i (!! eex b (Lsyl (absurd bytes_emptyAt) anlr))) (bi1i (!! sxw_atAt i b)))
+		(theorem F sxww_xatWs ((M I class)) #"x_at M I = ws_at M I" 'mEqId)
+		(theorem F sxww_atNil ((I class) (bound x i b set)) #"ws_at bytes_empty I = mz"
+			'(!! ax_gen x (ibii (Lsyl (!! eex i (!! eex b (Lsyl (absurd bytes_emptyAt) anlr))) (bi1i (!! ws_atAt i b)))
 				(absurd mNoBits))))
 		(define nat-hT '(Lsyl sx_natSized (!! sxb_natTE x)))
 		(define b-seq '(!! sxb_bytesSeq i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1 (!! sxb_natTE a1) (Lsyl ws_univ (Lsyl ws_natSet (Lsyl natvNat (!! sxb_natTE a1))))))
 		(define (at-psi) '(wceq (ws_at (sxb_bytes (ws_fst (cv p))) (natv (ws_snd (cv p)))) (natv (list_nth_or (ws_fst (cv p)) (ws_snd (cv p)) (sx_Z)))))
-		(theorem F sxw_atL ((L K class)) #"sx_isList sxt_Nat L -> sx_isNat K -> ws_at (sxb_bytes L) (natv K) = natv (list_nth_or L K sx_Z)"
+		(theorem F sxww_atL ((L K class)) #"sx_isList sxt_Nat L -> sx_isNat K -> ws_at (sxb_bytes L) (natv K) = natv (list_nth_or L K sx_Z)"
 			(lets ((nthN (mp* 'sxa_nthN '(La1i sxa_nilSized) '(Lsyl sx_indSet Lid) '(La1i sx_Z_set)))
-					(nil (tr `(sylc ws_atEq (La1i sxb_bytesNil) ,refl) '(La1i (!! sxw_atNil r s t)) (sym (tr `(Lsyl natvEq ,nthN) '(La1i natv_Z)))))
+					(nil (tr `(sylc ws_atEq (La1i sxb_bytesNil) ,refl) '(La1i (!! sxww_atNil r s t)) (sym (tr `(Lsyl natvEq ,nthN) '(La1i natv_Z)))))
 					# the step's context C: `((x ec. sxt_Nat /\ sx_isList sxt_Nat l) /\ IH) /\ sx_isNat y`, then the case of y
 					(xN `(Lsyl (!! sxb_natTE x) ,(an 'l 'l 'l)))
 					(lT (an 'l 'l 'r))
@@ -52,7 +49,7 @@
 				(tsub (lst-all (at-psi) '(sxt_Nat) nil `(casesda ,cz ,cs)) (list (cons 'hT nat-hT)))))
 		# `c_x_at` is the old lookup everywhere: past the end both are `mz`; `c_x_atTy` types it
 		(theorem F pub sxc_x_at ((T K class)) #"sx_isList sxt_Nat T -> sx_isNat K -> natv (c_x_at T K) = x_at (sxb_bytes T) (natv K)"
-			'(exp @ Lsyl Teqcom @ mEqTrd (La1i sxw_xatWs) (imp sxw_atL)))
+			'(exp @ Lsyl Teqcom @ mEqTrd (La1i sxww_xatWs) (imp sxww_atL)))
 		(theorem F pub sxc_wr_sys ((T K class))
 			#"sx_isList sxt_Nat T -> sx_isNat K -> (c_wr_sys T K = sx_True <-> wr_sys (sxb_bytes T) (natv K))"
 			(lets ((aT '(sylc c_x_atTy anl anr)))
@@ -73,28 +70,28 @@
 		(define (cons-t h l) `(sylc sx_isList_Cons (Lsyl sx_isNat_el ,h) ,l))
 		(define nil-t '(La1i sx_isList_Nil))
 		(define app-ct '(!! sxbl_appCT x2 l2 w2 v2 a2 (Lsyl sx_natSized (!! sxb_natTE a2))))
-		(theorem F sxw_shN ((A class)) #"sx_isNat A -> list_shift sx_Nil A = sx_Nil"
+		(theorem F sxww_shN ((A class)) #"sx_isNat A -> list_shift sx_Nil A = sx_Nil"
 			(mp* 'sxbg_shiftNil '(La1i sx_Nil_set) '(Lsyl sx_indSet Lid) '(La1i sxa_nilSized) '(La1i sx_headNode)))
-		(theorem F sxw_shC ((H L A class))
+		(theorem F sxww_shC ((H L A class))
 			#"sx_isNat H -> sx_isList sxt_Nat L -> sx_isNat A -> list_shift (sx_Cons H L) A = sx_Cons (nat_add H A) (list_shift L A)"
 			(let ((cL (cons-t (an 'l 'l) (an 'l 'r))))
 				`(exp @ exp ,(tr (mp* 'sxbg_shiftCons (set-of cL) (set-of 'anr) (lsz cL) cons-nn)
 					`(sylc sx_Cons_eq (sylc nat_addEq (La1i sx_arg1Node) ,refl) (sylc list_shiftEq (La1i sx_arg2Node) ,refl))))))
-		(theorem F sxw_oN ((T class)) #"sx_isList sxt_Nat T -> natv (c_wr_off_sum T sx_Nil) = mz"
+		(theorem F sxww_oN ((T class)) #"sx_isList sxt_Nat T -> natv (c_wr_off_sum T sx_Nil) = mz"
 			(tr `(Lsyl natvEq ,(mp* 'sxc_offN (set-of 'Lid) '(La1i sxa_nilSized))) '(La1i natv_Z)))
-		(theorem F sxw_oC ((T H L class))
+		(theorem F sxww_oC ((T H L class))
 			#"sx_isList sxt_Nat T -> sx_isNat H -> sx_isList sxt_Nat L -> natv (c_wr_off_sum T (sx_Cons H L)) = pAdd (wr_insLen (sxb_bytes T) (natv H)) (natv (c_wr_off_sum T L))"
 			(lets ((lT (an 'l 'l)) (nH (an 'l 'r)))
 				`(exp @ exp ,(tr `(Lsyl natvEq ,(mp* 'sxc_offC (set-of lT) (set-of nH) (set-of 'anr) (lsz (cons-t nH 'anr))))
 					`(sylc sxa_addV (sylc c_wr_insLenTy ,lT ,nH) (sylc c_wr_off_sumTy ,lT anr))
 					`(sylc pAddEq (sylc sxc_wr_insLen ,lT ,nH) ,refl)))))
-		(theorem F sxw_addAss ((X Y Z class))
+		(theorem F sxww_addAss ((X Y Z class))
 			#"sx_isNat X -> sx_isNat Y -> sx_isNat Z -> nat_add (nat_add X Y) Z = nat_add X (nat_add Y Z)"
 			(lets ((nX (an 'l 'l)) (nY (an 'l 'r)) (xy `(sylc nat_addTy ,nX ,nY)) (yz `(sylc nat_addTy ,nY anr))
 					(v (tr `(sylc sxa_addV ,xy anr) `(sylc pAddEq (sylc sxa_addV ,nX ,nY) ,refl) `(Daddass ,(pn nX) ,(pn nY) ,(pn 'anr))
 						(sym `(sylc pAddEq ,refl (sylc sxa_addV ,nY anr))) (sym `(sylc sxa_addV ,nX ,yz)))))
 				`(exp @ exp @ Lmpd ,v (sylc natvInj (sylc nat_addTy ,xy anr) (sylc nat_addTy ,nX ,yz)))))
-		(theorem F sxw_addZ ((X class)) #"sx_isNat X -> nat_add X sx_Z = X"
+		(theorem F sxww_addZ ((X class)) #"sx_isNat X -> nat_add X sx_Z = X"
 			`(Lmpd ,(tr '(sylc sxa_addV Lid (La1i sx_isNat_Z)) `(sylc pAddEq ,refl (La1i natv_Z)) `(Lsyl pAdd0 ,(pn 'Lid)))
 				(sylc natvInj (sylc nat_addTy Lid (La1i sx_isNat_Z)) Lid)))
 		# list inductions whose PSI is `H1 -> H2 -> EQ`: in the step, C lifted from `(C /\ H1) /\ H2`, the head and the tail
@@ -105,73 +102,73 @@
 		(define (by-list psi nil cns) `(Lmpd (La1i sx_isNat_Z) ,(lst-all psi '(sxt_Nat) nil cns)))
 		(define (oa-psi) '(wi (sx_isList sxt_Nat T) (wi (sx_isList sxt_Nat B)
 			(wceq (natv (c_wr_off_sum T (list_append (ws_fst (cv p)) B))) (pAdd (natv (c_wr_off_sum T (ws_fst (cv p)))) (natv (c_wr_off_sum T B)))))))
-		(theorem F sxw_oApp ((T A B class))
+		(theorem F sxww_oApp ((T A B class))
 			#"sx_isList sxt_Nat A -> sx_isList sxt_Nat T -> sx_isList sxt_Nat B -> natv (c_wr_off_sum T (list_append A B)) = pAdd (natv (c_wr_off_sum T A)) (natv (c_wr_off_sum T B))"
 			(lets ((lT '(Lsyl anr anl))
 					(nil (tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl (Lsyl sxbl_appN ,(set-of 'anr))))
-						(sym (tr `(sylc pAddEq (Lsyl sxw_oN ,lT) ,refl) `(Dadd01 ,(pn `(sylc c_wr_off_sumTy ,lT anr)))))))
+						(sym (tr `(sylc pAddEq (Lsyl sxww_oN ,lT) ,refl) `(Dadd01 ,(pn `(sylc c_wr_off_sumTy ,lT anr)))))))
 					(pl (pn `(sylc c_wr_off_sumTy ,lT ,lL))) (pb (pn `(sylc c_wr_off_sumTy ,lT anr)))
 					(cns (tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl ,(mp* app-ct `(Lsyl sx_isNat_el ,xN) lL (set-of 'anr))))
-						(mp* 'sxw_oC lT xN `(sylc sxc_appendT ,lL anr))
+						(mp* 'sxww_oC lT xN `(sylc sxc_appendT ,lL anr))
 						`(sylc pAddEq ,refl ,(ih2 (oa-psi)))
 						(sym `(Daddass (La1i wr_insLenNat) ,pl ,pb))
-						(sym `(sylc pAddEq ,(mp* 'sxw_oC lT xN lL) ,refl)))))
+						(sym `(sylc pAddEq ,(mp* 'sxww_oC lT xN lL) ,refl)))))
 				(by-list (oa-psi) `(exp @ exp ,nil) `(exp @ exp ,cns))))
 		(define (sa-psi) '(wi (sx_isList sxt_Nat Y) (wi (sx_isNat A)
 			(wceq (list_shift (list_append (ws_fst (cv p)) Y) A) (list_append (list_shift (ws_fst (cv p)) A) (list_shift Y A))))))
-		(theorem F sxw_shApp ((X Y A class))
+		(theorem F sxww_shApp ((X Y A class))
 			#"sx_isList sxt_Nat X -> sx_isList sxt_Nat Y -> sx_isNat A -> list_shift (list_append X Y) A = list_append (list_shift X A) (list_shift Y A)"
 			(lets ((lY '(Lsyl anr anl))
 					(nil (tr `(sylc list_shiftEq (Lsyl sxbl_appN ,(set-of lY)) ,refl)
-						(sym (tr '(sylc list_appendEq (Lsyl sxw_shN anr) (La1i mEqId)) `(Lsyl sxbl_appN ,(set-of `(sylc list_shiftTy ,lY anr)))))))
+						(sym (tr '(sylc list_appendEq (Lsyl sxww_shN anr) (La1i mEqId)) `(Lsyl sxbl_appN ,(set-of `(sylc list_shiftTy ,lY anr)))))))
 					(xa `(sylc nat_addTy ,xN anr))
 					(cns (tr `(sylc list_shiftEq ,(mp* app-ct `(Lsyl sx_isNat_el ,xN) lL (set-of lY)) ,refl)
-						(mp* 'sxw_shC xN `(sylc sxc_appendT ,lL ,lY) 'anr)
+						(mp* 'sxww_shC xN `(sylc sxc_appendT ,lL ,lY) 'anr)
 						`(sylc sx_Cons_eq ,refl ,(ih2 (sa-psi)))
-						(sym (tr `(sylc list_appendEq ,(mp* 'sxw_shC xN lL 'anr) ,refl)
+						(sym (tr `(sylc list_appendEq ,(mp* 'sxww_shC xN lL 'anr) ,refl)
 							(mp* app-ct `(Lsyl sx_isNat_el ,xa) `(sylc list_shiftTy ,lL anr) (set-of `(sylc list_shiftTy ,lY anr))))))))
 				(by-list (sa-psi) `(exp @ exp ,nil) `(exp @ exp ,cns))))
 		(define (ss-psi) '(wi (sx_isNat C) (wi (sx_isNat A)
 			(wceq (list_shift (list_shift (ws_fst (cv p)) C) A) (list_shift (ws_fst (cv p)) (nat_add C A))))))
-		(theorem F sxw_shSh ((X C A class))
+		(theorem F sxww_shSh ((X C A class))
 			#"sx_isList sxt_Nat X -> sx_isNat C -> sx_isNat A -> list_shift (list_shift X C) A = list_shift X (nat_add C A)"
 			(lets ((nC '(Lsyl anr anl))
-					(nil (tr `(sylc list_shiftEq (Lsyl sxw_shN ,nC) ,refl) '(Lsyl sxw_shN anr) (sym `(Lsyl sxw_shN (sylc nat_addTy ,nC anr)))))
-					(cns (tr `(sylc list_shiftEq ,(mp* 'sxw_shC xN lL nC) ,refl)
-						(mp* 'sxw_shC `(sylc nat_addTy ,xN ,nC) `(sylc list_shiftTy ,lL ,nC) 'anr)
-						`(sylc sx_Cons_eq ,(mp* 'sxw_addAss xN nC 'anr) ,(ih2 (ss-psi)))
-						(sym (mp* 'sxw_shC xN lL `(sylc nat_addTy ,nC anr))))))
+					(nil (tr `(sylc list_shiftEq (Lsyl sxww_shN ,nC) ,refl) '(Lsyl sxww_shN anr) (sym `(Lsyl sxww_shN (sylc nat_addTy ,nC anr)))))
+					(cns (tr `(sylc list_shiftEq ,(mp* 'sxww_shC xN lL nC) ,refl)
+						(mp* 'sxww_shC `(sylc nat_addTy ,xN ,nC) `(sylc list_shiftTy ,lL ,nC) 'anr)
+						`(sylc sx_Cons_eq ,(mp* 'sxww_addAss xN nC 'anr) ,(ih2 (ss-psi)))
+						(sym (mp* 'sxww_shC xN lL `(sylc nat_addTy ,nC anr))))))
 				(by-list (ss-psi) `(exp @ exp ,nil) `(exp @ exp ,cns))))
 		(define (sz-psi) '(wceq (list_shift (ws_fst (cv p)) (sx_Z)) (ws_fst (cv p))))
-		(theorem F sxw_shZ ((X class)) #"sx_isList sxt_Nat X -> list_shift X sx_Z = X"
+		(theorem F sxww_shZ ((X class)) #"sx_isList sxt_Nat X -> list_shift X sx_Z = X"
 			(lets ((xN0 '(Lsyl (!! sxb_natTE x) (Lsyl anl (Lsyl anl anl)))) (lL0 '(Lsyl anr (Lsyl anl anl))))
-				(by-list (sz-psi) '(La1i (ax_mp sx_isNat_Z sxw_shN))
-					(tr (mp* 'sxw_shC xN0 lL0 '(La1i sx_isNat_Z)) `(sylc sx_Cons_eq (Lsyl sxw_addZ ,xN0) ,(ih (sz-psi) '(La1i sx_isNat_Z)))))))
+				(by-list (sz-psi) '(La1i (ax_mp sx_isNat_Z sxww_shN))
+					(tr (mp* 'sxww_shC xN0 lL0 '(La1i sx_isNat_Z)) `(sylc sx_Cons_eq (Lsyl sxww_addZ ,xN0) ,(ih (sz-psi) '(La1i sx_isNat_Z)))))))
 		# binary induction on W for every start a: the sum over `a + nat_range W` closes `wr_off` from a to `a + W`
-		(def F local sxw_offQ ((T W class) (dummy a set)) wff
+		(def F local sxww_offQ ((T W class) (dummy a set)) wff
 			#"A. a (sx_isNat a -> pAdd (natv (c_wr_off_sum T (list_shift (nat_range W) a))) (wr_off (sxb_bytes T) (natv a)) = wr_off (sxb_bytes T) (pAdd (natv a) (natv W)))")
-		(theorem F sxw_offQW ((T W V class) (bound a set)) #"W = V -> (sxw_offQ T W <-> sxw_offQ T V)"
+		(theorem F sxww_offQW ((T W V class) (bound a set)) #"W = V -> (sxww_offQ T W <-> sxww_offQ T V)"
 			`(!! aleqd a (imeqd (La1i biid) (Teqeqd (sylc pAddEq (Lsyl natvEq (sylc c_wr_off_sumEq ,refl (sylc list_shiftEq (Lsyl nat_rangeEq Lid) ,refl))) ,refl)
 				(Lsyl wrImg_offCong (sylc pAddEq ,refl (Lsyl natvEq Lid)))))))
-		(theorem F sxw_offQU ((T W A class) (bound a b set))
-			#"sxw_offQ T W -> sx_isNat A -> pAdd (natv (c_wr_off_sum T (list_shift (nat_range W) A))) (wr_off (sxb_bytes T) (natv A)) = wr_off (sxb_bytes T) (pAdd (natv A) (natv W))"
+		(theorem F sxww_offQU ((T W A class) (bound a b set))
+			#"sxww_offQ T W -> sx_isNat A -> pAdd (natv (c_wr_off_sum T (list_shift (nat_range W) A))) (wr_off (sxb_bytes T) (natv A)) = wr_off (sxb_bytes T) (pAdd (natv A) (natv W))"
 			`(!! sxa_allNat a b (Teqeqd (sylc pAddEq (Lsyl natvEq (sylc c_wr_off_sumEq ,refl (sylc list_shiftEq ,refl Lid))) (Lsyl wrImg_offCong (Lsyl natvEq Lid)))
 				(Lsyl wrImg_offCong (sylc pAddEq (Lsyl natvEq Lid) ,refl)))))
-		(define offC '(Lsyl (!! sxw_offQW a3) Lid))
-		(define qu '(!! sxw_offQU a3 b3))
+		(define offC '(Lsyl (!! sxww_offQW a3) Lid))
+		(define qu '(!! sxww_offQU a3 b3))
 		(define (offIH path) `(Lsyl (!! sx_abE w v ,offC) ,path))
 		(define (off-z)
-			`(!! iald a @ exp ,(tr `(sylc pAddEq ,(tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl ,(tr `(sylc list_shiftEq (La1i sxbg_rangeZ) ,refl) '(Lsyl sxw_shN anr))))
-						'(Lsyl sxw_oN anl)) ,refl)
+			`(!! iald a @ exp ,(tr `(sylc pAddEq ,(tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl ,(tr `(sylc list_shiftEq (La1i sxbg_rangeZ) ,refl) '(Lsyl sxww_shN anr))))
+						'(Lsyl sxww_oN anl)) ,refl)
 				`(Dadd01 (Lsyl wr_offNat ,(pn 'anr)))
 				(sym `(Lsyl wrImg_offCong ,(tr `(sylc pAddEq ,refl (La1i natv_Z)) `(Lsyl pAdd0 ,(pn 'anr))))))))
 		# a step at x, from T's typing G, x's typing NX, its IH QX, NZ (`~ x = sx_Z` for sx_B0) and a's typing NA
 		(define (off-b0 g nx qx nz na)
 			(lets ((rT `(Lsyl nat_rangeTy ,nx)) (sT `(sylc list_shiftTy ,rT ,nx)) (xa `(sylc nat_addTy ,nx ,na))
 					(s1T `(sylc list_shiftTy ,rT ,na)) (s2T `(sylc list_shiftTy ,rT ,xa))
-					(shE (tr `(sylc list_shiftEq (sylc sxbg_range0 ,nx ,nz) ,refl) (mp* 'sxw_shApp rT sT na)
-						`(sylc list_appendEq ,refl ,(mp* 'sxw_shSh rT nx na))))
-					(oE (tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl ,shE)) (mp* 'sxw_oApp s1T g s2T)))
+					(shE (tr `(sylc list_shiftEq (sylc sxbg_range0 ,nx ,nz) ,refl) (mp* 'sxww_shApp rT sT na)
+						`(sylc list_appendEq ,refl ,(mp* 'sxww_shSh rT nx na))))
+					(oE (tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl ,shE)) (mp* 'sxww_oApp s1T g s2T)))
 					(p1 (pn `(sylc c_wr_off_sumTy ,g ,s1T))) (p2 (pn `(sylc c_wr_off_sumTy ,g ,s2T)))
 					(px (pn nx)) (pa (pn na)) (vxa `(sylc sxa_addV ,nx ,na)))
 				(tr `(sylc pAddEq ,oE ,refl) `(sylc pAddEq (Daddcom ,p1 ,p2) ,refl) `(Daddass ,p2 ,p1 (Lsyl wr_offNat ,pa))
@@ -185,12 +182,12 @@
 					(s1T `(sylc list_shiftTy ,rT ,na)) (s2T `(sylc list_shiftTy ,rT ,xa))
 					(dT `(Lsyl nat_dblTy ,nx)) (oneT (cons-t dT nil-t)) (inT `(sylc sxc_appendT ,sT ,oneT))
 					(da `(sylc nat_addTy ,dT ,na)) (oneA (cons-t da nil-t))
-					(sh1 (tr `(sylc list_shiftEq (Lsyl sxbg_range1 ,nx) ,refl) (mp* 'sxw_shApp rT inT na)))
-					(shIn (tr (mp* 'sxw_shApp sT oneT na) `(sylc list_appendEq ,(mp* 'sxw_shSh rT nx na)
-						,(tr (mp* 'sxw_shC dT nil-t na) `(sylc sx_Cons_eq ,refl (Lsyl sxw_shN ,na))))))
-					(oSh (tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl ,sh1)) (mp* 'sxw_oApp s1T g `(sylc list_shiftTy ,inT ,na))
-						`(sylc pAddEq ,refl ,(tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl ,shIn)) (mp* 'sxw_oApp s2T g oneA)
-							`(sylc pAddEq ,refl ,(tr (mp* 'sxw_oC g da nil-t) `(sylc pAddEq ,refl (Lsyl sxw_oN ,g)) '(Lsyl pAdd0 (La1i wr_insLenNat))))))))
+					(sh1 (tr `(sylc list_shiftEq (Lsyl sxbg_range1 ,nx) ,refl) (mp* 'sxww_shApp rT inT na)))
+					(shIn (tr (mp* 'sxww_shApp sT oneT na) `(sylc list_appendEq ,(mp* 'sxww_shSh rT nx na)
+						,(tr (mp* 'sxww_shC dT nil-t na) `(sylc sx_Cons_eq ,refl (Lsyl sxww_shN ,na))))))
+					(oSh (tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl ,sh1)) (mp* 'sxww_oApp s1T g `(sylc list_shiftTy ,inT ,na))
+						`(sylc pAddEq ,refl ,(tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl ,shIn)) (mp* 'sxww_oApp s2T g oneA)
+							`(sylc pAddEq ,refl ,(tr (mp* 'sxww_oC g da nil-t) `(sylc pAddEq ,refl (Lsyl sxww_oN ,g)) '(Lsyl pAdd0 (La1i wr_insLenNat))))))))
 					(p1 (pn `(sylc c_wr_off_sumTy ,g ,s1T))) (p2 (pn `(sylc c_wr_off_sumTy ,g ,s2T)))
 					(pfd '(La1i wr_insLenNat)) (p2fd `(sylc pAddNat ,p2 ,pfd))
 					(px (pn nx)) (pa (pn na)) (vxa `(sylc sxa_addV ,nx ,na))
@@ -209,8 +206,8 @@
 					`(Daddcom ,pfd (Lsyl wr_offNat ,pK)) `(sylc pAddEq ,refl ,fd) (sym `(Lsyl wr_offSucc ,pK))
 					`(Lsyl wrImg_offCong ,(tr `(Lsyl Tsuceq ,keq) (sym `(sylc pAddS ,pa (sylc pAddNat ,px ,px)))
 						(sym `(sylc pAddEq ,refl (Lsyl natv_B1 ,nx))))))))
-		(theorem F sxw_offAll ((T W class) (bound a w v x set)) #"sx_isList sxt_Nat T -> sx_isNat W -> sxw_offQ T W"
-			(let ((K '(cab w (sxw_offQ T (cv w)))))
+		(theorem F sxww_offAll ((T W class) (bound a w v x set)) #"sx_isList sxt_Nat T -> sx_isNat W -> sxww_offQ T W"
+			(let ((K '(cab w (sxww_offQ T (cv w)))))
 				`(exp @ Lsyl (!! sx_abE w v ,offC) @ Lmpd anr @ Lsyl
 					(! sxa_natIndD (sx_isList sxt_Nat T) ,K W x
 						(Lsyl (ax_mp sx_Z_set (!! sx_abI w v ,offC)) ,(off-z))
@@ -222,10 +219,10 @@
 		(theorem F pub sxc_wr_off ((T K class)) #"sx_isList sxt_Nat T -> sx_isNat K -> natv (c_wr_off T K) = wr_off (sxb_bytes T) (natv K)"
 			(lets ((rT '(Lsyl nat_rangeTy anr))
 					(w0 (tr '(La1i (ax_mp natv_Z wrImg_offCong)) '(La1i wr_offZero))))
-				`(exp ,(tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl ,(sym `(Lsyl sxw_shZ ,rT))))
+				`(exp ,(tr `(Lsyl natvEq (sylc c_wr_off_sumEq ,refl ,(sym `(Lsyl sxww_shZ ,rT))))
 					(sym `(Lsyl pAdd0 ,(pn `(sylc c_wr_off_sumTy anl (sylc list_shiftTy ,rT (La1i sx_isNat_Z))))))
 					`(sylc pAddEq ,refl ,(sym w0))
-					`(sylc ,qu (sylc (!! sxw_offAll a4 w4 v4 x4) anl anr) (La1i sx_isNat_Z))
+					`(sylc ,qu (sylc (!! sxww_offAll a4 w4 v4 x4) anl anr) (La1i sx_isNat_Z))
 					`(Lsyl wrImg_offCong ,(tr `(sylc pAddEq (La1i natv_Z) ,refl) `(Dadd01 ,(pn 'anr))))))))
 		# the callers of `c_wr_off`
 		(theorem F pub sxc_wr_rip ((T K class))
@@ -263,7 +260,7 @@
 				(sxb-exps 2 (tr `(sylc sxa_addV (La1i c_x_elf78Ty) (sylc nat_addTy ,oT ,lT))
 					`(sylc pAddEq (La1i sxc_x_elf78) ,(tr `(sylc sxa_addV ,oT ,lT) `(sylc pAddEq (sylc sxc_wr_off ,(p 1) ,(p 2)) ,lD)))))))
 		# the header is `x_elf78` octets: `wr_ehdr` and `wr_align` by their old sequences, each `c_wr_le64` by its 8 conses
-		(theorem F sxw_appLen ((A B class))
+		(theorem F sxww_appLen ((A B class))
 			#"sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> ws_len (sxb_bytes (list_append A B)) = pAdd (ws_len (sxb_bytes A)) (ws_len (sxb_bytes B))"
 			`(exp @ mEqTrd (Lsyl ws_lenEq (sylc sxc_bytesAppend anl anr)) (Lsyl ws_lenOf (sylc seq_catSeq (Lsyl ,b-seq anl) (Lsyl ,b-seq anr)))))
 		# `G -> sx_isList sxt_Nat L /\ ws_len (sxb_bytes L) = ms (.. X)` for TPS, `G -> sx_isNat H` of L's heads, over BASE's tail of length X
@@ -274,21 +271,21 @@
 						(exp (iand (sylc sx_isList_Cons ,tp (Lsyl anl anr))
 							(mEqTrd (sylc (!! sxb_bytesLen i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1 (!! sxb_natTE a1)) ,tp (Lsyl anl anr)) (Lsyl Tsuceq (Lsyl anr anr)))))))))
 		(define (len-chain tps) (len-on tps '(iand (La1i sx_isList_Nil) (La1i sxb_bytesLenNil))))
-		(theorem F sxw_le64Len ((X class)) (string-append "sx_isNat X -> ws_len (sxb_bytes (c_wr_le64 X)) = " (sxb-num 8))
+		(theorem F sxww_le64Len ((X class)) (string-append "sx_isNat X -> ws_len (sxb_bytes (c_wr_le64 X)) = " (sxb-num 8))
 			(lets ((hs (let loop ((k 0) (h 'Lid)) (if (= k 8) '() (cons h (loop (+ k 1) `(Lsyl c_wr_hiTy ,h))))))
 					(tps (append (map (λ (h) `(Lsyl c_wr_loTy ,h)) (take hs 7)) (list (list-ref hs 7)))))
 				`(mEqTrd (Lsyl anr ,(len-chain tps)) ,(sym (sxb-unary 8)))))
 		(define (old-len sx seq) `(mEqTrd (La1i (ax_mp ,sx ws_lenEq)) (La1i (ax_mp (ax_mp ,seq (bi1i seq_bytes)) ws_lenOf))))
-		(theorem F sxw_hdrLen ((S class)) #"sx_isNat S -> ws_len (sxb_bytes (c_wr_header S)) = x_elf78"
+		(theorem F sxww_hdrLen ((S class)) #"sx_isNat S -> ws_len (sxb_bytes (c_wr_header S)) = x_elf78"
 			(lets ((tE '(La1i c_wr_ehdrTy)) (tL '(Lsyl c_wr_le64Ty Lid)) (tA '(La1i c_wr_alignTy))
-					(a2 `(sylc sxc_appendT ,tL ,tA)) (a3 `(sylc sxc_appendT ,tL ,a2)) (lenL '(Lsyl sxw_le64Len Lid)))
-				(tr `(sylc sxw_appLen ,tE ,a3)
+					(a2 `(sylc sxc_appendT ,tL ,tA)) (a3 `(sylc sxc_appendT ,tL ,a2)) (lenL '(Lsyl sxww_le64Len Lid)))
+				(tr `(sylc sxww_appLen ,tE ,a3)
 					`(sylc pAddEq ,(old-len 'sxc_wr_ehdr 'wrImg_ehdrSeq)
-						,(tr `(sylc sxw_appLen ,tL ,a2)
-							`(sylc pAddEq ,lenL ,(tr `(sylc sxw_appLen ,tL ,tA) `(sylc pAddEq ,lenL ,(old-len 'sxc_wr_align 'wrImg_alignSeq)) `(La1i ,(num-add 8 8))))
-							`(La1i ,(num-add 8 16))))
-					`(La1i ,(num-add 96 24)))))
-		(theorem F sxw_hdrEq ((A B class)) #"A = B -> wr_header A = wr_header B"
+						,(tr `(sylc sxww_appLen ,tL ,a2)
+							`(sylc pAddEq ,lenL ,(tr `(sylc sxww_appLen ,tL ,tA) `(sylc pAddEq ,lenL ,(old-len 'sxc_wr_align 'wrImg_alignSeq)) `(La1i ,(sxb-num-add 8 8))))
+							`(La1i ,(sxb-num-add 8 16))))
+					`(La1i ,(sxb-num-add 96 24)))))
+		(theorem F sxww_hdrEq ((A B class)) #"A = B -> wr_header A = wr_header B"
 			'(wrCode_catCong (wrCode_catCong (La1i mEqId) (Lsyl wrCode_le64Cong Lid)) (wrCode_catCong (Lsyl wrCode_le64Cong Lid) (La1i mEqId))))
 		# `c_wr_code_at` over Nat lists: its octets are `bytes_cat`s of the `c_wr_enc`s at `c_wr_off_sum` labels
 		(generate F
@@ -299,7 +296,7 @@
 					(sxn-case env 'sxc_codeAtC 'c_wr_code_at (list 'T 'V 'F 'N '(sx_Cons H L))
 						(list '(ws_isSet T) '(ws_isSet V) '(ws_isSet F) '(ws_isSet N) '(ws_isSet H) '(ws_isSet L) '(sx_sized (sx_Cons H L)))
 						'(list_append (c_wr_enc T V F N H) (c_wr_code_at T V F N L)) '() #t))))
-		(def F local sxw_ok ((T V F N class)) wff #"sx_isList sxt_Nat T /\ sx_isList sxt_Nat V /\ sx_isList sxt_Nat F /\ sx_isNat N")
+		(def F local sxww_ok ((T V F N class)) wff #"sx_isList sxt_Nat T /\ sx_isList sxt_Nat V /\ sx_isList sxt_Nat F /\ sx_isNat N")
 		(define (ok k p) `(Lsyl ,(list-ref '((Lsyl anl (Lsyl anl anl)) (Lsyl anr (Lsyl anl anl)) (Lsyl anr anl) anr) (- k 1)) ,p))
 		(define (appl th ps) (fold (λ (acc p) (list 'Lmpd p acc)) (list 'sylc th (car ps) (cadr ps)) (cddr ps)))
 		(define (ty5 th g k) (appl th (list (ok 1 g) (ok 2 g) (ok 3 g) (ok 4 g) k)))
@@ -308,21 +305,21 @@
 		(define cat-ass '(!! sxb_catAss i7 b7 j7 k7 m7 w7))
 		# the congruence `ih` looks up for `bytes_cat`
 		(theorem F bytes_catEq ((A N B C M D class)) #"A = C -> N = M -> B = D -> bytes_cat A N B = bytes_cat C M D" 'ws_catEq)
-		(theorem F sxw_caNil ((T V F N class)) #"sxw_ok T V F N -> c_wr_code_at T V F N sx_Nil = sx_Nil"
+		(theorem F sxww_caNil ((T V F N class)) #"sxww_ok T V F N -> c_wr_code_at T V F N sx_Nil = sx_Nil"
 			(mp* 'sxc_codeAtN (set-of (ok 1 'Lid)) (set-of (ok 2 'Lid)) (set-of (ok 3 'Lid)) (set-of (ok 4 'Lid)) '(La1i sxa_nilSized)))
-		(theorem F sxw_caCons ((T V F N H L class))
-			#"sxw_ok T V F N -> sx_isNat H -> sx_isList sxt_Nat L -> c_wr_code_at T V F N (sx_Cons H L) = list_append (c_wr_enc T V F N H) (c_wr_code_at T V F N L)"
+		(theorem F sxww_caCons ((T V F N H L class))
+			#"sxww_ok T V F N -> sx_isNat H -> sx_isList sxt_Nat L -> c_wr_code_at T V F N (sx_Cons H L) = list_append (c_wr_enc T V F N H) (c_wr_code_at T V F N L)"
 			(lets ((g (an 'l 'l)) (nH (an 'l 'r)))
 				`(exp @ exp ,(mp* 'sxc_codeAtC (set-of (ok 1 g)) (set-of (ok 2 g)) (set-of (ok 3 g)) (set-of (ok 4 g)) (set-of nH) (set-of 'anr) (lsz (cons-t nH 'anr))))))
-		(theorem F sxw_encLen ((T V F N K class))
-			#"sxw_ok T V F N -> sx_isNat K -> ws_len (sxb_bytes (c_wr_enc T V F N K)) = wr_insLen (sxb_bytes T) (natv K)"
+		(theorem F sxww_encLen ((T V F N K class))
+			#"sxww_ok T V F N -> sx_isNat K -> ws_len (sxb_bytes (c_wr_enc T V F N K)) = wr_insLen (sxb_bytes T) (natv K)"
 			(lets ((g (an 'l 'l)) (nk (an 'l 'r))
 					(iT (appl 'c_wr_immTy (list (ok 1 g) (ok 2 g) (ok 3 g) (ok 4 g) nk)))
 					(aT `(sylc c_x_atTy ,(ok 1 g) ,nk))
 					(sys (tr '(Lsyl ws_lenEq (Lsyl sxb_bytesEq (Lsyl ws_ifT anr))) `(Lsyl anr ,(len-chain '((La1i c_x_escapeTy) (La1i c_x_syscallTy))))
 						(sym (tr '(Lsyl natvEq (Lsyl ws_ifT anr)) (sxb-natv 2) (sxb-unary 2)))))
 					(mov (tr '(Lsyl ws_lenEq (Lsyl sxb_bytesEq (Lsyl ws_ifF anr)))
-						`(Lsyl anr ,(len-on (list '(La1i c_x_rexWTy) aT) `(iand (Lsyl c_wr_le64Ty ,iT) (Lsyl sxw_le64Len ,iT))))
+						`(Lsyl anr ,(len-on (list '(La1i c_x_rexWTy) aT) `(iand (Lsyl c_wr_le64Ty ,iT) (Lsyl sxww_le64Len ,iT))))
 						`(Lsyl Tsuceq (Lsyl Tsuceq ,(sxb-unary 8))) (sym (sxb-unary 10))
 						(sym '(La1i sxc_x_lenMov)) (sym '(Lsyl natvEq (Lsyl ws_ifF anr))))))
 				`(exp @ mEqTrd (casesda ,sys ,mov) (sylc sxc_wr_insLen ,(ok 1 'anl) anr))))
@@ -331,68 +328,68 @@
 		(define xN1 (inC1 '(Lsyl (!! sxb_natTE x) (Lsyl anl (Lsyl anl anl)))))
 		(define lL1 (inC1 '(Lsyl anr (Lsyl anl anl))))
 		(define (ih1 psi) `(Lmpd anr ,(inC1 (ih psi '(La1i sx_isNat_Z)))))
-		(define (cl-psi) '(wi (sxw_ok T V F N)
+		(define (cl-psi) '(wi (sxww_ok T V F N)
 			(wceq (ws_len (sxb_bytes (c_wr_code_at T V F N (ws_fst (cv p))))) (natv (c_wr_off_sum T (ws_fst (cv p)))))))
-		(theorem F sxw_caLen ((T V F N L class))
-			#"sx_isList sxt_Nat L -> sxw_ok T V F N -> ws_len (sxb_bytes (c_wr_code_at T V F N L)) = natv (c_wr_off_sum T L)"
-			(lets ((nil (tr '(Lsyl ws_lenEq (Lsyl sxb_bytesEq (Lsyl sxw_caNil anr))) '(La1i sxb_bytesLenNil) (sym `(Lsyl sxw_oN ,(ok 1 'anr)))))
-					(cns (tr `(Lsyl ws_lenEq (Lsyl sxb_bytesEq ,(mp* 'sxw_caCons 'anr xN1 lL1)))
-						`(sylc sxw_appLen ,(ty5 'c_wr_encTy 'anr xN1) ,(ty5 'c_wr_code_atTy 'anr lL1))
-						`(sylc pAddEq (sylc sxw_encLen anr ,xN1) ,(ih1 (cl-psi)))
-						(sym (mp* 'sxw_oC (ok 1 'anr) xN1 lL1)))))
+		(theorem F sxww_caLen ((T V F N L class))
+			#"sx_isList sxt_Nat L -> sxww_ok T V F N -> ws_len (sxb_bytes (c_wr_code_at T V F N L)) = natv (c_wr_off_sum T L)"
+			(lets ((nil (tr '(Lsyl ws_lenEq (Lsyl sxb_bytesEq (Lsyl sxww_caNil anr))) '(La1i sxb_bytesLenNil) (sym `(Lsyl sxww_oN ,(ok 1 'anr)))))
+					(cns (tr `(Lsyl ws_lenEq (Lsyl sxb_bytesEq ,(mp* 'sxww_caCons 'anr xN1 lL1)))
+						`(sylc sxww_appLen ,(ty5 'c_wr_encTy 'anr xN1) ,(ty5 'c_wr_code_atTy 'anr lL1))
+						`(sylc pAddEq (sylc sxww_encLen anr ,xN1) ,(ih1 (cl-psi)))
+						(sym (mp* 'sxww_oC (ok 1 'anr) xN1 lL1)))))
 				(by-list (cl-psi) `(exp ,nil) `(exp ,cns))))
-		(define (cc-psi) '(wi (sxw_ok T V F N) (wi (sx_isList sxt_Nat B)
+		(define (cc-psi) '(wi (sxww_ok T V F N) (wi (sx_isList sxt_Nat B)
 			(wceq (sxb_bytes (c_wr_code_at T V F N (list_append (ws_fst (cv p)) B)))
 				(bytes_cat (sxb_bytes (c_wr_code_at T V F N (ws_fst (cv p)))) (natv (c_wr_off_sum T (ws_fst (cv p)))) (sxb_bytes (c_wr_code_at T V F N B)))))))
-		(theorem F sxw_caCat ((T V F N A B class))
-			#"sx_isList sxt_Nat A -> sxw_ok T V F N -> sx_isList sxt_Nat B -> sxb_bytes (c_wr_code_at T V F N (list_append A B)) = bytes_cat (sxb_bytes (c_wr_code_at T V F N A)) (natv (c_wr_off_sum T A)) (sxb_bytes (c_wr_code_at T V F N B))"
+		(theorem F sxww_caCat ((T V F N A B class))
+			#"sx_isList sxt_Nat A -> sxww_ok T V F N -> sx_isList sxt_Nat B -> sxb_bytes (c_wr_code_at T V F N (list_append A B)) = bytes_cat (sxb_bytes (c_wr_code_at T V F N A)) (natv (c_wr_off_sum T A)) (sxb_bytes (c_wr_code_at T V F N B))"
 			(lets ((g '(Lsyl anr anl))
 					(cB (ty5 'c_wr_code_atTy g 'anr))
 					(nil (tr `(Lsyl sxb_bytesEq ,(ca-eq `(Lsyl sxbl_appN ,(set-of 'anr))))
-						(sym (tr `(sxn_syl3 ws_catEq ,(tr `(Lsyl sxb_bytesEq (Lsyl sxw_caNil ,g)) '(La1i sxb_bytesNil)) (Lsyl sxw_oN ,(ok 1 g)) ,refl)
+						(sym (tr `(sxn_syl3 ws_catEq ,(tr `(Lsyl sxb_bytesEq (Lsyl sxww_caNil ,g)) '(La1i sxb_bytesNil)) (Lsyl sxww_oN ,(ok 1 g)) ,refl)
 							`(Lsyl sxb_catNil ,(cseq cB))))))
 					(lLB `(sylc sxc_appendT ,lL anr))
 					(eT (ty5 'c_wr_encTy g xN)) (clT (ty5 'c_wr_code_atTy g lL)) (clbT (ty5 'c_wr_code_atTy g lLB))
 					(offT `(sylc c_wr_off_sumTy ,(ok 1 g) ,lL))
 					(cns (tr `(Lsyl sxb_bytesEq ,(ca-eq (mp* app-ct `(Lsyl sx_isNat_el ,xN) lL (set-of 'anr))))
-						`(Lsyl sxb_bytesEq ,(mp* 'sxw_caCons g xN lLB))
+						`(Lsyl sxb_bytesEq ,(mp* 'sxww_caCons g xN lLB))
 						`(sylc sxc_bytesAppend ,eT ,clbT)
-						`(sxn_syl3 ws_catEq ,refl (sylc sxw_encLen ,g ,xN) ,(ih2 (cc-psi)))
+						`(sxn_syl3 ws_catEq ,refl (sylc sxww_encLen ,g ,xN) ,(ih2 (cc-psi)))
 						(sym (mp* cat-ass '(La1i wr_insLenNat) (pn offT) (cseq cB)))
 						(sym `(sxn_syl3 ws_catEq
-							,(tr `(Lsyl sxb_bytesEq ,(mp* 'sxw_caCons g xN lL)) `(sylc sxc_bytesAppend ,eT ,clT) `(sxn_syl3 ws_catEq ,refl (sylc sxw_encLen ,g ,xN) ,refl))
-							,(mp* 'sxw_oC (ok 1 g) xN lL) ,refl)))))
+							,(tr `(Lsyl sxb_bytesEq ,(mp* 'sxww_caCons g xN lL)) `(sylc sxc_bytesAppend ,eT ,clT) `(sxn_syl3 ws_catEq ,refl (sylc sxww_encLen ,g ,xN) ,refl))
+							,(mp* 'sxww_oC (ok 1 g) xN lL) ,refl)))))
 				(by-list (cc-psi) `(exp @ exp ,nil) `(exp @ exp ,cns))))
-		(theorem F sxw_seqCong ((A B N V class)) #"A = B -> (seq_of A N V <-> seq_of B N V)"
+		(theorem F sxww_seqCong ((A B N V class)) #"A = B -> (seq_of A N V <-> seq_of B N V)"
 			'(aneqd
 				(aneqd
 					(aneqd (aneq2d (!! aleqd t @ imeq1d bCEval))
 						(!! aleqd i @ imeq2d @ !! exeqd b wrCode_atCong))
 					(!! aleqd i @ !! aleqd b @ imeq1d wrCode_atCong))
 				(!! aleqd i @ !! aleqd b @ !! aleqd c @ imeqd wrCode_atCong (imeq1d wrCode_atCong))))
-		(define (seq-tr ha hn s) `(mpbird (Lsyl sxw_seqCong ,ha) (mpbird (Lsyl sxb_seqN ,hn) ,s)))
+		(define (seq-tr ha hn s) `(mpbird (Lsyl sxww_seqCong ,ha) (mpbird (Lsyl sxb_seqN ,hn) ,s)))
 		# binary induction on W for every start a whose `wr_code` is a sequence: the octets over `a + nat_range W` extend it to `a + W`
-		(def F local sxw_codeQ ((T V F N W class) (dummy a set)) wff
+		(def F local sxww_codeQ ((T V F N W class) (dummy a set)) wff
 			#"A. a (sx_isNat a -> seq_of (wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv a)) (wr_off (sxb_bytes T) (natv a)) seq_univ -> wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (pAdd (natv a) (natv W)) = bytes_cat (wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv a)) (wr_off (sxb_bytes T) (natv a)) (sxb_bytes (c_wr_code_at T V F N (list_shift (nat_range W) a))))")
-		(theorem F sxw_codeQW ((T V F N W U class) (bound a set)) #"W = U -> (sxw_codeQ T V F N W <-> sxw_codeQ T V F N U)"
+		(theorem F sxww_codeQW ((T V F N W U class) (bound a set)) #"W = U -> (sxww_codeQ T V F N W <-> sxww_codeQ T V F N U)"
 			`(!! aleqd a (imeqd (La1i biid) (imeqd (La1i biid)
 				(Teqeqd (Lsyl wrCode_codeCong (sylc pAddEq ,refl (Lsyl natvEq Lid)))
 					(sxn_syl3 ws_catEq ,refl ,refl (Lsyl sxb_bytesEq ,(ca-eq `(sylc list_shiftEq (Lsyl nat_rangeEq Lid) ,refl)))))))))
-		(theorem F sxw_codeQU ((T V F N W A class) (bound a b set))
-			#"sxw_codeQ T V F N W -> sx_isNat A -> seq_of (wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv A)) (wr_off (sxb_bytes T) (natv A)) seq_univ -> wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (pAdd (natv A) (natv W)) = bytes_cat (wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv A)) (wr_off (sxb_bytes T) (natv A)) (sxb_bytes (c_wr_code_at T V F N (list_shift (nat_range W) A)))"
+		(theorem F sxww_codeQU ((T V F N W A class) (bound a b set))
+			#"sxww_codeQ T V F N W -> sx_isNat A -> seq_of (wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv A)) (wr_off (sxb_bytes T) (natv A)) seq_univ -> wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (pAdd (natv A) (natv W)) = bytes_cat (wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv A)) (wr_off (sxb_bytes T) (natv A)) (sxb_bytes (c_wr_code_at T V F N (list_shift (nat_range W) A)))"
 			`(!! sxa_allNat a b (imeqd
-				(bitrd (Lsyl sxw_seqCong (Lsyl wrCode_codeCong (Lsyl natvEq Lid))) (Lsyl sxb_seqN (Lsyl wrImg_offCong (Lsyl natvEq Lid))))
+				(bitrd (Lsyl sxww_seqCong (Lsyl wrCode_codeCong (Lsyl natvEq Lid))) (Lsyl sxb_seqN (Lsyl wrImg_offCong (Lsyl natvEq Lid))))
 				(Teqeqd (Lsyl wrCode_codeCong (sylc pAddEq (Lsyl natvEq Lid) ,refl))
 					(sxn_syl3 ws_catEq (Lsyl wrCode_codeCong (Lsyl natvEq Lid)) (Lsyl wrImg_offCong (Lsyl natvEq Lid))
 						(Lsyl sxb_bytesEq ,(ca-eq `(sylc list_shiftEq ,refl Lid))))))))
-		(define codeC '(Lsyl (!! sxw_codeQW a6) Lid))
-		(define cqu '(!! sxw_codeQU a5 b5))
+		(define codeC '(Lsyl (!! sxww_codeQW a6) Lid))
+		(define cqu '(!! sxww_codeQU a5 b5))
 		(define (codeIH path) `(Lsyl (!! sx_abE w v ,codeC) ,path))
 		(define (code-z g na sq)
 			(tr `(Lsyl wrCode_codeCong ,(tr `(sylc pAddEq ,refl (La1i natv_Z)) `(Lsyl pAdd0 ,(pn na))))
 				(sym (tr `(sxn_syl3 ws_catEq ,refl ,refl
-						,(tr `(Lsyl sxb_bytesEq ,(ca-eq (tr '(sylc list_shiftEq (La1i sxbg_rangeZ) (La1i mEqId)) `(Lsyl sxw_shN ,na))))
-							`(Lsyl sxb_bytesEq (Lsyl sxw_caNil ,g)) '(La1i sxb_bytesNil)))
+						,(tr `(Lsyl sxb_bytesEq ,(ca-eq (tr '(sylc list_shiftEq (La1i sxbg_rangeZ) (La1i mEqId)) `(Lsyl sxww_shN ,na))))
+							`(Lsyl sxb_bytesEq (Lsyl sxww_caNil ,g)) '(La1i sxb_bytesNil)))
 					`(Lsyl sxb_catNilR ,sq)))))
 		(define (off-nat p) `(Lsyl wr_offNat ,p))
 		# the two halves at x from a: `wr_code (a + (x + x))` from the IH at a and at x + a, with its parts for sx_B1's last step
@@ -402,13 +399,13 @@
 					(c1T (ty5 'c_wr_code_atTy g s1T)) (c2T (ty5 'c_wr_code_atTy g s2T))
 					(o1T `(sylc c_wr_off_sumTy ,lT ,s1T)) (o2T `(sylc c_wr_off_sumTy ,lT ,s2T))
 					(pa (pn na)) (px (pn nx)) (po (off-nat pa)) (vxa `(sylc sxa_addV ,nx ,na))
-					(offq `(sylc (!! sxw_offAll a4 w4 v4 x4) ,lT ,nx))
+					(offq `(sylc (!! sxww_offAll a4 w4 v4 x4) ,lT ,nx))
 					(qa `(sylc ,qu ,offq ,na)) (qxa `(sylc ,qu ,offq ,xa))
 					(ihA (mp* cqu qx na sq))
 					(axa (tr vxa `(Daddcom ,px ,pa)))
 					(offXa (tr `(Lsyl wrImg_offCong ,axa) (sym qa) `(Daddcom ,(pn o1T) ,po)))
 					(wcXa (tr `(Lsyl wrCode_codeCong ,axa) ihA))
-					(sqXa (seq-tr wcXa (tr offXa `(sylc pAddEq ,refl ,(sym `(sylc sxw_caLen ,s1T ,g)))) `(sylc seq_catSeq ,sq ,(cseq c1T))))
+					(sqXa (seq-tr wcXa (tr offXa `(sylc pAddEq ,refl ,(sym `(sylc sxww_caLen ,s1T ,g)))) `(sylc seq_catSeq ,sq ,(cseq c1T))))
 					(ihXa (mp* cqu qx xa sqXa))
 					(arith (tr (sym `(Daddass ,pa ,px ,px)) `(sylc pAddEq ,(sym axa) ,refl)))
 					(two (tr `(Lsyl wrCode_codeCong ,arith) ihXa `(sxn_syl3 ws_catEq ,wcXa ,offXa ,refl)
@@ -419,9 +416,9 @@
 		(define (code-b0 g nx qx nz na sq)
 			(lets ((parts (code-two g nx qx na sq)) (two (car parts)) (s1T (list-ref parts 2)) (s2T (list-ref parts 3))
 					(rT `(Lsyl nat_rangeTy ,nx)) (sT `(sylc list_shiftTy ,rT ,nx))
-					(shE (tr `(sylc list_shiftEq (sylc sxbg_range0 ,nx ,nz) ,refl) (mp* 'sxw_shApp rT sT na)
-						`(sylc list_appendEq ,refl ,(mp* 'sxw_shSh rT nx na))))
-					(bytes (tr `(Lsyl sxb_bytesEq ,(ca-eq shE)) (mp* 'sxw_caCat s1T g s2T))))
+					(shE (tr `(sylc list_shiftEq (sylc sxbg_range0 ,nx ,nz) ,refl) (mp* 'sxww_shApp rT sT na)
+						`(sylc list_appendEq ,refl ,(mp* 'sxww_shSh rT nx na))))
+					(bytes (tr `(Lsyl sxb_bytesEq ,(ca-eq shE)) (mp* 'sxww_caCat s1T g s2T))))
 				(tr `(Lsyl wrCode_codeCong (sylc pAddEq ,refl (sylc natv_B0 ,nx ,nz))) two (sym `(sxn_syl3 ws_catEq ,refl ,refl ,bytes)))))
 		(define (code-b1 g nx qx na sq)
 			(lets ((parts (code-two g nx qx na sq)) (two (car parts)) (off2 (cadr parts))
@@ -430,26 +427,26 @@
 					(dT `(Lsyl nat_dblTy ,nx)) (oneT (cons-t dT nil-t)) (inT `(sylc sxc_appendT ,sT ,oneT))
 					(da `(sylc nat_addTy ,dT ,na)) (oneA (cons-t da nil-t))
 					(pa (pn na)) (px (pn nx)) (pxx `(sylc pAddNat ,px ,px)) (po (off-nat pa))
-					(sh1 (tr `(sylc list_shiftEq (Lsyl sxbg_range1 ,nx) ,refl) (mp* 'sxw_shApp rT inT na)))
-					(shIn (tr (mp* 'sxw_shApp sT oneT na) `(sylc list_appendEq ,(mp* 'sxw_shSh rT nx na)
-						,(tr (mp* 'sxw_shC dT nil-t na) `(sylc sx_Cons_eq ,refl (Lsyl sxw_shN ,na))))))
+					(sh1 (tr `(sylc list_shiftEq (Lsyl sxbg_range1 ,nx) ,refl) (mp* 'sxww_shApp rT inT na)))
+					(shIn (tr (mp* 'sxww_shApp sT oneT na) `(sylc list_appendEq ,(mp* 'sxww_shSh rT nx na)
+						,(tr (mp* 'sxww_shC dT nil-t na) `(sylc sx_Cons_eq ,refl (Lsyl sxww_shN ,na))))))
 					(eT (ty5 'c_wr_encTy g da)) (kT (ty5 'c_wr_code_atTy g oneA))
-					(ek (tr `(Lsyl sxb_bytesEq ,(mp* 'sxw_caCons g da nil-t)) `(sylc sxc_bytesAppend ,eT ,(ty5 'c_wr_code_atTy g nil-t))
-						`(sxn_syl3 ws_catEq ,refl ,refl ,(tr `(Lsyl sxb_bytesEq (Lsyl sxw_caNil ,g)) '(La1i sxb_bytesNil)))
+					(ek (tr `(Lsyl sxb_bytesEq ,(mp* 'sxww_caCons g da nil-t)) `(sylc sxc_bytesAppend ,eT ,(ty5 'c_wr_code_atTy g nil-t))
+						`(sxn_syl3 ws_catEq ,refl ,refl ,(tr `(Lsyl sxb_bytesEq (Lsyl sxww_caNil ,g)) '(La1i sxb_bytesNil)))
 						`(Lsyl sxb_catNilR ,(cseq eT)) (ty5 'sxc_wr_enc g da)))
 					(keq (tr `(Daddcom ,pa ,pxx) (sym (tr `(sylc sxa_addV ,dT ,na) `(sylc pAddEq (Lsyl sxa_dblV ,nx) ,refl)))))
-					(bytes (tr `(Lsyl sxb_bytesEq ,(ca-eq sh1)) (mp* 'sxw_caCat s1T g `(sylc list_shiftTy ,inT ,na))
-						`(sxn_syl3 ws_catEq ,refl ,refl ,(tr `(Lsyl sxb_bytesEq ,(ca-eq shIn)) (mp* 'sxw_caCat s2T g oneA))))))
+					(bytes (tr `(Lsyl sxb_bytesEq ,(ca-eq sh1)) (mp* 'sxww_caCat s1T g `(sylc list_shiftTy ,inT ,na))
+						`(sxn_syl3 ws_catEq ,refl ,refl ,(tr `(Lsyl sxb_bytesEq ,(ca-eq shIn)) (mp* 'sxww_caCat s2T g oneA))))))
 				(tr `(Lsyl wrCode_codeCong ,(tr `(sylc pAddEq ,refl (Lsyl natv_B1 ,nx)) `(sylc pAddS ,pa ,pxx)))
 					`(Lsyl wr_codeSucc (sylc pAddNat ,pa ,pxx))
 					`(sxn_syl3 ws_catEq ,two ,off2 ,(tr `(Lsyl wrCode_encCong ,keq) (sym ek)))
 					(mp* cat-ass po `(sylc pAddNat ,(pn o1T) ,(pn o2T)) (cseq kT))
 					`(sxn_syl3 ws_catEq ,refl ,refl ,(mp* cat-ass (pn o1T) (pn o2T) (cseq kT)))
 					(sym `(sxn_syl3 ws_catEq ,refl ,refl ,bytes)))))
-		(theorem F sxw_codeAll ((T V F N W class) (bound a w v x set)) #"sxw_ok T V F N -> sx_isNat W -> sxw_codeQ T V F N W"
-			(let ((K '(cab w (sxw_codeQ T V F N (cv w)))))
+		(theorem F sxww_codeAll ((T V F N W class) (bound a w v x set)) #"sxww_ok T V F N -> sx_isNat W -> sxww_codeQ T V F N W"
+			(let ((K '(cab w (sxww_codeQ T V F N (cv w)))))
 				`(exp @ Lsyl (!! sx_abE w v ,codeC) @ Lmpd anr @ Lsyl
-					(! sxa_natIndD (sxw_ok T V F N) ,K W x
+					(! sxa_natIndD (sxww_ok T V F N) ,K W x
 						(Lsyl (ax_mp sx_Z_set (!! sx_abI w v ,codeC)) (!! iald a @ exp @ exp ,(code-z (an 'l 'l) (an 'l 'r) 'anr)))
 						(exp @ exp @ exp @ sylc (!! sx_abI w v ,codeC) (Lsyl sx_B0_set (Lsyl sx_indSet anllr))
 							(!! iald a @ exp @ exp ,(code-b0 (an 'l 'l 'l 'l 'l) (an 'l 'l 'l 'l 'r) (codeIH (an 'l 'l 'l 'r)) (an 'l 'l 'r) (an 'l 'r) 'anr)))
@@ -462,8 +459,8 @@
 			(lets ((p (λ (k) (sxb-proj k 5))) (g (ok5 p)) (nM (p 5)) (rT `(Lsyl nat_rangeTy ,nM))
 					(wc0 (tr '(Lsyl wrCode_codeCong (La1i natv_Z)) '(La1i wr_codeZero)))
 					(of0 (tr '(Lsyl wrImg_offCong (La1i natv_Z)) '(La1i wr_offZero)))
-					(q0 (mp* cqu `(sylc (!! sxw_codeAll a4 w4 v4 x4) ,g ,nM) '(La1i sx_isNat_Z) (seq-tr wc0 of0 '(La1i seq_emptySeq)))))
-				(sxb-exps 4 (tr `(Lsyl sxb_bytesEq ,(ca-eq (sym `(Lsyl sxw_shZ ,rT))))
+					(q0 (mp* cqu `(sylc (!! sxww_codeAll a4 w4 v4 x4) ,g ,nM) '(La1i sx_isNat_Z) (seq-tr wc0 of0 '(La1i seq_emptySeq)))))
+				(sxb-exps 4 (tr `(Lsyl sxb_bytesEq ,(ca-eq (sym `(Lsyl sxww_shZ ,rT))))
 					(sym `(Lsyl sxb_catNil ,(cseq (ty5 'c_wr_code_atTy g `(sylc list_shiftTy ,rT (La1i sx_isNat_Z))))))
 					(sym `(sxn_syl3 ws_catEq ,wc0 ,of0 ,refl))
 					(sym q0)
@@ -471,7 +468,7 @@
 		(theorem F pub sxc_wr_codeLen ((T V F N M class))
 			#"sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isNat M -> ws_len (sxb_bytes (c_wr_code T V F N M)) = wr_off (sxb_bytes T) (natv M)"
 			(lets ((p (λ (k) (sxb-proj k 5))))
-				(sxb-exps 4 (tr (mp* 'sxw_caLen `(Lsyl nat_rangeTy ,(p 5)) (ok5 p)) `(sylc sxc_wr_off ,(p 1) ,(p 5))))))
+				(sxb-exps 4 (tr (mp* 'sxww_caLen `(Lsyl nat_rangeTy ,(p 5)) (ok5 p)) `(sylc sxc_wr_off ,(p 1) ,(p 5))))))
 		(theorem F sxc_wr_imageW ((T V F N D class))
 			#"sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isList sxa_byteT D -> sxb_bytes (c_wr_code T V F N N) = wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv N) -> ws_len (sxb_bytes (c_wr_code T V F N N)) = wr_off (sxb_bytes T) (natv N) -> sxb_bytes (c_wr_image T V F N D) = wr_image (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (sxb_bytes D)"
 			(lets ((p (λ (k) (sxb-proj k 7)))
@@ -480,7 +477,7 @@
 					(cT `(Lmpd ,(p 4) (Lmpd ,(p 4) (Lmpd ,(p 3) (sylc c_wr_codeTy ,(p 1) ,(p 2))))))
 					(sz `(Lmpd ,(p 5) (sylc sxc_wr_size ,(p 1) ,(p 4)))))
 				(sxb-exps 6 (tr `(sylc sxc_bytesAppend (Lsyl c_wr_headerTy ,szT) (sylc sxc_appendT ,cT ,dN))
-					`(sxn_syl3 ws_catEq ,(tr `(Lsyl sxc_wr_header ,szT) `(Lsyl sxw_hdrEq ,sz)) (Lsyl sxw_hdrLen ,szT)
+					`(sxn_syl3 ws_catEq ,(tr `(Lsyl sxc_wr_header ,szT) `(Lsyl sxww_hdrEq ,sz)) (Lsyl sxww_hdrLen ,szT)
 						,(tr `(sylc sxc_bytesAppend ,cT ,dN) `(sxn_syl3 ws_catEq ,(p 6) ,(p 7) ,refl)))))))
 		(theorem F pub sxc_wr_image ((T V F N D class))
 			#"sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isList sxa_byteT D -> sxb_bytes (c_wr_image T V F N D) = wr_image (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (sxb_bytes D)"
