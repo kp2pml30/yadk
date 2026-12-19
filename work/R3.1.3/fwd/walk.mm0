@@ -1,0 +1,16 @@
+import "path.mm0";
+--| `s` is reachable inside the block entered at its actual typed entry `c`
+def p4t_ready (P: class) (c s .v .e .sig .b .s0: set): wff =
+  $ E. v E. e E. sig E. b E. s0 ((zOp v e c /\ ir_block v sig b e. P /\ ir_typed word_V P e sig) /\
+    (ir_start b e s0 /\ yReach (ir_int word_V P) s0 s)) $;
+--| `s` is ready to apply a table `get` or `set` with index `i`; the collected list holds the last operand first
+def p4t_index (s i .p .b .g .w .q .k .t .h .v: set): wff =
+  $ E. p E. b E. g E. w E. q E. k E. t E. h (ir_state p b g w q s /\ yT1 p /\
+    ((b = ir_pair cz (ir_kOp (ir_fGet t) k) /\ q = ir_l3 i h w) \/
+     (b = ir_pair cz (ir_kEff (ir_eSet t) k) /\ E. v q = ir_pair v (ir_l3 i h w)))) $;
+--| Every table index the source applies after `c0` is in the finite prefix of `2^K` cells
+def p4t_range (L D: class) (c0 .c .s .i: set): wff =
+  $ A. c A. s A. i (yReach (bk_mach L) c0 c -> p4t_ready (bk_prog L) c s ->
+    p4t_index s i -> word_below (bk_ncell (p4_old D)) i) $;
+--| The image, started at rip `p` and bank `r`, makes the Linux `exit` call with status `bit` and emits nothing
+def p4t_nativeExit (Y: class) (p r bit .tr: set): wff = $ E. tr (zEmpty tr /\ p4c_run Y p r tr bit) $;

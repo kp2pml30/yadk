@@ -1,0 +1,12 @@
+import "rangeM.mm0";
+--| `d` applies a jump to configuration `c`: its target and argument list
+def rg_jmpAt (d c .p .b .g .w .q .j .v: set): wff = $ E. p E. b E. g E. w E. q E. j E. v (ir_state p b g w q d /\ yT1 p /\
+  b = ir_pair cz (ir_kJmp j) /\ ir_look g j v /\ c = ir_pair v q) $;
+--| Every block entered at `a` is `rg_all` from its start
+def rgo_blk (V P N B: class) (a .v .e .q .b .s: set): wff =
+  $ A. v A. e A. q A. b A. s (zOp v e a -> ir_block v q b e. P -> ir_start b e s -> rg_all V P N B s) $;
+--| The windows along a run: any reach-closed class `J` of configurations (the frontend simulation's tracking) under a
+--| context `X`, with the obligation that each configuration of `J` whose windows hold is `rgo_blk`
+def rgg_obl (V P N B J: class) (X: wff) (.a: set): wff =
+  $ A. a (a ec. J -> (X -> rg_win B a) -> X -> rgo_blk V P N B a) $;
+def rgg_inv (V P N B J: class) (X: wff) (.a: set): class = $ {a | rgg_obl V P N B J X -> a ec. J /\ (X -> rg_win B a)} $;

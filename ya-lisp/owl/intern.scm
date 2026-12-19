@@ -19,7 +19,8 @@ Value interning and conversions
       (owl string)
       (owl list)
       (owl math)
-      (owl symbol))
+      (owl symbol)
+      (only (owl bytevector) bytes-compare))
 
    (begin
       # hack warning, could use normal = and < here, but
@@ -53,21 +54,9 @@ Value interning and conversions
                   (else (walk s1 (s2)))))
             (else (walk (s1) s2))))
 
-      # the same order as walk, on 2 byte strings
-      (define (walk-bytes s1 s2 i n1 n2)
-         (cond
-            ((eq? i n1) (if (eq? i n2) equal-val less-val))
-            ((eq? i n2) more-val)
-            (else
-               (let ((a (ref s1 i)) (b (ref s2 i)))
-                  (cond
-                     ((eq? a b) (walk-bytes s1 s2 (lets ((i _ (fx+ i 1))) i) n1 n2))
-                     ((lesser? a b) less-val)
-                     (else more-val))))))
-
       (define (compare s1 s2)
          (if (and (eq? (type s1) type-string) (eq? (type s2) type-string))
-            (walk-bytes s1 s2 0 (sizeb s1) (sizeb s2))
+            (bytes-compare s1 s2) # walk's order on byte strings
             (walk (str-iter s1) (str-iter s2))))
 
       (define (string->uninterned-symbol str)
@@ -150,22 +139,18 @@ Value interning and conversions
       (define is-equal #true)
       (define is-greater #null)
 
-      (define (compare-bytes a b pos end)
-         (if (eq? pos end)
-            is-equal
-            (let ((ab (ref a pos)) (bb (ref b pos)))
-               (cond
-                  ((eq? ab bb) (compare-bytes a b (+ pos 1) end))
-                  ((lesser? ab bb) is-less)
-                  (else is-greater)))))
-
       # shorter is less, otherwase lexical comparison from start
       (define (compare-code a b)
          (lets
             ((as (sizeb a))
              (bs (sizeb b)))
             (cond
-               ((eq? as bs) (compare-bytes a b 0 as))
+               ((eq? as bs)
+                  (let ((res (bytes-compare a b)))
+                     (cond
+                        ((eq? res 0) is-equal)
+                        (res is-greater)
+                        (else is-less))))
                ((lesser? as bs) is-less)
                (else is-greater))))
 
@@ -215,17 +200,46 @@ Value interning and conversions
 
       # interner state, kept by the runtime: (symbol-tree . code-tree)
 
-      # (sym ...) ((bcode . value) ...) → interner
+      # syms → their count if their names descend strictly, else #false
+      (define (descending syms)
+         (let loop ((syms syms) (n 0))
+            (cond
+               ((null? syms) n)
+               ((null? (cdr syms)) (+ n 1))
+               ((memq (compare (symbol->string (car syms)) (symbol->string (cadr syms))) '(#false 0)) #false)
+               (else (loop (cdr syms) (+ n 1))))))
+
+      # the first n of descending syms → a tree of them, the greater on the left as put-symbol puts them, the rest
+      (define (sorted->tree syms n)
+         (if (eq? n 0)
+            (values #false syms)
+            (lets ((nl (>> (- n 1) 1))
+                   (l syms (sorted->tree syms nl))
+                   (r rest (sorted->tree (cdr syms) (- n 1 nl))))
+               (values (cons-tree l (car syms) r) rest))))
+
+      # (sym ...) ((bcode . value) ...) → interner, faster for syms in descending order
       (define (make-interner symbol-list codes)
          (cons
-            (fold put-symbol empty-symbol-tree symbol-list)
+            (let ((n (descending symbol-list)))
+               (if n
+                  (lets ((tree _ (sorted->tree symbol-list n))) tree)
+                  (fold put-symbol empty-symbol-tree symbol-list)))
             (fold (λ (codes pair) (insert-code codes (car pair) (cdr pair))) #false codes)))
 
-      # interner string|bytecode → interner' symbol|bytecode
+      # interner string|(string ...)|bytecode → interner' symbol|(symbol ...)|bytecode
       (define (interner-intern interner x)
          (lets ((root codes interner))
-            (if (string? x)
-               (lets ((root sym (string->interned-symbol root x)))
-                  (values (cons root codes) sym))
-               (lets ((codes code (intern-code codes x)))
-                  (values (cons root codes) code)))))))
+            (cond
+               ((string? x)
+                  (lets ((root sym (string->interned-symbol root x)))
+                     (values (cons root codes) sym)))
+               ((or (pair? x) (null? x))
+                  (let loop ((root root) (xs x) (out #n))
+                     (if (null? xs)
+                        (values (cons root codes) (reverse out))
+                        (lets ((root sym (string->interned-symbol root (car xs))))
+                           (loop root (cdr xs) (cons sym out))))))
+               (else
+                  (lets ((codes code (intern-code codes x)))
+                     (values (cons root codes) code))))))))

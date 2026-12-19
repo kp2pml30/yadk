@@ -1,6 +1,6 @@
 import "e2e.mm0";
---| Acceptance at the least depth: a valid module, typed arguments, budget room, a table exponent below 32, and the last
---| octet of the image below `2^31`
+--| Acceptance at the least depth: a valid module, typed arguments, budget room, a table exponent below 32, and the
+--| address one past the last octet of the image below `2^31`
 theorem r34_acceptR (M Args B K: class): $ ws_valid M -> fg_room M B (r34_depth M) ->
   fg_stk (ws_params (fe_fn M mz)) Args -> paLT K u20 ->
   paLT (x_addr (p4_extent (p4c_total (r34_blocks M)) (r34_data M Args B K))) u80000000 ->
