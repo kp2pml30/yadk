@@ -67,13 +67,13 @@
 		],
 		[
 			"gl-is-size",
-			"bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_gl X)",
-			"bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_size X)"
+			"~ c_bk_gl X = sx_Z ->\n    bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_gl X)",
+			"~ c_bk_gl X = sx_Z ->\n    bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_size X)"
 		],
 		[
 			"p4csize-is-bksize",
-			"p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_p4c_size X)",
-			"p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_bk_size X)"
+			"~ c_p4c_size X = sx_Z ->\n    p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_p4c_size X)",
+			"~ c_p4c_size X = sx_Z ->\n    p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_bk_size X)"
 		],
 		[
 			"dvcell-shifted",
