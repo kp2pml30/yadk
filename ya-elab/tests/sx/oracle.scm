@@ -150,12 +150,27 @@
 					((eq? f 'ws_minus) (let ((z (nat (a 0))) (n (nat (a 1)))) (if (<= n z) (- z n) 0)))
 					((eq? f 'seq_cons) (mk-seq (cons (a 0) (or (seq-elems (a 1)) (error "oracle: not a sequence" (a 1))))))
 					((eq? f 'ws_len) (let ((l (seq-elems (a 0)))) (if l (length l) 0)))
+					# the padding of `ws_image` is `mz`, as is `ws_at` out of range: skip building it
+					((and (eq? f 'ws_at) (pair? (car args)) (eq? (caar args) 'ws_image))
+						(app 'ws_at (list (cadar args) (cadr args)) env))
 					((eq? f 'ws_at)
 						(let ((l (seq-elems (a 0))) (i (a 1)))
 							(if (and l (integer? i) (< i (length l))) (list-ref l i) 0)))
 					((eq? f 'ws_app) (mk-seq (append (seq-elems (a 0)) (seq-elems (a 1)))))
 					((eq? f 'seq_rep) (let ((x (a 0))) (mk-seq (map (λ (_) x) (iota 0 1 (nat (a 1)))))))
 					((eq? f 'r34_seen) (seen (a 0) (a 1)))
+					((eq? f 'a64_pow2) (expt 2 (nat (a 0))))
+					# the only list of `r34_tabP T K L N`
+					((eq? f 'r34_tab)
+						(let ((t (nat (a 0))) (k (a 1)) (l (a 2)))
+							(fold (λ (acc i) (list 'K (if (< i t) k l) acc)) 0 (reverse (iota 0 1 (nat (a 3)))))))
+					# `relationClass i b (word_below (fe_hz M) i /\ b = fe_hval M i)` as (G b0 b1 ..)
+					((eq? f 'r34_mem)
+						(let ((m (a 0)))
+							(cons 'G
+								(map (λ (i) (app 'fe_hval (list 'M i) (list (cons 'M m))))
+									(iota 0 1 (nat (app 'fe_hz (list 'M) (list (cons 'M m)))))))))
+					((eq? f 'sx_graph) (cons 'G (map (λ (x) (ev x env)) args)))
 					# the state `foldVal` reaches from `r34_z0` where `r34_done` holds
 					((eq? f 'r34_fin)
 						(let ((m (a 0)))
@@ -208,6 +223,17 @@
 				((eq? (car v) 'vCode) (to-old (cadr v)))
 				((eq? (car v) 'vHelper) (list 'ir_pair 'cz (to-old (cadr v))))
 				((eq? (car v) 'Some) (to-old (cadr v)))
+				((memq (car v) '(wordV codeV handleV)) (to-old (cadr v)))
+				# `ir_pair h (ir_pair Len Bytes)`, the octet list as its index graph
+				((eq? (car v) 'heap)
+					(list 'ir_pair (to-old (cadr v))
+						(list 'ir_pair (to-old (caddr v))
+							(cons 'sx_graph
+								(let loop ((l (cadddr v)) (out '()))
+									(if (eq? l 'Nil) (reverse out) (loop (caddr l) (cons (to-old (cadr l)) out))))))))
+				# `ir_pair X (ir_pair .. Y)`
+				((memq (car v) '(tab old data))
+					(let loop ((xs (cdr v))) (if (null? (cdr xs)) (to-old (car xs)) (list 'ir_pair (to-old (car xs)) (loop (cdr xs))))))
 				((assq (car v) app-old) => (λ (c) (cons (cdr c) (map to-old (cdr v)))))
 				((assq (car v) inst-old)
 					=> (λ (c)

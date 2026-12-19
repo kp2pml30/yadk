@@ -2,19 +2,20 @@
 # arguments (oracle.scm). ya-elab -I work -I ya-elab/tests/sx ya-elab/tests/sx/fe.scm prints each failure and a
 # summary
 
-(import (owl toplevel) (ya sys) (SX lisp sx) (SX lisp nat) (SX cc fe wasm) (SX cc fe yair) (SX cc fe tmpl)
-	(SX cc fe front) (SX cc fe walk) (oracle))
+(import (owl toplevel) (ya sys) (SX lisp sx) (SX lisp nat) (SX cc base) (SX cc yair) (SX cc fe wasm) (SX cc fe tmpl)
+	(SX cc fe front) (SX cc fe walk) (SX cc top data) (oracle))
 
 (define zf1b "work/R3.1.1/stage/R2.2-zf.1b/")
 
-# the R3.1.3 closure the frontend reads; the last 5 hold the octet example, once it is on this branch
+# the R3.1.3 closure the frontend reads; the last 5 hold the octet example, its defs copied from branch
+# byte-example `affa97f`
 (define sources
 	(append
 		(map (λ (f) (string-append zf1b f ".scm")) '("core/syntax" "control/ctrl" "run/host" "validation/validation" "data/data"))
 		'("work/R2.3.3/yair/word.scm" "work/R3.1.3/yair/irDefs.scm" "work/R3.1.3/fe/defs.scm" "work/R3.1.3/fe/mem.scm"
-			"work/R3.1.3/top/defs.scm")
+			"work/R3.1.3/top/defs.scm" "work/R3.1.3/fg/defs.scm" "work/R3.1.3/top/dataDefs.scm")
 		(map (λ (f) (string-append zf1b f ".scm")) '("tests/numbers" "tests/tests" "example/program"))
-		'("work/R3.1.3/fg/xmemDefs.scm" "work/R3.1.3/ex/defs.scm")))
+		'("work/R3.1.3/fg/xmemDefs.scm" "ya-elab/tests/sx/data/ex-defs.scm")))
 
 (define (n x) (number->nat x))
 
@@ -55,6 +56,8 @@
 # 2 octets of data, no page: the data does not fit; no data, no page: it does
 (define m-unfit `(Module ,(seq f-b) ,(n 0) ,(seq (n 1) (n 2))))
 (define m-empty `(Module ,(seq f-b) ,(n 0) SNil))
+# function 0 takes an i64
+(define m-i64 `(Module ,(seq `(Func ,(seq 'I64 'I32) SNil SNil CNil ,(n 0))) ,(n 0) SNil))
 
 (define (append-map f l) (foldr (λ (x acc) (append (f x) acc)) '() l))
 
@@ -126,7 +129,35 @@
 				(let ((b (r34-blocks m)))
 					(cons (list "r34-blocks stops" (car* b) 'Some) (same "r34_blocks" b (list 'r34_blocks (to-old m))))))
 			(list ex-mod m-flow m-two m-none m-unfit m-empty m-huge))
-		(if (get defs 'ex_mod #f) (same "ex_mod" ex-mod 'ex_mod) '())))
+		# the data of an invocation
+		(append-map (λ (t) (append (call "fg_word" fg-word 'fg_word t (n 3)) (call "fg_word" fg-word 'fg_word t (n 0))))
+			'(I32 I64))
+		(append-map
+			(λ (tn) (call "r34_tab" r34-tab 'r34_tab (n (car tn)) `(wordV ,(n 7)) '(wordV Z) (n (cadr tn))))
+			'((0 0) (0 3) (2 3) (3 3) (5 3) (1 0)))
+		(call "r34_tab" r34-tab 'r34_tab (n 1) '(codeV (vHelper cz)) '(codeV (vCode CNil)) (n 2))
+		(append-map
+			(λ (m) (append-map (λ (a) (call "r34_arg" r34-arg 'r34_arg m a)) (list 'SNil (seq (n 5)) (seq (n 5) (n 6)))))
+			(list m-two m-i64 m-none m-empty))
+		(call "r34_row" r34-row 'r34_row (ir-n3) '(tWord w64) (n 1) `(wordV ,(n 9)) '(wordV Z) (n 2))
+		(append-map
+			(λ (c) (apply (λ (m a b k) (call "r34_tabs" r34-tabs 'r34_tabs m a b k)) c))
+			(list (list ex-mod (seq (n 1)) (n 9) (n 5)) (list m-two 'SNil (n 0) (n 0)) (list m-i64 (seq (n 5) (n 6)) (n 3) (n 1))
+				(list m-none (seq (n 4294967295)) (n 18446744073709551615) (n 2))))
+		# `r34_mem` through the heap of `r34_data`: handle, `fe_hz M` and the octets' graph
+		(append-map
+			(λ (m) (same "r34_mem" `(heap cz ,(fe-hz m) ,(r34-mem m)) (list 'ir_pair 'cz (list 'ir_pair (list 'fe_hz (to-old m)) (list 'r34_mem (to-old m))))))
+			(list ex-mod m-flow m-unfit m-empty m-huge m-two `(Module ,(seq f-b) ,(n 1) ,(seq (n 4) (n 0) (n 77)))))
+		# 1 page, 65537 data octets: pointwise, the full graph is quadratic in the oracle
+		(let* ((m `(Module ,(seq f-b) ,(n 1) ,(fold (λ (acc _) (list 'SCons (n 3) acc)) 'SNil (iota 0 1 65537)))) (mem (r34-mem m)))
+			(cons (list "r34_mem unfit length" (nat->number (list-len mem)) 65536)
+				(append-map (λ (i) (same "r34_mem unfit" (list-nth-or mem (n i) '(B1 Z)) (list 'fe_hval (to-old m) i)))
+					'(0 1 65535))))
+		(append-map
+			(λ (c) (apply (λ (m a b k) (call "r34_data" r34-data 'r34_data m a b k)) c))
+			(list (list ex-mod (seq (n 1)) (n 9) (n 5)) (list m-flow 'SNil (n 2) (n 1)) (list m-unfit (seq (n 1)) (n 1) (n 0))
+				(list m-huge (seq (n 1)) (n 1) (n 0))))
+		(same "ex_mod" ex-mod 'ex_mod)))
 
 # the first subterms where A and B differ, outermost first
 (define (diff a b)
@@ -140,8 +171,6 @@
 
 (define (main sys)
 	(lets ((defs (old-defs (sys-fs sys) sources)) (cs (checks defs)))
-		(if (not (get defs 'ex_mod #f))
-			(write-stdout sys "sx-fe: ex_mod skipped, work/R3.1.3/ex/defs.scm is not on this branch\n"))
 		(let loop ((cs cs) (failed 0) (count 0))
 			(if (null? cs)
 				(begin
