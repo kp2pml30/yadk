@@ -19,6 +19,16 @@
 			"popc-measure-step",
 			"theorem rec_natvB1 (X: class): $ sx_isNat X -> pNat (natv X) /\\ paLT (natv X) (natv (sx_B1 X)) $;",
 			"theorem rec_natvB1 (X: class): $ sx_isNat X -> pNat (natv X) /\\ paLT (natv (sx_B1 X)) (natv X) $;"
+		],
+		[
+			"size-arg-grows",
+			"theorem sx_sizeArg1 (X Z: class): $ sx_sized X -> Z = sx_arg1 X -> pNat (sx_size Z) /\\ paLT (sx_size Z) (sx_size X) $;",
+			"theorem sx_sizeArg1 (X Z: class): $ sx_sized X -> Z = sx_arg1 X -> pNat (sx_size Z) /\\ paLT (sx_size X) (sx_size Z) $;"
+		],
+		[
+			"size-nil-one",
+			"theorem sx_lsizeZ: $ sx_lsize mz = mz $;",
+			"theorem sx_lsizeZ: $ sx_lsize mz = ms mz $;"
 		]
 	],
 	"source": [
@@ -92,6 +102,40 @@
 			],
 			"SX/rec/check",
 			"run_cong"
+		],
+		[
+			"sdep-not-sized",
+			[
+				[
+					"SX/rec/size.scm",
+					"'(ws_if (sx_sized X) (ws_if (wceq (sx_head X) (sym_Z)) (mz) (ms (rec_app R (sx_arg1 X)))) (mz))\n\t\t\t\t\t'(sx_size X)\n\t\t\t\t\t'auto)",
+					"'(ws_if (wceq (sx_head X) (sym_Z)) (mz) (ms (rec_app R (sx_arg1 X))))\n\t\t\t\t\t'(sx_size X)\n\t\t\t\t\t'((Lmpd anr (Lsyl rec_sizeDec1 (Lsyl anl anl)))))"
+				],
+				[
+					"SX/rec/size.mm0",
+					"$ ws_if (sx_sized X) (ws_if (sx_head X = sym_Z) mz (ms (rec_app R (sx_arg1 X)))) mz $;",
+					"$ ws_if (sx_head X = sym_Z) mz (ms (rec_app R (sx_arg1 X))) $;"
+				],
+				[
+					"SX/rec/size.mm0",
+					"((T. /\\ sx_sized x1) /\\ ~ sx_head x1 = sym_Z)",
+					"(T. /\\ ~ sx_head x1 = sym_Z)"
+				]
+			],
+			"SX/rec/check",
+			"sdep_dec1"
+		],
+		[
+			"sized-no-induction",
+			[
+				[
+					"SX/rec/sized.scm",
+					"(sylc (!! sx_hypAt z) ,ih ,p)",
+					"(sylc (!! sx_hypAt z) ,ctx ,p)"
+				]
+			],
+			"SX/rec/check",
+			"rec_sizedNat"
 		],
 		[
 			"gen-guard-proof-kept",
