@@ -34,7 +34,9 @@
 		(define rec-set-rules
 			'((ws_pr ws_prSet s s) (ms (!! rec_msSet a b) s) (mz rec_mzSet) (rec_fail rec_failSet) (rec_done rec_doneSet s)
 				(rec_st (!! rec_stSet y) -)))
-		(define rec-dec-lemmas '(rec_pdDec rec_fuelDec rec_natvDec0 rec_natvDec1))
+		(define rec-dec-lemmas
+			'(rec_pdDec rec_fuelDec rec_natvDec0 rec_natvDec1
+				rec_sizeDec1 rec_sizeDec2 rec_sizeDec3 rec_sizeDec4 rec_sizeDec5 rec_sizeDec6 rec_sizeDec7 rec_sizeDec8))
 
 		(define (zip a b) (if (or (null? a) (null? b)) (quote ()) (cons (cons (car a) (car b)) (zip (cdr a) (cdr b)))))
 		(define (subst e m)
@@ -181,7 +183,7 @@
 										(if (and (null? (cadr s)) (= (length (car s)) (length (term-args t))))
 											(let count ((c (caddr s)) (k 0))
 												(if (and (pair? c) (eq? (car c) 'wi)) (count (caddr c) (+ k 1))
-													(and (or (= k 0) (= k (length (term-args t)))) (cons (car ns) (map (λ (b) (if (= k 0) '- 's)) (term-args t))))))
+													(and (or (= k 0) (= k (length (term-args t)))) (cons h (cons (car ns) (map (λ (b) (if (= k 0) '- 's)) (term-args t)))))))
 											(loop (cdr ns)))))
 								(else (loop (cdr ns))))))))
 			(define (go e)
