@@ -1,0 +1,3 @@
+import "../enc/ind.mm0";
+--| The lemmas of the export's proofs
+theorem sxx_elSet (A B: class): $ A e. B -> ws_isSet A $;

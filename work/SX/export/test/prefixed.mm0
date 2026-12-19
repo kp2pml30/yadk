@@ -1,0 +1,9 @@
+import "own.mm0";
+def sxr_c_Two (.i: set) (.y: set) (.a: set) (.b: set): class = $ relationClass i y (E. a E. b (sx_isNat a /\ (sx_isNat b /\ y = sx_pair a b))) $;
+def sx_isc_Two (X: class): wff = $ sx_ind sxr_c_Two X $;
+def sxt_c_Two (.x: set): class = $ {x | sx_isc_Two x} $;
+theorem sx_isc_Two_pair (X1: class) (X2: class): $ sx_isNat X1 -> sx_isNat X2 -> sx_isc_Two (sx_pair X1 X2) $;
+theorem sx_isc_TwoInd (P: class) (X: class) {a: set} {b: set} (h_pair: $ sx_isNat a -> sx_isNat b -> sx_pair a b e. P $): $ sx_isc_Two X -> X e. P $;
+def c_fst (X1: class): class = $ half (sx_arg1 X1) $;
+def twice__quarter (X1: class): class = $ quarter (quarter X1) $;
+def c_sixteenth (X1: class): class = $ twice__quarter X1 $;
