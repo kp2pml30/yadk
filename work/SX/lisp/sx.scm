@@ -833,6 +833,16 @@
 									(if (and o (not (equal? o (cdr n)))) (refuse no 'mangle "2 generated MM0 names are the same" (car n) o (cdr n)))
 									(put seen (car n) (cdr n))))
 							empty names)))
+					(let ((gs (map (λ (f) (symbol->string (join (sx-fn-name f)))) fns)))
+						(for-each
+							(λ (g)
+								(for-each
+									(λ (h)
+										(if (and (> (string-length h) (string-length g)) (string=? (substring h 0 (string-length g)) g)
+												(rec-fn-suffix? (substring h (string-length g) (string-length h))))
+											(refuse no 'mangle "a function is named as a name (SX rec gen) makes for another" h g)))
+									gs))
+							gs))
 					(for-each
 						(λ (f)
 							(for-each

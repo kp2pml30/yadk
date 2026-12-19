@@ -224,6 +224,7 @@
 		(list "helper named as a step" (verdict '(define-fn (f (x Nat)) Nat (let ((step x)) step))) 'mangle)
 		(list "function named as a step" (verdict '(define-fn (f (x Nat)) Nat x) '(define-fn (f-eq (x Nat)) Nat x)) 'mangle)
 		(list "function named as a recursion name" (verdict '(define-fn (f (x Nat)) Nat x) '(define-fn (f-cong (x Nat)) Nat x)) 'mangle)
+		(list "function named as a decrease" (verdict '(define-fn (f (x Nat)) Nat x) '(define-fn (f-dec1 (x Nat)) Nat x)) 'mangle)
 		(list "helper named as a decrease" (verdict '(define-fn (f (x Nat)) Nat (let ((dec12 x)) dec12))) 'mangle)
 		(list "function rec, whose rec_T is taken" (verdict '(define-fn (rec (x Nat)) Nat x)) 'name)
 		(list "helper with an encoding prefix" (verdict '(define-fn (sx (x Nat)) Nat (let ((a x)) a))) 'name)
