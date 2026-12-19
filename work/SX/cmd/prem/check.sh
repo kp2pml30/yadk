@@ -4,7 +4,9 @@
 # generator, and the negative controls rejected: by the proof check, the claim's module is not the proved one (claim,
 # then by mm0-c with the honest MMB), a certificate row states a wrong peak (row); by mm0-c, ex's MMB against premises
 # for another budget (spec) or another module (piece); by the read-back (prem-check.scm), another module, budget,
-# table exponent or argument than asked for, or a .mm0 that is not the shipped files' (r-*). YA_PROVE is the ya-prove
+# table exponent or argument than asked for, or a .mm0 that is not the shipped files' (r-*). The decoders on the
+# inputs (--decoders, dec-*) likewise: a wrong module claimed (dec-claim), another budget at mm0-c (dec-spec), other
+# inputs or the premises' .mm0 at the read-back (rd-*). YA_PROVE is the ya-prove
 # to run, else the flake's, YA_ELAB the ya-elab; the times and sizes of each run go to its log in the scratch directory
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
@@ -39,6 +41,19 @@ case_ unfit "$mods/unfit.sxv" 9 5
 case_ ops "$prem/ops.sxv" 9 5 7
 case_ flow "$prem/flow.sxv" 9 5 3
 case_ fg2 "$prem/fg2.sxv" 9 5 1
+# dec NAME MODULE B K ARG...: the decoders on the inputs are proved
+dec() {
+	local name=$1
+	shift
+	"$prove" sx-prem "$@" --decoders --keep "$s/$name" >"$s/$name.log" 2>&1 || { cat "$s/$name.log" >&2; fail "$name"; }
+	grep -q '^theorem sxp_decMod: ' "$s/$name/joined.mm0" || fail "$name: no sxp_decMod"
+	! grep -q '^theorem sxp_premises: ' "$s/$name/joined.mm0" || fail "$name: the premises too"
+	echo "ok: $name"
+}
+dec dec-ex "$mods/ex.sxv" 9 5 1
+dec dec-empty "$mods/empty.sxv" 1 1
+dec dec-flow "$prem/flow.sxv" 9 5 3
+dec dec-ops "$prem/ops.sxv" 9 5 7
 
 # rejected NAME REASON ARG...: sx-prem on ARG... fails, its output has REASON
 rejected() {
@@ -64,6 +79,11 @@ grep -qF 'sx-prem: control: mm0-c rejects the claim with the honest proofs' "$s/
 grep -q '^at sxp_mod: ' "$s/claim.log" || { cat "$s/claim.log" >&2; fail "claim: mm0-c rejects another declaration"; }
 echo "ok: claim rejected by mm0-c"
 rejected row "no proof of the premises" "$mods/ex.sxv" 9 5 1 --control row
+rejected dec-claim "no proof of the premises" "$mods/ex.sxv" 9 5 1 --decoders --control claim
+grep -qF 'sx-prem: control: mm0-c rejects the claim with the honest proofs' "$s/dec-claim.log" || { cat "$s/dec-claim.log" >&2; fail "dec-claim: not judged by mm0-c"; }
+grep -q '^at sxp_decMod: ' "$s/dec-claim.log" || { cat "$s/dec-claim.log" >&2; fail "dec-claim: mm0-c rejects another declaration"; }
+echo "ok: dec-claim rejected by mm0-c"
+rejected dec-row "usage: " "$mods/ex.sxv" 9 5 1 --decoders --control row
 
 # judged NAME REASON COMMAND...: COMMAND fails with REASON
 judged() {
@@ -91,4 +111,15 @@ judged r-budget 'is for the budget 9, not 8' check "$mods/ex.sxv" 8 5 1
 judged r-table 'is for the table exponent 5, not 4' check "$mods/ex.sxv" 9 4 1
 judged r-args 'is for the arguments (1), not (2)' check "$mods/ex.sxv" 9 5 2
 judged r-spec 'not declarations of' "$lisp" -I ya-elab ya-elab/sx-cmd/prem-check.scm "$s/piece.mm0" "$s/ex/trusted.mm0" "$PWD/work" "$mods/ex.sxv" 9 5 1
+# dec-ex's MMB against the decoder on another budget (dec-spec); the read-back of dec-ex on other inputs
+sed '/^theorem sxp_decB: /s/ = (Tb1 (Tb0 (Tb0 (Tb1 mz)))) \$;$/ = (Tb0 (Tb0 (Tb0 (Tb1 mz)))) $;/' "$s/dec-ex/joined.mm0" >"$s/dec-spec.mm0"
+! cmp -s "$s/dec-ex/joined.mm0" "$s/dec-spec.mm0" || fail "dec-spec control unchanged"
+judged dec-spec 'at sxp_decB: ' "$mm0c" "$s/dec-ex/proof.mmb" <"$s/dec-spec.mm0"
+dcheck() { "$lisp" -I ya-elab ya-elab/sx-cmd/prem-check.scm --decoders "$s/dec-ex/joined.mm0" "$s/dec-ex/trusted.mm0" "$PWD/work" "$@"; }
+dcheck "$mods/ex.sxv" 9 5 1 >"$s/rd-ok.log" || { cat "$s/rd-ok.log" >&2; fail rd-ok; }
+echo "ok: rd-ok"
+judged rd-module 'sxp_decMod is not the decoder on the module of' dcheck "$prem/ops.sxv" 9 5 1
+judged rd-budget 'sxp_decB is not the decoder on the inputs' dcheck "$mods/ex.sxv" 8 5 1
+judged rd-args 'sxp_decArgs is not the decoder on the inputs' dcheck "$mods/ex.sxv" 9 5 2
+judged rd-premises "its own declarations are not a claim's" "$lisp" -I ya-elab ya-elab/sx-cmd/prem-check.scm --decoders "$s/ex/joined.mm0" "$s/ex/trusted.mm0" "$PWD/work" "$mods/ex.sxv" 9 5 1
 echo OK
