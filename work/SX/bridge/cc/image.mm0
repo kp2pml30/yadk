@@ -8,8 +8,7 @@ theorem sxc_outErr: $ sxc_out sx_err = bk_error $;
 --| The check of `c_p4c_ok` is `p4c_ok`'s bound
 theorem sxc_p4c_ok (G T L Ld D: class): $ sxc_hyp G T -> sx_isc_Data T D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld ->
   (c_p4c_ok L D = sx_True <-> paLT (x_addr (p4_extent (p4c_total Ld) (sxb_data G D))) u80000000) $;
---| Item 11 of reports/SX-top.md: under `p4c_src` the decoded result `X` is `p4c_compile`, given the decoded total slot
---| count and the image bridge
+--| Under `p4c_src` the decoded result `X` is `p4c_compile`, given the decoded total slot count and the image bridge
 theorem sxc_p4c_compile (G T L Ld D X I: class): $ sxc_hyp G T -> sx_isc_Data T D -> sx_isNat (c_p4c_total L) ->
   natv (c_p4c_total L) = p4c_total Ld -> X = ws_if (c_p4c_ok L D = sx_True) (sx_ok I) sx_err ->
   sxb_bytes I = p4c_image Ld (sxb_data G D) -> p4c_src Ld (sxb_data G D) -> sxc_out X = p4c_compile Ld (sxb_data G D) $;

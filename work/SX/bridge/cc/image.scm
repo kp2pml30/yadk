@@ -1,6 +1,6 @@
-# Wave 4c shells: the compiler's result decoded against R3.1.3 `bk/defs`' `p4c_compile`, over the layout bridges of
-# `arith`. The result enters by its unfolding (the export's `c_p4c_compile__at_cv_eq L D` is
-# `ws_if (c_p4c_ok L D = sx_True) (sx_ok (c_p4c_image__at_cv_eq L D)) sx_err`), the image bridge a premise
+# Wave 4c: the compiler's result decoded against R3.1.3 `bk/defs`' `p4c_compile`, over the layout bridges of `arith`.
+# The result enters by its unfolding `ws_if (c_p4c_ok L D = sx_True) (sx_ok I) sx_err` (the `cv-eq` instance is not
+# exported yet), the image bridge a premise
 (define-library (SX bridge cc image)
 	(import (owl toplevel)
 		(core file)
@@ -43,8 +43,7 @@
 						(a (tr (mp* 'sxc_x_addr (fst e)) `(Lsyl sxc_x_addrEq ,(tr (snd e) `(Lsyl sxc_p4_extentEq ,(h 3)))))))
 					`(bitrd ,(mp* 'sxa_ltV aT `(La1i ,(sxb-isnat #x80000000)))
 						(Lsyl sxc_lt (iand ,a (La1i (ax_mp sx_isNat_Z ,(sxb-natv #x80000000))))))))))
-		# item 11 of reports/SX-top.md: under `p4c_src` the decoded result `X` is `p4c_compile`, given the decoded total
-		# slot count and the image bridge
+		# under `p4c_src` the decoded result `X` is `p4c_compile`, given the decoded total slot count and the image bridge
 		(theorem F pub sxc_p4c_compile ((G T L Ld D X I class))
 			#"sxc_hyp G T -> sx_isc_Data T D -> sx_isNat (c_p4c_total L) -> natv (c_p4c_total L) = p4c_total Ld -> X = ws_if (c_p4c_ok L D = sx_True) (sx_ok I) sx_err -> sxb_bytes I = p4c_image Ld (sxb_data G D) -> p4c_src Ld (sxb_data G D) -> sxc_out X = p4c_compile Ld (sxb_data G D)"
 			(curried 7 (λ (h)

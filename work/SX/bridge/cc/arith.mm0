@@ -5,7 +5,7 @@ import "../nat/arith.mm0";
 theorem sxc_x_addr (X: class): $ sx_isNat X -> natv (c_x_addr X) = x_addr (natv X) $;
 theorem sxc_p4_entryEnd: $ natv c_p4_entryEnd = p4_entryEnd $;
 theorem sxc_p4_slotsLen (X: class): $ sx_isNat X -> natv (c_p4_slotsLen X) = p4_slotsLen (natv X) $;
---| The bridges of other waves the ones below take as premises: `a64_pow2` (wave 3a's, a request)
+--| `a64_pow2`, a premise below (wave 3a's bridge, a request)
 def sxc_hPow2 {.x1: set}: wff = $ A. x1 (sx_isNat x1 -> natv (c_a64_pow2 x1) = a64_pow2 (natv x1)) $;
 theorem sxc_pow2 (X1: class): $ sxc_hPow2 -> sx_isNat X1 -> natv (c_a64_pow2 X1) = a64_pow2 (natv X1) $;
 --| The length of a decoded IrList, the bridge of `c_irl_len` (not written: a request)
@@ -49,9 +49,9 @@ theorem sxc_p4_extent (G T N X: class): $ sxc_hyp G T -> sx_isNat N -> sx_isc_Da
 --| `N` stands for `p4c_total L`, as the SX code takes the total slot count instead of the blocks
 theorem sxc_p4c_ha (G T N L X R: class): $ sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isc_Data T X -> sx_isNat R ->
   natv (c_p4c_ha N X R) = p4c_ha L (sxb_data G X) (natv R) $;
-theorem sxc_bk_base (G T: class): $ sxc_hyp G T -> sx_isNat c_bk_base /\ natv c_bk_base = bk_base $;
-theorem sxc_bk_addr (G T K: class): $ sxc_hyp G T -> sx_isNat K -> sx_isNat (c_bk_addr K) /\ natv (c_bk_addr K) = bk_addr (natv K) $;
-theorem sxc_p4c_ca (G T N L C: class): $ sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isNat C ->
+theorem sxc_bk_base: $ sxc_hOff -> sx_isNat c_bk_base /\ natv c_bk_base = bk_base $;
+theorem sxc_bk_addr (K: class): $ sxc_hOff -> sx_isNat K -> sx_isNat (c_bk_addr K) /\ natv (c_bk_addr K) = bk_addr (natv K) $;
+theorem sxc_p4c_ca (N L C: class): $ sxc_hOff -> sx_isNat N -> natv N = p4c_total L -> sx_isNat C ->
   sx_isNat (c_p4c_ca N C) /\ natv (c_p4c_ca N C) = p4c_ca L (natv C) $;
 theorem sxc_p4c_ta (G T N L X R: class): $ sxc_hyp G T -> sx_isNat N -> natv N = p4c_total L -> sx_isc_Data T X -> sx_isNat R ->
   sx_isNat (c_p4c_ta N X R) /\ natv (c_p4c_ta N X R) = p4c_ta L (sxb_data G X) (natv R) $;
