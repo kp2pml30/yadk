@@ -194,13 +194,15 @@
 		(define (ground? st e) (if (pair? e) (all (λ (x) (ground? st x)) (cdr e)) (not (svar? st e))))
 
 		# a constructor over values that are not all ground is a tree, without a def
+		# keyed by symbol and arity: constructors of the same body make the same value
+		(define (vkey st h vs) (let ((s (ctor-sym (env-of st) h))) (key (cons (if s (sym s "/" (length vs)) h) vs))))
+
 		(define (intern st h vs)
 			(cond
 				((null? vs) (values (list h) st))
 				((not (all (λ (x) (ground? st x)) vs)) (values (cons h vs) st))
-				# keyed by symbol and arity: constructors of the same body make the same value
 				(else
-					(let* ((n (cons h vs)) (s (ctor-sym (env-of st) h)) (k (key (cons (if s (sym s "/" (length vs)) h) vs))) (m (memo st 'vnames k)))
+					(let* ((n (cons h vs)) (k (vkey st h vs)) (m (memo st 'vnames k)))
 						(if m
 							(values m st)
 							(lets ((name st (fresh st "v")) (v (list name))
@@ -214,6 +216,33 @@
 
 		(define (intern-tree st e)
 			(if (or (svar? st e) (value? st e)) (values e st) (lets ((vs st (gather st intern-tree (cdr e)))) (intern st (car e) vs))))
+
+		# a nullary def whose body is a constructor
+		(define (lit-def? st e)
+			(and (pair? e) (null? (cdr e)) (not (ctor? st (car e))) (not (sym-def? (env-of st) (car e)))
+				(let ((d (def-of (env-of st) (car e))))
+					(and (open-body? d) (null? (def-args d)) (pair? (def-value d)) (ctor? st (car (def-value d)))))))
+
+		# (values VALUE ST): lit-def e, its body constructors over values and such defs, adopted as the
+		# value of its body, VALUE e, so that a literal named in parts costs no theorem; VALUE #false if not
+		(define adopt
+			(let ()
+				(define (adopt st e)
+					(lets ((b (def-value (def-of (env-of st) (car e)))) (vs st (gather st lit (cdr b))))
+						(cond
+							((not (all (λ (x) x) vs)) (values #f st))
+							((memo st 'vnames (vkey st (car b) vs)) => (λ (m) (values m st)))
+							(else (values e (remember (remember st 'vals (car e) (cons (car b) vs)) 'vnames (vkey st (car b) vs) e))))))
+
+				(define (lit st x)
+					(cond
+						((value? st x) (values x st))
+						((lit-def? st x) (adopt st x))
+						((and (pair? x) (ctor? st (car x)))
+							(lets ((vs st (gather st lit (cdr x)))) (if (all (λ (v) v) vs) (intern st (car x) vs) (values #f st))))
+						(else (values #f st))))
+
+				adopt))
 
 		# the depth of e above the values in it
 		(define (lit-depth st e)
@@ -508,6 +537,7 @@
 							((svar? st e) (values e #f st))
 							((not (pair? e)) (error "sx-eval: a variable in a closed term:" e))
 							((or (value? st e) (opaque? st e)) (values e #f st))
+							((lit-def? st e) (lets ((v st (adopt st e))) (if v (values v #f st) (apply-head st e))))
 							((tree? st e) (lets ((v st (intern-tree st e)) (p st (bridge st e v))) (values v p st)))
 							((eq? (car e) 'ws_if)
 								(lets ((b pc st (decide st (cadr e))))
