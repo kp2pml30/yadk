@@ -301,6 +301,28 @@
 						(incl `(!! iald i @ !! iald b @ exp @ Lmpd (Lsyl (bi1i (!! bytes_catAt j)) anr) (eord ,c1 ,c2))))
 					`(exp @ exp @ sxn_syl3 (!! sxb_seqIncl i b c) (sylc seq_catSeq ,(seqR 'anll) ,(seqR 'anlr))
 						,(seqR '(sylc pAddNat anll anlr)) ,incl))))
+		# extensionality of byte graphs: classes of pairs with the same `bytes_at` are equal
+		(def F sxb_rel ((A class) (dummy t i b set)) wff #"A. t (t ec. A -> E. i E. b zOp i b t)")
+		(theorem F sxb_relAt ((A class) (bound t i b set)) #"sxb_rel A -> t ec. A -> E. i E. b zOp i b t" '(!! eal t))
+		(theorem F sxb_relIncl
+			((bound t set) (G (wff t)) (A B class) (r #"G -> sxb_rel A") (ag #"G -> bsAgrees A B") (hm #"G -> t ec. A"))
+			#"G -> t ec. B"
+			'(Lmpd (sylc (!! sxb_relAt t i b) r hm) @ Lcom12 @ !! eex i @ !! eex b @ Lcom12 @ exp @ sylc
+				bsAtMember anr
+				(mpbid (Lsyl bsAgreesAt (Lsyl ag anl)) (Lsyl bsEdge (iand anr (Lsyl hm anl))))))
+		(theorem F pub sxb_relExt ((A B class) (bound i b set))
+			#"sxb_rel A -> sxb_rel B -> A. i A. b (bytes_at A i b <-> bytes_at B i b) -> A = B"
+			'(exp @ exp @ !! iald t @ ibid (exp @ sxb_relIncl an3l anlr anr)
+				(exp @ sxb_relIncl anllr (Lsyl bsAgreesCom anlr) anr)))
+		(theorem F sxb_opRen ((bound x y i b set) (t set)) #"E. x E. y zOp x y t -> E. i E. b zOp i b t"
+			'(!! eex x @ !! eex y @ !! put i @ exp @ !! put b @ exp @
+				mpbird (bitrd (Lsyl fOpL anrl) (Lsyl fOpR anl)) anrr))
+		(theorem F pub sxb_graphRel ((bound x y set) (P (wff x y))) #"sxb_rel (relationClass x y P)"
+			'(!! ax_gen t @ Lsyl (!! sxb_opRen x y i b) bytes_cleanRel))
+		(theorem F pub sxb_seqRel ((S N V class)) #"seq_of S N V -> sxb_rel S" '(!! iald t @ !! seq_shape t i b))
+		(theorem F pub sxb_graphExt ((bound x y i b set) (P Q (wff x y)))
+			#"A. i A. b (bytes_at (relationClass x y P) i b <-> bytes_at (relationClass x y Q) i b) -> relationClass x y P = relationClass x y Q"
+			'(sxn_syl3 sxb_relExt (La1i sxb_graphRel) (La1i sxb_graphRel) Lid))
 		# lookup: a typed list decodes to the index graph `sxb_ix` of its `ir_pair` chain
 		(theorem F pub sxb_nthEqY ((L J Y Z class)) #"Y = Z -> (bk_nth L J Y <-> bk_nth L J Z)"
 			'(!! exeqd l @ !! exeqd r @ !! exeqd x @ aneq1d @ aneq2d Teqeq2))
