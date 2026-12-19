@@ -1,0 +1,2 @@
+import "fns.mm0";
+theorem ev_dbl: $ nat_dbl (sx_B1 sx_Z) = sx_B1 sx_Z $;

@@ -1,0 +1,202 @@
+{
+	"spec": [
+		[
+			"dbl-one-wrong",
+			"theorem dbl_one: $ dbl (ms mz) = ms (ms mz) $;",
+			"theorem dbl_one: $ dbl (ms mz) = ms mz $;"
+		],
+		[
+			"dbl-step-text",
+			"def dbl_step (R X: class): class = $ ws_if (pNat X) (ws_if (X = mz) mz (ms (ms (rec_app R (rec_pd X))))) mz $;",
+			"def dbl_step (R X: class): class = $ ws_if (pNat X) (ws_if (X = mz) mz (ms (rec_app R (rec_pd X)))) mz $;"
+		],
+		[
+			"done-is-fail",
+			"theorem rec_doneNe (V: class): $ ~ rec_done V = rec_fail $;",
+			"theorem rec_doneNe (V: class): $ rec_done V = rec_fail $;"
+		],
+		[
+			"popc-measure-step",
+			"theorem rec_natvB1 (X: class): $ sx_isNat X -> pNat (natv X) /\\ paLT (natv X) (natv (sx_B1 X)) $;",
+			"theorem rec_natvB1 (X: class): $ sx_isNat X -> pNat (natv X) /\\ paLT (natv (sx_B1 X)) (natv X) $;"
+		],
+		[
+			"size-arg-grows",
+			"theorem sx_sizeArg1 (X Z: class): $ sx_sized X -> Z = sx_arg1 X -> pNat (sx_size Z) /\\ paLT (sx_size Z) (sx_size X) $;",
+			"theorem sx_sizeArg1 (X Z: class): $ sx_sized X -> Z = sx_arg1 X -> pNat (sx_size Z) /\\ paLT (sx_size X) (sx_size Z) $;"
+		],
+		[
+			"fold-fuel-short",
+			"    rec_app G (ws_pr (pAdd (ms J) n) z) = rec_done (rec_app O t) $;",
+			"    rec_app G (ws_pr (pAdd J n) z) = rec_done (rec_app O t) $;"
+		],
+		[
+			"size-nil-one",
+			"theorem sx_lsizeZ: $ sx_lsize mz = mz $;",
+			"theorem sx_lsizeZ: $ sx_lsize mz = ms mz $;"
+		]
+	],
+	"source": [
+		[
+			"dbl-calls-itself",
+			[
+				[
+					"SX/rec/demo.scm",
+					"(rec_app R (rec_pd X))))) (mz)))",
+					"(rec_app R X)))) (mz)))"
+				],
+				[
+					"SX/rec/demo.scm",
+					"'dbl dbl-body 'X 'auto)",
+					"'dbl dbl-body 'X '((imp (Lsyl rec_pdDec (iand anlr anr)))))"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"(ms (ms (rec_app R (rec_pd X))))) mz $;",
+					"(ms (ms (rec_app R X)))) mz $;"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"~ x1 = mz) (rec_pd x1) mz) $;",
+					"~ x1 = mz) x1 mz) $;"
+				]
+			],
+			"SX/rec/check",
+			"dbl_dec1"
+		],
+		[
+			"dbl-no-domain",
+			[
+				[
+					"SX/rec/demo.scm",
+					"'(ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (ms (ms (rec_app R (rec_pd X))))) (mz))",
+					"'(ws_if (wceq X (mz)) (mz) (ms (ms (rec_app R (rec_pd X)))))"
+				],
+				[
+					"SX/rec/demo.scm",
+					"'dbl dbl-body 'X 'auto)",
+					"'dbl dbl-body 'X '((imp (Lsyl rec_pdDec (iand anlr anr)))))"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"$ ws_if (pNat X) (ws_if (X = mz) mz (ms (ms (rec_app R (rec_pd X))))) mz $;",
+					"$ ws_if (X = mz) mz (ms (ms (rec_app R (rec_pd X)))) $;"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"((T. /\\ pNat x1) /\\ ~ x1 = mz) (rec_pd x1) mz) $;",
+					"(T. /\\ ~ x1 = mz) (rec_pd x1) mz) $;"
+				]
+			],
+			"SX/rec/check",
+			"dbl_dec1"
+		],
+		[
+			"run-call-missing",
+			[
+				[
+					"SX/rec/demo.scm",
+					"'run run-body '(ws_fst X) 'auto)",
+					"'run run-body '(ws_fst X) 'auto '(mutation \"calls\"))"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"def run_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs\n  (((T. /\\ pNat (ws_fst x1)) /\\ ~ ws_fst x1 = mz) /\\ ~ ws_snd x1 = ms (ms mz))\n  (ws_pr (rec_pd (ws_fst x1)) (ms (ws_snd x1))) mz) $;",
+					"def run_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. mz) $;"
+				]
+			],
+			"SX/rec/check",
+			"run_cong"
+		],
+		[
+			"sdep-not-sized",
+			[
+				[
+					"SX/rec/size.scm",
+					"'(ws_if (sx_sized X) (ws_if (wceq (sx_head X) (sym_Z)) (mz) (ms (rec_app R (sx_arg1 X)))) (mz))\n\t\t\t\t\t'(sx_size X)\n\t\t\t\t\t'auto)",
+					"'(ws_if (wceq (sx_head X) (sym_Z)) (mz) (ms (rec_app R (sx_arg1 X))))\n\t\t\t\t\t'(sx_size X)\n\t\t\t\t\t'((Lmpd anr (Lsyl rec_sizeDec1 (Lsyl anl anl)))))"
+				],
+				[
+					"SX/rec/size.mm0",
+					"$ ws_if (sx_sized X) (ws_if (sx_head X = sym_Z) mz (ms (rec_app R (sx_arg1 X)))) mz $;",
+					"$ ws_if (sx_head X = sym_Z) mz (ms (rec_app R (sx_arg1 X))) $;"
+				],
+				[
+					"SX/rec/size.mm0",
+					"((T. /\\ sx_sized x1) /\\ ~ sx_head x1 = sym_Z)",
+					"(T. /\\ ~ sx_head x1 = sym_Z)"
+				]
+			],
+			"SX/rec/check",
+			"sdep_dec1"
+		],
+		[
+			"sized-no-induction",
+			[
+				[
+					"SX/rec/sized.scm",
+					"(sylc (!! sx_hypAt z) ,ih ,p)",
+					"(sylc (!! sx_hypAt z) ,ctx ,p)"
+				]
+			],
+			"SX/rec/check",
+			"rec_sizedNat"
+		],
+		[
+			"gen-guard-proof-kept",
+			[
+				[
+					"SX/rec/gen.scm",
+					"((car ctx) (list 'anim1 (guard-proof (cdr ctx))))",
+					"(#t (list 'anim1 (guard-proof (cdr ctx))))"
+				]
+			],
+			"SX/rec/check",
+			"hlp_cong"
+		],
+		[
+			"gen-helper-not-unfolded",
+			[
+				[
+					"SX/rec/gen.scm",
+					"(ibody (inline u body))",
+					"(ibody body)"
+				],
+				[
+					"SX/rec/check.scm",
+					"(= (count-cs (def-value ds 'chk_L)) 2)",
+					"#t"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"(z1 ec. rec_cs ((T. /\\ pNat (ws_fst x1)) /\\ ~ ws_fst x1 = mz)\n  (ws_pr (rec_pd (ws_fst x1)) (ms (ws_snd x1)))\n  (rec_cs",
+					"(z1 ec. (rec_cs"
+				]
+			],
+			"SX/rec/check",
+			"hlp_cong"
+		],
+		[
+			"gen-condition-calls-missed",
+			[
+				[
+					"SX/rec/gen.scm",
+					"(append (sites no (cadr e) g m)",
+					"(append"
+				],
+				[
+					"SX/rec/check.scm",
+					"(= (count-cs (def-value ds 'chk_L)) 2)",
+					"#t"
+				],
+				[
+					"SX/rec/demo.mm0",
+					"\n  (rec_cs ((T. /\\ pNat (ws_fst x1)) /\\ ~ ws_fst x1 = mz) (ws_pr (rec_pd (ws_fst x1)) (ws_snd x1)) mz)) $;",
+					" mz) $;"
+				]
+			],
+			"SX/rec/check",
+			"hlp_cong"
+		]
+	]
+}

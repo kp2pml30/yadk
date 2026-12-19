@@ -42,7 +42,7 @@
 		[
 			"src-induction-cases-swapped",
 			[
-				["SX/export/export.scm", "(list 'eord acc c)", "(list 'eord c acc)"]
+				["SX/export/export.scm", "(cases (map case-of order))\n\t\t\t\t\t(tree (fold (λ (acc c) (list 'eord acc c))", "(cases (map case-of order))\n\t\t\t\t\t(tree (fold (λ (acc c) (list 'eord c acc))"]
 			],
 			"SX/export/test/own",
 			"sx_isNatInd"

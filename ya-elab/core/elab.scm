@@ -59,6 +59,21 @@
 								(all (λ (x) (let ((v (get vars x #f))) (and v (eq? (binder-kind v) 'bound)))) (binder-deps (car bs)))))
 							(bad "not a binder: " (car bs)))
 						(else (loop (cdr bs) (put vars (binder-name (car bs)) (car bs)))))))
+			# the bound variables free in e, a well-sorted expression; a regular variable has its deps free
+			(define (free vars e)
+				(cond
+					((symbol? e) (let ((b (get vars e #f))) (if (eq? (binder-kind b) 'bound) (list e) (binder-deps b))))
+					((pair? e)
+						(let* ((t (env-term env (car e))) (bs (term-args t))
+								(at (λ (n) (let loop ((bs bs) (as (cdr e))) (if (eq? (binder-name (car bs)) n) (car as) (loop (cdr bs) (cdr as)))))))
+							(let loop ((bs bs) (as (cdr e)) (out (map at (cadr (term-ret t)))))
+								(cond
+									((null? bs) out)
+									((eq? (binder-kind (car bs)) 'bound) (loop (cdr bs) (cdr as) out))
+									(else
+										(let ((inner (map at (binder-deps (car bs)))))
+											(loop (cdr bs) (cdr as) (append (filter (λ (v) (not (memq v inner))) (free vars (car as))) out))))))))
+					(else '())))
 			# the binders with the dummies (NAME SORT) as bound variables, or a fault, as the parser checks them
 			(define (dummies-ok vars ds)
 				(let loop ((ds ds) (vars vars))
@@ -86,14 +101,21 @@
 							((eq? vars 'bad) (bad "not a def: " d))
 							((fault? vars) vars)
 							((and (pair? (list-ref d 4)) (not (list-ref d 5))) (bad "a def without a value has no dummies"))
-							((not (and (list? (cadddr d)) (= (length (cadddr d)) 2) (env-sort env (car (cadddr d))))) (bad "not a type: " (cadddr d)))
+							((not (and (list? (cadddr d)) (= (length (cadddr d)) 2) (env-sort env (car (cadddr d))) (list? (cadr (cadddr d))))) (bad "not a type: " (cadddr d)))
+							((find (λ (v) (not (any (λ (b) (and (eq? (binder-name b) v) (eq? (binder-kind b) 'bound))) (caddr d)))) (cadr (cadddr d)))
+								=> (λ (v) (bad "the type depends on " v ", not a bound binder")))
 							((not (list-ref d 5)) d)
+							# mm0-c's limit of bound variables in a declaration
+							((> (+ (length (filter (λ (b) (eq? (binder-kind b) 'bound)) (caddr d))) (length (list-ref d 4))) 55)
+								(bad "a def with more than 55 bound variables and dummies, mm0-c's limit"))
 							(else
 								(let ((s (expr-sort env vars (list-ref d 5))))
 									(cond
 										((string? s) (bad s))
-										((eq? s (car (cadddr d))) d)
-										(else (bad "the value has sort " s ", not " (car (cadddr d))))))))))
+										((not (eq? s (car (cadddr d)))) (bad "the value has sort " s ", not " (car (cadddr d))))
+										((filter (λ (v) (not (memq v (cadr (cadddr d))))) (free vars (list-ref d 5)))
+											=> (λ (vs) (if (null? vs) d (bad "the value depends on " (car vs) ", not on the type's variables"))))
+										(else d)))))))
 				(else
 					(let ((vars (if (= (length d) 5) (binders-ok (caddr d)) 'bad)))
 						(cond
