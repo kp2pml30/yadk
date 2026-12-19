@@ -93,8 +93,8 @@ theorem nat_pow2Eq (X1: class) (Y1: class): $ X1 = Y1 -> nat_pow2 X1 = nat_pow2 
 theorem nat_pow2Set (X1: class): $ ws_isSet X1 -> ws_isSet (nat_pow2 X1) $;
 theorem nat_pow2_eq (X1: class): $ ws_isSet X1 -> nat_pow2 X1 = nat_pow2__rc_step nat_pow2__rc_G X1 $;
 theorem nat_pow2Ty (X1: class): $ sx_isNat X1 -> sx_isNat (nat_pow2 X1) $;
-def nat_shr__rc_step (R: class) (X: class): class = $ ws_if (sx_isNat (ws_fst X)) (ws_if (sx_head (ws_snd X) = sym_Z) (ws_fst X) (ws_if (sx_head (ws_fst X) = sym_Z) sx_Z (rec_app R (ws_pr (sx_arg1 (ws_fst X)) (nat_pred (ws_snd X)))))) mz $;
-def nat_shr__rc_L (.z1: set) (.x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs (T. /\ sx_isNat (ws_fst x1) /\ ~sx_head (ws_snd x1) = sym_Z /\ ~sx_head (ws_fst x1) = sym_Z) (ws_pr (sx_arg1 (ws_fst x1)) (nat_pred (ws_snd x1))) mz) $;
+def nat_shr__rc_step (R: class) (X: class): class = $ ws_if (sx_isNat (ws_fst X)) (ws_if (sx_head (ws_fst X) = sym_Z) sx_Z (ws_if (sx_head (ws_snd X) = sym_Z) (ws_fst X) (rec_app R (ws_pr (sx_arg1 (ws_fst X)) (nat_pred (ws_snd X)))))) mz $;
+def nat_shr__rc_L (.z1: set) (.x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs (T. /\ sx_isNat (ws_fst x1) /\ ~sx_head (ws_fst x1) = sym_Z /\ ~sx_head (ws_snd x1) = sym_Z) (ws_pr (sx_arg1 (ws_fst x1)) (nat_pred (ws_snd x1))) mz) $;
 def nat_shr__rc_T (.r: set) (.x: set): class = $ rec_T r x (nat_shr__rc_step r x) $;
 def nat_shr__rc_G: class = $ rec_G nat_shr__rc_T nat_shr__rc_L $;
 def nat_shr__rc (X: class): class = $ rec_app nat_shr__rc_G X $;

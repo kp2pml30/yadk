@@ -43,6 +43,24 @@
 			],
 			"SX/bridge/list",
 			"sxbr_lCAt"
+		],
+		[
+			"decoder-swaps-graphs",
+			[
+				["SX/bridge/list.scm", "#\"sxb_sp sxbr_lR (sxbr_lC E K) Nl N X\"", "#\"sxb_sp sxbr_lR (sxbr_lC K E) Nl N X\""],
+				["SX/bridge/list.mm0", "$ sxb_sp sxbr_lR (sxbr_lC E K) Nl N X $", "$ sxb_sp sxbr_lR (sxbr_lC K E) Nl N X $"]
+			],
+			"SX/bridge/list",
+			"sxb_lstCons"
+		],
+		[
+			"chain-swapped",
+			[
+				["SX/bridge/bridge.scm", "#\"sxb_fn2 a d (ir_pair a d)\"", "#\"sxb_fn2 a d (ir_pair d a)\""],
+				["SX/bridge/bridge.mm0", "$ sxb_fn2 a d (ir_pair a d) $", "$ sxb_fn2 a d (ir_pair d a) $"]
+			],
+			"SX/bridge/bridge",
+			"sxb_irKAt"
 		]
 	]
 }
