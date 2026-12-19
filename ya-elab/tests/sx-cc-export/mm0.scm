@@ -14,7 +14,8 @@
 	(only (SX cc fe wasm) sx-fe-wasm)
 	(only (SX cc fe tmpl) sx-fe-tmpl)
 	(only (SX cc fe front) sx-fe-front)
-	(only (SX cc fe walk) sx-fe-walk))
+	(only (SX cc fe walk) sx-fe-walk)
+	(only (SX cc top data) sx-top-data))
 
 (define yair-c (list (cons sx-cc-yair "c_")))
 (define fe-c (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_") (cons sx-fe-front "c_")))
@@ -33,7 +34,8 @@
 		(list "work/SX/cc/export/fe/wasm.mm0" (sx-cc-slice sx-fe-wasm "c_"))
 		(list "work/SX/cc/export/fe/tmpl.mm0" (sx-cc-slice sx-fe-tmpl "c_" fe-c))
 		(list "work/SX/cc/export/fe/front.mm0" (sx-cc-slice sx-fe-front "c_" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_") (cons sx-fe-tmpl "c_"))))
-		(list "work/SX/cc/export/fe/walk.mm0" (sx-cc-slice sx-fe-walk "c_" fe-c '(code-size r34-iter)))))
+		(list "work/SX/cc/export/fe/walk.mm0" (sx-cc-slice sx-fe-walk "c_" fe-c '(code-size r34-iter)))
+		(list "work/SX/cc/export/top/data.mm0" (sx-cc-slice sx-top-data "c_" fe-c))))
 
 (define (main sys)
 	(let ((write? (member "--write" (cdr (command-line sys)))) (fs (sys-fs sys)))
