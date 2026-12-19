@@ -182,9 +182,9 @@ untrue() {
 }
 untrue entry-kind 'not of its parameter'"'"'s kind: hJ is false' '(old 1 (pair (codeV (vCode (CCons (C32 7) CNil)))' '(old 1 (pair (wordV 0)'
 untrue entry-fewer 'the entry gives 1: hJ is false' '(pair (wordV 5) nil)' 'nil'
-untrue entry-more 'the entry gives 3: hJ is not proved here' '(pair (wordV 5) nil)' '(pair (wordV 5) (pair (wordV 5) nil))'
+untrue entry-more 'the entry gives 3: hS is false (bk_dataOk wants exact counts)' '(pair (wordV 5) nil)' '(pair (wordV 5) (pair (wordV 5) nil))'
 untrue cells-fewer 'fewer than 4 cells: hT is false' '(old 1 ' '(old 2 '
-untrue cells-more 'more than 1 cells: hT is not proved here' '(old 1 ' '(old 0 '
+untrue cells-more 'more than 1 cells: hS is false (bk_dataOk wants exact counts)' '(old 1 ' '(old 0 '
 
 # (d) e2e NAME: yaircc.sh compiles NAME.yair with its theorem and the premises it proves, and the ELF exits 0
 e2e() {
