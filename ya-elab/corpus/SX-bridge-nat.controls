@@ -64,6 +64,16 @@
 			"inj-any-decoder",
 			"(hI: $ e ec. T -> f ec. T -> sxb_ap Ed e = sxb_ap Ed f -> e = f $):",
 			"(hI: $ e ec. T -> f ec. T -> e = f $):"
+		],
+		[
+			"bs-one-more",
+			"-> natv (c_p4c_bs X N) = p4c_bs L (natv N) $;",
+			"-> natv (c_p4c_bs X N) = p4c_bs L (ms (natv N)) $;"
+		],
+		[
+			"total-any-nb",
+			"sx_isc_IrList sxa_p4cBsT X -> natv (c_bk_nb X) = bk_nb L ->",
+			"sx_isc_IrList sxa_p4cBsT X ->"
 		]
 	],
 	"source": [

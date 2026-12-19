@@ -313,6 +313,8 @@
 		(define (sized X) (list 'sx_sized X))
 		(define CL '(sx_Cons H L))
 		(define NL '(sx_Nil))
+		(define PL '(sx_pair H L))
+		(define NI '(sx_nil))
 		(define HB '(wn (wceq (sx_head B) (sym_Z))))
 		(define sxl-cases
 			(list
@@ -333,4 +335,13 @@
 				(c 'sxa_gsumN 'c_p4c_gs_spine (list NL) (list (sized NL)) Z)
 				(c 'sxa_gsumC 'c_p4c_gs_spine (list CL) (list SH SL (sized CL)) (list 'nat_add '(c_p4c_gsz H) '(c_p4c_gs_spine L)))
 				(c 'sxa_osumN 'c_bk_op1_sum (list NL) (list (sized NL)) Z)
-				(c 'sxa_osumC 'c_bk_op1_sum (list CL) (list SH SL (sized CL)) (list 'nat_add '(c_bk_op1 H) '(c_bk_op1_sum L)))))))
+				(c 'sxa_osumC 'c_bk_op1_sum (list CL) (list SH SL (sized CL)) (list 'nat_add '(c_bk_op1 H) '(c_bk_op1_sum L)))
+				(c 'sxa_irlLenN 'c_irl_len (list NI) (list (sized NI)) Z)
+				(c 'sxa_irlLenC 'c_irl_len (list PL) (list SH SL (sized PL)) (list 'nat_inc '(c_irl_len L)))
+				(c 'sxa_irlNthN 'c_irl_nth_or (list NI 'B 'D) (list (sized NI) '(ws_isSet B) '(ws_isSet D)) 'D)
+				(c 'sxa_irlNthZ 'c_irl_nth_or (list PL Z 'D) (list SH SL (sized PL) '(ws_isSet D)) 'H)
+				(c 'sxa_irlNthS 'c_irl_nth_or (list PL 'B 'D) (list SH SL (sized PL) '(ws_isSet D) M HB) (list 'c_irl_nth_or 'L '(nat_pred B) 'D))
+				(c 'sxa_bsN 'c_p4c_bs_blocks (list NI 'B) (list (sized NI) '(ws_isSet B)) Z)
+				(c 'sxa_bsZ 'c_p4c_bs_blocks (list PL Z) (list SH SL (sized PL)) Z)
+				(c 'sxa_bsS 'c_p4c_bs_blocks (list PL 'B) (list SH SL (sized PL) M HB)
+					(list 'nat_add '(c_p4c_bsz H) (list 'c_p4c_bs_blocks 'L '(nat_pred B))))))))
