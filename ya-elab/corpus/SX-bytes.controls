@@ -36,6 +36,11 @@
 			"sx_isList sxt_Nat (c_bk_pad N) /\\ sxb_bytes (c_bk_pad N) = bk_pad (ms (natv N)) $;"
 		],
 		[
+			"eadd-swapped",
+			"theorem sxc_bk_eAdd (S D: class): $ sx_isNat S -> sx_isNat D -> sxb_bytes (c_bk_eAdd S D) = bk_eAdd (natv S) (natv D) $;",
+			"theorem sxc_bk_eAdd (S D: class): $ sx_isNat S -> sx_isNat D -> sxb_bytes (c_bk_eAdd S D) = bk_eAdd (natv D) (natv S) $;"
+		],
+		[
 			"rep-add-twice",
 			"bytes_cat (seq_rep X N) N (seq_rep X M) = seq_rep X (pAdd N M) $;",
 			"bytes_cat (seq_rep X N) N (seq_rep X M) = seq_rep X (pAdd N N) $;"
@@ -104,6 +109,15 @@
 			],
 			"SX/bridge/cc/emit",
 			"sxc_wr_header"
+		],
+		[
+			"src-rex-r-times-8",
+			[
+				["SX/cc/x86.scm", "(nat-add (c-x-rexW) (nat-add (nat-mul 4 r) b))", "(nat-add (c-x-rexW) (nat-add (nat-mul 8 r) b))"],
+				["SX/cc/export/x86.mm0", "$ nat_add c_x_rexW (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B1 sx_Z))) X1) X2) $;", "$ nat_add c_x_rexW (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) X1) X2) $;"]
+			],
+			"SX/bridge/cc/emitv",
+			"sxc_rexV"
 		]
 	]
 }
