@@ -1,34 +1,8 @@
 import "pej2.mm0";
 
---| A node's instructions fill its size at a node of the decoded blocks under `p4c_src`, `sxbt_bun`'s last conjunct
-theorem sxbt_insLen (D X1 X2 J M T Ga Gb Q: class)
-  {j m t pw pv ta tb tc g aw av ga gb f0 a0 k0 f a k x y z b c e v dx dy dz x6 xx xl xw xv w l u t2 zq zr x3 l3 w3 v3 i d y1 y2 y3 y4
-    r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32 r33: set}:
-  $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 -> sx_isNat J -> sx_isNat M -> sx_isNat T ->
-    paLT (natv J) (natv (c_irl_len X1)) -> paLT (natv M) (natv (list_len (c_bk_spine (sx_arg3 (c_irl_nth_or X1 J sx_Z))))) ->
-    paLT (natv T) (natv (list_len (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 J sx_Z))) M sx_Z)))) ->
-    p4c_src (sxb_gl (sxb_blkG sxb_codeG) X1) D -> sx_isNat Ga -> sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) Gb ->
-    paLT Q (natv (c_p4c_size (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 J sx_Z))) M sx_Z)) T sx_Z))) ->
-    paLT Q (natv (list_len (c_p4c_ins__at_cv_eq X1 X2 (c_p4c_total X1) J M Ga (sxbt_fx Gb)
-      (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 J sx_Z))) M sx_Z)) T sx_Z)))) $;
---| The same as `sxbt_bun` states it, for all positions
-theorem sxbt_insLenA (D X1 X2: class)
-  {j m t ga gb q j2 m2 t2 pw pv ta tb tc g aw av ga2 gb2 f0 a0 k0 f a k x y z b c e v dx dy dz x6 xx xl xw xv w l u t3 zq zr x3 l3 w3 v3
-    i d y1 y2 y3 y4 r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32
-    r33: set}:
-  $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
-    A. j A. m A. t A. ga A. gb A. q (sx_isNat j -> sx_isNat m -> sx_isNat t -> paLT (natv j) (natv (c_irl_len X1)) ->
-      paLT (natv m) (natv (list_len (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))))) ->
-      paLT (natv t) (natv (list_len (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)))) ->
-      p4c_src (sxb_gl (sxb_blkG sxb_codeG) X1) D -> sx_isNat ga -> sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) gb ->
-      paLT q (natv (c_p4c_size (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)) t sx_Z))) ->
-      paLT q (natv (list_len (c_p4c_ins__at_cv_eq X1 X2 (c_p4c_total X1) j m ga (sxbt_fx gb)
-        (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)) t sx_Z))))) $;
---| `sxbt_insLenA` at the decoded data, the form `sxbt_bun` takes at `sxb_data (sxb_cvG sxb_codeG) X2`
-theorem sxbt_insLenD (X1 X2: class)
-  {j m t ga gb q j2 m2 t2 pw pv ta tb tc g aw av ga2 gb2 f0 a0 k0 f a k x y z b c e v dx dy dz x6 xx xl xw xv w l u t3 zq zr x3 l3 w3 v3
-    i d y1 y2 y3 y4 r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32
-    r33: set}:
+--| A node's instructions fill its size at every position of the decoded blocks under `p4c_src` of the decoded data:
+--| `sxbt_bun`'s last conjunct at `sxb_data (sxb_cvG sxb_codeG) X2`
+theorem sxbt_insLenD (X1 X2: class) {j m t ga gb q: set}:
   $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 ->
     A. j A. m A. t A. ga A. gb A. q (sx_isNat j -> sx_isNat m -> sx_isNat t -> paLT (natv j) (natv (c_irl_len X1)) ->
       paLT (natv m) (natv (list_len (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))))) ->

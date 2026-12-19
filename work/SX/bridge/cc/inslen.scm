@@ -268,6 +268,7 @@
 			(if (= n 0) (app 'sxbl_appN yS)
 				(lets ((inv `(Lsyl sxbt_cInv ,mT)) (hT `(Lsyl anl ,inv)) (lT `(Lsyl anr ,inv)))
 					(tr (app '(!! sxbl_appCT xx xl xw xv x6 (!! sxbt_hS x6)) hT lT yS) `(sylc sx_Cons_eq ,refl ,(flat (- n 1) lT yS))))))
+		(define (flat-b n mT yS) `(Lmpd ,mT (exp (Lmpd (Lsyl ,yS anl) (exp ,(flat n '(Lsyl anr anl) 'anr))))))
 		# a term's set-ness from its constructors' `Set` lemmas, `vs` the variables' own
 		(define (sw t vs)
 			(if (symbol? t) (cdr (assq t vs))
@@ -286,12 +287,14 @@
 			"bk_node L J M T = ir_eff (sxb_ef " F ") (sxb_il B) (sxb_tm G C) -> sxbt_kd L D J M T -> " (concl (cat "(sx_eff " F " B C)"))))
 		(define (ins-cong e) (apply app (cons 'c_p4c_ins__at_cv_eqEq (append (rep refl 7) (list e)))))
 		# the case's goal: `c` the 7 premises at the lift `L`, `eqC` the instructions as a chain of `n`, `szE` the size's numeral
+		# the equation and the chain's typing are hypotheses below, each proof used once
 		(define (wf-goal c L tm eqC n szE)
 			(lets ((x (λ (k) (L `(Lsyl ,(h k 7) ,(c 4)))))
 					(insT (app 'c_p4c_ins__at_cv_eqTy (x 1) (x 2) (x 3) (x 4) (x 5) (x 6) (x 7) (L tm)))
-					(chT `(mpbid (Lsyl sx_indCong ,eqC) ,insT))
-					(lenE (tr `(Lsyl natvEq (Lsyl list_lenEq ,eqC)) (chain-len n chT))))
-				`(mpbid (Lsyl ordLtCongR ,(tr szE (sym lenE))) ,(L (c 7)))))
+					(up (λ (p) `(Lsyl ,p (Lsyl anl anl))))
+					(lenE (tr '(Lsyl natvEq (Lsyl list_lenEq (Lsyl anr anl))) (chain-len n 'anr))))
+				`(Lmpd ,eqC (exp (Lmpd (mpbid (Lsyl sx_indCong anr) (Lsyl ,insT anl))
+					(exp (mpbid (Lsyl ordLtCongR ,(tr (up szE) (sym lenE))) ,(up (L (c 7))))))))))
 		(define (szPC pz cz n) (λ (B) (tr `(Lsyl natvEq ,(app pz B)) `(Lsyl natvEq ,(app cz B)) (sxb-natv n))))
 		(define (szP pz n) (λ (B) (tr `(Lsyl natvEq ,(app pz B)) (sxb-natv n))))
 		(define cv0 '(La1i sxt_c_CodeValSized))
@@ -303,11 +306,11 @@
 		# the tails after an mcode or a gcode at the operands `ops`, `tail` the rest as a term
 		(define (mc-post tail) (λ (c L ops)
 			(lets ((x (cxs c L)))
-				(list (flat 7 (app 'c_p4c_mcodeTy (x 3) (x 2) (x 6) (car ops) (cadr ops)) (sw tail (vars c L ops)))))))
+				(list (flat-b 7 (app 'c_p4c_mcodeTy (x 3) (x 2) (x 6) (car ops) (cadr ops)) (sw tail (vars c L ops)))))))
 		(define (gc-post tail) (λ (c L ops)
 			(lets ((x (cxs c L)) (xa (λ (i) (app 'c_p4c_xaTy (x 3) (x 6) i)))
 					(hl (app 'c_p4_hlenTy (x 2) (app 'c_p4c_directTy (x 2) (x 7) (car ops) cv0) cv0)))
-				(list (flat 16 (app 'c_p4c_gcodeTy (xa (car ops)) (xa (cadr ops)) hl) (sw tail (vars c L ops)))))))
+				(list (flat-b 16 (app 'c_p4c_gcodeTy (xa (car ops)) (xa (cadr ops)) hl) (sw tail (vars c L ops)))))))
 		(define no-post (λ (c L ops) '()))
 		# an op with `ar` operands: `ir-set` its `sxb_op` step, tag set and the malformed lemma's payload sets, `mc` that lemma,
 		# `ce` its instructions, `n` their count, `szf` the size's numeral
@@ -421,7 +424,9 @@
 					(set '(sylc sx_Cons_set (La1i ws_setSet) (Lsyl sx_indSet anlr))))
 				`(Lsyl ,abE (!! sx_isListInd x l (ax_mp ,nil (ax_mp sx_Nil_set ,abI)) (exp (exp (sylc ,abI ,set (exp ,step))))))))
 		(def F local sxbt_iR ((X1 X2 W U class)) wff #"natv (list_len (c_p4c_jcode_in X1 X2 W U)) = Tb0 (natv (c_irl_len W))")
-		(theorem F sxbt_iRCg ((X1 X2 W W2 U U2 class)) #"W = W2 -> U = U2 -> (sxbt_iR X1 X2 W U <-> sxbt_iR X1 X2 W2 U2)" '(:steps (by cong)))
+		(theorem F sxbt_iRCg ((X1 X2 W W2 U U2 class)) #"W = W2 -> U = U2 -> (sxbt_iR X1 X2 W U <-> sxbt_iR X1 X2 W2 U2)"
+			`(exp (Teqeqd (Lsyl natvEq (Lsyl list_lenEq ,(app 'c_p4c_jcode_inEq refl refl 'anl 'anr)))
+				(Lsyl Tb0eq (Lsyl natvEq (Lsyl c_irl_lenEq anl))))))
 		(def F local sxbt_iP ((X1 X2 W class) (dummy t set)) wff #"sx_isNat X1 -> sx_isNat X2 -> A. t (sx_isNat t -> sxbt_iR X1 X2 W t)")
 		(theorem F sxbt_iPCg ((X1 X2 W W2 class) (bound t set)) #"W = W2 -> (sxbt_iP X1 X2 W <-> sxbt_iP X1 X2 W2)"
 			'(imeq2d (imeq2d (!! aleqd t (imeq2d (sylc sxbt_iRCg Lid (La1i mEqId)))))))
@@ -488,12 +493,12 @@
 						`(Tsuceqd (Tsuceqd ,ih)) `(Tsuceqd (Dsucb0 ,pM)) `(Dsucb1 ,pM) `(Lsyl Tb0eq ,(sym bl))))
 					(pair `(exp (exp (sylc ,abI (sylc sx_Cons_set (La1i ws_setSet) (Lsyl sx_indSet anlr)) (exp (exp ,lenJ)))))))
 				`(Lsyl ,abE (!! sx_isListInd x l ,nil ,pair))))
-		(define rg-bv '(r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32 r33))
+		# mm0-c takes at most 55 bound variables and dummies a theorem: the lemmas below share these 33
+		(define rg-bv '(w v x l t u t2 x6 zq zr x3 l3 w3 v3 i y z b c d xx xl xw xv y1 y2 y3 y4 r1 r2 r3 r4 r5))
 		# a jump node: 1 + 4 per operand + 1 instructions, its size
 		(define (Pt X) (cat "sxbt_cx X1 X2 X3 X4 X5 X6 X7 -> bk_node L J M T = sxb_tm G " X " -> sxbt_kd L D J M T -> " (concl X)))
 		(theorem F sxbt_tJmp ((L D J M T Q G X1 X2 X3 X4 X5 X6 X7 U A class)
-				(bound w v x l t u t2 x6 zq zr x3 l3 w3 v3 i y z b c d xx xl xw xv y1 y2 y3 y4
-					r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32 r33 set))
+				(bound w v x l t u t2 x6 zq zr x3 l3 w3 v3 i y z b c d xx xl xw xv y1 y2 y3 y4 r1 r2 r3 r4 r5 set))
 			(cat "sx_isc_Idx U -> sx_isc_IrList sxt_c_Idx A -> " (Pt "(sx_jmp U A)"))
 			(lets ((c (λ (i) (h i 6))) (x (λ (k) `(Lsyl ,(h k 7) ,(c 3))))
 					(nA (app 'c_irl_lenTy (c 2) '(La1i sxt_c_IdxSized))) (pn `(Lsyl natvNat ,nA))
@@ -523,9 +528,16 @@
 						`(Tsuceqd (Lsyl bkL_q5 ,pn)))))
 				(exps 6 `(mpbid (Lsyl ordLtCongR ,(tr szE (sym lenE))) ,(c 6)))))
 		# the cases put together by the rules of `Op`, `Eff` and `Term`
-		(theorem F sxbt_PoCg ((L D J M T Q G X1 X2 X3 X4 X5 X6 X7 B C X Y class)) (cat "X = Y -> (" (Po "X") " <-> " (Po "Y") ")") '(:steps (by cong)))
-		(theorem F sxbt_PeCg ((L D J M T Q G X1 X2 X3 X4 X5 X6 X7 B C X Y class)) (cat "X = Y -> (" (Pe "X") " <-> " (Pe "Y") ")") '(:steps (by cong)))
-		(theorem F sxbt_PtCg ((L D J M T Q G X1 X2 X3 X4 X5 X6 X7 X Y class)) (cat "X = Y -> (" (Pt "X") " <-> " (Pt "Y") ")") '(:steps (by cong)))
+		# the motives' congruences by hand: `cong` unfolds the typings past its fuel
+		(define (concl-cg e)
+			`(imeqd (Lsyl ordLtCongR (Lsyl natvEq (Lsyl c_p4c_sizeEq ,e))) (Lsyl ordLtCongR (Lsyl natvEq (Lsyl list_lenEq ,(ins-cong e))))))
+		(define (node-cg nm) (lets ((eN `(sxn_syl3 ,nm Lid ,refl ,refl)))
+			`(imeqd (Lsyl sx_indCong Lid) (imeq2d (imeq2d (imeq2d
+				(imeqd (Lsyl Teqeq2 ,(p refl (p `(Lsyl ,(if (eq? nm 'sx_op_eq) 'sxb_opCg 'sxb_efCg) Lid) refl))) (imeq2d ,(concl-cg eN)))))))))
+		(theorem F sxbt_PoCg ((L D J M T Q G X1 X2 X3 X4 X5 X6 X7 B C X Y class)) (cat "X = Y -> (" (Po "X") " <-> " (Po "Y") ")") (node-cg 'sx_op_eq))
+		(theorem F sxbt_PeCg ((L D J M T Q G X1 X2 X3 X4 X5 X6 X7 B C X Y class)) (cat "X = Y -> (" (Pe "X") " <-> " (Pe "Y") ")") (node-cg 'sx_eff_eq))
+		(theorem F sxbt_PtCg ((L D J M T Q G X1 X2 X3 X4 X5 X6 X7 X Y class)) (cat "X = Y -> (" (Pt "X") " <-> " (Pt "Y") ")")
+			`(imeq2d (imeqd (Lsyl Teqeq2 (Lsyl sxb_trEq Lid)) (imeq2d ,(concl-cg 'Lid)))))
 		(define (mpl thm hs) (fold (λ (acc h) `(ax_mp ,h ,acc)) thm hs))
 		(define (node-set nm k) (mpl (string->symbol (cat "sx_" nm "_set")) (rep 'ws_setSet k)))
 		# a rule's case from its lemma `thm` at the rule's `k` premises, `hs` them as the lemma takes them
@@ -549,21 +561,19 @@
 			(lets ((abI '(!! sx_abI aw av sxbt_PeCg)))
 				`(Lsyl (!! sx_abE aw av sxbt_PeCg) (!! sx_isc_EffInd ga
 					,(ind-case abI "eStore8" 0 `(!! sxbt_eSt ,@eB)) ,(ind-case abI "eSet" 1 `(!! sxbt_eSet ,@eB))))))
-		(define jB '(w v x l t u t2 x6 zq zr x3 l3 w3 v3 i y z b c d xx xl xw xv y1 y2 y3 y4
-			r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32 r33))
+		(define jB rg-bv)
+		(define (take-n l k) (if (= k 0) '() (cons (car l) (take-n (cdr l) (- k 1)))))
 		(theorem F sxbt_lTm ((L D J M T Q G X1 X2 X3 X4 X5 X6 X7 X class)
-				(bound pw pv ta tb tc g aw av ga gb f0 a0 k0 f a k x y z b c e v dx dy dz x6 xx xl xw xv
-					w l t u t2 zq zr x3 l3 w3 v3 i d y1 y2 y3 y4
-					r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32 r33 set)
+				(bound pw pv ta tb tc g w v x l t u t2 x6 zq zr x3 l3 w3 v3 i y z b c d xx xl xw xv y1 y2 y3 y4 r1 r2 r3 r4 r5 set)
 				(hG #"g ec. sxt_c_CodeVal -> ws_isSet (sxb_ap G g)"))
 			(cat "sx_isc_Term sxt_c_CodeVal X -> " (Pt "X"))
 			(lets ((abI '(!! sx_abI pw pv sxbt_PtCg))
 					(O (λ (i k) (at 4 (h i k)))) (cx (at 3 'anr)) (nd (at 2 'anr)) (kd (at 1 'anr)) (lt 'anr)
 					(rule (λ (nm k ar inner) (exps k `(sylc ,abI (La1i ,(node-set nm ar)) ,(exs 4 inner)))))
 					(cw (λ (i) (case i ((4) cx) ((7) lt))))
-					(opC (rule "op" 4 3 (app '(!! sxbt_lOp aw av ga gb f0 a0 k0 f a k x y b c e v dx dy x6 xx xl xw xv) (O 1 4) (O 2 4) (O 3 4) cx
+					(opC (rule "op" 4 3 (app `(!! sxbt_lOp ,@(take-n jB 23)) (O 1 4) (O 1 4) (O 2 4) (O 3 4) cx
 						`(mEqTrd ,nd ,(app 'sxb_tmOp (O 1 4) (O 2 4) (O 3 4) `(Lsyl (!! sxc_opSet g hG) ,(O 1 4)))) kd lt)))
-					(efC (rule "eff" 4 3 (app `(!! sxbt_lEf aw av ga ,@eB) (O 1 4) (O 2 4) (O 3 4) cx
+					(efC (rule "eff" 4 3 (app `(!! sxbt_lEf ,@(take-n jB 23)) (O 1 4) (O 1 4) (O 2 4) (O 3 4) cx
 						`(mEqTrd ,nd ,(app 'sxb_tmEff (O 1 4) (O 2 4) (O 3 4) `(Lsyl sxc_efS ,(O 1 4)))) kd lt)))
 					(brC (rule "br" 5 3 (wf-goal cw (λ (x) x) (app 'sx_isc_Term_br (O 1 5) (O 2 5) (O 4 5)) '(La1i sxbi_ceBr) 6
 						((szPC 'sxbz_pB 'sxbz_cB 6) '(La1i ws_setSet)))))
@@ -572,20 +582,22 @@
 						((szPC 'sxbz_pX 'sxbz_cX 3) '(La1i ws_setSet))))))
 				`(Lsyl (!! sx_abE pw pv sxbt_PtCg) (!! sx_isc_TermInd ta tb tc ,opC ,efC ,brC ,jmC ,exC))))
 		# at a node of the decoded blocks under `p4c_src`: `sxbt_bun`'s last conjunct, at classes and as stated there
-		(define Lo "(sxb_gl (sxb_blkG sxb_codeG) X1)")
+		(define gl-s "(sxb_gl (sxb_blkG sxb_codeG) X1)")
 		(define (sp-s J) (cat "c_bk_spine (sx_arg3 (c_irl_nth_or X1 " J " sx_Z))"))
 		(define (gr-s J M) (cat "c_bk_group (list_nth_or (" (sp-s J) ") " M " sx_Z)"))
 		(define (h-s J M T) (cat "list_nth_or (" (gr-s J M) ") " T " sx_Z"))
-		(define (len-s J M T Ga Gb Q . Dx) (cat "sx_isNat " J " -> sx_isNat " M " -> sx_isNat " T " -> paLT (natv " J ") (natv (c_irl_len X1)) -> "
-			"paLT (natv " M ") (natv (list_len (" (sp-s J) "))) -> paLT (natv " T ") (natv (list_len (" (gr-s J M) "))) -> p4c_src " Lo " " (if (null? Dx) "D" (car Dx)) " -> "
-			"sx_isNat " Ga " -> sx_isList " TOs " " Gb " -> paLT " Q " (natv (c_p4c_size (" (h-s J M T) "))) -> "
-			"paLT " Q " (natv (list_len (c_p4c_ins__at_cv_eq X1 X2 (c_p4c_total X1) " J " " M " " Ga " (sxbt_fx " Gb ") (" (h-s J M T) "))))"))
+		(define (len-s J M T Ga Gb Q Dv)
+			(lets ((sp (sp-s J)) (gr (gr-s J M)) (hs (h-s J M T))
+					(s1 (cat "sx_isNat " J " -> sx_isNat " M " -> sx_isNat " T " -> paLT (natv " J ") (natv (c_irl_len X1)) -> "))
+					(s2 (cat "paLT (natv " M ") (natv (list_len (" sp "))) -> paLT (natv " T ") (natv (list_len (" gr "))) -> "))
+					(s3 (cat "p4c_src " gl-s " " Dv " -> sx_isNat " Ga " -> sx_isList " TOs " " Gb " -> "))
+					(s4 (cat "paLT " Q " (natv (c_p4c_size (" hs "))) -> "))
+					(s5 (cat "paLT " Q " (natv (list_len (c_p4c_ins__at_cv_eq X1 X2 (c_p4c_total X1) " J " " M " " Ga " (sxbt_fx " Gb ") (" hs "))))")))
+				(cat s1 s2 s3 s4 s5)))
 		(define X12 "sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 -> sx_isc_Data sxt_c_CodeVal X2 -> ")
-		(theorem F pub sxbt_insLen ((D X1 X2 J M T Ga Gb Q class)
-				(bound j m t pw pv ta tb tc g aw av ga gb f0 a0 k0 f a k x y z b c e v dx dy dz x6 xx xl xw xv
-					w l u t2 zq zr x3 l3 w3 v3 i d y1 y2 y3 y4
-					r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32 r33 set))
-			(cat X12 (len-s "J" "M" "T" "Ga" "Gb" "Q"))
+		(theorem F sxbt_insLen ((D X1 X2 J M T Ga Gb Q class)
+				(bound j m pw pv ta tb tc g w v x l t u t2 x6 zq zr x3 l3 w3 v3 i y z b c d xx xl xw xv y1 y2 y3 y4 r1 r2 r3 r4 r5 set))
+			(cat X12 (len-s "J" "M" "T" "Ga" "Gb" "Q" "D"))
 			(lets ((g (λ (k) (h k 12)))
 					(old (app 'sxbt_old (g 1) (g 3) (g 6) (g 4) (g 7) (g 5) (g 8) '(La1i pZeroNat)))
 					(B `(Lsyl anll ,old)) (nodeE `(Lsyl anr ,old))
@@ -603,22 +615,15 @@
 					(bn2 (tr bn `(Lsyl sxbb_optCg ,nodeE) `(Lsyl sxbp_some ,hTm)))
 					(cx `(iand (iand (iand (iand (iand (iand ,(g 1) ,(g 2)) (Lsyl sxbt_totT ,(g 1))) ,(g 3)) ,(g 4)) ,(g 10))
 						(mpbird (Lsyl sx_indCong (Lsyl ws_ifT ,(g 11))) ,(g 11)))))
-				(exps 12 (app `(!! sxbt_lTm pw pv ta tb tc g aw av ga gb f0 a0 k0 f a k x y z b c e v dx dy dz x6 xx xl xw xv
-						w l t u t2 zq zr x3 l3 w3 v3 i d y1 y2 y3 y4 ,@(list-tail jB 28) (a1i sxw_cvSet))
+				(exps 12 (app `(!! sxbt_lTm pw pv ta tb tc g ,@jB (a1i sxw_cvSet))
 					hTm cx bn2 kd (g 12)))))
-		(theorem F pub sxbt_insLenA ((D X1 X2 class)
-				(bound j m t ga gb q j2 m2 t2 pw pv ta tb tc g aw av ga2 gb2 f0 a0 k0 f a k x y z b c e v dx dy dz x6 xx xl xw xv
-					w l u t3 zq zr x3 l3 w3 v3 i d y1 y2 y3 y4
-					r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32 r33 set))
-			(cat X12 "A. j A. m A. t A. ga A. gb A. q (" (len-s "j" "m" "t" "ga" "gb" "q") ")")
-			(exps 2 (fold (λ (v acc) `(!! iald ,v ,acc))
-				(app `(!! sxbt_insLen j2 m2 t2 pw pv ta tb tc g aw av ga2 gb2 f0 a0 k0 f a k x y z b c e v dx dy dz x6 xx xl xw xv
-					w l u t3 zq zr x3 l3 w3 v3 i d y1 y2 y3 y4 ,@(list-tail jB 28)) 'anl 'anr)
+		(theorem F sxbt_insLenA ((D X1 X2 class)
+				(bound j m t ga gb q j2 m2 pw pv ta tb tc g w v x l t3 u t2 x6 zq zr x3 l3 w3 v3 i y z b c d xx xl xw xv y1 y2 y3 y4
+					r1 r2 r3 r4 r5 set))
+			(cat X12 "A. j A. m A. t A. ga A. gb A. q (" (len-s "j" "m" "t" "ga" "gb" "q" "D") ")")
+			(exps 2 (fold (λ (acc v) `(!! iald ,v ,acc))
+				(app `(!! sxbt_insLen j2 m2 pw pv ta tb tc g ,@(map (λ (n) (if (eq? n 't) 't3 n)) jB)) 'anl 'anr)
 				'(q gb ga t m j))))
-		(theorem F pub sxbt_insLenD ((X1 X2 class)
-				(bound j m t ga gb q j2 m2 t2 pw pv ta tb tc g aw av ga2 gb2 f0 a0 k0 f a k x y z b c e v dx dy dz x6 xx xl xw xv
-					w l u t3 zq zr x3 l3 w3 v3 i d y1 y2 y3 y4
-					r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15 r16 r17 r18 r19 r20 r21 r22 r23 r24 r25 r26 r27 r28 r29 r30 r31 r32 r33 set))
+		(theorem F pub sxbt_insLenD ((X1 X2 class) (bound j m t ga gb q set))
 			(cat X12 "A. j A. m A. t A. ga A. gb A. q (" (len-s "j" "m" "t" "ga" "gb" "q" "(sxb_data (sxb_cvG sxb_codeG) X2)") ")")
-			`(!! sxbt_insLenA j m t ga gb q j2 m2 t2 pw pv ta tb tc g aw av ga2 gb2 f0 a0 k0 f a k x y z b c e v dx dy dz x6 xx xl xw xv
-				w l u t3 zq zr x3 l3 w3 v3 i d y1 y2 y3 y4 ,@(list-tail jB 28)))))
+			(with-dummies ,(dums 41) 'sxbt_insLenA))))
