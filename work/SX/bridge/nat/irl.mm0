@@ -1,0 +1,12 @@
+import "lsum.mm0";
+--| Induction on an IrList for every Nat
+theorem sxa_irlAll (T P L Y: class) {x l y u: set} (hN: $ sx_isNat y -> ws_pr sx_nil y e. P $)
+  (hC: $ x ec. T -> sx_isc_IrList T l -> A. u (sx_isNat u -> ws_pr l u e. P) -> sx_isNat y -> ws_pr (sx_pair x l) y e. P $):
+  $ sx_isc_IrList T L -> sx_isNat Y -> ws_pr L Y e. P $;
+theorem sxa_irNilSized: $ sx_sized sx_nil $;
+theorem sxa_pairSized (H L: class): $ ws_isSet H -> ws_isSet L -> sx_sized H -> sx_sized L -> sx_sized (sx_pair H L) $;
+theorem sxa_irlSized (T L: class) {x: set} (hT: $ x ec. T -> sx_sized x $): $ sx_isc_IrList T L -> sx_sized L $;
+theorem sxa_irlNilLt (K: class): $ sx_isNat K -> ~ paLT (natv K) (natv (c_irl_len sx_nil)) $;
+theorem sxa_irlLenTy (T L: class) {x: set} (hT: $ x ec. T -> sx_sized x $): $ sx_isc_IrList T L -> sx_isNat (c_irl_len L) $;
+theorem sxa_irlNthTy (T L K: class) {x: set} (hT: $ x ec. T -> sx_sized x $):
+  $ sx_isc_IrList T L -> sx_isNat K -> paLT (natv K) (natv (c_irl_len L)) -> c_irl_nth_or L K sx_Z e. T $;
