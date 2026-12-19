@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # The evaluator's gate: tests/basic, tests/rec, tests/reuse, tests/crec (track C's generated
 # functions) and tests/pilot (track E's export) proved by ya-prove (mm0-c judges the MMB) on the
-# primitives allowed, then a literal of 9000 nodes in parts, then the negative controls, each rejected
+# primitives allowed, then a literal of 9000 nodes in parts and E's list_take_pad on 64 (its calls in
+# batches), then the negative controls, each rejected
 # for its reason. ya-elab rejects a wrong value in the .mm0, the honest proof under a wrong claimed
 # value (tests/bad-result), a goal whose expected value is wrong (tests/bad-claim); mm0-c rejects a
 # wrong value in the joined .mm0 or 1 part of the literal edited under the honest MMB, and the MMB
-# with 1 step of a helper citing another theorem (mmb-swap.py).
+# with 1 step of a helper, or the middle one of a batch, citing another theorem (mmb-swap.py).
 # YA_PROVE is the ya-prove to run, else the flake's
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -102,4 +103,10 @@ for c in spec part; do
 done
 rejected deep-spec "at dbl9000: unify failure" mm0-c "$s/dbl9000.mmb" <"$s/deep.spec.mm0"
 rejected deep-part "at dbl_c5: unify failure" mm0-c "$s/dbl9000.mmb" <"$s/deep.part.mm0"
+
+# E's list_take_pad Nil 64 Z, its calls proved in batches; 1 step inside the largest edited
+goal pad 6 >"$s/pad6.mm0"
+mmb pad6 "$PWD/$d/bench/pad6.scm" "$s/pad6.mm0"
+echo "ok: pad6"
+step pad-batch pad6 evd_c sx_Cons_set sx_Nil_set middle
 echo OK
