@@ -8,7 +8,7 @@
 		(only (SX enc gen) sx-sym-ne)
 		(only (SX bridge cc srcv) hyp curry up hdIs tf ex-case)
 		(prefix (only (SX bridge cc srce) F) SX/bridge/cc/srce:))
-	(export F cx)
+	(export F cx tab-facts th0 thS no-index)
 	(begin
 		(define F (unit "SX/bridge/cc/srct"))
 		(import-unit F SX/bridge/cc/srce:F)
