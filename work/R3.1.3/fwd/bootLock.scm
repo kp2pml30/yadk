@@ -13,9 +13,10 @@
 		# Registers that the startup leaves as they were
 		(def F local bl_kept ((J class)) wff
 			#"x_keep J /\ ((~ J = x_rdx /\ ~ J = x_rsi) /\ ((~ J = x_rdi /\ ~ J = x_r9) /\ ~ J = x_r10))")
+		(def F local bl_keeps ((r s set) (dummy j set)) wff #"A. j (bl_kept j -> x_reg s j = x_reg r j)")
 		# The bank at block 0, from the start bank `r`
-		(def F local bl_b0 ((L D class) (r s set) (dummy j set)) wff
-			#"((((x_reg s x_rax = p4_ma (p4c_total L) D /\ x_reg s x_rcx = mz) /\ (x_reg s x_rdx = x_protRW /\ x_reg s x_rsi = p4_extent (p4c_total L) D)) /\ ((x_reg s x_rdi = p4_ma (p4c_total L) D /\ x_reg s x_r9 = mz) /\ (x_reg s x_r10 = x_mapCommit /\ x_reg s x_r11 = mz))) /\ A. j (bl_kept j -> x_reg s j = x_reg r j)) /\ nl_words s")
+		(def F local bl_b0 ((L D class) (r s set)) wff
+			#"((((x_reg s x_rax = p4_ma (p4c_total L) D /\ x_reg s x_rcx = mz) /\ (x_reg s x_rdx = x_protRW /\ x_reg s x_rsi = p4_extent (p4c_total L) D)) /\ ((x_reg s x_rdi = p4_ma (p4c_total L) D /\ x_reg s x_r9 = mz) /\ (x_reg s x_r10 = x_mapCommit /\ x_reg s x_r11 = mz))) /\ bl_keeps r s) /\ nl_words s")
 		# At block 0's first slot, with the grown memory and that bank
 		(def F local bl_at0 ((L D class) (r tr w set) (dummy q s m set)) wff
 			#"E. q E. s E. m (a64_cfg q s m tr w /\ ((q = bk_addr p4_k0 /\ x_grown (p4c_image L D) (p4_extent (p4c_total L) D) m) /\ bl_b0 L D r s))")
