@@ -7,7 +7,7 @@
 		(core mm1)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(prefix (only (SX bridge bridge) F) SX/bridge/bridge:))
-	(export F sxb-numv sxb-num-nat sxb-flat sxb-sx-chain sxb-sx-numv sxb-proj sxb-decl-value sxb-bridge sxb-lit-elem sxb-sx-list)
+	(export F sxb-numv sxb-num-nat sxb-flat sxb-sx-chain sxb-sx-numv sxb-proj sxb-exps sxb-decl-value sxb-bridge sxb-lit-elem sxb-sx-list)
 	(begin
 		(define F (unit "SX/bridge/bytes"))
 		(import-unit F SX/bridge/bridge:F)
@@ -44,6 +44,8 @@
 		(define (anls m) (if (= m 1) 'anl `(Lsyl ,(anls (- m 1)) anl)))
 		(define (sxb-proj k n)
 			(cond ((= n 1) 'Lid) ((= k n) 'anr) ((= k 1) (anls (- n 1))) (else `(Lsyl anr ,(anls (- n k))))))
+		# P in the context of n premises as a proof of their implication chain: n - 1 `exp`
+		(define (sxb-exps m p) (if (= m 0) p `(exp ,(sxb-exps (- m 1) p))))
 		# Flattening, in a context G: `(sxb-flat T SETP)` for an old tree T of `bytes_cat A N B` and `bytes_one X`
 		# (numeral labels N) gives `(LEAVES . PROOF)`, PROOF of `G -> T = seq_cons X1 (.. bytes_empty)`; SETP of a leaf
 		# proves `G -> ws_isSet X`
