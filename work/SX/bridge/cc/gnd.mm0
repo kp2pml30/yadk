@@ -1,0 +1,19 @@
+import "eqs.mm0";
+import "gn.mm0";
+import "size.mm0";
+--| Entry `K` of a list's options is `Some` of its entry `K`
+theorem sxo_optNth (T L K: class) {x: set} (hS: $ sxx_allSized T $): $ sx_isList (sxt_c_Term T) L -> sx_isNat K ->
+  paLT (natv K) (natv (list_len L)) -> list_nth_or (c_bk_opt_list L) K sx_None = sx_Some (list_nth_or L K sx_Z) $;
+--| Node `N` of the group at spine node `M` is entry `N` of the group's then-arm walk
+theorem sxo_node (T L J M N: class) {x: set} (hS: $ sxx_allSized T $): $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J ->
+  sx_isNat M -> sx_isNat N -> sx_head (c_bk_body L J) = sym_Some -> sx_head (c_p4c_idx__2 L J M) = sym_Some ->
+  paLT (natv N) (natv (list_len (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))))) ->
+  c_bk_node L J M N = sx_Some (list_nth_or (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))) N sx_Z) $;
+--| `sxg_gn`'s node premise from the nonzero SX node sizes
+theorem sxo_gnNode (T K L J M: class) {i k g x: set} (hS: $ sxx_allSized T $) (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $):
+  $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> sx_isNat M -> sx_head (c_bk_body L J) = sym_Some ->
+    sx_head (c_p4c_idx__2 L J M) = sym_Some ->
+    A. i (sx_isNat i -> paLT (natv i) (natv (list_len (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))))) ->
+      ~ c_p4c_size (list_nth_or (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))) i sx_Z) = sx_Z) ->
+    A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))))) ->
+      p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv k) = natv (c_p4c_size (list_nth_or (c_bk_tx (sx_arg1 (c_p4c_idx__2 L J M))) k sx_Z))) $;

@@ -33,6 +33,23 @@
 	],
 	"source": [
 		[
+			"src-image-total-plus-1",
+			[
+				[
+					"SX/cc/bk/image.scm",
+					"(c-p4-image (c-p4c-E eqv l d) (c-p4c-total l) (c-p4c-DV eqv l d) d))",
+					"(c-p4-image (c-p4c-E eqv l d) (nat-inc (c-p4c-total l)) (c-p4c-DV eqv l d) d))"
+				],
+				[
+					"SX/cc/full/bk/cv.mm0",
+					"$ c_p4_image (c_p4c_E__at_cv_eq X1 X2) (c_p4c_total X1) (c_p4c_DV__at_cv_eq X1 X2) X2 $;",
+					"$ c_p4_image (c_p4c_E__at_cv_eq X1 X2) (nat_inc (c_p4c_total X1)) (c_p4c_DV__at_cv_eq X1 X2) X2 $;"
+				]
+			],
+			"SX/bridge/cc/pimage",
+			"sxc_p4c_imageCv"
+		],
+		[
 			"src-ca-cell-4",
 			[
 				[
