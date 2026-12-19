@@ -29,7 +29,8 @@ by fixnums.
       bytevector-copy
       bytevector->list
       list->bytevector
-      bytevector-max-length)
+      bytevector-max-length
+      bytes-compare)      # a b of bytes, as bytevectors or strings → #false if a sorts first, 0 if equal, else 1
 
    (import
       (owl core)
@@ -38,6 +39,12 @@ by fixnums.
    (begin
 
       (define bytevector-max-length 16777215) # MAXPAYL in c/ovm.h
+
+      # by their bytes, unsigned, a proper prefix first
+      (define (bytes-compare a b)
+         (if (and (sizeb a) (sizeb b))
+            (sys-prim 17 a b #f)
+            (error "bytes-compare: not bytes:" (list a b))))
 
       (define (list->bytevector lst)
          (or (raw lst type-bytevector)

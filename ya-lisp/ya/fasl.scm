@@ -40,7 +40,7 @@ trusted place.
 		(owl math)
 		(owl string)
 		(owl symbol)
-		(only (owl syscall) error))
+		(only (owl syscall) error intern))
 
 	(begin
 
@@ -59,11 +59,11 @@ trusted place.
 		# the blob's symbols are interned first, the decoded value then shares them
 		(define (fasl-decode blob)
 			(let ((names (ext (declared "fasl-symbols") blob #f #f)))
-				(ext (declared "fasl-decode") blob (map string->symbol names) #f)))
+				(ext (declared "fasl-decode") blob (intern names) #f)))
 
 		(define (fasl-decode-or blob default)
 			(let ((names (ext (declared "fasl-symbols-or-false") blob #f #f)))
-				(if names (ext (declared "fasl-decode-or") blob (map string->symbol names) default) default)))
+				(if names (ext (declared "fasl-decode-or") blob (intern names) default) default)))
 
 		(define (fasl-format)
 			(ext (declared "fasl-format") #f #f #f))
@@ -76,5 +76,5 @@ trusted place.
 
 		(define (fasl-decode-with blob tables default)
 			(let ((names (ext (declared "fasl-symbols-with") blob #f #f)))
-				(let ((value (and names (ext (declared "fasl-decode-with") blob (map string->symbol names) tables))))
+				(let ((value (and names (ext (declared "fasl-decode-with") blob (intern names) tables))))
 					(if value (car value) default))))))
