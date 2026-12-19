@@ -18,7 +18,7 @@
 				(else (fold (λ (acc p) (list 'Lmpd p acc)) (list 'sylc lemma (car ps) (cadr ps)) (cddr ps)))))
 		(define term-eq
 			'((ws_pr . ws_prEq) (sx_node . sx_nodeEq) (ws_fst . ws_fstEq) (ws_snd . ws_sndEq) (sx_arg1 . sxx_arg1Eq)
-				(sx_head . sx_headEq) (natv . natvEq) (ms . Tsuceq) (Tb0 . Tb0eq) (Tb1 . Tb1eq) (pAdd . pAddEq) (pMul . pMulEq) (word_div . sxa_divEq)))
+				(sx_head . sx_headEq) (natv . natvEq) (ms . Tsuceq) (Tb0 . Tb0eq) (Tb1 . Tb1eq) (pAdd . pAddEq) (pMul . pMulEq) (word_div . sxa_divEq) (bk_sum . sxa_bkSumEq)))
 		(define (eq-lemma h) (cond ((assq h term-eq) => cdr) (else (string->symbol (string-append (symbol->string h) "Eq")))))
 		(define (cong e m)
 			(cond
@@ -41,6 +41,7 @@
 										((sx_isNat sx_isBool sx_isOrdering) (list 'Lsyl 'sx_indCong (car ps)))
 										((sx_isList) (list 'Lsyl 'sx_indCong (cadr ps)))
 										((wcel) (list 'Lsyl 'sxx_elEq (car ps)))
+										((x_at) (list 'Lsyl 'x_atCong (cadr ps)))
 										((pNat) (list 'Lsyl 'bNatCong (car ps)))
 										((paLT) (list 'bitrd (list 'Lsyl 'word_ltCongL (car ps)) (list 'Lsyl 'ordLtCongR (cadr ps))))
 										(else (app (eq-lemma (car e)) ps))))))))))
