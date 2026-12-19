@@ -59,17 +59,6 @@
 								(all (λ (x) (let ((v (get vars x #f))) (and v (eq? (binder-kind v) 'bound)))) (binder-deps (car bs)))))
 							(bad "not a binder: " (car bs)))
 						(else (loop (cdr bs) (put vars (binder-name (car bs)) (car bs)))))))
-			# the binders with the dummies (NAME SORT) as bound variables, or a fault, as the parser checks them
-			(define (dummies-ok vars ds)
-				(let loop ((ds ds) (vars vars))
-					(cond
-						((null? ds) vars)
-						((not (and (list? (car ds)) (= (length (car ds)) 2) (symbol? (caar ds)) (env-sort env (cadar ds))))
-							(bad "not a dummy: " (car ds)))
-						((get vars (caar ds) #f) (bad "a dummy named as another variable: " (caar ds)))
-						((any (λ (m) (memq m (env-sort env (cadar ds)))) '(strict free))
-							(bad "sort " (cadar ds) " has no dummy variables"))
-						(else (loop (cdr ds) (put vars (caar ds) (list 'bound (caar ds) (cadar ds) '())))))))
 			# the bound variables free in e, a well-sorted expression; a regular variable has its deps free
 			(define (free vars e)
 				(cond
@@ -85,6 +74,17 @@
 										(let ((inner (map at (binder-deps (car bs)))))
 											(loop (cdr bs) (cdr as) (append (filter (λ (v) (not (memq v inner))) (free vars (car as))) out))))))))
 					(else '())))
+			# the binders with the dummies (NAME SORT) as bound variables, or a fault, as the parser checks them
+			(define (dummies-ok vars ds)
+				(let loop ((ds ds) (vars vars))
+					(cond
+						((null? ds) vars)
+						((not (and (list? (car ds)) (= (length (car ds)) 2) (symbol? (caar ds)) (env-sort env (cadar ds))))
+							(bad "not a dummy: " (car ds)))
+						((get vars (caar ds) #f) (bad "a dummy named as another variable: " (caar ds)))
+						((any (λ (m) (memq m (env-sort env (cadar ds)))) '(strict free))
+							(bad "sort " (cadar ds) " has no dummy variables"))
+						(else (loop (cdr ds) (put vars (caar ds) (list 'bound (caar ds) (cadar ds) '())))))))
 			(define (provable e vars)
 				(let ((s (expr-sort env vars e)))
 					(cond
