@@ -53,6 +53,7 @@ struct prof {
    int32_t *byname;            /* open addressing by label: name + 1, 0 for a free slot */
    size_t capbyname;
    word samples, worker_samples, stacks, gc_ticks, collections, truncated;
+   word stamp;                 /* of the last stack sample, which entries and names count once */
    uint64_t gc_ns, alloc;
    size_t alloc_mark;          /* the heap's used words after the last collection */
    struct timespec cpu0;
@@ -65,17 +66,17 @@ static void oom(void) {
    exit(1);
 }
 
-/* whether a tick came, the tick taken */
+/* the ticks since the last call */
 static int took(void) {
-   if (!prof_tick)
-      return 0;
-   prof_tick = 0;
-   return 1;
+   int n = prof_tick;
+   if (n)
+      prof_tick = 0;
+   return n;
 }
 
 uint64_t prof_now(void) {
    struct timespec t;
-   clock_gettime(CLOCK_MONOTONIC, &t);
+   clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
    return (uint64_t)t.tv_sec * 1000000000u + t.tv_nsec;
 }
 
@@ -274,7 +275,7 @@ static struct entry *running(struct prof *p, const word *code, word callable) {
 /* delivered to the thread whose CPU timer ticked */
 static void on_tick(int sig) {
    (void)sig;
-   prof_tick = 1;
+   prof_tick++;
 }
 
 /* v's profile, with a timer of this thread's CPU time */
@@ -357,35 +358,36 @@ void prof_start(struct vm *v, const char *path) {
    profile = p;
 }
 
-static void count(struct prof *p, const word *code, word callable, word stamp) {
+static void count(struct prof *p, const word *code, word callable, word ticks) {
    struct entry *e = running(p, code, callable);
    if (e->name >= 0 && !e->shared) {
       struct name *n = &p->names[e->name];
-      if (n->stamp != stamp)
-         n->stamp = stamp, n->total++;
-   } else if (e->stamp != stamp) {
-      e->stamp = stamp;
-      e->total++;
+      if (n->stamp != p->stamp)
+         n->stamp = p->stamp, n->total += ticks;
+   } else if (e->stamp != p->stamp) {
+      e->stamp = p->stamp;
+      e->total += ticks;
    }
 }
 
 /* code run by callable and the continuations from cont: the caller of a continuation is the first
    value it closes that is a continuation by contp, which may be a thunk it closes instead */
-static void stack(struct prof *p, const word *code, word callable, word cont) {
-   word stamp = ++p->stacks;
+static void stack(struct prof *p, const word *code, word callable, word cont, word ticks) {
    word last = callable;
-   count(p, code, callable, stamp);
+   p->stamp++;
+   p->stacks += ticks;
+   count(p, code, callable, ticks);
    for (uint depth = 0; procp(cont); depth++) {
       const word *k = code_of(cont);
       word n = objsize(V(cont)), next = IFALSE;
       if (depth == DEPTH) {
-         p->truncated++;
+         p->truncated += ticks;
          break;
       }
       if (!k)
          break;
       if (proc_of(cont) != proc_of(last))
-         count(p, k, cont, stamp);
+         count(p, k, cont, ticks);
       last = cont;
       for (word i = 2; i < n && next == IFALSE; i++)
          if (contp(G(cont, i)))
@@ -396,13 +398,14 @@ static void stack(struct prof *p, const word *code, word callable, word cont) {
 
 void prof_take(struct vm *v, const word *code, word callable, word cont) {
    struct prof *p = v->prof;
-   if (took() && p) {
-      running(p, code, callable)->self++;
-      p->samples++;
-      prof_pending = 1;
+   int ticks = took();
+   if (ticks && p) {
+      running(p, code, callable)->self += ticks;
+      p->samples += ticks;
+      prof_pending += ticks;
    }
    if (cont && prof_pending) {
-      stack(p, code, callable, cont);
+      stack(p, code, callable, cont, prof_pending);
       prof_pending = 0;
    }
 }
@@ -411,15 +414,16 @@ void prof_take(struct vm *v, const word *code, word callable, word cont) {
 void prof_ext(struct vm *v, const char *name) {
    struct prof *p = v->prof;
    char label[96];
-   if (!took() || !p)
+   int ticks = took();
+   if (!ticks || !p)
       return;
    snprintf(label, sizeof label, "%s (C)", name);
    struct entry *e = entry(p, mix(label_key(label, strlen(label)), 2), 0);
    if (e->name < 0)
       e->name = add_name(p, label, strlen(label)), e->labelled = 1;
-   e->self++;
-   p->samples++;
-   prof_pending = 1;
+   e->self += ticks;
+   p->samples += ticks;
+   prof_pending += ticks;
 }
 
 void prof_collected(struct vm *v, uint64_t t0, size_t used) {
@@ -428,8 +432,7 @@ void prof_collected(struct vm *v, uint64_t t0, size_t used) {
    p->gc_ns += prof_now() - t0;
    p->alloc += used - p->alloc_mark;
    p->alloc_mark = v->fp - v->memstart;
-   if (took())
-      p->gc_ticks++;
+   p->gc_ticks += took();
 }
 
 /* the keys of f, a procedure, closure or bytecode, named name where unnamed → whether its
@@ -561,7 +564,7 @@ static void report(struct prof *p, FILE *out) {
    fprintf(out, "# samples %lu: code %lu (%.1f%%), collections %lu (%.1f%%); in par-map jobs %lu (%.1f%%)\n",
       (unsigned long)all, (unsigned long)p->samples, percent(p->samples, all), (unsigned long)p->gc_ticks,
       percent(p->gc_ticks, all), (unsigned long)p->worker_samples, percent(p->worker_samples, all));
-   fprintf(out, "# collections %lu in %.1f ms; %.1f MiB allocated\n", (unsigned long)p->collections, p->gc_ns / 1e6,
+   fprintf(out, "# collections %lu in %.1f ms of CPU; %.1f MiB allocated\n", (unsigned long)p->collections, p->gc_ns / 1e6,
       p->alloc * W / 1048576.0);
    fprintf(out, "# self: of the code samples, the procedure running; total: of %lu stack samples, the procedure\n"
       "# running or a continuation of it pending, %lu cut at %d continuations. Continuations and\n"

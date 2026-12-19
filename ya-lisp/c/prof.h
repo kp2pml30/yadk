@@ -15,8 +15,8 @@
 struct vm;
 struct prof;
 
-extern _Thread_local volatile sig_atomic_t prof_tick; /* 1 after a tick of this thread's CPU timer, until its VM takes it */
-extern _Thread_local int prof_pending; /* whether this thread's VM took a tick and waits for a ret */
+extern _Thread_local volatile sig_atomic_t prof_tick; /* ticks of this thread's CPU timer its VM has not taken */
+extern _Thread_local int prof_pending; /* ticks this thread's VM took whose stack waits for a ret */
 
 /* profiling v, its report to be written to path, "-" for stderr, its first %p the process id */
 void prof_start(struct vm *v, const char *path);
@@ -27,7 +27,7 @@ void prof_merge(struct vm *v);
 void prof_take(struct vm *v, const word *code, word callable, word cont);
 /* after the declared C function name ran */
 void prof_ext(struct vm *v, const char *name);
-uint64_t prof_now(void); /* monotonic nanoseconds */
+uint64_t prof_now(void); /* nanoseconds of this thread's CPU time */
 /* after a collection started at t0 with used words of the heap in use */
 void prof_collected(struct vm *v, uint64_t t0, size_t used);
 /* the code of value named label → #true, or #false when it is no procedure */
