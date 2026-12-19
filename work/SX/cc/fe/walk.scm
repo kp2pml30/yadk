@@ -55,13 +55,13 @@
 			(define-fn (code-size (c Code)) Nat
 				(match c
 					('CNil 1)
+					# the match on i heads the arm: a recursive call's argument is no value bound inside a leaf
 					(('CCons i r)
-						(nat-add (nat-inc (code-size r))
-							(match i
-								((or ('Block _ b) ('Loop _ b)) (code-size b))
-								(('Br d) d)
-								(('BrIf d) (nat-inc d))
-								(_ 0))))))
+						(match i
+							((or ('Block _ b) ('Loop _ b)) (nat-add (nat-inc (code-size r)) (code-size b)))
+							(('Br d) (nat-add (nat-inc (code-size r)) d))
+							(('BrIf d) (nat-add (nat-inc (code-size r)) (nat-inc d)))
+							(_ (nat-add (nat-inc (code-size r)) 0))))))
 			(define-fn (funcs-size (fs (Seq Func))) Nat
 				(match fs ('SNil 0) (('SCons f r) (nat-add (code-size (fn-body f)) (funcs-size r)))))
 			# steps to the stop: each function body loaded once, each code popped once, a code emitted at most once and
