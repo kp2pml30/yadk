@@ -21,3 +21,14 @@ theorem sxa_lt10 (A B: class): $ pNat A -> pNat B -> paLT B A -> paLT (Tb1 B) (T
 theorem sxa_lt11 (A B: class): $ pNat A -> pNat B -> paLT A B -> paLT (Tb1 A) (Tb1 B) $;
 theorem sxa_lt01 (A B: class): $ pNat A -> pNat B -> paLT A B -> paLT (Tb0 A) (Tb1 B) $;
 theorem sxa_le01 (A B: class): $ pNat A -> A = B -> paLT (Tb0 A) (Tb1 B) $;
+theorem sxa_neLE: $ ~ sx_Lt = sx_Eq $;
+theorem sxa_neLG: $ ~ sx_Lt = sx_Gt $;
+theorem sxa_neEG: $ ~ sx_Eq = sx_Gt $;
+theorem sxa_tLt (C A B: class): $ C = sx_Lt -> paLT A B -> ((C = sx_Lt -> paLT A B) /\ (C = sx_Eq -> A = B)) /\ (C = sx_Gt -> paLT B A) $;
+theorem sxa_tEq (C A B: class): $ C = sx_Eq -> A = B -> ((C = sx_Lt -> paLT A B) /\ (C = sx_Eq -> A = B)) /\ (C = sx_Gt -> paLT B A) $;
+theorem sxa_tGt (C A B: class): $ C = sx_Gt -> paLT B A -> ((C = sx_Lt -> paLT A B) /\ (C = sx_Eq -> A = B)) /\ (C = sx_Gt -> paLT B A) $;
+theorem sxa_ord3 (G ph: wff) (C: class) (hT: $ G -> sx_isOrdering C $) (hL: $ G -> C = sx_Lt -> ph $)
+  (hE: $ G -> C = sx_Eq -> ph $) (hG: $ G -> C = sx_Gt -> ph $): $ G -> ph $;
+theorem sxa_nvz (X: class): $ sx_isNat X -> ~ X = sx_Z -> ~ natv X = mz $;
+theorem sxa_vnz (X: class): $ sx_isNat X -> ~ X = sx_Z -> paLT (natv sx_Z) (natv X) $;
+theorem sxa_cmpT (X Y: class): $ sx_isNat X -> sx_isNat Y -> ((nat_cmp X Y = sx_Lt -> paLT (natv X) (natv Y)) /\ (nat_cmp X Y = sx_Eq -> natv X = natv Y)) /\ (nat_cmp X Y = sx_Gt -> paLT (natv Y) (natv X)) $;

@@ -184,4 +184,66 @@
 		(theorem F pub sxa_lt01 ((A B class)) #"pNat A -> pNat B -> paLT A B -> paLT (Tb0 A) (Tb1 B)"
 			`(exp @ exp ,(mp* 'ordTrans '(Lsyl Tb0Nat anll) (mp* 'sxa_lt00 'anll 'anlr 'anr) '(Lsyl ordLtSuccSelf (Lsyl Tb0Nat anlr)))))
 		(theorem F pub sxa_le01 ((A B class)) #"pNat A -> A = B -> paLT (Tb0 A) (Tb1 B)"
-			'(exp @ mpbid (Lsyl ordLtCongR (Lsyl Tsuceq (Lsyl Tb0eq anr))) (Lsyl ordLtSuccSelf (Lsyl Tb0Nat anl))))))
+			'(exp @ mpbid (Lsyl ordLtCongR (Lsyl Tsuceq (Lsyl Tb0eq anr))) (Lsyl ordLtSuccSelf (Lsyl Tb0Nat anl))))
+		# Ordering: the triple of what each value says, by cases on the value
+		(define (T-w C A B) `(wa (wa (wi (wceq ,C (sx_Lt)) (paLT ,A ,B)) (wi (wceq ,C (sx_Eq)) (wceq ,A ,B))) (wi (wceq ,C (sx_Gt)) (paLT ,B ,A))))
+		(theorem F pub sxa_neLE () #"~ sx_Lt = sx_Eq" '(ax_mp tru (sxx_neHead (La1i sx_headNode) (La1i sx_headNode) (La1i sym_Lt_ne_Eq))))
+		(theorem F pub sxa_neLG () #"~ sx_Lt = sx_Gt" '(ax_mp tru (sxx_neHead (La1i sx_headNode) (La1i sx_headNode) (La1i sym_Lt_ne_Gt))))
+		(theorem F pub sxa_neEG () #"~ sx_Eq = sx_Gt" '(ax_mp tru (sxx_neHead (La1i sx_headNode) (La1i sx_headNode) (La1i sym_Eq_ne_Gt))))
+		(define (contra ne p1 p2) `(Lsyl (ax_mp ,ne absurd) ,(tr (sym p1) p2)))
+		(define t-stmt "((C = sx_Lt -> paLT A B) /\\ (C = sx_Eq -> A = B)) /\\ (C = sx_Gt -> paLT B A)")
+		(theorem F pub sxa_tLt ((C A B class)) #"C = sx_Lt -> paLT A B -> ((C = sx_Lt -> paLT A B) /\ (C = sx_Eq -> A = B)) /\ (C = sx_Gt -> paLT B A)"
+			`(exp @ iand (iand (Lsyl ax_1 anr) (exp ,(contra 'sxa_neLE (an 'l 'l) 'anr))) (exp ,(contra 'sxa_neLG (an 'l 'l) 'anr))))
+		(theorem F pub sxa_tEq ((C A B class)) #"C = sx_Eq -> A = B -> ((C = sx_Lt -> paLT A B) /\ (C = sx_Eq -> A = B)) /\ (C = sx_Gt -> paLT B A)"
+			`(exp @ iand (iand (exp ,(contra '(sxn_necom sxa_neLE) (an 'l 'l) 'anr)) (Lsyl ax_1 anr)) (exp ,(contra 'sxa_neEG (an 'l 'l) 'anr))))
+		(theorem F pub sxa_tGt ((C A B class)) #"C = sx_Gt -> paLT B A -> ((C = sx_Lt -> paLT A B) /\ (C = sx_Eq -> A = B)) /\ (C = sx_Gt -> paLT B A)"
+			`(exp @ iand (iand (exp ,(contra '(sxn_necom sxa_neLG) (an 'l 'l) 'anr)) (exp ,(contra '(sxn_necom sxa_neEG) (an 'l 'l) 'anr))) (Lsyl ax_1 anr)))
+		(theorem F pub sxa_ord3 ((G ph wff) (C class) (hT #"G -> sx_isOrdering C") (hL #"G -> C = sx_Lt -> ph")
+				(hE #"G -> C = sx_Eq -> ph") (hG #"G -> C = sx_Gt -> ph"))
+			#"G -> ph"
+			'(Lmpd (Lsyl sx_isOrderingInv hT) (eord (eord hL hE) hG)))
+		(theorem F sxa_nvz0 ((X class)) #"sx_isNat X -> natv X = mz -> X = sx_Z"
+			`(exp ,(mp* 'natvInj 'anl '(La1i sx_isNat_Z) (tr 'anr (sym '(La1i natv_Z))))))
+		(theorem F pub sxa_nvz ((X class)) #"sx_isNat X -> ~ X = sx_Z -> ~ natv X = mz" '(con3d sxa_nvz0))
+		(theorem F pub sxa_vnz ((X class)) #"sx_isNat X -> ~ X = sx_Z -> paLT (natv sx_Z) (natv X)"
+			'(exp @ mpbird (Lsyl word_ltCongL (La1i natv_Z)) (sylc ordNonzero (Lsyl natvNat anl) (sylc sxa_nvz anl anr))))
+		(define (vlt e1 e2 lt) `(mpbird (bitrd (Lsyl word_ltCongL ,e1) (Lsyl ordLtCongR ,e2)) ,lt))
+		(define (up p) (list 'Lsyl p 'anl))
+		(define (cmp-psi) (T-w '(nat_cmp (ws_fst (cv p)) (ws_snd (cv p))) '(natv (ws_fst (cv p))) '(natv (ws_snd (cv p)))))
+		(define (cmpZ-phi) (T-w '(nat_cmp (sx_Z) (cv w)) '(natv (sx_Z)) '(natv (cv w))))
+		(define (sym-of k) (cdr (assq k '((oo . sxa_cmp00) (ii . sxa_cmp11) (oi . sxa_cmp01) (io . sxa_cmp10)))))
+		(define cmp-proof
+			(lets ((ih (pr-E (cmp-psi) 'anr))
+					(ihL (up `(Lsyl anll ,ih))) (ihE (up `(Lsyl anlr ,ih))) (ihG (up `(Lsyl anr ,ih)))
+					(at (λ (p) `(Lmpd anr ,p)))
+					(px (λ (k) (up (pn (cx k 0))))) (py (λ (k) (up (pn (cx k 2)))))
+					(vx (λ (k) (up (nva k 'x)))) (vy (λ (k) (up (nva k 'y))))
+					(ty (λ (k) `(sylc nat_cmpTy ,(cx k 0) ,(cx k 2))))
+					(ceq (λ (k lemma) (tr (up (case-eq (sym-of k) k)) (if lemma `(Lsyl ,lemma anr) 'anr))))
+					# the diagonal cases: cmp of the parts, Tb0 or Tb1 on both sides
+					(diag (λ (k lt eqb)
+						`(sxa_ord3 ,(ty k)
+							(exp @ sylc sxa_tLt ,(ceq k #f) ,(vlt (vx k) (vy k) (mp* lt (px k) (py k) (at ihL))))
+							(exp @ sylc sxa_tEq ,(ceq k #f) ,(tr (vx k) `(Lsyl ,eqb ,(at ihE)) (sym (vy k))))
+							(exp @ sylc sxa_tGt ,(ceq k #f) ,(vlt (vy k) (vx k) (mp* lt (py k) (px k) (at ihG))))))))
+				`(exp @ Lsyl (!! sx_abE p v ,(pr-C (cmp-psi))) @ sylc ,(ind2 (cmp-psi) 'X 'Y
+					`(Lsyl (ax_mp tru ,(ind1 '(wtru) (cmpZ-phi) 'y
+						'(sylc sxa_tEq (La1i sxa_cmpZZ) (La1i mEqId))
+						`(sylc sxa_tLt (sylc sxa_cmpZ0 ,(an 'l 'l 'r) anr) (sylc sxa_vnz ,(nat0 (an 'l 'l 'r) 'anr) (La1i sxb_b0nz)))
+						`(sylc sxa_tLt (Lsyl sxa_cmpZ1 ,(an 'l 'r)) (sylc sxa_vnz ,(nat1 (an 'l 'r)) (La1i sxb_b1nz))))) Lid)
+					`(sylc sxa_tGt (sylc sxa_cmp0Z anl anr) (sylc sxa_vnz ,(nat0 'anl 'anr) (La1i sxb_b0nz)))
+					(diag 'oo 'sxa_lt00 'Tb0eq)
+					`(sxa_ord3 ,(ty 'oi)
+						(exp @ sylc sxa_tLt ,(ceq 'oi 'sxa_cmp1Lt) ,(vlt (vx 'oi) (vy 'oi) (mp* 'sxa_lt01 (px 'oi) (py 'oi) (at ihL))))
+						(exp @ sylc sxa_tLt ,(ceq 'oi 'sxa_cmp1Eq) ,(vlt (vx 'oi) (vy 'oi) `(sylc sxa_le01 ,(px 'oi) ,(at ihE))))
+						(exp @ sylc sxa_tGt ,(ceq 'oi 'sxa_cmp1Gt) ,(vlt (vy 'oi) (vx 'oi) (mp* 'sxa_lt10 (px 'oi) (py 'oi) (at ihG)))))
+					`(sylc sxa_tGt (Lsyl sxa_cmp1Z Lid) (sylc sxa_vnz ,(nat1 'Lid) (La1i sxb_b1nz)))
+					`(sxa_ord3 ,(ty 'io)
+						(exp @ sylc sxa_tLt ,(ceq 'io 'sxa_cmp2Lt) ,(vlt (vx 'io) (vy 'io) (mp* 'sxa_lt10 (py 'io) (px 'io) (at ihL))))
+						(exp @ sylc sxa_tGt ,(ceq 'io 'sxa_cmp2Eq) ,(vlt (vy 'io) (vx 'io) `(sylc sxa_le01 ,(py 'io) ,(sym (at ihE)))))
+						(exp @ sylc sxa_tGt ,(ceq 'io 'sxa_cmp2Gt) ,(vlt (vy 'io) (vx 'io) (mp* 'sxa_lt01 (py 'io) (px 'io) (at ihG)))))
+					(diag 'ii 'sxa_lt11 'Tb1eq))
+					anl anr)))
+		(theorem F pub sxa_cmpT ((X Y class))
+			#"sx_isNat X -> sx_isNat Y -> ((nat_cmp X Y = sx_Lt -> paLT (natv X) (natv Y)) /\ (nat_cmp X Y = sx_Eq -> natv X = natv Y)) /\ (nat_cmp X Y = sx_Gt -> paLT (natv Y) (natv X))"
+			cmp-proof)))
