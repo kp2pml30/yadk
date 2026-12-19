@@ -223,4 +223,59 @@
 			'(exp @ !! mAbsCond aux1
 				(exeqd (exeqd (aneq2d (bitrd (!! sxpb_blobBodyD aux2 aux3 aux4 aux5 anl anr) (oreqd (La1i (bicom p4_blobBit)) biidd)))))))
 		(theorem F sxpb_preStep ((D N class)) #"pNat N -> p4_prefix D (ms N) = pAdd (p4_prefix D N) (p4_hlen D N)"
-			'(mEqTrd (Lsyl bkS_sumSucc Lid) (Taddeq2d (Lsyl sxc_xatN Lid))))))
+			'(mEqTrd (Lsyl bkS_sumSucc Lid) (Taddeq2d (Lsyl sxc_xatN Lid))))
+		(theorem F sxpb_bytesIx ((X class)) #"sx_isList sxt_Nat X -> sxb_bytes X = sxb_ix (sxb_natl X)"
+			(with-dummies (i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1 k1) 'sxb_bytesIx))
+		# every heap's octets have its width
+		(def F sxpb_hOk ((X class) (dummy k set)) wff
+			#"A. k (sx_isNat k -> paLT (natv k) (natv (c_p4_nh X)) -> natv (list_len (c_p4_hbytes X k)) = natv (c_p4_hlen X k))")
+		# the induction's claim at J: the blob's bytes are the old blob's, a sequence up to the J-th offset
+		(def F local sxpb_R ((D X J class)) wff
+			#"sxb_bytes (c_p4_blob X J) = p4_blob D (natv J) /\ seq_of (sxb_bytes (c_p4_blob X J)) (p4_prefix D (natv J)) seq_univ")
+		(theorem F sxpb_REq ((D X J K class)) #"J = K -> (sxpb_R D X J <-> sxpb_R D X K)"
+			(lets ((b `(Lsyl sxb_bytesEq (sylc c_p4_blobEq ,refl Lid))))
+				`(aneqd (Teqeqd ,b (Lsyl p4_blobCong (Lsyl natvEq Lid)))
+					(bitrd (Lsyl seq_ofCong ,b) (Lsyl sxb_seqN (Lsyl p4_prefixCong (Lsyl natvEq Lid)))))))
+		(def F local sxpb_Q ((D X class) (dummy j set)) class
+			#"{j | sx_isc_IrList sxt_c_Heap (c_p4_heaps X) -> (p4_heaps D = sxb_gl sxb_heapG (c_p4_heaps X) /\ sxpb_hOk X) -> paLT (natv j) (ms (natv (c_p4_nh X))) -> sxpb_R D X j}")
+		(define (ok-phi k) `(wi (paLT (natv ,k) (natv (c_p4_nh X))) (wceq (natv (list_len (c_p4_hbytes X ,k))) (natv (c_p4_hlen X ,k)))))
+		(theorem F sxpb_T ((D X N class))
+			#"sx_isNat N -> sx_isc_IrList sxt_c_Heap (c_p4_heaps X) -> (p4_heaps D = sxb_gl sxb_heapG (c_p4_heaps X) /\ sxpb_hOk X) -> paLT (natv N) (ms (natv (c_p4_nh X))) -> sxpb_R D X N"
+			(lets ((cj '(imeq2d (imeq2d (imeqd (Lsyl word_ltCongL (Lsyl natvEq Lid)) (Lsyl sxpb_REq Lid)))))
+					(abI `(!! sx_abI i v ,cj)) (abE `(!! sx_abE i v ,cj))
+					(b0 (tr `(Lsyl sxb_bytesEq ,(mp* 'sxpb_bh0 (set-of 'anl) `(sylc sx_isc_IrListSized ,heap-all anl))) '(La1i sxb_bytesNil)))
+					(eq0 (tr b0 (sym (tr '(La1i (ax_mp natv_Z p4_blobCong)) '(La1i p4_blobZero)))))
+					(pre0 (tr '(La1i (ax_mp natv_Z p4_prefixCong)) '(La1i p4_prefixZero)))
+					(sq0 `(mpbird (bitrd (Lsyl seq_ofCong ,b0) (Lsyl sxb_seqN ,pre0)) (La1i seq_emptySeq)))
+					(hz `(ax_mp (exp @ Lsyl ax_1 (iand ,eq0 ,sq0)) (ax_mp sx_Z_set ,abI)))
+					(lej 'anr) (hf (an 'l 'r)) (isl (an 'l 'l 'r)) (ihm (an 'l 'l 'l 'r)) (nz (an 'l 'l 'l 'l 'r)) (nj (an 'l 'l 'l 'l 'l))
+					(hD `(Lsyl anl ,hf)) (hok `(Lsyl anr ,hf))
+					(npz `(Lsyl nat_predTy ,nj)) (pn `(Lsyl natvNat ,npz)) (nl `(sylc c_irl_lenTy ,isl ,heap-all))
+					(ltp (mp* 'sxa_ltCons nj nz nl `(mpbid (Lsyl ordLtCongR ,(sym `(Lsyl sxa_incV ,nl))) ,lej)))
+					(lep (mp* 'ordTrans pn ltp `(Lsyl ordLtSuccSelf (Lsyl natvNat ,nl))))
+					(ihe `(Lmpd ,lep (Lmpd ,hf (Lmpd ,isl (Lsyl ,abE ,ihm)))))
+					(ihq `(Lsyl anl ,ihe)) (ihs `(Lsyl anr ,ihe))
+					(bj (tr `(Lsyl sxb_bytesEq (sylc c_p4_blob_heapsEq ,refl ,(sym `(sylc sxa_incPred ,nj ,nz)))) (mp* 'sxpb_snoc isl npz ltp)))
+					(fields (mp* 'sxpb_fields hD isl npz ltp))
+					(hn `(Lsyl sx_isc_Heap_elE ,(mp* 'c_irl_nth_orTy isl npz dh-in heap-all)))
+					(hokj `(Lmpd ,ltp (sylc (!! sxa_allNat k a ,(cdr (cong (ok-phi '(cv k)) (list (cons '(cv k) (cons 'A 'Lid)))))) ,hok ,npz)))
+					(tpid (mp* 'sxpb_tpId (h-b hn) (h-n hn) '(La1i sx_isNat_Z) hokj))
+					(elb (tr `(Lsyl sxb_bytesEq ,tpid) `(Lsyl sxpb_bytesIx ,(h-b hn)) (sym `(Lsyl anr ,fields))))
+					(elsq0 `(mpbid (Lsyl sxb_seqN ,(sym `(Lsyl anl ,fields))) (Lsyl sxpb_tpSeq ,hn)))
+					(elsq `(mpbid (Lsyl seq_ofCong ,elb) ,elsq0))
+					(pv `(sylc sxa_predV ,nj ,nz))
+					(eqj (tr bj `(sxn_syl3 ws_catEq ,ihq (Lsyl ws_lenOf ,ihs) ,elb) (sym (mp* 'sxpb_blobSucc pn elsq)) `(Lsyl p4_blobCong ,pv)))
+					(pre (tr `(Lsyl p4_prefixCong ,(sym pv)) `(Lsyl sxpb_preStep ,pn)))
+					(sqj `(mpbid (bitrd (Lsyl seq_ofCong ,(sym bj)) (Lsyl sxb_seqN ,(sym pre))) (sylc ws_appSeq ,ihs ,elsq0)))
+					(hs `(exp @ exp @ Lsyl sx_elAt @ sylc ,abI (La1i ws_setSet) (exp @ exp @ exp (iand ,eqj ,sqj)))))
+				`(Lsyl ,abE (! sxa_incInd (sxpb_Q D X) N j ,hz ,hs))))
+		# the blob of the first N heaps, and of all of them
+		(theorem F pub sxpb_blob ((G T X N class))
+			#"sx_isc_Data T X -> sxpb_hOk X -> sx_isNat N -> paLT (natv N) (ms (natv (c_p4_nh X))) -> sxb_bytes (c_p4_blob X N) = p4_blob (sxb_data G X) (natv N)"
+			(exps 4 `(Lsyl anl ,(mp* 'sxpb_T (h 3 4) `(Lsyl c_p4_heapsTy ,(h 1 4)) `(iand (Lsyl Teqcom (Lsyl sxc_p4_heaps ,(h 1 4))) ,(h 2 4)) (h 4 4)))))
+		(theorem F pub sxpb_blobNh ((G T X class))
+			#"sx_isc_Data T X -> sxpb_hOk X -> sxb_bytes (c_p4_blob X (c_p4_nh X)) = p4_blob (sxb_data G X) (p4_nh (sxb_data G X))"
+			(lets ((len (mp* 'sxc_len '(La1i sxc_hHeapsP) `(Lsyl c_p4_heapsTy ,(h 1 2))))
+					(nN `(Lsyl anl ,len))
+					(nh (tr `(Lsyl anr ,len) `(Lsyl bkL_lenCong (Lsyl sxc_p4_heaps ,(h 1 2))))))
+				(exps 2 (tr (mp* 'sxpb_blob (h 1 2) (h 2 2) nN `(Lsyl ordLtSuccSelf (Lsyl natvNat ,nN))) `(Lsyl p4_blobCong ,nh)))))))
