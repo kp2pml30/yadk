@@ -2,11 +2,11 @@
 (define-library (SX rec rec)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (R2.2-zf.1b core pair) F) R2.2-zf.1b/core/pair:))
+		(prefix (only (R3.1.1 stage R2.2-zf.1b core pair) F) R3.1.1/stage/R2.2-zf.1b/core/pair:))
 	(export F)
 	(begin
 		(define F (unit "SX/rec/rec"))
-		(import-unit F R2.2-zf.1b/core/pair:F)
+		(import-unit F R3.1.1/stage/R2.2-zf.1b/core/pair:F)
 		# The value of relation `R` at `A`: the union of every `y` with `(A, y)` in `R`
 		(def F rec_app ((R A class) (dummy a y w set)) class #"{w | E. a E. y ((a = A /\ iterEdge a y R) /\ w es. y)}")
 		(theorem F rec_appAt ((R A class) (w set) (bound u v set))
