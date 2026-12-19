@@ -168,7 +168,7 @@ static void *worker(void *arg) {
       v->job = NONE;
       prof_worker(v);
       status = vm_run(v);
-      prof_merge(v);
+      prof_park(v);
       if ((j = v->job) != NONE || (!v->took && (j = take(p)) != NONE)) {
          snprintf(text, sizeof text, "par-map: the job's VM ended with status %d", status);
          fail(p, j, FAILED_TEXT, text);
@@ -275,6 +275,7 @@ word par_run_room(const word *args) {
    for (long i = 0; i < started; i++)
       pthread_join(t[i], NULL);
    free(t);
+   prof_merged(v);
    if (p->failed < n)
       return 6 + blob_room(p->jobs[p->failed].out_len);
    word room = 3;

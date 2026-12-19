@@ -42,7 +42,9 @@ samples, by self and by total; collections, allocation, declared C functions
 as the definition they are in: while profiling, the code compiled for a
 definition ends with its label, `name (library)` (`owl/load.scm`), so the
 libraries load from their sources or from `profile/` of the library cache, never
-preloaded. Code of the image's libraries is named by what they export; `NAME and
-others` is code several definitions share. Total follows a continuation to the
-first closed value that takes 1 argument, so it may stop early, and tail calls
-leave no frame. Off, the cost is a load and a branch per call and return.
+preloaded. Code of the image's libraries is named by what they export, `#<code N
+bytes shared by ...>` code several of them reach. Total follows a continuation to
+the first closed value that takes 1 argument, so it may stop early, and tail
+calls leave no frame. `--bootstrap` and `--preload` ignore `YA_PROF`. Off, the
+cost is a thread-local load and a branch per call and return: 1.9% more
+instructions for `(fib 32)`, little but calls and returns.

@@ -23,7 +23,10 @@ library.
       exit-process            # status → never returns
       profiling?              # → bool, whether YA_PROF profiles this run
       profile-name            # label value → bool, the code of procedure value named label in the profile
-      profile-claim)          # value → bool, the code value reaches through procedures, unnamed so far, named as value
+      profile-claim           # value → bool, the code value reaches through procedures, unnamed so far, named as value
+      profile-off             # → bool, the profile ended unreported, for runs that build an image
+      profile-pause           # → bool, ticks uncounted until profile-resume
+      profile-resume)         # → bool
 
    (import
       (owl core)
@@ -115,4 +118,8 @@ library.
             (and label (sys-prim 14 label value #f))))
 
       (define (profile-claim value)
-         (sys-prim 15 value #f #f))))
+         (sys-prim 15 value #f #f))
+
+      (define (profile-off) (sys-prim 16 0 #f #f))
+      (define (profile-pause) (sys-prim 16 1 #f #f))
+      (define (profile-resume) (sys-prim 16 2 #f #f))))

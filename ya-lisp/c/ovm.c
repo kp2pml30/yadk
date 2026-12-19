@@ -522,6 +522,11 @@ static word write_file_atomic(const char *path, word chunks) {
          return cur_vm->prof && (path = cstring(a)) ? prof_name(cur_vm->prof, path, b) : IFALSE;
       case 15: /* profile-claim value → bool */
          return cur_vm->prof ? prof_claim(cur_vm->prof, a) : IFALSE;
+      case 16: /* profile-control op → bool: 0 ends the profile unreported, 1 pauses it, 2 resumes it */
+         if (!cur_vm->prof || !fixnump(a) || immval(a) > 2)
+            return IFALSE;
+         prof_control(cur_vm, immval(a));
+         return ITRUE;
       default:
          return IFALSE;
    }
@@ -796,7 +801,7 @@ apply: /* apply something at ob to values in regs */
          NEXT(3);
       case 3: /* goto f nargs */
          if (__builtin_expect(prof_tick, 0))
-            prof_take(v, ob, R[1], 0);
+            prof_goto(v, ob, R[1], A0, R[3]);
          ob = (word *)A0;
          acc = ip[1];
          goto apply;
@@ -910,8 +915,8 @@ apply: /* apply something at ob to values in regs */
          R[ip[p]] = (word)tuple;
          NEXT(s + 1); }
       case 24: /* ret val == implicit call r3 with 1 arg */
-         if (__builtin_expect(prof_tick | prof_pending, 0))
-            prof_take(v, ob, R[1], R[3]);
+         if (__builtin_expect(prof_tick, 0))
+            prof_ret(v, ob, R[1], R[3]);
          ob = (word *)R[3];
          R[3] = A0;
          acc = 1;

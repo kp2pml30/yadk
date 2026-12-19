@@ -4,6 +4,7 @@
 set -euo pipefail
 
 lisp=$(realpath "${1:-$(command -v ya-lisp)}")
+source=$(realpath "${2:-$(dirname "$0")/..}")
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 cd "$scratch"
@@ -39,14 +40,39 @@ column() {
 	awk -v t="by $1" -v c="$2" -v name="$3" '/^by / { in_t = $0 == t } in_t && substr($0, 34) == name { print $c; exit }' "$4"
 }
 
-# check REPORT: spin runs most samples, outer and main wait on it as long
+# at least REPORT MIN TABLE COLUMN NAME ...: each NAME's column in TABLE is at least MIN
+at_least() {
+	local report=$1 min=$2 table=$3 col=$4 name value
+	shift 4
+	for name in "$@"; do
+		value=$(column "$table" "$col" "$name" "$report")
+		[[ -n $value ]] || fail "$report: $name is not named:" "$(<"$report")"
+		awk -v v="$value" -v m="$min" 'BEGIN { exit !(v >= m) }' || fail "$report: $name has $value% $table, under $min%:" "$(<"$report")"
+	done
+}
+
+# no_overcount REPORT PREFIX ...: the total of the definition named PREFIX... is its self, give or
+# take a callee, as what it calls is short
+no_overcount() {
+	local report=$1 prefix row
+	shift
+	for prefix in "$@"; do
+		row=$(awk -v p="$prefix" '/^by self/ { t = 1 } t && index(substr($0, 34), p) == 1 { print $1, $3; exit }' "$report")
+		[[ -n $row ]] || fail "$report: no row named $prefix...:" "$(<"$report")"
+		awk -v s="${row% *}" -v t="${row#* }" 'BEGIN { exit !(t <= s + 5) }' || fail "$report: $prefix... self and total $row:" "$(<"$report")"
+	done
+}
+
+# check REPORT: spin runs most samples, outer and main wait on it all along
 check() {
-	local spin outer main
-	spin=$(column self 1 'spin (prof hot)' "$1") outer=$(column total 3 outer "$1") main=$(column total 3 main "$1")
-	[[ -n $spin && -n $outer && -n $main ]] || fail "$1: a definition is not named:" "$(<"$1")"
-	awk -v s="$spin" -v o="$outer" -v m="$main" 'BEGIN { exit !(s > 50 && o > 50 && m > 50) }' ||
-		fail "$1: spin self $spin%, outer total $outer%, main total $main%:" "$(<"$1")"
+	at_least "$1" 50 self 1 'spin (prof hot)'
+	at_least "$1" 90 total 3 'spin (prof hot)' outer main
 	grep -q '^# samples [0-9]*: code' "$1" || fail "$1: no summary"
+}
+
+# marked DIR: the files under DIR with code labelled for the profile, by its FF FE 50 46
+marked() {
+	LC_ALL=C grep -rlaP '\xff\xfe\x50\x46' "$1" || true
 }
 
 code=0
@@ -54,19 +80,55 @@ code=0
 [[ $code == 3 && $(<plain.err) == 6000003 ]] || fail "plain: $code $(<plain.err)"
 [[ ! -e cache/profile ]] || fail "a run without YA_PROF caches as profiling"
 
-# from source, then from the profile's own cache
+# from source, then from the profile's own cache, which compiles no more
 for run in source cached; do
 	code=0
 	YA_PROF=$run.txt "$lisp" main.scm 2>$run.err || code=$?
 	[[ $code == 3 && $(<$run.err) == 6000003 ]] || fail "$run: $code $(<$run.err)"
-	check $run.txt
 done
-[[ -d cache/profile ]] || fail "the profile's libraries are not cached apart"
+at_least source.txt 50 self 1 'spin (prof hot)'
+check cached.txt
+no_overcount cached.txt '- (owl ' '+ (owl '
+[[ -n $(marked cache/profile) ]] || fail "the profile's libraries are not cached apart"
+[[ -z $(marked cache/lisp) ]] || fail "the plain cache has labelled code:" "$(marked cache/lisp)"
+! grep -q 'profile-name\|profile-claim' cached.txt || fail "the naming of the image's code is sampled:" "$(<cached.txt)"
 
 # the plain cache keeps code without labels
 code=0
 "$lisp" main.scm 2>plain.err || code=$?
 [[ $code == 3 && $(<plain.err) == 6000003 ]] || fail "plain after profiling: $code $(<plain.err)"
+[[ -z $(marked cache/lisp) ]] || fail "the plain cache has labelled code after profiling:" "$(marked cache/lisp)"
+
+# 1 loop: main waits on spin all along, and - and + run as briefly as they are called
+cat >loop.scm <<'EOF'
+(import (owl toplevel) (prof hot))
+
+(define (main sys)
+   (debug-print (spin 6000000 0))
+   0)
+EOF
+YA_PROF=loop.txt "$lisp" loop.scm 2>loop.err || fail "loop: $(<loop.err)"
+at_least loop.txt 90 total 3 'spin (prof hot)' main
+no_overcount loop.txt '- (owl ' '+ (owl '
+
+# images are built as without YA_PROF: --preload and --bootstrap
+cat >lib.scm <<'EOF'
+(import (owl toplevel) (prof hot))
+
+(define (main sys)
+   (debug-print (spin 10 0))
+   0)
+EOF
+"$lisp" --preload lib.scm -o plain.fasl
+YA_PROF=preload.txt "$lisp" --preload lib.scm -o profiled.fasl 2>preload.err
+cmp plain.fasl profiled.fasl || fail "--preload with YA_PROF makes another image:" "$(<preload.err)"
+if [[ -f $source/ol.scm ]]; then
+	(cd "$source" && "$lisp" --bootstrap ol.scm -o "$scratch/plain-ol.fasl" &&
+		YA_PROF=$scratch/bootstrap.txt "$lisp" --bootstrap ol.scm -o "$scratch/profiled-ol.fasl") ||
+		fail "--bootstrap failed"
+	cmp plain-ol.fasl profiled-ol.fasl || fail "--bootstrap with YA_PROF makes another image"
+	[[ -z $(marked profiled-ol.fasl) ]] || fail "--bootstrap with YA_PROF labels code"
+fi
 
 code=0
 YA_PROF=- "$lisp" main.scm 2>stderr.txt || code=$?
@@ -84,11 +146,15 @@ cat >jobs.scm <<'EOF'
 EOF
 YA_LISP_JOBS=2 YA_PROF=jobs.txt "$lisp" jobs.scm 2>jobs.err || fail "jobs: $(<jobs.err)"
 [[ $(<jobs.err) == 4000004 ]] || fail "jobs: $(<jobs.err)"
-spin=$(column self 1 'spin (prof hot)' jobs.txt) job=$(column total 3 job jobs.txt)
 in_jobs=$(sed -n 's/^# samples .*; in par-map jobs [0-9]* (\(.*\)%)$/\1/p' jobs.txt)
-[[ -n $spin && -n $job && -n $in_jobs ]] || fail "jobs: a definition is not named:" "$(<jobs.txt)"
-awk -v s="$spin" -v j="$job" -v p="$in_jobs" 'BEGIN { exit !(s > 50 && j > 50 && p > 50) }' ||
-	fail "jobs: spin self $spin%, job total $job%, in jobs $in_jobs%:" "$(<jobs.txt)"
+awk -v p="$in_jobs" 'BEGIN { exit !(p > 50) }' || fail "jobs: $in_jobs% in jobs:" "$(<jobs.txt)"
+at_least jobs.txt 50 self 1 'spin (prof hot)'
+at_least jobs.txt "$(awk -v p="$in_jobs" 'BEGIN { print p - 10 }')" total 3 'spin (prof hot)' job
+no_overcount jobs.txt '- (owl ' '+ (owl '
+# no total over 100%, as when a row adds up the entries of its definition per sample
+awk '/^by total/ { t = 1 } t && $3 + 0 > 100 { exit 1 }' jobs.txt || fail "jobs: a total over 100%:" "$(<jobs.txt)"
+# code that several definitions share is named for no one of them
+awk '/^by / { t = 1; next } t && substr($0, 34) ~ /^[^#].* and others/ { exit 1 }' jobs.txt || fail "jobs: shared code under 1 name:" "$(<jobs.txt)"
 
 # on 1 thread the jobs run on the main one, whose timer ticks for them too: a sample per ms of CPU
 YA_LISP_JOBS=1 YA_PROF=inline.txt "$lisp" jobs.scm 2>inline.err || fail "inline jobs: $(<inline.err)"

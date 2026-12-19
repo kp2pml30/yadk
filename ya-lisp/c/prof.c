@@ -22,10 +22,15 @@
 #define PROCHDR              make_header(0, TPROC)
 #define CLOSHDR              make_header(0, TCLOS)
 
+#define PENDING              (1 << 30) /* in prof_tick: a sample's stack waits */
+
 _Thread_local volatile sig_atomic_t prof_tick;
-_Thread_local int prof_pending;
+static _Thread_local int prof_pending; /* ticks in C functions whose stack waits for a goto or ret */
 static _Thread_local int timed_here; /* whether a profile's timer ticks for this thread */
-static struct prof *profile;  /* the main VM's, which par-map workers' profiles are merged into */
+/* the main VM's, which par-map workers' profiles are merged into when the main VM's par-map ends:
+   until then workers read its names, and nothing changes them */
+static struct prof *profile;
+static struct prof *parked;   /* the profiles of workers that ended, under merging */
 static pthread_mutex_t merging = PTHREAD_MUTEX_INITIALIZER;
 
 /* a key's counts: of a procedure, by its code and literals, or of a code, by its bytes alone, for
@@ -33,9 +38,11 @@ static pthread_mutex_t merging = PTHREAD_MUTEX_INITIALIZER;
 struct entry {
    uint64_t key;               /* 0 for a free slot */
    int32_t name;               /* -1 while unnamed, the first if shared */
+   int32_t also[2];            /* if shared, the next names reaching it, -1 for none */
    uint32_t bytes;             /* of the code */
-   int shared;                 /* whether definitions of other names reach it too */
+   int shared;                 /* whether definitions of other names reach it too, 2 if more than 3 */
    int labelled;               /* whether named by its code's label */
+   int direct;                 /* whether named as an exported value, else as code an export reaches */
    word self, total, stamp;    /* total: stack samples while unnamed or shared */
 };
 
@@ -60,6 +67,8 @@ struct prof {
    struct timespec cpu0;
    timer_t timer;              /* of the CPU time of the thread running the VM, if timed */
    int timed;
+   int paused;                 /* whether ticks go uncounted */
+   struct prof *next;          /* of a worker's, in parked */
 };
 
 static void oom(void) {
@@ -67,12 +76,18 @@ static void oom(void) {
    exit(1);
 }
 
-/* the ticks since the last call */
+/* the ticks since the last call, PENDING cleared */
 static int took(void) {
    int n = prof_tick;
    if (n)
       prof_tick = 0;
-   return n;
+   return n & ~PENDING;
+}
+
+/* the next goto or ret takes the pending stack */
+static void rearm(void) {
+   if (prof_pending)
+      prof_tick |= PENDING;
 }
 
 uint64_t prof_now(void) {
@@ -179,14 +194,29 @@ static struct entry *find(struct prof *p, uint64_t key) {
    return p->entries[i].key ? &p->entries[i] : NULL;
 }
 
-/* valid until the next call */
+static int32_t add_name(struct prof *p, const char *label, size_t len);
+
+/* the name in p of name in from */
+static int32_t name_from(struct prof *p, const struct prof *from, int32_t name) {
+   const char *label = name < 0 ? NULL : from->names[name].label;
+   return label ? add_name(p, label, strlen(label)) : -1;
+}
+
+/* valid until the next call; a worker's new entry is named as the main profile's */
 static struct entry *entry(struct prof *p, uint64_t key, uint32_t bytes) {
    size_t i;
    if (2 * (p->n + 1) > p->cap)
       grow(p);
    for (i = key & (p->cap - 1); p->entries[i].key && p->entries[i].key != key; i = (i + 1) & (p->cap - 1));
    if (!p->entries[i].key) {
-      p->entries[i] = (struct entry){ .key = key, .name = -1, .bytes = bytes };
+      struct entry *e = &p->entries[i];
+      const struct entry *m = profile && p != profile ? find(profile, key) : NULL;
+      *e = (struct entry){ .key = key, .name = -1, .also = { -1, -1 }, .bytes = bytes };
+      if (m && m->name >= 0) {
+         e->name = name_from(p, profile, m->name);
+         e->also[0] = name_from(p, profile, m->also[0]), e->also[1] = name_from(p, profile, m->also[1]);
+         e->shared = m->shared, e->labelled = m->labelled, e->direct = m->direct;
+      }
       p->n++;
    }
    return &p->entries[i];
@@ -264,13 +294,15 @@ static struct entry *code_entry(struct prof *p, const word *code) {
    named, else its code's */
 static struct entry *running(struct prof *p, const word *code, word callable) {
    word proc = proc_of(callable);
-   struct entry *e = code_entry(p, code);
-   if (!e->labelled && proc && code_of(proc) == code) {
-      struct entry *pe = find(p, proc_key(proc));
+   if (proc && code_of(proc) == code && !code_entry(p, code)->labelled) {
+      uint64_t key = proc_key(proc);
+      struct entry *pe = find(p, key);
+      if (!pe && profile && p != profile && find(profile, key))
+         pe = entry(p, key, payl_len(*code));
       if (pe && pe->name >= 0)
          return pe;
    }
-   return e;
+   return code_entry(p, code);
 }
 
 /* delivered to the thread whose CPU timer ticked */
@@ -312,7 +344,6 @@ static void stop_timer(struct prof *p) {
 
 static void free_prof(struct prof *p) {
    stop_timer(p);
-   prof_pending = 0;
    for (size_t i = 0; i < p->nnames; i++)
       free(p->names[i].label);
    free(p->names), free(p->byname), free(p->entries), free(p->path), free(p);
@@ -323,31 +354,54 @@ void prof_worker(struct vm *v) {
       new_prof(v);
 }
 
-void prof_merge(struct vm *v) {
-   struct prof *w = v->prof, *p = profile;
+void prof_park(struct vm *v) {
+   struct prof *w = v->prof;
    if (!w)
       return;
    w->alloc += (v->fp - v->memstart) - w->alloc_mark;
+   stop_timer(w);
+   prof_pending = 0;
    pthread_mutex_lock(&merging);
-   for (size_t i = 0; i < w->nnames; i++)
-      p->names[add_name(p, w->names[i].label, strlen(w->names[i].label))].total += w->names[i].total;
+   w->next = parked, parked = w;
+   pthread_mutex_unlock(&merging);
+   v->prof = NULL;
+}
+
+static void merge(struct prof *p, struct prof *w) {
+   for (size_t i = 0; i < w->nnames; i++) {
+      int32_t name = name_from(p, w, i);
+      p->names[name].total += w->names[i].total;
+   }
    for (size_t i = 0; i < w->cap; i++) {
       struct entry *we = &w->entries[i], *e;
+      int32_t name, also0, also1;
       if (!we->key || (!we->self && !we->total))
          continue;
-      int32_t name = we->labelled ? add_name(p, w->names[we->name].label, strlen(w->names[we->name].label)) : -1;
+      name = name_from(p, w, we->name), also0 = name_from(p, w, we->also[0]), also1 = name_from(p, w, we->also[1]);
       e = entry(p, we->key, we->bytes);
-      if (e->name < 0 && we->labelled)
-         e->name = name, e->labelled = 1;
+      if (e->name < 0 && name >= 0) {
+         e->name = name, e->also[0] = also0, e->also[1] = also1;
+         e->shared = we->shared, e->labelled = we->labelled, e->direct = we->direct;
+      }
       e->self += we->self;
       e->total += we->total;
    }
    p->samples += w->samples, p->worker_samples += w->samples, p->stacks += w->stacks;
    p->gc_ticks += w->gc_ticks, p->collections += w->collections, p->truncated += w->truncated;
    p->gc_ns += w->gc_ns, p->alloc += w->alloc;
+}
+
+void prof_merged(struct vm *v) {
+   struct prof *w;
+   if (!v->prof || v->prof != profile)
+      return;
+   pthread_mutex_lock(&merging);
+   while ((w = parked)) {
+      parked = w->next;
+      merge(profile, w);
+      free_prof(w);
+   }
    pthread_mutex_unlock(&merging);
-   free_prof(w);
-   v->prof = NULL;
 }
 
 void prof_start(struct vm *v, const char *path) {
@@ -410,65 +464,95 @@ static void stack(struct prof *p, const word *code, word callable, word cont, wo
    }
 }
 
-void prof_take(struct vm *v, const word *code, word callable, word cont) {
+/* the ticks taken, and those of C functions the code ran, counted for code run by callable, with
+   continuation cont pending */
+static void take(struct vm *v, const word *code, word callable, word cont) {
    struct prof *p = v->prof;
    int ticks = took();
-   if (ticks && p) {
+   if (!p || p->paused) {
+      prof_pending = 0;
+      return;
+   }
+   if (ticks) {
       running(p, code, callable)->self += ticks;
       p->samples += ticks;
-      prof_pending += ticks;
    }
-   if (cont && prof_pending) {
-      stack(p, code, callable, cont, prof_pending);
-      prof_pending = 0;
-   }
+   stack(p, code, callable, cont, ticks + prof_pending);
+   prof_pending = 0;
 }
 
-/* a tick in a declared C function counts as its own, keyed apart from code by a label key */
+void prof_goto(struct vm *v, const word *code, word callable, word callee, word first) {
+   /* a continuation called with a value, else a procedure with its continuation first */
+   take(v, code, callable, contp(callee) && !procp(first) ? callee : first);
+}
+
+void prof_ret(struct vm *v, const word *code, word callable, word cont) {
+   take(v, code, callable, cont);
+}
+
+/* a tick in a declared C function counts as its own, keyed apart from code by a label key, its
+   stack that of the code calling it at its next goto or ret */
 void prof_ext(struct vm *v, const char *name) {
    struct prof *p = v->prof;
    char label[96];
    int ticks = took();
-   if (!ticks || !p)
+   if (!ticks || !p || p->paused) {
+      rearm();
       return;
+   }
    snprintf(label, sizeof label, "%s (C)", name);
    struct entry *e = entry(p, mix(label_key(label, strlen(label)), 2), 0);
    if (e->name < 0)
       e->name = add_name(p, label, strlen(label)), e->labelled = 1;
    e->self += ticks;
+   p->names[e->name].total += ticks;
    p->samples += ticks;
    prof_pending += ticks;
+   rearm();
 }
 
 void prof_collected(struct vm *v, uint64_t t0, size_t used) {
    struct prof *p = v->prof;
+   int ticks = took();
    p->collections++;
    p->gc_ns += prof_now() - t0;
    p->alloc += used - p->alloc_mark;
    p->alloc_mark = v->fp - v->memstart;
-   p->gc_ticks += took();
+   if (!p->paused)
+      p->gc_ticks += ticks;
+   rearm();
 }
 
-/* the keys of f, a procedure, closure or bytecode, named name where unnamed → whether its
-   procedure's was */
-static int name_keys(struct prof *p, word f, int32_t name) {
+/* e named name, directly as what an export is or as code an export reaches → whether e changed. An
+   export's own name stays: a procedure exported by several names is 1 definition, alias as for its
+   procedure's key, and code an export reaches its own. Else what several names reach is shared */
+static int name_entry(struct entry *e, int32_t name, int direct, int alias) {
+   if (e->labelled || e->name == name || e->also[0] == name || e->also[1] == name)
+      return 0;
+   if (e->name < 0) {
+      e->name = name, e->direct = direct;
+      return 1;
+   }
+   if (e->direct && (!direct || alias))
+      return 0;
+   if (e->shared == 2)
+      return 0;
+   if (e->also[0] < 0)
+      e->also[0] = name, e->shared = 1;
+   else if (e->also[1] < 0)
+      e->also[1] = name;
+   else
+      e->shared = 2;
+   return 1;
+}
+
+/* the keys of f, a procedure, closure or bytecode, named name → whether its procedure's changed */
+static int name_keys(struct prof *p, word f, int32_t name, int direct) {
    const word *code = code_of(f);
    word proc = proc_of(f);
-   int fresh = 0;
-   struct entry *e;
-   if (proc) {
-      e = entry(p, proc_key(proc), payl_len(*code));
-      if (e->name < 0)
-         e->name = name, fresh = 1;
-      else if (e->name != name)
-         e->shared = 1;
-   }
-   e = code_entry(p, code);
-   if (e->name < 0)
-      e->name = name;
-   else if (e->name != name && !e->labelled)
-      e->shared = 1;
-   return fresh;
+   int changed = proc && name_entry(entry(p, proc_key(proc), payl_len(*code)), name, direct, 1);
+   name_entry(code_entry(p, code), name, direct, 0);
+   return changed;
 }
 
 /* the name of f's procedure or code, else -1 */
@@ -490,11 +574,12 @@ word prof_name(struct prof *p, const char *label, word value) {
       return IFALSE;
    e = find(p, proc ? proc_key(proc) : code_key(code));
    if (!e || e->name < 0)
-      name_keys(p, value, add_name(p, label, strlen(label)));
+      name_keys(p, value, add_name(p, label, strlen(label)), 1);
    return ITRUE;
 }
 
-/* the procedures and code in the fields of f, a procedure or closure, and in theirs when unnamed */
+/* the procedures and code in the fields of f, a procedure or closure, and in theirs when that
+   changed their names */
 static void claim(struct prof *p, word f, int32_t name, uint depth) {
    word n = objsize(V(f));
    int clos = hdr_of(f) == CLOSHDR;
@@ -505,7 +590,7 @@ static void claim(struct prof *p, word f, int32_t name, uint depth) {
       if (!code_of(g))
          continue;
       /* a closure's own procedure is named with it, its literals not yet */
-      if ((name_keys(p, g, name) || (clos && i == 1)) && procp(g))
+      if ((name_keys(p, g, name, 0) || (clos && i == 1)) && procp(g))
          claim(p, g, name, depth + 1);
    }
 }
@@ -522,7 +607,7 @@ word prof_claim(struct prof *p, word value) {
 struct row {
    const char *label;          /* else own */
    word self, total;
-   char own[160];
+   char own[3 * 256 + 64];
 };
 
 static int by_self(const void *a, const void *b) {
@@ -565,7 +650,9 @@ static void report(struct prof *p, FILE *out) {
       } else {
          struct row *r = &rows[n + k++];
          if (e->name >= 0)
-            snprintf(r->own, sizeof r->own, "%s and others: %u bytes of code they share", p->names[e->name].label, e->bytes);
+            snprintf(r->own, sizeof r->own, "#<code %u bytes shared by %s%s%s%s%s%s>", e->bytes, p->names[e->name].label,
+               e->also[1] < 0 ? " and " : ", ", p->names[e->also[0]].label, e->also[1] < 0 ? "" : e->shared == 2 ? ", " : " and ",
+               e->also[1] < 0 ? "" : p->names[e->also[1]].label, e->shared == 2 ? " and others" : "");
          else
             snprintf(r->own, sizeof r->own, "#<code %u bytes %016llx>", e->bytes, (unsigned long long)e->key);
          r->self = e->self, r->total = e->total;
@@ -591,22 +678,41 @@ static void report(struct prof *p, FILE *out) {
    free(rows);
 }
 
+/* the main profile ended, unreported if out is NULL */
+static void finish(struct vm *v, FILE *out) {
+   struct prof *p = v->prof;
+   stop_timer(p);
+   signal(SIGPROF, SIG_IGN);
+   prof_merged(v);
+   p->alloc += (v->fp - v->memstart) - p->alloc_mark;
+   if (out) {
+      report(p, out);
+      if (out != stderr)
+         fclose(out);
+   }
+   free_prof(p);
+   profile = v->prof = NULL;
+}
+
 void prof_finish(struct vm *v) {
    struct prof *p = v->prof;
    FILE *out;
    if (!p)
       return;
-   stop_timer(p);
-   signal(SIGPROF, SIG_IGN);
-   p->alloc += (v->fp - v->memstart) - p->alloc_mark;
-   out = strcmp(p->path, "-") ? fopen(p->path, "w") : stderr;
-   if (out) {
-      report(p, out);
-      if (out != stderr)
-         fclose(out);
-   } else {
+   if (!(out = strcmp(p->path, "-") ? fopen(p->path, "w") : stderr))
       fprintf(stderr, "error: YA_PROF: cannot write %s\n", p->path);
+   finish(v, out);
+}
+
+void prof_control(struct vm *v, int op) {
+   struct prof *p = v->prof;
+   if (op == 0 && p == profile)
+      finish(v, NULL);
+   else if (op == 1)
+      p->paused = 1;
+   else if (op == 2) {
+      p->paused = 0;
+      took();
+      prof_pending = 0;
    }
-   free_prof(p);
-   profile = v->prof = NULL;
 }
