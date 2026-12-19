@@ -51,6 +51,26 @@
 							'(La1i (ax_mp sx_isNat_Z sx_isNat_el)) '(La1i sxt_NatSized))))
 						(cell (mp* 'sxbv_dvCellCv (w2 (h 0)) (w2 (h 1)) (w2 bs) (w2 (h 2)) (w2 (h 3)) nK 'anr)))
 					`(!! iald k (exp (exp ,(mp* 'sxc_dcU (w2 (h 4)) `(Lsyl natvNat ,nK) `(Lsyl ws_natSet (Lsyl natvNat ,nth)) cell)))))))))
+		# hJ, hT and hH by equations a run decides: no entry values, no tables, no heap or 1 of its declared length
+		(define (vac eq lt nat)
+			`(Lmpd (mpbid (Lsyl ordLtCongR (mEqTrd (Lsyl natvEq ,eq) (La1i natv_Z))) ,lt) (Lsyl absurd (Lsyl ordZeroLeast (Lsyl natvNat ,nat)))))
+		(theorem F pub sxc_bkJ0 ((Li Di class) (bound j set)) (string-append "c_bk_k Li sx_Z = sx_Z -> " hJ)
+			`(!! iald j (exp (exp ,(vac (an 'l 'l) 'anr (an 'l 'r))))))
+		(theorem F pub sxc_bkT0 ((Di class) (bound s t set)) (string-append "c_irl_len (c_bk_dt " old ") = sx_Z -> " hT)
+			`(!! iald s (exp (!! iald t (exp (exp (exp ,(vac (an 'l 'l 'l 'l) (an 'l 'r) (an 'l 'l 'l 'r)))))))))
+		(theorem F pub sxc_bkH0 ((Di class) (bound k set)) #"c_p4_nh Di = sx_Z -> sxpb_hOk Di"
+			`(!! iald k (exp (exp ,(vac (an 'l 'l) 'anr (an 'l 'r))))))
+		(theorem F sxc_bkHk ((X K class)) #"K = sx_Z -> natv (list_len (c_p4_hbytes X K)) = natv (list_len (c_p4_hbytes X sx_Z))"
+			'(:steps (by cong)))
+		(theorem F sxc_bkHl ((X K class)) #"K = sx_Z -> natv (c_p4_hlen X K) = natv (c_p4_hlen X sx_Z)" '(:steps (by cong)))
+		(theorem F pub sxc_bkH1 ((Di class) (bound k set))
+			#"c_p4_nh Di = sx_B1 sx_Z -> list_len (c_p4_hbytes Di sx_Z) = c_p4_hlen Di sx_Z -> sxpb_hOk Di"
+			(curried 2 (λ (h)
+				(lets ((g1 (an 'l 'l 'l)) (g2 (an 'l 'l 'r)) (nk (an 'l 'r))
+						(one (tr `(Lsyl natvEq ,g1) '(La1i (ax_mp sx_isNat_Z natv_B1)) '(Lsyl Tb1eq (La1i natv_Z)) '(La1i Tb10)))
+						(z `(Lmpd (mpbid (Lsyl ordLtCongR ,one) anr) (Lsyl ordLtOne (Lsyl natvNat ,nk))))
+						(kz (mp* 'natvInj nk '(La1i sx_isNat_Z) (tr z '(La1i (ax_mp natv_Z Teqcom))))))
+					`(!! iald k (exp (exp ,(tr `(Lsyl sxc_bkHk ,kz) `(Lsyl natvEq ,g2) `(Lsyl Teqcom (Lsyl sxc_bkHl ,kz))))))))))
 		(theorem F pub sxc_bk_e2e ((Li Di O class) (c0 w p r tr bit set) (bound k a c o j s t set)
 				(hc #"p4c_compile_cv Li Di = sx_ok O")
 				(hL #"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) Li")
