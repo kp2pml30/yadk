@@ -46,19 +46,25 @@
 				((= n 1) 'Lid) ((= k n) 'anr) ((= k 1) (anls (- n 1))) (else `(Lsyl anr ,(anls (- n k))))))
 		# P in the context of m + 1 premises as a proof of their implication chain
 		(define (sxb-exps m p) (if (= m 0) p `(exp ,(sxb-exps (- m 1) p))))
-		# the leaves of an old `bytes_cat`/`bytes_one` tree, each label checked to be the left part's length
-		(define (leaves-of t)
+		# the leaves of an old `bytes_cat`/`bytes_one` tree, each label checked to be the left part's length; a tail block
+		# BLK `(TERM . SEQ)`, SEQ proving `G -> seq_of TERM N seq_univ`, may end the tree and adds no leaf
+		(define (blk? t blk) (and blk (equal? t (car blk))))
+		(define (leaves-of t blk)
 			(cond
+				((blk? t blk) '())
 				((and (pair? t) (eq? (car t) 'bytes_one)) (list (cadr t)))
 				((and (pair? t) (eq? (car t) 'bytes_cat))
-					(let ((l (leaves-of (cadr t))))
-						(if (= (sxb-numv (caddr t)) (length l)) (append l (leaves-of (cadddr t)))
+					(let ((l (leaves-of (cadr t) #f)))
+						(if (= (sxb-numv (caddr t)) (length l)) (append l (leaves-of (cadddr t) blk))
 							(error "sxb-flat: a label is not the length:" t))))
 				(else (error "sxb-flat: not a bytes_cat tree:" t))))
-		# `G -> T = seq_cons X1 (.. bytes_empty)` for an old tree T, SETP of a leaf X proving `G -> ws_isSet X`
-		(define (seq-of leaves setp)
-			(if (null? leaves) '(La1i seq_emptySeq)
-				`(sylc ws_consSeq (Lsyl ws_univ ,(setp (car leaves))) ,(seq-of (cdr leaves) setp))))
+		(define (ends-in? t blk)
+			(or (blk? t blk) (and (pair? t) (eq? (car t) 'bytes_cat) (ends-in? (cadddr t) blk))))
+		# `G -> T = seq_cons X1 (.. E)` for an old tree T, E `bytes_empty` or BLK's term, SETP of a leaf X proving
+		# `G -> ws_isSet X`
+		(define (seq-of leaves setp end)
+			(if (null? leaves) end
+				`(sylc ws_consSeq (Lsyl ws_univ ,(setp (car leaves))) ,(seq-of (cdr leaves) setp end))))
 		# the right part's sequence proof SQ enters once, as a premise of the n steps
 		(define (push n sq)
 			`(Lmpd ,sq (exp ,(let step ((n n))
@@ -66,29 +72,41 @@
 					`(mEqTrd (sxn_syl3 ws_catEq ,refl (La1i (ax_mp ,(num-suc (- n 1)) Teqcom)) ,refl)
 						(mEqTrd (sylc (!! sxb_catCons i b j k m w) (La1i ,(sxb-num-nat (- n 1))) anr)
 							(sylc ws_consEq2 ,refl ,(step (- n 1))))))))))
-		(define (sxb-flat t setp)
-			(leaves-of t)
-			(let flat ((t t))
-				(if (eq? (car t) 'bytes_one) '(La1i (!! sxb_oneCons i b j))
-					(lets ((n (sxb-numv (caddr t))) (r (cadddr t)))
-						`(mEqTrd (sxn_syl3 ws_catEq ,(flat (cadr t)) ,refl ,(flat r)) ,(push n (seq-of (leaves-of r) setp)))))))
+		(define (sxb-flat t setp . blk)
+			(lets ((blk (if (pair? blk) (car blk) #f))
+					(end (λ (r) (if (ends-in? r blk) (cdr blk) '(La1i seq_emptySeq)))))
+				(leaves-of t blk)
+				(let flat ((t t))
+					(cond
+						((blk? t blk) refl)
+						((eq? (car t) 'bytes_one) '(La1i (!! sxb_oneCons i b j)))
+						(else
+							(lets ((n (sxb-numv (caddr t))) (r (cadddr t)))
+								`(mEqTrd (sxn_syl3 ws_catEq ,(flat (cadr t)) ,refl ,(flat r)) ,(push n (seq-of (leaves-of r blk) setp (end r))))))))))
 		# `(TYPING . PROOF)`, `G -> sx_isList sxt_Nat L` and `G -> sxb_bytes L = seq_cons ..`, for ELEMS `(TP . EP)` of L
-		(define (sxb-sx-chain elems)
-			(if (null? elems) '((La1i sx_isList_Nil) . (La1i sxb_bytesNil))
-				(lets ((r (sxb-sx-chain (cdr elems))) (tp (caar elems)) (ep (cdar elems)))
+		# and BASE the pair of its tail
+		(define (sx-chain elems base)
+			(if (null? elems) base
+				(lets ((r (sx-chain (cdr elems) base)) (tp (caar elems)) (ep (cdar elems)))
 					(cons `(sylc sx_isList_Cons (Lsyl sx_isNat_el ,tp) ,(car r))
 						`(mEqTrd (sylc (!! sxb_bytesNCons i y z b a c d x l w v) ,tp ,(car r)) (sylc ws_consEq2 ,ep ,(cdr r)))))))
-		# a bridge `G -> sxb_bytes L = T`: the SX side by ELEMS, the old tree T flattened, leaves' sethood from ELEMS
-		(define (sxb-bridge elems t)
-			(lets ((sx (sxb-sx-chain elems))
-					(leaves (leaves-of t))
+		(define (sxb-sx-chain elems . base)
+			(sx-chain elems (if (pair? base) (car base) '((La1i sx_isList_Nil) . (La1i sxb_bytesNil)))))
+		# a bridge `G -> sxb_bytes L = T`: the SX side by ELEMS, the old tree T flattened, leaves' sethood from ELEMS;
+		# TAIL `(TYPING BYTES TERM SEQ)` for an L ending in a block whose bytes are TERM, the end of T
+		(define (sxb-bridge elems t . tail)
+			(lets ((tail (if (pair? tail) (car tail) #f))
+					(sx (if tail (sxb-sx-chain elems (cons (car tail) (cadr tail))) (sxb-sx-chain elems)))
+					(blk (if tail (cons (caddr tail) (cadddr tail)) #f))
+					(leaves (leaves-of t blk))
 					(tbl (if (= (length leaves) (length elems))
 						(let zip ((ls leaves) (es elems))
 							(if (null? ls) '()
 								(cons (cons (car ls) `(sylc sxb_setEq ,(cdar es) (Lsyl ws_natSet (Lsyl natvNat ,(caar es)))))
 									(zip (cdr ls) (cdr es)))))
 						(error "sxb-bridge: lengths differ:" (length leaves) (length elems))))
-					(fl (sxb-flat t (λ (x) (cdr (assoc x tbl))))))
+					(fl (sxb-flat t (λ (x) (cdr (assoc x tbl))) blk)))
+				(if (and blk (not (ends-in? t blk))) (error "sxb-bridge: the tree does not end in the tail block:" t))
 				`(mEqTrd ,(cdr sx) ,(sym fl))))
 		# an element that is the literal n, and the literals of an SX list term
 		(define (sxb-lit-elem n) (cons `(La1i ,(sxb-isnat n)) (sxb-natv n)))
