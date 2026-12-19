@@ -10,9 +10,9 @@
 # With DECODERS, instead the decoders on the inputs as `ya-prove sx` states them, M' A' B' K' (SX terms), by (sx-cmd dec):
 #   theorem sxp_decMod: $ sxb_mod M' = M $;   sxp_decArgs: $ sxb_nats A' = ARGS $;   sxp_decB: $ natv B' = B $;
 #   sxp_decK: $ natv K' = K $;
-# the premises are the hypothesis of work/SX/cmd/e2e.mm0's `sxc_e2e` but its extent bound, the decoders take it
-# there. A function's certificate is a WASM type check under zf1b's `ws_rule`: a row per code suffix, each
-# judgment's labels and stacks known from the top, its peak from below, then each row proved by its rule.
+# the premises are the hypothesis `hp` of work/SX/cmd/e2e.mm0's `sxc_e2e`, the decoders take it there. A
+# function's certificate is a WASM type check under zf1b's `ws_rule`: a row per code suffix, each judgment's labels
+# and stacks known from the top, its peak from below, then each row proved by its rule.
 # Untrusted: a wrong row fails the check
 (define-library (sx-cmd prem)
 	(import (owl toplevel))

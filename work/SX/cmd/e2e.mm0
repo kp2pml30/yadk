@@ -1,17 +1,12 @@
-import "../top/e2e.mm0";
-import "../cc/full/top/compile.mm0";
-import "../bridge/cc/wasm.mm0";
-import "../bridge/bytes.mm0";
---| The command's theorem on the compiler, `c_r34_compile Mi Ai Bi Ki = sx_ok O` (the SX module, arguments, budget and
---| table exponent, O the octets written), the composite bridge from it (h_bridge_pending, for top's final theorem) to the old compile on the decoded inputs, the
---| old premises for the decoded module and the acceptance H give the main theorem for the ELF `sxb_bytes O`: every
---| exiting run of it is silent and a return or a trap of WASM
-theorem sxc_e2e (H: wff) (Mi Ai Bi Ki O: class) (p r tr bit: set) {k: set}
+import "../top/final.mm0";
+--| The command's theorem on the compiler, `c_r34_compile Mi Ai Bi Ki = sx_ok O` (the typed SX module, arguments,
+--| budget and table exponent, O the octets written), and the old premises for the decoded module give
+--| `sxtop_final` for the ELF `sxb_bytes O`: every exiting run of it is silent and a return or a trap of WASM
+theorem sxc_e2e (Mi Ai Bi Ki O: class) (p r tr bit: set) {k: set}
   (hc: $ c_r34_compile Mi Ai Bi Ki = sx_ok O $)
-  (h_bridge_pending: $ c_r34_compile Mi Ai Bi Ki = sx_ok O -> ws_if H (bk_okv (sxb_bytes O)) bk_error =
-    p4c_compile (r34_blocks (sxb_mod Mi)) (r34_data (sxb_mod Mi) (sxb_nats Ai) (natv Bi) (natv Ki)) $)
+  (hMi: $ sx_isc_Module Mi $) (hAi: $ sx_isc_Seq sxt_Nat Ai $) (hBi: $ sx_isNat Bi $) (hKi: $ sx_isNat Ki $)
   (hp: $ (ws_valid (sxb_mod Mi) /\ fg_room (sxb_mod Mi) (natv Bi) (r34_depth (sxb_mod Mi))) /\
-    (fg_stk (ws_params (fe_fn (sxb_mod Mi) mz)) (sxb_nats Ai) /\ (paLT (natv Ki) u20 /\ H)) $):
+    (fg_stk (ws_params (fe_fn (sxb_mod Mi) mz)) (sxb_nats Ai) /\ paLT (natv Ki) u20) $):
   $ a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> p4c_run (sxb_bytes O) p r tr bit ->
     zEmpty tr /\ ((bit = mz /\ E. k fe_wRet (sxb_mod Mi) (natv Bi) (sxb_nats Ai) k) \/
       (bit = u1 /\ fe_wTrap (sxb_mod Mi) (natv Bi) (sxb_nats Ai))) $;
