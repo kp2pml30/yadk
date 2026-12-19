@@ -2,6 +2,7 @@
 # against their items, or written
 (import (owl toplevel) (ya sys)
 	(mm0 error) (mm0 lex) (mm0 env) (mm0 load) (mm0 print)
+	(SX export mm0)
 	(only (SX bridge nat eqs) sxn-cases))
 
 (define (lines s)

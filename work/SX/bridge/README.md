@@ -87,3 +87,19 @@ variable named only in a hypothesis is still listed in the binders; do not name 
 The demos `sxb_bkLo`, `sxb_bkNs` and `sxb_p4c` take the bridges of recursive callees (`nat-sub`, list sums) as
 premises, written before track C gave them `f_eq`. A def that is not exported at all gets a shape theorem `sxc_..S`:
 its body's SX form decodes to the old def, the callees' bridges as premises (`sxc_wr_le64S`, `sxc_bk_le32S`).
+
+## Nat arithmetic (`nat/`)
+
+The export units (`SX/cc/export` here, E's `SX/cc/full` on `sx-bridge`) export the compiler's functions; `nat/arith`
+and `nat/shift` give each
+its value under `natv` (names and statements in `nat/*.mm0`). A def built from them bridges by rewriting with these,
+as `nat/demo` does for `c_bk_lo`:
+
+1. Rewrite `natv` of each call: `sxa_addV`, `sxa_mulV`, `sxa_subV` (with `~ paLT`), `sxa_shlV`; a test
+   `nat_lt X Y = sx_True` becomes `paLT` by `sxa_ltV`, then `ws_ifT`/`ws_ifF` against `wr_iteT`/`wr_iteF`
+2. Literals: `sxb-natv N` (Lisp) proves `natv` of the SX numeral equal to the `Tb0`/`Tb1` numeral, which unfolds to
+   `u8`, `u100` ..; `sxb-isnat N` proves its `sx_isNat`
+3. Shifts and masks are relations: `sxa_shrV` gives `word_div`, `sxa_modV` and `sxa_lo8V` give `paRem`; close an old
+   `pThe` with `sxb_theI` and uniqueness (`word_remUnique`)
+4. A new function by binary recursion: prove its cases with `sxn-case` (in `nat/eqs.scm`, listed in `sxn-cases`),
+   then induct with `ind1` (1 Nat) or `sxa_ind2`/`sxa_indAll` (2 Nats) as `sxa_addV`/`sxa_shrV` do
