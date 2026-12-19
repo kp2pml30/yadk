@@ -31,5 +31,11 @@
 				(ev_sameB1b (same_b1 (sx_B1 (sx_Z))))
 				(ev_deep (deep2 (sx_B1 (sx_B1 (sx_Z)))))
 				(ev_deepN (deep2 (sx_B1 (sx_B0 (sx_B1 (sx_Z))))))
-				(ev_deepZ (deep2 (sx_B1 (sx_Z))))))
+				(ev_deepZ (deep2 (sx_B1 (sx_Z))))
+				(ev_kkOdd (nat_odd_p (kk)))
+				(ev_kk (kk))
+				(ev_zero (zz (sx_B1 (sx_Z))))
+				(ev_none2 (nn (sx_B1 (sx_Z))))
+				# named like a helper
+				(evb_c1 (nat_half (sx_B0 (sx_B1 (sx_Z)))))))
 		(generate F (λ (env mutation) (sx-eval-goals env 'evb goals (list (cons 'mutation mutation)))))))

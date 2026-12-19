@@ -73,8 +73,10 @@
 		(define (numeral? e)
 			(or (equal? e '(mz)) (and (pair? e) (memq (car e) '(Tb0 Tb1)) (= (length e) 2) (numeral? (cadr e)))))
 
+		# symbols are numerals other than 0
 		(define (sym-def? env h)
-			(let ((d (def-of env h))) (and d (null? (caddr d)) (def-value d) (numeral? (def-value d)))))
+			(let* ((d (def-of env h)) (v (and d (null? (caddr d)) (def-value d))))
+				(and v (not (equal? v '(mz))) (numeral? v))))
 
 		(define (cons-list? l xs)
 			(if (null? xs)
@@ -124,6 +126,21 @@
 
 		(define (imp-rule? env h name) (eq? (cong-form env h name) 'imp))
 
+		# the positions (from 0) of the arguments congruence NAME varies, when it is Ai = Bi -> .. -> H A.. = H B..
+		# with the other arguments the same on both sides, in order; else #false
+		(define (part-form env h name)
+			(let ((t (env-thm env name)))
+				(and t (null? (cadddr t))
+					(lets ((r (premises (list-ref t 4))) (c (cdr r)))
+						(and (memq (car c) '(wceq wb)) (pair? (cadr c)) (eq? (car (cadr c)) h) (pair? (caddr c)) (eq? (car (caddr c)) h)
+							(let* ((as (cdr (cadr c))) (bs (cdr (caddr c)))
+									(is (filter (λ (i) (not (equal? (list-ref as i) (list-ref bs i)))) (iota 0 1 (length as)))))
+								(and (= (length is) (length (car r)))
+									(all (λ (ip) (let ((i (car ip)) (p (cdr ip)))
+											(and (memq (car p) '(wceq wb)) (equal? (cadr p) (list-ref as i)) (equal? (caddr p) (list-ref bs i)))))
+										(zip cons is (car r)))
+									is)))))))
+
 		# --The state
 
 		# the head of the left side of the conclusion of theorem name
@@ -141,19 +158,30 @@
 					((open-body? d) (list #f (def-args d) '() '() (def-value d) (cons name (def-args d))))
 					(else (error "sx-eval: no theorem or def without dummies" name)))))
 
+		# rules by the head of their left side, in their order
+		(define (by-lhs rs)
+			(fold (λ (m r) (let ((h (car (list-ref r 4)))) (put m h (append (get m h '()) (list r))))) empty
+				(filter (λ (r) (pair? (list-ref r 4))) rs)))
+
 		(define (sx-eval-start env prefix . options)
 			(let* ((o (if (pair? options) (car options) '()))
 					(opt (λ (f) (let ((x (assq f o))) (if x (cdr x) '()))))
 					(by-head (λ (names f) (fold (λ (m n) (put m (lhs-head env n) (f n))) empty names))))
-				(for-each (λ (n) (if (not (env-thm env n)) (error "sx-eval: no theorem" n))) (append (opt 'equations) (opt 'congs)))
+				(for-each (λ (n) (if (not (env-thm env n)) (error "sx-eval: no theorem" n))) (append (opt 'intros) (opt 'equations) (opt 'congs)))
 				(list->ff
 					(list (cons 'env env) (cons 'prefix prefix) (cons 'n 0) (cons 'out '())
 						(cons 'intros (opt 'intros)) (cons 'ctors (opt 'ctors))
-						(cons 'rules (map (λ (n) (rule-of env n)) (opt 'rules))) (cons 'nerules (map (λ (n) (rule-of env n)) (opt 'nes)))
+						(cons 'rules (by-lhs (map (λ (n) (rule-of env n)) (opt 'rules))))
+						(cons 'nerules (by-lhs (map (λ (n) (rule-of env n)) (opt 'nes))))
 						(cons 'eqs (by-head (opt 'equations) (λ (n) n)))
 						(cons 'congs
 							(by-head (opt 'congs)
-								(λ (n) (list (or (cong-form env (lhs-head env n) n) (error "sx-eval: no congruence:" n)) n))))
+								(λ (n)
+									(let ((h (lhs-head env n)))
+										(cond
+											((cong-form env h n) => (λ (f) (list f n)))
+											((part-form env h n) => (λ (is) (list 'part n is)))
+											(else (error "sx-eval: no congruence:" n)))))))
 						(cons 'calls empty) (cons 'nes empty) (cons 'facts empty) (cons 'vals empty) (cons 'vnames empty)
 						(cons 'ifs 0) (cons 'evals 0)))))
 
@@ -163,7 +191,7 @@
 		(define (fresh st tag)
 			(let loop ((n (get st 'n 0)))
 				(let ((name (sym (get st 'prefix #f) "_" tag n)) (env (env-of st)))
-					(if (or (env-term env name) (env-thm env name))
+					(if (or (env-term env name) (env-thm env name) (memq name (get st 'reserved '())))
 						(loop (+ n 1))
 						(values name (put st 'n (+ n 1)))))))
 
@@ -207,9 +235,12 @@
 		# keyed by symbol and arity: constructors of the same body make the same value
 		(define (vkey st h vs) (let ((s (ctor-sym (env-of st) h))) (key (cons (if s (sym s "/" (length vs)) h) vs))))
 
+		# a nullary constructor is the first one met of its symbol, so that values of 2 such are 1
 		(define (intern st h vs)
 			(cond
-				((null? vs) (values (list h) st))
+				((null? vs)
+					(let* ((s (ctor-sym (env-of st) h)) (m (and s (memo st 'nulls s))))
+						(cond (m (values m st)) (s (values (list h) (remember st 'nulls s (list h)))) (else (values (list h) st)))))
 				((not (all (λ (x) (ground? st x)) vs)) (values (cons h vs) st))
 				(else
 					(let* ((n (cons h vs)) (k (vkey st h vs)) (m (memo st 'vnames k)))
@@ -224,8 +255,13 @@
 			(or (svar? st e)
 				(and (pair? e) (or (value? st e) (and (ctor? st (car e)) (all (λ (x) (tree? st x)) (cdr e)))))))
 
+		(define (null-ctor? st e) (and (pair? e) (null? (cdr e)) (ctor? st (car e))))
+
 		(define (intern-tree st e)
-			(if (or (svar? st e) (value? st e)) (values e st) (lets ((vs st (gather st intern-tree (cdr e)))) (intern st (car e) vs))))
+			(cond
+				((null-ctor? st e) (intern st (car e) '()))
+				((or (svar? st e) (value? st e)) (values e st))
+				(else (lets ((vs st (gather st intern-tree (cdr e)))) (intern st (car e) vs)))))
 
 		# a nullary def whose body is a constructor
 		(define (lit-def? st e)
@@ -240,6 +276,7 @@
 				(define (adopt st e)
 					(lets ((b (def-value (def-of (env-of st) (car e)))) (vs st (gather st lit (cdr b))))
 						(cond
+							((null? vs) (intern st (car b) '()))
 							((not (all (λ (x) x) vs)) (values #f st))
 							((memo st 'vnames (vkey st (car b) vs)) => (λ (m) (values m st)))
 							(else (values e (remember (remember st 'vals (car e) (cons (car b) vs)) 'vnames (vkey st (car b) vs) e))))))
@@ -286,7 +323,7 @@
 		(define cong
 			(let ()
 				# (FORM NAME), FORM imp or inf
-				(define (cong-rule st h)
+				(define (cong-rule st h ps)
 					(let ((env (env-of st)) (eqn (sym h "Eq")) (ceq (sym h "_eq")) (cn (sym h "_cong")))
 						(cond
 							((assq h base-rules) => (λ (r) (values (cdr r) st)))
@@ -294,14 +331,22 @@
 							((cong-form env h eqn) => (λ (f) (values (list f eqn) st)))
 							((cong-form env h ceq) => (λ (f) (values (list f ceq) st)))
 							((cong-form env h cn) => (λ (f) (values (list f cn) st)))
-							((def-of env h) (make-cong st h))
+							((def-of env h) (make-cong st h (filter (λ (i) (list-ref ps i)) (iota 0 1 (length ps)))))
 							(else (error "sx-eval: no congruence for" h)))))
 
 				(define (cong st h ps)
 					(if (all not ps)
 						(values #f st)
-						(lets ((r st (cong-rule st h)) (args (zip (λ (p s) (or p (refl s))) ps (arg-sorts (env-of st) h))))
-							(values (if (eq? (car r) 'inf) (cons (cadr r) args) (proofs-of (cadr r) '() args)) st))))
+						(lets ((r st (cong-rule st h ps)) (args (zip (λ (p s) (or p (refl s))) ps (arg-sorts (env-of st) h))))
+							(case (car r)
+								((inf) (values (cons (cadr r) args) st))
+								((pinf) (values (cons (cadr r) (map (λ (i) (list-ref args i)) (caddr r))) st))
+								# only the arguments it varies; the others must be unchanged
+								((part)
+									(if (any (λ (i) (and (list-ref ps i) (not (memv i (caddr r))))) (iota 0 1 (length ps)))
+										(error "sx-eval: congruence" (cadr r) "keeps an argument that changes" h)
+										(values (proofs-of (cadr r) '() (map (λ (i) (list-ref args i)) (caddr r))) st)))
+								(else (values (proofs-of (cadr r) '() args) st))))))
 
 				# the congruence of t, its variables those of vp: ((X . PROOF) ...)
 				(define (body-cong st t vp)
@@ -309,25 +354,32 @@
 						(values (let ((b (assq t vp))) (if b (cdr b) (error "sx-eval: a dummy in a body:" t))) st)
 						(lets ((ps st (gather st (λ (st x) (body-cong st x vp)) (cdr t)))) (cong st (car t) ps))))
 
-				# PREFIX_kN: (h1: A1 = B1) .. : H A.. = H B.., by H's body
-				(define (make-cong st h)
-					(lets ((env (env-of st)) (d (def-of env h)))
-						(if (not (open-body? d)) (error "sx-eval: no body without dummies for the congruence of" h))
-						(lets ((n (length (def-args d))) (sorts (arg-sorts env h))
-								(names (λ (x) (map (λ (i) (sym x i)) (iota 1 1 (+ n 1)))))
-								(as (names "A")) (bs (names "B")) (hs (names "h"))
-								(rel (λ (s) (if (eq? s 'wff) 'wb 'wceq)))
-								(p st (body-cong st (def-value d) (zip cons (def-args d) hs)))
-								(name st (fresh st "k"))
-								(rule (list 'inf name)))
-							(values rule
-								(remember
-									(emit st 'local name
-										(append (zip (λ (a s) (list 'reg a s '())) as sorts) (zip (λ (b s) (list 'reg b s '())) bs sorts))
-										(map (λ (i) (list (list-ref hs i) (list (rel (list-ref sorts i)) (list-ref as i) (list-ref bs i)))) (iota 0 1 n))
-										(list (rel (ret-sort env h)) (cons h as) (cons h bs))
-										(or p (refl (ret-sort env h))))
-									'congs h rule)))))
+				# PREFIX_kN: (hi: Ai = Bi) for i in vary : H A.. = H A'.., A' A with Bi at i, by H's body; once
+				# per H and vary
+				(define (make-cong st h vary)
+					(lets ((env (env-of st)) (d (def-of env h)) (k (fold (λ (s i) (sym s "/" i)) h vary)))
+						(cond
+							((memo st 'pcongs k) => (λ (r) (values r st)))
+							((not (open-body? d)) (error "sx-eval: no body without dummies for the congruence of" h))
+							(else
+								(lets ((n (length (def-args d))) (sorts (arg-sorts env h))
+										(names (λ (x) (map (λ (i) (sym x i)) (iota 1 1 (+ n 1)))))
+										(as (names "A")) (bs (names "B")) (hs (names "h"))
+										(at (λ (i) (memv i vary)))
+										(bs2 (map (λ (i) (if (at i) (list-ref bs i) (list-ref as i))) (iota 0 1 n)))
+										(rel (λ (s) (if (eq? s 'wff) 'wb 'wceq)))
+										(p st (body-cong st (def-value d) (zip (λ (a i) (cons a (and (at i) (list-ref hs i)))) (def-args d) (iota 0 1 n))))
+										(name st (fresh st "k"))
+										(rule (list 'pinf name vary)))
+									(values rule
+										(remember
+											(emit st 'local name
+												(append (zip (λ (a s) (list 'reg a s '())) as sorts)
+													(map (λ (i) (list 'reg (list-ref bs i) (list-ref sorts i) '())) vary))
+												(map (λ (i) (list (list-ref hs i) (list (rel (list-ref sorts i)) (list-ref as i) (list-ref bs i)))) vary)
+												(list (rel (ret-sort env h)) (cons h as) (cons h bs2))
+												(or p (refl (ret-sort env h))))
+											'pcongs k rule)))))))
 
 				cong))
 
@@ -410,10 +462,12 @@
 		# dummies or function with an equation, such as a graph: passed on as it is
 		(define (opaque? st e)
 			(and (null? (cdr e)) (not (ctor? st (car e)))
-				(let ((d (env-term (env-of st) (car e))) (callable? (λ (h) (or (ctor? st h) (open-body? (def-of (env-of st) h)) (equation st h)))))
+				(let ((d (env-term (env-of st) (car e)))
+						(callable? (λ (h) (or (memq h '(ws_if sx_head)) (arg-index h) (ctor? st h) (open-body? (def-of (env-of st) h)) (equation st h)))))
 					(and d (null? (caddr d))
 						(or (eq? (car d) 'term) (not (open-body? d))
-							(let ((b (def-value d))) (and (pair? b) (not (callable? (car b))))))))))
+							# a def of a nullary term is opened to it
+							(let ((b (def-value d))) (and (pair? b) (pair? (cdr b)) (not (callable? (car b))))))))))
 
 		# (values NAME HYPS PREMISES BODY): H vs = BODY by equation NAME under its hypotheses and
 		# premises, or by unfolding def H, NAME #false
@@ -453,16 +507,18 @@
 
 				(define (ne-of st a b sa facts) (if sa (ne-args st a b facts) (by-nes st a b facts)))
 
-				# ~ a = b by the first inequality rule of the option nes whose sides match a and b, or b and a
+				# ~ a = b by the first inequality rule of the option nes whose sides match a and b, else b and a
 				(define (by-nes st a b facts)
-					(let loop ((rs (get st 'nerules '())))
+					(lets ((p st (first-ne st a b facts)))
+						(if p
+							(values p st)
+							(lets ((q st (first-ne st b a facts))) (values (and q (list 'sxn_necom q)) st)))))
+
+				(define (first-ne st a b facts)
+					(let loop ((rs (if (pair? a) (get (get st 'nerules empty) (car a) '()) '())))
 						(if (null? rs)
 							(values #f st)
-							(lets ((p st (ne-rule st (car rs) a b facts)))
-								(if p
-									(values p st)
-									(lets ((q st (ne-rule st (car rs) b a facts)))
-										(if q (values (list 'sxn_necom q) st) (loop (cdr rs)))))))))
+							(lets ((p st (ne-rule st (car rs) a b facts))) (if p (values p st) (loop (cdr rs)))))))
 
 				(define (ne-rule st r a b facts)
 					(lets ((l (list-ref r 4)) (r2 (list-ref r 5))
@@ -491,7 +547,7 @@
 		(define rewrite
 			(let ()
 				(define (rewrite st e facts)
-					(let loop ((rs (get st 'rules '())))
+					(let loop ((rs (get (get st 'rules empty) (car e) '())))
 						(if (null? rs)
 							(values #f #f st)
 							(lets ((p r st (by-rule st (car rs) e facts)))
@@ -526,6 +582,17 @@
 									(values (proofs-of (car rs) (take ps (length hs)) (drop ps (length hs))) st)
 									(loop (cdr rs) st))))))))
 
+		# in a case lemma being made, its hypothesis ai: w
+		(define (hyp st w)
+			(let* ((zs (get st 'zfacts '())) (b (assoc w zs)) (a (sym "a" (+ 1 (length zs)))))
+				(if b (values (cadr b) st) (values a (put st 'zfacts (append zs (list (list w a))))))))
+
+		# ~ x = y on variables of a case lemma and values, some variable
+		(define (var-ne? st w)
+			(and (eq? (car w) 'wn) (eq? (car (cadr w)) 'wceq)
+				(let ((xs (cdr (cadr w))))
+					(and (all (λ (x) (or (svar? st x) (ground? st x))) xs) (any (λ (x) (svar? st x)) xs)))))
+
 		# (values PROOF ST) of fact w on values: by an intro rule, PREFIX_fN once when closed; in a case
 		# lemma being made, on its variables, its hypothesis ai when no rule proves it
 		(define (fact-on st w facts)
@@ -541,9 +608,7 @@
 									(lets ((name st (fresh st "f")))
 										(values name (remember (emit st 'local name '() '() w p) 'facts k name))))
 								(p (values p st))
-								((and (not closed) (all (λ (x) (or (svar? st x) (ground? st x))) args))
-									(let* ((zs (get st 'zfacts '())) (a (sym "a" (+ 1 (length zs)))))
-										(values a (put st 'zfacts (append zs (list (list w a)))))))
+								((and (not closed) (all (λ (x) (or (svar? st x) (ground? st x))) args)) (hyp st w))
 								(else (values #f st))))))))
 
 		(define sx-eval
@@ -553,6 +618,7 @@
 						(cond
 							((svar? st e) (values e #f st))
 							((not (pair? e)) (error "sx-eval: a variable in a closed term:" e))
+							((null-ctor? st e) (lets ((v st (intern st (car e) '()))) (values v #f st)))
 							((or (value? st e) (opaque? st e)) (values e #f st))
 							((lit-def? st e) (lets ((v st (adopt st e))) (if v (values v #f st) (apply-head st e))))
 							((tree? st e) (lets ((v st (intern-tree st e)) (p st (bridge st e v))) (values v p st)))
@@ -712,13 +778,18 @@
 				# a fact (fact-on)
 				(define (try-fact st w)
 					(if (memq (car w) '(wceq wn wa or))
-						(lets ((b p st (decide st w))) (values (and (eq? b #t) p) st))
+						(lets ((b p st (decide st w)))
+							(cond
+								((eq? b #t) (values p st))
+								((and (eq? b 'unknown) (var-ne? st w)) (hyp st w))
+								(else (values #f st))))
 						(fact-on st w all-facts)))
 
-				# (values PROOF ST) of condition c, a predicate with a congruence in the option congs, on its
-				# arguments evaluated; else as a premise
+				# (values PROOF ST) of condition c, a predicate with a congruence in the option congs or a def
+				# without dummies, on its arguments evaluated; else as a premise
 				(define (condition st c)
-					(if (and (memo st 'congs (car c)) (not (all (λ (x) (tree? st x)) (cdr c))))
+					(if (and (or (memo st 'congs (car c)) (open-body? (def-of (env-of st) (car c))))
+							(not (all (λ (x) (tree? st x)) (cdr c))))
 						(lets ((vps st (gather st (λ (st x) (lets ((v p st (sx-eval st x))) (values (cons v p) st))) (cdr c)))
 								(q st (try-fact st (cons (car c) (map car vps)))))
 							(if (or (not q) (all not (map cdr vps)))
@@ -757,7 +828,7 @@
 
 		(define (sx-eval-goals env prefix goals . options)
 			(let* ((o (if (pair? options) (car options) '())) (m (let ((x (assq 'mutation o))) (and x (cdr x)))))
-				(let loop ((gs goals) (st (sx-eval-start env prefix o)) (first #t))
+				(let loop ((gs goals) (st (put (sx-eval-start env prefix o) 'reserved (map car goals))) (first #t))
 					(if (null? gs)
 						(sx-eval-decls st)
 						(lets ((g (car gs)) (v p st (sx-eval st (cadr g))) (t (tree st v))
