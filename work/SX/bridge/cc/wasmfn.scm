@@ -289,4 +289,7 @@
 				`(Lsyl (!! sx_abE x v sxbr_atTOkCong) (!! sx_isc_SeqInd p q ,h0 ,h1))))
 		(theorem F pub sxc_seq_atT ((T X I class) (bound a set) (hS #"a ec. T -> sx_sized a"))
 			#"sx_isc_Seq T X -> sx_isNat I -> c_seq_at X I = sx_None \/ sx_head (c_seq_at X I) = sym_Some /\ sx_arg1 (c_seq_at X I) e. T"
-			'(Lsyl (!! sxbr_atTUse j k) (!! sxbr_atTS0 a b x v p q e f g j r s hS)))))
+			'(Lsyl (!! sxbr_atTUse j k) (!! sxbr_atTS0 a b x v p q e f g j r s hS)))
+		(theorem F pub sxc_func_costT ((F class)) #"sx_isc_Func F -> sx_isNat (c_func_cost F)"
+			`(sylc nat_addTy (sylc nat_addTy (sylc nat_addTy (Lsyl sxc_vtsLenT c_fn_paramsTy) (Lsyl sxc_vtsLenT c_fn_localsTy))
+				c_fn_peakTy) (La1i ,(sxb-isnat 2))))))

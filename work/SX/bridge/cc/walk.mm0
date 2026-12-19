@@ -1,5 +1,6 @@
 import "data.mm0";
 import "tmpl.mm0";
+import "front.mm0";
 import "../../cc/export/fe/walk.mm0";
 import "../../cc/export/bk/layout.mm0";
 import "../nat/arith.mm0";
@@ -26,3 +27,5 @@ theorem sxc_r34_I (K U: class): $ sx_isc_State U -> natv (c_r34_I U) = r34_I (sx
 theorem sxc_bk_bv (K B: class): $ sx_isc_Block sxt_c_CodeVal B -> bk_fst (sxb_blk K B) = sxb_ap (sxb_cvG K) (c_bk_bv B) $;
 theorem sxc_bk_bvAt (K B L J: class): $ bk_at L J = sxb_blk K B -> sx_isc_Block sxt_c_CodeVal B ->
   bk_bv L J = sxb_ap (sxb_cvG K) (c_bk_bv B) $;
+theorem sxc_fe_tmpl (M C: class): $ sx_isc_Module M -> sx_isc_Code C ->
+  sxb_tm (sxb_cvG sxb_codeG) (c_fe_tmpl M C) = fe_tmpl (sxb_mod M) (sxb_code C) $;

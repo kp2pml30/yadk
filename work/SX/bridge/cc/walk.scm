@@ -8,6 +8,7 @@
 		(only (SX enc gen) sx-sym-ne)
 		(prefix (only (SX bridge cc data) F) SX/bridge/cc/data:)
 		(prefix (only (SX bridge cc tmpl) F) SX/bridge/cc/tmpl:)
+		(prefix (only (SX bridge cc front) F) SX/bridge/cc/front:)
 		(prefix (only (SX cc export fe walk) F) SX/cc/export/fe/walk:)
 		(prefix (only (SX cc export bk layout) F) SX/cc/export/bk/layout:)
 		(prefix (only (SX bridge nat arith) F) SX/bridge/nat/arith:)
@@ -17,6 +18,7 @@
 		(define F (unit "SX/bridge/cc/walk"))
 		(import-unit F SX/bridge/cc/data:F)
 		(import-unit F SX/bridge/cc/tmpl:F)
+		(import-unit F SX/bridge/cc/front:F)
 		(import-unit F SX/cc/export/fe/walk:F)
 		(import-unit F SX/cc/export/bk/layout:F)
 		(import-unit F SX/bridge/nat/arith:F)
@@ -363,4 +365,30 @@
 					'(Lsyl sxb_tmSet (Lsyl anr (Lsyl anr (Lsyl anr sx_isc_BlockInv)))))))
 		(theorem F pub sxc_bk_bvAt ((K B L J class))
 			#"bk_at L J = sxb_blk K B -> sx_isc_Block sxt_c_CodeVal B -> bk_bv L J = sxb_ap (sxb_cvG K) (c_bk_bv B)"
-			'(exp (mEqTrd (Lsyl sxb_fstCg anl) (Lsyl sxc_bk_bv anr))))))
+			'(exp (mEqTrd (Lsyl sxb_fstCg anl) (Lsyl sxc_bk_bv anr))))
+		(theorem F sxw_instrNN ((I class)) #"sx_isc_Instr I -> ~ sx_head I = sym_CNil"
+			`(Lsyl ,(fold (λ (acc K) `(eori ,acc ,(ne1 'Lid K 'CNil))) (ne1 'Lid (car tags) 'CNil) (cdr tags)) anr))
+		# `fe_tmpl` at any code: split the code, then its first instruction, onto the per-shape bridges of `front`
+		(theorem F pub sxc_fe_tmpl ((M C class))
+			#"sx_isc_Module M -> sx_isc_Code C -> sxb_tm (sxb_cvG sxb_codeG) (c_fe_tmpl M C) = fe_tmpl (sxb_mod M) (sxb_code C)"
+			(lets ((L (λ (h) `(Lsyl ,h anl)))
+					(hM (L '(Lsyl anl anl))) (hI '(Lsyl anl anr)) (hR (L '(Lsyl anl (Lsyl anr anr))))
+					(hCE (L '(Lsyl anr (Lsyl anr anr))))
+					(app (λ (thm hs) (fold (λ (acc h) `(Lmpd ,h ,acc)) `(La1i ,thm) hs)))
+					(one (λ (s)
+						(lets ((K (caddr s)) (ye (shape-ye s))
+								(cE `(mEqTrd ,hCE (sylc sx_CCons_eq ,ye ,refl)))
+								(thm (sy "sxc_tmpl" K))
+								(m (if (memq K '(Size Call Load Store)) (list hM) '())))
+							(wrap s
+								(case (car s)
+									((eq)
+										(case K
+											((CNil) `(sylc absurd (Lsyl sxw_instrNN ,(L hI)) ,(hd ye)))
+											(else (app thm (append m (list hR cE))))))
+									((n1) (app thm (append m (list t1 hR cE))))
+									((cons) `(sylc absurd (Lsyl sxw_instrNC ,(L hI)) ,(hd ye)))
+									(else (app thm (append m (list t1 t2 hR cE))))))))))
+				`(exp (Lmpd (Lsyl sxw_codeInv anr)
+					(eord (exp (Lsyl sxc_tmplCNil anr))
+						(exp (Lmpd (Lsyl sxw_inv (Lsyl anl ,hI)) ,(eords (map one shapes)))))))))))
