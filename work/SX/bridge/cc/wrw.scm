@@ -226,41 +226,41 @@
 					`(sylc pAddEq ,refl ,(sym w0))
 					`(sylc ,qu (sylc (!! sxw_offAll a4 w4 v4 x4) anl anr) (La1i sx_isNat_Z))
 					`(Lsyl wrImg_offCong ,(tr `(sylc pAddEq (La1i natv_Z) ,refl) `(Dadd01 ,(pn 'anr))))))))
-		# the callers of `c_wr_off`, its bridge at the offset used as the last premise
+		# the callers of `c_wr_off`
 		(theorem F pub sxc_wr_rip ((T K class))
-			#"sx_isList sxt_Nat T -> sx_isNat K -> natv (c_wr_off T K) = wr_off (sxb_bytes T) (natv K) -> natv (c_wr_rip T K) = wr_rip (sxb_bytes T) (natv K)"
-			(lets ((oT `(sylc c_wr_offTy ,(sxb-proj 1 3) ,(sxb-proj 2 3)))
+			#"sx_isList sxt_Nat T -> sx_isNat K -> natv (c_wr_rip T K) = wr_rip (sxb_bytes T) (natv K)"
+			(lets ((oT '(sylc c_wr_offTy anl anr))
 					(sT `(sylc nat_addTy (La1i c_x_elf78Ty) ,oT)))
-				(sxb-exps 2 (tr `(Lsyl sxc_addrV ,sT)
-					`(sylc pAddEq ,refl ,(tr `(sylc sxa_addV (La1i c_x_elf78Ty) ,oT) `(sylc pAddEq (La1i sxc_x_elf78) ,(sxb-proj 3 3))))))))
-		(define (p6 k) (sxb-proj k 6))
+				(sxb-exps 1 (tr `(Lsyl sxc_addrV ,sT)
+					`(sylc pAddEq ,refl ,(tr `(sylc sxa_addV (La1i c_x_elf78Ty) ,oT) '(sylc pAddEq (La1i sxc_x_elf78) (sylc sxc_wr_off anl anr))))))))
+		(define (p5 k) (sxb-proj k 5))
 		(theorem F pub sxc_wr_imm ((T V F N K class))
-			#"sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isNat K -> natv (c_wr_off T N) = wr_off (sxb_bytes T) (natv N) -> natv (c_wr_imm T V F N K) = wr_imm (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv K)"
-			(lets ((aV `(sylc c_x_atTy ,(p6 2) ,(p6 5))) (aF `(sylc c_x_atTy ,(p6 3) ,(p6 5))) (rT `(sylc c_wr_ripTy ,(p6 1) ,(p6 4))))
-				(sxb-exps 5 (tr `(sylc sxa_addV ,aV (sylc nat_mulTy ,aF ,rT))
-					`(sylc pAddEq (sylc sxc_x_at ,(p6 2) ,(p6 5))
-						,(tr `(sylc sxa_mulV ,aF ,rT) `(sylc pMulEq (sylc sxc_x_at ,(p6 3) ,(p6 5)) (Lmpd ,(p6 6) (sylc sxc_wr_rip ,(p6 1) ,(p6 4))))))))))
+			#"sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isNat K -> natv (c_wr_imm T V F N K) = wr_imm (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv K)"
+			(lets ((aV `(sylc c_x_atTy ,(p5 2) ,(p5 5))) (aF `(sylc c_x_atTy ,(p5 3) ,(p5 5))) (rT `(sylc c_wr_ripTy ,(p5 1) ,(p5 4))))
+				(sxb-exps 4 (tr `(sylc sxa_addV ,aV (sylc nat_mulTy ,aF ,rT))
+					`(sylc pAddEq (sylc sxc_x_at ,(p5 2) ,(p5 5))
+						,(tr `(sylc sxa_mulV ,aF ,rT) `(sylc pMulEq (sylc sxc_x_at ,(p5 3) ,(p5 5)) (sylc sxc_wr_rip ,(p5 1) ,(p5 4)))))))))
 		(theorem F pub sxc_wr_enc ((T V F N K class))
-			#"sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isNat K -> natv (c_wr_off T N) = wr_off (sxb_bytes T) (natv N) -> sxb_bytes (c_wr_enc T V F N K) = wr_enc (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv K)"
-			(lets ((sys (up `(sylc sxc_wr_sys ,(p6 1) ,(p6 5))))
-					(aT `(sylc c_x_atTy ,(p6 1) ,(p6 5)))
-					(iT `(Lmpd ,(p6 5) (Lmpd ,(p6 4) (Lmpd ,(p6 3) (sylc c_wr_immTy ,(p6 1) ,(p6 2))))))
-					(imm `(Lmpd ,(p6 6) (Lmpd ,(p6 5) (Lmpd ,(p6 4) (Lmpd ,(p6 3) (sylc sxc_wr_imm ,(p6 1) ,(p6 2))))))))
-				(sxb-exps 5 `(casesda
+			#"sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isNat K -> sxb_bytes (c_wr_enc T V F N K) = wr_enc (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv K)"
+			(lets ((sys (up `(sylc sxc_wr_sys ,(p5 1) ,(p5 5))))
+					(aT `(sylc c_x_atTy ,(p5 1) ,(p5 5)))
+					(iT `(Lmpd ,(p5 5) (Lmpd ,(p5 4) (Lmpd ,(p5 3) (sylc c_wr_immTy ,(p5 1) ,(p5 2))))))
+					(imm `(Lmpd ,(p5 5) (Lmpd ,(p5 4) (Lmpd ,(p5 3) (sylc sxc_wr_imm ,(p5 1) ,(p5 2)))))))
+				(sxb-exps 4 `(casesda
 					,(tr '(Lsyl sxb_bytesEq (Lsyl ws_ifT anr)) '(La1i sxc_wr_encSys) (sym `(Lsyl ws_ifT (mpbid ,sys anr))) '(La1i sxb_iteIf))
-					,(tr '(Lsyl sxb_bytesEq (Lsyl ws_ifF anr)) (up `(sylc sxc_wr_encMov ,aT ,iT)) (up `(wrCode_movCong (sylc sxc_x_at ,(p6 1) ,(p6 5)) ,imm))
+					,(tr '(Lsyl sxb_bytesEq (Lsyl ws_ifF anr)) (up `(sylc sxc_wr_encMov ,aT ,iT)) (up `(wrCode_movCong (sylc sxc_x_at ,(p5 1) ,(p5 5)) ,imm))
 						(sym `(Lsyl ws_ifF (mpbid (noteqd ,sys) anr))) '(La1i sxb_iteIf))))))
 		# a byte list is a Nat list whose decoded `bytes_seq` has its `list_len`
 		(define (byte-nat h) `(Lsyl (!! sxa_listSub x (Lsyl sx_isNat_el (!! sxa_byteNat x))) ,h))
 		(theorem F pub sxc_wr_size ((T N D class))
-			#"sx_isList sxt_Nat T -> sx_isNat N -> sx_isList sxa_byteT D -> natv (c_wr_off T N) = wr_off (sxb_bytes T) (natv N) -> natv (c_wr_size T N D) = wr_size (sxb_bytes T) (natv N) (sxb_bytes D)"
-			(lets ((p (λ (k) (sxb-proj k 4)))
+			#"sx_isList sxt_Nat T -> sx_isNat N -> sx_isList sxa_byteT D -> natv (c_wr_size T N D) = wr_size (sxb_bytes T) (natv N) (sxb_bytes D)"
+			(lets ((p (λ (k) (sxb-proj k 3)))
 					(dN (byte-nat (p 3)))
 					(bs `(Lsyl sxa_seqBytes (Lsyl (!! sxb_bytesSeq i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1 (!! sxa_byteNat a1) (!! sxa_byteIn a1)) ,(p 3))))
 					(lD (sym (tr `(Lsyl x_seqLength ,bs) `(Lsyl sxa_bytesLenV ,dN))))
 					(oT `(sylc c_wr_offTy ,(p 1) ,(p 2))) (lT `(Lsyl c_x_lenTy ,dN)))
-				(sxb-exps 3 (tr `(sylc sxa_addV (La1i c_x_elf78Ty) (sylc nat_addTy ,oT ,lT))
-					`(sylc pAddEq (La1i sxc_x_elf78) ,(tr `(sylc sxa_addV ,oT ,lT) `(sylc pAddEq ,(p 4) ,lD)))))))
+				(sxb-exps 2 (tr `(sylc sxa_addV (La1i c_x_elf78Ty) (sylc nat_addTy ,oT ,lT))
+					`(sylc pAddEq (La1i sxc_x_elf78) ,(tr `(sylc sxa_addV ,oT ,lT) `(sylc pAddEq (sylc sxc_wr_off ,(p 1) ,(p 2)) ,lD)))))))
 		# the header is `x_elf78` octets: `wr_ehdr` and `wr_align` by their old sequences, each `c_wr_le64` by its 8 conses
 		(theorem F sxw_appLen ((A B class))
 			#"sx_isList sxt_Nat A -> sx_isList sxt_Nat B -> ws_len (sxb_bytes (list_append A B)) = pAdd (ws_len (sxb_bytes A)) (ws_len (sxb_bytes B))"
@@ -289,12 +289,12 @@
 		(theorem F sxw_hdrEq ((A B class)) #"A = B -> wr_header A = wr_header B"
 			'(wrCode_catCong (wrCode_catCong (La1i mEqId) (Lsyl wrCode_le64Cong Lid)) (wrCode_catCong (Lsyl wrCode_le64Cong Lid) (La1i mEqId))))
 		(theorem F pub sxc_wr_image ((T V F N D class))
-			#"sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isList sxa_byteT D -> natv (c_wr_off T N) = wr_off (sxb_bytes T) (natv N) -> sxb_bytes (c_wr_code T V F N N) = wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv N) -> ws_len (sxb_bytes (c_wr_code T V F N N)) = wr_off (sxb_bytes T) (natv N) -> sxb_bytes (c_wr_image T V F N D) = wr_image (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (sxb_bytes D)"
-			(lets ((p (λ (k) (sxb-proj k 8)))
+			#"sx_isList sxt_Nat T -> sx_isList sxt_Nat V -> sx_isList sxt_Nat F -> sx_isNat N -> sx_isList sxa_byteT D -> sxb_bytes (c_wr_code T V F N N) = wr_code (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (natv N) -> ws_len (sxb_bytes (c_wr_code T V F N N)) = wr_off (sxb_bytes T) (natv N) -> sxb_bytes (c_wr_image T V F N D) = wr_image (sxb_bytes T) (sxb_bytes V) (sxb_bytes F) (natv N) (sxb_bytes D)"
+			(lets ((p (λ (k) (sxb-proj k 7)))
 					(dN (byte-nat (p 5)))
 					(szT `(Lmpd ,dN (sylc c_wr_sizeTy ,(p 1) ,(p 4))))
 					(cT `(Lmpd ,(p 4) (Lmpd ,(p 4) (Lmpd ,(p 3) (sylc c_wr_codeTy ,(p 1) ,(p 2))))))
-					(sz `(Lmpd ,(p 6) (Lmpd ,(p 5) (sylc sxc_wr_size ,(p 1) ,(p 4))))))
-				(sxb-exps 7 (tr `(sylc sxc_bytesAppend (Lsyl c_wr_headerTy ,szT) (sylc sxc_appendT ,cT ,dN))
+					(sz `(Lmpd ,(p 5) (sylc sxc_wr_size ,(p 1) ,(p 4)))))
+				(sxb-exps 6 (tr `(sylc sxc_bytesAppend (Lsyl c_wr_headerTy ,szT) (sylc sxc_appendT ,cT ,dN))
 					`(sxn_syl3 ws_catEq ,(tr `(Lsyl sxc_wr_header ,szT) `(Lsyl sxw_hdrEq ,sz)) (Lsyl sxw_hdrLen ,szT)
-						,(tr `(sylc sxc_bytesAppend ,cT ,dN) `(sxn_syl3 ws_catEq ,(p 7) ,(p 8) ,refl)))))))))
+						,(tr `(sylc sxc_bytesAppend ,cT ,dN) `(sxn_syl3 ws_catEq ,(p 6) ,(p 7) ,refl)))))))))
