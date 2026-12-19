@@ -1,0 +1,13 @@
+import "case.mm0";
+import "../bridge.mm0";
+theorem sxn_natIndD (G: wff) (K Y: class) {x: set} (hz: $ G -> sx_Z e. K $)
+  (h0: $ G -> sx_isNat x -> x e. K -> ~ x = sx_Z -> sx_B0 x e. K $) (h1: $ G -> sx_isNat x -> x e. K -> sx_B1 x e. K $):
+  $ G -> sx_isNat Y -> Y e. K $;
+theorem sxn_ind2 (P X Y: class) {x y: set} (hZ: $ sx_isNat y -> ws_pr sx_Z y e. P $)
+  (h0Z: $ sx_isNat x -> ~ x = sx_Z -> ws_pr (sx_B0 x) sx_Z e. P $)
+  (h00: $ sx_isNat x -> ~ x = sx_Z -> sx_isNat y -> ~ y = sx_Z -> ws_pr x y e. P -> ws_pr (sx_B0 x) (sx_B0 y) e. P $)
+  (h01: $ sx_isNat x -> ~ x = sx_Z -> sx_isNat y -> ws_pr x y e. P -> ws_pr (sx_B0 x) (sx_B1 y) e. P $)
+  (h1Z: $ sx_isNat x -> ws_pr (sx_B1 x) sx_Z e. P $)
+  (h10: $ sx_isNat x -> sx_isNat y -> ~ y = sx_Z -> ws_pr x y e. P -> ws_pr (sx_B1 x) (sx_B0 y) e. P $)
+  (h11: $ sx_isNat x -> sx_isNat y -> ws_pr x y e. P -> ws_pr (sx_B1 x) (sx_B1 y) e. P $):
+  $ sx_isNat X -> sx_isNat Y -> ws_pr X Y e. P $;
