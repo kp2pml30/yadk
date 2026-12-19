@@ -5,3 +5,5 @@ theorem ev_inc2g: $ nat_inc2 (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z)))) = sx_B0 (sx_B0
 theorem ev_optInc: $ opt_inc (sx_Some (sx_B1 sx_Z)) = sx_Some (sx_B0 (sx_B1 sx_Z)) $;
 theorem ev_optNone: $ opt_inc sx_None = sx_None $;
 theorem ev_incc: $ nat_incc (sx_B1 (sx_B1 sx_Z)) = sx_B0 (sx_B1 (sx_B1 sx_Z)) $;
+theorem ev_loHd: $ lo_hd (sx_Cons (sx_Some (sx_B1 sx_Z)) (sx_Cons sx_None sx_Nil)) = sx_Some (sx_B1 sx_Z) $;
+theorem ev_loNil: $ lo_hd sx_Nil = sx_None $;

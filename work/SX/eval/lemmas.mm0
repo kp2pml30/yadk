@@ -14,4 +14,3 @@ theorem sxe_nanR (a b: wff) (h: $ ~ b $): $ ~ (a /\ b) $;
 theorem sxe_orL (a b: wff) (h: $ a $): $ a \/ b $;
 theorem sxe_orR (a b: wff) (h: $ b $): $ a \/ b $;
 theorem sxe_nor (a b: wff) (h: $ ~ a $) (k: $ ~ b $): $ ~ (a \/ b) $;
-theorem sxe_natEl (X: class) (h: $ sx_isNat X $): $ X e. sxt_Nat $;

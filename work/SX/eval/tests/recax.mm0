@@ -14,4 +14,6 @@ axiom nat_inc2_app (X: class): $ app nat_inc2_g X = nat_inc2 X $;
 axiom nat_inc2Eq (X Y: class): $ X = Y -> nat_inc2 X = nat_inc2 Y $;
 term opt_inc (X: class): class;
 axiom opt_inc_eq (X: class): $ sx_isOption sxt_Nat X -> opt_inc X = ws_if (sx_head X = sym_None) sx_None (sx_Some (nat_inc (sx_arg1 X))) $;
+term lo_hd (X: class): class;
+axiom lo_hd_eq (X: class): $ sx_isList (sxt_Option sxt_Nat) X -> lo_hd X = ws_if (sx_head X = sym_Nil) sx_None (sx_arg1 X) $;
 def nat_incc (X: class): class = $ ws_if (sx_head X = sym_Z) sx_Z (sx_B0 (nat_inc (nat_inc (sx_arg1 X)))) $;
