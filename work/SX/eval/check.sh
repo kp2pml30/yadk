@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # The evaluator's gate: tests/basic, tests/reuse, tests/crec (track C's generated functions),
-# tests/pilot and tests/rec (track E's export, Nat and lists and options of it) proved by ya-prove
+# tests/pilot and tests/rec (track E's export, Nat and lists and options of it), tests/types (facts as goals) proved by ya-prove
 # (mm0-c judges the MMB) on ZFC alone, then a literal of 9000 nodes in parts and E's list_take_pad on 64 (its calls in
 # batches), then the negative controls, each rejected
 # for its reason. ya-elab rejects a wrong value in the .mm0, the honest proof under a wrong claimed
-# value (tests/bad-result), a goal whose expected value is wrong (tests/bad-claim); mm0-c rejects a
+# value (tests/bad-result), a goal whose expected value is wrong (tests/bad-claim), a false fact (tests/bad-fact); mm0-c rejects a
 # wrong value in the joined .mm0 or 1 part of the literal edited under the honest MMB, and the MMB
 # with 1 step of a helper, or the middle one of a batch, citing another theorem (mmb-swap.py).
 # YA_PROVE is the ya-prove to run, else the flake's
@@ -15,7 +15,7 @@ t=work/SX/eval/tests
 s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 
-for u in basic rec reuse crec pilot; do
+for u in basic rec reuse crec pilot types; do
 	"$prove" "$t/$u.scm" "$t/$u.mm0" --allow ya-elab/hello/primitives.allow >"$s/$u" 2>&1 || { cat "$s/$u" >&2; echo "FAIL: $u" >&2; exit 1; }
 	echo "ok: $u"
 done
@@ -37,6 +37,7 @@ sed "s|import \"fns.mm0\"|import \"$PWD/$t/fns.mm0\"|; s|= sx_B0 (sx_B1 sx_Z) \\
 rejected spec 'error[statement] in ev_dbl' "$prove" "$t/basic.scm" "$s/basic.mm0"
 rejected result 'error[unify] in ev_dbl' "$prove" "$t/bad-result.scm" "$t/bad.mm0"
 rejected claim "sx-eval: 'ev_dbl" "$prove" "$t/bad-claim.scm" "$t/bad.mm0"
+rejected fact "sx-eval: no proof of the fact" "$prove" "$t/bad-fact.scm" "$t/bad-fact.mm0"
 
 eval "$(grep -E '^(export PATH|runtime|libraries)=' "$prove")"
 cache=$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")
