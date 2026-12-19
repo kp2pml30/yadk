@@ -219,7 +219,7 @@
 			#"p4cM_low m m2 (p4_hstart (p4c_total L) D R) -> p4c_mem L D m -> p4c_mem L D m2"
 			(let* ((nz 'pZeroNat) (pos `(ax_mp ,(bkM-lt 0 64) (ax_mp (pMulNat bkL_lenNat pTheNat) (ax_mp pZeroNat wrW_ltAddR)))) (noff `(ax_mp ,nz p4cM_offNat)) (off `(mEqTrd (Lsyl wrW_offsetCong (La1i (ax_mp ,nz p4cM_caOff))) (La1i (ax_mp ,noff x_offsetAddr)))))
 				(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6)
-				`(exp (iand (iand (Lsyl anl (Lsyl anl anl)) (mEqTrd (Lsyl anr (Lsyl anl anl)) (Lsyl anr (Lsyl anl anr))))
+				`(exp (iand (iand (Lsyl anl (Lsyl anl anl)) (mpbird (noteqd (Lsyl word_ltCongL (Lsyl anr (Lsyl anl anl)))) (Lsyl anr (Lsyl anl anr))))
 						(!! iald i (exp (exp (mEqTrd
 								,(use 'p4cM_lowAt (list '(Lsyl anl anll) '(Lsyl anr anl)
 										`(bkM_ltLe (Lsyl anr anl)

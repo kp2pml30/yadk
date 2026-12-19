@@ -25,6 +25,7 @@
 		(theorem F p4cB_seq
 			((L D class) (c0 tr p r m t k j M T q set) (E LEN class) (bound b z d e p2 r2 m2 i set)
 				(nx #"pNat p -> bk_slot m p E -> ~ x_exitStep m p r b") (ne #"pNat p -> bk_slot m p E -> ~ E. p2 E. r2 E. b E. z E. d E. e x_emitStep m p r p2 r2 b z d e")
+				(nm #"pNat p -> bk_slot m p E -> ~ E. p2 E. r2 E. m2 x_mmapStep m p r p2 r2 m2")
 				(nl #"pNat LEN") (ll #"paLT LEN bk_ten") (pd #"A. i (pNat i -> ~ paLT i LEN -> paLT i bk_ten -> x_at E i = bk_nopB)"))
 			#"p4cB_env L D c0 tr p r m t k j M T q -> p4c_ins L D j M T q E -> A. p2 A. r2 A. m2 (bk_slot m p E -> p4_ins m p r p2 r2 m2 -> p2 = pAdd p LEN /\ ((x_seq m2 /\ A. i (word_below (ms u10) i -> x_word (x_reg r2 i))) /\ (p4c_mem L D m2 /\ p4c_ph L D c0 (ms k) r2 m2))) -> p4c_next L D c0 tr t"
 			(let*
@@ -51,16 +52,21 @@
 				(with-dummies ()
 					(sExps 2
 						`(exp
-							,(sApp 'p4cK_next `(anwl ,(e 2)) `(anwl (!! iald b (sylc nx ,np ,SLOT))) `(anwl (sylc ne ,np ,SLOT))
+							,(sApp 'p4cK_next `(anwl ,(e 2)) `(anwl (!! iald b (sylc nx ,np ,SLOT))) `(anwl (sylc ne ,np ,SLOT)) `(anwl (sylc nm ,np ,SLOT))
 								`(Lmpd anr (anwl ,TRANS))))))))
 		(theorem F p4cB_octW ((V class)) #"pNat V -> paLT V word_mod8 -> x_word V"
 			`(exp (iand anl (bkS_Tsyl3 ordTrans anl anr (La1i ,(bkM-lt 256 18446744073709551616))))))
-		# No exit and no system call at a slot, from the first octet or from the lemma of an instruction with the escape octet
+		# No exit, write or `mmap` call at a slot, from the first octet or from the lemmas of an instruction with the escape
+		# octet
 		(define (no-sys ns)
 			(define (at p head . bs)
 				(if (memq ns '(p4c_nsZx8 p4c_nsLoad8)) `(La1i (Lsyl ,p (,head ,ns ,@(if (eq? head '!) '(_ _ _) '()) ,@bs)))
 					`(exp (Lsyl ,p (bkS_Tsyl3 (,head bk_noSys ,@(if (eq? head '!) '(_ _ _ _) '()) ,@bs) anr anl (La1i ,ns))))))
-			(list (at 'anl '!! 'n 's 'u 'z 'd 'e) (at 'anr '! '(mz) '_ '_ '_ '_ '_ '_)))
+			(list (at 'anl '!! 'n 's 'u 'z 'd 'e) (at 'anr '! '(mz) '_ '_ '_ '_ '_ '_)
+				(case ns
+					((p4c_nsZx8) '(La1i p4c_nmZx8))
+					((p4c_nsLoad8) '(La1i p4c_nmLoad8))
+					(else `(exp (bkS_Tsyl3 p4c_noMmSlot anr anl (La1i ,ns)))))))
 		# `(reg-slot ex ns len pad st word)`: an instruction that writes 1 register, by its execution lemma `ex`
 		(define (reg-slot ex ns len pad st word)
 			(let*

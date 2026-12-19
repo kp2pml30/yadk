@@ -14,9 +14,9 @@
 		(import-unit F R3.1.3/backend/refMem:F)
 		# The backend of R3.2.3 for byte memory. Data `D = <D0, Hs>`: R3.2.3's data `D0 = p4_old D`, then the declared heaps,
 		# each `<handle, <length, initial octets>>`. What a heap does not change keeps its `bk_` definition, at `p4_old D`
-		# Runs with the byte instructions of `p4_ins` besides those of R3.2.3
+		# Runs with the byte instructions of `p4_ins` besides those of R3.2.3, and silent `mmap` calls
 		(def F p4c_step ((dummy b d e m m2 p p2 r r2 t t2 u w z set)) class
-			#"relationClass u w (E. p E. r E. m E. t E. p2 E. r2 E. m2 E. t2 ((a64_cfg p r m t u /\ a64_cfg p2 r2 m2 t2 w) /\ ((t2 = t /\ p4_ins m p r p2 r2 m2) \/ (m2 = m /\ E. b E. z E. d E. e (x_emitStep m p r p2 r2 b z d e /\ zOp e t2 t)))))")
+			#"relationClass u w (E. p E. r E. m E. t E. p2 E. r2 E. m2 E. t2 ((a64_cfg p r m t u /\ a64_cfg p2 r2 m2 t2 w) /\ ((t2 = t /\ p4_ins m p r p2 r2 m2) \/ ((m2 = m /\ E. b E. z E. d E. e (x_emitStep m p r p2 r2 b z d e /\ zOp e t2 t)) \/ (t2 = t /\ x_mmapStep m p r p2 r2 m2)))))")
 		(def F p4c_reach ((M class) (p r tr n w set) (dummy c m set)) wff
 			#"E. m E. c ((m = M /\ a64_cfg p r m tr c) /\ foldVal c p4c_step n w)")
 		# A run from the loaded image that emits exactly `tr` and then makes the Linux `exit` call with status `bit`
@@ -84,7 +84,7 @@
 		(def F p4c_ins ((L D J M T Q E class)) wff #"p4c_ins0 L D J M T Q E \/ p4c_ins1 L D J M T Q E")
 		# The slot table, and the initial values of the frame and table cells
 		(def F p4c_E ((L D class) (dummy e i j m q t set)) class
-			#"relationClass i e (E. j E. m E. t E. q ((i = p4c_idx L j m t q /\ ((word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) m) /\ (word_below (bk_gl L j m) t /\ word_below (p4c_size L j m t) q))) /\ p4c_ins L D j m t q e))")
+			#"relationClass i e ((word_below p4_k0 i /\ p4_st (p4c_total L) D i e) \/ E. j E. m E. t E. q ((i = p4c_idx L j m t q /\ ((word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) m) /\ (word_below (bk_gl L j m) t /\ word_below (p4c_size L j m t) q))) /\ p4c_ins L D j m t q e))")
 		(def F p4c_dcell ((L D C V class) (dummy i r set)) wff
 			#"(paLT C bk_fs /\ (E. i ((word_below (bk_k L mz) i /\ pAdd (pAdd C i) u1 = bk_k L mz) /\ V = p4c_enc L D (bk_at (bk_sig L mz) i) (bk_at (bk_dp (p4_old D)) i)) \/ (~ paLT C (bk_k L mz) /\ V = mz))) \/ E. r E. i ((word_below (bk_nt (p4_old D)) r /\ word_below (bk_ncell (p4_old D)) i) /\ (C = pAdd bk_fs (pAdd (pMul r (bk_ncell (p4_old D))) i) /\ V = p4c_enc L D (bk_te (p4_old D) r) (bk_at (bk_tc (p4_old D) r) i)))")
 		(def F p4c_DV ((L D class) (dummy c v set)) class #"relationClass c v (p4c_dcell L D c v)")

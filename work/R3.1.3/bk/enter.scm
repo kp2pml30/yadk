@@ -158,7 +158,7 @@
 							(c3
 								(list 'Lmpd '(Lsyl anr anr) (sElim '(x y) (list 'Lmpd (sApp 'p4c_hereArg (sUp 2 (H 2)) '(Lsyl anrl anr)) (sElim '(va) (list 'Lmpd (sApp 'p4c_hereArg (sUp 3 (H 2)) '(Lsyl anrr (Lsyl anr anl))) (sElim '(vb) (let* ((arm (lambda (th tag) (sApp th (sUp 5 ND) (sUp 3 '(Lsyl anl anr)) tag (sUp 5 (H 2)) '(Lsyl anl (Lsyl anr anll)) '(Lsyl anl anlr) (sUp 5 (H 3)))))) (list 'Lmpd (sUp 3 '(Lsyl anl anr)) (list 'eord (list 'exp (arm 'p4cS_fkBin '(Lsyl bkS_for3 anr))) (list 'exp (arm 'p4cU_fkLt 'anr))))))))))))
 							(c4
-								(sElim '(v1 s1) (list 'Lmpd '(La1i (ax_mp bkS_sumNat bk_addrNat)) (sElim '(n9) (sApp 'p4cS_fkImm (sUp 2 ND) (sUp 2 (H 2)) (list 'orld (list 'orld (list 'orrd (list 'Lsyl '(!! iex v1) (list 'Lsyl '(!! iex s1) '(iand (Lsyl anll (Lsyl anr anl)) (Lsyl anr anr))))))) '(Lsyl anlr (Lsyl anr anl)) (sUp 2 (H 3)))))))
+								(sElim '(v1 s1) (list 'Lmpd '(La1i (ax_mp p4cL_bsNat bk_addrNat)) (sElim '(n9) (sApp 'p4cS_fkImm (sUp 2 ND) (sUp 2 (H 2)) (list 'orld (list 'orld (list 'orrd (list 'Lsyl '(!! iex v1) (list 'Lsyl '(!! iex s1) '(iand (Lsyl anll (Lsyl anr anl)) (Lsyl anr anr))))))) '(Lsyl anlr (Lsyl anr anl)) (sUp 2 (H 3)))))))
 							(c5
 								(sElim '(h1 e1) (list 'Lmpd (sApp 'p4c_caNat (sUp 1 (H 1)) '(La1i (ax_mp (ax_mp pTheNat (ax_mp pTheNat pMulNat)) (ax_mp tu40 pAddNat)))) (sElim '(n9) (sApp 'p4cS_fkImm (sUp 2 ND) (sUp 2 (H 2)) (list 'orld (list 'orrd (list 'Lsyl '(!! iex h1) (list 'Lsyl '(!! iex e1) '(iand (Lsyl anll (Lsyl anr anl)) (Lsyl anr anr)))))) '(Lsyl anlr (Lsyl anr anl)) (sUp 2 (H 3)))))))
 							(c6

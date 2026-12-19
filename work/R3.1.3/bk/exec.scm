@@ -51,14 +51,35 @@
 										(bkM_arithD hr (La1i mEqId) (La1i mEqId) ,(wrap '(Lsyl Tmuleq1 (bkM_regD hr))))))))))))
 		(def F local p4cX_out ((M P R class) (tr w set) (dummy m2 p2 r2 set)) wff
 			#"E. p2 E. r2 E. m2 (a64_cfg p2 r2 m2 tr w /\ p4_ins M P R p2 r2 m2)")
-		(def F local p4cX_em ((M P R class) (dummy b d e p2 r2 z set)) wff
+		(def F local p4cX_mm ((M P R class) (tr w set) (dummy m2 p2 r2 set)) wff
+			#"E. p2 E. r2 E. m2 (a64_cfg p2 r2 m2 tr w /\ x_mmapStep M P R p2 r2 m2)")
+		# A write or an `mmap` call
+		(def F local p4cX_wr ((M P R class) (dummy b d e p2 r2 z set)) wff
 			#"E. p2 E. r2 E. b E. z E. d E. e x_emitStep M P R p2 r2 b z d e")
+		(def F local p4cX_em ((M P R class) (tr w set)) wff #"p4cX_wr M P R \/ p4cX_mm M P R tr w")
+		(theorem F p4cX_puD ((G wff) (X Y class) (h #"G -> X = Y")) #"G -> x_pageUp X = x_pageUp Y"
+			'(Lsyl bkM_the @ !! mAbsCond y @ aneq2d @ aneqd (!! exeqd q biidd) @ aneqd (noteqd (Lsyl ordLtCongR h)) (Lsyl ordLtCongR (Lsyl Taddeq1 h))))
+		(theorem F p4cX_grownD ((G wff) (M K L N W class) (hm #"G -> M = K") (hl #"G -> L = N"))
+			#"G -> (x_grown M L W <-> x_grown K N W)"
+			(let ((len '(bkM_lenD hm)))
+				`(aneqd (aneq2d (Lsyl Teqeq2 (Taddeqd (p4cX_puD ,len) (p4cX_puD hl))))
+					(!! aleqd i @ imeq2d @ aneqd (imeqd (Lsyl ordLtCongR ,len) (Lsyl Teqeq2 (bkM_regD hm)))
+						(imeqd (noteqd (Lsyl ordLtCongR ,len)) biidd)))))
+		(theorem F p4cX_mmD
+			((G wff) (M K P Q R T N S W class) (hm #"G -> M = K") (hp #"G -> P = Q") (hr #"G -> R = T"))
+			#"G -> (x_mmapStep M P R N S W <-> x_mmapStep K Q T N S W)"
+			(let* ((rr '(bkM_regD hr))
+					(ask `(aneqd (aneqd (Teqeqd ,rr (Taddeq2d (p4cX_puD (bkM_lenD hm)))) (Teqeq1d ,rr)) (aneqd (Teqeq1d ,rr) (Teqeq1d ,rr)))))
+				`(aneqd
+					(aneqd (aneqd (bkM_decD hm hp) (Teqeq1d ,rr)) (aneq1d (aneq2d (!! aleqd j (imeq2d (Lsyl Teqeq2 ,rr))))))
+					(oreqd (aneqd ,ask (Lsyl Teqeq2 hm))
+						(aneqd ,ask (oreqd (aneqd (Lsyl Teqeq2 ,rr) (p4cX_grownD hm ,rr)) (aneqd (Lsyl Teqeq2 hm) (noteqd (Lsyl Teqeq2 ,rr)))))))))
 		(theorem F p4cX_stepAt ((u w set) (bound p r m t p2 r2 m2 t2 b z d e set))
-			#"iterEdge u w p4c_step <-> E. p E. r E. m E. t E. p2 E. r2 E. m2 E. t2 ((a64_cfg p r m t u /\ a64_cfg p2 r2 m2 t2 w) /\ ((t2 = t /\ p4_ins m p r p2 r2 m2) \/ (m2 = m /\ E. b E. z E. d E. e (x_emitStep m p r p2 r2 b z d e /\ zOp e t2 t))))"
+			#"iterEdge u w p4c_step <-> E. p E. r E. m E. t E. p2 E. r2 E. m2 E. t2 ((a64_cfg p r m t u /\ a64_cfg p2 r2 m2 t2 w) /\ ((t2 = t /\ p4_ins m p r p2 r2 m2) \/ ((m2 = m /\ E. b E. z E. d E. e (x_emitStep m p r p2 r2 b z d e /\ zOp e t2 t)) \/ (t2 = t /\ x_mmapStep m p r p2 r2 m2))))"
 				'(!! relationAt aux1 aux2 @ exp @ !! exeqd p @ !! exeqd r @ !! exeqd m @ !! exeqd t @ !! exeqd p2 @
 					!! exeqd r2 @ !! exeqd m2 @ !! exeqd t2 @ aneq1d @ aneqd (Lsyl bkM_cfgC anl) (Lsyl bkM_cfgC anr)))
 		(theorem F p4cX_steps ((p r m tr t t2 set))
-			#"a64_cfg p r m tr t -> iterEdge t t2 p4c_step -> p4cX_out m p r tr t2 \/ p4cX_em m p r"
+			#"a64_cfg p r m tr t -> iterEdge t t2 p4c_step -> p4cX_out m p r tr t2 \/ p4cX_em m p r tr t2"
 			(mm1-proof
 				(let* ((inj '(sylc bkM_cfgInj anll (Lsyl anl anr))) (L (lambda (x) `(Lsyl ,x anl))))
 					(let*
@@ -66,13 +87,41 @@
 							(ta `(Lsyl anr (Lsyl anrr ,inj))))
 						(let*
 							((sil `(exp (orld (Lsyl (!! iex a5) (Lsyl (!! iex a6) (Lsyl (!! iex a7) (iand (mpbid (Lsyl bkM_cfgT (Lsyl (bi1i mSetEq) (mEqTrd (Lsyl anl anr) (opsSym ,(L ta))))) (Lsyl (Lsyl anr anr) anl)) (mpbid (p4cX_insD (opsSym ,(L ma)) (opsSym ,(L pa)) (opsSym ,(L ra))) (Lsyl anr anr)))))))))
-								(emi `(exp (orrd (Lsyl (!! iex a5) (Lsyl (!! iex a6) (Lmpd (Lsyl anr anr) (anwl (!! eximd b1 (!! eximd z1 (!! eximd d1 (!! eximd e1 (exp (mpbid (bkM_emitD (opsSym ,(L ma)) (opsSym ,(L pa)) (opsSym ,(L ra))) (Lsyl anl anr)))))))))))))))
+								(emi `(exp (orrd (orld (Lsyl (!! iex a5) (Lsyl (!! iex a6) (Lmpd (Lsyl anr anr) (anwl (!! eximd b1 (!! eximd z1 (!! eximd d1 (!! eximd e1 (exp (mpbid (bkM_emitD (opsSym ,(L ma)) (opsSym ,(L pa)) (opsSym ,(L ra))) (Lsyl anl anr)))))))))))))))
+								(mmi `(exp (orrd (orrd (Lsyl (!! iex a5) (Lsyl (!! iex a6) (Lsyl (!! iex a7) (iand (mpbid (Lsyl bkM_cfgT (Lsyl (bi1i mSetEq) (mEqTrd (Lsyl anl anr) (opsSym ,(L ta))))) (Lsyl (Lsyl anr anr) anl)) (mpbid (p4cX_mmD (opsSym ,(L ma)) (opsSym ,(L pa)) (opsSym ,(L ra))) (Lsyl anr anr)))))))))))
 							(refine
-								`(exp (Lmpd (Lsyl (bi1i (!! p4cX_stepAt a1 a2 a3 a4 a5 a6 a7 a8 b1 z1 d1 e1)) anr) (Lcom12 (!! eex a1 (!! eex a2 (!! eex a3 (!! eex a4 (!! eex a5 (!! eex a6 (!! eex a7 (!! eex a8 (Lcom12 (exp (Lmpd (Lsyl anr anr) (Lsyl (eord ,sil ,emi) (iand anl (Lsyl anl anr)))))))))))))))))))))))
-		# A step is a silent instruction with the trace kept, or a write
+								`(exp (Lmpd (Lsyl (bi1i (!! p4cX_stepAt a1 a2 a3 a4 a5 a6 a7 a8 b1 z1 d1 e1)) anr) (Lcom12 (!! eex a1 (!! eex a2 (!! eex a3 (!! eex a4 (!! eex a5 (!! eex a6 (!! eex a7 (!! eex a8 (Lcom12 (exp (Lmpd (Lsyl anr anr) (Lsyl (eord ,sil (eord ,emi ,mmi)) (iand anl (Lsyl anl anr)))))))))))))))))))))))
+		# A step is a silent instruction with the trace kept, a write, or an `mmap` call
 		(theorem F p4c_stepCases ((p r m tr t t2 set) (bound p2 r2 m2 b z d e set))
-			#"a64_cfg p r m tr t -> iterEdge t t2 p4c_step -> E. p2 E. r2 E. m2 (a64_cfg p2 r2 m2 tr t2 /\ p4_ins m p r p2 r2 m2) \/ E. p2 E. r2 E. b E. z E. d E. e x_emitStep m p r p2 r2 b z d e"
+			#"a64_cfg p r m tr t -> iterEdge t t2 p4c_step -> E. p2 E. r2 E. m2 (a64_cfg p2 r2 m2 tr t2 /\ p4_ins m p r p2 r2 m2) \/ (E. p2 E. r2 E. b E. z E. d E. e x_emitStep m p r p2 r2 b z d e \/ E. p2 E. r2 E. m2 (a64_cfg p2 r2 m2 tr t2 /\ x_mmapStep m p r p2 r2 m2))"
 			'p4cX_steps)
+		(theorem F p4c_mmEx ((M P R class) (tr w set) (bound p2 r2 m2 set))
+			#"E. p2 E. r2 E. m2 (a64_cfg p2 r2 m2 tr w /\ x_mmapStep M P R p2 r2 m2) -> E. p2 E. r2 E. m2 x_mmapStep M P R p2 r2 m2"
+			'(ax_mp tru @ !! eximd p2 @ !! eximd r2 @ !! eximd m2 @ La1i anr))
+		(theorem F p4cX_trapSys ((M P N class)) #"x_trap M P N -> x_sysPrefix M P"
+			'(Lmpd Lid (eord (exp (Lsyl (absurd bkM_ne2a) (Lsyl anrl (Lsyl anr anr)))) (exp (Lsyl anl anr)))))
+		# Only a `syscall` calls `mmap`
+		(theorem F p4c_noMmap ((M P R class) (bound p2 r2 m2 set))
+			#"~ x_sysPrefix M P -> ~ E. p2 E. r2 E. m2 x_mmapStep M P R p2 r2 m2"
+			'(nexd @ nexd @ nexd @ con3 @ Lsyl p4cX_trapSys @ Lsyl anll anl))
+		(theorem F p4c_noMmP ((M P Q R class) (bound p2 r2 m2 set))
+			#"P = Q -> ~ E. p2 E. r2 E. m2 x_mmapStep M Q R p2 r2 m2 -> ~ E. p2 E. r2 E. m2 x_mmapStep M P R p2 r2 m2"
+			'(exp @ mpbird (Lsyl (noteqd @ !! exeqd p2 @ !! exeqd r2 @ !! exeqd m2 @ p4cX_mmD (La1i mEqId) Lid (La1i mEqId)) anl) anr))
+		(theorem F p4c_noMmAt ((M P R B class) (bound p2 r2 m2 set))
+			#"a64_at M P mz B -> ~ B = x_escape -> ~ E. p2 E. r2 E. m2 x_mmapStep M P R p2 r2 m2"
+			'(exp @ Lsyl p4c_noMmap @ sylc bkM_noSysP anl anr))
+		(theorem F p4c_noMmSlot ((m P E r class) (bound p2 r2 m2 set))
+			#"bk_slot m P E -> pNat P -> ~ x_at E mz = x_escape -> ~ E. p2 E. r2 E. m2 x_mmapStep m P r p2 r2 m2"
+			`(exp @ exp @ sylc p4c_noMmAt (Lmpd (La1i ,(bkM-lt 0 10)) (Lmpd (La1i pZeroNat) (Lsyl bkM_slotAt anll))) anr))
+		(theorem F p4c_noMmNop ((m P E J r class) (bound p2 r2 m2 set))
+			#"bk_slot m P E -> pNat P -> pNat J -> paLT J bk_ten -> x_at E J = bk_nopB -> ~ E. p2 E. r2 E. m2 x_mmapStep m (pAdd P J) r p2 r2 m2"
+			(bkM-exp 5 (list 'Lmpd (list 'La1i (bkM-ne 144 15)) (list 'Lsyl 'p4c_noMmAt (bkx-nop 5)))))
+		(theorem F p4c_exitNoMm ((M P R class) (bound p2 r2 m2 set))
+			#"x_reg R x_rax = x_exitNr -> ~ E. p2 E. r2 E. m2 x_mmapStep M P R p2 r2 m2"
+			(list 'nexd (list 'nexd (list 'nexd
+				(list 'Lsyl '(con3 (Lsyl anlr anl)) (list 'mpbird '(noteqd (Teqeq1d Lid)) (list 'La1i (bkM-ne 60 9))))))))
+		(theorem F p4c_noMm0 ((M R class) (bound p2 r2 m2 set)) #"~ E. p2 E. r2 E. m2 x_mmapStep M mz R p2 r2 m2"
+			'(ax_mp tru @ Lsyl p4c_noMmap @ inotda @ Lsyl bkM_rx0 @ Lsyl anll @ Lsyl anll anr))
 		# Nothing executes at address 0
 		(theorem F p4cX_fetchAt ((M P K B class)) #"a64_at M P K B -> x_rx M (pAdd P K)"
 			'(Lsyl anll anl))
@@ -177,6 +226,14 @@
 		(theorem F p4c_nsZx8 ((m P r bit class) (bound n s b z d e set))
 			#"bk_slot m P p4_eZx8 -> ~ x_exitStep m P r bit /\ ~ E. n E. s E. b E. z E. d E. e x_emitStep m P r n s b z d e"
 			(no-sys 'bkMe_e3At1))
+		(define (no-mm at)
+			`(Lsyl p4c_noMmap (sylc p4cX_noSysP ,(bkx-at 'Lid 1 (bkx-v at 182)) (La1i ,(bkM-ne 182 5)))))
+		(theorem F p4c_nmLoad8 ((m P r class) (bound p2 r2 m2 set))
+			#"bk_slot m P p4_eLoad8 -> ~ E. p2 E. r2 E. m2 x_mmapStep m P r p2 r2 m2"
+			(no-mm 'bkMe_e4At1))
+		(theorem F p4c_nmZx8 ((m P r class) (bound p2 r2 m2 set))
+			#"bk_slot m P p4_eZx8 -> ~ E. p2 E. r2 E. m2 x_mmapStep m P r p2 r2 m2"
+			(no-mm 'bkMe_e3At1))
 		(theorem F p4c_nsStore8 () #"~ x_at p4_eStore8 mz = x_escape"
 			(bkx-ns 'bkMe_e3At0 (bkM-nat 136) (bkM-ne 136 15)))
 		(theorem F p4c_nsShl32 () #"~ x_at p4_eShl32 mz = x_escape"
@@ -210,4 +267,4 @@
 								(nf '(Lsyl indNatCv anrl)) (no '(La1i pTheNat)))
 							(let*
 								((leA `(!! opsUse f (bkM_nlt ,(g 3) ,nca ,(g 4)) (word_leI ,nf (Lmpd (mEqTrd (opsSym (Daddass ,nK (anwl ,nc) ,nf)) (mEqTrd (Lsyl Taddeq1 (opsSym (anwl ,eca))) (mEqTrd anrr (opsSym (anwl ,eA))))) (Lmpd ,nK (sylc word_cancel (sylc pAddNat (anwl ,nc) ,nf) ,no)))))) (L (lambda (x) `(Lsyl ,x anll))))
-								(with-dummies (aux1 aux2) (bkM-exp 4 `(iand (iand (Lsyl anl ,ws) (mEqTrd (Lsyl anr ,ws) (Lsyl anr (Lsyl anl ,(g 1))))) (!! iald i (exp (exp (mEqTrd (Lmpd (orld (bkM_ltLe (Lsyl anr anl) (mpbid (Lsyl ordLtCongR ,(L offc)) anr) ,(L leA))) (Lmpd (Lsyl anr anl) (Lsyl (!! eal i) (Lsyl anr ,(L (g 2)))))) (Lmpd anr (Lmpd (Lsyl anr anl) (Lsyl (!! eal i) (Lsyl anr ,(L (g 1)))))))))))))))))))))
+								(with-dummies (aux1 aux2) (bkM-exp 4 `(iand (iand (Lsyl anl ,ws) (mpbird (noteqd (Lsyl word_ltCongL (Lsyl anr ,ws))) (Lsyl anr (Lsyl anl ,(g 1))))) (!! iald i (exp (exp (mEqTrd (Lmpd (orld (bkM_ltLe (Lsyl anr anl) (mpbid (Lsyl ordLtCongR ,(L offc)) anr) ,(L leA))) (Lmpd (Lsyl anr anl) (Lsyl (!! eal i) (Lsyl anr ,(L (g 2)))))) (Lmpd anr (Lmpd (Lsyl anr anl) (Lsyl (!! eal i) (Lsyl anr ,(L (g 1)))))))))))))))))))))

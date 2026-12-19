@@ -8,8 +8,12 @@
 		(prefix (only (R3.1.3 bk stepCtl) F) R3.1.3/bk/stepCtl:)
 		(prefix (only (R3.1.3 bk stepByte) F) R3.1.3/bk/stepByte:)
 		(prefix (only (R3.1.3 bk stepUn) F) R3.1.3/bk/stepUn:)
+		(prefix (only (R3.1.3 bk start) F) R3.1.3/bk/start:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk run) F) R3.1.3/stagebe/R3.2.3/bk/run:)
-		(only (R3.1.3 stagebe R3.2.3 bk run) bkR-ap bkR-h bkR-up))
+		(only (R3.1.3 stagebe R3.2.3 bk run) bkR-ap bkR-h bkR-up)
+		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkS_nApp)
+		(only (R3.1.3 bk inv) p4c-facts)
+		(only (R3.1.3 bk start) p4cT-slot))
 	(export F)
 	(begin
 		(define F (unit "R3.1.3/bk/run"))
@@ -19,6 +23,7 @@
 		(import-unit F R3.1.3/bk/stepCtl:F)
 		(import-unit F R3.1.3/bk/stepByte:F)
 		(import-unit F R3.1.3/bk/stepUn:F)
+		(import-unit F R3.1.3/bk/start:F)
 		(import-unit F R3.1.3/stagebe/R3.2.3/bk/run:F)
 		# A slot start in a phase: dispatch on the node phase
 		(theorem F p4cR_slot ((L D class) (c0 w tr p r m t k set))
@@ -33,15 +38,44 @@
 					(!! eex M
 						(!! eex T
 							(!! eex q (exp (exp (exp (exp (exp (exp (Lmpd (Lsyl anr ,(h 0)) (eord (eord (eord ,(st 'p4c_stepImm) (eord ,(st 'p4c_stepBin) ,(st 'p4c_stepLt))) (eord ,(st 'p4c_stepMem) (eord ,(st 'p4c_stepExit) (eord ,(st 'p4c_stepJmp) ,(st 'p4c_stepBr))))) (eord ,(st 'p4c_stepUn) ,(st 'p4c_stepByte))))))))))))))))
-		(theorem F p4cR_case2 ((bound k set) (L D class) (c0 w tr p r m t set))
-			#"E. k (p = bk_addr k /\ p4c_ph L D c0 k r m) -> p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> p4c_next L D c0 tr t"
-			(let* ((h (lambda (i) (bkR-h 6 i))))
-				`(!! eex k
-					(exp
+		(theorem F p4cR_phCongK ((L D class) (c0 r m set) (A B class))
+			#"A = B -> (p4c_ph L D c0 A r m <-> p4c_ph L D c0 B r m)"
+			'(!! exeqd j @ !! exeqd M @ !! exeqd T @ !! exeqd q @ aneq1d @ aneq1d Teqeq1))
+		# The memory after the startup is at block 0's first slot in the phase of its node 0
+		(theorem F p4cR_ph0 ((L D class) (c0 w m r set))
+			#"p4c_ok L D -> p4c_init L D c0 w -> x_grown (p4c_image L D) (p4_extent (p4c_total L) D) m -> p4c_ph L D c0 p4_k0 r m"
+			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
+				(let*
+					((src '(Lsyl anl anll)) (nb (list 'Lsyl 'anlr src))
+						(blk (bkR-ap 'p4c_idxBlock src '(La1i pZeroNat) nb)))
+					`(exp
 						(exp
-							(exp (exp (exp ,(bkR-ap 'p4cR_slot (list 'Lsyl 'anr (h 0)) (h 1) (h 2) (h 3) (h 4) (h 5) (list 'Lsyl 'anl (h 0)))))))))))
+							(!! bkR_use2 g s ,(bkR-ap 'p4c_hereInit 'anll 'anlr 'anr)
+								(mpbid (Lsyl p4cR_phCongK (mEqTrd ,(bkR-up 1 (list 'Lsyl 'anl blk)) (La1i p4c_bsZero))) ,(bkR-ap 'p4c_enterPh (bkR-up 1 'anll) '(La1i pZeroNat) (bkR-up 1 nb) '(La1i pZeroNat) (bkR-up 1 (list 'Lsyl 'anrl blk)) '(La1i pZeroNat) (bkR-up 1 (list 'Lsyl 'anrr blk)) 'anr))))))))
+		# A slot start in a startup phase: dispatch on the slot, block 0's phase after the startup by `p4cR_ph0`
+		(theorem F p4c_stepStart ((L D class) (c0 w tr p r m t k set))
+			#"p4c_sph L D k r m -> p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> p = bk_addr k -> p4c_next L D c0 tr t"
+			(let*
+				((h (λ (i) (list 'anwl (bkR-h 7 (- i 1)))))
+					(slot
+						(λ (k)
+							(let* ((fs (list-ref p4c-facts k)) (ke (if (null? fs) 'anr '(Lsyl anl anr))))
+								`(exp ,(bkS_nApp (p4cT-slot k)
+									(append (list (h 2) (h 4) (h 5) (h 6) (h 7) ke)
+										(if (= k 19) (list `(Lmpd ,(h 3) (Lsyl p4cR_ph0 ,(h 2)))) '())
+										(if (null? fs) '() (list '(Lsyl anr anr))))))))))
+				`(exp (exp (exp (exp (exp (exp
+					(Lmpd ,(bkR-h 7 0) ,(fold (λ (acc x) (list 'eord acc x)) (slot 0) (map slot (iota 1 1 (length p4c-facts)))))))))))))
+		(theorem F p4cR_case2 ((bound k set) (L D class) (c0 w tr p r m t set))
+			#"E. k (p = bk_addr k /\ p4c_pa L D c0 k r m) -> p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> p4c_next L D c0 tr t"
+			(let*
+				((h (lambda (i) (bkR-h 6 i)))
+					(br
+						(lambda (f)
+							(list 'exp (bkR-ap f 'anr (bkR-up 1 (h 1)) (bkR-up 1 (h 2)) (bkR-up 1 (h 3)) (bkR-up 1 (h 4)) (bkR-up 1 (h 5)) (bkR-up 1 (list 'Lsyl 'anl (h 0))))))))
+				`(!! eex k (exp (exp (exp (exp (exp (Lmpd (Lsyl anr ,(h 0)) (eord ,(br 'p4c_stepStart) ,(br 'p4cR_slot)))))))))))
 		(theorem F p4cR_case3 ((bound k j i set) (L D class) (c0 w tr p r m t set))
-			#"E. k E. j ((word_below (p4c_total L) k /\ (pNat j /\ paLT j bk_ten)) /\ (p = pAdd (bk_addr k) j /\ (bytes_seq (x_at (p4c_E L D) k) bk_ten /\ (A. i (pNat i -> ~ paLT i j -> paLT i bk_ten -> x_at (x_at (p4c_E L D) k) i = bk_nopB) /\ p4c_ph L D c0 (ms k) r m)))) -> p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> p4c_next L D c0 tr t"
+			#"E. k E. j ((word_below (p4c_total L) k /\ (pNat j /\ paLT j bk_ten)) /\ (p = pAdd (bk_addr k) j /\ (bytes_seq (x_at (p4c_E L D) k) bk_ten /\ (A. i (pNat i -> ~ paLT i j -> paLT i bk_ten -> x_at (x_at (p4c_E L D) k) i = bk_nopB) /\ p4c_pa L D c0 (ms k) r m)))) -> p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> p4c_next L D c0 tr t"
 			(let*
 				((h (lambda (i) (bkR-h 6 i))) (b (h 0)) (rr (list 'Lsyl 'anr b)) (y (list 'Lsyl 'anr rr)))
 				`(!! eex k
@@ -60,20 +94,6 @@
 						(Lcom12
 							(!! eex p
 								(!! eex r (!! eex m (Lcom12 (exp (Lmpd (Lsyl anrr anr) (eord (eord (eord (exp ,(bkR-ap 'p4c_stepEntry (ctx 1 ok) (ctx 1 it) (ctx 1 cf) (ctx 1 st) (ctx 1 mm) '(Lsyl anl anr) '(Lsyl anr anr))) (exp ,(bkR-ap 'p4c_stepDead (ctx 1 ok) (ctx 1 it) (ctx 1 cf) (ctx 1 st) (ctx 1 mm) 'anr))) (exp ,(bkR-ap 'p4cR_case2 'anr (ctx 1 ok) (ctx 1 it) (ctx 1 cf) (ctx 1 st) (ctx 1 mm)))) (exp ,(bkR-ap 'p4cR_case3 'anr (ctx 1 ok) (ctx 1 it) (ctx 1 cf) (ctx 1 st) (ctx 1 mm)))))))))))))))
-		(theorem F p4cR_phCongK ((L D class) (c0 r m set) (A B class))
-			#"A = B -> (p4c_ph L D c0 A r m <-> p4c_ph L D c0 B r m)"
-			'(!! exeqd j @ !! exeqd M @ !! exeqd T @ !! exeqd q @ aneq1d @ aneq1d Teqeq1))
-		# The loaded image is at slot 0 in the phase of node 0 of block 0
-		(theorem F p4cR_ph0 ((L D class) (c0 w m r set))
-			#"p4c_ok L D -> p4c_init L D c0 w -> m = p4c_image L D -> p4c_ph L D c0 mz r m"
-			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8)
-				(let*
-					((src '(Lsyl anl anll)) (nb (list 'Lsyl 'anlr src))
-						(blk (bkR-ap 'p4c_idxBlock src '(La1i pZeroNat) nb)))
-					`(exp
-						(exp
-							(!! bkR_use2 g s ,(bkR-ap 'p4c_hereInit 'anll 'anlr 'anr)
-								(mpbid (Lsyl p4cR_phCongK (mEqTrd ,(bkR-up 1 (list 'Lsyl 'anl blk)) (La1i p4c_bsZero))) ,(bkR-ap 'p4c_enterPh (bkR-up 1 'anll) '(La1i pZeroNat) (bkR-up 1 nb) '(La1i pZeroNat) (bkR-up 1 (list 'Lsyl 'anrl blk)) '(La1i pZeroNat) (bkR-up 1 (list 'Lsyl 'anrr blk)) 'anr))))))))
 		# The start configuration satisfies the invariant
 		(theorem F p4c_invInit ((L D class) (c0 w tr p r m t set))
 			#"p4c_ok L D -> p4c_init L D c0 w -> a64_start (p4c_image L D) p -> x_state m p r -> m = p4c_image L D -> a64_cfg p r m tr t -> p4c_inv L D c0 tr t"
@@ -86,7 +106,7 @@
 					`(exp
 						(exp
 							(exp
-								(exp (exp (!! put p2 (exp (!! put r2 (exp (!! put m2 (exp (iand (mpbid ,(bkR-ap 'bkR_cfgPRM (list 'Lsyl 'eqcom ep) (list 'Lsyl 'eqcom er) (list 'Lsyl 'eqcom em)) ,(h 5)) (iand (iand (mpbid (bitrd ,(bkR-ap 'bkR_stateM (cl (list 'Lsyl 'eqcom em))) ,(bkR-ap 'bkR_stateCong (cl (list 'Lsyl 'eqcom ep)) (cl (list 'Lsyl 'eqcom er)))) ,(h 3)) ,(bkR-ap 'p4c_imageMem (h 0) m2i)) (Lsyl orl (Lsyl orl (Lsyl orl (iand (mEqTrd ,(cl ep) (Lsyl anr ,(h 2))) ,(bkR-ap 'p4cR_ph0 (h 0) (h 1) m2i)))))))))))))))))))))
+								(exp (exp (!! put p2 (exp (!! put r2 (exp (!! put m2 (exp (iand (mpbid ,(bkR-ap 'bkR_cfgPRM (list 'Lsyl 'eqcom ep) (list 'Lsyl 'eqcom er) (list 'Lsyl 'eqcom em)) ,(h 5)) (iand (iand (mpbid (bitrd ,(bkR-ap 'bkR_stateM (cl (list 'Lsyl 'eqcom em))) ,(bkR-ap 'bkR_stateCong (cl (list 'Lsyl 'eqcom ep)) (cl (list 'Lsyl 'eqcom er)))) ,(h 3)) ,(bkR-ap 'p4c_imageMem (h 0) m2i)) (Lsyl orl (Lsyl orl (Lsyl orl (iand (mEqTrd ,(cl ep) (Lsyl anr ,(h 2))) ,m2i))))))))))))))))))))
 		(theorem F p4cR_invCong ((L D class) (c0 tr a b set))
 			#"a =s b -> (p4c_inv L D c0 tr a <-> p4c_inv L D c0 tr b)"
 			(with-dummies (aux1 aux2 aux3) '(!! exeqd p @ !! exeqd r @ !! exeqd m @ aneq1d bkR_cfgCong)))

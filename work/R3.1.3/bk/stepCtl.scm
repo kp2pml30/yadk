@@ -13,14 +13,14 @@
 		(only (R3.2.2 stage R2.3.2b yair irSem) sem-unfold)
 		(only (R3.2.3 a64 sem) bkM-add bkM-lt bkM-nat bkM-ne)
 		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-cong bkLc-lemma)
-		(prefix (only (R3.1.3 bk stepK) bkLc-tab) stepK:)
+		(prefix (only (R3.1.3 bk stepK) bkLc-tab p4cK-sinj) stepK:)
 		(only (R3.1.3 stagebe R3.2.3 bk dcell) sApp sElim sExps sH sUp)
 		(only (R3.1.3 stagebe R3.2.3 bk flow) sNumNe)
 		(only (R3.1.3 stagebe R3.2.3 bk sNode) bkA bkE bkS_nApp)
 		(only (R3.1.3 stagebe R3.2.3 bk stepMem) bkP2-cat bkP2-ex bkP2-or)
 		(only (R3.1.3 bk stepOp) bkP3-next bkP3-phI bkP3-plus)
 		(only (R3.1.3 stagebe R3.2.3 bk table) bkL-tu)
-		(only (R3.1.3 stagebe R3.2.3 bk stepCtl) bkP4-wrap bkP4-z0 bkP4-J6 bkP4-Jx bkP4-iexs bkP4-jI bkP4-nN))
+		(only (R3.1.3 stagebe R3.2.3 bk stepCtl) bkP4-J6 bkP4-Jx bkP4-iexs bkP4-jI bkP4-nN))
 	(export F bkP4-XE bkP4-LT bkP4-NX bkP4-NX%m bkP4-MX bkP4-MX%m bkP4-IX bkP4-BK bkP4-BL bkP4-BN bkP4-BN%m bkP4-BM bkP4-BM%m bkP4-BI bkP4-AR bkP4-jXE bkP4-JQ bkP4-JFS bkP4-JN bkP4-JN%m bkP4-JM bkP4-JM%m bkP4-JI)
 	(begin
 		(define F (unit "R3.1.3/bk/stepCtl"))
@@ -107,14 +107,14 @@
 								(list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orl (list 'Lsyl 'orr (list '!! 'put 'x8 (list 'exp (list 'iand (list 'mEqTrd '(Lsyl anl anr) (list 'opsSym (list 'sylc 'ir_pairEq '(La1i mEqId) X8))) (list 'mpbird CONG '(Lsyl anr anr)))))))))))))))
 		# `p4c_next` at a configuration that may `exit`
 		(theorem F p4cP4_nextE ((L D class) (c0 tr p r m t set) (bound t3 p2 r2 m2 b z d e p3 r3 m3 u bit set))
-			#"a64_cfg p r m tr t -> ~ E. p2 E. r2 E. b E. z E. d E. e x_emitStep m p r p2 r2 b z d e -> A. p2 A. r2 A. m2 (p4_ins m p r p2 r2 m2 -> A. t3 (a64_cfg p2 r2 m2 tr t3 -> p4c_inv L D c0 tr t3)) -> A. p3 A. r3 A. m3 A. u A. bit (a64_cfg p3 r3 m3 u t -> x_exitStep m3 p3 r3 bit -> bk_exits L c0 bit) -> p4c_next L D c0 tr t"
+			#"a64_cfg p r m tr t -> ~ E. p2 E. r2 E. b E. z E. d E. e x_emitStep m p r p2 r2 b z d e -> ~ E. p2 E. r2 E. m2 x_mmapStep m p r p2 r2 m2 -> A. p2 A. r2 A. m2 (p4_ins m p r p2 r2 m2 -> A. t3 (a64_cfg p2 r2 m2 tr t3 -> p4c_inv L D c0 tr t3)) -> A. p3 A. r3 A. m3 A. u A. bit (a64_cfg p3 r3 m3 u t -> x_exitStep m3 p3 r3 bit -> bk_exits L c0 bit) -> p4c_next L D c0 tr t"
 			(mm1-proof
-				(let* ((cf (bkA 4 1)) (ne (bkA 4 2)) (ok (bkA 4 3)))
+				(let* ((cf (bkA 5 1)) (ne (bkA 5 2)) (nm (bkA 5 3)) (ok (bkA 5 4)))
 					(refine
-						(bkE 4
+						(bkE 5
 							`(iand
-								(!! iald t2 (exp (Lmpd (sylc p4c_stepCases (anwl ,cf) anr) (eord (exp (Lmpd anr (Lsyl (Lsyl (!! bkK_al2ex p2) (alimi (Lsyl (!! bkK_al2ex r2) (alimi (Lsyl (!! bkK_al2ex m2) (alimi p4cK_okU)))))) (anwll ,ok)))) (exp (sylc absurd (anwll ,ne) anr))))))
-								,(bkA 4 4)))))))
+								(!! iald t2 (exp (Lmpd (sylc p4c_stepCases (anwl ,cf) anr) (eord (exp (Lmpd anr (Lsyl (Lsyl (!! bkK_al2ex p2) (alimi (Lsyl (!! bkK_al2ex r2) (alimi (Lsyl (!! bkK_al2ex m2) (alimi p4cK_okU)))))) (anwll ,ok)))) (eord (exp (sylc absurd (anwll ,ne) anr)) (exp (sylc absurd (anwll ,nm) (Lsyl p4c_mmEx anr))))))))
+								,(bkA 5 5)))))))
 		# The phases of `exit`. Hypotheses: 1 ok, 2 configuration, 3 state, 4 memory, 5 rip, 6 slot index, 7-8 position,
 		# 9 node, 10 here, 11 the bit, then the phase
 		(define (bkP4-XE n)
@@ -182,7 +182,7 @@
 							((IL (bkS_nApp 'p4c_idxLt (list src (list 'Lsyl 'anl R5) (list 'Lsyl 'anr R5) (list 'Lsyl 'anl R6) (list 'Lsyl 'anr R6)))))
 							(let*
 								((nk (list 'mpbird (list 'Lsyl 'bNatCong (h 6)) (list 'Lsyl 'anl IL))) (lk (list 'mpbird (list 'Lsyl 'word_ltCongL (h 6)) (list 'Lsyl 'anr IL))) (KE (list 'mEqTrd (list 'Lsyl 'x_atCong (h 6)) (bkS_nApp 'p4c_EAt (list src (list 'Lsyl 'anl R5) (list 'Lsyl 'anr R5) (list 'Lsyl 'anl R6) (list 'Lsyl 'anr R6) INS)))))
-								(let* ((SLOT (list 'mpbid (list 'bitrd (list 'Lsyl 'bkK_k_bk_slot_1 (list 'opsSym (h 5))) (list 'Lsyl 'bkK_k_bk_slot_2 KE)) (list 'Lsyl 'anl (bkS_nApp 'p4c_slotAt (list (h 1) (h 4) nk lk))))) (np (list 'mpbird (list 'Lsyl 'bNatCong (h 5)) (list 'Lsyl 'bk_addrNat nk)))) (let* ((SYS (lambda (N S M2 ds) (sApp (cons '! (cons 'p4c_exSys (bkP2-cat (list 'm 'p 'r N S M2) ds))) SLOT np (h 14))))) (let* ((CI (list 'sylc 'bk_cfgInj (H (h 2)) '(Lsyl anr anl)))) (let* ((EXR (list 'mpbird (bkS_nApp 'bkK_exitC (list (list 'Lsyl 'anrl (list 'Lsyl 'anr CI)) (list 'Lsyl 'anl CI) (list 'Lsyl 'anl (list 'Lsyl 'anr CI)))) 'anr)) (RFL '(Lsyl (bi1i mSetEq) (La1i mEqId)))) (let* ((CB (list 'Lsyl '(bi1i mSetEq) (list 'mEqTrd (list 'opsSym (H (h 13))) (list 'Lsyl 'anrl EXR))))) (let* ((LOOK (list 'mpbid (list 'bkS_Tsyl3 'ir_lookCong RFL RFL CB) (H (h 11))))) (with-dummies (aux1) (bkE 14 (bkS_nApp 'p4cP4_nextE (list (h 2) (list 'Lsyl 'anr (SYS 'm 'm 'm '(p2 r2 b z d e))) (list '!! 'iald 'p2 (list '!! 'iald 'r2 (list '!! 'iald 'm2 (list 'exp (list 'sylc 'absurd (list 'Lsyl (list 'Lsyl 'anl (SYS 'p2 'r2 'm2 '(n9 s9 b9 z9 d9 e9))) 'anl) 'anr))))) (list '!! 'iald 'p3 (list '!! 'iald 'r3 (list '!! 'iald 'm3 (list '!! 'iald 'u (list '!! 'iald 'bit (list 'exp (list 'exp (bkS_nApp 'p4c_exitSrc (list (H (h 1)) (H (list 'Lsyl 'anl (h 7))) (H (h 9)) (H (list 'Lsyl 'anl (h 10))) LOOK)))))))))))))))))))))))))
+								(let* ((SLOT (list 'mpbid (list 'bitrd (list 'Lsyl 'bkK_k_bk_slot_1 (list 'opsSym (h 5))) (list 'Lsyl 'bkK_k_bk_slot_2 KE)) (list 'Lsyl 'anl (bkS_nApp 'p4c_slotAt (list (h 1) (h 4) nk lk))))) (np (list 'mpbird (list 'Lsyl 'bNatCong (h 5)) (list 'Lsyl 'bk_addrNat nk)))) (let* ((SYS (lambda (N S M2 ds) (sApp (cons '! (cons 'p4c_exSys (bkP2-cat (list 'm 'p 'r N S M2) ds))) SLOT np (h 14))))) (let* ((CI (list 'sylc 'bk_cfgInj (H (h 2)) '(Lsyl anr anl)))) (let* ((EXR (list 'mpbird (bkS_nApp 'bkK_exitC (list (list 'Lsyl 'anrl (list 'Lsyl 'anr CI)) (list 'Lsyl 'anl CI) (list 'Lsyl 'anl (list 'Lsyl 'anr CI)))) 'anr)) (RFL '(Lsyl (bi1i mSetEq) (La1i mEqId)))) (let* ((CB (list 'Lsyl '(bi1i mSetEq) (list 'mEqTrd (list 'opsSym (H (h 13))) (list 'Lsyl 'anrl EXR))))) (let* ((LOOK (list 'mpbid (list 'bkS_Tsyl3 'ir_lookCong RFL RFL CB) (H (h 11))))) (with-dummies (aux1) (bkE 14 (bkS_nApp 'p4cP4_nextE (list (h 2) (list 'Lsyl 'anr (SYS 'm 'm 'm '(p2 r2 b z d e))) (list 'Lsyl 'p4c_exitNoMm (h 14)) (list '!! 'iald 'p2 (list '!! 'iald 'r2 (list '!! 'iald 'm2 (list 'exp (list 'sylc 'absurd (list 'Lsyl (list 'Lsyl 'anl (SYS 'p2 'r2 'm2 '(n9 s9 b9 z9 d9 e9))) 'anl) 'anr))))) (list '!! 'iald 'p3 (list '!! 'iald 'r3 (list '!! 'iald 'm3 (list '!! 'iald 'u (list '!! 'iald 'bit (list 'exp (list 'exp (bkS_nApp 'p4c_exitSrc (list (H (h 1)) (H (list 'Lsyl 'anl (h 7))) (H (h 9)) (H (list 'Lsyl 'anl (h 10))) LOOK)))))))))))))))))))))))))
 		# Steps of `exit`
 		(theorem F p4c_stepExit ((L D class) (c0 w tr p r m t k j M T q set))
 			#"p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> p = bk_addr k -> k = p4c_idx L j M T q -> (word_below (bk_nb L) j /\ word_below (ms (bk_n L j)) M) -> (word_below (bk_gl L j M) T /\ word_below (p4c_size L j M T) q) -> p4c_phExit L D c0 j M T q r m -> p4c_next L D c0 tr t"
@@ -442,53 +442,9 @@
 								(C3 (lambda (th) (list 'exp (bkS_nApp th (A1 'anl '(Lsyl anl anr) '(Lsyl anrl anr) '(Lsyl anrr anr)))))))
 							(refine
 								(bkE 9 (bkP2-ex '(x b d g w9 s c) (list 'Lmpd '(Lsyl anrr anr) (list 'eord (list 'eord (list 'eord (list 'eord (list 'eord (list 'exp (bkS_nApp 'p4cP4_b0 (A1 'anl 'anr))) (C2 'p4cP4_b1)) (C2 'p4cP4_b2)) (C3 'p4cP4_b3)) (C2 'p4cP4_b4)) (C3 'p4cP4_b5)))))))))))
-		(theorem F p4cP4_z0Imm ((L D class) (c0 set) (J M T Q class) (r r2 m set))
-			#"Q = mz -> p4c_phImm L D c0 J M T Q r m -> p4c_phImm L D c0 J M T Q r2 m"
-			(bkP4-z0 '(f a k g w s v) '(orl)))
-		(theorem F p4cP4_z0Bin ((L D class) (c0 set) (J M T Q class) (r r2 m set))
-			#"Q = mz -> p4c_phBin L D c0 J M T Q r m -> p4c_phBin L D c0 J M T Q r2 m"
-			(bkP4-z0 '(f x y k g w s va vb) '(orl orl orl orl)))
-		(theorem F p4cU_z0Lt ((L D class) (c0 set) (J M T Q class) (r r2 m set))
-			#"Q = mz -> p4c_phLt L D c0 J M T Q r m -> p4c_phLt L D c0 J M T Q r2 m"
-			(bkP4-z0 '(f x y k g w s va vb) '(orl orl orl orl orl orl orl orl orl orl orl orl orl)))
-		(theorem F p4cP4_z0Mem ((L D class) (c0 set) (J M T Q class) (r r2 m set))
-			#"Q = mz -> p4c_phMem L D c0 J M T Q r m -> p4c_phMem L D c0 J M T Q r2 m"
-			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
-				(bkP4-z0 '(f a k e x y g w s vt vi) '(orl orl orl orl orl))))
-		(theorem F p4cP4_z0Exit ((L D class) (c0 set) (J M T Q class) (r r2 m set))
-			#"Q = mz -> p4c_phExit L D c0 J M T Q r m -> p4c_phExit L D c0 J M T Q r2 m"
-			(bkP4-z0 '(x g w s c) '(orl orl)))
-		(theorem F p4cP4_z0Br ((L D class) (c0 set) (J M T Q class) (r r2 m set))
-			#"Q = mz -> p4c_phBr L D c0 J M T Q r m -> p4c_phBr L D c0 J M T Q r2 m"
-			(bkP4-z0 '(x b d g w s c) '(orl orl orl orl orl)))
-		(theorem F p4cP4_z0Jmp ((L D class) (c0 set) (J M T Q class) (r r2 m set))
-			#"Q = mz -> p4c_phJmp L D c0 J M T Q r m -> p4c_phJmp L D c0 J M T Q r2 m"
-			(with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7)
-				(bkP4-wrap 'eximd '(x a S g w s v)
-					(list 'exp
-						(list 'iand '(Lsyl anl anr)
-							(list 'iand '(Lsyl anrl anr)
-								(list 'Lsyl 'orl '(Lmpd (Lsyl anrr anr) (eord (exp anr) (exp (sylc absurd (Lsyl bkP4_jz (Lsyl anr anr)) (Lsyl anl anl))))))))))))
-		(theorem F p4cP4_z0Un ((L D class) (c0 set) (J M T Q class) (r r2 m set))
-			#"Q = mz -> p4c_phUn L D c0 J M T Q r m -> p4c_phUn L D c0 J M T Q r2 m"
-			(bkP4-z0 '(f x k g w s v) '(orl orl)))
-		(theorem F p4cP4_z0Byte ((L D class) (c0 set) (J M T Q class) (r r2 m set))
-			#"Q = mz -> p4c_phByte L D c0 J M T Q r m -> p4c_phByte L D c0 J M T Q r2 m"
-			(with-dummies (aux1 aux2 aux3 aux4)
-				(bkP4-z0 '(f a k x y i g w s vm va) '(orl orl orl orl orl orl orl))))
-		(theorem F p4cP4_ph0 ((L D class) (c0 r r2 m set)) #"p4c_ph L D c0 mz r m -> p4c_ph L D c0 mz r2 m"
-			(mm1-proof
-				(let* ((S '(La1i bkS_sumNat)) (nq '(word_belowNat (Lsyl anrr anlr))))
-					(let*
-						((S1
-								(bkS_nApp 'bkP4_add0 (list S (list 'sylc 'pAddNat S (list 'sylc 'pAddNat S nq)) '(opsSym anll)))))
-						(let* ((S2 (bkS_nApp 'bkP4_add0 (list S (list 'sylc 'pAddNat S nq) S1))))
-							(let*
-								((QZ (bkS_nApp 'bkP4_add0 (list S nq S2))) (Z (lambda (th) (list 'Lsyl th QZ))))
-								(refine (bkP4-wrap 'eximi '(j M T q) (list 'iand 'anl (list 'Lmpd 'anr (list 'orimd (list 'orimd (list 'orimd (Z 'p4cP4_z0Imm) (list 'orimd (Z 'p4cP4_z0Bin) (Z 'p4cU_z0Lt))) (list 'orimd (Z 'p4cP4_z0Mem) (list 'orimd (Z 'p4cP4_z0Exit) (list 'orimd (Z 'p4cP4_z0Jmp) (Z 'p4cP4_z0Br))))) (list 'orimd (Z 'p4cP4_z0Un) (Z 'p4cP4_z0Byte)))))))))))))
 		# The entry `mov rax, 0`
 		(theorem F p4c_stepEntry ((L D class) (c0 w tr p r m t set))
-			#"p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> p = x_entry -> p4c_ph L D c0 mz r m -> p4c_next L D c0 tr t"
+			#"p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> p = x_entry -> m = p4c_image L D -> p4c_next L D c0 tr t"
 			(mm1-proof
 				(let* ((h (lambda (i) (bkA 7 i))) (LF (lambda (x) (list 'Lsyl x '(Lsyl anl anl)))))
 					(let*
@@ -498,16 +454,17 @@
 								(list 'mpbird (list 'noteqd (list '!! 'exeqd 'p2 (list '!! 'exeqd 'r2 (list '!! 'exeqd 'b (list '!! 'exeqd 'z (list '!! 'exeqd 'd (list '!! 'exeqd 'e (list 'Lsyl 'bkP4_emitP (h 6))))))))) (list 'Lsyl 'anr (sApp '(! p4c_entryNoSys L D m r mz p2 r2 b z d e) (h 1) (h 5)))))
 							(EX
 								(sApp 'p4c_entryIns (LF (h 1)) (LF (h 5)) (list 'mpbid (list 'Lsyl 'p4cP4_insP (LF (h 6))) '(Lsyl anr anl))))
-							(LT0 (list 'Lsyl 'anr (bkS_nApp 'p4cP4_phLt (list (list 'Lsyl 'anl (h 1)) (h 7))))))
+							(LT0 (list 'La1i (list 'ax_mp (bkM-lt 0 21) '(ax_mp pZeroNat p4cL_stTotal))))
+							(NOMM (list 'sylc 'p4c_noMmP (h 6) (sApp 'p4c_noMmSlot (sApp 'p4cI_entrySlot (h 1) (h 5)) '(La1i bkI_entryNat) '(La1i bk_nsMovI)))))
 						(let*
 							((P0 (list 'Lsyl 'anll EX)) (MM (list 'opsSym (list 'Lsyl 'anlr EX)))
-								(AW (bkS_nApp 'p4cP4_addrW (list (LF (h 1)) '(La1i pZeroNat) (LF LT0)))))
+								(AW (bkS_nApp 'p4cP4_addrW (list (LF (h 1)) '(La1i pZeroNat) LT0))))
 							(let*
-								((ST (list 'mpbid (list 'Lsyl 'bkK_k_x_state_0 MM) (bkS_nApp 'bkK_stMov (list (list 'Lsyl 'anll (LF (h 4))) (list 'mpbird (list 'Lsyl 'bkK_wordC P0) AW) (list 'Lsyl 'anr (LF (h 4))) '(La1i entryZeroWord) (list 'Lsyl 'anr EX))))) (PH2 (list 'mpbid (list 'Lsyl 'p4cK_phM MM) (list 'Lsyl '(! p4cP4_ph0 L D c0 r r2 m) (LF (h 7))))))
-								(let* ((POS (list '!! 'opsUseNat 'k2 '(La1i pZeroNat) (bkS_nApp 'p4cK_posSlot (list (list 'mEqTrd (list 'anwl P0) (list 'Lsyl 'bkLc_k_bk_addr_0 '(opsSym anrr))) (list 'mpbid (list 'Lsyl 'p4cK_phC '(opsSym anrr)) (list 'anwl PH2))))))) (let* ((INV (bkS_nApp 'p4cK_invI (list 'anr ST (list 'mpbid (list 'Lsyl 'p4cK_mM MM) (LF (h 5))) POS)))) (with-dummies (aux1 aux2) (bkE 7 (bkS_nApp 'p4cK_next (list (h 3) EXIT EMIT (list '!! 'iald 'p2 (list '!! 'iald 'r2 (list '!! 'iald 'm2 (list 'exp (list '!! 'iald 't3 (list 'exp INV))))))))))))))))))
+								((ST (list 'mpbid (list 'Lsyl 'bkK_k_x_state_0 MM) (bkS_nApp 'bkK_stMov (list (list 'Lsyl 'anll (LF (h 4))) (list 'mpbird (list 'Lsyl 'bkK_wordC P0) AW) (list 'Lsyl 'anr (LF (h 4))) '(La1i entryZeroWord) (list 'Lsyl 'anr EX))))) (PH2 (list 'Lsyl 'orl (stepK:p4cK-sinj 0 (list 'iand '(La1i mEqId) (list 'mEqTrd (list 'opsSym MM) (LF (h 7))))))))
+								(let* ((POS (list '!! 'opsUseNat 'k2 '(La1i pZeroNat) (bkS_nApp 'p4cK_posSlotA (list (list 'mEqTrd (list 'anwl P0) (list 'Lsyl 'bkLc_k_bk_addr_0 '(opsSym anrr))) (list 'mpbid (list 'Lsyl 'p4cK_paC '(opsSym anrr)) (list 'anwl PH2))))))) (let* ((INV (bkS_nApp 'p4cK_invI (list 'anr ST (list 'mpbid (list 'Lsyl 'p4cK_mM MM) (LF (h 5))) POS)))) (with-dummies (aux1 aux2) (bkE 7 (bkS_nApp 'p4cK_next (list (h 3) EXIT EMIT NOMM (list '!! 'iald 'p2 (list '!! 'iald 'r2 (list '!! 'iald 'm2 (list 'exp (list '!! 'iald 't3 (list 'exp INV))))))))))))))))))
 		# A NOP of the padding
 		(theorem F p4c_stepPad ((L D class) (c0 w tr p r m t k j set) (bound i set))
-			#"p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> word_below (p4c_total L) k -> pNat j -> paLT j bk_ten -> p = pAdd (bk_addr k) j -> bytes_seq (x_at (p4c_E L D) k) bk_ten -> A. i (pNat i -> ~ paLT i j -> paLT i bk_ten -> x_at (x_at (p4c_E L D) k) i = bk_nopB) -> p4c_ph L D c0 (ms k) r m -> p4c_next L D c0 tr t"
+			#"p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> word_below (p4c_total L) k -> pNat j -> paLT j bk_ten -> p = pAdd (bk_addr k) j -> bytes_seq (x_at (p4c_E L D) k) bk_ten -> A. i (pNat i -> ~ paLT i j -> paLT i bk_ten -> x_at (x_at (p4c_E L D) k) i = bk_nopB) -> p4c_pa L D c0 (ms k) r m -> p4c_next L D c0 tr t"
 			(mm1-proof
 				(let*
 					((h (lambda (n) (bkA 12 n))) (W (lambda (x) (list 'Lsyl x 'anll)))
@@ -522,7 +479,7 @@
 								(nj1 (list 'sylc 'pAddNat nj '(La1i tu1)))
 								(NS (lambda (ds) (cons '! (cons 'bk_nopNoSys (bkP2-cat '(m (bk_addr k) (x_at (p4c_E L D) k) j r) (list (if (mm1-equal? (car ds) 'p2) 'mz 'b)) ds))))))
 							(let* ((NSY (lambda (ds) (sApp (NS ds) SLOT npa (h 7) (h 8) NJ))))
-								(let* ((EXIT (list '!! 'iald 'b (list 'mpbird (list 'noteqd (bkS_nApp 'bkK_exitC (list '(La1i mEqId) (h 9) '(La1i mEqId)))) (list 'Lsyl 'anl (NSY '(n9 s9 b9 z9 d9 e9)))))) (EMIT (list 'mpbird (list 'noteqd (list '!! 'exeqd 'p2 (list '!! 'exeqd 'r2 (list '!! 'exeqd 'b (list '!! 'exeqd 'z (list '!! 'exeqd 'd (list '!! 'exeqd 'e (list 'Lsyl 'bkP4_emitP (h 9))))))))) (list 'Lsyl 'anr (NSY '(p2 r2 b z d e))))) (INSJ (list 'mpbid (list 'Lsyl 'p4cP4_insP (W (h 9))) '(Lsyl anr anl)))) (let* ((EX (sApp 'p4c_exNop (W SLOT) (W npa) (W (h 7)) (W (h 8)) (W NJ) INSJ))) (let* ((R2 (list 'Lsyl 'anlr EX)) (MM (list 'opsSym (list 'Lsyl 'anr EX)))) (let* ((PJ1 (list 'mEqTrd (list 'Lsyl 'anll EX) (list 'Daddass (W npa) (W nj) '(La1i tu1)))) (PH2 (list 'mpbid (list 'Lsyl 'p4cK_phM MM) (list 'mpbid (list 'Lsyl 'p4cK_phR (list 'opsSym R2)) (W (h 12))))) (MEM2 (list 'mpbid (list 'Lsyl 'p4cK_mM MM) (W (h 5)))) (ST (lambda (wd) (list 'mpbid (list 'Lsyl 'bkK_k_x_state_0 (V MM)) (bkS_nApp 'bkK_stSame (list (V (list 'Lsyl 'anll (W (h 4)))) wd (V (list 'Lsyl 'anr (W (h 4)))) (V R2))))))) (let* ((INV (lambda (wd pos) (bkS_nApp 'p4cK_invI (list '(Lsyl anr anl) (ST wd) (V MEM2) pos)))) (RW (bkS_nApp 'p4cK_ripLt (list (V (W (h 1))) (V (W nk)) (V (W lk)) (V (W nj1)) 'anr))) (RT (bkS_nApp 'p4cK_ripTen (list (V (W (h 1))) (V (W nk)) (V (W lk)))))) (let* ((CLT (list 'exp (INV (list 'mpbird (list 'Lsyl 'bkK_wordC (V PJ1)) (list 'sylc 'bkK_31w (list 'Lsyl 'anl RW) (list 'Lsyl 'anr RW))) (bkS_nApp 'p4cK_posPad (list (V (W (h 6))) (V (W nj1)) 'anr (V PJ1) (V (W (h 10))) (V (W (bkS_nApp 'bkP4_nopSh (list (h 7) (h 11))))) (V PH2)))))) (CEQ (let* ((P10 (list 'mEqTrd (V PJ1) '(Lsyl Taddeq2 anr)))) (list 'exp (INV (list 'mpbird (list 'Lsyl 'bkK_wordC P10) (list 'sylc 'bkK_31w (list 'Lsyl 'anl RT) (list 'Lsyl 'anr RT))) (list '!! 'opsUseNat 'k2 (list 'Lsyl 'pSuccNat (V (W nk))) (bkS_nApp 'p4cK_posSlot (list (list 'mEqTrd (list 'anwl P10) (list 'mEqTrd (list 'Lsyl 'bk_addrSucc (list 'anwl (V (W nk)))) (list 'Lsyl 'bkLc_k_bk_addr_0 '(opsSym anrr)))) (list 'mpbid (list 'Lsyl 'p4cK_phC '(opsSym anrr)) (list 'anwl (V PH2)))))))))) (CGT (let* ((vj (V (W nj))) (vlt (V (W (h 8)))) (tn '(La1i bkL_tenNat))) (list 'exp (list 'Lmpd (list 'mpbid (list 'sylc 'bkS_TltSucc tn vj) (list 'mpbid (list 'Lsyl 'ordLtCongR (list 'bkS_nadd1 vj)) 'anr)) (list 'eord (list 'exp (list 'sylc 'absurd (list 'anwl (list 'sylc 'bkK_asym vj vlt)) 'anr)) (list 'exp (list 'sylc 'absurd (list 'La1i '(ax_mp bkL_tenNat ordIrrefl)) (list 'mpbid (list 'Lsyl 'word_ltCongL '(opsSym anr)) (list 'anwl vlt)))))))))) (let* ((TRANS (list '!! 'iald 'p2 (list '!! 'iald 'r2 (list '!! 'iald 'm2 (list 'exp (list '!! 'iald 't3 (list 'exp (list 'Lmpd (list 'sylc 'bkS_Ttri '(La1i bkL_tenNat) (W nj1)) (list 'eord (list 'eord CEQ CLT) CGT)))))))))) (with-dummies (aux1 aux2 aux3 aux4) (bkE 12 (bkS_nApp 'p4cK_next (list (h 3) EXIT EMIT TRANS)))))))))))))))))
+								(let* ((EXIT (list '!! 'iald 'b (list 'mpbird (list 'noteqd (bkS_nApp 'bkK_exitC (list '(La1i mEqId) (h 9) '(La1i mEqId)))) (list 'Lsyl 'anl (NSY '(n9 s9 b9 z9 d9 e9)))))) (EMIT (list 'mpbird (list 'noteqd (list '!! 'exeqd 'p2 (list '!! 'exeqd 'r2 (list '!! 'exeqd 'b (list '!! 'exeqd 'z (list '!! 'exeqd 'd (list '!! 'exeqd 'e (list 'Lsyl 'bkP4_emitP (h 9))))))))) (list 'Lsyl 'anr (NSY '(p2 r2 b z d e))))) (INSJ (list 'mpbid (list 'Lsyl 'p4cP4_insP (W (h 9))) '(Lsyl anr anl)))) (let* ((EX (sApp 'p4c_exNop (W SLOT) (W npa) (W (h 7)) (W (h 8)) (W NJ) INSJ))) (let* ((R2 (list 'Lsyl 'anlr EX)) (MM (list 'opsSym (list 'Lsyl 'anr EX)))) (let* ((PJ1 (list 'mEqTrd (list 'Lsyl 'anll EX) (list 'Daddass (W npa) (W nj) '(La1i tu1)))) (PH2 (list 'mpbid (list 'Lsyl 'p4cK_paM MM) (list 'mpbid (list 'Lsyl 'p4cK_paR (list 'opsSym R2)) (W (h 12))))) (MEM2 (list 'mpbid (list 'Lsyl 'p4cK_mM MM) (W (h 5)))) (ST (lambda (wd) (list 'mpbid (list 'Lsyl 'bkK_k_x_state_0 (V MM)) (bkS_nApp 'bkK_stSame (list (V (list 'Lsyl 'anll (W (h 4)))) wd (V (list 'Lsyl 'anr (W (h 4)))) (V R2))))))) (let* ((INV (lambda (wd pos) (bkS_nApp 'p4cK_invI (list '(Lsyl anr anl) (ST wd) (V MEM2) pos)))) (RW (bkS_nApp 'p4cK_ripLt (list (V (W (h 1))) (V (W nk)) (V (W lk)) (V (W nj1)) 'anr))) (RT (bkS_nApp 'p4cK_ripTen (list (V (W (h 1))) (V (W nk)) (V (W lk)))))) (let* ((CLT (list 'exp (INV (list 'mpbird (list 'Lsyl 'bkK_wordC (V PJ1)) (list 'sylc 'bkK_31w (list 'Lsyl 'anl RW) (list 'Lsyl 'anr RW))) (bkS_nApp 'p4cK_posPadA (list (V (W (h 6))) (V (W nj1)) 'anr (V PJ1) (V (W (h 10))) (V (W (bkS_nApp 'bkP4_nopSh (list (h 7) (h 11))))) (V PH2)))))) (CEQ (let* ((P10 (list 'mEqTrd (V PJ1) '(Lsyl Taddeq2 anr)))) (list 'exp (INV (list 'mpbird (list 'Lsyl 'bkK_wordC P10) (list 'sylc 'bkK_31w (list 'Lsyl 'anl RT) (list 'Lsyl 'anr RT))) (list '!! 'opsUseNat 'k2 (list 'Lsyl 'pSuccNat (V (W nk))) (bkS_nApp 'p4cK_posSlotA (list (list 'mEqTrd (list 'anwl P10) (list 'mEqTrd (list 'Lsyl 'bk_addrSucc (list 'anwl (V (W nk)))) (list 'Lsyl 'bkLc_k_bk_addr_0 '(opsSym anrr)))) (list 'mpbid (list 'Lsyl 'p4cK_paC '(opsSym anrr)) (list 'anwl (V PH2)))))))))) (CGT (let* ((vj (V (W nj))) (vlt (V (W (h 8)))) (tn '(La1i bkL_tenNat))) (list 'exp (list 'Lmpd (list 'mpbid (list 'sylc 'bkS_TltSucc tn vj) (list 'mpbid (list 'Lsyl 'ordLtCongR (list 'bkS_nadd1 vj)) 'anr)) (list 'eord (list 'exp (list 'sylc 'absurd (list 'anwl (list 'sylc 'bkK_asym vj vlt)) 'anr)) (list 'exp (list 'sylc 'absurd (list 'La1i '(ax_mp bkL_tenNat ordIrrefl)) (list 'mpbid (list 'Lsyl 'word_ltCongL '(opsSym anr)) (list 'anwl vlt)))))))))) (let* ((TRANS (list '!! 'iald 'p2 (list '!! 'iald 'r2 (list '!! 'iald 'm2 (list 'exp (list '!! 'iald 't3 (list 'exp (list 'Lmpd (list 'sylc 'bkS_Ttri '(La1i bkL_tenNat) (W nj1)) (list 'eord (list 'eord CEQ CLT) CGT)))))))))) (with-dummies (aux1 aux2 aux3 aux4) (bkE 12 (bkS_nApp 'p4cK_next (list (h 3) EXIT EMIT (list 'sylc 'p4c_noMmP (h 9) (sApp 'p4c_noMmNop SLOT npa (h 7) (h 8) NJ)) TRANS)))))))))))))))))
 		# Address 0 holds no instruction
 		(theorem F p4c_stepDead ((L D class) (c0 w tr p r m t set))
 			#"p4c_ok L D -> p4c_init L D c0 w -> a64_cfg p r m tr t -> x_state m p r -> p4c_mem L D m -> p = mz -> p4c_next L D c0 tr t"
@@ -534,7 +491,7 @@
 							(DX (list 'La1i '(! p4c_deadNo m r m m m b n9 s9 b9 z9 d9 e9))))
 						(with-dummies (aux1)
 							(bkE 6
-								(bkS_nApp 'p4cK_next (list (h 3) (list '!! 'iald 'b (list 'mpbird (list 'noteqd (bkS_nApp 'bkK_exitC (list '(La1i mEqId) (h 6) '(La1i mEqId)))) (list 'Lsyl 'anl (list 'Lsyl 'anr DX)))) (list 'mpbird (list 'noteqd (list '!! 'exeqd 'p2 (list '!! 'exeqd 'r2 (list '!! 'exeqd 'b (list '!! 'exeqd 'z (list '!! 'exeqd 'd (list '!! 'exeqd 'e (list 'Lsyl 'bkP4_emitP (h 6))))))))) (list 'Lsyl 'anr (list 'Lsyl 'anr (DN 'm 'm 'm 'm)))) (list '!! 'iald 'p2 (list '!! 'iald 'r2 (list '!! 'iald 'm2 (list 'exp (list 'sylc 'absurd (list 'Lsyl 'anl (DN 'p2 'r2 'm2 'm)) (list 'mpbid (list 'Lsyl 'p4cP4_insP (list 'Lsyl (h 6) 'anl)) 'anr))))))))))))))
+								(bkS_nApp 'p4cK_next (list (h 3) (list '!! 'iald 'b (list 'mpbird (list 'noteqd (bkS_nApp 'bkK_exitC (list '(La1i mEqId) (h 6) '(La1i mEqId)))) (list 'Lsyl 'anl (list 'Lsyl 'anr DX)))) (list 'mpbird (list 'noteqd (list '!! 'exeqd 'p2 (list '!! 'exeqd 'r2 (list '!! 'exeqd 'b (list '!! 'exeqd 'z (list '!! 'exeqd 'd (list '!! 'exeqd 'e (list 'Lsyl 'bkP4_emitP (h 6))))))))) (list 'Lsyl 'anr (list 'Lsyl 'anr (DN 'm 'm 'm 'm)))) (list 'sylc 'p4c_noMmP (h 6) '(La1i p4c_noMm0)) (list '!! 'iald 'p2 (list '!! 'iald 'r2 (list '!! 'iald 'm2 (list 'exp (list 'sylc 'absurd (list 'Lsyl 'anl (DN 'p2 'r2 'm2 'm)) (list 'mpbid (list 'Lsyl 'p4cP4_insP (list 'Lsyl (h 6) 'anl)) 'anr))))))))))))))
 		# Jump phases: intro, next slot, builders of the three phase families, slots
 		(theorem F p4cP4_k_phJmp_3 ((L D M T Q class) (c0 r m set) (Xc Yc class))
 			#"Xc = Yc -> (p4c_phJmp L D c0 Xc M T Q r m <-> p4c_phJmp L D c0 Yc M T Q r m)"
