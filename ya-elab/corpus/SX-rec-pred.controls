@@ -1,0 +1,28 @@
+{
+	"spec": [
+		[
+			"pred-grows",
+			"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X -> pNat (natv Z) /\\ paLT (natv Z) (natv X) $;",
+			"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X -> pNat (natv Z) /\\ paLT (natv X) (natv Z) $;"
+		],
+		[
+			"pred-at-zero",
+			"theorem rec_natPredDec (X Z: class): $ sx_isNat X /\\ ~ X = sx_Z -> Z = nat_pred X",
+			"theorem rec_natPredDec (X Z: class): $ sx_isNat X -> Z = nat_pred X"
+		]
+	],
+	"source": [
+		[
+			"pred-not-below",
+			[
+				[
+					"SX/rec/pred.scm",
+					"(mpbid (Lsyl ordLtCongR (sylc sxa_predV (Lsyl anl anl) (Lsyl anr anl))) (Lsyl ordLtSuccSelf ,pn))",
+					"(Lsyl ordLtSuccSelf ,pn)"
+				]
+			],
+			"SX/rec/pred",
+			"rec_natPredDec"
+		]
+	]
+}

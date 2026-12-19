@@ -24,6 +24,7 @@ R3.1.3 fast none R3.1.3/yair/verified R3.1.3/yair/verified.mm0
 R3.2.2 fast none R3.2.2/r322 R3.2.2/r322.mm0
 M-hello.1 fast none M-hello.1/compose/m1 M-hello.1/compose/m1.mm0
 SX-enc fast none SX/enc/check SX/enc/check.mm0
+SX-bridge fast none SX/bridge/bridge SX/bridge/bridge.mm0
 R3.1.1 all none R3.1.1/r311 R3.1.1/r311.mm0
 R3.1.2 all none R3.1.2/r312 R3.1.2/r312.mm0
 R3.1.2-instance all none R3.1.2/r311 R3.1.2/r311.mm0
@@ -45,6 +46,7 @@ SX-export fast none SX/export/test/prefixed SX/export/test/prefixed.mm0
 SX-export-reuse fast none SX/export/test/reuse SX/export/test/reuse.mm0
 SX-export-sized fast none SX/export/test/sized SX/export/test/sized.mm0
 SX-rec fast none SX/rec/check SX/rec/check.mm0
+SX-rec-r34 fast none SX/rec/r34 SX/rec/r34.mm0
+SX-rec-pred fast none SX/rec/pred SX/rec/pred.mm0
 SX-pilot fast none SX/cc/pilot/sqrt SX/cc/pilot/sqrt.mm0
 SX-full fast none SX/cc/full/all SX/cc/full/all.mm0
-SX-rec-r34 fast none SX/rec/r34 SX/rec/r34.mm0
