@@ -36,6 +36,7 @@ struct vm {
    size_t job;         /* its job in flight, or SIZE_MAX */
    int took;           /* whether it took a job */
    struct par *ran;    /* a par-run's finished jobs, from room_of to fn */
+   struct prof *prof;  /* YA_PROF's profile, see prof.h */
 };
 
 /* the VM running on this thread */
