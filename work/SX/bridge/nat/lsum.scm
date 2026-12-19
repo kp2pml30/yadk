@@ -5,7 +5,7 @@
 		(SX bridge nat tac)
 		(only (SX bridge nat arith) up ind1 pr-I pr-E)
 		(prefix (only (SX bridge nat lcase) F) SX/bridge/nat/lcase:))
-	(export F ls-parts ls-text ls-pf)
+	(export F ls-parts ls-text ls-pf lst-all ih with-sets tsub len-nil)
 	(begin
 		(define F (unit "SX/bridge/nat/lsum"))
 		(import-unit F SX/bridge/nat/lcase:F)

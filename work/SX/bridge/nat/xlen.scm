@@ -21,7 +21,7 @@
 						(iand ,(an 'r 'l) (mpbird (Lsyl word_ltCongL ,(an 'r 'r)) ,(an 'l 'r))))))
 				`(Lsyl (!! opsUseNat m (Lsyl natvNat anl) (mpbid (Lsyl sxx_elEq ,(an 'r 'r)) (Lsyl sx_elOf ,mT))) ,abT)))
 		(theorem F pub sxa_seqBytes ((S N class)) #"seq_of S N sxa_byteV -> bytes_seq S N"
-			'(mpbid (aneqd (aneqd (La1i biid) (!! aleqd i @ !! aleqd b @ imeqd (La1i biid) (aneqd (La1i biid) (La1i (!! mBeta w word_belowCong))))) (La1i biid)) Lid))
+			'(mpbid (aneqd (aneqd (aneqd (aneqd (La1i biid) (!! aleqd t (La1i biid))) (La1i biid)) (!! aleqd i @ !! aleqd b @ imeqd (La1i biid) (aneqd (La1i biid) (La1i (!! mBeta w word_belowCong))))) (!! aleqd i @ !! aleqd b @ !! aleqd c (La1i biid))) Lid))
 		(define (ls-psi) '(sx_isList U (ws_fst (cv p))))
 		(theorem F pub sxa_listSub ((T U L class) (bound x set) (h #"x ec. T -> x e. U")) #"sx_isList T L -> sx_isList U L"
 			`(Lmpd (La1i sx_isNat_Z) ,(lst-all (ls-psi) 'T '(La1i sx_isList_Nil)
@@ -38,4 +38,4 @@
 		(theorem F pub sxa_xLenV ((L class)) #"sx_isList sxa_byteT L -> natv (c_x_len L) = x_len (sxb_ix (sxb_natl L))"
 			(lets ((nL `(Lsyl (!! sxa_listSub x (Lsyl (sylc (!! sx_abI w v (Lsyl sx_indCong Lid)) (Lsyl sx_indSet Lid) Lid) (!! sxa_byteNat x))) Lid))
 					(sq `(Lsyl sxa_seqBytes (Lsyl (!! sxb_bytesSeq i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1 (!! sxa_byteNat a1) (!! sxa_byteIn a1)) Lid))))
-				(tr `(Lsyl Teqcom (Lsyl sxa_bytesLenV ,nL)) `(Lsyl Teqcom (Lsyl x_seqLength ,sq)) `(Lsyl bkR_len (Lsyl sxb_bytesIx ,nL)))))))
+				(tr `(Lsyl Teqcom (Lsyl sxa_bytesLenV ,nL)) `(Lsyl Teqcom (Lsyl x_seqLength ,sq)) `(Lsyl bkR_len (Lsyl (!! sxb_bytesIx i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1 k1) ,nL)))))))
