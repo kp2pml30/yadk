@@ -90,20 +90,29 @@
 						(and (= (length (car x)) (length ds)) (all (λ (p) (mmb-object? (car p) (cdr p))) (zip cons (car x) ds)))))))
 
 		# the options of a run a unit's elaboration depends on, which its key covers; a job gets no others
+		# but proofs, whether its outcomes keep their proofs, which only --emit and --mmu read: its
+		# pieces are its output, and --negative-control reads only those of failed theorems, whose unit
+		# the run elaborates itself
 		(define result-options '(store fuel param format))
+
+		(define (proofs? run) (and (or (opt run 'emit) (opt run 'mmu)) #t))
+
+		# an outcome (NAME PROOF STEPS PUBLIC DECL) without its proof
+		(define (proofless o) (if (or (error? o) (error? (cadr o))) o (cons (car o) (cons #t (cddr o)))))
 
 		# a job: unit i elaborated on the results of the jobs it depends on, rs. → 'world when an importer
 		# cannot go by the unit's steps: it, or one of those, changed its Lisp world, or stopped at a
-		# declaration other than a theorem; or (IFACES RESULT), IFACES ((INDEX . STEPS) ...) of the job
-		# units of its closure and its own, RESULT (PIECES OUTS SHARED), or #false when a theorem failed
+		# declaration other than a theorem; or (((i . STEPS)) RESULT), STEPS its own, RESULT (PIECES OUTS
+		# SHARED), or #false when a theorem failed. rs are those of the job units of its closure, as
+		# job-share gives them
 		(define (unit-job run S table i rs)
 			(if (memq 'world rs)
 				'world
-				(lets ((ifaces (fold (λ (acc r) (fold (λ (acc p) (if (assq (car p) acc) acc (cons p acc))) acc (car r))) '() rs))
+				(lets ((ifaces (map car rs))
 						(u (get table i #f))
 						(key "unit"))
 					(if (null? (own-items u))
-						(list (cons (cons i '()) ifaces) (list '() '() 0))
+						(list (list (cons i '())) (list '() '() 0))
 						(lets ((outs pubs prof (run-decls run S (job-decls table i key ifaces)))
 								# the end of the unit takes the key off its entries when its world changed
 								(own (filter (λ (e) (equal? (cadddr e) key)) pubs))
@@ -112,9 +121,12 @@
 								(entry (and (pair? r) (get (cadddr r) key #f))))
 							(cond
 								((or (null? own) (any error? outs)) 'world)
-								(failed (list (cons (cons i (map (λ (e) (take e 2)) own)) ifaces) #f))
-								(entry (list (cons (cons i (reverse (cadr entry))) ifaces) (list (reverse (car entry)) outs (caddr r))))
+								(failed (list (list (cons i (map (λ (e) (take e 2)) own))) #f))
+								(entry (list (list (cons i (reverse (cadr entry)))) (list (reverse (car entry)) (if (opt run 'proofs) outs (map proofless outs)) (caddr r))))
 								(else 'world)))))))
+
+		# what a job gives the jobs depending on it: 'world, or its own (INDEX . STEPS) list, not its pieces
+		(define (job-share r) (if (pair? r) (car r) r))
 
 		# the units of table whose result may be an entry, as an ff: with their closures they are for
 		# jobs, and none runs MM1 Lisp between its declarations
@@ -153,17 +165,11 @@
 												(fold (λ (c j) (ff-fold (λ (c k v) (put c k #t)) (put c j #t) (get memo j empty))) empty (unit-imports (get table i #f))))))))
 							empty is))
 					(job (fold (λ (ff i) (put ff i (and (not (get hit i #f)) (get ok i #f) (ff-fold (λ (a k v) (and a (get ok k #f))) #t (get closure i empty))))) empty is))
-					# the nearest job units i depends on, through hits
-					(deps (λ (i)
-						(let loop ((js (unit-imports (get table i #f))) (seen empty) (out '()))
-							(cond
-								((null? js) (reverse out))
-								((get seen (car js) #f) (loop (cdr js) seen out))
-								((get job (car js) #f) (loop (cdr js) (put seen (car js) #t) (cons (car js) out)))
-								(else (loop (append (unit-imports (get table (car js) #f)) (cdr js)) (put seen (car js) #t) out))))))
+					# the job units of i's closure, each of whose jobs gives it only its own steps
+					(deps (λ (i) (reverse (ff-fold (λ (out k v) (if (get job k #f) (cons k out) out)) '() (get closure i empty)))))
 					(js (filter (λ (i) (get job i #f)) is))
-					(jrun (fold (λ (ff k) (put ff k (opt run k))) empty result-options))
-					(rs (zip cons js (if (null? js) '() (par-dag (λ (i rs) (unit-job jrun S table i rs)) (map (λ (i) (cons i (deps i))) js)))))
+					(jrun (fold (λ (ff k) (put ff k (opt run k))) (put empty 'proofs (proofs? run)) result-options))
+					(rs (zip cons js (if (null? js) '() (par-dag (λ (i rs) (unit-job jrun S table i rs)) (map (λ (i) (cons i (deps i))) js) job-share))))
 					# an entry is of a run in which no import changed its Lisp world, which its key, of
 					# the interfaces of the imports, does not say
 					(worlds (map car (filter (λ (ir) (eq? (cdr ir) 'world)) rs)))

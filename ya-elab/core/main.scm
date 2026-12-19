@@ -193,10 +193,13 @@
 
 		(define (run-store run) (if (eq? (opt run 'store) 'c) c-store reference-store))
 
-		# the declarations of run as run-decls takes them: with a cache or more than 1 job, units read from
-		# the cache or elaborated in jobs first
+		# the declarations of run as run-decls takes them: units read from the cache or elaborated in jobs
+		# first, even with 1 job and no cache, so that the run holds each unit's pieces, not its proofs.
+		# But for --profile and (fix main)'s watch, which jobs have not, those go in the run itself, with
+		# 1 job and no cache
 		(define (ready-decls sys run)
-			(if (and (or (opt run 'cache) (> (par-jobs sys) 1)) (not (opt run 'only)))
+			(if (and (not (opt run 'only))
+					(or (opt run 'cache) (> (par-jobs sys) 1) (not (or (opt run 'profile) (opt run 'watch)))))
 				(par-decls sys run (run-store run) (opt run 'decls))
 				(opt run 'decls)))
 
@@ -289,6 +292,7 @@
 			(lets ((out (opt run 'out)) (mmb? (and out (string-suffix? ".mmb" out))))
 				(cond
 					((and (opt run 'strip) (not mmb?)) "--strip is for --out FILE.mmb")
+					((and (opt run 'repeat) (not (opt run 'only))) "--repeat is for --only NAME")
 					((and (opt run 'control) mmb?) "--negative-control writes MMU only, not --out FILE.mmb")
 					(else (put run 'format (if (or mmb? (not out)) 'mmb 'mmu))))))
 

@@ -200,10 +200,31 @@ Value interning and conversions
 
       # interner state, kept by the runtime: (symbol-tree . code-tree)
 
-      # (sym ...) ((bcode . value) ...) → interner
+      # syms → their count if their names descend strictly, else #false
+      (define (descending syms)
+         (let loop ((syms syms) (n 0))
+            (cond
+               ((null? syms) n)
+               ((null? (cdr syms)) (+ n 1))
+               ((memq (compare (symbol->string (car syms)) (symbol->string (cadr syms))) '(#false 0)) #false)
+               (else (loop (cdr syms) (+ n 1))))))
+
+      # the first n of descending syms → a tree of them, the greater on the left as put-symbol puts them, the rest
+      (define (sorted->tree syms n)
+         (if (eq? n 0)
+            (values #false syms)
+            (lets ((nl (>> (- n 1) 1))
+                   (l syms (sorted->tree syms nl))
+                   (r rest (sorted->tree (cdr syms) (- n 1 nl))))
+               (values (cons-tree l (car syms) r) rest))))
+
+      # (sym ...) ((bcode . value) ...) → interner, faster for syms in descending order
       (define (make-interner symbol-list codes)
          (cons
-            (fold put-symbol empty-symbol-tree symbol-list)
+            (let ((n (descending symbol-list)))
+               (if n
+                  (lets ((tree _ (sorted->tree symbol-list n))) tree)
+                  (fold put-symbol empty-symbol-tree symbol-list)))
             (fold (λ (codes pair) (insert-code codes (car pair) (cdr pair))) #false codes)))
 
       # interner string|(string ...)|bytecode → interner' symbol|(symbol ...)|bytecode
