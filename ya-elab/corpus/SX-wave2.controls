@@ -101,6 +101,16 @@
 			"finiteNat q -> (bk_nth (sxb_irl Ed (c_p4c_jcode X1 X2 X)) q E <-> p4c_jcode L N (sxbj_il Id X) q E)"
 		],
 		[
+			"insn-shifted",
+			"(c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 X)) Q E <-> p4c_ins L D J M T Q E",
+			"(c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 X)) Q E <-> p4c_ins L D J M T (ms Q) E"
+		],
+		[
+			"dvcelltop-shifted",
+			"c_r34_blocks M = sx_Some X1 ->\n  sx_isNat N -> paLT (natv N) (natv (list_len (c_p4c_DV__at_cv_eq X1 X2))) ->\n  p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv N) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) N sx_Z))",
+			"c_r34_blocks M = sx_Some X1 ->\n  sx_isNat N -> paLT (natv N) (natv (list_len (c_p4c_DV__at_cv_eq X1 X2))) ->\n  p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv N) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) (nat_inc N) sx_Z))"
+		],
+		[
 			"xgpre-one-more",
 			"sxb_bytes (c_xg_pre X N) = xg_pre E (natv N)",
 			"sxb_bytes (c_xg_pre X N) = xg_pre E (ms (natv N))"
