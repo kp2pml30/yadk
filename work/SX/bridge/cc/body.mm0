@@ -1,0 +1,16 @@
+import "walk.mm0";
+import "nat.mm0";
+--| The term decoder as a graph, for the Option of a body
+def sxbb_tmG (K: class) {.x: set}: class = $ sxb_fn x (sxb_tm (sxb_cvG K) x) $;
+--| Block `J` of the block list `L`, `mz` past its end; `hS` stands for the blocks' sizedness, `hG` for the code values'
+--| sethood, `hP` for `nat_pred`'s homomorphism
+theorem sxbb_at (T K L J: class) {a g p: set} (hS: $ a ec. sxt_c_Block T -> sx_sized a $)
+  (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $) (hP: $ sx_isNat p -> ~ p = sx_Z -> ms (natv (nat_pred p)) = natv p $):
+  $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> bk_at (sxb_gl (sxb_blkG K) L) (natv J) = sxb_opt (sxb_blkG K) mz (c_bk_at L J) $;
+--| Its body and signature; past the end `mz` and `cz`
+theorem sxbb_body (T K L J: class) {a g p: set} (hS: $ a ec. sxt_c_Block T -> sx_sized a $)
+  (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $) (hP: $ sx_isNat p -> ~ p = sx_Z -> ms (natv (nat_pred p)) = natv p $):
+  $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> bk_body (sxb_gl (sxb_blkG K) L) (natv J) = sxb_opt (sxbb_tmG K) mz (c_bk_body L J) $;
+theorem sxbb_sig (T K L J: class) {a g p: set} (hS: $ a ec. sxt_c_Block T -> sx_sized a $)
+  (hG: $ g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g) $) (hP: $ sx_isNat p -> ~ p = sx_Z -> ms (natv (nat_pred p)) = natv p $):
+  $ sx_isc_IrList (sxt_c_Block T) L -> sx_isNat J -> bk_sig (sxb_gl (sxb_blkG K) L) (natv J) = sxb_ty (c_bk_sig L J) $;
