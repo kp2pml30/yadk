@@ -120,6 +120,13 @@ find "$s/x-pinned" -name '*.mm0' -exec sed -i 's/^def Tb0 (A:class): class = \$ 
 "$lisp" ya-elab/mm0-join.scm "$s/x-pinned.mm0" "$s/x-pinned.joined.mm0"
 grep -q '^def Tb0 (A:class): class = \$ pAdd A (ms A) \$;$' "$s/x-pinned.joined.mm0" || fail "x-pinned: unchanged"
 rejected x-pinned 'def Tb0 is not the expected one' extract "$s/x-pinned.joined.mm0" "$s/x-pinned.mm0" "$s/x-pinned" x-pinned
+# the end to end theorems the commands rest on: sxc_e2e (sx-prem's premises to R3), sxc_bk_e2e (yaircc's)
+for u in e2e bke2e; do
+	"$prove" "$t/$u.scm" "$t/$u.mm0" >"$s/$u.log" 2>&1 || { cat "$s/$u.log" >&2; fail "$u"; }
+	echo "ok: $u"
+done
+# prem/check.sh: sx-prem's premises, decoders and controls
+YA_ELAB=$lisp YA_PROVE=$prove bash "$t/prem/check.sh"
 # wasmcc.sh: its decoder; its end to end run with WASMCC_E2E=1
 YA_PROVE=$prove bash "$t/wasmcc-check.sh"
 # yaircc.sh: its translation and refusals; its end to end runs with YAIRCC_E2E=1
