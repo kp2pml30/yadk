@@ -92,7 +92,7 @@
 			"src-e3-pad-6",
 			[
 				["SX/cc/bk/emit.scm", "(Cons ,d ,(c-bk-pad 7))", "(Cons ,d ,(c-bk-pad 6))"],
-				["SX/cc/export/bk/emit.mm0", "(sx_Cons X3 (c_bk_pad (sx_B1 (sx_B1 (sx_B1 sx_Z)))))", "(sx_Cons X3 (c_bk_pad (sx_B0 (sx_B1 (sx_B1 sx_Z)))))"]
+				["SX/cc/full/bk/emit.mm0", "(sx_Cons X3 (c_bk_pad (sx_B1 (sx_B1 (sx_B1 sx_Z)))))", "(sx_Cons X3 (c_bk_pad (sx_B0 (sx_B1 (sx_B1 sx_Z)))))"]
 			],
 			"SX/bridge/cc/emit",
 			"sxc_bk_e3"
@@ -101,7 +101,7 @@
 			"src-pad-zeros",
 			[
 				["SX/cc/bk/emit.scm", "(list-rep n (c-bk-nopB))", "(list-rep n 0)"],
-				["SX/cc/export/bk/emit.mm0", "def c_bk_pad (X1: class): class = $ list_rep X1 c_bk_nopB $;", "def c_bk_pad (X1: class): class = $ list_rep X1 sx_Z $;"]
+				["SX/cc/full/bk/emit.mm0", "def c_bk_pad (X1: class): class = $ list_rep X1 c_bk_nopB $;", "def c_bk_pad (X1: class): class = $ list_rep X1 sx_Z $;"]
 			],
 			"SX/bridge/cc/emit",
 			"sxc_bk_pad"
@@ -110,7 +110,7 @@
 			"src-header-align-first",
 			[
 				["SX/cc/wr.scm", "(list-append (c-wr-ehdr) (list-append (c-wr-le64 s) (list-append (c-wr-le64 s) (c-wr-align))))", "(list-append (c-wr-ehdr) (list-append (c-wr-align) (list-append (c-wr-le64 s) (c-wr-le64 s))))"],
-				["SX/cc/export/wr.mm0", "$ list_append c_wr_ehdr (list_append (c_wr_le64 X1) (list_append (c_wr_le64 X1) c_wr_align)) $;", "$ list_append c_wr_ehdr (list_append c_wr_align (list_append (c_wr_le64 X1) (c_wr_le64 X1))) $;"]
+				["SX/cc/full/wr.mm0", "$ list_append c_wr_ehdr (list_append (c_wr_le64 X1) (list_append (c_wr_le64 X1) c_wr_align)) $;", "$ list_append c_wr_ehdr (list_append c_wr_align (list_append (c_wr_le64 X1) (c_wr_le64 X1))) $;"]
 			],
 			"SX/bridge/cc/emit",
 			"sxc_wr_headerW"
@@ -119,7 +119,7 @@
 			"src-rex-r-times-8",
 			[
 				["SX/cc/x86.scm", "(nat-add (c-x-rexW) (nat-add (nat-mul 4 r) b))", "(nat-add (c-x-rexW) (nat-add (nat-mul 8 r) b))"],
-				["SX/cc/export/x86.mm0", "$ nat_add c_x_rexW (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B1 sx_Z))) X1) X2) $;", "$ nat_add c_x_rexW (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) X1) X2) $;"]
+				["SX/cc/full/x86.mm0", "$ nat_add c_x_rexW (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B1 sx_Z))) X1) X2) $;", "$ nat_add c_x_rexW (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) X1) X2) $;"]
 			],
 			"SX/bridge/cc/emitv",
 			"sxc_rexV"

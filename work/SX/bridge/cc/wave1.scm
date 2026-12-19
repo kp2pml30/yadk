@@ -12,6 +12,7 @@
 		(prefix (only (SX bridge cc inj) F) SX/bridge/cc/inj:)
 		(prefix (only (SX bridge cc tabinv) F) SX/bridge/cc/tabinv:)
 		(prefix (only (SX bridge cc next) F) SX/bridge/cc/next:)
+		(prefix (only (SX bridge cc size) F) SX/bridge/cc/size:)
 		(prefix (only (SX cc full all) F) SX/cc/full/all:))
 	(export F)
 	(begin
@@ -25,4 +26,5 @@
 		(import-unit F SX/bridge/cc/inj:F)
 		(import-unit F SX/bridge/cc/tabinv:F)
 		(import-unit F SX/bridge/cc/next:F)
+		(import-unit F SX/bridge/cc/size:F)
 		(import-unit F SX/cc/full/all:F)))
