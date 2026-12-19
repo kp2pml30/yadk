@@ -19,7 +19,7 @@
 			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-tvars sx-fn-params sx-fn-result sx-fn-fn-params sx-fn-body
 			sx-reserved-prefixes)
 		(only (SX enc gen) sx-symbol-decls sx-sym-ne-decls)
-		(only (SX rec gen) rec-fn rec-cong-table rec-cong-add)
+		(only (SX rec gen) rec-fn rec-cong-table rec-cong-add rec-set-rules)
 		(only (core mm1) with-dummies)
 		(SX export util)
 		(SX export prove))
@@ -630,17 +630,83 @@
 				((get table (car e) #f) => (λ (r) (chain (car r) (args (cdr e) (cdr r)))))
 				(else (fail no "no congruence for " (car e)))))
 
-		# def NAME, and its congruence NAMEEq when it has arguments; (values ITEMS TABLE)
-		(define (def-items no table name formals value)
-			(let ((d (list 'pub (list 'def name (map (λ (x) (reg x 'class)) formals) '(class ()) '() value) #f)) (n (length formals)))
-				(if (= n 0)
-					(values (list d) table)
-					(lets ((ys (map (λ (j) (sym "Y" j)) (iota1 n)))
-							(eq (sym name "Eq"))
-							(stmt (implies (mapn (λ (x y) (list 'wceq x y)) formals ys) (list 'wceq (cons name formals) (cons name ys))))
-							(pf (curry n (cong-walk no table (mapn (λ (x j) (cons x (acc n j))) formals (iota1 n)) value 'c 0))))
-						(values (list d (list 'pub (list 'theorem eq (map (λ (x) (reg x 'class)) (append formals ys)) '() stmt) pf))
-							(put table name (cons eq (map (λ (_) 'c) formals))))))))
+		(define (close-hyps n pf) (if (= n 0) (list 'ax_mp 'tru pf) (curry n pf)))
+
+		# --Sethood: G -> ws_isSet E by rules (HEAD LEMMA K ...), K s (a set premise) or - (none); a def's
+		# NAMESet is in TABLE under that name, whose key no term has
+		(define set-rules (append '((ws_fst sxx_fstSet s) (ws_snd sxx_sndSet s) (ws_if sxx_ifSet - s s)) rec-set-rules))
+		(define (env-set-rule env h)
+			(let ((t (env-term env h)))
+				(and t
+					(any
+						(λ (nm)
+							(let ((s (env-thm env nm)))
+								(and s (null? (cadddr s)) (= (length (caddr s)) (length (term-args t)))
+									(let count ((c (list-ref s 4)) (k 0))
+										(if (and (pair? c) (eq? (car c) 'wi))
+											(count (caddr c) (+ k 1))
+											(and (or (= k 0) (= k (length (term-args t))))
+												(cons h (cons nm (map (λ (_) (if (= k 0) '- 's)) (term-args t))))))))))
+						(list (sym h "_set") (sym h "Set"))))))
+		(define (env-unfold env e)
+			(let ((d (env-term env (car e))))
+				(and d (eq? (car d) 'def) (list-ref d 5) (null? (list-ref d 4)) (all (λ (b) (eq? (binder-kind b) 'reg)) (caddr d))
+					(subst-term (list-ref d 5) (mapn cons (map binder-name (caddr d)) (cdr e))))))
+		# LEAVES ((TERM . PROOF) ...), the proofs of G -> ws_isSet TERM; #false when no rule applies
+		# REC (G . LEMMA): rec_app G T by LEMMA T, ws_isSet (rec_app G T)
+		(define (set-walk env table leaves e . rec)
+			(let go ((e e))
+				(cond
+					((assoc e leaves) => cdr)
+					((not (pair? e)) #f)
+					((and (pair? rec) (eq? (car e) 'rec_app) (equal? (cadr e) (caar rec))) (list 'La1i (list '! (cdar rec) (caddr e))))
+					((or (let ((r (get table (sym (car e) "Set") #f))) (and r (cons (car e) r))) (assq (car e) set-rules) (env-set-rule env (car e)))
+						=> (λ (r)
+							(and (= (length (cdr e)) (length (cddr r)))
+								(let ((ps (mapn (λ (a k) (if (eq? k 's) (go a) 'none)) (cdr e) (cddr r))))
+									(and (all (λ (p) p) ps) (apply-hyps (cadr r) (filter (λ (p) (not (eq? p 'none))) ps)))))))
+					((env-unfold env e) => go)
+					(else #f))))
+		# TABLE with the sethood H_set of each def H in ITEMS
+		(define (register-sets table items)
+			(fold
+				(λ (table it)
+					(let ((d (cadr it)))
+						(if (and (eq? (car d) 'theorem) (null? (cadddr d)) (pair? (list-ref d 4)) (memq (car (list-ref d 4)) '(wi ws_isSet)))
+							(let count ((c (list-ref d 4)) (k 0))
+								(cond
+									((eq? (car c) 'wi) (count (caddr c) (+ k 1)))
+									((and (pair? (cadr c)) (eq? (sym (car (cadr c)) "_set") (cadr d)) (or (= k 0) (= k (length (cdr (cadr c))))))
+										(put table (sym (car (cadr c)) "Set") (cons (cadr d) (map (λ (_) (if (= k 0) '- 's)) (cdr (cadr c))))))
+									(else table)))
+							table)))
+				table items))
+		# NAMESet (FORMALS): ws_isSet X1 -> .. -> ws_isSet (NAME FORMALS), when the walk proves it; (values ITEMS TABLE)
+		(define (set-items env table name formals value)
+			(lets ((n (length formals))
+					(pf (set-walk env table (mapn (λ (x j) (cons x (acc n j))) formals (iota1 n)) value)))
+				(if (not pf)
+					(values '() table)
+					(values
+						(list (list 'pub (list 'theorem (sym name "Set") (map (λ (x) (reg x 'class)) formals) '()
+								(implies (map (λ (x) (list 'ws_isSet x)) formals) (list 'ws_isSet (cons name formals))))
+							(close-hyps n pf)))
+						(put table (sym name "Set") (cons (sym name "Set") (map (λ (_) 's) formals)))))))
+
+		# def NAME, its congruence NAMEEq when it has arguments, and its sethood NAMESet; (values ITEMS TABLE)
+		(define (def-items no env table name formals value)
+			(lets ((d (list 'pub (list 'def name (map (λ (x) (reg x 'class)) formals) '(class ()) '() value) #f)) (n (length formals))
+					(its table
+						(if (= n 0)
+							(values (list d) table)
+							(lets ((ys (map (λ (j) (sym "Y" j)) (iota1 n)))
+									(eq (sym name "Eq"))
+									(stmt (implies (mapn (λ (x y) (list 'wceq x y)) formals ys) (list 'wceq (cons name formals) (cons name ys))))
+									(pf (curry n (cong-walk no table (mapn (λ (x j) (cons x (acc n j))) formals (iota1 n)) value 'c 0))))
+								(values (list d (list 'pub (list 'theorem eq (map (λ (x) (reg x 'class)) (append formals ys)) '() stmt) pf))
+									(put table name (cons eq (map (λ (_) 'c) formals)))))))
+					(sits table (set-items env table name formals value)))
+				(values (append its sits) table)))
 
 		# --Translation: a body as MM0 terms over X1 .., (values VALUE HELPERS REC?), HELPERS ((NAME
 		# FORMALS VALUE TYPE) ...) in order, TYPE an SX type or #f. A recursive body is a spine of conditions
@@ -951,7 +1017,6 @@
 		(define (thm-binders cvars xs) (append (map (λ (v) (reg v 'class)) cvars) (map (λ (x) (reg x 'class)) xs)))
 
 		# G -> φ of the hypotheses' context to h1 -> .. -> φ
-		(define (close-hyps n pf) (if (= n 0) (list 'ax_mp 'tru pf) (curry n pf)))
 		(define (hyps-ctx w hyps) (ctx-of w (if (null? hyps) '((wtru)) hyps)))
 
 		(define (typing-thms name info vis pf)
@@ -1066,11 +1131,11 @@
 						(values its (cons (cons hname (hinfo (if (pair? nz) natP K))) tys))))
 				(let loop ((hs helpers) (items '()) (table table) (tys tys))
 					(if (pair? hs)
-						(lets ((h (car hs)) (its table (def-items no table (car h) (cadr h) (caddr h)))
+						(lets ((h (car hs)) (its table (def-items no env table (car h) (cadr h) (caddr h)))
 								(tits tys (if typing (helper-typing h tys) (values '() tys))))
 							(loop (cdr hs) (append items its tits) table tys))
 						(if (not rec)
-							(lets ((its table (def-items no table name xs value))
+							(lets ((its table (def-items no env table name xs value))
 									(tits (if typing (typed (typing-items w tys name info value 'pub) (sx-fn-name f)) '())))
 								(values (append items its tits) table (if typing (cons (cons name info) tys) tys)))
 							# (SX rec gen)'s f__rc_.. names: no let helper f_x or instance has __r
@@ -1085,18 +1150,39 @@
 									(its (if dep?
 											(list (list 'pub (list 'def (sym rname "_step") (list (reg 'R 'class) (reg 'X 'class)) '(class ()) '() body) #f))
 											(rec-fn env table rname body (list 'natv P) decs)))
-									(table (put table rname (list (sym rname "Eq") 'c)))
+									(step-set (sym rname "_stepSet"))
+									# C's walk does not see the helpers of this export
+									(its (if (or dep? (any (λ (it) (eq? (cadr (cadr it)) step-set)) its))
+											its
+											(let ((pf (set-walk env table '((X . Lid)) (subst-term body (list (cons 'R (list (sym rname "_G")))))
+														(cons (list (sym rname "_G")) (sym rname "_set")))))
+												(if pf
+													(append its
+														(list (list 'pub (list 'theorem step-set (list (reg 'X 'class)) '()
+																(list 'wi '(ws_isSet X) (list 'ws_isSet (list (sym rname "_step") (list (sym rname "_G")) 'X))))
+															pf)))
+													its))))
+									(has-step-set (any (λ (it) (eq? (cadr (cadr it)) step-set)) its))
+									# a call through the graph folded back, for the evaluator
+									(its (if dep? its
+											(append its
+												(list (list 'pub (list 'theorem (sym rname "_app") (list (reg 'X 'class)) '()
+														(list 'wceq (list 'rec_app (list (sym rname "_G")) 'X) (list rname 'X)))
+													'mEqId)))))
+									(table (put (put table rname (list (sym rname "Eq") 'c)) (sym rname "Set") (list (sym rname "_set") '-)))
 									(wrap table
-										(lets ((wrap table (def-items no table name xs (list rname (pack xs))))
+										(lets ((wrap table (def-items no env table name xs (list rname (pack xs))))
 												(st (list (sym rname "_step") (list (sym rname "_G")) (pack xs)))
-												(set-of (λ (k) (acc (+ n 1) k)))
+												(m (if has-step-set n (+ n 1)))
+												(set-of (λ (k) (acc m k)))
 												(pset (let loop ((k 1)) (if (= k n) (set-of n) (list 'sylc 'ws_prSet (set-of k) (loop (+ k 1)))))))
 											(values
 												(append wrap
 													(list (list 'pub
 														(list 'theorem (sym name "_eq") (map (λ (x) (reg x 'class)) xs) '()
-															(implies (append (map (λ (x) (list 'ws_isSet x)) xs) (list (list 'ws_isSet st))) (list 'wceq (cons name xs) st)))
-														(curry (+ n 1) (list 'sylc (sym rname "_eq") pset (set-of (+ n 1)))))))
+															(implies (append (map (λ (x) (list 'ws_isSet x)) xs) (if has-step-set '() (list (list 'ws_isSet st))))
+																(list 'wceq (cons name xs) st)))
+														(curry m (list 'sylc (sym rname "_eq") pset (if has-step-set (list 'Lsyl step-set pset) (set-of m)))))))
 												table)))
 									(tits (if typing (typed (rec-typing-items no w table tys name rname info body sites) (sx-fn-name f)) '())))
 								(values (append items its wrap tits) table (if typing (cons (cons name info) tys) tys))))))))
@@ -1303,7 +1389,7 @@
 								(tys (if typing
 										(append-map (λ (f) (let ((i (car (fn-info no fns f '())))) (if (env-thm env (car i)) (list (cons (mm (sx-fn-name f)) i)) '()))) dep-fns)
 										'()))
-								(defs (let loop ((cs order) (items '()) (table (base-table env w tdecls dep-fns)) (tys tys))
+								(defs (let loop ((cs order) (items '()) (table (register-sets (base-table env w tdecls dep-fns) (append syms types))) (tys tys))
 										(if (null? cs)
 											items
 											(lets ((its table tys (fn-decls no env w fns (car (car cs)) (cdr (car cs)) table tys typing #f)))
