@@ -1182,17 +1182,36 @@
 		(define (size-measure sites n)
 			(find
 				(λ (j)
-					(all (λ (s) (let ((t (list-ref (unpack (cdr s) n) (- j 1)))) (and (pair? t) (memq (car t) arg-heads) (equal? (cdr t) (list (proj j n 'X))))))
+					(all (λ (s)
+							(let loop ((t (list-ref (unpack (cdr s) n) (- j 1))))
+								(and (pair? t) (memq (car t) arg-heads) (pair? (cdr t)) (null? (cddr t))
+									(or (equal? (cadr t) (proj j n 'X)) (loop (cadr t))))))
 						sites))
 				(iota1 n)))
 
-		# the measure parameter J and per call its depth: (J K ...), or #f
-		(define (rec-measure f sites n)
+		(define (subterm? a e) (or (equal? a e) (and (pair? e) (any (λ (x) (subterm? a x)) (cdr e)))))
+		# the natv measure parameter J and per call its depth, with PRED? also pred for nat_pred P under P /= Z (C's
+		# decrease): (J K ...), or #f
+		(define (natv-measure f sites n pred?)
 			(let ((nats (filter (λ (j) (eq? (cadr (list-ref (value-params f) (- j 1))) 'Nat)) (iota1 n))))
 				(any (λ (j)
-						(let ((ks (map (λ (s) (arg1-depth (list-ref (unpack (cdr s) n) (- j 1)) (proj j n 'X))) sites)))
+						(let ((ks (map (λ (s)
+										(let ((t (list-ref (unpack (cdr s) n) (- j 1))) (P (proj j n 'X)))
+											(if (and pred? (equal? t (list 'nat_pred P))
+													(or (subterm? (list 'wn (list 'wceq (list 'sx_head P) '(sym_Z))) (car s))
+														(subterm? (list 'wn (list 'wceq P '(sx_Z))) (car s))))
+												'pred
+												(arg1-depth t P))))
+									sites)))
 							(and (all (λ (k) k) ks) (cons j ks))))
 					nats)))
+		# the same in every unit: ('natv J K ..) by depths, else ('size . J), else ('natv J ..) with pred, or #f
+		(define (rec-measure f sites n)
+			(cond
+				((natv-measure f sites n #f) => (λ (m) (cons 'natv m)))
+				((size-measure sites n) => (λ (j) (cons 'size j)))
+				((natv-measure f sites n #t) => (λ (m) (cons 'natv m)))
+				(else #f)))
 
 		# f_dec<i>: GUARD /\ z = ARG -> pNat M[z] /\ paLT M[z] M[x]
 		(define (dec-proof no w name site j n k)
@@ -1451,7 +1470,8 @@
 					# a polymorphic f that recurses on a size or calls one that needs it: sxx_allSized of each type variable
 					(info (let ((i (car fi)))
 						(if (and i (pair? (cadr i))
-								(or (and rec (not (rec-measure f (rec-sites env (subst-term value (mapn (λ (x j) (cons x (proj j n 'X))) xs (iota1 n))) '(wtru)) n)))
+								(or (and rec (let ((m (rec-measure f (rec-sites env (subst-term value (mapn (λ (x j) (cons x (proj j n 'X))) xs (iota1 n))) '(wtru)) n)))
+											(and m (eq? (car m) 'size))))
 									(any (λ (c) (let ((t (assq (def-name (car c) (cdr c)) tys))) (and t (has-prem? (list-ref (cdr t) 3)))))
 										(body-calls fns (sx-fn-body f) fpmap))))
 							(with-prems i)
@@ -1494,14 +1514,15 @@
 									(px (mapn (λ (x j) (cons x (proj j n 'X))) xs (iota1 n)))
 									(sites (rec-sites env (subst-term value px) '(wtru)))
 									# natv of a Nat parameter, else sx_size of any, C's decreases picked by 'auto
-									(m (rec-measure f sites n))
-									(j (or (and m (car m)) (size-measure sites n)
+									(rm (or (rec-measure f sites n)
 										(fail no "function " (sx-fn-name f) ": no parameter that every recursive call takes to a part of it, "
-											"sx_arg1^K of a Nat or sx_argK of any")))
+											"sx_arg1^K or nat_pred of a Nat, sx_argK of sx_argK .. of any")))
+									(m (and (eq? (car rm) 'natv) (cdr rm)))
+									(j (if m (car m) (cdr rm)))
 									(P (proj j n 'X))
 									(body (list 'ws_if (list (if m 'sx_isNat 'sx_sized) P) (subst-term value px) '(mz)))
 									(sites (rec-sites env body '(wtru)))
-									(decs (cond (dep? '()) (m (mapn (λ (s k) (dec-proof no w (sx-fn-name f) s j n k)) sites (cdr m))) (else 'auto)))
+									(decs (cond (dep? '()) (m (mapn (λ (s k) (if (eq? k 'pred) 'auto (dec-proof no w (sx-fn-name f) s j n k))) sites (cdr m))) (else 'auto)))
 									(its (if dep?
 											(list (list 'pub (list 'def (sym rname "_step") (list (reg 'R 'class) (reg 'X 'class)) '(class ()) '() body) #f))
 											(let ((r (rec-fn-try env table rname body (list (if m 'natv 'sx_size) P) decs)))
@@ -1544,13 +1565,13 @@
 								(values (append items its wrap tits) table (if typing (cons (cons name info) tys) tys))))))))
 
 		# the defs to make: ((F . FPMAP) ...), callees first; a function may call itself, not 2 each other
-		(define (fn-order no fns own roots)
+		(define (fn-order no fns own roots theirs)
 			(let loop ((todo roots) (done '()) (path '()))
 				(cond
 					((null? todo) done)
 					((member (car todo) done) (loop (cdr todo) done path))
-					# a dep's function without function parameters is the dep's
-					((and (null? (cdr (car todo))) (not (memq (car (car todo)) own))) (loop (cdr todo) done path))
+					# a dep's function without function parameters, or a dep's instance, is the dep's
+					((or (and (null? (cdr (car todo))) (not (memq (car (car todo)) own))) (member (car todo) theirs)) (loop (cdr todo) done path))
 					(else
 						(let* ((f (car (car todo))) (fpmap (cdr (car todo))) (here (cons (def-name f fpmap) path))
 								(callees (remove (λ (c) (equal? c (car todo))) (body-calls fns (sx-fn-body f) fpmap))))
@@ -1682,7 +1703,7 @@
 													(cons (λ (E) (append (cons (car i) (map (λ (p) (cdr (assq p sub))) ps)) (list E))) l))))
 										infos))))))))
 
-		# the congruence rules of the encoding, the types and the deps' functions
+		# the congruence rules of the encoding, the types and the deps' functions and instances ((F . FPMAP) ...)
 		(define (base-table env w tdecls dep-fns)
 			(rec-cong-add rec-cong-table
 				(append
@@ -1693,8 +1714,8 @@
 					(append-map (λ (t) (map (λ (sh) (cons (sym "sx_" (mm (car sh))) (cons (sym "sx_" (mm (car sh)) "_eq") (map (λ (_) 'c) (cdr sh)))))
 							(filter (λ (sh) (pair? (cdr sh))) (caddr t))))
 						tdecls)
-					(map (λ (f) (cons (mm (sx-fn-name f)) (cons (sym (mm (sx-fn-name f)) "Eq") (map (λ (_) 'c) (value-params f)))))
-						(filter (λ (f) (and (pair? (value-params f)) (env-thm env (sym (mm (sx-fn-name f)) "Eq")))) dep-fns)))))
+					(map (λ (c) (let ((d (def-name (car c) (cdr c)))) (cons d (cons (sym d "Eq") (map (λ (_) 'c) (value-params (car c)))))))
+						(filter (λ (c) (and (pair? (value-params (car c))) (env-thm env (sym (def-name (car c) (cdr c)) "Eq")))) dep-fns)))))
 
 		# --The program
 
@@ -1800,10 +1821,12 @@
 												((known? t s) (list 'sxn_necom b))
 												(else (fail no "no lemma " a))))))
 								(types (append-map (λ (g) (type-items no env g tdecls ne)) (type-groups mine)))
+								(insts (λ (p) (map (λ (i) (cons (fn-of fns (cadr i)) (caddr i))) (sx-program-instances p))))
+								(dep-insts (append-map insts deps))
 								(roots (append
 										(map (λ (f) (cons f '())) (filter (λ (f) (null? (sx-fn-fn-params f))) own))
-										(map (λ (i) (cons (fn-of fns (cadr i)) (caddr i))) (sx-program-instances prog))))
-								(order (fn-order no fns own roots))
+										(insts prog)))
+								(order (fn-order no fns own roots dep-insts))
 								(syms (append (symbol-items no mine pairs)
 										(map (λ (e) (let ((it (car (sx-sym-ne-decls (list (car e))))))
 												(list (car it) (cons 'theorem (cons (cdr e) (cddr (cadr it)))) (caddr it))))
@@ -1818,7 +1841,7 @@
 								# the deps' defs in ENV are the ones their export makes
 								(_ (let* ((titems (append-map (λ (g) (type-items no env g tdecls ne)) (type-groups theirs)))
 											(dfns (append-map sx-program-fns deps))
-											(fitems (let loop ((cs (fn-order no fns dfns (map (λ (f) (cons f '())) dep-fns))) (items '()) (table (base-table env w tdecls '())))
+											(fitems (let loop ((cs (fn-order no fns dfns (append (map (λ (f) (cons f '())) dep-fns) dep-insts) '())) (items '()) (table (base-table env w tdecls '())))
 													(if (null? cs)
 														items
 														(lets ((its table _ (fn-decls no env w fns (car (car cs)) (cdr (car cs)) table '() #f #t)))
@@ -1833,18 +1856,19 @@
 								(attempt (λ (run) (call/cc (λ (k) (run (λ (m) (k m)))))))
 								(tys (if typing
 										(append-map
-											(λ (f)
-												(let ((i (if (best? typing) (attempt (λ (no) (car (fn-info no fns f '())))) (car (fn-info no fns f '())))))
+											(λ (c)
+												(lets ((f fpmap c) (info (λ (no) (car (fn-info no fns f fpmap))))
+														(i (if (best? typing) (attempt info) (info no))))
 													(cond
 														((not (and (pair? i) (env-thm env (car i)))) '())
-														((has-prem? (env-thm env (car i))) (list (cons (mm (sx-fn-name f)) (with-prems i))))
-														(else (list (cons (mm (sx-fn-name f)) i))))))
-											dep-fns)
+														((has-prem? (env-thm env (car i))) (list (cons (def-name f fpmap) (with-prems i))))
+														(else (list (cons (def-name f fpmap) i))))))
+											(append (map (λ (f) (cons f '())) dep-fns) dep-insts))
 										'()))
 								(decls (λ (no f table tys typing)
 										(lets ((its table tys (fn-decls no env w fns (car f) (cdr f) table tys typing #f))) (list its table tys))))
 								# (ITEMS . DROPS), DROPS ((NAME . why it is untyped) ...) under 'best
-								(defs (let loop ((cs order) (items '()) (table (register-sets (base-table env w tdecls dep-fns) (append syms types))) (tys tys) (drops '()))
+								(defs (let loop ((cs order) (items '()) (table (register-sets (base-table env w tdecls (append (map (λ (f) (cons f '())) dep-fns) dep-insts)) (append syms types))) (tys tys) (drops '()))
 										(if (null? cs)
 											(cons items (reverse drops))
 											(lets ((r why (if (best? typing)
