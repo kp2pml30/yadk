@@ -7,7 +7,7 @@
 		(core mm1)
 		(SX bridge nat tac)
 		(prefix (only (SX bridge cc srch) F) SX/bridge/cc/srch:))
-	(export F)
+	(export F hyp curry up hdIs tf cons-facts toS ex-case)
 	(begin
 		(define F (unit "SX/bridge/cc/srcv"))
 		(import-unit F SX/bridge/cc/srch:F)

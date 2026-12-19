@@ -7,7 +7,7 @@
 		(only (SX bridge bridge) sxb-isnat)
 		(only (SX bridge nat arith) ind1 ih-w pr-C pr-I pr-E nv0 nv1 pn nat0 nat1 nveq set-of up)
 		(prefix (only (SX bridge nat demo) F) SX/bridge/nat/demo:))
-	(export F)
+	(export F p2-d)
 	(begin
 		(define F (unit "SX/bridge/nat/shift"))
 		(import-unit F SX/bridge/nat/demo:F)
