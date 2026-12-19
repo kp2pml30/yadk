@@ -49,6 +49,6 @@ end the program.
       (define (error message . irritants)
          (syscall syscall-error message irritants))
 
-      # string → symbol, or bytecode → its first equal copy
+      # string → symbol, (string ...) → (symbol ...) in 1 call, or bytecode → its first equal copy
       (define (intern x)
          (syscall syscall-intern x #false))))

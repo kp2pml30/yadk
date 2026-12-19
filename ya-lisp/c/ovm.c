@@ -530,6 +530,12 @@ static word write_file_atomic(const char *path, word chunks) {
             return IFALSE;
          prof_control(cur_vm, immval(a));
          return ITRUE;
+      case 17: { /* bytes-compare a b → #false if a's bytes sort first, 0 if equal, 1 if after, 2 unless both are raw */
+         if (!allocp(a) || !allocp(b) || !rawp(V(a)) || !rawp(V(b)))
+            return F(2);
+         size_t na = payl_len(V(a)), nb = payl_len(V(b));
+         int c = memcmp((byte *)a + W, (byte *)b + W, na < nb ? na : nb);
+         return c < 0 || (!c && na < nb) ? IFALSE : !c && na == nb ? F(0) : F(1); }
       default:
          return IFALSE;
    }
@@ -1085,7 +1091,7 @@ apply: /* apply something at ob to values in regs */
          A4 = res;
          NEXT(5); }
       case 63: /* sys-prim op a b c r */
-         if (v->par && A0 != F(7) && A0 != F(8)) { /* a par-map job has no effects but writing to a port */
+         if (v->par && A0 != F(7) && A0 != F(8) && A0 != F(17)) { /* a par-map job has no effects but writing to a port */
             ROOM(8);
             error(62, mkstring(v, "par-map: a system call in a job"), A0);
          }
