@@ -33,12 +33,13 @@ Check 1 unit: `nix build .#ya-prove -o .local/prove`, then
 
 - (a) `relationClass i b (P i b)` over indices: `!! wrCode_relCong i b`, with `i b` the old def's own binder names
   (`i t` for `bk_T0`), reduces it to `bk_nth L i b <-> P`; compute the lookup by `sxb_slot`/`sxb_slotLast`. Demo
-  `sxb_bkT0`
+  `sxc_bk_T0` in `cc/layout.scm`
 - (b) a relation `(Q = k0 /\ E = A0) \/ (Q = u1 /\ ..) \/ ..`: unfold, once per slot,
   `sxb_slot: ir_isSet A -> ir_isSet R -> (bk_nth (ir_pair A R) J Y <-> (J = mz /\ Y = A) \/ E. k (finiteNat k /\
   (J = ms k /\ bk_nth R k Y)))`, the last slot by `sxb_slotLast`. Numerals: Lisp `(sxb-num n)` is the text of
   numeral n (`u1`, `u2`, `u4` .. unfold to it), `(sxb-ms n)` proves `NUM n = ms NUM (n - 1)`, `(sxb-unary n)`
-  proves `NUM n = ms (.. mz)` (`sxb_num15`). Demo `sxb_p4cSlots`, and `sxb_p4c` from the exported 3-element list
+  proves `NUM n = ms (.. mz)` (`sxb_num15`); `sxb_u1`, `sxb_u2`. Demo `sxb_p4cSlots`, and `sxb_p4c` from the
+  exported 3-element list
 - (c) `pThe (pAb n P)`: `sxb_theI` with the congruences `hs`, `hA` and uniqueness `hu` under a context `G`; with
   no witness `pThe0` gives `mz`, so the SX side must return the old junk value there. Demo `sxb_bkLo`
 - (d) `bk_sum F N` (`foldVal`): `sxb_sum`, a unary snoc recursion over ZF Nat (`A 0 = 0`, `A (y+1) = A y + x_at F y`),
@@ -75,13 +76,14 @@ even bound (take a fresh name through `opsUse`, eliminate before adding the hypo
 bound variables of a lemma go first after `!!`; an unnamed def dummy needs `(with-dummies (y) ..)`; a bound
 variable named only in a hypothesis is still listed in the binders; do not name a Lisp variable `cons`.
 
-Assumptions until the export and track C land: an exported constant is `def sxb_cMovRax: class = $ LITERAL $` and a
-list constant `sx_Cons .. sx_Nil` (E's recorded shape, hand-written here); recursive callees (`nat-sub`, list sums)
-have no `f_eq` yet, so their bridges enter the demos as premises (`sxb_bkLo`, `sxb_bkNs`, `sxb_p4c`).
+The demos `sxb_bkLo`, `sxb_bkNs` and `sxb_p4c` take the bridges of recursive callees (`nat-sub`, list sums) as
+premises, written before track C gave them `f_eq`. A def that is not exported at all gets a shape theorem `sxc_..S`:
+its body's SX form decodes to the old def, the callees' bridges as premises (`sxc_wr_le64S`, `sxc_bk_le32S`).
 
 ## Nat arithmetic (`nat/`)
 
-E's `SX/cc/full` exports the compiler's functions; `nat/arith` and `nat/shift` give each
+E's `SX/cc/full` exports the compiler's functions; `nat/arith`
+and `nat/shift` give each
 its value under `natv` (names and statements in `nat/*.mm0`). A def built from them bridges by rewriting with these,
 as `nat/demo` does for `c_bk_lo`:
 
@@ -93,3 +95,25 @@ as `nat/demo` does for `c_bk_lo`:
    `pThe` with `sxb_theI` and uniqueness (`word_remUnique`)
 4. A new function by binary recursion: prove its cases with `sxn-case` (in `nat/eqs.scm`, listed in `sxn-cases`),
    then induct with `ind1` (1 Nat) or `sxa_ind2`/`sxa_indAll` (2 Nats) as `sxa_addV`/`sxa_shrV` do
+
+## List sums and list facts (`nat/lcase`, `nat/lsum`, `nat/p4c`)
+
+An SX sum over a list, `S Nil = Z`, `S (Cons H L) = nat_add (V H) (S L)`, against an old `bk_sum F N`:
+
+1. Add its 2 case equations to `sxl-cases` in `nat/eqs.scm` (copy `sxa_ssumN`/`sxa_ssumC`); regenerate with
+   `ya-elab/tests/sx-bridge/mm0.scm --write`
+2. In `nat/p4c.scm`, copy the 8 forms of 1 instance (`ls-parts` and its `def`/`theorem` lines) with the new names, and
+   their statements into `p4c.mm0`; `..Take` then gives `natv (S (list_take L N)) = bk_sum F (natv N)` for lists of
+   `{w | sx_sized w /\ sx_isNat (V w)}`, given `x_at F (natv k) = natv (V (list_nth_or L k sx_Z))` below the length
+3. Turn that premise into the old def's terms with `sxa_xatG` (an index graph `relationClass t s (s = E t)` at a Nat),
+   as `hf-conv` does for `sxa_p4cNs` and `sxa_bkEnSpine`
+
+A sum that recurses on its 2nd argument, `G l Z = Z`, `G (cons H l) K = nat_add (V H) (G l (nat_pred K))`, takes
+`ls-parts-g` with a record of `G`'s builders instead (`GB` in `nat/p4c.scm` for `c_p4c_bs_blocks`). The list type is a
+kind: `KL` (`sx_Cons`, `nat/lsum`) or `KI` (IrLists `sx_pair`, `nat/irl`: `sxa_irlAll`, `sxa_irlSized`,
+`sxa_irlLenTy`, `sxa_irlNthTy`).
+
+Other list facts by induction: `sxa_listAll` (a list for every Nat), `sxa_incInd` (a Nat by its predecessor),
+`sxa_allNat` (instantiate `A. k (sx_isNat k -> ..)` at a class); in Lisp `lst-all` builds the induction from its 2
+cases. A bound variable that a context mentions cannot be generalized (`iald`) or substituted: hide the predicate in a
+local def (`sxa_qN`, `sxa_iq`) or use a fresh variable.
