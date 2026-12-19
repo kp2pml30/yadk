@@ -74,9 +74,15 @@
 					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
 							'(ws_if (sx_isNat X) (rec_app R (sx_arg2 (sx_arg1 X))) (mz)) '(sx_size X) 'auto)
 						"no decrease lemma for call site")))
-				(cons "a chain of 3 arguments has no decrease lemma"
+				(cons "a chain of arguments of another value than the measured one has no decrease"
 					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
-							'(ws_if (sx_sized X) (rec_app R (sx_arg1 (sx_arg2 (sx_arg1 X)))) (mz)) '(sx_size X) 'auto)
+							'(ws_if (wa (sx_sized (ws_fst X)) (sx_sized (ws_snd X)))
+								(rec_app R (ws_pr (ws_fst X) (sx_arg1 (sx_arg2 (ws_fst X))))) (mz))
+							'(sx_size (ws_snd X)) 'auto)
+						"no decrease lemma for call site")))
+				(cons "a chain through a non-argument has no decrease"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (sx_sized X) (rec_app R (sx_arg1 (sx_head (sx_arg1 X)))) (mz)) '(sx_size X) 'auto)
 						"no decrease lemma for call site")))
 				(cons "a member's call on the same argument has no decrease lemma"
 					(λ (env) (refused? (rec-group-try env rec-cong-table 'chk
@@ -84,6 +90,18 @@
 								(cb (ws_if (pNat X) (rec_app (R ca) X) (mz))))
 							'X 'auto '(dec-lemmas rec_pdDecC))
 						"no decrease lemma for call site")))
+				(cons "by tag, a call on a later member is refused"
+					(λ (env) (refused? (rec-group-try env rec-cong-table 'chk
+							'((ca (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (rec_app (R cb) (rec_pd X))) (mz)))
+								(cb (ws_if (pNat X) (rec_app (R ca) X) (mz))))
+							'X 'auto '(dec-lemmas rec_pdDecC) '(tag))
+						"a call raises the tag, member")))
+				(cons "by tag, a call on an earlier member needs no decrease"
+					(λ (env) (let ((r (rec-group-try env rec-cong-table 'chk
+							'((ca (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (rec_app (R ca) (rec_pd X))) (mz)))
+								(cb (ws_if (pNat X) (rec_app (R ca) (ms X)) (mz))))
+							'X 'auto '(dec-lemmas rec_pdDecC) '(tag))))
+						(and (pair? r) (not (eq? (car r) 'rec-refused))))))
 				(cons "a call of no member is refused"
 					(λ (env) (refused? (rec-group-try env rec-cong-table 'chk
 							'((ca (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (rec_app (R cz) (rec_pd X))) (mz)))) 'X 'auto)
