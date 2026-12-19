@@ -1,0 +1,15 @@
+{
+	"spec": [
+		[
+			"tab-any-element",
+			"theorem sxc_tabSet (G T X: class): $ sx_isc_Tab T X -> ws_isSet (sxb_ap (sxb_tabG G) X) $;",
+			"theorem sxc_tabSet (G T X: class): $ ws_isSet (sxb_ap (sxb_tabG G) X) $;"
+		],
+		[
+			"tab-unsized-values",
+			"theorem sxc_tabAll (T: class) (a: set): $ sxx_allSized T -> a ec. sxt_c_Tab T -> sx_sized a $;",
+			"theorem sxc_tabAll (T: class) (a: set): $ a ec. sxt_c_Tab T -> sx_sized a $;"
+		]
+	],
+	"source": []
+}
