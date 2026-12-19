@@ -1,0 +1,38 @@
+import "pej.mm0";
+import "bsz.mm0";
+import "insn.mm0";
+
+--| The def-site direction at `(J, M, T)` of the definitions env `B`, as `sxh_dir` takes it
+def sxbt_defs (X1 J M T B: class) (.u .o: set): wff =
+  $ A. u A. o (u ec. sxt_c_Idx -> p4c_defAt (sxb_gl (sxb_blkG sxb_codeG) X1) (natv J) (natv M) (natv T) (sxb_idx u) o ->
+    (sx_head (list_nth_or B (c_idx_nat u) sx_None) = sym_Some /\
+      o = sxb_tm (sxb_cvG sxb_codeG) (sx_arg1 (list_nth_or B (c_idx_nat u) sx_None)))) $;
+--| A definitions env, the empty list where it is not one
+def sxbt_fx (B: class): class = $ ws_if (sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) B) B sx_Nil $;
+--| The instruction bundles of `sxbu_ins` for every counter, index, value and node position, the env as `sxbt_fx`
+def sxbt_bun (Ed D X1 X2: class) (.n .u .s .g .j .m .t .ga .gb .q: set): wff =
+  $ ((A. n A. u (sx_isNat n -> u ec. sxt_c_Idx ->
+        sxbu_okX (sxt_List sxt_Nat) Ed (sxb_gl (sxb_blkG sxb_codeG) X1) (c_p4c_total X1) n u) /\
+      A. gb A. u (u ec. sxt_c_Idx ->
+        sxbu_okH (sxt_List sxt_Nat) Ed (sxb_gl (sxb_blkG sxb_codeG) X1) D X2 (c_p4c_total X1) (sxbt_fx gb) u)) /\
+    (A. s (sx_isNat s -> sxbu_okT (sxt_List sxt_Nat) Ed (sxb_gl (sxb_blkG sxb_codeG) X1) (c_p4c_total X1) s) /\
+      A. g (g ec. sxt_c_CodeVal -> sxbu_okC (sxt_List sxt_Nat) Ed (sxb_gl (sxb_blkG sxb_codeG) X1) X1 (sxb_cvG sxb_codeG) g))) /\
+  (A. j A. m A. t (sx_isNat j -> sx_isNat m -> sx_isNat t -> paLT (natv j) (natv (c_irl_len X1)) ->
+      paLT (natv m) (natv (list_len (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))))) ->
+      paLT (natv t) (natv (list_len (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)))) ->
+      p4c_src (sxb_gl (sxb_blkG sxb_codeG) X1) D ->
+      sxbu_okK (sxt_List sxt_Nat) Ed (sxb_gl (sxb_blkG sxb_codeG) X1) D (natv j) (natv m) X1 X2 j m) /\
+    (A. j A. m A. t A. gb (sx_isNat j -> sx_isNat m -> sx_isNat t -> paLT (natv j) (natv (c_irl_len X1)) ->
+      paLT (natv m) (natv (list_len (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))))) ->
+      paLT (natv t) (natv (list_len (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)))) ->
+      p4c_src (sxb_gl (sxb_blkG sxb_codeG) X1) D -> sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) gb ->
+      sxbt_defs X1 j m t gb ->
+      sxbu_okD (sxb_gl (sxb_blkG sxb_codeG) X1) D (natv j) (natv m) (natv t) X2 (sxbt_fx gb)
+        (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)) t sx_Z)) /\
+    A. j A. m A. t A. ga A. gb A. q (sx_isNat j -> sx_isNat m -> sx_isNat t -> paLT (natv j) (natv (c_irl_len X1)) ->
+      paLT (natv m) (natv (list_len (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))))) ->
+      paLT (natv t) (natv (list_len (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)))) ->
+      p4c_src (sxb_gl (sxb_blkG sxb_codeG) X1) D -> sx_isNat ga -> sx_isList (sxt_Option (sxt_c_Term sxt_c_CodeVal)) gb ->
+      paLT q (natv (c_p4c_size (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)) t sx_Z))) ->
+      paLT q (natv (list_len (c_p4c_ins__at_cv_eq X1 X2 (c_p4c_total X1) j m ga (sxbt_fx gb)
+        (list_nth_or (c_bk_group (list_nth_or (c_bk_spine (sx_arg3 (c_irl_nth_or X1 j sx_Z))) m sx_Z)) t sx_Z))))))) $;
