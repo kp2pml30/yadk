@@ -1,0 +1,5 @@
+import "ty.mm0";
+--| From host boot, 15 edges: `store8` keeps `0xAB` at 0, both checks read 0, so every load is in the page
+theorem ex_trace: $ ws_steps ex_mod fgxm_nine (ms (ms (ms (ms (ms (ms fgxm_nine))))))
+  (ws_boot ex_mod ws_xArgs) (ws_ok ws_xZero ex_mem) $;
+theorem ex_ret: $ fe_wRet ex_mod fgxm_nine ws_xArgs ws_xZero $;

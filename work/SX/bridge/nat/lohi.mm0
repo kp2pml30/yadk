@@ -1,9 +1,0 @@
-import "arith.mm0";
-def c_bk_hi (X1: class): class = $ ws_if (nat_lt X1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True) sx_Z (sx_B1 sx_Z) $;
-theorem c_bk_hiEq (X1: class) (Y1: class): $ X1 = Y1 -> c_bk_hi X1 = c_bk_hi Y1 $;
-theorem c_bk_hiSet (X1: class): $ ws_isSet X1 -> ws_isSet (c_bk_hi X1) $;
-theorem c_bk_hiTy (X1: class): $ sx_isNat X1 -> sx_isNat (c_bk_hi X1) $;
-def c_bk_lo (X1: class): class = $ nat_sub X1 (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) (c_bk_hi X1)) $;
-theorem c_bk_loEq (X1: class) (Y1: class): $ X1 = Y1 -> c_bk_lo X1 = c_bk_lo Y1 $;
-theorem c_bk_loSet (X1: class): $ ws_isSet X1 -> ws_isSet (c_bk_lo X1) $;
-theorem c_bk_loTy (X1: class): $ sx_isNat X1 -> sx_isNat (c_bk_lo X1) $;

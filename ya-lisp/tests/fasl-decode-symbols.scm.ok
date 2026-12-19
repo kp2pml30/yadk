@@ -1,0 +1,5 @@
+(car a-symbol another ())
+#true
+#true
+#true
+()

@@ -1,0 +1,10 @@
+import "rangeT.mm0";
+--| `i32.load8_u`: the address at `sp - 1` is read, the octet is set there
+theorem rgt_load (P N B R SP FP CP U S1 Off Z: class) (w s: set): $ ir_isSet R -> fe_regs SP FP CP U -> ws_w64 S1 ->
+  pAdd S1 c1 = SP -> paLT S1 N -> ir_isSet Off -> ir_isSet Z -> ~ R = fe_aRet ->
+  fer_c (fe_tLoad Off Z R) (ir_pair SP (ir_pair FP (ir_pair CP (ir_pair U (ir_l1 w))))) w s -> rg_all word_V P N B s $;
+--| `i32.store8`: the value at `sp - 1` and the address at `sp - 2` are read, nothing is set
+theorem rgt_store (P N B R SP FP CP U S1 S2 Off Z: class) (w s: set): $ ir_isSet R -> fe_regs SP FP CP U ->
+  ws_w64 S1 -> pAdd S1 c1 = SP -> ws_w64 S2 -> pAdd S2 c1 = S1 -> paLT S1 N -> paLT S2 N -> ir_isSet Off ->
+  ir_isSet Z -> ~ R = fe_aRet ->
+  fer_c (fe_tStore Off Z R) (ir_pair SP (ir_pair FP (ir_pair CP (ir_pair U (ir_l1 w))))) w s -> rg_all word_V P N B s $;
