@@ -24,6 +24,23 @@
 			'(!! ax_gen x (Lsyl sx_natSized (Lsyl sx_isNat_elE sx_elOf))))
 		(theorem F sxtop_natsSized ((X class)) #"sx_isc_Seq sxt_Nat X -> sx_sized X"
 			(with-dummies (i1 y1 z1 w1 v1 x1 a1 b1) '(ax_mp sxtop_natAll sxtop_seqSized)))
+		(generate F (λ (env m) (rec-sized env 'sxtop_vtSized 'sxr_c_ValTyAt '())))
+		(theorem F sxtop_vtAll ((bound x set)) #"A. x (x ec. sxt_c_ValTy -> sx_sized x)"
+			(with-dummies (i1 y1 z1 w1 v1 x1) '(!! ax_gen x (Lsyl sxtop_vtSized (Lsyl sx_isc_ValTy_elE sx_elOf)))))
+		(theorem F sxtop_vtsSized ((X class)) #"sx_isc_Seq sxt_c_ValTy X -> sx_sized X"
+			(with-dummies (i1 y1 z1 w1 v1 x1 a1 b1) '(ax_mp sxtop_vtAll sxtop_seqSized)))
+		(generate F (λ (env m) (rec-sized env 'sxtop_instrSized 'sxr_c_InstrAt
+			'((sx_isNat . sx_natSized) (sx_isc_Seq . sxtop_vtsSized)))))
+		(theorem F sxtop_codeSized ((X class)) #"sx_isc_Code X -> sx_sized X"
+			(with-dummies (i1 y1 z1 w1 v1 x1 a1 b1) '(Lsyl sxtop_instrSized anl)))
+		(generate F (λ (env m) (rec-sized env 'sxtop_funSized 'sxr_c_FuncAt
+			'((sx_isNat . sx_natSized) (sx_isc_Seq . sxtop_vtsSized) (sx_isc_Code . sxtop_codeSized)))))
+		(theorem F sxtop_funAll ((bound x set)) #"A. x (x ec. sxt_c_Func -> sx_sized x)"
+			(with-dummies (i1 y1 z1 w1 v1 x1 a1 b1 c1 d1 e1)
+				'(!! ax_gen x (Lsyl sxtop_funSized (Lsyl sx_isc_Func_elE sx_elOf)))))
+		# Every typed sequence of functions is sized
+		(theorem F pub sxtop_funsSized ((X class)) #"sx_isc_Seq sxt_c_Func X -> sx_sized X"
+			(with-dummies (i1 y1 z1 w1 v1 x1 a1 b1) '(ax_mp sxtop_funAll sxtop_seqSized)))
 		(def F local sxtop_lenOk ((X class)) wff
 			#"sx_isNat (c_seq_len X) /\ seq_of (sxb_nats X) (natv (c_seq_len X)) seq_univ")
 		(theorem F sxtop_lenOkCong ((X Y class)) #"X = Y -> (sxtop_lenOk X <-> sxtop_lenOk Y)"
