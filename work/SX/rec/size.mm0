@@ -38,3 +38,26 @@ theorem sx_sizedNode (S L: class): $ ws_isSet S -> ws_isSet L -> sx_lsized L -> 
 theorem sx_lsizedCons (A T: class): $ ws_isSet A -> ws_isSet T -> sx_sized A -> sx_lsized T ->
   sx_lsized (ws_pr A T) /\ sx_lsize (ws_pr A T) = pAdd (ms (sx_size A)) (sx_lsize T) $;
 theorem sx_natSized (X: class): $ sx_isNat X -> sx_sized X $;
+--| The decrease at `z = sx_argK x` under a sized `x`
+theorem rec_sizeDec1 (x z: set): $ sx_sized x -> z = sx_arg1 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec2 (x z: set): $ sx_sized x -> z = sx_arg2 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec3 (x z: set): $ sx_sized x -> z = sx_arg3 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec4 (x z: set): $ sx_sized x -> z = sx_arg4 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec5 (x z: set): $ sx_sized x -> z = sx_arg5 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec6 (x z: set): $ sx_sized x -> z = sx_arg6 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec7 (x z: set): $ sx_sized x -> z = sx_arg7 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+theorem rec_sizeDec8 (x z: set): $ sx_sized x -> z = sx_arg8 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x) $;
+--| The depth of the first-argument chain of a sized value, down to a `Z` head
+def sdep_step (R X: class): class = $ ws_if (sx_sized X) (ws_if (sx_head X = sym_Z) mz (ms (rec_app R (sx_arg1 X)))) mz $;
+def sdep_L (.z1 .x1: set): class = $ relationClass z1 x1 (z1 ec. rec_cs ((T. /\ sx_sized x1) /\ ~ sx_head x1 = sym_Z) (sx_arg1 x1) mz) $;
+def sdep_T (.r .x: set): class = $ rec_T r x (sdep_step r x) $;
+def sdep_G: class = $ rec_G sdep_T sdep_L $;
+def sdep (X: class): class = $ rec_app sdep_G X $;
+theorem sdep_cong (R S X: class) (x: set) {z: set}:
+  $ X = x -> A. z (iterEdge z x sdep_L -> rec_app R z = rec_app S z) -> sdep_step R X = sdep_step S x $;
+theorem sdep_eqst (X: class): $ ws_isSet X -> sdep X = rec_st (sdep_step sdep_G X) $;
+theorem sdep_eq (X: class): $ ws_isSet X -> ws_isSet (sdep_step sdep_G X) -> sdep X = sdep_step sdep_G X $;
+theorem sdep_set (X: class): $ ws_isSet (sdep X) $;
+theorem sdepEq (X Y: class): $ X = Y -> sdep X = sdep Y $;
+theorem sdep_stepSet (X: class): $ ws_isSet X -> ws_isSet (sdep_step sdep_G X) $;
+theorem sdep_Z: $ sdep sx_Z = mz $;

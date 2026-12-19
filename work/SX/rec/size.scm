@@ -4,6 +4,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (SX rec gen) rec-fn rec-cong-table)
 		(prefix (only (SX rec fn) F) SX/rec/fn:)
 		(prefix (only (SX enc enc) F) SX/enc/enc:))
 	(export F)
@@ -368,4 +369,24 @@
 			(with-dummies (v1 v2 v3 v4 y x) `(Lsyl (sx_abE sx_sizedEq) @ sx_isNatInd
 				(sx_abI sx_sizedEq sx_Z_set (ax_mp (sx_sizedNode (ws_natSet sym_Z_nat) sx_nilSet sx_lsizedZ) anl))
 				(exp @ exp ,(bit-in "B0" 3 '(Lsyl anr anl)))
-				(exp ,(bit-in "B1" 2 'anr)))))))
+				(exp ,(bit-in "B1" 2 'anr)))))
+
+		# --The decrease at a call site `z = sx_argK x` under a sized `x`, for (SX rec gen)'s DECS
+		(theorem F pub rec_sizeDec1 ((x z set)) #"sx_sized x -> z = sx_arg1 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x)" 'sx_sizeArg1)
+		(theorem F pub rec_sizeDec2 ((x z set)) #"sx_sized x -> z = sx_arg2 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x)" 'sx_sizeArg2)
+		(theorem F pub rec_sizeDec3 ((x z set)) #"sx_sized x -> z = sx_arg3 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x)" 'sx_sizeArg3)
+		(theorem F pub rec_sizeDec4 ((x z set)) #"sx_sized x -> z = sx_arg4 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x)" 'sx_sizeArg4)
+		(theorem F pub rec_sizeDec5 ((x z set)) #"sx_sized x -> z = sx_arg5 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x)" 'sx_sizeArg5)
+		(theorem F pub rec_sizeDec6 ((x z set)) #"sx_sized x -> z = sx_arg6 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x)" 'sx_sizeArg6)
+		(theorem F pub rec_sizeDec7 ((x z set)) #"sx_sized x -> z = sx_arg7 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x)" 'sx_sizeArg7)
+		(theorem F pub rec_sizeDec8 ((x z set)) #"sx_sized x -> z = sx_arg8 x -> pNat (sx_size z) /\ paLT (sx_size z) (sx_size x)" 'sx_sizeArg8)
+
+		# --Demo: the depth of the first-argument chain of any sized value
+		(generate F
+			(λ (env m)
+				(rec-fn env rec-cong-table 'sdep
+					'(ws_if (sx_sized X) (ws_if (wceq (sx_head X) (sym_Z)) (mz) (ms (rec_app R (sx_arg1 X)))) (mz))
+					'(sx_size X)
+					'auto)))
+		(theorem F pub sdep_Z () #"sdep sx_Z = mz"
+			'(Teqtr (sdep_eq sx_Z_set (sdep_stepSet sx_Z_set)) (Teqtr (ws_ifT (sx_natSized sx_isNat_Z)) (ws_ifT sx_headNode))))))
