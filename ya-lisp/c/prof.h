@@ -18,13 +18,15 @@ struct prof;
 extern atomic_int prof_tick;         /* 1 after a tick, until a VM takes it */
 extern _Thread_local int prof_pending; /* whether this thread's VM took a tick and waits for a ret */
 
-/* profiling v, its report to be written to path, "-" for stderr */
+/* profiling v, its report to be written to path, "-" for stderr, its first %p the process id */
 void prof_start(struct vm *v, const char *path);
 /* a par-map worker v profiled when the main VM is, its profile merged into the main one */
 void prof_worker(struct vm *v);
 void prof_merge(struct vm *v);
 /* at a goto (cont 0) or a ret to cont, code running, called as callable unless that is stale */
 void prof_take(struct vm *v, const word *code, word callable, word cont);
+/* after the declared C function name ran */
+void prof_ext(struct vm *v, const char *name);
 uint64_t prof_now(void); /* monotonic nanoseconds */
 /* after a collection started at t0 with used words of the heap in use */
 void prof_collected(struct vm *v, uint64_t t0, size_t used);

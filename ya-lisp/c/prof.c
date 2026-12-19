@@ -8,6 +8,7 @@
 #include <string.h>
 #include <sys/time.h>
 #include <time.h>
+#include <unistd.h>
 
 #include "prof.h"
 #include "vm.h"
@@ -315,8 +316,14 @@ void prof_start(struct vm *v, const char *path) {
    const char *top = getenv("YA_PROF_TOP");
    struct sigaction sa = { 0 };
    struct itimerval it = { { 0, TICK_US }, { 0, TICK_US } };
-   if (!(p->path = strdup(path)))
+   const char *pid = strstr(path, "%p");
+   size_t len = strlen(path) + 24;
+   if (!(p->path = malloc(len)))
       oom();
+   if (pid)
+      snprintf(p->path, len, "%.*s%ld%s", (int)(pid - path), path, (long)getpid(), pid + 2);
+   else
+      memcpy(p->path, path, strlen(path) + 1);
    p->top = top && atol(top) > 0 ? atol(top) : 30;
    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &p->cpu0);
    profile = p;
@@ -375,6 +382,21 @@ void prof_take(struct vm *v, const word *code, word callable, word cont) {
       stack(p, code, callable, cont);
       prof_pending = 0;
    }
+}
+
+/* a tick in a declared C function counts as its own, keyed apart from code by a label key */
+void prof_ext(struct vm *v, const char *name) {
+   struct prof *p = v->prof;
+   char label[96];
+   if (!atomic_exchange_explicit(&prof_tick, 0, memory_order_relaxed) || !p)
+      return;
+   snprintf(label, sizeof label, "%s (C)", name);
+   struct entry *e = entry(p, mix(label_key(label, strlen(label)), 2), 0);
+   if (e->name < 0)
+      e->name = add_name(p, label, strlen(label)), e->labelled = 1;
+   e->self++;
+   p->samples++;
+   prof_pending = 1;
 }
 
 void prof_collected(struct vm *v, uint64_t t0, size_t used) {

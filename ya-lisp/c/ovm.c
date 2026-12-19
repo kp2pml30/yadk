@@ -1070,6 +1070,8 @@ apply: /* apply something at ob to values in regs */
             room += e->room_of((word[]){ A1, A2, A3 });
          ROOM(room + sizeof msg / W + 2);
          res = ext_call(v, e, (word[]){ A1, A2, A3 }, msg, sizeof msg, &culprit);
+         if (__builtin_expect(atomic_load_explicit(&prof_tick, memory_order_relaxed), 0))
+            prof_ext(v, e->name);
          if (!res)
             error(62, mkstring(v, msg), culprit);
          A4 = res;

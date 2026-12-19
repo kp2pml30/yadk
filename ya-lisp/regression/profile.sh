@@ -90,6 +90,23 @@ in_jobs=$(sed -n 's/^# samples .*; in par-map jobs [0-9]* (\(.*\)%)$/\1/p' jobs.
 awk -v s="$spin" -v j="$job" -v p="$in_jobs" 'BEGIN { exit !(s > 50 && j > 50 && p > 50) }' ||
 	fail "jobs: spin self $spin%, job total $job%, in jobs $in_jobs%:" "$(<jobs.txt)"
 
+# %p is the process id; a declared C function's ticks are its own row
+cat >ext.scm <<'EOF'
+(import (owl toplevel) (ya hash))
+
+(define (loop n bv)
+   (if (eq? n 0) 0 (begin (blake3 bv) (loop (- n 1) bv))))
+
+(define (main sys)
+   (loop 400 (make-bytevector 1000000 7)))
+EOF
+YA_PROF=ext.%p.txt "$lisp" ext.scm 2>ext.err || fail "ext: $(<ext.err)"
+reports=(ext.*.txt)
+[[ ${#reports[@]} == 1 && ${reports[0]} =~ ^ext\.[0-9]+\.txt$ ]] || fail "%p: ${reports[*]}"
+blake=$(awk '/^by self/ { t = 1 } t && / \(C\)$/ { print $1, $NF, $(NF - 1); exit }' "${reports[0]}")
+[[ $blake == *' (C) blake3' ]] && awk -v s="${blake%% *}" 'BEGIN { exit !(s > 50) }' ||
+	fail "ext: the hash is not the top C row: $blake" "$(<"${reports[0]}")"
+
 code=0
 YA_PROF=missing/report.txt "$lisp" main.scm 2>missing.err || code=$?
 [[ $code == 3 ]] && grep -q 'YA_PROF: cannot write missing/report.txt' missing.err || fail "unwritable: $code $(<missing.err)"
