@@ -5,7 +5,7 @@
 		(SX bridge nat tac)
 		(prefix (only (SX bridge nat case) F) SX/bridge/nat/case:)
 		(prefix (only (SX bridge bridge) F) SX/bridge/bridge:))
-	(export F)
+	(export F ind1 ih-w pr-C pr-I pr-E nv0 nv1 pn nat0 nat1 nveq set-of up)
 	(begin
 		(define F (unit "SX/bridge/nat/arith"))
 		(import-unit F SX/bridge/nat/case:F)
@@ -387,4 +387,7 @@
 				`(exp @ exp ,(tr `(sylc pAddEq (La1i mEqId) ,(nveq `(Lsyl sxa_subGe ,(mp* 'sxa_ltF 'anll 'anlr nl))))
 					`(Lmpd ,nl (Lsyl anl (sylc sxa_subbV anll anlr)))))))
 		(theorem F pub sxa_subZ ((X Y class)) #"sx_isNat X -> sx_isNat Y -> paLT (natv X) (natv Y) -> nat_sub X Y = sx_Z"
-			'(exp @ exp @ Lsyl sxa_subLt @ Lsyl sxa_ltLt (Lmpd anr (sylc sxa_cmpLtI anll anlr))))))
+			'(exp @ exp @ Lsyl sxa_subLt @ Lsyl sxa_ltLt (Lmpd anr (sylc sxa_cmpLtI anll anlr))))
+		(define (shrZ-phi) '(wceq (nat_shr (sx_Z) (cv w)) (sx_Z)))
+		(theorem F pub sxa_shrZ ((B class)) #"sx_isNat B -> nat_shr sx_Z B = sx_Z"
+			`(ax_mp tru ,(ind1 '(wtru) (shrZ-phi) 'B '(La1i sxa_shrZZ) `(sylc sxa_shrZ0 ,(an 'l 'l 'r) anr) `(Lsyl sxa_shrZ1 ,(an 'l 'r)))))))
