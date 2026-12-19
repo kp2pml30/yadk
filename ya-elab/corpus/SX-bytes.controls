@@ -1,6 +1,15 @@
 {
 	"source": [
 		[
+			"src-inslen-3",
+			[
+				["SX/cc/wr.scm", "(if (c-wr-sys t k) 2 (c-x-lenMov))", "(if (c-wr-sys t k) 3 (c-x-lenMov))"],
+				["SX/cc/full/wr.mm0", "(sx_B0 (sx_B1 sx_Z)) c_x_lenMov $;", "(sx_B1 (sx_B1 sx_Z)) c_x_lenMov $;"]
+			],
+			"SX/bridge/cc/wrw",
+			"sxc_wr_insLen"
+		],
+		[
 			"src-e2-swapped",
 			[
 				["SX/cc/bk/emit.scm", "`(Cons ,b (Cons ,c ,(c-bk-pad 8)))", "`(Cons ,c (Cons ,b ,(c-bk-pad 8)))"],
