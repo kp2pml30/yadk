@@ -16,6 +16,7 @@
 
 #include "ext.h"
 #include "hash.h"
+#include "prof.h"
 #include "vm.h"
 
 _Static_assert(sizeof(word) == 8, "headers keep sizes up to MAXOBJ only in 64 bits");
@@ -196,10 +197,14 @@ static word *gc(struct vm *v, word size, word *regs) {
 /* collect with the registers and the running code ob as roots, leaving n free words, → ob moved */
 static word *collect(struct vm *v, word *R, word *ob, word n) {
    word *fp = v->fp;
+   uint64_t t0 = v->prof ? prof_now() : 0;
+   size_t used = fp - v->memstart;
    *fp = make_header(NR + 2, TTUPLE);
    memcpy(fp + 1, R, NR * W);
    fp[NR + 1] = (word)ob;
    v->fp = fp = gc(v, n, fp);
+   if (v->prof)
+      prof_collected(v, t0, used);
    ob = (word *)fp[NR + 1];
    memcpy(R, fp + 1, NR * W);
    if (v->memend - fp <= (intptr_t)n)
@@ -511,6 +516,12 @@ static word write_file_atomic(const char *path, word chunks) {
       case 8: /* immediate x type → the value of x as an immediate of type, never a userdata */
          return immediatep(a) && !is_type(a, TUSER) && fixnump(b) && immval(b) < 64 && immval(b) != TUSER
             ? make_immediate(immval(a), immval(b)) : IFALSE;
+      case 13: /* profiling → bool, whether YA_PROF profiles this run */
+         return BOOL(cur_vm->prof);
+      case 14: /* profile-name label value → bool */
+         return cur_vm->prof && (path = cstring(a)) ? prof_name(cur_vm->prof, path, b) : IFALSE;
+      case 15: /* profile-claim value → bool */
+         return cur_vm->prof ? prof_claim(cur_vm->prof, a) : IFALSE;
       default:
          return IFALSE;
    }
@@ -784,6 +795,8 @@ apply: /* apply something at ob to values in regs */
          A2 = G(A0, ip[1]);
          NEXT(3);
       case 3: /* goto f nargs */
+         if (__builtin_expect(prof_tick, 0))
+            prof_take(v, ob, R[1], 0);
          ob = (word *)A0;
          acc = ip[1];
          goto apply;
@@ -897,6 +910,8 @@ apply: /* apply something at ob to values in regs */
          R[ip[p]] = (word)tuple;
          NEXT(s + 1); }
       case 24: /* ret val == implicit call r3 with 1 arg */
+         if (__builtin_expect(prof_tick, 0))
+            prof_take(v, ob, R[1], R[3]);
          ob = (word *)R[3];
          R[3] = A0;
          acc = 1;
@@ -1301,6 +1316,7 @@ const byte *vm_embedded_image(size_t *len) {
 int main(int nargs, char **argv) {
    const byte *image;
    byte *file = NULL;
+   const char *prof;
    size_t len;
    struct vm *v;
    int status;
@@ -1321,7 +1337,10 @@ int main(int nargs, char **argv) {
    }
    v = vm_new(image, len, nargs, argv);
    free(file);
+   if ((prof = getenv("YA_PROF")) && *prof)
+      prof_start(v, prof);
    status = vm_run(v);
+   prof_finish(v);
    vm_free(v);
    return status;
 }

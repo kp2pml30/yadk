@@ -668,6 +668,23 @@ that is run unchecked.
                   (fail
                      (list "Library" name "failed to load because" why))))))
 
+      # with YA_PROF, the label of a definition, "name (library)" or "name" in a program, else #false
+      (define (profile-label env name)
+         (and (profiling?)
+            (let ((lib (env-get env current-library-key #false)))
+               (list->string (render name (if lib (cons #\space (render lib #n)) #n))))))
+
+      # its code ends with the label, so that no code of another definition is equal to it
+      (define (profile-env env label)
+         (if label (env-set env profile-label-key (string->bytes label)) env))
+
+      # a defined procedure's code named, and its lambdas and continuations as it
+      (define (profile-definition label value)
+         (if (and label (function? value))
+            (begin
+               (profile-name label value)
+               (profile-claim value))))
+
       (define (eval-form ld exp env load)
          (if (library-definition? exp)
             (load-define-library ld (cadr exp) (cddr exp) env load)
@@ -683,12 +700,14 @@ that is run unchecked.
                            (fail
                               (list "Failed to import" exp "because:" why)))))
                   ((definition? exp)
-                     (success (evaluate (caddr exp) env)
-                        ((ok value env2)
-                           (ok (cadr exp) (bind-toplevel (env-set env (cadr exp) value))))
-                        ((fail reason)
-                           (fail
-                              (list "Definition of" (cadr exp) "failed because" reason)))))
+                     (let ((label (profile-label env (cadr exp))))
+                        (success (evaluate (caddr exp) (profile-env env label))
+                           ((ok value env2)
+                              (profile-definition label value)
+                              (ok (cadr exp) (bind-toplevel (env-set env (cadr exp) value))))
+                           ((fail reason)
+                              (fail
+                                 (list "Definition of" (cadr exp) "failed because" reason))))))
                   ((macro-definition? exp)
                      (success (evaluate (caddr exp) env)
                         ((ok value env2)
