@@ -44,6 +44,16 @@
 			"nths-no-pred",
 			"list_nth_or L N D = list_nth_or (sx_arg2 L) (nat_pred N) D",
 			"list_nth_or L N D = list_nth_or (sx_arg2 L) N D"
+		],
+		[
+			"snb-then-arm",
+			"sxbw_sn (ir_br I C K) (ms M) = sxbw_sn K M",
+			"sxbw_sn (ir_br I C K) (ms M) = sxbw_sn C M"
+		],
+		[
+			"tnb-else-arm",
+			"sxbw_tn (ir_br I K C) (ms T) = sxbw_tn K T",
+			"sxbw_tn (ir_br I K C) (ms T) = sxbw_tn C T"
 		]
 	],
 	"source": [
