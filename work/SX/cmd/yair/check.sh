@@ -83,6 +83,41 @@ for g in 'sxy_hy0: .* = sym_tCode [$];$' 'sxy_hv0: .* = sym_codeV [$];$' 'sxy_hy
 	grep -q "^theorem $g" "$s/tab/claim.mm0" || fail "bkprem tab: no $g"
 done
 echo "ok: bkprem tab"
+# bkprem-check.scm, yaircc.sh's read-back, on tab's claim joined and a backend theorem at its L D: accepted, and
+# refused for an axiom past ZF's, files outside the root, a claim's own non-theorem, other blocks and data
+c=$s/tab/check
+mkdir -- "$c"
+"$lisp" ya-elab/mm0-join.scm "$s/tab/claim.mm0" "$c/joined.mm0"
+args=$(sed -n 's/^theorem sxy_premises: [$] sxc_bkPrem \(.*\) [$];$/\1/p' "$s/tab/claim.mm0")
+[[ -n $args ]] || fail "check: no sxy_premises in tab's claim"
+bk() { { cat "$c/joined.mm0"; printf 'theorem sx_cmd_result: $ p4c_compile_cv %s = sx_ok sx_nil $;\n' "$1"; } >"$c/$2"; }
+bk "$args" bk.mm0
+check() { "$lisp" -I ya-elab work/SX/cmd/bkprem-check.scm "$@"; }
+check "$c/joined.mm0" "$s/tab/claim.mm0" "$PWD/work" "$c/bk.mm0" >"$c/ok.log" || { cat "$c/ok.log" >&2; fail "check: tab refused"; }
+echo "ok: check tab"
+# refused NAME REASON SPEC CLAIM ROOT BK
+refuse() {
+	local name=$1 reason=$2
+	shift 2
+	if check "$@" >"$c/$name.log" 2>&1; then fail "check $name accepted"; fi
+	grep -qF -- "$reason" "$c/$name.log" || { cat "$c/$name.log" >&2; fail "check $name refused for another reason"; }
+	echo "ok: check $name refused"
+}
+cp -r work "$c/tree"
+printf 'axiom ax_bad (ph: wff): $ ph $;\n' >>"$c/tree/SX/eval/lemmas.mm0"
+claim=$(<"$s/tab/claim.mm0")
+printf '%s\n' "${claim//\"$PWD\/work\//\"$c/tree/}" >"$c/x-axiom.mm0"
+"$lisp" ya-elab/mm0-join.scm "$c/x-axiom.mm0" "$c/x-axiom.joined.mm0"
+refuse x-axiom 'axiom ax_bad is not 1 of ZF' "$c/x-axiom.joined.mm0" "$c/x-axiom.mm0" "$c/tree" "$c/bk.mm0"
+refuse x-copy ', not under ' "$c/x-axiom.joined.mm0" "$c/x-axiom.mm0" "$PWD/work" "$c/bk.mm0"
+refuse x-root ', not under ' "$c/joined.mm0" "$s/tab/claim.mm0" "$PWD/work/SX/cmd" "$c/bk.mm0"
+sed '$i theorem sxy_open (ph: wff): $ ph -> ph $;' "$s/tab/claim.mm0" >"$c/x-claim.mm0"
+"$lisp" ya-elab/mm0-join.scm "$c/x-claim.mm0" "$c/x-claim.joined.mm0"
+refuse x-claim "its own declarations are not a claim's" "$c/x-claim.joined.mm0" "$c/x-claim.mm0" "$PWD/work" "$c/bk.mm0"
+five='(sx_wordV (sx_B1 (sx_B0 (sx_B1 sx_Z))))'
+[[ $args == *"$five"* ]] || fail "check: no entry value 5 in tab's term"
+bk "${args/"$five"/(sx_wordV (sx_B0 (sx_B0 (sx_B1 sx_Z))))}" x-args.mm0
+refuse x-args 'sxy_premises is not sxc_bkPrem' "$c/joined.mm0" "$s/tab/claim.mm0" "$PWD/work" "$c/x-args.mm0"
 # untrue NAME REASON OLD NEW: tab's term with OLD replaced by NEW, a false premise bkprem refuses (exit 1) for REASON
 untrue() {
 	local term
