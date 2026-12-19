@@ -61,3 +61,8 @@ theorem sdep_set (X: class): $ ws_isSet (sdep X) $;
 theorem sdepEq (X Y: class): $ X = Y -> sdep X = sdep Y $;
 theorem sdep_stepSet (X: class): $ ws_isSet X -> ws_isSet (sdep_step sdep_G X) $;
 theorem sdep_Z: $ sdep sx_Z = mz $;
+--| Every value of a type rule is sized, from its parameters' values
+theorem rec_sizedNat (X: class) {i y z w v x a: set}: $ sx_ind sxr_Nat X -> sx_sized X $;
+theorem rec_sizedBool (X: class) {i y z w v x: set}: $ sx_ind sxr_Bool X -> sx_sized X $;
+theorem rec_sizedOption (T X: class) {i y z w v x a: set}: $ A. x (x ec. T -> sx_sized x) -> sx_ind (sxr_Option T) X -> sx_sized X $;
+theorem rec_sizedList (T X: class) {i y z w v x a b: set}: $ A. x (x ec. T -> sx_sized x) -> sx_ind (sxr_List T) X -> sx_sized X $;

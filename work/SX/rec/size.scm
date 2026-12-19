@@ -5,6 +5,7 @@
 		(core file)
 		(core mm1)
 		(only (SX rec gen) rec-fn rec-cong-table)
+		(only (SX rec sized) rec-sized)
 		(prefix (only (SX rec fn) F) SX/rec/fn:)
 		(prefix (only (SX enc enc) F) SX/enc/enc:))
 	(export F)
@@ -389,4 +390,12 @@
 					'(sx_size X)
 					'auto)))
 		(theorem F pub sdep_Z () #"sdep sx_Z = mz"
-			'(Teqtr (sdep_eq sx_Z_set (sdep_stepSet sx_Z_set)) (Teqtr (ws_ifT (sx_natSized sx_isNat_Z)) (ws_ifT sx_headNode))))))
+			'(Teqtr (sdep_eq sx_Z_set (sdep_stepSet sx_Z_set)) (Teqtr (ws_ifT (sx_natSized sx_isNat_Z)) (ws_ifT sx_headNode))))
+
+		# --Every value of a type rule is sized, by (SX rec sized)
+		(theorem F sxz_inT ((a set) (T class) (bound x set)) #"A. x (x ec. T -> sx_sized x) -> a ec. T -> sx_sized a"
+			'(!! get x @ exp @ exp @ mpbid (Lsyl sx_sizedEq (Lsyl (bi2i mSetEq) (Lsyl anl anl))) (Lmpd (sylc ax_8b (Lsyl eqcom (Lsyl anl anl)) anr) (Lsyl anr anl))))
+		(generate F
+			(λ (env m)
+				(append (rec-sized env 'rec_sizedNat 'sxr_NatAt '()) (rec-sized env 'rec_sizedBool 'sxr_BoolAt '())
+					(rec-sized env 'rec_sizedOption 'sxr_OptionAt '()) (rec-sized env 'rec_sizedList 'sxr_ListAt '()))))))

@@ -126,6 +126,18 @@
 			"sdep_dec1"
 		],
 		[
+			"sized-no-induction",
+			[
+				[
+					"SX/rec/sized.scm",
+					"(sylc (!! sx_hypAt z) ,ih ,p)",
+					"(sylc (!! sx_hypAt z) ,ctx ,p)"
+				]
+			],
+			"SX/rec/check",
+			"rec_sizedNat"
+		],
+		[
 			"gen-guard-proof-kept",
 			[
 				[

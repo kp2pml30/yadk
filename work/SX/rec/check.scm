@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(only (SX rec gen) rec-fn-try rec-cong-table rec-fn-suffix?)
+		(only (SX rec sized) rec-sized-try)
 		(prefix (only (SX rec demo) F) SX/rec/demo:)
 		(prefix (only (SX rec sx) F) SX/rec/sx:)
 		(prefix (only (SX rec size) F) SX/rec/size:))
@@ -47,6 +48,10 @@
 					(λ (env) (let ((ds (rec-fn-try env rec-cong-table 'chk
 								'(ws_if (sx_sized X) (rec_app R (sx_arg2 X)) (mz)) '(sx_size X) 'auto)))
 							(and (pair? ds) (not (eq? (car ds) 'rec-refused))))))
+				(cons "sizedness needs a rule lemma"
+					(λ (env) (refused? (rec-sized-try env 'chk 'sx_sizeArg1 '()) "not a rule lemma:")))
+				(cons "sizedness refuses a rule whose cases build no constructor"
+					(λ (env) (refused? (rec-sized-try env 'chk 'sxz_RAt '()) "not a constructor:")))
 				(cons "reserved suffixes"
 					(λ (env) (and (rec-fn-suffix? "_step") (rec-fn-suffix? "_dec12") (rec-fn-suffix? "Eq") (not (rec-fn-suffix? "_dec")) (not (rec-fn-suffix? "_x")))))))
 		(generate F
