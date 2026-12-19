@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The evaluator's gate: tests/basic, tests/reuse, tests/crec (track C's generated functions),
-# tests/pilot and tests/rec (track E's export, Nat and lists and options of it), tests/types (facts as goals) proved by ya-prove
+# tests/pilot and tests/rec (track E's export, Nat and lists and options of it), tests/types (facts as goals) proved by ya-prove, tests/types-auto in bounded time
 # (mm0-c judges the MMB) on ZFC alone, then a literal of 9000 nodes in parts and E's list_take_pad on 64 (its calls in
 # batches), then the negative controls, each rejected
 # for its reason. ya-elab rejects a wrong value in the .mm0, the honest proof under a wrong claimed
@@ -19,6 +19,10 @@ for u in basic rec reuse crec pilot types; do
 	"$prove" "$t/$u.scm" "$t/$u.mm0" --allow ya-elab/hello/primitives.allow >"$s/$u" 2>&1 || { cat "$s/$u" >&2; echo "FAIL: $u" >&2; exit 1; }
 	echo "ok: $u"
 done
+# the intros' index: tests/types-auto in 200 s (22 s; over 10 min when rules fitting any fact came in their order)
+timeout 200 "$prove" "$t/types-auto.scm" "$t/types-auto.mm0" --allow ya-elab/hello/primitives.allow >"$s/types-auto" 2>&1 ||
+	{ cat "$s/types-auto" >&2; echo "FAIL: types-auto (a timeout is status 124: $?)" >&2; exit 1; }
+echo "ok: types-auto"
 
 # rejected NAME REASON COMMAND ...: COMMAND fails and its output has REASON
 rejected() {
