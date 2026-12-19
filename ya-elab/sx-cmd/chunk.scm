@@ -6,7 +6,7 @@
 # sx_cmd_oK = W (W the evaluator's value at that place, by the congruences sx_S_eq of the encoding)
 # and pub sx_cmd_result: CALL = TOP, or = the evaluator's wrong value of TOP when WRONG
 (define-library (sx-cmd chunk)
-	(import (owl toplevel) (only (mm0 env) env-names) (only (SX eval eval) sx-eval-start sx-eval sx-eval-decls))
+	(import (owl toplevel) (only (mm0 env) env-names) (only (SX eval eval) sx-eval-start sx-eval sx-eval-decls sx-eval-view))
 	(export sx-cmd-cut sx-cmd-goals sx-cmd-wrong)
 	(begin
 		(define height 64)
@@ -68,8 +68,7 @@
 					(st (sx-eval-start env 'sxcmd options))
 					(v p st (sx-eval st call))
 					(decls (sx-eval-decls st))
-					(vals (fold (λ (ff d) (let ((x (cadr d))) (if (eq? (car x) 'def) (put ff (cadr x) (list-ref x 5)) ff))) empty decls))
-					(see (λ (w) (or (get vals (car w) #f) w)))
+					(see (λ (w) (sx-eval-view st w)))
 					# the value written out
 					(tree (let tree ((w v)) (let ((n (see w))) (cons (car n) (map tree (cdr n))))))
 					(top defs (sx-cmd-cut tree))
