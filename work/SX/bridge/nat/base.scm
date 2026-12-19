@@ -1,12 +1,9 @@
-# The Nat functions of sx-cc-base exported over E's sx-nat, recursion through (SX rec gen)
+# The Nat functions of sx-cc-base: the compiler's base export itself, so the bridge and the compiler share 1 nat_pred
 (define-library (SX bridge nat base)
 	(import (owl toplevel)
 		(core file)
-		(only (SX export export) sx-export)
-		(only (SX bridge nat prog) sx-cc-base-nat)
-		(prefix (only (SX cc pilot nat) F) SX/cc/pilot/nat:))
+		(prefix (only (SX cc full base) F) SX/cc/full/base:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/nat/base"))
-		(import-unit F SX/cc/pilot/nat:F)
-		(generate F (sx-export sx-cc-base-nat))))
+		(import-unit F SX/cc/full/base:F)))
