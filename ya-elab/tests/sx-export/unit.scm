@@ -1,4 +1,4 @@
-# The export's refusals, over the environment of work/SX/export/base.mm0.
+# The export's refusals, over the environment of work/SX/export/rec.mm0.
 # ya-elab -I work -I ya-elab ya-elab/tests/sx-export/unit.scm prints each failure and a summary
 
 (import (owl toplevel) (ya sys)
@@ -12,11 +12,33 @@
 
 (define bool-nat '((define-type Bool (or 'True 'False)) (define-type Nat (or 'Z ('B0 Nat) ('B1 Nat)))))
 
-# NAME DEPS FORMS PART: the export of the program refused with a message holding PART
+(define d-box (sx-check '() (append bool-nat '((define-type c-Box (or ('k Nat)))))))
+(define d-box2 (sx-check '() (append bool-nat '((define-type c-Box (or ('k Bool)))))))
+(define (d-walk b1) (sx-check '() (append bool-nat `((define-fn (walk (x Nat)) Nat (match x ('Z 'Z) (('B0 n) (walk n)) (('B1 n) ,b1)))))))
+
+# NAME DEPS FORMS PART [OPTS [PRE]]: the export of the program, after PRE's exports, refused with a message
+# holding PART; PART (made NAME ..) the export makes those declarations, (not NAME) none mentions NAME
 (define cases
 	(list
-		(list "recursion waits for C" '() (append bool-nat '((define-fn (f (x Nat)) Nat (match x ('Z x) (('B0 n) (f n)) (('B1 n) x)))))
-			"recursive function f")
+		(list "recursion without a measure" '() (append bool-nat '((define-fn (fr (x Nat)) Nat (match x ('Z x) (_ (fr x))))))
+			"function fr: no parameter that every recursive call takes")
+		(list "a measure on 1 call only" '() (append bool-nat '((define-fn (fr (x Nat) (y Nat)) Nat (match x ('Z y) (('B0 n) (fr n y)) (('B1 n) (fr x n))))))
+			"function fr: no parameter that every recursive call takes")
+		(list "structural recursion on a list, by size" '()
+			(append bool-nat '((define-type (List t) (or ('Cons t (List t)) 'Nil))
+				(define-fn (ln (l (List Nat)) (k Nat)) Nat (match l ('Nil k) (('Cons _ r) (ln r k))))))
+			'(made ln__rc_step ln__rc_eq ln_eq) '("" () #f))
+		(list "a size measure 2 constructors deep" '()
+			(append bool-nat '((define-type (List t) (or ('Cons t (List t)) 'Nil))
+				(define-fn (dd (l (List Nat))) Nat (match l (('Cons _ ('Cons _ r)) (dd r)) (_ 0)))))
+			"function dd: no parameter that every recursive call takes")
+		(list "a recursive call in a recursive call" '() (append bool-nat '((define-fn (fr (x Nat)) Nat (match x ('Z x) (('B0 n) (fr (fr n))) (('B1 n) n)))))
+			"a recursive call in a recursive call's argument")
+		(list "a recursive call on a recursive result" '()
+			(append bool-nat '((define-fn (fr (x Nat)) Nat (match x ('Z x) (('B0 n) (let ((y (fr n))) (match y (('B0 m) (fr m)) (_ y)))) (('B1 n) n)))))
+			"uses a value bound after a recursive call")
+		(list "a function named as a binder of the recursion" '() (append bool-nat '((define-fn (zz (x Nat)) Nat x)))
+			"keyword or of a variable")
 		(list "mutual recursion" '()
 			(append bool-nat '((define-fn (f (x Nat)) Nat (g x)) (define-fn (g (x Nat)) Nat (f x))))
 			"mutual recursion")
@@ -26,8 +48,22 @@
 			"keyword or of a variable")
 		(list "a binder's name" '() (append bool-nat '((define-fn (X2 (x Nat)) Nat x)))
 			"keyword or of a variable")
-		(list "a helper named as a function" '() (append bool-nat '((define-fn (fn-1 (x Nat)) Nat x) (define-fn (fn (x Nat)) Nat (match (fn-1 x) (_ x)))))
-			"generated twice: fn_1")
+		(list "a scrutinee's helper and a function f-1" '() (append bool-nat '((define-fn (fn-1 (x Nat)) Nat x) (define-fn (fn (x Nat)) Nat (match (fn-1 x) (_ x)))))
+			'(made fn__1 fn_1))
+		(list "an instance's helper and an instance at g-x" '()
+			(append bool-nat '((define-fn (hk (x Nat)) Nat x) (define-fn (hk-y (x Nat)) Nat x)
+				(define-fn (ap (f (-> Nat Nat)) (x Nat)) Nat (let ((y (f x))) y))
+				(define-fn (use (x Nat)) Nat (ap hk (ap hk-y x)))))
+			'(made ap_y__at_hk ap__at_hk_y ap_y__at_hk_y))
+		(list "a type parameter named as a function, prefixed" '()
+			'((define-type Bool (or 'True 'False)) (define-type (Box flip) (or ('box flip) 'nob)) (define-fn (flip (b Bool)) Bool b))
+			'(not sx_isc_flip) '("c_"))
+		(list "a prefixed type named as a dep's" (list d-box) '((define-type Box (or ('m Bool))))
+			"after the prefixes" '("c_") (list d-box))
+		(list "a recursive dep's step in the imports is another" (list (d-walk '(walk n))) '((define-fn (w2 (x Nat)) Nat (walk x)))
+			"def walk__rc_step of a dep is not in the imports" '() (list (d-walk ''Z)))
+		(list "a dep's type in the imports is another" (list d-box) '((define-fn (unk (b c-Box)) Nat (match b (('k n) n))))
+			"def sxr_c_Box of a dep is not in the imports" '() (list d-box2))
 		(list "group of other parameters" '() (append bool-nat '((define-type (A t) (or 'A0 ('A1 t B))) (define-type B (or 'B9 ('B2 (A Nat))))))
 			"of 1 recursive group with other parameters")
 		(list "2 instances of 1 type in a group" '() (append bool-nat '((define-type (L t) (or 'N ('C t (L t)))) (define-type R (or ('R (L R) (L (L R)))))))
@@ -48,16 +84,22 @@
 			"the prefix c__ is no MM0 name" '("c__"))))
 
 (define (main sys)
-	(lets ((r c a (load-file (sys-fs sys) empty-cache empty-atoms "work/SX/export/base.mm0")) (env (car r)))
+	(lets ((r c a (load-file (sys-fs sys) empty-cache empty-atoms "work/SX/export/rec.mm0")) (env (car r)))
 		(let loop ((cs cases) (failed 0))
 			(if (null? cs)
 				(begin
-					(write-stdout sys (string-append "sx-export: " (number->string (length cases) 10) " refusals, " (number->string failed 10) " failed\n"))
+					(write-stdout sys (string-append "sx-export: " (number->string (length cases) 10) " cases, " (number->string failed 10) " failed\n"))
 					(if (= failed 0) 0 1))
 				(lets ((name (list-ref (car cs) 0)) (deps (list-ref (car cs) 1)) (forms (list-ref (car cs) 2)) (part (list-ref (car cs) 3))
 						(p (sx-check deps forms))
 						(opts (if (> (length (car cs)) 4) (list-ref (car cs) 4) '()))
+						(env (fold (λ (env q) (fold (λ (env it) (env-add env (cadr it))) env (sx-export-items env q))) env
+								(if (> (length (car cs)) 5) (list-ref (car cs) 5) '())))
 						(r (if (sx-refused? p) (list 'checker p) (apply sx-export-items (cons env (cons p opts)))))
-						(ok (and (string? r) (contains? r part))))
+						(ok (cond
+								((string? part) (and (string? r) (contains? r part)))
+								((string? r) #f)
+								((eq? (car part) 'made) (all (λ (n) (any (λ (it) (eq? (cadr (cadr it)) n)) r)) (cdr part)))
+								(else (not (contains? (str (map cadr r)) (symbol->string (cadr part))))))))
 					(if (not ok) (write-stdout sys (string-append "FAIL " name ": " (str r) "\n")))
 					(loop (cdr cs) (if ok failed (+ failed 1))))))))

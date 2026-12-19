@@ -203,7 +203,7 @@
 										(if (and (null? (cadr s)) (= (length (car s)) (length (term-args t))))
 											(let count ((c (caddr s)) (k 0))
 												(if (and (pair? c) (eq? (car c) 'wi)) (count (caddr c) (+ k 1))
-													(and (or (= k 0) (= k (length (term-args t)))) (cons (car ns) (map (λ (b) (if (= k 0) '- 's)) (term-args t))))))
+													(and (or (= k 0) (= k (length (term-args t)))) (cons h (cons (car ns) (map (λ (b) (if (= k 0) '- 's)) (term-args t)))))))
 											(loop (cdr ns)))))
 								(else (loop (cdr ns))))))))
 			(define (go e)

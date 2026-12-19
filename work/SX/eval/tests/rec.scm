@@ -1,0 +1,25 @@
+# Evaluations through an equation H_eq with typing premises (tests/recax until track C)
+(define-library (SX eval tests rec)
+	(import (owl toplevel)
+		(core file)
+		(only (SX eval eval) sx-eval-goals)
+		(prefix (only (SX eval tests recax) F) SX/eval/tests/recax:))
+	(export F)
+	(begin
+		(define F (unit "SX/eval/tests/rec"))
+		(import-unit F SX/eval/tests/recax:F)
+		(generate F
+			(λ (env mutation)
+				(sx-eval-goals env 'evr
+					'((ev_inc3 (nat_inc (sx_B1 (sx_B1 (sx_Z)))))
+						(ev_inc2 (nat_inc (sx_B0 (sx_B1 (sx_Z)))))
+						(ev_inc2g (nat_inc2 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_Z)))))))
+						(ev_optInc (opt_inc (sx_Some (sx_B1 (sx_Z)))))
+						(ev_optNone (opt_inc (sx_None)))
+						(ev_incc (nat_incc (sx_B1 (sx_B1 (sx_Z)))))
+						(ev_loHd (lo_hd (sx_Cons (sx_Some (sx_B1 (sx_Z))) (sx_Cons (sx_None) (sx_Nil)))))
+						(ev_loNil (lo_hd (sx_Nil))))
+					(list (cons 'mutation mutation)
+						'(intros sx_isNat_Z sx_isNat_B0 sx_isNat_B1 sx_isOption_None sx_isOption_Some sx_isList_Nil sx_isList_Cons
+							sx_isNat_el sx_isOption_el)
+						'(rules nat_inc2_app)))))))

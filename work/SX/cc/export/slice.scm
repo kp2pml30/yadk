@@ -56,4 +56,5 @@
 					(prefix (if (pair? opts) (car opts) ""))
 					(dep-prefixes (if (and (pair? opts) (pair? (cdr opts))) (cadr opts) '())))
 				(list (cut1 prog (map cdr deps)) prefix
-					(map (λ (e) (cons (cond ((assoc (car e) deps) => cdr) (else (car e))) (cdr e))) dep-prefixes))))))
+					(map (λ (e) (cons (cond ((assoc (car e) deps) => cdr) (else (car e))) (cdr e))) dep-prefixes)
+					'best)))))
