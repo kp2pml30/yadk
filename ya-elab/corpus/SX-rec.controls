@@ -1,6 +1,11 @@
 {
 	"spec": [
 		[
+			"od-calls-od",
+			"  od X = ws_if (pNat X) (ws_if (X = mz) mz (ev (rec_pd X))) mz $;",
+			"  od X = ws_if (pNat X) (ws_if (X = mz) mz (od (rec_pd X))) mz $;"
+		],
+		[
 			"dbl-one-wrong",
 			"theorem dbl_one: $ dbl (ms mz) = ms (ms mz) $;",
 			"theorem dbl_one: $ dbl (ms mz) = ms mz $;"
@@ -123,8 +128,8 @@
 				],
 				[
 					"SX/rec/size.mm0",
-					"((T. /\\ sx_sized x1) /\\ ~ sx_head x1 = sym_Z)",
-					"(T. /\\ ~ sx_head x1 = sym_Z)"
+					"((T. /\\ sx_sized x1) /\\ ~ sx_head x1 = sym_Z) (sx_arg1 x1)",
+					"(T. /\\ ~ sx_head x1 = sym_Z) (sx_arg1 x1)"
 				]
 			],
 			"SX/rec/check",
@@ -197,6 +202,42 @@
 			],
 			"SX/rec/check",
 			"hlp_cong"
+		],
+		[
+			"group-branch-taken",
+			[
+				[
+					"SX/rec/gen.scm",
+					"(list 'La1i (list 'ws_ifF (list 'mtbir '(Teqeq1 ws_fstPr) (tag-ne j k))))",
+					"(list 'La1i '(ws_ifT ws_fstPr))"
+				]
+			],
+			"SX/rec/check",
+			"od_eq"
+		],
+		[
+			"chain-mz-case-dropped",
+			[
+				[
+					"SX/rec/size.scm",
+					"(exp @ mpbird (Lsyl sxz_SEq ,(tr (arg-cong k 'anr) `(La1i ,(arg-z k)) (sym 'anr))) ,s1)",
+					"(exp @ mpbird (Lsyl sxz_SEq ,(tr (arg-cong k 'anr) (sym 'anr))) ,s1)"
+				]
+			],
+			"SX/rec/check",
+			"sx_sizeStep1"
+		],
+		[
+			"gen-chain-no-base",
+			[
+				[
+					"SX/rec/gen.scm",
+					"(list '! (k- \"sx_sizeBase\" (caar ks)) P (cdar ks))",
+					"(list '! (k- \"sx_sizeStep\" (caar ks)) P P (cdar ks))"
+				]
+			],
+			"SX/rec/check",
+			"cdep_dec1"
 		]
 	]
 }

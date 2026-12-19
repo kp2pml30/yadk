@@ -2,12 +2,13 @@
 (define-library (SX rec check)
 	(import (owl toplevel)
 		(core file)
-		(only (SX rec gen) rec-fn-try rec-cong-table rec-fn-suffix?)
+		(only (SX rec gen) rec-fn-try rec-group-try rec-cong-table rec-fn-suffix?)
 		(only (SX rec sized) rec-sized-try)
 		(prefix (only (SX rec demo) F) SX/rec/demo:)
 		(prefix (only (SX rec sx) F) SX/rec/sx:)
 		(prefix (only (SX rec size) F) SX/rec/size:)
-		(prefix (only (SX rec fold) F) SX/rec/fold:))
+		(prefix (only (SX rec fold) F) SX/rec/fold:)
+		(prefix (only (SX rec group) F) SX/rec/group:))
 	(export F)
 	(begin
 		(define F (unit "SX/rec/check"))
@@ -15,6 +16,7 @@
 		(import-unit F SX/rec/sx:F)
 		(import-unit F SX/rec/size:F)
 		(import-unit F SX/rec/fold:F)
+		(import-unit F SX/rec/group:F)
 		(define (refused? r msg) (and (pair? r) (eq? (car r) 'rec-refused) (equal? (cadr r) msg)))
 		(define nat-body (λ (call) (list 'ws_if '(pNat X) (list 'ws_if '(wceq X (mz)) '(mz) call) '(mz))))
 		(define (def-value ds name)
@@ -68,6 +70,34 @@
 					(λ (env) (refused? (rec-sized-try env 'chk 'sx_sizeArg1 '()) "not a rule lemma:")))
 				(cons "sizedness refuses a rule whose cases build no constructor"
 					(λ (env) (refused? (rec-sized-try env 'chk 'sxz_RAt '()) "not a constructor:")))
+				(cons "a chain of 2 arguments of a value not known sized has no decrease lemma"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (sx_isNat X) (rec_app R (sx_arg2 (sx_arg1 X))) (mz)) '(sx_size X) 'auto)
+						"no decrease lemma for call site")))
+				(cons "a chain of arguments of another value than the measured one has no decrease"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (wa (sx_sized (ws_fst X)) (sx_sized (ws_snd X)))
+								(rec_app R (ws_pr (ws_fst X) (sx_arg1 (sx_arg2 (ws_fst X))))) (mz))
+							'(sx_size (ws_snd X)) 'auto)
+						"no decrease lemma for call site")))
+				(cons "a chain through a non-argument has no decrease"
+					(λ (env) (refused? (rec-fn-try env rec-cong-table 'chk
+							'(ws_if (sx_sized X) (rec_app R (sx_arg1 (sx_head (sx_arg1 X)))) (mz)) '(sx_size X) 'auto)
+						"no decrease lemma for call site")))
+				(cons "a member's call on the same argument has no decrease lemma"
+					(λ (env) (refused? (rec-group-try env rec-cong-table 'chk
+							'((ca (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (rec_app (R cb) (rec_pd X))) (mz)))
+								(cb (ws_if (pNat X) (rec_app (R ca) X) (mz))))
+							'X 'auto '(dec-lemmas rec_pdDecC))
+						"no decrease lemma for call site")))
+				(cons "a call of no member is refused"
+					(λ (env) (refused? (rec-group-try env rec-cong-table 'chk
+							'((ca (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (rec_app (R cz) (rec_pd X))) (mz)))) 'X 'auto)
+						"a call of no member:")))
+				(cons "a member's name is checked"
+					(λ (env) (refused? (rec-group-try env rec-cong-table 'chk
+							'((ev (ws_if (pNat X) (ws_if (wceq X (mz)) (mz) (rec_app (R ev) (rec_pd X))) (mz)))) 'X 'auto '(dec-lemmas rec_pdDecC))
+						"the name is taken:")))
 				(cons "reserved suffixes"
 					(λ (env) (and (rec-fn-suffix? "_step") (rec-fn-suffix? "_dec12") (rec-fn-suffix? "Eq") (not (rec-fn-suffix? "_dec")) (not (rec-fn-suffix? "_x")))))))
 		(generate F
