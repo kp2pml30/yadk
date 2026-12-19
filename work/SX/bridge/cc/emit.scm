@@ -129,17 +129,19 @@
 		(theorem F sxc_hiEq ((X Y class)) #"X = Y -> wr_hi X = wr_hi Y"
 			`(Lsyl wrCode_theCong @ !! mAbsCond q @ aneq2d @ bitrd (Lsyl Teqeq1 (sylc pAddEq (Lsyl sxc_loEq Lid) ,refl)) (Lsyl Teqeq2 Lid)))
 		(def F sxc_wrOct ((X class)) wff #"natv (c_wr_lo X) = wr_lo (natv X) /\ natv (c_wr_hi X) = wr_hi (natv X)")
-		# the rows of the octets `c_wr_lo H0 .. c_wr_lo H(K-1)` and, if TOP, `HK`, `H(j+1) = c_wr_hi Hj`, `H0` X; premise 1
-		# `sx_isNat X`, premise j + 2 `sxc_wrOct Hj`, of N
-		(define (octs x k top n)
-			(let loop ((j 0) (h x) (tp (sxb-proj 1 n)) (v refl))
-				(lets ((oct (sxb-proj (+ j 2) n))
+		# the rows of the octets `c_wr_lo H0 .. c_wr_lo H(K-1)` and, if TOP, `HK`, `H(j+1) = c_wr_hi Hj`, `H0` X; premise TPI
+		# `sx_isNat X`, premise OCTI + j `sxc_wrOct Hj`, of N
+		(define (octs-at x k top tpi octi n)
+			(let loop ((j 0) (h x) (tp (sxb-proj tpi n)) (v refl))
+				(lets ((oct (sxb-proj (+ j octi) n))
 						(lo (list (list 'c_wr_lo h) `(Lsyl c_wr_loTy ,tp) `(mEqTrd (Lsyl anl ,oct) (Lsyl sxc_loEq ,v)))))
 					(cond
 						((< j (- k 1))
 							(cons lo (loop (+ j 1) (list 'c_wr_hi h) `(Lsyl c_wr_hiTy ,tp) `(mEqTrd (Lsyl anr ,oct) (Lsyl sxc_hiEq ,v)))))
 						(top (list lo (list (list 'c_wr_hi h) `(Lsyl c_wr_hiTy ,tp) `(mEqTrd (Lsyl anr ,oct) (Lsyl sxc_hiEq ,v)))))
 						(else (list lo))))))
+		(define (octs x k top n) (octs-at x k top 1 2 n))
+		(define le64s '(c_wr_le64 c_wr_le64_h1 c_wr_le64_h2 c_wr_le64_h3 c_wr_le64_h4 c_wr_le64_h5 c_wr_le64_h6 c_wr_le64_h7))
 		(theorem F pub sxc_wr_le64 ((X class))
 			#"sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X))))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))))) -> sxb_bytes (c_wr_le64 X) = wr_le64 (natv X)"
 			(sxe-emit '(c_wr_le64 X) '(c_wr_le64 c_wr_le64_h1 c_wr_le64_h2 c_wr_le64_h3 c_wr_le64_h4 c_wr_le64_h5 c_wr_le64_h6 c_wr_le64_h7)
@@ -166,4 +168,45 @@
 			(two-reg 'c_bk_eSub 'bk_eSub))
 		(theorem F pub sxc_bk_eMovRS ((S D class))
 			#"sx_isNat S -> sx_isNat D -> natv (c_bk_hi S) = bk_hi (natv S) -> natv (c_bk_hi D) = bk_hi (natv D) -> natv (c_bk_lo S) = bk_lo (natv S) -> natv (c_bk_lo D) = bk_lo (natv D) -> natv (c_a64_rex (c_bk_hi S) (c_bk_hi D)) = a64_rex (natv (c_bk_hi S)) (natv (c_bk_hi D)) -> natv (c_a64_modrm (c_bk_lo S) (c_bk_lo D)) = a64_modrm (natv (c_bk_lo S)) (natv (c_bk_lo D)) -> sxb_bytes (c_bk_eMovR S D) = bk_eMovR (natv S) (natv D)"
-			(two-reg 'c_bk_eMovR 'bk_eMovR))))
+			(two-reg 'c_bk_eMovR 'bk_eMovR))
+		(theorem F pub sxc_bk_eMovIS ((G X class))
+			#"sx_isNat G -> sx_isNat X -> natv (c_bk_hi G) = bk_hi (natv G) -> natv (c_bk_lo G) = bk_lo (natv G) -> natv (c_a64_rex sx_Z (c_bk_hi G)) = a64_rex (natv sx_Z) (natv (c_bk_hi G)) -> natv (nat_add c_x_movRax (c_bk_lo G)) = pAdd (natv c_x_movRax) (natv (c_bk_lo G)) -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X))))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))))) -> sxb_bytes (c_bk_eMovI G X) = bk_eMovI (natv G) (natv X)"
+			(lets ((p (λ (k) (sxb-proj k 13))))
+				(sxe-emit '(c_bk_eMovI G X) (cons 'c_bk_eMovI le64s) '(bk_eMovI (natv G) (natv X)) '(bk_eMovI wr_le64) 13
+					`(((c_a64_rex (sx_Z) (c_bk_hi G)) (sylc c_a64_rexTy (La1i sx_isNat_Z) (Lsyl c_bk_hiTy ,(p 1)))
+							(mEqTrd ,(p 5) (sylc sxc_rexCong (La1i natv_Z) ,(p 3))))
+						((nat_add (c_x_movRax) (c_bk_lo G)) (sylc nat_addTy (La1i c_x_movRaxTy) (Lsyl c_bk_loTy ,(p 1)))
+							(mEqTrd ,(p 6) (sylc pAddEq (La1i sxc_x_movRax) ,(p 4))))
+						,@(octs-at 'X 7 #t 2 7 13)))))
+		# `bk_eAbs`: the displacement octet `8 G + 4` by the Nat bridges of `nat_mul`, `nat_add`, the address by `bk_le32`'s
+		(define l8 '(sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_Z))))))
+		(define l4 '(sx_B0 (sx_B0 (sx_B1 (sx_Z)))))
+		(define (disp g tp mul add)
+			`((nat_add (nat_mul ,l8 ,g) ,l4) (sylc nat_addTy (sylc nat_mulTy (La1i ,(sxb-isnat 8)) ,tp) (La1i ,(sxb-isnat 4)))
+				(mEqTrd ,add (sylc pAddEq (mEqTrd ,mul (sylc pMulEq ,(sxb-natv 8) ,refl)) ,(sxb-natv 4)))))
+		(define abs-sx '(c_bk_4 c_bk_le32 c_x_rexW c_bk_oLd c_bk_oSt))
+		(define abs-old '(bk_eAbs bk_4 bk_le32))
+		(theorem F pub sxc_bk_eAbsS ((O G A class))
+			#"sx_isNat O -> sx_isNat G -> sx_isNat A -> natv (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G) = pMul (natv (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (natv G) -> natv (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G) (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = pAdd (natv (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G)) (natv (sx_B0 (sx_B0 (sx_B1 sx_Z)))) -> sxc_wrOct A -> sxc_wrOct (c_wr_hi A) -> sxc_wrOct (c_wr_hi (c_wr_hi A)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi A))) -> sxb_bytes (c_bk_eAbs O G A) = bk_eAbs (natv O) (natv G) (natv A)"
+			(lets ((p (λ (k) (sxb-proj k 9))))
+				(sxe-emit '(c_bk_eAbs O G A) (cons 'c_bk_eAbs abs-sx) '(bk_eAbs (natv O) (natv G) (natv A)) abs-old 9
+					`((O ,(p 1) ,refl) ,(disp 'G (p 2) (p 4) (p 5)) ,@(octs-at 'A 4 #f 3 6 9)))))
+		(define (abs-at sx old)
+			(lets ((p (λ (k) (sxb-proj k 8))))
+				(sxe-emit `(,sx G A) (cons sx (cons 'c_bk_eAbs abs-sx)) `(,old (natv G) (natv A)) (cons old abs-old) 8
+					`(,(disp 'G (p 1) (p 3) (p 4)) ,@(octs-at 'A 4 #f 2 5 8)))))
+		(theorem F pub sxc_bk_eLdS ((G A class))
+			#"sx_isNat G -> sx_isNat A -> natv (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G) = pMul (natv (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (natv G) -> natv (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G) (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = pAdd (natv (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G)) (natv (sx_B0 (sx_B0 (sx_B1 sx_Z)))) -> sxc_wrOct A -> sxc_wrOct (c_wr_hi A) -> sxc_wrOct (c_wr_hi (c_wr_hi A)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi A))) -> sxb_bytes (c_bk_eLd G A) = bk_eLd (natv G) (natv A)"
+			(abs-at 'c_bk_eLd 'bk_eLd))
+		(theorem F pub sxc_bk_eStS ((G A class))
+			#"sx_isNat G -> sx_isNat A -> natv (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G) = pMul (natv (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) (natv G) -> natv (nat_add (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G) (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = pAdd (natv (nat_mul (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) G)) (natv (sx_B0 (sx_B0 (sx_B1 sx_Z)))) -> sxc_wrOct A -> sxc_wrOct (c_wr_hi A) -> sxc_wrOct (c_wr_hi (c_wr_hi A)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi A))) -> sxb_bytes (c_bk_eSt G A) = bk_eSt (natv G) (natv A)"
+			(abs-at 'c_bk_eSt 'bk_eSt))
+		# the writer's byte strings over `c-wr-le64`
+		(theorem F pub sxc_wr_encMov ((I X class))
+			#"sx_isNat I -> sx_isNat X -> sxc_wrOct X -> sxc_wrOct (c_wr_hi X) -> sxc_wrOct (c_wr_hi (c_wr_hi X)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi X))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X))))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi X)))))) -> sxb_bytes (c_wr_encMov I X) = wr_encMov (natv I) (natv X)"
+			(sxe-emit '(c_wr_encMov I X) (cons 'c_wr_encMov (cons 'c_x_rexW le64s)) '(wr_encMov (natv I) (natv X)) '(wr_encMov wr_le64) 9
+				`((I ,(sxb-proj 1 9) ,refl) ,@(octs-at 'X 7 #t 2 3 9))))
+		(theorem F pub sxc_wr_header ((S class))
+			#"sx_isNat S -> sxc_wrOct S -> sxc_wrOct (c_wr_hi S) -> sxc_wrOct (c_wr_hi (c_wr_hi S)) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi S))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi S)))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi S))))) -> sxc_wrOct (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi (c_wr_hi S)))))) -> sxb_bytes (c_wr_header S) = wr_header (natv S)"
+			(sxe-emit '(c_wr_header S) (cons 'c_wr_header (cons 'c_wr_ehdr (cons 'c_wr_align le64s))) '(wr_header (natv S))
+				'(wr_header wr_ehdr wr_align wr_le64) 8 (octs 'S 7 #t 8)))))
