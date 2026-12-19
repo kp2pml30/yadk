@@ -40,6 +40,21 @@
 				`(ax_gen (mEqTrd (sylc sxb_apEq ,refl (Lsyl sxc_bfGAt ,hS))
 					(mEqTrd (Lsyl sxc_lbGAt ,bT)
 						(mEqTrd (Lsyl sxc_r34_B ,hS) ,(sym `(Lsyl sxc_bkFstEq (Lsyl sxc_stGAt ,hS)))))))))
+		# the block-list decoder at `r34-blocks`' cons of the entry block
+		(theorem F pub sxc_lbCons ((M V class))
+			#"sx_isc_Module M -> sx_isc_State V -> sxb_ap sxc_lbG (sx_pair (c_r34_entry M) (sxb_ap sxc_bfG V)) = ir_pair (sxb_ap (sxb_blkG sxb_codeG) (c_r34_entry M)) (sxb_ap sxc_lbG (sxb_ap sxc_bfG V))"
+			(lets ((bfE '(Lsyl sxc_bfGAt anr)) (bT '(Lsyl c_r34_BTy anr))
+					(eT '(Lsyl c_r34_entryTy anl)) (eE `(Lsyl sx_isc_Block_el ,eT))
+					(blkS `(Lsyl sxb_blkSet ,eT))
+					(apS `(sylc sxb_setEq ,(sym `(sylc sxb_blkGAt (Lsyl sx_indSet ,eT) ,blkS)) ,blkS))
+					(tl `(mEqTrd (sylc sxb_apEq ,refl ,bfE) (Lsyl sxc_lbGAt ,bT))))
+				`(exp (mEqTrd (sylc sxb_apEq ,refl (sylc sx_pair_eq ,refl ,bfE))
+					(mEqTrd (Lsyl sxc_lbGAt (sylc sx_isc_IrList_pair ,eE ,bT))
+						(mEqTrd (Lmpd ,apS (Lmpd ,bT (Lmpd ,eE (La1i sxb_glCons))))
+							(sylc ir_pairEq ,refl ,(sym tl))))))))
+		(theorem F pub sxc_lbConsE ((M V class))
+			#"sx_isc_Module M -> sx_isc_State V -> sxb_ap (sxb_blkG sxb_codeG) (c_r34_entry M) = r34_entry (sxb_mod M) -> sxb_ap sxc_lbG (sx_pair (c_r34_entry M) (sxb_ap sxc_bfG V)) = ir_pair (r34_entry (sxb_mod M)) (sxb_ap sxc_lbG (sxb_ap sxc_bfG V))"
+			'(exp (exp (mEqTrd (sylc sxc_lbCons (Lsyl anl anl) (Lsyl anr anl)) (sylc ir_pairEq anr (La1i mEqId))))))
 		# the sethood premises of the term and data bridges at the code value decoder, and of the heap decoder
 		(theorem F pub sxc_cvGSet ((T K class) (bound g set)) #"g ec. T -> ws_isSet (sxb_ap (sxb_cvG K) g)"
 			'(La1i sxw_cvSet))
