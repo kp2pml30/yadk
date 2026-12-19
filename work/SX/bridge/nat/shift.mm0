@@ -18,3 +18,7 @@ theorem sxa_indAll (P X Y: class) {x y u: set} (hZ: $ sx_isNat y -> ws_pr sx_Z y
 theorem sxa_shrV (X K: class): $ sx_isNat X -> sx_isNat K -> word_div (natv X) (natv (nat_pow2 K)) (natv (nat_shr X K)) $;
 theorem sxa_shlV (X K: class): $ sx_isNat X -> sx_isNat K -> natv (nat_shl X K) = pMul (natv X) (natv (nat_pow2 K)) $;
 theorem sxa_modV (X K: class): $ sx_isNat X -> sx_isNat K -> paRem (natv X) (natv (nat_pow2 K)) (natv (nat_mod2k X K)) $;
+theorem sxa_remEqM (T M N R: class): $ M = N -> (paRem T M R <-> paRem T N R) $;
+theorem sxa_p2_8: $ natv (nat_pow2 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) = u100 $;
+theorem sxa_lo8V (X: class): $ sx_isNat X -> paRem (natv X) word_mod8 (natv (nat_lo8 X)) $;
+theorem sxa_hi8V (X: class): $ sx_isNat X -> word_div (natv X) word_mod8 (natv (nat_hi8 X)) $;
