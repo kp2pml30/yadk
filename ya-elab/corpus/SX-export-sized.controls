@@ -1,0 +1,24 @@
+{
+	"spec": [
+		[
+			"lst-sized-unpremised",
+			"theorem sx_isLstSized (T: class) (X: class): $ sxx_allSized T -> sx_isLst T X -> sx_sized X $;",
+			"theorem sx_isLstSized (T: class) (X: class): $ sx_isLst T X -> sx_sized X $;"
+		],
+		[
+			"bx-rule-arg",
+			"(E. a E. b (sx_isNat a /\\ (sx_isLst T b /\\ y = sx_bx a b)))",
+			"(E. a E. b (sx_isBool a /\\ (sx_isLst T b /\\ y = sx_bx a b)))"
+		],
+		[
+			"ln-step-call",
+			"(nat_inc (rec_app R (sx_arg2 X)))",
+			"(nat_inc (rec_app R (sx_arg1 X)))"
+		],
+		[
+			"bx-of-helper",
+			"$ sx_bx (bx_of_m X1 X2) (sx_Cs X3 X4) $;",
+			"$ sx_bx (bx_of_m X2 X1) (sx_Cs X3 X4) $;"
+		]
+	]
+}

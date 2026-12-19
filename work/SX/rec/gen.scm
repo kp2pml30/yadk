@@ -359,7 +359,7 @@
 								((eq? e 'X) XT)
 								((and (pair? e) (eq? (car e) 'rec_app) (pair? (cadr e)) (eq? (car (cadr e)) 'R))
 									(call (cadr (cadr e)) (go (caddr e))))
-								((and (pair? e) (memq 'R e)) (no (list "R outside a call (rec_app (R g) t):" e)))
+								((or (eq? e 'R) (and (pair? e) (memq 'R e))) (no (list "R outside a call (rec_app (R g) t):" e)))
 								((pair? e) (cons (car e) (map go (cdr e))))
 								(else e)))))
 					(hcall (λ (g t) (list 'rec_app 'R (list 'ws_pr (tag (idx g)) t))))

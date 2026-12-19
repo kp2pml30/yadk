@@ -85,8 +85,8 @@
 		(define mm0-words
 			'(axiom coercion def delimiter free infixl infixr input max notation output prec prefix provable pure sort strict term theorem
 				pub abstract local a b c d e f g h i p q x y T X))
-		# the binders of (SX rec gen)'s declarations, which name no function
-		(define rec-words '(R r s w z zz x1 z1))
+		# the binders of (SX rec gen)'s declarations and the export's own, which name no function
+		(define rec-words '(R r s w z zz x1 z1 t P Y))
 
 		# names of binders the export uses, which no def may have
 		(define (binder-like? s)
@@ -130,6 +130,7 @@
 		# the shapes in the order of the rule's disjuncts: constants first
 		(define (rule-order shapes) (append (filter constant? shapes) (remove constant? shapes)))
 
+		# B0's argument is non-zero only in the Nat of the encoding, which keeps its name: no prefix (sx-export)
 		(define (canonical-b0? key sh) (and (eq? key 'Nat) (eq? (car sh) 'B0)))
 
 		# --Recursive groups. The own types reachable from each other are 1 group, with 1 rule; a type of
