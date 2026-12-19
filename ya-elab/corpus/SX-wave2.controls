@@ -41,9 +41,14 @@
 			"c_bk_tx X = sx_Cons X (c_bk_tx (sx_arg3 X))"
 		],
 		[
-			"nths-no-pred",
-			"list_nth_or L N D = list_nth_or (sx_arg2 L) (nat_pred N) D",
-			"list_nth_or L N D = list_nth_or (sx_arg2 L) N D"
+			"irls-no-pred",
+			"c_irl_nth_or L N D = c_irl_nth_or (sx_arg2 L) (nat_pred N) D",
+			"c_irl_nth_or L N D = c_irl_nth_or (sx_arg2 L) N D"
+		],
+		[
+			"body-arg2",
+			"bk_body (sxb_gl (sxb_blkG K) L) (natv J) = sxb_opt (sxbb_tmG K) mz (c_bk_body L J)",
+			"bk_body (sxb_gl (sxb_blkG K) L) (natv J) = sxb_opt (sxbb_tmG K) mz (c_bk_body L (nat_pred J))"
 		],
 		[
 			"snb-then-arm",
