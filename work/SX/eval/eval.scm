@@ -14,8 +14,9 @@
 #       claims a wrong value of the first goal with the honest proof (negative control)
 #   (sx-eval-start ENV PREFIX [OPTIONS]) a state; (sx-eval ST EXPR) (values VALUE PROOF ST), PROOF a
 #       refine term of EXPR = VALUE or #false when they unfold to the same; (sx-eval-decls ST) the helpers so
-#       far; (sx-eval-stats ST) an alist of counts; (sx-eval-tree ST VALUE) VALUE as constructors, its
-#       value defs and the nullary defs it adopted unfolded
+#       far; (sx-eval-stats ST) an alist of counts; (sx-eval-view ST VALUE) VALUE 1 level as a constructor
+#       applied to values, its value def or the nullary def it adopted unfolded; (sx-eval-tree ST VALUE)
+#       VALUE so at every level
 # A value is (PREFIX_vN), the def of a constructor applied to values, made once per value; a nullary
 # constructor; or a symbol def sym_S, which only sx_head gives. Values deeper than 256 in a statement
 # are tied to theirs by PREFIX_bN, as mm0-c's stack holds each level of a conversion shared. A nullary
@@ -33,7 +34,7 @@
 # as its tests go, up to 3: a lemma left open on the shape's variables is dropped and made 1 deeper
 (define-library (SX eval eval)
 	(import (owl toplevel) (mm0 env) (only (SX enc gen) sx-num-ne))
-	(export sx-eval-start sx-eval sx-eval-decls sx-eval-stats sx-eval-goals sx-eval-tree)
+	(export sx-eval-start sx-eval sx-eval-decls sx-eval-stats sx-eval-goals sx-eval-view sx-eval-tree)
 	(begin
 		(define (sym . parts)
 			(string->symbol
@@ -227,6 +228,7 @@
 		# and the values in them stay small; a nullary constructor and a symbol stand as they are
 
 		(define (view st v) (or (and (pair? v) (memo st 'vals (car v))) v))
+		(define sx-eval-view view)
 
 		# a constructor: of the encoding, or named in the option ctors
 		(define (ctor? st h) (or (and (ctor-sym (env-of st) h) #t) (and (memq h (get st 'ctors '())) #t)))
