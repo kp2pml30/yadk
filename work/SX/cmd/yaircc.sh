@@ -71,7 +71,7 @@ if [[ -n $prem ]]; then
 		mapfile -t claim <"$s/prem/claim.mm0"
 		[[ ${#claim[@]} -ge 3 && ${claim[0]} == "import \"$root/work/SX/eval/lemmas.mm0\";" &&
 			${claim[1]} == "import \"$root/work/SX/cmd/bke2e.mm0\";" ]] || err "the premises' claim imports other files" 3
-		! printf '%s\n' "${claim[@]:2}" | grep -qv '^theorem sxy_[A-Za-z]*: [$] [^$]* [$];$' ||
+		! printf '%s\n' "${claim[@]:2}" | grep -qv '^theorem sxy_[A-Za-z0-9]*: [$] [^$]* [$];$' ||
 			err "the premises' claim declares more than theorems" 3
 		args=$(sed -n 's/^theorem sxy_premises: [$] sxc_bkPrem \([^$=]*\) [$];$/\1/p' <<<"${claim[-1]}")
 		[[ -n $args && $theorem == "theorem sx_cmd_result: \$ p4c_compile_cv $args = "* ]] ||
