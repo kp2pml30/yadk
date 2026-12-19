@@ -18,8 +18,7 @@ usage() {
 	exit 2
 }
 (($# >= 2)) || usage
-[[ -f $1 ]] || { echo "wasmcc: error: no file $1" >&2; exit 1; }
-wasm=$(realpath -e -- "$1")
+wasm=$1
 out=$(realpath -m -- "$2")
 shift 2
 args=() budget=9 k=5 keep= prem=1
@@ -41,23 +40,31 @@ while (($#)); do
 	esac
 	shift
 done
-keep=${keep:-$out.proof}
-[[ ! -e $keep ]] || { echo "wasmcc: error: $keep exists" >&2; exit 2; }
-root=$(realpath "$(dirname "${BASH_SOURCE[0]}")/../../..")
-prove=${YA_PROVE:-$(nix build --no-link --print-out-paths "$root#ya-prove")/bin/ya-prove}
-lisp=${YA_LISP:-$(command -v ya-lisp || echo "$(nix build --no-link --print-out-paths "$root#ya-lisp")/bin/ya-lisp")}
-rm -f -- "$out"
-mkdir -p -- "$(dirname "$keep")"
-s=$(mktemp -d "$keep.XXXXXX")
-trap 'rm -rf -- "$s"' EXIT
 error() {
 	local code=$1
 	shift
 	echo "wasmcc: error: $*" >&2
 	exit "$code"
 }
+for n in "$budget" "$k" "${args[@]}"; do
+	[[ $n =~ ^(0|[1-9][0-9]{0,19})$ ]] || error 2 "not a natural number below 10^20: $n"
+done
+keep=${keep:-$out.proof}
+[[ ! -e $keep ]] || error 2 "$keep exists"
+[[ -f $wasm ]] || error 1 "no file $wasm"
+wasm=$(realpath -e -- "$wasm")
+[[ -d $(dirname "$keep") ]] || error 2 "no directory $(dirname "$keep")"
+root=$(realpath "$(dirname "${BASH_SOURCE[0]}")/../../..")
+prove=${YA_PROVE:-$(nix build --no-link --print-out-paths "$root#ya-prove")/bin/ya-prove} || error 3 "no ya-prove"
+lisp=${YA_LISP:-$(command -v ya-lisp || nix build --no-link --print-out-paths "$root#ya-lisp")} || error 3 "no ya-lisp"
+[[ -n ${YA_LISP:-} || $lisp == */bin/ya-lisp ]] || lisp=$lisp/bin/ya-lisp
+rm -f -- "$out"
+s=$(mktemp -d "$keep.XXXXXX")
+trap 'rm -rf -- "$s"' EXIT
 
-"$lisp" "$root/work/SX/cmd/wasm.scm" "$wasm" "$s/term.in" "$budget" "$k" "${args[@]}" >&2 || error 1 "$wasm refused"
+code=0
+"$lisp" "$root/work/SX/cmd/wasm.scm" "$wasm" "$s/term.in" "$budget" "$k" "${args[@]}" >&2 || code=$?
+((code == 0)) || error "$((code == 2 ? 2 : 1))" "$wasm refused"
 head -n -1 -- "$s/term.in" >"$s/module.sxv"
 if [[ -n $prem ]]; then
 	WORK=$root/work "$prove" sx-prem "$s/module.sxv" "$budget" "$k" "${args[@]}" --keep "$s/prem" >"$s/prem.log" 2>&1 ||
@@ -71,15 +78,16 @@ thm=$(grep -m1 '^theorem sx_cmd_result: \$ c_r34_compile ' "$s/cc/joined.mm0") |
 pthm=
 [[ -z $prem ]] || pthm=$(grep -m1 '^theorem sxp_premises' "$s/prem/joined.mm0") || error 3 "no sxp_premises judged"
 size=$(wc -c <"$s/out.elf")
-mv -- "$s/out.elf" "$out"
-mv -T -- "$s" "$keep"
+mv -T -- "$s" "$keep" || error 3 "cannot write $keep"
+trap 'rm -rf -- "$keep"' EXIT
+mv -- "$keep/out.elf" "$out" || error 3 "cannot write $out"
 trap - EXIT
-cut() { if ((${#1} > 300)); then echo "${1:0:300} ..."; else echo "$1"; fi; }
+clip() { if ((${#1} > 300)); then echo "${1:0:300} ..."; else echo "$1"; fi; }
 echo "wasmcc: term: $keep/term.in (M, Args, B, K of the theorems are its terms, not $wasm's bytes: audit it)"
-echo "wasmcc: theorem: $(cut "$thm")"
+echo "wasmcc: theorem: $(clip "$thm")"
 echo "wasmcc:   checked by: mm0-c $keep/cc/proof.mmb < $keep/cc/joined.mm0"
 if [[ -n $prem ]]; then
-	echo "wasmcc: theorem: $(cut "$pthm")"
+	echo "wasmcc: theorem: $(clip "$pthm")"
 	echo "wasmcc:   checked by: mm0-c $keep/prem/proof.mmb < $keep/prem/joined.mm0"
 fi
 echo "wasmcc: premises left: of sxtop_final (work/SX/top/final.mm0) at M Args B K, not composed here"

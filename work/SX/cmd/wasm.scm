@@ -140,7 +140,10 @@
 				((= flag 0) (lets ((lo p (u32 p lim "memory minimum"))) (values lo p)))
 				((= flag 1)
 					(lets ((lo p (u32 p lim "memory minimum")) (hi p (u32 p lim "memory maximum")))
-						(if (< hi lo) (fail "memory maximum " hi " below its minimum " lo) (values lo p))))
+						(cond
+							((< hi lo) (fail "memory maximum " hi " below its minimum " lo))
+							((> hi 65536) (fail "memory maximum of " hi " pages, more than 65536"))
+							(else (values lo p)))))
 				((or (= flag 2) (= flag 3)) (fail "shared memory (threads): outside the subset"))
 				((<= 4 flag 7) (fail "64-bit memory (memory64): outside the subset"))
 				(else (fail "unknown memory limits flag " (hex flag))))))
@@ -151,10 +154,14 @@
 				((assv b value-types) (lets ((t p (value-type p lim (string-append "a block of function " (str fn))))) (values (list t) p)))
 				(else
 					(lets ((i p (leb p lim 33 #t "block type index")))
-						(cond
-							((or (< i 0) (>= i (length tys))) (fail "function " fn ": block type " i " is no type"))
-							((pair? (car (list-ref tys i))) (fail "function " fn ": a block with parameters: outside the subset"))
-							(else (values (cadr (list-ref tys i)) p))))))))
+						(if (or (< i 0) (>= i (vector-length tys)))
+							(fail "function " fn ": block type " i " is no type")
+							(lets ((t (vector-ref tys i)))
+								(cond
+									((pair? (car t)) (fail "function " fn ": a block with parameters: outside the subset"))
+									((> (length (cadr t)) 1)
+										(fail "function " fn ": a block with " (length (cadr t)) " results: the subset allows at most 1"))
+									(else (values (cadr t) p))))))))))
 	(define (memarg p lim fn what)
 		(lets ((a p (u32 p lim (string-append what " alignment"))) (o p (u32 p lim (string-append what " offset"))))
 			(cond
@@ -245,7 +252,7 @@
 		(fail (if (and (>= size 4) (equal? (bytevector->list (bytevector-copy bv 0 4)) '(0 97 115 109)))
 			"not WASM version 1 (a component or another version)"
 			"not a WASM binary module (no \\0asm header)")))
-	(let loop ((p 8) (rank 0) (tys '()) (fns '()) (mems 0) (pages 0) (exports '()) (bodies #f) (data #f) (dcount #f))
+	(let loop ((p 8) (rank 0) (tys (list->vector '())) (fns '()) (mems 0) (pages 0) (exports '()) (bodies #f) (data #f) (dcount #f))
 		(if (= p size)
 			(cond
 				((null? fns) (fail "no function: the module needs function 0, the entry"))
@@ -256,7 +263,7 @@
 						(map cdr (filter cdr exports))))
 				(else
 					(values
-						(zip (λ (t b) (list (car t) (cadr t) (car b) (cdr b))) (map (λ (i) (list-ref tys i)) fns) bodies)
+						(zip (λ (t b) (list (car t) (cadr t) (car b) (cdr b))) (map (λ (i) (vector-ref tys i)) fns) bodies)
 						pages (or data '()))))
 			(lets ((id p (byte p size "section id")) (n p (u32 p size "section size")) (end (+ p n)))
 				(cond
@@ -276,18 +283,18 @@
 																(fail "type " i " of form " (hex form) ": not a function type (GC types are outside the subset)")
 																(lets ((ps p (types p end "parameters")) (rs p (types p end "results")))
 																	(values (list ps rs) p))))))))
-										(loop (done p) rank ts fns mems pages exports bodies data dcount)))
+										(loop (done p) rank (list->vector ts) fns mems pages exports bodies data dcount)))
 								((3)
 									(lets ((fs p (vec p end "functions"
 													(λ (p i) (lets ((t p (u32 p end "type index")))
-															(if (< t (length tys)) (values t p) (fail "function " i ": type " t " is no type")))))))
-										(for-each
-											(λ (i)
-												(lets ((t (list-ref tys (list-ref fs i))))
+															(if (< t (vector-length tys)) (values t p) (fail "function " i ": type " t " is no type")))))))
+										(let check ((ts fs) (i 0))
+											(if (pair? ts)
+												(lets ((t (vector-ref tys (car ts))))
 													(cond
 														((> (length (car t)) 1) (fail "function " i " has " (length (car t)) " parameters: the subset allows at most 1"))
-														((> (length (cadr t)) 1) (fail "function " i " has " (length (cadr t)) " results: the subset allows at most 1")))))
-											(iota 0 1 (length fs)))
+														((> (length (cadr t)) 1) (fail "function " i " has " (length (cadr t)) " results: the subset allows at most 1"))
+														(else (check (cdr ts) (+ i 1)))))))
 										(loop (done p) rank tys fs mems pages exports bodies data dcount)))
 								((5)
 									(lets ((ms p (vec p end "memories" (λ (p i) (limits p end)))))
@@ -296,12 +303,12 @@
 											((and (pair? ms) (> (car ms) 65536)) (fail "memory of " (car ms) " pages, more than 65536"))
 											(else (loop (done p) rank tys fns (length ms) (if (pair? ms) (car ms) 0) exports bodies data dcount)))))
 								((7)
-									(lets ((es p (vec p end "exports" (λ (p i) (export p end (length fns) mems)))))
-										(let dup ((names (map car es)))
+									(lets ((nf (length fns)) (es p (vec p end "exports" (λ (p i) (export p end nf mems)))))
+										(let dup ((names (map (λ (e) (string->symbol (list->string (car e)))) es)) (seen empty))
 											(cond
 												((null? names) (loop (done p) rank tys fns mems pages es bodies data dcount))
-												((member (car names) (cdr names)) (fail "export name " (list->string (car names)) " used twice"))
-												(else (dup (cdr names)))))))
+												((get seen (car names) #f) (fail "export name " (car names) " used twice"))
+												(else (dup (cdr names) (put seen (car names) #t)))))))
 								((8) (fail "a start function: outside the subset (the invocation calls function 0)"))
 								((13) (fail "tags (exception handling): outside the subset"))
 								((12) (lets ((k p (u32 p end "datacount"))) (loop (done p) rank tys fns mems pages exports bodies data k)))
@@ -319,49 +326,60 @@
 								(else (loop (empty-section id p end) rank tys fns mems pages exports bodies data dcount))))))))))
 
 # The annotated peak of function F under `ws_rule`: the most operand slots in use, a block's body counted above the
-# stack it starts on; FUNCS all (PARAMS RESULTS LOCALS BODY), MEM whether there is a memory
+# stack it starts on; FUNCS a vector of all (PARAMS RESULTS LOCALS BODY), MEM whether there is a memory. A stack is
+# (HEIGHT . TYPES), top first
 (define (peak funcs f mem fail)
-	(lets ((fun (list-ref funcs f)) (ps (car fun)) (rs (cadr fun)) (locals (append ps (caddr fun))))
-		(define (show a) (str* (list "[" (if (null? a) "" (fold (λ (s t) (string-append s " " (str t))) (str (car a)) (cdr a))) "]")))
+	(lets ((fun (vector-ref funcs f)) (rs (cadr fun)) (locals (list->vector (append (car fun) (caddr fun)))))
+		(define (show a)
+			(lets ((l (cdr a)) (shown (take l (min 8 (car a)))))
+				(str* (list "[" (if (null? shown) "" (fold (λ (s t) (string-append s " " (str t))) (str (car shown)) (cdr shown)))
+					(if (> (car a) 8) " ..." "") "]"))))
 		(define (bad what a) (fail "function " f ": " what " on the operand stack " (show a) " (top first)"))
-		(define (pop a ts what) (if (and (>= (length a) (length ts)) (equal? (take a (length ts)) ts)) (drop a (length ts)) (bad what a)))
-		(define (local i what) (if (< i (length locals)) (list-ref locals i) (fail "function " f ": " what " " i " is no local")))
+		(define (pop a ts what)
+			(let loop ((l (cdr a)) (ts* ts))
+				(cond
+					((null? ts*) (cons (- (car a) (length ts)) l))
+					((and (pair? l) (eq? (car l) (car ts*))) (loop (cdr l) (cdr ts*)))
+					(else (bad what a)))))
+		(define (push a ts) (cons (+ (car a) (length ts)) (append ts (cdr a))))
+		(define (local i what)
+			(if (< i (vector-length locals)) (vector-ref locals i) (fail "function " f ": " what " " i " is no local")))
 		(define (label g d) (if (< d (length g)) (list-ref g d) (fail "function " f ": br " d " past " (length g) " labels")))
 		(define (memory what) (if (not mem) (fail "function " f ": " what " without a memory")))
 		# the stack after the simple instruction I on A
 		(define (step i a g)
 			(let ((k (if (pair? i) (car i) i)))
 				(case k
-					((C32) (cons 'I32 a))
-					((C64) (cons 'I64 a))
-					((A32 S32 E32) (cons 'I32 (pop a '(I32 I32) k)))
-					((A64 S64) (cons 'I64 (pop a '(I64 I64) k)))
-					((E64) (cons 'I32 (pop a '(I64 I64) k)))
-					((Z32) (cons 'I32 (pop a '(I32) k)))
-					((Z64) (cons 'I32 (pop a '(I64) k)))
-					((Get) (cons (local (cadr i) "local.get") a))
+					((C32) (push a '(I32)))
+					((C64) (push a '(I64)))
+					((A32 S32 E32) (push (pop a '(I32 I32) k) '(I32)))
+					((A64 S64) (push (pop a '(I64 I64) k) '(I64)))
+					((E64) (push (pop a '(I64 I64) k) '(I32)))
+					((Z32) (push (pop a '(I32) k) '(I32)))
+					((Z64) (push (pop a '(I64) k) '(I32)))
+					((Get) (push a (list (local (cadr i) "local.get"))))
 					((Set) (pop a (list (local (cadr i) "local.set")) "local.set"))
-					((BrIf) (pop a (cons 'I32 (label g (cadr i))) "br_if"))
+					((BrIf) (let ((l (label g (cadr i)))) (push (pop a (cons 'I32 l) "br_if") l)))
 					((Call)
-						(if (< (cadr i) (length funcs))
-							(let ((c (list-ref funcs (cadr i)))) (append (cadr c) (pop a (car c) "call")))
+						(if (< (cadr i) (vector-length funcs))
+							(let ((c (vector-ref funcs (cadr i)))) (push (pop a (car c) "call") (cadr c)))
 							(fail "function " f ": call " (cadr i) ": no such function")))
-					((Load) (memory "i32.load8_u") (cons 'I32 (pop a '(I32) "i32.load8_u")))
+					((Load) (memory "i32.load8_u") (push (pop a '(I32) "i32.load8_u") '(I32)))
 					((Store) (memory "i32.store8") (pop a '(I32 I32) "i32.store8"))
-					((Size) (memory "memory.size") (cons 'I32 a)))))
+					((Size) (memory "memory.size") (push a '(I32))))))
 		(define (last-in rest what) (if (pair? rest) (fail "function " f ": code after " what " (unreachable code): outside the subset")))
 		(define (tc c a z g)
 			(if (null? c)
-				(if (equal? a z) (length a) (bad (str* (list "the end of a block with results " (show z) " but")) a))
+				(if (equal? (cdr a) z) (car a) (bad (str* (list "the end of a block with results " (show (cons (length z) z)) " but")) a))
 				(lets ((i (car c)) (rest (cdr c)) (k (if (pair? i) (car i) i)))
 					(case k
-						((Ret) (last-in rest "return") (pop a rs "return") (length a))
-						((Br) (last-in rest "br") (pop a (label g (cadr i)) "br") (length a))
+						((Ret) (last-in rest "return") (pop a rs "return") (car a))
+						((Br) (last-in rest "br") (pop a (label g (cadr i)) "br") (car a))
 						((Block Loop)
-							(lets ((bs (cadr i)) (h (tc (caddr i) '() bs (cons (if (eq? k 'Block) bs '()) g))) (q (tc rest (append bs a) z g)))
-								(max (+ (length a) h) q)))
-						(else (lets ((u (step i a g))) (max (length a) (tc rest u z g))))))))
-		(tc (cadddr fun) '() rs (list rs))))
+							(lets ((bs (cadr i)) (h (tc (caddr i) '(0) bs (cons (if (eq? k 'Block) bs '()) g))) (q (tc rest (push a bs) z g)))
+								(max (+ (car a) h) q)))
+						(else (lets ((u (step i a g))) (max (car a) (tc rest u z g))))))))
+		(tc (cadddr fun) '(0) rs (list rs))))
 
 (define (seq xs) (foldr (λ (x s) (list 'SCons x s)) 'SNil xs))
 
@@ -373,8 +391,9 @@
 (define (depth t) (if (pair? t) (+ 1 (fold max 0 (map depth t))) 0))
 
 # The layout of ya-elab/tests/sx/data/mods: a term that fits in 120 columns (tabs of 2) on 1 line; else a cons chain
-# whose elements each fit as `(CCons X` filled into lines, continued 1 tab deeper; else the head and the leading
-# arguments that fit, then each other argument on its own line 1 tab deeper
+# whose elements each fit as `(CCons X` filled into lines, continued 1 tab deeper; another chain as `(CCons`, its
+# element 1 tab deeper, the rest at its depth; else the head and the leading arguments that fit, then each other
+# argument on its own line 1 tab deeper. With fewer than 40 columns left, a term stays on 1 line
 (define width 120)
 
 (define (flat t) (if (pair? t) (string-append "(" (fold (λ (s x) (string-append s " " (flat x))) (flat (car t)) (cdr t)) ")") (str t)))
@@ -408,7 +427,7 @@
 (define (layout t d close)
 	(lets ((room (- width (* 2 d))))
 		(cond
-			((flat-len t (- room close)) (list (string-append (tabs d) (flat t) (parens close))))
+			((or (not (pair? t)) (< room 40) (flat-len t (- room close))) (list (string-append (tabs d) (flat t) (parens close))))
 			((and (chain? t) (all (λ (x) (flat-len x (- room 4 (string-length (str (car t)))))) (chain-items t)))
 				(lets ((items (chain-items t))
 						(tokens (append (map (λ (x) (string-append "(" (str (car t)) " " (flat x))) items)
@@ -419,6 +438,11 @@
 							((<= (+ (cols line) 1 (string-length (car ts))) width)
 								(fill (cdr ts) (string-append line " " (car ts)) lines))
 							(else (fill (cdr ts) (string-append (tabs (+ d 1)) (car ts)) (cons line lines)))))))
+			# a chain of which an element does not fit: the element 1 tab deeper, the rest of the chain at this depth
+			((chain? t)
+				(cons (string-append (tabs d) "(" (str (car t)))
+					(append (layout (cadr t) (+ d 1) 0)
+						(layout (caddr t) (if (chain? (caddr t)) d (+ d 1)) (+ close 1)))))
 			(else
 				(let lead ((args (cdr t)) (head (string-append "(" (str (car t)))))
 					(lets ((l (and (pair? args) (pair? (cdr args)) (flat-len (car args) (- room (string-length head) 1)))))
@@ -430,7 +454,10 @@
 										(layout (car args) (+ d 1) (+ close 1))
 										(append (layout (car args) (+ d 1) 0) (rest (cdr args)))))))))))))
 
-(define (natural s) (let ((x (string->number s 10))) (and x (integer? x) (>= x 0) x)))
+# decimal digits only, at most 20 (B below 2^64 has 20)
+(define (natural s)
+	(let ((cs (string->list s)))
+		(and (pair? cs) (<= (length cs) 20) (all (λ (c) (and (char<=? #\0 c) (char<=? c #\9))) cs) (string->number s 10))))
 
 (define (main sys)
 	(lets ((args (cdr (command-line sys))) (fs (sys-fs sys)) (nums (and (>= (length args) 4) (map natural (cddr args)))))
@@ -448,7 +475,8 @@
 					(lets ((funcs pages data (decode bv fail))
 							(ps (car (car funcs)))
 							(vals (cddr nums))
-							(peaks (map (λ (i) (peak funcs i (> pages 0) fail)) (iota 0 1 (length funcs))))
+							(fv (list->vector funcs))
+							(peaks (map (λ (i) (peak fv i (> pages 0) fail)) (iota 0 1 (length funcs))))
 							(m (list 'Module
 								(seq (zip (λ (f k) (list 'Func (seq (car f)) (seq (cadr f)) (seq (caddr f)) (code-term (cadddr f)) k)) funcs peaks))
 								pages (seq data))))

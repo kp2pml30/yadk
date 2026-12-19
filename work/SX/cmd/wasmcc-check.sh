@@ -3,7 +3,8 @@
 # the octet example gives exactly the IN text of the compiler command's octet run (ex.sxv, Args B K); ops, flow and
 # fg2 give the terms of ya-elab/tests/sx/data/prem (whose annotated peaks sx-prem proves); each feature outside the
 # subset is refused with its name; every truncation of the example and every octet of it set to 0xff, 0x80 or
-# 0x00, and garbage, are refused or decoded, never a crash. With WASMCC_E2E=1 also the whole compiler on the octet
+# 0x00, and garbage, are refused or decoded, never a crash; the untrusted compiler on the decoded example gives the
+# pinned ELF, which exits 0. With WASMCC_E2E=1 also the whole compiler on the octet
 # example (heavy: c_r34_compile's proof, many GB and hours, see SX-pilot): the ELF is the pinned one and exits 0
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -33,6 +34,24 @@ for m in ops flow fg2; do
 	echo "ok: $m"
 done
 [[ $(tail -n 1 "$s/ops.in") == '(SCons 1 SNil) 9 5' ]] || fail "ops: Args B K line"
+
+# decoded NAME WAT TEXT: the module WAT decodes to a term whose 1-line text has TEXT
+decoded() {
+	printf '%s\n' "$2" >"$s/$1.wat"
+	"$wat2wasm" "$s/$1.wat" -o "$s/$1.wasm" || fail "$1: wat2wasm"
+	dec "$s/$1.wasm" "$s/$1.in" 9 5 || fail "$1: refused"
+	tr -s ' \t\n' ' ' <"$s/$1.in" | sed 's/( /(/g' >"$s/$1.flat"
+	grep -qF -- "$3" "$s/$1.flat" || { cat "$s/$1.in" >&2; fail "$1: no $3"; }
+	echo "ok: decoded $1"
+}
+# br_if to a label with a result leaves its value: peak 2
+decoded br-if-value '(module (func (result i32) (block (result i32) i32.const 1 i32.const 0 br_if 0)))' \
+	'(CCons (Block (SCons I32 SNil) (CCons (C32 1) (CCons (C32 0) (CCons (BrIf 0) CNil)))) CNil) 2) SNil) 0 SNil)'
+nest=$(printf '(block %.0s' {1..30})$(printf ')%.0s' {1..30})
+decoded nested "(module (func $nest))" ' CNil)) CNil) 0) SNil) 0 SNil)'
+body='i32.const 100000 i32.const 200000 i32.add i32.const 300000 i32.add i32.const 400000 i32.add i32.const 500000 i32.add'
+decoded many "(module $(printf "(func (result i32) $body)%.0s" {1..40}))" ' CNil))))))))) 2) SNil)))))))))))'
+grep -q "^$(printf '\t\t')(Func SNil (SCons I32 SNil) SNil" "$s/many.in" || fail "many: functions not at depth 2"
 
 # refused NAME MESSAGE WAT [FLAGS]: the module WAT is refused, exit 1, with MESSAGE, and writes nothing
 refused() {
@@ -65,6 +84,9 @@ refused global 'globals' '(module (global i32 (i32.const 0)) (func))'
 refused table 'tables' '(module (table 1 funcref) (func))'
 refused params 'has 2 parameters' '(module (func (param i32 i32)))'
 refused results 'has 2 results' '(module (func (result i32 i32) i32.const 0 i32.const 0))'
+refused block-results 'a block with 2 results' '(module (func (block (result i32 i32) i32.const 0 i32.const 0) unreachable))'
+refused block-params 'a block with parameters' '(module (func i32.const 0 (block (param i32) br 0)))'
+refused max 'memory maximum of 70000 pages' '(module (memory 1 70000) (func))' --no-check
 refused mems '2 memories' '(module (memory 1) (memory 1) (func))' --enable-multi-memory
 refused pages 'more than 65536' '(module (memory 65537) (func))' --no-check
 refused shared 'shared memory' '(module (memory 1 1 shared) (func))' --enable-threads
@@ -80,15 +102,15 @@ refused args 'given 0 arguments' '(module (func (param i32)))'
 refused width 'past the width' '(module (func (param i32)))' '' 4294967296
 
 # (c) truncated, damaged and garbage input: exit 1 with a message, or a decode; never another exit
-n=$(wc -c <"$s/ex.wasm")
+n=$(wc -c <"$s/ex.wasm") valid=0
 for ((i = 0; i < n; i++)); do
 	head -c "$i" "$s/ex.wasm" >"$s/cut.wasm"
 	code=0
 	dec "$s/cut.wasm" "$s/cut.in" 9 5 1 2>"$s/cut.log" || code=$?
-	# 74 is the start of the data section: the module without data is valid
-	if ((i == 74)); then
-		[[ $code == 0 ]] || fail "cut at 74: exit $code"
-		[[ $(head -n -1 "$s/cut.in" | tail -n 1) == $'\tSNil)' ]] || fail "cut at 74: data kept"
+	# cut before the data section (the last), the example without its data is valid
+	if ((code == 0)); then
+		[[ $(head -n -1 "$s/cut.in" | tail -n 1) == $'\tSNil)' ]] || fail "cut at $i: decoded, not the example without data"
+		((++valid == 1)) || fail "cut at $i: decoded a second time"
 	else
 		[[ $code == 1 ]] && grep -q '^wasm: ' "$s/cut.log" || { cat "$s/cut.log" >&2; fail "cut at $i: exit $code"; }
 	fi
@@ -110,10 +132,19 @@ dec "$s/leb.wasm" "$s/leb.in" 9 5 2>"$s/leb.log" || code=$?
 [[ $code == 1 ]] && grep -q 'malformed LEB128' "$s/leb.log" || fail "long LEB128: exit $code"
 echo "ok: garbage"
 
+# the untrusted compiler (work/SX/cc/top/main.scm) on the decoded example: the pinned ELF, which returns
+want=9d2f7c9f4f0e62933f2e67e5560cb8a7c66b306cf85e14394275ab6e0646228a
+elab=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
+head -n -1 "$s/ex.in" >"$s/ex.sxv"
+"$elab" -I work work/SX/cc/top/main.scm "$s/ex.sxv" "$s/untrusted.elf" 9 5 1 || fail "untrusted compile"
+[[ $(sha256sum "$s/untrusted.elf" | cut -d' ' -f1) == "$want" ]] || fail "untrusted: not the pinned ELF"
+chmod +x "$s/untrusted.elf"
+"$s/untrusted.elf" || fail "untrusted: the ELF exits $?"
+echo "ok: untrusted compile"
+
 # (d) end to end
 if [[ -n ${WASMCC_E2E:-} ]]; then
 	bash $t/wasmcc.sh "$s/ex.wasm" "$s/ex.elf" --args 1 --budget 9 --k 5 --keep "$s/ex.proof" | tee "$s/e2e.log"
-	want=9d2f7c9f4f0e62933f2e67e5560cb8a7c66b306cf85e14394275ab6e0646228a
 	[[ $(sha256sum "$s/ex.elf" | cut -d' ' -f1) == "$want" ]] || fail "e2e: not the pinned ELF of the octet example"
 	chmod +x "$s/ex.elf"
 	code=0
