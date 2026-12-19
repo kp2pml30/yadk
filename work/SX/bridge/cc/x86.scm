@@ -1,0 +1,31 @@
+# Bridges of the x86 constants of R2.1.1 (`cpu/decode`, `cpu/host`, `loader`, R3.1.3's staged copy): `natv c_x_K = x_K`
+(define-library (SX bridge cc x86)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (SX bridge bridge) sxb-isnat sxb-natv)
+		(prefix (only (SX bridge cc nat) F) SX/bridge/cc/nat:)
+		(prefix (only (SX cc export x86) F) SX/cc/export/x86:))
+	(export F)
+	(begin
+		# the old defs come with R3.1.3's backend, under SX/bridge/bridge
+		(define F (unit "SX/bridge/cc/x86"))
+		(import-unit F SX/bridge/cc/nat:F)
+		(import-unit F SX/cc/export/x86:F)
+		# a literal: natv of the value as its numeral, in the context of a true premise
+		(define (lit n) `(ax_mp sx_isNat_Z ,(sxb-natv n)))
+		# `nat_dbl` K times of a literal n: its typing and natv
+		(define (dbl-t k n) (if (= k 0) (sxb-isnat n) `(ax_mp ,(dbl-t (- k 1) n) sxc_natDblT)))
+		(define (dbl k n) (if (= k 0) (lit n) `(mEqTr (ax_mp ,(dbl-t (- k 1) n) sxc_natDbl) (ax_mp ,(dbl (- k 1) n) Tb0eq))))
+		(theorem F pub sxc_x_movRax () #"natv c_x_movRax = x_movRax" (lit #xB8))
+		(theorem F pub sxc_x_syscall () #"natv c_x_syscall = x_syscall" (lit 5))
+		(theorem F pub sxc_x_rexW () #"natv c_x_rexW = x_rexW" (lit #x48))
+		(theorem F pub sxc_x_escape () #"natv c_x_escape = x_escape" (lit #x0F))
+		(theorem F pub sxc_x_lenMov () #"natv c_x_lenMov = x_lenMov" (dbl 1 5))
+		(theorem F pub sxc_x_rax () #"natv c_x_rax = x_rax" (lit 0))
+		(theorem F pub sxc_x_rcx () #"natv c_x_rcx = x_rcx" (lit 1))
+		(theorem F pub sxc_x_rdx () #"natv c_x_rdx = x_rdx" (lit 2))
+		(theorem F pub sxc_x_rdi () #"natv c_x_rdi = x_rdi" (lit 7))
+		(theorem F pub sxc_x_exitNr () #"natv c_x_exitNr = x_exitNr" (lit 60))
+		(theorem F pub sxc_x_elfF () #"natv c_x_elfF = x_elfF" (lit 15))
+		(theorem F pub sxc_x_elf78 () #"natv c_x_elf78 = x_elf78" (dbl 3 15))))

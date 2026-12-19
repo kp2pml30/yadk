@@ -1,0 +1,16 @@
+# The export of sx-cc-bk-layout but its recursive functions, over yair's names with c_
+(define-library (SX cc export bk layout)
+	(import (owl toplevel)
+		(core file)
+		(only (SX export export) sx-export)
+		(only (SX cc export slice) sx-cc-slice)
+		(only (SX cc yair) sx-cc-yair)
+		(only (SX cc bk layout) sx-cc-bk-layout)
+		(prefix (only (SX cc export bk emit) F) SX/cc/export/bk/emit:)
+		(prefix (only (SX cc export yair) F) SX/cc/export/yair:))
+	(export F)
+	(begin
+		(define F (unit "SX/cc/export/bk/layout"))
+		(import-unit F SX/cc/export/bk/emit:F)
+		(import-unit F SX/cc/export/yair:F)
+		(generate F (apply sx-export (sx-cc-slice sx-cc-bk-layout "" (list (cons sx-cc-yair "c_")))))))

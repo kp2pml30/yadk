@@ -35,10 +35,6 @@ theorem sxb_slot (A R J Y: class) {k: set}: $ ir_isSet A -> ir_isSet R ->
 theorem sxb_slotLast (A J Y: class): $ ir_isSet A -> (bk_nth (ir_pair A cz) J Y <-> J = mz /\ Y = A) $;
 --| (a) index graph of a decoded list
 def sxb_ix (L: class) {.i .b: set}: class = $ relationClass i b (bk_nth L i b) $;
---| Hand-written in the export's shape: `(define-fn (c-x-movRax) Nat #xB8)`, `(define-fn (c-bk-T0) (List Nat) (Cons (c-x-movRax) Nil))`
-def sxb_cMovRax: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))) $;
-def sxb_cT0: class = $ sx_Cons sxb_cMovRax sx_Nil $;
-theorem sxb_bkT0: $ sxb_ix (sxb_natl sxb_cT0) = bk_T0 $;
 theorem sxb_p4cSlots (F X Z Q E: class): $ ir_isSet (bk_eLd (p4c_ureg F) X) -> ir_isSet (p4c_uop F) -> ir_isSet (bk_eSt (p4c_ureg F) Z) ->
   (bk_nth (ir_pair (bk_eLd (p4c_ureg F) X) (ir_pair (p4c_uop F) (ir_pair (bk_eSt (p4c_ureg F) Z) cz))) Q E <-> p4c_ucode F X Z Q E) $;
 --| (b) on `p4c_ucode`: the export's `(Cons v0 (Cons v1 (Cons v2 Nil)))` with the bridges of its 3 elements
@@ -68,3 +64,8 @@ theorem sxb_iteIf (p: wff) (A B: class): $ ws_if p A B = wr_ite p A B $;
 def sxb_opt (E N X: class): class = $ sxb_case sym_Some (sxb_ap E (sx_arg1 X)) N X $;
 theorem sxb_optSome (E N Y: class): $ sxb_opt E N (sx_Some Y) = sxb_ap E Y $;
 theorem sxb_optNone (E N: class): $ sxb_opt E N sx_None = N $;
+--| `A` where it is a set, else `mz`: a decoder's value with its sethood for free
+def sxb_sg (A: class): class = $ ws_if (ws_isSet A) A mz $;
+theorem sxb_sgSet (A: class): $ ws_isSet (sxb_sg A) $;
+theorem sxb_sgT (A: class): $ ws_isSet A -> sxb_sg A = A $;
+theorem sxb_sgEq (A B: class): $ A = B -> sxb_sg A = sxb_sg B $;

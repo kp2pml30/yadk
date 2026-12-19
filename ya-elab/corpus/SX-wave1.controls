@@ -1,0 +1,69 @@
+{
+	"spec": [
+		[
+			"tconst-table",
+			"def c_fe_tConst (X1: class) (X2: class): class = $ sx_op (sx_fTable c_fe_hOS",
+			"def c_fe_tConst (X1: class) (X2: class): class = $ sx_op (sx_fTable c_fe_hK"
+		],
+		[
+			"op-shr-tag",
+			"(ws_if (sx_head X = sym_fShr32) ir_fShr32 ir_fShl32)",
+			"(ws_if (sx_head X = sym_fShr32) ir_fShl32 ir_fShl32)"
+		],
+		[
+			"z0-code-order",
+			"(sx_pair c_fe_cInvoke (sx_pair sx_CNil",
+			"(sx_pair c_fe_cRet (sx_pair sx_CNil"
+		],
+		[
+			"t0-two-elements",
+			"def c_bk_T0: class = $ sx_Cons c_x_movRax sx_Nil $;",
+			"def c_bk_T0: class = $ sx_Cons c_x_movRax (sx_Cons c_x_movRax sx_Nil) $;"
+		],
+		[
+			"movrax-low-bit",
+			"def c_x_movRax: class = $ sx_B0 (",
+			"def c_x_movRax: class = $ sx_B1 ("
+		],
+		[
+			"fs-top-bit",
+			"def c_bk_fs: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) $;",
+			"def c_bk_fs: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) $;"
+		],
+		[
+			"ir-n2-one-s",
+			"def c_ir_n2: class = $ sx_s c_ir_n1 $;",
+			"def c_ir_n2: class = $ c_ir_n1 $;"
+		],
+		[
+			"be1-is-e0",
+			"def c_p4_be1: class = $ sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) $;",
+			"def c_p4_be1: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) $;"
+		],
+		[
+			"dbl-is-identity",
+			"theorem sxc_natDbl (X: class): $ sx_isNat X -> natv (nat_dbl X) = Tb0 (natv X) $;",
+			"theorem sxc_natDbl (X: class): $ sx_isNat X -> natv (nat_dbl X) = natv X $;"
+		]
+	],
+	"source": [
+		[
+			"src-elf78-two-doublings",
+			[
+				["SX/cc/x86.scm", "(define-fn (c-x-elf78) Nat (nat-dbl (nat-dbl (nat-dbl (c-x-elfF)))))", "(define-fn (c-x-elf78) Nat (nat-dbl (nat-dbl (c-x-elfF))))"],
+				["SX/cc/export/x86.mm0", "def c_x_elf78: class = $ nat_dbl (nat_dbl (nat_dbl c_x_elfF)) $;", "def c_x_elf78: class = $ nat_dbl (nat_dbl c_x_elfF) $;"]
+			],
+			"SX/bridge/cc/x86",
+			"sxc_x_elf78"
+		],
+		[
+			"src-fs-63",
+			[
+				["SX/cc/bk/emit.scm", "(define-fn (c-bk-fs) Nat 64)", "(define-fn (c-bk-fs) Nat 63)"],
+				["SX/cc/export/bk/emit.mm0", "def c_bk_fs: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) $;", "def c_bk_fs: class = $ sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) $;"]
+			],
+			"SX/bridge/cc/bk",
+			"sxc_bk_fs"
+		]
+	]
+}
