@@ -8,8 +8,9 @@
 #   4. check  that the judged .mm0 is the shipped files' and states the premises of MODULE, B, K and the ARGs
 #             (prem-check.scm, which reads sxp_mod back)
 # B is the budget, K the table exponent, ARG... function 0's arguments. --keep DIR keeps the files in DIR, 1 run at
-# a time; --control claim|row is a negative control (prem.scm), for gates: refused by the prover, then for claim
-# the honest run's MMB judged by mm0-c against the control's claim (row's wrong row is in the proof alone). --unit
+# a time; --control claim|row is a negative control (prem.scm), for gates: refused by the prover, then judged by
+# mm0-c: claim, the honest run's MMB against the control's claim; row, the control's proof with the honest proofs of
+# the theorems that fail (by MMU: the first such run is cold). --unit
 # PATH, a path under work/ without extension, writes the claim and its proof as the unit PATH (unit.sh). It needs
 # ya-elab, mm0-c and the proof libraries under work/: WORK, else the first above the current directory, else next
 # to ya-elab
@@ -55,7 +56,7 @@ if [[ -n $keep ]]; then
 	mkdir -- "$keep/.lock" 2>/dev/null || { echo "sx-prem: $keep is in use by another run (else delete $keep/.lock)" >&2; exit 2; }
 	s=$keep
 	trap 'rmdir -- "$s/.lock"' EXIT
-	rm -f -- "$s/honest/proof.mmb" "$s/claim.mm0" "$s/trusted.mm0" "$s/full.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/proof.mmb.keep" "$s/proof.scm" "$s/control.mm0"
+	rm -f -- "$s/honest/proof.mmb" "$s/honest/proof.mmu" "$s/control.mmu" "$s/control.mmb" "$s/claim.mm0" "$s/trusted.mm0" "$s/full.mm0" "$s/joined.mm0" "$s/proof.mmb" "$s/proof.mmb.keep" "$s/proof.scm" "$s/control.mm0"
 else
 	s=$(mktemp -d)
 	trap 'rm -rf -- "$s"' EXIT
@@ -114,6 +115,23 @@ control_judge() {
 	fi
 	cat "$s/judge.log" >&2
 }
+# row: the control's proof with the honest run's proofs of the theorems that failed (check --negative-control, MMU
+# only, so cold the first time), its MMB judged by mm0-c against the joined claim: status 0 when mm0-c rejects
+control_judge_row() {
+	mkdir -p -- "$s/honest" || return 1
+	gen "$s/honest" - || return 1
+	check_ "$s/honest" "$s/honest/proof.mmu" >"$s/honest/prove.log" 2>&1 || { cat "$s/honest/prove.log" >&2; return 1; }
+	check_ "$s" "$s/control.mmu" --negative-control "$s/honest/proof.mmu" >"$s/control.log" 2>&1 || true
+	[[ -s $s/control.mmu ]] || { cat "$s/control.log" >&2; return 1; }
+	grep -q '[1-9][0-9]* failed theorems with the proofs of' "$s/control.log" || { cat "$s/control.log" >&2; return 1; }
+	"$lisp" "$runtime/mmu-mmb.scm" "$s/control.mmu" "$s/control.mmb" || return 1
+	join_trusted || return 1
+	if mm0-c "$s/control.mmb" <"$s/full.mm0" >"$s/judge.log" 2>&1; then
+		echo "sx-prem: mm0-c accepts the control" >&2
+		return 1
+	fi
+	cat "$s/judge.log" >&2
+}
 
 cat >"$s/gen.scm" <<'EOF'
 (import (owl toplevel) (ya sys) (sx-cmd prem))
@@ -147,6 +165,8 @@ if ! timed prove prove; then
 	echo "sx-prem: no proof of the premises" >&2
 	if [[ $control == claim ]]; then
 		timed control control_judge && echo "sx-prem: control: mm0-c rejects the claim with the honest proofs" >&2
+	elif [[ $control == row ]]; then
+		timed control control_judge_row && echo "sx-prem: control: mm0-c rejects the proof with its wrong row" >&2
 	fi
 	exit 1
 fi
