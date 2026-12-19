@@ -20,11 +20,16 @@ fail() {
 "$lisp" -I work ya-elab/tests/sx/cc/emit.scm
 "$lisp" -I work ya-elab/tests/sx/cc/image.scm "$mods/ex.sxv"
 
-# invocation of every module: Args = (1), budget 9, K = 5, as the octet example's
+# invocations: budget, K, the arguments of function 0; the octet example's is `ws_xArgs fgxm_nine (Tb1 u2)`
+declare -A inv=([ex]="9 5 1" [flow]="9 5 4294967295" [two]="18446744073709551615 3 7 18446744073709551615"
+	[none]="0 0" [unfit]="9 5" [empty]="1 1" [huge]="9 5" [ops]="100 4 18446744073709551615")
 for f in "$mods"/*.sxv; do
 	m=$(basename "$f" .sxv)
-	"$lisp" -I work work/SX/cc/top/main.scm "$f" "$s/$m.elf" 9 5 1 || fail "$m: compiler exit $?"
-	"$lisp" -I work ya-elab/tests/sx/cc/dump.scm "$f" "$s/$m.dump" "$s/$m.nodes" 9 5 1
+	[[ -n ${inv[$m]:-} ]] || fail "$m: no invocation"
+	# shellcheck disable=SC2086
+	"$lisp" -I work work/SX/cc/top/main.scm "$f" "$s/$m.elf" ${inv[$m]} || fail "$m: compiler exit $?"
+	# shellcheck disable=SC2086
+	"$lisp" -I work ya-elab/tests/sx/cc/dump.scm "$f" "$s/$m.dump" "$s/$m.nodes" ${inv[$m]}
 	python3 -I ya-elab/tests/sx/cc/mirror.py "$s/$m.dump" "$s/$m.mirror.elf" "$s/$m.mirror.nodes"
 	cmp -s "$s/$m.nodes" "$s/$m.mirror.nodes" || fail "$m: node layout differs from the mirror's"
 	cmp -s "$s/$m.elf" "$s/$m.mirror.elf" || fail "$m: ELF differs from the mirror's"
@@ -34,12 +39,15 @@ want=9d2f7c9f4f0e62933f2e67e5560cb8a7c66b306cf85e14394275ab6e0646228a
 got=$(sha256sum "$s/ex.elf" | cut -d' ' -f1)
 [[ $got == "$want" ]] || fail "ELF of the octet example: sha256 $got, expected $want"
 
-# refusals of the program: bad usage, input that is no Module, K past the theorem's bound
+# refusals of the program: bad usage, input that is no Module or has a data entry past 255, hypotheses of the
+# main theorem (K below 20, B a 64-bit word, the arguments typed by function 0's parameters)
 printf '(Module SNil 1 (SCons 256))\n' >"$s/bad.sxv"
 printf '(Module SNil (B0 Z) SNil)\n' >"$s/b0z.sxv"
 printf '(Module SNil 1 (SCons 256 SNil))\n' >"$s/big.sxv"
-for c in "$s/bad.sxv $s/x.elf 9 5" "$s/b0z.sxv $s/x.elf 9 5" "$s/big.sxv $s/x.elf 9 5""$mods/ex.sxv $s/x.elf 9 20" "$mods/ex.sxv $s/x.elf 9" \
-	"$mods/ex.sxv $s/x.elf 9 -1"; do
+for c in "$s/bad.sxv $s/x.elf 0 0" "$s/b0z.sxv $s/x.elf 0 0" "$s/big.sxv $s/x.elf 0 0" "$s/none.sxv $s/x.elf 0 0" \
+	"$mods/ex.sxv $s/x.elf 9 20 1" "$mods/ex.sxv $s/x.elf 18446744073709551616 5 1" "$mods/ex.sxv $s/x.elf 9 5 4294967296" \
+	"$mods/ex.sxv $s/x.elf 9 5" "$mods/ex.sxv $s/x.elf 9 5 1 1" "$mods/none.sxv $s/x.elf 9 5 1" "$mods/ex.sxv $s/x.elf 9" \
+	"$mods/ex.sxv $s/x.elf 9 -1 1" "$mods/ex.sxv $s/x.elf 9 5 x"; do
 	code=0
 	# shellcheck disable=SC2086
 	"$lisp" -I work work/SX/cc/top/main.scm $c 2>"$s/refused.log" || code=$?
