@@ -27,4 +27,10 @@
 		# (match p (('pair ('B1 _) ('B1 _)) 'True) (_ 'False)), the pattern a conjunction
 		(def F both_odd ((X class)) class #"ws_if (sx_head (sx_arg1 X) = sym_B1 /\ sx_head (sx_arg2 X) = sym_B1) sx_True sx_False")
 		# a congruence through \/
-		(def F even_dbl ((X class)) class #"even_p (quad_d X)")))
+		(def F even_dbl ((X class)) class #"even_p (quad_d X)")
+		# a second constructor of B1's body, and one of B1 with 2 arguments
+		(def F sx_B1b ((X class)) class #"sx_node sym_B1 (ws_pr X mz)")
+		(def F sx_B1p ((X Y class)) class #"sx_node sym_B1 (ws_pr X (ws_pr Y mz))")
+		(def F same_b1 ((X class)) class #"ws_if (sx_B1b X = sx_B1 X) sx_Z (sx_B1 sx_Z)")
+		(def F arity_ne ((X class)) class #"ws_if (sx_B1p X X = sx_B1 X) sx_Z (sx_B1 sx_Z)")
+		(def F arity_ne2 ((X class)) class #"ws_if (sx_B1 X = sx_B1p X X) sx_Z (sx_B1 sx_Z)")))

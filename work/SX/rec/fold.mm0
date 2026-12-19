@@ -1,0 +1,8 @@
+import "fn.mm0";
+--| A fuel loop stepping its state by `Nx` until `D`: fuel above the `foldVal` count reaches the same stop
+theorem rec_foldFuel (G D Nx O: class) (z n t: set) (J: class) {k v w a b c d j e m p q r s: set}
+  (hd: $ pNat k -> v ec. D -> rec_app G (ws_pr (ms k) v) = rec_done (rec_app O v) $)
+  (hs: $ pNat k -> ~ v ec. D -> rec_app G (ws_pr (ms k) v) = rec_app G (ws_pr k (rec_app Nx v)) $)
+  (hf: $ v ec. D -> rec_app Nx v = v $):
+  $ foldVal z (relationClass a b (b = rec_app Nx a)) n t -> t ec. D -> pNat J ->
+    rec_app G (ws_pr (pAdd (ms J) n) z) = rec_done (rec_app O t) $;
