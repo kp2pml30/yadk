@@ -32,6 +32,11 @@ grep -q '^def sx_cmd_o3: ' "$s/demo-deep/joined.mm0" || fail "demo-deep: not in 
 # the pilot: isqrt by structural recursion, exported by track E
 case_ sqrt "$t/sqrt.scm" 998001 "(Some 999)"
 case_ sqrt-none "$t/sqrt.scm" 1000003 None
+# a compiler stage, exported under SX/cc/full: r34-tabs on the octet example module
+printf '%s\n' "$(<ya-elab/tests/sx/data/mods/ex.sxv)" '(SCons 1 SNil) 9 5' >"$s/tabs.in"
+"$prove" sx "$t/tabs.scm" "$s/tabs.in" "$s/tabs.out" --keep "$s/tabs" >"$s/tabs.log" 2>&1 || { cat "$s/tabs.log" >&2; fail tabs; }
+grep -q '^theorem sx_cmd_result: \$ r34_tabs ' "$s/tabs/joined.mm0" || fail "tabs: not about r34_tabs"
+echo "ok: tabs"
 
 # rejected NAME REASON COMMAND ...: COMMAND fails, its output has REASON and no output file is written
 rejected() {
