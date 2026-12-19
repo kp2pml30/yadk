@@ -1,0 +1,16 @@
+import "emit.mm0";
+import "../yair.mm0";
+def c_ir_l2__p (X1: class): class = $ ws_if (sx_head X1 = sym_pair /\ (sx_head (sx_arg2 X1) = sym_pair /\ sx_head (sx_arg2 (sx_arg2 X1)) = sym_nil)) sx_True sx_False $;
+def c_bk_isOp (X1: class): class = $ ws_if (sx_head X1 = sym_op) sx_True sx_False $;
+def c_bk_isBr (X1: class): class = $ ws_if (sx_head X1 = sym_br) sx_True sx_False $;
+def c_bk_isEnd (X1: class): class = $ ws_if (sx_head X1 = sym_jmp \/ sx_head X1 = sym_exit) sx_True sx_False $;
+def c_bk_op1 (X1: class): class = $ ws_if (c_bk_isOp X1 = sx_True) (sx_B1 sx_Z) sx_Z $;
+def c_bk_bv (X1: class): class = $ sx_arg1 X1 $;
+def c_p4c_unary__p (X1: class): class = $ ws_if (sx_head X1 = sym_fShr32 \/ sx_head X1 = sym_fShl32 \/ sx_head X1 = sym_fZext8 \/ sx_head X1 = sym_fTrunc8) sx_True sx_False $;
+def c_p4_old (X1: class): class = $ sx_arg1 X1 $;
+def c_p4_heaps (X1: class): class = $ sx_arg2 X1 $;
+def c_bk_dk (X1: class): class = $ sx_arg1 X1 $;
+def c_bk_dp (X1: class): class = $ sx_arg2 X1 $;
+def c_bk_dt (X1: class): class = $ sx_arg3 X1 $;
+def c_bk_T0: class = $ sx_Cons c_x_movRax sx_Nil $;
+def c_bk_Z0: class = $ sx_Cons sx_Z sx_Nil $;
