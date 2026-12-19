@@ -3,11 +3,13 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(prefix (only (SX bridge nth) F) SX/bridge/nth:))
+		(prefix (only (SX bridge nth) F) SX/bridge/nth:)
+		(prefix (only (R3.1.3 bk defs) F) R3.1.3/bk/defs:))
 	(export F sxb-lit sxb-isnat sxb-natv)
 	(begin
 		(define F (unit "SX/bridge/bridge"))
 		(import-unit F SX/bridge/nth:F)
+		(import-unit F R3.1.3/bk/defs:F)
 		(define (Ll l) (if (null? (cdr l)) (car l) `(Lsyl ,(car l) ,(Ll (cdr l)))))
 		(define (L . l) (Ll l))
 		(define (trl l) (if (null? (cdr l)) (car l) `(mEqTrd ,(car l) ,(trl (cdr l)))))
@@ -40,7 +42,8 @@
 		# Nat to its numeral, as a graph; lists of Nat to `ir_pair` chains ending in `cz`
 		(def F sxb_natE ((dummy x set)) class #"sxb_fn x (natv x)")
 		(def F sxb_irK ((dummy a d set)) class #"sxb_fn2 a d (ir_pair a d)")
-		(def F sxb_natl ((X class)) class #"sxb_lst sym_Nil sxb_natE sxb_irK cz X")
+		(def F sxb_irl ((Ed X class)) class #"sxb_lst sym_Nil Ed sxb_irK cz X")
+		(def F sxb_natl ((X class)) class #"sxb_irl sxb_natE X")
 		(theorem F pub sxb_natEAt ((X class)) #"sx_isNat X -> sxb_ap sxb_natE X = natv X"
 			(with-dummies (x) '(sylc (sxb_apFn natvEq) sx_indSet (Lsyl ws_natSet natvNat))))
 		(theorem F pub sxb_irKAt ((A D class)) #"ws_isSet A -> ws_isSet D -> sxb_ap sxb_irK (ws_pr A D) = ir_pair A D"
@@ -50,15 +53,18 @@
 		(theorem F sxb_irKs ((bound a d set)) #"ws_isSet (sxb_ap sxb_irK (ws_pr a d))"
 			'(ax_mp ws_setSet @ sylc sxb_setEq (Lsyl Teqcom (sylc sxb_irKAt Lid (La1i ws_setSet)))
 				(sylc ir_pairIsSet Lid (La1i ws_setSet))))
-		(theorem F pub sxb_natlNil () #"sxb_natl sx_Nil = cz"
+		(theorem F pub sxb_irlNil ((Ed class)) #"sxb_irl Ed sx_Nil = cz"
 			'(ax_mp ir_czIsSet (ax_mp (ax_mp sym_Nil_nat ws_natSet) sxb_lstNil)))
+		(theorem F pub sxb_irlCons ((T Ed H L class) (bound i y z b a c d set) (hE #"a ec. T -> ws_isSet (sxb_ap Ed a)"))
+			#"H e. T -> sx_isList T L -> sxb_irl Ed (sx_Cons H L) = ir_pair (sxb_ap Ed H) (sxb_irl Ed L)"
+			(lets ((lc '(!! sxb_lstCons i y z b a c d hE sxb_irKs ir_czIsSet))
+					(setV '(Lsyl (!! sxb_spSet i y z b (!! sxbr_lT a c) (!! sxbr_lS a c d hE sxb_irKs) ir_czIsSet) anr)))
+				`(exp ,(tr `(Lmpd anr (Lmpd anl (Lmpd (La1i sym_Cons_ne_Nil) (Lmpd (La1i (ax_mp sym_Cons_nat ws_natSet)) (La1i ,lc)))))
+					`(sylc sxb_irKAt (Lsyl (sxb_apSet1T hE) anl) ,setV)))))
+		(theorem F pub sxb_natlNil () #"sxb_natl sx_Nil = cz" 'sxb_irlNil)
 		(theorem F pub sxb_natlCons ((H L class))
 			#"sx_isNat H -> sx_isList sxt_Nat L -> sxb_natl (sx_Cons H L) = ir_pair (natv H) (sxb_natl L)"
-			(lets ((lc '(!! sxb_lstCons i y z b a c d sxb_natEs sxb_irKs ir_czIsSet))
-					(setV '(Lsyl (!! sxb_spSet i y z b (!! sxbr_lT a c) (!! sxbr_lS a c d sxb_natEs sxb_irKs) ir_czIsSet) anr)))
-				`(exp ,(tr `(Lmpd anr (Lmpd (Lsyl sxb_natT anl) (Lmpd (La1i sym_Cons_ne_Nil) (Lmpd (La1i (ax_mp sym_Cons_nat ws_natSet)) (La1i ,lc)))))
-					`(sylc sxb_apEq ,refl (sylc ws_prEq (Lsyl sxb_natEAt anl) ,refl))
-					`(sylc sxb_irKAt (Lsyl ws_natSet (Lsyl natvNat anl)) ,setV)))))
+			`(exp ,(tr '(sylc (!! sxb_irlCons i y z b a c d sxb_natEs) (Lsyl sxb_natT anl) anr) `(sylc ir_pairEq (Lsyl sxb_natEAt anl) ,refl))))
 		# (b) slot graph: lookup in a cons chain is `J = 0 /\ Y = head` or a lookup in the tail
 		(theorem F pub sxb_nthEqJ ((L J K Y class)) #"J = K -> (bk_nth L J Y <-> bk_nth L K Y)"
 			'(!! exeqd l @ !! exeqd r @ !! exeqd x @ aneq1d @ aneq1d sxb_dropEqJ))
@@ -84,4 +90,47 @@
 					(d (tr `(La1i (ax_mp sx_isList_Nil (ax_mp ,(sxb-isnat 184) sxb_natlCons)))
 						`(sylc ir_pairEq ,nv (La1i sxb_natlNil))))
 					(sa `(sylc sxb_setEq ,nv (La1i (ax_mp (ax_mp ,(sxb-isnat 184) natvNat) ws_natSet)))))
-				`(ax_mp sx_isNat_Z @ !! wrCode_relCong i t @ bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa))))))
+				`(ax_mp sx_isNat_Z @ !! wrCode_relCong i t @ bitrd (Lsyl sxb_nthEq ,d) (Lsyl sxb_slotLast ,sa))))
+		(theorem F pub sxb_u1 () #"u1 = ms mz" '(ax_mp (Tadd0 pZeroNat) Tsuceq))
+		(theorem F pub sxb_u2 () #"u2 = ms u1" '(ax_mp tu1 (bkS_nadd1 Lid)))
+		# the slots of `p4c_ucode` as a lookup in a 3-element chain; `s k b`: set `k` of the context at path `b`
+		(define (s k b)
+			(case k
+				((0) (L 'anll b)) ((1) (L 'anlr b)) ((2) (L 'anr b))
+				((r1) `(sylc ir_pairIsSet ,(s 2 b) (La1i ir_czIsSet)))
+				((r0) `(sylc ir_pairIsSet ,(s 1 b) ,(s 'r1 b)))))
+		(theorem F pub sxb_p4cSlots ((F X Z Q E class))
+			#"ir_isSet (bk_eLd (p4c_ureg F) X) -> ir_isSet (p4c_uop F) -> ir_isSet (bk_eSt (p4c_ureg F) Z) -> (bk_nth (ir_pair (bk_eLd (p4c_ureg F) X) (ir_pair (p4c_uop F) (ir_pair (bk_eSt (p4c_ureg F) Z) cz))) Q E <-> p4c_ucode F X Z Q E)"
+			(lets ((q '(Lsyl anl anr)) (e '(Lsyl anr anr))
+					(ms0 '(La1i (mpbi (ax_mp sxb_u1 bNatCong) tu1)))
+					(u2 `(La1i (ax_mp sxb_u1 Tsuceq)))
+					(d0 `(exp @ mpbird (Lsyl sxb_nthEqJ ,q) (mpbird (sylc sxb_nthZ ,(s 0 'anl) ,(s 'r0 'anl)) ,e)))
+					(d1 `(exp @ mpbird (Lsyl sxb_nthEqJ ,(tr q '(La1i sxb_u1)))
+						(mpbird (sxn_syl3 sxb_nthS ,(s 0 'anl) ,(s 'r0 'anl) (La1i pZeroNat)) (mpbird (sylc sxb_nthZ ,(s 1 'anl) ,(s 'r1 'anl)) ,e))))
+					(d2 `(exp @ mpbird (Lsyl sxb_nthEqJ ,(tr q '(La1i sxb_u2) u2))
+						(mpbird (sxn_syl3 sxb_nthS ,(s 0 'anl) ,(s 'r0 'anl) ,ms0)
+							(mpbird (sxn_syl3 sxb_nthS ,(s 1 'anl) ,(s 'r1 'anl) (La1i pZeroNat))
+								(mpbird (sylc sxb_nthZ ,(s 2 'anl) (La1i ir_czIsSet)) ,e)))))
+					(qk '(Lsyl anl (Lsyl anrr anl)))
+					(last `(mpbid (Lsyl sxb_slotLast ,(s 2 'an3l)) (Lsyl anr anrr)))
+					(body2 `(Lsyl orr (iand ,(tr qk '(Lsyl Tsuceq (Lsyl anl anrr)) `(Lsyl Tsuceq (Lsyl Tsuceq (Lsyl anl ,last)))
+							(sym (tr '(La1i sxb_u2) u2))) (Lsyl anr ,last))))
+					(c1 `(exp @ Lsyl orl @ Lsyl orr @ iand ,(tr qk '(Lsyl Tsuceq (Lsyl anl anr)) '(La1i (ax_mp sxb_u1 Teqcom))) (Lsyl anr anr)))
+					(bodyk `(Lmpd (mpbid (sylc (!! sxb_slot k2) ,(s 1 'anll) ,(s 'r1 'anll)) (Lsyl anr anrr)) @
+						eord ,c1 (Lcom12 @ !! eex k2 @ Lcom12 @ exp ,body2)))
+					(fwd `(exp @ Lmpd (mpbid (sylc (!! sxb_slot k) ,(s 0 'anl) ,(s 'r0 'anl)) anr) @
+						eord (exp @ Lsyl orl @ Lsyl orl anr) (Lcom12 @ !! eex k @ Lcom12 @ exp ,bodyk))))
+				`(exp @ exp @ ibid ,fwd (eord (eord ,d0 ,d1) ,d2))))
+		(theorem F pub sxb_p4c ((F X Z Q E T Ed V0 V1 V2 class) (bound i y z b a c d set) (hE #"a ec. T -> ws_isSet (sxb_ap Ed a)"))
+			#"V0 e. T -> V1 e. T -> V2 e. T -> sxb_ap Ed V0 = bk_eLd (p4c_ureg F) X -> sxb_ap Ed V1 = p4c_uop F -> sxb_ap Ed V2 = bk_eSt (p4c_ureg F) Z -> (bk_nth (sxb_irl Ed (sx_Cons V0 (sx_Cons V1 (sx_Cons V2 sx_Nil)))) Q E <-> p4c_ucode F X Z Q E)"
+			(lets ((t '(an5l an4lr an3lr)) (e '(anllr anlr anr))
+					(irlc '(!! sxb_irlCons i y z b a c d hE))
+					(isl2 '(La1i sx_isList_Nil))
+					(isl1 `(sylc sx_isList_Cons ,(list-ref t 2) ,isl2))
+					(isl0 `(sylc sx_isList_Cons ,(list-ref t 1) ,isl1))
+					(eq (tr `(sylc ,irlc ,(list-ref t 0) ,isl0)
+						`(sylc ir_pairEq ,(list-ref e 0) ,(tr `(sylc ,irlc ,(list-ref t 1) ,isl1)
+							`(sylc ir_pairEq ,(list-ref e 1) ,(tr `(sylc ,irlc ,(list-ref t 2) ,isl2)
+								`(sylc ir_pairEq ,(list-ref e 2) (La1i sxb_irlNil))))))))
+					(st (λ (k) `(sylc sxb_setEq ,(list-ref e k) (Lsyl (sxb_apSet1T hE) ,(list-ref t k))))))
+				`(exp @ exp @ exp @ exp @ exp @ bitrd (Lsyl sxb_nthEq ,eq) (sxn_syl3 sxb_p4cSlots ,(st 0) ,(st 1) ,(st 2)))))))

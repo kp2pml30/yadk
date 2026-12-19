@@ -1,13 +1,18 @@
 import "nth.mm0";
+import "../../R3.1.3/bk/defs.mm0";
 theorem sxb_b1nz (X: class): $ ~ sx_B1 X = sx_Z $;
 theorem sxb_b0nz (X: class): $ ~ sx_B0 X = sx_Z $;
 theorem sxb_natT (X: class): $ sx_isNat X -> X e. sxt_Nat $;
 --| Nat to its numeral, as a graph; lists of Nat to `ir_pair` chains ending in `cz`
 def sxb_natE {.x: set}: class = $ sxb_fn x (natv x) $;
 def sxb_irK {.a .d: set}: class = $ sxb_fn2 a d (ir_pair a d) $;
-def sxb_natl (X: class): class = $ sxb_lst sym_Nil sxb_natE sxb_irK cz X $;
+def sxb_irl (Ed X: class): class = $ sxb_lst sym_Nil Ed sxb_irK cz X $;
+def sxb_natl (X: class): class = $ sxb_irl sxb_natE X $;
 theorem sxb_natEAt (X: class): $ sx_isNat X -> sxb_ap sxb_natE X = natv X $;
 theorem sxb_irKAt (A D: class): $ ws_isSet A -> ws_isSet D -> sxb_ap sxb_irK (ws_pr A D) = ir_pair A D $;
+theorem sxb_irlNil (Ed: class): $ sxb_irl Ed sx_Nil = cz $;
+theorem sxb_irlCons (T Ed H L: class) {i y z b a c d: set} (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $):
+  $ H e. T -> sx_isList T L -> sxb_irl Ed (sx_Cons H L) = ir_pair (sxb_ap Ed H) (sxb_irl Ed L) $;
 theorem sxb_natlNil: $ sxb_natl sx_Nil = cz $;
 theorem sxb_natlCons (H L: class): $ sx_isNat H -> sx_isList sxt_Nat L -> sxb_natl (sx_Cons H L) = ir_pair (natv H) (sxb_natl L) $;
 theorem sxb_nthEqJ (L J K Y: class): $ J = K -> (bk_nth L J Y <-> bk_nth L K Y) $;
@@ -21,3 +26,12 @@ def sxb_ix (L: class) {.i .b: set}: class = $ relationClass i b (bk_nth L i b) $
 def c_x_movRax: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))) $;
 def c_bk_T0: class = $ sx_Cons c_x_movRax sx_Nil $;
 theorem sxb_bkT0: $ sxb_ix (sxb_natl c_bk_T0) = bk_T0 $;
+theorem sxb_u1: $ u1 = ms mz $;
+theorem sxb_u2: $ u2 = ms u1 $;
+theorem sxb_p4cSlots (F X Z Q E: class): $ ir_isSet (bk_eLd (p4c_ureg F) X) -> ir_isSet (p4c_uop F) -> ir_isSet (bk_eSt (p4c_ureg F) Z) ->
+  (bk_nth (ir_pair (bk_eLd (p4c_ureg F) X) (ir_pair (p4c_uop F) (ir_pair (bk_eSt (p4c_ureg F) Z) cz))) Q E <-> p4c_ucode F X Z Q E) $;
+--| (b) on `p4c_ucode`: the export's `(Cons v0 (Cons v1 (Cons v2 Nil)))` with the bridges of its 3 elements
+theorem sxb_p4c (F X Z Q E T Ed V0 V1 V2: class) {i y z b a c d: set} (hE: $ a ec. T -> ws_isSet (sxb_ap Ed a) $):
+  $ V0 e. T -> V1 e. T -> V2 e. T -> sxb_ap Ed V0 = bk_eLd (p4c_ureg F) X -> sxb_ap Ed V1 = p4c_uop F ->
+    sxb_ap Ed V2 = bk_eSt (p4c_ureg F) Z ->
+    (bk_nth (sxb_irl Ed (sx_Cons V0 (sx_Cons V1 (sx_Cons V2 sx_Nil)))) Q E <-> p4c_ucode F X Z Q E) $;
