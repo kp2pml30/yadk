@@ -18,9 +18,9 @@
 		(theorem F sxr_addrEq ((A B class)) #"A = B -> bk_addr A = bk_addr B" '(:steps (by cong)))
 		(theorem F sxr_bsEq ((L A B class)) #"A = B -> p4c_bs L A = p4c_bs L B" '(:steps (by cong)))
 		(theorem F pub sxr_p4c_cv ((X H class) (bound k j set))
-			#"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X -> sx_isc_CodeVal H -> sx_isc_IrList sxa_p4cBsT X ->
-				A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len X)) -> p4c_gs (sxb_gl (sxb_blkG sxb_codeG) X) (natv k) (ms (bk_n (sxb_gl (sxb_blkG sxb_codeG) X) (natv k))) = natv (c_p4c_bsz (c_irl_nth_or X k sx_Z))) ->
-				natv (c_p4c_cv__at_cv_eq X H) = p4c_cv (sxb_gl (sxb_blkG sxb_codeG) X) (sxb_ap (sxb_cvG sxb_codeG) H)"
+			(string-append "sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X -> sx_isc_CodeVal H -> sx_isc_IrList sxa_p4cBsT X -> "
+				"A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len X)) -> p4c_gs (sxb_gl (sxb_blkG sxb_codeG) X) (natv k) (ms (bk_n (sxb_gl (sxb_blkG sxb_codeG) X) (natv k))) = natv (c_p4c_bsz (c_irl_nth_or X k sx_Z))) -> "
+				"natv (c_p4c_cv__at_cv_eq X H) = p4c_cv (sxb_gl (sxb_blkG sxb_codeG) X) (sxb_ap (sxb_cvG sxb_codeG) H)")
 			(curried 4 (λ (h)
 				(lets ((nb `(sylc c_bk_blk__at_cv_eqTy ,(h 0) ,(h 1)))
 						(bs (mp* '(!! sxa_p4cBs k) nb (h 2) (h 3) (mp* '(!! sxf_blkLt j) (h 0) (h 1))))
