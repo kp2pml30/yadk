@@ -30,6 +30,8 @@ static const byte heap[] = {
 #define SLACK                (1024 * 8) /* words a function body may allocate before the next call */
 #define MEMPAD               ((NR + 2) * 8) /* words after memend, for starting a collection */
 #define MINGEN               (1024 * 32) /* free words below which a collection is a full one */
+#define NURSERY              (1024 * 1024 * 2) /* free words a full collection leaves at least */
+#define FREE_RATIO           2 /* and at least the live words over this */
 #define INITCELLS            100000
 #define allocate(v, size, to) (to = (v)->fp, (v)->fp += size)
 #define A0                   R[*ip]
@@ -177,13 +179,14 @@ static word *gc(struct vm *v, word size, word *regs) {
    if (v->genstart == v->memstart) {
       intptr_t heapsize = v->memend - v->memstart;
       intptr_t nused = heapsize - nfree;
+      intptr_t want = nused / FREE_RATIO > NURSERY ? nused / FREE_RATIO : NURSERY;
       nfree -= size + MEMPAD; /* what could be cut off */
-      if (nfree < heapsize / 3)
-         /* grow by the request and ~10% of the heap when less than a third is free */
-         regs = adjust_heap(v, regs, size + nused / 10 + 4096);
-      else if (nfree > heapsize / 2)
-         /* shrink by 10% of the free space when more than half is free */
-         regs = adjust_heap(v, regs, -(nfree / 10));
+      if (nfree < want)
+         /* grow to leave the request and want free: the larger of a nursery and a share of the live data */
+         regs = adjust_heap(v, regs, want - nfree + 4096);
+      else if (nfree > 3 * want)
+         /* shrink halfway to 2 * want free */
+         regs = adjust_heap(v, regs, -((nfree - 2 * want) / 2));
       v->genstart = regs; /* always start new generation */
    } else if (nfree < MINGEN || nfree < (intptr_t)(size * 2)) {
       v->genstart = v->memstart; /* start full generation */
