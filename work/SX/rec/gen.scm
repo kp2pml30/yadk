@@ -17,10 +17,12 @@
 # returns (rec-refused MESSAGE DATA...) where rec-fn ends the load
 (define-library (SX rec gen)
 	(import (owl toplevel) (mm0 env) (SX rec names))
-	(export rec-fn rec-fn-try rec-group rec-group-try rec-cong-table rec-cong-add rec-fn-suffixes rec-fn-suffix? rec-dec-lemmas rec-set-rules)
+	(export rec-arg-k rec-fn rec-fn-try rec-group rec-group-try rec-cong-table rec-cong-add rec-fn-suffixes rec-fn-suffix? rec-dec-lemmas rec-set-rules)
 	(begin
 		(define (sym . parts)
 			(string->symbol (string-concatenate (map (λ (p) (cond ((string? p) p) ((symbol? p) (symbol->string p)) (else (number->string p 10)))) parts))))
+		# a refusal names the generator, the function and the reason: "rec-fn f: MESSAGE" DATA
+		(define (refuse who f m) (error (string-append who " " (symbol->string f) ": " (car m)) (cdr m)))
 
 		# congruence rules (HEAD LEMMA KIND ...), KIND c (class), w (wff) or - (fixed); LEMMA closed, its premises
 		# in the order of the c and w arguments
@@ -194,7 +196,8 @@
 
 		# the decrease of a call on a chain of arguments of a sized P under the measure sx_size P, any depth, by
 		# sx_sizeBaseK, sx_sizeStepK of unit (SX rec size): a proof of g /\ z = t -> C, or #f
-		(define (arg-k h) (let ((o (assq h '((sx_arg1 . 1) (sx_arg2 . 2) (sx_arg3 . 3) (sx_arg4 . 4) (sx_arg5 . 5) (sx_arg6 . 6) (sx_arg7 . 7) (sx_arg8 . 8))))) (and o (cdr o))))
+		(define rec-arg-k '((sx_arg1 . 1) (sx_arg2 . 2) (sx_arg3 . 3) (sx_arg4 . 4) (sx_arg5 . 5) (sx_arg6 . 6) (sx_arg7 . 7) (sx_arg8 . 8)))
+		(define (arg-k h) (let ((o (assq h rec-arg-k))) (and o (cdr o))))
 		(define (dec-chain env g t M)
 			(lets ((mz (M 'z)) (mx (M 'x)) (k- (λ (s k) (sym s k))))
 				(and (pair? mz) (eq? (car mz) 'sx_size) (pair? mx) (eq? (car mx) 'sx_size) (thm-of env 'sx_sizeStep1)
@@ -369,7 +372,7 @@
 			(call/cc (λ (k) (rec-fn-in (λ (m) (k (cons (quote rec-refused) m))) env table f body measure decs opts))))
 		(define (rec-fn . args)
 			(let ((r (apply rec-fn-try args)))
-				(if (and (pair? r) (eq? (car r) (quote rec-refused))) (error "rec-fn:" (cdr r)) r)))
+				(if (and (pair? r) (eq? (car r) (quote rec-refused))) (refuse "rec-fn" (list-ref args 2) (cdr r)) r)))
 
 		# --Mutual recursion: MEMBERS ((g BODY) ...), a call `g t` written (rec_app (R g) t), 1 MEASURE over X for all;
 		# 1 function NAME over (ws_pr TAG_g X), TAG_g the g's index as a numeral, made by rec-fn, then per member
@@ -426,7 +429,7 @@
 							(lets ((k (tag-of (car c))) (fx (list 'Lsyl (cdr c) 'anl)) (fz '(mEqTrd (Lsyl ws_fstEq anr) (La1i ws_fstPr))))
 								(cond
 									((< j k)
-										(cons 'lower (list 'iand (list 'mpbird '(Lsyl bNatCong (mEqTrd (Lsyl ws_fstEq anr) (La1i ws_fstPr))) (list 'La1i (tag-nat j)))
+										(cons 'lower (list 'iand (list 'mpbird (list 'Lsyl 'bNatCong fz) (list 'La1i (tag-nat j)))
 											(list 'mpbird (list 'Lsyl 'word_ltCongL fz) (list 'mpbird (list 'Lsyl 'ordLtCongR fx) (list 'La1i (tag-lt j k)))))))
 									((= j k)
 										(cons 'same (list 'iand (list 'mEqTrd fz (list 'Lsyl 'Teqcom fx)) (list 'mpbird (list 'Lsyl 'bNatCong fx) (list 'La1i (tag-nat k))))))
@@ -471,4 +474,4 @@
 			(call/cc (λ (k) (rec-group-in (λ (m) (k (cons (quote rec-refused) m))) env table name members measure decs opts))))
 		(define (rec-group . args)
 			(let ((r (apply rec-group-try args)))
-				(if (and (pair? r) (eq? (car r) (quote rec-refused))) (error "rec-group:" (cdr r)) r)))))
+				(if (and (pair? r) (eq? (car r) (quote rec-refused))) (refuse "rec-group" (list-ref args 2) (cdr r)) r)))))

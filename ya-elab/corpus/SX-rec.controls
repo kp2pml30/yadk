@@ -1,6 +1,11 @@
 {
 	"spec": [
 		[
+			"od-calls-od",
+			"  od X = ws_if (pNat X) (ws_if (X = mz) mz (ev (rec_pd X))) mz $;",
+			"  od X = ws_if (pNat X) (ws_if (X = mz) mz (od (rec_pd X))) mz $;"
+		],
+		[
 			"dbl-one-wrong",
 			"theorem dbl_one: $ dbl (ms mz) = ms (ms mz) $;",
 			"theorem dbl_one: $ dbl (ms mz) = ms mz $;"
@@ -258,7 +263,7 @@
 			],
 			"SX/rec/check",
 			"-",
-			"a call raises the tag"
+			"rec-group wk: a call raises the tag"
 		]
 	]
 }
