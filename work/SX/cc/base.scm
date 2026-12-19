@@ -14,7 +14,7 @@
 			(define-fn (bool-and (a Bool) (b Bool)) Bool (match a ('True b) ('False 'False)))
 			(define-fn (bool-or (a Bool) (b Bool)) Bool (match a ('True 'True) ('False b)))
 			(define-fn (bool-not (a Bool)) Bool (match a ('True 'False) ('False 'True)))
-			# x - 1, 0 at 0
+			# x - 1, 0 at 0 (`ws_pred`)
 			(define-fn (nat-pred (x Nat)) Nat
 				(match x
 					('Z 'Z)
@@ -34,6 +34,7 @@
 							('Z (match c ('False x) ('True (nat-dbl a))))
 							(('B0 b) (match c ('False `(B1 ,(nat-subb a b 'False))) ('True (nat-dbl (nat-subb a b 'False)))))
 							(('B1 b) (match c ('False (nat-dbl (nat-subb a b 'False))) ('True `(B1 ,(nat-subb a b 'True)))))))))
+			# `paLT`
 			(define-fn (nat-lt (x Nat) (y Nat)) Bool (match (nat-cmp x y) ('Lt 'True) ((or 'Eq 'Gt) 'False)))
 			# truncated: 0 if x < y
 			(define-fn (nat-sub (x Nat) (y Nat)) Nat (if (nat-lt x y) 0 (nat-subb x y 'False)))
