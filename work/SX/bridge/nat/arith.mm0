@@ -39,3 +39,12 @@ theorem sxa_leV (X Y: class): $ sx_isNat X -> sx_isNat Y -> (nat_le X Y = sx_Tru
 theorem sxa_b0inj (A B: class): $ A = B <-> sx_B0 A = sx_B0 B $;
 theorem sxa_b1inj (A B: class): $ A = B <-> sx_B1 A = sx_B1 B $;
 theorem sxa_eqV (X Y: class): $ sx_isNat X -> sx_isNat Y -> (nat_eq X Y = sx_True <-> X = Y) $;
+theorem sxa_predV (X: class): $ sx_isNat X -> ~ X = sx_Z -> ms (natv (nat_pred X)) = natv X $;
+theorem sxa_cmpZL (Y: class): $ sx_isNat Y -> ~ nat_cmp sx_Z Y = sx_Lt -> Y = sx_Z $;
+theorem sxa_c1Gt (C: class): $ sx_isOrdering C -> ~ nat_cmp__1 C = sx_Lt -> C = sx_Gt $;
+theorem sxa_c2Lt (C: class): $ ~ nat_cmp__2 C = sx_Lt -> ~ C = sx_Lt $;
+theorem sxa_gtNl (C: class): $ C = sx_Gt -> ~ C = sx_Lt $;
+theorem sxa_subbV (X Y: class): $ sx_isNat X -> sx_isNat Y -> ((~ nat_cmp X Y = sx_Lt -> pAdd (natv Y) (natv (nat_subb X Y sx_False)) = natv X) /\ (nat_cmp X Y = sx_Gt -> pAdd (ms (natv Y)) (natv (nat_subb X Y sx_True)) = natv X)) $;
+theorem sxa_ltF (X Y: class): $ sx_isNat X -> sx_isNat Y -> ~ nat_cmp X Y = sx_Lt -> nat_lt X Y = sx_False $;
+theorem sxa_subV (X Y: class): $ sx_isNat X -> sx_isNat Y -> ~ paLT (natv X) (natv Y) -> pAdd (natv Y) (natv (nat_sub X Y)) = natv X $;
+theorem sxa_subZ (X Y: class): $ sx_isNat X -> sx_isNat Y -> paLT (natv X) (natv Y) -> nat_sub X Y = sx_Z $;
