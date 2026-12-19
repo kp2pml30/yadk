@@ -87,7 +87,6 @@
 		(define nat-all '(La1i sxt_NatSized))
 		(define b-seq '(!! sxb_bytesSeq i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1 (!! sxb_natTE a1) (Lsyl ws_univ (Lsyl ws_natSet (Lsyl natvNat (!! sxb_natTE a1))))))
 		(define (seq-of p) `(Lsyl ,b-seq ,p))
-		(define pat-eq 'sxwp_patEq)
 		(define ncons '(!! sxb_bytesNCons i1 y1 z1 b1 a1 c1 d1 x1 l1 w1 v1))
 		(define (univ n) `(Lsyl ws_univ (Lsyl ws_natSet (Lsyl natvNat ,n))))
 		(define (pt-psi) '(wi (paLT (natv (ws_snd (cv p))) (natv (list_len (ws_fst (cv p)))))
@@ -103,7 +102,7 @@
 						`(Lsyl sxb_bytesEq ,(mp* 'sxc_patchAtZ ws-x ws-x czs))
 						`(sylc ,ncons (La1i ,(sxb-isnat 7)) ,lL)
 						(mp* '(!! sxwp_p0 i4 b4 k4) (univ `(La1i ,(sxb-isnat 7))) `(La1i (ax_mp sx_isNat_Z ,(sxb-natv 7))) (seq-of lL))
-						`(sylc ,pat-eq ,(sym bc) ,(sym (tr '(Lsyl natvEq anr) '(La1i natv_Z))))))
+						`(sylc sxwp_patEq ,(sym bc) ,(sym (tr '(Lsyl natvEq anr) '(La1i natv_Z))))))
 					(npy `(Lsyl nat_predTy ,ny))
 					(lenC (mp* 'sxa_lenC ws-x ws-x czs)) (nl `(sylc list_lenTy ,lL ,nat-all))
 					(ltp (mp* 'sxa_ltCons ny 'anr nl `(mpbid (Lsyl ordLtCongR (Lsyl natvEq ,lenC)) ,lt)))
@@ -112,7 +111,7 @@
 					(nb (tr `(Lsyl sxb_bytesEq ,(mp* 'sxc_patchAtS ws-x ws-x ws-x czs `(sylc sxa_nzHead ,ny anr)))
 						`(sylc ,ncons ,xN ,pT)
 						(mp* '(!! sxwp_pS i4 b4 k4) (univ xN) (seq-of lL) (seq-of pT) ihv `(Lsyl natvNat ,npy))
-						`(sylc ,pat-eq ,(sym bc) (sylc sxa_predV ,ny anr)))))
+						`(sylc sxwp_patEq ,(sym bc) (sylc sxa_predV ,ny anr)))))
 				`(exp @ casesd (exp ,zb) (exp ,nb))))
 		(theorem F sxwp_patL ((L K class))
 			#"sx_isList sxt_Nat L -> sx_isNat K -> paLT (natv K) (natv (list_len L)) -> sxb_bytes (c_bk_patch_at L K) = sxwp_pat (sxb_bytes L) (natv K)"
@@ -122,4 +121,4 @@
 			#"sx_isList sxt_Nat L -> paLT (Tb0 (Tb0 (Tb1 u8))) (natv (list_len L)) -> sxb_bytes (c_bk_patch L) = bk_patch (sxb_bytes L)"
 			(lets ((v68 `(La1i (ax_mp sx_isNat_Z ,(sxb-natv 68)))))
 				`(exp ,(tr `(Lmpd (mpbird (Lsyl word_ltCongL ,v68) anr) (Lmpd (La1i ,(sxb-isnat 68)) (Lsyl sxwp_patL anl)))
-					`(sylc ,pat-eq ,refl ,v68)))))))
+					`(sylc sxwp_patEq ,refl ,v68)))))))
