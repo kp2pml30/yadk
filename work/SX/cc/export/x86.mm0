@@ -1,0 +1,13 @@
+import "base.mm0";
+def c_x_movRax: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))) $;
+def c_x_syscall: class = $ sx_B1 (sx_B0 (sx_B1 sx_Z)) $;
+def c_x_rexW: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) $;
+def c_x_escape: class = $ sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))) $;
+def c_x_lenMov: class = $ nat_dbl c_x_syscall $;
+def c_x_rax: class = $ sx_Z $;
+def c_x_rcx: class = $ sx_B1 sx_Z $;
+def c_x_rdx: class = $ sx_B0 (sx_B1 sx_Z) $;
+def c_x_rdi: class = $ sx_B1 (sx_B1 (sx_B1 sx_Z)) $;
+def c_x_exitNr: class = $ sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) $;
+def c_x_elfF: class = $ sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))) $;
+def c_x_elf78: class = $ nat_dbl (nat_dbl (nat_dbl c_x_elfF)) $;

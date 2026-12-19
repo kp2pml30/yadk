@@ -1,0 +1,8 @@
+import "list.mm0";
+import "../../R3.1.3/stagebe/R3.2.3/bk/sNode.mm0";
+theorem sxb_dropEq (L M J: class) (m: set): $ L = M -> (bk_drop L J m <-> bk_drop M J m) $;
+theorem sxb_nthEq (L M J Y: class): $ L = M -> (bk_nth L J Y <-> bk_nth M J Y) $;
+theorem sxb_nthNil (J Y: class): $ ~ bk_nth cz J Y $;
+theorem sxb_nthZ (A R Y: class): $ ir_isSet A -> ir_isSet R -> (bk_nth (ir_pair A R) mz Y <-> Y = A) $;
+theorem sxb_nthS (A R N Y: class):
+  $ ir_isSet A -> ir_isSet R -> pNat N -> (bk_nth (ir_pair A R) (ms N) Y <-> bk_nth R N Y) $;

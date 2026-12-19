@@ -1,0 +1,14 @@
+import "../wr.mm0";
+def c_bk_fs: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) $;
+def c_bk_ltN: class = $ sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))) $;
+def c_bk_ten: class = $ c_x_lenMov $;
+def c_bk_nopB: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) $;
+def c_bk_oLd: class = $ sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) $;
+def c_bk_oSt: class = $ sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) $;
+def c_bk_sh63: class = $ sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) $;
+def c_p4_b6: class = $ sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 (sx_B1 (sx_B0 (sx_B1 sx_Z))))))) $;
+def c_p4_b88: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) $;
+def c_p4_bc0: class = $ sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) $;
+def c_p4_bc1: class = $ sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 sx_Z))))))) $;
+def c_p4_be1: class = $ sx_B1 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))) $;
+def c_bk_4 (X1: class) (X2: class) (X3: class) (X4: class): class = $ sx_Cons X1 (sx_Cons X2 (sx_Cons X3 (sx_Cons X4 sx_Nil))) $;

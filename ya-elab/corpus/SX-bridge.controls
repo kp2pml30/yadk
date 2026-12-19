@@ -1,0 +1,48 @@
+{
+	"spec": [
+		[
+			"p4c-slots-swapped",
+			"(ir_pair (p4c_uop F) (ir_pair (bk_eSt (p4c_ureg F) Z) cz))",
+			"(ir_pair (bk_eSt (p4c_ureg F) Z) (ir_pair (p4c_uop F) cz))"
+		],
+		[
+			"cons-drops-tail",
+			"sxb_ap K (ws_pr (sxb_ap E H) (sxb_lst Nl E K N L)) $;",
+			"sxb_ap K (ws_pr (sxb_ap E H) N) $;"
+		],
+		[
+			"sum-step-next",
+			"(hs: $ pNat y -> As = pAdd Ay (x_at F y) $)",
+			"(hs: $ pNat y -> As = pAdd Ay (x_at F (ms y)) $)"
+		],
+		[
+			"the-junk",
+			"$ G -> pNat A -> QA -> pThe (pAb n P) = A $;",
+			"$ G -> pNat A -> QA -> pThe (pAb n P) = mz $;"
+		],
+		[
+			"nth-past-end",
+			"$ ~ bk_nth cz J Y $;",
+			"$ bk_nth cz J Y $;"
+		]
+	],
+	"source": [
+		[
+			"decoder-head-is-tail",
+			[
+				[
+					"SX/bridge/list.scm",
+					"(sxb_ap K (ws_pr (sxb_ap E (sx_arg1 y)) d))",
+					"(sxb_ap K (ws_pr (sxb_ap E (sx_arg2 y)) d))"
+				],
+				[
+					"SX/bridge/list.mm0",
+					"(sxb_ap K (ws_pr (sxb_ap E (sx_arg1 y)) d))",
+					"(sxb_ap K (ws_pr (sxb_ap E (sx_arg2 y)) d))"
+				]
+			],
+			"SX/bridge/list",
+			"sxbr_lCAt"
+		]
+	]
+}
