@@ -1,0 +1,11 @@
+# isqrt on 2^64 - 1 by the evaluator (bench.sh)
+(define-library (SX eval bench isqrt64)
+	(import (owl toplevel)
+		(core file)
+		(only (SX eval bench plits) isqrt-decls)
+		(prefix (only (SX eval tests pilot) F) SX/eval/tests/pilot:))
+	(export F)
+	(begin
+		(define F (unit "SX/eval/bench/isqrt64"))
+		(import-unit F SX/eval/tests/pilot:F)
+		(generate F (λ (env mutation) (isqrt-decls env 64)))))

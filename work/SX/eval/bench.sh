@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Cost of the evaluator per run FAMILY:N of bench/FAMILYN.scm: inc, nat_inc (2^N - 1) = 2^N (N
 # recursive calls, over tests/recax); dbl, nat_dbl on N B1-nodes (1 call on a literal N deep, over
-# tests/fns; past 8192 nodes the literal is named by defs of 4096 nodes each); cdbl, track C's dbl
-# on N (N recursive calls, over tests/crec). The steps of ya-prove run by hand to keep the MMB; the
+# tests/fns; past 8192 nodes the literal is named by defs of 1024 nodes each); cdbl, track C's dbl
+# on N (N recursive calls, over tests/crec); isqrt, track E's isqrt (2^N - 1) = 2^(N/2) - 1, N even
+# (over tests/pilot). The steps of ya-prove run by hand to keep the MMB; the
 # result cache primed once per family with its base unit, copied per run so that only the bench unit
 # is elaborated. Prints per run:
 # elaboration seconds, MMB bytes over the base, mm0-c seconds (best of 3), and per N those bytes, those
@@ -20,34 +21,9 @@ trap 'rm -rf -- "$s"' EXIT
 
 calc() { awk "BEGIN { print $1 }"; }
 
-# nest HEAD N LEAF: HEAD (HEAD (.. LEAF)), N deep
-nest() { awk -v h="$1" -v n="$2" -v l="$3" 'BEGIN { for (i = 0; i < n; i++) printf "%s (", h; printf "%s", l; for (i = 0; i < n; i++) printf ")" }'; }
+source "$d/bench/lits.sh"
 
-# goal FAMILY N: the .mm0 of bench/FAMILYN
-goal() {
-	case $1 in
-	inc) printf 'import "%s";\ntheorem inc%s: $ nat_inc (%s) = %s $;\n' "$PWD/$d/tests/recax.mm0" "$2" "$(nest sx_B1 "$2" sx_Z)" \
-		"$(nest sx_B0 "$2" 'sx_B1 sx_Z')" ;;
-	dbl) local x n=$2 c=4096 i prev=sx_Z
-		printf 'import "%s";\n' "$PWD/$d/tests/fns.mm0"
-		if ((n <= 8192)); then
-			x=$(nest sx_B1 "$n" sx_Z)
-		else
-			# defs dbl_cI of bench/lits.scm: the first takes the rest, the others c nodes each
-			for ((i = 1; n > 0; i++)); do
-				local m=$((i == 1 ? $2 - c * (($2 - 1) / c) : c))
-				printf 'def dbl_c%s: class = $ %s $;\n' "$i" "$(nest sx_B1 "$m" "$prev")"
-				prev=dbl_c$i n=$((n - m))
-			done
-			x=$prev
-		fi
-		printf 'theorem dbl%s: $ nat_dbl (%s) = sx_B0 (%s) $;\n' "$2" "$x" "$x" ;;
-	cdbl) printf 'import "%s";\ntheorem cdbl%s: $ dbl (%s) = %s $;\n' "$PWD/$d/tests/crec.mm0" "$2" "$(nest ms "$2" mz)" \
-		"$(nest ms $(($2 * 2)) mz)" ;;
-	esac
-}
-
-base_of() { case $1 in inc) echo recax ;; dbl) echo fns ;; cdbl) echo crec ;; esac; }
+base_of() { case $1 in inc) echo recax ;; dbl) echo fns ;; cdbl) echo crec ;; isqrt) echo pilot ;; esac; }
 
 # run PROOF MODEL OUT: elaborate on a copy of the primed cache, judge with mm0-c; OUT/elab, OUT/check seconds
 run() {

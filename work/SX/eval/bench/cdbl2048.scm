@@ -1,0 +1,11 @@
+# track C's dbl on 2048 by the evaluator (bench.sh)
+(define-library (SX eval bench cdbl2048)
+	(import (owl toplevel)
+		(core file)
+		(only (SX eval bench lits) cdbl-decls)
+		(prefix (only (SX eval tests crec) F) SX/eval/tests/crec:))
+	(export F)
+	(begin
+		(define F (unit "SX/eval/bench/cdbl2048"))
+		(import-unit F SX/eval/tests/crec:F)
+		(generate F (λ (env mutation) (cdbl-decls env 2048)))))

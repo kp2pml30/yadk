@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# The evaluator's gate: tests/basic, tests/rec, tests/reuse and tests/crec (track C's generated
-# functions) proved by ya-prove (mm0-c judges the
-# MMB) on the primitives allowed, then the negative controls, each rejected for its reason. ya-elab
-# rejects a wrong value in the .mm0, the honest proof under a wrong claimed value (tests/bad-result), a
-# goal whose expected value is wrong (tests/bad-claim); mm0-c rejects a wrong value in the joined .mm0
-# under the honest MMB, and the MMB with 1 step of a helper citing another theorem (mmb-swap.py).
+# The evaluator's gate: tests/basic, tests/rec, tests/reuse, tests/crec (track C's generated
+# functions) and tests/pilot (track E's export) proved by ya-prove (mm0-c judges the MMB) on the
+# primitives allowed, then a literal of 9000 nodes in parts, then the negative controls, each rejected
+# for its reason. ya-elab rejects a wrong value in the .mm0, the honest proof under a wrong claimed
+# value (tests/bad-result), a goal whose expected value is wrong (tests/bad-claim); mm0-c rejects a
+# wrong value in the joined .mm0 or 1 part of the literal edited under the honest MMB, and the MMB
+# with 1 step of a helper citing another theorem (mmb-swap.py).
 # YA_PROVE is the ya-prove to run, else the flake's
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -14,7 +15,7 @@ s=$(mktemp -d)
 trap 'rm -rf -- "$s"' EXIT
 
 # the primitives the joined .mm0 rests on: ZFC, and the axioms of the stand-in tests/recax for rec
-for u in basic rec reuse crec; do
+for u in basic rec reuse crec pilot; do
 	allow=ya-elab/hello/primitives.allow
 	[[ $u != rec ]] || allow=$t/rec.allow
 	"$prove" "$t/$u.scm" "$t/$u.mm0" --allow "$allow" >"$s/$u" 2>&1 || { cat "$s/$u" >&2; echo "FAIL: $u" >&2; exit 1; }
@@ -29,7 +30,7 @@ rejected() {
 		echo "FAIL: control $name accepted" >&2
 		exit 1
 	fi
-	grep -qF -- "$reason" "$s/$name" || { cat "$s/$name" >&2; echo "FAIL: control $name rejected for another reason" >&2; exit 1; }
+	grep -qF -- "$reason" "$s/$name" || { head -c 4000 "$s/$name" >&2; echo "FAIL: control $name rejected for another reason" >&2; exit 1; }
 	echo "ok: control $name rejected"
 }
 
@@ -42,15 +43,17 @@ rejected claim "sx-eval: 'ev_dbl" "$prove" "$t/bad-claim.scm" "$t/bad.mm0"
 eval "$(grep -E '^(export PATH|runtime|libraries)=' "$prove")"
 cache=$(realpath -m -- "${YA_ELAB_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/ya-elab}")
 
-# mmb UNIT: $s/UNIT.mmb as ya-prove writes it, $s/UNIT.joined.mm0, accepted by mm0-c
+# mmb UNIT [PROOF MODEL]: $s/UNIT.mmb as ya-prove writes it, $s/UNIT.joined.mm0, accepted by mm0-c;
+# PROOF and MODEL default to tests/UNIT
 mmb() {
+	local proof=${2:-$PWD/$t/$1.scm} model=${3:-$PWD/$t/$1.mm0}
 	mkdir -p "$s/in.$1"
-	python3 "$runtime/prove-input.py" "$PWD/$t/$1.scm" "$PWD/$t/$1.mm0" "$s/in.$1" "$runtime" "$cache" >"$s/in.$1/layout"
+	python3 "$runtime/prove-input.py" "$proof" "$model" "$s/in.$1" "$runtime" "$cache" >"$s/in.$1/layout"
 	mapfile -d '' -t layout <"$s/in.$1/layout"
 	local roots=(-I "$libraries") dir
 	for dir in "${layout[@]:2}"; do roots+=(-I "$dir"); done
 	ya-elab "${roots[@]}" "${layout[0]}" check --base "${layout[1]}" --out "$s/$1.mmb" --cache "$cache" >/dev/null
-	ya-elab "$runtime/mm0-join.scm" "$PWD/$t/$1.mm0" "$s/$1.joined.mm0"
+	ya-elab "$runtime/mm0-join.scm" "$model" "$s/$1.joined.mm0"
 	mm0-c "$s/$1.mmb" <"$s/$1.joined.mm0" >"$s/$1.c" 2>&1 || { cat "$s/$1.c" >&2; echo "FAIL: mm0-c rejects the MMB of $1" >&2; exit 1; }
 }
 
@@ -66,7 +69,7 @@ step() {
 mmb basic
 mmb rec
 step if basic evb_s sxe_ifF sxe_ifT
-step ne basic evb_n sxe_neCar sxe_neCdr
+step ne basic evb_ sxe_neCar sxe_neCdr
 step lemma basic evb_s sym_Z_ne_B1 sym_Z_ne_B0
 step rec-if rec evr_s sxe_ifT sxe_ifF
 step rec-lemma rec evr_s nat_inc_eq nat_inc2_eq
@@ -75,11 +78,28 @@ mmb crec
 step crec-if crec evc_ sxe_ifT sxe_ifF
 step crec-eq crec evc_ dbl_eqst run_eqst
 step crec-ne crec evc_ pPeano1 ws_prNe
-for u in basic rec crec; do
-	case $u in basic) goal=ev_dbl w=sx_B1 ;; rec) goal=ev_inc3 w=sx_B1 ;; crec) goal=ev_dbl2 w=ms ;; esac
+mmb pilot
+step pilot-if pilot evp_ sxe_ifT sxe_ifF
+step pilot-eq pilot evp_ nat_inc_eq nat_add_eq
+for u in basic rec crec pilot; do
+	case $u in basic) goal=ev_dbl w=sx_B1 ;; rec) goal=ev_inc3 w=sx_B1 ;; crec) goal=ev_dbl2 w=ms ;; pilot) goal=ev_isqrt w=sx_B1 ;; esac
 	awk -v g="theorem $goal:" -v w="$w" 'index($0, g) == 1 { sub(/ = /, " = " w " ("); sub(/ \$;$/, ") $;") } { print }' \
 		"$s/$u.joined.mm0" >"$s/$u.spec.mm0"
 	! cmp -s "$s/$u.joined.mm0" "$s/$u.spec.mm0" || { echo "FAIL: control $u-spec unchanged" >&2; exit 1; }
-	rejected "$u-spec" "$goal" mm0-c "$s/$u.mmb" <"$s/$u.spec.mm0"
+	rejected "$u-spec" "at $goal: " mm0-c "$s/$u.mmb" <"$s/$u.spec.mm0"
 done
+
+# a literal of 9000 nodes, named in parts of 1024 by defs (bench/lits.scm); its claim and 1 part edited
+d=work/SX/eval
+source "$d/bench/lits.sh"
+goal dbl 9000 >"$s/dbl9000.mm0"
+mmb dbl9000 "$PWD/$d/bench/dbl9000.scm" "$s/dbl9000.mm0"
+echo "ok: dbl9000"
+awk 'index($0, "theorem dbl9000:") == 1 { sub(/= sx_B0 \(/, "= sx_B1 (") } { print }' "$s/dbl9000.joined.mm0" >"$s/deep.spec.mm0"
+awk 'index($0, "def dbl_c5:") == 1 { sub(/sx_B1 \(sx_B1/, "sx_B1 (sx_B0") } { print }' "$s/dbl9000.joined.mm0" >"$s/deep.part.mm0"
+for c in spec part; do
+	! cmp -s "$s/dbl9000.joined.mm0" "$s/deep.$c.mm0" || { echo "FAIL: control deep-$c unchanged" >&2; exit 1; }
+done
+rejected deep-spec "at dbl9000: unify failure" mm0-c "$s/dbl9000.mmb" <"$s/deep.spec.mm0"
+rejected deep-part "at dbl_c5: unify failure" mm0-c "$s/dbl9000.mmb" <"$s/deep.part.mm0"
 echo OK

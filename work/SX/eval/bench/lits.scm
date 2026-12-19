@@ -10,9 +10,9 @@
 			(sx-eval-goals env 'evi (list (list (name "inc" k) (list 'nat_inc (ones k)) (pow k)))
 				'((intros sx_isNat_Z sx_isNat_B0 sx_isNat_B1))))
 
-		# literals past 8192 nodes are named by defs dbl_c1 .. of 4096 nodes each, as no mm0-c
+		# literals past 8192 nodes are named by defs dbl_c1 .. of 1024 nodes each, as no mm0-c
 		# declaration holds 65536 terms; bench.sh writes the same
-		(define chunk 4096)
+		(define chunk 1024)
 		(define (b1s n leaf) (if (= n 0) leaf (list 'sx_B1 (b1s (- n 1) leaf))))
 		(define (chunks k)
 			(let loop ((i 1) (left k) (prev '(sx_Z)) (out '()))
