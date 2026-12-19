@@ -73,7 +73,7 @@ fi
 "$prove" sx "$root/work/SX/cmd/cc.scm" "$s/term.in" "$s/out.elf" --keep "$s/cc" >"$s/cc.log" 2>&1 ||
 	{ tail -n 20 "$s/cc.log" >&2; error 3 "the compile was not proved"; }
 [[ -s $s/out.elf ]] || error 3 "ya-prove wrote no ELF"
-thm=$(grep -m1 '^theorem sx_cmd_result: \$ c_r34_compile ' "$s/cc/joined.mm0") ||
+thm=$(grep -m1 '^theorem sx_cmd_result: [$] c_r34_compile ' "$s/cc/joined.mm0") ||
 	error 3 "the judged theorem is not about c_r34_compile"
 pthm=
 [[ -z $prem ]] || pthm=$(grep -m1 '^theorem sxp_premises' "$s/prem/joined.mm0") || error 3 "no sxp_premises judged"
