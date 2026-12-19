@@ -1,0 +1,34 @@
+import "base.mm0";
+import "../rec/sx.mm0";
+import "../rec/size.mm0";
+theorem sxx_ltTr (A B C: class): $ pNat A /\ paLT A B -> pNat B /\ paLT B C -> pNat A /\ paLT A C $;
+--| The values of Nat+
+def sxx_natP {.x: set}: class = $ {x | sx_isNat x /\ ~ x = sx_Z} $;
+theorem sxx_natPI (X: class): $ sx_isNat X -> ~ X = sx_Z -> X e. sxx_natP $;
+theorem sxx_natPE1 (X: class): $ X e. sxx_natP -> sx_isNat X $;
+theorem sxx_natPE2 (X: class): $ X e. sxx_natP -> ~ X = sx_Z $;
+--| The argument of a Nat with a `B0` or `B1` head is a Nat
+theorem sxx_natArg0 (X: class) {a: set}: $ sx_isNat X -> sx_head X = sym_B0 -> sx_isNat (sx_arg1 X) $;
+theorem sxx_natArg1 (X: class) {a: set}: $ sx_isNat X -> sx_head X = sym_B1 -> sx_isNat (sx_arg1 X) $;
+--| The induction hypothesis at a call `t` of `x`
+theorem sxx_ihAt {z w: set} (G: wff z) (L P t: class) (x: set)
+  (h1: $ G -> A. z (iterEdge z x L -> z ec. P) $) (h2: $ G -> w = t -> iterEdge w x L $) (h3: $ G -> ws_isSet t $):
+  $ G -> t e. P $;
+--| Every value of T is sized
+def sxx_allSized (T: class) {.x: set}: wff = $ A. x (x ec. T -> sx_sized x) $;
+theorem sxx_inT (a: set) (T: class) {x: set}: $ sxx_allSized T -> a ec. T -> sx_sized a $;
+theorem sxr_BoolMono: $ sx_mono sxr_Bool $;
+theorem sx_isBoolInv (X: class): $ sx_isBool X -> X = sx_True \/ X = sx_False $;
+theorem sx_isBoolSized (X: class): $ sx_isBool X -> sx_sized X $;
+theorem sxt_BoolSized: $ sxx_allSized sxt_Bool $;
+theorem sx_isNatInv (X: class): $ sx_isNat X -> X = sx_Z \/ sx_head X = sym_B0 /\ (sx_isNat (sx_arg1 X) /\ ~sx_arg1 X = sx_Z) \/ sx_head X = sym_B1 /\ sx_isNat (sx_arg1 X) $;
+theorem sx_isNatSized (X: class): $ sx_isNat X -> sx_sized X $;
+theorem sxt_NatSized: $ sxx_allSized sxt_Nat $;
+theorem sxr_OptionMono (T: class): $ sx_mono (sxr_Option T) $;
+theorem sx_isOptionInv (T: class) (X: class): $ sx_isOption T X -> X = sx_None \/ sx_head X = sym_Some /\ sx_arg1 X e. T $;
+theorem sx_isOptionSized (T: class) (X: class): $ sxx_allSized T -> sx_isOption T X -> sx_sized X $;
+theorem sxt_OptionSized (T: class): $ sxx_allSized T -> sxx_allSized (sxt_Option T) $;
+theorem sxr_ListMono (T: class): $ sx_mono (sxr_List T) $;
+theorem sx_isListInv (T: class) (X: class): $ sx_isList T X -> X = sx_Nil \/ sx_head X = sym_Cons /\ (sx_arg1 X e. T /\ sx_isList T (sx_arg2 X)) $;
+theorem sx_isListSized (T: class) (X: class): $ sxx_allSized T -> sx_isList T X -> sx_sized X $;
+theorem sxt_ListSized (T: class): $ sxx_allSized T -> sxx_allSized (sxt_List T) $;

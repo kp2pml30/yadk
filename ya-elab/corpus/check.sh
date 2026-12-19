@@ -31,8 +31,8 @@
 #   headline first) proved by the proof of the theorem before it, rejected by ya-elab; the last
 #   theorem of the joined .mm0 stated as the one before it, rejected by mm0-c against our MMB
 # - a committed task's ya-elab/corpus/TASK.controls (controls.py): named spec edits of the joined
-#   .mm0 rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem, an
-#   audit script that accepts our MMB and rejects the MMB of each named leak (source edits) with its
+#   .mm0 rejected by mm0-c, named source edits (.scm, .mm0) rejected by ya-elab in their theorem (a
+#   program edit alone may instead name the declaration that differs from the .mm0), an audit script that accepts our MMB and rejects the MMB of each named leak (source edits) with its
 #   text, the declarations of an older .mm0 it keeps, and the files its defs name run with the exit
 #   status it says
 # - with --switch SHA, once when the task is switched: every statement equal, names and dummy
@@ -387,15 +387,29 @@ for t in "${tasks[@]}"; do
 			n=$((n + 1))
 		done < <(python3 -I -B $d/controls.py spec "$d/$t.controls" "$o/joined.mm0" "$o/spec" || echo "! controls.py")
 		lap spec
+		# rejected CULPRIT REASON OUT: in its proof for REASON if given (a statement error there is the edit's .mm0
+		# side disagreeing), or with REASON statement as differing from the .mm0
+		rejected() {
+			if [[ $2 == statement ]]; then
+				grep -qE "error\[statement\] in $1:" "$3"
+			else
+				grep -E "error\[[a-z-]*\] in $1( |:)" "$3" | grep -v 'error\[statement\]' | grep -qF -- "$2"
+			fi
+		}
 		m=0
-		while read -r cn cu cc; do
+		while read -r cn cu cc why; do
 			[[ $cn != '!' ]] || fail "$t: $d/$t.controls unreadable"
 			edited "$cn" "$cu"
 			code=0
 			"$lisp" "$ct/top.scm" check "${opts[@]}" >"$ct/elab.out" 2>&1 || code=$?
-			# rejected in its proof: a statement error would be the edit's .mm0 side disagreeing
-			[[ $code == 1 ]] && grep -E "error\[[a-z-]*\] in $cc( |:)" "$ct/elab.out" | grep -qv 'error\[statement\]' ||
-				fail "$t: source control $cn: exit $code, $cc not rejected" "$(grep -m3 error "$ct/elab.out")"
+			if [[ $cc == - ]]; then
+				# a generator refusing: the library fails with no proof error
+				((code != 0)) && ! grep -q 'error\[' "$ct/elab.out" && grep -qF -- "$why" "$ct/elab.out" ||
+					fail "$t: source control $cn: exit $code, not refused with: $why" "$(grep -m3 -i error "$ct/elab.out")"
+			else
+				[[ $code == 1 ]] && rejected "$cc" "$why" "$ct/elab.out" ||
+					fail "$t: source control $cn: exit $code, $cc not rejected${why:+ with: $why}" "$(grep -m3 error "$ct/elab.out")"
+			fi
 			m=$((m + 1))
 			lap source "$ct/elab.out"
 		done < <(python3 -I -B $d/controls.py source "$d/$t.controls" || echo "! controls.py")

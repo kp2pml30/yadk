@@ -1,0 +1,16 @@
+# The whole compiler's export: sx-fe-tmpl
+(define-library (SX cc full fe tmpl)
+	(import (owl toplevel)
+		(core file)
+		(only (SX export export) sx-export)
+		(only (SX cc fe tmpl) sx-fe-tmpl)
+		(only (SX cc yair) sx-cc-yair)
+		(only (SX cc fe wasm) sx-fe-wasm)
+		(prefix (only (SX cc full yair) F) SX/cc/full/yair:)
+		(prefix (only (SX cc full fe wasm) F) SX/cc/full/fe/wasm:))
+	(export F)
+	(begin
+		(define F (unit "SX/cc/full/fe/tmpl"))
+		(import-unit F SX/cc/full/yair:F)
+		(import-unit F SX/cc/full/fe/wasm:F)
+		(generate F (sx-export sx-fe-tmpl "c_" (list (cons sx-cc-yair "c_") (cons sx-fe-wasm "c_"))))))

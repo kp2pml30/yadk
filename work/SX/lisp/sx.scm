@@ -16,7 +16,7 @@
 # A refusal is (sx-refused KEY MESSAGE (DATUM ...))
 
 (define-library (SX lisp sx)
-	(import (owl toplevel) (SX rec names))
+	(import (owl toplevel) (SX rec names) (prefix (only (SX enc gen) sx-mangle sx-symbol-error) enc:))
 	(export
 		define-sx sx-check sx-checked sx-refused? sx-refusal-key sx-mangle sx-reserved-prefixes number->nat nat->number
 		sx-program-deps sx-program-types sx-program-fns sx-program-instances
@@ -64,9 +64,9 @@
 		(define (letter? c) (or (and (<= 65 c) (<= c 90)) (and (<= 97 c) (<= c 122))))
 		(define (digit? c) (and (<= 48 c) (<= c 57)))
 
-		# a letter, then letters, digits, - and ?, and > only in ->
+		# a letter, then letters, digits, - and ?, and > only in ->, no --
 		(define (name? s)
-			(and (symbol? s) (not (memq s reserved))
+			(and (symbol? s) (not (memq s reserved)) (enc:sx-mangle s)
 				(let ((cs (string->list (symbol->string s))))
 					(and (pair? cs) (letter? (car cs))
 						(let loop ((cs (cdr cs)) (prev (car cs)))
@@ -77,18 +77,8 @@
 								((and (eq? (car cs) 62) (eq? prev 45)) (loop (cdr cs) 62))
 								(else #f)))))))
 
-		# the MM0 name: - to _, ? to _p, -> to _to_
-		(define (sx-mangle s)
-			(string->symbol
-				(list->string
-					(let loop ((cs (string->list (symbol->string s))))
-						(cond
-							((null? cs) '())
-							((and (eq? (car cs) 45) (pair? (cdr cs)) (eq? (cadr cs) 62))
-								(append (string->list "_to_") (loop (cddr cs))))
-							((eq? (car cs) 45) (cons 95 (loop (cdr cs))))
-							((eq? (car cs) 63) (append (string->list "_p") (loop (cdr cs))))
-							(else (cons (car cs) (loop (cdr cs)))))))))
+		# the MM0 name, by the encoding's rule (SX enc gen), of a valid name
+		(define (sx-mangle s) (string->symbol (enc:sx-mangle s)))
 
 		(define (check-name no what s)
 			(if (not (name? s)) (refuse no 'name (string-append "not a valid SX name for " what) s)))
@@ -817,6 +807,7 @@
 			(let ((names (mm0-names types fns)))
 				(for-each
 					(λ (h)
+						(cond ((enc:sx-symbol-error h) => (λ (why) (refuse no 'mangle why h))))
 						(if (infix? "_ne_" (string-append (symbol->string (sx-mangle h)) "_"))
 							(refuse no 'mangle "a head symbol's MM0 name holds _ne_ or ends in _ne, as sym_S_ne_T separates 2 heads" h)))
 					(heads-of types))
