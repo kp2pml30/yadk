@@ -1,4 +1,4 @@
-# The whole compiler's export: sx-cc-bk-src
+# The source check's export: sx-cc-bk-src
 (define-library (SX cc full bk src)
 	(import (owl toplevel)
 		(core file)

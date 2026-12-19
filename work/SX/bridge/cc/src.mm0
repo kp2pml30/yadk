@@ -1,0 +1,25 @@
+import "pimage.mm0";
+import "../../cc/full/bk/src.mm0";
+theorem sxs_andH (X Y: class): $ sx_head (bool_and X Y) = sym_True <-> sx_head X = sym_True /\ sx_head Y = sym_True $;
+theorem sxs_boolHd (X: class): $ sx_isBool X -> (sx_head X = sym_True <-> X = sx_True) $;
+--| A `True` run split into the top clauses: the block count positive, blocks, code values, data, heaps
+theorem sxs_split (L D: class): $ p4c_src_cv L D = sx_True -> sx_head (nat_lt sx_Z (c_bk_nb L)) = sym_True /\
+  ((sx_head (c_src_blocks__at_cv_eq (nat_range (c_bk_nb L)) L D) = sym_True /\ sx_head (c_src_bvs__at_cv_eq L) = sym_True) /\
+    (sx_head (c_src_data__at_cv_eq L D) = sym_True /\ sx_head (c_src_heaps (c_p4_heaps D) sx_False) = sym_True)) $;
+theorem sxs_nbPos (L: class): $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L ->
+  sx_head (nat_lt sx_Z (c_bk_nb L)) = sym_True -> paLT mz (bk_nb (sxb_gl (sxb_blkG sxb_codeG) L)) $;
+--| The top layer: `p4c_src` from a `True` run, `ir_valid`, `bk_list` and the clause bridges of blocks, code values,
+--| data and heaps
+theorem sxs_srcFrom (L D: class) {i j: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L ->
+  (sx_head (c_src_blocks__at_cv_eq (nat_range (c_bk_nb L)) L D) = sym_True ->
+    A. j (word_below (bk_nb (sxb_gl (sxb_blkG sxb_codeG) L)) j ->
+      p4c_blockOk (sxb_gl (sxb_blkG sxb_codeG) L) (sxb_data (sxb_cvG sxb_codeG) D) j)) ->
+  (sx_head (c_src_bvs__at_cv_eq L) = sym_True ->
+    A. i A. j (word_below (bk_nb (sxb_gl (sxb_blkG sxb_codeG) L)) i -> word_below (bk_nb (sxb_gl (sxb_blkG sxb_codeG) L)) j ->
+      bk_bv (sxb_gl (sxb_blkG sxb_codeG) L) i = bk_bv (sxb_gl (sxb_blkG sxb_codeG) L) j -> i = j)) ->
+  (sx_head (c_src_data__at_cv_eq L D) = sym_True ->
+    bk_dataOk (sxb_gl (sxb_blkG sxb_codeG) L) (p4_old (sxb_data (sxb_cvG sxb_codeG) D))) ->
+  (sx_head (c_src_heaps (c_p4_heaps D) sx_False) = sym_True -> p4c_heapsOk (sxb_data (sxb_cvG sxb_codeG) D)) ->
+  bk_list (sxb_gl (sxb_blkG sxb_codeG) L) (bk_nb (sxb_gl (sxb_blkG sxb_codeG) L)) ->
+  ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) L)) ->
+  p4c_src_cv L D = sx_True -> p4c_src (sxb_gl (sxb_blkG sxb_codeG) L) (sxb_data (sxb_cvG sxb_codeG) D) $;
