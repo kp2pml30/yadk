@@ -1,0 +1,9 @@
+import "fn.mm0";
+import "../enc/enc.mm0";
+--| The graph of `sx_size`, over keys `(0, node)` and `(1, argument list)`
+def sxz_R {.i .y .p .r .s: set}: class = $ relationClass i y ((y = ws_pr (ws_pr (ms mz) mz) mz \/
+  E. p E. r (p es. i /\ (r es. i /\ (ws_fst p = ws_pr mz (ws_snd (ws_fst p)) /\ (ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) /\
+    (pNat (ws_snd p) /\ (pNat (ws_snd r) /\
+      y = ws_pr (ws_pr (ms mz) (ws_pr (ws_snd (ws_fst p)) (ws_snd (ws_fst r)))) (pAdd (ms (ws_snd p)) (ws_snd r))))))))) \/
+  E. r E. s (r es. i /\ (ws_fst r = ws_pr (ms mz) (ws_snd (ws_fst r)) /\
+    (pNat (ws_snd r) /\ y = ws_pr (ws_pr mz (ws_pr s (ws_snd (ws_fst r)))) (ms (ws_snd r)))))) $;
