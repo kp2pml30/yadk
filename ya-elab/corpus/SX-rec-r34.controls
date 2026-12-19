@@ -1,6 +1,11 @@
 {
 	"spec": [
 		[
+			"r34-finD-without-stop-bridge",
+			"$)\n  (hD: $ u ec. W -> u ec. D -> r34_done M (rec_app Dc u) $):",
+			"$):"
+		],
+		[
 			"r34-step-is-identity",
 			"theorem r34_RApp (M: class) (v: set): $ rec_app (r34_R M) v = r34_next M v $;",
 			"theorem r34_RApp (M: class) (v: set): $ rec_app (r34_R M) v = v $;"
@@ -22,8 +27,8 @@
 			[
 				[
 					"SX/rec/r34.scm",
-					"(hb #\"u ec. W -> ~ u ec. D -> rec_app Dc N = r34_next M (rec_app Dc u)\")",
-					"(hb #\"u ec. W -> ~ u ec. D -> rec_app Dc N = rec_app Dc u\")"
+					"(hb #\"u ec. W -> ~ u ec. D -> rec_app Dc N = r34_next M (rec_app Dc u)\"))",
+					"(hb #\"u ec. W -> ~ u ec. D -> rec_app Dc N = rec_app Dc u\"))"
 				],
 				[
 					"SX/rec/r34.mm0",

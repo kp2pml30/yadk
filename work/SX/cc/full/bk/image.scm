@@ -10,4 +10,4 @@
 	(begin
 		(define F (unit "SX/cc/full/bk/image"))
 		(import-unit F SX/cc/full/bk/layout:F)
-		(generate F (sx-export sx-cc-bk-image "" (list (cons sx-cc-yair "c_")) 'best))))
+		(generate F (sx-export sx-cc-bk-image "" (list (cons sx-cc-yair "c_"))))))

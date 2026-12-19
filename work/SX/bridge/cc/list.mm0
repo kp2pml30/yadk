@@ -1,5 +1,5 @@
 import "../bytes.mm0";
-import "../../cc/export/base.mm0";
+import "../../cc/full/base.mm0";
 theorem sxc_listAppend (T A B: class) {a: set} (hS: $ a ec. T -> sx_sized a $):
   $ sx_isList T A -> ws_isSet B -> list_append A B = sxb_app A B $;
 theorem sxc_bytesAppend (A B: class):

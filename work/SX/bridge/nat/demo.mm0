@@ -1,5 +1,4 @@
-import "arith.mm0";
-import "../../cc/export/bk/emit.mm0";
+import "lohi.mm0";
 --| `c_bk_hi`, `c_bk_lo` against `bk_hi`, `bk_lo`, given `natv` of `nat_lt`, `nat_mul`, `nat_sub`
 theorem sxa_hiV (G: class): $ sx_isNat G -> natv (c_bk_hi G) = bk_hi (natv G) $;
 theorem sxa_hiLe (G: class): $ pNat G -> ~ paLT G (pMul u8 (bk_hi G)) $;

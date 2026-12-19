@@ -1,4 +1,4 @@
-import "../../cc/export/base.mm0";
+import "base.mm0";
 theorem sxa_incZ: $ nat_inc sx_Z = sx_B1 sx_Z $;
 theorem sxa_inc0 (A: class): $ sx_isNat A -> ~A = sx_Z -> nat_inc (sx_B0 A) = sx_B1 A $;
 theorem sxa_inc1 (A: class): $ sx_isNat A -> nat_inc (sx_B1 A) = sx_B0 (nat_inc A) $;

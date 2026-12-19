@@ -1,5 +1,5 @@
 import "ty.mm0";
-import "../../cc/export/fe/wasm.mm0";
+import "../../cc/full/fe/wasm.mm0";
 import "../../../R3.1.3/stage/R2.2-zf.1b/core/syntax.mm0";
 --| ValTy: `I32` to `mz`, `I64` to `ms mz`
 def sxb_vt (X: class): class = $ sxb_case sym_I32 mz (ms mz) X $;
@@ -58,6 +58,8 @@ def sxb_fun (X: class): class = $ ws_func (sxb_vts (sx_arg1 X)) (sxb_vts (sx_arg
 theorem sxb_func (P R V B K: class): $ sxb_fun (sx_Func P R V B K) = ws_func (sxb_vts P) (sxb_vts R) (sxb_vts V) (sxb_code B) (natv K) $;
 theorem sxb_funSet (X: class): $ sx_isc_Func X -> ws_isSet (sxb_fun X) $;
 def sxb_funE {.x: set}: class = $ sxb_fn x (sxb_fun x) $;
+theorem sxb_funEAt (X: class): $ sx_isc_Func X -> sxb_ap sxb_funE X = sxb_fun X $;
+theorem sxb_funEs {a: set}: $ a ec. sxt_c_Func -> ws_isSet (sxb_ap sxb_funE a) $;
 def sxb_funs (X: class): class = $ sxb_seq sxb_funE X $;
 theorem sxb_funsNil: $ sxb_funs sx_SNil = bytes_empty $;
 theorem sxb_funsSet (X: class): $ sx_isc_Seq sxt_c_Func X -> ws_isSet (sxb_funs X) $;

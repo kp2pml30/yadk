@@ -5,13 +5,13 @@
 		(core mm1)
 		(only (SX bridge bridge) sxb-isnat sxb-natv)
 		(prefix (only (SX bridge cc nat) F) SX/bridge/cc/nat:)
-		(prefix (only (SX cc export x86) F) SX/cc/export/x86:))
+		(prefix (only (SX cc full x86) F) SX/cc/full/x86:))
 	(export F)
 	(begin
 		# the old defs come with R3.1.3's backend, under SX/bridge/bridge
 		(define F (unit "SX/bridge/cc/x86"))
 		(import-unit F SX/bridge/cc/nat:F)
-		(import-unit F SX/cc/export/x86:F)
+		(import-unit F SX/cc/full/x86:F)
 		# a literal: natv of the value as its numeral, in the context of a true premise
 		(define (lit n) `(ax_mp sx_isNat_Z ,(sxb-natv n)))
 		# `nat_dbl` K times of a literal n: its typing and natv
