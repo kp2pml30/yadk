@@ -18,7 +18,19 @@
 	(define-fn (swap (x Nat) (y Nat)) (List Nat)
 		(let ((a y) (b x)) `(Cons ,a (Cons ,b Nil))))
 	(define-fn (small? (x Nat)) Bool
-		(match x ((or 0 1 2) 'True) (_ 'False))))
+		(match x ((or 0 1 2) 'True) (_ 'False)))
+	(define-fn (same? (a (List Nat)) (b (List Nat))) Bool (sx-equal? a b))
+	(define-fn (one-or-three? (x Nat)) Bool
+		(match x (('B1 (or 'Z ('B1 'Z))) 'True) (_ 'False))))
+
+(define-sx sx-h (sx-nat)
+	(define-fn (h (x Nat)) Nat (let ((a x)) a)))
+
+# sx-nat with BODY for nat-inc's, its source kept
+(define (forge-nat-inc body)
+	(list 'sx-program '() (sx-program-types sx-nat)
+		(map (λ (f) (if (eq? (sx-fn-name f) 'nat-inc) (append (take f 6) (list body) (drop f 7)) f)) (sx-program-fns sx-nat))
+		(sx-program-instances sx-nat)))
 
 # a program over sx-nat: the refusal's key, or accepted
 (define (verdict . forms)
@@ -42,7 +54,8 @@
 (define (from-list l) (if (eq? l 'Nil) '() (cons (nat->number (cadr l)) (from-list (caddr l)))))
 (define (to-list l) (if (null? l) 'Nil (list 'Cons (number->nat (car l)) (to-list (cdr l)))))
 
-(define tests
+# in parts: a call of list with some 120 arguments ends ya-elab with a smashed stack
+(define tests (append
 	(list
 		# runtime
 		(list "numerals" (map number->nat '(0 1 2 6)) '(Z (B1 Z) (B0 (B1 Z)) (B0 (B1 (B1 Z)))))
@@ -67,6 +80,8 @@
 		(list "seven" (seven) (number->nat 7))
 		(list "parallel let" (from-list (swap (number->nat 1) (number->nat 2))) '(2 1))
 		(list "numeral patterns" (map (λ (n) (small? (number->nat n))) '(0 2 3)) '(True True False))
+		(list "nested or-pattern" (map (λ (n) (one-or-three? (number->nat n))) '(0 1 2 3 5 7)) '(False True False True False False))
+		(list "nat-inc result" (sx-fn-result (fn-of sx-nat 'nat-inc)) 'Nat+)
 		# data
 		(list "isqrt data" (fn-of sx-sqrt 'isqrt)
 			'(fn isqrt () ((x Nat)) Nat ()
@@ -100,7 +115,8 @@
 		(list "seven data" (sx-fn-body (fn-of sx-list 'seven)) '(con B1 (con B1 (con B1 (con Z)))))
 		(list "mangle" (map sx-mangle '(nat-le small? a->b)) '(nat_le small_p a_to_b))
 		(list "transitive deps" (sx-program-deps (sx-check (list sx-sqrt) '((define-fn (one) Nat (isqrt 1)))))
-			(list sx-nat sx-sqrt))
+			(list sx-nat sx-sqrt)))
+	(list
 		# accepted corner cases
 		(list "B0 of a variable" (verdict '(define-fn (f (x Nat)) Nat (match x ('Z 'Z) (_ `(B0 ,x))))) 'accepted)
 		(list "Nat without B0 Z" (verdict '(define-fn (f (x Nat)) Bool (match x ('Z 'True) (('B0 ('B0 _)) 'True) (('B0 ('B1 _)) 'True) (('B1 _) 'False)))) 'accepted)
@@ -163,7 +179,7 @@
 		(list "function twice" (verdict '(define-fn (nat-inc (x Nat)) Nat x)) 'duplicate)
 		(list "parameter twice" (verdict '(define-fn (f (x Nat) (x Nat)) Nat x)) 'duplicate)
 		(list "underscore in a name" (verdict '(define-fn (f_g (x Nat)) Nat x)) 'name)
-		(list "reserved name" (verdict '(define-fn (list (x Nat)) Nat x)) 'name)
+		(list "reserved name" (verdict '(define-fn (match (x Nat)) Nat x)) 'name)
 		(list "encoding prefix" (verdict '(define-fn (sx-head (x Nat)) Nat x)) 'name)
 		(list "mangled functions" (verdict '(define-fn (a->b (x Nat)) Nat x) '(define-fn (a-to-b (x Nat)) Nat x)) 'mangle)
 		(list "mangled variables" (verdict '(define-fn (f (a? Nat) (a-p Nat)) Nat a?)) 'mangle)
@@ -177,10 +193,66 @@
 		(list "not a form" (verdict '(define (f x) x)) 'syntax)
 		(list "constant as a list" (verdict '(define-fn (f (x Nat)) Nat '(Z))) 'syntax)
 		(list "constant as a quasiquoted list" (verdict '(define-fn (f (x Nat)) Nat `(Z))) 'syntax)
-		(list "constant as a list pattern" (verdict '(define-fn (f (x Nat)) Nat (match x (('Z) x) (_ x)))) 'syntax)
+		(list "constant as a list pattern" (verdict '(define-fn (f (x Nat)) Nat (match x (('Z) x) (_ x)))) 'syntax))
+	(list
+		# B0 takes a non-zero Nat
+		(list "B0 of a parameter" (verdict '(define-fn (dbl (x Nat)) Nat `(B0 ,x))) 'canonical)
+		(list "B0 of a call" (verdict '(define-fn (f (x Nat)) Nat `(B0 ,(nat-add x x)))) 'canonical)
+		(list "B0 of B1" (verdict '(define-fn (f (x Nat)) Nat `(B0 (B1 ,x)))) 'accepted)
+		(list "B0 of a B0 pattern variable" (verdict '(define-fn (f (x Nat)) Nat (match x (('B0 n) `(B0 ,n)) (_ x)))) 'accepted)
+		(list "B0 of a B1 pattern variable" (verdict '(define-fn (f (x Nat)) Nat (match x (('B1 n) `(B0 ,n)) (_ x)))) 'canonical)
+		(list "B0 of the scrutinee where Z reaches" (verdict '(define-fn (f (x Nat)) Nat (match x ((or 'Z ('B1 _)) `(B0 ,x)) (_ x)))) 'canonical)
+		(list "B0 of a non-zero let" (verdict '(define-fn (f (x Nat)) Nat (let ((y `(B1 ,x))) `(B0 ,y)))) 'accepted)
+		(list "B0 of a non-zero match" (verdict '(define-fn (f (x Nat)) Nat `(B0 ,(match x ('Z 1) (_ `(B1 ,x)))))) 'accepted)
+		(list "B0 of a match with Z" (verdict '(define-fn (f (x Nat)) Nat `(B0 ,(match x ('Z 'Z) (_ `(B1 ,x)))))) 'canonical)
+		(list "B0 of a Nat+ result" (verdict '(define-fn (g (x Nat)) Nat+ `(B1 ,x)) '(define-fn (f (x Nat)) Nat `(B0 ,(g x)))) 'accepted)
+		(list "B0 of a dep's Nat+ result" (verdict '(define-fn (f (x Nat)) Nat `(B0 ,(nat-inc x)))) 'accepted)
+		(list "Nat+ result may be Z" (verdict '(define-fn (g (x Nat)) Nat+ x)) 'canonical)
+		(list "Nat+ parameter" (verdict '(define-fn (g (x Nat+)) Nat x)) 'type)
+		(list "Nat+ in a type" (verdict '(define-type W (or ('W Nat+)))) 'type)
+		# deps are results of the checker
+		(list "forged dep" (sx-refusal-key (sx-check (list (list 'sx-program '() '()
+				'((fn length () ((x Nat)) Nat () (var x) (define-fn (length (x Nat)) Nat x))) '()))
+			'((define-fn (g (x Nat)) Nat (length x))))) 'dep)
+		(list "forged dep with a host body" (sx-refusal-key (sx-check (list (forge-nat-inc '(call length (var x))))
+			'((define-fn (g (x Nat)) Nat (nat-inc x))))) 'dep)
+		(list "dep with a forged body" (sx-refusal-key (sx-check (list (forge-nat-inc '(var x))) '((define-fn (g (x Nat)) Nat (nat-inc x))))) 'dep)
+		(list "copy of a dep" (sx-refused? (sx-check (list (forge-nat-inc (sx-fn-body (fn-of sx-nat 'nat-inc)))) '((define-fn (g (x Nat)) Nat (nat-inc x))))) #f)
+		(list "not a program" (sx-refusal-key (sx-check '(sx-nat) '((define-type U (or 'U))))) 'dep)
+		# MM0 names
+		(list "helpers of 2 functions" (verdict '(define-fn (f (x Nat)) Nat (let ((a-b x)) a-b)) '(define-fn (f-a (x Nat)) Nat (let ((b x)) b))) 'mangle)
+		(list "helper named as a step" (verdict '(define-fn (f (x Nat)) Nat (let ((step x)) step))) 'mangle)
+		(list "function named as a step" (verdict '(define-fn (f (x Nat)) Nat x) '(define-fn (f-eq (x Nat)) Nat x)) 'mangle)
+		(list "helper with an encoding prefix" (verdict '(define-fn (sx (x Nat)) Nat (let ((a x)) a))) 'name)
+		(list "step with an encoding prefix" (verdict '(define-fn (ws (x Nat)) Nat x)) 'name)
+		(list "helper across deps" (sx-refusal-key (sx-check (list sx-h) '((define-fn (h-a (x Nat)) Nat x)))) 'mangle)
+		(list "head named as a predicate" (verdict '(define-type T (or ('isNat Nat)))) 'mangle)
+		(list "type named as an intro" (verdict '(define-type Nat-B0 (or 'Q))) 'mangle)
+		(list "head with _ne_" (verdict '(define-type T (or 'a-ne-b))) 'mangle)
+		(list "reserved prefixes" (map (λ (f) (verdict (list 'define-fn (list f '(x Nat)) 'Nat 'x))) '(sxt-a sxr-a sxn-a sxe-a sym-a natv-a rec-a))
+			'(name name name name name name name))
+		(list "reserved prefix list" sx-reserved-prefixes '("sx_" "sxe_" "sxn_" "sxr_" "sxt_" "sym_" "ws_" "natv" "rec_"))
+		(list "variable named as a function's MM0 name" (verdict '(define-fn (a-p (x Nat)) Nat x) '(define-fn (f (a? Nat)) Nat a?)) 'mangle)
+		(list "variable named as a helper" (verdict '(define-fn (f (x Nat)) Nat (let ((a x)) a)) '(define-fn (g (f-a Nat)) Nat f-a)) 'mangle)
+		# arms
+		(list "arm after _" (verdict '(define-fn (f (x Nat)) Nat (match x (_ x) ('Z x)))) 'unreachable)
+		(list "arm twice" (verdict '(define-fn (f (x Nat)) Nat (match x ('Z x) ('Z x) (_ x)))) 'unreachable)
+		(list "arm on B0 Z" (verdict '(define-fn (f (x Nat)) Nat (match x (('B0 'Z) x) (_ x)))) 'unreachable)
+		(list "arm covered by an or" (verdict '(define-fn (f (x Nat)) Nat (match x ((or 'Z ('B1 _)) x) (('B1 'Z) x) (_ x)))) 'unreachable)
+		# structural equality
+		(list "sx-equal?" (map (λ (p) (same? (to-list (car p)) (to-list (cdr p)))) '(((1 2) . (1 2)) ((1 2) . (1 3)) ((1) . (1 0)) (() . ())))
+			'(True False False True))
+		(list "sx-equal? data" (sx-fn-body (fn-of sx-list 'same?)) '(equal (var a) (var b)))
+		(list "sx-equal? of a type variable" (verdict '(define-fn (f (a t) (b t)) Bool (sx-equal? a b))) 'accepted)
+		(list "sx-equal? of 2 types" (verdict '(define-fn (f (x Nat)) Bool (sx-equal? x 'True))) 'type)
+		(list "sx-equal? of 1" (verdict '(define-fn (f (x Nat)) Bool (sx-equal? x))) 'syntax)
+		(list "sx-equal? is not Nat" (verdict '(define-fn (f (x Nat)) Nat (sx-equal? x x))) 'type)
+		(list "sx-equal? without Bool" (sx-refusal-key (sx-check '() '((define-type U (or 'U)) (define-fn (f (x U)) U (match (sx-equal? x x) (_ x)))))) 'type)
+		(list "sx-equal? as a name" (verdict '(define-fn (sx-equal? (x Nat)) Nat x)) 'name)
+		(list "constructor-like variable" (verdict '(define-fn (f (x Nat)) Nat (match x (Z x)))) 'shadow)
 		(list "accepted with a dep's type variable named as a type"
 			(sx-refused? (sx-check (list sx-list) '((define-type a (or 'A)) (define-fn (g (l (List Nat))) (List Nat) (list-map nat-inc l)))))
-			#f)))
+			#f))))
 
 (define (main sys)
 	(let loop ((ts tests) (failed 0) (n 0))
