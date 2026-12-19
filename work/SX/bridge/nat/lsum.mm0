@@ -15,3 +15,12 @@ theorem sxa_takeTy (T L K: class) {x: set} (hT: $ x ec. T -> sx_sized x $):
   $ sx_isList T L -> sx_isNat K -> sx_isList T (list_take L K) $;
 theorem sxa_incInd (P Y: class) {k: set} (hZ: $ sx_Z e. P $) (hS: $ sx_isNat k -> ~ k = sx_Z -> nat_pred k e. P -> k ec. P $):
   $ sx_isNat Y -> Y e. P $;
+theorem sxa_allNat (K: class) {k a: set} (ph: wff k) (ps: wff) (h: $ k = K -> (ph <-> ps) $):
+  $ A. k (sx_isNat k -> ph) -> sx_isNat K -> ps $;
+theorem sxa_bkSumEq (F G A B: class): $ F = G -> A = B -> bk_sum F A = bk_sum G B $;
+theorem sxa_nilLt (K: class): $ sx_isNat K -> ~ paLT (natv K) (natv (list_len sx_Nil)) $;
+theorem sxa_ltCons (A B: class):
+  $ sx_isNat A -> ~ A = sx_Z -> sx_isNat B -> paLT (natv A) (natv (nat_inc B)) -> paLT (natv (nat_pred A)) (natv B) $;
+theorem sxa_lenTy (T L: class) {x: set} (hT: $ x ec. T -> sx_sized x $): $ sx_isList T L -> sx_isNat (list_len L) $;
+theorem sxa_nthTy (T L K: class) {x: set} (hT: $ x ec. T -> sx_sized x $):
+  $ sx_isList T L -> sx_isNat K -> paLT (natv K) (natv (list_len L)) -> list_nth_or L K sx_Z e. T $;

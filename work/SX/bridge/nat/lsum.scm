@@ -93,4 +93,45 @@
 					(s `(exp @ !! iald k @ exp
 						,(pr-I (ii-psi) `(Lsyl ws_natSet (Lsyl pSuccNat ,(an 'l 'l))) '(Lsyl sx_indSet anr)
 							`(exp (Lsyl sx_elOf ,(mp* 'hS nk nzk ihp)))))))
-				`(Lmpd (La1i mEqId) ,(pr-E (ii-psi) `(sylc (!! sxa_allAt k) (Lsyl (! interpInd n m (natv Y) ,(qN (quote (cv n))) ,(qN (quote (mz))) ,(qN (quote (natv Y))) ,(qN (quote (cv m))) ,(qN (quote (ms (cv m)))) ,qc ,qc ,qc ,qc ,b ,s) (Lsyl natvNat Lid)) Lid)))))))
+				`(Lmpd (La1i mEqId) ,(pr-E (ii-psi) `(sylc (!! sxa_allAt k) (Lsyl (! interpInd n m (natv Y) ,(qN (quote (cv n))) ,(qN (quote (mz))) ,(qN (quote (natv Y))) ,(qN (quote (cv m))) ,(qN (quote (ms (cv m)))) ,qc ,qc ,qc ,qc ,b ,s) (Lsyl natvNat Lid)) Lid)))))
+		(theorem F pub sxa_allNat ((K class) (bound k a set) (ph (wff k)) (ps wff) (h #"k = K -> (ph <-> ps)"))
+			#"A. k (sx_isNat k -> ph) -> sx_isNat K -> ps"
+			(lets ((kK '(mEqTrd (Lsyl (bi2i mSetEq) (Lsyl anl (Lsyl anl anl))) (Lsyl anr anl)))
+					(g `(exp @ exp @ exp @ mpbid (Lsyl h ,kK) @ Lmpd (mpbird (Lsyl sx_indCong ,kK) anr) ,(an 'l 'l 'r))))
+				`(exp @ !! opsUse a (Lsyl sx_indSet anr) @ Lmpd ,(an 'l 'r) @ Lmpd anr @ Lsyl (! get k a _ _ ,g) ,(an (quote l) (quote l)))))
+		(theorem F pub sxa_bkSumEq ((F G A B class)) #"F = G -> A = B -> bk_sum F A = bk_sum G B"
+			'(exp @ mEqTrd (Lsyl bkLc_k_bk_sum_0 anl) (Lsyl bkS_ucong anr)))
+		(define len-nil '(mEqTrd (La1i (ax_mp (ax_mp sxa_nilSized sxa_lenN) natvEq)) (La1i natv_Z)))
+		(theorem F pub sxa_nilLt ((K class)) #"sx_isNat K -> ~ paLT (natv K) (natv (list_len sx_Nil))"
+			`(mtbird (Lsyl ordLtCongR ,len-nil) (Lsyl ordZeroLeast (Lsyl natvNat Lid))))
+		(theorem F pub sxa_ltCons ((A B class))
+			#"sx_isNat A -> ~ A = sx_Z -> sx_isNat B -> paLT (natv A) (natv (nat_inc B)) -> paLT (natv (nat_pred A)) (natv B)"
+			(lets ((nA (an 'l 'l 'l)) (nz (an 'l 'l 'r)) (nB (an 'l 'r)))
+				`(exp @ exp @ exp @ mpbid (sylc ordSucc (Lsyl natvNat (Lsyl nat_predTy ,nA)) (Lsyl natvNat ,nB))
+					(mpbid (bitrd (Lsyl word_ltCongL (Lsyl Teqcom (sylc sxa_predV ,nA ,nz))) (Lsyl ordLtCongR (Lsyl sxa_incV ,nB))) anr))))
+		(define (ln-psi) '(sx_isNat (list_len (ws_fst (cv p)))))
+		(theorem F pub sxa_lenTy ((T L class) (bound x set) (hT #"x ec. T -> sx_sized x")) #"sx_isList T L -> sx_isNat (list_len L)"
+			`(Lmpd (La1i sx_isNat_Z) ,(lst-all (ln-psi) 'T
+				(by-eq '(La1i (ax_mp sxa_nilSized sxa_lenN)) '(La1i sx_isNat_Z))
+				(by-eq (with-sets 'sxa_lenC 'T) `(Lsyl nat_incTy ,(ih (ln-psi) '(La1i sx_isNat_Z)))))))
+		# in the Cons case of lst-all, under (C /\ LT) /\ E: the base context's facts
+		(define (up2 p) (up (up p)))
+		(define xT2 (up2 (an 'l 'l 'l)))
+		(define lL2 (up2 (an 'l 'l 'r)))
+		(define ih2 (up2 (an 'l 'r)))
+		(define ny2 (up2 'anr))
+		(define (cz2 T) (up2 (cons-sized T)))
+		(define (hz2) `(sylc sxa_nzHead ,ny2 anr))
+		(define (lt-pred T)
+			(mp* 'sxa_ltCons ny2 'anr `(Lsyl (!! sxa_lenTy x hT) ,lL2)
+				`(mpbid (Lsyl ordLtCongR (Lsyl natvEq ,(mp* 'sxa_lenC ws-x ws-x (cz2 T)))) ,(an 'l 'r))))
+		(define (nt-psi) '(wi (paLT (natv (ws_snd (cv p))) (natv (list_len (ws_fst (cv p))))) (wcel (list_nth_or (ws_fst (cv p)) (ws_snd (cv p)) (sx_Z)) T)))
+		(define (nth-cons body-z body-s) `(exp @ casesd (exp ,body-z) (exp ,body-s)))
+		(theorem F pub sxa_nthTy ((T L K class) (bound x set) (hT #"x ec. T -> sx_sized x"))
+			#"sx_isList T L -> sx_isNat K -> paLT (natv K) (natv (list_len L)) -> list_nth_or L K sx_Z e. T"
+			(lst-all (nt-psi) 'T '(Lsyl absurd (Lsyl sxa_nilLt Lid))
+				(nth-cons
+					`(mpbird (Lsyl sxx_elEq ,(tr '(Lmpd (La1i mEqId) (sylc list_nth_orEq (La1i mEqId) anr)) (mp* 'sxa_nthZ ws-x ws-x (cz2 'T) '(La1i sx_Z_set))))
+						(Lsyl sx_elOf ,xT2))
+					`(mpbird (Lsyl sxx_elEq ,(mp* 'sxa_nthS ws-x ws-x (cz2 'T) '(La1i sx_Z_set) ny2 (hz2)))
+						(Lmpd ,(lt-pred 'T) ,(pr-E (nt-psi) `(sylc sxa_allAt ,ih2 (Lsyl nat_predTy ,ny2))))))))))
