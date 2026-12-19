@@ -1,0 +1,11 @@
+# track C's dbl on 512 by the evaluator (bench.sh)
+(define-library (SX eval bench cdbl512)
+	(import (owl toplevel)
+		(core file)
+		(only (SX eval bench lits) cdbl-decls)
+		(prefix (only (SX eval tests crec) F) SX/eval/tests/crec:))
+	(export F)
+	(begin
+		(define F (unit "SX/eval/bench/cdbl512"))
+		(import-unit F SX/eval/tests/crec:F)
+		(generate F (λ (env mutation) (cdbl-decls env 512)))))
