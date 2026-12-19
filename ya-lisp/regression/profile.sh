@@ -90,6 +90,11 @@ in_jobs=$(sed -n 's/^# samples .*; in par-map jobs [0-9]* (\(.*\)%)$/\1/p' jobs.
 awk -v s="$spin" -v j="$job" -v p="$in_jobs" 'BEGIN { exit !(s > 50 && j > 50 && p > 50) }' ||
 	fail "jobs: spin self $spin%, job total $job%, in jobs $in_jobs%:" "$(<jobs.txt)"
 
+# on 1 thread the jobs run on the main one, whose timer ticks for them too: a sample per ms of CPU
+YA_LISP_JOBS=1 YA_PROF=inline.txt "$lisp" jobs.scm 2>inline.err || fail "inline jobs: $(<inline.err)"
+rate=$(awk '/^# ya-lisp profile/ { cpu = $(NF - 5) } /^# samples/ { n = $3 + 0 } END { if (cpu > 0) print n / cpu / 1000 }' inline.txt)
+awk -v r="$rate" 'BEGIN { exit !(r > 0.7 && r < 1.2) }' || fail "inline jobs: $rate samples per ms of CPU:" "$(<inline.txt)"
+
 # %p is the process id; a declared C function's ticks are its own row
 cat >ext.scm <<'EOF'
 (import (owl toplevel) (ya hash))

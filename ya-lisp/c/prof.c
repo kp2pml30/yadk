@@ -24,6 +24,7 @@
 
 _Thread_local volatile sig_atomic_t prof_tick;
 _Thread_local int prof_pending;
+static _Thread_local int timed_here; /* whether a profile's timer ticks for this thread */
 static struct prof *profile;  /* the main VM's, which par-map workers' profiles are merged into */
 static pthread_mutex_t merging = PTHREAD_MUTEX_INITIALIZER;
 
@@ -278,27 +279,40 @@ static void on_tick(int sig) {
    prof_tick++;
 }
 
-/* v's profile, with a timer of this thread's CPU time */
+/* v's profile, with a timer of this thread's CPU time unless one ticks for a VM it runs v in, as a
+   par-map run with no threads does */
 static struct prof *new_prof(struct vm *v) {
    struct prof *p = calloc(1, sizeof *p);
    struct sigevent ev = { .sigev_notify = SIGEV_THREAD_ID, .sigev_signo = SIGPROF };
    struct itimerspec every = { { 0, TICK_US * 1000 }, { 0, TICK_US * 1000 } };
    if (!p || !(p->entries = calloc(p->cap = 1 << 14, sizeof *p->entries)))
       oom();
-   ev.sigev_notify_thread_id = gettid();
    p->alloc_mark = v->fp - v->memstart;
-   p->timed = timer_create(CLOCK_THREAD_CPUTIME_ID, &ev, &p->timer) == 0 && timer_settime(p->timer, 0, &every, NULL) == 0;
+   v->prof = p;
+   if (timed_here)
+      return p;
+   ev.sigev_notify_thread_id = gettid();
+   p->timed = timer_create(CLOCK_THREAD_CPUTIME_ID, &ev, &p->timer) == 0;
+   if (p->timed && timer_settime(p->timer, 0, &every, NULL) != 0)
+      timer_delete(p->timer), p->timed = 0;
    if (!p->timed)
       fputs("error: YA_PROF: no CPU timer for a thread, it goes unsampled\n", stderr);
+   timed_here = p->timed;
    prof_tick = prof_pending = 0;
-   v->prof = p;
    return p;
 }
 
-static void free_prof(struct prof *p) {
-   if (p->timed)
-      timer_delete(p->timer);
+static void stop_timer(struct prof *p) {
+   if (!p->timed)
+      return;
+   timer_delete(p->timer);
+   p->timed = timed_here = 0;
    prof_tick = prof_pending = 0;
+}
+
+static void free_prof(struct prof *p) {
+   stop_timer(p);
+   prof_pending = 0;
    for (size_t i = 0; i < p->nnames; i++)
       free(p->names[i].label);
    free(p->names), free(p->byname), free(p->entries), free(p->path), free(p);
@@ -582,9 +596,7 @@ void prof_finish(struct vm *v) {
    FILE *out;
    if (!p)
       return;
-   if (p->timed)
-      timer_delete(p->timer);
-   p->timed = 0;
+   stop_timer(p);
    signal(SIGPROF, SIG_IGN);
    p->alloc += (v->fp - v->memstart) - p->alloc_mark;
    out = strcmp(p->path, "-") ? fopen(p->path, "w") : stderr;
