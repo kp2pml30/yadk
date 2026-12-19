@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# The gate of the YAIR entry (work/SX/cmd/yair.scm, yaircc.sh): the octet example's frontend output written as YAIR
+# (ex.yair) translates to exactly the blocks and data the frontend computes (dump.scm); hello.yair to its pinned term;
+# each refusal names its reason and writes nothing. --e2e also runs yaircc.sh on hello.yair and load.yair (a
+# certifying `ya-prove sx` run of the backend each, about 25 min warm) and runs the ELFs, which must exit 0. YA_ELAB /
+# YA_PROVE as in work/SX/cmd/check.sh
+set -euo pipefail
+cd "$(dirname "$0")/../../../.."
+lisp=${YA_ELAB:-$(nix build --no-link --print-out-paths .#ya-elab)/bin/ya-elab}
+t=work/SX/cmd/yair
+s=$(mktemp -d)
+trap 'rm -rf -- "$s"' EXIT
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+yair() { "$lisp" -I work work/SX/cmd/yair.scm "$@"; }
+
+# (a) round trip: the dump is `(L D)`, the translation `L` and `D` on 2 lines
+"$lisp" -I work ya-elab/tests/sx/cc/dump.scm ya-elab/tests/sx/data/mods/ex.sxv "$s/ex.ld" "$s/ex.nodes" 9 5 1
+yair "$t/ex.yair" "$s/ex.in" || fail "ex: refused"
+mapfile -t ld <"$s/ex.in"
+(( ${#ld[@]} == 2 )) || fail "ex: not 2 lines"
+[[ "(${ld[0]} ${ld[1]})" == "$(<"$s/ex.ld")" ]] || fail "ex: not the frontend's blocks and data"
+echo "ok: ex round trip"
+
+# (b) the hello program
+yair "$t/hello.yair" "$s/hello.in" || fail "hello: refused"
+cmp -s "$s/hello.in" "$t/hello.term" || fail "hello: not the pinned term"
+echo "ok: hello"
+
+# (c) refused NAME REASON TEXT: TEXT is refused (exit 1) for REASON and no output is written
+refused() {
+	printf '%s\n' "$3" >"$s/$1.yair"
+	if yair "$s/$1.yair" "$s/$1.out" 2>"$s/$1.log"; then fail "$1 accepted"; fi
+	grep -qF -- "$2" "$s/$1.log" || { cat "$s/$1.log" >&2; fail "$1 refused for another reason"; }
+	[[ ! -e $s/$1.out ]] || fail "$1 wrote its output"
+	echo "ok: $1 refused"
+}
+pre='(dialect int) (memory heap 64 (size 2))'
+blk() { printf '%s (block main () %s)' "$pre" "$1"; }
+refused unknown-op 'unknown operation (int_mul ...)' "$(blk '(let a (const 64 1)) (let b (int_mul a a)) (let z (const 1 0)) (exit z)')"
+refused unbound 'unbound variable q' "$(blk '(let a (const 64 1)) (let b (int_add a q)) (let z (const 1 0)) (exit z)')"
+refused arity 'wrong arity: (int_add ...) takes 2 operands, not 1' "$(blk '(let a (const 64 1)) (let b (int_add a)) (let z (const 1 0)) (exit z)')"
+refused jump-arity 'wrong arity: (jump main (z)) passes 1 arguments for 0' "$(blk '(let z (const 1 0)) (jump main (z))')"
+refused type 'operand a of (exit ...) has type (bv 64), not (bv 1)' "$(blk '(let a (const 64 1)) (exit a)')"
+refused no-dialect 'needs (dialect int)' '(block main () (let a (const 64 1)) (let b (int_add a a)) (let z (const 1 0)) (exit z))'
+refused shadow 'a is bound already (no shadowing)' "$(blk '(let a (const 64 1)) (let a (const 64 2)) (let z (const 1 0)) (exit z)')"
+refused then-branch 'a branch in the then-arm' "$(blk '(let c (const 1 1)) (branch c ((branch c ((exit c)) ((exit c)))) ((exit c)))')"
+refused two-memories 'more than 1 memory' "$pre (memory other 64 (size 1)) (block main () (let z (const 1 0)) (exit z))"
+refused wide-store 'R3 stores 1 octet' "$(blk '(let m (handle heap)) (let a (const 64 0)) (let v (const 64 1)) (let o (int_trunc 8 v)) (store m a 2 o na) (let z (const 1 0)) (exit z)')"
+refused direct-memory 'heap is a memory, not a value' "$(blk '(let a (const 64 0)) (let o (load heap a 1 na)) (let z (const 1 0)) (exit z)')"
+refused pre 'unknown item (pre ...)' "$(blk '(pre #"true") (let z (const 1 0)) (exit z)')"
+refused ghost 'ghost parameters' "$pre (block main () (ghost (j nat)) (let z (const 1 0)) (exit z))"
+refused param-type 'R3 passes only (bv 1), (bv 64) and code' "$pre (block main ((x (bv 8))) (let z (const 1 0)) (exit z))"
+refused entry 'gives 0 values for the 1 parameters' "$pre (block main ((x (bv 64))) (let z (const 1 0)) (exit z))"
+refused const 'not a (bv 1) value' "$(blk '(let z (const 1 2)) (exit z)')"
+refused const-width 'R3 has constants of 1 and 64 bits' "$(blk '(let z (const 8 2)) (exit z)')"
+refused after-end 'items after the terminator' "$(blk '(let z (const 1 0)) (exit z) (exit z)')"
+refused no-end 'no terminator at the end' "$(blk '(let z (const 1 0))')"
+refused same-value '2 blocks have the code value' "$pre (block a () (let z (const 1 0)) (exit z)) (block b (value (vHelper cz)) () (let z (const 1 0)) (exit z))"
+refused unknown-form 'unknown module form (function ...)' "$pre (function f) (block main () (let z (const 1 0)) (exit z))"
+refused import 'R3'"'"'s backend compiles 1 closed module' "$pre (import f) (block main () (let z (const 1 0)) (exit z))"
+refused unknown-type 'unknown type (bv 32)' "$pre (block main ((x (bv 32))) (let z (const 1 0)) (exit z))"
+refused table-fill 'and no (fill V)' "$pre (cells-log2 1) (table t 64 (code)) (block main () (let z (const 1 0)) (exit z))"
+refused twice-clause '2 clauses (size ...)' '(memory heap 64 (size 1) (size 5)) (block main () (let z (const 1 0)) (exit z))'
+refused bad-fill 'table t: not a (bv 64): garbage' '(table t 64 (bv 64) (init 1) (fill garbage)) (block main () (let z (const 1 0)) (exit z))'
+refused cells-log2 'needs a natural K below 32' '(cells-log2 32) (block main () (let z (const 1 0)) (exit z))'
+refused frame 'past R3'"'"'s frame of 64 cells' "$(blk "$(printf '(let a%d (const 64 0)) ' $(seq 0 64))(let z (const 1 0)) (exit z)")"
+
+# (d) e2e NAME: yaircc.sh compiles NAME.yair with its theorem, and the ELF exits 0
+e2e() {
+	work/SX/cmd/yaircc.sh "$t/$1.yair" "$s/$1.elf" >"$s/$1.e2e.log" 2>&1 || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: yaircc"; }
+	grep -q '^yaircc: theorem: theorem sx_cmd_result: \$ p4c_compile_cv ' "$s/$1.e2e.log" || { cat "$s/$1.e2e.log" >&2; fail "e2e $1: no theorem"; }
+	local status=0
+	"$s/$1.elf" || status=$?
+	(( status == 0 )) || fail "e2e $1: the ELF exited $status"
+	echo "ok: e2e $1, the ELF exits 0"
+}
+if [[ ${1-} == --e2e ]]; then
+	e2e hello
+	e2e load
+fi
+echo OK

@@ -1,0 +1,33 @@
+# The end-to-end corollary of `ya-prove sx` on the backend (work/SX/cmd/bk.scm): its theorem `p4c_compile_cv Li Di =
+# sx_ok O`, wave 3's `sxc_p4c_compileC` at the decoded blocks and data (its premises kept) and `sxc_outOk` give
+# `p4c_compile Lo Do = bk_okv (sxb_bytes O)`, then R3's `p4c_refines` for the ELF `sxb_bytes O`
+(define-library (SX cmd bke2e)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (SX bridge cc pimage) F) SX/bridge/cc/pimage:)
+		(prefix (only (SX cc full bk cv) F) SX/cc/full/bk/cv:)
+		(prefix (only (R3.1.3 bk main) F) R3.1.3/bk/main:))
+	(export F)
+	(begin
+		(define F (unit "SX/cmd/bke2e"))
+		(import-unit F SX/bridge/cc/pimage:F)
+		(import-unit F SX/cc/full/bk/cv:F)
+		(import-unit F R3.1.3/bk/main:F)
+		(theorem F sxc_bkOutEq ((X Y class)) #"X = Y -> sxc_out X = sxc_out Y" '(:steps (by cong)))
+		(theorem F sxc_bkCv ((X Y class)) #"c_p4c_compile__at_cv_eq X Y = p4c_compile_cv X Y" 'mEqId)
+		(theorem F pub sxc_bk_e2e ((Li Di O class) (c0 w p r tr bit set) (bound k a c o set)
+				(hc #"p4c_compile_cv Li Di = sx_ok O")
+				(hL #"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) Li")
+				(hD #"sx_isc_Data sxt_c_CodeVal Di")
+				(hE #"A. k (word_below (p4c_total (sxb_gl (sxb_blkG sxb_codeG) Li)) k -> x_at (p4c_E (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di)) k = bk_at (sxb_irl sxb_bytesG (c_p4c_E__at_cv_eq Li Di)) k)")
+				(hN #"natv (list_len (c_p4c_DV__at_cv_eq Li Di)) = bk_ncells (p4_old (sxb_data (sxb_cvG sxb_codeG) Di))")
+				(hC #"A. k (sx_isNat k -> paLT (natv k) (natv (list_len (c_p4c_DV__at_cv_eq Li Di))) -> A. c (p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) (natv k) c <-> c = natv (list_nth_or (c_p4c_DV__at_cv_eq Li Di) k sx_Z)))")
+				(hH #"sxpb_hOk Di")
+				(hS #"p4c_src (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di)"))
+			#"p4c_init (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) c0 w -> a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> p4c_run (sxb_bytes O) p r tr bit -> zEmpty tr /\ E. c E. o ((yReach (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c0 c /\ yRun (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c o) /\ yExit word_V o bit)"
+			# under hc's statement: p4c_compile Lo Do = sxc_out (backend) = sxc_out (sx_ok O) = bk_okv (sxb_bytes O)
+			(lets ((br '(ax_mp hS (ax_mp hH (ax_mp hC (ax_mp hN (ax_mp hE (ax_mp hD (ax_mp hL (!! sxc_p4c_compileC k a c)))))))))
+					(out '(Lsyl sxc_bkOutEq (mEqTrd (La1i sxc_bkCv) Lid)))
+					(eq `(ax_mp hc (mEqTrd (La1i (ax_mp ,br Teqcom)) (mEqTrd ,out (La1i sxc_outOk))))))
+				`(ax_mp ,eq (!! p4c_refines c o))))))
