@@ -1,11 +1,9 @@
-# The whole compiler's export but walk and compile, which wait on recursion (SX-pilot.md, track E)
+# The whole compiler's export, up to c_r34_compile
 (define-library (SX cc full all)
 	(import (owl toplevel)
 		(core file)
-		(prefix (only (SX cc full top data) F) SX/cc/full/top/data:)
-		(prefix (only (SX cc full bk image) F) SX/cc/full/bk/image:))
+		(prefix (only (SX cc full top compile) F) SX/cc/full/top/compile:))
 	(export F)
 	(begin
 		(define F (unit "SX/cc/full/all"))
-		(import-unit F SX/cc/full/top/data:F)
-		(import-unit F SX/cc/full/bk/image:F)))
+		(import-unit F SX/cc/full/top/compile:F)))

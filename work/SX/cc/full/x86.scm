@@ -9,4 +9,4 @@
 	(begin
 		(define F (unit "SX/cc/full/x86"))
 		(import-unit F SX/cc/full/base:F)
-		(generate F (sx-export sx-cc-x86 "" '() 'best))))
+		(generate F (sx-export sx-cc-x86 "" '()))))
