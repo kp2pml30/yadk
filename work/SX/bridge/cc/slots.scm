@@ -40,9 +40,11 @@
 			(string-append (string-concatenate (map (λ (e) (string-append "ir_isSet (" e ") -> ")) es))
 				"(bk_nth (" (chain es) ") Q E <-> " rel ")"))
 		# The proof of `ir_isSet A0 -> .. -> ir_isSet A(n-1) -> (bk_nth (ir_pair A0 (.. (ir_pair A(n-1) cz))) Q E <-> D)`,
-		# D the left-nested disjunction of `Q = k /\ E = Ak` (k a numeral), as an old def unfolds
+		# D the disjunction of `Q = k /\ E = Ak` (k a numeral) nested as `tree` (n leaves; default left-nested), as an old
+		# def unfolds
 		(define (sxbs-slots n . tree)
 			(define t (if (pair? tree) (car tree) (flat n)))
+			(if (not (= (leaves t) n)) (error "sxbs-slots: the tree's leaves are not n:" n))
 			# set k of the premises' context G, read from a context whose path to G is p
 			(define (st k p) (Ll (append (if (= k 0) (rep 'anl (- n 1)) (cons 'anr (rep 'anl (- n 1 k)))) p '(Lid))))
 			# the tail from k on is a set

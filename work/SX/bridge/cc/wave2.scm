@@ -1,4 +1,5 @@
-# The bridges of SX wave 2: node flattening and the slot tables of the generated SX backend to the old defs
+# The bridges of SX wave 2: the slot tables and frame slots of the generated SX backend to the old defs, with the
+# old-side node lemmas (`node`, through `slots`)
 (define-library (SX bridge cc wave2)
 	(import (owl toplevel)
 		(core file)

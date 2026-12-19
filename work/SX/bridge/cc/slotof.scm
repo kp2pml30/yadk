@@ -1,5 +1,5 @@
 # Frame slots: R3.1.3's `bk_slotOf` (a `pThe`) at its witness and past it, and the SX `c_bk_slotOf` under the
-# homomorphisms of `nat_lt`, `nat_sub`, `nat_pred` it calls (premises, wave 3a's)
+# instances of the homomorphisms of `nat_lt`, `nat_sub`, `nat_pred` it calls, as premises that carry their correctness
 (define-library (SX bridge cc slotof)
 	(import (owl toplevel)
 		(core file)
