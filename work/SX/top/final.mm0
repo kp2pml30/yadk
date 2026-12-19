@@ -11,14 +11,26 @@ theorem sxtop_outAt (X: class): $ sx_isc_Out X -> sxb_ap sxtop_outG X = sxc_out 
 --| `r34-compile`: when `r34-blocks` gives blocks, the backend's instance at them and the data
 theorem sxtop_compileAt (M A B K L: class):
   $ c_r34_blocks M = sx_Some L -> c_r34_compile M A B K = c_p4c_compile__at_cv_eq L (c_r34_data M A B K) $;
+--| The blocks and data `L`, `D` when both are typed, else the typed defaults: the slot table's bundles at them
+--| are hypothesis-free
+def sxtop_M0: class = $ sx_Module sx_SNil sx_Z sx_SNil $;
+def sxtop_wL (L D: class): class =
+  $ ws_if (sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L /\ sx_isc_Data sxt_c_CodeVal D) L sx_nil $;
+def sxtop_wD (L D: class): class =
+  $ ws_if (sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L /\ sx_isc_Data sxt_c_CodeVal D) D
+    (c_r34_data sxtop_M0 sx_SNil sx_Z sx_Z) $;
 --| The main theorem for the SX compiler: at a typed module `m` (decoded by `sxb_mod`), Nat values `args`, `bb`, `kk`,
 --| when `c_r34_compile` returns `ok`, every exiting run of the ELF of its octets emits no event and exits 0 only when
 --| WASM returns, 1 only when it traps. Partial: `r34-fin` returns a state `V` (premise 5; the evaluator proves it per
---| run). The hypothesis `hB` is the one bridge not yet proved: the bundles `sxbt_bun` of the slot table at the
---| invocation's blocks and data
+--| run). The hypothesis `hB` is the statement of wave 3's `sxc_bun` at the guarded blocks and data, until it lands
 theorem sxtop_final (m args bb kk V: class) (p r tr bit: set) {k: set}
-  (hB: $ sxbt_bun sxb_bytesG (sxb_data (sxb_cvG sxb_codeG) (c_r34_data m args bb kk))
-    (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk) $):
+  (hB: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal)
+      (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)) ->
+    sx_isc_Data sxt_c_CodeVal (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)) ->
+    sxbt_bun sxb_bytesG
+      (sxb_data (sxb_cvG sxb_codeG) (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)))
+      (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk))
+      (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)) $):
   $ sx_isc_Module m -> sx_isc_Seq sxt_Nat args -> sx_isNat bb -> sx_isNat kk -> c_r34_fin m = sx_Some V ->
     ws_valid (sxb_mod m) -> fg_room (sxb_mod m) (natv bb) (r34_depth (sxb_mod m)) ->
     fg_stk (ws_params (fe_fn (sxb_mod m) mz)) (sxb_nats args) -> paLT (natv kk) u20 ->

@@ -57,12 +57,42 @@
 		(define dat (s "r34_data " M " (sxb_nats args) (natv bb) (natv kk)"))
 		(define old (s "(r34_blocks " M ") (" dat ")"))
 		(define El (s "(sxb_bytes (sx_arg1 " R "))"))
+		# The blocks and data when both are typed, else the typed defaults: the slot table's bundles at them are
+		# hypothesis-free
+		(define ty "(sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L /\\ sx_isc_Data sxt_c_CodeVal D)")
+		(def F pub sxtop_M0 () class #"sx_Module sx_SNil sx_Z sx_SNil")
+		(def F pub sxtop_wL ((L D class)) class (s "ws_if " ty " L sx_nil"))
+		(def F pub sxtop_wD ((L D class)) class (s "ws_if " ty " D (c_r34_data sxtop_M0 sx_SNil sx_Z sx_Z)"))
+		(theorem F sxtop_wL0 ((L D class))
+			#"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) sx_nil -> sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sxtop_wL L D)"
+			'(casesd (exp (mpbird (Lsyl sx_indCong (Lsyl ws_ifT anr)) (Lsyl anl anr)))
+				(exp (mpbird (Lsyl sx_indCong (Lsyl ws_ifF anr)) anl))))
+		(theorem F sxtop_wD0 ((L D class))
+			(s "sx_isc_Data sxt_c_CodeVal (c_r34_data sxtop_M0 sx_SNil sx_Z sx_Z) -> "
+				"sx_isc_Data sxt_c_CodeVal (sxtop_wD L D)")
+			'(casesd (exp (mpbird (Lsyl sx_indCong (Lsyl ws_ifT anr)) (Lsyl anr anr)))
+				(exp (mpbird (Lsyl sx_indCong (Lsyl ws_ifF anr)) anl))))
+		(theorem F sxtop_wLTy ((L D class)) #"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sxtop_wL L D)"
+			'(ax_mp sx_isc_IrList_nil sxtop_wL0))
+		(theorem F sxtop_wDTy ((L D class)) #"sx_isc_Data sxt_c_CodeVal (sxtop_wD L D)"
+			'(ax_mp (ax_mp sx_isNat_Z (ax_mp sx_isNat_Z (ax_mp sx_isc_Seq_SNil
+				(ax_mp (ax_mp sx_isc_Seq_SNil (ax_mp sx_isNat_Z (ax_mp sx_isc_Seq_SNil sx_isc_Module_Module)))
+					c_r34_dataTy)))) sxtop_wD0))
+		(theorem F sxtop_wLEq ((L D class)) (s ty " -> sxtop_wL L D = L") 'ws_ifT)
+		(theorem F sxtop_wDEq ((L D class)) (s ty " -> sxtop_wD L D = D") 'ws_ifT)
+		(theorem F sxtop_someEq ((X Y class)) #"X = Y -> sx_Some X = sx_Some Y" '(:steps (by cong)))
+		(theorem F sxtop_glEq ((G X Y class)) #"X = Y -> sxb_gl G X = sxb_gl G Y" '(:steps (by cong)))
+		(theorem F sxtop_dataEq ((G X Y class)) #"X = Y -> sxb_data G X = sxb_data G Y" '(:steps (by cong)))
+		(theorem F sxtop_hOkEq ((X Y class)) #"X = Y -> (sxpb_hOk X <-> sxpb_hOk Y)"
+			'(!! aleqd k (imeq2d (imeqd (Lsyl ordLtCongR (Lsyl natvEq (Lsyl c_p4_nhEq Lid)))
+				(Teqeqd (Lsyl natvEq (Lsyl list_lenEq (sylc c_p4_hbytesEq Lid (La1i mEqId))))
+					(Lsyl natvEq (sylc c_p4_hlenEq Lid (La1i mEqId))))))))
 		# The main theorem for the SX compiler: at typed `m`, `args`, `bb`, `kk`, when `c_r34_compile` returns `ok`,
 		# every exiting run of the ELF of its octets emits no event and exits 0 only when WASM returns, 1 only when it
-		# traps. Partial: `r34-fin` returns a state `V` (premise 5). The hypothesis `hB` is the one bridge not yet
-		# proved: the bundles `sxbt_bun` of the slot table at the invocation's blocks and data
+		# traps. Partial: `r34-fin` returns a state `V` (premise 5). The hypothesis `hB` is the statement of wave 3's
+		# `sxc_bun` at the guarded blocks and data, until it lands
 		(theorem F pub sxtop_final ((m args bb kk V class) (p r tr bit set) (bound k set)
-				(hB #"sxbt_bun sxb_bytesG (sxb_data (sxb_cvG sxb_codeG) (c_r34_data m args bb kk)) (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)"))
+				(hB #"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)) -> sx_isc_Data sxt_c_CodeVal (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)) -> sxbt_bun sxb_bytesG (sxb_data (sxb_cvG sxb_codeG) (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk))) (sxtop_wL (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk)) (sxtop_wD (sx_pair (c_r34_entry m) (sxb_ap sxc_bfG V)) (c_r34_data m args bb kk))"))
 			(s (pre "sx_isc_Module m" "sx_isc_Seq sxt_Nat args" "sx_isNat bb" "sx_isNat kk" "c_r34_fin m = sx_Some V"
 					(s "ws_valid " M) (s "fg_room " M " (natv bb) (r34_depth " M ")")
 					(s "fg_stk (ws_params (fe_fn " M " mz)) (sxb_nats args)") "paLT (natv kk) u20"
@@ -81,12 +111,20 @@
 							(bl (app 'sxc_r34_blocksD (w 1) (w 5)))
 							(glE (app 'sxc_r34_blocksG (w 1) (w 5) bl))
 							(dE (d4 'sxc_r34_data w))
-							(src `(mpbird (Lsyl sxc_pc_p4c_src_0 ,glE) (mpbird (Lsyl sxc_pc_p4c_src_1 ,dE) anr)))
-							(slot `(!! iald k ,(app '(!! sxbt_E k a2 j2 m2 t2 q2 (!! sxc_bytesGSet a2) hB p4c_EAt)
-								(app 'sxbv_blkTy (w 1) bl) (d4 'c_r34_dataTy w) src)))
-							(top (app 'sxc_p4c_compileTop (w 1) (w 2) (w 3) (w 4) '(La1i mEqId) bl slot
-								`(Lsyl sxpb_hOkData ,(w 1)) src)))
-						`(exp (exp (exp (mEqTrd ,top (mEqTrd (Lsyl sxc_pc_p4c_compile_0 ,glE) (Lsyl sxc_pc_p4c_compile_1 ,dE))))))))
+							# the guard holds, so the guarded blocks and data are the real ones
+							(cnd `(iand ,(app 'sxbv_blkTy (w 1) bl) ,(d4 'c_r34_dataTy w)))
+							(eL `(Lsyl sxtop_wLEq ,cnd)) (eD `(Lsyl sxtop_wDEq ,cnd))
+							(glW `(mEqTrd (Lsyl sxtop_glEq ,eL) ,glE)) (dW `(mEqTrd (Lsyl sxtop_dataEq ,eD) ,dE))
+							(src `(mpbird (Lsyl sxc_pc_p4c_src_0 ,glW) (mpbird (Lsyl sxc_pc_p4c_src_1 ,dW) anr)))
+							(hBc '(ax_mp sxtop_wDTy (ax_mp sxtop_wLTy hB)))
+							(slot `(!! iald k ,(app `(!! sxbt_E k a2 j2 m2 t2 q2 (!! sxc_bytesGSet a2) ,hBc p4c_EAt)
+								'(La1i sxtop_wLTy) '(La1i sxtop_wDTy) src)))
+							(blW `(mEqTrd ,bl (Lsyl sxtop_someEq (Lsyl Teqcom ,eL))))
+							(ok `(mpbird (Lsyl sxtop_hOkEq ,eD) (Lsyl sxpb_hOkData ,(w 1))))
+							(top (app 'sxc_p4c_compileTop (w 1) (w 2) (w 3) (w 4) eD blW slot ok src))
+							(cvE `(Lsyl sxtop_outEq (sylc c_p4c_compile__at_cv_eqEq (Lsyl Teqcom ,eL) (Lsyl Teqcom ,eD)))))
+						`(exp (exp (exp (mEqTrd ,cvE (mEqTrd ,top
+							(mEqTrd (Lsyl sxc_pc_p4c_compile_0 ,glW) (Lsyl sxc_pc_p4c_compile_1 ,dW)))))))))
 					(o (λ (i) (cond
 						((<= i 4) (q i)) ((= i 5) `(iand ,(q 5) ,finG)) ((= i 6) `(Lsyl sxc_r34_blocksD ,(q 1)))
 						((= i 7) lbC) ((= i 8) '(La1i sxc_r34_BG)) ((= i 9) dd) ((= i 10) cvI) (else (q (- i 5))))))
