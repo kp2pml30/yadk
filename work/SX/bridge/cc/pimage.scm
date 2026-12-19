@@ -9,7 +9,8 @@
 		(prefix (only (SX bridge cc image) F) SX/bridge/cc/image:)
 		(prefix (only (SX bridge cc wrcong) F sxc-wr-tab) SX/bridge/cc/wrcong:)
 		(prefix (only (SX bridge cc p4img) F) SX/bridge/cc/p4img:)
-		(prefix (only (SX bridge nat p4c) F) SX/bridge/nat/p4c:))
+		(prefix (only (SX bridge nat p4c) F) SX/bridge/nat/p4c:)
+		(prefix (only (SX bridge cc walk) F) SX/bridge/cc/walk:))
 	(export F)
 	(begin
 		(define F (unit "SX/bridge/cc/pimage"))
@@ -17,6 +18,7 @@
 		(import-unit F SX/bridge/cc/wrcong:F)
 		(import-unit F SX/bridge/cc/p4img:F)
 		(import-unit F SX/bridge/nat/p4c:F)
+		(import-unit F SX/bridge/cc/walk:F)
 		(define (proj k n) (if (= n 1) 'Lid (apply an (if (= k (- n 1)) '(r) (append (map (λ (_) 'l) (iota 0 1 (- n 1 k))) (if (= k 0) '() '(r)))))))
 		(define (curried n f) (fold (λ (p _) `(exp ,p)) (f (λ (k) (proj k n))) (iota 1 1 n)))
 		(define t0 SX/bridge/cc/wrcong:sxc-wr-tab)
@@ -54,4 +56,12 @@
 						(tot (mp* 'sxa_p4cTotal `(sylc sxa_p4cBsI ,(h 0) ,sz) (h 2) (h 3)))
 						(img (mp* 'sxc_p4_image '(La1i sxc_hypCv) `(sylc c_p4c_E__at_cv_eqTy ,(h 0) ,(h 1)) nT
 							`(sylc c_p4c_DV__at_cv_eqTy ,(h 0) ,(h 1)) (h 1) sz (h 4) (h 5) (h 6) (h 7) (h 8) (h 9))))
-					(mp* 'sxc_p4c_compileImg (h 1) nT tot img (h 10))))))))
+					(mp* 'sxc_p4c_compileImg (h 1) nT tot img (h 10))))))
+		# the block count at the decoded blocks `sxb_gl (sxb_blkG K) L`
+		(theorem F sxc_blkEl ((K class) (a set)) #"a ec. sxt_c_Block sxt_c_CodeVal -> ws_isSet (sxb_ap (sxb_blkG K) a)"
+			(let ((bs '(Lsyl sxb_blkSet (Lsyl sx_isc_Block_elE sx_elOf))))
+				`(sylc sxb_setEq (Lsyl Teqcom (sylc sxb_blkGAt (La1i ws_setSet) ,bs)) ,bs)))
+		(theorem F sxc_blkAll ((a set)) #"a ec. sxt_c_Block sxt_c_CodeVal -> sx_sized a"
+			(with-dummies (x1) '(ax_mp (ax_mp sxt_c_CodeValSized sxt_c_BlockSized) sxx_inT)))
+		(theorem F pub sxc_bk_nb ((K L class)) #"sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> natv (c_bk_nb L) = bk_nb (sxb_gl (sxb_blkG K) L)"
+			(with-dummies (a1 b1 w1 v1) '(Lsyl anr (sxc_irlLen sxc_blkEl sxc_blkAll))))))
