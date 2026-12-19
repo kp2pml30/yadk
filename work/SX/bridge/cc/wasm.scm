@@ -295,9 +295,9 @@
 				`(Lsyl (!! sx_abE x v (Lsyl sxc_setCong sxb_funEq))
 					(!! sx_isc_FuncInd a b c d e (exp @ exp @ exp @ exp @ sylc (!! sx_abI x v (Lsyl sxc_setCong sxb_funEq)) (La1i ,fs) ,vs)))))
 		(def F sxb_funE ((dummy x set)) class #"sxb_fn x (sxb_fun x)")
-		(theorem F sxb_funEAt ((X class)) #"sx_isc_Func X -> sxb_ap sxb_funE X = sxb_fun X"
+		(theorem F pub sxb_funEAt ((X class)) #"sx_isc_Func X -> sxb_ap sxb_funE X = sxb_fun X"
 			(with-dummies (x) '(sylc (sxb_apFn sxb_funEq) sx_indSet sxb_funSet)))
-		(theorem F sxb_funEs ((bound a set)) #"a ec. sxt_c_Func -> ws_isSet (sxb_ap sxb_funE a)"
+		(theorem F pub sxb_funEs ((bound a set)) #"a ec. sxt_c_Func -> ws_isSet (sxb_ap sxb_funE a)"
 			'(Lsyl (sylc sxb_setEq (Lsyl Teqcom sxb_funEAt) sxb_funSet) (bi1i (!! mBeta x (Lsyl sx_indCong (bi2i mSetEq))))))
 		(theorem F sxb_funT ((X class)) #"sx_isc_Func X -> X e. sxt_c_Func" '(sylc (!! sx_abI x v sx_indCong) sx_indSet Lid))
 		(def F sxb_funs ((X class)) class #"sxb_seq sxb_funE X")
