@@ -30,3 +30,13 @@ theorem sxb_catAss (A N B M C K V: class) {i b j k m w: set}:
 theorem sxb_catCons (X S N T M V: class) {i b j k m w: set}:
   $ pNat N -> seq_of T M V -> bytes_cat (seq_cons X S) (ms N) T = seq_cons X (bytes_cat S N T) $;
 theorem sxb_oneCons (X: class) {i b j: set}: $ bytes_one X = seq_cons X bytes_empty $;
+--| Lookup: a typed list decodes to the index graph `sxb_ix` of its `ir_pair` chain
+theorem sxb_nthEqY (L J Y Z: class): $ Y = Z -> (bk_nth L J Y <-> bk_nth L J Z) $;
+theorem sxb_ixEq (L M: class): $ L = M -> sxb_ix L = sxb_ix M $;
+theorem sxb_atIx (R: class) (i b: set): $ bytes_at (sxb_ix R) i b <-> bk_nth R i b $;
+theorem sxb_ixNil: $ sxb_ix cz = mz $;
+theorem sxb_consAt (X S N V: class) (i b: set) {k: set}:
+  $ seq_of S N V -> (bytes_at (seq_cons X S) i b <-> (i = mz /\ b = X) \/ E. k (finiteNat k /\ (i = ms k /\ bytes_at S k b))) $;
+def sxbr_ix (X: class): wff = $ sxb_bytes X = sxb_ix (sxb_natl X) /\ ir_isSet (sxb_natl X) $;
+theorem sxb_bytesIx (X: class) {i y z b a c d x l w v k: set}: $ sx_isList sxt_Nat X -> sxb_bytes X = sxb_ix (sxb_natl X) $;
+theorem sxb_bytesAt (X: class) (i b: set): $ sx_isList sxt_Nat X -> (bytes_at (sxb_bytes X) i b <-> bk_nth (sxb_natl X) i b) $;

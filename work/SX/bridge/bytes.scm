@@ -219,4 +219,58 @@
 				(sxn_syl3 (!! sxb_catAss i b j k m w) (La1i (ax_mp pZeroNat pSuccNat)) anl anr)))
 		(theorem F pub sxb_oneCons ((X class) (bound i b j set)) #"bytes_one X = seq_cons X bytes_empty"
 			'(ax_mp tru @ !! wrCode_relCong i b @ La1i @ bicom @
-				bitr (ax_mp (mt (!! eex j (sylc absurd (La1i bytes_emptyAt) anl)) (ax_mp (! mEqId (mz)) notnot1)) bior2) bytes_oneAt))))
+				bitr (ax_mp (mt (!! eex j (sylc absurd (La1i bytes_emptyAt) anl)) (ax_mp (! mEqId (mz)) notnot1)) bior2) bytes_oneAt))
+		# lookup: a typed list decodes to the index graph `sxb_ix` of its `ir_pair` chain
+		(theorem F pub sxb_nthEqY ((L J Y Z class)) #"Y = Z -> (bk_nth L J Y <-> bk_nth L J Z)"
+			'(!! exeqd l @ !! exeqd r @ !! exeqd x @ aneq1d @ aneq2d Teqeq2))
+		(theorem F pub sxb_ixEq ((L M class)) #"L = M -> sxb_ix L = sxb_ix M" '(!! wrCode_relCong i b sxb_nthEq))
+		(theorem F pub sxb_atIx ((R class) (i b set)) #"bytes_at (sxb_ix R) i b <-> bk_nth R i b"
+			'(!! relationAt p q @ exp @ bitrd (Lsyl sxb_nthEqJ (Lsyl (bi2i mSetEq) anl)) (Lsyl sxb_nthEqY (Lsyl (bi2i mSetEq) anr))))
+		(theorem F pub sxb_ixNil () #"sxb_ix cz = mz"
+			(lets ((nin '(mtbir (!! relationBit p q) (!! nexi p @ !! nexi q @ mt anr sxb_nthNil))))
+				`(ax_mp (!! ax_gen x @ ibii (ax_mp ,nin absurd) (ax_mp mNoBits absurd)) (bi2i (!! df_cleq x)))))
+		# the tail of `seq_cons` at `ms k`, in a context with `G -> seq_of S N V` as SEQ
+		(define (cons-tail seq)
+			(lets ((fin `(Lsyl anl (Lsyl anl (sylc seq_bound (Lsyl ,seq anl) (Lsyl anl anr)))))
+					(fwd `(exp @ iand ,fin (iand ,(tr (sym '(Lsyl anr anr)) `(Dadd11 (Lsyl bNatCv ,fin))) (Lsyl anl anr))))
+					(bwd `(exp @ iand (Lsyl anr (Lsyl anr anr)) ,(tr '(Dadd11 (Lsyl bNatCv (Lsyl anl anr))) (sym '(Lsyl anl (Lsyl anr anr)))))))
+				`(!! exeqd k (ibid ,fwd ,bwd))))
+		(theorem F pub sxb_consAt ((X S N V class) (i b set) (bound k set))
+			#"seq_of S N V -> (bytes_at (seq_cons X S) i b <-> (i = mz /\ b = X) \/ E. k (finiteNat k /\ (i = ms k /\ bytes_at S k b)))"
+			`(bitrd (La1i (!! bytes_catAt k)) (bitrd (La1i (oreq1i bytes_oneAt)) (oreq2d ,(cons-tail 'Lid)))))
+		(theorem F sxb_consIx ((X S N V R class) (bound i b k set))
+			#"ws_isSet X -> ir_isSet R -> seq_of S N V -> S = sxb_ix R -> seq_cons X S = sxb_ix (ir_pair X R)"
+			(lets ((p (λ (k) (sxb-proj k 4)))
+					(atR `(bitrd (Lsyl seq_edgeCong ,(p 4)) (La1i sxb_atIx)))
+					(lhs `(bitrd (La1i (oreq1i bytes_oneAt)) (bitrd (oreq2d ,(cons-tail (p 3))) (oreq2d (!! exeqd k @ aneq2d @ aneq2d ,atR))))))
+				`(exp @ exp @ exp @ !! wrCode_relCong i b @ bitrd ,lhs (bicomd (sylc (!! sxb_slot k) ,(p 1) ,(p 2))))))
+		(def F sxbr_ix ((X class)) wff #"sxb_bytes X = sxb_ix (sxb_natl X) /\ ir_isSet (sxb_natl X)")
+		(theorem F sxbr_ixCong ((X Y class)) #"X = Y -> (sxbr_ix X <-> sxbr_ix Y)"
+			'(aneqd (bitrd (Lsyl Teqeq1 sxb_bytesEq) (Lsyl Teqeq2 (Lsyl sxb_ixEq sxb_spEq)))
+				(ibid (Lsyl sxb_setEq sxb_spEq) (Lsyl sxb_setEq (Lsyl sxb_spEq Teqcom)))))
+		(theorem F sxbr_ixPAt ((t set) (bound w set)) #"t ec. {w | sxbr_ix w} <-> sxbr_ix t"
+			'(!! mBeta w @ Lsyl sxbr_ixCong (bi2i mSetEq)))
+		(theorem F sxbr_ixNil () #"sxbr_ix sx_Nil"
+			(lets ((nl '(ax_mp sxb_natlNil Teqcom)))
+				`(iani (mEqTr sxb_bytesNil (mEqTr (ax_mp sxb_ixNil Teqcom) (ax_mp ,nl sxb_ixEq)))
+					(ax_mp ir_czIsSet (ax_mp ,nl sxb_setEq)))))
+		(theorem F sxbr_ixCons ((H L class) (bound i y z b a c d x l w v k set))
+			#"sx_isNat H -> sx_isList sxt_Nat L -> sxbr_ix L -> sxbr_ix (sx_Cons H L)"
+			(lets ((nl '(sylc sxb_natlCons anll anlr))
+					(setv '(Lsyl ws_natSet (Lsyl natvNat anll)))
+					(setR '(Lsyl anr anr))
+					(seqL '(Lsyl (!! sxb_bytesSeq i y z b a c d x l w v sxb_natTE (!! sxb_univV a sxb_natTE)) anlr))
+					(ci `(Lmpd (Lsyl anl anr) (Lmpd ,seqL (sylc (!! sxb_consIx i b k) ,setv ,setR)))))
+				`(exp @ exp @ iand ,(tr '(sylc (!! sxb_bytesNCons i y z b a c d x l w v) anll anlr) ci `(Lsyl sxb_ixEq ,(sym nl)))
+					(sylc sxb_setEq ,(sym nl) (sylc ir_pairIsSet ,setv ,setR)))))
+		(theorem F pub sxb_bytesIx ((X class) (bound i y z b a c d x l w v k set))
+			#"sx_isList sxt_Nat X -> sxb_bytes X = sxb_ix (sxb_natl X)"
+			(lets ((okl '(Lsyl (bi1i (!! sxbr_ixPAt w)) anr))
+					(okc `(sxn_syl3 (!! sxbr_ixCons i y z b a c d e1 e2 e3 e4 k) (Lsyl sxb_natTE anll) anlr ,okl))
+					(set '(sylc sx_Cons_set (La1i ws_setSet) (Lsyl sx_indSet anlr))))
+				`(Lsyl anl @ Lsyl (!! sx_abE w v sxbr_ixCong) @ !! sx_isListInd x l
+					(ax_mp sxbr_ixNil (ax_mp sx_Nil_set (!! sx_abI w v sxbr_ixCong)))
+					(exp @ exp @ sylc (!! sx_abI w v sxbr_ixCong) ,set ,okc))))
+		(theorem F pub sxb_bytesAt ((X class) (i b set))
+			#"sx_isList sxt_Nat X -> (bytes_at (sxb_bytes X) i b <-> bk_nth (sxb_natl X) i b)"
+			'(bitrd (Lsyl seq_edgeCong (!! sxb_bytesIx e1 y z e2 a c d x l w v k)) (La1i sxb_atIx)))))
