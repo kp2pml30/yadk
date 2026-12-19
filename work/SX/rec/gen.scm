@@ -13,20 +13,11 @@
 # (rec-fn env table NAME BODY MEASURE DECS OPTION...), OPTION (unary U) (helpers DECL...) (dec-lemmas L...)
 # (set-rules (HEAD LEMMA K...)...) (mutation "calls"), "calls" leaving the last call site out of f_L
 (define-library (SX rec gen)
-	(import (owl toplevel) (mm0 env))
+	(import (owl toplevel) (mm0 env) (SX rec names))
 	(export rec-fn rec-fn-try rec-cong-table rec-cong-add rec-fn-suffixes rec-fn-suffix? rec-dec-lemmas rec-set-rules)
 	(begin
 		(define (sym . parts)
 			(string->symbol (string-concatenate (map (λ (p) (cond ((string? p) p) ((symbol? p) (symbol->string p)) (else (number->string p 10)))) parts))))
-
-		# the names f<suffix> made for f, besides f_dec<i>
-		(define rec-fn-suffixes
-			'("_step" "_L" "_T" "_G" "_Lat" "_cong" "_Tat" "_loc" "_sets" "_small" "_hM" "_hyp" "_eqx" "_eqst" "_eq" "_set"
-				"_stepSet" "Eq"))
-		(define (rec-fn-suffix? s)
-			(or (and (member s rec-fn-suffixes) #t)
-				(let ((l (string->list s)))
-					(and (> (length l) 4) (equal? (take l 4) (string->list "_dec")) (all (λ (c) (and (char>=? c #\0) (char<=? c #\9))) (drop l 4))))))
 
 		# congruence rules (HEAD LEMMA KIND ...), KIND c (class), w (wff) or - (fixed); LEMMA closed, its premises
 		# in the order of the c and w arguments
