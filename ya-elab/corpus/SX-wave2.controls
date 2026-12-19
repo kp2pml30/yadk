@@ -81,6 +81,11 @@
 			"bk_tix (sxb_old G D) (sxb_idx V) = natv (nat_pred (c_bk_tix D V))"
 		],
 		[
+			"dvcell-shifted",
+			"p4c_dcell L D (natv K) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) K sx_Z)) $",
+			"p4c_dcell L D (natv K) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) (nat_inc K) sx_Z)) $"
+		],
+		[
 			"spine-is-tx",
 			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_spine X)) N sx_None)",
 			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_tx X)) N sx_None)"
