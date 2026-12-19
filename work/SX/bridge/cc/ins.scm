@@ -6,6 +6,7 @@
 		(core mm1)
 		(only (SX bridge nat eqs) sxn-case)
 		(only (SX bridge cc slots) sxbs-slots)
+		(only (R3.1.3 stagebe R3.2.3 bk bkLcong) bkLc-tab bkLc-lemma bkLc-cong)
 		(prefix (only (SX bridge cc codes) F) SX/bridge/cc/codes:)
 		(prefix (only (SX bridge cc range) F) SX/bridge/cc/range:)
 		(prefix (only (SX cc full bk cv) F) SX/cc/full/bk/cv:))
@@ -20,6 +21,17 @@
 		(define (is X s) (list 'wceq (list 'sx_head X) (list s)))
 		(define l3 '(sx_pair U (sx_pair W (sx_pair V (sx_nil)))))
 		(define (ins x) (list 'X1 'X2 'X3 'X4 'X5 'X6 'X7 x))
+		(define unf '(c_p4c_ins_xu__at_cv_eq c_p4c_ins_xw__at_cv_eq c_p4c_ins_z__at_cv_eq c_bk_ltCode c_p4c_ucode c_p4c_ureg c_p4c_uop))
+		(define (cu name args rhs hyps) (λ (env) (sxn-case env name 'c_p4c_ins__at_cv_eq args hyps rhs unf #t)))
+		(define l2 '(sx_pair U (sx_pair W (sx_nil))))
+		(define (ld r X) `(c_bk_eLd (,r) (c_p4c_xa X3 X6 ,X)))
+		(define stz '(c_bk_eSt (c_x_rax) (c_p4c_ca X3 X6)))
+		(define (chain . es) (fold (λ (acc e) `(sx_Cons ,e ,acc)) '(sx_Nil) (reverse es)))
+		(define lt-sx
+			(lets ((shr '(c_bk_eShr (c_bk_sh63))) (sub '(c_bk_eSub (c_x_rax) (c_x_rcx))))
+				(list (ld 'c_x_rcx 'U) (ld 'c_x_rax 'W) sub shr '(c_bk_eMovR (c_x_rcx) (c_x_rdx)) '(c_bk_eMovR (c_x_rax) (c_x_rcx)) shr
+					'(c_bk_eMovR (c_x_rcx) (c_x_rax)) (ld 'c_x_rcx 'U) shr sub '(c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_Z)))))))
+					'(c_bk_eMovR (c_x_rax) (c_x_rdx)) '(c_bk_eSt (c_x_rdx) (c_p4c_ca X3 X6)))))
 		(generate F
 			(λ (env m)
 				(map (λ (c) (c env))
@@ -44,7 +56,38 @@
 								(sx_Cons (c_bk_eMovI (c_x_rcx) (c_bk_addr (c_p4c_idx X1 X4 X5 (sx_B1 (sx_Z)) (sx_Z))))
 								(sx_Cons (c_bk_eJmp)
 								(sx_Cons (c_bk_eMovI (c_x_rcx) (c_bk_addr (c_p4c_idx X1 X4 (nat_inc X5) (sx_Z) (sx_Z))))
-								(sx_Cons (c_bk_eJmp) (sx_Nil))))))))))))
+								(sx_Cons (c_bk_eJmp) (sx_Nil))))))))
+						(cu 'sxbi_ceAdd (ins `(sx_op (sx_fAdd64) ,l2 K))
+							(chain (ld 'c_x_rax 'U) (ld 'c_x_rcx 'W) '(c_bk_eAdd (c_x_rcx) (c_x_rax)) stz) '())
+						(cu 'sxbi_ceSub (ins `(sx_op (sx_fSub64) ,l2 K))
+							(chain (ld 'c_x_rax 'U) (ld 'c_x_rcx 'W) '(c_bk_eSub (c_x_rcx) (c_x_rax)) stz) '())
+						(cu 'sxbi_ceEq (ins `(sx_op (sx_fEq64) ,l2 K))
+							(chain (ld 'c_x_rax 'U) (ld 'c_x_rcx 'W) '(c_bk_eSub (c_x_rax) (c_x_rcx)) '(c_bk_eMovI (c_x_rax) (sx_B1 (sx_Z)))
+								'(c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 (sx_Z))))))) '(c_bk_eMovI (c_x_rax) (sx_Z)) stz)
+							'())
+						(cu 'sxbi_ceLt (ins `(sx_op (sx_fLtU64) ,l2 K)) (apply chain lt-sx) '())
+						(cu 'sxbi_ceGet (ins `(sx_op (sx_fGet G) ,l2 K))
+							`(list_append (c_p4c_mcode X3 X2 X6 U W) ,(chain '(c_bk_eLdx) stz)) '())
+						(cu 'sxbi_ceL8 (ins `(sx_op (sx_fLoad8) ,l2 K))
+							`(list_append (c_p4c_gcode (c_p4c_xa X3 X6 U) (c_p4c_xa X3 X6 W) (c_p4_hlen X2 (c_p4c_direct X2 X7 U)))
+								,(chain '(c_p4_eLoad8) stz))
+							'())
+						(cu 'sxbi_ceC1 (ins '(sx_op (sx_fConst1 V) A K)) (chain '(c_bk_eMovI (c_x_rax) V) stz) '())
+						(cu 'sxbi_ceC64 (ins '(sx_op (sx_fConst64 V) A K)) (chain '(c_bk_eMovI (c_x_rax) V) stz) '())
+						(cu 'sxbi_ceAddr (ins '(sx_op (sx_fAddr V S) A K)) (chain '(c_bk_eMovI (c_x_rax) (c_p4c_cv__at_cv_eq X1 V)) stz) '())
+						(cu 'sxbi_ceTab (ins '(sx_op (sx_fTable H C) A K))
+							(chain '(c_bk_eMovI (c_x_rax) (c_p4c_ta X3 X2 (c_bk_tix (c_p4_old X2) H))) stz) '())
+						(cu 'sxbi_ceMem (ins '(sx_op (sx_fMem H) A K))
+							(chain '(c_bk_eMovI (c_x_rax) (c_p4c_ha X3 X2 (c_p4c_hix X2 H))) stz) '())
+						(cu 'sxbi_ceShr (ins '(sx_op (sx_fShr32) (sx_pair U (sx_nil)) K))
+							(chain (ld 'c_x_rcx 'U) '(c_bk_eShr (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 (sx_Z))))))))
+								'(c_bk_eSt (c_x_rcx) (c_p4c_ca X3 X6))) '())
+						(cu 'sxbi_ceShl (ins '(sx_op (sx_fShl32) (sx_pair U (sx_nil)) K))
+							(chain (ld 'c_x_rcx 'U) '(c_p4_eShl32) '(c_bk_eSt (c_x_rcx) (c_p4c_ca X3 X6))) '())
+						(cu 'sxbi_ceZx (ins '(sx_op (sx_fZext8) (sx_pair U (sx_nil)) K))
+							(chain (ld 'c_x_rax 'U) '(c_p4_eZx8) stz) '())
+						(cu 'sxbi_ceTr (ins '(sx_op (sx_fTrunc8) (sx_pair U (sx_nil)) K))
+							(chain (ld 'c_x_rax 'U) '(c_p4_eZx8) stz) '())))))
 		(define (Ll l) (if (null? (cdr l)) (car l) `(Lsyl ,(car l) ,(Ll (cdr l)))))
 		(define (rep x k) (if (= k 0) '() (cons x (rep x (- k 1)))))
 		(define (iota0 n) (let loop ((k (- n 1)) (out '())) (if (< k 0) out (loop (- k 1) (cons k out)))))
@@ -244,7 +287,7 @@
 				`(bitrd ,s1 (bitrd ,s2 (La1i (ax_mp bkL_lenNat (!! sxbi_jA q j t)))))))
 		# `E. v1 .. E. vn (X = B /\ P) <-> Pt` where `X = B` (in `ew`, the whole body) pins each vi to Ci
 		(define (pth . steps) (Ll (reverse steps)))
-		(define (en n . w)
+		(define (elim n . w)
 			(lets ((vs (map (λ (i) (string->symbol (cat "v" (number->string i 10)))) (cdr (iota0 (+ n 1)))))
 					(ws (map (λ (i) (string->symbol (cat "w" (number->string i 10)))) (cdr (iota0 (+ n 1)))))
 					(hs (map (λ (i) (string->symbol (cat "hS" (number->string i 10)))) (cdr (iota0 (+ n 1)))))
@@ -265,18 +308,23 @@
 		(theorem F sxbi_e1 ((G Pt wff) (X C1 class) (bound v1 w1 set) (B (class v1)) (P (wff v1))
 				(hS1 #"G -> ir_isSet C1") (hB #"G -> X = B -> v1 = C1") (hX #"G -> v1 = C1 -> X = B")
 				(hP #"G -> v1 = C1 -> (P <-> Pt)"))
-			#"G -> (E. v1 (X = B /\ P) <-> Pt)" (en 1))
+			#"G -> (E. v1 (X = B /\ P) <-> Pt)" (elim 1))
+		(theorem F sxbi_e2 ((G Pt wff) (X C1 C2 class) (bound v1 v2 w1 w2 set) (B (class v1 v2)) (P (wff v1 v2))
+				(hS1 #"G -> ir_isSet C1") (hS2 #"G -> ir_isSet C2")
+				(hB #"G -> X = B -> v1 = C1 /\ v2 = C2") (hX #"G -> v1 = C1 -> v2 = C2 -> X = B")
+				(hP #"G -> v1 = C1 -> v2 = C2 -> (P <-> Pt)"))
+			#"G -> (E. v1 E. v2 (X = B /\ P) <-> Pt)" (elim 2))
 		(theorem F sxbi_e3 ((G Pt wff) (X C1 C2 C3 class) (bound v1 v2 v3 w1 w2 w3 set) (B (class v1 v2 v3)) (P (wff v1 v2 v3))
 				(hS1 #"G -> ir_isSet C1") (hS2 #"G -> ir_isSet C2") (hS3 #"G -> ir_isSet C3")
 				(hB #"G -> X = B -> v1 = C1 /\ v2 = C2 /\ v3 = C3") (hX #"G -> v1 = C1 -> v2 = C2 -> v3 = C3 -> X = B")
 				(hP #"G -> v1 = C1 -> v2 = C2 -> v3 = C3 -> (P <-> Pt)"))
-			#"G -> (E. v1 E. v2 E. v3 (X = B /\ P) <-> Pt)" (en 3))
+			#"G -> (E. v1 E. v2 E. v3 (X = B /\ P) <-> Pt)" (elim 3))
 		(theorem F sxbi_ew4 ((G Pt wff) (C1 C2 C3 C4 class) (bound v1 v2 v3 v4 w1 w2 w3 w4 set) (A P (wff v1 v2 v3 v4))
 				(hS1 #"G -> ir_isSet C1") (hS2 #"G -> ir_isSet C2") (hS3 #"G -> ir_isSet C3") (hS4 #"G -> ir_isSet C4")
 				(hB #"G -> A /\ P -> v1 = C1 /\ v2 = C2 /\ v3 = C3 /\ v4 = C4")
 				(hX #"G -> v1 = C1 -> v2 = C2 -> v3 = C3 -> v4 = C4 -> A")
 				(hP #"G -> v1 = C1 -> v2 = C2 -> v3 = C3 -> v4 = C4 -> (P <-> Pt)"))
-			#"G -> (E. v1 E. v2 E. v3 E. v4 (A /\ P) <-> Pt)" (en 4 #t))
+			#"G -> (E. v1 E. v2 E. v3 E. v4 (A /\ P) <-> Pt)" (elim 4 #t))
 		(define n1S '(ax_mp ir_czIsSet (ax_mp ir_czIsSet ir_pairIsSet)))
 		(theorem F sxbi_neSS ((e set)) #"~ ir_eSet e = ir_eStore8"
 			`(mt (Lsyl ir_eqcom (Lsyl anl (Lmpd Lid (La1i (ax_mp ir_czIsSet (ax_mp ir_czIsSet (ax_mp ir_setIsSet (ax_mp ,n1S ir_pairInjC))))))))
@@ -416,8 +464,10 @@
 					(cod (fold (λ (acc i) `(Lmpd ,(h (+ k i 1) N) ,acc)) `(La1i (!! ,cthm i y z b a c d hE)) (iota0 p)))
 					(old (fold (λ (acc i) `(Lmpd ,(h (+ i 1) N) ,acc)) `(La1i ,othm) (iota0 (+ 1 (length sets)))))
 					(tys (map ty vs))
-					(eq `(mEqTrd (Lsyl ,ce ,(h k N)) ,(appc (take tys nhead) (fold (λ (acc t) `(sylc sx_isList_Cons ,t ,acc))
-						'(La1i sx_isList_Nil) (reverse (drop tys nhead)))))))
+					(eq (if nhead
+						`(mEqTrd ,(if (null? sxh) `(La1i ,ce) `(Lsyl ,ce ,(h k N))) ,(appc (take tys nhead) (fold (λ (acc t) `(sylc sx_isList_Cons ,t ,acc))
+							'(La1i sx_isList_Nil) (reverse (drop tys nhead)))))
+						(if (null? sxh) `(La1i ,ce) `(Lsyl ,ce ,(h k N))))))
 				(cons
 					(cat "bk_node L J M T = " ctor " -> " (string-concatenate (map (λ (s) (cat "ir_isSet " s " -> ")) sets))
 						(string-concatenate (map (λ (s) (cat s " -> ")) sxh))
@@ -541,4 +591,539 @@
 				(bound i y z b a c d x l w v r x0 y0 z0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 q1 q2 q3 q4 q5 q6 q7 set)
 				(hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)") (hS #"a ec. Ty -> sx_sized a")
 				(hD #"p4c_direct L D J M T X0 r <-> r = R0"))
-			(car bSt) (cdr bSt))))
+			(car bSt) (cdr bSt))
+		# op: the function tags by number and payload (none, a set, a pair of sets), and their distinctness
+		(define tags '((C1 0 v) (C64 1 v) (Eq 2 z) (Add 3 z) (Sub 4 z) (Zext 5 z) (Load8 6 z) (Get 7 v) (Addr 8 p) (Mem 9 v)
+			(Table 10 p) (LtU 11 z) (Trunc 12 z) (Shr 13 z) (Shl 14 z)))
+		(define (nset k) (if (= k 0) 'ir_czIsSet `(ax_mp ,(nset (- k 1)) ir_sIsSet)))
+		(define (nne i j)
+			(cond ((= i 0) 'ir_catZNe) ((= j 0) '(mt ir_eqcom ir_catZNe))
+				(else `(ir_catSNe ,(nne (- i 1) (- j 1)) ,(nset (- i 1)) ,(nset (- j 1))))))
+		(define (pset k) (cond ((eq? k 'z) 'ir_czIsSet) ((eq? k 'v) 'ir_setIsSet) (else (pS 'ir_setIsSet 'ir_setIsSet))))
+		(define (tne t0 t)
+			(lets ((a (cdr (assq t0 tags))) (b (cdr (assq t tags))))
+				`(ax_mp ,(nne (car a) (car b)) (ax_mp ,(pset (cadr b)) (ax_mp ,(nset (car b))
+					(ax_mp ,(pset (cadr a)) (ax_mp ,(nset (car a)) ir_pairNe1)))))))
+		(theorem F sxbi_nan ((G a b wff) (h #"G /\ a -> ~ b")) #"G -> ~ (a /\ b)" '(sylibr notan2 (exp h)))
+		(theorem F sxbi_anTr ((G a b wff) (h #"G -> b")) #"G -> (a /\ b <-> a)"
+			'(ibid (La1i anl) (exp (iand anr (Lsyl h anl)))))
+		# a formula of `f`: `(f Tag)`, `(w)` free of `f`, `(u)` p4c_unary, `or`, `an`, `ex`; under `G -> f = F0`, F0 of tag
+		# `t0`: (T . G -> it), (F . G -> ~ it), (K . G -> (it <-> what is left)) or (U) unchanged
+		(define (simp t t0 gf)
+			(define (go t)
+				(lets ((op (car t)))
+					(cond
+						((eq? op 'f)
+							(cond ((not (eq? (cadr t) t0)) (cons 'F `(Lsyl (bkS_nNe ,(tne t0 (cadr t))) ,gf)))
+								((eq? (caddr (assq t0 tags)) 'z) (cons 'T gf))
+								(else '(U))))
+						((eq? op 'w) '(U))
+						((eq? op 'u) (go '(or (or (or (f Shr) (f Shl)) (f Zext)) (f Trunc))))
+						((eq? op 'ex)
+							(lets ((r (go (cadr t))) (k (car r)) (p (cdr r)))
+								(cond ((eq? k 'F) (cons 'F `(nexd ,p))) ((eq? k 'T) (cons 'T `(Lsyl iex ,p)))
+									((eq? k 'K) (cons 'K `(exeqd ,p))) (else r))))
+						(else
+							(lets ((ra (go (cadr t))) (rb (go (caddr t))) (ka (car ra)) (kb (car rb)) (pa (cdr ra)) (pb (cdr rb)))
+								(if (eq? op 'or)
+									(cond ((eq? ka 'T) (cons 'T `(Lsyl orl ,pa))) ((eq? kb 'T) (cons 'T `(Lsyl orr ,pb)))
+										((and (eq? ka 'F) (eq? kb 'F)) (cons 'F `(sem_orN ,pa ,pb)))
+										((eq? ka 'F) (cons 'K (if (eq? kb 'U) `(sem_orFl ,pa) `(bitrd (sem_orFl ,pa) ,pb))))
+										((eq? kb 'F) (cons 'K (if (eq? ka 'U) `(sem_orF ,pb) `(bitrd (sem_orF ,pb) ,pa))))
+										((and (eq? ka 'U) (eq? kb 'U)) '(U))
+										(else (cons 'K (cond ((eq? ka 'U) `(oreq2d ,pb)) ((eq? kb 'U) `(oreq1d ,pa)) (else `(oreqd ,pa ,pb))))))
+									(cond ((eq? ka 'F) (cons 'F `(sem_nanl ,pa))) ((eq? kb 'F) (cons 'F `(sem_nanr ,pb)))
+										((and (eq? ka 'T) (eq? kb 'T)) (cons 'T `(iand ,pa ,pb)))
+										((eq? ka 'T) (cons 'K (if (eq? kb 'U) `(sem_anTl ,pa) `(bitrd (sem_anTl ,pa) ,pb))))
+										((eq? kb 'T) (cons 'K (if (eq? ka 'U) `(sxbi_anTr ,pb) `(bitrd (sxbi_anTr ,pb) ,pa))))
+										((and (eq? ka 'U) (eq? kb 'U)) '(U))
+										(else (cons 'K (cond ((eq? ka 'U) `(aneq2d ,pb)) ((eq? kb 'U) `(aneq1d ,pa))
+											(else `(aneqd ,pa ,pb))))))))))))
+			(go t))
+		# the op bodies of `p4c_ins0` and `p4c_ins1`
+		(define op-b0
+			'(or (or (or (or (ex (an (or (f C1) (f C64)) (w))) (ex (ex (an (f Addr) (w))))) (ex (ex (an (f Table) (w)))))
+					(an (or (ex (or (f C1) (f C64))) (or (ex (ex (f Addr))) (ex (ex (f Table))))) (w)))
+				(ex (ex (an (w) (or (or (or (or (or (an (or (or (f Add) (f Sub)) (f Eq)) (w)) (an (f Add) (w))) (an (f Sub) (w)))
+					(an (or (f Add) (f Sub)) (w))) (an (f Eq) (w))) (or (ex (an (f Get) (w))) (an (f LtU) (w)))))))))
+		(define op-b1 '(or (or (ex (an (f Mem) (w))) (an (u) (ex (an (w) (w))))) (an (f Load8) (w))))
+		# `p4c_ins` of the node `ir_op f0 a0 k0` (hypothesis 1 of n) with `f0 = F0` (2), F0 of tag t0, live in `ins1` if
+		# `one`; `man` reduces what is left of the body under H: G, f = f0, a = a0, k = k0
+		(define (op-old t0 n one man)
+			(lets ((gN (h 1 n)) (gF (h 2 n))
+					(fEq `(mEqTrd ,(ss `(Lsyl anl (Lsyl anl (Lsyl sem_injO (sylc ir_eqtr3 (Lsyl ,gN anl) anr))))) (Lsyl ,gF anl)))
+					(refute (λ (b) `(nexd (nexd (nexd (sxbi_nan ,(cdr (simp b t0 fEq))))))))
+					(gH `(mEqTrd ,(h 2 4) (Lsyl ,gF ,(h 1 4))))
+					(injO (λ (p) `(Lsyl sem_injO (sylc ir_eqtr3 (Lsyl ,gN anl) ,p))))
+					(ss3 '(La1i ir_setIsSet))
+					(hB3 `(exp (iand (iand ,(ss `(Lsyl anl (Lsyl anl ,(injO 'anr)))) ,(ss `(Lsyl anr (Lsyl anl ,(injO 'anr)))))
+						,(ss `(Lsyl anr ,(injO 'anr))))))
+					(hX3 `(exp (exp (exp (mEqTrd (Lsyl ,gN ,(h 1 4)) (sylc ir_pairEq ,refl (sylc ir_pairEq (opsSym ,(h 2 4))
+						(sylc ir_pairEq (opsSym ,(h 3 4)) (opsSym ,(h 4 4))))))))))
+					(live (λ (b) `(!! sxbi_e3 f a k f1 a1 k1 ,ss3 ,ss3 ,ss3 ,hB3 ,hX3
+						(exp (exp (exp (bitrd ,(cdr (simp b t0 gH)) ,man)))))))
+					(nE (nxg 3 'sem_neOE gN)))
+				(if one
+					`(bitrd (sem_orFl (sem_orN (sem_orN (sem_orN (sem_orN ,(refute op-b0) ,nE) ,(nxg 1 'sem_neOX gN))
+							,(nxg 2 'sem_neOJ gN)) ,(nxg 3 'sem_neOB gN)))
+						(bitrd (sem_orF ,nE) ,(live op-b1)))
+					`(bitrd (sem_orF (sem_orN ,(refute op-b1) ,nE))
+						(bitrd (sem_orF ,(nxg 3 'sem_neOB gN)) (bitrd (sem_orF ,(nxg 2 'sem_neOJ gN))
+							(bitrd (sem_orF ,(nxg 1 'sem_neOX gN)) (bitrd (sem_orF ,nE) ,(live op-b0)))))))))
+		(theorem F sxbi_injL2 ((x0 y0 x y set)) #"ir_l2 x0 y0 = ir_l2 x y -> x = x0 /\ y = y0"
+			(lets ((s1 '(ax_mp ir_czIsSet (ax_mp ir_setIsSet ir_pairIsSet)))
+					(ij (λ (a b) `(La1i (ax_mp ,b (ax_mp ir_setIsSet (ax_mp ,a (ax_mp ir_setIsSet ir_pairInjC)))))))
+					(c1 `(Lmpd Lid ,(ij s1 s1)))
+					(c2 `(Lmpd (Lsyl anr ,c1) ,(ij 'ir_czIsSet 'ir_czIsSet))))
+				`(iand (opsSym (Lsyl anl ,c1)) (opsSym (Lsyl anl ,c2)))))
+		# the binary ops' operand pair `a0 = ir_l2 x0 y0` (G's hypothesis 3 of 3) under H; `R` the rest's reduction from
+		# x = x0, y = y0
+		(define (op-l2 R)
+			(lets ((aH `(mEqTrd ,(h 3 4) (Lsyl ,(h 3 3) ,(h 1 4))))
+					(hB `(exp (Lsyl sxbi_injL2 (sylc ir_eqtr3 (Lsyl ,aH anl) anr))))
+					(hX `(exp (exp (mEqTrd (Lsyl ,aH ,(h 1 3)) (sylc ir_pairEq (opsSym ,(h 2 3)) (sylc ir_pairEq (opsSym ,(h 3 3)) ,refl))))))
+					(hP `(exp (exp ,(R (h 2 3) (h 3 3))))))
+				`(!! sxbi_e2 x y x1 y1 (La1i ir_setIsSet) (La1i ir_setIsSet) ,hB ,hX ,hP)))
+		# its class form: node `ir_op F0 (ir_l2 X0 Y0) K0`, F0's payload the one set `pre` if given, `fS` F0 a set, `cg`
+		# the rest's congruence
+		(define (op-l2c thm cg fS . pre)
+			(lets ((p (length pre)) (m (+ p 5)) (n (+ p 4)) (G (Ll (rep 'anl m))) (i (λ (j) (it j m))) (ix (λ (j) (i (+ p j))))
+					(Fc (if (= p 0) refl `(sylc ir_pairEq ,refl (opsSym ,(i 1)))))
+					(Fp `(mEqTrd ,Fc (opsSym ,(ix 4))))
+					(Ap `(mEqTrd (sylc ir_pairEq (opsSym ,(ix 1)) (sylc ir_pairEq (opsSym ,(ix 2)) ,refl)) (opsSym ,(ix 5))))
+					(nd `(mEqTrd (Lsyl ,(h 1 n) ,G) (sylc ir_pairEq ,refl (sylc ir_pairEq ,Fp (sylc ir_pairEq ,Ap (opsSym ,(ix 3)))))))
+					(body `(bitrd ,(app thm nd (ix 4) (ix 5)) (Lmpd ,(ix 2) (Lmpd ,(ix 1) (La1i ,cg)))))
+					(sets (append pre '(x0 y0 k0)))
+					(uses (fold (λ (acc p) `(!! opsUse ,(car p) ,(cadr p) ,acc)) body
+						(reverse (append (map (λ (j) (list (list-ref sets j) `(Lsyl ,(h (+ j 2) n) ,(gof (+ j 1))))) (iota0 (length sets)))
+							(list (list 'f0 `(La1i ,fS)) (list 'a0 `(La1i ,(pS 'ir_setIsSet (pS 'ir_setIsSet 'ir_czIsSet))))))))))
+				(exps n uses)))
+		(define xa-ld (λ (p) `(aneq2d (Lsyl Teqeq2 (Lsyl bkLc_k_bk_eLd_1 (Lsyl sxbj_xaCg ,p))))))
+		(define (bin-as N X Y op) (list (cat "bk_eLd x_rax (p4c_xa L " N " " X ")") (cat "bk_eLd x_rcx (p4c_xa L " N " " Y ")") op
+			(cat "bk_eSt x_rax (p4c_ca L " N ")")))
+		(define (bin-vs op) (list "c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)" "c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W)" op
+			"c_bk_eSt c_x_rax (c_p4c_ca X3 X6)"))
+		(define (l2n f) (cat "sx_op " f " (sx_pair U (sx_pair W sx_nil)) K"))
+		# add and sub: both loads, the operation, the store
+		(def F local sxbi_rAdd ((L N X Y Q E class)) wff
+			#"((Q = mz /\ E = bk_eLd x_rax (p4c_xa L N X)) \/ (Q = u1 /\ E = bk_eLd x_rcx (p4c_xa L N Y))) \/ (Q = u2 /\ E = bk_eAdd x_rcx x_rax) \/ (Q = Tb1 u1 /\ E = bk_eSt x_rax (p4c_ca L N))")
+		(def F local sxbi_rSub ((L N X Y Q E class)) wff
+			#"((Q = mz /\ E = bk_eLd x_rax (p4c_xa L N X)) \/ (Q = u1 /\ E = bk_eLd x_rcx (p4c_xa L N Y))) \/ (Q = u2 /\ E = bk_eSub x_rcx x_rax) \/ (Q = Tb1 u1 /\ E = bk_eSt x_rax (p4c_ca L N))")
+		(theorem F sxbi_rAddCg ((L N X Y X2 Y2 Q E class))
+			#"X = X2 -> Y = Y2 -> (sxbi_rAdd L N X Y Q E <-> sxbi_rAdd L N X2 Y2 Q E)"
+			`(exp (oreq1d (oreq1d (oreqd ,(xa-ld (h 1 2)) ,(xa-ld (h 2 2)))))))
+		(theorem F sxbi_rSubCg ((L N X Y X2 Y2 Q E class))
+			#"X = X2 -> Y = Y2 -> (sxbi_rSub L N X Y Q E <-> sxbi_rSub L N X2 Y2 Q E)"
+			`(exp (oreq1d (oreq1d (oreqd ,(xa-ld (h 1 2)) ,(xa-ld (h 2 2)))))))
+		(define (cg2 thm) (λ (px py) `(Lmpd ,py (Lmpd ,px (La1i ,thm)))))
+		(theorem F sxbi_oAdd ((L D J M T Q E class) (f0 a0 k0 x0 y0 set) (bound f a k f1 a1 k1 x y x1 y1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fAdd64 -> a0 = ir_l2 x0 y0 -> (p4c_ins L D J M T Q E <-> sxbi_rAdd L (bk_en L J M T) x0 y0 Q E)"
+			(with-dummies ,(dums 16) (exps 3 (op-old 'Add 3 #f (op-l2 (cg2 'sxbi_rAddCg))))))
+		(theorem F sxbi_oAddc ((L D J M T Q E X0 Y0 K0 class) (bound x0 y0 k0 f0 a0 f a k f1 a1 k1 x y x1 y1 set))
+			#"bk_node L J M T = ir_op ir_fAdd64 (ir_l2 X0 Y0) K0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rAdd L (bk_en L J M T) X0 Y0 Q E)"
+			(op-l2c '(!! sxbi_oAdd f a k f1 a1 k1 x y x1 y1) 'sxbi_rAddCg (pS (nset 3) 'ir_czIsSet)))
+		(theorem F sxbi_slAdd ((L N X Y Q E class)) (slots-stmt (bin-as "N" "X" "Y" "bk_eAdd x_rcx x_rax") "sxbi_rAdd L N X Y Q E")
+			(sxbs-slots 4))
+		(define cAdd (codes (bin-vs "c_bk_eAdd c_x_rcx c_x_rax") (bin-as "N" "X" "Y" "bk_eAdd x_rcx x_rax") 'sxbi_slAdd
+			"sxbi_rAdd L N X Y Q E"))
+		(theorem F sxbi_cAdd ((L N X Y X3 X6 U W Q E Ty Ed class) (bound i y z b a c d set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car cAdd) (cdr cAdd))
+		(define bAdd
+			(bridgeA "ir_op ir_fAdd64 (ir_l2 X0 Y0) K0" '("X0" "Y0" "K0") '() (bin-vs "c_bk_eAdd c_x_rcx c_x_rax")
+				(bin-as en "X0" "Y0" "bk_eAdd x_rcx x_rax") 'sxbi_cAdd '(!! sxbi_oAddc x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2)
+				'sxbi_ceAdd (l2n "sx_fAdd64") #f))
+		(theorem F pub sxbi_opAdd ((L D J M T Q E X0 Y0 K0 X1 X2 X3 X4 X5 X6 X7 U W K Ty Ed class)
+				(bound i y z b a c d x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2 set)
+				(hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bAdd) (cdr bAdd))
+		(theorem F sxbi_oSub ((L D J M T Q E class) (f0 a0 k0 x0 y0 set) (bound f a k f1 a1 k1 x y x1 y1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fSub64 -> a0 = ir_l2 x0 y0 -> (p4c_ins L D J M T Q E <-> sxbi_rSub L (bk_en L J M T) x0 y0 Q E)"
+			(with-dummies ,(dums 16) (exps 3 (op-old 'Sub 3 #f (op-l2 (cg2 'sxbi_rSubCg))))))
+		(theorem F sxbi_oSubc ((L D J M T Q E X0 Y0 K0 class) (bound x0 y0 k0 f0 a0 f a k f1 a1 k1 x y x1 y1 set))
+			#"bk_node L J M T = ir_op ir_fSub64 (ir_l2 X0 Y0) K0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rSub L (bk_en L J M T) X0 Y0 Q E)"
+			(op-l2c '(!! sxbi_oSub f a k f1 a1 k1 x y x1 y1) 'sxbi_rSubCg (pS (nset 4) 'ir_czIsSet)))
+		(theorem F sxbi_slSub ((L N X Y Q E class)) (slots-stmt (bin-as "N" "X" "Y" "bk_eSub x_rcx x_rax") "sxbi_rSub L N X Y Q E")
+			(sxbs-slots 4))
+		(define cSub (codes (bin-vs "c_bk_eSub c_x_rcx c_x_rax") (bin-as "N" "X" "Y" "bk_eSub x_rcx x_rax") 'sxbi_slSub
+			"sxbi_rSub L N X Y Q E"))
+		(theorem F sxbi_cSub ((L N X Y X3 X6 U W Q E Ty Ed class) (bound i y z b a c d set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car cSub) (cdr cSub))
+		(define bSub
+			(bridgeA "ir_op ir_fSub64 (ir_l2 X0 Y0) K0" '("X0" "Y0" "K0") '() (bin-vs "c_bk_eSub c_x_rcx c_x_rax")
+				(bin-as en "X0" "Y0" "bk_eSub x_rcx x_rax") 'sxbi_cSub '(!! sxbi_oSubc x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2)
+				'sxbi_ceSub (l2n "sx_fSub64") #f))
+		(theorem F pub sxbi_opSub ((L D J M T Q E X0 Y0 K0 X1 X2 X3 X4 X5 X6 X7 U W K Ty Ed class)
+				(bound i y z b a c d x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2 set)
+				(hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bSub) (cdr bSub))
+		# eq: both loads, the difference, 1, the skip on zero, 0, the store
+		(def F local sxbi_rEq ((L N X Y Q E class)) wff
+			#"((Q = mz /\ E = bk_eLd x_rax (p4c_xa L N X)) \/ (Q = u1 /\ E = bk_eLd x_rcx (p4c_xa L N Y))) \/ ((Q = u2 /\ E = bk_eSub x_rax x_rcx) \/ (Q = Tb1 u1 /\ E = bk_eMovI x_rax u1) \/ (Q = u4 /\ E = bk_eJrcxz (Tb0 (Tb1 u4))) \/ (Q = Tb1 u2 /\ E = bk_eMovI x_rax mz) \/ (Q = Tb0 (Tb1 u1) /\ E = bk_eSt x_rax (p4c_ca L N)))")
+		(theorem F sxbi_rEqCg ((L N X Y X2 Y2 Q E class))
+			#"X = X2 -> Y = Y2 -> (sxbi_rEq L N X Y Q E <-> sxbi_rEq L N X2 Y2 Q E)"
+			`(exp (oreq1d (oreqd ,(xa-ld (h 1 2)) ,(xa-ld (h 2 2))))))
+		(theorem F sxbi_oEq ((L D J M T Q E class) (f0 a0 k0 x0 y0 set) (bound f a k f1 a1 k1 x y x1 y1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fEq64 -> a0 = ir_l2 x0 y0 -> (p4c_ins L D J M T Q E <-> sxbi_rEq L (bk_en L J M T) x0 y0 Q E)"
+			(with-dummies ,(dums 16) (exps 3 (op-old 'Eq 3 #f (op-l2 (cg2 'sxbi_rEqCg))))))
+		(theorem F sxbi_oEqc ((L D J M T Q E X0 Y0 K0 class) (bound x0 y0 k0 f0 a0 f a k f1 a1 k1 x y x1 y1 set))
+			#"bk_node L J M T = ir_op ir_fEq64 (ir_l2 X0 Y0) K0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rEq L (bk_en L J M T) X0 Y0 Q E)"
+			(op-l2c '(!! sxbi_oEq f a k f1 a1 k1 x y x1 y1) 'sxbi_rEqCg (pS (nset 2) 'ir_czIsSet)))
+		(define (eq-as N X Y)
+			(list (cat "bk_eLd x_rax (p4c_xa L " N " " X ")") (cat "bk_eLd x_rcx (p4c_xa L " N " " Y ")") "bk_eSub x_rax x_rcx"
+				"bk_eMovI x_rax u1" "bk_eJrcxz (Tb0 (Tb1 u4))" "bk_eMovI x_rax mz" (cat "bk_eSt x_rax (p4c_ca L " N ")")))
+		(define eq-vs
+			(list "c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)" "c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W)" "c_bk_eSub c_x_rax c_x_rcx"
+				"c_bk_eMovI c_x_rax (sx_B1 sx_Z)" "c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))" "c_bk_eMovI c_x_rax sx_Z"
+				"c_bk_eSt c_x_rax (c_p4c_ca X3 X6)"))
+		(theorem F sxbi_slEq ((L N X Y Q E class)) (slots-stmt (eq-as "N" "X" "Y") "sxbi_rEq L N X Y Q E")
+			(sxbs-slots 7 (list (list 1 1) (flat 5))))
+		(define cEq (codes eq-vs (eq-as "N" "X" "Y") 'sxbi_slEq "sxbi_rEq L N X Y Q E"))
+		(theorem F sxbi_cEq ((L N X Y X3 X6 U W Q E Ty Ed class) (bound i y z b a c d set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car cEq) (cdr cEq))
+		(define bEq
+			(bridgeA "ir_op ir_fEq64 (ir_l2 X0 Y0) K0" '("X0" "Y0" "K0") '() eq-vs (eq-as en "X0" "Y0") 'sxbi_cEq
+				'(!! sxbi_oEqc x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2) 'sxbi_ceEq (l2n "sx_fEq64") #f))
+		(theorem F pub sxbi_opEq ((L D J M T Q E X0 Y0 K0 X1 X2 X3 X4 X5 X6 X7 U W K Ty Ed class)
+				(bound i y z b a c d x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2 set)
+				(hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bEq) (cdr bEq))
+		# ltU: the unsigned comparison code
+		(def F local sxbi_rLt ((L N X Y Q E class)) wff #"bk_ltCode (p4c_xa L N X) (p4c_xa L N Y) (p4c_ca L N) Q E")
+		(theorem F sxbi_rLtCg ((L N X Y X2 Y2 Q E class))
+			#"X = X2 -> Y = Y2 -> (sxbi_rLt L N X Y Q E <-> sxbi_rLt L N X2 Y2 Q E)"
+			`(exp ,(car (ctree (flat 14) 0 (λ (k) (cond ((memv k '(0 8)) (xa-ld (h 1 2))) ((= k 1) (xa-ld (h 2 2))) (else '(La1i biid))))))))
+		(theorem F sxbi_oLt ((L D J M T Q E class) (f0 a0 k0 x0 y0 set) (bound f a k f1 a1 k1 x y x1 y1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fLtU64 -> a0 = ir_l2 x0 y0 -> (p4c_ins L D J M T Q E <-> sxbi_rLt L (bk_en L J M T) x0 y0 Q E)"
+			(with-dummies ,(dums 16) (exps 3 (op-old 'LtU 3 #f (op-l2 (cg2 'sxbi_rLtCg))))))
+		(theorem F sxbi_oLtc ((L D J M T Q E X0 Y0 K0 class) (bound x0 y0 k0 f0 a0 f a k f1 a1 k1 x y x1 y1 set))
+			#"bk_node L J M T = ir_op ir_fLtU64 (ir_l2 X0 Y0) K0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rLt L (bk_en L J M T) X0 Y0 Q E)"
+			(op-l2c '(!! sxbi_oLt f a k f1 a1 k1 x y x1 y1) 'sxbi_rLtCg (pS (nset 11) 'ir_czIsSet)))
+		(define (lt-as N X Y)
+			(lets ((ldX (cat "bk_eLd x_rcx (p4c_xa L " N " " X ")")) (shr "bk_eShr bk_sh63") (sub "bk_eSub x_rax x_rcx"))
+				(list ldX (cat "bk_eLd x_rax (p4c_xa L " N " " Y ")") sub shr "bk_eMovR x_rcx x_rdx" "bk_eMovR x_rax x_rcx" shr
+					"bk_eMovR x_rcx x_rax" ldX shr sub "bk_eJrcxz (Tb0 (Tb1 u4))" "bk_eMovR x_rax x_rdx" (cat "bk_eSt x_rdx (p4c_ca L " N ")"))))
+		(define lt-vs
+			(lets ((ldX "c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U)") (shr "c_bk_eShr c_bk_sh63") (sub "c_bk_eSub c_x_rax c_x_rcx"))
+				(list ldX "c_bk_eLd c_x_rax (c_p4c_xa X3 X6 W)" sub shr "c_bk_eMovR c_x_rcx c_x_rdx" "c_bk_eMovR c_x_rax c_x_rcx" shr
+					"c_bk_eMovR c_x_rcx c_x_rax" ldX shr sub "c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))"
+					"c_bk_eMovR c_x_rax c_x_rdx" "c_bk_eSt c_x_rdx (c_p4c_ca X3 X6)")))
+		(theorem F sxbi_slLt ((L N X Y Q E class)) (slots-stmt (lt-as "N" "X" "Y") "sxbi_rLt L N X Y Q E") (sxbs-slots 14))
+		(define cLt (codes lt-vs (lt-as "N" "X" "Y") 'sxbi_slLt "sxbi_rLt L N X Y Q E"))
+		(theorem F sxbi_cLt ((L N X Y X3 X6 U W Q E Ty Ed class) (bound i y z b a c d set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car cLt) (cdr cLt))
+		(define bLt
+			(bridgeA "ir_op ir_fLtU64 (ir_l2 X0 Y0) K0" '("X0" "Y0" "K0") '() lt-vs (lt-as en "X0" "Y0") 'sxbi_cLt
+				'(!! sxbi_oLtc x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2) 'sxbi_ceLt (l2n "sx_fLtU64") #f))
+		(theorem F pub sxbi_opLtU ((L D J M T Q E X0 Y0 K0 X1 X2 X3 X4 X5 X6 X7 U W K Ty Ed class)
+				(bound i y z b a c d x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2 set)
+				(hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bLt) (cdr bLt))
+		# get: the table access prefix, the indexed load, the store
+		(def F local sxbi_rGet ((L D N X Y Q E class)) wff
+			#"(p4c_mcode L D N X Y Q E \/ (Q = Tb1 (Tb1 u1) /\ E = bk_eLdx)) \/ (Q = u8 /\ E = bk_eSt x_rax (p4c_ca L N))")
+		(theorem F sxbi_rGetCg ((L D N X Y X2 Y2 Q E class))
+			#"X = X2 -> Y = Y2 -> (sxbi_rGet L D N X Y Q E <-> sxbi_rGet L D N X2 Y2 Q E)"
+			`(exp (oreq1d (oreq1d (bitrd (Lsyl sxbi_mcX ,(h 1 2)) (Lsyl sxbi_mcY ,(h 2 2)))))))
+		# `f = ir_fGet e` of `G -> f = ir_fGet e0` (`g`) pins e, then `R` from x = x0, y = y0 (H2's 2 and 3)
+		(define (get-R g)
+			(lets ((gl `(Lsyl ,g (Lsyl ,(h 1 3) anl)))
+					(injS `(ax_mp ir_setIsSet (ax_mp ,(nset 7) (ax_mp ir_setIsSet (ax_mp ,(nset 7) ir_pairInjC)))))
+					(hBe `(exp (Lsyl ir_eqcom (Lsyl anr (Lmpd (sylc ir_eqtr3 ,gl anr) (La1i ,injS))))))
+					(hXe `(exp (mEqTrd ,gl (sylc ir_pairEq ,refl (opsSym anr))))))
+				(λ (px py) `(!! sxbi_e1 e e1 (La1i ir_setIsSet) ,hBe ,hXe (exp (Lsyl ,((cg2 'sxbi_rGetCg) px py) anl))))))
+		(theorem F sxbi_oGet ((L D J M T Q E class) (f0 a0 k0 e0 x0 y0 set) (bound f a k f1 a1 k1 x y x1 y1 e e1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fGet e0 -> a0 = ir_l2 x0 y0 -> (p4c_ins L D J M T Q E <-> sxbi_rGet L D (bk_en L J M T) x0 y0 Q E)"
+			(with-dummies ,(dums 15) (exps 3 (op-old 'Get 3 #f (op-l2 (get-R `(mEqTrd ,(h 2 4) (Lsyl ,(h 2 3) ,(h 1 4)))))))))
+		(theorem F sxbi_oGetc ((L D J M T Q E E0 X0 Y0 K0 class) (bound e0 x0 y0 k0 f0 a0 f a k f1 a1 k1 x y x1 y1 e e1 set))
+			#"bk_node L J M T = ir_op (ir_fGet E0) (ir_l2 X0 Y0) K0 -> ir_isSet E0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rGet L D (bk_en L J M T) X0 Y0 Q E)"
+			(op-l2c '(!! sxbi_oGet f a k f1 a1 k1 x y x1 y1 e e1) 'sxbi_rGetCg (pS (nset 7) 'ir_setIsSet) 'e0))
+		(define (get-as N X Y)
+			(append (take (s-as N X Y "Z") 7) (list "bk_eLdx" (cat "bk_eSt x_rax (p4c_ca L " N ")"))))
+		(define get-vs (append (take s-vs 7) (list "c_bk_eLdx" "c_bk_eSt c_x_rax (c_p4c_ca X3 X6)")))
+		(theorem F sxbi_slGet ((L D N X Y Q E class)) (slots-stmt (get-as "N" "X" "Y") "sxbi_rGet L D N X Y Q E")
+			(sxbs-slots 9 (list (list (flat 7) 1) 1)))
+		(define cGet (codes get-vs (get-as "N" "X" "Y") 'sxbi_slGet "sxbi_rGet L D N X Y Q E"))
+		(theorem F sxbi_cGet ((L D N X Y X2 X3 X6 U W Q E Ty Ed class) (bound i y z b a c d set)
+				(hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car cGet) (cdr cGet))
+		(define bGet
+			(bridgeA "ir_op (ir_fGet E0) (ir_l2 X0 Y0) K0" '("E0" "X0" "Y0" "K0") '() get-vs (get-as en "X0" "Y0") 'sxbi_cGet
+				'(!! sxbi_oGetc e0 x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2 q3 q4) 'sxbi_ceGet "sx_op (sx_fGet G) (sx_pair U (sx_pair W sx_nil)) K" 7))
+		(theorem F pub sxbi_opGet ((L D J M T Q E E0 X0 Y0 K0 X1 X2 X3 X4 X5 X6 X7 G U W K Ty Ed class)
+				(bound i y z b a c d x l w v e0 x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2 q3 q4 set)
+				(hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)") (hS #"a ec. Ty -> sx_sized a"))
+			(car bGet) (cdr bGet))
+		# load8: the bounds-checked address, the byte load, the store
+		(def F local sxbi_rL8 ((L D N X Y R Q E class)) wff
+			#"(p4c_gcode (p4c_xa L N X) (p4c_xa L N Y) (p4_hlen D R) Q E \/ (Q = u10 /\ E = p4_eLoad8)) \/ (Q = Tb1 u8 /\ E = bk_eSt x_rax (p4c_ca L N))")
+		(theorem F sxbi_rL8Cg ((L D N X Y R X2 Y2 R2 Q E class))
+			#"X = X2 -> Y = Y2 -> R = R2 -> (sxbi_rL8 L D N X Y R Q E <-> sxbi_rL8 L D N X2 Y2 R2 Q E)"
+			(lets ((leaf (λ (k) (cond ((memv k '(0 5 15)) (xa-ld (h 2 3))) ((= k 14) (xa-ld (h 1 3)))
+						((= k 6) `(aneq2d (Lsyl Teqeq2 (Lsyl bkLc_k_bk_eMovI_1 (Lsyl bkLc_k_bk_fst_0 (Lsyl bkLc_k_bk_snd_0
+							(Lsyl bkLc_k_bk_at_1 ,(h 3 3))))))))
+						(else '(La1i biid))))))
+				(exps 3 `(oreq1d (oreq1d ,(car (ctree g-tree 0 leaf)))))))
+		(theorem F sxbi_ew3 ((G Pt wff) (C1 C2 C3 class) (bound v1 v2 v3 w1 w2 w3 set) (A P (wff v1 v2 v3))
+				(hS1 #"G -> ir_isSet C1") (hS2 #"G -> ir_isSet C2") (hS3 #"G -> ir_isSet C3")
+				(hB #"G -> A /\ P -> v1 = C1 /\ v2 = C2 /\ v3 = C3") (hX #"G -> v1 = C1 -> v2 = C2 -> v3 = C3 -> A")
+				(hP #"G -> v1 = C1 -> v2 = C2 -> v3 = C3 -> (P <-> Pt)"))
+			#"G -> (E. v1 E. v2 E. v3 (A /\ P) <-> Pt)" (elim 3 #t))
+		(theorem F sxbi_oL8 ((L D J M T Q E X0 R0 class) (f0 a0 k0 x0 y0 set) (bound f a k f1 a1 k1 x y r x1 y1 r1 set)
+				(hD #"p4c_direct L D J M T X0 r <-> r = R0"))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fLoad8 -> a0 = ir_l2 x0 y0 -> x0 = X0 -> ir_isSet R0 -> (p4c_ins L D J M T Q E <-> sxbi_rL8 L D (bk_en L J M T) x0 y0 R0 Q E)"
+			(lets ((g (λ (i) `(Lsyl ,(h i 5) ,(h 1 4))))
+					(aH `(mEqTrd ,(h 3 4) ,(g 3)))
+					(l2j `(Lsyl sxbi_injL2 (sylc ir_eqtr3 (Lsyl ,aH anl) (Lsyl anl anr))))
+					(xX `(mEqTrd (Lsyl anl ,l2j) (Lsyl ,(g 4) anl)))
+					(rR `(mpbid (La1i hD) (mpbid (Lsyl sxbi_dirX ,xX) (Lsyl anl anrr))))
+					(hB `(exp (iand ,l2j ,rR)))
+					(hX `(exp (exp (exp (mEqTrd (Lsyl ,aH ,(h 1 4)) (sylc ir_pairEq (opsSym ,(h 2 4)) (sylc ir_pairEq (opsSym ,(h 3 4)) ,refl)))))))
+					(xX4 `(mEqTrd ,(h 2 4) (Lsyl ,(g 4) ,(h 1 4))))
+					(dxr `(mpbird (Lsyl sxbi_dirX ,xX4) (mpbird (La1i hD) ,(h 4 4))))
+					(hP `(exp (exp (exp (bitrd (sem_anTl ,dxr) (Lmpd ,(h 4 4) (Lmpd ,(h 3 4) (Lmpd ,(h 2 4) (La1i sxbi_rL8Cg)))))))))
+					(man `(!! sxbi_ew3 x y r x1 y1 r1 (La1i ir_setIsSet) (La1i ir_setIsSet) ,(g 5) ,hB ,hX ,hP)))
+				(with-dummies ,(dums 21) (exps 5 (op-old 'Load8 5 #t man)))))
+		(theorem F sxbi_oL8c ((L D J M T Q E X0 Y0 K0 R0 class) (bound x0 y0 k0 f0 a0 f a k f1 a1 k1 x y r x1 y1 r1 set)
+				(hD #"p4c_direct L D J M T X0 r <-> r = R0"))
+			#"bk_node L J M T = ir_op ir_fLoad8 (ir_l2 X0 Y0) K0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 -> ir_isSet R0 -> (p4c_ins L D J M T Q E <-> sxbi_rL8 L D (bk_en L J M T) X0 Y0 R0 Q E)"
+			(lets ((G (Ll (rep 'anl 5))) (i (λ (j) (it j 5)))
+					(Ap `(mEqTrd (sylc ir_pairEq (opsSym ,(i 1)) (sylc ir_pairEq (opsSym ,(i 2)) ,refl)) (opsSym ,(i 5))))
+					(nd `(mEqTrd (Lsyl ,(h 1 5) ,G) (sylc ir_pairEq ,refl (sylc ir_pairEq (opsSym ,(i 4)) (sylc ir_pairEq ,Ap (opsSym ,(i 3)))))))
+					(body `(bitrd ,(app '(!! sxbi_oL8 f a k f1 a1 k1 x y r x1 y1 r1 hD) nd (i 4) (i 5) (i 1) `(Lsyl ,(h 5 5) ,G))
+						(Lmpd ,refl (Lmpd ,(i 2) (Lmpd ,(i 1) (La1i sxbi_rL8Cg))))))
+					(uses (fold (λ (acc p) `(!! opsUse ,(car p) ,(cadr p) ,acc)) body
+						(reverse (list (list 'x0 `(Lsyl ,(h 2 5) ,(gof 1))) (list 'y0 `(Lsyl ,(h 3 5) ,(gof 2)))
+							(list 'k0 `(Lsyl ,(h 4 5) ,(gof 3))) (list 'f0 `(La1i ,(pS (nset 6) 'ir_czIsSet)))
+							(list 'a0 `(La1i ,(pS 'ir_setIsSet (pS 'ir_setIsSet 'ir_czIsSet)))))))))
+				(exps 5 uses)))
+		(define (l8-as N X Y R) (append (take (st-as N X Y "Z" R) 16) (list "p4_eLoad8" (cat "bk_eSt x_rax (p4c_ca L " N ")"))))
+		(define l8-vs (append (take st-vs 16) (list "c_p4_eLoad8" "c_bk_eSt c_x_rax (c_p4c_ca X3 X6)")))
+		(theorem F sxbi_slL8 ((L D N X Y R Q E class)) (slots-stmt (l8-as "N" "X" "Y" "R") "sxbi_rL8 L D N X Y R Q E")
+			(sxbs-slots 18 (list (list g-tree 1) 1)))
+		(define cL8 (codes l8-vs (l8-as "N" "X" "Y" "R") 'sxbi_slL8 "sxbi_rL8 L D N X Y R Q E"))
+		(theorem F sxbi_cL8 ((L D N X Y R X2 X3 X6 X7 U W Q E Ty Ed class) (bound i y z b a c d set)
+				(hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car cL8) (cdr cL8))
+		(define bL8
+			(bridgeA "ir_op ir_fLoad8 (ir_l2 X0 Y0) K0" '("X0" "Y0" "K0" "R0") '() l8-vs (l8-as en "X0" "Y0" "R0") 'sxbi_cL8
+				'(!! sxbi_oL8c x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 r q1 q2 q3 hD) 'sxbi_ceL8 (l2n "sx_fLoad8") 16))
+		(theorem F pub sxbi_opLoad8 ((L D J M T Q E X0 Y0 K0 R0 X1 X2 X3 X4 X5 X6 X7 U W K Ty Ed class)
+				(bound i y z b a c d x l w v r x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2 q3 set)
+				(hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)") (hS #"a ec. Ty -> sx_sized a")
+				(hD #"p4c_direct L D J M T X0 r <-> r = R0"))
+			(car bL8) (cdr bL8))
+		# const, addr, table, mem: the value into rax, the store
+		(def F local sxbi_rC ((L N V Q E class)) wff #"(Q = mz /\ E = bk_eMovI x_rax V) \/ (Q = u1 /\ E = bk_eSt x_rax (p4c_ca L N))")
+		(theorem F sxbi_rCCg ((L N V V2 Q E class)) #"V = V2 -> (sxbi_rC L N V Q E <-> sxbi_rC L N V2 Q E)"
+			'(oreq1d (aneq2d (Lsyl Teqeq2 bkLc_k_bk_eMovI_1))))
+		(define tab (bkLc-lemma bkLc-tab 'p4c_ca mm1-undef 'sxbj_caCg))
+		(theorem F sxbi_cvCg ((L X Y class)) #"X = Y -> p4c_cv L X = p4c_cv L Y"
+			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong tab 'p4c_cv 1))))
+		(theorem F sxbi_taCg ((L D X Y class)) #"X = Y -> p4c_ta L D X = p4c_ta L D Y" '(Lsyl sxbj_caCg (Lsyl Taddeq2 Tmuleq1)))
+		(theorem F sxbi_haCg ((L D X Y class)) #"X = Y -> p4c_ha L D X = p4c_ha L D Y"
+			(mm1-proof (mm1-with-dummies (aux1 aux2 aux3 aux4 aux5 aux6 aux7 aux8 aux9 aux10 aux11 aux12) (bkLc-cong tab 'p4c_ha 2))))
+		(theorem F sxbi_hixCg ((D X Y class)) #"X = Y -> p4c_hix D X = p4c_hix D Y"
+			(mm1-proof (mm1-with-dummies (aux1) (bkLc-cong tab 'p4c_hix 1))))
+		# `E. v (f = F(v) /\ P)`, F of tag n with one set, under `g` H -> f = F(v0); `pc` H /\ v = v0 -> (P <-> Pt)
+		(define (tag1 n g v v1 pc)
+			(lets ((injS `(ax_mp ir_setIsSet (ax_mp ,(nset n) (ax_mp ir_setIsSet (ax_mp ,(nset n) ir_pairInjC)))))
+					(hB `(exp (Lsyl ir_eqcom (Lsyl anr (Lmpd (sylc ir_eqtr3 (Lsyl ,g anl) anr) (La1i ,injS))))))
+					(hX `(exp (mEqTrd (Lsyl ,g anl) (sylc ir_pairEq ,refl (opsSym anr))))))
+				`(!! sxbi_e1 ,v ,v1 (La1i ir_setIsSet) ,hB ,hX (exp ,pc))))
+		# the same with a pair of sets; `pc` under (H /\ v = v0) /\ s = s0
+		(define (tag2 n g v s v1 s1 pc)
+			(lets ((sP (pS 'ir_setIsSet 'ir_setIsSet))
+					(inj1 `(Lmpd (sylc ir_eqtr3 (Lsyl ,g anl) anr) (La1i (ax_mp ,sP (ax_mp ,(nset n) (ax_mp ,sP (ax_mp ,(nset n) ir_pairInjC)))))))
+					(inj2 `(Lmpd (Lsyl anr ,inj1) (La1i (ax_mp ir_setIsSet (ax_mp ir_setIsSet (ax_mp ir_setIsSet (ax_mp ir_setIsSet ir_pairInjC)))))))
+					(hB `(exp (iand (Lsyl ir_eqcom (Lsyl anl ,inj2)) (Lsyl ir_eqcom (Lsyl anr ,inj2)))))
+					(hX `(exp (exp (mEqTrd (Lsyl ,g ,(h 1 3)) (sylc ir_pairEq ,refl (sylc ir_pairEq (opsSym ,(h 2 3)) (opsSym ,(h 3 3)))))))))
+				`(!! sxbi_e2 ,v ,s ,v1 ,s1 (La1i ir_setIsSet) (La1i ir_setIsSet) ,hB ,hX (exp (exp ,pc)))))
+		# `E. v f = F(v)` or `E. v E. s f = F(v, s)` from `g`
+		(define (put1 v g) `(!! put ,v (exp (mEqTrd (Lsyl ,g anr) (sylc ir_pairEq ,refl ,(ss '(Lsyl eqcom anl)))))))
+		(define (put2 v s g)
+			`(!! put ,v (exp (!! put ,s (exp (mEqTrd (Lsyl ,g (Lsyl anr anr)) (sylc ir_pairEq ,refl
+				(sylc ir_pairEq ,(ss '(Lsyl eqcom (Lsyl anl anr))) ,(ss '(Lsyl eqcom anl))))))))))
+		(define gH2 `(mEqTrd ,(h 2 4) (Lsyl ,(h 2 2) ,(h 1 4))))
+		(define (pcV cg) `(aneq2d (Lsyl Teqeq2 (Lsyl bkLc_k_bk_eMovI_1 ,cg))))
+		# the class form of `ir_op F0 A0 K0`, F0's payload the sets `pre`; `cgp` the result's congruence from pre's first
+		(define (op-pc thm cgp fS . pre)
+			(lets ((p (length pre)) (m (+ p 3)) (G (Ll (rep 'anl m))) (i (λ (j) (it j m)))
+					(pl (if (= p 1) `(opsSym ,(i 1)) `(sylc ir_pairEq (opsSym ,(i 1)) (opsSym ,(i 2)))))
+					(Fp `(mEqTrd (sylc ir_pairEq ,refl ,pl) (opsSym ,(i m))))
+					(nd `(mEqTrd (Lsyl ,(h 1 m) ,G)
+						(sylc ir_pairEq ,refl (sylc ir_pairEq ,Fp (sylc ir_pairEq (opsSym ,(i (+ p 1))) (opsSym ,(i (+ p 2))))))))
+					(body `(bitrd ,(app thm nd (i m)) ,(cgp (i 1))))
+					(sets (append pre '(a0 k0)))
+					(uses (fold (λ (acc q) `(!! opsUse ,(car q) ,(cadr q) ,acc)) body
+						(reverse (append (map (λ (j) (list (list-ref sets j) `(Lsyl ,(h (+ j 2) m) ,(gof (+ j 1))))) (iota0 (length sets)))
+							(list (list 'f0 `(La1i ,fS))))))))
+				(exps m uses)))
+		(define (c-as V) (list (cat "bk_eMovI x_rax " V) (cat "bk_eSt x_rax (p4c_ca L " en ")")))
+		(define (c-vs V) (list (cat "c_bk_eMovI c_x_rax " V) "c_bk_eSt c_x_rax (c_p4c_ca X3 X6)"))
+		(theorem F sxbi_slC ((L N V Q E class)) (slots-stmt (list "bk_eMovI x_rax V" "bk_eSt x_rax (p4c_ca L N)") "sxbi_rC L N V Q E")
+			(sxbs-slots 2))
+		(define cC (codes (c-vs "Vs") (list "bk_eMovI x_rax V" "bk_eSt x_rax (p4c_ca L N)") 'sxbi_slC "sxbi_rC L N V Q E"))
+		(theorem F sxbi_cC ((L N V Vs X3 X6 Q E Ty Ed class) (bound i y z b a c d set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car cC) (cdr cC))
+		(theorem F sxbi_oC1 ((L D J M T Q E class) (f0 a0 k0 l0 set) (bound f a k f1 a1 k1 l l1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fConst1 l0 -> (p4c_ins L D J M T Q E <-> sxbi_rC L (bk_en L J M T) l0 Q E)"
+			(with-dummies ,(dums 17)
+				(exps 2 (op-old 'C1 2 #f `(oreqd ,(tag1 0 gH2 'l 'l1 (pcV 'anr)) (sem_anTl ,(put1 'l gH2)))))))
+		(theorem F sxbi_oC1c ((L D J M T Q E L0 A0 K0 class) (bound l0 a0 k0 f0 f a k f1 a1 k1 l l1 set))
+			#"bk_node L J M T = ir_op (ir_fConst1 L0) A0 K0 -> ir_isSet L0 -> ir_isSet A0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rC L (bk_en L J M T) L0 Q E)"
+			(op-pc '(!! sxbi_oC1 f a k f1 a1 k1 l l1) (λ (p) `(Lsyl sxbi_rCCg ,p)) (pS (nset 0) 'ir_setIsSet) 'l0))
+		(define bC1
+			(bridgeA "ir_op (ir_fConst1 L0) A0 K0" '("L0" "A0" "K0") '() (c-vs "V") (c-as "L0") 'sxbi_cC
+				'(!! sxbi_oC1c l0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8) 'sxbi_ceC1 "sx_op (sx_fConst1 V) A K" #f))
+		(theorem F pub sxbi_opConst1 ((L D J M T Q E L0 A0 K0 X1 X2 X3 X4 X5 X6 X7 V A K Ty Ed class)
+				(bound i y z b a c d l0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8 set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bC1) (cdr bC1))
+		(theorem F sxbi_oC64 ((L D J M T Q E class) (f0 a0 k0 l0 set) (bound f a k f1 a1 k1 l l1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fConst64 l0 -> (p4c_ins L D J M T Q E <-> sxbi_rC L (bk_en L J M T) l0 Q E)"
+			(with-dummies ,(dums 17)
+				(exps 2 (op-old 'C64 2 #f `(oreqd ,(tag1 1 gH2 'l 'l1 (pcV 'anr)) (sem_anTl ,(put1 'l gH2)))))))
+		(theorem F sxbi_oC64c ((L D J M T Q E L0 A0 K0 class) (bound l0 a0 k0 f0 f a k f1 a1 k1 l l1 set))
+			#"bk_node L J M T = ir_op (ir_fConst64 L0) A0 K0 -> ir_isSet L0 -> ir_isSet A0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rC L (bk_en L J M T) L0 Q E)"
+			(op-pc '(!! sxbi_oC64 f a k f1 a1 k1 l l1) (λ (p) `(Lsyl sxbi_rCCg ,p)) (pS (nset 1) 'ir_setIsSet) 'l0))
+		(define bC64
+			(bridgeA "ir_op (ir_fConst64 L0) A0 K0" '("L0" "A0" "K0") '() (c-vs "V") (c-as "L0") 'sxbi_cC
+				'(!! sxbi_oC64c l0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8) 'sxbi_ceC64 "sx_op (sx_fConst64 V) A K" #f))
+		(theorem F pub sxbi_opConst64 ((L D J M T Q E L0 A0 K0 X1 X2 X3 X4 X5 X6 X7 V A K Ty Ed class)
+				(bound i y z b a c d l0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8 set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bC64) (cdr bC64))
+		(theorem F sxbi_oAddr ((L D J M T Q E class) (f0 a0 k0 v0 s0 set) (bound f a k f1 a1 k1 v s v1 s1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fAddr v0 s0 -> (p4c_ins L D J M T Q E <-> sxbi_rC L (bk_en L J M T) (p4c_cv L v0) Q E)"
+			(with-dummies ,(dums 16)
+				(exps 2 (op-old 'Addr 2 #f
+					`(oreqd ,(tag2 8 gH2 'v 's 'v1 's1 (pcV `(Lsyl sxbi_cvCg ,(h 2 3)))) (sem_anTl ,(put2 'v 's gH2)))))))
+		(theorem F sxbi_oAddrc ((L D J M T Q E V0 S0 A0 K0 class) (bound v0 s0 a0 k0 f0 f a k f1 a1 k1 v s v1 s1 set))
+			#"bk_node L J M T = ir_op (ir_fAddr V0 S0) A0 K0 -> ir_isSet V0 -> ir_isSet S0 -> ir_isSet A0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rC L (bk_en L J M T) (p4c_cv L V0) Q E)"
+			(op-pc '(!! sxbi_oAddr f a k f1 a1 k1 v s v1 s1) (λ (p) `(Lsyl sxbi_rCCg (Lsyl sxbi_cvCg ,p)))
+				(pS (nset 8) (pS 'ir_setIsSet 'ir_setIsSet)) 'v0 's0))
+		(define bAddr
+			(bridgeA "ir_op (ir_fAddr V0 S0) A0 K0" '("V0" "S0" "A0" "K0") '() (c-vs "(c_p4c_cv__at_cv_eq X1 V)") (c-as "(p4c_cv L V0)")
+				'sxbi_cC '(!! sxbi_oAddrc v0 s0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2) 'sxbi_ceAddr "sx_op (sx_fAddr V S) A K" #f))
+		(theorem F pub sxbi_opAddr ((L D J M T Q E V0 S0 A0 K0 X1 X2 X3 X4 X5 X6 X7 V S A K Ty Ed class)
+				(bound i y z b a c d v0 s0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2 set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bAddr) (cdr bAddr))
+		(theorem F sxbi_oTab ((L D J M T Q E class) (f0 a0 k0 h0 e0 set) (bound f a k f1 a1 k1 h e h1 e1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fTable h0 e0 -> (p4c_ins L D J M T Q E <-> sxbi_rC L (bk_en L J M T) (p4c_ta L D (bk_tix (p4_old D) h0)) Q E)"
+			(with-dummies ,(dums 16)
+				(exps 2 (op-old 'Table 2 #f
+					`(oreqd ,(tag2 10 gH2 'h 'e 'h1 'e1 (pcV `(Lsyl sxbi_taCg (Lsyl bkLc_k_bk_tix_1 ,(h 2 3))))) (sem_anTl ,(put2 'h 'e gH2)))))))
+		(theorem F sxbi_oTabc ((L D J M T Q E H0 C0 A0 K0 class) (bound h0 e0 a0 k0 f0 f a k f1 a1 k1 h e h1 e1 set))
+			#"bk_node L J M T = ir_op (ir_fTable H0 C0) A0 K0 -> ir_isSet H0 -> ir_isSet C0 -> ir_isSet A0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rC L (bk_en L J M T) (p4c_ta L D (bk_tix (p4_old D) H0)) Q E)"
+			(op-pc '(!! sxbi_oTab f a k f1 a1 k1 h e h1 e1) (λ (p) `(Lsyl sxbi_rCCg (Lsyl sxbi_taCg (Lsyl bkLc_k_bk_tix_1 ,p))))
+				(pS (nset 10) (pS 'ir_setIsSet 'ir_setIsSet)) 'h0 'e0))
+		(define bTab
+			(bridgeA "ir_op (ir_fTable H0 C0) A0 K0" '("H0" "C0" "A0" "K0") '() (c-vs "(c_p4c_ta X3 X2 (c_bk_tix (c_p4_old X2) H))")
+				(c-as "(p4c_ta L D (bk_tix (p4_old D) H0))") 'sxbi_cC '(!! sxbi_oTabc h0 e0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2)
+				'sxbi_ceTab "sx_op (sx_fTable H C) A K" #f))
+		(theorem F pub sxbi_opTable ((L D J M T Q E H0 C0 A0 K0 X1 X2 X3 X4 X5 X6 X7 H C A K Ty Ed class)
+				(bound i y z b a c d h0 e0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2 set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bTab) (cdr bTab))
+		(theorem F sxbi_oMem ((L D J M T Q E class) (f0 a0 k0 h0 set) (bound f a k f1 a1 k1 h h1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fMem h0 -> (p4c_ins L D J M T Q E <-> sxbi_rC L (bk_en L J M T) (p4c_ha L D (p4c_hix D h0)) Q E)"
+			(with-dummies ,(dums 17)
+				(exps 2 (op-old 'Mem 2 #t (tag1 9 gH2 'h 'h1 '(Lsyl sxbi_rCCg (Lsyl sxbi_haCg (Lsyl sxbi_hixCg anr))))))))
+		(theorem F sxbi_oMemc ((L D J M T Q E H0 A0 K0 class) (bound h0 a0 k0 f0 f a k f1 a1 k1 h h1 set))
+			#"bk_node L J M T = ir_op (ir_fMem H0) A0 K0 -> ir_isSet H0 -> ir_isSet A0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rC L (bk_en L J M T) (p4c_ha L D (p4c_hix D H0)) Q E)"
+			(op-pc '(!! sxbi_oMem f a k f1 a1 k1 h h1) (λ (p) `(Lsyl sxbi_rCCg (Lsyl sxbi_haCg (Lsyl sxbi_hixCg ,p))))
+				(pS (nset 9) 'ir_setIsSet) 'h0))
+		(define bMem
+			(bridgeA "ir_op (ir_fMem H0) A0 K0" '("H0" "A0" "K0") '() (c-vs "(c_p4c_ha X3 X2 (c_p4c_hix X2 H))")
+				(c-as "(p4c_ha L D (p4c_hix D H0))") 'sxbi_cC '(!! sxbi_oMemc h0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8)
+				'sxbi_ceMem "sx_op (sx_fMem H) A K" #f))
+		(theorem F pub sxbi_opMem ((L D J M T Q E H0 A0 K0 X1 X2 X3 X4 X5 X6 X7 H A K Ty Ed class)
+				(bound i y z b a c d h0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8 set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bMem) (cdr bMem))
+		# unary: the operand into the register `R`, the operation `O`, the store from `R`
+		(def F local sxbi_rU ((L N R O X Q E class)) wff
+			#"(Q = mz /\ E = bk_eLd R (p4c_xa L N X)) \/ (Q = u1 /\ E = O) \/ (Q = u2 /\ E = bk_eSt R (p4c_ca L N))")
+		(theorem F sxbi_rUCg ((L N R O X X2 Q E class)) #"X = X2 -> (sxbi_rU L N R O X Q E <-> sxbi_rU L N R O X2 Q E)"
+			`(oreq1d (oreq1d ,(xa-ld 'Lid))))
+		(theorem F sxbi_injL1 ((x0 x set)) #"ir_l1 x0 = ir_l1 x -> x = x0"
+			'(Lsyl ir_eqcom (Lsyl anl (ax_mp ir_czIsSet (ax_mp ir_setIsSet (ax_mp ir_czIsSet (ax_mp ir_setIsSet ir_pairInjC)))))))
+		# the unary tag t0's register (`reg`) and operation (`op`) from H2 -> f = F0
+		(define (un-old t0 reg op)
+			(lets ((gH `(mEqTrd ,(h 2 4) (Lsyl ,(h 2 3) ,(h 1 4))))
+					(aH `(mEqTrd ,(h 3 4) (Lsyl ,(h 3 3) ,(h 1 4))))
+					(gf `(Lsyl ,gH anl))
+					(ne (λ (t) `(Lsyl (bkS_nNe ,(tne t0 t)) ,gf)))
+					(rg (reg gf ne)) (o (op gf ne))
+					(hB `(exp (Lsyl sxbi_injL1 (sylc ir_eqtr3 (Lsyl ,aH anl) anr))))
+					(hX `(exp (mEqTrd (Lsyl ,aH anl) (sylc ir_pairEq (opsSym anr) ,refl))))
+					(pc `(oreqd (oreqd (aneq2d (Lsyl Teqeq2 (mEqTrd (Lsyl bkLc_k_bk_eLd_0 ,rg) (Lsyl bkLc_k_bk_eLd_1 (Lsyl sxbj_xaCg anr)))))
+						(aneq2d (Lsyl Teqeq2 ,o))) (aneq2d (Lsyl Teqeq2 (Lsyl bkLc_k_bk_eSt_0 ,rg))))))
+				(op-old t0 3 #t `(!! sxbi_e1 x x1 (La1i ir_setIsSet) ,hB ,hX (exp ,pc)))))
+		(define (reg-c gf ne) `(Lsyl wr_iteT (Lsyl orl ,gf)))
+		(define (reg-c2 gf ne) `(Lsyl wr_iteT (Lsyl orr ,gf)))
+		(define (reg-a gf ne) `(Lsyl wr_iteF (sem_orN ,(ne 'Shr) ,(ne 'Shl))))
+		(define (op-shr gf ne) `(Lsyl wr_iteT ,gf))
+		(define (op-shl gf ne) `(mEqTrd (Lsyl wr_iteF ,(ne 'Shr)) (Lsyl wr_iteT ,gf)))
+		(define (op-zx gf ne) `(mEqTrd (Lsyl wr_iteF ,(ne 'Shr)) (Lsyl wr_iteF ,(ne 'Shl))))
+		# its class form: node `ir_op F0 (ir_l1 X0) K0`
+		(define (op-l1c thm fS)
+			(lets ((G (Ll (rep 'anl 4))) (i (λ (j) (it j 4)))
+					(Ap `(mEqTrd (sylc ir_pairEq (opsSym ,(i 1)) ,refl) (opsSym ,(i 4))))
+					(nd `(mEqTrd (Lsyl ,(h 1 3) ,G) (sylc ir_pairEq ,refl (sylc ir_pairEq (opsSym ,(i 3)) (sylc ir_pairEq ,Ap (opsSym ,(i 2)))))))
+					(body `(bitrd ,(app thm nd (i 3) (i 4)) (Lsyl sxbi_rUCg ,(i 1))))
+					(uses (fold (λ (acc q) `(!! opsUse ,(car q) ,(cadr q) ,acc)) body
+						(reverse (list (list 'x0 `(Lsyl ,(h 2 3) ,(gof 1))) (list 'k0 `(Lsyl ,(h 3 3) ,(gof 2))) (list 'f0 `(La1i ,fS))
+							(list 'a0 `(La1i ,(pS 'ir_setIsSet 'ir_czIsSet))))))))
+				(exps 3 uses)))
+		(define u-as (list "bk_eLd R (p4c_xa L N X)" "O" "bk_eSt R (p4c_ca L N)"))
+		(define (u-as0 R O) (list (cat "bk_eLd " R " (p4c_xa L " en " X0)") O (cat "bk_eSt " R " (p4c_ca L " en ")")))
+		(define (u-vs R O) (list (cat "c_bk_eLd " R " (c_p4c_xa X3 X6 U)") O (cat "c_bk_eSt " R " (c_p4c_ca X3 X6)")))
+		(theorem F sxbi_slU ((L N R O X Q E class)) (slots-stmt u-as "sxbi_rU L N R O X Q E") (sxbs-slots 3))
+		(define cU (codes (u-vs "Rs" "Os") u-as 'sxbi_slU "sxbi_rU L N R O X Q E"))
+		(theorem F sxbi_cU ((L N R O X Rs Os X3 X6 U Q E Ty Ed class) (bound i y z b a c d set)
+				(hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car cU) (cdr cU))
+		(define (un-b ir R O sR sO ce n othm)
+			(bridgeA (cat "ir_op " ir " (ir_l1 X0) K0") '("X0" "K0") '() (u-vs sR sO) (u-as0 R O) 'sxbi_cU othm ce
+				(cat "sx_op " n " (sx_pair U sx_nil) K") #f))
+		(theorem F sxbi_oShr ((L D J M T Q E class) (f0 a0 k0 x0 set) (bound f a k f1 a1 k1 x x1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fShr32 -> a0 = ir_l1 x0 -> (p4c_ins L D J M T Q E <-> sxbi_rU L (bk_en L J M T) x_rcx (bk_eShr u20) x0 Q E)"
+			(with-dummies ,(dums 17) (exps 3 (un-old 'Shr reg-c op-shr))))
+		(theorem F sxbi_oShrc ((L D J M T Q E X0 K0 class) (bound x0 k0 f0 a0 f a k f1 a1 k1 x x1 set))
+			#"bk_node L J M T = ir_op ir_fShr32 (ir_l1 X0) K0 -> ir_isSet X0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rU L (bk_en L J M T) x_rcx (bk_eShr u20) X0 Q E)"
+			(op-l1c '(!! sxbi_oShr f a k f1 a1 k1 x x1) (pS (nset 13) 'ir_czIsSet)))
+		(define bShr (un-b "ir_fShr32" "x_rcx" "bk_eShr u20" "c_x_rcx" "c_bk_eShr (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))"
+			'sxbi_ceShr "sx_fShr32" '(!! sxbi_oShrc x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8)))
+		(theorem F pub sxbi_opShr ((L D J M T Q E X0 K0 X1 X2 X3 X4 X5 X6 X7 U K Ty Ed class)
+				(bound i y z b a c d x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bShr) (cdr bShr))
+		(theorem F sxbi_oShl ((L D J M T Q E class) (f0 a0 k0 x0 set) (bound f a k f1 a1 k1 x x1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fShl32 -> a0 = ir_l1 x0 -> (p4c_ins L D J M T Q E <-> sxbi_rU L (bk_en L J M T) x_rcx p4_eShl32 x0 Q E)"
+			(with-dummies ,(dums 17) (exps 3 (un-old 'Shl reg-c2 op-shl))))
+		(theorem F sxbi_oShlc ((L D J M T Q E X0 K0 class) (bound x0 k0 f0 a0 f a k f1 a1 k1 x x1 set))
+			#"bk_node L J M T = ir_op ir_fShl32 (ir_l1 X0) K0 -> ir_isSet X0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rU L (bk_en L J M T) x_rcx p4_eShl32 X0 Q E)"
+			(op-l1c '(!! sxbi_oShl f a k f1 a1 k1 x x1) (pS (nset 14) 'ir_czIsSet)))
+		(define bShl (un-b "ir_fShl32" "x_rcx" "p4_eShl32" "c_x_rcx" "c_p4_eShl32" 'sxbi_ceShl "sx_fShl32"
+			'(!! sxbi_oShlc x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8)))
+		(theorem F pub sxbi_opShl ((L D J M T Q E X0 K0 X1 X2 X3 X4 X5 X6 X7 U K Ty Ed class)
+				(bound i y z b a c d x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bShl) (cdr bShl))
+		(theorem F sxbi_oZx ((L D J M T Q E class) (f0 a0 k0 x0 set) (bound f a k f1 a1 k1 x x1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fZext8 -> a0 = ir_l1 x0 -> (p4c_ins L D J M T Q E <-> sxbi_rU L (bk_en L J M T) x_rax p4_eZx8 x0 Q E)"
+			(with-dummies ,(dums 17) (exps 3 (un-old 'Zext reg-a op-zx))))
+		(theorem F sxbi_oZxc ((L D J M T Q E X0 K0 class) (bound x0 k0 f0 a0 f a k f1 a1 k1 x x1 set))
+			#"bk_node L J M T = ir_op ir_fZext8 (ir_l1 X0) K0 -> ir_isSet X0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rU L (bk_en L J M T) x_rax p4_eZx8 X0 Q E)"
+			(op-l1c '(!! sxbi_oZx f a k f1 a1 k1 x x1) (pS (nset 5) 'ir_czIsSet)))
+		(define bZx (un-b "ir_fZext8" "x_rax" "p4_eZx8" "c_x_rax" "c_p4_eZx8" 'sxbi_ceZx "sx_fZext8"
+			'(!! sxbi_oZxc x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8)))
+		(theorem F pub sxbi_opZext8 ((L D J M T Q E X0 K0 X1 X2 X3 X4 X5 X6 X7 U K Ty Ed class)
+				(bound i y z b a c d x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bZx) (cdr bZx))
+		(theorem F sxbi_oTr ((L D J M T Q E class) (f0 a0 k0 x0 set) (bound f a k f1 a1 k1 x x1 set))
+			#"bk_node L J M T = ir_op f0 a0 k0 -> f0 = ir_fTrunc8 -> a0 = ir_l1 x0 -> (p4c_ins L D J M T Q E <-> sxbi_rU L (bk_en L J M T) x_rax p4_eZx8 x0 Q E)"
+			(with-dummies ,(dums 17) (exps 3 (un-old 'Trunc reg-a op-zx))))
+		(theorem F sxbi_oTrc ((L D J M T Q E X0 K0 class) (bound x0 k0 f0 a0 f a k f1 a1 k1 x x1 set))
+			#"bk_node L J M T = ir_op ir_fTrunc8 (ir_l1 X0) K0 -> ir_isSet X0 -> ir_isSet K0 -> (p4c_ins L D J M T Q E <-> sxbi_rU L (bk_en L J M T) x_rax p4_eZx8 X0 Q E)"
+			(op-l1c '(!! sxbi_oTr f a k f1 a1 k1 x x1) (pS (nset 12) 'ir_czIsSet)))
+		(define bTr (un-b "ir_fTrunc8" "x_rax" "p4_eZx8" "c_x_rax" "c_p4_eZx8" 'sxbi_ceTr "sx_fTrunc8"
+			'(!! sxbi_oTrc x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8)))
+		(theorem F pub sxbi_opTrunc8 ((L D J M T Q E X0 K0 X1 X2 X3 X4 X5 X6 X7 U K Ty Ed class)
+				(bound i y z b a c d x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 set) (hE #"a ec. Ty -> ws_isSet (sxb_ap Ed a)"))
+			(car bTr) (cdr bTr))))

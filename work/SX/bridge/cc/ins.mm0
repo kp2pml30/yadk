@@ -17,6 +17,63 @@ theorem sxbi_ceBr (X1 X2 X3 X4 X5 X6 X7 U B C: class): $ c_p4c_ins__at_cv_eq X1 
   sx_Cons (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U)) (sx_Cons (c_bk_eJrcxz (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))))
   (sx_Cons (c_bk_eMovI c_x_rcx (c_bk_addr (c_p4c_idx X1 X4 X5 (sx_B1 sx_Z) sx_Z))) (sx_Cons c_bk_eJmp
   (sx_Cons (c_bk_eMovI c_x_rcx (c_bk_addr (c_p4c_idx X1 X4 (nat_inc X5) sx_Z sx_Z))) (sx_Cons c_bk_eJmp sx_Nil))))) $;
+theorem sxbi_ceAdd (X1 X2 X3 X4 X5 X6 X7 U W K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fAdd64 (sx_pair U (sx_pair W sx_nil)) K) =
+  sx_Cons (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)) (sx_Cons (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W))
+  (sx_Cons (c_bk_eAdd c_x_rcx c_x_rax) (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil))) $;
+theorem sxbi_ceSub (X1 X2 X3 X4 X5 X6 X7 U W K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fSub64 (sx_pair U (sx_pair W sx_nil)) K) =
+  sx_Cons (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)) (sx_Cons (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W))
+  (sx_Cons (c_bk_eSub c_x_rcx c_x_rax) (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil))) $;
+theorem sxbi_ceEq (X1 X2 X3 X4 X5 X6 X7 U W K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fEq64 (sx_pair U (sx_pair W sx_nil)) K) =
+  sx_Cons (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)) (sx_Cons (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W))
+  (sx_Cons (c_bk_eSub c_x_rax c_x_rcx) (sx_Cons (c_bk_eMovI c_x_rax (sx_B1 sx_Z))
+  (sx_Cons (c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (c_bk_eMovI c_x_rax sx_Z)
+  (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil)))))) $;
+theorem sxbi_ceLt (X1 X2 X3 X4 X5 X6 X7 U W K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fLtU64 (sx_pair U (sx_pair W sx_nil)) K) =
+  sx_Cons (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U)) (sx_Cons (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 W))
+  (sx_Cons (c_bk_eSub c_x_rax c_x_rcx) (sx_Cons (c_bk_eShr c_bk_sh63) (sx_Cons (c_bk_eMovR c_x_rcx c_x_rdx)
+  (sx_Cons (c_bk_eMovR c_x_rax c_x_rcx) (sx_Cons (c_bk_eShr c_bk_sh63) (sx_Cons (c_bk_eMovR c_x_rcx c_x_rax)
+  (sx_Cons (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U)) (sx_Cons (c_bk_eShr c_bk_sh63) (sx_Cons (c_bk_eSub c_x_rax c_x_rcx)
+  (sx_Cons (c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) (sx_Cons (c_bk_eMovR c_x_rax c_x_rdx)
+  (sx_Cons (c_bk_eSt c_x_rdx (c_p4c_ca X3 X6)) sx_Nil))))))))))))) $;
+theorem sxbi_ceGet (X1 X2 X3 X4 X5 X6 X7 G U W K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fGet G) (sx_pair U (sx_pair W sx_nil)) K) =
+  list_append (c_p4c_mcode X3 X2 X6 U W) (sx_Cons c_bk_eLdx (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil)) $;
+theorem sxbi_ceL8 (X1 X2 X3 X4 X5 X6 X7 U W K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fLoad8 (sx_pair U (sx_pair W sx_nil)) K) =
+  list_append (c_p4c_gcode (c_p4c_xa X3 X6 U) (c_p4c_xa X3 X6 W) (c_p4_hlen X2 (c_p4c_direct X2 X7 U)))
+    (sx_Cons c_p4_eLoad8 (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil)) $;
+theorem sxbi_ceC1 (X1 X2 X3 X4 X5 X6 X7 V A K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fConst1 V) A K) =
+  sx_Cons (c_bk_eMovI c_x_rax V) (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil) $;
+theorem sxbi_ceC64 (X1 X2 X3 X4 X5 X6 X7 V A K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fConst64 V) A K) =
+  sx_Cons (c_bk_eMovI c_x_rax V) (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil) $;
+theorem sxbi_ceAddr (X1 X2 X3 X4 X5 X6 X7 V S A K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fAddr V S) A K) =
+  sx_Cons (c_bk_eMovI c_x_rax (c_p4c_cv__at_cv_eq X1 V)) (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil) $;
+theorem sxbi_ceTab (X1 X2 X3 X4 X5 X6 X7 H C A K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fTable H C) A K) =
+  sx_Cons (c_bk_eMovI c_x_rax (c_p4c_ta X3 X2 (c_bk_tix (c_p4_old X2) H))) (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil) $;
+theorem sxbi_ceMem (X1 X2 X3 X4 X5 X6 X7 H A K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fMem H) A K) =
+  sx_Cons (c_bk_eMovI c_x_rax (c_p4c_ha X3 X2 (c_p4c_hix X2 H))) (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil) $;
+theorem sxbi_ceShr (X1 X2 X3 X4 X5 X6 X7 U K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fShr32 (sx_pair U sx_nil) K) =
+  sx_Cons (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U)) (sx_Cons (c_bk_eShr (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))))
+    (sx_Cons (c_bk_eSt c_x_rcx (c_p4c_ca X3 X6)) sx_Nil)) $;
+theorem sxbi_ceShl (X1 X2 X3 X4 X5 X6 X7 U K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fShl32 (sx_pair U sx_nil) K) =
+  sx_Cons (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U)) (sx_Cons c_p4_eShl32 (sx_Cons (c_bk_eSt c_x_rcx (c_p4c_ca X3 X6)) sx_Nil)) $;
+theorem sxbi_ceZx (X1 X2 X3 X4 X5 X6 X7 U K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fZext8 (sx_pair U sx_nil) K) =
+  sx_Cons (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)) (sx_Cons c_p4_eZx8 (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil)) $;
+theorem sxbi_ceTr (X1 X2 X3 X4 X5 X6 X7 U K: class): $
+  c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fTrunc8 (sx_pair U sx_nil) K) =
+  sx_Cons (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)) (sx_Cons c_p4_eZx8 (sx_Cons (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) sx_Nil)) $;
 --| An exit node's slots, given its three elements' typing and decoding
 theorem sxbi_exit (L D J M T Q E X0 X1 X2 X3 X4 X5 X6 X7 U Ty Ed: class) {i y z b a c d x0 x: set}
   (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
@@ -103,4 +160,179 @@ theorem sxbi_effStore8 (L D J M T Q E X0 Y0 Z0 K0 R0 X1 X2 X3 X4 X5 X6 X7 F U W 
     sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 V)) = bk_eLd x_rax (p4c_xa L (bk_en L J M T) Z0) ->
     sxb_ap Ed c_p4_eStore8 = p4_eStore8 ->
     (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_eff F (sx_pair U (sx_pair W (sx_pair V sx_nil))) K))) Q E <->
+      p4c_ins L D J M T Q E) $;
+--| An add op node's slots, given its four elements' typing and decoding
+theorem sxbi_opAdd (L D J M T Q E X0 Y0 K0 X1 X2 X3 X4 X5 X6 X7 U W K Ty Ed: class)
+  {i y z b a c d x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op ir_fAdd64 (ir_l2 X0 Y0) K0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 ->
+    c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U) e. Ty -> c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W) e. Ty ->
+    c_bk_eAdd c_x_rcx c_x_rax e. Ty -> c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)) = bk_eLd x_rax (p4c_xa L (bk_en L J M T) X0) ->
+    sxb_ap Ed (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W)) = bk_eLd x_rcx (p4c_xa L (bk_en L J M T) Y0) ->
+    sxb_ap Ed (c_bk_eAdd c_x_rcx c_x_rax) = bk_eAdd x_rcx x_rax ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fAdd64 (sx_pair U (sx_pair W sx_nil)) K))) Q E <->
+      p4c_ins L D J M T Q E) $;
+--| A sub op node's slots, given its four elements' typing and decoding
+theorem sxbi_opSub (L D J M T Q E X0 Y0 K0 X1 X2 X3 X4 X5 X6 X7 U W K Ty Ed: class)
+  {i y z b a c d x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op ir_fSub64 (ir_l2 X0 Y0) K0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 ->
+    c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U) e. Ty -> c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W) e. Ty ->
+    c_bk_eSub c_x_rcx c_x_rax e. Ty -> c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)) = bk_eLd x_rax (p4c_xa L (bk_en L J M T) X0) ->
+    sxb_ap Ed (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W)) = bk_eLd x_rcx (p4c_xa L (bk_en L J M T) Y0) ->
+    sxb_ap Ed (c_bk_eSub c_x_rcx c_x_rax) = bk_eSub x_rcx x_rax ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fSub64 (sx_pair U (sx_pair W sx_nil)) K))) Q E <->
+      p4c_ins L D J M T Q E) $;
+--| An eq op node's slots, given its seven elements' typing and decoding
+theorem sxbi_opEq (L D J M T Q E X0 Y0 K0 X1 X2 X3 X4 X5 X6 X7 U W K Ty Ed: class)
+  {i y z b a c d x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op ir_fEq64 (ir_l2 X0 Y0) K0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 ->
+    c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U) e. Ty -> c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W) e. Ty ->
+    c_bk_eSub c_x_rax c_x_rcx e. Ty -> c_bk_eMovI c_x_rax (sx_B1 sx_Z) e. Ty ->
+    c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) e. Ty -> c_bk_eMovI c_x_rax sx_Z e. Ty ->
+    c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)) = bk_eLd x_rax (p4c_xa L (bk_en L J M T) X0) ->
+    sxb_ap Ed (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W)) = bk_eLd x_rcx (p4c_xa L (bk_en L J M T) Y0) ->
+    sxb_ap Ed (c_bk_eSub c_x_rax c_x_rcx) = bk_eSub x_rax x_rcx ->
+    sxb_ap Ed (c_bk_eMovI c_x_rax (sx_B1 sx_Z)) = bk_eMovI x_rax u1 ->
+    sxb_ap Ed (c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) = bk_eJrcxz (Tb0 (Tb1 u4)) ->
+    sxb_ap Ed (c_bk_eMovI c_x_rax sx_Z) = bk_eMovI x_rax mz ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fEq64 (sx_pair U (sx_pair W sx_nil)) K))) Q E <->
+      p4c_ins L D J M T Q E) $;
+--| An unsigned less-than op node's slots, given its ten distinct elements' typing and decoding
+theorem sxbi_opLtU (L D J M T Q E X0 Y0 K0 X1 X2 X3 X4 X5 X6 X7 U W K Ty Ed: class)
+  {i y z b a c d x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op ir_fLtU64 (ir_l2 X0 Y0) K0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 ->
+    c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U) e. Ty -> c_bk_eLd c_x_rax (c_p4c_xa X3 X6 W) e. Ty ->
+    c_bk_eSub c_x_rax c_x_rcx e. Ty -> c_bk_eShr c_bk_sh63 e. Ty -> c_bk_eMovR c_x_rcx c_x_rdx e. Ty ->
+    c_bk_eMovR c_x_rax c_x_rcx e. Ty -> c_bk_eMovR c_x_rcx c_x_rax e. Ty ->
+    c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z))))) e. Ty -> c_bk_eMovR c_x_rax c_x_rdx e. Ty ->
+    c_bk_eSt c_x_rdx (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U)) = bk_eLd x_rcx (p4c_xa L (bk_en L J M T) X0) ->
+    sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 W)) = bk_eLd x_rax (p4c_xa L (bk_en L J M T) Y0) ->
+    sxb_ap Ed (c_bk_eSub c_x_rax c_x_rcx) = bk_eSub x_rax x_rcx -> sxb_ap Ed (c_bk_eShr c_bk_sh63) = bk_eShr bk_sh63 ->
+    sxb_ap Ed (c_bk_eMovR c_x_rcx c_x_rdx) = bk_eMovR x_rcx x_rdx -> sxb_ap Ed (c_bk_eMovR c_x_rax c_x_rcx) = bk_eMovR x_rax x_rcx ->
+    sxb_ap Ed (c_bk_eMovR c_x_rcx c_x_rax) = bk_eMovR x_rcx x_rax ->
+    sxb_ap Ed (c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) = bk_eJrcxz (Tb0 (Tb1 u4)) ->
+    sxb_ap Ed (c_bk_eMovR c_x_rax c_x_rdx) = bk_eMovR x_rax x_rdx ->
+    sxb_ap Ed (c_bk_eSt c_x_rdx (c_p4c_ca X3 X6)) = bk_eSt x_rdx (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fLtU64 (sx_pair U (sx_pair W sx_nil)) K))) Q E <->
+      p4c_ins L D J M T Q E) $;
+--| A table get op node's slots, given its eight distinct elements' typing and decoding
+theorem sxbi_opGet (L D J M T Q E E0 X0 Y0 K0 X1 X2 X3 X4 X5 X6 X7 G U W K Ty Ed: class)
+  {i y z b a c d x l w v e0 x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2 q3 q4: set}
+  (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $) (hS: $ a ec. Ty -> sx_sized a $):
+  $ bk_node L J M T = ir_op (ir_fGet E0) (ir_l2 X0 Y0) K0 -> ir_isSet E0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 ->
+    c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W) e. Ty -> c_bk_eShr (c_bk_dk (c_p4_old X2)) e. Ty ->
+    c_bk_eJrcxz (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) e. Ty -> c_bk_eMovI c_x_rcx sx_Z e. Ty -> c_bk_eJmp e. Ty ->
+    c_bk_eLd c_x_rdx (c_p4c_xa X3 X6 U) e. Ty -> c_bk_eLdx e. Ty -> c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W)) = bk_eLd x_rcx (p4c_xa L (bk_en L J M T) Y0) ->
+    sxb_ap Ed (c_bk_eShr (c_bk_dk (c_p4_old X2))) = bk_eShr (bk_dk (p4_old D)) ->
+    sxb_ap Ed (c_bk_eJrcxz (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))) = bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1)))) ->
+    sxb_ap Ed (c_bk_eMovI c_x_rcx sx_Z) = bk_eMovI x_rcx mz -> sxb_ap Ed c_bk_eJmp = bk_eJmp ->
+    sxb_ap Ed (c_bk_eLd c_x_rdx (c_p4c_xa X3 X6 U)) = bk_eLd x_rdx (p4c_xa L (bk_en L J M T) X0) ->
+    sxb_ap Ed c_bk_eLdx = bk_eLdx ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fGet G) (sx_pair U (sx_pair W sx_nil)) K))) Q E <->
+      p4c_ins L D J M T Q E) $;
+--| A byte load op node's slots, given its eleven distinct elements' typing and decoding and the handle `R0` of its
+--| address operand
+theorem sxbi_opLoad8 (L D J M T Q E X0 Y0 K0 R0 X1 X2 X3 X4 X5 X6 X7 U W K Ty Ed: class)
+  {i y z b a c d x l w v r x0 y0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2 q3: set}
+  (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $) (hS: $ a ec. Ty -> sx_sized a $)
+  (hD: $ p4c_direct L D J M T X0 r <-> r = R0 $):
+  $ bk_node L J M T = ir_op ir_fLoad8 (ir_l2 X0 Y0) K0 -> ir_isSet X0 -> ir_isSet Y0 -> ir_isSet K0 -> ir_isSet R0 ->
+    c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W) e. Ty -> c_bk_eShr c_bk_sh63 e. Ty ->
+    c_bk_eJrcxz (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z))))) e. Ty -> c_bk_eMovI c_x_rcx sx_Z e. Ty -> c_bk_eJmp e. Ty ->
+    c_bk_eMovI c_x_rax (c_p4_hlen X2 (c_p4c_direct X2 X7 U)) e. Ty -> c_bk_eSub c_x_rax c_x_rcx e. Ty ->
+    c_bk_eMovI c_x_rax (sx_B1 sx_Z) e. Ty -> c_bk_eLd c_x_rdx (c_p4c_xa X3 X6 U) e. Ty ->
+    c_p4_eLoad8 e. Ty -> c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 W)) = bk_eLd x_rcx (p4c_xa L (bk_en L J M T) Y0) ->
+    sxb_ap Ed (c_bk_eShr c_bk_sh63) = bk_eShr bk_sh63 ->
+    sxb_ap Ed (c_bk_eJrcxz (sx_B0 (sx_B0 (sx_B1 (sx_B1 (sx_B1 sx_Z)))))) = bk_eJrcxz (Tb0 (Tb0 (Tb1 (Tb1 u1)))) ->
+    sxb_ap Ed (c_bk_eMovI c_x_rcx sx_Z) = bk_eMovI x_rcx mz -> sxb_ap Ed c_bk_eJmp = bk_eJmp ->
+    sxb_ap Ed (c_bk_eMovI c_x_rax (c_p4_hlen X2 (c_p4c_direct X2 X7 U))) = bk_eMovI x_rax (p4_hlen D R0) ->
+    sxb_ap Ed (c_bk_eSub c_x_rax c_x_rcx) = bk_eSub x_rax x_rcx ->
+    sxb_ap Ed (c_bk_eMovI c_x_rax (sx_B1 sx_Z)) = bk_eMovI x_rax u1 ->
+    sxb_ap Ed (c_bk_eLd c_x_rdx (c_p4c_xa X3 X6 U)) = bk_eLd x_rdx (p4c_xa L (bk_en L J M T) X0) ->
+    sxb_ap Ed c_p4_eLoad8 = p4_eLoad8 ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fLoad8 (sx_pair U (sx_pair W sx_nil)) K))) Q E <->
+      p4c_ins L D J M T Q E) $;
+--| The two-slot op nodes: a value into rax, then the store
+theorem sxbi_opConst1 (L D J M T Q E L0 A0 K0 X1 X2 X3 X4 X5 X6 X7 V A K Ty Ed: class)
+  {i y z b a c d l0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op (ir_fConst1 L0) A0 K0 -> ir_isSet L0 -> ir_isSet A0 -> ir_isSet K0 ->
+    c_bk_eMovI c_x_rax V e. Ty -> c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eMovI c_x_rax V) = bk_eMovI x_rax L0 ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fConst1 V) A K))) Q E <-> p4c_ins L D J M T Q E) $;
+theorem sxbi_opConst64 (L D J M T Q E L0 A0 K0 X1 X2 X3 X4 X5 X6 X7 V A K Ty Ed: class)
+  {i y z b a c d l0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op (ir_fConst64 L0) A0 K0 -> ir_isSet L0 -> ir_isSet A0 -> ir_isSet K0 ->
+    c_bk_eMovI c_x_rax V e. Ty -> c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eMovI c_x_rax V) = bk_eMovI x_rax L0 ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fConst64 V) A K))) Q E <-> p4c_ins L D J M T Q E) $;
+theorem sxbi_opAddr (L D J M T Q E V0 S0 A0 K0 X1 X2 X3 X4 X5 X6 X7 V S A K Ty Ed: class)
+  {i y z b a c d v0 s0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op (ir_fAddr V0 S0) A0 K0 -> ir_isSet V0 -> ir_isSet S0 -> ir_isSet A0 -> ir_isSet K0 ->
+    c_bk_eMovI c_x_rax (c_p4c_cv__at_cv_eq X1 V) e. Ty -> c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eMovI c_x_rax (c_p4c_cv__at_cv_eq X1 V)) = bk_eMovI x_rax (p4c_cv L V0) ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fAddr V S) A K))) Q E <-> p4c_ins L D J M T Q E) $;
+theorem sxbi_opTable (L D J M T Q E H0 C0 A0 K0 X1 X2 X3 X4 X5 X6 X7 H C A K Ty Ed: class)
+  {i y z b a c d h0 e0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8 q1 q2: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op (ir_fTable H0 C0) A0 K0 -> ir_isSet H0 -> ir_isSet C0 -> ir_isSet A0 -> ir_isSet K0 ->
+    c_bk_eMovI c_x_rax (c_p4c_ta X3 X2 (c_bk_tix (c_p4_old X2) H)) e. Ty -> c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eMovI c_x_rax (c_p4c_ta X3 X2 (c_bk_tix (c_p4_old X2) H))) = bk_eMovI x_rax (p4c_ta L D (bk_tix (p4_old D) H0)) ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fTable H C) A K))) Q E <-> p4c_ins L D J M T Q E) $;
+theorem sxbi_opMem (L D J M T Q E H0 A0 K0 X1 X2 X3 X4 X5 X6 X7 H A K Ty Ed: class)
+  {i y z b a c d h0 a0 k0 f0 p1 p2 p3 p4 p5 p6 p7 p8: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op (ir_fMem H0) A0 K0 -> ir_isSet H0 -> ir_isSet A0 -> ir_isSet K0 ->
+    c_bk_eMovI c_x_rax (c_p4c_ha X3 X2 (c_p4c_hix X2 H)) e. Ty -> c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eMovI c_x_rax (c_p4c_ha X3 X2 (c_p4c_hix X2 H))) = bk_eMovI x_rax (p4c_ha L D (p4c_hix D H0)) ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op (sx_fMem H) A K))) Q E <-> p4c_ins L D J M T Q E) $;
+--| The unary op nodes: the operand load, the operation, the store
+theorem sxbi_opShr (L D J M T Q E X0 K0 X1 X2 X3 X4 X5 X6 X7 U K Ty Ed: class)
+  {i y z b a c d x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op ir_fShr32 (ir_l1 X0) K0 -> ir_isSet X0 -> ir_isSet K0 ->
+    c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U) e. Ty -> c_bk_eShr (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))) e. Ty ->
+    c_bk_eSt c_x_rcx (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U)) = bk_eLd x_rcx (p4c_xa L (bk_en L J M T) X0) ->
+    sxb_ap Ed (c_bk_eShr (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z))))))) = bk_eShr u20 ->
+    sxb_ap Ed (c_bk_eSt c_x_rcx (c_p4c_ca X3 X6)) = bk_eSt x_rcx (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fShr32 (sx_pair U sx_nil) K))) Q E <->
+      p4c_ins L D J M T Q E) $;
+theorem sxbi_opShl (L D J M T Q E X0 K0 X1 X2 X3 X4 X5 X6 X7 U K Ty Ed: class)
+  {i y z b a c d x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op ir_fShl32 (ir_l1 X0) K0 -> ir_isSet X0 -> ir_isSet K0 ->
+    c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U) e. Ty -> c_p4_eShl32 e. Ty -> c_bk_eSt c_x_rcx (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eLd c_x_rcx (c_p4c_xa X3 X6 U)) = bk_eLd x_rcx (p4c_xa L (bk_en L J M T) X0) ->
+    sxb_ap Ed c_p4_eShl32 = p4_eShl32 ->
+    sxb_ap Ed (c_bk_eSt c_x_rcx (c_p4c_ca X3 X6)) = bk_eSt x_rcx (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fShl32 (sx_pair U sx_nil) K))) Q E <->
+      p4c_ins L D J M T Q E) $;
+theorem sxbi_opZext8 (L D J M T Q E X0 K0 X1 X2 X3 X4 X5 X6 X7 U K Ty Ed: class)
+  {i y z b a c d x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op ir_fZext8 (ir_l1 X0) K0 -> ir_isSet X0 -> ir_isSet K0 ->
+    c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U) e. Ty -> c_p4_eZx8 e. Ty -> c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)) = bk_eLd x_rax (p4c_xa L (bk_en L J M T) X0) ->
+    sxb_ap Ed c_p4_eZx8 = p4_eZx8 ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fZext8 (sx_pair U sx_nil) K))) Q E <->
+      p4c_ins L D J M T Q E) $;
+theorem sxbi_opTrunc8 (L D J M T Q E X0 K0 X1 X2 X3 X4 X5 X6 X7 U K Ty Ed: class)
+  {i y z b a c d x0 k0 f0 a0 p1 p2 p3 p4 p5 p6 p7 p8: set} (hE: $ a ec. Ty -> ws_isSet (sxb_ap Ed a) $):
+  $ bk_node L J M T = ir_op ir_fTrunc8 (ir_l1 X0) K0 -> ir_isSet X0 -> ir_isSet K0 ->
+    c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U) e. Ty -> c_p4_eZx8 e. Ty -> c_bk_eSt c_x_rax (c_p4c_ca X3 X6) e. Ty ->
+    sxb_ap Ed (c_bk_eLd c_x_rax (c_p4c_xa X3 X6 U)) = bk_eLd x_rax (p4c_xa L (bk_en L J M T) X0) ->
+    sxb_ap Ed c_p4_eZx8 = p4_eZx8 ->
+    sxb_ap Ed (c_bk_eSt c_x_rax (c_p4c_ca X3 X6)) = bk_eSt x_rax (p4c_ca L (bk_en L J M T)) ->
+    (bk_nth (sxb_irl Ed (c_p4c_ins__at_cv_eq X1 X2 X3 X4 X5 X6 X7 (sx_op sx_fTrunc8 (sx_pair U sx_nil) K))) Q E <->
       p4c_ins L D J M T Q E) $;
