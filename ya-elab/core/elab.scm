@@ -59,6 +59,20 @@
 								(all (λ (x) (let ((v (get vars x #f))) (and v (eq? (binder-kind v) 'bound)))) (binder-deps (car bs)))))
 							(bad "not a binder: " (car bs)))
 						(else (loop (cdr bs) (put vars (binder-name (car bs)) (car bs)))))))
+			# the bound variables free in e: a bound variable, a regular one's deps, an application's
+			# arguments in regular positions but the bound arguments their binders depend on
+			(define (value-deps vars e)
+				(if (symbol? e)
+					(let ((b (get vars e #f))) (cond ((not b) '()) ((eq? (binder-kind b) 'bound) (list e)) (else (binder-deps b))))
+					(let* ((bxs (zip cons (term-args (env-term env (car e))) (cdr e)))
+							(at (λ (n) (let ((p (find (λ (bx) (eq? (binder-name (car bx)) n)) bxs))) (and p (cdr p))))))
+						(fold
+							(λ (acc bx)
+								(if (eq? (binder-kind (car bx)) 'bound)
+									acc
+									(let ((bound (map at (binder-deps (car bx)))))
+										(append acc (remove (λ (v) (or (memq v acc) (memq v bound))) (value-deps vars (cdr bx)))))))
+							'() bxs))))
 			# the binders with the dummies (NAME SORT) as bound variables, or a fault, as the parser checks them
 			(define (dummies-ok vars ds)
 				(let loop ((ds ds) (vars vars))
@@ -88,12 +102,17 @@
 							((and (pair? (list-ref d 4)) (not (list-ref d 5))) (bad "a def without a value has no dummies"))
 							((not (and (list? (cadddr d)) (= (length (cadddr d)) 2) (env-sort env (car (cadddr d))))) (bad "not a type: " (cadddr d)))
 							((not (list-ref d 5)) d)
+							# mm0-c's limit of bound variables in a declaration
+							((> (+ (length (filter (λ (b) (eq? (binder-kind b) 'bound)) (caddr d))) (length (list-ref d 4))) 55)
+								(bad "a def with more than 55 bound variables and dummies, mm0-c's limit"))
 							(else
 								(let ((s (expr-sort env vars (list-ref d 5))))
 									(cond
 										((string? s) (bad s))
-										((eq? s (car (cadddr d))) d)
-										(else (bad "the value has sort " s ", not " (car (cadddr d))))))))))
+										((not (eq? s (car (cadddr d)))) (bad "the value has sort " s ", not " (car (cadddr d))))
+										((find (λ (v) (not (memq v (cadr (cadddr d))))) (value-deps vars (list-ref d 5)))
+											=> (λ (v) (bad "the value depends on " v ", which the type " (cadddr d) " does not list")))
+										(else d))))))))
 				(else
 					(let ((vars (if (= (length d) 5) (binders-ok (caddr d)) 'bad)))
 						(cond

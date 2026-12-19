@@ -40,7 +40,7 @@
 					(mpbird (Lsyl sx_indCong (mEqTrd (Lsyl rec_arg1Eq anrr) (La1i sx_arg1Node))) anrl))
 				(exp (Lmpd (Lsyl (!! sx_isNatCases a) anl) (eord (eord (exp cz) (!! opsElim a (exp c0))) (!! opsElim a (exp c1)))))))
 		# the induction hypothesis at a call t of x
-		(theorem F pub sxx_ihAt ((bound z w set) (G wff) (L P t class) (x set)
+		(theorem F pub sxx_ihAt ((bound z w set) (G (wff z)) (L P t class) (x set)
 				(h1 #"G -> A. z (iterEdge z x L -> z ec. P)") (h2 #"G -> w = t -> iterEdge w x L") (h3 #"G -> ws_isSet t"))
 			#"G -> t e. P"
 			'(Lmpd h3 (!! eximd w (exp (iand anr

@@ -1,19 +1,23 @@
 # Export of a checked SX program (SX lisp sx) to MM0 declarations (ELABORATOR.md E6.1, SX-pilot.md):
-#   (generate F (sx-export PROGRAM))   adds the program's declarations to unit F
-#   (sx-export-items ENV PROGRAM)      ((VIS DECL PROOF) ...) to add after ENV, or a message
-# A name already in ENV is taken when its declaration is the one made here, up to the names of
-# variables, else the export fails: programs share symbols and types through the units they import.
-# A dep's types and functions must be in ENV. Names (S a head, T a type, f a function, all mangled):
+#   (generate F (sx-export PROGRAM [PREFIX [DEP-PREFIXES [TYPING]]]))   adds the program's declarations to F
+#   (sx-export-items ENV PROGRAM ..)   ((VIS DECL PROOF) ...) to add after ENV, or a message
+# TYPING (default #t) makes the typing theorems, refusing a function it cannot type. A name already in ENV
+# is taken when its declaration is the one made here, up to the names of variables, else the export
+# fails: programs share symbols and types through the units they import. A dep's defs must be in ENV as
+# its export makes them. Names (S a head, T a type, f a function, all mangled):
 #   sym_S sx_S sym_S_nat sx_S_set sx_S_eq sym_S_ne_S'   (SX enc gen), heads of 1 type pairwise
 #   sxr_T (T..)  sx_isT (T.. X)  sxt_T (T..)            rule, predicate, class of values
-#   sxr_TAt (local)  sx_isT_S                           the rule at i y, an intro lemma per head
-#   f (X1 .. Xn)  f_x  f_K                              a def, a let's value, the K-th match scrutinee
-#   f__g                                                f with its function parameter at g
+#   sxr_TAt (local)  sx_isT_S  sx_isT_el(E)  sxr_TMono  sx_isTInv  sx_isTInd   rule at i y, intros, ..
+#   f (X1 .. Xn)  f_x  f__K                             a def, a let's value, the K-th scrutinee or leaf
+#   f__at_g ..  f_x__at_g ..  f__K__at_g ..             f with its function parameters at g ..
+#   fEq  fTy  fNz                                       congruence, typing, non-zero for Nat+ (hTy local)
+#   f__rc (X)  f__rc_step ..  f_eq                      recursive f on its packed arguments by (SX rec gen)
 (define-library (SX export export)
 	(import (owl toplevel)
 		(mm0 env)
 		(only (SX lisp sx) sx-mangle sx-program-deps sx-program-types sx-program-fns sx-program-instances
-			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-params sx-fn-fn-params sx-fn-body sx-reserved-prefixes)
+			sx-type-name sx-type-params sx-type-shapes sx-fn-name sx-fn-tvars sx-fn-params sx-fn-result sx-fn-fn-params sx-fn-body
+			sx-reserved-prefixes)
 		(only (SX enc gen) sx-symbol-decls sx-sym-ne-decls)
 		(only (SX rec gen) rec-fn rec-cong-table rec-cong-add)
 		(only (core mm1) with-dummies)
@@ -522,9 +526,11 @@
 
 		(define (fn-of fns name) (or (find (λ (f) (eq? (sx-fn-name f) name)) fns) (error "sx-export: no function" name)))
 
-		# the def of f with its function parameters at fpmap ((FP . G) ...), in f's order
-		(define (def-name f fpmap)
-			(apply sym (cons (mm (sx-fn-name f)) (append-map (λ (p) (list "__" (mm (cdr (assq p fpmap))))) (sx-fn-fn-params f)))))
+		# the def of f with its function parameters at fpmap ((FP . G) ...), in f's order: f__at_G..; mangled
+		# names have __ only before p or t, so __at_ and __K parse back
+		(define (instance-suffix f fpmap)
+			(apply string-append (map (λ (p) (string-append "__at_" (symbol->string (mm (cdr (assq p fpmap)))))) (sx-fn-fn-params f))))
+		(define (def-name f fpmap) (sym (mm (sx-fn-name f)) (instance-suffix f fpmap)))
 
 		(define (value-params f) (remove (λ (p) (memq (car p) (sx-fn-fn-params f))) (sx-fn-params f)))
 
@@ -686,11 +692,11 @@
 				(define (helper hname fs value ty st)
 					(let ((fs (filter (λ (x) (occurs? x value)) fs)))
 						(values (cons hname fs) (list (cons (list hname fs value ty) (car st)) (cadr st) (caddr st)))))
-				# a let's helper f_x, f_x__2 .. for later lets of x
-				(define (let-name x st)
-					(let* ((base (sym name "_" (mm x))) (k (length (filter (λ (u) (eq? u base)) (caddr st)))))
-						(values (if (= k 0) base (sym base "__" (+ k 1))) (list (car st) (cadr st) (cons base (caddr st))))))
-				(define (num-name st) (values (sym name "_" (+ (cadr st) 1)) (list (car st) (+ (cadr st) 1) (caddr st))))
+				# a let's helper f_x (the checker refuses a let name twice in 1 function), a scrutinee's or leaf's
+				# f__K; at an instance, f_x__at_G .. and f__K__at_G ..
+				(define (let-name x st) (values (sym (mm (sx-fn-name f)) "_" (mm x) (instance-suffix f fpmap)) st))
+				(define (num-name st)
+					(values (sym (mm (sx-fn-name f)) "__" (+ (cadr st) 1) (instance-suffix f fpmap)) (list (car st) (+ (cadr st) 1) (caddr st))))
 				(define (tr-list es env fs calls st)
 					(if (null? es) (values '() st)
 						(lets ((a st (tr (car es) env fs calls st)) (rest st (tr-list (cdr es) env fs calls st))) (values (cons a rest) st))))
@@ -840,19 +846,235 @@
 									core))))))
 				(if (ok? r) (cadr r) (fail no "function " name ": a recursive call that does not decrease: " (cadr r)))))
 
-		# the items of 1 function and its helpers, and TABLE with their congruences: (values ITEMS TABLE)
-		(define (fn-decls no env w fns f fpmap table)
+		# --Typing: fTy (T.. X..): <parameter types> -> <result type> (f X..), fNz: .. -> ~ f X.. = sx_Z for a
+		# Nat+ result; local hTy (hNz) per helper h. A function's INFO (LEMMA CVARS FORMALS HYPS K NZ): K the
+		# result's class, sxx_natP for Nat+, a type variable's class variable or (sxt_T ..); NZ fNz or #f
+
+		(define natP '(sxx_natP))
+		(define (strip-n s k) (string->symbol (list->string (drop (string->list (symbol->string s)) k))))
+
+		# the wff E e. K as the type's predicate
+		(define (class-pred K E)
+			(cond
+				((equal? K natP) (list 'sx_isNat E))
+				((symbol? K) (list 'wcel E K))
+				(else (append (cons (sym "sx_is" (strip-n (car K) 4)) (cdr K)) (list E)))))
+
+		# G -> class-pred K E from G -> E e. K
+		(define (from-mem K pf)
+			(cond ((equal? K natP) (list 'Lsyl 'sxx_natPE1 pf)) ((symbol? K) pf) (else (list 'Lsyl (cdr (el-names (strip-n (car K) 4))) pf))))
+
+		# G -> ws_isSet E from G -> H, H a type fact of E
+		(define (set-of-fact w h pf)
+			(cond
+				((eq? (car h) 'wcel) (list 'Lsyl 'sxx_elSet pf))
+				((assq (car h) (cdr (assq 'infos w))) => (λ (i) (list 'Lsyl 'sx_indSet (if (list-ref i 5) (list 'Lsyl 'anl pf) pf))))
+				(else (error "sx-export: no sethood of" h))))
+
+		# G -> (H[A] <-> H[B]) from G -> A = B, H a type fact of 1 term
+		(define (fact-cong no w h pf)
+			(cond
+				((eq? (car h) 'wcel) (list 'Lsyl 'sxx_elEq pf))
+				((let ((i (assq (car h) (cdr (assq 'infos w))))) (and i (not (list-ref i 5)))) (list 'Lsyl 'sx_indCong pf))
+				(else (fail no "typing: no congruence of " (car h)))))
+
+		(define (match-ty pat ty sub vars)
+			(cond
+				((not sub) #f)
+				((memq pat vars) (let ((b (assq pat sub))) (cond ((not b) (cons (cons pat ty) sub)) ((equal? (cdr b) ty) sub) (else #f))))
+				((symbol? pat) (and (eq? pat ty) sub))
+				((and (pair? ty) (eq? (car pat) (car ty)) (= (length pat) (length ty))) (fold (λ (s pt) (match-ty (car pt) (cdr pt) s vars)) sub (zip cons (cdr pat) (cdr ty))))
+				(else #f)))
+
+		(define (plain-ty ty) (if (eq? ty 'Nat+) 'Nat ty))
+
+		# the type variables an instance's function arguments fix: ((TVAR . TYPE) ...)
+		(define (instance-sub no fns f fpmap)
+			(fold
+				(λ (sub b)
+					(lets ((pty (cadr (assq (car b) (sx-fn-params f)))) (g (fn-of fns (cdr b)))
+							(gty (append (map cadr (value-params g)) (list (plain-ty (sx-fn-result g))))))
+						(if (or (pair? (sx-fn-tvars g)) (pair? (sx-fn-fn-params g)))
+							(fail no "typing of " (sx-fn-name f) ": the function argument " (sx-fn-name g) " is polymorphic or takes functions"))
+						(or (match-ty (cons '-> (map plain-ty (cdr pty))) (cons '-> gty) sub (sx-fn-tvars f))
+							(fail no "typing of " (sx-fn-name f) ": the function argument " (sx-fn-name g) " does not fit " pty))))
+				'() fpmap))
+
+		# (INFO PMAP SUB) of f at fpmap
+		(define (fn-info no fns f fpmap)
+			(lets ((name (def-name f fpmap))
+					(sub (instance-sub no fns f fpmap))
+					(tvs (remove (λ (t) (assq t sub)) (sx-fn-tvars f)))
+					(cvars (if (null? tvs) '() (param-vars tvs)))
+					(pmap (mapn cons tvs cvars))
+					(xs (map (λ (j) (sym "X" j)) (iota1 (length (value-params f)))))
+					(hyps (mapn (λ (p x) (type-pred (subst-type (cadr p) sub) x pmap)) (value-params f) xs))
+					(K (if (eq? (sx-fn-result f) 'Nat+) natP (type-class (subst-type (sx-fn-result f) sub) pmap))))
+				(list (list (sym name "Ty") cvars xs hyps K (and (equal? K natP) (sym name "Nz"))) pmap sub)))
+
+		# G -> E e. K' from G -> E e. K, or #f
+		(define (subsume K K2 pf)
+			(cond
+				((equal? K K2) pf)
+				((and (equal? K natP) (equal? K2 '(sxt_Nat))) (list 'Lsyl 'sx_isNat_el (list 'Lsyl 'sxx_natPE1 pf)))
+				((and (equal? K natP) (eq? K2 'nz)) (list 'Lsyl 'sxx_natPE2 pf))
+				(else #f)))
+
+		# the world's call: E a call of a function or helper with INFO in TYS
+		(define (call-goal tys w ctx E K)
+			(let ((info (and (pair? E) (symbol? (car E)) (assq (car E) tys))))
+				(and info
+					(lets ((info (cdr info)) (lemma (car info)) (cvars (cadr info)) (kres (list-ref info 4)) (nz (list-ref info 5))
+							(tsub (cond ((equal? kres natP) '()) ((or (eq? K 'nz) (equal? K natP)) #f) (else (match-ty kres K '() cvars)))))
+						(and tsub
+							(lets ((sub (append tsub (mapn cons (caddr info) (cdr E))))
+									(hyps (map (λ (h) (subst-term h sub)) (cadddr info))))
+								(if (any (λ (v) (and (not (assq v tsub)) (any (λ (h) (occurs? v h)) hyps))) cvars)
+									(list 'fail (str "typing: the type variables of " (car E) " are not determined"))
+									(seq (map (λ (h) (prove-hyp w ctx h)) hyps)
+										(λ (pfs)
+											(let ((ty (apply-hyps lemma pfs)))
+												(cond
+													((not (equal? kres natP)) (list 'ok (if (symbol? kres) ty (list 'Lsyl (car (el-names (strip-n (car kres) 4))) ty))))
+													((equal? K natP) (list 'ok (list 'sylc 'sxx_natPI ty (apply-hyps nz pfs))))
+													((eq? K 'nz) (list 'ok (apply-hyps nz pfs)))
+													((equal? K '(sxt_Nat)) (list 'ok (list 'Lsyl 'sx_isNat_el ty)))
+													(else (list 'fail (str "typing: " (car E) " is a Nat+, not of " K))))))))))))))
+
+		(define (typeof-of tys E)
+			(let ((info (and (pair? E) (symbol? (car E)) (assq (car E) tys))))
+				(and info (let ((K (list-ref (cdr info) 4))) (and (not (any (λ (v) (occurs? v K)) (cadr (cdr info)))) (not (memq K (cadr (cdr info)))) K)))))
+
+		(define (with-calls w tys call typeof)
+			(cons (cons 'call call) (cons (cons 'typeof typeof) w)))
+
+		(define (thm-binders cvars xs) (append (map (λ (v) (reg v 'class)) cvars) (map (λ (x) (reg x 'class)) xs)))
+
+		# G -> φ of the hypotheses' context to h1 -> .. -> φ
+		(define (close-hyps n pf) (if (= n 0) (list 'ax_mp 'tru pf) (curry n pf)))
+		(define (hyps-ctx w hyps) (ctx-of w (if (null? hyps) '((wtru)) hyps)))
+
+		(define (typing-thms name info vis pf)
+			(lets ((cvars (cadr info)) (formals (caddr info)) (hyps (cadddr info)) (K (list-ref info 4)) (E (cons name formals)))
+				(cons (list vis (list 'theorem (car info) (thm-binders cvars formals) '() (implies hyps (class-pred K E))) (close-hyps (length hyps) (from-mem K pf)))
+					(if (list-ref info 5)
+						(list (list vis (list 'theorem (list-ref info 5) (thm-binders cvars formals) '() (implies hyps (list 'wn (list 'wceq E '(sx_Z)))))
+							(close-hyps (length hyps) (list 'Lsyl 'sxx_natPE2 pf))))
+						'()))))
+
+		# fTy (and fNz) of the def NAME FORMALS = VALUE, or a message
+		(define (typing-items w tys name info value vis)
+			(lets ((cvars (cadr info)) (formals (caddr info)) (hyps (cadddr info)) (K (list-ref info 4))
+					(w (with-calls w tys (λ (w ctx E K) (call-goal tys w ctx E K)) (λ (E) (typeof-of tys E))))
+					(r (solve w (hyps-ctx w hyps) (λ (cx) (tymem w cx value K)))))
+				(if (not (eq? (car r) 'ok))
+					(str (cadr r))
+					(typing-thms name info vis (cadr r)))))
+
+		# the typing of a recursive f (n arguments packed, unary def RNAME): local RNAMETyP (T..) {x y}:
+		# x ec. {y | TY(y) -> RNAME y e. K} by rec_ind, then fTy from it
+		(define (rec-typing-items no w table tys name rname info body sites)
+			(lets ((cvars (cadr info)) (xs (caddr info)) (hyps (cadddr info)) (K (list-ref info 4)) (n (length xs))
+					(ty-of (λ (Y) (conj (mapn (λ (h j) (subst-term h (list (cons (list-ref xs (- j 1)) (proj j n Y))))) hyps (iota1 n)))))
+					(Q (λ (Y) (list 'wi (ty-of Y) (list 'wcel (list rname Y) K))))
+					(P (list 'cab 'y (Q '(cv y))))
+					(tyP (sym rname "TyP"))
+					(cong (λ (pf) (cong-walk no table (list (cons '(cv y) pf)) (Q '(cv y)) 'w 0)))
+					(fL (list (sym rname "_L")))
+					(IH (list 'wal 'z (list 'wi (list 'iterEdge 'z 'x fL) (list 'welc 'z P))))
+					(ns (length sites))
+					(xsites (map (λ (s) (cons (subst-term (car s) '((X . (cv x)))) (subst-term (cdr s) '((X . (cv x)))))) sites))
+					# a type fact of each argument at TS, then TY(pack TS) and its sethood
+					(ty-at (λ (w ctx ts k)
+						(seq (mapn (λ (h x t) (prove-hyp w ctx (subst-term h (list (cons x t))))) hyps xs ts)
+							(λ (pfs)
+								(lets ((facts (mapn (λ (h x t) (subst-term h (list (cons x t)))) hyps xs ts))
+										(sets (mapn (λ (h pf) (set-of-fact w h pf)) facts pfs))
+										(ty (if (= n 1) (car pfs)
+											(let ((ps (mapn (λ (h pf j) (list 'mpbird (fact-cong no w h (proj-pr j ts)) pf)) facts pfs (iota1 n))))
+												(fold (λ (acc p) (list 'iand acc p)) (car ps) (cdr ps)))))
+										(set (let loop ((ss sets)) (if (null? (cdr ss)) (car ss) (list 'sylc 'ws_prSet (car ss) (loop (cdr ss)))))))
+									(k ty set))))))
+					(rec-call (λ (w ctx E K2)
+						(and (pair? E) (eq? (car E) 'rec_app) (equal? (cadr E) (list (sym rname "_G")))
+							(lets ((t (caddr E))
+									(i (let loop ((ss xsites) (i 1))
+										(cond ((null? ss) #f) ((and (equal? (cdr (car ss)) t) (eq? (car (eval-wff w ctx (car (car ss)))) 't)) i) (else (loop (cdr ss) (+ i 1)))))))
+								(if (not i)
+									(list 'fail (str "typing: no call site of " rname " at " t))
+									(lets ((guard (cadr (eval-wff w ctx (car (list-ref xsites (- i 1))))))
+											(sel (let loop ((k ns) (p (list 'sylc 'rec_csI1 (list 'Lsyl guard 'anl) 'anr))) (if (<= k i) p (loop (- k 1) (list 'Lsyl 'rec_csI2 p)))))
+											(h2 (list 'exp (list 'Lsyl (list 'bi2i (list '! (sym rname "_Lat") 'w 'x)) sel))))
+										(ty-at w ctx (unpack t n)
+											(λ (ty set)
+												(let* ((ihat (list '!! 'sxx_ihAt 'z 'w (ctx-fact ctx IH) h2 set))
+														(res (list 'Lmpd ty (list 'Lsyl (list '!! 'sx_abE 'y 'v (cong 'Lid)) ihat)))
+														(pf (subsume K K2 res)))
+													(if pf (list 'ok pf) #f))))))))))
+					(w2 (with-calls w tys
+						(λ (w ctx E K2) (or (rec-call w ctx E K2) (call-goal tys w ctx E K2)))
+						(λ (E) (if (and (pair? E) (eq? (car E) 'rec_app) (equal? (cadr E) (list (sym rname "_G")))) K (typeof-of tys E)))))
+					(body (subst-term body (list (cons 'X '(cv x)) (cons 'R (list (sym rname "_G"))))))
+					(bty (solve w2 (ctx-of w2 (list IH (ty-of '(cv x)))) (λ (cx) (tymem w2 cx body K)))))
+				(if (not (eq? (car bty) 'ok))
+					(str (cadr bty))
+					(lets ((bty (cadr bty))
+							(feq (list 'sylc (sym rname "_eq") '(La1i ws_setSet) (list 'Lsyl 'sxx_elSet bty)))
+							(main (list 'mpbird (list 'Lsyl 'sxx_elEq feq) bty))
+							(hw (list 'Lsyl (fold (λ (p i) (list 'rec_csE (list '! (sym rname "_dec" i) 'x 'z) p)) 'rec_mzE (iota1 ns))
+								(list 'bi1i (list '! (sym rname "_Lat") 'z 'x))))
+							(h (list 'Lsyl (list 'bi2i (list '!! 'mBeta 'y (cong '(bi2i mSetEq)))) (list 'exp main)))
+							(typ (list 'local (list 'theorem tyP (append (map (λ (v) (reg v 'class)) cvars) (list (list 'bound 'x 'set '()) (list 'bound 'y 'set '())))
+									'() (list 'welc 'x P))
+								(list '!! 'rec_ind 'x 'z hw (list '! (sym rname "_hM") 'x 'z) h)))
+							(Y (pack xs))
+							(ctx (hyps-ctx w hyps))
+							(r (ty-at w ctx xs
+								(λ (ty set)
+									(let ((ha (list 'Lsyl (list '!! 'sx_abE 'y 'v (cong 'Lid))
+												(list 'mpbid 'sxx_elEq (list 'La1i (list 'sx_elOf (append (cons '! (cons tyP cvars)) '(a y))))))))
+										(list 'ok (list 'Lmpd ty (list 'Lsyl (list '!! 'eex 'a ha) set))))))))
+						(if (not (eq? (car r) 'ok))
+							(str (cadr r))
+							(cons typ (typing-thms name info 'pub (cadr r))))))))
+
+		# the items of 1 function and its helpers; TABLE with their congruences, TYS with their typing:
+		# (values ITEMS TABLE TYS)
+		(define (fn-decls no env w fns f fpmap table tys typing)
 			(lets ((name (def-name f fpmap))
 					(n (length (value-params f)))
 					(xs (map (λ (j) (sym "X" j)) (iota1 n)))
-					(value helpers rec (translate no fns f fpmap)))
-				(let loop ((hs helpers) (items '()) (table table))
+					(value helpers rec (translate no fns f fpmap))
+					(fi (if typing (fn-info no fns f fpmap) (list #f '() '())))
+					(info (car fi)) (pmap (cadr fi)) (sub (caddr fi))
+					(typed (λ (r what) (if (string? r) (fail no "typing of " what ": " r) r))))
+				# a helper's typing: its formals' types, the let's or scrutinee's type, a leaf's f's; a Nat as Nat+ if it is one
+				(define (helper-typing h tys)
+					(lets ((hname (car h)) (fs (cadr h))
+							(hyps (append-map
+								(λ (x)
+									(let ((j (index-of x xs)))
+										(if j
+											(list (list-ref (cadddr info) (- j 1)))
+											(let ((c (class-pred (list-ref info 4) x)))
+												(if (list-ref info 5) (list c (list 'wn (list 'wceq x '(sx_Z)))) (list c))))))
+								fs))
+							(K (if (cadddr h) (type-class (subst-type (cadddr h) sub) pmap) (list-ref info 4)))
+							(hinfo (λ (K) (list (sym hname "Ty") (cadr info) fs hyps K (and (equal? K natP) (sym hname "Nz")))))
+							(nz (and (equal? K '(sxt_Nat)) (typing-items w tys hname (hinfo natP) (caddr h) 'local)))
+							(its (if (pair? nz) nz (typed (typing-items w tys hname (hinfo K) (caddr h) 'local) hname))))
+						(values its (cons (cons hname (hinfo (if (pair? nz) natP K))) tys))))
+				(let loop ((hs helpers) (items '()) (table table) (tys tys))
 					(if (pair? hs)
-						(lets ((h (car hs)) (its table (def-items no table (car h) (cadr h) (caddr h))))
-							(loop (cdr hs) (append items its) table))
+						(lets ((h (car hs)) (its table (def-items no table (car h) (cadr h) (caddr h)))
+								(tits tys (if typing (helper-typing h tys) (values '() tys))))
+							(loop (cdr hs) (append items its tits) table tys))
 						(if (not rec)
-							(lets ((its table (def-items no table name xs value))) (values (append items its) table))
-							(lets ((rname (if (= n 1) name (sym name "_rc")))
+							(lets ((its table (def-items no table name xs value))
+									(tits (if typing (typed (typing-items w tys name info value 'pub) (sx-fn-name f)) '())))
+								(values (append items its tits) table (if typing (cons (cons name info) tys) tys)))
+							# (SX rec gen)'s f__rc_.. names: no let helper f_x or instance has __r
+							(lets ((rname (sym name "__rc"))
 									(px (mapn (λ (x j) (cons x (proj j n 'X))) xs (iota1 n)))
 									(sites (rec-sites (subst-term value px) '(wtru)))
 									(m (or (rec-measure f sites n) (fail no "function " (sx-fn-name f) ": no Nat parameter that every recursive call takes to a part of it")))
@@ -861,20 +1083,21 @@
 									(sites (rec-sites body '(wtru)))
 									(decs (mapn (λ (s k) (dec-proof no w (sx-fn-name f) s j n k)) sites (cdr m)))
 									(its (rec-fn env table rname body (list 'natv P) decs #f))
-									(table (put table rname (list (sym rname "Eq") 'c))))
-								(if (= n 1)
-									(values (append items its) table)
-									(lets ((wrap table (def-items no table name xs (list rname (pack xs))))
-											(st (list (sym rname "_step") (list (sym rname "_G")) (pack xs)))
-											(set-of (λ (k) (acc (+ n 1) k)))
-											(pset (let loop ((k 1)) (if (= k n) (set-of n) (list 'sylc 'ws_prSet (set-of k) (loop (+ k 1)))))))
-										(values
-											(append items its wrap
-												(list (list 'pub
-													(list 'theorem (sym name "_eq") (map (λ (x) (reg x 'class)) xs) '()
-														(implies (append (map (λ (x) (list 'ws_isSet x)) xs) (list (list 'ws_isSet st))) (list 'wceq (cons name xs) st)))
-													(curry (+ n 1) (list 'sylc (sym rname "_eq") pset (set-of (+ n 1)))))))
-											table)))))))))
+									(table (put table rname (list (sym rname "Eq") 'c)))
+									(wrap table
+										(lets ((wrap table (def-items no table name xs (list rname (pack xs))))
+												(st (list (sym rname "_step") (list (sym rname "_G")) (pack xs)))
+												(set-of (λ (k) (acc (+ n 1) k)))
+												(pset (let loop ((k 1)) (if (= k n) (set-of n) (list 'sylc 'ws_prSet (set-of k) (loop (+ k 1)))))))
+											(values
+												(append wrap
+													(list (list 'pub
+														(list 'theorem (sym name "_eq") (map (λ (x) (reg x 'class)) xs) '()
+															(implies (append (map (λ (x) (list 'ws_isSet x)) xs) (list (list 'ws_isSet st))) (list 'wceq (cons name xs) st)))
+														(curry (+ n 1) (list 'sylc (sym rname "_eq") pset (set-of (+ n 1)))))))
+												table)))
+									(tits (if typing (typed (rec-typing-items no w table tys name rname info body sites) (sx-fn-name f)) '())))
+								(values (append items its wrap tits) table (if typing (cons (cons name info) tys) tys))))))))
 
 		# the defs to make: ((F . FPMAP) ...), callees first; a function may call itself, not 2 each other
 		(define (fn-order no fns own roots)
@@ -911,6 +1134,7 @@
 					(class-info (λ (K) (and (pair? K) (find (λ (i) (eq? (car K) (sym "sxt_" (cadr i)))) infos))))
 					(cons-of (append-map (λ (i) (map (λ (sh) (cons (sym "sx_" (mm (car sh))) (sym "sym_" (mm (car sh))))) (list-ref i 3))) infos)))
 				(list
+					(cons 'infos infos)
 					(cons 'inv
 						(λ (F)
 							(let ((i (and (pair? F) (assq (car F) infos))))
@@ -955,17 +1179,18 @@
 					(cons 'typeof (λ (E) #f)))))
 
 		# the congruence rules of the encoding, the types and the deps' functions
-		(define (base-table env tdecls dep-fns)
+		(define (base-table env w tdecls dep-fns)
 			(rec-cong-add rec-cong-table
 				(append
-					'((sx_head sx_headEq c) (natv natvEq c))
+					'((sx_head sx_headEq c) (natv natvEq c) (wcel sxx_elEq c -))
 					(map (λ (k) (list (sym "sx_arg" k) (sym "sxx_arg" k "Eq") 'c)) (iota1 max-arity))
-					'((sx_isNat sx_indCong c))
+					(map (λ (i) (append (list (car i) 'sx_indCong) (map (λ (_) '-) (list-ref i 2)) '(c)))
+						(filter (λ (i) (not (list-ref i 5))) (cdr (assq 'infos w))))
 					(append-map (λ (t) (map (λ (sh) (cons (sym "sx_" (mm (car sh))) (cons (sym "sx_" (mm (car sh)) "_eq") (map (λ (_) 'c) (cdr sh)))))
 							(filter (λ (sh) (pair? (cdr sh))) (caddr t))))
 						tdecls)
 					(map (λ (f) (cons (mm (sx-fn-name f)) (cons (sym (mm (sx-fn-name f)) "Eq") (map (λ (_) 'c) (value-params f)))))
-						(filter (λ (f) (and (pair? (value-params f)) (null? (sx-fn-fn-params f)) (env-thm env (sym (mm (sx-fn-name f)) "Eq")))) dep-fns)))))
+						(filter (λ (f) (and (pair? (value-params f)) (env-thm env (sym (mm (sx-fn-name f)) "Eq")))) dep-fns)))))
 
 		# --The program
 
@@ -997,23 +1222,34 @@
 										(append (map sx-type-name (sx-program-types p)) (map sx-fn-name (sx-program-fns p))))))
 							all-progs))
 					(rn (λ (s) (cond ((assq s table) => cdr) (else s)))))
-				(define (ty t)
-					(cond ((symbol? t) (rn t)) ((eq? (car t) '->) (cons '-> (map ty (cdr t)))) (else (cons (rn (car t)) (map ty (cdr t))))))
-				(define (body e)
+				# a name of 2 programs is 1 type or function in the export: refused before and after renaming
+				(for-each
+					(λ (c) (cond ((duplicate (cdr c)) => (λ (n) (fail no "2 " (car c) " of the program and its deps are named " n)))))
+					(list (cons "types or functions" (map car table))
+						(cons "types or functions, after the prefixes," (map cdr table))))
+				# a type's free names renamed, not its type parameters or variables VS
+				(define (ty t vs)
+					(cond
+						((symbol? t) (if (memq t vs) t (rn t)))
+						((eq? (car t) '->) (cons '-> (map (λ (u) (ty u vs)) (cdr t))))
+						(else (cons (rn (car t)) (map (λ (u) (ty u vs)) (cdr t))))))
+				(define (body e vs)
 					(case (car e)
-						((call) (cons 'call (cons (rn (cadr e)) (map (λ (a) (if (eq? (car a) 'fn) (list 'fn (rn (cadr a))) (body a))) (cddr e)))))
-						((pcall con) (cons (car e) (cons (cadr e) (map body (cddr e)))))
-						((let) (list 'let (cadr e) (ty (caddr e)) (body (list-ref e 3)) (body (list-ref e 4))))
-						((if equal) (cons (car e) (map body (cdr e))))
-						((match) (cons 'match (cons (body (cadr e)) (cons (ty (caddr e)) (map (λ (arm) (list (car arm) (body (cadr arm)))) (cdddr e))))))
+						((call) (cons 'call (cons (rn (cadr e)) (map (λ (a) (if (eq? (car a) 'fn) (list 'fn (rn (cadr a))) (body a vs))) (cddr e)))))
+						((pcall con) (cons (car e) (cons (cadr e) (map (λ (a) (body a vs)) (cddr e)))))
+						((let) (list 'let (cadr e) (ty (caddr e) vs) (body (list-ref e 3) vs) (body (list-ref e 4) vs)))
+						((if equal) (cons (car e) (map (λ (a) (body a vs)) (cdr e))))
+						((match) (cons 'match (cons (body (cadr e) vs) (cons (ty (caddr e) vs) (map (λ (arm) (list (car arm) (body (cadr arm) vs))) (cdddr e))))))
 						(else e)))
 				(define (prog-of p)
 					(list 'sx-program '()
 						(map (λ (t) (list 'type (rn (sx-type-name t)) (sx-type-params t)
-								(map (λ (sh) (cons (car sh) (map ty (cdr sh)))) (sx-type-shapes t))))
+								(map (λ (sh) (cons (car sh) (map (λ (u) (ty u (sx-type-params t))) (cdr sh)))) (sx-type-shapes t))))
 							(sx-program-types p))
-						(map (λ (f) (list 'fn (rn (sx-fn-name f)) (list-ref f 2) (map (λ (x) (list (car x) (ty (cadr x)))) (sx-fn-params f))
-								(ty (list-ref f 4)) (sx-fn-fn-params f) (body (sx-fn-body f)) (list-ref f 7)))
+						(map (λ (f)
+								(let ((vs (sx-fn-tvars f)))
+									(list 'fn (rn (sx-fn-name f)) vs (map (λ (x) (list (car x) (ty (cadr x) vs))) (sx-fn-params f))
+										(ty (list-ref f 4) vs) (sx-fn-fn-params f) (body (sx-fn-body f) vs) (list-ref f 7))))
 							(sx-program-fns p))
 						(map (λ (i) (list 'instance (rn (cadr i)) (map (λ (b) (cons (car b) (rn (cdr b)))) (caddr i))))
 							(sx-program-instances p))))
@@ -1028,7 +1264,8 @@
 							(theirs (append-map sx-program-types deps))
 							(mine (sx-program-types prog))
 							(fns (append (append-map sx-program-fns deps) (sx-program-fns prog)))
-							(own (sx-program-fns prog)))
+							(own (sx-program-fns prog))
+							(typing (or (< (length opts) 3) (caddr opts))))
 						(for-each
 							(λ (t) (if (not (env-term env (sym "sx_is" (mm (sx-type-name t))))) (fail no "type " (sx-type-name t) " of a dep is not exported in the imports")))
 							theirs)
@@ -1046,11 +1283,29 @@
 								(syms (symbol-items no env mine))
 								(names (map (λ (it) (cadr (cadr it))) (append syms types)))
 								(w (make-world no tdecls (append theirs mine) (λ (s) (or (env-thm env s) (memq s names)))))
-								(defs (let loop ((cs order) (items '()) (table (base-table env tdecls (append-map sx-program-fns deps))))
+								(dep-fns (filter (λ (f) (null? (sx-fn-fn-params f))) (append-map sx-program-fns deps)))
+								# the deps' defs in ENV are the ones their export makes
+								(_ (let* ((titems (append-map (λ (g) (type-items no env g tdecls)) (type-groups theirs)))
+											(dfns (append-map sx-program-fns deps))
+											(fitems (let loop ((cs (fn-order no fns dfns (map (λ (f) (cons f '())) dep-fns))) (items '()) (table (base-table env w tdecls '())))
+													(if (null? cs)
+														items
+														(lets ((its table _ (fn-decls no env w fns (car (car cs)) (cdr (car cs)) table '() #f)))
+															(loop (cdr cs) (append items its) table))))))
+										(for-each
+											(λ (it)
+												(let ((d (cadr it)))
+													(if (and (eq? (car d) 'def) (not (let ((old (env-term env (cadr d)))) (and old (alpha-decl? d old)))))
+														(fail no "def " (cadr d) " of a dep is not in the imports as the dep's export makes it"))))
+											(append titems fitems))))
+								(tys (if typing
+										(append-map (λ (f) (let ((i (car (fn-info no fns f '())))) (if (env-thm env (car i)) (list (cons (mm (sx-fn-name f)) i)) '()))) dep-fns)
+										'()))
+								(defs (let loop ((cs order) (items '()) (table (base-table env w tdecls dep-fns)) (tys tys))
 										(if (null? cs)
 											items
-											(lets ((its table (fn-decls no env w fns (car (car cs)) (cdr (car cs)) table)))
-												(loop (cdr cs) (append items its) table))))))
+											(lets ((its table tys (fn-decls no env w fns (car (car cs)) (cdr (car cs)) table tys typing)))
+												(loop (cdr cs) (append items its) table tys))))))
 							(fresh-items no env (append syms types defs)))))))
 
 		(define (sx-export prog . opts) (λ (env param) (apply sx-export-items (cons env (cons prog opts)))))))

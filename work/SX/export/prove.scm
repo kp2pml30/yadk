@@ -13,7 +13,7 @@
 #   typeof (E) → the class of a helper or call E, proven when a split needs it, else #f
 (define-library (SX export prove)
 	(import (owl toplevel) (SX export util))
-	(export ctx-of ctx-extend ctx-fact solve eval-wff tymem head-of nonzero)
+	(export ctx-of ctx-extend ctx-fact solve eval-wff tymem head-of nonzero prove-hyp seq)
 	(begin
 		(define (w-get w key) (cdr (assq key w)))
 		(define (ok pf) (list 'ok pf))
@@ -60,7 +60,8 @@
 		(define (need-path w ctx P)
 			(cond
 				((and (type-fact w ctx P) (not (head-of w ctx P))) P)
-				((and (not (type-fact w ctx P)) (not (head-of w ctx P)) ((w-get w 'typeof) P)) P)
+				((and (not (type-fact w ctx P)) (not (head-of w ctx P)) ((w-get w 'typeof) P))
+					=> (λ (K) (and (not (ctx-fact ctx (list 'wcel P K))) P)))
 				((and (pair? P) (memq (car P) arg-sels) (pair? (cdr P))) (need-path w ctx (cadr P)))
 				(else #f)))
 
@@ -164,7 +165,8 @@
 			(define (step P)
 				(cond
 					((splittable? w ctx P) (split P))
-					((and P (not (type-fact w ctx P)) ((w-get w 'typeof) P)) => (λ (K) (cut P K)))
+					((and P (not (type-fact w ctx P)) ((w-get w 'typeof) P))
+						=> (λ (K) (and (not (ctx-fact ctx (list 'wcel P K))) (cut P K))))
 					(else #f)))
 			(cond
 				((contradiction w ctx) => ok)
@@ -181,31 +183,35 @@
 										((eq? (car r) 'need) (list 'fail (str "cannot split " (cadr r))))
 										(else r)))))))))
 
+		# G -> HYP for a hypothesis of an intro or typing lemma
+		(define (hyp-in w ctx h tymem)
+			(cond
+				((eq? (car h) 'wcel) (tymem w ctx (cadr h) (caddr h)))
+				((and (eq? (car h) 'wn) (eq? (car (cadr h)) 'wceq) (equal? (caddr (cadr h)) '(sx_Z))) (tymem w ctx (cadr (cadr h)) 'nz))
+				(else
+					(let ((c ((w-get w 'class-of-pred) h)))
+						(if c
+							(let ((r (tymem w ctx (last h #f) c))) (if (ok? r) (ok (list 'Lsyl (caddr ((w-get w 'class) c)) (cadr r))) r))
+							(list 'fail (str "no class for " h)))))))
+
 		# G -> E e. K, or G -> ~ E = sx_Z for K nz
 		(define (tymem w ctx E K)
 			(define (solve w ctx goal) (solve-in w ctx goal tymem))
-			# G -> HYP for a hypothesis of an intro or typing lemma
-			(define (hyp-proof h)
-				(cond
-					((eq? (car h) 'wcel) (tymem w ctx (cadr h) (caddr h)))
-					((and (eq? (car h) 'wn) (eq? (car (cadr h)) 'wceq) (equal? (caddr (cadr h)) '(sx_Z))) (tymem w ctx (cadr (cadr h)) 'nz))
-					(else
-						(let ((c ((w-get w 'class-of-pred) h)))
-							(if c
-								(let ((r (tymem w ctx (last h #f) c))) (if (ok? r) (ok (list 'Lsyl (caddr ((w-get w 'class) c)) (cadr r))) r))
-								(list 'fail (str "no class for " h)))))))
-			(define (nonzero)
+			(define (hyp-proof h) (hyp-in w ctx h tymem))
+			# by E's facts, else from E e. sxx_natP when VIA-NATP
+			(define (nonzero via-natp)
 				(let ((e (eval-wff w ctx (list 'wn (list 'wceq E '(sx_Z))))))
 					(case (car e)
 						((t) (ok (cadr e)))
 						((f) (list 'fail (str "zero, where a non-zero Nat is due: " E)))
 						(else
-							(if (cadr e)
-								(list 'need (cadr e))
-								(let ((r (tymem w ctx E '(sxx_natP)))) (if (ok? r) (ok (list 'Lsyl 'sxx_natPE2 (cadr r))) r)))))))
+							(cond
+								((cadr e) (list 'need (cadr e)))
+								(via-natp (let ((r (tymem w ctx E '(sxx_natP)))) (if (ok? r) (ok (list 'Lsyl 'sxx_natPE2 (cadr r))) r)))
+								(else (list 'fail (str "not known to be non-zero: " E))))))))
 			(let ((cl (and (pair? K) ((w-get w 'class) K))))
 				(cond
-					((eq? K 'nz) (nonzero))
+					((eq? K 'nz) (nonzero #t))
 					((ctx-fact ctx (list 'wcel E K)) => ok)
 					((and cl (ctx-fact ctx ((car cl) E))) => (λ (pf) (ok (list 'Lsyl (cadr cl) pf))))
 					((and (pair? E) (eq? (car E) 'ws_if))
@@ -223,7 +229,7 @@
 					((equal? K '(sxx_natP))
 						(let ((r (tymem w ctx E '(sxt_Nat))))
 							(if (ok? r)
-								(let ((z (nonzero))) (if (ok? z) (ok (list 'sylc 'sxx_natPI (list 'Lsyl 'sx_isNat_elE (cadr r)) (cadr z))) z))
+								(let ((z (nonzero #f))) (if (ok? z) (ok (list 'sylc 'sxx_natPI (list 'Lsyl 'sx_isNat_elE (cadr r)) (cadr z))) z))
 								r)))
 					((and cl (con-head w E))
 						(let ((in ((w-get w 'intro) K E)))
@@ -234,4 +240,5 @@
 						(let ((p (need-path w ctx E)))
 							(if p (list 'need p) (list 'fail (str "no type for " E " in " K))))))))
 		(define (nonzero w ctx E) (tymem w ctx E 'nz))
+		(define (prove-hyp w ctx h) (hyp-in w ctx h tymem))
 		(define (solve w ctx goal) (solve-in w ctx goal tymem))))

@@ -10,6 +10,6 @@ theorem sxx_natPE2 (X: class): $ X e. sxx_natP -> ~ X = sx_Z $;
 theorem sxx_natArg0 (X: class) {a: set}: $ sx_isNat X -> sx_head X = sym_B0 -> sx_isNat (sx_arg1 X) $;
 theorem sxx_natArg1 (X: class) {a: set}: $ sx_isNat X -> sx_head X = sym_B1 -> sx_isNat (sx_arg1 X) $;
 --| The induction hypothesis at a call `t` of `x`
-theorem sxx_ihAt {z w: set} (G: wff) (L P t: class) (x: set)
+theorem sxx_ihAt {z w: set} (G: wff z) (L P t: class) (x: set)
   (h1: $ G -> A. z (iterEdge z x L -> z ec. P) $) (h2: $ G -> w = t -> iterEdge w x L $) (h3: $ G -> ws_isSet t $):
   $ G -> t e. P $;
