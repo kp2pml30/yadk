@@ -1,0 +1,13 @@
+import "encv.mm0";
+import "tabinv.mm0";
+
+--| `sxbv_dvCellCv` at the invocation's data `c_r34_data M A B K`: its table premise from the rows' exact lengths and kinds
+theorem sxbv_dvCellData (M A B K X2 X1 N: class) {g x l y u a i j r s t k b n p v m c d: set}:
+  $ sx_isc_Module M -> sx_isc_Seq sxt_Nat A -> sx_isNat B -> sx_isNat K -> X2 = c_r34_data M A B K ->
+  sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) X1 ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (c_irl_len X1)) -> p4c_gs (sxb_gl (sxb_blkG sxb_codeG) X1) (natv k)
+    (ms (bk_n (sxb_gl (sxb_blkG sxb_codeG) X1) (natv k))) = natv (c_p4c_bsz (c_irl_nth_or X1 k sx_Z))) ->
+  A. j (sx_isNat j -> paLT (natv j) (natv (c_bk_k X1 sx_Z)) -> paLT (natv j) (natv (c_irl_len (c_bk_dp (c_p4_old X2)))) /\
+    sxbv_kd (c_irl_nth_or (c_bk_sig X1 sx_Z) j (sx_tWord sx_w1)) (c_irl_nth_or (c_bk_dp (c_p4_old X2)) j (sx_wordV sx_Z))) ->
+  sx_isNat N -> paLT (natv N) (natv (list_len (c_p4c_DV__at_cv_eq X1 X2))) ->
+  p4c_dcell (sxb_gl (sxb_blkG sxb_codeG) X1) (sxb_data (sxb_cvG sxb_codeG) X2) (natv N) (natv (list_nth_or (c_p4c_DV__at_cv_eq X1 X2) N sx_Z)) $;
