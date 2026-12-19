@@ -1,9 +1,9 @@
 import "case.mm0";
 import "../bridge.mm0";
-theorem sxn_natIndD (G: wff) (K Y: class) {x: set} (hz: $ G -> sx_Z e. K $)
+theorem sxa_natIndD (G: wff) (K Y: class) {x: set} (hz: $ G -> sx_Z e. K $)
   (h0: $ G -> sx_isNat x -> x e. K -> ~ x = sx_Z -> sx_B0 x e. K $) (h1: $ G -> sx_isNat x -> x e. K -> sx_B1 x e. K $):
   $ G -> sx_isNat Y -> Y e. K $;
-theorem sxn_ind2 (P X Y: class) {x y: set} (hZ: $ sx_isNat y -> ws_pr sx_Z y e. P $)
+theorem sxa_ind2 (P X Y: class) {x y: set} (hZ: $ sx_isNat y -> ws_pr sx_Z y e. P $)
   (h0Z: $ sx_isNat x -> ~ x = sx_Z -> ws_pr (sx_B0 x) sx_Z e. P $)
   (h00: $ sx_isNat x -> ~ x = sx_Z -> sx_isNat y -> ~ y = sx_Z -> ws_pr x y e. P -> ws_pr (sx_B0 x) (sx_B0 y) e. P $)
   (h01: $ sx_isNat x -> ~ x = sx_Z -> sx_isNat y -> ws_pr x y e. P -> ws_pr (sx_B0 x) (sx_B1 y) e. P $)
@@ -11,6 +11,13 @@ theorem sxn_ind2 (P X Y: class) {x y: set} (hZ: $ sx_isNat y -> ws_pr sx_Z y e. 
   (h10: $ sx_isNat x -> sx_isNat y -> ~ y = sx_Z -> ws_pr x y e. P -> ws_pr (sx_B1 x) (sx_B0 y) e. P $)
   (h11: $ sx_isNat x -> sx_isNat y -> ws_pr x y e. P -> ws_pr (sx_B1 x) (sx_B1 y) e. P $):
   $ sx_isNat X -> sx_isNat Y -> ws_pr X Y e. P $;
-theorem sxn_dblV (X: class): $ sx_isNat X -> natv (nat_dbl X) = Tb0 (natv X) $;
-theorem sxn_incV (X: class): $ sx_isNat X -> natv (nat_inc X) = ms (natv X) $;
-theorem sxn_addV (X Y: class): $ sx_isNat X -> sx_isNat Y -> natv (nat_add X Y) = pAdd (natv X) (natv Y) $;
+theorem sxa_dblV (X: class): $ sx_isNat X -> natv (nat_dbl X) = Tb0 (natv X) $;
+theorem sxa_incV (X: class): $ sx_isNat X -> natv (nat_inc X) = ms (natv X) $;
+theorem sxa_addV (X Y: class): $ sx_isNat X -> sx_isNat Y -> natv (nat_add X Y) = pAdd (natv X) (natv Y) $;
+theorem sxa_mulV (X Y: class): $ sx_isNat X -> sx_isNat Y -> natv (nat_mul X Y) = pMul (natv X) (natv Y) $;
+theorem sxa_ltI (A B D: class): $ pNat D -> pAdd (ms A) D = B -> paLT A B $;
+theorem sxa_lt00 (A B: class): $ pNat A -> pNat B -> paLT A B -> paLT (Tb0 A) (Tb0 B) $;
+theorem sxa_lt10 (A B: class): $ pNat A -> pNat B -> paLT B A -> paLT (Tb1 B) (Tb0 A) $;
+theorem sxa_lt11 (A B: class): $ pNat A -> pNat B -> paLT A B -> paLT (Tb1 A) (Tb1 B) $;
+theorem sxa_lt01 (A B: class): $ pNat A -> pNat B -> paLT A B -> paLT (Tb0 A) (Tb1 B) $;
+theorem sxa_le01 (A B: class): $ pNat A -> A = B -> paLT (Tb0 A) (Tb1 B) $;
