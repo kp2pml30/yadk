@@ -1,0 +1,6 @@
+import "wasmfn.mm0";
+import "xg.mm0";
+import "../nat/xlen.mm0";
+import "../../cc/full/top/data.mm0";
+theorem sxc_le (X Y: class): $ sx_isNat X -> sx_isNat Y -> (nat_lt X (nat_inc Y) = sx_True <-> ws_le (natv X) (natv Y)) $;
+theorem sxc_leNlt (A B: class): $ pNat A -> pNat B -> ws_le A B -> ~ paLT B A $;

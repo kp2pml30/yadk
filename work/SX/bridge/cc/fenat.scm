@@ -1,0 +1,27 @@
+# The frontend's Nat checks against the old `ws_le` and the memory image `ws_image` (`seq-list`, a padded take)
+(define-library (SX bridge cc fenat)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(SX bridge nat tac)
+		(only (SX bridge nat lsum) lst-all)
+		(only (SX bridge nat arith) pr-E)
+		(prefix (only (SX bridge cc wasmfn) F) SX/bridge/cc/wasmfn:)
+		(prefix (only (SX bridge cc xg) F) SX/bridge/cc/xg:)
+		(prefix (only (SX bridge nat xlen) F) SX/bridge/nat/xlen:)
+		(prefix (only (SX cc full top data) F) SX/cc/full/top/data:))
+	(export F)
+	(begin
+		(define F (unit "SX/bridge/cc/fenat"))
+		(import-unit F SX/bridge/cc/wasmfn:F)
+		(import-unit F SX/bridge/cc/xg:F)
+		(import-unit F SX/bridge/nat/xlen:F)
+		(import-unit F SX/cc/full/top/data:F)
+		# `ws_le` is the frontend's `nat_lt X (nat_inc Y)` (as in `fits`), and it bounds the other way round
+		(theorem F pub sxc_le ((X Y class)) #"sx_isNat X -> sx_isNat Y -> (nat_lt X (nat_inc Y) = sx_True <-> ws_le (natv X) (natv Y))"
+			'(exp (bitrd (sylc sxa_ltV anl (Lsyl nat_incTy anr)) (Lsyl ordLtCongR (Lsyl sxa_incV anr)))))
+		(theorem F pub sxc_leNlt ((A B class)) #"pNat A -> pNat B -> ws_le A B -> ~ paLT B A"
+			(lets ((disj `(sylc ordSuccBound ,(an 'l 'l 'r) anr))
+					(eq `(exp (mpbid (Lsyl ordLtCongR anr) ,(an 'l 'l 'r))))
+					(lt `(exp (Lmpd anr (sylc ordTrans ,(an 'l 'l 'l 'l) ,(an 'l 'l 'r))))))
+				`(exp (exp (mtd (Lsyl ordIrrefl ,(an 'l 'l)) (exp (Lmpd ,disj (eord ,eq ,lt))))))))))
