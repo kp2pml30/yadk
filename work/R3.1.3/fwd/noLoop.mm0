@@ -1,10 +1,10 @@
 import "r34t.mm0";
 --| From rip `p` and bank `r`, every run of image `Y` on the byte machine stays silent and either faults at startup, on
 --| a `ud2` within its first 256 steps (a failed `mmap`), or takes no more than `n` steps, does not stop before step `n`
---| and at step `n` is at the Linux `exit` call with status `bit`; some run makes that call. So no run diverges, emits
+--| and at step `n` is at the Linux `exit` call with status `bit`; some silent run makes that call. So no run diverges, emits
 --| an event or gets stuck elsewhere. `Y` is a set, so that a run exists at all
 def r34b_must (Y: class) (p r bit .y .n .tr .j .w .q .s .m .w2 .o: set): wff =
-  $ E. y y = Y /\ E. n ((pNat n /\ E. tr E. w (p4c_reach Y p r tr n w /\
+  $ E. y y = Y /\ E. n ((pNat n /\ E. tr E. w ((zEmpty tr /\ p4c_reach Y p r tr n w) /\
       E. q E. s E. m (a64_cfg q s m tr w /\ x_exitStep m q s bit))) /\
     A. tr A. j A. w (pNat j -> p4c_reach Y p r tr j w -> E. q E. s E. m (a64_cfg q s m tr w /\
       ((paLT j u100 /\ x_ud2 m q) \/ ((~ paLT n j /\ (j = n -> x_exitStep m q s bit)) /\
