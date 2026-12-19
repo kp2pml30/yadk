@@ -13,7 +13,7 @@
 		(prefix (only (SX bridge cc cv) F) SX/bridge/cc/cv:)
 		(prefix (only (SX bridge cc hyp) F) SX/bridge/cc/hyp:)
 		(prefix (only (SX bridge cc jcode) F) SX/bridge/cc/jcode:))
-	(export F)
+	(export F str bsz-s pf pt L0 D0)
 	(begin
 		(define F (unit "SX/bridge/cc/encv"))
 		(import-unit F SX/bridge/cc/enc:F)
