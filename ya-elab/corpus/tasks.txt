@@ -46,4 +46,5 @@ SX-export fast none SX/export/test/prefixed SX/export/test/prefixed.mm0
 SX-export-reuse fast none SX/export/test/reuse SX/export/test/reuse.mm0
 SX-rec fast none SX/rec/check SX/rec/check.mm0
 SX-rec-r34 fast none SX/rec/r34 SX/rec/r34.mm0
+SX-rec-pred fast none SX/rec/pred SX/rec/pred.mm0
 SX-pilot fast none SX/cc/pilot/sqrt SX/cc/pilot/sqrt.mm0
