@@ -15,8 +15,17 @@
 # NAME DEPS FORMS PART: the export of the program refused with a message holding PART
 (define cases
 	(list
-		(list "recursion waits for C" '() (append bool-nat '((define-fn (f (x Nat)) Nat (match x ('Z x) (('B0 n) (f n)) (('B1 n) x)))))
-			"recursive function f")
+		(list "recursion without a measure" '() (append bool-nat '((define-fn (fr (x Nat)) Nat (match x ('Z x) (_ (fr x))))))
+			"function fr: no Nat parameter that every recursive call takes")
+		(list "a measure on 1 call only" '() (append bool-nat '((define-fn (fr (x Nat) (y Nat)) Nat (match x ('Z y) (('B0 n) (fr n y)) (('B1 n) (fr x n))))))
+			"function fr: no Nat parameter")
+		(list "a recursive call in a recursive call" '() (append bool-nat '((define-fn (fr (x Nat)) Nat (match x ('Z x) (('B0 n) (fr (fr n))) (('B1 n) n)))))
+			"a recursive call in a recursive call's argument")
+		(list "a recursive call on a recursive result" '()
+			(append bool-nat '((define-fn (fr (x Nat)) Nat (match x ('Z x) (('B0 n) (let ((y (fr n))) (match y (('B0 m) (fr m)) (_ y)))) (('B1 n) n)))))
+			"uses a value bound after a recursive call")
+		(list "a function named as a binder of the recursion" '() (append bool-nat '((define-fn (zz (x Nat)) Nat x)))
+			"keyword or of a variable")
 		(list "mutual recursion" '()
 			(append bool-nat '((define-fn (f (x Nat)) Nat (g x)) (define-fn (g (x Nat)) Nat (f x))))
 			"mutual recursion")

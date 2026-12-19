@@ -50,6 +50,15 @@
 			'(exp @ Lmpd (La1i em) @ eord
 				(exp @ sylc sxx_setEq (Lsyl Teqcom (Lsyl ws_ifT anr)) (Lsyl anl anl))
 				(exp @ sylc sxx_setEq (Lsyl Teqcom (Lsyl ws_ifF anr)) (Lsyl anr anl))))
+		# (SX rec fn)'s rec_ifCd, for units without the recursion
+		(theorem F pub sxx_ifCd ((G p q wff) (A B C D class) (h #"G -> (p <-> q)") (ha #"G /\ q -> A = C") (hb #"G /\ ~ q -> B = D"))
+			#"G -> ws_if p A B = ws_if q C D"
+			(proof
+				(yes #"G /\ q -> ws_if p A B = ws_if q C D"
+					(mEqTrd (Lsyl ws_ifT (mpbird (Lsyl h anl) anr)) (mEqTrd ha (Lsyl Teqcom (Lsyl ws_ifT anr)))))
+				(no #"G /\ ~ q -> ws_if p A B = ws_if q C D"
+					(mEqTrd (Lsyl ws_ifF (mpbird (Lsyl (noteqd h) anl) anr)) (mEqTrd hb (Lsyl Teqcom (Lsyl ws_ifF anr)))))
+				(cases (Lcom12 (exp yes)) (Lcom12 (exp no)))))
 		(theorem F pub sxx_arg1Eq ((X Y class)) #"X = Y -> sx_arg1 X = sx_arg1 Y" '(Lsyl ws_fstEq sx_argsEq))
 		(theorem F pub sxx_arg2Eq ((X Y class)) #"X = Y -> sx_arg2 X = sx_arg2 Y" '(Lsyl ws_fstEq @ Lsyl ws_sndEq sx_argsEq))
 		(theorem F pub sxx_arg3Eq ((X Y class)) #"X = Y -> sx_arg3 X = sx_arg3 Y"

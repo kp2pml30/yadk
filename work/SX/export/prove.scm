@@ -9,7 +9,8 @@
 #   class (K) → (PRED EL ELE) for a type's class K: PRED of a term, EL: PRED -> . e. K, ELE back
 #   class-of-pred (PRED-WFF) → the class K of a type fact
 #   intro (K E) → (LEMMA HYP ...) for a constructor term E of class K, LEMMA: HYP -> .. -> PRED E
-#   call (CTX E K) → a goal's result for a function call, helper or recursive call, else #f
+#   call (W CTX E K) → a goal's result for a function call, helper or recursive call, else #f
+#   typeof (E) → the class of a helper or call E, proven when a split needs it, else #f
 (define-library (SX export prove)
 	(import (owl toplevel) (SX export util))
 	(export ctx-of ctx-extend ctx-fact solve eval-wff tymem head-of nonzero)
@@ -37,12 +38,13 @@
 						(append here (append-map (λ (d) (decompose w (car d) (list 'Lsyl (cdr d) pf))) ((w-get w 'derive) F)))))))
 
 		# the context of hypotheses H1 .. Hn, G = H1 /\ .. /\ Hn
+		(define (atoms F) (if (and (pair? F) (eq? (car F) 'wa)) (append (atoms (cadr F)) (atoms (caddr F))) (list F)))
 		(define (ctx-of w hyps)
-			(list (append-map (λ (i) (decompose w (list-ref hyps (- i 1)) (acc (length hyps) i))) (iota1 (length hyps))) hyps))
+			(list (append-map (λ (i) (decompose w (list-ref hyps (- i 1)) (acc (length hyps) i))) (iota1 (length hyps))) (append-map atoms hyps)))
 		# G /\ F, F in the base unless derived
 		(define (ctx-extend w ctx F base?)
 			(list (append (map (λ (f) (cons (car f) (list 'Lsyl (cdr f) 'anl))) (car ctx)) (decompose w F 'anr))
-				(if base? (append (cadr ctx) (list F)) (cadr ctx))))
+				(if base? (append (cadr ctx) (atoms F)) (cadr ctx))))
 		(define (ctx-fact ctx F) (cond ((assoc F (car ctx)) => cdr) (else #f)))
 
 		(define (head-fact? F P) (and (pair? F) (eq? (car F) 'wceq) (equal? (cadr F) (list 'sx_head P)) (sym-term? (caddr F))))
@@ -58,12 +60,13 @@
 		(define (need-path w ctx P)
 			(cond
 				((and (type-fact w ctx P) (not (head-of w ctx P))) P)
+				((and (not (type-fact w ctx P)) (not (head-of w ctx P)) ((w-get w 'typeof) P)) P)
 				((and (pair? P) (memq (car P) arg-sels) (pair? (cdr P))) (need-path w ctx (cadr P)))
 				(else #f)))
 
 		(define (ne w s t) ((w-get w 'ne) s t))
 
-		# (t PROOF) | (f PROOF of ~) | (u PATH-or-#f); LOOK? looks phi itself up in the facts
+		# (t PROOF) | (f PROOF of ~) | (u PATH-or-#f); LOOK? looks phi and ~ phi up in the facts, pos phi only
 		(define (ev w ctx phi look?)
 			(define (eq A B)
 				(cond
@@ -84,7 +87,7 @@
 					(else '(u #f))))
 			(cond
 				((and look? (ctx-fact ctx phi)) => (λ (pf) (list 't pf)))
-				((and look? (ctx-fact ctx (list 'wn phi))) => (λ (pf) (list 'f pf)))
+				((and (eq? look? #t) (ctx-fact ctx (list 'wn phi))) => (λ (pf) (list 'f pf)))
 				((not (pair? phi)) '(u #f))
 				(else
 					(case (car phi)
@@ -127,7 +130,8 @@
 						heads)
 					(any (λ (f)
 							(and (pair? (car f)) (memq (car (car f)) '(wn or))
-								(let ((e (if (eq? (car (car f)) 'wn) (eval-wff w ctx (cadr (car f))) (ev w ctx (car f) #f))))
+								# not by the fact itself
+								(let ((e (if (eq? (car (car f)) 'wn) (ev w ctx (cadr (car f)) 'pos) (ev w ctx (car f) #f))))
 									(case (car e)
 										((t) (and (eq? (car (car f)) 'wn) (list 'sylc 'absurd (cdr f) (cadr e))))
 										((f) (and (eq? (car (car f)) 'or) (list 'sylc 'absurd (cadr e) (cdr f))))
@@ -136,37 +140,50 @@
 
 		(define (splittable? w ctx P) (and P (type-fact w ctx P) (not (head-of w ctx P))))
 
-		# the goal in context, splitting where it needs a head or a base fact is undecided
-		(define (solve w ctx goal)
+		(define (seq rs k)
+			(let loop ((rs rs) (pfs '()))
+				(cond ((null? rs) (k (reverse pfs))) ((ok? (car rs)) (loop (cdr rs) (cons (cadr (car rs)) pfs))) (else (car rs)))))
+
+		# the goal in context, splitting where it needs a head or a base fact is undecided; an untyped
+		# path with a known type gets its type first
+		(define (solve-in w ctx goal tymem)
 			(define (split P)
 				(lets ((tf (type-fact w ctx P)) (inv ((w-get w 'inv) (car tf))))
 					(let loop ((ds (cdr inv)) (cases '()))
 						(if (null? ds)
 							(let ((cs (reverse cases)))
 								(ok (list 'Lmpd (list 'Lsyl (car inv) (cdr tf)) (fold (λ (acc c) (list 'eord acc c)) (car cs) (cdr cs)))))
-							(let ((r (solve w (ctx-extend w ctx (car ds) #f) goal)))
+							(let ((r (solve-in w (ctx-extend w ctx (car ds) #f) goal tymem)))
 								(if (ok? r) (loop (cdr ds) (cons (list 'exp (cadr r)) cases)) r))))))
+			(define (cut P K)
+				(let ((r (solve-in w ctx (λ (cx) (tymem w cx P K)) tymem)))
+					(if (ok? r)
+						(let ((r2 (solve-in w (ctx-extend w ctx (list 'wcel P K) #f) goal tymem)))
+							(if (ok? r2) (ok (list 'Lmpd (cadr r) (list 'exp (cadr r2)))) r2))
+						r)))
+			(define (step P)
+				(cond
+					((splittable? w ctx P) (split P))
+					((and P (not (type-fact w ctx P)) ((w-get w 'typeof) P)) => (λ (K) (cut P K)))
+					(else #f)))
 			(cond
 				((contradiction w ctx) => ok)
 				(else
 					(let ((r (goal ctx)))
 						(cond
 							((ok? r) r)
-							((and (eq? (car r) 'need) (splittable? w ctx (cadr r))) (split (cadr r)))
+							((and (eq? (car r) 'need) (step (cadr r))) => (λ (r) r))
 							(else
-								(let ((p (any (λ (F) (let ((e (eval-wff w ctx F))) (and (eq? (car e) 'u) (splittable? w ctx (cadr e)) (cadr e))))
+								(let ((p (any (λ (F) (let ((e (if (and (pair? F) (eq? (car F) 'wn)) (ev w ctx (cadr F) 'pos) (ev w ctx F #f)))) (and (eq? (car e) 'u) (splittable? w ctx (cadr e)) (cadr e))))
 											(cadr ctx))))
 									(cond
 										(p (split p))
 										((eq? (car r) 'need) (list 'fail (str "cannot split " (cadr r))))
 										(else r)))))))))
 
-		(define (seq rs k)
-			(let loop ((rs rs) (pfs '()))
-				(cond ((null? rs) (k (reverse pfs))) ((ok? (car rs)) (loop (cdr rs) (cons (cadr (car rs)) pfs))) (else (car rs)))))
-
 		# G -> E e. K, or G -> ~ E = sx_Z for K nz
 		(define (tymem w ctx E K)
+			(define (solve w ctx goal) (solve-in w ctx goal tymem))
 			# G -> HYP for a hypothesis of an intro or typing lemma
 			(define (hyp-proof h)
 				(cond
@@ -202,7 +219,7 @@
 										(let* ((ra (solve w (ctx-extend w ctx (cadr E) #t) (λ (cx) (tymem w cx (caddr E) K))))
 												(rb (if (ok? ra) (solve w (ctx-extend w ctx (list 'wn (cadr E)) #t) (λ (cx) (tymem w cx (cadddr E) K))) ra)))
 											(if (ok? rb) (ok (list 'sxx_ifEl (cadr ra) (cadr rb))) rb)))))))
-					(((w-get w 'call) ctx E K) => (λ (r) r))
+					(((w-get w 'call) w ctx E K) => (λ (r) r))
 					((equal? K '(sxx_natP))
 						(let ((r (tymem w ctx E '(sxt_Nat))))
 							(if (ok? r)
@@ -216,4 +233,5 @@
 					(else
 						(let ((p (need-path w ctx E)))
 							(if p (list 'need p) (list 'fail (str "no type for " E " in " K))))))))
-		(define (nonzero w ctx E) (tymem w ctx E 'nz))))
+		(define (nonzero w ctx E) (tymem w ctx E 'nz))
+		(define (solve w ctx goal) (solve-in w ctx goal tymem))))

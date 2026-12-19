@@ -9,5 +9,8 @@ theorem sxr_c_TwoMono: $ sx_mono sxr_c_Two $;
 theorem sx_isc_TwoInv (X: class): $ sx_isc_Two X -> sx_head X = sym_pair /\ (sx_isNat (sx_arg1 X) /\ sx_isNat (sx_arg2 X)) $;
 theorem sx_isc_TwoInd (P: class) (X: class) {a: set} {b: set} (h_pair: $ sx_isNat a -> sx_isNat b -> sx_pair a b e. P $): $ sx_isc_Two X -> X e. P $;
 def c_fst (X1: class): class = $ half (sx_arg1 X1) $;
+theorem c_fstEq (X1: class) (Y1: class): $ X1 = Y1 -> c_fst X1 = c_fst Y1 $;
 def twice__quarter (X1: class): class = $ quarter (quarter X1) $;
+theorem twice__quarterEq (X1: class) (Y1: class): $ X1 = Y1 -> twice__quarter X1 = twice__quarter Y1 $;
 def c_sixteenth (X1: class): class = $ twice__quarter X1 $;
+theorem c_sixteenthEq (X1: class) (Y1: class): $ X1 = Y1 -> c_sixteenth X1 = c_sixteenth Y1 $;

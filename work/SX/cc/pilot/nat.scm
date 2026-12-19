@@ -1,0 +1,12 @@
+# The SX pilot: sx-nat exported, its recursive functions through (SX rec gen)
+(define-library (SX cc pilot nat)
+	(import (owl toplevel)
+		(core file)
+		(only (SX export export) sx-export)
+		(only (SX lisp nat) sx-nat)
+		(prefix (only (SX export rec) F) SX/export/rec:))
+	(export F)
+	(begin
+		(define F (unit "SX/cc/pilot/nat"))
+		(import-unit F SX/export/rec:F)
+		(generate F (sx-export sx-nat))))

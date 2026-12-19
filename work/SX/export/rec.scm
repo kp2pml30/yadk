@@ -20,6 +20,25 @@
 			'(Lsyl anl (!! sx_abE x v (aneqd sx_indCong (noteqd Teqeq1)))))
 		(theorem F pub sxx_natPE2 ((X class)) #"X e. sxx_natP -> ~ X = sx_Z"
 			'(Lsyl anr (!! sx_abE x v (aneqd sx_indCong (noteqd Teqeq1)))))
+		# the argument of a Nat with a B0 or B1 head is a Nat
+		(theorem F pub sxx_natArg0 ((X class) (bound a set)) #"sx_isNat X -> sx_head X = sym_B0 -> sx_isNat (sx_arg1 X)"
+			(proof
+				(cz #"(sx_isNat X /\ sx_head X = sym_B0) /\ X = sx_Z -> sx_isNat (sx_arg1 X)"
+					(sylc absurd (La1i sym_Z_ne_B0) (mEqTrd (Lsyl Teqcom (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode))) anlr)))
+				(c0 #"(sx_isNat X /\ sx_head X = sym_B0) /\ (sx_isNat a /\ (~ a = sx_Z /\ X = sx_B0 a)) -> sx_isNat (sx_arg1 X)"
+					(mpbird (Lsyl sx_indCong (mEqTrd (Lsyl rec_arg1Eq (Lsyl anr (Lsyl anr anr))) (La1i sx_arg1Node))) anrl))
+				(c1 #"(sx_isNat X /\ sx_head X = sym_B0) /\ (sx_isNat a /\ X = sx_B1 a) -> sx_isNat (sx_arg1 X)"
+					(sylc absurd (La1i (sxn_necom sym_B0_ne_B1)) (mEqTrd (Lsyl Teqcom (mEqTrd (Lsyl sx_headEq anrr) (La1i sx_headNode))) anlr)))
+				(exp (Lmpd (Lsyl (!! sx_isNatCases a) anl) (eord (eord (exp cz) (!! opsElim a (exp c0))) (!! opsElim a (exp c1)))))))
+		(theorem F pub sxx_natArg1 ((X class) (bound a set)) #"sx_isNat X -> sx_head X = sym_B1 -> sx_isNat (sx_arg1 X)"
+			(proof
+				(cz #"(sx_isNat X /\ sx_head X = sym_B1) /\ X = sx_Z -> sx_isNat (sx_arg1 X)"
+					(sylc absurd (La1i sym_Z_ne_B1) (mEqTrd (Lsyl Teqcom (mEqTrd (Lsyl sx_headEq anr) (La1i sx_headNode))) anlr)))
+				(c0 #"(sx_isNat X /\ sx_head X = sym_B1) /\ (sx_isNat a /\ (~ a = sx_Z /\ X = sx_B0 a)) -> sx_isNat (sx_arg1 X)"
+					(sylc absurd (La1i sym_B0_ne_B1) (mEqTrd (Lsyl Teqcom (mEqTrd (Lsyl sx_headEq (Lsyl anr (Lsyl anr anr))) (La1i sx_headNode))) anlr)))
+				(c1 #"(sx_isNat X /\ sx_head X = sym_B1) /\ (sx_isNat a /\ X = sx_B1 a) -> sx_isNat (sx_arg1 X)"
+					(mpbird (Lsyl sx_indCong (mEqTrd (Lsyl rec_arg1Eq anrr) (La1i sx_arg1Node))) anrl))
+				(exp (Lmpd (Lsyl (!! sx_isNatCases a) anl) (eord (eord (exp cz) (!! opsElim a (exp c0))) (!! opsElim a (exp c1)))))))
 		# the induction hypothesis at a call t of x
 		(theorem F pub sxx_ihAt ((bound z w set) (G wff) (L P t class) (x set)
 				(h1 #"G -> A. z (iterEdge z x L -> z ec. P)") (h2 #"G -> w = t -> iterEdge w x L") (h3 #"G -> ws_isSet t"))

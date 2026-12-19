@@ -13,6 +13,8 @@ theorem sxx_fstSet (P: class): $ ws_isSet P -> ws_isSet (ws_fst P) $;
 theorem sxx_sndSet (P: class): $ ws_isSet P -> ws_isSet (ws_snd P) $;
 theorem sxx_setEq (X Y: class): $ X = Y -> ws_isSet X -> ws_isSet Y $;
 theorem sxx_ifSet (p: wff) (A B: class): $ ws_isSet A -> ws_isSet B -> ws_isSet (ws_if p A B) $;
+theorem sxx_ifCd (G p q: wff) (A B C D: class) (h: $ G -> (p <-> q) $) (ha: $ G /\ q -> A = C $) (hb: $ G /\ ~ q -> B = D $):
+  $ G -> ws_if p A B = ws_if q C D $;
 theorem sxx_arg1Eq (X Y: class): $ X = Y -> sx_arg1 X = sx_arg1 Y $;
 theorem sxx_arg2Eq (X Y: class): $ X = Y -> sx_arg2 X = sx_arg2 Y $;
 theorem sxx_arg3Eq (X Y: class): $ X = Y -> sx_arg3 X = sx_arg3 Y $;
