@@ -668,6 +668,17 @@ that is run unchecked.
                   (fail
                      (list "Library" name "failed to load because" why))))))
 
+      # with YA_PROF, the code of a definition, its lambdas and continuations, ends with its label,
+      # "name (library)" or "name" in a program, as c/prof.c reads it: the bytes of at most 255, their
+      # count in 2 bytes, little-endian, and FF FE 50 46
+      (define (profile-env env name)
+         (if (profiling?)
+            (lets ((lib (env-get env current-library-key #false))
+                   (label (render name (if lib (cons #\space (render lib #n)) #n)))
+                   (label (if (> (length label) 255) (take label 255) label)))
+               (env-set env profile-label-key (append label (list (length label) 0 #xff #xfe #x50 #x46))))
+            env))
+
       (define (eval-form ld exp env load)
          (if (library-definition? exp)
             (load-define-library ld (cadr exp) (cddr exp) env load)
@@ -683,7 +694,7 @@ that is run unchecked.
                            (fail
                               (list "Failed to import" exp "because:" why)))))
                   ((definition? exp)
-                     (success (evaluate (caddr exp) env)
+                     (success (evaluate (caddr exp) (profile-env env (cadr exp)))
                         ((ok value env2)
                            (ok (cadr exp) (bind-toplevel (env-set env (cadr exp) value))))
                         ((fail reason)
