@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # The proof form (issue #7, I7.2; core/steps.scm):
 # - steps-unit.scm on both stores, with 1 and 3 jobs, with and without a cache, to MMB and MMU: the
-#   same bytes, which mm0-c accepts, and the same --emit proofs; steps-bad.scm's reports in both
-#   formats, as tests/steps/*.expect pins them
+#   same bytes, which mm0-c accepts, and the same --emit proofs with 1 and 3 jobs, which jobs
+#   carry for the units imported; steps-bad.scm's reports in both formats, as tests/steps/*.expect
+#   pins them
 # - theorems in steps are the same MMB and MMU as with the nested terms; 60 steps that each use the
-#   one before twice stay small
+#   one before twice stay small; a negative control for a unit's theorem
 # - tactics are in scope as declarations are, each name once; a proof whose tactic has no certificate
 #   writes nothing and is reported again from the cache, as the certificate reported makes it pass
 # Usage: steps.sh YA-LISP SCRATCH
@@ -48,12 +49,12 @@ good() {
 			done
 		done
 	done
-	# jobs keep their outcomes' proofs for --emit alone
+	# jobs keep their outcomes' proofs for --emit alone, a line for each theorem
 	YA_LISP_JOBS=1 check "$1" emit --emit "$s/$2.proofs"
-	[[ $code == 0 ]] || fail "$2: --emit, 1 job: exit $code" "$(<"$s/emit.log")"
-	YA_LISP_JOBS=3 check "$1" emit --emit "$s/again.proofs" --cache "$s/cache-$2-emit"
-	[[ $code == 0 && -s $s/$2.proofs ]] && cmp "$s/$2.proofs" "$s/again.proofs" ||
-		fail "$2: --emit, 3 jobs and a cache: exit $code or other proofs" "$(<"$s/emit.log")"
+	[[ $code == 0 && $(wc -l <"$s/$2.proofs") == $(sed -n 's/.*: \([0-9]*\) theorems elaborated.*/\1/p' "$s/emit.log") ]] ||
+		fail "$2: --emit, 1 job: exit $code or not a line for each theorem" "$(<"$s/emit.log")"
+	YA_LISP_JOBS=3 check "$1" emit --emit "$s/again.proofs"
+	[[ $code == 0 ]] && cmp "$s/$2.proofs" "$s/again.proofs" || fail "$2: --emit, 3 jobs: exit $code or other proofs" "$(<"$s/emit.log")"
 	"$lisp" ya-elab/mmu-mmb.scm "$s/$2.mmu" "$s/again.mmb" >"$s/again.log" 2>&1 && cmp "$s/$2.mmb" "$s/again.mmb" || fail "$2: the MMU is not the MMB" "$(<"$s/again.log")"
 	mm0-c "$s/$2.mmb" <$model >"$s/again.log" 2>&1 || fail "$2: mm0-c exit $?" "$(<"$s/again.log")"
 }
@@ -127,6 +128,14 @@ for name in nested stepped; do
 done
 for format in mmb mmu; do cmp "$s/nested.$format" "$s/stepped.$format" || fail "steps are another $format than nested terms"; done
 echo 'steps: 5 theorems in steps and as nested terms are the same MMB and MMU'
+# a negative control for a theorem of a unit, which a job elaborates
+sed -i 's/(ax_2 h2 h1)/(ax_2 h1 h2)/' "$s/tree/t/nested.scm"
+for jobs in 1 3; do
+	YA_LISP_JOBS=$jobs check "$s/tree/nested.scm" control --negative-control "$s/nested.mmu" --out "$s/control.mmu"
+	[[ $code == 1 ]] && grep -q ': a negative control, 1 failed theorems with the proofs of ' "$s/control.log" && cmp "$s/nested.mmu" "$s/control.mmu" ||
+		fail "--negative-control in a unit, $jobs jobs: exit $code" "$(<"$s/control.log")"
+done
+echo 'steps: a negative control for a theorem of a unit'
 
 steps=
 for i in {1..60}; do steps+="(h$i #\"a\" (dup h$((i - 1)) h$((i - 1))))"; done
