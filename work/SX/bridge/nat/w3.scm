@@ -64,4 +64,8 @@
 				(sym `(Lmpd (Lsyl sxa_wrHiEx Lid) (Lmpd ,(pn (quote (Lsyl nat_hi8Ty Lid))) (!! sxb_theI q y (Lsyl Teqeq1 (x_digitEq (La1i mEqId) (Lsyl (bi2i mSetEq) Lid)))
 						(Lsyl Teqeq1 (x_digitEq (La1i mEqId) Lid))
 						(exp @ exp ,(mp* 'sxa_m256inj py ph c)))
-					)))))))
+					)))))
+		(theorem F pub sxa_arg2Node ((S A B L class)) #"sx_arg2 (sx_node S (ws_pr A (ws_pr B L))) = B"
+			'(ax_mp tru (mEqTrd (Lsyl ws_fstEq (Lsyl ws_sndEq (La1i sx_argsNode))) (mEqTrd (Lsyl ws_fstEq (La1i ws_sndPr)) (La1i ws_fstPr)))))
+		(theorem F pub sxa_nilSized () #"sx_sized sx_Nil"
+			'(ax_mp (ax_mp sx_lsizedZ (ax_mp (ax_mp pZeroNat ws_natSet) (ax_mp (ax_mp sym_Nil_nat ws_natSet) sx_sizedNode))) anl))))
