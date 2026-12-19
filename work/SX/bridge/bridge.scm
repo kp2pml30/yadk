@@ -160,4 +160,14 @@
 				(e0 #"x = mz -> A = A0") (ey #"x = y -> A = Ay") (es #"x = ms y -> A = As") (eN #"x = N -> A = AN")
 				(h0 #"A0 = mz") (hs #"pNat y -> As = pAdd Ay (x_at (bk_szG L J M) y)"))
 			#"pNat N -> AN = bk_ns L J M N"
-			'(sxb_sum e0 ey es eN h0 hs))))
+			'(sxb_sum e0 ey es eN h0 hs))
+		# enums by head (Bool, Option, IR and WASM tags): `sxb_case S0 A B X` is `A` at head `S0`, else `B`; chain it
+		(def F sxb_case ((S0 A B X class)) class #"ws_if (sx_head X = S0) A B")
+		(theorem F pub sxb_caseT ((S0 A B Y class)) #"sxb_case S0 A B (sx_node S0 Y) = A" '(ax_mp sx_headNode ws_ifT))
+		(theorem F pub sxb_caseF ((S S0 A B Y class)) #"~ S = S0 -> sxb_case S0 A B (sx_node S Y) = B"
+			'(Lsyl ws_ifF (mtbird (La1i (ax_mp sx_headNode Teqeq1)) Lid)))
+		(theorem F pub sxb_iteIf ((p wff) (A B class)) #"ws_if p A B = wr_ite p A B" 'mEqId)
+		(def F sxb_opt ((E N X class)) class #"sxb_case sym_Some (sxb_ap E (sx_arg1 X)) N X")
+		(theorem F pub sxb_optSome ((E N Y class)) #"sxb_opt E N (sx_Some Y) = sxb_ap E Y"
+			`(ax_mp sx_Z_set ,(tr '(La1i sxb_caseT) `(sylc sxb_apEq ,refl (La1i sx_arg1Node)))))
+		(theorem F pub sxb_optNone ((E N class)) #"sxb_opt E N sx_None = N" '(ax_mp (sxn_necom sym_Some_ne_None) sxb_caseF))))

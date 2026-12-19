@@ -48,3 +48,12 @@ theorem sxb_sum {x y: set} (A: class x) (Ay As: class y) (A0 AN F N: class)
 theorem sxb_bkNs {x y: set} (A: class x) (Ay As: class y) (A0 AN L J M N: class)
   (e0: $ x = mz -> A = A0 $) (ey: $ x = y -> A = Ay $) (es: $ x = ms y -> A = As $) (eN: $ x = N -> A = AN $)
   (h0: $ A0 = mz $) (hs: $ pNat y -> As = pAdd Ay (x_at (bk_szG L J M) y) $): $ pNat N -> AN = bk_ns L J M N $;
+--| Enums by head (Bool, Option, IR and WASM tags): `A` at head `S0`, else `B`; chained per constructor
+def sxb_case (S0 A B X: class): class = $ ws_if (sx_head X = S0) A B $;
+theorem sxb_caseT (S0 A B Y: class): $ sxb_case S0 A B (sx_node S0 Y) = A $;
+theorem sxb_caseF (S S0 A B Y: class): $ ~ S = S0 -> sxb_case S0 A B (sx_node S Y) = B $;
+--| The export's `if C A B` is `ws_if (C = sx_True) A B`; the old `wr_ite` has the same body
+theorem sxb_iteIf (p: wff) (A B: class): $ ws_if p A B = wr_ite p A B $;
+def sxb_opt (E N X: class): class = $ sxb_case sym_Some (sxb_ap E (sx_arg1 X)) N X $;
+theorem sxb_optSome (E N Y: class): $ sxb_opt E N (sx_Some Y) = sxb_ap E Y $;
+theorem sxb_optNone (E N: class): $ sxb_opt E N sx_None = N $;
