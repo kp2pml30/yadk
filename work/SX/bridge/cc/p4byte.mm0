@@ -1,0 +1,12 @@
+import "p4body.mm0";
+import "../nat/xlen.mm0";
+--| The body is a byte list where its old body is a byte sequence (`p4_parts`)
+theorem sxc_p4_bodyByte (G T E V X1 X2 X3 X4: class) {k: set}: $ sxc_hyp G T -> sx_isList (sxt_List sxt_Nat) X1 -> sx_isNat X2 ->
+  sx_isList sxt_Nat X3 -> sx_isc_Data T X4 -> sxx_allSized T ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (list_len X1)) -> x_at E (natv k) = sxb_bytes (c_bk_slot (list_nth_or X1 k sx_Nil))) ->
+  paLT (natv X2) (ms (natv (list_len X1))) ->
+  A. k (sx_isNat k -> paLT (natv k) (natv (list_len X3)) -> x_at V (natv k) = natv (list_nth_or X3 k sx_Z)) ->
+  paLT (natv (c_bk_ncells (c_p4_old X4))) (ms (natv (list_len X3))) ->
+  sxb_bytes (c_p4_blob X4 (c_p4_nh X4)) = p4_blob (sxb_data G X4) (p4_nh (sxb_data G X4)) ->
+  p4_parts E (natv X2) V (sxb_data G X4) ->
+  sx_isList sxa_byteT (c_p4_body X1 X2 X3 X4) $;

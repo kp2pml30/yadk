@@ -1,0 +1,8 @@
+import "p4body.mm0";
+theorem sxc_patchAtZ (H L: class): $ ws_isSet H -> ws_isSet L -> sx_sized (sx_Cons H L) ->
+  c_bk_patch_at (sx_Cons H L) sx_Z = sx_Cons (sx_B1 (sx_B1 (sx_B1 sx_Z))) L $;
+theorem sxc_patchAtS (H L K: class): $ ws_isSet H -> ws_isSet L -> ws_isSet K -> sx_sized (sx_Cons H L) -> ~ sx_head K = sym_Z ->
+  c_bk_patch_at (sx_Cons H L) K = sx_Cons H (c_bk_patch_at L (nat_pred K)) $;
+--| The flag patch of a list holding octet 68 is the old patch of its octets
+theorem sxc_bk_patch (L: class): $ sx_isList sxt_Nat L -> paLT (Tb0 (Tb0 (Tb1 u8))) (natv (list_len L)) ->
+  sxb_bytes (c_bk_patch L) = bk_patch (sxb_bytes L) $;
