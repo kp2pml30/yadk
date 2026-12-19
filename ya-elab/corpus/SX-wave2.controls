@@ -66,6 +66,16 @@
 			"sxb_bytes (c_xg_pre X N) = xg_dpre V (natv N)"
 		],
 		[
+			"gl-is-size",
+			"bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_gl X)",
+			"bk_gl (sxb_gl (sxb_blkG K) L) (natv J) (natv M) = natv (c_bk_size X)"
+		],
+		[
+			"p4csize-is-bksize",
+			"p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_p4c_size X)",
+			"p4c_size (sxb_gl (sxb_blkG K) L) (natv J) (natv M) (natv N) = natv (c_bk_size X)"
+		],
+		[
 			"spine-is-tx",
 			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_spine X)) N sx_None)",
 			"sxbw_sn (sxb_tm G X) (natv N) = sxb_opt (sxbn_tmG G) mz (list_nth_or (c_bk_opt_list (c_bk_tx X)) N sx_None)"
