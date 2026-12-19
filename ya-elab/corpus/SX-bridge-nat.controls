@@ -1,0 +1,59 @@
+{
+	"spec": [
+		[
+			"hi-threshold-9",
+			"def c_bk_hi (X1: class): class = $ ws_if (nat_lt X1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)",
+			"def c_bk_hi (X1: class): class = $ ws_if (nat_lt X1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)"
+		],
+		[
+			"lo-is-hi",
+			"$ sx_isNat G -> natv (c_bk_lo G) = bk_lo (natv G) $;",
+			"$ sx_isNat G -> natv (c_bk_lo G) = bk_hi (natv G) $;"
+		],
+		[
+			"sub-borrows",
+			"~ paLT (natv X) (natv Y) -> pAdd (natv Y) (natv (nat_sub X Y)) = natv X $;",
+			"~ paLT (natv X) (natv Y) -> pAdd (ms (natv Y)) (natv (nat_sub X Y)) = natv X $;"
+		],
+		[
+			"mul-as-add",
+			"natv (nat_mul X Y) = pMul (natv X) (natv Y) $;",
+			"natv (nat_mul X Y) = pAdd (natv X) (natv Y) $;"
+		],
+		[
+			"le-strict",
+			"(nat_le X Y = sx_True <-> ~ paLT (natv Y) (natv X)) $;",
+			"(nat_le X Y = sx_True <-> paLT (natv X) (natv Y)) $;"
+		],
+		[
+			"shr-as-shl",
+			"word_div (natv X) (natv (nat_pow2 K)) (natv (nat_shr X K)) $;",
+			"word_div (natv X) (natv (nat_pow2 K)) (natv (nat_shl X K)) $;"
+		],
+		[
+			"lo8-is-hi8",
+			"paRem (natv X) word_mod8 (natv (nat_lo8 X)) $;",
+			"paRem (natv X) word_mod8 (natv (nat_hi8 X)) $;"
+		]
+	],
+	"source": [
+		[
+			"sx-hi-threshold-9",
+			[
+				["SX/cc/bk/emit.scm", "(if (nat-lt g 8) 0 1)", "(if (nat-lt g 9) 0 1)"],
+				["SX/cc/full/bk/emit.mm0", "(nat_lt X1 (sx_B0 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)", "(nat_lt X1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))) = sx_True)"]
+			],
+			"SX/bridge/nat/demo",
+			"sxa_hiV"
+		],
+		[
+			"add-as-mul",
+			[
+				["SX/bridge/nat/arith.scm", "natv (nat_add X Y) = pAdd (natv X) (natv Y)\"", "natv (nat_add X Y) = pMul (natv X) (natv Y)\""],
+				["SX/bridge/nat/arith.mm0", "natv (nat_add X Y) = pAdd (natv X) (natv Y) $", "natv (nat_add X Y) = pMul (natv X) (natv Y) $"]
+			],
+			"SX/bridge/nat/arith",
+			"sxa_addV"
+		]
+	]
+}
