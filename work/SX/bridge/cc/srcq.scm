@@ -128,5 +128,16 @@
 					(exp (exp (sylc ,ab (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_tTable_set))) ,(cq-no 'tTable))))
 					(ax_mp sx_isc_IrList__c_Ty_nil sx_isc_IrList__c_Ty_el)
 					(exp (exp (exp (Lsyl sx_isc_IrList__c_Ty_el (sylc sx_isc_IrList__c_Ty_pair (Lsyl anl (Lsyl anl anl)) (Lsyl anr anl))))))))))
+		(theorem F sxs_tlCg ((A B class)) "A = B -> (sx_isc_IrList sxt_c_Ty A <-> sx_isc_IrList sxt_c_Ty B)" '(:steps (by cong)))
+		(theorem F sxs_iltM ((S class) (bound a b x v set)) "sx_isc_IrList__c_Ty S -> sx_isc_IrList sxt_c_Ty S"
+			(lets ((ab '(!! sx_abI x v sxs_tlCg)) (ae '(!! sx_abE x v sxs_tlCg)))
+				`(Lsyl ,ae (!! sx_isc_IrList__c_TyInd a b
+					(Lsyl sx_isc_Ty_el sx_isc_Ty_tWord)
+					(exp (Lsyl sx_isc_Ty_el (Lsyl sx_isc_Ty_tCode anl)))
+					(Lsyl sx_isc_Ty_el sx_isc_Ty_tMem)
+					(exp (exp (Lsyl sx_isc_Ty_el (sylc sx_isc_Ty_tTable (Lsyl anl anl) (Lsyl anr anl)))))
+					(ax_mp sx_isc_IrList_nil (ax_mp sx_nil_set ,ab))
+					(exp (exp (exp (sylc ,ab (La1i (ax_mp ws_setSet (ax_mp ws_setSet sx_pair_set)))
+						(sylc sx_isc_IrList_pair (Lsyl sx_isc_Ty_el (Lsyl anl (Lsyl anl anl))) (Lsyl ,ae (Lsyl sx_elOf anr)))))))))))
 		(theorem F sxs_ilW ((S class)) (s ilL " S -> sxs_ilQ S") (with-dummies (a1 b1 x1 v1 k1 m1 k3 m3) 'sxs_ilAll))
 		))
