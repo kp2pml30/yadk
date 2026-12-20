@@ -15,10 +15,27 @@ rm -rf "$out/mmb"
 mkdir -p "$out/mmb"
 git ls-files -z 'work/*.mm0' >"$out/files"
 xargs -0 -n 1 dirname <"$out/files" | sort -u | (cd "$out/mmb" && xargs mkdir -p)
+# mm0-rs jobs: YA_CORPUS_JOBS, else nproc but 1 per 700 MB of the memory left, by the machine and each cgroup above
+mm0_jobs() {
+	local kb dir limit left n
+	kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+	dir=/sys/fs/cgroup$(sed -n 's/^0:://p' /proc/self/cgroup)
+	while [[ $dir == /sys/fs/cgroup* ]]; do
+		if [[ -r $dir/memory.max && -r $dir/memory.current ]] && limit=$(<"$dir/memory.max") && [[ $limit != max ]]; then
+			left=$((limit - $(<"$dir/memory.current")))
+			if ((left / 1024 < kb)); then kb=$((left < 0 ? 0 : left / 1024)); fi
+		fi
+		dir=${dir%/*}
+	done
+	n=$((kb / (700 * 1024)))
+	((n <= $(nproc))) || n=$(nproc)
+	echo $((n < 1 ? 1 : n))
+}
+jobs=${YA_CORPUS_JOBS:-$(mm0_jobs)}
 start=$SECONDS
 # shellcheck disable=SC2016
-xargs -0 -P "$(nproc)" -I{} sh -c 'mm0-rs compile "$1" "$2/$1.mmb" >"$2/$1.log" 2>&1 || true' _ {} "$out/mmb" <"$out/files"
-echo "corpus: mm0-rs took $((SECONDS - start)) s on $(nproc) threads"
+xargs -0 -P "$jobs" -I{} sh -c 'mm0-rs compile "$1" "$2/$1.mmb" >"$2/$1.log" 2>&1 || true' _ {} "$out/mmb" <"$out/files"
+echo "corpus: mm0-rs took $((SECONDS - start)) s on $jobs threads"
 
 # mm0-rs verdicts: FILE accepted|rejected|unexported S T A, from its log
 : >"$out/rs.txt"
