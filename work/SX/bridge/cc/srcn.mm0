@@ -1,0 +1,9 @@
+import "srcb.mm0";
+
+--| A block's node environment `c_bk_en` against the old `bk_en`, at spine node `M` below the spine's length and
+--| then-arm node `T` up to its walk's length
+theorem sxs_enN (L J M T: class) {k x g a b: set}: $ sx_isc_IrList (sxt_c_Block sxt_c_CodeVal) L -> sx_isNat J ->
+  sx_isNat M -> sx_isNat T -> sx_head (c_bk_body L J) = sym_Some ->
+  paLT (natv M) (natv (list_len (c_bk_spine (sx_arg1 (c_bk_body L J))))) ->
+  paLT (natv T) (ms (natv (list_len (c_bk_en_spine_g (c_bk_spine (sx_arg1 (c_bk_body L J))) M)))) ->
+  natv (c_bk_en L J M T) = bk_en (sxb_gl (sxb_blkG sxb_codeG) L) (natv J) (natv M) (natv T) $;
