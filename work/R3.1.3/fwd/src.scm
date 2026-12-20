@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (core word-norm) wn-add wn-atom wn-eq wn-zero)
 		(prefix (only (R3.1.3 fwd walk) F) walk:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 bk table) bkLc-tab) table:)
 		(prefix (only (R3.1.3 stagebe R3.2.3 x xiLib) xic-tab) xiLib:)
@@ -188,9 +189,11 @@
 		# p4t-addE, p4t-subE, p4t-subRE: tactics, run where used
 		# The image's heap data starts at heap 0 and ends the file
 		(theorem F p4t_hEnd ((L D class)) #"p4c_ok L D -> pAdd (p4_hstart (p4c_total L) D mz) (p4_blobLen D) = p4_fileEnd (p4c_total L) D"
-			(let ((nO '(Lsyl bytes_nat (Lsyl p4_oldSeq (Lsyl anl p4cI_layout)))))
-				`(mEqTrd (Lsyl Taddeq1 (Taddeq2d (mEqTrd (Taddeq2d (La1i bkS_sumZero)) (Dadd02 ,nO))))
-					(Daddass (La1i p4_hdrNat) ,nO (La1i bkS_sumNat)))))
+			(let ((h (wn-atom 'header '(La1i p4_hdrNat)))
+					(o (wn-atom 'old '(Lsyl bytes_nat (Lsyl p4_oldSeq (Lsyl anl p4cI_layout)))))
+					(p (wn-zero 'prefix '(La1i bkS_sumZero))) (b (wn-atom 'blob '(La1i bkS_sumNat))))
+				(wn-eq (wn-add (wn-add h (wn-add o p)) b)
+					(wn-add h (wn-add o b)) bkM-nat)))
 		# Storing a word into data cell `C` of a memory holding the image: the cell ends before heap 0, within the image
 		(theorem F p4t_storeW ((L D class) (m set) (C V class))
 			#"p4c_ok L D -> p4c_mem L D m -> pNat C -> paLT C (bk_ncells (p4_old D)) -> x_word V -> a64_wr m (p4c_ca L C) V (seq_write m (p4cM_off L C) (wr_le64 V) u8)"

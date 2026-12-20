@@ -3,6 +3,7 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
+		(only (core word-norm) wn-cancel64)
 		(prefix (only (R3.1.3 fwd path) F) R3.1.3/fwd/path:)
 		(only (R3.1.3 backend isaDecode) p4-project)
 		(only (R3.2.3 a64 sem) bkM-ks bkM-lt bkM-mul bkM-nat bkM-ne bkM-suc))
@@ -134,16 +135,7 @@
 			((G wff) (B S T class) (nb #"G -> pNat B") (ws #"G -> x_word S") (wt #"G -> x_word T")
 				(e #"G -> a64_wrap (pAdd B S) = a64_wrap (pAdd B T)"))
 			#"G -> S = T"
-			(proof
-				(nS #"G -> pNat (pAdd B S)" (sylc pAddNat nb (Lsyl anl ws)))
-				(nT #"G -> pNat (pAdd B T)" (sylc pAddNat nb (Lsyl anl wt)))
-				(modS #"G -> word_modEq word_mod64 (pAdd B S) (a64_wrap (pAdd B S))"
-					(word_modSym (word_modRem (La1i word_mod64Nat) nS (Lsyl nl_wrapRem nS))))
-				(modT #"G -> word_modEq word_mod64 (a64_wrap (pAdd B S)) (pAdd B T)"
-					(word_modRem (La1i word_mod64Nat) nT (mpbird (Lsyl word_remCongR e) (Lsyl nl_wrapRem nT))))
-				(word_canon (La1i word_mod64Nat) (Lsyl anl ws) (Lsyl anl wt) (Lsyl anr ws) (Lsyl anr wt)
-					(bkS_smodCancel (La1i word_mod64Nat) nb (Lsyl anl ws) (Lsyl anl wt)
-						(word_modTr (La1i word_mod64Nat) nS (La1i nl_wrapNat) nT modS modT)))))
+			(wn-cancel64 'nb 'ws 'wt 'e 'nl_wrapRem '(La1i nl_wrapNat)))
 		(theorem F nl_rel8Fun ((P B N K class)) #"a64_rel8 P B N /\ a64_rel8 P B K -> N = K"
 			(proof
 				(short #"a64_rel8 P B N /\ a64_rel8 P B K /\ paLT B u80 -> N = K"
