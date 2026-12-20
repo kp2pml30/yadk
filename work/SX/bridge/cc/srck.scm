@@ -7,6 +7,7 @@
 		(only (SX bridge nat lsum) lst-all)
 		(only (SX bridge nat arith) pr-E)
 		(only (SX bridge cc srcv) hyp curry up hdIs ex-case)
+		(only (SX bridge cc srcn) body-term spine-at not-none)
 		(prefix (only (SX bridge cc srcj) F) SX/bridge/cc/srcj:))
 	(export F)
 	(begin
@@ -47,4 +48,27 @@
 						`(mpbird (bitrd (Lsyl sxbq_ltL ,(sym predV)) (Lsyl ordLtCongR ,lenE))
 							(mpbird (sylc ordSucc (Lsyl natvNat ,npy) (Lsyl natvNat ,nl)) ,ihv)))))
 				(lst-all (out-psi) '(sxt_c_Term T) nil `(exp (casesd (exp ,zb) (exp ,nb))))))
+		# a Some node `(M, T)` meets the en-hyps bound on `T`
+		(define (s . xs) (apply string-append xs))
+		(define hsT '(La1i sxt_c_CodeValSized))
+		(define irlT "sx_isc_IrList (sxt_c_Block sxt_c_CodeVal)")
+		(define SP "(c_bk_spine (sx_arg1 (c_bk_body L J)))")
+		(theorem F sxs_ndLt ((L J M T class) (bound x set))
+			(s irlT " L -> sx_isNat J -> sx_isNat M -> sx_isNat T -> sx_head (c_bk_body L J) = sym_Some -> paLT (natv M) (natv (list_len " SP
+				")) -> sx_head (c_bk_node L J M T) = sym_Some -> paLT (natv T) (ms (natv (list_len (c_bk_en_spine_g " SP " M))))")
+			(lets ((h (λ (k) (hyp 7 k)))
+					(sa (spine-at (h 1) (h 2) (h 3) (h 5) (h 6))) (hI (cadr sa)) (xt (caddr sa))
+					(nodeE (tr `(Lsyl ws_ifF ,(not-none (h 5))) `(Lsyl ws_ifF ,(not-none hI))))
+					(hN (tr (sym `(Lsyl sx_headEq ,nodeE)) (h 7)))
+					(lt0 (mp* '(!! sxs_optOut x sxt_c_CodeValSized) `(sylc c_bk_txTy ,xt ,hsT) (h 4) hN))
+					(lenG `(Lsyl natvEq (Lsyl list_lenEq (Lsyl ws_ifF ,(not-none hI)))))
+					(lt1 `(mpbird (Lsyl ordLtCongR ,lenG) ,lt0))
+					(pG `(mpbird (Lsyl bNatCong ,lenG)
+						(Lsyl natvNat (sylc list_lenTy (sylc c_bk_txTy ,xt ,hsT) (La1i (ax_mp sxt_c_CodeValSized sxt_c_TermSized)))))))
+				(curry 7 (mp* 'ordTrans `(Lsyl natvNat ,(h 4)) lt1 `(Lsyl ordLtSuccSelf ,pG)))))
+		# a True `c-src-end` or `c-src-mid` has a Some node
+		(theorem F sxs_ifSome ((q r wff) (A B X class))
+			"sx_head (ws_if (X = sym_Some /\\ q) A (ws_if (X = sym_Some /\\ r) B sx_False)) = sym_True -> X = sym_Some"
+			`(casesd (exp (Lsyl anl anr))
+				(exp (Lsyl anl (Lsyl anl (Lsyl sxs_ifTF ,(tr (sym '(Lsyl sx_headEq (Lsyl ws_ifF anr))) 'anl)))))))
 		))
