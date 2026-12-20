@@ -30,7 +30,7 @@ static _Thread_local int timed_here; /* whether a profile's timer ticks for this
 /* the main VM's, which par-map workers' profiles are merged into when the main VM's par-map ends:
    until then workers read its names, and nothing changes them */
 static struct prof *profile;
-static volatile sig_atomic_t snapshot_wanted; /* by SIGUSR1: the main profile is written so far */
+static volatile sig_atomic_t snapshot_wanted; /* by SIGUSR1: the next VM to sample writes its profile */
 static struct prof *parked;   /* the profiles of workers that ended, under merging */
 static pthread_mutex_t merging = PTHREAD_MUTEX_INITIALIZER;
 
@@ -489,10 +489,8 @@ static void take(struct vm *v, const word *code, word callable, word cont) {
    }
    stack(p, code, callable, cont, ticks + prof_pending);
    prof_pending = 0;
-   if (snapshot_wanted && p == profile) {
-      snapshot_wanted = 0;
+   if (snapshot_wanted && profile && __atomic_exchange_n(&snapshot_wanted, 0, __ATOMIC_ACQ_REL))
       snapshot(v);
-   }
 }
 
 void prof_goto(struct vm *v, const word *code, word callable, word callee, word first) {
@@ -692,23 +690,28 @@ static void report(struct prof *p, FILE *out) {
    free(rows);
 }
 
-static FILE *open_report(struct prof *p) {
-   FILE *out = strcmp(p->path, "-") ? fopen(p->path, "w") : stderr;
+static FILE *open_report(const char *path) {
+   FILE *out = strcmp(path, "-") ? fopen(path, "w") : stderr;
    if (!out)
-      fprintf(stderr, "error: YA_PROF: cannot write %s\n", p->path);
+      fprintf(stderr, "error: YA_PROF: cannot write %s\n", path);
    return out;
 }
 
-/* the main profile so far written, without the par-map jobs running, which it merges when they end */
+/* v's profile so far written to the main one's file: the main VM's with the par-map jobs that
+   ended, or a running job's alone */
 static void snapshot(struct vm *v) {
    struct prof *p = v->prof;
    uint64_t alloc = p->alloc;
-   FILE *out = open_report(p);
+   long top = p->top;
+   FILE *out = open_report(profile->path);
    if (!out)
       return;
    p->alloc += (v->fp - v->memstart) - p->alloc_mark;
+   p->top = profile->top;
+   if (p != profile)
+      fprintf(out, "# a par-map job's alone, the main VM waiting on it\n");
    report(p, out);
-   p->alloc = alloc;
+   p->alloc = alloc, p->top = top;
    if (out != stderr)
       fclose(out);
    else
@@ -733,7 +736,7 @@ static void finish(struct vm *v, FILE *out) {
 
 void prof_finish(struct vm *v) {
    if (v->prof)
-      finish(v, open_report(v->prof));
+      finish(v, open_report(v->prof->path));
 }
 
 void prof_control(struct vm *v, int op) {
