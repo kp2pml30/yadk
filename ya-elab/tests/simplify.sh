@@ -128,6 +128,7 @@ done <<'EOF'
 (unfold wb weu)|unfold definition uses a dummy binder
 (unfold wb wex)|unfold definition uses bound or dependent syntax
 (unfold weq wa)|unfold definition has the wrong return sort
+(unfold wb simp_fst)|unfold definition projects a parameter; use a rewrite theorem for simp_fst
 EOF
 
 # oreqi is a real congruence for disjunction, but does not justify lifting through wn.

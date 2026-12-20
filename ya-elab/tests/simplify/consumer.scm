@@ -33,6 +33,9 @@
 				(left (1 1) (unfold wb simp_swap)) (left (1 1) anidm) (right (1 2) (unfold wb simp_truth))))))
 		(theorem F simp_unfold_right ((a b wff)) #"b /\ a <-> simp_swap a b"
 			(proof (by simplify :cert ((right () (unfold wb simp_swap))))))
+		# An application body can call an unselected projection without unfolding it.
+		(theorem F simp_unfold_alias ((a b wff)) #"simp_alias a b <-> simp_fst a b"
+			(proof (by simplify :cert ((left () (unfold wb simp_alias))))))
 		# Two root steps; bottom-up discovery would rewrite both children first.
 		(theorem F simp_direct_replay ((a wff)) #"((a /\ a) /\ (a /\ a)) <-> a"
 			(proof (by simplify :cert ((left () anidm) (left () anidm)))))))

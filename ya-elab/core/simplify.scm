@@ -99,6 +99,11 @@
 									(null? (cadr (term-ret term))) (all first-order? (term-args term)) (all pattern? (cdr p))))))
 					(if (not (and (null? (cadr (term-ret d))) (all first-order? args) (pattern? body)))
 						(bad "unfold definition uses bound or dependent syntax: " head))
+					# An application body has an older head, so conversion unfolds HEAD first.
+					# A bare parameter can take HEAD itself; same-head conversion then compares
+					# arguments without unfolding and can reject a valid projection step.
+					(if (symbol? body)
+						(bad "unfold definition projects a parameter; use a rewrite theorem for " head))
 					# Give each formal its own pattern leaf, even for unused anonymous binders.
 					(lets ((formals (map (lambda (i) (string->symbol (msg "arg" i))) (iota 0 1 (length args))))
 							(rhs (substitute body (reverse (zip cons names formals)))))
