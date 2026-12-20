@@ -25,4 +25,16 @@
 	#"G -> V = mz"
 	(with-dummies (r s t) (wn-cancel64-zero 'nb 'wv 'e)))
 
+(theorem F pub wn_cancel_prefix
+	((G wff) (B S T class) (nb #"G -> pNat B") (ws #"G -> x_word S") (wt #"G -> x_word T")
+		(e #"G -> a64_wrap (pAdd B S) = a64_wrap (pAdd B T)"))
+	#"G -> S = T"
+	(wn-cancel64 'nb 'ws 'wt 'e 'nl_wrapRem '(La1i nl_wrapNat)))
+
+(theorem F pub wn_cancel_suffix
+	((G wff) (B S T class) (nb #"G -> pNat B") (ws #"G -> x_word S") (wt #"G -> x_word T")
+		(e #"G -> a64_wrap (pAdd S B) = a64_wrap (pAdd T B)"))
+	#"G -> S = T"
+	(with-dummies (r s t) (wn-cancel64-suffix 'nb 'ws 'wt 'e)))
+
 (define main (proof-main F))

@@ -1,11 +1,10 @@
 (import (core file) (core main) (core word-norm)
-	(prefix (only (R3.1.3 backend sys) F) sys:)
-	(prefix (only (R3.1.3 stagebe R3.2.3 bk flow) F) flow:)
+	(prefix (only (R3.1.3 fwd path) F) path:)
 	(only (R3.2.3 a64 sem) bkM-nat bkM-add bkM-mul bkM-lt))
 
 (define F (proof-file "page.mm0"))
-(import-unit F sys:F)
-(import-unit F flow:F)
+# The fwd path unit brings in backend/sys, staged flow, and bk/exec (p4cX_puD).
+(import-unit F path:F)
 
 (def F wn_4095 () class #"Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 (Tb1 u1))))))))))")
 
@@ -32,5 +31,12 @@
 
 (theorem F pub wn_page_4097 ((G wff)) #"G -> x_pageUp (Tb1 u800) = u2000"
 	(wn-page-round 4097 'q 'a bkM-nat bkM-add bkM-mul bkM-lt))
+
+(theorem F pub wn_page_arg
+	((G wff) (H X Y class) (nh #"G -> pNat H") (nx #"G -> pNat X") (ny #"G -> pNat Y"))
+	#"G -> x_pageUp (pAdd (pAdd H (pAdd X mz)) Y) = x_pageUp (pAdd H (pAdd X Y))"
+	(let ((h (wn-atom 'H 'nh)) (x (wn-atom 'X 'nx)) (y (wn-atom 'Y 'ny)))
+		(wn-eq (wn-page (wn-add (wn-add h (wn-add x (wn-lit 0))) y) 'q)
+			(wn-page (wn-add h (wn-add x y)) 'q) bkM-nat)))
 
 (define main (proof-main F))

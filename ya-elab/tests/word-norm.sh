@@ -49,18 +49,19 @@ case $mode in
 	sed 's/(wv #"G -> x_word V")/(wv #"G -> pNat V")/' "$s/wrap.scm" >"$s/bad.scm"
 	sed -i 's/wv: \$ G -> x_word V \$/wv: $ G -> pNat V $/' "$s/wrap.mm0"
 	reject wn_cancel_zero
-	echo 'word-norm: wrapped addition and bounded cancellation accepted by mm0-c; unbounded cancellation rejected'
+	echo 'word-norm: wrapped addition and bounded zero, prefix and suffix cancellation accepted by mm0-c; unbounded cancellation rejected'
 	;;
 --page-proofs)
-	[[ -f work/R3.1.3/backend/sys.scm && -f work/R3.1.3/backend/sys.mm0 ]] ||
-		fail '--page-proofs requires the R3.1.3 backend/sys Scheme and MM0 libraries'
+	[[ -f work/R3.1.3/fwd/path.scm && -f work/R3.1.3/fwd/path.mm0 &&
+		-f work/R3.1.3/backend/sys.scm && -f work/R3.1.3/backend/sys.mm0 ]] ||
+		fail '--page-proofs requires the R3.1.3 fwd/path and backend/sys libraries'
 	prove page
 	# 4097 must round up to 8192; forcing the same generator to prove a result of
 	# 4096 instead must fail even though 4096 is page aligned.
 	sed 's/x_pageUp (Tb1 u800) = u2000/x_pageUp (Tb1 u800) = u1000/' "$s/page.scm" >"$s/bad.scm"
 	sed -i 's/x_pageUp (Tb1 u800) = u2000/x_pageUp (Tb1 u800) = u1000/' "$s/page.mm0"
 	reject wn_page_4097
-	echo 'word-norm: page facts and rounding accepted by mm0-c; rounding down rejected'
+	echo 'word-norm: page facts, argument normalization and rounding accepted by mm0-c; rounding down rejected'
 	;;
 *) fail "unknown mode: $mode" ;;
 esac

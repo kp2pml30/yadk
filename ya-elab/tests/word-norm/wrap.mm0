@@ -8,3 +8,7 @@ theorem wn_carry (G: wff): $ G -> a64_wrap (pAdd wn_max u1) = mz $;
 theorem wn_carry_nonzero (G: wff): $ G -> a64_wrap (pAdd wn_max u2) = u1 $;
 theorem wn_cancel_zero (G: wff) (M V: class) (nb: $ G -> pNat M $) (wv: $ G -> x_word V $)
   (e: $ G -> a64_wrap (pAdd M V) = a64_wrap M $): $ G -> V = mz $;
+theorem wn_cancel_prefix (G: wff) (B S T: class) (nb: $ G -> pNat B $) (ws: $ G -> x_word S $) (wt: $ G -> x_word T $)
+  (e: $ G -> a64_wrap (pAdd B S) = a64_wrap (pAdd B T) $): $ G -> S = T $;
+theorem wn_cancel_suffix (G: wff) (B S T: class) (nb: $ G -> pNat B $) (ws: $ G -> x_word S $) (wt: $ G -> x_word T $)
+  (e: $ G -> a64_wrap (pAdd S B) = a64_wrap (pAdd T B) $): $ G -> S = T $;
