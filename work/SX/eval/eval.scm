@@ -24,7 +24,8 @@
 # term, or def that cannot be opened (a graph), stands for itself. Else a head is, in this order: a rule; ws_if,
 # decided by proving its condition or its negation; sx_head, sx_argK;
 # a constructor def (body sx_node sym_S (ws_pr X1 .. mz)); a function: H_eq (premises -> H X.. = R) if
-# the environment has it, else a def without dummies, unfolded. Each call of a function on values is
+# the environment has it, else a def without dummies, unfolded; such a def's arguments it uses only in
+# branches of its ws_if are not evaluated before, so only the branch taken is. Each call of a function on values is
 # proved once, as PREFIX_cN: H VALUES = VALUE, and referred to after, so proofs are DAGs. Arguments
 # that are no values are evaluated first and rewritten by congruence: HEq or H_eq of that shape
 # (A = B -> .. -> H A.. = H B..), or H_cong (hypotheses), if the environment has it, else PREFIX_kN,
