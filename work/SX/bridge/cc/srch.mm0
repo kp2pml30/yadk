@@ -1,0 +1,4 @@
+import "src.mm0";
+--| The heaps clause: no heap, or 1 of handle `cz` with as many octets below 256 as its length
+theorem sxs_heaps (T G D: class) {y: set}: $ sx_isc_Data T D -> sx_head (c_src_heaps (c_p4_heaps D)) = sym_True ->
+  p4c_heapsOk (sxb_data G D) $;

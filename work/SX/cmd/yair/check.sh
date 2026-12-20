@@ -28,6 +28,12 @@ yair "$t/hello.yair" "$s/hello.in" || fail "hello: refused"
 cmp -s "$s/hello.in" "$t/hello.term" || fail "hello: not the pinned term"
 echo "ok: hello"
 
+# SX's source check c-p4c-src?: True on each translation, False on each mutation breaking a clause of p4c_src; not on ex,
+# whose 600 kB term takes the interpreter beyond 20 min
+for m in load tab; do yair "$t/$m.yair" "$s/$m.in" || fail "$m: refused"; done
+"$lisp" -I work ya-elab/tests/sx/cc/src.scm "$s/hello.in" "$s/load.in" "$s/tab.in" || fail "source check"
+echo "ok: source check"
+
 # (c) refused NAME REASON TEXT: TEXT is refused (exit 1) for REASON and no output is written
 refused() {
 	printf '%s\n' "$3" >"$s/$1.yair"
