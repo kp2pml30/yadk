@@ -156,7 +156,7 @@
 			"src-ltcode-jrcxz-19",
 			[
 				["SX/cc/bk/image.scm", "(Cons ,(c-bk-eShr (c-bk-sh63)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 18)", "(Cons ,(c-bk-eShr (c-bk-sh63)) (Cons ,(c-bk-eSub (c-x-rax) (c-x-rcx)) (Cons ,(c-bk-eJrcxz 19)"],
-				["SX/cc/full/bk/image.mm0", "c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))", "c_bk_eJrcxz (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))"]
+				["SX/cc/full/bk/image.mm0", "(sx_Cons (c_bk_eShr c_bk_sh63) (sx_Cons (c_bk_eSub c_x_rax c_x_rcx) (sx_Cons (c_bk_eJrcxz (sx_B0 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))", "(sx_Cons (c_bk_eShr c_bk_sh63) (sx_Cons (c_bk_eSub c_x_rax c_x_rcx) (sx_Cons (c_bk_eJrcxz (sx_B1 (sx_B1 (sx_B0 (sx_B0 (sx_B1 sx_Z)))))"]
 			],
 			"SX/bridge/cc/codes",
 			"sxbs_ltCodeL"
