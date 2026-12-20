@@ -480,31 +480,32 @@
 					(lets ((dummies (cadr p)) (chars shared (proof-mmu (caddr p) (proof-names d dummies))))
 						(values (append (chars-chunks (string-append (theorem-mmu d vis) (sexp-text dummies) "\n") chars) (list decl-end)) shared st)))))
 
-		# the lookup of (out mmb) in sorts and decls, ffs of name → declaration, and thms, of name → info
-		(define (mmb-lookup sorts decls thms fail)
-			(define (lookup kind name)
+		# the lookup of (out mmb) in sorts, ff of name → declaration, terms and thms, of name → info
+		(define (mmb-lookup sorts terms thms)
+			(λ (kind name)
 				(case kind
 					((sort) (and (get sorts name #f) #t))
-					((term)
-						(let ((d (get decls name #f)))
-							(and d (memq (decl-kind d) '(term def)) (mmb-info lookup fail d))))
-					(else (get thms name #f))))
-			lookup)
+					((term) (get terms name #f))
+					(else (get thms name #f)))))
 
-		# the sorts and the other logical declarations of ds by name, added to those ffs
-		(define (mmb-index ds sorts decls)
+		# the sorts and the other logical declarations of ds by name, and the infos of the terms and defs,
+		# added to those ffs: (SORTS DECLS TERMS)
+		(define (mmb-index ds sorts decls terms)
 			(fold
-				(λ (sd d)
-					(cond
-						((not (logical? d)) sd)
-						((eq? (decl-kind d) 'sort) (cons (put (car sd) (decl-name d) d) (cdr sd)))
-						(else (cons (car sd) (put (cdr sd) (decl-name d) d)))))
-				(cons sorts decls) ds))
+				(λ (sdt d)
+					(if (not (logical? d))
+						sdt
+						(lets ((sorts (car sdt)) (decls (cadr sdt)) (terms (caddr sdt)) (name (decl-name d)))
+							(case (decl-kind d)
+								((sort) (list (put sorts name d) decls terms))
+								((term def) (list sorts (put decls name d) (put terms name (mmb-info #f #f d))))
+								(else (list sorts (put decls name d) (del terms name)))))))
+				(list sorts decls terms) ds))
 
-		# the maker of mmb-pieces on its state st, (SORTS DECLS THMS ATOMS): what entries declare by name,
-		# the infos of the theorems cited so far and the reader's names
+		# the maker of mmb-pieces on its state st, (SORTS DECLS THMS ATOMS TERMS): what entries declare by
+		# name, the infos of the theorems cited so far, the reader's names and the infos of the terms
 		(define (mmb-piece st fail vis d x p)
-			(lets ((sorts (car st)) (decls (cadr st)) (atoms (cadddr st))
+			(lets ((sorts (car st)) (decls (cadr st)) (atoms (cadddr st)) (terms (list-ref st 4))
 					(bindings body (if (or x (not p)) (values '() #f) (share-proof (caddr p) (proof-names d (cadr p)))))
 					(pf atoms
 						(cond
@@ -516,21 +517,22 @@
 							(λ (thms name)
 								(let ((cited (and (not (get thms name #f)) (get decls name #f))))
 									(if (and cited (memq (decl-kind cited) '(axiom theorem)))
-										(put thms name (mmb-info (mmb-lookup sorts decls empty fail) fail cited))
+										(put thms name (mmb-info (mmb-lookup sorts terms empty) fail cited))
 										thms)))
 							(caddr st) (if pf (mmb-cites (cadr pf) '()) '())))
-					(object _ (mmb-compile (mmb-lookup sorts decls thms fail) fail (mmu-decl d) vis pf)))
-				(values (list object) (length bindings) (list sorts decls thms atoms))))
+					(object _ (mmb-compile (mmb-lookup sorts terms thms) fail (mmu-decl d) vis pf)))
+				(values (list object) (length bindings) (list sorts decls thms atoms terms))))
 
 		# its state made for the first declaration compiled
 		(define (mmb-pieces entries)
 			(define (start)
-				(let ((sd (mmb-index (map cadr entries) empty empty))) (list (car sd) (cdr sd) empty empty-atoms)))
+				(let ((sdt (mmb-index (map cadr entries) empty empty empty)))
+					(list (car sdt) (cadr sdt) empty empty-atoms (caddr sdt))))
 			(λ (st fail vis d x p) (mmb-piece (or st (start)) fail vis d x p)))
 
 		# under the run's 'objects, theorem d's outcome (:proof DUMMIES PROOF) as (:object PIECES SHARED),
 		# its MMB object compiled on what pubs declare, so that its proof is not held to the end; the
-		# index of pubs and the theorems cited so far are ctx's 'objects, (PUBS SORTS DECLS THMS). As it
+		# index of pubs and the theorems cited so far are ctx's 'objects, (PUBS SORTS DECLS THMS TERMS). As it
 		# was when compiling fails, which entries-pieces then reports: (values outcome ctx). After a theorem
 		# failed, 'objects is failed and none is made, as nothing of the run is written
 		(define (early-object ctx pubs vis d out)
@@ -538,19 +540,19 @@
 				((error? out) (values out (ctx-put ctx 'objects 'failed)))
 				((or (not (and (pair? out) (eq? (car out) ':proof))) (eq? (ctx-get ctx 'objects) 'failed)) (values out ctx))
 				(else
-				(lets ((index (or (ctx-get ctx 'objects) (list '() empty empty empty)))
+				(lets ((index (or (ctx-get ctx 'objects) (list '() empty empty empty empty)))
 						# pubs grows, and a leave that rewrites it moves the index (objects-moved), so the
 						# index's are a tail of them; else it starts again
 						(new (let loop ((ps pubs) (acc '()))
 								(if (or (null? ps) (eq? ps (car index))) (cons ps acc) (loop (cdr ps) (cons (cadr (car ps)) acc)))))
-						(base (if (eq? (car new) (car index)) (cdr index) (list empty empty empty)))
-						(sd (mmb-index (cdr new) (car base) (cadr base)))
+						(base (if (eq? (car new) (car index)) (cdr index) (list empty empty empty empty)))
+						(sdt (mmb-index (cdr new) (car base) (cadr base) (cadddr base)))
 						(r (call/cc
 								(λ (k)
 									(lets ((pieces shared st
-												(mmb-piece (list (car sd) (cdr sd) (caddr base) empty-atoms) (λ (m) (k #f)) (if (eq? vis 'local) 'local 'pub) d #f out)))
+												(mmb-piece (list (car sdt) (cadr sdt) (caddr base) empty-atoms (caddr sdt)) (λ (m) (k #f)) (if (eq? vis 'local) 'local 'pub) d #f out)))
 										(cons (list ':object pieces shared) (caddr st)))))))
-					(values (if r (car r) out) (ctx-put ctx 'objects (list pubs (car sd) (cdr sd) (if r (cdr r) (caddr base)))))))))
+					(values (if r (car r) out) (ctx-put ctx 'objects (list pubs (car sdt) (cadr sdt) (if r (cdr r) (caddr base)) (caddr sdt))))))))
 
 		# ctx's 'objects on new, pubs with the same declarations in the same places
 		(define (objects-moved ctx pubs new)
