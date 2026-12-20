@@ -34,7 +34,9 @@ for the reader, entry, fixed point, upstream and project tool tests.
 
 `YA_PROF=FILE ya-lisp PROGRAM ...` (or `ya-elab`) writes a profile to FILE when
 the process ends, its first `%p` the process id, `-` for stderr; `YA_PROF_TOP`
-rows per table, 30 by default. A timer samples every millisecond of each VM
+rows per table, 30 by default. `kill -USR1 PID` writes it so far, of the VM that
+samples next: the main one's with the `par-map` jobs that ended, or a running
+job's alone while the main one waits on it. A timer samples every millisecond of each VM
 thread's CPU time (`c/prof.c`): self is the definition whose code runs, total
 the definitions running or waiting in a continuation, both in percent and
 samples, by self and by total; collections, allocation, declared C functions
