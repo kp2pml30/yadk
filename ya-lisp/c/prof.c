@@ -30,6 +30,7 @@ static _Thread_local int timed_here; /* whether a profile's timer ticks for this
 /* the main VM's, which par-map workers' profiles are merged into when the main VM's par-map ends:
    until then workers read its names, and nothing changes them */
 static struct prof *profile;
+static volatile sig_atomic_t snapshot_wanted; /* by SIGUSR1: the main profile is written so far */
 static struct prof *parked;   /* the profiles of workers that ended, under merging */
 static pthread_mutex_t merging = PTHREAD_MUTEX_INITIALIZER;
 
@@ -311,6 +312,11 @@ static void on_tick(int sig) {
    prof_tick++;
 }
 
+static void on_usr1(int sig) {
+   (void)sig;
+   snapshot_wanted = 1;
+}
+
 /* v's profile, with a timer of this thread's CPU time unless one ticks for a VM it runs v in, as a
    par-map run with no threads does */
 static struct prof *new_prof(struct vm *v) {
@@ -414,6 +420,8 @@ void prof_start(struct vm *v, const char *path) {
    sa.sa_flags = SA_RESTART;
    sigemptyset(&sa.sa_mask);
    sigaction(SIGPROF, &sa, NULL);
+   sa.sa_handler = on_usr1;
+   sigaction(SIGUSR1, &sa, NULL);
    p = new_prof(v);
    if (!(p->path = malloc(len)))
       oom();
@@ -464,6 +472,8 @@ static void stack(struct prof *p, const word *code, word callable, word cont, wo
    }
 }
 
+static void snapshot(struct vm *v);
+
 /* the ticks taken, and those of C functions the code ran, counted for code run by callable, with
    continuation cont pending */
 static void take(struct vm *v, const word *code, word callable, word cont) {
@@ -479,6 +489,10 @@ static void take(struct vm *v, const word *code, word callable, word cont) {
    }
    stack(p, code, callable, cont, ticks + prof_pending);
    prof_pending = 0;
+   if (snapshot_wanted && p == profile) {
+      snapshot_wanted = 0;
+      snapshot(v);
+   }
 }
 
 void prof_goto(struct vm *v, const word *code, word callable, word callee, word first) {
@@ -678,6 +692,29 @@ static void report(struct prof *p, FILE *out) {
    free(rows);
 }
 
+static FILE *open_report(struct prof *p) {
+   FILE *out = strcmp(p->path, "-") ? fopen(p->path, "w") : stderr;
+   if (!out)
+      fprintf(stderr, "error: YA_PROF: cannot write %s\n", p->path);
+   return out;
+}
+
+/* the main profile so far written, without the par-map jobs running, which it merges when they end */
+static void snapshot(struct vm *v) {
+   struct prof *p = v->prof;
+   uint64_t alloc = p->alloc;
+   FILE *out = open_report(p);
+   if (!out)
+      return;
+   p->alloc += (v->fp - v->memstart) - p->alloc_mark;
+   report(p, out);
+   p->alloc = alloc;
+   if (out != stderr)
+      fclose(out);
+   else
+      fflush(out);
+}
+
 /* the main profile ended, unreported if out is NULL */
 static void finish(struct vm *v, FILE *out) {
    struct prof *p = v->prof;
@@ -695,13 +732,8 @@ static void finish(struct vm *v, FILE *out) {
 }
 
 void prof_finish(struct vm *v) {
-   struct prof *p = v->prof;
-   FILE *out;
-   if (!p)
-      return;
-   if (!(out = strcmp(p->path, "-") ? fopen(p->path, "w") : stderr))
-      fprintf(stderr, "error: YA_PROF: cannot write %s\n", p->path);
-   finish(v, out);
+   if (v->prof)
+      finish(v, open_report(v->prof));
 }
 
 void prof_control(struct vm *v, int op) {

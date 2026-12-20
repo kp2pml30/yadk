@@ -178,6 +178,35 @@ blake=$(awk '/^by self/ { t = 1 } t && / \(C\)$/ { print $1, $NF, $(NF - 1); exi
 [[ $blake == *' (C) blake3' ]] && awk -v s="${blake%% *}" 'BEGIN { exit !(s > 50) }' ||
 	fail "ext: the hash is not the top C row: $blake" "$(<"${reports[0]}")"
 
+# SIGUSR1 writes the report so far, and the run goes on to its own at the end
+cat >long.scm <<'EOF'
+(import (owl toplevel) (prof hot))
+
+(define (rounds k)
+   (if (eq? k 1) (spin 6000000 0) (begin (spin 6000000 0) (rounds (- k 1)))))
+
+(define (main sys)
+   (debug-print (rounds 10))
+   0)
+EOF
+YA_PROF=long.txt "$lisp" long.scm 2>long.err &
+pid=$!
+sleep 0.3
+for _ in $(seq 100); do
+	kill -USR1 "$pid" 2>/dev/null || break
+	sleep 0.1
+	[[ ! -s long.txt ]] || break
+done
+[[ -s long.txt ]] || fail "SIGUSR1: no report while running"
+cp long.txt snapshot.txt
+code=0
+wait "$pid" || code=$?
+[[ $code == 0 && $(<long.err) == 6000000 ]] || fail "SIGUSR1: the run ended $code $(<long.err)"
+grep -q '^by total' snapshot.txt || fail "SIGUSR1: no tables:" "$(<snapshot.txt)"
+at_least long.txt 50 self 1 'spin (prof hot)'
+early=$(sed -n 's/^# samples \([0-9]*\):.*/\1/p' snapshot.txt) final=$(sed -n 's/^# samples \([0-9]*\):.*/\1/p' long.txt)
+((early < final)) || fail "SIGUSR1: $early samples in the snapshot, $final at the end"
+
 code=0
 YA_PROF=missing/report.txt "$lisp" main.scm 2>missing.err || code=$?
 [[ $code == 3 ]] && grep -q 'YA_PROF: cannot write missing/report.txt' missing.err || fail "unwritable: $code $(<missing.err)"
