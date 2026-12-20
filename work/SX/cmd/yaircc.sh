@@ -7,7 +7,7 @@
 # at the same blocks and data as `sxy_premises: sxc_bkPrem L D` (bke2e's `sxc_bk_e2eP` takes it), proved by the
 # evaluator, checked by mm0-c against the shipped .mm0 files beside ya-prove's runtime, and read back by
 # bkprem-check.scm (ZF's axioms, the pinned defs, the claim's own only the defs sxy_L, sxy_D and closed theorems)
-# when bkprem.scm has a proof (as many entry values and cells as used); else, or with --no-prem, they are printed
+# when bkprem.scm has a proof (none when a premise is false); else, or with --no-prem, they are printed
 # as left with hS. A failed premises proof fails the run.
 # Usage: yaircc.sh IN.yair OUT.elf [--keep DIR] [--no-prem]
 # DIR (default OUT.proof) gets term.in (the translated L and D, to audit), bk/ (claim.mm0, joined.mm0, proof.mmb,

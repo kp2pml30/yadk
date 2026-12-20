@@ -2,8 +2,8 @@
 # The gate of the YAIR entry (work/SX/cmd/yair.scm, yaircc.sh): the octet example's frontend output written as YAIR
 # (ex.yair) translates to exactly the blocks and data the frontend computes (dump.scm); hello.yair to its pinned term;
 # SX's c-p4c-src? holds on hello, load and tab and fails on their mutations (ya-elab/tests/sx/cc/src.scm); each refusal
-# names its reason and writes nothing. --e2e also runs yaircc.sh on hello.yair, load.yair and tab.yair (a certifying
-# `ya-prove sx` run of the backend each, about 25 min warm) and runs the ELFs, which must exit 0. YA_ELAB / YA_PROVE as
+# names its reason and writes nothing. --e2e also runs yaircc.sh on hello, load, tab, loop and rec (a certifying
+# `ya-prove sx` run of the backend each, 3 to 25 min warm) and runs the ELFs, which must exit 0. YA_ELAB / YA_PROVE as
 # in work/SX/cmd/check.sh
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
@@ -114,6 +114,13 @@ mkdir -- "$s/tab256"
 size=$(wc -c <"$s/tab256/claim.mm0") data=$(sed -n 's/^def sxy_D: class = [$] \(.*\) [$];$/\1/p' "$s/tab256/claim.mm0" | wc -c)
 ((size < 16 * data)) || fail "bkprem tab256: claim $size B, its data $data B"
 echo "ok: bkprem tab256, claim $size B"
+# loop.yair and rec.yair: translated, their premises stated (a code parameter, a code table of continuations)
+for m in loop rec; do
+	yair "$t/$m.yair" "$s/$m.in" || fail "$m: refused"
+	mkdir -- "$s/$m"
+	"$lisp" -I work work/SX/cmd/bkprem.scm "$s/$m.in" "$s/$m" "$PWD/work" || fail "bkprem: $m"
+done
+echo "ok: bkprem loop, rec"
 # tab.yair's entry values (a code value first, sig and entry reversed) and its 2 cells, each by its kind
 yair "$t/tab.yair" "$s/tab.in" || fail "tab: refused"
 mkdir -- "$s/tab"
@@ -189,9 +196,9 @@ untrue() {
 }
 untrue entry-kind 'not of its parameter'"'"'s kind: hJ is false' '(old 1 (pair (codeV (vCode (CCons (C32 7) CNil)))' '(old 1 (pair (wordV 0)'
 untrue entry-fewer 'the entry gives 1: hJ is false' '(pair (wordV 5) nil)' 'nil'
-untrue entry-more 'the entry gives 3: hJ is not proved here' '(pair (wordV 5) nil)' '(pair (wordV 5) (pair (wordV 5) nil))'
+untrue entry-more 'the entry gives 3: hS is false (bk_dataOk wants exact counts)' '(pair (wordV 5) nil)' '(pair (wordV 5) (pair (wordV 5) nil))'
 untrue cells-fewer 'fewer than 4 cells: hT is false' '(old 1 ' '(old 2 '
-untrue cells-more 'more than 1 cells: hT is not proved here' '(old 1 ' '(old 0 '
+untrue cells-more 'more than 1 cells: hS is false (bk_dataOk wants exact counts)' '(old 1 ' '(old 0 '
 
 # (d) e2e NAME: yaircc.sh compiles NAME.yair with its theorem and the premises it proves, and the ELF exits 0
 e2e() {
@@ -207,5 +214,8 @@ if [[ ${1-} == --e2e ]]; then
 	e2e hello
 	e2e load
 	e2e tab
+	# a loop with a call by continuation, and a recursion with its stack in the memory and a code table
+	e2e loop
+	e2e rec
 fi
 echo OK

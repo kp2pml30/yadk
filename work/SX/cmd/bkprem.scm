@@ -5,9 +5,10 @@
 # table cell and their types and from each heap's length. Untrusted: mm0-c judges the claim. The goals name L and D
 # by the defs, so the claim grows linearly with them
 # Usage: ya-elab -I work work/SX/cmd/bkprem.scm TERM.in DIR WORK
-# Exit 0 written; 1 no such proof here: more entry values or cells than used, or a premise false (fewer, one not of
-# its kind, a heap not of its declared length); 2 bad usage; 3 TERM.in not the blocks and data, a table not (tab H E
-# CELLS), a heap not (heap H N OCTETS), K not below 32 with tables, or DIR not written
+# Exit 0 written; 1 a premise false: hJ, hT or hH (fewer entry values or cells than used, one not of its kind, a heap
+# not of its declared length) or hS (more entry values or cells than used: bk_dataOk wants exact counts); 2 bad
+# usage; 3 TERM.in not the blocks and data, a table not (tab H E CELLS), a heap not (heap H N OCTETS), K not below
+# 32 with tables, or DIR not written
 (import (owl toplevel) (ya sys) (only (SX lisp sx) sx-mangle))
 
 (define (text x) (cond ((string? x) x) ((symbol? x) (symbol->string x)) ((number? x) (number->string x 10)) (else (str x))))
@@ -101,7 +102,8 @@
 							(kind (λ (ty v) (let ((k (assq (head ty) kinds))) (and k (eq? (head v) (cadr k)) (caddr k)))))
 							(cells (λ (r) (irl-items (list-ref r 3))))
 							(cells-ok? (λ (r) (all (λ (c) (kind (caddr r) c)) (take (cells r) ncell)))))
-						# hJ and hT hold with more entry values or cells than used, but bke2e's lemmas want them equal
+						# more entry values or cells than used leave hJ and hT true but hS false: R3's bk_dataOk takes bk_list, an
+						# exact length, of both
 						(cond
 							((not (all heap-ok? (irl-items (caddr d)))) (err 3 (car args) ": a heap not (heap H N OCTETS)"))
 							((not (all (λ (h) (= (sx-length (list-ref h 3)) (list-ref h 2))) (irl-items (caddr d))))
@@ -111,12 +113,12 @@
 							((not (all (λ (n) (kind (list-ref sig n) (list-ref dp n))) (iota 0 1 (length sig))))
 								(err 1 "an entry value not of its parameter's kind: hJ is false"))
 							((> (length dp) (length sig))
-								(err 1 "block 0 takes " (length sig) " values, the entry gives " (length dp) ": hJ is not proved here"))
+								(err 1 "block 0 takes " (length sig) " values, the entry gives " (length dp) ": hS is false (bk_dataOk wants exact counts)"))
 							((not (all row-ok? rows)) (err 3 (car args) ": a table not (tab H E CELLS)"))
 							((and (pair? rows) (not ncell)) (err 3 (car args) ": the cells' K not a natural below 32"))
 							((any (λ (r) (< (length (cells r)) ncell)) rows) (err 1 "a table of fewer than " ncell " cells: hT is false"))
 							((not (all cells-ok? rows)) (err 1 "a table cell not of its table's kind: hT is false"))
-							((any (λ (r) (> (length (cells r)) ncell)) rows) (err 1 "a table of more than " ncell " cells: hT is not proved here"))
+							((any (λ (r) (> (length (cells r)) ncell)) rows) (err 1 "a table of more than " ncell " cells: hS is false (bk_dataOk wants exact counts)"))
 							(else
 								# L and D literal in the defs sxy_L and sxy_D, which every goal but the typing ones names
 								(lets ((L* (term l)) (D* (term d)) (Lt (mm L*)) (Dt (mm D*))

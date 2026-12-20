@@ -1,0 +1,53 @@
+# Recursion that is not a loop: rec n = n + rec (n - 1), rec 0 = 0, at n = 5. Each call saves n in the memory and its
+# return continuation in the code table ret, at its depth sp; after takes them back and adds. done exits 0 when it got
+# 15, else 1
+(dialect int)
+(memory st 64 (size 8))
+(cells-log2 3)
+(table ret 64 (code (bv 64) (bv 64)) (fill done))
+
+(block main
+	()
+	(let n (const 64 5))
+	(let sp (const 64 0))
+	(let k (addr done))
+	(jump rec (n sp k)))
+
+(block rec
+	((n (bv 64)) (sp (bv 64)) (k (code (bv 64) (bv 64))))
+	(let zero (const 64 0))
+	(let base (int_eq n zero))
+	(branch base
+		((jump-indirect k (zero sp)))
+		((let m (handle st))
+			(let o (int_trunc 8 n))
+			(store m sp 1 o na)
+			(let t (handle ret))
+			(table-set t sp k)
+			(let one (const 64 1))
+			(let sp1 (int_add sp one))
+			(let n1 (int_sub n one))
+			(let back (addr after))
+			(jump rec (n1 sp1 back)))))
+
+(block after
+	((r (bv 64)) (sp1 (bv 64)))
+	(let one (const 64 1))
+	(let sp (int_sub sp1 one))
+	(let m (handle st))
+	(let o (load m sp 1 na))
+	(let n (int_zext 64 o))
+	(let t (handle ret))
+	(let k (table-get t sp))
+	(let r2 (int_add r n))
+	(jump-indirect k (r2 sp)))
+
+(block done
+	((r (bv 64)) (sp (bv 64)))
+	(let want (const 64 15))
+	(let same (int_eq r want))
+	(branch same
+		((let ok (const 1 0))
+			(exit ok))
+		((let bad (const 1 1))
+			(exit bad))))
