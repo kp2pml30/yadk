@@ -1,6 +1,7 @@
 import "../bridge/cc/pimage.mm0";
 import "../bridge/cc/bun.mm0";
 import "../bridge/cc/pej3.mm0";
+import "../bridge/cc/srcs.mm0";
 import "../cc/full/bk/cv.mm0";
 import "../../R3.1.3/bk/main.mm0";
 --| sxc_bk_e2e's hT without tables
@@ -47,6 +48,15 @@ def sxc_bkPrem (Li Di: class) {.j .s .t: set}: wff =
 theorem sxc_bk_e2eP (Li Di O: class) (c0 w p r tr bit: set) {k a c o j s t: set}
   (hc: $ p4c_compile_cv Li Di = sx_ok O $) (hP: $ sxc_bkPrem Li Di $)
   (hS: $ p4c_src (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) $):
+  $ p4c_init (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) c0 w ->
+    a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> p4c_run (sxb_bytes O) p r tr bit ->
+    zEmpty tr /\ E. c E. o ((yReach (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c0 c /\
+      yRun (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c o) /\ yExit word_V o bit) $;
+--| sxc_bk_e2eP with hS from a true source check `p4c_src_cv Li Di = sx_True` (hs, which yaircc.sh proves per run by
+--| `ya-prove sx` on work/SX/cmd/src.scm) and the blocks' validity (hV) by bridge/cc/srcs's `sxs_src`
+theorem sxc_bk_e2eV (Li Di O: class) (c0 w p r tr bit: set) {k a c o j s t: set}
+  (hc: $ p4c_compile_cv Li Di = sx_ok O $) (hP: $ sxc_bkPrem Li Di $) (hs: $ p4c_src_cv Li Di = sx_True $)
+  (hV: $ ir_valid (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li)) $):
   $ p4c_init (sxb_gl (sxb_blkG sxb_codeG) Li) (sxb_data (sxb_cvG sxb_codeG) Di) c0 w ->
     a64_start (sxb_bytes O) p -> x_state (sxb_bytes O) p r -> p4c_run (sxb_bytes O) p r tr bit ->
     zEmpty tr /\ E. c E. o ((yReach (ir_machine word_V (bk_prog (sxb_gl (sxb_blkG sxb_codeG) Li))) c0 c /\
