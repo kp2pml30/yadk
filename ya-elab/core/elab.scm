@@ -4,7 +4,7 @@
 # cached result (core cache): what does not change a result goes to (core main)
 
 (define-library (core elab)
-	(import (owl toplevel) (ya store)
+	(import (owl toplevel) (ya store) (only (ya par) par-map)
 		(mm0 error) (mm0 lex) (mm0 env) (mm0 parse) (mm0 load)
 		(core error) (core context) (core conv) (core tactic) (core steps) (core replay) (core mm1) (core text) (out mmu) (out mmb))
 	(export opt decl-error public flat-decls notation-kinds unshare run-decls entries-pieces proof-names)
@@ -467,6 +467,14 @@
 		(define (progress-every run k text)
 			(let ((p (opt run 'progress))) (if (and p (= 0 (remainder k (car p)))) ((cdr p) (text)))))
 
+		# ctx with theorem name counted as proven
+		(define (proven run ctx name)
+			(if (opt run 'progress)
+				(let ((done (+ 1 (or (ctx-get ctx 'proven) 0))))
+					(progress-every run done (λ () (msg done " theorems proven, the last " name)))
+					(ctx-put ctx 'proven done))
+				ctx))
+
 		# A run makes pieces of its format, mmu or mmb: chunks of MMU, or objects of (out mmb), which are
 		# linked to the file. A maker of pieces (MAKE ST FAIL VIS D X P) gives those of declaration D:
 		# (values PIECES SHARED ST). X is its frozen item or #false, P a theorem's outcome, else #false;
@@ -570,6 +578,45 @@
 							((eq? ps (car index)) (ctx-put ctx 'objects (cons ns (cdr index))))
 							((null? ps) ctx)
 							(else (loop (cdr ps) (cdr ns))))))))
+
+		# --Theorem jobs: the theorems of a generate, when there are many, proven in (opt run 'theorem-jobs) jobs
+		# of (ya par). Job J runs the items before the generate, their pieces left out, and the generated ones,
+		# proving every J-th theorem from J on (prove-set) and taking the statements of the others; the run
+		# takes each (:object ...) outcome of a job as that theorem's and proves the others itself
+		(define theorem-jobs-least 256)
+
+		# x for a job, or #false when it is no item a job can take
+		(define (job-item x)
+			(case (car x)
+				((cached) (let ((r (list-ref x 4))) (and (pair? r) (append (take x 4) (list (cons '() (cdr r)))))))
+				((par) (let ((p (list-ref x 4))) (and (list? p) (>= (length p) 4) (append (take x 4) (list (list '() (cadr p) '() 0 #f))))))
+				((enter leave merge option) x)
+				(else #f)))
+
+		# an ff of the name of each theorem of generated items r a job proved → (OUTCOME . STEPS), or #false; ds
+		# the items from the generate on, a tail of decls; (elab RUN ITEMS) is run-decls-in's (OUTS PUBS PROF)
+		(define (theorem-jobs run decls ds r elab)
+			(lets ((n (or (opt run 'theorem-jobs) 1))
+					(names (map cadr (filter (λ (x) (eq? (car x) 'theorem)) r)))
+					(prefix (let loop ((xs decls) (acc '()))
+							(cond ((eq? xs ds) (reverse acc)) ((null? xs) #f) (else (loop (cdr xs) (cons (car xs) acc))))))
+					(items (and prefix (map job-item prefix))))
+				(define jrun
+					(fold (λ (ff k) (if (opt run k) (put ff k (opt run k)) ff)) (put empty 'objects #t)
+						'(store fuel param format sealed origin file lines no-extra-args)))
+				(define (set-of j)
+					(let loop ((ns names) (i 0) (ff empty))
+						(if (null? ns) ff (loop (cdr ns) (+ i 1) (if (= (remainder i n) j) (put ff (car ns) #t) ff)))))
+				(define (job j)
+					(let ((outs (car (elab (put jrun 'prove-set (set-of j)) (append items r)))))
+						(fold
+							(λ (acc o)
+								(if (and (pair? o) (not (error? o)) (pair? (cadr o)) (eq? (car (cadr o)) ':object))
+									(cons (cons (car o) (cons (cadr o) (caddr o))) acc)
+									acc))
+							'() outs)))
+				(and (> n 1) (>= (length names) theorem-jobs-least) items (all (λ (x) x) items)
+					(fold (λ (ff xs) (fold (λ (ff x) (put ff (car x) (cdr x))) ff xs)) empty (par-map job (iota 0 1 n))))))
 
 		(define (run-decls-in run S decls initial)
 			(let loop ((ds decls) (ctx (scope-start ctx-empty #f #f)) (st initial) (outs '()) (pubs '()))
@@ -684,7 +731,9 @@
 										(stop (decl-error run 'syntax 'generate r))
 										(begin
 											(progress run (λ () (msg "generated " (length r) " declarations")))
-											(loop (append r (cdr ds)) ctx st outs pubs)))))
+											(let ((pre (theorem-jobs run decls ds r (λ (jrun items) ((store-with S) (λ (st) (run-decls-in jrun S items st)))))))
+												(if pre (progress run (λ () (msg "theorem jobs proved " (length (ff->list pre)) " theorems"))))
+												(loop (append r (cdr ds)) (if pre (ctx-put ctx 'pre pre) ctx) st outs pubs))))))
 							((and (string? text) (string-prefix? "!" text))
 								(stop (decl-error run 'syntax name (substring text 1 (string-length text)))))
 							((not (memq vis (case kind ((def) '(pub local abstract)) ((theorem) '(pub local)) (else '(pub)))))
@@ -707,8 +756,12 @@
 														(lets ((info st (thm-info S st ctx d))) (loop (cdr ds) (ctx-add-thm ctx name info) st outs pubs)))
 													((theorem)
 														(cond
-															((and only (not (eq? name only)))
+															((or (and only (not (eq? name only))) (and (opt run 'prove-set) (not (get (opt run 'prove-set) name #f))))
 																(lets ((info st (thm-info S st ctx d))) (loop (cdr ds) (ctx-add-thm ctx name info) st outs pubs)))
+															((and (ctx-get ctx 'pre) (get (ctx-get ctx 'pre) name #f))
+																=> (λ (x)
+																	(lets ((info st (thm-info S st ctx d)) (ctx (proven run (ctx-add-thm ctx name info) name)))
+																		(next ctx st (cons (list name (car x) (cdr x) (public d vis) d) outs) pubs))))
 															((let ((theirs (get (opt run 'mm0-decls) name #f)) (ours (public d vis)))
 																	(and only ours theirs (not (shape-match? ours theirs))))
 																(stop (decl-error run 'statement name "differs from the .mm0's statement")))
@@ -722,12 +775,7 @@
 																	(ctx (if world (pipe ctx (ctx-put 'world world) (ctx-put 'dirty #t)) ctx))
 																	(out ctx (if (opt run 'objects) (early-object ctx pubs vis d out) (values out ctx)))
 																	(info st (thm-info S st ctx d))
-																	(ctx (ctx-add-thm ctx name info))
-																	(ctx (if (opt run 'progress)
-																			(let ((done (+ 1 (or (ctx-get ctx 'proven) 0))))
-																				(progress-every run done (λ () (msg done " theorems proven, the last " name)))
-																				(ctx-put ctx 'proven done))
-																			ctx)))
+																	(ctx (proven run (ctx-add-thm ctx name info) name)))
 																(next ctx st (cons (list name out steps (public d vis) d) outs) pubs)))))
 													(else (loop (cdr ds) ctx st outs pubs))))))))))))))
 

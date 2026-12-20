@@ -538,6 +538,7 @@
 							(run (put run 'objects
 									(and (eq? (opt run 'format) 'mmb) (or (opt run 'out) memo) (not (opt run 'only)) (not (opt run 'variants))
 										(not (opt run 'control)) (not (opt run 'emit)) (not (opt run 'mmu)))))
+							(run (put run 'theorem-jobs (and (opt run 'objects) (not (opt run 'watch)) (par-jobs sys))))
 							(mm0-path (normalize-path (string-append (opt run 'base) "/" (get f 'mm0 #f))))
 							(flat loaded (load-mm0 (sys-fs sys) (opt run 'cache) (opt run 'model-build) mm0-path))
 							(run (pipe run
